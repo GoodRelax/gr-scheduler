@@ -63,7 +63,6 @@ function documentOf(wish: Wish): Document {
     ...(wish.finish === undefined ? {} : { finish: wish.finish }),
     ...(wish.actualStart === undefined ? {} : { actualStart: wish.actualStart }),
     milestone: false,
-    percentComplete: 0,
     siblingIndex: 0,
     grs: {
       style: {

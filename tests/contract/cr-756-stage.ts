@@ -45,7 +45,6 @@ const task = (over: Partial<Task> & { readonly uid: number }): Task =>
   ({
     name: `task ${String(over.uid)}`,
     siblingIndex: over.uid,
-    percentComplete: 0,
     ...over,
   }) as unknown as Task
 

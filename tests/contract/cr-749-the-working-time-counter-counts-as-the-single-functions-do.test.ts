@@ -46,10 +46,10 @@ const WITH_EXCEPTIONS = workingCalendarOver({
 const PLAIN = workingCalendarOver({ working: MONDAY_TO_FRIDAY_WITH_SPANS })
 
 const planOf = (start: string | null, finish: string | null, milestone = false): Task =>
-  ({ start, finish, milestone, actualStart: null, stop: null, actualFinish: null }) as unknown as Task
+  ({ start, finish, milestone, actualStart: null, actualStop: null, actualFinish: null }) as unknown as Task
 
 const actualOf = (actualStart: string | null, stop: string | null, actualFinish: string | null = null): Task =>
-  ({ start: null, finish: null, milestone: false, actualStart, stop, actualFinish }) as unknown as Task
+  ({ start: null, finish: null, milestone: false, actualStart, actualStop: stop, actualFinish }) as unknown as Task
 
 // Why: dates only, dates with times, a span over the holiday and a weekend, a reversed span, a milestone, and texts that cannot be read.
 const PLANS: readonly (readonly [string, Task])[] = [

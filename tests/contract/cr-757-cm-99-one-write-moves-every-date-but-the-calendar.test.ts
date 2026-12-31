@@ -8,6 +8,7 @@ import {
   NEW_START,
   REQUIREMENTS,
   TASK_A,
+  TASK_D,
   TASK_B,
   TASK_C,
   WORKED,
@@ -24,6 +25,7 @@ import {
   type Loose,
 } from './cr-757-stage'
 import { specTable, unbroken } from './spec-table'
+import { percentOfUid } from '../fixtures/actual-to-planned-duration-percent'
 
 const FR_159_ONE_WRITE = '`GRS` は、移した結果をまとめて 1 度に書くこと。`GRS` は、「元に戻す」を 1 度押せば全部の日付が元へ戻るようにすること'
 const FR_159_NOT_THE_CALENDAR = '`GRS` は、全体日程シフトでカレンダー（曜日の稼働・時間帯・例外日）を動かさないこと'
@@ -31,8 +33,8 @@ const UN_13_NAMES_IT = '`GRS` は、タイムシフト（`FR-157`）と全体日
 const WH_6_TIME_KEPT = '日の部分だけを替え、時刻は保つ'
 const WH_6_TEXT_FORM = '時刻の無い字は時刻の無いまま、秒の有無も変えない'
 const WH_6_MIDNIGHT = '終了の側の `00:00`（前の日の終わり —— `FR-054`）は、その前の日を移し、移した日の翌日の `00:00` と書く'
-const WH_7_NOT_EXCEPTIONS = '⛔ ただし `Exception.fromDate`・`toDate`（カレンダー）を除く'
-const WH_8_KEPT = 'カレンダー（`Calendar`・`WeekDay`・`Exception`・時間帯）、`Project.creationDate`（`WT-9`）、量（`Dependency.linkLag`・スロープの長さ・進捗）'
+const WH_7_NOT_EXCEPTIONS = '`WT-1` 〜 `WT-8` の列から `Exception.fromDate`・`Exception.toDate` を除いた列'
+const WH_8_KEPT = 'カレンダー（`Calendar`・`WeekDay`・`Exception`・時間帯）、`Project.creationDate`（`WT-9`）、`Task.isSuspended`、`Dependency.linkLag`、スロープの長さ'
 const WH_9_NOTHING = '何も書かず、「元に戻す」の段も残さない'
 const WH_10_IV_14 = '何も書かずに `05-07-design.md` の 表 T-220 の `IV-14` を運ぶ'
 const CM_99_NAME = 'shiftScheduleToStartDay'
@@ -83,9 +85,10 @@ describe('WH-4 / WH-5 / WH-7 -- every column WH-7 names moves by the worked exam
     [TASK_A, 'start', '2029-03-05T08:00:00'],
     [TASK_A, 'finish', '2029-03-08T17:00:00'],
     [TASK_A, 'actualStart', '2029-03-05T08:00:00'],
-    [TASK_A, 'stop', '2029-03-06T17:00:00'],
-    [TASK_A, 'resume', '2029-03-07T08:00:00'],
     [TASK_A, 'actualFinish', '2029-03-08T17:00:00'],
+    [TASK_D, 'actualStart', '2029-03-05T08:00:00'],
+    [TASK_D, 'actualStop', '2029-03-06T17:00:00'],
+    [TASK_D, 'plannedResume', '2029-03-07T08:00:00'],
     [MILESTONE_M, 'start', '2029-03-15T17:00:00'],
     [MILESTONE_M, 'finish', '2029-03-15T17:00:00'],
     [TASK_B, 'start', '2029-04-02T08:00:00'],
@@ -162,8 +165,11 @@ describe(`WH-8 / FR-159 -- ${FR_159_NOT_THE_CALENDAR}`, () => {
     const now = taskIn(after, TASK_B)
     expect(now['predecessorLinks']).toEqual(was['predecessorLinks'])
     expect([now['grs']['startSlopeElapsedMinutes'], now['grs']['finishSlopeElapsedMinutes']]).toEqual([2 * 1440, 3 * 1440])
-    expect(now['percentComplete']).toBe(was['percentComplete'])
-    expect(taskIn(after, TASK_A)['percentComplete'], 'premise: Task A holds progress').toBe(100)
+    // Spec: UF-75
+    // Why: the progress is counted from the dates, and the shifted dates keep their working-day spans.
+    expect(percentOfUid(after, TASK_A)).toBe(percentOfUid(before, TASK_A))
+    expect(percentOfUid(after, TASK_D)).toBe(percentOfUid(before, TASK_D))
+    expect(percentOfUid(before, TASK_A), 'premise: Task A holds progress').toBe(100)
   })
 
   it('names, rows and the number of everything stay; only dates differ', () => {

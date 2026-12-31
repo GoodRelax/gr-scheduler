@@ -27,6 +27,7 @@ import {
 } from '../../entity/document-model/schedule/schedule'
 import {
   editDocument,
+  isSameValue,
   settingsOf,
   withOptional,
   withScheduleData,
@@ -139,20 +140,66 @@ function isUndoable(command: DocumentCommand): boolean {
   return command.type !== 'editDocumentSettings' || !writesOnly(command, KEYS_OUTSIDE_HISTORY)
 }
 
-// Spec: IMPS-216, IMPS-979
-// Why: the very restored document when nothing outside the history moved, so isBackToSavedDocument holds.
+// Spec: IMPS-216, IMPS-979, OP-23
+// Why: the very document when nothing outside the history moved, so isBackToSavedDocument holds.
 /** @purity pure */
-function keepingColumnsOutsideHistory(restored: HeldDocument, leaving: Document): HeldDocument {
+export function withViewValuesOf(document: Document, leaving: Document): Document {
   const kept = settingsOf(leaving)
-  const held = settingsOf(restored.document)
+  const held = settingsOf(document)
   const isZoomKept = VERTICAL_ZOOM_KEYS_OUTSIDE_HISTORY.every((key) => Object.is(held.verticalZoom?.[key], kept.verticalZoom?.[key]))
-  if (isZoomKept && KEYS_OUTSIDE_HISTORY.every((key) => Object.is(held[key], kept[key]))) return restored
+  if (isZoomKept && KEYS_OUTSIDE_HISTORY.every((key) => Object.is(held[key], kept[key]))) return document
   let settings = KEYS_OUTSIDE_HISTORY.reduce<DocumentSettings>((row, key) => withOptional(row, key, kept[key]), held)
   if (!isZoomKept) {
     const zoom = VERTICAL_ZOOM_KEYS_OUTSIDE_HISTORY.reduce((row, key) => withOptional(row, key, kept.verticalZoom?.[key]), held.verticalZoom ?? {})
     settings = withOptional(settings, 'verticalZoom', Object.keys(zoom).length === 0 ? undefined : zoom)
   }
-  return { document: { ...restored.document, documentSettings: settings }, history: restored.history }
+  return { ...document, documentSettings: settings }
+}
+
+/** @purity pure */
+function keepingColumnsOutsideHistory(restored: HeldDocument, leaving: Document): HeldDocument {
+  const document = withViewValuesOf(restored.document, leaving)
+  return document === restored.document ? restored : { document, history: restored.history }
+}
+
+// Why: two documents that differ only in the values a write outside the history writes hold the same schedule; no unsaved edit lies between them.
+/** @purity pure */
+export function isSameApartFromViewValues(one: Document, other: Document): boolean {
+  return isSameValue(withViewValuesOf(one, other), other)
+}
+
+// Spec: OP-22
+// Why: a discard holds only against the last unsavedEditsExist refusal, so an edit made after the person was asked stays (SCN-223).
+/** @purity pure */
+export function isUnsavedEditsDiscardAgreed(held: Document, refused: Document | null, expectedStamp: DocumentStamp | null): boolean {
+  if (refused === null || expectedStamp === null) return false
+  return refusalOfStamp(expectedStamp, refused.documentStamp ?? TEMPLATE_STAMP) === null && isSameApartFromViewValues(held, refused)
+}
+
+const TEMPLATE_STAMP: DocumentStamp = { lastEditedBy: { type: 'template' } }
+
+type VerticalZoom = NonNullable<DocumentSettings['verticalZoom']>
+
+export interface ChangedViewValues {
+  readonly settings: Partial<DocumentSettings>
+  readonly verticalZoom: Partial<VerticalZoom>
+}
+
+// Why: the view values the person or the Agent API moved since the unsaved edits went away; a value taken away is not kept.
+/** @purity pure */
+export function changedViewValuesOf(current: Document, saved: Document): ChangedViewValues {
+  const now = settingsOf(current)
+  const then = settingsOf(saved)
+  const settings: Record<string, unknown> = {}
+  for (const key of KEYS_OUTSIDE_HISTORY) {
+    if (now[key] !== undefined && !isSameValue(now[key], then[key])) settings[key] = now[key]
+  }
+  const verticalZoom: Record<string, unknown> = {}
+  for (const key of VERTICAL_ZOOM_KEYS_OUTSIDE_HISTORY) {
+    const value = now.verticalZoom?.[key]
+    if (value !== undefined && !isSameValue(value, then.verticalZoom?.[key])) verticalZoom[key] = value
+  }
+  return { settings: settings as Partial<DocumentSettings>, verticalZoom: verticalZoom as Partial<VerticalZoom> }
 }
 
 // Spec: AT-128, AT-224, AT-225
@@ -378,6 +425,22 @@ const WRITE_CHECKED_ROWS = [UNREADABLE_DATE_ROW, 'IV-10', 'IV-12', 'IV-19'] as c
 
 type KeyedRefusal = InvariantRefusal & { readonly key: string }
 
+const MS_PER_SECOND = 1000
+const MS_PER_DAY = 86_400_000
+
+// Spec: IMPS-2260, AG-2
+/** @purity pure */
+export function updateTimeAfterEarlierOnes(now: string, held: HeldDocument): string {
+  const nowMs = Date.parse(now)
+  const { scheduleDataUpdatedAt, documentUpdatedAt } = stampOf(held.document)
+  const earlier = [scheduleDataUpdatedAt, documentUpdatedAt, ...(held.writtenUpdateTimes ?? [])]
+    .map((time) => Date.parse(time ?? ''))
+    .filter((time) => time >= nowMs && time <= nowMs + MS_PER_DAY)
+  if (earlier.length === 0) return now
+  const latest = earlier.reduce((first, second) => Math.max(first, second))
+  return new Date(latest + MS_PER_SECOND).toISOString().replace(/\.\d+Z$/, 'Z')
+}
+
 // Spec: T-067, AG-3, AG-10, FR-063, IMPS-212, IMPS-213, IMPS-217, IMPS-1064, IMPS-575, IMPS-2113, CV-3
 /** @purity pure */
 export function planDocumentChange(input: PlanInput): ChangePlan {
@@ -443,7 +506,8 @@ export type ReplacementCall =
       readonly editedBy: string
       readonly updatedAt: string
     }
-  | { readonly row: 'RD-4'; readonly importing: ImportCall<'replace'> }
+  // Why: updatedAt is the time of reading, handed only for a file that brings no stamp (AT-172, IMPS-1067).
+  | { readonly row: 'RD-4'; readonly importing: ImportCall<'replace'>; readonly updatedAt?: string }
   | { readonly row: 'RD-6'; readonly document: Document }
   | {
       readonly row: 'RD-7'
@@ -511,6 +575,12 @@ function startedAfresh(outgoing: Document, call: Extract<ReplacementCall, { read
   return { ...call.document, documentStamp }
 }
 
+/** @purity pure */
+function stampedAsRead(document: Document, readAt: string | undefined): Document {
+  if (readAt === undefined) return document
+  return { ...document, documentStamp: advancedStamp(NO_STAMP, NO_STAMP.lastEditedBy, readAt, { isScheduleDataUpdated: true }) }
+}
+
 // Spec: AM-9, AM-10, AG-10, ED-2
 /** @purity pure */
 function refusalOfStepOwner(held: HeldDocument, call: ReplacementCall): StepOwnerRefusal | null {
@@ -570,7 +640,7 @@ function importStepPlanOf(
       stampOf(outcome.document),
       editorOf(call.editedBy),
       call.updatedAt,
-      { isScheduleDataUpdated: hasUpdatedScheduleGroup(held.document, outcome.document) },
+      { isScheduleDataUpdated: !isSameValue(held.document.scheduleData, outcome.document.scheduleData) },
     ),
   }
   return replacementSettled(held, { document, history }, input)
@@ -606,7 +676,7 @@ export function planDocumentReplacement(input: ReplacementInput): ReplacementPla
       if (!outcome.ok) return importRefused(outcome.refusal)
       return replacementSettled(
         held,
-        { document: outcome.document, history: emptyHistory() },
+        { document: stampedAsRead(outcome.document, call.updatedAt), history: emptyHistory() },
         input,
       )
     }

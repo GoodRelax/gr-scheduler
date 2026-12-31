@@ -92,16 +92,7 @@ const TEMPLATE = JSON.parse(
 ) as { readonly scheduleData: Loose }
 const firstOf = (key: string): Loose => ((TEMPLATE.scheduleData[key] as readonly Loose[])[0] ?? {}) as Loose
 const D = (day: string): string => `${day}T00:00:00`
-
-type State = 'notStarted' | 'inProgress' | 'finished' | 'resumePlanned' | 'resumeUnknown'
-
-const STATE_FIELDS: Readonly<Record<State, Loose>> = {
-  notStarted: {},
-  inProgress: { actualStart: D('2026-03-30') },
-  finished: { actualStart: D('2026-03-30'), actualFinish: D('2026-04-08') },
-  resumePlanned: { actualStart: D('2026-03-30'), stop: D('2026-04-02'), resume: D('2026-05-01'), resumeValid: true },
-  resumeUnknown: { actualStart: D('2026-03-30'), stop: D('2026-04-02'), resumeValid: false },
-}
+const AT = (day: string, time: string): string => `${day}T${time}:00`
 
 const THEME = { type: 'theme' }
 const BAR_STYLE: Loose = {
@@ -123,19 +114,30 @@ const CY = 103
 interface TaskSpec {
   readonly uid: number
   readonly name: string
-  readonly state: State
-  readonly percent: number | null
+  readonly actual: Loose
   readonly resources: readonly number[]
 }
 
-// Why: three values and a blank per list show a reversal with the blank kept last;
-// the progress values sort differently as text and as numbers.
+// Why: three values and a blank per list show a reversal with the blank kept last; the progress values sort
+// differently as text and as numbers.
+// Spec: FR-012, PA-1, PA-2, PA-3, PA-4, PA-5
+// Why: each task stands in one T-019 row; the plans of uid 2 .. 5 hold 64, 56, 56 and 64 working hours.
 const TASKS: readonly TaskSpec[] = [
-  { uid: 1, name: 'Delta', state: 'notStarted', percent: 40, resources: [ANN] },
-  { uid: 2, name: 'Alpha', state: 'inProgress', percent: 7, resources: [BOB, ANN] },
-  { uid: 3, name: 'Charlie', state: 'finished', percent: 100, resources: [CY] },
-  { uid: 4, name: '', state: 'resumePlanned', percent: null, resources: [] },
-  { uid: 5, name: 'Bravo', state: 'resumeUnknown', percent: 25, resources: [BOB] },
+  // Why: not started reads 0% (IMPS-462).
+  { uid: 1, name: 'Delta', actual: {}, resources: [ANN] },
+  // Why: 4.5 of 64 hours is 7%.
+  { uid: 2, name: 'Alpha', actual: { actualStart: AT('2026-04-02', '08:00'), actualStop: AT('2026-04-02', '13:30') }, resources: [BOB, ANN] },
+  // Why: 56 of 56 hours is 100%.
+  { uid: 3, name: 'Charlie', actual: { actualStart: AT('2026-04-03', '08:00'), actualFinish: AT('2026-04-13', '17:00') }, resources: [CY] },
+  // Why: 22.5 of 56 hours is 40%.
+  {
+    uid: 4,
+    name: '',
+    actual: { actualStart: AT('2026-04-06', '08:00'), actualStop: AT('2026-04-08', '15:30'), isSuspended: true, plannedResume: D('2026-05-01') },
+    resources: [],
+  },
+  // Why: 16 of 64 hours is 25%.
+  { uid: 5, name: 'Bravo', actual: { actualStart: AT('2026-04-06', '08:00'), actualStop: AT('2026-04-07', '17:00'), isSuspended: true }, resources: [BOB] },
 ]
 const G_ONE = 'g-one'
 const G_TWO = 'g-two'
@@ -160,9 +162,8 @@ const SEARCH_SCHEDULE = {
     start: D(`2026-04-0${spec.uid}`),
     finish: D(`2026-04-1${spec.uid}`),
     milestone: false,
-    ...(spec.percent === null ? {} : { percentComplete: spec.percent }),
     siblingIndex: spec.uid - 1,
-    ...STATE_FIELDS[spec.state],
+    ...spec.actual,
     grs: { style: BAR_STYLE, taskGroupId: G_ONE },
   })),
   taskGroups: [groupRow(G_ONE, 0, 'Row'), groupRow(G_TWO, 1, 'Area')],
@@ -180,7 +181,11 @@ const SEARCH_SCHEDULE = {
   ],
 } as unknown as ScheduleData
 
-const STORED_COLUMN: Readonly<Record<string, string>> = { 'SQ-1': 'taskName', 'SQ-2': 'resourceNames', 'SQ-11': 'percentComplete' }
+// Spec: IMPS-462
+// Why: the SQ-11 cell never stands empty (a task not started reads 0%), so its list holds no blank item.
+const SEARCH_PROGRESS: readonly string[] = ['0%', '7%', '25%', '40%', '100%']
+
+const STORED_COLUMN: Readonly<Record<string, string>> = { 'SQ-1': 'taskName', 'SQ-2': 'resourceNames', 'SQ-11': 'actualToPlannedDurationPercent' }
 
 interface Pane {
   readonly panel: SearchWindowSession
@@ -244,14 +249,14 @@ function distinctCells(view: { columns: readonly { column: string }[]; rows: rea
 describe(`SV-7 「${SV_7_ORDER.slice(2, 60)}…」 -- Search Window, tasks table`, () => {
   it('with no sort every list is ascending by the SV-8 comparison, the blank last', () => {
     expect(labels(panelItems('SQ-1', TASK_PANEL))).toEqual(['Alpha', 'Bravo', 'Charlie', 'Delta', BLANK])
-    expect(labels(panelItems('SQ-11', TASK_PANEL))).toEqual(['7%', '25%', '40%', '100%', BLANK])
+    expect(labels(panelItems('SQ-11', TASK_PANEL))).toEqual(SEARCH_PROGRESS)
     expect(labels(panelItems('SQ-2', TASK_PANEL))).toEqual(['Ann', 'Bob', 'Cy', BLANK])
     expect(labels(panelItems('SQ-5', TASK_PANEL))).toEqual(STATUS_ASCENDING)
   })
 
   it.each([
     ['SQ-1', ['Delta', 'Charlie', 'Bravo', 'Alpha', BLANK]],
-    ['SQ-11', ['100%', '40%', '25%', '7%', BLANK]],
+    ['SQ-11', [...SEARCH_PROGRESS].reverse()],
     ['SQ-2', ['Cy', 'Bob', 'Ann', BLANK]],
   ] as const)('IC-124 on %s reverses its list and keeps the blank last', (column, expected) => {
     const sorted = sortedBy(column, 'IC-124')
@@ -282,17 +287,17 @@ describe(`SV-7 「${SV_7_ORDER.slice(2, 60)}…」 -- Search Window, tasks table
 
   it('while another column is sorted descending, this column lists ascending', () => {
     const byName = sortedBy('SQ-1', 'IC-124')
-    expect(labels(panelItems('SQ-11', byName))).toEqual(['7%', '25%', '40%', '100%', BLANK])
+    expect(labels(panelItems('SQ-11', byName))).toEqual(SEARCH_PROGRESS)
     expect(labels(panelItems('SQ-2', byName))).toEqual(['Ann', 'Bob', 'Cy', BLANK])
     expect(labels(panelItems('SQ-5', byName))).toEqual(STATUS_ASCENDING)
   })
 
   it('a column sorted descending lists ascending again once the sort moves to another column', () => {
     const byProgress = sortedBy('SQ-11', 'IC-124')
-    expect(labels(panelItems('SQ-11', byProgress)), 'premise: reversed while sorted').toEqual(['100%', '40%', '25%', '7%', BLANK])
+    expect(labels(panelItems('SQ-11', byProgress)), 'premise: reversed while sorted').toEqual([...SEARCH_PROGRESS].reverse())
     const moved = sortedBy('SQ-1', 'IC-124', byProgress)
     expect(moved.view.columnSort?.column, 'premise: one sorted column (SV-8)').toBe(STORED_COLUMN['SQ-1'])
-    expect(labels(panelItems('SQ-11', moved))).toEqual(['7%', '25%', '40%', '100%', BLANK])
+    expect(labels(panelItems('SQ-11', moved))).toEqual(SEARCH_PROGRESS)
   })
 
   it('after IC-153 the list is ascending again', () => {
@@ -350,7 +355,7 @@ describe(`SV-7 「${SV_7_SOURCE.slice(2)}」 -- Search Window`, () => {
   it('another column keeps the values whose rows the first filter removed (answer A)', () => {
     const off = valueOff('SQ-1', 'Alpha', TASK_PANEL)
     expect(taskUidsOf(viewOf(off)), 'premise: Alpha (the only 7%) is out of the table').not.toContain(2)
-    expect(labels(panelItems('SQ-11', off))).toEqual(['7%', '25%', '40%', '100%', BLANK])
+    expect(labels(panelItems('SQ-11', off))).toEqual(SEARCH_PROGRESS)
     expect(unchecked(panelItems('SQ-11', off))).toEqual([])
     const both = valueOff('SQ-11', '40%', off)
     expect(labels(panelItems('SQ-1', both))).toEqual(['Alpha', 'Bravo', 'Charlie', 'Delta', BLANK])
@@ -413,19 +418,19 @@ const reportTask = (uid: number, name: string, start: string, extra: Loose = {})
   start: `${start}T08:00:00`,
   finish: `${start}T17:00:00`,
   milestone: false,
-  percentComplete: 0,
   grs: { style: BAR_STYLE, taskGroupId: G_ONE },
   ...extra,
 })
 
 // Why: one row per DT-1 status; only Delta and Bravo carry an assignee, and task 6 has no name.
+// Each plan is one 8-hour day, so the stops give 3.2 hours (40%), 2 hours (25%) and 34 minutes (7%) (FR-012, UF-75).
 const REPORT_SCHEDULE = {
   tasks: [
     reportTask(1, 'Alpha', '2026-03-02'),
-    reportTask(2, 'Bravo', '2026-01-05', { percentComplete: 40, actualStart: '2026-01-05T08:00:00' }),
-    reportTask(3, 'Charlie', '2026-02-02', { percentComplete: 25 }),
-    reportTask(4, 'Delta', '2026-01-01', { percentComplete: 7 }),
-    reportTask(5, 'Echo', '2026-01-01', { actualStart: '2026-01-01T08:00:00', actualFinish: '2026-01-09T17:00:00', percentComplete: 100 }),
+    reportTask(2, 'Bravo', '2026-01-05', { actualStart: '2026-01-05T08:00:00', actualStop: '2026-01-05T11:12:00' }),
+    reportTask(3, 'Charlie', '2026-02-02', { actualStart: '2026-02-02T08:00:00', actualStop: '2026-02-02T10:00:00' }),
+    reportTask(4, 'Delta', '2026-01-01', { actualStart: '2026-01-01T08:00:00', actualStop: '2026-01-01T08:34:00' }),
+    reportTask(5, 'Echo', '2026-01-01', { actualStart: '2026-01-01T08:00:00', actualFinish: '2026-01-01T17:00:00' }),
     reportTask(6, '', '2026-04-01'),
   ],
   project: {},
@@ -443,7 +448,7 @@ const REPORT: DelayDiagnosisReport = {
   statusDate: '2026-01-02T00:00:00',
   findings: [
     { findingReason: 'duplicateDependency', findingType: 'contradiction', fixStageIndex: 0, taskUid: 1, taskName: 'Alpha', values: { start: '2026-03-02' }, suggestedActualFinish: null },
-    { findingReason: 'dependencyBetweenParentAndChild', findingType: 'suspicion', fixStageIndex: 0, taskUid: 6, taskName: '', values: { percentComplete: 0 }, suggestedActualFinish: null },
+    { findingReason: 'dependencyBetweenParentAndChild', findingType: 'suspicion', fixStageIndex: 0, taskUid: 6, taskName: '', values: { start: '2026-04-01' }, suggestedActualFinish: null },
   ],
   bottlenecks: [{ taskUid: 2, taskName: 'Bravo', ...QUANTITIES, bottleneckAncestorTaskUids: [3, 2] }],
   endTaskDelays: [],
@@ -627,7 +632,6 @@ const RESOURCE_SCHEDULE = {
     start: D(`2026-04-0${String(uid)}`),
     finish: D(`2026-04-0${String(uid)}`),
     milestone: false,
-    percentComplete: 0,
     siblingIndex: uid - 1,
     grs: { style: BAR_STYLE, taskGroupId: G_ONE },
   })),

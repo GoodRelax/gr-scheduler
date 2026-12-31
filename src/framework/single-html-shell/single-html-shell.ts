@@ -10,7 +10,7 @@ import { NOT_STORED_SCROLLBAR_SIZES, watchScrollbarProbe } from './frame-loop'
 import { SETTINGS_CONSTANTS } from '../../entity/document-model/document-settings/document-settings'
 import { browserClipboard } from '../browser-clipboard/browser-clipboard'
 import { canvasRasterizer } from '../canvas-rasterizer/canvas-rasterizer'
-import type { Document } from '../../entity/document-model/document/document'
+import { codePointCountOf, firstCharactersWithin, type Document } from '../../entity/document-model/document/document'
 import type { WindowName } from '../../entity/document-model/screen-state/screen-state'
 import { installAgentApi } from '../../adapter/agent-api-endpoint/agent-api-endpoint'
 import {
@@ -358,17 +358,15 @@ const NEWER_FORMAT_REFUSED_REASON: StartupNotificationReason = 'RS-64'
 
 interface StartupReadings {
   readonly clampedCount: number
-  readonly recountedCount: number
   readonly isNewerFormat: boolean
   readonly isRefusedAsNewer: boolean
   readonly converted: { readonly count: number; readonly told: OffsetDateValueTold | null }
 }
 
 const NOTHING_READ: StartupReadings = {
-  clampedCount: 0, recountedCount: 0, isNewerFormat: false, isRefusedAsNewer: false, converted: { count: 0, told: null },
+  clampedCount: 0, isNewerFormat: false, isRefusedAsNewer: false, converted: { count: 0, told: null },
 }
 
-const PERCENT_COMPLETE_RECOUNTED_REASON: StartupNotificationReason = 'RS-52'
 
 const OFFSET_DATES_CONVERTED_REASON: StartupNotificationReason = 'RS-112'
 
@@ -378,7 +376,6 @@ function startupReadingsOf(read: ReturnType<typeof documentFromJson>): StartupRe
   if (!read.ok) return { ...NOTHING_READ, isRefusedAsNewer: read.reason === NEWER_FORMAT_REFUSED_REASON }
   return {
     clampedCount: read.clampedCount,
-    recountedCount: read.recountedCount,
     isNewerFormat: read.formatVersion === 'newerThanKnown',
     isRefusedAsNewer: false,
     converted: NOTHING_READ.converted,
@@ -602,10 +599,6 @@ function raiseStartupNotifications(running: FrameLoop, chosen: ReturnType<typeof
   if (chosen.row === 'BT-1' && embedded.clampedCount > 0) {
     running.raiseStartupNotification('RS-51', embedded.clampedCount)
   }
-  // Why: told as opening a file tells it, with the Tasks whose value moved (FR-012, JDG-1196, DFC-1816).
-  if (chosen.row === 'BT-1' && embedded.recountedCount > 0) {
-    running.raiseStartupNotification(PERCENT_COMPLETE_RECOUNTED_REASON, embedded.recountedCount)
-  }
   // Why: a newer embedded document with an unread column was refused at decoding and told RS-64 above (FR-360).
   if (chosen.row === 'BT-1' && embedded.isNewerFormat) running.raiseStartupNotification(NEWER_FORMAT_OPENED_REASON)
   const { count, told } = embedded.converted
@@ -623,6 +616,9 @@ function paletteOpeningJudgeOf(loopOf: () => FrameLoop | null): (isOverTheLine: 
     return loopOf()?.minimizeOpeningPalette() ?? false
   }
 }
+
+// Spec: IMPS-2221
+const TEXT_MEASURE = { countOf: codePointCountOf, headWithin: firstCharactersWithin }
 
 // Spec: IMPS-977, IMPS-982
 /** @purity non-pure */
@@ -679,6 +675,8 @@ function boot(): void {
     holdReadWatermarkUnlockAnswer: (read) => void (readWatermarkUnlockAnswerHeld = read),
     /** @purity non-pure */
     holdWindowReaders: (readers) => void (windowReadersHeld = readers),
+    // Spec: IMPS-2221, IMPS-2222
+    textLimits: { measure: TEXT_MEASURE, tell: (told) => loop?.raiseTextLimitNotification(told.reason, told.fieldName, told.characterLimit, told.leftOutCount) },
     /** @purity non-pure */
     onSearchWordTyped: () => loop?.pressContinued(),
     /** @purity non-pure */

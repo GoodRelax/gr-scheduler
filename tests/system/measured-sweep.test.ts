@@ -10,6 +10,7 @@ import { holdsClockReading } from '../fixtures/clock-reading'
 import { DEFAULT_DISPLAY_SCALE, displayRatioAt } from '../fixtures/display-scale'
 import { afterPaint, settledShape } from './after-paint'
 import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
+import { acceptExportLimitations } from '../use-case/uc-harness'
 import { rowOf } from './sws-case'
 import { AGENT_API_ENTRANCE_ROW, cancelRelayConnectionDialog } from './relay-connection-dialog'
 
@@ -482,38 +483,44 @@ async function openStubbedPage(screen: { width: number; height: number } = BASE_
       if (part instanceof ArrayBuffer) return new TextDecoder().decode(new Uint8Array(part))
       return ''
     }
-    const handleNamed = (name: string): unknown => ({
-      kind: 'file',
-      name,
-      async createWritable() {
-        const parts: unknown[] = []
-        return {
-          async write(part: unknown) {
-            parts.push(part)
-          },
-          async close() {
-            let text = ''
-            for (const part of parts) text += await decoded(part)
-            // Trap: write the separator as the escape, never the raw NUL byte: a raw one makes this file
-            // binary to grep, and the pre-publish sweep cannot read it.
-            written.push(`${name}\0${text}`)
-          },
-          async abort() {},
-        }
-      },
-      async queryPermission() {
-        return 'granted'
-      },
-      async requestPermission() {
-        return 'granted'
-      },
-      async getFile() {
-        return new File([''], name)
-      },
-      async isSameEntry() {
-        return false
-      },
-    })
+    // Why: a real file handle reads back what was last written to it; GRS compares that content before the next
+    // save (IMPS-2140), so a handle that always read empty would look changed outside the page and be asked about.
+    const handleNamed = (name: string): unknown => {
+      let content = ''
+      return {
+        kind: 'file',
+        name,
+        async createWritable() {
+          const parts: unknown[] = []
+          return {
+            async write(part: unknown) {
+              parts.push(part)
+            },
+            async close() {
+              let text = ''
+              for (const part of parts) text += await decoded(part)
+              // Trap: write the separator as the escape, never the raw NUL byte: a raw one makes this file
+              // binary to grep, and the pre-publish sweep cannot read it.
+              written.push(`${name}\0${text}`)
+              content = text
+            },
+            async abort() {},
+          }
+        },
+        async queryPermission() {
+          return 'granted'
+        },
+        async requestPermission() {
+          return 'granted'
+        },
+        async getFile() {
+          return new File([content], name)
+        },
+        async isSameEntry() {
+          return false
+        },
+      }
+    }
     ;(window as unknown as { showSaveFilePicker: unknown }).showSaveFilePicker = async () => {
       asked += 1
       minted += 1
@@ -2143,6 +2150,7 @@ test('SCN-41 DFC-220: a picture too tall to draw is refused as RS-43, and the ot
         await pressExportFormat(page, chooser, ending),
         `the chooser offers nothing that writes ${ending} (table T-024 row ${row})`,
       ).toBe(true)
+      if (row === 'IO-1') await acceptExportLimitations(page)
       written += 1
       const wrote = await until(
         page,

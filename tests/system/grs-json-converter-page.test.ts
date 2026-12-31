@@ -437,6 +437,30 @@ test.describe('JCP-5 / JCP-6 / JCR-17..JCR-19 converting one file (file://, JCR-
     await expect(convertButton(page, 'en')).toBeEnabled()
   })
 
+  test('JCR-20: a file that is read slowly does not take the place of the file chosen after it', async ({ page }) => {
+    await open(page)
+    await page.evaluate(() => {
+      const readNow = File.prototype.text
+      const held: (() => void)[] = []
+      Object.assign(window, { releaseSlowFiles: () => held.forEach((go) => go()) })
+      File.prototype.text = function (this: File) {
+        return this.name.startsWith('slow') ? new Promise<void>((go) => held.push(go)).then(() => (this.name.includes('broken') ? Promise.reject(new Error('unreadable')) : readNow.call(this))) : readNow.call(this)
+      }
+    })
+    await load(page, { name: 'slow.json', text: BETA_TEXT })
+    await load(page, { name: 'slow-broken.json', text: BETA_TEXT })
+    await load(page, { name: 'chosen.json', text: ALPHA_TEXT })
+    await shownWith(page, 'chosen.json', 'chosen.2.0.0.json')
+    await page.evaluate(async () => {
+      (window as unknown as { releaseSlowFiles: () => void }).releaseSlowFiles()
+      // Why: a macrotask after the release lets every read that was held end.
+      await new Promise((go) => setTimeout(go, 200))
+    })
+    expect(await shownText(page)).not.toContain('slow')
+    await expect(convertButton(page, 'en')).toBeEnabled()
+    expect((await downloadOf(page, 'en'))?.name).toBe('chosen.2.0.0.json')
+  })
+
   test('JCR-8: the output names of the example table, on the page and in the download', async ({ page }) => {
     await open(page)
     for (const { from, out } of NAME_EXAMPLES) {

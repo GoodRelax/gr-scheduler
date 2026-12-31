@@ -47,11 +47,11 @@ function shiftedPlan(task: Task, placement: PastePlacement | undefined, within: 
   return { ...task, start: textOfInstant(plan[0] + minutes), finish: textOfInstant(plan[1] + minutes) }
 }
 
-// Spec: CM-8, CM-28, DU-1, FR-033, IMPS-291, IMPS-292, IMPS-294
+// Spec: CM-8, CM-28, DU-1, FR-033, IMPS-291, IMPS-292, IMPS-294, IMPS-2227
 // Why: a copy is a Task GRS adds, not one the partner sent, so it carries no importOrigin (FR-033).
 /** @purity pure */
 export function copiedTask(task: Task, chosen: ReadonlySet<number>, uidOf: ReadonlyMap<number, number>): Task {
-  const { importOrigin: _notCopied, ...grs } = task.grs
+  const { importOrigin: _origin, aiUsageNote: _note, ...grs } = task.grs
   const parent = task.parentTaskUid === undefined ? undefined : uidOf.get(task.parentTaskUid)
   const links = (task.predecessorLinks ?? [])
     .filter((link) => chosen.has(link.predecessorUid))

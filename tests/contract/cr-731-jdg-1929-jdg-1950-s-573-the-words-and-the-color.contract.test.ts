@@ -25,9 +25,6 @@ const CHOICES: readonly (readonly [string, Words])[] = [
   // Why: CR-878 (JDG-4591) took the pointing words out of three choice words; the English of FA-15, FA-16 and FA-20 stays.
   ['FA-3', { ja: '依存線を残す', en: 'Keep the Dependency Line' }],
   ['FA-4', { ja: '予定日を {date} にする', en: 'Set Planned Date to {date}' }],
-  // Why: CR-770 (JDG-2250) renamed the English pause words to the Stop / Resume pair; the ja stays JDG-1950's.
-  ['FA-7', { ja: '中断の値を外す', en: 'Clear the Stop and Resume Dates' }],
-  ['FA-7', { ja: '着手したことにする', en: 'Mark as Started' }],
   ['FA-9', { ja: '親の実績終了日を外す', en: "Clear the Parent Task's Actual Finish" }],
   ['FA-9', { ja: '未完了の子をすべて親の実績終了日で完了にする', en: "Finish Every Unfinished Child on the Parent Task's Actual Finish" }],
   ['FA-14', { ja: 'マイルストーンの実績を外す', en: "Clear the Milestone's Actuals" }],
@@ -36,8 +33,6 @@ const CHOICES: readonly (readonly [string, Words])[] = [
   ['FA-15', { ja: '依存線を消す', en: 'Delete the Dependency Line' }],
   ['FA-16', { ja: '依存線を消す', en: 'Delete the Dependency Line' }],
   ['FA-20', { ja: '基準日を実績の日へ進める', en: 'Move the Status Date to the Actual Date' }],
-  ['FA-23', { ja: '完了にする', en: 'Mark as Finished' }],
-  ['FA-23', { ja: 'まだ作業中とする', en: 'Mark as Still in Progress' }],
 ]
 
 const PARTS = [
@@ -102,8 +97,8 @@ describe('IC-154 to IC-160 -- the label comes from the table, the hint is the on
   })
 })
 
-// Spec: FA-1, FA-23, T-373
-describe('FA-1 to FA-23 -- the words of the choices are the ones the user settled (JDG-1950)', () => {
+// Spec: FA-1, FA-20, T-373
+describe('FA-1 to FA-20 -- the words of the choices are the ones the user settled (JDG-1950)', () => {
   const text = JSON.stringify(WORDS)
 
   it.each(CHOICES)('%s: the pair stands in the dictionary', (_row, words) => {
@@ -116,8 +111,17 @@ describe('FA-1 to FA-23 -- the words of the choices are the ones the user settle
     for (const [row] of CHOICES) wanted.set(row, (wanted.get(row) ?? 0) + 1)
     for (const [row, count] of wanted) {
       if (row === 'FA-1' || row === 'FA-3' || row === 'FA-4') continue
-      expect(cellOf('T-373', row, '直し（修正後）'), row).toMatch(new RegExp(`択は\\s*${String(count)}\\s*つ`))
+      const cell = cellOf('T-373', row, '直し（修正後）')
+      // Why: since CR-949 FA-9 names each choice in its own sentence, one per chosen proposal, instead of a count of choices.
+      const stated = /択は\s*(\d+)\s*つ/.exec(cell)?.[1] ?? String(cell.match(/案を選んだとき/g)?.length ?? 0)
+      expect(Number(stated), row).toBe(count)
     }
+  })
+
+  // Spec: FA-7, FA-23
+  it.each(['FA-7', 'FA-23'])('%s is retired, so no choice of it is settled (CR-949)', (row) => {
+    expect(cellOf('T-373', row, '観点')).toContain('（欠番 —— CR-949 で消した')
+    expect(CHOICES.map(([one]) => one)).not.toContain(row)
   })
 })
 

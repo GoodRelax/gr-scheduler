@@ -15,7 +15,6 @@ import {
 import type { EditResult } from './edit-document'
 import { acceptedEdit, listsOf, refusedEdit, reject, withScheduleData } from './edit-document'
 import { planDateRefusals, type TaskCommandOf } from './edit-task'
-import { repriced } from './percent-complete'
 import { planDatesEdited } from './task-plan-actual'
 
 type ShapeChoice = Pick<TaskStyle, 'taskShape' | 'milestoneShape'>
@@ -68,7 +67,7 @@ export function createTask(
   const data = document.scheduleData
   const lists = listsOf(data)
   const uid = nextIssuedUid(data)
-  const created = repriced(within, planDatesEdited(createdTaskOf(command, uid, shape), data, within))
+  const created = planDatesEdited(createdTaskOf(command, uid, shape), data, within)
   return acceptedEdit(
     withScheduleData(document, {
       highestIssuedUid: uid,

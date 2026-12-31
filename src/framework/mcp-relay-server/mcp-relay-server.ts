@@ -11,7 +11,7 @@ import { lstat, mkdir, realpath, rename, unlink, writeFile } from 'node:fs/promi
 import { createServer, STATUS_CODES, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
 import type { AddressInfo, Socket } from 'node:net'
 import { homedir } from 'node:os'
-import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
+import { basename, dirname, isAbsolute, join, parse, relative, resolve, sep } from 'node:path'
 
 import {
   backupNotRestoredMessage,
@@ -42,6 +42,7 @@ import {
   admittedParamsOf,
   connectionStatusOf,
 } from '../../adapter/mcp-tool-translator/mcp-tool-translator'
+import { imageToJsonPromptTextForAgent } from '../../use-case/import-schedule-from-image/import-schedule-from-image'
 import { openPageResultOf, type DefaultBrowserOptions } from './default-browser'
 import { CLOSE_GOING_AWAY, CLOSE_POLICY_VIOLATION, closeWebSocket, openWebSocket, receiveChunk, sendPing, sendText, type WebSocketLink } from './web-socket-link'
 
@@ -109,12 +110,13 @@ const UNANSWERED_PINGS_TO_DROP = 2
 const HELD_PAGE_PROBE_MS = 5_000
 
 // <generated -- do not edit by hand>
-// From docs/spec/_source/agent-api-members.json (table T-107, the members AM-36, AM-37, AM-30 the relay answers, the MCP-only keys of AM-17 and AM-11, AM-12, AM-13, AM-14, AM-15, AM-34).
-// Spec: AM-36, AM-37, AM-30, AG-12
+// From docs/spec/_source/agent-api-members.json (table T-107, the members AM-36, AM-37, AM-30, AM-42 the relay answers, the MCP-only keys of AM-17 and AM-11, AM-12, AM-13, AM-14, AM-15, AM-34).
+// Spec: AM-36, AM-37, AM-30, AM-42, AG-12
 // Why: the relay answers the members named below from what it carries, so the members work before a page is connected (AG-12 (4)).
 const READ_PAGE_URL = 'readPageUrl'
 const OPEN_PAGE_IN_BROWSER = 'openPageInBrowser'
 const READ_SCHEMA = 'readSchema'
+const READ_HOW_TO_CONVERT_SCHEDULE_TO_GRS_JSON = 'readHowToConvertScheduleToGrsJson'
 // Spec: AM-17, AG-12
 const WATCH_CHANGES = 'watchChanges'
 const WAIT_MS_KEY = 'waitMilliseconds'
@@ -131,9 +133,9 @@ const SAVED_EXTENSION_OF: Readonly<Record<string, string>> = {
 }
 // Spec: AM-1, AG-1, AG-12
 // Why: the relay compares its own version with the page's lower bounds, and the page's version with the two below (AG-12 (7)).
-const AGENT_API_VERSION = '4.1.0'
+const AGENT_API_VERSION = '4.2.0'
 const MINIMUM_PAGE_AGENT_API_VERSION = '4.0.0'
-const RECOMMENDED_PAGE_AGENT_API_VERSION = '4.1.0'
+const RECOMMENDED_PAGE_AGENT_API_VERSION = '4.2.0'
 // </generated>
 
 const WEBSOCKET_GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11'
@@ -464,7 +466,7 @@ type PageReply = { readonly answer: RelayedAnswer } | { readonly unanswered: Mcp
 /** @purity non-pure */
 function pageReplyOf(state: RelayState, call: RelayedCall, canceled: Promise<null>): Promise<PageReply> {
   const page = state.page
-  if (page === null) return Promise.resolve({ unanswered: pageNotConnectedResult(state.pageUrl) })
+  if (page === null) return Promise.resolve({ unanswered: pageNotConnectedResult(state.pageUrl, call.member) })
   const callId = state.nextPageCallId
   state.nextPageCallId += 1
   const deadlineMs = state.options.callDeadlineMs ?? NOT_STORED_RELAY_CALL_DEADLINE['S-654']
@@ -473,7 +475,7 @@ function pageReplyOf(state: RelayState, call: RelayedCall, canceled: Promise<nul
   sendText(page, JSON.stringify({ jsonrpc: JSON_RPC_VERSION, id: callId, method: call.member, params: call.params, ...caller }))
   return answer.then(/** @purity non-pure */ (received): PageReply => {
     if (received === 'timedOut') return { unanswered: relayTimedOutResult(call.member, deadlineMs) }
-    if (received === null) return { unanswered: pageNotConnectedResult(state.pageUrl) }
+    if (received === null) return { unanswered: pageNotConnectedResult(state.pageUrl, call.member) }
     if ('error' in received) logAt(state, 'error', `${call.member} failed in the page: ${received.error.message}`)
     return { answer: received }
   })
@@ -488,9 +490,16 @@ async function pageResultOf(state: RelayState, call: RelayedCall, canceled: Prom
 // Why: Windows opens these as devices whatever extension follows; `:` would open an alternate data stream.
 const DEVICE_NAME = /^(con|prn|aux|nul|com[0-9¹²³]|lpt[0-9¹²³]|conin\$|conout\$)$/i
 const FORBIDDEN_CHARACTERS = /[<>:"|?*\u0000-\u001f]/
+// Why: control characters over U+007E, and the characters that turn the order of the letters, so the person would read another name.
+const HIDDEN_CHARACTERS = /[\u007f-\u009f\u061c\u200e\u200f\u2028-\u202e\u2066-\u2069]/
+// Why: Windows reads a slash as a backslash, so any two leading separators start a network path.
+const FULL_PATH_START = /^(?:[a-z]:[\\/]|[\\/]{2}|\/)/i
+const NETWORK_START_LENGTH = 2
+// Why: a network path names a computer, a shared folder and a file.
+const FEWEST_NETWORK_PARTS = 3
 const PATH_SEPARATORS = /[\\/]/
 const LONGEST_NAME_PART = 255
-const BAK_SUFFIX = '.bak'
+const BACKUP_MARK = '-auto-bak'
 const TEMP_NAME_BYTES = 6
 // Why: the page hands a PNG over as base64 (AM-14 in relayed-call.ts); every other format is text.
 const BASE64_EXTENSION = '.png'
@@ -504,17 +513,40 @@ function namePartProblemOf(part: string): string | null {
   return null
 }
 
-// Spec: AG-12
+// Trap: Node.js reads a path with a drive letter on macOS and Linux as a relative name and would make a file with that whole name.
 /** @purity pure */
-function saveNameProblemOf(fileName: unknown, extension: string): string | null {
+function fullPathProblemOf(start: string, partCount: number, platform: NodeJS.Platform): string | null {
+  if (platform !== 'win32') return start === '' || start.startsWith('/') ? null : 'fileName is a full path of another operating system'
+  const isShort = start.length === NETWORK_START_LENGTH && partCount < FEWEST_NETWORK_PARTS
+  return isShort ? 'fileName must name a computer, a shared folder and a file in a network path' : null
+}
+
+interface SaveNameRules {
+  readonly takesFullPath?: boolean
+  readonly platform?: NodeJS.Platform
+}
+
+// Spec: AG-12, IMPS-2255
+// Why: GRS Relay refuses every full path (AG-12), and only GRS CLI writes to any folder (IMPS-2255).
+/** @purity pure */
+export function saveNameProblemOf(fileName: unknown, extension: string, rules: SaveNameRules = {}): string | null {
   if (typeof fileName !== 'string' || fileName === '') return 'fileName must be a non-empty string'
-  if (FORBIDDEN_CHARACTERS.test(fileName) || PATH_SEPARATORS.test(fileName[0]!)) {
-    return 'fileName must be relative to the save folder: no drive, no leading slash, no ":" and none of < > " | ? *'
+  const { takesFullPath = false, platform = process.platform } = rules
+  const start = takesFullPath ? (FULL_PATH_START.exec(fileName)?.[0] ?? '') : ''
+  const name = fileName.slice(start.length)
+  if (FORBIDDEN_CHARACTERS.test(name) || (takesFullPath && HIDDEN_CHARACTERS.test(name)) || (start === '' && PATH_SEPARATORS.test(fileName[0]!))) {
+    const place = takesFullPath
+      ? 'a name relative to the save folder, or a full path: no control character, no ":" except after the drive letter'
+      : 'relative to the save folder: no drive, no leading slash, no ":"'
+    return `fileName must be ${place} and none of < > " | ? *`
   }
-  for (const part of fileName.split(PATH_SEPARATORS)) {
+  const parts = name.split(PATH_SEPARATORS)
+  for (const part of parts) {
     const problem = namePartProblemOf(part)
     if (problem !== null) return `fileName ${problem}`
   }
+  const pathProblem = fullPathProblemOf(start, parts.length, platform)
+  if (pathProblem !== null) return pathProblem
   return fileName.toLowerCase().endsWith(extension) ? null : `fileName must end in ${extension}`
 }
 
@@ -531,41 +563,42 @@ interface SaveTarget {
 }
 
 /** @purity non-pure */
-async function realFolderOf(folder: string): Promise<string | McpToolResult> {
+async function realFolderOf(member: string, folder: string): Promise<string | McpToolResult> {
   try {
     await mkdir(folder, { recursive: true })
     return await realpath(folder)
   } catch (error) {
-    return relayRefusalResult('saveFolderUnavailable', `The save folder ${folder} cannot be made or read: ${String(error)}`, { saveFolderPath: folder })
+    return relayRefusalResult(member, 'saveFolderUnavailable', `The save folder ${folder} cannot be made or read: ${String(error)}`, { saveFolderPath: folder })
   }
 }
 
 // Spec: AG-12
 // Trap: the real path is checked, not the name: a link or junction inside the folder can lead out of it.
 /** @purity non-pure */
-async function saveTargetOf(options: McpRelayOptions, fileName: string): Promise<SaveTarget | McpToolResult> {
-  const folder = await realFolderOf(resolve(options.saveFolder || join(homedir(), 'Documents', 'GRS')))
+async function saveTargetOf(options: McpRelayOptions, member: string, fileName: string): Promise<SaveTarget | McpToolResult> {
+  const folder = await realFolderOf(member, resolve(options.saveFolder || join(homedir(), 'Documents', 'GRS')))
   if (typeof folder !== 'string') return folder
   const named = resolve(folder, fileName)
-  const leadsOut = relayRefusalResult('badFileName', `fileName ${fileName} leads out of the save folder`, { fileName })
+  const leadsOut = relayRefusalResult(member, 'badFileName', `fileName ${fileName} leads out of the save folder`, { fileName })
   if (!isInside(folder, named)) return leadsOut
-  const parent = await realFolderOf(dirname(named))
+  const parent = await realFolderOf(member, dirname(named))
   if (typeof parent !== 'string') return parent
   const path = join(parent, basename(named))
   if (!isInside(folder, path)) return leadsOut
   const held = await lstatOrAbsent(path)
   if (held !== null && !held.isFile()) {
-    return relayRefusalResult('badFileName', `fileName ${fileName} names a folder or a link, not a file`, { fileName })
+    return relayRefusalResult(member, 'badFileName', `fileName ${fileName} names a folder or a link, not a file`, { fileName })
   }
   return { path, isExisting: held !== null }
 }
 
 /** @purity pure */
-function fileExistsResult(target: SaveTarget): McpToolResult {
+function fileExistsResult(member: string, target: SaveTarget): McpToolResult {
   return relayRefusalResult(
+    member,
     'fileExists',
     `${target.path} already exists. Ask the person whether to replace the file, ` +
-      'then call again with canOverwrite true; the old file is kept as .bak.',
+      'then call again with canOverwrite true; the old file is kept in the same folder with -auto-bak added to the name (for example plan-auto-bak.json).',
     { existingFilePath: target.path },
   )
 }
@@ -581,12 +614,20 @@ async function lstatOrAbsent(path: string): Promise<Awaited<ReturnType<typeof ls
   }
 }
 
+// Spec: AG-12, AV-21
+// Why: the end of the name stays, so a program that opens the old file opens the backup too.
+/** @purity pure */
+function backupPathOf(path: string): string {
+  const { dir, name, ext } = parse(path)
+  return join(dir, `${name}${BACKUP_MARK}${ext}`)
+}
+
 // Spec: NFR-017, IMPS-2112, AG-12, AV-21
 // Why: the new bytes go to a temporary file first, so a write that stops half way leaves the old file whole.
 /** @purity non-pure */
-async function writeSaveTarget(target: SaveTarget, bytes: Buffer): Promise<McpToolResult> {
+async function writeSaveTarget(member: string, target: SaveTarget, bytes: Buffer): Promise<McpToolResult> {
   const temporary = join(dirname(target.path), `.${basename(target.path)}.${randomBytes(TEMP_NAME_BYTES).toString('hex')}.tmp`)
-  const backup = `${target.path}${BAK_SUFFIX}`
+  const backup = backupPathOf(target.path)
   let isMovedToBackup = false
   try {
     await writeFile(temporary, bytes, { flag: 'wx' })
@@ -601,14 +642,14 @@ async function writeSaveTarget(target: SaveTarget, bytes: Buffer): Promise<McpTo
     await unlink(temporary).catch(() => undefined)
     const failure = `${target.path} could not be written: ${String(error)}`
     const message = isLeftInBackup ? backupNotRestoredMessage(failure, basename(target.path), backup) : failure
-    return relayRefusalResult('saveFolderUnavailable', message, { saveFolderPath: dirname(target.path) })
+    return relayRefusalResult(member, 'saveFolderUnavailable', message, { saveFolderPath: dirname(target.path) })
   }
   const saved = { isAccepted: true, savedFilePath: target.path, savedFileBytes: bytes.length, backupFilePath: target.isExisting ? backup : null }
   return { content: [{ type: 'text', text: JSON.stringify(saved) }], structuredContent: saved }
 }
 
 // Spec: AG-12, AM-11, AM-12, AM-13, AM-14, AM-15, IMPS-2112
-// Trap: saves take turns, and the target is judged again in its turn: a file may have appeared, and a failing save puts its .bak back.
+// Trap: saves take turns, and the target is judged again in its turn: a file may have appeared, and a failing save puts its backup back.
 /** @purity non-pure */
 async function saveResultOf(
   state: RelayState,
@@ -619,12 +660,12 @@ async function saveResultOf(
   const extension = SAVED_EXTENSION_OF[call.member]!
   const fileName = toolArguments[FILE_NAME_KEY]
   const problem = saveNameProblemOf(fileName, extension)
-  if (problem !== null) return relayRefusalResult('badFileName', problem, typeof fileName === 'string' ? { fileName } : {})
+  if (problem !== null) return relayRefusalResult(call.member, 'badFileName', problem, typeof fileName === 'string' ? { fileName } : {})
   const mayReplace = toolArguments[OVERWRITE_KEY] === true || state.options.confirmsBeforeOverwrite === false
   /** @purity non-pure */
   const judged = async (): Promise<SaveTarget | McpToolResult> => {
-    const target = await saveTargetOf(state.options, fileName as string)
-    return 'path' in target && target.isExisting && !mayReplace ? fileExistsResult(target) : target
+    const target = await saveTargetOf(state.options, call.member, fileName as string)
+    return 'path' in target && target.isExisting && !mayReplace ? fileExistsResult(call.member, target) : target
   }
   const before = await judged()
   if (!('path' in before)) return before
@@ -635,7 +676,7 @@ async function saveResultOf(
   if (exported['isAccepted'] !== true || typeof value !== 'string') return mcpToolResultOf(call.member, reply.answer)
   const turn = state.lastSave.then(/** @purity non-pure */ async () => {
     const target = await judged()
-    return 'path' in target ? writeSaveTarget(target, Buffer.from(value, extension === BASE64_EXTENSION ? 'base64' : 'utf8')) : target
+    return 'path' in target ? writeSaveTarget(call.member, target, Buffer.from(value, extension === BASE64_EXTENSION ? 'base64' : 'utf8')) : target
   })
   state.lastSave = turn.catch(() => undefined)
   return turn
@@ -671,18 +712,19 @@ async function watchResultOf(
   canceled: Promise<null>,
 ): Promise<McpToolResult> {
   const page = state.page
-  if (page === null) return pageNotConnectedResult(state.pageUrl)
+  const notConnected = pageNotConnectedResult(state.pageUrl, call.member)
+  if (page === null) return notConnected
   if (!state.isWatchSubscribed) {
     state.isWatchSubscribed = true
     const subscribed = await pageResultOf(state, call, canceled)
-    if (state.page !== page) return pageNotConnectedResult(state.pageUrl)
+    if (state.page !== page) return notConnected
     if (subscribed.isError === true || subscribed.structuredContent?.['isAccepted'] === false) {
       state.isWatchSubscribed = false
       return subscribed
     }
   }
   if (state.notices.length === 0 && waitMilliseconds > 0) await noticeOrTimeout(state, waitMilliseconds, canceled)
-  if (state.page !== page) return pageNotConnectedResult(state.pageUrl)
+  if (state.page !== page) return notConnected
   const notices = state.notices
   state.notices = []
   state.isDroppingNotices = false
@@ -707,9 +749,28 @@ function namesOutsideTheEnum(toolName: string, toolArguments: unknown): McpToolR
     const message = outside === null
       ? `${key} is ${JSON.stringify(given)}, not a list of the names ${toolName} takes: ${listed.join(', ')}.`
       : `${key} holds ${named}, which ${outside.length === 1 ? 'is' : 'are'} not among the names ${toolName} takes: ${listed.join(', ')}.`
-    return relayRefusalResult('malformedRequest', message, { member: toolName, jsonPointer: `/${key}` })
+    return relayRefusalResult(toolName, 'malformedRequest', message, { jsonPointer: `/${key}` })
   }
   return null
+}
+
+// Spec: IMPS-2186, IMPS-2187, IMPS-2194
+/** @purity pure */
+function scheduleConversionInstructionsResultOf(toolArguments: unknown): McpToolResult {
+  if (toolArguments !== undefined && (!isPlainRecord(toolArguments) || Object.keys(toolArguments).length !== 0)) {
+    const member = READ_HOW_TO_CONVERT_SCHEDULE_TO_GRS_JSON
+    return relayRefusalResult(member, 'malformedRequest', `${member} takes no arguments`)
+  }
+  return { content: [{ type: 'text', text: imageToJsonPromptTextForAgent('relay') }] }
+}
+
+/** @purity non-pure */
+async function relayOwnToolReplyOf(state: RelayState, name: string, toolArguments: unknown): Promise<McpReply | undefined> {
+  if (name === READ_HOW_TO_CONVERT_SCHEDULE_TO_GRS_JSON) return { result: scheduleConversionInstructionsResultOf(toolArguments) }
+  if (name === READ_SCHEMA) return { result: schemaToolResultOf(state.options, toolArguments) }
+  if (name === READ_PAGE_URL) return { result: mcpToolResultOf(name, { result: { pageUrl: state.pageUrl, ...connectionStatusOf(state.admissions, state.page !== null) } }) }
+  if (name === OPEN_PAGE_IN_BROWSER) return { result: await openPageResultOf(state, OPEN_PAGE_IN_BROWSER, () => connectionStatusOf(state.admissions, state.page !== null)) }
+  return undefined
 }
 
 /** @purity non-pure */
@@ -717,9 +778,8 @@ async function toolCallReplyOf(state: RelayState, id: unknown, params: unknown):
   const name = isPlainRecord(params) ? params['name'] : undefined
   const toolArguments = isPlainRecord(params) ? params['arguments'] : undefined
   if (typeof name !== 'string') return { error: { code: INVALID_PARAMS, message: 'tools/call needs a tool name' } }
-  if (name === READ_SCHEMA) return { result: schemaToolResultOf(state.options, toolArguments) }
-  if (name === READ_PAGE_URL) return { result: mcpToolResultOf(name, { result: { pageUrl: state.pageUrl, ...connectionStatusOf(state.admissions, state.page !== null) } }) }
-  if (name === OPEN_PAGE_IN_BROWSER) return { result: await openPageResultOf(state, OPEN_PAGE_IN_BROWSER, () => connectionStatusOf(state.admissions, state.page !== null)) }
+  const local = await relayOwnToolReplyOf(state, name, toolArguments)
+  if (local !== undefined) return local
   const outsideTheEnum = namesOutsideTheEnum(name, toolArguments)
   if (outsideTheEnum !== null) return { result: outsideTheEnum }
   const isSaving = Object.prototype.hasOwnProperty.call(SAVED_EXTENSION_OF, name)
@@ -747,6 +807,7 @@ async function toolCallReplyOf(state: RelayState, id: unknown, params: unknown):
   }
 }
 
+// Spec: IMPS-2193
 /** @purity non-pure */
 function mcpReplyOf(state: RelayState, id: unknown, method: string, params: unknown): McpReply | Promise<McpReply | null> {
   switch (method) {

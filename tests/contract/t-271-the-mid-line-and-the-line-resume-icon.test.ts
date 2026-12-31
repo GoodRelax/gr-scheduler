@@ -7,7 +7,7 @@ import { EPS, bandOf, bandOfRect, day, sceneOf as crossSection, taskOf } from '.
 
 const MARK = { scheduleCanvasElements: { isProgressStatusMarkVisible: true } }
 // Why: a finished actual keeps its arrow head, whose height widens the band of the actual line (XS-6).
-const FINISHED = { stop: null, resume: null, resumeValid: false, actualFinish: isoPlus(PLAN_START, 8) }
+const FINISHED = { actualStop: null, plannedResume: null, actualFinish: isoPlus(PLAN_START, 8) }
 
 describe('T-271 XS-7 the mid-line between the two line centers', () => {
   for (const shapeKind of ['arrow', 'endpointSpan'] as const) {
@@ -29,15 +29,15 @@ describe('T-271 XS-7 the mid-line between the two line centers', () => {
 describe('T-271 XS-12 the resume icon of a line-only shape', () => {
   const stopped = (shape: 'arrow' | 'dumbbell', over: Readonly<Record<string, unknown>>) =>
     crossSection({
-      tasks: [taskOf({ name: 'ab', start: day(2), finish: day(28), actualStart: day(2), stop: day(6), percentComplete: 20, ...over })],
+      tasks: [taskOf({ name: 'ab', start: day(2), finish: day(28), actualStart: day(2), actualStop: day(6), ...over })],
       taskShape: shape,
       settings: { 'scheduleCanvasElements.isProgressStatusMarkVisible': true },
     })
 
   for (const shape of ['arrow', 'dumbbell'] as const) {
     for (const [what, over, standsOn] of [
-      ['dated', { resume: day(12), resumeValid: true }, 12],
-      ['undecided', { resumeValid: false }, 7],
+      ['dated', { plannedResume: day(12), isSuspended: true }, 12],
+      ['undecided', { isSuspended: true }, 7],
     ] as const) {
       // Spec: XS-12
       it(`${shape}, ${what}: the arm lies on the actual line, the bar drops from it at the left edge of the resume day, the box is the name size`, () => {

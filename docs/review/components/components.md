@@ -65,7 +65,7 @@
 | usecase | ShiftWholeSchedule | Tells whether a bundle of writes is a whole schedule shift (UC-020). | UC-020 |
 | usecase | SearchTasks | Makes the writes that open the task group of a jump target and its ancestors and bring it into view (UC-021). | UC-021 |
 | usecase | ImportScheduleFromImage | Builds the prompt that has an AI turn a schedule image into GRS JSON, and the schema file sent with it (UC-022). | UC-022 |
-| usecase | WriteBackToWbsMaster | Tells a document that holds work values apart (UC-023). | UC-023 |
+| usecase | WriteBackToWbsMaster | Runs the MSPDI export that writes the schedule back to an external WBS master by FR-057 (UC-023). | UC-023 |
 | usecase | FoldTaskGroups | Names EditDocument's table T-328 judgment as the entry that opens and closes the task group tree (UC-024). | UC-024 |
 
 ## Edges
@@ -224,6 +224,7 @@
 | dependency | ValidateImportedDocument | Document | document type | reads the document root type it checks |  |
 | dependency | ValidateImportedDocument | DocumentSettings | settings type | reads the settings type it checks |  |
 | dependency | ValidateImportedDocument | Schedule | date columns + day maths | reads the date columns and the day arithmetic each taken-in task is checked with |  |
+| dependency | McpRelayServer | ImportScheduleFromImage | calls | McpRelayServer calls what ImportScheduleFromImage publishes, to answer readHowToConvertScheduleToGrsJson itself (AG-12 (4), FR-392) |  |
 | dependency | McpRelayServer | McpToolTranslator | translate tool calls | maps each MCP tool call to a relayed call and each answer back |  |
 | dependency | McpToolTranslator | AgentApiEndpoint | call and answer types | reads only the types of the relayed call and answer (RelayedCall, RelayedAnswer, AgentApi) |  |
 | dependency | ScreenState | DocumentSettings | table windows | names its table windows by the keys of the three table views (T-353), so the two lists cannot drift |  |
@@ -233,6 +234,8 @@
 | dependency | AgentApiEndpoint | OperateThroughAgentApi | calls | AgentApiEndpoint calls what OperateThroughAgentApi publishes |  |
 | dependency | AgentApiEndpoint | DiagnoseDelay | calls | AgentApiEndpoint calls what DiagnoseDelay publishes |  |
 | dependency | AgentApiEndpoint | SearchTasks | calls | AgentApiEndpoint calls what SearchTasks publishes |  |
+| dependency | AgentApiEndpoint | DocumentSettings | time of day shown | reads whether the document shows the time of day, for the check of actual dates |  |
+| dependency | AgentApiEndpoint | ValidateImportedDocument | document rules | counts the rules that the document breaks, for validateDocument |  |
 | dependency | AnnotateSchedule | EditDocument | calls | AnnotateSchedule calls what EditDocument publishes |  |
 | dependency | AnnotateSchedule | Schedule | calls | AnnotateSchedule calls what Schedule publishes |  |
 | dependency | AnnotateSchedule | ScheduleLayout | calls | AnnotateSchedule calls what ScheduleLayout publishes |  |
@@ -280,6 +283,7 @@
 | dependency | DiagnoseDelay | Schedule | calls | DiagnoseDelay calls what Schedule publishes |  |
 | dependency | SaveDocument | Document | calls | SaveDocument calls what Document publishes |  |
 | dependency | ScreenRenderer | FindDelays | calls | ScreenRenderer calls what FindDelays publishes |  |
+| dependency | ScreenRenderer | EditDocument | actual-to-planned duration percent | reads the actual-to-planned duration percent for the tooltip, the search window and the delay report |  |
 | dependency | SearchTasks | Document | calls | SearchTasks calls what Document publishes |  |
 | dependency | SearchTasks | DocumentSettings | calls | SearchTasks calls what DocumentSettings publishes |  |
 | dependency | SearchTasks | EditDocument | calls | SearchTasks calls what EditDocument publishes |  |
@@ -307,6 +311,8 @@
 | dependency | SingleHtmlShell | ConsultAiOnSchedule | calls | SingleHtmlShell calls what ConsultAiOnSchedule publishes |  |
 | dependency | SingleHtmlShell | WriteBackToWbsMaster | calls | SingleHtmlShell calls what WriteBackToWbsMaster publishes |  |
 | dependency | WriteBackToWbsMaster | Document | calls | WriteBackToWbsMaster calls what Document publishes |  |
+| dependency | ScreenRenderer | Document | text column limits | reads the limit of each text column a screen field writes (IMPS-2222) |  |
+| dependency | McpToolTranslator | Document | text column limits | reads the limit of the caller name and counts its characters (IMPS-2226) |  |
 
 ## Clusters
 

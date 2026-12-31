@@ -7,7 +7,9 @@ import type { Document } from '../../entity/document-model/document/document'
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
 import {
   type Assignment,
+  type BaselineTask,
   blankTaskStyle,
+  isOverMsProjectUrlLimit,
   type Calendar,
   type CommentBox,
   type HighlightBox,
@@ -216,6 +218,35 @@ interface MergeContext {
   readonly uids: TaskUidMapping
 }
 
+// Spec: MG-17
+// Why: an empty element may be MS Project writing back a link GRS sent as a title alone; it names no URL.
+/** @purity pure */
+function isUrlInFile(task: Task): boolean {
+  const kept = task.grs.passthrough?.['HyperlinkAddress']
+  return task.hyperlinkAddress !== undefined || (kept !== undefined && kept !== '')
+}
+
+// Spec: T-032, MG-17, EX-60
+// Why: MS Project holds no URL that long, so a file without one never says the URL was removed; nothing is told.
+/** @purity pure */
+function isLongUrlKept(task: Task, held: unknown, context: MergeContext): held is string {
+  return context.input.request.format === 'mspdi' && typeof held === 'string' && isOverMsProjectUrlLimit(held) && !isUrlInFile(task)
+}
+
+/** @purity pure */
+function keptLongUrlOf(task: Task, uid: number, context: MergeContext): Partial<Pick<Task, 'hyperlinkAddress'>> {
+  const held = context.input.index.taskByUid.get(uid)?.hyperlinkAddress
+  return isLongUrlKept(task, held, context) ? { hyperlinkAddress: held } : {}
+}
+
+// Spec: MG-17, IMPS-2330
+// Why: a URL kept in passthrough stays where the document held it.
+/** @purity pure */
+function keptLongPassthroughOf(task: Task, kept: Task, context: MergeContext): Partial<Pick<Task['grs'], 'passthrough'>> {
+  const held = kept.grs.passthrough?.['HyperlinkAddress']
+  return isLongUrlKept(task, held, context) ? { passthrough: { ...task.grs.passthrough, HyperlinkAddress: held } } : {}
+}
+
 // Spec: T-032, MG-8, AT-208, AT-210, FR-021
 // Why: an MSPDI read of a task this document holds keeps the task's own GRS look and task group; every other
 // merged task brings its own; each one records where it came from (importOrigin).
@@ -230,7 +261,16 @@ function mergedGrsOf(task: Task, uid: number, context: MergeContext): Task['grs'
     mspdiImportCountWhenLastIncluded: context.mspdiImportCount,
   }
   if (request.format === 'grsJson' || kept === undefined) return { ...task.grs, importOrigin }
-  return { ...task.grs, style: styleFollowingMilestone(kept.grs.style, task), taskGroupId: kept.grs.taskGroupId, importOrigin }
+  const { aiUsageNote, style, taskGroupId } = kept.grs
+  const { aiUsageNote: _ignored, ...incoming } = task.grs
+  return {
+    ...incoming,
+    ...(aiUsageNote === undefined ? {} : { aiUsageNote }),
+    ...keptLongPassthroughOf(task, kept, context),
+    style: styleFollowingMilestone(style, task),
+    taskGroupId,
+    importOrigin,
+  }
 }
 
 // Spec: T-032, MG-5, MG-8, IV-2
@@ -245,6 +285,7 @@ function mergedTaskOf(task: Task, uid: number, context: MergeContext, tally: Mer
     { what: 'calendar', owner, missing: `calendarUid ${String(heldCalendar)}` }, tally)
   const merged: Task = {
     ...rest,
+    ...keptLongUrlOf(task, uid, context),
     uid,
     ...(parentTaskUid === undefined ? {} : { parentTaskUid }),
     ...(calendarUid === undefined ? {} : { calendarUid }),
@@ -410,6 +451,7 @@ export function builtMerge(input: MergeInput): ImportOutcome {
   const parts: Partial<ScheduleData> = {
     project: mergedProject(current.project, incoming.project),
     calendars,
+    baselineTasks: mergedBaselineTasks(request, uids.mergedUidOf),
     tasks: [...tasks.values()],
     resources,
     assignments,
@@ -427,6 +469,22 @@ export function builtMerge(input: MergeInput): ImportOutcome {
     document,
     report: mergeReportOf(input, document, mspdiImportCount, uids, untouched, withoutTaskGroup, tally.dropped),
   }
+}
+
+// Spec: OP-4, QN-22, MR-16
+// Why: a merge of an MSPDI takes its Baseline 0 under the merged uids, and a current baseline task of the same uid gives way.
+/** @purity pure */
+function mergedBaselineTasks(request: ImportRequest, mergedUidOf: ReadonlyMap<number, number>): readonly BaselineTask[] {
+  const held = request.current.scheduleData.baselineTasks ?? []
+  if (request.format !== 'mspdi') return held
+  const taken = (request.incoming.scheduleData.baselineTasks ?? []).flatMap(
+    /** @purity pure */ (row) => {
+      const uid = mergedUidOf.get(row.uid)
+      return uid === undefined ? [] : [{ ...row, uid }]
+    },
+  )
+  const takenUids = new Set(taken.map((row) => row.uid))
+  return [...held.filter((row) => !takenUids.has(row.uid)), ...taken]
 }
 
 // Spec: T-056, JDG-3309

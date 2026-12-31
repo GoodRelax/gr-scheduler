@@ -46,7 +46,6 @@ import {
   type ProgressStatusPlacement,
   type TaskCommandOf,
 } from './edit-task'
-import { repriced } from './percent-complete'
 
 const DUMMY_FINISH_HOLDS: readonly ActualGrabHold[] = ['barDummyFinish', 'arrowDummyFinish']
 
@@ -96,7 +95,9 @@ function actualsEdited(task: Task): Task {
   return withPassthrough(task, Object.entries(held).filter(([name]) => name !== CARRIED_ACTUAL_DURATION))
 }
 
-type ActualColumn = 'actualStart' | 'stop' | 'actualFinish' | 'resume' | 'resumeValid'
+type ProgressDate = keyof RememberedActual | 'plannedResume'
+
+type ActualColumn = ProgressDate | 'isSuspended'
 
 type ActualColumns = { readonly [K in ActualColumn]?: Task[K] | undefined }
 
@@ -124,30 +125,25 @@ export interface CycledPlanActual {
   readonly remembered: RememberedActual | null
 }
 
-// Spec: PV-4, IMPS-1666
+// Spec: PV-4, IMPS-1666, IMPS-393
 /** @purity pure */
 function actualTakenOff(task: Task): RememberedActual {
-  const duration = passthroughOf(task)[CARRIED_ACTUAL_DURATION]
   return definedOnly<RememberedActual>({
     actualStart: task.actualStart,
     actualFinish: task.actualFinish,
-    stop: task.stop,
-    passthroughActualDuration: typeof duration === 'string' ? duration : undefined,
+    actualStop: task.actualStop,
   })
 }
 
 // Spec: PV-1, PV-5, IMPS-1670, IMPS-1671
 /** @purity pure */
 function actualPutBack(task: Task, actual: RememberedActual): Task {
-  const duration = actual.passthroughActualDuration
-  const carried = duration === undefined
-    ? task
-    : withPassthrough(task, Object.entries({ ...passthroughOf(task), [CARRIED_ACTUAL_DURATION]: duration }))
-  return withActualColumns(carried, {
+  return withActualColumns(task, {
     actualStart: actual.actualStart,
     actualFinish: actual.actualFinish,
-    stop: actual.stop,
-    resume: undefined,
+    actualStop: actual.actualStop,
+    plannedResume: undefined,
+    isSuspended: undefined,
   })
 }
 
@@ -157,16 +153,16 @@ function actualCleared(task: Task): Task {
   return actualsEdited(withActualColumns(task, {
     actualStart: undefined,
     actualFinish: undefined,
-    stop: undefined,
-    resume: undefined,
-    resumeValid: false,
+    actualStop: undefined,
+    plannedResume: undefined,
+    isSuspended: undefined,
   }))
 }
 
 // Spec: DU-1, PV-4, FR-090
 /** @purity pure */
 function unstartedCopyOf(task: Task): Task {
-  return { ...actualCleared(task), percentComplete: 0 }
+  return actualCleared(task)
 }
 
 // Spec: CM-8, CM-28, DU-1, EX-12, CY-7
@@ -180,14 +176,14 @@ export function pastedCopyOf(task: Task, data: ScheduleData, within: WorkingCale
 /** @purity pure */
 function startedAgain(task: Task, remembered: RememberedActual | null,
                       around: CycleSurroundings): Task {
-  if (remembered !== null) return { ...actualPutBack(task, remembered), resumeValid: true }
+  if (remembered !== null) return actualPutBack(task, remembered)
   if (around.startSide === null) return task
   return actualsEdited(withActualColumns(task, {
     actualStart: around.startSide,
-    stop: around.floorDay ?? undefined,
+    actualStop: around.floorDay ?? undefined,
     actualFinish: undefined,
-    resume: undefined,
-    resumeValid: true,
+    plannedResume: undefined,
+    isSuspended: undefined,
   }))
 }
 
@@ -199,16 +195,19 @@ function cycledMilestone(task: Task, remembered: RememberedActual | null,
     return { task: actualCleared(task), remembered: actualTakenOff(task) }
   }
   if (remembered !== null) {
-    return { task: { ...actualPutBack(task, remembered), resumeValid: false }, remembered: null }
+    // Why: a milestone turns between unstarted and finished only (PV-5), so an unfinished end comes back as its finish.
+    const { actualStop, ...kept } = remembered
+    const asFinished = kept.actualFinish === undefined && actualStop !== undefined ? { ...kept, actualFinish: actualStop } : remembered
+    return { task: actualPutBack(task, asFinished), remembered: null }
   }
   if (startSide === null) return { task, remembered }
   return {
     task: actualsEdited(withActualColumns(task, {
       actualStart: startSide,
       actualFinish: startSide,
-      stop: undefined,
-      resume: undefined,
-      resumeValid: false,
+      actualStop: undefined,
+      plannedResume: undefined,
+      isSuspended: undefined,
     })),
     remembered: null,
   }
@@ -217,7 +216,7 @@ function cycledMilestone(task: Task, remembered: RememberedActual | null,
 // Spec: CM-15, T-021a, IMPS-452, IMPS-490, IMPS-509, IMPS-510, PV-2, PV-3, IMPS-433, IMPS-1663, IMPS-1664, IMPS-1666
 // Trap: `around` left out reads S-129 as 1; hand the floor day in, or PV-1 puts a one-day actual where it is longer.
 /** @purity pure */
-export function cycleTaskProgressStatus(
+export function switchTaskToNextProgressStatus(
   task: Task,
   remembered: RememberedActual | null,
   around: CycleSurroundings = { startSide: task.start, floorDay: task.start, milestone: task.milestone === true },
@@ -229,20 +228,20 @@ export function cycleTaskProgressStatus(
       return { task: startedAgain(task, remembered, around), remembered: null }
     case 'inProgress':
       // Why: one replacement moves the last day, so no actual without a last day is seen (PV-2).
-      return task.stop === undefined
+      return task.actualStop === undefined
         ? { task, remembered }
         : {
-            task: actualsEdited(withActualColumns(task, { actualFinish: task.stop, stop: undefined, resumeValid: false })),
+            task: actualsEdited(withActualColumns(task, { actualFinish: task.actualStop, actualStop: undefined })),
             remembered,
           }
     case 'finished':
-      // Why: move the last day to stop, or clearing actualFinish erases the actual's right end (PV-3).
+      // Why: move the last day to actualStop, or clearing actualFinish erases the actual's right end (PV-3).
       return {
         task: actualsEdited(withActualColumns(task, {
-          stop: task.actualFinish,
+          actualStop: task.actualFinish,
           actualFinish: undefined,
-          resume: undefined,
-          resumeValid: false,
+          plannedResume: undefined,
+          isSuspended: true,
         })),
         remembered,
       }
@@ -303,26 +302,24 @@ export function planDatesEdited(task: Task, data: ScheduleData, within: WorkingC
 
 type ProgressStatus = ProgressStatusPlacement['progressStatus']
 
-type ProgressDate = 'actualStart' | 'stop' | 'resume' | 'actualFinish'
-
 // Spec: T-019, CM-13
 const DATES_OF_STATUS: Readonly<Record<ProgressStatus, readonly ProgressDate[]>> = {
   notStarted: [],
-  inProgress: ['actualStart', 'stop'],
-  suspendedWithResumeDate: ['actualStart', 'stop', 'resume'],
-  suspendedWithoutResumeDate: ['actualStart', 'stop'],
+  inProgress: ['actualStart', 'actualStop'],
+  suspendedWithResumeDate: ['actualStart', 'actualStop', 'plannedResume'],
+  suspendedWithoutResumeDate: ['actualStart', 'actualStop'],
   finished: ['actualStart', 'actualFinish'],
 }
 
 // Spec: T-019
-const RESUME_VALID_OF_STATUS: Readonly<Record<Exclude<ProgressStatus, 'notStarted'>, boolean>> = {
-  inProgress: true,
+const IS_SUSPENDED_OF_STATUS: Readonly<Record<Exclude<ProgressStatus, 'notStarted'>, true | undefined>> = {
+  inProgress: undefined,
   suspendedWithResumeDate: true,
-  suspendedWithoutResumeDate: false,
-  finished: false,
+  suspendedWithoutResumeDate: true,
+  finished: undefined,
 }
 
-// Why: the screen builds a status from the dates the task holds, moved between columns (a finish becomes a stop).
+// Why: the screen builds a status from the dates the task holds, moved between columns (a finish becomes an actualStop).
 /** @purity pure */
 function heldDateTextOf(task: Task, text: string): string | undefined {
   return DATE_COLUMNS.Task.some((column) => task[column] === text) ? text : undefined
@@ -337,8 +334,14 @@ function progressDateRefusals(placement: ProgressStatusPlacement, task: Task): r
     const checked = text === undefined ? { ok: false as const, what: 'is missing' } : checkDateTime(text, heldDateTextOf(task, text))
     if (!checked.ok) faults.push(reject('CM-13', 'IV-14', `${label} ${checked.what}`))
   }
+  const needed: readonly ProgressDate[] = DATES_OF_STATUS[placement.progressStatus]
+  for (const label of PROGRESS_DATES.filter((one) => !needed.includes(one) && placement[one] !== undefined)) {
+    faults.push(reject('CM-13', 'IV-14', `${label} is given, but ${placement.progressStatus} holds no ${label}`))
+  }
   return faults
 }
+
+const PROGRESS_DATES: readonly ProgressDate[] = [...new Set(Object.values(DATES_OF_STATUS).flat())]
 
 type LastDayText =
   | { readonly ok: false; readonly refusal: Refusal }
@@ -382,12 +385,12 @@ function placedLastDayText(document: Document, task: Task, within: WorkingCalend
   return minuteCheckedLastText(within, task, actualStart, text, isTimeOfDayVisibleOf(settingsOf(document)))
 }
 
-type ActualEnds = Pick<Task, 'milestone' | 'actualStart' | 'actualFinish' | 'stop'>
+type ActualEnds = Pick<Task, 'milestone' | keyof RememberedActual>
 
 // Spec: IV-21, IMPS-403
 /** @purity pure */
 function actualSpanMinutesOf(within: WorkingCalendar, task: ActualEnds): number | null {
-  const end = task.actualFinish ?? task.stop
+  const end = task.actualFinish ?? task.actualStop
   if (task.actualStart === undefined || end === undefined) return null
   const from = instantOnSide(within, task.actualStart, startSideOf(task))
   const to = instantOnSide(within, end, 'finish')
@@ -397,7 +400,7 @@ function actualSpanMinutesOf(within: WorkingCalendar, task: ActualEnds): number 
 /** @purity pure */
 function isActualEndsSame(before: ActualEnds, after: ActualEnds): boolean {
   return before.actualStart === after.actualStart && before.actualFinish === after.actualFinish
-    && before.stop === after.stop
+    && before.actualStop === after.actualStop
 }
 
 // Spec: IMPS-403, IV-21, RS-88
@@ -438,28 +441,28 @@ export function setTaskProgressStatus(
   if (faults.length > 0) return refusedEdit(faults)
   const status = command.progressStatus
   if (status === 'notStarted') {
-    // Trap: leave resumeValid alone; T-019's PA-1 cell is a dash, not empty.
     const cleared = withActualColumns(task, {
       actualStart: undefined,
-      stop: undefined,
+      actualStop: undefined,
       actualFinish: undefined,
-      resume: undefined,
+      plannedResume: undefined,
+      isSuspended: undefined,
     })
-    return acceptedEdit(withTask(document, repriced(within, actualsEdited(cleared))))
+    return acceptedEdit(withTask(document, actualsEdited(cleared)))
   }
   const actualStart = command.actualStart as string
   const finished = status === 'finished'
   const lastDay = placedLastDayText(document, task, within, actualStart,
-                                    (finished ? command.actualFinish : command.stop) as string)
+                                    (finished ? command.actualFinish : command.actualStop) as string)
   if (!lastDay.ok) return refusedEdit([lastDay.refusal])
   const placed = withActualColumns(task, {
     actualStart,
-    stop: finished ? undefined : lastDay.text,
+    actualStop: finished ? undefined : lastDay.text,
     actualFinish: finished ? lastDay.text : undefined,
-    resume: status === 'suspendedWithResumeDate' ? command.resume : undefined,
-    resumeValid: RESUME_VALID_OF_STATUS[status],
+    plannedResume: status === 'suspendedWithResumeDate' ? command.plannedResume : undefined,
+    isSuspended: IS_SUSPENDED_OF_STATUS[status],
   })
-  return acceptedEdit(withTask(document, repriced(within, actualsEdited(placed))))
+  return acceptedEdit(withTask(document, actualsEdited(placed)))
 }
 
 interface DummyActualFrame {
@@ -553,10 +556,10 @@ function dummyFinishWrite(document: Document, task: Task, released: string,
   const actualStart = dummyStartText(task.start, planStart, frame)
   const pulled = withActualColumns(task, {
     actualStart,
-    stop: dummyFinishText(actualStart, released, settled.lastDay, frame),
-    resumeValid: true,
+    actualStop: dummyFinishText(actualStart, released, settled.lastDay, frame),
+    isSuspended: undefined,
   })
-  return acceptedEdit(withTask(document, repriced(frame.within, actualsEdited(pulled))))
+  return acceptedEdit(withTask(document, actualsEdited(pulled)))
 }
 
 // Spec: CM-14, FR-043, GO-6, GO-7, GO-8, GO-9, IMPS-438, IMPS-440, IMPS-441, IMPS-442, IMPS-448, IMPS-430
@@ -585,23 +588,22 @@ export function beginTaskActual(
   }
   const startDay = startColumnDayOf(task, released.start) as CalendarDay
   const actualStart = dummyStartText(released.start, startDay, frame)
-  const begun = withActualColumns(task, {
-    actualStart,
-    stop: dummyLastText(actualStart, startDay, frame),
-    resumeValid: true,
-  })
-  return acceptedEdit(withTask(document, repriced(within, actualsEdited(begun))))
+  const lastText = dummyLastText(actualStart, startDay, frame)
+  const begun = withActualColumns(task, frame.milestone
+    ? { actualStart, actualStop: undefined, actualFinish: lastText, isSuspended: undefined, plannedResume: undefined }
+    : { actualStart, actualStop: lastText, isSuspended: undefined })
+  return acceptedEdit(withTask(document, actualsEdited(begun)))
 }
 
 // Spec: CM-15, T-021a, IMPS-431
 /** @purity pure */
-export function cycleTaskProgressStatusInDocument(
+export function switchTaskToNextProgressStatusInDocument(
   document: Document,
-  command: TaskCommandOf<'cycleTaskProgressStatus'>,
+  command: TaskCommandOf<'switchTaskToNextProgressStatus'>,
   task: Task,
   within: WorkingCalendar,
 ): EditResult {
-  const remembered = command.removedActual ?? null
+  const remembered = command.actualToRestore ?? null
   const unusable = remembered === null ? [] : rememberedDateRefusals(remembered)
   if (unusable.length > 0) return refusedEdit(unusable)
   const state = progressStatus(task)
@@ -609,14 +611,14 @@ export function cycleTaskProgressStatusInDocument(
   if (state === 'notStarted' && remembered === null && from === null) {
     return refusedEdit([reject('CM-15', 'FR-012', 'the task does not name both plan dates', 'taskWithoutDates')])
   }
-  if (state === 'inProgress' && task.stop === undefined) {
+  if (state === 'inProgress' && task.actualStop === undefined) {
     return refusedEdit([reject('CM-15', 'FR-011', 'the actual has no last day to finish on')])
   }
   const frame = dummyActualFrameOf(document, task, within, command.snapMinutes ?? MINUTES_PER_CALENDAR_DAY)
   const startSide = from === null ? null : dummyStartText(task.start, from, frame)
   const floorDay = from === null || startSide === null ? null : dummyLastText(startSide, from, frame)
-  const turned = cycleTaskProgressStatus(task, remembered, { startSide, floorDay, milestone: frame.milestone })
-  return acceptedEdit(withTask(document, repriced(within, turned.task)))
+  const turned = switchTaskToNextProgressStatus(task, remembered, { startSide, floorDay, milestone: frame.milestone })
+  return acceptedEdit(withTask(document, turned.task))
 }
 
 // Spec: IV-14, CM-15, JDG-3261
@@ -626,7 +628,7 @@ function rememberedDateRefusals(remembered: RememberedActual): readonly Refusal[
   return DATE_COLUMNS.Task.flatMap(/** @purity pure */ (column) => {
     const text = texts[column]
     const checked = text === undefined ? null : checkDateTime(text)
-    return checked === null || checked.ok ? [] : [reject('CM-15', 'IV-14', `removedActual.${column} ${checked.what}`)]
+    return checked === null || checked.ok ? [] : [reject('CM-15', 'IV-14', `actualToRestore.${column} ${checked.what}`)]
   })
 }
 

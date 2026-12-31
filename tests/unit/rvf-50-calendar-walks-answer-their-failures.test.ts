@@ -71,7 +71,7 @@ describe('FR-011 -- the last day of a length is the day it was before the walks 
 
 // Spec: T-214, IV-14, IV-17
 describe('T-214 -- a published reader stops on a walk failure with the type and the words table T-064 publishes', () => {
-  const closedFailure = 'table T-214: calendar 1 works no day inside the accepted range'
+  const closedFailure = /^calendar 1 works no day inside the accepted range$/
 
   it.each([
     ['dateFromWorkingDays', () => dateFromWorkingDays(closed, day(2026, 1, 1), 1)],
@@ -99,7 +99,7 @@ describe('T-214 -- a published reader stops on a walk failure with the type and 
     ['actualMinutesOf backward', () => actualMinutesOf(withHolidays, daySerialOf(day(2026, 8, 17)) * 1440, daySerialOf(day(1500, 1, 1)) * 1440)],
   ])('Given a span wider than table T-214 When %s counts it Then DaySpanTooWide stops it', (_name, count) => {
     expect(count).toThrow(DaySpanTooWide)
-    expect(count).toThrow(/^table T-214: .* is wider than the \d+ days the accepted range holds$/)
+    expect(count).toThrow(/^(?!table ).* is wider than the \d+ days the accepted range holds$/)
   })
 
   it('Given a span inside table T-214 counted both ways When the minutes are counted Then the backward count is the forward count negated', () => {

@@ -646,11 +646,12 @@
       "evidence": [
        "FR-107",
        "PV-4",
+       "PV-5",
        "GA-18",
        "WS-2"
       ],
       "note": {
-       "ja": "`rememberedActuals` を書き換え、運ぶ `writes` を文書に書く"
+       "ja": "画面は `CM-15` の結果で `rememberedActuals` を更新し、`writes` だけを文書に反映する。"
       }
      },
      "themePreferenceChosen": {
@@ -801,7 +802,10 @@
        "OP-3",
        "U-56",
        "U-61",
-       "U-62"
+       "U-62",
+       "U-72",
+       "U-73",
+       "OP-24"
       ],
       "note": {
        "ja": "ファイルの領域が面を立てる"
@@ -826,10 +830,12 @@
        "IC-97",
        "IC-170",
        "OP-3",
-       "FR-022"
+       "FR-022",
+       "OP-24",
+       "NT-8"
       ],
       "note": {
-       "ja": "`U-56` ・ `U-61` の答えの入口。呼び手は同じ入力から領域 `fileFlow` の答えの出来事も作る"
+       "ja": "`U-56` ・ `U-61` の答えと、`U-72`・`U-73` の OK（`NT-8`）の入口。呼び手は同じ入力から領域 `fileFlow` の答えの出来事（`U-72`・`U-73` では `limitationsAccepted`）も作り、`flowSurfaceAnswered` を先に送って面を閉じてから答えの出来事を送る —— 答えの出来事が立てる次の面（`U-56`・`U-61`）が、答えを待つ面に断られない。`U-72` のキャンセルは `U-56` の取りやめ（`OP-16`）と同じく `IC-52` の入口であり、`×` と同じ `surfaceCloseAsked` になる。`Esc` は `escapePressed` になる。どちらの出来事でも、`tellFlowSurfaceClosed` が領域 `fileFlow` に `flowSurfaceClosed` を返す"
       }
      },
      "carries": [
@@ -1318,7 +1324,8 @@
       "rows": [
        "GA-18",
        "FR-107",
-       "PV-4"
+       "PV-4",
+       "PV-5"
       ],
       "note": {
        "ja": "進捗ステータスマークの押下が離れた（`GA-18`）。押下の最中には送らない —— 副作用の書き込みが `WS-2` に拒まれる"
@@ -1331,7 +1338,7 @@
       {
        "name": "rememberedActual",
        "note": {
-        "ja": "覚える実績"
+        "ja": "画面は `PV-4`・`PV-5` で外した実績を覚え、`PV-1`・`PV-5` で `actualToRestore` に渡す。"
        }
       },
       {
@@ -2040,11 +2047,13 @@
     },
     {
      "name": "isFlowAwaitingAnswer",
-     "condition": "dialogDisplayStateMachine.surfaceName in ['U-56', 'U-61']",
+     "condition": "dialogDisplayStateMachine.surfaceName in ['U-56', 'U-61', 'U-72', 'U-73']",
      "evidence": [
       "OP-3",
       "U-56",
       "U-61",
+      "U-72",
+      "U-73",
       "RS-27"
      ]
     },
@@ -2279,6 +2288,30 @@
        "name": "callerName",
        "note": {
         "ja": "無いこともある。表 T-233 の `RS-106` と `RS-107` だけが持つ、取次が MCP の初期化で受けた呼び手の名（表 T-229 の `ED-2`、表 T-035 の `AG-12` の ②、CR-916）。名の無い呼び手では空であり、語は辞書の `defaultNames` の `caller` が補う"
+       }
+      },
+      {
+       "name": "fieldName",
+       "rows": [
+        "FR-396",
+        "RS-130",
+        "RS-131",
+        "RS-132"
+       ],
+       "note": {
+        "ja": "無いこともある。表 T-233 の `RS-130`〜`RS-132` だけが持つ、字を入れなかった欄の項目名（描いた言語の語）"
+       }
+      },
+      {
+       "name": "characterLimit",
+       "rows": [
+        "FR-396",
+        "RS-130",
+        "RS-131",
+        "RS-132"
+       ],
+       "note": {
+        "ja": "無いこともある。表 T-233 の `RS-130`〜`RS-132` だけが持つ、欄の列の上限（表 T-768 の `IMPS-2220`）"
        }
       }
      ]
@@ -2650,6 +2683,27 @@
       ]
      },
      {
+      "name": "skippedPredecessorLinks",
+      "rows": [
+       "U-62",
+       "RS-121"
+      ]
+     },
+     {
+      "name": "removedParentReferences",
+      "rows": [
+       "U-62",
+       "RS-142"
+      ]
+     },
+     {
+      "name": "skippedBaselines",
+      "rows": [
+       "U-62",
+       "RS-141"
+      ]
+     },
+     {
       "name": "missingTaskNames",
       "rows": [
        "U-62",
@@ -2700,13 +2754,16 @@
         "MG-14",
         "U-62",
         "RS-50",
+        "RS-121",
         "RS-73",
         "RS-114",
         "FR-101",
-        "FR-076"
+        "FR-076",
+        "RS-141",
+        "RS-142"
        ],
        "note": {
-        "ja": "`droppedTaskNames` と `missingTaskNames` と `exceptionDaysWithUnreadTimes` と `reportedCounts` と `openedFileName` を書き換える（名は運ばれたときだけ）"
+        "ja": "`GRS` は `droppedTaskNames`・`skippedPredecessorLinks`・`removedParentReferences`・`skippedBaselines`・`missingTaskNames`・`exceptionDaysWithUnreadTimes`・`reportedCounts` を更新する。イベントがファイル名を持つときだけ、`GRS` は `openedFileName` を更新する。"
        }
       },
       {
@@ -2735,7 +2792,7 @@
        "IC-52"
       ],
       "note": {
-       "ja": "`droppedTaskNames` と `missingTaskNames` と `exceptionDaysWithUnreadTimes` と `reportedCounts` を空にする"
+       "ja": "`GRS` は `droppedTaskNames`・`skippedPredecessorLinks`・`removedParentReferences`・`skippedBaselines`・`missingTaskNames`・`exceptionDaysWithUnreadTimes`・`reportedCounts` を空にする。"
       }
      },
      "newDocumentApplied": {
@@ -2798,6 +2855,20 @@
      "carries": []
     },
     {
+     "key": "agentReopenAsked",
+     "source": {
+      "kind": "input",
+      "rows": [
+       "AM-38",
+       "OP-22"
+      ],
+      "note": {
+       "ja": "`Agent API` が、開いているファイルの読み直しを求めた（`openRoute` は `agentReopen`）"
+      }
+     },
+     "carries": []
+    },
+    {
      "key": "documentFileWriteAsked",
      "source": {
       "kind": "input",
@@ -2830,7 +2901,7 @@
         "RW-20"
        ],
        "note": {
-        "ja": "保存（`Ctrl` ＋ `S`）か、`U-54` で選んだエクスポートフォーマットか、直す前の保存 —— `beforeFixOverwrite`（`IC-157`。`SK-11` と同じ道で `GRS JSON` を書く）／ `beforeFixBackup`（`IC-158`。`RW-15` の選択面でバックアップを書く —— `SX-3`）／ `delayReportExport`（`IC-140`。遅延診断レポートを 表 T-024 の `IO-8` で書く —— 表 T-346 の `RW-7`）／ `delayFixRecordExport`（`IC-169`。修正の記録の表を `IO-9` で書く —— `RW-20`）。⭐ どの形も同じ書き込みの状態を通るので、上書きの問い（`QN-4`）への答えが書き込みに届き、答えの後に次の保存を受ける。⭐ `delayReportExport`・`delayFixRecordExport` が書く中身（レポートと修正の記録の表）は、入口を押した時点の窓の中身で取る —— 保存（`CS-4`）が押した時点の文書を書くのと同じであり、上書きの問いに答えるまでの間に窓が数え直しても、書く中身は変わらない"
+        "ja": "保存（`Ctrl` ＋ `S`）か、`U-54` で選んだエクスポートフォーマットか、直す前の保存。形は `kind`（`save`・`export`・`beforeFixOverwrite`・`beforeFixBackup`・`delayReportExport`・`delayFixRecordExport`）を持つ組であり、`export` は選んだ形式の行 ID（表 T-024 の `IO-n`）を `format` に持つ —— `beforeFixOverwrite`（`IC-157`。`SK-11` と同じ道で `GRS JSON` を書く）／ `beforeFixBackup`（`IC-158`。`RW-15` の選択面でバックアップを書く —— `SX-3`）／ `delayReportExport`（`IC-140`。遅延診断レポートを 表 T-024 の `IO-8` で書く —— 表 T-346 の `RW-7`）／ `delayFixRecordExport`（`IC-169`。修正の記録の表を `IO-9` で書く —— `RW-20`）。⭐ どの形も同じ書き込みの状態を通るので、上書きの問い（`QN-4`）への答えが書き込みに届き、答えの後に次の保存を受ける。⭐ `delayReportExport`・`delayFixRecordExport` が書く中身（レポートと修正の記録の表）は、入口を押した時点の窓の中身で取る —— 保存（`CS-4`）が押した時点の文書を書くのと同じであり、上書きの問いに答えるまでの間に窓が数え直しても、書く中身は変わらない"
        }
       },
       {
@@ -3036,7 +3107,7 @@
        "IN-4"
       ],
       "note": {
-       "ja": "画面の値の副作用 `tellFlowSurfaceClosed`。人が `×` か `Esc` で面を閉じた"
+       "ja": "画面の値の副作用 `tellFlowSurfaceClosed`。人が `×`・`Esc`・`U-72`・`U-73` のキャンセル（`IC-52`）で面を閉じた"
       }
      },
      "carries": [
@@ -3045,7 +3116,9 @@
        "rows": [
         "U-56",
         "U-61",
-        "U-62"
+        "U-62",
+        "U-72",
+        "U-73"
        ]
       }
      ]
@@ -3081,6 +3154,29 @@
        "note": {
         "ja": "読んだファイルの名前（ファイルを持たずに渡された文書では無い）と、読んだ中身のバイト数と、読んだ文書の文書名（`AT-3`。無いこともある）。`Open As Dialog` が出す。副作用の実行が詰める"
        }
+      },
+      {
+       "name": "isReplacePermitted",
+       "rows": [
+        "AM-38",
+        "OP-22",
+        "OP-4",
+        "QN-22",
+        "QN-30"
+       ],
+       "note": {
+        "ja": "`openRoute` が `agentReopen` のときだけ読む —— `OP-22` の⑤と⑥を、読み終えた時点で満たせば真。ほかの道では偽を運ぶ。読んだ MSPDI が `MR-16` で取り込める前回予定を持ち、`reopenFile` が `appliesMspdiBaseline` を持たないときは偽 —— `OP-4` は、画面に問いを出さず、`importNotApplied`（訳 `mspdiBaselineChoiceNeeded`）で読み直しを断る（BGQA137 の問 8 の b）。読んだファイルのタスクが取り込むタスクに無いタスクを親か先行として指し、`reopenFile` が `removesMissingReferences` を持たないときも偽 —— `IMPS-2320` は、画面に問いを出さず、`importNotApplied`（訳 `missingReferenceChoiceNeeded`）で読み直しを断る（BGQA143 の問 8 の a）。2 つが同時に当たるときは `missingReferenceChoiceNeeded` を運ぶ"
+       }
+      },
+      {
+       "name": "documentFormat",
+       "rows": [
+        "OP-12",
+        "IO-1"
+       ],
+       "note": {
+        "ja": "`OP-12` が判じた形式。`IO-1`（MSPDI XML）のときだけ、人が開く道で `OP-24` の制限事項の画面を出す"
+       }
       }
      ]
     },
@@ -3091,10 +3187,13 @@
       "rows": [
        "OP-5",
        "OP-13",
-       "FR-023"
+       "FR-023",
+       "OP-9",
+       "RS-122",
+       "QN-23"
       ],
       "note": {
-       "ja": "読めない・選ばなかった・検証が拒んだ・読み直す相手が無い・反映を拒まれた（告げるのは副作用の中身）"
+       "ja": "読めない・選ばなかった・検証が拒んだ・読み直す相手が無い・反映を拒まれた・重ねる MSPDI が前回予定を持たなかった（`RS-122`）・重ねの問い `QN-23` に No と答えた（`OP-9`） —— 告げるのは副作用の中身"
       }
      },
      "carries": []
@@ -3157,6 +3256,26 @@
        "note": {
         "ja": "続けたときに捨てる `Task` の名前（配下のタスクを含む）。副作用の実行が詰める"
        }
+      },
+      {
+       "name": "cutTexts",
+       "rows": [
+        "FR-382",
+        "FR-396"
+       ],
+       "note": {
+        "ja": "続けたときに後ろを切る文（表 T-660 の `IMPS-2012` の ③）。1 つにつき、物の種類・物の名前（名前の無い物は並びの順）・列の鍵・今の字の数・上限"
+       }
+      },
+      {
+       "name": "leftOutHyperlinkUrls",
+       "rows": [
+        "FR-382",
+        "FR-396"
+       ],
+       "note": {
+        "ja": "続けたときに外す、上限を超えたハイパーリンクの URL。形は `cutTexts` と同じ"
+       }
       }
      ]
     },
@@ -3170,6 +3289,21 @@
       ],
       "note": {
        "ja": "`U-61` の「続けて開く」"
+      }
+     },
+     "carries": []
+    },
+    {
+     "key": "limitationsAccepted",
+     "source": {
+      "kind": "input",
+      "rows": [
+       "OP-24",
+       "FR-057",
+       "NT-8"
+      ],
+      "note": {
+       "ja": "`MSPDI Import Limitations Dialog`（`U-72`）と `MSPDI Export Limitations Dialog`（`U-73`）の OK"
       }
      },
      "carries": []
@@ -3195,6 +3329,33 @@
        "rows": [
         "RS-50"
        ]
+      },
+      {
+       "name": "skippedPredecessorLinks",
+       "rows": [
+        "RS-121"
+       ],
+       "note": {
+        "ja": "イベントは除いた先行の指定ごとに、後続タスクの名前（`successorName`。名前を持たないタスクでは `null`）と先行タスクの `UID`（`predecessorUid`）の組を運ぶ —— `U-62` に並べる中身（`MR-18`）と同じである。指定を一つも除かなかったとき、イベントは空の配列を運ぶ。"
+       }
+      },
+      {
+       "name": "removedParentReferences",
+       "rows": [
+        "RS-142"
+       ],
+       "note": {
+        "ja": "イベントは除いた親の指定ごとに、子タスクの名前（`childName`。名前を持たないタスクでは `null`）と親の `UID`（`parentUid`。すぐ上の深さに親になる行が無い子では `null`）の組を運ぶ —— `U-62` に並べる中身（`MR-18`・`IMPS-2320`）と同じである。指定を一つも除かなかったとき、イベントは空の配列を運ぶ。"
+       }
+      },
+      {
+       "name": "skippedBaselines",
+       "rows": [
+        "RS-141"
+       ],
+       "note": {
+        "ja": "イベントは取り込まなかった前回予定ごとに、タスクの名前（`taskName`。名前を持たないタスクでは `null`）と、使えなかった開始の字（`start`）と終了の字（`finish`）の組を運ぶ —— 使えた方は `null`。`U-62` に並べる中身（`MR-16`・`MR-18`）と同じである。作成者が `QN-22` に No と答えたときと、取り込まなかった前回予定が無いとき、イベントは空の配列を運ぶ。"
+       }
       },
       {
        "name": "missingTaskNames",
@@ -3253,7 +3414,7 @@
         "FR-100"
        ],
        "note": {
-        "ja": "反映した文書が `Agent API` の `importDocument` から渡された文書（`agentDocumentHanded`）なら真。ファイルを読んだ道（`chooser`・`drop`・`reopen`・`baseline`）と起動時に渡された文書（`OP-14`）では偽。`unsavedEditsStateMachine` が、置き換えた文書をどのファイルにも書かれていない文書とみなすかを判じる（`FR-100` の `IMPS-2123`）"
+        "ja": "反映した文書が `Agent API` の `importDocument` から渡された文書（`agentDocumentHanded`）なら真。ファイルを読んだ道（`chooser`・`drop`・`reopen`・`baseline`・`agentReopen`）と起動時に渡された文書（`OP-14`）では偽。`unsavedEditsStateMachine` が、置き換えた文書をどのファイルにも書かれていない文書とみなすかを判じる（`FR-100` の `IMPS-2123`）"
        }
       }
      ]
@@ -3265,10 +3426,11 @@
       "rows": [
        "DI-4",
        "QN-4",
-       "QN-20"
+       "QN-20",
+       "QN-21"
       ],
       "note": {
-       "ja": "`writeDocumentFile` の途中で、上書きを問う相手を見つけた（文書は作成者が同じとみなせない相手、文書でないファイルは中身がある相手 —— `DI-4`） —— `fileOperationStateMachine` が `writingDocumentFile` にいる間だけ来る（ファイルへ書くどの入口も `documentFileWriteAsked` を通る）"
+       "ja": "`writeDocumentFile` の途中で、上書きを問う相手を見つけた（文書は作成者が同じとみなせない相手、文書でないファイルは中身がある相手 —— `DI-4`。開いたファイルは、中身が画面の文書のもとになった中身と違う相手 —— `IMPS-2140`） —— `fileOperationStateMachine` が `writingDocumentFile` にいる間だけ来る（ファイルへ書くどの入口も `documentFileWriteAsked` を通る）"
       }
      },
      "carries": [
@@ -3276,7 +3438,55 @@
        "name": "question",
        "rows": [
         "QN-4",
-        "QN-20"
+        "QN-20",
+        "QN-21"
+       ]
+      }
+     ]
+    },
+    {
+     "key": "baselineQuestionRaised",
+     "source": {
+      "kind": "effectResult",
+      "rows": [
+       "OP-4",
+       "OP-9",
+       "MR-16",
+       "QN-22",
+       "QN-23"
+      ],
+      "note": {
+       "ja": "`importingDocument` の途中で、開く MSPDI に `MR-16` が取り込める前回予定を見つけた —— `fileOperationStateMachine` が `importingDocument` にいる間だけ来る。置き換えでは `QN-5` の答えの後、合流では `U-61` の答えの後に `QN-22` を運んで来る（BGQA136 の問 3-1）。重ねでは、今の文書が前回予定を持つときだけ `QN-23` を運んで来る（`OP-9`、BGQA137 の問 7-1）。`agentReopen` では来ない（`appliesMspdiBaseline` が無ければ `isReplacePermitted` が偽で読み直しをやめ、有れば問わずに引数どおり反映する）"
+      }
+     },
+     "carries": [
+      {
+       "name": "question",
+       "rows": [
+        "QN-22",
+        "QN-23"
+       ]
+      }
+     ]
+    },
+    {
+     "key": "missingReferenceQuestionRaised",
+     "source": {
+      "kind": "effectResult",
+      "rows": [
+       "FR-023",
+       "MR-15",
+       "QN-30"
+      ],
+      "note": {
+       "ja": "`importingDocument` の途中で、読んだファイルのタスクが、取り込むタスクに無いタスクを親か先行として指すのを見つけた（`IMPS-2320`）—— 置き換えと合流で、前回予定の問い（`QN-22`）より先に `QN-30` を運んで来る。前回予定の重ねでは来ない。`agentReopen` では来ない（`removesMissingReferences` が無ければ `isReplacePermitted` が偽で読み直しをやめ、有れば問わずに引数どおり進む —— `IMPS-2320`、`OP-22` の⑨）。開く経路は問いを 1 つずつ出すので、この問いは、ほかの問いが答えを待つ間には来ない。前の問い（`QN-5`・`U-61` の答えや `FR-382` の問い）の答えと同じ入力で来て、`confirmationStateMachine` が答えを受ける前に着いたときだけ `questionAsked` で受け、自己遷移で問いを `QN-30` に差し替える（`baselineQuestionRaised` と同じ）"
+      }
+     },
+     "carries": [
+      {
+       "name": "question",
+       "rows": [
+        "QN-30"
        ]
       }
      ]
@@ -3399,13 +3609,16 @@
    "guards": [
     {
      "name": "hasAnythingToReport",
-     "condition": "event.droppedTaskNames.length > 0 || event.missingTaskNames.length > 0 || event.exceptionDaysWithUnreadTimes.length > 0 || event.reportedCounts.length > 0",
+     "condition": "event.droppedTaskNames.length > 0 || event.skippedPredecessorLinks.length > 0 || event.removedParentReferences.length > 0 || event.skippedBaselines.length > 0 || event.missingTaskNames.length > 0 || event.exceptionDaysWithUnreadTimes.length > 0 || event.reportedCounts.length > 0",
      "evidence": [
       "FR-023",
       "MG-14",
       "U-62",
       "FR-076",
-      "RS-114"
+      "RS-121",
+      "RS-114",
+      "RS-141",
+      "RS-142"
      ]
     },
     {
@@ -3417,6 +3630,14 @@
      "note": {
       "ja": "「元に戻す」・やり直しの反映で、文書が印を下ろした時点の文書そのものに戻ったかは、呼び手が判じて運ぶ"
      }
+    },
+    {
+     "name": "isAgentReopenRoute",
+     "condition": "fileOperationStateMachine.openRoute == 'agentReopen'",
+     "evidence": [
+      "AM-38",
+      "OP-22"
+     ]
     },
     {
      "name": "isBaselineRoute",
@@ -3470,11 +3691,30 @@
     },
     {
      "name": "isOverwriteQuestion",
-     "condition": "confirmationStateMachine.question.question in ['QN-4', 'QN-20']",
+     "condition": "confirmationStateMachine.question.question in ['QN-4', 'QN-20', 'QN-21']",
      "evidence": [
       "DI-4",
       "QN-4",
-      "QN-20"
+      "QN-20",
+      "QN-21"
+     ]
+    },
+    {
+     "name": "isBaselineQuestion",
+     "condition": "confirmationStateMachine.question.question in ['QN-22', 'QN-23']",
+     "evidence": [
+      "OP-4",
+      "OP-9",
+      "QN-22",
+      "QN-23"
+     ]
+    },
+    {
+     "name": "isMissingReferenceQuestion",
+     "condition": "confirmationStateMachine.question.question in ['QN-30']",
+     "evidence": [
+      "FR-023",
+      "QN-30"
      ]
     },
     {
@@ -3501,6 +3741,15 @@
      ]
     },
     {
+     "name": "isReplacePermitted",
+     "condition": "event.isReplacePermitted",
+     "evidence": [
+      "AM-38",
+      "OP-22",
+      "OP-4"
+     ]
+    },
+    {
      "name": "isReplaceWithoutChooser",
      "condition": "fileOperationStateMachine.openRoute == 'reopen' || fileOperationStateMachine.openRoute == 'drop'",
      "evidence": [
@@ -3510,6 +3759,33 @@
      "note": {
       "ja": "読み直す（`OP-13`）か、ファイルをドロップした（`OP-19`）。どちらも `Open As Dialog` を出さずに置き換えに定める"
      }
+    },
+    {
+     "name": "isLimitationsSurface",
+     "condition": "event.surfaceName in ['U-72', 'U-73']",
+     "evidence": [
+      "U-72",
+      "U-73",
+      "OP-24",
+      "FR-057"
+     ]
+    },
+    {
+     "name": "isMspdiDocument",
+     "condition": "event.documentFormat == 'IO-1'",
+     "evidence": [
+      "OP-12",
+      "OP-24",
+      "IO-1"
+     ]
+    },
+    {
+     "name": "isMspdiExport",
+     "condition": "event.writeForm.kind == 'export' && event.writeForm.format == 'IO-1'",
+     "evidence": [
+      "FR-057",
+      "IO-1"
+     ]
     }
    ]
   },
@@ -5202,7 +5478,9 @@
         "U-60",
         "U-61",
         "U-62",
-        "U-69"
+        "U-69",
+        "U-72",
+        "U-73"
        ]
       }
      ],
@@ -5269,7 +5547,7 @@
       "RS-27"
      ],
      "xNote": {
-      "ja": "開く道の答えを待つ面（`flowSurfaceAnswered` で答える `U-56`・`U-61`）は差し替えない。押した入口が効かない理由として運ぶ"
+      "ja": "ファイルの道の答えを待つ面（`flowSurfaceAnswered` で答える `U-56`・`U-61`・`U-72`・`U-73`）は差し替えない。押した入口が効かない理由として運ぶ"
      }
     },
     {
@@ -5415,7 +5693,7 @@
       "RS-27"
      ],
      "xNote": {
-      "ja": "開く道の答えを待つ面（`flowSurfaceAnswered` で答える `U-56`・`U-61`）は差し替えない。押した入口が効かない理由として運ぶ"
+      "ja": "ファイルの道の答えを待つ面（`flowSurfaceAnswered` で答える `U-56`・`U-61`・`U-72`・`U-73`）は差し替えない。押した入口が効かない理由として運ぶ"
      }
     },
     {
@@ -5545,7 +5823,7 @@
       "RS-27"
      ],
      "xNote": {
-      "ja": "開く道の答えを待つ面（`U-56`・`U-61`）は差し替えない。`Agent API` は有効のまま"
+      "ja": "ファイルの道の答えを待つ面（`U-56`・`U-61`・`U-72`・`U-73`）は差し替えない。`Agent API` は有効のまま"
      }
     },
     {
@@ -8363,7 +8641,7 @@
       {
        "name": "standing",
        "note": {
-        "ja": "出ている通知の列。古い順。1 つは理由と件数と、`RS-106`・`RS-107` では立てたときの呼び手の名（`AG-12` の ②、CR-916）"
+        "ja": "出ている通知の列。古い順。1 つは理由と件数と、`RS-106`・`RS-107` では立てたときの呼び手の名（`AG-12` の ②、CR-916）、`RS-130`〜`RS-132` では欄の項目名と上限（CR-951）"
        }
       }
      ],
@@ -9085,12 +9363,14 @@
    "states": [
     "idle",
     "readingDocumentFile",
+    "awaitingImportLimitationsAcceptance",
     "awaitingOpenChoice",
     "awaitingDiscardAnswer",
     "importingDocument",
     "awaitingMergeMapping",
     "awaitingBrokenSpotsAnswer",
     "leavingOutBrokenSpots",
+    "awaitingExportLimitationsAcceptance",
     "writingDocumentFile"
    ],
    "xStates": {
@@ -9128,6 +9408,40 @@
        "AM-8"
       ]
      }
+    },
+    "awaitingImportLimitationsAcceptance": {
+     "carries": [
+      {
+       "name": "openRoute",
+       "rows": [
+        "OP-2",
+        "OP-13",
+        "OP-15"
+       ],
+       "note": {
+        "ja": "OK のときに続ける開く道"
+       }
+      },
+      {
+       "name": "incomingFile",
+       "rows": [
+        "OP-16"
+       ]
+      },
+      {
+       "name": "question",
+       "rows": [
+        "QN-5"
+       ],
+       "note": {
+        "ja": "OK の後に置き換えで立てる問い"
+       }
+      }
+     ],
+     "evidence": [
+      "OP-24",
+      "U-72"
+     ]
     },
     "awaitingOpenChoice": {
      "carries": [
@@ -9214,6 +9528,20 @@
        "rows": [
         "FR-382"
        ]
+      },
+      {
+       "name": "cutTexts",
+       "rows": [
+        "FR-382",
+        "FR-396"
+       ]
+      },
+      {
+       "name": "leftOutHyperlinkUrls",
+       "rows": [
+        "FR-382",
+        "FR-396"
+       ]
       }
      ],
      "evidence": [
@@ -9236,6 +9564,24 @@
      ],
      "evidence": [
       "FR-382"
+     ]
+    },
+    "awaitingExportLimitationsAcceptance": {
+     "carries": [
+      {
+       "name": "writeForm",
+       "rows": [
+        "FR-096",
+        "FR-057"
+       ],
+       "note": {
+        "ja": "OK のときに書く形式 —— `kind` が `export` で `format` が `IO-1` の `writeForm`（`documentFileWriteAsked` が運んだ組のまま）"
+       }
+      }
+     ],
+     "evidence": [
+      "FR-057",
+      "U-73"
      ]
     },
     "writingDocumentFile": {
@@ -9374,11 +9720,33 @@
     },
     {
      "source": "idle",
+     "target": "readingDocumentFile",
+     "trigger": "agentReopenAsked",
+     "guard": [
+      {
+       "in": "confirmationStateMachine.notAsked"
+      }
+     ],
+     "xEvidence": [
+      "AM-38",
+      "OP-22",
+      "OP-8"
+     ],
+     "xNote": {
+      "ja": "`openRoute` は `agentReopen`"
+     }
+    },
+    {
+     "source": "idle",
      "target": "writingDocumentFile",
      "trigger": "documentFileWriteAsked",
      "guard": [
       {
        "in": "confirmationStateMachine.notAsked"
+      },
+      {
+       "name": "isMspdiExport",
+       "not": true
       }
      ],
      "effect": "writeDocumentFile",
@@ -9480,6 +9848,10 @@
       },
       {
        "in": "unsavedEditsStateMachine.editsUnsaved"
+      },
+      {
+       "name": "isMspdiDocument",
+       "not": true
       }
      ],
      "xEvidence": [
@@ -9498,6 +9870,10 @@
       },
       {
        "in": "unsavedEditsStateMachine.nothingUnsaved"
+      },
+      {
+       "name": "isMspdiDocument",
+       "not": true
       }
      ],
      "xEvidence": [
@@ -9517,6 +9893,10 @@
      "guard": [
       {
        "name": "isBaselineRoute"
+      },
+      {
+       "name": "isMspdiDocument",
+       "not": true
       }
      ],
      "xEvidence": [
@@ -9524,6 +9904,48 @@
       "OP-9",
       "RD-3"
      ]
+    },
+    {
+     "source": "readingDocumentFile",
+     "target": "importingDocument",
+     "trigger": "documentFileRead",
+     "guard": [
+      {
+       "name": "isAgentReopenRoute"
+      },
+      {
+       "name": "isReplacePermitted"
+      }
+     ],
+     "xEvidence": [
+      "AM-38",
+      "OP-22",
+      "RD-4"
+     ],
+     "xNote": {
+      "ja": "画面に問いを出さずに置き換える"
+     }
+    },
+    {
+     "source": "readingDocumentFile",
+     "target": "idle",
+     "trigger": "documentFileRead",
+     "guard": [
+      {
+       "name": "isAgentReopenRoute"
+      },
+      {
+       "name": "isReplacePermitted",
+       "not": true
+      }
+     ],
+     "xEvidence": [
+      "AM-38",
+      "OP-22"
+     ],
+     "xNote": {
+      "ja": "画面の文書を変えずにやめ、`Agent API` に拒否を返す。画面に問いも通知も出さない"
+     }
     },
     {
      "source": "readingDocumentFile",
@@ -9536,6 +9958,14 @@
       },
       {
        "name": "isBaselineRoute",
+       "not": true
+      },
+      {
+       "name": "isAgentReopenRoute",
+       "not": true
+      },
+      {
+       "name": "isMspdiDocument",
        "not": true
       }
      ],
@@ -9660,6 +10090,44 @@
       "DI-4",
       "QN-4"
      ]
+    },
+    {
+     "source": "importingDocument",
+     "target": "importingDocument",
+     "trigger": "confirmationAnswered",
+     "guard": [
+      {
+       "name": "isBaselineQuestion"
+      }
+     ],
+     "effect": "answerBaselineQuestion",
+     "xEvidence": [
+      "OP-4",
+      "MR-16",
+      "MG-4",
+      "QN-22"
+     ],
+     "xNote": {
+      "ja": "`QN-22` では、Yes なら今回の予定と MSPDI の前回予定を、No なら今回の予定だけを反映し、どちらの答えでも取り込みを続ける（BGQA136 の問 3-1）。`QN-23` では、Yes なら前回予定を置き換えて取り込みを続け、No なら重ねをやめる —— やめたときは副作用が `documentOpenFailed` を作る（`OP-9`、BGQA137 の問 7-1）"
+     }
+    },
+    {
+     "source": "importingDocument",
+     "target": "importingDocument",
+     "trigger": "confirmationAnswered",
+     "guard": [
+      {
+       "name": "isMissingReferenceQuestion"
+      }
+     ],
+     "effect": "answerMissingReferenceQuestion",
+     "xEvidence": [
+      "FR-023",
+      "QN-30"
+     ],
+     "xNote": {
+      "ja": "`QN-30` では、Yes ならファイルに無いタスクを指す参照を除いて取り込みを続け、No なら開くのをやめる —— やめたときは副作用が `documentOpenFailed` を作る（`IMPS-2320`、BGQA143 の問 4-2）"
+     }
     },
     {
      "source": "importingDocument",
@@ -9975,6 +10443,238 @@
       "OP-13",
       "FR-382"
      ]
+    },
+    {
+     "source": "readingDocumentFile",
+     "target": "awaitingImportLimitationsAcceptance",
+     "trigger": "documentFileRead",
+     "guard": [
+      {
+       "name": "isMspdiDocument"
+      },
+      {
+       "name": "isAgentReopenRoute",
+       "not": true
+      }
+     ],
+     "effect": "raiseFlowSurface",
+     "xEffectArgument": "U-72",
+     "xEvidence": [
+      "OP-24",
+      "OP-12",
+      "U-72"
+     ],
+     "xNote": {
+      "ja": "人が開く道で MSPDI を読んだ。取り込み方法を選ぶ前と文書に反映する前に制限事項を示す（BGQA136 の問 2）"
+     }
+    },
+    {
+     "source": "awaitingImportLimitationsAcceptance",
+     "target": "awaitingDiscardAnswer",
+     "trigger": "limitationsAccepted",
+     "guard": [
+      {
+       "name": "isReplaceWithoutChooser"
+      },
+      {
+       "in": "unsavedEditsStateMachine.editsUnsaved"
+      }
+     ],
+     "xEvidence": [
+      "OP-24",
+      "OP-13",
+      "OP-19",
+      "OP-4"
+     ]
+    },
+    {
+     "source": "awaitingImportLimitationsAcceptance",
+     "target": "importingDocument",
+     "trigger": "limitationsAccepted",
+     "guard": [
+      {
+       "name": "isReplaceWithoutChooser"
+      },
+      {
+       "in": "unsavedEditsStateMachine.nothingUnsaved"
+      }
+     ],
+     "xEvidence": [
+      "OP-24",
+      "OP-13",
+      "OP-19",
+      "QN-5",
+      "RD-4"
+     ],
+     "xNote": {
+      "ja": "保存していない編集が無いので問わずに置き換える（表 T-234 の `QN-5` の問うか）"
+     }
+    },
+    {
+     "source": "awaitingImportLimitationsAcceptance",
+     "target": "importingDocument",
+     "trigger": "limitationsAccepted",
+     "guard": [
+      {
+       "name": "isBaselineRoute"
+      }
+     ],
+     "xEvidence": [
+      "OP-24",
+      "OP-15",
+      "OP-9",
+      "RD-3"
+     ]
+    },
+    {
+     "source": "awaitingImportLimitationsAcceptance",
+     "target": "awaitingOpenChoice",
+     "trigger": "limitationsAccepted",
+     "guard": [
+      {
+       "name": "isReplaceWithoutChooser",
+       "not": true
+      },
+      {
+       "name": "isBaselineRoute",
+       "not": true
+      },
+      {
+       "name": "isAgentReopenRoute",
+       "not": true
+      }
+     ],
+     "effect": "raiseFlowSurface",
+     "xEffectArgument": "U-56",
+     "xEvidence": [
+      "OP-24",
+      "OP-3",
+      "OP-5"
+     ]
+    },
+    {
+     "source": "awaitingImportLimitationsAcceptance",
+     "target": "idle",
+     "trigger": "flowSurfaceClosed",
+     "guard": [
+      {
+       "name": "isLimitationsSurface"
+      }
+     ],
+     "effect": "discardIncomingDocument",
+     "xEvidence": [
+      "OP-24",
+      "IC-52",
+      "IN-4"
+     ],
+     "xNote": {
+      "ja": "キャンセル・`×`・`Esc`。いまの文書を変えずに開く道を終える"
+     }
+    },
+    {
+     "source": "awaitingImportLimitationsAcceptance",
+     "target": "awaitingImportLimitationsAcceptance",
+     "trigger": "documentOpenAsked",
+     "effect": "raiseNotification",
+     "xEffectArgument": "RS-27",
+     "xBuiltCarries": [
+      "openRoute"
+     ],
+     "xEvidence": [
+      "OP-8"
+     ]
+    },
+    {
+     "source": "awaitingImportLimitationsAcceptance",
+     "target": "awaitingImportLimitationsAcceptance",
+     "trigger": "documentFileWriteAsked",
+     "effect": "raiseNotification",
+     "xEffectArgument": "RS-27",
+     "xEvidence": [
+      "OP-8"
+     ]
+    },
+    {
+     "source": "idle",
+     "target": "awaitingExportLimitationsAcceptance",
+     "trigger": "documentFileWriteAsked",
+     "guard": [
+      {
+       "in": "confirmationStateMachine.notAsked"
+      },
+      {
+       "name": "isMspdiExport"
+      }
+     ],
+     "effect": "raiseFlowSurface",
+     "xEffectArgument": "U-73",
+     "xEvidence": [
+      "FR-057",
+      "U-73"
+     ],
+     "xNote": {
+      "ja": "`U-54` で `MSPDI XML`（`IO-1`）を選んだ。書く前に制限事項を示す（BGQA136 の問 2）"
+     }
+    },
+    {
+     "source": "awaitingExportLimitationsAcceptance",
+     "target": "writingDocumentFile",
+     "trigger": "limitationsAccepted",
+     "effect": "writeDocumentFile",
+     "xBuiltCarries": [
+      "fixBundle"
+     ],
+     "xEvidence": [
+      "FR-057",
+      "FR-096"
+     ],
+     "xNote": {
+      "ja": "運んだ `writeForm` で書く。`fixBundle` は `null`"
+     }
+    },
+    {
+     "source": "awaitingExportLimitationsAcceptance",
+     "target": "idle",
+     "trigger": "flowSurfaceClosed",
+     "guard": [
+      {
+       "name": "isLimitationsSurface"
+      }
+     ],
+     "xEvidence": [
+      "FR-057",
+      "IC-52",
+      "IN-4"
+     ],
+     "xNote": {
+      "ja": "キャンセル・`×`・`Esc`。何も書かずにエクスポートを終える"
+     }
+    },
+    {
+     "source": "awaitingExportLimitationsAcceptance",
+     "target": "awaitingExportLimitationsAcceptance",
+     "trigger": "documentOpenAsked",
+     "effect": "raiseNotification",
+     "xEffectArgument": "RS-27",
+     "xEvidence": [
+      "OP-8"
+     ]
+    },
+    {
+     "source": "awaitingExportLimitationsAcceptance",
+     "target": "awaitingExportLimitationsAcceptance",
+     "trigger": "documentFileWriteAsked",
+     "effect": "raiseNotification",
+     "xEffectArgument": "RS-27",
+     "xEvidence": [
+      "OP-8"
+     ],
+     "xBuiltCarries": [
+      "writeForm"
+     ],
+     "xNote": {
+      "ja": "了承を待つあいだの別の書き出しは断る。選んだ形式（`writeForm`）は、新しい要求の形式で上書きせずに保つ"
+     }
     }
    ],
    "unhandled": [
@@ -9984,8 +10684,18 @@
      "handling": "ignore"
     },
     {
+     "source": "readingDocumentFile",
+     "trigger": "agentReopenAsked",
+     "handling": "ignore"
+    },
+    {
      "source": "awaitingOpenChoice",
      "trigger": "agentDocumentHanded",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingOpenChoice",
+     "trigger": "agentReopenAsked",
      "handling": "ignore"
     },
     {
@@ -9994,8 +10704,18 @@
      "handling": "ignore"
     },
     {
+     "source": "awaitingDiscardAnswer",
+     "trigger": "agentReopenAsked",
+     "handling": "ignore"
+    },
+    {
      "source": "importingDocument",
      "trigger": "agentDocumentHanded",
+     "handling": "ignore"
+    },
+    {
+     "source": "importingDocument",
+     "trigger": "agentReopenAsked",
      "handling": "ignore"
     },
     {
@@ -10004,8 +10724,18 @@
      "handling": "ignore"
     },
     {
+     "source": "awaitingMergeMapping",
+     "trigger": "agentReopenAsked",
+     "handling": "ignore"
+    },
+    {
      "source": "writingDocumentFile",
      "trigger": "agentDocumentHanded",
+     "handling": "ignore"
+    },
+    {
+     "source": "writingDocumentFile",
+     "trigger": "agentReopenAsked",
      "handling": "ignore"
     },
     {
@@ -10105,11 +10835,6 @@
     },
     {
      "source": "awaitingOpenChoice",
-     "trigger": "confirmationAnswered",
-     "handling": "ignore"
-    },
-    {
-     "source": "importingDocument",
      "trigger": "confirmationAnswered",
      "handling": "ignore"
     },
@@ -10330,6 +11055,11 @@
     },
     {
      "source": "awaitingBrokenSpotsAnswer",
+     "trigger": "agentReopenAsked",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingBrokenSpotsAnswer",
      "trigger": "documentFileRead",
      "handling": "ignore"
     },
@@ -10450,6 +11180,11 @@
     },
     {
      "source": "leavingOutBrokenSpots",
+     "trigger": "agentReopenAsked",
+     "handling": "ignore"
+    },
+    {
+     "source": "leavingOutBrokenSpots",
      "trigger": "brokenSpotsAccepted",
      "handling": "ignore"
     },
@@ -10500,6 +11235,191 @@
     },
     {
      "source": "leavingOutBrokenSpots",
+     "trigger": "openChoiceAnswered",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingImportLimitationsAcceptance",
+     "trigger": "agentDocumentHanded",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingImportLimitationsAcceptance",
+     "trigger": "agentReopenAsked",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingImportLimitationsAcceptance",
+     "trigger": "documentFileRead",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingImportLimitationsAcceptance",
+     "trigger": "documentOpenFailed",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingImportLimitationsAcceptance",
+     "trigger": "confirmationAnswered",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingImportLimitationsAcceptance",
+     "trigger": "mergeMappingAsked",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingImportLimitationsAcceptance",
+     "trigger": "mergeMappingAnswered",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingImportLimitationsAcceptance",
+     "trigger": "documentOpenApplied",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingImportLimitationsAcceptance",
+     "trigger": "documentFileSaved",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingImportLimitationsAcceptance",
+     "trigger": "diagnosticFixBackupSaved",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingImportLimitationsAcceptance",
+     "trigger": "documentFileWriteEnded",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingImportLimitationsAcceptance",
+     "trigger": "brokenSpotsAsked",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingImportLimitationsAcceptance",
+     "trigger": "brokenSpotsAccepted",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingExportLimitationsAcceptance",
+     "trigger": "agentDocumentHanded",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingExportLimitationsAcceptance",
+     "trigger": "agentReopenAsked",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingExportLimitationsAcceptance",
+     "trigger": "documentFileRead",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingExportLimitationsAcceptance",
+     "trigger": "documentOpenFailed",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingExportLimitationsAcceptance",
+     "trigger": "confirmationAnswered",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingExportLimitationsAcceptance",
+     "trigger": "mergeMappingAsked",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingExportLimitationsAcceptance",
+     "trigger": "mergeMappingAnswered",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingExportLimitationsAcceptance",
+     "trigger": "documentOpenApplied",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingExportLimitationsAcceptance",
+     "trigger": "documentFileSaved",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingExportLimitationsAcceptance",
+     "trigger": "diagnosticFixBackupSaved",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingExportLimitationsAcceptance",
+     "trigger": "documentFileWriteEnded",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingExportLimitationsAcceptance",
+     "trigger": "brokenSpotsAsked",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingExportLimitationsAcceptance",
+     "trigger": "brokenSpotsAccepted",
+     "handling": "ignore"
+    },
+    {
+     "source": "idle",
+     "trigger": "limitationsAccepted",
+     "handling": "ignore"
+    },
+    {
+     "source": "readingDocumentFile",
+     "trigger": "limitationsAccepted",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingOpenChoice",
+     "trigger": "limitationsAccepted",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingDiscardAnswer",
+     "trigger": "limitationsAccepted",
+     "handling": "ignore"
+    },
+    {
+     "source": "importingDocument",
+     "trigger": "limitationsAccepted",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingMergeMapping",
+     "trigger": "limitationsAccepted",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingBrokenSpotsAnswer",
+     "trigger": "limitationsAccepted",
+     "handling": "ignore"
+    },
+    {
+     "source": "leavingOutBrokenSpots",
+     "trigger": "limitationsAccepted",
+     "handling": "ignore"
+    },
+    {
+     "source": "writingDocumentFile",
+     "trigger": "limitationsAccepted",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingImportLimitationsAcceptance",
+     "trigger": "openChoiceAnswered",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingExportLimitationsAcceptance",
      "trigger": "openChoiceAnswered",
      "handling": "ignore"
     }
@@ -10699,6 +11619,10 @@
       },
       {
        "in": "unsavedEditsStateMachine.editsUnsaved"
+      },
+      {
+       "name": "isMspdiDocument",
+       "not": true
       }
      ],
      "xEvidence": [
@@ -10720,6 +11644,10 @@
       },
       {
        "in": "unsavedEditsStateMachine.editsUnsaved"
+      },
+      {
+       "name": "isMspdiDocument",
+       "not": true
       }
      ],
      "xBuiltCarries": [
@@ -10786,6 +11714,60 @@
     {
      "source": "notAsked",
      "target": "questionAsked",
+     "trigger": "limitationsAccepted",
+     "guard": [
+      {
+       "name": "isReplaceWithoutChooser"
+      },
+      {
+       "in": "fileOperationStateMachine.awaitingImportLimitationsAcceptance"
+      },
+      {
+       "in": "unsavedEditsStateMachine.editsUnsaved"
+      }
+     ],
+     "xEvidence": [
+      "OP-24",
+      "OP-13",
+      "OP-19",
+      "QN-5"
+     ],
+     "xNote": {
+      "ja": "MSPDI を読み直すか落としたときは、制限事項の画面（`U-72`）の OK の後に `QN-5` を問う —— `fileOperationStateMachine` の `awaitingImportLimitationsAcceptance` から `awaitingDiscardAnswer` へ移る行と対になる。`U-72` と `QN-5` を同時に立てない"
+     }
+    },
+    {
+     "source": "questionAsked",
+     "target": "questionAsked",
+     "trigger": "limitationsAccepted",
+     "guard": [
+      {
+       "name": "isReplaceWithoutChooser"
+      },
+      {
+       "in": "fileOperationStateMachine.awaitingImportLimitationsAcceptance"
+      },
+      {
+       "in": "unsavedEditsStateMachine.editsUnsaved"
+      }
+     ],
+     "xBuiltCarries": [
+      "question",
+      "owedAction"
+     ],
+     "xEvidence": [
+      "OP-24",
+      "OP-13",
+      "OP-19",
+      "QN-5"
+     ],
+     "xNote": {
+      "ja": "問いを `QN-5` に組み直す —— `limitationsAccepted` は `question` を運ばないので、元の状態から写すと元の問いが残り、元の問いの答えが置き換えの答えに使われる（`openChoiceAnswered`・`documentFileRead` は `question` を運ぶので写せば足りる）"
+     }
+    },
+    {
+     "source": "notAsked",
+     "target": "questionAsked",
      "trigger": "overwriteQuestionRaised",
      "xEvidence": [
       "DI-4",
@@ -10802,6 +11784,48 @@
      "xEvidence": [
       "DI-4",
       "QN-4"
+     ]
+    },
+    {
+     "source": "notAsked",
+     "target": "questionAsked",
+     "trigger": "baselineQuestionRaised",
+     "xEvidence": [
+      "OP-4",
+      "QN-22"
+     ]
+    },
+    {
+     "source": "notAsked",
+     "target": "questionAsked",
+     "trigger": "missingReferenceQuestionRaised",
+     "xEvidence": [
+      "FR-023",
+      "QN-30"
+     ]
+    },
+    {
+     "source": "questionAsked",
+     "target": "questionAsked",
+     "trigger": "baselineQuestionRaised",
+     "xBuiltCarries": [
+      "owedAction"
+     ],
+     "xEvidence": [
+      "OP-4",
+      "QN-22"
+     ]
+    },
+    {
+     "source": "questionAsked",
+     "target": "questionAsked",
+     "trigger": "missingReferenceQuestionRaised",
+     "xBuiltCarries": [
+      "owedAction"
+     ],
+     "xEvidence": [
+      "FR-023",
+      "QN-30"
      ]
     },
     {

@@ -3,7 +3,7 @@
 // @component EditDocument, layer UseCase (table T-062)
 // @purity    pure
 
-import type { Document } from '../../entity/document-model/document/document'
+import { TEXT_COLUMN_LENGTHS, codePointCountOf, type Document } from '../../entity/document-model/document/document'
 import { SETTINGS_CONSTANTS } from '../../entity/document-model/document-settings/document-settings'
 import type { RememberedActual } from '../../entity/document-model/screen-state/screen-state'
 import {
@@ -38,20 +38,19 @@ import {
 import { commentBoxesReleasedFrom, NO_DRAWN_TIPS, type DrawnTipLanePercents } from './edit-annotation'
 import { documentWithTableWindowsKept, type SettingsLimits } from './edit-document-settings'
 import { taskGroupsReleasedFrom, tasksRankedByTheTaskGroupTree, wbsSubtreesOf } from './edit-task-group'
-import { repriced } from './percent-complete'
 import { createTask } from './task-create'
 import { pasteTasks } from './task-paste'
 import {
   actualOrderRefusalOf,
   beginTaskActual,
-  cycleTaskProgressStatusInDocument,
+  switchTaskToNextProgressStatusInDocument,
   planDatesEdited,
   setTaskProgressStatus,
 } from './task-plan-actual'
 import { editTaskStyle, slopeRefusals } from './task-appearance'
+import { editTaskNotes } from './edit-task-notes'
 
-export { cycleTaskProgressStatus, type CycleSurroundings, type CycledPlanActual } from './task-plan-actual'
-export { repriced } from './percent-complete'
+export { switchTaskToNextProgressStatus, type CycleSurroundings, type CycledPlanActual } from './task-plan-actual'
 
 // Spec: T-108
 export type TaskCommandOf<K extends TaskCommand['type']> = Extract<TaskCommand, { readonly type: K }>
@@ -75,33 +74,42 @@ export interface PastePlacement {
   readonly taskGroupIdBySourceTaskUid: Readonly<Record<number, string>>
 }
 
+// Spec: T-108
+export interface NotesReplacement {
+  readonly oldText: string
+  readonly newText: string
+}
+
 // Spec: T-108, CM-105
 export interface EditTaskSet {
   readonly name?: NonNullable<Task['name']>
   readonly notes?: NonNullable<Task['notes']>
+  readonly grs?: {
+    readonly aiUsageNote?: NonNullable<NonNullable<Task['grs']>['aiUsageNote']>
+    readonly startSlopeElapsedMinutes?: NonNullable<NonNullable<Task['grs']>['startSlopeElapsedMinutes']>
+    readonly finishSlopeElapsedMinutes?: NonNullable<NonNullable<Task['grs']>['finishSlopeElapsedMinutes']>
+  }
   readonly start?: NonNullable<Task['start']>
   readonly finish?: NonNullable<Task['finish']>
   readonly deadline?: NonNullable<Task['deadline']>
   readonly parentTaskUid?: NonNullable<Task['parentTaskUid']>
   readonly hyperlinkAddress?: NonNullable<Task['hyperlinkAddress']>
   readonly hyperlink?: NonNullable<Task['hyperlink']>
-  readonly grs?: {
-    readonly startSlopeElapsedMinutes?: NonNullable<NonNullable<Task['grs']>['startSlopeElapsedMinutes']>
-    readonly finishSlopeElapsedMinutes?: NonNullable<NonNullable<Task['grs']>['finishSlopeElapsedMinutes']>
-  }
 }
 export type EditTaskClear =
   | '/name'
   | '/notes'
+  | '/grs/aiUsageNote'
   | '/deadline'
   | '/parentTaskUid'
   | '/hyperlinkAddress'
   | '/hyperlink'
   | '/grs/startSlopeElapsedMinutes'
   | '/grs/finishSlopeElapsedMinutes'
-const EDIT_TASK_CLEARS: readonly EditTaskClear[] = [
+export const EDIT_TASK_CLEARS: readonly EditTaskClear[] = [
   '/name',
   '/notes',
+  '/grs/aiUsageNote',
   '/deadline',
   '/parentTaskUid',
   '/hyperlinkAddress',
@@ -143,12 +151,19 @@ export type TaskCommand =
       readonly clear?: readonly EditTaskClear[]
     }
   | {
+      readonly type: 'editTaskNotes'
+      readonly taskUid: NonNullable<Task['uid']>
+      readonly prependedText?: string
+      readonly appendedText?: string
+      readonly replacements?: readonly NotesReplacement[]
+    }
+  | {
       readonly type: 'setTaskProgressStatus'
       readonly taskUid: NonNullable<Task['uid']>
       readonly progressStatus: 'notStarted' | 'inProgress' | 'suspendedWithResumeDate' | 'suspendedWithoutResumeDate' | 'finished'
       readonly actualStart?: NonNullable<Task['actualStart']>
-      readonly stop?: NonNullable<Task['stop']>
-      readonly resume?: NonNullable<Task['resume']>
+      readonly actualStop?: NonNullable<Task['actualStop']>
+      readonly plannedResume?: NonNullable<Task['plannedResume']>
       readonly actualFinish?: NonNullable<Task['actualFinish']>
     }
   | {
@@ -159,9 +174,9 @@ export type TaskCommand =
       readonly snapMinutes: number
     }
   | {
-      readonly type: 'cycleTaskProgressStatus'
+      readonly type: 'switchTaskToNextProgressStatus'
       readonly taskUid: NonNullable<Task['uid']>
-      readonly removedActual?: RememberedActual
+      readonly actualToRestore?: RememberedActual
       readonly snapMinutes?: number
     }
   | {
@@ -182,7 +197,7 @@ type SameFieldNames<TValue, TNames extends PropertyKey> = [keyof TValue] extends
   ? ([TNames] extends [keyof TValue] ? true : false)
   : false
 const SHAPE_FIELDS_MATCH: [
-  SameFieldNames<RememberedActual, 'actualStart' | 'actualFinish' | 'stop' | 'passthroughActualDuration'>,
+  SameFieldNames<RememberedActual, 'actualStart' | 'actualFinish' | 'actualStop'>,
 ] = [true]
 void SHAPE_FIELDS_MATCH
 // </generated>
@@ -284,6 +299,17 @@ function parentRefusals(document: Document, task: Task, setPointers: readonly st
 // Spec: T-108, CM-105
 const EDIT_TASK_GROUPS = setGroupsOf<EditTaskSet>()('/grs')
 
+// Spec: AT-244, IMPS-2197, IMPS-2220, CM-105
+// Why: the limit is the column's (IMPS-2225 refuses a longer text first); the least, one character, stays IMPS-2197's.
+/** @purity pure */
+function aiUsageNoteRefusals(text: string | undefined): readonly Refusal[] {
+  if (text === undefined) return NO_REFUSALS
+  const { min, max } = TEXT_COLUMN_LENGTHS['Task.grs.aiUsageNote']
+  const length = typeof text === 'string' ? codePointCountOf(text) : 0
+  if (length >= min && length <= max) return NO_REFUSALS
+  return [reject('CM-105', 'IMPS-2197', `grs.aiUsageNote must hold ${min} to ${max} characters`, 'malformedRequest')]
+}
+
 // Spec: CM-105, FR-035, FR-012, FR-014, FR-016
 // Why: rules judge the written row, so start or finish may come alone; moving either reprices (EX-11, EX-12).
 /** @purity pure */
@@ -299,13 +325,14 @@ function editTaskFields(
   const faults = [
     ...planDateRefusals('CM-105', next.start, next.finish, task, within),
     ...deadlineRefusals(next, task),
+    ...aiUsageNoteRefusals(next.grs.aiUsageNote),
     ...slopeRefusals('CM-105', next, within),
     ...parentRefusals(document, next, written.setPointers),
     ...hyperlinkRefusals('CM-105', next.hyperlinkAddress),
   ]
   if (faults.length > 0) return refusedEdit(faults)
   const isPlanMoved = next.start !== task.start || next.finish !== task.finish
-  const settled = isPlanMoved ? repriced(within, planDatesEdited(next, document.scheduleData, within)) : next
+  const settled = isPlanMoved ? planDatesEdited(next, document.scheduleData, within) : next
   return acceptedEdit(withTask(document, settled))
 }
 
@@ -362,12 +389,14 @@ function editHeldTask(document: Document, command: HeldTaskCommand, task: Task, 
       return setTaskProgressStatus(document, command, task, within)
     case 'beginTaskActual':
       return beginTaskActual(document, command, task, within)
-    case 'cycleTaskProgressStatus':
-      return cycleTaskProgressStatusInDocument(document, command, task, within)
+    case 'switchTaskToNextProgressStatus':
+      return switchTaskToNextProgressStatusInDocument(document, command, task, within)
     case 'moveTaskToTaskGroup':
       return moveTaskToTaskGroup(document, command, task)
     case 'editTaskStyle':
       return editTaskStyle(document, command, task)
+    case 'editTaskNotes':
+      return editTaskNotes(document, command, task)
   }
 }
 
@@ -397,12 +426,13 @@ type TaskCommandType = TaskCommand['type']
 
 const TABLE_T108_ROWS: Readonly<Record<TaskCommandType, string>> = {
   createTask: 'CM-6',
+  editTaskNotes: 'CM-123',
   deleteTask: 'CM-7',
   pasteTasks: 'CM-8',
   editTask: 'CM-105',
   setTaskProgressStatus: 'CM-13',
   beginTaskActual: 'CM-14',
-  cycleTaskProgressStatus: 'CM-15',
+  switchTaskToNextProgressStatus: 'CM-15',
   moveTaskToTaskGroup: 'CM-19',
   editTaskStyle: 'CM-106',
 }

@@ -25,6 +25,10 @@
 | 行 ID | 何についてか | 実装仕様 | traces |
 | --- | --- | --- | --- |
 | IMPS-1 | 出す項目 | プロパティパネルが選択を出している間、`GRS` は、表 T-016 の項目をプロパティパネルに出すこと。 | FR-006 |
+| IMPS-2195 | AI Usage Note の編集 | プロパティパネルがタスクかマイルストーンを出している間、`GRS` は、表 T-016 の `PR-58` に、選んだ `Task` の `grs.aiUsageNote`（`_assets/fig-erd-detail.md` の `AT-244`）を複数行で編集できる欄を 1 つ出すこと。<br>キーが無いとき、`GRS` は、欄を空にすること。<br>作成者が `AT-244` の字数に収まる文を確定したとき、`GRS` は、改行と空白を含めて入力した文を `grs.aiUsageNote` に書くこと。<br>作成者が、空の欄か、空白と改行だけの欄を確定したとき、`GRS` は、`grs.aiUsageNote` のキーを除くこと。 | FR-006 |
+| IMPS-2196 | AI Usage Note に書くもの | `GRS` は、AI の使用量の割合・トークン数・料金の見積もりと実績を、作成者が `PR-58` の 1 つの欄に自由に書けるようにすること。<br>`GRS` は、文の中の数・単位・通貨を解釈せず、計算・合計・換算をしないこと。<br>`GRS` は、担当ごとの単価を使って `grs.aiUsageNote` を書き換えないこと。 | FR-006 |
+| IMPS-2197 | AI Usage Note の字数と命令 | `GRS` は、`grs.aiUsageNote` の字数を Unicode の符号位置 1 つにつき 1 字とし、改行も数えること。<br>もし作成者が `AT-244` の上限を超える文を確定しようとした場合、`GRS` は、確定を断り、文書の値を変えないこと。<br>もし 表 T-108 の `CM-105` の `set.grs.aiUsageNote` が `AT-244` の型か字数に外れる場合、`GRS` は、命令を断ること。<br>`CM-105` の `set.grs.aiUsageNote` が空白と改行だけの文で、`AT-244` の字数に収まるとき、`GRS` は、渡された文をそのまま `grs.aiUsageNote` に書くこと。<br>`CM-105` の `clear` が `/grs/aiUsageNote` を名指したとき、`GRS` は、キーを除くこと。 | FR-006, FR-064 |
+| IMPS-2198 | AI Usage Note を使わない所 | `GRS` は、`grs.aiUsageNote` の値をタスクのツールチップ（表 T-348）・表の窓・検索結果・差分確認に出さないこと。<br>`GRS` は、`grs.aiUsageNote` の値を検索する語や絞り込みの条件と比べないこと。<br>`GRS` は、`grs.aiUsageNote` を MSPDI に書かないこと。 | FR-006, FR-021, FR-056, FR-092, FR-151 |
 | IMPS-2 | 画面上で動かしたときの日付 | 画面上でタスクを動かしたとき、`GRS` は、プロパティパネルの日付を動かしたタスクの日付に追随させること。 | FR-006 |
 | IMPS-3 | 日付の欄の `Delete` と `Backspace` | 日付の欄（表 T-016 の入力の型が `日付` か `日時` の行）を編集している間、`Delete` か `Backspace` を押したとき、`GRS` は、日付の欄の字をすべて消して欄を空にすること。 | FR-006 |
 | IMPS-4 | `start` ／ `finish` の欄を空のまま確定した | `start` か `finish` の欄を空のまま確定したとき、`GRS` は、値を書かないこと。<br>`start` か `finish` の欄を空のまま確定したとき、`GRS` は、欄を元の値へ戻すこと。 | FR-006 |
@@ -36,7 +40,7 @@
 | IMPS-10 | 対象が持たない項目 | `GRS` は、見た目の行を並べるとき、対象が持たない項目を飛ばすこと。 | FR-006 |
 | IMPS-11 | 項目の全数 | `GRS` は、プロパティ項目の全数を `_assets/tbl-property-items.md` の 表 T-016 に従わせること。 | FR-006 |
 | IMPS-12 | 画面に出す名 | `GRS` は、プロパティ項目の名を、`FR-038` の辞書が表 T-016 の行 ID で持つ語で出すこと。 | FR-006 |
-| IMPS-13 | 列名と画面に出す名 | 表 T-016 が項目の名として持つのは `GRS JSON` の列名であり、`GRS` は、画面に出す名を表 T-016 に持たないこと。 | FR-006 |
+| IMPS-13 | 列名と画面に出す名 | 表 T-016 が項目の名として持つのは `GRS JSON` の列名であり、`GRS` は、画面に出す名を表 T-016 に持たないこと。<br>⚠️ `PR-5` と `PR-9` の名は、`GRS JSON` に書かずに日付から求める値の名である（`IMPS-417`、`FR-012`）。 | FR-006 |
 | IMPS-14 | 行ごとの名の数 | `GRS` は、`IMPS-16`・`IMPS-17` の行を除き、表 T-016 の行ごとに名を 1 つだけ出すこと（列ごとに名を出さない）。 | FR-006 |
 | IMPS-15 | 列名を繋いだ名 | `GRS` は、列名を繋いだものを名にしないこと。 | FR-006 |
 | IMPS-16 | 何の名かを言う行の名 | `GRS` は、タスクとマイルストーンの両方に出す行のうち名が何の名かを言う行（表 T-016 の `PR-1`）を、`FR-038` の辞書が `PR-1` の行 ID でタスクとマイルストーンの種類ごとに持つ名のうち、選んでいるものの種類の名で出すこと。 | FR-006 |
@@ -103,7 +107,7 @@
 | IMPS-77 | 値を見れば分かる語 | `GRS` は、値を見れば分かる語を名に重ねないこと。 | FR-006 |
 | IMPS-78 | 英語の名の綴り | `GRS` は、英語の側の名を、列名に近い綴りにしてもよい。 | FR-006 |
 | IMPS-79 | `GRS JSON` の列名 | `GRS` は、`GRS JSON` の列名を変えないこと。 | FR-006 |
-| IMPS-80 | `stop` の列 | `GRS` は、`stop` をモデルの列として持つこと。 | FR-006 |
+| IMPS-80 | `actualStop` の列 | `GRS` は、`actualStop` をモデルの列として持つこと。 | FR-006 |
 | IMPS-2021 | 欄を描く物 | プロパティパネルが選択を出している間、`GRS` は、欄を描く物を 1 つまでとすること。<br>物を 1 つだけ選んでいるとき、`GRS` は、選んでいる物の欄を描くこと。<br>物をいくつも選び、選択が選んだ順（表 T-023c の `SL-7b`）を持つとき、`GRS` は、最後に選んだ物の欄だけを描くこと。<br>物をいくつも選び、選択が選んだ順を持たないとき（`SL-7b`）、`GRS` は、どの物の欄も描かないこと。<br>プロパティパネルがタスクグループを出している間（`IMPS-25`）、`GRS` は、タスクグループパネルで選んだタスクグループが 1 つだけのときにだけ、そのタスクグループの欄を描くこと。 | FR-006 |
 
 **ORIGIN**: UC-003.OK
@@ -168,8 +172,8 @@ px で足すと、読む人が文字を 2 倍にしたとき要る幅が 2 倍�
 `S-8` が住むのは「描画の設定」の表であり、読む人はブラウザーの倍率で外枠ごと大きくできる。  
 ⭐ 参考実装も外枠に別の地（17px）を持ち、地の 0.7 倍で 11.9px を描いている。  
 `IMPS-77` —— 色の設定であることは値の部分を見れば分かる。  
-`IMPS-80` —— `stop` は進行中と中断のあいだの実績の最後の日であり、交換相手の `Stop` と同じ日である（`FR-011`、`_assets/fig-erd-detail.md` の `AT-141`）。  
-⚠️ インポートした `ActualDuration` の原値の扱いは表 T-019 の注記が持つ。
+`IMPS-80` —— `GRS` は進行中と中断中のタスクの実績最終日を `actualStop` で表す（`FR-011`、`_assets/fig-erd-detail.md` の `AT-141`）。
+`GRS` は `actualStop` を MSPDI の `Stop` に書き、実績の両端から `ActualDuration` を求める（表 T-764 の `EX-28`・`EX-32`）。
 
 **Relations**:
 
@@ -291,7 +295,7 @@ px で足すと、読む人が文字を 2 倍にしたとき要る幅が 2 倍�
 | 行 ID | 組 | 行（設定の鍵、上から） | 名の語 | 値の見せ方 |
 | --- | --- | --- | --- | --- |
 | RN-1 | 表示の切り替え（`groupShowHide`） | `scheduleCanvasElements.isPlanBarVisible`・`scheduleCanvasElements.isActualBarVisible`・`scheduleCanvasElements.isProgressStatusMarkVisible`・`scheduleCanvasElements.isDependencyLineVisible`・`scheduleCanvasElements.isProgressLineVisible`・`scheduleCanvasElements.isBaselineOutlineVisible` | 表 T-104 の `K-122`・`K-123`・`K-78`・`K-77`・`K-79`・`K-84` | 真偽 → `shown` ／ `hidden`。<br>`isBaselineOutlineVisible` だけ `overlaid` ／ `notOverlaid` |
-| RN-2 | ラベル（`groupLabels`） | `scheduleCanvasElements.isAssigneeLabelVisible`・`scheduleCanvasElements.isPercentCompleteLabelVisible`・`scheduleCanvasElements.isPlanDatesVisible` | 表 T-104 の `K-75`・`K-76`・`K-124` | 真偽 → `shown` ／ `hidden` |
+| RN-2 | ラベル（`groupLabels`） | `scheduleCanvasElements.isAssigneeLabelVisible`・`scheduleCanvasElements.isActualToPlannedDurationLabelVisible`・`scheduleCanvasElements.isPlanDatesVisible` | 表 T-104 の `K-75`・`K-76`・`K-124` | 真偽 → `shown` ／ `hidden` |
 | RN-3 | 見えている範囲（`groupView`） | `dayWidthPx`・`verticalZoom.ratio`・`scrollPosition.leftEdgeDay` と `scrollPosition.leftEdgeDayOffsetPercent`（1 行）・`scrollPosition.topEdgeTaskGroupId` と `scrollPosition.topEdgeTaskGroupOffsetPercent`（1 行）・`pinnedTaskGroupIds` | 表 T-104 の `K-67`・`K-68`、`viewLeftEdge`・`viewTopEdge`（`readOnlySettings` の部分の名）、表 T-104 の `K-110` | 1 日の幅 → `pixels`（`dayWidthPx` の値そのものを、表示の倍率が 100 のときの CSS の px で、小数第 3 位を四捨五入して見せる —— 倍率では見せない（JDG-3707））。<br>縦の倍率 → `percent`（1 は 100）。<br>左端 → `yyyy/mm/dd hh:mm`（`leftEdgeDay` の日付と、`leftEdgeDayOffsetPercent` の日の中の百分率を 0:00 からの時刻にした字で、時は 2 桁）、`scrollPosition.type` が `'fixed'` でないときは `notSet`。<br>上端 → `groupFromTop`（`topEdgeTaskGroupId` のタスクグループの名と、`topEdgeTaskGroupOffsetPercent` の `percent`）、`scrollPosition.type` が `'fixed'` でないか、id が文書に無いときは `notSetFromTop`。<br>配列 → `itemCount`、空は同じ語に 0 を入れて出す |
 | RN-4 | 罫線と色（`groupGridLinesAndColor`） | `scheduleCanvasElements.isDateGridLinesVisible`・`scheduleCanvasElements.isTaskGroupGridLinesVisible`・`isThemeMonochrome` | 表 T-104 の `K-82`・`K-83`・`K-61` | 真偽 → `shown` ／ `hidden`。<br>`isThemeMonochrome` だけ `monochrome` ／ `color` |
 | RN-5 | タスク配置方向（`groupRulerAndStack`） | `taskPlacementDirection` | 表 T-104 の `K-73` | `bottomToTop` → `stackUp`、`topToBottom` → `stackDown` |

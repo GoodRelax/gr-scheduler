@@ -104,7 +104,7 @@ export function reasonOfImportRefusal(refusal: ImportRefusal): NotificationReaso
   return Object.hasOwn(NOTIFICATION_DISPLAY_OF_REASON, refusal.rule) ? (refusal.rule as NotificationReason) : UNLISTED_IMPORT_REFUSAL_ROW
 }
 
-export const RECOUNTED_PERCENT_COMPLETE_REASON: NotificationReason = 'RS-52'
+export const ACTUAL_TO_PLANNED_DURATION_CHANGED_REASON: NotificationReason = 'RS-52'
 
 export const HEIGHT_CEILING_REASON: NotificationReason = 'RS-43'
 

@@ -28,12 +28,13 @@ import { bare, specTable, unbroken } from '../contract/spec-table'
 
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
+// Spec: OP-6
 const OP_6_READS_WHAT_IT_KNOWS =
-  '`GRS` は、`documentSettings` のうち、この造りのスキーマ（`05-07-design.md` の Chapter 6.1）が解釈できるものだけを読むこと。'
-const OP_6_DROPS_THE_UNKNOWN = '知らない鍵（退役した鍵を含む）を捨てること'
-const OP_6_NEVER_WRITES_BACK = '`GRS` は、捨てた鍵を書き戻さないこと'
+  '`GRS` は、`documentSettings` で現行のスキーマが定めるキーだけを読むこと。'
+const OP_6_DROPS_THE_UNKNOWN = '`GRS` は、不明なキーと退役したキーを入れ子の中でも捨てること。'
+const OP_6_NEVER_WRITES_BACK = '`GRS` は、捨てたキーを出力から省くこと（`FR-024`）。'
 const OP_6_TELLS_NOTHING_WHEN_KNOWN =
-  '文書の形式のバージョンがこの造りの知る最大のバージョンを超えないとき、`GRS` は、捨てたことも既定値に戻したことも告げないこと'
+  '文書の形式の版が `GRS` の知る最大の版以下のとき、`GRS` は、キーの破棄と既定値への変更の通知を省くこと。'
 const EZ_2_WAIT = 'ポインターがアイコンに入ってから `_assets/tbl-settings.md` の `S-124` が経ったとき、`GRS` は、そのアイコンの説明を出すこと。'
 
 const BUILT_VERSION: string = (startupTemplate as { grsJsonVersion: string }).grsJsonVersion

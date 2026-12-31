@@ -30,7 +30,7 @@ const PASSED_DEADLINE = '2027-05-12T17:00:00'
 describe('T-304 IMPS-513 -- a passed deadline alone does not make a task late (PM-4)', () => {
   // Spec: IMPS-513
   it.each([
-    ['in progress, finish still ahead', { start: '2027-05-10T08:00:00', finish: '2027-05-28T17:00:00', actualStart: '2027-05-10T08:00:00', stop: '2027-05-21T17:00:00' }, 'PM-1'],
+    ['in progress, finish still ahead', { start: '2027-05-10T08:00:00', finish: '2027-05-28T17:00:00', actualStart: '2027-05-10T08:00:00', actualStop: '2027-05-21T17:00:00' }, 'PM-1'],
     ['not started, start still ahead', { start: '2027-05-24T08:00:00', finish: '2027-05-28T17:00:00' }, 'PM-1a'],
     ['finished after the deadline', { start: '2027-05-10T08:00:00', finish: '2027-05-14T17:00:00', actualStart: '2027-05-10T08:00:00', actualFinish: '2027-05-18T17:00:00' }, 'PM-2'],
   ] as const)('%s, with a deadline passed before the status date: %s, not PM-4', (_name, part, expected) => {

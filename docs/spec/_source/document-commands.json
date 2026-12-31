@@ -152,16 +152,8 @@
      "optional": true
     },
     {
-     "name": "stop",
+     "name": "actualStop",
      "column": "AT-141",
-     "optional": true
-    },
-    {
-     "name": "passthroughActualDuration",
-     "type": "string",
-     "meaning": {
-      "ja": "持ち回りの `ActualDuration`（`G-13`）"
-     },
      "optional": true
     }
    ]
@@ -227,6 +219,27 @@
        }
       }
      ]
+    }
+   ]
+  },
+  {
+   "name": "NotesReplacement",
+   "fields": [
+    {
+     "name": "oldText",
+     "type": "string",
+     "meaning": {
+      "ja": "備考から探す文 —— ちょうど 1 か所に現れること",
+      "en": "The text to find in the notes; the text must occur exactly once"
+     }
+    },
+    {
+     "name": "newText",
+     "type": "string",
+     "meaning": {
+      "ja": "代わりに書く文 —— 空なら探した文を消す",
+      "en": "The text to write instead; an empty text removes oldText"
+     }
     }
    ]
   }
@@ -354,6 +367,28 @@
    },
    "source": {
     "ja": "`FR-035` ／ `FR-074` ／ `FR-046`"
+   }
+  },
+  {
+   "id": "CM-124",
+   "group": {
+    "ja": "`Project`"
+   },
+   "name": "setStatusDateToNow",
+   "union": "ProjectCommand",
+   "bundle": true,
+   "values": [],
+   "carries": {
+    "ja": [
+     "基準日を今の日時（分で切り捨て）にする（`FR-387` の 表 T-757）"
+    ],
+    "en": [
+     "Sets `statusDate` of the project to the time of the write, as a date-time in `scheduleData.scheduleDataTimeZone` cut down to the minute.",
+     "A `statusDate` that the document already holds is replaced."
+    ]
+   },
+   "source": {
+    "ja": "`FR-387`"
    }
   },
   {
@@ -592,6 +627,7 @@
     "set": [
      "/name",
      "/notes",
+     "/grs/aiUsageNote",
      "/start",
      "/finish",
      "/deadline",
@@ -604,6 +640,7 @@
     "clear": [
      "/name",
      "/notes",
+     "/grs/aiUsageNote",
      "/deadline",
      "/parentTaskUid",
      "/hyperlinkAddress",
@@ -614,21 +651,84 @@
    },
    "carries": {
     "ja": [
-     "タスクの名・備考・予定の日時・期限・スロープ（夜も休日も含めた分、1 日は 1440 分）・親・リンクを直す。",
+     "タスクの名・備考・AI Usage Note・予定の日時・期限・スロープ（夜も休日も含めた分、1 日は 1440 分）・親・リンクを直す。",
+     "AI Usage Note は `set.grs.aiUsageNote` に 1〜1024 字の文字列で書く。",
+     "AI Usage Note は改行できる。",
+     "AI Usage Note を消すときは `clear` に `/grs/aiUsageNote` を入れる。",
      "`set` は並べたプロパティを書き、`clear` は並べた任意のプロパティを消す（どちらも編集する物の中の JSON Pointer）。",
      "両方に書いたプロパティは断る。",
      "どちらにも無いプロパティは触らない。",
      "⭐ タスクグループには何も写さない。",
-     "`start`・`finish` を動かすと `percentComplete` と持ち回りの値を作り直す。"
+     "作成者が `start` か `finish` を変えたとき、GRS は予実期間比と日付に依存する持ち回りの値を計算し直す。"
     ],
     "en": [
-     "Edits the task `taskUid`: the name, notes, planned start and finish, deadline, start and finish slopes (in elapsed minutes), parent task and hyperlink.",
+     "Edits the task `taskUid`: the name, notes, AI Usage Note, planned start and finish, deadline, start and finish slopes (in elapsed minutes), parent task and hyperlink.",
+     "Write one string (1 to 1024 characters, line breaks allowed) in `set.grs.aiUsageNote`. Example: 'Estimate: 5% of the weekly limit. Actual: 7% of the weekly limit, 340,000 tokens, USD 1.20.' To remove the note, include `/grs/aiUsageNote` in `clear`.",
      "`set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay unchanged.",
-     "Nothing is copied to a task group. Moving `start` or `finish` recomputes `percentComplete` and the pass-through values that depend on the dates."
+     "GRS leaves task groups unchanged. When the plan changes, GRS recalculates the actual to planned duration percentage and date-dependent pass-through values."
     ]
    },
    "source": {
-    "ja": "`FR-035` ／ `FR-012` ／ `FR-014` ／ `FR-016`"
+    "ja": "`FR-006` ／ `FR-035` ／ `FR-012` ／ `FR-014` ／ `FR-016`"
+   }
+  },
+  {
+   "id": "CM-123",
+   "group": {
+    "ja": "`Task`"
+   },
+   "name": "editTaskNotes",
+   "union": "TaskCommand",
+   "bundle": true,
+   "values": [
+    {
+     "name": "taskUid",
+     "key": "AT-24"
+    },
+    {
+     "name": "prependedText",
+     "type": "string",
+     "optional": true,
+     "meaning": {
+      "ja": "備考の先頭に足す文",
+      "en": "The text to add before the notes"
+     }
+    },
+    {
+     "name": "appendedText",
+     "type": "string",
+     "optional": true,
+     "meaning": {
+      "ja": "備考の末尾に足す文",
+      "en": "The text to add after the notes"
+     }
+    },
+    {
+     "name": "replacements",
+     "type": "NotesReplacement",
+     "list": true,
+     "optional": true,
+     "meaning": {
+      "ja": "備考の一部の置き換え —— 並びの順に当てる",
+      "en": "The replacements to make in the notes, applied in the order of the list"
+     }
+    }
+   ],
+   "carries": {
+    "ja": [
+     "タスクの備考の一部を置き換え、先頭と末尾に文を足す（当てる順と断る場面は `FR-386` の 表 T-756）"
+    ],
+    "en": [
+     "Edits a part of the notes of the task `taskUid` and keeps the rest of the notes.",
+     "GRS applies `replacements` first, in the order of the list, then adds `prependedText` before the notes and `appendedText` after the notes. GRS puts one line break between the added text and the notes when neither side has a line break there.",
+     "Each `oldText` must occur exactly once in the notes; upper and lower case and full and half width are told apart. When an `oldText` does not occur, or occurs more than once, GRS refuses the command.",
+     "GRS also refuses an empty `prependedText`, an empty `appendedText`, a command with no edit, and notes that would hold more than 65535 characters. A refused command refuses the whole batch.",
+     "When the edited notes are empty, GRS removes `notes` from the task.",
+     "To replace the whole notes, use `editTask`."
+    ]
+   },
+   "source": {
+    "ja": "`FR-386`"
    }
   },
   {
@@ -655,7 +755,7 @@
       "finished"
      ],
      "meaning": {
-      "ja": "置く進捗の状態（表 T-019 の行の名）"
+      "ja": "呼び出し元は表 T-019 の変更先を指定する。"
      }
     },
     {
@@ -663,23 +763,23 @@
      "column": "AT-34",
      "optional": true,
      "meaning": {
-      "ja": "`notStarted` 以外で書く"
+      "ja": "呼び出し元は `notStarted` 以外でだけ日時を指定する。"
      }
     },
     {
-     "name": "stop",
+     "name": "actualStop",
      "column": "AT-141",
      "optional": true,
      "meaning": {
-      "ja": "`inProgress` と 2 つの `suspended…` で書く"
+      "ja": "呼び出し元は `inProgress` と中断の 2 状態でだけ日時を指定する。"
      }
     },
     {
-     "name": "resume",
+     "name": "plannedResume",
      "column": "AT-37",
      "optional": true,
      "meaning": {
-      "ja": "`suspendedWithResumeDate` だけで書く"
+      "ja": "呼び出し元は `suspendedWithResumeDate` でだけ日時を指定する。"
      }
     },
     {
@@ -687,18 +787,21 @@
      "column": "AT-36",
      "optional": true,
      "meaning": {
-      "ja": "`finished` だけで書く"
+      "ja": "呼び出し元は `finished` でだけ日時を指定する。"
      }
     }
    ],
    "carries": {
     "ja": [
-     "進捗の状態と、その状態が値を持つ実績の列を置く（表 T-019 の行のどれか 1 つ）。",
-     "状態が値を持たない列は消す。"
+     "GRS は表 T-019 に従って指定の状態に必要な日時を置き、不要な日時を消す。",
+     "GRS は中断の 2 状態でだけ `isSuspended` に true を書き、ほかの状態ではキーを省く。",
+     "GRS は、指定の状態に要る日時の引数が欠ける命令と、指定の状態に要らない日時の引数を渡す命令を断る（表 T-019 の日時の組）。"
     ],
     "en": [
-     "Puts the task `taskUid` into one progress status and writes the actual date-times that the progress status needs.",
-     "`actualStart` is given unless the status is `notStarted`; `stop` for `inProgress` and both suspended statuses; `resume` only for `suspendedWithResumeDate`; `actualFinish` only for `finished`. The dates a status does not hold are removed."
+     "GRS sets the progress status of task `taskUid` and removes dates outside the target status.",
+     "The caller supplies no dates for `notStarted`, `actualStart` and `actualFinish` for `finished`, and `actualStart` and `actualStop` for `inProgress` and either suspended status. Only `suspendedWithResumeDate` also requires `plannedResume`.",
+     "A task reaches completion only when `actualStart` and `actualFinish` have values. `actualStop` marks the last instant of actual work on an unfinished task. Only a suspended task has `isSuspended` set to true.",
+     "GRS refuses the command when a date argument that the target status requires is missing, or when a date argument outside the target status is supplied."
     ]
    },
    "source": {
@@ -711,6 +814,7 @@
     "ja": "`Task`"
    },
    "name": "beginTaskActual",
+   "agent": false,
    "union": "TaskCommand",
    "bundle": true,
    "values": [
@@ -765,7 +869,8 @@
    "group": {
     "ja": "`Task`"
    },
-   "name": "cycleTaskProgressStatus",
+   "name": "switchTaskToNextProgressStatus",
+   "agent": false,
    "union": "TaskCommand",
    "bundle": true,
    "values": [
@@ -774,11 +879,11 @@
      "key": "AT-24"
     },
     {
-     "name": "removedActual",
+     "name": "actualToRestore",
      "type": "RememberedActual",
      "optional": true,
      "meaning": {
-      "ja": "外して覚えた実績（`ScreenState` が渡し、覚えた実績が無ければ省く）"
+      "ja": "`ScreenState` が復元する実績の日付を持つときだけ、画面が日付を渡す。"
      }
     },
     {
@@ -792,12 +897,12 @@
    ],
    "carries": {
     "ja": [
-     "進捗の状態を、表 T-021a の輪に沿って 1 つ進める。",
-     "中断から未着手へ戻すときに外した実績は `ScreenState` が覚え、本命令はそこから受け取る"
+     "GRS は画面内で表 T-021a の次の状態に切り替える。",
+     "画面は `PV-1`・`PV-5` で実績を戻すときに `actualToRestore` を渡す。"
     ],
     "en": [
-     "Advances the progress status of the task `taskUid` by one step along the cycle.",
-     "When going back from suspended to not started, the actual that was removed is remembered by the screen state and passed in as `removedActual`. `snapMinutes` is the snap step in minutes; when left out, the day step is used."
+     "Only the screen switches task `taskUid` to the next progress status.",
+     "The screen passes `actualToRestore` when restoring dates. GRS uses a day step when the screen omits `snapMinutes`."
     ]
    },
    "source": {
@@ -2086,7 +2191,7 @@
      "/scheduleCanvasElements/isActualBarVisible",
      "/scheduleCanvasElements/isBaselineOutlineVisible",
      "/scheduleCanvasElements/isAssigneeLabelVisible",
-     "/scheduleCanvasElements/isPercentCompleteLabelVisible",
+     "/scheduleCanvasElements/isActualToPlannedDurationLabelVisible",
      "/scheduleCanvasElements/isProgressStatusMarkVisible",
      "/scheduleCanvasElements/isPlanDatesVisible",
      "/scheduleCanvasElements/isDependencyLineVisible",

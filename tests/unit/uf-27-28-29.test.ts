@@ -66,12 +66,16 @@ const T_107 = [
   { row: 'AM-4', name: 'readStamp', isProperty: false },
   { row: 'AM-5', name: 'readSelection', isProperty: false },
   { row: 'AM-25', name: 'readSearchRows', isProperty: false },
+  { row: 'AM-39', name: 'readTasks', isProperty: false },
+  { row: 'AM-40', name: 'validateDocument', isProperty: false },
   { row: 'AM-28', name: 'readTableRows', isProperty: false },
   { row: 'AM-26', name: 'readDrawnTasks', isProperty: false },
   { row: 'AM-19', name: 'readDelayDiagnosis', isProperty: false },
   { row: 'AM-7', name: 'applyCommands', isProperty: false },
   { row: 'AM-8', name: 'importDocument', isProperty: false },
   { row: 'AM-29', name: 'requestOpenFile', isProperty: false },
+  // Spec: AM-38
+  { row: 'AM-38', name: 'reopenFile', isProperty: false },
   { row: 'AM-32', name: 'applyFixProposals', isProperty: false },
   { row: 'AM-9', name: 'undoEdit', isProperty: false },
   { row: 'AM-10', name: 'redoEdit', isProperty: false },
@@ -89,9 +93,7 @@ const T_107 = [
   { row: 'AM-17', name: 'watchChanges', isProperty: false },
 ] as const
 
-// Why: AM-30 readSchema, AM-36 readPageUrl and AM-37 openPageInBrowser are answered by the relay itself, so the page's
-// surface has no such member (AG-12, CR-846, CR-880).
-const SURFACE_LACKS: readonly string[] = ['AM-30', 'AM-36', 'AM-37']
+const SURFACE_LACKS: readonly string[] = ['AM-30', 'AM-36', 'AM-37', 'AM-42']
 const PROPERTY = 'プロパティ'
 const AM_25_RETURNS = '語を 1 つ受け、検索パネルの 2 つの表と同じ行を返す。'
 
@@ -141,7 +143,6 @@ const taskOf = (uid: number, siblingIndex: number, taskGroupId: string, start: s
   finish,
   milestone: false,
   // Why: what the dates give an unstarted Task; a GRS JSON read recounts any other value (FR-012).
-  percentComplete: 0,
   siblingIndex,
   grs: { style: ((templateTasks[0] as Loose)['grs'] as Loose)['style'], taskGroupId },
 })
@@ -588,10 +589,8 @@ describe('AM-1 / AM-2 -- the two versions', () => {
     expect(version).toMatch(/^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/)
   })
 
-  it('AM-1 is 4.1.0 (CR-945) -- the tripwire rule 06 asks PND-60 to leave behind', () => {
-    // Why: no table states the value, so this case is the tripwire that falls over when the version is raised without
-    // a ruling (CR-905 1.0.0, CR-915 1.1.0, JDG-4780 2.0.0, DFC-4099 3.0.0: closeWindow narrowed to one value, major; CR-943 4.0.0: slopes in elapsed minutes, major; CR-945 4.1.0: two commands, minor).
-    expect(bench().api.pageAgentApiVersion).toBe('4.1.0')
+  it('AM-1 is 4.2.0 (CR-950) -- the tripwire rule 06 asks PND-60 to leave behind', () => {
+    expect(bench().api.pageAgentApiVersion).toBe('4.2.0')
   })
 
   it("AM-2 answers the build's version, not the open document's (T-107 AM-2)", () => {

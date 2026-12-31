@@ -77,7 +77,7 @@ function shapeChoiceRefusals(style: TaskStyle): readonly Refusal[] {
   }
   const milestoneShapes = COLUMN_SHAPES.TaskStyle.milestoneShape?.choices ?? []
   if (style.milestoneShape !== undefined && !milestoneShapes.includes(style.milestoneShape)) {
-    faults.push(reject('CM-106', 'AT-101', 'the milestone figure is not one of those table T-012 SH-5 names'))
+    faults.push(reject('CM-106', 'AT-101', `the milestone shape is not one of ${milestoneShapes.join(', ')}`))
   }
   return faults
 }

@@ -25,7 +25,8 @@ const IMPS_1012_FORM =
 const IMPS_1012_NUMBER_ORDER = '`GRS` は、2 つのバージョンを、メジャー・マイナー・パッチの順に整数として比べること'
 const IMPS_1012_NO_STRING_ORDER = '`GRS` は、バージョンを文字列の大小で比べないこと'
 const TABLE_RAISE_AT_THE_CHANGE = '1 節の 3 つの数 —— 文書の形（表 T-058 の列と 表 T-052 の鍵）か、刊行するスキーマの説明を変える変更'
-const TABLE_ONE_RAISE_PER_CR = '1 つの変更要求の中で版を上げるのは 1 度だけとする'
+const TABLE_ONE_RAISE_PER_PUBLICATION =
+  '互換を判じる版は `main` へ公開するときだけ変える。直前に公開した `main` と公開する内容を比べ、版ごとに当たる最も上の数を 1 回だけ上げ、下の数を 0 にする。差が無ければ公開済みの版を保つ。開発中のコミットや変更要求ごとには上げない。'
 const FR_073_NO_LEDGER_ROW_BEFORE_USE = '⚠️ `S-541` が `null` の間も、刊行するスキーマの変更の台帳（`05-07-design.md` の Chapter 6.2）は、CR-851 が足した 1 行（α の文書を文書ごと拒む `refused` の行）から始まり、CR-851 の後に文書の形を変える変更が、変えた鍵 1 つにつき 1 行を足す'
 const CH_6_2_VERSION_CONST =
   '起こしたスキーマで、`grsJsonVersion` は、バージョンを `const` で縛らず、semver の書式（`spec-ch4-15.md` の 表 T-660 の `IMPS-1012`）の `pattern` と例 `1.0.0` を持つ文字列とすること'
@@ -120,6 +121,10 @@ const VERSION_FINGERPRINTS: readonly { readonly version: string; readonly finger
   { version: '1.1.0', fingerprint: '188b5782f37d77ec2940b23a384d096fb8836a807d77ef50de9bda13443198a4' },
   // Why: CR-943 renames the two slope keys of a task (AT-40, AT-41) and changes their unit from days to minutes.
   { version: '2.0.0', fingerprint: '1b1dc49c369cc58d10591e5b261cdf50e0526503b01048b701704d7e19a7ef0a' },
+  // Why: CR-949 renames and removes Task keys under the unreleased 2.1.0; a version moves only when main is published
+  // (10-versions.md section 1), so the pair of an unreleased version holds the last shape (CR-955: the version stays).
+  // Why: CR-951's hyperlinkAddress limit of 2048 (BGQA146) changes the same unreleased fingerprint.
+  { version: '2.1.0', fingerprint: '37e1193cd3923a8c1a35ac328530c6f5928129e2005c0ae4b75d67f6e5d2077b' },
 ]
 
 const NEWEST = VERSION_FINGERPRINTS[VERSION_FINGERPRINTS.length - 1]!
@@ -153,7 +158,7 @@ describe('DFC-2950 the clauses these cases hold are the manuscript words', () =>
     expect(REQUIREMENTS).toContain(clause)
   })
 
-  it.each([TABLE_RAISE_AT_THE_CHANGE, TABLE_ONE_RAISE_PER_CR])('the version table still says it: %s', (clause) => {
+  it.each([TABLE_RAISE_AT_THE_CHANGE, TABLE_ONE_RAISE_PER_PUBLICATION])('the version table still says it: %s', (clause) => {
     expect(VERSION_TABLE).toContain(clause)
   })
 

@@ -19,6 +19,7 @@ import type {
   ScreenViewReadings,
 } from './screen-renderer'
 import { displayLanguageOf, isCanvasElementShown, settingDefaultOf } from './screen-renderer'
+import { textLimitOf } from './text-limits'
 import { isScheduleFilterAppliedIn } from './table-window'
 import iconRoster from './icon-roster.json'
 import { iconLabel } from './tooltips'
@@ -224,6 +225,16 @@ export function brandingPlaceOf(): BrandingPlace {
   return { brandingSeatPx, documentTitleLeftPx: insetsPx + brandingSeatPx + NOT_STORED_DOCUMENT_TITLE_SIZES['S-492'] }
 }
 
+const DOCUMENT_NAME_WORD = displayWords.delayReportMarkdown.find((entry) => entry.part === 'documentName')?.text
+
+// Spec: FR-035, IMPS-2222
+// Why: the title field has no item row; its name is the word the report already gives the document's name.
+/** @purity pure */
+function documentTitleLimitOf(language: AppHeaderItems['language']): Pick<AppHeaderItems, 'documentTitleLimit'> {
+  const limit = textLimitOf({ holder: 'project', column: 'title' }, DOCUMENT_NAME_WORD?.[language] ?? 'title')
+  return limit === undefined ? {} : { documentTitleLimit: limit }
+}
+
 // Spec: U-31, FR-101, FR-038, IMPS-1758
 /** @purity pure */
 export function appHeaderItemsFromDocument(
@@ -237,6 +248,7 @@ export function appHeaderItemsFromDocument(
     ...brandingPlaceOf(),
     appHeaderMaxHeightPx: SETTINGS_CONSTANTS.appHeaderMaxHeightPx,
     documentTitle: schedule.project?.title ?? null,
+    ...documentTitleLimitOf(displayLanguageOf(session)),
 
     openedFileName: readings.openedFileName,
     fileSavedAt: readings.fileSavedAt,
@@ -301,7 +313,7 @@ const NOT_STORED_CHROME_SCALE: {
 }
 
 // Spec: T-109, FR-049
-const VISIBLE_ELEMENT_BY_ENTRY: Readonly<Record<string, 'scheduleCanvasElements.isBaselineOutlineVisible' | 'scheduleCanvasElements.isPlanBarVisible' | 'scheduleCanvasElements.isActualBarVisible' | 'scheduleCanvasElements.isProgressLineVisible' | 'scheduleCanvasElements.isProgressStatusMarkVisible' | 'scheduleCanvasElements.isDateGridLinesVisible' | 'scheduleCanvasElements.isTaskGroupGridLinesVisible' | 'scheduleCanvasElements.isAssigneeLabelVisible' | 'scheduleCanvasElements.isPercentCompleteLabelVisible' | 'scheduleCanvasElements.isDependencyLineVisible' | 'scheduleCanvasElements.isPlanDatesVisible'>> = {
+const VISIBLE_ELEMENT_BY_ENTRY: Readonly<Record<string, 'scheduleCanvasElements.isBaselineOutlineVisible' | 'scheduleCanvasElements.isPlanBarVisible' | 'scheduleCanvasElements.isActualBarVisible' | 'scheduleCanvasElements.isProgressLineVisible' | 'scheduleCanvasElements.isProgressStatusMarkVisible' | 'scheduleCanvasElements.isDateGridLinesVisible' | 'scheduleCanvasElements.isTaskGroupGridLinesVisible' | 'scheduleCanvasElements.isAssigneeLabelVisible' | 'scheduleCanvasElements.isActualToPlannedDurationLabelVisible' | 'scheduleCanvasElements.isDependencyLineVisible' | 'scheduleCanvasElements.isPlanDatesVisible'>> = {
   'IC-4': 'scheduleCanvasElements.isBaselineOutlineVisible',
   'IC-8': 'scheduleCanvasElements.isPlanBarVisible',
   'IC-9': 'scheduleCanvasElements.isActualBarVisible',
@@ -310,7 +322,7 @@ const VISIBLE_ELEMENT_BY_ENTRY: Readonly<Record<string, 'scheduleCanvasElements.
   'IC-42': 'scheduleCanvasElements.isDateGridLinesVisible',
   'IC-43': 'scheduleCanvasElements.isTaskGroupGridLinesVisible',
   'IC-79': 'scheduleCanvasElements.isAssigneeLabelVisible',
-  'IC-80': 'scheduleCanvasElements.isPercentCompleteLabelVisible',
+  'IC-80': 'scheduleCanvasElements.isActualToPlannedDurationLabelVisible',
   'IC-81': 'scheduleCanvasElements.isDependencyLineVisible',
   'IC-103': 'scheduleCanvasElements.isPlanDatesVisible',
 }

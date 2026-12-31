@@ -26,23 +26,34 @@ const FR_043_THE_TIMED_VALUES =
   '時刻を表示しているとき（`FR-158`）の値は 表 T-245 の `GO-6`・`GO-7` の時刻の段が持つ。'
 const FR_043_THE_OTHER_END =
   'ダミーの終了点を掴んだとき、`GRS` は、開始点を予定の開始日（時刻を表示しているときは予定の開始の瞬間 —— 表 T-240 の `DM-1`）で確定させること（値は 表 T-245 の `GO-6` / `GO-7`）。'
+// Spec: GO-6, IMPS-401
 const GO_6_S_585_WORKING_MINUTES =
-  '時刻を表示している間（`FR-158`）、`GRS` は、実績の最後の日に代えて、実績の終わりを `actualStart` から `_assets/tbl-settings.md` の 表 T-206 の `S-585` の稼働時間を進めた瞬間とすること。'
-const GO_6_THE_FLOOR = '`S-585` の稼働時間を進めた瞬間が `FR-011` の床（そのとき効いている 表 T-378 の寄せの単位）より短いとき（目盛が日の段、`SG-1`）、`GRS` は実績の終わりを床とすること。'
-const GO_7_THE_PLAN_START_INSTANT = '`actualStart` ＝ 予定の開始日（時刻を表示しているとき（`FR-158`）は予定の開始の瞬間 —— 表 T-240 の `DM-1` であり、日の既定の開始時刻へ丸めない）'
-const GO_8_THE_SAME_DAY = '`actualStart` ＝ 離した所、実績の最後の日 ＝ 同じ日（`S-130`）'
+  '時刻を表示する間、`GRS` は、`actualStart` から表 T-206 の `S-585` の稼働時間を進めた瞬間と `FR-011` の床のうち、遅い方を `actualStop` とすること。'
+const GO_6_THE_FLOOR =
+  '`GRS` は、時刻を表示している間も、床の日（`IMPS-400`）を当てること —— 寄せの単位が日のときの日の床は、床の日が持つ。'
+// Spec: GO-7
+const GO_7_THE_PLAN_START_INSTANT =
+  '作成者がダミーの終了を離したとき、`GRS` は、表 T-240 の `DM-1` の位置を `actualStart` に、離した位置を `actualStop` に一度に置くこと（進行中、`PA-2`、`FR-011`）。' +
+  '時刻を表示しない間、`GRS` は、予定開始日の既定の開始時刻を `actualStart` とすること。' +
+  '時刻を表示する間、`GRS` は、予定の開始の瞬間を `actualStart` とすること。'
+// Spec: GO-8, GO-4
+const GO_8_THE_SAME_DAY =
+  '作成者がマイルストーンのダミーを離したとき、`GRS` は、`GO-4` と同じ日時の置き方でマイルストーンを完了（`PA-5`）にすること。'
+// Spec: GO-9
 const GO_9_RIGHT_OF_THE_DUMMY =
-  '進捗ステータスマークが未着手のダミーの右に立つとき、`GRS` は、`actualStart` ＝ 予定の開始日（時刻を表示しているときは予定の開始の瞬間 —— 表 T-240 の `DM-1`）、実績の最後の日 ＝ 離した所そのもの、と置くこと。'
+  '作成者が未着手のバーのダミーの右のマークを予定の開始以後に離したとき、`GRS` は、`GO-7` に従って実績を置くこと。'
 const GO_9_LEFT_OF_THE_PLAN_START =
-  '予定の開始より左で離したとき、`GRS` は、予定の開始に 表 T-240 の `DM-2` の長さの実績を置くこと（時刻を表示しているときは `GO-6` の時刻の段と同じ長さ）。'
+  '作成者が未着手のバーのダミーの右のマークを予定の開始より前に離したとき、`GRS` は、`DM-1` の位置から `GO-6` の長さの実績を置くこと（`DM-2`）。'
+// Spec: PV-1
 const PV_1_NOT_ROUNDED =
-  '時刻を表示している間（`FR-158`）、もし覚えている実績が無い場合、`GRS` は、`actualStart` を `start` の瞬間（日付だけの字は 表 T-350 の開始の側 —— `FR-054`）とすること。'
+  '`ScreenState` に実績がなく `GRS` が時刻を表示する間、`GRS` は `actualStart` に `start` の瞬間を置くこと（`FR-054`）。'
 const PV_1_THE_STOP =
-  '時刻を表示している間（`FR-158`）、もし覚えている実績が無い場合、`GRS` は、`stop` を、表 T-245 の `GO-6` の時刻の段と同じく、`actualStart` から `_assets/tbl-settings.md` の 表 T-206 の `S-585` の稼働時間を進めた瞬間（`FR-011` の床より短いときは床）とすること。'
+  '`ScreenState` に実績がなく `GRS` が時刻を表示する間、`GRS` は `actualStop` に表 T-245 の `GO-6` が定める瞬間を置くこと（`S-585` と `FR-011` の床）。'
 const FR_103_THE_NEAREST_DAY_EDGE =
   '時刻を表示している間（`FR-158`）、寄せの単位が日のとき、`GRS` は、寄せた日を、離した位置に最も近い日の境（`00:00`）を `FR-054` の側で読んだ日とすること —— 開始の側は境で始まる日、終了の側は境で終わる日である。'
+// Spec: IMPS-421
 const FR_011_THE_EARLIEST_INSTANT =
-  '`IMPS-420` で `stop` を置くとき、もし同じ稼働時間に当たる瞬間が 2 つ以上ある場合（時間帯の終わりと、次の時間帯の始まり）、`GRS` は、最も早い瞬間に置くこと —— 08:00 から 240 分は 12:00、480 分は同じ日の 17:00 であり、13:00 や次の稼働日の 08:00 ではない。'
+  '`GRS` が `IMPS-420` で正の稼働時間を進めた先に同じ稼働時間に当たる瞬間が複数あるとき、`GRS` は最も早い瞬間を `actualStop` とすること。'
 
 const cellOf = (table: string, id: string, heading: string): string =>
   specTable(table).rows.find((one) => one.id === id)?.by[heading] ?? ''
@@ -55,7 +66,7 @@ const DAY_TIER = 100
 
 const written = (task: Task): { readonly actualStart: string | null; readonly last: string | null } => ({
   actualStart: minuteOf(task.actualStart),
-  last: minuteOf(task.actualFinish ?? task.stop),
+  last: minuteOf(task.actualFinish ?? task.actualStop),
 })
 
 const taskAfter = (document: Document, command: TaskCommand, uid: number): Task => {
@@ -83,8 +94,8 @@ const pressed = (isTimeOfDayVisible: boolean, snapMinutes: number | undefined, u
   taskAfter(
     documentOf({ isTimeOfDayVisible, pxPerDay: HOUR_TIER }),
     snapMinutes === undefined
-      ? { type: 'cycleTaskProgressStatus', taskUid: uid }
-      : { type: 'cycleTaskProgressStatus', taskUid: uid, snapMinutes },
+      ? { type: 'switchTaskToNextProgressStatus', taskUid: uid }
+      : { type: 'switchTaskToNextProgressStatus', taskUid: uid, snapMinutes },
     uid,
   )
 
@@ -96,6 +107,7 @@ describe('CR-756 -- the manuscript still says what these cases press', () => {
     GO_6_THE_FLOOR,
     GO_7_THE_PLAN_START_INSTANT,
     GO_8_THE_SAME_DAY,
+    '作成者が実績のマイルストーンを離したとき、`GRS` は、離した位置の同じ日時を `actualStart` と `actualFinish` に置くこと（`PA-5`、`S-130`）。',
     GO_9_RIGHT_OF_THE_DUMMY,
     GO_9_LEFT_OF_THE_PLAN_START,
     PV_1_NOT_ROUNDED,
@@ -125,7 +137,7 @@ describe(`T-245 GO-6 (beginTaskActual, GA-5): ${GO_6_S_585_WORKING_MINUTES}`, ()
   ])('snap $snap min, released $released: $start to $last ($why)', ({ snap, released, start, last }) => {
     const task = begun(true, 'barDummyStart', released, snap)
     expect(written(task), GO_6_S_585_WORKING_MINUTES).toEqual({ actualStart: start, last })
-    expect(task.resumeValid, '⭐ 片端だけが決まった状態を作らないこと（MUST）').toBe(true)
+    expect(task.isSuspended, '⭐ 片端だけが決まった状態を作らないこと（MUST）').toBeUndefined()
   })
 
   // Spec: IMPS-401
@@ -143,31 +155,40 @@ describe(`T-245 GO-6 (beginTaskActual, GA-5): ${GO_6_S_585_WORKING_MINUTES}`, ()
 describe(`T-245 GO-7 (beginTaskActual, GA-6): ${GO_7_THE_PLAN_START_INSTANT}`, () => {
   it(`time shown, released at 15:00: ${FR_043_THE_OTHER_END}`, () => {
     const task = begun(true, 'barDummyFinish', '2026-04-06T15:00:00', HOUR)
-    expect(written(task), FR_043_THE_OTHER_END).toEqual({ actualStart: '2026-04-06T10:30', last: '2026-04-06T15:00' })
+    // Spec: GO-7, PA-2
+    expect(minuteOf(task.actualStart), FR_043_THE_OTHER_END).toBe('2026-04-06T10:30')
+    expect(minuteOf(task.actualStop), GO_7_THE_PLAN_START_INSTANT).toBe('2026-04-06T15:00')
+    expect(task).not.toHaveProperty('actualFinish')
   })
 
   it('time hidden: the plan start day at its default start time (JDG-2059)', () => {
     // Why: hidden, the release writes the finish-side text of the day (releasedText, textOfFinishSide); 00:00:00 would close 04-07.
     const task = begun(false, 'barDummyFinish', '2026-04-08T17:00:00', DAY_UNIT)
-    expect(written(task), GO_7_THE_PLAN_START_INSTANT).toEqual({ actualStart: '2026-04-06T08:00', last: '2026-04-08T17:00' })
+    // Spec: GO-7, PA-2
+    expect(minuteOf(task.actualStart), GO_7_THE_PLAN_START_INSTANT).toBe('2026-04-06T08:00')
+    expect(minuteOf(task.actualStop), GO_7_THE_PLAN_START_INSTANT).toBe('2026-04-08T17:00')
+    expect(task).not.toHaveProperty('actualFinish')
   })
 })
 
 describe(`T-245 GO-8 (beginTaskActual, GA-17): ${GO_8_THE_SAME_DAY}`, () => {
   it('time shown: a milestone actual starts and ends on the released instant (S-130 is 0)', () => {
     const task = begun(true, 'milestoneDummy', '2026-04-07T15:00:00', HOUR, TIMED_MILESTONE_UID)
-    expect(written(task), GO_8_THE_SAME_DAY).toEqual({ actualStart: '2026-04-07T15:00', last: '2026-04-07T15:00' })
+    // Spec: GO-8, PA-5
+    expect(minuteOf(task.actualStart), GO_8_THE_SAME_DAY).toBe('2026-04-07T15:00')
+    expect(minuteOf(task.actualFinish), GO_8_THE_SAME_DAY).toBe('2026-04-07T15:00')
+    expect(task).not.toHaveProperty('actualStop')
   })
 })
 
-describe(`T-021a PV-1 (cycleTaskProgressStatus): ${PV_1_NOT_ROUNDED}`, () => {
+describe(`T-021a PV-1 (switchTaskToNextProgressStatus): ${PV_1_NOT_ROUNDED}`, () => {
   it.each([
     { snap: HOUR, last: '2026-04-06T11:30' },
     { snap: HALF_HOUR, last: '2026-04-06T11:30' },
   ])(`snap $snap min: actualStart is the 10:30 start, ${PV_1_THE_STOP}`, ({ snap, last }) => {
     const task = pressed(true, snap)
     expect(written(task), PV_1_THE_STOP).toEqual({ actualStart: '2026-04-06T10:30', last })
-    expect(task.resumeValid).toBe(true)
+    expect(task.isSuspended).toBeUndefined()
   })
 
   it('no snap unit given (the day unit): the start instant still, and the floor day', () => {
@@ -219,10 +240,11 @@ describe('the screen: a dummy released or pressed with time of day shown (DFC-25
   it(`hour tier, GA-6 released at 15:05 on 04-06: ${FR_043_THE_OTHER_END}`, () => {
     const one = stageOf({ isTimeOfDayVisible: true, pxPerDay: HOUR_TIER })
     dragFrom(one, halfOf(one, TIMED_UID, 'right'), pastBy(one, '2026-04-06T15:00:00'))
-    expect(written(taskIn(one.loop, TIMED_UID)), GO_7_THE_PLAN_START_INSTANT).toEqual({
-      actualStart: '2026-04-06T10:30',
-      last: '2026-04-06T15:00',
-    })
+    // Spec: GO-7, PA-2
+    const task = taskIn(one.loop, TIMED_UID)
+    expect(minuteOf(task.actualStart), GO_7_THE_PLAN_START_INSTANT).toBe('2026-04-06T10:30')
+    expect(minuteOf(task.actualStop), GO_7_THE_PLAN_START_INSTANT).toBe('2026-04-06T15:00')
+    expect(task).not.toHaveProperty('actualFinish')
   })
 
   // Spec: IMPS-1602
@@ -239,10 +261,11 @@ describe('the screen: a dummy released or pressed with time of day shown (DFC-25
     const one = stageOf({ isTimeOfDayVisible: true, pxPerDay: HOUR_TIER })
     const ink = inkOf(one, TIMED_MILESTONE_UID)
     dragFrom(one, { x: ink.x + ink.width / 2, y: ink.y + ink.height / 2 }, pastBy(one, '2026-04-07T15:00:00'))
-    expect(written(taskIn(one.loop, TIMED_MILESTONE_UID)), GO_8_THE_SAME_DAY).toEqual({
-      actualStart: '2026-04-07T15:00',
-      last: '2026-04-07T15:00',
-    })
+    // Spec: GO-8, PA-5
+    const task = taskIn(one.loop, TIMED_MILESTONE_UID)
+    expect(minuteOf(task.actualStart), GO_8_THE_SAME_DAY).toBe('2026-04-07T15:00')
+    expect(minuteOf(task.actualFinish), GO_8_THE_SAME_DAY).toBe('2026-04-07T15:00')
+    expect(task).not.toHaveProperty('actualStop')
   })
 
   it(`hour tier, the progress marker pressed: ${PV_1_NOT_ROUNDED}`, () => {

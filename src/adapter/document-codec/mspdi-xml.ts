@@ -11,7 +11,13 @@ export interface MspdiFault {
 // Spec: IMPS-2022, IMPS-2108, MR-4
 // Why: a file not closed as XML or whose root is not Project is told by RS-96, a value no schedule can be computed from by RS-109;
 // strayProjectSummary refuses a row of a readable file (MR-4), which has no row of its own in table T-233.
-export type MspdiRefusalReason = 'notConformingToSchema' | 'strayProjectSummary' | 'unusableScheduleValue'
+export type MspdiRefusalReason =
+  | 'notConformingToSchema'
+  | 'strayProjectSummary'
+  | 'unusableScheduleValue'
+  | 'duplicateTaskUid'
+  | 'missingParentTask'
+  | 'predecessorCycle'
 
 // Why: element is the last two steps of the path, as RS-109 names it; value is the text as the file holds it.
 export interface UnusableMspdiValue {
@@ -265,7 +271,7 @@ function readNonElementMarkup(text: string, from: number, stack: readonly OpenEl
   if (text.startsWith('<!DOCTYPE', from)) {
     return {
       ok: false,
-      fault: mspdiFault('', 'a DOCTYPE declaration (FR-023 disables external entities, MUST)'),
+      fault: mspdiFault('', 'a DOCTYPE declaration, which GRS does not accept'),
     }
   }
   if (text.startsWith('<?', from)) {

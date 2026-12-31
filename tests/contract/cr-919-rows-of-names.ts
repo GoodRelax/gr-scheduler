@@ -69,7 +69,7 @@ export const ROW_OF_PROPERTY_FIELD: Readonly<Record<string, string>> = {
   actualStartField: 'PR-4',
   actualFinishField: 'PR-6',
   actualDateField: 'PR-36',
-  resumeDateConfirmedField: 'PR-8',
+  suspendedField: 'PR-8',
   parentTaskField: 'PR-15',
 }
 export const propertyRowOfName = (name: unknown): string => rowIn(ROW_OF_PROPERTY_FIELD, 'property field', name)

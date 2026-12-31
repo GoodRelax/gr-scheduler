@@ -32,6 +32,8 @@ export interface ExportedText {
   readonly text: string
   readonly unlistedNoticeCount: number
   readonly leftOutCount: number
+  // Spec: EX-60, RS-143
+  readonly urlLeftOutCount: number
 }
 
 // Spec: FR-096, AT-140, DV-12, EX-6, IMPS-994
@@ -40,10 +42,10 @@ export interface ExportedText {
 export function exportedText(specTableRowId: string, document: Document, moment: WriteMoment): ExportedText | null {
   switch (specTableRowId) {
     case 'IO-2':
-      return { text: savedDocumentText(moment.stamped, moment.versions), unlistedNoticeCount: 0, leftOutCount: 0 }
+      return { text: savedDocumentText(moment.stamped, moment.versions), unlistedNoticeCount: 0, leftOutCount: 0, urlLeftOutCount: 0 }
     case 'IO-1': {
       const encoded = mspdiFromDocument(document, moment.savedLocalAt)
-      return { text: encoded.text, unlistedNoticeCount: encoded.notices.length, leftOutCount: encoded.leftOut.length }
+      return { text: encoded.text, unlistedNoticeCount: encoded.notices.length, leftOutCount: encoded.leftOut.length, urlLeftOutCount: encoded.urlsLeftOut.length }
     }
     default:
       return null

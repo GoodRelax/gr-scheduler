@@ -17,7 +17,7 @@ const RELAY_DESIGN = unbroken(readRepoFile(join(SPEC, '_assets', 'design-mcp-rel
 const INPUT_KEYS_ARE_ARGUMENTS = '1 つのオブジェクトとし、鍵はそのメンバの引数の名とする。'
 const ARGUMENTS_HELD_BY_T_107 = '引数の名・型・意味は 表 T-107 の引数の欄が持ち（`tbl-agent-api-members.md`）、道具の入力の形はその原稿から刷り、手で書かない。'
 const WAIT_KEY_ONLY = '⚠️ `watchChanges` だけは受け手の代わりに待つ長さ `waitMilliseconds` を受ける（`AG-12` の ⑤）'
-const RELAY_ANSWERS_READ_SCHEMA = '⚠️ `readSchema`（`AM-30`）・`readPageUrl`（`AM-36`）・既定のブラウザーでページを開く道具（`AM-37`）の 3 つだけは取次が自分で答える（`AG-12` の ④）'
+const RELAY_ANSWERS_READ_SCHEMA = '⚠️ `readSchema`（`AM-30`）・`readPageUrl`（`AM-36`）・既定のブラウザーでページを開く道具（`AM-37`）・`readHowToConvertScheduleToGrsJson`（`AM-42`、`FR-392`）の 4 つだけは取次が自分で答える（`AG-12` の ④）'
 
 interface ManuscriptKey {
   readonly name: string
@@ -35,8 +35,9 @@ const MEMBERS: readonly ManuscriptMember[] = MANUSCRIPT.members.rows
 const READ_SCHEMA = 'readSchema'
 const READ_PAGE_URL = 'readPageUrl'
 const OPEN_PAGE_IN_BROWSER = 'openPageInBrowser'
+const READ_HOW_TO_CONVERT = 'readHowToConvertScheduleToGrsJson'
 // Why: AG-12 (4) names exactly three members the relay answers itself (CR-846, CR-880); the page never sees them.
-const RELAY_ANSWERED: ReadonlySet<string> = new Set([READ_SCHEMA, READ_PAGE_URL, OPEN_PAGE_IN_BROWSER])
+const RELAY_ANSWERED: ReadonlySet<string> = new Set([READ_SCHEMA, READ_PAGE_URL, OPEN_PAGE_IN_BROWSER, READ_HOW_TO_CONVERT])
 const WATCH = 'watchChanges'
 const PAGE_MEMBERS = MEMBERS.filter((member) => !RELAY_ANSWERED.has(member.name))
 const PAGE_METHODS = PAGE_MEMBERS.filter((member) => member.kind === 'method' && member.name !== WATCH)
@@ -65,12 +66,13 @@ describe('DFC-2641 -- the specification these cases are driven by', () => {
     expect(RELAY_DESIGN).toContain(RELAY_ANSWERS_READ_SCHEMA)
   })
 
-  // Why: T-107 gained AM-36 readPageUrl (CR-846) and AM-37 openPageInBrowser (CR-880), so the manuscript holds 30 members; each is walked row by row below.
-  it('the manuscript holds the 30 members of T-107, AM-30 is readSchema, AM-36 is readPageUrl and AM-37 is openPageInBrowser', () => {
-    expect(MEMBERS).toHaveLength(30)
+  // Why: T-107 gained AM-36 readPageUrl (CR-846) and AM-37 openPageInBrowser (CR-880), and AM-42 readHowToConvertScheduleToGrsJson (CR-948), so the manuscript holds 34 members; each is walked row by row below.
+  it('the manuscript holds the 34 members of T-107, AM-30 is readSchema, AM-36 is readPageUrl, AM-37 is openPageInBrowser and AM-42 is readHowToConvertScheduleToGrsJson', () => {
+    expect(MEMBERS).toHaveLength(34)
     expect(MEMBERS.find((member) => member.id === 'AM-30')?.name).toBe(READ_SCHEMA)
     expect(MEMBERS.find((member) => member.id === 'AM-36')?.name).toBe(READ_PAGE_URL)
     expect(MEMBERS.find((member) => member.id === 'AM-37')?.name).toBe(OPEN_PAGE_IN_BROWSER)
+    expect(MEMBERS.find((member) => member.id === 'AM-42')?.name).toBe(READ_HOW_TO_CONVERT)
     const relayRows = MANUSCRIPT.members.rows.filter((row: { answeredBy?: string }) => row.answeredBy === 'relay')
     expect(relayRows.map((row: { name: string }) => row.name).sort()).toEqual([...RELAY_ANSWERED].sort())
   })

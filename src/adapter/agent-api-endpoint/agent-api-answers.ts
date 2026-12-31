@@ -22,6 +22,7 @@ import {
   type WriteReadiness,
 } from '../../use-case/apply-document-change/apply-document-change'
 import {
+  actualToPlannedDurationPercentCounterOf,
   commandRefusalOf,
   reasonOfInvariant,
   tableWindowEditOf,
@@ -176,7 +177,8 @@ export function pageBoundsOf(offset: unknown, limit: unknown): { readonly start:
 
 /** @purity pure */
 export function searchPageOf(document: Document, word: string, followsScreenFiltersAndSort: unknown, offset: unknown, limit: unknown): SearchWindowPage {
-  const heldRows = searchRowsOf(document.scheduleData, typeof word === 'string' ? word : '')
+  const heldRows = searchRowsOf(document.scheduleData, typeof word === 'string' ? word : '', undefined, undefined,
+                                actualToPlannedDurationPercentCounterOf(document.scheduleData))
   const held = document.documentSettings?.tableWindows?.searchWindow
   const isAsShown = followsScreenFiltersAndSort !== false && held !== undefined
   const found = searchAnswerOf(heldRows)
@@ -251,13 +253,17 @@ export function agentRefusal(
 }
 
 // Spec: AV-3, S-638, RS-91, RS-64, FR-360, IMPS-1012
-// Why: too old adds the oldest readable version and the converter's place; too new adds the newest known one.
+// Why: too old adds the oldest readable version and the converter's place; too new adds the newest known one; the others list the faults.
 /** @purity pure */
 export function withVersionValues(refusal: Refusal, faults: readonly DocumentCodec.JsonFault[], wiring: Pick<AgentApiWiring, 'converterUrl' | 'schemaVersion'>): Refusal {
   const oldest = DocumentCodec.oldestReadableGrsJsonVersionOf(wiring.schemaVersion)
-  const documentFaults = faults.map((one) => ({ jsonPointer: one.at, reason: refusal.reason, message: one.what }))
   if (refusal.reason === 'grsJsonVersionTooOld') return { ...refusal, ...(oldest === null ? {} : { oldestReadableGrsJsonVersion: oldest }), ...(wiring.converterUrl === undefined ? {} : { converterUrl: wiring.converterUrl }) }
-  return refusal.reason === 'grsJsonVersionTooNew' ? { ...refusal, newestKnownGrsJsonVersion: wiring.schemaVersion, ...(documentFaults.length === 0 ? {} : { documentFaults }) } : refusal
+  const documentFaults = faults.map((one) => ({ jsonPointer: one.at, reason: refusal.reason, message: one.what }))
+  return {
+    ...refusal,
+    ...(refusal.reason === 'grsJsonVersionTooNew' ? { newestKnownGrsJsonVersion: wiring.schemaVersion } : {}),
+    ...(documentFaults.length === 0 ? {} : { documentFaults }),
+  }
 }
 
 /** @purity pure */
@@ -306,7 +312,6 @@ export function searchTableWindowWrite(held: SearchTableWindow, checkedTaskUids:
 
 export interface HandedFormatReading {
   readonly isNewerFormat: boolean
-  readonly recountedCount: number
 }
 
 type HandedReading =
@@ -314,7 +319,6 @@ type HandedReading =
       readonly ok: true
       readonly document: Document
       readonly isNewerFormat: boolean
-      readonly recountedCount: number
     }
   | { readonly ok: false; readonly reason: RefusalReason; readonly what: string; readonly faults: readonly DocumentCodec.JsonFault[] }
 
@@ -342,10 +346,9 @@ export function handedDocument(
       ok: true,
       document: read.document,
       isNewerFormat,
-      recountedCount: read.recountedCount,
     }
   }
-  const faults = read.faults.map((one) => `${one.at} ${one.what}`).join('; ') || `grsJsonVersion has a greater major than ${greatestKnownSchemaVersion}, the newest version this GRS knows`
+  const faults = read.faults.map((one) => `${one.at} ${one.what}`).join('; ') || `grsJsonVersion is newer than ${greatestKnownSchemaVersion}, the newest version this GRS knows`
   const what = `the codec refused it (${REASON_OF_CODEC_REFUSAL[read.reason]}): ${faults}`
   return { ok: false, reason: REASON_OF_CODEC_REFUSAL[read.reason], what, faults: read.faults }
 }
@@ -354,6 +357,7 @@ const REASON_OF_CODEC_REFUSAL: Readonly<Record<CodecRefusalReason, RefusalReason
   'RS-25': 'schemaViolation',
   'RS-64': 'grsJsonVersionTooNew',
   'RS-91': 'grsJsonVersionTooOld',
+  'RS-120': 'documentInvalid',
 }
 
 /** @purity pure */

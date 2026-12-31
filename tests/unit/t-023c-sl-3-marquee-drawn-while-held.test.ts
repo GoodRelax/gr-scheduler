@@ -111,7 +111,6 @@ const PX_PER_DAY_AT_1X = 20
 function task(over: Partial<Task> & { readonly uid: number }, taskGroupId: string): Task {
   return {
     milestone: false,
-    percentComplete: 0,
     siblingIndex: over.uid,
     ...over,
     grs: { style: blankTaskStyle(over.milestone === true), taskGroupId },

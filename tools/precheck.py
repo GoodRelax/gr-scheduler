@@ -197,9 +197,11 @@ BACKTICKED_ID = re.compile(r'`(CR-\d+|PND-\d{3,})`')
 ABSOLUTE_PATH = re.compile(
     r'''(?<![A-Za-z0-9/])(?:[A-Za-z]:[\\/]|/home/|/Users/)''')
 ANONYMIZED = re.compile(r'''[A-Za-z]:[\\/](?:\.\.\.|Users[\\/](?:<name>|&lt;name&gt;)[\\/])''')
-SCHEME = re.compile(r'''[A-Za-z][A-Za-z0-9+.-]*://''')
+SCHEME = re.compile(
+    r'(?<![A-Za-z0-9+.-])(?P<prefix>[0-9+.-]*)[A-Za-z][A-Za-z0-9+.-]*://')
 
 
+# @purity pure
 def trap_absolute_path(relative, lines):
     # ⛔ This file is the one that cannot obey its own rule: the pattern above
     # spells `/home/` and `/Users/` out, so it matches itself. Naming the
@@ -208,7 +210,11 @@ def trap_absolute_path(relative, lines):
         return []
     found = []
     for number, line in enumerate(lines, start=1):
-        bare = SCHEME.sub('', ANONYMIZED.sub('', line))
+        if '/' not in line and '\\' not in line:
+            continue
+        bare = ANONYMIZED.sub('', line)
+        if '://' in bare:
+            bare = SCHEME.sub(r'\g<prefix>', bare)
         if ABSOLUTE_PATH.search(bare):
             found.append(
                 '%s:%d  an absolute path -- write it relative to the repository '
@@ -246,16 +252,36 @@ ACCOUNT_WHOLE = (
     None if len(ACCOUNT) < 3 or ACCOUNT in SHARED_ACCOUNTS
     else re.compile('(?<![%s:])%s(?![%s])(?!:[%s])' % (
         NAME_JOINER, re.escape(ACCOUNT), NAME_JOINER, NAME_JOINER)))
-EMAIL = re.compile(r'''[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}''')
+# Why: A failed domain rules out every suffix of the same local part.
+EMAIL_CANDIDATE = re.compile(
+    r'[A-Za-z0-9._%+-]+(?P<domain>@[A-Za-z0-9.-]+\.[A-Za-z]{2,})?')
 EMAIL_FINE = ('noreply', 'example.com', 'example.org', '@example', 'localhost')
 # High-signal prefixes only. A gate that guesses at "password" in prose gets
 # turned off, and the review standard's own text is full of the word.
 SECRET = re.compile(
     r'''ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}'''
     r'''|AKIA[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9-]{10,}'''
-    r'''|sk-[A-Za-z0-9]{32,}|BEGIN [A-Z ]*PRIVATE KEY''')
+    r'''|sk-[A-Za-z0-9]{32,}''')
+PRIVATE_KEY_HEADER = re.compile(r'BEGIN [A-Z ]*')
 
 
+# @purity pure
+def email_addresses_in(line):
+    if '@' in line:
+        for candidate in EMAIL_CANDIDATE.finditer(line):
+            if candidate['domain'] is not None:
+                yield candidate.group()
+
+
+# @purity pure
+def has_secret(line):
+    if SECRET.search(line):
+        return True
+    return any('PRIVATE KEY' in header.group()
+               for header in PRIVATE_KEY_HEADER.finditer(line))
+
+
+# @purity semi-pure-immutable
 def trap_personal_information(relative, lines):
     if relative.startswith('docs/reference/') or relative == 'LICENSE':
         return []
@@ -265,12 +291,12 @@ def trap_personal_information(relative, lines):
             found.append(
                 '%s:%d  the account name of the machine this ran on -- the '
                 'repository is public, so take it out' % (relative, number))
-        for hit in EMAIL.findall(line):
+        for hit in email_addresses_in(line):
             if not any(one in hit for one in EMAIL_FINE):
                 found.append(
                     '%s:%d  an address -- publishing one is the user\'s call, '
                     'never a side effect of a commit' % (relative, number))
-        if SECRET.search(line):
+        if has_secret(line):
             found.append(
                 '%s:%d  what looks like a credential -- do not commit it, and '
                 'treat it as already compromised if it ever was'

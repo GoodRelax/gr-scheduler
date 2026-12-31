@@ -55,7 +55,7 @@ export type {
   WorkingTime,
 } from './schedule-entities'
 export { slopeMinutesPerDayOf, slopeRoomMinutesOf } from './slope-length'
-export { progressStatus, progressPointDayOf } from './progress-status'
+export { progressStatus, progressPointDayOf, type ActualToPlannedDurationPercentOf } from './progress-status'
 export type { ProgressStatus } from './progress-status'
 export {
   calendarDaysBetween,
@@ -165,7 +165,22 @@ export {
 export type { SystemTimeZone, StandardTimeZoneKey, TimeZoneRow, ZoneClock } from './time-zone'
 export { delayStart, delayWorkingDays, isDelayed, progressMarkerOf } from './task-delay'
 export type { ProgressMarker } from './task-delay'
-export { blockerRowOf, diagnoseDelay, diagnosedMarkerRowsOf, findingReasonRowOf, parentCandidatesOf, statedOrDerivedParentsOf } from './delay-diagnosis'
+// Spec: MR-16, RS-141
+export interface SkippedBaseline {
+  readonly taskName: string | null
+  readonly start: string | null
+  readonly finish: string | null
+}
+
+export {
+  blockerRowOf,
+  diagnoseDelay,
+  diagnosedMarkerRowsOf,
+  findingReasonRowOf,
+  parentCandidatesOf,
+  ringMembersOf,
+  statedOrDerivedParentsOf,
+} from './delay-diagnosis'
 export type {
   Bottleneck,
   DelayContribution,
@@ -227,6 +242,22 @@ export type { InvariantKind, ScheduleViolation } from './schedule-invariants'
 export { taskGroupNameOf } from './task-group-names'
 export { commentBoxShownDateOf, isSearchWordFound, leaderTaskGroupIdOf, searchRowsOf } from './schedule-search'
 export type { CommentBoxSearchRow, SearchRows, TaskSearchRow } from './schedule-search'
+export {
+  tasksFinishedBeforeStarted,
+  tasksFinishedWithoutStart,
+  tasksPastPlannedFinish,
+  tasksPlannedBeforePredecessorFinish,
+  tasksWithActualAfter,
+} from './task-problems'
+
+// Spec: EX-60, IMPS-2330, MG-17
+// Why: MS Project holds a HyperlinkAddress of at most this many UTF-16 units (BGQA146), never fewer than code points.
+const MS_PROJECT_URL_LIMIT = 512
+
+/** @purity pure */
+export function isOverMsProjectUrlLimit(url: string | undefined): boolean {
+  return url !== undefined && url.length > MS_PROJECT_URL_LIMIT
+}
 
 /** @purity pure */
 export function taskByUid(schedule: ScheduleData, uid: number): Task | null {

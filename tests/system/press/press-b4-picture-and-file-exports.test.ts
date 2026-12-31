@@ -7,7 +7,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { APP_URL, HOST_STUB, VIEWPORT, answerConfirmation, dayAxis, dismissStandingNotification, enableAgentApi, press, savedFiles, settle, type GrsDocument } from '../../use-case/uc-harness'
+import { APP_URL, HOST_STUB, VIEWPORT, answerConfirmation, dayAxis, acceptExportLimitations, enableAgentApi, press, savedFiles, settle, type GrsDocument } from '../../use-case/uc-harness'
 
 const DIST = readFileSync(resolve('dist/index.html'), 'utf8')
 const SETTINGS_MD = readFileSync(resolve('docs/spec/_assets/tbl-settings.md'), 'utf8')
@@ -33,17 +33,20 @@ const PRESS_STUB = `(() => {
   const toB64 = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s) }
   window.showSaveFilePicker = async (options) => {
     const name = (options && options.suggestedName) || 'saved'
+    // Why: the handle reads back what was last written through it, as a real file does; GRS compares that content before writing the opened file again (IMPS-2140).
+    let content = new Uint8Array(0)
     return {
       kind: 'file', name,
       queryPermission: async () => 'granted', requestPermission: async () => 'granted',
       isSameEntry: async (other) => Boolean(other) && other.name === name,
-      getFile: async () => new File([''], name),
+      getFile: async () => new File([content], name),
       createWritable: async () => {
         const parts = []
         return {
           write: async (chunk) => { parts.push(chunk && chunk.type === 'write' ? chunk.data : chunk) },
           close: async () => {
             const u8 = new Uint8Array(await new Blob(parts).arrayBuffer())
+            content = u8
             window.__grsSaved.push({ name, text: new TextDecoder().decode(u8), b64: toB64(u8) })
           },
           abort: async () => {},
@@ -119,9 +122,9 @@ async function writeOut(page: Page, format: string, besideWindow?: string): Prom
   await press(page, 'IC-2')
   if (besideWindow === undefined) await page.click('[data-role="Save As Dialog"] [data-format="' + format + '"]')
   else await pressFormatVisibly(page, format, besideWindow)
+  if (format === 'IO-1') await acceptExportLimitations(page)
   await expect.poll(async () => (await savedFiles(page)).length, { message: 'the ' + format + ' file is written', timeout: 30_000 }).toBe(before + 1)
   await settle(page)
-  await dismissStandingNotification(page, 'RS-77')
   return (await savedFiles(page))[before] as unknown as Saved
 }
 
@@ -586,7 +589,7 @@ test.describe('B4 -- the saved stamp, the fix-log TSV and the build version', ()
     const json = JSON.parse((await writeOut(page, 'IO-2')).text) as GrsDocument
     const [one, two] = json.scheduleData.tasks
     two!['actualStart'] = '2027-05-28T08:00:00'
-    two!['percentComplete'] = 30
+    two!['actualStop'] = '2027-05-28T17:00:00'
     two!['predecessorLinks'] = [{ predecessorUid: one!['uid'], type: 1 }]
     await page.evaluate((text) => {
       ;(window as any).__grsNextOpen = { name: 'fix-log-plan.json', text }

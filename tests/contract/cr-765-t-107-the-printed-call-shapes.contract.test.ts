@@ -26,12 +26,11 @@ const memberNamed = (name: string): PrintedMember => {
 const GLOSSARY = unbroken(readRepoFile(join(SPEC, '_assets', 'tbl-glossary.md'), 'utf8'))
 
 const GLOSSARY_POINTER = '表 T-107（`Agent API` のメンバ）と、その呼び方（引数・型・戻り値）は `_assets/tbl-agent-api-members.md` が持つ'
-// Why: CR-945 adds two commands, a minor change (10-versions.md section 1): 4.1.0.
-const VERSION_SENTENCE = 'いまの版は `4.1.0` である（`AM-1` が返す値）。'
+const VERSION_SENTENCE = '\u3044\u307e\u306e\u7248\u306f `4.2.0` \u3067\u3042\u308b\uff08`AM-1` \u304c\u8fd4\u3059\u5024\uff09\u3002'
 // Why: CR-822 (JDG-2985) keeps the promise here; when and how the version is raised is docs/development-rules/10-versions.md.
 const CHANGE_RAISES_VERSION =
   '版は、文書の形式の版（`FR-073`）と同じ書式の semver（`MAJOR.MINOR.PATCH`）である —— 呼び方が変われば、版はそれまでのどの版よりも大きくなる（表 T-035 の `AG-1`）。'
-const TWENTY_TWO = '**`Agent API` は 1 つの面に 30 のメンバをフラットに並べる。**'
+const TWENTY_TWO = '**`Agent API` は 1 つの面に 34 のメンバをフラットに並べる。**'
 const CALL_SHAPES_ARE_GENERATED =
   '呼び方（引数の名・型・意味と戻り値）は本表と 表 T-400 が持つ** —— コードの `AgentApi` の型と、MCP の道具の入力の形は本表の原稿から生成し、手で書かない'
 
@@ -50,10 +49,26 @@ const EXPECTED_ROWS: readonly (readonly [string, string, readonly string[], stri
   ['AM-36', 'readPageUrl', [], 'PageConnection'],
   ['AM-37', 'openPageInBrowser', [], 'PageOpeningOutcome'],
   ['AM-30', 'readSchema', ["part: 'document' | 'commands' | 'notes'", 'defs: readonly string[]', 'returnsWholeSchema: boolean', 'requestedGrsJsonVersion: string'], 'string'],
+  ['AM-42', 'readHowToConvertScheduleToGrsJson', [], 'string'],
   ['AM-3', 'readDocument', ['includesPassthrough: boolean', 'taskUids: readonly number[]', 'parts: readonly DocumentPartName[]'], 'ScheduleDocument'],
   ['AM-4', 'readStamp', [], 'DocumentStamp'],
   ['AM-5', 'readSelection', [], 'Selection'],
   ['AM-25', 'readSearchRows', ['word: string', 'followsScreenFiltersAndSort: boolean', 'offset: number', 'limit: number'], 'SearchWindowPage'],
+  [
+    'AM-39',
+    'readTasks',
+    [
+      'taskUids: readonly number[]',
+      'progressStatuses: readonly ReadTaskProgressStatus[]',
+      'overlapsRange: ReadTaskPlanRange',
+      'isDelayedOnly: boolean',
+      'columnKeys: readonly ReadTaskColumnKey[]',
+      'offset: number',
+      'limit: number',
+    ],
+    'ReadTasksAnswer',
+  ],
+  ['AM-40', 'validateDocument', ['checkKinds: readonly CheckKind[]'], 'ValidationOutcome'],
   [
     'AM-28',
     'readTableRows',
@@ -71,6 +86,8 @@ const EXPECTED_ROWS: readonly (readonly [string, string, readonly string[], stri
   ['AM-7', 'applyCommands', ['request: WriteRequest'], 'WriteOutcome'],
   ['AM-8', 'importDocument', ['source: ImportSource'], 'Promise<ImportOutcome>'],
   ['AM-29', 'requestOpenFile', [], 'ImportOutcome'],
+  // Spec: AM-38
+  ['AM-38', 'reopenFile', ['canDiscardUnsavedEdits: boolean', 'expectedStamp: DocumentStamp', 'appliesMspdiBaseline: boolean', 'removesMissingReferences: boolean'], 'Promise<ReopenOutcome>'],
   ['AM-32', 'applyFixProposals', ['expectedStamp: DocumentStamp', 'fixProposalKeys: readonly string[]'], 'WriteOutcome'],
   ['AM-9', 'undoEdit', ['expectedStamp: DocumentStamp'], 'WriteOutcome'],
   ['AM-10', 'redoEdit', ['expectedStamp: DocumentStamp'], 'WriteOutcome'],
@@ -100,7 +117,7 @@ describe('T-107 is printed in one place, with the two columns CR-765 adds', () =
     expect(caption).toContain('表 T-107 — `Agent API` のメンバ')
   })
 
-  it('the prose above the table says 30 members on one flat surface, the version is semver and a change of call shape raises it', () => {
+  it('the prose above the table says 34 members on one flat surface, the version is semver and a change of call shape raises it', () => {
     const prose = unbroken(PRINTED_TEXT)
     expect(prose).toContain(TWENTY_TWO)
     expect(prose).toContain(VERSION_SENTENCE)
@@ -108,10 +125,10 @@ describe('T-107 is printed in one place, with the two columns CR-765 adds', () =
     expect(prose).toContain(CALL_SHAPES_ARE_GENERATED)
   })
 
-  it('30 rows, each a distinct row id AM-n and a distinct confirmed name, in the printed order', () => {
-    expect(members).toHaveLength(30)
-    expect(new Set(members.map((one) => one.id)).size).toBe(30)
-    expect(new Set(members.map((one) => one.name)).size).toBe(30)
+  it('34 rows, each a distinct row id AM-n and a distinct confirmed name, in the printed order', () => {
+    expect(members).toHaveLength(34)
+    expect(new Set(members.map((one) => one.id)).size).toBe(34)
+    expect(new Set(members.map((one) => one.name)).size).toBe(34)
     expect(members.map((one) => one.id)).toEqual(EXPECTED_ROWS.map(([id]) => id))
     expect(members.map((one) => one.name)).toEqual(EXPECTED_ROWS.map(([, name]) => name))
   })
@@ -161,16 +178,19 @@ describe('T-107 arguments and return values, row by row', () => {
   })
 
   // Spec: AM-3, AM-25
-  it('the argument columns name fourteen members that take an argument; the rest print a dash', () => {
+  it('the argument columns name seventeen members that take an argument; the rest print a dash', () => {
     const taking = members.filter((one) => one.arguments.some((argument) => !argument.isMcpOnly)).map((one) => one.name)
     expect(taking).toEqual([
       'readSchema',
       'readDocument',
       'readSearchRows',
+      'readTasks',
+      'validateDocument',
       'readTableRows',
       'readDelayDiagnosis',
       'applyCommands',
       'importDocument',
+      'reopenFile',
       'applyFixProposals',
       'undoEdit',
       'redoEdit',
@@ -180,7 +200,7 @@ describe('T-107 arguments and return values, row by row', () => {
       'watchChanges',
     ])
     expect(members.filter((one) => one.arguments.length === 0).every((one) => one.argumentsCell === '—')).toBe(true)
-    expect(members.filter((one) => one.arguments.length > 0).length).toBe(20)
+    expect(members.filter((one) => one.arguments.length > 0).length).toBe(23)
   })
 })
 

@@ -168,7 +168,6 @@ function fixtureDocument(scene: Scene): Document {
     start: scene.start,
     finish: scene.finish,
     milestone: false,
-    percentComplete: 0,
     siblingIndex: 0,
     grs: {
       style: {
@@ -510,11 +509,11 @@ describe('case 1 -- CY-5 / SG-1, time shown: a Ctrl drag of 0.6 day lands the co
     expect(taskOf(built, SOURCE)).toEqual(before[0])
     const copy = theCopy(before, after)
     expect(groupOf(built, copy.uid), 'CY-6: 0 task groups pulled, the copy sits in the source task group').toBe(TASK_GROUP_A)
-    expect({ actualStart: copy.actualStart, stop: copy.stop, actualFinish: copy.actualFinish, resume: copy.resume }).toEqual({
+    expect({ actualStart: copy.actualStart, actualStop: copy.actualStop, actualFinish: copy.actualFinish, plannedResume: copy.plannedResume }).toEqual({
       actualStart: undefined,
-      stop: undefined,
+      actualStop: undefined,
       actualFinish: undefined,
-      resume: undefined,
+      plannedResume: undefined,
     })
   })
 

@@ -66,10 +66,12 @@ const FR_011_PANEL_IS_ANOTHER_FACE =
 const FR_006_STATEMENT =
   'プロパティパネルが選択を出している間、`GRS` は、表 T-016 の項目のうち表 T-016 が読み取り専用と記した項目を除く項目を、プロパティパネルで編集できるようにすること。'
 
+// Spec: GO-3
 const GO_3_WHICH_COLUMN =
-  '`actualFinish` を持つとき（表 T-019 の `PA-5`）は `actualFinish`、持たないときは `stop` に置く'
+  '作成者が実績の終了を離したとき、`GRS` は、離した位置の日時を、完了（`PA-5`）なら `actualFinish` に、進行中または中断中（`PA-2` 〜 `PA-4`）なら `actualStop` に置くこと。'
 
-const GO_4_LAST_DAY = '`GRS` は、持っているほうの最後の日（`actualFinish` または `stop`）も、置き直した `actualStart` と同じ日にすること。'
+// Spec: GO-4
+const GO_4_LAST_DAY = '作成者が実績のマイルストーンを離したとき、`GRS` は、離した位置の同じ日時を `actualStart` と `actualFinish` に置くこと（`PA-5`、`S-130`）。'
 
 const T_245 = specTable('T-245')
 const T_021A = specTable('T-021a')
@@ -112,7 +114,6 @@ function task(over: Omit<Partial<Task>, 'grs'> & { readonly uid: number }, taskG
   return {
     siblingIndex: over.uid - 1,
     milestone: false,
-    percentComplete: 0,
     ...over,
     grs: { style: blankTaskStyle(over.milestone === true), taskGroupId },
   } as Task
@@ -157,8 +158,6 @@ function fixtureDocument(): Document {
             finish: endOfDay(24),
             actualStart: day(9),
             actualFinish: endOfDay(14),
-            resumeValid: false,
-            percentComplete: 29,
           },
           TASK_GROUP_A,
         ),
@@ -172,8 +171,6 @@ function fixtureDocument(): Document {
             milestone: true,
             actualStart: endOfDay(17),
             actualFinish: endOfDay(17),
-            resumeValid: false,
-            percentComplete: 100,
           },
           TASK_GROUP_B,
         ),
@@ -184,9 +181,7 @@ function fixtureDocument(): Document {
             start: day(6),
             finish: endOfDay(24),
             actualStart: day(9),
-            stop: endOfDay(14),
-            resumeValid: true,
-            percentComplete: 29,
+            actualStop: endOfDay(14),
           },
           TASK_GROUP_C,
         ),
@@ -198,7 +193,7 @@ function fixtureDocument(): Document {
 
 // Spec: FR-011, T-019
 function lastDayOf(one: Task): string {
-  return dayPart(one.actualFinish ?? one.stop)
+  return dayPart(one.actualFinish ?? one.actualStop)
 }
 
 const SCREEN: FrameEnvironment = { width: 1200, height: 700, appHeaderHeight: 0, scrollbarThickness: 0 }
@@ -352,19 +347,23 @@ function milestoneReleasedAt(k: number): { readonly released: string; readonly b
 }
 
 describe('DFC-507 -- the manuscript this file is driven by', () => {
-  it('GO-3 still says: `actualFinish` を持つとき（表 T-019 の `PA-5`）は `actualFinish`、持たないときは `stop` に置く', () => {
+  it('GO-3: the released instant goes to actualFinish or actualStop according to the state', () => {
     const go3 = rowCells(T_245, 'GO-3')
     expect(go3).toContain(GO_3_WHICH_COLUMN)
-    expect(go3).toContain('`GRS` は、実績の長さの数え方と床（`S-129`）を `FR-011` に従わせ、`GO-3` に独自の数え方を持たせないこと。')
+    expect(go3).toContain('作成者が非稼働日に実績の終了を置いたときも、`GRS` は、離した日を実績の最後の日とすること。')
+    expect(go3).toContain('時刻を表示しない間、`GRS` は、実績バーの右端を `IMPS-396` に従って描くこと。')
+    expect(go3).toContain('`GRS` は、実績の長さと床を `FR-011` に従って求めること。')
   })
 
-  it('GO-4 still says: 持っているほうの最後の日も、置き直した `actualStart` と同じ日とする', () => {
+  it('GO-4: a milestone moves actualStart and actualFinish to the same instant', () => {
     expect(rowCells(T_245, 'GO-4')).toContain(GO_4_LAST_DAY)
   })
 
   it('PV-2 and FR-011 still read actualFinish as the last day, not the right end, and a milestone finish as its start', () => {
-    expect(rowCells(T_021A, 'PV-2')).toContain('`GRS` は、`actualFinish` ＝ `stop`、`stop` ＝ 空 を置くこと（`FR-011`）。')
-    expect(rowCells(T_021A, 'PV-2')).toContain('`actualFinish` は実績の最後の日そのものであり、実績バーの右端の位置ではない。')
+    // Spec: PV-2, IMPS-395, IMPS-408
+    expect(rowCells(T_021A, 'PV-2')).toContain('`GRS` は、`actualStart` を保ち、変更前の `actualStop` を `actualFinish` とする `PA-5` の組み合わせを 1 回の置き換えで記録すること。')
+    expect(rowCells(T_021A, 'PV-2')).toContain('`GRS` は実績バーの両端を動かさないこと。')
+    expect(REQUIREMENTS).toContain('タスクが完了している間、`GRS` は実績の最後の日に `actualFinish` を使うこと。')
     expect(REQUIREMENTS).toContain(FR_011_RIGHT_END_IS_A_POSITION)
     expect(REQUIREMENTS).toContain(FR_011_MILESTONE_READING)
     expect(REQUIREMENTS).toContain(FR_011_NOT_THE_FINISH_DAY)
@@ -389,7 +388,7 @@ describe('the fixture these cases stand on', () => {
     const finished = taskOf(built.loop, FINISHED_UID)
     const milestone = taskOf(built.loop, FINISHED_MILESTONE_UID)
     expect(lastDayOf(finished)).toBe('2026-04-14')
-    expect(finished.stop).toBeUndefined()
+    expect(finished.actualStop).toBeUndefined()
     expect(dayPart(milestone.actualFinish)).toBe(dayPart(milestone.actualStart))
     expect(taskOf(built.loop, RUNNING_UID).actualFinish).toBeUndefined()
   })
@@ -399,7 +398,7 @@ describe('table T-245 GO-3 -- a finished Task, its actual end grabbed', () => {
   it('lengthened: `actualFinish` is the released day', () => {
     const { released, before, after } = actualEndReleasedAt(FINISHED_UID, 5)
     expect(released, 'premise').toBe('2026-04-20')
-    expect(after.stop, 'GO-3: a finished Task holds its last day in actualFinish, not stop').toBeUndefined()
+    expect(after.actualStop, 'GO-3: a finished Task holds its last day in actualFinish, not stop').toBeUndefined()
     expect(dayPart(after.actualFinish), GO_3_WHICH_COLUMN).toBe(released)
     expect(dayPart(after.actualFinish)).not.toBe(dayPart(before.actualFinish))
   })
@@ -411,16 +410,16 @@ describe('table T-245 GO-3 -- a finished Task, its actual end grabbed', () => {
     expect(dayPart(after.actualFinish), GO_3_WHICH_COLUMN).toBe(released)
   })
 
-  it('stays finished: `actualStart` stands, `actualFinish` is not emptied, `resumeValid` stays false', () => {
+  it('stays finished: `actualStart` stands, `actualFinish` is not emptied, `isSuspended` stays absent', () => {
     const { before, after } = actualEndReleasedAt(FINISHED_UID, 5)
     expect(after.actualStart, 'GO-3 据え置く値: `actualStart`').toBe(before.actualStart)
     expect(after.actualFinish).not.toBeUndefined()
-    expect(after.resumeValid).toBe(false)
+    expect(after.isSuspended).toBeUndefined()
   })
 
-  it('control, GO-3 on a running Task: the released day goes to `stop` and `actualFinish` stays empty', () => {
+  it('control, GO-3 on a running Task: the released day goes to `actualStop` and `actualFinish` stays empty', () => {
     const { released, after } = actualEndReleasedAt(RUNNING_UID, 5)
-    expect(dayPart(after.stop), GO_3_WHICH_COLUMN).toBe(released)
+    expect(dayPart(after.actualStop), GO_3_WHICH_COLUMN).toBe(released)
     expect(after.actualFinish).toBeUndefined()
   })
 
@@ -428,7 +427,7 @@ describe('table T-245 GO-3 -- a finished Task, its actual end grabbed', () => {
     const { before, after } = actualStartReleasedAt(FINISHED_UID, -1)
     expect(after.actualStart, 'premise: the grab did land').not.toBe(before.actualStart)
     expect(dayPart(after.actualFinish)).toBe(dayPart(before.actualFinish))
-    expect(after.stop).toBeUndefined()
+    expect(after.actualStop).toBeUndefined()
   })
 })
 
@@ -440,14 +439,14 @@ describe('table T-245 GO-4 -- a finished milestone, its actual figure grabbed', 
     expect(dayPart(after.actualFinish), GO_4_LAST_DAY).toBe(
       dayPart(after.actualStart),
     )
-    expect(after.stop, 'GO-4: the held last day is actualFinish, so stop stays empty').toBeUndefined()
+    expect(after.actualStop, 'GO-4: the held last day is actualFinish, so stop stays empty').toBeUndefined()
   })
 
   it('moved earlier: `actualFinish` is the placed `actualStart`', () => {
     const { released, after } = milestoneReleasedAt(-2)
     expect(released, 'premise').toBe('2026-04-15')
     expect(dayPart(after.actualFinish), GO_4_LAST_DAY).toBe(dayPart(after.actualStart))
-    expect(after.resumeValid).toBe(false)
+    expect(after.isSuspended).toBeUndefined()
   })
 })
 

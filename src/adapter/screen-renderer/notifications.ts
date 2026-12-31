@@ -6,6 +6,7 @@
 import type {
   Confirmation,
   ConfirmationAnswer,
+  ConfirmationItem,
   DisplayLanguage,
   LinkedWords,
   Notification,
@@ -22,9 +23,9 @@ import {
   type ScreenSession,
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import { SETTINGS_CONSTANTS } from '../../entity/document-model/document-settings/document-settings'
-import { dayOf, instantOf, textOfInstant, timeZoneRowOf } from '../../entity/document-model/schedule/schedule'
+import { dayOf, instantOf, textOfInstant, timeZoneRowOf, type SkippedBaseline } from '../../entity/document-model/schedule/schedule'
 import { clockTextOf, planDateText } from '../../entity/layout-engine/schedule-layout/schedule-layout'
-import { dateText } from './table-window'
+import { dateText, NO_NAME_WORD } from './table-window'
 import displayWords from './display-words.json'
 
 const STARTUP_PENDING_MANNER = 'NT-4'
@@ -195,14 +196,14 @@ type ColumnWords = Readonly<Partial<Record<DatePlaceEntity, Readonly<Record<stri
 
 // Why: the field the properties panel shows for the column (table T-016); a milestone shows one date field for start and finish.
 const PROPERTY_ROW_OF_DATE_COLUMN: ColumnWords = {
-  task: { start: 'PR-3', finish: 'PR-47', actualStart: 'PR-4', actualFinish: 'PR-6', resume: 'PR-7', deadline: 'PR-10' },
-  milestone: { start: 'PR-35', finish: 'PR-35', actualStart: 'PR-36', actualFinish: 'PR-36', resume: 'PR-7', deadline: 'PR-10' },
+  task: { start: 'PR-3', finish: 'PR-47', actualStart: 'PR-4', actualFinish: 'PR-6', plannedResume: 'PR-7', deadline: 'PR-10' },
+  milestone: { start: 'PR-35', finish: 'PR-35', actualStart: 'PR-36', actualFinish: 'PR-36', plannedResume: 'PR-7', deadline: 'PR-10' },
   baselineTask: { start: 'PR-3', finish: 'PR-47' },
 }
 
 const DATE_PLACE_PART_OF_COLUMN: ColumnWords = {
-  task: { stop: 'taskStop' },
-  milestone: { stop: 'taskStop' },
+  task: { actualStop: 'taskStop' },
+  milestone: { actualStop: 'taskStop' },
   project: { startDate: 'projectStartDate', statusDate: 'projectStatusDate', creationDate: 'projectCreationDate' },
   commentBox: { dateTime: 'leaderTargetDateTime' },
   exceptionDay: { fromDate: 'exceptionFromDate', toDate: 'exceptionToDate' },
@@ -210,7 +211,7 @@ const DATE_PLACE_PART_OF_COLUMN: ColumnWords = {
 }
 
 /** @purity pure */
-function datePlaceWord(part: string, language: DisplayLanguage): string {
+export function datePlaceWord(part: string, language: DisplayLanguage): string {
   return DATE_PLACE_WORDS.get(part)?.[language] ?? NO_WORDS
 }
 
@@ -224,7 +225,7 @@ function datePlaceColumnWord(place: DatePlace, language: DisplayLanguage): strin
 
 // Why: the slots of a word filled in one pass, so a brace a file's name or value holds is never read as a slot.
 /** @purity pure */
-function filledOnce(word: string, slots: Slots): string {
+export function filledOnce(word: string, slots: Slots): string {
   return word.replace(/\{(\w+)\}/g, /** @purity pure */ (whole: string, slot: string) => slots[slot] ?? whole)
 }
 
@@ -631,8 +632,26 @@ const COUNT_SLOT = '{count}'
 
 const CALLER_NAME_SLOT = '{name}'
 
-export interface NotificationCallerName {
+export interface NotificationSlotValues {
   readonly callerName?: string | null
+  readonly fieldName?: string | null
+  readonly characterLimit?: number | null
+}
+
+// Spec: IMPS-2222, IMPS-2223, IMPS-2224, SCN-381, SCN-384
+const LIMIT_FORMAT = new Intl.NumberFormat('en-US')
+
+/** @purity pure */
+export function characterCountText(count: number): string {
+  return LIMIT_FORMAT.format(count)
+}
+
+/** @purity pure */
+function fieldLimitText(word: string, raised: NotificationSlotValues): string {
+  if (raised.fieldName == null || raised.characterLimit == null) return word
+  const limited = word.split('{limit}').join(characterCountText(raised.characterLimit))
+  const name = raised.fieldName
+  return limited.replace(/\{field\}(.?)/gu, (_whole, next: string) => (/[A-Za-z0-9]$/.test(name) && /[^\x00-\x7F]/.test(next) ? `${name} ${next}` : `${name}${next}`))
 }
 
 const UNNAMED_CALLER_WORD = displayWords.defaultNames.find((entry) => entry.use === 'caller')?.text
@@ -671,19 +690,31 @@ function slopeLimitLines(reason: string, limit: string | null | undefined, langu
   return [word.replace('{limit}', limit)]
 }
 
+// Spec: RS-140, MR-10, IV-4, IMPS-933
 /** @purity pure */
-function toldNotification(raised: RaisedNotification, language: DisplayLanguage, readings: Pick<ScreenViewReadings, 'relayPageAddress' | 'unusableMspdiValue' | 'refusedSlopeLimit'>): Notification {
+function loopTaskLines(reason: string, names: ScreenViewReadings['loopTaskNames'], language: DisplayLanguage): readonly string[] {
+  if ((reason !== 'RS-140' && reason !== 'IV-4') || names == null) return []
+  return names.map(/** @purity pure */ (name) => filledOnce(lineWordOf(reason, 'line', language), { taskName: shownNameOf(name, language) }))
+}
+
+/** @purity pure */
+function toldNotification(raised: RaisedNotification, language: DisplayLanguage, readings: Pick<ScreenViewReadings, 'relayPageAddress' | 'unusableMspdiValue' | 'refusedSlopeLimit' | 'loopTaskNames'>): Notification {
   const relayPageAddress = readings.relayPageAddress ?? null
   const nextStep = reasonWord(raised.reason, 'nextStep', language, relayPageAddress)
   const link = reasonNextStepLink(raised.reason, language, relayPageAddress)
-  const counted = countedText(callerNamedText(reasonWord(raised.reason, 'text', language), raised.callerName ?? null, language), raised.affectedCount)
+  const named = callerNamedText(reasonWord(raised.reason, 'text', language), raised.callerName ?? null, language)
+  const counted = countedText(named, raised.affectedCount)
   return {
     manner: raised.manner,
     mannerText: mannerText(raised.manner, language),
     ...reasonsHeadMark([raised], language),
     ...counted,
-    text: mspdiValueNamedText(counted.text, readings.unusableMspdiValue),
-    nextSteps: [...slopeLimitLines(raised.reason, readings.refusedSlopeLimit, language), ...(nextStep === NO_WORDS ? NO_NEXT_STEPS : [nextStep])],
+    text: fieldLimitText(mspdiValueNamedText(counted.text, readings.unusableMspdiValue), raised),
+    nextSteps: [
+      ...loopTaskLines(raised.reason, readings.loopTaskNames, language),
+      ...slopeLimitLines(raised.reason, readings.refusedSlopeLimit, language),
+      ...(nextStep === NO_WORDS ? NO_NEXT_STEPS : [nextStep]),
+    ],
     ...(link === null ? {} : { nextStepLinks: [link] }),
     dismissText: dismissText(language),
     dismissKey: dismissKeyOf(raised),
@@ -724,6 +755,8 @@ export function raisedNotificationsOf(session: ScreenSession): readonly RaisedNo
     reason: one.reason,
     affectedCount: one.affectedCount,
     ...(one.callerName == null ? {} : { callerName: one.callerName }),
+    ...(one.fieldName == null ? {} : { fieldName: one.fieldName }),
+    ...(one.characterLimit == null ? {} : { characterLimit: one.characterLimit }),
   }))
 }
 
@@ -770,6 +803,56 @@ function parentTaskChoiceOf(choice: ParentTaskChoice, language: DisplayLanguage)
   }
 }
 
+// Spec: QN-30, IMPS-2320
+export interface ImportReferenceReadings {
+  readonly skippedPredecessorLinks?: readonly { readonly successorName: string | null; readonly predecessorUid: number }[]
+  readonly removedParentReferences?: readonly { readonly childName: string | null; readonly parentUid: number | null }[]
+  readonly skippedBaselines?: readonly SkippedBaseline[]
+  readonly loopTaskNames?: readonly (string | null)[] | null | undefined
+}
+
+/** @purity pure */
+function lineWordOf(reason: string, field: string, language: DisplayLanguage): string {
+  const entry: Readonly<Record<string, unknown>> | undefined = REASONS_BY_ROW.get(reason) ?? INVARIANTS_BY_ROW.get(reason)
+  const words = entry?.[field] as Readonly<Record<DisplayLanguage, string>> | undefined
+  return words?.[language] ?? ''
+}
+
+/** @purity pure */
+function shownNameOf(name: string | null | undefined, language: DisplayLanguage): string {
+  return name === null || name === undefined || name === '' ? (NO_NAME_WORD?.[language] ?? '') : name
+}
+
+// Spec: MR-18, RS-121, QN-30, IMPS-2320
+/** @purity pure */
+export function skippedLinkLine(successorName: string | null, predecessorUid: number, language: DisplayLanguage): string {
+  return filledOnce(lineWordOf('RS-121', 'line', language), { successorName: shownNameOf(successorName, language), predecessorUid: String(predecessorUid) })
+}
+
+// Spec: MR-18, RS-142, QN-30, IMPS-2320
+/** @purity pure */
+export function removedParentLine(childName: string | null, parentUid: number | null, language: DisplayLanguage): string {
+  const childNameShown = shownNameOf(childName, language)
+  if (parentUid === null) return filledOnce(lineWordOf('RS-142', 'lineNoParent', language), { childName: childNameShown })
+  return filledOnce(lineWordOf('RS-142', 'line', language), { childName: childNameShown, parentUid: String(parentUid) })
+}
+
+// Spec: MR-16, MR-18, RS-141
+/** @purity pure */
+export function skippedBaselineLine(taskName: string | null, start: string | null, finish: string | null, language: DisplayLanguage): string {
+  const items = [
+    ...(start === null ? [] : [filledOnce(lineWordOf('RS-141', 'lineItemStart', language), { value: start })]),
+    ...(finish === null ? [] : [filledOnce(lineWordOf('RS-141', 'lineItemFinish', language), { value: finish })]),
+  ].join(lineWordOf('RS-141', 'lineItemSeparator', language))
+  return filledOnce(lineWordOf('RS-141', 'line', language), { taskName: shownNameOf(taskName, language), items })
+}
+
+/** @purity pure */
+function referenceLineOf(item: ConfirmationItem, reference: NonNullable<ConfirmationItem['reference']>, language: DisplayLanguage): string {
+  if (reference.kind === 'parent') return removedParentLine(item.name, reference.uid, language)
+  return skippedLinkLine(item.name, reference.uid ?? 0, language)
+}
+
 // Spec: NT-7
 /** @purity pure */
 export function confirmationFromSession(
@@ -782,6 +865,7 @@ export function confirmationFromSession(
   if (raised === null) return choice === null ? null : parentTaskChoiceOf(choice, language)
   return {
     ...raised,
+    items: raised.items.map(/** @purity pure */ (item) => (item.reference === undefined ? item : { ...item, name: referenceLineOf(item, item.reference, language) })),
     mannerText: mannerText(raised.manner, language),
     ...questionHeadMark(language),
     text: questionText(raised.question, language),

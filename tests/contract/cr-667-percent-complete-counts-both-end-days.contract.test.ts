@@ -15,7 +15,8 @@ import {
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, workingCalendarOf } from '../../src/entity/document-model/schedule/schedule'
+import { actualToPlannedDurationPercent } from '../../src/use-case/edit-document/actual-to-planned-duration-percent'
 import { regionsFromScreen, type ScreenEnvironment } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { emptyScreenSession, type ScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
 
@@ -27,8 +28,9 @@ const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '
 const FR_012_PLAN_BY_FR_011 =
   '`GRS` は、予定の期間を、`start` から `finish` までを `FR-011` が実績の長さを数える規則で数えた稼働時間（分）とすること。'
 const FR_012_MILESTONE_ZERO = '`GRS` は、マイルストーンの予定の期間を 0 とすること（`FR-011` と同じ扱い）。'
+// Spec: IMPS-462
 const FR_012_ON_PLAN_IS_100 =
-  '⇒ 予定どおりに始めて予定どおりに終えたタスクは 100 であり、同じ日の 08:00 〜 17:00 のタスクの予定の期間は、既定の時間帯のカレンダーで 480 分（1d）である。'
+  '`GRS` は、実績の期間（`FR-011`）と予定の期間（`IMPS-460`）を分で表すこと。予定の期間が正でタスクが着手済みの間、`GRS` は、`round(実績の期間 ÷ 予定の期間 × 100)` を予実期間比とすること。'
 const FR_011_ENDS_COUNT =
   '`GRS` は、端（`actualStart` か終わり）を持つ日が非稼働日であるとき、端を持つ日を稼働日の時間帯（`FR-088` の 表 T-344 の `WC-8` の 1 組）で稼働したものとして数えること。'
 const EP_9_S_149 =
@@ -38,7 +40,11 @@ const EP_9_NOT_S_165 = '⚠️ 色はタスクグループ罫線の `S-165` で�
 const CLAUSES: readonly (readonly [string, string])[] = [
   ['FR-012 (MUST) the plan is counted by FR-011', FR_012_PLAN_BY_FR_011],
   ['FR-012 a milestone plan is 0', FR_012_MILESTONE_ZERO],
-  ['FR-012 an on-plan finish is 100', FR_012_ON_PLAN_IS_100],
+  ['IMPS-462: the ratio uses the actual and planned working minutes', FR_012_ON_PLAN_IS_100],
+  // Spec: FR-012
+  ['FR-012: an on-plan finish gives 100%', '作成者が予定どおりに作業を終えたとき、予実期間比は 100% になる。'],
+  // Spec: IMPS-407
+  ['FR-011 a full working day is 480 minutes', '実績の開始と終わりが同じ日の 08:00 〜 17:00 であるとき、`GRS` は、実績を 480 分（1d）とすること（`IMPS-412` の数え方、既定の時間帯のカレンダー）。'],
   ['FR-011 (MUST) both end days count', FR_011_ENDS_COUNT],
   ['EP-9 (MUST) one line, U-18 thick, S-149', EP_9_S_149],
   ['EP-9 the color is not S-165', EP_9_NOT_S_165],
@@ -51,7 +57,7 @@ describe('CR-667 the manuscript these cases are driven by', () => {
 })
 
 // Spec: FR-012, OP-6
-// Why: a GRS JSON read recounts from the dates, so it is the public path that prices each case.
+// Spec: IMPS-466, IMPS-468, UF-75
 const TEMPLATE = JSON.parse(
   readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Record<string, any>
@@ -76,7 +82,6 @@ const taskRow = (uid: number, part: Record<string, unknown>): Record<string, unk
   start: day(5),
   finish: dayEnd(6),
   milestone: false,
-  percentComplete: 0,
   ...part,
   grs: { style: blankTaskStyle(part['milestone'] === true), taskGroupId: TASK_GROUP },
 })
@@ -84,7 +89,6 @@ const taskRow = (uid: number, part: Record<string, unknown>): Record<string, unk
 const finished = (from: number, to: number): Record<string, unknown> => ({
   actualStart: day(from),
   actualFinish: dayEnd(to),
-  resumeValid: false,
 })
 
 interface Case {
@@ -122,7 +126,7 @@ const CASES: readonly Case[] = [
   },
   {
     name: 'a Mon-Tue plan running one day (Mon) reads 50',
-    row: taskRow(7, { actualStart: day(5), stop: dayEnd(5), resumeValid: true }),
+    row: taskRow(7, { actualStart: day(5), actualStop: dayEnd(5) }),
     expected: 50,
   },
   {
@@ -160,7 +164,7 @@ describe(`FR-012 (MUST): ${FR_012_PLAN_BY_FR_011}`, () => {
   // Spec: IMPS-460, IMPS-461, IMPS-474, IMPS-485, IMPS-486
   it.each(CASES)('$name', ({ row, expected }) => {
     const task = document.scheduleData.tasks?.find((one) => one.uid === row['uid'])
-    expect(task?.percentComplete).toBe(expected)
+    expect(task === undefined ? undefined : actualToPlannedDurationPercent(workingCalendarOf(document.scheduleData), task)).toBe(expected)
   })
 })
 
@@ -304,7 +308,6 @@ const roundingCase = (uid: number, name: string, planDays: number, actualDays: n
     finish: weekday(planDays, '17:00:00'),
     actualStart: weekday(1),
     actualFinish: weekday(actualDays, '17:00:00'),
-    resumeValid: false,
   }),
   expected,
 })
@@ -321,11 +324,12 @@ const ROUNDING_CASES: readonly Case[] = [
   roundingCase(16, '10 of 30 working days (33.33) reads 33', 30, 10, 33),
 ]
 
-describe('FR-012 (MUST): the percent complete is round(actual / plan x 100), neither floor nor ceil (DFC-682)', () => {
+describe('FR-012 (MUST): the actual to planned duration percent is round(actual / plan x 100), neither floor nor ceil (DFC-682)', () => {
   const read = documentFromJson(documentText(ROUNDING_CASES.map((one) => one.row)), TEMPLATE['grsJsonVersion'] as string)
   if (!read.ok) throw new Error(`the fixture was refused: ${JSON.stringify(read.faults).slice(0, 400)}`)
   // Spec: IMPS-473
   it.each(ROUNDING_CASES)('$name', ({ row, expected }) => {
-    expect(read.document.scheduleData.tasks?.find((one) => one.uid === row['uid'])?.percentComplete).toBe(expected)
+    const task = read.document.scheduleData.tasks?.find((one) => one.uid === row['uid'])
+    expect(task === undefined ? undefined : actualToPlannedDurationPercent(workingCalendarOf(read.document.scheduleData), task)).toBe(expected)
   })
 })

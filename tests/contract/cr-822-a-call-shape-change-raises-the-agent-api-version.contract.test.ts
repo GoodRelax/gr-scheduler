@@ -16,8 +16,11 @@ const VERSION_TABLE = unbroken(READ('docs', 'development-rules', '10-versions.md
 
 const AG_1_PROMISE =
   '`GRS` は、`Agent API` にバージョンを持たせること。`Agent API` の呼び方が変わったとき、`GRS` は、バージョンを、それまでのどのバージョンよりも大きいバージョンにすること（大小は `FR-073` の 表 T-660 の `IMPS-1012` の比べ方）。'
-// Why: CR-905 rewrote JDG-2986 (any change raises the version) as one step of semver.
-const TABLE_ANY_CHANGE = '壊すならメジャー、足すならマイナー、説明だけならパッチを上げる'
+const TABLE_ANY_CHANGE = [
+  '| メジャー | 今あるものを壊す変更 —— 項目の意味か名を変える・項目を消す・必須の鍵を足す・値の幅を狭める（`Agent API` では、呼び方を壊す変更） |',
+  '| マイナー | 足す変更 —— 無くても今の意味が保たれる任意の鍵を足す・今ある鍵に値を足すか値の幅を広げる（`Agent API` では、メンバーか任意の引数を足す変更） |',
+  '| パッチ | 説明だけの変更 —— スキーマの説明・道具の説明だけを変える |',
+].join('\n')
 
 const AGENT_API_VERSION = String(MEMBERS['version'])
 const INSTANT_FORM = /^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$/
@@ -89,9 +92,12 @@ const VERSION_FINGERPRINTS: readonly { readonly version: string; readonly finger
   // Why: CR-943 renames the two slope values of a task to elapsed minutes, a major change; they are command values,
   // not a listed call shape, so the print stays.
   { version: '4.0.0', fingerprint: '4f3b04f346c5adc7c988a47b823456389b00f50693638edde604c1b8e9a26308' },
-  // Why: CR-945 adds two commands, a minor change (10-versions.md section 1);
-  // commands are not a listed call shape, so the print stays.
-  { version: '4.1.0', fingerprint: '4f3b04f346c5adc7c988a47b823456389b00f50693638edde604c1b8e9a26308' },
+  // Why: CR-945 and CR-946 add commands and two members (AM-39, AM-40), a minor change (10-versions.md section 1).
+  // 4.1.0 is not released, so the pair holds the last call shapes of the CRs that share it.
+  { version: '4.1.0', fingerprint: '80065f6142e08f496d48a82d6b306b44607974105a15ffac8894fc4a7728ed39' },
+  // Why: CR-950 adds an optional command value, CR-949 renames members and adds removesMissingReferences, and CR-954 adds
+  // a readTasks column. They share unreleased 4.2.0: a version moves only when main is published (10-versions.md section 1).
+  { version: '4.2.0', fingerprint: '9cc64b8d0f5b8f1f62afc4df14ae84260be3241a313a3b5ddb25802a1d390bdd' },
 ]
 
 const NEWEST = VERSION_FINGERPRINTS[VERSION_FINGERPRINTS.length - 1]!
@@ -107,8 +113,12 @@ describe('CR-822 the clauses these cases hold are the words of the specification
     expect(REQUIREMENTS).toContain(AG_1_PROMISE)
   })
 
-  it('the version table still says any call-shape change raises the version', () => {
-    expect(VERSION_TABLE).toContain(TABLE_ANY_CHANGE)
+  it('the version table assigns each published call-shape change its semver increment', () => {
+    expect(VERSION_TABLE.replace(/\r\n/g, '\n')).toContain(TABLE_ANY_CHANGE)
+    expect(VERSION_TABLE).toContain('互換を判じる版は `main` へ公開するときだけ変える。')
+    expect(VERSION_TABLE).toContain('直前に公開した `main` と公開する内容を比べ、版ごとに当たる最も上の数を 1 回だけ上げ、下の数を 0 にする。')
+    expect(VERSION_TABLE).toContain('差が無ければ公開済みの版を保つ。開発中のコミットや変更要求ごとには上げない。')
+    expect(VERSION_TABLE).toContain('`Agent API` は `GRS JSON` の変更に必要な段以上を上げる。')
   })
 })
 

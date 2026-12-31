@@ -149,7 +149,7 @@ const READ_ONLY_GROUPS: readonly ReadOnlyGroupRows[] = [
     group: 'groupLabels',
     rows: [
       visibleRow('isAssigneeVisible', `${CANVAS}.isAssigneeLabelVisible`),
-      visibleRow('isPercentCompleteVisible', `${CANVAS}.isPercentCompleteLabelVisible`),
+      visibleRow('isActualToPlannedDurationLabelVisible', `${CANVAS}.isActualToPlannedDurationLabelVisible`),
       visibleRow('isPlanDatesVisible', `${CANVAS}.isPlanDatesVisible`),
     ],
   },

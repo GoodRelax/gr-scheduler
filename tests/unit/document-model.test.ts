@@ -165,9 +165,17 @@ describe('DocumentStamp (PI-3)', () => {
     }
   })
 
+  // Spec: IMPS-1067, AG-2
+  it.each([
+    { sent: 'an empty stamp', read: {} },
+    { sent: 'a stamp without lastEditedBy', read: { scheduleDataUpdatedAt: stamp.scheduleDataUpdatedAt, documentUpdatedAt: stamp.documentUpdatedAt } },
+  ])('IMPS-1067 $sent matches no document and throws nothing', ({ read }) => {
+    expect(isStampMatched(read as unknown as DocumentStamp, stamp)).toBe(false)
+  })
+
   it('PI-3 publishes no member that answers which of two stamps is newer', () => {
     // Why: FR-063 forbids reading stamps as an order, and a caller cannot reach for a member that is not published.
-    expect(Object.keys(documentStampModule).sort()).toEqual(['CHANGE_LOG_TEXT_LENGTHS', 'advancedStamp', 'isStampMatched'])
+    expect(Object.keys(documentStampModule).sort()).toEqual(['advancedStamp', 'isStampMatched'])
   })
 })
 
@@ -189,12 +197,12 @@ const T019A: readonly {
   },
   {
     row: 'PS-3',
-    task: { actualStart: '2026-08-01', resumeValid: false },
+    task: { actualStart: '2026-08-01', isSuspended: true },
     state: 'suspendedWithoutResumeDate',
   },
   {
     row: 'PS-4',
-    task: { actualStart: '2026-08-01', resumeValid: true, resume: '2026-08-09' },
+    task: { actualStart: '2026-08-01', isSuspended: true, plannedResume: '2026-08-09' },
     state: 'suspendedWithResumeDate',
   },
   { row: 'PS-5', task: { actualStart: '2026-08-01' }, state: 'inProgress' },
@@ -208,14 +216,15 @@ describe('Schedule (PI-1) -- table T-019a', () => {
 
   // Spec: IMPS-391, IMPS-392
   it('is total: the task that suspended and then finished still lands on a row', () => {
-    // Why: an actualFinish together with resume and resumeValid is the combination an earlier rule set matched to no row.
+    // Why: an actualFinish together with plannedResume and isSuspended is the combination an earlier rule set matched to no row;
+    // T-019a judges finished before suspended, so the steps stay total even for a combination outside T-019.
     expect(
       progressStatus({
         ...emptyTask,
         actualStart: '2026-08-01',
         actualFinish: '2026-08-10',
-        resume: '2026-08-05',
-        resumeValid: false,
+        plannedResume: '2026-08-05',
+        isSuspended: true,
       }),
     ).toBe('finished')
   })
@@ -402,8 +411,8 @@ const T021B: readonly {
     row: 'DL-3',
     task: {
       actualStart: '2026-08-10T00:00:00',
-      resumeValid: true,
-      resume: '2026-08-17T00:00:00',
+      isSuspended: true,
+      plannedResume: '2026-08-17T00:00:00',
     },
     delayed: true,
     workingDays: 5,

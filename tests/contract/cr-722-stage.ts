@@ -57,7 +57,6 @@ export function scheduleWith(pairs: readonly (readonly [number, number])[] = PAI
       start: D(spec.day),
       finish: D(spec.day),
       milestone: false,
-      percentComplete: 0,
       grs: {
         style: {
           taskShape: 'rectangle',

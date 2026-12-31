@@ -37,8 +37,10 @@ const CS_4_QUESTION_FRAME =
 // Spec: T-024a
 const OP_2_ROUTES = '`GRS` は、開く経路を、ファイル選択とドラッグ＆ドロップ（表 T-008 の CHN-1）とすること。'
 const OP_2_ONE_ENTRANCE = '`GRS` は、インポート（合流）の入口も本要求の「開く」1 つとすること'
-const OP_3_ASK = '`GRS` は、読んだ内容をどう扱うかを人に選ばせること'
-const OP_3_NOT_BY_ITSELF = '`GRS` は、読んだ内容をどう扱うかを人に選ばせること —— 置き換える（現在の文書を捨てて新しいスケジュールを出す）か、合流させる（現在の文書へ足す）か、重ねる（`FR-015`、現在の文書を変えずに前回予定として重ねて描く）かの 3 つとする。'
+// Spec: OP-3
+const OP_3_ASK = '作成者が `IC-1` でファイルを選んだとき、または `GRS` が `AM-8` で文書を受け取ったとき、`GRS` は、置き換え、合流、重ねの 3 つから取り込み方法を選ぶ入口を示すこと。'
+const OP_3_METHODS = '`GRS` は、置き換えでは現在の文書を入力の文書に替えること。`GRS` は、合流では `FR-022` と `FR-056` に従って入力を現在の文書に加えること。`GRS` は、重ねでは `OP-9` に従って前回予定を重ねること。'
+const OP_3_DEFAULT_METHODS = '`GRS` は、読み直し（`OP-13`）とドロップ（`OP-19`）では置き換え、前回予定が無いときの `IC-4`（`OP-15`）では重ねを、取り込み方法の選択を省いて使うこと。'
 
 const DESIGN_CLAUSES: readonly (readonly [string, string])[] = [
   ['T-078 FT-1 -- a file drop is an input that wakes a frame', FT_1_DROP],
@@ -56,7 +58,10 @@ const REQUIREMENT_CLAUSES: readonly (readonly [string, string])[] = [
   ['T-024a OP-2 -- the chooser and drag and drop are the routes', OP_2_ROUTES],
   ['T-024a OP-2 (MUST NOT) -- one entrance, no second one for a merge', OP_2_ONE_ENTRANCE],
   ['T-024a OP-3 (MUST) -- the person chooses what the read content becomes', OP_3_ASK],
-  ['T-024a OP-3 (MUST NOT) -- GRS does not choose by itself', OP_3_NOT_BY_ITSELF],
+  ['OP-3: replacement, merge and overlay each have a distinct effect', OP_3_METHODS],
+  ['OP-3: a drop uses replacement without asking for an import method', OP_3_DEFAULT_METHODS],
+  // Spec: OP-9
+  ['OP-9: an overlay preserves the current plan and actuals', '作成者が `IC-73` または `OP-15` で重ねを選んだとき、`GRS` は、現在の予定と実績を保つこと。'],
 ]
 
 // Spec: U-56

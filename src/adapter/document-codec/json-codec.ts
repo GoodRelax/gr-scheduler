@@ -3,30 +3,38 @@
 // @component DocumentCodec, layer Adapter (table T-062)
 // @purity    pure
 
-import type { Document } from '../../entity/document-model/document/document'
+import {
+  TEXT_COLUMN_LENGTHS,
+  codePointCountOf,
+  firstCharactersWithin,
+  type Document,
+  type TextColumn,
+} from '../../entity/document-model/document/document'
 import {
   SETTINGS_DEFAULTS,
   clampedSettings,
   type DocumentSettings,
 } from '../../entity/document-model/document-settings/document-settings'
 import { convertedDateTimeOf, type ScheduleData } from '../../entity/document-model/schedule/schedule'
-import { additionalTimeZonesKeptIn, recountedPercentComplete, tableWindowsKeptIn } from '../../use-case/edit-document/edit-document'
+import { additionalTimeZonesKeptIn, tableWindowsKeptIn } from '../../use-case/edit-document/edit-document'
 import {
   collectSchemaFaults,
   inSchemaOrder,
   isMissingKeyFault,
+  isOverLongFault,
   isUnknownKeyFault,
   jsonFault,
   type JsonFault,
 } from './grs-json-schema'
 import { GRS_NOTE_KEYS } from './mspdi-child-placement'
-import { isObject, scheduleDatesForCounting, withoutLeadingByteOrderMark } from './mspdi-codec'
+import { isObject, withoutLeadingByteOrderMark } from './mspdi-codec'
 import { rowsInTreeOrder, tasksInTreeOrder } from '../../entity/document-model/schedule/schedule'
+import { PROGRESS_COLUMN_SETS, type ProgressColumn } from './mspdi-progress-reading'
 
 export type { JsonFault } from './grs-json-schema'
 
 // Spec: T-233, FR-073
-export type JsonRefusalReason = 'RS-25' | 'RS-64' | 'RS-91'
+export type JsonRefusalReason = 'RS-25' | 'RS-64' | 'RS-91' | 'RS-120'
 
 export type FormatVersionReading = 'notCompared' | 'known' | 'newerThanKnown'
 
@@ -35,6 +43,8 @@ const SCHEMA_REFUSAL_REASON: JsonRefusalReason = 'RS-25'
 const NEWER_SCHEMA_REFUSAL_REASON: JsonRefusalReason = 'RS-64'
 
 const OLDER_FORMAT_REFUSAL_REASON: JsonRefusalReason = 'RS-91'
+
+const PROGRESS_STATE_REFUSAL_REASON: JsonRefusalReason = 'RS-120'
 
 const SETTINGS_GROUP = 'documentSettings'
 
@@ -60,7 +70,6 @@ export type JsonDecoding =
       readonly ok: true
       readonly document: Document
       readonly clampedCount: number
-      readonly recountedCount: number
       readonly formatVersion: FormatVersionReading
       // Why: the codec only tells the absence; the caller picks the depth as Zoom to Fit does.
       readonly isAutomaticallyShownDepthAbsent: boolean
@@ -72,7 +81,16 @@ export type JsonDecoding =
       readonly faults: readonly JsonFault[]
       // Why: present only when every fault is a broken spot of a same-version document (FR-382).
       readonly repair?: BrokenSpotsRepair
+      readonly isNotJson?: true
+      readonly progressStates?: UnmatchedProgressStates
     }
+
+// Why: for a caller that counts the faults instead of refusing; document is null when the file does not fit the schema either.
+export interface UnmatchedProgressStates {
+  readonly schemaFaults: readonly JsonFault[]
+  readonly taskUids: readonly number[]
+  readonly document: Document | null
+}
 
 // Spec: FR-382, IMPS-2012, IMPS-2014, IMPS-2015
 // Why: the codec keeps each broken Task as a bare row under its uid, so the caller drops it by CD-1 and
@@ -81,6 +99,19 @@ export interface BrokenSpotsRepair {
   readonly reading: Extract<JsonDecoding, { readonly ok: true }>
   readonly unknownColumns: readonly string[]
   readonly brokenTaskUids: readonly number[]
+  readonly cutTexts: readonly OverLongText[]
+  readonly leftOutHyperlinkUrls: readonly OverLongText[]
+}
+
+// Spec: IMPS-2012, IMPS-2014
+// Why: a holder with no name is told by its place among its kind; holderNumber counts from 1.
+export interface OverLongText {
+  readonly holderKind: string
+  readonly holderName: string | null
+  readonly holderNumber: number
+  readonly column: TextColumn
+  readonly characterCount: number
+  readonly characterLimit: number
 }
 
 export interface WrittenVersions {
@@ -137,6 +168,25 @@ function refusal(faults: readonly JsonFault[], reason: JsonRefusalReason = SCHEM
 const SCHEDULE_DATA_PREFIX = '/scheduleData/'
 
 const TASK_ROW_PREFIX = '/scheduleData/tasks/'
+
+// Spec: IMPS-2012, IMPS-2220
+// Why: each text place of the scheduleData group as a pattern; '*' stands for one list index.
+const SCHEDULE_TEXT_PLACES: readonly { readonly form: RegExp; readonly column: TextColumn }[] = (
+  Object.keys(TEXT_COLUMN_LENGTHS) as TextColumn[]
+).flatMap(/** @purity pure */ (column) =>
+  TEXT_COLUMN_LENGTHS[column].places
+    .filter(/** @purity pure */ (place: string) => place.startsWith(SCHEDULE_DATA_PREFIX))
+    .map(/** @purity pure */ (place: string) => ({ form: new RegExp(`^${place.replace(/\*/g, '\\d+')}$`), column })),
+)
+
+// Spec: IMPS-2015
+const URL_COLUMN_SUFFIX = '.hyperlinkAddress'
+
+/** @purity pure */
+function overLongColumnOf(one: JsonFault): TextColumn | null {
+  if (!isOverLongFault(one)) return null
+  return SCHEDULE_TEXT_PLACES.find(/** @purity pure */ (place) => place.form.test(one.at))?.column ?? null
+}
 
 // Spec: IMPS-2012, IMPS-2013
 // Why: the index of the Task row a fault sits strictly inside; a fault on the row itself names no column.
@@ -195,15 +245,20 @@ interface BrokenSpots {
   readonly shaped: unknown
   readonly unknownColumns: readonly string[]
   readonly brokenTaskUids: readonly number[]
+  readonly cutTexts: readonly OverLongText[]
+  readonly leftOutHyperlinkUrls: readonly OverLongText[]
 }
 
-// Spec: FR-382, IMPS-2012, IMPS-2013, IMPS-2018
+// Spec: FR-382, IMPS-2012, IMPS-2013, IMPS-2018, IMPS-2230
 // Why: null when any fault is no broken spot, and the document is refused whole as before (IMPS-1007).
 /** @purity pure */
 function brokenSpotsOf(shaped: unknown, refusing: readonly JsonFault[]): BrokenSpots | null {
   const tasks = rawTasksOf(shaped)
   const bared = new Map<number, number>()
   for (const one of refusing) {
+    if (overLongColumnOf(one) !== null) continue
+    // Why: an over-long value of no text column is an identifier's (IMPS-2012), which refuses the document whole.
+    if (isOverLongFault(one)) return null
     if (isUnknownKeyFault(one)) {
       if (!one.at.startsWith(SCHEDULE_DATA_PREFIX)) return null
       continue
@@ -214,17 +269,85 @@ function brokenSpotsOf(shaped: unknown, refusing: readonly JsonFault[]): BrokenS
     if (uid === null) return null
     bared.set(index, uid)
   }
-  const columnFaults = refusing.filter(/** @purity pure */ (one) => {
-    if (!isUnknownKeyFault(one)) return false
+  /** @purity pure */
+  const isKept = (one: JsonFault): boolean => {
     const index = taskRowIndexOf(one.at)
     return index === null || !bared.has(index)
-  })
+  }
+  const columnFaults = refusing.filter(/** @purity pure */ (one) => isUnknownKeyFault(one) && isKept(one))
   const unbared = columnFaults.reduce((value, one) => withoutKeyAt(value, segmentsOf(one.at)), shaped)
+  const overLong = overLongTextsOf(unbared, refusing.filter(isKept))
   return {
-    shaped: withTaskRowsBared(unbared, bared),
+    shaped: withTaskRowsBared(overLong.shaped, bared),
     unknownColumns: [...new Set(columnFaults.map((one) => columnOf(one.at)))],
     brokenTaskUids: [...new Set(bared.values())],
+    cutTexts: overLong.cutTexts,
+    leftOutHyperlinkUrls: overLong.leftOutHyperlinkUrls,
   }
+}
+
+// Spec: IMPS-2012, IMPS-2014, IMPS-2015, IMPS-2221
+// Why: a text is cut at its limit; a URL is never cut, because a cut URL points to another page.
+/** @purity pure */
+function overLongTextsOf(
+  shaped: unknown,
+  faults: readonly JsonFault[],
+): Pick<BrokenSpots, 'shaped' | 'cutTexts' | 'leftOutHyperlinkUrls'> {
+  let value = shaped
+  const cutTexts: OverLongText[] = []
+  const leftOutHyperlinkUrls: OverLongText[] = []
+  for (const one of faults) {
+    const column = overLongColumnOf(one)
+    const segments = segmentsOf(one.at)
+    const text = valueAt(value, segments)
+    if (column === null || typeof text !== 'string') continue
+    const limit = TEXT_COLUMN_LENGTHS[column].max
+    const told = { ...holderOf(value, segments, column), column, characterCount: codePointCountOf(text), characterLimit: limit }
+    const isUrl = column.endsWith(URL_COLUMN_SUFFIX)
+    value = isUrl ? withoutKeyAt(value, segments) : withTextAt(value, segments, firstCharactersWithin(text, limit))
+    ;(isUrl ? leftOutHyperlinkUrls : cutTexts).push(told)
+  }
+  return { shaped: value, cutTexts, leftOutHyperlinkUrls }
+}
+
+// Why: the holder is the row the last list index names, or the one object the column sits in.
+/** @purity pure */
+function holderOf(
+  shaped: unknown,
+  segments: readonly string[],
+  column: TextColumn,
+): Pick<OverLongText, 'holderKind' | 'holderName' | 'holderNumber'> {
+  const lastIndexAt = segments.reduce((found, segment, at) => (/^\d+$/.test(segment) ? at : found), -1)
+  const holderSegments = lastIndexAt < 0 ? segments.slice(0, 2) : segments.slice(0, lastIndexAt + 1)
+  const holder = valueAt(shaped, holderSegments)
+  const name = isObject(holder) ? holder['name'] : undefined
+  return {
+    holderKind: column.slice(0, column.indexOf('.')),
+    holderName: typeof name === 'string' && name !== '' ? name : null,
+    holderNumber: lastIndexAt < 0 ? 1 : Number(segments[lastIndexAt]) + 1,
+  }
+}
+
+/** @purity pure */
+function valueAt(value: unknown, segments: readonly string[]): unknown {
+  return segments.reduce<unknown>(
+    /** @purity pure */ (inside, segment) => (Array.isArray(inside) ? inside[Number(segment)] : isObject(inside) ? inside[segment] : undefined),
+    value,
+  )
+}
+
+/** @purity pure */
+function holdsOwnKey(value: unknown, key: string): value is Record<string, unknown> {
+  return isObject(value) && Object.hasOwn(value, key)
+}
+
+/** @purity pure */
+function withTextAt(value: unknown, segments: readonly string[], text: string): unknown {
+  const [head, ...rest] = segments
+  if (head === undefined) return text
+  if (Array.isArray(value)) return value.map((element, at) => (at === Number(head) ? withTextAt(element, rest, text) : element))
+  if (!holdsOwnKey(value, head)) return value
+  return { ...value, [head]: withTextAt(value[head], rest, text) }
 }
 
 /** @purity pure */
@@ -236,7 +359,7 @@ function withoutKeyAt(value: unknown, segments: readonly string[]): unknown {
     if (!Number.isInteger(index) || index < 0 || index >= value.length || rest.length === 0) return value
     return value.map((element, at) => (at === index ? withoutKeyAt(element, rest) : element))
   }
-  if (!isObject(value) || !Object.hasOwn(value, head)) return value
+  if (!holdsOwnKey(value, head)) return value
   if (rest.length === 0) return Object.fromEntries(Object.entries(value).filter(([key]) => key !== head))
   return { ...value, [head]: withoutKeyAt(value[head], rest) }
 }
@@ -334,7 +457,7 @@ function missingVersionFault(parsed: Readonly<Record<string, unknown>>): JsonFau
 // Why: a file with none of the three version marks is no GRS JSON of any age (IMPS-2096); the converter refuses it too.
 const UNMARKED_FAULT = jsonFault('', `has none of ${VERSION_KEY}, ${PRE_RELEASE_VERSION_KEY} or ${ALPHA_VERSION_KEY}`)
 
-// Spec: FR-073, IMPS-1001, IMPS-2094, IMPS-2095, IMPS-2096, IMPS-2097
+// Spec: FR-073, IMPS-1001, IMPS-2094, IMPS-2095, IMPS-2096, IMPS-2097, IMPS-2199
 // Why: the version is judged before the contents; an older minor of the same major reads as known.
 /** @purity pure */
 function versionReading(parsed: unknown, greatestKnownSchemaVersion: string | undefined): VersionReading {
@@ -371,7 +494,7 @@ function withOwnRootKeys(parsed: unknown, greatestKnownSchemaVersion: string | u
   return { ...addressless, [VERSION_KEY]: greatestKnownSchemaVersion }
 }
 
-// Spec: FR-023, FR-073, FR-360, FR-382, OP-7, FR-012, IMPS-1306, IMPS-1307, IMPS-1002, IMPS-1007, FR-302
+// Spec: FR-023, FR-073, FR-360, FR-382, IMPS-388, OP-7, FR-012, IMPS-1306, IMPS-1307, IMPS-1002, IMPS-1007, FR-302
 /** @purity pure */
 export function documentFromJson(
   text: string,
@@ -381,9 +504,12 @@ export function documentFromJson(
   try {
     parsed = JSON.parse(withoutLeadingByteOrderMark(text))
   } catch (why) {
-    return refusal([
-      jsonFault('', `not JSON: ${why instanceof Error ? why.message : String(why)}`),
-    ])
+    return {
+      ok: false,
+      reason: SCHEMA_REFUSAL_REASON,
+      faults: [jsonFault('', `not JSON: ${why instanceof Error ? why.message : String(why)}`)],
+      isNotJson: true,
+    }
   }
 
   const { refusal: versionRefusal, formatVersion } = versionReading(parsed, greatestKnownSchemaVersion)
@@ -393,19 +519,81 @@ export function documentFromJson(
   const faults: JsonFault[] = []
   collectSchemaFaults(withHighlightDaysAsJudged(own), faults)
   const isNewer = formatVersion === 'newerThanKnown'
-  const { refusing, shaped } = sortedFaults(own, faults, isNewer)
+  const { refusing: found, shaped } = sortedFaults(own, faults, isNewer)
+  const suspendedFalse = suspendedFalseFaultsOf(own)
+  const unmatchedStates = [...suspendedFalse, ...progressStateFaultsOf(shaped)]
+  const refusing = withoutProgressStateFaults(found, unmatchedStates, suspendedFalse)
+  // Why: a newer document can hold a state this GRS does not know, so the version is the reason, not the state (IMPS-388).
+  if (isNewer && (refusing.length > 0 || unmatchedStates.length > 0)) return refusal(refusing, NEWER_SCHEMA_REFUSAL_REASON)
+  if (unmatchedStates.length > 0) return progressStateRefusal(unmatchedStates, refusing, shaped, formatVersion)
   if (refusing.length > 0) {
-    if (isNewer) return refusal(refusing, NEWER_SCHEMA_REFUSAL_REASON)
     const broken = formatVersion === 'known' ? brokenSpotsOf(shaped, refusing) : null
     if (broken === null) return refusal(refusing)
     const reading = settledReading(withCountedHighestIssuedUid(broken.shaped as Document), formatVersion)
     if (!reading.ok) return refusal(refusing)
-    const repair = { reading, unknownColumns: broken.unknownColumns, brokenTaskUids: broken.brokenTaskUids }
+    const { unknownColumns, brokenTaskUids, cutTexts, leftOutHyperlinkUrls } = broken
+    const repair = { reading, unknownColumns, brokenTaskUids, cutTexts, leftOutHyperlinkUrls }
     return { ok: false, reason: SCHEMA_REFUSAL_REASON, faults: refusing, repair }
   }
 
   const read = withCountedHighestIssuedUid(shaped as Document)
   return settledReading(read, formatVersion)
+}
+
+// Why: the schema holds table T-019 too, so a task outside the table also fails the schema at its progress keys (IMPS-2163).
+/** @purity pure */
+function withoutProgressStateFaults(
+  faults: readonly JsonFault[],
+  unmatchedStates: readonly JsonFault[],
+  suspendedFalse: readonly JsonFault[],
+): readonly JsonFault[] {
+  const places = new Set(unmatchedStates.flatMap((one) => PROGRESS_COLUMNS.map((column) => `${one.at}/${column}`)))
+  const falsePlaces = new Set(suspendedFalse.map((one) => `${one.at}/isSuspended`))
+  return faults.filter((one) => !falsePlaces.has(one.at) && !(places.has(one.at) && (isUnknownKeyFault(one) || isMissingKeyFault(one))))
+}
+
+/** @purity pure */
+function progressStateRefusal(
+  unmatchedStates: readonly JsonFault[],
+  schemaFaults: readonly JsonFault[],
+  shaped: unknown,
+  formatVersion: FormatVersionReading,
+): JsonDecoding {
+  const tasks = rawTasksOf(shaped)
+  const taskUids = [...new Set(unmatchedStates.map((one) => one.at))]
+    .map((at) => readableUidOf(tasks[Number(at.slice(TASK_ROW_PREFIX.length))]))
+    .filter((uid) => uid !== null)
+  const reading = schemaFaults.length > 0 ? null : settledReading(withCountedHighestIssuedUid(shaped as Document), formatVersion)
+  const document = reading?.ok === true ? reading.document : null
+  return { ok: false, reason: PROGRESS_STATE_REFUSAL_REASON, faults: unmatchedStates, progressStates: { schemaFaults, taskUids, document } }
+}
+
+// Spec: T-019
+const PROGRESS_COLUMNS: readonly ProgressColumn[] = [...new Set(PROGRESS_COLUMN_SETS.flat())]
+
+const PROGRESS_STATE_ROWS: readonly string[] = PROGRESS_COLUMN_SETS.map((held) => [...held].sort().join(' '))
+
+// Spec: IMPS-388, RS-120, T-019, UF-35
+/** @purity pure */
+function progressStateFaultsOf(shaped: unknown): readonly JsonFault[] {
+  const tasks = rawTasksOf(shaped)
+  const faults: JsonFault[] = []
+  tasks.forEach(/** @purity non-pure */ (task: unknown, index) => {
+    if (!isObject(task)) return
+    const held = PROGRESS_COLUMNS.filter((key) => task[key] !== undefined).sort().join(' ')
+    if (PROGRESS_STATE_ROWS.includes(held)) return
+    faults.push(jsonFault(`${TASK_ROW_PREFIX}${index}`, `holds ${held} together, which matches no progress status`))
+  })
+  return faults
+}
+
+// Spec: IMPS-388, RS-120, T-019
+/** @purity pure */
+function suspendedFalseFaultsOf(own: unknown): readonly JsonFault[] {
+  return rawTasksOf(own).flatMap(/** @purity pure */ (task: unknown, index) =>
+    isObject(task) && task['isSuspended'] === false
+      ? [jsonFault(`${TASK_ROW_PREFIX}${index}`, 'holds isSuspended false, which matches no progress status')]
+      : [])
 }
 
 /** @purity pure */
@@ -521,24 +709,20 @@ function settledSettings(settings: DocumentSettings | undefined, scheduleData: S
     : { settings: clamp.settings, clampedCount: clamp.clamped.length + cutCount }
 }
 
-// Spec: FR-012, OP-6, RS-51, RS-52, IMPS-468
+// Spec: FR-012, OP-6, RS-51, IMPS-468
 /** @purity pure */
 function settledReading(
   read: Document,
   formatVersion: FormatVersionReading,
 ): JsonDecoding {
-  const recount = recountedPercentComplete(read.scheduleData, scheduleDatesForCounting(read.scheduleData))
-  const scheduleData: ScheduleData = recount.schedule
-  const settling = settledSettings(read.documentSettings, scheduleData)
-  const recounted = scheduleData === read.scheduleData ? read : { ...read, scheduleData }
+  const settling = settledSettings(read.documentSettings, read.scheduleData)
   const document = settling.settings === read.documentSettings || settling.settings === undefined
-    ? recounted
-    : { ...recounted, documentSettings: settling.settings }
+    ? read
+    : { ...read, documentSettings: settling.settings }
   return {
     ok: true,
     document,
     clampedCount: settling.clampedCount,
-    recountedCount: recount.movedTaskUids.length,
     formatVersion,
     isAutomaticallyShownDepthAbsent: document.documentSettings?.verticalZoom?.automaticallyShownDepth === undefined,
     isUidLimitReached: (document.scheduleData.highestIssuedUid ?? 0) >= GREATEST_UID,
@@ -588,7 +772,7 @@ function documentInWritingOrder(document: Document): unknown {
   return { ...document, scheduleData: scheduleDataInWritingOrder(document.scheduleData) }
 }
 
-// Spec: FR-024, DR-4, S-540, IMPS-1388, IMPS-1060, IMPS-1384, IMPS-940, IMPS-941, IMPS-942
+// Spec: FR-024, DR-4, S-540, IMPS-1388, IMPS-1060, IMPS-1384, IMPS-940, IMPS-941, IMPS-942, IMPS-2229
 /** @purity pure */
 export function jsonFromDocument(document: Document, versions?: WrittenVersions): string {
   const stamped: Record<string, unknown> = {

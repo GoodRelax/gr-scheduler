@@ -163,6 +163,8 @@ export interface ScreenEffectHands {
   readonly importIncomingDocument: (answer: FileFlowImportAnswer) => void
   readonly discardIncomingDocument: () => void
   readonly answerOverwriteQuestion: (isProceeding: boolean) => void
+  readonly answerBaselineQuestion: (isProceeding: boolean) => void
+  readonly answerMissingReferenceQuestion: (isProceeding: boolean) => void
   readonly carryOutOwedAction: (owedAction: FileFlowOwedAction, frame: FrameValues | null) => void
   readonly issueDelayFixBundle: (fixBundle: CarriedFixBundle, frame: FrameValues | null) => void
   readonly bringCreatedTaskGroupIntoSight: (taskGroupId: string) => void
@@ -181,6 +183,21 @@ export interface ScreenEffectHands {
   readonly raiseWholeScheduleShiftQuestion: (newStartDate: string, frame: FrameValues | null) => void
   readonly issueCalendarCommand: (effect: Extract<SessionEffect, { readonly type: 'issueCalendarCommand' }>, frame: FrameValues | null) => void
   readonly letScheduleFilterGo: (table: VisibilityTable, frame: FrameValues | null) => void
+}
+
+type FileQuestionEffectName = 'answerOverwriteQuestion' | 'answerBaselineQuestion' | 'answerMissingReferenceQuestion'
+
+// Spec: T-290
+/** @purity pure */
+function fileQuestionRunnersOf(hands: ScreenEffectHands): Pick<EffectRunners<SessionEffect>, FileQuestionEffectName> {
+  return {
+    /** @purity non-pure */
+    answerOverwriteQuestion: (effect) => hands.answerOverwriteQuestion(effect.isProceeding),
+    /** @purity non-pure */
+    answerBaselineQuestion: (effect) => hands.answerBaselineQuestion(effect.isProceeding),
+    /** @purity non-pure */
+    answerMissingReferenceQuestion: (effect) => hands.answerMissingReferenceQuestion(effect.isProceeding),
+  }
 }
 
 // Spec: IMPS-1208, IMPS-1792, IMPS-1796
@@ -222,10 +239,9 @@ export function effectRunnersOf(hands: ScreenEffectHands): EffectRunners<Session
     writeDocumentFile: (effect) => hands.writeDocumentFile(effect.writeForm),
     importIncomingDocument: (effect) => hands.importIncomingDocument(effect.answer),
     discardIncomingDocument: () => hands.discardIncomingDocument(),
-    answerOverwriteQuestion: (effect) => hands.answerOverwriteQuestion(effect.isProceeding),
+    ...fileQuestionRunnersOf(hands),
     carryOutOwedAction: (effect, frame) => hands.carryOutOwedAction(effect.owedAction, frame),
     issueDelayFixBundle: (effect, frame) => hands.issueDelayFixBundle(effect.fixBundle, frame),
-
     bringCreatedTaskGroupIntoSight: (effect) => hands.bringCreatedTaskGroupIntoSight(effect.taskGroupId),
 
     beginInteractionRecord: () => hands.beginInteractionRecord(),
@@ -317,6 +333,8 @@ export function screenEffectHandsOf(
     importIncomingDocument: parts.documentFileFlow.settleIncomingDocument,
     discardIncomingDocument: () => parts.documentFileFlow.settleIncomingDocument(null),
     answerOverwriteQuestion: parts.documentFileFlow.answerOverwriteQuestion,
+    answerBaselineQuestion: parts.documentFileFlow.answerBaselineQuestion,
+    answerMissingReferenceQuestion: parts.documentFileFlow.answerMissingReferenceQuestion,
     carryOutOwedAction: (owedAction, frame) => carryOutOwedAction(parts, owedAction, frame),
     raiseRelayVersionQuestion: (frame) => raiseVersionQuestion(parts, RELAY_VERSION_QUESTION_ASKED, frame),
     raisePageVersionQuestion: (frame) => raiseVersionQuestion(parts, PAGE_VERSION_QUESTION_ASKED, frame),

@@ -133,7 +133,6 @@ function task(uid: number, parentUid: number | null, siblingIndex: number, taskG
     start: '2026-04-01T00:00:00',
     finish: '2026-04-10T00:00:00',
     milestone: false,
-    percentComplete: 0,
     grs: {
       style: {
         taskShape: 'rectangle',
@@ -355,7 +354,8 @@ describe('FR-033 -- the manuscript this file is driven by', () => {
   })
 
   it('表 T-223 still copies no WBS descendant that was not chosen, and cascades a task group to the task groups below it', () => {
-    expect(rowOf(T_223, 'DU-1').cells.join(' ')).toContain('`GRS` は、選ばれていない配下のタスクを複製しないこと。')
+    // Spec: DU-1
+    expect(rowOf(T_223, 'DU-1').cells.join(' ')).toContain('`GRS` は作成者が選ばなかった配下のタスクを複製しないこと。')
     expect(rowOf(T_223, 'DU-2').cells.join(' ')).toContain('配下のタスクグループ')
   })
 

@@ -36,7 +36,7 @@ export interface ScenarioTask {
   readonly finish: string
   readonly actualStart?: string
   readonly actualFinish?: string
-  readonly stop?: string
+  readonly actualStop?: string
   readonly parent?: number
   readonly predecessors?: readonly number[]
   readonly shape?: 'rectangle' | 'chevron' | 'arrow' | 'dumbbell'
@@ -74,10 +74,9 @@ export function scenarioDocument(given: ScenarioDocument): string {
     name: task.name,
     start: opening(task.start),
     finish: closing(task.finish),
-    percentComplete: task.actualFinish !== undefined ? 100 : task.actualStart !== undefined ? 50 : 0,
     ...(task.actualStart === undefined ? {} : { actualStart: opening(task.actualStart) }),
     ...(task.actualFinish === undefined ? {} : { actualFinish: closing(task.actualFinish) }),
-    ...(task.stop === undefined ? {} : { stop: closing(task.stop) }),
+    ...(task.actualStop === undefined ? {} : { actualStop: closing(task.actualStop) }),
     ...(task.parent === undefined ? {} : { parentTaskUid: task.parent }),
     ...(task.predecessors === undefined ? {} : { predecessorLinks: task.predecessors.map((predecessorUid) => ({ predecessorUid, type: 1 })) }),
     siblingIndex: siblingIndexOf(task),

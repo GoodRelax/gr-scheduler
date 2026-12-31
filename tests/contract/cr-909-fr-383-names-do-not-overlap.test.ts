@@ -117,8 +117,8 @@ describe('SCN-159 .. SCN-161 (stage 1) -- the scenes BGQA78 drew, in the estimat
       project: { calendarUid: 1, weekStartDay: 1 },
       calendars: [{ uid: 1, name: 'Standard', isBaseCalendar: true, weekDays: [1, 2, 3, 4, 5, 6, 7].map((dayType) => ({ dayType, dayWorking: dayType !== 1 && dayType !== 7 })) }],
       tasks: [
-        { uid: 1, name: 'テストと準備と考え事と', start: '2027-02-26T08:00:00', finish: '2027-04-07T17:00:00', percentComplete: 0, grs: { style, taskGroupId: GROUP } },
-        { uid: 2, name: 'テスト', start: '2027-02-15T08:00:00', finish: '2027-02-22T17:00:00', percentComplete: 0, grs: { style, taskGroupId: GROUP } },
+        { uid: 1, name: 'テストと準備と考え事と', start: '2027-02-26T08:00:00', finish: '2027-04-07T17:00:00', grs: { style, taskGroupId: GROUP } },
+        { uid: 2, name: 'テスト', start: '2027-02-15T08:00:00', finish: '2027-02-22T17:00:00', grs: { style, taskGroupId: GROUP } },
       ],
       taskGroups: [{ id: GROUP, name: 'Untitled', siblingIndex: 0 }],
     } as unknown as ScheduleData

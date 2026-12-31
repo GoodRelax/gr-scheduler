@@ -136,7 +136,7 @@
   {
    "specTableRowId": "PR-9",
    "columns": [
-    "percentComplete"
+    "actualToPlannedDurationPercent"
    ],
    "inputKinds": [
     "数値"
@@ -149,7 +149,7 @@
   {
    "specTableRowId": "PR-7",
    "columns": [
-    "resume"
+    "plannedResume"
    ],
    "inputKinds": [
     "日時"
@@ -162,7 +162,7 @@
   {
    "specTableRowId": "PR-8",
    "columns": [
-    "resumeValid"
+    "isSuspended"
    ],
    "inputKinds": [
     "真偽"
@@ -267,6 +267,19 @@
    "specTableRowId": "PR-2",
    "columns": [
     "notes"
+   ],
+   "inputKinds": [
+    "複数行"
+   ],
+   "isReadOnly": false,
+   "appliesTo": "Task",
+   "shownFor": "both",
+   "oneInput": false
+  },
+  {
+   "specTableRowId": "PR-58",
+   "columns": [
+    "grs.aiUsageNote"
    ],
    "inputKinds": [
     "複数行"

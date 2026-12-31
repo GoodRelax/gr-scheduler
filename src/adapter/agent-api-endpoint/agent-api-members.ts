@@ -29,6 +29,7 @@ import {
   type TaskDiagnosisMark,
 } from '../../entity/document-model/schedule/schedule'
 import { selectionAnswerOf, type Selection } from './selection-answer'
+import { checkedConditionsOf, checkKindsWhat, documentChecksOf, matchingTasksPageOf, type ReadTasksConditions } from './task-rows-answer'
 import type { CommentBoxSearchRow, TaskSearchRow } from './search-answer'
 import { plannedAsSent, withPageExpansions, type PageExpansions, type PlannedBatch } from './planned-batch'
 import {
@@ -149,6 +150,41 @@ export type ImportApplied =
   | { readonly applied: false; readonly refusals: readonly InvariantRefusal[] }
   | { readonly applied: false; readonly broke: true }
 
+// Spec: OP-22, AV-44, AV-4
+export type ReopenRefusalReason = Extract<
+  RefusalReason,
+  | 'noOpenedFile' | 'dragInProgress' | 'inPlaceEditInProgress' | 'questionInProgress' | 'importNotApplied' | 'unsavedEditsExist'
+  | 'openedFileUnreadable' | 'documentInvalid' | 'schemaViolation' | 'grsJsonVersionTooNew' | 'grsJsonVersionTooOld'
+>
+
+export type ReopenApplied =
+  | { readonly isReplaced: true; readonly openedFileName: string }
+  | {
+      readonly isReplaced: false
+      readonly reason: ReopenRefusalReason
+      readonly what: string
+      readonly refusals?: readonly ReopenFault[]
+      readonly readingFaults?: readonly DocumentCodec.JsonFault[]
+      // Spec: OP-4, IMPS-2320
+      readonly cause?: 'mspdiBaselineChoiceNeeded' | 'missingReferenceChoiceNeeded'
+    }
+
+// Spec: OP-22, FR-023
+export interface ReopenFault {
+  readonly rule: string
+  readonly at: string
+  readonly what: string
+}
+
+// Why: expectedStamp is null when canDiscardUnsavedEdits is false: nothing is discarded, so no stamp is compared.
+export interface ReopenPermission {
+  readonly canDiscardUnsavedEdits: boolean
+  readonly expectedStamp: DocumentStamp | null
+  // Why: null is the argument left out, which OP-4 and IMPS-2320 tell apart from false (BGQA137 Q8 b, BGQA143 Q8).
+  readonly appliesMspdiBaseline: boolean | null
+  readonly removesMissingReferences: boolean | null
+}
+
 // <generated -- do not edit by hand>
 // From docs/spec/_source/agent-api-members.json (tables T-107 and T-400).
 // Spec: AV-1
@@ -185,7 +221,7 @@ export interface Refusal {
   readonly newestKnownGrsJsonVersion?: string
   readonly oldestReadableGrsJsonVersion?: string
   readonly missingTaskUids?: readonly number[]
-  readonly cause?: 'openInProgress' | 'documentInvalid' | 'canceledByUser'
+  readonly cause?: 'openInProgress' | 'documentInvalid' | 'canceledByUser' | 'mspdiBaselineChoiceNeeded' | 'missingReferenceChoiceNeeded'
   readonly jsonPointer?: string
   readonly min?: number
   readonly max?: number
@@ -211,6 +247,9 @@ export type RefusalReason =
   | 'historyEmpty'
   | 'fixProposalsEmpty'
   | 'importNotApplied'
+  | 'noOpenedFile'
+  | 'unsavedEditsExist'
+  | 'openedFileUnreadable'
   | 'schemaViolation'
   | 'grsJsonVersionTooNew'
   | 'grsJsonVersionTooOld'
@@ -324,6 +363,11 @@ export type ImportOutcome =
   | { readonly isAccepted: true; readonly pendingQuestion: string; readonly stamp: DocumentStamp }
   | { readonly isAccepted: false; readonly refusal: Refusal }
 
+// Spec: AV-44
+export type ReopenOutcome =
+  | { readonly isAccepted: true; readonly stamp: DocumentStamp; readonly openedFileName: string }
+  | { readonly isAccepted: false; readonly refusal: Refusal }
+
 // Spec: AV-16
 export interface SearchWindowPage {
   readonly taskRows: readonly TaskSearchRow[]
@@ -431,6 +475,89 @@ export type DelayDiagnosisPartName =
   | 'fixProposals'
   | 'fixLogEntries'
 
+// Spec: AV-45
+export interface ReadTask {
+  readonly taskUid: number
+  readonly taskName?: string
+  readonly resourceNames?: readonly string[]
+  readonly start?: string | null
+  readonly finish?: string | null
+  readonly actualToPlannedDurationPercent?: number
+  readonly actualStart?: string | null
+  readonly actualFinish?: string | null
+  readonly progressStatus?: ReadTaskProgressStatus
+  readonly milestone?: boolean
+  readonly taskGroupPath?: readonly string[]
+  readonly taskGroupId?: string | null
+  readonly notes?: string | null
+  readonly aiUsageNote?: string | null
+}
+
+// Spec: AV-46
+export type ReadTasksAnswer =
+  | {
+      readonly isAccepted: true
+      readonly tasks: readonly ReadTask[]
+      readonly matchingTaskCount: number
+      readonly offset: number
+      readonly nextOffset: number | null
+      readonly missingTaskUids: readonly number[]
+    }
+  | { readonly isAccepted: false; readonly refusal: Refusal }
+
+// Spec: AV-47
+export type ReadTaskColumnKey =
+  | 'taskName'
+  | 'resourceNames'
+  | 'start'
+  | 'finish'
+  | 'actualToPlannedDurationPercent'
+  | 'actualStart'
+  | 'actualFinish'
+  | 'progressStatus'
+  | 'milestone'
+  | 'taskGroupPath'
+  | 'taskGroupId'
+  | 'notes'
+  | 'aiUsageNote'
+
+// Spec: AV-48
+export type CheckKind =
+  | 'schemaViolation'
+  | 'documentInvalid'
+  | 'actualFinishBeforeActualStart'
+  | 'actualFinishWithoutActualStart'
+  | 'actualDateAfterNow'
+  | 'plannedStartBeforePredecessorFinish'
+  | 'plannedFinishPassedWithoutActualFinish'
+
+// Spec: AV-49
+export interface DocumentCheck {
+  readonly checkKind: CheckKind
+  readonly hasRun: boolean
+  readonly problemCount: number | null
+  readonly problemTaskUids: readonly number[]
+}
+
+// Spec: AV-50
+export type ValidationOutcome =
+  | { readonly isAccepted: true; readonly checks: readonly DocumentCheck[] }
+  | { readonly isAccepted: false; readonly refusal: Refusal }
+
+// Spec: AV-51
+export interface ReadTaskPlanRange {
+  readonly start: string
+  readonly finish: string
+}
+
+// Spec: AV-52
+export type ReadTaskProgressStatus =
+  | 'notStarted'
+  | 'inProgress'
+  | 'finished'
+  | 'suspendedWithoutResumeDate'
+  | 'suspendedWithResumeDate'
+
 // Spec: T-107
 export interface AgentApi {
   readonly pageAgentApiVersion: string
@@ -445,6 +572,10 @@ export interface AgentApi {
   /** @purity semi-pure-mutable */
   readSearchRows(word: string, followsScreenFiltersAndSort: boolean, offset: number, limit: number): SearchWindowPage
   /** @purity semi-pure-mutable */
+  readTasks(taskUids: readonly number[], progressStatuses: readonly ReadTaskProgressStatus[], overlapsRange: ReadTaskPlanRange, isDelayedOnly: boolean, columnKeys: readonly ReadTaskColumnKey[], offset: number, limit: number): ReadTasksAnswer
+  /** @purity semi-pure-mutable */
+  validateDocument(checkKinds: readonly CheckKind[]): ValidationOutcome
+  /** @purity semi-pure-mutable */
   readTableRows(table: 'delayDiagnosisReport' | 'resourceList' | 'fixProposals' | 'fixLog', word: string, followsScreenFiltersAndSort: boolean, offset: number, limit: number): TableRowsOutcome
   /** @purity semi-pure-mutable */
   readDrawnTasks(): DrawnTasks
@@ -457,6 +588,8 @@ export interface AgentApi {
   importDocument(source: ImportSource): Promise<ImportOutcome>
   /** @purity non-pure */
   requestOpenFile(): ImportOutcome
+  /** @purity non-pure */
+  reopenFile(canDiscardUnsavedEdits: boolean, expectedStamp: DocumentStamp, appliesMspdiBaseline: boolean, removesMissingReferences: boolean): Promise<ReopenOutcome>
   /** @purity non-pure */
   applyFixProposals(expectedStamp: DocumentStamp, fixProposalKeys: readonly string[]): WriteOutcome
 
@@ -516,13 +649,13 @@ const ELSEWHERE_DECLARED_FIELDS_MATCH: [
   SameFieldNames<DelayFixChoice, 'key' | 'action' | 'predecessorUid' | 'successorUid' | 'dateTime' | 'taskGroupName' | 'after' | 'commands'>,
   SameFieldNames<DelayFixLink, 'predecessorUid' | 'successorUid' | 'type' | 'linkLag'>,
   SameFieldNames<Selection, 'selectedItems' | 'isInSelectionOrder'>,
-  SameFieldNames<TaskSearchRow, 'taskUid' | 'taskName' | 'resourceNames' | 'start' | 'finish' | 'percentComplete' | 'actualStart' | 'actualFinish' | 'progressStatus' | 'progressStatusMark' | 'milestone' | 'taskGroupPath' | 'taskGroupId'>,
+  SameFieldNames<TaskSearchRow, 'taskUid' | 'taskName' | 'resourceNames' | 'start' | 'finish' | 'actualToPlannedDurationPercent' | 'actualStart' | 'actualFinish' | 'progressStatus' | 'progressStatusMark' | 'milestone' | 'taskGroupPath' | 'taskGroupId'>,
   SameFieldNames<CommentBoxSearchRow, 'commentBoxId' | 'text' | 'taskGroupName' | 'leaderTargetDay' | 'taskGroupId'>,
 ] = [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]
 void ELSEWHERE_DECLARED_FIELDS_MATCH
 
 // Spec: AM-1, AG-1
-const AGENT_API_VERSION = '4.1.0'
+const AGENT_API_VERSION = '4.2.0'
 // </generated>
 
 export interface AgentApiWiring {
@@ -543,6 +676,7 @@ export interface AgentApiWiring {
   // Why: optional: absent, the holder is stepped through the same use case; the shell's steps also land the screen (FR-100).
   readonly historySteps?: HistoryStepper | undefined
   readonly askToOpenFile?: (() => void) | undefined
+  readonly reopenOpenedFile?: ((permission: ReopenPermission) => Promise<ReopenApplied>) | undefined
   readonly converterUrl?: string | undefined
   readonly pageFitWrites?: PageExpansions['pageFitWrites']
   readonly pageVerticalZoomWrites?: PageExpansions['pageVerticalZoomWrites']
@@ -819,6 +953,62 @@ function askToOpenFileThrough(wiring: AgentApiWiring): ImportOutcome {
   return { isAccepted: true, pendingQuestion: OPEN_FILE_QUESTION, stamp: frozenCopy(stampOf(snapshot.documentAsWritten)) }
 }
 
+const REOPEN_BROKE_MESSAGE = 'GRS did not reopen the file: the reopen broke partway for an unexpected reason, and the reopen changed nothing'
+
+// Why: canDiscardUnsavedEdits is a boolean or left out, and true needs the stamp of the refusal the person was asked about (OP-22).
+/** @purity pure */
+function malformedReopenWhat(expectedStamp: unknown, choices: Readonly<Record<string, unknown>>): string | null {
+  for (const [name, value] of Object.entries(choices)) {
+    if (value !== undefined && value !== null && typeof value !== 'boolean') return `reopenFile takes ${name} as true or false`
+  }
+  const canDiscardUnsavedEdits = choices['canDiscardUnsavedEdits']
+  if (canDiscardUnsavedEdits !== true) return null
+  return typeof expectedStamp === 'object' && expectedStamp !== null && !Array.isArray(expectedStamp)
+    ? null
+    : 'reopenFile with canDiscardUnsavedEdits true takes expectedStamp, the stamp of the unsavedEditsExist refusal you asked the person about'
+}
+
+/** @purity semi-pure-mutable */
+function reopenOutcomeOf(wiring: AgentApiWiring, applied: ReopenApplied, after: AgentSnapshot): ReopenOutcome {
+  if (applied.isReplaced) return { isAccepted: true, stamp: frozenCopy(stampOf(after.documentAsWritten)), openedFileName: applied.openedFileName }
+  const told = withVersionValues(agentRefusal('reopenFile', applied.reason, after, applied.what, []), applied.readingFaults ?? [], wiring)
+  const refusal = applied.cause === undefined ? told : { ...told, cause: applied.cause }
+  const faults = applied.refusals ?? []
+  return { isAccepted: false, refusal: faults.length === 0 ? refusal : { ...refusal, documentFaults: faults.map((one) => documentFaultOf(one as InvariantRefusal)) } }
+}
+
+// Spec: AM-38, OP-22, AG-9, AG-12, FR-087
+// Why: never throws (SCN-236): an unexpected break before the replace answers importNotApplied.
+/** @purity non-pure */
+async function reopenFileThrough(
+  wiring: AgentApiWiring,
+  canDiscardUnsavedEdits: unknown,
+  expectedStamp: unknown,
+  appliesMspdiBaseline: unknown,
+  removesMissingReferences: unknown,
+): Promise<ReopenOutcome> {
+  const snapshot = wiring.source.readSnapshot()
+  const road = wiring.reopenOpenedFile
+  if (road === undefined) return { isAccepted: false, refusal: notImplemented('reopenFile', snapshot, 'the wiring carries no reopen road') }
+  const malformed = malformedReopenWhat(expectedStamp, { canDiscardUnsavedEdits, appliesMspdiBaseline, removesMissingReferences })
+  if (malformed !== null) return { isAccepted: false, refusal: agentRefusal('reopenFile', 'malformedRequest', snapshot, malformed, []) }
+  const busy = busyRefusalOf('reopenFile', snapshot)
+  if (busy !== null) return { isAccepted: false, refusal: busy }
+  const isDiscardAgreed = canDiscardUnsavedEdits === true
+  let applied: ReopenApplied
+  try {
+    applied = await road({
+      canDiscardUnsavedEdits: isDiscardAgreed,
+      expectedStamp: isDiscardAgreed ? (expectedStamp as DocumentStamp) : null,
+      appliesMspdiBaseline: typeof appliesMspdiBaseline === 'boolean' ? appliesMspdiBaseline : null,
+      removesMissingReferences: typeof removesMissingReferences === 'boolean' ? removesMissingReferences : null,
+    })
+  } catch {
+    applied = { isReplaced: false, reason: 'importNotApplied', what: REOPEN_BROKE_MESSAGE }
+  }
+  return reopenOutcomeOf(wiring, applied, wiring.source.readSnapshot())
+}
+
 /** @purity non-pure */
 function screenActionThrough(wiring: AgentApiWiring, member: keyof AgentApi, act: (() => void) | undefined, missing: string): WriteOutcome {
   const snapshot = wiring.source.readSnapshot()
@@ -853,6 +1043,18 @@ function closePropertiesPanelThrough(wiring: AgentApiWiring): WriteOutcome {
   return screenActionThrough(wiring, 'closePropertiesPanel', wiring.closePropertiesPanel, 'the wiring carries no Properties Panel')
 }
 
+/** @purity pure */
+function changeNothing(): void {}
+
+// Spec: AG-2
+// Why: a write of no command that lands nowhere asks WS-1 alone, so the rule of a stale stamp stands in one place.
+/** @purity semi-pure-mutable */
+function isStampStale(wiring: AgentApiWiring, snapshot: AgentSnapshot, expectedStamp: DocumentStamp): boolean {
+  const holder = { read: () => wiring.holder.read(), replace: changeNothing }
+  const outcome = planAndApply({ ...wiring, holder, audience: { deliver: changeNothing } }, snapshot, expectedStamp, [])
+  return !outcome.ok && outcome.refusal.reason === 'staleStamp'
+}
+
 // Spec: AM-32, FR-155, UN-21, AG-10, IMPS-651, IMPS-659, IMPS-660, FM-10
 // Why: no save first, unlike the screen's Fix (CR-803): the step is the caller's, so the caller can undo it.
 /** @purity non-pure */
@@ -860,6 +1062,9 @@ function applyFixProposalsThrough(wiring: AgentApiWiring, expectedStamp: Documen
   const snapshot = wiring.source.readSnapshot()
   if (!Array.isArray(fixProposalKeys) || fixProposalKeys.some((key) => typeof key !== 'string')) {
     return { isAccepted: false, refusal: agentRefusal('applyFixProposals', 'malformedRequest', snapshot, 'fixProposalKeys is not a list of strings', []) }
+  }
+  if (isStampStale(wiring, snapshot, expectedStamp)) {
+    return { isAccepted: false, refusal: agentRefusal('applyFixProposals', 'staleStamp', snapshot, changeRefusalMessage({ step: 'WS-1', reason: 'staleStamp' }), []) }
   }
   const { rows, unknown } = issuedFixRowsOf(snapshot.document, fixProposalKeys as readonly string[])
   if (unknown.length > 0) {
@@ -940,6 +1145,30 @@ function tableRowsOf(wiring: AgentApiWiring, table: AgentTable, look: { readonly
   return frozenCopy(tableRowsPageOf(snapshot.document, table, { ...look, log: wiring.delayFixLog }, offset, limit))
 }
 
+// Spec: AM-39, FR-388, IMPS-2158, IMPS-2159, IMPS-2160
+/** @purity semi-pure-mutable */
+function readMatchingTasks(wiring: AgentApiWiring, conditions: ReadTasksConditions, offset: number, limit: number): ReadTasksAnswer {
+  const snapshot = wiring.source.readSnapshot()
+  const checked = checkedConditionsOf(snapshot.document, conditions)
+  if (!checked.ok) {
+    const refusal = agentRefusal('readTasks', 'malformedRequest', snapshot, checked.what, [])
+    return { isAccepted: false, refusal: { ...refusal, jsonPointer: checked.jsonPointer } }
+  }
+  return frozenCopy(matchingTasksPageOf(snapshot.document, conditions, offset, limit))
+}
+
+// Spec: AM-40, FR-389, IMPS-2169
+/** @purity semi-pure-mutable */
+function validationOf(wiring: AgentApiWiring, checkKinds: readonly CheckKind[]): ValidationOutcome {
+  const snapshot = wiring.source.readSnapshot()
+  const malformed = checkKindsWhat(checkKinds)
+  if (malformed !== null) {
+    const refusal = agentRefusal('validateDocument', 'malformedRequest', snapshot, malformed, [])
+    return { isAccepted: false, refusal: { ...refusal, jsonPointer: '/checkKinds' } }
+  }
+  return frozenCopy({ isAccepted: true, checks: documentChecksOf(snapshot.document, checkKinds, snapshot.readAt) })
+}
+
 /** @purity non-pure */
 function applyCommandsThrough(wiring: AgentApiWiring, request: WriteRequest): WriteOutcome {
   const snapshot = wiring.source.readSnapshot()
@@ -981,7 +1210,7 @@ function withDrawnZoom(snapshot: AgentSnapshot): Document {
 
 // Spec: T-107
 /** @purity pure */
-function readingMembersOf(wiring: AgentApiWiring, source: SnapshotSource): Pick<AgentApi, Extract<keyof AgentApi, `read${string}`>> {
+function readingMembersOf(wiring: AgentApiWiring, source: SnapshotSource): Pick<AgentApi, Extract<keyof AgentApi, `read${string}`> | 'validateDocument'> {
   return {
     /** @purity semi-pure-mutable */
     readDocument: (includesPassthrough: boolean, taskUids: readonly number[], parts: readonly string[]): ScheduleDocument =>
@@ -997,6 +1226,18 @@ function readingMembersOf(wiring: AgentApiWiring, source: SnapshotSource): Pick<
     readSearchRows: (word: string, followsScreenFiltersAndSort: boolean, offset: number, limit: number): SearchWindowPage =>
       frozenCopy(searchPageOf(source.readSnapshot().document, word, followsScreenFiltersAndSort, offset, limit)),
     /** @purity semi-pure-mutable */
+    readTasks: (
+      taskUids: readonly number[],
+      progressStatuses: readonly ReadTaskProgressStatus[],
+      overlapsRange: ReadTaskPlanRange,
+      isDelayedOnly: boolean,
+      columnKeys: readonly ReadTaskColumnKey[],
+      offset: number,
+      limit: number,
+    ): ReadTasksAnswer => readMatchingTasks(wiring, { taskUids, progressStatuses, overlapsRange, isDelayedOnly, columnKeys }, offset, limit),
+    /** @purity semi-pure-mutable */
+    validateDocument: (checkKinds: readonly CheckKind[]): ValidationOutcome => validationOf(wiring, checkKinds),
+    /** @purity semi-pure-mutable */
     readTableRows: (table: AgentTable, word: string, followsScreenFiltersAndSort: boolean, offset: number, limit: number): TableRowsOutcome =>
       tableRowsOf(wiring, table, { word, followsScreenFiltersAndSort }, offset, limit),
     /** @purity semi-pure-mutable */
@@ -1010,8 +1251,24 @@ function readingMembersOf(wiring: AgentApiWiring, source: SnapshotSource): Pick<
   }
 }
 
+// Spec: T-107, AM-38
+/** @purity pure */
+function openingMembersOf(wiring: AgentApiWiring): Pick<AgentApi, 'importDocument' | 'requestOpenFile' | 'reopenFile'> {
+  return {
+    /** @purity non-pure */
+    importDocument: (handedSource: ImportSource): Promise<ImportOutcome> => importHandedDocument(wiring, handedSource),
+
+    /** @purity non-pure */
+    requestOpenFile: (): ImportOutcome => askToOpenFileThrough(wiring),
+
+    /** @purity non-pure */
+    reopenFile: (canDiscardUnsavedEdits, expectedStamp, appliesMspdiBaseline, removesMissingReferences) =>
+      reopenFileThrough(wiring, canDiscardUnsavedEdits, expectedStamp, appliesMspdiBaseline, removesMissingReferences),
+  }
+}
+
 // Spec: T-107, IMPS-1057, IMPS-1059, IMPS-989
-/** @purity non-pure */
+/** @purity pure */
 export function agentApiMembers(wiring: AgentApiWiring): AgentApi {
   const { source } = wiring
   return {
@@ -1022,11 +1279,7 @@ export function agentApiMembers(wiring: AgentApiWiring): AgentApi {
     /** @purity non-pure */
     applyCommands: (request: WriteRequest): WriteOutcome => applyCommandsThrough(wiring, request),
 
-    /** @purity non-pure */
-    importDocument: (handedSource: ImportSource): Promise<ImportOutcome> => importHandedDocument(wiring, handedSource),
-
-    /** @purity non-pure */
-    requestOpenFile: (): ImportOutcome => askToOpenFileThrough(wiring),
+    ...openingMembersOf(wiring),
 
     /** @purity non-pure */
     applyFixProposals: (expectedStamp: DocumentStamp, fixProposalKeys: readonly string[]): WriteOutcome =>

@@ -45,7 +45,10 @@ const ONLY_A_REPLACE = '読んだファイルを上書きする先にするの�
 const MERGE_MAKES_NO_FILE = '合流・重ねは、ファイルに無い文書を作る'
 const REPLACE_IS_THE_FILE = '置き換えは、開いたファイルと同じ文書にする'
 const MSPDI_HAS_NO_TARGET = 'MSPDI で開いた文書の最初の `SK-11` は上書きする先を持たない'
-const CHECK_BEFORE_OP_3 = '`GRS` は、その検証を `OP-3` を問う前に通すこと'
+// Spec: OP-5
+const CHECK_BEFORE_OP_3 =
+  '`GRS` は、`OP-3` の選択に先立って `FR-023` の検証を行うこと。' +
+  '`GRS` は、選択を省く経路でも文書に反映する前に検証を終えること。'
 const ONE_ENTRANCE = '1 つ目のファイルも 2 つ目以降も同じ経路で入る'
 const FIRST_SAVE_CHOOSES = '起動した直後の最初の保存のとき、`GRS` は、人にファイルを選び直させること'
 
@@ -86,6 +89,7 @@ const SK_11 = keyOfRow('SK-11')
 const OPEN_CHOOSER = bare(cellOf(T_103, 'U-56', 0))
 const CONFIRMATION = bare(cellOf(T_103, 'U-55', 0))
 const PROCEED_ANSWER = 'proceed'
+const IMPORT_LIMITATIONS = bare(cellOf(T_103, 'U-72', 0))
 
 const HERE_TASK_GROUP = 'aaaaaaaa-0000-4000-8000-00000000000a'
 const THERE_TASK_GROUP = 'bbbbbbbb-0000-4000-8000-00000000000b'
@@ -242,7 +246,7 @@ interface Stage {
   file(name: string, bytes: Uint8Array): StandInFile
   open(file: StandInFile): Promise<void>
   drop(file: StandInFile): Promise<void>
-  take(surface: string, entry: string): Promise<void>
+  take(surface: string, entry: string | null, answer?: string): Promise<void>
   replace(): Promise<void>
   save(): Promise<void>
   last(): ScreenView
@@ -321,8 +325,8 @@ async function stage(): Promise<Stage> {
       loop.fileDropped()
       await turn()
     },
-    take: async (surfaceName, entry) => {
-      await press(surfaceName, entry)
+    take: async (surfaceName, entry, answer) => {
+      await press(surfaceName, entry, answer)
       if (last().openModal?.surface === 'Import Report Dialog') await press('Import Report Dialog', null, undefined, true)
     },
     replace: async () => {
@@ -362,6 +366,7 @@ async function stageWithTarget(): Promise<{ built: Stage; mine: StandInFile }> {
 
 async function openIntoChooser(built: Stage, file: StandInFile): Promise<void> {
   await built.open(file)
+  if (built.last().openModal?.surface === IMPORT_LIMITATIONS) await built.take(IMPORT_LIMITATIONS, null, PROCEED_ANSWER)
   expect(built.last().openModal, 'U-56 was not raised by SK-10 (OP-3 asks first)').not.toBeNull()
 }
 
@@ -455,7 +460,7 @@ describe(`FR-060 (MUST) -- ${KEEP_THE_TARGET_MUST}`, () => {
   it('⛔ after a merge through the file dialog, SK-11 writes the previous target', async () => {
     const { built } = await stageWithTarget()
     const theirs = built.file('theirs.xml', UTF8.encode(mspdiFromDocument(there(), LAST_SAVED_AT).text))
-    await built.open(theirs)
+    await openIntoChooser(built, theirs)
     expect(built.last().openModal, `OP-2: ${ONE_ENTRANCE} -- the file dialog raised no U-56`).not.toBeNull()
     await built.take(OPEN_CHOOSER, 'IC-72')
     expect(built.last().openModal).toBeNull()

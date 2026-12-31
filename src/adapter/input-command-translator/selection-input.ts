@@ -122,13 +122,13 @@ function marqueeRect(from: PointerInput, to: PointerInput): ScreenRect {
   }
 }
 
-// Spec: EL-18, T-023c
-// Why: a press on a surface part, and the second press EL-18 swallows, leave the selection as it is.
+// Spec: EL-18, IMPS-2340, T-023c
+// Why: a press on a surface part, and a swallowed second press, leave the selection as it is.
 /** @purity pure */
-function chartPressOf(context: InputContext): PointerPress | null {
+function chartPressOf(release: PointerInput, context: InputContext): PointerPress | null {
   const press = context.pressed
   if (press === null || press.on !== null) return null
-  return isSwallowedSecondPress(press, context) ? null : press
+  return isSwallowedSecondPress(press, release, context) ? null : press
 }
 
 // Spec: T-023a, SL-4, PTL-3, PTL-10
@@ -230,7 +230,7 @@ export function selectionFromInput(
   if (input.kind === 'key') return selectionFromKey(input, context, judgedRung)
   if (!isPointerRelease(input)) return held
 
-  const press = chartPressOf(context)
+  const press = chartPressOf(input, context)
   if (press === null) return held
   if (!isPressedOnTaskGroupLanes(context, press)) return held
 

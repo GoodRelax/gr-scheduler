@@ -205,15 +205,13 @@ export interface Task {
   /** AT-29 */
   readonly finish: DateTime
   /** AT-141 */
-  readonly stop?: DateTime
+  readonly actualStop?: DateTime
   /** AT-37 */
-  readonly resume?: DateTime
+  readonly plannedResume?: DateTime
   /** AT-38 */
-  readonly resumeValid?: boolean
+  readonly isSuspended?: true
   /** AT-30 */
   readonly milestone?: boolean
-  /** AT-39 */
-  readonly percentComplete?: number
   /** AT-34 */
   readonly actualStart?: DateTime
   /** AT-36 */
@@ -238,6 +236,8 @@ export interface Task {
     readonly startSlopeElapsedMinutes?: number
     /** AT-41 */
     readonly finishSlopeElapsedMinutes?: number
+    /** AT-244 */
+    readonly aiUsageNote?: string
     /** AT-209 */
     readonly style: TaskStyle
     /** AT-61 */
@@ -661,7 +661,7 @@ export const DATE_COLUMNS: {
 } = {
   Project: ['creationDate', 'startDate', 'statusDate'],
   Exception: ['fromDate', 'toDate'],
-  Task: ['start', 'finish', 'stop', 'resume', 'actualStart', 'actualFinish', 'deadline'],
+  Task: ['start', 'finish', 'actualStop', 'plannedResume', 'actualStart', 'actualFinish', 'deadline'],
   BaselineTask: ['start', 'finish'],
   HighlightBox: ['firstDay', 'lastDay'],
   LeaderTarget: ['dateTime'],
@@ -726,11 +726,10 @@ export const COLUMN_SHAPES: {
     name: { kind: 'string', choices: null, min: null, max: null, isRequired: false },
     start: { kind: 'string', choices: null, min: null, max: null, isRequired: true },
     finish: { kind: 'string', choices: null, min: null, max: null, isRequired: true },
-    stop: { kind: 'string', choices: null, min: null, max: null, isRequired: false },
-    resume: { kind: 'string', choices: null, min: null, max: null, isRequired: false },
-    resumeValid: { kind: 'boolean', choices: null, min: null, max: null, isRequired: false },
+    actualStop: { kind: 'string', choices: null, min: null, max: null, isRequired: false },
+    plannedResume: { kind: 'string', choices: null, min: null, max: null, isRequired: false },
+    isSuspended: { kind: 'boolean', choices: [true], min: null, max: null, isRequired: false },
     milestone: { kind: 'boolean', choices: null, min: null, max: null, isRequired: false },
-    percentComplete: { kind: 'integer', choices: null, min: 0, max: null, isRequired: false },
     actualStart: { kind: 'string', choices: null, min: null, max: null, isRequired: false },
     actualFinish: { kind: 'string', choices: null, min: null, max: null, isRequired: false },
     calendarUid: { kind: 'integer', choices: null, min: 1, max: 2147483647, isRequired: false },
@@ -743,6 +742,7 @@ export const COLUMN_SHAPES: {
     grs: { kind: 'object', choices: null, min: null, max: null, isRequired: true },
     'grs.startSlopeElapsedMinutes': { kind: 'integer', choices: null, min: 0, max: null, isRequired: false },
     'grs.finishSlopeElapsedMinutes': { kind: 'integer', choices: null, min: 0, max: null, isRequired: false },
+    'grs.aiUsageNote': { kind: 'string', choices: null, min: null, max: null, isRequired: false },
     'grs.style': { kind: 'object', choices: null, min: null, max: null, isRequired: true },
     'grs.taskGroupId': { kind: 'string', choices: null, min: null, max: null, isRequired: true },
     'grs.importOrigin': { kind: 'object', choices: null, min: null, max: null, isRequired: false },

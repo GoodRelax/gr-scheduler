@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest'
 import {
   diagnoseDelay,
   proposeDelayFixes,
+  ringMembersOf,
   workingCalendarOf,
   type DelayDiagnosisReport,
   type DelayFixCheck,
@@ -28,6 +29,11 @@ import {
 // Trap: never record the reports again to make this green; a report that differs means the code is wrong (CR-893 section 5).
 // Why: CR-940 (MSPDI, the owner's ruling) reads a finish-side 00:00:00 as the day before, so the seeds were recorded again;
 // each answer that moved is recorded as before, after and the finish-side 00:00:00 that moved it.
+// Why: CR-949 renamed stop to actualStop; the measuring records and the ten-times digest equal the old ones translated name for name.
+// Why: CR-949 retired VO-2 and renamed the progress keys, so the seed digests were recorded again; the rest of each answer is unchanged.
+// Why: some started seed Tasks hold neither actualStop nor actualFinish: the diagnosis reads them, though T-019 would not open them.
+// Why: CR-953 (JDG-4974) changed the time left of BD-1; 38 seed digests were recorded again after every moved answer was traced to that rule.
+// Why: CR-954 (AV-22) took the table number out of the failure texts, so only that prefix left the 16 records of a stopped diagnosis.
 interface MeasuringRecords {
   readonly statusDateShiftedByDays: Readonly<Record<string, string>>
   readonly fixRows: { readonly noneChecked: string; readonly everyRowChecked: string }
@@ -98,7 +104,7 @@ const reasonOf = (scheduleData: ScheduleData, moved: MovedAnswer): readonly stri
     for (const [key, value] of Object.entries(JSON.parse(text) as Record<string, unknown>)) if (key.endsWith('TaskUid')) named.add(value as number)
   }
   return [...heldAt('statusDate', scheduleData.project?.statusDate), ...(scheduleData.tasks ?? []).filter((task) => named.has(task.uid)).flatMap((task) =>
-    (['finish', 'actualFinish', 'stop', 'deadline', ...(task.milestone === true ? ['start', 'actualStart', 'resume'] as const : [])] as const)
+    (['finish', 'actualFinish', 'actualStop', 'deadline', ...(task.milestone === true ? ['start', 'actualStart', 'plannedResume'] as const : [])] as const)
       .flatMap((column) => heldAt(`T${task.uid}.${column}`, task[column])))]
 }
 
@@ -148,6 +154,26 @@ const shapesOf = (scheduleData: ScheduleData): readonly string[] => {
   }
   return Object.entries(shapes).filter(([, held]) => held).map(([name]) => name)
 }
+
+// Spec: VC-1, VC-2, MR-10
+/** @purity non-pure */
+it('ringMembersOf separates multi-task rings from self dependencies and downstream tasks', () => {
+  const first = 11
+  const second = 12
+  const downstream = 13
+  const selfDependent = 14
+  const isolated = 15
+  const tasks = [first, second, downstream, selfDependent, isolated].map((uid) => ({ uid }))
+  const successorsOf = new Map<number, readonly number[]>([
+    [first, [first, second]],
+    [second, [first, downstream]],
+    [downstream, []],
+    [selfDependent, [selfDependent]],
+    [isolated, []],
+  ])
+  expect(ringMembersOf(tasks, successorsOf)).toEqual(new Set([first, second]))
+  expect(ringMembersOf([], new Map())).toEqual(new Set())
+})
 
 // Spec: IMPS-2066, SCN-122, FR-130, FR-155, NFR-016
 describe('IMPS-2066 -- the Delay Diagnosis report is the report built without the indexes and the reads held per diagnosis', () => {

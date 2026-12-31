@@ -712,6 +712,7 @@ CR-196  AM-13 の結線             ✅  **2026-08-23 に閉じた。赤 2 件�
 | UF-280 | `agent-api-answers.ts` | 内部 | pure |  | 🔧 実装済（`CR-921` の波 3a —— `agent-api-members.ts` と `relayed-call.ts` から割った） |
 | UF-295 | `selection-answer.ts` | 内部 | pure |  | 🧪 試験済 |
 | UF-296 | `search-answer.ts` | 内部 | pure |  | 🧪 試験済 |
+| UF-318 | `task-rows-answer.ts` | 内部 | pure |  | 🧪 試験済 |
 | UF-297 | `planned-batch.ts` | 内部 | semi-pure-mutable |  | 🧪 試験済 |
 
 ### `clipboard-gateway` —— ClipboardGateway（PI-24）
@@ -737,6 +738,8 @@ CR-196  AM-13 の結線             ✅  **2026-08-23 に閉じた。赤 2 件�
 | UF-156 | `mspdi-imported-task-groups.ts` | 内部 | pure |  | 🔧 実装済 |
 | UF-274 | `mspdi-calendars.ts` | 内部 | pure |  | 🔧 実装済 |
 | UF-273 | `mspdi-tasks.ts` | 内部 | pure |  | 🔧 実装済 |
+| UF-321 | `mspdi-progress-reading.ts` | 内部 | pure |  | 🔧 実装済（`CR-949` —— ファイルは `CR-949` の実装の枝が書く） |
+| UF-322 | `mspdi-progress-writing.ts` | 内部 | pure |  | 🔧 実装済（`CR-949` —— ファイルは `CR-949` の実装の枝が書く） |
 | UF-293 | `opened-file-decoding.ts` | 内部 | pure |  | 🔧 実装済（`CR-921` の波 2a —— `document-intake.ts` から割った） |
 | UF-289 | `saved-file-encoding.ts` | 内部 | pure |  | 🔧 実装済（`CR-921` の波 2a —— `document-file-flow.ts` から割った） |
 
@@ -818,6 +821,7 @@ CR-196  AM-13 の結線             ✅  **2026-08-23 に閉じた。赤 2 件�
 | UF-262 | `task-fields.ts` | 内部 | pure |  | 🔧 実装済（`CR-921` の波 1c —— `properties-panel.ts` から割った） |
 | UF-265 | `time-zone-fields.ts` | 内部 | pure |  | 🔧 実装済（`CR-921` の波 1c —— `properties-panel.ts` から割った） |
 | UF-285 | `tool-window-arrangement.ts` | 内部 | pure |  | 🔧 実装済（`CR-921` の波 1a —— `tool-windows-hold.ts` から割った） |
+| UF-320 | `text-limits.ts` | 内部 | pure |  | 🔧 実装済（`CR-951` —— `properties-panel.ts` から割った） |
 
 ### `svg-renderer` —— SvgRenderer（PI-19）
 

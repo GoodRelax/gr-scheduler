@@ -43,13 +43,13 @@ import { unbroken } from './spec-table'
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 const DESIGN = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '05-07-design.md'), 'utf8'))
 
-// Spec: FR-054, FR-011, IV-14
-// Why: the three new MUST sentences are quoted as the specification writes them, so a reworded sentence goes red here.
-const SECONDS_CUT = '`GRS` は、秒が `00` でない時刻（`2026-01-05T08:00:30`）を、分へ切り捨てて読むこと'
+// Spec: IMPS-765, FR-054, IV-14
+const SECONDS_CUT = '入力の時刻が秒を持つとき、`GRS` は、秒を切り捨てて分まで読むこと。'
 const DATE_ONLY_READ =
   '`GRS` は、時刻を書いていない日付の字（`2026-01-05`）を、表 T-350 の開始の側の列（`WT-1`・`WT-3`）ではその日の最初の時間帯の始まり、終了の側の列（`WT-2`・`WT-4`、`WT-5` のマイルストーンの開始の側）ではその日の最後の時間帯の終わりの瞬間と読むこと'
+// Spec: IMPS-421
 const EARLIEST_INSTANT =
-  '`IMPS-420` で `stop` を置くとき、もし同じ稼働時間に当たる瞬間が 2 つ以上ある場合（時間帯の終わりと、次の時間帯の始まり）、`GRS` は、最も早い瞬間に置くこと'
+  '`GRS` が `IMPS-420` で正の稼働時間を進めた先に同じ稼働時間に当たる瞬間が複数あるとき、`GRS` は最も早い瞬間を `actualStop` とすること。'
 const IV_14_SECONDS =
   '⭐ 秒が `00` でない時刻は分へ切り捨てて読むので、本行に反しない —— 時刻を書いていない日付の字も読める（どちらの読みも `FR-054`）。'
 // Spec: IMPS-767
@@ -58,7 +58,8 @@ const NON_WORKING_DAY_SET = 'その日の時間帯は `IMPS-759` の稼働時間
 
 describe('the three MUST sentences of CR-741 read as quoted', () => {
   it('FR-054 cuts a time with seconds to the minute', () => {
-    expect(REQUIREMENTS).toContain('`GRS` は、秒が `00` でない時刻（`2026-01-05T08:00:30`）を、分へ切り捨てて読むこと')
+    expect(REQUIREMENTS).toContain(SECONDS_CUT)
+    expect(REQUIREMENTS).toContain('`GRS` は、保存する日時の最小単位を 1 分とすること。')
   })
 
   it('FR-054 reads a date without a time as the first start and the last end of the day', () => {
@@ -68,7 +69,8 @@ describe('the three MUST sentences of CR-741 read as quoted', () => {
   })
 
   it('FR-011 puts the stop on the earliest of the instants that carry the same working minutes', () => {
-    expect(REQUIREMENTS).toContain('`GRS` は、最も早い瞬間に置くこと')
+    // Spec: IMPS-420, IMPS-421
+    expect(REQUIREMENTS).toContain('`GRS` が `Stop` のないタスクの実績最終日を補うとき、`GRS` は表 T-762 の `MR-7` に従って `actualStop` を求めること。')
     expect(REQUIREMENTS).toContain(EARLIEST_INSTANT)
   })
 
@@ -110,7 +112,7 @@ const planOf = (start: string | null, finish: string | null, milestone = false):
   ({ start, finish, milestone }) as unknown as Task
 
 const actualOf = (actualStart: string | null, stop: string | null, actualFinish: string | null = null): Task =>
-  ({ start: null, finish: null, milestone: false, actualStart, stop, actualFinish }) as unknown as Task
+  ({ start: null, finish: null, milestone: false, actualStart, actualStop: stop, actualFinish }) as unknown as Task
 
 describe.each([
   ['spans written on each weekday', STANDARD],

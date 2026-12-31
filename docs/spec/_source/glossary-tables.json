@@ -259,7 +259,7 @@
     },
     {
      "id": "P-4",
-     "name": "`{written:actualStart}` / `{written:stop}` / `{written:actualFinish}`",
+     "name": "`{written:actualStart}` / `{written:actualStop}` / `{written:actualFinish}`",
      "japanese": {
       "ja": "実績開始日 / 実績最終日 / 実績終了日"
      }
@@ -273,23 +273,23 @@
     },
     {
      "id": "P-6",
-     "name": "`{written:resume}`",
+     "name": "`{written:plannedResume}`",
      "japanese": {
       "ja": "再開予定日"
      }
     },
     {
      "id": "P-7",
-     "name": "`{written:resumeValid}`",
+     "name": "`{written:isSuspended}`",
      "japanese": {
-      "ja": "再開日確定"
+      "ja": "中断中"
      }
     },
     {
      "id": "P-8",
-     "name": "`{written:percentComplete}`",
+     "name": "`{written:actualToPlannedDurationPercent}`",
      "japanese": {
-      "ja": "完了率"
+      "ja": "予実期間比"
      }
     },
     {
@@ -381,6 +381,13 @@
      "name": "`{written:predecessorLinkType}`",
      "japanese": {
       "ja": "依存の種別（4 値は表 T-018 が持つ）"
+     }
+    },
+    {
+     "id": "P-24",
+     "name": "`grs.{written:aiUsageNote}`",
+     "japanese": {
+      "ja": "AI Usage Note"
      }
     }
    ]
@@ -688,9 +695,9 @@
     },
     {
      "id": "U-41",
-     "name": "`{label:percentCompleteLabel}`",
+     "name": "`{label:actualToPlannedDurationLabel}`",
      "japanese": {
-      "ja": "{ja:percentCompleteLabel}"
+      "ja": "{ja:actualToPlannedDurationLabel}"
      }
     },
     {
@@ -823,7 +830,21 @@
      "id": "U-62",
      "name": "`Import Report Dialog`",
      "japanese": {
-      "ja": "インポート結果ダイアログ。<br>1 回のインポート（開く・開き直す・合流させる・重ねる・起動時に渡された文書を読む）の結果を、理由ごとに並べて告げる面。<br>立てる規則は `FR-076`（表 T-233 の表示の仕方が「`U-62` に並べる」の行）・`FR-023`・表 T-032 の `MG-14`、閉じる入口の語は表 T-037 の `NT-8` が持つ。<br>⭐ 件数を持つ理由（`RS-14`・`RS-16`・`RS-51`・`RS-52`・`RS-60`・`RS-71`・`RS-72`）は、その理由の語と件数と次の一手を 1 行に並べる。<br>⭐ 文に値を差し込む理由（`RS-112`・`RS-113`・`RS-115`）は、差し込む値を入れた文と次の一手を 1 行に並べ、件数を別に並べない —— `RS-112` の件数は文の中にあり、`RS-113` と `RS-115` の文は件数を持たない。<br>件数と差し込む値は、理由（表 T-233 の行）と件数と差し込む値の組の列として運ぶ（表 T-290 の `reportedCounts` の `insertedValues`）。<br>名前を持つ理由（`RS-50`・`RS-73`）は、その理由の語の下に名前を並べる。<br>例外日を並べる理由（`RS-114`）は、その理由の語の下に、例外日ごとの始まりの日と名前を 1 行ずつ並べる（`FR-054` の `IMPS-2117`）。<br>並びは 表 T-233 の刷り順とする。<br>⭐ `GRS` がインポートを文書に反映したときに 1 度だけ立てる —— 途中で上がった理由は反映まで運び、`GRS` が文書に反映しなかったインポート（取りやめ・拒否）の理由は捨てる。<br>⛔ 件数が 0 の理由を並べてはならない（MUST NOT、`MG-14`）。<br>⛔ **`Confirmation Message`（`U-55`）ではない** —— 答えを求めない。<br>入口は `OK` の 1 つだけである。<br>⛔ **`Notification Area`（`U-57`）でもない** —— 表 T-037 の `NT-9` が通知を 1 行に限っており、理由ごとの行と名前の列挙が入らない。<br>⚠️ **名前は文書の値であるので訳さない**（`FR-023`）<br>⭐ 面の頭に見出しを置く —— 見出しは名詞の形であり、語は `FR-038` の辞書の `surfaces` が持つ（BGQA83 の問 9）。<br>見出しの語は ja「インポート結果」・en「Import Report」"
+      "ja": "インポート結果ダイアログ。<br>1 回のインポート（開く・開き直す・合流させる・重ねる・起動時に渡された文書を読む）の結果を、理由ごとに並べて告げる面。<br>立てる規則は `FR-076`（表 T-233 の表示の仕方が「`U-62` に並べる」の行）・`FR-023`・表 T-032 の `MG-14`、閉じる入口の語は表 T-037 の `NT-8` が持つ。<br>⭐ 件数を持つ理由（`RS-14`・`RS-16`・`RS-51`・`RS-60`・`RS-71`・`RS-72`）は、その理由の語と件数と次の一手を 1 行に並べる。<br>⭐ 文に値を差し込む理由（`RS-112`・`RS-113`・`RS-115`）は、差し込む値を入れた文と次の一手を 1 行に並べ、件数を別に並べない —— `RS-112` の件数は文の中にあり、`RS-113` と `RS-115` の文は件数を持たない。<br>件数と差し込む値は、理由（表 T-233 の行）と件数と差し込む値の組の列として運ぶ（表 T-290 の `reportedCounts` の `insertedValues`）。<br>名前を持つ理由（`RS-50`・`RS-73`）は、その理由の語の下に名前を並べる。<br>除いた先行の指定を持つ理由（`RS-121`）と除いた親の指定を持つ理由（`RS-142`）は、その理由の語と次の一手の下に、除いた指定を 1 行ずつ並べる（`MR-15`・`MR-18`・`IMPS-2320`）。<br>取り込まなかった前回予定を持つ理由（`RS-141`）は、その理由の語と次の一手の下に、タスクごとに 1 行ずつ並べる（`MR-16`・`MR-18`）。<br>例外日を並べる理由（`RS-114`）は、その理由の語の下に、例外日ごとの始まりの日と名前を 1 行ずつ並べる（`FR-054` の `IMPS-2117`）。<br>並びは 表 T-233 の刷り順とする。<br>⭐ `GRS` がインポートを文書に反映したときに 1 度だけ立てる —— 途中で上がった理由は反映まで運び、`GRS` が文書に反映しなかったインポート（取りやめ・拒否）の理由は捨てる。<br>⛔ 件数が 0 の理由を並べてはならない（MUST NOT、`MG-14`）。<br>⛔ **`Confirmation Message`（`U-55`）ではない** —— 答えを求めない。<br>入口は `OK` の 1 つだけである。<br>⛔ **`Notification Area`（`U-57`）でもない** —— 表 T-037 の `NT-9` が通知を 1 行に限っており、理由ごとの行と名前の列挙が入らない。<br>⚠️ **名前は文書の値であるので訳さない**（`FR-023`）<br>⭐ 面の頭に見出しを置く —— 見出しは名詞の形であり、語は `FR-038` の辞書の `surfaces` が持つ（BGQA83 の問 9）。<br>見出しの語は ja「インポート結果」・en「Import Report」"
+     }
+    },
+    {
+     "id": "U-72",
+     "name": "`MSPDI Import Limitations Dialog`",
+     "japanese": {
+      "ja": "MSPDI インポート制限事項ダイアログ。<br>`GRS` は、作成者が画面の操作で MSPDI のファイルを開くとき（表 T-024a の `OP-24`）だけ、`MSPDI Import Limitations Dialog` を立てる —— `OP-12` で形式を判じて検証を通した後、取り込み方法の選択より前に立てる。<br>`GRS` は、決まった 5 項目の制限事項を `FR-038` の辞書の `mspdiImportLimitations` から示す。<br>見出しの語は、ほかの面と同じく辞書の `surfaces` が持つ —— 字は `mspdiImportLimitations` の見出しと同じ「MSPDI をインポートするとき（β 版）」である。<br>ボタンは `NT-8` の `OK` と、`OP-16` と同じキャンセルの語（「キャンセル」/ \"Cancel\"）の 2 つである（BGQA136 の問 2）。<br>⚠️ `MSPDI Import Limitations Dialog` は Yes / No の問いではない —— `GRS` は、制限事項を読ませてから先へ進める。<br>⭐ 面の名は持ち主の裁定による（BGQA137 の問 3 の a） —— エクスポートの側の面は `U-73` である"
+     }
+    },
+    {
+     "id": "U-73",
+     "name": "`MSPDI Export Limitations Dialog`",
+     "japanese": {
+      "ja": "MSPDI エクスポート制限事項ダイアログ。<br>`GRS` は、`MSPDI XML` へエクスポートするとき（`FR-096` の `IMPS-1033`）だけ、ファイルを書く前に `MSPDI Export Limitations Dialog` を立てる。<br>`GRS` は、決まった 9 項目の制限事項を `FR-038` の辞書の `mspdiExportLimitations` から示す。<br>見出しの語は、ほかの面と同じく辞書の `surfaces` が持つ —— 字は `mspdiExportLimitations` の見出しと同じ「MSPDI にエクスポートするとき（β 版）」である。<br>ボタンは `U-72` と同じく、`NT-8` の `OK` とキャンセルの 2 つである（BGQA136 の問 2）。<br>⚠️ `MSPDI Export Limitations Dialog` は Yes / No の問いではない。<br>⭐ 面の名は持ち主の裁定による（BGQA137 の問 3 の a）"
      }
     },
     {
@@ -1384,7 +1405,7 @@
      },
      "name": "`{written:assigneeLabelGapPx}`",
      "japanese": {
-      "ja": "担当と進捗のラベルを開始から離す隙間"
+      "ja": "担当ラベルと予実期間比ラベルをタスクの開始から離す隙間"
      }
     },
     {
@@ -1852,9 +1873,9 @@
      "group": {
       "ja": "表示の切り替え"
      },
-     "name": "`isPercentCompleteVisible`",
+     "name": "`{written:isActualToPlannedDurationLabelVisible}`",
      "japanese": {
-      "ja": "{ja:isPercentCompleteLabelVisible}"
+      "ja": "{ja:isActualToPlannedDurationLabelVisible}"
      }
     },
     {

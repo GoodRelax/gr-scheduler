@@ -129,10 +129,10 @@ describe('on the tree: the units, the printed table and the MCP input all match 
     expect(ran.out).toContain('OK')
   })
 
-  it('the printer of table T-108 exits 0 on --check and counts 55 commands', () => {
+  it('the printer of table T-108 exits 0 on --check and counts 57 commands', () => {
     const ran = check(ROOT, TABLE_PRINTER)
     expect(ran, ran.out).toMatchObject({ status: 0 })
-    expect(ran.out).toContain('55 command(s)')
+    expect(ran.out).toContain('57 command(s)')
   })
 
   it('generate_mcp_tool_descriptions.py --check exits 0', () => {
@@ -142,13 +142,14 @@ describe('on the tree: the units, the printed table and the MCP input all match 
 })
 
 describe('the seams: load_valid, command_schemas and with_command_shapes', () => {
-  it('load_valid() reads the manuscript of the tree as valid, 55 rows', () => {
+  it('load_valid() reads the manuscript of the tree as valid, 57 rows', () => {
     const ran = seam(ROOT, 'doc, columns = printer.load_valid()\nprint(len(doc["rows"]) if doc else columns)')
     expect(ran, ran.out).toMatchObject({ status: 0 })
-    expect(ran.out.trim()).toBe('55')
+    expect(ran.out.trim()).toBe('57')
   })
 
-  it('command_schemas() gives 56 alternatives: every command, editTableWindow three times', () => {
+  // Why: 57 rows less the 3 the screen alone takes (CM-120, and CM-14 and CM-15 since CR-949), editTableWindow three times.
+  it('command_schemas() gives 56 alternatives: every command the AI takes, editTableWindow three times', () => {
     const ran = seam(
       ROOT,
       [

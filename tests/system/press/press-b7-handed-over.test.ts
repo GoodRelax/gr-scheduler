@@ -11,11 +11,13 @@ import {
   VIEWPORT,
   answerConfirmation,
   dayAxis,
-  dismissStandingNotification,
+  acceptExportLimitations,
   enableAgentApi,
   icon,
   openByDrop,
+  passImportLimitations,
   press,
+  proceedThroughQuestions,
   readSample,
   savedFiles,
   settle,
@@ -66,17 +68,20 @@ const PRESS_STUB = `(() => {
   window.showSaveFilePicker = async (options) => {
     const name = (options && options.suggestedName) || 'saved'
     window.__pressPickerOptions.push(JSON.parse(JSON.stringify(options || {})))
+    // Why: the handle reads back what was last written through it, as a real file does; GRS compares that content before writing the opened file again (IMPS-2140).
+    let content = new Uint8Array(0)
     return {
       kind: 'file', name,
       queryPermission: async () => 'granted', requestPermission: async () => 'granted',
       isSameEntry: async (other) => Boolean(other) && other.name === name,
-      getFile: async () => new File([''], name),
+      getFile: async () => new File([content], name),
       createWritable: async () => {
         const parts = []
         return {
           write: async (chunk) => { parts.push(chunk && chunk.type === 'write' ? chunk.data : chunk) },
           close: async () => {
             const u8 = new Uint8Array(await new Blob(parts).arrayBuffer())
+            content = u8
             window.__grsSaved.push({ name, text: new TextDecoder().decode(u8), b64: toB64(u8) })
           },
           abort: async () => {},
@@ -140,9 +145,9 @@ async function writeOut(page: Page, format: string, timeout = 30_000): Promise<S
   const before = (await savedFiles(page)).length
   await press(page, 'IC-2')
   await page.click('[data-role="Save As Dialog"] [data-format="' + format + '"]')
+  if (format === 'IO-1') await acceptExportLimitations(page)
   await expect.poll(async () => (await savedFiles(page)).length, { message: 'the ' + format + ' file is written', timeout }).toBe(before + 1)
   await settle(page)
-  await dismissStandingNotification(page, 'RS-77')
   return (await savedFiles(page))[before] as unknown as Saved
 }
 
@@ -586,12 +591,14 @@ test.describe('B7 -- opening files and the new-document question', () => {
   const openFile = async (name: string, text: string): Promise<void> => {
     await page.evaluate((given) => void ((window as any).__grsNextOpen = given), { name, text })
     await press(page, 'IC-1')
+    // Why: an MSPDI open shows U-72 before U-56 (OP-24), and QN-22 may come before QN-5 (OP-4).
+    await passImportLimitations(page)
     await page.waitForSelector(OPEN_AS, { timeout: 1_500 }).catch(() => undefined)
     if (await page.locator(OPEN_AS).count()) {
       await page.click(icon('IC-71', OPEN_AS))
       await page.waitForFunction((s) => document.querySelector(s.open) === null || document.querySelector(s.confirm) !== null, { open: OPEN_AS, confirm: CONFIRM })
     }
-    if (await page.locator(CONFIRM).count()) await answerConfirmation(page, 'proceed')
+    await proceedThroughQuestions(page)
     await settle(page)
   }
   const newDocument = async (): Promise<void> => {
@@ -733,7 +740,7 @@ test.describe('B7 -- opening files and the new-document question', () => {
     ] as const) {
       await openFile('press-b7-stop-' + label + '.xml', mspdi(duration))
       const task = (await readDoc(page)).scheduleData.tasks.find((one) => one['uid'] === 1)
-      stops[label] = task?.['stop'] ?? null
+      stops[label] = task?.['actualStop'] ?? null
       await dismissAll()
     }
     expect(stops, 'IMPS-421: the earliest instant -- 12:00 (not 13:00) and 17:00 (not the next day 08:00)').toEqual({ '240': '2026-01-07T12:00:00', '480': '2026-01-07T17:00:00' })

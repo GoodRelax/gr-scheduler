@@ -62,7 +62,6 @@ export function documentOf(title: string, seed: TaskSeed, hours: readonly Workin
         ...task,
         name: `Task ${task.uid}`,
         milestone: false,
-        percentComplete: 0,
         siblingIndex: 0,
         grs: {
           style: blankTaskStyle(false),
@@ -226,6 +225,7 @@ export async function openedStage(destinationName: string, beforeClose?: () => P
     await flush()
   }
   const replace = async () => {
+    if (last().openModal?.surface === 'MSPDI Import Limitations Dialog') await press('MSPDI Import Limitations Dialog', null, 'proceed')
     expect(last().openModal?.surface).toBe('Open As Dialog')
     await press('Open As Dialog', 'IC-71')
     if (last().confirmation !== null) await press('Confirmation Message', null, 'proceed')

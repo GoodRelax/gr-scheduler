@@ -3,7 +3,7 @@
  "$id": "https://goodrelax.github.io/gr-scheduler/spec/_source/grs-document.schema.json",
  "$comment": "Generated from docs/spec/_source/erd.json (the root, the schedule data and the shared types) and docs/spec/_source/settings.json (documentSettings and the table shapes); x-grsChanges from docs/spec/_source/grs-json-changes.json. Never edit by hand. Rebuild: npm run gen -- npm run gen:check fails on drift. The generator is docs/spec/_source/erd_json_to_schema.py. x-grsChanges is the change ledger of this format: one element per changed column, oldest first, each with version, kind (added, removed, renamed, converted, refused), entity and column, plus default (added), to (renamed) or rule (converted). It tells how the latest GRS reads a document of an older version. It stays empty until GRS goes into official use.",
  "title": "GRS JSON document",
- "description": "Terms:\nGRS is GoodRelax Scheduler, which opens and edits a Schedule Document and reads and writes GRS JSON files, the format that the GRS JSON Schema defines.\nMSPDI (Microsoft Project XML Data Interchange) is the XML file format that Microsoft Project uses. GRS can also read and write MSPDI (.xml) files.\nA key inside an MSPDI object (project, calendars, tasks, resources, assignments and the parts of each MSPDI object) has the meaning and values of the MSPDI element of the same name; only grs, parentTaskUid and siblingIndex are GRS's own, and a description notes what GRS does differently.\nConcepts:\nWBS is the tree of parent and child tasks, as in MSPDI.\nTask groups are GRS's own objects that let GRS draw several tasks in one Task Group Lane. Each task names exactly one task group in grs.taskGroupId.\nAn MSPDI object keeps the values that only GRS uses under the key grs of the same MSPDI object.\nGRS counts working days using a single calendar: the calendar that project.calendarUid names.\nPassthrough: GRS keeps the MSPDI values that GRS does not use in grs.passthrough of each object, and the MSPDI elements that GRS does not turn into objects in the passthrough lists; GRS writes both back to MSPDI.\nA key that starts with # is a note that GRS keeps for itself, not an MSPDI element. No XML element name can contain #, so the key never collides with an MSPDI element. GRS never writes a key that starts with # to MSPDI. Do not add, rename, change or delete a key that starts with # or the value of the key.\nActual date-times are the authoritative source of task progress. GRS decides from the actual date-times of a task, together with resume and resumeValid, whether the task is not started, in progress, suspended, or finished. GRS recalculates percentComplete from the actual date-times when GRS opens a GRS JSON file.\nDelay Diagnosis: GRS never stores Delay Diagnosis results in a GRS JSON file, because a stored result goes out of date as soon as the Schedule Document changes.\nA key whose name ends in Px holds a length in screen pixels (CSS pixels).\nA key whose name ends in Percent holds a percentage.\nA key whose name ends in Ratio holds a scale factor, where 1 means the same size.\nThe shape of GRS JSON:\n$schema           Address of the GRS JSON Schema\ngrsJsonVersion    Version of the GRS JSON format\nwriterBuiltAt     Build time of the GRS that wrote the file\ndocumentStamp     Last change, last save and last editor\ndocumentSettings  How GRS shows the schedule on opening\nscheduleData      Schedule data\n  +- head values: scheduleDataTimeZone, sourceFormat, importedTopTaskOutlineLevel, mspdiImportCount, lastMspdiImport, highestIssuedUid\n  +- same as MSPDI: project, calendars, tasks, resources, assignments\n  +- passthrough lists: passthroughCalendars, passthroughTasks, passthroughResources, passthroughAssignments\n  +- GRS only: taskGroups, baselineTasks, highlightBoxes, commentBoxes\nchangeLogEntries  Notes on changes\nOmit a property that has no value: never write null or [].",
+ "description": "Terms:\nGRS is GoodRelax Scheduler, which opens and edits a Schedule Document and reads and writes GRS JSON files, the format that the GRS JSON Schema defines.\nMSPDI (Microsoft Project XML Data Interchange) is the XML file format that Microsoft Project uses. GRS can also read and write MSPDI (.xml) files.\nGRS maps MSPDI elements to camelCase keys unless a description specifies a different mapping. GRS uses actualStop, plannedResume and isSuspended for task progress.\nConcepts:\nWBS is the tree of parent and child tasks, as in MSPDI.\nTask groups are GRS's own objects that let GRS draw several tasks in one Task Group Lane. Each task names exactly one task group in grs.taskGroupId.\nAn MSPDI object keeps the values that only GRS uses under the key grs of the same MSPDI object.\nGRS counts working days using a single calendar: the calendar that project.calendarUid names.\nGRS keeps other MSPDI values in grs.passthrough and whole elements in passthrough lists. GRS skips original values that export rules replace or omit.\nA key that starts with # is a note that GRS keeps for GRS, not an MSPDI element. No XML element name can contain #, so the key never collides with an MSPDI element. GRS never writes a key that starts with # to MSPDI. Do not add, rename, change or delete a key that starts with # or the value of the key.\nGRS derives task progress from actualStart, actualStop, actualFinish, isSuspended and plannedResume. GRS calculates the actual to planned duration percentage for display and API queries only.\nDelay Diagnosis: GRS never stores Delay Diagnosis results in a GRS JSON file, because a stored result goes out of date as soon as the Schedule Document changes.\nA key whose name ends in Px holds a length in screen pixels (CSS pixels).\nA key whose name ends in Percent holds a percentage.\nA key whose name ends in Ratio holds a scale factor, where 1 means the same size.\nThe shape of GRS JSON:\n$schema           Address of the GRS JSON Schema\ngrsJsonVersion    Version of the GRS JSON format\nwriterBuiltAt     Build time of the GRS that wrote the file\ndocumentStamp     Last change, last save and last editor\ndocumentSettings  How GRS shows the schedule on opening\nscheduleData      Schedule data\n  +- head values: scheduleDataTimeZone, sourceFormat, importedTopTaskOutlineLevel, mspdiImportCount, lastMspdiImport, highestIssuedUid\n  +- same as MSPDI: project, calendars, tasks, resources, assignments\n  +- passthrough lists: passthroughCalendars, passthroughTasks, passthroughResources, passthroughAssignments\n  +- GRS only: taskGroups, baselineTasks, highlightBoxes, commentBoxes\nchangeLogEntries  Notes on changes\nOmit a property that has no value: never write null or [].",
  "x-grsChanges": [
   {
    "grsJsonVersion": "2026-11-29T06:07:34Z",
@@ -43,6 +43,55 @@
    "entity": "Task",
    "column": "finishSlopeCalendarDays",
    "rule": "IMPS-2121"
+  },
+  {
+   "grsJsonVersion": "2.0.0",
+   "kind": "renamed",
+   "entity": "Task",
+   "column": "stop",
+   "to": "actualStop"
+  },
+  {
+   "grsJsonVersion": "2.0.0",
+   "kind": "renamed",
+   "entity": "Task",
+   "column": "resume",
+   "to": "plannedResume"
+  },
+  {
+   "grsJsonVersion": "2.0.0",
+   "kind": "converted",
+   "entity": "Task",
+   "column": "resumeValid",
+   "rule": "IMPS-2290"
+  },
+  {
+   "grsJsonVersion": "2.0.0",
+   "kind": "converted",
+   "entity": "Task",
+   "column": "percentComplete",
+   "rule": "IMPS-2290"
+  },
+  {
+   "grsJsonVersion": "2.0.0",
+   "kind": "converted",
+   "entity": "documentSettings",
+   "column": "scheduleCanvasElements",
+   "rule": "IMPS-2291"
+  },
+  {
+   "grsJsonVersion": "2.0.0",
+   "kind": "converted",
+   "entity": "documentSettings",
+   "column": "tableWindows",
+   "rule": "IMPS-2291"
+  },
+  {
+   "grsJsonVersion": "2.1.0",
+   "kind": "converted",
+   "entity": "Task",
+   "column": "grs",
+   "rule": "IMPS-2199"
   }
  ],
  "type": "object",
@@ -491,7 +540,7 @@
        "type": "boolean",
        "default": false
       },
-      "isPercentCompleteLabelVisible": {
+      "isActualToPlannedDurationLabelVisible": {
        "type": "boolean",
        "default": false
       },
@@ -555,7 +604,7 @@
              "column": {
               "enum": [
                "progressStatus",
-               "percentComplete",
+               "actualToPlannedDurationPercent",
                "taskType",
                "taskName",
                "resourceNames",
@@ -577,7 +626,7 @@
             "column": {
              "enum": [
               "progressStatus",
-              "percentComplete",
+              "actualToPlannedDurationPercent",
               "taskType",
               "taskName",
               "resourceNames",
@@ -609,7 +658,7 @@
             "properties": {
              "column": {
               "enum": [
-               "percentComplete",
+               "actualToPlannedDurationPercent",
                "taskType",
                "taskName",
                "resourceNames",
@@ -627,7 +676,7 @@
            "properties": {
             "column": {
              "enum": [
-              "percentComplete",
+              "actualToPlannedDurationPercent",
               "taskType",
               "taskName",
               "resourceNames",
@@ -874,7 +923,7 @@
      }
     },
     "baselineTasks": {
-     "description": "The baseline, a saved copy of earlier task date-times. Baseline tasks hold no shape: each Baseline Outline takes the shape of the current task with the same uid.",
+     "description": "GRS maps baseline dates to Baseline number 0 of each matching task in MSPDI. GRS asks before replacing the baseline. Each Baseline Outline uses the shape of the current task with the same uid.",
      "type": "array",
      "minItems": 1,
      "items": {
@@ -976,7 +1025,7 @@
      "$ref": "#/$defs/Time"
     },
     "defaultFinishTime": {
-     "description": "GRS gives defaultFinishTime as the time of day to a finish-side date-time that GRS sets by the day (the finish of a Task or a BaselineTask, actualFinish, stop, deadline, statusDate) and to the start, actualStart, resume and finish of a milestone, and uses 17:00:00 when the key is absent. When defaultFinishTime is 00:00:00, 00:00:00 means 24:00, the end of the day: write a finish-side date-time and the start, actualStart, resume and finish of a milestone on day D as 00:00:00 of the day after D, and GRS reads the date-time as the end of day D.",
+     "description": "GRS uses defaultFinishTime (default 17:00:00) for day-only values of Task.finish, BaselineTask.finish, actualFinish, actualStop, deadline and statusDate. For milestones the rule also covers start, actualStart and plannedResume. When defaultFinishTime is 00:00:00, GRS writes the end of day D as 00:00:00 on the next day and reads the instant as the end of D.",
      "$ref": "#/$defs/Time"
     },
     "minutesPerDay": {
@@ -1197,7 +1246,7 @@
   },
   "Task": {
    "type": "object",
-   "description": "GRS decides the progress status by the following checks in order, and the first match wins: no actualStart, not started; actualFinish present, finished; resumeValid false, suspended with no resume date-time; resume present, suspended with a resume date-time; otherwise in progress.",
+   "description": "A task without actual dates has not started. A finished task has actualStart and actualFinish only among the five progress keys. An unfinished task with actualStart also has actualStop. Only suspended tasks have isSuspended set to true and may have plannedResume. GRS rejects inconsistent combinations.",
    "properties": {
     "uid": {
      "$ref": "#/$defs/Uid"
@@ -1214,35 +1263,32 @@
      "description": "A milestone has the same start and finish.",
      "$ref": "#/$defs/DateTime"
     },
-    "stop": {
-     "description": "GRS removes stop when GRS finishes the task; actualFinish then holds the end.",
+    "actualStop": {
+     "description": "actualStop marks the last instant of actual work on an unfinished task. On MSPDI export, GRS writes actualStop to the MSPDI Stop element for tasks in progress or suspended.",
      "$ref": "#/$defs/DateTime"
     },
-    "resume": {
+    "plannedResume": {
+     "description": "Only a suspended task with a known Planned Resume date has plannedResume. On MSPDI export, GRS omits the MSPDI Resume element.",
      "$ref": "#/$defs/DateTime"
     },
-    "resumeValid": {
-     "description": "Only a written false marks a suspension with no resume date-time. GRS writes true with each resume date-time.",
-     "type": "boolean"
+    "isSuspended": {
+     "description": "Only suspended tasks carry isSuspended. On MSPDI export, GRS omits the MSPDI Resume and ResumeValid elements.",
+     "type": "boolean",
+     "const": true
     },
     "milestone": {
      "type": "boolean",
      "default": false
     },
-    "percentComplete": {
-     "description": "Actual working time (actualStart to actualFinish or stop) over planned working time, times 100, rounded, uncapped. Without planned working time, the value is 100 after actualFinish, else 0. A task with actualStart and neither actualFinish nor stop counts 0 actual working time.",
-     "type": "integer",
-     "minimum": 0
-    },
     "actualStart": {
      "$ref": "#/$defs/DateTime"
     },
     "actualFinish": {
-     "description": "A percentComplete of 100 does not mean finished.",
+     "description": "Only finished tasks have actualFinish. A task reaches completion only when actualStart and actualFinish have values.",
      "$ref": "#/$defs/DateTime"
     },
     "calendarUid": {
-     "description": "GRS keeps the value only to write the value back to MSPDI.",
+     "description": "GRS records the incoming task calendar UID and uses the project calendar UID for export.",
      "$ref": "#/$defs/Uid"
     },
     "deadline": {
@@ -1256,7 +1302,7 @@
     "hyperlinkAddress": {
      "type": "string",
      "minLength": 1,
-     "maxLength": 512
+     "maxLength": 2048
     },
     "notes": {
      "type": "string",
@@ -1284,6 +1330,12 @@
        "type": "integer",
        "minimum": 0
       },
+      "aiUsageNote": {
+       "description": "AI Usage Note for a task or milestone. Use one string for estimated and actual AI usage and charges. GRS keeps line breaks. Omit the key when the note is empty. GRS stores the text without calculations. Example: 'Estimate: 5% of the weekly limit. Actual: 7% of the weekly limit, 340,000 tokens, USD 1.20.'",
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 1024
+      },
       "style": {
        "$ref": "#/$defs/TaskStyle"
       },
@@ -1295,7 +1347,7 @@
        "$ref": "#/$defs/ImportOrigin"
       },
       "passthrough": {
-       "description": "The MSPDI values of the task that GRS does not use, keyed by element name as in Passthrough; GRS keeps the values to write the values back to MSPDI. A key that starts with # is a note that GRS keeps for itself, not an MSPDI element. No XML element name can contain #, so the key never collides with an MSPDI element. GRS never writes a key that starts with # to MSPDI. Do not add, rename, change or delete a key that starts with # or the value of the key.",
+       "description": "GRS keeps task values by MSPDI element name under the Passthrough rules. Export rules take precedence over original values.",
        "$ref": "#/$defs/Passthrough"
       }
      },
@@ -1362,6 +1414,50 @@
          }
         }
        }
+      }
+     }
+    },
+    {
+     "if": {
+      "required": [
+       "actualStart"
+      ]
+     },
+     "then": {
+      "if": {
+       "required": [
+        "actualFinish"
+       ]
+      },
+      "then": {
+       "properties": {
+        "actualStop": false,
+        "isSuspended": false,
+        "plannedResume": false
+       }
+      },
+      "else": {
+       "required": [
+        "actualStop"
+       ],
+       "if": {
+        "required": [
+         "plannedResume"
+        ]
+       },
+       "then": {
+        "required": [
+         "isSuspended"
+        ]
+       }
+      }
+     },
+     "else": {
+      "properties": {
+       "actualStop": false,
+       "isSuspended": false,
+       "plannedResume": false,
+       "actualFinish": false
       }
      }
     }
@@ -1578,7 +1674,7 @@
     "hyperlinkAddress": {
      "type": "string",
      "minLength": 1,
-     "maxLength": 512
+     "maxLength": 2048
     },
     "hyperlink": {
      "description": "The title of the task group link, not the address.",
@@ -1712,7 +1808,7 @@
     "hyperlinkAddress": {
      "type": "string",
      "minLength": 1,
-     "maxLength": 512
+     "maxLength": 2048
     },
     "hyperlink": {
      "description": "The title of the Comment Box link, not the address.",
@@ -2073,7 +2169,7 @@
    ]
   },
   "Passthrough": {
-   "description": "The MSPDI child elements of one entity that GRS does not use, keyed by element name. GRS writes the child elements back to MSPDI. Under Project, the keys Calendars, Tasks, Resources and Assignments hold only the children of the MSPDI lists of the same names that are not rows; GRS holds the rows (Calendar, Task, Resource, Assignment) as GRS objects. A key that starts with # is a note that GRS keeps for itself, not an MSPDI element. No XML element name can contain #, so the key never collides with an MSPDI element. GRS never writes a key that starts with # to MSPDI. Do not add, rename, change or delete a key that starts with # or the value of the key. For example, under Task, the key #ImportedOutlineNumber holds the OutlineNumber that GRS read from MSPDI. When writing MSPDI, GRS keeps the WBS and WBSLevel that GRS read for a task whose parent and level in the task tree match #ImportedOutlineNumber. GRS rebuilds WBS and WBSLevel for every other task that has #ImportedOutlineNumber, for each descendant of a task with a rebuilt WBS, and for a task whose kept WBS would repeat a rebuilt WBS.",
+   "description": "GRS keeps MSPDI child elements by name and restores only values that the export rules preserve. GRS omits keys starting with # from MSPDI. People and AI agents must preserve such keys and values. Under Project, Calendars, Tasks, Resources and Assignments hold only children outside the rows. GRS stores the rows as objects. GRS uses #ImportedOutlineNumber to detect changes of parent or level and rebuilds WBS and WBSLevel for affected tasks, descendants and duplicate codes.",
    "type": "object",
    "minProperties": 1,
    "additionalProperties": {
@@ -2405,11 +2501,11 @@
      ]
     },
     "column": {
-     "description": "The same name means the same content in every table. Search Window, task table: \"progressStatus\", \"percentComplete\", \"taskType\", \"taskName\", \"resourceNames\", \"start\", \"finish\", \"actualStart\", \"actualFinish\", \"taskGroupPath\" (the path from the top level). Search Window, Comment Box table: \"text\", \"taskGroupName\" (the task group of the Leader Target), \"leaderTargetDay\" (the day of the Leader Target).",
+     "description": "A column name identifies the same content across tables. The task search table and the Delay Diagnosis report use actualToPlannedDurationPercent for filtering and sorting the calculated percentage. taskGroupPath starts at the top level. taskGroupName and leaderTargetDay identify the Leader Target of a Comment Box.",
      "type": "string",
      "enum": [
       "progressStatus",
-      "percentComplete",
+      "actualToPlannedDurationPercent",
       "taskType",
       "taskName",
       "resourceNames",

@@ -3,6 +3,7 @@
 // @component DocumentCodec, layer Adapter (table T-062)
 // @purity    pure
 
+import { codePointCountOf } from '../../entity/document-model/document/document'
 import { isObject } from './mspdi-codec'
 
 export interface JsonFault {
@@ -284,21 +285,18 @@ const SCHEMA_DEFS: Readonly<Record<string, SchemaNode>> = {
       finish: {
         ref: 'DateTime',
       },
-      stop: {
+      actualStop: {
         ref: 'DateTime',
       },
-      resume: {
+      plannedResume: {
         ref: 'DateTime',
       },
-      resumeValid: {
+      isSuspended: {
         type: ['boolean'],
+        enum: [true],
       },
       milestone: {
         type: ['boolean'],
-      },
-      percentComplete: {
-        type: ['integer'],
-        minimum: 0,
       },
       actualStart: {
         ref: 'DateTime',
@@ -320,7 +318,7 @@ const SCHEMA_DEFS: Readonly<Record<string, SchemaNode>> = {
       hyperlinkAddress: {
         type: ['string'],
         minLength: 1,
-        maxLength: 512,
+        maxLength: 2048,
       },
       notes: {
         type: ['string'],
@@ -346,6 +344,11 @@ const SCHEMA_DEFS: Readonly<Record<string, SchemaNode>> = {
           finishSlopeElapsedMinutes: {
             type: ['integer'],
             minimum: 0,
+          },
+          aiUsageNote: {
+            type: ['string'],
+            minLength: 1,
+            maxLength: 1024,
           },
           style: {
             ref: 'TaskStyle',
@@ -408,6 +411,54 @@ const SCHEMA_DEFS: Readonly<Record<string, SchemaNode>> = {
                   },
                 },
               },
+            },
+          },
+        },
+      },
+      {
+        if: {
+          required: ['actualStart'],
+        },
+        then: {
+          if: {
+            required: ['actualFinish'],
+          },
+          then: {
+            properties: {
+              actualStop: {
+                refused: true,
+              },
+              isSuspended: {
+                refused: true,
+              },
+              plannedResume: {
+                refused: true,
+              },
+            },
+          },
+          else: {
+            required: ['actualStop'],
+            if: {
+              required: ['plannedResume'],
+            },
+            then: {
+              required: ['isSuspended'],
+            },
+          },
+        },
+        else: {
+          properties: {
+            actualStop: {
+              refused: true,
+            },
+            isSuspended: {
+              refused: true,
+            },
+            plannedResume: {
+              refused: true,
+            },
+            actualFinish: {
+              refused: true,
             },
           },
         },
@@ -561,7 +612,7 @@ const SCHEMA_DEFS: Readonly<Record<string, SchemaNode>> = {
       hyperlinkAddress: {
         type: ['string'],
         minLength: 1,
-        maxLength: 512,
+        maxLength: 2048,
       },
       hyperlink: {
         type: ['string'],
@@ -663,7 +714,7 @@ const SCHEMA_DEFS: Readonly<Record<string, SchemaNode>> = {
       hyperlinkAddress: {
         type: ['string'],
         minLength: 1,
-        maxLength: 512,
+        maxLength: 2048,
       },
       hyperlink: {
         type: ['string'],
@@ -1217,7 +1268,7 @@ const SCHEMA_DEFS: Readonly<Record<string, SchemaNode>> = {
       },
       column: {
         type: ['string'],
-        enum: ['progressStatus', 'percentComplete', 'taskType', 'taskName', 'resourceNames', 'start', 'finish', 'actualStart', 'actualFinish', 'taskGroupPath', 'text', 'taskGroupName', 'leaderTargetDay', 'diagnosisStatus', 'planDates', 'actualDates', 'estimatedFinish', 'diagnosisReason', 'resourceSelectionStatus', 'resourceName', 'assignedTaskCount', 'assignedTaskNames'],
+        enum: ['progressStatus', 'actualToPlannedDurationPercent', 'taskType', 'taskName', 'resourceNames', 'start', 'finish', 'actualStart', 'actualFinish', 'taskGroupPath', 'text', 'taskGroupName', 'leaderTargetDay', 'diagnosisStatus', 'planDates', 'actualDates', 'estimatedFinish', 'diagnosisReason', 'resourceSelectionStatus', 'resourceName', 'assignedTaskCount', 'assignedTaskNames'],
       },
       hiddenValues: {
         type: ['array'],
@@ -1287,7 +1338,7 @@ const SCHEMA_DEFS: Readonly<Record<string, SchemaNode>> = {
     properties: {
       column: {
         type: ['string'],
-        enum: ['progressStatus', 'percentComplete', 'taskType', 'taskName', 'resourceNames', 'start', 'finish', 'actualStart', 'actualFinish', 'taskGroupPath', 'text', 'taskGroupName', 'leaderTargetDay', 'diagnosisStatus', 'planDates', 'actualDates', 'estimatedFinish', 'diagnosisReason', 'resourceSelectionStatus', 'resourceName', 'assignedTaskCount', 'assignedTaskNames'],
+        enum: ['progressStatus', 'actualToPlannedDurationPercent', 'taskType', 'taskName', 'resourceNames', 'start', 'finish', 'actualStart', 'actualFinish', 'taskGroupPath', 'text', 'taskGroupName', 'leaderTargetDay', 'diagnosisStatus', 'planDates', 'actualDates', 'estimatedFinish', 'diagnosisReason', 'resourceSelectionStatus', 'resourceName', 'assignedTaskCount', 'assignedTaskNames'],
       },
       direction: {
         type: ['string'],
@@ -1370,7 +1421,7 @@ const SCHEMA_DEFS: Readonly<Record<string, SchemaNode>> = {
       },
       column: {
         type: ['string'],
-        enum: ['progressStatus', 'percentComplete', 'taskType', 'taskName', 'resourceNames', 'start', 'finish', 'actualStart', 'actualFinish', 'taskGroupPath', 'text', 'taskGroupName', 'leaderTargetDay', 'diagnosisStatus', 'planDates', 'actualDates', 'estimatedFinish', 'diagnosisReason', 'resourceSelectionStatus', 'resourceName', 'assignedTaskCount', 'assignedTaskNames'],
+        enum: ['progressStatus', 'actualToPlannedDurationPercent', 'taskType', 'taskName', 'resourceNames', 'start', 'finish', 'actualStart', 'actualFinish', 'taskGroupPath', 'text', 'taskGroupName', 'leaderTargetDay', 'diagnosisStatus', 'planDates', 'actualDates', 'estimatedFinish', 'diagnosisReason', 'resourceSelectionStatus', 'resourceName', 'assignedTaskCount', 'assignedTaskNames'],
       },
       hiddenValues: {
         type: ['array'],
@@ -1778,7 +1829,7 @@ const GRS_DOCUMENT_SCHEMA: SchemaNode = {
             isAssigneeLabelVisible: {
               type: ['boolean'],
             },
-            isPercentCompleteLabelVisible: {
+            isActualToPlannedDurationLabelVisible: {
               type: ['boolean'],
             },
             isProgressStatusMarkVisible: {
@@ -1825,7 +1876,7 @@ const GRS_DOCUMENT_SCHEMA: SchemaNode = {
                       items: {
                         properties: {
                           column: {
-                            enum: ['progressStatus', 'percentComplete', 'taskType', 'taskName', 'resourceNames', 'start', 'finish', 'actualStart', 'actualFinish', 'taskGroupPath', 'text', 'taskGroupName', 'leaderTargetDay'],
+                            enum: ['progressStatus', 'actualToPlannedDurationPercent', 'taskType', 'taskName', 'resourceNames', 'start', 'finish', 'actualStart', 'actualFinish', 'taskGroupPath', 'text', 'taskGroupName', 'leaderTargetDay'],
                           },
                         },
                       },
@@ -1833,7 +1884,7 @@ const GRS_DOCUMENT_SCHEMA: SchemaNode = {
                     columnSort: {
                       properties: {
                         column: {
-                          enum: ['progressStatus', 'percentComplete', 'taskType', 'taskName', 'resourceNames', 'start', 'finish', 'actualStart', 'actualFinish', 'taskGroupPath', 'text', 'taskGroupName', 'leaderTargetDay'],
+                          enum: ['progressStatus', 'actualToPlannedDurationPercent', 'taskType', 'taskName', 'resourceNames', 'start', 'finish', 'actualStart', 'actualFinish', 'taskGroupPath', 'text', 'taskGroupName', 'leaderTargetDay'],
                         },
                       },
                     },
@@ -1852,7 +1903,7 @@ const GRS_DOCUMENT_SCHEMA: SchemaNode = {
                       items: {
                         properties: {
                           column: {
-                            enum: ['percentComplete', 'taskType', 'taskName', 'resourceNames', 'diagnosisStatus', 'planDates', 'actualDates', 'estimatedFinish', 'diagnosisReason'],
+                            enum: ['actualToPlannedDurationPercent', 'taskType', 'taskName', 'resourceNames', 'diagnosisStatus', 'planDates', 'actualDates', 'estimatedFinish', 'diagnosisReason'],
                           },
                         },
                       },
@@ -1860,7 +1911,7 @@ const GRS_DOCUMENT_SCHEMA: SchemaNode = {
                     columnSort: {
                       properties: {
                         column: {
-                          enum: ['percentComplete', 'taskType', 'taskName', 'resourceNames', 'diagnosisStatus', 'planDates', 'actualDates', 'estimatedFinish', 'diagnosisReason'],
+                          enum: ['actualToPlannedDurationPercent', 'taskType', 'taskName', 'resourceNames', 'diagnosisStatus', 'planDates', 'actualDates', 'estimatedFinish', 'diagnosisReason'],
                         },
                       },
                     },
@@ -2151,6 +2202,16 @@ const SHAPE_OF_COMMAND_KIND: Readonly<Record<string, SchemaNode>> = {
       },
     ],
   },
+  setStatusDateToNow: {
+    type: ['object'],
+    required: ['type'],
+    closed: true,
+    properties: {
+      type: {
+        enum: ['setStatusDateToNow'],
+      },
+    },
+  },
   setScheduleDataTimeZone: {
     type: ['object'],
     required: ['type', 'scheduleDataTimeZone'],
@@ -2291,6 +2352,21 @@ const SHAPE_OF_COMMAND_KIND: Readonly<Record<string, SchemaNode>> = {
           notes: {
             type: ['string'],
           },
+          grs: {
+            type: ['object'],
+            closed: true,
+            properties: {
+              aiUsageNote: {
+                type: ['string'],
+              },
+              startSlopeElapsedMinutes: {
+                type: ['integer'],
+              },
+              finishSlopeElapsedMinutes: {
+                type: ['integer'],
+              },
+            },
+          },
           start: {
             type: ['string'],
           },
@@ -2309,24 +2385,12 @@ const SHAPE_OF_COMMAND_KIND: Readonly<Record<string, SchemaNode>> = {
           hyperlink: {
             type: ['string'],
           },
-          grs: {
-            type: ['object'],
-            closed: true,
-            properties: {
-              startSlopeElapsedMinutes: {
-                type: ['integer'],
-              },
-              finishSlopeElapsedMinutes: {
-                type: ['integer'],
-              },
-            },
-          },
         },
       },
       clear: {
         type: ['array'],
         items: {
-          enum: ['/name', '/notes', '/deadline', '/parentTaskUid', '/hyperlinkAddress', '/hyperlink', '/grs/startSlopeElapsedMinutes', '/grs/finishSlopeElapsedMinutes'],
+          enum: ['/name', '/notes', '/grs/aiUsageNote', '/deadline', '/parentTaskUid', '/hyperlinkAddress', '/hyperlink', '/grs/startSlopeElapsedMinutes', '/grs/finishSlopeElapsedMinutes'],
         },
       },
     },
@@ -2338,6 +2402,41 @@ const SHAPE_OF_COMMAND_KIND: Readonly<Record<string, SchemaNode>> = {
         required: ['clear'],
       },
     ],
+  },
+  editTaskNotes: {
+    type: ['object'],
+    required: ['type', 'taskUid'],
+    closed: true,
+    properties: {
+      type: {
+        enum: ['editTaskNotes'],
+      },
+      taskUid: {
+        type: ['integer'],
+      },
+      prependedText: {
+        type: ['string'],
+      },
+      appendedText: {
+        type: ['string'],
+      },
+      replacements: {
+        type: ['array'],
+        items: {
+          type: ['object'],
+          required: ['oldText', 'newText'],
+          closed: true,
+          properties: {
+            oldText: {
+              type: ['string'],
+            },
+            newText: {
+              type: ['string'],
+            },
+          },
+        },
+      },
+    },
   },
   setTaskProgressStatus: {
     type: ['object'],
@@ -2356,81 +2455,14 @@ const SHAPE_OF_COMMAND_KIND: Readonly<Record<string, SchemaNode>> = {
       actualStart: {
         type: ['string'],
       },
-      stop: {
+      actualStop: {
         type: ['string'],
       },
-      resume: {
+      plannedResume: {
         type: ['string'],
       },
       actualFinish: {
         type: ['string'],
-      },
-    },
-  },
-  beginTaskActual: {
-    type: ['object'],
-    required: ['type', 'taskUid', 'grabbedPoint', 'releasedPlace', 'snapMinutes'],
-    closed: true,
-    properties: {
-      type: {
-        enum: ['beginTaskActual'],
-      },
-      taskUid: {
-        type: ['integer'],
-      },
-      grabbedPoint: {
-        enum: ['barDummyStart', 'barDummyFinish', 'milestoneDummy', 'arrowDummyStart', 'arrowDummyFinish'],
-      },
-      releasedPlace: {
-        type: ['object'],
-        required: ['start', 'finish'],
-        closed: true,
-        properties: {
-          start: {
-            type: ['string'],
-          },
-          finish: {
-            type: ['string'],
-          },
-        },
-      },
-      snapMinutes: {
-        type: ['integer'],
-      },
-    },
-  },
-  cycleTaskProgressStatus: {
-    type: ['object'],
-    required: ['type', 'taskUid'],
-    closed: true,
-    properties: {
-      type: {
-        enum: ['cycleTaskProgressStatus'],
-      },
-      taskUid: {
-        type: ['integer'],
-      },
-      removedActual: {
-        type: ['object'],
-        required: [],
-        closed: true,
-        properties: {
-          actualStart: {
-            type: ['string'],
-          },
-          actualFinish: {
-            type: ['string'],
-          },
-          stop: {
-            type: ['string'],
-          },
-          passthroughActualDuration: {
-            type: ['string'],
-          },
-        },
-      },
-      snapMinutes: {
-        type: ['integer'],
       },
     },
   },
@@ -3974,7 +4006,7 @@ const SHAPE_OF_COMMAND_KIND: Readonly<Record<string, SchemaNode>> = {
               isAssigneeLabelVisible: {
                 type: ['boolean'],
               },
-              isPercentCompleteLabelVisible: {
+              isActualToPlannedDurationLabelVisible: {
                 type: ['boolean'],
               },
               isProgressStatusMarkVisible: {
@@ -4063,7 +4095,7 @@ const SHAPE_OF_COMMAND_KIND: Readonly<Record<string, SchemaNode>> = {
                     },
                     column: {
                       type: ['string'],
-                      enum: ['progressStatus', 'percentComplete', 'taskType', 'taskName', 'resourceNames', 'start', 'finish', 'actualStart', 'actualFinish', 'taskGroupPath', 'text', 'taskGroupName', 'leaderTargetDay', 'diagnosisStatus', 'planDates', 'actualDates', 'estimatedFinish', 'diagnosisReason', 'resourceSelectionStatus', 'resourceName', 'assignedTaskCount', 'assignedTaskNames'],
+                      enum: ['progressStatus', 'actualToPlannedDurationPercent', 'taskType', 'taskName', 'resourceNames', 'start', 'finish', 'actualStart', 'actualFinish', 'taskGroupPath', 'text', 'taskGroupName', 'leaderTargetDay', 'diagnosisStatus', 'planDates', 'actualDates', 'estimatedFinish', 'diagnosisReason', 'resourceSelectionStatus', 'resourceName', 'assignedTaskCount', 'assignedTaskNames'],
                     },
                     hiddenValues: {
                       type: ['array'],
@@ -4090,7 +4122,7 @@ const SHAPE_OF_COMMAND_KIND: Readonly<Record<string, SchemaNode>> = {
                 properties: {
                   column: {
                     type: ['string'],
-                    enum: ['progressStatus', 'percentComplete', 'taskType', 'taskName', 'resourceNames', 'start', 'finish', 'actualStart', 'actualFinish', 'taskGroupPath', 'text', 'taskGroupName', 'leaderTargetDay', 'diagnosisStatus', 'planDates', 'actualDates', 'estimatedFinish', 'diagnosisReason', 'resourceSelectionStatus', 'resourceName', 'assignedTaskCount', 'assignedTaskNames'],
+                    enum: ['progressStatus', 'actualToPlannedDurationPercent', 'taskType', 'taskName', 'resourceNames', 'start', 'finish', 'actualStart', 'actualFinish', 'taskGroupPath', 'text', 'taskGroupName', 'leaderTargetDay', 'diagnosisStatus', 'planDates', 'actualDates', 'estimatedFinish', 'diagnosisReason', 'resourceSelectionStatus', 'resourceName', 'assignedTaskCount', 'assignedTaskNames'],
                   },
                   direction: {
                     type: ['string'],
@@ -4153,7 +4185,7 @@ const SHAPE_OF_COMMAND_KIND: Readonly<Record<string, SchemaNode>> = {
                     },
                     column: {
                       type: ['string'],
-                      enum: ['progressStatus', 'percentComplete', 'taskType', 'taskName', 'resourceNames', 'start', 'finish', 'actualStart', 'actualFinish', 'taskGroupPath', 'text', 'taskGroupName', 'leaderTargetDay', 'diagnosisStatus', 'planDates', 'actualDates', 'estimatedFinish', 'diagnosisReason', 'resourceSelectionStatus', 'resourceName', 'assignedTaskCount', 'assignedTaskNames'],
+                      enum: ['progressStatus', 'actualToPlannedDurationPercent', 'taskType', 'taskName', 'resourceNames', 'start', 'finish', 'actualStart', 'actualFinish', 'taskGroupPath', 'text', 'taskGroupName', 'leaderTargetDay', 'diagnosisStatus', 'planDates', 'actualDates', 'estimatedFinish', 'diagnosisReason', 'resourceSelectionStatus', 'resourceName', 'assignedTaskCount', 'assignedTaskNames'],
                     },
                     hiddenValues: {
                       type: ['array'],
@@ -4180,7 +4212,7 @@ const SHAPE_OF_COMMAND_KIND: Readonly<Record<string, SchemaNode>> = {
                 properties: {
                   column: {
                     type: ['string'],
-                    enum: ['progressStatus', 'percentComplete', 'taskType', 'taskName', 'resourceNames', 'start', 'finish', 'actualStart', 'actualFinish', 'taskGroupPath', 'text', 'taskGroupName', 'leaderTargetDay', 'diagnosisStatus', 'planDates', 'actualDates', 'estimatedFinish', 'diagnosisReason', 'resourceSelectionStatus', 'resourceName', 'assignedTaskCount', 'assignedTaskNames'],
+                    enum: ['progressStatus', 'actualToPlannedDurationPercent', 'taskType', 'taskName', 'resourceNames', 'start', 'finish', 'actualStart', 'actualFinish', 'taskGroupPath', 'text', 'taskGroupName', 'leaderTargetDay', 'diagnosisStatus', 'planDates', 'actualDates', 'estimatedFinish', 'diagnosisReason', 'resourceSelectionStatus', 'resourceName', 'assignedTaskCount', 'assignedTaskNames'],
                   },
                   direction: {
                     type: ['string'],
@@ -4246,7 +4278,7 @@ const SHAPE_OF_COMMAND_KIND: Readonly<Record<string, SchemaNode>> = {
                     },
                     column: {
                       type: ['string'],
-                      enum: ['progressStatus', 'percentComplete', 'taskType', 'taskName', 'resourceNames', 'start', 'finish', 'actualStart', 'actualFinish', 'taskGroupPath', 'text', 'taskGroupName', 'leaderTargetDay', 'diagnosisStatus', 'planDates', 'actualDates', 'estimatedFinish', 'diagnosisReason', 'resourceSelectionStatus', 'resourceName', 'assignedTaskCount', 'assignedTaskNames'],
+                      enum: ['progressStatus', 'actualToPlannedDurationPercent', 'taskType', 'taskName', 'resourceNames', 'start', 'finish', 'actualStart', 'actualFinish', 'taskGroupPath', 'text', 'taskGroupName', 'leaderTargetDay', 'diagnosisStatus', 'planDates', 'actualDates', 'estimatedFinish', 'diagnosisReason', 'resourceSelectionStatus', 'resourceName', 'assignedTaskCount', 'assignedTaskNames'],
                     },
                     hiddenValues: {
                       type: ['array'],
@@ -4273,7 +4305,7 @@ const SHAPE_OF_COMMAND_KIND: Readonly<Record<string, SchemaNode>> = {
                 properties: {
                   column: {
                     type: ['string'],
-                    enum: ['progressStatus', 'percentComplete', 'taskType', 'taskName', 'resourceNames', 'start', 'finish', 'actualStart', 'actualFinish', 'taskGroupPath', 'text', 'taskGroupName', 'leaderTargetDay', 'diagnosisStatus', 'planDates', 'actualDates', 'estimatedFinish', 'diagnosisReason', 'resourceSelectionStatus', 'resourceName', 'assignedTaskCount', 'assignedTaskNames'],
+                    enum: ['progressStatus', 'actualToPlannedDurationPercent', 'taskType', 'taskName', 'resourceNames', 'start', 'finish', 'actualStart', 'actualFinish', 'taskGroupPath', 'text', 'taskGroupName', 'leaderTargetDay', 'diagnosisStatus', 'planDates', 'actualDates', 'estimatedFinish', 'diagnosisReason', 'resourceSelectionStatus', 'resourceName', 'assignedTaskCount', 'assignedTaskNames'],
                   },
                   direction: {
                     type: ['string'],
@@ -4399,6 +4431,8 @@ const NOT_A_KEY_THIS_SHAPE_CARRIES = 'is not a key this shape carries'
 
 const A_KEY_THIS_SHAPE_LACKS = 'is missing'
 
+const LONGER_THAN_ALLOWED = 'is longer than the '
+
 /** @purity pure */
 export function jsonFault(at: string, what: string): JsonFault {
   return { at, what }
@@ -4407,6 +4441,12 @@ export function jsonFault(at: string, what: string): JsonFault {
 /** @purity pure */
 export function isUnknownKeyFault(one: JsonFault): boolean {
   return one.what === NOT_A_KEY_THIS_SHAPE_CARRIES
+}
+
+// Spec: IMPS-2012
+/** @purity pure */
+export function isOverLongFault(one: JsonFault): boolean {
+  return one.what.startsWith(LONGER_THAN_ALLOWED)
 }
 
 /** @purity pure */
@@ -4452,13 +4492,12 @@ function jsonTypeOf(value: unknown): string {
   return typeof value
 }
 
-// Spec: IMPS-1318
+// Spec: IMPS-1318, IMPS-2221
 /** @purity pure */
 function stringFaults(value: string, node: SchemaNode, at: string, out: JsonFault[]): void {
-  // Trap: count code points, as JSON Schema maxLength does; value.length counts UTF-16 units.
-  const length = [...value].length
+  const length = codePointCountOf(value)
   if (node.maxLength !== undefined && length > node.maxLength) {
-    out.push(jsonFault(at, `is longer than the ${node.maxLength} characters allowed`))
+    out.push(jsonFault(at, `${LONGER_THAN_ALLOWED}${node.maxLength} characters allowed`))
   }
   if (node.minLength !== undefined && length < node.minLength) {
     out.push(jsonFault(at, `is shorter than the ${node.minLength} characters allowed`))

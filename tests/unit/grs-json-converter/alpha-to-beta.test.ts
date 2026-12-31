@@ -799,6 +799,21 @@ describe('DFC-4029: files the alpha GRS opened convert to files the beta GRS ope
     expect(joined(notes)).toContain('project.calendarUid named calendar 99')
   })
 
+  // Spec: IMPS-764
+  it('R9: a week day without a day type is kept whole in the calendar, its working times and its carried elements too', () => {
+    const doc = twoTasks()
+    doc.schedule.calendars[0].weekDays.push({
+      ordinal: 7, dayType: null, dayWorking: true, carry: { Kept: 'x' }, carryElements: [],
+      workingTimes: [{ ordinal: 1, fromTime: '13:00:00', toTime: '17:00:00' }, { ordinal: 0, fromTime: '08:00:00', toTime: null }],
+    }, { ordinal: 8, dayType: 0, dayWorking: false, workingTimes: [], carry: {}, carryElements: [] })
+    const { beta, notes } = convert(doc)
+    expect(beta.scheduleData.calendars[0].grs.passthrough.WeekDays).toEqual({ WeekDay: [
+      { DayWorking: '1', Kept: 'x', WorkingTimes: { WorkingTime: [{ FromTime: '08:00:00' }, { FromTime: '13:00:00', ToTime: '17:00:00' }] } },
+      { DayType: '0', DayWorking: '0' },
+    ] })
+    expect(joined(notes)).toContain('A week day without a day type is kept whole')
+  })
+
   it('IV-7: a document without a calendar gets the built-in Monday-to-Friday calendar the alpha GRS used', () => {
     const doc = twoTasks()
     doc.schedule.calendars = []
@@ -1006,6 +1021,54 @@ describe('DFC-4029: files the alpha GRS opened convert to files the beta GRS ope
       expect(dayOnFinishSide(milestone.resume)).toBe('2026-12-03')
     })
 
+    // Spec: IV-10, IV-21
+    it('keeps a baseline finish on its day when its start is later than the default finish time', () => {
+      const doc = baseDocument()
+      doc.schedule.project.defaultFinishTime = '17:00:00'
+      doc.schedule.baselineTasks = [
+        { uid: 1, start: '2026-12-03T18:00:00', finish: '2026-12-03', milestone: false },
+      ]
+      expect(convert(doc).beta.scheduleData.baselineTasks).toMatchObject([
+        { uid: 1, start: '2026-12-03T18:00:00', finish: '2026-12-04T00:00:00' },
+      ])
+    })
+
+    // Spec: IV-10, IV-21, WT-5
+    // Why: each end is written on its own side, so a pair the alpha GRS opened could come out reversed, and the beta GRS refuses that.
+    it('a pair of dates the alpha GRS held in order stays in order, with the milestone stop read by its date part', () => {
+      const ends = ['2026-12-03', '2026-12-03T00:00:00', '2026-12-03T08:00:00', '2026-12-03T18:00:00', '2026-12-04', '2026-12-04T00:00:00']
+      const instantOf = (text: string, dayEdge: string): string => (text.length === 10 ? `${text}T${dayEdge}` : text)
+      const pairs = ends.flatMap((from) => ends.filter((to) => instantOf(to, '24:00:00') >= instantOf(from, '00:00:00')).map((to) => [from, to] as const))
+      const AROUND_THE_CLOCK = [{ ordinal: 0, fromTime: '00:00:00', toTime: '00:00:00' }]
+      const refused: string[] = []
+      for (const milestone of [false, true]) for (const defaultFinishTime of [null, '00:00:00']) for (const isAroundTheClock of [false, true]) for (const [from, to] of pairs) {
+        const doc = baseDocument()
+        doc.schedule.project.defaultFinishTime = defaultFinishTime
+        if (isAroundTheClock) for (const day of doc.schedule.calendars[0].weekDays) Object.assign(day, { dayWorking: true, workingTimes: AROUND_THE_CLOCK })
+        const shapes = { plan: { start: from, finish: to }, stop: { actualStart: from, stop: to }, actualFinish: { actualStart: from, actualFinish: to }, both: { actualStart: from, stop: to, actualFinish: to } }
+        for (const [name, shape] of Object.entries(shapes)) {
+          doc.schedule.tasks = [alphaTask(1, { milestone, ...(name === 'plan' ? {} : { start: '2026-12-01', finish: milestone ? '2026-12-01' : '2026-12-10' }), ...shape })]
+          const refusals = betaOpenRefusals(newestOf(convertWith(doc).ok ? (convertWith(doc) as Obj)['beta'] : undefined).doc)
+          if (refusals.length > 0) refused.push(`${name} ${from} to ${to}, milestone ${milestone}, finish time ${defaultFinishTime}, around the clock ${isAroundTheClock}: ${refusals.join('; ')}`)
+        }
+      }
+      expect(refused).toEqual([])
+    }, 60_000)
+
+    it.each([
+      ['a milestone at 00:00:00', { milestone: true, actualStart: '2026-12-03T00:00:00', stop: '2026-12-03T00:00:00' }, ['2026-12-03T17:00:00', '2026-12-03T17:00:00']],
+      ['a milestone that stops at a time of day', { milestone: true, actualStart: '2026-12-03', stop: '2026-12-03T08:00:00' }, ['2026-12-03T08:00:00', '2026-12-03T08:00:00']],
+      ['a task of no length at 00:00:00', { actualStart: '2026-12-03T00:00:00', stop: '2026-12-03T00:00:00' }, ['2026-12-03T00:00:00', '2026-12-03T00:00:00']],
+      ['a task that starts after the finish time', { actualStart: '2026-12-03T18:00:00', stop: '2026-12-03' }, ['2026-12-03T18:00:00', '2026-12-04T00:00:00']],
+      ['a milestone reversed over a night', { milestone: true, actualStart: '2026-12-09T00:00:00', stop: '2026-12-08T17:00:00' }, ['2026-12-09T00:00:00', '2026-12-08T17:00:00']],
+      ['a task reversed over a night', { actualStart: '2026-12-04T08:00:00', stop: '2026-12-03T17:00:00' }, ['2026-12-04T08:00:00', '2026-12-03T17:00:00']],
+    ])('the actual dates of %s keep the day the alpha GRS showed', (_name, shape, written) => {
+      const doc = baseDocument()
+      doc.schedule.tasks = [alphaTask(1, { start: '2026-12-01', finish: '2026-12-10', ...shape })]
+      const [task] = convert(doc).beta.scheduleData.tasks
+      expect([task.actualStart, task.stop]).toEqual(written)
+    })
+
     it('a finish-side value with a time other than 00:00:00 keeps its day and time; an exception toDate keeps 23:59:00', () => {
       const doc = twoTasks()
       doc.schedule.project.defaultFinishTime = '00:00:00'
@@ -1063,6 +1126,163 @@ describe('DFC-4029: files the alpha GRS opened convert to files the beta GRS ope
 })
 
 // Section: DFC-4029 guard
+// Spec: IMPS-2269
+describe('every refusal carries the place of the fault without quoting the schedule', () => {
+  const BAD = 'SECRET text'
+  const H1 = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+  const C1 = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc'
+  const exception = (more: Obj): Obj => ({
+    ordinal: 0, name: 'Closed', fromDate: '2026-12-07T00:00:00', toDate: '2026-12-07T23:59:00', dayWorking: false, recurrenceKind: 1,
+    workingTimes: [], carry: {}, carryElements: [], ...more,
+  })
+  const highlightBox = (more: Obj): Obj => ({
+    id: H1, start: '2026-12-01T00:00:00', finish: '2026-12-05T00:00:00', topTaskGroupId: G1, bottomTaskGroupId: G1,
+    strokeColor: null, cornerRadiusPx: null, strokeWidthPx: null, fillColor: null, fillTransparencyPercent: null, ...more,
+  })
+  const commentBox = (more: Obj): Obj => ({
+    id: C1, leaderShapeKind: null, text: 'note', anchorDate: '2026-12-03T00:00:00', anchorTaskGroupId: G1, bodyOffsetPx: null,
+    anchorBandFraction: null, anchorTaskUid: null, anchorTaskFigure: null, anchorHighlightBoxId: null, anchorSnapPoint: null,
+    strokeColor: null, strokeWidthPx: null, fillColor: null, fillTransparencyPercent: null, textColor: null, fontSizePx: null, ...more,
+  })
+  const at = (doc: unknown, pointer: string): unknown =>
+    pointer.split('/').slice(1).reduce((node: any, key) => node?.[key.replaceAll('~1', '/').replaceAll('~0', '~')], doc)
+
+  // Why: each message is the one the converter printed before it carried a fault.
+  const CASES: { label: string; row: string; spoil: (doc: Obj) => void; message: string }[] = [
+    {
+      label: 'project.startDate', row: '/schedule/project', message: 'project.startDate holds the date-time "SECRET text", which the GRS JSON 2.0.0 shape cannot hold (the GRS JSON 2.0.0 shape needs YYYY-MM-DDTHH:MM:SS with a four-digit year).',
+      spoil: (doc) => {
+        doc.schedule.project.startDate = BAD
+      },
+    },
+    {
+      label: 'project.defaultStartTime', row: '/schedule/project', message: 'project.defaultStartTime holds the time "SECRET text", which the GRS JSON 2.0.0 shape cannot hold (the GRS JSON 2.0.0 shape needs HH:MM:SS).',
+      spoil: (doc) => {
+        doc.schedule.project.defaultStartTime = BAD
+      },
+    },
+    {
+      label: 'project.scheduleDataTimeZone', row: '/schedule/project', message: 'The time zone "SECRET text" is not an alpha time zone key.',
+      spoil: (doc) => {
+        doc.schedule.project.scheduleDataTimeZone = BAD
+      },
+    },
+    {
+      label: 'documentStamp.fileSavedAt', row: '/documentStamp', message: 'documentStamp.fileSavedAt holds the UTC time "SECRET text", which the GRS JSON 2.0.0 shape cannot hold.',
+      spoil: (doc) => {
+        doc.documentStamp.fileSavedAt = BAD
+      },
+    },
+    {
+      label: 'changeLog[1].changedAt', row: '/changeLog/1', message: 'changeLog.changedAt holds the UTC time "SECRET text", which the GRS JSON 2.0.0 shape cannot hold.',
+      spoil: (doc) => {
+        doc.changeLog = [
+        { ordinal: 0, editedBy: 'user', explanation: 'First', changedAt: '2026-10-01T00:00:00Z' },
+        { ordinal: 1, editedBy: 'user', explanation: 'Second', changedAt: BAD },
+      ]
+      },
+    },
+    {
+      label: 'a task group id', row: '/schedule/taskGroups/1', message: 'A task group id holds ["SECRET text"], which is not a UUID.',
+      spoil: (doc) => {
+        doc.schedule.taskGroups.push(alphaGroup(G2, { id: [BAD], order: 1 }))
+      },
+    },
+    {
+      label: 'a calendar exception fromDate', row: '/schedule/calendars/0', message: 'calendar 1 exception fromDate holds the date-time "SECRET text", which the GRS JSON 2.0.0 shape cannot hold (the GRS JSON 2.0.0 shape needs YYYY-MM-DDTHH:MM:SS with a four-digit year).',
+      spoil: (doc) => {
+        doc.schedule.calendars[0].exceptions = [exception({ fromDate: BAD })]
+      },
+    },
+    {
+      label: 'a calendar exception working time', row: '/schedule/calendars/0', message: 'calendar 1 exception fromTime holds the time "SECRET text", which the GRS JSON 2.0.0 shape cannot hold (the GRS JSON 2.0.0 shape needs HH:MM:SS).',
+      spoil: (doc) => {
+        doc.schedule.calendars[0].exceptions = [
+        exception({ dayWorking: true, workingTimes: [{ ordinal: 0, fromTime: BAD, toTime: '12:00:00' }] }),
+      ]
+      },
+    },
+    {
+      label: 'a baseline start', row: '/schedule/baselineTasks/0', message: 'The baseline start of task 1 holds the date-time "SECRET text", which the GRS JSON 2.0.0 shape cannot hold (the GRS JSON 2.0.0 shape needs YYYY-MM-DDTHH:MM:SS with a four-digit year).',
+      spoil: (doc) => {
+        doc.schedule.baselineTasks = [{ uid: 1, name: 'B', start: BAD, finish: '2026-12-02T17:00:00', milestone: false }]
+      },
+    },
+    {
+      label: 'a highlight box start', row: '/schedule/highlightBoxes/0', message: 'The start of highlight box aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa holds the date-time "SECRET text", which the GRS JSON 2.0.0 shape cannot hold (the GRS JSON 2.0.0 shape needs YYYY-MM-DDTHH:MM:SS with a four-digit year).',
+      spoil: (doc) => {
+        doc.schedule.highlightBoxes = [highlightBox({ start: BAD })]
+      },
+    },
+    {
+      label: 'a comment box anchorDate', row: '/schedule/commentBoxes/0', message: 'The anchor date of comment box cccccccc-cccc-4ccc-8ccc-cccccccccccc holds the date-time "SECRET text", which the GRS JSON 2.0.0 shape cannot hold (the GRS JSON 2.0.0 shape needs YYYY-MM-DDTHH:MM:SS with a four-digit year).',
+      spoil: (doc) => {
+        doc.schedule.commentBoxes = [commentBox({ anchorDate: BAD })]
+      },
+    },
+  ]
+
+  it.each(CASES)('IMPS-2269: a bad value in $label is refused at its row and the fault does not quote it', ({ row, spoil, message }) => {
+    const doc = baseDocument()
+    spoil(doc)
+    const refused = convertWith(doc)
+    if (refused.ok) throw new Error('the converter accepted the value')
+    expect(refused.message).toBe(message)
+    expect(refused.fault).toEqual({ jsonPointer: expect.any(String), message: expect.stringMatching(/\S/) })
+    expect(refused.fault.message).not.toContain('SECRET')
+    const { jsonPointer } = refused.fault
+    expect(jsonPointer === row || jsonPointer.startsWith(`${row}/`), jsonPointer).toBe(true)
+    expect(JSON.stringify(at(doc, jsonPointer))).toContain(BAD)
+  })
+
+  const baseline = (uid: number, more: Obj = {}): Obj => ({ uid, name: 'B', start: '2026-12-01T08:00:00', finish: '2026-12-02T17:00:00', milestone: false, ...more })
+  const threeTasks = (): Obj => {
+    const doc = baseDocument()
+    doc.schedule.tasks.push(alphaTask(2), alphaTask(3))
+    doc.schedule.taskGroupMembers.push({ taskUid: 2, taskGroupId: G1 }, { taskUid: 3, taskGroupId: G1 })
+    return doc
+  }
+
+  it.each([
+    { second: 'repeats the uid of the first and is dropped', uid: 1, kept: 1 },
+    { second: 'is kept (no row dropped)', uid: 3, kept: 2 },
+  ])('IMPS-2269: the second baseline row $second -- the fault points at /schedule/baselineTasks/2, the row as given', ({ uid, kept }) => {
+    const doc = threeTasks()
+    doc.schedule.baselineTasks = [baseline(1), baseline(uid)]
+    expect(convert(structuredClone(doc)).beta.scheduleData.baselineTasks, 'premise: the rows the converter keeps').toHaveLength(kept)
+    doc.schedule.baselineTasks.push(baseline(2, { start: BAD }))
+
+    const refused = convertWith(doc)
+
+    if (refused.ok) throw new Error('the converter accepted the value')
+    expect(refused.fault.jsonPointer.replace(/\/start$/, '')).toBe('/schedule/baselineTasks/2')
+    expect(refused.fault.message).not.toContain('SECRET')
+  })
+
+  // Why: the converter repairs these values as the alpha GRS drew them, so no refusal and no fault arises.
+  it.each<[string, (doc: Obj) => void]>([
+    ['a task group parentId', (doc) => { doc.schedule.taskGroups.push(alphaGroup(G2, { parentId: BAD, order: 1 })) }],
+    ['a taskGroupMembers taskGroupId', (doc) => { doc.schedule.taskGroupMembers[0].taskGroupId = BAD }],
+    ['a task uid that is text', (doc) => { doc.schedule.tasks = [alphaTask(1, { uid: BAD })] }],
+  ])('DFC-4029: a bad value in %s is repaired, not refused, and the output does not hold it', (_label, spoil) => {
+    const doc = baseDocument()
+    spoil(doc)
+    expect(JSON.stringify(convert(doc).beta)).not.toContain('SECRET')
+  })
+
+  it.each([
+    ['a value that is not an object', 3],
+    ['a document without a schemaVersion', { schedule: {} }],
+    ['a document of another schemaVersion', { ...baseDocument(), schemaVersion: BAD }],
+  ])('IMPS-2269: %s is refused with a fault that does not quote it', (_label, doc) => {
+    const refused = convertWith(doc)
+    if (refused.ok) throw new Error('the converter accepted the value')
+    expect(refused.fault).toEqual({ jsonPointer: expect.any(String), message: expect.stringMatching(/\S/) })
+    expect(refused.fault.message).not.toContain('SECRET')
+    expect(at(doc, refused.fault.jsonPointer)).toBeDefined()
+  })
+})
+
 // Why: a new T-220 row or foreign key fails here until a case above, or proof the alpha GRS refused it, is added.
 describe('DFC-4029 guard: every beta refusal rule is answered for', () => {
   const ALPHA_REFUSED_TOO = 'the alpha GRS refused such a file too (checked by the differential run)'

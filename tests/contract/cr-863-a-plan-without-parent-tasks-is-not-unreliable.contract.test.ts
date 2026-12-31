@@ -138,7 +138,6 @@ const done = (from: number, to: number): Loose => ({
   finish: F(to),
   actualStart: S(from),
   actualFinish: F(to),
-  percentComplete: 100,
 })
 
 // Why: rows only, two levels deep: A1, A2 on r2 under the bare r1, B1, B2 on r1b; no row above a Task draws a bar.
@@ -401,7 +400,7 @@ describe(`CR-863 DW-2 -- ${DW_2_NO_PURPLE}`, () => {
 
 // Why: the DW-2 cause is itself late: Y starts 04-07 and is open at the status date 04-15, past its 04-08
 // finish, so it pushes its own end.
-const LATE = (): Document => twoEnclosing(F(15), { actualStart: S(7), percentComplete: 40 })
+const LATE = (): Document => twoEnclosing(F(15), { actualStart: S(7) })
 
 describe(`CR-863 DW-2 -- ${DW_2_OWN}`, () => {
   it('the premise: Y still stands a DW-2 wall and a VO-4', () => {

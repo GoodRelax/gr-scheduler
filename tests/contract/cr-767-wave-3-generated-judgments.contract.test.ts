@@ -330,10 +330,14 @@ const INCOMING = { fileName: 'next.xml', byteCount: 120, documentName: null }
 const CANDIDATES = [{ currentUid: 1, currentName: 'Task A', incomingUid: 7, incomingName: 'Task A' }]
 const asked = (row: string, owedAction: unknown): Loose => ({ currentConfirmationState: { kind: 'questionAsked', question: question(row), owedAction } })
 const reading = (openRoute: string): Loose => ({ currentFileOperationState: { kind: 'readingDocumentFile', openRoute } })
-const fileRead = (): Loose => ({ type: 'documentFileRead', question: question('QN-5'), incomingFile: INCOMING })
-const landed = (dropped: readonly unknown[], missing: readonly unknown[], counts: readonly unknown[], openChoice = 'merge', days: readonly unknown[] = [], isHandedDocument = false): Loose => ({
+// Spec: OP-12, OP-24
+const fileRead = (documentFormat = 'IO-2'): Loose => ({ type: 'documentFileRead', question: question('QN-5'), incomingFile: INCOMING, documentFormat })
+const landed = (dropped: readonly unknown[], missing: readonly unknown[], counts: readonly unknown[], openChoice = 'merge', days: readonly unknown[] = [], isHandedDocument = false, skipped: readonly unknown[] = [], parents: readonly unknown[] = [], baselines: readonly unknown[] = []): Loose => ({
   type: 'documentOpenApplied',
   droppedTaskNames: dropped,
+  skippedPredecessorLinks: skipped,
+  removedParentReferences: parents,
+  skippedBaselines: baselines,
   missingTaskNames: missing,
   exceptionDaysWithUnreadTimes: days,
   reportedCounts: counts,
@@ -342,6 +346,8 @@ const landed = (dropped: readonly unknown[], missing: readonly unknown[], counts
   isHandedDocument,
 })
 const UNSAVED = { currentUnsavedEditsState: { kind: 'editsUnsaved' } }
+const IMPORT_LIMITATIONS = { currentFileOperationState: { kind: 'awaitingImportLimitationsAcceptance', openRoute: 'chooser', incomingFile: INCOMING, question: question('QN-5') } }
+const EXPORT_LIMITATIONS = { currentFileOperationState: { kind: 'awaitingExportLimitationsAcceptance', writeForm: { kind: 'export', format: 'IO-1' } } }
 const SAVED = { currentUnsavedEditsState: { kind: 'nothingUnsaved' } }
 const MAPPING = { currentFileOperationState: { kind: 'awaitingMergeMapping', mergeCandidates: CANDIDATES, unreadColumns: ['Cost'] } }
 const CHOOSING = { currentFileOperationState: { kind: 'awaitingOpenChoice', incomingFile: INCOMING } }
@@ -492,12 +498,12 @@ const GUARD_CASES: readonly GuardCase[] = [
     sc('2 silent watchers', { currentChangeDeliveryState: { kind: 'delivering' } }, { type: 'changeDelivered', silentWatchers: 2 }),
   ] },
   { region: 'notifications', guard: 'isHiddenReason', machine: 'notificationDisplayStateMachine', state: 'hidden', scenes: [
-    sc('RS-27 (hide)', {}, { type: 'notificationRaised', reason: 'RS-27', affectedCount: null, callerName: null }),
-    sc('RS-41 (show)', {}, { type: 'notificationRaised', reason: 'RS-41', affectedCount: 2, callerName: null }),
+    sc('RS-27 (hide)', {}, { type: 'notificationRaised', reason: 'RS-27', affectedCount: null, callerName: null, fieldName: null, characterLimit: null }),
+    sc('RS-41 (show)', {}, { type: 'notificationRaised', reason: 'RS-41', affectedCount: 2, callerName: null, fieldName: null, characterLimit: null }),
   ] },
   { region: 'notifications', guard: 'isHiddenReason', machine: 'notificationDisplayStateMachine', state: 'shown', scenes: [
-    sc('RS-27 (hide) over one card', shown(OLDEST), { type: 'notificationRaised', reason: 'RS-27', affectedCount: null, callerName: null }, (b, a) => expect(standingLength(a)).toBe(standingLength(b))),
-    sc('RS-2 (show) over one card', shown(OLDEST), { type: 'notificationRaised', reason: 'RS-2', affectedCount: null, callerName: null }),
+    sc('RS-27 (hide) over one card', shown(OLDEST), { type: 'notificationRaised', reason: 'RS-27', affectedCount: null, callerName: null, fieldName: null, characterLimit: null }, (b, a) => expect(standingLength(a)).toBe(standingLength(b))),
+    sc('RS-2 (show) over one card', shown(OLDEST), { type: 'notificationRaised', reason: 'RS-2', affectedCount: null, callerName: null, fieldName: null, characterLimit: null }),
   ] },
   ...(['isLeavingNone', 'isLeavingSome'] as const).map((guard) => ({
     region: 'notifications', guard, machine: 'notificationDisplayStateMachine', state: 'shown', scenes: [
@@ -512,9 +518,9 @@ const GUARD_CASES: readonly GuardCase[] = [
     sc('2 standing, the timed card elapsed', shown(OLDEST, TIMED), { type: 'notificationTimeElapsed', reason: 'RS-65' }),
   ] },
   { region: 'notifications', guard: 'isSameReasonStanding', machine: 'notificationDisplayStateMachine', state: 'shown', scenes: [
-    sc('the same reason again', shown(OLDEST), { type: 'notificationRaised', reason: 'RS-41', affectedCount: 2, callerName: null }, bundledOrAppended),
-    sc('RS-7 borrows the words of the standing RS-6', shown(WORDS_OWNER), { type: 'notificationRaised', reason: 'RS-7', affectedCount: null, callerName: null }, bundledOrAppended),
-    sc('another reason', shown(OLDEST), { type: 'notificationRaised', reason: 'RS-2', affectedCount: null, callerName: null }, bundledOrAppended),
+    sc('the same reason again', shown(OLDEST), { type: 'notificationRaised', reason: 'RS-41', affectedCount: 2, callerName: null, fieldName: null, characterLimit: null }, bundledOrAppended),
+    sc('RS-7 borrows the words of the standing RS-6', shown(WORDS_OWNER), { type: 'notificationRaised', reason: 'RS-7', affectedCount: null, callerName: null, fieldName: null, characterLimit: null }, bundledOrAppended),
+    sc('another reason', shown(OLDEST), { type: 'notificationRaised', reason: 'RS-2', affectedCount: null, callerName: null, fieldName: null, characterLimit: null }, bundledOrAppended),
   ] },
   { region: 'notifications', guard: 'isTimedCard', machine: 'notificationDisplayStateMachine', state: 'shown', scenes: [
     sc('the timed RS-65 elapsed', shown(TIMED), { type: 'notificationTimeElapsed', reason: 'RS-65' }),
@@ -553,6 +559,39 @@ const GUARD_CASES: readonly GuardCase[] = [
     sc('2 missing names', {}, landed([], ['Task M', 'Task N'], [])),
     sc('1 reported count', {}, landed([], [], [{ reason: 'RS-51', count: 2 }])),
     sc('1 exception day (RS-114)', {}, landed([], [], [], 'replace', [{ fromDate: '2027-01-11T00:00:00', name: null }])),
+    // Spec: RS-121, MR-18
+    sc('1 skipped predecessor link (RS-121)', {}, landed([], [], [], 'replace', [], false, [{ successorName: 'Task C', predecessorUid: 99 }])),
+    // Spec: RS-141, RS-142, MR-18
+    sc('1 removed parent reference (RS-142)', {}, landed([], [], [], 'replace', [], false, [], [{ childName: 'Task C', parentUid: null }])),
+    sc('1 skipped baseline (RS-141)', {}, landed([], [], [], 'replace', [], false, [], [], [{ taskName: 'Task C', start: '2027-02-30T08:00:00', finish: null }])),
+  ] },
+  // Spec: IMPS-2320, QN-30
+  { region: 'fileFlow', guard: 'isMissingReferenceQuestion', machine: 'fileOperationStateMachine', state: 'importingDocument', scenes: [
+    sc('QN-30 answered', { currentFileOperationState: { kind: 'importingDocument' }, ...asked('QN-30', null) }, { type: 'confirmationAnswered', isProceeding: true }),
+    sc('QN-22 answered', { currentFileOperationState: { kind: 'importingDocument' }, ...asked('QN-22', null) }, { type: 'confirmationAnswered', isProceeding: false }),
+  ] },
+  // Spec: OP-4, OP-9, QN-22, QN-23
+  { region: 'fileFlow', guard: 'isBaselineQuestion', machine: 'fileOperationStateMachine', state: 'importingDocument', scenes: [
+    sc('QN-22 answered', { currentFileOperationState: { kind: 'importingDocument' }, ...asked('QN-22', null) }, { type: 'confirmationAnswered', isProceeding: true }),
+    sc('QN-23 answered', { currentFileOperationState: { kind: 'importingDocument' }, ...asked('QN-23', null) }, { type: 'confirmationAnswered', isProceeding: false }),
+    sc('QN-4 answered', { currentFileOperationState: { kind: 'importingDocument' }, ...asked('QN-4', null) }, { type: 'confirmationAnswered', isProceeding: true }),
+  ] },
+  // Spec: OP-24, IMPS-1033
+  { region: 'fileFlow', guard: 'isLimitationsSurface', machine: 'fileOperationStateMachine', state: 'awaitingImportLimitationsAcceptance', scenes: [
+    sc('U-72 closed', IMPORT_LIMITATIONS, { type: 'flowSurfaceClosed', surfaceName: 'U-72' }),
+    sc('U-62 closed', IMPORT_LIMITATIONS, { type: 'flowSurfaceClosed', surfaceName: 'U-62' }),
+  ] },
+  { region: 'fileFlow', guard: 'isLimitationsSurface', machine: 'fileOperationStateMachine', state: 'awaitingExportLimitationsAcceptance', scenes: [
+    sc('U-73 closed', EXPORT_LIMITATIONS, { type: 'flowSurfaceClosed', surfaceName: 'U-73' }),
+    sc('U-56 closed', EXPORT_LIMITATIONS, { type: 'flowSurfaceClosed', surfaceName: 'U-56' }),
+  ] },
+  { region: 'fileFlow', guard: 'isMspdiDocument', machine: 'fileOperationStateMachine', state: 'readingDocumentFile', scenes: [
+    sc('an MSPDI read on the chooser route', { ...reading('chooser'), ...SAVED }, fileRead('IO-1')),
+    sc('a GRS JSON read on the chooser route', { ...reading('chooser'), ...SAVED }, fileRead('IO-2')),
+  ] },
+  { region: 'fileFlow', guard: 'isMspdiExport', machine: 'fileOperationStateMachine', state: 'idle', scenes: [
+    sc('MSPDI XML chosen on U-54', {}, { type: 'documentFileWriteAsked', writeForm: { kind: 'export', format: 'IO-1' }, fixBundle: null }),
+    sc('a save', {}, { type: 'documentFileWriteAsked', writeForm: { kind: 'save' }, fixBundle: null }),
   ] },
   { region: 'fileFlow', guard: 'isBackToSavedDocument', machine: 'unsavedEditsStateMachine', state: 'editsUnsaved', scenes: [
     sc('back to the saved document', UNSAVED, { type: 'documentEditApplied', isBackToSavedDocument: true }),
@@ -567,6 +606,16 @@ const GUARD_CASES: readonly GuardCase[] = [
       sc('drop route, edits unsaved', { ...reading('drop'), ...UNSAVED }, fileRead()),
       sc('drop route, nothing unsaved', { ...reading('drop'), ...SAVED }, fileRead()),
     ] })),
+  // Spec: OP-22
+  { region: 'fileFlow', guard: 'isAgentReopenRoute', machine: 'fileOperationStateMachine', state: 'readingDocumentFile', scenes: [
+    sc('agentReopen route, replace permitted', { ...reading('agentReopen'), ...SAVED }, { ...fileRead(), isReplacePermitted: true }),
+    sc('reopen route, nothing unsaved', { ...reading('reopen'), ...SAVED }, { ...fileRead(), isReplacePermitted: false }),
+    sc('chooser route, edits unsaved', { ...reading('chooser'), ...UNSAVED }, { ...fileRead(), isReplacePermitted: false }),
+  ] },
+  { region: 'fileFlow', guard: 'isReplacePermitted', machine: 'fileOperationStateMachine', state: 'readingDocumentFile', scenes: [
+    sc('agentReopen route, replace permitted', { ...reading('agentReopen'), ...SAVED }, { ...fileRead(), isReplacePermitted: true }),
+    sc('agentReopen route, replace not permitted', { ...reading('agentReopen'), ...SAVED }, { ...fileRead(), isReplacePermitted: false }),
+  ] },
   { region: 'fileFlow', guard: 'isReplaceWithoutChooser', machine: 'confirmationStateMachine', state: 'notAsked', scenes: [
     sc('reopen route, edits unsaved', { ...reading('reopen'), ...UNSAVED }, fileRead()),
     sc('drop route, edits unsaved', { ...reading('drop'), ...UNSAVED }, fileRead()),
@@ -875,7 +924,7 @@ const NULL_CASES: readonly (readonly [string, boolean, GuardCase])[] = [
     '表に無い理由なら `null`',
     false,
     { region: 'notifications', guard: 'isHiddenReason', machine: 'notificationDisplayStateMachine', state: 'hidden', scenes: [
-      sc('a reason that is no row of T-233: notificationDisplay is null, not hide', {}, { type: 'notificationRaised', reason: 'not-a-reason', affectedCount: null, callerName: null }),
+      sc('a reason that is no row of T-233: notificationDisplay is null, not hide', {}, { type: 'notificationRaised', reason: 'not-a-reason', affectedCount: null, callerName: null, fieldName: null, characterLimit: null }),
     ] },
   ],
   [

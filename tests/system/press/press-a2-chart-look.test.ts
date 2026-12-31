@@ -62,7 +62,7 @@ const agent = async (): Promise<void> => {
   await cancelRelayConnectionDialog(page)
   await expect.poll(() => page.evaluate(() => typeof (window as unknown as { grSchedulerAgentApi?: unknown }).grSchedulerAgentApi)).toBe('object')
 }
-type Task = { uid: number; name?: string; start: string; finish: string; milestone?: boolean; actualStart?: string; actualFinish?: string; stop?: string; resume?: string; resumeValid?: boolean; percentComplete?: number; deadline?: string; parentTaskUid?: number; grs?: { taskGroupId?: string; style?: { taskShape?: string } } }
+type Task = { uid: number; name?: string; start: string; finish: string; milestone?: boolean; actualStart?: string; actualFinish?: string; actualStop?: string; plannedResume?: string; isSuspended?: true; deadline?: string; parentTaskUid?: number; grs?: { taskGroupId?: string; style?: { taskShape?: string } } }
 type Doc = { scheduleData: { tasks: Task[]; taskGroups: { id: string; name: string }[]; project: { statusDate?: string } }; documentSettings: Record<string, unknown> }
 const readDocument = async (): Promise<Doc> => {
   await agent()
@@ -506,7 +506,7 @@ test('DFC-2094: a plan bar covers its finish day column -- its right edge is the
     const task = byUid.get(uid ?? '')
     if (!task || task.milestone || task.grs?.style?.taskShape !== 'rectangle') continue
     const from = part === 'plan' ? task.start : task.actualStart
-    const to = part === 'plan' ? task.finish : (task.actualFinish ?? task.stop)
+    const to = part === 'plan' ? task.finish : (task.actualFinish ?? task.actualStop)
     if (!from || !to) continue
     const wantLeft = axis.xOf(dayNumber(from))
     const wantRight = axis.xOf(dayNumber(to) + 1)

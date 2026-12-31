@@ -49,7 +49,7 @@ describe('a re-read with its broken spots left out asks QN-5 while an edit is un
     for (const [name, confirmation] of standing) {
       it(`leavingOutBrokenSpots on the ${openRoute} road over ${name}: documentFileRead asks QN-5 and waits for the discard answer`, () => {
         const values = valuesOf({ kind: 'leavingOutBrokenSpots', openRoute }, confirmation, EDITS_UNSAVED)
-        const step = stepFileFlowValues(values, { type: 'documentFileRead', question: QN_5, incomingFile: INCOMING_FILE })
+        const step = stepFileFlowValues(values, { type: 'documentFileRead', question: QN_5, incomingFile: INCOMING_FILE, isReplacePermitted: false, documentFormat: 'IO-2' })
         expect(step.state.currentConfirmationState).toEqual({ kind: 'questionAsked', question: QN_5, owedAction: null })
         expect(step.state.currentFileOperationState).toEqual({ kind: 'awaitingDiscardAnswer' })
         expect(step.effects).toEqual([])
@@ -57,7 +57,7 @@ describe('a re-read with its broken spots left out asks QN-5 while an edit is un
     }
     it(`leavingOutBrokenSpots on the ${openRoute} road with nothing unsaved: documentFileRead asks nothing and replaces`, () => {
       const values = valuesOf({ kind: 'leavingOutBrokenSpots', openRoute })
-      const step = stepFileFlowValues(values, { type: 'documentFileRead', question: QN_5, incomingFile: INCOMING_FILE })
+      const step = stepFileFlowValues(values, { type: 'documentFileRead', question: QN_5, incomingFile: INCOMING_FILE, isReplacePermitted: false, documentFormat: 'IO-2' })
       expect(step.state.currentConfirmationState).toEqual(NOT_ASKED)
       expect(step.state.currentFileOperationState).toEqual({ kind: 'importingDocument' })
       expect(step.effects).toEqual([{ type: 'importIncomingDocument', answer: { kind: 'openChoice', openChoice: 'replace' } }])
@@ -96,7 +96,7 @@ const EFFECT_CASES: readonly EffectCase[] = [
   [
     'documentFileRead on the baseline road',
     valuesOf({ kind: 'readingDocumentFile', openRoute: 'baseline' }, NOT_ASKED, EDITS_UNSAVED),
-    { type: 'documentFileRead', question: QN_5, incomingFile: INCOMING_FILE },
+    { type: 'documentFileRead', question: QN_5, incomingFile: INCOMING_FILE, isReplacePermitted: false, documentFormat: 'IO-2' },
     [{ type: 'importIncomingDocument', answer: { kind: 'openChoice', openChoice: 'baseline' } }],
   ],
   [
@@ -107,7 +107,7 @@ const EFFECT_CASES: readonly EffectCase[] = [
   ],
   [
     'brokenSpotsAccepted',
-    valuesOf({ kind: 'awaitingBrokenSpotsAnswer', openRoute: 'drop', unreadColumns: ['colour'], leftOutTaskNames: [null] }),
+    valuesOf({ kind: 'awaitingBrokenSpotsAnswer', openRoute: 'drop', unreadColumns: ['colour'], leftOutTaskNames: [null], cutTexts: [], leftOutHyperlinkUrls: [] }),
     { type: 'brokenSpotsAccepted' },
     [{ type: 'importIncomingDocument', answer: { kind: 'brokenSpotsLeftOut' } }],
   ],

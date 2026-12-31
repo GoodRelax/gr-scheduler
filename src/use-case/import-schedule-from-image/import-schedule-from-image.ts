@@ -10,7 +10,7 @@ const JSON_FENCE_OPEN = '```json\n'
 
 const JSON_FENCE_CLOSE = '\n```'
 
-// Spec: CP-64, FR-068, FR-027, FR-038, IMPS-1078, IMPS-1079, IMPS-1076, IMPS-1077
+// Spec: CP-64, FR-068, FR-027, FR-038, IMPS-1078, IMPS-1079, IMPS-1076, IMPS-1077, IMPS-2190, IMPS-2191
 /** @purity pure */
 export function imageToJsonPromptText(language: 'ja' | 'en', grsJsonVersion: string): string {
   const versionLine = `grsJsonVersion: ${grsJsonVersion}`
@@ -22,4 +22,14 @@ export function imageToJsonPromptText(language: 'ja' | 'en', grsJsonVersion: str
 /** @purity pure */
 export function imageToJsonSchemaFile(): { readonly fileName: string; readonly text: string } {
   return { fileName: imageToJsonPrompt.schemaFileName, text: imageToJsonPrompt.schema + '\n' }
+}
+
+// Spec: FR-392, IMPS-2185, IMPS-2188, IMPS-2189, IMPS-2192
+/** @purity pure */
+export function imageToJsonPromptTextForAgent(
+  route: 'cli' | 'relay',
+  grsJsonVersion: string = imageToJsonPrompt.schemaVersion,
+): string {
+  const { agentParts } = imageToJsonPrompt
+  return [agentParts.before, imageToJsonPromptText('en', grsJsonVersion).trimEnd(), agentParts[route]].join('\n\n')
 }

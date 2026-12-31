@@ -2,7 +2,7 @@
 
 import { expect, test, type Page } from '@playwright/test'
 
-import { answerConfirmation, enableAgentApi, launch, press, readDocument, settle, VIEWPORT, type Box } from '../use-case/uc-harness'
+import { answerConfirmation, enableAgentApi, launch, passImportLimitations, press, readDocument, settle, VIEWPORT, type Box, waitPastDoubleClick } from '../use-case/uc-harness'
 
 // Why: the probes of the checklist were measured at the harness screen; CR-783 keeps the screen of its own steps.
 test.use({ viewport: VIEWPORT, locale: 'ja-JP' })
@@ -197,7 +197,7 @@ test.describe('CR-784: the in-progress progress marker is drawn as (->) (FR-013,
           .join(',')
       }, uid)
     const tasks = (await readDocument(page)).scheduleData.tasks
-    const leaves = tasks.filter((one) => one.actualStart && !one.actualFinish && !one.resume && !tasks.some((child) => child.parentTaskUid === one.uid))
+    const leaves = tasks.filter((one) => one.actualStart && !one.actualFinish && !one.plannedResume && !tasks.some((child) => child.parentTaskUid === one.uid))
     let uid = -1
     for (const one of leaves) {
       if ((await markerOf(one.uid)).includes('arrow')) {
@@ -208,6 +208,7 @@ test.describe('CR-784: the in-progress progress marker is drawn as (->) (FR-013,
     expect(uid, 'step 1: an in-progress task with an actual draws the right arrow in its marker circle').toBeGreaterThan(0)
 
     const pressMarker = async (): Promise<void> => {
+      await waitPastDoubleClick(page)
       // Why: the right part of the marker; the dummy's grab area takes the left half (table T-267).
       const marker = (await boxOf(page, `[data-figure="task-${String(uid)}-marker"]`))!
       await pressAt(page, { x: marker.x + marker.w * 0.8, y: marker.y + marker.h / 2 })
@@ -521,6 +522,7 @@ test.describe('CR-788: the assignee field is a checkbox list and the first check
       ;(window as unknown as { __grsNextOpen: unknown }).__grsNextOpen = { name: 'roundtrip.xml', text }
     }, written.exportedContent as string)
     await press(page, 'IC-1')
+    await passImportLimitations(page)
     for (let i = 0; i < 3; i += 1) {
       if ((await page.locator('[data-role="Open As Dialog"] [data-icon="IC-71"]').count()) > 0) await press(page, 'IC-71', '[data-role="Open As Dialog"]')
       if ((await page.locator('[data-role="Confirmation Message"] [data-confirmation-answer="proceed"]').count()) > 0) await answerConfirmation(page, 'proceed')

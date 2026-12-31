@@ -17,7 +17,8 @@ const VS_4_ACTUALS = '実績の日付が依存の向きに反する（式は `VC
 const BD_2_SAME_DAY = '`GRS` は、依存が課す最早の瞬間を 表 T-310 の `VC-15` の式と同じく、すべての文書で瞬間で読むこと。`GRS` は、FS の後続の最早開始を、先行の終了見込みの瞬間 ＋ `linkLag` とすること。'
 const BD_2_NOT_BELOW_START = '`GRS` は、最早開始を `start` より前にしないこと。'
 const BD_2_NOT_PUSHED_TO_STATUS = '`GRS` は、未着手の `Task` の最早開始を、基準日で押し上げないこと。'
-const BD_1_STARTED = '`GRS` は、着手済みで未完了の `Task` の終了見込みを 基準日 ＋ 残り（基準日の瞬間（`Project.statusDate`）から残りの分だけプロジェクトカレンダーの稼働時間を進めた瞬間）とすること。'
+// Spec: BD-1
+const BD_1_STARTED = 'タスクが着手済みで未完了で、計画期間 − 実績の期間が 0 より大きい間、`GRS` は診断に使う残りの期間を `計画期間 − 実績の期間` とすること（計画期間は `FR-012` の `IMPS-460`・`IMPS-461` の予定の期間、実績の期間は `FR-011`、単位は稼働時間の分）。タスクが着手済みで未完了で、計画期間 − 実績の期間が 0 以下の間、`GRS` は診断に使う残りの期間を `min(1d, 計画期間)` とすること（`FR-054` の `1d`）。タスクが着手済みで未完了の間、`GRS` は計算の起点から残りの期間だけプロジェクトカレンダーの稼働時間を進めた瞬間と `finish` の遅い方を終了見込みとすること。`GRS` は、計算の起点を基準日の瞬間（`Project.statusDate`）とすること。タスクが中断中で `plannedResume` が基準日より後の間、`GRS` は計算の起点を `plannedResume` に替えること。'
 const DQ_2 = 'max(0, 最早開始 − `start`) —— 巻き添え'
 const DQ_3 = 'max(0, `DQ-1` − (最早開始 ＋ 計画期間)) —— 発生源'
 const DW_1_PURPLE = '原因の `Task` と、その依存の下流すべて'
@@ -194,7 +195,6 @@ interface Child {
   readonly milestone?: boolean
   readonly actualStart?: string
   readonly actualFinish?: string
-  readonly percentComplete?: number
 }
 
 const earliest = (values: readonly string[]): string => [...values].sort()[0] as string
@@ -215,7 +215,6 @@ function documentOf(statusDate: string, children: readonly Child[]): Document {
     finish: latest(children.map((one) => one.finish)),
     ...present('actualStart', started.length > 0 ? earliest(started) : null),
     ...present('actualFinish', allDone ? latest(children.map((one) => one.actualFinish as string)) : null),
-    percentComplete: allDone ? 100 : 0,
     grs: { taskGroupId: R0 },
   })
   const tasks = children.map((one) =>
@@ -227,7 +226,6 @@ function documentOf(statusDate: string, children: readonly Child[]): Document {
       milestone: one.milestone === true,
       ...present('actualStart', one.actualStart),
       ...present('actualFinish', one.actualFinish),
-      percentComplete: one.percentComplete ?? (one.actualFinish !== undefined ? 100 : 0),
       ...((one.after ?? []).length === 0 ? {} : { predecessorLinks: (one.after ?? []).map(([uid, type]) => link(uid, type)) }),
       grs: { taskGroupId: R1 },
     }),
@@ -521,7 +519,7 @@ describe(`CR-618 T7 -- T-313 BD-1 / BD-2 / BD-4: the first step of the T6 chain 
   // after the status date (13th): A ends the 15th, 5 working days past its finish on the 8th.
   const make = (): Document =>
     documentOf(at(13, 17), [
-      { ...(CHAIN[0] as Child), actualStart: at(6, 8), percentComplete: 50 },
+      { ...(CHAIN[0] as Child), actualStart: at(6, 8) },
       CHAIN[1] as Child,
       CHAIN[2] as Child,
     ])

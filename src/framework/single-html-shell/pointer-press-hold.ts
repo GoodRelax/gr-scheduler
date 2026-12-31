@@ -121,6 +121,7 @@ export function collectPress(
   on: ScreenPart | null,
 ): PointerPress {
   const session = parts.readSession()
+  const isInRunBegunOnMarker = at.clickCount >= 2 && parts.pointerPress?.isRunBegunOnMarker() === true
   const resolving = at.clickCount >= 2 ? 'doubleClick' : 'press'
   // Trap: without the Task Group Lanes test a bar clipped under the Task Group Panel still takes the press.
   const isOnLanes = on === null && regionAtPointer(frame.regions, at.x, at.y) === 'taskGroupLanes'
@@ -135,9 +136,10 @@ export function collectPress(
   const scrollTrackSideAtPress = scrollTrackSideOf(on, at, parts.pointerPress?.scrollbarsShown() ?? [])
   return {
     at,
-    hit,
+    hit: isInRunBegunOnMarker ? null : hit,
     on,
-    pressRow,
+    pressRow: isInRunBegunOnMarker ? 'PTD-3' : pressRow,
+    isInRunBegunOnMarker,
     followedTo: { x: at.x, y: at.y },
     isTaskGroupGrabCarried: false,
     ...measuredAtPress(frame),
@@ -152,11 +154,14 @@ export function pointerPressHoldOf() {
   let previewDocument: Document | null = null
   let heldPropertiesPanelWidthPx: number | null = null
   let scrollbarsShown: ShownScrollbars = []
+  let isRunBegunOnMarker = false
   return {
     /** @purity semi-pure-mutable */
     pressed: (): PointerPress | null => pressed,
     /** @purity semi-pure-mutable */
     scrollbarsShown: (): ShownScrollbars => scrollbarsShown,
+    /** @purity semi-pure-mutable */
+    isRunBegunOnMarker: (): boolean => isRunBegunOnMarker,
     // Spec: IMPS-2124
     /** @purity non-pure */
     holdScrollbarsShown(shown: ShownScrollbars): void {
@@ -169,6 +174,7 @@ export function pointerPressHoldOf() {
     /** @purity non-pure */
     hold(press: PointerPress): void {
       pressed = press
+      if (press.at.clickCount < 2) isRunBegunOnMarker = press.pressRow === 'PTD-3' && press.hit?.grab === 'GA-18'
     },
     /** @purity non-pure */
     drop(): void {

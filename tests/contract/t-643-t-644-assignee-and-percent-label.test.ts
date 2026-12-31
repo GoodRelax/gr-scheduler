@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { day, scheduleOf, stageOf, type TaskSeed } from './t-038-layout-stage'
 
 const ASSIGNEE = 'scheduleCanvasElements.isAssigneeLabelVisible'
-const PERCENT = 'scheduleCanvasElements.isPercentCompleteLabelVisible'
+const PERCENT = 'scheduleCanvasElements.isActualToPlannedDurationLabelVisible'
 
 // Why: MSPDI Resource/Type, 0 = Material, 1 = Work (mspdi_pj15.xsd); AT-88 marks a cost resource.
 const RESOURCES = [
@@ -14,13 +14,15 @@ const RESOURCES = [
   { uid: 3, name: 'Travel budget', type: 1, isCostResource: true },
   { uid: 4, name: '', type: 1 },
 ]
-const started = { actualStart: day(20), percentComplete: 40 }
+// Why: every day is worked; the plan runs over days 20 .. 29 and the actual over days 20 .. 23 (a finish-side 00:00 ends the
+// day before), so UF-75 counts 40 (FR-012).
+const started = { actualStart: day(20), actualStop: day(24) }
 const seeds: readonly TaskSeed[] = [
   { uid: 1, start: 20, finish: 30, name: 'Material only', extra: started },
   { uid: 2, start: 20, finish: 30, name: 'Cost only', extra: started },
   { uid: 3, start: 20, finish: 30, name: 'Unnamed only', extra: started },
-  { uid: 4, start: 20, finish: 30, name: 'Not started', extra: { percentComplete: 0 } },
-  { uid: 5, start: 20, finish: 30, name: 'Started at zero', extra: { actualStart: day(20), percentComplete: 0 } },
+  { uid: 4, start: 20, finish: 30, name: 'Not started', extra: {} },
+  { uid: 5, start: 20, finish: 30, name: 'Started at zero', extra: { actualStart: day(20), actualStop: day(20) } },
 ]
 const schedule = scheduleOf(seeds, {
   resources: RESOURCES,

@@ -38,7 +38,8 @@ vi.mock('node:fs/promises', async (importOriginal) => {
       return real.lstat(path)
     },
     rename: async (from: string, to: string): Promise<void> => {
-      const step = to.endsWith('.bak') ? 'moveToBackup' : from.endsWith('.bak') ? 'restoreBackup' : 'placeNew'
+      const isBackup = (path: string): boolean => path.endsWith('-auto-bak.json')
+      const step = isBackup(to) ? 'moveToBackup' : isBackup(from) ? 'restoreBackup' : 'placeNew'
       taken(step, `rename '${from}' -> '${to}'`)
       const held = step === 'placeNew' ? disk.heldPlacing : null
       if (held !== null) {
@@ -219,10 +220,10 @@ const threeSentencesOf = (fileName: string, backupFilePath: string): string =>
 
 // Spec: NFR-017, IMPS-2112, AG-12
 describe('IMPS-2112: whichever step of the overwrite fails, plan.json keeps the earlier content under its name', () => {
-  const BOTH = { 'plan.json': EARLIER, 'plan.json.bak': OLDER }
+  const BOTH = { 'plan.json': EARLIER, 'plan-auto-bak.json': OLDER }
   const failures: readonly (readonly [string, Partial<Record<Step, string>>, Record<string, string>])[] = [
     ['writing the temporary file (a full disk)', { writeTemporary: 'ENOSPC' }, BOTH],
-    ['moving the earlier file to .bak', { moveToBackup: 'EPERM' }, BOTH],
+    ['moving the earlier file to plain backup', { moveToBackup: 'EPERM' }, BOTH],
     ['putting the new file in place (EPERM)', { placeNew: 'EPERM' }, { 'plan.json': EARLIER }],
     ['putting the new file in place (EBUSY)', { placeNew: 'EBUSY' }, { 'plan.json': EARLIER }],
   ]
@@ -236,7 +237,7 @@ describe('IMPS-2112: whichever step of the overwrite fails, plan.json keeps the 
     expect(messageOf(answer)).not.toContain('earlier content')
   })
 
-  it('.bak goes back to its name before the temporary file is removed', async () => {
+  it('the plain backup goes back to its name before the temporary file is removed', async () => {
     await overwrite({ 'plan.json': EARLIER }, { placeNew: 'EPERM' })
     expect(disk.steps.filter((step) => step !== 'lookUp')).toEqual(['writeTemporary', 'moveToBackup', 'placeNew', 'restoreBackup', 'removeTemporary'])
   })
@@ -247,7 +248,7 @@ describe('IMPS-2112: whichever step of the overwrite fails, plan.json keeps the 
     expect(messageOf(answer)).toContain('EPERM')
   })
 
-  it('after a failed save the same save succeeds and keeps the earlier content as .bak', async () => {
+  it('after a failed save the same save succeeds and keeps the earlier content as plain backup', async () => {
     const { folder, callTool } = await relayed(NEWER)
     writeFileSync(join(folder, 'plan.json'), EARLIER)
     disk.failing.set('placeNew', 'EBUSY')
@@ -255,20 +256,20 @@ describe('IMPS-2112: whichever step of the overwrite fails, plan.json keeps the 
     disk.failing.clear()
     const answer = await callTool('exportJson', { fileName: 'plan.json', canOverwrite: true })
     expect(answer['isAccepted']).toBe(true)
-    expect(filesOf(folder)).toEqual({ 'plan.json': NEWER, 'plan.json.bak': EARLIER })
+    expect(filesOf(folder)).toEqual({ 'plan.json': NEWER, 'plan-auto-bak.json': EARLIER })
   })
 
-  it('a save of a new name that fails leaves a .bak it did not make alone, and adds no sentence', async () => {
-    const { folder, answer } = await overwrite({ 'plan.json.bak': OLDER }, { placeNew: 'EPERM', restoreBackup: 'EPERM' })
-    expect(filesOf(folder)).toEqual({ 'plan.json.bak': OLDER })
+  it('a save of a new name that fails leaves a plain backup it did not make alone, and adds no sentence', async () => {
+    const { folder, answer } = await overwrite({ 'plan-auto-bak.json': OLDER }, { placeNew: 'EPERM', restoreBackup: 'EPERM' })
+    expect(filesOf(folder)).toEqual({ 'plan-auto-bak.json': OLDER })
     expect(disk.steps).not.toContain('restoreBackup')
     expect(messageOf(answer)).not.toContain('earlier content')
   })
 })
 
 // Spec: NFR-017, IMPS-2112, AG-12
-describe('IMPS-2112, BGQA105: when .bak cannot go back either, the refusal says where the earlier content is', () => {
-  it('the earlier content stays in .bak, and the three sentences follow the message of today', async () => {
+describe('IMPS-2112, BGQA105: when plain backup cannot go back either, the refusal says where the earlier content is', () => {
+  it('the earlier content stays in plain backup, and the three sentences follow the message of today', async () => {
     const { folder, callTool } = await relayed(NEWER)
     const sub = join(folder, 'sub')
     mkdirSync(sub)
@@ -276,11 +277,11 @@ describe('IMPS-2112, BGQA105: when .bak cannot go back either, the refusal says 
     disk.failing.set('placeNew', 'EPERM').set('restoreBackup', 'EBUSY')
     const answer = await callTool('exportJson', { fileName: 'sub/plan.json', canOverwrite: true })
 
-    expect(filesOf(sub)).toEqual({ 'plan.json.bak': EARLIER })
+    expect(filesOf(sub)).toEqual({ 'plan-auto-bak.json': EARLIER })
     const place = join(sub, 'plan.json')
     const message = messageOf(answer)
     expect(message.startsWith(`${place} could not be written: Error: EPERM: `)).toBe(true)
-    expect(message.endsWith(`'. ${threeSentencesOf('plan.json', `${place}.bak`)}`)).toBe(true)
+    expect(message.endsWith(`'. ${threeSentencesOf('plan.json', join(sub, 'plan-auto-bak.json'))}`)).toBe(true)
     expect(message, 'the message tells the first failure, not the failure to go back').not.toContain('EBUSY')
   })
 
@@ -291,7 +292,7 @@ describe('IMPS-2112, BGQA105: when .bak cannot go back either, the refusal says 
     expect(Object.keys(refusalOf(told.answer))).toEqual(Object.keys(refusalOf(plain.answer)))
     expect(refusalOf(told.answer)['reason']).toBe('saveFolderUnavailable')
     expect(refusalOf(told.answer)['saveFolderPath']).toBe(told.folder)
-    expect(existsSync(join(told.folder, 'plan.json.bak'))).toBe(true)
+    expect(existsSync(join(told.folder, 'plan-auto-bak.json'))).toBe(true)
   })
 
   it('the manuscript holds the three sentences the owner chose, letter for letter', () => {
@@ -305,8 +306,8 @@ describe('IMPS-2112, BGQA105: when .bak cannot go back either, the refusal says 
     ['a message without a period gets one', 'It failed', 'It failed. '],
     ['a message with a period keeps the one it has', 'It failed.', 'It failed. '],
   ])('%s, then one space', (_label, message, start) => {
-    const told = backupNotRestoredMessage(message, 'plan.json', '/saves/plan.json.bak')
-    expect(told).toBe(start + threeSentencesOf('plan.json', '/saves/plan.json.bak'))
+    const told = backupNotRestoredMessage(message, 'plan.json', '/saves/plan-auto-bak.json')
+    expect(told).toBe(start + threeSentencesOf('plan.json', '/saves/plan-auto-bak.json'))
   })
 
   it('a file name that looks like a slot is written as it is', () => {
@@ -322,7 +323,7 @@ interface TwoSaves {
   readonly stepsWhileHeld: readonly string[]
 }
 
-// Why: the first save stops between moving plan.json to .bak and placing its new file; the second save is asked for there.
+// Why: the first save stops between moving plan.json to plain backup and placing its new file; the second save is asked for there.
 async function secondSaveDuringTheFirst(firstFailsWith: string | null, heldMs: number, options: Json = {}, secondName = 'plan.json'): Promise<TwoSaves> {
   const contents = ['content of the first save', 'content of the second save']
   const { folder, callTool } = await relayed(() => contents.shift() ?? 'no third save', options)
@@ -347,14 +348,14 @@ describe('IMPS-2112: one GRS Relay makes its saves one at a time, so a save told
     const { folder, first, second } = await secondSaveDuringTheFirst('EPERM', HELD_MS)
     expect(first['isAccepted']).toBe(false)
     expect(second['isAccepted']).toBe(true)
-    expect(filesOf(folder)).toEqual({ 'plan.json': 'content of the second save', 'plan.json.bak': EARLIER })
+    expect(filesOf(folder)).toEqual({ 'plan.json': 'content of the second save', 'plan-auto-bak.json': EARLIER })
   })
 
-  it('two saves told as done leave both contents: the second in plan.json, the first in .bak', async () => {
+  it('two saves told as done leave both contents: the second in plan.json, the first in plain backup', async () => {
     const { folder, first, second } = await secondSaveDuringTheFirst(null, HELD_MS)
     expect([first['isAccepted'], second['isAccepted']]).toEqual([true, true])
-    expect(second['backupFilePath']).toBe(join(folder, 'plan.json.bak'))
-    expect(filesOf(folder)).toEqual({ 'plan.json': 'content of the second save', 'plan.json.bak': 'content of the first save' })
+    expect(second['backupFilePath']).toBe(join(folder, 'plan-auto-bak.json'))
+    expect(filesOf(folder)).toEqual({ 'plan.json': 'content of the second save', 'plan-auto-bak.json': 'content of the first save' })
   })
 
   it('a save of another name waits for its turn as well', async () => {
@@ -382,7 +383,7 @@ describe('IMPS-2112: one GRS Relay makes its saves one at a time, so a save told
     expect(filesOf(folder)).toEqual({ 'plan.json': EARLIER })
     disk.failing.clear()
     expect((await save())['isAccepted']).toBe(true)
-    expect(filesOf(folder)).toEqual({ 'plan.json': NEWER, 'plan.json.bak': EARLIER })
+    expect(filesOf(folder)).toEqual({ 'plan.json': NEWER, 'plan-auto-bak.json': EARLIER })
   })
 })
 

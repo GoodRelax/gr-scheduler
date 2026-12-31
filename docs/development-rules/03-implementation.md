@@ -42,7 +42,6 @@ tools/generate_entity_types.py  公開する写しの一覧（`PUBLISHED_READ_BY
 AGENT_API_VALUES_GUARDS              `Agent API` のガードごとの判定（表 T-296 の領域のガードの一覧の式から組む。`tools/generate_state_machine_types.py` が刷る。`CR-767` の波 3）
 AGENT_API_VALUES_INITIAL_AXES        `Agent API` の状態機械の初期の種類（表 T-296 の状態の一覧の初期。`tools/generate_state_machine_types.py` が刷る）
 BLOCKER_ROW_OF_CAUSE                 遅延診断の壁の名ごとの行（表 T-316 の「名」の欄、`AV-30`。`delay-diagnosis.ts` が読む。`CR-919`）
-CHANGE_LOG_TEXT_LENGTHS              変更履歴の 1 件の文字列の列ごとの字の数の下限と上限（`erd.json`。`edit-change-log.ts` が読む。`CR-945`）
 COLOR_NAME_VALUES                   パレット色の名ごとの描く値（表 T-294。`SvgRenderer` が塗る）
 COLUMN_DEFAULTS                      列の既定値（表 T-058 が刷る）
 COLUMN_SHAPES                        列の入力の形・選択肢・下限上限（`erd.json`）
@@ -73,7 +72,7 @@ NOT_STORED_RELAY_CALL_DEADLINE       取次がページの答えを待つ締め�
 NOT_STORED_DUAL_CURSOR_SIZES         2 連カーソルと基準日線の線の太さ（`S-194` / `S-333`）
 NOT_STORED_DELAY_MARK_SIZES          遅れの記号 `(!)` の縦棒と点の寸法（`S-328` 〜 `S-331`）
 NOT_STORED_BOTTLENECK_THRESHOLD      ボトルネックとする押し出し日数の下限（`S-397`、`CR-561`。`delay-diagnosis.ts` が読む）
-NOT_STORED_DUMMY_ACTUAL_MINUTES      時刻を表示しているときにダミーから置く実績の長さ（`S-585`、`CR-756`。`task-plan-actual.ts` が読む）
+NOT_STORED_DUMMY_ACTUAL_MINUTES      時刻を表示しているときにダミーから置く実績の長さ（`S-585`、`CR-756`。`task-plan-actual.ts` が読む）。写しは 2 つ —— `field-commit.ts` も、未着手のタスクに入れた実績開始日から `actualStop` を求めるときに読む（`PR-4`、`CR-949`）
 NOT_STORED_DUMMY_SIZES               実績のダミーを描く幅の上限と、進捗マーカーの径に対する比と、時刻を表示しているときの長さ（`S-180` / `S-247` / `S-585`）
 NOT_STORED_END_POINTER_SIZES         本ツールが描くポインタの画像の大きさと縁（表 T-269。`S-249` / `S-294` 〜 `S-297`）
 NOT_STORED_ENTRANCE_SIZES            タスクグループパネルの入口の図形の箱・枠・隙間（`S-138` / `S-237` / `S-243`）
@@ -91,6 +90,7 @@ NOT_STORED_LIMITS                    取り消しの段数と上限（`S-94` / `
 NOT_STORED_PALETTE_GROUP_RULE_SIZES  パレットの群の境目の線（`S-143`）
 NOT_STORED_PALETTE_ROW_CAP           パレットの 1 つの群が 1 段に並べる入口の数の上限（`S-488`、`CR-652`）
 NOT_STORED_ARMED_LABEL_SIZES         パレットの、いま構えているものの名称ラベルの字の大きさ（`S-489`、`CR-652`）
+NOT_STORED_OPENED_FILE_READ_DEADLINE 保存の選択面を出す前に、開いているファイルの中身を読む長さの上限（`S-657`）
 NOT_STORED_PALETTE_OPENING_SHARE     頁を開いたときにパレットを最小化して出す、`Task Group Lanes` を覆う割合の境（`S-649`、表 T-449 の `IMPS-2092`、`CR-904`）
 NOT_STORED_PANEL_DIVIDER_SIZES       `Panel Divider` の掴み帯（`S-134`）
 NOT_STORED_PROPERTIES_PANEL_SIZES    `Properties Panel` が開く幅（`S-171`）
@@ -159,6 +159,7 @@ ELSEWHERE_DECLARED_FIELDS_MATCH      ほかのコンポーネントが宣言す�
 MEMBER_PARAMETERS                    引数を持つメンバごとの引数の名の順（表 T-107 の引数の欄。同じ生成器が `relayed-call.ts` に刷る。`CR-765`）
 READ_PAGE_URL                        取次が自分で答えるメンバ `readPageUrl` の確定名（表 T-107 の `AM-36` の `answeredBy: relay`、`AG-12` の ④。同じ生成器が `mcp-relay-server.ts` に刷る。`CR-846`）
 OPEN_PAGE_IN_BROWSER                 取次が自分で答えるメンバ `openPageInBrowser` の確定名（表 T-107 の `AM-37` の `answeredBy: relay`、`AG-12` の ④。同じ生成器。`CR-880`）
+READ_HOW_TO_CONVERT_SCHEDULE_TO_GRS_JSON  取次が自分で答えるメンバ `readHowToConvertScheduleToGrsJson` の確定名（表 T-107 の `AM-42` の `answeredBy: relay`、`AG-12` の ④。同じ生成器。`CR-948`）
 READ_SCHEMA                          取次が自分で答えるメンバ `readSchema` の確定名（表 T-107 の `AM-30` の `answeredBy: relay`、`AG-12` の ④。同じ生成器。`CR-846`）
 WATCH_CHANGES                        取次が待つメンバの確定名（表 T-107 の `AM-17`。同じ生成器が `mcp-relay-server.ts` に刷る。`CR-765`）
 WAIT_MS_KEY                          そのメンバの MCP だけの鍵（`AM-17` の `waitMs`、`AG-12` の ⑤。同じ生成器。`CR-765`）
@@ -201,6 +202,8 @@ SHAPE_FIELDS_MATCH                   命令が運ぶ形のうち、ほかのコ�
 SHOW_MODE_GUARDS                     タスクグループの木のガードごとの判定（表 T-328 の領域のガードの一覧の式から組む。判定はどれも 1 つの入力を受ける。`tools/generate_state_machine_types.py` が刷る。`CR-768` の C 部の後）
 SHOW_MODE_TRANSITIONS                タスクグループの木の状態遷移表の升を 1 つずつ並べたもの（表 T-328。`tools/generate_state_machine_types.py` が `task-group-folding.ts` に刷る）
 STATES_IN_TABLE_ORDER                進捗ステータスの 5 つの値を表 T-019a の行の順に並べた物（用語集の `progressStatus` の下の語と `xSpecTableRowId` から、`CR-939`）。`ScreenRenderer` の検索パネルが行の語を値に当てる。型 `ProgressStatus` は `Schedule` に同じ生成器が刷る
+PROGRESS_COLUMN_SETS                 タスクが同時に持てる進捗の列の組（表 T-019）。GRS JSON のスキーマの Task の規則のうち、列があるかないかだけを問う規則から刷る（`CR-949`）。`DocumentCodec` の json-codec.ts が読み込みで組を照らす。型 `ProgressColumnSet` は MSPDI の読み込みが返す形を作る
+TEXT_COLUMN_LENGTHS                  文字の列ごとの字の数の下限と上限と、文書の中の置き場（刊行するスキーマの `maxLength`、表 T-768 の `IMPS-2220`。識別子の列を除く。`CHANGE_LOG_TEXT_LENGTHS` と `TASK_NOTES_MAX_LENGTH` を畳んだ。画面・命令・読む路が読む。`CR-951`）
 VISIBLE_ELEMENT_BY_ENTRY             表示の切り替えの入口が反転する 表 T-202 の真偽の鍵（表 T-109 の `切り替える設定値`。`FR-049`、`CR-589`）。写しは 3 つ —— 翻訳係・`Command Palette`・`App Header`
 GUIDE_CURSOR_MODE_BY_ENTRY           ガイドカーソルの入口が書く `S-66` の値（同じ欄。`FR-048`、`CR-589`）。写しは 2 つ —— 翻訳係・`Command Palette`
 WATERMARK_UNLOCK_DIGEST              既定の透かし解除パスワードの SHA-256（表 T-207 の `S-101`）

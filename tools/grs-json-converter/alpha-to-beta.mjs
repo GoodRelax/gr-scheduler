@@ -23,7 +23,8 @@ const UTC_INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/
 
 /**
  * @typedef {{ ok: true, beta: Record<string, unknown>, notes: string[] }} Converted
- * @typedef {{ ok: false, reason: 'notAnObject' | 'notAlphaDocument' | 'invalidAlphaDocument' | 'unconvertibleValue', message: string }} Refused
+ * @typedef {{ jsonPointer: string, message: string }} ConversionFault where the refused value stands in the alpha file, told without the value
+ * @typedef {{ ok: false, reason: 'notAnObject' | 'notAlphaDocument' | 'invalidAlphaDocument' | 'unconvertibleValue', message: string, fault: ConversionFault }} Refused
  * @typedef {Record<string, any>} Obj
  * @typedef {'start' | 'finish' | 'dateDay' | 'dayEnd'} Side how a date-time is written (sideTextOf)
  */
@@ -32,11 +33,54 @@ class Refusal extends Error {
   /**
    * @param {Refused['reason']} reason
    * @param {string} message
+   * @param {string} [valueFreeMessage] the message without any value of the document; left out when the message holds none
    */
-  constructor(reason, message) {
+  constructor(reason, message, valueFreeMessage = message) {
     super(message)
     this.reason = reason
+    this.fault = { jsonPointer: '', message: valueFreeMessage }
   }
+}
+
+/**
+ * Puts the place in the alpha file in front of the pointer of a refusal that the conversion throws.
+ * @template T @param {string} pointer @param {() => T} convert @returns {T}
+ */
+function within(pointer, convert) {
+  try {
+    return convert()
+  } catch (error) {
+    if (error instanceof Refusal) error.fault = { ...error.fault, jsonPointer: `${pointer}${error.fault.jsonPointer}` }
+    throw error
+  }
+}
+
+/**
+ * The place of each row in its list of the alpha file as read; mending drops rows, so a later index can name another row.
+ * @type {WeakMap<object, number>}
+ */
+const originalIndexOfRow = new WeakMap()
+
+/** @param {Obj} alpha */
+function keepOriginalIndexes(alpha) {
+  for (const rows of [...Object.values(alpha.schedule), alpha.changeLog]) {
+    arrayOf(rows).forEach((row, index) => {
+      if (isObject(row)) originalIndexOfRow.set(row, index)
+    })
+  }
+}
+
+/** @param {string} list @param {unknown} row @param {number} index @returns {string} the JSON Pointer of a row in the alpha file as read */
+function pointerOfRow(list, row, index) {
+  return `${list}/${(isObject(row) ? originalIndexOfRow.get(row) : undefined) ?? index}`
+}
+
+/**
+ * Names a uid of the alpha file; a uid that is no integer is free text, so only its lack is told.
+ * @param {unknown} uid @returns {string}
+ */
+function uidName(uid) {
+  return isInteger(uid) ? String(uid) : 'without an integer uid'
 }
 
 /**
@@ -58,7 +102,7 @@ export function convertAlphaToBeta(alpha, betaSchemaVersionUtc) {
     const beta = convertDocument(alpha, betaSchemaVersionUtc, notes)
     return { ok: true, beta, notes: notes.list() }
   } catch (error) {
-    if (error instanceof Refusal) return { ok: false, reason: error.reason, message: error.message }
+    if (error instanceof Refusal) return { ok: false, reason: error.reason, message: error.message, fault: error.fault }
     throw error
   }
 }
@@ -238,12 +282,13 @@ function dateTime(value, where, side = 'start', finishTime = DEFAULT_FINISH_TIME
   if (value === null || value === undefined) return undefined
   const read = alphaDateTimeOf(value)
   if (read !== null) return sideTextOf(read, side, finishTime)
-  throw new Refusal('unconvertibleValue', `${where} holds the date-time ${JSON.stringify(value)}, which the GRS JSON 2.0.0 shape cannot hold (the GRS JSON 2.0.0 shape needs YYYY-MM-DDTHH:MM:SS with a four-digit year).`)
+  throw new Refusal('unconvertibleValue', `${where} holds the date-time ${JSON.stringify(value)}, which the GRS JSON 2.0.0 shape cannot hold (the GRS JSON 2.0.0 shape needs YYYY-MM-DDTHH:MM:SS with a four-digit year).`,
+    `${where} holds no date-time that the GRS JSON 2.0.0 shape can hold (YYYY-MM-DDTHH:MM:SS with a four-digit year).`)
 }
 
 /**
  * A milestone's dates are finish-side (WT-5, CR-940), and the alpha GRS drew a milestone on the date part of its
- * start (dayOf), so its plan and actual dates and its resume are 'dateDay'; a task keeps the side given.
+ * start (dayOf), so its plan and actual dates, its stop and its resume are 'dateDay'; a task keeps the side given.
  * @param {Obj} task @param {'start' | 'finish'} side @returns {Side}
  */
 function sideOfAlpha(task, side) {
@@ -267,6 +312,27 @@ function taskDateTime(value, where, notes, side = 'start', finishTime = DEFAULT_
 }
 
 /**
+ * The start and an end of one pair of dates, kept in order. Each is written on its own side, so an end written at
+ * the finish time, or a milestone's start, can pass the other date although the alpha GRS opened the pair in order;
+ * the GRS refuses a reversed pair (IV-10, IV-21). The end then closes its day at 00:00:00 of the day after, and a
+ * milestone's start whose time was filled takes the end; both keep the day the alpha GRS showed. A pair the
+ * file itself held reversed, over hours no one works, keeps its two instants.
+ * @param {string | undefined} start @param {string | undefined} end
+ * @param {{ start: unknown, end: unknown, endSide: Side }} held the values of the file
+ * @returns {{ start: string | undefined, end: string | undefined }}
+ * @purity pure
+ */
+function pairInOrder(start, end, held) {
+  if (start === undefined || end === undefined || end >= start) return { start, end }
+  const [readStart, readEnd] = [alphaDateTimeOf(held.start), alphaDateTimeOf(held.end)]
+  const closed = readEnd === null ? end : sideTextOf(readEnd, held.endSide, '00:00:00')
+  if (closed >= start || readStart === null) return { start, end: closed }
+  const startHeld = sideTextOf(readStart, 'start', '00:00:00')
+  const isReversedInFile = readStart.time !== undefined && startHeld > closed
+  return { start: startHeld === start || isReversedInFile ? startHeld : closed, end: closed }
+}
+
+/**
  * A date-time of documentSettings. The alpha GRS put the default in place of a value it could not read (OP-6),
  * so such a value is dropped, with a note, instead of refusing the file (DFC-4029).
  * @param {unknown} value @param {string} where @param {Notes} notes @returns {string | undefined}
@@ -283,7 +349,8 @@ function settingDateTime(value, where, notes) {
 function timeOfDay(value, where) {
   if (value === null || value === undefined) return undefined
   if (typeof value === 'string' && TIME.test(value)) return value.slice(0, 8)
-  throw new Refusal('unconvertibleValue', `${where} holds the time ${JSON.stringify(value)}, which the GRS JSON 2.0.0 shape cannot hold (the GRS JSON 2.0.0 shape needs HH:MM:SS).`)
+  throw new Refusal('unconvertibleValue', `${where} holds the time ${JSON.stringify(value)}, which the GRS JSON 2.0.0 shape cannot hold (the GRS JSON 2.0.0 shape needs HH:MM:SS).`,
+    `${where} holds no time that the GRS JSON 2.0.0 shape can hold (HH:MM:SS).`)
 }
 
 /**
@@ -300,7 +367,8 @@ function utcInstant(value, where) {
       if (/^\d{4}-/.test(iso)) return `${iso.slice(0, 19)}Z`
     }
   }
-  throw new Refusal('unconvertibleValue', `${where} holds the UTC time ${JSON.stringify(value)}, which the GRS JSON 2.0.0 shape cannot hold.`)
+  throw new Refusal('unconvertibleValue', `${where} holds the UTC time ${JSON.stringify(value)}, which the GRS JSON 2.0.0 shape cannot hold.`,
+    `${where} holds no UTC time that the GRS JSON 2.0.0 shape can hold.`)
 }
 
 /** @param {string} day YYYY-MM-DD @param {number} delta @returns {string} */
@@ -324,7 +392,7 @@ function uuid(value, where) {
   if (value === null || value === undefined) return undefined
   const lower = typeof value === 'string' ? value.toLowerCase() : ''
   if (UUID.test(lower)) return lower
-  throw new Refusal('invalidAlphaDocument', `${where} holds ${JSON.stringify(value)}, which is not a UUID.`)
+  throw new Refusal('invalidAlphaDocument', `${where} holds ${JSON.stringify(value)}, which is not a UUID.`, `${where} holds no UUID.`)
 }
 
 // ---------------------------------------------------------------------------
@@ -413,7 +481,10 @@ function settingZoneOf(value, where, notes) {
 /** @param {string} offsetKey such as "UTC+09:00" or "UTC-04:00 DST" */
 function utcOffsetOf(offsetKey) {
   const match = /^UTC([+-]\d{2}:\d{2})( DST)?$/.exec(offsetKey)
-  if (match === null) throw new Refusal('invalidAlphaDocument', `The time zone ${JSON.stringify(offsetKey)} is not an alpha time zone key.`)
+  if (match === null) {
+    throw new Refusal('invalidAlphaDocument', `The time zone ${JSON.stringify(offsetKey)} is not an alpha time zone key.`,
+      'The time zone is not an alpha time zone key, such as UTC+09:00.')
+  }
   return { utcOffset: match[1], daylight: match[2] !== undefined }
 }
 
@@ -635,7 +706,8 @@ function checkedAlphaDocument(alpha) {
   }
   if (alpha.schemaVersion !== ALPHA_SCHEMA_VERSION) {
     const found = alpha.schemaVersion === undefined ? 'no schemaVersion' : `schemaVersion ${JSON.stringify(alpha.schemaVersion)}`
-    throw new Refusal('notAlphaDocument', `The file is not an alpha GRS JSON document: the file has ${found}, and the converter reads only schemaVersion ${ALPHA_SCHEMA_VERSION}.`)
+    throw new Refusal('notAlphaDocument', `The file is not an alpha GRS JSON document: the file has ${found}, and the converter reads only schemaVersion ${ALPHA_SCHEMA_VERSION}.`,
+      `The file is not an alpha GRS JSON document: the converter reads only schemaVersion ${ALPHA_SCHEMA_VERSION}.`)
   }
   const schedule = alpha.schedule
   const settings = alpha.documentSettings
@@ -661,6 +733,7 @@ function checkedAlphaDocument(alpha) {
 function withAlphaFaultsMended(alpha, notes) {
   const copy = JSON.parse(JSON.stringify(alpha))
   const schedule = copy.schedule
+  keepOriginalIndexes(copy)
   const issuer = uidIssuer(copy)
   mendIdsThatAreNotUuids(copy, notes)
   mendRepeatedKeys(schedule, issuer, notes)
@@ -1029,7 +1102,8 @@ function withUidsInRange(alpha, notes) {
     const map = new Map()
     for (const row of rows) {
       if (isUid(row.uid)) continue
-      if (last >= MAX_UID) throw new Refusal('unconvertibleValue', `The ${what} uid ${JSON.stringify(row.uid)} is outside 1..2147483647, and no free uid is left to give the ${what}.`)
+      if (last >= MAX_UID) throw new Refusal('unconvertibleValue', `The ${what} uid ${JSON.stringify(row.uid)} is outside 1..2147483647, and no free uid is left to give the ${what}.`,
+        `A ${what} uid is outside 1..2147483647, and no free uid is left to give the ${what}.`)
       last += 1
       if (!map.has(row.uid)) map.set(row.uid, last)
       notes.add(`A ${what} uid outside 1..2147483647 was renumbered to a fresh uid above every uid in use, and every reference to the uid was rewritten`, `${row.uid} -> ${last}`)
@@ -1095,9 +1169,11 @@ function convertStamp(stamp, notes) {
   if (!isObject(stamp)) return undefined
   /** @type {Obj} */
   const out = {}
-  put(out, 'scheduleDataUpdatedAt', utcInstant(stamp.scheduleUpdatedAt, 'documentStamp.scheduleUpdatedAt'))
-  put(out, 'documentUpdatedAt', utcInstant(stamp.settingsUpdatedAt, 'documentStamp.settingsUpdatedAt'))
-  put(out, 'fileSavedAt', utcInstant(stamp.fileSavedAt, 'documentStamp.fileSavedAt'))
+  within('/documentStamp', () => {
+    put(out, 'scheduleDataUpdatedAt', utcInstant(stamp.scheduleUpdatedAt, 'documentStamp.scheduleUpdatedAt'))
+    put(out, 'documentUpdatedAt', utcInstant(stamp.settingsUpdatedAt, 'documentStamp.settingsUpdatedAt'))
+    put(out, 'fileSavedAt', utcInstant(stamp.fileSavedAt, 'documentStamp.fileSavedAt'))
+  })
   out.lastEditedBy = editorOf(stamp.lastEditedBy, notes)
   return out
 }
@@ -1106,7 +1182,7 @@ function convertStamp(stamp, notes) {
 function convertChangeLog(changeLog, notes) {
   const rows = arrayOf(changeLog).map((row, index) => ({ row, index }))
   rows.sort((a, b) => (a.row.ordinal ?? 0) - (b.row.ordinal ?? 0) || a.index - b.index)
-  return rows.map(({ row }) => {
+  return rows.map(({ row, index }) => within(pointerOfRow('/changeLog', row, index), () => {
     /** @type {Obj} */
     const out = {}
     const changedAt = utcInstant(row.changedAt, 'changeLog.changedAt')
@@ -1119,7 +1195,7 @@ function convertChangeLog(changeLog, notes) {
     }
     put(out, 'changeDescription', text(row.explanation, 65535, 'changeLog.explanation', notes))
     return out
-  })
+  }))
 }
 
 // --- task groups --------------------------------------------------------------
@@ -1134,13 +1210,13 @@ function convertChangeLog(changeLog, notes) {
  */
 function convertTaskGroups(schedule, settings, notes) {
   const alphaGroups = arrayOf(schedule.taskGroups)
-  const ids = new Set(alphaGroups.map((group) => /** @type {string} */ (uuid(group.id, 'A task group id'))))
+  const ids = new Set(alphaGroups.map((group, index) => /** @type {string} */ (within(pointerOfRow('/schedule/taskGroups', group, index), () => uuid(group.id, 'A task group id')))))
   /** @type {Map<string, Obj>} */
   const alphaById = new Map()
   for (const group of alphaGroups) alphaById.set(/** @type {string} */ (uuid(group.id, 'A task group id')), group)
   /** @type {Map<string | null, Obj[]>} */
   const children = new Map()
-  alphaGroups.forEach((group, index) => {
+  alphaGroups.forEach((group, index) => within(pointerOfRow('/schedule/taskGroups', group, index), () => {
     const parent = uuid(group.parentId, `The parentId of task group ${group.id}`) ?? null
     if (parent !== null && !ids.has(parent)) {
       throw new Refusal('invalidAlphaDocument', `Task group ${group.id} names the parent task group ${group.parentId}, which the document does not hold.`)
@@ -1148,7 +1224,7 @@ function convertTaskGroups(schedule, settings, notes) {
     const list = children.get(parent) ?? []
     list.push({ group, index })
     children.set(parent, list)
-  })
+  }))
   for (const list of children.values()) {
     list.sort((a, b) => (a.group.order ?? 0) - (b.group.order ?? 0) || a.index - b.index)
   }
@@ -1245,7 +1321,7 @@ function convertScheduleData(schedule, groups, sessionIdOf, notes) {
   const project = schedule.project
   /** @type {Obj} */
   const out = {}
-  out.scheduleDataTimeZone = { utcOffset: utcOffsetOf(String(project.scheduleDataTimeZone)).utcOffset }
+  out.scheduleDataTimeZone = { utcOffset: within('/schedule/project/scheduleDataTimeZone', () => utcOffsetOf(String(project.scheduleDataTimeZone))).utcOffset }
   const format = { grs: 'grs', pj12: 'mspdi12', pj15: 'mspdi15' }[/** @type {string} */ (project.sourceFormat)]
   put(out, 'sourceFormat', format)
   if (isInteger(project.outlineBase) && project.outlineBase >= 0) out.importedTopTaskOutlineLevel = project.outlineBase
@@ -1257,12 +1333,12 @@ function convertScheduleData(schedule, groups, sessionIdOf, notes) {
   const carriedOf = (name) => listElements.filter((element) => element.name === name)
   const projectElements = listElements.filter((element) => !['Calendar', 'Task', 'Resource', 'Assignment'].includes(element.name))
 
-  out.project = convertProject(project, projectElements, notes)
+  out.project = within('/schedule/project', () => convertProject(project, projectElements, notes))
 
   // Calendars.
   const calendarRows = arrayOf(schedule.calendars).map((row, index) => ({ row, index }))
   calendarRows.sort((a, b) => (a.row.ordinal ?? 0) - (b.row.ordinal ?? 0) || a.index - b.index)
-  const calendars = calendarRows.map(({ row }) => convertCalendar(row, notes))
+  const calendars = calendarRows.map(({ row, index }) => within(pointerOfRow('/schedule/calendars', row, index), () => convertCalendar(row, notes)))
   put(out, 'calendars', calendars)
   put(out, 'passthroughCalendars', passthroughList(calendars.map((one) => ({ uid: one.uid })), carriedOf('Calendar'), 'precedingCalendarUid'))
 
@@ -1351,6 +1427,13 @@ function convertProject(project, elements, notes) {
   return out
 }
 
+/** @param {Obj} day a week day without a day type @param {string} where @param {Notes} notes @returns {Obj} @purity non-pure */
+function mspdiWeekDayOf(day, where, notes) {
+  const times = convertWorkingTimes(day.workingTimes, where, notes).map((time) => mspdiElementOf([['FromTime', time.fromTime], ['ToTime', time.toTime]], {}))
+  const element = mspdiElementOf([['DayType', day.dayType], ['DayWorking', mspdiBoolean(day.dayWorking)]], day)
+  return times.length === 0 ? element : { ...element, WorkingTimes: { WorkingTime: times } }
+}
+
 /** @param {Obj} row @param {Notes} notes */
 function convertCalendar(row, notes) {
   /** @type {Obj} */
@@ -1373,7 +1456,7 @@ function convertCalendar(row, notes) {
   const extra = {}
   if (unreadDays.length > 0) {
     notes.add('A week day without a day type is kept whole in the grs.passthrough.WeekDays of the calendar', row.uid)
-    extra.WeekDays = { WeekDay: unreadDays.map((day) => mspdiElementOf([['DayType', day.dayType], ['DayWorking', mspdiBoolean(day.dayWorking)]], day)) }
+    extra.WeekDays = { WeekDay: unreadDays.map((day) => mspdiWeekDayOf(day, `calendar ${uidName(row.uid)} week day`, notes)) }
   }
   put(out, 'grs', grsOf(passthroughOf(row, notes, `calendar ${row.uid}`, extra)))
   put(out, 'weekDays', weekDays)
@@ -1409,13 +1492,13 @@ function convertWeekDay(day, calendarUid, notes) {
   const out = { dayType: day.dayType }
   if (typeof day.dayWorking === 'boolean') out.dayWorking = day.dayWorking
   put(out, 'grs', grsOf(passthroughOf(day, notes, `calendar ${calendarUid} week day`)))
-  put(out, 'workingTimes', convertWorkingTimes(day.workingTimes, `calendar ${calendarUid} week day ${day.dayType}`, notes))
+  put(out, 'workingTimes', convertWorkingTimes(day.workingTimes, `calendar ${uidName(calendarUid)} week day ${day.dayType}`, notes))
   return out
 }
 
 /** @param {Obj} row @param {number} calendarUid @param {Notes} notes */
 function convertException(row, calendarUid, notes) {
-  const where = `calendar ${calendarUid} exception`
+  const where = `calendar ${uidName(calendarUid)} exception`
   /** @type {Obj} */
   const out = {}
   put(out, 'name', text(row.name, 512, `${where} name`, notes))
@@ -1474,7 +1557,7 @@ function convertTasks(schedule, groups, sessionIdOf, notes) {
 
   /** @type {Map<number, string>} */
   const memberOf = new Map()
-  for (const member of arrayOf(schedule.taskGroupMembers)) {
+  for (const [index, member] of arrayOf(schedule.taskGroupMembers).entries()) {
     if (!uids.has(member.taskUid)) {
       notes.add('A task group member row for a task the document does not hold was dropped', member.taskUid)
       continue
@@ -1483,8 +1566,11 @@ function convertTasks(schedule, groups, sessionIdOf, notes) {
       notes.add('A second task group member row for one task was dropped; GRS JSON 2.0.0 puts each task in exactly one task group', member.taskUid)
       continue
     }
-    const groupId = /** @type {string} */ (uuid(member.taskGroupId, `The task group of task ${member.taskUid}`))
-    if (!groups.ids.has(groupId)) throw new Refusal('invalidAlphaDocument', `Task ${member.taskUid} is in task group ${member.taskGroupId}, which the document does not hold.`)
+    const groupId = within(pointerOfRow('/schedule/taskGroupMembers', member, index), () => {
+      const id = /** @type {string} */ (uuid(member.taskGroupId, `The task group of task ${uidName(member.taskUid)}`))
+      if (!groups.ids.has(id)) throw new Refusal('invalidAlphaDocument', `Task ${uidName(member.taskUid)} is in task group ${id}, which the document does not hold.`)
+      return id
+    })
     memberOf.set(member.taskUid, groupId)
   }
   /** @type {Map<number, Obj>} */
@@ -1512,7 +1598,8 @@ function convertTasks(schedule, groups, sessionIdOf, notes) {
   alphaTasks.forEach((task, index) => {
     const parent = uids.has(task.parentTaskUid) ? task.parentTaskUid : null
     if (task.parentTaskUid !== null && task.parentTaskUid !== undefined && parent === null) {
-      throw new Refusal('invalidAlphaDocument', `Task ${task.uid} names the parent task ${task.parentTaskUid}, which the document does not hold.`)
+      const message = `Task ${uidName(task.uid)} names the parent task ${uidName(task.parentTaskUid)}, which the document does not hold.`
+      within(pointerOfRow('/schedule/tasks', task, index), () => { throw new Refusal('invalidAlphaDocument', message) })
     }
     const list = children.get(parent) ?? []
     list.push({ task, index })
@@ -1542,7 +1629,7 @@ function convertTasks(schedule, groups, sessionIdOf, notes) {
   if (visited.size !== uids.size) throw new Refusal('invalidAlphaDocument', 'The WBS has a cycle: some tasks cannot be reached from the top level.')
 
   const plans = plannedDatesOf(alphaTasks, schedule.project, notes)
-  const list = alphaTasks.map((task) => convertTask(task, {
+  const list = alphaTasks.map((task, index) => within(pointerOfRow('/schedule/tasks', task, index), () => convertTask(task, {
     groupId: memberOf.get(task.uid),
     visual: visualOf.get(task.uid) ?? {},
     origin: originOf.get(task.uid),
@@ -1550,7 +1637,7 @@ function convertTasks(schedule, groups, sessionIdOf, notes) {
     plan: /** @type {{ start: string, finish: string }} */ (plans.get(task.uid)),
     sessionIdOf,
     finishTime: finishTimeOf(schedule.project),
-  }, notes))
+  }, notes)))
   return { list, writeOrder }
 }
 
@@ -1569,11 +1656,13 @@ function plannedDatesOf(tasks, project, notes) {
   /** @type {unknown[]} */
   const placed = []
   const finishTime = finishTimeOf(project)
-  const ends = tasks.map((task) => ({
-    task,
-    start: taskDateTime(task.start, `The start of task ${task.uid}`, notes, sideOfAlpha(task, 'start'), finishTime),
-    finish: taskDateTime(task.finish, `The finish of task ${task.uid}`, notes, sideOfAlpha(task, 'finish'), finishTime),
-  }))
+  const ends = tasks.map((task) => {
+    const { start, end } = pairInOrder(
+      taskDateTime(task.start, `The start of task ${task.uid}`, notes, sideOfAlpha(task, 'start'), finishTime),
+      taskDateTime(task.finish, `The finish of task ${task.uid}`, notes, sideOfAlpha(task, 'finish'), finishTime),
+      { start: task.start, end: task.finish, endSide: sideOfAlpha(task, 'finish') })
+    return { task, start, finish: end }
+  })
   /** @type {{ value: string, source: string } | undefined} */
   let fallback
   for (const { task, start, finish } of ends) {
@@ -1602,11 +1691,11 @@ function plannedDatesOf(tasks, project, notes) {
  * @returns {{ value: string, source: string }}
  */
 function planFallbackOf(ends, project, uid) {
-  const startDate = dateTime(project.startDate, 'project.startDate')
+  const startDate = within('/schedule/project', () => dateTime(project.startDate, 'project.startDate'))
   if (startDate !== undefined) return { value: startDate, source: 'the project start date' }
   const dated = ends.flatMap(({ start, finish }) => [start, finish]).filter((one) => one !== undefined).sort()
   if (dated.length > 0) return { value: /** @type {string} */ (dated[0]), source: 'the earliest planned date of any task' }
-  throw new Refusal('unconvertibleValue', `Task ${uid} has no planned start or finish, and the document has no date to put in place of the missing dates (no project start date and no task with a planned date); the GRS JSON 2.0.0 shape needs both. Give the task dates or the project a start date in the alpha GRS and convert again.`)
+  throw new Refusal('unconvertibleValue', `Task ${uidName(uid)} has no planned start or finish, and the document has no date to put in place of the missing dates (no project start date and no task with a planned date); the GRS JSON 2.0.0 shape needs both. Give the task dates or the project a start date in the alpha GRS and convert again.`)
 }
 
 /**
@@ -1640,12 +1729,29 @@ function isRunningHyperlinkAddress(address) {
 }
 
 /**
+ * The actual dates of a task, all on its sides and in order (pairInOrder). The alpha GRS read the last day of an actual
+ * from the Actual Finish, else from the stop (actualLastDay), so the stop takes the side of the Actual Finish.
+ * @param {Obj} task @param {string} where @param {Notes} notes @param {string} finishTime
+ * @returns {{ actualStart: string | undefined, stop: string | undefined, actualFinish: string | undefined }}
+ * @purity non-pure
+ */
+function actualDatesOf(task, where, notes, finishTime) {
+  const endSide = sideOfAlpha(task, 'finish')
+  const start = taskDateTime(task.actualStart, `The actual start of ${where}`, notes, sideOfAlpha(task, 'start'), finishTime)
+  const finished = pairInOrder(start, taskDateTime(task.actualFinish, `The actual finish of ${where}`, notes, endSide, finishTime),
+    { start: task.actualStart, end: task.actualFinish, endSide })
+  const stopped = pairInOrder(start, taskDateTime(task.stop, `The stop of ${where}`, notes, endSide, finishTime),
+    { start: task.actualStart, end: task.stop, endSide })
+  return { actualStart: finished.end === undefined ? stopped.start : finished.start, stop: stopped.end, actualFinish: finished.end }
+}
+
+/**
  * @param {Obj} task @param {TaskJoin} joined @param {Notes} notes
  */
 function convertTask(task, joined, notes) {
   const where = `task ${task.uid}`
   if (joined.groupId === undefined) {
-    throw new Refusal('invalidAlphaDocument', `Task ${task.uid} is in no task group; the GRS JSON 2.0.0 shape needs one for every task.`)
+    throw new Refusal('invalidAlphaDocument', `Task ${uidName(task.uid)} is in no task group; the GRS JSON 2.0.0 shape needs one for every task.`)
   }
   const carry = isObject(task.carry) ? task.carry : {}
   const isRunning = typeof carry.HyperlinkAddress === 'string' && isRunningHyperlinkAddress(carry.HyperlinkAddress)
@@ -1661,13 +1767,14 @@ function convertTask(task, joined, notes) {
   out.start = joined.plan.start
   out.finish = joined.plan.finish
   const { finishTime } = joined
-  put(out, 'stop', taskDateTime(task.stop, `The stop of ${where}`, notes, 'finish', finishTime))
+  const actual = actualDatesOf(task, where, notes, finishTime)
+  put(out, 'stop', actual.stop)
   put(out, 'resume', taskDateTime(task.resume, `The resume of ${where}`, notes, sideOfAlpha(task, 'start'), finishTime))
   if (typeof task.resumeValid === 'boolean') out.resumeValid = task.resumeValid
   if (typeof task.milestone === 'boolean') out.milestone = task.milestone
   if (isInteger(task.percentComplete) && task.percentComplete >= 0) out.percentComplete = task.percentComplete
-  put(out, 'actualStart', taskDateTime(task.actualStart, `The actual start of ${where}`, notes, sideOfAlpha(task, 'start'), finishTime))
-  put(out, 'actualFinish', taskDateTime(task.actualFinish, `The actual finish of ${where}`, notes, sideOfAlpha(task, 'finish'), finishTime))
+  put(out, 'actualStart', actual.actualStart)
+  put(out, 'actualFinish', actual.actualFinish)
   if (task.calendarUid !== null && task.calendarUid !== undefined) {
     if (isUid(task.calendarUid)) out.calendarUid = task.calendarUid
     else notes.add('A task calendar uid outside 1..2147483647 (MSPDI -1 = the project calendar) was dropped', task.uid)
@@ -1809,9 +1916,12 @@ function convertOrigin(origin, taskUid, sessionIdOf, notes) {
 function convertBaselineTasks(rows, notes, finishTime) {
   /** @type {Obj[]} */
   const out = []
-  for (const row of arrayOf(rows)) {
-    const start = dateTime(row.start, `The baseline start of task ${row.uid}`, sideOfAlpha(row, 'start'), finishTime)
-    const finish = dateTime(row.finish, `The baseline finish of task ${row.uid}`, sideOfAlpha(row, 'finish'), finishTime)
+  for (const [index, row] of arrayOf(rows).entries()) {
+    const { start, end: finish } = within(pointerOfRow('/schedule/baselineTasks', row, index), () => pairInOrder(
+      dateTime(row.start, `The baseline start of task ${uidName(row.uid)}`, sideOfAlpha(row, 'start'), finishTime),
+      dateTime(row.finish, `The baseline finish of task ${uidName(row.uid)}`, sideOfAlpha(row, 'finish'), finishTime),
+      { start: row.start, end: row.finish, endSide: sideOfAlpha(row, 'finish') },
+    ))
     if (!isUid(row.uid) || start === undefined || finish === undefined) {
       notes.add('DATA LOSS: a baseline task with a uid outside 1..2147483647 or without start or finish was dropped', row.uid)
       continue
@@ -1850,12 +1960,17 @@ function boxStrokeWidth(width) {
 function convertHighlightBoxes(rows, groups, notes) {
   /** @type {Obj[]} */
   const out = []
-  for (const row of arrayOf(rows)) {
-    const id = /** @type {string} */ (uuid(row.id, 'A highlight box id'))
-    const start = dateTime(row.start, `The start of highlight box ${id}`)
-    const finish = dateTime(row.finish, `The finish of highlight box ${id}`)
-    const top = uuid(row.topTaskGroupId, `The top task group of highlight box ${id}`)
-    const bottom = uuid(row.bottomTaskGroupId, `The bottom task group of highlight box ${id}`)
+  for (const [index, row] of arrayOf(rows).entries()) {
+    const { id, start, finish, top, bottom } = within(pointerOfRow('/schedule/highlightBoxes', row, index), () => {
+      const id = /** @type {string} */ (uuid(row.id, 'A highlight box id'))
+      return {
+        id,
+        start: dateTime(row.start, `The start of highlight box ${id}`),
+        finish: dateTime(row.finish, `The finish of highlight box ${id}`),
+        top: uuid(row.topTaskGroupId, `The top task group of highlight box ${id}`),
+        bottom: uuid(row.bottomTaskGroupId, `The bottom task group of highlight box ${id}`),
+      }
+    })
     if (start === undefined || finish === undefined || top === undefined || bottom === undefined) {
       notes.add('DATA LOSS: a highlight box without start, finish, top or bottom task group was dropped', id)
       continue
@@ -1899,9 +2014,11 @@ const SNAP_PARTS = { plannedBar: 'planBar', actualBar: 'actualBar', milestone: '
 function convertCommentBoxes(rows, groups, targets, notes) {
   /** @type {Obj[]} */
   const out = []
-  for (const row of arrayOf(rows)) {
-    const id = /** @type {string} */ (uuid(row.id, 'A comment box id'))
-    const target = leaderTargetOf(row, id, groups, targets, notes)
+  for (const [index, row] of arrayOf(rows).entries()) {
+    const { id, target } = within(pointerOfRow('/schedule/commentBoxes', row, index), () => {
+      const id = /** @type {string} */ (uuid(row.id, 'A comment box id'))
+      return { id, target: leaderTargetOf(row, id, groups, targets, notes) }
+    })
     if (target === undefined) continue
     if (row.leaderShapeKind !== null && row.leaderShapeKind !== undefined) {
       notes.add('The comment box leader shape kind is gone from GRS JSON 2.0.0 and was dropped', id)
@@ -2065,7 +2182,7 @@ function convertSettings(settings, schedule, scheduleData, groups, notes) {
     notes.add(`The time ruler height ${settings.rulerHeightPx} px was dropped; GRS JSON 2.0.0 derives the height from the font size preset`)
   }
   if (displayScale !== 100 && (arrayOf(schedule.commentBoxes).length > 0 || arrayOf(schedule.highlightBoxes).length > 0)) {
-    notes.add('Comment box and highlight box sizes now follow the display scale (JDG-3291); at a display scale other than 100 GRS draws the boxes larger or smaller than in alpha')
+    notes.add('Comment box and highlight box sizes now follow the display scale; at a display scale other than 100 GRS draws the boxes larger or smaller than in alpha')
   }
   return out
 }

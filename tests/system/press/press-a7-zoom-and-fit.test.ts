@@ -219,11 +219,10 @@ const stackedDocument = (settings: Record<string, unknown> = {}, isViewFixed = t
     start: `2026-03-${String(2 + (i % 3)).padStart(2, '0')}T08:00:00`,
     finish: `2026-03-${String(12 + (i % 5)).padStart(2, '0')}T17:00:00`,
     milestone: false,
-    percentComplete: 0,
     siblingIndex: i,
     grs: { style, taskGroupId: crowded },
   }))
-  tasks.push({ uid: 30, name: 'Alone', start: '2026-03-02T08:00:00', finish: '2026-03-06T17:00:00', milestone: false, percentComplete: 0, siblingIndex: 10, grs: { style, taskGroupId: quiet } })
+  tasks.push({ uid: 30, name: 'Alone', start: '2026-03-02T08:00:00', finish: '2026-03-06T17:00:00', milestone: false, siblingIndex: 10, grs: { style, taskGroupId: quiet } })
   const groups = [{ id: crowded, name: 'Crowded', siblingIndex: 0, style: { color: { type: 'theme' } } }, { id: quiet, name: 'Quiet', siblingIndex: 1, style: { color: { type: 'theme' } } }]
   // Why: a fixed view, so the screen is drawn at the saved day width rather than at the fit's (OP-10).
   const view = { dayWidthPx: 24, scrollPosition: { type: 'fixed', leftEdgeDay: '2026-02-23', leftEdgeDayOffsetPercent: 0, topEdgeTaskGroupId: crowded, topEdgeTaskGroupOffsetPercent: 0 } }
@@ -239,7 +238,7 @@ const treeDocument = (): string => {
   const add = (id: string, name: string, parent: string | null, sibling: number): void => {
     groups.push({ id, name, siblingIndex: sibling, style: { color: { type: 'theme' } }, ...(parent === null ? {} : { parentTaskGroupId: parent }) })
     const uid = tasks.length + 1
-    tasks.push({ uid, name: `Work ${uid}`, start: `2026-03-${String(2 + (uid % 4) * 7).padStart(2, '0')}T08:00:00`, finish: `2026-03-${String(4 + (uid % 4) * 7).padStart(2, '0')}T17:00:00`, milestone: false, percentComplete: 0, siblingIndex: uid, grs: { style, taskGroupId: id } })
+    tasks.push({ uid, name: `Work ${uid}`, start: `2026-03-${String(2 + (uid % 4) * 7).padStart(2, '0')}T08:00:00`, finish: `2026-03-${String(4 + (uid % 4) * 7).padStart(2, '0')}T17:00:00`, milestone: false, siblingIndex: uid, grs: { style, taskGroupId: id } })
   }
   const idOf = (a: number, b: number, c: number): string => `5c7a7000-0000-4000-8000-${String(900000 + a * 100 + b * 10 + c).padStart(12, '0')}`
   for (let a = 1; a <= 4; a += 1) {

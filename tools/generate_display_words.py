@@ -379,7 +379,7 @@ PROPERTY_FIELD_PARTS = ('dependencyEnd', 'addResource', 'derivedParent',
                         'undecidedParent', 'noParent', 'pxUnit', 'daysUnit',
                         'slopeDayHint', 'slopeLimit',
                         'lagDays', 'linkHintFS', 'linkHintSF', 'linkHintFF',
-                        'linkHintSS', 'resumeValidHint', 'workingDaysUnit')
+                        'linkHintSS', 'isSuspendedHint', 'workingDaysUnit')
 
 # CR-582: the parts of a task group's min height field (table T-338): the unit beside
 # the value (MH-1), the current height with its `{px}` slot (MH-3), the word an
@@ -551,7 +551,23 @@ RELAY_CONNECTION_DIALOG_PARTS = ('title', 'addressLabel', 'addressHint',
 # CR-865: the two lines and the two headings the same surface shows when it
 # asks about the broken spots of a same-version document (FR-382, IMPS-2014).
 DIFFERENCE_REVIEW_PARTS = ('separateNote', 'originMatchNote', 'brokenSpotsText', 'brokenSpotsNextStep',
-                           'leftOutColumnsHeading', 'leftOutTasksHeading')
+                           'leftOutColumnsHeading', 'leftOutTasksHeading',
+                           # CR-951: the over-long text IMPS-2014 lists, and the
+                           # holder each line names (the kinds come from datePlaces).
+                           'brokenSpotsCutNextStep', 'cutTextsHeading',
+                           'leftOutHyperlinkUrlsHeading', 'cutTextRow',
+                           'namedHolder', 'numberedHolder', 'resource')
+# CR-949: the heading and the limitation lines of the MSPDI Limitations Dialog
+# (U-72): five lines before an MSPDI import (OP-24) and nine before an MSPDI
+# export (IMPS-1033), the texts BGQA135 settled (L1 to L9). No table holds them
+# as rows, so they are HELD HERE, the same move as DIFFERENCE_REVIEW_PARTS.
+# KEYS, not words. Two sections: the import and the export screens list
+# different lines.
+MSPDI_IMPORT_LIMITATIONS_PARTS = ('baseline', 'actualStart', 'completion',
+                                  'workAndCost', 'invalidTasks')
+MSPDI_EXPORT_LIMITATIONS_PARTS = ('actualStart', 'actualFinish', 'overrun',
+                                  'workAndCost', 'assignees', 'suspension', 'parentTasks',
+                                  'actualStop', 'workingHours')
 # CR-677: the one line the Save As Dialog (U-54, FR-096) shows under its
 # format grid while the document fixes its fit span (S-532, CR-690). No
 # table holds it as a row, so it is HELD HERE, the same move as
@@ -642,16 +658,15 @@ DELAY_FIX_PARTS = ('fixCount', 'humanCounter', 'automatic', 'choose',
                    'fixedTelling', 'refusedTelling',
                    # The words of the choices of table T-373's choose rows
                    # (JDG-1950), one per distinct choice word: FA-1, FA-3,
-                   # FA-4 (twice, told apart by the date), FA-7, FA-9, FA-14,
-                   # FA-15 and FA-16 (deleteDependency), FA-20, FA-23. FA-25 offers
-                   # none since CR-863.
+                   # FA-4 (twice, told apart by the date), FA-9, FA-14,
+                   # FA-15 and FA-16 (deleteDependency), FA-20. FA-25 offers
+                   # none since CR-863; CR-949 retired FA-7 and FA-23 with their
+                   # four choice words.
                    'deleteDependencyBetween', 'keepDependencyDeleteDuplicates', 'setPlannedDate',
-                   'clearSuspensionValues', 'markStarted',
                    'clearParentActualFinish', 'finishChildrenAtParentActualFinish',
                    'clearMilestoneActuals', 'finishPredecessorsAtMilestoneActualFinish',
                    'moveSuccessorToEarliestDate', 'deleteDependency',
-                   'moveStatusDateToActual', 'markFinished',
-                   'markStillInProgress',
+                   'moveStatusDateToActual',
                    # The three headings table T-346's RW-20 puts after the Fix
                    # Log columns in the .tsv (CR-813).
                    'tsvTaskUid', 'tsvBeforeUid', 'tsvAfterUid',
@@ -1140,6 +1155,8 @@ def roster():
         'dropCue': list(DROP_CUE_PARTS),
         'relayConnectionDialog': list(RELAY_CONNECTION_DIALOG_PARTS),
         'differenceReview': list(DIFFERENCE_REVIEW_PARTS),
+        'mspdiImportLimitations': list(MSPDI_IMPORT_LIMITATIONS_PARTS),
+        'mspdiExportLimitations': list(MSPDI_EXPORT_LIMITATIONS_PARTS),
         'parentTaskChoice': list(PARENT_TASK_CHOICE_PARTS),
         'hintLines': hint_lines(),
         # CR-850: a retired row (MK-17) stays in table T-023 as a gap and
@@ -1245,6 +1262,8 @@ SHAPE = {
     'dropCue': ('part', ('text',)),
     'relayConnectionDialog': ('part', ('text',)),
     'differenceReview': ('part', ('text',)),
+    'mspdiImportLimitations': ('part', ('text',)),
+    'mspdiExportLimitations': ('part', ('text',)),
     'parentTaskChoice': ('part', ('text',)),
     'hintLines': ('specTableRowId', ('text',)),
 }
@@ -1254,6 +1273,10 @@ SHAPE = {
 # PR-1 names a milestone's name with its own word (FR-006), under the same row.
 OPTIONAL_WORD_FIELDS = {
     'properties': ('milestoneLabel',),
+    # A reason that lists items in U-62 carries the form of one line (MR-18, BGQA143 Q1).
+    'reasons': ('line', 'lineNoParent', 'lineItemStart', 'lineItemFinish', 'lineItemSeparator'),
+    # An IV-4 refusal names the tasks on the parent ring, one line each (IMPS-933, BGQA143 Q7-4).
+    'invariants': ('line',),
 }
 
 # section -> the fields an entry MAY carry that are not words: a join to a row
@@ -1412,6 +1435,7 @@ def build(doc, keys_by_row, marks_by_row):
                     'exportFormats', 'fitSpanField', 'exportChooser', 'openChooser',
                     'dropCue', 'relayConnectionDialog',
                     'differenceReview',
+                    'mspdiImportLimitations', 'mspdiExportLimitations',
                     'assignments', 'arms',
                     'weekdays', 'hintLines',
                     'colorNames', 'colorField', 'propertyField',

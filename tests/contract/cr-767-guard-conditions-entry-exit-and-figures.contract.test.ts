@@ -491,6 +491,14 @@ const SAMPLES: Readonly<Record<string, Readonly<Record<string, Sample>>>> = {
       event: { type: 'agentDocumentHanded' },
       lands: ['readingDocumentFile'],
     },
+    // Spec: OP-22
+    'agentReopenAsked @ idle #0': {
+      region: 'fileFlow',
+      field: 'currentFileOperationState',
+      session: flowWith(IDLE_NOT_ASKED),
+      event: { type: 'agentReopenAsked' },
+      lands: ['readingDocumentFile'],
+    },
     'documentFileWriteAsked @ readingDocumentFile #0': {
       region: 'fileFlow',
       field: 'currentFileOperationState',
@@ -505,28 +513,43 @@ const SAMPLES: Readonly<Record<string, Readonly<Record<string, Sample>>>> = {
         ...operation('readingDocumentFile', { openRoute: 'reopen' }),
         currentUnsavedEditsState: { kind: 'editsUnsaved' },
       }),
-      event: { type: 'documentFileRead', question: QN_5, incomingFile: { fileName: 'next.json', byteLength: 120, documentTitle: null } },
+      event: { type: 'documentFileRead', question: QN_5, incomingFile: { fileName: 'next.json', byteLength: 120, documentTitle: null }, documentFormat: 'IO-2' },
       lands: ['awaitingDiscardAnswer'],
     },
     'documentFileRead @ readingDocumentFile #1': {
       region: 'fileFlow',
       field: 'currentFileOperationState',
       session: flowWith(operation('readingDocumentFile', { openRoute: 'reopen' })),
-      event: { type: 'documentFileRead', question: QN_5, incomingFile: { fileName: 'next.json', byteLength: 120, documentTitle: null } },
+      event: { type: 'documentFileRead', question: QN_5, incomingFile: { fileName: 'next.json', byteLength: 120, documentTitle: null }, documentFormat: 'IO-2' },
       lands: ['importingDocument'],
     },
     'documentFileRead @ readingDocumentFile #2': {
       region: 'fileFlow',
       field: 'currentFileOperationState',
       session: flowWith(operation('readingDocumentFile', { openRoute: 'baseline' })),
-      event: { type: 'documentFileRead', question: QN_5, incomingFile: { fileName: 'next.json', byteLength: 120, documentTitle: null } },
+      event: { type: 'documentFileRead', question: QN_5, incomingFile: { fileName: 'next.json', byteLength: 120, documentTitle: null }, documentFormat: 'IO-2' },
       lands: ['importingDocument'],
     },
+    // Spec: OP-22
     'documentFileRead @ readingDocumentFile #3': {
       region: 'fileFlow',
       field: 'currentFileOperationState',
+      session: flowWith(operation('readingDocumentFile', { openRoute: 'agentReopen' })),
+      event: { type: 'documentFileRead', question: QN_5, incomingFile: { fileName: 'next.json', byteLength: 120, documentTitle: null }, isReplacePermitted: true, documentFormat: 'IO-2' },
+      lands: ['importingDocument'],
+    },
+    'documentFileRead @ readingDocumentFile #4': {
+      region: 'fileFlow',
+      field: 'currentFileOperationState',
+      session: flowWith(operation('readingDocumentFile', { openRoute: 'agentReopen' })),
+      event: { type: 'documentFileRead', question: QN_5, incomingFile: { fileName: 'next.json', byteLength: 120, documentTitle: null }, isReplacePermitted: false, documentFormat: 'IO-2' },
+      lands: ['idle'],
+    },
+    'documentFileRead @ readingDocumentFile #5': {
+      region: 'fileFlow',
+      field: 'currentFileOperationState',
       session: flowWith(operation('readingDocumentFile', { openRoute: 'chooser' })),
-      event: { type: 'documentFileRead', question: QN_5, incomingFile: { fileName: 'next.json', byteLength: 120, documentTitle: null } },
+      event: { type: 'documentFileRead', question: QN_5, incomingFile: { fileName: 'next.json', byteLength: 120, documentTitle: null }, documentFormat: 'IO-2' },
       lands: ['awaitingOpenChoice'],
     },
     'documentOpenFailed @ readingDocumentFile #0': {
@@ -536,12 +559,20 @@ const SAMPLES: Readonly<Record<string, Readonly<Record<string, Sample>>>> = {
       event: { type: 'documentOpenFailed' },
       lands: ['idle'],
     },
+    // Spec: OP-24
+    'documentFileRead @ readingDocumentFile #6': {
+      region: 'fileFlow',
+      field: 'currentFileOperationState',
+      session: flowWith(operation('readingDocumentFile', { openRoute: 'chooser' })),
+      event: { type: 'documentFileRead', question: QN_5, incomingFile: { fileName: 'next.xml', byteLength: 120, documentTitle: null }, documentFormat: 'IO-1' },
+      lands: ['awaitingImportLimitationsAcceptance'],
+    },
     // Spec: FR-382, IMPS-2017
     'brokenSpotsAsked @ readingDocumentFile #0': {
       region: 'fileFlow',
       field: 'currentFileOperationState',
       session: flowWith(operation('readingDocumentFile', { openRoute: 'chooser' })),
-      event: { type: 'brokenSpotsAsked', unreadColumns: ['colour'], leftOutTaskNames: ['Design'] },
+      event: { type: 'brokenSpotsAsked', unreadColumns: ['colour'], leftOutTaskNames: ['Design'], cutTexts: [], leftOutHyperlinkUrls: [] },
       lands: ['awaitingBrokenSpotsAnswer'],
     },
   },
@@ -564,14 +595,22 @@ const SAMPLES: Readonly<Record<string, Readonly<Record<string, Sample>>>> = {
       region: 'fileFlow',
       field: 'currentFileOperationState',
       session: flowWith(operation('readingDocumentFile', { openRoute: 'reopen' })),
-      event: { type: 'documentFileRead', question: QN_5, incomingFile: { fileName: 'next.json', byteLength: 120, documentTitle: null } },
+      event: { type: 'documentFileRead', question: QN_5, incomingFile: { fileName: 'next.json', byteLength: 120, documentTitle: null }, documentFormat: 'IO-2' },
       lands: ['importingDocument'],
     },
     'documentFileRead @ readingDocumentFile #2': {
       region: 'fileFlow',
       field: 'currentFileOperationState',
       session: flowWith(operation('readingDocumentFile', { openRoute: 'baseline' })),
-      event: { type: 'documentFileRead', question: QN_5, incomingFile: { fileName: 'next.json', byteLength: 120, documentTitle: null } },
+      event: { type: 'documentFileRead', question: QN_5, incomingFile: { fileName: 'next.json', byteLength: 120, documentTitle: null }, documentFormat: 'IO-2' },
+      lands: ['importingDocument'],
+    },
+    // Spec: OP-22
+    'documentFileRead @ readingDocumentFile #3': {
+      region: 'fileFlow',
+      field: 'currentFileOperationState',
+      session: flowWith(operation('readingDocumentFile', { openRoute: 'agentReopen' })),
+      event: { type: 'documentFileRead', question: QN_5, incomingFile: { fileName: 'next.json', byteLength: 120, documentTitle: null }, isReplacePermitted: true, documentFormat: 'IO-2' },
       lands: ['importingDocument'],
     },
     // Spec: FR-382, IMPS-2015
@@ -579,14 +618,51 @@ const SAMPLES: Readonly<Record<string, Readonly<Record<string, Sample>>>> = {
       region: 'fileFlow',
       field: 'currentFileOperationState',
       session: flowWith(operation('leavingOutBrokenSpots', { openRoute: 'reopen' })),
-      event: { type: 'documentFileRead', question: QN_5, incomingFile: { fileName: 'next.json', byteLength: 120, documentTitle: null } },
+      event: { type: 'documentFileRead', question: QN_5, incomingFile: { fileName: 'next.json', byteLength: 120, documentTitle: null }, documentFormat: 'IO-2' },
       lands: ['importingDocument'],
     },
     'documentFileRead @ leavingOutBrokenSpots #2': {
       region: 'fileFlow',
       field: 'currentFileOperationState',
       session: flowWith(operation('leavingOutBrokenSpots', { openRoute: 'baseline' })),
-      event: { type: 'documentFileRead', question: QN_5, incomingFile: { fileName: 'next.json', byteLength: 120, documentTitle: null } },
+      event: { type: 'documentFileRead', question: QN_5, incomingFile: { fileName: 'next.json', byteLength: 120, documentTitle: null }, documentFormat: 'IO-2' },
+      lands: ['importingDocument'],
+    },
+    // Spec: OP-4, QN-22
+    'confirmationAnswered @ importingDocument #0': {
+      region: 'fileFlow',
+      field: 'currentFileOperationState',
+      session: flowWith({
+        ...operation('importingDocument'),
+        currentConfirmationState: { kind: 'questionAsked', question: { ...QN_5, question: 'QN-22', items: [] }, owedAction: null },
+      }),
+      event: { type: 'confirmationAnswered', isProceeding: true },
+      lands: ['importingDocument'],
+    },
+    // Spec: IMPS-2320, QN-30
+    'confirmationAnswered @ importingDocument #1': {
+      region: 'fileFlow',
+      field: 'currentFileOperationState',
+      session: flowWith({
+        ...operation('importingDocument'),
+        currentConfirmationState: { kind: 'questionAsked', question: { ...QN_5, question: 'QN-30', items: [] }, owedAction: null },
+      }),
+      event: { type: 'confirmationAnswered', isProceeding: true },
+      lands: ['importingDocument'],
+    },
+    // Spec: OP-24
+    'limitationsAccepted @ awaitingImportLimitationsAcceptance #1': {
+      region: 'fileFlow',
+      field: 'currentFileOperationState',
+      session: flowWith(operation('awaitingImportLimitationsAcceptance', { openRoute: 'reopen', incomingFile: { fileName: 'next.xml', byteLength: 120, documentTitle: null }, question: QN_5 })),
+      event: { type: 'limitationsAccepted' },
+      lands: ['importingDocument'],
+    },
+    'limitationsAccepted @ awaitingImportLimitationsAcceptance #2': {
+      region: 'fileFlow',
+      field: 'currentFileOperationState',
+      session: flowWith(operation('awaitingImportLimitationsAcceptance', { openRoute: 'baseline', incomingFile: { fileName: 'next.xml', byteLength: 120, documentTitle: null }, question: QN_5 })),
+      event: { type: 'limitationsAccepted' },
       lands: ['importingDocument'],
     },
     'documentOpenFailed @ importingDocument #0': {
@@ -638,6 +714,7 @@ const SAMPLES: Readonly<Record<string, Readonly<Record<string, Sample>>>> = {
       event: {
         type: 'documentOpenApplied',
         droppedTaskNames: [],
+        skippedPredecessorLinks: [],
         missingTaskNames: [],
         reportedCounts: [],
         openedFileName: null,

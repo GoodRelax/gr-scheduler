@@ -235,6 +235,7 @@ const HELD_BY_ON_A_TASK: Readonly<Record<TaskPropertyItemRow, PropertyItem['held
   'PR-51': 'task',
   'PR-52': 'task',
   'PR-57': 'task',
+  'PR-58': 'task',
 }
 
 /** @purity pure */
@@ -344,7 +345,8 @@ const DATE_TIME_ENTRY_LENGTH = 16
 // Why: the name of PR-5's row, not a Task column; the length is counted from the dates (FR-011).
 export const ACTUAL_LENGTH_ITEM = 'actualDuration'
 
-const MULTILINE_COLUMNS: readonly string[] = ['notes', 'text']
+// Spec: PR-58, IMPS-2195
+const MULTILINE_COLUMNS: readonly string[] = ['notes', 'grs.aiUsageNote', 'text']
 
 type ShapedEntity = keyof typeof COLUMN_SHAPES
 
@@ -1060,6 +1062,7 @@ type TaskPropertyItemRow =
   | 'PR-37'
   | 'PR-38'
   | 'PR-2'
+  | 'PR-58'
   | 'PR-51'
   | 'PR-52'
   | 'PR-40'

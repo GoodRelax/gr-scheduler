@@ -201,7 +201,8 @@ describe('FR-382 -- a same-version document with broken spots is read into a rep
   it('Given a same-version document whose parent task holds a wrong-typed value When it is decoded Then the repair names that task for CD-1 and keeps its child for the cascade', () => {
     const root = templateRoot(THIS_BUILD)
     const { parent, child } = parentAndChild(root)
-    parent['percentComplete'] = 'half'
+    // Why: CR-949 took percentComplete out of GRS JSON, so the wrong-typed value sits in siblingIndex, an integer.
+    parent['siblingIndex'] = 'half'
     const decoded = read(root)
     expect(decoded.ok).toBe(false)
     if (decoded.ok) return
@@ -260,7 +261,7 @@ const brokenFile = (): { bytes: Uint8Array; parent: Group; child: Group } => {
   const other = tasksOf(root).find((one) => one !== parent && one !== child && one['parentTaskUid'] !== child['uid'])
   if (other === undefined) throw new Error('premise: the template holds a task outside the dropped subtree')
   other[COLUMN_FROM_THE_FUTURE] = 1
-  parent['percentComplete'] = 'half'
+  parent['siblingIndex'] = 'half'
   return { bytes: UTF8.encode(JSON.stringify(root)), parent, child }
 }
 

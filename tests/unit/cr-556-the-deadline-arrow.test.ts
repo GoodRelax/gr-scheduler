@@ -79,7 +79,8 @@ const TL_9_LINE = '`GRS` は、期限の語、`:`、半角空白 1 つ、`deadli
 const TL_9_THE_WORD = '`GRS` は、期限の語を、プロパティパネルの期限の欄と同じ語（`FR-038` の辞書の `properties` の `PR-10` の語）とすること'
 const TL_9_NO_LINE = '`deadline` が `null` のとき、`GRS` は、期限の行を出さないこと'
 const TL_10_DAY = '`GRS` は、1 つの日を、年（西暦の 4 桁）、`/`、月、`/`、日 の順に書くこと。`GRS` は、月と日を、0 で埋めた 2 桁の数字で書くこと'
-const TL_1_ORDER = '`TL-9` の期限を、この順に 1 行ずつ出すこと'
+// Spec: TL-1
+const TL_1_ORDER = '`GRS` は、上から名前（`TL-4`）、予定（`TL-5`）、実績（`TL-6`）、担当（`TL-7`）、予実期間比（`TL-8`）、備考（`TL-14`）、期限（`TL-9`）、遅れ（`TL-12`）の順に 1 行ずつ出すこと。'
 // Why: 2026-03-20 is a Friday; TL-11 adds the weekday word of the dictionary's weekdays.
 const DAY_20 = { ja: '2026/03/20 (金)', en: '2026/03/20 (Fri)' } as const
 const IN_7_ONE_LINE = '`GRS` は、ツールチップの説明の各行を、折り返さずに 1 行で出すこと'
@@ -450,7 +451,7 @@ describe('DA-1 -- when the mark is drawn', () => {
   ]
   for (const [name, over] of toggles) {
     it(`DA-1 ⛔ ${DA_1_NOT_THE_TOGGLES}: drawn with ${name}`, () => {
-      const scene = oneTask({ deadline: day(6), actualStart: day(2), percentComplete: 40 }, over)
+      const scene = oneTask({ deadline: day(6), actualStart: day(2) }, over)
       expect(markOf(scene, 1).outline).toHaveLength(7)
       expect(markTagsOf(scene.svg(), 1), name).toHaveLength(1)
     })
@@ -602,8 +603,8 @@ describe('DA-5 -- where the box stands down the task group', () => {
       const milestone = sh === 'SH-5'
       const scene = oneTask(
         milestone
-          ? { start: day(6), finish: day(6), milestone: true, deadline: day(9), percentComplete: 0 }
-          : { deadline: day(12), actualStart: day(2), percentComplete: 40 },
+          ? { start: day(6), finish: day(6), milestone: true, deadline: day(9) }
+          : { deadline: day(12), actualStart: day(2) },
         { [MARKER_VISIBLE]: true },
         KIND_OF(sh),
       )
@@ -678,8 +679,8 @@ describe('DA-6 -- the mark takes no press, and a rest on it tells its own hint',
     ['over the bar', day(5)],
   ] as const) {
     it(`DA-6 「${DA_6_SAME_ANSWER}」: every point of the mark (${name}) answers as the same scene without a deadline`, () => {
-      const withMark = oneTask({ deadline, actualStart: day(2), percentComplete: 40 }, { [MARKER_VISIBLE]: true })
-      const without = oneTask({ deadline: null, actualStart: day(2), percentComplete: 40 }, { [MARKER_VISIBLE]: true })
+      const withMark = oneTask({ deadline, actualStart: day(2) }, { [MARKER_VISIBLE]: true })
+      const without = oneTask({ deadline: null, actualStart: day(2) }, { [MARKER_VISIBLE]: true })
       expect(placedOf(withMark, 1).x, 'premise: one Task, placed alike').toBeCloseTo(placedOf(without, 1).x, 6)
       const parts = partsOf(markOf(withMark, 1).outline)
       const xs = markOf(withMark, 1).outline.map((one) => one.x)
@@ -772,14 +773,13 @@ describe('ZO-13 -- the layer the mark is drawn in', () => {
   const rich = (): Stage2 =>
     sceneOf({
       tasks: [
-        taskOf({ uid: 1, name: 'the first', start: day(2), finish: day(8), actualStart: day(2), percentComplete: 40, deadline: day(6) }),
+        taskOf({ uid: 1, name: 'the first', start: day(2), finish: day(8), actualStart: day(2), deadline: day(6) }),
         taskOf({
           uid: 2,
           name: 'the second',
           start: day(10),
           finish: day(24),
           actualStart: day(10),
-          percentComplete: 70,
           predecessorLinks: [{ predecessorUid: 1, type: 1 }],
         }),
       ],
@@ -787,7 +787,7 @@ describe('ZO-13 -- the layer the mark is drawn in', () => {
       statusDate: day(14),
       settings: {
         'scheduleCanvasElements.isAssigneeLabelVisible': true,
-        'scheduleCanvasElements.isPercentCompleteLabelVisible': true,
+        'scheduleCanvasElements.isActualToPlannedDurationLabelVisible': true,
         [MARKER_VISIBLE]: true,
         [PROGRESS_LINE_VISIBLE]: true,
       },

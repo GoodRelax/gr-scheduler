@@ -6,7 +6,7 @@
 // The region at the foot is generated from docs/spec/_source/settings.json (table T-206);
 // do not edit by hand inside it: rebuild with npm run gen.
 
-import type { Document } from '../../entity/document-model/document/document'
+import { TEXT_COLUMN_LENGTHS, codePointCountOf, type Document, type TextColumn } from '../../entity/document-model/document/document'
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
 import {
   COLUMN_SHAPES,
@@ -37,8 +37,8 @@ export type {
   CycleSurroundings,
   CycledPlanActual,
 } from './edit-task'
-export { cycleTaskProgressStatus, withTaskSubtreesDropped } from './edit-task'
-export { recountedPercentComplete } from './percent-complete'
+export { switchTaskToNextProgressStatus, withTaskSubtreesDropped } from './edit-task'
+export { actualToPlannedDurationPercent, actualToPlannedDurationPercentCounterOf } from './actual-to-planned-duration-percent'
 export type { TaskGroupCommand } from './edit-task-group'
 export { wbsSubtreesOf } from './edit-task-group'
 export { pastedUidsOf } from './task-paste'
@@ -77,14 +77,15 @@ export {
   tableWindowsKeptIn,
 } from './edit-document-settings'
 
-import { editTask, type TaskCommand } from './edit-task'
+import { EDIT_TASK_CLEARS, editTask, type TaskCommand } from './edit-task'
 import { actualOrderRefusalOf } from './task-plan-actual'
 import { editTaskGroup, type TaskGroupCommand } from './edit-task-group'
+import { acceptedTaskGroupClears } from './task-group-look'
 import { editDependency, type DependencyCommand } from './edit-dependency'
-import { editAnnotation, NO_DRAWN_TIPS, type AnnotationCommand, type DrawnTipLanePercents } from './edit-annotation'
-import { editResource, type ResourceCommand } from './edit-resource'
+import { commentBoxClears, editAnnotation, NO_DRAWN_TIPS, type AnnotationCommand, type DrawnTipLanePercents } from './edit-annotation'
+import { EDIT_RESOURCE_CLEARS, editResource, type ResourceCommand } from './edit-resource'
 import { editCalendar, type CalendarCommand } from './edit-calendar'
-import { editProject, type ProjectCommand } from './edit-project'
+import { EDIT_PROJECT_CLEARS, editProject, type ProjectCommand } from './edit-project'
 import { wholeScheduleShifted, type WholeScheduleShiftCommand } from './whole-schedule-shift'
 import { editBaselineTask, type BaselineTaskCommand } from './edit-baseline-task'
 import { editChangeLog, type ChangeLogAuthorship, type ChangeLogCommand } from './edit-change-log'
@@ -122,6 +123,7 @@ export interface RuleRefusal {
     | 'alreadyStarted'
     | 'taskWithoutDates'
     | 'notFound'
+    | 'outOfRange'
     | 'taskParentCycle'
     | 'uidLimitReached'
   readonly what: string
@@ -576,9 +578,10 @@ const COMMAND_KINDS_BY_UNION = {
     'deleteTask',
     'pasteTasks',
     'editTask',
+    'editTaskNotes',
     'setTaskProgressStatus',
     'beginTaskActual',
-    'cycleTaskProgressStatus',
+    'switchTaskToNextProgressStatus',
     'moveTaskToTaskGroup',
     'editTaskStyle',
   ],
@@ -616,7 +619,7 @@ const COMMAND_KINDS_BY_UNION = {
     'deleteAssignment',
   ],
   CalendarCommand: ['replaceCalendarRules'],
-  ProjectCommand: ['editProject', 'setScheduleDataTimeZone', 'shiftScheduleByMinutes'],
+  ProjectCommand: ['editProject', 'setStatusDateToNow', 'setScheduleDataTimeZone', 'shiftScheduleByMinutes'],
   WholeScheduleShiftCommand: ['shiftScheduleToStartDay'],
   BaselineTaskCommand: ['copyPlanToBaselineTasks'],
   ChangeLogCommand: ['createChangeLogEntry'],
@@ -674,7 +677,9 @@ const ROUTE_TABLE: Record<DocumentCommand['type'], AggregateEdit> = {
   ...routes(COMMAND_KINDS_BY_UNION.CalendarCommand, (document, command) =>
     editCalendar(document, command as CalendarCommand),
   ),
-  ...routes(COMMAND_KINDS_BY_UNION.ProjectCommand, (document, command) => editProject(document, command as ProjectCommand)),
+  ...routes(COMMAND_KINDS_BY_UNION.ProjectCommand, (document, command, _limits, _name, _drawnTips, authorship) =>
+    editProject(document, command as ProjectCommand, authorship?.changedAt),
+  ),
   ...routes(COMMAND_KINDS_BY_UNION.WholeScheduleShiftCommand, (document, command) => wholeScheduleShifted(document, command as WholeScheduleShiftCommand)),
   ...routes(COMMAND_KINDS_BY_UNION.BaselineTaskCommand, (document, command) =>
     editBaselineTask(document, command as BaselineTaskCommand),
@@ -695,9 +700,9 @@ const COMMAND_DATE_TIMES: Readonly<Record<string, readonly (readonly string[])[]
   editProject: [['set', 'startDate'], ['set', 'statusDate']],
   createTask: [['start'], ['finish']],
   editTask: [['set', 'start'], ['set', 'finish'], ['set', 'deadline']],
-  setTaskProgressStatus: [['actualStart'], ['stop'], ['resume'], ['actualFinish']],
+  setTaskProgressStatus: [['actualStart'], ['actualStop'], ['plannedResume'], ['actualFinish']],
   beginTaskActual: [['releasedPlace', 'start'], ['releasedPlace', 'finish']],
-  cycleTaskProgressStatus: [['removedActual', 'actualStart'], ['removedActual', 'actualFinish'], ['removedActual', 'stop']],
+  switchTaskToNextProgressStatus: [['actualToRestore', 'actualStart'], ['actualToRestore', 'actualFinish'], ['actualToRestore', 'actualStop']],
   createCommentBox: [['leaderTarget', 'dateTime']],
   editCommentBox: [['set', 'leaderTarget', 'dateTime']],
 }
@@ -710,6 +715,194 @@ const COMMAND_CALENDAR_DAYS: Readonly<Record<string, readonly (readonly string[]
   editDocumentSettings: [['set', 'fitDayRange', 'firstDay'], ['set', 'fitDayRange', 'lastDay'], ['set', 'scrollPosition', 'leftEdgeDay']],
   editTableWindow: [['set', 'columnFilters', '*', 'firstDay'], ['set', 'columnFilters', '*', 'lastDay']],
   shiftScheduleToStartDay: [['newStartDay']],
+}
+
+interface CommandText {
+  readonly path: readonly string[]
+  readonly column: TextColumn
+  // Why: the column has an MSPDI element, its own name with a capital; a passthrough element of that name is dropped once the column is written (IMPS-2228).
+  readonly hasMspdiElement?: true
+}
+
+// Spec: IMPS-2225, T-108
+// Why: the texts a command carries into a text column of the document, each with the column whose limit it meets; '*' is each item of a list.
+const COMMAND_TEXTS: Readonly<Record<string, readonly CommandText[]>> = {
+  editTask: [
+    { path: ['set', 'name'], column: 'Task.name', hasMspdiElement: true },
+    { path: ['set', 'notes'], column: 'Task.notes', hasMspdiElement: true },
+    { path: ['set', 'grs', 'aiUsageNote'], column: 'Task.grs.aiUsageNote' },
+    { path: ['set', 'hyperlinkAddress'], column: 'Task.hyperlinkAddress', hasMspdiElement: true },
+    { path: ['set', 'hyperlink'], column: 'Task.hyperlink', hasMspdiElement: true },
+  ],
+  createTaskGroup: [{ path: ['name'], column: 'TaskGroup.name' }],
+  editTaskGroup: [
+    { path: ['set', 'name'], column: 'TaskGroup.name' },
+    { path: ['set', 'allowedEditorGroupName'], column: 'TaskGroup.allowedEditorGroupName' },
+    { path: ['set', 'hyperlinkAddress'], column: 'TaskGroup.hyperlinkAddress' },
+    { path: ['set', 'hyperlink'], column: 'TaskGroup.hyperlink' },
+  ],
+  editCommentBox: [
+    { path: ['set', 'text'], column: 'CommentBox.text' },
+    { path: ['set', 'hyperlinkAddress'], column: 'CommentBox.hyperlinkAddress' },
+    { path: ['set', 'hyperlink'], column: 'CommentBox.hyperlink' },
+  ],
+  createResource: [{ path: ['name'], column: 'Resource.name' }],
+  editResource: [{ path: ['set', 'name'], column: 'Resource.name', hasMspdiElement: true }],
+  editProject: [
+    { path: ['set', 'title'], column: 'Project.title', hasMspdiElement: true },
+    { path: ['set', 'name'], column: 'Project.name', hasMspdiElement: true },
+    { path: ['set', 'subject'], column: 'Project.subject', hasMspdiElement: true },
+    { path: ['set', 'category'], column: 'Project.category', hasMspdiElement: true },
+    { path: ['set', 'company'], column: 'Project.company', hasMspdiElement: true },
+    { path: ['set', 'manager'], column: 'Project.manager', hasMspdiElement: true },
+    { path: ['set', 'author'], column: 'Project.author', hasMspdiElement: true },
+  ],
+  replaceCalendarRules: [{ path: ['exceptions', '*', 'name'], column: 'Exception.name' }],
+  createChangeLogEntry: [
+    { path: ['changeDescription'], column: 'ChangeLogEntry.changeDescription' },
+    { path: ['affectedArea'], column: 'ChangeLogEntry.affectedArea' },
+    { path: ['reason'], column: 'ChangeLogEntry.reason' },
+    { path: ['remarks'], column: 'ChangeLogEntry.remarks' },
+  ],
+  editTableWindow: [{ path: ['set', 'columnFilters', '*', 'hiddenValues', '*'], column: 'ColumnFilter.hiddenValues' }],
+}
+
+// Why: the key the refusal names starts inside 'set', as the caller wrote the column (grs.aiUsageNote).
+const COMMAND_SET_KEY = 'set'
+
+/** @purity pure */
+function keyPathJoined(keyPath: string, step: string): string {
+  if (keyPath === '' && step === COMMAND_SET_KEY) return ''
+  return keyPath === '' ? step : `${keyPath}.${step}`
+}
+
+// Spec: IMPS-2225
+// Why: the key path of the first text over the limit, with nesting joined by '.' and an item of a list named '[n]'.
+/** @purity pure */
+function overLongTextKeyOf(value: unknown, path: readonly string[], bounds: TextBounds, keyPath: string): string | null {
+  const [step, ...rest] = path
+  if (step === undefined) return typeof value === 'string' && !isWithinBounds(codePointCountOf(value), bounds) ? keyPath : null
+  if (step === '*') {
+    if (!Array.isArray(value)) return null
+    for (let index = 0; index < value.length; index += 1) {
+      const found = overLongTextKeyOf(value[index], rest, bounds, `${keyPath}[${index}]`)
+      if (found !== null) return found
+    }
+    return null
+  }
+  if (value === null || typeof value !== 'object' || !Object.hasOwn(value, step)) return null
+  return overLongTextKeyOf((value as Readonly<Record<string, unknown>>)[step], rest, bounds, keyPathJoined(keyPath, step))
+}
+
+type TextBounds = { readonly min: number; readonly max: number }
+
+/** @purity pure */
+function isWithinBounds(count: number, { min, max }: TextBounds): boolean {
+  return count >= min && count <= max
+}
+
+// Spec: IMPS-2225, AG-3, AG-9a
+// Why: the command is refused, never cut: a caller told nothing would not know the text was shortened.
+/** @purity pure */
+function overLongTextRefusals(command: DocumentCommand): readonly Refusal[] {
+  for (const { path, column } of COMMAND_TEXTS[command.type] ?? []) {
+    const { min, max } = TEXT_COLUMN_LENGTHS[column]
+    const keyPath = overLongTextKeyOf(command, path, { min, max }, '')
+    if (keyPath === null) continue
+    const what = `${keyPath} must hold ${min} to ${max} characters${removalHintOf(command, path, keyPath)}`
+    return [reject(command.type, 'IMPS-2225', what, 'malformedRequest')]
+  }
+  return []
+}
+
+// Why: read when asked, not at load: edit-task-group imports this module back.
+/** @purity pure */
+function clearsOf(type: string): readonly string[] {
+  if (type === 'editTask') return EDIT_TASK_CLEARS
+  if (type === 'editTaskGroup') return acceptedTaskGroupClears()
+  if (type === 'editCommentBox') return commentBoxClears()
+  if (type === 'editResource') return EDIT_RESOURCE_CLEARS
+  return type === 'editProject' ? EDIT_PROJECT_CLEARS : []
+}
+
+// Spec: IMPS-2225
+// Why: an empty text never clears a column (OMPV); the refusal names the clear that does, when the command has one.
+/** @purity pure */
+function removalHintOf(command: DocumentCommand, path: readonly string[], keyPath: string): string {
+  const [step, ...rest] = path
+  const clearPath = `/${rest.join('/')}`
+  const isClearable = step === COMMAND_SET_KEY && clearsOf(command.type).includes(clearPath)
+  return isClearable && valueAtPath(command, path) === '' ? `; to remove ${keyPath}, list ${clearPath} in clear` : ''
+}
+
+/** @purity pure */
+function valueAtPath(value: unknown, path: readonly string[]): unknown {
+  let held = value
+  for (const step of path) {
+    if (held === null || typeof held !== 'object' || !Object.hasOwn(held, step)) return undefined
+    held = (held as Readonly<Record<string, unknown>>)[step]
+  }
+  return held
+}
+
+interface PassthroughHolder {
+  readonly grs?: { readonly passthrough?: Readonly<Record<string, unknown>> }
+}
+
+// Why: the schema keeps no empty passthrough (minProperties 1), and a grs holding nothing else goes with it.
+/** @purity pure */
+function withoutPassthroughLeaves<T extends PassthroughHolder>(row: T, leaves: readonly string[]): T {
+  const held = row.grs?.passthrough
+  if (held === undefined || !leaves.some((leaf) => Object.hasOwn(held, leaf))) return row
+  const kept = Object.entries(held).filter(([leaf]) => !leaves.includes(leaf))
+  if (kept.length > 0) return { ...row, grs: { ...row.grs, passthrough: Object.fromEntries(kept) } }
+  const { passthrough: _emptied, ...grs } = row.grs ?? {}
+  if (Object.keys(grs).length > 0) return { ...row, grs }
+  const { grs: _gone, ...rest } = row
+  return rest as T
+}
+
+/** @purity pure */
+function mspdiElementOf(column: TextColumn): string {
+  const name = column.slice(column.lastIndexOf('.') + 1)
+  return name.charAt(0).toUpperCase() + name.slice(1)
+}
+
+// Spec: IMPS-2228
+// Why: an MSPDI element too long for its column stays in passthrough; once the column is written, the element would
+// otherwise come back on the next write or after the column is cleared.
+/** @purity pure */
+function withWrittenColumnsUnheld(document: Document, command: DocumentCommand): Document {
+  // Why: editTaskNotes carries parts of the notes, never the notes, yet an accepted one always writes them.
+  const leaves = command.type === 'editTaskNotes' ? [mspdiElementOf('Task.notes')] : (COMMAND_TEXTS[command.type] ?? []).flatMap((one) =>
+    one.hasMspdiElement === true && typeof valueAtPath(command, one.path) === 'string' ? [mspdiElementOf(one.column)] : [])
+  if (leaves.length === 0) return document
+  const data = document.scheduleData
+  const isTaskRow = command.type === 'editTask' || command.type === 'editTaskNotes'
+  const rowKey = valueAtPath(command, [isTaskRow ? 'taskUid' : 'resourceUid'])
+  // Trap: a write that changed nothing answers the same document (FR-031), so a row with nothing to drop stays the same object.
+  if (isTaskRow) {
+    const tasks = rowsWithoutLeaves(data.tasks, rowKey, leaves)
+    return tasks === data.tasks ? document : withScheduleData(document, { tasks })
+  }
+  if (command.type === 'editResource') {
+    const resources = rowsWithoutLeaves(data.resources, rowKey, leaves)
+    return resources === data.resources ? document : withScheduleData(document, { resources })
+  }
+  const project = data.project === undefined ? undefined : withoutPassthroughLeaves(data.project, leaves)
+  return project === data.project ? document : withScheduleData(document, { project })
+}
+
+/** @purity pure */
+function rowsWithoutLeaves<T extends PassthroughHolder & { readonly uid: number }>(
+  rows: readonly T[] | undefined,
+  rowKey: unknown,
+  leaves: readonly string[],
+): readonly T[] | undefined {
+  const held = rows?.find((row) => row.uid === rowKey)
+  if (rows === undefined || held === undefined) return rows
+  const unheld = withoutPassthroughLeaves(held, leaves)
+  return unheld === held ? rows : rows.map((row) => (row === held ? unheld : row))
 }
 
 /** @purity pure */
@@ -741,7 +934,7 @@ function commandInDocumentTimeZone(document: Document, command: DocumentCommand)
   return days.reduce<unknown>((one, path) => withCellConverted(one, path, toDay), converted) as DocumentCommand
 }
 
-// Spec: CP-9, T-108
+// Spec: CP-9, T-108, IMPS-2225, IMPS-2228
 /** @purity pure */
 export function editDocument(
   document: Document,
@@ -750,7 +943,7 @@ export function editDocument(
   defaultTaskGroupName: string,
   // Spec: IMPS-833
   drawnTips: DrawnTipLanePercents = NO_DRAWN_TIPS,
-  // Spec: IMPS-2126, IMPS-2127
+  // Spec: IMPS-2126, IMPS-2127, IMPS-2155
   authorship?: ChangeLogAuthorship,
 ): EditResult {
   const run = ROUTES.get(command.type)
@@ -763,9 +956,12 @@ export function editDocument(
       },
     ])
   }
+  const overLong = overLongTextRefusals(command)
+  if (overLong.length > 0) return refusedEdit(overLong)
   const inDocumentZone = commandInDocumentTimeZone(document, command)
   const result = run(document, inDocumentZone, limits, defaultTaskGroupName, drawnTips, authorship)
-  return withCarriedPositionsKept(document, withinUidCeiling(inDocumentZone, withinActualOrder(document, inDocumentZone, result)))
+  const unheld = result.ok ? { ...result, document: withWrittenColumnsUnheld(result.document, inDocumentZone) } : result
+  return withCarriedPositionsKept(document, withinUidCeiling(inDocumentZone, withinActualOrder(document, inDocumentZone, unheld)))
 }
 
 // Spec: CD-7, AT-183, AT-187, AT-191, AT-195

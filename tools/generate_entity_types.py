@@ -32,6 +32,7 @@ Run with PYTHONIOENCODING=utf-8.
 import collections
 import copy
 import io
+import itertools
 import json
 import os
 import re
@@ -893,23 +894,75 @@ def stamp_block(erd):
     """The stamp, its editor and the change log entry (DR-4)."""
     by_name = entities_of(erd)
     body = '\n\n'.join(entity_block(by_name[name]) for name in STAMP_ENTITIES)
-    return (local_scalar_aliases(erd, body, STAMP_ENTITIES, ())
-            + '\n\n' + change_log_text_lengths_block(by_name['ChangeLogEntry']))
+    return local_scalar_aliases(erd, body, STAMP_ENTITIES, ())
 
 
-# The texts createChangeLogEntry carries (table T-754, IMPS-2125). The command
-# shapes hold no text length, so EditDocument reads the bounds of the columns.
-CHANGE_LOG_TEXT_COLUMNS = ('changeDescription', 'affectedArea', 'reason', 'remarks')
+# Spec: IMPS-2220
+# Why: an identifier cut short names another thing, so the two identifier
+# columns stay out of the text columns and a document over their limit is
+# refused whole (IMPS-2012).
+IDENTIFIER_TEXT_COLUMNS = ('Project.uid', 'ImportOrigin.sourceProjectUid')
+
+# The root properties the schema writes inline rather than as a $defs row,
+# named by the entity erd.json gives them.
+INLINE_ROOT_OWNERS = {'scheduleData': 'ScheduleData'}
 
 
-def change_log_text_lengths_block(entity):
-    """The least and the most characters of each text of a change log entry."""
-    columns = dict(flat_columns(entity['columns']))
-    out = ['// Spec: IMPS-2125, AT-132, AT-228, AT-229, AT-230',
-           'export const CHANGE_LOG_TEXT_LENGTHS = {']
-    for name in CHANGE_LOG_TEXT_COLUMNS:
-        node = resolved_value_node(columns[name]['schema'])
-        out.append('  %s: { min: %d, max: %d },' % (name, node['minLength'], node['maxLength']))
+def text_column_places(node, at, owner, column, seen, found):
+    """(column key, place, minLength, maxLength) of every text column the
+    schema bounds, walked from `node`; a place spells each array element `*`.
+
+    @purity semi-pure-mutable
+    """
+    if not isinstance(node, dict):
+        return
+    ref = node.get('$ref', '')
+    if ref.startswith(DEFS_PREFIX) and '/' not in ref[len(DEFS_PREFIX):]:
+        name = ref[len(DEFS_PREFIX):]
+        if name not in seen:
+            text_column_places(shape_definitions()[name], at, name, '', seen | {name}, found)
+    for key in ('allOf', 'anyOf', 'oneOf'):
+        for one in node.get(key, []):
+            text_column_places(one, at, owner, column, seen, found)
+    if 'maxLength' in node:
+        found.append(('%s.%s' % (owner, column), at, node.get('minLength', 0), node['maxLength']))
+    for key, inner in node.get('properties', {}).items():
+        inner_owner, inner_column = owner, (column + '.' + key if column else key)
+        if owner is None:
+            inner_owner, inner_column = INLINE_ROOT_OWNERS.get(key), ''
+        if inner_owner is None:
+            text_column_places(inner, at + '/' + key, None, '', seen, found)
+        else:
+            text_column_places(inner, at + '/' + key, inner_owner, inner_column, seen, found)
+    if 'items' in node:
+        text_column_places(node['items'], at + '/*', owner, column, seen, found)
+
+
+def text_column_lengths_block():
+    """Each text column's least and most characters, with the places the
+    document holds the column (IMPS-2220). An array of texts bounds each
+    element (ColumnFilter.hiddenValues).
+
+    @purity semi-pure-mutable
+    """
+    schema = json.load(io.open(SCHEMA, encoding='utf-8'),
+                       object_pairs_hook=collections.OrderedDict)
+    found = []
+    text_column_places(schema, '', None, '', frozenset(), found)
+    columns = collections.OrderedDict()
+    for key, at, least, most in found:
+        if key in IDENTIFIER_TEXT_COLUMNS:
+            continue
+        held = columns.setdefault(key, (least, most, []))
+        if (held[0], held[1]) != (least, most):
+            raise SystemExit('generate_entity_types: %s holds two lengths' % key)
+        held[2].append(at)
+    out = ['// Spec: IMPS-2220',
+           '// Why: the one place the screen, the commands and the reading road take a text column\'s limit from.',
+           'export const TEXT_COLUMN_LENGTHS = {']
+    for key, (least, most, places) in columns.items():
+        out.append("  '%s': { min: %d, max: %d, places: [%s] }," % (
+            key, least, most, ', '.join("'%s'" % at for at in places)))
     out.append('} as const')
     return '\n'.join(out)
 
@@ -922,7 +975,7 @@ def root_block(erd):
     """The root interface (DR-1), then the root keys in the schema's order."""
     body = entity_block(entities_of(erd)[ROOT_ENTITY])
     body = local_scalar_aliases(erd, body, (ROOT_ENTITY,), ROOT_IMPORTS)
-    return body + NEWLINE * 2 + root_keys_block()
+    return body + NEWLINE * 2 + text_column_lengths_block() + NEWLINE * 2 + root_keys_block()
 
 
 def shape_definitions():
@@ -2329,6 +2382,9 @@ NOT_STORED_TARGETS = {
     # CR-619: the id every file chooser is handed (FR-060). Read where it
     # stands, by the one unit that opens the choosers.
     'NOT_STORED_FILE_CHOOSER_ID': (['S-452'], READ_WHERE_IT_STANDS),
+    # CR-947: how long the unit that opens the save chooser reads the opened
+    # file before the chooser opens (IMPS-2144).
+    'NOT_STORED_OPENED_FILE_READ_DEADLINE': (['S-657'], READ_WHERE_IT_STANDS),
 }
 
 
@@ -3057,6 +3113,84 @@ def progress_status_type_block():
     out = ['// Spec: T-019a, JDG-3735', 'export type ProgressStatus =']
     out.extend("  | '%s'" % key for key in progress_statuses_in_table_order())
     return '\n'.join(out)
+
+
+# CR-949: the progress columns and the sets of them a task may hold together
+# (table T-019), read off the one rule of Task whose every test asks only which
+# keys are present. Printed beside ProgressStatus so the codecs read the sets
+# instead of writing the five names again (check 69).
+PRESENCE_RULE_KEYWORDS = frozenset(['required', 'properties', 'if', 'then', 'else'])
+
+
+def is_presence_rule(rule):
+    """True for a rule whose test is `required` and nothing else."""
+    test = rule.get('if')
+    return isinstance(test, dict) and set(test) == {'required'}
+
+
+def presence_keys(node, found):
+    """Every key a presence rule requires or forbids, into `found`."""
+    unknown = set(node) - PRESENCE_RULE_KEYWORDS
+    if unknown:
+        raise SystemExit('generate_entity_types: the presence rule of Task holds %s, '
+                         'which the progress column sets cannot read' % sorted(unknown))
+    found.update(node.get('required', ()))
+    for key, inner in node.get('properties', {}).items():
+        if inner is not False:
+            raise SystemExit('generate_entity_types: the presence rule of Task gives '
+                             '%s a shape, not false' % key)
+        found.add(key)
+    for part in ('if', 'then', 'else'):
+        if part in node:
+            presence_keys(node[part], found)
+
+
+def presence_admits(node, held):
+    """True when a task holding exactly the keys `held` passes the rule."""
+    if any(key not in held for key in node.get('required', ())):
+        return False
+    if any(key in held for key in node.get('properties', {})):
+        return False
+    if 'if' not in node:
+        return True
+    branch = node.get('then') if presence_admits(node['if'], held) else node.get('else')
+    return branch is None or presence_admits(branch, held)
+
+
+def progress_column_sets(erd):
+    """(columns, sets): the progress columns in erd.json's order, and each set
+    of them the rule admits, smallest first."""
+    schema = json.load(io.open(SCHEMA, encoding='utf-8'))
+    rules = [rule for rule in schema['$defs']['Task'].get('allOf', ()) if is_presence_rule(rule)]
+    if len(rules) != 1:
+        raise SystemExit('generate_entity_types: Task holds %d presence rules, not the '
+                         'one table T-019 is read from' % len(rules))
+    found = set()
+    presence_keys(rules[0], found)
+    task = [entity for entity in erd['entities'] if entity['name'] == 'Task'][0]
+    columns = [name for name, _column in flat_columns(task['columns']) if name in found]
+    if set(columns) != found:
+        raise SystemExit('generate_entity_types: the presence rule of Task names %s, '
+                         'which are no columns of Task' % sorted(found - set(columns)))
+    sets = []
+    for size in range(len(columns) + 1):
+        for held in itertools.combinations(columns, size):
+            if presence_admits(rules[0], set(held)):
+                sets.append(list(held))
+    return columns, sets
+
+
+def progress_column_block(erd):
+    """The progress columns, the sets of them a task may hold, as type and list."""
+    columns, sets = progress_column_sets(erd)
+    out = ['// Spec: T-019, T-220', 'export type ProgressColumn =']
+    out.extend("  | '%s'" % name for name in columns)
+    out.extend(['', '// Spec: T-019', 'export type ProgressColumnSet ='])
+    out.extend('  | readonly [%s]' % ', '.join("'%s'" % name for name in held) for held in sets)
+    out.extend(['', '// Spec: T-019', 'export const PROGRESS_COLUMN_SETS: readonly ProgressColumnSet[] = ['])
+    out.extend('  [%s],' % ', '.join("'%s'" % name for name in held) for held in sets)
+    out.append(']')
+    return NEWLINE.join(out)
 
 
 def progress_status_order_block():
@@ -3824,6 +3958,12 @@ TARGETS = [
     (os.path.join(MODEL, 'schedule', 'progress-status.ts'),
      lambda _erd: progress_status_type_block(),
      ['docs/spec/_source/glossary.json (the terms under progressStatus, table T-019a)']),
+    # CR-949: the progress columns and the sets of them table T-019 allows, in
+    # the DocumentCodec unit both codecs read, so no name crosses a folder.
+    (os.path.join(ADAPTER, 'document-codec', 'mspdi-progress-reading.ts'),
+     progress_column_block,
+     ['docs/spec/_source/erd.json (the column order of Task)',
+      'docs/spec/_source/grs-document.schema.json (the presence rule of Task, table T-019)']),
     (os.path.join(ADAPTER, 'screen-renderer', 'search-window.ts'),
      lambda _erd: progress_status_order_block(),
      ['docs/spec/_source/glossary.json (the terms under progressStatus, table T-019a)']),
@@ -3976,6 +4116,8 @@ TARGETS = [
     (os.path.join(FRAMEWORK, 'file-system-access-file-store',
                   'file-system-access-file-store.ts'),
      lambda _erd: not_stored_block('NOT_STORED_FILE_CHOOSER_ID') + NEWLINE * 2
+     # CR-947: the longest read before the save chooser opens (IMPS-2144).
+     + not_stored_block('NOT_STORED_OPENED_FILE_READ_DEADLINE') + NEWLINE * 2
      # CR-768 (JDG-2163): the media types FR-096 hands the save chooser.
      + media_types_block(),
      ['docs/spec/_source/settings.json (table T-206)',
@@ -4311,9 +4453,12 @@ TARGETS = [
      ['docs/spec/_source/settings.json (table T-217)']),
     # CR-915 (BGQA84 Q4, CV-9): a color chosen on a box fill at opacity 0
     # writes the opacity field's default (S-371 / S-375) in the same edit.
+    # CR-949 (PR-4): an Actual Start typed into a not-started task takes the
+    # actualStop GO-6 gives, S-585 working minutes on with the time of day shown.
     (os.path.join(ADAPTER, 'input-command-translator', 'field-commit.ts'),
-     lambda _erd: annotation_defaults_block(),
-     ['docs/spec/_source/settings.json (table T-217)']),
+     lambda _erd: annotation_defaults_block() + NEWLINE * 2 + not_stored_block('NOT_STORED_DUMMY_ACTUAL_MINUTES'),
+     ['docs/spec/_source/settings.json (table T-217)',
+      'docs/spec/_source/settings.json (table T-206)']),
     # CR-558 S-3 / CR-559 S-3: a `null` look column is drawn with table T-217's
     # default. Resolved once here, in the geometry, so the renderer draws
     # numbers only. JDG-4120: no bounds here -- a file holding a value outside
@@ -4387,14 +4532,18 @@ PUBLISHED_READ_BY_SRC = {
         'SETTINGS_DEFAULTS',
         'SETTINGS_DERIVED',
     ),
-    'src/entity/document-model/document-stamp/document-stamp.ts': (
-        'CHANGE_LOG_TEXT_LENGTHS',
+    'src/entity/document-model/document/document.ts': (
+        'TEXT_COLUMN_LENGTHS',
     ),
     'src/entity/document-model/edit-history/edit-history.ts': (
         'NOT_STORED_LIMITS',
     ),
     'src/entity/document-model/screen-state/screen-state.ts': (
         'NOT_STORED_SEARCH_WINDOW_FONT_SIZES',
+    ),
+    # CR-949: json-codec.ts judges a task's progress columns against the sets.
+    'src/adapter/document-codec/mspdi-progress-reading.ts': (
+        'PROGRESS_COLUMN_SETS',
     ),
     'src/entity/document-model/schedule/schedule-entities.ts': (
         'COLUMN_DEFAULTS',

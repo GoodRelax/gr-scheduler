@@ -4,6 +4,7 @@
 // @purity    pure
 
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
+import { codePointCountOf, firstCharactersWithin } from '../../entity/document-model/document/document'
 import {
   NOTIFICATION_DISPLAY_OF_REASON,
   type ScreenSession,
@@ -24,16 +25,18 @@ import type {
   OpenModal,
   OpenSurface,
   ConfirmationAnswer,
+  OverLongTextReading,
   ScreenViewReadings,
 } from './screen-renderer'
 import { displayLanguageOf } from './screen-renderer'
-import { confirmationAnswers, downloadPageAddress, questionCell, questionHeadMark, reasonHeadMark, reasonSurfaceWords, reportLineNamed, type HeadMarked, type InsertedValues } from './notifications'
+import { characterCountText, confirmationAnswers, datePlaceWord, downloadPageAddress, filledOnce, questionCell, questionHeadMark, reasonHeadMark, reasonSurfaceWords, removedParentLine, reportLineNamed, skippedBaselineLine, skippedLinkLine, type HeadMarked, type InsertedValues } from './notifications'
 import { assignmentWords, iconHint, iconLabel, keysWords } from './tooltips'
 import { dateText } from './table-window'
 import { defaultWorkingTimesText } from './holiday-settings'
 import { fixedFitSpanOf } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import iconRoster from './icon-roster.json'
 import exportFormats from './export-formats.json'
+import propertyItems from './property-items.json'
 import displayWords from './display-words.json'
 import helpRoster from './help-roster.json'
 import license from './license.json'
@@ -83,6 +86,21 @@ const RELAY_CONNECTION_ANSWER_PARTS: readonly (readonly [string, string])[] = [
 
 const IMPORT_REPORT = 'Import Report Dialog'
 
+const MSPDI_IMPORT_LIMITATIONS = 'MSPDI Import Limitations Dialog'
+
+const MSPDI_EXPORT_LIMITATIONS = 'MSPDI Export Limitations Dialog'
+
+const LIMITATIONS_HEADINGS = new Map(displayWords.surfaces.map((entry) => [entry.name, entry.heading]))
+
+const LIMITATIONS_WORDS_OF_SURFACE: ReadonlyMap<string, readonly { readonly part: string; readonly text: Readonly<Record<DisplayLanguage, string>> }[]> = new Map([
+  [MSPDI_IMPORT_LIMITATIONS, displayWords.mspdiImportLimitations],
+  [MSPDI_EXPORT_LIMITATIONS, displayWords.mspdiExportLimitations],
+])
+
+const NT_8_OK_WORDS = displayWords.notificationDismiss[0]?.text
+
+const CANCEL_WORDS = displayWords.openChooser.find((entry) => entry.part === 'cancel')?.text
+
 const SURFACE_OF_ROW: ReadonlyMap<string, string> = new Map([
   ['U-54', EXPORT_CHOOSER],
   ['U-56', OPEN_CHOOSER],
@@ -90,11 +108,15 @@ const SURFACE_OF_ROW: ReadonlyMap<string, string> = new Map([
   ['U-61', DIFFERENCE_REVIEW],
   ['U-62', IMPORT_REPORT],
   ['U-69', RELAY_CONNECTION_DIALOG],
+  ['U-72', MSPDI_IMPORT_LIMITATIONS],
+  ['U-73', MSPDI_EXPORT_LIMITATIONS],
 ])
 
 const IMPORT_REPORT_REASON = 'RS-50'
 
 const MISSING_TASKS_REASON = 'RS-73'
+
+const SKIPPED_LINKS_REASON = 'RS-121'
 
 const UNREAD_TIMES_REASON = 'RS-114'
 
@@ -105,6 +127,20 @@ const DEFAULT_WORKING_TIMES_SLOT = '{defaultWorkingTimes}'
 /** @purity pure */
 function exceptionDayLinesOf(readings: ScreenViewReadings): readonly string[] {
   return (readings.exceptionDaysWithUnreadTimes ?? []).map((one) => [dateText(one.fromDate), one.name ?? ''].filter((part) => part !== '').join(' '))
+}
+
+const REMOVED_PARENTS_REASON = 'RS-142'
+
+const SKIPPED_BASELINES_REASON = 'RS-141'
+
+// Spec: MR-18, RS-121, RS-141, RS-142
+/** @purity pure */
+function referenceLinesOf(readings: ScreenViewReadings, language: DisplayLanguage) {
+  return {
+    links: (readings.skippedPredecessorLinks ?? []).map(/** @purity pure */ (one) => skippedLinkLine(one.successorName, one.predecessorUid, language)),
+    parents: (readings.removedParentReferences ?? []).map(/** @purity pure */ (one) => removedParentLine(one.childName, one.parentUid, language)),
+    baselines: (readings.skippedBaselines ?? []).map(/** @purity pure */ (one) => skippedBaselineLine(one.taskName, one.start, one.finish, language)),
+  }
 }
 
 // Spec: MG-14, U-62, RS-73
@@ -128,8 +164,12 @@ type ReportedReason = Pick<ImportReportLine, 'reason' | 'count' | 'names'> & { r
 // Spec: U-62, FR-076, MG-14, IMPS-937
 /** @purity pure */
 function reportLinesOf(readings: ScreenViewReadings, language: DisplayLanguage): readonly ImportReportLine[] {
+  const lines = referenceLinesOf(readings, language)
   const named: readonly ReportedReason[] = [
     { reason: IMPORT_REPORT_REASON, count: null, names: readings.droppedTaskNames ?? [] },
+    { reason: SKIPPED_LINKS_REASON, count: null, names: lines.links },
+    { reason: REMOVED_PARENTS_REASON, count: null, names: lines.parents },
+    { reason: SKIPPED_BASELINES_REASON, count: null, names: lines.baselines },
     { reason: MISSING_TASKS_REASON, count: null, names: readings.missingTaskNames ?? [] },
     { reason: UNREAD_TIMES_REASON, count: null, names: exceptionDayLinesOf(readings) },
   ]
@@ -456,29 +496,158 @@ export interface RelayConnectionModal extends OpenSurface {
   readonly answers: readonly ConfirmationAnswer[]
 }
 
+// Spec: OP-24, IMPS-1033, U-72, U-73
+export interface LimitationsModal extends OpenSurface {
+  readonly surface: 'MSPDI Import Limitations Dialog' | 'MSPDI Export Limitations Dialog'
+  readonly limitations: readonly string[]
+  readonly answers: readonly ConfirmationAnswer[]
+}
+
+// Spec: OP-24, IMPS-1033, NT-8, OP-16, FR-038
+// Why: OK is the NT-8 word and Cancel the OP-16 word, never the Yes / No of NT-7 (BGQA136 Q2).
+/** @purity pure */
+function limitationsModalOf(surface: LimitationsModal['surface'], commands: readonly CommandItem[], language: DisplayLanguage): LimitationsModal {
+  const words = LIMITATIONS_WORDS_OF_SURFACE.get(surface) ?? []
+  return {
+    surface,
+    heading: LIMITATIONS_HEADINGS.get(surface)?.[language] ?? NO_WORDS,
+    commands,
+    limitations: words.map((entry) => entry.text[language]),
+    answers: [
+      { answer: 'proceed', text: NT_8_OK_WORDS?.[language] ?? NO_WORDS, isKeyAnswered: false },
+      { answer: 'cancel', text: CANCEL_WORDS?.[language] ?? NO_WORDS, isKeyAnswered: false },
+    ],
+  }
+}
+
 // Spec: FR-382, IMPS-2014
 // Why: a list of names only while U-61 asks about broken spots; null on a merge.
 export interface BrokenSpotsWords {
   readonly text: string
   readonly nextStep: string
+  // Why: told after nextStep, and alone when nothing but over-long text is listed (IMPS-2014).
+  readonly cutNextStep: string
   readonly columnsHeading: string
   readonly tasksHeading: string
   readonly leftOutTaskNames: readonly (string | null)[]
+  readonly cutTextsHeading: string
+  readonly cutTextLines: readonly string[]
+  readonly leftOutHyperlinkUrlsHeading: string
+  readonly leftOutHyperlinkUrlLines: readonly string[]
 }
 
 /** @purity pure */
 function brokenSpotsWordsOf(readings: ScreenViewReadings, language: DisplayLanguage): BrokenSpotsWords | null {
   const leftOutTaskNames = readings.leftOutTaskNames ?? null
   if (leftOutTaskNames === null) return null
-  const word = (part: string): string => DIFFERENCE_REVIEW_WORDS_BY_PART.get(part)?.text[language] ?? NO_WORDS
+  const word = (part: string): string => differenceReviewWord(part, language)
+  const cutTexts = readings.cutTexts ?? []
+  const urls = readings.leftOutHyperlinkUrls ?? []
+  const isLeavingOut = (readings.unreadColumns ?? []).length > 0 || leftOutTaskNames.length > 0
   return {
     text: word('brokenSpotsText'),
-    nextStep: word('brokenSpotsNextStep'),
+    nextStep: isLeavingOut ? word('brokenSpotsNextStep') : NO_WORDS,
+    cutNextStep: cutTexts.length + urls.length > 0 ? word('brokenSpotsCutNextStep') : NO_WORDS,
     columnsHeading: word('leftOutColumnsHeading'),
     tasksHeading: word('leftOutTasksHeading'),
     leftOutTaskNames,
+    cutTextsHeading: word('cutTextsHeading'),
+    cutTextLines: cutTexts.map(/** @purity pure */ (one) => overLongTextLine(one, language)),
+    leftOutHyperlinkUrlsHeading: word('leftOutHyperlinkUrlsHeading'),
+    leftOutHyperlinkUrlLines: urls.map(/** @purity pure */ (one) => overLongTextLine(one, language)),
   }
 }
+
+/** @purity pure */
+function differenceReviewWord(part: string, language: DisplayLanguage): string {
+  return DIFFERENCE_REVIEW_WORDS_BY_PART.get(part)?.text[language] ?? NO_WORDS
+}
+
+// Spec: IMPS-2014
+const SHOWN_NAME_LENGTH = 20
+
+const CUT_NAME_MARK = '\u2026'
+
+// Spec: IMPS-2014, T-016, T-224
+// Why: the item word of each text column; a column no item shows is told by its key.
+const ITEM_ROW_OF_TEXT_COLUMN: ReadonlyMap<string, string> = new Map([
+  ...propertyItems.items.map(/** @purity pure */ (item) => [`${item.appliesTo}.${item.columns.join('/')}`, item.specTableRowId] as const),
+  ['Project.name', 'PF-1'],
+  ['Project.subject', 'PF-2'],
+  ['Project.category', 'PF-3'],
+  ['Project.company', 'PF-4'],
+  ['Project.manager', 'PF-5'],
+  ['Project.author', 'PF-6'],
+  ['Resource.name', 'RQ-2'],
+])
+
+// Why: datePlaces already names each holder kind; the resource has its own differenceReview part.
+const HOLDER_PART_OF_KIND: Readonly<Record<string, string>> = {
+  Task: 'task',
+  TaskGroup: 'taskGroup',
+  CommentBox: 'commentBox',
+  BaselineTask: 'baselineTask',
+  Calendar: 'calendar',
+  Exception: 'exceptionDay',
+  Project: 'project',
+}
+
+const ITEM_WORDS = new Map([
+  ...displayWords.properties.map((entry) => [entry.specTableRowId, entry.label] as const),
+  ...displayWords.documentInfoItems.map((entry) => [entry.specTableRowId, entry.text] as const),
+  ...displayWords.resourceListColumns.map((entry) => [entry.specTableRowId, entry.text] as const),
+])
+
+// Spec: IMPS-2014
+// Why: the document title and an exception name have no item row; the line uses the words the screen gives those fields.
+type PartWords = readonly { readonly part: string; readonly text: { readonly ja: string; readonly en: string } }[]
+const UNROWED_COLUMN_WORDS: readonly (readonly [string, string, PartWords])[] = [
+  ['Project.title', 'documentName', displayWords.delayReportMarkdown],
+  ['Exception.name', 'exceptionName', displayWords.holidaySettings],
+]
+const ITEM_WORDS_OF_UNROWED_COLUMN = new Map(
+  UNROWED_COLUMN_WORDS.map(/** @purity pure */ ([column, part, words]) => [column, words.find((entry) => entry.part === part)?.text] as const),
+)
+
+// Spec: IMPS-2014
+/** @purity pure */
+function overLongTextLine(one: OverLongTextReading, language: DisplayLanguage): string {
+  const row = ITEM_ROW_OF_TEXT_COLUMN.get(one.column)
+  const words = row === undefined ? ITEM_WORDS_OF_UNROWED_COLUMN.get(one.column) : ITEM_WORDS.get(row)
+  const item = words?.[language] ?? one.column.slice(one.column.indexOf('.') + 1)
+  return filledOnce(differenceReviewWord('cutTextRow', language), {
+    object: holderText(one, language),
+    item,
+    count: characterCountText(one.characterCount),
+    limit: characterCountText(one.characterLimit),
+  })
+}
+
+/** @purity pure */
+function holderText(one: OverLongTextReading, language: DisplayLanguage): string {
+  const part = HOLDER_PART_OF_KIND[one.holderKind]
+  const entity = part === undefined
+    ? (one.holderKind === 'Resource' ? differenceReviewWord('resource', language) : one.holderKind)
+    : datePlaceWord(part, language)
+  if (one.holderKind === 'Project' || one.holderKind === 'ScheduleData') return entity
+  if (one.holderName === null) {
+    const number = String(one.holderNumber)
+    return filledOnce(differenceReviewWord('numberedHolder', language), { entity, number, ordinal: `${number}${ordinalSuffixOf(one.holderNumber)}` })
+  }
+  const shown = firstCharactersWithin(one.holderName, SHOWN_NAME_LENGTH)
+  const name = codePointCountOf(shown) < codePointCountOf(one.holderName) ? `${shown}${CUT_NAME_MARK}` : shown
+  return filledOnce(differenceReviewWord('namedHolder', language), { entity, name })
+}
+
+// Why: 1st, 2nd, 3rd, 4th; 11th to 13th take th.
+/** @purity pure */
+function ordinalSuffixOf(number: number): string {
+  const lastTwo = number % 100
+  if (lastTwo >= 11 && lastTwo <= 13) return 'th'
+  return ORDINAL_SUFFIXES[number % 10] ?? 'th'
+}
+
+const ORDINAL_SUFFIXES: Readonly<Record<number, string>> = { 1: 'st', 2: 'nd', 3: 'rd' }
 
 // Spec: IMPS-2020, FR-022
 // Why: one surface, two uses: the broken-spots question offers IC-170 and IC-97, a merge every entry but IC-170.
@@ -642,6 +811,8 @@ export function openModalFromSession(
   if (surface === RELAY_CONNECTION_DIALOG) return relayConnectionDialogOf(commands, language, readings.relayAddressHeld ?? '')
 
   if (surface === WATERMARK_UNLOCK) return watermarkUnlockOf(heading, commands, language)
+
+  if (surface === MSPDI_IMPORT_LIMITATIONS || surface === MSPDI_EXPORT_LIMITATIONS) return limitationsModalOf(surface, commands, language)
 
   if (surface === DIFFERENCE_REVIEW) {
     const brokenSpots = brokenSpotsWordsOf(readings, language)

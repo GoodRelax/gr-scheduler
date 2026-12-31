@@ -160,8 +160,9 @@ describe('AM-7: the request is the stamp and the bundle of commands', () => {
     expect(new Set(kind['enum'] as string[])).toEqual(new Set(alternatives.map(kindOf)))
   })
 
+  // Spec: SCN-330
   it('the resource holds 56 alternatives -- one branch per command the AI takes, editTableWindow three times once its choice is opened', () => {
-    expect([...SCREEN_ONLY]).toEqual(['editVerticalZoom'])
+    expect([...SCREEN_ONLY]).toEqual(['beginTaskActual', 'switchTaskToNextProgressStatus', 'editVerticalZoom'])
     expect(COMMANDS_SCHEMA.oneOf).toHaveLength(54)
     expect(alternatives).toHaveLength(56)
   })
@@ -212,12 +213,15 @@ describe('a shape a command carries is a closed object of the fields table T-108
       .map((value) => [command.name, value.name, value] as const),
   )
 
-  it('the table prints shapes with fields under three values', () => {
-    expect(shaped.length).toBeGreaterThanOrEqual(3)
+  // Why: CR-949 took CM-15 and its remembered actual off the AI's commands, so two shaped values are left.
+  it('the table prints shapes with fields under two values the AI sends', () => {
+    expect(shaped.length).toBe(2)
   })
 
   it.each(shaped)('%s.%s', (name, field, value) => {
-    const node = propertiesOf(alternativesOf(name)[0] ?? {})[field] ?? {}
+    const held = propertiesOf(alternativesOf(name)[0] ?? {})[field] ?? {}
+    // Why: a list of shapes holds the object under items.
+    const node = (held['type'] === 'array' ? held['items'] : held) as typeof held
     expect(node['additionalProperties']).toBe(false)
     expect(Object.keys(propertiesOf(node))).toEqual(value.fields.map((one) => one.name))
     expect(node['required']).toEqual(value.fields.filter((one) => !one.optional).map((one) => one.name))

@@ -80,18 +80,18 @@ const reportTask = (uid: number, name: string, start: string, extra: Loose = {})
   start: `${start}T08:00:00`,
   finish: `${start}T17:00:00`,
   milestone: false,
-  percentComplete: 0,
   ...extra,
 })
 
 // Why: one row per status of T-347's DT-1, with names, progress values and starting days that tell them apart.
+// Each plan is one 8-hour day, so the stops give 3.2 hours (40%), 2 hours (25%) and 34 minutes (7%) (FR-012, UF-75).
 const SCHEDULE = {
   tasks: [
     reportTask(1, 'Alpha', '2026-03-02'),
-    reportTask(2, 'Bravo', '2026-01-05', { percentComplete: 40, actualStart: '2026-01-05T08:00:00' }),
-    reportTask(3, 'Charlie', '2026-02-02', { percentComplete: 25 }),
-    reportTask(4, 'Delta', '2026-01-01', { percentComplete: 7 }),
-    reportTask(5, 'Echo', '2026-01-01', { actualStart: '2026-01-01T08:00:00', actualFinish: '2026-01-09T17:00:00', percentComplete: 100 }),
+    reportTask(2, 'Bravo', '2026-01-05', { actualStart: '2026-01-05T08:00:00', actualStop: '2026-01-05T11:12:00' }),
+    reportTask(3, 'Charlie', '2026-02-02', { actualStart: '2026-02-02T08:00:00', actualStop: '2026-02-02T10:00:00' }),
+    reportTask(4, 'Delta', '2026-01-01', { actualStart: '2026-01-01T08:00:00', actualStop: '2026-01-01T08:34:00' }),
+    reportTask(5, 'Echo', '2026-01-01', { actualStart: '2026-01-01T08:00:00', actualFinish: '2026-01-01T17:00:00' }),
   ],
   scheduleDataTimeZone: TEMPLATE.scheduleData['scheduleDataTimeZone'],
   project: {},
@@ -194,7 +194,7 @@ const chosenTabOf = (pane: Pane): string | null => (viewOf(pane).tabEntries ?? [
 const STORED_COLUMN_OF: Readonly<Record<string, string>> = {
   'DT-1': 'diagnosisStatus',
   'DT-2': 'resourceNames',
-  'DT-3': 'percentComplete',
+  'DT-3': 'actualToPlannedDurationPercent',
   'DT-4': 'taskName',
   'DT-5': 'planDates',
   'DT-6': 'actualDates',

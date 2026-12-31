@@ -227,27 +227,30 @@ describe('HF-15 / T-328 taskGroupDropped: a drop under another parent makes the 
   })
 })
 
-describe('CM-15 RememberedActual: a remembered actual may hold only some of its keys', () => {
+// Spec: SCN-330, CM-15, IMPS-1663
+// Why: CR-949 keeps CM-15 (and its RememberedActual) on the screen only; the AI sets progress with setTaskProgressStatus.
+describe('SCN-330 / CM-15: the AI is offered no screen-only progress command', () => {
   const COMMANDS_SCHEMA = JSON.parse(
     readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'grs-commands.schema.json'), 'utf8'),
-  ) as Record<string, unknown>
+  ) as { readonly $defs?: Record<string, unknown>; readonly oneOf?: readonly { readonly $ref?: string }[] }
   const validate = new Ajv2020({ allErrors: true, strict: false, logger: false }).compile(COMMANDS_SCHEMA)
+  const defNames = Object.keys(COMMANDS_SCHEMA.$defs ?? {})
+  const oneOfNames = (COMMANDS_SCHEMA.oneOf ?? []).map((one) => (one.$ref ?? '').replace('#/$defs/', ''))
 
-  it('CM-15: cycleTaskProgressStatus with removedActual holding actualStart alone (in progress) is a valid command', () => {
-    const command = { type: 'cycleTaskProgressStatus', taskUid: 1, removedActual: { actualStart: '2026-04-07T08:00:00' } }
-    expect(validate(command), JSON.stringify(validate.errors?.slice(0, 3))).toBe(true)
-  })
-
-  it('CM-15: cycleTaskProgressStatus with removedActual holding actualStart and stop (suspended) is a valid command', () => {
-    const command = {
-      type: 'cycleTaskProgressStatus',
-      taskUid: 1,
-      removedActual: { actualStart: '2026-04-07T08:00:00', stop: '2026-04-08T17:00:00' },
+  it('SCN-330: $defs holds setTaskProgressStatus, and neither $defs nor oneOf holds beginTaskActual or switchTaskToNextProgressStatus', () => {
+    expect(defNames).toContain('setTaskProgressStatus')
+    for (const screenOnly of ['beginTaskActual', 'switchTaskToNextProgressStatus']) {
+      expect(defNames, screenOnly).not.toContain(screenOnly)
+      expect(oneOfNames, screenOnly).not.toContain(screenOnly)
     }
-    expect(validate(command), JSON.stringify(validate.errors?.slice(0, 3))).toBe(true)
   })
 
-  it('CM-15: applyCommands does not refuse that command as malformedRequest', () => {
+  it('CM-15: switchTaskToNextProgressStatus with a remembered actual is not a command of the AI schema', () => {
+    const command = { type: 'switchTaskToNextProgressStatus', taskUid: 1, actualToRestore: { actualStart: '2026-04-07T08:00:00' } }
+    expect(validate(command)).toBe(false)
+  })
+
+  it('CM-15: applyCommands refuses that command as malformedRequest', () => {
     const bench = benchOf({})
     const api = installAgentApi({
       ...bench.loop.agentApiSeams(),
@@ -257,9 +260,10 @@ describe('CM-15 RememberedActual: a remembered actual may hold only some of its 
     } as never)
     const outcome = api.applyCommands({
       expectedStamp: api.readStamp(),
-      commands: [{ type: 'cycleTaskProgressStatus', taskUid: 1, removedActual: { actualStart: '2026-04-07T08:00:00' } }] as never,
+      commands: [{ type: 'switchTaskToNextProgressStatus', taskUid: 1, actualToRestore: { actualStart: '2026-04-07T08:00:00' } }] as never,
     })
-    if (!outcome.isAccepted) expect(outcome.refusal.reason).not.toBe('malformedRequest')
+    expect(outcome.isAccepted).toBe(false)
+    if (!outcome.isAccepted) expect(outcome.refusal.reason).toBe('malformedRequest')
   })
 })
 

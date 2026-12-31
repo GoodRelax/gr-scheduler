@@ -28,6 +28,8 @@ THE PIECES ARE READ, NEVER RETYPED.
                  not part of the prompt -- 05-07-design.md 6.2); a value of
                  table T-209 it names as `{{S-128}}` is printed from
                  settings.json (CR-644)
+  agentParts     docs/spec/_source/image-to-grs-json-prompt.agent-parts.en.md,
+                 split at its part markers for FR-392
   schemaVersion  the startup template's version (FR-027), taken from
                  tools/generate_startup_template.py, which prints that template
   schema         docs/spec/_source/grs-document.schema.json, whitespace removed;
@@ -44,6 +46,7 @@ Run with PYTHONIOENCODING=utf-8.
 import io
 import json
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -56,6 +59,9 @@ import generate_startup_template as startup  # noqa: E402
 SOURCE = os.path.join(ROOT, 'docs', 'spec', '_source')
 MANUSCRIPT_NAME = 'image-to-grs-json-prompt.%s.md'
 LANGUAGES = ('ja', 'en')
+AGENT_PARTS_MANUSCRIPT_NAME = 'image-to-grs-json-prompt.agent-parts.en.md'
+AGENT_PART_NAMES = ('before', 'cli', 'relay')
+AGENT_PART_MARKER = re.compile(r'^<!-- part: ([^>\n]+) -->$', re.MULTILINE)
 SCHEMA = os.path.join(SOURCE, 'grs-document.schema.json')
 OUT = os.path.join(ROOT, 'src', 'use-case', 'import-schedule-from-image',
                    'image-to-grs-json-prompt.json')
@@ -90,7 +96,8 @@ BANNER = (
     'npm run gen:check fails on drift. Generated from '
     'docs/spec/_source/image-to-grs-json-prompt.ja.md, '
     'docs/spec/_source/image-to-grs-json-prompt.en.md (each from its second '
-    'line), docs/spec/_source/grs-document.schema.json (minified) and '
+    'line), docs/spec/_source/image-to-grs-json-prompt.agent-parts.en.md '
+    '(agent parts), docs/spec/_source/grs-document.schema.json (minified) and '
     'tools/generate_startup_template.py (grsJsonVersion, and the pieces of the '
     'base document). FR-068: the copied string is prompt[lang] + blank line + '
     '"grsJsonVersion: " + grsJsonVersion + blank line + a json fence holding '
@@ -129,6 +136,22 @@ def prompt_of(language):
     # A value of table T-209 is named in the manuscript (`{{S-128}}`) and
     # printed here, so the prompt holds no hand copy of it (CR-644).
     return settings_reader.with_calendar_rows_printed(body, name)
+
+
+# @purity semi-pure-mutable
+def read_agent_prompt_parts():
+    with io.open(os.path.join(SOURCE, AGENT_PARTS_MANUSCRIPT_NAME), encoding='utf-8') as manuscript:
+        role = manuscript.readline()
+        sections = AGENT_PART_MARKER.split(manuscript.read())
+
+    if ROLE_MARK not in role or sections[0].strip() or tuple(sections[1::2]) != AGENT_PART_NAMES:
+        sys.exit('%s must declare its role and name these parts in order: %s'
+                 % (AGENT_PARTS_MANUSCRIPT_NAME, ', '.join(AGENT_PART_NAMES)))
+
+    parts = {name: body.strip('\n') for name, body in zip(AGENT_PART_NAMES, sections[2::2])}
+    if any(not body.strip() or FENCE in body for body in parts.values()):
+        sys.exit('%s must hold non-empty agent parts without fenced blocks' % AGENT_PARTS_MANUSCRIPT_NAME)
+    return parts
 
 
 def minified(value):
@@ -213,7 +236,7 @@ def empty_document():
 
 
 def build():
-    """The artifact: the parts of the copied string, each once.
+    """The shared prompt, schema, base document and agent parts.
 
     @purity semi-pure-mutable
     """
@@ -226,6 +249,7 @@ def build():
     # FR-068 fixes the downloaded file's name as the schema manuscript's own (IO-10).
     built['schemaFileName'] = os.path.basename(SCHEMA)
     built['emptyDocument'] = minified(empty_document())
+    built['agentParts'] = read_agent_prompt_parts()
     return built
 
 

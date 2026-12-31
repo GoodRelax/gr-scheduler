@@ -56,14 +56,17 @@ const FR_012_NO_ROUNDING = '`GRS` は、`finish` が `start` より前の入力�
 
 const FR_103_IV_21 = '実績の長さ（`FR-011` が日付から数える）が 0 を下回る置き方は、表 T-220 の `IV-21` が拒む。'
 
+// Spec: IMPS-400
 const FR_011_FLOOR =
-  '`GRS` は、着手しているタスクの実績の最後の日を、床の日より前に置かないこと'
+  '作成者が実績の端を置くとき、`GRS` は実績の最後の日を床の日より前に置かないこと。'
 
 const FR_011_NOT_ZERO = '`GRS` は、実績を掴んで 0 稼働日まで縮められるようにしないこと。'
 
-const GO_3_REST_DAY = '離した所が非稼働日であっても、`GRS` は離した日を最後の日とすること。'
+// Spec: GO-3
+const GO_3_REST_DAY = '作成者が非稼働日に実績の終了を置いたときも、`GRS` は、離した日を実績の最後の日とすること。'
 
-const GO_4_LAST_DAY = '`GRS` は、持っているほうの最後の日（`actualFinish` または `stop`）も、置き直した `actualStart` と同じ日にすること。'
+// Spec: GO-4
+const GO_4_LAST_DAY = '作成者が実績のマイルストーンを離したとき、`GRS` は、離した位置の同じ日時を `actualStart` と `actualFinish` に置くこと（`PA-5`、`S-130`）。'
 
 const T_245 = specTable('T-245')
 
@@ -116,7 +119,6 @@ function task(
   return {
     siblingIndex: over.uid,
     milestone: false,
-    percentComplete: 0,
     ...rest,
     grs: { style: blankTaskStyle(over.milestone === true), ...grs },
   } as unknown as Task
@@ -173,9 +175,7 @@ const aprilDocument = (): Document =>
         start: day(6),
         finish: endOfDay(24),
         actualStart: day(9),
-        stop: endOfDay(14),
-        resumeValid: true,
-        percentComplete: 29,
+        actualStop: endOfDay(14),
       }),
       task({
         uid: MILESTONE_UID,
@@ -185,8 +185,7 @@ const aprilDocument = (): Document =>
         finish: endOfDay(13),
         milestone: true,
         actualStart: endOfDay(17),
-        stop: endOfDay(17),
-        resumeValid: true,
+        actualStop: endOfDay(17),
       }),
       task({
         uid: SLOPED_UID,
@@ -231,7 +230,7 @@ const nextCalendarDay = (text: string): string => {
 // Spec: FR-011
 const actualLengthOf = (one: Task): number => {
   const start = dayPart(one.actualStart)
-  const last = dayPart(one.actualFinish ?? one.stop)
+  const last = dayPart(one.actualFinish ?? one.actualStop)
   let count = 0
   for (let at = start; at <= last; at = nextCalendarDay(at)) {
     if (at === start || at === last || isWorkingDay(CALENDAR, dayValue(at))) count += 1
@@ -390,7 +389,9 @@ const columnFrom = (loop: FrameLoop, edge: number, k: number): number =>
 
 describe('FR-103 -- the manuscript this file is driven by', () => {
   it('FR-103 still says: `FR-104` の 表 T-266 の掴み代を掴んで離したとき、`GRS` は、**表 T-245 に従って**値を置き、同表が据え置くとする値を変えないこと。', () => {
+    // Spec: FR-103, IMPS-1599, IMPS-400, IMPS-404
     expect(REQUIREMENTS).toContain(FR_103_STATEMENT)
+    expect(REQUIREMENTS).toContain('`GRS` は、表 T-245 が据え置くとする値を変えないこと。')
     expect(REQUIREMENTS).toContain(FR_103_REFUSALS)
     expect(REQUIREMENTS).toContain(FR_012_NOT_BEFORE)
     expect(REQUIREMENTS).toContain(FR_012_NO_ROUNDING)
@@ -404,11 +405,12 @@ describe('FR-103 -- the manuscript this file is driven by', () => {
     expect(cellOf('GO-1', KEEPS)).toContain('`finish`')
     expect(cellOf('GO-2', PUTS)).toContain('`finish` ＝ 離した所そのもの')
     expect(cellOf('GO-2', KEEPS)).toContain('`start`')
-    expect(cellOf('GO-3', PUTS)).toContain('実績の最後の日 ＝ 離した所そのもの')
+    // Spec: GO-3, GO-4, IMPS-409
+    expect(cellOf('GO-3', PUTS)).toContain('作成者が実績の終了を離したとき、`GRS` は、離した位置の日時を、完了（`PA-5`）なら `actualFinish` に、進行中または中断中（`PA-2` 〜 `PA-4`）なら `actualStop` に置くこと。')
     expect(cellOf('GO-3', PUTS)).toContain(GO_3_REST_DAY)
     expect(cellOf('GO-3', KEEPS)).toContain('`actualStart`')
-    expect(cellOf('GO-4', PUTS)).toContain('`actualStart` ＝ 離した所')
     expect(cellOf('GO-4', PUTS)).toContain(GO_4_LAST_DAY)
+    expect(REQUIREMENTS).toContain('`GRS` は、マイルストーンの実績の終了日を、`actualStart` と同じ日にすること（`IMPS-407`・`IMPS-408` の読みをマイルストーンに当てない）。')
     expect(cellOf('GO-4', KEEPS)).toBe('—')
   })
 
@@ -458,7 +460,7 @@ describe('table T-245 GO-1 -- the plan start', () => {
     expect(dayPart(after.start), 'GO-1: `start` ＝ 離した日').toBe(released)
     expect(after.finish, 'GO-1 据え置く値: `finish`').toBe(before.finish)
     expect(after.actualStart).toBe(before.actualStart)
-    expect(after.stop).toBe(before.stop)
+    expect(after.actualStop).toBe(before.actualStop)
   })
 
   it('FR-012 / IV-10: ⚠️ `finish` が `start` より前の入力を受け付けてはならない（MUST NOT） -- a start released past the finish lands nothing', () => {
@@ -490,7 +492,7 @@ describe('table T-245 GO-2 -- the plan end', () => {
     expect(dayPart(after.finish), 'GO-2: `finish` ＝ 離した日そのもの').toBe(released)
     expect(after.start, 'GO-2 据え置く値: `start`').toBe(before.start)
     expect(after.actualStart).toBe(before.actualStart)
-    expect(after.stop).toBe(before.stop)
+    expect(after.actualStop).toBe(before.actualStop)
   })
 
   it('GO-2 on a Task with slopes, while the slopes still fit: `finish` ＝ 離した日そのもの', () => {
@@ -563,7 +565,7 @@ describe('table T-245 GO-3 -- the actual end', () => {
     const { released, after, before } = actualEndReleasedAt(5)
     expect(released, 'premise').toBe('2026-04-20')
     expect(after.actualStart, 'GO-3 据え置く値: `actualStart`').toBe(before.actualStart)
-    expect(dayPart(after.stop), 'GO-3: the running Task holds the released day in `stop`').toBe(released)
+    expect(dayPart(after.actualStop), 'GO-3: the running Task holds the released day in `stop`').toBe(released)
     expect(after.start).toBe(before.start)
     expect(after.finish).toBe(before.finish)
   })
@@ -587,7 +589,7 @@ describe('table T-245 GO-3 -- the actual end', () => {
     const saturday = actualEndReleasedAt(3)
     expect([friday.released, saturday.released], 'premise').toEqual(['2026-04-17', '2026-04-18'])
     expect(isWorkingDay(CALENDAR, dayValue(saturday.released)), 'premise: a rest day').toBe(false)
-    expect(dayPart(saturday.after.stop), GO_3_REST_DAY).toBe(saturday.released)
+    expect(dayPart(saturday.after.actualStop), GO_3_REST_DAY).toBe(saturday.released)
     expect(actualLengthOf(saturday.after) - actualLengthOf(friday.after), 'FR-011: the end day counts').toBe(1)
   })
 
@@ -595,7 +597,7 @@ describe('table T-245 GO-3 -- the actual end', () => {
     const { released, after, before } = actualEndReleasedAt(-6)
     expect(released, 'premise: the actual start day').toBe(dayPart(before.actualStart))
     expect(after.actualStart, 'still started').toBe(before.actualStart)
-    expect(dayPart(after.stop), 'FR-011: the floor day').toBe(released)
+    expect(dayPart(after.actualStop), 'FR-011: the floor day').toBe(released)
     expect(
       actualLengthOf(after),
       'FR-011: 掴んで 0 稼働日まで縮められるようにしてはならない（MUST NOT）',
@@ -607,7 +609,7 @@ describe('table T-245 GO-3 -- the actual end', () => {
     expect(released < dayPart(before.actualStart), 'premise: released before the actual start').toBe(true)
     expect(isWorkingDay(CALENDAR, dayValue(released)), 'premise: a worked day, so the length is below zero').toBe(true)
     expect(after.actualStart, FR_103_IV_21).toBe(before.actualStart)
-    expect(after.stop, FR_103_IV_21).toBe(before.stop)
+    expect(after.actualStop, FR_103_IV_21).toBe(before.actualStop)
   })
 
   it('GO-3: `actualFinish` を持たないときは `stop` に置き, `actualFinish` stays empty', () => {
@@ -617,7 +619,8 @@ describe('table T-245 GO-3 -- the actual end', () => {
 })
 
 describe('table T-245 GO-4 -- the actual milestone', () => {
-  it('GO-4: `actualStart` ＝ 離した日, and the held last day `stop` follows it', () => {
+  // Spec: GO-4, PA-5
+  it('GO-4: the released milestone has the same actualStart and actualFinish', () => {
     const built = stage(aprilDocument())
     const before = structuredClone(taskOf(built.loop, MILESTONE_UID))
     const figure = actualBox(built.loop, MILESTONE_UID)
@@ -629,7 +632,10 @@ describe('table T-245 GO-4 -- the actual milestone', () => {
 
     const after = taskOf(built.loop, MILESTONE_UID)
     expect(dayPart(after.actualStart), 'GO-4: `actualStart` ＝ 離した日').toBe(released)
-    expect(dayPart(after.stop), GO_4_LAST_DAY).toBe(dayPart(after.actualStart))
+    expect(after.actualFinish, GO_4_LAST_DAY).toBe(after.actualStart)
+    expect(after.actualStop).toBeUndefined()
+    expect(after.isSuspended).toBeUndefined()
+    expect(after.plannedResume).toBeUndefined()
     expect(S_130, 'S-130: a milestone has no length').toBe(0)
     expect(after.start).toBe(before.start)
     expect(after.finish).toBe(before.finish)

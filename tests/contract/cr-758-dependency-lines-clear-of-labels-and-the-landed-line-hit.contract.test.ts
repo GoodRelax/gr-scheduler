@@ -220,7 +220,7 @@ const SF = 2
 
 const NO_OUTSIDE_LABEL: Loose = {
   'scheduleCanvasElements.isAssigneeLabelVisible': false,
-  'scheduleCanvasElements.isPercentCompleteLabelVisible': false,
+  'scheduleCanvasElements.isActualToPlannedDurationLabelVisible': false,
 }
 
 const SCREEN = { width: 2400, height: 1400, appHeaderHeight: 48, scrollbarThickness: 8, propertiesPanelWidthPx: 0 }
@@ -257,7 +257,6 @@ const taskOf = (wish: TaskWish): Task => {
     ...(wish.milestone === true ? { milestone: true } : {}),
     actualStart: dateOf(wish.start, false),
     actualFinish: wish.milestone === true ? dateOf(wish.start, false) : dateOf(wish.finish, true),
-    percentComplete: wish.percent ?? 100,
     grs: { style: styleOf(wish), taskGroupId: wish.group },
     ...(links.length === 0 ? {} : { predecessorLinks: links }),
   } as unknown as Task
@@ -316,7 +315,7 @@ const sceneOf = (wish: SceneWish): Scene => {
     taskPlacementDirection: 'topToBottom',
     'scheduleCanvasElements.isProgressStatusMarkVisible': true,
     'scheduleCanvasElements.isAssigneeLabelVisible': true,
-    'scheduleCanvasElements.isPercentCompleteLabelVisible': true,
+    'scheduleCanvasElements.isActualToPlannedDurationLabelVisible': true,
     displayScaleRatio: displayScale / 100,
     ...(wish.settings ?? {}),
   })

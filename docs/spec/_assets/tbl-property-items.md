@@ -19,7 +19,8 @@
 ⚠️ **対象が `Task` でない行は欄を持たない（`—`）。**
 
 ⛔ **画面に出す名は本表に無い（MUST NOT）** —— `FR-038` が「画面に刷る語は、言語ごとの辞書として 1 か所に持つこと（MUST）」と定めるので、表示名は `_source/display-words.json` の `properties` 節が同じ行 ID で持つ。  
-⚠️ **本表の `列` は GRS JSON の列名であって、画面に出す名ではない。**
+⚠️ **本表の `列` は GRS JSON の列名であって、画面に出す名ではない。**  
+`PR-5` の `actualDuration` と `PR-9` の `actualToPlannedDurationPercent` だけは、GRS JSON に書かずに日付から求める値の名である（`FR-011` の `IMPS-417`、`FR-012`）。
 
 ⛔ **画面に出す名は画面の言語に従う（`FR-038`）。**  
 ⭐ **交換形式の列名は本表の `列` の欄が持つ** —— **往復の手がかりはそこに在り、画面に出す名が担うものではない。**
@@ -33,17 +34,17 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | PR-1 | `name` | 文字 | `Task` | `both` | バーに描くラベル | `Task/Name` |
 | PR-34 | `uid` | 数値（読み取り専用） | `Task` | `both` | **読み取り専用。<br>** 文書の中で一意・不変の番号（`_assets/fig-erd-detail.md` の `AT-24`）。<br>表示するだけであり、エクスポートの順で変わる `Task/ID`（`DV-4`）ではない | `Task/UID` |
-| PR-16 | `assignee` | 選択 | `Task` | `both` | 編集できる。<br>入口と選び方は `FR-008` の表 T-225 が持つ。<br> ⚠️ **`Task` の列ではない** —— 実体は `Assignment` であり、表示する名は割当から導出する | `Assignment/ResourceUID`（`mspdi_pj12.xsd:3207`・`xsd:integer`）。<br>名は `Resource/Name` |
-| PR-3 | `start` | 日時 | `Task` | `task` | **予定**の開始日 | `Task/Start` |
-| PR-47 | `finish` | 日時 | `Task` | `task` | **予定**の終了日。<br>⭐ 開始日と別の行にする —— 1 行に 2 つの日付を並べると、名が 2 つの値を兼ね、狭いパネルで折り返す | `Task/Finish` |
-| PR-35 | `start` / `finish` | 日時（1 つの入力） | `Task` | `milestone` | マイルストーンの**予定**の日。<br>1 つの入力で `start` と `finish` へ同じ日を書く（表 T-108 の `CM-105`） —— MSPDI のマイルストーンは開始と終了が同じ日である。<br>空のまま確定したときの扱いは `FR-006` の `start` ／ `finish` の欄と同じ | `Task/Start` `Task/Finish`（同じ日） |
-| PR-4 | `actualStart` | 日時 | `Task` | `task` |  | `Task/ActualStart` |
+| PR-16 | `assignee` | 選択 | `Task` | `both` | GRS は割当から担当名を求める。<br>利用者は着手後も担当を変更できる（`FR-008`・表 T-225）。<br>GRS は担当の変更を通知しない。 | GRS は担当のいる葉のタスクに `Assignment/ResourceUID` を書く。<br>GRS は子を持つ親タスクの担当名を `Task/Contact` に書く（`EX-41`・`EX-50`）。 |
+| PR-3 | `start` | 日時 | `Task` | `task` | **予定**の開始日 | `Task/Start`（入力は予定、出力は表 T-764） |
+| PR-47 | `finish` | 日時 | `Task` | `task` | **予定**の終了日。<br>⭐ 開始日と別の行にする —— 1 行に 2 つの日付を並べると、名が 2 つの値を兼ね、狭いパネルで折り返す | `Task/Finish`（入力は予定、出力は表 T-764） |
+| PR-35 | `start` / `finish` | 日時（1 つの入力） | `Task` | `milestone` | マイルストーンの**予定**の日。<br>1 つの入力で `start` と `finish` へ同じ日を書く（表 T-108 の `CM-105`） —— MSPDI のマイルストーンは開始と終了が同じ日である。<br>空のまま確定したときの扱いは `FR-006` の `start` ／ `finish` の欄と同じ | `Task/Start`・`Task/Finish`（入力は予定、出力は表 T-764） |
+| PR-4 | `actualStart` | 日時 | `Task` | `task` | 未着手のタスクに実績開始日を入れたとき、GRS は、入れた日時を `actualStart` として、表 T-245 の `GO-6` と同じ規則で `actualStop` を求め、`actualStart` と `actualStop` を 1 回の `CM-13` で置いて進行中（表 T-019 の `PA-2`）にする —— 実績開始日だけを持つタスクは無い（`PA-2` は `actualStop` を要る）。<br>マイルストーンは `PR-36` に従う。 | `Task/ActualStart` |
 | PR-6 | `actualFinish` | 日時 | `Task` | `task` | 完了したときだけ入る | `Task/ActualFinish` |
 | PR-36 | `actualStart` / `actualFinish` | 日時（1 つの入力） | `Task` | `milestone` | マイルストーンの実績の日。<br>1 つの入力で `actualStart` と `actualFinish` へ同じ日を書き、表 T-019 の `PA-5`（完了）に置く。<br>空にしたときは両方を空にして `PA-1`（未着手）に置く（どちらも 表 T-108 の `CM-13`） | `Task/ActualStart` `Task/ActualFinish`（同じ日） |
-| PR-5 | `actualDuration` | 数値 | `Task` | `task` | 文書の列ではない —— `FR-011` が日時から数えた実績の長さ（分。<br>端の日が非稼働日ならその日を稼働日の時間帯の 1 組で数える）。<br>入れた長さは、時刻を表示する文書（`FR-158`）では `d` ／ `h` ／ `m` で読み（同要求の 表 T-375 の `TX-3`・`TX-10`）、表示しない文書では整数の稼働日で読む。<br>入れると、`actualStart` から入れた長さだけ稼働時間を進めた瞬間を実績の終わり（完了していれば `actualFinish`、それ以外は `stop`）に置く。<br>欄の入力は日付の欄と同じ幅で、右に単位の語（`FR-006`） | `Task/ActualDuration` |
-| PR-9 | `percentComplete` | 数値（読み取り専用） | `Task` | `task` | **読み取り専用。<br>** 型と算出は `FR-012` | `Task/PercentComplete` |
-| PR-7 | `resume` | 日時 | `Task` | `task` | 中断したときだけ入る | `Task/Resume` |
-| PR-8 | `resumeValid` | 真偽 | `Task` | `task` | `false` = 再開日未定の中断 | `Task/ResumeValid` |
+| PR-5 | `actualDuration` | 数値 | `Task` | `task` | GRS は `IMPS-412`〜`IMPS-414` に従って実績の長さを分で求める。<br>GRS は時刻を表示する間は `d`・`h`・`m`、時刻を隠す間は整数の稼働日で入力を読む（`FR-158`・`TX-3`・`TX-10`）。<br>GRS は `Task.actualStart` から入力分の稼働時間を進めて、完了時は `Task.actualFinish`、進行中と中断中は `Task.actualStop` を決める。<br>GRS は日付欄と同じ幅の入力欄の右に単位を示す（`FR-006`）。 | —（`Task/ActualDuration` は `EX-32` の期間を表し、非稼働日の端の日を数えない —— `LM-22`。<br>） |
+| PR-9 | `actualToPlannedDurationPercent` | 数値（読み取り専用） | `Task` | `task` | GRS は `FR-012` の予実期間比を読み取り専用で示す。<br>GRS は計算値を文書に保存しない。 | —（`Task/PercentComplete` は `EX-31` の完了率を表す。<br>） |
+| PR-7 | `plannedResume` | 日時 | `Task` | `task` | GRS は `PA-3` の再開予定日を示す。 | GRS は `Task/Resume` を読み、出力を省く（`EX-29`）。 |
+| PR-8 | `isSuspended` | 真偽 | `Task` | `task` | GRS は `PA-3` と `PA-4` だけに `true` を記録する。<br>GRS は中断以外の状態ではキーを省く。 | GRS は表 T-762 に従って中断を判定する。<br>GRS は `EX-29`・`EX-30` に従って再開情報を省く。 |
 | PR-10 | `deadline` | 日時 | `Task` | `both` | 終了日とは別の独立マーク | `Task/Deadline` |
 | PR-17 | `grs.style.milestoneShape` | 選択 | `Task` | `milestone` | マイルストーンの図形（`_assets/fig-erd-detail.md` の `AT-101`）。<br>置いた後も変えられること（`FR-078`） | 無い（`GRS JSON` のみ） |
 | PR-14 | `grs.startSlopeElapsedMinutes` | 文字 | `Task` | `task` | 開始の日付の曖昧さを、端の斜めで表す（分）。<br>**適用する形状は表 T-012a の `FD-5` が限る**。<br>欄は 1 つで、`d` ／ `h` ／ `m` で読む（表 T-456 の `IMPS-2119`・`IMPS-2120`、綴りは 表 T-375 の `TX-13`） | `Task/ExtendedAttribute`（通常の列は無い。<br>拡張領域を使うのは本行と `PR-57` だけである。<br>枠の選び方は 表 T-033 の `EX-6`） |
@@ -52,6 +53,7 @@
 | PR-37 | `predecessors` | タスクの参照（読み取り専用） | `Task` | `both` | **読み取り専用。<br>** 文書の列ではない —— この `Task` を後続に持つ依存（`Dependency`）の先行タスクを、1 本につき 1 行で示す。<br>並びは先行の `uid` の昇順。<br>依存が無いときは空の欄とする。<br>⭐ 1 行は、先行タスクの名をリンクで出し（押したら 表 T-351 の `PTL-16` と同じく、そのタスクへ `FR-151` の 表 T-332 の飛び方で飛び、選ぶ）、種別が FS（表 T-018 の `DP-1`）でないときだけその右に種別の略号のラベルを、ラグ（`AT-47`）が 0 でないときだけその右にラグを置く。<br>ラベルのツールチップ（表 T-028 の `IN-3`）は種別の向きを言う語とし、略号は 表 T-018 から、語は `FR-038` の辞書から取る。<br>⭐ FS だけを使う文書では、名だけが並ぶ —— 種別のラベルを毎行に出すと、まれな種別が埋もれる。<br>⚠️ 依存のパネル（`PR-43`・`PR-44`）の名と `uid` の形とは別である | `Task/PredecessorLink/PredecessorUID` |
 | PR-38 | `successors` | タスクの参照（読み取り専用） | `Task` | `both` | **読み取り専用。<br>** 文書の列ではない —— この `Task` を先行に持つ依存の後続タスクを、1 本につき 1 行で示す。<br>並びは後続の `uid` の昇順。<br>依存が無いときは空の欄とする。<br>⭐ 1 行は、後続タスクの名をリンクで出し（押したら 表 T-351 の `PTL-16` と同じく、そのタスクへ `FR-151` の 表 T-332 の飛び方で飛び、選ぶ）、種別が FS（表 T-018 の `DP-1`）でないときだけその右に種別の略号のラベルを、ラグ（`AT-47`）が 0 でないときだけその右にラグを置く。<br>ラベルのツールチップ（表 T-028 の `IN-3`）は種別の向きを言う語とし、略号は 表 T-018 から、語は `FR-038` の辞書から取る。<br>⭐ FS だけを使う文書では、名だけが並ぶ —— 種別のラベルを毎行に出すと、まれな種別が埋もれる。<br>⚠️ 依存のパネル（`PR-43`・`PR-44`）の名と `uid` の形とは別である | 無い（後続のタスクの `PredecessorLink` から導く） |
 | PR-2 | `notes` | 複数行 | `Task` | `both` |  | `Task/Notes` |
+| PR-58 | `grs.aiUsageNote` | 複数行 | `Task` | `both` | AI の使用量と料金の見積もりや実績（`AT-244`）。<br>空にして確定するとキーを除く（表 T-381 の `IMPS-2195`） | 無い（`GRS JSON` のみ） |
 | PR-51 | `hyperlinkAddress` | 文字 | `Task` | `both` | ハイパーリンクの URL（`fig-erd-detail.md` の `AT-207`）。<br>空にして確定するとプロパティを除く。<br>`javascript:`・`vbscript:`・`data:` で始まる値は確定を断る（Chapter 6.1 の 表 T-220 の `IV-25`）。<br>⭐ 人がこの欄に貼ったときは、その 1 回の貼り付けの中身だけを読み、HTML に `<a href>` があれば、最初の `<a href>` の URL をこの欄に、その文字（ページ名）を同じ実体の `hyperlink` の欄に入れる —— `hyperlink` の欄に既に字があるときは題を上書きしない。<br>HTML が無ければ貼った文字だけをこの欄に入れる（表 T-008 の `CHN-9`）。<br>持つタスクとマイルストーンは名称ラベルの右肩の上にハイパーリンクのアイコンを描く（`FR-109` の 表 T-444 の `IMPS-2030`） | `Task/HyperlinkAddress` |
 | PR-52 | `hyperlink` | 文字 | `Task` | `both` | ハイパーリンクのタイトル（`fig-erd-detail.md` の `AT-206`）。<br>ハイパーリンクの URL ではない。<br>空にして確定するとプロパティを除く | `Task/Hyperlink` |
 | PR-40 | `grs.style.stroke.widthPx` | 数値 | `Task` | `both` | 枠線の太さ（px、予定バーと実績バーの縁の両方に掛ける。<br>`_assets/fig-erd-detail.md` の `AT-104`）。<br>空の欄は `null` ＝ `_assets/tbl-settings.md` の 表 T-201 の `S-39` の太さで描く。<br>範囲は `AT-104` が持つ | 無い（`GRS JSON` のみ） |

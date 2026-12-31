@@ -75,6 +75,7 @@ import { statusLineCentered, storedZoomOf, zoomSetOf, zoomXCeiling } from './zoo
 // <generated -- do not edit by hand>
 // Single source of truth:
 //   docs/spec/_source/settings.json (table T-217)
+//   docs/spec/_source/settings.json (table T-206)
 // Rebuild: npm run gen   ||   npm run gen:check fails on drift.
 // Spec: T-217, FR-019
 const NOT_STORED_ANNOTATION_SIZES: {
@@ -95,6 +96,13 @@ const NOT_STORED_ANNOTATION_SIZES: {
   'S-375': 100,
   'S-600': 12,
   'S-624': 10,
+}
+
+// Spec: T-206
+const NOT_STORED_DUMMY_ACTUAL_MINUTES: {
+  readonly 'S-585': number
+} = {
+  'S-585': 60,
 }
 // </generated>
 
@@ -231,20 +239,35 @@ function planActualWithColumn(
   isTimeOfDayVisible: boolean,
 ): PlacedPlanActual | null {
   let next: Task = task
-  if (column === 'resumeValid') {
-    next = { ...task, resumeValid: settledTruth(text) }
+  if (column === 'isSuspended') {
+    next = taskWithSuspension(task, settledTruth(text))
   } else if (column === ACTUAL_LENGTH_ITEM) {
     const end = actualEndForLength(schedule, task, text, isTimeOfDayVisible)
     if (end === null) return null
-    next = { ...task, [progressStatus(task) === 'finished' ? 'actualFinish' : 'stop']: end }
+    next = { ...task, [progressStatus(task) === 'finished' ? 'actualFinish' : 'actualStop']: end }
   } else {
     const day = settledDay(text, sideTextOf(projectOf(schedule), task, column))
     if (day === undefined) return null
     next = taskWithDate(task, column, day)
+    if (column === 'actualStart' && progressStatus(task) === 'notStarted') next = startedAt(schedule, next, isTimeOfDayVisible)
   }
 
   if (progressStatus(next) === 'notStarted') return { progressStatus: 'notStarted' }
   return placementAt(next)
+}
+
+// Spec: PR-4, GO-6, FR-011, S-129, S-585
+// Why: no task holds actualStart alone (PA-2), so a typed start takes the actualStop GO-6 gives; CM-13 lifts it to FR-011.
+/** @purity pure */
+function startedAt(schedule: ScheduleData, task: Task, isTimeOfDayVisible: boolean): Task {
+  const within = workingCalendarOf(schedule)
+  const from = startColumnDayOf(task, task.actualStart)
+  const start = instantOnSide(within, task.actualStart, startSideOf(task))
+  if (from === null || start === null) return task
+  const actualStop = isTimeOfDayVisible
+    ? textOfInstant(instantAfterWorkingMinutes(within, start, NOT_STORED_DUMMY_ACTUAL_MINUTES['S-585']))
+    : sideTextOf(projectOf(schedule), task, 'actualStop')(lastDayForLength(within, from, SETTINGS_CONSTANTS.actualInitialWorkingDays))
+  return { ...task, actualStop }
 }
 
 // Why: a cleared date is an absent property (CR-851, JDG-3309), never a null.
@@ -254,19 +277,25 @@ function taskWithDate(task: Task, column: string, day: string | null): Task {
   const written: { [key: string]: unknown } = { ...task }
   if (day === null) delete written[column]
   else written[column] = day
-  // Trap: set resumeValid with resume before the row is read: without true a date on PA-4 is
-  // dropped, without false a cleared date ends the suspension; false only where a date stood.
-  if (column === 'resume' && day !== null) {
-    written['resumeValid'] = true
+  // Trap: a plannedResume date is PA-3, so isSuspended is set with it before the row is read; a cleared date keeps
+  // the suspension (PA-4), as T-019 holds isSuspended without plannedResume.
+  if (column === 'plannedResume' && day !== null) {
+    written['isSuspended'] = true
   }
-  if (column === 'resume' && day === null && task.resume !== undefined) {
-    written['resumeValid'] = false
-  }
-  // Why: a cleared actualFinish hands its day to stop as PV-3 does, or the actual loses its right end.
-  if (column === 'actualFinish' && day === null && task.actualFinish !== undefined && task.stop === undefined) {
-    written['stop'] = task.actualFinish
+  // Why: a cleared actualFinish hands its day to actualStop as PV-3 does, or the actual loses its right end.
+  if (column === 'actualFinish' && day === null && task.actualFinish !== undefined && task.actualStop === undefined) {
+    written['actualStop'] = task.actualFinish
   }
   return written as unknown as Task
+}
+
+// Spec: PR-8, T-019
+// Why: T-019 writes isSuspended only as true; turning it off ends the suspension, so plannedResume goes with it (PA-2).
+/** @purity pure */
+function taskWithSuspension(task: Task, isSuspended: boolean | null | undefined): Task {
+  if (isSuspended === true) return { ...task, isSuspended: true }
+  const { isSuspended: _isSuspended, plannedResume: _plannedResume, ...running } = task
+  return running
 }
 
 // Spec: PR-5, FR-011, TX-3
@@ -282,15 +311,15 @@ function actualEndForLength(schedule: ScheduleData, task: Task, text: string, is
   const days = settledNumber(text)
   const from = startColumnDayOf(task, task.actualStart)
   if (days === undefined || days === null || from === null) return null
-  return sideTextOf(projectOf(schedule), task, 'stop')(lastDayForLength(workingCalendarOf(schedule), from, days))
+  return sideTextOf(projectOf(schedule), task, 'actualStop')(lastDayForLength(workingCalendarOf(schedule), from, days))
 }
 
 const PLAN_ACTUAL_COLUMNS: readonly string[] = [
   'actualStart',
   ACTUAL_LENGTH_ITEM,
   'actualFinish',
-  'resume',
-  'resumeValid',
+  'plannedResume',
+  'isSuspended',
 ]
 
 /** @purity pure */
@@ -362,6 +391,11 @@ function commandFromTaskColumn(
     case 'name':
     case 'notes': case 'hyperlinkAddress': case 'hyperlink':
       return [taskEditOf(uid, column, settledText(text))]
+    // Spec: PR-58, IMPS-2195, IMPS-2196, CM-105
+    case 'grs.aiUsageNote':
+      return text.trim() === ''
+        ? [{ type: 'editTask', taskUid: uid, clear: ['/grs/aiUsageNote'] }]
+        : [{ type: 'editTask', taskUid: uid, set: { grs: { aiUsageNote: text } } }]
     case 'start':
     case 'finish':
       return commandFromPlanDate(project, task, column, text)

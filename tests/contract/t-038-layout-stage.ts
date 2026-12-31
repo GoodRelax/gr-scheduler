@@ -22,6 +22,7 @@ import {
   type LayoutInView,
   type TaskPlacement,
 } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
+import { actualToPlannedDurationPercentCounterOf } from '../../src/use-case/edit-document/actual-to-planned-duration-percent'
 import { regionsFromScreen } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { bare, specTable } from './spec-table'
 
@@ -145,7 +146,8 @@ export function stageOf(
 ): Stage {
   const settings = settingsOf(over)
   const regions = regionsFromScreen(SCREEN, settings, 0)
-  const layout = layoutFromSchedule(schedule, settings, regions)
+  // Why: the screen hands the layout the UF-75 reader, so the Actual to Planned Duration Label shows its percent.
+  const layout = layoutFromSchedule(schedule, settings, regions, undefined, undefined, null, actualToPlannedDurationPercentCounterOf(schedule))
   const geometry = geometryFromLayout(schedule, settings, layout, regions, selection, null)
   return {
     layout,

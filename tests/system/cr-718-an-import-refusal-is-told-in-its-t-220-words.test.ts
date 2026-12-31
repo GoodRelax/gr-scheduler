@@ -24,9 +24,9 @@ const WORDS = JSON.parse(readRepoFile(join(SPEC, '_source', 'display-words.json'
 }
 
 const AN_IMPORT_REFUSAL_CARRIES_ITS_T_220_ROW =
-  'もしインポートの検証が拒んだ場合、`GRS` は `NT-1` の通知に、拒んだ Chapter 6.1 の 表 T-220 の行の行 ID を理由として運ぶこと。⚠️ `FR-038` の辞書は、インポートの検証が拒んだときの語と次の一手を、表 T-220 の行 ID で持つ。'
+  '`GRS` が `FR-023` の検証で表 T-220 の違反を理由に文書を断るとき、`GRS` は、`NT-1` の通知と `Agent API` の拒否（表 T-035 の `AG-9a`）に違反した行の ID を使うこと。'
 const NO_FALL_TO_A_T_233_ROW =
-  '`GRS` は、インポートの検証が拒んだ通知を、表 T-233 の行（`RS-15` を含む）へ振り替えないこと。'
+  '`GRS` は、表 T-220 の行 ID で `FR-038` の辞書から理由と次の一手を取り、表 T-233 の行に振り替えないこと。'
 
 const NOTIFICATION_AREA = '[data-role="Notification Area"]'
 const OPEN_CHOOSER = '[data-role="Open As Dialog"]'

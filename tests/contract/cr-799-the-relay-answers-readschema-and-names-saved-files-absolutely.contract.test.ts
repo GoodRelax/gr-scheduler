@@ -372,7 +372,7 @@ describe('AV-21: savedTo and backedUpTo are absolute places inside the save fold
     const backedUpTo = saved['backupFilePath'] as string
     expect(isAbsolute(backedUpTo)).toBe(true)
     expect(backedUpTo.startsWith(realpathSync(folder) + sep)).toBe(true)
-    expect(backedUpTo.endsWith('.bak')).toBe(true)
+    expect(backedUpTo.endsWith(`${sep}plan-auto-bak.json`)).toBe(true)
   })
 
   it('a file in a sub-folder is named with its whole absolute place', async () => {

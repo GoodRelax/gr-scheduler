@@ -91,9 +91,10 @@ describe('the commands schema holds one definition per command under $defs', () 
     expect(Object.keys(defs).sort()).toEqual([...T_108_NAMES].sort())
   })
 
-  it('the screen-only editVerticalZoom (CM-120) is not a key of $defs', () => {
-    expect(SCREEN_ONLY).toEqual(new Set(['editVerticalZoom']))
-    expect(Object.keys(defs)).not.toContain('editVerticalZoom')
+  // Spec: SCN-330
+  it('the screen-only commands (CM-14, CM-15, CM-120) are not keys of $defs', () => {
+    expect(SCREEN_ONLY).toEqual(new Set(['beginTaskActual', 'switchTaskToNextProgressStatus', 'editVerticalZoom']))
+    for (const name of SCREEN_ONLY) expect(Object.keys(defs)).not.toContain(name)
   })
 
   it('oneOf holds only $ref entries to those definitions, in the order of T-108', () => {

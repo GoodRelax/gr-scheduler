@@ -377,7 +377,7 @@
   {
    "name": "WriteBackToWbsMaster",
    "shape": "component",
-   "description": "Tells a document that holds work values apart (UC-023).",
+   "description": "Runs the MSPDI export that writes the schedule back to an external WBS master by FR-057 (UC-023).",
    "remark": "UC-023"
   },
   {
@@ -1448,6 +1448,13 @@
   },
   {
    "source": "McpRelayServer",
+   "target": "ImportScheduleFromImage",
+   "arrow": "dependency",
+   "label": "calls",
+   "description": "McpRelayServer calls what ImportScheduleFromImage publishes, to answer readHowToConvertScheduleToGrsJson itself (AG-12 (4), FR-392)"
+  },
+  {
+   "source": "McpRelayServer",
    "target": "McpToolTranslator",
    "arrow": "dependency",
    "label": "translate tool calls",
@@ -1508,6 +1515,20 @@
    "arrow": "dependency",
    "label": "calls",
    "description": "AgentApiEndpoint calls what SearchTasks publishes"
+  },
+  {
+   "source": "AgentApiEndpoint",
+   "target": "DocumentSettings",
+   "arrow": "dependency",
+   "label": "time of day shown",
+   "description": "reads whether the document shows the time of day, for the check of actual dates"
+  },
+  {
+   "source": "AgentApiEndpoint",
+   "target": "ValidateImportedDocument",
+   "arrow": "dependency",
+   "label": "document rules",
+   "description": "counts the rules that the document breaks, for validateDocument"
   },
   {
    "source": "AnnotateSchedule",
@@ -1839,6 +1860,13 @@
    "description": "ScreenRenderer calls what FindDelays publishes"
   },
   {
+   "source": "ScreenRenderer",
+   "target": "EditDocument",
+   "arrow": "dependency",
+   "label": "actual-to-planned duration percent",
+   "description": "reads the actual-to-planned duration percent for the tooltip, the search window and the delay report"
+  },
+  {
    "source": "SearchTasks",
    "target": "Document",
    "arrow": "dependency",
@@ -2026,6 +2054,20 @@
    "arrow": "dependency",
    "label": "calls",
    "description": "WriteBackToWbsMaster calls what Document publishes"
+  },
+  {
+   "source": "ScreenRenderer",
+   "target": "Document",
+   "arrow": "dependency",
+   "label": "text column limits",
+   "description": "reads the limit of each text column a screen field writes (IMPS-2222)"
+  },
+  {
+   "source": "McpToolTranslator",
+   "target": "Document",
+   "arrow": "dependency",
+   "label": "text column limits",
+   "description": "reads the limit of the caller name and counts its characters (IMPS-2226)"
   }
  ],
  "layout": {

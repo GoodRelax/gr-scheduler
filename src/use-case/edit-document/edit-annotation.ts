@@ -269,7 +269,7 @@ function snapTargetRefusals(target: Readonly<Record<string, unknown>>, { command
   const isFound = isTask
     ? lists.tasks.some((one) => one.uid === target['taskUid'])
     : lists.highlightBoxes.some((one) => one.id === target['highlightBoxId'])
-  const named = isTask ? `task with uid ${String(target['taskUid'])} (RL-33)` : `highlight box with id ${String(target['highlightBoxId'])} (RL-34)`
+  const named = isTask ? `task with uid ${String(target['taskUid'])}` : `highlight box with id ${String(target['highlightBoxId'])}`
   return [
     ...(isFound ? [] : [reject(command, 'IV-2', `the document holds no ${named}`)]),
     ...(!isTask || isOneOf(SNAP_PARTS, target['snapPart']) ? [] : [reject(command, 'AT-165', `not a part of a task: ${String(target['snapPart'])}`)]),
@@ -367,6 +367,11 @@ const COMMENT_BOXES: BoxKind<CommentBox> = {
   groups: COMMENT_BOX_GROUPS,
   clears: EDIT_COMMENT_BOX_CLEARS,
   refusalsOf: commentBoxRefusals,
+}
+
+/** @purity pure */
+export function commentBoxClears(): readonly string[] {
+  return COMMENT_BOXES.clears
 }
 
 const HIGHLIGHT_BOXES: BoxKind<HighlightBox> = {

@@ -67,7 +67,7 @@ export const NOT_DUE = 103
 export const STARTED_EARLY = 104
 export const NOT_DUE_MILESTONE = 105
 
-// Why: the cause has actualFinish without actualStart (VC-6), so DW-1 makes its FS downstream purple: tasks starting
+// Why: the cause is a milestone whose start differs from its finish (VC-4; VC-6 left with CR-949), so DW-1 makes its FS downstream purple: tasks starting
 // before, on and after (Mon 05-24) the status day, one started early, and a milestone on 06-01.
 export const dw1Document = (): Document =>
   documentOf([
@@ -75,7 +75,7 @@ export const dw1Document = (): Document =>
       id: R0,
       parentId: null,
       tasks: [
-        taskOf(CAUSE, { name: 'Cause', start: S(5, 3), finish: F(5, 5), actualFinish: F(5, 5) }),
+        taskOf(CAUSE, { name: 'Cause', start: S(5, 3), finish: F(5, 5), milestone: true }),
         taskOf(DUE_BEFORE, { name: 'Due before', start: S(5, 10), finish: F(5, 14), predecessorLinks: [after(CAUSE)] }),
         taskOf(DUE_ON_STATUS_DAY, { name: 'Due on the status day', start: S(5, 21), finish: F(5, 28), predecessorLinks: [after(CAUSE)] }),
         taskOf(NOT_DUE, { name: 'Not due', start: S(5, 24), finish: F(5, 28), predecessorLinks: [after(CAUSE)] }),
@@ -84,9 +84,7 @@ export const dw1Document = (): Document =>
           start: S(6, 1),
           finish: F(6, 4),
           actualStart: S(5, 17),
-          stop: F(5, 18),
-          percentComplete: 50,
-          resumeValid: true,
+          actualStop: F(5, 18),
           predecessorLinks: [after(CAUSE)],
         }),
         taskOf(NOT_DUE_MILESTONE, { name: 'Not due milestone', start: F(6, 1), finish: F(6, 1), milestone: true, predecessorLinks: [after(CAUSE)] }),
@@ -99,13 +97,13 @@ export const NOT_DUE_PARENT = 401
 export const SUSPENDED_CHILD = 402
 
 // Why: SUSPENDED_CHILD started early and resumes 06-28 (PS-4, BD-1), so it pushes itself (DG-2); NOT_DUE_PARENT encloses
-// it (IP-1, DG-3) and follows ROOT_CAUSE (VC-6) by FS, so DW-1 makes it DG-1 in DX-8.
+// it (IP-1, DG-3) and follows ROOT_CAUSE (VC-4) by FS, so DW-1 makes it DG-1 in DX-8.
 export const parentDocument = (withCause: boolean): Document =>
   documentOf([
     {
       id: A0,
       parentId: null,
-      tasks: withCause ? [taskOf(ROOT_CAUSE, { name: 'Root cause', start: S(5, 3), finish: F(5, 5), actualFinish: F(5, 5) })] : [],
+      tasks: withCause ? [taskOf(ROOT_CAUSE, { name: 'Root cause', start: S(5, 3), finish: F(5, 5), milestone: true })] : [],
     },
     {
       id: R0,
@@ -128,10 +126,9 @@ export const parentDocument = (withCause: boolean): Document =>
           start: S(6, 1),
           finish: F(6, 4),
           actualStart: S(5, 17),
-          stop: F(5, 18),
-          resume: S(6, 28),
-          resumeValid: true,
-          percentComplete: 50,
+          actualStop: F(5, 18),
+          plannedResume: S(6, 28),
+          isSuspended: true,
         }),
       ],
     },

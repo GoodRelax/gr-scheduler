@@ -25,14 +25,12 @@ screen | PR-36 | actualStart | Actual Date | one field edits the actual start an
 screen | PR-36 | actualFinish | Actual Date | one field edits the actual start and finish together under one word
 screen | PR-48 | id | Bring to Front | an action on the comment box, not a value; the item names the row it acts on
 screen | PR-49 | id | Bring to Front | an action on the highlight box, not a value; the item names the row it acts on
-screen | PR-8 | resumeValid | Resume Date Confirmed | the MSPDI name ResumeValid, kept as MSPDI spells it
 screen | K-67 | zoomX | Day Width | JDG-4827: the screen names what the value is, the width of one day (BGQA93 question 2 a, CR-918 W2); the GRS JSON beta key is dayWidthPx
 screen | K-68 | zoomY | Vertical Zoom | JDG-2725: the screen spells the axis Y as Vertical
 screen | K-122 | isPlanVisible | Plan Bar | JDG-4827: the screen names the bar the toggle shows (BGQA93 question 2 a, CR-918 W2); the GRS JSON beta key is isPlanBarVisible
 screen | K-123 | isActualVisible | Actual Bar | JDG-4827: the screen names the bar the toggle shows (BGQA93 question 2 a, CR-918 W2); the GRS JSON beta key is isActualBarVisible
 screen | K-145 | displayTimeZones | Additional Time Zones | JDG-3741 and JDG-4827: the screen word is settled (BGQA93 question 2 a, CR-918 W2); the GRS JSON beta key is additionalTimeZones
 screen | K-75 | isAssigneeVisible | Assignee Label | JDG-2725: the toggle shows or hides the assignee label on the bar; the screen names the label
-screen | K-76 | isPercentCompleteVisible | Percent Complete Label | JDG-2725: the toggle shows or hides the percent-complete label on the bar; the screen names the label
 #
 # -- asked one by one on 2026-10-17 and kept (JDG-2720..2722) --
 screen | K-60 | themeHue | Theme Color | JDG-2720: the value is a hue angle 0-359, not a color code; the screen word changed, the identifier stays (JDG-922 #15, JDG-966)

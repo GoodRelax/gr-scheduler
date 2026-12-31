@@ -51,7 +51,7 @@ function askedQuestion(session: ScreenSession): string | null {
 // Why: the file dialog; a dropped file skips U-56 (OP-19), so the chooser path opens through IC-1.
 const UP_TO_THE_REPLACE: readonly SessionEvent[] = [
   { type: 'documentOpenAsked', openRoute: 'chooser' },
-  { type: 'documentFileRead', question: QUESTION, incomingFile: INCOMING },
+  { type: 'documentFileRead', question: QUESTION, incomingFile: INCOMING, isReplacePermitted: false, documentFormat: 'IO-2' },
 ]
 
 describe('FR-095 and table T-234 read as CR-712 E-07 wrote them', () => {
@@ -104,7 +104,7 @@ describe('replacing through the open chooser (OP-3, OP-4)', () => {
 describe('reading the file again (OP-13)', () => {
   it('with nothing unsaved, the reopened file goes straight to the import', () => {
     const before = stepped(emptyScreenSession, [{ type: 'documentOpenAsked', openRoute: 'reopen' }])
-    const step = advanceScreenSession(before, { type: 'documentFileRead', question: QUESTION, incomingFile: INCOMING })
+    const step = advanceScreenSession(before, { type: 'documentFileRead', question: QUESTION, incomingFile: INCOMING, isReplacePermitted: false, documentFormat: 'IO-2' })
     expect(askedQuestion(step.state)).toBeNull()
     expect(step.state.fileFlow.currentFileOperationState.kind).toBe('importingDocument')
     expect(effectTypes(step.effects)).toContain('importIncomingDocument')
@@ -112,7 +112,7 @@ describe('reading the file again (OP-13)', () => {
 
   it('with unsaved edits, QN-5 is asked first', () => {
     const before = stepped(emptyScreenSession, [...EDITED, { type: 'documentOpenAsked', openRoute: 'reopen' }])
-    const step = advanceScreenSession(before, { type: 'documentFileRead', question: QUESTION, incomingFile: INCOMING })
+    const step = advanceScreenSession(before, { type: 'documentFileRead', question: QUESTION, incomingFile: INCOMING, isReplacePermitted: false, documentFormat: 'IO-2' })
     expect(askedQuestion(step.state)).toBe('QN-5')
     expect(step.state.fileFlow.currentFileOperationState.kind).toBe('awaitingDiscardAnswer')
   })

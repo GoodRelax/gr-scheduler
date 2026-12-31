@@ -64,14 +64,15 @@ function chainDocument(statusDate: string | null): Document {
   else raw.scheduleData.project.statusDate = statusDate
   raw.scheduleData.highestIssuedUid = 1000
   raw.scheduleData.tasks = [
-    taskOf(100, { name: 'Program', start: S(6), finish: F(10), actualStart: S(6), grs: { taskGroupId: R0 } }),
+    taskOf(100, { name: 'Program', start: S(6), finish: F(10), actualStart: S(6), actualStop: F(16), grs: { taskGroupId: R0 } }),
+    // Why: the actualStop after the status date F(15) stands VS-5 on Design, a finding that holds its values (FK-17).
     taskOf(101, {
       name: 'Design',
       parentTaskUid: 100,
       start: S(6),
       finish: F(8),
       actualStart: S(6),
-      percentComplete: 40,
+      actualStop: F(16),
       grs: { taskGroupId: R1 },
     }),
     taskOf(102, {
@@ -229,11 +230,11 @@ describe(`AM-19 readDelayDiagnosis -- ${AM_19_RETURNS}`, () => {
     expect(reportPartOf(readDelayDiagnosisOf(one.api))).toEqual(diagnosed(one.state.document))
   })
 
-  // Spec: AM-19, AV-9, T-751
+  // Spec: AM-19, AV-9, T-751, FK-17
   it('a finding answers its values under the Agent API names and in the stored spelling, never in screen words', () => {
     const read = readDelayDiagnosisOf(bench(F(15)).api) as { readonly findings: readonly Loose[] }
-    const finding = read.findings.find((one) => one['findingReason'] === 'finishPassedWithoutActualFinishOrStop' && one['taskUid'] === 101)
-    expect(finding?.['values']).toEqual({ finish: F(8), actualStart: S(6), actualFinish: null, stop: null })
+    const finding = read.findings.find((one) => one['findingReason'] === 'actualDateAfterStatusDate' && one['taskUid'] === 101)
+    expect(finding?.['values']).toEqual({ actualStart: S(6), actualStop: F(16), actualFinish: null })
   })
 
   it('with no status date it still answers the report (FR-130 DX-1), not a throw', () => {

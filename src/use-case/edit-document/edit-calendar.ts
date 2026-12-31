@@ -32,7 +32,7 @@ import type {
 import type { Document } from '../../entity/document-model/document/document'
 import type { EditReport, EditResult, Refusal } from './edit-document'
 import { acceptedEdit, fieldOf, isCommandDay, isSameValue, listsOf, refusedEdit, reject, withOptional, withScheduleData } from './edit-document'
-import { recountedPercentComplete } from './percent-complete'
+import { changedActualToPlannedDurationPercentTaskUids } from './actual-to-planned-duration-percent'
 import { checkDateTime } from './edit-task'
 
 // <generated -- do not edit by hand>
@@ -60,7 +60,7 @@ interface CalendarParts {
   readonly highestIssuedUid: number | undefined
 }
 
-// Spec: CM-39, FR-088, FR-012, IMPS-464, IMPS-466, IMPS-467, IMPS-722, IMPS-724, IMPS-725
+// Spec: CM-39, FR-088, FR-012, IMPS-464, IMPS-465, IMPS-466, IMPS-467, IMPS-722, IMPS-724, IMPS-725
 /** @purity pure */
 export function editCalendar(document: Document, command: CalendarCommand): EditResult {
   const data = document.scheduleData
@@ -72,9 +72,8 @@ export function editCalendar(document: Document, command: CalendarCommand): Edit
   const project = placed.project === NO_PROJECT ? undefined : placed.project
   const written = withScheduleData(document, { ...placed, project })
   if (placed.calendars === held.calendars) return acceptedEdit(written)
-  const recounted = recountedPercentComplete(written.scheduleData)
-  const report: EditReport = { recountedTaskUids: recounted.movedTaskUids }
-  return acceptedEdit(withScheduleData(written, { tasks: recounted.schedule.tasks }), report)
+  const report: EditReport = { recountedTaskUids: changedActualToPlannedDurationPercentTaskUids(data, written.scheduleData) }
+  return acceptedEdit(written, report)
 }
 
 // Trap: compare by identity, not uid: the T-209 default is built, and its uid can match a real row.
@@ -252,7 +251,27 @@ function carriedWorkingTimesOf(exception: Exception | undefined): unknown {
 /** @purity pure */
 function withCarriedWorkingTimesSettled(one: Exception): Exception {
   if (carriedWorkingTimesOf(one) === undefined || spansOf(one).length === 0) return one
-  const { [WORKING_TIMES]: _dropped, ...kept } = one.grs?.passthrough ?? {}
+  return withoutHeldElement(one, WORKING_TIMES)
+}
+
+const NAME_ELEMENT = 'Name'
+
+// Spec: IMPS-2228
+/** @purity pure */
+function withEmptyPassthroughDropped(one: Exception): Exception {
+  const carried = one.grs?.passthrough
+  return carried === undefined || Object.keys(carried).length > 0 ? one : withOptional(one, 'grs', undefined)
+}
+
+// Spec: IMPS-2228
+/** @purity pure */
+function withNameElementUnheld(one: Exception): Exception {
+  return one.name === undefined || one.grs?.passthrough?.[NAME_ELEMENT] === undefined ? one : withoutHeldElement(one, NAME_ELEMENT)
+}
+
+/** @purity pure */
+function withoutHeldElement(one: Exception, element: string): Exception {
+  const { [element]: _dropped, ...kept } = one.grs?.passthrough ?? {}
   return withOptional(one, 'grs', Object.keys(kept).length === 0 ? undefined : { ...one.grs, passthrough: kept })
 }
 
@@ -264,7 +283,7 @@ function stampedExceptions(held: readonly Exception[], incoming: readonly Except
   const matched = matchedHeldRows(held, incoming)
   return incoming.map(/** @purity pure */ (given, index) => {
     const before = matched[index]
-    const one = withCarriedWorkingTimesSettled(given)
+    const one = withNameElementUnheld(withCarriedWorkingTimesSettled(withEmptyPassthroughDropped(given)))
     const fromDate = writtenDayText(before?.fromDate, one.fromDate, textOfDayStart)
     const toDate = writtenDayText(before?.toDate, one.toDate, textOfDayEnd)
     return fromDate === one.fromDate && toDate === one.toDate ? one : withOptional(withOptional(one, 'fromDate', fromDate), 'toDate', toDate)

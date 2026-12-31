@@ -20,7 +20,7 @@ import {
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import { appHeaderItemsFromDocument, displayScaleMessageText } from './app-header-items'
 import { commandPaletteFromSession } from './command-palette'
-import { confirmationFromSession, dismissKeyOf, notificationsFromSession, type HeadMarked, type InsertedValues, type NotificationCallerName } from './notifications'
+import { confirmationFromSession, dismissKeyOf, notificationsFromSession, type HeadMarked, type ImportReferenceReadings, type InsertedValues, type NotificationSlotValues } from './notifications'
 export { converterAddress, downloadPageAddress, raisedNotificationsOf, shiftAmountText, timeShiftQuestionItems, wholeScheduleShiftQuestionItems } from './notifications'
 export type { TimeShiftPreview, WholeScheduleShiftPreview } from './notifications'
 export type { DatePlace, DatePlaceEntity, InsertedValues, OffsetDateValueTold, ProfileItemsTold } from './notifications'
@@ -53,8 +53,9 @@ export const FIT_SPAN_COPY_TEXT = 'copyCurrent'
 export const DISPLAY_TIME_ZONE_SLOT_SEPARATOR = '|'
 
 export const ASSIGNEE_LIST_SEPARATOR = ','
-import { helpWindowFromSession, openModalFromSession, type BrokenSpotsWords, type RelayConnectionModal, type WatermarkUnlockModal } from './open-modals'
+import { helpWindowFromSession, openModalFromSession, type BrokenSpotsWords, type LimitationsModal, type RelayConnectionModal, type WatermarkUnlockModal } from './open-modals'
 import { propertiesPanelFromSelection } from './properties-panel'
+import { panelWithTextLimits, type TextLimit } from './text-limits'
 export { dateEntryWidthOf, panelFaceOf } from './properties-panel'
 export type { PanelFace } from './properties-panel'
 import { onScreenTaskGroupBoxesOf, rulerAbbreviationsOf, taskGroupPanelFromSchedule, taskGroupTitleFontPxOf, type TaskGroupDropCue, type TaskGroupGrabCopy } from './task-group-panel'
@@ -207,6 +208,7 @@ export interface AppHeaderItems {
   readonly appHeaderMaxHeightPx?: number
   readonly documentTitleLeftPx?: number
   readonly documentTitle: string | null
+  readonly documentTitleLimit?: TextLimit
   readonly openedFileName: string | null
   readonly fileSavedAt: string | null
   readonly fileSavedByteLength: number | null
@@ -382,6 +384,7 @@ export interface PropertyControl {
   readonly link?: PropertyLink
   readonly badge?: PropertyBadge
   readonly lag?: string
+  readonly textLimit?: TextLimit
 }
 
 export interface PropertyLink {
@@ -552,7 +555,7 @@ export type OpenModal =
   | ExportChooser
   | OpenChooser
   | WatermarkUnlockModal
-  | RelayConnectionModal
+  | RelayConnectionModal | LimitationsModal
   | (OpenSurface & {
       readonly surface: 'Difference Review Dialog'
       readonly candidates: readonly DifferenceReviewLine[]
@@ -596,7 +599,7 @@ export interface DifferenceReviewLine extends MergeCandidateLine {
   readonly originMatchNote?: string
 }
 
-export interface RaisedNotification extends NotificationCallerName {
+export interface RaisedNotification extends NotificationSlotValues {
   readonly manner: string
   readonly reason: string
   readonly affectedCount: number | null
@@ -642,6 +645,7 @@ export interface ParentTaskChoice {
 export interface ConfirmationItem {
   readonly name: string | null
   readonly isShownOnAnotherTaskGroup: boolean
+  readonly reference?: { readonly kind: 'predecessor' | 'parent'; readonly uid: number | null }
 }
 
 export interface ConfirmationAnswer {
@@ -722,7 +726,10 @@ export interface GuideCursorLabel {
   readonly at: { readonly x: number; readonly y: number }
 }
 
-export interface ScreenViewReadings {
+// Spec: FR-382, IMPS-2014
+export type OverLongTextReading = Extract<ScreenSession['fileFlow']['currentFileOperationState'], { kind: 'awaitingBrokenSpotsAnswer' }>['cutTexts'][number]
+
+export interface ScreenViewReadings extends ImportReferenceReadings {
   readonly openedFileName: string | null
   // Why: the page's build version (grs-built-at, null on a page that was not built) and the newest GRS JSON shape the GRS knows.
   readonly pageVersions?: { readonly builtAt: string | null; readonly newestKnownGrsJsonVersion: string | null }
@@ -761,6 +768,8 @@ export interface ScreenViewReadings {
   readonly mergeCandidates?: readonly MergeCandidateLine[]
   readonly unreadColumns?: readonly string[]
   readonly leftOutTaskNames?: readonly (string | null)[] | null
+  readonly cutTexts?: readonly OverLongTextReading[]
+  readonly leftOutHyperlinkUrls?: readonly OverLongTextReading[]
   readonly droppedTaskNames?: readonly (string | null)[]
   readonly missingTaskNames?: readonly (string | null)[]
   // Spec: RS-114
@@ -954,7 +963,7 @@ export function screenViewFromRegions(
       taskGroupPanelFromSchedule(schedule, settings, selection, session, readings, regions.taskGroupPanel.width),
       rulerAbbreviationsOf(regions, schedule, settings, language),
     ),
-    propertiesPanel: propertiesPanelFromSelection(schedule, settings, selection, session, readings),
+    propertiesPanel: panelWithTextLimits(propertiesPanelFromSelection(schedule, settings, selection, session, readings)),
     commandPalette: commandPaletteFromSession(
       session,
       settings,

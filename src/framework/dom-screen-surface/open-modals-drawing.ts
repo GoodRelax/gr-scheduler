@@ -463,6 +463,7 @@ export function modalElement(
   if ('unreadColumns' in modal) body.push(...unreadColumnElements(host, modal))
   if ('droppedTaskNames' in modal) body.push(...importReportElements(host, modal))
   if ('choices' in modal) body.push(...openChooserRows(host, modal, anchors))
+  if ('limitations' in modal) body.push(...limitationsElements(host, modal))
 
   if ('question' in modal) {
     const asked = watermarkUnlockElements(host, modal)
@@ -517,9 +518,16 @@ function unreadColumnElements(host: Document, modal: DifferenceReview): HTMLElem
   const broken = modal.brokenSpots
   if (broken === null) return columnLines(host, modal.unreadColumns)
   const lines = reasonLines(host, broken.text, broken.nextStep, [])
+  if (broken.cutNextStep !== '') lines.push(...reasonLines(host, '', broken.cutNextStep, []).slice(1))
   if (modal.unreadColumns.length > 0) lines.push(headingLine(host, broken.columnsHeading), ...columnLines(host, modal.unreadColumns))
   if (broken.leftOutTaskNames.length > 0) {
     lines.push(headingLine(host, broken.tasksHeading), ...reasonLines(host, '', '', broken.leftOutTaskNames).slice(1))
+  }
+  if (broken.cutTextLines.length > 0) {
+    lines.push(headingLine(host, broken.cutTextsHeading), ...reasonLines(host, '', '', broken.cutTextLines).slice(1))
+  }
+  if (broken.leftOutHyperlinkUrlLines.length > 0) {
+    lines.push(headingLine(host, broken.leftOutHyperlinkUrlsHeading), ...reasonLines(host, '', '', broken.leftOutHyperlinkUrlLines).slice(1))
   }
   return lines
 }
@@ -589,6 +597,21 @@ function relayConnectionElements(
 
   const answers = confirmationAnswersElement(host, modal.answers)
   return { elements: [label, addressEntry, hint, answers], relayAddressEntry: addressEntry }
+}
+
+// Spec: OP-24, IMPS-1033
+/** @purity non-pure */
+function limitationsElements(
+  host: Document,
+  modal: Extract<OpenModal, { readonly limitations: readonly string[] }>,
+): readonly HTMLElement[] {
+  const list = made(host, 'ul', '')
+  for (const line of modal.limitations) {
+    const item = made(host, 'li', '')
+    item.textContent = line
+    list.append(item)
+  }
+  return [list, confirmationAnswersElement(host, modal.answers)]
 }
 
 // Why: the answers are read off OpenModal, so no type outside table T-064 crosses the folder (check 26b).

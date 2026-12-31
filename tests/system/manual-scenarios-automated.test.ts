@@ -2,7 +2,7 @@
 
 import { expect, test } from '@playwright/test'
 
-import { answerConfirmation, figureBox, press, readDocument, settle, VIEWPORT } from '../use-case/uc-harness'
+import { answerConfirmation, figureBox, press, readDocument, settle, VIEWPORT, waitPastDoubleClick } from '../use-case/uc-harness'
 import { taskBodyPoint } from './live-app'
 import { BASIC_DESIGN, PANEL, SUZUKI, TREE, applied, documentWithTask, entryWidths, frame, isArmed, markerShapes, newDocument, opened, panelLook, pressAt, pull } from './manual-scenarios-stage'
 
@@ -111,7 +111,7 @@ test.describe('the scenarios drawn at the checklist screen', () => {
     expect(rights.every((one, i) => i === 0 || one >= rights[i - 1]!), 'the drawn actual never steps back while pulled right').toBe(true)
     const task = (await readDocument(page)).scheduleData.tasks.find((one) => one['uid'] === uid)!
     expect(String(task['actualStart']).slice(0, 10), 'GO-9: the actual starts at the plan start').toBe(String(task['start']).slice(0, 10))
-    const lastDay = String(task['actualFinish'] ?? task['stop'] ?? '')
+    const lastDay = String(task['actualFinish'] ?? task['actualStop'] ?? '')
     expect(lastDay, 'GO-9: the last day of the actual is written').not.toBe('')
     const released = Math.round(Date.parse(lastDay.slice(0, 10) + 'T00:00:00Z') / 86400000)
     expect(Math.abs(released - dayOf(from.x + travel)), 'GO-9: the actual reaches the day released on').toBeLessThanOrEqual(1)
@@ -364,7 +364,7 @@ test('SCN-70 UC-005 the actual length entry is as wide as the date and time entr
 test('SCN-72 UC-005 the marker of an unfinished task with an actual is an arrow, then a check, then a bar, on the canvas and in the search window @UC-005.OK', async ({ page }) => {
   await opened(page)
   const tasks = (await readDocument(page)).scheduleData.tasks
-  const leaves = tasks.filter((one) => one['actualStart'] && !one['actualFinish'] && !one['resume'] && !tasks.some((child) => child['parentTaskUid'] === one['uid']))
+  const leaves = tasks.filter((one) => one['actualStart'] && !one['actualFinish'] && !one['plannedResume'] && !tasks.some((child) => child['parentTaskUid'] === one['uid']))
   let found: Record<string, any> | null = null
   for (const one of leaves) {
     if ((await markerShapes(page, `[data-figure="task-${String(one['uid'])}-marker"]`)).includes('arrow')) {
@@ -394,6 +394,7 @@ test('SCN-72 UC-005 the marker of an unfinished task with an actual is an arrow,
     return shapes
   }
   const pressMarker = async (): Promise<void> => {
+    await waitPastDoubleClick(page)
     const marker = (await figureBox(page, `task-${String(uid)}-marker`))!
     await pressAt(page, { x: marker.x + marker.w * 0.8, y: marker.y + marker.h / 2 })
   }

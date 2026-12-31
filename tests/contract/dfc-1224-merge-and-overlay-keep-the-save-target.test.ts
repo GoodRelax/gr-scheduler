@@ -70,6 +70,7 @@ const SK_11 = keyOf('SK-11')
 const OPEN_CHOOSER = bare(cellOf(T_103, 'U-56', T_103_NAME))
 const CONFIRMATION = bare(cellOf(T_103, 'U-55', T_103_NAME))
 const PROCEED_ANSWER = 'proceed'
+const IMPORT_LIMITATIONS = bare(cellOf(T_103, 'U-72', T_103_NAME))
 
 const REQUIREMENTS = unbroken(
   readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'),
@@ -112,7 +113,7 @@ function documentWith(title: string, rowId: string, uids: readonly number[]): Do
       tasks: uids.map((uid, index) => ({
         uid, name: `Task ${uid}`,
         start: '2026-04-01T00:00:00', finish: '2026-04-10T00:00:00', milestone: false,
-        percentComplete: 0, siblingIndex: index,
+        siblingIndex: index,
         grs: { style: structuredClone(PLAIN_TASK_STYLE), taskGroupId: rowId },
       })),
       taskGroups: [{ id: rowId, name: title, siblingIndex: 0, style: { color: { type: 'theme' } } }],
@@ -353,6 +354,7 @@ describe('DFC-1224 -- only a replace makes the chosen file the save target', () 
   it('IC-71 from an MSPDI file: the first SK-11 still asks for a file (FR-096)', async () => {
     const chosen = recordingHandle(CHOSEN_MSPDI_NAME, mspdiFromDocument(there(), LAST_SAVED_AT).text)
     const { built, saveTo } = await savedThenChosen(chosen)
+    await built.take(IMPORT_LIMITATIONS, null, PROCEED_ANSWER)
     await built.take(OPEN_CHOOSER, 'IC-71')
     if (built.confirmation() !== null) await built.take(CONFIRMATION, null, PROCEED_ANSWER)
     expect(built.loop.document().scheduleData.project?.title, 'the replace never landed').toBe('There')

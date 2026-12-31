@@ -37,8 +37,7 @@ import { unbroken } from './spec-table'
 
 const { members: printedAll } = printedMembers()
 
-// Why: AM-30 readSchema, AM-36 readPageUrl and AM-37 openPageInBrowser are answered by the relay (AG-12 (4)); the page's AgentApi has no such member (CR-799, CR-846, CR-880).
-const RELAY_ANSWERED: readonly string[] = ['readSchema', 'readPageUrl', 'openPageInBrowser']
+const RELAY_ANSWERED: readonly string[] = ['readSchema', 'readPageUrl', 'openPageInBrowser', 'readHowToConvertScheduleToGrsJson']
 const members = printedAll.filter((one) => !RELAY_ANSWERED.includes(one.name))
 
 const SCHEMA_VERSION_HELD = 'the-format-version-of-this-build'
@@ -58,11 +57,10 @@ const noNotice = (): void => undefined
 describe('AM-1 and AG-1: the version the AgentApi hands out is the one the table prints', () => {
   // Spec: IMPS-1059
   it('pageAgentApiVersion is the semver the prose of T-107 gives and the manuscript declares (JDG-2741, CR-905)', () => {
-    // Why: 4.1.0 since CR-945 adds two commands, a minor change (10-versions.md section 1).
-    expect(installAgentApi(stubbedWiring).pageAgentApiVersion).toBe('4.1.0')
-    expect(MANUSCRIPT.version).toBe('4.1.0')
+    expect(installAgentApi(stubbedWiring).pageAgentApiVersion).toBe('4.2.0')
+    expect(MANUSCRIPT.version).toBe('4.2.0')
     expect(MANUSCRIPT.version).toMatch(/^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/)
-    expect(PRINTED).toContain('いまの版は `4.1.0` である（`AM-1` が返す値）')
+    expect(PRINTED).toContain('\u3044\u307e\u306e\u7248\u306f `4.2.0` \u3067\u3042\u308b\uff08`AM-1` \u304c\u8fd4\u3059\u5024\uff09')
   })
 
   it('newestKnownGrsJsonVersion is the format version the page was wired with (AM-2)', () => {
@@ -70,7 +68,7 @@ describe('AM-1 and AG-1: the version the AgentApi hands out is the one the table
   })
 })
 
-describe('the AgentApi value has exactly the 22 members of T-107 the page holds (all but the relay-answered AM-30, AM-36 and AM-37), a property or a method as the table says', () => {
+describe('the AgentApi value has exactly the 30 members of T-107 the page holds (all but the relay-answered AM-30, AM-36, AM-37 and AM-42), a property or a method as the table says', () => {
   const api = installAgentApi(stubbedWiring) as unknown as Record<string, unknown>
 
   it('the keys are the confirmed names', () => {
@@ -90,7 +88,7 @@ describe('the AgentApi value has exactly the 22 members of T-107 the page holds 
 })
 
 describe('the AgentApi type, member by member (T-107)', () => {
-  it('has 28 members and the published AgentApi is the same type', () => {
+  it('has 30 members and the published AgentApi is the same type', () => {
     expectTypeOf<keyof AgentApi>().toEqualTypeOf<
       | 'pageAgentApiVersion'
       | 'newestKnownGrsJsonVersion'
@@ -98,12 +96,15 @@ describe('the AgentApi type, member by member (T-107)', () => {
       | 'readStamp'
       | 'readSelection'
       | 'readSearchRows'
+      | 'readTasks'
+      | 'validateDocument'
       | 'readTableRows'
       | 'readDrawnTasks'
       | 'readDelayDiagnosis'
       | 'applyCommands'
       | 'importDocument'
       | 'requestOpenFile'
+      | 'reopenFile'
       | 'applyFixProposals'
       | 'undoEdit'
       | 'redoEdit'

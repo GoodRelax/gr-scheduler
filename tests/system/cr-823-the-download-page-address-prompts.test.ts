@@ -65,11 +65,11 @@ const NO_GUESS: Record<Lang, RegExp> = {
   ja: /推し量|推測|でっち上げ|作ら(?:ない|ず)/,
 }
 const DESIGN_OVERWRITE =
-  '`Confirm before overwrite` が何をするか —— 保存先に同じ名のファイルがあるとき、オンなら取次がいったん断って AI が人に尋ね、許されたときだけ置き換え、オフなら尋ねずに置き換えること、どちらでも置き換える前のファイルが同じフォルダに名＋`.bak` で 1 つだけ残ること'
-const [CONFIRM_OVERWRITE = '', BAK = ''] = backticked(DESIGN_OVERWRITE)
+  '`Confirm before overwrite` が何をするか —— 保存先に同じ名のファイルがあるとき、オンなら取次がいったん断って AI が人に尋ね、許されたときだけ置き換え、オフなら尋ねずに置き換えること、どちらでも置き換える前のファイルが同じフォルダに、名に `-auto-bak` を入れた控え（例 `plan-auto-bak.json`）で 1 つだけ残ること'
+const [CONFIRM_OVERWRITE = '', BAK = '', BACKUP_EXAMPLE = ''] = backticked(DESIGN_OVERWRITE)
 const OVERWRITE_TERMS: Record<Lang, (string | RegExp)[]> = {
-  en: [CONFIRM_OVERWRITE, BAK, /\bon\b/i, /\boff\b/i, /\bask/i, /\bonly one\b/i],
-  ja: [CONFIRM_OVERWRITE, BAK, 'オン', 'オフ', '尋ね', /(1 つだけ)/.exec(DESIGN_OVERWRITE)?.[1] ?? '1 つだけ'],
+  en: [CONFIRM_OVERWRITE, BAK, BACKUP_EXAMPLE, /\bon\b/i, /\boff\b/i, /\bask/i, /\bonly one\b/i],
+  ja: [CONFIRM_OVERWRITE, BAK, BACKUP_EXAMPLE, 'オン', 'オフ', '尋ね', /(1 つだけ)/.exec(DESIGN_OVERWRITE)?.[1] ?? '1 つだけ'],
 }
 // Why: the ids of the two save-folder cards are a seam agreed with the page's author.
 const SAVE_FOLDER_ID: Record<Lang, string> = { en: 'save-folder', ja: 'save-folder-ja' }
@@ -154,6 +154,9 @@ test('design 6: the clauses these cases read still stand in the specification', 
     DESIGN_TROUBLE_FIRST, DESIGN_TROUBLE_CLUE, DESIGN_TROUBLE_NO_GUESS, DESIGN_REASON, DESIGN_LISTEN, DESIGN_SWITCH, DESIGN_SCREEN_WORDS, DESIGN_OVERWRITE]) {
     expect(DESIGN).toContain(clause)
   }
+  expect(CONFIRM_OVERWRITE).toBe('Confirm before overwrite')
+  expect(BAK).toBe('-auto-bak')
+  expect(BACKUP_EXAMPLE).toBe('plan-auto-bak.json')
   expect(MEMBERS).toContain(MEMBERS_PAGE_URL)
   expect(MEMBERS_PAGE_URL).toContain(`\`${READ_PAGE_URL}\``)
   expect(CLUE_TOOL).toBe(READ_PAGE_URL)
