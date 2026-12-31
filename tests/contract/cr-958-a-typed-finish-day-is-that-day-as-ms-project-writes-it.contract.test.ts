@@ -334,7 +334,7 @@ describe('a file read as the author would have typed it, and shown on one day ev
     const cells = delayReportTableRows(report, document.scheduleData, settings as unknown as DocumentSettings, { word: '', isAsShown: false, language: 'en' })
       .find((one) => one.key === uid)?.cells.map((one) => one.text).join(' ')
     expect(cells).toContain('2027/01/06 - 2027/01/09')
-    expect(tooltipText(document, uid)).toContain('2027/01/06 - 2027/01/09')
+    expect(tooltipText(document, uid)).toContain('2027/01/06 (Wed) - 2027/01/09 (Sat)')
     const built = stage(document)
     expect(taskPlacement(contextOf(built).layout, uid)?.labelDates).toMatch(/1\/0?6 ?- ?1\/0?9/)
     const box = planBox(built.loop, uid)
