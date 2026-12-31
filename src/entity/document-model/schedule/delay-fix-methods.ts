@@ -506,7 +506,6 @@ function actualStartBy(context: FixContext, task: Task, finishDay: CalendarDay):
 }
 
 // Spec: IMPS-680, IMPS-400, IMPS-401, IMPS-402
-// Why: a finish before the start is left as it is, for IMPS-403 to refuse.
 /** @purity pure */
 function raisedFinishOf(context: FixContext, task: Task, actualStart: string, finish: string): string {
   const { calendar } = context
