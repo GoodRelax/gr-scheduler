@@ -7,13 +7,18 @@ import { describe, expect, it } from 'vitest'
 
 import type { ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
 import {
+  EXPORT_CHOOSER,
+  EXPORT_LIMITATIONS,
   HERE_TASK_GROUP,
+  IMPORT_LIMITATIONS,
   OPEN_CHOOSER,
+  UTF8,
   REQUIREMENTS,
   oneTaskGroupDocument,
   reasonWords,
 } from './cr-610-file-flow-stage'
 import { unbroken } from './spec-table'
+import { mspdiTask, mspdiText } from '../unit/cr-646-stage'
 import { jsonBytes, paletteStage, surfaceOfEntrance, there, type PaletteStage } from './wp-p1-palette-stage'
 
 const MACHINES = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-state-machines.md'), 'utf8'))
@@ -122,5 +127,30 @@ describe('DFC-2260 -- T-280 pressing a faint entrance', () => {
     await built.press(surfaceOfEntrance(WATERMARK_ENTRANCE), WATERMARK_ENTRANCE)
     expect(toldReasons(built.last())).not.toContain(REFUSAL)
     expect(built.surfaceName()).toBe(OPEN_CHOOSER())
+  })
+})
+
+// Spec: FR-029, T-280, IC-41, U-72, U-73, OP-24, IMPS-1108
+// Why: T-280 refuses another surface while U-72 or U-73 awaits its answer, as it does over U-56 and U-61.
+describe('DFC-2260 -- FR-029 IC-41 beside the MSPDI limitations dialogs (U-72, U-73)', () => {
+  it('U-72 awaits: IC-41 (the watermark shows) is faint, and pressing it leaves U-72', async () => {
+    const built = await paletteStage()
+    await built.open(built.file('theirs.xml', UTF8.encode(mspdiText({ tasks: mspdiTask(7, '2027-01-11T08:00:00', '2027-01-15T17:00:00') }))))
+    expect(built.surfaceName(), 'precondition: an MSPDI open raised no U-72').toBe(IMPORT_LIMITATIONS())
+    expect(built.item(WATERMARK_ENTRANCE).isEnabled).toBe(false)
+    await built.press(surfaceOfEntrance(WATERMARK_ENTRANCE), WATERMARK_ENTRANCE)
+    expect(built.surfaceName()).toBe(IMPORT_LIMITATIONS())
+  })
+
+  it('U-73 awaits: IC-41 (the watermark shows) is faint; after Cancel closes U-73, IC-41 is pressable again', async () => {
+    const built = await paletteStage()
+    built.browser.toSave.push(built.file('out.xml', new Uint8Array(0)))
+    await built.press(surfaceOfEntrance(EXPORT_ENTRANCE), EXPORT_ENTRANCE)
+    await built.press(EXPORT_CHOOSER(), null, { format: 'IO-1' })
+    expect(built.surfaceName(), 'precondition: an MSPDI export raised no U-73').toBe(EXPORT_LIMITATIONS())
+    expect(built.item(WATERMARK_ENTRANCE).isEnabled).toBe(false)
+    await built.press(EXPORT_LIMITATIONS(), null, { confirmationAnswer: 'cancel' })
+    expect(built.surfaceName()).toBeNull()
+    expect(built.item(WATERMARK_ENTRANCE).isEnabled).toBe(true)
   })
 })
