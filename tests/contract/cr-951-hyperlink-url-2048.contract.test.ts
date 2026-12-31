@@ -165,14 +165,19 @@ describe('SCN-538 an MSPDI URL over 512 characters is kept in passthrough, told,
     expect((read.document.scheduleData.tasks ?? []).find((one) => one.name === DESIGN)?.grs.passthrough?.['HyperlinkAddress']).toBe(astral)
   })
 
-  it('tells RS-144 for one URL on the Import Report Dialog when the file is imported through the shell', async () => {
+  it.each([
+    ['a replace', 'IC-71', [1]],
+    ['a merge', 'IC-72', [1]],
+    ['an overlay, which copies the planned columns alone and keeps no URL', 'IC-73', []],
+  ] as const)('tells RS-144 on the Import Report Dialog after %s', async (_way, entry, counts) => {
     const built = await shellStage()
     await built.open(built.file('wbs.xml', new TextEncoder().encode(wbsFromAnotherTool())))
-    await built.press(OPEN_CHOOSER(), 'IC-71')
+    await built.press(OPEN_CHOOSER(), entry)
     if (built.last().confirmation !== null) await built.answer('proceed')
-    const modal = built.last().openModal as { readonly surface?: string } | null
-    expect(modal?.surface, 'RS-144 is a line of the Import Report Dialog (U-62)').toBe(partName('U-62'))
-    const rows = (modal as { readonly reportLines?: readonly { readonly reason: string; readonly count: number | null }[] } | null)?.reportLines ?? []
-    expect(rows.filter((one) => one.reason === 'RS-144').map((one) => one.count)).toEqual([1])
+    if ((built.last().openModal as { readonly surface?: string } | null)?.surface === 'Difference Review Dialog') await built.press('Difference Review Dialog', 'IC-95')
+    const modal = built.last().openModal as { readonly surface?: string; readonly reportLines?: readonly { readonly reason: string; readonly count: number | null }[] } | null
+    const rows = modal?.surface === partName('U-62') ? modal.reportLines ?? [] : []
+    expect(rows.filter((one) => one.reason === 'RS-144').map((one) => one.count)).toEqual(counts)
+    expect(built.last().notifications.flatMap((one) => one.raisedNotifications).map((one) => one.reason)).not.toContain('RS-144')
   })
 })

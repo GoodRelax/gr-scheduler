@@ -303,12 +303,12 @@ export function answerOpenChoice(hands: DocumentFileFlowHands, openChoice: OpenC
 }
 
 // Why: RS-114 lists the exception days of a replace only, so they ride with the reading of the file.
-type ApplyingReading = OpenedReading & Partial<Pick<ReportedLines, 'exceptionDaysWithUnreadTimes'>>
+type ApplyingReading = OpenedReading & Partial<Pick<ReportedLines, 'exceptionDaysWithUnreadTimes'> & Pick<DecodedIntake, 'keptHyperlinkUrls'>>
 
 /** @purity pure */
 function applyingReadingOf(decoded: DecodedIntake): ApplyingReading {
-  const { isNewerFormat, removedLeaderLines, exceptionDaysWithUnreadTimes } = decoded
-  return { isNewerFormat, removedLeaderLines, exceptionDaysWithUnreadTimes }
+  const { isNewerFormat, removedLeaderLines, exceptionDaysWithUnreadTimes, keptHyperlinkUrls } = decoded
+  return { isNewerFormat, removedLeaderLines, exceptionDaysWithUnreadTimes, keptHyperlinkUrls }
 }
 
 // Spec: FR-076, T-220, NT-3, NT-1, IMPS-1134, IMPS-1135
@@ -447,10 +447,7 @@ export async function openDocumentIntoHold(
   const dropping = withUnusableDatesDropped(hands, incoming, verdict)
   const droppedNames = dropping.droppedNames
   incoming = dropping.document
-  const afterDropping =
-    droppedNames.length === 0
-      ? verdict
-      : validateImportedDocument({ ...file, document: asOpenedForTheCheck(incoming) })
+  const afterDropping = droppedNames.length === 0 ? verdict : validateImportedDocument({ ...file, document: asOpenedForTheCheck(incoming) })
   if (!afterDropping.ok) {
     tellImportRefusals(outer, afterDropping.refusals)
     return false
@@ -462,6 +459,9 @@ export async function openDocumentIntoHold(
 
   const choice = await flow.askHowToOpen(current, incomingFileOf(readIn, incoming))
   if (choice === null) return false
+  // Spec: IMPS-2330, RS-144
+  // Provisional: OPQ-95
+  if (choice !== 'baseline' && (newer.keptHyperlinkUrls ?? 0) > 0) hands.raiseNotification('RS-144', newer.keptHyperlinkUrls ?? null)
   const isDiscardConfirmed = choice === 'replace'
 
   const importing = {
@@ -602,8 +602,7 @@ function tellOpenedCalendar(hands: Pick<DocumentFileFlowHands, 'raiseNotificatio
   if (isWorkingDayUnlikeMinutesPerDay(opened.scheduleData)) hands.raiseNotification(WORKING_TIMES_UNLIKE_DAY_REASON, null)
 }
 
-// Spec: IMPS-470, IMPS-2033, RS-116, IMPS-2330, RS-144
-// Provisional: OPQ-95
+// Spec: IMPS-470, IMPS-2033, RS-116
 /** @purity non-pure */
 function tellDecodedIntake(hands: Pick<DocumentFileFlowHands, 'raiseNotification'>, decoded: DecodedIntake): void {
   if (decoded.clampedCount > 0) hands.raiseNotification(SETTINGS_CLAMPED_REASON, decoded.clampedCount)
@@ -611,7 +610,6 @@ function tellDecodedIntake(hands: Pick<DocumentFileFlowHands, 'raiseNotification
   if (decoded.duplicateLeaves > 0) hands.raiseNotification(DUPLICATE_LEAVES_REASON, decoded.duplicateLeaves)
   if (decoded.droppedHyperlinks > 0) hands.raiseNotification('RS-98', decoded.droppedHyperlinks)
   if (decoded.shortenedSlopeTasks > 0) hands.raiseNotification('RS-116', decoded.shortenedSlopeTasks)
-  if (decoded.keptHyperlinkUrls > 0) hands.raiseNotification('RS-144', decoded.keptHyperlinkUrls)
   tellUnlisted(hands, decoded.unlistedNoticeCount)
 }
 type HandedFirstReading = Pick<HandedImport, 'isNewerFormat'> & { readonly recountedCount?: number }
@@ -934,6 +932,7 @@ function replacedByReading(road: ReopenRoad, store: FileStore, read: ReadForReop
   const waiting = heldBackNotificationsOf(hands)
   const tally = readingTallyOf(waiting.hands, false)
   tellDecodedIntake(tally.hands, read.intake)
+  if (read.intake.keptHyperlinkUrls > 0) tally.hands.raiseNotification('RS-144', read.intake.keptHyperlinkUrls)
   const telling = { raiseNotification: tally.hands.raiseNotification, insertValues: tally.insertValues }
   const converted = convertedForApplying(telling, read.incoming, { current: before, choice: 'replace', format: read.readIn.format })
   const importing = {
