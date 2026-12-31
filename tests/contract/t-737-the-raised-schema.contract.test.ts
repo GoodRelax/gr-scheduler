@@ -28,9 +28,9 @@ const tree = (): TreeCopy => {
   return copy
 }
 
-// Why: a {{S-n}} token in a note is printed with the value of settings row S-n (CR-644), so it stands for any text there.
+// Why: a {{S-n}} token in a note is printed with the value of settings row S-n (CR-644), and {{grsJsonVersion}} with the newest version (CR-960), so a token stands for any text there.
 const printedFrom = (note: string): RegExp =>
-  new RegExp('^' + note.split(/\{\{S-\d+[a-z]?\}\}/).map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.+?') + '$')
+  new RegExp('^' + note.split(/\{\{(?:S-\d+[a-z]?|grsJsonVersion)\}\}/).map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.+?') + '$')
 const unticked =(cell: string): string => cell.replace(/`/g, '').trim()
 const SHAPE_BLOCKS = (SETTINGS.blocks as any[]).filter((one) => one.shapes !== undefined)
 const SETTING_ROWS = (SETTINGS.blocks as any[]).flatMap((one) => (one.rows ?? []) as any[])
@@ -94,8 +94,9 @@ describe('T-737 -- the raised schema belongs to no language', () => {
 
 describe('T-738 -- the change ledger', () => {
   // Spec: IMPS-1387
-  it('IMPS-1387: x-grsChanges is printed from grs-json-changes.json in its order, oldest first, and a grown ledger no longer matches the schema', () => {
-    expect(SCHEMA['x-grsChanges']).toEqual(LEDGER.changes)
+  it('IMPS-1387: x-grsChanges holds one row per version of grs-json-changes.json, oldest first, and a grown ledger no longer matches the schema', () => {
+    const printed = (SCHEMA['x-grsChanges'] as { grsJsonVersion: string }[]).map((one) => one.grsJsonVersion)
+    expect(printed).toEqual([...new Set((LEDGER.changes as { grsJsonVersion: string }[]).map((one) => one.grsJsonVersion))])
     // Why: IMPS-1387; the newest is the last row, not the greatest value: the CR-851 instant comes before 1.0.0.
     const versions = (LEDGER.changes as { grsJsonVersion: string }[]).map((one) => one.grsJsonVersion)
     const instants = versions.filter((one) => /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(one))

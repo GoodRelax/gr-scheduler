@@ -192,9 +192,11 @@ describe(`Chapter 6.2 -- ${CH_6_2_LEDGER}`, () => {
     expect(versions.slice(1)).toEqual(['1.0.0', '1.1.0', '2.0.0', KNOWN_VERSION])
   })
 
-  it(`FR-073 -- the ledger source holds the same CR-851 rows after the S-541 declaration (JDG-3262)`, () => {
+  it(`FR-073 -- the ledger source holds the versions of the published rows after the S-541 declaration (JDG-3262)`, () => {
     expect(S_541).toBe('1.0.0')
-    expect(LEDGER_SOURCE['changes']).toEqual(PUBLISHED_SCHEMA['x-grsChanges'])
+    const versionsOf = (rows: readonly { readonly grsJsonVersion: string }[]): string[] => [...new Set(rows.map((one) => one.grsJsonVersion))]
+    expect(versionsOf(PUBLISHED_SCHEMA['x-grsChanges'])).toEqual(versionsOf(LEDGER_SOURCE['changes']))
+    expect(PUBLISHED_SCHEMA['x-grsChanges']).toHaveLength(versionsOf(LEDGER_SOURCE['changes']).length)
   })
 
   // Spec: IMPS-1388

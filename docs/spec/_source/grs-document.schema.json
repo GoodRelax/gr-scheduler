@@ -1,97 +1,29 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://goodrelax.github.io/gr-scheduler/spec/_source/grs-document.schema.json",
- "$comment": "Generated from docs/spec/_source/erd.json (the root, the schedule data and the shared types) and docs/spec/_source/settings.json (documentSettings and the table shapes); x-grsChanges from docs/spec/_source/grs-json-changes.json. Never edit by hand. Rebuild: npm run gen -- npm run gen:check fails on drift. The generator is docs/spec/_source/erd_json_to_schema.py. x-grsChanges is the change ledger of the GRS JSON format: one element per changed key, oldest first, and the last element holds the newest version of the format. grsJsonVersion is the version that brought the change; the elements before 1.0.0 hold a UTC time, the form that the version of a pre-release document had. entity is a name under $defs, ScheduleDocument for the root, or documentSettings; column is the key, spelled as before the change. To bring an older document to the newest version, apply the elements newer than the document in the order of the list, because a rule names the keys that the elements before the rule leave. kind tells what to do: added (write default), removed (delete the key), renamed (move the value to the key that to names), converted (do what rule says), refused (GRS refuses every document that holds the key). GRS opens only a document whose major version is the major version of the last element; for an older document, use the GRS JSON Version Converter page, https://goodrelax.github.io/gr-scheduler/grs-json-converter/ .",
+ "$comment": "Generated from docs/spec/_source/erd.json, settings.json and grs-json-changes.json by erd_json_to_schema.py (npm run gen). Never edit by hand. x-grsChanges lists the changes of each version, oldest first. To open a document of an older major version, convert the document first on the GRS JSON Version Converter page: https://goodrelax.github.io/gr-scheduler/grs-json-converter/",
  "title": "GRS JSON document",
  "description": "Terms:\nGRS is GoodRelax Scheduler, which opens and edits a Schedule Document and reads and writes GRS JSON files, the format that the GRS JSON Schema defines.\nMSPDI (Microsoft Project XML Data Interchange) is the XML file format that Microsoft Project uses. GRS can also read and write MSPDI (.xml) files.\nGRS maps MSPDI elements to camelCase keys unless a description specifies a different mapping. GRS uses actualStop, plannedResume and isSuspended for task progress.\nConcepts:\nWBS is the tree of parent and child tasks, as in MSPDI.\nTask groups are GRS's own objects that let GRS draw several tasks in one Task Group Lane. Each task names exactly one task group in grs.taskGroupId.\nAn MSPDI object keeps the values that only GRS uses under the key grs of the same MSPDI object.\nGRS counts working days using a single calendar: the calendar that project.calendarUid names.\nGRS keeps other MSPDI values in grs.passthrough and whole elements in passthrough lists. GRS skips original values that export rules replace or omit.\nA key that starts with # is a note that GRS keeps for GRS, not an MSPDI element. No XML element name can contain #, so the key never collides with an MSPDI element. GRS never writes a key that starts with # to MSPDI. Do not add, rename, change or delete a key that starts with # or the value of the key.\nGRS derives task progress from actualStart, actualStop, actualFinish, isSuspended and plannedResume. GRS calculates the actual to planned duration percentage for display and API queries only.\nDelay Diagnosis: GRS never stores Delay Diagnosis results in a GRS JSON file, because a stored result goes out of date as soon as the Schedule Document changes.\nA key whose name ends in Px holds a length in screen pixels (CSS pixels).\nA key whose name ends in Percent holds a percentage.\nA key whose name ends in Ratio holds a scale factor, where 1 means the same size.\nThe shape of GRS JSON:\n$schema           Address of the GRS JSON Schema\ngrsJsonVersion    Version of the GRS JSON format\nwriterBuiltAt     Build time of the GRS that wrote the file\ndocumentStamp     Last change, last save and last editor\ndocumentSettings  How GRS shows the schedule on opening\nscheduleData      Schedule data\n  +- head values: scheduleDataTimeZone, sourceFormat, importedTopTaskOutlineLevel, mspdiImportCount, lastMspdiImport, highestIssuedUid\n  +- same as MSPDI: project, calendars, tasks, resources, assignments\n  +- passthrough lists: passthroughCalendars, passthroughTasks, passthroughResources, passthroughAssignments\n  +- GRS only: taskGroups, baselineTasks, highlightBoxes, commentBoxes\nchangeLogEntries  Notes on changes\nOmit a property that has no value: never write null or [].",
  "x-grsChanges": [
   {
    "grsJsonVersion": "2026-11-29T06:07:34Z",
-   "kind": "refused",
-   "entity": "ScheduleDocument",
-   "column": "schemaVersionUtc"
+   "description": "Replaced the alpha format."
   },
   {
    "grsJsonVersion": "1.0.0",
-   "kind": "refused",
-   "entity": "ScheduleDocument",
-   "column": "schemaVersionUtc"
-  },
-  {
-   "grsJsonVersion": "1.0.0",
-   "kind": "refused",
-   "entity": "ScheduleDocument",
-   "column": "buildVersionUtc"
+   "description": "Replaced schemaVersionUtc with grsJsonVersion. Renamed buildVersionUtc to writerBuiltAt."
   },
   {
    "grsJsonVersion": "1.1.0",
-   "kind": "converted",
-   "entity": "Project",
-   "column": "xmlns",
-   "rule": "In project.grs.passthrough, rename the key xmlns to #xmlns and keep the value. When the document holds both keys, keep #xmlns and delete xmlns."
+   "description": "Renamed Project.grs.passthrough.xmlns to #xmlns."
   },
   {
    "grsJsonVersion": "2.0.0",
-   "kind": "converted",
-   "entity": "Task",
-   "column": "startSlopeCalendarDays",
-   "rule": "In grs of the task, write the value times 1440 to startSlopeElapsedMinutes and delete startSlopeCalendarDays. When startSlopeElapsedMinutes exceeds the elapsed minutes from start to finish, lower startSlopeElapsedMinutes to the elapsed minutes from start to finish."
-  },
-  {
-   "grsJsonVersion": "2.0.0",
-   "kind": "converted",
-   "entity": "Task",
-   "column": "finishSlopeCalendarDays",
-   "rule": "In grs of the task, write the value times 1440 to finishSlopeElapsedMinutes and delete finishSlopeCalendarDays. When startSlopeElapsedMinutes plus finishSlopeElapsedMinutes exceeds the elapsed minutes from start to finish, lower finishSlopeElapsedMinutes until the sum fits."
-  },
-  {
-   "grsJsonVersion": "2.0.0",
-   "kind": "renamed",
-   "entity": "Task",
-   "column": "stop",
-   "to": "actualStop"
-  },
-  {
-   "grsJsonVersion": "2.0.0",
-   "kind": "renamed",
-   "entity": "Task",
-   "column": "resume",
-   "to": "plannedResume"
-  },
-  {
-   "grsJsonVersion": "2.0.0",
-   "kind": "converted",
-   "entity": "Task",
-   "column": "percentComplete",
-   "rule": "Delete percentComplete, because GRS calculates the progress from the actual dates, and give every started task an actualStart and an actualFinish or actualStop in the following order. (1) When a task has actualFinish or actualStop but no actualStart, write start as actualStart; when the task is a milestone without a duration, or start is later than actualFinish (actualStop when the task has no actualFinish), write the value of actualFinish (or of actualStop) as actualStart instead. (2) When a task has neither actualFinish nor actualStop, is not a milestone without a duration, and had a percentComplete from 1 to 100, write start as actualStart if actualStart is missing, and write as actualStop the date-time at which percentComplete percent of the planned working time has passed since actualStart. (3) When a task still has actualStart but neither actualFinish nor actualStop, write the value of actualStart as actualStop."
-  },
-  {
-   "grsJsonVersion": "2.0.0",
-   "kind": "converted",
-   "entity": "Task",
-   "column": "resumeValid",
-   "rule": "Read resumeValid, then delete resumeValid from every task. For a task with actualStop and without actualFinish: when resumeValid is false, write isSuspended true and delete plannedResume; when resumeValid is not false and the task has plannedResume, write isSuspended true and keep plannedResume. From every other task, delete plannedResume. From a task with actualFinish, delete actualStop."
-  },
-  {
-   "grsJsonVersion": "2.0.0",
-   "kind": "converted",
-   "entity": "documentSettings",
-   "column": "scheduleCanvasElements",
-   "rule": "In scheduleCanvasElements, rename the key isPercentCompleteLabelVisible to isActualToPlannedDurationLabelVisible and keep the value."
-  },
-  {
-   "grsJsonVersion": "2.0.0",
-   "kind": "converted",
-   "entity": "documentSettings",
-   "column": "tableWindows",
-   "rule": "In columnFilters and columnSort of each table, replace the column value percentComplete with actualToPlannedDurationPercent."
+   "description": "Replaced Task.grs.startSlopeCalendarDays with startSlopeElapsedMinutes. Replaced Task.grs.finishSlopeCalendarDays with finishSlopeElapsedMinutes. Renamed Task.stop to actualStop. Renamed Task.resume to plannedResume. Replaced Task.resumeValid with isSuspended. Removed Task.percentComplete. Renamed documentSettings.scheduleCanvasElements.isPercentCompleteLabelVisible to isActualToPlannedDurationLabelVisible. Renamed the column percentComplete in documentSettings.tableWindows to actualToPlannedDurationPercent."
   },
   {
    "grsJsonVersion": "2.1.0",
-   "kind": "converted",
-   "entity": "Task",
-   "column": "grs",
-   "rule": "grs gains the optional key aiUsageNote. A document without aiUsageNote needs no change."
+   "description": "Added Task.grs.aiUsageNote."
   }
  ],
  "type": "object",
@@ -105,7 +37,7 @@
    ]
   },
   "grsJsonVersion": {
-   "description": "The version of the GRS JSON format the document is written in: a semver version of three numbers, MAJOR.MINOR.PATCH. When you write a new document, write the version under examples, the newest version of the format. The major goes up when a change breaks the shape, the minor when a change adds an optional key or widens the values of a key, and the patch when only the description of the schema changes. GRS opens a document whose major is the major GRS knows.",
+   "description": "The version of the GRS JSON format the document is written in: a semver version of three numbers, MAJOR.MINOR.PATCH. The newest version is 2.1.0. Write 2.1.0 in a new document. The major goes up when a change breaks the shape, the minor when a change adds an optional key or widens the values of a key, and the patch when only the description of the schema changes. GRS opens a document whose major is the major GRS knows.",
    "title": "Version of the GRS JSON format",
    "type": "string",
    "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",

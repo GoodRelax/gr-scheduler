@@ -1,4 +1,4 @@
-// File: cr-960-the-schema-speaks-to-a-reader-without-the-spec.contract.test: CR-960 contract: the published GRS JSON schema and the texts the AI reads give the newest version as the example, the schema says its ledger rules in words, and tells how GRS keeps an assignment that names no task or no resource.
+// File: cr-960-the-schema-speaks-to-a-reader-without-the-spec.contract.test: CR-960 contract: the published GRS JSON schema and the texts the AI reads name the newest version, the schema lists its changes in short words and points to the converter page, and tells how GRS keeps an assignment that names no task or no resource.
 
 import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
@@ -31,9 +31,9 @@ function descriptionsOf(node: unknown): string[] {
   return Object.entries(node).flatMap(([key, value]) => (key === 'description' && typeof value === 'string' ? [value] : descriptionsOf(value)))
 }
 
-describe('SCN-660 -- the example of grsJsonVersion follows the change ledger', () => {
+describe('SCN-660 -- the schema names the version to write, from the change ledger', () => {
   // Spec: FR-024, SCN-660, IMPS-1381
-  it('a schema printed from a ledger that ends at 9.8.7 gives 9.8.7 as its only example, and the description names no version', () => {
+  it('a schema printed from a ledger that ends at 9.8.7 tells the reader to write 9.8.7, and names no other version', () => {
     if (copy === null) throw new Error('the tree copy was not made')
     const ledger = JSON.parse(copy.read(LEDGER_PATH))
     ledger.changes.push({ ...ledger.changes.at(-1), grsJsonVersion: '9.8.7' })
@@ -42,30 +42,32 @@ describe('SCN-660 -- the example of grsJsonVersion follows the change ledger', (
     expect(run.status, run.stderr).toBe(0)
     const key = JSON.parse(copy.read(SCHEMA_PATH)).properties.grsJsonVersion
     expect(key.examples).toEqual(['9.8.7'])
-    expect(key.description).not.toMatch(/\d+\.\d+\.\d+/)
+    expect(key.description).toContain('The newest version is 9.8.7. Write 9.8.7 in a new document.')
+    expect(new Set(key.description.match(/\d+\.\d+\.\d+/g))).toEqual(new Set(['9.8.7']))
   }, 120_000)
 })
 
-describe('SCN-661 -- a reader who holds only the schema understands the ledger', () => {
-  // Spec: FR-024, FR-073, SCN-661, IMPS-1387, IMPS-1372
-  it('every converted row says its rule in words, and no rule and no description holds a specification ID', () => {
-    const rules = (SCHEMA['x-grsChanges'] as { kind: string; rule?: string }[]).filter((one) => one.kind === 'converted').map((one) => one.rule ?? '')
-    expect(rules.length, 'premise: the ledger holds converted rows').toBeGreaterThan(0)
-    for (const rule of rules) expect(rule).toMatch(/^\S+( \S+)+$/)
-    // Why: ISO names a standard, not a row of the specification.
-    expect([...rules, ...descriptionsOf(SCHEMA)].filter((text) => SPEC_ID.test(text.replace(/\bISO-\d+/g, '')))).toEqual([])
-  })
-})
+describe('SCN-661 -- a reader who holds only the schema reads the changes in short words', () => {
+  const rows = SCHEMA['x-grsChanges'] as { grsJsonVersion: string; description: string }[]
 
-describe('SCN-661 -- the ledger is applied from the first element to the last', () => {
-  // Spec: FR-073, SCN-661, IMPS-1387, IMPS-2290
-  it('the renamed keys stand before the two rules that use the new names, and percentComplete stands before resumeValid', () => {
-    const ledger = SCHEMA['x-grsChanges'] as { entity: string; column: string; rule?: string }[]
-    const at = (column: string): number => ledger.findIndex((one) => one.entity === 'Task' && one.column === column)
-    const places = ['stop', 'resume', 'percentComplete', 'resumeValid'].map(at)
-    expect(places).not.toContain(-1)
-    expect([...places].sort((left, right) => left - right)).toEqual(places)
-    for (const column of ['percentComplete', 'resumeValid']) expect(ledger[at(column)]?.rule).not.toMatch(/\b(stop|resume)\b/)
+  // Spec: FR-024, FR-073, SCN-661, IMPS-1387
+  it('each version has one row of its version and one short sentence per change, joined from the ledger in order', () => {
+    const changes = JSON.parse(readFileSync(join(process.cwd(), LEDGER_PATH), 'utf8')).changes as { grsJsonVersion: string; summary: string }[]
+    const versions = [...new Set(changes.map((one) => one.grsJsonVersion))]
+    expect(rows).toEqual(versions.map((version) => ({
+      grsJsonVersion: version,
+      description: changes.filter((one) => one.grsJsonVersion === version).map((one) => one.summary).join(' '),
+    })))
+    for (const one of changes) expect(one.summary).toMatch(/^(Added|Removed|Renamed|Replaced) \S.*\.$/)
+  })
+
+  // Spec: FR-024, SCN-661, IMPS-1372, IMPS-1387
+  it('no description holds a specification ID, and the address of the converter page stands in one place, the head comment', () => {
+    // Why: ISO names a standard, not a row of the specification.
+    expect(descriptionsOf(SCHEMA).filter((text) => SPEC_ID.test(text.replace(/\bISO-\d+/g, '')))).toEqual([])
+    const address = 'https://goodrelax.github.io/gr-scheduler/grs-json-converter/'
+    expect(SCHEMA.$comment).toContain(address)
+    expect(JSON.stringify(SCHEMA).split(address)).toHaveLength(2)
   })
 })
 

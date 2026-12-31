@@ -2,8 +2,8 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$comment": [
   "HAND-WRITTEN CONTRACT -- EDIT THIS FILE.",
-  "Validates _source/grs-json-changes.json, which is the single source of truth of the GRS JSON change ledger (Chapter 6.2 of 05-07-design.md). It is not generated from anything and nothing is generated from it: check 76 validates the manuscript against it, and docs/spec/_source/erd_json_to_schema.py prints the manuscript's changes into the published schema as x-grsChanges.",
-  "It is where the fields of one ledger element are said (Chapter 6.2 points here): grsJsonVersion, kind, entity, column, and per kind default (added), to (renamed) or rule (converted)."
+  "Validates _source/grs-json-changes.json, which is the single source of truth of the GRS JSON change ledger (Chapter 6.2 of 05-07-design.md). It is not generated from anything and nothing is generated from it: check 76 validates the manuscript against it, and docs/spec/_source/erd_json_to_schema.py prints one x-grsChanges row per version into the published schema, with the summaries of that version joined.",
+  "It is where the fields of one ledger element are said (Chapter 6.2 points here): grsJsonVersion, kind, entity, column, summary, and per kind default (added), to (renamed) or rule (converted)."
  ],
  "type": "object",
  "required": ["$schema", "$comment", "changes"],
@@ -20,7 +20,7 @@
  "$defs": {
   "change": {
    "type": "object",
-   "required": ["grsJsonVersion", "kind", "entity", "column"],
+   "required": ["grsJsonVersion", "kind", "entity", "column", "summary"],
    "additionalProperties": false,
    "properties": {
     "grsJsonVersion": {
@@ -30,7 +30,7 @@
     },
     "kind": {
      "enum": ["added", "removed", "renamed", "converted", "refused"],
-     "description": "How the latest GRS reads an older document: added -> fill default; removed -> drop silently (as table T-297); renamed -> move to `to`; converted -> do what `rule` says; refused -> refuse the whole document (RS-25)."
+     "description": "How the latest GRS reads an older document: added -> fill default; removed -> drop silently (as table T-297); renamed -> move to `to`; converted -> read by the named `rule`; refused -> refuse the whole document (RS-25)."
     },
     "entity": {
      "type": "string",
@@ -42,6 +42,12 @@
      "pattern": "^[A-Za-z][A-Za-z0-9]*$",
      "description": "The changed column, under its name before that version."
     },
+    "summary": {
+     "type": "string",
+     "pattern": "^(Added|Removed|Renamed|Replaced) [^ ].*\\.$",
+     "not": { "pattern": "\\b[A-Z]{1,5}-[0-9]+[a-z]?\\b" },
+     "description": "What the change did, in one short English sentence with no specification ID. The published schema shows only the summaries, joined by version, and points to the converter page for an older document (CR-960, BGQA154)."
+    },
     "default": { "description": "added only: the value an older document is read with." },
     "to": {
      "type": "string",
@@ -51,9 +57,7 @@
     "rule": {
      "type": "string",
      "minLength": 1,
-     "pattern": " ",
-     "not": { "pattern": "\\b[A-Z]{1,5}-[0-9]+[a-z]?\\b" },
-     "description": "converted only: what to do to an older document, in English words and with no specification ID, because the reader holds only the published schema (CR-960)."
+     "description": "converted only: the name of the rule the reading path applies."
     }
    },
    "allOf": [

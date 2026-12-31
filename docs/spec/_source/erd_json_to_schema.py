@@ -79,31 +79,16 @@ CHANGES_KEY = 'x-grsChanges'
 # `$comment`, not the description, because it speaks to whoever maintains the
 # schema and not to the writer of a document.
 PROVENANCE = (
-    'Generated from docs/spec/_source/erd.json (the root, the schedule data and '
-    'the shared types) and docs/spec/_source/settings.json (documentSettings and '
-    'the table shapes); x-grsChanges from docs/spec/_source/grs-json-changes.json. '
-    'Never edit by hand. Rebuild: npm run gen -- npm run '
-    'gen:check fails on drift. The generator is '
-    'docs/spec/_source/erd_json_to_schema.py.')
+    'Generated from docs/spec/_source/erd.json, settings.json and '
+    'grs-json-changes.json by erd_json_to_schema.py (npm run gen). Never edit '
+    'by hand.')
 
-# CR-699: the ledger, said once in the banner for a reader holding only the
-# schema. No specification ID (Chapter 6.2).
+# CR-699, CR-960 (BGQA154): what a reader holding only the schema needs, and no
+# more -- an AI reads the banner into its context. No specification ID.
 LEDGER_NOTE = (
-    'x-grsChanges is the change ledger of the GRS JSON format: one element per '
-    'changed key, oldest first, and the last element holds the newest version of '
-    'the format. grsJsonVersion is the version that brought the change; the '
-    'elements before 1.0.0 hold a UTC time, the form that the version of a '
-    'pre-release document had. entity '
-    'is a name under $defs, ScheduleDocument for the root, or documentSettings; '
-    'column is the key, spelled as before the change. To bring an older document '
-    'to the newest version, apply the elements newer than the document in the '
-    'order of the list, because a rule names the keys that the elements before '
-    'the rule leave. kind tells what to do: added (write default), removed '
-    '(delete the key), renamed (move the value to the key that to names), '
-    'converted (do what rule says), refused (GRS refuses every document that '
-    'holds the key). GRS opens only a document whose major version is the '
-    'major version of the last element; for an older document, use the GRS JSON '
-    'Version Converter page, ' + settings_reader.not_stored_string('S-638') + ' .')
+    'x-grsChanges lists the changes of each version, oldest first. To open a '
+    'document of an older major version, convert the document first on the GRS '
+    'JSON Version Converter page: ' + settings_reader.not_stored_string('S-638'))
 
 say = lambda m: sys.stdout.write(m + '\n')
 
@@ -119,6 +104,16 @@ def change_ledger():
     if not isinstance(changes, list):
         raise SystemExit('%s holds no "changes" array' % CHANGES)
     return changes
+
+
+# Spec: IMPS-1387
+def published_changes():
+    """One row per version, oldest first: the summaries of its elements, joined."""
+    rows = OD()
+    for one in change_ledger():
+        rows.setdefault(one['grsJsonVersion'], []).append(one['summary'])
+    return [OD([('grsJsonVersion', version), ('description', ' '.join(said))])
+            for version, said in rows.items()]
 
 
 # ------------------------------------------------------------- settings rows
@@ -522,7 +517,7 @@ def build():
     schema['$comment'] = ' '.join([PROVENANCE, LEDGER_NOTE])
     schema['title'] = root['schema']['title']
     schema['description'] = printed(prose_en(root['description']), root['name'])
-    schema[CHANGES_KEY] = change_ledger()
+    schema[CHANGES_KEY] = published_changes()
     for key, value in top.items():
         schema[key] = value
     schema['$defs'] = defs
