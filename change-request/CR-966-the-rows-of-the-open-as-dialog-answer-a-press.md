@@ -86,3 +86,16 @@
 | `SCN-720`・`SCN-723` | `tests/contract/cr-966-the-rows-of-the-open-as-dialog-answer-a-press.contract.test.ts` |
 | `SCN-720`〜`SCN-723` | `tests/system/cr-966-the-rows-of-the-open-as-dialog-answer-a-press.test.ts`（`dist/index.html` を押す。統合役が dist を組み直すまで、`SCN-720`・`SCN-723` は赤である） |
 | `SCN-721` | `tests/unit/uf-234-under-pointer-hold.test.ts` |
+
+## 5. この PR で残る赤
+
+- 検査 58 —— クラウドに `msedge` が無い。
+- 検査 66 —— `CR-966` が `display-words.json` に触れたので、性能の測定待ちの一覧（`perf-pending.md`）に行が要る。統合役が書く。同じ検査は、develop の `CR-965` でも赤である。
+- 検査 85 —— `dist` を組み直していないので、`grsAppBuiltAt` と `grSchedulerRelayBuiltAt` が古い。統合役が組み直す。
+
+## 6. 統合役に書いてほしい台帳の文
+
+- `rulings.md`（BGQA159 の問 1）—— 「a」。「開き方を選ぶ」の 4 つの段は、文と余白を押しても、左の図形を押したときと同じに動く。β に入れる。並べ方と文の言葉（`JDG-1164`）は変えない。着地: 表 T-024a の `OP-16`（`CR-966`）。
+- `rulings.md`（BGQA159 の問 2）—— 「b  余計なっことは言わんでいいよ。」（続くフォントの問いは別の席が扱う）。合流で残したタスクは「開いている文書だけにあるタスクは、変えずに残しました」と件数だけで告げ、2 行目を出さない。着地: 表 T-032 の `MG-14`、`display-words.json` の `RS-72`（`CR-966`）。
+- `changelog.md` —— 「開き方を選ぶ」の段は、文と余白を押しても動く（表 T-024a の `OP-16`）。合流で残したタスクは、1 つの文と件数だけで告げる（表 T-032 の `MG-14`、`RS-72`）。場面は `SCN-720`〜`SCN-723`（`CR-966`、BGQA159）。
+- `perf-pending.md` —— `CR-966`。`display-words.json` の `RS-72` の文だけを替えた。フレームごとの計算は、ポインターの下の点を読む所に属性の読み取りが 1 つ増えた。
