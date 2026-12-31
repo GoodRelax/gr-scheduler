@@ -3751,6 +3751,17 @@
    }
   },
   {
+   "specTableRowId": "RS-144",
+   "text": {
+    "ja": "長さ0のタスクは設定できません。",
+    "en": "A task cannot have a length of 0."
+   },
+   "nextStep": {
+    "ja": "終了を開始より後にしてください",
+    "en": "Set the finish after the start."
+   }
+  },
+  {
    "specTableRowId": "RS-82",
    "text": {
     "ja": "操作の相手（タスク・タスクグループ・担当）が、もう文書にないので、行っていません",

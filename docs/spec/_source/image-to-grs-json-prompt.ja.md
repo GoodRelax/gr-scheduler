@@ -25,7 +25,7 @@
 2. スキーマの決まり
    - どのオブジェクトも、スキーマの required の鍵をすべて持ち、スキーマに無い鍵を持たない（additionalProperties は false）。
    - 値が無い鍵は書かない。null も、空の配列 [] も書かない。
-   - AI は日時を時差のない "YYYY-MM-DDTHH:MM:SS" で書く。原本が日だけを示すとき、AI は start・actualStart・plannedResume・project.startDate に project.defaultStartTime（省略時は {{S-482}}）、finish・actualFinish・actualStop・deadline・project.statusDate に project.defaultFinishTime（省略時は {{S-483}}）を使う。マイルストーンでは AI は start・actualStart・plannedResume にも終了時刻を使い、start と finish を同じ瞬間にする。終了時刻が 00:00:00 のとき、AI は日 D の終わりを翌日の 00:00:00 と書く。AI はカレンダーの例外の fromDate に 00:00:00、toDate に 23:59:00 を使う。AI は documentStamp だけに "YYYY-MM-DDTHH:MM:SSZ" を使う。
+   - AI は日時を時差のない "YYYY-MM-DDTHH:MM:SS" で書く。原本が日だけを示すとき、AI は start・actualStart・plannedResume・project.startDate に project.defaultStartTime（省略時は {{S-482}}）、finish・actualFinish・actualStop・deadline・project.statusDate に project.defaultFinishTime（省略時は {{S-483}}）を使う。マイルストーンでは AI は start・actualStart・plannedResume にも終了時刻を使い、start と finish を同じ瞬間にする。終了時刻が 00:00:00 のとき、日だけの終了 D は D の 00:00:00 を指し、タスクのバーは D の前の日で終わる。日 D を覆うタスクでは、AI は終了を翌日の 00:00:00 と書き、日 D のマイルストーンでは、AI は D の 00:00:00 と書く。AI はカレンダーの例外の fromDate に 00:00:00、toDate に 23:59:00 を使う。AI は documentStamp だけに "YYYY-MM-DDTHH:MM:SSZ" を使う。
    - 日付は 1984-01-01 から 2149-12-31 の間にする。
 3. タスクグループ（scheduleData.taskGroups）
    - 原本の見出しの 1 行を 1 つのタスクグループにする。id は小文字の UUID（例 "3f1c2a9e-8b7d-4c21-9e0a-5d6f7a8b9c01"）で、文書の中で重ならないようにする。

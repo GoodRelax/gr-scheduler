@@ -846,6 +846,17 @@
    "display": "autoDismiss"
   },
   {
+   "id": "RS-144",
+   "scene": {
+    "ja": "マイルストーンでないタスクの予定の開始と終了が同じ瞬間になる入力を断った（語は BGQA148 の問 7 の答え）"
+   },
+   "manner": "NT-1",
+   "source": {
+    "ja": "`FR-012` の 表 T-398 の `IMPS-2363`"
+   },
+   "display": "autoDismiss"
+  },
+  {
    "id": "RS-82",
    "scene": {
     "ja": "書き込みが指す相手（`Task`・`TaskGroup`・`Resource`）が文書に無い —— 例: コピー元のタスクを消してから貼り付けた"
