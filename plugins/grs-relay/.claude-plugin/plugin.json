@@ -1,8 +1,8 @@
 {
   "name": "grs-relay",
   "displayName": "GRS Relay",
-  "version": "2026.1228.155057",
-  "description": "An MCP server that lets an AI app call the Agent API of a GoodRelax Scheduler page. GRS Relay serves the page on 127.0.0.1 and carries each tool call to it; the page stays the only copy of the document.",
+  "version": "2026.1230.235805",
+  "description": "Read and edit GoodRelax Scheduler (GRS) schedules with an AI app. GRS Relay is an MCP server that carries each tool call to the GRS page that you have open. GRS CLI reads and edits GRS JSON files on your PC when no GRS page has the file open.",
   "author": {
     "name": "GoodRelax"
   },
@@ -29,7 +29,7 @@
     "confirmsBeforeOverwrite": {
       "type": "boolean",
       "title": "Confirm before overwrite",
-      "description": "Refuse to replace an existing file until the AI has asked you. The old file is kept as .bak either way.",
+      "description": "Refuse to replace an existing file until the AI has asked you. The old file is kept in the same folder with -auto-bak added to the name (for example plan-auto-bak.json) either way.",
       "default": true,
       "required": false
     }
