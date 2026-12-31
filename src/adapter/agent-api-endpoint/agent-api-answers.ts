@@ -344,7 +344,7 @@ export function handedDocument(
       isNewerFormat,
     }
   }
-  const faults = read.faults.map((one) => `${one.at} ${one.what}`).join('; ') || `grsJsonVersion has a greater major than ${greatestKnownSchemaVersion}, the newest version this GRS knows`
+  const faults = read.faults.map((one) => `${one.at} ${one.what}`).join('; ') || `grsJsonVersion is newer than ${greatestKnownSchemaVersion}, the newest version this GRS knows`
   const what = `the codec refused it (${REASON_OF_CODEC_REFUSAL[read.reason]}): ${faults}`
   return { ok: false, reason: REASON_OF_CODEC_REFUSAL[read.reason], what, faults: read.faults }
 }

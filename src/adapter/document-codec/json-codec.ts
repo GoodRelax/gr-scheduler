@@ -82,7 +82,15 @@ export type JsonDecoding =
       // Why: present only when every fault is a broken spot of a same-version document (FR-382).
       readonly repair?: BrokenSpotsRepair
       readonly isNotJson?: true
+      readonly progressStates?: UnmatchedProgressStates
     }
+
+// Why: for a caller that counts the faults instead of refusing; document is null when the file does not fit the schema either.
+export interface UnmatchedProgressStates {
+  readonly schemaFaults: readonly JsonFault[]
+  readonly taskUids: readonly number[]
+  readonly document: Document | null
+}
 
 // Spec: FR-382, IMPS-2012, IMPS-2014, IMPS-2015
 // Why: the codec keeps each broken Task as a bare row under its uid, so the caller drops it by CD-1 and
@@ -486,7 +494,7 @@ function withOwnRootKeys(parsed: unknown, greatestKnownSchemaVersion: string | u
   return { ...addressless, [VERSION_KEY]: greatestKnownSchemaVersion }
 }
 
-// Spec: FR-023, FR-073, FR-360, FR-382, OP-7, FR-012, IMPS-1306, IMPS-1307, IMPS-1002, IMPS-1007, FR-302
+// Spec: FR-023, FR-073, FR-360, FR-382, IMPS-388, OP-7, FR-012, IMPS-1306, IMPS-1307, IMPS-1002, IMPS-1007, FR-302
 /** @purity pure */
 export function documentFromJson(
   text: string,
@@ -511,11 +519,14 @@ export function documentFromJson(
   const faults: JsonFault[] = []
   collectSchemaFaults(withHighlightDaysAsJudged(own), faults)
   const isNewer = formatVersion === 'newerThanKnown'
-  const { refusing, shaped } = sortedFaults(own, faults, isNewer)
-  const unmatchedStates = [...suspendedFalseFaultsOf(own), ...progressStateFaultsOf(shaped)]
-  if (unmatchedStates.length > 0) return refusal(unmatchedStates, PROGRESS_STATE_REFUSAL_REASON)
+  const { refusing: found, shaped } = sortedFaults(own, faults, isNewer)
+  const suspendedFalse = suspendedFalseFaultsOf(own)
+  const unmatchedStates = [...suspendedFalse, ...progressStateFaultsOf(shaped)]
+  const refusing = withoutProgressStateFaults(found, unmatchedStates, suspendedFalse)
+  // Why: a newer document can hold a state this GRS does not know, so the version is the reason, not the state (IMPS-388).
+  if (isNewer && (refusing.length > 0 || unmatchedStates.length > 0)) return refusal(refusing, NEWER_SCHEMA_REFUSAL_REASON)
+  if (unmatchedStates.length > 0) return progressStateRefusal(unmatchedStates, refusing, shaped, formatVersion)
   if (refusing.length > 0) {
-    if (isNewer) return refusal(refusing, NEWER_SCHEMA_REFUSAL_REASON)
     const broken = formatVersion === 'known' ? brokenSpotsOf(shaped, refusing) : null
     if (broken === null) return refusal(refusing)
     const reading = settledReading(withCountedHighestIssuedUid(broken.shaped as Document), formatVersion)
@@ -527,6 +538,34 @@ export function documentFromJson(
 
   const read = withCountedHighestIssuedUid(shaped as Document)
   return settledReading(read, formatVersion)
+}
+
+// Why: the schema holds table T-019 too, so a task outside the table also fails the schema at its progress keys (IMPS-2163).
+/** @purity pure */
+function withoutProgressStateFaults(
+  faults: readonly JsonFault[],
+  unmatchedStates: readonly JsonFault[],
+  suspendedFalse: readonly JsonFault[],
+): readonly JsonFault[] {
+  const places = new Set(unmatchedStates.flatMap((one) => PROGRESS_COLUMNS.map((column) => `${one.at}/${column}`)))
+  const falsePlaces = new Set(suspendedFalse.map((one) => `${one.at}/isSuspended`))
+  return faults.filter((one) => !falsePlaces.has(one.at) && !(places.has(one.at) && (isUnknownKeyFault(one) || isMissingKeyFault(one))))
+}
+
+/** @purity pure */
+function progressStateRefusal(
+  unmatchedStates: readonly JsonFault[],
+  schemaFaults: readonly JsonFault[],
+  shaped: unknown,
+  formatVersion: FormatVersionReading,
+): JsonDecoding {
+  const tasks = rawTasksOf(shaped)
+  const taskUids = [...new Set(unmatchedStates.map((one) => one.at))]
+    .map((at) => readableUidOf(tasks[Number(at.slice(TASK_ROW_PREFIX.length))]))
+    .filter((uid) => uid !== null)
+  const reading = schemaFaults.length > 0 ? null : settledReading(withCountedHighestIssuedUid(shaped as Document), formatVersion)
+  const document = reading?.ok === true ? reading.document : null
+  return { ok: false, reason: PROGRESS_STATE_REFUSAL_REASON, faults: unmatchedStates, progressStates: { schemaFaults, taskUids, document } }
 }
 
 // Spec: T-019

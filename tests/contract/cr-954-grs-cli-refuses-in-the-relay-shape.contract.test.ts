@@ -30,6 +30,9 @@ const NEWER_MAJOR = textOf(planOf({ grsJsonVersion: `${MAJOR + 1}.0.0` }))
 const NEWER_MINOR = textOf(planOf({ grsJsonVersion: `${MAJOR}.${MINOR + 1}.${PATCH}` }))
 const NEWER_PATCH = textOf(planOf({ grsJsonVersion: `${MAJOR}.${MINOR}.${PATCH + 1}` }))
 const NO_SUCH_DATE = textOf(planOf({}, { start: '2027-02-30T08:00:00' }))
+const FINISH_ALONE = { actualFinish: '2027-05-14T17:00:00' }
+const CONFLICTED = textOf(planOf({}, FINISH_ALONE))
+const NEWER_CONFLICTED = textOf(planOf({ grsJsonVersion: `${MAJOR}.${MINOR + 1}.${PATCH}` }, FINISH_ALONE))
 
 /** @purity pure */
 function withoutStatusDate(): Loose {
@@ -254,6 +257,11 @@ describe('GRS CLI refuses in the shape of GRS Relay (FR-399)', () => {
     { state: 'the schedule is missing', files: {}, refusedBy: 'page', reason: 'openedFileUnreadable' },
     { state: 'the schedule is empty', files: { [PLAN]: '' }, refusedBy: 'page', reason: 'openedFileUnreadable' },
     { state: 'the schedule has a key outside the schema', files: { [PLAN]: UNKNOWN_KEY }, refusedBy: 'page', reason: 'schemaViolation' },
+    { state: 'a task has actualFinish without actualStart', files: { [PLAN]: CONFLICTED }, refusedBy: 'page', reason: 'documentInvalid' },
+    {
+      state: 'only the minor version is one newer and a task has actualFinish without actualStart', files: { [PLAN]: NEWER_CONFLICTED },
+      refusedBy: 'page', reason: 'grsJsonVersionTooNew',
+    },
     { state: 'the major version is one newer', files: { [PLAN]: NEWER_MAJOR }, refusedBy: 'page', reason: 'grsJsonVersionTooNew' },
     { state: 'only the minor version is one newer', files: { [PLAN]: NEWER_MINOR }, refusedBy: 'page', reason: 'grsJsonVersionTooNew' },
     { state: 'the schedule is read-only', files: { [PLAN]: CURRENT }, mode: 0o444, refusedBy: 'relay', reason: 'saveFolderUnavailable' },
@@ -261,6 +269,15 @@ describe('GRS CLI refuses in the shape of GRS Relay (FR-399)', () => {
     const folder = makeFolder(files as Record<string, string>)
     if (mode !== undefined) chmodSync(join(folder, PLAN), mode)
     expectRefused(await runCli(folder, applyOf()), 'applyCommands', refusedBy, reason, 1)
+  })
+
+  // Spec: SCN-480, IMPS-2269
+  it('IMPS-2269 every documentFaults reason of a same-version state conflict is documentInvalid, with no schedule text', async () => {
+    const ran = await runCli(makeFolder({ [PLAN]: CONFLICTED }), applyOf())
+    const faults = expectRefused(ran, 'applyCommands', 'page', 'documentInvalid', 1)['documentFaults'] as Loose[]
+    expect(faults).not.toEqual([])
+    for (const fault of faults) expect(fault['reason']).toBe('documentInvalid')
+    for (const name of [SECRET, JOINT_TEST, UNIT_TEST]) expect(ran.stdout).not.toContain(name)
   })
 
   it.each([
