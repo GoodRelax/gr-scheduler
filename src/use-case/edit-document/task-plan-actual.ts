@@ -71,7 +71,6 @@ function settledLastDay(within: WorkingCalendar, start: CalendarDay, lastDay: Ca
 }
 
 // Spec: IMPS-402, IMPS-412
-// Why: a finish at 00:00:00 covers the day before, so an end on the instant of the start falls short of the floor day.
 /** @purity pure */
 function isEndOnStart(within: WorkingCalendar, task: Task, actualStart: string, lastText: string): boolean {
   const from = instantOnSide(within, actualStart, startSideOf(task))

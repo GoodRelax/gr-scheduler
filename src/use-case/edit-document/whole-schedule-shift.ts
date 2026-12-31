@@ -88,7 +88,7 @@ function planPointSideOf(within: WorkingCalendar, origin: CalendarDay, text: unk
 function sideReaderOf(within: WorkingCalendar, origin: CalendarDay, onSide: ReadInstantOnSide, row: Task | BaselineTask): (column: string) => DateTimeSide {
   const isPlanPoint = row.milestone === true || isSameInstant(onSide, row.start, row.finish)
   const isActualPoint = 'actualStart' in row && isSameInstant(onSide, row.actualStart, row.actualFinish ?? row.actualStop)
-  return (column) => {
+  return /** @purity pure */ (column) => {
     if (isPlanPoint && PLAN_POINT_COLUMNS.has(column)) return planPointSideOf(within, origin, (row as unknown as Readonly<Record<string, unknown>>)[column])
     return isActualPoint && column === 'actualStart' ? 'finish' : sideOfTaskColumn(row, column)
   }
