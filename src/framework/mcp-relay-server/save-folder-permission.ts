@@ -36,7 +36,7 @@ type ClientAnswer = Parameters<typeof saveFolderAnswerOf>[0]
 
 export interface PermissionState {
   lastQuestion: Promise<unknown>
-  openQuestions: number
+  finishedQuestions: number
 }
 
 export interface PermissionHands {
@@ -95,7 +95,6 @@ function hasNoRealPath(error: unknown): boolean {
   return ['ENOENT', 'ENOTDIR', 'ELOOP'].includes((error as NodeJS.ErrnoException | null)?.code ?? '')
 }
 
-// Spec: IMPS-2281
 class DeadLink extends Error {
   /** @purity pure */
   constructor(readonly linkPath: string) {
@@ -312,18 +311,18 @@ export async function saveFolderPermissionOf(hands: PermissionHands, member: str
     if (place === 'hidden') return badPlace(member, fileName, DOT_FOLDER_PROBLEM)
     return place.allowedFolder === null ? null : { kind: 'allowed', allowedFolder: place.allowedFolder }
   }
+  const finishedBefore = questions.finishedQuestions
   const settled = await readSettled()
   if (settled !== null) return settled
   if (!abilities.hasFormQuestions) return refused(questionNotShownResult(member, folder, await readInstallKind(options)))
   const held = await hands.readHeldFileRefusal()
   if (held !== null) return refused(held)
-  const isWaiting = questions.openQuestions > 0
-  questions.openQuestions += 1
   const turn = questions.lastQuestion.then(/** @purity non-pure */ async (): Promise<SaveFolderPermission> => {
-    const settledSince = isWaiting ? await readSettled() : null
+    // Trap: an answer can come while this save still looks at the files, so the count is taken before the first look.
+    const settledSince = questions.finishedQuestions === finishedBefore ? null : await readSettled()
     return settledSince ?? askedPermissionOf(hands, member, folder)
   }).finally(/** @purity non-pure */ () => {
-    questions.openQuestions -= 1
+    questions.finishedQuestions += 1
   })
   questions.lastQuestion = turn.catch(() => undefined)
   return turn

@@ -80,7 +80,7 @@ function handsOf(folders: Folders, setting: Setting = {}): Asked {
   let rootCalls = 0
   const hands: PermissionHands = {
     options: optionsOf(folders),
-    questions: { lastQuestion: Promise.resolve(), openQuestions: 0 },
+    questions: { lastQuestion: Promise.resolve(), finishedQuestions: 0 },
     abilities: { hasRoots: true, hasFormQuestions: setting.hasFormQuestions ?? true },
     readRootUris: async () => {
       rootCalls += 1
@@ -222,6 +222,30 @@ describe('UF-323 whether a full path may be saved into', () => {
     const asked = handsOf(folders, { answer: chosen('always') })
     const both = await Promise.all(['a.json', 'b.json'].map((name) => saveFolderPermissionOf(asked.hands, MEMBER, join(folders.other, name))))
     expect(both.map((one) => one.kind)).toEqual(['allowed', 'allowed'])
+    expect(asked.questions).toHaveLength(1)
+  })
+
+  // Why: the second save is held after its first look, so the first answer always comes before it reaches its own question.
+  it('IMPS-2287: a save that looked before the first answer looks again just before it shows the next question', async () => {
+    const folders = foldersOf()
+    const asked = handsOf(folders, { answer: chosen('always') })
+    let reached = (): void => undefined
+    let release = (): void => undefined
+    const isHeld = new Promise<void>((resolve) => (reached = resolve))
+    const isReleased = new Promise<void>((resolve) => (release = resolve))
+    const held: PermissionHands = {
+      ...asked.hands,
+      readHeldFileRefusal: async () => {
+        reached()
+        await isReleased
+        return null
+      },
+    }
+    const second = saveFolderPermissionOf(held, MEMBER, join(folders.other, 'b.json'))
+    await isHeld
+    expect((await saveFolderPermissionOf(asked.hands, MEMBER, join(folders.other, 'a.json'))).kind).toBe('allowed')
+    release()
+    expect((await second).kind).toBe('allowed')
     expect(asked.questions).toHaveLength(1)
   })
 })

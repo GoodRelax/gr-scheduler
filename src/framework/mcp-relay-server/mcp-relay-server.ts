@@ -881,7 +881,7 @@ export async function startMcpRelay(options: McpRelayOptions): Promise<McpRelay>
     clientAbilities: clientAbilitiesOf(undefined),
     nextClientRequestId: 1,
     clientRequests: new Map(),
-    saveFolderQuestions: { lastQuestion: Promise.resolve(), openQuestions: 0 },
+    saveFolderQuestions: { lastQuestion: Promise.resolve(), finishedQuestions: 0 },
   }
   server.on('connection', /** @purity non-pure */ (socket: Socket) => {
     state.sockets.add(socket)
