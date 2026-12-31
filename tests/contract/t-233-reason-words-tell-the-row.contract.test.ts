@@ -220,6 +220,8 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   // Why: CR-951 (BGQA146, BGQA147 Q1 = a) -- read together: RS-143 tells URLs over 512 left out of an export (EX-60) and kept
   // in the document.
   'RS-143': 'c9701c31e0de23bb',
+  // Why: CR-958 (BGQA148 question 7) -- read together: RS-144 tells the refusal of a typed start or finish that leaves a task no length.
+  'RS-144': '8fdf053816eca719',
 }
 
 const fingerprintOf = (specTableRowId: string): string => {
