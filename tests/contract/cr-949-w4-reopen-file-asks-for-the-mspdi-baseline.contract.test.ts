@@ -90,3 +90,35 @@ describe('OP-22 / OP-4 -- reopenFile on an MSPDI with Baseline 0', () => {
     expect(outcome['refusal']['reason']).toBe('malformedRequest')
   })
 })
+
+// Spec: MR-16, RS-141, OP-4, OP-22
+// Why: appliesMspdiBaseline false is the AI's No to QN-22, and a No lists no dropped baseline.
+describe('MR-16 -- reopenFile with appliesMspdiBaseline false lists no RS-141 line', () => {
+  const UNUSABLE = [
+    '<Task><UID>9</UID><ID>9</ID><Name>M9</Name><OutlineNumber>9</OutlineNumber><OutlineLevel>1</OutlineLevel>',
+    '<Start>2027-01-04T08:00:00</Start><Finish>2027-01-08T17:00:00</Finish><Duration>PT40H0M0S</Duration>',
+    '<Milestone>0</Milestone><Summary>0</Summary>',
+    '<Baseline><Number>0</Number><Start>2027-02-30T08:00:00</Start><Finish>2027-03-05T17:00:00</Finish></Baseline></Task>',
+  ].join('')
+
+  /** @purity non-pure */
+  async function rs141Of(appliesMspdiBaseline: boolean): Promise<readonly (string | null)[] | undefined> {
+    const bench = await benchWithOpenedPlan(xmlOf(planDocument(BEFORE)), 'plan.xml')
+    const text = new TextDecoder().decode(xmlOf(withBaselineZero(planDocument(AFTER))))
+    bench.plan.set(UTF8.encode(text.replace('</Tasks>', `${UNUSABLE}</Tasks>`)))
+    const outcome = await reopenWith(bench, undefined, undefined, appliesMspdiBaseline)
+    await settle()
+    expect(outcome['isAccepted']).toBe(true)
+    await bench.built.repaint()
+    const modal = bench.built.last().openModal as { readonly reportLines?: readonly { readonly reason: string; readonly names: readonly (string | null)[] }[] } | null
+    return modal?.reportLines?.find((line) => line.reason === 'RS-141')?.names
+  }
+
+  it('control: appliesMspdiBaseline true lists the unusable baseline under RS-141', async () => {
+    expect(await rs141Of(true)).toEqual(['M9（前回予定の開始: 2027-02-30T08:00:00）'])
+  })
+
+  it('appliesMspdiBaseline false takes no baseline and lists none under RS-141', async () => {
+    expect(await rs141Of(false)).toBeUndefined()
+  })
+})

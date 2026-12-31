@@ -50,14 +50,14 @@ async function refusalOf(changed: Uint8Array, removesMissingReferences?: boolean
   return outcome['refusal'] as Loose
 }
 
-// Spec: OP-22, RS-50, RS-121, MR-10, MR-14, MR-15
+// Spec: OP-22, RS-50, RS-121, MR-10, MR-14, MR-15, AV-3
 describe('OP-22 9 -- reopenFile leaves out no task, and a reference only on removesMissingReferences', () => {
   it('Given an actual finish before the actual start, the reopen is refused as documentInvalid and names the task', async () => {
     const inverted = '<ActualStart>2027-01-06T08:00:00</ActualStart><ActualFinish>2027-01-05T17:00:00</ActualFinish>'
     const refusal = await refusalOf(changedFile(addedTask(2, 'Inverted', inverted)))
     expect(refusal['reason']).toBe('documentInvalid')
-    expect(refusal['message']).toContain('Inverted')
-    expect(refusal['message']).toContain('RS-50')
+    expect(refusal['message']).toContain('would leave out 1 task(s): Inverted')
+    expect(refusal['message'], 'AV-3: the message holds no row ID of the specification').not.toMatch(/\bRS-\d+/)
   })
 
   it('Given an actual start in 1900, the reopen is refused as documentInvalid and names the task', async () => {
@@ -71,8 +71,8 @@ describe('OP-22 9 -- reopenFile leaves out no task, and a reference only on remo
     const refusal = await refusalOf(changedFile(addedTask(2, 'Follower', MISSING_LINK)))
     expect(refusal['reason']).toBe('importNotApplied')
     expect(refusal['cause']).toBe('missingReferenceChoiceNeeded')
-    expect(refusal['message']).toContain('Follower <- UID 77')
-    expect(refusal['message']).toContain('RS-121')
+    expect(refusal['message']).toContain('tasks refer to tasks that are not in the file: Follower <- UID 77')
+    expect(refusal['message'], 'AV-3: the message holds no row ID of the specification').not.toMatch(/\bRS-\d+/)
   })
 
   // Spec: IMPS-2320
@@ -101,8 +101,8 @@ describe('OP-22 9 -- reopenFile leaves out no task, and a reference only on remo
     const deep = addedTask(5, 'Deep', '').replace('<OutlineLevel>1</OutlineLevel>', '<OutlineLevel>3</OutlineLevel>')
     const refusal = await refusalOf(changedFile(deep))
     expect(refusal['cause']).toBe('missingReferenceChoiceNeeded')
-    expect(refusal['message']).toContain('Deep -> no parent row')
-    expect(refusal['message']).toContain('RS-142')
+    expect(refusal['message']).toContain('tasks refer to tasks that are not in the file: Deep -> no parent row')
+    expect(refusal['message'], 'AV-3: the message holds no row ID of the specification').not.toMatch(/\bRS-\d+/)
   })
 
   it('Given two tasks with one UID, the reopen is refused as documentInvalid with the duplicate key of IV-1', async () => {

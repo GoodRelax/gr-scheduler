@@ -859,7 +859,7 @@ const REOPEN_REASON_OF_INTAKE_REFUSAL: Readonly<Record<RefusedIntake['refusal'],
 /** @purity pure */
 export function reopenIntakeOf(intake: DecodedIntake, removesMissingReferences: boolean | null): DecodedIntake | ReopenRefusal {
   const tasks = intake.exclusions.droppedTaskNames.map(/** @purity pure */ (name) => name ?? '(no name)')
-  if (tasks.length > 0) return reopenRefused('documentInvalid', `GRS did not reopen the file: opening it would leave out ${String(tasks.length)} task(s) (RS-50): ${tasks.join(', ')}`)
+  if (tasks.length > 0) return reopenRefused('documentInvalid', `GRS did not reopen the file: opening it would leave out ${String(tasks.length)} task(s): ${tasks.join(', ')}`)
   const absent = absentReferencesOf(intake.document)
   const links = [...intake.exclusions.skippedPredecessorLinks, ...absent.references.skippedPredecessorLinks]
   const parents = [...intake.exclusions.removedParentReferences, ...absent.references.removedParentReferences]
@@ -868,8 +868,8 @@ export function reopenIntakeOf(intake: DecodedIntake, removesMissingReferences: 
     return { ...intake, document: absent.document, exclusions: { ...intake.exclusions, skippedPredecessorLinks: links, removedParentReferences: parents } }
   }
   const told = [
-    ...links.map(/** @purity pure */ (link) => `${link.successorName ?? '(no name)'} <- UID ${String(link.predecessorUid)} (RS-121)`),
-    ...parents.map(/** @purity pure */ (one) => `${one.childName ?? '(no name)'} -> ${one.parentUid === null ? 'no parent row' : `UID ${String(one.parentUid)}`} (RS-142)`),
+    ...links.map(/** @purity pure */ (link) => `${link.successorName ?? '(no name)'} <- UID ${String(link.predecessorUid)}`),
+    ...parents.map(/** @purity pure */ (one) => `${one.childName ?? '(no name)'} -> ${one.parentUid === null ? 'no parent row' : `UID ${String(one.parentUid)}`}`),
   ].join(', ')
   const what = `GRS did not reopen the file: tasks refer to tasks that are not in the file: ${told}`
   if (removesMissingReferences === false) return reopenRefused('documentInvalid', what)

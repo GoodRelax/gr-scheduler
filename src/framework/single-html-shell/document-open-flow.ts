@@ -365,8 +365,8 @@ function applyOpenedDocument(
   tellOpenedReading(hands, newer, openChoice)
 }
 
-// Spec: MG-14, OP-15, T-290
-// Why: asked a second time because ReplaceOutcome carries no ImportReport.
+// Spec: MG-14, OP-15, T-290, IMPS-2320, RS-121, RS-142
+// Why: asked a second time because ReplaceOutcome carries no ImportReport. An overlay reads no reference, so it lists none.
 /** @purity non-pure */
 function applyImportedDocument(
   reading: ReadingTally,
@@ -378,7 +378,8 @@ function applyImportedDocument(
   const report = outcome.ok ? outcome.report : null
   if (report !== null) tellImportReport(reading, report)
   const missingTaskNames = missingTaskNamesOf(request.current, report)
-  const lines = { droppedTaskNames, ...reportedReferencesOf(newer), missingTaskNames, exceptionDaysWithUnreadTimes: [], reportedCounts: reading.counted() }
+  const references = reportedReferencesOf(request.choice === 'baseline' ? { skippedBaselines: newer.skippedBaselines ?? [] } : newer)
+  const lines = { droppedTaskNames, ...references, missingTaskNames, exceptionDaysWithUnreadTimes: [], reportedCounts: reading.counted() }
   applyOpenedDocument(reading, lines, request.choice, newer)
 }
 
@@ -952,7 +953,9 @@ async function reopenedFromFile(road: ReopenRoad, store: FileStore, permission: 
   if (last !== null) return last
   if (hands.readSession().fileFlow.currentFileOperationState.kind !== 'importingDocument') return reopenRefused('importNotApplied', FILE_OPERATION_RUNNING_MESSAGE)
   const isBaselineLeftOut = hasMspdiBaseline(read.readIn.format, read.incoming) && permission.appliesMspdiBaseline === false
-  return replacedByReading(road, store, isBaselineLeftOut ? { ...read, incoming: withoutBaseline(read.incoming) } : read)
+  // Spec: MR-16, RS-141
+  const leftOut = { ...read, incoming: withoutBaseline(read.incoming), intake: { ...read.intake, exclusions: { ...read.intake.exclusions, skippedBaselines: [] } } }
+  return replacedByReading(road, store, isBaselineLeftOut ? leftOut : read)
 }
 
 // Spec: AM-38, OP-22, OP-23, OP-13, OP-8, AG-9, T-290
