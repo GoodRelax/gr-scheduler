@@ -4156,8 +4156,8 @@
     "en": "MS Project holds hyperlink URLs of up to 512 characters, so GRS kept the longer URLs in the GRS document without showing the URLs on the screen. Hyperlink URLs kept: {count}."
    },
    "nextStep": {
-    "ja": "残した URL は、MSPDI へ書き出すと元のとおりに戻ります。リンクを GRS で使うときは、元の道具で URL を確かめて、タスクのハイパーリンク URL に入れてください",
-    "en": "Exporting to MSPDI writes the kept URLs back unchanged. To use a link in GRS, look up the URL in the original tool and enter the URL in the Hyperlink URL field of the task."
+    "ja": "残した URL は、MSPDI へ書き出すと元のとおりに戻ります。リンクを GRS で使うときは、元の道具で URL を確かめて、タスクのハイパーリンク URL に入れてください。入れた URL は 512 字を超えるので、MSPDI へ書き出すときに外れます",
+    "en": "Exporting to MSPDI writes the kept URLs back unchanged. To use a link in GRS, look up the URL in the original tool and enter the URL in the Hyperlink URL field of the task. GRS leaves an entered URL out when exporting to MSPDI, because the URL is longer than 512 characters."
    }
   },
   {
