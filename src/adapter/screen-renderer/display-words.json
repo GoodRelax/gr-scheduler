@@ -4869,12 +4869,23 @@
   {
    "specTableRowId": "RS-143",
    "text": {
-    "ja": "MS Project が持てない 512 字を超えるハイパーリンク URL を {count} か所で外して、MSPDI のファイルに書き出しました",
-    "en": "Exported the MSPDI file without the hyperlink URLs longer than 512 characters, which MS Project cannot hold (places left out: {count})."
+    "ja": "MS Project は 512 字を超えるハイパーリンク URL を持てないので、GRS は {count} 個の URL を外して、MSPDI のファイルに書き出しました",
+    "en": "GRS exported the MSPDI file without the hyperlink URLs longer than 512 characters, because MS Project holds hyperlink URLs of up to 512 characters. Hyperlink URLs left out: {count}."
    },
    "nextStep": {
-    "ja": "GRS の文書には URL を残しています。MS Project で使うときは、短いリンク（SharePoint の［リンクのコピー］など）に替えてください",
-    "en": "The GRS document keeps the URLs. To use the links in MS Project, replace the links with shorter ones, such as a link from Copy link in SharePoint."
+    "ja": "GRS の文書は URL を持ったままです。リンクを MS Project で使うときは、長い URL を短いリンク（例: SharePoint の［リンクのコピー］で作るリンク）に替えてから、もう一度書き出してください",
+    "en": "The GRS document still holds the URLs. To use the links in MS Project, replace each long URL with a short link, for example a link made with \"Copy link\" in SharePoint, and export the file again."
+   }
+  },
+  {
+   "specTableRowId": "RS-144",
+   "text": {
+    "ja": "MS Project のハイパーリンク URL は 512 字までなので、GRS は、512 字を超える {count} 個の URL を画面に出さずに、GRS の文書の中に残しました",
+    "en": "MS Project holds hyperlink URLs of up to 512 characters, so GRS kept the longer URLs in the GRS document without showing the URLs on the screen. Hyperlink URLs kept: {count}."
+   },
+   "nextStep": {
+    "ja": "残した URL は、MSPDI へ書き出すと元のとおりに戻ります。リンクを GRS で使うときは、元の道具で URL を確かめて、タスクのハイパーリンク URL に入れてください",
+    "en": "Exporting to MSPDI writes the kept URLs back unchanged. To use a link in GRS, look up the URL in the original tool and enter the URL in the Hyperlink URL field of the task."
    }
   },
   {
