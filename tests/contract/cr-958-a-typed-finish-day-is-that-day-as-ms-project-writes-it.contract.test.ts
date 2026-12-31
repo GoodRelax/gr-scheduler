@@ -34,6 +34,7 @@ import { asDocument, mspdiTask, mspdiText, restoreAnimationFrames, stage, taskRo
 import {
   HOUR_TIER, SOURCE, hitAt, planBox as sceneBoxOf, pointer, stage as sceneStage, taskOf,
 } from '../unit/cr-850-stage'
+import { benchOver, pressEntry, proposalsShown } from './cr-731-shell'
 import { UTF8, benchWithOpenedPlan, planDocument, type Loose } from './cr-947-stage'
 
 afterEach(() => {
@@ -928,6 +929,42 @@ describe('a fix writes a date the author picks as typed, and a day it works out 
     expect(rows.map((row) => row.isChecked)).toEqual([true, true])
     const after = taskIn(applied(document, delayFixCommands(rows) as readonly DocumentCommand[]), PARENT)
     expect([after.start, after.finish]).toEqual(children)
+  })
+
+  // Spec: FA-11, IMPS-2363, IMPS-650, AM-32, RS-144, AV-4
+  it.each([[MIDNIGHT, '2027-01-05T00:00:00', FRIDAY], [SEVENTEEN, '2027-01-05T08:00:00', `${TYPED}T17:00:00`]] as const)(
+    'a parent whose only child is a milestone is set on it by the fix of the window and of the Agent API; the same dates typed or sent alone are refused (%o)', async (hours, start, at) => {
+      const PARENT = 9
+      const document = documentOf(hours, [taskRow(PARENT, { start, finish: `2027-01-12T${hours.finishTime}` }), taskRow(MILESTONE, { start: at, finish: at, milestone: true, parentTaskUid: PARENT })],
+        { project: { statusDate: '2027-01-04T12:00:00' } })
+      const datesOf = (held: Document) => [taskIn(held, PARENT).start, taskIn(held, PARENT).finish]
+
+      const window = await benchOver(document, { withTarget: false })
+      await proposalsShown(window)
+      window.built.browser.toSave.push(window.built.file('chosen.json', new Uint8Array(0)))
+      await pressEntry(window.built, 'IC-157')
+      expect(datesOf(window.built.loop.document()), 'the window').toEqual([at, at])
+
+      const { api, built } = await benchWithOpenedPlan(UTF8.encode(jsonFromDocument(document)))
+      const before = built.loop.document()
+      const sent = api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ type: 'editTask', taskUid: PARENT, set: { start: at, finish: at } }] } as never) as unknown as { readonly isAccepted: boolean; readonly refusal: { readonly commandRefusals: readonly Loose[] } }
+      expect([sent.isAccepted, sent.refusal.commandRefusals.map((one) => one['reason'])]).toEqual([false, ['zeroLengthTask']])
+      expect(built.loop.document()).toBe(before)
+      const keys = rowsOf(before).filter((row) => row.findingReason === 'parentPlanDatesDifferFromChildren').map((row) => row.key)
+      expect((api.applyFixProposals(api.readStamp(), keys) as unknown as Loose)['isAccepted']).toBe(true)
+      expect(datesOf(built.loop.document()), 'the Agent API').toEqual([at, at])
+
+      const startSet = applied(document, [{ type: 'editTask', taskUid: PARENT, set: { start: at } }])
+      const typedAlone = commandsTyped(startSet, 'task', PARENT, 'finish', TYPED).map((command) => edited(startSet, command))
+      const refused = typedAlone.find((one) => !one.ok)
+      expect(refused !== undefined && !refused.ok ? notificationReasonOfRefusals(refused.refusals) : null).toBe('RS-144')
+    })
+
+  // Spec: FA-11, IMPS-2363
+  it('a task without a child gets no length from no route, the delay fix included', () => {
+    const document = documentOf(MIDNIGHT, [taskRow(DESIGN, { start: '2027-01-07T00:00:00', finish: FRIDAY })])
+    const result = editDocument(document, { type: 'editTask', taskUid: DESIGN, set: { start: FRIDAY } }, LIMITS, 'Task group', undefined, undefined, true)
+    expect(result.ok ? null : notificationReasonOfRefusals(result.refusals)).toBe('RS-144')
   })
 
   // Spec: IMPS-680, WT-3, WT-4

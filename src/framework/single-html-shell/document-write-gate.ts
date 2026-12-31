@@ -271,6 +271,7 @@ export function writeDocument(
   commands: readonly DocumentCommand[],
   frame: FrameValues,
   isSettlingFieldCommit = false,
+  isDelayFix = false,
 ): void {
   const settingsLimits = settingsLimitsOf(frame)
   const documentBefore = parts.readHeld().document
@@ -286,6 +287,7 @@ export function writeDocument(
       editedBy: EDITED_BY_SCREEN,
       updatedAt: readInstantOfWrite(),
       drawnTipLanePercents: drawnTipLanePercentsOf(documentBefore.scheduleData, frame.layout, frame.geometry.commentBoxes),
+      isDelayFix,
     },
     parts.documentHolder,
     parts.changeAudience,

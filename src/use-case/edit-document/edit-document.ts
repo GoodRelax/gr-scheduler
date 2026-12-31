@@ -645,6 +645,7 @@ type AggregateEdit = (
   defaultTaskGroupName: string,
   drawnTips: DrawnTipLanePercents,
   authorship: ChangeLogAuthorship | undefined,
+  isDelayFix: boolean,
 ) => EditResult
 
 /** @purity pure */
@@ -660,8 +661,8 @@ function routes<K extends readonly string[]>(
 }
 
 const ROUTE_TABLE: Record<DocumentCommand['type'], AggregateEdit> = {
-  ...routes(COMMAND_KINDS_BY_UNION.TaskCommand, (document, command, _limits, defaultTaskGroupName, drawnTips) =>
-    editTask(document, command as TaskCommand, defaultTaskGroupName, drawnTips),
+  ...routes(COMMAND_KINDS_BY_UNION.TaskCommand, (document, command, _limits, defaultTaskGroupName, drawnTips, _authorship, isDelayFix) =>
+    editTask(document, command as TaskCommand, defaultTaskGroupName, drawnTips, isDelayFix),
   ),
   ...routes(COMMAND_KINDS_BY_UNION.TaskGroupCommand, (document, command, _limits, defaultTaskGroupName, drawnTips) =>
     editTaskGroup(document, command as TaskGroupCommand, defaultTaskGroupName, drawnTips),
@@ -944,8 +945,9 @@ export function editDocument(
   defaultTaskGroupName: string,
   // Spec: IMPS-833
   drawnTips: DrawnTipLanePercents = NO_DRAWN_TIPS,
-  // Spec: IMPS-2126, IMPS-2127, IMPS-2155
+  // Spec: IMPS-2126, IMPS-2127, IMPS-2155, FA-11, IMPS-2363
   authorship?: ChangeLogAuthorship,
+  isDelayFix = false,
 ): EditResult {
   const run = ROUTES.get(command.type)
   if (run === undefined) {
@@ -960,7 +962,7 @@ export function editDocument(
   const overLong = overLongTextRefusals(command)
   if (overLong.length > 0) return refusedEdit(overLong)
   const inDocumentZone = commandInDocumentTimeZone(document, command)
-  const result = run(document, inDocumentZone, limits, defaultTaskGroupName, drawnTips, authorship)
+  const result = run(document, inDocumentZone, limits, defaultTaskGroupName, drawnTips, authorship, isDelayFix)
   const unheld = result.ok ? { ...result, document: withWrittenColumnsUnheld(result.document, inDocumentZone) } : result
   return withCarriedPositionsKept(document, withinUidCeiling(inDocumentZone, withinActualOrder(document, inDocumentZone, unheld)))
 }
