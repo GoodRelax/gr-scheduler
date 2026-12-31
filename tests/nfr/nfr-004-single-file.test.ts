@@ -76,7 +76,7 @@ function isSameOriginWsInterpolation(url: string, tail: string): boolean {
 
 // Spec: CN-6, PO-7, AG-14
 // Why: CN-6 does not count the WebSocket to the relay on the same PC as communication: the CSP source of PO-7,
-// and the start of the address a person pastes into the GRS Relay Connection Dialog (RS-99 tells it).
+// and the start of the address a person pastes into the GoodRelax Scheduler Relay Dialog (RS-99 tells it).
 const LOOPBACK_RELAY_ADDRESSES: readonly string[] = ['ws://127.0.0.1:*', 'http://127.0.0.1']
 
 // Why: the dialog address becomes `ws://${LOOPBACK}:${port}/`; the minifier renames LOOPBACK, so the hole

@@ -34,6 +34,7 @@ import {
   type WorkingCalendar,
   workingCalendarOf,
   startColumnDayOf,
+  shownDayOf,
   finishSideDayOf,
 } from '../../entity/document-model/schedule/schedule'
 import type { EditResult, Refusal } from './edit-document'
@@ -62,11 +63,18 @@ type LastDayCheck =
 // Spec: FR-011, IV-21, IMPS-450, IMPS-402, IMPS-403, IMPS-404
 /** @purity pure */
 function settledLastDay(within: WorkingCalendar, start: CalendarDay, lastDay: CalendarDay,
-                        floor: CalendarDay): LastDayCheck {
-  if (compareDays(lastDay, start) < 0) return { ok: true, lastDay }
+                        floor: CalendarDay, hasNoLength: boolean): LastDayCheck {
+  if (compareDays(lastDay, start) < 0) return { ok: true, lastDay: hasNoLength ? floor : lastDay }
   const length = actualLengthOf(within, start, lastDay)
   if (length < 0) return { ok: false, length }
   return { ok: true, lastDay: compareDays(lastDay, floor) < 0 ? floor : lastDay }
+}
+
+// Spec: IMPS-402, IMPS-412
+/** @purity pure */
+function isEndOnStart(within: WorkingCalendar, task: Task, actualStart: string, lastText: string): boolean {
+  const from = instantOnSide(within, actualStart, startSideOf(task))
+  return from !== null && from === instantOnSide(within, lastText, 'finish')
 }
 
 const CARRIED_ACTUAL_DURATION = 'ActualDuration'
@@ -373,16 +381,18 @@ function minuteCheckedLastText(within: WorkingCalendar, task: Task, actualStart:
 /** @purity pure */
 function placedLastDayText(document: Document, task: Task, within: WorkingCalendar,
                            actualStart: string, askedText: string): LastDayText {
-  const from = startColumnDayOf(task, actualStart) as CalendarDay
-  const asked = finishSideDayOf(askedText) as CalendarDay
+  const from = startColumnDayOf(task, actualStart, within) as CalendarDay
+  const asked = finishSideDayOf(askedText, within) as CalendarDay
   const milestone = isMilestone(task)
-  const settled = settledLastDay(within, from, asked, floorDayOf(within, from, milestone))
+  const isTimeOfDayVisible = isTimeOfDayVisibleOf(settingsOf(document))
+  const hasNoLength = !isTimeOfDayVisible && isEndOnStart(within, task, actualStart, askedText)
+  const settled = settledLastDay(within, from, asked, floorDayOf(within, from, milestone), hasNoLength)
   if (!settled.ok) return reversedActual(`${settled.length} worked days`)
   const text = compareDays(settled.lastDay, asked) === 0
     ? askedText
     : textOfFinishSide(settled.lastDay, projectOf(document.scheduleData))
   if (milestone) return { ok: true, text }
-  return minuteCheckedLastText(within, task, actualStart, text, isTimeOfDayVisibleOf(settingsOf(document)))
+  return minuteCheckedLastText(within, task, actualStart, text, isTimeOfDayVisible)
 }
 
 type ActualEnds = Pick<Task, 'milestone' | keyof RememberedActual>
@@ -503,24 +513,24 @@ function dummyActualEndOf(within: WorkingCalendar, start: number, snapMinutes: n
   )
 }
 
-// Why: with time of day shown the instant itself, a date-only text read on its side; never the day's default time.
+// Spec: IMPS-909, WT-5
+// Why: with time of day shown the instant itself; hidden, the default time of the day, which for a milestone is the day it is shown as.
 /** @purity pure */
 function dummyStartText(text: string, day: CalendarDay, frame: DummyActualFrame): string {
-  if (!frame.isTimeOfDayVisible) return textOfStartSide(day, frame.project, frame.milestone)
+  if (!frame.isTimeOfDayVisible) return textOfStartSide(frame.milestone ? shownDayOf(text) ?? day : day, frame.project, frame.milestone)
   const instant = instantOnSide(frame.within, text, frame.side)
   return instant === null ? textOfStartSide(day, frame.project, frame.milestone) : textOfInstant(instant)
 }
 
 // Spec: IMPS-440, IMPS-448
-// Why: a shown milestone is a point on its instant; a timed actual runs S-585; otherwise it ends on the floor day.
 /** @purity pure */
 function dummyLastText(actualStart: string, startDay: CalendarDay, frame: DummyActualFrame): string {
-  if (frame.milestone && frame.isTimeOfDayVisible) return actualStart
+  if (frame.milestone) return actualStart
   const instant = instantOf(actualStart)
-  if (!frame.milestone && isTimedDummy(frame) && instant !== null) {
+  if (isTimedDummy(frame) && instant !== null) {
     return textOfInstant(dummyActualEndOf(frame.within, instant, frame.snapMinutes))
   }
-  return textOfFinishSide(floorDayOf(frame.within, startDay, frame.milestone), frame.project)
+  return textOfFinishSide(floorDayOf(frame.within, startDay, false), frame.project)
 }
 
 // Spec: IMPS-401
@@ -539,21 +549,22 @@ function dummyFinishText(actualStart: string, released: string, lastDay: Calenda
 /** @purity pure */
 function dummyFinishWrite(document: Document, task: Task, released: string,
                           frame: DummyActualFrame): EditResult {
-  const planStart = startColumnDayOf(task, task.start)
+  const planStart = startColumnDayOf(task, task.start, frame.within)
   if (planStart === null) {
     return refusedEdit([
       reject('CM-14', 'FR-043', 'the task names no plan start for the finish handle to fix its start by', 'taskWithoutDates'),
     ])
   }
+  const actualStart = dummyStartText(task.start, planStart, frame)
   const settled = settledLastDay(
-    frame.within, planStart, finishSideDayOf(released) as CalendarDay, floorDayOf(frame.within, planStart, frame.milestone),
+    frame.within, planStart, finishSideDayOf(released, frame.within) as CalendarDay, floorDayOf(frame.within, planStart, frame.milestone),
+    !frame.isTimeOfDayVisible && isEndOnStart(frame.within, task, actualStart, released),
   )
   if (!settled.ok) {
     return refusedEdit([
       reject('CM-14', 'IV-21', `an actual of ${settled.length} worked days ends before it starts`),
     ])
   }
-  const actualStart = dummyStartText(task.start, planStart, frame)
   const pulled = withActualColumns(task, {
     actualStart,
     actualStop: dummyFinishText(actualStart, released, settled.lastDay, frame),
@@ -586,7 +597,7 @@ export function beginTaskActual(
   if (DUMMY_FINISH_HOLDS.includes(command.grabbedPoint)) {
     return dummyFinishWrite(document, task, released.finish, frame)
   }
-  const startDay = startColumnDayOf(task, released.start) as CalendarDay
+  const startDay = startColumnDayOf(task, released.start, within) as CalendarDay
   const actualStart = dummyStartText(released.start, startDay, frame)
   const lastText = dummyLastText(actualStart, startDay, frame)
   const begun = withActualColumns(task, frame.milestone
@@ -607,7 +618,7 @@ export function switchTaskToNextProgressStatusInDocument(
   const unusable = remembered === null ? [] : rememberedDateRefusals(remembered)
   if (unusable.length > 0) return refusedEdit(unusable)
   const state = progressStatus(task)
-  const from = startColumnDayOf(task, task.start)
+  const from = startColumnDayOf(task, task.start, within)
   if (state === 'notStarted' && remembered === null && from === null) {
     return refusedEdit([reject('CM-15', 'FR-012', 'the task does not name both plan dates', 'taskWithoutDates')])
   }

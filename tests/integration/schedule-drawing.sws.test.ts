@@ -1355,8 +1355,9 @@ describe('SWS-4 -- make the vertices of what is drawn (FR-094)', () => {
 
       expect(plan.right - plan.left, 'the plan side').toBeCloseTo(side, 6)
       expect(plan.bottom - plan.top, 'the plan side').toBeCloseTo(side, 6)
+      // Why: IMPS-2360 (CR-958): a mark at the default finish time stands on the right line of its day, the left line of the next.
       expect((plan.left + plan.right) / 2, 'centered on start').toBeCloseTo(
-        xOfDay(5, drawn.regions, drawn.layout.pxPerDay),
+        xOfDay(6, drawn.regions, drawn.layout.pxPerDay),
         6,
       )
       expect(actual.right - actual.left, 'the actual side').toBeCloseTo(
@@ -1364,7 +1365,7 @@ describe('SWS-4 -- make the vertices of what is drawn (FR-094)', () => {
         6,
       )
       expect((actual.left + actual.right) / 2, 'centered on the actual day').toBeCloseTo(
-        xOfDay(8, drawn.regions, drawn.layout.pxPerDay),
+        xOfDay(9, drawn.regions, drawn.layout.pxPerDay),
         6,
       )
       expect((actual.top + actual.bottom) / 2, 'the same middle as the plan').toBeCloseTo(
@@ -1722,7 +1723,8 @@ describe('SWS-5 -- put the vertices of the progress line (FR-014)', () => {
         if (top === undefined || bottom === undefined || first === undefined || last === undefined) {
           throw new Error('the line or the task groups came out empty')
         }
-        const statusX = xOfDay(10, drawn.regions, drawn.layout.pxPerDay)
+        // Why: IMPS-522 (CR-958): with the time hidden, a status date later than 00:00 stands on the right line of its day.
+        const statusX = xOfDay(11, drawn.regions, drawn.layout.pxPerDay)
         expect(top.x, `overhang ${overhang}`).toBeCloseTo(statusX, 6)
         expect(bottom.x, `overhang ${overhang}`).toBeCloseTo(statusX, 6)
         expect(top.y, `overhang ${overhang}`).toBeCloseTo(

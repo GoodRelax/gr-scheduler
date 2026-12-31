@@ -41,7 +41,7 @@ const TEMPLATE_PATH = join(process.cwd(), 'src', 'framework', 'single-html-shell
 const WAIT_MS = 2000
 const POLL_MS = 20
 const PAGE_HTML = new Uint8Array(Buffer.from('<!doctype html><title>t</title>\n', 'utf8'))
-const COMMANDS_URI = 'grs-relay://grs-commands.schema.json'
+const COMMANDS_URI = 'gr-scheduler-relay://grs-commands.schema.json'
 
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -431,6 +431,7 @@ function inputContextOf(document: Document): InputContext {
     isSurfaceStanding: false,
     dualCursorFollowing: null,
     today: '2026-03-01T00:00:00',
+    instantNow: '2026-03-01T00:00:00Z',
     newTaskGroupId: 'task-group-minted-outside',
     newCommentBoxId: 'comment-box-minted-outside',
     newHighlightBoxId: 'highlight-box-minted-outside',

@@ -309,7 +309,7 @@ BRANDING_PARTS = ('logo',)
 # of "a task group CM-7 settled" -- FR-032's settle and the task group a document with no task groups
 # raises want the same word, and two keys would let them drift apart.
 # ⚠️ These are KEYS, not words.
-# `caller` is the name of a caller that gave GRS Relay no name, put in for {name} in RS-106 and
+# `caller` is the name of a caller that gave GoodRelax Scheduler Relay no name, put in for {name} in RS-106 and
 # RS-107 (AG-12 (2), CR-916); the words are the owner's (BGQA84 Q1).
 DEFAULT_NAMES = ('taskGroup', 'caller')
 
@@ -536,12 +536,12 @@ OPEN_CHOOSER_PARTS = ('file', 'documentTitle', 'cancel')
 # of its own, not a part of openChooser: the line is a sentence, and check 32
 # reads openChooser.text as names in Title Case (JDG-1862).
 DROP_CUE_PARTS = ('dropToOpen',)
-# CR-882: the GRS Relay Connection Dialog (U-69, AG-14 of table T-035) -- its title,
+# CR-882: the GoodRelax Scheduler Relay Dialog (U-69, AG-14 of table T-035) -- its title,
 # the name and the line under its address field, and its two word buttons. No
 # table holds them as rows (AG-14 (2) gives the buttons no row of table T-109,
 # as WM-7 does), so they are HELD HERE, the same move as OPEN_CHOOSER_PARTS.
 # KEYS, not words. A section of its own: the hint is a sentence.
-RELAY_CONNECTION_DIALOG_PARTS = ('title', 'addressLabel', 'addressHint',
+RELAY_DIALOG_PARTS = ('title', 'addressLabel', 'addressHint',
                                  'connect', 'cancel')
 # CR-712: the note the Difference Review Dialog (U-61) always shows while it offers
 # "take in as a separate task" (MG-10 of table T-032). No table holds it as a
@@ -1153,7 +1153,7 @@ def roster():
         'exportChooser': list(EXPORT_CHOOSER_PARTS),
         'openChooser': list(OPEN_CHOOSER_PARTS),
         'dropCue': list(DROP_CUE_PARTS),
-        'relayConnectionDialog': list(RELAY_CONNECTION_DIALOG_PARTS),
+        'relayDialog': list(RELAY_DIALOG_PARTS),
         'differenceReview': list(DIFFERENCE_REVIEW_PARTS),
         'mspdiImportLimitations': list(MSPDI_IMPORT_LIMITATIONS_PARTS),
         'mspdiExportLimitations': list(MSPDI_EXPORT_LIMITATIONS_PARTS),
@@ -1260,7 +1260,7 @@ SHAPE = {
     'exportChooser': ('part', ('text',)),
     'openChooser': ('part', ('text',)),
     'dropCue': ('part', ('text',)),
-    'relayConnectionDialog': ('part', ('text',)),
+    'relayDialog': ('part', ('text',)),
     'differenceReview': ('part', ('text',)),
     'mspdiImportLimitations': ('part', ('text',)),
     'mspdiExportLimitations': ('part', ('text',)),
@@ -1433,7 +1433,7 @@ def build(doc, keys_by_row, marks_by_row):
                     'confirmationMarks', 'fileStatus', 'branding',
                     'defaultNames',
                     'exportFormats', 'fitSpanField', 'exportChooser', 'openChooser',
-                    'dropCue', 'relayConnectionDialog',
+                    'dropCue', 'relayDialog',
                     'differenceReview',
                     'mspdiImportLimitations', 'mspdiExportLimitations',
                     'assignments', 'arms',

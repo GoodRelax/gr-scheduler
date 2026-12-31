@@ -109,7 +109,7 @@ const at = (one: Stage, uid: number, grabArea: string): Point => pointAnswering(
 // Spec: FR-054, WT-2
 // Why: a finish-side column is read on the day it ends (CR-940): the bench's stop 04-10T00:00:00 is the end of 04-09.
 const finishSideDayText = (value: string | null | undefined): string | null => {
-  const day = finishSideDayOf(value ?? null)
+  const day = finishSideDayOf(value ?? null, {})
   return day === null ? null : dateTextOf(day)
 }
 

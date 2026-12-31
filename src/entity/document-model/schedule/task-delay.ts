@@ -3,13 +3,13 @@
 // @component Schedule, layer documentModel (table T-062)
 // @purity    pure
 
-import { compareDays, type CalendarDay, type StoredText } from './calendar-day'
+import { compareDays, coveredDayReaderOf, type CalendarDay, type StoredText } from './calendar-day'
 import { progressStatus } from './progress-status'
 import type { Task } from './schedule-entities'
 
 // Spec: AV-33, DL-1, DL-2, DL-3
 export type DelayedProgressStatus = 'inProgress' | 'notStarted' | 'suspendedWithResumeDate'
-import { dayOnSideOf, startSideOf, workingDaysBetween, type DateTimeSide, type WorkingCalendar } from './working-calendar'
+import { startSideOf, workingDaysBetween, type DateTimeSide, type WorkingCalendar } from './working-calendar'
 
 // Spec: T-021b, DL-1, DL-2, DL-3, AV-33, IMPS-540, IMPS-513
 // Why: progressStatus names the case of table T-021b as the Agent API answers it (DL-1 inProgress, DL-2 notStarted,
@@ -40,7 +40,7 @@ function delayStartDay(task: Task, dayAt: DayAt): CalendarDay | null {
 
 // Spec: IMPS-540, IMPS-544, IMPS-513, IMPS-766
 /** @purity pure */
-export function isDelayed(task: Task, statusDate: CalendarDay | null, dayAt: DayAt = dayOnSideOf): boolean {
+export function isDelayed(task: Task, statusDate: CalendarDay | null, dayAt: DayAt = coveredDayReaderOf()): boolean {
   if (statusDate === null) return false
   const from = delayStartDay(task, dayAt)
   if (from === null) return false
@@ -52,9 +52,9 @@ export type ProgressMarker = 'PM-1a' | 'PM-1' | 'PM-2' | 'PM-3' | 'PM-4' | 'DG-1
 // Spec: PI-1, RV-5, SQ-5, T-021, T-315, IMPS-604, IMPS-504, IMPS-505, IMPS-507, IMPS-508, PM-1a, PM-2, PM-3
 /** @purity pure */
 export function progressMarkerOf(task: Task, statusDate: CalendarDay | null,
-                                 diagnosed?: 'DG-1' | 'DG-2' | 'DG-3'): ProgressMarker {
+                                 diagnosed?: 'DG-1' | 'DG-2' | 'DG-3', dayAt: DayAt = coveredDayReaderOf()): ProgressMarker {
   if (diagnosed !== undefined) return diagnosed
-  if (isDelayed(task, statusDate)) return 'PM-4'
+  if (isDelayed(task, statusDate, dayAt)) return 'PM-4'
   switch (progressStatus(task)) {
     case 'finished':
       return 'PM-2'
@@ -72,7 +72,7 @@ export function progressMarkerOf(task: Task, statusDate: CalendarDay | null,
 /** @purity pure */
 export function delayWorkingDays(within: WorkingCalendar, task: Task, statusDate: CalendarDay | null,
                                  countDays = (from: CalendarDay, to: CalendarDay): number => workingDaysBetween(within, from, to),
-                                 dayAt: DayAt = dayOnSideOf): number {
+                                 dayAt: DayAt = coveredDayReaderOf()): number {
   if (statusDate === null || !isDelayed(task, statusDate, dayAt)) return 0
   const from = delayStartDay(task, dayAt)
   if (from === null) return 0

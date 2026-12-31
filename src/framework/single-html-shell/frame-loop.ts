@@ -104,7 +104,7 @@ import { shownTasksHoldOf, type ShownTasksHold } from './shown-tasks-hold'
 import { interactionRecorderOf, type InteractionRecorder } from './interaction-record'
 import { taskGroupBandCeilingCacheOf } from './task-group-band-ceiling-cache'
 import { effectRunnersOf, runSessionEffects, screenEffectHandsOf, sessionQueueOf } from './session-effects'
-import { relayConnectionOf, relayLinkSlotOf, type RelayLinkEvent, type RelayLinkHands, type RelayUpdateRecommendation } from './agent-api-relay-link'
+import { relayDialogOf, relayLinkSlotOf, type RelayLinkEvent, type RelayLinkHands, type RelayUpdateRecommendation } from './agent-api-relay-link'
 import { heldViewPlaceOf, type HeldViewPlace } from './view-place'
 import { readInstantOfWrite, readLocalMoment } from './clock-readers'
 import {
@@ -293,16 +293,16 @@ export interface FrameLoop {
   // Why: isPressed is false for the startup enabling read from the browser's memory (AG-14 (1)).
   watchAgentApiEnabling(watch: (isEnabled: boolean, isPressed: boolean) => void): void
   // Spec: AG-14
-  // Why: answers whether the pasted text aimed the relay link; only then does the GRS Relay Connection Dialog close.
+  // Why: answers whether the pasted text aimed the relay link; only then does the GoodRelax Scheduler Relay Dialog close.
   /** @purity non-pure */
   watchPastedRelayAddress(aim: (text: string) => boolean): void
   // Spec: AG-14
   /** @purity non-pure */
-  raiseRelayConnectionDialog(): void
+  raiseRelayDialog(): void
   // Spec: AG-14
-  // Why: the Agent API turned disabled; the GRS Relay Connection Dialog closes, and another surface stays open.
+  // Why: the Agent API turned disabled; the GoodRelax Scheduler Relay Dialog closes, and another surface stays open.
   /** @purity non-pure */
-  withdrawRelayConnection(): void
+  withdrawRelayDialog(): void
   /** @purity non-pure */
   holdRelayLink(hands: RelayLinkHands): void
   /** @purity non-pure */
@@ -311,7 +311,7 @@ export interface FrameLoop {
   /** @purity non-pure */
   recommendRelayUpdates(recommendation: RelayUpdateRecommendation): void
   // Spec: AG-12, ED-2, RS-106, RS-107
-  // Why: the name GRS Relay took the page under, held for the notifications of a link the person did not press (CR-916).
+  // Why: the name GoodRelax Scheduler Relay took the page under, held for the notifications of a link the person did not press (CR-916).
   /** @purity non-pure */
   holdRelayCallerName(callerName: string | null): void
   // Spec: AG-12, RS-105, RS-107
@@ -396,7 +396,7 @@ export interface FrameLoopHands {
   ask(): void
   runFrame(): void
   raiseNotification(reason: NotificationReason, affectedCount: number | null): void
-  writeDocument(commands: readonly DocumentCommand[], frame: FrameValues, isSettlingFieldCommit?: boolean): void
+  writeDocument(commands: readonly DocumentCommand[], frame: FrameValues, isSettlingFieldCommit?: boolean, isDelayFix?: boolean): void
   settingsLimitsOf(frame: FrameValues | null): SettingsLimits
   collectInputContext(frame: FrameValues, isNotificationStanding?: boolean): InputContext
   isPropertiesPanelOnScreen(): boolean
@@ -670,7 +670,7 @@ export function frameLoop(
     ask: () => ask(parts),
     runFrame: () => runFrame(parts),
     raiseNotification,
-    writeDocument: (commands, frame, isSettlingFieldCommit) => writeDocument(parts, commands, frame, isSettlingFieldCommit),
+    writeDocument: (commands, frame, isSettlingFieldCommit, isDelayFix) => writeDocument(parts, commands, frame, isSettlingFieldCommit, isDelayFix),
     settingsLimitsOf,
     collectInputContext: (frame, isNotificationStanding) => collectInputContext(parts, frame, isNotificationStanding),
     isPropertiesPanelOnScreen,
@@ -705,8 +705,8 @@ export function frameLoop(
     parentTasks, grabCarry, bandCeilingFor, zoomNotches, interactionRecorder, fieldFocusRetries, showPointerShape, pointerShapeAt, beginPointerRest, endEntryRepeat,
     isTooltipStanding: shownTooltipAndNotifications.isTooltipStanding,
     readShownNotifications: shownTooltipAndNotifications.notifications,
-    emptyDocument, pageReload, tickEntryRepeat, heldViewPlace, readRelayAddressHeld: () => relayConnection.readHeldAddress(),
-    readRelayPageAddressTold: () => relayConnection.readRelayPageAddressTold(),
+    emptyDocument, pageReload, tickEntryRepeat, heldViewPlace, readRelayAddressHeld: () => relayDialog.readHeldAddress(),
+    readRelayPageAddressTold: () => relayDialog.readRelayPageAddressTold(),
     frameValues, watermark, shownTooltipAndNotifications, owedOnNextFrame, tellNewCapStop, followPanelFace, drawnPictureAt, zoomEntranceEndsAt,
     beneathPicture, showBeneathAndMarqueeOverlay, readPointerRestedMs, readHintTargetDwellMs, followTimedNotifications,
     documentHolder: holder,
@@ -721,8 +721,8 @@ export function frameLoop(
     followChoiceOnPanel: (frame) => followChoiceOnPanel(parts, frame),
   }
 
-  const relayConnection = relayConnectionOf(parts, relayLinkSlot)
-  const effectRunners = effectRunnersOf(screenEffectHandsOf(parts, { askBrowserForFullScreen, startScaleMessageTimer, startEntryRepeat: beginEntryRepeat, storeAgentApiEnabling, checkRelayAddress: relayConnection.checkRelayAddress, ...relayLinkSlot.hands }))
+  const relayDialog = relayDialogOf(parts, relayLinkSlot)
+  const effectRunners = effectRunnersOf(screenEffectHandsOf(parts, { askBrowserForFullScreen, startScaleMessageTimer, startEntryRepeat: beginEntryRepeat, storeAgentApiEnabling, checkRelayAddress: relayDialog.checkRelayAddress, ...relayLinkSlot.hands }))
   sendToSession({ type: 'rememberedEnablingLoaded', isRememberedEnabled: isStartupAgentApiEnabled() }, null)
 
   /** @purity semi-pure-mutable */
@@ -746,7 +746,7 @@ export function frameLoop(
   // Spec: FR-076, NT-3, T-233, T-286
   /** @purity non-pure */
   function raiseNotification(reason: NotificationReason, affectedCount: number | null, limit = NO_FIELD_LIMIT): void {
-    sendToSession({ type: 'notificationRaised', reason, affectedCount, callerName: CALLER_NAMED_REASONS.has(reason) ? relayConnection.readRelayCallerName() : null, ...limit }, null)
+    sendToSession({ type: 'notificationRaised', reason, affectedCount, callerName: CALLER_NAMED_REASONS.has(reason) ? relayDialog.readRelayCallerName() : null, ...limit }, null)
     if (isSizeSettled(environment)) ask(parts)
   }
 
@@ -832,7 +832,7 @@ export function frameLoop(
       agentApiEnablingWatch = watch
       if (isAgentApiEnabledIn(session)) watch(true, false)
     },
-    ...relayConnection.loopMembers,
+    ...relayDialog.loopMembers,
     /** @purity non-pure */
     raiseTextLimitNotification: (reason, fieldName, characterLimit, leftOutCount) => raiseNotification(reason, leftOutCount, { fieldName, characterLimit }),
     /** @purity non-pure */

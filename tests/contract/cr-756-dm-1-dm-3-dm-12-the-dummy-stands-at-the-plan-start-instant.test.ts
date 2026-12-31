@@ -100,12 +100,13 @@ describe(`T-240 DM-1: ${DM_1_THE_INSTANT}`, () => {
     expect(inkOf(one, TIMED_UID).x - midnight, DM_1_NOT_ROUNDED_TO_MIDNIGHT).toBeCloseTo((pxPerDay * 630) / MINUTES_PER_DAY, 6)
   })
 
-  it(`time of day hidden: the mark keeps the day column left edge (${DM_1_NOT_THE_NEXT_WORKING_DAY})`, () => {
+  // Why: IMPS-2360 (CR-958): a start of 10:30 stands 10.5 / 24 into its day column with the time hidden too, on the plan bar's left edge.
+  it(`time of day hidden: the mark stands on the plan bar left edge, in the column of the plan start (${DM_1_NOT_THE_NEXT_WORKING_DAY})`, () => {
     const one = stageOf({ isTimeOfDayVisible: false, pxPerDay: HOUR_TIER })
     const ink = inkOf(one, TIMED_UID)
     expect(ink.x, DM_3_THE_LEFT_EDGE).toBeCloseTo(planBox(one.loop, TIMED_UID).x0, 6)
     const shown = stageOf({ isTimeOfDayVisible: true, pxPerDay: HOUR_TIER })
-    expect(ink.x, DM_1_NOT_THE_NEXT_WORKING_DAY).toBeCloseTo(xOfInstant(shown, '2026-04-06T00:00:00'), 6)
+    expect(ink.x, DM_1_NOT_THE_NEXT_WORKING_DAY).toBeCloseTo(xOfInstant(shown, PLAN_START), 6)
   })
 })
 

@@ -12,8 +12,8 @@ const KEY_PRESENTED = 'relayKeyPresented'
 // Why: beside its own origin, the public GRS and a file page; the key alone guards a null origin (AG-12 (7)).
 const PUBLIC_PAGE_ORIGIN = 'https://goodrelax.github.io'
 const FILE_PAGE_ORIGIN = 'null'
-declare const __GRS_RELAY_BUILT_AT__: string
-const RELAY_BUILT_AT: string | null = typeof __GRS_RELAY_BUILT_AT__ === 'string' ? __GRS_RELAY_BUILT_AT__ : null
+declare const __GR_SCHEDULER_RELAY_BUILT_AT__: string
+const RELAY_BUILT_AT: string | null = typeof __GR_SCHEDULER_RELAY_BUILT_AT__ === 'string' ? __GR_SCHEDULER_RELAY_BUILT_AT__ : null
 
 export interface PresentedKey {
   readonly key: string
@@ -95,7 +95,7 @@ const PAGE_BEFORE_CR_905: PageAdmission = {
 const UNREAD_VERSION: SemverNumbers = [0, 0, 0]
 
 // Spec: AG-12, AM-1, IMPS-1012
-// Why: the key first (1008 whatever it sends); a page before CR-905 knows only 4000; when both are too old the reason names GRS Relay (AG-12 (7)).
+// Why: the key first (1008 whatever it sends); a page before CR-905 knows only 4000; when both are too old the reason names GoodRelax Scheduler Relay (AG-12 (7)).
 /** @purity pure */
 export function pageAdmissionOf(isKeyMatched: boolean, presented: PresentedKey | null, versions: RelayVersions): PageAdmission {
   if (presented === null || !isKeyMatched) return { kind: 'wrongKey' }
@@ -174,9 +174,9 @@ export function semverNumbersOf(version: unknown): SemverNumbers | null {
 // Why: English, as every word the relay hands an AI is (AM-30, AG-12 (8)).
 /** @purity pure */
 function newerMinorNote(grsJsonVersion: string, requestedGrsJsonVersion: string): string {
-  return `GRS Relay knows GRS JSON ${grsJsonVersion}, and you asked for GRS JSON ${requestedGrsJsonVersion}. ` +
+  return `GoodRelax Scheduler Relay knows GRS JSON ${grsJsonVersion}, and you asked for GRS JSON ${requestedGrsJsonVersion}. ` +
     'When you edit the file, keep every key and every value that the returned schema does not list, unchanged. ' +
-    'Ask the person to update GRS Relay to the latest version.'
+    'Ask the person to update GoodRelax Scheduler Relay to the latest version.'
 }
 
 export type RequestedVersionReading =
@@ -198,12 +198,12 @@ export function requestedVersionReading(held: unknown, requested: unknown): Requ
   const [askedMajor, askedMinor, askedPatch] = asked
   const [ownMajor, ownMinor, ownPatch] = own
   if (askedMajor > ownMajor) {
-    const message = `GRS JSON ${String(requested)} is newer than every version GRS Relay knows (${String(held)})`
+    const message = `GRS JSON ${String(requested)} is newer than every version GoodRelax Scheduler Relay knows (${String(held)})`
     return { kind: 'refused', result: relayRefusalResult(READ_SCHEMA, 'grsJsonVersionTooNew', message, { newestKnownGrsJsonVersion: held }) }
   }
   if (askedMajor < ownMajor) {
     const oldest = `${ownMajor}.0.0`
-    const message = `GRS JSON ${String(requested)} is older than ${oldest}, the oldest version GRS Relay reads`
+    const message = `GRS JSON ${String(requested)} is older than ${oldest}, the oldest version GoodRelax Scheduler Relay reads`
     const extra = { oldestReadableGrsJsonVersion: oldest, converterUrl: NOT_STORED_RELAY_CONVERTER_ADDRESS['S-638'] }
     return { kind: 'refused', result: relayRefusalResult(READ_SCHEMA, 'grsJsonVersionTooOld', message, extra) }
   }

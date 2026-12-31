@@ -46,7 +46,7 @@ const IX_10_NO_TASK_GROUPS = '`GRS` は、余りを空白のままとするこ�
 // Spec: T-367, FX-1, FX-5
 const IX_17_BOTH = '`GRS` は、`S-518` と `S-519` を、ともに `null` か、ともに日付を持つものとすること。'
 const IX_17_COPY = '読んだ文書か 表 T-108 の `CM-111`（`set` の `fitDayRange`）の期間が片方だけ日付を持つとき、`GRS` は、もう片方に同じ日をコピーすること。'
-const IX_17_REFUSE = 'もし欄か命令に、`S-519` が `S-518` より前の値が届いた場合、`GRS` は、届いた値を拒むこと。もし欄か命令に、`S-519` が `S-518` より前の値が届いた場合、`GRS` は、表 T-233 の `RS-58` を告げること。'
+const IX_17_REFUSE = 'もし欄か命令に、`S-519` が `S-518` より前の値が届いた場合、`GRS` は、届いた値を拒むこと。もし欄か命令に、`S-519` が `S-518` より前の値が届いた場合、`GRS` は、表 T-233 の `RS-145` を告げること。'
 const IX_17_FIELD =
   '名を辞書が 表 T-104 の `K-141` に持つ語とすること。`GRS` は、開始日と終了日の 2 つを、宿主の日付の入力'
 const FR_096_NO_NOTIFICATION =
@@ -341,7 +341,7 @@ describe(`FX-1 -- ${IX_17_REFUSE}`, () => {
     expect(spanOf(built.loop.document()), IX_17_REFUSE).toEqual([SPAN_START_DAY, SPAN_FINISH_DAY])
   })
 
-  it('the field: K-141 offers two date entrances, and a finish settled before the start is told RS-58', () => {
+  it('the field: K-141 offers two date entrances, and a finish settled before the start is told RS-145', () => {
     const draft = twoTaskGroupDraft()
     // Why: FX-5 lets the two entrances be written only while the span is fixed.
     draft['documentSettings'].fitDayRange = { type: 'fixed', firstDay: SPAN_START_DAY, lastDay: SPAN_FINISH_DAY }
@@ -356,7 +356,7 @@ describe(`FX-1 -- ${IX_17_REFUSE}`, () => {
     rig.settle({ row: 'K-141', key: controls[1]?.key, text: '2026-04-01' })
     expect(spanOf(rig.document()), IX_17_REFUSE).toEqual([SPAN_START_DAY, SPAN_FINISH_DAY])
     const told = rig.last().notifications.map((one) => (one as { text?: string }).text)
-    expect(told, IX_17_REFUSE).toContain(reasonWords('RS-58').text.ja)
+    expect(told, IX_17_REFUSE).toContain(reasonWords('RS-145').text.ja)
   })
 })
 

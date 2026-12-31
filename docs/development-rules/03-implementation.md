@@ -67,7 +67,7 @@ NOT_STORED_DOWNLOAD_ADDRESS          最新版を入手する所の URL（`S-350
 NOT_STORED_ABOUT_ADDRESS             概要紹介の頁の所（`S-583`。ヘルプの基本操作の塊の上のリンク、`FR-036`、`CR-748`）
 NOT_STORED_PANEL_HEAD_RUN_SIZES      タスクグループパネルの頭の並びの右の隔たりと、折りたたみ込んだ数の字の幅の概算の係数（`S-313` / `S-652` / `S-653`。パネルの幅の床、`IMPS-1253`、`CR-916`）
 NOT_STORED_SCHEMA_ADDRESS            刊行する GRS JSON のスキーマの所（`S-540`。書き出す文書の先頭の `"$schema"`、`DR-4`、`CR-699`）
-NOT_STORED_RELAY_CONVERTER_ADDRESS   GRS Relay が古い版を断るときに添える変換のページの所（`S-638`。`readSchema` の `grsJsonVersionTooOld` の `converterUrl`、取次の束は頁のユニットを読まないので、取次のユニット（`relay-page-admission.ts`）に立つ。`CR-905`）
+NOT_STORED_RELAY_CONVERTER_ADDRESS   GoodRelax Scheduler Relay が古い版を断るときに添える変換のページの所（`S-638`。`readSchema` の `grsJsonVersionTooOld` の `converterUrl`、取次の束は頁のユニットを読まないので、取次のユニット（`relay-page-admission.ts`）に立つ。`CR-905`）
 NOT_STORED_RELAY_CALL_DEADLINE       取次がページの答えを待つ締め切り（`S-654`、`IMPS-2114`、`CR-922`）
 NOT_STORED_DUAL_CURSOR_SIZES         2 連カーソルと基準日線の線の太さ（`S-194` / `S-333`）
 NOT_STORED_DELAY_MARK_SIZES          遅れの記号 `(!)` の縦棒と点の寸法（`S-328` 〜 `S-331`）
@@ -150,10 +150,10 @@ NOTIFICATION_WORDS_ROW_OF_REASON           通知の理由ごとに語を刷る�
 NOTIFICATION_VALUES_GUARDS                 通知のガードごとの判定（表 T-286 の領域のガードの一覧の式から組む。`tools/generate_state_machine_types.py` が刷る。`CR-767` の波 3）
 NOTIFICATION_VALUES_INITIAL_AXES           通知の各状態機械の初期の種類（表 T-286 の状態の一覧の初期。`tools/generate_state_machine_types.py` が刷る）
 AGENT_API_VERSION                    `Agent API` の版（`AM-1` が返す値。`_source/agent-api-members.json` の `version` から `tools/generate_agent_api.py` が `agent-api-members.ts` に刷る。`CR-765`）
-MINIMUM_RELAY_AGENT_API_VERSION      ページが求める GRS Relay の最低の版（`AG-12` の ⑦。`_source/agent-api-revisions.json` から同じ生成器が `agent-api-relay-link.ts` に刷り、最初の文が渡す。`CR-905`）
-RECOMMENDED_RELAY_AGENT_API_VERSION  ページが勧める GRS Relay の版（同上）
-MINIMUM_PAGE_AGENT_API_VERSION       GRS Relay が求めるページの最低の版（`AG-12` の ⑦。同じ原稿から同じ生成器が `mcp-relay-server.ts` に刷る。`CR-905`）
-RECOMMENDED_PAGE_AGENT_API_VERSION   GRS Relay が勧めるページの版（同上）
+MINIMUM_RELAY_AGENT_API_VERSION      ページが求める GoodRelax Scheduler Relay の最低の版（`AG-12` の ⑦。`_source/agent-api-revisions.json` から同じ生成器が `agent-api-relay-link.ts` に刷り、最初の文が渡す。`CR-905`）
+RECOMMENDED_RELAY_AGENT_API_VERSION  ページが勧める GoodRelax Scheduler Relay の版（同上）
+MINIMUM_PAGE_AGENT_API_VERSION       GoodRelax Scheduler Relay が求めるページの最低の版（`AG-12` の ⑦。同じ原稿から同じ生成器が `mcp-relay-server.ts` に刷る。`CR-905`）
+RECOMMENDED_PAGE_AGENT_API_VERSION   GoodRelax Scheduler Relay が勧めるページの版（同上）
 COLUMN_KEY_OF_UNSTORED_ROW           `GRS JSON` が保存しない列を `Agent API` が指す鍵（表 T-749。`tools/generate_agent_column_keys.py` が `search-answer.ts` に刷る。`CR-919`）
 ELSEWHERE_DECLARED_FIELDS_MATCH      ほかのコンポーネントが宣言する 表 T-400 の型（`AV-13`・`AV-14`）の欄の名を型で照らす印（同じ生成器。`CR-765`）
 MEMBER_PARAMETERS                    引数を持つメンバごとの引数の名の順（表 T-107 の引数の欄。同じ生成器が `relayed-call.ts` に刷る。`CR-765`）

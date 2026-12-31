@@ -626,7 +626,8 @@ describe('table T-245 GO-4 -- the actual milestone', () => {
     const figure = actualBox(built.loop, MILESTONE_UID)
     const releaseX = midX(figure) + 3.25 * pxPerDay(built.loop)
     const released = dayUnder(built.loop, releaseX)
-    expect(released, 'premise').toBe('2026-04-20')
+    // Why: IMPS-2360 (CR-958): the figure of 17:00 stands on the right line of its day, so the pull starts one column later.
+    expect(released, 'premise').toBe('2026-04-21')
 
     grab(built, { x: midX(figure), y: midY(figure) }, releaseX)
 

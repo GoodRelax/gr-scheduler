@@ -12,7 +12,7 @@ import { afterPaint, settledShape } from './after-paint'
 import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
 import { acceptExportLimitations } from '../use-case/uc-harness'
 import { rowOf } from './sws-case'
-import { AGENT_API_ENTRANCE_ROW, cancelRelayConnectionDialog } from './relay-connection-dialog'
+import { AGENT_API_ENTRANCE_ROW, cancelRelayDialog } from './relay-dialog'
 
 const T016: SpecTable = specTable('T-016')
 const T023: SpecTable = specTable('T-023')
@@ -599,7 +599,7 @@ async function entranceBox(
 /** @purity non-pure */
 async function pressEntrance(page: Page, entrance: string): Promise<boolean> {
   const pressed = await pressEntranceAlone(page, entrance)
-  if (entrance === AGENT_API_ENTRANCE_ROW) await cancelRelayConnectionDialog(page)
+  if (entrance === AGENT_API_ENTRANCE_ROW) await cancelRelayDialog(page)
   return pressed
 }
 

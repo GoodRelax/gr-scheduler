@@ -1,0 +1,40 @@
+import { test, expect } from '@playwright/test'
+import { readFileSync, writeFileSync } from 'node:fs'
+import { VIEWPORT, launch, openByDrop, enableAgentApi, settle, press, figureBox, readDocument, drag, dayAxis, dayNumber } from '../use-case/uc-harness'
+test.use({ viewport: VIEWPORT, locale: 'ja-JP', colorScheme: 'light', deviceScaleFactor: 1 })
+const OUT = '/tmp/b124/grs3/'
+const PANEL = '[data-role="Properties Panel"] '
+const pick = async (page: any) => (await readDocument(page)).scheduleData.tasks.filter((t: any) => t.uid === 10).map((t: any) => ({ start: t.start, finish: t.finish, actualStart: t.actualStart, actualFinish: t.actualFinish, stop: t.stop, resume: t.resume, resumeValid: t.resumeValid, pc: t.percentComplete }))[0]
+async function open(page: any) {
+  await launch(page)
+  await openByDrop(page, 'look3.xml', readFileSync('/tmp/b124/look3/look3-started.xml', 'utf8'))
+  await settle(page); await enableAgentApi(page)
+  await page.evaluate(() => { const api = (window as any).grSchedulerAgentApi; return api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ type: 'editProject', set: { statusDate: '2027-01-05T00:00:00' } }, { type: 'editDocumentSettings', set: { isTimeOfDayVisible: false, fitDayRange: { type: 'fixed', firstDay: '2027-01-05', lastDay: '2027-01-10' } } }] }) })
+  await settle(page); await press(page, 'IC-10'); await settle(page)
+}
+test('stop-by-length', async ({ page }) => {
+  await open(page)
+  const before = await pick(page)
+  const plan = (await figureBox(page, 'task-10-plan'))!
+  await page.mouse.dblclick(plan.x + plan.w / 2, plan.y + plan.h / 2); await settle(page)
+  const fields = await page.evaluate(() => [...document.querySelectorAll('[data-role="Properties Panel"] [data-field-row]')].map((e) => e.getAttribute('data-field-row') + ':' + ((e.parentElement?.querySelector('span')?.textContent) ?? '')).join(' | '))
+  await page.screenshot({ path: OUT + 'grs3-stop-panel.png' })
+  await page.fill(PANEL + 'input[data-field-row="PR-5"] >> nth=0', '2'); await page.keyboard.press('Tab'); await settle(page)
+  const after = await pick(page)
+  await page.screenshot({ path: OUT + 'grs3-stop-length.png' })
+  writeFileSync(OUT + 'grs3-stop-length.json', JSON.stringify({ fields, before, typed: 'PR-5 = 2', after }, null, 1))
+})
+test('stop-by-drag', async ({ page }) => {
+  await open(page)
+  const before = await pick(page)
+  const act = (await figureBox(page, 'task-10-actual'))!
+  const axis = await dayAxis(page)
+  const x8 = axis.xOf(dayNumber('2027-01-08')), x9 = axis.xOf(dayNumber('2027-01-09'))
+  const figs = await page.evaluate(() => [...document.querySelectorAll('[data-figure^="task-10-"]')].map((e) => { const r = e.getBoundingClientRect(); return e.getAttribute('data-figure') + '@' + r.x.toFixed(0) + ',' + r.y.toFixed(0) + ',' + r.width.toFixed(0) + 'x' + r.height.toFixed(0) }))
+  await page.screenshot({ path: OUT + 'grs3-stop-drag-before.png' })
+  const fromX = act.x + act.w + 2, y = act.y + 1
+  await drag(page, { x: fromX, y }, { x: (x8 + x9) / 2, y })
+  const after = await pick(page)
+  await page.screenshot({ path: OUT + 'grs3-stop-drag-after.png' })
+  writeFileSync(OUT + 'grs3-stop-drag.json', JSON.stringify({ figs, act, x8, x9, before, released: 'middle of the 1/8 column', after }, null, 1))
+})

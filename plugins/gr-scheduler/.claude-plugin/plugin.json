@@ -1,0 +1,37 @@
+{
+  "name": "gr-scheduler",
+  "displayName": "GoodRelax Scheduler",
+  "version": "2026.1231.115659",
+  "description": "Read and edit GoodRelax Scheduler (GRS) schedules with an AI app. GoodRelax Scheduler Relay is an MCP server that carries each tool call to the GRS page that you have open. GoodRelax Scheduler Command Line Interface reads and edits GRS JSON files on your PC when no GRS page has the file open.",
+  "author": {
+    "name": "GoodRelax"
+  },
+  "homepage": "https://goodrelax.github.io/gr-scheduler/",
+  "repository": "https://github.com/GoodRelax/gr-scheduler",
+  "license": "Apache-2.0",
+  "keywords": [
+    "schedule",
+    "gantt",
+    "project-management",
+    "mcp"
+  ],
+  "network": {
+    "hosts": []
+  },
+  "userConfig": {
+    "saveFolder": {
+      "type": "directory",
+      "title": "Save folder",
+      "description": "The AI saves files only inside this folder. It is made on the first save.",
+      "default": "",
+      "required": false
+    },
+    "confirmsBeforeOverwrite": {
+      "type": "boolean",
+      "title": "Confirm before overwrite",
+      "description": "Refuse to replace an existing file until the AI has asked you. The old file is kept in the same folder with -auto-bak added to the name (for example plan-auto-bak.json) either way.",
+      "default": true,
+      "required": false
+    }
+  }
+}

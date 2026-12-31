@@ -64,8 +64,9 @@ describe(`T-378: ${T_378_READ_BY_ALL}`, () => {
 
   it('with the time hidden all three read the day (SG-1)', () => {
     const built = stage(TIME_HIDDEN)
+    // Why: IMPS-522 (CR-958): the line of 10/14 17:00 stands on the right line of 10/14, so 1.5 days right falls in the 10/16 column.
     dragBy(built, statusLineGrab(built), 1.5 * pxPerDay(built.loop))
-    expect(statusDateOf(built), 'FR-046').toBe(`2026-10-15T${DEFAULT_FINISH_TIME}`)
+    expect(statusDateOf(built), 'FR-046').toBe(`2026-10-16T${DEFAULT_FINISH_TIME}`)
     const cursor = cursorScene(TIME_HIDDEN)
     const at = cursor.pointAt('2026-10-14T10:08:00')
     const placed = { cursorADate: '2026-10-14T00:00:00', cursorBDate: '2026-10-20T00:00:00' }
@@ -92,8 +93,9 @@ describe(`FR-046: ${FR_046_DRAG_SNAPS}`, () => {
   // Spec: IMPS-520
   it('day (SG-1), time hidden: the day column the release falls in, at the finish-side default time (WT-4)', () => {
     const built = stage(TIME_HIDDEN)
+    // Why: IMPS-522 (CR-958): the line stands on the right line of 10/14; 2.5 days right falls in the 10/17 column.
     dragBy(built, statusLineGrab(built), 2.5 * pxPerDay(built.loop))
-    expect(statusDateOf(built)).toBe(`2026-10-16T${DEFAULT_FINISH_TIME}`)
+    expect(statusDateOf(built)).toBe(`2026-10-17T${DEFAULT_FINISH_TIME}`)
   })
 
   it('day (SG-1), time shown at the day tier: the column the release falls in, not the nearest midnight read on the finish side', () => {
@@ -123,9 +125,11 @@ describe(`FR-046: ${FR_046_LINE_AT_INSTANT}`, () => {
   })
 
   // Spec: IMPS-522
-  it('time hidden: the line stands at the left edge of the status day column', () => {
-    const built = stage({ ...TIME_HIDDEN, statusDate: '2026-10-14T12:00:00' })
-    expect(statusLineOf(built.loop).x).toBeCloseTo(xFromDay(frameOf(built.loop).layout, { year: 2026, month: 10, day: 14 }), 1)
+  it('time hidden: a status date at 00:00 stands on the left line of its day, any later one on the right line', () => {
+    const xOf = (statusDate: string): number => statusLineOf(stage({ ...TIME_HIDDEN, statusDate }).loop).x
+    const layout = frameOf(stage(TIME_HIDDEN).loop).layout
+    expect(xOf('2026-10-14T00:00:00')).toBeCloseTo(xFromDay(layout, { year: 2026, month: 10, day: 14 }), 1)
+    expect(xOf('2026-10-14T12:00:00')).toBeCloseTo(xFromDay(layout, { year: 2026, month: 10, day: 15 }), 1)
   })
 })
 

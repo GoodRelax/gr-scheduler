@@ -9,8 +9,6 @@ import type { Document } from '../../src/entity/document-model/document/document
 import {
   actualInstantsOf,
   actualMinutesOf,
-  dayOf,
-  finishSideDayFrom,
   finishSideDayOf,
   plannedLengthMinutesOf,
   workingCalendarOf,
@@ -86,7 +84,7 @@ describe('T-064 PI-1 -- the generated table holds the call-shape sentences of th
   const CASES: readonly (readonly [string, string, readonly string[]])[] = [
     ['workingTimeCounterOf', THE_CALLER, ['`WorkingCalendar`', '`workingCalendarOf`']],
     ['WorkingTimeCounter', HOW_TO_CALL, ['`plannedLengthMinutes`', '`actualLengthMinutes`', '`Task`']],
-    ['finishSideDayFrom', HOW_TO_CALL, ['`dayOf`', '`finishSideDayOf`']],
+    ['finishSideDayOf', HOW_TO_CALL, ['`DefaultFinishHolder`']],
     ['DelayFixCheck', FIELDS, ['`key`', '`checked`', '`choice`', '`date`', '`FixProposalRow`', '`choices`', 'yyyy-mm-dd']],
   ]
 
@@ -177,28 +175,21 @@ describe('T-064 PI-1 workingTimeCounterOf -- called with one calendar, the answe
   })
 })
 
-// Spec: FR-054
-describe('T-064 PI-1 finishSideDayFrom -- called with the day dayOf gave, then the same text; answers what finishSideDayOf answers', () => {
+// Spec: FR-054, IMPS-766, IMPS-767
+// Why: CR-958 folded finishSideDayFrom into finishSideDayOf, called with the text and the holder of the default finish time.
+describe('T-064 PI-1 finishSideDayOf -- called with the text, then what holds the default finish time', () => {
   it.each([
-    START_OF('2027-05-10'),
-    FINISH_OF('2027-05-14'),
-    '2027-05-11T00:00:00',
-    '2027-06-01T00:00:00',
-    '2027-05-12',
-    '2027-05-12T00:00:30',
-    'not a date',
-    '',
-  ])('finishSideDayFrom(dayOf(%j), same text) equals finishSideDayOf of that text', (text) => {
-    expect(finishSideDayFrom(dayOf(text), text)).toEqual(finishSideDayOf(text))
-  })
-
-  it('midnight falls on the day before, a date without a time is the day itself', () => {
-    expect(finishSideDayFrom(dayOf('2027-05-11T00:00:00'), '2027-05-11T00:00:00')).toEqual({ year: 2027, month: 5, day: 10 })
-    expect(finishSideDayFrom(dayOf('2027-05-12'), '2027-05-12')).toEqual({ year: 2027, month: 5, day: 12 })
-  })
-
-  it('the day and the text may each be absent: with neither there is no day', () => {
-    expect(finishSideDayFrom(null, null)).toBeNull()
+    [START_OF('2027-05-10'), { year: 2027, month: 5, day: 10 }],
+    [FINISH_OF('2027-05-14'), { year: 2027, month: 5, day: 14 }],
+    ['2027-05-11T00:00:00', { year: 2027, month: 5, day: 10 }],
+    ['2027-06-01T00:00:00', { year: 2027, month: 5, day: 31 }],
+    ['2027-05-12', { year: 2027, month: 5, day: 12 }],
+    ['2027-05-12T00:00:30', { year: 2027, month: 5, day: 11 }],
+    ['not a date', null],
+    ['', null],
+    [null, null],
+  ])('%j covers up to %j', (text, day) => {
+    expect(finishSideDayOf(text, CALENDAR)).toEqual(day)
   })
 })
 

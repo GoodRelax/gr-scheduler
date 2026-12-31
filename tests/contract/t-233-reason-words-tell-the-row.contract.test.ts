@@ -130,7 +130,7 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   'RS-55': '12bae0f94bd58e5e',
   'RS-56': '2618461ed3c45ae1',
   'RS-57': '66d86956e3e9c7e9',
-  'RS-58': '48b6575a7f704f7e',
+  'RS-58': 'dd75b2719ebd631c',
   'RS-59': '0edcb42a6e93cf12',
   'RS-60': 'ff78eec8a946a712',
   'RS-61': '8dcf97f03687cba4',
@@ -161,7 +161,9 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   'RS-87': 'b6b6bb28f94a91c1',
   'RS-88': '0e1f8f1cef6b1cc1',
   'RS-89': 'a0c4c654769f9c1d',
-  'RS-90': '89a5d648449911b7',
+  // Why: CR-952 (JDG-5031, JDG-5033) -- RS-90, RS-99, RS-100, RS-102, RS-103 and RS-104 write GoodRelax Scheduler Relay in full, and RS-100
+  // names the dialog by its new title; each was read again with its scene, and the words still tell the scene (2026-12-31).
+  'RS-90': '56302a206feb14f6',
   'RS-91': 'a69fa96e0fd17f7e',
   'RS-92': '5a28b4e0f4f3f4aa',
   'RS-95': 'dbe24e2538a464bd',
@@ -172,13 +174,13 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   // Why: CR-930 (BGQA119 Q3 notification, JDG-4519) -- the Japanese words say inpooto (import) in place of torikomi, read again with the scene (2026-12-27).
   'RS-98': '9a0c0865c35c915b',
   // Why: CR-882 -- words of BGQA43 Q6 = a (RS-99), BGQA49 Q1-3, BGQA51, BGQA52 and BGQA53 (RS-100, and RS-92 private window), read with their scenes (2026-12-12).
-  'RS-99': 'b5c80ed773f2cb79',
+  'RS-99': 'e611f7dc8f924e1c',
   // Why: BGQA57 Q7-1 and Q7-2 = a -- step 1 names the browser's on-screen permission "Apps on device" and the scene names it beside Local Network Access in the ruling's words, read together (2026-12-13).
-  'RS-100': '427631027ba4363f',
+  'RS-100': 'ac3b87f783041e4f',
   // Why: CR-905 wave 3 -- words of BGQA75 Q3 = a (JDG-4716), read with their scenes (2026-12-20).
-  'RS-102': '7cce27a075be88ce',
-  'RS-103': '2fa65876be6c0cd8',
-  'RS-104': '3a5172eea70c6da7',
+  'RS-102': 'da3afb5bbaf6693e',
+  'RS-103': 'b6f822c2c835a1cf',
+  'RS-104': 'a99c0bd26310f49a',
   'RS-105': '2219a2546617f308',
   'RS-106': 'c7b43a496d1ef8a2',
   'RS-107': '7fa56a3384edbf43',
@@ -220,6 +222,10 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   // Why: CR-951 (BGQA146, BGQA147 Q1 = a) -- read together: RS-143 tells URLs over 512 left out of an export (EX-60) and kept
   // in the document.
   'RS-143': 'c9701c31e0de23bb',
+  // Why: CR-958 (BGQA148 question 7) -- read together: RS-144 tells the refusal of a typed start or finish that leaves a task no length.
+  'RS-144': '8fdf053816eca719',
+  // Why: CR-958 (owner answer of 2026-12-31) -- read together: RS-58 tells a task whose finish is before its start, and RS-145 keeps the former words for the fit range (FX-1).
+  'RS-145': 'f4058888b5925c61',
 }
 
 const fingerprintOf = (specTableRowId: string): string => {

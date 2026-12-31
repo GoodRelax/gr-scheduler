@@ -8,40 +8,28 @@
 
 | 区分 | 語の数 |
 | --- | ---: |
-| 画面に出る語 | 3 |
+| 画面に出る語 | 0 |
 | MCP の説明だけに出る語 | 0 |
-| 外との約束の群にあり、凍結した契約で突き合わなかった語 | 10 |
+| 外との約束の群にあり、凍結した契約で突き合わなかった語 | 1 |
 | 仕様とコードの中だけの語 | 457 |
-| 確かめ済み（拠り所あり） | 1322 |
-| 計 | 1792 |
+| 確かめ済み（拠り所あり） | 1335 |
+| 計 | 1793 |
 
-## 画面に出る語（3 語）
+## 画面に出る語（0 語）
 
 | # | キー | 英語の名 | 日本語の名 | 持ち主 | 群 | 意味（英語） |
 | ---: | --- | --- | --- | --- | --- | --- |
-| 1 | `mspdiImportLimitationsDialog` | MSPDI Import Limitations Dialog | MSPDI インポート制限事項ダイアログ |  | 画面の大きな区分 | The MSPDI Import Limitations Dialog: shows the fixed limitations of MSPDI import after GRS has read and checked an MSPDI file and before GRS asks how to import it. The MSPDI Import Limitations Dialog has the buttons OK and Cancel. |
-| 2 | `mspdiExportLimitationsDialog` | MSPDI Export Limitations Dialog | MSPDI エクスポート制限事項ダイアログ |  | 画面の大きな区分 | The MSPDI Export Limitations Dialog: shows the fixed limitations of MSPDI export before GRS writes an MSPDI file. The MSPDI Export Limitations Dialog has the buttons OK and Cancel. |
-| 3 | `taskAiUsageNoteField` | AI Usage Note | AI Usage Note | Task | プロパティパネルの欄 | The Properties Panel field that shows and edits the AI Usage Note of the selected task or milestone. |
 
 ## MCP の説明だけに出る語（0 語）
 
 | # | キー | 英語の名 | 日本語の名 | 持ち主 | 群 | 意味（英語） |
 | ---: | --- | --- | --- | --- | --- | --- |
 
-## 外との約束の群にあり、凍結した契約で突き合わなかった語（10 語）
+## 外との約束の群にあり、凍結した契約で突き合わなかった語（1 語）
 
 | # | キー | 英語の名 | 日本語の名 | 持ち主 | 群 | 意味（英語） |
 | ---: | --- | --- | --- | --- | --- | --- |
-| 1 | `aiUsageNote` | aiUsageNote | aiUsageNote |  | タスクと依存 | Free text in `Task.grs` for estimated and actual AI usage and charges. Omit the key when empty. |
-| 2 | `openAsQuestion` | openAsQuestion | openAsQuestion | pendingQuestion | 受け渡す値の型 | The question that the Open As Dialog puts to the person: how to open the document that the AI handed over, by replace, merge or overlay as the baseline. |
-| 3 | `reasonNoOpenedFile` | noOpenedFile | noOpenedFile | reason | 断りと理由 | The GRS page holds no file that GRS can read again. |
-| 4 | `reasonUnsavedEditsExist` | unsavedEditsExist | unsavedEditsExist | reason | 断りと理由 | The GRS page holds unsaved edits, and canDiscardUnsavedEdits true was not given, or the document changed after the refusal that the caller asked the person about. |
-| 5 | `reasonOpenedFileUnreadable` | openedFileUnreadable | openedFileUnreadable | reason | 断りと理由 | GRS could not read the whole file that the person opened: the file is gone, moved, empty, half written, or broken in some places. |
-| 6 | `canDiscardUnsavedEdits` | canDiscardUnsavedEdits | canDiscardUnsavedEdits |  | 断りと理由 | Whether reopenFile may discard the unsaved edits on the GRS page; ask the person first. |
-| 7 | `appliesMspdiBaseline` | appliesMspdiBaseline | appliesMspdiBaseline |  | 断りと理由 | Whether reopenFile also applies the Baseline from the MSPDI file; ask the person first. |
-| 8 | `removesMissingReferences` | removesMissingReferences | removesMissingReferences |  | 断りと理由 | Whether reopenFile removes references to tasks that are missing from the file or that GRS cannot import; ask the person first. |
-| 9 | `causeMspdiBaselineChoiceNeeded` | mspdiBaselineChoiceNeeded | mspdiBaselineChoiceNeeded | cause | 断りと理由 | The MSPDI file has a Baseline, so GRS needs the answer whether GRS also applies the Baseline from the MSPDI file. |
-| 10 | `causeMissingReferenceChoiceNeeded` | missingReferenceChoiceNeeded | missingReferenceChoiceNeeded | cause | 断りと理由 | Tasks in the file refer to tasks that are missing from the file or that GRS cannot import, so GRS needs the answer whether GRS removes the references. |
+| 1 | `reasonZeroLengthTask` | zeroLengthTask | zeroLengthTask | reason | 断りと理由 | The command would make a task of zero length that is not a milestone: finish is the same instant as start. |
 
 ## 仕様とコードの中だけの語（457 語）
 
@@ -266,16 +254,16 @@
 | 217 | `dummyOpacity` | dummyOpacity | dummyOpacity |  | そのほかの描く値 | The opacity of the Actual Dummy. |
 | 218 | `commentBoxPadPx` | commentBoxPadPx | commentBoxPadPx |  | そのほかの描く値 | The inner margin of the body box of a Comment Box. |
 | 219 | `commentBoxWrapWidthInHalfWidthChars` | commentBoxWrapWidthInHalfWidthChars | commentBoxWrapWidthInHalfWidthChars |  | そのほかの描く値 | The number of units after which the text of a Comment Box wraps. |
-| 220 | `grsCliDryRun` | dryRun | dryRun | GrsCli | メンバ | The GRS CLI option that runs an edit and validates the result without writing the file. The answer lists the differences that the write would make. |
-| 221 | `grsCliOutcome` | outcome | outcome | GrsCli | メンバ | The answer that the edit itself gives in a GRS CLI dry run: accepted or refused, in the same shape as WriteOutcome. |
-| 222 | `grsCliChangedParts` | changedParts | changedParts | GrsCli | メンバ | The parts of the file that a write of GRS CLI changes, such as documentSettings, changeLogEntries and scheduleData.project. The write and the dry run of GRS CLI return changedParts. |
-| 223 | `grsCliFileChanged` | fileChanged | fileChanged | GrsCli | メンバ | The reason of a GRS CLI refusal: another program changed the file after GRS CLI opened the file. GRS CLI keeps the content that the other program wrote. |
+| 220 | `grSchedulerCliDryRun` | dryRun | dryRun | GrSchedulerCli | メンバ | The GoodRelax Scheduler Command Line Interface option that runs an edit and validates the result without writing the file. The answer lists the differences that the write would make. |
+| 221 | `grSchedulerCliOutcome` | outcome | outcome | GrSchedulerCli | メンバ | The answer that the edit itself gives in a GoodRelax Scheduler Command Line Interface dry run: accepted or refused, in the same shape as WriteOutcome. |
+| 222 | `grSchedulerCliChangedParts` | changedParts | changedParts | GrSchedulerCli | メンバ | The parts of the file that a write of GoodRelax Scheduler Command Line Interface changes, such as documentSettings, changeLogEntries and scheduleData.project. The write and the dry run of GoodRelax Scheduler Command Line Interface return changedParts. |
+| 223 | `grSchedulerCliFileChanged` | fileChanged | fileChanged | GrSchedulerCli | メンバ | The reason of a GoodRelax Scheduler Command Line Interface refusal: another program changed the file after GoodRelax Scheduler Command Line Interface opened the file. GoodRelax Scheduler Command Line Interface keeps the content that the other program wrote. |
 | 224 | `grsApp` | grsApp | grsApp |  | 配るもの | The GRS app: the one .html file (dist/index.html) that holds the whole application and runs in a browser with no server and no installation. |
-| 225 | `grsRelay` | GRS Relay | GRS Relay |  | 配るもの | GRS Relay: the relay a person who uses MCP adds (grs-relay.mcpb, an MCP bundle that runs grs-relay.mjs). It listens only on 127.0.0.1 on the person's computer, serves the GRS page and carries the AI's tool calls to the Agent API of that page. A person who does not use MCP needs only the .html file. |
-| 226 | `grsRelayBundle` | grsRelayBundle | grsRelayBundle |  | 配るもの | grs-relay.mcpb: the MCP bundle file a person installs in an MCP application; it needs no separate installation of its own. Claude Desktop shows grs-relay.mcpb as an extension. |
-| 227 | `grsRelayScript` | grsRelayScript | grsRelayScript |  | 配るもの | grs-relay.mjs: the relay program inside the bundle. |
-| 228 | `grsCli` | GRS CLI | GRS CLI |  | 配るもの | GRS CLI: the command-line program (grs-cli.mjs) that reads, checks, edits and exports a GRS JSON file on Node.js without a browser, a GRS page or GRS Relay. |
-| 229 | `grsRelayBuiltAt` | grsRelayBuiltAt | grsRelayBuiltAt |  | 配るもの | The version of GRS Relay: the time of the last commit that changed its contents, kept in the tools' artifact version file and written into the bundle. |
+| 225 | `grSchedulerRelay` | GoodRelax Scheduler Relay | GoodRelax Scheduler Relay |  | 配るもの | GoodRelax Scheduler Relay: the relay a person who uses MCP adds (gr-scheduler-relay.mcpb, an MCP bundle that runs gr-scheduler-relay.mjs). It listens only on 127.0.0.1 on the person's computer, serves the GRS page and carries the AI's tool calls to the Agent API of that page. A person who does not use MCP needs only the .html file. |
+| 226 | `grSchedulerRelayBundle` | grSchedulerRelayBundle | grSchedulerRelayBundle |  | 配るもの | gr-scheduler-relay.mcpb: the MCP bundle file a person installs in an MCP application; it needs no separate installation of its own. Claude Desktop shows gr-scheduler-relay.mcpb as an extension. |
+| 227 | `grSchedulerRelayScript` | grSchedulerRelayScript | grSchedulerRelayScript |  | 配るもの | gr-scheduler-relay.mjs: the relay program inside the bundle. |
+| 228 | `grSchedulerCli` | GoodRelax Scheduler Command Line Interface | GoodRelax Scheduler Command Line Interface |  | 配るもの | GoodRelax Scheduler Command Line Interface: the command-line program (gr-scheduler-cli.mjs) that reads, checks, edits and exports a GRS JSON file on Node.js without a browser, a GRS page or GoodRelax Scheduler Relay. |
+| 229 | `grSchedulerRelayBuiltAt` | grSchedulerRelayBuiltAt | grSchedulerRelayBuiltAt |  | 配るもの | The version of GoodRelax Scheduler Relay: the time of the last commit that changed its contents, kept in the tools' artifact version file and written into the bundle. |
 | 230 | `serverSyncDemo` | serverSyncDemo | serverSyncDemo |  | 配るもの | The server sync demo: a zip file (grs-server-sync-demo.zip) that shows GRS working together with a server. |
 | 231 | `serverSyncDemoBuiltAt` | serverSyncDemoBuiltAt | serverSyncDemoBuiltAt |  | 配るもの | The version of the server sync demo: the time of the last commit that changed its contents. |
 | 232 | `releaseTag` | releaseTag | releaseTag |  | 配るもの | A release tag: the stage (Alpha, Beta or Release) and the build time of what is released, such as Alpha-20261019T022508Z. |
@@ -346,7 +334,7 @@
 | 297 | `textOfDay` | textOfDay | textOfDay |  | entity の層 | Writes a calendar day as text (YYYY-MM-DD). |
 | 298 | `textOfDayEnd` | textOfDayEnd | textOfDayEnd |  | entity の層 | Writes the end of a day as a date-time text. |
 | 299 | `textOfDayStart` | textOfDayStart | textOfDayStart |  | entity の層 | Writes the start of a day as a date-time text. |
-| 300 | `textOfFinishSide` | textOfFinishSide | textOfFinishSide |  | entity の層 | Writes a day as a finish date-time, with the project's default finish time. |
+| 300 | `textOfFinishSide` | textOfFinishSide | textOfFinishSide |  | entity の層 | Writes the end of a day as a finish date-time: the day at the default finish time, or 00:00:00 on the next day when the default finish time is 00:00:00. |
 | 301 | `textOfInstant` | textOfInstant | textOfInstant |  | entity の層 | Writes an instant as a date-time text. |
 | 302 | `textOfStartSide` | textOfStartSide | textOfStartSide |  | entity の層 | Writes a day as a start date-time, with the project's default start time; a milestone takes the finish time. |
 | 303 | `viewTimeZoneInEffectOf` | viewTimeZoneInEffectOf | viewTimeZoneInEffectOf |  | entity の層 | The time zone the screen is shown in, from the Schedule Data time zone and the view time zone. |

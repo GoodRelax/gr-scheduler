@@ -10,7 +10,7 @@ import { inflateRawSync } from 'node:zlib'
 
 const PAGE = join(process.cwd(), 'dist', 'index.html')
 const DEMO_ZIP = join(process.cwd(), 'dist-server-sync-demo', 'grs-server-sync-demo.zip')
-const BUNDLE = join(process.cwd(), 'dist-relay', 'grs-relay.mcpb')
+const BUNDLE = join(process.cwd(), 'dist-relay', 'gr-scheduler-relay.mcpb')
 const DEMO_BUILD = join(process.cwd(), 'demo', 'server-sync', 'build-demo.mjs')
 const VERSIONS_FILE = join(process.cwd(), 'tools', 'artifact-versions.json')
 const RELAY_VERSION_TOOL = join(process.cwd(), 'tools', 'relay_version.mjs')
@@ -139,8 +139,8 @@ test.describe('CR-820 the same commit builds the same bytes', () => {
   })
 })
 
-test('design 6 / CR-820: the built grs-relay.mcpb manifest version is buildVersion().semver of tools/artifact-versions.json', async () => {
-  test.skip(!existsSync(BUNDLE), 'dist-relay/grs-relay.mcpb is missing: run `npm run build:relay` first')
+test('design 6 / CR-820: the built gr-scheduler-relay.mcpb manifest version is buildVersion().semver of tools/artifact-versions.json', async () => {
+  test.skip(!existsSync(BUNDLE), 'dist-relay/gr-scheduler-relay.mcpb is missing: run `npm run build:relay` first')
   const tool = (await import(pathToFileURL(RELAY_VERSION_TOOL).href)) as { buildVersion: () => { builtAt: string; semver: string } }
   const wanted = tool.buildVersion()
   const manifestEntry = entriesOf(readFileSync(BUNDLE)).find((entry) => entry.name === 'manifest.json')

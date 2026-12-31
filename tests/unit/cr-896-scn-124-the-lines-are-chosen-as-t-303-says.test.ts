@@ -17,6 +17,8 @@ interface RecordedPlace {
 }
 
 // Why: made as develop 26e38174 made it (the shapes laid afresh at each place, not held); remade for CR-909's name widths.
+// Why: remade for CR-958 (IMPS-2360): the diamonds of 17:00 moved to the right line of their day. Compared line by line with the spec
+// branch's code, every line that moved (13 in each scene's first place) starts or ends at a milestone; the lines between bars kept every point.
 const RECORD = JSON.parse(readFileSync('tests/fixtures/cr-896-dependency-lines-golden.json', 'utf8')) as Record<string, {
   readonly landedKeys: readonly string[]
   readonly places: readonly RecordedPlace[]

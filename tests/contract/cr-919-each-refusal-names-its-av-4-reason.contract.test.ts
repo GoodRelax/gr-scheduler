@@ -20,6 +20,7 @@ const CASES: readonly (readonly [string, readonly Loose[], number, string])[] = 
   ['a leftEdgeDay with a time', [{ type: 'editDocumentSettings', set: { scrollPosition: place('2026-04-02T08:00:00') } }], 0, 'unusableDate'],
   ['a leftEdgeDay before the accepted days', [{ type: 'editDocumentSettings', set: { scrollPosition: place('1800-12-09') } }], 0, 'unusableDate'],
   ['a plan finish before its start', [{ type: 'editTask', taskUid: 3, set: { finish: '2026-04-01T17:00:00' } }], 0, 'finishBeforeStart'],
+  ['a plan finish at the instant of its start', [{ type: 'editTask', taskUid: 3, set: { start: '2026-04-01T08:00:00', finish: '2026-04-01T08:00:00' } }], 0, 'zeroLengthTask'],
   ['an actual finish before its actual start', [reversedActual], 0, 'actualFinishBeforeActualStart'],
   ['a fit day range whose last day is before its first', [{ type: 'editDocumentSettings', set: { fitDayRange: { type: 'fixed', firstDay: '2026-05-01', lastDay: '2026-04-01' } } }], 0, 'lastDayBeforeFirstDay'],
   [

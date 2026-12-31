@@ -53,7 +53,7 @@ export const FIT_SPAN_COPY_TEXT = 'copyCurrent'
 export const DISPLAY_TIME_ZONE_SLOT_SEPARATOR = '|'
 
 export const ASSIGNEE_LIST_SEPARATOR = ','
-import { helpWindowFromSession, openModalFromSession, type BrokenSpotsWords, type LimitationsModal, type RelayConnectionModal, type WatermarkUnlockModal } from './open-modals'
+import { helpWindowFromSession, openModalFromSession, type BrokenSpotsWords, type LimitationsModal, type RelayDialogModal, type WatermarkUnlockModal } from './open-modals'
 import { propertiesPanelFromSelection } from './properties-panel'
 import { panelWithTextLimits, type TextLimit } from './text-limits'
 export { dateEntryWidthOf, panelFaceOf } from './properties-panel'
@@ -167,7 +167,7 @@ export interface CommandItem {
   // Why: not isPressed: a chosen exclusive entry is EN-6 of T-237, not a toggle that is on (EN-2).
   readonly isChosen: boolean
   readonly label: string
-  // Why: IC-20 alone: pressed there is EN-9 (the page is linked to GRS Relay); on but unlinked is IMPS-1068's dot.
+  // Why: IC-20 alone: pressed there is EN-9 (the page is linked to GoodRelax Scheduler Relay); on but unlinked is IMPS-1068's dot.
   readonly agentApiLink?: 'linked' | 'unlinked' | 'off'
   readonly isScheduleFilterApplied?: boolean
   readonly isLabelShown?: boolean
@@ -555,7 +555,7 @@ export type OpenModal =
   | ExportChooser
   | OpenChooser
   | WatermarkUnlockModal
-  | RelayConnectionModal | LimitationsModal
+  | RelayDialogModal | LimitationsModal
   | (OpenSurface & {
       readonly surface: 'Difference Review Dialog'
       readonly candidates: readonly DifferenceReviewLine[]

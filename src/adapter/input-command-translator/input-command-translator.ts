@@ -13,18 +13,20 @@ import type {
   WindowName,
 } from '../../entity/document-model/screen-state/screen-state'
 import {
+  workingCalendarOf,
+  plannedInstantsOf,
+  MINUTES_PER_CALENDAR_DAY,
+  textOfInstant,
   dayFromSerial as dayFromCalendarSerial,
   finishSideDayOf,
-  planDaysOf,
+  shownDayOf,
+  type Project,
   progressStatus,
   projectOf,
   daySerialOf,
-  startColumnDayOf,
   taskByUid,
   taskGroupDepthOf,
   taskGroupRankById,
-  textOfFinishSide,
-  textOfStartSide,
   type CalendarDay,
   type ScheduleData,
   type Task,
@@ -57,6 +59,7 @@ import { settingsOf, type DocumentCommand } from '../../use-case/edit-document/e
 import {
   armedOf,
   type CreatedSubject,
+  type FileFlowQuestion,
   type ScreenValues,
 } from '../../use-case/advance-screen-session/advance-screen-session'
 
@@ -187,7 +190,12 @@ export interface PointerPress {
   readonly scrollTrackSideAtPress?: 'beforeThumb' | 'afterThumb'
   // Trap: the picture DRAWN when the press began; the context's geometry follows the held picture (PE-8, DFC-2980).
   readonly geometryAtPress?: DrawnGeometry
+  readonly askingAtPress?: PressedAsking
 }
+
+type PressedAsking =
+  | { readonly kind: 'surface'; readonly surfaceName: string; readonly questionOver: FileFlowQuestion | null }
+  | { readonly kind: 'question'; readonly question: FileFlowQuestion }
 
 export interface InputContext {
   readonly document: Document
@@ -230,6 +238,7 @@ export interface InputContext {
   readonly isSurfaceStanding: boolean
   readonly dualCursorFollowing: DualCursorSide | null
   readonly today: string
+  readonly instantNow: string
   readonly newTaskGroupId: string
   readonly newCommentBoxId: string
   readonly newHighlightBoxId: string
@@ -778,34 +787,35 @@ export function chosenOnScreenTaskCount(context: InputContext): number {
   return chosen.filter((one) => one.kind === 'task' && onScreenTaskUids.has(one.uid)).length
 }
 
-// Spec: FR-034, SL-7b, IMPS-310, IMPS-766, WT-5
+// Spec: IMPS-310, IMPS-766
+/** @purity pure */
+function alignedEndDayOf(task: Task, project: Project, isAlignedByStart: boolean): CalendarDay | null {
+  if (isAlignedByStart) return shownDayOf(task.start)
+  return finishSideDayOf(task.finish, project)
+}
+
+// Spec: FR-034, SL-7b, IMPS-310, IMPS-2364
 /** @purity pure */
 export function alignWrites(context: InputContext, isAlignedByStart: boolean): readonly DocumentCommand[] {
   const chosen = context.selection.items.filter((one) => one.kind === 'task')
   const anchorRef = chosen[chosen.length - 1]
   if (anchorRef === undefined || anchorRef.kind !== 'task') return []
   const anchor = taskByUid(scheduleDataOf(context), anchorRef.uid)
-  const anchorDay = anchor === null ? null : isAlignedByStart ? startColumnDayOf(anchor, anchor.start) : finishSideDayOf(anchor.finish)
+  const project = projectOf(scheduleDataOf(context))
+  const anchorDay = anchor === null ? null : alignedEndDayOf(anchor, project, isAlignedByStart)
   if (anchorDay === null) return []
 
   const commands: DocumentCommand[] = []
-  const project = projectOf(scheduleDataOf(context))
+  const within = workingCalendarOf(scheduleDataOf(context))
   for (const one of chosen) {
     if (one.kind !== 'task' || one.uid === anchorRef.uid) continue
     const task = taskByUid(scheduleDataOf(context), one.uid)
     if (task === null) continue
-    const days = planDaysOf(task)
-    if (days === null) continue
-    const shift = serialOfDay(anchorDay) - serialOfDay(isAlignedByStart ? days.start : days.finish)
-    if (shift === 0) continue
-    commands.push({
-      type: 'editTask',
-      taskUid: one.uid,
-      set: {
-        start: textOfStartSide(dayShifted(days.start, shift), project, task.milestone === true),
-        finish: textOfFinishSide(dayShifted(days.finish, shift), project),
-      },
-    })
+    const day = alignedEndDayOf(task, project, isAlignedByStart)
+    const plan = plannedInstantsOf(within, task)
+    const shift = day === null ? 0 : (serialOfDay(anchorDay) - serialOfDay(day)) * MINUTES_PER_CALENDAR_DAY
+    if (plan === null || shift === 0) continue
+    commands.push({ type: 'editTask', taskUid: one.uid, set: { start: textOfInstant(plan[0] + shift), finish: textOfInstant(plan[1] + shift) } })
   }
   return commands
 }

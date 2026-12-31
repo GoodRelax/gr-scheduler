@@ -540,7 +540,8 @@ describe('BL-2 -- where the outline stands and its shape', () => {
       milestoneGlyph: 'diamond',
     })
     const band = planBandOf(stage, 1)
-    const xStart = planBandOf(stageOf({ tasks: [taskOf({ uid: 1, start: day(8), finish: day(12) })], baselines: [] }), 1).left
+    // Why: IMPS-2360 (CR-958): a baseline milestone at the default finish time stands on the right line of its day, the left line of day 9.
+    const xStart = planBandOf(stageOf({ tasks: [taskOf({ uid: 1, start: day(9), finish: day(12) })], baselines: [] }), 1).left
     const outline = onlyOutline(stage)
     expect(outline.box.height, BL_2_POINT_OR_SPAN).toBeCloseTo(band.height, 6)
     expect(outline.box.y, BL_2_Y).toBeCloseTo(band.top, 6)

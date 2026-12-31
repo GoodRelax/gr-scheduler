@@ -376,8 +376,8 @@ async function presentVersions({ relay }: Started, versions: Json): Promise<Fake
 }
 
 // Spec: AG-12, AM-36, AV-23, SCN-152, SCN-155, SCN-157
-describe('CR-905 AG-12 (7) / AV-23: readPageUrl tells why GRS Relay refused the last page for its version', () => {
-  it('SCN-152 / SCN-157: a page that needs a newer GRS Relay is closed with 4000 and the reason is relayAgentApiVersionTooOld', async () => {
+describe('CR-905 AG-12 (7) / AV-23: readPageUrl tells why GoodRelax Scheduler Relay refused the last page for its version', () => {
+  it('SCN-152 / SCN-157: a page that needs a newer GoodRelax Scheduler Relay is closed with 4000 and the reason is relayAgentApiVersionTooOld', async () => {
     const started = await startRelay()
     for (const versions of [{ minimumRelayAgentApiVersion: '9.0.0', recommendedRelayAgentApiVersion: '9.0.0' },
       { pageAgentApiVersion: '0.9.0', minimumRelayAgentApiVersion: '9.0.0', recommendedRelayAgentApiVersion: '9.0.0' }]) {
@@ -404,7 +404,7 @@ describe('CR-905 AG-12 (7) / AV-23: readPageUrl tells why GRS Relay refused the 
     expect((await readPageUrl(started.client))['connectionRefusalReason']).toBe('pageAgentApiVersionTooOld')
   })
 
-  it('a page GRS Relay takes after a refusal clears connectionRefusalReason', async () => {
+  it('a page GoodRelax Scheduler Relay takes after a refusal clears connectionRefusalReason', async () => {
     const started = await startRelay()
     const refused = await presentVersions(started, { pageAgentApiVersion: '0.9.0' })
     expect(await closeCodeOf(refused)).toBe(CLOSE_REFUSED_FOR_PAGE_VERSION)
@@ -444,8 +444,8 @@ describe('CR-905 AG-12 (7) / AV-23: readPageUrl tells why GRS Relay refused the 
 })
 
 // Spec: AG-12, AM-36, AV-23, SCN-154
-describe('CR-905 AG-12 (7) / AV-23 / SCN-154: GRS Relay hands its recommendations to the page and to the AI', () => {
-  it('a page that recommends a newer GRS Relay is taken; the admission and readPageUrl say isRelayUpdateRecommended', async () => {
+describe('CR-905 AG-12 (7) / AV-23 / SCN-154: GoodRelax Scheduler Relay hands its recommendations to the page and to the AI', () => {
+  it('a page that recommends a newer GoodRelax Scheduler Relay is taken; the admission and readPageUrl say isRelayUpdateRecommended', async () => {
     const started = await startRelay()
     const page = await presentVersions(started, { recommendedRelayAgentApiVersion: '9.0.0' })
     const answer = await waitUntilConnected(started.client, true)

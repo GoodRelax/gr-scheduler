@@ -76,7 +76,7 @@ const VERSION_FINGERPRINTS: readonly { readonly version: string; readonly finger
   { version: '2026-12-08T16:04:41Z', fingerprint: '8ebae8a2b85f41988b3e5c3b6f575128af2a5a41c331a311e713d93820b2307a' },
   // Why: CR-880 adds openPageInBrowser, which the relay answers, its answer type PageOpeningOutcome and the reason browserNotOpened.
   { version: '2026-12-12T00:05:18Z', fingerprint: 'aca8d49dc7d75696466e43c54cf6000341174c818aa8ed2bdcf011caed7bef09' },
-  // Why: CR-890 changes the handshake between GRS Relay and the page (relayPageAdmitted), not a listed call shape;
+  // Why: CR-890 changes the handshake between GoodRelax Scheduler Relay and the page (relayPageAdmitted), not a listed call shape;
   // a relay of the old version must refuse the new page with 4000 (QN-18) rather than leave IC-20 unpressed.
   { version: '2026-12-13T07:53:34Z', fingerprint: 'aca8d49dc7d75696466e43c54cf6000341174c818aa8ed2bdcf011caed7bef09' },
   // Why: CR-905 restarts at 1.0.0 (JDG-4698) with its renames, and wave 3 adds the version refusal keys (JDG-4717);
@@ -95,9 +95,9 @@ const VERSION_FINGERPRINTS: readonly { readonly version: string; readonly finger
   // Why: CR-945 and CR-946 add commands and two members (AM-39, AM-40), a minor change (10-versions.md section 1).
   // 4.1.0 is not released, so the pair holds the last call shapes of the CRs that share it.
   { version: '4.1.0', fingerprint: '80065f6142e08f496d48a82d6b306b44607974105a15ffac8894fc4a7728ed39' },
-  // Why: CR-950 adds an optional command value, CR-949 renames members and adds removesMissingReferences, and CR-954 adds
-  // a readTasks column. They share unreleased 4.2.0: a version moves only when main is published (10-versions.md section 1).
-  { version: '4.2.0', fingerprint: '9cc64b8d0f5b8f1f62afc4df14ae84260be3241a313a3b5ddb25802a1d390bdd' },
+  // Why: CR-950 adds an optional command value, CR-949 renames members and adds removesMissingReferences, CR-954 adds
+  // a readTasks column, and CR-958 adds the refusal reason zeroLengthTask. They share unreleased 4.2.0: a version moves only when main is published (10-versions.md section 1).
+  { version: '4.2.0', fingerprint: '233da22ef34b36c2862112d84a332275d40321c874e9a723807afcc7a333d6d1' },
 ]
 
 const NEWEST = VERSION_FINGERPRINTS[VERSION_FINGERPRINTS.length - 1]!

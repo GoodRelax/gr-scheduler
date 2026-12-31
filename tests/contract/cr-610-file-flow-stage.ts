@@ -319,6 +319,8 @@ export interface ShellStage {
   open(file: StandInFile | 'closed', how?: LimitationsHandling): Promise<void>
   drop(file: StandInFile, how?: LimitationsHandling): Promise<void>
   press(surface: string, entry: string | null, extra?: Record<string, unknown>): Promise<void>
+  // Why: DFC-4164 -- the pointer goes down now and comes up when the answer is called, whatever stands by then.
+  hold(surface: string, entry: string | null, extra?: Record<string, unknown>): Promise<() => Promise<void>>
   exportAs(format: string, destination: StandInFile | 'closed', how?: LimitationsHandling): Promise<void>
   answer(answer: 'proceed' | 'cancel'): Promise<void>
   key(input: KeyInput): Promise<void>
@@ -401,8 +403,8 @@ export async function shellStage(options: StageOptions = {}): Promise<ShellStage
     if (view === undefined) throw new Error('the surface was given no description')
     return view
   }
-  const press = async (surfaceName: string, entry: string | null, extra: Record<string, unknown> = {}): Promise<void> => {
-    part = {
+  const partOf = (surfaceName: string, entry: string | null, extra: Record<string, unknown>): ScreenPart =>
+    ({
       part: surfaceName,
       entry,
       format: null,
@@ -411,13 +413,25 @@ export async function shellStage(options: StageOptions = {}): Promise<ShellStage
       dividerPanel: null,
       notificationDismissKey: null,
       ...extra,
-    } as unknown as ScreenPart
+    }) as unknown as ScreenPart
+  const press = async (surfaceName: string, entry: string | null, extra: Record<string, unknown> = {}): Promise<void> => {
+    part = partOf(surfaceName, entry, extra)
     loop.receiveInput(pointerOf('down', 500, 300))
     frames()
     loop.receiveInput(pointerOf('up', 500, 300))
     frames()
     part = null
     await turn()
+  }
+  const hold = async (surfaceName: string, entry: string | null, extra: Record<string, unknown> = {}): Promise<() => Promise<void>> => {
+    part = partOf(surfaceName, entry, extra)
+    loop.receiveInput(pointerOf('down', 500, 300))
+    await turn()
+    part = null
+    return async () => {
+      loop.receiveInput(pointerOf('up', 500, 300))
+      await turn()
+    }
   }
   await turn()
   const acceptLimitations = async (surface: string, how: LimitationsHandling): Promise<void> => {
@@ -444,6 +458,7 @@ export async function shellStage(options: StageOptions = {}): Promise<ShellStage
       await acceptLimitations(IMPORT_LIMITATIONS(), how)
     },
     press,
+    hold,
     exportAs: async (format, destination, how = {}) => {
       browser.toSave.push(destination)
       await press(surfaceOfEntrance('IC-2'), 'IC-2')

@@ -101,15 +101,15 @@ function textOfTaskColumn(schedule: ScheduleData, task: Task, column: string, in
   const dateColumn = DATE_COLUMNS.Task.find((one) => one === column)
   if (dateColumn === undefined) return textOfValue(panelValueOf('Task', column, task))
   const stored = task[dateColumn]
-  return inTime !== null ? textOfDateTimeColumn(stored, sideOfTaskColumn(task, dateColumn), inTime) : textOfDateColumn(stored, sideOfTaskColumn(task, dateColumn))
+  return inTime !== null ? textOfDateTimeColumn(stored, sideOfTaskColumn(task, dateColumn), inTime) : textOfDateColumn(stored)
 }
 
 // Spec: PR-5
 /** @purity pure */
 function textOfActualLength(schedule: ScheduleData, task: Task, inTime: ReadInstantOnSide | null): string {
   if (inTime !== null) return actualLengthTextInTime(schedule, task)
-  const start = startColumnDayOf(task, task.actualStart)
-  const lastDay = actualLastDay(task)
+  const start = startColumnDayOf(task, task.actualStart, projectOf(schedule))
+  const lastDay = actualLastDay(task, projectOf(schedule))
   if (start === null || lastDay === null) return textOfValue(null)
   return textOfValue(actualLengthOf(workingCalendarOf(schedule), start, lastDay))
 }
