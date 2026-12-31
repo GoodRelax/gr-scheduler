@@ -64,7 +64,7 @@ import {
 import type { FrameValues, HandedImport, MergeChoices, ReopenApplied, ReopenPermission } from './frame-loop'
 import { EDITED_BY_SCREEN, HISTORY_LIMITS } from './document-write-gate'
 import { readInstantOfWrite, readSystemStandardTimeZone } from './clock-readers'
-import { mergeCandidateLineOf, tellKeptLongUrls } from './outcome-notifications-and-questions'
+import { mergeCandidateLineOf } from './outcome-notifications-and-questions'
 import { writePageLog } from './page-log'
 import {
   AGENT_DOCUMENT_HANDED,
@@ -303,12 +303,12 @@ export function answerOpenChoice(hands: DocumentFileFlowHands, openChoice: OpenC
 }
 
 // Why: RS-114 lists the exception days of a replace only, so they ride with the reading of the file.
-type ApplyingReading = OpenedReading & Partial<Pick<ReportedLines, 'exceptionDaysWithUnreadTimes'> & Pick<DecodedIntake, 'keptHyperlinkUrls'>>
+type ApplyingReading = OpenedReading & Partial<Pick<ReportedLines, 'exceptionDaysWithUnreadTimes'>>
 
 /** @purity pure */
 function applyingReadingOf(decoded: DecodedIntake): ApplyingReading {
-  const { isNewerFormat, removedLeaderLines, exceptionDaysWithUnreadTimes, keptHyperlinkUrls } = decoded
-  return { isNewerFormat, removedLeaderLines, exceptionDaysWithUnreadTimes, keptHyperlinkUrls }
+  const { isNewerFormat, removedLeaderLines, exceptionDaysWithUnreadTimes } = decoded
+  return { isNewerFormat, removedLeaderLines, exceptionDaysWithUnreadTimes }
 }
 
 // Spec: FR-076, T-220, NT-3, NT-1, IMPS-1134, IMPS-1135
@@ -459,7 +459,6 @@ export async function openDocumentIntoHold(
 
   const choice = await flow.askHowToOpen(current, incomingFileOf(readIn, incoming))
   if (choice === null) return false
-  tellKeptLongUrls(hands, newer.keptHyperlinkUrls, choice)
   const isDiscardConfirmed = choice === 'replace'
 
   const importing = {
@@ -930,7 +929,6 @@ function replacedByReading(road: ReopenRoad, store: FileStore, read: ReadForReop
   const waiting = heldBackNotificationsOf(hands)
   const tally = readingTallyOf(waiting.hands, false)
   tellDecodedIntake(tally.hands, read.intake)
-  tellKeptLongUrls(tally.hands, read.intake.keptHyperlinkUrls, 'replace')
   const telling = { raiseNotification: tally.hands.raiseNotification, insertValues: tally.insertValues }
   const converted = convertedForApplying(telling, read.incoming, { current: before, choice: 'replace', format: read.readIn.format })
   const importing = {

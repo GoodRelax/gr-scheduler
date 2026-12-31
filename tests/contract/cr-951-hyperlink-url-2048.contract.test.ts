@@ -124,8 +124,8 @@ function wbsFromAnotherTool(): string {
   return text.replace(urlOf(500), LONG_FROM_ANOTHER_TOOL)
 }
 
-// Spec: SCN-538, IMPS-2330, IMPS-2228, EX-60, RS-144
-describe('SCN-538 an MSPDI URL over 512 characters is kept in passthrough, told, and written back as it was', () => {
+// Spec: SCN-538, IMPS-2330, IMPS-2228, EX-60
+describe('SCN-538 an MSPDI URL over 512 characters is kept in passthrough, untold, and written back as it was', () => {
   it('reads the URL of 512 into the column, keeps the URL of 600 in passthrough with its title read, and writes the 600 back with no RS-143', () => {
     expect(LONG_FROM_ANOTHER_TOOL).toHaveLength(600)
     const read = documentFromMspdi(wbsFromAnotherTool(), here())
@@ -135,7 +135,6 @@ describe('SCN-538 an MSPDI URL over 512 characters is kept in passthrough, told,
     expect(byName(DESIGN)?.hyperlinkAddress).toBeUndefined()
     expect(byName(DESIGN)?.grs.passthrough?.['HyperlinkAddress']).toBe(LONG_FROM_ANOTHER_TOOL)
     expect(byName(DESIGN)?.hyperlink).toBe(DESIGN_TITLE)
-    expect(read.keptHyperlinkUrls).toBe(1)
     const written = mspdiFromDocument(read.document, '2026-12-30T11:00:00')
     expect(written.text).toContain(`<HyperlinkAddress>${LONG_FROM_ANOTHER_TOOL}</HyperlinkAddress>`)
     expect(written.urlsLeftOut).toEqual([])
@@ -166,19 +165,22 @@ describe('SCN-538 an MSPDI URL over 512 characters is kept in passthrough, told,
   })
 
   it.each([
-    ['a replace', 'IC-71', [1]],
-    ['a merge', 'IC-72', [1]],
-    ['an overlay, which copies the planned columns alone and keeps no URL', 'IC-73', []],
-  ] as const)('tells RS-144 on the Import Report Dialog after %s', async (_way, entry, counts) => {
-    const built = await shellStage()
-    await built.open(built.file('wbs.xml', new TextEncoder().encode(wbsFromAnotherTool())))
-    await built.press(OPEN_CHOOSER(), entry)
-    if (built.last().confirmation !== null) await built.answer('proceed')
-    if ((built.last().openModal as { readonly surface?: string } | null)?.surface === 'Difference Review Dialog') await built.press('Difference Review Dialog', 'IC-95')
-    const modal = built.last().openModal as { readonly surface?: string; readonly reportLines?: readonly { readonly reason: string; readonly count: number | null }[] } | null
-    const rows = modal?.surface === partName('U-62') ? modal.reportLines ?? [] : []
-    expect(rows.filter((one) => one.reason === 'RS-144').map((one) => one.count)).toEqual(counts)
-    expect(built.last().notifications.flatMap((one) => one.raisedNotifications).map((one) => one.reason)).not.toContain('RS-144')
+    ['a replace', 'IC-71'],
+    ['a merge', 'IC-72'],
+    ['an overlay', 'IC-73'],
+  ] as const)('tells nothing more after %s than the same file with a URL of 500 would', async (_way, entry) => {
+    const toldAfter = async (text: string) => {
+      const built = await shellStage()
+      await built.open(built.file('wbs.xml', new TextEncoder().encode(text)))
+      await built.press(OPEN_CHOOSER(), entry)
+      if (built.last().confirmation !== null) await built.answer('proceed')
+      if ((built.last().openModal as { readonly surface?: string } | null)?.surface === 'Difference Review Dialog') await built.press('Difference Review Dialog', 'IC-95')
+      const modal = built.last().openModal as { readonly surface?: string; readonly reportLines?: readonly { readonly reason: string; readonly count: number | null }[] } | null
+      const rows = modal?.surface === partName('U-62') ? modal.reportLines ?? [] : []
+      return { rows, raised: built.last().notifications.flatMap((one) => one.raisedNotifications).map((one) => one.reason) }
+    }
+    const kept = await toldAfter(wbsFromAnotherTool())
+    expect(kept).toEqual(await toldAfter(wbsFromAnotherTool().replace(LONG_FROM_ANOTHER_TOOL, urlOf(500))))
   })
 })
 
@@ -215,6 +217,6 @@ describe('SCN-539 a long URL the export left out stays when the same file is mer
     expect(byName(DESIGN)?.finish).not.toBe(first.finish)
     expect(byName(TEST)?.finish).not.toBe(first.finish)
     const told = built.last().notifications.flatMap((one) => one.raisedNotifications).map((one) => one.reason)
-    expect(told.filter((reason) => reason === 'RS-143' || reason === 'RS-144')).toEqual([])
+    expect(told).not.toContain('RS-143')
   })
 })

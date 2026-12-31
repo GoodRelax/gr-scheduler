@@ -2013,7 +2013,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `overwriteQuestionAskersOf` | file only | function | `src/framework/single-html-shell/outcome-notifications-and-questions.ts#overwriteQuestionAskersOf` | -- | function overwriteQuestionAskersOf(hands: Pick<DocumentFileFlowHands, 'sendFromFlow'>) |
 | `PAGE_VERSION_QUESTION_ASKED` | file only | const | `src/framework/single-html-shell/outcome-notifications-and-questions.ts#PAGE_VERSION_QUESTION_ASKED` | -- | const PAGE_VERSION_QUESTION_ASKED: SessionEvent = |
 | `RELAY_VERSION_QUESTION_ASKED` | file only | const | `src/framework/single-html-shell/outcome-notifications-and-questions.ts#RELAY_VERSION_QUESTION_ASKED` | -- | const RELAY_VERSION_QUESTION_ASKED: SessionEvent = |
-| `tellKeptLongUrls` | file only | function | `src/framework/single-html-shell/outcome-notifications-and-questions.ts#tellKeptLongUrls` | -- | function tellKeptLongUrls(hands: Pick<DocumentFileFlowHands, 'raiseNotification'>, count: number \| undefined, choice: OpenChoice): void |
 | `logAgentChangeTakenBack` | file only | function | `src/framework/single-html-shell/page-log.ts#logAgentChangeTakenBack` | -- | function logAgentChangeTakenBack(history: HeldDocument['history']): void |
 | `PageLogLevel` | file only | type | `src/framework/single-html-shell/page-log.ts#PageLogLevel` | -- | type PageLogLevel = 'error' \| 'warn' \| 'info' |
 | `writePageLog` | file only | function | `src/framework/single-html-shell/page-log.ts#writePageLog` | -- | function writePageLog(level: PageLogLevel, text: string, cause?: unknown): void |
@@ -3624,4 +3623,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1554 name(s) leave through a public entry (1003 of them published by table T-064), 1745 more are exported by a file and not by its entry.
+Totals: 1554 name(s) leave through a public entry (1003 of them published by table T-064), 1744 more are exported by a file and not by its entry.

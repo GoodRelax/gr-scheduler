@@ -60,8 +60,6 @@ export type MspdiDecoding =
       readonly shortenedSlopeTasks: number
       // Spec: RS-114
       readonly exceptionDaysWithUnreadTimes: readonly ExceptionDayWithUnreadTimes[]
-      // Spec: IMPS-2330, RS-144
-      readonly keptHyperlinkUrls: number
     }
   | {
       readonly ok: false
@@ -375,10 +373,6 @@ export function documentFromMspdi(text: string, current: Document): MspdiDecodin
     duplicateLeaves: duplicateLeafCount(root),
     shortenedSlopeTasks,
     exceptionDaysWithUnreadTimes: exceptionDaysWithUnreadTimes(withExceptionDatesAsRead(scheduleData)),
-    keptHyperlinkUrls: (scheduleData.tasks ?? []).filter(/** @purity pure */ (task) => {
-      const kept = task.grs.passthrough?.['HyperlinkAddress']
-      return typeof kept === 'string' && isOverMsProjectUrlLimit(kept)
-    }).length,
     document: mspdiDocumentOf(current, scheduleData),
   }
 }

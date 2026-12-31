@@ -13,13 +13,11 @@ import {
 import type { ChosenWriteDestination, DocumentFileFaultReason } from '../../adapter/file-gateway/file-gateway'
 import type { RasterFaultReason } from '../../adapter/image-exporter/image-exporter'
 import type { IconId } from '../../adapter/screen-renderer/screen-renderer'
-import type { importDocument, OpenChoice } from '../../use-case/import-document/import-document'
+import type { importDocument } from '../../use-case/import-document/import-document'
 import type { DocumentFileFlowHands } from './document-file-flow'
 import type { MergeCandidateLine } from './frame-loop'
 
 export const BROWSER_STORAGE_REFUSED_REASON: NotificationReason = 'RS-92'
-
-const KEPT_LONG_URLS_REASON: NotificationReason = 'RS-144'
 
 export const GRS_RESET_ENTRY: IconId = 'IC-139'
 
@@ -119,11 +117,4 @@ export function overwriteQuestionAskersOf(hands: Pick<DocumentFileFlowHands, 'se
   }
 
   return { askToWriteOverDestination, askToWriteOverOtherFile, askToWriteOverChangedFile, answerOverwriteQuestion }
-}
-
-// Spec: IMPS-2330, RS-144
-// Provisional: OPQ-95
-/** @purity non-pure */
-export function tellKeptLongUrls(hands: Pick<DocumentFileFlowHands, 'raiseNotification'>, count: number | undefined, choice: OpenChoice): void {
-  if (choice !== 'baseline' && count !== undefined && count > 0) hands.raiseNotification(KEPT_LONG_URLS_REASON, count)
 }

@@ -625,7 +625,6 @@ async function exportHeldDocumentToFile(
 }
 
 // Spec: EX-3, EX-6, EX-18, EX-20, EX-60, RS-77, RS-15, RS-108, RS-143
-// Provisional: OPQ-95
 /** @purity non-pure */
 function tellMspdiWritten(hands: Pick<DocumentFileFlowHands, 'raiseNotification'>, written: Document, exported: ExportedText | null): void {
   if (holdsWorkValues(written)) hands.raiseNotification(WORK_NOT_REWRITTEN_REASON, null)
