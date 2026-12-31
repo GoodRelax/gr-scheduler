@@ -97,7 +97,6 @@ InputCommandTranslator | InputAction
 InputCommandTranslator | InputContext
 InputCommandTranslator | InputModifiers
 InputCommandTranslator | InputWatcher
-InputCommandTranslator | NOT_STORED_ZOOM_STEP
 InputCommandTranslator | PointerButton
 InputCommandTranslator | PointerInput
 InputCommandTranslator | PointerPress

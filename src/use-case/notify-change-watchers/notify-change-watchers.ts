@@ -6,18 +6,13 @@
 
 import {
   changeNoticeFor,
-  type ChangeNotice,
+  type ChangeWatcher,
+  type ChangeWatchers,
   type ConfirmedChange,
-  type WatcherMark,
 } from './change-notice'
 
-export type { ChangeNotice, ConfirmedChange, WatcherDelivery, WatcherMark } from './change-notice'
-
-export interface ChangeWatcher {
-  readonly watcher: string
-  readonly since: WatcherMark
-  deliver(notice: ChangeNotice): void
-}
+export { emptyChangeWatchers } from './change-notice'
+export type { ChangeNotice, ChangeWatcher, ChangeWatchers, ConfirmedChange, WatcherDelivery, WatcherMark } from './change-notice'
 
 export interface DeliveryFailure {
   readonly watcher: string
@@ -27,23 +22,6 @@ export interface DeliveryFailure {
 export interface NotifyOutcome {
   readonly notified: readonly string[]
   readonly failures: readonly DeliveryFailure[]
-}
-
-interface Registration {
-  readonly subscription: ChangeWatcher
-  readonly mark: WatcherMark
-}
-
-// Why: the shell holds these (CR-530 decision 6); the delivery window sits beside them, not in a
-// flag parameter of its own, which would let a subscriber fake this window's edge (uf-24-25).
-export interface ChangeWatchers {
-  readonly byWatcher: Map<string, Registration>
-  isDelivering: boolean
-}
-
-/** @purity pure */
-export function emptyChangeWatchers(): ChangeWatchers {
-  return { byWatcher: new Map<string, Registration>(), isDelivering: false }
 }
 
 // Spec: AG-6, AM-17, ED-2, LM-16
