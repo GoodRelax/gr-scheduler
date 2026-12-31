@@ -336,7 +336,7 @@ function progressDateRefusals(placement: ProgressStatusPlacement, task: Task): r
   }
   const needed: readonly ProgressDate[] = DATES_OF_STATUS[placement.progressStatus]
   for (const label of PROGRESS_DATES.filter((one) => !needed.includes(one) && placement[one] !== undefined)) {
-    faults.push(reject('CM-13', 'IV-14', `${label} is given, but ${placement.progressStatus} holds no ${label} (table T-019)`))
+    faults.push(reject('CM-13', 'IV-14', `${label} is given, but ${placement.progressStatus} holds no ${label}`))
   }
   return faults
 }

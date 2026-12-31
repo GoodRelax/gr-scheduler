@@ -253,13 +253,17 @@ export function agentRefusal(
 }
 
 // Spec: AV-3, S-638, RS-91, RS-64, FR-360, IMPS-1012
-// Why: too old adds the oldest readable version and the converter's place; too new adds the newest known one.
+// Why: too old adds the oldest readable version and the converter's place; too new adds the newest known one; the others list the faults.
 /** @purity pure */
 export function withVersionValues(refusal: Refusal, faults: readonly DocumentCodec.JsonFault[], wiring: Pick<AgentApiWiring, 'converterUrl' | 'schemaVersion'>): Refusal {
   const oldest = DocumentCodec.oldestReadableGrsJsonVersionOf(wiring.schemaVersion)
-  const documentFaults = faults.map((one) => ({ jsonPointer: one.at, reason: refusal.reason, message: one.what }))
   if (refusal.reason === 'grsJsonVersionTooOld') return { ...refusal, ...(oldest === null ? {} : { oldestReadableGrsJsonVersion: oldest }), ...(wiring.converterUrl === undefined ? {} : { converterUrl: wiring.converterUrl }) }
-  return refusal.reason === 'grsJsonVersionTooNew' ? { ...refusal, newestKnownGrsJsonVersion: wiring.schemaVersion, ...(documentFaults.length === 0 ? {} : { documentFaults }) } : refusal
+  const documentFaults = faults.map((one) => ({ jsonPointer: one.at, reason: refusal.reason, message: one.what }))
+  return {
+    ...refusal,
+    ...(refusal.reason === 'grsJsonVersionTooNew' ? { newestKnownGrsJsonVersion: wiring.schemaVersion } : {}),
+    ...(documentFaults.length === 0 ? {} : { documentFaults }),
+  }
 }
 
 /** @purity pure */
@@ -344,7 +348,7 @@ export function handedDocument(
       isNewerFormat,
     }
   }
-  const faults = read.faults.map((one) => `${one.at} ${one.what}`).join('; ') || `grsJsonVersion has a greater major than ${greatestKnownSchemaVersion}, the newest version this GRS knows`
+  const faults = read.faults.map((one) => `${one.at} ${one.what}`).join('; ') || `grsJsonVersion is newer than ${greatestKnownSchemaVersion}, the newest version this GRS knows`
   const what = `the codec refused it (${REASON_OF_CODEC_REFUSAL[read.reason]}): ${faults}`
   return { ok: false, reason: REASON_OF_CODEC_REFUSAL[read.reason], what, faults: read.faults }
 }

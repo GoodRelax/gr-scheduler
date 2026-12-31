@@ -129,6 +129,124 @@ describe('validateDocument on a file (FR-389)', () => {
 })
 
 // Spec: IMPS-2170, IMPS-2171, IMPS-2172, IMPS-2173, IMPS-2174, IMPS-2178
+// Spec: SCN-506, IMPS-2163, IMPS-2166, IMPS-2168, IMPS-2169, IMPS-2177
+describe('validateDocument on a file with a state conflict (FR-389)', () => {
+  const TESTED = '\u8a66\u9a13'
+  const ACTUAL_KEYS = ['actualStart', 'actualStop', 'isSuspended', 'plannedResume', 'actualFinish']
+  const FINISH_ALONE: Loose = { actualFinish: '2027-05-14T17:00:00' }
+  const SUSPENDED_ALONE: Loose = { isSuspended: true }
+  const SUSPENDED_FALSE: Loose = { actualStart: '2027-05-10T08:00:00', actualStop: '2027-05-14T17:00:00', isSuspended: false }
+
+  /** @purity pure */
+  function withActualKeys(keys: ReadonlyMap<number, Loose>, extra: Loose = {}): string {
+    return withTasks((tasks) => tasks.map((task) => {
+      const held = keys.get(task.uid)
+      if (held === undefined) return task
+      const bare = Object.fromEntries(Object.entries(task).filter(([key]) => !ACTUAL_KEYS.includes(key)))
+      return { ...bare, name: TESTED, ...held, ...extra } as unknown as Task
+    }))
+  }
+
+  /** @purity non-pure */
+  async function checksOf(text: string, ...args: readonly string[]): Promise<readonly Loose[]> {
+    const cli = cliOver({ [PLAN]: text })
+    expect(await cli.run('validateDocument', PLAN, ...args)).toBe(0)
+    expect(cli.answer()).not.toHaveProperty('refusal')
+    expect(cli.files.get(PLAN)).toBe(text)
+    return cli.answer()['checks'] as readonly Loose[]
+  }
+
+  const checkOf = (checks: readonly Loose[], checkKind: string) => checks.find((check) => check['checkKind'] === checkKind)
+
+  it('SCN-506 counts an actualFinish without actualStart and does not refuse the file', async () => {
+    const checks = await checksOf(withActualKeys(new Map([[TASK_UID, FINISH_ALONE]])))
+    expect(checks).toHaveLength(7)
+    expect(checkOf(checks, 'schemaViolation')).toMatchObject({ hasRun: true, problemCount: 0 })
+    expect(checkOf(checks, 'documentInvalid')).toMatchObject({ hasRun: true, problemCount: 1, problemTaskUids: [TASK_UID] })
+    expect(checkOf(checks, 'actualFinishWithoutActualStart')?.['problemTaskUids']).toContain(TASK_UID)
+  })
+
+  it('IMPS-2166: the dependency check runs on the sound file and not once documentInvalid is above 0', async () => {
+    const sound = await checksOf(SAMPLE)
+    expect(checkOf(sound, 'documentInvalid')).toMatchObject({ problemCount: 0 })
+    expect(checkOf(sound, 'plannedStartBeforePredecessorFinish')).toMatchObject({ hasRun: true })
+    const checks = await checksOf(withActualKeys(new Map([[TASK_UID, FINISH_ALONE]])))
+    expect(checkOf(checks, 'plannedStartBeforePredecessorFinish')).toMatchObject({ hasRun: false, problemCount: null, problemTaskUids: [] })
+  })
+
+  it('IMPS-2177: two unmatched tasks count as 2', async () => {
+    const checks = await checksOf(withActualKeys(new Map([[TASK_UID, FINISH_ALONE], [LINKED_UID, SUSPENDED_ALONE]])))
+    const invalid = checkOf(checks, 'documentInvalid')
+    expect(invalid).toMatchObject({ hasRun: true, problemCount: 2 })
+    expect([...invalid?.['problemTaskUids'] as number[]].sort((left, right) => left - right)).toEqual([TASK_UID, LINKED_UID])
+  })
+
+  it('IMPS-2177: a task with isSuspended and no actualStart counts', async () => {
+    const checks = await checksOf(withActualKeys(new Map([[TASK_UID, SUSPENDED_ALONE]])))
+    expect(checkOf(checks, 'schemaViolation')).toMatchObject({ problemCount: 0 })
+    expect(checkOf(checks, 'documentInvalid')).toMatchObject({ problemCount: 1, problemTaskUids: [TASK_UID] })
+  })
+
+  it('IMPS-2168: with an unknown key beside the state conflict only the schema places are counted', async () => {
+    const [schema, ...others] = await checksOf(withActualKeys(new Map([[TASK_UID, FINISH_ALONE]]), { noSuchKey: 1 }))
+    expect(schema).toMatchObject({ checkKind: 'schemaViolation', hasRun: true, problemCount: 1, problemTaskUids: [] })
+    expect(others).toHaveLength(6)
+    for (const check of others) expect(check).toMatchObject({ hasRun: false, problemCount: null, problemTaskUids: [] })
+  })
+
+  // Spec: IMPS-2163, IMPS-2168
+  it.each([
+    { faults: 'a text uid', count: 1, broken: [{ uid: String(TASK_UID) }] },
+    { faults: 'a text uid and an unknown key', count: 2, broken: [{ uid: String(TASK_UID) }, { noSuchKey: 1 }] },
+  ])('IMPS-2163: $faults in other tasks beside a state conflict is a schemaViolation of $count', async ({ count, broken }) => {
+    const conflicted = JSON.parse(withActualKeys(new Map([[LINKED_UID, FINISH_ALONE]]))) as Document
+    const tasks = conflicted.scheduleData.tasks ?? []
+    const places = [TASK_UID, tasks.find((task) => task.uid !== TASK_UID && task.uid !== LINKED_UID)?.uid]
+    const text = JSON.stringify({ ...conflicted, scheduleData: {
+      ...conflicted.scheduleData,
+      tasks: tasks.map((task) => ({ ...task, ...broken[places.indexOf(task.uid)] })),
+    } })
+    const [schema, ...others] = await checksOf(text)
+    expect(schema).toMatchObject({ checkKind: 'schemaViolation', hasRun: true, problemCount: count, problemTaskUids: [] })
+    expect(others).toHaveLength(6)
+    for (const check of others) expect(check).toMatchObject({ hasRun: false, problemCount: null, problemTaskUids: [] })
+  })
+
+  // Spec: SCN-525, IMPS-388, IMPS-2163, IMPS-2166, IMPS-2168, IMPS-2177
+  it('IMPS-2177: a task with isSuspended false is a state conflict, not a schema fault, and the other checks run', async () => {
+    const checks = await checksOf(withActualKeys(new Map([[TASK_UID, SUSPENDED_FALSE]])))
+    expect(checks).toHaveLength(7)
+    expect(checkOf(checks, 'schemaViolation')).toMatchObject({ hasRun: true, problemCount: 0 })
+    expect(checkOf(checks, 'documentInvalid')).toMatchObject({ hasRun: true, problemCount: 1, problemTaskUids: [TASK_UID] })
+    expect(checkOf(checks, 'plannedStartBeforePredecessorFinish')).toMatchObject({ hasRun: false, problemCount: null })
+    const others = checks.filter((check) => check['checkKind'] !== 'plannedStartBeforePredecessorFinish')
+    for (const check of others) expect(check).toMatchObject({ hasRun: true })
+  })
+
+  // Spec: IMPS-388, IMPS-2163, IMPS-2168
+  it('IMPS-2163: a text uid beside a task with isSuspended false is a schemaViolation of 1 and no other check runs', async () => {
+    const conflicted = JSON.parse(withActualKeys(new Map([[LINKED_UID, SUSPENDED_FALSE]]))) as Document
+    const tasks = (conflicted.scheduleData.tasks ?? []).map((task) => task.uid === TASK_UID ? { ...task, uid: String(TASK_UID) } : task)
+    const [schema, ...others] = await checksOf(JSON.stringify({ ...conflicted, scheduleData: { ...conflicted.scheduleData, tasks } }))
+    expect(schema).toMatchObject({ checkKind: 'schemaViolation', hasRun: true, problemCount: 1, problemTaskUids: [] })
+    expect(others).toHaveLength(6)
+    for (const check of others) expect(check).toMatchObject({ hasRun: false, problemCount: null, problemTaskUids: [] })
+  })
+
+  // Spec: IMPS-388, IMPS-2177
+  it('IMPS-2177: a task with isSuspended false and an actualFinish without actualStart counts once', async () => {
+    const both: Loose = { ...FINISH_ALONE, isSuspended: false }
+    const checks = await checksOf(withActualKeys(new Map([[TASK_UID, both]])))
+    expect(checkOf(checks, 'schemaViolation')).toMatchObject({ hasRun: true, problemCount: 0 })
+    expect(checkOf(checks, 'documentInvalid')).toMatchObject({ hasRun: true, problemCount: 1, problemTaskUids: [TASK_UID] })
+  })
+
+  it('IMPS-2169: checkKinds narrows the answer for a file with a state conflict', async () => {
+    const checks = await checksOf(withActualKeys(new Map([[TASK_UID, FINISH_ALONE]])), '--checkKinds', 'documentInvalid')
+    expect(checks).toEqual([{ checkKind: 'documentInvalid', hasRun: true, problemCount: 1, problemTaskUids: [TASK_UID] }])
+  })
+})
+
 describe('readDocumentDifferences compares two files (FR-390)', () => {
   it('finds nothing between a file and the same file in another key order and layout', async () => {
     const { scheduleData, ...rest } = JSON.parse(SAMPLE) as Document

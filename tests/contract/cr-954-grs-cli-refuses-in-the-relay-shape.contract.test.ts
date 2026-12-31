@@ -1,4 +1,4 @@
-// File: cr-954-grs-cli-refuses-in-the-relay-shape.contract.test: CR-954: SCN-480 and 483, every refusal of GRS CLI has the shape of GRS Relay.
+// File: cr-954-grs-cli-refuses-in-the-relay-shape.contract.test: CR-954: SCN-480, 483 and 509, every refusal of GRS CLI has the shape of GRS Relay.
 
 import { chmodSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -13,6 +13,8 @@ import {
 afterEach(removeFolders)
 
 const SECRET = 'planted-secret-task-name'
+// Why: every specification ID and table number has this shape; UTF-8 has it too and names an encoding, not a row.
+const SPEC_ID = /\b(?!UTF-)[A-Z]{1,4}-\d+\b/
 const SHIFT_JIS_NAME = Buffer.from([0x8c, 0x9f, 0x8f, 0xd8])
 const STAMP = documentOf()['documentStamp']
 const [MAJOR, MINOR, PATCH] = CURRENT_VERSION.split('.').map(Number) as [number, number, number]
@@ -30,6 +32,9 @@ const NEWER_MAJOR = textOf(planOf({ grsJsonVersion: `${MAJOR + 1}.0.0` }))
 const NEWER_MINOR = textOf(planOf({ grsJsonVersion: `${MAJOR}.${MINOR + 1}.${PATCH}` }))
 const NEWER_PATCH = textOf(planOf({ grsJsonVersion: `${MAJOR}.${MINOR}.${PATCH + 1}` }))
 const NO_SUCH_DATE = textOf(planOf({}, { start: '2027-02-30T08:00:00' }))
+const FINISH_ALONE = { actualFinish: '2027-05-14T17:00:00' }
+const CONFLICTED = textOf(planOf({}, FINISH_ALONE))
+const NEWER_CONFLICTED = textOf(planOf({ grsJsonVersion: `${MAJOR}.${MINOR + 1}.${PATCH}` }, FINISH_ALONE))
 
 /** @purity pure */
 function withoutStatusDate(): Loose {
@@ -167,7 +172,9 @@ function expectRefused(ran: Ran, member: string, refusedBy: string, reason: stri
   expect(answerOf(ran)).toMatchObject({ isAccepted: false })
   expect(refusal).toMatchObject({ refusedBy, member, reason })
   expect(refusal['message']).toEqual(expect.any(String))
-  expect(refusal['message']).not.toMatch(/\b(AG|AM|AV|FR|IMPS)-\d/)
+  expect(refusal['message']).not.toMatch(SPEC_ID)
+  expect(ran.stderr).not.toMatch(SPEC_ID)
+  for (const fault of (refusal['documentFaults'] ?? []) as Loose[]) expect(fault['message']).not.toMatch(SPEC_ID)
   expect(ran.stdout).not.toContain(SECRET)
   return refusal
 }
@@ -254,6 +261,11 @@ describe('GRS CLI refuses in the shape of GRS Relay (FR-399)', () => {
     { state: 'the schedule is missing', files: {}, refusedBy: 'page', reason: 'openedFileUnreadable' },
     { state: 'the schedule is empty', files: { [PLAN]: '' }, refusedBy: 'page', reason: 'openedFileUnreadable' },
     { state: 'the schedule has a key outside the schema', files: { [PLAN]: UNKNOWN_KEY }, refusedBy: 'page', reason: 'schemaViolation' },
+    { state: 'a task has actualFinish without actualStart', files: { [PLAN]: CONFLICTED }, refusedBy: 'page', reason: 'documentInvalid' },
+    {
+      state: 'only the minor version is one newer and a task has actualFinish without actualStart', files: { [PLAN]: NEWER_CONFLICTED },
+      refusedBy: 'page', reason: 'grsJsonVersionTooNew',
+    },
     { state: 'the major version is one newer', files: { [PLAN]: NEWER_MAJOR }, refusedBy: 'page', reason: 'grsJsonVersionTooNew' },
     { state: 'only the minor version is one newer', files: { [PLAN]: NEWER_MINOR }, refusedBy: 'page', reason: 'grsJsonVersionTooNew' },
     { state: 'the schedule is read-only', files: { [PLAN]: CURRENT }, mode: 0o444, refusedBy: 'relay', reason: 'saveFolderUnavailable' },
@@ -261,6 +273,29 @@ describe('GRS CLI refuses in the shape of GRS Relay (FR-399)', () => {
     const folder = makeFolder(files as Record<string, string>)
     if (mode !== undefined) chmodSync(join(folder, PLAN), mode)
     expectRefused(await runCli(folder, applyOf()), 'applyCommands', refusedBy, reason, 1)
+  })
+
+  // Spec: SCN-480, IMPS-2269
+  it('IMPS-2269 every documentFaults reason of a same-version state conflict is documentInvalid, with no schedule text', async () => {
+    const ran = await runCli(makeFolder({ [PLAN]: CONFLICTED }), applyOf())
+    const faults = expectRefused(ran, 'applyCommands', 'page', 'documentInvalid', 1)['documentFaults'] as Loose[]
+    expect(faults).not.toEqual([])
+    for (const fault of faults) expect(fault['reason']).toBe('documentInvalid')
+    for (const name of [SECRET, JOINT_TEST, UNIT_TEST]) expect(ran.stdout).not.toContain(name)
+  })
+
+  // Spec: IMPS-2269, IMPS-388
+  it.each([
+    { fault: 'a text uid in another task', tasks: [taskOf(1, SECRET, { uid: '1' }), taskOf(2, JOINT_TEST, FINISH_ALONE)] },
+    { fault: 'an unknown key in another task', tasks: [taskOf(1, SECRET, { noSuchKey: 1 }), taskOf(2, JOINT_TEST, FINISH_ALONE)] },
+    { fault: 'a text uid in a later task', tasks: [taskOf(1, SECRET, FINISH_ALONE), taskOf(2, JOINT_TEST, { uid: '2' })] },
+  ])('IMPS-2269 actualFinish without actualStart beside $fault of the current version is documentInvalid', async ({ tasks }) => {
+    for (const args of [['readTasks', PLAN], applyOf()]) {
+      const folder = makeFolder({ [PLAN]: textOf(documentOf(tasks)) })
+      const before = folderOf(folder)
+      expectRefused(await runCli(folder, args), args[0]!, 'page', 'documentInvalid', 1)
+      expect(folderOf(folder)).toEqual(before)
+    }
   })
 
   it.each([
@@ -285,6 +320,65 @@ describe('GRS CLI refuses in the shape of GRS Relay (FR-399)', () => {
     expect(answerOf(ran)).not.toHaveProperty('refusal')
     expect(ran.stdout).toMatch(/"problemCount":\s*[1-9]/)
     expect(ran.stdout).not.toContain(SECRET)
+    expect(folderOf(folder)).toEqual(before)
+  })
+})
+
+describe('GRS CLI answers in JSON when a read tool cannot answer (FR-399)', () => {
+  /** @purity pure */
+  function neverWorking(): string {
+    const plan = documentOf()
+    for (const calendar of plan['scheduleData'].calendars as Loose[]) {
+      calendar['weekDays'] = (calendar['weekDays'] as Loose[]).map((day) => ({ ...day, dayWorking: false }))
+    }
+    return textOf(plan)
+  }
+
+  /** @purity pure */
+  function expectNoWorkingDayFault(refusal: Loose): void {
+    const faults = refusal['documentFaults'] as Loose[]
+    expect(faults.filter((fault) => fault['reason'] === 'calendarWithoutWorkingDay')).toHaveLength(1)
+  }
+
+  // Spec: SCN-509, IMPS-2269
+  it.each<{ call: string; member: string; args: (stamp: Loose) => string[] }>([
+    { call: 'readDelayDiagnosis', member: 'readDelayDiagnosis', args: () => ['readDelayDiagnosis', PLAN] },
+    ...['delayDiagnosisReport', 'fixProposals', 'fixLog'].map((table) => ({
+      call: `readTableRows of ${table}`,
+      member: 'readTableRows',
+      /** @purity pure */
+      args: () => ['readTableRows', PLAN, '--table', table],
+    })),
+    { call: 'applyFixProposals with the current stamp', member: 'applyFixProposals', args: (stamp) => fixOf('[]', stamp) },
+  ])('SCN-509 $call on a plan with no working day is refused as documentInvalid with exit code 1', async ({ member, args }) => {
+    const folder = makeFolder({ [PLAN]: neverWorking() })
+    const before = folderOf(folder)
+    const stamp = await stampOfFile(folder)
+    expectNoWorkingDayFault(expectRefused(await runCli(folder, args(stamp)), member, 'page', 'documentInvalid', 1))
+    expect(folderOf(folder)).toEqual(before)
+  })
+
+  // Spec: IMPS-2241, IMPS-2269
+  it('IMPS-2241 applyFixProposals --dryRun on a plan with no working day answers the refusal as outcome and writes nothing', async () => {
+    const folder = makeFolder({ [PLAN]: neverWorking() })
+    const before = folderOf(folder)
+    const ran = await runCli(folder, ['applyFixProposals', PLAN, '--fixProposalKeys', '[]', '--dryRun'])
+    expect(ran.code, `${ran.stdout}\n${ran.stderr}`).toBe(1)
+    const outcome = answerOf(ran)['outcome'] as Loose
+    expect(outcome).toMatchObject({
+      isAccepted: false, refusal: { refusedBy: 'page', member: 'applyFixProposals', reason: 'documentInvalid' },
+    })
+    expectNoWorkingDayFault(outcome['refusal'] as Loose)
+    expect(folderOf(folder)).toEqual(before)
+  })
+
+  // Spec: IMPS-2269
+  it.each(['readTasks', 'validateDocument'])('IMPS-2269 %s still answers a plan with no working day', async (member) => {
+    const folder = makeFolder({ [PLAN]: neverWorking() })
+    const before = folderOf(folder)
+    const ran = await runCli(folder, [member, PLAN])
+    expect(ran.code, `${ran.stdout}\n${ran.stderr}`).toBe(0)
+    expect(answerOf(ran)).toMatchObject({ isAccepted: true })
     expect(folderOf(folder)).toEqual(before)
   })
 })

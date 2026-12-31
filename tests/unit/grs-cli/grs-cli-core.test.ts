@@ -1270,7 +1270,9 @@ describe('exports',
       { args: ['exportJson', PLAN, '--fileName', PLAN, '--canOverwrite'], message: 'fileName must not name the file being read' },
       { args: ['exportJson', PLAN, '--fileName', '../x.json'], message: 'fileName must not hold an empty part, "." or ".."' },
       { args: ['exportJson', PLAN, '--fileName', 'plan.json:stream.json'], message: expect.stringContaining('relative to the current directory') },
-      { args: ['exportJson', PLAN, '--fileName', '/x.json'], message: expect.stringContaining('relative to the current directory') },
+      { args: ['exportJson', PLAN, '--fileName', 'a\u0001b.json'], message: expect.any(String) },
+      { args: ['exportJson', PLAN, '--fileName', 'a\u202Eb.json'], message: expect.any(String) },
+      { args: ['exportJson', PLAN, '--fileName', 'reports/a:b.json'], message: expect.any(String) },
       { args: ['exportJson', PLAN, '--fileName', 'nul.json'], message: 'fileName must not name the device "nul.json"' },
       { args: ['exportJson', PLAN, '--fileName', ''], message: 'fileName must be a non-empty string' },
     ])('refuses export name $args.3 and preserves every file',
@@ -1285,6 +1287,18 @@ describe('exports',
         })
         expect(cli.writes).toEqual([])
         expect(cli.files).toEqual(before)
+      },
+    )
+
+    it('IMPS-2255: accepts a full path as fileName',
+      /** @purity non-pure */
+      async () => {
+        const cli = fixture()
+        const fileName = '/reports/out.json'
+        expect(await cli.run(['exportJson', PLAN, '--fileName', fileName])).toBe(0)
+        expect(JSON.parse(cli.stdout.join('\n'))).toMatchObject({ isAccepted: true })
+        expect(cli.writes).toEqual([fileName])
+        expect(decodedScheduleOf(cli.files.get(fileName)).grsJsonVersion).toBe(VERSION)
       },
     )
 

@@ -13,7 +13,7 @@ import {
   type AgentSnapshot,
 } from '../../src/adapter/agent-api-endpoint/agent-api-endpoint'
 import type { CheckKind, Refusal } from '../../src/adapter/agent-api-endpoint/agent-api-members'
-import { checksOfUnreadFile } from '../../src/adapter/agent-api-endpoint/task-rows-answer'
+import { checksOfUnreadFile, documentChecksOf } from '../../src/adapter/agent-api-endpoint/task-rows-answer'
 import { documentFromJson, extensionOfFormat, jsonFromDocument, writtenVersions } from '../../src/adapter/document-codec/document-codec'
 import {
   schemaToolResultOf,
@@ -156,11 +156,14 @@ class UsageError extends Error {
   }
 }
 class RelayCallError extends Error {}
-// Why: validateDocument answers the schema faults of a file, and every other command refuses the file (IMPS-2269).
-class SchemaFaultError extends CliRefusalError {
+type FileFaults = Pick<FailedDecoding, 'faults' | 'progressStates'>
+
+// Why: validateDocument counts the faults of a file, and every other command refuses the file (IMPS-2269).
+class FileFaultError extends CliRefusalError {
   /** @purity pure */
-  constructor(message: string, readonly faults: FailedDecoding['faults']) {
-    super({ cause: 'scheduleSchemaInvalid', message, details: { documentFaults: schemaFaultsOf(faults) } })
+  constructor(message: string, readonly reading: FileFaults) {
+    const cause = reading.progressStates === undefined ? 'scheduleSchemaInvalid' : 'scheduleProgressInvalid'
+    super({ cause, message, details: { documentFaults: documentFaultsOf(reading) } })
   }
 }
 
@@ -460,9 +463,9 @@ function invocationOf(tool: ToolDefinition, args: readonly string[]): Invocation
 // Spec: IMPS-2269
 // Trap: the message of the converter quotes values of the schedule, so only the fault without a value goes on.
 /** @purity pure */
-function conversionFaultErrorOf(givenName: string, fault = { jsonPointer: '', message: 'The converter stopped on an unexpected value.' }): SchemaFaultError {
+function conversionFaultErrorOf(givenName: string, fault = { jsonPointer: '', message: 'The converter stopped on an unexpected value.' }): FileFaultError {
   const message = `GRS CLI cannot convert ${givenName} to GRS JSON ${GREATEST_KNOWN}. ${fault.message}`
-  return new SchemaFaultError(message, [{ at: fault.jsonPointer, what: fault.message }])
+  return new FileFaultError(message, { faults: [{ at: fault.jsonPointer, what: fault.message }] })
 }
 
 /** @purity pure */
@@ -493,9 +496,18 @@ function scheduleConversionOf(text: string, givenName: string): ScheduleConversi
   }
 }
 
+// Spec: IMPS-2269
 /** @purity pure */
-function schemaFaultsOf(faults: FailedDecoding['faults']): NonNullable<Refusal['documentFaults']> {
-  return faults.map(({ at, what }) => ({ jsonPointer: at, reason: 'schemaViolation', message: what }))
+function documentFaultsOf(reading: FileFaults): NonNullable<Refusal['documentFaults']> {
+  const reason = reading.progressStates === undefined ? 'schemaViolation' : 'documentInvalid'
+  return reading.faults.map(({ at, what }) => ({ jsonPointer: at, reason, message: what }))
+}
+
+/** @purity pure */
+function misfitTextOf(subject: string, reading: FileFaults): string {
+  return reading.progressStates === undefined
+    ? `${subject} does not fit the GRS JSON Schema`
+    : `${subject} holds a task whose actual and suspension keys do not go together`
 }
 
 // Spec: IMPS-2269
@@ -598,20 +610,37 @@ function editedScheduleRefusalOf(text: string, stamp: ReturnType<typeof stampOf>
   if (!reading.ok) {
     return {
       cause: 'editedScheduleInvalid',
-      message: 'GRS CLI did not write the file: the edited schedule does not fit the GRS JSON Schema.',
-      details: { stamp, documentFaults: schemaFaultsOf(reading.faults) },
+      message: `GRS CLI did not write the file: ${misfitTextOf('the edited schedule', reading)}.`,
+      details: { stamp, documentFaults: documentFaultsOf(reading) },
     }
   }
-  const { document } = withLostLeaderLinesRemoved(reading.document)
-  const verdict = validateImportedDocument({
-    document: asOpenedForTheCheck(document), fileFormat: 'grsJson', byteLength: Buffer.byteLength(text), emptyRowTaskUids: [],
-  })
-  if (verdict.ok) return undefined
+  const documentFaults = openingFaultsOf(reading.document, Buffer.byteLength(text))
+  if (documentFaults.length === 0) return undefined
   return {
     cause: 'editedScheduleInvalid',
     message: 'GRS CLI did not write the file: GRS cannot open the edited schedule. documentFaults lists the values to correct.',
-    details: { stamp, documentFaults: verdict.refusals.map((one) => documentFaultOf(one as InvariantRefusal)) },
+    details: { stamp, documentFaults },
   }
+}
+
+// Spec: FR-023
+/** @purity pure */
+function openingFaultsOf(document: Document, byteLength: number): NonNullable<Refusal['documentFaults']> {
+  const verdict = validateImportedDocument({
+    document: asOpenedForTheCheck(withLostLeaderLinesRemoved(document).document), fileFormat: 'grsJson', byteLength, emptyRowTaskUids: [],
+  })
+  return verdict.ok ? [] : verdict.refusals.map((one) => documentFaultOf(one as InvariantRefusal))
+}
+
+// Spec: IMPS-2269, SCN-509
+// Why: judged only after a failed call, so readTasks and validateDocument still answer a schedule that the page would refuse to open.
+/** @purity pure */
+function failedCallErrorOf(error: unknown, member: string, schedule: OpenedSchedule | undefined): unknown {
+  if (schedule === undefined || !(error instanceof RelayCallError)) return error
+  const documentFaults = openingFaultsOf(schedule.document, Buffer.byteLength(schedule.original))
+  if (documentFaults.length === 0) return error
+  const message = `GRS CLI cannot answer ${member}: GRS cannot open the schedule. documentFaults lists the values to correct.`
+  return new CliRefusalError({ cause: 'scheduleCheckFailed', message, details: { stamp: stampOf(schedule.document), documentFaults } })
 }
 
 // Section: External reads
@@ -687,8 +716,8 @@ function openDocument(original: string, givenName: string, io: CliIo): Pick<Open
   if (!reading.ok && reading.reason === NEWER_FORMAT_REASON) throw new CliRefusalError(newerFormatRefusalOf(givenName, reading.faults))
   for (const notice of notices) io.writeStderr(notice)
   if (!reading.ok) {
-    const message = `GRS CLI cannot open ${givenName}: the content does not fit the GRS JSON Schema. documentFaults lists the values to correct.`
-    throw new SchemaFaultError(message, reading.faults)
+    const message = `GRS CLI cannot open ${givenName}: ${misfitTextOf('the content', reading)}. documentFaults lists the values to correct.`
+    throw new FileFaultError(message, reading)
   }
   // Trap: the codec can open a newer minor or patch version when every field is understood.
   if (reading.formatVersion === 'newerThanKnown') throw new CliRefusalError(newerFormatRefusalOf(givenName, []))
@@ -846,7 +875,7 @@ async function saveExport(
 ): Promise<number> {
   const fileName = params['fileName']
   if (typeof fileName !== 'string') throw new Error('--fileName needs a value')
-  const nameProblem = saveNameProblemOf(fileName, extensionOfFormat(EXPORT_FORMAT_ROWS[member] ?? ''))
+  const nameProblem = saveNameProblemOf(fileName, extensionOfFormat(EXPORT_FORMAT_ROWS[member] ?? ''), { takesFullPath: true })
   if (nameProblem !== null) {
     const message = nameProblem.replace('the save folder', 'the current directory')
     return printRefusal({ cause: 'exportNameRefused', message, details: { fileName } }, member, io)
@@ -1026,7 +1055,13 @@ async function applyScheduleEdit(
   // Consistency: One clock reading supplies both the edit time and the save time.
   const times = readSnapshotTimes(io.readCurrentTime())
   const wiring = createAgentApiWiring(editable, writerName, times)
-  const answer = await callRelay(installAgentApi(wiring), member, isDryRun ? dryRunParamsOf(member, params, expectedStamp) : params)
+  const relayParams = isDryRun ? dryRunParamsOf(member, params, expectedStamp) : params
+  const answer = await callRelay(installAgentApi(wiring), member, relayParams).catch(/** @purity pure */ (error: unknown) => {
+    const failure = failedCallErrorOf(error, member, schedule)
+    // Why: a dry run reports a refusal as its outcome (IMPS-2241).
+    if (isDryRun && failure instanceof CliRefusalError) return refusalAnswerOf(failure.refusal, member)
+    throw failure
+  })
   const isAccepted = isPlainRecord(answer) && answer['isAccepted'] === true
   const edit = isAccepted ? scheduleEditOf(schedule, wiring.holder.read().document, isDryRun ? null : times.readAt) : null
   const refusal = typeof edit?.written === 'string' ? editedScheduleRefusalOf(edit.written, expectedStamp) : undefined
@@ -1047,21 +1082,25 @@ function printDifferences(params: Record<string, unknown>, current: OpenedSchedu
   return printAnswer(documentDifferencesOf(beforeSchedule, currentSchedule), io)
 }
 
-// Spec: FR-389, IMPS-2163, IMPS-2168
+// Spec: FR-389, IMPS-2163, IMPS-2168, IMPS-2177
 // Why: a file that cannot be opened is the finding itself, so the check answers it instead of refusing.
 /** @purity non-pure */
-function printUnreadFileChecks(faults: FailedDecoding['faults'], params: Record<string, unknown>, io: CliIo): number {
-  for (const { at, what } of faults) io.writeStderr(at === '' ? what : `${at} ${what}`)
+function printUnreadFileChecks(reading: FileFaults, params: Record<string, unknown>, io: CliIo): number {
+  const { schemaFaults = reading.faults, document = null, taskUids = [] } = reading.progressStates ?? {}
+  for (const { at, what } of document === null ? schemaFaults : reading.faults) io.writeStderr(at === '' ? what : `${at} ${what}`)
   const checkKinds = params['checkKinds'] as readonly CheckKind[] | undefined
-  return printAnswer({ isAccepted: true, checks: checksOfUnreadFile(faults.length, checkKinds) }, io)
+  const checks = document === null
+    ? checksOfUnreadFile(schemaFaults.length, checkKinds)
+    : documentChecksOf(document, checkKinds, readSnapshotTimes(io.readCurrentTime()).readAt, taskUids)
+  return printAnswer({ isAccepted: true, checks }, io)
 }
 
 /** @purity non-pure */
-function readCheckedFile(path: string, io: CliIo): OpenedSchedule | Pick<FailedDecoding, 'faults'> {
+function readCheckedFile(path: string, io: CliIo): OpenedSchedule | FileFaults {
   try {
     return readScheduleFile(path, io)
   } catch (error) {
-    if (error instanceof SchemaFaultError) return { faults: error.faults }
+    if (error instanceof FileFaultError) return error.reading
     throw error
   }
 }
@@ -1077,7 +1116,7 @@ async function runInvocation(invocation: Invocation, io: CliIo): Promise<number>
   const params = readArguments(invocation.cliArguments, io)
   if (member === 'validateDocument' && filePath !== undefined) {
     const checked = readCheckedFile(filePath, io)
-    if ('faults' in checked) return printUnreadFileChecks(checked.faults, params, io)
+    if ('faults' in checked) return printUnreadFileChecks(checked, params, io)
     const checkedApi = installAgentApi(createAgentApiWiring(checked.document, writerName, readSnapshotTimes(io.readCurrentTime())))
     return printAnswer(await callRelay(checkedApi, member, params), io)
   }
@@ -1089,8 +1128,12 @@ async function runInvocation(invocation: Invocation, io: CliIo): Promise<number>
   const document = schedule?.document ?? emptyDocument
   const exportDocument = member === 'exportJson' ? withoutWriterBuiltAt(document) : document
   const api = installAgentApi(createAgentApiWiring(exportDocument, writerName, readSnapshotTimes(io.readCurrentTime())))
-  if (isExporting(member) && schedule !== undefined) return saveExport(member, api, params, schedule.file, io)
-  return printAnswer(await callRelay(api, member, params), io)
+  try {
+    if (isExporting(member) && schedule !== undefined) return await saveExport(member, api, params, schedule.file, io)
+    return printAnswer(await callRelay(api, member, params), io)
+  } catch (error) {
+    throw failedCallErrorOf(error, member, schedule)
+  }
 }
 
 // Spec: FR-399, IMPS-2263, IMPS-2264, IMPS-2265, IMPS-2266, IMPS-2268

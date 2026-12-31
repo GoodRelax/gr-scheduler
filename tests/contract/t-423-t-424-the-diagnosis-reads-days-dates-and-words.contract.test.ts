@@ -173,7 +173,7 @@ describe('T-310 VC-7 (retired by CR-949) -- an unstarted task with a stop or a r
     ['a resume date', { plannedResume: at('2027-05-24', 8), isSuspended: true }],
   ] as const)('unstarted with %s: the document is refused by table T-019', (_name, extra) => {
     expect(() => documentOf(STATUS_AT_NOON, [taskOf(1, { start: at('2027-05-24', 8), finish: at('2027-05-28', 17), ...extra })])).toThrow(
-      /matches no row of table T-019/,
+      /matches no progress status/,
     )
   })
 

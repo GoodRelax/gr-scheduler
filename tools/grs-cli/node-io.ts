@@ -523,11 +523,11 @@ function keepExportMode(path: string, stagedPath: string): void {
 // Spec: IMPS-2255
 // Trap: a link inside the folder can lead out, so the nearest existing folder is resolved before any folder is made.
 /** @purity non-pure */
-function makeExportFolder(realDirectory: string, folderPath: string): string | undefined {
+function makeExportFolder(realDirectory: string | undefined, folderPath: string): string | undefined {
   let nearestPath = folderPath
-  while (readDirectoryEntry(nearestPath) === undefined) nearestPath = dirname(nearestPath)
+  while (readDirectoryEntry(nearestPath) === undefined && dirname(nearestPath) !== nearestPath) nearestPath = dirname(nearestPath)
   const realNearest = realpathSync(nearestPath)
-  if (realNearest !== realDirectory && !isExportPathInside(realDirectory, realNearest)) return undefined
+  if (realDirectory !== undefined && realNearest !== realDirectory && !isExportPathInside(realDirectory, realNearest)) return undefined
   mkdirSync(folderPath, { recursive: true })
   return realpathSync(folderPath)
 }
@@ -549,16 +549,18 @@ function runExportPublication(publish: () => ExportWriteOutcome): ExportWriteOut
 function writeExport(directory: string, givenName: string, content: string, canOverwrite: boolean, source: ExportSource): ExportWriteOutcome {
   const namedPath = resolve(directory, givenName)
   const namedParent = dirname(namedPath)
-  const realDirectory = realpathSync(directory)
+  // Spec: IMPS-2255
+  // Why: a full path names its folder openly, so only a relative name stays inside the current directory.
+  const realDirectory = isAbsolute(givenName) ? undefined : realpathSync(directory)
   const realParent = runFileWrite(namedParent, () => runNamedFileOperation(givenName, [directory, namedParent],
     () => makeExportFolder(realDirectory, namedParent),
   ))
   if (realParent === undefined) return { kind: 'destinationOutsideDirectory' }
   const path = join(realParent, basename(namedPath))
-  if (!isExportPathInside(realDirectory, path)) return { kind: 'destinationOutsideDirectory' }
+  if (realDirectory !== undefined && !isExportPathInside(realDirectory, path)) return { kind: 'destinationOutsideDirectory' }
   const stagedPath = chooseTemporaryFilePath(path)
   const stagedBackupPath = chooseTemporaryFilePath(path)
-  const files = { path, givenName, stagedPath, directory: realDirectory }
+  const files = { path, givenName, stagedPath, directory: realDirectory ?? realParent }
   const resolvedPaths = [path, backupPathOf(path), stagedPath, stagedBackupPath, backupPathOf(stagedPath), source.namedPath, source.file.path]
   return runFilePublication(files, resolvedPaths,
     (keepFile) => stageAndPublishFile(stagedPath, content,

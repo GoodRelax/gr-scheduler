@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-vgqR/mCPr9rBaTpNGKII6a6tHyljN126KIZtgTDAGgw='; script-src 'sha256-7Ek4TXkbPPui1WHGrjI55SUcWqpvwi3w4chtWR0OlTU='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-vgqR/mCPr9rBaTpNGKII6a6tHyljN126KIZtgTDAGgw='; script-src 'sha256-nt0ALyVUtXnqvDXqTICyL9UBjD85EJKz5TTRqzgGhDw='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>GRS JSON Version Converter</title>
 <style>
@@ -2446,7 +2446,7 @@ function convertSettings(settings, schedule, scheduleData, groups, notes) {
     notes.add(`The time ruler height ${settings.rulerHeightPx} px was dropped; GRS JSON 2.0.0 derives the height from the font size preset`)
   }
   if (displayScale !== 100 && (arrayOf(schedule.commentBoxes).length > 0 || arrayOf(schedule.highlightBoxes).length > 0)) {
-    notes.add('Comment box and highlight box sizes now follow the display scale (JDG-3291); at a display scale other than 100 GRS draws the boxes larger or smaller than in alpha')
+    notes.add('Comment box and highlight box sizes now follow the display scale; at a display scale other than 100 GRS draws the boxes larger or smaller than in alpha')
   }
   return out
 }

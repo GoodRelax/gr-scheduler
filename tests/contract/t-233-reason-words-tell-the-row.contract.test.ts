@@ -116,7 +116,7 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   'RS-44': '1a5a1d2e787107cb',
   'RS-46': 'afd6d2c53610eb08',
   'RS-63': '9983f0724248ebde',
-  'RS-64': 'a003e11b7801f478',
+  'RS-64': '6cd42cecd94d8a20',
   'RS-49': 'bc8994edd6fe60b0',
   // Why: CR-949 -- read together with the scene (2026-12-30): the words still tell it.
   'RS-50': '037264299816c52a',
@@ -205,7 +205,7 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   // Why: CR-947 -- read together: the scene is the write-back that failed, the words hand the earlier content to a download.
   'RS-117': '13a0def170a6c72d',
   // Why: CR-949 -- new rows, each read together with its scene (2026-12-30).
-  'RS-120': '51fd55ff2ff7f430',
+  'RS-120': 'd9bf2d5401a0b109',
   'RS-121': '75e94ff522a3c0e8',
   'RS-122': 'a3f8d7519a2f30e5',
   // Why: CR-951 (BGQA138 Q1 = a) -- read together: the scenes are a field that refused characters over the column limit
