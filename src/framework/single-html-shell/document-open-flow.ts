@@ -602,7 +602,8 @@ function tellOpenedCalendar(hands: Pick<DocumentFileFlowHands, 'raiseNotificatio
   if (isWorkingDayUnlikeMinutesPerDay(opened.scheduleData)) hands.raiseNotification(WORKING_TIMES_UNLIKE_DAY_REASON, null)
 }
 
-// Spec: IMPS-470, IMPS-2033, RS-116
+// Spec: IMPS-470, IMPS-2033, RS-116, IMPS-2330, RS-144
+// Provisional: OPQ-95
 /** @purity non-pure */
 function tellDecodedIntake(hands: Pick<DocumentFileFlowHands, 'raiseNotification'>, decoded: DecodedIntake): void {
   if (decoded.clampedCount > 0) hands.raiseNotification(SETTINGS_CLAMPED_REASON, decoded.clampedCount)
@@ -610,11 +611,10 @@ function tellDecodedIntake(hands: Pick<DocumentFileFlowHands, 'raiseNotification
   if (decoded.duplicateLeaves > 0) hands.raiseNotification(DUPLICATE_LEAVES_REASON, decoded.duplicateLeaves)
   if (decoded.droppedHyperlinks > 0) hands.raiseNotification('RS-98', decoded.droppedHyperlinks)
   if (decoded.shortenedSlopeTasks > 0) hands.raiseNotification('RS-116', decoded.shortenedSlopeTasks)
+  if (decoded.keptHyperlinkUrls > 0) hands.raiseNotification('RS-144', decoded.keptHyperlinkUrls)
   tellUnlisted(hands, decoded.unlistedNoticeCount)
 }
-type HandedFirstReading = Pick<HandedImport, 'isNewerFormat'> & {
-  readonly recountedCount?: number
-}
+type HandedFirstReading = Pick<HandedImport, 'isNewerFormat'> & { readonly recountedCount?: number }
 
 // Spec: AV-15
 // Why: the answer names the question by its unchanging English name, never a row id (BGQA122 Q11).

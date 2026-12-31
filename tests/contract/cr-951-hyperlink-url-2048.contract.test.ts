@@ -2,11 +2,11 @@
 
 import { describe, expect, it } from 'vitest'
 
-import { documentFromJson, jsonFromDocument, mspdiFromDocument } from '../../src/adapter/document-codec/document-codec'
+import { documentFromJson, documentFromMspdi, jsonFromDocument, mspdiFromDocument } from '../../src/adapter/document-codec/document-codec'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { asDocument, taskOf, taskRow } from '../unit/cr-646-stage'
 import { agentApiOf, windowStage } from './cr-760-stage'
-import { here, shellStage } from './cr-610-file-flow-stage'
+import { OPEN_CHOOSER, here, partName, shellStage } from './cr-610-file-flow-stage'
 
 const UID = 12
 const BUILT = '2.1.0'
@@ -102,5 +102,61 @@ describe('SCN-535 an MSPDI export leaves out a hyperlink URL over 512 characters
     const told = built.last().notifications.flatMap((one) => one.raisedNotifications.map((two) => ({ reason: two.reason, affectedCount: two.affectedCount })))
     expect(told.filter((one) => one.reason === 'RS-143')).toEqual([{ reason: 'RS-143', affectedCount: 2 }])
     expect(told.filter((one) => one.reason === 'RS-15'), 'RS-15 says the work did not end, but the file was written').toEqual([])
+  })
+})
+
+const DESIGN_TITLE = '\u8a2d\u8a08\u66f8'
+const TEST_TITLE = '\u8a66\u9a13\u8868'
+const LONG_FROM_ANOTHER_TOOL = 'https://example.com/' + 'w'.repeat(580)
+
+/** @purity pure */
+function wbsFromAnotherTool(): string {
+  const document = here()
+  const first = document.scheduleData.tasks?.[0]
+  if (first === undefined) throw new Error('premise: the document holds a task')
+  const tasks = [
+    { ...first, name: DESIGN, hyperlink: DESIGN_TITLE, hyperlinkAddress: urlOf(500), siblingIndex: 0 },
+    { ...first, uid: first.uid + 100, name: TEST, hyperlink: TEST_TITLE, hyperlinkAddress: urlOf(512), siblingIndex: 1 },
+  ]
+  const text = mspdiFromDocument({ ...document, scheduleData: { ...document.scheduleData, tasks } }, '2026-12-30T10:00:00').text
+  if (!text.includes(urlOf(500))) throw new Error('premise: the short URL was written')
+  return text.replace(urlOf(500), LONG_FROM_ANOTHER_TOOL)
+}
+
+// Spec: SCN-538, IMPS-2330, IMPS-2228, EX-60, RS-144
+describe('SCN-538 an MSPDI URL over 512 characters is kept in passthrough, told, and written back as it was', () => {
+  it('reads the URL of 512 into the column, keeps the URL of 600 in passthrough with its title read, and writes the 600 back with no RS-143', () => {
+    expect(LONG_FROM_ANOTHER_TOOL).toHaveLength(600)
+    const read = documentFromMspdi(wbsFromAnotherTool(), here())
+    if (!read.ok) throw new Error(`premise: the file imports, was ${read.reason}`)
+    const byName = (name: string) => (read.document.scheduleData.tasks ?? []).find((one) => one.name === name)
+    expect(byName(TEST)?.hyperlinkAddress).toBe(urlOf(512))
+    expect(byName(DESIGN)?.hyperlinkAddress).toBeUndefined()
+    expect(byName(DESIGN)?.grs.passthrough?.['HyperlinkAddress']).toBe(LONG_FROM_ANOTHER_TOOL)
+    expect(byName(DESIGN)?.hyperlink).toBe(DESIGN_TITLE)
+    expect(read.keptHyperlinkUrls).toBe(1)
+    const written = mspdiFromDocument(read.document, '2026-12-30T11:00:00')
+    expect(written.text).toContain(`<HyperlinkAddress>${LONG_FROM_ANOTHER_TOOL}</HyperlinkAddress>`)
+    expect(written.urlsLeftOut).toEqual([])
+  })
+
+  it('counts 512 in UTF-16 units: a URL of 511 code points that is 513 units stays out of the column', () => {
+    const astral = 'https://example.com/' + 'w'.repeat(489) + '\u{1F600}'.repeat(2)
+    expect([...astral]).toHaveLength(511)
+    expect(astral).toHaveLength(513)
+    const read = documentFromMspdi(wbsFromAnotherTool().replace(LONG_FROM_ANOTHER_TOOL, astral), here())
+    if (!read.ok) throw new Error(`premise: the file imports, was ${read.reason}`)
+    expect((read.document.scheduleData.tasks ?? []).find((one) => one.name === DESIGN)?.grs.passthrough?.['HyperlinkAddress']).toBe(astral)
+  })
+
+  it('tells RS-144 for one URL on the Import Report Dialog when the file is imported through the shell', async () => {
+    const built = await shellStage()
+    await built.open(built.file('wbs.xml', new TextEncoder().encode(wbsFromAnotherTool())))
+    await built.press(OPEN_CHOOSER(), 'IC-71')
+    if (built.last().confirmation !== null) await built.answer('proceed')
+    const modal = built.last().openModal as { readonly surface?: string } | null
+    expect(modal?.surface, 'RS-144 is a line of the Import Report Dialog (U-62)').toBe(partName('U-62'))
+    const rows = (modal as { readonly reportLines?: readonly { readonly reason: string; readonly count: number | null }[] } | null)?.reportLines ?? []
+    expect(rows.filter((one) => one.reason === 'RS-144').map((one) => one.count)).toEqual([1])
   })
 })

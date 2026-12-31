@@ -3,7 +3,7 @@
 // @component DocumentCodec, layer Adapter (table T-062)
 // @purity    pure
 
-import { codePointCountOf, type Document } from '../../entity/document-model/document/document'
+import type { Document } from '../../entity/document-model/document/document'
 import type {
   Assignment,
   MspdiElement,
@@ -59,6 +59,8 @@ export type MspdiDecoding =
       readonly shortenedSlopeTasks: number
       // Spec: RS-114
       readonly exceptionDaysWithUnreadTimes: readonly ExceptionDayWithUnreadTimes[]
+      // Spec: IMPS-2330, RS-144
+      readonly keptHyperlinkUrls: number
     }
   | {
       readonly ok: false
@@ -218,10 +220,20 @@ export interface ColumnsReading {
   readonly uid: number | null
 }
 
-// Spec: IMPS-764, IMPS-2110
+// Spec: EX-60, IMPS-2330
+// Why: MS Project holds a HyperlinkAddress of at most this many UTF-16 units (BGQA146), never fewer than code points.
+const MS_PROJECT_URL_LIMIT = 512
+
+/** @purity pure */
+function isOverMsProjectUrlLimit(url: string | undefined): boolean {
+  return url !== undefined && url.length > MS_PROJECT_URL_LIMIT
+}
+
+// Spec: IMPS-764, IMPS-2110, IMPS-2330
 // Why: a date-time keeps the text as written, offset included: the opening converts it and tells the text the file holds.
 /** @purity pure */
 function columnValueOf(definition: string, column: string, text: string): unknown {
+  if (definition === 'Task' && column === 'hyperlinkAddress' && isOverMsProjectUrlLimit(text)) return undefined
   const kind = columnKindOf(definition, column)
   const value = kind === 'integer' || kind === 'number' ? wholeNumberOf(text)
     : kind === 'boolean' ? booleanOf(text)
@@ -371,6 +383,10 @@ export function documentFromMspdi(text: string, current: Document): MspdiDecodin
     duplicateLeaves: duplicateLeafCount(root),
     shortenedSlopeTasks,
     exceptionDaysWithUnreadTimes: exceptionDaysWithUnreadTimes(withExceptionDatesAsRead(scheduleData)),
+    keptHyperlinkUrls: (scheduleData.tasks ?? []).filter(/** @purity pure */ (task) => {
+      const kept = task.grs.passthrough?.['HyperlinkAddress']
+      return typeof kept === 'string' && isOverMsProjectUrlLimit(kept)
+    }).length,
     document: mspdiDocumentOf(current, scheduleData),
   }
 }
@@ -679,25 +695,16 @@ function unwritableKeyNotices(scheduleData: ScheduleData): readonly MspdiNotice[
 
 // Section: writing
 
-// Spec: EX-60
-// Why: MS Project holds a HyperlinkAddress of at most this many characters (BGQA146).
-const MS_PROJECT_URL_LIMIT = 512
-
-/** @purity pure */
-function isOverMsProjectUrlLimit(task: Task): boolean {
-  return task.hyperlinkAddress !== undefined && codePointCountOf(task.hyperlinkAddress) > MS_PROJECT_URL_LIMIT
-}
-
 // Spec: EX-60, RS-143
 // Why: a URL cut to its head points at another page, so a longer one is left out whole; the document keeps it.
 /** @purity pure */
 function withOverLongUrlsLeftOut(scheduleData: ScheduleData): { readonly scheduleData: ScheduleData; readonly leftOut: readonly MspdiNotice[] } {
   const tasks = scheduleData.tasks ?? []
-  const leftOut = tasks.filter(isOverMsProjectUrlLimit).map(/** @purity pure */ (task) =>
+  const leftOut = tasks.filter((task) => isOverMsProjectUrlLimit(task.hyperlinkAddress)).map(/** @purity pure */ (task) =>
     notice(`/${PATHS.task}[UID=${String(task.uid)}]/HyperlinkAddress`, `is over the ${String(MS_PROJECT_URL_LIMIT)} characters MS Project holds, left out of the file`))
   if (leftOut.length === 0) return { scheduleData, leftOut }
   const kept = tasks.map(/** @purity pure */ (task) => {
-    if (!isOverMsProjectUrlLimit(task)) return task
+    if (!isOverMsProjectUrlLimit(task.hyperlinkAddress)) return task
     const { hyperlinkAddress: _leftOut, ...rest } = task
     return rest
   })

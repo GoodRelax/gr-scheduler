@@ -118,6 +118,8 @@ const READING_BROKE_REASON: NotificationReason = 'RS-75'
 const WRITING_BROKE_REASON: NotificationReason = 'RS-76'
 
 const WORK_NOT_REWRITTEN_REASON: NotificationReason = 'RS-77'
+const URLS_LEFT_OUT_REASON: NotificationReason = 'RS-143'
+const CHARS_LEFT_OUT_REASON: NotificationReason = 'RS-108'
 
 export const UNLISTED_REASON: NotificationReason = 'RS-15'
 
@@ -623,12 +625,13 @@ async function exportHeldDocumentToFile(
 }
 
 // Spec: EX-3, EX-6, EX-18, EX-20, EX-60, RS-77, RS-15, RS-108, RS-143
+// Provisional: OPQ-95
 /** @purity non-pure */
 function tellMspdiWritten(hands: Pick<DocumentFileFlowHands, 'raiseNotification'>, written: Document, exported: ExportedText | null): void {
   if (holdsWorkValues(written)) hands.raiseNotification(WORK_NOT_REWRITTEN_REASON, null)
   tellUnlisted(hands, exported?.unlistedNoticeCount ?? 0)
-  if ((exported?.leftOutCount ?? 0) > 0) hands.raiseNotification('RS-108', exported?.leftOutCount ?? null)
-  if ((exported?.urlLeftOutCount ?? 0) > 0) hands.raiseNotification('RS-143', exported?.urlLeftOutCount ?? null)
+  if ((exported?.leftOutCount ?? 0) > 0) hands.raiseNotification(CHARS_LEFT_OUT_REASON, exported?.leftOutCount ?? null)
+  if ((exported?.urlLeftOutCount ?? 0) > 0) hands.raiseNotification(URLS_LEFT_OUT_REASON, exported?.urlLeftOutCount ?? null)
 }
 
 // Spec: IO-3, IO-4, IO-7, ST-7, IX-6, IX-7

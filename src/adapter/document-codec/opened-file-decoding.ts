@@ -30,6 +30,8 @@ export interface DecodedIntake {
   readonly isNewerFormat: boolean
   // Spec: RS-114
   readonly exceptionDaysWithUnreadTimes: Extract<ReturnType<typeof documentFromMspdi>, { readonly ok: true }>['exceptionDaysWithUnreadTimes']
+  // Spec: IMPS-2330, RS-144
+  readonly keptHyperlinkUrls: number
 }
 
 export interface RefusedIntake {
@@ -67,6 +69,7 @@ function decodedJsonIntake(read: Extract<ReturnType<typeof documentFromJson>, { 
     unlistedNoticeCount: 0,
     isNewerFormat: read.formatVersion === 'newerThanKnown',
     exceptionDaysWithUnreadTimes: [],
+    keptHyperlinkUrls: 0,
   }
 }
 
@@ -106,6 +109,7 @@ export function decodedDocument(
     unlistedNoticeCount: read.notices.length,
     isNewerFormat: false,
     exceptionDaysWithUnreadTimes: read.exceptionDaysWithUnreadTimes,
+    keptHyperlinkUrls: read.keptHyperlinkUrls,
   }
 }
 
