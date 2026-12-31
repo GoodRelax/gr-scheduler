@@ -17,6 +17,7 @@
   "docs/spec/_source/grs-json-changes.json",
   "docs/spec/_source/icons.json",
   "docs/spec/_source/mspdi-custom-fields.json",
+  "docs/spec/_source/mspdi-read-omissions.json",
   "docs/spec/_source/notification-reasons.json",
   "docs/spec/_source/property-items.json",
   "docs/spec/_source/published-entries.json",
@@ -79,6 +80,10 @@
    "schema": "docs/development-rules/manuscript-schemas/mspdi-custom-fields.schema.json"
   },
   {
+   "file": "docs/spec/_source/mspdi-read-omissions.json",
+   "schema": "docs/development-rules/manuscript-schemas/mspdi-read-omissions.schema.json"
+  },
+  {
    "file": "docs/spec/_source/notification-reasons.json",
    "schema": "docs/development-rules/manuscript-schemas/notification-reasons.schema.json"
   },
@@ -117,6 +122,7 @@
   "docs/development-rules/manuscript-schemas/grs-json-changes.schema.json",
   "docs/development-rules/manuscript-schemas/icons.schema.json",
   "docs/development-rules/manuscript-schemas/mspdi-custom-fields.schema.json",
+  "docs/development-rules/manuscript-schemas/mspdi-read-omissions.schema.json",
   "docs/development-rules/manuscript-schemas/notification-reasons.schema.json",
   "docs/development-rules/manuscript-schemas/property-items.schema.json",
   "docs/development-rules/manuscript-schemas/published-entries.schema.json",
@@ -271,10 +277,10 @@
    "to": "docs/spec/_source/erd.json",
    "family": "entity names",
    "fields": {
-    "entity": 11
+    "entity": 12
    },
    "prefixes": [],
-   "count": 11
+   "count": 12
   },
   {
    "from": "docs/spec/_source/mspdi-custom-fields.json",
@@ -940,12 +946,12 @@
   {
    "from": "docs/spec/_source/erd.json",
    "to": "docs/spec UIDs",
-   "count": 93
+   "count": 91
   },
   {
    "from": "docs/spec/_source/erd.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 59
+   "count": 60
   },
   {
    "from": "docs/spec/_source/erd.json",
@@ -1486,6 +1492,13 @@
   {
    "from": "docs/spec/_source/grs-json-changes.json",
    "field": "column",
+   "token": "Task.calendarUid",
+   "status": "unresolved",
+   "count": 1
+  },
+  {
+   "from": "docs/spec/_source/grs-json-changes.json",
+   "field": "column",
    "token": "Task.finishSlopeCalendarDays",
    "status": "unresolved",
    "count": 1
@@ -1757,7 +1770,7 @@
    "G": 14,
    "GA": 23,
    "GD": 7,
-   "GK": 3,
+   "GK": 2,
    "GO": 11,
    "GP": 7,
    "GR": 14,
@@ -1896,7 +1909,7 @@
    "TR": 3,
    "TW": 3,
    "UD": 6,
-   "UF": 299,
+   "UF": 300,
    "UT": 23,
    "VM": 31,
    "WS": 7
@@ -1915,10 +1928,10 @@
    "CM": 57
   },
   "docs/spec/_source/erd.json": {
-   "AT": 209,
-   "DV": 23,
+   "AT": 208,
+   "DV": 24,
    "ET": 40,
-   "RL": 33
+   "RL": 32
   },
   "docs/spec/_source/glossary.json": {
    "IC": 142,

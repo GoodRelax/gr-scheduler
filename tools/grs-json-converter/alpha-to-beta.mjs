@@ -4,11 +4,12 @@
 // (CR-851 section 4.1, rulings JDG-3306 and JDG-3307).
 //
 // Pure: no DOM, no I/O, no clock, no randomness. The same input gives the same output.
-// The rule of every alpha key is in MAPPING.md next to this file; the comments below name
-// the rows by their alpha path. It is step JCS-1 of the GRS JSON Version Converter
-// (spec/grs-json-converter-spec-ja.md): grs-json-versions.mjs calls it, and
-// build_converter_page.py inlines both into docs/grs-json-converter/index.html, so it must
-// stay one plain module with no imports.
+import {
+  OMITTED_TASK_COLUMNS,
+  OMITTED_TASK_PASSTHROUGH_KEYS,
+  fieldOmissionOf,
+  taskOmissionNoteOf,
+} from './task-omissions.mjs'
 
 /** The only alpha shape this converter reads (both alpha releases share it). */
 export const ALPHA_SCHEMA_VERSION = '2026-10-19T00:35:37Z'
@@ -675,11 +676,40 @@ function passthroughList(written, carried, precedingKey) {
 // The document.
 // ---------------------------------------------------------------------------
 
-/** @param {unknown} alpha @param {string} betaSchemaVersionUtc @param {Notes} notes @returns {Obj} */
+/** @param {Obj} task @param {Notes} notes @purity non-pure */
+function taskWithoutOmissions(task, notes) {
+  const columns = fieldOmissionOf(task, OMITTED_TASK_COLUMNS)
+  const carry = isObject(task.carry) ? task.carry : {}
+  const carriedFields = fieldOmissionOf(carry, OMITTED_TASK_PASSTHROUGH_KEYS)
+  const carriedElements = arrayOf(task.carryElements)
+  const keptElements = []
+  const omittedPassthroughKeys = new Set(carriedFields.omittedKeys.filter(
+    (key) => carry[key] !== null && carry[key] !== undefined,
+  ))
+
+  for (const element of carriedElements) {
+    if (OMITTED_TASK_PASSTHROUGH_KEYS.includes(element?.name)) omittedPassthroughKeys.add(element.name)
+    else keptElements.push(element)
+  }
+
+  const uid = uidName(task.uid)
+  for (const column of columns.omittedKeys) {
+    if (task[column] !== null && task[column] !== undefined) notes.add(taskOmissionNoteOf(column), uid)
+  }
+  for (const key of omittedPassthroughKeys) notes.add(taskOmissionNoteOf(`grs.passthrough.${key}`), uid)
+
+  if (carriedFields.omittedKeys.length === 0 && keptElements.length === carriedElements.length) return columns.keptFields
+  return { ...columns.keptFields, carry: carriedFields.keptFields, carryElements: keptElements }
+}
+
+/** @param {unknown} alpha @param {string} betaSchemaVersionUtc @param {Notes} notes @returns {Obj} @purity non-pure */
 function convertDocument(alpha, betaSchemaVersionUtc, notes) {
   const checked = checkedAlphaDocument(alpha)
   const sessionIdOf = importSessionIdDeriver(checked)
-  const read = withAlphaFaultsMended(withUidsInRange(checked, notes), notes)
+  const tasks = checked.schedule.tasks.map(
+    (/** @type {unknown} */ task) => isObject(task) ? taskWithoutOmissions(task, notes) : task,
+  )
+  const read = withAlphaFaultsMended(withUidsInRange({ ...checked, schedule: { ...checked.schedule, tasks } }, notes), notes)
   const groups = convertTaskGroups(read.schedule, read.documentSettings, notes)
   const scheduleData = convertScheduleData(read.schedule, groups, sessionIdOf, notes)
   const beta = /** @type {Obj} */ ({})
@@ -901,9 +931,9 @@ function mendRepeatedKeys(schedule, issuer, notes) {
  * IV-7 and IV-2 on calendars. The alpha GRS counted days by the project calendar, else the base calendar of the
  * lowest ordinal, else a built-in Monday-to-Friday calendar (working-calendar.ts, FR-054). A document without a
  * calendar gets that built-in calendar; a project calendar uid that names no calendar is pointed at the
- * calendar the alpha GRS used. A task, resource or base calendar uid that names no calendar is dropped (the
- * alpha GRS found nothing there).
+ * calendar the alpha GRS used. A resource or base calendar uid that names no calendar is dropped.
  * @param {Obj} schedule @param {ReturnType<typeof uidIssuer>} issuer @param {Notes} notes
+ * @purity non-pure
  */
 function mendCalendars(schedule, issuer, notes) {
   const calendars = schedule.calendars
@@ -932,12 +962,10 @@ function mendCalendars(schedule, issuer, notes) {
     project.calendarUid = uid
   }
   const uids = held()
-  for (const [rows, what] of /** @type {[unknown, string][]} */ ([[schedule.tasks, 'task'], [schedule.resources, 'resource']])) {
-    for (const row of arrayOf(rows)) {
-      if (!isObject(row) || !isUid(row.calendarUid) || uids.has(row.calendarUid)) continue
-      notes.add(`A ${what} named a calendar the document does not hold; the reference was dropped`, `${row.uid} -> ${row.calendarUid}`)
-      row.calendarUid = null
-    }
+  for (const resource of arrayOf(schedule.resources)) {
+    if (!isObject(resource) || !isUid(resource.calendarUid) || uids.has(resource.calendarUid)) continue
+    notes.add('A resource named a calendar the document does not hold; the reference was dropped', `${resource.uid} -> ${resource.calendarUid}`)
+    resource.calendarUid = null
   }
   for (const row of calendars) {
     if (!isObject(row) || !isUid(row.baseCalendarUid) || uids.has(row.baseCalendarUid)) continue
@@ -1160,15 +1188,14 @@ function rewriteTaskReferences(alpha, map) {
   }
 }
 
-/** -1 in a calendar reference is the MSPDI "none" and is never rewritten. @param {Obj} alpha @param {Map<unknown, number>} map */
+/** @param {Obj} alpha @param {Map<unknown, number>} map @purity non-pure */
 function rewriteCalendarReferences(alpha, map) {
   map.delete(-1)
   if (map.size === 0) return
   const schedule = alpha.schedule
   remapKey(schedule.project, 'calendarUid', map)
-  for (const [list, key] of /** @type {[unknown, string][]} */ ([
-    [schedule.tasks, 'calendarUid'], [schedule.resources, 'calendarUid'], [schedule.calendars, 'baseCalendarUid'],
-  ])) for (const row of arrayOf(list)) remapKey(row, key, map)
+  for (const resource of arrayOf(schedule.resources)) remapKey(resource, 'calendarUid', map)
+  for (const calendar of arrayOf(schedule.calendars)) remapKey(calendar, 'baseCalendarUid', map)
 }
 
 // --- documentStamp and changeLog ---------------------------------------------
@@ -1762,9 +1789,7 @@ function actualDatesOf(task, where, notes, finishTime) {
   return { actualStart: finished.end === undefined ? stopped.start : finished.start, stop: stopped.end, actualFinish: finished.end }
 }
 
-/**
- * @param {Obj} task @param {TaskJoin} joined @param {Notes} notes
- */
+/** @param {Obj} task @param {TaskJoin} joined @param {Notes} notes @purity non-pure */
 function convertTask(task, joined, notes) {
   const where = `task ${task.uid}`
   if (joined.groupId === undefined) {
@@ -1792,10 +1817,6 @@ function convertTask(task, joined, notes) {
   if (isInteger(task.percentComplete) && task.percentComplete >= 0) out.percentComplete = task.percentComplete
   put(out, 'actualStart', actual.actualStart)
   put(out, 'actualFinish', actual.actualFinish)
-  if (task.calendarUid !== null && task.calendarUid !== undefined) {
-    if (isUid(task.calendarUid)) out.calendarUid = task.calendarUid
-    else notes.add('A task calendar uid outside 1..2147483647 (MSPDI -1 = the project calendar) was dropped', task.uid)
-  }
   put(out, 'deadline', taskDateTime(task.deadline, `The deadline of ${where}`, notes, 'dateDay', finishTime))
   put(out, 'hyperlink', hyperlink)
   put(out, 'hyperlinkAddress', hyperlinkAddress)

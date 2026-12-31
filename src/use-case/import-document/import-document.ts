@@ -120,7 +120,6 @@ export interface DroppedReference {
     | 'commentBox'
     | 'highlightBox'
     | 'parentTask'
-    | 'calendar'
   readonly owner: string
   readonly missing: string
 }

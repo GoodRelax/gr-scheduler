@@ -304,9 +304,6 @@ const SCHEMA_DEFS: Readonly<Record<string, SchemaNode>> = {
       actualFinish: {
         ref: 'DateTime',
       },
-      calendarUid: {
-        ref: 'Uid',
-      },
       deadline: {
         ref: 'DateTime',
       },

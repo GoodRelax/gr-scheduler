@@ -72,8 +72,11 @@ Rules that hold for every row (not repeated in the rows):
   read from the pj15 XSD's maxOccurs, names only). `ordinal` is dropped (GRS writes MSPDI children in XSD
   order, EX-10). The `carryElements` of an entity are grouped by name the same way into
   `<E>.grs.passthrough`. A carry key and an element of the same name are merged into one array (note).
+  For rows mapped to GRS entities, the converter applies `JCR-32` to `carry` and `carryElements`.
+  The converter keeps other `#` keys and preserves the `mspdiElement` of whole rows mapped to
+  `scheduleData.passthroughTasks[]`.
 - R10 Notes: whatever has no beta home, and every value the converter changed in meaning, is written to
-  `notes[]` (English, counted per kind with example ids).
+  `notes[]` (English, counted per kind with example ids). Omissions follow `JCR-32`.
 - R11 A free string longer than the beta `maxLength` (alpha strings had no bound, CR-851 line 70) is never
   refused: it is cut to the bound, counted in Unicode code points as JSON Schema counts, and `notes[]` keeps
   the full original text and its length. A cut task name is also appended to the task's `notes` when the
@@ -194,7 +197,7 @@ Rules that hold for every row (not repeated in the rows):
 | `/$defs/Task/milestone` | `scheduleData.tasks[].milestone` | Copied | JDG-3553 |
 | `/$defs/Task/deadline` | `scheduleData.tasks[].deadline` | R3 | JDG-3261 |
 | `/$defs/Task/notes` | `scheduleData.tasks[].notes` | Copied; empty -> omitted; a cut task name is appended (see `name`); over 65535 by R11 | JDG-3287 |
-| `/$defs/Task/calendarUid` | `scheduleData.tasks[].calendarUid` | Copied; outside the beta range (MSPDI -1 = none) -> omitted, as the beta reads MSPDI -1 as no value (note) (seat choice) | JDG-3564 note on -1 |
+| `/$defs/Task/calendarUid` | (none) | Omitted. Every value other than `null`, including `-1`, is reported in `notes[]`. | JCR-32 |
 | `/$defs/Task/actualStart` | `scheduleData.tasks[].actualStart` | R3 | JDG-3261 |
 | `/$defs/Task/stop` | `scheduleData.tasks[].stop` | R3 | JDG-3344 |
 | `/$defs/Task/actualFinish` | `scheduleData.tasks[].actualFinish` | R3 | JDG-3261 |
@@ -223,7 +226,7 @@ Rules that hold for every row (not repeated in the rows):
 | `/$defs/TaskGroup/minHeightPx` | `scheduleData.taskGroups[].minHeightPx` | Copied (display scale only, no 0.625 in alpha); below 1 -> omitted | JDG-3554, JDG-3291 |
 | `/$defs/TaskGroupMember/taskUid` | `scheduleData.tasks[].grs.taskGroupId` (join key) | Joins the row to its task; see `/schedule/taskGroupMembers` | JDG-3614 |
 | `/$defs/TaskGroupMember/taskGroupId` | `scheduleData.tasks[].grs.taskGroupId` | Lower case | JDG-3615 |
-| `/$defs/Calendar/uid` | `scheduleData.calendars[].uid` | Copied; outside the beta range renumbered as `/$defs/Task/uid` is, rewriting `project.calendarUid`, `tasks[].calendarUid`, `resources[].calendarUid` and `baseCalendarUid` (a reference of -1, the MSPDI none, is never rewritten) (REVIEW-1 F10) | JDG-3564, JDG-3640 |
+| `/$defs/Calendar/uid` | `scheduleData.calendars[].uid` | Copied. A UID outside the beta range is renumbered as `/$defs/Task/uid` is, rewriting `project.calendarUid`, `resources[].calendarUid` and `baseCalendarUid`. A reference of -1, the MSPDI none, keeps its value (REVIEW-1 F10). | JDG-3564, JDG-3640 |
 | `/$defs/Calendar/name` | `scheduleData.calendars[].name` | Copied | JDG-3550 |
 | `/$defs/Calendar/isBaseCalendar` | `scheduleData.calendars[].isBaseCalendar` | Copied | JDG-3550 |
 | `/$defs/Calendar/baseCalendarUid` | `scheduleData.calendars[].baseCalendarUid` | Copied; outside the beta range (MSPDI -1 = no base) -> omitted (sources TSV: "import must drop -1") | JDG-3550, JDG-3564 |
@@ -347,7 +350,7 @@ beta code side by side, and each has a case in `tests/unit/grs-json-converter/al
 | IV-1 | A second baseline row for one task | Dropped (DATA LOSS note) |
 | IV-7 | No calendar | The built-in calendar the alpha GRS counted days by (Monday to Friday working) is written, and the project uses it (note) |
 | IV-2 | `project.calendarUid` names no calendar | It names the calendar the alpha GRS counted days by: the base calendar of the lowest ordinal, else the built-in one (note) |
-| IV-2 | A task, resource or base calendar uid names no calendar | Dropped (note) |
+| IV-2 | A resource or base calendar uid names no calendar | Dropped (note) |
 | IV-2 | A task group parent names no task group | The group stands at the top level, where the alpha GRS drew it (note) |
 | IV-18 | A loop of task group parents | Cut at its first group in the file, which stands at the top level (note) |
 | IV-5 | Task groups nested deeper than S-125 (5) | A deeper group moves up to level 5, under its ancestor there (note) |

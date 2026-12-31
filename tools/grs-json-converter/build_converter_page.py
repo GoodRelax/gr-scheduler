@@ -9,6 +9,7 @@ Spec: tools/grs-json-converter/spec/grs-json-converter-spec-ja.md (JCR-3, JCR-11
 WHAT IS READ.
 - The spec itself. Table 1 (the versions) and table 4 (the words of the page) are read from it,
   so the spec is the one place they are written; the addresses of table 3 are checked against it.
+- tools/grs-json-converter/mspdi-read-omissions.mjs and task-omissions.mjs: the rules shared by the conversion steps.
 - tools/grs-json-converter/alpha-to-beta.mjs: the value that recognizes an alpha file
   (ALPHA_SCHEMA_VERSION), and the module itself.
 - tools/grs-json-converter/early-beta-to-semver.mjs: step JCS-2, inlined like the alpha module.
@@ -20,7 +21,7 @@ WHAT IS READ.
 
 WHAT IS WRITTEN.
 - tools/grs-json-converter/grs-json-versions.json: table 1, read by the page and the command.
-- docs/grs-json-converter/index.html: one file, no network. The two modules are linked into one
+- docs/grs-json-converter/index.html: one file, no network. The modules are linked into one
   classic script (each in its own function scope; a local import becomes a variable), so the
   page needs no module loader and works from a double-clicked file. The Content-Security-Policy
   allows only the page's own style and script, by hash.
@@ -42,7 +43,8 @@ ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
 SPEC = os.path.join(HERE, 'spec', 'grs-json-converter-spec-ja.md')
 TEMPLATE = os.path.join(HERE, 'converter-page-template.html')
 ALPHA_MODULE = os.path.join(HERE, 'alpha-to-beta.mjs')
-MODULES = [ALPHA_MODULE, os.path.join(HERE, 'early-beta-to-semver.mjs'),
+MODULES = [os.path.join(HERE, 'mspdi-read-omissions.mjs'), os.path.join(HERE, 'task-omissions.mjs'),
+           ALPHA_MODULE, os.path.join(HERE, 'early-beta-to-semver.mjs'),
            os.path.join(HERE, 'semver-1-to-2.mjs'), os.path.join(HERE, 'grs-json-versions.mjs')]
 SCHEMA = os.path.join(ROOT, 'docs', 'spec', '_source', 'grs-document.schema.json')
 VERSIONS_OUT = os.path.join(HERE, 'grs-json-versions.json')

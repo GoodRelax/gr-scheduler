@@ -29,10 +29,9 @@ export type HeldValues = Readonly<Record<string, MspdiValue>>
 
 const GRS_NOTE_MARK = '#'
 
-// Spec: EX-17, T-748, GK-1, GK-2, GK-3
+// Spec: EX-17, T-748, GK-1, GK-3
 export const GRS_NOTE_KEYS = {
   importedNamespace: '#xmlns',
-  stopCountedFrom: '#StopCountedFrom',
   importedOutlineNumber: '#ImportedOutlineNumber',
 } as const
 

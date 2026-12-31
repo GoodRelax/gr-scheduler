@@ -56,7 +56,7 @@ const notesOf = (document: Document): unknown => ({
   tasks: tasksOf(document).map((task) => [
     task.uid,
     task.grs.passthrough?.[GRS_NOTE_KEYS.importedOutlineNumber],
-    task.grs.passthrough?.[GRS_NOTE_KEYS.stopCountedFrom],
+    task.grs.passthrough?.['#StopCountedFrom'],
   ]),
 })
 
@@ -149,14 +149,13 @@ describe('CR-915 table T-748: the code holds its notes in one roster, and the ro
 })
 
 describe('CR-915 EX-17 to EX-19: the notes ride every road unchanged and never reach MSPDI', () => {
-  // Spec: EX-15, EX-17, EX-18, GK-1, GK-2, GK-3
-  it('an import gives the namespace and outline notes, and no longer makes #StopCountedFrom (GK-2)', () => {
+  // Spec: EX-15, EX-17, GK-1, GK-3
+  it('T-748: an import gives the namespace and outline notes and omits the retired #StopCountedFrom key', () => {
     const document = imported()
     expect(document.scheduleData.project?.grs?.passthrough?.[GRS_NOTE_KEYS.importedNamespace]).toBe(PARTNER_NAMESPACE)
     expect(Object.hasOwn(document.scheduleData.project?.grs?.passthrough ?? {}, 'xmlns'), 'EX-17: no key without #').toBe(false)
     expect(taskByOutline(document, '1.1').grs.passthrough?.[GRS_NOTE_KEYS.importedOutlineNumber]).toBe('1.1')
-    // Why: since CR-949 GK-2 only reads the key from an earlier document; an import never makes it.
-    expect(tasksOf(document).some((task) => task.grs.passthrough?.[GRS_NOTE_KEYS.stopCountedFrom] !== undefined), 'GK-2').toBe(false)
+    expect(tasksOf(document).some((task) => Object.hasOwn(task.grs.passthrough ?? {}, '#StopCountedFrom'))).toBe(false)
   })
 
   // Spec: EX-17, EX-18
@@ -173,14 +172,16 @@ describe('CR-915 EX-17 to EX-19: the notes ride every road unchanged and never r
     expectNoNoteElement(mspdiFromDocument(imported(), LAST_SAVED).text, 'export')
   })
 
-  // Spec: EX-17
-  it('a note that T-748 does not hold (written by a newer GRS) is kept in GRS JSON and left out of MSPDI', () => {
+  // Spec: EX-17, EX-18
+  it.each(['#FromANewerGrs', '#StopCountedFrom'])('EX-17 / EX-18: the unlisted note %s stays in GRS JSON and is left out of MSPDI', (noteKey) => {
     const document = imported()
     const task = taskByOutline(document, '1.2')
-    const newer = withTaskPassthrough(document, task.uid, { ...task.grs.passthrough, '#FromANewerGrs': 'kept' })
-    const reopened = opened(saved(newer))
-    expect(tasksOf(reopened).find((one) => one.uid === task.uid)?.grs.passthrough?.['#FromANewerGrs']).toBe('kept')
-    expectNoNoteElement(mspdiFromDocument(reopened, LAST_SAVED).text, 'export with a newer note')
+    const withNote = withTaskPassthrough(document, task.uid, { ...task.grs.passthrough, [noteKey]: 'kept' })
+    const reopened = opened(saved(withNote))
+    expect(tasksOf(reopened).find((one) => one.uid === task.uid)?.grs.passthrough?.[noteKey]).toBe('kept')
+    const xml = mspdiFromDocument(reopened, LAST_SAVED).text
+    expectNoNoteElement(xml, `export with ${noteKey}`)
+    expect(elementNamesOf(xml)).not.toContain(noteKey.slice(1))
   })
 })
 

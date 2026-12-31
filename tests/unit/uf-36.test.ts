@@ -598,7 +598,6 @@ const T_058_MSPDI: readonly ColumnRow[] = [
   column('AT-30', 'Task', 'milestone', 'Milestone', false),
   column('AT-31', 'Task', 'deadline', 'Deadline', SAMPLE.taskDeadline),
   column('AT-32', 'Task', 'notes', 'Notes', SAMPLE.taskNotes),
-  column('AT-33', 'Task', 'calendarUid', 'CalendarUID', SAMPLE.calendarUid, false),
   column('AT-34', 'Task', 'actualStart', 'ActualStart', SAMPLE.taskActualStart, false),
   column('AT-36', 'Task', 'actualFinish', 'ActualFinish', SAMPLE.taskActualFinish),
   // Spec: AT-37, AT-38, EX-29
@@ -975,6 +974,15 @@ describe('table T-058 -- the column-by-column mapping', () => {
     }
   })
 
+  // Spec: IMPS-878, EX-48
+  it('IMPS-878 / EX-48: drops the task calendar on import and writes the project calendar on export', () => {
+    const document = accepted(BASE_TEXT)
+    const task = instanceOf(document, 'Task')
+    expect(task).not.toHaveProperty('calendarUid')
+    expect(passthroughOfHolder(task)).not.toHaveProperty('CalendarUID')
+    expect(textAt(writtenInstance(written(document), 'Task'), 'CalendarUID')).toBe(String(SAMPLE.calendarUid))
+  })
+
   it('holds a `Carry` map of the scalars it does not interpret (AT-22, AT-43, ...)', () => {
     const document = accepted(BASE_TEXT)
     const project = instanceOf(document, 'Project')
@@ -1013,7 +1021,8 @@ describe('table T-058 -- the column-by-column mapping', () => {
     expect(carriedNameFaults(['SaveVersion', GRS_NOTE_KEYS.importedNamespace], PROJECT_NOTE_KEYS)).toEqual([])
     expect(carriedNameFaults(['saveversion'], PROJECT_NOTE_KEYS)).toEqual(['saveversion: lowercased, not the partner spelling'])
     expect(carriedNameFaults(['#unlisted'], PROJECT_NOTE_KEYS)).toEqual(['#unlisted: a note key table T-748 does not list here'])
-    expect(carriedNameFaults([GRS_NOTE_KEYS.stopCountedFrom], PROJECT_NOTE_KEYS), 'a Task note is no Project note').toHaveLength(1)
+    expect(carriedNameFaults(['#StopCountedFrom'], PROJECT_NOTE_KEYS)).toEqual(['#StopCountedFrom: a note key table T-748 does not list here'])
+    expect(carriedNameFaults([GRS_NOTE_KEYS.importedOutlineNumber], PROJECT_NOTE_KEYS), 'a Task note is no Project note').toHaveLength(1)
   })
 })
 

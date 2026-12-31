@@ -23,7 +23,7 @@
   },
   {
    "grsJsonVersion": "2.1.0",
-   "description": "Added Task.grs.aiUsageNote."
+   "description": "Added Task.grs.aiUsageNote. Removed Task.calendarUid."
   }
  ],
  "type": "object",
@@ -1240,10 +1240,6 @@
      "description": "Only finished tasks have actualFinish. A task reaches completion only when actualStart and actualFinish have values.",
      "$ref": "#/$defs/DateTime"
     },
-    "calendarUid": {
-     "description": "GRS records the incoming task calendar UID and uses the project calendar UID for export.",
-     "$ref": "#/$defs/Uid"
-    },
     "deadline": {
      "$ref": "#/$defs/DateTime"
     },
@@ -1302,7 +1298,7 @@
        "$ref": "#/$defs/ImportOrigin"
       },
       "passthrough": {
-       "description": "GRS keeps task values by MSPDI element name under the Passthrough rules. Export rules take precedence over original values.",
+       "description": "GRS keeps eligible task values by MSPDI element name. Export rules take precedence over original values.",
        "$ref": "#/$defs/Passthrough"
       }
      },
@@ -2141,7 +2137,7 @@
    ]
   },
   "Passthrough": {
-   "description": "GRS keeps MSPDI child elements by name and restores only values that the export rules preserve. GRS omits keys starting with # from MSPDI. People and AI agents must preserve such keys and values. Under Project, Calendars, Tasks, Resources and Assignments hold only children outside the rows. GRS stores the rows as objects. GRS uses #ImportedOutlineNumber to detect changes of parent or level and rebuilds WBS and WBSLevel for affected tasks, descendants and duplicate codes.",
+   "description": "GRS keeps eligible MSPDI child elements by name and restores only values that the export rules preserve. GRS omits keys starting with # from MSPDI. People and AI agents must preserve such keys and values. Under Project, Calendars, Tasks, Resources and Assignments hold only children outside the rows. GRS stores the rows as objects. GRS uses #ImportedOutlineNumber to detect changes of parent or level and rebuilds WBS and WBSLevel for affected tasks, descendants and duplicate codes.",
    "type": "object",
    "minProperties": 1,
    "additionalProperties": {

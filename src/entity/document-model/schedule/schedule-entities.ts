@@ -216,8 +216,6 @@ export interface Task {
   readonly actualStart?: DateTime
   /** AT-36 */
   readonly actualFinish?: DateTime
-  /** AT-33 */
-  readonly calendarUid?: Uid
   /** AT-31 */
   readonly deadline?: DateTime
   /** AT-206 */
@@ -732,7 +730,6 @@ export const COLUMN_SHAPES: {
     milestone: { kind: 'boolean', choices: null, min: null, max: null, isRequired: false },
     actualStart: { kind: 'string', choices: null, min: null, max: null, isRequired: false },
     actualFinish: { kind: 'string', choices: null, min: null, max: null, isRequired: false },
-    calendarUid: { kind: 'integer', choices: null, min: 1, max: 2147483647, isRequired: false },
     deadline: { kind: 'string', choices: null, min: null, max: null, isRequired: false },
     hyperlink: { kind: 'string', choices: null, min: null, max: null, isRequired: false },
     hyperlinkAddress: { kind: 'string', choices: null, min: null, max: null, isRequired: false },
@@ -921,7 +918,6 @@ export const ENTITY_ROWS: readonly EntityRows[] = [
     hasManyRows: true,
     primaryKey: ['uid'],
     foreignKeys: [
-      { fromColumn: 'calendarUid', child: 'Calendar', toColumn: 'uid' },
       { fromColumn: 'parentTaskUid', child: 'Task', toColumn: 'uid' },
       { fromColumn: 'grs.taskGroupId', child: 'TaskGroup', toColumn: 'id' },
     ],

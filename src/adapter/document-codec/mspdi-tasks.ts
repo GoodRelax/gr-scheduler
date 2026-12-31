@@ -654,7 +654,7 @@ function writtenBaselines(task: Task, baseline: BaselineTask | undefined, within
   return baselines
 }
 
-// Spec: EX-9, EX-12, EX-26, EX-27, EX-28, EX-31, EX-32, EX-33, EX-48, EX-49, IMPS-410, IMPS-422
+// Spec: DV-25, EX-9, EX-12, EX-26, EX-27, EX-28, EX-31, EX-32, EX-33, EX-48, EX-49, IMPS-410, IMPS-422
 /** @purity pure */
 function writtenTaskColumns(task: Task, progress: MspdiProgress, writing: TaskWriting): PlacedChild[] {
   const { dates, durations } = progress
@@ -662,11 +662,11 @@ function writtenTaskColumns(task: Task, progress: MspdiProgress, writing: TaskWr
     ...task,
     start: dates.start,
     finish: dates.finish,
-    calendarUid: writing.within.calendar.uid,
     deadline: task.deadline === undefined ? undefined : mspdiDateTimeOf(task.deadline, writing.within, 'finish'),
   }, TASK_PLAN_COLUMNS)
   return [
     ...columns,
+    leaf('CalendarUID', String(writing.within.calendar.uid)),
     ...optionalLeaf('ActualStart', dates.actualStart),
     ...optionalLeaf('ActualFinish', dates.actualFinish),
     ...optionalLeaf('Stop', dates.actualStop),
@@ -727,7 +727,7 @@ function manualDateOf(original: string, written: string): string {
   return written
 }
 
-// Spec: EX-3, EX-11, EX-12, EX-29, EX-30, EX-34, EX-51, GK-2
+// Spec: EX-3, EX-11, EX-12, EX-29, EX-30, EX-34, EX-51
 /** @purity pure */
 function writtenTaskPassthrough(
   carried: Passthrough | undefined,

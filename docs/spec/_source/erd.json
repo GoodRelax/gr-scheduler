@@ -2496,24 +2496,6 @@
      }
     },
     {
-     "seat": 33,
-     "name": "calendarUid",
-     "type": "整数（`Uid`）",
-     "required": false,
-     "key": "FK",
-     "origin": "Consume",
-     "exchange": "Task/CalendarUID",
-     "meaning": {
-      "ja": "GRS は MSPDI のタスクのカレンダーを記録する。GRS は稼働時間の計算と出力にプロジェクトカレンダーを使う（`FR-054`・`FR-057`）。"
-     },
-     "schemaNote": {
-      "en": "GRS records the incoming task calendar UID and uses the project calendar UID for export."
-     },
-     "schema": {
-      "$ref": "#/$defs/Uid"
-     }
-    },
-    {
      "seat": 31,
      "name": "deadline",
      "type": "日時",
@@ -2750,10 +2732,10 @@
        "origin": "Carry",
        "exchange": "",
        "meaning": {
-        "ja": "GRS はタスクの持ち回りの値を要素名で引く（`ET-32`）。GRS は `FR-057` が作り直す値と省く値の原値を戻さない。"
+        "ja": "GRS は `IMPS-878` に従って持ち回るタスクの値を要素名で引く（`ET-32`）。GRS は `FR-057` が作り直す値と省く値の原値を戻さない。"
        },
        "schemaNote": {
-        "en": "GRS keeps task values by MSPDI element name under the Passthrough rules. Export rules take precedence over original values."
+        "en": "GRS keeps eligible task values by MSPDI element name. Export rules take precedence over original values."
        },
        "schema": {
         "$ref": "#/$defs/Passthrough"
@@ -4716,8 +4698,8 @@
    "name": "Passthrough",
    "kind": "type",
    "description": {
-    "ja": "GRS は MSPDI の子要素を要素名で持つ（`grs.passthrough`）。GRS は `FR-057` の出力規則を原値より優先する。GRS は `#` で始まる控えの鍵を MSPDI に書かない（表 T-748、`EX-17`・`EX-18`）。人と AI は控えの鍵と値を維持する。GRS は `Project` の `Calendars`・`Tasks`・`Resources`・`Assignments` に一覧の行以外の子だけを持つ。GRS は各行を実体として持つ。GRS は `Task` の `#ImportedOutlineNumber` に取り込み時の `OutlineNumber` を記録する。GRS は `DV-6`・`DV-16`・`DV-17` に従って道すじと WBS を書く。",
-    "en": "GRS keeps MSPDI child elements by name and restores only values that the export rules preserve. GRS omits keys starting with # from MSPDI. People and AI agents must preserve such keys and values. Under Project, Calendars, Tasks, Resources and Assignments hold only children outside the rows. GRS stores the rows as objects. GRS uses #ImportedOutlineNumber to detect changes of parent or level and rebuilds WBS and WBSLevel for affected tasks, descendants and duplicate codes."
+    "ja": "GRS は `IMPS-878` に従って持ち回る MSPDI の子要素を要素名で持つ（`grs.passthrough`）。GRS は `FR-057` の出力規則を原値より優先する。GRS は `#` で始まる控えの鍵を MSPDI に書かない（表 T-748、`EX-17`・`EX-18`）。人と AI は控えの鍵と値を維持する。GRS は `Project` の `Calendars`・`Tasks`・`Resources`・`Assignments` に一覧の行以外の子だけを持つ。GRS は各行を実体として持つ。GRS は `Task` の `#ImportedOutlineNumber` に取り込み時の `OutlineNumber` を記録する。GRS は `DV-6`・`DV-16`・`DV-17` に従って道すじと WBS を書く。",
+    "en": "GRS keeps eligible MSPDI child elements by name and restores only values that the export rules preserve. GRS omits keys starting with # from MSPDI. People and AI agents must preserve such keys and values. Under Project, Calendars, Tasks, Resources and Assignments hold only children outside the rows. GRS stores the rows as objects. GRS uses #ImportedOutlineNumber to detect changes of parent or level and rebuilds WBS and WBSLevel for affected tasks, descendants and duplicate codes."
    },
    "export": false,
    "carry": false,
@@ -5587,17 +5569,6 @@
    "toColumn": "uid"
   },
   {
-   "seat": 9,
-   "parent": "Task",
-   "child": "Calendar",
-   "multiplicity": "0..n ─ 0..1",
-   "label": {
-    "ja": "交換相手のタスクごとのカレンダー（`calendarUid`）"
-   },
-   "fromColumn": "calendarUid",
-   "toColumn": "uid"
-  },
-  {
    "seat": 10,
    "parent": "Resource",
    "child": "Calendar",
@@ -6015,6 +5986,15 @@
    "exchange": "Assignment/Work",
    "source": {
     "ja": "GRS は `DV-22` と `DV-23` の和を `EX-9` の形式で書く（`EX-38`）。"
+   }
+  },
+  {
+   "seat": 25,
+   "entity": "Task",
+   "name": "projectCalendarUid",
+   "exchange": "Task/CalendarUID",
+   "source": {
+    "ja": "GRS は `EX-48` に従って出力するプロジェクトカレンダーの `UID` を使う。"
    }
   }
  ]

@@ -1,0 +1,21 @@
+{
+ "$schema": "../../development-rules/manuscript-schemas/mspdi-read-omissions.schema.json",
+ "$comment": [
+  "SINGLE SOURCE OF TRUTH -- EDIT THIS FILE.",
+  "IMPS-878 uses omittedElements when reading MSPDI rows as GRS entities. The converters use both lists for older GRS JSON (JCR-32).",
+  "tools/generate_mspdi_read_omissions.py writes src/adapter/document-codec/mspdi-read-omissions.json and tools/grs-json-converter/mspdi-read-omissions.mjs."
+ ],
+ "omittedElements": [
+  {
+   "entity": "Task",
+   "elementName": "CalendarUID",
+   "formerColumn": "calendarUid"
+  }
+ ],
+ "retiredNoteKeys": [
+  {
+   "entity": "Task",
+   "key": "#StopCountedFrom"
+  }
+ ]
+}

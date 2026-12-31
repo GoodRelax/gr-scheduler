@@ -1755,7 +1755,6 @@ class Builder(object):
             'milestone': milestone,
             'deadline': None,
             'notes': None,
-            'calendarUid': None,
             'actualStart': None,
             'stop': None,
             'actualFinish': None,

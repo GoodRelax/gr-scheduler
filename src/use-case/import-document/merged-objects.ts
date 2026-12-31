@@ -214,7 +214,6 @@ interface MergeContext {
   readonly input: MergeInput
   readonly incomingProject: Project
   readonly mspdiImportCount: number
-  readonly calendarUidOf: ReadonlyMap<number, number>
   readonly uids: TaskUidMapping
 }
 
@@ -278,17 +277,14 @@ function mergedGrsOf(task: Task, uid: number, context: MergeContext): Task['grs'
 function mergedTaskOf(task: Task, uid: number, context: MergeContext, tally: MergeTally): Task {
   const { mergedUidOf } = context.uids
   const owner = String(uid)
-  const { parentTaskUid: heldParent, calendarUid: heldCalendar, predecessorLinks: _links, ...rest } = task
+  const { parentTaskUid: heldParent, predecessorLinks: _links, ...rest } = task
   const parentTaskUid = mappedReference(heldParent, mergedUidOf,
     { what: 'parentTask', owner, missing: `parentTaskUid ${String(heldParent)}` }, tally)
-  const calendarUid = mappedReference(heldCalendar, context.calendarUidOf,
-    { what: 'calendar', owner, missing: `calendarUid ${String(heldCalendar)}` }, tally)
   const merged: Task = {
     ...rest,
     ...keptLongUrlOf(task, uid, context),
     uid,
     ...(parentTaskUid === undefined ? {} : { parentTaskUid }),
-    ...(calendarUid === undefined ? {} : { calendarUid }),
     grs: mergedGrsOf(task, uid, context),
   }
   return withPredecessorLinks(merged, mergedPredecessorLinks(task, uid, mergedUidOf, tally))
@@ -436,7 +432,7 @@ export function builtMerge(input: MergeInput): ImportOutcome {
   const taskGroupIds = new Set(taskGroups.map((group) => group.id))
 
   const uids = mergedTaskUids(input, incoming, tally)
-  const context: MergeContext = { input, incomingProject: incoming.project, mspdiImportCount, calendarUidOf, uids }
+  const context: MergeContext = { input, incomingProject: incoming.project, mspdiImportCount, uids }
   const tasks = indexBy(current.tasks, (task) => task.uid)
   for (const task of incoming.tasks) {
     const uid = uids.mergedUidOf.get(task.uid)

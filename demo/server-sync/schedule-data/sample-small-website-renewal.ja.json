@@ -4766,7 +4766,6 @@
             "BCWP": "0",
             "PhysicalPercentComplete": "77",
             "EarnedValueMethod": "0",
-            "#StopCountedFrom": "PT104H43M0S",
             "Baseline": [
               {
                 "Number": "0",
@@ -5236,7 +5235,6 @@
             "BCWP": "0",
             "PhysicalPercentComplete": "90",
             "EarnedValueMethod": "0",
-            "#StopCountedFrom": "PT21H36M0S",
             "ExtendedAttribute": [
               {
                 "FieldID": "188743731",
@@ -5359,7 +5357,6 @@
             "BCWP": "0",
             "PhysicalPercentComplete": "90",
             "EarnedValueMethod": "0",
-            "#StopCountedFrom": "PT50H24M0S",
             "ExtendedAttribute": [
               {
                 "FieldID": "188743731",
@@ -5755,7 +5752,6 @@
             "BCWP": "0",
             "PhysicalPercentComplete": "14",
             "EarnedValueMethod": "0",
-            "#StopCountedFrom": "PT32H28M0S",
             "Baseline": [
               {
                 "Number": "0",

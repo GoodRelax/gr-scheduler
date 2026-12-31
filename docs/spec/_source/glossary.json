@@ -5518,8 +5518,8 @@
     "ja": "calendarUid"
    },
    "definition": {
-    "en": "The calendar of this task or resource alone, the same as MSPDI CalendarUID. GRS keeps the value and writes the value back, but counts working days with project.calendarUid only.",
-    "ja": "このタスクや担当だけのカレンダー。MSPDI の CalendarUID と同じ。GRS は値を持ち続けて書き戻すが、稼働日は project.calendarUid だけで数える。"
+    "en": "The resource calendar UID from MSPDI Resource/CalendarUID. GRS writes the value back and counts working days with the project calendar.",
+    "ja": "MSPDI の Resource/CalendarUID が指す担当のカレンダーの UID。GRS は値を書き戻す。GRS は稼働日をプロジェクトカレンダーで数える。"
    },
    "xGroup": "sharedTypes",
    "checkedBasis": [

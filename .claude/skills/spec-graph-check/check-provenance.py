@@ -162,6 +162,10 @@ ARTIFACTS = [
     # them a second time anywhere.
     ('src/adapter/document-codec/mspdi-custom-fields.json',
      'docs/spec/_source/mspdi-custom-fields.json'),
+    ('src/adapter/document-codec/mspdi-read-omissions.json',
+     'docs/spec/_source/mspdi-read-omissions.json'),
+    ('tools/grs-json-converter/mspdi-read-omissions.mjs',
+     'docs/spec/_source/mspdi-read-omissions.json'),
     # The names and order of children per MSPDI element path (EX-10 of table
     # T-033, the exception of CN-7). ⚠️ Its manuscript is the pj15 XSD, which
     # no clone holds (docs/reference/README.md), so the banner names the local

@@ -105,7 +105,6 @@ erDiagram
         真偽 milestone "Own"
         日時 actualStart "Consume"
         日時 actualFinish "Own"
-        整数 **calendarUid** FK "Consume・Uid"
         日時 deadline "Own"
         文字列 hyperlink "Own・1〜512 字"
         文字列 hyperlinkAddress "Own・1〜2048 字"
@@ -256,7 +255,6 @@ erDiagram
     Task }o--|| TaskGroup : "タスクが載るタスクグループ（grs.taskGroupId）。どのタスクもちょうど 1 つを指す"
     TaskGroup }o--o| Task : "タスクグループが代表する WBS のタスク（representativeTaskUid）"
     Project ||--o| Calendar : "文書の既定のカレンダー（calendarUid）"
-    Task }o--o| Calendar : "交換相手のタスクごとのカレンダー（calendarUid）"
     Resource }o--o| Calendar : "交換相手の担当ごとのカレンダー（calendarUid）"
     Calendar }o--o| Calendar : "継承元のカレンダー（baseCalendarUid）"
     Calendar ||--o{ WeekDay : "曜日ごとの稼働（弱エンティティ）"
@@ -320,7 +318,7 @@ erDiagram
 | ET-29 | `UtcInstant` | UTC の時刻（秒まで） | — | **エクスポートしない** | — | FR-024, FR-063 |
 | ET-30 | `StandardUtcOffset` | 標準時の UTC との差（夏時間を足さない） | — | **エクスポートしない** | — | FR-156 |
 | ET-31 | `MspdiValue` | 1 つの MSPDI の値（文字列・配列・子要素名をキーにするオブジェクト） | — | **エクスポートしない** | — | FR-021 |
-| ET-32 | `Passthrough` | GRS は MSPDI の子要素を要素名で持つ（`grs.passthrough`）。GRS は `FR-057` の出力規則を原値より優先する。GRS は `#` で始まる控えの鍵を MSPDI に書かない（表 T-748、`EX-17`・`EX-18`）。人と AI は控えの鍵と値を維持する。GRS は `Project` の `Calendars`・`Tasks`・`Resources`・`Assignments` に一覧の行以外の子だけを持つ。GRS は各行を実体として持つ。GRS は `Task` の `#ImportedOutlineNumber` に取り込み時の `OutlineNumber` を記録する。GRS は `DV-6`・`DV-16`・`DV-17` に従って道すじと WBS を書く。 | — | **エクスポートしない** | — | FR-021 |
+| ET-32 | `Passthrough` | GRS は `IMPS-878` に従って持ち回る MSPDI の子要素を要素名で持つ（`grs.passthrough`）。GRS は `FR-057` の出力規則を原値より優先する。GRS は `#` で始まる控えの鍵を MSPDI に書かない（表 T-748、`EX-17`・`EX-18`）。人と AI は控えの鍵と値を維持する。GRS は `Project` の `Calendars`・`Tasks`・`Resources`・`Assignments` に一覧の行以外の子だけを持つ。GRS は各行を実体として持つ。GRS は `Task` の `#ImportedOutlineNumber` に取り込み時の `OutlineNumber` を記録する。GRS は `DV-6`・`DV-16`・`DV-17` に従って道すじと WBS を書く。 | — | **エクスポートしない** | — | FR-021 |
 | ET-15 | `MspdiElement` | GRS が実体として持たない MSPDI の要素まるごと（通過のリストの要素） | — | **エクスポートしない** | — | FR-021 |
 | ET-33 | `ColorSide` | 色の片側（明るいテーマか暗いテーマ）の値 | — | **エクスポートしない** | — | FR-007 |
 | ET-34 | `Color` | 色。テーマ色・パレットの名・自分で決めた色の 3 通り | — | **エクスポートしない** | — | FR-007, FR-041 |
@@ -348,7 +346,6 @@ erDiagram
 | RL-5 | `Task` | `TaskGroup` | 0..n ─ 1 | タスクが載るタスクグループ（`grs.taskGroupId`）。どのタスクもちょうど 1 つを指す |
 | RL-7 | `TaskGroup` | `Task` | 0..n ─ 0..1 | タスクグループが代表する WBS のタスク（`representativeTaskUid`） |
 | RL-8 | `Project` | `Calendar` | 1 ─ 0..1 | 文書の既定のカレンダー（`calendarUid`） |
-| RL-9 | `Task` | `Calendar` | 0..n ─ 0..1 | 交換相手のタスクごとのカレンダー（`calendarUid`） |
 | RL-10 | `Resource` | `Calendar` | 0..n ─ 0..1 | 交換相手の担当ごとのカレンダー（`calendarUid`） |
 | RL-11 | `Calendar` | `Calendar` | 0..n ─ 0..1 | 継承元のカレンダー（`baseCalendarUid`） |
 | RL-12 | `Calendar` | `WeekDay` | 1 ─ 0..n | 曜日ごとの稼働（弱エンティティ） |
@@ -475,7 +472,6 @@ erDiagram
 | AT-30 | `Task` | `milestone` | 真偽 | 可 | — | Own | `Task/Milestone` | マイルストーンか。**既定は `false`** |
 | AT-34 | `Task` | `actualStart` | 日時 | 可 | — | Consume | `Task/ActualStart` | GRS は着手後のタスクの実績開始日を記録する。 |
 | AT-36 | `Task` | `actualFinish` | 日時 | 可 | — | Own | `Task/ActualFinish` | GRS は完了したタスクだけに実績終了日を記録する。 |
-| AT-33 | `Task` | `calendarUid` | 整数（`Uid`） | 可 | FK | Consume | `Task/CalendarUID` | GRS は MSPDI のタスクのカレンダーを記録する。GRS は稼働時間の計算と出力にプロジェクトカレンダーを使う（`FR-054`・`FR-057`）。 |
 | AT-31 | `Task` | `deadline` | 日時 | 可 | — | Own | `Task/Deadline` | 期限 |
 | AT-206 | `Task` | `hyperlink` | 文字列（1〜512 字） | 可 | — | Own | `Task/Hyperlink` | リンクのタイトル |
 | AT-207 | `Task` | `hyperlinkAddress` | 文字列（1〜2048 字） | 可 | — | Own | `Task/HyperlinkAddress` | リンク先の URL |
@@ -489,7 +485,7 @@ erDiagram
 | AT-209 | `Task` | `grs.style` | `TaskStyle` | 否 | — | GRS | — | 見た目（型 TaskStyle） |
 | AT-61 | `Task` | `grs.taskGroupId` | 文字列（UUID） | 否 | FK | GRS | — | 載せるタスクグループ |
 | AT-210 | `Task` | `grs.importOrigin` | `ImportOrigin` | 可 | — | GRS | — | インポート元の控え（型 ImportOrigin。インポートしたタスクだけ）。GRS で作ったタスクは importOrigin を持たない |
-| AT-43 | `Task` | `grs.passthrough` | `Passthrough` | 可 | — | Carry | — | GRS はタスクの持ち回りの値を要素名で引く（`ET-32`）。GRS は `FR-057` が作り直す値と省く値の原値を戻さない。 |
+| AT-43 | `Task` | `grs.passthrough` | `Passthrough` | 可 | — | Carry | — | GRS は `IMPS-878` に従って持ち回るタスクの値を要素名で引く（`ET-32`）。GRS は `FR-057` が作り直す値と省く値の原値を戻さない。 |
 | AT-42 | `Task` | `predecessorLinks` | `PredecessorLink[]` | 可 | — | Consume | `Task/PredecessorLink` | 先行への結び付き |
 | AT-45 | `PredecessorLink` | `predecessorUid` | 整数（`Uid`） | 否 | FK | Consume | `PredecessorLink/PredecessorUID` | 先行タスク。**後続は入れ子の位置が表す** |
 | AT-46 | `PredecessorLink` | `type` | 整数（列挙 4 値） | 否 | — | Consume | `PredecessorLink/Type` | 依存の種類（判別子ではない） |
@@ -624,3 +620,4 @@ erDiagram
 | DV-22 | `Assignment` | `actualWorkMinutes` | `Assignment/ActualWork` | GRS は実績の期間（分）に `DV-15` の値を掛ける（`EX-38`）。 |
 | DV-23 | `Assignment` | `remainingWorkMinutes` | `Assignment/RemainingWork` | GRS は残りの期間（分）に `DV-15` の値を掛ける（`EX-38`）。 |
 | DV-24 | `Assignment` | `workMinutes` | `Assignment/Work` | GRS は `DV-22` と `DV-23` の和を `EX-9` の形式で書く（`EX-38`）。 |
+| DV-25 | `Task` | `projectCalendarUid` | `Task/CalendarUID` | GRS は `EX-48` に従って出力するプロジェクトカレンダーの `UID` を使う。 |

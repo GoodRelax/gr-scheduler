@@ -15,12 +15,16 @@
 // default finish time in it. Where the two differ, the instant the 1.x GRS read is written, so every length stays (JCR-42).
 //
 // A text longer than GRS JSON 2.0.0 allows is cut at its end, and a hyperlink URL is left out, each with a note
-// holding the full text (JCR-35). Every other key keeps its name, value and place.
+// holding the full text (JCR-35).
 //
 // Spec: IMPS-2121, IMPS-2290, IMPS-2291, IMPS-2292
-// Pure: no DOM, no I/O, no clock. grs-json-versions.mjs calls it, generate_startup_template.py runs it,
-// and build_converter_page.py inlines it into docs/grs-json-converter/index.html, so it must stay one
-// plain module with no imports.
+
+import {
+  OMITTED_TASK_COLUMNS,
+  OMITTED_TASK_PASSTHROUGH_KEYS,
+  fieldOmissionOf,
+  taskOmissionNoteOf,
+} from './task-omissions.mjs'
 
 /** The root key of the semver versions (JCV-3, JCV-4). */
 const VERSION_KEY = 'grsJsonVersion'
@@ -611,6 +615,32 @@ function withNewProgressKeys(task, calendar, noted) {
     (key === place ? progress : OLD_PROGRESS_KEYS.includes(key) ? [] : [[key, value]])))
 }
 
+/** @param {Map<string, string[]>} uidsByNote @param {string} taskFieldPath @param {string} uid @purity non-pure */
+function addTaskOmissionUid(uidsByNote, taskFieldPath, uid) {
+  const note = taskOmissionNoteOf(taskFieldPath)
+  const uids = uidsByNote.get(note) ?? []
+  uids.push(uid)
+  uidsByNote.set(note, uids)
+}
+
+/** @param {Record<string, unknown>} task @param {Map<string, string[]>} uidsByNote @purity non-pure */
+function taskWithoutOmissions(task, uidsByNote) {
+  const columns = fieldOmissionOf(task, OMITTED_TASK_COLUMNS)
+  const uid = Number.isInteger(task['uid']) ? String(task['uid']) : 'without an integer uid'
+  for (const column of columns.omittedKeys) addTaskOmissionUid(uidsByNote, column, uid)
+
+  const grs = task['grs']
+  if (!isFields(grs) || !isFields(grs['passthrough'])) return columns.keptFields
+  const passthrough = fieldOmissionOf(grs['passthrough'], OMITTED_TASK_PASSTHROUGH_KEYS)
+  if (passthrough.omittedKeys.length === 0) return columns.keptFields
+  for (const key of passthrough.omittedKeys) addTaskOmissionUid(uidsByNote, `grs.passthrough.${key}`, uid)
+
+  const keptGrs = { ...grs }
+  if (Object.keys(passthrough.keptFields).length === 0) delete keptGrs['passthrough']
+  else keptGrs['passthrough'] = passthrough.keptFields
+  return { ...columns.keptFields, grs: keptGrs }
+}
+
 /**
  * One task: the times of JCR-42 first, because the slopes and the progress are counted from the dates that are written.
  * @param {Record<string, unknown>} task
@@ -764,8 +794,12 @@ export function convertSemver1ToSemver2(document, grsJsonVersion, textColumns = 
   /** @type {ProjectCalendar | undefined} */
   let read
   const calendar = () => (read ??= projectCalendarOf(document['scheduleData']))
+  /** @type {Map<string, string[]>} */
+  const omissionUidsByNote = new Map()
   const tasksConverted = changedAt(withPercentNamesRenamed(document), ['scheduleData', 'tasks'], (tasks) =>
-    Array.isArray(tasks) ? tasks.map((task) => (isFields(task) ? convertedTask(task, calendar(), noted) : task)) : tasks)
+    Array.isArray(tasks) ? tasks.map((task) => (
+      isFields(task) ? convertedTask(taskWithoutOmissions(task, omissionUidsByNote), calendar(), noted) : task
+    )) : tasks)
   const baselinesConverted = changedAt(tasksConverted, ['scheduleData', 'baselineTasks'], (rows) =>
     Array.isArray(rows) ? rows.map((row) => (isFields(row) ? convertedBaselineTask(row, calendar(), noted) : row)) : rows)
   /** @type {string[]} */
@@ -789,5 +823,6 @@ export function convertSemver1ToSemver2(document, grsJsonVersion, textColumns = 
   const progressNotes = /** @type {(keyof typeof PROGRESS_NOTES)[]} */ (Object.keys(PROGRESS_NOTES)).flatMap((kind) => noteOf(PROGRESS_NOTES[kind], noted[kind]))
   // Why: a task and its BaselineTask share one uid, which the note names once.
   const finishTimeNotes = noteOf(FINISH_TIME_NOTE, [...new Set(noted.finishTimeWritten)])
-  return { ok: true, doc, notes: [...noteOf(CUT_NOTE, noted.cut), ...textNotes, ...progressNotes, ...finishTimeNotes, ...statusDateNotes] }
+  const omissionNotes = [...omissionUidsByNote].flatMap(([note, uids]) => noteOf(note, uids))
+  return { ok: true, doc, notes: [...noteOf(CUT_NOTE, noted.cut), ...textNotes, ...progressNotes, ...finishTimeNotes, ...statusDateNotes, ...omissionNotes] }
 }

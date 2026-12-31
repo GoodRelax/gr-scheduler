@@ -531,9 +531,6 @@ const DANGLING: Readonly<Record<string, () => DocumentUnderTest>> = {
   'Task.parentTaskUid': () =>
     withSchedule({ tasks: [TASK_A, { ...TASK_B, parentTaskUid: MISSING_UID }] }),
 
-  'Task.calendarUid': () =>
-    withSchedule({ tasks: [{ ...TASK_A, calendarUid: MISSING_UID }, TASK_B] }),
-
   'Task.grs.taskGroupId': () =>
     withSchedule({ tasks: [TASK_A, withGrs(TASK_B, { taskGroupId: MISSING_GROUP_ID })] }),
 
@@ -791,6 +788,13 @@ describe('table T-220 -- the document invariants, through scheduleViolations (PI
 
   it('breaks every foreign key column table T-058 marks, and no column it does not', () => {
     expect(Object.keys(DANGLING).sort()).toEqual([...FOREIGN_KEY_COLUMNS].sort())
+  })
+
+  it('T-058 / IV-2: the retired Task.calendarUid is absent from the roster and raises no foreign key violation', () => {
+    expect(T058.rows.map(memberOf)).not.toContain('Task.calendarUid')
+    const taskWithRetiredCalendar = { ...TASK_A, calendarUid: MISSING_UID }
+    const { schedule, settings } = withSchedule({ tasks: [taskWithRetiredCalendar, TASK_B] })
+    expect(scheduleViolations(schedule, settings).filter((violation) => violation.row === 'IV-2')).toEqual([])
   })
 
   // Spec: IMPS-841

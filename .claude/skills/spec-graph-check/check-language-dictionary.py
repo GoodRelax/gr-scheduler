@@ -84,7 +84,7 @@ EXEMPT = {
     },
     'erd.json': {
         '/entities[]/columns[]/type': (
-            143, 'a CLASSIFICATION, not prose: 「文字列（16 字以下）」 is a type '
+            142, 'a CLASSIFICATION, not prose: 「文字列（16 字以下）」 is a type '
                  'and a range, and the Japanese wording of it is a display '
                  'decision. Wrapping it would fix the wording in the '
                  'manuscript. CR-176 left it for the change that decides how '
@@ -95,7 +95,9 @@ EXEMPT = {
                  'went with it: CR-851 replaced the column by the boolean '
                  '`required`, so it holds no string (its history is in git). '
                  '144->143 on 2026-12-31: bundle 13 (CR-949) removed one typed '
-                 'column; a lowering (JDG-520).'),
+                 'column; a lowering (JDG-520). '
+                 '143->142 on 2027-01-01: CR-961 removed Task.calendarUid; '
+                 'a lowering.'),
         '/entities[]/columns[]/columns[]/type': (
             16, 'CR-950 adds the nested type of Task.grs.aiUsageNote. '
                 'The same CLASSIFICATION as /entities[]/columns[]/type, one '

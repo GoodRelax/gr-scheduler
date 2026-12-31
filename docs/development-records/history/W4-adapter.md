@@ -734,6 +734,7 @@ CR-196  AM-13 の結線             ✅  **2026-08-23 に閉じた。赤 2 件�
 | UF-36 | `mspdi-codec.ts` | 内部 | pure |  | ✅ 受入済 |
 | UF-153 | `mspdi-xml.ts` | 内部 | pure |  | 🔧 実装済 |
 | UF-154 | `mspdi-child-placement.ts` | 内部 | pure |  | 🔧 実装済 |
+| UF-325 | `read-omissions.ts` | 内部 | pure |  | 🔧 実装済 |
 | UF-155 | `mspdi-slope-frames.ts` | 内部 | pure |  | 🔧 実装済 |
 | UF-156 | `mspdi-imported-task-groups.ts` | 内部 | pure |  | 🔧 実装済 |
 | UF-274 | `mspdi-calendars.ts` | 内部 | pure |  | 🔧 実装済 |

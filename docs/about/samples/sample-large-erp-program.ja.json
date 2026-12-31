@@ -1827,7 +1827,6 @@
             "BCWP": "7687200",
             "PhysicalPercentComplete": "57",
             "EarnedValueMethod": "0",
-            "#StopCountedFrom": "PT2288H0M0S",
             "Baseline": [
               {
                 "Number": "0",
@@ -2410,7 +2409,6 @@
             "BCWP": "1496000",
             "PhysicalPercentComplete": "54",
             "EarnedValueMethod": "0",
-            "#StopCountedFrom": "PT2048H0M0S",
             "Baseline": [
               {
                 "Number": "0",
@@ -2955,7 +2953,6 @@
             "BCWP": "0",
             "PhysicalPercentComplete": "90",
             "EarnedValueMethod": "0",
-            "#StopCountedFrom": "PT7H12M0S",
             "ExtendedAttribute": [
               {
                 "FieldID": "188743731",
@@ -11062,7 +11059,6 @@
             "BCWP": "21250867",
             "PhysicalPercentComplete": "89",
             "EarnedValueMethod": "0",
-            "#StopCountedFrom": "PT825H55M0S",
             "Baseline": [
               {
                 "Number": "0",
@@ -11166,7 +11162,6 @@
             "BCWP": "5182234",
             "PhysicalPercentComplete": "90",
             "EarnedValueMethod": "0",
-            "#StopCountedFrom": "PT835H12M0S",
             "Baseline": [
               {
                 "Number": "0",
@@ -12172,7 +12167,6 @@
             "BCWP": "0",
             "PhysicalPercentComplete": "90",
             "EarnedValueMethod": "0",
-            "#StopCountedFrom": "PT28H48M0S",
             "ExtendedAttribute": [
               {
                 "FieldID": "188743731",
@@ -12557,7 +12551,6 @@
             "BCWP": "5700634",
             "PhysicalPercentComplete": "89",
             "EarnedValueMethod": "0",
-            "#StopCountedFrom": "PT790H19M0S",
             "Baseline": [
               {
                 "Number": "0",
@@ -13563,7 +13556,6 @@
             "BCWP": "0",
             "PhysicalPercentComplete": "90",
             "EarnedValueMethod": "0",
-            "#StopCountedFrom": "PT28H48M0S",
             "ExtendedAttribute": [
               {
                 "FieldID": "188743731",
@@ -13948,7 +13940,6 @@
             "BCWP": "5184000",
             "PhysicalPercentComplete": "89",
             "EarnedValueMethod": "0",
-            "#StopCountedFrom": "PT772H31M0S",
             "Baseline": [
               {
                 "Number": "0",
@@ -14954,7 +14945,6 @@
             "BCWP": "0",
             "PhysicalPercentComplete": "90",
             "EarnedValueMethod": "0",
-            "#StopCountedFrom": "PT28H48M0S",
             "ExtendedAttribute": [
               {
                 "FieldID": "188743731",
@@ -15339,7 +15329,6 @@
             "BCWP": "5184000",
             "PhysicalPercentComplete": "89",
             "EarnedValueMethod": "0",
-            "#StopCountedFrom": "PT772H31M0S",
             "Baseline": [
               {
                 "Number": "0",
@@ -16345,7 +16334,6 @@
             "BCWP": "0",
             "PhysicalPercentComplete": "90",
             "EarnedValueMethod": "0",
-            "#StopCountedFrom": "PT28H48M0S",
             "ExtendedAttribute": [
               {
                 "FieldID": "188743731",
@@ -16729,7 +16717,6 @@
             "BCWP": "6571200",
             "PhysicalPercentComplete": "97",
             "EarnedValueMethod": "0",
-            "#StopCountedFrom": "PT1171H45M0S",
             "Baseline": [
               {
                 "Number": "0",
@@ -16955,7 +16942,6 @@
             "BCWP": "851200",
             "PhysicalPercentComplete": "97",
             "EarnedValueMethod": "0",
-            "#StopCountedFrom": "PT814H48M0S",
             "Baseline": [
               {
                 "Number": "0",
@@ -17336,7 +17322,6 @@
             "BCWP": "0",
             "PhysicalPercentComplete": "90",
             "EarnedValueMethod": "0",
-            "#StopCountedFrom": "PT57H36M0S",
             "ExtendedAttribute": [
               {
                 "FieldID": "188743731",
@@ -17481,7 +17466,6 @@
             "BCWP": "851200",
             "PhysicalPercentComplete": "97",
             "EarnedValueMethod": "0",
-            "#StopCountedFrom": "PT776H0M0S",
             "Baseline": [
               {
                 "Number": "0",
@@ -17862,7 +17846,6 @@
             "BCWP": "0",
             "PhysicalPercentComplete": "90",
             "EarnedValueMethod": "0",
-            "#StopCountedFrom": "PT57H36M0S",
             "ExtendedAttribute": [
               {
                 "FieldID": "188743731",
@@ -18007,7 +17990,6 @@
             "BCWP": "851200",
             "PhysicalPercentComplete": "97",
             "EarnedValueMethod": "0",
-            "#StopCountedFrom": "PT776H0M0S",
             "Baseline": [
               {
                 "Number": "0",
@@ -18388,7 +18370,6 @@
             "BCWP": "0",
             "PhysicalPercentComplete": "90",
             "EarnedValueMethod": "0",
-            "#StopCountedFrom": "PT57H36M0S",
             "ExtendedAttribute": [
               {
                 "FieldID": "188743731",
@@ -18533,7 +18514,6 @@
             "BCWP": "851200",
             "PhysicalPercentComplete": "97",
             "EarnedValueMethod": "0",
-            "#StopCountedFrom": "PT756H36M0S",
             "Baseline": [
               {
                 "Number": "0",
@@ -18914,7 +18894,6 @@
             "BCWP": "0",
             "PhysicalPercentComplete": "90",
             "EarnedValueMethod": "0",
-            "#StopCountedFrom": "PT57H36M0S",
             "ExtendedAttribute": [
               {
                 "FieldID": "188743731",
@@ -19059,7 +19038,6 @@
             "BCWP": "851200",
             "PhysicalPercentComplete": "97",
             "EarnedValueMethod": "0",
-            "#StopCountedFrom": "PT756H36M0S",
             "Baseline": [
               {
                 "Number": "0",
@@ -19440,7 +19418,6 @@
             "BCWP": "0",
             "PhysicalPercentComplete": "90",
             "EarnedValueMethod": "0",
-            "#StopCountedFrom": "PT57H36M0S",
             "ExtendedAttribute": [
               {
                 "FieldID": "188743731",
@@ -19585,7 +19562,6 @@
             "BCWP": "851200",
             "PhysicalPercentComplete": "97",
             "EarnedValueMethod": "0",
-            "#StopCountedFrom": "PT814H48M0S",
             "Baseline": [
               {
                 "Number": "0",
@@ -19966,7 +19942,6 @@
             "BCWP": "0",
             "PhysicalPercentComplete": "90",
             "EarnedValueMethod": "0",
-            "#StopCountedFrom": "PT57H36M0S",
             "ExtendedAttribute": [
               {
                 "FieldID": "188743731",
@@ -20285,7 +20260,6 @@
             "BCWP": "19002880",
             "PhysicalPercentComplete": "93",
             "EarnedValueMethod": "0",
-            "#StopCountedFrom": "PT1384H0M0S",
             "Baseline": [
               {
                 "Number": "0",
@@ -24227,7 +24201,6 @@
             "BCWP": "6077248",
             "PhysicalPercentComplete": "17",
             "EarnedValueMethod": "0",
-            "#StopCountedFrom": "PT344H45M0S",
             "Baseline": [
               {
                 "Number": "0",
@@ -24331,7 +24304,6 @@
             "BCWP": "5180448",
             "PhysicalPercentComplete": "35",
             "EarnedValueMethod": "0",
-            "#StopCountedFrom": "PT485H48M0S",
             "Baseline": [
               {
                 "Number": "0",
@@ -26583,7 +26555,6 @@
             "BCWP": "896800",
             "PhysicalPercentComplete": "11",
             "EarnedValueMethod": "0",
-            "#StopCountedFrom": "PT212H31M0S",
             "Baseline": [
               {
                 "Number": "0",
@@ -27562,7 +27533,6 @@
             "BCWP": "6793920",
             "PhysicalPercentComplete": "46",
             "EarnedValueMethod": "0",
-            "#StopCountedFrom": "PT853H45M0S",
             "Baseline": [
               {
                 "Number": "0",
@@ -30070,7 +30040,6 @@
         "start": "2027-07-08T17:00:00",
         "finish": "2027-07-12T17:00:00",
         "milestone": false,
-        "calendarUid": 2,
         "parentTaskUid": 227,
         "siblingIndex": 1,
         "grs": {
@@ -30202,7 +30171,6 @@
         "start": "2027-07-30T17:00:00",
         "finish": "2027-08-02T17:00:00",
         "milestone": false,
-        "calendarUid": 2,
         "parentTaskUid": 227,
         "siblingIndex": 2,
         "grs": {
@@ -30596,7 +30564,6 @@
         "start": "2027-08-09T17:00:00",
         "finish": "2027-08-12T17:00:00",
         "milestone": false,
-        "calendarUid": 2,
         "parentTaskUid": 227,
         "siblingIndex": 5,
         "grs": {
@@ -30717,7 +30684,6 @@
         "start": "2027-08-12T17:00:00",
         "finish": "2027-08-14T17:00:00",
         "milestone": false,
-        "calendarUid": 2,
         "parentTaskUid": 227,
         "siblingIndex": 6,
         "grs": {
@@ -31419,7 +31385,6 @@
         "start": "2027-09-29T17:00:00",
         "finish": "2027-10-03T17:00:00",
         "milestone": false,
-        "calendarUid": 2,
         "parentTaskUid": 238,
         "siblingIndex": 1,
         "grs": {
@@ -31791,7 +31756,6 @@
         "start": "2027-10-08T17:00:00",
         "finish": "2027-10-12T17:00:00",
         "milestone": false,
-        "calendarUid": 2,
         "parentTaskUid": 238,
         "siblingIndex": 4,
         "grs": {
@@ -31912,7 +31876,6 @@
         "start": "2027-10-12T17:00:00",
         "finish": "2027-10-14T17:00:00",
         "milestone": false,
-        "calendarUid": 2,
         "parentTaskUid": 238,
         "siblingIndex": 5,
         "grs": {

@@ -43,6 +43,7 @@ import { type MspdiAssignees, mspdiAssigneesOf, type RemovedParentReference, typ
 import { mspdiCalendarOf } from './mspdi-progress-reading'
 import { FULL_ASSIGNMENT_PERCENT, latestTaskFinish, mspdiDateTimeOf, type MspdiProgress, workTextOf } from './mspdi-progress-writing'
 import { calendarsFromRoot, exceptionDaysWithUnreadTimes, type ExceptionDayWithUnreadTimes, scheduleWithExportCalendar, writtenCalendars } from './mspdi-calendars'
+import { withoutOmittedElements } from './read-omissions'
 
 export type { MspdiFault, MspdiRefusalReason } from './mspdi-xml'
 
@@ -291,14 +292,8 @@ const PROJECT_REBUILT: readonly string[] = ['LastSaved', 'Calendars', 'Tasks', '
 
 export const TASK_PLAN_COLUMNS: ColumnPairs = [
   ['uid', 'UID'], ['name', 'Name'], ['start', 'Start'], ['finish', 'Finish'],
-  ['milestone', 'Milestone'], ['calendarUid', 'CalendarUID'], ['deadline', 'Deadline'],
+  ['milestone', 'Milestone'], ['deadline', 'Deadline'],
   ['hyperlink', 'Hyperlink'], ['hyperlinkAddress', 'HyperlinkAddress'], ['notes', 'Notes'],
-]
-
-export const TASK_COLUMNS: ColumnPairs = [
-  ...TASK_PLAN_COLUMNS,
-  ['actualStop', 'Stop'], ['plannedResume', 'Resume'],
-  ['actualStart', 'ActualStart'], ['actualFinish', 'ActualFinish'],
 ]
 
 export const TASK_REBUILT: readonly string[] = [
@@ -501,7 +496,7 @@ function scheduleDataFromRoot(
   current: ScheduleData,
 ): ScheduleDataReading | TaskStructureFault {
   const calendars = calendarsFromRoot(root)
-  const project = projectFromRoot(root, namespace)
+  const project = projectFromRoot(withoutOmittedElements(root), namespace)
   const calendarSchedule: ScheduleData = {
     scheduleDataTimeZone: current.scheduleDataTimeZone,
     project,
@@ -654,7 +649,7 @@ export function rowsFromRoot<Row>(
   for (const element of collection?.children ?? []) {
     if (element.name !== rowName) continue
     ordinal += 1
-    const read = rowOf(element, path)
+    const read = rowOf(withoutOmittedElements(element), path)
     if (read.kind === 'row') {
       for (const rowNotice of read.notices ?? []) notices.push(rowNotice)
       if (isIncluded !== undefined && !isIncluded(read.row)) continue
