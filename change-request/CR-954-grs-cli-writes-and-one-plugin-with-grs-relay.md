@@ -36,6 +36,7 @@
 - 決定 41: 版が新しいファイルのタスクが 表 T-019 のどの行にも合わないとき、`GRS` と GRS CLI は、版の新しさを先に告げる（`RS-64`・`grsJsonVersionTooNew`、`IMPS-388`・`IMPS-2269`、`SCN-505`・`SCN-480` の例）。新しい版は 表 T-019 の行を増やしていることがあり、「元のファイルの実績を直す」と案内する `RS-120` は、正しいファイルを人に直させる。`IMPS-1007` の 2 文目（新しい版の文書を拒むときは `RS-64`）とも合う。新しい外の名は足さない。
 - 決定 42: 今の版のファイルを状態の矛盾で断るとき、GRS CLI の理由は `documentInvalid` とする（`IMPS-2269`）。`IMPS-388` が `Agent API` の理由を `documentInvalid` と決めており、ファイルはスキーマには合っているので、`schemaViolation` は嘘になる。
 - 決定 43: `validateDocument` は、状態の矛盾を持つ今の版のファイルを断らず、合わないタスクを `documentInvalid` で数え、残りの点検も走らせる（`IMPS-2177`、`SCN-506`）。残りの点検を止めると、`actualFinishWithoutActualStart` は、GRS CLI でもページでも 1 件も数えられない。
+- 決定 44: `importDocument` と `reopenFile` が GRS JSON を `schemaViolation` か `documentInvalid` で断るとき、`GRS` は `documentFaults` を返す（`SCN-507`）。表 T-400 の `AV-3` は、2 つの理由のときに `documentFaults` を持つと決めており、用語集も `documentFaults` が誤りを 1 つずつ並べると AI に説明している。仕様の文は変えず、コードを直す。`message` に表の番号を入れない決まりも `AV-3` にある。
 - 決定 39: GRS CLI は、全部のパスを渡せば、どのフォルダにもエクスポートする（`IMPS-2255`）。相対の名の決まりは変えない（`../` は `badFileName`）。GRS CLI は人に聞かない —— AI のアプリが、GRS CLI を走らせる前に人に聞く。
 - 決定 1: `readTasks` の `columnKeys` に `aiUsageNote` を足す。`columnKeys` が空のときは `notes` と同じく返さない。CR-946 の決定 4（「備考は長い」）と同じ理由であり、AI Usage Note は 1024 字まで持てる。`Task.grs` の中の値を 1 列に平らにする形は `taskGroupId` の前例に従う。
 - 決定 2: `IMPS-2198`（AI Usage Note を使わない所）は変えない。`IMPS-2198` が禁じるのは画面と検索と MSPDI であり、AI が名指して読む `readTasks` は含まない。検索と絞り込みの条件にも足さない。
@@ -83,7 +84,7 @@
 | `spec-ch5-01.md` | 要求の数を 190 に、起点のユニットを持たない要求を 13 に直し、`FR-397`〜`FR-400` の確かめる手立てを書いた。`FR-401` の起点は `UF-187` である |
 | `_source/agent-api-members.json` | `AM-39` の `columnKeys` の説明、`AV-45`・`AV-47` に `aiUsageNote`。`AV-3`・`AV-4`・`AV-21` に、GRS CLI も同じ値と形で答えることを足した |
 | `_source/glossary.json` | `columnKeys` の説明を直し、`GRS CLI`・`fileChanged`・`writerName` を足した。`refusedBy` の `page`・`relay` と `saveFolderUnavailable` に、GRS CLI での意味を足した |
-| `08-10-test.md` | `UC-013` に `SCN-430`〜`SCN-459`・`SCN-478`〜`SCN-483`・`SCN-488`〜`SCN-496`、`UC-012` に `SCN-497`〜`SCN-504`、`UC-018` に `SCN-505`、`UC-013` に `SCN-506` を足した。`SCN-480` に例を 2 つ足した |
+| `08-10-test.md` | `UC-013` に `SCN-430`〜`SCN-459`・`SCN-478`〜`SCN-483`・`SCN-488`〜`SCN-496`、`UC-012` に `SCN-497`〜`SCN-504`・`SCN-507`、`UC-018` に `SCN-505`、`UC-013` に `SCN-506` を足した。`SCN-480` に例を 2 つ足した |
 | `spec-ch4-15.md` の `FR-401`・`FR-398`・`AG-12` の ⑨、`design-mcp-relay.md` の 3.1・5・6・7 | GRS Relay が人の許したフォルダに保存する決まり（表 T-773）と、GRS CLI が全部のパスにエクスポートする決まりを書いた（問 8-2 の「a」） |
 | `_source/agent-api-members.json`（と原稿のスキーマ）・`_source/glossary.json` | 理由 `saveFolderNotAllowed`、断りの文 2 つ、人に見せる問いの文（`relayQuestionTexts`）、案内とエクスポートの道具と `fileName` の説明 |
 | 生成物 | `tbl-agent-api-members.md`・`tbl-row-id-prefixes.md`・`agent-api-members.ts`・`mcp-tool-descriptions.json`・`test-inventory.md`・用語集の確かめの 2 つの表（`npm run gen` の各段） |
@@ -98,11 +99,11 @@
 | 表 | +5 | 422 → 427 |
 | 表の行（`IMPS-`） | +49（15・5・8・9・11 と、表 T-667 の 1） | 登録簿の歩いた行 6011 → 6060 |
 | 図 | 0 | 33 → 33 |
-| 場面 | +55 | `SCN-430`〜`SCN-459`・`SCN-478`〜`SCN-483`・`SCN-488`〜`SCN-506` |
+| 場面 | +56 | `SCN-430`〜`SCN-459`・`SCN-478`〜`SCN-483`・`SCN-488`〜`SCN-507` |
 
 ### 1.2 新しい ID
 
-`FR-397`〜`FR-400`、表 T-769〜表 T-772、`IMPS-2240`〜`IMPS-2260`・`IMPS-2262`〜`IMPS-2278`、`SCN-430`〜`SCN-459`・`SCN-478`〜`SCN-483`・`SCN-488`〜`SCN-495`。2026-12-30 に当てる直前に、取得した枝の全部を `git grep` で調べ、どの枝の番号とも重ならないことを確かめた（CR-951 が `FR-396`・`T-768`・`IMPS-2230` まで、CR-953 が `SCN-423` までを使う）。`SCN-460`〜`SCN-477` は枝 `claude/project-thread-ier6jm` が使うので飛ばした。`SCN-484`〜`SCN-487` も、ほかの 2 つの枝が使うので飛ばした。`FR-401`・表 T-773・`IMPS-2279`〜`IMPS-2289`・`SCN-496`〜`SCN-504` は、2026-12-31 に取得した枝の全部を同じく調べて取った。`SCN-505`・`SCN-506` も同じである。
+`FR-397`〜`FR-400`、表 T-769〜表 T-772、`IMPS-2240`〜`IMPS-2260`・`IMPS-2262`〜`IMPS-2278`、`SCN-430`〜`SCN-459`・`SCN-478`〜`SCN-483`・`SCN-488`〜`SCN-495`。2026-12-30 に当てる直前に、取得した枝の全部を `git grep` で調べ、どの枝の番号とも重ならないことを確かめた（CR-951 が `FR-396`・`T-768`・`IMPS-2230` まで、CR-953 が `SCN-423` までを使う）。`SCN-460`〜`SCN-477` は枝 `claude/project-thread-ier6jm` が使うので飛ばした。`SCN-484`〜`SCN-487` も、ほかの 2 つの枝が使うので飛ばした。`FR-401`・表 T-773・`IMPS-2279`〜`IMPS-2289`・`SCN-496`〜`SCN-504` は、2026-12-31 に取得した枝の全部を同じく調べて取った。`SCN-505`〜`SCN-507` も同じである。
 
 ---
 
@@ -197,6 +198,7 @@
 | `IMPS-388`・`IMPS-1002` | マイナーかパッチだけが新しいファイルのタスクが 表 T-019 に合わないと、`RS-120` を告げる（`json-codec.ts` の `documentFromJson` が、版の新しさより先に `progressStateFaultsOf` を見る） | `RS-64` を告げる。`Agent API` では `grsJsonVersionTooNew` |
 | `IMPS-2269` | GRS CLI は、`RS-120` で断られたファイルを `schemaViolation` で断る | `documentInvalid` で断る。`documentFaults` の `reason` も `documentInvalid` |
 | `IMPS-2177` | `validateDocument` は、`RS-120` のファイルの矛盾を `schemaViolation` に数え、残りの点検を走らせない | `documentInvalid` に数え、残りの点検を走らせる |
+| 表 T-400 の `AV-3` | `importDocument` は、`schemaViolation` と状態の矛盾の `documentInvalid` で断るとき、誤りの所を `message` の中にだけ書く（`agent-api-answers.ts` の `withVersionValues`）。`reopenFile` は、誤りの所をどこにも書かない（`document-file-flow.ts` の `refusalOfDecoding`） | 2 つとも `documentFaults` を返す |
 | `IMPS-2263` | 引数の誤りは、使い方の文だけを出す | `malformedRequest`（`relay`）の JSON も返す。終了コードは 2 のまま |
 | `IMPS-2255` | 出力先のフォルダが無いと断る | フォルダを作って書く |
 | `IMPS-2255` | 全部のパスを `badFileName` で断る | どのフォルダにも書く |
@@ -215,6 +217,7 @@
 | `SCN-457`〜`SCN-459`・`SCN-478`・`SCN-479` | 15 分、時計の戻り、消す条件、人の控え、消せないとき、書かない呼び出し | 無い |
 | `SCN-488`〜`SCN-492` | 同じ 1 秒の 2 度の更新、先の刻を持つファイル、ほかの書き手に負けたときの控え | 無い |
 | `SCN-505`・`SCN-506` | 版が新しく状態も矛盾するファイル、状態の矛盾を数える `validateDocument` | 無い。`dfc-357-fr-073-a-newer-version-is-opened-not-refused.test.ts` に近い試験がある |
+| `SCN-507` | 文書の誤りの所を返す `importDocument` と `reopenFile` | 無い。`cr-932` と `cr-949-w6` に近い試験がある |
 | `SCN-480`〜`SCN-483` | 断りの JSON、`readSchema` の断り、書き出しの答え、取次の `member` | 無い |
 | `SCN-437`・`SCN-439` | ほかの書き手、書く途中の失敗 | `file-publication.test.ts` に近い試験がある |
 | `SCN-440`〜`SCN-442` | エクスポートの名、上書き、使い方の誤り | `grs-cli-core.test.ts` に近い試験がある |
@@ -300,4 +303,5 @@ GRS CLI の動きは、`node tools/grs-cli/build-standalone.mjs --out <file>` �
 - `defects.md` に足す行の案 4 —— 「GRS Relay が自分で断るとき、`fileExists`・`badFileName`・`saveFolderUnavailable` などの断りの `member` が空である。表 T-400 の `AV-3` は、拒まれた道具の名を入れると決めている」。
 - `defects.md` に足す行の案 5 —— 「同じ書き手が同じ 1 秒に文書を 2 度直すと、2 つの更新が同じ刻印を持ち、1 度目の刻印を渡した書き込みが `AG-2` を通って 2 度目の編集を消す（GRS CLI・GRS のページ）。`IMPS-2260`・`SCN-488`・`SCN-489` で直す」。
 - `defects.md` に足す行の案 6 —— 「人が作った `<ファイル名>.bak` を、GRS CLI の編集と GRS Relay の上書きが、読み取り専用でも上書きして消す。`IMPS-2243`・`AG-12` の ⑨・`SCN-432`・`SCN-493` で直す」。
+- `defects.md` に足す行の案 7（`DFC-4156` の予定） —— 「`importDocument` と `reopenFile` は、スキーマに合わない GRS JSON（`schemaViolation`）と、実績と中断のキーが 表 T-019 に合わない GRS JSON（`documentInvalid`）を断るとき、`documentFaults` を返さない。`importDocument` は誤りの所を `message` の中にだけ書き、`reopenFile` はどこにも書かない。AI は、直す所を欄から読めない。前からの動きで、コードの席が 2026-12-31 に見つけた。期待: 表 T-400 の `AV-3` のとおり、誤りごとに `jsonPointer`・`reason`・`message` を返す。直し: `withVersionValues` と `refusalOfDecoding` が、読み込みの誤りを `documentFaults` に入れる。`SCN-507` で確かめる」。
 - `defects.md` に足す行の案 2 —— 「`tools/grs-cli/build-standalone.mjs` は、起動したフォルダが違うと違うバイト列を作る（`IMPS-2273`）」。
