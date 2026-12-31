@@ -509,12 +509,15 @@ function actualStartBy(context: FixContext, task: Task, finishDay: CalendarDay):
 /** @purity pure */
 function raisedFinishOf(context: FixContext, task: Task, actualStart: string, finish: string): string {
   const { calendar } = context
+  const project = projectOf(context.schedule)
   const from = instantOnSide(calendar, actualStart, 'start')
   const to = instantOnSide(calendar, finish, 'finish')
-  const startDay = startColumnDayOf(task, actualStart, projectOf(context.schedule))
-  if (task.milestone === true || from === null || startDay === null || to !== from) return finish
-  if (context.isTimeOfDayVisible) return textOfInstant(from + 1)
-  return textOfFinishSide(lastDayForLength(calendar, startDay, SETTINGS_CONSTANTS.actualInitialWorkingDays), projectOf(context.schedule))
+  const startDay = startColumnDayOf(task, actualStart, project)
+  const lastDay = finishSideDayOf(finish, project)
+  if (task.milestone === true || from === null || to === null || startDay === null || lastDay === null) return finish
+  if (context.isTimeOfDayVisible) return to > from ? finish : textOfInstant(from + 1)
+  const floorDay = lastDayForLength(calendar, startDay, SETTINGS_CONSTANTS.actualInitialWorkingDays)
+  return to > from && compareDays(lastDay, floorDay) >= 0 ? finish : textOfFinishSide(floorDay, project)
 }
 
 // Spec: FA-13, FA-24, PR-6, IMPS-664, IMPS-680

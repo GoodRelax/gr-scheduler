@@ -1,4 +1,4 @@
-// File: cr-958-a-typed-finish-day-is-that-day-as-ms-project-writes-it.contract.test: CR-958 (BGQA124 question 11, BGQA148): SCN-570 .. SCN-589 and SCN-610 .. SCN-634, the typed finish day, the day shown, the marks, the finish edge let go and the refusal of a task of no length, as MS Project does them.
+// File: cr-958-a-typed-finish-day-is-that-day-as-ms-project-writes-it.contract.test: CR-958 (BGQA124 question 11, BGQA148): SCN-570 .. SCN-589 and SCN-610 .. SCN-635, the typed finish day, the day shown, the marks, the finish edge let go and the refusal of a task of no length, as MS Project does them.
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -56,6 +56,8 @@ interface Hours { readonly startTime: string; readonly finishTime: string }
 // Why: "the 0:00 document" and "the 17:00 document" of the scenarios, by the default times of the project (IMPS-909).
 const MIDNIGHT: Hours = { startTime: '00:00:00', finishTime: '00:00:00' }
 const SEVENTEEN: Hours = { startTime: '08:00:00', finishTime: '17:00:00' }
+
+const EIGHT_TO_MIDNIGHT: Hours = { startTime: '08:00:00', finishTime: '00:00:00' }
 
 const spans = (...pairs: readonly (readonly [string, string])[]) => pairs.map(([fromTime, toTime]) => ({ fromTime, toTime }))
 const AROUND_THE_CLOCK = [1, 2, 3, 4, 5, 6, 7].map((dayType) => ({ dayType, dayWorking: true, workingTimes: spans(['00:00:00', '00:00:00']) }))
@@ -671,13 +673,13 @@ describe('an actual that would have no length ends with its floor day while the 
     expect(results.flatMap((one) => (one.ok ? [] : one.refusals.map((refusal) => refusal.rule)))).toEqual(['IV-21'])
   })
 
-  // Spec: IMPS-403, IMPS-909, IV-21
+  // Spec: SCN-635, IMPS-403, IMPS-909, IV-21, RS-88
   // Why: 8:00 to 0:00 -- the day typed is its 00:00, eight hours before the start, so there is no equal instant to raise.
-  it('in a document of 8:00 to 0:00 the day of actualStart typed as the actual finish is refused', () => {
+  it('SCN-635: in a document of 8:00 to 0:00 the day of actualStart typed as the actual finish is refused', () => {
     const started = `${TYPED}T08:00:00`
-    const document = documentOf({ startTime: '08:00:00', finishTime: '00:00:00' }, [{ ...RUNNING, actualStart: started }])
+    const document = documentOf(EIGHT_TO_MIDNIGHT, [{ ...RUNNING, actualStart: started, actualStop: undefined }])
     const results = commandsTyped(document, 'task', DESIGN, 'actualFinish', TYPED).map((command) => edited(document, command))
-    expect(results.flatMap((one) => (one.ok ? [] : one.refusals.map((refusal) => refusal.rule)))).toEqual(['IV-21'])
+    expect(results.map((one) => (one.ok ? null : notificationReasonOfRefusals(one.refusals)))).toEqual(['RS-88'])
     expect(edited(document, finishedBy(started, `${TYPED}T00:00:00`)).ok).toBe(false)
   })
 
@@ -833,7 +835,7 @@ describe('a fix writes a date the author picks as typed, and a day it works out 
 
   // Why: the task after began on 01-08 and is done, the task before is not, so GRS suggests that it finished on 01-08.
   /** @purity pure */
-  const lateStartIn = (hours: typeof MIDNIGHT | typeof SEVENTEEN, before: Record<string, unknown>) => documentOf(hours, [
+  const lateStartIn = (hours: Hours, before: Record<string, unknown>) => documentOf(hours, [
     taskRow(DESIGN, before),
     taskRow(MILESTONE, { start: `${TYPED}T${hours.startTime}`, finish: '2027-01-12T00:00:00', actualStart: `${TYPED}T${hours.startTime}`, actualFinish: '2027-01-12T00:00:00', predecessorLinks: [{ predecessorUid: DESIGN, type: 1, linkLag: 0, lagFormat: 7 }] }),
   ], { project: { statusDate: '2027-01-20T00:00:00' } })
@@ -856,6 +858,15 @@ describe('a fix writes a date the author picks as typed, and a day it works out 
     expect(after).toEqual({ type: 'dateTime', dateTime: finish })
     const row = rowsOf(document, [{ key, checked: true, choice: null, date: TYPED }]).find((one) => one.key === key)
     expect(taskIn(applied(document, (row?.commands ?? []) as readonly DocumentCommand[]), DESIGN).actualFinish).toBe(finish)
+  })
+
+  // Spec: IMPS-680, IMPS-400, IMPS-403
+  it('a candidate that falls before the actual began is raised to the floor day, so the fix is not refused', () => {
+    const start = `${TYPED}T08:00:00`
+    const document = lateStartIn(EIGHT_TO_MIDNIGHT, { start: '2027-01-06T08:00:00', finish: '2027-01-12T00:00:00', actualStart: start, actualStop: `${DAY_AFTER}T00:00:00` })
+    const row = rowIn(document, isFinishDate, TYPED)
+    expect(row.after).toEqual({ type: 'dateTime', dateTime: `${DAY_AFTER}T00:00:00` })
+    expect(taskIn(applied(document, row.commands as readonly DocumentCommand[]), DESIGN).actualFinish).toBe(`${DAY_AFTER}T00:00:00`)
   })
 
   // Spec: IMPS-680, WT-3, WT-4
