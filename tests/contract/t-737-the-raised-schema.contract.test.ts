@@ -28,9 +28,9 @@ const tree = (): TreeCopy => {
   return copy
 }
 
-// Why: a {{S-n}} token in a note is printed with the value of settings row S-n (CR-644), and {{grsJsonVersion}} with the newest version (CR-960), so a token stands for any text there.
+// Why: a {{S-n}} token in a note is printed with the value of settings row S-n (CR-644), so it stands for any text there.
 const printedFrom = (note: string): RegExp =>
-  new RegExp('^' + note.split(/\{\{(?:S-\d+[a-z]?|grsJsonVersion)\}\}/).map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.+?') + '$')
+  new RegExp('^' + note.split(/\{\{S-\d+[a-z]?\}\}/).map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.+?') + '$')
 const unticked =(cell: string): string => cell.replace(/`/g, '').trim()
 const SHAPE_BLOCKS = (SETTINGS.blocks as any[]).filter((one) => one.shapes !== undefined)
 const SETTING_ROWS = (SETTINGS.blocks as any[]).flatMap((one) => (one.rows ?? []) as any[])

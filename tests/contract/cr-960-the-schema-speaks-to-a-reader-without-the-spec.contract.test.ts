@@ -1,4 +1,4 @@
-// File: cr-960-the-schema-speaks-to-a-reader-without-the-spec.contract.test: CR-960 contract: the published GRS JSON schema and the texts the AI reads name the newest version, the schema lists its changes in short words and points to the converter page, and tells how GRS keeps an assignment that names no task or no resource.
+// File: cr-960-the-schema-speaks-to-a-reader-without-the-spec.contract.test: CR-960 contract: the published GRS JSON schema holds the newest version as a value and the texts the AI reads name the newest version, the schema lists its changes in short words and points to the converter page, and tells how GRS keeps an assignment that names no task or no resource.
 
 import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
@@ -31,19 +31,21 @@ function descriptionsOf(node: unknown): string[] {
   return Object.entries(node).flatMap(([key, value]) => (key === 'description' && typeof value === 'string' ? [value] : descriptionsOf(value)))
 }
 
-describe('SCN-660 -- the schema names the version to write, from the change ledger', () => {
+describe('SCN-660 -- the schema holds the newest version as a value, from the change ledger', () => {
   // Spec: FR-024, SCN-660, IMPS-1381
-  it('a schema printed from a ledger that ends at 9.8.7 tells the reader to write 9.8.7, and names no other version', () => {
+  it('a schema printed from a ledger that ends at 9.8.7 holds 9.8.7 as the example and in the last change row, and the description holds no version', () => {
     if (copy === null) throw new Error('the tree copy was not made')
     const ledger = JSON.parse(copy.read(LEDGER_PATH))
     ledger.changes.push({ ...ledger.changes.at(-1), grsJsonVersion: '9.8.7' })
     copy.write(LEDGER_PATH, JSON.stringify(ledger, null, 1))
     const run = spawnSync('python', [`${SOURCE}/erd_json_to_schema.py`], { cwd: copy.root, encoding: 'utf8', env: { ...process.env, PYTHONIOENCODING: 'utf-8' } })
     expect(run.status, run.stderr).toBe(0)
-    const key = JSON.parse(copy.read(SCHEMA_PATH)).properties.grsJsonVersion
+    const printed = JSON.parse(copy.read(SCHEMA_PATH))
+    const key = printed.properties.grsJsonVersion
     expect(key.examples).toEqual(['9.8.7'])
-    expect(key.description).toContain('The newest version is 9.8.7. Write 9.8.7 in a new document.')
-    expect(new Set(key.description.match(/\d+\.\d+\.\d+/g))).toEqual(new Set(['9.8.7']))
+    expect(printed['x-grsChanges'].at(-1).grsJsonVersion).toBe('9.8.7')
+    expect(key.description).toContain('MAJOR.MINOR.PATCH')
+    expect(key.description).not.toMatch(/\d+\.\d+/)
   }, 120_000)
 })
 

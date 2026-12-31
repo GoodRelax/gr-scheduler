@@ -582,7 +582,7 @@
       "ja": "GRS JSON の形式のバージョン（semver の MAJOR.MINOR.PATCH）。形を壊す変更でメジャー、任意のキーを足すか値の幅を広げる変更でマイナー、スキーマの説明だけの変更でパッチを上げる（表 T-660 の `IMPS-1013`）"
      },
      "schemaNote": {
-      "en": "The version of the GRS JSON format the document is written in: a semver version of three numbers, MAJOR.MINOR.PATCH. The newest version is {{grsJsonVersion}}. Write {{grsJsonVersion}} in a new document. The major goes up when a change breaks the shape, the minor when a change adds an optional key or widens the values of a key, and the patch when only the description of the schema changes. GRS opens a document whose major is the major GRS knows."
+      "en": "The version of the GRS JSON format the document is written in: a semver version of three numbers, MAJOR.MINOR.PATCH. The major goes up when a change breaks the shape, the minor when a change adds an optional key or widens the values of a key, and the patch when only the description of the schema changes. GRS opens a document whose major is the major GRS knows."
      },
      "schema": {
       "title": "Version of the GRS JSON format",

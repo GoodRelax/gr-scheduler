@@ -37,7 +37,7 @@
    ]
   },
   "grsJsonVersion": {
-   "description": "The version of the GRS JSON format the document is written in: a semver version of three numbers, MAJOR.MINOR.PATCH. The newest version is 2.1.0. Write 2.1.0 in a new document. The major goes up when a change breaks the shape, the minor when a change adds an optional key or widens the values of a key, and the patch when only the description of the schema changes. GRS opens a document whose major is the major GRS knows.",
+   "description": "The version of the GRS JSON format the document is written in: a semver version of three numbers, MAJOR.MINOR.PATCH. The major goes up when a change breaks the shape, the minor when a change adds an optional key or widens the values of a key, and the patch when only the description of the schema changes. GRS opens a document whose major is the major GRS knows.",
    "title": "Version of the GRS JSON format",
    "type": "string",
    "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
