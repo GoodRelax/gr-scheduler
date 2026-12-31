@@ -259,6 +259,7 @@ export function contextOf(document: Document): InputContext {
     isSurfaceStanding: false,
     dualCursorFollowing: null,
     today: '2026-03-01T00:00:00',
+    instantNow: '2026-03-01T00:00:00Z',
     newTaskGroupId: 'task-group-minted-outside',
     newCommentBoxId: 'comment-box-minted-outside',
     newHighlightBoxId: 'highlight-box-minted-outside',

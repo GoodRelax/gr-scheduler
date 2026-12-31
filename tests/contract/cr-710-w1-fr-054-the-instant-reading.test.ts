@@ -31,7 +31,9 @@ const CLAUSES = [
   'インポートした終了の側の値が `00:00:00` のとき、`GRS` は、その値を字面どおりの瞬間と読むこと',
   '`GRS` は、終了の側の `00:00:00` を類推で終業の時刻へ補わないこと。',
   '`GRS` は、開始の側（表 T-350 の `WT-1`・`WT-3`）では開始の瞬間の日を使うこと。',
-  '`GRS` は、終了の側（`WT-2`・`WT-4`）では終了の瞬間の 1 分前の日を使うこと。',
+  '`GRS` は、終了の側（`WT-2`・`WT-4`）で、2 つの日を使い分けること。',
+  '覆う最後の日は、終了の瞬間の 1 分前の日とする',
+  '見せる日は、終了の瞬間の日とする',
   '`GRS` は、進行中と中断中の `Task.actualStop` と完了時の `Task.actualFinish` を終了の側、中断中の `Task.plannedResume` を開始の側として扱うこと。',
   '`GRS` は、丸 1 日の範囲（`WT-6`・`WT-7`）と 1 つの日（`WT-8`）を暦の日として読むこと。',
   '`GRS` は、丸 1 日の範囲の終わりが `23:59:00` でも `00:00:00` でも、終わりの字面の日を範囲に含めること。',
@@ -131,12 +133,12 @@ describe('FR-054: the day an instant falls on is the day itself on the start sid
     ['2028-03-01T00:00:00', day(2028, 2, 29)],
     ['2026-01-01T00:00:00', day(2025, 12, 31)],
   ])('%s finishes on %j', (text, expected) => {
-    expect(finishSideDayOf(text)).toEqual(expected)
+    expect(finishSideDayOf(text, { defaultFinishTime: '17:00:00' })).toEqual(expected)
   })
 
   it('gives no day for null or for a text that is not a date', () => {
-    expect(finishSideDayOf(null)).toBeNull()
-    expect(finishSideDayOf('not a date')).toBeNull()
+    expect(finishSideDayOf(null, { defaultFinishTime: '17:00:00' })).toBeNull()
+    expect(finishSideDayOf('not a date', { defaultFinishTime: '17:00:00' })).toBeNull()
   })
 })
 

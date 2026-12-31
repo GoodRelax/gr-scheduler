@@ -142,8 +142,8 @@ function finishedProgressOf(
   const startMinutes = acceptedInstantOf(inputs.actualStart, inputs.isMilestone ? 'finish' : 'start', calendar)
   if (startMinutes === null || finishMinutes < startMinutes) return undefined
   if (inputs.isZeroDurationMilestone) {
-    const startDay = finishSideDayOf(textOfInstant(startMinutes))
-    const finishDay = finishSideDayOf(textOfInstant(finishMinutes))
+    const startDay = finishSideDayOf(textOfInstant(startMinutes), calendar.workingCalendar)
+    const finishDay = finishSideDayOf(textOfInstant(finishMinutes), calendar.workingCalendar)
     if (startDay === null || finishDay === null) return undefined
     if (compareDays(startDay, finishDay) < 0) return { actualStart: actualFinish, actualFinish }
   }
@@ -205,8 +205,8 @@ function unfinishedProgressOf(
   // Why: a milestone's plannedResume is a finish-side column, as its actualStart is (WT-5, IMPS-766).
   const resumeMinutes = acceptedInstantOf(plannedResume, inputs.isMilestone ? 'finish' : 'start', calendar)
   if (resumeMinutes === null) return undefined
-  const stopDay = finishSideDayOf(textOfInstant(stop.instantMinutes))
-  const resumeDay = inputs.isMilestone ? finishSideDayOf(textOfInstant(resumeMinutes)) : dayOfInstant(resumeMinutes)
+  const stopDay = finishSideDayOf(textOfInstant(stop.instantMinutes), calendar.workingCalendar)
+  const resumeDay = inputs.isMilestone ? finishSideDayOf(textOfInstant(resumeMinutes), calendar.workingCalendar) : dayOfInstant(resumeMinutes)
   if (stopDay === null || resumeDay === null) return undefined
   if (compareDays(resumeDay, stopDay) <= 0) return underway
   if (workingMinutesBetween(calendar.workingCalendar, stop.instantMinutes, resumeMinutes) <= 0) return underway

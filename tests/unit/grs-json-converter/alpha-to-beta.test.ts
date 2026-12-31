@@ -982,7 +982,7 @@ describe('DFC-4029: files the alpha GRS opened convert to files the beta GRS ope
       { form: 'an explicit 00:00:00', finishSide: '2026-12-04T00:00:00', datePart: '2026-12-03T00:00:00' },
     ] as const
     const dayOnFinishSide = (text: string): string | null => {
-      const day = finishSideDayOf(text)
+      const day = finishSideDayOf(text, {})
       return day === null ? null : dateTextOf(day)
     }
     for (const kind of KINDS) {

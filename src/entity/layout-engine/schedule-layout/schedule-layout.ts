@@ -17,6 +17,7 @@ import {
   actualEndOf,
   dayFromSerial,
   dayOf,
+  defaultMinutesOf,
   edgeInstantOf,
   instantOnSideReader,
   MINUTES_PER_CALENDAR_DAY,
@@ -237,7 +238,7 @@ export interface DayReader {
 // Why: the left and right edges as a fractional day serial: a whole column without time of day, the instant with it.
 // Why: reading is the side a date without a time is read on (FR-054, T-350): a milestone's start and the deadline finish.
 interface EdgeReader {
-  edge(text: StoredText, side: 'start' | 'finish', reading: DateTimeSide): number | null
+  edge(text: StoredText, reading: DateTimeSide): number | null
   planMinutes(task: Task): number | null
   readonly isTimeOfDayVisible: boolean
 }
@@ -257,15 +258,14 @@ export function cursorInstantAtX(
 }
 
 /** @purity pure */
-function edgeSlotOf(side: 'start' | 'finish', reading: DateTimeSide): number {
-  return (side === 'start' ? 0 : 2) + (reading === 'start' ? 0 : 1)
+function edgeSlotOf(reading: DateTimeSide): number {
+  return reading === 'start' ? 0 : 1
 }
 
-// Why: one date text a Task holds, with the edge it is read on: the start and the actual start on the Task's start
-// side, the finish and the actual end on the finish side, the deadline as a start read on the finish side (DA-4).
+// Why: one date text a Task holds, with the side it is read on: the start and the actual start on the Task's start
+// side, the finish, the actual end and the deadline on the finish side (DA-4).
 interface EdgeAsk {
   readonly text: StoredText
-  readonly side: 'start' | 'finish'
   readonly reading: DateTimeSide
 }
 
@@ -274,12 +274,12 @@ interface EdgeAsk {
 function edgeAsksOf(task: Task): readonly EdgeAsk[] {
   const startSide = startSideOf(task)
   const plan: readonly EdgeAsk[] = [
-    { text: task.start, side: 'start', reading: startSide },
-    { text: task.finish, side: 'finish', reading: 'finish' },
-    { text: task.actualStart, side: 'start', reading: startSide },
-    { text: task.deadline, side: 'start', reading: 'finish' },
+    { text: task.start, reading: startSide },
+    { text: task.finish, reading: 'finish' },
+    { text: task.actualStart, reading: startSide },
+    { text: task.deadline, reading: 'finish' },
   ]
-  return task.actualStart === null || task.actualStart === undefined ? plan : [...plan, { text: actualEndOf(task), side: 'finish', reading: 'finish' }]
+  return task.actualStart === null || task.actualStart === undefined ? plan : [...plan, { text: actualEndOf(task), reading: 'finish' }]
 }
 
 // Why: day() is asked for the plan's start and finish alone (isPlanOnOneDay, nameLabelOf).
@@ -295,9 +295,9 @@ function daysByTextOf(tasks: readonly Task[]): ReadonlyMap<string, CalendarDay |
 /** @purity pure */
 function edgesBySlotOf(asks: readonly EdgeAsk[],
                        edgeOf: (ask: EdgeAsk) => number | null): readonly ReadonlyMap<string, number | null>[] {
-  const edges = [0, 1, 2, 3].map(() => new Map<string, number | null>())
+  const edges = [0, 1].map(() => new Map<string, number | null>())
   for (const ask of asks) {
-    const slot = edges[edgeSlotOf(ask.side, ask.reading)]!
+    const slot = edges[edgeSlotOf(ask.reading)]!
     const key = ask.text ?? ''
     if (!slot.has(key)) slot.set(key, edgeOf(ask))
   }
@@ -311,7 +311,7 @@ function firstDatedEdgeOf(reader: EdgeReader, rows: readonly { readonly id: stri
                           membersByGroup: ReadonlyMap<string, readonly Task[]>, shownTaskUids: ReadonlySet<number> | null): number | null {
   let first = Number.POSITIVE_INFINITY
   for (const task of laidTasksOf(rows, membersByGroup, shownTaskUids)) {
-    first = Math.min(first, reader.edge(task.start, 'start', startSideOf(task)) ?? Number.POSITIVE_INFINITY)
+    first = Math.min(first, reader.edge(task.start, startSideOf(task)) ?? Number.POSITIVE_INFINITY)
   }
   return Number.isFinite(first) ? first : null
 }
@@ -330,6 +330,7 @@ function dayReaderFor(within: WorkingCalendar, isTimeOfDayVisible: boolean, show
                       laidTasks: readonly Task[]): DayReader & EdgeReader {
   const onSide = instantOnSideReader(within)
   const walker = workingDayWalkerOf(within)
+  const defaults = defaultMinutesOf(within)
   const asks = laidTasks.flatMap(edgeAsksOf)
   const days = daysByTextOf(laidTasks)
   /** @purity pure */
@@ -339,15 +340,15 @@ function dayReaderFor(within: WorkingCalendar, isTimeOfDayVisible: boolean, show
   }
   /** @purity pure */
   const edgeOf = (ask: EdgeAsk): number | null => {
-    const instant = edgeInstantOf(ask.text ?? null, ask.side, () => onSide(ask.text, ask.reading), isTimeOfDayVisible, day, ask.reading)
+    const instant = edgeInstantOf(ask.text ?? null, ask.reading, onSide, isTimeOfDayVisible, defaults)
     return instant === null ? null : instant / MINUTES_PER_CALENDAR_DAY
   }
   const edges = edgesBySlotOf(asks, edgeOf)
   return {
     /** @purity pure */
-    edge(text: StoredText, side: 'start' | 'finish', reading: DateTimeSide): number | null {
-      const held = edges[edgeSlotOf(side, reading)]?.get(text ?? '')
-      return held !== undefined ? held : edgeOf({ text, side, reading })
+    edge(text: StoredText, reading: DateTimeSide): number | null {
+      const held = edges[edgeSlotOf(reading)]?.get(text ?? '')
+      return held !== undefined ? held : edgeOf({ text, reading })
     },
     /** @purity pure */
     planMinutes(task: Task): number | null {
@@ -389,11 +390,11 @@ function milestoneGlyphOf(task: Task): MilestoneGlyph {
 }
 
 // Spec: IMPS-772
-// Why: the finish day's column is covered too, as the actual bar covers its last day (RV-1).
+// Why: from the mark of the start to the mark of the finish, as the actual bar is drawn (RV-1, RV-6).
 /** @purity pure */
 function spanWidthOf(task: Task, pxPerDay: number, reader: EdgeReader): number {
-  const from = reader.edge(task.start, 'start', startSideOf(task))
-  const to = reader.edge(task.finish, 'finish', 'finish')
+  const from = reader.edge(task.start, startSideOf(task))
+  const to = reader.edge(task.finish, 'finish')
   if (from === null || to === null) return 0
   return Math.max(0, to - from) * pxPerDay
 }
@@ -431,9 +432,9 @@ function actualSpanOf(
   pxPerDay: number,
   originX: number,
 ): { readonly x: number; readonly width: number } | null {
-  const from = reader.edge(task.actualStart, 'start', startSideOf(task))
+  const from = reader.edge(task.actualStart, startSideOf(task))
   if (from === null) return null
-  const to = reader.edge(actualEndOf(task), 'finish', 'finish')
+  const to = reader.edge(actualEndOf(task), 'finish')
   return {
     x: xAtEdge(from, originSerial, pxPerDay, originX),
     width: Math.max(0, to === null ? 0 : to - from) * pxPerDay,
@@ -441,20 +442,10 @@ function actualSpanOf(
 }
 
 // Spec: DA-4, RV-6
-// Why: a bar's tip stands where its plan right end would on that day; a milestone's on its diamond's day.
+// Why: the tip stands where a plan right end, or a milestone's diamond, of the same date-time would (IMPS-2360).
 /** @purity pure */
-function deadlineXOf(
-  task: Task,
-  kind: ShapeKind,
-  reader: EdgeReader,
-  originSerial: number,
-  pxPerDay: number,
-  originX: number,
-): number | null {
-  const left = reader.edge(task.deadline, 'start', 'finish')
-  if (left === null) return null
-  const at = xAtEdge(left, originSerial, pxPerDay, originX)
-  return kind === 'milestone' || reader.isTimeOfDayVisible ? at : at + pxPerDay
+function deadlineXOf(edge: number | null, originSerial: number, pxPerDay: number, originX: number): number | null {
+  return edge === null ? null : xAtEdge(edge, originSerial, pxPerDay, originX)
 }
 
 // Spec: DA-2, OC-9
@@ -689,7 +680,7 @@ export function documentLayoutOf(
     const stackTierMinX0: number[] = []
     const stackTierOf: number[] = []
     const measured = tasksToPlace.map(/** @purity pure */ ({ task, kind, glyph, span, oneDay, outline, width }) => {
-      const from = reader.edge(task.start, 'start', startSideOf(task))
+      const from = reader.edge(task.start, startSideOf(task))
       const foundAt = from === null ? undatedX : xAtEdge(from, originSerial, pxPerDay, originX)
       const x = kind === 'milestone' ? foundAt - width / 2 : foundAt
       const named = nameLabelOf(task, reader, isYearShownInDates, settings)
@@ -719,7 +710,7 @@ export function documentLayoutOf(
       const outsideLabelWidth = labelWidth(outsideLabel, font, settings)
       const outsideWidth =
         outsideLabel === '' ? 0 : settings.assigneeLabelGapPx + assigneeHaloReachOf(font, settings) + outsideLabelWidth
-      const deadlineX = deadlineXOf(task, kind, reader, originSerial, pxPerDay, originX)
+      const deadlineX = deadlineXOf(reader.edge(task.deadline, 'finish'), originSerial, pxPerDay, originX)
       const references = { held: heldReference, planOnly: planOnlyReference }
       const labeledX0 = labeledLeftOf(kind, references, { x, actual, nameX: laid.nameX, outsideWidth })
       const labeled = { x0: labeledX0, x1: labeledX1 }

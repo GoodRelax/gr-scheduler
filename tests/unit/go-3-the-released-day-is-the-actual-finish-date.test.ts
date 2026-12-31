@@ -341,7 +341,7 @@ describe('GO-3 -- the manuscript this file is driven by', () => {
     const go3 = cellOf('GO-3', PUTS)
     // Spec: GO-3, GO-2, IMPS-396
     expect(go3).toContain(GO_3_LAST_DAY_NOT_RIGHT_EDGE)
-    expect(REQUIREMENTS).toContain('時刻を表示しない（`FR-158`）間、`GRS` は、実績バーの右端を、実績の最後の日の翌暦日の列の左端にすること。')
+    expect(REQUIREMENTS).toContain('時刻を表示しない（`FR-158`）間、`GRS` は、実績バーの右端を、実績の終わりの日時の印の位置（`FR-054` の 表 T-606 の `IMPS-2360`）にすること。')
     expect(cellOf('GO-2', PUTS)).toContain(GO_3_SAME_GESTURE_AS_GO_2)
     expect(go3).toContain(GO_3_WHICH_COLUMN)
     expect(go3).toContain(GO_3_REST_DAY)

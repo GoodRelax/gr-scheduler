@@ -3,17 +3,22 @@
 // @component ScheduleGeometry, layer layoutEngine (table T-062)
 // @purity    pure
 
-import { isCanvasElementVisible } from '../../document-model/document-settings/document-settings'
+import { isCanvasElementVisible, isTimeOfDayVisibleOf } from '../../document-model/document-settings/document-settings'
 import {
+  coveredDayReaderOf,
+  defaultMinutesOf,
+  edgeInstantOf,
+  instantOnSide,
   progressStatus,
   progressPointDayOf,
+  startSideOf,
   type CalendarDay,
   type Task,
 } from '../../document-model/schedule/schedule'
-import { xFromDay, type TaskPlacement } from '../schedule-layout/schedule-layout'
+import { xFromDay, xOfInstant, type TaskPlacement } from '../schedule-layout/schedule-layout'
 import { point, statusLineXOf, type GeometryInputs, type Path, type Point } from './schedule-geometry'
 
-// Spec: IMPS-1439, PL-5
+// Spec: IMPS-1439, PL-3, PL-4, PL-5, IMPS-2360
 // Why: the day comes from progressPointDayOf, which VS-6 reads too; the in-progress x stays the drawn actual bar's end.
 // Trap: an in-progress task with no stop has no day there, yet its zero-width actual bar still places a vertex.
 /** @purity pure */
@@ -22,8 +27,13 @@ function vertexXOf(inputs: GeometryInputs, task: Task, placed: TaskPlacement,
   if (progressStatus(task) === 'inProgress') {
     return placed.actualX === null ? null : placed.actualX + placed.actualWidth
   }
-  const day = progressPointDayOf(task, statusDate)
-  return day === null ? null : xFromDay(inputs.layout, day)
+  const day = progressPointDayOf(task, statusDate, coveredDayReaderOf(inputs.within))
+  if (day === null) return null
+  if (isTimeOfDayVisibleOf(inputs.settings)) return xFromDay(inputs.layout, day)
+  // Why: a vertex off an actual bar marks the resume of a suspended task or the planned start (PL-3, PL-4), where IMPS-2360 puts it.
+  const text = progressStatus(task) === 'suspendedWithResumeDate' ? task.plannedResume : task.start
+  const at = edgeInstantOf(text, startSideOf(task), (held, side) => instantOnSide(inputs.within, held, side), false, defaultMinutesOf(inputs.within))
+  return at === null ? null : xOfInstant(inputs.layout, at)
 }
 
 // Spec: IMPS-1440, IMPS-1442

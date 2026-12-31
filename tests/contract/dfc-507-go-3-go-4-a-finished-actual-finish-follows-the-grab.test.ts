@@ -53,7 +53,7 @@ const REQUIREMENTS = unbroken(
 )
 
 const FR_011_RIGHT_END_IS_A_POSITION =
-  '時刻を表示しない（`FR-158`）間、`GRS` は、実績バーの右端を、実績の最後の日の翌暦日の列の左端にすること。'
+  '時刻を表示しない（`FR-158`）間、`GRS` は、実績バーの右端を、実績の終わりの日時の印の位置（`FR-054` の 表 T-606 の `IMPS-2360`）にすること。'
 
 const FR_011_MILESTONE_READING =
   '`GRS` は、マイルストーンの実績の終了日を、`actualStart` と同じ日にすること（`IMPS-407`・`IMPS-408` の読みをマイルストーンに当てない）。'
@@ -434,7 +434,8 @@ describe('table T-245 GO-3 -- a finished Task, its actual end grabbed', () => {
 describe('table T-245 GO-4 -- a finished milestone, its actual figure grabbed', () => {
   it('moved later: `actualFinish` is the placed `actualStart`', () => {
     const { released, after } = milestoneReleasedAt(3)
-    expect(released, 'premise').toBe('2026-04-20')
+    // Why: IMPS-2360 (CR-958): the figure of 17:00 stands on the right line of its day, so the pull starts one column later.
+    expect(released, 'premise').toBe('2026-04-21')
     expect(dayPart(after.actualStart), 'GO-4: `actualStart` ＝ 離した日').toBe(released)
     expect(dayPart(after.actualFinish), GO_4_LAST_DAY).toBe(
       dayPart(after.actualStart),
@@ -444,7 +445,8 @@ describe('table T-245 GO-4 -- a finished milestone, its actual figure grabbed', 
 
   it('moved earlier: `actualFinish` is the placed `actualStart`', () => {
     const { released, after } = milestoneReleasedAt(-2)
-    expect(released, 'premise').toBe('2026-04-15')
+    // Why: IMPS-2360 (CR-958): the figure of 17:00 stands on the right line of its day, so the pull starts one column later.
+    expect(released, 'premise').toBe('2026-04-16')
     expect(dayPart(after.actualFinish), GO_4_LAST_DAY).toBe(dayPart(after.actualStart))
     expect(after.isSuspended).toBeUndefined()
   })

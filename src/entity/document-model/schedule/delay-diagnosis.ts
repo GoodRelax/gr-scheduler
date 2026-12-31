@@ -562,7 +562,7 @@ export function successorMapOf(edges: readonly { readonly from: number; readonly
 }
 
 /** @purity pure */
-function structureOf(schedule: ScheduleData, ends: EndsReader = endsReaderOf(dayOnSideReader())): Structure {
+function structureOf(schedule: ScheduleData, ends: EndsReader = endsReaderOf(dayOnSideReader(projectOf(schedule)))): Structure {
   const tasks = schedule.tasks ?? NO_ROWS
   const byUid = taskMapOf(tasks)
   const taskGroupDepthByTask = taskGroupDepthByTaskOf(schedule)

@@ -3,6 +3,7 @@
 // @component Schedule, layer documentModel (table T-062)
 // @purity    pure
 
+import { convertedDateTimeOf } from './calendar-day'
 import type { StandardUtcOffset } from './schedule-entities'
 import timeZoneRoster from './time-zone-roster.json' with { type: 'json' }
 
@@ -90,6 +91,14 @@ export function zoneClockOf(key: string): ZoneClock {
     wallOf: (utcMinute) => utcMinute + offsetMinutes,
     utcOf: (wallMinute) => wallMinute - offsetMinutes,
   }
+}
+
+// Spec: IMPS-515, IMPS-2165, AT-157
+// Why: the host's clock reading as the text a stored date-time holds: the zone's own clock, cut to the minute (FR-054).
+/** @purity pure */
+export function wallTextInZone(readAt: string, key: string): string {
+  const { offsetMinutes } = zoneClockOf(key)
+  return convertedDateTimeOf(readAt, offsetMinutes, offsetMinutes).text ?? readAt
 }
 
 // Spec: FR-156, S-574

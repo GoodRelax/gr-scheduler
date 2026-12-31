@@ -11,6 +11,7 @@ import {
   instantOf,
   instantOnSide,
   daySerialOf,
+  projectOf,
   startColumnDayOf,
   startSideOf,
   workingCalendarOf,
@@ -26,8 +27,8 @@ export interface MarkerPullActual {
 /** @purity pure */
 function isLeftOfPlanStart(document: Document, task: Task, released: string): boolean {
   if (!isTimeOfDayVisibleOf(document.documentSettings ?? {})) {
-    const planStart = startColumnDayOf(task, task.start)
-    const dropped = finishSideDayOf(released)
+    const planStart = startColumnDayOf(task, task.start, projectOf(document.scheduleData))
+    const dropped = finishSideDayOf(released, projectOf(document.scheduleData))
     return planStart !== null && dropped !== null && daySerialOf(dropped) - daySerialOf(planStart) < 0
   }
   const within = workingCalendarOf(document.scheduleData)

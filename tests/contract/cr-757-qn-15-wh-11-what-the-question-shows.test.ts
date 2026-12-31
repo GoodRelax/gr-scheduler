@@ -222,7 +222,7 @@ describe(`UF-207 -- ${UF_207_ONE_MAPPING}`, () => {
 })
 
 const FR_054_DATE_ONLY_MILESTONE =
-  '終了の側の列（`WT-2`・`WT-4`、`WT-5` のマイルストーンの開始の側）ではその日の最後の時間帯の終わりの瞬間と読むこと'
+  '終了の側の列（`WT-2`・`WT-4`、`WT-5` のマイルストーンの開始の側）では、その日に既定の終了時刻（`FR-057` の 表 T-641 の `IMPS-909`）を付けた瞬間と読むこと'
 
 const outsideOf = (gate: { readonly start: string; readonly finish: string } | null): number | undefined =>
   wholeScheduleShiftPreviewOf(
