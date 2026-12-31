@@ -10,8 +10,11 @@ import {
   armedOf,
   dualCursorFollowingIn,
   landedLinkIn,
+  openSurfaceNameIn,
+  questionIn,
   selectedObjectsIn,
   type PressedOn,
+  type ScreenSession,
   type SessionEvent,
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import {
@@ -24,6 +27,7 @@ import {
   type PointerPress,
 } from '../../adapter/input-command-translator/input-command-translator'
 import {
+  UI_PART_NAMES,
   horizontalScrollExtentOf,
   verticalScrollExtentOf,
   type HorizontalScrollExtent,
@@ -51,6 +55,8 @@ function followedPressOf(press: PointerPress | null, input: HumanInput, isFollow
   const { scrollTrackSideAtPress: _paged, ...dragged } = press
   return { ...dragged, followedTo: { x: input.x, y: input.y } }
 }
+
+type PressedAsking = NonNullable<PointerPress['askingAtPress']>
 
 type ShownScrollbars = ScreenView['frame']['scrollbars']
 
@@ -113,6 +119,28 @@ export function pressedOnOf(on: ScreenPart | null, hit: Hit | null): PressedOn |
   return { kind: 'otherPart', part: on.part }
 }
 
+/** @purity pure */
+function askingPressedOn(on: ScreenPart | null, session: ScreenSession): PressedAsking | null {
+  if (on === null) return null
+  const question = questionIn(session)
+  if (question !== null && on.part === UI_PART_NAMES['U-55']) return { kind: 'question', question }
+  const surfaceName = openSurfaceNameIn(session)
+  const names: Readonly<Record<string, string>> = UI_PART_NAMES
+  return surfaceName !== null && on.part === names[surfaceName] ? { kind: 'surface', surfaceName, questionOver: question } : null
+}
+
+// Spec: IN-1, NT-7, WB-10, OP-3, OP-4, OP-24
+// Why: a file read can replace the surface or question under a held press (DFC-4164); a surface under a question takes no press but its title bar (DFC-4171); a question is told by reference, as a second QN-5 is another.
+/** @purity pure */
+export function isPressedAskingUnanswerable(press: PointerPress | null, session: ScreenSession): boolean {
+  const asking = press?.askingAtPress
+  if (asking === undefined) return false
+  const question = questionIn(session)
+  if (asking.kind === 'question') return question !== asking.question
+  if (openSurfaceNameIn(session) !== asking.surfaceName) return true
+  return press?.on?.windowGrab === undefined && (asking.questionOver !== null || question !== null)
+}
+
 /** @purity semi-pure-mutable */
 export function collectPress(
   parts: Pick<FrameLoopParts, 'readSession'> & Partial<Pick<FrameLoopParts, 'pointerPress'>>,
@@ -134,6 +162,7 @@ export function collectPress(
     : pressed
   const pressRow = pressedRowOf({ at, hit }, { screen: session.screen, dualCursorFollowing: dualCursorFollowingIn(session), selection: selectedObjectsIn(session) })
   const scrollTrackSideAtPress = scrollTrackSideOf(on, at, parts.pointerPress?.scrollbarsShown() ?? [])
+  const askingAtPress = askingPressedOn(on, session)
   return {
     at,
     hit: isInRunBegunOnMarker ? null : hit,
@@ -144,6 +173,7 @@ export function collectPress(
     isTaskGroupGrabCarried: false,
     ...measuredAtPress(frame),
     ...(scrollTrackSideAtPress === undefined ? {} : { scrollTrackSideAtPress }),
+    ...(askingAtPress === null ? {} : { askingAtPress }),
   }
 }
 

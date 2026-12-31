@@ -30,11 +30,11 @@
     },
     "whenRelayIsOlder": {
      "enum": ["refuse", "recommendUpdate"],
-     "description": "What a page of this version or newer does to GRS Relay older than this version: refuse closes the link with close code 4000; recommendUpdate connects and recommends the GRS Relay update. Not written when the page does nothing."
+     "description": "What a page of this version or newer does to GoodRelax Scheduler Relay older than this version: refuse closes the link with close code 4000; recommendUpdate connects and recommends the GoodRelax Scheduler Relay update. Not written when the page does nothing."
     },
     "whenPageIsOlder": {
      "enum": ["refuse", "recommendUpdate"],
-     "description": "What GRS Relay of this version or newer does to a page older than this version: refuse closes the link with close code 4001; recommendUpdate connects and recommends the page GRS Relay serves. Not written when GRS Relay does nothing."
+     "description": "What GoodRelax Scheduler Relay of this version or newer does to a page older than this version: refuse closes the link with close code 4001; recommendUpdate connects and recommends the page GoodRelax Scheduler Relay serves. Not written when GoodRelax Scheduler Relay does nothing."
     }
    }
   }

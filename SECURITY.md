@@ -13,7 +13,7 @@ Please do not report a vulnerability in a public issue. Use GitHub's private vul
 ## What to know
 
 - GRS runs in your browser. Your schedule stays on your PC as a file; GRS itself sends it to no server.
-- GRS Relay listens only on `127.0.0.1`, so only programs on the same PC can reach it.
+- GoodRelax Scheduler Relay listens only on `127.0.0.1`, so only programs on the same PC can reach it.
 - GRS is a beta. The developer promises no support and no fix within a set time, and reads every report.
 
 ---
@@ -31,5 +31,5 @@ Please do not report a vulnerability in a public issue. Use GitHub's private vul
 ### 知っておいてほしいこと
 
 - GRS はブラウザーの中で動きます。スケジュールデータはファイルとしてあなたの PC に置かれ、GRS 自身はどのサーバーにも送りません。
-- GRS Relay が待ち受けるのは `127.0.0.1` だけです。同じ PC のプログラムからしか接続できません。
+- GoodRelax Scheduler Relay が待ち受けるのは `127.0.0.1` だけです。同じ PC のプログラムからしか接続できません。
 - GRS は β 版です。開発者は、サポートも、決まった期限での修正も約束しません。開発者は、届いた報告をすべて読みます。

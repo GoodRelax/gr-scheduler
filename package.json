@@ -21,7 +21,7 @@
     "agentapi:check": "python tools/generate_agent_api.py --check",
     "build": "vite build",
     "build:demo": "node demo/server-sync/build-demo.mjs",
-    "build:relay": "vite build --config vite.relay.config.ts && node tools/build_relay_bundle.mjs && node tools/grs-cli/build-standalone.mjs --out dist-relay/grs-cli.mjs --sha256",
+    "build:relay": "vite build --config vite.relay.config.ts && node tools/build_relay_bundle.mjs && node tools/gr-scheduler-cli/build-standalone.mjs --out dist-relay/gr-scheduler-cli.mjs --sha256",
     "build:relay-plugin": "node tools/build_relay_plugin.mjs",
     "build:relay-plugin:check": "node tools/build_relay_plugin.mjs --check",
     "check": "bash .claude/skills/spec-graph-check/check.sh",

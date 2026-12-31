@@ -7,7 +7,7 @@ import { pathToFileURL } from 'node:url'
 import { specTable, type SpecTable } from '../contract/spec-table'
 import { CLEARING_UP_MS, DRAWN_SVG, launchReferenceBrowser, screenOf } from '../system/live-app'
 import { rowOf } from '../system/sws-case'
-import { AGENT_API_ENTRANCE_ROW, cancelRelayConnectionDialog } from '../system/relay-connection-dialog'
+import { AGENT_API_ENTRANCE_ROW, cancelRelayDialog } from '../system/relay-dialog'
 
 const T025: SpecTable = specTable('T-025')
 
@@ -284,7 +284,7 @@ async function driveSegment(
 /** @purity non-pure */
 async function pressEntrance(page: Page, icon: string): Promise<boolean> {
   const pressed = await pressEntranceAlone(page, icon)
-  if (icon === AGENT_API_ENTRANCE_ROW) await cancelRelayConnectionDialog(page)
+  if (icon === AGENT_API_ENTRANCE_ROW) await cancelRelayDialog(page)
   return pressed
 }
 

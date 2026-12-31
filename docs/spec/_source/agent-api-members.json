@@ -31,9 +31,9 @@
   },
   "text": {
    "en": [
-    "Call readPageUrl first when the person asks for the address (URL) of the GRS page and before any work starts. readPageUrl answers even before a GRS page connects, with pageUrl, the whole address the person opens to connect the GRS page to GRS Relay, and isPageConnected, which says whether a GRS page holds a connection to GRS Relay now.",
-    "GRS Relay carries each tool call to the Agent API of the GoodRelax Scheduler (GRS) page a person has open in a browser. The page holds the only copy of the schedule document; the relay holds none.",
-    "Then read pageAgentApiVersion. If readPageUrl answers isPageConnected false before any work, or readStamp still answers pageNotConnected 1 minute after a tool answered pageNotConnected, open pageUrl in the person's default browser with openPageInBrowser once, or ask the person to open pageUrl (the whole address, the part after # included); then ask the person to open a document in the GRS page at pageUrl and press the Agent API button in the page header. While you wait for the person, call readPageUrl to see isPageConnected; do not call openPageInBrowser again, since each call opens one more browser tab. A document open in another browser tab or window does not reach the relay and does not move to the relay's page: the person opens the file again in the page at the relay's address. pageUrl changes each time GRS Relay starts.",
+    "Call readPageUrl first when the person asks for the address (URL) of the GRS page and before any work starts. readPageUrl answers even before a GRS page connects, with pageUrl, the whole address the person opens to connect the GRS page to GoodRelax Scheduler Relay, and isPageConnected, which says whether a GRS page holds a connection to GoodRelax Scheduler Relay now.",
+    "GoodRelax Scheduler Relay carries each tool call to the Agent API of the GoodRelax Scheduler (GRS) page a person has open in a browser. The page holds the only copy of the schedule document; the relay holds none.",
+    "Then read pageAgentApiVersion. If readPageUrl answers isPageConnected false before any work, or readStamp still answers pageNotConnected 1 minute after a tool answered pageNotConnected, open pageUrl in the person's default browser with openPageInBrowser once, or ask the person to open pageUrl (the whole address, the part after # included); then ask the person to open a document in the GRS page at pageUrl and press the Agent API button in the page header. While you wait for the person, call readPageUrl to see isPageConnected; do not call openPageInBrowser again, since each call opens one more browser tab. A document open in another browser tab or window does not reach the relay and does not move to the relay's page: the person opens the file again in the page at the relay's address. pageUrl changes each time GoodRelax Scheduler Relay starts.",
     "When the person asks to turn a schedule made in another tool (an Excel workbook, PowerPoint slides, a PDF or an image) into GRS, call readHowToConvertScheduleToGrsJson first: readHowToConvertScheduleToGrsJson answers even before a GRS page connects, with the instructions for writing the GRS JSON and for opening the GRS JSON in the GRS page.",
     "Before you write, read the notes (readSchema with part 'notes') and pull only the definitions you need with readSchema and defs, for example ['Task', 'PredecessorLink']; without defs readSchema returns a table of contents. For reading only, the column descriptions in the tool answers are enough.",
     "The whole schemas are the resources grs-document.schema.json and grs-commands.schema.json, or readSchema with returnsWholeSchema true; the whole schemas are large, so read the whole schemas only when the parts are not enough.",
@@ -43,7 +43,7 @@
     "While the person is dragging, typing in place or answering a question, writes are refused; try again shortly.",
     "Before moving tasks with actual dates, the agent asks the user once per request which dates to move unless the user has already specified the dates. The user chooses the start, the end, the start and end, or neither for the plan and separately for the actual dates. The actual end is actualFinish for a finished task and actualStop for a task in progress or under suspension. The agent sends editTask and setTaskProgressStatus in one applyCommands batch and keeps the current progressStatus. The agent supplies every date the status requires, including unchanged dates and plannedResume for suspendedWithResumeDate. A whole-schedule shift needs no question because shiftScheduleByMinutes and shiftScheduleToStartDay move the plan, actual dates and status date together.",
     "To save, pass fileName to an export tool: the relay writes into the save folder the person chose in the relay's settings. If the file exists you may be refused with fileExists: ask the person before passing canOverwrite true, unless the person told you not to ask in this conversation. A request to save again under the same name is not permission to replace the file: ask once even then. The old file is kept in the same folder with -auto-bak added to the name (for example plan-auto-bak.json). To open a file, call requestOpenFile: the person picks the file in the person's own file window.",
-    "After another program, such as GRS CLI, changed the file that is open on the GRS page, call reopenFile: GRS reads the file again and the person does not open the file again. Before you change the file with another program, ask the person to save the unsaved edits on the GRS page.",
+    "After another program, such as GoodRelax Scheduler Command Line Interface, changed the file that is open on the GRS page, call reopenFile: GRS reads the file again and the person does not open the file again. Before you change the file with another program, ask the person to save the unsaved edits on the GRS page.",
     "A key that starts with # is a note that GRS keeps for itself, not an MSPDI element. No XML element name can contain #, so the key never collides with an MSPDI element. GRS never writes a key that starts with # to MSPDI. Do not add, rename, change or delete a key that starts with # or the value of the key.",
     "The descriptions here use no row ids of the GRS specification; the GRS specification is at https://goodrelax.github.io/gr-scheduler/spec-html/"
    ]
@@ -101,14 +101,14 @@
   },
   "backupNotRestored": {
    "en": [
-    "GRS Relay could not put the earlier content back under the name {fileName}.",
+    "GoodRelax Scheduler Relay could not put the earlier content back under the name {fileName}.",
     "The earlier content is in {backupFilePath}.",
     "Tell the person to rename {backupFilePath} to {fileName} to get the earlier file back."
    ]
   },
   "browserNotOpened": {
    "en": [
-    "GRS Relay could not open {pageUrl} in the default browser of the person's computer.",
+    "GoodRelax Scheduler Relay could not open {pageUrl} in the default browser of the person's computer.",
     "Ask the person to open {pageUrl} in a browser: the whole address, the part after # included.",
     "Then the person opens the document in the page at {pageUrl} (a document open in another tab or window does not count) and presses the Agent API button in the page header."
    ]
@@ -125,7 +125,7 @@
   },
   "pageReconnected": {
    "en": [
-    "The GRS page reconnected to GRS Relay at {time}.",
+    "The GRS page reconnected to GoodRelax Scheduler Relay at {time}.",
     "Tell the person: \"GRS reconnected to {address}.\""
    ]
   }
@@ -250,14 +250,14 @@
      "ja": [
       "取次が自分で、ページのアドレスと、いまページが繋がっているかを返す（CR-846）。",
       "`pageUrl` は、人が開くと取次にページが繋がるアドレスの全部（`#` の後ろの鍵まで）であり、`isPageConnected` は、いまページが取次に繋がっているかである。",
-      "取次は、`isRelayUpdateRecommended`・`isPageUpdateRecommended` をいつも返し、版で断った後だけ `connectionRefusalReason` を返す（表 T-035 の `AG-12` の ⑦、BGQA75 の問 4）—— `isRelayUpdateRecommended` か `relayAgentApiVersionTooOld` を読んだ AI は、新しい GRS Relay のダウンロードと再インストールを人に勧め、`isPageUpdateRecommended` か `pageAgentApiVersionTooOld` を読んだ AI は、文書を保存してから `pageUrl` を開き、文書を開き直すよう人に勧める。",
+      "取次は、`isRelayUpdateRecommended`・`isPageUpdateRecommended` をいつも返し、版で断った後だけ `connectionRefusalReason` を返す（表 T-035 の `AG-12` の ⑦、BGQA75 の問 4）—— `isRelayUpdateRecommended` か `relayAgentApiVersionTooOld` を読んだ AI は、新しい GoodRelax Scheduler Relay のダウンロードと再インストールを人に勧め、`isPageUpdateRecommended` か `pageAgentApiVersionTooOld` を読んだ AI は、文書を保存してから `pageUrl` を開き、文書を開き直すよう人に勧める。",
       "ページは `AM-36` を持たない（表 T-035 の `AG-12` の ④）—— 取次が中に持つものだけで答えるので、ページが繋がる前にも答え、拒否 `pageNotConnected` を返さない。"
      ],
      "en": [
-      "Returns the address (URL) of the GRS page that GRS Relay serves, and whether a GRS page holds a connection to GRS Relay now.",
-      "Call readPageUrl when the person asks for the address and before any work starts. If isPageConnected is false, open pageUrl with openPageInBrowser, or ask the person to open pageUrl in a browser (the whole address, the part after # included); then ask the person to open a document in the GRS page at pageUrl and press the Agent API button in the page header, so that the GRS page can connect to GRS Relay.",
-      "readPageUrl also returns isRelayUpdateRecommended and isPageUpdateRecommended, and returns connectionRefusalReason only after GRS Relay refuses a GRS page because of an Agent API version. If isRelayUpdateRecommended is true or connectionRefusalReason is relayAgentApiVersionTooOld, GRS Relay is older than the version that the GRS page recommends or needs: ask the person to download the latest GRS Relay from the download page and reinstall GRS Relay. If isPageUpdateRecommended is true or connectionRefusalReason is pageAgentApiVersionTooOld, the GRS page is older than the version that GRS Relay recommends or needs: ask the person to save the document on the GRS page, open pageUrl, and open the document again on the GRS page at pageUrl.",
-      "readPageUrl answers even before a GRS page connects. pageUrl changes each time GRS Relay starts."
+      "Returns the address (URL) of the GRS page that GoodRelax Scheduler Relay serves, and whether a GRS page holds a connection to GoodRelax Scheduler Relay now.",
+      "Call readPageUrl when the person asks for the address and before any work starts. If isPageConnected is false, open pageUrl with openPageInBrowser, or ask the person to open pageUrl in a browser (the whole address, the part after # included); then ask the person to open a document in the GRS page at pageUrl and press the Agent API button in the page header, so that the GRS page can connect to GoodRelax Scheduler Relay.",
+      "readPageUrl also returns isRelayUpdateRecommended and isPageUpdateRecommended, and returns connectionRefusalReason only after GoodRelax Scheduler Relay refuses a GRS page because of an Agent API version. If isRelayUpdateRecommended is true or connectionRefusalReason is relayAgentApiVersionTooOld, GoodRelax Scheduler Relay is older than the version that the GRS page recommends or needs: ask the person to download the latest GoodRelax Scheduler Relay from the download page and reinstall GoodRelax Scheduler Relay. If isPageUpdateRecommended is true or connectionRefusalReason is pageAgentApiVersionTooOld, the GRS page is older than the version that GoodRelax Scheduler Relay recommends or needs: ask the person to save the document on the GRS page, open pageUrl, and open the document again on the GRS page at pageUrl.",
+      "readPageUrl answers even before a GRS page connects. pageUrl changes each time GoodRelax Scheduler Relay starts."
      ]
     },
     "source": {
@@ -285,13 +285,13 @@
       "ページは `AM-37` を持たない（表 T-035 の `AG-12` の ④）。"
      ],
      "en": [
-      "Opens pageUrl, the whole address (URL) of the GRS page that GRS Relay serves, in the default browser of the person's computer, and returns pageUrl, isPageConnected, isRelayUpdateRecommended, isPageUpdateRecommended and, after a refusal, connectionRefusalReason.",
-      "Call openPageInBrowser once instead of asking the person to copy pageUrl into a browser. openPageInBrowser takes no argument: GRS Relay opens only pageUrl.",
-      "If a GRS page already holds a connection to GRS Relay, GRS Relay opens nothing and answers isPageConnected true: GRS Relay accepts one GRS page at a time.",
-      "Right after the browser opens the GRS page, isPageConnected is false: the GRS page connects to GRS Relay only after the person opens a document in the GRS page and presses the Agent API button in the page header. Ask the person to do the two steps.",
-      "The accepted answer also carries isRelayUpdateRecommended, isPageUpdateRecommended and connectionRefusalReason, as readPageUrl returns the three keys. Ask the person to update GRS Relay or to open pageUrl, as the readPageUrl description says.",
+      "Opens pageUrl, the whole address (URL) of the GRS page that GoodRelax Scheduler Relay serves, in the default browser of the person's computer, and returns pageUrl, isPageConnected, isRelayUpdateRecommended, isPageUpdateRecommended and, after a refusal, connectionRefusalReason.",
+      "Call openPageInBrowser once instead of asking the person to copy pageUrl into a browser. openPageInBrowser takes no argument: GoodRelax Scheduler Relay opens only pageUrl.",
+      "If a GRS page already holds a connection to GoodRelax Scheduler Relay, GoodRelax Scheduler Relay opens nothing and answers isPageConnected true: GoodRelax Scheduler Relay accepts one GRS page at a time.",
+      "Right after the browser opens the GRS page, isPageConnected is false: the GRS page connects to GoodRelax Scheduler Relay only after the person opens a document in the GRS page and presses the Agent API button in the page header. Ask the person to do the two steps.",
+      "The accepted answer also carries isRelayUpdateRecommended, isPageUpdateRecommended and connectionRefusalReason, as readPageUrl returns the three keys. Ask the person to update GoodRelax Scheduler Relay or to open pageUrl, as the readPageUrl description says.",
       "While you wait for the person, call readPageUrl to see isPageConnected. Do not call openPageInBrowser again: each call opens one more browser tab until the GRS page connects.",
-      "If GRS Relay cannot start the default browser, the answer is a refusal with the reason browserNotOpened and pageUrl: ask the person to open pageUrl in a browser, the whole address, the part after # included."
+      "If GoodRelax Scheduler Relay cannot start the default browser, the answer is a refusal with the reason browserNotOpened and pageUrl: ask the person to open pageUrl in a browser, the whole address, the part after # included."
      ]
     },
     "source": {
@@ -337,7 +337,7 @@
       "type": "string",
       "meaning": {
        "ja": "任意 —— AI が編集するファイルの `grsJsonVersion`（semver、例 `1.0.0`）—— 取次は、メジャーが自分のスキーマより大きければ `grsJsonVersionTooNew` で、小さければ `grsJsonVersionTooOld` で拒み、マイナーかパッチだけが大きければスキーマに注を添えて返す（JDG-4703）",
-       "en": "Optional: the grsJsonVersion of the file you edit, a semver MAJOR.MINOR.PATCH (for example 1.0.0). A greater major than the schema of GRS Relay is refused with grsJsonVersionTooNew and a smaller major with grsJsonVersionTooOld; a newer minor or patch returns the schema with a note"
+       "en": "Optional: the grsJsonVersion of the file you edit, a semver MAJOR.MINOR.PATCH (for example 1.0.0). A greater major than the schema of GoodRelax Scheduler Relay is refused with grsJsonVersionTooNew and a smaller major with grsJsonVersionTooOld; a newer minor or patch returns the schema with a note"
       }
      }
     ],
@@ -378,12 +378,12 @@
     "carries": {
      "ja": [
       "取次が中に持つ、別のソフトで作った日程（Excel・PowerPoint・PDF・画像）を `GRS JSON` に変える指示を返す（`FR-392`）。",
-      "指示は `FR-068` のプロンプトと同じ英語の原稿から作り、前に AI が道具から読むときの前書きを、後ろに道ごとの終わりの手順（GRS Relay は `importDocument` でページに開く、GRS CLI はファイルに書いて `validateDocument` で点検する）を連ねる（表 T-761）。",
+      "指示は `FR-068` のプロンプトと同じ英語の原稿から作り、前に AI が道具から読むときの前書きを、後ろに道ごとの終わりの手順（GoodRelax Scheduler Relay は `importDocument` でページに開く、GoodRelax Scheduler Command Line Interface はファイルに書いて `validateDocument` で点検する）を連ねる（表 T-761）。",
       "ページはこのメンバを持たない（表 T-035 の `AG-12` の ④）—— 取次が中に持つものだけで答えるので、ページが繋がる前にも答える。"
      ],
      "en": [
       "Returns the instructions for turning a schedule made in another tool, such as an Excel workbook, PowerPoint slides, a PDF or an image of a schedule, into GRS JSON.",
-      "Call readHowToConvertScheduleToGrsJson first when the person asks to turn such a schedule into GRS, and follow the instructions: the instructions say what to ask the person, how to read the GRS JSON Schema with readSchema, and how to hand the GRS JSON over at the end (GRS Relay opens the GRS JSON in the GRS page with importDocument; GRS CLI writes a file and checks the file with validateDocument).",
+      "Call readHowToConvertScheduleToGrsJson first when the person asks to turn such a schedule into GRS, and follow the instructions: the instructions say what to ask the person, how to read the GRS JSON Schema with readSchema, and how to hand the GRS JSON over at the end (GoodRelax Scheduler Relay opens the GRS JSON in the GRS page with importDocument; GoodRelax Scheduler Command Line Interface writes a file and checks the file with validateDocument).",
       "readHowToConvertScheduleToGrsJson takes no arguments and answers even before a GRS page connects."
      ]
     },
@@ -1046,7 +1046,7 @@
      ],
      "en": [
       "Reads again the file that the person opened on the GRS page, and replaces the document on the screen with the content of the file.",
-      "Call reopenFile after another program, such as GRS CLI, changed the file. reopenFile takes no path: GRS reads only the file that the person opened.",
+      "Call reopenFile after another program, such as GoodRelax Scheduler Command Line Interface, changed the file. reopenFile takes no path: GRS reads only the file that the person opened.",
       "If the GRS page holds unsaved edits, GRS changes nothing and refuses with unsavedEditsExist. Ask the person in the chat whether to discard the unsaved edits. Do not ask the person to save first: saving can overwrite the change that the other program wrote to the file.",
       "Pass canDiscardUnsavedEdits true only after the person agrees, with the stamp from the unsavedEditsExist refusal as expectedStamp. If GRS refuses with unsavedEditsExist again, the document changed after the earlier refusal: ask the person again before you retry. undoEdit cannot bring the discarded edits back: reopenFile also clears the undo history. To keep a copy, call exportJson with a new fileName before you call reopenFile.",
       "A scroll position, a zoom, a display switch or a panel width that the person changed is not an unsaved edit for reopenFile: GRS keeps the changed values on the screen.",
@@ -1771,7 +1771,7 @@
       "name": "refusedBy",
       "type": "'page' | 'relay'",
       "meaning": {
-       "ja": "拒んだ側 —— ページか取次か（GRS CLI の答えでは 表 T-771 の `IMPS-2269`）"
+       "ja": "拒んだ側 —— ページか取次か（GoodRelax Scheduler Command Line Interface の答えでは 表 T-771 の `IMPS-2269`）"
       }
      },
      {
@@ -2107,19 +2107,19 @@
      {
       "type": "'badFileName'",
       "meaning": {
-       "ja": "`fileName` が保存の名の規則（取次は 表 T-035 の `AG-12` の ⑨、GRS CLI は `IMPS-2255`）に合わない（取次と GRS CLI だけ）"
+       "ja": "`fileName` が保存の名の規則（取次は 表 T-035 の `AG-12` の ⑨、GoodRelax Scheduler Command Line Interface は `IMPS-2255`）に合わない（取次と GoodRelax Scheduler Command Line Interface だけ）"
       }
      },
      {
       "type": "'fileExists'",
       "meaning": {
-       "ja": "そのファイルが既にあり、`canOverwrite` が真でない（取次と GRS CLI だけ）"
+       "ja": "そのファイルが既にあり、`canOverwrite` が真でない（取次と GoodRelax Scheduler Command Line Interface だけ）"
       }
      },
      {
       "type": "'saveFolderUnavailable'",
       "meaning": {
-       "ja": "保存先のフォルダを作れない・読めない・書けない（取次と GRS CLI だけ）"
+       "ja": "保存先のフォルダを作れない・読めない・書けない（取次と GoodRelax Scheduler Command Line Interface だけ）"
       }
      },
      {
@@ -3130,7 +3130,7 @@
      }
     ],
     "source": {
-     "ja": "⚠️ `Agent API` の道具の答えでは、取次だけが返す（MCP だけの鍵 `fileName` の答え） ／ GRS CLI も同じ形で答える（表 T-770 の `IMPS-2259`） ／ 表 T-035 の `AG-12` の ⑨ ／ `_assets/design-mcp-relay.md` の 5"
+     "ja": "⚠️ `Agent API` の道具の答えでは、取次だけが返す（MCP だけの鍵 `fileName` の答え） ／ GoodRelax Scheduler Command Line Interface も同じ形で答える（表 T-770 の `IMPS-2259`） ／ 表 T-035 の `AG-12` の ⑨ ／ `_assets/design-mcp-relay.md` の 5"
     }
    },
    {

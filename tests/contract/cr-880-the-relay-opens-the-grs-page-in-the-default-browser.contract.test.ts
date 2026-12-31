@@ -338,7 +338,7 @@ describe('CR-880 AM-37 openPageInBrowser: the relay opens the GRS page in the de
     expect(page.received).toHaveLength(received)
   })
 
-  it('after GRS Relay refuses a page for its version, the accepted answer carries connectionRefusalReason', async () => {
+  it('after GoodRelax Scheduler Relay refuses a page for its version, the accepted answer carries connectionRefusalReason', async () => {
     const started = await startRelayWith({ exitCode: 0 })
     const page = await openSocket(started.relay.port, () => ({ result: '1.0-fake' }))
     page.send({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key: keyOf(started.relay.pageUrl), ...RELAY_PAGE_VERSIONS, pageAgentApiVersion: '0.9.0' } })

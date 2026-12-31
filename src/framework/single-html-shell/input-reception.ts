@@ -40,10 +40,10 @@ import { drainFieldEditPhaseChanges, noteChoiceMoved, spendFieldCommit, tryWante
 import { isLeavingTaskGroupLanes } from './held-press-preview'
 import { recordHappening, recordLine } from './interaction-record'
 import { answerWatermarkUnlock } from './watermark-unlock'
-import { answerRelayConnection } from './agent-api-relay-link'
+import { answerRelayDialog } from './agent-api-relay-link'
 import { TABLE_WINDOW_OF_SURFACE } from './tool-windows-hold'
 import { actionWithJumpViews, jumpToSearchHit, searchJumpOnRelease } from './search-hit-jump'
-import { POINTER_RELEASED, PRESS_INTERRUPTED, collectPress, pressedOnOf } from './pointer-press-hold'
+import { POINTER_RELEASED, PRESS_INTERRUPTED, collectPress, isPressedAskingUnanswerable, pressedOnOf } from './pointer-press-hold'
 import { answersAtPointerOf, isSameGrab, isSameScreenPart, noteHintTarget } from './under-pointer-hold'
 import { showDiagnosisRow } from './delay-diagnosis-hold'
 import {
@@ -436,6 +436,15 @@ function spendPointerArrival(parts: FrameLoopParts, input: HumanInput, frame: Fr
 }
 
 /** @purity non-pure */
+function spendReleaseOfUnanswerableAsking(parts: FrameLoopParts, input: HumanInput, frame: FrameValues): boolean {
+  if (input.kind !== 'pointer' || input.phase !== 'up' || !isPressedAskingUnanswerable(parts.pointerPress.pressed(), parts.readSession())) return false
+  endPointerPress(parts, true, frame)
+  parts.ask()
+  recordLine(parts, parts.interactionRecorder, 'done', 'spent=releaseOfUnanswerableAsking frame=yes')
+  return true
+}
+
+/** @purity non-pure */
 function spendConfirmationKey(parts: FrameLoopParts, input: HumanInput, frame: FrameValues): boolean {
   const confirmationKey = confirmationKeyIn(parts.readSession(), input)
   if (confirmationKey === null) return false
@@ -497,7 +506,7 @@ function answerSettledRelease(parts: FrameLoopParts, input: HumanInput, context:
     (settledAnswer !== null &&
       answerWatermarkUnlock(parts, settledAnswer === CONFIRMATION_PROCEED_ANSWER)) ||
     (settledAnswer !== null &&
-      answerRelayConnection(parts, settledAnswer === CONFIRMATION_PROCEED_ANSWER)) ||
+      answerRelayDialog(parts, settledAnswer === CONFIRMATION_PROCEED_ANSWER)) ||
     (settledAnswer !== null &&
       answerLimitations(parts, settledAnswer === CONFIRMATION_PROCEED_ANSWER, frame)) ||
     (settledAnswer !== null &&
@@ -628,7 +637,7 @@ export function receiveInput(parts: FrameLoopParts, input: HumanInput): void {
   if (leaveWheelToHost(parts, input) || spendParentTaskChoice(parts, input, frame)) return
   const partBefore = parts.underPointer.part()
   const grabBefore = parts.underPointer.grab()
-  if (spendPointerArrival(parts, input, frame) || spendConfirmationKey(parts, input, frame)) return
+  if (spendPointerArrival(parts, input, frame) || spendReleaseOfUnanswerableAsking(parts, input, frame) || spendConfirmationKey(parts, input, frame)) return
   const sessionBefore = parts.readSession()
   const translation = sendInputEvents(parts, input, frame, isNotificationStandingOnArrival)
   const diagnosisRow = followPressDrop(parts, input, frame, translation)

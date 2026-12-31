@@ -335,7 +335,7 @@ const RELAY_DELAY_PASSED = { type: 'relayRetryDelayPassed' }
 const relayClosed = (isRefusedByRelay: boolean, isRefusedForVersion = false, isRefusedForPageVersion = false): Loose =>
   ({ type: 'relayLinkClosed', isRefusedByRelay, isRefusedForVersion, isRefusedForPageVersion })
 // Spec: AG-14
-// Why: the first try to an address pasted in the GRS Relay Connection Dialog (CR-882).
+// Why: the first try to an address pasted in the GoodRelax Scheduler Relay Dialog (CR-882).
 const openingByDialog = (): ScreenSession => {
   const base = emptyScreenSession as unknown as Loose
   const state = { kind: 'opening', isAimedByDialog: true }

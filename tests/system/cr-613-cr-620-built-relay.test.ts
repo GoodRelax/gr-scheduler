@@ -12,12 +12,12 @@ import { inflateRawSync } from 'node:zlib'
 const DIST = join(process.cwd(), 'dist')
 const PAGE = join(DIST, 'index.html')
 const DIST_RELAY = join(process.cwd(), 'dist-relay')
-const BUNDLE = join(DIST_RELAY, 'grs-relay.mcpb')
-const BUNDLE_SHA256 = join(DIST_RELAY, 'grs-relay.mcpb.sha256')
-const RELAY_JS = join(DIST_RELAY, 'grs-relay.mjs')
+const BUNDLE = join(DIST_RELAY, 'gr-scheduler-relay.mcpb')
+const BUNDLE_SHA256 = join(DIST_RELAY, 'gr-scheduler-relay.mcpb.sha256')
+const RELAY_JS = join(DIST_RELAY, 'gr-scheduler-relay.mjs')
 
 const SCHEMA_SOURCE = join(process.cwd(), 'docs', 'spec', '_source', 'grs-document.schema.json')
-const SERVER_ENTRY = 'server/grs-relay.mjs'
+const SERVER_ENTRY = 'server/gr-scheduler-relay.mjs'
 const STARTUP_WAIT_MS = 10_000
 
 const END_OF_CENTRAL_DIRECTORY = 0x06054b50
@@ -90,11 +90,11 @@ test('T-232 PO-7: the built page\'s CSP has connect-src \'self\' ws://127.0.0.1:
   expect(directive(cspOf(built(PAGE).toString('utf8')), 'connect-src')).toEqual(["'self'", 'ws://127.0.0.1:*'])
 })
 
-test('design 6 / CR-791: grs-relay.mcpb is a zip of exactly two entries, manifest.json and server/grs-relay.mjs', () => {
+test('design 6 / CR-791: gr-scheduler-relay.mcpb is a zip of exactly two entries, manifest.json and server/gr-scheduler-relay.mjs', () => {
   expect([...bundled().keys()].sort()).toEqual(['manifest.json', SERVER_ENTRY])
 })
 
-test('JDG-1052: grs-relay.mcpb.sha256 holds the SHA-256 of grs-relay.mcpb', () => {
+test('JDG-1052: gr-scheduler-relay.mcpb.sha256 holds the SHA-256 of gr-scheduler-relay.mcpb', () => {
   const told = built(BUNDLE_SHA256).toString('utf8').trim().split(/\s+/)[0] ?? ''
   expect(told.toLowerCase()).toBe(createHash('sha256').update(built(BUNDLE)).digest('hex'))
 })
@@ -105,7 +105,7 @@ test('NFR-004 / CN-1: after the relay build dist/ still holds only index.html', 
   expect(readdirSync(DIST)).toEqual(['index.html'])
 })
 
-test('design 6 / CR-620: the manifest runs on node, from server/grs-relay.mjs', () => {
+test('design 6 / CR-620: the manifest runs on node, from server/gr-scheduler-relay.mjs', () => {
   const manifest = JSON.parse((bundled().get('manifest.json') ?? Buffer.alloc(0)).toString('utf8')) as {
     server?: { type?: string; entry_point?: string }
   }
@@ -146,12 +146,12 @@ test('design 7 / AG-12 (9): every --argument the manifest passes is read by the 
   expect(entry).toContain('confirmsBeforeOverwrite: argumentOf("confirmsBeforeOverwrite") !== "false"')
 })
 
-// Why: design 6 (CR-799, CR-820) -- the version is the UTC time held as grsRelayBuiltAt in tools/artifact-versions.json (never asked of git):
+// Why: design 6 (CR-799, CR-820) -- the version is the UTC time held as grSchedulerRelayBuiltAt in tools/artifact-versions.json (never asked of git):
 // builtAt for people, YEAR.MMDD.HHMMSS for semver.
 function expectedBuild(): { builtAt: string; semver: string } {
-  const versions = JSON.parse(readRepoFile(join(process.cwd(), 'tools', 'artifact-versions.json'), 'utf8')) as { grsRelayBuiltAt?: string }
-  const builtAt = versions.grsRelayBuiltAt ?? ''
-  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(builtAt)) throw new Error(`grsRelayBuiltAt is missing or malformed: ${builtAt}`)
+  const versions = JSON.parse(readRepoFile(join(process.cwd(), 'tools', 'artifact-versions.json'), 'utf8')) as { grSchedulerRelayBuiltAt?: string }
+  const builtAt = versions.grSchedulerRelayBuiltAt ?? ''
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(builtAt)) throw new Error(`grSchedulerRelayBuiltAt is missing or malformed: ${builtAt}`)
   const [year = '', month = '', day = '', hour = '', minute = '', second = ''] = builtAt.split(/[-T:Z]/)
   return { builtAt, semver: `${Number(year)}.${Number(month + day)}.${Number(hour + minute + second)}` }
 }
@@ -170,7 +170,7 @@ test('design 6 / CR-799: the manifest description starts with "Built <date-time>
 })
 
 // Spec: AG-12
-test('AG-12 (1) / design 6: dist-relay/grs-relay.mjs is the same JavaScript as the bundle\'s server/grs-relay.mjs', () => {
+test('AG-12 (1) / design 6: dist-relay/gr-scheduler-relay.mjs is the same JavaScript as the bundle\'s server/gr-scheduler-relay.mjs', () => {
   expect(Buffer.compare(bundled().get(SERVER_ENTRY) ?? Buffer.alloc(0), built(RELAY_JS))).toBe(0)
 })
 
@@ -225,7 +225,7 @@ test('SCN-49 AG-12 (1) / design 3.2: the built relay, run on node, serves dist/i
       result?: { serverInfo?: { name?: string; version?: string }; capabilities?: unknown }
     }
     expect(answer.id).toBe(1)
-    expect(answer.result?.serverInfo?.name).toBe('grs-relay')
+    expect(answer.result?.serverInfo?.name).toBe('gr-scheduler-relay')
     expect(answer.result?.serverInfo?.version).toBe(expectedVersion())
     expect(answer.result?.capabilities).toEqual({ tools: {}, resources: {} })
 
@@ -242,7 +242,7 @@ test('SCN-49 AG-12 (1) / design 3.2: the built relay, run on node, serves dist/i
       })
     })
     relay.stdin?.write(
-      `${JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'resources/read', params: { uri: 'grs-relay://grs-document.schema.json' } })}\n`,
+      `${JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'resources/read', params: { uri: 'gr-scheduler-relay://grs-document.schema.json' } })}\n`,
     )
     const read = JSON.parse(await schemaLine) as { id?: number; result?: { contents?: { text?: string }[] } }
     expect(read.id).toBe(2)

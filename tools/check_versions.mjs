@@ -151,7 +151,7 @@ function selfTestProblems() {
   const out = []
   const files = Object.fromEntries(POINTERS.map((path) => [path, `see ${TABLE_NAME}`]))
   if (driftProblems(files).length !== 0) out.push('self-test: a clean tree is red')
-  files['docs/elsewhere.md'] = `run node tools/${RULE_MARKS[0]} grsRelay`
+  files['docs/elsewhere.md'] = `run node tools/${RULE_MARKS[0]} grSchedulerRelay`
   if (driftProblems(files).length !== 1) out.push('self-test: a planted rule statement is not found')
   const notes = [
     { name: 'Alpha-20261019T022508Z.md', note: { stage: 'Alpha', compact: '20261019T022508Z', tag: 'Alpha-20261019T022508Z' } },

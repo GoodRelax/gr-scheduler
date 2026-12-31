@@ -125,7 +125,7 @@ describe('DFC-3737 the grsApp version (10-versions.md section 2)', () => {
     roots.push(root)
     git(root, ['init', '-q'])
     put(root, 'src/main.ts', 'export const one = 1\n')
-    put(root, VERSIONS_FILE, `${JSON.stringify({ grsRelayBuiltAt: FIRST_AT, grsRelayInputs: ['src'] }, null, 1)}\n`)
+    put(root, VERSIONS_FILE, `${JSON.stringify({ grSchedulerRelayBuiltAt: FIRST_AT, grSchedulerRelayInputs: ['src'] }, null, 1)}\n`)
     git(root, ['add', '-A'])
     git(root, ['commit', '-q', '-m', 'relay only'], FIRST_AT)
     const answer = tool(root, ['check'])
