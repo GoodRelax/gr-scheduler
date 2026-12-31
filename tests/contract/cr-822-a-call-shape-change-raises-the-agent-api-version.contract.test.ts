@@ -95,9 +95,9 @@ const VERSION_FINGERPRINTS: readonly { readonly version: string; readonly finger
   // Why: CR-945 and CR-946 add commands and two members (AM-39, AM-40), a minor change (10-versions.md section 1).
   // 4.1.0 is not released, so the pair holds the last call shapes of the CRs that share it.
   { version: '4.1.0', fingerprint: '80065f6142e08f496d48a82d6b306b44607974105a15ffac8894fc4a7728ed39' },
-  // Why: CR-950 adds one optional command value. CR-949 then renames members under the unreleased 4.2.0; a version
-  // moves only when main is published (10-versions.md section 1), so the pair holds the last call shapes.
-  { version: '4.2.0', fingerprint: '70b5d49687e06591512898b46cc3171a61f82ceeec942073f1bd372be0bfbf75' },
+  // Why: CR-950 adds one optional command value; CR-949 renames members and adds removesMissingReferences under the
+  // unreleased 4.2.0. A version moves only when main is published (10-versions.md section 1): the pair holds the last shapes.
+  { version: '4.2.0', fingerprint: '1bd8cb3ab6c0baf39347b4ede2c79953abbf3a011feb71d19d2992f836575f7a' },
 ]
 
 const NEWEST = VERSION_FINGERPRINTS[VERSION_FINGERPRINTS.length - 1]!
