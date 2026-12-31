@@ -516,7 +516,7 @@ function namePartProblemOf(part: string): string | null {
 // Trap: Node.js reads a path with a drive letter on macOS and Linux as a relative name and would make a file with that whole name.
 /** @purity pure */
 function fullPathProblemOf(start: string, partCount: number, platform: NodeJS.Platform): string | null {
-  if (platform !== 'win32') return start === '' || start.startsWith('/') ? null : 'fileName is no full path on this computer'
+  if (platform !== 'win32') return start === '' || start.startsWith('/') ? null : 'fileName is a full path of another operating system'
   const isShort = start.length === NETWORK_START_LENGTH && partCount < FEWEST_NETWORK_PARTS
   return isShort ? 'fileName must name a computer, a shared folder and a file in a network path' : null
 }
