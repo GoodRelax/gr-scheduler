@@ -3,9 +3,9 @@
   "grsJsonVersion": "2.1.0",
   "writerBuiltAt": "2026-12-12T09:29:01Z",
   "documentStamp": {
-    "scheduleDataUpdatedAt": "2026-12-31T09:30:00Z",
-    "documentUpdatedAt": "2026-12-31T09:30:00Z",
-    "fileSavedAt": "2026-12-31T09:30:00Z",
+    "scheduleDataUpdatedAt": "2026-12-31T12:50:00Z",
+    "documentUpdatedAt": "2026-12-31T12:50:00Z",
+    "fileSavedAt": "2026-12-31T12:50:00Z",
     "lastEditedBy": {
       "type": "agent",
       "name": "PMO pmo-11"
@@ -75,14 +75,14 @@
     "sourceFormat": "grs",
     "importedTopTaskOutlineLevel": 1,
     "mspdiImportCount": 0,
-    "highestIssuedUid": 1006,
+    "highestIssuedUid": 1009,
     "project": {
       "uid": "GRS-PLAN",
       "name": "gr-scheduler のプロジェクト計画",
       "title": "gr-schedulerの計画",
       "subject": "α 版の後から β 版のリリースまで",
       "creationDate": "2026-10-31T08:50:00",
-      "revision": 16,
+      "revision": 17,
       "startDate": "2026-10-17T05:30:00",
       "calendarUid": 1,
       "defaultStartTime": "00:00:00",
@@ -91,7 +91,7 @@
       "minutesPerWeek": 10080,
       "daysPerMonth": 30,
       "weekStartDay": 1,
-      "statusDate": "2026-12-31T18:30:00"
+      "statusDate": "2026-12-31T21:50:00"
     },
     "calendars": [
       {
@@ -18802,8 +18802,8 @@
       {
         "uid": 900,
         "name": "🌑 オーナー: UAT(1-1)",
-        "start": "2027-01-01T13:44:00",
-        "finish": "2027-01-01T19:44:00",
+        "start": "2027-01-01T09:10:00",
+        "finish": "2027-01-01T15:10:00",
         "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): the full UAT is 873 on 12-26; this one only looks at what changed. 1 h placeholder. pmo-10 2026-12-27T02:45: 1 h placeholder. pmo-10 2026-12-27T16:55: plan v5 (temp/beta-plan/plan.md section 13, state-table-design.md section 10; BGQA115 answered: q5 b, the rest a, 5 full test runs): 6 h of owner time placeholder; the span runs to 1-2 evening. pmo-10 2026-12-29T05:50: fixed day 12-31. pmo-11 2026-12-30T22:30: 6 h of owner time, 01-01. If the owner is away on 01-01, the UAT moves to 01-02 09:00-15:00 and the plan misses 01-03 21:00. pmo-11 2026-12-30T23:45:  pmo-11 2026-12-31T18:30: manual UAT by the owner: in the plan, not started.",
         "parentTaskUid": 626,
         "grs": {
@@ -18837,8 +18837,8 @@
       {
         "uid": 901,
         "name": "🌑 grs-beta.html を凍結の版に差し替える PR(統合役)",
-        "start": "2027-01-01T13:04:00",
-        "finish": "2027-01-01T13:34:00",
+        "start": "2027-01-01T08:00:00",
+        "finish": "2027-01-01T08:30:00",
         "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): 30 min placeholder. pmo-10 2026-12-27T02:45: 30 min placeholder. pmo-10 2026-12-27T16:55: plan v5 (temp/beta-plan/plan.md section 13, state-table-design.md section 10; BGQA115 answered: q5 b, the rest a, 5 full test runs): 30 min. pmo-11 2026-12-30T22:30: after full test 4. pmo-11 2026-12-30T23:45: ",
         "parentTaskUid": 626,
         "grs": {
@@ -18872,9 +18872,9 @@
       {
         "uid": 902,
         "name": "🌑 オーナー: grs-beta.html の差し替えの PR をマージする(凍結の版)",
-        "start": "2027-01-01T13:34:00",
-        "finish": "2027-01-01T13:44:00",
-        "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): 10 min placeholder. pmo-10 2026-12-27T02:45: 10 min placeholder. pmo-10 2026-12-27T16:55: plan v5 (temp/beta-plan/plan.md section 13, state-table-design.md section 10; BGQA115 answered: q5 b, the rest a, 5 full test runs): 10 min. pmo-11 2026-12-30T22:30: owner holiday hours (09:00-23:00). pmo-11 2026-12-30T23:45: ",
+        "start": "2027-01-01T09:00:00",
+        "finish": "2027-01-01T09:10:00",
+        "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): 10 min placeholder. pmo-10 2026-12-27T02:45: 10 min placeholder. pmo-10 2026-12-27T16:55: plan v5 (temp/beta-plan/plan.md section 13, state-table-design.md section 10; BGQA115 answered: q5 b, the rest a, 5 full test runs): 10 min. pmo-11 2026-12-30T22:30: owner holiday hours (09:00-23:00). pmo-11 2026-12-30T23:45:  pmo-11 2026-12-31T21:50: owner hours.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -18906,10 +18906,10 @@
       },
       {
         "uid": 903,
-        "name": "🌑 UAT の直し(12 時間で区切る: 1-1 19:44〜1-2 07:44)",
-        "start": "2027-01-01T19:44:00",
-        "finish": "2027-01-02T07:44:00",
-        "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): 3 h placeholder. pmo-10 2026-12-27T16:55: plan v5 (temp/beta-plan/plan.md section 13, state-table-design.md section 10; BGQA115 answered: q5 b, the rest a, 5 full test runs): reserve. pmo-10 2026-12-29T05:50: fixed deadline 01-02 12:00. pmo-11 2026-12-30T22:30: the deadline moves to 01-02 18:00. pmo-11 2026-12-30T23:45: same length as before (22 h 50 min). pmo-11 2026-12-31T11:15: same length as before (22 h 50 min). pmo-11 2026-12-31T16:45: owner step 2 = a (16:41): the UAT fixes are capped at 12 h, from 01-01 19:44 to 01-02 07:44.",
+        "name": "🌑 UAT の直し(12 時間で区切る: 1-1 15:10〜1-2 03:10)",
+        "start": "2027-01-01T15:10:00",
+        "finish": "2027-01-02T03:10:00",
+        "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): 3 h placeholder. pmo-10 2026-12-27T16:55: plan v5 (temp/beta-plan/plan.md section 13, state-table-design.md section 10; BGQA115 answered: q5 b, the rest a, 5 full test runs): reserve. pmo-10 2026-12-29T05:50: fixed deadline 01-02 12:00. pmo-11 2026-12-30T22:30: the deadline moves to 01-02 18:00. pmo-11 2026-12-30T23:45: same length as before (22 h 50 min). pmo-11 2026-12-31T11:15: same length as before (22 h 50 min). pmo-11 2026-12-31T16:45: owner step 2 = a (16:41): the UAT fixes are capped at 12 h, from 01-01 19:44 to 01-02 07:44. pmo-11 2026-12-31T21:50: the 12 h cap now runs 01-01 15:10 to 01-02 03:10.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -19689,8 +19689,8 @@
       {
         "uid": 926,
         "name": "🌑 全体試験 4 回目・押す試験・速さの測り(統合役)",
-        "start": "2027-01-01T10:04:00",
-        "finish": "2027-01-01T13:04:00",
+        "start": "2027-01-01T05:00:00",
+        "finish": "2027-01-01T08:00:00",
         "notes": "pmo-10 2026-12-27T16:55: plan v5 (temp/beta-plan/plan.md section 13, state-table-design.md section 10; BGQA115 answered: q5 b, the rest a, 5 full test runs): BGQA115 q7 a. pmo-10 2026-12-29T05:50: full test 4 and the speed judgment only once, after the post-freeze bundle (951), 12-30 night to 12-31 morning. pmo-11 2026-12-30T22:30: full test 4 after the version change; the speed measure (about 55 min) inside. pmo-11 2026-12-30T23:45: ",
         "parentTaskUid": 626,
         "grs": {
@@ -33137,7 +33137,7 @@
         "name": "🌒 CR-958: BGQA124 の仕様とテストケースの更新(Designer)",
         "start": "2026-12-31T16:34:00",
         "finish": "2026-12-31T20:34:00",
-        "notes": "pmo-11 2026-12-30T22:30: placeholder 2 h until the MSP facts are in. pmo-11 2026-12-30T23:45:  pmo-11 2026-12-31T11:15: 3.5 h (survey seat estimate, not a measured actual). pmo-11 2026-12-31T16:45: spec started 16:34; the survey seat now says about 14.5 h for the whole fix with GT-2. pmo-11 2026-12-31T17:16: CR-958 spec PR 339 sent back at 17:15 (heavy 8, medium 9, light 5); a new Designer fixes it from 17:15; 3 owner questions open. The code seat works on the parts the findings do not touch. Goes into bundle 17 with the next converter PR (date-only text, DFC-4174). pmo-11 2026-12-31T18:30: PR 340 (CR-958 spec) fixed 3 times, 4th re-read; PR 342 (code) draft out. Owner answers open: CR-958 3 and converter 2.",
+        "notes": "pmo-11 2026-12-30T22:30: placeholder 2 h until the MSP facts are in. pmo-11 2026-12-30T23:45:  pmo-11 2026-12-31T11:15: 3.5 h (survey seat estimate, not a measured actual). pmo-11 2026-12-31T16:45: spec started 16:34; the survey seat now says about 14.5 h for the whole fix with GT-2. pmo-11 2026-12-31T17:16: CR-958 spec PR 339 sent back at 17:15 (heavy 8, medium 9, light 5); a new Designer fixes it from 17:15; 3 owner questions open. The code seat works on the parts the findings do not touch. Goes into bundle 17 with the next converter PR (date-only text, DFC-4174). pmo-11 2026-12-31T18:30: PR 340 (CR-958 spec) fixed 3 times, 4th re-read; PR 342 (code) draft out. Owner answers open: CR-958 3 and converter 2. pmo-11 2026-12-31T21:50: done: CR-958 spec PR 340 merged in bundle 17 (21:37).",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -33173,14 +33173,14 @@
           }
         ],
         "actualStart": "2026-12-31T16:34:00",
-        "actualStop": "2026-12-31T18:30:00"
+        "actualFinish": "2026-12-31T21:37:00"
       },
       {
         "uid": 972,
         "name": "🌑 BGQA124 の実装(Implementer)",
         "start": "2026-12-31T22:04:00",
         "finish": "2027-01-01T02:04:00",
-        "notes": "pmo-11 2026-12-30T22:30: placeholder 3 h. pmo-11 2026-12-30T23:45:  pmo-11 2026-12-31T11:15: 3 h. pmo-11 2026-12-31T16:45: 4 h.",
+        "notes": "pmo-11 2026-12-30T22:30: placeholder 3 h. pmo-11 2026-12-30T23:45:  pmo-11 2026-12-31T11:15: 3 h. pmo-11 2026-12-31T16:45: 4 h. pmo-11 2026-12-31T21:50: done: CR-958 code PR 342 and PR 343 merged in bundle 17; PR 342 opened 18:28.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -33208,14 +33208,16 @@
             "linkLag": 0,
             "lagFormat": 7
           }
-        ]
+        ],
+        "actualStart": "2026-12-31T18:28:00",
+        "actualFinish": "2026-12-31T21:37:00"
       },
       {
         "uid": 973,
         "name": "🌑 BGQA124 の試験(単体と場面の足し、確かめを含む)(Implementer・Verifier)",
         "start": "2027-01-01T02:04:00",
         "finish": "2027-01-01T06:04:00",
-        "notes": "pmo-11 2026-12-30T22:30:  pmo-11 2026-12-30T23:45:  pmo-11 2026-12-31T11:15: 3 h with the Verifier. pmo-11 2026-12-31T16:45: 4 h.",
+        "notes": "pmo-11 2026-12-30T22:30:  pmo-11 2026-12-30T23:45:  pmo-11 2026-12-31T11:15: 3 h with the Verifier. pmo-11 2026-12-31T16:45: 4 h. pmo-11 2026-12-31T21:50: done with bundle 17.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -33243,7 +33245,9 @@
             "linkLag": 0,
             "lagFormat": 7
           }
-        ]
+        ],
+        "actualStart": "2026-12-31T18:28:00",
+        "actualFinish": "2026-12-31T21:37:00"
       },
       {
         "uid": 974,
@@ -33445,7 +33449,7 @@
         "name": "🌑 束16(PR 331・332、PR 333・335 の名前の直し CR-952、PR 334)の GT-2 と押す試験、develop へ push(統合役)",
         "start": "2026-12-31T20:00:00",
         "finish": "2026-12-31T21:00:00",
-        "notes": "pmo-11 2026-12-30T22:30:  pmo-11 2026-12-30T23:45:  pmo-11 2026-12-31T17:16: bundle 16: PR 331, 332, 334, 337 merged locally; PR 333 and 335 started 17:16 by the new Integrator. pmo-11 2026-12-31T18:30: run 1 red (one stale test string); run 2 from 18:15, about 18:42.",
+        "notes": "pmo-11 2026-12-30T22:30:  pmo-11 2026-12-30T23:45:  pmo-11 2026-12-31T17:16: bundle 16: PR 331, 332, 334, 337 merged locally; PR 333 and 335 started 17:16 by the new Integrator. pmo-11 2026-12-31T18:30: run 1 red (one stale test string); run 2 from 18:15, about 18:42. pmo-11 2026-12-31T21:50: done: bundle 16 GT-2 run 2 (about 18:42, BOSS-Coordinator); the ledger record time is not read here.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -33475,13 +33479,13 @@
           }
         ],
         "actualStart": "2026-12-31T17:16:00",
-        "actualStop": "2026-12-31T18:30:00"
+        "actualFinish": "2026-12-31T18:42:00"
       },
       {
         "uid": 980,
         "name": "🌑 版を 2.0.0 にそろえる(GRS JSON・Agent API。規則 10・IMPS-1014・版の試験・台帳、CLI の版の知らせと R2-2)(Implementer)",
-        "start": "2027-01-01T07:04:00",
-        "finish": "2027-01-01T09:34:00",
+        "start": "2027-01-01T02:00:00",
+        "finish": "2027-01-01T04:30:00",
         "notes": "pmo-11 2026-12-30T22:30: next-work.md item 7 and the 19:50 notes. pmo-11 2026-12-30T23:45: ",
         "parentTaskUid": 626,
         "grs": {
@@ -33505,7 +33509,7 @@
         },
         "predecessorLinks": [
           {
-            "predecessorUid": 1000,
+            "predecessorUid": 1009,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -33515,8 +33519,8 @@
       {
         "uid": 981,
         "name": "🌑 計画ファイルの grsJsonVersion を 2.0.0 に戻す(PMO)",
-        "start": "2027-01-01T09:34:00",
-        "finish": "2027-01-01T10:04:00",
+        "start": "2027-01-01T04:30:00",
+        "finish": "2027-01-01T05:00:00",
         "notes": "pmo-11 2026-12-30T22:30: plan/ is the PMO only. pmo-11 2026-12-30T23:45: ",
         "parentTaskUid": 626,
         "grs": {
@@ -33550,8 +33554,8 @@
       {
         "uid": 982,
         "name": "🌑 リリースノートの書き足し(Codex の下書きは PC の temp\\release-drafts\\)(Implementer)",
-        "start": "2027-01-01T09:34:00",
-        "finish": "2027-01-01T13:34:00",
+        "start": "2027-01-01T04:30:00",
+        "finish": "2027-01-01T08:30:00",
         "notes": "pmo-11 2026-12-30T22:30:  pmo-11 2026-12-30T23:45: ",
         "parentTaskUid": 626,
         "grs": {
@@ -33585,8 +33589,8 @@
       {
         "uid": 983,
         "name": "🌑 リリースノートの文を確かめる(別の席、規則 07)(Reviewer)",
-        "start": "2027-01-01T13:34:00",
-        "finish": "2027-01-01T14:34:00",
+        "start": "2027-01-01T08:30:00",
+        "finish": "2027-01-01T09:30:00",
         "notes": "pmo-11 2026-12-30T22:30:  pmo-11 2026-12-30T23:45: ",
         "parentTaskUid": 626,
         "grs": {
@@ -33805,7 +33809,7 @@
         "name": "🌑 BGQA124 の仕様とテストケースの NDD のレビュー(Reviewer)",
         "start": "2026-12-31T20:34:00",
         "finish": "2026-12-31T22:04:00",
-        "notes": "pmo-11 2026-12-31T11:15: 1.5 h.",
+        "notes": "pmo-11 2026-12-31T11:15: 1.5 h. pmo-11 2026-12-31T21:50: done: PR 340 reviewed (four re-reads); times not measured.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -33833,7 +33837,9 @@
             "linkLag": 0,
             "lagFormat": 7
           }
-        ]
+        ],
+        "actualStart": "2026-12-31T17:30:00",
+        "actualFinish": "2026-12-31T21:37:00"
       },
       {
         "uid": 990,
@@ -33866,10 +33872,10 @@
       },
       {
         "uid": 991,
-        "name": "🌑 GRS Relay のフォルダの許可(BGQA142 問 8-2)のコードと確かめ(Implementer・Verifier)",
-        "start": "2026-12-31T20:00:00",
-        "finish": "2026-12-31T23:00:00",
-        "notes": "pmo-11 2026-12-31T11:15: placeholder: code 2 h, check 1 h. pmo-11 2026-12-31T11:20: moved out of bundle 14 into bundle 15 (BOSS-Coordinator 11:12).",
+        "name": "🌒 CR-959: GRS Relay のフォルダの許可(BGQA142 問 8-2)の仕様とコードと確かめ(PR 344・345)",
+        "start": "2026-12-31T18:50:00",
+        "finish": "2027-01-01T01:00:00",
+        "notes": "pmo-11 2026-12-31T11:15: placeholder: code 2 h, check 1 h. pmo-11 2026-12-31T11:20: moved out of bundle 14 into bundle 15 (BOSS-Coordinator 11:12). pmo-11 2026-12-31T21:50: PR 344 (CR-959 spec) and PR 345 (code) under review; placeholder end.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -33897,7 +33903,9 @@
             "linkLag": 0,
             "lagFormat": 7
           }
-        ]
+        ],
+        "actualStart": "2026-12-31T18:50:00",
+        "actualStop": "2026-12-31T21:50:00"
       },
       {
         "uid": 992,
@@ -34132,7 +34140,7 @@
         "name": "🌑 変換ページの直しのコード(Implementer)",
         "start": "2026-12-31T19:38:00",
         "finish": "2026-12-31T22:38:00",
-        "notes": "pmo-11 2026-12-31T11:15: placeholder 3 h. pmo-11 2026-12-31T17:16: PR 338 follows the spec.",
+        "notes": "pmo-11 2026-12-31T11:15: placeholder 3 h. pmo-11 2026-12-31T17:16: PR 338 follows the spec. pmo-11 2026-12-31T21:50: done: PR 338 merged in bundle 17.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -34162,14 +34170,14 @@
           }
         ],
         "actualStart": "2026-12-31T17:15:00",
-        "actualStop": "2026-12-31T17:16:00"
+        "actualFinish": "2026-12-31T21:37:00"
       },
       {
         "uid": 999,
         "name": "🌑 変換ページの直しの確かめ(Verifier)",
         "start": "2026-12-31T22:38:00",
         "finish": "2026-12-31T23:38:00",
-        "notes": "pmo-11 2026-12-31T11:15: ",
+        "notes": "pmo-11 2026-12-31T11:15:  pmo-11 2026-12-31T21:50: done with bundle 17; start not measured.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -34197,14 +34205,16 @@
             "linkLag": 0,
             "lagFormat": 7
           }
-        ]
+        ],
+        "actualStart": "2026-12-31T18:00:00",
+        "actualFinish": "2026-12-31T21:37:00"
       },
       {
         "uid": 1000,
-        "name": "🌑 束17(BGQA124 の直し・変換ページの直し・GRS Relay のフォルダの許可)を名替えの入った頭に乗せ、GT-2 と押す試験、develop へ push(統合役)",
+        "name": "🌑 束17(PR 336・338・340・341・343: CR-955 の変換ページ・CR-958 の終わりの日の境目)の GT-2 と押す試験、develop へ push(統合役)",
         "start": "2027-01-01T06:04:00",
         "finish": "2027-01-01T07:04:00",
-        "notes": "pmo-11 2026-12-31T11:15: LOW SLACK, GUESS: the BGQA124 code (about 25 call sites by the first estimate, 8 to 20 functions by the Codex count) sits on the renamed head; small conflicts with CR-952 are assumed, not measured. One more GT-2.",
+        "notes": "pmo-11 2026-12-31T11:15: LOW SLACK, GUESS: the BGQA124 code (about 25 call sites by the first estimate, 8 to 20 functions by the Codex count) sits on the renamed head; small conflicts with CR-952 are assumed, not measured. One more GT-2. pmo-11 2026-12-31T21:50: done: GT-2 and CI passed on 890eea48a (8bf014f3c, 21:37). The folder permission is not in it; it moves to bundle 18. Start not measured.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -34243,20 +34253,10 @@
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
-          },
-          {
-            "predecessorUid": 991,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
-          },
-          {
-            "predecessorUid": 1006,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
           }
-        ]
+        ],
+        "actualStart": "2026-12-31T21:00:00",
+        "actualFinish": "2026-12-31T21:37:00"
       },
       {
         "uid": 1001,
@@ -34370,7 +34370,7 @@
         "name": "🌑 オーナー: 12 時間で残った直しを β の後に回すか決める(手 2)",
         "start": "2027-01-02T09:00:00",
         "finish": "2027-01-02T09:15:00",
-        "notes": "pmo-11 2026-12-31T16:45: owner hours start 09:00.",
+        "notes": "pmo-11 2026-12-31T16:45: owner hours start 09:00. pmo-11 2026-12-31T21:50: still 01-02 09:00 (owner hours), so the end stays 01-02 15:57 although the UAT is earlier.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -34432,7 +34432,7 @@
         "name": "🌑 外に出る語 16 語の答えを用語集の checkedBasis に記録し、直す語があれば束17 に入れる(用語集の席)",
         "start": "2026-12-31T19:30:00",
         "finish": "2026-12-31T20:30:00",
-        "notes": "pmo-11 2026-12-31T18:30: a changed word goes into bundle 17 (1000 waits for this).",
+        "notes": "pmo-11 2026-12-31T18:30: a changed word goes into bundle 17 (1000 waits for this). pmo-11 2026-12-31T21:50: not known whether done; the 16-word owner check is not reported yet.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -34456,6 +34456,121 @@
         "predecessorLinks": [
           {
             "predecessorUid": 1005,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 1007,
+        "name": "🌒 CR-960: 公開する GRS JSON のスキーマの説明を、スキーマだけを持つ読み手に向けて書く(PR 346)の仕様・コード・確かめ",
+        "start": "2026-12-31T21:36:00",
+        "finish": "2027-01-01T01:00:00",
+        "actualStart": "2026-12-31T21:36:00",
+        "actualStop": "2026-12-31T21:50:00",
+        "notes": "pmo-11 2026-12-31T21:50: PR 346 opened 21:36, under review; outward wording: Opus checks. Placeholder end.",
+        "parentTaskUid": 626,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "08aee500-f7c2-4d41-a740-6550d69fb0fa"
+        }
+      },
+      {
+        "uid": 1008,
+        "name": "🌑 オーナー: PC で Code タブと Cowork の確かめ(約 15 分、束18)",
+        "start": "2026-12-31T22:00:00",
+        "finish": "2026-12-31T22:15:00",
+        "notes": "pmo-11 2026-12-31T21:50: owner hours end 23:00; if not tonight, 01-01 09:00 and bundle 18 waits.",
+        "parentTaskUid": 626,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "3ce7f125-7fe1-4a3c-90fa-a5bdedb6fa00"
+        }
+      },
+      {
+        "uid": 1009,
+        "name": "🌑 束18(PR 344・345: CR-959、PR 346: CR-960)の GT-2 と押す試験、develop へ push(統合役)",
+        "start": "2027-01-01T01:00:00",
+        "finish": "2027-01-01T02:00:00",
+        "notes": "pmo-11 2026-12-31T21:50: ",
+        "parentTaskUid": 626,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "31905cd1-9db6-436b-ba32-3b610f036140"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 991,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 1007,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 1008,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 1006,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 1000,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -40028,6 +40143,14 @@
         "name": "PMO child session"
       },
       "changeDescription": "Plan change at 18:30 JST (BOSS-Coordinator 18:30). Progress: CR-952 checks done 17:15, bundle 16 GT-2 run 2 from 18:15; converter spec PR 336 and code PR 338 checked; CR-958 spec PR 340 on its 4th re-read, code PR 342 draft. Owner-only checks: the 16 outward words (DFC-3733 round 2) had no task, added as 1005 (owner, tonight 19:00) and 1006 (record, then into bundle 17); the speed judgment (JDG-4779) is measured by 926 and 876 and judged by the owner in 835; the manual UAT is 900. Forecast stays 01-02 15:57. Previous plan saved (61ed037ca)."
+    },
+    {
+      "changedAt": "2026-12-31T12:50:00Z",
+      "changedBy": {
+        "editorType": "agent",
+        "name": "PMO child session"
+      },
+      "changeDescription": "Plan change at 21:50 JST (BOSS-Coordinator 21:51). Done: bundle 16 (about 18:42), bundle 17 PR 336, 338, 340, 341, 343 with CR-955 and CR-958 (21:37, 8bf014f3c). New: bundle 18 with CR-959 (folder permission, PR 344 and 345), CR-960 (schema wording, PR 346) and the owner PC check of the Code tab and Cowork (about 15 min). The 2.0.0 version, full test 4 (to 01-01 08:00) and the UAT (01-01 09:10-15:10) move earlier; the 12 h fix cap runs 01-01 15:10 to 01-02 03:10. The owner decision stays 01-02 09:00, so the forecast stays 01-02 15:57. Previous plan saved (4b453ec9d)."
     }
   ]
 }
