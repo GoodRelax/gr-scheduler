@@ -137,8 +137,8 @@ export function isPressedAskingUnanswerable(press: PointerPress | null, session:
   if (asking === undefined) return false
   const question = questionIn(session)
   if (asking.kind === 'question') return question !== asking.question
-  const isPressedUnderQuestion = asking.questionOver !== null && press?.on?.windowGrab === undefined
-  return openSurfaceNameIn(session) !== asking.surfaceName || isPressedUnderQuestion || (question !== null && question !== asking.questionOver)
+  if (openSurfaceNameIn(session) !== asking.surfaceName) return true
+  return press?.on?.windowGrab === undefined && (asking.questionOver !== null || question !== null)
 }
 
 /** @purity semi-pure-mutable */

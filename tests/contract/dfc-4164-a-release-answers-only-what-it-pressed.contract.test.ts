@@ -280,6 +280,26 @@ describe('DFC-4171 while a question stands, a press on the surface under it does
     expect(built.browser.saveQuestions()).toBe(0)
   })
 
+  it('SCN-559 Given the title band is being dragged, When QN-5 rises and the band is let go, Then the dialog stays where it was let go', async () => {
+    const built = await shellStage()
+    const land = await beginReopeningOverEdits(built)
+    await raiseExportChooser(built)
+    const windowBox = { x: 400, y: 280, width: 200, height: 240 }
+    const range = { x: 0, y: 0, width: SCREEN.width, height: SCREEN.height }
+    await built.hold(EXPORT_CHOOSER(), null, {
+      windowGrab: { window: 'closeOnlyTitledSurface', region: 'titleBand', windowBox, range, floor: { width: 200, height: 240 } },
+    })
+    built.loop.receiveInput(pointerOf('move', 530, 300))
+    await land()
+    expect(questionNow(built), 'premise: QN-5 rose').toBe('QN-5')
+    built.loop.receiveInput(pointerOf('move', 560, 300))
+    await built.repaint()
+    built.loop.receiveInput(pointerOf('up', 560, 300))
+    await built.repaint()
+    expect(built.last().openModalAt).toEqual({ x: 460, y: 280 })
+    expect([questionNow(built), surfaceNow(built)]).toEqual(['QN-5', EXPORT_CHOOSER()])
+  })
+
   const ANSWERS = [
     { named: 'Yes', isDropped: true, give: (built: ShellStage) => built.answer('proceed') },
     { named: 'No', isDropped: false, give: (built: ShellStage) => built.answer('cancel') },
