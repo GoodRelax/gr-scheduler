@@ -17,7 +17,7 @@ describe.each(FORMATS)('BGQA160 -- a %s file with a Project UID merged again', (
   const added = mergedInTurn(START, [[SITE, ALL_DIFFERENT]], format)
   const handover = withTasks(SITE, { 7: { name: 'Site handover', parent: 1 } })
 
-  it('SCN-704 Given an own task on number 7, When the file brings a new task of another name on number 7, Then nothing is asked, the new task is added and the own task stays @UC-014.OK', () => {
+  it('SCN-710 Given an own task on number 7, When the file brings a new task of another name on number 7, Then nothing is asked, the new task is added and the own task stays @UC-014.OK', () => {
     expect(pairsAskedOf(added, handover, format)).toEqual([])
     const { document, report } = accepted(merge(added, handover, format, null))
     expect(namesOf(document)).toEqual([...OWN_NAMES, 'Site', 'Site build', 'Site handover'])
@@ -34,7 +34,7 @@ describe.each(FORMATS)('BGQA160 -- a %s file with a Project UID merged again', (
     expect(finishesOf(document, 'Site handover')).toEqual([LATER])
   })
 
-  it('SCN-705 Given an own task on number 7, When the file brings a task of the same number and name, Then it is asked against the own task @UC-014.OK', () => {
+  it('SCN-711 Given an own task on number 7, When the file brings a task of the same number and name, Then it is asked against the own task @UC-014.OK', () => {
     const returned = withTasks(SITE, { 7: { name: 'Own briefing', parent: 1, finish: LATER } })
     expect(pairsAskedOf(added, returned, format)).toEqual([['Own briefing', 'Own briefing']])
     expect(finishesOf(accepted(merge(added, returned, format, ALL_SAME)).document, 'Own briefing')).toEqual([LATER])
@@ -50,7 +50,7 @@ describe.each(FORMATS)('BGQA160 -- a %s file with a Project UID merged again', (
     expect(tasksOf(document).find((task) => task.uid === 7)?.finish).toBe('2027-01-08T17:00:00')
   })
 
-  it('SCN-706 Given a task was added from number 1, When the file also brings a task of another name on the number the added task holds, Then the added task is updated and the other is added @UC-014.OK', () => {
+  it('SCN-712 Given a task was added from number 1, When the file also brings a task of another name on the number the added task holds, Then the added task is updated and the other is added @UC-014.OK', () => {
     const single: GivenFile = { projectUid: 'SITE-01', tasks: { 1: { name: 'Site' } } }
     const current = mergedInTurn(START, [[single, ALL_DIFFERENT]], format)
     const held = tasksOf(current).find((task) => task.name === 'Site')!.uid

@@ -43,7 +43,7 @@
 | --- | --- |
 | `spec-ch4-13.md` 表 T-032 の `MG-3` | 同じ外部 WBS マスタの再インポートでは、`UID` と名前がどちらも同じときだけ候補とする。名前が違うか無いときは、問わずに足す。別のマスタは `UID` の一致のまま |
 | `spec-ch4-13.md` 表 T-640 の `IMPS-903` | 名前の違うものを候補に含めない文を足す |
-| `08-10-test.md` の `UC-014` | `SCN-704`〜`SCN-706` を足す |
+| `08-10-test.md` の `UC-014` | `SCN-710`〜`SCN-712` を足す |
 | `import-document.ts` の `plannedIncomingTasks` | 同じマスタのとき、`UID` の一致に名前の一致を加える（条件 1 つ） |
 
 ### 1.1 数の見込み
@@ -52,7 +52,7 @@
 
 ### 1.2 新しい ID が空いていること（2027-01-01、すべての枝で測った）
 
-- `CR-967`・`SCN-704`〜`SCN-706` —— 0 件（最大は `SCN-703`）。
+- `CR-967`・`SCN-710`〜`SCN-712` —— 0 件（PR 350 が `SCN-705` まで使う）。
 
 ## 2. 影響（`impact.py`・`induced.py`、2027-01-01）
 
@@ -77,7 +77,7 @@
 
 | 場面 | 試験 |
 | --- | --- |
-| `SCN-704`〜`SCN-706` | `tests/contract/cr-967-a-number-alone-pairs-no-task-of-the-same-master.contract.test.ts`（MSPDI と GRS JSON の両方）。3 回目の合流、名前の無いタスク、別のマスタの場合も守る |
+| `SCN-710`〜`SCN-712` | `tests/contract/cr-967-a-number-alone-pairs-no-task-of-the-same-master.contract.test.ts`（MSPDI と GRS JSON の両方）。3 回目の合流、名前の無いタスク、別のマスタの場合も守る |
 
 ### 4.1 前の決定の試験を書き直した訳
 
