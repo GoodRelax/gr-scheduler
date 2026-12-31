@@ -175,6 +175,8 @@ function rowWithTimes(
 
 const WORKING_TIMES = 'WorkingTimes'
 
+const PERIOD = 'TimePeriod'
+
 const NO_BASE_CALENDAR = -1
 
 const WORKING_TIMES_MAX = 5
@@ -257,12 +259,20 @@ function exceptionOf(element: XmlElement, pairs: ColumnPairs = EXCEPTION_COLUMNS
   const workingTimes = workingTimesOf(element, PATHS.exceptionWorkingTime) ?? []
   const period = childOf(element, 'TimePeriod')
   const dates = period === null ? null : readColumns(period, 'Exception', PERIOD_COLUMNS)
-  const isPeriodRead = period !== null && dates !== null
-    && passthroughOf(period, PATHS.exceptionPeriod, dates.consumed) === undefined
+  const strays = period === null || dates === null ? undefined : passthroughOf(period, PATHS.exceptionPeriod, dates.consumed)
+  const isPeriodRead = dates !== null && PERIOD_COLUMNS.every(([, name]) => strays?.[name] === undefined)
   const read: ColumnsReading = isPeriodRead
     ? { ...columns, values: { ...columns.values, ...dates.values } }
     : columns
-  return rowWithTimes(element, PATHS.exception, read, workingTimes, isPeriodRead ? ['TimePeriod'] : []) as unknown as Exception
+  const row = rowWithTimes(element, PATHS.exception, read, workingTimes, isPeriodRead ? [PERIOD] : []) as unknown as Exception
+  return isPeriodRead && strays !== undefined ? withCarriedPeriod(row, strays) : row
+}
+
+// Spec: AT-79, AT-80, DF-2, IMPS-2116, FR-021
+// Why: the dates are columns as a DayType 0 row's are; the other children are written back inside the one TimePeriod.
+/** @purity pure */
+function withCarriedPeriod(row: Exception, strays: Passthrough): Exception {
+  return { ...row, grs: { ...row.grs, passthrough: { ...row.grs?.passthrough, [PERIOD]: strays } } }
 }
 
 export interface ExceptionDayWithUnreadTimes {
@@ -353,7 +363,7 @@ function writtenException(exception: Exception): XmlElement {
   }
   const period = writtenColumns(exception, PERIOD_COLUMNS)
   if (period.length > 0) {
-    named.push(collection('TimePeriod', writtenChildren(PATHS.exceptionPeriod, period, undefined)))
+    named.push(collection(PERIOD, writtenChildren(PATHS.exceptionPeriod, period, undefined)))
   }
   return { name: 'Exception', text: '', children: writtenChildren(PATHS.exception, named, carried) }
 }
