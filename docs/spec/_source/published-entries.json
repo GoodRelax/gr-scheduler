@@ -69,7 +69,8 @@
      "name": "SkippedBaseline",
      "note": {
       "ja": [
-       "型。表 T-762 の `MR-16` で取り込めなかった前回予定のタスク名と開始・終了の原値。",
+       "型。",
+       "表 T-762 の `MR-16` で取り込めなかった前回予定のタスク名と開始・終了の原値。",
        "`DocumentCodec` と `AdvanceScreenSession` が表 T-233 の `RS-141` に同じ値を渡す"
       ]
      }
