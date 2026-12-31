@@ -23,6 +23,8 @@ interface GivenTask {
   readonly name: string
   readonly parent?: number
   readonly finish?: string
+  readonly after?: number
+  readonly by?: string
 }
 
 export interface GivenFile {
@@ -40,11 +42,16 @@ export const without = (file: GivenFile, ...uids: readonly number[]): GivenFile 
 })
 
 export const documentHolding = (file: GivenFile): Document => {
+  const people = [...new Set(Object.values(file.tasks).flatMap((task) => task.by ?? []))]
   const built = documentOf({
-    tasks: Object.entries(file.tasks).map(([uid, { name, parent, finish }]) =>
+    resources: people.map((name, at) => ({ uid: 51 + at, name })),
+    assignments: Object.entries(file.tasks).flatMap(([uid, { by }], at) =>
+      by === undefined ? [] : [{ uid: 71 + at, taskUid: Number(uid), resourceUid: 51 + people.indexOf(by) }]),
+    tasks: Object.entries(file.tasks).map(([uid, { name, parent, finish, after }]) =>
       taskOf(Number(uid), {
         name, start: '2027-01-04T08:00:00', finish: finish ?? '2027-01-08T17:00:00',
         ...(parent === undefined ? {} : { parentTaskUid: parent }),
+        ...(after === undefined ? {} : { predecessorLinks: [{ predecessorUid: after, type: 1, linkLag: 0, lagFormat: 7 }] }),
       })),
   })
   const project = { ...built.scheduleData.project, ...(file.projectUid === undefined ? {} : { uid: file.projectUid }) }

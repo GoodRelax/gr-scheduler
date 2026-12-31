@@ -482,6 +482,13 @@ function isSameNumberAndName(task: Task, held: TasksBySourceUid): boolean {
 }
 
 // Spec: MG-3
+// Why: a task just drawn has no name, so two tasks without one count as named alike; else each return of a file adds it again.
+/** @purity pure */
+function isNamedAlike(one: Task, other: Task): boolean {
+  return heldValue(one.name) === heldValue(other.name)
+}
+
+// Spec: MG-3
 // Why: an equal score goes to the import, since "different" answered before outweighs an own task of the same name;
 // more tasks matching by their present uid mean the open document itself came back from an export.
 /** @purity pure */
@@ -502,7 +509,7 @@ function previousVersionOf(incoming: MergeLists, index: CurrentIndex, imports: r
 function isWithoutOtherName(incoming: MergeLists, held: TasksBySourceUid): boolean {
   return incoming.tasks.every(/** @purity pure */ (task) => {
     const one = held.get(task.uid)
-    return one === undefined || heldValue(one.name) === heldValue(task.name)
+    return one === undefined || isNamedAlike(one, task)
   })
 }
 
@@ -541,7 +548,8 @@ function plannedIncomingTasks(
         continue
       }
     }
-    if (source === 'sameMaster' ? isSameNumberAndName(task, index.taskByUid) : index.taskByUid.has(task.uid)) {
+    const held = index.taskByUid.get(task.uid)
+    if (held !== undefined && (source !== 'sameMaster' || isNamedAlike(held, task))) {
       plans.set(task.uid, { kind: 'candidate', currentTaskUid: task.uid })
       continue
     }
