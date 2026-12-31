@@ -32,6 +32,16 @@ function conflicted(version: string, isKeyUnknown = false): string {
 }
 
 /** @purity pure */
+function suspendedFalse(version: string): string {
+  const root = JSON.parse(conflicted(version)) as Loose
+  const first = root['scheduleData'].tasks[0] as Loose
+  delete first['actualFinish']
+  delete first['plannedResume']
+  Object.assign(first, { actualStart: '2026-04-06T08:00:00', actualStop: '2026-04-10T17:00:00', isSuspended: false })
+  return JSON.stringify(root)
+}
+
+/** @purity pure */
 function isAtConflicted(pointer: unknown): boolean {
   return `${String(pointer)}/`.startsWith(`${CONFLICTED_AT}/`)
 }
@@ -98,6 +108,18 @@ describe('a newer version is told before a progress state (FR-073)', () => {
     const decoded = documentFromJson(conflicted(version), THIS_BUILD)
     expect(decoded.ok).toBe(false)
     if (!decoded.ok) expect(decoded.reason).toBe('RS-120')
+  })
+
+  // Spec: SCN-525, IMPS-388, RS-64, RS-120
+  it.each([
+    { state: 'a newer minor version', version: NEWER_MINOR, reason: 'RS-64' },
+    { state: 'the same version', version: THIS_BUILD, reason: 'RS-120' },
+  ])('IMPS-388: documentFromJson refuses $state holding isSuspended false as $reason', ({ version, reason }) => {
+    const decoded = documentFromJson(suspendedFalse(version), THIS_BUILD)
+    expect(decoded.ok).toBe(false)
+    if (decoded.ok) return
+    expect(decoded.reason).toBe(reason)
+    expect(decoded.repair).toBeUndefined()
   })
 
   // Spec: IMPS-388, AV-4
