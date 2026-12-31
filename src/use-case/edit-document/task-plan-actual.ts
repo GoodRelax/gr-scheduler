@@ -63,11 +63,19 @@ type LastDayCheck =
 // Spec: FR-011, IV-21, IMPS-450, IMPS-402, IMPS-403, IMPS-404
 /** @purity pure */
 function settledLastDay(within: WorkingCalendar, start: CalendarDay, lastDay: CalendarDay,
-                        floor: CalendarDay): LastDayCheck {
-  if (compareDays(lastDay, start) < 0) return { ok: true, lastDay }
+                        floor: CalendarDay, hasNoLength: boolean): LastDayCheck {
+  if (compareDays(lastDay, start) < 0) return { ok: true, lastDay: hasNoLength ? floor : lastDay }
   const length = actualLengthOf(within, start, lastDay)
   if (length < 0) return { ok: false, length }
   return { ok: true, lastDay: compareDays(lastDay, floor) < 0 ? floor : lastDay }
+}
+
+// Spec: IMPS-402, IMPS-412
+// Why: a finish at 00:00:00 covers the day before, so an end on the instant of the start falls short of the floor day.
+/** @purity pure */
+function isEndOnStart(within: WorkingCalendar, task: Task, actualStart: string, lastText: string): boolean {
+  const from = instantOnSide(within, actualStart, startSideOf(task))
+  return from !== null && from === instantOnSide(within, lastText, 'finish')
 }
 
 const CARRIED_ACTUAL_DURATION = 'ActualDuration'
@@ -377,13 +385,15 @@ function placedLastDayText(document: Document, task: Task, within: WorkingCalend
   const from = startColumnDayOf(task, actualStart, within) as CalendarDay
   const asked = finishSideDayOf(askedText, within) as CalendarDay
   const milestone = isMilestone(task)
-  const settled = settledLastDay(within, from, asked, floorDayOf(within, from, milestone))
+  const isTimeOfDayVisible = isTimeOfDayVisibleOf(settingsOf(document))
+  const hasNoLength = !isTimeOfDayVisible && isEndOnStart(within, task, actualStart, askedText)
+  const settled = settledLastDay(within, from, asked, floorDayOf(within, from, milestone), hasNoLength)
   if (!settled.ok) return reversedActual(`${settled.length} worked days`)
   const text = compareDays(settled.lastDay, asked) === 0
     ? askedText
     : textOfFinishSide(settled.lastDay, projectOf(document.scheduleData))
   if (milestone) return { ok: true, text }
-  return minuteCheckedLastText(within, task, actualStart, text, isTimeOfDayVisibleOf(settingsOf(document)))
+  return minuteCheckedLastText(within, task, actualStart, text, isTimeOfDayVisible)
 }
 
 type ActualEnds = Pick<Task, 'milestone' | keyof RememberedActual>
@@ -546,15 +556,16 @@ function dummyFinishWrite(document: Document, task: Task, released: string,
       reject('CM-14', 'FR-043', 'the task names no plan start for the finish handle to fix its start by', 'taskWithoutDates'),
     ])
   }
+  const actualStart = dummyStartText(task.start, planStart, frame)
   const settled = settledLastDay(
     frame.within, planStart, finishSideDayOf(released, frame.within) as CalendarDay, floorDayOf(frame.within, planStart, frame.milestone),
+    !frame.isTimeOfDayVisible && isEndOnStart(frame.within, task, actualStart, released),
   )
   if (!settled.ok) {
     return refusedEdit([
       reject('CM-14', 'IV-21', `an actual of ${settled.length} worked days ends before it starts`),
     ])
   }
-  const actualStart = dummyStartText(task.start, planStart, frame)
   const pulled = withActualColumns(task, {
     actualStart,
     actualStop: dummyFinishText(actualStart, released, settled.lastDay, frame),

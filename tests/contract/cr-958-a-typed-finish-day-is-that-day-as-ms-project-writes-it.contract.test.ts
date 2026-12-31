@@ -1,4 +1,4 @@
-// File: cr-958-a-typed-finish-day-is-that-day-as-ms-project-writes-it.contract.test: CR-958 (BGQA124 question 11, BGQA148): SCN-570 .. SCN-589 and SCN-610 .. SCN-632, the typed finish day, the day shown, the marks, the finish edge let go and the refusal of a task of no length, as MS Project does them.
+// File: cr-958-a-typed-finish-day-is-that-day-as-ms-project-writes-it.contract.test: CR-958 (BGQA124 question 11, BGQA148): SCN-570 .. SCN-589 and SCN-610 .. SCN-633, the typed finish day, the day shown, the marks, the finish edge let go and the refusal of a task of no length, as MS Project does them.
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -633,6 +633,49 @@ describe('a task that is not a milestone has a length (IMPS-2363, IMPS-2362, IMP
       const task = taskOf(built, SOURCE)
       expect([task.start, task.finish]).toEqual(ends.map((one) => `2026-10-14T${one}`))
     })
+})
+
+describe('an actual that would have no length ends with its floor day while the time is hidden (IMPS-402, CR-958 decision 13)', () => {
+  const RUNNING = taskRow(DESIGN, {
+    start: '2027-01-06T00:00:00', finish: '2027-01-12T00:00:00', actualStart: `${TYPED}T00:00:00`, actualStop: '2027-01-11T00:00:00',
+  })
+  /** @purity pure */
+  const finishedBy = (actualStart: string, actualFinish: string): DocumentCommand =>
+    ({ type: 'setTaskProgressStatus', taskUid: DESIGN, progressStatus: 'finished', actualStart, actualFinish }) as DocumentCommand
+
+  // Spec: SCN-633, IMPS-402, IMPS-909
+  it('SCN-633: the day of actualStart typed as the actual finish in a 0:00 document is the end of that day, shown as 01-09', () => {
+    const after = typed(documentOf(MIDNIGHT, [RUNNING]), 'task', DESIGN, 'actualFinish')
+    expect([taskIn(after, DESIGN).actualStart, taskIn(after, DESIGN).actualFinish]).toEqual([`${TYPED}T00:00:00`, `${DAY_AFTER}T00:00:00`])
+    expect(tableText(after, taskIn(after, DESIGN).actualFinish)).toBe('2027/01/09')
+  })
+
+  // Spec: SCN-633, IMPS-402, CM-13
+  it('SCN-633: the command of the Agent API that ends the actual at its start writes the end of the floor day', () => {
+    const after = applied(documentOf(MIDNIGHT, [RUNNING]), [finishedBy(`${TYPED}T00:00:00`, `${TYPED}T00:00:00`)])
+    expect(taskIn(after, DESIGN).actualFinish).toBe(`${DAY_AFTER}T00:00:00`)
+  })
+
+  // Spec: IMPS-402, GO-7
+  it('the dummy finish let go on the instant the plan starts writes the end of the floor day', () => {
+    const unbegun = documentOf(MIDNIGHT, [taskRow(DESIGN, { start: `${TYPED}T00:00:00`, finish: '2027-01-12T00:00:00' })])
+    const released = { start: `${TYPED}T00:00:00`, finish: `${TYPED}T00:00:00` }
+    const after = applied(unbegun, [{ type: 'beginTaskActual', taskUid: DESIGN, grabbedPoint: 'barDummyFinish', releasedPlace: released, snapMinutes: 1440 } as DocumentCommand])
+    expect([taskIn(after, DESIGN).actualStart, taskIn(after, DESIGN).actualStop]).toEqual([`${TYPED}T00:00:00`, `${DAY_AFTER}T00:00:00`])
+  })
+
+  // Spec: IMPS-403, IV-21
+  it('an actual finish typed as the day before actualStart is still refused', () => {
+    const document = documentOf(MIDNIGHT, [RUNNING])
+    const results = commandsTyped(document, 'task', DESIGN, 'actualFinish', '2027-01-07').map((command) => edited(document, command))
+    expect(results.flatMap((one) => (one.ok ? [] : one.refusals.map((refusal) => refusal.rule)))).toEqual(['IV-21'])
+  })
+
+  // Spec: IMPS-401, IMPS-402
+  it('with the time shown the floor stays one minute', () => {
+    const document = documentOf(MIDNIGHT, [RUNNING], { settings: { isTimeOfDayVisible: true } })
+    expect(taskIn(applied(document, [finishedBy(`${TYPED}T00:00:00`, `${TYPED}T00:00:00`)]), DESIGN).actualFinish).toBe(`${TYPED}T00:01:00`)
+  })
 })
 
 // Why: a calendar whose Saturday and Sunday do not work.

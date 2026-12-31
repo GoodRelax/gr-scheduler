@@ -511,7 +511,7 @@ function raisedFinishOf(context: FixContext, task: Task, actualStart: string, fi
   const { calendar } = context
   const from = instantOnSide(calendar, actualStart, 'start')
   const to = instantOnSide(calendar, finish, 'finish')
-  const startDay = dayOf(actualStart)
+  const startDay = startColumnDayOf(task, actualStart, projectOf(context.schedule))
   if (task.milestone === true || from === null || startDay === null || to !== from) return finish
   if (context.isTimeOfDayVisible) return textOfInstant(from + 1)
   return textOfFinishSide(lastDayForLength(calendar, startDay, SETTINGS_CONSTANTS.actualInitialWorkingDays), projectOf(context.schedule))
