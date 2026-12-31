@@ -6177,7 +6177,7 @@
       "ja": "`\"Yu Gothic UI\", \"Yu Gothic\", YuGothic, \"BIZ UDPGothic\", \"Hiragino Sans\", \"Noto Sans JP\", \"Noto Sans CJK JP\", \"IPAexGothic\", \"IPAGothic\", sans-serif`"
      },
      "note": {
-      "ja": "⭐ 利用者が、Yu Gothic を第 1 とし、無ければ BIZ UDPGothic とするよう指定した並びである。⭐ CSS の `font-family` の並びである —— 左から順に、閲覧環境に在る最初の書体で描く。⭐ 5 番目からの 5 つは、日本語の字を日本語の書体で出すために、利用者が足した並びである（CR-970）。⭐ 公開のページ（`docs/about/`・`docs/download/`・`docs/grs-json-converter/`）の字も、本行の並びで描く。⭐ 最後の `sans-serif` は総称であり、並びのどの書体も無い閲覧環境でも字の書体が必ず 1 つに決まる。⚠️ `Yu Gothic UI` と `Yu Gothic` は Windows の、`YuGothic` と `Hiragino Sans` は macOS の名である。`Noto Sans JP`・`Noto Sans CJK JP`・`IPAexGothic`・`IPAGothic` は、おもに Linux に入れる書体の名である。⛔ 書体の素材を成果物に同梱しない —— 並べるのは名だけであり、表 T-003 の `CN-7` を守る。⚠️ Windows の Yu Gothic は太さ 400 で細く描かれる —— 読めるかは、利用者が描いた絵を見て確かめる項目である（名称ラベルは `S-245` の太さで描く）。保存しない理由は `S-245` と同じである"
+      "ja": "⭐ 利用者が、Yu Gothic を第 1 とし、無ければ BIZ UDPGothic とするよう指定した並びである。⭐ CSS の `font-family` の並びである —— 左から順に、閲覧環境に在る最初の書体で描く。⭐ 5 番目からの 5 つは、日本語の字を日本語の書体で出すために、利用者が足した並びである（CR-970）。⭐ 公開のページ（`docs/about/`・`docs/download/`・`docs/grs-json-converter/`）は、本行と別の並びで描き、同じ 5 つの名を並びに持つ。⭐ 最後の `sans-serif` は総称であり、並びのどの書体も無い閲覧環境でも字の書体が必ず 1 つに決まる。⚠️ `Yu Gothic UI` と `Yu Gothic` は Windows の、`YuGothic` と `Hiragino Sans` は macOS の名である。`Noto Sans JP`・`Noto Sans CJK JP`・`IPAexGothic`・`IPAGothic` は、おもに Linux に入れる書体の名である。⛔ 書体の素材を成果物に同梱しない —— 並べるのは名だけであり、表 T-003 の `CN-7` を守る。⚠️ Windows の Yu Gothic は太さ 400 で細く描かれる —— 読めるかは、利用者が描いた絵を見て確かめる項目である（名称ラベルは `S-245` の太さで描く）。保存しない理由は `S-245` と同じである"
      }
     },
     {

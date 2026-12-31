@@ -16,15 +16,15 @@
 
 ### ② レビュー観点のどの条項を当て、何が出たか
 
-- R1（唯一の正）—— 並びの値は 表 T-206 の `S-246` だけが持つ。コードの 3 か所は生成器が書く。公開のページは値を写すので、試験が `S-246` と比べる。
+- R1（唯一の正）—— 並びの値は 表 T-206 の `S-246` だけが持つ。コードの 3 か所は生成器が書く。公開のページは 5 つの名を写すので、試験が `S-246` と比べる。
 - R1（矛盾がない）—— 前の 4 つの順は変えないので、`IMPS-2098`（1 番目と 2 番目の書体）の範囲は変わらない。
 - R2（`OKPN`・`OMPV`）—— データの項目は足さず、名も意味も変えない。違反は 0 件。
 - 表 T-003 の `CN-7` —— 書体の名だけを並べ、素材は同梱しない。
 
 ### ③ 持ち主に**問わずに決めた**こと（**覆してよい**）
 
-- 決定 1 —— 公開のページ 3 つ（全体の説明・ダウンロード・変換）は、`system-ui` から始まる別の並びで描いていた。`S-246` と同じ並びに替える。代償: Windows では、英字が Segoe UI から Yu Gothic UI に変わる。
-- 決定 2 —— ダウンロードのページのコードの欄は、等幅の書体を先に保ち、`monospace` の後に `S-246` の並びを足す。欄の中に日本語の注があるためである。
+- 決定 1 —— 公開のページ 3 つ（全体の説明・ダウンロード・変換）は、`system-ui` から始まる別の並びで描いている。元の並びの順は変えず、並びに無い 4 つの名（`Hiragino Sans` は元から在る）を `sans-serif` の直前に足す。Windows の見た目は変わらない。
+- 決定 2 —— ダウンロードのページのコードの欄は、等幅の書体を先に保ち、`monospace` の後に 5 つの名を足す。欄の中に日本語の注がある。`monospace` の前に置くと、IPAGothic の在る環境で英数字まで変わる。
 - 決定 3 —— 幅の係数（`S-30`・`S-650`）は変えない。下の測りで、見積もりを越える名前は 0 件だった。
 
 ---
@@ -36,7 +36,7 @@
 | `_source/settings.json` の `S-246` | 5 つの名を `sans-serif` の直前に足し、注を直す |
 | 同 `S-30`・`S-650` の注、`FR-383`・`FR-039` の RATIONALE | 測った結果を足す |
 | `src/` の 3 ファイル | 生成器が `S-246` の値を書き直す（画面・エクスポートする SVG と PNG） |
-| `docs/about/`・`docs/download/`・`docs/grs-json-converter/`・変換のページの元と仕様の `JCR-15` | 同じ並びにそろえ、ページの CSP のハッシュを直す |
+| `docs/about/`・`docs/download/`・`docs/grs-json-converter/`・変換のページの元と仕様の `JCR-15` | 元の並びに日本語の書体を足し、ページの CSP のハッシュを直す |
 | `tools/probe/grab-figures.mjs` | 控えの値を直す |
 
 ### 1.1 数の見込み
@@ -51,7 +51,7 @@
 | --- | --- | --- |
 | 画面（日本語の見本） | 日本語は WenQuanYi Zen Hei、英数字は Liberation Sans | IPAGothic |
 | エクスポートした SVG | 同じ | IPAGothic |
-| 公開のページ 3 つ | 日本語は WenQuanYi Zen Hei、英数字は Inter | IPAGothic（等幅の欄の英数字は DejaVu Sans Mono） |
+| 公開のページ 3 つ | 日本語は WenQuanYi Zen Hei、英数字は Inter | 日本語は IPAGothic、英数字は Inter のまま |
 
 ### 2.2 名前の幅（見本 6 文書の名前 876 件、太さ 600）
 
@@ -72,7 +72,7 @@
 | 行 | 試験 |
 | --- | --- |
 | `S-246`（並びの値、画面・SVG・PNG の描き手） | `tests/unit/cr-419-names-draw-heavier-and-every-text-shares-one-typeface-list.test.ts` |
-| `S-246`（公開のページ） | `tests/contract/cr-970-the-published-pages-draw-in-the-grs-typefaces.contract.test.ts` |
+| `S-246`（公開のページ） | `tests/contract/cr-970-the-published-pages-name-the-japanese-typefaces.contract.test.ts` |
 | `FR-383`（描いた名前が重ならない） | `tests/system/cr-909-drawn-name-boxes.test.ts` を `GRS_CR909_ANY_FONT=1` で、IPAGothic で描いて走らせた |
 
 ## 5. 残ること
