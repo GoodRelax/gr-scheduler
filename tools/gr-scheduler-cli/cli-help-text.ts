@@ -4,10 +4,10 @@
 const EDIT_SAFETY_HELP =
   'A write requires expectedStamp. A --dryRun returns the file stamp as expectedStamp and makes no backup.\n' +
   'An edit of an older file saves the newest GRS JSON version. A GRS that knows only an older major version cannot open the saved file.\n' +
-  'Before each edit, GRS CLI keeps the previous content beside the file with -auto-bak added to the name (for example plan-auto-bak.json), and the next edit replaces that backup.\n' +
-  'GRS CLI also keeps a dated backup beside the file, for example plan-auto-bak-20261230-235100.json. GRS CLI makes a dated backup when no dated backup is newer than 15 minutes, and whenever GRS CLI converts a file in an older format.\n' +
-  'After an edit, GRS CLI deletes the dated backups older than 30 days. The 10 newest dated backups and the backups of files in an older format stay.\n' +
-  'GRS CLI refuses an edit and writes no file when GRS cannot open the edited schedule. GRS CLI reads only UTF-8 text.'
+  'Before each edit, GoodRelax Scheduler Command Line Interface keeps the previous content beside the file with -auto-bak added to the name (for example plan-auto-bak.json), and the next edit replaces that backup.\n' +
+  'GoodRelax Scheduler Command Line Interface also keeps a dated backup beside the file, for example plan-auto-bak-20261230-235100.json. GoodRelax Scheduler Command Line Interface makes a dated backup when no dated backup is newer than 15 minutes, and whenever GoodRelax Scheduler Command Line Interface converts a file in an older format.\n' +
+  'After an edit, GoodRelax Scheduler Command Line Interface deletes the dated backups older than 30 days. The 10 newest dated backups and the backups of files in an older format stay.\n' +
+  'GoodRelax Scheduler Command Line Interface refuses an edit and writes no file when GRS cannot open the edited schedule. GoodRelax Scheduler Command Line Interface reads only UTF-8 text.'
 
 const EDIT_HELP = `${EDIT_SAFETY_HELP}\n` +
   'A write reports the outcome and changedParts. A dry run reports the outcome, expectedStamp, the task, dependency and project field differences, changedTasksOnOpen, and changedParts.\n' +
@@ -16,19 +16,19 @@ const EDIT_HELP = `${EDIT_SAFETY_HELP}\n` +
 const EXPORT_NAME_HELP =
   'Use a name relative to the current directory, or a full path to a file in any folder. ' +
   'The name holds no device name, no ".." part, and no colon except after a drive letter. ' +
-  'The export and backup names cannot point to the source file. GRS CLI makes the missing folders of the name.'
+  'The export and backup names cannot point to the source file. GoodRelax Scheduler Command Line Interface makes the missing folders of the name.'
 
 const READ_ONLY_HELP =
-  'GRS CLI needs Node.js 20.19 or later on the 20.x line, or Node.js 22.12 or later. ' +
+  'GoodRelax Scheduler Command Line Interface needs Node.js 20.19 or later on the 20.x line, or Node.js 22.12 or later. ' +
   'Schedule reads use the named file. readDocumentDifferences also reads the supplied comparison input. ' +
   'Version and schema commands read no schedule file. Validation can use the system clock. ' +
-  'GRS CLI needs no GRS page, no GRS Relay and no network access.'
+  'GoodRelax Scheduler Command Line Interface needs no GRS page, no GoodRelax Scheduler Relay and no network access.'
 
 // Spec: IMPS-2266, IMPS-2269
 const REFUSAL_HELP =
-  'GRS CLI answers in the same shape as GRS Relay, although GRS CLI uses no GRS page and no GRS Relay.\n' +
-  'In a refusal, refusedBy page means that GRS CLI could not open the schedule file, or that the schedule or a command broke a rule.\n' +
-  'refusedBy relay means that an argument or a file name broke a rule, that another program changed the file, or that GRS CLI could not write a file.'
+  'GoodRelax Scheduler Command Line Interface answers in the same shape as GoodRelax Scheduler Relay, although GoodRelax Scheduler Command Line Interface uses no GRS page and no GoodRelax Scheduler Relay.\n' +
+  'In a refusal, refusedBy page means that GoodRelax Scheduler Command Line Interface could not open the schedule file, or that the schedule or a command broke a rule.\n' +
+  'refusedBy relay means that an argument or a file name broke a rule, that another program changed the file, or that GoodRelax Scheduler Command Line Interface could not write a file.'
 
 export const CLI_PUBLICATION_HELP = Object.freeze([EDIT_HELP, EXPORT_NAME_HELP, READ_ONLY_HELP, REFUSAL_HELP])
 
@@ -60,7 +60,7 @@ export const CLI_ARGUMENT_DESCRIPTIONS: Readonly<Record<string, Readonly<Record<
 
 export const CLI_OPTIONS_AND_EXIT_CODES = Object.freeze([
   '  --dryRun  Preview an edit and return expectedStamp without writing.',
-  '  --writerName NAME  Set the editor name in the schedule stamp. Default: grs-cli.',
-  '  --version  Print the build version of GRS CLI and read no file. Use --version alone.',
+  '  --writerName NAME  Set the editor name in the schedule stamp. Default: gr-scheduler-cli.',
+  '  --version  Print the build version of GoodRelax Scheduler Command Line Interface and read no file. Use --version alone.',
   'Exit codes: 0 success, 1 refusal or runtime error, 2 usage error (a missing or unknown command, or a wrong argument).',
 ])

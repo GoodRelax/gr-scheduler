@@ -23,11 +23,11 @@ WRITES  one region per unit, the one that opens
               any);
           src/framework/mcp-relay-server/mcp-relay-server.ts
               the member whose MCP tool takes a key only the relay reads, and
-              that key (AG-12 (5)), and the two lower bounds GRS Relay holds
+              that key (AG-12 (5)), and the two lower bounds GoodRelax Scheduler Relay holds
               (minimumPageAgentApiVersion, recommendedPageAgentApiVersion,
               AG-12 (7));
           src/framework/single-html-shell/agent-api-relay-link.ts
-              the two lower bounds the page hands GRS Relay in its first
+              the two lower bounds the page hands GoodRelax Scheduler Relay in its first
               message (minimumRelayAgentApiVersion,
               recommendedRelayAgentApiVersion, AG-12 (7)).
 
@@ -204,7 +204,7 @@ def lower_bounds(rows, own_version):
 
     Stops when the first row is not 1.0.0, when the rows are not in ascending order, when the last row is not the
     own version, when a row that raises the major does not refuse in both
-    directions, or when a bound is newer than the own version -- GRS Relay would
+    directions, or when a bound is newer than the own version -- GoodRelax Scheduler Relay would
     then refuse the page it serves itself.
 
     @purity non-pure
@@ -576,7 +576,7 @@ def relay_server_region(doc):
 
 
 def relay_link_region(doc):
-    """The region of agent-api-relay-link.ts: the two lower bounds the page hands GRS Relay (AG-12 (7)).
+    """The region of agent-api-relay-link.ts: the two lower bounds the page hands GoodRelax Scheduler Relay (AG-12 (7)).
 
     @purity pure
     """

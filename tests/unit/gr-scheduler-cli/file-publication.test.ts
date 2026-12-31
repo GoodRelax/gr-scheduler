@@ -4,7 +4,7 @@ import { expect, it } from 'vitest'
 
 import {
   exportPublicationTargetOf, type ExportPublicationEvent, type ExportPublicationSourceState,
-} from '../../../tools/grs-cli/file-publication'
+} from '../../../tools/gr-scheduler-cli/file-publication'
 
 const EVENTS: Readonly<Record<ExportPublicationEvent, true>> = {
   PreviousBackupKept: true,

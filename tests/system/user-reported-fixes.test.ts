@@ -8,7 +8,7 @@ import { DEFAULT_DISPLAY_RATIO, S_235 } from '../fixtures/display-scale'
 import { comparedVersions } from '../fixtures/grs-json-version'
 import { CLEARING_UP_MS, launchReferenceBrowser, nextPaint, readSettledDrawnSvg, screenOf } from './live-app'
 import { rowOf } from './sws-case'
-import { AGENT_API_ENTRANCE_ROW, cancelRelayConnectionDialog } from './relay-connection-dialog'
+import { AGENT_API_ENTRANCE_ROW, cancelRelayDialog } from './relay-dialog'
 
 
 const T025: SpecTable = specTable('T-025')
@@ -191,7 +191,7 @@ async function readEntranceBoxes(page: Page, wanted: readonly string[]): Promise
 /** @purity non-pure */
 async function pressEntrance(page: Page, entrance: string): Promise<boolean> {
   const pressed = await pressEntranceAlone(page, entrance)
-  if (entrance === AGENT_API_ENTRANCE_ROW) await cancelRelayConnectionDialog(page)
+  if (entrance === AGENT_API_ENTRANCE_ROW) await cancelRelayDialog(page)
   return pressed
 }
 

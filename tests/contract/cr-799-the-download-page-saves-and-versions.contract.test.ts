@@ -90,12 +90,12 @@ describe('CR-799 each block shows the build version under its two buttons', () =
     expect(nearButton).toContain('GRS.html')
   })
 
-  it.each(BLOCKS)('%s: a <span data-relay-version> near the grs-relay.mcpb button, in the Claude section', (_name, block, heading) => {
+  it.each(BLOCKS)('%s: a <span data-relay-version> near the gr-scheduler-relay.mcpb button, in the Claude section', (_name, block, heading) => {
     const claudeAt = block.indexOf(heading)
     const version = block.indexOf('<span data-relay-version>')
     expect(version).toBeGreaterThan(claudeAt)
     const nearButton = block.slice(Math.max(0, version - 1500), version)
-    expect(nearButton).toContain('grs-relay.mcpb')
+    expect(nearButton).toContain('gr-scheduler-relay.mcpb')
   })
 
   it.each(BLOCKS)('%s: the build time also stands beside the relay version', (_name, block, heading) => {

@@ -74,12 +74,12 @@ const WATERMARK_UNLOCK = 'Watermark Unlock'
 
 const DIFFERENCE_REVIEW = 'Difference Review Dialog'
 
-const RELAY_CONNECTION_DIALOG = 'GRS Relay Connection Dialog'
+const RELAY_DIALOG = 'GoodRelax Scheduler Relay Dialog'
 
-const RELAY_CONNECTION_WORDS_BY_PART = new Map(displayWords.relayConnectionDialog.map((entry) => [entry.part, entry]))
+const RELAY_DIALOG_WORDS_BY_PART = new Map(displayWords.relayDialog.map((entry) => [entry.part, entry]))
 
 // Why: the two buttons answer as a confirmation's do, so the input seam settles them the same way (AG-14 (2)).
-const RELAY_CONNECTION_ANSWER_PARTS: readonly (readonly [string, string])[] = [
+const RELAY_DIALOG_ANSWER_PARTS: readonly (readonly [string, string])[] = [
   ['proceed', 'connect'],
   ['cancel', 'cancel'],
 ]
@@ -107,7 +107,7 @@ const SURFACE_OF_ROW: ReadonlyMap<string, string> = new Map([
   ['U-60', WATERMARK_UNLOCK],
   ['U-61', DIFFERENCE_REVIEW],
   ['U-62', IMPORT_REPORT],
-  ['U-69', RELAY_CONNECTION_DIALOG],
+  ['U-69', RELAY_DIALOG],
   ['U-72', MSPDI_IMPORT_LIMITATIONS],
   ['U-73', MSPDI_EXPORT_LIMITATIONS],
 ])
@@ -487,8 +487,8 @@ export interface WatermarkUnlockModal extends OpenSurface, HeadMarked {
 }
 
 // Spec: AG-14, U-69
-export interface RelayConnectionModal extends OpenSurface {
-  readonly surface: 'GRS Relay Connection Dialog'
+export interface RelayDialogModal extends OpenSurface {
+  readonly surface: 'GoodRelax Scheduler Relay Dialog'
   readonly addressLabel: string
   readonly addressHint: string
   // Why: the text the last try pasted, so Connect can be pressed again after RS-100 (AG-14 (5)); empty otherwise.
@@ -721,22 +721,22 @@ function openChooserOf(session: ScreenSession, heading: string, commands: readon
 }
 
 /** @purity pure */
-function relayConnectionWord(part: string, language: DisplayLanguage): string {
-  return RELAY_CONNECTION_WORDS_BY_PART.get(part)?.text[language] ?? NO_WORDS
+function relayDialogWord(part: string, language: DisplayLanguage): string {
+  return RELAY_DIALOG_WORDS_BY_PART.get(part)?.text[language] ?? NO_WORDS
 }
 
 // Spec: AG-14, U-69
-// Why: the title, the field's name, the hint and both buttons are the relayConnectionDialog words; no T-109 row (AG-14 (2)).
+// Why: the title, the field's name, the hint and both buttons are the relayDialog words; no T-109 row (AG-14 (2)).
 /** @purity pure */
-function relayConnectionDialogOf(commands: readonly CommandItem[], language: DisplayLanguage, address: string): OpenModal {
+function relayDialogModalOf(commands: readonly CommandItem[], language: DisplayLanguage, address: string): OpenModal {
   return {
-    surface: RELAY_CONNECTION_DIALOG,
+    surface: RELAY_DIALOG,
     address,
-    heading: relayConnectionWord('title', language),
+    heading: relayDialogWord('title', language),
     commands,
-    addressLabel: relayConnectionWord('addressLabel', language),
-    addressHint: relayConnectionWord('addressHint', language),
-    answers: RELAY_CONNECTION_ANSWER_PARTS.map(([answer, part]) => ({ answer, text: relayConnectionWord(part, language), isKeyAnswered: false })),
+    addressLabel: relayDialogWord('addressLabel', language),
+    addressHint: relayDialogWord('addressHint', language),
+    answers: RELAY_DIALOG_ANSWER_PARTS.map(([answer, part]) => ({ answer, text: relayDialogWord(part, language), isKeyAnswered: false })),
   }
 }
 
@@ -808,7 +808,7 @@ export function openModalFromSession(
   if (surface === EXPORT_CHOOSER) return exportChooserOf(settings, heading, commands, language)
 
   if (surface === OPEN_CHOOSER) return openChooserOf(session, heading, commands, language)
-  if (surface === RELAY_CONNECTION_DIALOG) return relayConnectionDialogOf(commands, language, readings.relayAddressHeld ?? '')
+  if (surface === RELAY_DIALOG) return relayDialogModalOf(commands, language, readings.relayAddressHeld ?? '')
 
   if (surface === WATERMARK_UNLOCK) return watermarkUnlockOf(heading, commands, language)
 

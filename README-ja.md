@@ -9,7 +9,7 @@ HTML ファイル 1 つで動くガントチャートの日程管理ツールで
 - **ブラウザーで開く:** <https://goodrelax.github.io/gr-scheduler/>
 - **ダウンロードする:** <https://goodrelax.github.io/gr-scheduler/download/>
   - `GRS.html` —— アプリ全体が 1 つのファイルです。好きな場所に保存し、ブラウザーで開きます。オフラインでも動きます。
-  - `grs-relay.mcpb` —— GRS Relay。開いているスケジュールを AI に扱わせる MCP サーバーです（下を参照）。
+  - `gr-scheduler-relay.mcpb` —— GoodRelax Scheduler Relay。開いているスケジュールを AI に扱わせる MCP サーバーです（下を参照）。
   - `grs-server-sync-demo.zip` —— 同じ PC の上の小さな HTTPS サーバーでスケジュールを開き・保存するデモです（Windows）。
 
 ## 状態: β 版
@@ -19,12 +19,12 @@ HTML ファイル 1 つで動くガントチャートの日程管理ツールで
 - 残っている項目は [引継書](docs/development-records/handoff.md) と [変更要求](change-request/) にあります。
 - GRS は、GRS JSON のバージョンの 1 つ目の数が、動いている GRS の知るバージョンと違うファイルを断ります。使っているバージョンの `GRS.html` を、ファイルと一緒に残しておいてください。
 
-## AI と使う（GRS Relay）
+## AI と使う（GoodRelax Scheduler Relay）
 
-GRS Relay は、AI アプリと GRS のページを結ぶ MCP サーバーです。MCP（AI アプリが外の道具を使うための共通の仕組み）に対応した AI アプリなら使えます。AI は、あなたが開いているスケジュールを読み、書き換え、遅延診断を実行し、ファイルを保存できます。変更はすべて画面で見えます。スケジュールデータはブラウザーの中にだけあり、GRS Relay は写しを持ちません。
+GoodRelax Scheduler Relay は、AI アプリと GRS のページを結ぶ MCP サーバーです。MCP（AI アプリが外の道具を使うための共通の仕組み）に対応した AI アプリなら使えます。AI は、あなたが開いているスケジュールを読み、書き換え、遅延診断を実行し、ファイルを保存できます。変更はすべて画面で見えます。スケジュールデータはブラウザーの中にだけあり、GoodRelax Scheduler Relay は写しを持ちません。
 
-- `grs-relay.mcpb` —— MCP バンドル（.mcpb）を読み込める AI アプリなら、ドラッグ & ドロップでインストールできます。
-- `grs-relay.mjs` —— ほかの MCP 対応アプリでは、Node.js 18 以降でこのファイルを MCP サーバーとして登録します。
+- `gr-scheduler-relay.mcpb` —— MCP バンドル（.mcpb）を読み込める AI アプリなら、ドラッグ & ドロップでインストールできます。
+- `gr-scheduler-relay.mjs` —— ほかの MCP 対応アプリでは、Node.js 18 以降でこのファイルを MCP サーバーとして登録します。
 
 インストール方法は、[ダウンロードページ](https://goodrelax.github.io/gr-scheduler/download/) にあります。
 

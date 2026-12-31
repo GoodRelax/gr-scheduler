@@ -1,4 +1,4 @@
-// File: cr-954-grs-cli-fixtures: Real folders, a fake clock and a small schedule for the GRS CLI contract tests.
+// File: cr-954-gr-scheduler-cli-fixtures: Real folders, a fake clock and a small schedule for the GoodRelax Scheduler Command Line Interface contract tests.
 
 import {
   lstatSync, mkdtempSync, readFileSync, readdirSync, readlinkSync, realpathSync, rmdirSync, symlinkSync, unlinkSync, writeFileSync,
@@ -8,9 +8,9 @@ import { basename, dirname, join, parse, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 import sample from '../../sample-schedule/Three-Year Product Plan.json'
-import { main, type CliIo } from '../../tools/grs-cli/grs-cli-core'
-import { createNodeIo } from '../../tools/grs-cli/node-io'
-import type { Clock } from '../../tools/grs-cli/cli-io'
+import { main, type CliIo } from '../../tools/gr-scheduler-cli/gr-scheduler-cli-core'
+import { createNodeIo } from '../../tools/gr-scheduler-cli/node-io'
+import type { Clock } from '../../tools/gr-scheduler-cli/cli-io'
 
 export type Loose = Record<string, any>
 

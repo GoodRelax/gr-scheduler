@@ -1,4 +1,4 @@
-// File: cr-882-a-page-without-a-relay-key-connects-to-grs-relay-afterwards.contract.test: CR-882: a GRS page without a relay key connects to GRS Relay afterwards (AG-14, AG-12 (2) (7), PO-7).
+// File: cr-882-a-page-without-a-relay-key-connects-to-grs-relay-afterwards.contract.test: CR-882: a GRS page without a relay key connects to GoodRelax Scheduler Relay afterwards (AG-14, AG-12 (2) (7), PO-7).
 
 import { randomBytes } from 'node:crypto'
 import { connect, type Socket } from 'node:net'
@@ -39,7 +39,7 @@ import { GREATEST_KNOWN_SCHEMA_VERSION } from '../../src/framework/single-html-s
 import { reasonWords, shellStage, surfaceOfEntrance } from './cr-610-file-flow-stage'
 import { PAGE_AGENT_API_VERSION, RELAY_PAGE_VERSIONS, grsJsonVersionOfSchema } from './relay-page-versions'
 
-const RELAY_CONNECTION_DIALOG = 'GRS Relay Connection Dialog'
+const RELAY_DIALOG = 'GoodRelax Scheduler Relay Dialog'
 const CONFIRMATION_SURFACE = 'Confirmation Message'
 const questionWords = (row: string): string =>
   (displayWords as unknown as { questions: readonly { specTableRowId: string; text: { ja: string } }[] }).questions.find((one) => one.specTableRowId === row)?.text.ja ?? row
@@ -111,30 +111,30 @@ const openSurfaceOf = (session: ScreenSession): string | null =>
   session.screen.currentDialogDisplayState.kind === 'open' ? session.screen.currentDialogDisplayState.surfaceName : null
 
 // Spec: AG-14, U-69, S-99g
-describe('AG-14 (1)-(4) / T-280: dialogDisplayStateMachine raises and closes the GRS Relay Connection Dialog (U-69)', () => {
-  it('relayConnectionAsked raises U-69 on a closed surface', () => {
-    expect(openSurfaceOf(stepped(emptyScreenSession, { type: 'relayConnectionAsked' }).session)).toBe('U-69')
+describe('AG-14 (1)-(4) / T-280: dialogDisplayStateMachine raises and closes the GoodRelax Scheduler Relay Dialog (U-69)', () => {
+  it('relayDialogAsked raises U-69 on a closed surface', () => {
+    expect(openSurfaceOf(stepped(emptyScreenSession, { type: 'relayDialogAsked' }).session)).toBe('U-69')
   })
 
   it('Cancel closes U-69 and asks nothing else', () => {
-    const { session, effects } = stepped(emptyScreenSession, { type: 'relayConnectionAsked' }, { type: 'relayConnectionAnswered', isProceeding: false })
+    const { session, effects } = stepped(emptyScreenSession, { type: 'relayDialogAsked' }, { type: 'relayDialogAnswered', isProceeding: false })
     expect(openSurfaceOf(session)).toBeNull()
     expect(effects).toEqual([])
   })
 
   it('Esc on the surface rung closes U-69', () => {
-    const { session } = stepped(emptyScreenSession, { type: 'relayConnectionAsked' }, { type: 'escapePressed', rung: 'surface' })
+    const { session } = stepped(emptyScreenSession, { type: 'relayDialogAsked' }, { type: 'escapePressed', rung: 'surface' })
     expect(openSurfaceOf(session)).toBeNull()
   })
 
   it('Connect asks the shell to check the address and keeps U-69 open', () => {
-    const { session, effects } = stepped(emptyScreenSession, { type: 'relayConnectionAsked' }, { type: 'relayConnectionAnswered', isProceeding: true })
+    const { session, effects } = stepped(emptyScreenSession, { type: 'relayDialogAsked' }, { type: 'relayDialogAnswered', isProceeding: true })
     expect(openSurfaceOf(session)).toBe('U-69')
     expect(effects).toEqual([{ type: 'checkRelayAddress' }])
   })
 
   it('a matched address closes U-69; a mismatched one keeps it open and tells RS-99', () => {
-    const asked = stepped(emptyScreenSession, { type: 'relayConnectionAsked' }).session
+    const asked = stepped(emptyScreenSession, { type: 'relayDialogAsked' }).session
     expect(openSurfaceOf(stepped(asked, { type: 'relayAddressMatched' }).session)).toBeNull()
     const mismatched = stepped(asked, { type: 'relayAddressMismatched' })
     expect(openSurfaceOf(mismatched.session)).toBe('U-69')
@@ -143,17 +143,17 @@ describe('AG-14 (1)-(4) / T-280: dialogDisplayStateMachine raises and closes the
 
   it('U-69 replaces another surface (S-99g), and does not replace a flow surface awaiting its answer (RS-27)', () => {
     const exportChooser = stepped(emptyScreenSession, { type: 'surfaceEntryPressed', surfaceName: 'U-54' }).session
-    const replaced = stepped(exportChooser, { type: 'relayConnectionAsked' })
+    const replaced = stepped(exportChooser, { type: 'relayDialogAsked' })
     expect(openSurfaceOf(replaced.session)).toBe('U-69')
     const review = stepped(emptyScreenSession, { type: 'surfaceRaisedByFlow', surfaceName: 'U-61' }).session
-    const kept = stepped(review, { type: 'relayConnectionAsked' })
+    const kept = stepped(review, { type: 'relayDialogAsked' })
     expect(openSurfaceOf(kept.session)).toBe('U-61')
     expect(kept.effects).toEqual([{ type: 'raiseNotification', reason: 'RS-27' }])
   })
 
   it('the answers and the check results do nothing while U-69 is not open', () => {
     for (const event of [
-      { type: 'relayConnectionAnswered', isProceeding: true },
+      { type: 'relayDialogAnswered', isProceeding: true },
       { type: 'relayAddressMatched' },
       { type: 'relayAddressMismatched' },
     ] as const) {
@@ -165,17 +165,17 @@ describe('AG-14 (1)-(4) / T-280: dialogDisplayStateMachine raises and closes the
 })
 
 
-const DIALOG_WORDS = new Map(displayWords.relayConnectionDialog.map((entry) => [entry.part, entry.text]))
+const DIALOG_WORDS = new Map(displayWords.relayDialog.map((entry) => [entry.part, entry.text]))
 
 // Spec: AG-14, U-69
-describe('AG-14 (2): the dialog carries the words of relayConnectionDialog and no T-109 row', () => {
+describe('AG-14 (2): the dialog carries the words of relayDialog and no T-109 row', () => {
   it.each(['ja', 'en'] as const)('in %s: title, the field\'s name, the hint, Connect and Cancel', (language) => {
     const session: ScreenSession = {
-      ...stepped(emptyScreenSession, { type: 'relayConnectionAsked' }).session,
+      ...stepped(emptyScreenSession, { type: 'relayDialogAsked' }).session,
     }
     const languaged = { ...session, screen: { ...session.screen, screenLanguage: language } }
-    const modal = openModalFromSession(languaged, {} as never, {} as never) as Extract<OpenModal, { readonly surface: 'GRS Relay Connection Dialog' }>
-    expect(modal.surface).toBe(RELAY_CONNECTION_DIALOG)
+    const modal = openModalFromSession(languaged, {} as never, {} as never) as Extract<OpenModal, { readonly surface: 'GoodRelax Scheduler Relay Dialog' }>
+    expect(modal.surface).toBe(RELAY_DIALOG)
     expect(modal.heading).toBe(DIALOG_WORDS.get('title')?.[language])
     expect(modal.addressLabel).toBe(DIALOG_WORDS.get('addressLabel')?.[language])
     expect(modal.addressHint).toBe(DIALOG_WORDS.get('addressHint')?.[language])
@@ -368,10 +368,10 @@ describe('AG-14 (1) (3) (4): the frame loop raises U-69 on a press of IC-20 and 
     const built = await shellStage()
     const aimed: string[] = []
     built.loop.watchPastedRelayAddress((text) => (aimed.push(text), true))
-    built.loop.raiseRelayConnectionDialog()
+    built.loop.raiseRelayDialog()
     await built.repaint()
-    expect(built.last().openModal?.surface).toBe(RELAY_CONNECTION_DIALOG)
-    await built.press(RELAY_CONNECTION_DIALOG, null, { confirmationAnswer: 'cancel' })
+    expect(built.last().openModal?.surface).toBe(RELAY_DIALOG)
+    await built.press(RELAY_DIALOG, null, { confirmationAnswer: 'cancel' })
     expect(built.last().openModal).toBeNull()
     expect(aimed).toEqual([])
   })
@@ -381,15 +381,15 @@ describe('AG-14 (1) (3) (4): the frame loop raises U-69 on a press of IC-20 and 
     const built = await shellStage({ readPastedRelayAddress: () => pasted })
     const aimed: string[] = []
     built.loop.watchPastedRelayAddress((text) => (aimed.push(text), pastedRelayAddressOf(text) !== null))
-    built.loop.raiseRelayConnectionDialog()
+    built.loop.raiseRelayDialog()
     await built.repaint()
-    await built.press(RELAY_CONNECTION_DIALOG, null, { confirmationAnswer: 'proceed' })
+    await built.press(RELAY_DIALOG, null, { confirmationAnswer: 'proceed' })
     expect(aimed).toEqual(['readPageUrl'])
-    expect(built.last().openModal?.surface).toBe(RELAY_CONNECTION_DIALOG)
+    expect(built.last().openModal?.surface).toBe(RELAY_DIALOG)
     expect(built.last().notifications.map((one) => one.text)).toContain(reasonWords('RS-99').text.ja)
 
     pasted = `http://127.0.0.1:52011/#${KEY}`
-    await built.press(RELAY_CONNECTION_DIALOG, null, { confirmationAnswer: 'proceed' })
+    await built.press(RELAY_DIALOG, null, { confirmationAnswer: 'proceed' })
     expect(aimed).toEqual(['readPageUrl', `http://127.0.0.1:52011/#${KEY}`])
     expect(built.last().openModal).toBeNull()
   })
@@ -401,16 +401,16 @@ describe('AG-14 (1) (3) (4): the frame loop raises U-69 on a press of IC-20 and 
     built.loop.watchAgentApiEnabling((isEnabled) => void told.push(isEnabled))
     await built.press(surfaceOfEntrance('IC-20'), 'IC-20')
     built.loop.watchPastedRelayAddress(() => true)
-    built.loop.raiseRelayConnectionDialog()
+    built.loop.raiseRelayDialog()
     await built.repaint()
-    expect(built.last().openModal?.surface).toBe(RELAY_CONNECTION_DIALOG)
-    await built.press(RELAY_CONNECTION_DIALOG, null, { confirmationAnswer: 'proceed' })
+    expect(built.last().openModal?.surface).toBe(RELAY_DIALOG)
+    await built.press(RELAY_DIALOG, null, { confirmationAnswer: 'proceed' })
     expect(built.last().openModal).toBeNull()
     built.loop.sendRelayLinkEvent(RELAY_LINK_OPEN_ASKED_BY_DIALOG as never)
     built.loop.sendRelayLinkEvent(CLOSED_BEFORE_OPEN as never)
     await built.repaint()
     const modal = built.last().openModal
-    expect(modal?.surface).toBe(RELAY_CONNECTION_DIALOG)
+    expect(modal?.surface).toBe(RELAY_DIALOG)
     expect(modal !== null && 'address' in modal ? modal.address : null).toBe(pasted)
     expect(built.last().notifications.map((one) => one.text)).toContain(reasonWords('RS-100').text.ja)
     expect(told).toEqual([true])
@@ -520,12 +520,12 @@ function upgrade(port: number, origin: string): Promise<Upgraded> {
 const keyOf = (pageUrl: string): string => pageUrl.slice(pageUrl.indexOf('#') + 1)
 
 // Spec: EP-25, FR-080
-describe('EP-25: the exported picture does not draw the GRS Relay Connection Dialog (U-69)', () => {
+describe('EP-25: the exported picture does not draw the GoodRelax Scheduler Relay Dialog (U-69)', () => {
   it('with U-69 open, the export scene holds none of its words', async () => {
     const built = await shellStage()
-    built.loop.raiseRelayConnectionDialog()
+    built.loop.raiseRelayDialog()
     await built.repaint()
-    expect(built.last().openModal?.surface).toBe(RELAY_CONNECTION_DIALOG)
+    expect(built.last().openModal?.surface).toBe(RELAY_DIALOG)
     const svg = built.loop.exportScene()?.svg ?? ''
     expect(svg.length).toBeGreaterThan(0)
     for (const part of ['title', 'addressLabel', 'addressHint', 'connect']) {
@@ -535,7 +535,7 @@ describe('EP-25: the exported picture does not draw the GRS Relay Connection Dia
 })
 
 // Spec: AM-2, AG-12
-describe('AM-2: the page and GRS Relay derive grsJsonVersion from sources that agree', () => {
+describe('AM-2: the page and GoodRelax Scheduler Relay derive grsJsonVersion from sources that agree', () => {
   it('the page version (GREATEST_KNOWN_SCHEMA_VERSION) equals the last x-grsChanges version of the schema the relay serves', () => {
     const relaySchema = readRepoFile('docs/spec/_source/grs-document.schema.json', 'utf8')
     expect(grsJsonVersionOfSchema(relaySchema)).toBe(GREATEST_KNOWN_SCHEMA_VERSION)
@@ -543,7 +543,7 @@ describe('AM-2: the page and GRS Relay derive grsJsonVersion from sources that a
 })
 
 // Spec: AG-12
-describe('AG-12 (7): GRS Relay takes three origins and refuses the rest', () => {
+describe('AG-12 (7): GoodRelax Scheduler Relay takes three origins and refuses the rest', () => {
   it.each([
     ['the relay\'s own origin', 'own', 101],
     ['https://goodrelax.github.io', 'https://goodrelax.github.io', 101],
@@ -649,9 +649,9 @@ async function pastedPageStage(tabs: string[] = []): Promise<Awaited<ReturnType<
   const built = await shellStage({ readPastedRelayAddress: () => PASTED, openInNewTab: (address) => void tabs.push(address) })
   await built.press(surfaceOfEntrance('IC-20'), 'IC-20')
   built.loop.watchPastedRelayAddress(() => true)
-  built.loop.raiseRelayConnectionDialog()
+  built.loop.raiseRelayDialog()
   await built.repaint()
-  await built.press(RELAY_CONNECTION_DIALOG, null, { confirmationAnswer: 'proceed' })
+  await built.press(RELAY_DIALOG, null, { confirmationAnswer: 'proceed' })
   built.loop.sendRelayLinkEvent(RELAY_LINK_OPEN_ASKED_BY_DIALOG as never)
   built.loop.sendRelayLinkEvent({ type: 'relayLinkOpened' } as never)
   return built
@@ -663,7 +663,7 @@ const reasonNextStep = (row: string): string =>
   ) as { nextStep: { ja: string } } | undefined)?.nextStep.ja ?? row
 
 // Spec: AG-14, QN-19, RS-103
-describe('AG-14 (3) / QN-19: the page GRS Relay serves is the pasted address (CR-905)', () => {
+describe('AG-14 (3) / QN-19: the page GoodRelax Scheduler Relay serves is the pasted address (CR-905)', () => {
   it.each([
     [`http://127.0.0.1:52011/#${KEY}`, RELAY_PAGE],
     [` http://127.0.0.1:52011#${KEY} `, RELAY_PAGE],
@@ -675,7 +675,7 @@ describe('AG-14 (3) / QN-19: the page GRS Relay serves is the pasted address (CR
 })
 
 // Spec: AG-12, QN-19, SCN-153
-describe('AG-12 (2) / QN-19 / SCN-153: a close with code 4001 asks to open the page GRS Relay serves (CR-905)', () => {
+describe('AG-12 (2) / QN-19 / SCN-153: a close with code 4001 asks to open the page GoodRelax Scheduler Relay serves (CR-905)', () => {
   it('a close with code 4001 on a linked page asks QN-19 and makes no second try', () => {
     const { values, effects } = agentSteps(RELAY_LINK_OPEN_ASKED_BY_DIALOG as AgentApiValuesEvent, { type: 'relayLinkOpened' }, CLOSED_FOR_PAGE_VERSION)
     expect(values.currentAgentApiRelayLinkState.kind).toBe('unlinked')
@@ -728,7 +728,7 @@ describe('AG-12 (2) / RS-102 / RS-103 / SCN-154 / SCN-156: an admitted page tell
     expect(recommended).toEqual([{ isRelayUpdateRecommended: true, isPageUpdateRecommended: false, callerName: null }])
   })
 
-  it('RS-102 and RS-103 stand once each, however often GRS Relay recommends; RS-103 names the pasted address', async () => {
+  it('RS-102 and RS-103 stand once each, however often GoodRelax Scheduler Relay recommends; RS-103 names the pasted address', async () => {
     const built = await pastedPageStage()
     for (let time = 0; time < 3; time++) built.loop.recommendRelayUpdates({ isRelayUpdateRecommended: true, isPageUpdateRecommended: true })
     await built.repaint()
@@ -744,7 +744,7 @@ describe('AG-12 (2) / RS-102 / RS-103 / SCN-154 / SCN-156: an admitted page tell
   it('RS-103 keeps the address of its telling when the dialog opens again while RS-103 stands', async () => {
     const built = await pastedPageStage()
     built.loop.recommendRelayUpdates({ isRelayUpdateRecommended: false, isPageUpdateRecommended: true })
-    built.loop.raiseRelayConnectionDialog()
+    built.loop.raiseRelayDialog()
     await built.repaint()
     const steps = built.last().notifications.flatMap((one) => one.nextSteps)
     expect(steps).toContain(reasonNextStep('RS-103').replace('{relayPageUrl}', RELAY_PAGE))

@@ -183,7 +183,7 @@ type RelayLogLevel = 'error' | 'warn' | 'info'
 // Why: one stderr channel carries all three levels (design-mcp-relay 3.1), so the level leads the line.
 /** @purity non-pure */
 function logAt(state: RelayState, level: RelayLogLevel, text: string): void {
-  state.options.log(`GRS Relay [${level}]: ${text}`)
+  state.options.log(`GoodRelax Scheduler Relay [${level}]: ${text}`)
 }
 
 /** @purity non-pure */
@@ -527,7 +527,7 @@ interface SaveNameRules {
 }
 
 // Spec: AG-12, IMPS-2255
-// Why: GRS Relay refuses every full path (AG-12), and only GRS CLI writes to any folder (IMPS-2255).
+// Why: GoodRelax Scheduler Relay refuses every full path (AG-12), and only GoodRelax Scheduler Command Line Interface writes to any folder (IMPS-2255).
 /** @purity pure */
 export function saveNameProblemOf(fileName: unknown, extension: string, rules: SaveNameRules = {}): string | null {
   if (typeof fileName !== 'string' || fileName === '') return 'fileName must be a non-empty string'
@@ -832,7 +832,7 @@ function mcpReplyOf(state: RelayState, id: unknown, method: string, params: unkn
 }
 
 // Spec: AG-12
-// Why: GRS Relay cannot write in the person's chat, so the first tool answer after a reconnect asks the AI to say so,
+// Why: GoodRelax Scheduler Relay cannot write in the person's chat, so the first tool answer after a reconnect asks the AI to say so,
 // once; the address leaves out the key, which would stay in the chat (design-mcp-relay.md 3.1, CR-916).
 /** @purity non-pure */
 function withReconnectNote(state: RelayState, reply: McpReply | null): McpReply | null {

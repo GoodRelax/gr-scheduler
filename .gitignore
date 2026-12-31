@@ -11,13 +11,13 @@ dist/*
 !dist/index.html
 # ⛔ `dist-relay/*`, NOT `dist-relay/` -- the same reason as `dist/*` above.
 dist-relay/*
-# ⭐ THE TWO EXCEPTIONS: the GRS Relay bundle the beta ships (the owner's ruling 2026-12-20) and GRS CLI (IMPS-2271).
+# ⭐ THE TWO EXCEPTIONS: the GoodRelax Scheduler Relay bundle the beta ships (the owner's ruling 2026-12-20) and GoodRelax Scheduler Command Line Interface (IMPS-2271).
 # Only the Integrator commits them, and only the bytes a passing GT-2 built: GT-2's
 # tools/check_reproducible_artifacts.mjs is red while a committed file differs from the
-# rebuilt one. grs-relay.mjs and the two .sha256 files stay built, never committed.
+# rebuilt one. gr-scheduler-relay.mjs and the two .sha256 files stay built, never committed.
 # ⛔ It is generated -- never edit it by hand; rebuild instead (npm run build:relay).
-!dist-relay/grs-relay.mcpb
-!dist-relay/grs-cli.mjs
+!dist-relay/gr-scheduler-relay.mcpb
+!dist-relay/gr-scheduler-cli.mjs
 # The server-sync demo folder (npm run build:demo, demo/server-sync/README-ja.md) is built, never committed.
 dist-server-sync-demo/
 build/

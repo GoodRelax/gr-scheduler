@@ -45,8 +45,8 @@ function bootOn(hash: string): Booted {
       sendRelayLinkEvent,
       watchAgentApiEnabling: (watch) => void (enablingWatch = watch),
       watchPastedRelayAddress: (watch) => void (pastedWatch = watch),
-      raiseRelayConnectionDialog: () => void calls.push('raiseRelayConnectionDialog'),
-      withdrawRelayConnection: () => void calls.push('withdrawRelayConnection'),
+      raiseRelayDialog: () => void calls.push('raiseRelayDialog'),
+      withdrawRelayDialog: () => void calls.push('withdrawRelayDialog'),
       expectStartupRelayAdmission: () => void calls.push('expectStartupRelayAdmission'),
     },
     relayLink,
@@ -84,7 +84,7 @@ describe('wireAgentApiRelayLink', () => {
     const booted = bootOn('')
     booted.enable(true, true)
     expect(booted.linkEvents).toEqual([RELAY_LINK_CLOSE_ASKED])
-    expect(booted.calls).toEqual(['raiseRelayConnectionDialog'])
+    expect(booted.calls).toEqual(['raiseRelayDialog'])
     expect(booted.published).toEqual([{ name: 'agent-api' }])
   })
 
@@ -100,7 +100,7 @@ describe('wireAgentApiRelayLink', () => {
     booted.enable(false, true)
     expect(booted.published.at(-1)).toBeNull()
     expect(booted.aims.at(-1)).toBeNull()
-    expect(booted.calls).toEqual(['withdrawRelayConnection'])
+    expect(booted.calls).toEqual(['withdrawRelayDialog'])
     expect(booted.linkEvents.at(-1)).toEqual(RELAY_LINK_CLOSE_ASKED)
   })
 

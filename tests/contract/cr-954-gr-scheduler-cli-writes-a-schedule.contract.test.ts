@@ -1,4 +1,4 @@
-// File: cr-954-grs-cli-writes-a-schedule.contract.test: CR-954: SCN-432 to SCN-439, 446 to 448 and 454, GRS CLI edits the schedule file.
+// File: cr-954-gr-scheduler-cli-writes-a-schedule.contract.test: CR-954: SCN-432 to SCN-439, 446 to 448 and 454, GoodRelax Scheduler Command Line Interface edits the schedule file.
 
 import { chmodSync, lstatSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
@@ -11,7 +11,7 @@ import {
   CURRENT_VERSION, DESIGN, JOINT_TEST, PLAN, UNIT_TEST, answerOf, apply, documentIn, documentOf, fakeClock, fileText, folderOf,
   linkSchedule, linkTargetOf, makeFolder, platformMode, refusalOf, removeFolders, renameOf, requestOf, runCli, stampOfFile,
   taskIn, taskOf, textOf, type Loose, bakOf,
-} from './cr-954-grs-cli-fixtures'
+} from './cr-954-gr-scheduler-cli-fixtures'
 
 const refusedDestination = vi.hoisted(() => ({ path: '', namesAtRefusal: [] as string[] }))
 const refusedDatedBackup = vi.hoisted(() => ({ isOn: false, attempts: 0 }))
@@ -74,7 +74,7 @@ async function firstTaskUidOf(folder: string): Promise<number> {
   return answerOf(await runCli(folder, ['readDocument', PLAN]))['scheduleData'].tasks[0].uid as number
 }
 
-describe('GRS CLI replaces the file and keeps the earlier content (FR-397)', () => {
+describe('GoodRelax Scheduler Command Line Interface replaces the file and keeps the earlier content (FR-397)', () => {
   it('SCN-432 an edit writes the file, keeps the previous bytes in plain backup and stamps the writer', async () => {
     const text = textOf(documentOf(), '\t').replace(/\n/g, '\r\n')
     const folder = makeFolder({ [PLAN]: text, [bakOf(PLAN)]: 'an older backup', [`${PLAN}.bak`]: 'kept by a person' })
@@ -85,7 +85,7 @@ describe('GRS CLI replaces the file and keeps the earlier content (FR-397)', () 
     expect(readFileSync(join(folder, bakOf(PLAN)), 'utf8')).toBe(text)
     const stamp = documentIn(folder)['documentStamp']
     expect(new Date(stamp.fileSavedAt).getTime()).toBe(new Date(2026, 11, 30, 23, 51, 0).getTime())
-    expect(stamp.lastEditedBy).toEqual({ type: 'agent', name: 'grs-cli' })
+    expect(stamp.lastEditedBy).toEqual({ type: 'agent', name: 'gr-scheduler-cli' })
     expect(documentIn(folder)).not.toHaveProperty('writerBuiltAt')
     const written = fileText(folder)
     expect(written).toContain('\r\n\t"grsJsonVersion"')
@@ -176,7 +176,7 @@ describe('GRS CLI replaces the file and keeps the earlier content (FR-397)', () 
   })
 })
 
-describe('GRS CLI converts an older file and keeps the content from before (FR-397)', () => {
+describe('GoodRelax Scheduler Command Line Interface converts an older file and keeps the content from before (FR-397)', () => {
   it.each([
     { form: 'alpha', text: ALPHA, version: undefined },
     { form: 'early beta', text: textOf(EARLY_BETA), version: undefined },
@@ -248,7 +248,7 @@ describe('GRS CLI converts an older file and keeps the content from before (FR-3
   })
 })
 
-describe('GRS CLI refuses or does nothing and leaves the folder as it was (FR-397)', () => {
+describe('GoodRelax Scheduler Command Line Interface refuses or does nothing and leaves the folder as it was (FR-397)', () => {
   // Spec: IMPS-2245
   it.each(['content', 'file entity', 'permission'])('SCN-437 a change of the %s after the open is refused as fileChanged', async (what) => {
     const folder = makeFolder({ [PLAN]: CURRENT })
@@ -403,7 +403,7 @@ describe('GRS CLI refuses or does nothing and leaves the folder as it was (FR-39
   })
 })
 
-describe('GRS CLI works in a folder and on a file with Japanese names (FR-397, FR-398)', () => {
+describe('GoodRelax Scheduler Command Line Interface works in a folder and on a file with Japanese names (FR-397, FR-398)', () => {
   // Spec: IMPS-2243, IMPS-2250, IMPS-2252, IMPS-2254, IMPS-2257
   it('IMPS-2250 edits, the cleanup and exports leave exactly the expected names and no temporary file', async () => {
     const folder = join(makeFolder(), '\u57fa\u672c\u8a2d\u8a08')
@@ -437,7 +437,7 @@ describe('GRS CLI works in a folder and on a file with Japanese names (FR-397, F
   })
 })
 
-describe('GRS CLI writes no fix without the stamp of the caller (FR-397)', () => {
+describe('GoodRelax Scheduler Command Line Interface writes no fix without the stamp of the caller (FR-397)', () => {
   const PARENT_FINISH = '2027-05-21T17:00:00'
   /** @purity pure */
   function planWithFixes(): Loose {
@@ -476,7 +476,7 @@ describe('GRS CLI writes no fix without the stamp of the caller (FR-397)', () =>
   })
 })
 
-describe('GRS CLI never writes the same update time twice (FR-063, FR-064)', () => {
+describe('GoodRelax Scheduler Command Line Interface never writes the same update time twice (FR-063, FR-064)', () => {
   const NOW = '2026-12-30T10:00:00Z'
   const NEXT_SECOND = '2026-12-30T10:00:01Z'
 
@@ -543,7 +543,7 @@ describe('GRS CLI never writes the same update time twice (FR-063, FR-064)', () 
   })
 })
 
-describe('GRS CLI deletes an old backup of the same major version with a newer minor version (FR-397)', () => {
+describe('GoodRelax Scheduler Command Line Interface deletes an old backup of the same major version with a newer minor version (FR-397)', () => {
   // Spec: IMPS-2254
   it('IMPS-2254 condition 4: a newer minor version of the same major is deleted, and another major stays', async () => {
     const [major, minor] = CURRENT_VERSION.split('.').map(Number) as [number, number]
@@ -570,7 +570,7 @@ describe('GRS CLI deletes an old backup of the same major version with a newer m
 })
 
 // Spec: IMPS-2243, IMPS-2257
-describe('GRS CLI names its backup with -auto-bak before the extension (IMPS-2243, IMPS-2257)', () => {
+describe('GoodRelax Scheduler Command Line Interface names its backup with -auto-bak before the extension (IMPS-2243, IMPS-2257)', () => {
   const PERSONS = 'kept by a person'
 
   it.each([

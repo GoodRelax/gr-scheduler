@@ -472,7 +472,7 @@ export function modalElement(
   }
 
   if ('addressHint' in modal) {
-    const asked = relayConnectionElements(host, modal)
+    const asked = relayDialogElements(host, modal)
     relayAddressEntry = asked.relayAddressEntry
     body.push(...asked.elements)
   }
@@ -575,9 +575,9 @@ function watermarkUnlockElements(
 
 // Spec: AG-14
 /** @purity non-pure */
-function relayConnectionElements(
+function relayDialogElements(
   host: Document,
-  modal: Extract<OpenModal, { readonly surface: 'GRS Relay Connection Dialog' }>,
+  modal: Extract<OpenModal, { readonly surface: 'GoodRelax Scheduler Relay Dialog' }>,
 ): { readonly elements: readonly HTMLElement[]; readonly relayAddressEntry: TextEntryControl } {
   const label = made(host, 'div', '')
   label.textContent = modal.addressLabel

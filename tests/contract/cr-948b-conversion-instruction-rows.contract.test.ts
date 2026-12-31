@@ -1,4 +1,4 @@
-// File: cr-948b-conversion-instruction-rows.contract.test: Checks the conversion instructions returned by the clipboard, GRS CLI and GRS Relay.
+// File: cr-948b-conversion-instruction-rows.contract.test: Checks the conversion instructions returned by the clipboard, GoodRelax Scheduler Command Line Interface and GoodRelax Scheduler Relay.
 
 import { once } from 'node:events'
 import { PassThrough } from 'node:stream'
@@ -9,7 +9,7 @@ import { startMcpRelay, type McpRelay } from '../../src/framework/mcp-relay-serv
 import startupTemplateManifest from '../../src/framework/single-html-shell/startup-template-manifest.json'
 import prompt from '../../src/use-case/import-schedule-from-image/image-to-grs-json-prompt.json'
 import { imageToJsonPromptText } from '../../src/use-case/import-schedule-from-image/import-schedule-from-image'
-import { main, type CliIo } from '../../tools/grs-cli/grs-cli-core'
+import { main, type CliIo } from '../../tools/gr-scheduler-cli/gr-scheduler-cli-core'
 
 vi.mock('node:http', async (importOriginal) => {
   const http = await importOriginal<typeof import('node:http')>()
@@ -134,9 +134,9 @@ describe('FR-392 conversion instruction rows', () => {
     }
 
     expect(cli).toContain('Write the GRS JSON to the file as UTF-8 text.')
-    expect(cli).toContain('Check the file: grs-cli validateDocument <grs-json-file>')
+    expect(cli).toContain('Check the file: gr-scheduler-cli validateDocument <grs-json-file>')
     expect(cli).toContain(
-      'When schemaViolation or documentInvalid has a problemCount above 0, read the faults GRS CLI prints on stderr, ' +
+      'When schemaViolation or documentInvalid has a problemCount above 0, read the faults GoodRelax Scheduler Command Line Interface prints on stderr, ' +
       'correct the file, and check the file again. Repeat until both counts are 0.',
     )
     expect(relay).toContain('Call importDocument with source {"grsJsonText": "<the GRS JSON>"}.')

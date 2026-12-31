@@ -1,4 +1,4 @@
-// File: refusals: Decides the side, the reason and the answer of every refusal that GRS CLI makes itself.
+// File: refusals: Decides the side, the reason and the answer of every refusal that GoodRelax Scheduler Command Line Interface makes itself.
 
 import type { Refusal } from '../../src/adapter/agent-api-endpoint/agent-api-members'
 

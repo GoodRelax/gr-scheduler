@@ -1,4 +1,4 @@
-// File: cr-919-the-ai-reads-the-names-the-manuscript-gives.contract.test: CR-919: every name the AI reads is the manuscript's, one by one, and GRS Relay refuses part names outside the enum.
+// File: cr-919-the-ai-reads-the-names-the-manuscript-gives.contract.test: CR-919: every name the AI reads is the manuscript's, one by one, and GoodRelax Scheduler Relay refuses part names outside the enum.
 
 import { readRepoFile } from '../spec-files'
 import { PassThrough } from 'node:stream'
@@ -211,7 +211,7 @@ describe('the command names the AI may send are the manuscript rows, one by one'
 })
 
 // Spec: AG-15, AV-42, AV-43, AM-3, AM-19
-describe('GRS Relay closes the part names to the enum of the tool input', () => {
+describe('GoodRelax Scheduler Relay closes the part names to the enum of the tool input', () => {
   it.each([
     ['readDelayDiagnosis', 'AV-43', 10],
     ['readDocument', 'AV-42', 19],

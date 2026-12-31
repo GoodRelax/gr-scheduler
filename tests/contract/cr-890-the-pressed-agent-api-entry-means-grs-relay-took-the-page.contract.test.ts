@@ -1,4 +1,4 @@
-// File: cr-890-the-pressed-agent-api-entry-means-grs-relay-took-the-page.contract.test: CR-890 / JDG-4646: the pressed Agent API entry (IC-20) means GRS Relay took the page (AG-12 (2), IMPS-1068, EN-9).
+// File: cr-890-the-pressed-agent-api-entry-means-grs-relay-took-the-page.contract.test: CR-890 / JDG-4646: the pressed Agent API entry (IC-20) means GoodRelax Scheduler Relay took the page (AG-12 (2), IMPS-1068, EN-9).
 
 import { randomBytes } from 'node:crypto'
 import { connect, type Socket } from 'node:net'
@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { startMcpRelay, type McpRelay } from '../../src/framework/mcp-relay-server/mcp-relay-server'
 import {
   agentApiRelayLinkOf,
-  relayConnectionOf,
+  relayDialogOf,
   relayLinkSlotOf,
   type AgentApiOfCaller,
   type RelayLinkEvent,
@@ -136,7 +136,7 @@ function pageEnd(port: number): Promise<PageEnd> {
         const payload = buffered.subarray(headerBytes, headerBytes + length)
         if (opcode === 0x1) texts.push(JSON.parse(payload.toString('utf8')))
         if (opcode === 0x8 && closeCode === null) closeCode = payload.readUInt16BE(0)
-        // Why: a browser answers a ping itself, and GRS Relay asks the held page so before it decides (CR-916).
+        // Why: a browser answers a ping itself, and GoodRelax Scheduler Relay asks the held page so before it decides (CR-916).
         if (opcode === 0x9) socket.write(Buffer.concat([Buffer.from([0x8a, 0x80]), randomBytes(4)]))
         buffered = buffered.subarray(headerBytes + length)
       }
@@ -152,7 +152,7 @@ const keyOf = (pageUrl: string): string => pageUrl.slice(pageUrl.indexOf('#') + 
 const isAdmission = (text: unknown): boolean => typeof text === 'object' && text !== null && (text as Record<string, unknown>)['method'] === PAGE_ADMITTED
 
 // Spec: AG-12
-describe('design-mcp-relay.md 3.2 / 4: GRS Relay tells the page it admits, and no page it refuses', () => {
+describe('design-mcp-relay.md 3.2 / 4: GoodRelax Scheduler Relay tells the page it admits, and no page it refuses', () => {
   // Why: wave 3 of CR-905 fills the params: the relay's version and build time and the two recommendations (JDG-4718).
   it('the right key and the Agent API version: the relay sends relayPageAdmitted, with no id, its version and the two recommendations, and stays open', async () => {
     const relay = await startRelay()
@@ -247,7 +247,7 @@ function relayPageLink(): { link: ReturnType<typeof agentApiRelayLinkOf>; socket
 }
 
 // Spec: AG-12, T-296
-describe('the page sends relayLinkAdmitted when GRS Relay admits the WebSocket of the moment', () => {
+describe('the page sends relayLinkAdmitted when GoodRelax Scheduler Relay admits the WebSocket of the moment', () => {
   it('relayPageAdmitted on the open socket is told as relayLinkAdmitted, after relayLinkOpened', () => {
     const { link, sockets: made, told } = relayPageLink()
     link.hands.openRelaySocket()
@@ -428,13 +428,13 @@ describe('a change of admitted owes a frame, so IC-20 changes look without waiti
   function wired(start: ScreenSession): { send: (event: RelayLinkEvent) => void; asks: () => number } {
     let session = start
     let asked = 0
-    const { loopMembers } = relayConnectionOf(
+    const { loopMembers } = relayDialogOf(
       {
         screen: undefined,
         readSession: () => session,
         sendToSession: (event: SessionEvent) => void (session = advanceScreenSession(session, event).state),
         ask: () => void (asked += 1),
-      } as unknown as Parameters<typeof relayConnectionOf>[0],
+      } as unknown as Parameters<typeof relayDialogOf>[0],
       relayLinkSlotOf(),
     )
     return { send: loopMembers.sendRelayLinkEvent, asks: () => asked }

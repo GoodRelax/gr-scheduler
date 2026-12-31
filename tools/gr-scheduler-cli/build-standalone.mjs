@@ -10,7 +10,7 @@ import { build } from 'rolldown'
 import { buildVersion } from '../relay_version.mjs'
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url))
-const ENTRY_PATH = fileURLToPath(new URL('./grs-cli-main.ts', import.meta.url))
+const ENTRY_PATH = fileURLToPath(new URL('./gr-scheduler-cli-main.ts', import.meta.url))
 const STANDALONE_ENTRY_ID = '\0standalone-entry'
 const USAGE_ERROR_EXIT_CODE = 2
 
@@ -45,8 +45,8 @@ export async function bundleCli({ isStandalone = false, version = buildVersion()
     plugins: isStandalone ? [standaloneEntryPlugin()] : [],
     transform: {
       define: {
-        __GRS_CLI_VERSION__: JSON.stringify(version.semver),
-        __GRS_CLI_BUILT_AT__: JSON.stringify(version.builtAt),
+        __GR_SCHEDULER_CLI_VERSION__: JSON.stringify(version.semver),
+        __GR_SCHEDULER_CLI_BUILT_AT__: JSON.stringify(version.builtAt),
       },
     },
     // @purity non-pure
@@ -75,7 +75,7 @@ async function writeStandalone(args) {
   const isUsable = option === '--out' && outputPath?.endsWith('.mjs') && !outputPath.startsWith('--')
     && args.length <= 3 && (hashOption === undefined || hashOption === '--sha256')
   if (!isUsable) {
-    const { reportFailure } = await import('./grs-cli.mjs')
+    const { reportFailure } = await import('./gr-scheduler-cli.mjs')
     await reportFailure(new Error('usage: node build-standalone.mjs --out <file.mjs> [--sha256]'), USAGE_ERROR_EXIT_CODE)
     return
   }
@@ -85,7 +85,7 @@ async function writeStandalone(args) {
     writeFileSync(outputPath, bytes)
     if (hashOption !== undefined) writeFileSync(`${outputPath}.sha256`, sha256LineOf(bytes, basename(outputPath)), 'utf8')
   } catch (error) {
-    const { reportFailure } = await import('./grs-cli.mjs')
+    const { reportFailure } = await import('./gr-scheduler-cli.mjs')
     await reportFailure(error)
   }
 }

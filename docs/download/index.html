@@ -264,7 +264,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--line);
 
 <h2 id="ai">Use GRS from Claude</h2>
 <div class="note"><b>Use Claude (chat) or Claude Code in the Claude desktop app.</b></div>
-<p>With GRS Relay installed, Claude on your PC can read and edit the schedule you have open in GRS &mdash; for example &ldquo;Which tasks are late?&rdquo; or &ldquo;Move the review one week later.&rdquo; You keep working in GRS as usual; Claude works on the same screen. Everything you need is on the download page.</p>
+<p>With GoodRelax Scheduler Relay installed, Claude on your PC can read and edit the schedule you have open in GRS &mdash; for example &ldquo;Which tasks are late?&rdquo; or &ldquo;Move the review one week later.&rdquo; You keep working in GRS as usual; Claude works on the same screen. Everything you need is on the download page.</p>
 
 <div class="card">
   <h3>What you need</h3>
@@ -272,49 +272,52 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--line);
     <li><b>The Claude desktop app (Claude Desktop)</b> &mdash; for Windows or macOS, signed in. Claude Desktop is the app you install, not claude.ai in a browser. If you do not have Claude Desktop yet, get Claude Desktop from <a href="https://claude.com/download" rel="noreferrer noopener" target="_blank">claude.com/download</a>.</li>
     <li>A Chromium-based browser (Google Chrome or Microsoft Edge).</li>
   </ul>
-  <p>You do <b>not</b> need to install Node.js or anything else: Claude Desktop runs GRS Relay automatically.</p>
-  <p><a class="get" href="grs-relay.mcpb" download="grs-relay.mcpb"><svg aria-hidden="true"><use href="#ic-download"/></svg>Download grs-relay.mcpb</a></p>
+  <p>You do <b>not</b> need to install Node.js or anything else: Claude Desktop runs GoodRelax Scheduler Relay automatically.</p>
+  <p><a class="get" href="gr-scheduler-relay.mcpb" download="gr-scheduler-relay.mcpb"><svg aria-hidden="true"><use href="#ic-download"/></svg>Download gr-scheduler-relay.mcpb</a></p>
   <p class="small">Version <span data-relay-version>(written when the page is published)</span>, built <span data-built-at>(written when the page is published)</span> (UTC). Claude Desktop shows the same version in <span class="menu">Settings › Extensions</span>.</p>
-  <p class="small">GRS Relay: the small MCP server that lets Claude Desktop reach the GRS page in your browser. GRS Relay already contains the same GRS as GRS.html above.</p>
+  <p class="small">GoodRelax Scheduler Relay: the small MCP server that lets Claude Desktop reach the GRS page in your browser. GoodRelax Scheduler Relay already contains the same GRS as GRS.html above.</p>
 </div>
+
+<!-- Spec: IMPS-2351 -->
+<div class="note" id="former-extension-en"><b>If you use the earlier extension named &ldquo;GRS Relay&rdquo;,</b> first uninstall &ldquo;GRS Relay&rdquo; in <span class="menu">Settings › Extensions</span> of Claude Desktop. Then follow the steps below to install GoodRelax Scheduler Relay, and set <span class="menu">Save folder</span> and <span class="menu">Confirm before overwrite</span> again.</div><!-- CR-952 former name -->
 
 <h3>Steps</h3>
 <ol class="steps">
-  <li><b>Download grs-relay.mcpb</b> with the button above.</li>
-  <li><b>Install grs-relay.mcpb in Claude Desktop.</b> Open <span class="menu">Settings › Extensions</span> in Claude Desktop, and drag <code>grs-relay.mcpb</code> onto the place that says <span class="menu">Drag .MCPB or .DXT files here to install</span>.</li>
-  <li>A screen for <b>GRS Relay</b> opens. Click <span class="menu">Install</span>, and click <span class="menu">Install</span> again when asked to confirm.
+  <li><b>Download gr-scheduler-relay.mcpb</b> with the button above.</li>
+  <li><b>Install gr-scheduler-relay.mcpb in Claude Desktop.</b> Open <span class="menu">Settings › Extensions</span> in Claude Desktop, and drag <code>gr-scheduler-relay.mcpb</code> onto the place that says <span class="menu">Drag .MCPB or .DXT files here to install</span>.</li>
+  <li>A screen for <b>GoodRelax Scheduler Relay</b> opens. Click <span class="menu">Install</span>, and click <span class="menu">Install</span> again when asked to confirm.
     <div class="note">Do not drag and drop the file onto the chat box: dropping the file there only attaches the file to a message and installs nothing. Double-clicking the file does not install the file either.</div>
-    <div class="note">Claude Desktop shows a red warning that the extension gets access to everything on your computer and that Anthropic has not verified the developer of the extension. Claude Desktop shows the same red warning for every extension that is not from the Claude Desktop extension directory. GRS Relay comes from the download page; GRS Relay serves the GRS page on <code>127.0.0.1</code> and carries Claude&rsquo;s calls to the GRS page. GRS Relay writes only the files Claude saves for you, and only into the save folder you choose (below). <a href="#relay-check-en">Check GRS Relay before you install</a> lists what GRS Relay does, how to check that grs-relay.mcpb arrived unchanged, and how to check where grs-relay.mcpb was built.</div>
+    <div class="note">Claude Desktop shows a red warning that the extension gets access to everything on your computer and that Anthropic has not verified the developer of the extension. Claude Desktop shows the same red warning for every extension that is not from the Claude Desktop extension directory. GoodRelax Scheduler Relay comes from the download page; GoodRelax Scheduler Relay serves the GRS page on <code>127.0.0.1</code> and carries Claude&rsquo;s calls to the GRS page. GoodRelax Scheduler Relay writes only the files Claude saves for you, and only into the save folder you choose (below). <a href="#relay-check-en">Check GoodRelax Scheduler Relay before you install</a> lists what GoodRelax Scheduler Relay does, how to check that gr-scheduler-relay.mcpb arrived unchanged, and how to check where gr-scheduler-relay.mcpb was built.</div>
   </li>
-  <li><b>Check that GRS Relay is on.</b> In <span class="menu">Settings › Extensions</span>, open <b>GRS Relay</b>: the <span class="menu">Enabled</span> switch is on.</li>
+  <li><b>Check that GoodRelax Scheduler Relay is on.</b> In <span class="menu">Settings › Extensions</span>, open <b>GoodRelax Scheduler Relay</b>: the <span class="menu">Enabled</span> switch is on.</li>
   <li><b>Ask Claude for the address of the GRS page.</b> In Claude Desktop, start a new conversation in <span class="menu">Claude Code</span> (or <span class="menu">Claude (chat)</span>) and send the text below as written:
-    <div class="prompt-box"><pre class="prompt" id="prompt-ask-en">Call the GRS Relay MCP tool readPageUrl and show the returned pageUrl exactly, including everything after #.</pre><button type="button" class="copy" data-copy="prompt-ask-en" data-done="Copied">Copy</button></div>
-    If Claude asks whether Claude may use a tool of GRS Relay, allow the tool. Claude answers with an address that starts with <code>http://127.0.0.1:</code> and has a long part after <code>#</code>. If Claude gives no such address, see <a href="#no-address-en">Claude gives no address</a> below.
+    <div class="prompt-box"><pre class="prompt" id="prompt-ask-en">Call the GoodRelax Scheduler Relay MCP tool readPageUrl and show the returned pageUrl exactly, including everything after #.</pre><button type="button" class="copy" data-copy="prompt-ask-en" data-done="Copied">Copy</button></div>
+    If Claude asks whether Claude may use a tool of GoodRelax Scheduler Relay, allow the tool. Claude answers with an address that starts with <code>http://127.0.0.1:</code> and has a long part after <code>#</code>. If Claude gives no such address, see <a href="#no-address-en">Claude gives no address</a> below.
     <div class="note">The address differs between Claude (chat) and Claude Code. Open the address you got where you will work with Claude.</div></li>
   <li><b>Open the address in your browser.</b> Copy the <b>whole</b> address, including the part after <code>#</code>, and open the address in a new tab. GRS opens.</li>
   <li><b>Open your schedule in the new tab</b> with the <span class="menu">Open…</span> button <svg class="ic" aria-hidden="true"><use href="#ic-open"/></svg> in the header. You can also try GRS with the sample that is shown.
-    <div class="note">Use the tab opened from the address for work with Claude. To work with Claude in a GRS.html opened from a file on your PC, click the <span class="menu">Agent API</span> button, paste the whole address from Claude into the <span class="menu">GRS Relay Connection</span> dialog that opens, and click <span class="menu">Connect</span>. If a dot already shows at the top right of the button, Agent API is already on: click the button twice (off, then on) to open the dialog.</div>
+    <div class="note">Use the tab opened from the address for work with Claude. To work with Claude in a GRS.html opened from a file on your PC, click the <span class="menu">Agent API</span> button, paste the whole address from Claude into the <span class="menu">GoodRelax Scheduler Relay</span> dialog that opens, and click <span class="menu">Connect</span>. If a dot already shows at the top right of the button, Agent API is already on: click the button twice (off, then on) to open the dialog.</div>
   </li>
   <li><b>Click the <span class="menu">Agent API</span> button</b> <svg class="ic" aria-hidden="true"><use href="#ic-agent"/></svg> in the header. When the button looks pressed, Claude and GRS are connected.</li>
   <li><b>Ask Claude what you want.</b> For example:
     <span class="say">Read the schedule open in GRS and list the tasks that are late.</span>
     Changes Claude makes appear on your screen at once. You can undo Claude&rsquo;s changes like your own edits.</li>
-  <li><b>Save as usual</b> with <span class="menu">Save As…</span> <svg class="ic" aria-hidden="true"><use href="#ic-save"/></svg> in the same tab. You can also ask Claude to save, for example <span class="say">Save the schedule as plan.json.</span> Claude then saves into the GRS Relay&rsquo;s save folder and tells you where the file is.</li>
+  <li><b>Save as usual</b> with <span class="menu">Save As…</span> <svg class="ic" aria-hidden="true"><use href="#ic-save"/></svg> in the same tab. You can also ask Claude to save, for example <span class="say">Save the schedule as plan.json.</span> Claude then saves into the GoodRelax Scheduler Relay&rsquo;s save folder and tells you where the file is.</li>
 </ol>
 
 <div class="card" id="save-folder">
   <h3>Where Claude saves files, and how to change the save folder</h3>
-  <p>By default Claude saves into the folder <code>GRS</code> under your Documents folder. To change the save folder: in Claude Desktop open <span class="menu">Settings › Extensions</span>, click <span class="menu">Configure</span> on the <b>GRS Relay</b> row, pick a folder with <span class="menu">Browse</span> in the <span class="menu">Save folder</span> field (the default is <code>${DOCUMENTS}/GRS</code>), and click <span class="menu">Save</span>.</p>
+  <p>By default Claude saves into the folder <code>GRS</code> under your Documents folder. To change the save folder: in Claude Desktop open <span class="menu">Settings › Extensions</span>, click <span class="menu">Configure</span> on the <b>GoodRelax Scheduler Relay</b> row, pick a folder with <span class="menu">Browse</span> in the <span class="menu">Save folder</span> field (the default is <code>${DOCUMENTS}/GRS</code>), and click <span class="menu">Save</span>.</p>
   <div class="note"><b>If your Documents folder is moved to OneDrive,</b> the default is <code>C:\Users\&lt;name&gt;\Documents\GRS</code>. The default folder is <b>not</b> the Documents folder Explorer shows (<code>C:\Users\&lt;name&gt;\OneDrive\Documents</code>). If you want the files somewhere else, pick the folder with <span class="menu">Browse</span>.</div>
   <p><span class="menu">Confirm before overwrite</span> (on by default) decides what happens when you ask Claude to save and a file with the same name is already in the save folder:</p>
   <ul>
-    <li><b>On:</b> GRS Relay first refuses to replace the file, and Claude asks you whether Claude may replace the file. The file is replaced only after you say yes.</li>
+    <li><b>On:</b> GoodRelax Scheduler Relay first refuses to replace the file, and Claude asks you whether Claude may replace the file. The file is replaced only after you say yes.</li>
     <li><b>Off:</b> the file is replaced without asking.</li>
   </ul>
-  <p>Either way, the previous version of the file is kept in the same folder with <code>-auto-bak</code> added to the name (for example <code>plan-auto-bak.json</code>). GRS Relay keeps only one such backup for each file, and the next replacement replaces the backup.</p>
+  <p>Either way, the previous version of the file is kept in the same folder with <code>-auto-bak</code> added to the name (for example <code>plan-auto-bak.json</code>). GoodRelax Scheduler Relay keeps only one such backup for each file, and the next replacement replaces the backup.</p>
 </div>
 
-<div class="note"><b>Each time Claude Desktop starts GRS Relay again (for example when the app restarts), the address changes and the tab disconnects.</b> Ask Claude for the address again (step 5), open the address, open your file, and click <span class="menu">Agent API</span> again (steps 6 to 8). Save your work before you quit Claude Desktop.</div>
+<div class="note"><b>Each time Claude Desktop starts GoodRelax Scheduler Relay again (for example when the app restarts), the address changes and the tab disconnects.</b> Ask Claude for the address again (step 5), open the address, open your file, and click <span class="menu">Agent API</span> again (steps 6 to 8). Save your work before you quit Claude Desktop.</div>
 
 <h2>What Claude can and cannot do</h2>
 <div class="two">
@@ -325,14 +328,14 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--line);
       <li>Edit the schedule. Every change goes through the same checks as your own edits, shows on screen at once, and can be undone.</li>
       <li>Bring in another document&rsquo;s contents, and hand back the schedule as GRS JSON, MS Project XML, an image or one HTML file.</li>
       <li>Show or jump to tasks, and wait for your edits.</li>
-      <li>Save the schedule into the GRS Relay save folder when you ask (see above).</li>
+      <li>Save the schedule into the GoodRelax Scheduler Relay save folder when you ask (see above).</li>
       <li>Ask you to open a file: you pick the file in your own file window, and GRS asks you how to open the file.</li>
     </ul>
   </div>
   <div class="card">
     <h3>Claude cannot</h3>
     <ul>
-      <li>Open a file on your PC without you, or save a file outside the GRS Relay save folder.</li>
+      <li>Open a file on your PC without you, or save a file outside the GoodRelax Scheduler Relay save folder.</li>
       <li>Work while the tab is closed or <span class="menu">Agent API</span> is off. Claude then tells you that no GRS page is connected.</li>
       <li>Connect to two GRS tabs at once. Only the first tab connects.</li>
       <li>Edit read-only task groups, or write while you are dragging or still typing in a field.</li>
@@ -343,82 +346,82 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--line);
 
 <h3>What stays on your PC</h3>
 <ul>
-  <li>GRS Relay runs on your PC and listens only on <code>127.0.0.1</code> (your own computer). Other computers cannot connect to GRS Relay.</li>
-  <li>Your schedule stays in the browser tab. GRS Relay keeps no copy, and writes a file only when Claude saves into the save folder. GRS sends nothing to the internet.</li>
-  <li>Only the tab that GRS Relay served, with the secret key of the current GRS Relay start in the tab address, can connect. Other web pages cannot.</li>
+  <li>GoodRelax Scheduler Relay runs on your PC and listens only on <code>127.0.0.1</code> (your own computer). Other computers cannot connect to GoodRelax Scheduler Relay.</li>
+  <li>Your schedule stays in the browser tab. GoodRelax Scheduler Relay keeps no copy, and writes a file only when Claude saves into the save folder. GRS sends nothing to the internet.</li>
+  <li>Only the tab that GoodRelax Scheduler Relay served, with the secret key of the current GoodRelax Scheduler Relay start in the tab address, can connect. Other web pages cannot.</li>
   <li><b>But what Claude reads becomes part of your chat</b> and goes to the AI service (Claude) like anything you type. Let Claude read only a schedule you would also paste into the chat.</li>
 </ul>
 
-<h2 id="relay-check-en">Check GRS Relay before you install</h2>
-<p>Claude Desktop shows a red warning when you install GRS Relay (step 3). The facts below about GRS Relay and the GRS page come from the source code in the repository, and you can check each fact yourself.</p>
+<h2 id="relay-check-en">Check GoodRelax Scheduler Relay before you install</h2>
+<p>Claude Desktop shows a red warning when you install GoodRelax Scheduler Relay (step 3). The facts below about GoodRelax Scheduler Relay and the GRS page come from the source code in the repository, and you can check each fact yourself.</p>
 
 <h3>The source code is public</h3>
 <ul>
-  <li>The source code of GRS Relay is public on GitHub under the Apache License 2.0. The main part is in <a href="https://github.com/GoodRelax/gr-scheduler/tree/main/src/framework/mcp-relay-server" rel="noreferrer noopener" target="_blank">src/framework/mcp-relay-server</a> in the repository <a href="https://github.com/GoodRelax/gr-scheduler" rel="noreferrer noopener" target="_blank">GoodRelax/gr-scheduler</a>.</li>
-  <li>Each time the download page is published, GitHub Actions builds grs-relay.mcpb from the main branch of the repository. The build steps are in <a href="https://github.com/GoodRelax/gr-scheduler/blob/main/.github/workflows/pages.yml" rel="noreferrer noopener" target="_blank">.github/workflows/pages.yml</a>.</li>
+  <li>The source code of GoodRelax Scheduler Relay is public on GitHub under the Apache License 2.0. The main part is in <a href="https://github.com/GoodRelax/gr-scheduler/tree/main/src/framework/mcp-relay-server" rel="noreferrer noopener" target="_blank">src/framework/mcp-relay-server</a> in the repository <a href="https://github.com/GoodRelax/gr-scheduler" rel="noreferrer noopener" target="_blank">GoodRelax/gr-scheduler</a>.</li>
+  <li>Each time the download page is published, GitHub Actions builds gr-scheduler-relay.mcpb from the main branch of the repository. The build steps are in <a href="https://github.com/GoodRelax/gr-scheduler/blob/main/.github/workflows/pages.yml" rel="noreferrer noopener" target="_blank">.github/workflows/pages.yml</a>.</li>
 </ul>
 
-<h3>What GRS Relay does, sends, and does not send</h3>
+<h3>What GoodRelax Scheduler Relay does, sends, and does not send</h3>
 <ul>
-  <li><b>Starting:</b> Claude Desktop starts GRS Relay as a Node.js program on your PC, and exchanges messages with GRS Relay through standard input and standard output. GRS Relay ends when Claude Desktop closes the standard input.</li>
-  <li><b>Listening:</b> GRS Relay waits for connections only on <code>127.0.0.1</code> (your own PC), on a free port number that changes at each start. GRS Relay serves only the GRS page at the address <code>/</code>, and connects only a GRS page that presents the secret key of the current start.</li>
-  <li><b>Connections out:</b> GRS Relay connects neither to the internet nor to another computer. The Node.js modules that GRS Relay uses are <code>http</code> (the server side only, for the web server inside your PC), <code>fs</code> (files), <code>crypto</code> (the secret key), <code>os</code> and <code>path</code> (folder paths), and <code>child_process</code> (starting the browser).</li>
+  <li><b>Starting:</b> Claude Desktop starts GoodRelax Scheduler Relay as a Node.js program on your PC, and exchanges messages with GoodRelax Scheduler Relay through standard input and standard output. GoodRelax Scheduler Relay ends when Claude Desktop closes the standard input.</li>
+  <li><b>Listening:</b> GoodRelax Scheduler Relay waits for connections only on <code>127.0.0.1</code> (your own PC), on a free port number that changes at each start. GoodRelax Scheduler Relay serves only the GRS page at the address <code>/</code>, and connects only a GRS page that presents the secret key of the current start.</li>
+  <li><b>Connections out:</b> GoodRelax Scheduler Relay connects neither to the internet nor to another computer. The Node.js modules that GoodRelax Scheduler Relay uses are <code>http</code> (the server side only, for the web server inside your PC), <code>fs</code> (files), <code>crypto</code> (the secret key), <code>os</code> and <code>path</code> (folder paths), and <code>child_process</code> (starting the browser).</li>
   <li><b>The GRS page:</b> The Content-Security-Policy of the GRS page limits the connections of the GRS page to the address that the GRS page came from and to <code>127.0.0.1</code>.</li>
-  <li><b>Files:</b> GRS Relay writes files only inside the save folder (<a href="#save-folder">above</a>): the file that Claude saves, the previous version with <code>-auto-bak</code> added to the name, and a temporary <code>.tmp</code> file during the save. GRS Relay makes the save folder when the save folder is missing, and inside the save folder makes the folders that the file name names. GRS Relay refuses a file name that leads out of the save folder. GRS Relay reads the contents of no file on your PC; the GRS page and the schemas are built into GRS Relay.</li>
-  <li><b>Other programs:</b> GRS Relay starts another program only when Claude asks GRS Relay to open the GRS page in your browser. On Windows, <code>rundll32.exe</code> hands the GRS page address to your default browser; on macOS, <code>open</code> does the same.</li>
-  <li><b>What GRS Relay hands to Claude:</b> GRS Relay hands to Claude Desktop the answers that Claude asks for: the schedule contents, search results, the Delay Diagnosis Report, exported schedules, and the full path of each file that GRS Relay saved. The full path holds the user name of your PC (for example <code>C:\Users\&lt;name&gt;\Documents\GRS\plan.json</code>).</li>
-  <li><b>What reaches the AI company:</b> What GRS Relay hands to Claude becomes part of your chat. Claude Desktop sends the schedule contents that Claude read to Anthropic, the company that runs Claude, in the same way as the text you type. Another AI app can also send the schedule contents to the company behind the AI app. Let an AI read only a schedule that you would also paste into the chat. Your Claude plan or contract and your settings decide how long the contents are kept and whether the contents are used to train models. Team and Enterprise contracts differ from personal plans.</li>
+  <li><b>Files:</b> GoodRelax Scheduler Relay writes files only inside the save folder (<a href="#save-folder">above</a>): the file that Claude saves, the previous version with <code>-auto-bak</code> added to the name, and a temporary <code>.tmp</code> file during the save. GoodRelax Scheduler Relay makes the save folder when the save folder is missing, and inside the save folder makes the folders that the file name names. GoodRelax Scheduler Relay refuses a file name that leads out of the save folder. GoodRelax Scheduler Relay reads the contents of no file on your PC; the GRS page and the schemas are built into GoodRelax Scheduler Relay.</li>
+  <li><b>Other programs:</b> GoodRelax Scheduler Relay starts another program only when Claude asks GoodRelax Scheduler Relay to open the GRS page in your browser. On Windows, <code>rundll32.exe</code> hands the GRS page address to your default browser; on macOS, <code>open</code> does the same.</li>
+  <li><b>What GoodRelax Scheduler Relay hands to Claude:</b> GoodRelax Scheduler Relay hands to Claude Desktop the answers that Claude asks for: the schedule contents, search results, the Delay Diagnosis Report, exported schedules, and the full path of each file that GoodRelax Scheduler Relay saved. The full path holds the user name of your PC (for example <code>C:\Users\&lt;name&gt;\Documents\GRS\plan.json</code>).</li>
+  <li><b>What reaches the AI company:</b> What GoodRelax Scheduler Relay hands to Claude becomes part of your chat. Claude Desktop sends the schedule contents that Claude read to Anthropic, the company that runs Claude, in the same way as the text you type. Another AI app can also send the schedule contents to the company behind the AI app. Let an AI read only a schedule that you would also paste into the chat. Your Claude plan or contract and your settings decide how long the contents are kept and whether the contents are used to train models. Team and Enterprise contracts differ from personal plans.</li>
 </ul>
 
-<h3 id="relay-hash-en">Check that grs-relay.mcpb arrived unchanged</h3>
-<p>The download page offers <a href="grs-relay.mcpb.sha256" download="grs-relay.mcpb.sha256">grs-relay.mcpb.sha256</a> in the same place as grs-relay.mcpb. grs-relay.mcpb.sha256 holds the SHA-256 hash of the grs-relay.mcpb from the same build. When the two hashes match, grs-relay.mcpb was neither broken nor changed on the way from the download page to your PC. The hash comes from the download page too, so the hash does not show where grs-relay.mcpb was built.</p>
+<h3 id="relay-hash-en">Check that gr-scheduler-relay.mcpb arrived unchanged</h3>
+<p>The download page offers <a href="gr-scheduler-relay.mcpb.sha256" download="gr-scheduler-relay.mcpb.sha256">gr-scheduler-relay.mcpb.sha256</a> in the same place as gr-scheduler-relay.mcpb. gr-scheduler-relay.mcpb.sha256 holds the SHA-256 hash of the gr-scheduler-relay.mcpb from the same build. When the two hashes match, gr-scheduler-relay.mcpb was neither broken nor changed on the way from the download page to your PC. The hash comes from the download page too, so the hash does not show where gr-scheduler-relay.mcpb was built.</p>
 <ol>
-  <li>Download grs-relay.mcpb.sha256 into the same folder as grs-relay.mcpb (usually the Downloads folder).</li>
+  <li>Download gr-scheduler-relay.mcpb.sha256 into the same folder as gr-scheduler-relay.mcpb (usually the Downloads folder).</li>
   <li>Run the two lines for your PC.
     <ul>
       <li><b>Windows:</b> open PowerShell (type <code>PowerShell</code> in the Start menu), and run:
         <div class="prompt-box"><pre class="prompt" id="hash-win-en">cd $HOME\Downloads
-(Get-FileHash .\grs-relay.mcpb -Algorithm SHA256).Hash -eq (Get-Content .\grs-relay.mcpb.sha256).Split(' ')[0]</pre><button type="button" class="copy" data-copy="hash-win-en" data-done="Copied">Copy</button></div>
+(Get-FileHash .\gr-scheduler-relay.mcpb -Algorithm SHA256).Hash -eq (Get-Content .\gr-scheduler-relay.mcpb.sha256).Split(' ')[0]</pre><button type="button" class="copy" data-copy="hash-win-en" data-done="Copied">Copy</button></div>
         PowerShell shows <code>True</code> when the hashes match, and <code>False</code> when the hashes differ.</li>
       <li><b>macOS:</b> open Terminal, and run:
         <div class="prompt-box"><pre class="prompt" id="hash-mac-en">cd ~/Downloads
-shasum -a 256 -c grs-relay.mcpb.sha256</pre><button type="button" class="copy" data-copy="hash-mac-en" data-done="Copied">Copy</button></div>
-        Terminal shows <code>grs-relay.mcpb: OK</code> when the hashes match, and <code>FAILED</code> when the hashes differ.</li>
+shasum -a 256 -c gr-scheduler-relay.mcpb.sha256</pre><button type="button" class="copy" data-copy="hash-mac-en" data-done="Copied">Copy</button></div>
+        Terminal shows <code>gr-scheduler-relay.mcpb: OK</code> when the hashes match, and <code>FAILED</code> when the hashes differ.</li>
     </ul></li>
 </ol>
-<div class="note">If the result is <code>False</code> or <code>FAILED</code>, do not install grs-relay.mcpb: delete both files, and download both files again. Before you download, delete older copies of the two files from the folder, so that the browser adds no number to the file names (for example <code>grs-relay (1).mcpb</code>).</div>
+<div class="note">If the result is <code>False</code> or <code>FAILED</code>, do not install gr-scheduler-relay.mcpb: delete both files, and download both files again. Before you download, delete older copies of the two files from the folder, so that the browser adds no number to the file names (for example <code>gr-scheduler-relay (1).mcpb</code>).</div>
 
-<h3 id="relay-build-en">Check where grs-relay.mcpb was built</h3>
-<p>Each build of the download page records which GitHub Actions workflow built grs-relay.mcpb from which commit of GoodRelax/gr-scheduler (a build provenance attestation). The check needs the <a href="https://cli.github.com/" rel="noreferrer noopener" target="_blank">GitHub CLI</a> (<code>gh</code>), signed in with <code>gh auth login</code>. In the folder of grs-relay.mcpb, run:</p>
-<div class="prompt-box"><pre class="prompt" id="attest-en">gh attestation verify grs-relay.mcpb --repo GoodRelax/gr-scheduler</pre><button type="button" class="copy" data-copy="attest-en" data-done="Copied">Copy</button></div>
-<p>When GitHub Actions in GoodRelax/gr-scheduler built grs-relay.mcpb, gh reports a successful verification and ends with exit code 0. Otherwise gh reports an error and ends with exit code 1: do not install grs-relay.mcpb then.</p>
+<h3 id="relay-build-en">Check where gr-scheduler-relay.mcpb was built</h3>
+<p>Each build of the download page records which GitHub Actions workflow built gr-scheduler-relay.mcpb from which commit of GoodRelax/gr-scheduler (a build provenance attestation). The check needs the <a href="https://cli.github.com/" rel="noreferrer noopener" target="_blank">GitHub CLI</a> (<code>gh</code>), signed in with <code>gh auth login</code>. In the folder of gr-scheduler-relay.mcpb, run:</p>
+<div class="prompt-box"><pre class="prompt" id="attest-en">gh attestation verify gr-scheduler-relay.mcpb --repo GoodRelax/gr-scheduler</pre><button type="button" class="copy" data-copy="attest-en" data-done="Copied">Copy</button></div>
+<p>When GitHub Actions in GoodRelax/gr-scheduler built gr-scheduler-relay.mcpb, gh reports a successful verification and ends with exit code 0. Otherwise gh reports an error and ends with exit code 1: do not install gr-scheduler-relay.mcpb then.</p>
 
-<h2>Turn off or uninstall GRS Relay</h2>
+<h2>Turn off or uninstall GoodRelax Scheduler Relay</h2>
 <ul>
   <li>To stop for now, click <span class="menu">Agent API</span> again in the GRS tab. What Claude has already read cannot be taken back.</li>
-  <li>To turn GRS Relay off, open <b>GRS Relay</b> in <span class="menu">Settings › Extensions</span> of Claude Desktop and switch <span class="menu">Enabled</span> off. To uninstall GRS Relay, click <span class="menu">Uninstall</span> there.</li>
+  <li>To turn GoodRelax Scheduler Relay off, open <b>GoodRelax Scheduler Relay</b> in <span class="menu">Settings › Extensions</span> of Claude Desktop and switch <span class="menu">Enabled</span> off. To uninstall GoodRelax Scheduler Relay, click <span class="menu">Uninstall</span> there.</li>
 </ul>
 
 <h2>If something does not work</h2>
 <ul>
-  <li id="no-address-en"><b>Claude gives no address, or does not know GRS Relay.</b> Copy the text below and send the text in a new conversation in Claude Code (or Claude (chat)). Claude looks for the cause automatically.
+  <li id="no-address-en"><b>Claude gives no address, or does not know GoodRelax Scheduler Relay.</b> Copy the text below and send the text in a new conversation in Claude Code (or Claude (chat)). Claude looks for the cause automatically.
     <div class="prompt-box"><pre class="prompt" id="prompt-fix-en">[Goal]
 I want you (Claude) to read and edit my schedule in GoodRelax Scheduler (GRS).
 For that, I want to open the GRS page in my browser and connect the page to you.
 Please tell me the address of the page to open.
 
 [Clues]
-- GRS Relay is an MCP server installed as an extension in Claude Desktop.
-  GRS Relay serves the GRS page at an address of the form http://127.0.0.1:&lt;port&gt;/#&lt;key&gt;.
-- The GRS Relay tool readPageUrl answers the address, even while no page is connected.
+- GoodRelax Scheduler Relay is an MCP server installed as an extension in Claude Desktop.
+  GoodRelax Scheduler Relay serves the GRS page at an address of the form http://127.0.0.1:&lt;port&gt;/#&lt;key&gt;.
+- The GoodRelax Scheduler Relay tool readPageUrl answers the address, even while no page is connected.
   readPageUrl returns pageUrl (the whole address) and isPageConnected.
   If isPageConnected is true, a page is already connected and no address is needed.
 - In Claude Code, the tool descriptions may not be loaded at first.
-  Search the tools for "readPageUrl" or "GRS_Relay"
-  (names look like mcp__GRS_Relay__readPageUrl).
-- Claude (chat) and Claude Code run separate GRS Relays, so the two addresses differ.
+  Search the tools for "readPageUrl" or "GoodRelax_Scheduler_Relay"
+  (names look like mcp__GoodRelax_Scheduler_Relay__readPageUrl).
+- Claude (chat) and Claude Code run separate GoodRelax Scheduler Relays, so the two addresses differ.
   All Claude Code conversations share one address; the chat has a different one.
-- If the current conversation has no GRS Relay tool at all, the extension has not reached the current conversation.
+- If the current conversation has no GoodRelax Scheduler Relay tool at all, the extension has not reached the current conversation.
   Possible reasons: the extension is disabled (Settings › Extensions);
   Claude Desktop was not fully quit and started again after installing the extension
   (quit from the notification area icon, and check Task Manager for a Claude left running);
@@ -434,43 +437,43 @@ Please tell me the address of the page to open.
       <li>macOS: choose <span class="menu">Claude › Quit Claude</span> (<kbd>⌘</kbd><kbd>Q</kbd>).</li>
     </ul>
     Then send the text again in a new conversation. If Claude still gives no address, send the text once in Claude (chat), and then send the text again in Claude Code.</li>
-  <li><b>Claude says no GRS page is connected.</b> Look at the <span class="menu">Agent API</span> button in the GRS tab. If the button does not look pressed, the GRS page is not connected: open the address Claude gives you (the whole address, with the part after <code>#</code>) in a new tab, and click the <span class="menu">Agent API</span> button in the new tab. If a dot stays at the top right of the button, see <a href="#not-pressed-en">the item about the dot</a> below. If the button looks pressed, the GRS page is connected to a GRS Relay: check that you opened the GRS tab from the address that you got in the same place where you work with Claude (Claude (chat) or Claude Code).</li>
+  <li><b>Claude says no GRS page is connected.</b> Look at the <span class="menu">Agent API</span> button in the GRS tab. If the button does not look pressed, the GRS page is not connected: open the address Claude gives you (the whole address, with the part after <code>#</code>) in a new tab, and click the <span class="menu">Agent API</span> button in the new tab. If a dot stays at the top right of the button, see <a href="#not-pressed-en">the item about the dot</a> below. If the button looks pressed, the GRS page is connected to a GoodRelax Scheduler Relay: check that you opened the GRS tab from the address that you got in the same place where you work with Claude (Claude (chat) or Claude Code).</li>
   <li><b>The address does not open.</b> Claude Desktop has started again, so the address has changed. Ask Claude for the address again.</li>
-  <li id="not-pressed-en"><b>You clicked the <span class="menu">Agent API</span> button, but the button does not look pressed, and a dot stays at the top right of the button.</b> The dot shows that Agent API is on but the GRS page is not connected to GRS Relay. Try the following:
+  <li id="not-pressed-en"><b>You clicked the <span class="menu">Agent API</span> button, but the button does not look pressed, and a dot stays at the top right of the button.</b> The dot shows that Agent API is on but the GRS page is not connected to GoodRelax Scheduler Relay. Try the following:
     <ul>
       <li>Ask Claude for the address of the GRS page again (step 5), and open the whole address, with the part after <code>#</code>, in a new tab. Then click the <span class="menu">Agent API</span> button in the new tab.</li>
-      <li>In a GRS tab that you did not open from Claude&rsquo;s address (for example, a GRS.html opened from a file on your PC), click the <span class="menu">Agent API</span> button twice (off, then on). The <span class="menu">GRS Relay Connection</span> dialog opens. Paste the whole address from Claude and click <span class="menu">Connect</span>.</li>
-      <li>Check that no other GRS tab is already connected to GRS Relay. GRS Relay connects only one GRS page at a time, whatever the address of the page. In the other tab, click the <span class="menu">Agent API</span> button to turn Agent API off, or close the other tab.</li>
+      <li>In a GRS tab that you did not open from Claude&rsquo;s address (for example, a GRS.html opened from a file on your PC), click the <span class="menu">Agent API</span> button twice (off, then on). The <span class="menu">GoodRelax Scheduler Relay</span> dialog opens. Paste the whole address from Claude and click <span class="menu">Connect</span>.</li>
+      <li>Check that no other GRS tab is already connected to GoodRelax Scheduler Relay. GoodRelax Scheduler Relay connects only one GRS page at a time, whatever the address of the page. In the other tab, click the <span class="menu">Agent API</span> button to turn Agent API off, or close the other tab.</li>
     </ul></li>
 </ul>
 
 <details>
   <summary>Other ways and checks (for advanced users)</summary>
-  <h3>Run GRS Relay with Node.js yourself</h3>
-  <p>GRS Relay may also work with AI apps other than Claude; GoodRelax has not checked other AI apps. For an AI app that starts MCP servers as a command, with Node.js 18 or later installed on your PC: download <a href="grs-relay.mjs" download="grs-relay.mjs">grs-relay.mjs</a> (the same relay as one file) and register the command <code>node</code> with the saved file as the argument, for example:</p>
+  <h3>Run GoodRelax Scheduler Relay with Node.js yourself</h3>
+  <p>GoodRelax Scheduler Relay may also work with AI apps other than Claude; GoodRelax has not checked other AI apps. For an AI app that starts MCP servers as a command, with Node.js 18 or later installed on your PC: download <a href="gr-scheduler-relay.mjs" download="gr-scheduler-relay.mjs">gr-scheduler-relay.mjs</a> (the same relay as one file) and register the command <code>node</code> with the saved file as the argument, for example:</p>
   <pre>{
   "mcpServers": {
-    "grs-relay": { "command": "node", "args": ["FOLDER/grs-relay.mjs"] }
+    "gr-scheduler-relay": { "command": "node", "args": ["FOLDER/gr-scheduler-relay.mjs"] }
   }
 }</pre>
-  <p>Replace <code>FOLDER</code> with the folder where you saved the file. GRS Relay also writes the address to open to the GRS Relay error output.</p>
-  <h3>Use GRS Relay from Claude Code on the command line</h3>
-  <p>With Node.js 18 or later, save grs-relay.mjs as above and run, in a terminal:</p>
-  <pre>claude mcp add --transport stdio grs-relay -- node FOLDER/grs-relay.mjs</pre>
-  <p>Replace <code>FOLDER</code> with the folder where you saved the file, then check with <code>/mcp</code> in Claude Code that grs-relay is connected. From step 5 on, ask Claude Code on the command line instead of Claude (chat).</p>
+  <p>Replace <code>FOLDER</code> with the folder where you saved the file. GoodRelax Scheduler Relay also writes the address to open to the GoodRelax Scheduler Relay error output.</p>
+  <h3>Use GoodRelax Scheduler Relay from Claude Code on the command line</h3>
+  <p>With Node.js 18 or later, save gr-scheduler-relay.mjs as above and run, in a terminal:</p>
+  <pre>claude mcp add --transport stdio gr-scheduler-relay -- node FOLDER/gr-scheduler-relay.mjs</pre>
+  <p>Replace <code>FOLDER</code> with the folder where you saved the file, then check with <code>/mcp</code> in Claude Code that gr-scheduler-relay is connected. From step 5 on, ask Claude Code on the command line instead of Claude (chat).</p>
   <h3>Check the download</h3>
-  <p><a href="grs-relay.mcpb.sha256" download="grs-relay.mcpb.sha256">grs-relay.mcpb.sha256</a> holds the SHA-256 of grs-relay.mcpb. The bundle is not signed; the build records which source the bundle was made from (a build provenance attestation). The steps of the checks are in <a href="#relay-hash-en">Check that grs-relay.mcpb arrived unchanged</a> and <a href="#relay-build-en">Check where grs-relay.mcpb was built</a>.</p>
+  <p><a href="gr-scheduler-relay.mcpb.sha256" download="gr-scheduler-relay.mcpb.sha256">gr-scheduler-relay.mcpb.sha256</a> holds the SHA-256 of gr-scheduler-relay.mcpb. The bundle is not signed; the build records which source the bundle was made from (a build provenance attestation). The steps of the checks are in <a href="#relay-hash-en">Check that gr-scheduler-relay.mcpb arrived unchanged</a> and <a href="#relay-build-en">Check where gr-scheduler-relay.mcpb was built</a>.</p>
 </details>
 
-<h2>Read and edit a schedule without opening the page (GRS CLI)</h2>
-<p>GRS CLI is a command-line program that reads, checks and edits a GRS JSON file without opening the GRS page. Use GRS CLI to update a schedule from an AI app or a script.</p>
-<p>GRS CLI needs Node.js 20.19 or later on the 20.x line, or Node.js 22.12 or later.</p>
-<p><a class="get" href="grs-cli.mjs" download="grs-cli.mjs"><svg aria-hidden="true"><use href="#ic-download"/></svg>Download grs-cli.mjs</a></p>
-<p><code>node grs-cli.mjs --help</code> shows how to use GRS CLI.</p>
-<p>Use <a href="grs-cli.mjs.sha256" download="grs-cli.mjs.sha256">grs-cli.mjs.sha256</a> to check that grs-cli.mjs arrived unchanged. The steps are the same as for <a href="#relay-hash-en">grs-relay.mcpb</a>.</p>
-<p>Before GRS CLI edits a file, GRS CLI keeps the original file in the same folder (for example <code>plan-auto-bak.json</code>). GRS CLI keeps only one such backup, and the next edit replaces the backup.</p>
-<p>GRS CLI also keeps dated backups in the same folder (for example <code>plan-auto-bak-20261230-235100.json</code>). GRS CLI makes a dated backup at the first edit, and when 15 minutes or more have passed since the last dated backup. GRS CLI keeps dated backups for 30 days and deletes older dated backups at the next edit. The 10 newest dated backups stay after 30 days.</p>
-<p>In Claude Code and Cowork, one plugin installs both GRS Relay and GRS CLI.</p>
+<h2>Read and edit a schedule without opening the page (GoodRelax Scheduler Command Line Interface)</h2>
+<p>GoodRelax Scheduler Command Line Interface is a command-line program that reads, checks and edits a GRS JSON file without opening the GRS page. Use GoodRelax Scheduler Command Line Interface to update a schedule from an AI app or a script.</p>
+<p>GoodRelax Scheduler Command Line Interface needs Node.js 20.19 or later on the 20.x line, or Node.js 22.12 or later.</p>
+<p><a class="get" href="gr-scheduler-cli.mjs" download="gr-scheduler-cli.mjs"><svg aria-hidden="true"><use href="#ic-download"/></svg>Download gr-scheduler-cli.mjs</a></p>
+<p><code>node gr-scheduler-cli.mjs --help</code> shows how to use GoodRelax Scheduler Command Line Interface.</p>
+<p>Use <a href="gr-scheduler-cli.mjs.sha256" download="gr-scheduler-cli.mjs.sha256">gr-scheduler-cli.mjs.sha256</a> to check that gr-scheduler-cli.mjs arrived unchanged. The steps are the same as for <a href="#relay-hash-en">gr-scheduler-relay.mcpb</a>.</p>
+<p>Before GoodRelax Scheduler Command Line Interface edits a file, GoodRelax Scheduler Command Line Interface keeps the original file in the same folder (for example <code>plan-auto-bak.json</code>). GoodRelax Scheduler Command Line Interface keeps only one such backup, and the next edit replaces the backup.</p>
+<p>GoodRelax Scheduler Command Line Interface also keeps dated backups in the same folder (for example <code>plan-auto-bak-20261230-235100.json</code>). GoodRelax Scheduler Command Line Interface makes a dated backup at the first edit, and when 15 minutes or more have passed since the last dated backup. GoodRelax Scheduler Command Line Interface keeps dated backups for 30 days and deletes older dated backups at the next edit. The 10 newest dated backups stay after 30 days.</p>
+<p>In Claude Code and Cowork, one plugin installs both GoodRelax Scheduler Relay and GoodRelax Scheduler Command Line Interface.</p>
 
 <footer class="small">The download page holds every step of the setup. You do not need another manual.</footer>
 </div>
@@ -495,7 +498,7 @@ Please tell me the address of the page to open.
 
 <h2 id="ai-ja">Claude から GRS を使う</h2>
 <div class="note"><b>Claude のデスクトップアプリの Claude（チャット）か Claude Code で使います。</b></div>
-<p>GRS Relay をインストールすると、PC 上の Claude が、GRS で開いているスケジュールを読んだり修正したりできます —— たとえば「遅れているタスクはどれ？」「レビューを 1 週間後ろへ動かして」。GRS はいつもどおり使えて、Claude は同じ画面上で作業します。必要な情報は、すべてこのページにあります。</p>
+<p>GoodRelax Scheduler Relay をインストールすると、PC 上の Claude が、GRS で開いているスケジュールを読んだり修正したりできます —— たとえば「遅れているタスクはどれ？」「レビューを 1 週間後ろへ動かして」。GRS はいつもどおり使えて、Claude は同じ画面上で作業します。必要な情報は、すべてこのページにあります。</p>
 
 <div class="card">
   <h3>必要なもの</h3>
@@ -503,49 +506,52 @@ Please tell me the address of the page to open.
     <li><b>Claude のデスクトップアプリ（Claude Desktop）</b> —— Windows または macOS 用で、サインイン済みのもの。ブラウザーで開く claude.ai ではありません。まだお持ちでなければ <a href="https://claude.com/download" rel="noreferrer noopener" target="_blank">claude.com/download</a> からダウンロードしてください。</li>
     <li>Chromium 系のブラウザー（Google Chrome または Microsoft Edge）。</li>
   </ul>
-  <p>Node.js も、ほかのソフトも、インストールは<b>不要</b>です。中継（GRS Relay）は Claude Desktop が自動で動かします。</p>
-  <p><a class="get" href="grs-relay.mcpb" download="grs-relay.mcpb"><svg aria-hidden="true"><use href="#ic-download"/></svg>grs-relay.mcpb をダウンロード</a></p>
+  <p>Node.js も、ほかのソフトも、インストールは<b>不要</b>です。中継（GoodRelax Scheduler Relay）は Claude Desktop が自動で動かします。</p>
+  <p><a class="get" href="gr-scheduler-relay.mcpb" download="gr-scheduler-relay.mcpb"><svg aria-hidden="true"><use href="#ic-download"/></svg>gr-scheduler-relay.mcpb をダウンロード</a></p>
   <p class="small">バージョン <span data-relay-version>（ページの公開のときに書かれます）</span>、ビルド <span data-built-at>（ページの公開のときに書かれます）</span>（UTC）。Claude Desktop の <span class="menu">設定 › 拡張機能</span> にも同じバージョンが出ます。</p>
-  <p class="small">GRS Relay: Claude Desktop からブラウザーの GRS のページへ届くようにする、小さな MCP サーバーです。上の GRS.html と同じ GRS を内蔵しています。</p>
+  <p class="small">GoodRelax Scheduler Relay: Claude Desktop からブラウザーの GRS のページへ届くようにする、小さな MCP サーバーです。上の GRS.html と同じ GRS を内蔵しています。</p>
 </div>
+
+<!-- Spec: IMPS-2351 -->
+<div class="note" id="former-extension-ja"><b>前の版の拡張機能「GRS Relay」を使っている人は、</b>先に Claude Desktop の <span class="menu">設定 › 拡張機能</span> で「GRS Relay」をアンインストールしてください。次に、下の手順で「GoodRelax Scheduler Relay」をインストールし、保存先のフォルダ（<span class="menu">Save folder</span>）と、上書きの前に確認するかどうか（<span class="menu">Confirm before overwrite</span>）を選び直してください。</div><!-- CR-952 former name -->
 
 <h3>手順</h3>
 <ol class="steps">
-  <li>上のボタンで <b>grs-relay.mcpb をダウンロード</b>します。</li>
-  <li><b>Claude Desktop にインストールします。</b>Claude Desktop で <span class="menu">設定 › 拡張機能</span> を開き、「<span class="menu">.MCPBまたは.DXTファイルをここにドラッグしてインストールしてください</span>」と書かれた所へ、<code>grs-relay.mcpb</code> をドラッグ &amp; ドロップしてください。</li>
-  <li><b>GRS Relay</b> の画面が開くので、右上の <span class="menu">インストール</span> をクリックしてください。「GRS Relayをインストールしますか？」と聞かれたら、もう一度 <span class="menu">インストール</span> をクリックします。
+  <li>上のボタンで <b>gr-scheduler-relay.mcpb をダウンロード</b>します。</li>
+  <li><b>Claude Desktop にインストールします。</b>Claude Desktop で <span class="menu">設定 › 拡張機能</span> を開き、「<span class="menu">.MCPBまたは.DXTファイルをここにドラッグしてインストールしてください</span>」と書かれた所へ、<code>gr-scheduler-relay.mcpb</code> をドラッグ &amp; ドロップしてください。</li>
+  <li><b>GoodRelax Scheduler Relay</b> の画面が開くので、右上の <span class="menu">インストール</span> をクリックしてください。「GoodRelax Scheduler Relayをインストールしますか？」と聞かれたら、もう一度 <span class="menu">インストール</span> をクリックします。
     <div class="note">チャットの入力欄へドラッグ &amp; ドロップしないでください。メッセージに添付されるだけで、インストールされません。ファイルをダブルクリックしてもインストールされません。</div>
-    <div class="note">GRS Relay の画面には「インストールすると、この拡張機能にコンピュータ上のすべてのデータへのアクセス権が付与されます。…」という赤い警告が出ます。Claude Desktop の拡張機能のディレクトリに載っていない拡張機能には、必ず同じ赤い警告が出ます。GRS Relay の配布元はこのページです。GRS Relay は、GRS のページを <code>127.0.0.1</code> で提供し、Claude からの呼び出しを GRS のページへ中継します。書き込むのは、Claude に保存させたファイルを、あなたが決めた保存先のフォルダ（下）へ書くときだけです。GRS Relay がすること、grs-relay.mcpb が壊れずに届いたかを確かめる方法、grs-relay.mcpb をビルドした所を確かめる方法は、<a href="#relay-check-ja">インストールの前に GRS Relay を確かめる</a> にあります。</div>
+    <div class="note">GoodRelax Scheduler Relay の画面には「インストールすると、この拡張機能にコンピュータ上のすべてのデータへのアクセス権が付与されます。…」という赤い警告が出ます。Claude Desktop の拡張機能のディレクトリに載っていない拡張機能には、必ず同じ赤い警告が出ます。GoodRelax Scheduler Relay の配布元はこのページです。GoodRelax Scheduler Relay は、GRS のページを <code>127.0.0.1</code> で提供し、Claude からの呼び出しを GRS のページへ中継します。書き込むのは、Claude に保存させたファイルを、あなたが決めた保存先のフォルダ（下）へ書くときだけです。GoodRelax Scheduler Relay がすること、gr-scheduler-relay.mcpb が壊れずに届いたかを確かめる方法、gr-scheduler-relay.mcpb をビルドした所を確かめる方法は、<a href="#relay-check-ja">インストールの前に GoodRelax Scheduler Relay を確かめる</a> にあります。</div>
   </li>
-  <li><b>有効になっているか確認します。</b><span class="menu">設定 › 拡張機能</span> の「コンピューターにインストール済み」で <b>GRS Relay</b> の <span class="menu">設定</span> をクリックし、<span class="menu">有効</span> のスイッチがオンなら大丈夫です。</li>
+  <li><b>有効になっているか確認します。</b><span class="menu">設定 › 拡張機能</span> の「コンピューターにインストール済み」で <b>GoodRelax Scheduler Relay</b> の <span class="menu">設定</span> をクリックし、<span class="menu">有効</span> のスイッチがオンなら大丈夫です。</li>
   <li><b>GRS のページのアドレスを Claude に尋ねます。</b>Claude Desktop の <span class="menu">Claude Code</span>（または <span class="menu">Claude（チャット）</span>）で新しい会話を始め、次の文をそのまま送ってください。
-    <div class="prompt-box"><pre class="prompt" id="prompt-ask-ja">GRS Relay の MCP ツール readPageUrl を呼び、返ってきた pageUrl を # 以降まで一字も変えずに示せ。</pre><button type="button" class="copy" data-copy="prompt-ask-ja" data-done="コピーしました">コピー</button></div>
-    GRS Relay のツールを使ってよいかを Claude が尋ねたら、許可してください。Claude は <code>http://127.0.0.1:</code> で始まり、<code>#</code> の後ろに長い文字列が続くアドレスを答えます。答えないときは、下の <a href="#no-address-ja">Claude がアドレスを答えない</a> を見てください。
+    <div class="prompt-box"><pre class="prompt" id="prompt-ask-ja">GoodRelax Scheduler Relay の MCP ツール readPageUrl を呼び、返ってきた pageUrl を # 以降まで一字も変えずに示せ。</pre><button type="button" class="copy" data-copy="prompt-ask-ja" data-done="コピーしました">コピー</button></div>
+    GoodRelax Scheduler Relay のツールを使ってよいかを Claude が尋ねたら、許可してください。Claude は <code>http://127.0.0.1:</code> で始まり、<code>#</code> の後ろに長い文字列が続くアドレスを答えます。答えないときは、下の <a href="#no-address-ja">Claude がアドレスを答えない</a> を見てください。
     <div class="note">アドレスは Claude（チャット）と Claude Code で別々です。Claude と作業する所で尋ねたアドレスを開いてください。</div></li>
   <li><b>Claude が答えたアドレスをブラウザーで開きます。</b><code>#</code> の後ろまで含めて、アドレスを<b>まるごと</b>コピーし、新しいタブで開いてください。GRS が開きます。</li>
   <li><b>アドレスから開いたタブでスケジュールを開きます。</b>ヘッダーの <span class="menu">開く</span> ボタン <svg class="ic" aria-hidden="true"><use href="#ic-open"/></svg> を使います。表示されている見本で試すこともできます。
-    <div class="note">Claude と作業するときは、アドレスから開いたタブを使ってください。PC のファイルから開いた GRS.html で Claude と作業するときは、<span class="menu">Agent API</span> ボタンをクリックし、開いた <span class="menu">GRS Relay 接続ダイアログ</span> に Claude が答えたアドレスをまるごと貼って、<span class="menu">接続する</span> をクリックしてください。ボタンの右上に点が既に出ているときは、Agent API が既にオンです。ボタンを 2 回クリックすると（オフにしてからオンにする）、ダイアログが開きます。</div>
+    <div class="note">Claude と作業するときは、アドレスから開いたタブを使ってください。PC のファイルから開いた GRS.html で Claude と作業するときは、<span class="menu">Agent API</span> ボタンをクリックし、開いた「<span class="menu">GoodRelax Scheduler Relay</span>」ダイアログに Claude が答えたアドレスをまるごと貼って、<span class="menu">接続する</span> をクリックしてください。ボタンの右上に点が既に出ているときは、Agent API が既にオンです。ボタンを 2 回クリックすると（オフにしてからオンにする）、ダイアログが開きます。</div>
   </li>
   <li>ヘッダーの <b><span class="menu">Agent API</span> ボタン</b> <svg class="ic" aria-hidden="true"><use href="#ic-agent"/></svg> を押します。押された見た目になれば Claude と GRS の接続は完了です。</li>
   <li><b>Claude に頼みたいことを伝えます。</b>たとえば:
     <span class="say">GRS で開いているスケジュールを読んで、遅れているタスクを挙げて。</span>
     Claude が加えた変更は、すぐ画面に出ます。自分の編集と同じように元に戻せます。</li>
-  <li><b>いつもどおり保存します。</b>アドレスから開いたタブの <span class="menu">別名で保存</span> <svg class="ic" aria-hidden="true"><use href="#ic-save"/></svg> を使ってください。<span class="say">plan.json で保存して。</span> のように Claude に保存を頼むこともできます。Claude は GRS Relay の保存先のフォルダへ保存し、ファイルの場所を答えます。</li>
+  <li><b>いつもどおり保存します。</b>アドレスから開いたタブの <span class="menu">別名で保存</span> <svg class="ic" aria-hidden="true"><use href="#ic-save"/></svg> を使ってください。<span class="say">plan.json で保存して。</span> のように Claude に保存を頼むこともできます。Claude は GoodRelax Scheduler Relay の保存先のフォルダへ保存し、ファイルの場所を答えます。</li>
 </ol>
 
 <div class="card" id="save-folder-ja">
   <h3>Claude が保存する場所と、保存先のフォルダの変え方</h3>
-  <p>既定では、ドキュメントの下の <code>GRS</code> フォルダに保存します。変えるには、Claude Desktop で <span class="menu">設定 › 拡張機能</span> を開き、<b>GRS Relay</b> の行の <span class="menu">設定</span> ボタンをクリックし、<span class="menu">Save folder</span> の欄（既定は <code>${DOCUMENTS}/GRS</code>）で <span class="menu">参照</span> をクリックしてフォルダを選び、<span class="menu">保存</span> をクリックします。</p>
+  <p>既定では、ドキュメントの下の <code>GRS</code> フォルダに保存します。変えるには、Claude Desktop で <span class="menu">設定 › 拡張機能</span> を開き、<b>GoodRelax Scheduler Relay</b> の行の <span class="menu">設定</span> ボタンをクリックし、<span class="menu">Save folder</span> の欄（既定は <code>${DOCUMENTS}/GRS</code>）で <span class="menu">参照</span> をクリックしてフォルダを選び、<span class="menu">保存</span> をクリックします。</p>
   <div class="note"><b>ドキュメントフォルダを OneDrive へ移している PC では、</b>既定は <code>C:\Users\&lt;name&gt;\Documents\GRS</code> です。この既定のフォルダは、エクスプローラーの「ドキュメント」（<code>C:\Users\&lt;name&gt;\OneDrive\Documents</code>）<b>ではありません</b>。別の場所に置きたいときは、<span class="menu">参照</span> でフォルダを選んでください。</div>
   <p><span class="menu">Confirm before overwrite</span>（上書きの前に確認する。既定はオン）は、Claude に保存を頼んだとき、保存先のフォルダに同じ名前のファイルが既にある場合の動きを決めます。</p>
   <ul>
-    <li><b>オン:</b> GRS Relay はいったん置き換えを断り、Claude が「置き換えてよいか」をあなたに尋ねます。あなたが許したときだけ置き換えます。</li>
+    <li><b>オン:</b> GoodRelax Scheduler Relay はいったん置き換えを断り、Claude が「置き換えてよいか」をあなたに尋ねます。あなたが許したときだけ置き換えます。</li>
     <li><b>オフ:</b> 尋ねずに置き換えます。</li>
   </ul>
-  <p>どちらでも、置き換える前のファイルは、同じフォルダに、名前に <code>-auto-bak</code> を付けて（例: <code>plan-auto-bak.json</code>）残ります。GRS Relay が残すバックアップは、ファイルごとに 1 つだけで、次の置き換えで新しい物に替わります。</p>
+  <p>どちらでも、置き換える前のファイルは、同じフォルダに、名前に <code>-auto-bak</code> を付けて（例: <code>plan-auto-bak.json</code>）残ります。GoodRelax Scheduler Relay が残すバックアップは、ファイルごとに 1 つだけで、次の置き換えで新しい物に替わります。</p>
 </div>
 
-<div class="note"><b>Claude Desktop が GRS Relay を再起動するたびに（アプリを再起動したときなど）、アドレスが変わり、タブとの接続が切れます。</b>もう一度 Claude にアドレスを尋ね（手順 5）、アドレスを開き、ファイルを開き、<span class="menu">Agent API</span> をもう一度クリックしてください（手順 6〜8）。Claude Desktop を終える前に、作業を保存してください。</div>
+<div class="note"><b>Claude Desktop が GoodRelax Scheduler Relay を再起動するたびに（アプリを再起動したときなど）、アドレスが変わり、タブとの接続が切れます。</b>もう一度 Claude にアドレスを尋ね（手順 5）、アドレスを開き、ファイルを開き、<span class="menu">Agent API</span> をもう一度クリックしてください（手順 6〜8）。Claude Desktop を終える前に、作業を保存してください。</div>
 
 <h2>Claude にできること・できないこと</h2>
 <div class="two">
@@ -556,14 +562,14 @@ Please tell me the address of the page to open.
       <li>スケジュールを直す。どの変更も自分の編集と同じ検査を通り、すぐ画面に出て、元に戻せます。</li>
       <li>別の文書の中身をインポートする。スケジュールを GRS JSON・MS Project の XML・画像・単体 HTML ファイルとして受け取る。</li>
       <li>タスクを表示したり、指したタスクへ移動したりする。あなたの編集を待つ。</li>
-      <li>あなたに頼まれたとき、スケジュールを GRS Relay の保存先のフォルダへ保存する（上を参照）。</li>
+      <li>あなたに頼まれたとき、スケジュールを GoodRelax Scheduler Relay の保存先のフォルダへ保存する（上を参照）。</li>
       <li>ファイルを開くよう、あなたに頼む。ファイルはあなたが自分のファイルの窓で選び、開き方は GRS があなたに尋ねる。</li>
     </ul>
   </div>
   <div class="card">
     <h3>できないこと</h3>
     <ul>
-      <li>あなたの操作なしに PC のファイルを開く。GRS Relay の保存先のフォルダの外へ保存する。</li>
+      <li>あなたの操作なしに PC のファイルを開く。GoodRelax Scheduler Relay の保存先のフォルダの外へ保存する。</li>
       <li>タブが閉じているとき、<span class="menu">Agent API</span> がオフのときに作業する。タブが閉じているときと Agent API がオフのときは、Claude は GRS のページが接続されていないと答えます。</li>
       <li>2 つの GRS のタブに同時に接続する。接続できるのは最初の 1 つだけです。</li>
       <li>読み取り専用のタスクグループを直す。あなたがドラッグしている間や、欄に入力している途中に書き込む。</li>
@@ -574,82 +580,82 @@ Please tell me the address of the page to open.
 
 <h3>PC の外へ出ないもの</h3>
 <ul>
-  <li>GRS Relay はあなたの PC で動き、<code>127.0.0.1</code>（あなたのコンピューター）でだけ待ち受けます。ほかのコンピューターからは接続できません。</li>
-  <li>スケジュールはブラウザーのタブの中にあります。GRS Relay はコピーを持たず、Claude が保存先のフォルダへ保存するときだけファイルを書きます。GRS はインターネットへ何も送りません。</li>
-  <li>接続できるのは、GRS Relay が提供したタブのうち、GRS Relay の起動ごとの秘密の鍵をアドレスに含むタブだけです。ほかの Web ページからは接続できません。</li>
+  <li>GoodRelax Scheduler Relay はあなたの PC で動き、<code>127.0.0.1</code>（あなたのコンピューター）でだけ待ち受けます。ほかのコンピューターからは接続できません。</li>
+  <li>スケジュールはブラウザーのタブの中にあります。GoodRelax Scheduler Relay はコピーを持たず、Claude が保存先のフォルダへ保存するときだけファイルを書きます。GRS はインターネットへ何も送りません。</li>
+  <li>接続できるのは、GoodRelax Scheduler Relay が提供したタブのうち、GoodRelax Scheduler Relay の起動ごとの秘密の鍵をアドレスに含むタブだけです。ほかの Web ページからは接続できません。</li>
   <li><b>ただし、Claude が読んだ内容はチャットの一部になり</b>、あなたが打った文と同じように AI のサービス（Claude）へ送られます。チャットに貼ってもよいスケジュールだけを Claude に読ませてください。</li>
 </ul>
 
-<h2 id="relay-check-ja">インストールの前に GRS Relay を確かめる</h2>
-<p>GRS Relay をインストールするとき、Claude Desktop は赤い警告を出します（手順 3）。下の GRS Relay と GRS のページの事実は、リポジトリのソースコードから書いたもので、あなた自身で確かめられます。</p>
+<h2 id="relay-check-ja">インストールの前に GoodRelax Scheduler Relay を確かめる</h2>
+<p>GoodRelax Scheduler Relay をインストールするとき、Claude Desktop は赤い警告を出します（手順 3）。下の GoodRelax Scheduler Relay と GRS のページの事実は、リポジトリのソースコードから書いたもので、あなた自身で確かめられます。</p>
 
 <h3>ソースコードは公開されています</h3>
 <ul>
-  <li>GRS Relay のソースコードは、Apache License 2.0 で GitHub に公開されています。中心の部分は、リポジトリ <a href="https://github.com/GoodRelax/gr-scheduler" rel="noreferrer noopener" target="_blank">GoodRelax/gr-scheduler</a> の <a href="https://github.com/GoodRelax/gr-scheduler/tree/main/src/framework/mcp-relay-server" rel="noreferrer noopener" target="_blank">src/framework/mcp-relay-server</a> にあります。</li>
-  <li>ダウンロードページを公開するたびに、GitHub Actions がリポジトリの main ブランチから grs-relay.mcpb をビルドします。ビルドの手順は <a href="https://github.com/GoodRelax/gr-scheduler/blob/main/.github/workflows/pages.yml" rel="noreferrer noopener" target="_blank">.github/workflows/pages.yml</a> に書かれています。</li>
+  <li>GoodRelax Scheduler Relay のソースコードは、Apache License 2.0 で GitHub に公開されています。中心の部分は、リポジトリ <a href="https://github.com/GoodRelax/gr-scheduler" rel="noreferrer noopener" target="_blank">GoodRelax/gr-scheduler</a> の <a href="https://github.com/GoodRelax/gr-scheduler/tree/main/src/framework/mcp-relay-server" rel="noreferrer noopener" target="_blank">src/framework/mcp-relay-server</a> にあります。</li>
+  <li>ダウンロードページを公開するたびに、GitHub Actions がリポジトリの main ブランチから gr-scheduler-relay.mcpb をビルドします。ビルドの手順は <a href="https://github.com/GoodRelax/gr-scheduler/blob/main/.github/workflows/pages.yml" rel="noreferrer noopener" target="_blank">.github/workflows/pages.yml</a> に書かれています。</li>
 </ul>
 
-<h3>GRS Relay がすること・送るもの・送らないもの</h3>
+<h3>GoodRelax Scheduler Relay がすること・送るもの・送らないもの</h3>
 <ul>
-  <li><b>起動:</b> Claude Desktop が、GRS Relay をあなたの PC の Node.js のプログラムとして起動し、標準入力と標準出力で GRS Relay とやり取りします。Claude Desktop が標準入力を閉じると、GRS Relay は終了します。</li>
-  <li><b>待ち受け:</b> GRS Relay は <code>127.0.0.1</code>（あなたの PC）でだけ接続を待ち受けます。ポート番号は空いている番号で、起動のたびに変わります。GRS Relay が出すのはアドレス <code>/</code> の GRS のページだけで、GRS Relay が接続するのは、起動ごとの秘密の鍵を示した GRS のページだけです。</li>
-  <li><b>外への接続:</b> GRS Relay は、インターネットにも、ほかのコンピューターにも接続しません。GRS Relay が使う Node.js のモジュールは、<code>http</code>（サーバーの側だけ。PC の中の Web サーバーに使う）・<code>fs</code>（ファイル）・<code>crypto</code>（秘密の鍵）・<code>os</code> と <code>path</code>（フォルダのパス）・<code>child_process</code>（ブラウザーの起動）だけです。</li>
+  <li><b>起動:</b> Claude Desktop が、GoodRelax Scheduler Relay をあなたの PC の Node.js のプログラムとして起動し、標準入力と標準出力で GoodRelax Scheduler Relay とやり取りします。Claude Desktop が標準入力を閉じると、GoodRelax Scheduler Relay は終了します。</li>
+  <li><b>待ち受け:</b> GoodRelax Scheduler Relay は <code>127.0.0.1</code>（あなたの PC）でだけ接続を待ち受けます。ポート番号は空いている番号で、起動のたびに変わります。GoodRelax Scheduler Relay が出すのはアドレス <code>/</code> の GRS のページだけで、GoodRelax Scheduler Relay が接続するのは、起動ごとの秘密の鍵を示した GRS のページだけです。</li>
+  <li><b>外への接続:</b> GoodRelax Scheduler Relay は、インターネットにも、ほかのコンピューターにも接続しません。GoodRelax Scheduler Relay が使う Node.js のモジュールは、<code>http</code>（サーバーの側だけ。PC の中の Web サーバーに使う）・<code>fs</code>（ファイル）・<code>crypto</code>（秘密の鍵）・<code>os</code> と <code>path</code>（フォルダのパス）・<code>child_process</code>（ブラウザーの起動）だけです。</li>
   <li><b>GRS のページ:</b> GRS のページの Content-Security-Policy は、GRS のページが接続できる先を、GRS のページを出したアドレスと <code>127.0.0.1</code> だけに限ります。</li>
-  <li><b>ファイル:</b> GRS Relay がファイルを書くのは、保存先のフォルダ（<a href="#save-folder-ja">上</a>）の中だけです。GRS Relay が書くのは、Claude が保存するファイル、置き換える前のファイル（名前に <code>-auto-bak</code> が付く）、保存の途中の一時ファイル（<code>.tmp</code>）です。保存先のフォルダが無いときは、GRS Relay が保存先のフォルダを作ります。GRS Relay は、保存先のフォルダの中に、ファイル名が示すフォルダも作ります。保存先のフォルダの外へ出るファイル名を、GRS Relay は断ります。GRS Relay は PC のファイルの中身を読みません。GRS のページとスキーマは GRS Relay の中に入っています。</li>
-  <li><b>ほかのプログラム:</b> GRS Relay がほかのプログラムを起動するのは、GRS のページをブラウザーで開くよう Claude が頼んだときだけです。Windows では <code>rundll32.exe</code>、macOS では <code>open</code> が、GRS のページのアドレスを既定のブラウザーへ渡します。</li>
-  <li><b>GRS Relay が Claude へ渡すもの:</b> GRS Relay は、Claude が頼んだ答え（スケジュールの中身・検索の結果・遅延診断のレポート・エクスポートしたスケジュール・GRS Relay が保存したファイルのフルパス）を Claude Desktop へ渡します。フルパスには PC のユーザー名が入ります（例: <code>C:\Users\&lt;name&gt;\Documents\GRS\plan.json</code>）。</li>
-  <li><b>AI の会社へ届くもの:</b> GRS Relay が Claude へ渡した中身は、チャットの一部になります。Claude Desktop は、Claude が読んだスケジュールの中身を、あなたが打った文と同じように、Claude を運営する会社の Anthropic へ送ります。ほかの AI アプリも、スケジュールの中身を AI アプリの会社へ送ることがあります。チャットに貼ってもよいスケジュールだけを AI に読ませてください。中身を保存する期間と、モデルの学習に使うかどうかは、あなたの Claude の契約と設定で決まります。Team や Enterprise の契約と個人のプランでは、扱いが違います。</li>
+  <li><b>ファイル:</b> GoodRelax Scheduler Relay がファイルを書くのは、保存先のフォルダ（<a href="#save-folder-ja">上</a>）の中だけです。GoodRelax Scheduler Relay が書くのは、Claude が保存するファイル、置き換える前のファイル（名前に <code>-auto-bak</code> が付く）、保存の途中の一時ファイル（<code>.tmp</code>）です。保存先のフォルダが無いときは、GoodRelax Scheduler Relay が保存先のフォルダを作ります。GoodRelax Scheduler Relay は、保存先のフォルダの中に、ファイル名が示すフォルダも作ります。保存先のフォルダの外へ出るファイル名を、GoodRelax Scheduler Relay は断ります。GoodRelax Scheduler Relay は PC のファイルの中身を読みません。GRS のページとスキーマは GoodRelax Scheduler Relay の中に入っています。</li>
+  <li><b>ほかのプログラム:</b> GoodRelax Scheduler Relay がほかのプログラムを起動するのは、GRS のページをブラウザーで開くよう Claude が頼んだときだけです。Windows では <code>rundll32.exe</code>、macOS では <code>open</code> が、GRS のページのアドレスを既定のブラウザーへ渡します。</li>
+  <li><b>GoodRelax Scheduler Relay が Claude へ渡すもの:</b> GoodRelax Scheduler Relay は、Claude が頼んだ答え（スケジュールの中身・検索の結果・遅延診断のレポート・エクスポートしたスケジュール・GoodRelax Scheduler Relay が保存したファイルのフルパス）を Claude Desktop へ渡します。フルパスには PC のユーザー名が入ります（例: <code>C:\Users\&lt;name&gt;\Documents\GRS\plan.json</code>）。</li>
+  <li><b>AI の会社へ届くもの:</b> GoodRelax Scheduler Relay が Claude へ渡した中身は、チャットの一部になります。Claude Desktop は、Claude が読んだスケジュールの中身を、あなたが打った文と同じように、Claude を運営する会社の Anthropic へ送ります。ほかの AI アプリも、スケジュールの中身を AI アプリの会社へ送ることがあります。チャットに貼ってもよいスケジュールだけを AI に読ませてください。中身を保存する期間と、モデルの学習に使うかどうかは、あなたの Claude の契約と設定で決まります。Team や Enterprise の契約と個人のプランでは、扱いが違います。</li>
 </ul>
 
-<h3 id="relay-hash-ja">grs-relay.mcpb が壊れずに届いたか確かめる</h3>
-<p>ダウンロードページには、grs-relay.mcpb と同じ場所に <a href="grs-relay.mcpb.sha256" download="grs-relay.mcpb.sha256">grs-relay.mcpb.sha256</a> があります。grs-relay.mcpb.sha256 には、同じビルドで作った grs-relay.mcpb の SHA-256 のハッシュ値が書かれています。2 つのハッシュ値が合えば、grs-relay.mcpb は、ダウンロードページから PC へ届く途中で壊れても書き換えられてもいません。ハッシュ値もダウンロードページから届くので、grs-relay.mcpb をビルドした所はハッシュ値では分かりません。</p>
+<h3 id="relay-hash-ja">gr-scheduler-relay.mcpb が壊れずに届いたか確かめる</h3>
+<p>ダウンロードページには、gr-scheduler-relay.mcpb と同じ場所に <a href="gr-scheduler-relay.mcpb.sha256" download="gr-scheduler-relay.mcpb.sha256">gr-scheduler-relay.mcpb.sha256</a> があります。gr-scheduler-relay.mcpb.sha256 には、同じビルドで作った gr-scheduler-relay.mcpb の SHA-256 のハッシュ値が書かれています。2 つのハッシュ値が合えば、gr-scheduler-relay.mcpb は、ダウンロードページから PC へ届く途中で壊れても書き換えられてもいません。ハッシュ値もダウンロードページから届くので、gr-scheduler-relay.mcpb をビルドした所はハッシュ値では分かりません。</p>
 <ol>
-  <li>grs-relay.mcpb.sha256 を、grs-relay.mcpb と同じフォルダ（ふつうは「ダウンロード」フォルダ）へダウンロードします。</li>
+  <li>gr-scheduler-relay.mcpb.sha256 を、gr-scheduler-relay.mcpb と同じフォルダ（ふつうは「ダウンロード」フォルダ）へダウンロードします。</li>
   <li>お使いの PC の 2 行を実行します。
     <ul>
       <li><b>Windows:</b> PowerShell を開き（スタートメニューで <code>PowerShell</code> と入力）、次を実行します。
         <div class="prompt-box"><pre class="prompt" id="hash-win-ja">cd $HOME\Downloads
-(Get-FileHash .\grs-relay.mcpb -Algorithm SHA256).Hash -eq (Get-Content .\grs-relay.mcpb.sha256).Split(' ')[0]</pre><button type="button" class="copy" data-copy="hash-win-ja" data-done="コピーしました">コピー</button></div>
+(Get-FileHash .\gr-scheduler-relay.mcpb -Algorithm SHA256).Hash -eq (Get-Content .\gr-scheduler-relay.mcpb.sha256).Split(' ')[0]</pre><button type="button" class="copy" data-copy="hash-win-ja" data-done="コピーしました">コピー</button></div>
         ハッシュ値が合えば PowerShell は <code>True</code> と出し、合わなければ <code>False</code> と出します。</li>
       <li><b>macOS:</b> ターミナルを開き、次を実行します。
         <div class="prompt-box"><pre class="prompt" id="hash-mac-ja">cd ~/Downloads
-shasum -a 256 -c grs-relay.mcpb.sha256</pre><button type="button" class="copy" data-copy="hash-mac-ja" data-done="コピーしました">コピー</button></div>
-        ハッシュ値が合えばターミナルは <code>grs-relay.mcpb: OK</code> と出し、合わなければ <code>FAILED</code> と出します。</li>
+shasum -a 256 -c gr-scheduler-relay.mcpb.sha256</pre><button type="button" class="copy" data-copy="hash-mac-ja" data-done="コピーしました">コピー</button></div>
+        ハッシュ値が合えばターミナルは <code>gr-scheduler-relay.mcpb: OK</code> と出し、合わなければ <code>FAILED</code> と出します。</li>
     </ul></li>
 </ol>
-<div class="note"><code>False</code> か <code>FAILED</code> が出たら、grs-relay.mcpb をインストールしないでください。2 つのファイルを削除して、2 つともダウンロードし直してください。ダウンロードの前に、フォルダにある古い 2 つのファイルを削除しておくと、ブラウザーはファイル名に番号（例: <code>grs-relay (1).mcpb</code>）を足しません。</div>
+<div class="note"><code>False</code> か <code>FAILED</code> が出たら、gr-scheduler-relay.mcpb をインストールしないでください。2 つのファイルを削除して、2 つともダウンロードし直してください。ダウンロードの前に、フォルダにある古い 2 つのファイルを削除しておくと、ブラウザーはファイル名に番号（例: <code>gr-scheduler-relay (1).mcpb</code>）を足しません。</div>
 
-<h3 id="relay-build-ja">grs-relay.mcpb をビルドした所を確かめる</h3>
-<p>ダウンロードページのビルドは、GoodRelax/gr-scheduler のどのコミットから、どの GitHub Actions のワークフローが grs-relay.mcpb をビルドしたかを記録します（ビルドの来歴の証明）。確かめるには、<a href="https://cli.github.com/" rel="noreferrer noopener" target="_blank">GitHub CLI</a>（<code>gh</code>）が要り、<code>gh auth login</code> でサインインしておく必要があります。grs-relay.mcpb のあるフォルダで、次を実行します。</p>
-<div class="prompt-box"><pre class="prompt" id="attest-ja">gh attestation verify grs-relay.mcpb --repo GoodRelax/gr-scheduler</pre><button type="button" class="copy" data-copy="attest-ja" data-done="コピーしました">コピー</button></div>
-<p>GoodRelax/gr-scheduler の GitHub Actions が grs-relay.mcpb をビルドしたときは、gh は確かめに成功したと出し、終了コード 0 で終わります。grs-relay.mcpb をビルドした所を確かめられないときは、gh はエラーを出し、終了コード 1 で終わります。終了コード 1 のときは、grs-relay.mcpb をインストールしないでください。</p>
+<h3 id="relay-build-ja">gr-scheduler-relay.mcpb をビルドした所を確かめる</h3>
+<p>ダウンロードページのビルドは、GoodRelax/gr-scheduler のどのコミットから、どの GitHub Actions のワークフローが gr-scheduler-relay.mcpb をビルドしたかを記録します（ビルドの来歴の証明）。確かめるには、<a href="https://cli.github.com/" rel="noreferrer noopener" target="_blank">GitHub CLI</a>（<code>gh</code>）が要り、<code>gh auth login</code> でサインインしておく必要があります。gr-scheduler-relay.mcpb のあるフォルダで、次を実行します。</p>
+<div class="prompt-box"><pre class="prompt" id="attest-ja">gh attestation verify gr-scheduler-relay.mcpb --repo GoodRelax/gr-scheduler</pre><button type="button" class="copy" data-copy="attest-ja" data-done="コピーしました">コピー</button></div>
+<p>GoodRelax/gr-scheduler の GitHub Actions が gr-scheduler-relay.mcpb をビルドしたときは、gh は確かめに成功したと出し、終了コード 0 で終わります。gr-scheduler-relay.mcpb をビルドした所を確かめられないときは、gh はエラーを出し、終了コード 1 で終わります。終了コード 1 のときは、gr-scheduler-relay.mcpb をインストールしないでください。</p>
 
 <h2>止める・アンインストール</h2>
 <ul>
   <li>いったん止めるときは、GRS のタブで <span class="menu">Agent API</span> をもう一度クリックします。Claude が既に読んだものは取り戻せません。</li>
-  <li>GRS Relay を無効にするときは、Claude Desktop の <span class="menu">設定 › 拡張機能</span> で <b>GRS Relay</b> の <span class="menu">設定</span> をクリックし、<span class="menu">有効</span> のスイッチをオフにします。アンインストールするときは、同じ画面の <span class="menu">アンインストール</span> をクリックします。</li>
+  <li>GoodRelax Scheduler Relay を無効にするときは、Claude Desktop の <span class="menu">設定 › 拡張機能</span> で <b>GoodRelax Scheduler Relay</b> の <span class="menu">設定</span> をクリックし、<span class="menu">有効</span> のスイッチをオフにします。アンインストールするときは、同じ画面の <span class="menu">アンインストール</span> をクリックします。</li>
 </ul>
 
 <h2>うまくいかないとき</h2>
 <ul>
-  <li id="no-address-ja"><b>Claude がアドレスを答えない・GRS Relay を知らない。</b>下の文をコピーして、Claude Code（または Claude（チャット））の新しい会話に貼って送ってください。Claude が自動で原因を調べます。
+  <li id="no-address-ja"><b>Claude がアドレスを答えない・GoodRelax Scheduler Relay を知らない。</b>下の文をコピーして、Claude Code（または Claude（チャット））の新しい会話に貼って送ってください。Claude が自動で原因を調べます。
     <div class="prompt-box"><pre class="prompt" id="prompt-fix-ja">【目的】
 私は GoodRelax Scheduler（GRS）のスケジュールを、あなた（Claude）に読み書きしてもらいたい。
 GRS のスケジュールを読み書きしてもらうために、GRS のページをブラウザーで開いて、あなたと接続したい。
 開くべきページのアドレスを、私に教えてほしい。
 
 【手がかり】
-- GRS Relay は、Claude Desktop に拡張機能としてインストールした MCP サーバーです。
+- GoodRelax Scheduler Relay は、Claude Desktop に拡張機能としてインストールした MCP サーバーです。
   GRS のページを http://127.0.0.1:&lt;口の番号&gt;/#&lt;鍵&gt; というアドレスで出しています。
-- GRS Relay のツール readPageUrl が、アドレスを答えます。ページが接続されていないときも答えます。
+- GoodRelax Scheduler Relay のツール readPageUrl が、アドレスを答えます。ページが接続されていないときも答えます。
   readPageUrl は、pageUrl（アドレスの全体）と isPageConnected を返します。
   isPageConnected が true なら、ページはもう接続されていて、アドレスは要りません。
 - Claude Code では、ツールの説明が最初は読み込まれていないことがあります。
-  ツールを「readPageUrl」や「GRS_Relay」で検索してください
-  （名前は mcp__GRS_Relay__readPageUrl のような形です）。
-- Claude（チャット）と Claude Code は、別々の GRS Relay を動かすので、アドレスも別です。
+  ツールを「readPageUrl」や「GoodRelax_Scheduler_Relay」で検索してください
+  （名前は mcp__GoodRelax_Scheduler_Relay__readPageUrl のような形です）。
+- Claude（チャット）と Claude Code は、別々の GoodRelax Scheduler Relay を動かすので、アドレスも別です。
   Claude Code の会話どうしは同じアドレスで、チャットのアドレスとは違います。
-- この会話に GRS Relay のツールが一つも無いなら、拡張機能がこの会話に渡っていません。
+- この会話に GoodRelax Scheduler Relay のツールが一つも無いなら、拡張機能がこの会話に渡っていません。
   考えられる理由は次のとおりです: 拡張機能が無効になっている（設定 › 拡張機能）、
   インストールした後に Claude Desktop を完全に終了して起動し直していない
   （通知領域のアイコンから終了し、タスクマネージャーで Claude が残っていないか確かめる）、
@@ -665,43 +671,43 @@ GRS のスケジュールを読み書きしてもらうために、GRS のペー
       <li>macOS: メニューの <span class="menu">Claude › Claude を終了</span>（<kbd>⌘</kbd><kbd>Q</kbd>）を選びます。</li>
     </ul>
     Claude Desktop を起動し直したら、新しい会話でもう一度送ってください。新しい会話でも Claude がアドレスを答えないときは、一度 Claude（チャット）で送って試し、次に Claude Code でもう一度送ってください。</li>
-  <li><b>GRS のページが接続されていないと Claude が言う。</b>GRS のタブの <span class="menu">Agent API</span> ボタンを見てください。ボタンが押された見た目でなければ、GRS のページは GRS Relay に接続していません。Claude が示すアドレスを（<code>#</code> の後ろまでまるごと）新しいタブで開き、開いたタブで <span class="menu">Agent API</span> ボタンをクリックしてください。ボタンの右上に点が出たままのときは、下の <a href="#not-pressed-ja">点の項</a> を見てください。ボタンが押された見た目なら、GRS のページはどれかの GRS Relay に接続しています。GRS のタブを開いたアドレスが、Claude と作業する所（Claude（チャット）か Claude Code）で尋ねたアドレスか確かめてください。</li>
+  <li><b>GRS のページが接続されていないと Claude が言う。</b>GRS のタブの <span class="menu">Agent API</span> ボタンを見てください。ボタンが押された見た目でなければ、GRS のページは GoodRelax Scheduler Relay に接続していません。Claude が示すアドレスを（<code>#</code> の後ろまでまるごと）新しいタブで開き、開いたタブで <span class="menu">Agent API</span> ボタンをクリックしてください。ボタンの右上に点が出たままのときは、下の <a href="#not-pressed-ja">点の項</a> を見てください。ボタンが押された見た目なら、GRS のページはどれかの GoodRelax Scheduler Relay に接続しています。GRS のタブを開いたアドレスが、Claude と作業する所（Claude（チャット）か Claude Code）で尋ねたアドレスか確かめてください。</li>
   <li><b>アドレスが開かない。</b>Claude Desktop が再起動したため、アドレスが変わっています。もう一度 Claude にアドレスを聞いてください。</li>
-  <li id="not-pressed-ja"><b><span class="menu">Agent API</span> ボタンを押しても押された見た目にならず、ボタンの右上に点が出たままになる。</b>点は、Agent API がオンで、GRS のページが GRS Relay に接続していないことを示します。次を試してください。
+  <li id="not-pressed-ja"><b><span class="menu">Agent API</span> ボタンを押しても押された見た目にならず、ボタンの右上に点が出たままになる。</b>点は、Agent API がオンで、GRS のページが GoodRelax Scheduler Relay に接続していないことを示します。次を試してください。
     <ul>
       <li>Claude に GRS のページのアドレスをもう一度尋ね（手順 5）、アドレスを <code>#</code> の後ろまでまるごと新しいタブで開いてください。開いたタブで <span class="menu">Agent API</span> ボタンをクリックします。</li>
-      <li>Claude が答えたアドレスから開いていない GRS のタブ（たとえば PC のファイルから開いた GRS.html）では、<span class="menu">Agent API</span> ボタンを 2 回クリックします（オフにしてからオンにする）。<span class="menu">GRS Relay 接続ダイアログ</span> が開くので、Claude が答えたアドレスをまるごと貼り、<span class="menu">接続する</span> をクリックしてください。</li>
-      <li>ほかの GRS のタブが既に GRS Relay に接続していないか確かめてください。GRS Relay に接続できる GRS のページは、アドレスによらず 1 つだけです。ほかのタブの <span class="menu">Agent API</span> ボタンをクリックしてオフにするか、ほかのタブを閉じてください。</li>
+      <li>Claude が答えたアドレスから開いていない GRS のタブ（たとえば PC のファイルから開いた GRS.html）では、<span class="menu">Agent API</span> ボタンを 2 回クリックします（オフにしてからオンにする）。「<span class="menu">GoodRelax Scheduler Relay</span>」ダイアログが開くので、Claude が答えたアドレスをまるごと貼り、<span class="menu">接続する</span> をクリックしてください。</li>
+      <li>ほかの GRS のタブが既に GoodRelax Scheduler Relay に接続していないか確かめてください。GoodRelax Scheduler Relay に接続できる GRS のページは、アドレスによらず 1 つだけです。ほかのタブの <span class="menu">Agent API</span> ボタンをクリックしてオフにするか、ほかのタブを閉じてください。</li>
     </ul></li>
 </ul>
 
 <details>
   <summary>ほかの使い方と確かめ方（詳しい人向け）</summary>
-  <h3>Node.js で GRS Relay を自分で動かす</h3>
-  <p>Claude 以外の AI アプリでも使える可能性がありますが、動作は確認していません。MCP サーバーをコマンドとして起動する AI アプリで、PC に Node.js 18 以降がインストールされているときは、<a href="grs-relay.mjs" download="grs-relay.mjs">grs-relay.mjs</a>（同じ GRS Relay を 1 つのファイルにしたもの）をダウンロードし、コマンド <code>node</code> と、引数に保存したファイルを登録します。例:</p>
+  <h3>Node.js で GoodRelax Scheduler Relay を自分で動かす</h3>
+  <p>Claude 以外の AI アプリでも使える可能性がありますが、動作は確認していません。MCP サーバーをコマンドとして起動する AI アプリで、PC に Node.js 18 以降がインストールされているときは、<a href="gr-scheduler-relay.mjs" download="gr-scheduler-relay.mjs">gr-scheduler-relay.mjs</a>（同じ GoodRelax Scheduler Relay を 1 つのファイルにしたもの）をダウンロードし、コマンド <code>node</code> と、引数に保存したファイルを登録します。例:</p>
   <pre>{
   "mcpServers": {
-    "grs-relay": { "command": "node", "args": ["FOLDER/grs-relay.mjs"] }
+    "gr-scheduler-relay": { "command": "node", "args": ["FOLDER/gr-scheduler-relay.mjs"] }
   }
 }</pre>
-  <p><code>FOLDER</code> は、ファイルを保存したフォルダに置き換えてください。GRS Relay は、開くアドレスをエラー出力にも書きます。</p>
+  <p><code>FOLDER</code> は、ファイルを保存したフォルダに置き換えてください。GoodRelax Scheduler Relay は、開くアドレスをエラー出力にも書きます。</p>
   <h3>コマンドラインの Claude Code から使う</h3>
-  <p>Node.js 18 以降があれば、上のとおり grs-relay.mjs を保存し、ターミナルで次を実行します。</p>
-  <pre>claude mcp add --transport stdio grs-relay -- node FOLDER/grs-relay.mjs</pre>
-  <p><code>FOLDER</code> は、ファイルを保存したフォルダに置き換えてください。Claude Code で <code>/mcp</code> を打ち、grs-relay が接続されていることを確かめます。手順 5 からは、Claude（チャット）の代わりにコマンドライン版の Claude Code に頼みます。</p>
+  <p>Node.js 18 以降があれば、上のとおり gr-scheduler-relay.mjs を保存し、ターミナルで次を実行します。</p>
+  <pre>claude mcp add --transport stdio gr-scheduler-relay -- node FOLDER/gr-scheduler-relay.mjs</pre>
+  <p><code>FOLDER</code> は、ファイルを保存したフォルダに置き換えてください。Claude Code で <code>/mcp</code> を打ち、gr-scheduler-relay が接続されていることを確かめます。手順 5 からは、Claude（チャット）の代わりにコマンドライン版の Claude Code に頼みます。</p>
   <h3>ダウンロードしたものを確かめる</h3>
-  <p><a href="grs-relay.mcpb.sha256" download="grs-relay.mcpb.sha256">grs-relay.mcpb.sha256</a> には grs-relay.mcpb の SHA-256 が書かれています。バンドルに署名はありません。どのソースからビルドしたかは、ビルドの来歴の証明に記録されています。確かめる手順は <a href="#relay-hash-ja">grs-relay.mcpb が壊れずに届いたか確かめる</a> と <a href="#relay-build-ja">grs-relay.mcpb をビルドした所を確かめる</a> にあります。</p>
+  <p><a href="gr-scheduler-relay.mcpb.sha256" download="gr-scheduler-relay.mcpb.sha256">gr-scheduler-relay.mcpb.sha256</a> には gr-scheduler-relay.mcpb の SHA-256 が書かれています。バンドルに署名はありません。どのソースからビルドしたかは、ビルドの来歴の証明に記録されています。確かめる手順は <a href="#relay-hash-ja">gr-scheduler-relay.mcpb が壊れずに届いたか確かめる</a> と <a href="#relay-build-ja">gr-scheduler-relay.mcpb をビルドした所を確かめる</a> にあります。</p>
 </details>
 
-<h2>ページを開かずに計画を読み書きする（GRS CLI）</h2>
-<p>GRS CLI は、GRS のページを開かずに、GRS JSON のファイルを読み、点検し、編集するコマンドラインのプログラムです。AI やスクリプトから計画を更新するときに使います。</p>
+<h2>ページを開かずに計画を読み書きする（GoodRelax Scheduler Command Line Interface）</h2>
+<p>GoodRelax Scheduler Command Line Interface は、GRS のページを開かずに、GRS JSON のファイルを読み、点検し、編集するコマンドラインのプログラムです。AI やスクリプトから計画を更新するときに使います。</p>
 <p>Node.js 20.19 以上の 20.x か、22.12 以上が必要です。</p>
-<p><a class="get" href="grs-cli.mjs" download="grs-cli.mjs"><svg aria-hidden="true"><use href="#ic-download"/></svg>grs-cli.mjs をダウンロードする</a></p>
-<p>使い方は <code>node grs-cli.mjs --help</code> で表示します。</p>
-<p>ダウンロードした grs-cli.mjs が壊れずに届いたかは、<a href="grs-cli.mjs.sha256" download="grs-cli.mjs.sha256">grs-cli.mjs.sha256</a> で確かめられます。確かめ方は <a href="#relay-hash-ja">grs-relay.mcpb</a> と同じです。</p>
-<p>GRS CLI は、ファイルを編集する前に、元のファイルを同じフォルダに残します（例 <code>計画-auto-bak.json</code>）。編集 1 回ごとのバックアップは 1 つだけで、次の編集で置き換わります。</p>
-<p>GRS CLI は、日時を付けたバックアップ（例 <code>計画-auto-bak-20261230-235100.json</code>）も同じフォルダに残します。残すのは、初めて編集するときと、前の日時付きのバックアップから 15 分以上たって編集するときです。GRS CLI は、日時付きのバックアップを 30 日分だけ残し、30 日より古い物を次の編集のときに消します。ただし、新しい 10 個は、30 日を過ぎても残します。</p>
-<p>Claude Code か Cowork では、プラグインをインストールすると、GRS Relay と GRS CLI の両方を使えます。</p>
+<p><a class="get" href="gr-scheduler-cli.mjs" download="gr-scheduler-cli.mjs"><svg aria-hidden="true"><use href="#ic-download"/></svg>gr-scheduler-cli.mjs をダウンロードする</a></p>
+<p>使い方は <code>node gr-scheduler-cli.mjs --help</code> で表示します。</p>
+<p>ダウンロードした gr-scheduler-cli.mjs が壊れずに届いたかは、<a href="gr-scheduler-cli.mjs.sha256" download="gr-scheduler-cli.mjs.sha256">gr-scheduler-cli.mjs.sha256</a> で確かめられます。確かめ方は <a href="#relay-hash-ja">gr-scheduler-relay.mcpb</a> と同じです。</p>
+<p>GoodRelax Scheduler Command Line Interface は、ファイルを編集する前に、元のファイルを同じフォルダに残します（例 <code>計画-auto-bak.json</code>）。編集 1 回ごとのバックアップは 1 つだけで、次の編集で置き換わります。</p>
+<p>GoodRelax Scheduler Command Line Interface は、日時を付けたバックアップ（例 <code>計画-auto-bak-20261230-235100.json</code>）も同じフォルダに残します。残すのは、初めて編集するときと、前の日時付きのバックアップから 15 分以上たって編集するときです。GoodRelax Scheduler Command Line Interface は、日時付きのバックアップを 30 日分だけ残し、30 日より古い物を次の編集のときに消します。ただし、新しい 10 個は、30 日を過ぎても残します。</p>
+<p>Claude Code か Cowork では、プラグインをインストールすると、GoodRelax Scheduler Relay と GoodRelax Scheduler Command Line Interface の両方を使えます。</p>
 
 <footer class="small">ダウンロードページに、インストールの手順がすべて載っています。ほかの説明書は不要です。</footer>
 </div>

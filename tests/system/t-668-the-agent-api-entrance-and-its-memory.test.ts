@@ -59,7 +59,7 @@ test.describe('IMPS-1058 / IMPS-1068 -- closed by default, opened by a person, s
   })
 
   // Spec: IMPS-1068, AG-12
-  // Why: a file page has no GRS Relay, so an open Agent API is unlinked: the dot, never pressed (CR-890, BGQA65).
+  // Why: a file page has no GoodRelax Scheduler Relay, so an open Agent API is unlinked: the dot, never pressed (CR-890, BGQA65).
   test('IC-20 shows open-but-unlinked exactly while the Agent API is open on a page no relay took', async () => {
     const context = await freshContext()
     try {
