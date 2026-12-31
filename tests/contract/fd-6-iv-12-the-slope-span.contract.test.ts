@@ -115,7 +115,7 @@ const taskWith = (startSlope: number, finishSlope: number): Task => ({
 
 const documentWith = (startSlope: number, finishSlope: number): ScheduleData => ({
   scheduleDataTimeZone: { utcOffset: '+00:00' },
-  mspdiImportCount: 3,
+  documentMergeCount: 3,
   highestIssuedUid: 400,
   project: { calendarUid: CALENDAR.uid },
   calendars: [CALENDAR],

@@ -89,7 +89,7 @@ function limitCalendar(toTime: string): Calendar {
   }
 }
 
-// Spec: EX-2, EX-3, EX-7, EX-11, EX-12, EX-26, EX-27, EX-28, EX-29, EX-30, EX-44, EX-45, EX-46, EX-47, EX-48, EX-49, GK-2, IMPS-766
+// Spec: EX-2, EX-3, EX-7, EX-11, EX-12, EX-26, EX-27, EX-28, EX-29, EX-30, EX-44, EX-45, EX-46, EX-47, EX-48, EX-49, IMPS-766
 describe('MSPDI dates and project calendar', () => {
   it('E-1 should retain both planned dates before work starts', () => {
     const xml = taskXmlOf({

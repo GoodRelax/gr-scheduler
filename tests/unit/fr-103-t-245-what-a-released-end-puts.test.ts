@@ -144,7 +144,7 @@ function documentWith(
       scheduleDataTimeZone: template.scheduleData.scheduleDataTimeZone,
       sourceFormat: 'grs',
       importedTopTaskOutlineLevel: template.scheduleData.importedTopTaskOutlineLevel,
-      mspdiImportCount: template.scheduleData.mspdiImportCount,
+      documentMergeCount: template.scheduleData.documentMergeCount,
       highestIssuedUid: 100,
       project: (({ statusDate: _statusDate, ...rest }) => rest)(structuredClone(template.scheduleData.project)),
       calendars: structuredClone(template.scheduleData.calendars),

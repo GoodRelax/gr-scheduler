@@ -54,7 +54,7 @@
      - 進行中では、AI は actualStart と actualStop（実績最終日）を書く。
      - 中断中では、AI は actualStart、actualStop、isSuspended（true）を書く。原本に再開予定日があるときだけ、AI は plannedResume も書く。
      - 完了では、AI は actualStart と actualFinish を書く。
-   - AI は実績の終わりを actualStart 以後に置く。AI は予実期間比、完了率、deadline、notes、calendarUid を省く。
+   - AI は実績の終わりを actualStart 以後に置く。AI は予実期間比、完了率、deadline、notes を省く。
    - 依存（矢印でタスクどうしがつながっている）は、後のタスクの predecessorLinks に {"predecessorUid": 前のタスクの uid, "type": 1, "linkLag": 0, "lagFormat": 7} を入れる。type は 0 = 終了→終了、1 = 終了→開始、2 = 開始→終了、3 = 開始→開始。linkLag の単位は、lagFormat が何であっても 0.1 分である（lagFormat 7 は、日で表示することだけを言う）。1 日は project.minutesPerDay 分で、無ければ {{S-128}} 分 —— ラグが無ければ 0、2 日のラグは 2 × 1 日の分数 × 10（project.minutesPerDay が無ければ 2 × {{S-128}} × 10）。矢印が入ってこないタスクは predecessorLinks を持たない。
    - どのタスクも grs を持つ。grs はタスクのタスクグループ（7.）、見た目（8.）、端のスロープ（6.）を持つ。
    - タスクでもマイルストーンでも、AI の使用量や料金を画像から推測しない。grs.aiUsageNote は省く。

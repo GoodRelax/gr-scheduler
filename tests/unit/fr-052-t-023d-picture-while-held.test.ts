@@ -155,7 +155,7 @@ function fixtureDocument(): Document {
       scheduleDataTimeZone: template.scheduleData.scheduleDataTimeZone,
       sourceFormat: 'grs',
       importedTopTaskOutlineLevel: template.scheduleData.importedTopTaskOutlineLevel,
-      mspdiImportCount: template.scheduleData.mspdiImportCount,
+      documentMergeCount: template.scheduleData.documentMergeCount,
       highestIssuedUid: 100,
       project,
       calendars: structuredClone(template.scheduleData.calendars),

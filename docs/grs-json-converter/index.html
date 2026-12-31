@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-vgqR/mCPr9rBaTpNGKII6a6tHyljN126KIZtgTDAGgw='; script-src 'sha256-OMtEfbjE4SZzrBRv4zVDZFicR/T3gAM+M8rnF9yUbKI='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-vgqR/mCPr9rBaTpNGKII6a6tHyljN126KIZtgTDAGgw='; script-src 'sha256-5sUAgGzCHbkf/96ol/nTHWb0nDciCnf5lj/PhMy/ME8='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>GRS JSON Version Converter</title>
 <style>
@@ -260,7 +260,852 @@ footer { margin-top: 40px; }
 <script>
 (function () {
   "use strict";
-  var module_alpha_to_beta = (function () {
+  var module_mspdi_read_omissions = (function () {
+"use strict";
+// Generated from docs/spec/_source/mspdi-read-omissions.json by tools/generate_mspdi_read_omissions.py. Never edit by hand. Rebuild with npm run gen.
+const OMITTED_ELEMENTS = [
+  {
+    "entity": "Task",
+    "elementPath": "Work",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "WorkVariance",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "FixedCost",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "FixedCostAccrual",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "Cost",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "OvertimeCost",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "OvertimeWork",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "ActualCost",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "ActualOvertimeCost",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "ActualWork",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "ActualOvertimeWork",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "RegularWork",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "RemainingCost",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "RemainingWork",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "RemainingOvertimeCost",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "RemainingOvertimeWork",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "ACWP",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "CV",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "BCWS",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "BCWP",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "ActualWorkProtected",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "ActualOvertimeWorkProtected",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "TimephasedData",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "Baseline/TimephasedData",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "Baseline/Work",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "Baseline/Cost",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "Baseline/BCWS",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "Baseline/BCWP",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "Baseline/FixedCost",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "Work",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "RegularWork",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "OvertimeWork",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "ActualWork",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "RemainingWork",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "ActualOvertimeWork",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "RemainingOvertimeWork",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "StandardRate",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "Cost",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "OvertimeRate",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "OvertimeCost",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "CostPerUse",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "ActualCost",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "ActualOvertimeCost",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "RemainingCost",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "RemainingOvertimeCost",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "WorkVariance",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "CostVariance",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "SV",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "CV",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "ACWP",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "BCWS",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "BCWP",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "ActualWorkProtected",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "ActualOvertimeWorkProtected",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "Rates",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "TimephasedData",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "Baseline/Work",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "Baseline/Cost",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "Baseline/BCWS",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "Baseline/BCWP",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "ActualCost",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "ActualOvertimeCost",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "ActualOvertimeWork",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "ActualWork",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "ACWP",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "Cost",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "CostVariance",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "CV",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "WorkVariance",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "OvertimeCost",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "OvertimeWork",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "RegularWork",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "RemainingCost",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "RemainingOvertimeCost",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "RemainingOvertimeWork",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "RemainingWork",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "SV",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "VAC",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "Work",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "BCWS",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "BCWP",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "ActualWorkProtected",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "ActualOvertimeWorkProtected",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "BudgetCost",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "BudgetWork",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "TimephasedData",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "Baseline/TimephasedData",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "Baseline/Work",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "Baseline/Cost",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "Baseline/BCWS",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "Baseline/BCWP",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "Duration",
+    "rowScope": "heldRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "RemainingDuration",
+    "rowScope": "heldRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "PercentWorkComplete",
+    "rowScope": "heldRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "PhysicalPercentComplete",
+    "rowScope": "heldRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "CalendarUID",
+    "rowScope": "heldRow",
+    "formerColumn": "calendarUid"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "IgnoreResourceCalendar",
+    "rowScope": "heldRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "Units",
+    "rowScope": "heldRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "Start",
+    "rowScope": "heldRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "Finish",
+    "rowScope": "heldRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "ActualStart",
+    "rowScope": "heldRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "ActualFinish",
+    "rowScope": "heldRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "Stop",
+    "rowScope": "heldRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "Resume",
+    "rowScope": "heldRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "PercentWorkComplete",
+    "rowScope": "heldRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "ExtendedAttribute",
+    "rowScope": "costFieldOnly"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "ExtendedAttribute",
+    "rowScope": "costFieldOnly"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "ExtendedAttribute",
+    "rowScope": "costFieldOnly"
+  },
+  {
+    "entity": "Project",
+    "elementPath": "ExtendedAttributes/ExtendedAttribute/ValueList",
+    "rowScope": "costFieldOnly"
+  },
+  {
+    "entity": "Project",
+    "elementPath": "FinishDate",
+    "rowScope": "heldRow"
+  }
+]
+const RETIRED_NOTE_KEYS = [
+  {
+    "entity": "Task",
+    "key": "#StopCountedFrom"
+  }
+]
+
+return { OMITTED_ELEMENTS: OMITTED_ELEMENTS, RETIRED_NOTE_KEYS: RETIRED_NOTE_KEYS };
+})();
+var module_mspdi_omissions = (function () {
+"use strict";
+// File: MSPDI omissions: Applies the shared omission rules to legacy GRS JSON.
+var OMITTED_ELEMENTS = module_mspdi_read_omissions.OMITTED_ELEMENTS;
+var RETIRED_NOTE_KEYS = module_mspdi_read_omissions.RETIRED_NOTE_KEYS;
+
+/** @typedef {Record<string, unknown>} Fields */
+
+const COST_FIELD_KIND = 0
+// Why: the MSPDI reader keeps an element that the drop empties, as the text of an empty element.
+const EMPTY_ELEMENT = ''
+const ROW_LISTS = /** @type {const} */ ([
+  ['Task', 'tasks', 'passthroughTasks'],
+  ['Resource', 'resources', 'passthroughResources'],
+  ['Assignment', 'assignments', 'passthroughAssignments'],
+])
+
+/** @param {string} entity */
+ /** @purity pure */
+function omissionsFor(entity) {
+  return Object.freeze(OMITTED_ELEMENTS.filter((rule) => rule.entity === entity).map((rule) => Object.freeze({
+    ...rule,
+    path: Object.freeze(rule.elementPath.split('/')),
+  })))
+}
+
+const omissionsByEntity = Object.freeze({
+  Project: omissionsFor('Project'),
+  Task: omissionsFor('Task'),
+  Resource: omissionsFor('Resource'),
+  Assignment: omissionsFor('Assignment'),
+})
+
+const OMITTED_TASK_COLUMNS = Object.freeze(omissionsByEntity.Task
+  .map((rule) => 'formerColumn' in rule ? rule.formerColumn : undefined)
+  .filter((column) => typeof column === 'string'))
+
+const retiredTaskKeys = Object.freeze(RETIRED_NOTE_KEYS.filter(({ entity }) => entity === 'Task').map(({ key }) => key))
+const projectCostRule = omissionsByEntity.Project.find(({ rowScope }) => rowScope === 'costFieldOnly')
+
+/** @param {keyof typeof omissionsByEntity} entity @param {string} name @param {boolean} isHeldRow */
+/** @purity pure */
+function isWholeMspdiElementOmitted(entity, name, isHeldRow) {
+  return omissionsByEntity[entity].some(({ elementPath, rowScope }) =>
+    elementPath === name && (rowScope === 'everyRow' || (rowScope === 'heldRow' && isHeldRow)))
+}
+
+/** @param {string} name */
+/** @purity pure */
+function isWholeTaskPassthroughKeyOmitted(name) {
+  return retiredTaskKeys.includes(name) || isWholeMspdiElementOmitted('Task', name, true)
+}
+
+/** @param {Fields} fields @param {readonly string[]} candidateKeys */
+/** @purity pure */
+function fieldOmissionOf(fields, candidateKeys) {
+  const omittedKeys = candidateKeys.filter((key) => Object.hasOwn(fields, key))
+  if (omittedKeys.length === 0) return { keptFields: fields, omittedKeys }
+  const keptFields = { ...fields }
+  for (const key of omittedKeys) delete keptFields[key]
+  return { keptFields, omittedKeys }
+}
+
+/** @param {string} taskFieldPath */
+/** @purity pure */
+function taskOmissionNoteOf(taskFieldPath) {
+  return `DATA LOSS: The converter dropped Task.${taskFieldPath}`
+}
+
+/** @param {unknown} value @returns {value is Fields} */
+/** @purity pure */
+function isFields(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+}
+
+/** @param {unknown} value */
+/** @purity pure */
+function itemsOf(value) {
+  return Array.isArray(value) ? value : [value]
+}
+
+/** @param {unknown} value */
+/** @purity pure */
+function integerOf(value) {
+  if (typeof value !== 'string' || !/^[+-]?\d+$/.test(value.trim())) return undefined
+  const integer = Number(value)
+  return Number.isSafeInteger(integer) ? integer : undefined
+}
+
+/** @param {unknown} value */
+/** @purity pure */
+function isCostDefinition(value) {
+  return isFields(value) && integerOf(itemsOf(value.CFType)[0]) === COST_FIELD_KIND
+}
+
+/** @param {unknown} value @param {readonly string[]} path @returns {unknown[]} */
+/** @purity pure */
+function valuesAt(value, path) {
+  const [name, ...rest] = path
+  if (name === undefined) return itemsOf(value)
+  return itemsOf(value).flatMap((item) => isFields(item) ? valuesAt(item[name], rest) : [])
+}
+
+/** @param {unknown} value @param {readonly string[]} path @param {(value: unknown, parent: Fields) => unknown} keptValueOf @returns {unknown} */
+/** @purity pure */
+function withElementOmitted(value, path, keptValueOf) {
+  if (Array.isArray(value)) {
+    const kept = value.map((item) => withElementOmitted(item, path, keptValueOf) ?? EMPTY_ELEMENT)
+    return kept.every((item, index) => item === value[index]) ? value : kept
+  }
+
+  const [name, ...descendants] = path
+  if (name === undefined || !isFields(value) || !Object.hasOwn(value, name)) return value
+  const child = value[name]
+  const kept = descendants.length === 0
+    ? keptValueOf(child, value)
+    : withElementOmitted(child, descendants, keptValueOf) ?? EMPTY_ELEMENT
+  if (kept === child) return value
+  const remaining = { ...value }
+  if (kept === undefined) delete remaining[name]
+  else remaining[name] = kept
+  return Object.keys(remaining).length === 0 ? undefined : remaining
+}
+
+/**
+ * @param {unknown} passthrough
+ * @param {keyof typeof omissionsByEntity} entity
+ * @param {boolean} isHeldRow
+ * @param {ReadonlySet<unknown>} costFieldIds
+ */
+/** @purity pure */
+function passthroughWithOmissions(passthrough, entity, isHeldRow, costFieldIds) {
+  let kept = passthrough
+  for (const { path, rowScope } of omissionsByEntity[entity]) {
+    if (rowScope === 'everyRow' || (rowScope === 'heldRow' && isHeldRow)) {
+      kept = withElementOmitted(kept, path, () => undefined)
+    }
+    if (rowScope === 'costFieldOnly') {
+      kept = withElementOmitted(kept, path, /** @purity pure */ (value, parent) => {
+        if (entity === 'Project') return isCostDefinition(parent) ? undefined : value
+        const entries = itemsOf(value)
+        const retained = entries.filter((entry) => !isFields(entry) || !costFieldIds.has(itemsOf(entry.FieldID)[0]))
+        if (retained.length === entries.length) return value
+        return retained.length === 0 ? undefined : retained
+      })
+    }
+  }
+  return kept
+}
+
+/** @param {Fields} row @param {unknown} passthrough */
+/** @purity pure */
+function rowWithPassthrough(row, passthrough) {
+  const grs = isFields(row.grs) ? row.grs : {}
+  if (passthrough === grs.passthrough) return row
+  const keptGrs = { ...grs }
+  if (passthrough === undefined) delete keptGrs.passthrough
+  else keptGrs.passthrough = passthrough
+  const kept = { ...row }
+  if (Object.keys(keptGrs).length === 0) delete kept.grs
+  else kept.grs = keptGrs
+  return kept
+}
+
+// Spec: EX-19, GK-1
+/** @param {unknown} passthrough */
+/** @purity pure */
+function passthroughWithNamespaceNote(passthrough) {
+  if (!isFields(passthrough) || !Object.hasOwn(passthrough, 'xmlns')) return passthrough
+  const { xmlns, ...kept } = passthrough
+  return Object.hasOwn(kept, '#xmlns') ? kept : { ...kept, '#xmlns': xmlns }
+}
+
+// Why: the export can send every other assignment back as it came, so such a row keeps its own dates and units.
+/** @param {Fields} schedule */
+/** @purity pure */
+function heldAssignmentsOf(schedule) {
+  const taskUids = new Set(itemsOf(schedule.tasks).filter(isFields).map(({ uid }) => uid))
+  const resourceUids = new Set(itemsOf(schedule.resources).filter(isFields).map(({ uid }) => uid))
+  return new Set(itemsOf(schedule.assignments).filter(isFields).filter(({ taskUid, resourceUid }) =>
+    taskUid !== undefined && taskUids.has(taskUid) && resourceUid !== undefined && resourceUids.has(resourceUid)))
+}
+
+/** @param {string} entity @param {number} count */
+/** @purity pure */
+function passthroughOmissionNoteOf(entity, count) {
+  return `DATA LOSS: The converter dropped ${entity} MSPDI passthrough values (${count} ${count === 1 ? 'row' : 'rows'})`
+}
+
+// Spec: JCR-32, IMPS-878
+/** @param {Fields} schedule */
+/** @purity pure */
+function scheduleWithMspdiOmissions(schedule) {
+  const kept = { ...schedule }
+  const notes = []
+  const retiredTaskNoteOmissions = []
+  if (isFields(schedule.project)) {
+    const project = schedule.project
+    const passthrough = isFields(project.grs) ? project.grs.passthrough : undefined
+    const omitted = passthroughWithOmissions(passthrough, 'Project', true, new Set())
+    kept.project = rowWithPassthrough(project, passthroughWithNamespaceNote(omitted))
+    if (omitted !== passthrough) notes.push(passthroughOmissionNoteOf('Project', 1))
+  }
+
+  const projectGrs = isFields(schedule.project) ? schedule.project.grs : undefined
+  const projectPassthrough = isFields(projectGrs) ? projectGrs.passthrough : undefined
+  const costFieldIds = new Set(projectCostRule === undefined ? [] :
+    valuesAt(projectPassthrough, projectCostRule.path.slice(0, -1))
+      .filter(isFields)
+      .filter(isCostDefinition)
+      .map((definition) => itemsOf(definition.FieldID)[0])
+      .filter((id) => typeof id === 'string' && id.trim().length > 0))
+
+  const heldAssignments = heldAssignmentsOf(schedule)
+  for (const [entity, heldListKey, carriedListKey] of ROW_LISTS) {
+    let count = 0
+    for (const listKey of [heldListKey, carriedListKey]) {
+      const rows = schedule[listKey]
+      if (!Array.isArray(rows)) continue
+      const isCarriedList = listKey === carriedListKey
+      const retainedRows = []
+      for (const row of rows) {
+        if (!isFields(row)) {
+          retainedRows.push(row)
+          continue
+        }
+        const passthrough = isCarriedList ? row.mspdiElement : isFields(row.grs) ? row.grs.passthrough : undefined
+        const isHeldRow = !isCarriedList && (entity !== 'Assignment' || heldAssignments.has(row))
+        const retained = passthroughWithOmissions(passthrough, entity, isHeldRow, costFieldIds)
+        if (isCarriedList && retained === undefined) {
+          retainedRows.push(row)
+          continue
+        }
+        if (retained !== passthrough) count += 1
+        if (isCarriedList) {
+          retainedRows.push(retained === passthrough ? row : { ...row, mspdiElement: retained })
+          continue
+        }
+        let keptPassthrough = retained
+        if (entity === 'Task' && isFields(retained)) {
+          const { keptFields, omittedKeys } = fieldOmissionOf(retained, retiredTaskKeys)
+          if (omittedKeys.length > 0) {
+            for (const key of omittedKeys) retiredTaskNoteOmissions.push({ key, taskUid: row.uid })
+            keptPassthrough = Object.keys(keptFields).length === 0 ? undefined : keptFields
+          }
+        }
+        retainedRows.push(rowWithPassthrough(row, keptPassthrough))
+      }
+      kept[listKey] = retainedRows
+    }
+    if (count > 0) notes.push(passthroughOmissionNoteOf(entity, count))
+  }
+  return { schedule: kept, notes, retiredTaskNoteOmissions }
+}
+
+return { OMITTED_TASK_COLUMNS: OMITTED_TASK_COLUMNS, isWholeMspdiElementOmitted: isWholeMspdiElementOmitted, isWholeTaskPassthroughKeyOmitted: isWholeTaskPassthroughKeyOmitted, fieldOmissionOf: fieldOmissionOf, taskOmissionNoteOf: taskOmissionNoteOf, scheduleWithMspdiOmissions: scheduleWithMspdiOmissions };
+})();
+var module_schedule_import_omission = (function () {
+"use strict";
+// File: Schedule import omission: Drops the former MSPDI import record from legacy schedule fields.
+
+const LAST_MSPDI_IMPORT_KEY = 'lastMspdiImport'
+const LAST_MSPDI_IMPORT_NOTE = `DATA LOSS: The converter dropped ScheduleData.${LAST_MSPDI_IMPORT_KEY}`
+
+// Spec: FR-073
+/** @param {unknown} scheduleFields @purity pure */
+function scheduleImportOmissionOf(scheduleFields) {
+  if (scheduleFields === null || typeof scheduleFields !== 'object' || Array.isArray(scheduleFields)
+    || !Object.hasOwn(scheduleFields, LAST_MSPDI_IMPORT_KEY)) {
+    return { scheduleFields, notes: [] }
+  }
+
+  const keptFields = Object.fromEntries(
+    Object.entries(scheduleFields).filter(([key]) => key !== LAST_MSPDI_IMPORT_KEY),
+  )
+  return { scheduleFields: keptFields, notes: [LAST_MSPDI_IMPORT_NOTE] }
+}
+
+return { scheduleImportOmissionOf: scheduleImportOmissionOf };
+})();
+var module_alpha_to_beta = (function () {
 "use strict";
 // @ts-check
 // Converts an alpha GRS JSON document (schemaVersion 2026-10-19T00:35:37Z) into the
@@ -268,11 +1113,13 @@ footer { margin-top: 40px; }
 // (CR-851 section 4.1, rulings JDG-3306 and JDG-3307).
 //
 // Pure: no DOM, no I/O, no clock, no randomness. The same input gives the same output.
-// The rule of every alpha key is in MAPPING.md next to this file; the comments below name
-// the rows by their alpha path. It is step JCS-1 of the GRS JSON Version Converter
-// (spec/grs-json-converter-spec-ja.md): grs-json-versions.mjs calls it, and
-// build_converter_page.py inlines both into docs/grs-json-converter/index.html, so it must
-// stay one plain module with no imports.
+var OMITTED_TASK_COLUMNS = module_mspdi_omissions.OMITTED_TASK_COLUMNS;
+var fieldOmissionOf = module_mspdi_omissions.fieldOmissionOf;
+var isWholeMspdiElementOmitted = module_mspdi_omissions.isWholeMspdiElementOmitted;
+var isWholeTaskPassthroughKeyOmitted = module_mspdi_omissions.isWholeTaskPassthroughKeyOmitted;
+var scheduleWithMspdiOmissions = module_mspdi_omissions.scheduleWithMspdiOmissions;
+var taskOmissionNoteOf = module_mspdi_omissions.taskOmissionNoteOf;
+var scheduleImportOmissionOf = module_schedule_import_omission.scheduleImportOmissionOf;
 
 /** The only alpha shape this converter reads (both alpha releases share it). */
 const ALPHA_SCHEMA_VERSION = '2026-10-19T00:35:37Z'
@@ -356,6 +1203,7 @@ function uidName(uid) {
  *   into grs-json-versions.json, and the test reads the same file. Step JCS-2 (early-beta-to-semver.mjs) then
  *   writes GRS JSON 1.0.0 from the result, and step JCS-3 (semver-1-to-2.mjs) GRS JSON 2.0.0.
  * @returns {Converted | Refused}
+ * @purity pure
  */
 function convertAlphaToBeta(alpha, betaSchemaVersionUtc) {
   if (typeof betaSchemaVersionUtc !== 'string' || !UTC_INSTANT.test(betaSchemaVersionUtc)) {
@@ -827,8 +1675,10 @@ function mspdiValueOf(element) {
 /**
  * Adds alpha CarryElements to an MspdiValue object, grouped by name (R9).
  * @param {Obj} out @param {Obj[]} elements @param {Notes} [notes] @param {string} [where]
+ * @param {(name: string) => boolean} [isOmitted]
  */
-function addElements(out, elements, notes, where) {
+/** @purity non-pure */
+function addElements(out, elements, notes, where, isOmitted) {
   /** @type {Map<string, Obj[]>} */
   const byName = new Map()
   const ordered = [...elements].sort((a, b) => (a.ordinal ?? 0) - (b.ordinal ?? 0))
@@ -839,7 +1689,7 @@ function addElements(out, elements, notes, where) {
   }
   for (const [name, values] of byName) {
     const many = REPEATABLE.has(name) || values.length > 1
-    if (Object.hasOwn(out, name)) joinValues(out, name, values, notes, where)
+    if (Object.hasOwn(out, name)) joinValues(out, name, values, isOmitted?.(name) ? undefined : notes, where)
     else out[name] = many ? values : values[0]
   }
 }
@@ -864,16 +1714,18 @@ function joinValues(out, name, values, notes, where) {
  * @param {Notes} notes @param {string} where
  * @param {Obj} [extra] MSPDI values the converter adds (out-of-range references)
  * @param {string[]} [lifted] carry keys that the beta entity holds as its own keys
+ * @param {(name: string) => boolean} [isOmitted]
  * @returns {Obj | undefined}
  */
-function passthroughOf(alpha, notes, where, extra, lifted = []) {
+/** @purity non-pure */
+function passthroughOf(alpha, notes, where, extra, lifted = [], isOmitted) {
   /** @type {Obj} */
   const out = {}
   for (const [key, value] of Object.entries(isObject(alpha.carry) ? alpha.carry : {})) {
     if (!lifted.includes(key)) out[key] = String(value)
   }
   for (const [key, value] of Object.entries(extra ?? {})) out[key] = value
-  addElements(out, arrayOf(alpha.carryElements), notes, where)
+  addElements(out, arrayOf(alpha.carryElements), notes, where, isOmitted)
   return Object.keys(out).length > 0 ? out : undefined
 }
 
@@ -939,13 +1791,34 @@ function passthroughList(written, carried, precedingKey) {
 // The document.
 // ---------------------------------------------------------------------------
 
-/** @param {unknown} alpha @param {string} betaSchemaVersionUtc @param {Notes} notes @returns {Obj} */
+/** @param {Obj} task @param {Notes} notes */
+/** @purity non-pure */
+function recordAndDropFormerTaskColumns(task, notes) {
+  const columns = fieldOmissionOf(task, OMITTED_TASK_COLUMNS)
+  for (const column of columns.omittedKeys) {
+    if (task[column] !== null && task[column] !== undefined) notes.add(taskOmissionNoteOf(column), uidName(task.uid))
+  }
+  return columns.keptFields
+}
+
+/** @param {unknown} alpha @param {string} betaSchemaVersionUtc @param {Notes} notes @returns {Obj} @purity non-pure */
 function convertDocument(alpha, betaSchemaVersionUtc, notes) {
   const checked = checkedAlphaDocument(alpha)
+  const importOmissionNote = scheduleImportOmissionOf(checked.schedule).notes[0]
+    ?? scheduleImportOmissionOf(checked.scheduleData).notes[0]
+  if (importOmissionNote !== undefined) notes.add(importOmissionNote)
   const sessionIdOf = importSessionIdDeriver(checked)
-  const read = withAlphaFaultsMended(withUidsInRange(checked, notes), notes)
+  const tasks = checked.schedule.tasks.map(
+    /** @purity non-pure */ (/** @type {unknown} */ task) => isObject(task) ? recordAndDropFormerTaskColumns(task, notes) : task,
+  )
+  const read = withAlphaFaultsMended(withUidsInRange({ ...checked, schedule: { ...checked.schedule, tasks } }, notes), notes)
   const groups = convertTaskGroups(read.schedule, read.documentSettings, notes)
-  const scheduleData = convertScheduleData(read.schedule, groups, sessionIdOf, notes)
+  const omissions = scheduleWithMspdiOmissions(convertScheduleData(read.schedule, groups, sessionIdOf, notes))
+  for (const { key, taskUid } of omissions.retiredTaskNoteOmissions) {
+    notes.add(taskOmissionNoteOf(`grs.passthrough.${key}`), uidName(taskUid))
+  }
+  for (const note of omissions.notes) notes.add(note)
+  const scheduleData = omissions.schedule
   const beta = /** @type {Obj} */ ({})
   beta.$schema = SCHEMA_ADDRESS
   beta.schemaVersionUtc = betaSchemaVersionUtc
@@ -1028,23 +1901,20 @@ function withAlphaFaultsMended(alpha, notes) {
   return copy
 }
 
-/**
- * IV-15: no task import origin may be last included in an MSPDI import later than the import count. The alpha
- * GRS opened such counts. An origin later than the count is set to the count; origins with no import counted
- * (count 0 or none) raise the count to 1, the first import, since an origin is made only by an import.
- * @param {Obj} schedule @param {Notes} notes
- */
+// Why: The alpha reader accepted origin counts that the current format rejects.
+/** @param {Obj} schedule @param {Notes} notes */
+/** @purity non-pure */
 function mendImportCounts(schedule, notes) {
   const origins = arrayOf(schedule.taskOrigins).filter(isObject)
   if (origins.length === 0) return
   const project = schedule.project
   if (!isInteger(project.importSequence) || project.importSequence < 1) {
-    notes.add(`The document held task import origins but an MSPDI import count of ${JSON.stringify(project.importSequence ?? null)}; the count is written as 1, the first import`)
+    notes.add(`The document held task import origins but a document merge count of ${JSON.stringify(project.importSequence ?? null)}; the count is written as 1, the first import`)
     project.importSequence = 1
   }
   for (const origin of origins) {
     if (!isInteger(origin.lastSeenImportSequence) || origin.lastSeenImportSequence <= project.importSequence) continue
-    notes.add(`A task import origin was last included in an import later than the MSPDI import count (${project.importSequence}); the import origin is written as included in the latest import`, origin.taskUid)
+    notes.add(`A task import origin was last included in an import later than the document merge count (${project.importSequence}); the import origin is written as included in the latest import`, origin.taskUid)
     origin.lastSeenImportSequence = project.importSequence
   }
 }
@@ -1165,9 +2035,9 @@ function mendRepeatedKeys(schedule, issuer, notes) {
  * IV-7 and IV-2 on calendars. The alpha GRS counted days by the project calendar, else the base calendar of the
  * lowest ordinal, else a built-in Monday-to-Friday calendar (working-calendar.ts, FR-054). A document without a
  * calendar gets that built-in calendar; a project calendar uid that names no calendar is pointed at the
- * calendar the alpha GRS used. A task, resource or base calendar uid that names no calendar is dropped (the
- * alpha GRS found nothing there).
+ * calendar the alpha GRS used. A resource or base calendar uid that names no calendar is dropped.
  * @param {Obj} schedule @param {ReturnType<typeof uidIssuer>} issuer @param {Notes} notes
+ * @purity non-pure
  */
 function mendCalendars(schedule, issuer, notes) {
   const calendars = schedule.calendars
@@ -1196,12 +2066,10 @@ function mendCalendars(schedule, issuer, notes) {
     project.calendarUid = uid
   }
   const uids = held()
-  for (const [rows, what] of /** @type {[unknown, string][]} */ ([[schedule.tasks, 'task'], [schedule.resources, 'resource']])) {
-    for (const row of arrayOf(rows)) {
-      if (!isObject(row) || !isUid(row.calendarUid) || uids.has(row.calendarUid)) continue
-      notes.add(`A ${what} named a calendar the document does not hold; the reference was dropped`, `${row.uid} -> ${row.calendarUid}`)
-      row.calendarUid = null
-    }
+  for (const resource of arrayOf(schedule.resources)) {
+    if (!isObject(resource) || !isUid(resource.calendarUid) || uids.has(resource.calendarUid)) continue
+    notes.add('A resource named a calendar the document does not hold; the reference was dropped', `${resource.uid} -> ${resource.calendarUid}`)
+    resource.calendarUid = null
   }
   for (const row of calendars) {
     if (!isObject(row) || !isUid(row.baseCalendarUid) || uids.has(row.baseCalendarUid)) continue
@@ -1424,15 +2292,14 @@ function rewriteTaskReferences(alpha, map) {
   }
 }
 
-/** -1 in a calendar reference is the MSPDI "none" and is never rewritten. @param {Obj} alpha @param {Map<unknown, number>} map */
+/** @param {Obj} alpha @param {Map<unknown, number>} map @purity non-pure */
 function rewriteCalendarReferences(alpha, map) {
   map.delete(-1)
   if (map.size === 0) return
   const schedule = alpha.schedule
   remapKey(schedule.project, 'calendarUid', map)
-  for (const [list, key] of /** @type {[unknown, string][]} */ ([
-    [schedule.tasks, 'calendarUid'], [schedule.resources, 'calendarUid'], [schedule.calendars, 'baseCalendarUid'],
-  ])) for (const row of arrayOf(list)) remapKey(row, key, map)
+  for (const resource of arrayOf(schedule.resources)) remapKey(resource, 'calendarUid', map)
+  for (const calendar of arrayOf(schedule.calendars)) remapKey(calendar, 'baseCalendarUid', map)
 }
 
 // --- documentStamp and changeLog ---------------------------------------------
@@ -1598,6 +2465,7 @@ function convertTaskGroup(group, id, parentId, siblingIndex, handed, taskNames, 
  * @param {Obj} schedule @param {Groups} groups @param {(sourceProjectId: unknown) => string} sessionIdOf
  * @param {Notes} notes @returns {Obj}
  */
+/** @purity non-pure */
 function convertScheduleData(schedule, groups, sessionIdOf, notes) {
   const project = schedule.project
   /** @type {Obj} */
@@ -1660,7 +2528,8 @@ function convertScheduleData(schedule, groups, sessionIdOf, notes) {
       const assignment = { uid: row.uid }
       put(assignment, 'taskUid', row.taskUid)
       put(assignment, 'resourceUid', row.resourceUid)
-      put(assignment, 'grs', grsOf(passthroughOf(row, notes, `assignment ${row.uid}`)))
+      put(assignment, 'grs', grsOf(passthroughOf(row, notes, `assignment ${row.uid}`, undefined, [],
+        (name) => isWholeMspdiElementOmitted('Assignment', name, false))))
       assignments.push(assignment)
       writtenAssignments.push({ uid: row.uid })
     } else {
@@ -1681,6 +2550,7 @@ function convertScheduleData(schedule, groups, sessionIdOf, notes) {
 }
 
 /** @param {Obj} project @param {Obj[]} elements @param {Notes} notes */
+/** @purity non-pure */
 function convertProject(project, elements, notes) {
   /** @type {Obj} */
   const out = {}
@@ -1704,7 +2574,8 @@ function convertProject(project, elements, notes) {
   for (const key of ['minutesPerDay', 'minutesPerWeek', 'daysPerMonth']) if (isInteger(project[key])) out[key] = project[key]
   if (isInteger(project.weekStartDay)) out.weekStartDay = project.weekStartDay
   put(out, 'statusDate', dateTime(project.statusDate, 'project.statusDate', 'dateDay', finishTimeOf(project)))
-  put(out, 'grs', grsOf(passthroughOf({ carry: project.carry, carryElements: elements }, notes, 'project', extra)))
+  put(out, 'grs', grsOf(passthroughOf({ carry: project.carry, carryElements: elements }, notes, 'project', extra, [],
+    (name) => isWholeMspdiElementOmitted('Project', name, true))))
   return out
 }
 
@@ -1797,6 +2668,7 @@ function convertException(row, calendarUid, notes) {
 }
 
 /** @param {Obj} row @param {Notes} notes */
+/** @purity non-pure */
 function convertResource(row, notes) {
   /** @type {Obj} */
   const out = { uid: row.uid }
@@ -1813,7 +2685,8 @@ function convertResource(row, notes) {
     if (isUid(row.calendarUid)) out.calendarUid = row.calendarUid
     else notes.add('A resource calendar uid outside 1..2147483647 (MSPDI -1 = none) was dropped', row.uid)
   }
-  put(out, 'grs', grsOf(passthroughOf(row, notes, `resource ${row.uid}`, extra)))
+  put(out, 'grs', grsOf(passthroughOf(row, notes, `resource ${row.uid}`, extra, [],
+    (name) => isWholeMspdiElementOmitted('Resource', name, true))))
   return out
 }
 
@@ -2026,9 +2899,7 @@ function actualDatesOf(task, where, notes, finishTime) {
   return { actualStart: finished.end === undefined ? stopped.start : finished.start, stop: stopped.end, actualFinish: finished.end }
 }
 
-/**
- * @param {Obj} task @param {TaskJoin} joined @param {Notes} notes
- */
+/** @param {Obj} task @param {TaskJoin} joined @param {Notes} notes @purity non-pure */
 function convertTask(task, joined, notes) {
   const where = `task ${task.uid}`
   if (joined.groupId === undefined) {
@@ -2056,10 +2927,6 @@ function convertTask(task, joined, notes) {
   if (isInteger(task.percentComplete) && task.percentComplete >= 0) out.percentComplete = task.percentComplete
   put(out, 'actualStart', actual.actualStart)
   put(out, 'actualFinish', actual.actualFinish)
-  if (task.calendarUid !== null && task.calendarUid !== undefined) {
-    if (isUid(task.calendarUid)) out.calendarUid = task.calendarUid
-    else notes.add('A task calendar uid outside 1..2147483647 (MSPDI -1 = the project calendar) was dropped', task.uid)
-  }
   put(out, 'deadline', taskDateTime(task.deadline, `The deadline of ${where}`, notes, 'dateDay', finishTime))
   put(out, 'hyperlink', hyperlink)
   put(out, 'hyperlinkAddress', hyperlinkAddress)
@@ -2086,7 +2953,7 @@ function convertTask(task, joined, notes) {
   const lifted = isRunning
     ? ['Hyperlink', 'HyperlinkAddress']
     : [hyperlink === undefined ? '' : 'Hyperlink', hyperlinkAddress === undefined ? '' : 'HyperlinkAddress']
-  const passthrough = passthroughOf(task, notes, where, undefined, lifted) ?? {}
+  const passthrough = passthroughOf(task, notes, where, undefined, lifted, isWholeTaskPassthroughKeyOmitted) ?? {}
   if (carriedLinks.length > 0) joinValues(passthrough, 'PredecessorLink', carriedLinks, notes, where)
   put(grs, 'passthrough', passthrough)
   out.grs = grs
@@ -2187,7 +3054,7 @@ function convertOrigin(origin, taskUid, sessionIdOf, notes) {
   let lastSeen = origin.lastSeenImportSequence
   if (!isInteger(lastSeen) || lastSeen < 1) {
     lastSeen = 1
-    notes.add('A task import origin with a last seen import below 1 is written with 1, the lowest value GRS JSON 2.0.0 holds; with an MSPDI import count of 2 or more the origin still reads as left out of the latest import', taskUid)
+    notes.add('A task import origin with a last seen import below 1 is written with 1, the lowest value GRS JSON 2.0.0 holds; with a document merge count of 2 or more the origin still reads as left out of the latest import', taskUid)
   }
   out.mspdiImportCountWhenLastIncluded = lastSeen
   return out
@@ -2665,14 +3532,7 @@ var module_early_beta_to_semver = (function () {
 // UTC instant form) into GRS JSON 1.0.0 (root key grsJsonVersion). It is step JCS-2 of the GRS JSON
 // Version Converter (spec/grs-json-converter-spec-ja.md, JCR-29; CR-906).
 //
-// Only the two root keys change, because CR-905 opened the frozen beta shape for those two keys alone:
-// schemaVersionUtc becomes grsJsonVersion in the same place, and buildVersionUtc is dropped without a
-// writerBuiltAt (the converter is not a GRS build). Every other key keeps its name, value and place.
-// The step gives no note.
-//
-// Pure: no DOM, no I/O, no clock. grs-json-versions.mjs calls it, generate_startup_template.py runs it,
-// and build_converter_page.py inlines it into docs/grs-json-converter/index.html, so it must stay one
-// plain module with no imports.
+var scheduleImportOmissionOf = module_schedule_import_omission.scheduleImportOmissionOf;
 
 /** The root key of the early beta version (JCV-2). */
 const EARLY_BETA_KEY = 'schemaVersionUtc'
@@ -2692,6 +3552,7 @@ const DROPPED_KEY = 'buildVersionUtc'
  * @param {string} earlyBetaSchemaVersionUtc the value that recognizes an early beta file (the JCV-2 value)
  * @param {string} grsJsonVersion the grsJsonVersion to write (the JCV-3 value)
  * @returns {EarlyBetaConverted | EarlyBetaRefused}
+ * @purity pure
  */
 function convertEarlyBetaToSemver(earlyBeta, earlyBetaSchemaVersionUtc, grsJsonVersion) {
   if (typeof earlyBetaSchemaVersionUtc !== 'string' || earlyBetaSchemaVersionUtc === '') {
@@ -2706,14 +3567,15 @@ function convertEarlyBetaToSemver(earlyBeta, earlyBetaSchemaVersionUtc, grsJsonV
   if (root === undefined || !Object.hasOwn(root, EARLY_BETA_KEY) || root[EARLY_BETA_KEY] !== earlyBetaSchemaVersionUtc) {
     return { ok: false, message: `The file is not an early beta GRS JSON file: schemaVersionUtc is not ${earlyBetaSchemaVersionUtc}.` }
   }
+  const scheduleOmission = scheduleImportOmissionOf(root['scheduleData'])
   /** @type {Record<string, unknown>} */
   const doc = {}
   for (const [key, value] of Object.entries(root)) {
     if (key === DROPPED_KEY) continue
     if (key === EARLY_BETA_KEY) doc[SEMVER_KEY] = grsJsonVersion
-    else doc[key] = value
+    else doc[key] = key === 'scheduleData' ? scheduleOmission.scheduleFields : value
   }
-  return { ok: true, doc, notes: [] }
+  return { ok: true, doc, notes: scheduleOmission.notes }
 }
 
 return { convertEarlyBetaToSemver: convertEarlyBetaToSemver };
@@ -2737,12 +3599,15 @@ var module_semver_1_to_2 = (function () {
 // default finish time in it. Where the two differ, the instant the 1.x GRS read is written, so every length stays (JCR-42).
 //
 // A text longer than GRS JSON 2.0.0 allows is cut at its end, and a hyperlink URL is left out, each with a note
-// holding the full text (JCR-35). Every other key keeps its name, value and place.
+// holding the full text (JCR-35).
 //
 // Spec: IMPS-2121, IMPS-2290, IMPS-2291, IMPS-2292
-// Pure: no DOM, no I/O, no clock. grs-json-versions.mjs calls it, generate_startup_template.py runs it,
-// and build_converter_page.py inlines it into docs/grs-json-converter/index.html, so it must stay one
-// plain module with no imports.
+
+var OMITTED_TASK_COLUMNS = module_mspdi_omissions.OMITTED_TASK_COLUMNS;
+var fieldOmissionOf = module_mspdi_omissions.fieldOmissionOf;
+var scheduleWithMspdiOmissions = module_mspdi_omissions.scheduleWithMspdiOmissions;
+var taskOmissionNoteOf = module_mspdi_omissions.taskOmissionNoteOf;
+var scheduleImportOmissionOf = module_schedule_import_omission.scheduleImportOmissionOf;
 
 /** The root key of the semver versions (JCV-3, JCV-4). */
 const VERSION_KEY = 'grsJsonVersion'
@@ -3333,6 +4198,23 @@ function withNewProgressKeys(task, calendar, noted) {
     (key === place ? progress : OLD_PROGRESS_KEYS.includes(key) ? [] : [[key, value]])))
 }
 
+/** @param {Map<string, string[]>} uidsByNote @param {string} taskFieldPath @param {string} uid @purity non-pure */
+function addTaskOmissionUid(uidsByNote, taskFieldPath, uid) {
+  const note = taskOmissionNoteOf(taskFieldPath)
+  const uids = uidsByNote.get(note) ?? []
+  uids.push(uid)
+  uidsByNote.set(note, uids)
+}
+
+/** @param {Record<string, unknown>} task @param {Map<string, string[]>} uidsByNote */
+/** @purity non-pure */
+function recordAndDropFormerTaskColumns(task, uidsByNote) {
+  const columns = fieldOmissionOf(task, OMITTED_TASK_COLUMNS)
+  const uid = Number.isInteger(task['uid']) ? String(task['uid']) : 'without an integer uid'
+  for (const column of columns.omittedKeys) addTaskOmissionUid(uidsByNote, column, uid)
+  return columns.keptFields
+}
+
 /**
  * One task: the times of JCR-42 first, because the slopes and the progress are counted from the dates that are written.
  * @param {Record<string, unknown>} task
@@ -3346,7 +4228,8 @@ function convertedTask(task, calendar, noted) {
   // Why: table 7 removes the stop or the resume of some tasks, and no time is written in a removed date.
   const isTimeWritten = Object.keys(timed).some((key) => timed[key] !== task[key] && converted[NEW_PROGRESS_KEY_OF[key] ?? key] === timed[key])
   if (isTimeWritten) noted.finishTimeWritten.push(String(task['uid']))
-  return converted
+  return changedAt(converted, ['grs', 'importOrigin'], (origin) =>
+    withFieldRenamed(origin, 'mspdiImportCountWhenLastIncluded', 'documentMergeCountWhenLastIncluded'))
 }
 
 /**
@@ -3404,6 +4287,16 @@ function changedAt(value, path, change) {
   if (step === undefined) return change(value)
   if (!isFields(value) || !Object.hasOwn(value, step)) return value
   return mapped(value, (key, held) => [key, key === step ? changedAt(held, rest, change) : held])
+}
+
+/** @param {unknown} fields @param {string} oldKey @param {string} newKey */
+/** @purity pure */
+function withFieldRenamed(fields, oldKey, newKey) {
+  if (!isFields(fields) || !Object.hasOwn(fields, oldKey)) return fields
+  if (Object.hasOwn(fields, newKey)) {
+    return Object.fromEntries(Object.entries(fields).filter(([key]) => key !== oldKey))
+  }
+  return mapped(fields, (key, value) => [key === oldKey ? newKey : key, value])
 }
 
 const GRAPHEMES = new Intl.Segmenter([], { granularity: 'grapheme' })
@@ -3465,6 +4358,7 @@ function noteOf(what, uids) {
   return [`${what} (${uids.length > 1 ? `${uids.length} times; ` : ''}${where})`]
 }
 
+// Spec: JCR-32
 /**
  * Converts one GRS JSON 1.x document (JCR-32 to JCR-43).
  * @param {unknown} document the parsed JSON of the GRS JSON 1.x file
@@ -3486,8 +4380,15 @@ function convertSemver1ToSemver2(document, grsJsonVersion, textColumns = []) {
   /** @type {ProjectCalendar | undefined} */
   let read
   const calendar = () => (read ??= projectCalendarOf(document['scheduleData']))
-  const tasksConverted = changedAt(withPercentNamesRenamed(document), ['scheduleData', 'tasks'], (tasks) =>
-    Array.isArray(tasks) ? tasks.map((task) => (isFields(task) ? convertedTask(task, calendar(), noted) : task)) : tasks)
+  /** @type {Map<string, string[]>} */
+  const omissionUidsByNote = new Map()
+  const scheduleOmission = scheduleImportOmissionOf(document['scheduleData'])
+  const withScheduleMergeCountRenamed = changedAt(document, ['scheduleData'], () =>
+    withFieldRenamed(scheduleOmission.scheduleFields, 'mspdiImportCount', 'documentMergeCount'))
+  const tasksConverted = changedAt(withPercentNamesRenamed(withScheduleMergeCountRenamed), ['scheduleData', 'tasks'], (tasks) =>
+    Array.isArray(tasks) ? tasks.map((task) => (
+      isFields(task) ? convertedTask(recordAndDropFormerTaskColumns(task, omissionUidsByNote), calendar(), noted) : task
+    )) : tasks)
   const baselinesConverted = changedAt(tasksConverted, ['scheduleData', 'baselineTasks'], (rows) =>
     Array.isArray(rows) ? rows.map((row) => (isFields(row) ? convertedBaselineTask(row, calendar(), noted) : row)) : rows)
   /** @type {string[]} */
@@ -3507,11 +4408,26 @@ function convertSemver1ToSemver2(document, grsJsonVersion, textColumns = []) {
   const textNotes = []
   const textsWithin = textColumns.reduce(
     (held, column) => withTextsWithin(held, column.place.split('/').slice(1), '', column, textNotes), framesNamed)
-  const doc = /** @type {Record<string, unknown>} */ (changedAt(textsWithin, [VERSION_KEY], () => grsJsonVersion))
+  const converted = /** @type {Record<string, unknown>} */ (changedAt(textsWithin, [VERSION_KEY], () => grsJsonVersion))
+  const schedule = converted['scheduleData']
+  const omissions = isFields(schedule) ? scheduleWithMspdiOmissions(schedule) : undefined
+  for (const { key, taskUid } of omissions?.retiredTaskNoteOmissions ?? []) {
+    const uid = Number.isInteger(taskUid) ? String(taskUid) : 'without an integer uid'
+    addTaskOmissionUid(omissionUidsByNote, `grs.passthrough.${key}`, uid)
+  }
+  const doc = omissions === undefined ? converted : { ...converted, scheduleData: omissions.schedule }
   const progressNotes = /** @type {(keyof typeof PROGRESS_NOTES)[]} */ (Object.keys(PROGRESS_NOTES)).flatMap((kind) => noteOf(PROGRESS_NOTES[kind], noted[kind]))
   // Why: a task and its BaselineTask share one uid, which the note names once.
   const finishTimeNotes = noteOf(FINISH_TIME_NOTE, [...new Set(noted.finishTimeWritten)])
-  return { ok: true, doc, notes: [...noteOf(CUT_NOTE, noted.cut), ...textNotes, ...progressNotes, ...finishTimeNotes, ...statusDateNotes] }
+  const taskOmissionNotes = [...omissionUidsByNote].flatMap(([note, uids]) => noteOf(note, uids))
+  return {
+    ok: true,
+    doc,
+    notes: [
+      ...noteOf(CUT_NOTE, noted.cut), ...textNotes, ...progressNotes, ...finishTimeNotes,
+      ...statusDateNotes, ...taskOmissionNotes, ...(omissions?.notes ?? []), ...scheduleOmission.notes,
+    ],
+  }
 }
 
 return { convertSemver1ToSemver2: convertSemver1ToSemver2 };
@@ -3796,7 +4712,7 @@ var convertedText = module_grs_json_versions.convertedText;
 var withoutBom = module_grs_json_versions.withoutBom;
 
 
-  var VERSION_TABLE = checkVersionTable({"comment": "Generated by tools/grs-json-converter/build_converter_page.py from table 1 of spec/grs-json-converter-spec-ja.md. Do not edit by hand.", "versions": [{"id": "JCV-1", "key": "schemaVersion", "label": {"en": "alpha", "ja": "\u03b1 \u7248"}, "name": "alpha", "value": "2026-10-19T00:35:37Z"}, {"id": "JCV-2", "key": "schemaVersionUtc", "label": {"en": "early beta", "ja": "\u5148\u884c \u03b2 \u7248"}, "name": "beta", "value": "2026-11-29T06:07:34Z"}, {"id": "JCV-3", "key": "grsJsonVersion", "label": {"en": "GRS JSON 1.x", "ja": "GRS JSON 1.x"}, "name": "1.0.0", "value": "1.0.0"}, {"id": "JCV-4", "key": "grsJsonVersion", "label": {"en": "GRS JSON 2.x", "ja": "GRS JSON 2.x"}, "name": "2.0.0", "textColumns": [{"isUrl": false, "maxLength": 255, "place": "/scheduleData/lastMspdiImport/fileName"}, {"isUrl": false, "maxLength": 255, "place": "/scheduleData/project/name"}, {"isUrl": false, "maxLength": 512, "place": "/scheduleData/project/title"}, {"isUrl": false, "maxLength": 512, "place": "/scheduleData/project/subject"}, {"isUrl": false, "maxLength": 512, "place": "/scheduleData/project/category"}, {"isUrl": false, "maxLength": 512, "place": "/scheduleData/project/company"}, {"isUrl": false, "maxLength": 512, "place": "/scheduleData/project/manager"}, {"isUrl": false, "maxLength": 512, "place": "/scheduleData/project/author"}, {"isUrl": false, "maxLength": 512, "place": "/scheduleData/calendars/*/name"}, {"isUrl": false, "maxLength": 512, "place": "/scheduleData/calendars/*/exceptions/*/name"}, {"isUrl": false, "maxLength": 512, "place": "/scheduleData/tasks/*/name"}, {"isUrl": false, "maxLength": 512, "place": "/scheduleData/tasks/*/hyperlink"}, {"isUrl": true, "maxLength": 2048, "place": "/scheduleData/tasks/*/hyperlinkAddress"}, {"isUrl": false, "maxLength": 65535, "place": "/scheduleData/tasks/*/notes"}, {"isUrl": false, "maxLength": 1024, "place": "/scheduleData/tasks/*/grs/aiUsageNote"}, {"isUrl": false, "maxLength": 512, "place": "/scheduleData/resources/*/name"}, {"isUrl": false, "maxLength": 512, "place": "/scheduleData/taskGroups/*/name"}, {"isUrl": true, "maxLength": 2048, "place": "/scheduleData/taskGroups/*/hyperlinkAddress"}, {"isUrl": false, "maxLength": 512, "place": "/scheduleData/taskGroups/*/hyperlink"}, {"isUrl": false, "maxLength": 512, "place": "/scheduleData/taskGroups/*/allowedEditorGroupName"}, {"isUrl": false, "maxLength": 512, "place": "/scheduleData/baselineTasks/*/name"}, {"isUrl": false, "maxLength": 65535, "place": "/scheduleData/commentBoxes/*/text"}, {"isUrl": true, "maxLength": 2048, "place": "/scheduleData/commentBoxes/*/hyperlinkAddress"}, {"isUrl": false, "maxLength": 512, "place": "/scheduleData/commentBoxes/*/hyperlink"}], "value": "2.0.0"}]});
+  var VERSION_TABLE = checkVersionTable({"comment": "Generated by tools/grs-json-converter/build_converter_page.py from table 1 of spec/grs-json-converter-spec-ja.md. Do not edit by hand.", "versions": [{"id": "JCV-1", "key": "schemaVersion", "label": {"en": "alpha", "ja": "\u03b1 \u7248"}, "name": "alpha", "value": "2026-10-19T00:35:37Z"}, {"id": "JCV-2", "key": "schemaVersionUtc", "label": {"en": "early beta", "ja": "\u5148\u884c \u03b2 \u7248"}, "name": "beta", "value": "2026-11-29T06:07:34Z"}, {"id": "JCV-3", "key": "grsJsonVersion", "label": {"en": "GRS JSON 1.x", "ja": "GRS JSON 1.x"}, "name": "1.0.0", "value": "1.0.0"}, {"id": "JCV-4", "key": "grsJsonVersion", "label": {"en": "GRS JSON 2.x", "ja": "GRS JSON 2.x"}, "name": "2.0.0", "textColumns": [{"isUrl": false, "maxLength": 255, "place": "/scheduleData/project/name"}, {"isUrl": false, "maxLength": 512, "place": "/scheduleData/project/title"}, {"isUrl": false, "maxLength": 512, "place": "/scheduleData/project/subject"}, {"isUrl": false, "maxLength": 512, "place": "/scheduleData/project/category"}, {"isUrl": false, "maxLength": 512, "place": "/scheduleData/project/company"}, {"isUrl": false, "maxLength": 512, "place": "/scheduleData/project/manager"}, {"isUrl": false, "maxLength": 512, "place": "/scheduleData/project/author"}, {"isUrl": false, "maxLength": 512, "place": "/scheduleData/calendars/*/name"}, {"isUrl": false, "maxLength": 512, "place": "/scheduleData/calendars/*/exceptions/*/name"}, {"isUrl": false, "maxLength": 512, "place": "/scheduleData/tasks/*/name"}, {"isUrl": false, "maxLength": 512, "place": "/scheduleData/tasks/*/hyperlink"}, {"isUrl": true, "maxLength": 2048, "place": "/scheduleData/tasks/*/hyperlinkAddress"}, {"isUrl": false, "maxLength": 65535, "place": "/scheduleData/tasks/*/notes"}, {"isUrl": false, "maxLength": 1024, "place": "/scheduleData/tasks/*/grs/aiUsageNote"}, {"isUrl": false, "maxLength": 512, "place": "/scheduleData/resources/*/name"}, {"isUrl": false, "maxLength": 512, "place": "/scheduleData/taskGroups/*/name"}, {"isUrl": true, "maxLength": 2048, "place": "/scheduleData/taskGroups/*/hyperlinkAddress"}, {"isUrl": false, "maxLength": 512, "place": "/scheduleData/taskGroups/*/hyperlink"}, {"isUrl": false, "maxLength": 512, "place": "/scheduleData/taskGroups/*/allowedEditorGroupName"}, {"isUrl": false, "maxLength": 512, "place": "/scheduleData/baselineTasks/*/name"}, {"isUrl": false, "maxLength": 65535, "place": "/scheduleData/commentBoxes/*/text"}, {"isUrl": true, "maxLength": 2048, "place": "/scheduleData/commentBoxes/*/hyperlinkAddress"}, {"isUrl": false, "maxLength": 512, "place": "/scheduleData/commentBoxes/*/hyperlink"}], "value": "2.0.0"}]});
   var WORDS = {"en": {"JCW-1": "GRS JSON Version Converter", "JCW-10": "The versions appear here when you drop a file.", "JCW-11": "File", "JCW-12": "Version of the file", "JCW-13": "Convert to", "JCW-14": "Download the converted file", "JCW-15": "{label} ({key} {value})", "JCW-16": "Convert and download", "JCW-17": "File name:", "JCW-18": "GRS JSON {value}", "JCW-2": "GRS JSON Version Converter", "JCW-20": "The file is already the newest version. The file needs no conversion: open the file in the GRS unchanged.", "JCW-21": "The converter page does not know the version of the file ({key} {value}). The version may be newer than the converter page: use the newest converter page.", "JCW-22": "The file is not a GRS JSON file: the file has none of grsJsonVersion, schemaVersionUtc, or schemaVersion.", "JCW-23": "The file is not JSON: {reason}", "JCW-24": "The file could not be read.", "JCW-25": "Converted and downloaded. Open the downloaded file in the GRS.", "JCW-26": "The file could not be converted. The reason (in English): {reason}", "JCW-27": "What the conversion changed ({count}, in English)", "JCW-28": "The conversion changed nothing beyond the format.", "JCW-3": "Converts a GRS JSON file of GoodRelax Scheduler (GRS) into the format of another version.", "JCW-30": "Details", "JCW-31": "The conversion scripts, the rules of each conversion and how to report a problem are in the converter folder of the GoodRelax Scheduler repository on GitHub. Read README.md in the converter folder first.", "JCW-32": "Convert many files at once on your PC", "JCW-33": "If you have many files, you can run the same conversion on your own PC for a whole folder. The PC conversion works without the converter page and without a network.", "JCW-34": "Install Node.js (version 20 or later).", "JCW-35": "On the GitHub page of the repository, press Code and then Download ZIP, and unpack the ZIP. You need no git.", "JCW-36": "Open a terminal in the unpacked folder and run:", "JCW-37": "The command converts every .json in old-files to GRS JSON 2.0.0 and writes the converted files into converted. The command does not change the original files.", "JCW-38": "The options and the messages are described in the README.md of the converter folder.", "JCW-39": "GRS JSON Version Converter. The converter page works offline: you can also save the converter page and open the saved page from your PC.", "JCW-4": "A GRS opens only a GRS JSON file in a format that the GRS can read. The current GRS does not open a file saved by the alpha GRS, a file saved by the early beta GRS, or a file saved by a beta GRS before GRS JSON 2.0.0 (a GRS JSON 1.x file): convert the file to GRS JSON 2.0.0 on the converter page first, and then open the converted file in the GRS.", "JCW-5": "Your file is not uploaded. The conversion runs only inside your browser. The page sends nothing to any server, and the file stays on your PC.", "JCW-6": "Drop your GRS JSON file", "JCW-7": "Drop a GRS JSON file (.json) here, or pick the file with the button.", "JCW-8": "Pick a file", "JCW-9": "Check the version and choose the target"}, "ja": {"JCW-1": "GRS JSON \u30d0\u30fc\u30b8\u30e7\u30f3\u30b3\u30f3\u30d0\u30fc\u30bf\u30fc", "JCW-10": "\u30d5\u30a1\u30a4\u30eb\u3092\u30c9\u30ed\u30c3\u30d7\u3059\u308b\u3068\u3001\u3053\u3053\u306b\u30d0\u30fc\u30b8\u30e7\u30f3\u304c\u51fa\u307e\u3059\u3002", "JCW-11": "\u30d5\u30a1\u30a4\u30eb", "JCW-12": "\u30d5\u30a1\u30a4\u30eb\u306e\u30d0\u30fc\u30b8\u30e7\u30f3", "JCW-13": "\u5909\u63db\u5148\u306e\u30d0\u30fc\u30b8\u30e7\u30f3", "JCW-14": "\u5909\u63db\u3057\u305f\u30d5\u30a1\u30a4\u30eb\u3092\u30c0\u30a6\u30f3\u30ed\u30fc\u30c9\u3059\u308b", "JCW-15": "{label}\uff08{key} {value}\uff09", "JCW-16": "\u5909\u63db\u3057\u3066\u30c0\u30a6\u30f3\u30ed\u30fc\u30c9", "JCW-17": "\u30d5\u30a1\u30a4\u30eb\u540d:", "JCW-18": "GRS JSON {value}", "JCW-2": "GRS JSON \u30d0\u30fc\u30b8\u30e7\u30f3\u30b3\u30f3\u30d0\u30fc\u30bf\u30fc", "JCW-20": "\u30d5\u30a1\u30a4\u30eb\u306f\u3082\u3046\u6700\u65b0\u306e\u30d0\u30fc\u30b8\u30e7\u30f3\u3067\u3059\u3002\u5909\u63db\u306f\u8981\u308a\u307e\u305b\u3093\u3002\u305d\u306e\u307e\u307e GRS \u3067\u958b\u3044\u3066\u304f\u3060\u3055\u3044\u3002", "JCW-21": "\u5909\u63db\u30da\u30fc\u30b8\u306f\u30d5\u30a1\u30a4\u30eb\u306e\u30d0\u30fc\u30b8\u30e7\u30f3\u3092\u77e5\u308a\u307e\u305b\u3093\uff08{key} {value}\uff09\u3002\u5909\u63db\u30da\u30fc\u30b8\u3088\u308a\u65b0\u3057\u3044\u30d0\u30fc\u30b8\u30e7\u30f3\u304b\u3082\u3057\u308c\u307e\u305b\u3093\u3002\u6700\u65b0\u306e\u5909\u63db\u30da\u30fc\u30b8\u3092\u4f7f\u3063\u3066\u304f\u3060\u3055\u3044\u3002", "JCW-22": "\u30d5\u30a1\u30a4\u30eb\u306f GRS JSON \u3067\u306f\u3042\u308a\u307e\u305b\u3093\uff08grsJsonVersion \u3082 schemaVersionUtc \u3082 schemaVersion \u3082\u3042\u308a\u307e\u305b\u3093\uff09\u3002", "JCW-23": "\u30d5\u30a1\u30a4\u30eb\u306f JSON \u3067\u306f\u3042\u308a\u307e\u305b\u3093: {reason}", "JCW-24": "\u30d5\u30a1\u30a4\u30eb\u3092\u8aad\u3081\u307e\u305b\u3093\u3067\u3057\u305f\u3002", "JCW-25": "\u5909\u63db\u3057\u3066\u30c0\u30a6\u30f3\u30ed\u30fc\u30c9\u3057\u307e\u3057\u305f\u3002\u30c0\u30a6\u30f3\u30ed\u30fc\u30c9\u3057\u305f\u30d5\u30a1\u30a4\u30eb\u3092 GRS \u3067\u958b\u3044\u3066\u304f\u3060\u3055\u3044\u3002", "JCW-26": "\u5909\u63db\u3067\u304d\u307e\u305b\u3093\u3067\u3057\u305f\u3002\u7406\u7531\uff08\u82f1\u8a9e\uff09: {reason}", "JCW-27": "\u5909\u63db\u3067\u5909\u3048\u305f\u3053\u3068\uff08{count} \u4ef6\u3001\u82f1\u8a9e\uff09", "JCW-28": "\u5f62\u5f0f\u306e\u307b\u304b\u306b\u5909\u3048\u305f\u3053\u3068\u306f\u3042\u308a\u307e\u305b\u3093\u3002", "JCW-3": "GoodRelax Scheduler\uff08GRS\uff09\u306e GRS JSON \u306e\u30d5\u30a1\u30a4\u30eb\u3092\u3001\u5225\u306e\u30d0\u30fc\u30b8\u30e7\u30f3\u306e\u5f62\u5f0f\u306b\u5909\u63db\u3057\u307e\u3059\u3002", "JCW-30": "\u8a73\u3057\u304f\u77e5\u308a\u305f\u3044\u3068\u304d", "JCW-31": "\u5909\u63db\u30b9\u30af\u30ea\u30d7\u30c8\u3001\u5909\u63db\u3054\u3068\u306e\u6c7a\u307e\u308a\u3001\u4e0d\u5177\u5408\u306e\u77e5\u3089\u305b\u65b9\u306f\u3001GitHub \u306e GoodRelax Scheduler \u306e\u30ea\u30dd\u30b8\u30c8\u30ea\u306e\u3001\u5909\u63db\u30b9\u30af\u30ea\u30d7\u30c8\u306e\u30d5\u30a9\u30eb\u30c0\u306b\u3042\u308a\u307e\u3059\u3002\u307e\u305a\u5909\u63db\u30b9\u30af\u30ea\u30d7\u30c8\u306e\u30d5\u30a9\u30eb\u30c0\u306e README.md \u3092\u8aad\u3093\u3067\u304f\u3060\u3055\u3044\u3002", "JCW-32": "\u305f\u304f\u3055\u3093\u306e\u30d5\u30a1\u30a4\u30eb\u3092 PC \u3067\u307e\u3068\u3081\u3066\u5909\u63db\u3059\u308b", "JCW-33": "\u30d5\u30a1\u30a4\u30eb\u304c\u591a\u3044\u3068\u304d\u306f\u3001\u540c\u3058\u5909\u63db\u3092\u3042\u306a\u305f\u306e PC \u3067\u3001\u30d5\u30a9\u30eb\u30c0\u3054\u3068\u307e\u3068\u3081\u3066\u5b9f\u884c\u3067\u304d\u307e\u3059\u3002\u5909\u63db\u30da\u30fc\u30b8\u3082\u30cd\u30c3\u30c8\u30ef\u30fc\u30af\u3082\u8981\u308a\u307e\u305b\u3093\u3002", "JCW-34": "Node.js\uff08\u30d0\u30fc\u30b8\u30e7\u30f3 20 \u4ee5\u4e0a\uff09\u3092\u30a4\u30f3\u30b9\u30c8\u30fc\u30eb\u3057\u307e\u3059\u3002", "JCW-35": "GitHub \u306e\u30ea\u30dd\u30b8\u30c8\u30ea\u306e\u30da\u30fc\u30b8\u3067 Code \u2192 Download ZIP \u3092\u62bc\u3057\u3001ZIP \u3092\u5c55\u958b\u3057\u307e\u3059\u3002git \u306f\u8981\u308a\u307e\u305b\u3093\u3002", "JCW-36": "\u5c55\u958b\u3057\u305f\u30d5\u30a9\u30eb\u30c0\u3067\u30bf\u30fc\u30df\u30ca\u30eb\u3092\u958b\u304d\u3001\u6b21\u3092\u5b9f\u884c\u3057\u307e\u3059:", "JCW-37": "\u30b3\u30de\u30f3\u30c9\u306f\u3001old-files \u306e\u4e2d\u306e\u3059\u3079\u3066\u306e .json \u3092 GRS JSON 2.0.0 \u306b\u5909\u63db\u3057\u3001converted \u306b\u66f8\u304d\u307e\u3059\u3002\u30b3\u30de\u30f3\u30c9\u306f\u5143\u306e\u30d5\u30a1\u30a4\u30eb\u3092\u5909\u3048\u307e\u305b\u3093\u3002", "JCW-38": "\u30aa\u30d7\u30b7\u30e7\u30f3\u3068\u30e1\u30c3\u30bb\u30fc\u30b8\u306e\u8aac\u660e\u306f\u3001\u5909\u63db\u30b9\u30af\u30ea\u30d7\u30c8\u306e\u30d5\u30a9\u30eb\u30c0\u306e README.md \u306b\u3042\u308a\u307e\u3059\u3002", "JCW-39": "GRS JSON \u30d0\u30fc\u30b8\u30e7\u30f3\u30b3\u30f3\u30d0\u30fc\u30bf\u30fc\u3002\u5909\u63db\u30da\u30fc\u30b8\u306f\u901a\u4fe1\u3057\u307e\u305b\u3093\u3002\u4fdd\u5b58\u3057\u3066 PC \u304b\u3089\u958b\u3044\u3066\u3082\u4f7f\u3048\u307e\u3059\u3002", "JCW-4": "GRS \u306f\u3001GRS \u304c\u8aad\u3081\u308b\u5f62\u5f0f\u306e GRS JSON \u306e\u30d5\u30a1\u30a4\u30eb\u3060\u3051\u3092\u958b\u304d\u307e\u3059\u3002\u4eca\u306e GRS \u306f\u3001\u03b1 \u7248\u3068\u5148\u884c \u03b2 \u7248\u306e GRS \u304c\u4fdd\u5b58\u3057\u305f\u30d5\u30a1\u30a4\u30eb\u3068\u3001GRS JSON 2.0.0 \u3088\u308a\u524d\u306e \u03b2 \u7248\u306e GRS \u304c\u4fdd\u5b58\u3057\u305f\u30d5\u30a1\u30a4\u30eb\uff08GRS JSON 1.x\uff09\u3092\u958b\u3051\u307e\u305b\u3093\u3002\u5909\u63db\u30da\u30fc\u30b8\u3067 GRS JSON 2.0.0 \u306b\u5909\u63db\u3057\u3066\u304b\u3089\u3001\u5909\u63db\u3057\u305f\u30d5\u30a1\u30a4\u30eb\u3092 GRS \u3067\u958b\u3044\u3066\u304f\u3060\u3055\u3044\u3002", "JCW-5": "\u30d5\u30a1\u30a4\u30eb\u306f\u30b5\u30fc\u30d0\u30fc\u306b\u30a2\u30c3\u30d7\u30ed\u30fc\u30c9\u3057\u307e\u305b\u3093\u3002\u5909\u63db\u306f\u3059\u3079\u3066\u3042\u306a\u305f\u306e\u30d6\u30e9\u30a6\u30b6\u30fc\u306e\u4e2d\u3067\u884c\u3044\u307e\u3059\u3002\u30da\u30fc\u30b8\u306f\u3069\u306e\u30b5\u30fc\u30d0\u30fc\u306b\u3082\u4f55\u3082\u9001\u3089\u305a\u3001\u30d5\u30a1\u30a4\u30eb\u306f\u3042\u306a\u305f\u306e PC \u304b\u3089\u51fa\u307e\u305b\u3093\u3002", "JCW-6": "GRS JSON \u306e\u30d5\u30a1\u30a4\u30eb\u3092\u30c9\u30ed\u30c3\u30d7\u3059\u308b", "JCW-7": "GRS JSON \u306e\u30d5\u30a1\u30a4\u30eb\uff08.json\uff09\u3092\u3053\u3053\u306b\u30c9\u30ed\u30c3\u30d7\u3059\u308b\u304b\u3001\u30dc\u30bf\u30f3\u3067\u9078\u3093\u3067\u304f\u3060\u3055\u3044\u3002", "JCW-8": "\u30d5\u30a1\u30a4\u30eb\u3092\u9078\u3076", "JCW-9": "\u30d0\u30fc\u30b8\u30e7\u30f3\u3092\u78ba\u304b\u3081\u3066\u3001\u5909\u63db\u5148\u306e\u30d0\u30fc\u30b8\u30e7\u30f3\u3092\u9078\u3076"}};
   var STORE_KEY = 'grs-converter-lang';
   var LANGS = ['en', 'ja'];

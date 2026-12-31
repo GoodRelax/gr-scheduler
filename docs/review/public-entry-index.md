@@ -952,6 +952,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `assignmentKey` | entry | function | `src/use-case/import-document/import-document.ts#assignmentKey` | -- | function assignmentKey(taskUid: number \| undefined, resourceUid: number \| undefined): string |
 | `calendarContentKey` | entry | function | `src/use-case/import-document/import-document.ts#calendarContentKey` | PI-10 | カレンダーの `uid` を除いた中身を表す字を答える —— 表 T-032 の `MG-5` が内容が同じとみなす比べ方である。 |
 | `CurrentIndex` | entry | interface | `src/use-case/import-document/import-document.ts#CurrentIndex` | -- | interface CurrentIndex |
+| `documentMergeCountOf` | entry | function | `src/use-case/import-document/import-document.ts#documentMergeCountOf` | -- | function documentMergeCountOf(document: Document): number |
 | `DroppedReference` | entry | interface | `src/use-case/import-document/import-document.ts#DroppedReference` | -- | interface DroppedReference |
 | `hasMspdiBaseline` | entry | function | `src/use-case/import-document/import-document.ts#hasMspdiBaseline` | PI-10 | GRS は、MSPDI から読んだ文書が前回予定を持つかを答える（表 T-762 の `MR-16`）。 |
 | `heldValue` | entry | function | `src/use-case/import-document/import-document.ts#heldValue` | -- | function heldValue<T>(value: T \| undefined): T \| undefined |
@@ -969,7 +970,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `MergeLists` | entry | interface | `src/use-case/import-document/import-document.ts#MergeLists` | -- | interface MergeLists |
 | `mergeListsBothOf` | entry | function | `src/use-case/import-document/import-document.ts#mergeListsBothOf` | -- | function mergeListsBothOf(request: ImportRequest): { readonly current: MergeLists; readonly incoming: MergeLists } |
 | `MergeMapping` | entry | type | `src/use-case/import-document/import-document.ts#MergeMapping` | -- | type MergeMapping = \| { readonly kind: 'allSame' } \| { readonly kind: 'allDifferent' } \| |
-| `mspdiImportCountOf` | entry | function | `src/use-case/import-document/import-document.ts#mspdiImportCountOf` | -- | function mspdiImportCountOf(document: Document): number |
 | `NO_ROWS` | entry | const | `src/use-case/import-document/import-document.ts#NO_ROWS` | -- | const NO_ROWS: readonly never[] = [] |
 | `NO_SETTINGS` | entry | const | `src/use-case/import-document/import-document.ts#NO_SETTINGS` | -- | const NO_SETTINGS: DocumentSettings = {} |
 | `OpenChoice` | entry | type | `src/use-case/import-document/import-document.ts#OpenChoice` | PI-10 | 型。 |
@@ -982,9 +982,9 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `uidKeptUnlessHeld` | entry | function | `src/use-case/import-document/import-document.ts#uidKeptUnlessHeld` | -- | function uidKeptUnlessHeld(uid: number, held: ReadonlySet<number>, highWater: number): number |
 | `UndoDisposition` | entry | type | `src/use-case/import-document/import-document.ts#UndoDisposition` | -- | type UndoDisposition = 'oneStep' \| 'notUndoable' |
 | `withoutBaseline` | entry | function | `src/use-case/import-document/import-document.ts#withoutBaseline` | PI-10 | GRS は、読んだ文書から前回予定を外した文書を返す。 |
-| `emptyReport` | file only | function | `src/use-case/import-document/import-report.ts#emptyReport` | -- | function emptyReport(choice: OpenChoice, mspdiImportCount: number): ImportReport |
+| `emptyReport` | file only | function | `src/use-case/import-document/import-report.ts#emptyReport` | -- | function emptyReport(choice: OpenChoice, documentMergeCount: number): ImportReport |
 | `isFitToScreenRequired` | file only | function | `src/use-case/import-document/import-report.ts#isFitToScreenRequired` | -- | function isFitToScreenRequired(document: Document): boolean |
-| `mergeReportOf` | file only | function | `src/use-case/import-document/import-report.ts#mergeReportOf` | -- | function mergeReportOf( judged: Pick<ImportReport, 'source' \| 'candidates' \| 'keptProfileRows'>, document: Document, mspdiImportCount: number, uids: |
+| `mergeReportOf` | file only | function | `src/use-case/import-document/import-report.ts#mergeReportOf` | -- | function mergeReportOf( judged: Pick<ImportReport, 'source' \| 'candidates' \| 'keptProfileRows'>, document: Document, documentMergeCount: number, uids: |
 | `builtMerge` | file only | function | `src/use-case/import-document/merged-objects.ts#builtMerge` | -- | function builtMerge(input: MergeInput): ImportOutcome |
 | `mergedAnnotations` | file only | function | `src/use-case/import-document/merged-objects.ts#mergedAnnotations` | -- | function mergedAnnotations( current: MergeLists, incoming: MergeLists, taskGroupIds: ReadonlySet<string>, context: { readonly index: CurrentIndex; readonly m... |
 | `mergedTaskGroups` | file only | function | `src/use-case/import-document/merged-objects.ts#mergedTaskGroups` | -- | function mergedTaskGroups(current: MergeLists, incoming: MergeLists, mergedUidOf: ReadonlyMap<number, number>): readonly TaskGroup[] |
@@ -1123,7 +1123,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `DelayDiagnosisReport` | file only | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#DelayDiagnosisReport` | -- | interface DelayDiagnosisReport |
 | `DelayFixLogSource` | file only | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#DelayFixLogSource` | -- | interface DelayFixLogSource |
 | `DocumentCheck` | file only | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#DocumentCheck` | -- | interface DocumentCheck |
-| `DocumentPartName` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#DocumentPartName` | -- | type DocumentPartName = \| 'documentSettings' \| 'changeLogEntries' \| 'sourceFormat' \| 'importedTopTaskOutlineLevel' \| 'mspdiImportCount' \| 'lastMspdiImport' \|... |
+| `DocumentPartName` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#DocumentPartName` | -- | type DocumentPartName = \| 'documentSettings' \| 'changeLogEntries' \| 'sourceFormat' \| 'importedTopTaskOutlineLevel' \| 'documentMergeCount' \| 'highestIssuedUid... |
 | `HistoryStepper` | file only | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#HistoryStepper` | -- | interface HistoryStepper |
 | `ImportApplied` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#ImportApplied` | -- | type ImportApplied = \| boolean \| { readonly applied: false; readonly refusals: readonly InvariantRefusal[] } \| { readonly applied: false; readonly broke: tru... |
 | `ImportOutcome` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#ImportOutcome` | -- | type ImportOutcome = \| |
@@ -1642,7 +1642,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `splicedRows` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#splicedRows` | -- | function splicedRows( rows: readonly WrittenRow[], carried: readonly CarriedRow[], path: string, ): WrittenElements |
 | `SummaryTarget` | file only | type | `src/adapter/document-codec/mspdi-codec.ts#SummaryTarget` | -- | type SummaryTarget = (element: XmlElement, column: string) => boolean |
 | `summaryTargetOf` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#summaryTargetOf` | -- | function summaryTargetOf(root: XmlElement): SummaryTarget |
-| `TASK_COLUMNS` | file only | const | `src/adapter/document-codec/mspdi-codec.ts#TASK_COLUMNS` | -- | const TASK_COLUMNS: ColumnPairs = [ |
 | `TASK_PLAN_COLUMNS` | file only | const | `src/adapter/document-codec/mspdi-codec.ts#TASK_PLAN_COLUMNS` | -- | const TASK_PLAN_COLUMNS: ColumnPairs = [ |
 | `TASK_REBUILT` | file only | const | `src/adapter/document-codec/mspdi-codec.ts#TASK_REBUILT` | -- | const TASK_REBUILT: readonly string[] = [ |
 | `TASKS_ELEMENT` | file only | const | `src/adapter/document-codec/mspdi-codec.ts#TASKS_ELEMENT` | -- | const TASKS_ELEMENT = 'Tasks' |
@@ -1680,10 +1679,11 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ClaimedFrame` | file only | interface | `src/adapter/document-codec/mspdi-slope-frames.ts#ClaimedFrame` | -- | interface ClaimedFrame |
 | `claimedFrames` | file only | function | `src/adapter/document-codec/mspdi-slope-frames.ts#claimedFrames` | -- | function claimedFrames(scheduleData: ScheduleData): FramesClaiming |
 | `SlopeColumn` | file only | type | `src/adapter/document-codec/mspdi-slope-frames.ts#SlopeColumn` | -- | type SlopeColumn = 'startSlopeElapsedMinutes' \| 'finishSlopeElapsedMinutes' |
-| `slopeColumnsByFieldId` | file only | function | `src/adapter/document-codec/mspdi-slope-frames.ts#slopeColumnsByFieldId` | -- | function slopeColumnsByFieldId(root: XmlElement): ReadonlyMap<number, SlopeColumn> |
 | `SlopeDefinitions` | file only | interface | `src/adapter/document-codec/mspdi-slope-frames.ts#SlopeDefinitions` | -- | interface SlopeDefinitions |
-| `slopeOfPassthrough` | file only | function | `src/adapter/document-codec/mspdi-slope-frames.ts#slopeOfPassthrough` | -- | function slopeOfPassthrough( passthrough: Passthrough \| undefined, slopeColumns: ReadonlyMap<number, SlopeColumn>, ): SlopeReading |
 | `SlopeReading` | file only | interface | `src/adapter/document-codec/mspdi-slope-frames.ts#SlopeReading` | -- | interface SlopeReading |
+| `TaskSlopeFields` | file only | interface | `src/adapter/document-codec/mspdi-slope-frames.ts#TaskSlopeFields` | -- | interface TaskSlopeFields |
+| `taskSlopeFieldsOf` | file only | function | `src/adapter/document-codec/mspdi-slope-frames.ts#taskSlopeFieldsOf` | -- | function taskSlopeFieldsOf(root: XmlElement, project: Project): TaskSlopeFields |
+| `taskSlopesOf` | file only | function | `src/adapter/document-codec/mspdi-slope-frames.ts#taskSlopesOf` | -- | function taskSlopesOf( original: XmlElement, carried: Passthrough \| undefined, fields: TaskSlopeFields, ): SlopeReading |
 | `withSlopesReadToFit` | file only | function | `src/adapter/document-codec/mspdi-slope-frames.ts#withSlopesReadToFit` | -- | function withSlopesReadToFit(scheduleData: ScheduleData): |
 | `writtenSlopeDefinitions` | file only | function | `src/adapter/document-codec/mspdi-slope-frames.ts#writtenSlopeDefinitions` | -- | function writtenSlopeDefinitions( frames: readonly ClaimedFrame[], projectPassthrough: Passthrough \| undefined, ): SlopeDefinitions |
 | `WrittenSlopeValues` | file only | interface | `src/adapter/document-codec/mspdi-slope-frames.ts#WrittenSlopeValues` | -- | interface WrittenSlopeValues |
@@ -1696,7 +1696,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `SkippedPredecessorLink` | file only | interface | `src/adapter/document-codec/mspdi-tasks.ts#SkippedPredecessorLink` | -- | interface SkippedPredecessorLink |
 | `SummaryContact` | file only | type | `src/adapter/document-codec/mspdi-tasks.ts#SummaryContact` | -- | type SummaryContact = \| { readonly hasAssignments: false } \| { readonly hasAssignments: true; readonly text: string \| undefined } // Spec: EX-50 /** @purity ... |
 | `summaryContactOf` | file only | function | `src/adapter/document-codec/mspdi-tasks.ts#summaryContactOf` | -- | function summaryContactOf(scheduleData: ScheduleData, resourceNames: ReadonlyMap<number, string \| undefined>): SummaryContact |
-| `tasksFromRoot` | file only | function | `src/adapter/document-codec/mspdi-tasks.ts#tasksFromRoot` | -- | function tasksFromRoot(root: XmlElement, calendar: MspdiCalendar): TasksReading \| TaskStructureFault |
+| `tasksFromRoot` | file only | function | `src/adapter/document-codec/mspdi-tasks.ts#tasksFromRoot` | -- | function tasksFromRoot( root: XmlElement, calendar: MspdiCalendar, project: NonNullable<ScheduleData['project']>, costFields: CostFieldTests, ): TasksReading... |
+| `TasksReading` | file only | interface | `src/adapter/document-codec/mspdi-tasks.ts#TasksReading` | -- | interface TasksReading extends RowsReading<Task>, MspdiExclusions |
 | `withStopsFromActualDurations` | file only | function | `src/adapter/document-codec/mspdi-tasks.ts#withStopsFromActualDurations` | -- | function withStopsFromActualDurations( drafts: readonly PlacedDraft[], calendar: MspdiCalendar, ): AcceptedTasks |
 | `writtenTasks` | file only | function | `src/adapter/document-codec/mspdi-tasks.ts#writtenTasks` | -- | function writtenTasks( scheduleData: ScheduleData, frames: readonly ClaimedFrame[], assignees: MspdiAssignees, within: WorkingCalendar, ): WrittenTasks |
 | `firstUnusableScheduleValue` | file only | function | `src/adapter/document-codec/mspdi-xml.ts#firstUnusableScheduleValue` | -- | function firstUnusableScheduleValue(root: XmlElement): UnusableMspdiValue \| null |
@@ -1708,6 +1709,11 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `writtenXml` | file only | function | `src/adapter/document-codec/mspdi-xml.ts#writtenXml` | -- | function writtenXml(root: XmlElement, namespace: string): WrittenXml |
 | `XmlElement` | file only | interface | `src/adapter/document-codec/mspdi-xml.ts#XmlElement` | -- | interface XmlElement |
 | `withRunningHyperlinksDropped` | file only | function | `src/adapter/document-codec/opened-file-decoding.ts#withRunningHyperlinksDropped` | -- | function withRunningHyperlinksDropped(scheduleData: ScheduleData): |
+| `costDefinitionsFromRoot` | file only | function | `src/adapter/document-codec/read-omissions.ts#costDefinitionsFromRoot` | -- | function costDefinitionsFromRoot(root: XmlElement): readonly XmlElement[] |
+| `costFieldsOf` | file only | function | `src/adapter/document-codec/read-omissions.ts#costFieldsOf` | -- | function costFieldsOf(definitions: readonly XmlElement[]): CostFieldTests |
+| `CostFieldTests` | file only | interface | `src/adapter/document-codec/read-omissions.ts#CostFieldTests` | -- | interface CostFieldTests |
+| `withoutCostFieldValues` | file only | function | `src/adapter/document-codec/read-omissions.ts#withoutCostFieldValues` | -- | function withoutCostFieldValues(elements: readonly XmlElement[]): readonly XmlElement[] |
+| `withoutOmittedElements` | file only | function | `src/adapter/document-codec/read-omissions.ts#withoutOmittedElements` | -- | function withoutOmittedElements( element: XmlElement, isHeldRow: boolean, costFields: CostFieldTests, ): XmlElement |
 
 ## ImageExporter (PI-21, `src/adapter/image-exporter/image-exporter.ts`)
 
@@ -3724,4 +3730,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1577 name(s) leave through a public entry (1022 of them published by table T-064), 1822 more are exported by a file and not by its entry.
+Totals: 1577 name(s) leave through a public entry (1022 of them published by table T-064), 1828 more are exported by a file and not by its entry.

@@ -35,7 +35,7 @@ import {
   highWaterOf,
   type ImportOutcome,
   type ImportRequest,
-  mspdiImportCountOf,
+  documentMergeCountOf,
   type IncomingPlan,
   indexBy,
   type MergeCandidate,
@@ -216,8 +216,7 @@ function mergedPredecessorLinks(task: Task, uid: number, mergedUidOf: ReadonlyMa
 interface MergeContext {
   readonly input: MergeInput
   readonly incomingProject: Project
-  readonly mspdiImportCount: number
-  readonly calendarUidOf: ReadonlyMap<number, number>
+  readonly documentMergeCount: number
   readonly uids: TaskUidMapping
   readonly taskGroupIdOf: ReadonlyMap<string, string>
 }
@@ -263,7 +262,7 @@ function mergedGrsOf(task: Task, uid: number, context: MergeContext): Task['grs'
     ...(sourceProjectUid === undefined ? {} : { sourceProjectUid }),
     sourceTaskUid: task.uid,
     importSessionId: request.importSessionId,
-    mspdiImportCountWhenLastIncluded: context.mspdiImportCount,
+    documentMergeCountWhenLastIncluded: context.documentMergeCount,
   }
   if (request.format === 'grsJson' || kept === undefined) {
     return { ...task.grs, taskGroupId: context.taskGroupIdOf.get(task.grs.taskGroupId) ?? task.grs.taskGroupId, importOrigin }
@@ -285,17 +284,14 @@ function mergedGrsOf(task: Task, uid: number, context: MergeContext): Task['grs'
 function mergedTaskOf(task: Task, uid: number, context: MergeContext, tally: MergeTally): Task {
   const { mergedUidOf } = context.uids
   const owner = String(uid)
-  const { parentTaskUid: heldParent, calendarUid: heldCalendar, predecessorLinks: _links, ...rest } = task
+  const { parentTaskUid: heldParent, predecessorLinks: _links, ...rest } = task
   const parentTaskUid = mappedReference(heldParent, mergedUidOf,
     { what: 'parentTask', owner, missing: `parentTaskUid ${String(heldParent)}` }, tally)
-  const calendarUid = mappedReference(heldCalendar, context.calendarUidOf,
-    { what: 'calendar', owner, missing: `calendarUid ${String(heldCalendar)}` }, tally)
   const merged: Task = {
     ...rest,
     ...keptLongUrlOf(task, uid, context),
     uid,
     ...(parentTaskUid === undefined ? {} : { parentTaskUid }),
-    ...(calendarUid === undefined ? {} : { calendarUid }),
     grs: mergedGrsOf(task, uid, context),
   }
   return withPredecessorLinks(merged, mergedPredecessorLinks(task, uid, mergedUidOf, tally))
@@ -490,7 +486,7 @@ const NO_TASK_GROUP_IDS: ReadonlyMap<string, string> = new Map()
 function commonestImportCountOf(tasks: readonly Task[]): number | undefined {
   const heldBy = new Map<number, number>()
   for (const task of tasks) {
-    const count = task.grs.importOrigin?.mspdiImportCountWhenLastIncluded
+    const count = task.grs.importOrigin?.documentMergeCountWhenLastIncluded
     if (count !== undefined) heldBy.set(count, (heldBy.get(count) ?? 0) + 1)
   }
   const most = Math.max(0, ...heldBy.values())
@@ -505,7 +501,7 @@ function answeredImportCountOf(sameSource: readonly Task[], input: MergeInput, o
   const count = commonestImportCountOf(sameSource.filter(/** @purity pure */ (task) => overwritten.has(task.uid)))
   const isAnotherFile = input.candidates.some(/** @purity pure */ ({ incomingTaskUid, currentTaskUid }) =>
     input.decided.get(incomingTaskUid) === 'different' &&
-    sameSource.some(/** @purity pure */ (task) => task.uid === currentTaskUid && task.grs.importOrigin?.mspdiImportCountWhenLastIncluded === count))
+    sameSource.some(/** @purity pure */ (task) => task.uid === currentTaskUid && task.grs.importOrigin?.documentMergeCountWhenLastIncluded === count))
   return isAnotherFile ? undefined : count
 }
 
@@ -517,12 +513,12 @@ function taskUidsOfLastImport(current: MergeLists, incoming: MergeLists, input: 
     importOrigin !== undefined && heldValue(importOrigin.sourceProjectUid) === projectUid)
   const lastCount = projectUid === undefined
     ? answeredImportCountOf(sameSource, input, new Set(uids.overwritten))
-    : Math.max(0, ...sameSource.map(/** @purity pure */ (task) => task.grs.importOrigin?.mspdiImportCountWhenLastIncluded ?? 0))
+    : Math.max(0, ...sameSource.map(/** @purity pure */ (task) => task.grs.importOrigin?.documentMergeCountWhenLastIncluded ?? 0))
   const uidsInFile = new Set(incoming.tasks.map(/** @purity pure */ (task) => task.uid))
   return new Set(
     sameSource
       .filter(/** @purity pure */ ({ grs: { importOrigin } }) =>
-        importOrigin !== undefined && importOrigin.mspdiImportCountWhenLastIncluded === lastCount && !uidsInFile.has(importOrigin.sourceTaskUid))
+        importOrigin !== undefined && importOrigin.documentMergeCountWhenLastIncluded === lastCount && !uidsInFile.has(importOrigin.sourceTaskUid))
       .map(/** @purity pure */ (task) => task.uid),
   )
 }
@@ -552,7 +548,7 @@ export function builtMerge(input: MergeInput): ImportOutcome {
   const { current, incoming } = mergeListsBothOf(request)
   const tally: MergeTally = { highWater: highWaterOf(request.current.scheduleData, request.incoming.scheduleData), dropped: [] }
 
-  const mspdiImportCount = mspdiImportCountOf(request.current) + 1
+  const documentMergeCount = documentMergeCountOf(request.current) + 1
 
   const { calendars, calendarUidOf } = mergedCalendars(current, incoming, input.index, tally)
   const { resources, resourceUidOf } = mergedResources(current, incoming, input.index, calendarUidOf, tally)
@@ -562,7 +558,7 @@ export function builtMerge(input: MergeInput): ImportOutcome {
     : { taskGroups: mergedTaskGroups(current, incoming, uids.mergedUidOf), taskGroupIdOf: NO_TASK_GROUP_IDS }
   const taskGroupIds = taskGroupIdsOf(taskGroups)
 
-  const context: MergeContext = { input, incomingProject: incoming.project, mspdiImportCount, calendarUidOf, uids, taskGroupIdOf }
+  const context: MergeContext = { input, incomingProject: incoming.project, documentMergeCount, uids, taskGroupIdOf }
   const tasks = indexBy(current.tasks, (task) => task.uid)
   for (const task of incoming.tasks) {
     const uid = uids.mergedUidOf.get(task.uid)
@@ -584,7 +580,7 @@ export function builtMerge(input: MergeInput): ImportOutcome {
     taskGroups,
     ...annotations,
   }
-  const scheduleData = withoutEmptyLists({ ...request.current.scheduleData, ...parts, mspdiImportCount, highestIssuedUid: tally.highWater })
+  const scheduleData = withoutEmptyLists({ ...request.current.scheduleData, ...parts, documentMergeCount, highestIssuedUid: tally.highWater })
   const document: Document = { ...request.current, scheduleData, documentSettings }
 
   const untouched = untouchedTaskReport(current, uids, taskUidsOfLastImport(current, incoming, input, uids))
@@ -593,7 +589,7 @@ export function builtMerge(input: MergeInput): ImportOutcome {
   return {
     ok: true,
     document,
-    report: mergeReportOf(input, document, mspdiImportCount, uids, untouched, withoutTaskGroup, tally.dropped),
+    report: mergeReportOf(input, document, documentMergeCount, uids, untouched, withoutTaskGroup, tally.dropped),
   }
 }
 

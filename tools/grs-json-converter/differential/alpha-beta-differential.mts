@@ -181,7 +181,11 @@ for (const c of corpus) {
   { const doc = clone(c.doc); const t = doc.schedule.tasks; if (t.length >= 1) { t[0].parentTaskUid = t[0].uid; check(`${c.name} task self parent`, doc) } }
   { const doc = clone(c.doc); const g = doc.schedule.taskGroups; if (g.length >= 2) { g[0].parentId = g[1].id; g[1].parentId = g[0].id; check(`${c.name} group parent cycle`, doc) } }
   { const doc = clone(c.doc); const g = doc.schedule.taskGroups; if (g.length >= 1) { g[0].parentId = g[0].id; check(`${c.name} group self parent`, doc) } }
-  { const doc = clone(c.doc); doc.schedule.tasks.forEach((t: any) => { t.calendarUid = -1 }); check(`${c.name} task calendarUid -1`, doc) }
+  for (const calendarUid of new Set([-1, c.doc.schedule.project.calendarUid, null])) {
+    const doc = clone(c.doc)
+    for (const task of doc.schedule.tasks) task.calendarUid = calendarUid
+    check(`${c.name} task calendarUid ${calendarUid}`, doc)
+  }
   { const doc = clone(c.doc); doc.schedule.project.calendarUid = -1; check(`${c.name} project calendarUid -1`, doc) }
   { const doc = clone(c.doc); doc.schedule.project.calendarUid = null; check(`${c.name} project calendarUid null`, doc) }
   { const doc = clone(c.doc); (doc.schedule.resources ?? []).forEach((r: any) => { r.calendarUid = -1 }); check(`${c.name} resource calendarUid -1`, doc) }

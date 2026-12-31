@@ -3591,7 +3591,7 @@
    "rows": [
     {
      "id": "S-71",
-     "key": "`mspdiImportCount`",
+     "key": "`documentMergeCount`",
      "type": {
       "ja": "整数"
      },
@@ -3602,7 +3602,7 @@
      "min": "—",
      "max": "—",
      "note": {
-      "ja": "インポートのたびに +1。既定はインポートを 1 度もしていない状態。置き場は `ScheduleData.mspdiImportCount`（表 T-058）。**使い道は表 T-032 の `MG-13`**"
+      "ja": "既定の 0 は合流が 0 回の状態。置き場は `ScheduleData.documentMergeCount`（表 T-058）。進め方と使い道は表 T-032 の `MG-13`"
      }
     }
    ]

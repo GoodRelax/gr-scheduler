@@ -278,14 +278,15 @@ describe('IMPS-764: the days of a calendar exception drop the offset and keep th
 
 describe('IMPS-764: an assignment holds no date-time column, so its dated element is carried, and EX-39 writes the Task date in its place', () => {
   // Spec: IMPS-764, EX-4, EX-39, FR-021
-  it('carries the zoned Start of an assignment, and writes the Start of its Task instead of it', () => {
+  it('drops the zoned Start of an assignment, and writes the Start of its Task instead of it', () => {
     const zoned = '2027-01-04T08:00:00+09:00'
     const document = imported(fileOf({
       tasks: [{ uid: 1, name: '基本設計', start: '2027-01-04T08:00:00', finish: '2027-01-08T17:00:00' }],
       assignment: `\n      <Start>${zoned}</Start>`,
     }))
     const assignment = document.scheduleData.assignments?.[0]
-    expect(assignment?.grs?.passthrough?.['Start']).toBeDefined()
+    expect(assignment).toBeDefined()
+    expect(assignment?.grs?.passthrough?.['Start']).toBeUndefined()
     const written = mspdiFromDocument(document, LAST_SAVED).text
     const assignments = written.slice(written.indexOf('<Assignments>'))
     expect(textsOf(assignments, 'Start')).toEqual(['2027-01-04T08:00:00'])

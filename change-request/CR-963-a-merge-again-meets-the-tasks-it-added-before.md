@@ -53,7 +53,7 @@
 | `spec-ch4-13.md` 表 T-032 の `MG-13` | 「前回」の番号を決める手がかりの文を、`MG-3` と食い違わない範囲に狭める |
 | `spec-ch4-13.md` 表 T-032 の `MG-18`（新しい行） | MSPDI の合流で足すタスクグループの決まり |
 | `spec-ch4-13.md` 表 T-640 の `IMPS-903` | 前の版があるとき、`MG-3` に従う文を足す |
-| `08-10-test.md` の `UC-014` | `SCN-682`〜`SCN-689` を足す |
+| `08-10-test.md` の `UC-014` | `SCN-690`〜`SCN-696`・`SCN-700` を足す |
 | `import-document.ts` | `plansByPreviousVersion` が、前の版から候補を集める |
 | `merged-objects.ts` | `mergedMspdiTaskGroups` がタスクグループを合わせる。`mergedTaskUids` が、新しいタスクの `uid` の重なりを避ける |
 | `dfc-4181-…contract.test.ts`（`CR-962` の試験） | 2 つの場合の前提を直す（第 4 節） |
@@ -64,7 +64,7 @@
 
 ### 1.2 新しい ID が空いていること（2026-12-31、新しい順に 30 本の枝で測った）
 
-- `CR-963`・`MG-18`・`SCN-682`〜`SCN-689`・`DFC-4183`・`DFC-4184` —— 0 件。`DFC-4182` は、`CR-962` が統合役に番号を頼んだ行のために空けた。
+- `CR-963`・`MG-18`・`SCN-690`〜`SCN-696`・`SCN-700`・`DFC-4183`・`DFC-4184` —— 0 件。`DFC-4182` は、`CR-962` が統合役に番号を頼んだ行のために空けた。
 
 ## 2. 影響（`impact.py`・`induced.py`、2026-12-31）
 
@@ -81,7 +81,7 @@
 
 | 場面 | 試験 |
 | --- | --- |
-| `SCN-682`〜`SCN-689` | `tests/contract/cr-963-a-merge-again-finds-the-tasks-it-added-before.contract.test.ts`（`SCN-682`〜`SCN-686`・`SCN-689` は MSPDI と GRS JSON の両方、`SCN-687`・`SCN-688` は `Project/UID` の有る場合と無い場合） |
+| `SCN-690`〜`SCN-696`・`SCN-700` | `tests/contract/cr-963-a-merge-again-finds-the-tasks-it-added-before.contract.test.ts`（`SCN-690`〜`SCN-694`・`SCN-700` は MSPDI と GRS JSON の両方、`SCN-695`・`SCN-696` は `Project/UID` の有る場合と無い場合） |
 
 `CR-962` の試験で前提を直した 2 つ:
 

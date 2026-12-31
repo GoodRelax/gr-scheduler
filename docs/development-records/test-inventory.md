@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 680 | 8806 | 9 | 0 | 12 | 6 |
+| `contract` | TS-5 | VT-2 | 683 | 8830 | 9 | 0 | 13 | 6 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 225 | 1491 | 2 | 0 | 0 | 0 |
-| `unit` | TS-6 | - | 345 | 5680 | 0 | 1 | 2 | 4 |
+| `unit` | TS-6 | - | 346 | 5695 | 0 | 1 | 2 | 4 |
 | `use-case` | TS-1 | VT-1 | 23 | 41 | 0 | 0 | 0 | 0 |
-| **all** | | | 1279 | 16111 | 11 | 1 | 14 | 10 |
+| **all** | | | 1283 | 16150 | 11 | 1 | 15 | 10 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -78,12 +78,12 @@ named either way: 8 of 11.
 | `tests/system/every-shown-control-is-pressable-in-every-state-moving-the-view.test.ts` | (title computed at run time) | none |
 | `tests/system/every-shown-control-is-pressable-in-every-state.test.ts` | (title computed at run time) | none |
 
-## 6. The unit files kept for now (345) -- listing only
+## 6. The unit files kept for now (346) -- listing only
 
 Re-sorting them waits for the change-request organization (handoff 2026-09-26). "Imports"
 are the callables the file imports by name from `src/`, each with the `@purity` tag above
 its declaration. "UO-1 would omit" marks a file whose every such import is tagged `pure` /
-`semi-pure-immutable` (rule 04 table UO, row UO-1): 76 of 345.
+`semi-pure-immutable` (rule 04 table UO, row UO-1): 76 of 346.
 
 | file | imports from src/ (tag) | UO-1 would omit | ties |
 | --- | --- | --- | --- |
@@ -289,7 +289,8 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/gr-scheduler-cli/gr-scheduler-cli-core.test.ts` | documentFromJson (pure), jsonFromDocument (pure), saveNameProblemOf (pure), schemaNotes (pure), searchPageOf (pure), stampOf (pure) | yes | FR-012, FR-101 |
 | `tests/unit/gr-scheduler-cli/gr-scheduler-cli-rows-checks-and-differences.test.ts` | stampOf (pure) | yes | FR-388, FR-389, FR-390, T-019 |
 | `tests/unit/grs-json-converter/alpha-to-beta.test.ts` | documentFromJson (pure) | yes | T-214, T-220 |
-| `tests/unit/grs-json-converter/grs-json-convert.test.ts` | - | - | T-220 |
+| `tests/unit/grs-json-converter/grs-json-convert.test.ts` | - | - | FR-073, T-220 |
+| `tests/unit/grs-json-converter/mspdi-omissions.test.ts` | - | - | FR-073 |
 | `tests/unit/grs-json-converter/semver-1-to-2-finish-days.test.ts` | actualMinutesOf (pure), actualToPlannedDurationPercent (pure), documentFromJson (pure), instantOnSide (pure), withDateTimesConverted (pure), workingCalendarOf (pure) | yes | T-214, T-350 |
 | `tests/unit/grs-json-converter/semver-1-to-2-progress.test.ts` | NoWorkingDayReached (class), actualMinutesOf (pure), actualToPlannedDurationPercent (pure), convertedDateTimeOf (pure), documentFromJson (pure), instantAfterWorkingMinutes (pure), instantOnSide (pure), progressStatus (pure), textOfInstant (pure), withDateTimesConverted (pure), workingCalendarOf (pure) | - | T-019 |
 | `tests/unit/grs-json-converter/semver-1-to-2.test.ts` | - | - | - |
@@ -758,7 +759,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-913-scn-168-172-the-head-expands-and-collapses-every-task-group-one-level.test.ts` | 22 | - | - | - | HF-12, HF-22, HF-23, HR-1a, HR-4, HR-7, HR-9, HR-10, IC-172, IC-173, TD-2, TD-3, TD-6, UN-14 | - | - | - | - |
 | `tests/contract/cr-915-a-notice-carries-the-head-mark-of-table-t-747.contract.test.ts` | 7 | - | - | T-233, T-234, T-681, T-747 | NK-1, NK-2, NK-3, NK-4, NK-5, NT-4, NT-5 | - | - | - | - |
 | `tests/contract/cr-915-bgqa84-q4-a-color-chosen-after-transparent-shows.contract.test.ts` | 6 | FR-031 | - | T-017b, T-217 | CV-9, S-371, S-375 | - | - | - | - |
-| `tests/contract/cr-915-ex-17-19-a-note-key-never-reaches-mspdi.test.ts` | 13 | - | - | T-748 | AG-3, CN-5, DV-16, DV-17, EX-2, EX-15, EX-17, EX-18, EX-19, GK-1, GK-2, GK-3, RS-108 | - | - | - | - |
+| `tests/contract/cr-915-ex-17-19-a-note-key-never-reaches-mspdi.test.ts` | 13 | - | - | T-748 | AG-3, CN-5, DV-16, DV-17, EX-2, EX-15, EX-17, EX-18, EX-19, GK-1, GK-3, RS-108 | - | - | - | - |
 | `tests/contract/cr-915-ex-2-a-wbs-is-kept-while-tree-parent-and-level-hold.test.ts` | 11 | - | - | - | DV-16, DV-17, EX-2 | - | - | - | - |
 | `tests/contract/cr-915-ex-20-a-char-xml-cannot-hold-is-left-out-of-mspdi.test.ts` | 8 | - | - | - | EX-15, EX-18, EX-20, NT-5, RS-15, RS-108 | - | - | - | - |
 | `tests/contract/cr-915-imps-403-an-end-before-the-start-is-refused-at-either-end.test.ts` | 11 | - | - | - | AG-3, AV-4, GO-7, IV-21, RS-88 | - | - | - | - |
@@ -820,7 +821,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-949-scn-525-is-suspended-false-is-refused-not-repaired.test.ts` | 2 | - | - | T-019 | RS-120 | - | - | - | - |
 | `tests/contract/cr-949-w2-mr-16-baseline-zero.contract.test.ts` | 8 | - | - | - | AT-134, AT-135, AT-136, AT-137, AT-138, MR-16, WT-5 | - | - | - | - |
 | `tests/contract/cr-949-w2-t-762-mspdi-progress-reading.contract.test.ts` | 64 | FR-303 | - | T-019, T-019a, T-762 | AT-25, AT-187, AT-195, MR-3, MR-4, MR-5, MR-6, MR-7, MR-9, MR-10, MR-11, MR-12, MR-13, MR-14, MR-15, MR-17, MR-18, PA-2, PA-3, QN-30, RS-121, RS-142, WT-4, WT-5 | - | - | - | - |
-| `tests/contract/cr-949-w3-t-764-mspdi-dates-and-durations.contract.test.ts` | 31 | - | - | - | DV-8, DV-11, EX-2, EX-3, EX-4, EX-7, EX-9, EX-11, EX-12, EX-14, EX-26, EX-27, EX-28, EX-29, EX-30, EX-31, EX-32, EX-33, EX-38, EX-44, EX-45, EX-46, EX-47, EX-48, EX-49, GK-2, LM-22, MR-14 | - | - | - | - |
+| `tests/contract/cr-949-w3-t-764-mspdi-dates-and-durations.contract.test.ts` | 31 | - | - | - | DV-8, DV-11, EX-2, EX-3, EX-4, EX-7, EX-9, EX-11, EX-12, EX-14, EX-26, EX-27, EX-28, EX-29, EX-30, EX-31, EX-32, EX-33, EX-38, EX-44, EX-45, EX-46, EX-47, EX-48, EX-49, LM-22, MR-14 | - | - | - | - |
 | `tests/contract/cr-949-w3-t-764-work-cost-baseline.contract.test.ts` | 17 | - | - | - | EX-3, EX-5, EX-10, EX-14, EX-34, EX-35, EX-37, EX-38, EX-39, EX-40, EX-41, EX-42, EX-43, EX-50, EX-51, EX-52, MR-4, S-1, S-2, S-3, S-4, S-5, W-1, W-2, W-3, W-4, W-5, W-6, W-7 | - | - | - | - |
 | `tests/contract/cr-949-w4-an-mspdi-open-asks-before-it-takes-the-baseline.contract.test.ts` | 18 | SWS-8 | VT-2 | T-290 | IC-71, IC-72, MG-4, MR-15, MR-16, MR-18, OP-4, OP-9, OP-24, QN-22, QN-23, QN-30, RS-121, RS-122, RS-142, SK-10, U-56, U-62, U-72, U-73 | - | - | - | - |
 | `tests/contract/cr-949-w4-reopen-file-asks-for-the-mspdi-baseline.contract.test.ts` | 7 | - | - | - | AM-38, MR-16, OP-4, OP-22, QN-22, RS-141 | - | - | - | - |
@@ -852,7 +853,10 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-956-a-run-of-presses-on-the-progress-marker.contract.test.ts` | 8 | - | - | T-270 | MK-13, PE-1, PE-8, PE-10 | - | - | - | - |
 | `tests/contract/cr-958-a-typed-finish-day-is-that-day-as-ms-project-writes-it.contract.test.ts` | 68 | FR-054 | - | - | AM-32, AV-4, CM-13, DA-4, DL-1, FA-4, FA-11, FA-13, FA-20, FA-24, FM-8, GO-2, GO-6, GO-7, GO-10, IV-10, IV-21, PE-1, PE-6, PE-13, PL-5, PM-4, PV-1, RS-88, RS-144, RV-6, SG-2, SV-7, TC-6, TL-8, VC-11, VC-15, VS-5, WH-1, WH-6, WH-11, WT-1, WT-2, WT-3, WT-4, WT-5 | - | - | - | - |
 | `tests/contract/cr-959-the-built-relay-keeps-the-save-folder-the-settings-show.contract.test.ts` | 10 | FR-400, FR-401 | - | - | - | - | - | - | - |
-| `tests/contract/cr-960-the-schema-speaks-to-a-reader-without-the-spec.contract.test.ts` | 7 | FR-008, FR-024, FR-064, FR-073 | - | - | AM-1, AM-2, AM-30 | - | - | - | - |
+| `tests/contract/cr-960-the-schema-speaks-to-a-reader-without-the-spec.contract.test.ts` | 8 | FR-008, FR-024, FR-064, FR-073 | - | - | AM-1, AM-2, AM-30 | - | - | - | - |
+| `tests/contract/cr-961-mspdi-reading-drops-what-is-never-written-back.contract.test.ts` | 8 | - | - | - | AT-143, DF-3, EX-1, EX-41, EX-52, MR-16 | - | - | - | - |
+| `tests/contract/cr-961-the-mspdi-import-record-leaves-grs-json.contract.test.ts` | 5 | FR-021, FR-056, FR-073 | - | - | RS-25 | - | - | - | - |
+| `tests/contract/cr-961-the-task-calendar-uid-leaves-grs-json.contract.test.ts` | 9 | FR-073 | - | - | AT-18, AT-89, DF-3, EX-17, EX-48, MG-5 | - | - | - | yes |
 | `tests/contract/cr-963-a-merge-again-finds-the-tasks-it-added-before.contract.test.ts` | 17 | FR-022, FR-058, UC-014 | - | - | MG-1, MG-3, MG-18 | - | - | - | - |
 | `tests/contract/dfc-1000-hf-10-the-open-all-stance-counts-every-placed-task-group.test.ts` | 10 | - | - | T-051, T-109 | HF-2, HF-10, IC-58, IC-74, RS-31 | - | - | - | - |
 | `tests/contract/dfc-1013-tl-12-the-delay-days-are-told-only-in-the-ez-6-tip.test.ts` | 8 | FR-047 | - | T-038, T-348 | DG-4, DX-10, EZ-6, OC-8, TL-12 | - | - | - | - |
@@ -996,7 +1000,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/dfc-976-977-field-entry-reads-the-host-it-has.contract.test.ts` | 6 | - | VT-2 | T-292 | AG-9, IF-9, IN-5a, IN-5b, MK-13, PR-1, SK-14 | - | - | - | - |
 | `tests/contract/dfc-978-a-held-drag-applies-its-travel-once.contract.test.ts` | 2 | - | - | T-023d, T-109 | AR-2, IN-1, PTD-4 | - | - | - | - |
 | `tests/contract/display-words.contract.test.ts` | 18 | FR-006, FR-017, FR-019, FR-029, FR-032, FR-036, FR-038, FR-039, FR-041, FR-042, FR-053, FR-069, FR-072, FR-076, FR-085, FR-096, FR-099, FR-101, FR-134, FR-151, FR-153, FR-155, FR-156, FR-157, FR-159 | VT-2 | T-016, T-019a, T-023, T-023a, T-023b, T-023c, T-023d, T-024, T-036, T-058, T-103, T-104, T-109, T-220, T-224, T-233, T-234, T-255, T-256, T-263, T-280, T-294, T-305, T-310, T-311, T-316, T-330, T-331, T-335, T-338, T-344, T-347, T-348, T-349, T-367, T-368, T-370, T-371, T-374, T-376, T-380, T-751 | AG-12, AG-14, AM-28, AR-2, AR-3, AS-5, AT-17, AT-53, BR-1, CV-9, DC-3, DR-3, DR-5, DT-1, DT-7, DT-9, ET-3, EZ-2, FM-9, FO-14, FO-15, FO-16, FO-17, FO-18, FV-17, FV-18, FX-1, FX-6, FX-7, FX-8, GR-21, HM-10, IC-20, IC-52, IC-67, IC-68, IC-75, IC-123, IC-126, IC-130, IC-131, IC-134, IC-136, IC-137, IC-139, IC-143, IC-156, IC-157, IC-158, IC-162, IC-165, IR-1, IV-4, IX-12, K-69, K-70, K-87, K-103, K-105, K-145, MH-2, MH-3, MH-4, MH-6, MK-13, MR-10, MR-18, ND-4, NT-7, NT-8, OP-3, OP-16, OP-17, OP-24, PI-37, PR-14, PR-16, PR-20, PR-21, PR-37, PR-38, PR-43, PR-44, PR-48, PR-49, PS-1, PS-2, PTL-13, QN-12, QN-14, RN-3, RQ-3, RS-106, RS-107, RS-112, RS-113, RS-121, RS-140, RS-141, RS-142, RW-1, RW-2, RW-11, RW-12, S-65, S-73, S-99g, S-142, S-155, S-171, S-312, S-451, S-532, S-545, S-639, SC-4, SE-2, SH-1, SL-1, SQ-1, SQ-5, SQ-10, SQ-14, SV-7, SV-13, TL-1, TL-5, TL-6, TV-1, TV-2, TV-5, TV-11, TX-12, U-55, U-60, U-61, U-62, U-65, U-68, U-69, U-72, U-73, UF-32, UF-67, WB-3, WB-4, WC-1, WC-2, WC-3, WC-4, WC-6, WC-7, WC-8, WC-10, WC-11, WF-2, WF-3, WH-1, WH-12 | - | - | - | - |
-| `tests/contract/document-invariants.contract.test.ts` | 11 | FR-019, FR-054, FR-088 | - | T-058, T-209, T-214, T-220 | AT-29, AT-51, AT-100, AT-101, DF-4, DR-1, IV-1, IV-2, IV-5, IV-6, IV-10, IV-14, IV-15, IV-17, IV-18, IV-19, IV-20, IV-21, IV-24, PI-1, S-119, S-125 | - | - | 1: none | - |
+| `tests/contract/document-invariants.contract.test.ts` | 12 | FR-019, FR-054, FR-088 | - | T-058, T-209, T-214, T-220 | AT-29, AT-51, AT-100, AT-101, DF-4, DR-1, IV-1, IV-2, IV-5, IV-6, IV-10, IV-14, IV-15, IV-17, IV-18, IV-19, IV-20, IV-21, IV-24, PI-1, S-119, S-125 | - | - | 1: none | - |
 | `tests/contract/e24-paste-refused-while-several-task-groups-are-chosen.test.ts` | 8 | FR-033 | - | T-233 | DU-1, SL-2, SL-4 | - | - | 1: DFC-730 | - |
 | `tests/contract/erd-seats-are-never-reissued.contract.test.ts` | 9 | - | - | T-056, T-057, T-058, T-059, T-218 | AT-139, TS-5 | - | - | - | - |
 | `tests/contract/fd-6-iv-12-the-slope-span.contract.test.ts` | 8 | FR-016, FR-039, FR-054 | - | T-012a, T-220 | AT-73, FD-6, IV-12, PI-1, S-106, WT-2 | - | - | - | - |
@@ -1550,7 +1554,8 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/gr-scheduler-cli/gr-scheduler-cli-core.test.ts` | 99 | FR-012, FR-101 | - | - | AM-3, AM-19, AM-28, AM-32, RS-52 | - | - | - | - |
 | `tests/unit/gr-scheduler-cli/gr-scheduler-cli-rows-checks-and-differences.test.ts` | 25 | FR-388, FR-389, FR-390 | - | T-019 | AT-244, CM-105, PA-2 | - | - | - | - |
 | `tests/unit/grs-json-converter/alpha-to-beta.test.ts` | 77 | - | - | T-214, T-220 | IV-1, IV-2, IV-4, IV-5, IV-6, IV-7, IV-9, IV-10, IV-12, IV-14, IV-15, IV-18, IV-19, IV-20, IV-21, IV-25, RS-91, S-483, WT-2, WT-4, WT-5 | - | - | - | - |
-| `tests/unit/grs-json-converter/grs-json-convert.test.ts` | 41 | - | - | T-220 | IV-4, IV-17 | - | - | - | - |
+| `tests/unit/grs-json-converter/grs-json-convert.test.ts` | 43 | FR-073 | - | T-220 | IV-4, IV-17 | - | - | - | - |
+| `tests/unit/grs-json-converter/mspdi-omissions.test.ts` | 12 | FR-073 | - | - | DF-3, EX-19, EX-41, EX-52, GK-1 | - | - | - | - |
 | `tests/unit/grs-json-converter/semver-1-to-2-finish-days.test.ts` | 16 | - | - | T-214, T-350 | WT-2, WT-4, WT-5 | - | - | - | - |
 | `tests/unit/grs-json-converter/semver-1-to-2-progress.test.ts` | 26 | - | - | T-019 | IV-21, MR-14 | - | - | - | - |
 | `tests/unit/grs-json-converter/semver-1-to-2.test.ts` | 9 | - | - | - | - | - | - | - | - |
@@ -1671,7 +1676,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/uf-319-text-limit-guard.test.ts` | 12 | - | - | - | RS-131, RS-132, UF-319 | - | - | - | - |
 | `tests/unit/uf-323-save-folder-permission.test.ts` | 15 | - | - | - | UF-323 | - | - | - | - |
 | `tests/unit/uf-324-saved-file.test.ts` | 14 | - | - | - | AG-12, AV-21, UF-324 | - | - | - | - |
-| `tests/unit/uf-36.test.ts` | 161 | FR-011, FR-021, FR-023, FR-027, FR-028, FR-054, FR-056, FR-057, FR-058, FR-076, FR-303 | - | T-006a, T-019, T-033, T-037, T-053, T-058, T-059, T-209, T-220, T-748, T-764 | AT-17, AT-20, AT-22, AT-28, AT-29, AT-37, AT-38, AT-40, AT-41, AT-43, AT-51, AT-73, AT-141, AT-158, AT-159, AT-172, AT-187, AT-188, CN-5, CP-10, CP-13, DF-1, DF-2, DF-3, DF-4, DF-5, DR-2, DR-3, DR-4, DR-5, DV-1, DV-4, DV-5, DV-6, DV-7, DV-10, DV-11, EX-1, EX-2, EX-3, EX-4, EX-5, EX-6, EX-7, EX-8, EX-9, EX-17, EX-28, EX-29, EX-30, EX-32, EX-37, EX-38, EX-41, EX-44, EX-45, EX-47, EX-52, FD-7, G-13, IV-1, IV-6, IV-7, IV-17, IV-23, MR-7, MR-13, MR-14, NR-5, NT-1, NT-5, OP-3, PI-20, QN-30, RS-50, RS-121, S-106, S-115, S-125, S-128, S-580, UF-36, W-9, WS-1 | - | - | - | yes |
+| `tests/unit/uf-36.test.ts` | 162 | FR-011, FR-021, FR-023, FR-027, FR-028, FR-054, FR-056, FR-057, FR-058, FR-076, FR-303 | - | T-006a, T-019, T-033, T-037, T-053, T-058, T-059, T-209, T-220, T-748, T-764 | AT-17, AT-20, AT-22, AT-28, AT-29, AT-37, AT-38, AT-40, AT-41, AT-43, AT-51, AT-73, AT-141, AT-158, AT-159, AT-172, AT-187, AT-188, CN-5, CP-10, CP-13, DF-1, DF-2, DF-3, DF-4, DF-5, DR-2, DR-3, DR-4, DR-5, DV-1, DV-4, DV-5, DV-6, DV-7, DV-10, DV-11, EX-1, EX-2, EX-3, EX-4, EX-5, EX-6, EX-7, EX-8, EX-9, EX-17, EX-28, EX-29, EX-30, EX-32, EX-37, EX-38, EX-41, EX-44, EX-45, EX-47, EX-48, EX-52, FD-7, G-13, IV-1, IV-6, IV-7, IV-17, IV-23, MR-7, MR-13, MR-14, NR-5, NT-1, NT-5, OP-3, PI-20, QN-30, RS-50, RS-121, S-106, S-115, S-125, S-128, S-580, UF-36, W-9, WS-1 | - | - | - | yes |
 | `tests/unit/uf-37-38.test.ts` | 58 | FR-024, FR-027, FR-028, FR-067, FR-073 | - | T-024, T-034, T-035, T-037, T-052, T-064, T-075, T-107 | AG-7, AG-8, AM-15, BT-1, BT-4, CN-5, CN-8, CP-20, DR-4, IF-8, IO-2, IO-7, NT-1, NT-3a, PI-20, UF-37, UF-38 | - | - | - | - |
 | `tests/unit/uf-39-40.test.ts` | 78 | FR-025, FR-028, FR-035, FR-038, FR-039, FR-051, FR-052, FR-055, FR-080, FR-085, FR-098 | - | T-024, T-037, T-041, T-064, T-065, T-076, T-202, T-206, T-233, T-252, T-305 | AG-8, CP-31, DR-5, EP-1, EP-3, EP-5, EP-9, EP-10, EP-11, HF-1, IC-52, IF-6, IO-1, IO-2, IO-3, IO-4, IO-7, IX-10, IX-15, NT-1, NT-3a, PI-21, RS-43, S-33, S-36, S-37, S-38, S-73, S-81, S-146, S-217, SC-1, SC-4, U-46, UF-39, UF-40, UF-58, WY-1, WY-2, WY-3 | - | - | - | - |
 | `tests/unit/uf-41-42.test.ts` | 87 | FR-023, FR-028, FR-031, FR-060, FR-096 | - | T-024, T-024a, T-227, T-340 | AG-8, CN-5, DI-1, DI-2, DI-3, DI-4, DI-5, DI-6, IF-3, IO-5, IO-6, LM-14, LY-5, NT-1, NT-3a, NT-5, OP-2, OP-5, OP-11, OP-13, OP-15, PI-22, QN-21, S-113, SX-1, UF-41, UF-42, UT-5 | - | - | - | - |

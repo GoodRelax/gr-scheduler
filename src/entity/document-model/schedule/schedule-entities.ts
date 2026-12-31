@@ -20,14 +20,7 @@ export interface ScheduleData {
   /** AT-139 */
   readonly importedTopTaskOutlineLevel?: number
   /** AT-21 */
-  readonly mspdiImportCount?: number
-  /** AT-177 */
-  readonly lastMspdiImport?: {
-    /** AT-178 */
-    readonly importedAt: UtcInstant
-    /** AT-179 */
-    readonly fileName: string
-  }
+  readonly documentMergeCount?: number
   /** AT-20 */
   readonly highestIssuedUid?: number
   /** AT-180 */
@@ -216,8 +209,6 @@ export interface Task {
   readonly actualStart?: DateTime
   /** AT-36 */
   readonly actualFinish?: DateTime
-  /** AT-33 */
-  readonly calendarUid?: Uid
   /** AT-31 */
   readonly deadline?: DateTime
   /** AT-206 */
@@ -301,7 +292,7 @@ export interface ImportOrigin {
   /** AT-109 */
   readonly importSessionId: Uuid
   /** AT-108 */
-  readonly mspdiImportCountWhenLastIncluded: number
+  readonly documentMergeCountWhenLastIncluded: number
 }
 
 /** ET-9 of table T-056. */
@@ -732,7 +723,6 @@ export const COLUMN_SHAPES: {
     milestone: { kind: 'boolean', choices: null, min: null, max: null, isRequired: false },
     actualStart: { kind: 'string', choices: null, min: null, max: null, isRequired: false },
     actualFinish: { kind: 'string', choices: null, min: null, max: null, isRequired: false },
-    calendarUid: { kind: 'integer', choices: null, min: 1, max: 2147483647, isRequired: false },
     deadline: { kind: 'string', choices: null, min: null, max: null, isRequired: false },
     hyperlink: { kind: 'string', choices: null, min: null, max: null, isRequired: false },
     hyperlinkAddress: { kind: 'string', choices: null, min: null, max: null, isRequired: false },
@@ -921,7 +911,6 @@ export const ENTITY_ROWS: readonly EntityRows[] = [
     hasManyRows: true,
     primaryKey: ['uid'],
     foreignKeys: [
-      { fromColumn: 'calendarUid', child: 'Calendar', toColumn: 'uid' },
       { fromColumn: 'parentTaskUid', child: 'Task', toColumn: 'uid' },
       { fromColumn: 'grs.taskGroupId', child: 'TaskGroup', toColumn: 'id' },
     ],
@@ -1021,7 +1010,7 @@ export const ENTITY_ROWS: readonly EntityRows[] = [
 export const COLUMN_DEFAULTS: {
   readonly ScheduleData: {
     readonly importedTopTaskOutlineLevel: NonNullable<ScheduleData['importedTopTaskOutlineLevel']>
-    readonly mspdiImportCount: NonNullable<ScheduleData['mspdiImportCount']>
+    readonly documentMergeCount: NonNullable<ScheduleData['documentMergeCount']>
   }
   readonly Project: {
     readonly weekStartDay: NonNullable<Project['weekStartDay']>
@@ -1057,7 +1046,7 @@ export const COLUMN_DEFAULTS: {
     readonly cornerRadiusPx: NonNullable<HighlightBoxStyle['cornerRadiusPx']>
   }
 } = {
-  ScheduleData: { importedTopTaskOutlineLevel: 1, mspdiImportCount: 0 },
+  ScheduleData: { importedTopTaskOutlineLevel: 1, documentMergeCount: 0 },
   Project: { weekStartDay: 1 },
   Calendar: { isBaseCalendar: false },
   WeekDay: { dayWorking: false },

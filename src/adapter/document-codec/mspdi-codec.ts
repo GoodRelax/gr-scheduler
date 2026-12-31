@@ -39,10 +39,11 @@ import {
 } from './mspdi-child-placement'
 import { claimedFrames, withSlopesReadToFit, writtenSlopeDefinitions } from './mspdi-slope-frames'
 import { firstUnusableScheduleValue, mspdiFault, parentsInFileOrder, readXml, writtenXml, type MspdiFault, type MspdiRefusalReason, type UnusableMspdiValue, type XmlElement } from './mspdi-xml'
-import { type MspdiAssignees, mspdiAssigneesOf, type RemovedParentReference, type SkippedBaseline, type SkippedPredecessorLink, tasksFromRoot, writtenTasks } from './mspdi-tasks'
+import { type MspdiAssignees, mspdiAssigneesOf, type RemovedParentReference, type SkippedBaseline, type SkippedPredecessorLink, type TasksReading, tasksFromRoot, writtenTasks } from './mspdi-tasks'
 import { mspdiCalendarOf } from './mspdi-progress-reading'
 import { FULL_ASSIGNMENT_PERCENT, latestTaskFinish, mspdiDateTimeOf, type MspdiProgress, workTextOf } from './mspdi-progress-writing'
 import { calendarsFromRoot, exceptionDaysWithUnreadTimes, type ExceptionDayWithUnreadTimes, scheduleWithExportCalendar, writtenCalendars } from './mspdi-calendars'
+import { costDefinitionsFromRoot, costFieldsOf, type CostFieldTests, withoutCostFieldValues, withoutOmittedElements } from './read-omissions'
 
 export type { MspdiFault, MspdiRefusalReason } from './mspdi-xml'
 
@@ -215,7 +216,6 @@ export function optionalLeaf(name: string, value: unknown): PlacedChild[] {
   return []
 }
 
-const COST_FIELD_KIND = 0
 export const ONE_OCCURRENCE = 1
 export const ENDS_BY_FINISH_DATE = 0
 
@@ -291,14 +291,8 @@ const PROJECT_REBUILT: readonly string[] = ['LastSaved', 'Calendars', 'Tasks', '
 
 export const TASK_PLAN_COLUMNS: ColumnPairs = [
   ['uid', 'UID'], ['name', 'Name'], ['start', 'Start'], ['finish', 'Finish'],
-  ['milestone', 'Milestone'], ['calendarUid', 'CalendarUID'], ['deadline', 'Deadline'],
+  ['milestone', 'Milestone'], ['deadline', 'Deadline'],
   ['hyperlink', 'Hyperlink'], ['hyperlinkAddress', 'HyperlinkAddress'], ['notes', 'Notes'],
-]
-
-export const TASK_COLUMNS: ColumnPairs = [
-  ...TASK_PLAN_COLUMNS,
-  ['actualStop', 'Stop'], ['plannedResume', 'Resume'],
-  ['actualStart', 'ActualStart'], ['actualFinish', 'ActualFinish'],
 ]
 
 export const TASK_REBUILT: readonly string[] = [
@@ -440,8 +434,15 @@ export interface RowsReading<Row> {
 
 // Spec: IMPS-877
 /** @purity pure */
-function carriedRowOf(element: XmlElement, path: string, precedingUid: number | undefined): CarriedRow[] {
-  const mspdiElement = mspdiElementOf(element, path)
+function carriedRowOf(
+  element: XmlElement,
+  path: string,
+  precedingUid: number | undefined,
+  costFields: CostFieldTests | undefined,
+): CarriedRow[] {
+  const kept = costFields === undefined ? element : withoutOmittedElements(element, false, costFields)
+  // Why: GRS JSON holds no carried row without a child, so a row of dropped values alone stays as it came.
+  const mspdiElement = mspdiElementOf(kept, path) ?? mspdiElementOf(element, path)
   if (mspdiElement === undefined) return []
   return [{ ...(precedingUid === undefined ? {} : { precedingUid }), mspdiElement }]
 }
@@ -475,22 +476,42 @@ export interface TaskStructureFault {
   readonly loopTaskNames?: readonly (string | null)[]
 }
 
-// Spec: MR-4, MR-17, IMPS-936
+interface AssignmentReading {
+  readonly row: Assignment
+  readonly element: XmlElement
+  readonly consumed: readonly string[]
+}
+
+// Spec: MR-4, MR-17, IMPS-936, IMPS-878
 /** @purity pure */
-function assignmentsFromRoot(root: XmlElement, excludedTaskUids: ReadonlySet<number>): RowsReading<Assignment> {
-  const assignments = rowsFromRoot<Assignment>(
+function assignmentsFromRoot(
+  root: XmlElement,
+  tasks: TasksReading,
+  resources: RowsReading<Resource>,
+  costFields: CostFieldTests,
+): RowsReading<Assignment> {
+  const assignments = rowsFromRoot<AssignmentReading>(
     root,
     'Assignments',
     PATHS.assignment,
     assignmentFromElement(summaryTargetOf(root)),
-    (assignment) => assignment.taskUid === undefined || !excludedTaskUids.has(assignment.taskUid),
+    ({ row }) => row.taskUid === undefined || !tasks.excludedTaskUids.has(row.taskUid),
+    costFields,
   )
   const carried = assignments.carried.filter(/** @purity pure */ (assignment) => {
-    const taskUid = assignment.mspdiElement['TaskUID']
-    const uid = wholeNumberOf(typeof taskUid === 'string' ? taskUid : null)
-    return uid === null || !excludedTaskUids.has(uid)
+    const taskUid = carriedIntegerOf(assignment.mspdiElement, 'TaskUID')
+    return taskUid === null || !tasks.excludedTaskUids.has(taskUid)
   })
-  return { ...assignments, carried }
+  const taskUids = new Set(tasks.rows.map(({ uid }) => uid))
+  const resourceUids = new Set(resources.rows.map(({ uid }) => uid))
+  // Why: the export can send every other row back as it came, so such a row keeps its own dates and units.
+  const rows = assignments.rows.map(/** @purity pure */ ({ row, element, consumed }): Assignment => {
+    const isAssignee = row.taskUid !== undefined && taskUids.has(row.taskUid)
+      && row.resourceUid !== undefined && resourceUids.has(row.resourceUid)
+    const kept = withoutOmittedElements(element, isAssignee, costFields)
+    return { ...row, ...grsOfPassthrough(passthroughOf(kept, PATHS.assignment, consumed)) }
+  })
+  return { rows, carried, notices: assignments.notices }
 }
 
 // Spec: MR-4, MR-15, MR-16, MR-18, IMPS-936, AT-195
@@ -500,24 +521,31 @@ function scheduleDataFromRoot(
   namespace: string | null,
   current: ScheduleData,
 ): ScheduleDataReading | TaskStructureFault {
+  const costFields = costFieldsOf(costDefinitionsFromRoot(root))
   const calendars = calendarsFromRoot(root)
-  const project = projectFromRoot(root, namespace)
+  const project = projectFromRoot(root, namespace, costFields)
   const calendarSchedule: ScheduleData = {
     scheduleDataTimeZone: current.scheduleDataTimeZone,
     project,
     ...withListKeys('Calendars', calendars.rows, calendars.carried),
   }
   const { workingCalendar, offsetMinutes } = scheduleDatesForCounting(calendarSchedule)
-  const tasks = tasksFromRoot(root, mspdiCalendarOf(workingCalendar, offsetMinutes))
+  const tasks = tasksFromRoot(root, mspdiCalendarOf(workingCalendar, offsetMinutes), project, costFields)
   if ('fault' in tasks) return tasks
-  const resources = rowsFromRoot(root, 'Resources', PATHS.resource, resourceFromElement)
-  const assignments = assignmentsFromRoot(root, tasks.excludedTaskUids)
+  const resources = rowsFromRoot(
+    root,
+    'Resources',
+    PATHS.resource,
+    (element, path) => resourceFromElement(element, path, costFields),
+    undefined,
+    costFields,
+  )
+  const assignments = assignmentsFromRoot(root, tasks, resources, costFields)
   const read: ScheduleData = {
     ...calendarSchedule,
     ...withoutUndefined({
       importedTopTaskOutlineLevel: tasks.outlineBase,
-      mspdiImportCount: current.mspdiImportCount,
-      lastMspdiImport: current.lastMspdiImport,
+      documentMergeCount: current.documentMergeCount,
     }),
     ...withListKeys('Tasks', tasks.rows, tasks.carried),
     ...withListKeys('Resources', resources.rows, resources.carried),
@@ -564,11 +592,12 @@ function highestUidRead(scheduleData: ScheduleData, held: number): number {
   return Math.max(held, ...rows.map((row) => row.uid), ...carried.map(uidOfCarried))
 }
 
-// Spec: IMPS-876
+// Spec: IMPS-876, IMPS-878
 /** @purity pure */
-function projectFromRoot(root: XmlElement, namespace: string | null): Project {
+function projectFromRoot(root: XmlElement, namespace: string | null, costFields: CostFieldTests): Project {
   const columns = readColumns(root, 'Project', PROJECT_COLUMNS)
-  const read = projectPassthroughOf(root, [...columns.consumed, ...PROJECT_REBUILT])
+  const kept = withoutOmittedElements(root, true, costFields)
+  const read = projectPassthroughOf(kept, [...columns.consumed, ...PROJECT_REBUILT])
   // Spec: EX-15
   const passthrough = namespace === null ? read : { ...read, [GRS_NOTE_KEYS.importedNamespace]: namespace }
   return { ...columns.values, ...grsOfPassthrough(passthrough) } as Project
@@ -643,6 +672,7 @@ export function rowsFromRoot<Row>(
   path: string,
   rowOf: (element: XmlElement, path: string) => RowReading<Row>,
   isIncluded?: (row: Row) => boolean,
+  costFields?: CostFieldTests,
 ): RowsReading<Row> {
   const collection = childOf(root, collectionName)
   const rowName = path.slice(path.lastIndexOf('/') + 1)
@@ -662,26 +692,26 @@ export function rowsFromRoot<Row>(
       precedingUid = read.uid
       continue
     }
-    carried.push(...carriedRowOf(element, path, precedingUid))
+    carried.push(...carriedRowOf(element, path, precedingUid, costFields))
     if (read.what !== undefined) notices.push(notice(`/${path}[${ordinal}]`, read.what))
   }
   return { rows, carried, notices }
 }
 
 /** @purity pure */
-function resourceFromElement(element: XmlElement, path: string): RowReading<Resource> {
+function resourceFromElement(element: XmlElement, path: string, costFields: CostFieldTests): RowReading<Resource> {
   if (isTrue(element, 'IsNull')) return { kind: 'carried' }
   const columns = readColumns(element, 'Resource', RESOURCE_COLUMNS)
   if (columns.uid === null) return carriedReading(element, 'a resource')
-  const passthrough = passthroughOf(element, path, [...columns.consumed, 'ID'])
+  const kept = withoutOmittedElements(element, true, costFields)
+  const passthrough = passthroughOf(kept, path, [...columns.consumed, 'ID'])
   return { kind: 'row', uid: columns.uid, row: { ...columns.values, ...grsOfPassthrough(passthrough) } as Resource }
 }
 
 // Spec: MR-4, EX-14
-// Why: an assignment to the summary task or to a row no uid names (such as -65535) is carried whole.
 /** @purity pure */
-function assignmentFromElement(summaryTarget: SummaryTarget): (element: XmlElement, path: string) => RowReading<Assignment> {
-  return /** @purity pure */ (element, path) => {
+function assignmentFromElement(summaryTarget: SummaryTarget): (element: XmlElement) => RowReading<AssignmentReading> {
+  return /** @purity pure */ (element) => {
     const columns = readColumns(element, 'Assignment', ASSIGNMENT_COLUMNS)
     if (columns.uid === null) return carriedReading(element, 'an assignment')
     const isUnheld = (column: string, name: string): boolean =>
@@ -689,8 +719,11 @@ function assignmentFromElement(summaryTarget: SummaryTarget): (element: XmlEleme
     if (summaryTarget(element, 'TaskUID') || isUnheld('taskUid', 'TaskUID') || isUnheld('resourceUid', 'ResourceUID')) {
       return { kind: 'carried' }
     }
-    const passthrough = passthroughOf(element, path, columns.consumed)
-    return { kind: 'row', uid: columns.uid, row: { ...columns.values, ...grsOfPassthrough(passthrough) } as Assignment }
+    return {
+      kind: 'row',
+      uid: columns.uid,
+      row: { row: columns.values as unknown as Assignment, element, consumed: columns.consumed },
+    }
   }
 }
 
@@ -789,43 +822,6 @@ export function collection(name: string, rows: readonly XmlElement[]): PlacedChi
 export function carriedIntegerOf(element: MspdiElement, name: string): number | null {
   const value = element[name]
   return wholeNumberOf(typeof value === 'string' ? value : null)
-}
-
-// Spec: EX-52
-/** @purity pure */
-function withoutCostFieldValues(elements: readonly XmlElement[]): readonly XmlElement[] {
-  const costFieldIds = new Set<string>()
-  const costDefinitions = new Set<XmlElement>()
-  const definitions = elements.flatMap((element) => element.name === 'ExtendedAttributes' ? element.children : [])
-  for (const definition of definitions) {
-    if (definition.name !== 'ExtendedAttribute' || integerColumn(definition, 'CFType') !== COST_FIELD_KIND) continue
-    costDefinitions.add(definition)
-    const fieldId = textColumn(definition, 'FieldID')
-    if (fieldId !== null && fieldId.trim().length > 0) costFieldIds.add(fieldId)
-  }
-  if (costDefinitions.size === 0) return elements
-  /** @purity pure */
-  const isCostField = (element: XmlElement): boolean => {
-    if (element.name !== 'ExtendedAttribute') return false
-    const fieldId = textColumn(element, 'FieldID')
-    return fieldId !== null && costFieldIds.has(fieldId)
-  }
-  return elements.map(
-    /** @purity pure */
-    (element) => {
-      if (element.name === 'ExtendedAttributes') {
-        const children = element.children.map((definition) => costDefinitions.has(definition)
-          ? { ...definition, children: definition.children.filter((child) => child.name !== 'ValueList') }
-          : definition)
-        return { ...element, children }
-      }
-      if (!['Tasks', 'Resources', 'Assignments'].includes(element.name)) return element
-      const children = element.children.map((row) => ['Task', 'Resource', 'Assignment'].includes(row.name)
-        ? { ...row, children: row.children.filter((child) => !isCostField(child)) }
-        : row)
-      return { ...element, children }
-    },
-  )
 }
 
 // Spec: IMPS-876, DV-12, DV-1, EX-7, EX-8, EX-48

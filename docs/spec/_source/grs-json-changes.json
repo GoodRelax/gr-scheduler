@@ -105,6 +105,52 @@
    "summary": "Renamed the column percentComplete in documentSettings.tableWindows to actualToPlannedDurationPercent."
   },
   {
+   "grsJsonVersion": "2.0.0",
+   "kind": "removed",
+   "entity": "Task",
+   "column": "calendarUid",
+   "summary": "Removed Task.calendarUid."
+  },
+  {
+   "grsJsonVersion": "2.0.0",
+   "kind": "removed",
+   "entity": "ScheduleData",
+   "column": "lastMspdiImport",
+   "summary": "Removed scheduleData.lastMspdiImport."
+  },
+  {
+   "grsJsonVersion": "2.0.0",
+   "kind": "renamed",
+   "entity": "ScheduleData",
+   "column": "mspdiImportCount",
+   "to": "documentMergeCount",
+   "summary": "Renamed scheduleData.mspdiImportCount to documentMergeCount."
+  },
+  {
+   "grsJsonVersion": "2.0.0",
+   "kind": "renamed",
+   "entity": "ImportOrigin",
+   "column": "mspdiImportCountWhenLastIncluded",
+   "to": "documentMergeCountWhenLastIncluded",
+   "summary": "Renamed Task.grs.importOrigin.mspdiImportCountWhenLastIncluded to documentMergeCountWhenLastIncluded."
+  },
+  {
+   "grsJsonVersion": "2.0.0",
+   "kind": "converted",
+   "entity": "Task",
+   "column": "StopCountedFrom",
+   "rule": "JCR-32",
+   "summary": "Removed Task.grs.passthrough.#StopCountedFrom."
+  },
+  {
+   "grsJsonVersion": "2.0.0",
+   "kind": "converted",
+   "entity": "ScheduleData",
+   "column": "passthrough",
+   "rule": "JCR-32",
+   "summary": "Removed the passthrough values that GRS never writes back to MSPDI."
+  },
+  {
    "grsJsonVersion": "2.1.0",
    "kind": "converted",
    "entity": "Task",

@@ -84,7 +84,7 @@ EXEMPT = {
     },
     'erd.json': {
         '/entities[]/columns[]/type': (
-            143, 'a CLASSIFICATION, not prose: 「文字列（16 字以下）」 is a type '
+            141, 'a CLASSIFICATION, not prose: 「文字列（16 字以下）」 is a type '
                  'and a range, and the Japanese wording of it is a display '
                  'decision. Wrapping it would fix the wording in the '
                  'manuscript. CR-176 left it for the change that decides how '
@@ -95,15 +95,18 @@ EXEMPT = {
                  'went with it: CR-851 replaced the column by the boolean '
                  '`required`, so it holds no string (its history is in git). '
                  '144->143 on 2026-12-31: bundle 13 (CR-949) removed one typed '
-                 'column; a lowering (JDG-520).'),
+                 'column; a lowering (JDG-520). '
+                 '143->142 on 2027-01-01: CR-961 removed Task.calendarUid. '
+                 'CR-961 part 3 removes one more typed column.'),
         '/entities[]/columns[]/columns[]/type': (
-            16, 'CR-950 adds the nested type of Task.grs.aiUsageNote. '
+            14, 'CR-950 adds the nested type of Task.grs.aiUsageNote. '
                 'The same CLASSIFICATION as /entities[]/columns[]/type, one '
                 'level down: the type and range cells of the nested columns '
                 'the frozen beta schema added (scheduleDataTimeZone, '
-                'lastMspdiImport, passthrough*, Task.grs, '
-                'CommentBox.bodyOffsetPx, ChangeLogEntry.changedBy, '
-                'CommentBoxStyle.font). Owner JDG-4123 (2026-11-28).'),
+                'passthrough*, Task.grs, CommentBox.bodyOffsetPx, '
+                'ChangeLogEntry.changedBy, CommentBoxStyle.font). '
+                'Owner JDG-4123 (2026-11-28). '
+                'CR-961 part 3 removes two nested columns.'),
         '/container/boxes[]/rows[][]': (
             8, 'the TYPE TOKEN cell of a plain attribute row -- the same '
                'classification the type column holds. The comment cell of the '

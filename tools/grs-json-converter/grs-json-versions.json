@@ -42,11 +42,6 @@
       "value": "2.0.0",
       "textColumns": [
         {
-          "place": "/scheduleData/lastMspdiImport/fileName",
-          "maxLength": 255,
-          "isUrl": false
-        },
-        {
           "place": "/scheduleData/project/name",
           "maxLength": 255,
           "isUrl": false

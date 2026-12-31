@@ -135,7 +135,7 @@ const notStarted = (): Document =>
     documentSettings: settingsOf(),
     scheduleData: {
       scheduleDataTimeZone: { utcOffset: '+00:00' },
-      mspdiImportCount: 0,
+      documentMergeCount: 0,
       highestIssuedUid: 10,
       project: { title: 'DFC-554', revision: 1 },
       tasks: [

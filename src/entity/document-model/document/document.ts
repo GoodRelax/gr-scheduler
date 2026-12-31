@@ -85,7 +85,6 @@ type UtcInstant = string
 export const TEXT_COLUMN_LENGTHS = {
   'Editor.name': { min: 1, max: 512, places: ['/documentStamp/lastEditedBy/name'] },
   'ColumnFilter.hiddenValues': { min: 1, max: 65535, places: ['/documentSettings/tableWindows/searchWindow/columnFilters/*/hiddenValues/*', '/documentSettings/tableWindows/delayDiagnosisReportWindow/columnFilters/*/hiddenValues/*', '/documentSettings/tableWindows/resourceListWindow/columnFilters/*/hiddenValues/*'] },
-  'ScheduleData.lastMspdiImport.fileName': { min: 1, max: 255, places: ['/scheduleData/lastMspdiImport/fileName'] },
   'Project.name': { min: 0, max: 255, places: ['/scheduleData/project/name'] },
   'Project.title': { min: 0, max: 512, places: ['/scheduleData/project/title'] },
   'Project.subject': { min: 0, max: 512, places: ['/scheduleData/project/subject'] },

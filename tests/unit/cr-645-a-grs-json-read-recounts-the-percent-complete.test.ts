@@ -66,7 +66,7 @@ const documentObject = (tasks: readonly Record<string, unknown>[]): Record<strin
       scheduleDataTimeZone: template.scheduleData.scheduleDataTimeZone,
       sourceFormat: template.scheduleData.sourceFormat,
       importedTopTaskOutlineLevel: template.scheduleData.importedTopTaskOutlineLevel,
-      mspdiImportCount: template.scheduleData.mspdiImportCount,
+      documentMergeCount: template.scheduleData.documentMergeCount,
       highestIssuedUid: 100,
       project,
       calendars: template.scheduleData.calendars,

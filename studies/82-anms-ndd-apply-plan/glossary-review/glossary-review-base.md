@@ -12,8 +12,8 @@
 | MCP の説明だけに出る語 | 0 |
 | 外との約束の群にあり、凍結した契約で突き合わなかった語 | 2 |
 | 仕様とコードの中だけの語 | 457 |
-| 確かめ済み（拠り所あり） | 1335 |
-| 計 | 1794 |
+| 確かめ済み（拠り所あり） | 1332 |
+| 計 | 1791 |
 
 ## 画面に出る語（0 語）
 
@@ -598,7 +598,7 @@
 | K-78 | `isProgressMarkerVisible` | `isProgressStatusMarkVisible`: `isProgressStatusMarkVisible` |
 | K-84 | `isBaselineVisible` | `isBaselineOutlineVisible`: `Baseline` |
 | K-125 | `displayScale` | `displayScaleRatio`: `displayScaleRatio` |
-| K-86 | `mspdiImportCount` | `mspdiImportCount`: `mspdiImportCount` |
+| K-86 | `documentMergeCount` | `documentMergeCount`: `documentMergeCount` |
 | K-141 | `fitSpanStart` | `fitDayRange`: `fitDayRange` |
 | K-141 | `fitSpanFinish` | `fitDayRange`: `fitDayRange` |
 | K-142 | `isFitSpanFixed` | `fitDayRangeType`: `type` |

@@ -26,8 +26,7 @@ erDiagram
         オブジェクト scheduleDataTimeZone "GRS"
         列挙 sourceFormat "GRS・3 値"
         整数 importedTopTaskOutlineLevel "Consume・0 以上"
-        整数 mspdiImportCount "GRS・0 以上"
-        オブジェクト lastMspdiImport "GRS"
+        整数 documentMergeCount "GRS・0 以上"
         整数 highestIssuedUid "GRS・0〜2147483647"
         Project project "GRS"
         Calendar[] calendars "GRS"
@@ -105,7 +104,6 @@ erDiagram
         真偽 milestone "Own"
         日時 actualStart "Consume"
         日時 actualFinish "Own"
-        整数 **calendarUid** FK "Consume・Uid"
         日時 deadline "Own"
         文字列 hyperlink "Own・1〜512 字"
         文字列 hyperlinkAddress "Own・1〜2048 字"
@@ -126,7 +124,7 @@ erDiagram
         文字列 sourceProjectUid "GRS・16 字以下"
         整数 sourceTaskUid "GRS・0〜2147483647"
         文字列 importSessionId "GRS・UUID"
-        整数 mspdiImportCountWhenLastIncluded "GRS・1 以上"
+        整数 documentMergeCountWhenLastIncluded "GRS・1 以上"
     }
     Resource {
         整数 **uid** PK "Own・Uid"
@@ -256,7 +254,6 @@ erDiagram
     Task }o--|| TaskGroup : "タスクが載るタスクグループ（grs.taskGroupId）。どのタスクもちょうど 1 つを指す"
     TaskGroup }o--o| Task : "タスクグループが代表する WBS のタスク（representativeTaskUid）"
     Project ||--o| Calendar : "文書の既定のカレンダー（calendarUid）"
-    Task }o--o| Calendar : "交換相手のタスクごとのカレンダー（calendarUid）"
     Resource }o--o| Calendar : "交換相手の担当ごとのカレンダー（calendarUid）"
     Calendar }o--o| Calendar : "継承元のカレンダー（baseCalendarUid）"
     Calendar ||--o{ WeekDay : "曜日ごとの稼働（弱エンティティ）"
@@ -299,9 +296,9 @@ erDiagram
 | ET-7 | `WeekDay` | 曜日ごとの稼働の定め（弱エンティティ） | 親のカレンダー ＋ 配列の位置 | エクスポートする | あり | FR-054, FR-088 |
 | ET-8 | `Exception` | カレンダーの例外日（弱エンティティ） | 親のカレンダー ＋ 配列の位置 | エクスポートする | あり | FR-054, FR-088 |
 | ET-19 | `WorkingTime` | 1 つの曜日か例外日の稼働の時間帯 1 本（弱エンティティ） | 親の曜日か例外日 ＋ 配列の位置 | エクスポートする | — | FR-054, FR-088 |
-| ET-2 | `Task` | タスク 1 つ。予定と実績を同じ行が持つ | `uid` | エクスポートする | あり | FR-001, FR-004, FR-006, FR-010 |
+| ET-2 | `Task` | タスクは実績の日時を持たなければ未着手である。完了したタスクは、進捗の 5 つのキー（actualStart、actualStop、isSuspended、plannedResume、actualFinish）のうち actualStart と actualFinish だけを持つ。未完了で actualStart を持つタスクは actualStop も持つ。中断中のタスクだけが isSuspended に true を持ち、plannedResume を持つことができる。GRS は矛盾する組み合わせを断る。 | `uid` | エクスポートする | あり | FR-001, FR-004, FR-006, FR-010 |
 | ET-3 | `PredecessorLink` | 依存 1 本（MSPDI の PredecessorLink）。**後続タスクの下に入れ子で持つ** | — （後続タスクの下での位置が表す） | エクスポートする | あり | FR-009 |
-| ET-12 | `ImportOrigin` | インポート元の記録。どの MSPDI ファイルのどのタスクから来たか。合流の照合に使う。タスクの `grs.importOrigin` に入れ子で持つ | — （タスクの下での位置が表す） | **エクスポートしない** | — | FR-022, FR-056 |
+| ET-12 | `ImportOrigin` | ImportOrigin は、タスクがどの GRS JSON または MSPDI の合流元ファイルの、どのタスクから来たかを記録する。 | — （タスクの下での位置が表す） | **エクスポートしない** | — | FR-022, FR-056 |
 | ET-9 | `Resource` | 担当 1 人（または 1 つの資源） | `uid` | エクスポートする | あり | FR-008, FR-099 |
 | ET-10 | `Assignment` | どの担当がどのタスクに就くか | `uid` | エクスポートする | あり | FR-008 |
 | ET-4 | `TaskGroup` | タスクグループ。1 本のタスクグループレーンと、タスクグループパネルの 1 行 | `id` | **エクスポートしない** | — | FR-004, FR-085 |
@@ -320,8 +317,8 @@ erDiagram
 | ET-29 | `UtcInstant` | UTC の時刻（秒まで） | — | **エクスポートしない** | — | FR-024, FR-063 |
 | ET-30 | `StandardUtcOffset` | 標準時の UTC との差（夏時間を足さない） | — | **エクスポートしない** | — | FR-156 |
 | ET-31 | `MspdiValue` | 1 つの MSPDI の値（文字列・配列・子要素名をキーにするオブジェクト） | — | **エクスポートしない** | — | FR-021 |
-| ET-32 | `Passthrough` | GRS は MSPDI の子要素を要素名で持つ（`grs.passthrough`）。GRS は `FR-057` の出力規則を原値より優先する。GRS は `#` で始まる控えの鍵を MSPDI に書かない（表 T-748、`EX-17`・`EX-18`）。人と AI は控えの鍵と値を維持する。GRS は `Project` の `Calendars`・`Tasks`・`Resources`・`Assignments` に一覧の行以外の子だけを持つ。GRS は各行を実体として持つ。GRS は `Task` の `#ImportedOutlineNumber` に取り込み時の `OutlineNumber` を記録する。GRS は `DV-6`・`DV-16`・`DV-17` に従って道すじと WBS を書く。 | — | **エクスポートしない** | — | FR-021 |
-| ET-15 | `MspdiElement` | GRS が実体として持たない MSPDI の要素まるごと（通過のリストの要素） | — | **エクスポートしない** | — | FR-021 |
+| ET-32 | `Passthrough` | GRS は、MSPDI の子要素を MSPDI に書き戻すために要素名で持つ。GRS は MSPDI ファイルを読むとき、Work、Cost、StandardRate、タスクの CalendarUID のように MSPDI に書き戻さない要素を捨てる。GRS は # で始まるキーを MSPDI に書かない。人と AI エージェントは # で始まるキーと値を維持する。project.grs.passthrough の Calendars、Tasks、Resources、Assignments は、それぞれ Calendar、Task、Resource、Assignment 以外の子要素だけを持つ。GRS は Calendar、Task、Resource、Assignment を scheduleData のリストに持つ。GRS は #ImportedOutlineNumber で親や階層の深さの変化を見つける。GRS は、親や階層の深さが変わったタスクと変更先の影響を受ける子孫、コードが重なるタスクの WBS と WBSLevel を作り直す。 | — | **エクスポートしない** | — | FR-021 |
+| ET-15 | `MspdiElement` | MspdiElement は、GRS が実体として持たない MSPDI の要素 1 つを、子要素の名をキーにして持つ。GRS は Work や Cost のように MSPDI に書き戻さない子要素を捨てる。 | — | **エクスポートしない** | — | FR-021 |
 | ET-33 | `ColorSide` | 色の片側（明るいテーマか暗いテーマ）の値 | — | **エクスポートしない** | — | FR-007 |
 | ET-34 | `Color` | 色。テーマ色・パレットの名・自分で決めた色の 3 通り | — | **エクスポートしない** | — | FR-007, FR-041 |
 | ET-35 | `TaskGroupColor` | タスクグループの色。`Color` から黒を除く | — | **エクスポートしない** | — | FR-042 |
@@ -348,7 +345,6 @@ erDiagram
 | RL-5 | `Task` | `TaskGroup` | 0..n ─ 1 | タスクが載るタスクグループ（`grs.taskGroupId`）。どのタスクもちょうど 1 つを指す |
 | RL-7 | `TaskGroup` | `Task` | 0..n ─ 0..1 | タスクグループが代表する WBS のタスク（`representativeTaskUid`） |
 | RL-8 | `Project` | `Calendar` | 1 ─ 0..1 | 文書の既定のカレンダー（`calendarUid`） |
-| RL-9 | `Task` | `Calendar` | 0..n ─ 0..1 | 交換相手のタスクごとのカレンダー（`calendarUid`） |
 | RL-10 | `Resource` | `Calendar` | 0..n ─ 0..1 | 交換相手の担当ごとのカレンダー（`calendarUid`） |
 | RL-11 | `Calendar` | `Calendar` | 0..n ─ 0..1 | 継承元のカレンダー（`baseCalendarUid`） |
 | RL-12 | `Calendar` | `WeekDay` | 1 ─ 0..n | 曜日ごとの稼働（弱エンティティ） |
@@ -394,10 +390,7 @@ erDiagram
 | AT-176 | `ScheduleData` | `scheduleDataTimeZone.utcOffset` | UTC との差 | 否 | — | GRS | — | UTC との差（"+09:00" の形。標準時の行だけ） |
 | AT-143 | `ScheduleData` | `sourceFormat` | 列挙（3 値） | 可 | — | GRS | — | 元の形式 |
 | AT-139 | `ScheduleData` | `importedTopTaskOutlineLevel` | 整数（0 以上） | 可 | — | Consume | — | インポートしたファイルのタスクが`OutlineLevel` を数え始める数（`FR-021`。プロジェクトの要約タスクは数えない —— 表 T-265 の `MR-4`）。エクスポートはこの数から書く。**既定は `1`** |
-| AT-21 | `ScheduleData` | `mspdiImportCount` | 整数（0 以上） | 可 | — | GRS | — | インポートごとの通し番号。値は `tbl-settings.md` の `S-71`、進め方と照合は表 T-032 の `MG-13`。**既定は `0`** |
-| AT-177 | `ScheduleData` | `lastMspdiImport` | オブジェクト | 可 | — | GRS | — | 最後の MSPDI のインポート（インポートするたびに上書き。一度もインポートしていなければ無い）。人と AI エージェントがこのオブジェクトを読む。GRS は代わりに mspdiImportCount を比べる |
-| AT-178 | `ScheduleData` | `lastMspdiImport.importedAt` | UTC の時刻 | 否 | — | GRS | — | インポートした時（UTC） |
-| AT-179 | `ScheduleData` | `lastMspdiImport.fileName` | 文字列（1〜255 字） | 否 | — | GRS | — | インポートしたファイルの名（フォルダーを除く）。GRS はファイル名だけを書き、フォルダーを決して書かない。こうして、ファイルは個人のパスを持たない |
+| AT-21 | `ScheduleData` | `documentMergeCount` | 整数（0 以上） | 可 | — | GRS | — | GRS は GRS JSON または MSPDI のファイルをスケジュール文書に合流させた回数を記録する。GRS は、ファイルを開いてスケジュール文書を置き換えた回数を数えない。**既定は `0`** |
 | AT-20 | `ScheduleData` | `highestIssuedUid` | 整数（0〜2147483647） | 可 | — | GRS | — | 発番済みの `uid` の最大値。**複製（`FR-033`）の採番はここに従う**。キーが無い文書を開くとき、`GRS` は 4 つの配列の `uid` の最大をこの値にする（表 T-239 の `TC-2`） |
 | AT-180 | `ScheduleData` | `project` | `Project` | 可 | — | GRS | — | プロジェクト（1 件）。scheduleData.project は、プロジェクト全体の値だけを持つ。MSPDI のリスト（calendars, tasks, resources, assignments）は、MSPDI のように project の中に入らず、scheduleData の中で project と並ぶ |
 | AT-181 | `ScheduleData` | `calendars` | `Calendar[]` | 可 | — | GRS | — | カレンダー。GRS は、project.calendarUid が指すカレンダーのほかのカレンダーを、MSPDI へ書き戻すためだけに持つ |
@@ -405,19 +398,19 @@ erDiagram
 | AT-183 | `ScheduleData` | `passthroughCalendars.precedingCalendarUid` | 整数（`Uid`） | 可 | FK | Carry | — | 前にある、いちばん近いカレンダーの uid（先頭では書かない）。MSPDI でこの要素より前にある、calendars[] の中のいちばん近いカレンダーの uid。キーが無いと、その要素は先頭に来る。値が等しいときは、配列の順を保つ |
 | AT-184 | `ScheduleData` | `passthroughCalendars.mspdiElement` | `MspdiElement` | 否 | — | Carry | — | MSPDI の要素（構造と名のまま） |
 | AT-185 | `ScheduleData` | `tasks` | `Task[]` | 可 | — | GRS | — | タスク。スケジュールのタスク。各項目は 1 つのタスクか 1 つのマイルストーンである。WBS の中の位置は、この配列の順ではなく、parentTaskUid と siblingIndex が決める |
-| AT-186 | `ScheduleData` | `passthroughTasks` | オブジェクトの配列 | 可 | — | Carry | — | GRS がタスクにしない MSPDI の要素。tasks[] の外にある MSPDI の Task 要素まるごと。例えばプロジェクトの要約タスク |
+| AT-186 | `ScheduleData` | `passthroughTasks` | オブジェクトの配列 | 可 | — | Carry | — | passthroughTasks は、プロジェクトの要約タスクのように tasks[] に入らない MSPDI の Task 要素を持つ。 |
 | AT-187 | `ScheduleData` | `passthroughTasks.precedingTaskUid` | 整数（`Uid`） | 可 | FK | Carry | — | 前にある、いちばん近いタスクの uid（先頭では書かない）。MSPDI でこの要素より前にある、tasks[] の中のいちばん近いタスクの uid。キーが無いと、その要素は先頭に来る。値が等しいときは、配列の順を保つ |
 | AT-188 | `ScheduleData` | `passthroughTasks.mspdiElement` | `MspdiElement` | 否 | — | Carry | — | MSPDI の要素（構造と名のまま） |
 | AT-189 | `ScheduleData` | `resources` | `Resource[]` | 可 | — | GRS | — | 担当。GRS は担当を担当リストウィンドウに並べ、各タスクの担当を担当ラベルに見せる |
-| AT-190 | `ScheduleData` | `passthroughResources` | オブジェクトの配列 | 可 | — | Carry | — | GRS が担当にしない MSPDI の要素 |
+| AT-190 | `ScheduleData` | `passthroughResources` | オブジェクトの配列 | 可 | — | Carry | — | passthroughResources は、resources[] に入らない MSPDI の Resource 要素を持つ。GRS は MSPDI に書き戻すためだけに Resource 要素を持つ。 |
 | AT-191 | `ScheduleData` | `passthroughResources.precedingResourceUid` | 整数（`Uid`） | 可 | FK | Carry | — | 前にある、いちばん近い担当の uid（先頭では書かない）。MSPDI でこの要素より前にある、resources[] の中のいちばん近い担当の uid。キーが無いと、その要素は先頭に来る。値が等しいときは、配列の順を保つ |
 | AT-192 | `ScheduleData` | `passthroughResources.mspdiElement` | `MspdiElement` | 否 | — | Carry | — | MSPDI の要素（構造と名のまま） |
 | AT-193 | `ScheduleData` | `assignments` | `Assignment[]` | 可 | — | GRS | — | 割当 |
-| AT-194 | `ScheduleData` | `passthroughAssignments` | オブジェクトの配列 | 可 | — | Carry | — | GRS が割当にしない MSPDI の要素 |
+| AT-194 | `ScheduleData` | `passthroughAssignments` | オブジェクトの配列 | 可 | — | Carry | — | passthroughAssignments は、assignments[] に入らない MSPDI の Assignment 要素を持つ。例えば、ResourceUID に -65535 を持つ Assignment 要素が入る。MSPDI では -65535 が担当なしを表す。 |
 | AT-195 | `ScheduleData` | `passthroughAssignments.precedingAssignmentUid` | 整数（`Uid`） | 可 | FK | Carry | — | 前にある、いちばん近い割当の uid（先頭では書かない）。MSPDI でこの要素より前にある、assignments[] の中のいちばん近い割当の uid。キーが無いと、その要素は先頭に来る。値が等しいときは、配列の順を保つ |
 | AT-196 | `ScheduleData` | `passthroughAssignments.mspdiElement` | `MspdiElement` | 否 | — | Carry | — | MSPDI の要素（構造と名のまま） |
 | AT-197 | `ScheduleData` | `taskGroups` | `TaskGroup[]` | 可 | — | GRS | — | タスクグループ。タスクグループはチャートの 1 行（タスクグループレーン）で、GRS は grs.taskGroupId でそのタスクグループを指すタスクを、すべてその行に描く。タスクグループは、WBS のタスクの親子とは別の、自分の木を作る。この配列は深さ優先で並べる |
-| AT-198 | `ScheduleData` | `baselineTasks` | `BaselineTask[]` | 可 | — | Consume | `Task/Baseline` | GRS は前回予定の開始と終了を MSPDI の各タスクの Baseline 番号 0 と対応付ける（`FR-015`）。GRS は前回予定を置き換える前に利用者に確認する。GRS は同じ uid の現在のタスクの形で前回予定輪郭を描く。 |
+| AT-198 | `ScheduleData` | `baselineTasks` | `BaselineTask[]` | 可 | — | Consume | `Task/Baseline` | 前回予定はタスクの以前の開始と終了を持つ。GRS は前回予定を現在の予定と比べる。GRS は前回予定の日付を、MSPDI で対応する各タスクの Baseline 番号 0 に対応付ける（`FR-015`）。GRS は前回予定を置き換える前に利用者に確認する。GRS は同じ uid の現在のタスクの形で前回予定輪郭を描く。 |
 | AT-199 | `ScheduleData` | `highlightBoxes` | `HighlightBox[]` | 可 | — | GRS | — | ハイライトボックス。ハイライトボックスは、タスクグループレーンズの中で、タスクグループの範囲にわたって日の範囲を示す矩形である |
 | AT-200 | `ScheduleData` | `commentBoxes` | `CommentBox[]` | 可 | — | GRS | — | コメントボックス。タスクグループレーンズの中のコメントボックス。各コメントボックスの引出し線は、タスク、ハイライトボックス、または何にも付かない点を指す |
 | AT-1 | `Project` | `uid` | 文字列（16 字以下） | 可 | — | Own | `Project/UID` | 一意な識別子（文字列）。プロジェクトの識別子。MSPDI の Project の UID と同じで、文字列で書く。MSPDI にもある物（タスク・担当・割当・カレンダー）は整数の uid を持ち、GRS だけが定める物（タスクグループ・ハイライトボックス・コメントボックス）は UUID の id を持つ |
@@ -471,11 +464,10 @@ erDiagram
 | AT-29 | `Task` | `finish` | 日時 | 否 | — | Consume | `Task/Finish` | GRS は Finish を予定終了日として読む。GRS は表 T-764 に従って Finish を書く。 |
 | AT-141 | `Task` | `actualStop` | 日時 | 可 | — | Consume | `Task/Stop` | GRS は進行中と中断中のタスクの実績最終日を記録する（`IMPS-395`）。 |
 | AT-37 | `Task` | `plannedResume` | 日時 | 可 | — | Consume | `Task/Resume` | GRS は中断中のタスクの再開予定日が決まっているときだけ再開予定日を記録する。 |
-| AT-38 | `Task` | `isSuspended` | 真偽 | 可 | — | Consume | `Task/Resume` | GRS は中断中だけ true を記録する。GRS は再開予定日の有無を plannedResume で区別する。 |
+| AT-38 | `Task` | `isSuspended` | 真偽 | 可 | — | Consume | `Task/Resume` | 中断中のタスクだけが isSuspended を持つ。GRS は MSPDI へのエクスポートで Resume と ResumeValid を省く。MSPDI ファイルはタスクの中断を記録しないため、GRS は MSPDI ファイルを読み戻すとタスクを進行中として扱う。 |
 | AT-30 | `Task` | `milestone` | 真偽 | 可 | — | Own | `Task/Milestone` | マイルストーンか。**既定は `false`** |
 | AT-34 | `Task` | `actualStart` | 日時 | 可 | — | Consume | `Task/ActualStart` | GRS は着手後のタスクの実績開始日を記録する。 |
 | AT-36 | `Task` | `actualFinish` | 日時 | 可 | — | Own | `Task/ActualFinish` | GRS は完了したタスクだけに実績終了日を記録する。 |
-| AT-33 | `Task` | `calendarUid` | 整数（`Uid`） | 可 | FK | Consume | `Task/CalendarUID` | GRS は MSPDI のタスクのカレンダーを記録する。GRS は稼働時間の計算と出力にプロジェクトカレンダーを使う（`FR-054`・`FR-057`）。 |
 | AT-31 | `Task` | `deadline` | 日時 | 可 | — | Own | `Task/Deadline` | 期限 |
 | AT-206 | `Task` | `hyperlink` | 文字列（1〜512 字） | 可 | — | Own | `Task/Hyperlink` | リンクのタイトル |
 | AT-207 | `Task` | `hyperlinkAddress` | 文字列（1〜2048 字） | 可 | — | Own | `Task/HyperlinkAddress` | リンク先の URL |
@@ -483,13 +475,13 @@ erDiagram
 | AT-25 | `Task` | `parentTaskUid` | 整数（`Uid`） | 可 | FK | Consume | — | 親タスク。交換相手には対応要素が無く、深さと出現順から起こす |
 | AT-26 | `Task` | `siblingIndex` | 整数（0 以上） | 可 | — | Consume | — | 兄弟の中で何番目か（0 から）。GRS は 0, 1, 2 と隙間なく書き、小さい値から先に読み、同じ値なら配列の順を保つ。siblingIndex の無い兄弟は、その後ろに配列の順で並ぶ |
 | AT-208 | `Task` | `grs` | オブジェクト | 否 | — | GRS | — | タスクに付く GRS の値 |
-| AT-40 | `Task` | `grs.startSlopeElapsedMinutes` | 整数（0 以上） | 可 | — | Consume | `Task/ExtendedAttribute` | 開始のスロープ（夜も休日も含めた分）。GRS は予定バーの開始の端を内側へ（開始から終了の向きへ）斜めにして、確定していない開始を示す。GRS はスケジュールを変えない。1 日は 1440 分とし、夜・週末・例外日の分も数える（`Project.minutesPerDay` で換えない。例 2160 は 1 日 12 時間）。実績期間の 1 日は 1 稼働日（`Project.minutesPerDay` の分）であり、スロープの 1 日と長さが違う。開始のスロープと終了のスロープの和は、予定の開始（`start`）の瞬間から予定の終了（`finish`）の瞬間までの分を超えない（実績の `actualStart`・`actualFinish` では数えない。`05-07-design.md` の 表 T-220 の `IV-12`。例 `2026-12-07T08:00:00` から `2026-12-09T17:00:00` までの `Task` は、合わせて 3420 分まで）。GRS は、超える文書と命令を断る。GRS は、形が矩形か矢羽根のタスクにだけスロープを描く。無いことと 0 は違う —— 矢羽根では、無ければ既定の深さ、0 なら平らな端になる（`01-04-requirements.md` の 表 T-012a の `FD-5`）。矩形では、無くても 0 でも垂直な端になる。時刻を表示しない間も値は変わらない |
-| AT-41 | `Task` | `grs.finishSlopeElapsedMinutes` | 整数（0 以上） | 可 | — | Consume | `Task/ExtendedAttribute` | 終了のスロープ（夜も休日も含めた分）。GRS は予定バーの終了の端を内側へ（終了から開始の向きへ）斜めにして、確定していない終了を示す。GRS はスケジュールを変えない。1 日は 1440 分とし、夜・週末・例外日の分も数える（`Project.minutesPerDay` で換えない。例 2160 は 1 日 12 時間）。実績期間の 1 日は 1 稼働日（`Project.minutesPerDay` の分）であり、スロープの 1 日と長さが違う。開始のスロープと終了のスロープの和は、予定の開始（`start`）の瞬間から予定の終了（`finish`）の瞬間までの分を超えない（実績の `actualStart`・`actualFinish` では数えない。`05-07-design.md` の 表 T-220 の `IV-12`。例 `2026-12-07T08:00:00` から `2026-12-09T17:00:00` までの `Task` は、合わせて 3420 分まで）。GRS は、超える文書と命令を断る。GRS は、形が矩形か矢羽根のタスクにだけスロープを描く。無いことと 0 は違う —— 矢羽根では、無ければ既定の深さ、0 なら平らな端になる（`01-04-requirements.md` の 表 T-012a の `FD-5`）。矩形では、無くても 0 でも垂直な端になる。時刻を表示しない間も値は変わらない |
+| AT-40 | `Task` | `grs.startSlopeElapsedMinutes` | 整数（0 以上） | 可 | — | Consume | `Task/ExtendedAttribute` | startSlopeElapsedMinutes は開始のスロープの経過時間を分で表す。GRS は予定バーの開始の端を内側へ、開始から終了の向きに傾け、スケジュールを変えずに確定していない開始を示す。経過時間は夜、週末、休日も含み、1 日は 1440 分になる。startSlopeElapsedMinutes と finishSlopeElapsedMinutes の和は、start から finish までの経過時間を分で数えた値を超えてはならない。GRS は矩形と矢羽根にだけスロープを描く。開始にスロープが無いとき、書き手はキーを省く。矢羽根では、0 が平らな開始の端を表し、キーの省略が通常のくぼみを表す。 |
+| AT-41 | `Task` | `grs.finishSlopeElapsedMinutes` | 整数（0 以上） | 可 | — | Consume | `Task/ExtendedAttribute` | finishSlopeElapsedMinutes は終了のスロープの経過時間を分で表す。GRS は予定バーの終了の端を内側へ、終了から開始の向きに傾け、スケジュールを変えずに確定していない終了を示す。startSlopeElapsedMinutes の規則は finishSlopeElapsedMinutes にも当てはまる。矢羽根では、0 が平らな終了の端を表し、キーの省略が通常の先端を表す。 |
 | AT-244 | `Task` | `grs.aiUsageNote` | 文字列（1〜1024 字） | 可 | — | GRS | — | AI Usage Note。AI の使用量と料金の見積もりや実績を自由に書く欄（改行可） |
 | AT-209 | `Task` | `grs.style` | `TaskStyle` | 否 | — | GRS | — | 見た目（型 TaskStyle） |
 | AT-61 | `Task` | `grs.taskGroupId` | 文字列（UUID） | 否 | FK | GRS | — | 載せるタスクグループ |
 | AT-210 | `Task` | `grs.importOrigin` | `ImportOrigin` | 可 | — | GRS | — | インポート元の控え（型 ImportOrigin。インポートしたタスクだけ）。GRS で作ったタスクは importOrigin を持たない |
-| AT-43 | `Task` | `grs.passthrough` | `Passthrough` | 可 | — | Carry | — | GRS はタスクの持ち回りの値を要素名で引く（`ET-32`）。GRS は `FR-057` が作り直す値と省く値の原値を戻さない。 |
+| AT-43 | `Task` | `grs.passthrough` | `Passthrough` | 可 | — | Carry | — | GRS は `IMPS-878` に従って持ち回るタスクの値を要素名で引く（`ET-32`）。GRS は `FR-057` が作り直す値と省く値の原値を戻さない。 |
 | AT-42 | `Task` | `predecessorLinks` | `PredecessorLink[]` | 可 | — | Consume | `Task/PredecessorLink` | 先行への結び付き |
 | AT-45 | `PredecessorLink` | `predecessorUid` | 整数（`Uid`） | 否 | FK | Consume | `PredecessorLink/PredecessorUID` | 先行タスク。**後続は入れ子の位置が表す** |
 | AT-46 | `PredecessorLink` | `type` | 整数（列挙 4 値） | 否 | — | Consume | `PredecessorLink/Type` | 依存の種類（判別子ではない） |
@@ -499,8 +491,8 @@ erDiagram
 | AT-49 | `PredecessorLink` | `grs.passthrough` | `Passthrough` | 否 | — | Carry | — | 持ち越した MSPDI の値 |
 | AT-106 | `ImportOrigin` | `sourceProjectUid` | 文字列（16 字以下） | 可 | — | GRS | — | 元のファイルの Project の UID |
 | AT-107 | `ImportOrigin` | `sourceTaskUid` | 整数（0〜2147483647） | 否 | — | GRS | — | 元のファイルでの、このタスクの UID。GRS がインポートしたタスクに新しい uid を付けることがあるので、この値は uid と違うことがある |
-| AT-109 | `ImportOrigin` | `importSessionId` | 文字列（UUID） | 否 | — | GRS | — | インポートの id（インポートのたびに GRS が作る）。MSPDI ファイルに Project UID が無かったとき、この id が sourceProjectUid の代わりをする |
-| AT-108 | `ImportOrigin` | `mspdiImportCountWhenLastIncluded` | 整数（1 以上） | 否 | — | GRS | — | このタスクを最後に含んでいたインポートが何回目か。このタスクを含むファイルをインポートした最後の時の scheduleData.mspdiImportCount のコピー。値が今の回数より小さいとき、最新のインポートはこのタスクを含まなかった |
+| AT-109 | `ImportOrigin` | `importSessionId` | 文字列（UUID） | 否 | — | GRS | — | importSessionId は、タスクを含むファイルを最後に合流させたときの id を表す。GRS は合流ごとに新しい importSessionId を 1 つ作る。同じ合流のタスクは同じ importSessionId を持つ。GRS は importSessionId を書くが、importSessionId を読まない。 |
+| AT-108 | `ImportOrigin` | `documentMergeCountWhenLastIncluded` | 整数（1 以上） | 否 | — | GRS | — | GRS は、タスクを含むファイルを最後に合流させたときの scheduleData.documentMergeCount を写す。控えの値が現在の合流回数を下回るとき、最新の合流元ファイルはタスクを含まない。 |
 | AT-85 | `Resource` | `uid` | 整数（`Uid`） | 否 | PK | Own | `Resource/UID` | 担当の識別子 |
 | AT-86 | `Resource` | `name` | 文字列（512 字以下） | 可 | — | Own | `Resource/Name` | 担当名 |
 | AT-87 | `Resource` | `type` | 整数（列挙 2 値） | 可 | — | Own | `Resource/Type` | 資材か作業か（判別子ではない）。番号に関わらず、どの担当も同じキーを持つ |
@@ -624,3 +616,4 @@ erDiagram
 | DV-22 | `Assignment` | `actualWorkMinutes` | `Assignment/ActualWork` | GRS は実績の期間（分）に `DV-15` の値を掛ける（`EX-38`）。 |
 | DV-23 | `Assignment` | `remainingWorkMinutes` | `Assignment/RemainingWork` | GRS は残りの期間（分）に `DV-15` の値を掛ける（`EX-38`）。 |
 | DV-24 | `Assignment` | `workMinutes` | `Assignment/Work` | GRS は `DV-22` と `DV-23` の和を `EX-9` の形式で書く（`EX-38`）。 |
+| DV-25 | `Task` | `projectCalendarUid` | `Task/CalendarUID` | GRS は `EX-48` に従って出力するプロジェクトカレンダーの `UID` を使う。 |

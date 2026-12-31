@@ -2976,11 +2976,11 @@
   {
    "specTableRowId": "K-86",
    "keys": [
-    "mspdiImportCount"
+    "documentMergeCount"
    ],
    "label": {
-    "ja": "MSPDI のインポート回数",
-    "en": "mspdiImportCount"
+    "ja": "文書の合流回数",
+    "en": "documentMergeCount"
    }
   },
   {

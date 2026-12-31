@@ -2609,8 +2609,8 @@
     "ja": "タスク"
    },
    "definition": {
-    "en": "Task: one piece of work in the schedule. It has a planned start date-time and a planned finish date-time. A milestone is also a kind of task.",
-    "ja": "タスク: スケジュールの中の 1 つの作業。予定の開始と終了の日時を持つ。マイルストーンもタスクの 1 種である。"
+    "en": "Task: one piece of work in the schedule. A task has a planned start date-time and a planned finish date-time. A milestone is also a kind of task. A task without actual dates has not started. A finished task has actualStart and actualFinish only among the five progress keys (actualStart, actualStop, isSuspended, plannedResume and actualFinish). An unfinished task with actualStart also has actualStop. Only suspended tasks have isSuspended set to true and may have plannedResume. GRS rejects inconsistent combinations.",
+    "ja": "タスクは、スケジュールの中の 1 つの作業を表す。タスクは予定の開始と終了の日時を持つ。マイルストーンもタスクの 1 種である。タスクは実績の日時を持たなければ未着手である。完了したタスクは、進捗の 5 つのキー（actualStart、actualStop、isSuspended、plannedResume、actualFinish）のうち actualStart と actualFinish だけを持つ。未完了で actualStart を持つタスクは actualStop も持つ。中断中のタスクだけが isSuspended に true を持ち、plannedResume を持つことができる。GRS は矛盾する組み合わせを断る。"
    },
    "xGroup": "scheduleConcepts",
    "checkedBasis": [
@@ -5359,8 +5359,8 @@
     "ja": "Passthrough"
    },
    "definition": {
-    "en": "The MSPDI values of one element that GRS does not interpret, kept in the MSPDI structure under the MSPDI element names. An element that MSPDI lets repeat is always an array. GRS writes them back in the order of the MSPDI schema, repeats in array order. (JDG-3606)",
-    "ja": "GRS が意味を読まない、1 つの要素の MSPDI の値。MSPDI の構造と要素の名のまま持つ。MSPDI が繰り返しを許す要素は、いつも配列にする。GRS は MSPDI のスキーマの順に、繰り返しは配列の順に書き戻す。（JDG-3606）"
+    "en": "GRS keeps MSPDI child elements by name to write the elements back to MSPDI. When GRS reads an MSPDI file, GRS drops the elements that GRS never writes back, such as Work, Cost, StandardRate and the CalendarUID of a task. GRS omits keys starting with # from MSPDI. People and AI agents must preserve such keys and values. In project.grs.passthrough, the keys Calendars, Tasks, Resources and Assignments hold only the child elements other than Calendar, Task, Resource and Assignment. GRS keeps the Calendar, Task, Resource and Assignment elements in the lists of scheduleData. GRS uses #ImportedOutlineNumber to detect changes of parent or level and rebuilds WBS and WBSLevel for affected tasks, descendants and duplicate codes. GRS keeps elements that MSPDI lets repeat in arrays. GRS writes elements back in MSPDI schema order and writes repeats in array order. (JDG-3606)",
+    "ja": "GRS は、MSPDI の子要素を MSPDI に書き戻すために要素名で持つ。GRS は MSPDI ファイルを読むとき、Work、Cost、StandardRate、タスクの CalendarUID のように MSPDI に書き戻さない要素を捨てる。GRS は # で始まるキーを MSPDI に書かない。人と AI エージェントは # で始まるキーと値を維持する。project.grs.passthrough の Calendars、Tasks、Resources、Assignments は、それぞれ Calendar、Task、Resource、Assignment 以外の子要素だけを持つ。GRS は Calendar、Task、Resource、Assignment を scheduleData のリストに持つ。GRS は #ImportedOutlineNumber で親や階層の深さの変化を見つける。GRS は、親や階層の深さが変わったタスクと変更先の影響を受ける子孫、コードが重なるタスクの WBS と WBSLevel を作り直す。GRS は MSPDI が繰り返しを許す要素を配列に入れる。GRS は要素を MSPDI のスキーマの順に書き戻し、繰り返す要素は配列の順に書く。（JDG-3606）"
    },
    "xGroup": "sharedTypes",
    "checkedBasis": [
@@ -5380,8 +5380,8 @@
     "ja": "MspdiElement"
    },
    "definition": {
-    "en": "One whole MSPDI element that GRS does not hold as an entity, keyed by child element names.",
-    "ja": "GRS が実体として持たない MSPDI の要素まるごと。キーは子要素の名である。"
+    "en": "One MSPDI element that GRS does not hold as an entity, keyed by child element names. GRS drops the child elements that GRS never writes back to MSPDI, such as Work and Cost.",
+    "ja": "MspdiElement は、GRS が実体として持たない MSPDI の要素 1 つを、子要素の名をキーにして持つ。GRS は Work や Cost のように MSPDI に書き戻さない子要素を捨てる。"
    },
    "xGroup": "sharedTypes",
    "checkedBasis": [
@@ -5401,8 +5401,8 @@
     "ja": "passthrough"
    },
    "definition": {
-    "en": "The MSPDI values of this element that GRS does not interpret, in the MSPDI structure and names. (JDG-3606)",
-    "ja": "この要素の、GRS が意味を読まない MSPDI の値。MSPDI の構造と名のまま持つ。（JDG-3606）"
+    "en": "GRS keeps MSPDI child elements in the MSPDI structure and by name to write the elements back to MSPDI. When GRS reads an MSPDI file, GRS drops the elements that GRS never writes back. (JDG-3606)",
+    "ja": "GRS は MSPDI の子要素を MSPDI に書き戻すために、MSPDI の構造と要素名のまま持つ。GRS は MSPDI ファイルを読むとき、MSPDI に書き戻さない要素を捨てる。（JDG-3606）"
    },
    "xGroup": "sharedTypes",
    "checkedBasis": [
@@ -5518,8 +5518,8 @@
     "ja": "calendarUid"
    },
    "definition": {
-    "en": "The calendar of this task or resource alone, the same as MSPDI CalendarUID. GRS keeps the value and writes the value back, but counts working days with project.calendarUid only.",
-    "ja": "このタスクや担当だけのカレンダー。MSPDI の CalendarUID と同じ。GRS は値を持ち続けて書き戻すが、稼働日は project.calendarUid だけで数える。"
+    "en": "The resource calendar UID from MSPDI Resource/CalendarUID. GRS writes the value back and counts working days with the project calendar.",
+    "ja": "MSPDI の Resource/CalendarUID が指す担当のカレンダーの UID。GRS は値を書き戻す。GRS は稼働日をプロジェクトカレンダーで数える。"
    },
    "xGroup": "sharedTypes",
    "checkedBasis": [
@@ -7132,8 +7132,8 @@
     "ja": "isSuspended"
    },
    "definition": {
-    "en": "A suspended task has isSuspended set to true. All other tasks omit the key. GRS rejects false.",
-    "ja": "中断中のタスクは isSuspended に true を持つ。中断中以外のタスクはキーを省く。GRS は false を断る。"
+    "en": "Only suspended tasks carry isSuspended. GRS rejects false. On MSPDI export, GRS omits the MSPDI Resume and ResumeValid elements. The MSPDI file does not say that the task is suspended, so GRS reads the task back as in progress.",
+    "ja": "中断中のタスクだけが isSuspended を持つ。GRS は false を断る。GRS は MSPDI へのエクスポートで Resume と ResumeValid を省く。MSPDI ファイルはタスクの中断を記録しないため、GRS は MSPDI ファイルを読み戻すとタスクを進行中として扱う。"
    },
    "renames": [
     {"from": "resumeValid", "version": "CR-949 / BGQA135", "reason": {"en": "True means suspended.", "ja": "真が中断中を表す。"}, "basis": ["JDG-3495"]}
@@ -7186,8 +7186,8 @@
     "ja": "startSlopeElapsedMinutes"
    },
    "definition": {
-    "en": "The Start Slope in elapsed minutes (1 day is 1440): GRS slants the start edge of the Plan Bar inward, from start toward finish, to mark a start that is not firm, without changing the schedule.",
-    "ja": "開始のスロープ（夜も休日も含めた分。1 日は 1440 分）。GRS は予定バーの開始の端を内側へ（開始から終了の向きへ）斜めにして、確定していない開始を示す。GRS はスケジュールを変えない。"
+    "en": "The Start Slope in elapsed minutes: GRS slants the start edge of the Plan Bar inward, from start toward finish, to mark a start that is not firm, without changing the schedule. Elapsed minutes count nights, weekends and holidays, so 1 day is 1440 minutes. startSlopeElapsedMinutes plus finishSlopeElapsedMinutes must not exceed the elapsed minutes from start to finish. GRS draws a slope only on a rectangle or a chevron. Omit the key when the start has no slope: on a chevron, 0 draws a flat start edge, and an omitted key keeps the usual notch.",
+    "ja": "startSlopeElapsedMinutes は開始のスロープの経過時間を分で表す。GRS は予定バーの開始の端を内側へ、開始から終了の向きに傾け、スケジュールを変えずに確定していない開始を示す。経過時間は夜、週末、休日も含み、1 日は 1440 分になる。startSlopeElapsedMinutes と finishSlopeElapsedMinutes の和は、start から finish までの経過時間を分で数えた値を超えてはならない。GRS は矩形と矢羽根にだけスロープを描く。開始にスロープが無いとき、書き手はキーを省く。矢羽根では、0 が平らな開始の端を表し、キーの省略が通常のくぼみを表す。"
    },
    "renames": [
     {
@@ -7238,8 +7238,8 @@
     "ja": "finishSlopeElapsedMinutes"
    },
    "definition": {
-    "en": "The Finish Slope in elapsed minutes (1 day is 1440): GRS slants the finish edge of the Plan Bar inward, from finish toward start, to mark a finish that is not firm, without changing the schedule.",
-    "ja": "終了のスロープ（夜も休日も含めた分。1 日は 1440 分）。GRS は予定バーの終了の端を内側へ（終了から開始の向きへ）斜めにして、確定していない終了を示す。GRS はスケジュールを変えない。"
+    "en": "The Finish Slope in elapsed minutes: GRS slants the finish edge of the Plan Bar inward, from finish toward start, to mark a finish that is not firm, without changing the schedule. The rules of startSlopeElapsedMinutes also apply to finishSlopeElapsedMinutes. On a chevron, 0 draws a flat finish edge, and an omitted key keeps the usual tip.",
+    "ja": "finishSlopeElapsedMinutes は終了のスロープの経過時間を分で表す。GRS は予定バーの終了の端を内側へ、終了から開始の向きに傾け、スケジュールを変えずに確定していない終了を示す。startSlopeElapsedMinutes の規則は finishSlopeElapsedMinutes にも当てはまる。矢羽根では、0 が平らな終了の端を表し、キーの省略が通常の先端を表す。"
    },
    "renames": [
     {
@@ -8501,8 +8501,8 @@
     "ja": "sourceProjectUid"
    },
    "definition": {
-    "en": "Project/UID of the MSPDI file that GRS imported this task from. Absent when that MSPDI file had none.",
-    "ja": "GRS がこのタスクをインポートした元の MSPDI のファイルの Project/UID。そのファイルが持っていなければ無い。"
+    "en": "The Project UID of the merged file, GRS JSON or MSPDI, that the task came from. GRS omits sourceProjectUid when the merged file has no Project UID.",
+    "ja": "sourceProjectUid は、タスクが来た GRS JSON または MSPDI の合流元ファイルの Project UID を表す。合流元ファイルに Project UID が無いとき、GRS は sourceProjectUid を省く。"
    },
    "renames": [
     {
@@ -8569,8 +8569,8 @@
     "ja": "importSessionId"
    },
    "definition": {
-    "en": "The id of the import that brought the task in; every import makes a new one. The id stands in for sourceProjectUid when the MSPDI file had no Project/UID.",
-    "ja": "タスクを持ち込んだインポートの id。インポートのたびに新しく作る。MSPDI のファイルに Project/UID が無いときは、この id が sourceProjectUid の代わりになる。"
+    "en": "The id of the last merge whose file contained the task. GRS makes one new importSessionId for each merge, so tasks from the same merge have the same importSessionId. GRS writes importSessionId but does not read importSessionId.",
+    "ja": "importSessionId は、タスクを含むファイルを最後に合流させたときの id を表す。GRS は合流ごとに新しい importSessionId を 1 つ作る。同じ合流のタスクは同じ importSessionId を持つ。GRS は importSessionId を書くが、importSessionId を読まない。"
    },
    "xGroup": "graphicStyleAndOrigin",
    "checkedBasis": [
@@ -8585,14 +8585,14 @@
    ]
   },
   {
-   "key": "mspdiImportCountWhenLastIncluded",
+   "key": "documentMergeCountWhenLastIncluded",
    "label": {
-    "en": "mspdiImportCountWhenLastIncluded",
-    "ja": "mspdiImportCountWhenLastIncluded"
+    "en": "documentMergeCountWhenLastIncluded",
+    "ja": "documentMergeCountWhenLastIncluded"
    },
    "definition": {
-    "en": "A copy of scheduleData.mspdiImportCount at the last import whose file contained the task. A value below the current count means that the latest import left the task out.",
-    "ja": "このタスクを含むファイルをインポートした最後の時の scheduleData.mspdiImportCount の写し。値が今の回数より小さいとき、最新のインポートはこのタスクを含まなかった。"
+    "en": "A copy of scheduleData.documentMergeCount at the last merge whose file contained the task. A value below the current count means that the file of the latest merge did not contain the task.",
+    "ja": "GRS は、タスクを含むファイルを最後に合流させたときの scheduleData.documentMergeCount を写す。控えの値が現在の合流回数を下回るとき、最新の合流元ファイルはタスクを含まない。"
    },
    "renames": [
     {
@@ -8604,6 +8604,17 @@
      },
      "basis": [
       "JDG-3737"
+     ]
+    },
+    {
+     "from": "mspdiImportCountWhenLastIncluded",
+     "version": "2.0.0",
+     "reason": {
+      "en": "BGQA156 names the merge count at which the task was last included, for either file format.",
+      "ja": "BGQA156 で、どちらの形式でも、タスクが最後に含まれた合流の通し番号を表す名に改めた。"
+     },
+     "basis": [
+      "JDG-5101"
      ]
     }
    ],
@@ -8625,8 +8636,8 @@
     "ja": "ImportOrigin"
    },
    "definition": {
-    "en": "Which MSPDI file and task an imported task came from.",
-    "ja": "インポートしたタスクがどの MSPDI ファイルのどのタスクから来たか。"
+    "en": "Which merged file, GRS JSON or MSPDI, and which task in the file the task came from.",
+    "ja": "ImportOrigin は、タスクがどの GRS JSON または MSPDI の合流元ファイルの、どのタスクから来たかを記録する。"
    },
    "renames": [
     {
@@ -12754,14 +12765,14 @@
    ]
   },
   {
-   "key": "mspdiImportCount",
+   "key": "documentMergeCount",
    "label": {
-    "en": "mspdiImportCount",
-    "ja": "mspdiImportCount"
+    "en": "documentMergeCount",
+    "ja": "documentMergeCount"
    },
    "definition": {
-    "en": "How many times GRS has imported an MSPDI file into this Schedule Document; 0 means never. GRS compares ImportOrigin.mspdiImportCountWhenLastIncluded with this number.",
-    "ja": "GRS がこのスケジュール文書へ MSPDI のファイルをインポートした回数。0 は一度も無いことを表す。GRS は ImportOrigin.mspdiImportCountWhenLastIncluded とこの数を比べる。"
+    "en": "The number of times that GRS has merged a file, GRS JSON or MSPDI, into the Schedule Document. Opening a file in place of the Schedule Document does not count. A value of 0 means no merges. GRS compares ImportOrigin.documentMergeCountWhenLastIncluded with documentMergeCount.",
+    "ja": "GRS は GRS JSON または MSPDI のファイルをスケジュール文書に合流させた回数を記録する。GRS は、ファイルを開いてスケジュール文書を置き換えた回数を数えない。0 は合流が一度も無いことを表す。GRS は ImportOrigin.documentMergeCountWhenLastIncluded と documentMergeCount を比べる。"
    },
    "renames": [
     {
@@ -12774,6 +12785,17 @@
      "basis": [
       "JDG-3627"
      ]
+    },
+    {
+     "from": "mspdiImportCount",
+     "version": "2.0.0",
+     "reason": {
+      "en": "BGQA156 names the count of file merges for both GRS JSON and MSPDI.",
+      "ja": "BGQA156 で、GRS JSON と MSPDI の両方の合流回数を表す名に改めた。"
+     },
+     "basis": [
+      "JDG-5101"
+     ]
     }
    ],
    "xGroup": "documentRoot",
@@ -12785,81 +12807,6 @@
     "JDG-3807"
    ],
    "xSpecTableRowId": "K-86",
-   "xSince": "2026-11-01T00:00:00Z",
-   "xUses": [
-    "grsJsonSchema",
-    "spec",
-    "src"
-   ]
-  },
-  {
-   "key": "lastMspdiImport",
-   "label": {
-    "en": "lastMspdiImport",
-    "ja": "lastMspdiImport"
-   },
-   "definition": {
-    "en": "People and AI agents read lastMspdiImport; GRS compares mspdiImportCount instead.",
-    "ja": "人と AI エージェントがこのオブジェクトを読む。GRS は代わりに mspdiImportCount を比べる。"
-   },
-   "xGroup": "documentRoot",
-   "checkedBasis": [
-    "JDG-3605",
-    "JDG-3618",
-    "JDG-3758",
-    "JDG-3807"
-   ],
-   "xSince": "2026-11-01T00:00:00Z",
-   "xUses": [
-    "grsJsonSchema",
-    "spec",
-    "src"
-   ]
-  },
-  {
-   "key": "importedAt",
-   "label": {
-    "en": "importedAt",
-    "ja": "importedAt"
-   },
-   "definition": {
-    "en": "The UTC time when GRS imported the MSPDI file.",
-    "ja": "MSPDI ファイルをインポートした UTC の時刻。"
-   },
-   "xGroup": "documentRoot",
-   "xParent": "lastMspdiImport",
-   "checkedBasis": [
-    "JDG-3605",
-    "JDG-3618",
-    "JDG-3758",
-    "JDG-3807"
-   ],
-   "xSince": "2026-11-01T00:00:00Z",
-   "xUses": [
-    "grsJsonSchema",
-    "spec",
-    "src"
-   ]
-  },
-  {
-   "key": "lastMspdiImportFileName",
-   "label": {
-    "en": "fileName",
-    "ja": "fileName"
-   },
-   "definition": {
-    "en": "GRS writes the file name only, never the folder, so that the file keeps no personal path.",
-    "ja": "GRS はファイル名だけを書き、フォルダーを決して書かない。こうして、ファイルは個人のパスを持たない。"
-   },
-   "xGroup": "documentRoot",
-   "xParent": "lastMspdiImport",
-   "xOwner": "lastMspdiImport",
-   "checkedBasis": [
-    "JDG-3605",
-    "JDG-3618",
-    "JDG-3758",
-    "JDG-3807"
-   ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
     "grsJsonSchema",
@@ -13039,8 +12986,8 @@
     "ja": "passthroughTasks"
    },
    "definition": {
-    "en": "The whole MSPDI Task elements outside tasks[], such as the project summary task.",
-    "ja": "tasks[] の外にある MSPDI の Task 要素まるごと。例えばプロジェクトの要約タスク。"
+    "en": "The MSPDI Task elements outside tasks[], such as the project summary task.",
+    "ja": "passthroughTasks は、プロジェクトの要約タスクのように tasks[] に入らない MSPDI の Task 要素を持つ。"
    },
    "xGroup": "documentRoot",
    "checkedBasis": [
@@ -13084,8 +13031,8 @@
     "ja": "passthroughResources"
    },
    "definition": {
-    "en": "The whole MSPDI Resource elements outside resources[].",
-    "ja": "resources[] の外にある MSPDI の Resource 要素まるごと。"
+    "en": "The MSPDI Resource elements outside resources[]. GRS keeps the elements only to write the elements back to MSPDI.",
+    "ja": "passthroughResources は、resources[] に入らない MSPDI の Resource 要素を持つ。GRS は MSPDI に書き戻すためだけに Resource 要素を持つ。"
    },
    "xGroup": "documentRoot",
    "checkedBasis": [
@@ -13129,8 +13076,8 @@
     "ja": "passthroughAssignments"
    },
    "definition": {
-    "en": "The whole MSPDI Assignment elements outside assignments[].",
-    "ja": "assignments[] の外にある MSPDI の Assignment 要素まるごと。"
+    "en": "The MSPDI Assignment elements outside assignments[], such as an element whose ResourceUID is -65535, the MSPDI value for no resource.",
+    "ja": "passthroughAssignments は、assignments[] に入らない MSPDI の Assignment 要素を持つ。例えば、ResourceUID に -65535 を持つ Assignment 要素が入る。MSPDI では -65535 が担当なしを表す。"
    },
    "xGroup": "documentRoot",
    "checkedBasis": [
@@ -13174,8 +13121,8 @@
     "ja": "mspdiElement"
    },
    "definition": {
-    "en": "The whole MSPDI element, of type MspdiElement.",
-    "ja": "MSPDI の要素まるごと（型 MspdiElement）。"
+    "en": "An MSPDI element of type MspdiElement. GRS drops child elements that GRS never writes back to MSPDI.",
+    "ja": "mspdiElement は、型 MspdiElement の MSPDI 要素を持つ。GRS は MSPDI に書き戻さない子要素を捨てる。"
    },
    "xGroup": "documentRoot",
    "checkedBasis": [
@@ -13292,8 +13239,8 @@
     "ja": "baselineTasks"
    },
    "definition": {
-    "en": "The earlier plan: a saved copy of earlier task date-times. GRS matches the copy to the current tasks by uid and draws the copy as a Baseline Outline over the current tasks for comparison.",
-    "ja": "前の予定。前のタスクの日時を保存した写し。GRS は uid で写しを今のタスクと突き合わせ、比べるために今のタスクの上に変更前予定輪郭として描く。"
+    "en": "The baseline: the earlier start and finish of tasks, which GRS compares with the current plan. GRS maps baseline dates to Baseline number 0 of each matching task in MSPDI. GRS asks before replacing the baseline. Each Baseline Outline uses the shape of the current task with the same uid.",
+    "ja": "前回予定はタスクの以前の開始と終了を持つ。GRS は前回予定を現在の予定と比べる。GRS は前回予定の日付を、MSPDI で対応する各タスクの Baseline 番号 0 に対応付ける。GRS は前回予定を置き換える前に利用者に確認する。GRS は同じ uid の現在のタスクの形で前回予定輪郭を描く。"
    },
    "xGroup": "documentRoot",
    "checkedBasis": [
@@ -34939,14 +34886,14 @@
    ]
   },
   {
-   "key": "reasonMspdiImportCountAhead",
+   "key": "reasonImportOriginCountAhead",
    "label": {
-    "en": "mspdiImportCountAhead",
-    "ja": "mspdiImportCountAhead"
+    "en": "importOriginCountAhead",
+    "ja": "importOriginCountAhead"
    },
    "definition": {
-    "en": "ImportOrigin.mspdiImportCountWhenLastIncluded is greater than scheduleData.mspdiImportCount.",
-    "ja": "ImportOrigin.mspdiImportCountWhenLastIncluded が scheduleData.mspdiImportCount より大きい。"
+    "en": "ImportOrigin.documentMergeCountWhenLastIncluded is greater than scheduleData.documentMergeCount.",
+    "ja": "ImportOrigin.documentMergeCountWhenLastIncluded が scheduleData.documentMergeCount より大きい。"
    },
    "renames": [
     {

@@ -33,13 +33,14 @@ import {
 } from './mspdi-child-placement'
 import {
   type ClaimedFrame,
-  type SlopeColumn,
-  slopeColumnsByFieldId,
-  slopeOfPassthrough,
+  type TaskSlopeFields,
+  taskSlopeFieldsOf,
+  taskSlopesOf,
   writtenSlopeValues,
 } from './mspdi-slope-frames'
 import { taskGroupsFromTasks, wbsRebuiltUids } from './mspdi-imported-task-groups'
 import { mspdiFault, type XmlElement } from './mspdi-xml'
+import { type CostFieldTests, withoutOmittedElements } from './read-omissions'
 import { baselineDatesOf, taskProgressOf, type MspdiCalendar } from './mspdi-progress-reading'
 import { FULL_ASSIGNMENT_PERCENT, mspdiDateTimeOf, mspdiProgressOf, type MspdiProgress } from './mspdi-progress-writing'
 import {
@@ -95,7 +96,7 @@ export type { SkippedBaseline }
 
 // Section: tasks
 
-interface TasksReading extends RowsReading<Task>, MspdiExclusions {
+export interface TasksReading extends RowsReading<Task>, MspdiExclusions {
   readonly outlineBase: number
   readonly taskGroups: NonNullable<ScheduleData['taskGroups']>
   readonly baselineTasks: readonly BaselineTask[]
@@ -132,17 +133,19 @@ const PREVIOUS_PLAN_NUMBER = 0
 
 // Spec: MR-4, MR-11, MR-14, MR-15, MR-16, MR-18, IMPS-914, IMPS-1975, IMPS-1976
 /** @purity pure */
-export function tasksFromRoot(root: XmlElement, calendar: MspdiCalendar): TasksReading | TaskStructureFault {
+export function tasksFromRoot(
+  root: XmlElement, calendar: MspdiCalendar, project: NonNullable<ScheduleData['project']>, costFields: CostFieldTests,
+): TasksReading | TaskStructureFault {
   const collection = childOf(root, TASKS_ELEMENT)
   const outlineBase = collection === null ? ROOT_DEPTH : outlineBaseOf(collection)
-  const drafts = rowsFromRoot<TaskDraft>(root, TASKS_ELEMENT, PATHS.task, taskDraftOf)
+  const drafts = rowsFromRoot<TaskDraft>(root, TASKS_ELEMENT, PATHS.task, taskDraftOf, undefined, costFields)
   const placed = rowsPlacedInTree(drafts.rows, outlineBase)
   if ('fault' in placed) return placed
   const accepted = withStopsFromActualDurations(placed, calendar)
   const groups = taskGroupsFromTasks(accepted.rows.map(({ row }) => row), SETTINGS_CONSTANTS.maxGroupDepth)
   const acceptedUids = new Set(accepted.rows.map(({ row }) => row.uid))
   const summaryTarget = summaryTargetOf(root)
-  const slopeColumns = slopeColumnsByFieldId(root)
+  const slopeFields = taskSlopeFieldsOf(root, project)
   const rows: Task[] = []
   const baselineTasks: BaselineTask[] = []
   const skippedPredecessorLinks: SkippedPredecessorLink[] = []
@@ -150,10 +153,11 @@ export function tasksFromRoot(root: XmlElement, calendar: MspdiCalendar): TasksR
   for (const { draft, row } of accepted.rows) {
     const links = linksOfTask(draft.element, summaryTarget, acceptedUids, fileNameOf(draft.element) ?? undefined)
     for (const skippedLink of links.skippedPredecessorLinks) skippedPredecessorLinks.push(skippedLink)
-    const baselines = baselinesOfTask(draft.element, row, calendar)
+    const kept = withoutOmittedElements(draft.element, true, costFields)
+    const baselines = baselinesOfTask(kept, row, calendar)
     if (baselines.baselineTask !== undefined) baselineTasks.push(baselines.baselineTask)
     if (baselines.skipped !== undefined) skippedBaselines.push({ taskName: fileNameOf(draft.element), ...baselines.skipped })
-    const { passthrough, ...slopes } = importedTaskValuesOf(draft, links, baselines, slopeColumns)
+    const { passthrough, ...slopes } = importedTaskValuesOf(draft, kept, links, baselines, slopeFields)
     rows.push({
       ...row,
       ...(links.predecessorLinks.length === 0 ? {} : { predecessorLinks: links.predecessorLinks }),
@@ -183,15 +187,16 @@ export function tasksFromRoot(root: XmlElement, calendar: MspdiCalendar): TasksR
 /** @purity pure */
 function importedTaskValuesOf(
   draft: PlacedDraft,
+  kept: XmlElement,
   links: LinksReading,
   baselines: BaselinesReading,
-  slopeColumns: ReadonlyMap<number, SlopeColumn>,
+  slopeFields: TaskSlopeFields,
 ) {
-  const carried = passthroughOf(draft.element, PATHS.task, [...draft.columns.consumed, ...TASK_REBUILT])
+  const carried = passthroughOf(kept, PATHS.task, [...draft.columns.consumed, ...TASK_REBUILT])
   const read = withImportedOutlineNumber(carried, draft.element)
   const withLinks = links.carried.length === 0 ? read : { ...read, PredecessorLink: links.carried }
   const withBaselines = baselines.carried.length === 0 ? withLinks : { ...withLinks, Baseline: baselines.carried }
-  return slopeOfPassthrough(withBaselines, slopeColumns)
+  return taskSlopesOf(draft.element, withBaselines, slopeFields)
 }
 
 // Spec: AT-187
@@ -654,7 +659,7 @@ function writtenBaselines(task: Task, baseline: BaselineTask | undefined, within
   return baselines
 }
 
-// Spec: EX-9, EX-12, EX-26, EX-27, EX-28, EX-31, EX-32, EX-33, EX-48, EX-49, IMPS-410, IMPS-422
+// Spec: DV-25, EX-9, EX-12, EX-26, EX-27, EX-28, EX-31, EX-32, EX-33, EX-48, EX-49, IMPS-410, IMPS-422
 /** @purity pure */
 function writtenTaskColumns(task: Task, progress: MspdiProgress, writing: TaskWriting): PlacedChild[] {
   const { dates, durations } = progress
@@ -662,11 +667,11 @@ function writtenTaskColumns(task: Task, progress: MspdiProgress, writing: TaskWr
     ...task,
     start: dates.start,
     finish: dates.finish,
-    calendarUid: writing.within.calendar.uid,
     deadline: task.deadline === undefined ? undefined : mspdiDateTimeOf(task.deadline, writing.within, 'finish'),
   }, TASK_PLAN_COLUMNS)
   return [
     ...columns,
+    leaf('CalendarUID', String(writing.within.calendar.uid)),
     ...optionalLeaf('ActualStart', dates.actualStart),
     ...optionalLeaf('ActualFinish', dates.actualFinish),
     ...optionalLeaf('Stop', dates.actualStop),
@@ -727,7 +732,7 @@ function manualDateOf(original: string, written: string): string {
   return written
 }
 
-// Spec: EX-3, EX-11, EX-12, EX-29, EX-30, EX-34, EX-51, GK-2
+// Spec: EX-3, EX-11, EX-12, EX-29, EX-30, EX-34, EX-51
 /** @purity pure */
 function writtenTaskPassthrough(
   carried: Passthrough | undefined,

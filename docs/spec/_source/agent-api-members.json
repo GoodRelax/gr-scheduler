@@ -2288,7 +2288,7 @@
      {
       "type": "'importOriginCountAhead'",
       "meaning": {
-       "ja": "（文書の欠陥）インポートの元の数えが文書の MSPDI のインポートの数を超える"
+       "ja": "（文書の欠陥）タスクが最後に含まれた合流の通し番号が文書の合流回数を超える"
       }
      },
      {
@@ -4336,15 +4336,9 @@
       }
      },
      {
-      "type": "'mspdiImportCount'",
+      "type": "'documentMergeCount'",
       "meaning": {
-       "ja": "`GRS JSON` の `scheduleData` の `mspdiImportCount`"
-      }
-     },
-     {
-      "type": "'lastMspdiImport'",
-      "meaning": {
-       "ja": "`GRS JSON` の `scheduleData` の `lastMspdiImport`"
+       "ja": "`GRS JSON` の `scheduleData` の `documentMergeCount`"
       }
      },
      {

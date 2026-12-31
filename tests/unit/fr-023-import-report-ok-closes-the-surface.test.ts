@@ -83,7 +83,7 @@ const REQUIREMENTS = unbroken(readRepoFile(
 const scheduleOf = (): ScheduleData =>
   ({
     scheduleDataTimeZone: { utcOffset: '+00:00' },
-    mspdiImportCount: 0,
+    documentMergeCount: 0,
     highestIssuedUid: 0,
     project: {},
   }) as unknown as ScheduleData

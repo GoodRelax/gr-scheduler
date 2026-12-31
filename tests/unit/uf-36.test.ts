@@ -598,7 +598,6 @@ const T_058_MSPDI: readonly ColumnRow[] = [
   column('AT-30', 'Task', 'milestone', 'Milestone', false),
   column('AT-31', 'Task', 'deadline', 'Deadline', SAMPLE.taskDeadline),
   column('AT-32', 'Task', 'notes', 'Notes', SAMPLE.taskNotes),
-  column('AT-33', 'Task', 'calendarUid', 'CalendarUID', SAMPLE.calendarUid, false),
   column('AT-34', 'Task', 'actualStart', 'ActualStart', SAMPLE.taskActualStart, false),
   column('AT-36', 'Task', 'actualFinish', 'ActualFinish', SAMPLE.taskActualFinish),
   // Spec: AT-37, AT-38, EX-29
@@ -872,7 +871,7 @@ describe('the ordinary case -- one MSPDI in', () => {
     expect(document.changeLogEntries).toBeUndefined()
     // Why: the theme hue is a document setting now, and the import count sits on scheduleData.
     expect(document.documentSettings?.themeHue).toBe(CURRENT.documentSettings?.themeHue)
-    expect(document.scheduleData.mspdiImportCount).toBe(CURRENT.scheduleData.mspdiImportCount)
+    expect(document.scheduleData.documentMergeCount).toBe(CURRENT.scheduleData.documentMergeCount)
   })
 
   it('merges nothing of `current.scheduleData` -- that is FR-056, in CP-10', () => {
@@ -975,6 +974,15 @@ describe('table T-058 -- the column-by-column mapping', () => {
     }
   })
 
+  // Spec: IMPS-878, EX-48
+  it('IMPS-878 / EX-48: drops the task calendar on import and writes the project calendar on export', () => {
+    const document = accepted(BASE_TEXT)
+    const task = instanceOf(document, 'Task')
+    expect(task).not.toHaveProperty('calendarUid')
+    expect(passthroughOfHolder(task)).not.toHaveProperty('CalendarUID')
+    expect(textAt(writtenInstance(written(document), 'Task'), 'CalendarUID')).toBe(String(SAMPLE.calendarUid))
+  })
+
   it('holds a `Carry` map of the scalars it does not interpret (AT-22, AT-43, ...)', () => {
     const document = accepted(BASE_TEXT)
     const project = instanceOf(document, 'Project')
@@ -993,7 +1001,8 @@ describe('table T-058 -- the column-by-column mapping', () => {
       SAMPLE.crossProject,
     )
     expect(passthroughOfHolder(resource)['Initials']).toBe(SAMPLE.resourceInitials)
-    expect(passthroughOfHolder(assignment)['Units']).toBe('1')
+    expect(passthroughOfHolder(assignment)).not.toHaveProperty('Units')
+    expect(textAt(writtenInstance(written(document), 'Assignment'), 'Units')).toBe('1')
     expect(passthroughOfHolder(exception)['Occurrences']).toBe(
       SAMPLE.exceptionOccurrences,
     )
@@ -1013,7 +1022,8 @@ describe('table T-058 -- the column-by-column mapping', () => {
     expect(carriedNameFaults(['SaveVersion', GRS_NOTE_KEYS.importedNamespace], PROJECT_NOTE_KEYS)).toEqual([])
     expect(carriedNameFaults(['saveversion'], PROJECT_NOTE_KEYS)).toEqual(['saveversion: lowercased, not the partner spelling'])
     expect(carriedNameFaults(['#unlisted'], PROJECT_NOTE_KEYS)).toEqual(['#unlisted: a note key table T-748 does not list here'])
-    expect(carriedNameFaults([GRS_NOTE_KEYS.stopCountedFrom], PROJECT_NOTE_KEYS), 'a Task note is no Project note').toHaveLength(1)
+    expect(carriedNameFaults(['#StopCountedFrom'], PROJECT_NOTE_KEYS)).toEqual(['#StopCountedFrom: a note key table T-748 does not list here'])
+    expect(carriedNameFaults([GRS_NOTE_KEYS.importedOutlineNumber], PROJECT_NOTE_KEYS), 'a Task note is no Project note').toHaveLength(1)
   })
 })
 
@@ -1073,7 +1083,8 @@ describe('table T-053 -- the shape of the document', () => {
     expect(monday?.workingTimes).toEqual([{ fromTime: '08:00:00', toTime: '17:00:00' }])
     expect(owner(instanceOf(document, 'WeekDay'))).not.toContain('WorkingTimes')
     expect(owner(instanceOf(document, 'Exception'))).not.toContain('WorkingTimes')
-    expect(owner(instanceOf(document, 'Resource'))).toContain('Rates')
+    expect(owner(instanceOf(document, 'Resource'))).toContain('Initials')
+    expect(owner(instanceOf(document, 'Resource'))).not.toContain('Rates')
     expect(owner(instanceOf(document, 'Assignment'))).toContain('Baseline')
     const atTheRoot = owner(instanceOf(document, 'Project'))
     expect(atTheRoot).toContain('ExtendedAttributes')
@@ -1418,15 +1429,13 @@ describe('table T-033 -- writing', () => {
     expect(textAt(root, 'CurrencyCode')).toBe(SAMPLE.currencyCode)
   })
 
-  // Spec: EX-3, EX-37, EX-52
-  it('EX-3: effort stays in the document unchanged, and EX-37 keeps its original out of the file', () => {
-    // Why: only the MUST NOT is asserted; telling the person turns on a progress
-    // edit, which no member of this unit performs.
+  // Spec: IMPS-878, EX-37, EX-52
+  it('drops Task/Work on import and leaves the original effort out of the export', () => {
     const document = accepted(BASE_TEXT)
-    const task = instanceOf(document, 'Task')
-    expect(passthroughOfHolder(task)['Work']).toBe(SAMPLE.taskWork)
+    const before = structuredClone(document)
+    expect(passthroughOfHolder(instanceOf(document, 'Task'))).not.toHaveProperty('Work')
     expect(textAt(writtenInstance(written(document), 'Task'), 'Work'), 'EX-37: Task/Work is not written back').toBeNull()
-    expect(passthroughOfHolder(instanceOf(document, 'Task'))['Work'], 'EX-3: the export changes no carried value').toBe(SAMPLE.taskWork)
+    expect(document).toEqual(before)
   })
 
   it('EX-1: writes the schema`s mandatory Project children for a GRS-born document -- DELIBERATELY LEFT FAILING', () => {

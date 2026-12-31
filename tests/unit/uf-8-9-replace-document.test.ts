@@ -254,7 +254,7 @@ const MERGE_CALL: ImportCall<'merge' | 'baseline'> = {
 
 // Spec: RD-3, FR-015, OP-9, IMPS-1062
 // Why: an overlay whose rows the document already holds leaves the schedule group as it was; a merge
-// Why: cannot, since MG-13 advances mspdiImportCount on each one.
+// Why: cannot, since MG-13 advances documentMergeCount on each one.
 const HELD_BASELINE_ROWS = [
   { uid: 1, name: 'ours', start: '2026-01-05T00:00:00', finish: '2026-01-06T00:00:00', milestone: false },
 ]

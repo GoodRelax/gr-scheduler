@@ -3,14 +3,7 @@
 // UTC instant form) into GRS JSON 1.0.0 (root key grsJsonVersion). It is step JCS-2 of the GRS JSON
 // Version Converter (spec/grs-json-converter-spec-ja.md, JCR-29; CR-906).
 //
-// Only the two root keys change, because CR-905 opened the frozen beta shape for those two keys alone:
-// schemaVersionUtc becomes grsJsonVersion in the same place, and buildVersionUtc is dropped without a
-// writerBuiltAt (the converter is not a GRS build). Every other key keeps its name, value and place.
-// The step gives no note.
-//
-// Pure: no DOM, no I/O, no clock. grs-json-versions.mjs calls it, generate_startup_template.py runs it,
-// and build_converter_page.py inlines it into docs/grs-json-converter/index.html, so it must stay one
-// plain module with no imports.
+import { scheduleImportOmissionOf } from './schedule-import-omission.mjs'
 
 /** The root key of the early beta version (JCV-2). */
 const EARLY_BETA_KEY = 'schemaVersionUtc'
@@ -30,6 +23,7 @@ const DROPPED_KEY = 'buildVersionUtc'
  * @param {string} earlyBetaSchemaVersionUtc the value that recognizes an early beta file (the JCV-2 value)
  * @param {string} grsJsonVersion the grsJsonVersion to write (the JCV-3 value)
  * @returns {EarlyBetaConverted | EarlyBetaRefused}
+ * @purity pure
  */
 export function convertEarlyBetaToSemver(earlyBeta, earlyBetaSchemaVersionUtc, grsJsonVersion) {
   if (typeof earlyBetaSchemaVersionUtc !== 'string' || earlyBetaSchemaVersionUtc === '') {
@@ -44,12 +38,13 @@ export function convertEarlyBetaToSemver(earlyBeta, earlyBetaSchemaVersionUtc, g
   if (root === undefined || !Object.hasOwn(root, EARLY_BETA_KEY) || root[EARLY_BETA_KEY] !== earlyBetaSchemaVersionUtc) {
     return { ok: false, message: `The file is not an early beta GRS JSON file: schemaVersionUtc is not ${earlyBetaSchemaVersionUtc}.` }
   }
+  const scheduleOmission = scheduleImportOmissionOf(root['scheduleData'])
   /** @type {Record<string, unknown>} */
   const doc = {}
   for (const [key, value] of Object.entries(root)) {
     if (key === DROPPED_KEY) continue
     if (key === EARLY_BETA_KEY) doc[SEMVER_KEY] = grsJsonVersion
-    else doc[key] = value
+    else doc[key] = key === 'scheduleData' ? scheduleOmission.scheduleFields : value
   }
-  return { ok: true, doc, notes: [] }
+  return { ok: true, doc, notes: scheduleOmission.notes }
 }

@@ -46,7 +46,7 @@ const documentWith = (isProgressMarkerVisible: boolean): Document => {
       scheduleDataTimeZone: scheduleData.scheduleDataTimeZone,
       sourceFormat: scheduleData.sourceFormat,
       importedTopTaskOutlineLevel: scheduleData.importedTopTaskOutlineLevel,
-      mspdiImportCount: scheduleData.mspdiImportCount,
+      documentMergeCount: scheduleData.documentMergeCount,
       highestIssuedUid: 100,
       project: { ...scheduleData.project, statusDate: '2026-04-15T17:00:00' },
       calendars: scheduleData.calendars,

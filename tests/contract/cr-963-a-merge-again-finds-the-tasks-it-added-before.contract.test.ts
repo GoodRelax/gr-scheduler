@@ -92,7 +92,7 @@ const merge = (current: Document, file: GivenFile | Document, format: Format, ma
     isUnsavedEditsDiscardConfirmed: true,
     merge: { mapping },
     defaultSettings: structuredClone(DEFAULTS),
-    importSessionId: sessionIdOf((current.scheduleData.mspdiImportCount ?? 0) + 1),
+    importSessionId: sessionIdOf((current.scheduleData.documentMergeCount ?? 0) + 1),
   })
 
 const accepted = (outcome: ImportOutcome): Extract<ImportOutcome, { readonly ok: true }> => {
@@ -120,7 +120,7 @@ const FORMATS = ['mspdi', 'grsJson'] as const
 describe.each(FORMATS)('DFC-4183 -- a %s file without a Project UID that comes again meets the tasks it added before', (format) => {
   const added = mergedInTurn(START, [[SITE, ALL_DIFFERENT]], format)
 
-  it('SCN-682 Given its tasks were added as different, When the updated file comes again, Then each is asked against the task added before and no own task is overwritten @UC-014.OK', () => {
+  it('SCN-690 Given its tasks were added as different, When the updated file comes again, Then each is asked against the task added before and no own task is overwritten @UC-014.OK', () => {
     const updated = withTasks(SITE, { 3: { name: 'Site build', parent: 1, finish: LATER } })
     expect(pairsAskedOf(added, updated, format)).toEqual([
       ['Site', 'Site'], ['Site design', 'Site design'], ['Site build', 'Site build'], ['Site mail', 'Site mail'],
@@ -135,7 +135,7 @@ describe.each(FORMATS)('DFC-4183 -- a %s file without a Project UID that comes a
     expect(missingTaskNamesOf(outcome.document, outcome.report)).toEqual(['Site mail'])
   })
 
-  it('SCN-683 Given its tasks were added as different, When it comes again with a new task on the number of an own task, Then the new task is added and the own task stays @UC-014.OK', () => {
+  it('SCN-691 Given its tasks were added as different, When it comes again with a new task on the number of an own task, Then the new task is added and the own task stays @UC-014.OK', () => {
     const longer = withTasks(SITE, { 5: { name: 'Site opening', parent: 1 } })
     expect(pairsAskedOf(added, longer, format).map(([incoming]) => incoming)).not.toContain('Site opening')
     const { document, report } = accepted(merge(added, longer, format, ALL_SAME))
@@ -145,14 +145,14 @@ describe.each(FORMATS)('DFC-4183 -- a %s file without a Project UID that comes a
     expect(new Set(uids).size).toBe(uids.length)
   })
 
-  it('SCN-684 Given two unrelated files without a Project UID were added, When each comes again, Then each meets its own tasks @UC-014.OK', () => {
+  it('SCN-692 Given two unrelated files without a Project UID were added, When each comes again, Then each meets its own tasks @UC-014.OK', () => {
     const both = mergedInTurn(START, [[SITE, ALL_DIFFERENT], [WAREHOUSE, ALL_DIFFERENT]], format)
     for (const file of [SITE, WAREHOUSE]) {
       expect(pairsAskedOf(both, file, format)).toEqual(Object.values(file.tasks).map(({ name }) => [name, name]))
     }
   })
 
-  it('SCN-689 Given two unrelated files were added, When one comes again with a new task whose number and name the other holds, Then the new task is added and the other keeps its task @UC-014.OK', () => {
+  it('SCN-700 Given two unrelated files were added, When one comes again with a new task whose number and name the other holds, Then the new task is added and the other keeps its task @UC-014.OK', () => {
     const first: GivenFile = { tasks: { 1: { name: 'Site' }, 2: { name: 'Design' }, 3: { name: 'Test' } } }
     const second: GivenFile = { tasks: { 1: { name: 'Ware' }, 2: { name: 'Shelf' } } }
     const both = mergedInTurn(START, [[first, ALL_DIFFERENT], [second, ALL_DIFFERENT]], format)
@@ -172,19 +172,19 @@ describe.each(FORMATS)('DFC-4183 -- a %s file without a Project UID that comes a
     const twice = mergedInTurn(added, [[SITE, ALL_DIFFERENT]], format)
     const outcome = merge(twice, SITE, format, null)
     if (outcome.ok || outcome.refusal.reason !== 'mappingNotChosen') throw new Error('premise: the merge asks')
-    const lastCount = twice.scheduleData.mspdiImportCount
-    const countOf = (uid: number) => tasksOf(twice).find((task) => task.uid === uid)?.grs.importOrigin?.mspdiImportCountWhenLastIncluded
+    const lastCount = twice.scheduleData.documentMergeCount
+    const countOf = (uid: number) => tasksOf(twice).find((task) => task.uid === uid)?.grs.importOrigin?.documentMergeCountWhenLastIncluded
     expect(outcome.refusal.candidates.map((one) => countOf(one.currentTaskUid))).toEqual([lastCount, lastCount, lastCount, lastCount])
   })
 
-  it('SCN-685 Given the open document holds added tasks, When its own copy comes back, Then every task meets the task of its own number @UC-014.OK', () => {
+  it('SCN-693 Given the open document holds added tasks, When its own copy comes back, Then every task meets the task of its own number @UC-014.OK', () => {
     const copy = format === 'mspdi'
       ? readFrom({ tasks: Object.fromEntries(tasksOf(added).map((task) => [task.uid, { name: task.name ?? '' }])) }, format, added)
       : structuredClone(added)
     expect(pairsAskedOf(added, copy, format)).toEqual(namesOf(added).map((name) => [name, name]))
   })
 
-  it('SCN-686 Given a file was added, When an unrelated file without a Project UID comes, Then the tasks are asked by their numbers @UC-014.OK', () => {
+  it('SCN-694 Given a file was added, When an unrelated file without a Project UID comes, Then the tasks are asked by their numbers @UC-014.OK', () => {
     expect(pairsAskedOf(added, WAREHOUSE, format)).toEqual([
       ['Warehouse', 'Own plan'], ['Shelf survey', 'Own research'], ['Terminal choice', 'Own review'],
     ])
@@ -207,7 +207,7 @@ describe.each([
 ] as const)('DFC-4184 -- each merged MSPDI %s brings task groups of its own', (_what, site, warehouse) => {
   const both = mergedInTurn(START, [[site, ALL_DIFFERENT], [warehouse, ALL_DIFFERENT]], 'mspdi')
 
-  it('SCN-687 Given one MSPDI was added, When another project is added, Then its tasks lie in a task group of their own @UC-014.OK', () => {
+  it('SCN-695 Given one MSPDI was added, When another project is added, Then its tasks lie in a task group of their own @UC-014.OK', () => {
     expect(groupsOf(both).filter((group) => group.id !== GROUP_ID).map((group) => group.name)).toEqual(['Site', 'Warehouse'])
     expect(groupNamesOfTasks(both)).toEqual({
       'Site': 'Site', 'Site design': 'Site', 'Site build': 'Site', 'Site mail': 'Site',
@@ -228,7 +228,7 @@ describe.each([
     expect(groupsOf(both).filter((group) => group.id !== GROUP_ID).map((group) => group.representativeTaskUid)).toEqual([uidOf('Site'), uidOf('Warehouse')])
   })
 
-  it('SCN-688 Given two projects were added, When each comes again with a new task, Then no task group is added and the new task joins its project @UC-014.OK', () => {
+  it('SCN-696 Given two projects were added, When each comes again with a new task, Then no task group is added and the new task joins its project @UC-014.OK', () => {
     const again = mergedInTurn(both, [
       [withTasks(site, { 9: { name: 'Site opening', parent: 1 } }), ALL_SAME],
       [withTasks(warehouse, { 10: { name: 'Go live', parent: 1 } }), ALL_SAME],

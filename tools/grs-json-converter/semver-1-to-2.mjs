@@ -15,12 +15,17 @@
 // default finish time in it. Where the two differ, the instant the 1.x GRS read is written, so every length stays (JCR-42).
 //
 // A text longer than GRS JSON 2.0.0 allows is cut at its end, and a hyperlink URL is left out, each with a note
-// holding the full text (JCR-35). Every other key keeps its name, value and place.
+// holding the full text (JCR-35).
 //
 // Spec: IMPS-2121, IMPS-2290, IMPS-2291, IMPS-2292
-// Pure: no DOM, no I/O, no clock. grs-json-versions.mjs calls it, generate_startup_template.py runs it,
-// and build_converter_page.py inlines it into docs/grs-json-converter/index.html, so it must stay one
-// plain module with no imports.
+
+import {
+  OMITTED_TASK_COLUMNS,
+  fieldOmissionOf,
+  scheduleWithMspdiOmissions,
+  taskOmissionNoteOf,
+} from './mspdi-omissions.mjs'
+import { scheduleImportOmissionOf } from './schedule-import-omission.mjs'
 
 /** The root key of the semver versions (JCV-3, JCV-4). */
 const VERSION_KEY = 'grsJsonVersion'
@@ -611,6 +616,23 @@ function withNewProgressKeys(task, calendar, noted) {
     (key === place ? progress : OLD_PROGRESS_KEYS.includes(key) ? [] : [[key, value]])))
 }
 
+/** @param {Map<string, string[]>} uidsByNote @param {string} taskFieldPath @param {string} uid @purity non-pure */
+function addTaskOmissionUid(uidsByNote, taskFieldPath, uid) {
+  const note = taskOmissionNoteOf(taskFieldPath)
+  const uids = uidsByNote.get(note) ?? []
+  uids.push(uid)
+  uidsByNote.set(note, uids)
+}
+
+/** @param {Record<string, unknown>} task @param {Map<string, string[]>} uidsByNote */
+/** @purity non-pure */
+function recordAndDropFormerTaskColumns(task, uidsByNote) {
+  const columns = fieldOmissionOf(task, OMITTED_TASK_COLUMNS)
+  const uid = Number.isInteger(task['uid']) ? String(task['uid']) : 'without an integer uid'
+  for (const column of columns.omittedKeys) addTaskOmissionUid(uidsByNote, column, uid)
+  return columns.keptFields
+}
+
 /**
  * One task: the times of JCR-42 first, because the slopes and the progress are counted from the dates that are written.
  * @param {Record<string, unknown>} task
@@ -624,7 +646,8 @@ function convertedTask(task, calendar, noted) {
   // Why: table 7 removes the stop or the resume of some tasks, and no time is written in a removed date.
   const isTimeWritten = Object.keys(timed).some((key) => timed[key] !== task[key] && converted[NEW_PROGRESS_KEY_OF[key] ?? key] === timed[key])
   if (isTimeWritten) noted.finishTimeWritten.push(String(task['uid']))
-  return converted
+  return changedAt(converted, ['grs', 'importOrigin'], (origin) =>
+    withFieldRenamed(origin, 'mspdiImportCountWhenLastIncluded', 'documentMergeCountWhenLastIncluded'))
 }
 
 /**
@@ -682,6 +705,16 @@ function changedAt(value, path, change) {
   if (step === undefined) return change(value)
   if (!isFields(value) || !Object.hasOwn(value, step)) return value
   return mapped(value, (key, held) => [key, key === step ? changedAt(held, rest, change) : held])
+}
+
+/** @param {unknown} fields @param {string} oldKey @param {string} newKey */
+/** @purity pure */
+function withFieldRenamed(fields, oldKey, newKey) {
+  if (!isFields(fields) || !Object.hasOwn(fields, oldKey)) return fields
+  if (Object.hasOwn(fields, newKey)) {
+    return Object.fromEntries(Object.entries(fields).filter(([key]) => key !== oldKey))
+  }
+  return mapped(fields, (key, value) => [key === oldKey ? newKey : key, value])
 }
 
 const GRAPHEMES = new Intl.Segmenter([], { granularity: 'grapheme' })
@@ -743,6 +776,7 @@ function noteOf(what, uids) {
   return [`${what} (${uids.length > 1 ? `${uids.length} times; ` : ''}${where})`]
 }
 
+// Spec: JCR-32
 /**
  * Converts one GRS JSON 1.x document (JCR-32 to JCR-43).
  * @param {unknown} document the parsed JSON of the GRS JSON 1.x file
@@ -764,8 +798,15 @@ export function convertSemver1ToSemver2(document, grsJsonVersion, textColumns = 
   /** @type {ProjectCalendar | undefined} */
   let read
   const calendar = () => (read ??= projectCalendarOf(document['scheduleData']))
-  const tasksConverted = changedAt(withPercentNamesRenamed(document), ['scheduleData', 'tasks'], (tasks) =>
-    Array.isArray(tasks) ? tasks.map((task) => (isFields(task) ? convertedTask(task, calendar(), noted) : task)) : tasks)
+  /** @type {Map<string, string[]>} */
+  const omissionUidsByNote = new Map()
+  const scheduleOmission = scheduleImportOmissionOf(document['scheduleData'])
+  const withScheduleMergeCountRenamed = changedAt(document, ['scheduleData'], () =>
+    withFieldRenamed(scheduleOmission.scheduleFields, 'mspdiImportCount', 'documentMergeCount'))
+  const tasksConverted = changedAt(withPercentNamesRenamed(withScheduleMergeCountRenamed), ['scheduleData', 'tasks'], (tasks) =>
+    Array.isArray(tasks) ? tasks.map((task) => (
+      isFields(task) ? convertedTask(recordAndDropFormerTaskColumns(task, omissionUidsByNote), calendar(), noted) : task
+    )) : tasks)
   const baselinesConverted = changedAt(tasksConverted, ['scheduleData', 'baselineTasks'], (rows) =>
     Array.isArray(rows) ? rows.map((row) => (isFields(row) ? convertedBaselineTask(row, calendar(), noted) : row)) : rows)
   /** @type {string[]} */
@@ -785,9 +826,24 @@ export function convertSemver1ToSemver2(document, grsJsonVersion, textColumns = 
   const textNotes = []
   const textsWithin = textColumns.reduce(
     (held, column) => withTextsWithin(held, column.place.split('/').slice(1), '', column, textNotes), framesNamed)
-  const doc = /** @type {Record<string, unknown>} */ (changedAt(textsWithin, [VERSION_KEY], () => grsJsonVersion))
+  const converted = /** @type {Record<string, unknown>} */ (changedAt(textsWithin, [VERSION_KEY], () => grsJsonVersion))
+  const schedule = converted['scheduleData']
+  const omissions = isFields(schedule) ? scheduleWithMspdiOmissions(schedule) : undefined
+  for (const { key, taskUid } of omissions?.retiredTaskNoteOmissions ?? []) {
+    const uid = Number.isInteger(taskUid) ? String(taskUid) : 'without an integer uid'
+    addTaskOmissionUid(omissionUidsByNote, `grs.passthrough.${key}`, uid)
+  }
+  const doc = omissions === undefined ? converted : { ...converted, scheduleData: omissions.schedule }
   const progressNotes = /** @type {(keyof typeof PROGRESS_NOTES)[]} */ (Object.keys(PROGRESS_NOTES)).flatMap((kind) => noteOf(PROGRESS_NOTES[kind], noted[kind]))
   // Why: a task and its BaselineTask share one uid, which the note names once.
   const finishTimeNotes = noteOf(FINISH_TIME_NOTE, [...new Set(noted.finishTimeWritten)])
-  return { ok: true, doc, notes: [...noteOf(CUT_NOTE, noted.cut), ...textNotes, ...progressNotes, ...finishTimeNotes, ...statusDateNotes] }
+  const taskOmissionNotes = [...omissionUidsByNote].flatMap(([note, uids]) => noteOf(note, uids))
+  return {
+    ok: true,
+    doc,
+    notes: [
+      ...noteOf(CUT_NOTE, noted.cut), ...textNotes, ...progressNotes, ...finishTimeNotes,
+      ...statusDateNotes, ...taskOmissionNotes, ...(omissions?.notes ?? []), ...scheduleOmission.notes,
+    ],
+  }
 }

@@ -285,7 +285,7 @@
 
 | 行 ID | キー | 型 | 既定 | 下限 | 上限 | 意味・範囲の理由 |
 | --- | --- | --- | --- | --- | --- | --- |
-| S-71 | `mspdiImportCount` | 整数 | `0` | — | — | インポートのたびに +1。<br>既定はインポートを 1 度もしていない状態。<br>置き場は `ScheduleData.mspdiImportCount`（表 T-058）。<br>**使い道は表 T-032 の `MG-13`** |
+| S-71 | `documentMergeCount` | 整数 | `0` | — | — | 既定の 0 は合流が 0 回の状態。<br>置き場は `ScheduleData.documentMergeCount`（表 T-058）。<br>進め方と使い道は表 T-032 の `MG-13` |
 
 ## 6. 出力
 

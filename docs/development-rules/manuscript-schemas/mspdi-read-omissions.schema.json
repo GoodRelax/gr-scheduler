@@ -1,0 +1,43 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://github.com/GoodRelax/gr-scheduler/docs/development-rules/manuscript-schemas/mspdi-read-omissions.schema.json",
+ "$comment": "Hand-written contract for docs/spec/_source/mspdi-read-omissions.json.",
+ "type": "object",
+ "required": ["$schema", "$comment", "omittedElements", "retiredNoteKeys"],
+ "additionalProperties": false,
+ "properties": {
+  "$schema": { "type": "string" },
+  "$comment": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+  "omittedElements": {
+   "type": "array",
+   "uniqueItems": true,
+   "items": {
+    "type": "object",
+    "required": ["entity", "elementPath", "rowScope"],
+    "additionalProperties": false,
+    "properties": {
+     "entity": { "$ref": "#/$defs/entityName" },
+     "elementPath": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9._-]*(/[A-Za-z_][A-Za-z0-9._-]*)*$" },
+     "rowScope": { "enum": ["everyRow", "heldRow", "costFieldOnly"] },
+     "formerColumn": { "type": "string", "pattern": "^[a-z][A-Za-z0-9]*$" }
+    }
+   }
+  },
+  "retiredNoteKeys": {
+   "type": "array",
+   "uniqueItems": true,
+   "items": {
+    "type": "object",
+    "required": ["entity", "key"],
+    "additionalProperties": false,
+    "properties": {
+     "entity": { "$ref": "#/$defs/entityName" },
+     "key": { "type": "string", "minLength": 2, "pattern": "^#" }
+    }
+   }
+  }
+ },
+ "$defs": {
+  "entityName": { "type": "string", "pattern": "^[A-Z][A-Za-z0-9]*$" }
+ }
+}

@@ -4,11 +4,15 @@
 // (CR-851 section 4.1, rulings JDG-3306 and JDG-3307).
 //
 // Pure: no DOM, no I/O, no clock, no randomness. The same input gives the same output.
-// The rule of every alpha key is in MAPPING.md next to this file; the comments below name
-// the rows by their alpha path. It is step JCS-1 of the GRS JSON Version Converter
-// (spec/grs-json-converter-spec-ja.md): grs-json-versions.mjs calls it, and
-// build_converter_page.py inlines both into docs/grs-json-converter/index.html, so it must
-// stay one plain module with no imports.
+import {
+  OMITTED_TASK_COLUMNS,
+  fieldOmissionOf,
+  isWholeMspdiElementOmitted,
+  isWholeTaskPassthroughKeyOmitted,
+  scheduleWithMspdiOmissions,
+  taskOmissionNoteOf,
+} from './mspdi-omissions.mjs'
+import { scheduleImportOmissionOf } from './schedule-import-omission.mjs'
 
 /** The only alpha shape this converter reads (both alpha releases share it). */
 export const ALPHA_SCHEMA_VERSION = '2026-10-19T00:35:37Z'
@@ -92,6 +96,7 @@ function uidName(uid) {
  *   into grs-json-versions.json, and the test reads the same file. Step JCS-2 (early-beta-to-semver.mjs) then
  *   writes GRS JSON 1.0.0 from the result, and step JCS-3 (semver-1-to-2.mjs) GRS JSON 2.0.0.
  * @returns {Converted | Refused}
+ * @purity pure
  */
 export function convertAlphaToBeta(alpha, betaSchemaVersionUtc) {
   if (typeof betaSchemaVersionUtc !== 'string' || !UTC_INSTANT.test(betaSchemaVersionUtc)) {
@@ -563,8 +568,10 @@ function mspdiValueOf(element) {
 /**
  * Adds alpha CarryElements to an MspdiValue object, grouped by name (R9).
  * @param {Obj} out @param {Obj[]} elements @param {Notes} [notes] @param {string} [where]
+ * @param {(name: string) => boolean} [isOmitted]
  */
-function addElements(out, elements, notes, where) {
+/** @purity non-pure */
+function addElements(out, elements, notes, where, isOmitted) {
   /** @type {Map<string, Obj[]>} */
   const byName = new Map()
   const ordered = [...elements].sort((a, b) => (a.ordinal ?? 0) - (b.ordinal ?? 0))
@@ -575,7 +582,7 @@ function addElements(out, elements, notes, where) {
   }
   for (const [name, values] of byName) {
     const many = REPEATABLE.has(name) || values.length > 1
-    if (Object.hasOwn(out, name)) joinValues(out, name, values, notes, where)
+    if (Object.hasOwn(out, name)) joinValues(out, name, values, isOmitted?.(name) ? undefined : notes, where)
     else out[name] = many ? values : values[0]
   }
 }
@@ -600,16 +607,18 @@ function joinValues(out, name, values, notes, where) {
  * @param {Notes} notes @param {string} where
  * @param {Obj} [extra] MSPDI values the converter adds (out-of-range references)
  * @param {string[]} [lifted] carry keys that the beta entity holds as its own keys
+ * @param {(name: string) => boolean} [isOmitted]
  * @returns {Obj | undefined}
  */
-function passthroughOf(alpha, notes, where, extra, lifted = []) {
+/** @purity non-pure */
+function passthroughOf(alpha, notes, where, extra, lifted = [], isOmitted) {
   /** @type {Obj} */
   const out = {}
   for (const [key, value] of Object.entries(isObject(alpha.carry) ? alpha.carry : {})) {
     if (!lifted.includes(key)) out[key] = String(value)
   }
   for (const [key, value] of Object.entries(extra ?? {})) out[key] = value
-  addElements(out, arrayOf(alpha.carryElements), notes, where)
+  addElements(out, arrayOf(alpha.carryElements), notes, where, isOmitted)
   return Object.keys(out).length > 0 ? out : undefined
 }
 
@@ -675,13 +684,34 @@ function passthroughList(written, carried, precedingKey) {
 // The document.
 // ---------------------------------------------------------------------------
 
-/** @param {unknown} alpha @param {string} betaSchemaVersionUtc @param {Notes} notes @returns {Obj} */
+/** @param {Obj} task @param {Notes} notes */
+/** @purity non-pure */
+function recordAndDropFormerTaskColumns(task, notes) {
+  const columns = fieldOmissionOf(task, OMITTED_TASK_COLUMNS)
+  for (const column of columns.omittedKeys) {
+    if (task[column] !== null && task[column] !== undefined) notes.add(taskOmissionNoteOf(column), uidName(task.uid))
+  }
+  return columns.keptFields
+}
+
+/** @param {unknown} alpha @param {string} betaSchemaVersionUtc @param {Notes} notes @returns {Obj} @purity non-pure */
 function convertDocument(alpha, betaSchemaVersionUtc, notes) {
   const checked = checkedAlphaDocument(alpha)
+  const importOmissionNote = scheduleImportOmissionOf(checked.schedule).notes[0]
+    ?? scheduleImportOmissionOf(checked.scheduleData).notes[0]
+  if (importOmissionNote !== undefined) notes.add(importOmissionNote)
   const sessionIdOf = importSessionIdDeriver(checked)
-  const read = withAlphaFaultsMended(withUidsInRange(checked, notes), notes)
+  const tasks = checked.schedule.tasks.map(
+    /** @purity non-pure */ (/** @type {unknown} */ task) => isObject(task) ? recordAndDropFormerTaskColumns(task, notes) : task,
+  )
+  const read = withAlphaFaultsMended(withUidsInRange({ ...checked, schedule: { ...checked.schedule, tasks } }, notes), notes)
   const groups = convertTaskGroups(read.schedule, read.documentSettings, notes)
-  const scheduleData = convertScheduleData(read.schedule, groups, sessionIdOf, notes)
+  const omissions = scheduleWithMspdiOmissions(convertScheduleData(read.schedule, groups, sessionIdOf, notes))
+  for (const { key, taskUid } of omissions.retiredTaskNoteOmissions) {
+    notes.add(taskOmissionNoteOf(`grs.passthrough.${key}`), uidName(taskUid))
+  }
+  for (const note of omissions.notes) notes.add(note)
+  const scheduleData = omissions.schedule
   const beta = /** @type {Obj} */ ({})
   beta.$schema = SCHEMA_ADDRESS
   beta.schemaVersionUtc = betaSchemaVersionUtc
@@ -764,23 +794,20 @@ function withAlphaFaultsMended(alpha, notes) {
   return copy
 }
 
-/**
- * IV-15: no task import origin may be last included in an MSPDI import later than the import count. The alpha
- * GRS opened such counts. An origin later than the count is set to the count; origins with no import counted
- * (count 0 or none) raise the count to 1, the first import, since an origin is made only by an import.
- * @param {Obj} schedule @param {Notes} notes
- */
+// Why: The alpha reader accepted origin counts that the current format rejects.
+/** @param {Obj} schedule @param {Notes} notes */
+/** @purity non-pure */
 function mendImportCounts(schedule, notes) {
   const origins = arrayOf(schedule.taskOrigins).filter(isObject)
   if (origins.length === 0) return
   const project = schedule.project
   if (!isInteger(project.importSequence) || project.importSequence < 1) {
-    notes.add(`The document held task import origins but an MSPDI import count of ${JSON.stringify(project.importSequence ?? null)}; the count is written as 1, the first import`)
+    notes.add(`The document held task import origins but a document merge count of ${JSON.stringify(project.importSequence ?? null)}; the count is written as 1, the first import`)
     project.importSequence = 1
   }
   for (const origin of origins) {
     if (!isInteger(origin.lastSeenImportSequence) || origin.lastSeenImportSequence <= project.importSequence) continue
-    notes.add(`A task import origin was last included in an import later than the MSPDI import count (${project.importSequence}); the import origin is written as included in the latest import`, origin.taskUid)
+    notes.add(`A task import origin was last included in an import later than the document merge count (${project.importSequence}); the import origin is written as included in the latest import`, origin.taskUid)
     origin.lastSeenImportSequence = project.importSequence
   }
 }
@@ -901,9 +928,9 @@ function mendRepeatedKeys(schedule, issuer, notes) {
  * IV-7 and IV-2 on calendars. The alpha GRS counted days by the project calendar, else the base calendar of the
  * lowest ordinal, else a built-in Monday-to-Friday calendar (working-calendar.ts, FR-054). A document without a
  * calendar gets that built-in calendar; a project calendar uid that names no calendar is pointed at the
- * calendar the alpha GRS used. A task, resource or base calendar uid that names no calendar is dropped (the
- * alpha GRS found nothing there).
+ * calendar the alpha GRS used. A resource or base calendar uid that names no calendar is dropped.
  * @param {Obj} schedule @param {ReturnType<typeof uidIssuer>} issuer @param {Notes} notes
+ * @purity non-pure
  */
 function mendCalendars(schedule, issuer, notes) {
   const calendars = schedule.calendars
@@ -932,12 +959,10 @@ function mendCalendars(schedule, issuer, notes) {
     project.calendarUid = uid
   }
   const uids = held()
-  for (const [rows, what] of /** @type {[unknown, string][]} */ ([[schedule.tasks, 'task'], [schedule.resources, 'resource']])) {
-    for (const row of arrayOf(rows)) {
-      if (!isObject(row) || !isUid(row.calendarUid) || uids.has(row.calendarUid)) continue
-      notes.add(`A ${what} named a calendar the document does not hold; the reference was dropped`, `${row.uid} -> ${row.calendarUid}`)
-      row.calendarUid = null
-    }
+  for (const resource of arrayOf(schedule.resources)) {
+    if (!isObject(resource) || !isUid(resource.calendarUid) || uids.has(resource.calendarUid)) continue
+    notes.add('A resource named a calendar the document does not hold; the reference was dropped', `${resource.uid} -> ${resource.calendarUid}`)
+    resource.calendarUid = null
   }
   for (const row of calendars) {
     if (!isObject(row) || !isUid(row.baseCalendarUid) || uids.has(row.baseCalendarUid)) continue
@@ -1160,15 +1185,14 @@ function rewriteTaskReferences(alpha, map) {
   }
 }
 
-/** -1 in a calendar reference is the MSPDI "none" and is never rewritten. @param {Obj} alpha @param {Map<unknown, number>} map */
+/** @param {Obj} alpha @param {Map<unknown, number>} map @purity non-pure */
 function rewriteCalendarReferences(alpha, map) {
   map.delete(-1)
   if (map.size === 0) return
   const schedule = alpha.schedule
   remapKey(schedule.project, 'calendarUid', map)
-  for (const [list, key] of /** @type {[unknown, string][]} */ ([
-    [schedule.tasks, 'calendarUid'], [schedule.resources, 'calendarUid'], [schedule.calendars, 'baseCalendarUid'],
-  ])) for (const row of arrayOf(list)) remapKey(row, key, map)
+  for (const resource of arrayOf(schedule.resources)) remapKey(resource, 'calendarUid', map)
+  for (const calendar of arrayOf(schedule.calendars)) remapKey(calendar, 'baseCalendarUid', map)
 }
 
 // --- documentStamp and changeLog ---------------------------------------------
@@ -1334,6 +1358,7 @@ function convertTaskGroup(group, id, parentId, siblingIndex, handed, taskNames, 
  * @param {Obj} schedule @param {Groups} groups @param {(sourceProjectId: unknown) => string} sessionIdOf
  * @param {Notes} notes @returns {Obj}
  */
+/** @purity non-pure */
 function convertScheduleData(schedule, groups, sessionIdOf, notes) {
   const project = schedule.project
   /** @type {Obj} */
@@ -1396,7 +1421,8 @@ function convertScheduleData(schedule, groups, sessionIdOf, notes) {
       const assignment = { uid: row.uid }
       put(assignment, 'taskUid', row.taskUid)
       put(assignment, 'resourceUid', row.resourceUid)
-      put(assignment, 'grs', grsOf(passthroughOf(row, notes, `assignment ${row.uid}`)))
+      put(assignment, 'grs', grsOf(passthroughOf(row, notes, `assignment ${row.uid}`, undefined, [],
+        (name) => isWholeMspdiElementOmitted('Assignment', name, false))))
       assignments.push(assignment)
       writtenAssignments.push({ uid: row.uid })
     } else {
@@ -1417,6 +1443,7 @@ function convertScheduleData(schedule, groups, sessionIdOf, notes) {
 }
 
 /** @param {Obj} project @param {Obj[]} elements @param {Notes} notes */
+/** @purity non-pure */
 function convertProject(project, elements, notes) {
   /** @type {Obj} */
   const out = {}
@@ -1440,7 +1467,8 @@ function convertProject(project, elements, notes) {
   for (const key of ['minutesPerDay', 'minutesPerWeek', 'daysPerMonth']) if (isInteger(project[key])) out[key] = project[key]
   if (isInteger(project.weekStartDay)) out.weekStartDay = project.weekStartDay
   put(out, 'statusDate', dateTime(project.statusDate, 'project.statusDate', 'dateDay', finishTimeOf(project)))
-  put(out, 'grs', grsOf(passthroughOf({ carry: project.carry, carryElements: elements }, notes, 'project', extra)))
+  put(out, 'grs', grsOf(passthroughOf({ carry: project.carry, carryElements: elements }, notes, 'project', extra, [],
+    (name) => isWholeMspdiElementOmitted('Project', name, true))))
   return out
 }
 
@@ -1533,6 +1561,7 @@ function convertException(row, calendarUid, notes) {
 }
 
 /** @param {Obj} row @param {Notes} notes */
+/** @purity non-pure */
 function convertResource(row, notes) {
   /** @type {Obj} */
   const out = { uid: row.uid }
@@ -1549,7 +1578,8 @@ function convertResource(row, notes) {
     if (isUid(row.calendarUid)) out.calendarUid = row.calendarUid
     else notes.add('A resource calendar uid outside 1..2147483647 (MSPDI -1 = none) was dropped', row.uid)
   }
-  put(out, 'grs', grsOf(passthroughOf(row, notes, `resource ${row.uid}`, extra)))
+  put(out, 'grs', grsOf(passthroughOf(row, notes, `resource ${row.uid}`, extra, [],
+    (name) => isWholeMspdiElementOmitted('Resource', name, true))))
   return out
 }
 
@@ -1762,9 +1792,7 @@ function actualDatesOf(task, where, notes, finishTime) {
   return { actualStart: finished.end === undefined ? stopped.start : finished.start, stop: stopped.end, actualFinish: finished.end }
 }
 
-/**
- * @param {Obj} task @param {TaskJoin} joined @param {Notes} notes
- */
+/** @param {Obj} task @param {TaskJoin} joined @param {Notes} notes @purity non-pure */
 function convertTask(task, joined, notes) {
   const where = `task ${task.uid}`
   if (joined.groupId === undefined) {
@@ -1792,10 +1820,6 @@ function convertTask(task, joined, notes) {
   if (isInteger(task.percentComplete) && task.percentComplete >= 0) out.percentComplete = task.percentComplete
   put(out, 'actualStart', actual.actualStart)
   put(out, 'actualFinish', actual.actualFinish)
-  if (task.calendarUid !== null && task.calendarUid !== undefined) {
-    if (isUid(task.calendarUid)) out.calendarUid = task.calendarUid
-    else notes.add('A task calendar uid outside 1..2147483647 (MSPDI -1 = the project calendar) was dropped', task.uid)
-  }
   put(out, 'deadline', taskDateTime(task.deadline, `The deadline of ${where}`, notes, 'dateDay', finishTime))
   put(out, 'hyperlink', hyperlink)
   put(out, 'hyperlinkAddress', hyperlinkAddress)
@@ -1822,7 +1846,7 @@ function convertTask(task, joined, notes) {
   const lifted = isRunning
     ? ['Hyperlink', 'HyperlinkAddress']
     : [hyperlink === undefined ? '' : 'Hyperlink', hyperlinkAddress === undefined ? '' : 'HyperlinkAddress']
-  const passthrough = passthroughOf(task, notes, where, undefined, lifted) ?? {}
+  const passthrough = passthroughOf(task, notes, where, undefined, lifted, isWholeTaskPassthroughKeyOmitted) ?? {}
   if (carriedLinks.length > 0) joinValues(passthrough, 'PredecessorLink', carriedLinks, notes, where)
   put(grs, 'passthrough', passthrough)
   out.grs = grs
@@ -1923,7 +1947,7 @@ function convertOrigin(origin, taskUid, sessionIdOf, notes) {
   let lastSeen = origin.lastSeenImportSequence
   if (!isInteger(lastSeen) || lastSeen < 1) {
     lastSeen = 1
-    notes.add('A task import origin with a last seen import below 1 is written with 1, the lowest value GRS JSON 2.0.0 holds; with an MSPDI import count of 2 or more the origin still reads as left out of the latest import', taskUid)
+    notes.add('A task import origin with a last seen import below 1 is written with 1, the lowest value GRS JSON 2.0.0 holds; with a document merge count of 2 or more the origin still reads as left out of the latest import', taskUid)
   }
   out.mspdiImportCountWhenLastIncluded = lastSeen
   return out

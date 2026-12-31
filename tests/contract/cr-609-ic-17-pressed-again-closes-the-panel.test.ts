@@ -76,7 +76,7 @@ function oneTaskDocument(): Document {
       scheduleDataTimeZone: structuredClone(TEMPLATE.scheduleData.scheduleDataTimeZone),
       sourceFormat: TEMPLATE.scheduleData.sourceFormat,
       importedTopTaskOutlineLevel: TEMPLATE.scheduleData.importedTopTaskOutlineLevel,
-      mspdiImportCount: TEMPLATE.scheduleData.mspdiImportCount,
+      documentMergeCount: TEMPLATE.scheduleData.documentMergeCount,
       highestIssuedUid: 100,
       project,
       calendars: structuredClone(TEMPLATE.scheduleData.calendars),

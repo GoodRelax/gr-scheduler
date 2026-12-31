@@ -1755,7 +1755,6 @@ class Builder(object):
             'milestone': milestone,
             'deadline': None,
             'notes': None,
-            'calendarUid': None,
             'actualStart': None,
             'stop': None,
             'actualFinish': None,
@@ -4276,11 +4275,11 @@ def check_invariants(document):
             insist(sum(one or 0 for one in slopes) <= elapsed_minutes_between(task['start'], task['finish']),
                    'IV-12: %s slopes for more minutes than it runs' % task['name'])
 
-    count = data.get('mspdiImportCount', 0)
+    count = data.get('documentMergeCount', 0)
     for task in tasks:
         origin = task['grs'].get('importOrigin')
         if origin is not None:
-            insist(origin['mspdiImportCountWhenLastIncluded'] <= count,
+            insist(origin['documentMergeCountWhenLastIncluded'] <= count,
                    'IV-15: a task origin has been seen after the last import')
 
     check_settings_bounds(settings)

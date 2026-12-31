@@ -174,11 +174,11 @@ const TASK_B_UID = 102
 const GROUP_ONE_ID = uuidOf(1)
 const GROUP_TWO_ID = uuidOf(2)
 
-// Why: IV-15 weighs this against ScheduleData.mspdiImportCount, so the two are equal: the boundary the row admits.
+// Why: IV-15 weighs this against ScheduleData.documentMergeCount, so the two are equal: the boundary the row admits.
 const ORIGIN: ImportOrigin = {
   sourceTaskUid: 7,
   importSessionId: uuidOf(31),
-  mspdiImportCountWhenLastIncluded: MSPDI_IMPORT_COUNT,
+  documentMergeCountWhenLastIncluded: MSPDI_IMPORT_COUNT,
 }
 
 const TASK_A: Task = {
@@ -242,7 +242,7 @@ const SCHEDULE: ScheduleData = {
   scheduleDataTimeZone: { utcOffset: '+00:00' },
   sourceFormat: 'grs',
   importedTopTaskOutlineLevel: 1,
-  mspdiImportCount: MSPDI_IMPORT_COUNT,
+  documentMergeCount: MSPDI_IMPORT_COUNT,
   highestIssuedUid: 400,
   project: PROJECT,
   calendars: [CALENDAR],
@@ -406,7 +406,7 @@ const BREACH: Readonly<Record<string, () => DocumentUnderTest>> = {
   'IV-15': () =>
     withSchedule({
       tasks: [
-        withGrs(TASK_A, { importOrigin: { ...ORIGIN, mspdiImportCountWhenLastIncluded: MSPDI_IMPORT_COUNT + 1 } }),
+        withGrs(TASK_A, { importOrigin: { ...ORIGIN, documentMergeCountWhenLastIncluded: MSPDI_IMPORT_COUNT + 1 } }),
         TASK_B,
       ],
     }),
@@ -530,9 +530,6 @@ const DANGLING: Readonly<Record<string, () => DocumentUnderTest>> = {
 
   'Task.parentTaskUid': () =>
     withSchedule({ tasks: [TASK_A, { ...TASK_B, parentTaskUid: MISSING_UID }] }),
-
-  'Task.calendarUid': () =>
-    withSchedule({ tasks: [{ ...TASK_A, calendarUid: MISSING_UID }, TASK_B] }),
 
   'Task.grs.taskGroupId': () =>
     withSchedule({ tasks: [TASK_A, withGrs(TASK_B, { taskGroupId: MISSING_GROUP_ID })] }),
@@ -791,6 +788,13 @@ describe('table T-220 -- the document invariants, through scheduleViolations (PI
 
   it('breaks every foreign key column table T-058 marks, and no column it does not', () => {
     expect(Object.keys(DANGLING).sort()).toEqual([...FOREIGN_KEY_COLUMNS].sort())
+  })
+
+  it('T-058 / IV-2: the retired Task.calendarUid is absent from the roster and raises no foreign key violation', () => {
+    expect(T058.rows.map(memberOf)).not.toContain('Task.calendarUid')
+    const taskWithRetiredCalendar = { ...TASK_A, calendarUid: MISSING_UID }
+    const { schedule, settings } = withSchedule({ tasks: [taskWithRetiredCalendar, TASK_B] })
+    expect(scheduleViolations(schedule, settings).filter((violation) => violation.row === 'IV-2')).toEqual([])
   })
 
   // Spec: IMPS-841

@@ -120,7 +120,6 @@ export interface DroppedReference {
     | 'commentBox'
     | 'highlightBox'
     | 'parentTask'
-    | 'calendar'
   readonly owner: string
   readonly missing: string
 }
@@ -131,7 +130,7 @@ export interface ImportReport {
   readonly isHistoryDiscarded: boolean
   readonly isFitToScreenRequired: boolean
   readonly source: SourceJudgment
-  readonly mspdiImportCount: number
+  readonly documentMergeCount: number
   readonly candidates: readonly MergeCandidate[]
   readonly overwrittenTaskUids: readonly number[]
   readonly addedTaskUids: readonly number[]
@@ -197,11 +196,10 @@ function mergeListsOf(data: ScheduleData): MergeLists {
   }
 }
 
-// Spec: AT-21
-// Why: the import counter sits on scheduleData in beta (mspdiImportCount); absent reads as none yet.
+// Spec: AT-21, S-71
 /** @purity pure */
-export function mspdiImportCountOf(document: Document): number {
-  return document.scheduleData.mspdiImportCount ?? 0
+export function documentMergeCountOf(document: Document): number {
+  return document.scheduleData.documentMergeCount ?? 0
 }
 
 /** @purity pure */
@@ -331,7 +329,7 @@ function replacedDocument(request: ImportRequest): ImportOutcome {
     ok: true,
     document,
     report: {
-      ...emptyReport('replace', mspdiImportCountOf(document)),
+      ...emptyReport('replace', documentMergeCountOf(document)),
       undo: 'notUndoable',
       isHistoryDiscarded: true,
       isFitToScreenRequired: isFitToScreenRequired(document),
@@ -388,7 +386,7 @@ function baselinedDocument(request: ImportRequest): ImportOutcome {
     ok: true,
     document,
     report: {
-      ...emptyReport('baseline', mspdiImportCountOf(document)),
+      ...emptyReport('baseline', documentMergeCountOf(document)),
       undo: 'oneStep',
       isFitToScreenRequired: isFitToScreenRequired(document),
       baselineTaskUidsNotDrawn: notDrawn,
@@ -470,9 +468,9 @@ function earlierImportsNewestFirst(tasks: readonly Task[]): readonly TasksBySour
   for (const task of tasks) {
     const origin = task.grs.importOrigin
     if (origin === undefined) continue
-    const held = byCount.get(origin.mspdiImportCountWhenLastIncluded) ?? new Map<number, Task>()
+    const held = byCount.get(origin.documentMergeCountWhenLastIncluded) ?? new Map<number, Task>()
     if (!held.has(origin.sourceTaskUid)) held.set(origin.sourceTaskUid, task)
-    byCount.set(origin.mspdiImportCountWhenLastIncluded, held)
+    byCount.set(origin.documentMergeCountWhenLastIncluded, held)
   }
   return [...byCount].sort(/** @purity pure */ ([a], [b]) => b - a).map(/** @purity pure */ ([, held]) => held)
 }

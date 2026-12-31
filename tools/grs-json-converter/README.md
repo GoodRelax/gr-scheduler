@@ -75,8 +75,8 @@ failed    old-files/other.json: <the reason>
 ## The converted file
 
 - The name is the original name without the final `.json`, then `.` and the version name, then `.json`: `plan.json` becomes `plan.2.0.0.json`. If the original name already ends in a version name before `.json`, the new version name replaces the old version name: `plan.1.0.0.json` (a file that the earlier converter page wrote) becomes `plan.2.0.0.json`.
-- Only conversion to GRS JSON 2.0.0 is offered. A file that is already GRS JSON 2.0.0, or a newer minor or patch version of the same major (such as 2.1.0), needs no conversion: the command reports the file as `skipped` with the file's own `grsJsonVersion`.
-- The conversion lists what it changed in meaning, or could not carry over, as notes in English.
+- Only conversion to GRS JSON 2.0.0 is offered. For a GRS JSON 2.0.0 file or a newer minor or patch version of the same major (such as 2.1.0), the command reports `skipped` with the file's own `grsJsonVersion`.
+- The converter reports changes in English. For alpha, early beta and GRS JSON 1.x inputs, the converter reports dropped task calendar values and retired task notes. A null alpha task calendar produces no note.
 
 ## What is in this folder
 
@@ -89,6 +89,8 @@ failed    old-files/other.json: <the reason>
 | `semver-1-to-2.mjs` | The conversion from GRS JSON 1.x to GRS JSON 2.0.0 (step JCS-3): writes the slopes of a task in elapsed minutes (`startSlopeElapsedMinutes`, `finishSlopeElapsedMinutes`) instead of calendar days, 1440 minutes for each day; gives the actual dates of a task the GRS JSON 2.0.0 names (`stop` becomes `actualStop`), and fills an Actual Start or Actual Stop that the task does not have but GRS JSON 2.0.0 needs, with a note; and tells in a note every % Complete that differs from the Actual to Planned Duration GRS shows |
 | `grs-json-versions.json`, `grs-json-versions.mjs` | The known versions, how a file's version is recognized, and how the steps are chained |
 | `grs-json-convert.mjs` | The batch command |
+| `mspdi-read-omissions.mjs`, `mspdi-omissions.mjs` | Generated rules from `docs/spec/_source/mspdi-read-omissions.json` and the converter code that applies them |
+| `tests/unit/grs-json-converter/mspdi-omissions.test.ts` | Converter regression cases included in `npm test` |
 | `build_converter_page.py` | Writes the converter page (`docs/grs-json-converter/index.html`) and `grs-json-versions.json` |
 | `converter-page-template.html` | The source of the converter page (layout, look and behaviour) |
 | `differential/alpha-beta-differential.mts` | For maintainers: opens files with the alpha GRS code and the beta GRS code side by side and checks that every file the alpha GRS opens still opens in the beta GRS after conversion (needs a checkout of the alpha source; see the head of the file) |

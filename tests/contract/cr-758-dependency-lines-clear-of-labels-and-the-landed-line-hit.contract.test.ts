@@ -267,7 +267,7 @@ const scheduleOf = (wish: SceneWish): ScheduleData => {
   return {
     scheduleDataTimeZone: { utcOffset: '+00:00' },
     highestIssuedUid: 1000,
-    mspdiImportCount: 0,
+    documentMergeCount: 0,
     project: {
       startDate: dateOf(0, false),
       calendarUid: EVERY_DAY_WORKED.uid,

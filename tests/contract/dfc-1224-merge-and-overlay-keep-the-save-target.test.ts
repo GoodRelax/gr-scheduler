@@ -106,7 +106,7 @@ function documentWith(title: string, rowId: string, uids: readonly number[]): Do
       scheduleDataTimeZone: structuredClone(scheduleData.scheduleDataTimeZone),
       sourceFormat: scheduleData.sourceFormat,
       importedTopTaskOutlineLevel: scheduleData.importedTopTaskOutlineLevel,
-      mspdiImportCount: scheduleData.mspdiImportCount,
+      documentMergeCount: scheduleData.documentMergeCount,
       highestIssuedUid: 100,
       project: { ...structuredClone(scheduleData.project), title },
       calendars: structuredClone(scheduleData.calendars),

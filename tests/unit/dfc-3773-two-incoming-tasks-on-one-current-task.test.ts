@@ -27,7 +27,7 @@ const DEFAULTS: Record<string, unknown> = (() => {
 
 const ROWS = [{ id: 'row', parentId: null }] as const
 
-const origin = { sourceProjectUid: MASTER, sourceTaskUid: BY_ORIGIN_UID, importSessionId: 'earlier', mspdiImportCountWhenLastIncluded: 1 }
+const origin = { sourceProjectUid: MASTER, sourceTaskUid: BY_ORIGIN_UID, importSessionId: 'earlier', documentMergeCountWhenLastIncluded: 1 }
 
 const currentDocument = (): Document => {
   const document = taskGroupDocument(ROWS, {}, {

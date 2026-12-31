@@ -133,7 +133,7 @@ const documentOf = (plan: Plan): string => {
       scheduleDataTimeZone: source['scheduleDataTimeZone'],
       sourceFormat: 'grs',
       importedTopTaskOutlineLevel: source['importedTopTaskOutlineLevel'],
-      mspdiImportCount: 0,
+      documentMergeCount: 0,
       highestIssuedUid: 5000,
       project: { ...project, title: 'Press C1 plan', startDate: opening('2027-04-01'), statusDate: closing(plan.statusDate) },
       calendars,

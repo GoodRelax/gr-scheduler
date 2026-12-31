@@ -687,7 +687,7 @@ describe('REVIEW-1 adversarial inputs', () => {
     expect(notes.join('\n')).toContain('joined into one array (task 1)')
   })
 
-  it('a7 (F10): a task or a calendar uid outside the range is renumbered above every uid in use, with every reference', () => {
+  it('a7 (F10): renumbers out-of-range task and calendar uids above every uid in use, updates retained references, and drops the task calendar', () => {
     const doc = withTasks(baseDocument(), [
       alphaTask(0, { calendarUid: 0 }),
       alphaTask(1, { parentTaskUid: 0, dependencies: [{ predecessorUid: 0, linkType: 1, linkLag: 0, lagFormat: 7, carry: {}, carryElements: [] }] }),
@@ -703,7 +703,8 @@ describe('REVIEW-1 adversarial inputs', () => {
     const { beta, notes } = convert(doc)
     const data = beta.scheduleData
     expect(data.tasks.map((t: Obj) => t.uid)).toEqual([4, 1])
-    expect(data.tasks[0].calendarUid).toBe(5)
+    expect(data.tasks[0]).not.toHaveProperty('calendarUid')
+    expect(data.tasks[0]).not.toHaveProperty('grs.passthrough.CalendarUID')
     expect(data.tasks[1].parentTaskUid).toBe(4)
     expect(data.tasks[1].predecessorLinks[0].predecessorUid).toBe(4)
     expect(data.calendars.map((c: Obj) => [c.uid, c.baseCalendarUid])).toEqual([[5, undefined], [2, 5]])
@@ -944,8 +945,10 @@ describe('DFC-4029: files the alpha GRS opened convert to files the beta GRS ope
       { taskUid: 1, sourceProjectId: null, sourceUid: 5, lastSeenImportSequence: 3, importSessionId: C1 },
       { taskUid: 2, sourceProjectId: null, sourceUid: 6, lastSeenImportSequence: 0, importSessionId: C1 },
     ]
-    const { beta } = convert(doc)
+    const { beta, notes } = convert(doc)
     expect(beta.scheduleData.mspdiImportCount).toBe(1)
+    expect(notes.filter((note) => note.includes('document merge count'))).toHaveLength(3)
+    expect(notes.join('\n')).not.toContain('MSPDI import count')
     expect(beta.scheduleData.tasks.map((task: Obj) => task.grs.importOrigin.mspdiImportCountWhenLastIncluded)).toEqual([1, 1])
   })
 
@@ -1339,7 +1342,6 @@ describe('DFC-4029 guard: every beta refusal rule is answered for', () => {
     'PredecessorLink.predecessorUid -> Task.uid': 'dependency case',
     'Project.calendarUid -> Calendar.uid': 'calendar references case',
     'Resource.calendarUid -> Calendar.uid': 'calendar references case',
-    'Task.calendarUid -> Calendar.uid': 'calendar references case',
     'Task.grs.taskGroupId -> TaskGroup.id': 'IV-2 / IV-6 case',
     'Task.parentTaskUid -> Task.uid': 'IV-2 / IV-6 case',
     'TaskGroup.parentTaskGroupId -> TaskGroup.id': 'IV-2 / IV-18 / IV-5 case',
