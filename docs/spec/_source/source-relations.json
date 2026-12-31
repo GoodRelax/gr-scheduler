@@ -769,11 +769,6 @@
   },
   {
    "from": "docs/spec/_source/agent-api-members.json",
-   "to": "docs/spec/A-appendix.md",
-   "count": 1
-  },
-  {
-   "from": "docs/spec/_source/agent-api-members.json",
    "to": "docs/spec/_source/document-commands.json",
    "count": 11
   },
@@ -1877,7 +1872,7 @@
    "DPC": 35
   },
   "docs/spec/A-appendix.md": {
-   "OPQ": 22
+   "OPQ": 21
   },
   "docs/spec/_source/agent-api-members.json": {
    "AM": 34,

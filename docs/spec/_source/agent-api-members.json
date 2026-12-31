@@ -1019,7 +1019,7 @@
       "name": "removesMissingReferences",
       "type": "boolean",
       "meaning": {
-       "ja": "取り込むタスクに無いタスクを指す参照を除いてよいか —— 省けば未定で、参照を持つファイルの読み直しを `importNotApplied`（訳 `missingReferenceChoiceNeeded`）で拒む —— 人がチャットで答えた後だけ渡す（表 T-646 の `IMPS-2320`、BGQA143 の問 8 の a） —— 英語の説明は、取り込めないタスクを含む文を仮に使う（仮: OPQ-94）",
+       "ja": "取り込むタスクに無いタスクを指す参照を除いてよいか —— 省けば未定で、参照を持つファイルの読み直しを `importNotApplied`（訳 `missingReferenceChoiceNeeded`）で拒む —— 人がチャットで答えた後だけ渡す（表 T-646 の `IMPS-2320`、BGQA143 の問 8 の a） —— 英語の説明は BGQA143 の問 9 の a による",
        "en": "Whether GRS may remove references to tasks that are missing from the file or that GRS cannot import. Pass removesMissingReferences only after the person answers in the chat."
       }
      }
