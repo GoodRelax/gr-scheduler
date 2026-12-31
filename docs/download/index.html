@@ -302,7 +302,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--line);
   <li><b>Ask Claude what you want.</b> For example:
     <span class="say">Read the schedule open in GRS and list the tasks that are late.</span>
     Changes Claude makes appear on your screen at once. You can undo Claude&rsquo;s changes like your own edits.</li>
-  <li><b>Save as usual</b> with <span class="menu">Save As…</span> <svg class="ic" aria-hidden="true"><use href="#ic-save"/></svg> in the same tab. You can also ask Claude to save, for example <span class="say">Save the schedule as plan.json.</span> Claude then saves into the GoodRelax Scheduler Relay&rsquo;s save folder and tells you where the file is.</li>
+  <li><b>Save as usual</b> with <span class="menu">Save As…</span> <svg class="ic" aria-hidden="true"><use href="#ic-save"/></svg> in the same tab. You can also ask Claude to save, for example <span class="say">Save the schedule as plan.json.</span> Claude then saves into the save folder of GoodRelax Scheduler Relay and tells you where the file is.</li>
 </ol>
 
 <div class="card" id="save-folder">
@@ -419,7 +419,7 @@ Please tell me the address of the page to open.
 - In Claude Code, the tool descriptions may not be loaded at first.
   Search the tools for "readPageUrl" or "GoodRelax_Scheduler_Relay"
   (names look like mcp__GoodRelax_Scheduler_Relay__readPageUrl).
-- Claude (chat) and Claude Code run separate GoodRelax Scheduler Relays, so the two addresses differ.
+- Claude (chat) and Claude Code each run a separate copy of GoodRelax Scheduler Relay, so the two addresses differ.
   All Claude Code conversations share one address; the chat has a different one.
 - If the current conversation has no GoodRelax Scheduler Relay tool at all, the extension has not reached the current conversation.
   Possible reasons: the extension is disabled (Settings › Extensions);
@@ -513,7 +513,7 @@ Please tell me the address of the page to open.
 </div>
 
 <!-- Spec: IMPS-2351 -->
-<div class="note" id="former-extension-ja"><b>前の版の拡張機能「GRS Relay」を使っている人は、</b>先に Claude Desktop の <span class="menu">設定 › 拡張機能</span> で「GRS Relay」をアンインストールしてください。次に、下の手順で「GoodRelax Scheduler Relay」をインストールし、保存先のフォルダ（<span class="menu">Save folder</span>）と、上書きの前に確認するかどうか（<span class="menu">Confirm before overwrite</span>）を選び直してください。</div><!-- CR-952 former name -->
+<div class="note" id="former-extension-ja"><b>前のバージョンの拡張機能「GRS Relay」を使っている人は、</b>先に Claude Desktop の <span class="menu">設定 › 拡張機能</span> で「GRS Relay」をアンインストールしてください。次に、下の手順で「GoodRelax Scheduler Relay」をインストールし、保存先のフォルダ（<span class="menu">Save folder</span>）と、上書きの前に確認するかどうか（<span class="menu">Confirm before overwrite</span>）を選び直してください。</div><!-- CR-952 former name -->
 
 <h3>手順</h3>
 <ol class="steps">

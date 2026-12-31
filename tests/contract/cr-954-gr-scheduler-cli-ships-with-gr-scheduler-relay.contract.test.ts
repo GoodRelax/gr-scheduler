@@ -210,7 +210,7 @@ describe('the plugin of GoodRelax Scheduler Relay and GoodRelax Scheduler Comman
 
 describe('the unabbreviated names of the plugin, the MCP server and the MCP bundle (FR-400)', () => {
   // Spec: IMPS-2350
-  it('SCN-550: the plugin is gr-scheduler, shown as GoodRelax Scheduler, in the marketplace gr-scheduler', () => {
+  it('SCN-560: the plugin is gr-scheduler, shown as GoodRelax Scheduler, in the marketplace gr-scheduler', () => {
     const manifest = JSON.parse(pluginText('.claude-plugin/plugin.json')) as Loose
     const marketplace = JSON.parse(readFileSync(join(root, '.claude-plugin/marketplace.json'), 'utf8')) as Loose
     expect([manifest['name'], manifest['displayName']]).toEqual(['gr-scheduler', 'GoodRelax Scheduler'])
@@ -219,7 +219,7 @@ describe('the unabbreviated names of the plugin, the MCP server and the MCP bund
     expect(skillParts().front['name']).toBe('gr-scheduler-cli')
   })
 
-  it('SCN-550: the MCP server, the MCP bundle and serverInfo are all gr-scheduler-relay, shown as GoodRelax Scheduler Relay', () => {
+  it('SCN-560: the MCP server, the MCP bundle and serverInfo are all gr-scheduler-relay, shown as GoodRelax Scheduler Relay', () => {
     const servers = Object.keys((JSON.parse(pluginText('.mcp.json')) as Loose)['mcpServers'])
     const bundle = plugin.entriesOfZip(readFileSync(join(root, 'dist-relay/gr-scheduler-relay.mcpb')))
     const manifest = JSON.parse(bundle.get('manifest.json').toString('utf8')) as Loose

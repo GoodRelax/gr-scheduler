@@ -1,4 +1,4 @@
-// File: cr-952-the-download-page-leads-on-from-the-former-extension.contract.test: CR-952: SCN-551, the download page tells a user of the extension under its former name how to move to GoodRelax Scheduler Relay.
+// File: cr-952-the-download-page-leads-on-from-the-former-extension.contract.test: CR-952: SCN-561, the download page tells a user of the extension under its former name how to move to GoodRelax Scheduler Relay.
 
 import { join } from 'node:path'
 
@@ -29,14 +29,14 @@ function migrationOf(language: 'en' | 'ja'): string {
 
 // Spec: IMPS-2351, FR-400
 describe('the download page leads on from the extension under its former name', () => {
-  it.each(LANGUAGES)('SCN-551: the $language block says to uninstall the former extension, then to install the new bundle', ({ language, uninstall, install }) => {
+  it.each(LANGUAGES)('SCN-561: the $language block says to uninstall the former extension, then to install the new bundle', ({ language, uninstall, install }) => {
     const text = migrationOf(language)
     expect(text).toContain(uninstall)
     expect(text).toContain(install)
     expect(text.indexOf(uninstall)).toBeLessThan(text.indexOf(install))
   })
 
-  it.each(LANGUAGES)('SCN-551: the $language block says to choose the save folder and the confirmation before an overwrite again', ({ language, again }) => {
+  it.each(LANGUAGES)('SCN-561: the $language block says to choose the save folder and the confirmation before an overwrite again', ({ language, again }) => {
     const text = migrationOf(language)
     const steps = text.slice(text.indexOf('GoodRelax Scheduler Relay'))
     for (const word of ['Save folder', 'Confirm before overwrite', again]) expect(steps).toContain(word)
