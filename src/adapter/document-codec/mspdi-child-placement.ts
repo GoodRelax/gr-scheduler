@@ -153,7 +153,7 @@ const WORK_AND_COST_PARENTS: ReadonlySet<string> = new Set([
   'Project/Assignments/Assignment/Baseline',
 ])
 
-// Spec: IMPS-878, EX-3, EX-35, EX-37, EX-40, EX-42, EX-43, EX-52
+// Spec: IMPS-878, EX-3, EX-19, EX-35, EX-37, EX-40, EX-42, EX-43, EX-52
 /** @purity pure */
 function canCarryChild(path: string, name: string): boolean {
   if (isGrsNoteKey(name) || !isXmlElementName(name)) return false

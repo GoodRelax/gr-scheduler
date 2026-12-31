@@ -9,7 +9,7 @@ Spec: tools/grs-json-converter/spec/grs-json-converter-spec-ja.md (JCR-3, JCR-11
 WHAT IS READ.
 - The spec itself. Table 1 (the versions) and table 4 (the words of the page) are read from it,
   so the spec is the one place they are written; the addresses of table 3 are checked against it.
-- tools/grs-json-converter/mspdi-read-omissions.mjs and task-omissions.mjs: the rules shared by the conversion steps.
+- tools/grs-json-converter/mspdi-read-omissions.mjs and mspdi-omissions.mjs: the rules shared by the conversion steps.
 - tools/grs-json-converter/alpha-to-beta.mjs: the value that recognizes an alpha file
   (ALPHA_SCHEMA_VERSION), and the module itself.
 - tools/grs-json-converter/early-beta-to-semver.mjs: step JCS-2, inlined like the alpha module.
@@ -43,7 +43,7 @@ ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
 SPEC = os.path.join(HERE, 'spec', 'grs-json-converter-spec-ja.md')
 TEMPLATE = os.path.join(HERE, 'converter-page-template.html')
 ALPHA_MODULE = os.path.join(HERE, 'alpha-to-beta.mjs')
-MODULES = [os.path.join(HERE, 'mspdi-read-omissions.mjs'), os.path.join(HERE, 'task-omissions.mjs'),
+MODULES = [os.path.join(HERE, 'mspdi-read-omissions.mjs'), os.path.join(HERE, 'mspdi-omissions.mjs'),
            ALPHA_MODULE, os.path.join(HERE, 'early-beta-to-semver.mjs'),
            os.path.join(HERE, 'semver-1-to-2.mjs'), os.path.join(HERE, 'grs-json-versions.mjs')]
 SCHEMA = os.path.join(ROOT, 'docs', 'spec', '_source', 'grs-document.schema.json')

@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-vgqR/mCPr9rBaTpNGKII6a6tHyljN126KIZtgTDAGgw='; script-src 'sha256-3Fbby3Rr2TA2EdJhQ/SHqXqS3j21syeng+Fa6znflr8='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-vgqR/mCPr9rBaTpNGKII6a6tHyljN126KIZtgTDAGgw='; script-src 'sha256-W4j7Wo89B8L0kS11CA4fEoT3p4k4y4agRCnWXr5Ar3Q='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>GRS JSON Version Converter</title>
 <style>
@@ -266,8 +266,554 @@ footer { margin-top: 40px; }
 const OMITTED_ELEMENTS = [
   {
     "entity": "Task",
-    "elementName": "CalendarUID",
+    "elementPath": "Work",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "WorkVariance",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "FixedCost",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "FixedCostAccrual",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "Cost",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "OvertimeCost",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "OvertimeWork",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "ActualCost",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "ActualOvertimeCost",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "ActualWork",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "ActualOvertimeWork",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "RegularWork",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "RemainingCost",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "RemainingWork",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "RemainingOvertimeCost",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "RemainingOvertimeWork",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "ACWP",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "CV",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "BCWS",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "BCWP",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "ActualWorkProtected",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "ActualOvertimeWorkProtected",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "TimephasedData",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "Baseline/TimephasedData",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "Baseline/Work",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "Baseline/Cost",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "Baseline/BCWS",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "Baseline/BCWP",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "Baseline/FixedCost",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "Work",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "RegularWork",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "OvertimeWork",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "ActualWork",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "RemainingWork",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "ActualOvertimeWork",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "RemainingOvertimeWork",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "StandardRate",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "Cost",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "OvertimeRate",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "OvertimeCost",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "CostPerUse",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "ActualCost",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "ActualOvertimeCost",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "RemainingCost",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "RemainingOvertimeCost",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "WorkVariance",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "CostVariance",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "SV",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "CV",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "ACWP",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "BCWS",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "BCWP",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "ActualWorkProtected",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "ActualOvertimeWorkProtected",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "Rates",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "TimephasedData",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "Baseline/Work",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "Baseline/Cost",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "Baseline/BCWS",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "Baseline/BCWP",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "ActualCost",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "ActualOvertimeCost",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "ActualOvertimeWork",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "ActualWork",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "ACWP",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "Cost",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "CostVariance",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "CV",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "WorkVariance",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "OvertimeCost",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "OvertimeWork",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "RegularWork",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "RemainingCost",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "RemainingOvertimeCost",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "RemainingOvertimeWork",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "RemainingWork",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "SV",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "VAC",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "Work",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "BCWS",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "BCWP",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "ActualWorkProtected",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "ActualOvertimeWorkProtected",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "BudgetCost",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "BudgetWork",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "TimephasedData",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "Baseline/TimephasedData",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "Baseline/Work",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "Baseline/Cost",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "Baseline/BCWS",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "Baseline/BCWP",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "Duration",
+    "rowScope": "heldRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "RemainingDuration",
+    "rowScope": "heldRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "PercentWorkComplete",
+    "rowScope": "heldRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "PhysicalPercentComplete",
+    "rowScope": "heldRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "CalendarUID",
+    "rowScope": "heldRow",
     "formerColumn": "calendarUid"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "IgnoreResourceCalendar",
+    "rowScope": "heldRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "Units",
+    "rowScope": "heldRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "Start",
+    "rowScope": "heldRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "Finish",
+    "rowScope": "heldRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "ActualStart",
+    "rowScope": "heldRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "ActualFinish",
+    "rowScope": "heldRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "Stop",
+    "rowScope": "heldRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "Resume",
+    "rowScope": "heldRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "PercentWorkComplete",
+    "rowScope": "heldRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "ExtendedAttribute",
+    "rowScope": "costFieldOnly"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "ExtendedAttribute",
+    "rowScope": "costFieldOnly"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "ExtendedAttribute",
+    "rowScope": "costFieldOnly"
+  },
+  {
+    "entity": "Project",
+    "elementPath": "ExtendedAttributes/ExtendedAttribute/ValueList",
+    "rowScope": "costFieldOnly"
+  },
+  {
+    "entity": "Project",
+    "elementPath": "FinishDate",
+    "rowScope": "heldRow"
   }
 ]
 const RETIRED_NOTE_KEYS = [
@@ -279,38 +825,268 @@ const RETIRED_NOTE_KEYS = [
 
 return { OMITTED_ELEMENTS: OMITTED_ELEMENTS, RETIRED_NOTE_KEYS: RETIRED_NOTE_KEYS };
 })();
-var module_task_omissions = (function () {
+var module_mspdi_omissions = (function () {
 "use strict";
+// File: MSPDI omissions: Applies the shared omission rules to legacy GRS JSON.
 var OMITTED_ELEMENTS = module_mspdi_read_omissions.OMITTED_ELEMENTS;
 var RETIRED_NOTE_KEYS = module_mspdi_read_omissions.RETIRED_NOTE_KEYS;
 
-const omittedTaskElements = OMITTED_ELEMENTS.filter(({ entity }) => entity === 'Task')
+/** @typedef {Record<string, unknown>} Fields */
 
-const OMITTED_TASK_COLUMNS = Object.freeze(omittedTaskElements
-  .map((omission) => 'formerColumn' in omission ? omission.formerColumn : undefined)
-  .filter((column) => typeof column === 'string'))
-
-const OMITTED_TASK_PASSTHROUGH_KEYS = Object.freeze([
-  ...omittedTaskElements.map(({ elementName }) => elementName),
-  ...RETIRED_NOTE_KEYS.filter(({ entity }) => entity === 'Task').map(({ key }) => key),
+const COST_FIELD_KIND = 0
+// Why: the MSPDI reader keeps an element that the drop empties, as the text of an empty element.
+const EMPTY_ELEMENT = ''
+const ROW_LISTS = /** @type {const} */ ([
+  ['Task', 'tasks', 'passthroughTasks'],
+  ['Resource', 'resources', 'passthroughResources'],
+  ['Assignment', 'assignments', 'passthroughAssignments'],
 ])
 
-/** @param {Record<string, unknown>} fields @param {readonly string[]} candidateKeys @purity pure */
+/** @param {string} entity */
+ /** @purity pure */
+function omissionsFor(entity) {
+  return Object.freeze(OMITTED_ELEMENTS.filter((rule) => rule.entity === entity).map((rule) => Object.freeze({
+    ...rule,
+    path: Object.freeze(rule.elementPath.split('/')),
+  })))
+}
+
+const omissionsByEntity = Object.freeze({
+  Project: omissionsFor('Project'),
+  Task: omissionsFor('Task'),
+  Resource: omissionsFor('Resource'),
+  Assignment: omissionsFor('Assignment'),
+})
+
+const OMITTED_TASK_COLUMNS = Object.freeze(omissionsByEntity.Task
+  .map((rule) => 'formerColumn' in rule ? rule.formerColumn : undefined)
+  .filter((column) => typeof column === 'string'))
+
+const retiredTaskKeys = Object.freeze(RETIRED_NOTE_KEYS.filter(({ entity }) => entity === 'Task').map(({ key }) => key))
+const projectCostRule = omissionsByEntity.Project.find(({ rowScope }) => rowScope === 'costFieldOnly')
+
+/** @param {string} name */
+/** @purity pure */
+function isWholeTaskPassthroughKeyOmitted(name) {
+  return retiredTaskKeys.includes(name) || omissionsByEntity.Task.some(({ elementPath, rowScope }) =>
+    elementPath === name && (rowScope === 'everyRow' || rowScope === 'heldRow'))
+}
+
+/** @param {Fields} fields @param {readonly string[]} candidateKeys */
+/** @purity pure */
 function fieldOmissionOf(fields, candidateKeys) {
   const omittedKeys = candidateKeys.filter((key) => Object.hasOwn(fields, key))
   if (omittedKeys.length === 0) return { keptFields: fields, omittedKeys }
-
   const keptFields = { ...fields }
   for (const key of omittedKeys) delete keptFields[key]
   return { keptFields, omittedKeys }
 }
 
-/** @param {string} taskFieldPath @purity pure */
+/** @param {string} taskFieldPath */
+/** @purity pure */
 function taskOmissionNoteOf(taskFieldPath) {
   return `DATA LOSS: The converter dropped Task.${taskFieldPath}`
 }
 
-return { OMITTED_TASK_COLUMNS: OMITTED_TASK_COLUMNS, OMITTED_TASK_PASSTHROUGH_KEYS: OMITTED_TASK_PASSTHROUGH_KEYS, fieldOmissionOf: fieldOmissionOf, taskOmissionNoteOf: taskOmissionNoteOf };
+/** @param {unknown} value @returns {value is Fields} */
+/** @purity pure */
+function isFields(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+}
+
+/** @param {unknown} value */
+/** @purity pure */
+function itemsOf(value) {
+  return Array.isArray(value) ? value : [value]
+}
+
+/** @param {unknown} value */
+/** @purity pure */
+function integerOf(value) {
+  if (typeof value !== 'string' || !/^[+-]?\d+$/.test(value.trim())) return undefined
+  const integer = Number(value)
+  return Number.isSafeInteger(integer) ? integer : undefined
+}
+
+/** @param {unknown} value */
+/** @purity pure */
+function isCostDefinition(value) {
+  return isFields(value) && integerOf(itemsOf(value.CFType)[0]) === COST_FIELD_KIND
+}
+
+/** @param {unknown} value @param {readonly string[]} path @returns {unknown[]} */
+/** @purity pure */
+function valuesAt(value, path) {
+  const [name, ...rest] = path
+  if (name === undefined) return itemsOf(value)
+  return itemsOf(value).flatMap((item) => isFields(item) ? valuesAt(item[name], rest) : [])
+}
+
+/** @param {unknown} value @param {readonly string[]} path @param {(value: unknown, parent: Fields) => unknown} keptValueOf @returns {unknown} */
+/** @purity pure */
+function withElementOmitted(value, path, keptValueOf) {
+  if (Array.isArray(value)) {
+    const kept = value.map((item) => withElementOmitted(item, path, keptValueOf) ?? EMPTY_ELEMENT)
+    return kept.every((item, index) => item === value[index]) ? value : kept
+  }
+
+  const [name, ...descendants] = path
+  if (name === undefined || !isFields(value) || !Object.hasOwn(value, name)) return value
+  const child = value[name]
+  const kept = descendants.length === 0
+    ? keptValueOf(child, value)
+    : withElementOmitted(child, descendants, keptValueOf) ?? EMPTY_ELEMENT
+  if (kept === child) return value
+  const remaining = { ...value }
+  if (kept === undefined) delete remaining[name]
+  else remaining[name] = kept
+  return Object.keys(remaining).length === 0 ? undefined : remaining
+}
+
+/**
+ * @param {unknown} passthrough
+ * @param {keyof typeof omissionsByEntity} entity
+ * @param {boolean} isHeldRow
+ * @param {ReadonlySet<unknown>} costFieldIds
+ */
+/** @purity pure */
+function passthroughWithOmissions(passthrough, entity, isHeldRow, costFieldIds) {
+  let kept = passthrough
+  for (const { path, rowScope } of omissionsByEntity[entity]) {
+    if (rowScope === 'everyRow' || (rowScope === 'heldRow' && isHeldRow)) {
+      kept = withElementOmitted(kept, path, () => undefined)
+    }
+    if (rowScope === 'costFieldOnly') {
+      kept = withElementOmitted(kept, path, (value, parent) => {
+        if (entity === 'Project') return isCostDefinition(parent) ? undefined : value
+        const entries = itemsOf(value)
+        const retained = entries.filter((entry) => !isFields(entry) || !costFieldIds.has(itemsOf(entry.FieldID)[0]))
+        if (retained.length === entries.length) return value
+        return retained.length === 0 ? undefined : retained
+      })
+    }
+  }
+  if (entity === 'Task' && isHeldRow) {
+    for (const key of retiredTaskKeys) kept = withElementOmitted(kept, [key], () => undefined)
+  }
+  return kept
+}
+
+/** @param {Fields} row @param {unknown} passthrough */
+/** @purity pure */
+function rowWithPassthrough(row, passthrough) {
+  const grs = isFields(row.grs) ? row.grs : {}
+  if (passthrough === grs.passthrough) return row
+  const keptGrs = { ...grs }
+  if (passthrough === undefined) delete keptGrs.passthrough
+  else keptGrs.passthrough = passthrough
+  const kept = { ...row }
+  if (Object.keys(keptGrs).length === 0) delete kept.grs
+  else kept.grs = keptGrs
+  return kept
+}
+
+// Spec: EX-19, GK-1
+/** @param {unknown} passthrough */
+/** @purity pure */
+function passthroughWithNamespaceNote(passthrough) {
+  if (!isFields(passthrough) || !Object.hasOwn(passthrough, 'xmlns')) return passthrough
+  const { xmlns, ...kept } = passthrough
+  return Object.hasOwn(kept, '#xmlns') ? kept : { ...kept, '#xmlns': xmlns }
+}
+
+/** @param {Fields} schedule */
+/** @purity pure */
+function assignmentsExcludedFromAsImportedExport(schedule) {
+  const resourceUids = new Set(itemsOf(schedule.resources).filter(isFields).map((row) => row.uid))
+  const namedCarriedResourceUids = new Set()
+  for (const row of itemsOf(schedule.passthroughResources).filter(isFields)) {
+    const element = row.mspdiElement
+    if (!isFields(element) || typeof element.Name !== 'string') continue
+    const uid = integerOf(element.UID)
+    if (uid !== undefined) namedCarriedResourceUids.add(uid)
+  }
+
+  const parentTaskUids = new Set(itemsOf(schedule.tasks).filter(isFields).map((row) => row.parentTaskUid))
+  const firstAssignmentsByTask = new Map()
+  const excluded = new Set()
+  for (const row of itemsOf(schedule.assignments).filter(isFields)) {
+    const { taskUid, resourceUid } = row
+    if (taskUid === undefined) continue
+    if (resourceUids.has(resourceUid)) {
+      excluded.add(row)
+      continue
+    }
+    if (!namedCarriedResourceUids.has(resourceUid) || parentTaskUids.has(taskUid)) continue
+    const assignedResourceUids = firstAssignmentsByTask.get(taskUid) ?? new Set()
+    if (!assignedResourceUids.has(resourceUid)) excluded.add(row)
+    assignedResourceUids.add(resourceUid)
+    firstAssignmentsByTask.set(taskUid, assignedResourceUids)
+  }
+  return excluded
+}
+
+/** @param {string} entity @param {number} count */
+/** @purity pure */
+function passthroughOmissionNoteOf(entity, count) {
+  return `DATA LOSS: The converter dropped ${entity} MSPDI passthrough values (${count} ${count === 1 ? 'row' : 'rows'})`
+}
+
+// Spec: JCR-32, IMPS-878
+/** @param {Fields} schedule */
+/** @purity pure */
+function scheduleWithMspdiOmissions(schedule) {
+  const kept = { ...schedule }
+  const notes = []
+  if (isFields(schedule.project)) {
+    const project = schedule.project
+    const passthrough = isFields(project.grs) ? project.grs.passthrough : undefined
+    const omitted = passthroughWithOmissions(passthrough, 'Project', true, new Set())
+    kept.project = rowWithPassthrough(project, passthroughWithNamespaceNote(omitted))
+    if (omitted !== passthrough) notes.push(passthroughOmissionNoteOf('Project', 1))
+  }
+
+  const projectGrs = isFields(schedule.project) ? schedule.project.grs : undefined
+  const projectPassthrough = isFields(projectGrs) ? projectGrs.passthrough : undefined
+  const costFieldIds = new Set(projectCostRule === undefined ? [] :
+    valuesAt(projectPassthrough, projectCostRule.path.slice(0, -1))
+      .filter(isFields)
+      .filter(isCostDefinition)
+      .map((definition) => itemsOf(definition.FieldID)[0])
+      .filter((id) => typeof id === 'string' && id.trim().length > 0))
+
+  const excludedAssignments = assignmentsExcludedFromAsImportedExport(schedule)
+  for (const [entity, heldListKey, carriedListKey] of ROW_LISTS) {
+    let count = 0
+    for (const listKey of [heldListKey, carriedListKey]) {
+      const rows = schedule[listKey]
+      if (!Array.isArray(rows)) continue
+      const isCarriedList = listKey === carriedListKey
+      const retainedRows = []
+      for (const row of rows) {
+        if (!isFields(row)) {
+          retainedRows.push(row)
+          continue
+        }
+        const passthrough = isCarriedList ? row.mspdiElement : isFields(row.grs) ? row.grs.passthrough : undefined
+        const isHeldRow = !isCarriedList && (entity !== 'Assignment' || excludedAssignments.has(row))
+        const retained = passthroughWithOmissions(passthrough, entity, isHeldRow, costFieldIds)
+        if (retained === passthrough) retainedRows.push(row)
+        else {
+          count += 1
+          if (!isCarriedList) retainedRows.push(rowWithPassthrough(row, retained))
+          else if (retained !== undefined) retainedRows.push({ ...row, mspdiElement: retained })
+        }
+      }
+      if (rows.length > 0 && retainedRows.length === 0) delete kept[listKey]
+      else kept[listKey] = retainedRows
+    }
+    if (count > 0) notes.push(passthroughOmissionNoteOf(entity, count))
+  }
+  return { schedule: kept, notes }
+}
+
+return { OMITTED_TASK_COLUMNS: OMITTED_TASK_COLUMNS, isWholeTaskPassthroughKeyOmitted: isWholeTaskPassthroughKeyOmitted, fieldOmissionOf: fieldOmissionOf, taskOmissionNoteOf: taskOmissionNoteOf, scheduleWithMspdiOmissions: scheduleWithMspdiOmissions };
 })();
 var module_alpha_to_beta = (function () {
 "use strict";
@@ -320,10 +1096,11 @@ var module_alpha_to_beta = (function () {
 // (CR-851 section 4.1, rulings JDG-3306 and JDG-3307).
 //
 // Pure: no DOM, no I/O, no clock, no randomness. The same input gives the same output.
-var OMITTED_TASK_COLUMNS = module_task_omissions.OMITTED_TASK_COLUMNS;
-var OMITTED_TASK_PASSTHROUGH_KEYS = module_task_omissions.OMITTED_TASK_PASSTHROUGH_KEYS;
-var fieldOmissionOf = module_task_omissions.fieldOmissionOf;
-var taskOmissionNoteOf = module_task_omissions.taskOmissionNoteOf;
+var OMITTED_TASK_COLUMNS = module_mspdi_omissions.OMITTED_TASK_COLUMNS;
+var fieldOmissionOf = module_mspdi_omissions.fieldOmissionOf;
+var isWholeTaskPassthroughKeyOmitted = module_mspdi_omissions.isWholeTaskPassthroughKeyOmitted;
+var scheduleWithMspdiOmissions = module_mspdi_omissions.scheduleWithMspdiOmissions;
+var taskOmissionNoteOf = module_mspdi_omissions.taskOmissionNoteOf;
 
 /** The only alpha shape this converter reads (both alpha releases share it). */
 const ALPHA_SCHEMA_VERSION = '2026-10-19T00:35:37Z'
@@ -878,8 +1655,10 @@ function mspdiValueOf(element) {
 /**
  * Adds alpha CarryElements to an MspdiValue object, grouped by name (R9).
  * @param {Obj} out @param {Obj[]} elements @param {Notes} [notes] @param {string} [where]
+ * @param {(name: string) => boolean} [isOmitted]
  */
-function addElements(out, elements, notes, where) {
+/** @purity non-pure */
+function addElements(out, elements, notes, where, isOmitted) {
   /** @type {Map<string, Obj[]>} */
   const byName = new Map()
   const ordered = [...elements].sort((a, b) => (a.ordinal ?? 0) - (b.ordinal ?? 0))
@@ -890,7 +1669,7 @@ function addElements(out, elements, notes, where) {
   }
   for (const [name, values] of byName) {
     const many = REPEATABLE.has(name) || values.length > 1
-    if (Object.hasOwn(out, name)) joinValues(out, name, values, notes, where)
+    if (Object.hasOwn(out, name)) joinValues(out, name, values, isOmitted?.(name) ? undefined : notes, where)
     else out[name] = many ? values : values[0]
   }
 }
@@ -915,16 +1694,18 @@ function joinValues(out, name, values, notes, where) {
  * @param {Notes} notes @param {string} where
  * @param {Obj} [extra] MSPDI values the converter adds (out-of-range references)
  * @param {string[]} [lifted] carry keys that the beta entity holds as its own keys
+ * @param {(name: string) => boolean} [isOmitted]
  * @returns {Obj | undefined}
  */
-function passthroughOf(alpha, notes, where, extra, lifted = []) {
+/** @purity non-pure */
+function passthroughOf(alpha, notes, where, extra, lifted = [], isOmitted) {
   /** @type {Obj} */
   const out = {}
   for (const [key, value] of Object.entries(isObject(alpha.carry) ? alpha.carry : {})) {
     if (!lifted.includes(key)) out[key] = String(value)
   }
   for (const [key, value] of Object.entries(extra ?? {})) out[key] = value
-  addElements(out, arrayOf(alpha.carryElements), notes, where)
+  addElements(out, arrayOf(alpha.carryElements), notes, where, isOmitted)
   return Object.keys(out).length > 0 ? out : undefined
 }
 
@@ -990,30 +1771,14 @@ function passthroughList(written, carried, precedingKey) {
 // The document.
 // ---------------------------------------------------------------------------
 
-/** @param {Obj} task @param {Notes} notes @purity non-pure */
-function taskWithoutOmissions(task, notes) {
+/** @param {Obj} task @param {Notes} notes */
+/** @purity non-pure */
+function recordAndDropFormerTaskColumns(task, notes) {
   const columns = fieldOmissionOf(task, OMITTED_TASK_COLUMNS)
-  const carry = isObject(task.carry) ? task.carry : {}
-  const carriedFields = fieldOmissionOf(carry, OMITTED_TASK_PASSTHROUGH_KEYS)
-  const carriedElements = arrayOf(task.carryElements)
-  const keptElements = []
-  const omittedPassthroughKeys = new Set(carriedFields.omittedKeys.filter(
-    (key) => carry[key] !== null && carry[key] !== undefined,
-  ))
-
-  for (const element of carriedElements) {
-    if (OMITTED_TASK_PASSTHROUGH_KEYS.includes(element?.name)) omittedPassthroughKeys.add(element.name)
-    else keptElements.push(element)
-  }
-
-  const uid = uidName(task.uid)
   for (const column of columns.omittedKeys) {
-    if (task[column] !== null && task[column] !== undefined) notes.add(taskOmissionNoteOf(column), uid)
+    if (task[column] !== null && task[column] !== undefined) notes.add(taskOmissionNoteOf(column), uidName(task.uid))
   }
-  for (const key of omittedPassthroughKeys) notes.add(taskOmissionNoteOf(`grs.passthrough.${key}`), uid)
-
-  if (carriedFields.omittedKeys.length === 0 && keptElements.length === carriedElements.length) return columns.keptFields
-  return { ...columns.keptFields, carry: carriedFields.keptFields, carryElements: keptElements }
+  return columns.keptFields
 }
 
 /** @param {unknown} alpha @param {string} betaSchemaVersionUtc @param {Notes} notes @returns {Obj} @purity non-pure */
@@ -1021,11 +1786,13 @@ function convertDocument(alpha, betaSchemaVersionUtc, notes) {
   const checked = checkedAlphaDocument(alpha)
   const sessionIdOf = importSessionIdDeriver(checked)
   const tasks = checked.schedule.tasks.map(
-    (/** @type {unknown} */ task) => isObject(task) ? taskWithoutOmissions(task, notes) : task,
+    /** @purity non-pure */ (/** @type {unknown} */ task) => isObject(task) ? recordAndDropFormerTaskColumns(task, notes) : task,
   )
   const read = withAlphaFaultsMended(withUidsInRange({ ...checked, schedule: { ...checked.schedule, tasks } }, notes), notes)
   const groups = convertTaskGroups(read.schedule, read.documentSettings, notes)
-  const scheduleData = convertScheduleData(read.schedule, groups, sessionIdOf, notes)
+  const omissions = scheduleWithMspdiOmissions(convertScheduleData(read.schedule, groups, sessionIdOf, notes))
+  for (const note of omissions.notes) notes.add(note)
+  const scheduleData = omissions.schedule
   const beta = /** @type {Obj} */ ({})
   beta.$schema = SCHEMA_ADDRESS
   beta.schemaVersionUtc = betaSchemaVersionUtc
@@ -2157,7 +2924,7 @@ function convertTask(task, joined, notes) {
   const lifted = isRunning
     ? ['Hyperlink', 'HyperlinkAddress']
     : [hyperlink === undefined ? '' : 'Hyperlink', hyperlinkAddress === undefined ? '' : 'HyperlinkAddress']
-  const passthrough = passthroughOf(task, notes, where, undefined, lifted) ?? {}
+  const passthrough = passthroughOf(task, notes, where, undefined, lifted, isWholeTaskPassthroughKeyOmitted) ?? {}
   if (carriedLinks.length > 0) joinValues(passthrough, 'PredecessorLink', carriedLinks, notes, where)
   put(grs, 'passthrough', passthrough)
   out.grs = grs
@@ -2812,10 +3579,10 @@ var module_semver_1_to_2 = (function () {
 //
 // Spec: IMPS-2121, IMPS-2290, IMPS-2291, IMPS-2292
 
-var OMITTED_TASK_COLUMNS = module_task_omissions.OMITTED_TASK_COLUMNS;
-var OMITTED_TASK_PASSTHROUGH_KEYS = module_task_omissions.OMITTED_TASK_PASSTHROUGH_KEYS;
-var fieldOmissionOf = module_task_omissions.fieldOmissionOf;
-var taskOmissionNoteOf = module_task_omissions.taskOmissionNoteOf;
+var OMITTED_TASK_COLUMNS = module_mspdi_omissions.OMITTED_TASK_COLUMNS;
+var fieldOmissionOf = module_mspdi_omissions.fieldOmissionOf;
+var scheduleWithMspdiOmissions = module_mspdi_omissions.scheduleWithMspdiOmissions;
+var taskOmissionNoteOf = module_mspdi_omissions.taskOmissionNoteOf;
 
 /** The root key of the semver versions (JCV-3, JCV-4). */
 const VERSION_KEY = 'grsJsonVersion'
@@ -3414,22 +4181,13 @@ function addTaskOmissionUid(uidsByNote, taskFieldPath, uid) {
   uidsByNote.set(note, uids)
 }
 
-/** @param {Record<string, unknown>} task @param {Map<string, string[]>} uidsByNote @purity non-pure */
-function taskWithoutOmissions(task, uidsByNote) {
+/** @param {Record<string, unknown>} task @param {Map<string, string[]>} uidsByNote */
+/** @purity non-pure */
+function recordAndDropFormerTaskColumns(task, uidsByNote) {
   const columns = fieldOmissionOf(task, OMITTED_TASK_COLUMNS)
   const uid = Number.isInteger(task['uid']) ? String(task['uid']) : 'without an integer uid'
   for (const column of columns.omittedKeys) addTaskOmissionUid(uidsByNote, column, uid)
-
-  const grs = task['grs']
-  if (!isFields(grs) || !isFields(grs['passthrough'])) return columns.keptFields
-  const passthrough = fieldOmissionOf(grs['passthrough'], OMITTED_TASK_PASSTHROUGH_KEYS)
-  if (passthrough.omittedKeys.length === 0) return columns.keptFields
-  for (const key of passthrough.omittedKeys) addTaskOmissionUid(uidsByNote, `grs.passthrough.${key}`, uid)
-
-  const keptGrs = { ...grs }
-  if (Object.keys(passthrough.keptFields).length === 0) delete keptGrs['passthrough']
-  else keptGrs['passthrough'] = passthrough.keptFields
-  return { ...columns.keptFields, grs: keptGrs }
+  return columns.keptFields
 }
 
 /**
@@ -3589,7 +4347,7 @@ function convertSemver1ToSemver2(document, grsJsonVersion, textColumns = []) {
   const omissionUidsByNote = new Map()
   const tasksConverted = changedAt(withPercentNamesRenamed(document), ['scheduleData', 'tasks'], (tasks) =>
     Array.isArray(tasks) ? tasks.map((task) => (
-      isFields(task) ? convertedTask(taskWithoutOmissions(task, omissionUidsByNote), calendar(), noted) : task
+      isFields(task) ? convertedTask(recordAndDropFormerTaskColumns(task, omissionUidsByNote), calendar(), noted) : task
     )) : tasks)
   const baselinesConverted = changedAt(tasksConverted, ['scheduleData', 'baselineTasks'], (rows) =>
     Array.isArray(rows) ? rows.map((row) => (isFields(row) ? convertedBaselineTask(row, calendar(), noted) : row)) : rows)
@@ -3610,12 +4368,22 @@ function convertSemver1ToSemver2(document, grsJsonVersion, textColumns = []) {
   const textNotes = []
   const textsWithin = textColumns.reduce(
     (held, column) => withTextsWithin(held, column.place.split('/').slice(1), '', column, textNotes), framesNamed)
-  const doc = /** @type {Record<string, unknown>} */ (changedAt(textsWithin, [VERSION_KEY], () => grsJsonVersion))
+  const converted = /** @type {Record<string, unknown>} */ (changedAt(textsWithin, [VERSION_KEY], () => grsJsonVersion))
+  const schedule = converted['scheduleData']
+  const omissions = isFields(schedule) ? scheduleWithMspdiOmissions(schedule) : undefined
+  const doc = omissions === undefined ? converted : { ...converted, scheduleData: omissions.schedule }
   const progressNotes = /** @type {(keyof typeof PROGRESS_NOTES)[]} */ (Object.keys(PROGRESS_NOTES)).flatMap((kind) => noteOf(PROGRESS_NOTES[kind], noted[kind]))
   // Why: a task and its BaselineTask share one uid, which the note names once.
   const finishTimeNotes = noteOf(FINISH_TIME_NOTE, [...new Set(noted.finishTimeWritten)])
-  const omissionNotes = [...omissionUidsByNote].flatMap(([note, uids]) => noteOf(note, uids))
-  return { ok: true, doc, notes: [...noteOf(CUT_NOTE, noted.cut), ...textNotes, ...progressNotes, ...finishTimeNotes, ...statusDateNotes, ...omissionNotes] }
+  const columnNotes = [...omissionUidsByNote].flatMap(([note, uids]) => noteOf(note, uids))
+  return {
+    ok: true,
+    doc,
+    notes: [
+      ...noteOf(CUT_NOTE, noted.cut), ...textNotes, ...progressNotes, ...finishTimeNotes,
+      ...statusDateNotes, ...columnNotes, ...(omissions?.notes ?? []),
+    ],
+  }
 }
 
 return { convertSemver1ToSemver2: convertSemver1ToSemver2 };

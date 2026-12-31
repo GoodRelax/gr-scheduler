@@ -24,6 +24,8 @@ const SUMMARY_UID = 0
 const DESIGN_UID = 3
 const TESTING_UID = 4
 const RESOURCE_UID = 5
+const EMPTY_TASK_UID = 6
+const EMPTY_TASK_CALENDAR_UID = 7
 const DESIGN_NAME = 'Design'
 const TESTING_NAME = 'Testing'
 const RESOURCE_CALENDAR_NAME = 'Resource calendar'
@@ -60,6 +62,7 @@ function mspdiWithDesignCalendar(designCalendarUid = RESOURCE_CALENDAR_UID): str
     <Task><UID>${SUMMARY_UID}</UID><ID>0</ID><Name>Project summary</Name><OutlineNumber>0</OutlineNumber><OutlineLevel>0</OutlineLevel><Summary>1</Summary><CalendarUID>${RESOURCE_CALENDAR_UID}</CalendarUID></Task>
     ${taskXml(DESIGN_UID, DESIGN_NAME, designCalendarUid, 1)}
     ${taskXml(TESTING_UID, TESTING_NAME, NO_CALENDAR_UID, 2)}
+    <Task><UID>${EMPTY_TASK_UID}</UID><IsNull>1</IsNull><CalendarUID>${EMPTY_TASK_CALENDAR_UID}</CalendarUID></Task>
   </Tasks>
   <Resources><Resource><UID>${RESOURCE_UID}</UID><ID>1</ID><Name>Analyst</Name><Type>1</Type><CalendarUID>${RESOURCE_CALENDAR_UID}</CalendarUID></Resource></Resources>
 </Project>`
@@ -83,6 +86,7 @@ function writtenProjectOf(document: Document): XmlNode {
   return parseXml(mspdiFromDocument(document, TASK_FINISH).text)
 }
 
+// Spec: IMPS-878
 it.each([
   { scenario: 'SCN-665', uid: DESIGN_UID, name: DESIGN_NAME, calendarUid: RESOURCE_CALENDAR_UID },
   { scenario: 'SCN-666', uid: TESTING_UID, name: TESTING_NAME, calendarUid: NO_CALENDAR_UID },
@@ -96,25 +100,32 @@ it.each([
   expect(taskJson).not.toContain('"CalendarUID"')
 })
 
-it('IMPS-878 / DF-3 preserves the carried UID 0 row and its CalendarUID', () => {
+// Spec: IMPS-878, DF-3
+it.each([
+  { name: 'project summary', uid: SUMMARY_UID, calendarUid: RESOURCE_CALENDAR_UID },
+  { name: 'IsNull task', uid: EMPTY_TASK_UID, calendarUid: EMPTY_TASK_CALENDAR_UID },
+])('carries the $name with its own CalendarUID in GRS JSON and MSPDI', ({ uid, calendarUid }) => {
   const source = mspdiWithDesignCalendar()
   const document = importedDocument(source, EMPTY_DOCUMENT)
-  const summaryUid = String(SUMMARY_UID)
-  expect(document.scheduleData.tasks?.map((task) => task.uid)).not.toContain(SUMMARY_UID)
-  expect(document.scheduleData.passthroughTasks).toEqual([
-    expect.objectContaining({
-      mspdiElement: expect.objectContaining({ UID: summaryUid, CalendarUID: String(RESOURCE_CALENDAR_UID) }),
-    }),
-  ])
+  const written = JSON.parse(jsonFromDocument(document)) as Pick<Document, 'scheduleData'>
+  const uidText = String(uid)
+  expect(written.scheduleData.tasks?.map((task) => task.uid)).not.toContain(uid)
+  expect(written.scheduleData.passthroughTasks).toHaveLength(2)
+  const carried = written.scheduleData.passthroughTasks?.filter((row) => row.mspdiElement['UID'] === uidText)
+  expect(carried).toEqual([expect.objectContaining({
+    mspdiElement: expect.objectContaining({ UID: uidText, CalendarUID: String(calendarUid) }),
+  })])
 
-  const originalSummary = taskRowsOf(parseXml(source)).find((row) => textAt(row, 'UID') === summaryUid)
-  const writtenSummary = taskRowsOf(writtenProjectOf(document)).find((row) => textAt(row, 'UID') === summaryUid)
-  if (originalSummary === undefined || writtenSummary === undefined) throw new Error('The project summary row is missing')
-  expect(writtenSummary.children.map(({ name, text }) => [name, text])).toEqual(
-    originalSummary.children.map(({ name, text }) => [name, text]),
+  const original = taskRowsOf(parseXml(source)).find((row) => textAt(row, 'UID') === uidText)
+  const exported = taskRowsOf(writtenProjectOf(document)).filter((row) => textAt(row, 'UID') === uidText)
+  expect(exported).toHaveLength(1)
+  expect(original).toBeDefined()
+  expect(exported[0]?.children.map(({ name, text }) => [name, text])).toEqual(
+    original?.children.map(({ name, text }) => [name, text]),
   )
 })
 
+// Spec: AT-18, AT-89
 it('AT-18 / AT-89 reads, stores, and writes Project and Resource CalendarUID values', () => {
   const document = importedDocument(mspdiWithDesignCalendar(), EMPTY_DOCUMENT)
   const written = JSON.parse(jsonFromDocument(document)) as Pick<Document, 'scheduleData'>
@@ -129,11 +140,13 @@ it('AT-18 / AT-89 reads, stores, and writes Project and Resource CalendarUID val
   expect(childrenNamed(resource, 'CalendarUID').map((child) => child.text)).toEqual([String(RESOURCE_CALENDAR_UID)])
 })
 
+// Spec: EX-48
 it('SCN-667 writes the project CalendarUID once in schema order for each document task', () => {
   const project = writtenProjectOf(importedDocument(mspdiWithDesignCalendar(), EMPTY_DOCUMENT))
   const projectCalendarUid = textAt(project, 'CalendarUID')
   expect(projectCalendarUid).toBe(String(PROJECT_CALENDAR_UID))
-  const writtenTasks = taskRowsOf(project).filter((row) => textAt(row, 'UID') !== String(SUMMARY_UID))
+  const carriedUids = [String(SUMMARY_UID), String(EMPTY_TASK_UID)]
+  const writtenTasks = taskRowsOf(project).filter((row) => !carriedUids.includes(textAt(row, 'UID') ?? ''))
   expect(writtenTasks.map((row) => textAt(row, 'UID'))).toEqual([String(DESIGN_UID), String(TESTING_UID)])
 
   const orderedNames = ['ConstraintType', 'CalendarUID', 'ConstraintDate']
@@ -143,6 +156,7 @@ it('SCN-667 writes the project CalendarUID once in schema order for each documen
   }
 })
 
+// Spec: MG-5, IMPS-878
 it('MG-5 / IMPS-878 merges without a dropped task calendar reference and renumbers the resource calendar', () => {
   const incoming = importedDocument(mspdiWithDesignCalendar(MISSING_CALENDAR_UID), EMPTY_DOCUMENT)
   const resourceCalendar = incoming.scheduleData.calendars?.find((calendar) => calendar.uid === RESOURCE_CALENDAR_UID)
@@ -185,10 +199,11 @@ it('MG-5 / IMPS-878 merges without a dropped task calendar reference and renumbe
 const DESIGN_PLAN = { uid: DESIGN_UID, name: DESIGN_NAME, start: TASK_START, finish: TASK_FINISH } as const
 const RETIRED_PASSTHROUGH = { CalendarUID: String(RESOURCE_CALENDAR_UID), '#StopCountedFrom': 'PT4H0M0S' } as const
 const FUTURE_NOTE = { '#FutureNote': 'keep' } as const
-const OMISSION_NOTE_PREFIX = 'DATA LOSS: The converter dropped Task.'
-const TASK_OMISSION_NOTES = ['calendarUid', 'grs.passthrough.CalendarUID', 'grs.passthrough.#StopCountedFrom']
-  .map((path) => `${OMISSION_NOTE_PREFIX}${path} (${DESIGN_UID})`)
-  .sort()
+const OMISSION_NOTE_PREFIX = 'DATA LOSS: The converter dropped Task'
+const TASK_OMISSION_NOTES = [
+  `${OMISSION_NOTE_PREFIX}.calendarUid (${DESIGN_UID})`,
+  `${OMISSION_NOTE_PREFIX} MSPDI passthrough values (1 row)`,
+].sort()
 
 /** @purity non-pure */
 function expectConvertedDesign(document: Record<string, unknown>): void {
@@ -200,25 +215,38 @@ function expectConvertedDesign(document: Record<string, unknown>): void {
   expect(task).toHaveProperty('grs.passthrough', FUTURE_NOTE)
 }
 
-it('SCN-668 / SCN-669 reports each 1.x task omission and keeps #FutureNote', () => {
+// Spec: FR-073, JCR-32
+it('SCN-668 drops the retired 1.x task values and reports the column and affected passthrough row', () => {
   const converted = convertSemver1ToSemver2({
     grsJsonVersion: '1.1.0',
     scheduleData: {
       tasks: [{
         ...DESIGN_PLAN,
         calendarUid: RESOURCE_CALENDAR_UID,
-        grs: { passthrough: { ...RETIRED_PASSTHROUGH, ...FUTURE_NOTE } },
+        grs: { passthrough: RETIRED_PASSTHROUGH },
       }],
     },
   }, EMPTY_DOCUMENT.grsJsonVersion)
   if (!converted.ok) throw new Error(converted.message)
-  expectConvertedDesign(converted.doc)
+  expect(converted.doc).toHaveProperty('scheduleData.tasks', [DESIGN_PLAN])
   expect(converted.notes.filter((note) => note.startsWith(OMISSION_NOTE_PREFIX)).sort()).toEqual(TASK_OMISSION_NOTES)
+})
+
+// Spec: FR-073, EX-17
+it('SCN-669 keeps #FutureNote through 1.x conversion', () => {
+  const converted = convertSemver1ToSemver2({
+    grsJsonVersion: '1.1.0',
+    scheduleData: { tasks: [{ ...DESIGN_PLAN, grs: { passthrough: FUTURE_NOTE } }] },
+  }, EMPTY_DOCUMENT.grsJsonVersion)
+  if (!converted.ok) throw new Error(converted.message)
+  expectConvertedDesign(converted.doc)
+  expect(converted.notes.filter((note) => note.startsWith(OMISSION_NOTE_PREFIX))).toEqual([])
 })
 
 const EARLY_BETA_VERSION = '2026-11-29T06:07:34Z'
 const ALPHA_GROUP_ID = '96100000-0000-4000-8000-000000000002'
 
+// Spec: FR-073
 it.each([
   { fields: 'populated retired fields', calendarUid: RESOURCE_CALENDAR_UID, carry: RETIRED_PASSTHROUGH, expectedNotes: TASK_OMISSION_NOTES },
   { fields: 'a null task calendar', calendarUid: null, carry: {}, expectedNotes: [] },
@@ -242,8 +270,7 @@ it.each([
   expect(converted.notes.filter((note) => note.startsWith(OMISSION_NOTE_PREFIX)).sort()).toEqual(expectedNotes)
 })
 
-it('IMPS-878 reads the same omitted entity and element names that the manuscript lists', () => {
-  expect(readOmissions.omittedElements.map(({ entity, elementName }) => [entity, elementName])).toEqual(
-    omissionsManuscript.omittedElements.map(({ entity, elementName }) => [entity, elementName]),
-  )
+// Spec: IMPS-878
+it('uses the manuscript omission paths, scopes, former columns, and retired note keys', () => {
+  expect(readOmissions.omittedElements).toEqual(omissionsManuscript.omittedElements)
 })

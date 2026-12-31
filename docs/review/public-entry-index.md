@@ -1679,10 +1679,11 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ClaimedFrame` | file only | interface | `src/adapter/document-codec/mspdi-slope-frames.ts#ClaimedFrame` | -- | interface ClaimedFrame |
 | `claimedFrames` | file only | function | `src/adapter/document-codec/mspdi-slope-frames.ts#claimedFrames` | -- | function claimedFrames(scheduleData: ScheduleData): FramesClaiming |
 | `SlopeColumn` | file only | type | `src/adapter/document-codec/mspdi-slope-frames.ts#SlopeColumn` | -- | type SlopeColumn = 'startSlopeElapsedMinutes' \| 'finishSlopeElapsedMinutes' |
-| `slopeColumnsByFieldId` | file only | function | `src/adapter/document-codec/mspdi-slope-frames.ts#slopeColumnsByFieldId` | -- | function slopeColumnsByFieldId(root: XmlElement): ReadonlyMap<number, SlopeColumn> |
 | `SlopeDefinitions` | file only | interface | `src/adapter/document-codec/mspdi-slope-frames.ts#SlopeDefinitions` | -- | interface SlopeDefinitions |
-| `slopeOfPassthrough` | file only | function | `src/adapter/document-codec/mspdi-slope-frames.ts#slopeOfPassthrough` | -- | function slopeOfPassthrough( passthrough: Passthrough \| undefined, slopeColumns: ReadonlyMap<number, SlopeColumn>, ): SlopeReading |
 | `SlopeReading` | file only | interface | `src/adapter/document-codec/mspdi-slope-frames.ts#SlopeReading` | -- | interface SlopeReading |
+| `TaskSlopeFields` | file only | interface | `src/adapter/document-codec/mspdi-slope-frames.ts#TaskSlopeFields` | -- | interface TaskSlopeFields |
+| `taskSlopeFieldsOf` | file only | function | `src/adapter/document-codec/mspdi-slope-frames.ts#taskSlopeFieldsOf` | -- | function taskSlopeFieldsOf(root: XmlElement, project: Project): TaskSlopeFields |
+| `taskSlopesOf` | file only | function | `src/adapter/document-codec/mspdi-slope-frames.ts#taskSlopesOf` | -- | function taskSlopesOf( original: XmlElement, carried: Passthrough \| undefined, fields: TaskSlopeFields, ): SlopeReading |
 | `withSlopesReadToFit` | file only | function | `src/adapter/document-codec/mspdi-slope-frames.ts#withSlopesReadToFit` | -- | function withSlopesReadToFit(scheduleData: ScheduleData): |
 | `writtenSlopeDefinitions` | file only | function | `src/adapter/document-codec/mspdi-slope-frames.ts#writtenSlopeDefinitions` | -- | function writtenSlopeDefinitions( frames: readonly ClaimedFrame[], projectPassthrough: Passthrough \| undefined, ): SlopeDefinitions |
 | `WrittenSlopeValues` | file only | interface | `src/adapter/document-codec/mspdi-slope-frames.ts#WrittenSlopeValues` | -- | interface WrittenSlopeValues |
@@ -1695,7 +1696,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `SkippedPredecessorLink` | file only | interface | `src/adapter/document-codec/mspdi-tasks.ts#SkippedPredecessorLink` | -- | interface SkippedPredecessorLink |
 | `SummaryContact` | file only | type | `src/adapter/document-codec/mspdi-tasks.ts#SummaryContact` | -- | type SummaryContact = \| { readonly hasAssignments: false } \| { readonly hasAssignments: true; readonly text: string \| undefined } // Spec: EX-50 /** @purity ... |
 | `summaryContactOf` | file only | function | `src/adapter/document-codec/mspdi-tasks.ts#summaryContactOf` | -- | function summaryContactOf(scheduleData: ScheduleData, resourceNames: ReadonlyMap<number, string \| undefined>): SummaryContact |
-| `tasksFromRoot` | file only | function | `src/adapter/document-codec/mspdi-tasks.ts#tasksFromRoot` | -- | function tasksFromRoot(root: XmlElement, calendar: MspdiCalendar): TasksReading \| TaskStructureFault |
+| `tasksFromRoot` | file only | function | `src/adapter/document-codec/mspdi-tasks.ts#tasksFromRoot` | -- | function tasksFromRoot( root: XmlElement, calendar: MspdiCalendar, project: NonNullable<ScheduleData['project']>, costFields: CostFieldTests, ): TasksReading... |
+| `TasksReading` | file only | interface | `src/adapter/document-codec/mspdi-tasks.ts#TasksReading` | -- | interface TasksReading extends RowsReading<Task>, MspdiExclusions |
 | `withStopsFromActualDurations` | file only | function | `src/adapter/document-codec/mspdi-tasks.ts#withStopsFromActualDurations` | -- | function withStopsFromActualDurations( drafts: readonly PlacedDraft[], calendar: MspdiCalendar, ): AcceptedTasks |
 | `writtenTasks` | file only | function | `src/adapter/document-codec/mspdi-tasks.ts#writtenTasks` | -- | function writtenTasks( scheduleData: ScheduleData, frames: readonly ClaimedFrame[], assignees: MspdiAssignees, within: WorkingCalendar, ): WrittenTasks |
 | `firstUnusableScheduleValue` | file only | function | `src/adapter/document-codec/mspdi-xml.ts#firstUnusableScheduleValue` | -- | function firstUnusableScheduleValue(root: XmlElement): UnusableMspdiValue \| null |
@@ -1707,7 +1709,11 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `writtenXml` | file only | function | `src/adapter/document-codec/mspdi-xml.ts#writtenXml` | -- | function writtenXml(root: XmlElement, namespace: string): WrittenXml |
 | `XmlElement` | file only | interface | `src/adapter/document-codec/mspdi-xml.ts#XmlElement` | -- | interface XmlElement |
 | `withRunningHyperlinksDropped` | file only | function | `src/adapter/document-codec/opened-file-decoding.ts#withRunningHyperlinksDropped` | -- | function withRunningHyperlinksDropped(scheduleData: ScheduleData): |
-| `withoutOmittedElements` | file only | function | `src/adapter/document-codec/read-omissions.ts#withoutOmittedElements` | -- | function withoutOmittedElements(element: XmlElement): XmlElement |
+| `costDefinitionsFromRoot` | file only | function | `src/adapter/document-codec/read-omissions.ts#costDefinitionsFromRoot` | -- | function costDefinitionsFromRoot(root: XmlElement): readonly XmlElement[] |
+| `costFieldsOf` | file only | function | `src/adapter/document-codec/read-omissions.ts#costFieldsOf` | -- | function costFieldsOf(definitions: readonly XmlElement[]): CostFieldTests |
+| `CostFieldTests` | file only | interface | `src/adapter/document-codec/read-omissions.ts#CostFieldTests` | -- | interface CostFieldTests |
+| `withoutCostFieldValues` | file only | function | `src/adapter/document-codec/read-omissions.ts#withoutCostFieldValues` | -- | function withoutCostFieldValues(elements: readonly XmlElement[]): readonly XmlElement[] |
+| `withoutOmittedElements` | file only | function | `src/adapter/document-codec/read-omissions.ts#withoutOmittedElements` | -- | function withoutOmittedElements( element: XmlElement, isHeldRow: boolean, costFields: CostFieldTests, ): XmlElement |
 
 ## ImageExporter (PI-21, `src/adapter/image-exporter/image-exporter.ts`)
 
@@ -3724,4 +3730,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1577 name(s) leave through a public entry (1022 of them published by table T-064), 1822 more are exported by a file and not by its entry.
+Totals: 1577 name(s) leave through a public entry (1022 of them published by table T-064), 1828 more are exported by a file and not by its entry.

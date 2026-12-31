@@ -9,11 +9,13 @@ import {
   slopeRoomMinutesOf,
   type MspdiValue,
   type Passthrough,
+  type Project,
   type ScheduleData,
   type Task,
 } from '../../entity/document-model/schedule/schedule'
 import {
   isHeldValues,
+  passthroughOf,
   writtenChildren,
   writtenMspdiElement,
   type HeldValues,
@@ -88,7 +90,7 @@ function carriedDefinitions(projectPassthrough: Passthrough | undefined): readon
 
 // Why: matched by Alias, not FieldID alone, or the partner's own value in the frame would read as minutes.
 /** @purity pure */
-export function slopeColumnsByFieldId(root: XmlElement): ReadonlyMap<number, SlopeColumn> {
+function slopeColumnsByFieldId(root: XmlElement): ReadonlyMap<number, SlopeColumn> {
   const claimed = new Map<number, SlopeColumn>()
   const collection = childOf(root, DEFINITIONS)
   if (collection === null) return claimed
@@ -139,7 +141,7 @@ function withValues(passthrough: Passthrough, values: readonly MspdiValue[]): Pa
 // Spec: EX-6, EX-16
 // Why: a claimed value leaves the passthrough, or the writer writes it twice; its mark keeps its place.
 /** @purity pure */
-export function slopeOfPassthrough(
+function slopeOfPassthrough(
   passthrough: Passthrough | undefined,
   slopeColumns: ReadonlyMap<number, SlopeColumn>,
 ): SlopeReading {
@@ -215,6 +217,50 @@ function minutesOfDays(days: SlopeReading, minutesPerDay: number): SlopeReading 
   }
 }
 
+export interface TaskSlopeFields {
+  readonly elapsedMinuteColumns: ReadonlyMap<number, SlopeColumn>
+  readonly calendarDayColumns: ReadonlyMap<number, SlopeColumn>
+  readonly minutesPerDay: number
+}
+
+/** @purity pure */
+export function taskSlopeFieldsOf(root: XmlElement, project: Project): TaskSlopeFields {
+  return {
+    elapsedMinuteColumns: slopeColumnsByFieldId(root),
+    calendarDayColumns: dayFramesOf(carriedDefinitions(project.grs?.passthrough)),
+    minutesPerDay: slopeMinutesPerDayOf(project),
+  }
+}
+
+/** @purity pure */
+function slopeReadingInMinutes(carried: Passthrough | undefined, fields: TaskSlopeFields): SlopeReading {
+  const { passthrough: withElapsedMarks, ...minutes } = slopeOfPassthrough(carried, fields.elapsedMinuteColumns)
+  const { passthrough, ...days } = slopeOfPassthrough(withElapsedMarks, fields.calendarDayColumns)
+  return {
+    ...minutes,
+    ...minutesOfDays(days, fields.minutesPerDay),
+    ...(passthrough === undefined ? {} : { passthrough }),
+  }
+}
+
+// Spec: EX-6, IMPS-878
+// Why: Reading the filtered values alone would change slope columns when a cost definition also names a slope.
+/** @purity pure */
+export function taskSlopesOf(
+  original: XmlElement,
+  carried: Passthrough | undefined,
+  fields: TaskSlopeFields,
+): SlopeReading {
+  const kept = slopeReadingInMinutes(carried, fields)
+  if (fields.elapsedMinuteColumns.size === 0 && fields.calendarDayColumns.size === 0) return kept
+  const slopeSource = { ...original, children: original.children.filter((child) => child.name === VALUE) }
+  const { passthrough: _originalValues, ...slopes } = slopeReadingInMinutes(
+    passthroughOf(slopeSource, PATHS.task, []),
+    fields,
+  )
+  return { ...kept, ...slopes }
+}
+
 /** @purity pure */
 function lengthOf(slopes: SlopeReading): number {
   return (slopes.startSlopeElapsedMinutes ?? 0) + (slopes.finishSlopeElapsedMinutes ?? 0)
@@ -231,17 +277,12 @@ export function withSlopesReadToFit(scheduleData: ScheduleData): {
   const frames = dayFramesOf(carriedDefinitions(projectPassthrough))
   if (project === undefined) return { scheduleData, shortenedSlopeTasks: 0 }
   const { workingCalendar, taskWithDatesAsRead } = scheduleDatesForCounting(scheduleData)
-  const minutesPerDay = slopeMinutesPerDayOf(project)
   let shortenedSlopeTasks = 0
   const tasks = scheduleData.tasks?.map(/** @purity non-pure */ (task): Task => {
-    const { passthrough, ...days } = slopeOfPassthrough(task.grs.passthrough, frames)
-    const { passthrough: _read, ...grs } = task.grs
-    const read = { ...grs, ...minutesOfDays(days, minutesPerDay) }
-    const minutes = minutesThatFit(read, slopeRoomMinutesOf(workingCalendar, taskWithDatesAsRead(task)))
-    const isShortened = lengthOf(minutes) < lengthOf(read)
-    if (!isShortened && Object.keys(days).length === 0) return task
-    if (isShortened) shortenedSlopeTasks += 1
-    return { ...task, grs: { ...grs, ...minutes, ...(passthrough === undefined ? {} : { passthrough }) } }
+    const minutes = minutesThatFit(task.grs, slopeRoomMinutesOf(workingCalendar, taskWithDatesAsRead(task)))
+    if (lengthOf(minutes) >= lengthOf(task.grs)) return task
+    shortenedSlopeTasks += 1
+    return { ...task, grs: { ...task.grs, ...minutes } }
   })
   const fitted = tasks === undefined ? scheduleData : { ...scheduleData, tasks }
   if (projectPassthrough === undefined || frames.size === 0) return { scheduleData: fitted, shortenedSlopeTasks }

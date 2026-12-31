@@ -1,0 +1,257 @@
+// File: MSPDI omissions: Applies the shared omission rules to legacy GRS JSON.
+import { OMITTED_ELEMENTS, RETIRED_NOTE_KEYS } from './mspdi-read-omissions.mjs'
+
+/** @typedef {Record<string, unknown>} Fields */
+
+const COST_FIELD_KIND = 0
+// Why: the MSPDI reader keeps an element that the drop empties, as the text of an empty element.
+const EMPTY_ELEMENT = ''
+const ROW_LISTS = /** @type {const} */ ([
+  ['Task', 'tasks', 'passthroughTasks'],
+  ['Resource', 'resources', 'passthroughResources'],
+  ['Assignment', 'assignments', 'passthroughAssignments'],
+])
+
+/** @param {string} entity */
+ /** @purity pure */
+function omissionsFor(entity) {
+  return Object.freeze(OMITTED_ELEMENTS.filter((rule) => rule.entity === entity).map((rule) => Object.freeze({
+    ...rule,
+    path: Object.freeze(rule.elementPath.split('/')),
+  })))
+}
+
+const omissionsByEntity = Object.freeze({
+  Project: omissionsFor('Project'),
+  Task: omissionsFor('Task'),
+  Resource: omissionsFor('Resource'),
+  Assignment: omissionsFor('Assignment'),
+})
+
+export const OMITTED_TASK_COLUMNS = Object.freeze(omissionsByEntity.Task
+  .map((rule) => 'formerColumn' in rule ? rule.formerColumn : undefined)
+  .filter((column) => typeof column === 'string'))
+
+const retiredTaskKeys = Object.freeze(RETIRED_NOTE_KEYS.filter(({ entity }) => entity === 'Task').map(({ key }) => key))
+const projectCostRule = omissionsByEntity.Project.find(({ rowScope }) => rowScope === 'costFieldOnly')
+
+/** @param {string} name */
+/** @purity pure */
+export function isWholeTaskPassthroughKeyOmitted(name) {
+  return retiredTaskKeys.includes(name) || omissionsByEntity.Task.some(({ elementPath, rowScope }) =>
+    elementPath === name && (rowScope === 'everyRow' || rowScope === 'heldRow'))
+}
+
+/** @param {Fields} fields @param {readonly string[]} candidateKeys */
+/** @purity pure */
+export function fieldOmissionOf(fields, candidateKeys) {
+  const omittedKeys = candidateKeys.filter((key) => Object.hasOwn(fields, key))
+  if (omittedKeys.length === 0) return { keptFields: fields, omittedKeys }
+  const keptFields = { ...fields }
+  for (const key of omittedKeys) delete keptFields[key]
+  return { keptFields, omittedKeys }
+}
+
+/** @param {string} taskFieldPath */
+/** @purity pure */
+export function taskOmissionNoteOf(taskFieldPath) {
+  return `DATA LOSS: The converter dropped Task.${taskFieldPath}`
+}
+
+/** @param {unknown} value @returns {value is Fields} */
+/** @purity pure */
+function isFields(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+}
+
+/** @param {unknown} value */
+/** @purity pure */
+function itemsOf(value) {
+  return Array.isArray(value) ? value : [value]
+}
+
+/** @param {unknown} value */
+/** @purity pure */
+function integerOf(value) {
+  if (typeof value !== 'string' || !/^[+-]?\d+$/.test(value.trim())) return undefined
+  const integer = Number(value)
+  return Number.isSafeInteger(integer) ? integer : undefined
+}
+
+/** @param {unknown} value */
+/** @purity pure */
+function isCostDefinition(value) {
+  return isFields(value) && integerOf(itemsOf(value.CFType)[0]) === COST_FIELD_KIND
+}
+
+/** @param {unknown} value @param {readonly string[]} path @returns {unknown[]} */
+/** @purity pure */
+function valuesAt(value, path) {
+  const [name, ...rest] = path
+  if (name === undefined) return itemsOf(value)
+  return itemsOf(value).flatMap((item) => isFields(item) ? valuesAt(item[name], rest) : [])
+}
+
+/** @param {unknown} value @param {readonly string[]} path @param {(value: unknown, parent: Fields) => unknown} keptValueOf @returns {unknown} */
+/** @purity pure */
+function withElementOmitted(value, path, keptValueOf) {
+  if (Array.isArray(value)) {
+    const kept = value.map((item) => withElementOmitted(item, path, keptValueOf) ?? EMPTY_ELEMENT)
+    return kept.every((item, index) => item === value[index]) ? value : kept
+  }
+
+  const [name, ...descendants] = path
+  if (name === undefined || !isFields(value) || !Object.hasOwn(value, name)) return value
+  const child = value[name]
+  const kept = descendants.length === 0
+    ? keptValueOf(child, value)
+    : withElementOmitted(child, descendants, keptValueOf) ?? EMPTY_ELEMENT
+  if (kept === child) return value
+  const remaining = { ...value }
+  if (kept === undefined) delete remaining[name]
+  else remaining[name] = kept
+  return Object.keys(remaining).length === 0 ? undefined : remaining
+}
+
+/**
+ * @param {unknown} passthrough
+ * @param {keyof typeof omissionsByEntity} entity
+ * @param {boolean} isHeldRow
+ * @param {ReadonlySet<unknown>} costFieldIds
+ */
+/** @purity pure */
+function passthroughWithOmissions(passthrough, entity, isHeldRow, costFieldIds) {
+  let kept = passthrough
+  for (const { path, rowScope } of omissionsByEntity[entity]) {
+    if (rowScope === 'everyRow' || (rowScope === 'heldRow' && isHeldRow)) {
+      kept = withElementOmitted(kept, path, () => undefined)
+    }
+    if (rowScope === 'costFieldOnly') {
+      kept = withElementOmitted(kept, path, (value, parent) => {
+        if (entity === 'Project') return isCostDefinition(parent) ? undefined : value
+        const entries = itemsOf(value)
+        const retained = entries.filter((entry) => !isFields(entry) || !costFieldIds.has(itemsOf(entry.FieldID)[0]))
+        if (retained.length === entries.length) return value
+        return retained.length === 0 ? undefined : retained
+      })
+    }
+  }
+  if (entity === 'Task' && isHeldRow) {
+    for (const key of retiredTaskKeys) kept = withElementOmitted(kept, [key], () => undefined)
+  }
+  return kept
+}
+
+/** @param {Fields} row @param {unknown} passthrough */
+/** @purity pure */
+function rowWithPassthrough(row, passthrough) {
+  const grs = isFields(row.grs) ? row.grs : {}
+  if (passthrough === grs.passthrough) return row
+  const keptGrs = { ...grs }
+  if (passthrough === undefined) delete keptGrs.passthrough
+  else keptGrs.passthrough = passthrough
+  const kept = { ...row }
+  if (Object.keys(keptGrs).length === 0) delete kept.grs
+  else kept.grs = keptGrs
+  return kept
+}
+
+// Spec: EX-19, GK-1
+/** @param {unknown} passthrough */
+/** @purity pure */
+function passthroughWithNamespaceNote(passthrough) {
+  if (!isFields(passthrough) || !Object.hasOwn(passthrough, 'xmlns')) return passthrough
+  const { xmlns, ...kept } = passthrough
+  return Object.hasOwn(kept, '#xmlns') ? kept : { ...kept, '#xmlns': xmlns }
+}
+
+/** @param {Fields} schedule */
+/** @purity pure */
+function assignmentsExcludedFromAsImportedExport(schedule) {
+  const resourceUids = new Set(itemsOf(schedule.resources).filter(isFields).map((row) => row.uid))
+  const namedCarriedResourceUids = new Set()
+  for (const row of itemsOf(schedule.passthroughResources).filter(isFields)) {
+    const element = row.mspdiElement
+    if (!isFields(element) || typeof element.Name !== 'string') continue
+    const uid = integerOf(element.UID)
+    if (uid !== undefined) namedCarriedResourceUids.add(uid)
+  }
+
+  const parentTaskUids = new Set(itemsOf(schedule.tasks).filter(isFields).map((row) => row.parentTaskUid))
+  const firstAssignmentsByTask = new Map()
+  const excluded = new Set()
+  for (const row of itemsOf(schedule.assignments).filter(isFields)) {
+    const { taskUid, resourceUid } = row
+    if (taskUid === undefined) continue
+    if (resourceUids.has(resourceUid)) {
+      excluded.add(row)
+      continue
+    }
+    if (!namedCarriedResourceUids.has(resourceUid) || parentTaskUids.has(taskUid)) continue
+    const assignedResourceUids = firstAssignmentsByTask.get(taskUid) ?? new Set()
+    if (!assignedResourceUids.has(resourceUid)) excluded.add(row)
+    assignedResourceUids.add(resourceUid)
+    firstAssignmentsByTask.set(taskUid, assignedResourceUids)
+  }
+  return excluded
+}
+
+/** @param {string} entity @param {number} count */
+/** @purity pure */
+function passthroughOmissionNoteOf(entity, count) {
+  return `DATA LOSS: The converter dropped ${entity} MSPDI passthrough values (${count} ${count === 1 ? 'row' : 'rows'})`
+}
+
+// Spec: JCR-32, IMPS-878
+/** @param {Fields} schedule */
+/** @purity pure */
+export function scheduleWithMspdiOmissions(schedule) {
+  const kept = { ...schedule }
+  const notes = []
+  if (isFields(schedule.project)) {
+    const project = schedule.project
+    const passthrough = isFields(project.grs) ? project.grs.passthrough : undefined
+    const omitted = passthroughWithOmissions(passthrough, 'Project', true, new Set())
+    kept.project = rowWithPassthrough(project, passthroughWithNamespaceNote(omitted))
+    if (omitted !== passthrough) notes.push(passthroughOmissionNoteOf('Project', 1))
+  }
+
+  const projectGrs = isFields(schedule.project) ? schedule.project.grs : undefined
+  const projectPassthrough = isFields(projectGrs) ? projectGrs.passthrough : undefined
+  const costFieldIds = new Set(projectCostRule === undefined ? [] :
+    valuesAt(projectPassthrough, projectCostRule.path.slice(0, -1))
+      .filter(isFields)
+      .filter(isCostDefinition)
+      .map((definition) => itemsOf(definition.FieldID)[0])
+      .filter((id) => typeof id === 'string' && id.trim().length > 0))
+
+  const excludedAssignments = assignmentsExcludedFromAsImportedExport(schedule)
+  for (const [entity, heldListKey, carriedListKey] of ROW_LISTS) {
+    let count = 0
+    for (const listKey of [heldListKey, carriedListKey]) {
+      const rows = schedule[listKey]
+      if (!Array.isArray(rows)) continue
+      const isCarriedList = listKey === carriedListKey
+      const retainedRows = []
+      for (const row of rows) {
+        if (!isFields(row)) {
+          retainedRows.push(row)
+          continue
+        }
+        const passthrough = isCarriedList ? row.mspdiElement : isFields(row.grs) ? row.grs.passthrough : undefined
+        const isHeldRow = !isCarriedList && (entity !== 'Assignment' || excludedAssignments.has(row))
+        const retained = passthroughWithOmissions(passthrough, entity, isHeldRow, costFieldIds)
+        if (retained === passthrough) retainedRows.push(row)
+        else {
+          count += 1
+          if (!isCarriedList) retainedRows.push(rowWithPassthrough(row, retained))
+          else if (retained !== undefined) retainedRows.push({ ...row, mspdiElement: retained })
+        }
+      }
+      if (rows.length > 0 && retainedRows.length === 0) delete kept[listKey]
+      else kept[listKey] = retainedRows
+    }
+    if (count > 0) notes.push(passthroughOmissionNoteOf(entity, count))
+  }
+  return { schedule: kept, notes }
+}

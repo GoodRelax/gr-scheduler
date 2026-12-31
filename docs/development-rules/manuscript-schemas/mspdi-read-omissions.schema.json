@@ -13,11 +13,12 @@
    "uniqueItems": true,
    "items": {
     "type": "object",
-    "required": ["entity", "elementName"],
+    "required": ["entity", "elementPath", "rowScope"],
     "additionalProperties": false,
     "properties": {
      "entity": { "$ref": "#/$defs/entityName" },
-     "elementName": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9._-]*$" },
+     "elementPath": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9._-]*(/[A-Za-z_][A-Za-z0-9._-]*)*$" },
+     "rowScope": { "enum": ["everyRow", "heldRow", "costFieldOnly"] },
      "formerColumn": { "type": "string", "pattern": "^[a-z][A-Za-z0-9]*$" }
     }
    }

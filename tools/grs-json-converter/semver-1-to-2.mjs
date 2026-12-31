@@ -21,10 +21,10 @@
 
 import {
   OMITTED_TASK_COLUMNS,
-  OMITTED_TASK_PASSTHROUGH_KEYS,
   fieldOmissionOf,
+  scheduleWithMspdiOmissions,
   taskOmissionNoteOf,
-} from './task-omissions.mjs'
+} from './mspdi-omissions.mjs'
 
 /** The root key of the semver versions (JCV-3, JCV-4). */
 const VERSION_KEY = 'grsJsonVersion'
@@ -623,22 +623,13 @@ function addTaskOmissionUid(uidsByNote, taskFieldPath, uid) {
   uidsByNote.set(note, uids)
 }
 
-/** @param {Record<string, unknown>} task @param {Map<string, string[]>} uidsByNote @purity non-pure */
-function taskWithoutOmissions(task, uidsByNote) {
+/** @param {Record<string, unknown>} task @param {Map<string, string[]>} uidsByNote */
+/** @purity non-pure */
+function recordAndDropFormerTaskColumns(task, uidsByNote) {
   const columns = fieldOmissionOf(task, OMITTED_TASK_COLUMNS)
   const uid = Number.isInteger(task['uid']) ? String(task['uid']) : 'without an integer uid'
   for (const column of columns.omittedKeys) addTaskOmissionUid(uidsByNote, column, uid)
-
-  const grs = task['grs']
-  if (!isFields(grs) || !isFields(grs['passthrough'])) return columns.keptFields
-  const passthrough = fieldOmissionOf(grs['passthrough'], OMITTED_TASK_PASSTHROUGH_KEYS)
-  if (passthrough.omittedKeys.length === 0) return columns.keptFields
-  for (const key of passthrough.omittedKeys) addTaskOmissionUid(uidsByNote, `grs.passthrough.${key}`, uid)
-
-  const keptGrs = { ...grs }
-  if (Object.keys(passthrough.keptFields).length === 0) delete keptGrs['passthrough']
-  else keptGrs['passthrough'] = passthrough.keptFields
-  return { ...columns.keptFields, grs: keptGrs }
+  return columns.keptFields
 }
 
 /**
@@ -798,7 +789,7 @@ export function convertSemver1ToSemver2(document, grsJsonVersion, textColumns = 
   const omissionUidsByNote = new Map()
   const tasksConverted = changedAt(withPercentNamesRenamed(document), ['scheduleData', 'tasks'], (tasks) =>
     Array.isArray(tasks) ? tasks.map((task) => (
-      isFields(task) ? convertedTask(taskWithoutOmissions(task, omissionUidsByNote), calendar(), noted) : task
+      isFields(task) ? convertedTask(recordAndDropFormerTaskColumns(task, omissionUidsByNote), calendar(), noted) : task
     )) : tasks)
   const baselinesConverted = changedAt(tasksConverted, ['scheduleData', 'baselineTasks'], (rows) =>
     Array.isArray(rows) ? rows.map((row) => (isFields(row) ? convertedBaselineTask(row, calendar(), noted) : row)) : rows)
@@ -819,10 +810,20 @@ export function convertSemver1ToSemver2(document, grsJsonVersion, textColumns = 
   const textNotes = []
   const textsWithin = textColumns.reduce(
     (held, column) => withTextsWithin(held, column.place.split('/').slice(1), '', column, textNotes), framesNamed)
-  const doc = /** @type {Record<string, unknown>} */ (changedAt(textsWithin, [VERSION_KEY], () => grsJsonVersion))
+  const converted = /** @type {Record<string, unknown>} */ (changedAt(textsWithin, [VERSION_KEY], () => grsJsonVersion))
+  const schedule = converted['scheduleData']
+  const omissions = isFields(schedule) ? scheduleWithMspdiOmissions(schedule) : undefined
+  const doc = omissions === undefined ? converted : { ...converted, scheduleData: omissions.schedule }
   const progressNotes = /** @type {(keyof typeof PROGRESS_NOTES)[]} */ (Object.keys(PROGRESS_NOTES)).flatMap((kind) => noteOf(PROGRESS_NOTES[kind], noted[kind]))
   // Why: a task and its BaselineTask share one uid, which the note names once.
   const finishTimeNotes = noteOf(FINISH_TIME_NOTE, [...new Set(noted.finishTimeWritten)])
-  const omissionNotes = [...omissionUidsByNote].flatMap(([note, uids]) => noteOf(note, uids))
-  return { ok: true, doc, notes: [...noteOf(CUT_NOTE, noted.cut), ...textNotes, ...progressNotes, ...finishTimeNotes, ...statusDateNotes, ...omissionNotes] }
+  const columnNotes = [...omissionUidsByNote].flatMap(([note, uids]) => noteOf(note, uids))
+  return {
+    ok: true,
+    doc,
+    notes: [
+      ...noteOf(CUT_NOTE, noted.cut), ...textNotes, ...progressNotes, ...finishTimeNotes,
+      ...statusDateNotes, ...columnNotes, ...(omissions?.notes ?? []),
+    ],
+  }
 }

@@ -9,7 +9,7 @@ import { agentApiMembers, type AgentApiWiring } from '../../src/adapter/agent-ap
 import type { AgentSnapshot } from '../../src/adapter/agent-api-endpoint/snapshot-source'
 import { documentFromJson, jsonFromDocument } from '../../src/adapter/document-codec/json-codec'
 import { GRS_NOTE_KEYS } from '../../src/adapter/document-codec/mspdi-child-placement'
-import { documentFromMspdi, mspdiFromDocument } from '../../src/adapter/document-codec/mspdi-codec'
+import { documentFromMspdi, MSPDI_NAMESPACE, mspdiFromDocument } from '../../src/adapter/document-codec/mspdi-codec'
 import { readXml, type XmlElement } from '../../src/adapter/document-codec/mspdi-xml'
 import { DEFAULT_TASK_GROUP_NAME } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
@@ -51,7 +51,7 @@ const taskByOutline = (document: Document, outline: string): Task => {
   return found
 }
 
-const notesOf = (document: Document): unknown => ({
+const notesOf = (document: Document): { readonly project: unknown; readonly tasks: unknown } => ({
   project: document.scheduleData.project?.grs?.passthrough?.[GRS_NOTE_KEYS.importedNamespace],
   tasks: tasksOf(document).map((task) => [
     task.uid,
@@ -209,10 +209,8 @@ describe('CR-915 EX-15: the imported namespace URI is written as a well-formed a
   })
 })
 
-// Why: since CR-943 a 1.0.0 document arrives through the converter page, which copies xmlns as it is, so the
-// documents here are of the current version and still hold the key (EX-19).
-describe('CR-915 EX-19: the xmlns of a document saved before the # rule is read as #xmlns on every road', () => {
-  const beforeTheRule = (extra: Passthrough = {}): string => {
+describe('Opening same-major GRS JSON with a plain xmlns passthrough key', () => {
+  function withNamespaceKeys(extra: Passthrough = {}): string {
     const root = JSON.parse(saved(imported())) as Record<string, any>
     const project = root['scheduleData']['project']
     const { [GRS_NOTE_KEYS.importedNamespace]: namespace, ...rest } = project.grs.passthrough as Passthrough
@@ -221,25 +219,27 @@ describe('CR-915 EX-19: the xmlns of a document saved before the # rule is read 
   }
 
   // Spec: EX-19, EX-15
-  it('opens a document with xmlns, writes its URI as the root namespace, and saves #xmlns without xmlns', () => {
-    const document = opened(beforeTheRule())
+  it('preserves plain xmlns on open and save and exports it as a Project child', () => {
+    const document = opened(withNamespaceKeys())
     const carried = document.scheduleData.project?.grs?.passthrough ?? {}
-    expect(carried[GRS_NOTE_KEYS.importedNamespace]).toBe(PARTNER_NAMESPACE)
-    expect(Object.hasOwn(carried, 'xmlns'), 'EX-19: the document is held without xmlns').toBe(false)
-    expectNoNoteElement(mspdiFromDocument(document, LAST_SAVED).text, 'xmlns export')
-    const project = (JSON.parse(saved(document)) as Record<string, any>)['scheduleData']['project']
-    expect(Object.keys(project.grs.passthrough)).toContain(GRS_NOTE_KEYS.importedNamespace)
-    expect(Object.keys(project.grs.passthrough)).not.toContain('xmlns')
+    expect(carried).not.toHaveProperty(GRS_NOTE_KEYS.importedNamespace)
+    expect(carried['xmlns']).toBe(PARTNER_NAMESPACE)
+    const xml = mspdiFromDocument(document, LAST_SAVED).text
+    expect(xml).toContain(`<Project xmlns="${MSPDI_NAMESPACE}"`)
+    expect(childOf(parsedRoot(xml), 'xmlns')?.text).toBe(PARTNER_NAMESPACE)
+    const project = (JSON.parse(saved(document)) as Document).scheduleData.project
+    expect(project?.grs?.passthrough).toEqual(carried)
   })
 
-  // Spec: EX-19
-  it('takes #xmlns and drops xmlns when a document holds both', () => {
-    const both = beforeTheRule({ [GRS_NOTE_KEYS.importedNamespace]: PARTNER_NAMESPACE })
-    const withOther = both.replace(`"xmlns":"${PARTNER_NAMESPACE}"`, '"xmlns":"urn:another"')
-    expect(withOther, 'premise: the two keys hold different URIs').toContain('urn:another')
-    const carried = opened(withOther).scheduleData.project?.grs?.passthrough ?? {}
+  // Spec: EX-19, GK-1
+  it('preserves both keys and uses #xmlns for the exported root namespace', () => {
+    const document = opened(withNamespaceKeys({ xmlns: 'urn:another', [GRS_NOTE_KEYS.importedNamespace]: PARTNER_NAMESPACE }))
+    const carried = document.scheduleData.project?.grs?.passthrough ?? {}
     expect(carried[GRS_NOTE_KEYS.importedNamespace]).toBe(PARTNER_NAMESPACE)
-    expect(Object.hasOwn(carried, 'xmlns')).toBe(false)
+    expect(carried['xmlns']).toBe('urn:another')
+    const xml = mspdiFromDocument(document, LAST_SAVED).text
+    expectNoNoteElement(xml, 'namespace export')
+    expect(childOf(parsedRoot(xml), 'xmlns')?.text).toBe('urn:another')
   })
 })
 
@@ -308,7 +308,8 @@ describe('CR-915 EX-17 to EX-19 through the Agent API', () => {
   })
 
   // Spec: EX-19, EX-17
-  it('importDocument hands on a document with xmlns holding #xmlns only, with every task note kept', async () => {
+  // Spec: EX-19, EX-17
+  it('importDocument hands on plain xmlns and keeps every task note', async () => {
     let handed: Document | null = null
     const road = ((incoming: Document) => {
       handed = incoming
@@ -316,15 +317,15 @@ describe('CR-915 EX-17 to EX-19 through the Agent API', () => {
     }) as unknown as TakeIn
     const api = agentApiMembers(wiringOf(opened(TEMPLATE_TEXT), road))
     const source = JSON.parse(saved(imported())) as Record<string, any>
-    const project = source['scheduleData']['project']
-    const { [GRS_NOTE_KEYS.importedNamespace]: namespace, ...rest } = project.grs.passthrough as Passthrough
-    project.grs.passthrough = { ...rest, xmlns: namespace }
+    const project = source['scheduleData']['project'] as { grs: { passthrough: Passthrough } }
+    const { [GRS_NOTE_KEYS.importedNamespace]: namespace, ...rest } = project.grs.passthrough
+    project.grs.passthrough = { ...rest, xmlns: namespace ?? '' }
     await api.importDocument({ grsJsonText: JSON.stringify(source) })
     if (handed === null) throw new Error('premise: the road was handed the document')
-    const carried = (handed as Document).scheduleData.project?.grs?.passthrough ?? {}
-    expect(carried[GRS_NOTE_KEYS.importedNamespace]).toBe(PARTNER_NAMESPACE)
-    expect(Object.hasOwn(carried, 'xmlns')).toBe(false)
-    expect(notesOf(handed as Document)).toEqual(notesOf(imported()))
+    const carried: Passthrough = (handed as Document).scheduleData.project?.grs?.passthrough ?? {}
+    expect(carried).not.toHaveProperty(GRS_NOTE_KEYS.importedNamespace)
+    expect(carried['xmlns']).toBe(PARTNER_NAMESPACE)
+    expect(notesOf(handed as Document).tasks).toEqual(notesOf(imported()).tasks)
   })
 })
 

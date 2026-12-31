@@ -6,10 +6,11 @@
 // Pure: no DOM, no I/O, no clock, no randomness. The same input gives the same output.
 import {
   OMITTED_TASK_COLUMNS,
-  OMITTED_TASK_PASSTHROUGH_KEYS,
   fieldOmissionOf,
+  isWholeTaskPassthroughKeyOmitted,
+  scheduleWithMspdiOmissions,
   taskOmissionNoteOf,
-} from './task-omissions.mjs'
+} from './mspdi-omissions.mjs'
 
 /** The only alpha shape this converter reads (both alpha releases share it). */
 export const ALPHA_SCHEMA_VERSION = '2026-10-19T00:35:37Z'
@@ -564,8 +565,10 @@ function mspdiValueOf(element) {
 /**
  * Adds alpha CarryElements to an MspdiValue object, grouped by name (R9).
  * @param {Obj} out @param {Obj[]} elements @param {Notes} [notes] @param {string} [where]
+ * @param {(name: string) => boolean} [isOmitted]
  */
-function addElements(out, elements, notes, where) {
+/** @purity non-pure */
+function addElements(out, elements, notes, where, isOmitted) {
   /** @type {Map<string, Obj[]>} */
   const byName = new Map()
   const ordered = [...elements].sort((a, b) => (a.ordinal ?? 0) - (b.ordinal ?? 0))
@@ -576,7 +579,7 @@ function addElements(out, elements, notes, where) {
   }
   for (const [name, values] of byName) {
     const many = REPEATABLE.has(name) || values.length > 1
-    if (Object.hasOwn(out, name)) joinValues(out, name, values, notes, where)
+    if (Object.hasOwn(out, name)) joinValues(out, name, values, isOmitted?.(name) ? undefined : notes, where)
     else out[name] = many ? values : values[0]
   }
 }
@@ -601,16 +604,18 @@ function joinValues(out, name, values, notes, where) {
  * @param {Notes} notes @param {string} where
  * @param {Obj} [extra] MSPDI values the converter adds (out-of-range references)
  * @param {string[]} [lifted] carry keys that the beta entity holds as its own keys
+ * @param {(name: string) => boolean} [isOmitted]
  * @returns {Obj | undefined}
  */
-function passthroughOf(alpha, notes, where, extra, lifted = []) {
+/** @purity non-pure */
+function passthroughOf(alpha, notes, where, extra, lifted = [], isOmitted) {
   /** @type {Obj} */
   const out = {}
   for (const [key, value] of Object.entries(isObject(alpha.carry) ? alpha.carry : {})) {
     if (!lifted.includes(key)) out[key] = String(value)
   }
   for (const [key, value] of Object.entries(extra ?? {})) out[key] = value
-  addElements(out, arrayOf(alpha.carryElements), notes, where)
+  addElements(out, arrayOf(alpha.carryElements), notes, where, isOmitted)
   return Object.keys(out).length > 0 ? out : undefined
 }
 
@@ -676,30 +681,14 @@ function passthroughList(written, carried, precedingKey) {
 // The document.
 // ---------------------------------------------------------------------------
 
-/** @param {Obj} task @param {Notes} notes @purity non-pure */
-function taskWithoutOmissions(task, notes) {
+/** @param {Obj} task @param {Notes} notes */
+/** @purity non-pure */
+function recordAndDropFormerTaskColumns(task, notes) {
   const columns = fieldOmissionOf(task, OMITTED_TASK_COLUMNS)
-  const carry = isObject(task.carry) ? task.carry : {}
-  const carriedFields = fieldOmissionOf(carry, OMITTED_TASK_PASSTHROUGH_KEYS)
-  const carriedElements = arrayOf(task.carryElements)
-  const keptElements = []
-  const omittedPassthroughKeys = new Set(carriedFields.omittedKeys.filter(
-    (key) => carry[key] !== null && carry[key] !== undefined,
-  ))
-
-  for (const element of carriedElements) {
-    if (OMITTED_TASK_PASSTHROUGH_KEYS.includes(element?.name)) omittedPassthroughKeys.add(element.name)
-    else keptElements.push(element)
-  }
-
-  const uid = uidName(task.uid)
   for (const column of columns.omittedKeys) {
-    if (task[column] !== null && task[column] !== undefined) notes.add(taskOmissionNoteOf(column), uid)
+    if (task[column] !== null && task[column] !== undefined) notes.add(taskOmissionNoteOf(column), uidName(task.uid))
   }
-  for (const key of omittedPassthroughKeys) notes.add(taskOmissionNoteOf(`grs.passthrough.${key}`), uid)
-
-  if (carriedFields.omittedKeys.length === 0 && keptElements.length === carriedElements.length) return columns.keptFields
-  return { ...columns.keptFields, carry: carriedFields.keptFields, carryElements: keptElements }
+  return columns.keptFields
 }
 
 /** @param {unknown} alpha @param {string} betaSchemaVersionUtc @param {Notes} notes @returns {Obj} @purity non-pure */
@@ -707,11 +696,13 @@ function convertDocument(alpha, betaSchemaVersionUtc, notes) {
   const checked = checkedAlphaDocument(alpha)
   const sessionIdOf = importSessionIdDeriver(checked)
   const tasks = checked.schedule.tasks.map(
-    (/** @type {unknown} */ task) => isObject(task) ? taskWithoutOmissions(task, notes) : task,
+    /** @purity non-pure */ (/** @type {unknown} */ task) => isObject(task) ? recordAndDropFormerTaskColumns(task, notes) : task,
   )
   const read = withAlphaFaultsMended(withUidsInRange({ ...checked, schedule: { ...checked.schedule, tasks } }, notes), notes)
   const groups = convertTaskGroups(read.schedule, read.documentSettings, notes)
-  const scheduleData = convertScheduleData(read.schedule, groups, sessionIdOf, notes)
+  const omissions = scheduleWithMspdiOmissions(convertScheduleData(read.schedule, groups, sessionIdOf, notes))
+  for (const note of omissions.notes) notes.add(note)
+  const scheduleData = omissions.schedule
   const beta = /** @type {Obj} */ ({})
   beta.$schema = SCHEMA_ADDRESS
   beta.schemaVersionUtc = betaSchemaVersionUtc
@@ -1843,7 +1834,7 @@ function convertTask(task, joined, notes) {
   const lifted = isRunning
     ? ['Hyperlink', 'HyperlinkAddress']
     : [hyperlink === undefined ? '' : 'Hyperlink', hyperlinkAddress === undefined ? '' : 'HyperlinkAddress']
-  const passthrough = passthroughOf(task, notes, where, undefined, lifted) ?? {}
+  const passthrough = passthroughOf(task, notes, where, undefined, lifted, isWholeTaskPassthroughKeyOmitted) ?? {}
   if (carriedLinks.length > 0) joinValues(passthrough, 'PredecessorLink', carriedLinks, notes, where)
   put(grs, 'passthrough', passthrough)
   out.grs = grs

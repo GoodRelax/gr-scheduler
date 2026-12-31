@@ -1001,7 +1001,8 @@ describe('table T-058 -- the column-by-column mapping', () => {
       SAMPLE.crossProject,
     )
     expect(passthroughOfHolder(resource)['Initials']).toBe(SAMPLE.resourceInitials)
-    expect(passthroughOfHolder(assignment)['Units']).toBe('1')
+    expect(passthroughOfHolder(assignment)).not.toHaveProperty('Units')
+    expect(textAt(writtenInstance(written(document), 'Assignment'), 'Units')).toBe('1')
     expect(passthroughOfHolder(exception)['Occurrences']).toBe(
       SAMPLE.exceptionOccurrences,
     )
@@ -1082,7 +1083,8 @@ describe('table T-053 -- the shape of the document', () => {
     expect(monday?.workingTimes).toEqual([{ fromTime: '08:00:00', toTime: '17:00:00' }])
     expect(owner(instanceOf(document, 'WeekDay'))).not.toContain('WorkingTimes')
     expect(owner(instanceOf(document, 'Exception'))).not.toContain('WorkingTimes')
-    expect(owner(instanceOf(document, 'Resource'))).toContain('Rates')
+    expect(owner(instanceOf(document, 'Resource'))).toContain('Initials')
+    expect(owner(instanceOf(document, 'Resource'))).not.toContain('Rates')
     expect(owner(instanceOf(document, 'Assignment'))).toContain('Baseline')
     const atTheRoot = owner(instanceOf(document, 'Project'))
     expect(atTheRoot).toContain('ExtendedAttributes')
@@ -1427,15 +1429,13 @@ describe('table T-033 -- writing', () => {
     expect(textAt(root, 'CurrencyCode')).toBe(SAMPLE.currencyCode)
   })
 
-  // Spec: EX-3, EX-37, EX-52
-  it('EX-3: effort stays in the document unchanged, and EX-37 keeps its original out of the file', () => {
-    // Why: only the MUST NOT is asserted; telling the person turns on a progress
-    // edit, which no member of this unit performs.
+  // Spec: IMPS-878, EX-37, EX-52
+  it('drops Task/Work on import and leaves the original effort out of the export', () => {
     const document = accepted(BASE_TEXT)
-    const task = instanceOf(document, 'Task')
-    expect(passthroughOfHolder(task)['Work']).toBe(SAMPLE.taskWork)
+    const before = structuredClone(document)
+    expect(passthroughOfHolder(instanceOf(document, 'Task'))).not.toHaveProperty('Work')
     expect(textAt(writtenInstance(written(document), 'Task'), 'Work'), 'EX-37: Task/Work is not written back').toBeNull()
-    expect(passthroughOfHolder(instanceOf(document, 'Task'))['Work'], 'EX-3: the export changes no carried value').toBe(SAMPLE.taskWork)
+    expect(document).toEqual(before)
   })
 
   it('EX-1: writes the schema`s mandatory Project children for a GRS-born document -- DELIBERATELY LEFT FAILING', () => {

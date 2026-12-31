@@ -36,7 +36,7 @@ def omission_problems_of(manuscript, erd):
         for entity in erd['entities']
     }
     problems = []
-    for list_name, name_key in (('omittedElements', 'elementName'), ('retiredNoteKeys', 'key')):
+    for list_name, name_key in (('omittedElements', 'elementPath'), ('retiredNoteKeys', 'key')):
         seen = set()
         for entry in manuscript[list_name]:
             entity = entry['entity']
@@ -48,8 +48,6 @@ def omission_problems_of(manuscript, erd):
             if (entity, name) in seen:
                 problems.append(f'{label} is duplicated')
             seen.add((entity, name))
-            if name_key == 'elementName' and (not name or '#' in name):
-                problems.append(f'{label} must have a nonempty element name without #')
             former_column = entry.get('formerColumn')
             if columns is not None and former_column in columns:
                 problems.append(f'{label} names {entity}.{former_column}, a current ERD column')
