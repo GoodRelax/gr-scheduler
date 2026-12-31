@@ -31686,8 +31686,8 @@
     "ja": "savedTo"
    },
    "definition": {
-    "en": "The absolute place, under the save folder, of the file that was written.",
-    "ja": "書いたファイルの、保存先のフォルダの下の絶対の所。"
+    "en": "The absolute place of the file that was written.",
+    "ja": "書いたファイルの絶対の所。"
    },
    "xGroup": "valueTypes",
    "checkedBasis": [
@@ -34090,8 +34090,8 @@
     "ja": "grsJsonVersionTooNew"
    },
    "definition": {
-    "en": "The major of the grsJsonVersion of the document is greater than the major of the newest version this build knows; or the major is the same, the version is newer, and the document holds a key this build cannot read.",
-    "ja": "文書の grsJsonVersion のメジャーが、このビルドの知る最新のバージョンのメジャーより大きい。または、メジャーが同じでバージョンが新しく、文書がこのビルドの読めないキーを持つ。"
+    "en": "The major of the grsJsonVersion of the document is greater than the major of the newest version this build knows; or the major is the same, the version is newer, and the document holds a key this build cannot read, or a task holds a combination of actual and suspension keys that this build does not know.",
+    "ja": "文書の grsJsonVersion のメジャーが、このビルドの知る最新のバージョンのメジャーより大きい。または、メジャーが同じでバージョンが新しく、文書がこのビルドの読めないキーを持つか、このビルドの知らない実績と中断のキーの組み合わせのタスクを持つ。"
    },
    "renames": [
     {
@@ -34344,8 +34344,8 @@
     "ja": "badFileName"
    },
    "definition": {
-    "en": "fileName is not a relative file name inside the save folder (in GRS CLI, inside the folder where GRS CLI starts), or fileName names the file that GRS CLI reads.",
-    "ja": "fileName が、保存先のフォルダ（GRS CLI では GRS CLI を起動したフォルダ）の中の相対のファイル名でない。または、GRS CLI が読むファイルを指す。"
+    "en": "fileName does not follow the rules for the name of a saved file, or fileName names the file that GRS CLI reads.",
+    "ja": "fileName が、保存するファイルの名の規則に合わない。または、GRS CLI が読むファイルを指す。"
    },
    "xGroup": "refusals",
    "xParent": "agentApiReason",
@@ -35820,8 +35820,8 @@
     "ja": "fileName"
    },
    "definition": {
-    "en": "The file name, relative to the save folder the person chose in the relay, under which an export is saved.",
-    "ja": "エクスポートを保存するファイル名。人が取次で選んだ保存先のフォルダからの相対の名。"
+    "en": "The file name under which an export is saved: a name relative to the save folder the person chose in the relay, or, in GRS CLI, a name relative to the folder where GRS CLI starts or a full path.",
+    "ja": "エクスポートを保存するファイル名。人が取次で選んだ保存先のフォルダからの相対の名。GRS CLI では、GRS CLI を起動したフォルダからの相対の名か、全部のパス。"
    },
    "xGroup": "refusals",
    "checkedBasis": [
