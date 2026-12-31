@@ -44,6 +44,10 @@
 - 決定 15: 許したフォルダの一覧の行のフォルダが後でリンクに替わったら、行を許しに数えず、人に聞き直す（`IMPS-2281`、`SCN-643`）。人が許したのは、問いに出たフォルダだけである。人がリンクのパスを手で書いた行でも聞く。設定の保存先のフォルダと人が開いたフォルダは、人がリンクで選ぶことがあるので、今までどおりリンクをたどって比べる。
 - 決定 16: 目に見えない字の U+200B・U+2060・U+FEFF を、断る字に足す（`IMPS-2281`、`SCN-502`）。問いの文で別のフォルダに見えるからである。U+200C・U+200D は、ペルシア語や絵文字の名が正しく使うので、断らない。断る字は `IMPS-2255` と同じなので、GoodRelax Scheduler Command Line Interface も同じ字を断る。
 - 決定 17: 先をたどれないリンクの下と、Windows でドライブの名を持たないパス（`IMPS-2281`、`SCN-502`）。前者は、ファイルができる本当の所を問いに書けないので断る。設定の保存先のフォルダのリンクが切れているときだけは、名が正しいので `saveFolderUnavailable` で断る（`SCN-644`）。後者は、取次を起動したフォルダのドライブと決め、許しを調べる所と書く所を同じにする。前のコードは、前者で問いにリンクのパスを出し、後者で 2 つの所が違うことがあった（PR 345 の確かめの V-6・V-10）。
+- 決定 18: 設定に触らない人の保存先を、設定の画面に見える場所と同じにする（DFC-4180、`IMPS-2293`、`SCN-645`）。MCP バンドルの初めの値を `${DOCUMENTS}/GRS` から `${HOME}/Documents/GRS` に替える。取次は、値が届かないとき、前から同じ場所（ホームのフォルダの `Documents/GRS`）を使うので、替えるのは初めの値の字だけで、今までのファイルの場所は変わらない。Windows の本当の「ドキュメント」を調べる案は採らなかった —— ほかのプログラムの起動が要り、README とダウンロードページの「ほかのプログラムを起動するのは、ページを開くときだけ」が崩れ、今までのファイルと新しいファイルが 2 か所に分かれる。ドキュメントを OneDrive へ移した PC では、保存先がエクスプローラーの「ドキュメント」と違うままである。ダウンロードページの注意（利用者の裁定 R6）は残す。
+- 決定 19: GoodRelax Scheduler Relay を直に起動した人が `--saveFolder` を書かないときと、プラグインの設定が空のときの保存先は変えない（ホームのフォルダの `Documents/GRS`）。拡張機能と同じ場所になる。README の「ドキュメントのフォルダの中の GRS」は、OneDrive の PC で別の所に読めるので、文を直す。
+- 決定 20: 決めた保存先のフォルダと、値が届いたかを、起動のときに標準エラーに 1 行で残す（`IMPS-2293`）。今回の確かめで、値が届いたかが分からなかったからである。標準エラーは PC の中の AI のアプリの記録に入り、取次は AI の答えに入れない。
+- 決定 21: 外に出る文で、プラグインが動く場所を Claude Code だけにする。Claude Desktop では、チャットと Cowork が 1 つになった（Pro・Max・Ultra。Team と Enterprise は、管理者が入れた所だけ。claude.com の docs/cowork/overview）。1 つになった画面でプラグインの取次が動くかは確かめていないので、Claude Desktop の人には拡張機能を案内する。
 
 ---
 
@@ -59,7 +63,7 @@
 | `_source/agent-api-members.json` と原稿のスキーマ | 理由 `saveFolderNotAllowed`、断りの文 2 つと、保存先のフォルダを選び直す手順 2 つ（拡張機能・プラグイン）、人に見せる問いの文（`relayQuestionTexts`）、案内とエクスポートの道具と `fileName` の説明 |
 | `_source/glossary.json`・`_source/published-entries.json` | `saveFolderNotAllowed` を足し、`fileName`・`saveFolderPath`・エクスポートの道具の説明を合わせた |
 | `_source/glossary.json` の `unsavedEditsExist`・`openedFileUnreadable`、`_source/agent-api-members.json` の `AV-4` の `openedFileUnreadable` | 意味の文を直した（BGQA152 の問 4 の「a」）。用語集の文は票の案の字のまま |
-| `08-10-test.md` | `UC-012` に `SCN-497`〜`SCN-504`・`SCN-640`〜`SCN-644` を足した。`SCN-440` に例を 2 つ足した |
+| `08-10-test.md` | `UC-012` に `SCN-497`〜`SCN-504`・`SCN-640`〜`SCN-646` を足した。`SCN-440` に例を 2 つ足した |
 | 生成物 | `npm run gen` の各段。`src/` の `agent-api-members.ts` と `mcp-tool-descriptions.json` の写しも含む |
 
 ### 1.1 数の見込みと実測
@@ -68,13 +72,13 @@
 | --- | --- | --- |
 | 要求（uid） | +1 | 252 → 253 |
 | 表 | +1 | 428 → 429（検査 62 の数え方では 426 → 427） |
-| 表の行（`IMPS-`） | +11 | 登録簿の歩いた行 6118 → 6129 |
+| 表の行（`IMPS-`） | +12（`IMPS-2293` は後で足した。右の実測は前の 11 行の時） | 登録簿の歩いた行 6118 → 6129 |
 | 図 | 0 | 33 → 33 |
-| 場面 | +13 | `SCN-497`〜`SCN-504`・`SCN-640`〜`SCN-644` |
+| 場面 | +15 | `SCN-497`〜`SCN-504`・`SCN-640`〜`SCN-646` |
 
 ### 1.2 新しい ID
 
-`FR-401`・表 T-773・`IMPS-2279`〜`IMPS-2289`・`SCN-497`〜`SCN-504`・`SCN-640`〜`SCN-644`。CR-954 の決定 32 が `SCN-640`〜`SCN-644` のほかを空けておいた。`SCN-640`〜`SCN-659` は BOSS-Coordinator がこの席に割り当てた。2026-12-31 に、develop `83b2a020e` と、番号 306 から後の開いている PR の枝 15 本を `git grep` で調べ、CR-954 の文のほかに 0 件だった。
+`FR-401`・表 T-773・`IMPS-2279`〜`IMPS-2289`・`IMPS-2293`・`SCN-497`〜`SCN-504`・`SCN-640`〜`SCN-646`。`IMPS-2290`〜`IMPS-2292` は CR-955 が使う。CR-954 の決定 32 が `SCN-640`〜`SCN-646` のほかを空けておいた。`SCN-640`〜`SCN-659` は BOSS-Coordinator がこの席に割り当てた。2026-12-31 に、develop `83b2a020e` と、番号 306 から後の開いている PR の枝 15 本を `git grep` で調べ、CR-954 の文のほかに 0 件だった。
 
 ### 1.3 影響の測り方
 
@@ -88,7 +92,10 @@
 | --- | --- | --- |
 | Claude Code 2.1.322 | `roots`・`elicitation` | 問いの画面が出た。3 つの答えは、どれも選んだとおりに効いた。窓が狭いと、答えの欄の説明が途中で切れた |
 | Claude Desktop | `roots`（と `io.modelcontextprotocol/ui`） | 問いの画面が出なかった。取次は `saveFolderNotAllowed` で断り、ファイルを作らなかった |
+| Claude Desktop の Code タブ（拡張機能） | 記録に残らなかった | 問いの画面が出なかった。開いたフォルダにも、外のフォルダにも、`saveFolderNotAllowed` で断り、ファイルを作らなかった |
+| Claude Desktop のチャットでフォルダを選んだとき（拡張機能） | 記録に残らなかった | 同じ |
 
+- 拡張機能の設定が初めの値 `${DOCUMENTS}/GRS-check` のとき、取次は、画面に見える場所でなく、ホームのフォルダの `Documents/GRS` に保存した（DFC-4180）。フォルダを選んで「保存」を押すと、Code タブでは選んだフォルダに保存した。記録は project files の `owner-pc-check-2026-12-31/results-code-tab-cowork.md`。
 - Claude Code は、`roots/list` に、開いたフォルダのほかに Windows の Temp も答えた。持ち主の `settings.json` の `additionalDirectories` に Temp が 1 つある（PC の席が見て、BOSS-Coordinator が 2026-12-31 に伝えた）。いつ書かれたかは分からない。
 - クラウドの Claude Code 2.1.358 では、足したフォルダが無いとき、答えは開いたフォルダだけだった。`additionalDirectories` か `--add-dir` で足すと、足したフォルダが答えに加わった。
 
@@ -98,7 +105,7 @@
 
 - `GRS JSON` の形式と版、`Agent API` の版、画面の言葉。
 - 取次の道具の集まりと、設定の 2 つの項目。
-- Claude Desktop の拡張機能の設定の説明（BGQA153 の問 2 の「a」）と、ダウンロードページ。どちらも「保存先のフォルダの中だけ」と言い、Claude Desktop の動きに合う。
+- Claude Desktop の拡張機能の設定の説明（BGQA153 の問 2 の「a」）と、ダウンロードページ。どちらも「保存先のフォルダの中だけ」と言い、Claude Desktop のチャットと Code タブの動きに合う。
 - ⚠️ 見張る事: Claude Desktop が後で問いの能力を名乗ると、取次は、直さなくても、許されたフォルダに保存し始める。そのとき、設定の説明とダウンロードページを直す。
 
 ---
@@ -126,12 +133,28 @@
 | `tests/contract/cr-765`・`cr-796-s7` | `AV-4` の理由と、`AG-12` の ⑨ の文を直す |
 | `tests/unit/gr-scheduler-cli/` | `SCN-440` に足した例（Linux と macOS で `\reports\out.json`、目に見えない字 U+200B を持つ名）の試験を足す |
 | `spec-ch5-01.md` の `UF-323` | 案は project files の `b-cr954-spec/uf-323-save-folder-permission.patch`。コードのファイルができる PR で足す |
+| `tools/build_relay_bundle.mjs` | `saveFolder` の `default` を `${HOME}/Documents/GRS` にする（`IMPS-2293`）。説明の文は変えない |
+| `vite.relay.config.ts` の入口 | 起動したときの標準エラーの 1 行を足す（`IMPS-2293`）。値が届かない・空・`${` で始まる時の場所と、`confirmsBeforeOverwrite` の読み方は、今のままで合う。`SCN-645`・`SCN-646` の試験を足す |
+| `docs/download/index.html`・`tools/relay-plugin/README.md`・`README-ja.md`・`names.json` | この節の終わりの「保存先と Cowork の文」に替える。`cr-799-the-download-page` の試験の `${DOCUMENTS}/GRS` も直す |
 
 README の「保存する場所」の段（足した事: Claude Code に足したフォルダの 3 つの足し方、ドライブの根への「いつもよい」、問いを見せられない AI のアプリ）:
 
 > - **保存する場所:** GoodRelax Scheduler Relay は、保存先のフォルダ、Claude Code を開いたフォルダ、Claude Code に足したフォルダ（`/add-dir`・`--add-dir`・Claude Code の設定の `additionalDirectories`）と、それぞれの中のフォルダに、聞かずに保存します。ほかのフォルダに保存する前に、GoodRelax Scheduler Relay は、保存してよいかを Claude Code の画面であなたに尋ねます。「いつもよい」を選んだフォルダは、ホームのフォルダの `.gr-scheduler/allowed-save-folders.txt` に残ります。許可を取り消すには、フォルダの行を消してください。ホームのフォルダで Claude Code を開くか、ホームのフォルダかドライブの一番上に「いつもよい」を選ぶと、GoodRelax Scheduler Relay は、中のどのフォルダにも、聞かずに保存します。問いを画面に出せない AI のアプリでは、GoodRelax Scheduler Relay は、保存先のフォルダの中にだけ保存します。
 
 > - **Where GoodRelax Scheduler Relay saves:** GoodRelax Scheduler Relay saves without asking in the save folder, in the folder where you opened Claude Code, in the folders you added to Claude Code (with `/add-dir`, `--add-dir`, or `additionalDirectories` in the Claude Code settings), and in all subfolders. Before GoodRelax Scheduler Relay saves in any other folder, GoodRelax Scheduler Relay asks you on the Claude Code screen. GoodRelax Scheduler Relay keeps the folders for which you choose Always in `.gr-scheduler/allowed-save-folders.txt` in your home folder. To take back a permission, delete the line of the folder. If you open Claude Code in your home folder, or choose Always for your home folder or for the top of a drive, GoodRelax Scheduler Relay saves without asking in every folder inside. In an AI app that cannot show the question, GoodRelax Scheduler Relay saves only inside the save folder.
+
+保存先と Cowork の文（決定 18〜21）:
+
+| 所 | 日本語 | 英語 |
+| --- | --- | --- |
+| ダウンロードページの保存先の段の初めの文 | 既定では、ホームのフォルダの中の `Documents\GRS`（例 `C:\Users\<name>\Documents\GRS`）に保存します。 | By default Claude saves into the folder `Documents\GRS` in your home folder (for example `C:\Users\<name>\Documents\GRS`). |
+| 同じ段の「既定は…」のかっこ | 既定は `${HOME}/Documents/GRS`。`${HOME}` はホームのフォルダ | the default is `${HOME}/Documents/GRS`; `${HOME}` means your home folder |
+| ダウンロードページのプラグインの文 | Claude Code では、プラグインをインストールすると、GoodRelax Scheduler Relay と GoodRelax Scheduler Command Line Interface の両方を使えます。 | In Claude Code, one plugin installs both GoodRelax Scheduler Relay and GoodRelax Scheduler Command Line Interface. |
+| README の設定の表の「保存先のフォルダ」の既定 | 空: ホームのフォルダの中の `Documents/GRS` フォルダ | empty: the folder `Documents/GRS` in your home folder |
+| README の「動く場所」の表の 2 行目と 3 行目（Cowork の行を消す） | Claude Desktop のチャット（Cowork を含む）｜プラグインの代わりに、ダウンロードページの gr-scheduler-relay.mcpb を使ってください<br>claude.ai とモバイルアプリ｜動きません（PC のプログラムを起動しません） | Chat in Claude Desktop, Cowork included ｜ Use gr-scheduler-relay.mcpb from the download page instead of the plugin<br>Claude on the web and in the mobile apps ｜ Does not run (starts no program on your PC) |
+| `names.json` の `marketplaceDescription` | （英語だけ） | GoodRelax Scheduler (GRS) for Claude Code: GoodRelax Scheduler Relay and GoodRelax Scheduler Command Line Interface in one plugin. |
+
+ダウンロードページの OneDrive の注意（日・英）は、そのままで正しい。README の「ダウンロードページ」の語には、今と同じリンクを付ける。
 
 ---
 
@@ -157,12 +180,12 @@ README の「保存する場所」の段（足した事: Claude Code に足し�
 
 | 入れ方 | 公式の説明で確かめた事 | 確かめられなかった事 |
 | --- | --- | --- |
-| Claude Desktop の拡張機能 | 「Settings > Desktop app」と、「Extensions」の隣の「Manage」（support.claude.com の 10949351） | 「Configure」「Browse」「Save」の 3 つの名。BGQA153 の票の案の字のまま |
+| Claude Desktop の拡張機能 | 「Settings > Desktop app」と、「Extensions」の隣の「Manage」（support.claude.com の 10949351） | 英語の「Configure」「Browse」「Save」の 3 つの名。BGQA153 の票の案の字のまま。日本語の「参照」「保存」は、2026-12-31 の PC の写しで見えた |
 | Claude Code のプラグイン | `/plugin configure <plugin>@<marketplace>` が設定の窓を開く（code.claude.com の plugins/components と plugins/cli-reference）。保存した値は Claude Code の再起動で効く（同じページの `claude plugin configure`） | 窓の中のボタンの名。文には書かない |
 | デスクトップアプリの Code タブのプラグイン | 端末と同じ設定のファイルを読む（plugins/install）。窓を開く命令は Code タブでは動きが違い、端末で打つよう勧めている（desktop） | Code タブの中で設定を変える画面 |
 | Cowork のプラグイン | Cowork は設定の値を人に聞かない（claude.com の plugins/platform-support） | 保存先のフォルダを変える方法。文には書かない |
 
-- 確かめの残り: Cowork と、デスクトップアプリの Code タブで、客が `elicitation` を名乗るか。Cowork では、プラグインの取次が動くか、保存先のフォルダがどこになるか、断りに付く Claude Code の手順が Cowork の人の役に立つかも見る。
+- 確かめの残り: 1 つになった Claude Desktop の画面で、プラグインの取次が動くか。Claude Desktop を起動し直した後に、設定の初めの値が取次に届くか（届いても届かなくても、保存先は同じになる）。
 - β の後の仕事: BGQA142 の問 8-2 の「a」は、Claude Desktop で問いの画面が出ないとき、GRS のページで聞く案（同じ票の b）を β の後に足すと決めた。別の変更要求で行う。
 
 ---
@@ -170,8 +193,10 @@ README の「保存する場所」の段（足した事: Claude Code に足し�
 ## 8. 統合役に書いてほしい台帳の文
 
 - `rulings.md` —— BGQA142 の問 8-2「a」の着地の欄を、`FR-401`・`AG-12` の ⑨（CR-959）に直す。`JDG-2761`（「書き込みを許すのは、GRS Relay の設定 で決めたところだけにしよう」）を、問 8-2 の「a」が改める —— 設定の保存先のフォルダに、人が開いたフォルダと人が許したフォルダを足す。`JDG-2762`（既定の保存先）は変わらない。
-- `changelog.md` —— 「⭐ **GoodRelax Scheduler Relay は、人が許したフォルダに保存する（`CR-959`、BGQA142 の問 8-2）** —— `FR-401`、表 T-773、場面 `SCN-497`〜`SCN-504`・`SCN-640`〜`SCN-644`。問いを見せられない AI のアプリでは、設定の保存先のフォルダの中だけに保存する。GoodRelax Scheduler Command Line Interface は、Mac と Linux で `\` 1 つで始まる名を断る（`IMPS-2255`）」。
+- `changelog.md` —— 「⭐ **GoodRelax Scheduler Relay は、人が許したフォルダに保存する（`CR-959`、BGQA142 の問 8-2）** —— `FR-401`、表 T-773、場面 `SCN-497`〜`SCN-504`・`SCN-640`〜`SCN-646`。問いを見せられない AI のアプリでは、設定の保存先のフォルダの中だけに保存する。GoodRelax Scheduler Command Line Interface は、Mac と Linux で `\` 1 つで始まる名を断る（`IMPS-2255`）」。
 - `rulings.md` に足す行 —— BGQA152 の問 4「a」。着地は用語集の `reasonUnsavedEditsExist`・`reasonOpenedFileUnreadable`（CR-959）。
 - `rulings.md` に足す行 —— BGQA150 の問 1「a」（`relayQuestionTexts` の `saveFolderPermission`、`IMPS-2280`。説明の文は、狭い窓で切れたので、意味を変えずに短くした）、問 2「a」（`IMPS-2284`。オーナーの念のための問い 4 つには BGQA153 の票が答えた）、問 3「a」（`IMPS-2289`・`relayRefusalTexts`・README）。答えの写しは project files の `b-cr954-spec/goodrelax-qa-b150-answered.md`。
 - 残る仕事の行 —— β の後に、GRS のページで保存の許しを聞く案を足す（BGQA142 の問 8-2 の「a」の後半）。
 - `rulings.md` に足す行 —— BGQA153 の問 1「a」（`IMPS-2280` の ②）、問 2「a」（`tools/build_relay_bundle.mjs` の文を変えない）、問 3（名は `saveFolderNotAllowed`。道筋はオーナーが「設定 › デスクトップアプリ › 拡張機能 › 管理」に直した。拡張機能だけの手順で、プラグインの手順は別に持つ。`IMPS-2286`・`relayRefusalTexts`）。答えの写しは project files の `b-cr954-spec/goodrelax-qa-b153-answered.md`。
+- `defects.md` に足す行 —— DFC-4180「拡張機能の設定の保存先に触らないと、GoodRelax Scheduler Relay は、設定の画面に見える場所（`${DOCUMENTS}/GRS`）でなく、ホームのフォルダの `Documents/GRS` に保存する」（2026-12-31、オーナーの PC）。直しは CR-959 の決定 18（`IMPS-2293`、`SCN-645`・`SCN-646`）。
+- `rulings.md` の `JDG-2762` の着地の欄 —— 既定の保存先は「ホームのフォルダの `Documents/GRS`」と書き、`IMPS-2293` を足す。
