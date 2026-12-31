@@ -16336,8 +16336,8 @@ var reasons = [
 	{
 		"specTableRowId": "RS-90",
 		"text": {
-			"ja": "GRS Relay との接続が切れました",
-			"en": "The connection to GRS Relay was lost."
+			"ja": "GoodRelax Scheduler Relay との接続が切れました",
+			"en": "The connection to GoodRelax Scheduler Relay was lost."
 		},
 		"nextStep": {
 			"ja": "AI に開く所を尋ね、AI が答えたアドレスを開き直してから「Agent API」を押してください",
@@ -16347,8 +16347,8 @@ var reasons = [
 	{
 		"specTableRowId": "RS-104",
 		"text": {
-			"ja": "GRS Relay が接続を断りました",
-			"en": "GRS Relay refused the connection."
+			"ja": "GoodRelax Scheduler Relay が接続を断りました",
+			"en": "GoodRelax Scheduler Relay refused the connection."
 		},
 		"nextStep": {
 			"ja": "別のタブで Agent API を有効にしているときは、別のタブの「Agent API」を押して無効にしてから、このタブの「Agent API」を押してください。ほかのときは、AI に開く所を尋ね、AI が答えたアドレスを開き直してください",
@@ -16809,8 +16809,8 @@ var reasons = [
 	{
 		"specTableRowId": "RS-99",
 		"text": {
-			"ja": "貼った文字は GRS Relay のアドレスではありません",
-			"en": "The pasted text is not a GRS Relay address."
+			"ja": "貼った文字は GoodRelax Scheduler Relay のアドレスではありません",
+			"en": "The pasted text is not a GoodRelax Scheduler Relay address."
 		},
 		"nextStep": {
 			"ja": "http://127.0.0.1: で始まり # を含むアドレスを貼ってください",
@@ -16820,30 +16820,30 @@ var reasons = [
 	{
 		"specTableRowId": "RS-100",
 		"text": {
-			"ja": "GRS は GRS Relay に接続できませんでした",
-			"en": "GRS could not connect to GRS Relay."
+			"ja": "GRS は GoodRelax Scheduler Relay に接続できませんでした",
+			"en": "GRS could not connect to GoodRelax Scheduler Relay."
 		},
 		"nextStep": {
-			"ja": "1. アドレス バーの左のボタンを押し、「デバイス上のアプリ」を許可してください。\n2. GRS Relay 接続ダイアログの「接続する」をもう一度押してください。\n3. それでも接続できないときは、AI に「GRS Relay のアドレスを教えて」と頼み、AI が答えたアドレスを GRS Relay 接続ダイアログに貼り直してください。\n4. それでも接続できないときは、GRS Relay が古いかもしれません。{downloadUrl} から GRS Relay の新しいバージョンをダウンロードし、GRS Relay を起動し直してください。GRS Relay を起動し直すと、アドレスが変わります。その後、手順 3 をもう一度行ってください。",
-			"en": "1. Press the button at the left of the address bar, and allow \"Apps on device\".\n2. Press Connect in the GRS Relay Connection Dialog again.\n3. If GRS still cannot connect, ask the AI \"Tell me the GRS Relay address\", and paste the address that the AI answers into the GRS Relay Connection Dialog.\n4. If GRS still cannot connect, GRS Relay may be old. Download the latest GRS Relay from {downloadUrl}, and start GRS Relay again. Starting GRS Relay again changes the address. Then do step 3 again."
+			"ja": "1. アドレス バーの左のボタンを押し、「デバイス上のアプリ」を許可してください。\n2. 「GoodRelax Scheduler Relay」ダイアログの「接続する」をもう一度押してください。\n3. それでも接続できないときは、AI に「GoodRelax Scheduler Relay のアドレスを教えて」と頼み、AI が答えたアドレスを「GoodRelax Scheduler Relay」ダイアログに貼り直してください。\n4. それでも接続できないときは、GoodRelax Scheduler Relay が古いかもしれません。{downloadUrl} から GoodRelax Scheduler Relay の新しいバージョンをダウンロードし、GoodRelax Scheduler Relay を起動し直してください。GoodRelax Scheduler Relay を起動し直すと、アドレスが変わります。その後、手順 3 をもう一度行ってください。",
+			"en": "1. Press the button at the left of the address bar, and allow \"Apps on device\".\n2. Press Connect in the GoodRelax Scheduler Relay dialog again.\n3. If GRS still cannot connect, ask the AI \"Tell me the GoodRelax Scheduler Relay address\", and paste the address that the AI answers into the GoodRelax Scheduler Relay dialog.\n4. If GRS still cannot connect, GoodRelax Scheduler Relay may be old. Download the latest GoodRelax Scheduler Relay from {downloadUrl}, and start GoodRelax Scheduler Relay again. Starting GoodRelax Scheduler Relay again changes the address. Then do step 3 again."
 		}
 	},
 	{
 		"specTableRowId": "RS-102",
 		"text": {
-			"ja": "新しいバージョンの GRS Relay があります",
-			"en": "A newer version of GRS Relay is available."
+			"ja": "新しいバージョンの GoodRelax Scheduler Relay があります",
+			"en": "A newer version of GoodRelax Scheduler Relay is available."
 		},
 		"nextStep": {
-			"ja": "{downloadUrl} から新しい GRS Relay をダウンロードして、再インストールしてください",
-			"en": "Download the latest GRS Relay from {downloadUrl}, and then reinstall GRS Relay."
+			"ja": "{downloadUrl} から新しい GoodRelax Scheduler Relay をダウンロードして、再インストールしてください",
+			"en": "Download the latest GoodRelax Scheduler Relay from {downloadUrl}, and then reinstall GoodRelax Scheduler Relay."
 		}
 	},
 	{
 		"specTableRowId": "RS-103",
 		"text": {
-			"ja": "GRS Relay が、このページより新しいバージョンのページを配っています",
-			"en": "GRS Relay serves a newer version of this page."
+			"ja": "GoodRelax Scheduler Relay が、このページより新しいバージョンのページを配っています",
+			"en": "GoodRelax Scheduler Relay serves a newer version of this page."
 		},
 		"nextStep": {
 			"ja": "このページで文書を保存してから、{relayPageUrl} を開いて、文書を開き直してください",
@@ -17249,15 +17249,15 @@ var questions = [
 	{
 		"specTableRowId": "QN-18",
 		"text": {
-			"ja": "GRS Relay のバージョンが古いので、このページは GRS Relay に接続できません。ダウンロードページを開きますか？ ダウンロードページで新しい GRS Relay をダウンロードして、再インストールしてください",
-			"en": "GRS Relay is an older version, so this page cannot connect to GRS Relay. Open the download page? On the download page, download the latest GRS Relay and reinstall GRS Relay."
+			"ja": "GoodRelax Scheduler Relay のバージョンが古いので、このページは GoodRelax Scheduler Relay に接続できません。ダウンロードページを開きますか？ ダウンロードページで新しい GoodRelax Scheduler Relay をダウンロードして、再インストールしてください",
+			"en": "GoodRelax Scheduler Relay is an older version, so this page cannot connect to GoodRelax Scheduler Relay. Open the download page? On the download page, download the latest GoodRelax Scheduler Relay and reinstall GoodRelax Scheduler Relay."
 		}
 	},
 	{
 		"specTableRowId": "QN-19",
 		"text": {
-			"ja": "このページのバージョンが古いので、GRS Relay に接続できません。GRS Relay が配る新しいページを開きますか？ 新しいページは別のタブで開きます。このページで文書を保存してから、新しいページで文書を開き直してください",
-			"en": "This page is an older version, so this page cannot connect to GRS Relay. Open the newer page that GRS Relay serves? The newer page opens in another tab. Save the document on this page, and then open the document again on the newer page."
+			"ja": "このページのバージョンが古いので、GoodRelax Scheduler Relay に接続できません。GoodRelax Scheduler Relay が配る新しいページを開きますか？ 新しいページは別のタブで開きます。このページで文書を保存してから、新しいページで文書を開き直してください",
+			"en": "This page is an older version, so this page cannot connect to GoodRelax Scheduler Relay. Open the newer page that GoodRelax Scheduler Relay serves? The newer page opens in another tab. Save the document on this page, and then open the document again on the newer page."
 		}
 	},
 	{
@@ -17455,26 +17455,26 @@ var dropCue = [{
 		"en": "Drop the file to open the file"
 	}
 }];
-var relayConnectionDialog = [
+var relayDialog = [
 	{
 		"part": "title",
 		"text": {
-			"ja": "GRS Relay 接続ダイアログ",
-			"en": "GRS Relay Connection"
+			"ja": "GoodRelax Scheduler Relay",
+			"en": "GoodRelax Scheduler Relay"
 		}
 	},
 	{
 		"part": "addressLabel",
 		"text": {
-			"ja": "GRS Relay のアドレス",
-			"en": "GRS Relay address"
+			"ja": "GoodRelax Scheduler Relay のアドレス",
+			"en": "GoodRelax Scheduler Relay address"
 		}
 	},
 	{
 		"part": "addressHint",
 		"text": {
-			"ja": "AI に「GRS Relay のアドレスを教えて」と頼み、AI が答えたアドレスを全部貼ってください。",
-			"en": "Ask the AI \"Tell me the GRS Relay address\", and paste the whole address that the AI answers."
+			"ja": "AI に「GoodRelax Scheduler Relay のアドレスを教えて」と頼み、AI が答えたアドレスを全部貼ってください。",
+			"en": "Ask the AI \"Tell me the GoodRelax Scheduler Relay address\", and paste the whole address that the AI answers."
 		}
 	},
 	{
@@ -22052,7 +22052,7 @@ var uiPartNames = {
 	"U-66": "Delay Diagnosis Report",
 	"U-67": "Filtered by Checks Bar",
 	"U-68": "Drop Cue",
-	"U-69": "GRS Relay Connection Dialog",
+	"U-69": "GoodRelax Scheduler Relay Dialog",
 	"U-70": "View",
 	"U-71": "Time Axis"
 };
@@ -29028,15 +29028,15 @@ const TEXT_ENTRY_EVENT_TYPES = [
 	"watermarkUnlockAnswered",
 	"watermarkUnlockMatched",
 	"watermarkUnlockMismatched",
-	"relayConnectionAsked",
-	"relayConnectionAnswered",
+	"relayDialogAsked",
+	"relayDialogAnswered",
 	"relayAddressMatched",
 	"relayAddressMismatched",
-	"relayConnectionWithdrawn"
+	"relayDialogWithdrawn"
 ];
 const SURFACE_OPENED_BY = {
 	watermarkEntryPressed: "U-60",
-	relayConnectionAsked: "U-69"
+	relayDialogAsked: "U-69"
 };
 [...TEXT_ENTRY_EVENT_TYPES];
 /** @purity pure */
@@ -29167,7 +29167,7 @@ const SCREEN_VALUES_GUARDS = {
 	isWatermarkUnlockSurface: (values) => {
 		return (values.currentDialogDisplayState.kind === "open" ? values.currentDialogDisplayState.surfaceName : null) === "U-60";
 	},
-	isRelayConnectionSurface: (values) => {
+	isRelayDialogSurface: (values) => {
 		return (values.currentDialogDisplayState.kind === "open" ? values.currentDialogDisplayState.surfaceName : null) === "U-69";
 	}
 };
@@ -29381,11 +29381,11 @@ regionTable({
 						reason: "RS-41"
 					}
 				}] },
-				relayConnectionAsked: {
+				relayDialogAsked: {
 					closed: [{ to: "open" }],
 					open: [{
 						guard: [{
-							name: "isRelayConnectionSurface",
+							name: "isRelayDialogSurface",
 							not: true
 						}, {
 							name: "isFlowAwaitingAnswer",
@@ -29395,7 +29395,7 @@ regionTable({
 						effect: "tellFlowSurfaceClosed"
 					}, {
 						guard: [{
-							name: "isRelayConnectionSurface",
+							name: "isRelayDialogSurface",
 							not: true
 						}, { name: "isFlowAwaitingAnswer" }],
 						to: "open",
@@ -29405,31 +29405,31 @@ regionTable({
 						}
 					}]
 				},
-				relayConnectionAnswered: { open: [{
-					guard: [{ name: "isRelayConnectionSurface" }, { name: "isProceeding" }],
+				relayDialogAnswered: { open: [{
+					guard: [{ name: "isRelayDialogSurface" }, { name: "isProceeding" }],
 					to: "open",
 					effect: "checkRelayAddress"
 				}, {
-					guard: [{ name: "isRelayConnectionSurface" }, {
+					guard: [{ name: "isRelayDialogSurface" }, {
 						name: "isProceeding",
 						not: true
 					}],
 					to: "closed"
 				}] },
 				relayAddressMatched: { open: [{
-					guard: [{ name: "isRelayConnectionSurface" }],
+					guard: [{ name: "isRelayDialogSurface" }],
 					to: "closed"
 				}] },
 				relayAddressMismatched: { open: [{
-					guard: [{ name: "isRelayConnectionSurface" }],
+					guard: [{ name: "isRelayDialogSurface" }],
 					to: "open",
 					effect: {
 						type: "raiseNotification",
 						reason: "RS-99"
 					}
 				}] },
-				relayConnectionWithdrawn: { open: [{
-					guard: [{ name: "isRelayConnectionSurface" }],
+				relayDialogWithdrawn: { open: [{
+					guard: [{ name: "isRelayDialogSurface" }],
 					to: "closed"
 				}] }
 			}
@@ -30059,7 +30059,7 @@ regionTable({
 		isShiftZero: (_values, event) => SCREEN_VALUES_GUARDS.isShiftZero(event),
 		isSurfaceTarget: (_values, event) => SCREEN_VALUES_GUARDS.isSurfaceTarget(event),
 		isWatermarkUnlockSurface: (values, _event) => SCREEN_VALUES_GUARDS.isWatermarkUnlockSurface(values),
-		isRelayConnectionSurface: (values, _event) => SCREEN_VALUES_GUARDS.isRelayConnectionSurface(values)
+		isRelayDialogSurface: (values, _event) => SCREEN_VALUES_GUARDS.isRelayDialogSurface(values)
 	}
 });
 Object.freeze({});
@@ -33836,7 +33836,7 @@ var files = [
 new Map(openChooser.map((entry) => [entry.part, entry]));
 new Map(differenceReview.map((entry) => [entry.part, entry]));
 new Map(helpLegal.map((entry) => [entry.part, entry]));
-new Map(relayConnectionDialog.map((entry) => [entry.part, entry]));
+new Map(relayDialog.map((entry) => [entry.part, entry]));
 new Map(surfaces.map((entry) => [entry.name, entry.heading]));
 notificationDismiss[0]?.text;
 openChooser.find((entry) => entry.part === "cancel")?.text;
@@ -46178,7 +46178,7 @@ var tools = [
 	},
 	{
 		"name": "readPageUrl",
-		"description": "Returns the address (URL) of the GRS page that GRS Relay serves, and whether a GRS page holds a connection to GRS Relay now.\nCall readPageUrl when the person asks for the address and before any work starts. If isPageConnected is false, open pageUrl with openPageInBrowser, or ask the person to open pageUrl in a browser (the whole address, the part after # included); then ask the person to open a document in the GRS page at pageUrl and press the Agent API button in the page header, so that the GRS page can connect to GRS Relay.\nreadPageUrl also returns isRelayUpdateRecommended and isPageUpdateRecommended, and returns connectionRefusalReason only after GRS Relay refuses a GRS page because of an Agent API version. If isRelayUpdateRecommended is true or connectionRefusalReason is relayAgentApiVersionTooOld, GRS Relay is older than the version that the GRS page recommends or needs: ask the person to download the latest GRS Relay from the download page and reinstall GRS Relay. If isPageUpdateRecommended is true or connectionRefusalReason is pageAgentApiVersionTooOld, the GRS page is older than the version that GRS Relay recommends or needs: ask the person to save the document on the GRS page, open pageUrl, and open the document again on the GRS page at pageUrl.\nreadPageUrl answers even before a GRS page connects. pageUrl changes each time GRS Relay starts.",
+		"description": "Returns the address (URL) of the GRS page that GoodRelax Scheduler Relay serves, and whether a GRS page holds a connection to GoodRelax Scheduler Relay now.\nCall readPageUrl when the person asks for the address and before any work starts. If isPageConnected is false, open pageUrl with openPageInBrowser, or ask the person to open pageUrl in a browser (the whole address, the part after # included); then ask the person to open a document in the GRS page at pageUrl and press the Agent API button in the page header, so that the GRS page can connect to GoodRelax Scheduler Relay.\nreadPageUrl also returns isRelayUpdateRecommended and isPageUpdateRecommended, and returns connectionRefusalReason only after GoodRelax Scheduler Relay refuses a GRS page because of an Agent API version. If isRelayUpdateRecommended is true or connectionRefusalReason is relayAgentApiVersionTooOld, GoodRelax Scheduler Relay is older than the version that the GRS page recommends or needs: ask the person to download the latest GoodRelax Scheduler Relay from the download page and reinstall GoodRelax Scheduler Relay. If isPageUpdateRecommended is true or connectionRefusalReason is pageAgentApiVersionTooOld, the GRS page is older than the version that GoodRelax Scheduler Relay recommends or needs: ask the person to save the document on the GRS page, open pageUrl, and open the document again on the GRS page at pageUrl.\nreadPageUrl answers even before a GRS page connects. pageUrl changes each time GoodRelax Scheduler Relay starts.",
 		"inputSchema": {
 			"type": "object",
 			"properties": {}
@@ -46186,7 +46186,7 @@ var tools = [
 	},
 	{
 		"name": "openPageInBrowser",
-		"description": "Opens pageUrl, the whole address (URL) of the GRS page that GRS Relay serves, in the default browser of the person's computer, and returns pageUrl, isPageConnected, isRelayUpdateRecommended, isPageUpdateRecommended and, after a refusal, connectionRefusalReason.\nCall openPageInBrowser once instead of asking the person to copy pageUrl into a browser. openPageInBrowser takes no argument: GRS Relay opens only pageUrl.\nIf a GRS page already holds a connection to GRS Relay, GRS Relay opens nothing and answers isPageConnected true: GRS Relay accepts one GRS page at a time.\nRight after the browser opens the GRS page, isPageConnected is false: the GRS page connects to GRS Relay only after the person opens a document in the GRS page and presses the Agent API button in the page header. Ask the person to do the two steps.\nThe accepted answer also carries isRelayUpdateRecommended, isPageUpdateRecommended and connectionRefusalReason, as readPageUrl returns the three keys. Ask the person to update GRS Relay or to open pageUrl, as the readPageUrl description says.\nWhile you wait for the person, call readPageUrl to see isPageConnected. Do not call openPageInBrowser again: each call opens one more browser tab until the GRS page connects.\nIf GRS Relay cannot start the default browser, the answer is a refusal with the reason browserNotOpened and pageUrl: ask the person to open pageUrl in a browser, the whole address, the part after # included.",
+		"description": "Opens pageUrl, the whole address (URL) of the GRS page that GoodRelax Scheduler Relay serves, in the default browser of the person's computer, and returns pageUrl, isPageConnected, isRelayUpdateRecommended, isPageUpdateRecommended and, after a refusal, connectionRefusalReason.\nCall openPageInBrowser once instead of asking the person to copy pageUrl into a browser. openPageInBrowser takes no argument: GoodRelax Scheduler Relay opens only pageUrl.\nIf a GRS page already holds a connection to GoodRelax Scheduler Relay, GoodRelax Scheduler Relay opens nothing and answers isPageConnected true: GoodRelax Scheduler Relay accepts one GRS page at a time.\nRight after the browser opens the GRS page, isPageConnected is false: the GRS page connects to GoodRelax Scheduler Relay only after the person opens a document in the GRS page and presses the Agent API button in the page header. Ask the person to do the two steps.\nThe accepted answer also carries isRelayUpdateRecommended, isPageUpdateRecommended and connectionRefusalReason, as readPageUrl returns the three keys. Ask the person to update GoodRelax Scheduler Relay or to open pageUrl, as the readPageUrl description says.\nWhile you wait for the person, call readPageUrl to see isPageConnected. Do not call openPageInBrowser again: each call opens one more browser tab until the GRS page connects.\nIf GoodRelax Scheduler Relay cannot start the default browser, the answer is a refusal with the reason browserNotOpened and pageUrl: ask the person to open pageUrl in a browser, the whole address, the part after # included.",
 		"inputSchema": {
 			"type": "object",
 			"properties": {}
@@ -46218,14 +46218,14 @@ var tools = [
 				},
 				"requestedGrsJsonVersion": {
 					"type": "string",
-					"description": "Optional: the grsJsonVersion of the file you edit, a semver MAJOR.MINOR.PATCH (for example 1.0.0). A greater major than the schema of GRS Relay is refused with grsJsonVersionTooNew and a smaller major with grsJsonVersionTooOld; a newer minor or patch returns the schema with a note"
+					"description": "Optional: the grsJsonVersion of the file you edit, a semver MAJOR.MINOR.PATCH (for example 1.0.0). A greater major than the schema of GoodRelax Scheduler Relay is refused with grsJsonVersionTooNew and a smaller major with grsJsonVersionTooOld; a newer minor or patch returns the schema with a note"
 				}
 			}
 		}
 	},
 	{
 		"name": "readHowToConvertScheduleToGrsJson",
-		"description": "Returns the instructions for turning a schedule made in another tool, such as an Excel workbook, PowerPoint slides, a PDF or an image of a schedule, into GRS JSON.\nCall readHowToConvertScheduleToGrsJson first when the person asks to turn such a schedule into GRS, and follow the instructions: the instructions say what to ask the person, how to read the GRS JSON Schema with readSchema, and how to hand the GRS JSON over at the end (GRS Relay opens the GRS JSON in the GRS page with importDocument; GRS CLI writes a file and checks the file with validateDocument).\nreadHowToConvertScheduleToGrsJson takes no arguments and answers even before a GRS page connects.",
+		"description": "Returns the instructions for turning a schedule made in another tool, such as an Excel workbook, PowerPoint slides, a PDF or an image of a schedule, into GRS JSON.\nCall readHowToConvertScheduleToGrsJson first when the person asks to turn such a schedule into GRS, and follow the instructions: the instructions say what to ask the person, how to read the GRS JSON Schema with readSchema, and how to hand the GRS JSON over at the end (GoodRelax Scheduler Relay opens the GRS JSON in the GRS page with importDocument; GoodRelax Scheduler Command Line Interface writes a file and checks the file with validateDocument).\nreadHowToConvertScheduleToGrsJson takes no arguments and answers even before a GRS page connects.",
 		"inputSchema": {
 			"type": "object",
 			"properties": {}
@@ -46590,7 +46590,7 @@ var tools = [
 	},
 	{
 		"name": "reopenFile",
-		"description": "Reads again the file that the person opened on the GRS page, and replaces the document on the screen with the content of the file.\nCall reopenFile after another program, such as GRS CLI, changed the file. reopenFile takes no path: GRS reads only the file that the person opened.\nIf the GRS page holds unsaved edits, GRS changes nothing and refuses with unsavedEditsExist. Ask the person in the chat whether to discard the unsaved edits. Do not ask the person to save first: saving can overwrite the change that the other program wrote to the file.\nPass canDiscardUnsavedEdits true only after the person agrees, with the stamp from the unsavedEditsExist refusal as expectedStamp. If GRS refuses with unsavedEditsExist again, the document changed after the earlier refusal: ask the person again before you retry. undoEdit cannot bring the discarded edits back: reopenFile also clears the undo history. To keep a copy, call exportJson with a new fileName before you call reopenFile.\nA scroll position, a zoom, a display switch or a panel width that the person changed is not an unsaved edit for reopenFile: GRS keeps the changed values on the screen.\nIf GRS cannot read the whole file, for example while the other program is still writing the file, GRS changes nothing and refuses with openedFileUnreadable. Call reopenFile again after the other program finishes. If GRS refuses with openedFileUnreadable again, tell the person that the file is missing or broken.\nIf the answer is noOpenedFile, call requestOpenFile.\nCompare the returned stamp with the stamp that the other program wrote: a different stamp means that the file changed again, or that the GRS page holds another file, even if openedFileName is the same.\nWhen openedFileName ends in .xml (an MSPDI file), the returned stamp is the time when GRS read the file: check the content with readDocument instead of the stamp.\nIf the MSPDI file has a Baseline and you leave out appliesMspdiBaseline, GRS changes nothing and refuses with importNotApplied and the cause mspdiBaselineChoiceNeeded. Ask the person in the chat whether GRS should also apply the Baseline from the MSPDI file, then call reopenFile again with the answer as appliesMspdiBaseline.\nIf tasks in the file refer to parent tasks or predecessors that are missing from the file or that GRS cannot import, and you leave out removesMissingReferences, GRS changes nothing and refuses with importNotApplied and the cause missingReferenceChoiceNeeded. Ask the person in the chat whether GRS should remove the references and open the file, then call reopenFile again with the answer as removesMissingReferences. If removesMissingReferences is false, GRS refuses with documentInvalid. GRS returns missingReferenceChoiceNeeded before mspdiBaselineChoiceNeeded.",
+		"description": "Reads again the file that the person opened on the GRS page, and replaces the document on the screen with the content of the file.\nCall reopenFile after another program, such as GoodRelax Scheduler Command Line Interface, changed the file. reopenFile takes no path: GRS reads only the file that the person opened.\nIf the GRS page holds unsaved edits, GRS changes nothing and refuses with unsavedEditsExist. Ask the person in the chat whether to discard the unsaved edits. Do not ask the person to save first: saving can overwrite the change that the other program wrote to the file.\nPass canDiscardUnsavedEdits true only after the person agrees, with the stamp from the unsavedEditsExist refusal as expectedStamp. If GRS refuses with unsavedEditsExist again, the document changed after the earlier refusal: ask the person again before you retry. undoEdit cannot bring the discarded edits back: reopenFile also clears the undo history. To keep a copy, call exportJson with a new fileName before you call reopenFile.\nA scroll position, a zoom, a display switch or a panel width that the person changed is not an unsaved edit for reopenFile: GRS keeps the changed values on the screen.\nIf GRS cannot read the whole file, for example while the other program is still writing the file, GRS changes nothing and refuses with openedFileUnreadable. Call reopenFile again after the other program finishes. If GRS refuses with openedFileUnreadable again, tell the person that the file is missing or broken.\nIf the answer is noOpenedFile, call requestOpenFile.\nCompare the returned stamp with the stamp that the other program wrote: a different stamp means that the file changed again, or that the GRS page holds another file, even if openedFileName is the same.\nWhen openedFileName ends in .xml (an MSPDI file), the returned stamp is the time when GRS read the file: check the content with readDocument instead of the stamp.\nIf the MSPDI file has a Baseline and you leave out appliesMspdiBaseline, GRS changes nothing and refuses with importNotApplied and the cause mspdiBaselineChoiceNeeded. Ask the person in the chat whether GRS should also apply the Baseline from the MSPDI file, then call reopenFile again with the answer as appliesMspdiBaseline.\nIf tasks in the file refer to parent tasks or predecessors that are missing from the file or that GRS cannot import, and you leave out removesMissingReferences, GRS changes nothing and refuses with importNotApplied and the cause missingReferenceChoiceNeeded. Ask the person in the chat whether GRS should remove the references and open the file, then call reopenFile again with the answer as removesMissingReferences. If removesMissingReferences is false, GRS refuses with documentInvalid. GRS returns missingReferenceChoiceNeeded before mspdiBaselineChoiceNeeded.",
 		"inputSchema": {
 			"type": "object",
 			"properties": {
@@ -46899,7 +46899,7 @@ function semverNumbersOf(version) {
 }
 /** @purity pure */
 function newerMinorNote(grsJsonVersion, requestedGrsJsonVersion) {
-	return `GRS Relay knows GRS JSON ${grsJsonVersion}, and you asked for GRS JSON ${requestedGrsJsonVersion}. When you edit the file, keep every key and every value that the returned schema does not list, unchanged. Ask the person to update GRS Relay to the latest version.`;
+	return `GoodRelax Scheduler Relay knows GRS JSON ${grsJsonVersion}, and you asked for GRS JSON ${requestedGrsJsonVersion}. When you edit the file, keep every key and every value that the returned schema does not list, unchanged. Ask the person to update GoodRelax Scheduler Relay to the latest version.`;
 }
 /** @purity pure */
 function requestedVersionReading(held, requested) {
@@ -46920,7 +46920,7 @@ function requestedVersionReading(held, requested) {
 	const [askedMajor, askedMinor, askedPatch] = asked;
 	const [ownMajor, ownMinor, ownPatch] = own;
 	if (askedMajor > ownMajor) {
-		const message = `GRS JSON ${String(requested)} is newer than every version GRS Relay knows (${String(held)})`;
+		const message = `GRS JSON ${String(requested)} is newer than every version GoodRelax Scheduler Relay knows (${String(held)})`;
 		return {
 			kind: "refused",
 			result: relayRefusalResult(READ_SCHEMA, "grsJsonVersionTooNew", message, { newestKnownGrsJsonVersion: held })
@@ -46928,7 +46928,7 @@ function requestedVersionReading(held, requested) {
 	}
 	if (askedMajor < ownMajor) {
 		const oldest = `${ownMajor}.0.0`;
-		const message = `GRS JSON ${String(requested)} is older than ${oldest}, the oldest version GRS Relay reads`;
+		const message = `GRS JSON ${String(requested)} is older than ${oldest}, the oldest version GoodRelax Scheduler Relay reads`;
 		const extra = {
 			oldestReadableGrsJsonVersion: oldest,
 			converterUrl: NOT_STORED_RELAY_CONVERTER_ADDRESS["S-638"]
@@ -47303,8 +47303,8 @@ var image_to_grs_json_prompt_default = {
 	emptyDocument: "{\"$schema\":\"https://goodrelax.github.io/gr-scheduler/spec/_source/grs-document.schema.json\",\"grsJsonVersion\":\"2.1.0\",\"documentStamp\":{\"scheduleDataUpdatedAt\":\"2026-08-20T00:00:00Z\",\"documentUpdatedAt\":\"2026-08-20T00:00:00Z\",\"lastEditedBy\":{\"type\":\"agent\",\"name\":\"ai-conversion\"}},\"documentSettings\":{\"displayScaleRatio\":1,\"fontSizePreset\":\"medium\",\"isThemeMonochrome\":false,\"themeHue\":\"blue\",\"isTimeOfDayVisible\":false,\"dayWidthPx\":3.75,\"verticalZoom\":{\"ratio\":1,\"automaticallyShownDepth\":4},\"taskGroupPanelWidthPx\":188,\"isTaskGroupPanelWidthFixed\":false,\"taskPlacementDirection\":\"bottomToTop\",\"scheduleCanvasElements\":{\"isPlanBarVisible\":true,\"isActualBarVisible\":true,\"isBaselineOutlineVisible\":false,\"isAssigneeLabelVisible\":false,\"isActualToPlannedDurationLabelVisible\":false,\"isProgressStatusMarkVisible\":true,\"isPlanDatesVisible\":false,\"isDependencyLineVisible\":true,\"isProgressLineVisible\":false,\"isDateGridLinesVisible\":false,\"isTaskGroupGridLinesVisible\":true},\"delayDiagnosisSettings\":{\"parentTaskProgressToleranceWorkingDays\":1}},\"scheduleData\":{\"scheduleDataTimeZone\":{\"utcOffset\":\"+00:00\"},\"sourceFormat\":\"grs\",\"importedTopTaskOutlineLevel\":1,\"mspdiImportCount\":0,\"highestIssuedUid\":0,\"project\":{\"calendarUid\":1,\"weekStartDay\":1},\"calendars\":[{\"uid\":1,\"name\":\"Standard\",\"isBaseCalendar\":true,\"weekDays\":[{\"dayType\":1,\"dayWorking\":false},{\"dayType\":2,\"dayWorking\":true},{\"dayType\":3,\"dayWorking\":true},{\"dayType\":4,\"dayWorking\":true},{\"dayType\":5,\"dayWorking\":true},{\"dayType\":6,\"dayWorking\":true},{\"dayType\":7,\"dayWorking\":false}]}],\"taskGroups\":[{\"id\":\"00000000-0000-4000-8000-000000000001\",\"name\":\"Task Group 1\",\"siblingIndex\":0,\"style\":{\"color\":{\"type\":\"theme\"}}}]}}",
 	agentParts: {
 		"before": "# Before you start (instructions read through a GRS tool)\nA GRS tool handed you the prompt below, so the prompt was not written for you by a person. Read the prompt with these changes:\n- The blanks in [ ] under \"Attachments\" and \"Assumptions\" are for a person to fill. Fill each blank from the files the person gave you and from the words of the person. Before you write the GRS JSON, ask the person about each blank that the files and the words do not answer and that has no default. Keep the default of a blank that names a default, unless the person said otherwise.\n- No schema file is attached. Read the GRS JSON Schema with the readSchema tool instead: first with part 'notes', then with part 'document' and the defs you need (for example Task, TaskGroup, PredecessorLink, Resource and Assignment), or with part 'document' and returnsWholeSchema true.\n- Step 3 of \"Output\" changes: do not put the GRS JSON in your answer. Hand the GRS JSON over as \"Handing over the GRS JSON\" at the end says.\n- When the original has a date or a person's name that you cannot read, or a bar whose dates you cannot place on the time scale, do not fill the date or the name with a guess: ask the person, and write the GRS JSON after the person answers. When the original shows no people, do not ask about people.\n- Write the tables, the lists and the questions for the person in the language the person writes in.",
-		"cli": "# Handing over the GRS JSON (GRS CLI)\nGRS CLI runs a tool on the command line as grs-cli <tool> [<grs-json-file>] [--<argument> <value>]...; grs-cli <tool> --help shows the arguments of the tool.\n1. Ask the person where to save the GRS JSON file, unless the person already said where. Ask the person before you replace an existing file.\n2. Write the GRS JSON to the file as UTF-8 text.\n3. Check the file: grs-cli validateDocument <grs-json-file>\n4. When schemaViolation or documentInvalid has a problemCount above 0, read the faults GRS CLI prints on stderr, correct the file, and check the file again. Repeat until both counts are 0.\n5. Never delete a task, a date or a person only to bring a count to 0; ask the person instead.\n6. The other checks (for example actualDateAfterNow and plannedFinishPassedWithoutActualFinish) describe the schedule itself, not a mistake in the conversion. Tell the person the counts and the task uids of the other checks, and do not change the file for the other checks unless the person asks.\n7. Tell the person the name of the file, and that GRS opens the file with Open or when the person drops the file on the GRS page.",
-		"relay": "# Handing over the GRS JSON (GRS Relay)\n1. Call readPageUrl. When isPageConnected is false, connect a GRS page first, as the GRS Relay instructions say.\n2. Call readStamp and keep the stamp.\n3. Call importDocument with source {\"grsJsonText\": \"<the GRS JSON>\"}.\n4. When importDocument refuses with schemaViolation or documentInvalid, read the refusal message, correct the GRS JSON, and call importDocument again.\n5. Never delete a task, a date or a person only to pass the check; ask the person instead.\n6. When the answer holds pendingQuestion, the GRS page asks the person whether to replace the open document, to add the GRS JSON to the open document, or to overlay the GRS JSON as the baseline. Tell the person to choose on the GRS page. GRS does not send the choice of the person to you: compare the stamp from readStamp with the stamp you kept to see whether GRS applied the import.\n7. When the person wants the schedule as a file, save the schedule with exportJson."
+		"cli": "# Handing over the GRS JSON (GoodRelax Scheduler Command Line Interface)\nGoodRelax Scheduler Command Line Interface runs a tool on the command line as gr-scheduler-cli <tool> [<grs-json-file>] [--<argument> <value>]...; gr-scheduler-cli <tool> --help shows the arguments of the tool.\n1. Ask the person where to save the GRS JSON file, unless the person already said where. Ask the person before you replace an existing file.\n2. Write the GRS JSON to the file as UTF-8 text.\n3. Check the file: gr-scheduler-cli validateDocument <grs-json-file>\n4. When schemaViolation or documentInvalid has a problemCount above 0, read the faults GoodRelax Scheduler Command Line Interface prints on stderr, correct the file, and check the file again. Repeat until both counts are 0.\n5. Never delete a task, a date or a person only to bring a count to 0; ask the person instead.\n6. The other checks (for example actualDateAfterNow and plannedFinishPassedWithoutActualFinish) describe the schedule itself, not a mistake in the conversion. Tell the person the counts and the task uids of the other checks, and do not change the file for the other checks unless the person asks.\n7. Tell the person the name of the file, and that GRS opens the file with Open or when the person drops the file on the GRS page.",
+		"relay": "# Handing over the GRS JSON (GoodRelax Scheduler Relay)\n1. Call readPageUrl. When isPageConnected is false, connect a GRS page first, as the GoodRelax Scheduler Relay instructions say.\n2. Call readStamp and keep the stamp.\n3. Call importDocument with source {\"grsJsonText\": \"<the GRS JSON>\"}.\n4. When importDocument refuses with schemaViolation or documentInvalid, read the refusal message, correct the GRS JSON, and call importDocument again.\n5. Never delete a task, a date or a person only to pass the check; ask the person instead.\n6. When the answer holds pendingQuestion, the GRS page asks the person whether to replace the open document, to add the GRS JSON to the open document, or to overlay the GRS JSON as the baseline. Tell the person to choose on the GRS page. GRS does not send the choice of the person to you: compare the stamp from readStamp with the stamp you kept to see whether GRS applied the import.\n7. When the person wants the schedule as a file, save the schedule with exportJson."
 	}
 };
 // src/use-case/import-schedule-from-image/import-schedule-from-image.ts
@@ -47519,7 +47519,7 @@ function asOpenedForTheCheck(incoming) {
 const DEVICE_NAME = /^(con|prn|aux|nul|com[0-9¹²³]|lpt[0-9¹²³]|conin\$|conout\$)$/i;
 const FORBIDDEN_CHARACTERS = /[<>:"|?*\u0000-\u001f]/;
 const HIDDEN_CHARACTERS = /[\u007f-\u009f\u061c\u200e\u200f\u2028-\u202e\u2066-\u2069]/;
-const FULL_PATH_START = /^(?:[a-z]:[\\/]|[\\/]{2}|\/)/i;
+const FULL_PATH_START = /^(?:[a-z]:[\\/]|[\\/]{1,2})/i;
 const NETWORK_START_LENGTH = 2;
 const FEWEST_NETWORK_PARTS = 3;
 const PATH_SEPARATORS = /[\\/]/;
@@ -51235,20 +51235,20 @@ function convertedText(doc) {
 function withoutBom$1(text) {
 	return text.charCodeAt(0) === 65279 ? text.slice(1) : text;
 }
-// tools/grs-cli/cli-help-text.ts
+// tools/gr-scheduler-cli/cli-help-text.ts
 const EDIT_HELP = `A write requires expectedStamp. A --dryRun returns the file stamp as expectedStamp and makes no backup.
 An edit of an older file saves the newest GRS JSON version. A GRS that knows only an older major version cannot open the saved file.
-Before each edit, GRS CLI keeps the previous content beside the file with -auto-bak added to the name (for example plan-auto-bak.json), and the next edit replaces that backup.
-GRS CLI also keeps a dated backup beside the file, for example plan-auto-bak-20261230-235100.json. GRS CLI makes a dated backup when no dated backup is newer than 15 minutes, and whenever GRS CLI converts a file in an older format.
-After an edit, GRS CLI deletes the dated backups older than 30 days. The 10 newest dated backups and the backups of files in an older format stay.
-GRS CLI refuses an edit and writes no file when GRS cannot open the edited schedule. GRS CLI reads only UTF-8 text.\nA write reports the outcome and changedParts. A dry run reports the outcome, expectedStamp, the task, dependency and project field differences, changedTasksOnOpen, and changedParts.
+Before each edit, GoodRelax Scheduler Command Line Interface keeps the previous content beside the file with -auto-bak added to the name (for example plan-auto-bak.json), and the next edit replaces that backup.
+GoodRelax Scheduler Command Line Interface also keeps a dated backup beside the file, for example plan-auto-bak-20261230-235100.json. GoodRelax Scheduler Command Line Interface makes a dated backup when no dated backup is newer than 15 minutes, and whenever GoodRelax Scheduler Command Line Interface converts a file in an older format.
+After an edit, GoodRelax Scheduler Command Line Interface deletes the dated backups older than 30 days. The 10 newest dated backups and the backups of files in an older format stay.
+GoodRelax Scheduler Command Line Interface refuses an edit and writes no file when GRS cannot open the edited schedule. GoodRelax Scheduler Command Line Interface reads only UTF-8 text.\nA write reports the outcome and changedParts. A dry run reports the outcome, expectedStamp, the task, dependency and project field differences, changedTasksOnOpen, and changedParts.
 For an older file, the write and the dry run also report grsJsonVersion.`;
-const EXPORT_NAME_HELP = "Use a name relative to the current directory, or a full path to a file in any folder. The name holds no device name, no \"..\" part, and no colon except after a drive letter. The export and backup names cannot point to the source file. GRS CLI makes the missing folders of the name.";
+const EXPORT_NAME_HELP = "Use a name relative to the current directory, or a full path to a file in any folder. The name holds no device name, no \"..\" part, and no colon except after a drive letter. The export and backup names cannot point to the source file. GoodRelax Scheduler Command Line Interface makes the missing folders of the name.";
 const CLI_PUBLICATION_HELP = Object.freeze([
 	EDIT_HELP,
 	EXPORT_NAME_HELP,
-	"GRS CLI needs Node.js 20.19 or later on the 20.x line, or Node.js 22.12 or later. Schedule reads use the named file. readDocumentDifferences also reads the supplied comparison input. Version and schema commands read no schedule file. Validation can use the system clock. GRS CLI needs no GRS page, no GRS Relay and no network access.",
-	"GRS CLI answers in the same shape as GRS Relay, although GRS CLI uses no GRS page and no GRS Relay.\nIn a refusal, refusedBy page means that GRS CLI could not open the schedule file, or that the schedule or a command broke a rule.\nrefusedBy relay means that an argument or a file name broke a rule, that another program changed the file, or that GRS CLI could not write a file."
+	"GoodRelax Scheduler Command Line Interface needs Node.js 20.19 or later on the 20.x line, or Node.js 22.12 or later. Schedule reads use the named file. readDocumentDifferences also reads the supplied comparison input. Version and schema commands read no schedule file. Validation can use the system clock. GoodRelax Scheduler Command Line Interface needs no GRS page, no GoodRelax Scheduler Relay and no network access.",
+	"GoodRelax Scheduler Command Line Interface answers in the same shape as GoodRelax Scheduler Relay, although GoodRelax Scheduler Command Line Interface uses no GRS page and no GoodRelax Scheduler Relay.\nIn a refusal, refusedBy page means that GoodRelax Scheduler Command Line Interface could not open the schedule file, or that the schedule or a command broke a rule.\nrefusedBy relay means that an argument or a file name broke a rule, that another program changed the file, or that GoodRelax Scheduler Command Line Interface could not write a file."
 ]);
 const CLI_TOOL_DESCRIPTIONS = Object.freeze({
 	applyCommands: `Applies a batch and saves the schedule in place after a backup copy.\n${EDIT_HELP}`,
@@ -51273,11 +51273,11 @@ const CLI_ARGUMENT_DESCRIPTIONS = Object.freeze({
 });
 const CLI_OPTIONS_AND_EXIT_CODES = Object.freeze([
 	"  --dryRun  Preview an edit and return expectedStamp without writing.",
-	"  --writerName NAME  Set the editor name in the schedule stamp. Default: grs-cli.",
-	"  --version  Print the build version of GRS CLI and read no file. Use --version alone.",
+	"  --writerName NAME  Set the editor name in the schedule stamp. Default: gr-scheduler-cli.",
+	"  --version  Print the build version of GoodRelax Scheduler Command Line Interface and read no file. Use --version alone.",
 	"Exit codes: 0 success, 1 refusal or runtime error, 2 usage error (a missing or unknown command, or a wrong argument)."
 ]);
-// tools/grs-cli/cli-io.ts
+// tools/gr-scheduler-cli/cli-io.ts
 const AUTO_BACKUP_MARK = "-auto-bak";
 /** @purity pure */
 function backupPathOf(path, namedTime = "") {
@@ -51315,7 +51315,7 @@ function isSameFileIdentity(expected, observed) {
 function isSameFileOwner(expected, observed) {
 	return expected.uid === observed.uid && expected.gid === observed.gid;
 }
-// tools/grs-cli/document-differences.ts
+// tools/gr-scheduler-cli/document-differences.ts
 const DEPENDENCY_FIELD = "predecessorLinks";
 const RESOURCE_NAMES_FIELD = "resourceNames";
 const UNLISTED_DOCUMENT_PARTS = Object.freeze([
@@ -51463,7 +51463,7 @@ function documentDifferencesOf(beforeSchedule, afterSchedule) {
 		changedProjectFields: fieldChangesOf(projectBefore ?? {}, projectAfter ?? {}, "")
 	};
 }
-// tools/grs-cli/file-messages.ts
+// tools/gr-scheduler-cli/file-messages.ts
 const FILE_ERROR_CAUSES = Object.freeze({
 	ENOENT: "no such file",
 	EACCES: "permission denied",
@@ -51527,7 +51527,7 @@ function runNamedFileOperation(givenName, resolvedPaths, operation) {
 		throw new Error(fileErrorMessageOf(error, givenName, resolvedPaths), { cause: error });
 	}
 }
-// tools/grs-cli/refusals.ts
+// tools/gr-scheduler-cli/refusals.ts
 const REFUSAL_OF_CAUSE = Object.freeze({
 	scheduleUnreadable: {
 		refusedBy: "page",
@@ -51600,12 +51600,12 @@ function refusalAnswerOf({ cause, message, details = {} }, member) {
 		}
 	};
 }
-// tools/grs-cli/tool-identity.ts
-const TOOL_NAME = "grs-cli";
-const TOOL_TITLE = "GRS CLI";
-// tools/grs-cli/tool-version.ts
-const TOOL_VERSION_LINE = `2026.1231.60902 (built 2026-12-31T06:09:02Z)`;
-// tools/grs-cli/grs-cli-core.ts
+// tools/gr-scheduler-cli/tool-identity.ts
+const TOOL_NAME = "gr-scheduler-cli";
+const TOOL_TITLE = "GoodRelax Scheduler Command Line Interface";
+// tools/gr-scheduler-cli/tool-version.ts
+const TOOL_VERSION_LINE = `2026.1231.82132 (built 2026-12-31T08:21:32Z)`;
+// tools/gr-scheduler-cli/gr-scheduler-cli-core.ts
 const READ_HOW_TO_CONVERT_SCHEDULE_TO_GRS_JSON = "readHowToConvertScheduleToGrsJson";
 const HEADLESS_TOOLS = [
 	"newestKnownGrsJsonVersion",
@@ -51653,7 +51653,7 @@ const GREATEST_KNOWN = grsJsonVersion;
 const BEFORE_DOCUMENT = "beforeDocument";
 const DIFFERENCES_TOOL = {
 	name: "readDocumentDifferences",
-	description: "Compares an earlier GRS JSON file with the given file and returns the tasks, dependencies, resources assigned to tasks and project fields that differ.\nGRS CLI compares only tasks, dependencies, the resources assigned to tasks, and the fields of the project (the status date included). Differences in task groups, calendars, resources, comment boxes, highlight boxes, baseline tasks, the change log, the time zone of the schedule data and the document settings are not returned.\naddedTasks and addedDependencies are only in the given file; deletedTasks and deletedDependencies are only in the earlier file. changedTasks and changedDependencies hold one entry for each changed field, with the earlier value (before) and the current value (after); a value that is absent is left out. In changedTasks, field is the key of the task in GRS JSON, or resourceNames for the resources assigned to the task. changedProjectFields holds the changed fields of the project in the same form.\nTasks are matched by uid; dependencies are matched by predecessorUid, successorUid and type, so a dependency with a changed type is one deleted and one added dependency. The dependencies of a deleted task are in deletedDependencies too. Both files are read as GRS opens them, so the order of rows and keys in the file makes no difference; a changed siblingIndex is a difference. Neither file is written.",
+	description: "Compares an earlier GRS JSON file with the given file and returns the tasks, dependencies, resources assigned to tasks and project fields that differ.\nGoodRelax Scheduler Command Line Interface compares only tasks, dependencies, the resources assigned to tasks, and the fields of the project (the status date included). Differences in task groups, calendars, resources, comment boxes, highlight boxes, baseline tasks, the change log, the time zone of the schedule data and the document settings are not returned.\naddedTasks and addedDependencies are only in the given file; deletedTasks and deletedDependencies are only in the earlier file. changedTasks and changedDependencies hold one entry for each changed field, with the earlier value (before) and the current value (after); a value that is absent is left out. In changedTasks, field is the key of the task in GRS JSON, or resourceNames for the resources assigned to the task. changedProjectFields holds the changed fields of the project in the same form.\nTasks are matched by uid; dependencies are matched by predecessorUid, successorUid and type, so a dependency with a changed type is one deleted and one added dependency. The dependencies of a deleted task are in deletedDependencies too. Both files are read as GRS opens them, so the order of rows and keys in the file makes no difference; a changed siblingIndex is a difference. Neither file is written.",
 	inputSchema: {
 		properties: { [BEFORE_DOCUMENT]: {
 			type: "object",
@@ -51922,7 +51922,7 @@ function conversionFaultErrorOf(givenName, fault = {
 	jsonPointer: "",
 	message: "The converter stopped on an unexpected value."
 }) {
-	return new FileFaultError(`GRS CLI cannot convert ${givenName} to GRS JSON ${GREATEST_KNOWN}. ${fault.message}`, { faults: [{
+	return new FileFaultError(`GoodRelax Scheduler Command Line Interface cannot convert ${givenName} to GRS JSON ${GREATEST_KNOWN}. ${fault.message}`, { faults: [{
 		at: fault.jsonPointer,
 		what: fault.message
 	}] });
@@ -51980,7 +51980,7 @@ function newerFormatRefusalOf(givenName, faults) {
 	}));
 	return {
 		cause: "scheduleVersionTooNew",
-		message: `GRS CLI cannot open ${givenName}: the file is in a newer format than GRS JSON ${GREATEST_KNOWN}, the newest version that GRS CLI knows.`,
+		message: `GoodRelax Scheduler Command Line Interface cannot open ${givenName}: the file is in a newer format than GRS JSON ${GREATEST_KNOWN}, the newest version that GoodRelax Scheduler Command Line Interface knows.`,
 		details: {
 			newestKnownGrsJsonVersion: GREATEST_KNOWN,
 			...documentFaults.length === 0 ? {} : { documentFaults }
@@ -52052,7 +52052,7 @@ function editedScheduleRefusalOf(text, stamp) {
 	const reading = documentFromJson(text, GREATEST_KNOWN);
 	if (!reading.ok) return {
 		cause: "editedScheduleInvalid",
-		message: `GRS CLI did not write the file: ${misfitTextOf("the edited schedule", reading)}.`,
+		message: `GoodRelax Scheduler Command Line Interface did not write the file: ${misfitTextOf("the edited schedule", reading)}.`,
 		details: {
 			stamp,
 			documentFaults: documentFaultsOf(reading)
@@ -52062,7 +52062,7 @@ function editedScheduleRefusalOf(text, stamp) {
 	if (documentFaults.length === 0) return void 0;
 	return {
 		cause: "editedScheduleInvalid",
-		message: "GRS CLI did not write the file: GRS cannot open the edited schedule. documentFaults lists the values to correct.",
+		message: "GoodRelax Scheduler Command Line Interface did not write the file: GRS cannot open the edited schedule. documentFaults lists the values to correct.",
 		details: {
 			stamp,
 			documentFaults
@@ -52086,7 +52086,7 @@ function failedCallErrorOf(error, member, schedule) {
 	if (documentFaults.length === 0) return error;
 	return new CliRefusalError({
 		cause: "scheduleCheckFailed",
-		message: `GRS CLI cannot answer ${member}: GRS cannot open the schedule. documentFaults lists the values to correct.`,
+		message: `GoodRelax Scheduler Command Line Interface cannot answer ${member}: GRS cannot open the schedule. documentFaults lists the values to correct.`,
 		details: {
 			stamp: stampOf(schedule.document),
 			documentFaults
@@ -52107,7 +52107,7 @@ function readScheduleText(givenName, read) {
 	} catch (error) {
 		throw new CliRefusalError({
 			cause: "scheduleUnreadable",
-			message: `GRS CLI cannot read a schedule: ${error instanceof NotUtf8Error ? `${givenName} is not UTF-8 text` : error instanceof Error ? error.message : String(error)}.`
+			message: `GoodRelax Scheduler Command Line Interface cannot read a schedule: ${error instanceof NotUtf8Error ? `${givenName} is not UTF-8 text` : error instanceof Error ? error.message : String(error)}.`
 		});
 	}
 }
@@ -52118,7 +52118,7 @@ function scheduleJsonOf(givenName, text) {
 	} catch {
 		throw new CliRefusalError({
 			cause: "scheduleUnreadable",
-			message: `GRS CLI cannot read a schedule: ${givenName} is ${text.trim() === "" ? "empty" : "not JSON"}.`
+			message: `GoodRelax Scheduler Command Line Interface cannot read a schedule: ${givenName} is ${text.trim() === "" ? "empty" : "not JSON"}.`
 		});
 	}
 }
@@ -52155,7 +52155,7 @@ function openDocument(original, givenName, io) {
 	const reading = documentFromJson(text, GREATEST_KNOWN);
 	if (!reading.ok && reading.reason === NEWER_FORMAT_REASON) throw new CliRefusalError(newerFormatRefusalOf(givenName, reading.faults));
 	for (const notice of notices) io.writeStderr(notice);
-	if (!reading.ok) throw new FileFaultError(`GRS CLI cannot open ${givenName}: ${misfitTextOf("the content", reading)}. documentFaults lists the values to correct.`, reading);
+	if (!reading.ok) throw new FileFaultError(`GoodRelax Scheduler Command Line Interface cannot open ${givenName}: ${misfitTextOf("the content", reading)}. documentFaults lists the values to correct.`, reading);
 	if (reading.formatVersion === "newerThanKnown") throw new CliRefusalError(newerFormatRefusalOf(givenName, []));
 	return {
 		document: reading.document,
@@ -52382,7 +52382,7 @@ function isOlderMajor(versionName) {
 }
 /** @purity pure */
 function upgradeLineOf(givenName, before) {
-	const line = `GRS CLI saves ${givenName} as GRS JSON ${GREATEST_KNOWN}`;
+	const line = `GoodRelax Scheduler Command Line Interface saves ${givenName} as GRS JSON ${GREATEST_KNOWN}`;
 	if (!isOlderMajor(before)) return `${line}.`;
 	const major = MAJOR_VERSION.exec(before)?.[1];
 	return `${line}; a GRS that knows only ${major === void 0 ? `the ${before} format` : `GRS JSON ${major}.x`} cannot open the file.`;
@@ -52430,8 +52430,8 @@ function isCurrentFormat(bytes) {
 /** @purity non-pure */
 function deleteOldAutoBackups$1(file, io) {
 	const { deletedNames, undeletedNames } = io.deleteOldAutoBackups(file, isCurrentFormat);
-	for (const name of deletedNames) io.writeStderr(`GRS CLI deleted ${name}, a dated backup older than 30 days.`);
-	for (const name of undeletedNames) io.writeStderr(`warning: GRS CLI could not delete ${name}, a dated backup older than 30 days`);
+	for (const name of deletedNames) io.writeStderr(`GoodRelax Scheduler Command Line Interface deleted ${name}, a dated backup older than 30 days.`);
+	for (const name of undeletedNames) io.writeStderr(`warning: GoodRelax Scheduler Command Line Interface could not delete ${name}, a dated backup older than 30 days`);
 }
 /** @purity non-pure */
 function saveScheduleEdit(schedule, edit, answer, member, io) {
@@ -52447,12 +52447,12 @@ function saveScheduleEdit(schedule, edit, answer, member, io) {
 			message: publication.message ?? "the file changed while editing"
 		}, member, io);
 		if (publication.recoveryMessage !== void 0) io.writeStderr(`warning: ${publication.recoveryMessage}`);
-		if (publication.autoBackupName !== void 0) io.writeStderr(`GRS CLI keeps the content that GRS CLI read from ${file.givenName} at ${publication.autoBackupName}.`);
+		if (publication.autoBackupName !== void 0) io.writeStderr(`GoodRelax Scheduler Command Line Interface keeps the content that GoodRelax Scheduler Command Line Interface read from ${file.givenName} at ${publication.autoBackupName}.`);
 		return exitCode;
 	}
 	const keptBackupName = publication?.kind === "publishedWithKeptBackup" ? publication.keptBackupName : void 0;
 	if (publication !== void 0 && grsJsonVersion !== void 0) io.writeStderr(upgradeLineOf(file.givenName, grsJsonVersion.before));
-	if (publication?.autoBackupName !== void 0) io.writeStderr(`GRS CLI keeps the content of ${file.givenName} before the edit at ${publication.autoBackupName}.`);
+	if (publication?.autoBackupName !== void 0) io.writeStderr(`GoodRelax Scheduler Command Line Interface keeps the content of ${file.givenName} before the edit at ${publication.autoBackupName}.`);
 	if (publication !== void 0) deleteOldAutoBackups$1(file, io);
 	const exitCode = printAnswer({
 		...answer,
@@ -52576,7 +52576,7 @@ async function main(args, io) {
 		return 1;
 	}
 }
-// tools/grs-cli/file-entries.ts
+// tools/gr-scheduler-cli/file-entries.ts
 /** @purity pure */
 function identityOf({ dev, ino }) {
 	return {
@@ -52686,7 +52686,7 @@ function placeWithoutReplacing(sourcePath, path, checkBeforeMove = () => {}) {
 	}
 	return source;
 }
-// tools/grs-cli/auto-backups.ts
+// tools/gr-scheduler-cli/auto-backups.ts
 const MS_PER_SECOND = 1e3;
 const NAMED_TIME = /^(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})(\d{2})$/;
 const RECENT_BACKUP_MS = 900 * MS_PER_SECOND;
@@ -52799,7 +52799,7 @@ function deleteOldAutoBackups(path, now, isCurrentFormat) {
 		undeletedPaths
 	};
 }
-// tools/grs-cli/file-publication.ts
+// tools/gr-scheduler-cli/file-publication.ts
 var BackupConflictError = class extends Error {
 	/** @purity pure */
 	constructor(givenName, options) {
@@ -52978,7 +52978,7 @@ function publishStagedFile(files, initialState, actions) {
 	if (firstFailure !== void 0) throw firstFailure.error;
 	return { kind: "published" };
 }
-// tools/grs-cli/node-io.ts
+// tools/gr-scheduler-cli/node-io.ts
 const TEMPORARY_FILE_MODE = 384;
 const NEW_EXPORT_FILE_MODE = 438;
 const WRITE_MODE_BITS = 146;
@@ -53003,7 +53003,7 @@ var AutoBackupKeptError = class extends Error {
 var AutoBackupGoneError = class extends Error {
 	/** @purity pure */
 	constructor() {
-		super("the dated backup of another GRS CLI is gone");
+		super("the dated backup of another GoodRelax Scheduler Command Line Interface is gone");
 	}
 };
 var ExportSourceUnreadableError = class extends Error {};
