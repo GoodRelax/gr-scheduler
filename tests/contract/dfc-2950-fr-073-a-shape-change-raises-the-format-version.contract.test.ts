@@ -27,11 +27,11 @@ const IMPS_1012_NO_STRING_ORDER = '`GRS` は、バージョンを文字列の大
 const TABLE_RAISE_AT_THE_CHANGE = '1 節の 3 つの数 —— 文書の形（表 T-058 の列と 表 T-052 の鍵）か、刊行するスキーマの説明を変える変更'
 const TABLE_ONE_RAISE_PER_PUBLICATION =
   '互換を判じる版は `main` へ公開するときだけ変える。直前に公開した `main` と公開する内容を比べ、版ごとに当たる最も上の数を 1 回だけ上げ、下の数を 0 にする。差が無ければ公開済みの版を保つ。開発中のコミットや変更要求ごとには上げない。'
-const FR_073_NO_LEDGER_ROW_BEFORE_USE = '⚠️ `S-541` が `null` の間も、刊行するスキーマの変更の台帳（`05-07-design.md` の Chapter 6.2）は、CR-851 が足した 1 行（α の文書を文書ごと拒む `refused` の行）から始まり、CR-851 の後に文書の形を変える変更が、変えた鍵 1 つにつき 1 行を足す'
+const FR_073_NO_LEDGER_ROW_BEFORE_USE = '⚠️ `S-541` が `null` の間も、変更の台帳の原稿（`05-07-design.md` の Chapter 6.2 の 表 T-738 の `IMPS-1387`）は、CR-851 が足した 1 行（α の文書を文書ごと拒む `refused` の行）から始まり、CR-851 の後に文書の形を変える変更が、変えた鍵 1 つにつき 1 行を足す'
 const CH_6_2_VERSION_CONST =
   '起こしたスキーマで、`grsJsonVersion` は、バージョンを `const` で縛らず、semver の書式（`spec-ch4-15.md` の 表 T-660 の `IMPS-1012`）の `pattern` と例を持つ文字列とすること'
 const CH_6_2_NEWEST_IS_LAST = '変更の台帳の最新のバージョンは、値の大小ではなく、最後の要素のバージョン（各要素の `grsJsonVersion`）とすること'
-const CH_6_2_LEDGER_EMPTY_BEFORE_USE = '公式運用の前（`S-541` が `null`）の間も、変更の台帳は CR-851 の 1 行（α の文書を文書ごと拒む `refused` の行）から始め、CR-851 の後に文書の形を変える変更が、変えた鍵 1 つにつき 1 行を足すこと'
+const CH_6_2_LEDGER_EMPTY_BEFORE_USE = '公式運用の前（`S-541` が `null`）の間も、変更の台帳の原稿（表 T-738 の `IMPS-1387`）は CR-851 の 1 行（α の文書を文書ごと拒む `refused` の行）から始め、CR-851 の後に文書の形を変える変更が、変えた鍵 1 つにつき 1 行を足すこと'
 
 const SCHEMA = JSON.parse(READ('docs', 'spec', '_source', 'grs-document.schema.json')) as Record<string, any>
 const ERD = JSON.parse(READ('docs', 'spec', '_source', 'erd.json')) as Record<string, any>

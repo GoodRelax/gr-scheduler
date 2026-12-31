@@ -86,9 +86,9 @@ PROVENANCE = (
 # CR-699, CR-960 (BGQA154): what a reader holding only the schema needs, and no
 # more -- an AI reads the banner into its context. No specification ID.
 LEDGER_NOTE = (
-    'x-grsChanges lists the changes of each version, oldest first. To open a '
-    'document of an older major version, convert the document first on the GRS '
-    'JSON Version Converter page: ' + settings_reader.not_stored_string('S-638'))
+    'x-grsChanges lists the keys that each version added, removed, renamed or '
+    'replaced, oldest first. To open a document of an older major version, '
+    'convert the document first on the GRS JSON Version Converter page: ' + settings_reader.not_stored_string('S-638'))
 
 say = lambda m: sys.stdout.write(m + '\n')
 

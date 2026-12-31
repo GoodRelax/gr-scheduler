@@ -24,7 +24,7 @@ const FR_073_NEWER_UNREADABLE =
 const FR_073_RAISE_ONE_PART =
   '文書の形（`_assets/fig-erd-detail.md` の 表 T-058 の列と、表 T-052 の鍵）か、刊行するスキーマの説明が変わったとき、`GRS` は、`IMPS-1013` の 3 つの数のうち当たる最も上の数を 1 つ上げ、上げた数より下の数を 0 にすること。'
 // Spec: IMPS-1015
-const FR_073_NO_LEDGER_ROW_BEFORE_USE = '⚠️ `S-541` が `null` の間も、刊行するスキーマの変更の台帳（`05-07-design.md` の Chapter 6.2）は、CR-851 が足した 1 行（α の文書を文書ごと拒む `refused` の行）から始まり、CR-851 の後に文書の形を変える変更が、変えた鍵 1 つにつき 1 行を足す —— `S-541` が `null` の間、`GRS` は台帳の行で古い形の文書を読み替えない（1 文目）。'
+const FR_073_NO_LEDGER_ROW_BEFORE_USE = '⚠️ `S-541` が `null` の間も、変更の台帳の原稿（`05-07-design.md` の Chapter 6.2 の 表 T-738 の `IMPS-1387`）は、CR-851 が足した 1 行（α の文書を文書ごと拒む `refused` の行）から始まり、CR-851 の後に文書の形を変える変更が、変えた鍵 1 つにつき 1 行を足す —— `S-541` が `null` の間、`GRS` は台帳の行で古い形の文書を読み替えない（1 文目）。'
 const CH_6_2_ID = '刊行するスキーマの `$id` は、`_assets/tbl-settings.md` の 表 T-206 の `S-540` の所とすること。'
 // Spec: IMPS-1384
 const CH_6_2_WRITTEN_FIRST =
