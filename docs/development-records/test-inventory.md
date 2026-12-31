@@ -1172,7 +1172,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/system/cr-924-a-merge-is-applied-and-tells-the-kept-profile.test.ts` | 2 | - | - | - | AM-8, IC-72, IC-95, MG-4, MG-12, MG-14, OP-20, RS-115, S-7 | - | - | - | - |
 | `tests/system/cr-929-scn-187-the-span-picture-is-the-same-at-any-zoom.test.ts` | 2 | FR-025, UC-017 | - | - | AM-13, IO-3, IO-4, IX-12, IX-13, S-655, S-656, U-32, ZO-12 | - | - | - | - |
 | `tests/system/cr-931-a-refused-holiday-day-goes-back-to-the-held-day.test.ts` | 1 | - | - | T-214 | CE-22, IV-14, RS-87, WC-4 | - | - | - | - |
-| `tests/system/cr-951-the-shown-text-is-the-document-text.test.ts` | 7 | FR-035 | - | T-103 | CM-105, IN-4, IN-6, IO-2, OP-19, PR-1, PR-2, PR-51, PR-52, PR-58 | - | - | - | - |
+| `tests/system/cr-951-the-shown-text-is-the-document-text.test.ts` | 7 | FR-035 | - | T-103 | CM-105, EX-60, IN-4, IN-6, IO-2, OP-19, PR-1, PR-2, PR-51, PR-52, PR-58 | - | - | - | - |
 | `tests/system/dfc-2178-a-plain-wheel-leaves-a-focused-number-alone.test.ts` | 3 | - | - | T-025, T-103 | MC-6, MH-4, MK-1, S-197 | - | - | - | - |
 | `tests/system/dfc-2309-a-refused-open-tells-rs-25-and-leaves-the-document.test.ts` | 3 | FR-023, FR-076, UC-010, UC-018 | - | T-233 | IC-1, NT-1, RS-11, RS-25, RS-91 | - | - | - | - |
 | `tests/system/dfc-2980-the-marker-pull-writes-the-actual-in-the-shipped-build.test.ts` | 1 | FR-095, FR-107 | - | T-245, T-267, T-270 | GA-5, GO-9, PE-8, QN-5 | - | - | - | - |
