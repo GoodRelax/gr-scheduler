@@ -10,9 +10,10 @@ import {
   textOfDayStart,
   textOfInstant,
   type CalendarDay,
+  coveredDayReaderOf,
   finishSideDayOf,
 } from './calendar-day'
-import { instantOnSideReader, startSideOf } from './working-calendar'
+import { instantOnSideReader, projectOf, startSideOf } from './working-calendar'
 import { progressStatus } from './progress-status'
 import type { ActualToPlannedDurationPercentOf, ProgressStatus } from './progress-status'
 import { taskGroupNameOf, taskGroupPathReaderOf } from './task-group-names'
@@ -158,7 +159,7 @@ function taskSearchRowOf(task: Task, assigneeNames: readonly string[],
 // Trap: read through ?.: a schedule built from a part of a document may carry no project, and then no row is late.
 /** @purity pure */
 function statusDayOf(schedule: ScheduleData): CalendarDay | null {
-  return finishSideDayOf(schedule.project?.statusDate ?? null)
+  return finishSideDayOf(schedule.project?.statusDate ?? null, projectOf(schedule))
 }
 
 // Spec: AT-218, AT-114, AT-61, AT-119
@@ -208,7 +209,7 @@ export function searchRowsOf(
     const names = assigneeNames.get(task.uid) ?? []
     if (!isSearchWordFound(name, word) && !names.some((one) => isSearchWordFound(one, word))) continue
     const taskGroupId = heldTaskGroup(task.grs.taskGroupId)
-    const marker = progressMarkerOf(task, statusDate, diagnosed.get(task.uid))
+    const marker = progressMarkerOf(task, statusDate, diagnosed.get(task.uid), coveredDayReaderOf(schedule.project))
     const row = taskSearchRowOf(task, names, { rowPath: pathOf(taskGroupId), taskGroupId }, marker, percentOf)
     taskRows.push({ row, rank: rankOf(taskGroupId), at: startAt.get(task.uid) ?? null, key: task.uid })
   }

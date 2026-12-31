@@ -7,6 +7,7 @@ import { TEXT_COLUMN_LENGTHS, codePointCountOf, type Document } from '../../enti
 import { SETTINGS_CONSTANTS } from '../../entity/document-model/document-settings/document-settings'
 import type { RememberedActual } from '../../entity/document-model/screen-state/screen-state'
 import {
+  plannedInstantsOf,
   compareDays,
   dayOf,
   instantOf,
@@ -274,6 +275,23 @@ export function planDateRefusals(
   return faults
 }
 
+type PlanEnds = Pick<Task, 'start' | 'finish' | 'milestone'>
+
+/** @purity pure */
+function isZeroLengthPlan(within: WorkingCalendar, task: PlanEnds): boolean {
+  const plan = plannedInstantsOf(within, task)
+  return plan !== null && plan[0] === plan[1]
+}
+
+// Spec: FR-012, IMPS-2363, IMPS-2364, RS-144
+// Why: only an input that makes the plan 0 long is refused; a plan 0 long already (a file's) stays editable and movable.
+/** @purity pure */
+export function zeroLengthPlanRefusals(row: string, next: PlanEnds, within: WorkingCalendar, held?: PlanEnds): readonly Refusal[] {
+  if (next.milestone === true || !isZeroLengthPlan(within, next)) return NO_REFUSALS
+  if (held !== undefined && isZeroLengthPlan(within, held)) return NO_REFUSALS
+  return [reject(row, 'IMPS-2363', 'a task that is not a milestone needs a finish after its start')]
+}
+
 // Spec: IV-14, CM-105
 /** @purity pure */
 function deadlineRefusals(task: Task, held: Task): readonly Refusal[] {
@@ -324,6 +342,7 @@ function editTaskFields(
   const next = written.record
   const faults = [
     ...planDateRefusals('CM-105', next.start, next.finish, task, within),
+    ...zeroLengthPlanRefusals('CM-105', next, within, task),
     ...deadlineRefusals(next, task),
     ...aiUsageNoteRefusals(next.grs.aiUsageNote),
     ...slopeRefusals('CM-105', next, within),

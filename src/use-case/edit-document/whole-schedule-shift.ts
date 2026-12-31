@@ -25,6 +25,7 @@ import {
   type CalendarDay,
   type CommentBox,
   type DateTimeSide,
+  type DefaultFinishHolder,
   type Task,
   type WorkingDayShift,
 } from '../../entity/document-model/schedule/schedule'
@@ -54,6 +55,8 @@ const FIT_COLUMNS = ['firstDay', 'lastDay'] as const
 const DATE_PART = /^(\s*)\d{4}-\d{2}-\d{2}/
 const DATE_PART_LENGTH = 10
 
+const NO_DEFAULT_FINISH: DefaultFinishHolder = {}
+
 interface MovedText {
   readonly text: string
   readonly isPulled: boolean
@@ -62,11 +65,12 @@ interface MovedText {
 
 // Spec: WH-6, FR-054
 // Why: a finish at 00:00 is the end of the day before, so that day moves and the text names the day after it.
+// Why: a milestone covers no day; the day it is shown as moves.
 /** @purity pure */
-function movedText(text: string | undefined, side: DateTimeSide, shift: WorkingDayShift): MovedText | null {
+function movedText(text: string | undefined, side: DateTimeSide, shift: WorkingDayShift, held: DefaultFinishHolder): MovedText | null {
   if (text === undefined || instantOf(text) === null) return null
   const written = dayOf(text)
-  const read = side === 'finish' ? finishSideDayOf(text) : written
+  const read = side === 'finish' ? finishSideDayOf(text, held) : written
   if (written === null || read === null) return null
   const moved = shift.moveDay(read)
   const day = compareDays(read, written) === 0 ? moved.day : dayFromSerial(daySerialOf(moved.day) + 1)
@@ -91,13 +95,14 @@ function movedRow<TRow extends object>(
   sideOf: (column: string) => DateTimeSide,
   shift: WorkingDayShift,
   what: string,
+  finishHeld: DefaultFinishHolder = NO_DEFAULT_FINISH,
 ): Shifted<TRow> {
   let held = row
   const marks: ShiftMark[] = []
   for (const column of columns) {
     const cell: unknown = row[column]
     const text = typeof cell === 'string' ? cell : undefined
-    const moved = movedText(text, sideOf(column), shift)
+    const moved = movedText(text, sideOf(column), shift, finishHeld)
     if (moved === null) continue
     marks.push({ isPulled: moved.isPulled, outside: moved.isAccepted ? null : `${what} ${column}=${String(text)}` })
     if (moved.text !== text) held = { ...held, [column]: moved.text }
@@ -140,10 +145,10 @@ function movedSettings(settings: DocumentSettings, shift: WorkingDayShift): Shif
 function movedDocument(document: Document, shift: WorkingDayShift): Shifted<Document> {
   const data = document.scheduleData
   const lists = listsOf(data)
-  const onTaskSide = (row: Task | BaselineTask) => (column: string) => sideOfTaskColumn(row, column)
-  const project = data.project === undefined ? undefined : movedRow(data.project, PROJECT_COLUMNS, projectSideOf, shift, 'project')
-  const tasks = movedRows(lists.tasks, (task) => movedRow(task, TASK_COLUMNS, onTaskSide(task), shift, `task ${task.uid}`))
-  const baselineTasks = movedRows(lists.baselineTasks, (one) => movedRow(one, BASELINE_COLUMNS, onTaskSide(one), shift, `baseline ${one.uid}`))
+  const onTaskSide = (row: Task | BaselineTask) => row.milestone === true ? AS_DAY : (column: string) => sideOfTaskColumn(row, column)
+  const project = data.project === undefined ? undefined : movedRow(data.project, PROJECT_COLUMNS, projectSideOf, shift, 'project', data.project)
+  const tasks = movedRows(lists.tasks, (task) => movedRow(task, TASK_COLUMNS, onTaskSide(task), shift, `task ${task.uid}`, data.project))
+  const baselineTasks = movedRows(lists.baselineTasks, (one) => movedRow(one, BASELINE_COLUMNS, onTaskSide(one), shift, `baseline ${one.uid}`, data.project))
   const highlightBoxes = movedRows(lists.highlightBoxes, (box) => movedRow(box, HIGHLIGHT_COLUMNS, AS_DAY, shift, `highlightBox ${box.id}`))
   const commentBoxes = movedRows(lists.commentBoxes, (box) => movedCommentBox(box, shift))
   const moved = withScheduleData(document, {

@@ -12,6 +12,7 @@ import {
   type CalendarDay,
   type Task,
   type WorkingDayWalker,
+  coveredDayReaderOf,
   startColumnDayOf,
 } from '../../document-model/schedule/schedule'
 import {
@@ -601,7 +602,7 @@ function markerOf(inputs: GeometryInputs, task: Task,
   if (markerLeft === null) return null
   const radius = markerDiameterOf(placed.shapeKind, placed.labelFontSize, settings) / 2
   return {
-    symbol: progressMarkerOf(task, inputs.statusDate, diagnosedSymbolOf(inputs, task.uid)),
+    symbol: progressMarkerOf(task, inputs.statusDate, diagnosedSymbolOf(inputs, task.uid), coveredDayReaderOf(inputs.within)),
     center: point(markerLeft + radius, labelTierMiddleOf(placed, settings)),
     radius,
     // Why: the x of the edge the marker stands off (T-273); optional, so a hand-built geometry may omit it.
@@ -642,7 +643,7 @@ function deadlineOf(placed: TaskPlacement, settings: DrawnSettings): DeadlineGeo
 function resumeOf(inputs: GeometryInputs, task: Task, placed: TaskPlacement,
                   settings: DrawnSettings): ResumeGeometry {
   const diameter = markerDiameterOf(placed.shapeKind, placed.labelFontSize, settings)
-  const resumeDay = startColumnDayOf(task, task.plannedResume)
+  const resumeDay = startColumnDayOf(task, task.plannedResume, inputs.within)
   const undecided = resumeDay === null
   const side = diameter * (undecided ? settings.resumeScaleUndecided : 1)
   const stopX = placed.actualX === null ? placed.x : placed.actualX + placed.actualWidth
@@ -691,7 +692,7 @@ export function dummyEndsByFromOf(inputs: Omit<GeometryInputs, 'dummyEndByFrom'>
   for (const placed of inputs.layout.placements) {
     if (placed.actualX !== null || placed.actualPlacement === 'sideways') continue
     const task = inputs.taskByUid.get(placed.taskUid)
-    const from = task === undefined ? null : startColumnDayOf(task, task.start)
+    const from = task === undefined ? null : startColumnDayOf(task, task.start, inputs.within)
     if (from !== null && !ends.has(textOfDay(from))) ends.set(textOfDay(from), dummyLastDayOf(inputs, walker, from))
   }
   return ends
@@ -710,7 +711,7 @@ function dummiesOf(inputs: GeometryInputs, task: Task, placed: TaskPlacement,
   // Trap: empties only what is drawn and grabbed; the room stays in the layout's dummyReach (DM-14, FR-049).
   if (!inputs.isActualVisible || placed.actualX !== null) return []
   // Why: the plan start itself, not the working day after it: the mark stands where the actual would start (DM-1).
-  const from = startColumnDayOf(task, task.start)
+  const from = startColumnDayOf(task, task.start, inputs.within)
   if (from === null) return []
   const diameter = markerDiameterOf(placed.shapeKind, placed.labelFontSize, inputs.settings)
   const drawn = dummyBandOf(placed.shapeKind, { x: placed.x, width: placed.width }, diameter, dummyAxisOf(inputs))

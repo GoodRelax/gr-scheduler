@@ -81,6 +81,7 @@ function armedPressAt(document: Document, loop: FrameLoop, at: { x: number; y: n
     isSurfaceStanding: false,
     dualCursorFollowing: null,
     today: april(1),
+    localNow: april(1),
     newTaskGroupId: 'task-group-minted-outside',
     newCommentBoxId: 'comment-box-minted-outside',
     newHighlightBoxId: 'highlight-box-minted-outside',

@@ -126,7 +126,8 @@ describe('MR-16 MSPDI baseline zero', () => {
   })
 
   // Spec: MR-16, IMPS-759, IMPS-767, WT-5
-  it('B-8 should resolve date-only baselines using project hours and an exception', () => {
+  // Why: IMPS-767 (BGQA148 question 2 = a, CR-958): the finish side reads at the default finish time, 17:00, not at the last span's end.
+  it('B-8 should resolve date-only baselines using the first span of the day and the default finish time', () => {
     const exceptionDay = '2027-01-05'
     const exception = [
       '<Exceptions><Exception><TimePeriod>',
@@ -148,14 +149,14 @@ describe('MR-16 MSPDI baseline zero', () => {
         uid: TASK_UID,
         name: 'M7',
         start: '2027-01-04T10:00:00',
-        finish: '2027-01-05T16:00:00',
+        finish: '2027-01-05T17:00:00',
         milestone: false,
       },
       {
         uid: 8,
         name: 'M8',
-        start: '2027-01-05T16:00:00',
-        finish: '2027-01-05T16:00:00',
+        start: '2027-01-05T17:00:00',
+        finish: '2027-01-05T17:00:00',
         milestone: true,
       },
     ])

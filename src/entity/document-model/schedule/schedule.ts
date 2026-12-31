@@ -61,13 +61,13 @@ export {
   calendarDaysBetween,
   calendarSpanOf,
   compareDays,
+  coveredDayReaderOf,
   dateTextOf,
   dayFromSerial,
   dayOf,
   dayOfInstant,
-  edgeInstantOf,
-  finishSideDayFrom,
   finishSideDayOf,
+  shownDayOf,
   instantOf,
   isSameDay,
   MINUTES_PER_CALENDAR_DAY,
@@ -80,7 +80,7 @@ export {
   textOfDayStart,
   textOfInstant,
 } from './calendar-day'
-export type { CalendarDay, CalendarSpan, DateTimeConversion, StoredText } from './calendar-day'
+export type { CalendarDay, CalendarSpan, DateTimeConversion, DefaultFinishHolder, StoredText } from './calendar-day'
 export {
   actualEndOf,
   actualInstantsOf,
@@ -114,6 +114,8 @@ export {
   isPlanReversed,
   reversedActualMinutesOf,
   shownInstantReader,
+  defaultMinutesOf,
+  edgeInstantOf,
   sideOfTaskColumn,
   startSideOf,
   startColumnDayOf,
@@ -122,6 +124,7 @@ export {
   TENTHS_OF_A_MINUTE,
   textOfFinishSide,
   textOfStartSide,
+  textOfTypedFinishSide,
   viewWallReader,
   WORKING_DAY_LAG_FORMAT,
   weekDayEntryOf,

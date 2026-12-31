@@ -269,10 +269,11 @@ describe('MSPDI dates and project calendar', () => {
         dayType: 2, dayWorking: true, workingTimes: [{ fromTime: '08:00:00', toTime: '00:00:00' }],
       }],
     }]
-    expectDates(taskXmlOf({ finish: '2026-04-06' }, { project }, calendars), MONDAY_START, midnight)
+    // Why: IMPS-767 (BGQA148 question 2 = a, CR-958): a date-only finish reads at the default finish time, 00:00:00 of that day.
+    expectDates(taskXmlOf({ finish: '2026-04-07' }, { project }, calendars), MONDAY_START, midnight)
     expectDates(taskXmlOf({ finish: midnight }, { project }), MONDAY_START, midnight)
     expectDates(taskXmlOf({
-      milestone: true, start: '2026-04-06', finish: '2026-04-06',
+      milestone: true, start: '2026-04-07', finish: '2026-04-07',
     }, { project }, calendars), midnight, midnight)
     const xml = taskXmlOf({ finish: TUESDAY_FINISH, actualStart: MONDAY_START, actualStop: midnight })
     expectDates(xml, MONDAY_START, TUESDAY_FINISH)
@@ -282,10 +283,10 @@ describe('MSPDI dates and project calendar', () => {
   })
 
   it('E-9 should write the midnight closing the last accepted day in the next year', () => {
-    const xml = taskXmlOf({
-      start: LIMIT_START, finish: '2149-12-31',
-    }, { project: { defaultFinishTime: '00:00:00' } }, [limitCalendar('00:00:00')])
-    expectDates(xml, LIMIT_START, LIMIT_MIDNIGHT)
+    const project = { defaultFinishTime: '00:00:00' }
+    // Why: IMPS-767 (CR-958): the last accepted day written as a date only is its own 00:00:00; the midnight closing it is written with its time.
+    expectDates(taskXmlOf({ start: LIMIT_START, finish: '2149-12-31' }, { project }, [limitCalendar('00:00:00')]), LIMIT_START, '2149-12-31T00:00:00')
+    expectDates(taskXmlOf({ start: LIMIT_START, finish: LIMIT_MIDNIGHT }, { project }, [limitCalendar('00:00:00')]), LIMIT_START, LIMIT_MIDNIGHT)
     expectDates(taskXmlOf({ start: LIMIT_START, finish: LIMIT_MIDNIGHT }), LIMIT_START, LIMIT_MIDNIGHT)
   })
 
@@ -397,12 +398,13 @@ describe('MSPDI working durations and completion', () => {
       scheduleData: TWO_ASSIGNEES,
     }, [calendar])
     const task = taskElementOf(xml, 1)
-    expectDates(task, april(6, '06:00:00'), april(7, '14:00:00'))
+    // Why: IMPS-767 (BGQA148 question 2 = a, CR-958): the finish side reads at the default finish time, 17:00, though the last span ends at 14:00.
+    expectDates(task, april(6, '06:00:00'), april(7, '17:00:00'))
     expect(elementTexts(task, 'ActualStart')).toEqual([april(6, '06:00:00')])
     expect(elementTexts(task, 'Stop')).toEqual([april(6, '07:00:00')])
-    expect(elementTexts(task, 'Deadline')).toEqual([april(7, '14:00:00')])
+    expect(elementTexts(task, 'Deadline')).toEqual([april(7, '17:00:00')])
     expect(elementTexts(projectLevelOf(xml), 'StartDate')).toEqual([april(6, '06:00:00')])
-    expect(elementTexts(projectLevelOf(xml), 'StatusDate')).toEqual([april(7, '14:00:00')])
+    expect(elementTexts(projectLevelOf(xml), 'StatusDate')).toEqual([april(7, '17:00:00')])
     expectDurations(task, 'PT1H0M0S', 'PT15H0M0S', 'PT16H0M0S', 6)
     expect(elementTexts(xml, 'ActualWork')).toEqual(['PT0H30M0S', 'PT0H30M0S'])
     expect(elementTexts(xml, 'RemainingWork')).toEqual(['PT7H30M0S', 'PT7H30M0S'])
@@ -410,12 +412,12 @@ describe('MSPDI working durations and completion', () => {
     const finished = taskXmlOf({
       actualStart: '2026-04-06', actualFinish: '2026-04-06',
     }, { project }, [calendar])
-    expectDates(finished, april(6, '06:00:00'), april(6, '14:00:00'))
+    expectDates(finished, april(6, '06:00:00'), april(6, '17:00:00'))
     expectDurations(finished, 'PT8H0M0S', ZERO_DURATION, 'PT8H0M0S', 100)
     const milestone = taskXmlOf({
       milestone: true, start: '2026-04-06', finish: '2026-04-06',
     }, { project }, [calendar])
-    expectDates(milestone, april(6, '14:00:00'), april(6, '14:00:00'))
+    expectDates(milestone, april(6, '17:00:00'), april(6, '17:00:00'))
     const reversed = taskXmlOf({
       actualStart: april(6, '08:00:00'), actualStop: april(6, '07:00:00'), finish: '2026-04-07',
     }, { project }, [calendar])

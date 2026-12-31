@@ -342,6 +342,7 @@ const BASE: InputContext = {
   isSurfaceStanding: false,
   dualCursorFollowing: null,
   today: '2026-03-01T00:00:00',
+  localNow: '2026-03-01T00:00:00',
   newTaskGroupId: NEW_GROUP_ID,
   newCommentBoxId: 'comment-box-minted-outside',
   newHighlightBoxId: 'highlight-box-minted-outside',

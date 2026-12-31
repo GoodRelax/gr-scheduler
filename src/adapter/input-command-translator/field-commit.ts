@@ -28,6 +28,7 @@ import {
   textOfFinishSide,
   textOfInstant,
   textOfStartSide,
+  textOfTypedFinishSide,
   workingCalendarOf,
   projectOf,
   scheduleDataZoneKeyOf,
@@ -171,11 +172,13 @@ function typedLengthOf(text: string, minutesPerDay: number): TypedLength | null 
 
 type SideText = (day: CalendarDay) => string
 
+// Spec: IMPS-909, WT-1, WT-2, WT-3, WT-4, WT-5
+// Why: a typed day takes the default time of its side and stays that day; the end of a day is textOfFinishSide's.
 /** @purity pure */
 function sideTextOf(project: Project, task: Task, column: string): SideText {
   return sideOfTaskColumn(task, column) === 'start'
     ? (day) => textOfStartSide(day, project, false)
-    : (day) => textOfFinishSide(day, project)
+    : (day) => textOfTypedFinishSide(day, project)
 }
 
 const DATE_AND_TIME = /^(\d{4}-\d{2}-\d{2}[T ])(\d{1,2})(:\d{2}.*)$/
@@ -261,12 +264,12 @@ function planActualWithColumn(
 /** @purity pure */
 function startedAt(schedule: ScheduleData, task: Task, isTimeOfDayVisible: boolean): Task {
   const within = workingCalendarOf(schedule)
-  const from = startColumnDayOf(task, task.actualStart)
+  const from = startColumnDayOf(task, task.actualStart, projectOf(schedule))
   const start = instantOnSide(within, task.actualStart, startSideOf(task))
   if (from === null || start === null) return task
   const actualStop = isTimeOfDayVisible
     ? textOfInstant(instantAfterWorkingMinutes(within, start, NOT_STORED_DUMMY_ACTUAL_MINUTES['S-585']))
-    : sideTextOf(projectOf(schedule), task, 'actualStop')(lastDayForLength(within, from, SETTINGS_CONSTANTS.actualInitialWorkingDays))
+    : textOfFinishSide(lastDayForLength(within, from, SETTINGS_CONSTANTS.actualInitialWorkingDays), projectOf(schedule))
   return { ...task, actualStop }
 }
 
@@ -309,9 +312,9 @@ function actualEndForLength(schedule: ScheduleData, task: Task, text: string, is
     return textOfInstant(instantAfterWorkingMinutes(within, from, typed.minutes))
   }
   const days = settledNumber(text)
-  const from = startColumnDayOf(task, task.actualStart)
+  const from = startColumnDayOf(task, task.actualStart, projectOf(schedule))
   if (days === undefined || days === null || from === null) return null
-  return sideTextOf(projectOf(schedule), task, 'actualStop')(lastDayForLength(workingCalendarOf(schedule), from, days))
+  return textOfFinishSide(lastDayForLength(workingCalendarOf(schedule), from, days), projectOf(schedule))
 }
 
 const PLAN_ACTUAL_COLUMNS: readonly string[] = [
@@ -671,7 +674,7 @@ function commandFromParentTaskProgressTolerance(text: string): readonly Document
 /** @purity pure */
 function commandsFromStatusDate(text: string, context: InputContext): readonly DocumentCommand[] {
   const typed = typedDataWallTextOf(text, context)
-  const date = settledDay(typed, (day) => textOfFinishSide(day, projectOf(scheduleDataOf(context))))
+  const date = settledDay(typed, (day) => textOfTypedFinishSide(day, projectOf(scheduleDataOf(context))))
   if (date === undefined) return []
   if (date === null) return [{ type: 'editProject', clear: ['/statusDate'] }]
   return [{ type: 'editProject', set: { statusDate: date } }, ...statusLineCentered(context, date)]

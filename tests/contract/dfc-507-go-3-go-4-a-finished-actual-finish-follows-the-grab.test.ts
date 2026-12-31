@@ -434,7 +434,8 @@ describe('table T-245 GO-3 -- a finished Task, its actual end grabbed', () => {
 describe('table T-245 GO-4 -- a finished milestone, its actual figure grabbed', () => {
   it('moved later: `actualFinish` is the placed `actualStart`', () => {
     const { released, after } = milestoneReleasedAt(3)
-    expect(released, 'premise').toBe('2026-04-20')
+    // Why: IMPS-2360 (CR-958): the figure of 17:00 stands on the right line of its day, so the pull starts one column later.
+    expect(released, 'premise').toBe('2026-04-21')
     expect(dayPart(after.actualStart), 'GO-4: `actualStart` ＝ 離した日').toBe(released)
     expect(dayPart(after.actualFinish), GO_4_LAST_DAY).toBe(
       dayPart(after.actualStart),
@@ -444,7 +445,8 @@ describe('table T-245 GO-4 -- a finished milestone, its actual figure grabbed', 
 
   it('moved earlier: `actualFinish` is the placed `actualStart`', () => {
     const { released, after } = milestoneReleasedAt(-2)
-    expect(released, 'premise').toBe('2026-04-15')
+    // Why: IMPS-2360 (CR-958): the figure of 17:00 stands on the right line of its day, so the pull starts one column later.
+    expect(released, 'premise').toBe('2026-04-16')
     expect(dayPart(after.actualFinish), GO_4_LAST_DAY).toBe(dayPart(after.actualStart))
     expect(after.isSuspended).toBeUndefined()
   })

@@ -4,12 +4,12 @@
 // @purity    pure
 
 import type { DrawnSettings } from '../../document-model/document-settings/document-settings'
-import type { CalendarDay, ScheduleData, Task } from '../../document-model/schedule/schedule'
+import type { ScheduleData, Task } from '../../document-model/schedule/schedule'
 import type { Selection } from '../../document-model/selection/selection'
 import {
   isThinLineShape,
   unnamedOutlineWidthOf,
-  xFromDay,
+  xOfInstant,
   type LayoutInView,
   type TaskPlacement,
 } from '../schedule-layout/schedule-layout'
@@ -541,12 +541,12 @@ export function dependencyShapeOf(inputs: RouteReading, predecessor: DependencyE
 // Why: ends are kept as where they stand, so the drawing frame reads them off its own placed layout, to the bit.
 export type EndPlace =
   | { readonly kind: 'placed'; readonly placementAt: number }
-  | { readonly kind: 'standing'; readonly start: CalendarDay; readonly finish: CalendarDay; readonly underTaskGroupAt: number | null }
+  | { readonly kind: 'standing'; readonly startInstant: number; readonly finishInstant: number; readonly underTaskGroupAt: number | null }
 
 // Spec: IMPS-1880
 /** @purity pure */
-export function planSpanWidthOf(layout: LayoutInView, x: number, finish: CalendarDay, settings: DrawnSettings): number {
-  return Math.max(xFromDay(layout, finish) + layout.pxPerDay - x, settings.minShapeWidthPx)
+export function planSpanWidthOf(layout: LayoutInView, x: number, finishInstant: number, settings: DrawnSettings): number {
+  return Math.max(xOfInstant(layout, finishInstant) - x, settings.minShapeWidthPx)
 }
 
 // Spec: EL-2, EL-20, IMPS-2074
@@ -554,9 +554,9 @@ export function planSpanWidthOf(layout: LayoutInView, x: number, finish: Calenda
 export function linkEndIn(layout: LayoutInView, settings: DrawnSettings, taskUid: number, place: EndPlace, floor: number): LinkEnd {
   if (place.kind === 'placed') return placedEndOf(layout.placements[place.placementAt]!, settings)
   const under = place.underTaskGroupAt === null ? undefined : layout.taskGroups[place.underTaskGroupAt]
-  const x = xFromDay(layout, place.start)
+  const x = xOfInstant(layout, place.startInstant)
   const y = under === undefined ? floor : under.y + under.height
-  return standingEndOf(taskUid, x, planSpanWidthOf(layout, x, place.finish, settings), y)
+  return standingEndOf(taskUid, x, planSpanWidthOf(layout, x, place.finishInstant, settings), y)
 }
 
 /** @purity pure */

@@ -1,4 +1,4 @@
-// File: cr-940-a-finish-is-the-instant-it-ends-as-mspdi-reads-it.contract.test: CR-940 (BGQA124, MSPDI): a finish is the instant it ends; 00:00:00 is 24:00 of the day before (IMPS-766, IMPS-909, IMPS-515, IMPS-1603).
+// File: cr-940-a-finish-is-the-instant-it-ends-as-mspdi-reads-it.contract.test: CR-940 (BGQA124, MSPDI): a finish is the instant it ends; 00:00:00 is 24:00 of the day before; CR-958 (BGQA124 question 11, BGQA148): a typed day D and the day shown are the literal day of the text (IMPS-766, IMPS-909, IMPS-2360, IMPS-522, IMPS-1601).
 
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
@@ -16,7 +16,7 @@ import { tooltipsFromScreenView } from '../../src/adapter/screen-renderer/toolti
 import { delayDiagnosisReportFileNameOf, delayReportTableRows } from '../../src/adapter/screen-renderer/delay-diagnosis-report'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { SETTINGS_CONSTANTS, SETTINGS_DEFAULTS, type DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
-import { dateTextOf, dayOf, finishSideDayOf } from '../../src/entity/document-model/schedule/calendar-day'
+import { dateTextOf, dayOf, finishSideDayOf, shownDayOf } from '../../src/entity/document-model/schedule/calendar-day'
 import { diagnoseDelay, isDelayed, progressPointDayOf, proposeDelayFixes, searchRowsOf, workingCalendarOf, type ScheduleData, type Task } from '../../src/entity/document-model/schedule/schedule'
 import { itemAtPointer } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
 import { actualLastDay } from '../../src/entity/document-model/schedule/working-calendar'
@@ -43,16 +43,22 @@ const BUILD = 2
 const SHIP = 3
 const KICKOFF = 5
 
+const DAY_BEFORE = '2027-01-07'
+const DAY_AFTER = '2027-01-09'
+
 // Why: the three documents of the Examples table: a normal one, and two that hold the day's end as 00:00:00.
 interface Kind {
   readonly name: string
   readonly startTime: string
   readonly finishTime: string
+  // Why: the day's end, for a finish let go on a day (IMPS-2361, TC-6); 00:00:00 of the next day in a midnight document.
   readonly written: string
+  // Why: the day typed, a milestone's day and the Status Line command: the day at the default finish time (IMPS-909, WT-2, WT-4, WT-5, IMPS-515).
+  readonly typed: string
 }
-const NORMAL: Kind = { name: 'start 08:00:00, finish 17:00:00', startTime: '08:00:00', finishTime: '17:00:00', written: '2027-01-08T17:00:00' }
-const MIDNIGHT: Kind = { name: 'start 00:00:00, finish 00:00:00', startTime: '00:00:00', finishTime: '00:00:00', written: '2027-01-09T00:00:00' }
-const MIDNIGHT_8: Kind = { name: 'start 08:00:00, finish 00:00:00', startTime: '08:00:00', finishTime: '00:00:00', written: '2027-01-09T00:00:00' }
+const NORMAL: Kind = { name: 'start 08:00:00, finish 17:00:00', startTime: '08:00:00', finishTime: '17:00:00', written: '2027-01-08T17:00:00', typed: '2027-01-08T17:00:00' }
+const MIDNIGHT: Kind = { name: 'start 00:00:00, finish 00:00:00', startTime: '00:00:00', finishTime: '00:00:00', written: '2027-01-09T00:00:00', typed: '2027-01-08T00:00:00' }
+const MIDNIGHT_8: Kind = { name: 'start 08:00:00, finish 00:00:00', startTime: '08:00:00', finishTime: '00:00:00', written: '2027-01-09T00:00:00', typed: '2027-01-08T00:00:00' }
 const KINDS = [NORMAL, MIDNIGHT, MIDNIGHT_8] as const
 
 /** @purity pure */
@@ -68,6 +74,23 @@ function endOf(kind: Kind, day: string): string {
   return kind.finishTime === '00:00:00' ? `${nextDay(day)}T00:00:00` : `${day}T${kind.finishTime}`
 }
 
+// Why: the day the end of day D is shown as (IMPS-766): the literal day of its text, the day after D in a midnight document.
+/** @purity pure */
+function shownEndOf(kind: Kind, day: string): string {
+  return endOf(kind, day).slice(0, 10)
+}
+
+// Why: the one day a milestone holds, as a typed day (WT-5): D at the default finish time.
+/** @purity pure */
+function typedOf(kind: Kind, day: string): string {
+  return `${day}T${kind.finishTime}`
+}
+
+/** @purity pure */
+function isMidnightKind(kind: Kind): boolean {
+  return kind.finishTime === '00:00:00'
+}
+
 /** @purity pure */
 function documentOf(kind: Kind): Document {
   return asDocument({
@@ -77,7 +100,7 @@ function documentOf(kind: Kind): Document {
         name: 'Build', start: `2027-01-04T${kind.startTime}`, finish: endOf(kind, '2027-01-12'),
         actualStart: `2027-01-04T${kind.startTime}`, actualStop: endOf(kind, '2027-01-05'),
       }),
-      taskRow(SHIP, { name: 'Ship', start: endOf(kind, '2027-01-05'), finish: endOf(kind, '2027-01-05'), milestone: true }),
+      taskRow(SHIP, { name: 'Ship', start: typedOf(kind, '2027-01-05'), finish: typedOf(kind, '2027-01-05'), milestone: true }),
     ],
     project: {
       startDate: `2027-01-01T${kind.startTime}`, defaultStartTime: kind.startTime, defaultFinishTime: kind.finishTime,
@@ -124,7 +147,8 @@ function grabbedTo(document: Document, uid: number, grabArea: string): Stage {
   const built = stage(document)
   const frame = frameOf(built.loop)
   const from = pointAnswering(scanGrabAreas(frame.geometry, uid, frame.taskGroupLanes), grabArea)
-  built.drag(from.x, from.y, xOfDay(built.loop, ENTERED), from.y)
+  // Why: the second half of the column, where the finish edge writes the day's end (IMPS-2361).
+  built.drag(from.x, from.y, xOfDay(built.loop, ENTERED) + frame.pxPerDay / 4, from.y)
   return built
 }
 
@@ -134,10 +158,25 @@ const taskIn = (document: Document, uid: number): Task => {
   return found
 }
 
+type HeldText = string | null | undefined
+
 /** @purity pure */
-function shownDay(text: string | null | undefined, read: (text: string | null | undefined) => ReturnType<typeof dayOf>): string | null {
+function dayTextBy(text: HeldText, read: (text: HeldText) => ReturnType<typeof dayOf>): string | null {
   const day = read(text)
   return day === null ? null : dateTextOf(day)
+}
+
+// Why: every text of these documents holds its time, so the default finish time is never asked for.
+const coveredBy = (text: HeldText): ReturnType<typeof dayOf> => finishSideDayOf(text, {})
+
+/** @purity pure */
+function coveredDay(text: HeldText): string | null {
+  return dayTextBy(text, coveredBy)
+}
+
+/** @purity pure */
+function shownDay(text: HeldText): string | null {
+  return dayTextBy(text, shownDayOf)
 }
 
 /** @purity non-pure */
@@ -155,7 +194,14 @@ function daysAround(built: Stage, x: number): readonly [string, string] {
   return [dayUnder(built.loop, x - 0.5), dayUnder(built.loop, x + 0.5)]
 }
 
-const LEFT_EDGE_OF_ENTERED = ['2027-01-07', ENTERED] as const
+const LEFT_EDGE_OF_ENTERED = [DAY_BEFORE, ENTERED] as const
+const RIGHT_EDGE_OF_ENTERED = [ENTERED, DAY_AFTER] as const
+
+// Why: a mark at the default finish time stands on the right line of its day, one at 00:00 on the left line (IMPS-2360, IMPS-522).
+/** @purity pure */
+function edgeOfTyped(kind: Kind): readonly [string, string] {
+  return isMidnightKind(kind) ? LEFT_EDGE_OF_ENTERED : RIGHT_EDGE_OF_ENTERED
+}
 
 /** @purity pure */
 function markerX(built: Stage, uid: number): number {
@@ -188,21 +234,29 @@ function panelStatusDate(document: Document): string {
   return statusDateField(document.scheduleData.project?.statusDate, 'en', null).text
 }
 
-describe('Scenario Outline: A day GRS writes on the finish side reads back as the same last day (IMPS-909, IMPS-766, WT-2, WT-4, WT-5)', () => {
+describe('Scenario Outline: A day typed is that day at the default finish time, and a finish let go on a day is the end of that day (IMPS-909, IMPS-766, WT-2, WT-4, WT-5, IMPS-2361)', () => {
   for (const kind of KINDS) {
     describe(`a document whose defaultStartTime and defaultFinishTime are ${kind.name}, the time of day hidden`, () => {
-      it(`the finish of a task through the Properties Panel field (W1): Task.finish ${kind.written}, the Plan Bar ends on 2027-01-08`, () => {
+      it(`the finish of a task through the Properties Panel field (W1): Task.finish ${kind.typed}, the Plan Bar covers up to ${isMidnightKind(kind) ? DAY_BEFORE : ENTERED}`, () => {
         const after = typedInto(documentOf(kind), 'task', DESIGN, 'finish')
         const finish = taskIn(after, DESIGN).finish
-        expect(finish).toBe(kind.written)
-        expect(shownDay(finish, finishSideDayOf)).toBe(ENTERED)
+        expect(finish).toBe(kind.typed)
+        expect(shownDay(finish)).toBe(ENTERED)
         const drawn = stage(after)
-        expect(lastDrawnDay(drawn, planBox(drawn.loop, DESIGN))).toBe(ENTERED)
+        expect(lastDrawnDay(drawn, planBox(drawn.loop, DESIGN))).toBe(isMidnightKind(kind) ? DAY_BEFORE : ENTERED)
         expect(panelText(after, DESIGN, 'finish')).toBe(ENTERED)
       })
 
       it(`the finish of a new task by a pull with IC-23 from 2027-01-07 (W2): Task.finish ${kind.written}, the Plan Bar ends on 2027-01-08`, () => {
-        const built = stage(documentOf(kind))
+        // Why: the 17:00 diamond of "Ship" stands on the right line of 01-05 (IMPS-2360), so its progress marker (GA-18) and its name label
+        // would cover the start of the pull; neither is drawn here.
+        const held = documentOf(kind)
+        const settings = held.documentSettings as DocumentSettings
+        const tasks = (held.scheduleData.tasks ?? []).map((task) => (task.uid === SHIP ? { ...task, name: '' } : task))
+        const built = stage({
+          ...held, scheduleData: { ...held.scheduleData, tasks },
+          documentSettings: { ...settings, scheduleCanvasElements: { ...settings.scheduleCanvasElements, isProgressStatusMarkVisible: false } },
+        } as Document)
         const lane = planBox(built.loop, SHIP)
         const y = (lane.y0 + lane.y1) / 2
         built.pressEntry('Command Palette', 'IC-23')
@@ -210,27 +264,27 @@ describe('Scenario Outline: A day GRS writes on the finish side reads back as th
         const made = (built.loop.document().scheduleData.tasks ?? []).filter((one) => (one.uid ?? 0) > SHIP)
         expect(made.map((one) => one.finish)).toEqual([kind.written])
         const uid = made[0]?.uid ?? 0
-        expect(shownDay(made[0]?.finish, finishSideDayOf)).toBe(ENTERED)
+        expect(coveredDay(made[0]?.finish)).toBe(ENTERED)
         expect(lastDrawnDay(built, planBox(built.loop, uid))).toBe(ENTERED)
-        expect(panelText(built.loop.document(), uid, 'finish')).toBe(ENTERED)
+        expect(panelText(built.loop.document(), uid, 'finish')).toBe(shownEndOf(kind, ENTERED))
       })
 
       it(`the finish of a task by the finish edge let go (GO-2, W3): Task.finish ${kind.written}, the Plan Bar ends on 2027-01-08`, () => {
         const built = grabbedTo(documentOf(kind), DESIGN, 'GA-2')
         const finish = taskIn(built.loop.document(), DESIGN).finish
         expect(finish).toBe(kind.written)
-        expect(shownDay(finish, finishSideDayOf)).toBe(ENTERED)
+        expect(coveredDay(finish)).toBe(ENTERED)
         expect(lastDrawnDay(built, planBox(built.loop, DESIGN))).toBe(ENTERED)
-        expect(panelText(built.loop.document(), DESIGN, 'finish')).toBe(ENTERED)
+        expect(panelText(built.loop.document(), DESIGN, 'finish')).toBe(shownEndOf(kind, ENTERED))
       })
 
-      it(`the actual finish through the Properties Panel field (W1): Task.actualFinish ${kind.written}, the Actual Bar ends on 2027-01-08`, () => {
+      it(`the actual finish through the Properties Panel field (W1): Task.actualFinish ${kind.typed}, the Actual Bar covers up to ${isMidnightKind(kind) ? DAY_BEFORE : ENTERED}`, () => {
         const after = typedInto(documentOf(kind), 'task', BUILD, 'actualFinish')
         const actualFinish = taskIn(after, BUILD).actualFinish
-        expect(actualFinish).toBe(kind.written)
-        expect(shownDay(actualFinish, finishSideDayOf)).toBe(ENTERED)
+        expect(actualFinish).toBe(kind.typed)
+        expect(shownDay(actualFinish)).toBe(ENTERED)
         const drawn = stage(after)
-        expect(lastDrawnDay(drawn, actualBox(drawn.loop, BUILD))).toBe(ENTERED)
+        expect(lastDrawnDay(drawn, actualBox(drawn.loop, BUILD))).toBe(isMidnightKind(kind) ? DAY_BEFORE : ENTERED)
         expect(panelText(after, BUILD, 'actualFinish')).toBe(ENTERED)
       })
 
@@ -238,7 +292,7 @@ describe('Scenario Outline: A day GRS writes on the finish side reads back as th
         const built = grabbedTo(documentOf(kind), DESIGN, 'GA-6')
         const stop = taskIn(built.loop.document(), DESIGN).actualStop
         expect(stop).toBe(kind.written)
-        expect(shownDay(stop, finishSideDayOf)).toBe(ENTERED)
+        expect(coveredDay(stop)).toBe(ENTERED)
         expect(lastDrawnDay(built, actualBox(built.loop, DESIGN))).toBe(ENTERED)
       })
 
@@ -246,39 +300,39 @@ describe('Scenario Outline: A day GRS writes on the finish side reads back as th
         const built = grabbedTo(documentOf(kind), DESIGN, 'GA-5')
         const task = taskIn(built.loop.document(), DESIGN)
         expect([task.actualStart, task.actualStop]).toEqual([`${ENTERED}T${kind.startTime}`, kind.written])
-        expect(shownDay(task.actualStop, finishSideDayOf)).toBe(ENTERED)
+        expect(coveredDay(task.actualStop)).toBe(ENTERED)
         const box = actualBox(built.loop, DESIGN)
         expect([firstDrawnDay(built, box), lastDrawnDay(built, box)]).toEqual([ENTERED, ENTERED])
       })
 
-      it(`a milestone through the Properties Panel field (W1): Task.start and Task.finish ${kind.written}, the marker stands at the left edge of 2027-01-08`, () => {
+      it(`a milestone through the Properties Panel field (W1): Task.start and Task.finish ${kind.typed}, the marker stands at the ${isMidnightKind(kind) ? 'left' : 'right'} edge of 2027-01-08`, () => {
         const after = typedInto(documentOf(kind), 'task', SHIP, 'start')
         const ship = taskIn(after, SHIP)
-        expect([ship.start, ship.finish]).toEqual([kind.written, kind.written])
-        expect(shownDay(ship.finish, finishSideDayOf)).toBe(ENTERED)
+        expect([ship.start, ship.finish]).toEqual([kind.typed, kind.typed])
+        expect(shownDay(ship.finish)).toBe(ENTERED)
         const drawn = stage(after)
-        expect(daysAround(drawn, markerX(drawn, SHIP))).toEqual(LEFT_EDGE_OF_ENTERED)
+        expect(daysAround(drawn, markerX(drawn, SHIP))).toEqual(edgeOfTyped(kind))
         expect(panelText(after, SHIP, 'start')).toBe(ENTERED)
       })
 
-      it(`the status date through the Properties Panel field (W1): Project.statusDate ${kind.written}, the Status Line stands at the left edge of 2027-01-08`, () => {
+      it(`the status date through the Properties Panel field (W1): Project.statusDate ${kind.typed}, the Status Line stands at the ${isMidnightKind(kind) ? 'left' : 'right'} edge of 2027-01-08`, () => {
         const after = typedInto(documentOf(kind), 'project', 0, 'statusDate')
         const statusDate = after.scheduleData.project?.statusDate
-        expect(statusDate).toBe(kind.written)
-        expect(shownDay(statusDate, finishSideDayOf)).toBe(ENTERED)
+        expect(statusDate).toBe(kind.typed)
+        expect(shownDay(statusDate)).toBe(ENTERED)
         const drawn = stage(after)
-        expect(daysAround(drawn, statusLineX(drawn))).toEqual(LEFT_EDGE_OF_ENTERED)
+        expect(daysAround(drawn, statusLineX(drawn))).toEqual(edgeOfTyped(kind))
         expect(panelStatusDate(after)).toBe(ENTERED)
       })
 
-      it(`the status date by the Status Line command on 2027-01-08 (IMPS-515, W9): Project.statusDate ${kind.written}, the Status Line stands at the left edge of 2027-01-08`, () => {
+      it(`the status date by the Status Line command on 2027-01-08 (IMPS-515, W9): Project.statusDate ${kind.typed}, the Status Line stands at the ${isMidnightKind(kind) ? 'left' : 'right'} edge of 2027-01-08`, () => {
         const cleared = applied(documentOf(kind), [{ type: 'editProject', clear: ['/statusDate'] }])
         const after = applied(cleared, statusLineWrites(contextOf(stage(cleared), `${ENTERED}T00:00:00`)))
         const statusDate = after.scheduleData.project?.statusDate
-        expect(statusDate).toBe(kind.written)
-        expect(shownDay(statusDate, finishSideDayOf)).toBe(ENTERED)
+        expect(statusDate).toBe(kind.typed)
+        expect(shownDay(statusDate)).toBe(ENTERED)
         const drawn = stage(after)
-        expect(daysAround(drawn, statusLineX(drawn))).toEqual(LEFT_EDGE_OF_ENTERED)
+        expect(daysAround(drawn, statusLineX(drawn))).toEqual(edgeOfTyped(kind))
         expect(panelStatusDate(after)).toBe(ENTERED)
       })
     })
@@ -317,48 +371,48 @@ function tooltipText(schedule: ScheduleData, uid: number): string {
   return tip.text
 }
 
-describe('Scenario: Every reader answers the last day of a finish held as next-day 00:00:00 (IMPS-766)', () => {
+describe('Scenario: A finish held as next-day 00:00:00 is shown as its literal day and counts up to the day before (IMPS-766)', () => {
   it('the Plan Bar of "Design" from 2027-01-04T00:00:00 to 2027-01-09T00:00:00 ends on the column of 2027-01-08', () => {
     const built = stage(heldMidnightDocument())
     expect(lastDrawnDay(built, planBox(built.loop, DESIGN))).toBe(ENTERED)
   })
 
-  it('the Properties Panel, the Table Window, the Search Window and the tooltip show 2027-01-08 as the finish of "Design"', () => {
+  it('the Properties Panel, the Table Window, the Search Window and the tooltip show 2027-01-09 as the finish of "Design", as MS Project does', () => {
     const document = heldMidnightDocument()
     const finish = taskIn(document, DESIGN).finish
-    expect(panelText(document, DESIGN, 'finish')).toBe(ENTERED)
+    expect(panelText(document, DESIGN, 'finish')).toBe(DAY_AFTER)
     // Why: the Table Window and the Search Window print each date cell through dateTimeText (TX-4).
-    expect(dateTimeText(finish, shownDateTimesOf(document.scheduleData, TOOLTIP_SETTINGS), 'finish')).toBe('2027/01/08')
+    expect(dateTimeText(finish, shownDateTimesOf(document.scheduleData, TOOLTIP_SETTINGS), 'finish')).toBe('2027/01/09')
     const tip = tooltipText(document.scheduleData, DESIGN)
-    expect(tip).toContain('2027/01/08')
-    expect(tip).not.toContain('2027/01/09')
+    expect(tip).toContain('2027/01/09')
+    expect(tip).not.toContain('2027/01/08')
   })
 
-  it('the actual length of "Build" counts 2027-01-04 to 2027-01-08', () => {
-    const last = actualLastDay(taskIn(heldMidnightDocument(), BUILD))
+  it('the actual length of "Build" counts 2027-01-04 to 2027-01-08, and the panel shows 2027-01-09', () => {
+    const last = actualLastDay(taskIn(heldMidnightDocument(), BUILD), heldMidnightDocument().scheduleData.project ?? {})
     expect(last === null ? null : dateTextOf(last)).toBe(ENTERED)
-    expect(panelText(heldMidnightDocument(), BUILD, 'actualFinish')).toBe(ENTERED)
+    expect(panelText(heldMidnightDocument(), BUILD, 'actualFinish')).toBe(DAY_AFTER)
   })
 
-  it('the Status Line stands at the left edge of 2027-01-08, and the Properties Panel shows 2027-01-08', () => {
+  it('the Status Line stands at the left edge of 2027-01-09 (IMPS-522), and the Properties Panel shows 2027-01-09', () => {
     const built = stage(heldMidnightDocument())
-    expect(daysAround(built, statusLineX(built))).toEqual(LEFT_EDGE_OF_ENTERED)
-    expect(panelStatusDate(heldMidnightDocument())).toBe(ENTERED)
+    expect(daysAround(built, statusLineX(built))).toEqual(RIGHT_EDGE_OF_ENTERED)
+    expect(panelStatusDate(heldMidnightDocument())).toBe(DAY_AFTER)
   })
 
   // Why: "Build" is finished with no finding, so the report holds no row of "Build"; the row of "Design" shows the same reading.
-  it('the delay diagnosis report shows 2027-01-08 as the status date and as the last day of "Design"; the Search Window shows 2027-01-08 as the actual finish of "Build"', () => {
+  it('the delay diagnosis report shows 2027-01-09 as the status date and as the last day of "Design"; the Search Window shows 2027-01-09 as the actual finish of "Build"', () => {
     const document = heldMidnightDocument()
     const report = diagnoseDelay(document, workingCalendarOf(document.scheduleData))
-    expect(delayDiagnosisReportFileNameOf('plan', report.statusDate)).toContain('2027-01-08')
+    expect(delayDiagnosisReportFileNameOf('plan', report.statusDate)).toContain(DAY_AFTER)
     const rows = delayReportTableRows(report, document.scheduleData, document.documentSettings as DocumentSettings, { word: '', isAsShown: false, language: 'en' })
     const design = rows.find((one) => one.key === DESIGN)
     if (design === undefined) throw new Error('premise: the report holds a row of "Design"')
     const texts = design.cells.map((one) => one.text).join(' ')
-    expect(texts).toContain('2027/01/04 - 2027/01/08')
-    expect(texts).not.toContain('2027/01/09')
+    expect(texts).toContain('2027/01/04 - 2027/01/09')
+    expect(texts).not.toContain('2027/01/08')
     const build = searchRowsOf(document.scheduleData, '').taskRows.find((one) => one.taskUid === BUILD)
-    expect(dateTimeText(build?.actualFinish, shownDateTimesOf(document.scheduleData, TOOLTIP_SETTINGS), 'finish')).toBe('2027/01/08')
+    expect(dateTimeText(build?.actualFinish, shownDateTimesOf(document.scheduleData, TOOLTIP_SETTINGS), 'finish')).toBe('2027/01/09')
   })
 
   it('the delay search reads the status date as 2027-01-08: "Kickoff", which starts on 2027-01-08, is not late', () => {
@@ -389,12 +443,12 @@ describe('Scenario: Every reader answers the last day of a finish held as next-d
     built.drag(x, y, x + (xOfDay(built.loop, '2027-01-03') - xOfDay(built.loop, '2027-01-01')), y)
     const moved = planBox(built.loop, DESIGN)
     expect([firstDrawnDay(built, moved), lastDrawnDay(built, moved)]).toEqual(['2027-01-06', '2027-01-10'])
-    expect(shownDay(taskIn(built.loop.document(), DESIGN).finish, finishSideDayOf)).toBe('2027-01-10')
+    expect(coveredDay(taskIn(built.loop.document(), DESIGN).finish)).toBe('2027-01-10')
   })
 })
 
-// Why: the start-side columns of a milestone are read on the finish side (WT-5), so a milestone held as next-day
-// 00:00:00 in a 00:00:00 document stands on its day wherever GRS reads it.
+// Why: a milestone's day is the literal day of its text (IMPS-766, WT-5), so a milestone held as 00:00:00 of D in a 00:00:00 document
+// is shown on D, stands on the left line of D and moves from D (IMPS-2360, IMPS-1603), as MS Project does.
 const GATE = 3
 const TEST = 4
 
@@ -403,7 +457,7 @@ function gateDocument(isGateHidden = false): Document {
   const held = documentObject({
     tasks: [
       taskRow(BUILD, { name: 'Build', start: '2027-01-04T00:00:00', finish: '2027-01-07T00:00:00' }),
-      taskRow(GATE, { name: 'Gate', start: '2027-01-09T00:00:00', finish: '2027-01-09T00:00:00', milestone: true }),
+      taskRow(GATE, { name: 'Gate', start: '2027-01-08T00:00:00', finish: '2027-01-08T00:00:00', milestone: true }),
       taskRow(TEST, { name: 'Test', start: '2027-01-11T00:00:00', finish: '2027-01-13T00:00:00', predecessorLinks: [{ predecessorUid: GATE, type: 1 }] }),
     ],
     project: { startDate: '2027-01-01T00:00:00', defaultStartTime: '00:00:00', defaultFinishTime: '00:00:00' },
@@ -422,7 +476,7 @@ function lineFromGate(built: Stage) {
   return line
 }
 
-describe('Scenario: A milestone held as next-day 00:00:00 stands on its day everywhere (IMPS-766, WT-5)', () => {
+describe('Scenario: A milestone held as 00:00:00 of its day stands on that day everywhere (IMPS-766, IMPS-2360, WT-5)', () => {
   it('the diamond of "Gate" stands at the left edge of 2027-01-08', () => {
     const built = stage(gateDocument())
     expect(daysAround(built, markerX(built, GATE))).toEqual(LEFT_EDGE_OF_ENTERED)
@@ -431,7 +485,7 @@ describe('Scenario: A milestone held as next-day 00:00:00 stands on its day ever
   // Why: the panel holds one date entrance for a milestone, on its start column (CR-606); the finish is the same instant.
   it('the Properties Panel shows 2027-01-08 as the day of "Gate", which is its start and its finish', () => {
     expect(panelText(gateDocument(), GATE, 'start')).toBe(ENTERED)
-    expect(shownDay(taskIn(gateDocument(), GATE).finish, finishSideDayOf)).toBe(ENTERED)
+    expect(shownDay(taskIn(gateDocument(), GATE).finish)).toBe(ENTERED)
   })
 
   it('the dependency line from "Gate" leaves at the day of 2027-01-08', () => {
@@ -453,14 +507,14 @@ describe('Scenario: A milestone held as next-day 00:00:00 stands on its day ever
     const after = applied(built.loop.document(), alignWrites(contextOf(built, undefined, [BUILD, GATE]), true))
     const build = taskIn(after, BUILD)
     expect(build.start).toBe('2027-01-08T00:00:00')
-    expect(shownDay(build.finish, finishSideDayOf)).toBe('2027-01-10')
+    expect(coveredDay(build.finish)).toBe('2027-01-10')
   })
 
-  it('the person aligns "Build" to "Gate" by finish: "Build" ends on 2027-01-08 (SL-7b)', () => {
+  it('the person aligns "Build" to "Gate" by finish: "Build" is shown to finish on 2027-01-08, at the instant of "Gate" (SL-7b)', () => {
     const built = stage(gateDocument())
     const after = applied(built.loop.document(), alignWrites(contextOf(built, undefined, [BUILD, GATE]), false))
     const build = taskIn(after, BUILD)
-    expect([build.start, build.finish]).toEqual(['2027-01-06T00:00:00', '2027-01-09T00:00:00'])
+    expect([build.start, build.finish]).toEqual(['2027-01-05T00:00:00', '2027-01-08T00:00:00'])
   })
 
   it('the person drags the body of "Gate" by 2 days with the time of day shown: "Gate" lands on 2027-01-10 (IMPS-1653)', () => {
@@ -470,7 +524,7 @@ describe('Scenario: A milestone held as next-day 00:00:00 stands on its day ever
     const grab = grabPointOnHalf(built, GATE, 'right')
     built.drag(grab.x, grab.y, grab.x + 2 * frameOf(built.loop).pxPerDay, grab.y)
     const gate = taskIn(built.loop.document(), GATE)
-    expect([gate.start, gate.finish]).toEqual(['2027-01-11T00:00:00', '2027-01-11T00:00:00'])
+    expect([gate.start, gate.finish]).toEqual(['2027-01-10T00:00:00', '2027-01-10T00:00:00'])
   })
 })
 
@@ -512,6 +566,7 @@ const DATE_FORM = 'checks only the date form and the accepted days of the status
 const REASONS = [WHOLE_DAY, PRESENCE, DAY_KEY, TYPED_DAY, PROJECT_START, DATE_FORM]
 
 const ALLOWED_READERS: readonly AllowedReader[] = [
+  { file: 'src/adapter/agent-api-endpoint/task-rows-answer.ts', line: 'if (isDelayedOnly !== true || dayOf(document.scheduleData.project?.statusDate ?? null) !== null) return null', why: PRESENCE },
   { file: 'src/adapter/input-command-translator/annotation-grab.ts', line: 'const end = dayOf(box.lastDay)', why: WHOLE_DAY },
   { file: 'src/adapter/input-command-translator/annotation-grab.ts', line: 'const end = dayOf(box === undefined ? null : box.lastDay)', why: WHOLE_DAY },
   { file: 'src/adapter/input-command-translator/field-commit.ts', line: "const start = dayOf(settledText(fitSpanTextOf(commit, 'fitSpanStart', settings)))", why: WHOLE_DAY },
@@ -592,9 +647,9 @@ describe('Scenario Outline: A milestone dragged into a day column lands on that 
         const grab = grabPointOnHalf(built, SHIP, half)
         built.drag(grab.x, grab.y, xOfDay(built.loop, ENTERED), grab.y)
         const ship = taskIn(built.loop.document(), SHIP)
-        expect([ship.start, ship.finish]).toEqual([kind.written, kind.written])
-        expect(shownDay(ship.start, finishSideDayOf)).toBe(ENTERED)
-        expect(daysAround(built, markerX(built, SHIP))).toEqual(LEFT_EDGE_OF_ENTERED)
+        expect([ship.start, ship.finish]).toEqual([kind.typed, kind.typed])
+        expect(shownDay(ship.start)).toBe(ENTERED)
+        expect(daysAround(built, markerX(built, SHIP))).toEqual(edgeOfTyped(kind))
       })
     }
   }
@@ -634,7 +689,7 @@ describe('Scenario: The delay diagnosis reads the status date as the tooltip and
   for (const kind of [NORMAL, MIDNIGHT_8]) {
     it(`defaultFinishTime ${kind.finishTime}, status date ${endOf(kind, ENTERED)}: the late tasks and their days are those the tooltip and the search give`, () => {
       const document = diagnosedDocumentOf(kind)
-      const statusDay = finishSideDayOf(document.scheduleData.project?.statusDate)
+      const statusDay = finishSideDayOf(document.scheduleData.project?.statusDate, document.scheduleData.project ?? {})
       expect(statusDay === null ? null : dateTextOf(statusDay), 'premise: the status date is 2027-01-08').toBe(ENTERED)
       const hinted = new Map((document.scheduleData.tasks ?? []).flatMap((task) => {
         const days = lateWorkingDaysOf(task, document.scheduleData, statusDay)
@@ -669,7 +724,7 @@ describe('Scenario: A fix that moves a held 00:00:00 status date writes the day 
       const moved = [...JSON.stringify(rows).matchAll(/"statusDate":"([^"]+)"/g)].map((hit) => hit[1])
       expect(moved.length, 'premise: VS-5 proposes to move the status date').toBeGreaterThan(0)
       expect(new Set(moved)).toEqual(new Set([endOf(kind, '2027-01-07')]))
-      expect(moved.map((one) => shownDay(one, finishSideDayOf))).toEqual(moved.map(() => '2027-01-07'))
+      expect(moved.map((one) => coveredDay(one))).toEqual(moved.map(() => '2027-01-07'))
     })
   }
 })
@@ -682,7 +737,7 @@ describe('Scenario: The late check and the progress line read a held 00:00:00 as
     it(`defaultFinishTime ${kind.finishTime}: a milestone on 2027-01-05 is late on 2027-01-06; a task in progress ending 2027-01-06 is late on 2027-01-07`, () => {
       const milestone = bareTask({ start: endOf(kind, '2027-01-05'), finish: endOf(kind, '2027-01-05'), milestone: true })
       const running = bareTask({ start: `2027-01-04T${kind.startTime}`, finish: endOf(kind, '2027-01-06'), actualStart: `2027-01-04T${kind.startTime}` })
-      const day = (text: string): ReturnType<typeof dayOf> => finishSideDayOf(text)
+      const day = (text: string): ReturnType<typeof dayOf> => finishSideDayOf(text, {})
       expect([isDelayed(milestone, day(endOf(kind, '2027-01-05'))), isDelayed(milestone, day(endOf(kind, '2027-01-06')))]).toEqual([false, true])
       expect([isDelayed(running, day(endOf(kind, '2027-01-06'))), isDelayed(running, day(endOf(kind, '2027-01-07')))]).toEqual([false, true])
     })
@@ -690,7 +745,7 @@ describe('Scenario: The late check and the progress line read a held 00:00:00 as
     it(`defaultFinishTime ${kind.finishTime}: the progress line of a task stopped on 2027-01-05 stands on 2027-01-06; a milestone not started on 2027-01-05 stands on its day`, () => {
       const stopped = bareTask({ start: `2027-01-04T${kind.startTime}`, finish: endOf(kind, '2027-01-12'), actualStart: `2027-01-04T${kind.startTime}`, actualStop: endOf(kind, '2027-01-05') })
       const milestone = bareTask({ start: endOf(kind, '2027-01-05'), finish: endOf(kind, '2027-01-05'), milestone: true })
-      const statusDay = finishSideDayOf(endOf(kind, ENTERED))
+      const statusDay = finishSideDayOf(endOf(kind, ENTERED), {})
       if (statusDay === null) throw new Error('premise: the status date reads')
       expect(dayText(progressPointDayOf(stopped, statusDay))).toBe('2027-01-06')
       expect(dayText(progressPointDayOf(milestone, statusDay))).toBe('2027-01-05')
@@ -718,7 +773,7 @@ describe('Scenario: A paused milestone reads its resume on the finish side (WT-5
     it(`defaultFinishTime ${kind.finishTime}: a milestone paused to resume on 2027-01-07 is late on 2027-01-08, and its progress point stands on 2027-01-07`, () => {
       const paused = pausedTask({ start: endOf(kind, '2027-01-11'), finish: endOf(kind, '2027-01-11'), actualStart: endOf(kind, '2027-01-05'),
         actualStop: endOf(kind, '2027-01-06'), plannedResume: endOf(kind, '2027-01-07'), isSuspended: true })
-      const statusDay = finishSideDayOf(endOf(kind, ENTERED))
+      const statusDay = finishSideDayOf(endOf(kind, ENTERED), {})
       if (statusDay === null) throw new Error('premise: the status date reads')
       expect(isDelayed(paused, statusDay)).toBe(true)
       const point = progressPointDayOf(paused, statusDay)
@@ -776,10 +831,10 @@ describe('Scenario Outline: A milestone dragged straight down keeps its day, whi
         const before = taskIn(built.loop.document(), SHIP)
         const grab = grabPointOnHalf(built, SHIP, half)
         expect(dayUnder(built.loop, grab.x), 'premise: the halves lie over two day columns')
-          .toBe(half === 'left' ? '2027-01-04' : '2027-01-05')
+          .toBe(half === (isMidnightKind(kind) ? 'right' : 'left') ? '2027-01-05' : isMidnightKind(kind) ? '2027-01-04' : '2027-01-06')
         built.drag(grab.x, grab.y, grab.x, grab.y + STRAIGHT_DOWN_PX)
         const ship = taskIn(built.loop.document(), SHIP)
-        expect(shownDay(ship.start, finishSideDayOf)).toBe('2027-01-05')
+        expect(shownDay(ship.start)).toBe('2027-01-05')
         expect([ship.start, ship.finish], 'GRS writes no new start or finish').toEqual([before.start, before.finish])
       })
     }
@@ -814,6 +869,6 @@ describe('Scenario: In a normal document only the Status Line command and the mi
     const texts = tasks.flatMap((task) => [task.start, task.finish, task.actualStart, task.actualStop, task.actualFinish])
       .filter((text): text is string => typeof text === 'string')
     expect(texts.length).toBeGreaterThan(5)
-    for (const text of texts) expect(shownDay(text, finishSideDayOf)).toBe(shownDay(text, dayOf))
+    for (const text of texts) expect(coveredDay(text)).toBe(shownDay(text))
   })
 })

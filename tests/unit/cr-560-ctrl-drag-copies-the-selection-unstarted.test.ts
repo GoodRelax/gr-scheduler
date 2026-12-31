@@ -511,6 +511,7 @@ function contextOf(built: Stage, selection: Selection, over: Partial<InputContex
     isSurfaceStanding: false,
     dualCursorFollowing: null,
     today: '2026-04-01',
+    localNow: '2026-04-01',
     newTaskGroupId: 'task-group-minted-outside',
     newCommentBoxId: 'comment-box-minted-outside',
     newHighlightBoxId: 'highlight-box-minted-outside',

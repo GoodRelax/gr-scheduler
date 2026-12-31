@@ -12,9 +12,10 @@ import {
   type DrawnSettings,
 } from '../../document-model/document-settings/document-settings'
 import {
-  dayOf,
+  defaultMinutesOf,
   edgeInstantOf,
-  instantOf,
+  instantOnSide,
+  MINUTES_PER_CALENDAR_DAY,
   instantOnSideReader,
   startSideOf,
   workingCalendarOf,
@@ -28,7 +29,6 @@ import {
   type Task,
   type TaskGroup,
   type WorkingCalendar,
-  planDaysOf,
   finishSideDayOf,
 } from '../../document-model/schedule/schedule'
 import { taskUidsIn, type Selection } from '../../document-model/selection/selection'
@@ -508,13 +508,25 @@ function climbOf(own: TaskGroup, reading: EndReading): Climb | null {
   return null
 }
 
+// Spec: EL-2, EL-20, IMPS-2360
+// Why: an end that is not drawn stands where its bar's ends or its diamond would with the time of day hidden.
+/** @purity pure */
+function planEndsOf(task: Task, inputs: GeometryInputs): { readonly startInstant: number; readonly finishInstant: number } | null {
+  /** @purity pure */
+  const onSide: ReadInstantOnSide = (text, side) => instantOnSide(inputs.within, text, side)
+  const defaults = defaultMinutesOf(inputs.within)
+  const startInstant = edgeInstantOf(task.start, startSideOf(task), onSide, false, defaults)
+  const finishInstant = edgeInstantOf(task.finish, 'finish', onSide, false, defaults)
+  return startInstant === null || finishInstant === null ? null : { startInstant, finishInstant }
+}
+
 // Spec: EL-2, EL-10, EL-20, RT-4a, LC-1
 // Why: a pin the band cannot hold and a task group past the stack safety cap are no group LOD row; RT-4a keeps them.
 // Why: a fold or a hide on the way up makes the end an EL-20 end, a pinned task group too; it stands like an EL-2 end.
 /** @purity pure */
 function lodEndOf(task: Task, reading: EndReading): DependencyEndGeometry | null {
   const { layout } = reading.inputs
-  const days = planDaysOf(task)
+  const days = planEndsOf(task, reading.inputs)
   const taskGroupId = reading.groupOfTask.get(task.uid)
   const own = taskGroupId === undefined ? undefined : reading.groupById.get(taskGroupId)
   if (days === null || own === undefined || layout.stackSafetyCapReached !== null) return null
@@ -536,7 +548,7 @@ function lodEndOf(task: Task, reading: EndReading): DependencyEndGeometry | null
 function unparentedEndOf(task: Task, own: TaskGroup, climb: Climb, reading: EndReading): DependencyEndGeometry | null {
   const shown = reading.inputs.layout.shownTaskUids
   const isFiltered = shown !== undefined && shown !== null && !shown.has(task.uid)
-  const days = planDaysOf(task)
+  const days = planEndsOf(task, reading.inputs)
   // Why: the root holds no show mode, so a head Collapse Below leaves top-level hiddenUntilZoomIn ends, folded ones here.
   if (!(climb.isFolded || isFiltered) || days === null) return null
   const place: EndPlace = { kind: 'standing', ...days, underTaskGroupAt: unhiddenUnderOf(own, reading) }
@@ -548,7 +560,7 @@ function unparentedEndOf(task: Task, own: TaskGroup, climb: Climb, reading: EndR
 /** @purity pure */
 function filteredEndOf(task: Task, own: TaskGroup, taskGroup: TaskGroupPlacement, reading: EndReading): DependencyEndGeometry | null {
   const shown = reading.inputs.layout.shownTaskUids
-  const days = planDaysOf(task)
+  const days = planEndsOf(task, reading.inputs)
   if (shown === undefined || shown === null || shown.has(task.uid) || days === null) return null
   const place: EndPlace = { kind: 'standing', ...days, underTaskGroupAt: standingUnderOf(taskGroup, reading) }
   return endOf(reading, task.uid, place, { taskGroupId: own.id, unplacedTaskGroupDepth: null, foldedRowId: null })
@@ -596,9 +608,9 @@ function planExtentOf(placed: TaskPlacement, settings: DrawnSettings): { readonl
 
 // Spec: BL-2
 /** @purity pure */
-function baselineEdgeXOf(text: string | null, side: DateTimeSide, reading: DateTimeSide,
+function baselineEdgeXOf(text: string | null, reading: DateTimeSide,
                          inputs: GeometryInputs, onSide: ReadInstantOnSide): number | null {
-  const edge = edgeInstantOf(text, side, () => onSide(text, reading), isTimeOfDayVisibleOf(inputs.settings), dayOf, reading)
+  const edge = edgeInstantOf(text, reading, onSide, isTimeOfDayVisibleOf(inputs.settings), defaultMinutesOf(inputs.within))
   return edge === null ? null : xOfInstant(inputs.layout, edge)
 }
 
@@ -607,8 +619,8 @@ function baselineEdgeXOf(text: string | null, side: DateTimeSide, reading: DateT
 function baselineOutlineOf(baseline: BaselineTask, placed: TaskPlacement, isPinned: boolean,
                            inputs: GeometryInputs, onSide: ReadInstantOnSide): BaselineOutline | null {
   const reading = startSideOf({ milestone: baseline.milestone === true })
-  const x = baselineEdgeXOf(baseline.start, 'start', reading, inputs, onSide)
-  const right = baselineEdgeXOf(baseline.finish, 'finish', 'finish', inputs, onSide)
+  const x = baselineEdgeXOf(baseline.start, reading, inputs, onSide)
+  const right = baselineEdgeXOf(baseline.finish, 'finish', inputs, onSide)
   if (x === null || right === null) return null
   const { top, height } = planExtentOf(placed, inputs.settings)
   const taskUid = baseline.uid
@@ -644,11 +656,19 @@ function baselineOutlinesOf(schedule: ScheduleData, inputs: GeometryInputs): Bas
   return out
 }
 
+// Spec: IMPS-521, IMPS-522
+// Why: hidden, 00:00 is the left line of its day and any later time the right line, whatever the default times are.
+/** @purity pure */
+export function statusLineInstantOf(instant: number, isTimeOfDayVisible: boolean): number {
+  return isTimeOfDayVisible ? instant : Math.ceil(instant / MINUTES_PER_CALENDAR_DAY) * MINUTES_PER_CALENDAR_DAY
+}
+
 // Spec: FR-046, FR-014, CU-1, FR-158, IMPS-514, IMPS-521, IMPS-522, IMPS-1444
 /** @purity pure */
 export function statusLineXOf(inputs: GeometryInputs, statusDate: CalendarDay): number {
-  const instant = isTimeOfDayVisibleOf(inputs.settings) ? inputs.statusInstant ?? null : null
-  return instant === null ? xFromDay(inputs.layout, statusDate) : xOfInstant(inputs.layout, instant)
+  const instant = inputs.statusInstant ?? null
+  if (instant === null) return xFromDay(inputs.layout, statusDate)
+  return xOfInstant(inputs.layout, statusLineInstantOf(instant, isTimeOfDayVisibleOf(inputs.settings)))
 }
 
 // Spec: IMPS-526
@@ -685,12 +705,13 @@ export function scheduleGeometryOf(
   parentTaskFamilies: ParentTaskFamilies | null = null,
 ): ScheduleGeometry {
   const settings = drawnSettingsOf(storedSettings)
+  const within = workingCalendarOf(schedule)
   const facts: Omit<GeometryFacts, 'dummyEndByFrom'> = {
     settings,
-    within: workingCalendarOf(schedule),
+    within,
     taskByUid: new Map((schedule.tasks ?? []).map((one) => [one.uid, one])),
-    statusDate: finishSideDayOf(schedule.project?.statusDate),
-    statusInstant: instantOf(schedule.project?.statusDate),
+    statusDate: finishSideDayOf(schedule.project?.statusDate, within),
+    statusInstant: instantOnSide(within, schedule.project?.statusDate, 'finish'),
     isPlanVisible: isCanvasElementVisible(settings, 'isPlanBarVisible'),
     isActualVisible: isCanvasElementVisible(settings, 'isActualBarVisible'),
     selectedTaskUids: new Set(taskUidsIn(selection)),

@@ -14,7 +14,7 @@ import {
 } from '../../entity/document-model/schedule/schedule'
 import type { EditResult } from './edit-document'
 import { acceptedEdit, listsOf, refusedEdit, reject, withScheduleData } from './edit-document'
-import { planDateRefusals, type TaskCommandOf } from './edit-task'
+import { zeroLengthPlanRefusals, planDateRefusals, type TaskCommandOf } from './edit-task'
 import { planDatesEdited } from './task-plan-actual'
 
 type ShapeChoice = Pick<TaskStyle, 'taskShape' | 'milestoneShape'>
@@ -61,7 +61,10 @@ export function createTask(
   if (shape === null) {
     return refusedEdit([reject('CM-6', 'FR-083', 'give exactly one of taskShape and milestoneShape')])
   }
-  const faults = planDateRefusals('CM-6', command.start, command.finish)
+  const faults = [
+    ...planDateRefusals('CM-6', command.start, command.finish),
+    ...zeroLengthPlanRefusals('CM-6', { start: command.start, finish: command.finish, milestone: shape.milestoneShape !== undefined }, within),
+  ]
   if (faults.length > 0) return refusedEdit(faults)
 
   const data = document.scheduleData

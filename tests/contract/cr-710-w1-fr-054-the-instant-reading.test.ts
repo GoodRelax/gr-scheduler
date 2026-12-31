@@ -131,12 +131,12 @@ describe('FR-054: the day an instant falls on is the day itself on the start sid
     ['2028-03-01T00:00:00', day(2028, 2, 29)],
     ['2026-01-01T00:00:00', day(2025, 12, 31)],
   ])('%s finishes on %j', (text, expected) => {
-    expect(finishSideDayOf(text)).toEqual(expected)
+    expect(finishSideDayOf(text, { defaultFinishTime: '17:00:00' })).toEqual(expected)
   })
 
   it('gives no day for null or for a text that is not a date', () => {
-    expect(finishSideDayOf(null)).toBeNull()
-    expect(finishSideDayOf('not a date')).toBeNull()
+    expect(finishSideDayOf(null, { defaultFinishTime: '17:00:00' })).toBeNull()
+    expect(finishSideDayOf('not a date', { defaultFinishTime: '17:00:00' })).toBeNull()
   })
 })
 

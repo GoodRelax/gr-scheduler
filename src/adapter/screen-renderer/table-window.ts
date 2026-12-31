@@ -6,7 +6,7 @@
 import {
   dayOf,
   dayOfInstant,
-  dayOnSideOf,
+  shownDayOf,
   isSearchWordFound,
   shownInstantReader,
   startSideOf,
@@ -242,10 +242,10 @@ export function dateText(stored: string | null | undefined): string {
 }
 
 // Spec: FR-054, TX-4, IMPS-766
-// Why: a held column shows the day on its side, so a finish held at 00:00:00 shows the day before (MSPDI).
+// Why: a held column shows the day its text names on either side, so a finish at 00:00:00 shows that day (MS Project).
 /** @purity pure */
-export function dateTextOnSide(stored: string | null | undefined, side: DateTimeSide): string {
-  const day = dayOnSideOf(stored ?? null, side)
+export function shownDateText(stored: string | null | undefined): string {
+  const day = shownDayOf(stored ?? null)
   return day === null ? '' : dayText(day)
 }
 
@@ -263,7 +263,6 @@ export const DATES_ONLY: ShownDateTimes = { isTimeOfDayVisible: false, instantOf
 export function shownDateTimesOf(schedule: ScheduleData, settings: Pick<DocumentSettings, 'isTimeOfDayVisible' | 'viewTimeZone'>): ShownDateTimes {
   const milestones = new Set((schedule.tasks ?? []).filter((task) => task.milestone === true).map((task) => task.uid))
   const startSide = (taskUid: number): DateTimeSide => startSideOf({ milestone: milestones.has(taskUid) })
-  // Why: the dates alone still read a milestone's start on the finish side (WT-5), so 00:00:00 shows the day before.
   if (settings.isTimeOfDayVisible !== true) return { ...DATES_ONLY, startSideOf: startSide }
   return {
     isTimeOfDayVisible: true,
@@ -274,7 +273,7 @@ export function shownDateTimesOf(schedule: ScheduleData, settings: Pick<Document
 
 /** @purity pure */
 export function dateTimeText(stored: string | null | undefined, times: ShownDateTimes, side: DateTimeSide): string {
-  const date = dateTextOnSide(stored, side)
+  const date = shownDateText(stored)
   const instant = times.isTimeOfDayVisible && date !== '' ? times.instantOf(stored ?? null, side) : null
   return instant === null ? date : `${dayText(dayOfInstant(instant))} ${clockTextOf(instant)}`
 }

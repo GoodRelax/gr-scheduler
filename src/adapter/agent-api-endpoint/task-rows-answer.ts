@@ -7,7 +7,8 @@ import type { Document } from '../../entity/document-model/document/document'
 import { isTimeOfDayVisibleOf } from '../../entity/document-model/document-settings/document-settings'
 import {
   convertedDateTimeOf,
-  finishSideDayOf,
+  coveredDayReaderOf,
+  dayOf,
   instantOf,
   isDelayed,
   scheduleDataZoneKeyOf,
@@ -105,7 +106,7 @@ function rangeWhat(range: unknown): string | null {
 // Spec: IMPS-2159
 /** @purity pure */
 function delayWhat(document: Document, isDelayedOnly: unknown): string | null {
-  if (isDelayedOnly !== true || finishSideDayOf(document.scheduleData.project?.statusDate ?? null) !== null) return null
+  if (isDelayedOnly !== true || dayOf(document.scheduleData.project?.statusDate ?? null) !== null) return null
   return 'needs a status date in the document'
 }
 
@@ -148,13 +149,14 @@ export function matchingTasksPageOf(document: Document, conditions: ReadTasksCon
   const taskByUid = new Map((scheduleData.tasks ?? NO_ROWS).map((task) => [task.uid, task] as const))
   const namedUids = new Set(taskUids)
   const keptStatuses: ReadonlySet<string> = new Set(progressStatuses)
-  const statusDay = finishSideDayOf(scheduleData.project?.statusDate ?? null)
+  const dayAt = coveredDayReaderOf(scheduleData.project)
+  const statusDay = dayAt(scheduleData.project?.statusDate ?? null, 'finish')
   const matchingRows = searchAnswerOf(searchRowsOf(scheduleData, '', undefined, undefined, actualToPlannedDurationPercentCounterOf(scheduleData))).taskRows.filter(/** @purity pure */ (row) => {
     const task = taskByUid.get(row.taskUid)
     return (namedUids.size === 0 || namedUids.has(row.taskUid))
       && (keptStatuses.size === 0 || keptStatuses.has(row.progressStatus))
       && (overlapsRange === undefined || isInRange(row, overlapsRange))
-      && (conditions.isDelayedOnly !== true || (task !== undefined && isDelayed(task, statusDay)))
+      && (conditions.isDelayedOnly !== true || (task !== undefined && isDelayed(task, statusDay, dayAt)))
   })
   const { start, end } = pageBoundsOf(offset, limit)
   const keys = columnKeys.length === 0 ? DEFAULT_COLUMNS : columnKeys

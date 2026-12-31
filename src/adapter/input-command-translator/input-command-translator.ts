@@ -13,18 +13,19 @@ import type {
   WindowName,
 } from '../../entity/document-model/screen-state/screen-state'
 import {
+  workingCalendarOf,
+  plannedInstantsOf,
+  MINUTES_PER_CALENDAR_DAY,
+  textOfInstant,
   dayFromSerial as dayFromCalendarSerial,
-  finishSideDayOf,
   planDaysOf,
+  shownDayOf,
   progressStatus,
   projectOf,
   daySerialOf,
-  startColumnDayOf,
   taskByUid,
   taskGroupDepthOf,
   taskGroupRankById,
-  textOfFinishSide,
-  textOfStartSide,
   type CalendarDay,
   type ScheduleData,
   type Task,
@@ -230,6 +231,8 @@ export interface InputContext {
   readonly isSurfaceStanding: boolean
   readonly dualCursorFollowing: DualCursorSide | null
   readonly today: string
+  // Why: the wall clock of the reader's machine to the minute, for a status date set at a unit finer than a day (IMPS-515).
+  readonly localNow: string
   readonly newTaskGroupId: string
   readonly newCommentBoxId: string
   readonly newHighlightBoxId: string
@@ -778,34 +781,39 @@ export function chosenOnScreenTaskCount(context: InputContext): number {
   return chosen.filter((one) => one.kind === 'task' && onScreenTaskUids.has(one.uid)).length
 }
 
-// Spec: FR-034, SL-7b, IMPS-310, IMPS-766, WT-5
+/** @purity pure */
+function shownPlanDaysOf(task: Task): { readonly start: CalendarDay; readonly finish: CalendarDay } | null {
+  const [start, finish] = [shownDayOf(task.start), shownDayOf(task.finish)]
+  return start === null || finish === null ? null : { start, finish }
+}
+
+// Spec: FR-034, SL-7b, IMPS-310, IMPS-766, IMPS-2364, WT-5
+// Why: both ends move by one count of days and keep their times, so a length, a zero one too, is kept (IMPS-310, IMPS-2364).
 /** @purity pure */
 export function alignWrites(context: InputContext, isAlignedByStart: boolean): readonly DocumentCommand[] {
   const chosen = context.selection.items.filter((one) => one.kind === 'task')
   const anchorRef = chosen[chosen.length - 1]
   if (anchorRef === undefined || anchorRef.kind !== 'task') return []
   const anchor = taskByUid(scheduleDataOf(context), anchorRef.uid)
-  const anchorDay = anchor === null ? null : isAlignedByStart ? startColumnDayOf(anchor, anchor.start) : finishSideDayOf(anchor.finish)
-  if (anchorDay === null) return []
+  const project = projectOf(scheduleDataOf(context))
+  if (anchor === null) return []
 
   const commands: DocumentCommand[] = []
-  const project = projectOf(scheduleDataOf(context))
+  const within = workingCalendarOf(scheduleDataOf(context))
   for (const one of chosen) {
     if (one.kind !== 'task' || one.uid === anchorRef.uid) continue
     const task = taskByUid(scheduleDataOf(context), one.uid)
     if (task === null) continue
-    const days = planDaysOf(task)
-    if (days === null) continue
-    const shift = serialOfDay(anchorDay) - serialOfDay(isAlignedByStart ? days.start : days.finish)
-    if (shift === 0) continue
-    commands.push({
-      type: 'editTask',
-      taskUid: one.uid,
-      set: {
-        start: textOfStartSide(dayShifted(days.start, shift), project, task.milestone === true),
-        finish: textOfFinishSide(dayShifted(days.finish, shift), project),
-      },
-    })
+    // Why: a milestone covers no day, so a pair that holds one is matched by the days shown.
+    const isShownDayRead = anchor.milestone === true || task.milestone === true
+    const anchorDays = isShownDayRead ? shownPlanDaysOf(anchor) : planDaysOf(anchor, project)
+    const days = isShownDayRead ? shownPlanDaysOf(task) : planDaysOf(task, project)
+    const plan = plannedInstantsOf(within, task)
+    if (anchorDays === null || days === null || plan === null) continue
+    const dayCount = isAlignedByStart ? serialOfDay(anchorDays.start) - serialOfDay(days.start) : serialOfDay(anchorDays.finish) - serialOfDay(days.finish)
+    if (dayCount === 0) continue
+    const shift = dayCount * MINUTES_PER_CALENDAR_DAY
+    commands.push({ type: 'editTask', taskUid: one.uid, set: { start: textOfInstant(plan[0] + shift), finish: textOfInstant(plan[1] + shift) } })
   }
   return commands
 }

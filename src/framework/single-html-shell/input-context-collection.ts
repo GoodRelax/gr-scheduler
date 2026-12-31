@@ -20,7 +20,7 @@ import {
   type DelayDiagnosisReportWindow,
   type HolidaySettingsWindowState,
 } from '../../adapter/screen-renderer/screen-renderer'
-import { readToday } from './clock-readers'
+import { readLocalNow, readToday } from './clock-readers'
 import { drainFieldEditPhaseChanges, isFieldFocusWanted } from './field-entry'
 import { delayDiagnosisNow } from './delay-diagnosis-hold'
 import type { ResourceListWindow } from './resource-list-window'
@@ -101,6 +101,7 @@ export function collectInputContext(
     isSurfaceStanding: isAnySurfaceStanding(parts.readSession()),
     dualCursorFollowing: dualCursorFollowingIn(parts.readSession()),
     today: readToday(),
+    localNow: readLocalNow(),
     newTaskGroupId: crypto.randomUUID(),
     newCommentBoxId: crypto.randomUUID(),
     newHighlightBoxId: crypto.randomUUID(),

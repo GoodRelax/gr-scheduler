@@ -1108,6 +1108,7 @@ function createdAnchorAt(built: Stage, at: Point): Record<string, unknown> {
     isSurfaceStanding: false,
     dualCursorFollowing: null,
     today: day(1),
+    localNow: day(1),
     newTaskGroupId: 'task-group-minted-outside',
     newCommentBoxId: 'comment-box-minted-outside',
     newHighlightBoxId: 'highlight-box-minted-outside',

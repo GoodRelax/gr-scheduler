@@ -1,4 +1,4 @@
-// File: cr-749-the-working-time-counter-counts-as-the-single-functions-do.test: CR-749 (spec-only): PI-1 workingTimeCounterOf and finishSideDayFrom give the answers the single-Task functions give (FR-011, FR-012, FR-054), called as T-064 PI-1 states (CR-752).
+// File: cr-749-the-working-time-counter-counts-as-the-single-functions-do.test: CR-749 (spec-only): PI-1 workingTimeCounterOf gives the answers the single-Task functions give, and finishSideDayOf the last day covered (FR-011, FR-012, FR-054), called as T-064 PI-1 states (CR-752).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
@@ -8,8 +8,6 @@ import { describe, expect, it } from 'vitest'
 import {
   actualInstantsOf,
   actualMinutesOf,
-  dayOf,
-  finishSideDayFrom,
   finishSideDayOf,
   plannedLengthMinutesOf,
   workingTimeCounterOf,
@@ -30,7 +28,7 @@ const PUBLISHED = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '_as
 
 // Spec: PI-1
 describe('PI-1 names the counter and the day reader CR-749 publishes', () => {
-  it.each(['workingTimeCounterOf', 'WorkingTimeCounter', 'finishSideDayFrom'])('%s is a member of PI-1', (name) => {
+  it.each(['workingTimeCounterOf', 'WorkingTimeCounter', 'finishSideDayOf'])('%s is a member of PI-1', (name) => {
     expect(PUBLISHED).toContain(`\`${name}\``)
   })
 })
@@ -163,36 +161,34 @@ describe.each(CALENDARS)('FR-012: one counter over many Tasks equals a fresh cou
   })
 })
 
-// Spec: FR-054
-describe('FR-054: finishSideDayFrom(dayOf(text), text) equals finishSideDayOf(text)', () => {
-  it.each([
-    ['a time during the day', '2026-01-07T08:00:00'],
-    ['a time with seconds', '2026-01-07T08:00:30'],
-    ['the last minute of the day', '2026-01-07T23:59:00'],
-    ['midnight, which ends the day before', '2026-01-07T00:00:00'],
-    ['midnight on the first of a month', '2026-03-01T00:00:00'],
-    ['midnight on the first of a leap-year March', '2028-03-01T00:00:00'],
-    ['midnight on the first of a year', '2026-01-01T00:00:00'],
-    ['a date without a time, which is the day itself', '2026-01-07'],
-    ['the minute after midnight', '2026-06-24T00:01:00'],
-  ])('%s (%s)', (_name, text) => {
-    expect(finishSideDayFrom(dayOf(text), text)).toEqual(finishSideDayOf(text))
-  })
-
-  it('reads midnight as the day before and a date without a time as the day itself', () => {
-    expect(finishSideDayFrom(dayOf('2026-06-24T00:00:00'), '2026-06-24T00:00:00')).toEqual({ year: 2026, month: 6, day: 23 })
-    expect(finishSideDayFrom(dayOf('2026-01-07'), '2026-01-07')).toEqual({ year: 2026, month: 1, day: 7 })
-  })
+// Spec: FR-054, IMPS-766, IMPS-767
+// Why: CR-958 folded finishSideDayFrom into finishSideDayOf, the one function of the last day a finish covers; each text is held to its day.
+describe('IMPS-766: finishSideDayOf answers the last day a finish covers, the day one minute before', () => {
+  const FIVE = { defaultFinishTime: '17:00:00' }
+  const MIDNIGHT = { defaultFinishTime: '00:00:00' }
 
   it.each([
-    ['a text that is not a date', 'not a date'],
-    ['an empty text', ''],
-    ['a date with an impossible month', '2026-13-01'],
-  ])('%s gives the answer finishSideDayOf gives', (_name, text) => {
-    expect(finishSideDayFrom(dayOf(text), text)).toEqual(finishSideDayOf(text))
+    ['a time during the day', '2026-01-07T08:00:00', { year: 2026, month: 1, day: 7 }],
+    ['a time with seconds', '2026-01-07T08:00:30', { year: 2026, month: 1, day: 7 }],
+    ['the last minute of the day', '2026-01-07T23:59:00', { year: 2026, month: 1, day: 7 }],
+    ['midnight, which ends the day before', '2026-01-07T00:00:00', { year: 2026, month: 1, day: 6 }],
+    ['midnight on the first of a month', '2026-03-01T00:00:00', { year: 2026, month: 2, day: 28 }],
+    ['midnight on the first of a leap-year March', '2028-03-01T00:00:00', { year: 2028, month: 2, day: 29 }],
+    ['midnight on the first of a year', '2026-01-01T00:00:00', { year: 2025, month: 12, day: 31 }],
+    ['the minute after midnight', '2026-06-24T00:01:00', { year: 2026, month: 6, day: 24 }],
+  ])('%s (%s), whatever the default finish time', (_name, text, day) => {
+    expect(finishSideDayOf(text, FIVE)).toEqual(day)
+    expect(finishSideDayOf(text, MIDNIGHT)).toEqual(day)
   })
 
-  it('gives no day for a text that cannot be read', () => {
-    expect(finishSideDayFrom(dayOf('not a date'), 'not a date')).toBeNull()
+  it('a date without a time reads at the default finish time: the day itself at 17:00, the day before at 00:00 (IMPS-767)', () => {
+    expect(finishSideDayOf('2026-01-07', FIVE)).toEqual({ year: 2026, month: 1, day: 7 })
+    expect(finishSideDayOf('2026-01-07', {})).toEqual({ year: 2026, month: 1, day: 7 })
+    expect(finishSideDayOf('2026-01-07', MIDNIGHT)).toEqual({ year: 2026, month: 1, day: 6 })
+  })
+
+  it.each(['not a date', '', '2026-13-01', null])('%j has no day', (text) => {
+    expect(finishSideDayOf(text, FIVE)).toBeNull()
+    expect(finishSideDayOf(text, MIDNIGHT)).toBeNull()
   })
 })
