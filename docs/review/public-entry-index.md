@@ -2721,7 +2721,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `SearchFilterMenuView` | file only | type | `src/adapter/screen-renderer/table-window.ts#SearchFilterMenuView` | -- | type SearchFilterMenuView = \| |
 | `SearchFilterValueView` | file only | interface | `src/adapter/screen-renderer/table-window.ts#SearchFilterValueView` | -- | interface SearchFilterValueView |
 | `SearchRowView` | file only | interface | `src/adapter/screen-renderer/search-window.ts#SearchRowView` | -- | interface SearchRowView |
-| `taskStateWordOf` | file only | function | `src/adapter/screen-renderer/search-window.ts#taskStateWordOf` | -- | function taskStateWordOf( task: Task, statusDate: CalendarDay \| null, diagnosed: 'DG-1' \| 'DG-2' \| 'DG-3' \| undefined, language: DisplayLanguage, ): string |
+| `taskStateWordOf` | file only | function | `src/adapter/screen-renderer/search-window.ts#taskStateWordOf` | -- | function taskStateWordOf( task: Task, statusDate: CalendarDay \| null, diagnosed: 'DG-1' \| 'DG-2' \| 'DG-3' \| undefined, language: DisplayLanguage, dayAt: Retu... |
 | `taskTypeWordOf` | file only | function | `src/adapter/screen-renderer/search-window.ts#taskTypeWordOf` | -- | function taskTypeWordOf(taskType: string, language: DisplayLanguage): string |
 | `taskTypeWordsIn` | file only | function | `src/adapter/screen-renderer/search-window.ts#taskTypeWordsIn` | -- | function taskTypeWordsIn(language: DisplayLanguage): readonly string[] |
 | `windowTitleEntriesOf` | file only | function | `src/adapter/screen-renderer/table-window.ts#windowTitleEntriesOf` | -- | function windowTitleEntriesOf(shown: WindowSizeMode, language: DisplayLanguage): readonly CommandItem[] |

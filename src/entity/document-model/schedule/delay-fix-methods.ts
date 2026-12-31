@@ -525,7 +525,8 @@ function raisedFinishOf(context: FixContext, task: Task, actualStart: string, fi
 function actualFinishOn(context: FixContext, task: Task, day: CalendarDay): FixOutcome | null {
   const project = projectOf(context.schedule)
   const typed = textOfTypedFinishSide(day, project)
-  const actualStart = actualStartBy(context, task, finishSideDayOf(typed, project) ?? day)
+  const latestStart = task.milestone === true ? finishSideDayOf(typed, project) ?? day : day
+  const actualStart = actualStartBy(context, task, latestStart)
   const actualFinish = raisedFinishOf(context, task, actualStart, typed)
   return actualsOutcome(task, { actualStart, actualFinish }, dateValue(actualFinish))
 }
@@ -604,6 +605,15 @@ function parentUnfinishedDrafts(context: FixContext, finding: DelayFinding): rea
   return [draftOf({ fixKind: 'automatic', column: 'actualFinishField', before: dateValue(parent.actualFinish), outcome, related: uidsOf(children) })]
 }
 
+// Spec: FA-11, IV-10, IMPS-2363
+// Why: the rows are applied one by one, so the finish goes first when the new start would leave the held finish no length.
+/** @purity pure */
+function isStartPastFinish(context: FixContext, start: string | null, heldFinish: string | undefined): boolean {
+  const from = instantOnSide(context.calendar, start, 'start')
+  const to = instantOnSide(context.calendar, heldFinish ?? null, 'finish')
+  return from !== null && to !== null && from >= to
+}
+
 // Spec: FA-11, VC-11, PR-3, PR-47, IMPS-679
 /** @purity pure */
 function parentPlanDrafts(context: FixContext, finding: DelayFinding): readonly FixDraft[] {
@@ -622,7 +632,7 @@ function parentPlanDrafts(context: FixContext, finding: DelayFinding): readonly 
     const outcome = planOutcome(parent.uid, parent.start ?? start, finish, dateValue(finish))
     drafts.push(draftOf({ fixKind: 'automatic', column: 'plannedFinishField', before: dateValue(parent.finish), outcome, related }))
   }
-  return drafts
+  return isStartPastFinish(context, start, parent.finish) ? drafts.reverse() : drafts
 }
 
 // Spec: FA-12, VC-12, PR-4, PR-6

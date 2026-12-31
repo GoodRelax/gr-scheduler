@@ -10,6 +10,7 @@ import {
 import {
   calendarSpanOf,
   shownDayOf,
+  coveredDayReaderOf,
   finishSideDayOf,
   dayOfInstant,
   instantOf,
@@ -564,7 +565,7 @@ function hintShownOf(
   if (holder.kind === 'deadline') return textOnly(deadlineHint(task, schedule, language, times))
   // Trap: read through ?. and ??: views built from a partial schedule carry no project or no statusDate (FR-046: no line).
   const statusDate = finishSideDayOf(schedule.project?.statusDate ?? null, schedule.project ?? {})
-  const stateWord = taskStateWordOf(task, statusDate, diagnosed?.get(task.uid), language)
+  const stateWord = taskStateWordOf(task, statusDate, diagnosed?.get(task.uid), language, coveredDayReaderOf(schedule.project))
   const facts = { late: lateRow(task, schedule, statusDate, language), stateWord }
   const rows = taskHintRows(task, hintContextOf(schedule, task.uid, times), language, facts)
   return { text: rows.map(rowText).join(LINE_BREAK), rows }
