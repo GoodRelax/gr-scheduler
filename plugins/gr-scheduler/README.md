@@ -5,7 +5,7 @@ GRS is a Gantt chart scheduler in one HTML file: <https://goodrelax.github.io/gr
 GoodRelax Scheduler Relay serves the GRS page on your own PC (127.0.0.1) and carries each tool call of Claude to the GRS page.
 The GRS page holds the only copy of the schedule; GoodRelax Scheduler Relay keeps no copy.
 
-Version 2026.1231.142844 (built 2026-12-31T14:28:44Z). 日本語の説明は [README-ja.md](README-ja.md) にあります。
+Version 2026.1231.144339 (built 2026-12-31T14:43:39Z). 日本語の説明は [README-ja.md](README-ja.md) にあります。
 
 ## Where GoodRelax Scheduler Relay runs
 
