@@ -17,13 +17,20 @@
 ### ② レビュー観点のどの条項を当て、何が出たか
 
 - R1a（要求の完全さ）—— `MG-11` と `MG-13` は「前回」を書くが、どのプロジェクトの前回かを書いていなかった。`CP-53` と `PI-53` は「同じマスタの前回のインポート」と書くので、`MG-11` と `MG-13` を `CP-53`・`PI-53` に揃えた。
-- R1a —— `Project/UID` が無いファイルの扱いも書いていなかった。
+- R1a —— `Project/UID` が無いファイルの扱いも書いていなかった。MS Project 16.0.20729.20116 が書いた見本 2 本（PR 314 の枝の `studies/89-msp-mspdi-progress-trial/results/` の `msp-trial-1.xml` と `trial-20/native.xml`）は、`Project/UID` を持たない。
 
 ### ③ 持ち主に**問わずに決めた**こと（**覆してよい**）
 
-- 決定 1 —— 「前回」は、同じプロジェクトの最後のインポートである。A、B、A の順に合流させたとき、2 回目の A に無いタスクを一覧に出す。
-- 決定 2 —— `Project/UID` が無いか空のファイルを合流させたとき、一覧を出さない（BOSS-Coordinator の指示「誤って言わない側に倒す」）。代償: `Project/UID` の無いファイルを取り込み直したときに消えたタスクは、一覧に出ず、`RS-72`（残した件数）だけが告げる。
-- 決定 3 —— 決定 2 を GRS JSON にも当てる。GRS で始めた文書は `Project.uid` を持たないので、GRS JSON の多くが決定 2 に当たる。
+- 決定 1 —— 「前回」は、同じ外部 WBS マスタの最後のインポートである。A、B、A の順に合流させたとき、2 回目の A に無いタスクを一覧に出す。
+- 決定 2 —— `Project/UID` の無いファイルでは、「前回」を、人の答えから求める。今回のファイルが上書きしたタスク（人が「同じもの」と答えたタスク）のうち、`sourceProjectUid` の無い出自を持つタスクが最も多く持つ番号を「前回」とする。確かめの席の案（最大の番号）を、最も多い番号に変えた。訳: `Project/UID` の無い A と B を続けて合流させ、A を取り込み直すと、A に足した新しいタスクの `UID` が B のタスクの `UID` と重なりやすい。作成者がまとめて「同じもの」と答えると、最大の番号は B のインポートを指し、無関係な B のタスクを一覧に出す。
+- 決定 3 —— 最も多い番号が 2 つ以上あるときと、「前回」のタスクに人が「別のもの」と答えたときは、一覧を出さない。要るタスクを消させるより、告げないほうが害が小さい。
+- 決定 4 —— GRS JSON にも同じ決まりを当てる。GRS で始めた文書は `Project.uid` を持たない。
+- 決定 5 —— 空の `Project/UID` を、`Project/UID` が無いのと同じに扱う（`MG-1`）。直す前は、空の `Project/UID` を持つ 2 つのファイルを同じマスタとみなし、問わずにタスクを上書きした。新しく記録する出自にも、空の `sourceProjectUid` を書かない。
+
+### 残る限界
+
+- 別のファイルが同じタスクを上書きすると、タスクの出自は後のファイルに移る。元のマスタからそのタスクが消えても、一覧に出ない。例: A（1、2）、B（1 を同じものと答える、11）、A（2 だけ）の順に合流させると、`GRS` はタスク 1 を告げない。
+- `Project/UID` の有るファイルを合流させた後に、同じマスタの `Project/UID` の無いファイルを合流させたときも、出自が続かないので、消えたタスクを告げない。
 
 ---
 
@@ -31,24 +38,27 @@
 
 | 所 | 変えたこと |
 | --- | --- |
-| `spec-ch4-13.md` 表 T-032 の `MG-11` | 一覧に入れるタスクを同じプロジェクトのタスクに限る文と、`Project/UID` の無いファイルの文を足す |
-| `spec-ch4-13.md` 表 T-032 の `MG-13` | `MG-11` の「前回」の番号の求め方を足す |
-| `08-10-test.md` の `UC-014` | `SCN-57` の合流するファイルを、前回と同じ `Project/UID` のファイルにする。`SCN-675`〜`SCN-677` を足す |
-| `src/use-case/import-document/merged-objects.ts` | `untouchedTaskReport` が、元のプロジェクトと、そのプロジェクトの最後の番号を比べる |
+| `spec-ch4-13.md` 表 T-032 の `MG-1` | 空の `Project/UID` を、無いのと同じに扱う文を足す |
+| `spec-ch4-13.md` 表 T-032 の `MG-11` | 一覧に入れるタスクを、同じ外部 WBS マスタの前回のインポートのタスクに限る文と、前回を特定できない場合の文を足す |
+| `spec-ch4-13.md` 表 T-032 の `MG-13` | `MG-11` の「前回」の番号の求め方を、`Project/UID` の有る場合と無い場合に分けて足す |
+| `08-10-test.md` の `UC-014` | `SCN-57` の合流するファイルを、前回と同じ `Project/UID` のファイルにする。`SCN-675`〜`SCN-680` を足す |
+| `src/use-case/import-document/merged-objects.ts` | `taskUidsOfLastImport` が、同じマスタの前回のインポートのタスクを求める。出自に空の `sourceProjectUid` を書かない |
+| `src/use-case/import-document/import-document.ts` | `judgedSource` が、空の `Project/UID` を判別できないとする |
 
 ### 1.1 数の見込み
 
-要求 0、表 0、図 0、表の行 0、場面 3。画面の言葉・設定値・命令・`Agent API`・GRS JSON のキーの変更は 0。
+要求 0、表 0、図 0、表の行 0、場面 6。画面の言葉・設定値・命令・`Agent API`・GRS JSON のキーの変更は 0。
 
 ### 1.2 新しい ID が空いていること（2026-12-31、develop `7029f8a02` と、新しい順に 45 本の枝で測った）
 
 - `CR-962` —— 0 件。
-- `SCN-675`〜`SCN-677` —— 0 件。develop の最大は `SCN-664`。
+- `SCN-675`〜`SCN-680` —— この PR の枝のほかに 0 件。develop の最大は `SCN-664`。
 
 ## 2. 影響（`impact.py`・`induced.py`、2026-12-31）
 
 - `impact.py MG-11`: 要求 2 件（`FR-056`・`FR-076`）、参照 10 箇所。`CP-53`・`PI-53` は既に「同じマスタの前回」と書くので変えない。`PI-10`・`RS-73`・状態機械の `missingTaskNames` は `MG-11` を指すだけなので変えない。
-- `induced.py MG-11 MG-13 FR-056 T-032`: 輪 0。
+- `impact.py MG-1`: 要求 3 件、参照 6 箇所。`impact.py MG-13`: 要求 0 件、参照 2 箇所。どれも変えない。
+- `induced.py MG-1 MG-11 MG-13 FR-056 T-032`: 輪 0。
 
 ## 3. 名の対応（NDD）
 
@@ -58,4 +68,4 @@
 
 | 場面 | 試験 |
 | --- | --- |
-| `SCN-57`・`SCN-675`〜`SCN-677` | `tests/contract/dfc-4181-a-merge-names-only-the-missing-tasks-of-its-own-project.contract.test.ts`（MSPDI と GRS JSON の両方） |
+| `SCN-57`・`SCN-675`〜`SCN-680` | `tests/contract/dfc-4181-a-merge-names-only-the-missing-tasks-of-its-own-project.contract.test.ts`（MSPDI と GRS JSON の両方） |

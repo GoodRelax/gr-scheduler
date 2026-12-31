@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { documentFromMspdi, mspdiFromDocument } from '../../src/adapter/document-codec/document-codec'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { SETTINGS_DEFAULTS, type DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
-import { importDocument, type ImportRequest } from '../../src/use-case/import-document/import-document'
+import { importDocument, type ImportRequest, type MergeMapping } from '../../src/use-case/import-document/import-document'
 import { missingTaskNamesOf } from '../../src/use-case/merge-schedules/merge-schedules'
 import { documentOf, taskOf } from './cr-606-stage'
 
@@ -55,24 +55,30 @@ const readFrom = (file: GivenFile, format: ImportRequest['format'], current: Doc
   return read.document
 }
 
+const ALL_SAME: MergeMapping = { kind: 'allSame' }
+const ALL_DIFFERENT: MergeMapping = { kind: 'allDifferent' }
+
+const requestOf = (current: Document, file: GivenFile, format: ImportRequest['format'], mapping: MergeMapping | null): ImportRequest => ({
+  current,
+  incoming: readFrom(file, format, current),
+  format,
+  choice: 'merge',
+  isValidationPassed: true,
+  isAnotherOpenInProgress: false,
+  isUnsavedEditsDiscardConfirmed: true,
+  merge: { mapping },
+  defaultSettings: structuredClone(DEFAULTS),
+  importSessionId: 'dfc-4181-session',
+})
+
 const missingNamesAfterEach = (
   files: readonly GivenFile[],
   format: ImportRequest['format'] = 'mspdi',
+  answers: readonly MergeMapping[] = [],
 ): readonly (readonly (string | null)[])[] => {
   let current = START
   return files.map((file, at) => {
-    const outcome = importDocument({
-      current,
-      incoming: readFrom(file, format, current),
-      format,
-      choice: 'merge',
-      isValidationPassed: true,
-      isAnotherOpenInProgress: false,
-      isUnsavedEditsDiscardConfirmed: true,
-      merge: { mapping: { kind: 'allSame' } },
-      defaultSettings: structuredClone(DEFAULTS),
-      importSessionId: `dfc-4181-${at}`,
-    })
+    const outcome = importDocument(requestOf(current, file, format, answers[at] ?? ALL_SAME))
     if (!outcome.ok) throw new Error(`premise: merge ${at} is accepted, was ${JSON.stringify(outcome.refusal).slice(0, 300)}`)
     current = outcome.document
     return missingTaskNamesOf(current, outcome.report)
@@ -94,12 +100,45 @@ describe.each(['mspdi', 'grsJson'] as const)('MG-11 -- a merge of %s names only 
     expect(missingNamesAfterEach([MASTER_A, less, MASTER_B, less], format)).toEqual([[], ['A test'], [], []])
   })
 
-  it('SCN-677 Given a merged file, When a file without a Project UID is merged, Then nothing is named as missing @UC-014.OK', () => {
+  it('SCN-677 Given a merged file, When an unrelated file without a Project UID is merged, Then nothing is named as missing @UC-014.OK', () => {
     const noUid = unidentified(MASTER_A)
     expect(missingNamesAfterEach([MASTER_A, unidentified(MASTER_B)], format), 'an unidentified file after A').toEqual([[], []])
     expect(missingNamesAfterEach([noUid, unidentified(MASTER_B)], format), 'two unidentified files').toEqual([[], []])
-    expect(missingNamesAfterEach([noUid, without(noUid, 3)], format), 'an unidentified file again').toEqual([[], []])
     expect(missingNamesAfterEach([noUid, MASTER_B], format), 'B after an unidentified file').toEqual([[], []])
+  })
+
+  it('SCN-678 Given a file without a Project UID was merged, When it comes again without one task and its tasks are answered as the same, Then that task is named @UC-014.OK', () => {
+    const noUid = unidentified(MASTER_A)
+    expect(missingNamesAfterEach([noUid, without(noUid, 3)], format), 'at once').toEqual([[], ['A test']])
+    expect(missingNamesAfterEach([noUid, unidentified(MASTER_B), without(noUid, 3)], format), 'after an unidentified B').toEqual([[], [], ['A test']])
+    expect(missingNamesAfterEach([noUid, MASTER_B, without(noUid, 3)], format), 'after an identified B').toEqual([[], [], ['A test']])
+    expect(missingNamesAfterEach([noUid, without(noUid, 3), without(noUid, 3)], format), 'named once only').toEqual([[], ['A test'], []])
+  })
+
+  it('SCN-679 Given a file without a Project UID was merged, When a file whose equal numbers are answered as different is merged, Then nothing is named as missing @UC-014.OK', () => {
+    const noUid = unidentified(MASTER_A)
+    const other: GivenFile = { projectUid: null, tasks: { 1: 'C design', 2: 'C build' } }
+    const oneSame: MergeMapping = { kind: 'eachCandidate', decisions: [{ incomingTaskUid: 1, mapping: 'same' }], rest: 'different' }
+    expect(missingNamesAfterEach([noUid, other], format, [ALL_SAME, ALL_DIFFERENT]), 'all different').toEqual([[], []])
+    expect(missingNamesAfterEach([noUid, other], format, [ALL_SAME, oneSame]), 'one the same, one different').toEqual([[], []])
+  })
+
+  it('Given two files without a Project UID were merged, When the first comes again with a new task on a number of the second, Then only the task missing from the first is named', () => {
+    const first = unidentified(MASTER_A)
+    const second: GivenFile = { projectUid: null, tasks: { 4: 'D design', 5: 'D build' } }
+    const again: GivenFile = { projectUid: null, tasks: { 1: 'A design', 2: 'A build', 4: 'A release' } }
+    expect(missingNamesAfterEach([first, second, again], format)).toEqual([[], [], ['A test']])
+  })
+
+  it('Given a dropped task returns while another goes, When the file has no Project UID, Then the one that went is named', () => {
+    const file: GivenFile = { projectUid: null, tasks: { 1: 'A design', 2: 'A build', 3: 'A test', 4: 'A release' } }
+    expect(missingNamesAfterEach([file, without(file, 4), without(file, 3)], format)).toEqual([[], ['A release'], ['A test']])
+  })
+
+  it('Given the overwritten tasks came equally often from two imports, When the file has no Project UID, Then nothing is named', () => {
+    const second: GivenFile = { projectUid: null, tasks: { 4: 'D design', 5: 'D build' } }
+    const again: GivenFile = { projectUid: null, tasks: { 1: 'A design', 4: 'A release' } }
+    expect(missingNamesAfterEach([unidentified(MASTER_A), second, again], format)).toEqual([[], [], []])
   })
 
   it('SCN-57 Given A was merged, When A comes again without one task, Then that task is named @UC-014.OK', () => {
@@ -107,9 +146,22 @@ describe.each(['mspdi', 'grsJson'] as const)('MG-11 -- a merge of %s names only 
   })
 })
 
-describe('MG-11 -- an MSPDI file whose Project UID element is empty', () => {
-  it('counts as a file without a Project UID, so nothing is named as missing', () => {
-    const empty = (file: GivenFile): GivenFile => ({ ...file, projectUid: '' })
-    expect(missingNamesAfterEach([empty(MASTER_A), empty(MASTER_B)])).toEqual([[], []])
+// Spec: MG-1, MG-11
+describe.each(['mspdi', 'grsJson'] as const)('MG-1 -- a %s file whose Project UID is empty counts as a file without one', (format) => {
+  const empty = (file: GivenFile): GivenFile => ({ ...file, projectUid: '' })
+
+  it('names nothing of an unrelated file, and names the task missing from the same file', () => {
+    expect(missingNamesAfterEach([empty(MASTER_A), empty(MASTER_B)], format)).toEqual([[], []])
+    expect(missingNamesAfterEach([empty(MASTER_A), without(unidentified(MASTER_A), 3)], format)).toEqual([[], ['A test']])
+  })
+
+  it('SCN-680 Given one was merged, When another with an equal task number is merged, Then GRS asks before it overwrites @UC-014.OK', () => {
+    const first = importDocument(requestOf(START, empty(MASTER_A), format, ALL_SAME))
+    if (!first.ok) throw new Error('premise: the first merge is accepted')
+    const other: GivenFile = { projectUid: '', tasks: { 1: 'C design' } }
+    const second = importDocument(requestOf(first.document, other, format, null))
+    expect(second.ok, 'the merge waits for an answer').toBe(false)
+    if (second.ok) return
+    expect(second.refusal.reason).toBe('mappingNotChosen')
   })
 })
