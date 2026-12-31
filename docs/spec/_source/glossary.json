@@ -6980,6 +6980,9 @@
    "xGroup": "task",
    "xSpecTableRowId": "P-24",
    "xSince": "2.1.0",
+   "checkedBasis": [
+    "JDG-5087"
+   ],
    "xUses": [
     "grsJsonSchema",
     "spec",
@@ -13406,8 +13409,8 @@
     "ja": "grsJsonVersion"
    },
    "definition": {
-    "en": "The version of the GRS JSON format the document is written in, a semver version of three numbers (for example 1.0.0). The major goes up when a change breaks the shape, the minor when a change adds an optional key or widens the values of a key, and the patch when only the description of the schema changes.",
-    "ja": "文書が書かれた GRS JSON の形式のバージョン。3 つの数の semver（例 1.0.0）。形を壊す変更でメジャー、任意のキーを足すかキーの値の幅を広げる変更でマイナー、スキーマの説明だけの変更でパッチを上げる。"
+    "en": "The version of the GRS JSON format the document is written in, a semver version of three numbers. The major goes up when a change breaks the shape, the minor when a change adds an optional key or widens the values of a key, and the patch when only the description of the schema changes.",
+    "ja": "文書が書かれた GRS JSON の形式のバージョン。3 つの数の semver。形を壊す変更でメジャー、任意のキーを足すかキーの値の幅を広げる変更でマイナー、スキーマの説明だけの変更でパッチを上げる。"
    },
    "renames": [
     {
@@ -14584,7 +14587,8 @@
    "xGroup": "screenAreas",
    "xParent": "dialog",
    "checkedBasis": [
-    "JDG-4627"
+    "JDG-4627",
+    "JDG-5033"
    ],
    "xSpecTableRowId": "U-69",
    "xUses": [
@@ -14678,6 +14682,9 @@
    "xGroup": "screenAreas",
    "xParent": "dialog",
    "xSpecTableRowId": "U-72",
+   "checkedBasis": [
+    "JDG-5019"
+   ],
    "xUses": [
     "screen",
     "spec"
@@ -14696,6 +14703,9 @@
    "xGroup": "screenAreas",
    "xParent": "dialog",
    "xSpecTableRowId": "U-73",
+   "checkedBasis": [
+    "JDG-5019"
+   ],
    "xUses": [
     "screen",
     "spec"
@@ -22437,6 +22447,9 @@
    "xIdentifier": "aiUsageNoteField",
    "xOwner": "Task",
    "xSpecTableRowId": "PR-58",
+   "checkedBasis": [
+    "JDG-5087"
+   ],
    "xUses": [
     "screen",
     "spec"
@@ -30496,6 +30509,9 @@
    "xParent": "pendingQuestion",
    "xOwner": "pendingQuestion",
    "xSince": "2.0.0",
+   "checkedBasis": [
+    "JDG-4905"
+   ],
    "xUses": [
     "agentApi",
     "mcpText",
@@ -34038,6 +34054,9 @@
    "xParent": "agentApiReason",
    "xOwner": "reason",
    "xSince": "2026-12-29T00:00:00Z",
+   "checkedBasis": [
+    "JDG-5076"
+   ],
    "xUses": [
     "agentApi",
     "mcpText",
@@ -34058,6 +34077,9 @@
    "xParent": "agentApiReason",
    "xOwner": "reason",
    "xSince": "2026-12-29T00:00:00Z",
+   "checkedBasis": [
+    "JDG-5076"
+   ],
    "xUses": [
     "agentApi",
     "mcpText",
@@ -34078,6 +34100,9 @@
    "xParent": "agentApiReason",
    "xOwner": "reason",
    "xSince": "2026-12-29T00:00:00Z",
+   "checkedBasis": [
+    "JDG-5076"
+   ],
    "xUses": [
     "agentApi",
     "mcpText",
@@ -34248,8 +34273,8 @@
     "ja": "oldestReadableGrsJsonVersion"
    },
    "definition": {
-    "en": "The oldest GRS JSON version this build reads: the major of newestKnownGrsJsonVersion followed by .0.0 (for example 1.0.0). A refusal grsJsonVersionTooOld carries the value.",
-    "ja": "このビルドが読む最も古い GRS JSON のバージョン。newestKnownGrsJsonVersion のメジャーに .0.0 を付けたバージョン（例 1.0.0）。拒否 grsJsonVersionTooOld がこの値を添える。"
+    "en": "The oldest GRS JSON version this build reads: the major of newestKnownGrsJsonVersion followed by .0.0. A refusal grsJsonVersionTooOld carries the value.",
+    "ja": "このビルドが読む最も古い GRS JSON のバージョン。newestKnownGrsJsonVersion のメジャーに .0.0 を付けたバージョン。拒否 grsJsonVersionTooOld がこの値を添える。"
    },
    "xGroup": "refusals",
    "checkedBasis": [
@@ -35927,6 +35952,9 @@
    },
    "xGroup": "refusals",
    "xSince": "2026-12-29T00:00:00Z",
+   "checkedBasis": [
+    "JDG-5076"
+   ],
    "xUses": [
     "agentApi",
     "mcpText",
@@ -35945,6 +35973,9 @@
    },
    "xGroup": "refusals",
    "xSince": "2026-12-30T00:00:00Z",
+   "checkedBasis": [
+    "JDG-5025"
+   ],
    "xUses": [
     "agentApi",
     "mcpText",
@@ -35963,6 +35994,10 @@
    },
    "xGroup": "refusals",
    "xSince": "2026-12-30T00:00:00Z",
+   "checkedBasis": [
+    "JDG-5050",
+    "JDG-5067"
+   ],
    "xUses": [
     "agentApi",
     "mcpText",
@@ -36178,6 +36213,9 @@
    "xParent": "cause",
    "xOwner": "cause",
    "xSince": "2026-12-30T00:00:00Z",
+   "checkedBasis": [
+    "JDG-5025"
+   ],
    "xUses": [
     "agentApi",
     "mcpText",
@@ -36199,6 +36237,9 @@
    "xParent": "cause",
    "xOwner": "cause",
    "xSince": "2026-12-30T00:00:00Z",
+   "checkedBasis": [
+    "JDG-5067"
+   ],
    "xUses": [
     "agentApi",
     "mcpText",
@@ -36360,8 +36401,8 @@
     "ja": "pageAgentApiVersion"
    },
    "definition": {
-    "en": "The Agent API version of the page, a semver version of three numbers (for example 1.0.0). Read pageAgentApiVersion right after readPageUrl.",
-    "ja": "ページの Agent API のバージョン。3 つの数の semver（例 1.0.0）。readPageUrl の次に読む。"
+    "en": "The Agent API version of the page, a semver version of three numbers. Read pageAgentApiVersion right after readPageUrl.",
+    "ja": "ページの Agent API のバージョン。3 つの数の semver。readPageUrl の次に読む。"
    },
    "renames": [
     {
@@ -36869,8 +36910,8 @@
     "ja": "minimumRelayAgentApiVersion"
    },
    "definition": {
-    "en": "A parameter of the first message relayKeyPresented that the page sends to GoodRelax Scheduler Relay: the oldest Agent API version of GoodRelax Scheduler Relay that the page connects to, a semver version of three numbers (for example 1.0.0). When the Agent API version of GoodRelax Scheduler Relay is older, GoodRelax Scheduler Relay refuses the page with the close code 4000.",
-    "ja": "ページが GoodRelax Scheduler Relay へ送る最初の文 relayKeyPresented の引数。ページが接続する GoodRelax Scheduler Relay の Agent API の最も古いバージョンで、3 つの数の semver（例 1.0.0）。GoodRelax Scheduler Relay の Agent API のバージョンがこのバージョンより古いとき、GoodRelax Scheduler Relay は閉じる符号 4000 でページを断る。"
+    "en": "A parameter of the first message relayKeyPresented that the page sends to GoodRelax Scheduler Relay: the oldest Agent API version of GoodRelax Scheduler Relay that the page connects to, a semver version of three numbers. When the Agent API version of GoodRelax Scheduler Relay is older, GoodRelax Scheduler Relay refuses the page with the close code 4000.",
+    "ja": "ページが GoodRelax Scheduler Relay へ送る最初の文 relayKeyPresented の引数。ページが接続する GoodRelax Scheduler Relay の Agent API の最も古いバージョンで、3 つの数の semver。GoodRelax Scheduler Relay の Agent API のバージョンがこのバージョンより古いとき、GoodRelax Scheduler Relay は閉じる符号 4000 でページを断る。"
    },
    "xGroup": "members",
    "checkedBasis": [
@@ -36890,8 +36931,8 @@
     "ja": "recommendedRelayAgentApiVersion"
    },
    "definition": {
-    "en": "A parameter of the first message relayKeyPresented that the page sends to GoodRelax Scheduler Relay: the Agent API version of GoodRelax Scheduler Relay that the page recommends, a semver version of three numbers (for example 1.0.0). When the Agent API version of GoodRelax Scheduler Relay is older, GoodRelax Scheduler Relay takes the page and sets isRelayUpdateRecommended to true.",
-    "ja": "ページが GoodRelax Scheduler Relay へ送る最初の文 relayKeyPresented の引数。ページが勧める GoodRelax Scheduler Relay の Agent API のバージョンで、3 つの数の semver（例 1.0.0）。GoodRelax Scheduler Relay の Agent API のバージョンがこのバージョンより古いとき、GoodRelax Scheduler Relay はページを受け入れ、isRelayUpdateRecommended を真にする。"
+    "en": "A parameter of the first message relayKeyPresented that the page sends to GoodRelax Scheduler Relay: the Agent API version of GoodRelax Scheduler Relay that the page recommends, a semver version of three numbers. When the Agent API version of GoodRelax Scheduler Relay is older, GoodRelax Scheduler Relay takes the page and sets isRelayUpdateRecommended to true.",
+    "ja": "ページが GoodRelax Scheduler Relay へ送る最初の文 relayKeyPresented の引数。ページが勧める GoodRelax Scheduler Relay の Agent API のバージョンで、3 つの数の semver。GoodRelax Scheduler Relay の Agent API のバージョンがこのバージョンより古いとき、GoodRelax Scheduler Relay はページを受け入れ、isRelayUpdateRecommended を真にする。"
    },
    "xGroup": "members",
    "checkedBasis": [
@@ -36932,8 +36973,8 @@
     "ja": "relayAgentApiVersion"
    },
    "definition": {
-    "en": "A parameter of the message relayPageAdmitted that GoodRelax Scheduler Relay sends to the page when GoodRelax Scheduler Relay takes the page: the Agent API version of GoodRelax Scheduler Relay, a semver version of three numbers (for example 1.0.0).",
-    "ja": "GoodRelax Scheduler Relay がページを受け入れたときにページへ送る文 relayPageAdmitted の引数。GoodRelax Scheduler Relay の Agent API のバージョンで、3 つの数の semver（例 1.0.0）。"
+    "en": "A parameter of the message relayPageAdmitted that GoodRelax Scheduler Relay sends to the page when GoodRelax Scheduler Relay takes the page: the Agent API version of GoodRelax Scheduler Relay, a semver version of three numbers.",
+    "ja": "GoodRelax Scheduler Relay がページを受け入れたときにページへ送る文 relayPageAdmitted の引数。GoodRelax Scheduler Relay の Agent API のバージョンで、3 つの数の semver。"
    },
    "xGroup": "members",
    "checkedBasis": [
@@ -36974,8 +37015,8 @@
     "ja": "newestKnownGrsJsonVersion"
    },
    "definition": {
-    "en": "The newest GRS JSON version the GRS of the page knows, a semver version of three numbers (for example 1.0.0). A refusal grsJsonVersionTooNew carries the same value. The open document carries the grsJsonVersion of the document, and readDocument returns that grsJsonVersion.",
-    "ja": "ページの GRS が知る最新の GRS JSON のバージョン。3 つの数の semver（例 1.0.0）。拒否 grsJsonVersionTooNew も同じ値を添える。開いている文書は文書の grsJsonVersion を持ち、readDocument がその grsJsonVersion を返す。"
+    "en": "The newest GRS JSON version the GRS of the page knows, a semver version of three numbers. A refusal grsJsonVersionTooNew carries the same value. The open document carries the grsJsonVersion of the document, and readDocument returns that grsJsonVersion.",
+    "ja": "ページの GRS が知る最新の GRS JSON のバージョン。3 つの数の semver。拒否 grsJsonVersionTooNew も同じ値を添える。開いている文書は文書の grsJsonVersion を持ち、readDocument がその grsJsonVersion を返す。"
    },
    "renames": [
     {
@@ -37143,8 +37184,8 @@
     "ja": "requestedGrsJsonVersion"
    },
    "definition": {
-    "en": "An optional argument of readSchema: the grsJsonVersion of the file the AI edits, a semver version of three numbers (for example 1.0.0). GoodRelax Scheduler Relay compares the value with the version of the schema GoodRelax Scheduler Relay holds.",
-    "ja": "readSchema の任意の引数。AI が編集するファイルの grsJsonVersion で、3 つの数の semver（例 1.0.0）。GoodRelax Scheduler Relay はこの値を GoodRelax Scheduler Relay が持つスキーマのバージョンと比べる。"
+    "en": "An optional argument of readSchema: the grsJsonVersion of the file the AI edits, a semver version of three numbers. GoodRelax Scheduler Relay compares the value with the version of the schema GoodRelax Scheduler Relay holds.",
+    "ja": "readSchema の任意の引数。AI が編集するファイルの grsJsonVersion で、3 つの数の semver。GoodRelax Scheduler Relay はこの値を GoodRelax Scheduler Relay が持つスキーマのバージョンと比べる。"
    },
    "xGroup": "members",
    "xParent": "readSchema",
@@ -37167,8 +37208,8 @@
     "ja": "grsJsonVersion"
    },
    "definition": {
-    "en": "The head of a readSchema answer: the GRS JSON version of the schema GoodRelax Scheduler Relay holds, a semver version of three numbers (for example 1.0.0).",
-    "ja": "readSchema の答えの頭。GoodRelax Scheduler Relay が持つスキーマの GRS JSON のバージョンで、3 つの数の semver（例 1.0.0）。"
+    "en": "The head of a readSchema answer: the GRS JSON version of the schema GoodRelax Scheduler Relay holds, a semver version of three numbers.",
+    "ja": "readSchema の答えの頭。GoodRelax Scheduler Relay が持つスキーマの GRS JSON のバージョンで、3 つの数の semver。"
    },
    "xGroup": "members",
    "xParent": "readSchema",

@@ -10,9 +10,9 @@ const reads = vi.hoisted(() => ({ isCounting: false, byText: new Map<string, num
 // Why: every reading of a date text from outside calendar-day goes through these four, so their calls count the readings.
 vi.mock('../../src/entity/document-model/schedule/calendar-day', async (importOriginal) => {
   const original = await importOriginal<typeof import('../../src/entity/document-model/schedule/calendar-day')>()
-  const counted = <T extends (text: never) => unknown>(read: T): T => ((text: never) => {
+  const counted = <T extends (text: never, held: never) => unknown>(read: T): T => ((text: never, held: never) => {
     if (reads.isCounting && typeof text === 'string') reads.byText.set(text, (reads.byText.get(text) ?? 0) + 1)
-    return read(text)
+    return read(text, held)
   }) as T
   return {
     ...original,

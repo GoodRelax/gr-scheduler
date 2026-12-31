@@ -50,7 +50,7 @@ import os
 import re
 import sys
 
-from spec_md_printing import say, schema_problems
+from spec_md_printing import say, schema_problems, versions_filled
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.join(os.path.dirname(HERE), '_assets')
@@ -368,7 +368,7 @@ def main():
             say('  %s' % one)
         say('agent-api-members.json is not valid; nothing was written')
         return 1
-    built = build(doc)
+    built = build(versions_filled(doc, doc['version']))
     rel = os.path.relpath(OUT, os.path.dirname(os.path.dirname(HERE))).replace('\\', '/')
     counts = '%d member(s), %d value type(s)' % (len(doc['members']['rows']),
                                                  len(doc['values']['rows']))

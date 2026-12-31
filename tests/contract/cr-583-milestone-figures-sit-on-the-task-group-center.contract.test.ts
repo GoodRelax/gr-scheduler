@@ -537,7 +537,8 @@ const stageOf = (glyph: string, fillColor: Color | null = null): Stage => {
     glyph,
     elements: elementsOf(svg),
     geometry,
-    startX: (n) => xFromDay(layout, calendarDay(n) as never),
+    // Why: IMPS-2360 (CR-958): a figure at the default finish time stands on the right line of its day, the left line of the next.
+    startX: (n) => xFromDay(layout, calendarDay(n + 1) as never),
     planMiddleY: (uid) => placed(uid).y + placed(uid).planHeight / 2,
     planSide: (uid) => placed(uid).planHeight,
   }

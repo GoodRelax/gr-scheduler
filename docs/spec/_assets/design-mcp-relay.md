@@ -58,6 +58,7 @@
 
 - **道具の一覧** —— 道具は `tbl-agent-api-members.md` の 表 T-107 のメンバと 1 対 1 であり、名は同じ確定名である（`AG-12` の ④）。  
   道具の説明は同表の「何を担うか」の欄の英語（原稿の `en`）から刷り、手で書かない。  
+  ⭐ 道具・引数の説明が示すバージョンの例は、生成器が、変更の台帳（`spec-ch6-7.md` の 表 T-738 の `IMPS-1387`）の最後の要素のバージョンと、同じ原稿の `version` から刷る。原稿は印 `{{grsJsonVersion}}`・`{{agentApiVersion}}` を持ち、バージョンの値を手で書かない（CR-960） —— AI が古い例を `requestedGrsJsonVersion` に写すと、取次は `grsJsonVersionTooOld` で断る。  
   ⚠️ `readSchema`（`AM-30`）・`readPageUrl`（`AM-36`）・既定のブラウザーでページを開く道具（`AM-37`）・`readHowToConvertScheduleToGrsJson`（`AM-42`、`FR-392`）の 4 つだけは取次が自分で答える（`AG-12` の ④） —— ページへ運ばず、取次が中に持つものだけで答えるので、ページが繋がる前にも答える。  
   ⭐ `readPageUrl` は、取次が配るページのアドレスの全部（`pageUrl` —— `#` の後ろの鍵まで含み、5 節の `pageNotConnected` が添える所と同じ値）と、いまページが取次に繋がっているか（`isPageConnected`）を返す（表 T-400 の `AV-23`、CR-846）。  
   ページが繋がっていない間も、繋ぎ直しを待つ間も、拒否を返さずに答える —— ページが繋がっていない間の `isPageConnected` は `false` である。  
@@ -72,7 +73,7 @@
   文書のスキーマの全部は大きく、AI の会話の多くを占めるので、要る定義だけを読ませる。  
   `which` が `notes` なら、書く前に読む短い注意（`tbl-agent-api-members.md` の「スキーマの注意」、原稿の `schemaNotes` から刷る。刷るときに、注意が言うスキーマの鍵と定義の名が `npm run gen` の刷った文書のスキーマにまだあるかを確かめ、無ければ止める）を返す —— 時刻・長さ・依存の数・進捗・新しい `uid` のような、間違えやすい所だけを持ち、どれもスキーマの説明と同じことを言う。  
   ⭐ 取次が中に持つスキーマを正とする —— 取次が配るページは同じ組み立てで作るので、ページの `newestKnownGrsJsonVersion`（`AM-2`）は中に持つスキーマのバージョンと同じである。`readSchema` の答えの頭に `grsJsonVersion` を載せる。  
-  ⭐ AI は任意の引数 `requestedGrsJsonVersion` に、編集するファイルの `grsJsonVersion` を渡せる（`AG-12` の ④、JDG-4703、CR-905）。取次は、メジャーが中に持つスキーマより大きければ拒否 `grsJsonVersionTooNew`（`newestKnownGrsJsonVersion` を添える）を、小さければ拒否 `grsJsonVersionTooOld`（`oldestReadableGrsJsonVersion` と `converterUrl` を添える）を値で返す。メジャーが同じでマイナーかパッチが大きければ、スキーマを返し、答えに注 `note` を添える —— 注は英語で、返したスキーマに無いキーと値を変えずに残すことと、取次の更新を人に頼むことを言う。本文の全部と短い注意を返すときは、注を 2 つ目の文として添える。書式に合わない引数には拒否 `malformedRequest` を値で返す。  
+  ⭐ AI は任意の引数 `requestedGrsJsonVersion` に、編集するファイルの `grsJsonVersion` を渡せる（`AG-12` の ④、JDG-4703、CR-905）。取次は、メジャーが中に持つスキーマより大きければ拒否 `grsJsonVersionTooNew`（`newestKnownGrsJsonVersion` を添える）を、小さければ拒否 `grsJsonVersionTooOld`（`oldestReadableGrsJsonVersion` と `converterUrl` を添える）を値で返す。メジャーが同じでマイナーかパッチが大きければ、スキーマを返し、答えに注 `note` を添える —— 注は英語で、返したスキーマに無いキーと値を変えずに残すことと、取次の更新を人に頼むことを言う。本文の全部と短い注意を返すときは、注を 2 つ目の文として添える。書式に合わない引数には拒否 `malformedRequest` を値で返す。`malformedRequest` の文が示す `requestedGrsJsonVersion` の例は、中に持つスキーマのバージョンとする（CR-960）。  
   公開の `GRS` のページと手元のファイルのページ（`AG-14`）は取次と別に更新されるので、取次は繋ぐときにページのバージョンを比べ、違えば断る（3.2、`AG-12` の ⑦、CR-882） —— 繋がっているページのバージョンは、いつも中に持つスキーマのバージョンと同じである。  
   違う `which`、名の並びでない `defs`、真偽でない `full` には拒否 `malformedRequest` を値で返す。  
   ⭐ 道具・引数・命令の説明は英語で書き、仕様の行 ID を入れない —— 読むのは AI であり、行 ID の先を AI は引けない。公開の仕様の宛先は初期化の案内に 1 度だけ置く。表の印字（`tbl-agent-api-members.md`・`tbl-document-commands.md`）は日本語のままとする。

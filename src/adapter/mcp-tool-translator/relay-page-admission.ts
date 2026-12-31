@@ -189,11 +189,12 @@ export type RequestedVersionReading =
 export function requestedVersionReading(held: unknown, requested: unknown): RequestedVersionReading {
   if (requested === undefined) return { kind: 'read', note: null }
   const asked = semverNumbersOf(requested)
+  const own = semverNumbersOf(held)
   if (asked === null) {
-    const message = 'readSchema takes requestedGrsJsonVersion as a semver version of three numbers, such as 1.0.0'
+    const example = own === null ? '' : `, such as ${own.join('.')}`
+    const message = `readSchema takes requestedGrsJsonVersion as a semver version of three numbers${example}`
     return { kind: 'refused', result: relayRefusalResult(READ_SCHEMA, 'malformedRequest', message) }
   }
-  const own = semverNumbersOf(held)
   if (own === null) return { kind: 'read', note: null }
   const [askedMajor, askedMinor, askedPatch] = asked
   const [ownMajor, ownMinor, ownPatch] = own

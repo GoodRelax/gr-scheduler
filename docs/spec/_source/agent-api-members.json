@@ -199,11 +199,11 @@
     "returns": "string",
     "carries": {
      "ja": [
-      "このページの `Agent API` の版 —— semver の `MAJOR.MINOR.PATCH`（例 `1.0.0`）。",
+      "このページの `Agent API` の版 —— semver の `MAJOR.MINOR.PATCH`（例 `{{agentApiVersion}}`）。",
       "呼ぶ側が `readPageUrl`（`AM-36`）の次に読む"
      ],
      "en": [
-      "The Agent API version of this page, a semver MAJOR.MINOR.PATCH (for example 1.0.0).",
+      "The Agent API version of this page, a semver MAJOR.MINOR.PATCH (for example {{agentApiVersion}}).",
       "Read pageAgentApiVersion right after readPageUrl."
      ]
     },
@@ -223,12 +223,12 @@
     "returns": "string",
     "carries": {
      "ja": [
-      "このページの `GRS` が知る最新の `GRS JSON` の版 —— semver の `MAJOR.MINOR.PATCH`（例 `1.0.0`）。",
+      "このページの `GRS` が知る最新の `GRS JSON` の版 —— semver の `MAJOR.MINOR.PATCH`（例 `{{grsJsonVersion}}`）。",
       "この版の `GRS` が書く文書の形式の版でもある。",
       "いま開いている文書が持つ版（`grsJsonVersion`）は `AM-3` で読む"
      ],
      "en": [
-      "The newest GRS JSON version the GRS of this page knows, a semver MAJOR.MINOR.PATCH (for example 1.0.0); the GRS of this page writes documents in this version.",
+      "The newest GRS JSON version the GRS of this page knows, a semver MAJOR.MINOR.PATCH (for example {{grsJsonVersion}}); the GRS of this page writes documents in this version.",
       "The open document carries the document's own version, grsJsonVersion, which readDocument returns."
      ]
     },
@@ -336,8 +336,8 @@
       "name": "requestedGrsJsonVersion",
       "type": "string",
       "meaning": {
-       "ja": "任意 —— AI が編集するファイルの `grsJsonVersion`（semver、例 `1.0.0`）—— 取次は、メジャーが自分のスキーマより大きければ `grsJsonVersionTooNew` で、小さければ `grsJsonVersionTooOld` で拒み、マイナーかパッチだけが大きければスキーマに注を添えて返す（JDG-4703）",
-       "en": "Optional: the grsJsonVersion of the file you edit, a semver MAJOR.MINOR.PATCH (for example 1.0.0). A greater major than the schema of GoodRelax Scheduler Relay is refused with grsJsonVersionTooNew and a smaller major with grsJsonVersionTooOld; a newer minor or patch returns the schema with a note"
+       "ja": "任意 —— AI が編集するファイルの `grsJsonVersion`（semver、例 `{{grsJsonVersion}}`）—— 取次は、メジャーが自分のスキーマより大きければ `grsJsonVersionTooNew` で、小さければ `grsJsonVersionTooOld` で拒み、マイナーかパッチだけが大きければスキーマに注を添えて返す（JDG-4703）",
+       "en": "Optional: the grsJsonVersion of the file you edit, a semver MAJOR.MINOR.PATCH (for example {{grsJsonVersion}}). A greater major than the schema of GoodRelax Scheduler Relay is refused with grsJsonVersionTooNew and a smaller major with grsJsonVersionTooOld; a newer minor or patch returns the schema with a note"
       }
      }
     ],

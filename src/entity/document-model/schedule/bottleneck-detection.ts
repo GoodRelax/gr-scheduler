@@ -323,7 +323,7 @@ function isNotDueYet(ends: EndsReader, task: Task, statusDayOnSide: CalendarDay)
 /** @purity pure */
 export function diagnosedMarkerRowsOf(report: DelayDiagnosisReport, schedule: ScheduleData): ReadonlyMap<number, 'DG-1' | 'DG-2' | 'DG-3'> {
   const rows = new Map<number, 'DG-1' | 'DG-2' | 'DG-3'>()
-  const ends = endsReaderOf(dayOnSideReader())
+  const ends = endsReaderOf(dayOnSideReader(schedule.project ?? {}))
   const statusDayOnSide = ends.day(report.statusDate, 'finish') ?? ends.day(report.statusDate, 'start')
   const pink = new Set(report.bottlenecks.flatMap((one) => one.bottleneckAncestorTaskUids))
   const byUid = taskMapOf(schedule.tasks ?? NO_ROWS)

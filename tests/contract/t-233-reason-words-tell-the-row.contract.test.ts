@@ -130,7 +130,7 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   'RS-55': '12bae0f94bd58e5e',
   'RS-56': '2618461ed3c45ae1',
   'RS-57': '66d86956e3e9c7e9',
-  'RS-58': '48b6575a7f704f7e',
+  'RS-58': 'dd75b2719ebd631c',
   'RS-59': '0edcb42a6e93cf12',
   'RS-60': 'ff78eec8a946a712',
   'RS-61': '8dcf97f03687cba4',
@@ -222,6 +222,10 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   // Why: CR-951 (BGQA146, BGQA147 Q1 = a) -- read together: RS-143 tells URLs over 512 left out of an export (EX-60) and kept
   // in the document.
   'RS-143': 'c9701c31e0de23bb',
+  // Why: CR-958 (BGQA148 question 7) -- read together: RS-144 tells the refusal of a typed start or finish that leaves a task no length.
+  'RS-144': '8fdf053816eca719',
+  // Why: CR-958 (owner answer of 2026-12-31) -- read together: RS-58 tells a task whose finish is before its start, and RS-145 keeps the former words for the fit range (FX-1).
+  'RS-145': 'f4058888b5925c61',
 }
 
 const fingerprintOf = (specTableRowId: string): string => {

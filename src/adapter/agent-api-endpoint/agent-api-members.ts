@@ -791,12 +791,13 @@ function writeThroughTheOnePath(
   expectedStamp: DocumentStamp,
   commands: readonly DocumentCommand[],
   batch: PlannedBatch = plannedAsSent(commands),
+  isDelayFix = false,
 ): WriteOutcome {
   let outcome
   // Spec: IMPS-2113
   // Why: the shape was judged before this path (DFC-2856), so a throw while applying is a fault inside GRS; FR-028 forbids passing it on.
   try {
-    outcome = planAndApply(wiring, snapshot, expectedStamp, commands)
+    outcome = planAndApply(wiring, snapshot, expectedStamp, commands, isDelayFix)
   } catch (thrown) {
     return {
       isAccepted: false,
@@ -868,6 +869,7 @@ function planAndApply(
   snapshot: AgentSnapshot,
   expectedStamp: DocumentStamp,
   commands: readonly DocumentCommand[],
+  isDelayFix = false,
 ): ReturnType<typeof applyDocumentChange> {
   return applyDocumentChange(
     {
@@ -881,6 +883,7 @@ function planAndApply(
       editedBy: wiring.writerName,
       updatedAt: snapshot.readAt,
       ...drawnTipsOf(snapshot),
+      isDelayFix,
     },
     wiring.holder,
     wiring.audience,
@@ -1075,7 +1078,8 @@ function applyFixProposalsThrough(wiring: AgentApiWiring, expectedStamp: Documen
     return { isAccepted: false, refusal: agentRefusal('applyFixProposals', 'fixProposalsEmpty', snapshot, 'there is no fix proposal to apply', []) }
   }
   const before = wiring.holder.read().document
-  const outcome = writeThroughTheOnePath(wiring, snapshot, 'applyFixProposals', expectedStamp, delayFixCommands(rows))
+  const commands = delayFixCommands(rows)
+  const outcome = writeThroughTheOnePath(wiring, snapshot, 'applyFixProposals', expectedStamp, commands, plannedAsSent(commands), true)
   if (outcome.isAccepted) wiring.delayFixLog?.applyDelayFixes?.(rows, before, wiring.holder.read().document, agentFixWriterOf(wiring))
   return outcome
 }

@@ -187,6 +187,7 @@ export type CommandRefusalReason =
   | 'noCalendar'
   | 'fillAndStrokeBothInvisible'
   | 'finishBeforeStart'
+  | 'zeroLengthTask'
   | 'actualFinishBeforeActualStart'
   | 'lastDayBeforeFirstDay'
   | 'slopeWithoutFinish'
@@ -269,7 +270,7 @@ const REASON_OF_RULE: Readonly<Record<string, CommandRefusalReason>> = {
   'AT-118': 'lastDayBeforeFirstDay', 'S-73': 'outOfRange', 'S-487': 'outOfRange', 'AT-104': 'outOfRange',
   'AT-59': 'outOfRange', 'AT-55': 'outOfRange', 'AT-163': 'outOfRange', 'AT-115': 'outOfRange', 'AT-17': 'outOfRange',
   'AT-73': 'outOfRange', 'FD-7': 'outOfRange', 'FR-157': 'outOfRange', 'FR-016': 'outOfRange', 'FR-052': 'outOfRange',
-  'FR-012': 'finishBeforeStart', 'FX-1': 'lastDayBeforeFirstDay', 'FR-083': 'milestoneShapeMismatch',
+  'FR-012': 'finishBeforeStart', 'IMPS-2363': 'zeroLengthTask', 'FX-1': 'lastDayBeforeFirstDay', 'FR-083': 'milestoneShapeMismatch',
   'HM-4': 'taskGroupParentCycle', 'HM-8': 'siblingListMismatch', 'HM-3a': 'taskGroupTreeTooDeep',
   'FR-033': 'taskGroupTreeTooDeep', 'FR-085': 'taskGroupTreeTooDeep', 'FR-098': 'pinLimitReached',
   'AT-51': 'newTaskGroupIdMissing', 'FR-011': 'taskWithoutDates', 'FR-043': 'alreadyStarted',
@@ -644,6 +645,7 @@ type AggregateEdit = (
   defaultTaskGroupName: string,
   drawnTips: DrawnTipLanePercents,
   authorship: ChangeLogAuthorship | undefined,
+  isDelayFix: boolean,
 ) => EditResult
 
 /** @purity pure */
@@ -659,8 +661,8 @@ function routes<K extends readonly string[]>(
 }
 
 const ROUTE_TABLE: Record<DocumentCommand['type'], AggregateEdit> = {
-  ...routes(COMMAND_KINDS_BY_UNION.TaskCommand, (document, command, _limits, defaultTaskGroupName, drawnTips) =>
-    editTask(document, command as TaskCommand, defaultTaskGroupName, drawnTips),
+  ...routes(COMMAND_KINDS_BY_UNION.TaskCommand, (document, command, _limits, defaultTaskGroupName, drawnTips, _authorship, isDelayFix) =>
+    editTask(document, command as TaskCommand, defaultTaskGroupName, drawnTips, isDelayFix),
   ),
   ...routes(COMMAND_KINDS_BY_UNION.TaskGroupCommand, (document, command, _limits, defaultTaskGroupName, drawnTips) =>
     editTaskGroup(document, command as TaskGroupCommand, defaultTaskGroupName, drawnTips),
@@ -943,8 +945,9 @@ export function editDocument(
   defaultTaskGroupName: string,
   // Spec: IMPS-833
   drawnTips: DrawnTipLanePercents = NO_DRAWN_TIPS,
-  // Spec: IMPS-2126, IMPS-2127, IMPS-2155
+  // Spec: IMPS-2126, IMPS-2127, IMPS-2155, FA-11, IMPS-2363
   authorship?: ChangeLogAuthorship,
+  isDelayFix = false,
 ): EditResult {
   const run = ROUTES.get(command.type)
   if (run === undefined) {
@@ -959,7 +962,7 @@ export function editDocument(
   const overLong = overLongTextRefusals(command)
   if (overLong.length > 0) return refusedEdit(overLong)
   const inDocumentZone = commandInDocumentTimeZone(document, command)
-  const result = run(document, inDocumentZone, limits, defaultTaskGroupName, drawnTips, authorship)
+  const result = run(document, inDocumentZone, limits, defaultTaskGroupName, drawnTips, authorship, isDelayFix)
   const unheld = result.ok ? { ...result, document: withWrittenColumnsUnheld(result.document, inDocumentZone) } : result
   return withCarriedPositionsKept(document, withinUidCeiling(inDocumentZone, withinActualOrder(document, inDocumentZone, unheld)))
 }

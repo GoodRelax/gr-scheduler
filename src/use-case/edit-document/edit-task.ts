@@ -7,6 +7,7 @@ import { TEXT_COLUMN_LENGTHS, codePointCountOf, type Document } from '../../enti
 import { SETTINGS_CONSTANTS } from '../../entity/document-model/document-settings/document-settings'
 import type { RememberedActual } from '../../entity/document-model/screen-state/screen-state'
 import {
+  plannedInstantsOf,
   compareDays,
   dayOf,
   instantOf,
@@ -274,6 +275,23 @@ export function planDateRefusals(
   return faults
 }
 
+type PlanEnds = Pick<Task, 'start' | 'finish' | 'milestone'>
+
+/** @purity pure */
+function isZeroLengthPlan(within: WorkingCalendar, task: PlanEnds): boolean {
+  const plan = plannedInstantsOf(within, task)
+  return plan !== null && plan[0] === plan[1]
+}
+
+// Spec: FR-012, IMPS-2363, IMPS-2364, FA-11, RS-144
+// Why: only an input that makes the plan 0 long is refused; a plan 0 long already (a file's) and a parent the delay fix sets on its children pass.
+/** @purity pure */
+export function zeroLengthPlanRefusals(row: string, next: PlanEnds, within: WorkingCalendar, held?: PlanEnds): readonly Refusal[] {
+  if (next.milestone === true || !isZeroLengthPlan(within, next)) return NO_REFUSALS
+  if (held !== undefined && isZeroLengthPlan(within, held)) return NO_REFUSALS
+  return [reject(row, 'IMPS-2363', 'a task that is not a milestone needs a finish after its start')]
+}
+
 // Spec: IV-14, CM-105
 /** @purity pure */
 function deadlineRefusals(task: Task, held: Task): readonly Refusal[] {
@@ -318,12 +336,15 @@ function editTaskFields(
   command: TaskCommandOf<'editTask'>,
   task: Task,
   within: WorkingCalendar,
+  isDelayFix: boolean,
 ): EditResult {
   const written = editedRecord(task, command, EDIT_TASK_GROUPS, EDIT_TASK_CLEARS)
   if (!written.ok) return refusedEdit([unwrittenEditRefusal('CM-105', written)])
   const next = written.record
+  const isParentPlanFix = isDelayFix && listsOf(document.scheduleData).tasks.some((one) => one.parentTaskUid === task.uid)
   const faults = [
     ...planDateRefusals('CM-105', next.start, next.finish, task, within),
+    ...(isParentPlanFix ? NO_REFUSALS : zeroLengthPlanRefusals('CM-105', next, within, task)),
     ...deadlineRefusals(next, task),
     ...aiUsageNoteRefusals(next.grs.aiUsageNote),
     ...slopeRefusals('CM-105', next, within),
@@ -381,10 +402,10 @@ type HeldTaskCommand = Exclude<TaskCommand, { readonly type: 'createTask' | 'del
 
 // Spec: T-108
 /** @purity pure */
-function editHeldTask(document: Document, command: HeldTaskCommand, task: Task, within: WorkingCalendar): EditResult {
+function editHeldTask(document: Document, command: HeldTaskCommand, task: Task, within: WorkingCalendar, isDelayFix: boolean): EditResult {
   switch (command.type) {
     case 'editTask':
-      return editTaskFields(document, command, task, within)
+      return editTaskFields(document, command, task, within, isDelayFix)
     case 'setTaskProgressStatus':
       return setTaskProgressStatus(document, command, task, within)
     case 'beginTaskActual':
@@ -402,7 +423,9 @@ function editHeldTask(document: Document, command: HeldTaskCommand, task: Task, 
 
 // Spec: T-108, IV-2, HM-10, HM-2, HM-3, IMPS-1402, IMPS-1421, IMPS-427, IMPS-428
 /** @purity pure */
-export function editTask(document: Document, command: TaskCommand, _defaultTaskGroupName: string, drawnTips = NO_DRAWN_TIPS): EditResult {
+export function editTask(
+  document: Document, command: TaskCommand, _defaultTaskGroupName: string, drawnTips = NO_DRAWN_TIPS, isDelayFix = false,
+): EditResult {
   const within = workingCalendarOf(document.scheduleData)
   switch (command.type) {
     case 'createTask':
@@ -416,7 +439,7 @@ export function editTask(document: Document, command: TaskCommand, _defaultTaskG
   if (task === null) {
     return refusedEdit([reject(TABLE_T108_ROWS[command.type], 'IV-2', `no Task with uid ${command.taskUid}`)])
   }
-  const result = editHeldTask(document, command, task, within)
+  const result = editHeldTask(document, command, task, within, isDelayFix)
   const refusal = result.ok ? actualOrderRefusalOf(document, result.document, TABLE_T108_ROWS[command.type]) : null
   return refusal === null ? result : refusedEdit([refusal])
 }

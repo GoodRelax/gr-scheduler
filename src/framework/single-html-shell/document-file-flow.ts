@@ -292,7 +292,7 @@ function firstRefusedFixRow(
   let held = document
   for (const row of fixBundle) {
     for (const command of delayFixCommands([row])) {
-      const result = editDocument(held, command, limits, DEFAULT_TASK_GROUP_NAME)
+      const result = editDocument(held, command, limits, DEFAULT_TASK_GROUP_NAME, undefined, undefined, true)
       if (!result.ok) return { kind: 'refused', row, reason: notificationReasonOfRefusals(result.refusals) }
       held = result.document
     }
@@ -314,7 +314,7 @@ function delayFixBundleHoldOf(hands: DocumentFileFlowHands) {
       const before = hands.readHeld().document
       telling = firstRefusedFixRow(before, fixBundle, hands.settingsLimitsOf(frame))
       if (telling !== null) return
-      hands.writeDocument(delayFixCommands(fixBundle), frame)
+      hands.writeDocument(delayFixCommands(fixBundle), frame, false, true)
       const after = hands.readHeld().document
       if (after === before) return
       applied = [...applied, { logRows: delayFixLogRowsOf(fixBundle, readLocalMoment(), screenFixWriter()), before, after }]

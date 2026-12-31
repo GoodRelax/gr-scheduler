@@ -6,8 +6,8 @@
 import type { Document } from '../../entity/document-model/document/document'
 import { isTimeOfDayVisibleOf } from '../../entity/document-model/document-settings/document-settings'
 import {
-  convertedDateTimeOf,
-  finishSideDayOf,
+  coveredDayReaderOf,
+  dayOf,
   instantOf,
   isDelayed,
   scheduleDataZoneKeyOf,
@@ -17,7 +17,7 @@ import {
   tasksPastPlannedFinish,
   tasksPlannedBeforePredecessorFinish,
   tasksWithActualAfter,
-  zoneClockOf,
+  wallTextInZone,
   type Task,
 } from '../../entity/document-model/schedule/schedule'
 import { actualToPlannedDurationPercentCounterOf } from '../../use-case/edit-document/edit-document'
@@ -105,7 +105,7 @@ function rangeWhat(range: unknown): string | null {
 // Spec: IMPS-2159
 /** @purity pure */
 function delayWhat(document: Document, isDelayedOnly: unknown): string | null {
-  if (isDelayedOnly !== true || finishSideDayOf(document.scheduleData.project?.statusDate ?? null) !== null) return null
+  if (isDelayedOnly !== true || dayOf(document.scheduleData.project?.statusDate ?? null) !== null) return null
   return 'needs a status date in the document'
 }
 
@@ -148,13 +148,14 @@ export function matchingTasksPageOf(document: Document, conditions: ReadTasksCon
   const taskByUid = new Map((scheduleData.tasks ?? NO_ROWS).map((task) => [task.uid, task] as const))
   const namedUids = new Set(taskUids)
   const keptStatuses: ReadonlySet<string> = new Set(progressStatuses)
-  const statusDay = finishSideDayOf(scheduleData.project?.statusDate ?? null)
+  const dayAt = coveredDayReaderOf(scheduleData.project)
+  const statusDay = dayAt(scheduleData.project?.statusDate ?? null, 'finish')
   const matchingRows = searchAnswerOf(searchRowsOf(scheduleData, '', undefined, undefined, actualToPlannedDurationPercentCounterOf(scheduleData))).taskRows.filter(/** @purity pure */ (row) => {
     const task = taskByUid.get(row.taskUid)
     return (namedUids.size === 0 || namedUids.has(row.taskUid))
       && (keptStatuses.size === 0 || keptStatuses.has(row.progressStatus))
       && (overlapsRange === undefined || isInRange(row, overlapsRange))
-      && (conditions.isDelayedOnly !== true || (task !== undefined && isDelayed(task, statusDay)))
+      && (conditions.isDelayedOnly !== true || (task !== undefined && isDelayed(task, statusDay, dayAt)))
   })
   const { start, end } = pageBoundsOf(offset, limit)
   const keys = columnKeys.length === 0 ? DEFAULT_COLUMNS : columnKeys
@@ -199,13 +200,6 @@ function invalidPlacesOf(document: Document, unmatchedTaskUids: readonly number[
   }
 }
 
-// Spec: IMPS-2165
-/** @purity pure */
-function nowInDocumentZone(document: Document, readAt: string): string {
-  const zoneMinutes = zoneClockOf(scheduleDataZoneKeyOf(document.scheduleData)).offsetMinutes
-  return convertedDateTimeOf(readAt, zoneMinutes, zoneMinutes).text ?? readAt
-}
-
 // Spec: AV-48, T-759
 const CHECKS: Readonly<Record<CheckKind, RunCheck>> = {
   // Spec: IMPS-2163
@@ -214,7 +208,7 @@ const CHECKS: Readonly<Record<CheckKind, RunCheck>> = {
   actualFinishBeforeActualStart: ({ scheduleData }) => perTask(tasksFinishedBeforeStarted(scheduleData)),
   actualFinishWithoutActualStart: ({ scheduleData }) => perTask(tasksFinishedWithoutStart(scheduleData)),
   actualDateAfterNow: (document, readAt) =>
-    perTask(tasksWithActualAfter(document.scheduleData, nowInDocumentZone(document, readAt), isTimeOfDayVisibleOf(document.documentSettings ?? {}))),
+    perTask(tasksWithActualAfter(document.scheduleData, wallTextInZone(readAt, scheduleDataZoneKeyOf(document.scheduleData)), isTimeOfDayVisibleOf(document.documentSettings ?? {}))),
   // Why: this check alone follows a dependency to its task, which an invalid document may lack (IMPS-2166).
   plannedStartBeforePredecessorFinish: (document, _readAt, unmatchedTaskUids) =>
     invalidPlacesOf(document, unmatchedTaskUids).problemCount > 0 ? null : perTask(tasksPlannedBeforePredecessorFinish(document.scheduleData)),

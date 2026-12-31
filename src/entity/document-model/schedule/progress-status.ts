@@ -3,7 +3,7 @@
 // @component Schedule, layer documentModel (table T-062)
 // @purity    pure
 
-import { compareDays, dayFromSerial, dayOnSideOf, daySerialOf, startSideOf, type CalendarDay, type DateTimeSide, type StoredText } from './calendar-day'
+import { compareDays, coveredDayReaderOf, dayFromSerial, daySerialOf, startSideOf, type CalendarDay, type DateTimeSide, type StoredText } from './calendar-day'
 import type { Task } from './schedule-entities'
 
 // <generated -- do not edit by hand>
@@ -37,11 +37,11 @@ export function progressStatus(task: Task): ProgressStatus {
 // Spec: T-022, RV-1, FR-014, VS-6, IMPS-1439, PL-1, PL-2, PL-3, PL-4, IMPS-766
 // Why: the progress line and the VS-6 check read the one day, so the rule of T-022 lives in one place.
 // Trap: the in-progress day is read off actualStop here, not through actualLastDay, whose unit imports this one.
-// Why: dayAt lets one Delay Diagnosis read each date text once (IMPS-2068); every other caller reads with dayOnSideOf.
+// Why: dayAt lets one Delay Diagnosis read each date text once (IMPS-2068); every other caller reads with coveredDayReaderOf.
 // Why: actualStop is a finish-side column and a milestone's start and plannedResume are too (WT-5, IMPS-766).
 /** @purity pure */
 export function progressPointDayOf(task: Task, statusDate: CalendarDay,
-                                   dayAt: (text: StoredText, side: DateTimeSide) => CalendarDay | null = dayOnSideOf): CalendarDay | null {
+                                   dayAt: (text: StoredText, side: DateTimeSide) => CalendarDay | null = coveredDayReaderOf()): CalendarDay | null {
   /** @purity pure */
   const before = (text: string | undefined): CalendarDay | null => {
     const day = dayAt(text, startSideOf(task))

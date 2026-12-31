@@ -323,7 +323,7 @@
       "utcOffset"
      ],
      "additionalProperties": false,
-     "description": "GRS does not write scheduleDataTimeZone to MSPDI."
+     "description": "The time zone of every date-time in scheduleData. GRS does not write scheduleDataTimeZone to MSPDI."
     }
    },
    "required": [
@@ -3780,7 +3780,7 @@
       },
       "isTimeOfDayVisible": {
        "type": "boolean",
-       "description": "Whether GRS shows times of day on the Schedule Canvas. The date-times in scheduleData keep the time of day either way."
+       "description": "Whether GRS shows the time of day wherever GRS shows a date-time. The date-times in scheduleData keep the time of day either way."
       },
       "dayWidthPx": {
        "type": "number",
@@ -3952,7 +3952,7 @@
         },
         "isActualToPlannedDurationLabelVisible": {
          "type": "boolean",
-         "description": "Whether GRS shows the Actual to Planned Duration Label of each task: the actual duration as a percentage of the planned duration."
+         "description": "Whether GRS shows the Actual to Planned Duration Label of each started task: the actual duration as a percentage of the planned duration."
         },
         "isProgressStatusMarkVisible": {
          "type": "boolean",

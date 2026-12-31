@@ -4,8 +4,9 @@
 // @purity    pure
 
 import {
-  MINUTES_PER_CALENDAR_DAY, compareDays, dayFromSerial, utcWeekdayIndexOfSerial, dayOf, dayOnSideOf, finishSideDayOf,
-  instantOf, isDateWithoutTime, minuteOfClockText, planDaysOf, daySerialOf, startColumnDayOf, startSideOf, textOfDay, textOfDayAt,
+  MINUTES_PER_CALENDAR_DAY, compareDays, dayFromSerial, utcWeekdayIndexOfSerial, dayOf, dayOnSideOf, dayWithoutTimeOf, finishSideDayOf,
+  instantOf, minuteOfClockText, planDaysOf, daySerialOf, startColumnDayOf, startSideOf, textOfDay, textOfDayAt,
+  type DefaultFinishHolder, type DefaultMinutes,
   type CalendarDay, type DateTimeSide, type StoredText,
 } from './calendar-day'
 import { SETTINGS_CONSTANTS } from '../document-settings/document-settings'
@@ -21,6 +22,8 @@ export interface WorkingCalendar {
   readonly weekDays: readonly WeekDay[]
   readonly exceptions: readonly Exception[]
   readonly weekStartDay?: number | null
+  readonly defaultStartTime?: string | null
+  readonly defaultFinishTime?: string | null
 }
 
 interface ExceptionSpan {
@@ -135,6 +138,8 @@ export function workingCalendarOf(schedule: ScheduleData): WorkingCalendar {
     weekDays: calendar.weekDays ?? NO_ROWS,
     exceptions: calendar.exceptions ?? NO_ROWS,
     weekStartDay: project.weekStartDay ?? null,
+    defaultStartTime: project.defaultStartTime ?? null,
+    defaultFinishTime: project.defaultFinishTime ?? null,
   }
 }
 
@@ -386,23 +391,11 @@ function serialAtRank(index: CalendarIndex, walk: RankWalk, rank: number): numbe
   return serialAtRank(index, rankWalkOf(index, walk.zero, walk.calendarUid, isAhead ? size : 0, isAhead ? 0 : size), rank)
 }
 
-// Spec: FR-159, WH-1, WT-1, WT-5, FR-054
-/** @purity pure */
-export function earliestPlanStartDayOf(tasks: readonly Pick<Task, 'start' | 'milestone'>[]): CalendarDay | null {
-  let earliest: CalendarDay | null = null
-  for (const task of tasks) {
-    if (instantOf(task.start) === null) continue
-    const day = startColumnDayOf(task, task.start)
-    if (day !== null && (earliest === null || compareDays(day, earliest) < 0)) earliest = day
-  }
-  return earliest
-}
-
 // Spec: FR-011, T-019, IMPS-408
 /** @purity pure */
-export function actualLastDay(task: Task): CalendarDay | null {
+export function actualLastDay(task: Task, held: DefaultFinishHolder): CalendarDay | null {
   if (progressStatus(task) === 'notStarted') return null
-  return finishSideDayOf(task.actualFinish ?? task.actualStop ?? null)
+  return finishSideDayOf(task.actualFinish ?? task.actualStop ?? null, held)
 }
 
 // Spec: FR-011, IV-21, IMPS-403
@@ -446,17 +439,14 @@ function instantOnSideAt(index: TimeIndex, text: StoredText, side: DateTimeSide)
   return day === null ? instantOf(text) : instantOfDayOnSide(index, day, side)
 }
 
-/** @purity pure */
-function dayWithoutTimeOf(text: StoredText): CalendarDay | null {
-  return typeof text === 'string' && isDateWithoutTime(text) ? dayOf(text) : null
-}
-
+// Spec: IMPS-767, IMPS-909, WT-1, WT-2
 /** @purity pure */
 function instantOfDayOnSide(index: TimeIndex, day: CalendarDay, side: DateTimeSide): number {
+  const midnight = daySerialOf(day) * MINUTES_PER_CALENDAR_DAY
+  if (side === 'finish') return midnight + index.defaultFinishMinute
   const own = spansAt(index, daySerialOf(day))
   const spans = own.length > 0 ? own : index.workingSet
-  const edge = side === 'start' ? spans[0]?.from ?? 0 : spans[spans.length - 1]?.to ?? MINUTES_PER_CALENDAR_DAY
-  return daySerialOf(day) * MINUTES_PER_CALENDAR_DAY + edge
+  return midnight + (spans[0]?.from ?? 0)
 }
 
 // Spec: FR-054, WC-8
@@ -604,6 +594,7 @@ interface TimeIndex {
   readonly weekdaySpans: readonly (readonly MinuteSpan[])[]
   readonly exceptionSpans: ReadonlyMap<number, readonly MinuteSpan[]>
   readonly workingSet: readonly MinuteSpan[]
+  readonly defaultFinishMinute: number
 }
 
 const NO_SPANS: readonly MinuteSpan[] = []
@@ -688,6 +679,7 @@ function timeIndexOf(within: WorkingCalendar): TimeIndex {
     weekdaySpans,
     exceptionSpans,
     workingSet: spansOfTimes(workingTimeSetOf(within).workingTimes),
+    defaultFinishMinute: defaultMinutesOf(within).finish,
   }
 }
 
@@ -823,7 +815,7 @@ export function workingCalendarReaderOf(within: WorkingCalendar): WorkingCalenda
   const onSide = textMemoOf((text, side) => instantOnSideAt(index, text, side))
   return {
     onSide,
-    dayOnSide: dayOnSideReader(),
+    dayOnSide: dayOnSideReader(within),
     spansAt: (atSerial) => spansAt(index, atSerial),
     minutesBetween: (from, to) => walkedOrStopped(workingMinutesAt(index, from, to)),
     actualMinutes: (start, end) => (end === start ? 0 : walkedOrStopped(actualMinutesAt(index, start, end))),
@@ -836,8 +828,8 @@ export function workingCalendarReaderOf(within: WorkingCalendar): WorkingCalenda
 // Spec: FR-054, T-350, WT-5, IMPS-2068
 // Why: a finish side reads the minute before, so 00:00 is the day before.
 /** @purity pure */
-export function dayOnSideReader(): (text: StoredText, side: DateTimeSide) => CalendarDay | null {
-  return textMemoOf(dayOnSideOf)
+export function dayOnSideReader(held: DefaultFinishHolder): (text: StoredText, side: DateTimeSide) => CalendarDay | null {
+  return textMemoOf((text, side) => dayOnSideOf(text, side, held))
 }
 
 // Spec: IMPS-2068, IMPS-2071
@@ -966,15 +958,29 @@ export function defaultFinishTimeOf(project: Project): string {
 // Spec: IMPS-908, IMPS-945, IMPS-946, WT-5
 /** @purity pure */
 export function textOfStartSide(day: CalendarDay, project: Project, milestone: boolean): string {
-  return milestone ? textOfFinishSide(day, project) : textOfDayAt(day, defaultStartTimeOf(project))
+  return milestone ? textOfTypedFinishSide(day, project) : textOfDayAt(day, defaultStartTimeOf(project))
 }
 
-// Spec: IMPS-908, IMPS-945, IMPS-909, IMPS-1601
+// Spec: IMPS-909, WT-2, WT-4, WT-5, IMPS-1601
+/** @purity pure */
+export function textOfTypedFinishSide(day: CalendarDay, project: Project): string {
+  return textOfDayAt(day, defaultFinishTimeOf(project))
+}
+
+// Spec: IMPS-908, IMPS-945, IMPS-909, IMPS-520, IMPS-1601, IMPS-2361, EX-7
 /** @purity pure */
 export function textOfFinishSide(day: CalendarDay, project: Project): string {
   const time = defaultFinishTimeOf(project)
   const isTwentyFourHundred = minuteOfClockText(time) === 0
   return textOfDayAt(isTwentyFourHundred ? dayFromSerial(daySerialOf(day) + 1) : day, time)
+}
+
+/** @purity pure */
+export function defaultMinutesOf(within: Pick<WorkingCalendar, 'defaultStartTime' | 'defaultFinishTime'>): DefaultMinutes {
+  return {
+    start: minuteOfClockText(within.defaultStartTime ?? DEFAULT_CALENDAR_VALUES['S-482']) ?? 0,
+    finish: minuteOfClockText(within.defaultFinishTime ?? DEFAULT_CALENDAR_VALUES['S-483']) ?? 0,
+  }
 }
 
 // Spec: FR-009, AT-47, AT-48, IMPS-359, IMPS-360

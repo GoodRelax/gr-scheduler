@@ -713,7 +713,7 @@
       "ja": "データの日時の時差。GRS はこのゾーンを MSPDI へ書かない"
      },
      "schemaNote": {
-      "en": "GRS does not write scheduleDataTimeZone to MSPDI."
+      "en": "The time zone of every date-time in scheduleData. GRS does not write scheduleDataTimeZone to MSPDI."
      },
      "schema": {
       "type": "object",
@@ -749,7 +749,7 @@
       "ja": "元の形式"
      },
      "schemaNote": {
-      "en": "The format that the schedule data came from. \"grs\": the schedule data did not come from an MSPDI file, so write \"grs\" in a new document. \"mspdi15\": an MSPDI file with an element that only the Microsoft Project 2013 schema defines; \"mspdi12\": any other MSPDI file."
+      "en": "The format of the file that the Schedule Document started from. \"grs\": the Schedule Document did not start from an MSPDI file, so write \"grs\" in a new document. \"mspdi15\": an MSPDI file with an element that only the Microsoft Project 2013 schema defines; \"mspdi12\": any other MSPDI file. Merging an MSPDI file later does not change sourceFormat."
      },
      "schema": {
       "type": "string",
@@ -792,7 +792,7 @@
       "ja": "インポートごとの通し番号。値は `tbl-settings.md` の `S-71`、進め方と照合は表 T-032 の `MG-13`"
      },
      "schemaNote": {
-      "en": "The number of times that GRS has imported an MSPDI file into the Schedule Document."
+      "en": "The number of times that GRS has merged a file into the Schedule Document. Opening a file in place of the Schedule Document does not count."
      },
      "schema": {
       "type": "integer",
@@ -1146,7 +1146,7 @@
       "ja": "割当"
      },
      "schemaNote": {
-      "en": "Which resource works on which task: one item for each pair of a task and a resource. For a task with several assignments, the Assignee Label names the resource of the first assignment in the list, so put the main assignee first."
+      "en": "Which resource works on which task: one item for each pair of a task and a resource. For a task with several assignments, the Assignee Label names the first work resource in the order of the list, so put the main assignee first."
      },
      "schema": {
       "type": "array",
@@ -4085,6 +4085,9 @@
      "meaning": {
       "ja": "タスク（task）"
      },
+     "schemaNote": {
+      "en": "Only when type is \"task\". The uid of the task that the Leader Line points at."
+     },
      "schema": {
       "$ref": "#/$defs/Uid"
      }
@@ -4122,6 +4125,9 @@
      "exchange": "",
      "meaning": {
       "ja": "箱（highlightBox）"
+     },
+     "schemaNote": {
+      "en": "Only when type is \"highlightBox\". The id of the Highlight Box that the Leader Line points at."
      },
      "schema": {
       "$ref": "#/$defs/Uuid"

@@ -8,16 +8,19 @@ import {
   compareDays,
   dateTextOf,
   dayOfInstant,
+  daySerialOf,
   DaySpanTooWide,
   finishSideDayOf,
   instantOf,
   instantOnSide,
+  MINUTES_PER_CALENDAR_DAY,
   nextWorkingDay,
   NoWorkingDayReached,
   progressStatus,
   startSideOf,
   textOfInstant,
   workingMinutesBetween,
+  workingSpansReader,
   type DateTimeSide,
   type Task,
   type WorkingCalendar,
@@ -78,14 +81,16 @@ function plannedDatesOf(task: Task, within: WorkingCalendar): MspdiTaskDates {
 // Spec: EX-45, EX-46, IMPS-766
 /** @purity pure */
 function unfinishedFinishOf(actualStop: string, plannedFinish: string, within: WorkingCalendar): string {
-  const stopDay = finishSideDayOf(actualStop)
-  const finishDay = finishSideDayOf(plannedFinish)
+  const stopDay = finishSideDayOf(actualStop, within)
+  const finishDay = finishSideDayOf(plannedFinish, within)
   if (stopDay === null || finishDay === null || compareDays(stopDay, finishDay) < 0) return plannedFinish
   if (dateTextOf(stopDay) >= SETTINGS_CONSTANTS.importMaxDate) return actualStop
   try {
     const workingDay = nextWorkingDay(within, stopDay)
-    const endMinutes = instantOnSide(within, dateTextOf(workingDay), 'finish')
-    if (endMinutes === null || dateTextOf(dayOfInstant(endMinutes)) > SETTINGS_CONSTANTS.importMaxDate) return actualStop
+    // Why: EX-46 writes the end of the work of that day, not the default finish time a date alone is read at (IMPS-767).
+    const serial = daySerialOf(workingDay)
+    const endMinutes = serial * MINUTES_PER_CALENDAR_DAY + (workingSpansReader(within)(serial).at(-1)?.to ?? MINUTES_PER_CALENDAR_DAY)
+    if (dateTextOf(dayOfInstant(endMinutes)) > SETTINGS_CONSTANTS.importMaxDate) return actualStop
     return textOfInstant(endMinutes)
   } catch (error) {
     if (error instanceof NoWorkingDayReached) return actualStop

@@ -19,8 +19,8 @@ export function guidesOf(inputs: GeometryInputs, task: Task, placed: TaskPlaceme
 
   // Trap: judge GD-4 before GD-1's overlap: milestone figures a day apart overlap in pixels, so GD-4 would never fire.
   if (placed.actualPlacement === 'sideways') {
-    const planDay = startColumnDayOf(task, task.start)
-    const actualDay = startColumnDayOf(task, task.actualStart)
+    const planDay = startColumnDayOf(task, task.start, inputs.within)
+    const actualDay = startColumnDayOf(task, task.actualStart, inputs.within)
     if (planDay === null || actualDay === null) return []
     if (compareDays(planDay, actualDay) === 0) return []
     return [[point(placed.actualX, middle), point(placed.x + placed.width / 2, middle)]]

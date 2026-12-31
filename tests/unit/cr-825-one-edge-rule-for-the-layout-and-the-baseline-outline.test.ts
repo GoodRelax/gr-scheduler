@@ -1,107 +1,102 @@
-// File: cr-825-one-edge-rule-for-the-layout-and-the-baseline-outline.test: CR-825: table T-064 PI-1 edgeInstantOf -- the one edge rule the layout and the baseline outline read (RV-1, RV-6, BL-2, FR-054).
+// File: cr-825-one-edge-rule-for-the-layout-and-the-baseline-outline.test: CR-825, CR-958: table T-064 PI-1 edgeInstantOf -- the one edge rule the layout and the baseline outline read (RV-1, RV-6, BL-2, IMPS-2360).
 
 import { describe, expect, it } from 'vitest'
 
-import { dayOf, edgeInstantOf, MINUTES_PER_CALENDAR_DAY, daySerialOf } from '../../src/entity/document-model/schedule/schedule'
+import { dayOf, edgeInstantOf, instantOf, MINUTES_PER_CALENDAR_DAY, daySerialOf, type StoredText } from '../../src/entity/document-model/schedule/schedule'
 
-const NOTE_HIDDEN =
-  '表示しないときは丸 1 日の列で、開始の側はその日の始まり、終了の側は `finishSideDayFrom` の日の翌暦日の始まり —— `00:00` の終わりは前の日を閉じる（`FR-054`、`05-07-design.md` の 表 T-069 の `RV-1`・`RV-6`）。'
-const NOTE_VISIBLE = '時刻を表示するときは、日時の字をその側で読んだ瞬間（`FR-158`）。'
-const NOTE_CALL = '側で読んだ瞬間を返す読み手（時刻を表示するときだけ呼ぶ）'
-const NOTE_UNREADABLE = '字が読めなければ無い'
-const FR_054_FINISH_DAY = '終了の側は 1 分前の瞬間の日とすること（MUST） —— 終了の `00:00:00` は前の日の終わりである。'
-const RV_1_VISIBLE = '時刻を表示しているとき（`01-04-requirements.md` の `FR-158`）は、右端は終わりの瞬間の位置、左端は開始の瞬間の位置、マイルストーンの菱形は開始の瞬間の位置を中心に立つ。'
+// Why: CR-958 replaced the whole-day columns of CR-825 with the places MS Project draws (IMPS-2360): up to the default start the
+// left line of the day, from the default finish the right line, between them the time over 24 hours.
+const NOTE_HIDDEN = 'the place of IMPS-2360'
+const NOTE_VISIBLE = 'the instant read on its side (FR-158)'
 
-const HIDDEN_ROWS: ReadonlyArray<readonly [string, 'start' | 'finish', string, number]> = [
-  ['2026-03-10', 'start', '2026-03-10', 0],
-  ['2026-03-10', 'finish', '2026-03-10', 1],
-  ['2026-03-10T13:00:00', 'start', '2026-03-10', 0],
-  ['2026-03-10T00:00:00', 'start', '2026-03-10', 0],
-  ['2026-03-10T00:00:00', 'finish', '2026-03-10', 0],
-  ['2026-03-10T13:00:00', 'finish', '2026-03-10', 1],
-  ['2026-03-10T23:59:00', 'finish', '2026-03-10', 1],
-  ['2026-03-10T00:01:00', 'finish', '2026-03-10', 1],
-  ['2026-03-31T00:00:00', 'finish', '2026-03-31', 0],
-  ['2026-03-31', 'finish', '2026-03-31', 1],
-]
+const SEVENTEEN = { start: 8 * 60, finish: 17 * 60 }
+const MIDNIGHT = { start: 0, finish: 0 }
+const EIGHT_TO_MIDNIGHT = { start: 8 * 60, finish: 0 }
+const HOUR = 60
+const LEFT = 0
+const RIGHT = MINUTES_PER_CALENDAR_DAY
 
-function dayStartOf(text: string, calendarDaysAfter: number): number {
+type Defaults = typeof SEVENTEEN
+
+// Why: a stand-in for the calendar's reader: a date without a time reads at 08:00, or at the default finish on the finish side (IMPS-767).
+const readerOf = (defaults: Defaults) => (text: StoredText, side: 'start' | 'finish'): number | null => {
+  const day = dayOf(text)
+  if (typeof text !== 'string' || day === null) return null
+  if (text.length > 10) return instantOf(text)
+  return daySerialOf(day) * MINUTES_PER_CALENDAR_DAY + (side === 'finish' ? defaults.finish : 8 * HOUR)
+}
+
+const dayStartOf = (text: string): number => {
   const day = dayOf(text)
   if (day === null) throw new Error('fixed data must be readable: ' + text)
-  return daySerialOf(day) * MINUTES_PER_CALENDAR_DAY + calendarDaysAfter * MINUTES_PER_CALENDAR_DAY
+  return daySerialOf(day) * MINUTES_PER_CALENDAR_DAY
 }
 
-const neverCalled = (): number | null => {
-  throw new Error('instantAt must not be called')
-}
+const HIDDEN_ROWS: ReadonlyArray<readonly [string, Defaults, string, 'start' | 'finish', number]> = [
+  ['17:00', SEVENTEEN, '2026-03-10', 'start', LEFT],
+  ['17:00', SEVENTEEN, '2026-03-10', 'finish', RIGHT],
+  ['17:00', SEVENTEEN, '2026-03-10T00:00:00', 'start', LEFT],
+  ['17:00', SEVENTEEN, '2026-03-10T00:00:00', 'finish', LEFT],
+  ['17:00', SEVENTEEN, '2026-03-10T08:00:00', 'start', LEFT],
+  ['17:00', SEVENTEEN, '2026-03-10T08:00:00', 'finish', LEFT],
+  ['17:00', SEVENTEEN, '2026-03-10T08:01:00', 'start', 8 * HOUR + 1],
+  ['17:00', SEVENTEEN, '2026-03-10T10:00:00', 'finish', 10 * HOUR],
+  ['17:00', SEVENTEEN, '2026-03-10T12:00:00', 'finish', 12 * HOUR],
+  ['17:00', SEVENTEEN, '2026-03-10T16:59:00', 'finish', 17 * HOUR - 1],
+  ['17:00', SEVENTEEN, '2026-03-10T17:00:00', 'finish', RIGHT],
+  ['17:00', SEVENTEEN, '2026-03-10T23:59:00', 'finish', RIGHT],
+  ['17:00', SEVENTEEN, '2026-03-10T17:00:00', 'start', RIGHT],
+  ['00:00', MIDNIGHT, '2026-03-10', 'start', LEFT],
+  ['00:00', MIDNIGHT, '2026-03-10', 'finish', LEFT],
+  ['00:00', MIDNIGHT, '2026-03-10T00:00:00', 'finish', LEFT],
+  ['00:00', MIDNIGHT, '2026-03-10T00:01:00', 'finish', RIGHT],
+  ['00:00', MIDNIGHT, '2026-03-10T12:00:00', 'start', RIGHT],
+  ['00:00', MIDNIGHT, '2026-03-10T23:59:00', 'finish', RIGHT],
+  ['8:00 to 00:00', EIGHT_TO_MIDNIGHT, '2026-03-10T08:00:00', 'start', LEFT],
+  ['8:00 to 00:00', EIGHT_TO_MIDNIGHT, '2026-03-11T00:00:00', 'finish', LEFT],
+  ['8:00 to 00:00', EIGHT_TO_MIDNIGHT, '2026-03-10T12:00:00', 'finish', RIGHT],
+]
 
 describe('edgeInstantOf with the time of day hidden -- ' + NOTE_HIDDEN, () => {
-  for (const [text, side, expectedDay, after] of HIDDEN_ROWS) {
-    // Spec: IMPS-396
-    it(`${side} edge of ${text} stands at the start of ${expectedDay} + ${after} day(s)`, () => {
-      const edge = edgeInstantOf(text, side, neverCalled, false, dayOf)
-      expect(edge).toBe(dayStartOf(expectedDay, after))
+  for (const [name, defaults, text, side, afterMidnight] of HIDDEN_ROWS) {
+    // Spec: IMPS-2360, IMPS-396
+    it(`in a ${name} document the ${side} edge of ${text} stands ${afterMidnight} minutes into its day column`, () => {
+      expect(edgeInstantOf(text, side, readerOf(defaults), false, defaults)).toBe(dayStartOf(text) + afterMidnight)
     })
   }
 
-  it('a finish edge is always a whole-day boundary (' + FR_054_FINISH_DAY + ')', () => {
-    for (const [text, side] of HIDDEN_ROWS) {
-      const edge = edgeInstantOf(text, side, neverCalled, false, dayOf)
-      expect(edge).not.toBeNull()
-      expect((edge as number) % MINUTES_PER_CALENDAR_DAY).toBe(0)
-    }
-  })
-
-  it('the finish edge is one day after the start edge of the same date-only text, and equal for a 00:00:00 finish', () => {
-    const start = edgeInstantOf('2026-05-04', 'start', neverCalled, false, dayOf) as number
-    const finish = edgeInstantOf('2026-05-04', 'finish', neverCalled, false, dayOf) as number
+  it('one day held as 08:00 to the next 00:00 is one whole column in a document of 8:00 to 00:00', () => {
+    const start = edgeInstantOf('2026-03-10T08:00:00', 'start', readerOf(EIGHT_TO_MIDNIGHT), false, EIGHT_TO_MIDNIGHT) as number
+    const finish = edgeInstantOf('2026-03-11T00:00:00', 'finish', readerOf(EIGHT_TO_MIDNIGHT), false, EIGHT_TO_MIDNIGHT) as number
     expect(finish - start).toBe(MINUTES_PER_CALENDAR_DAY)
-    const closed = edgeInstantOf('2026-05-04T00:00:00', 'finish', neverCalled, false, dayOf) as number
-    expect(closed).toBe(start)
   })
 
-  it(NOTE_CALL + ' -- the instant reader is not called while hidden', () => {
-    let calls = 0
-    edgeInstantOf('2026-03-10T13:00:00', 'finish', () => ((calls += 1), 12345), false, dayOf)
-    edgeInstantOf('2026-03-10T13:00:00', 'start', () => ((calls += 1), 12345), false, dayOf)
-    expect(calls).toBe(0)
-  })
-
-  it('reads the day through the given dayAt reader and passes it the text', () => {
-    const seen: Array<string | null | undefined> = []
-    const reader = (text: string | null | undefined) => (seen.push(text), dayOf(text))
-    edgeInstantOf('2026-03-10', 'start', neverCalled, false, reader)
-    expect(seen).toContain('2026-03-10')
-  })
-
-  it(NOTE_UNREADABLE + ' -- unreadable text gives null', () => {
+  it('unreadable text gives null', () => {
     for (const side of ['start', 'finish'] as const) {
-      expect(edgeInstantOf('not a date', side, neverCalled, false, dayOf)).toBeNull()
-      expect(edgeInstantOf(null, side, neverCalled, false, dayOf)).toBeNull()
-      expect(edgeInstantOf('2026-03-10', side, neverCalled, false, () => null)).toBeNull()
+      expect(edgeInstantOf('not a date', side, readerOf(SEVENTEEN), false, SEVENTEEN)).toBeNull()
+      expect(edgeInstantOf(null, side, readerOf(SEVENTEEN), false, SEVENTEEN)).toBeNull()
+      expect(edgeInstantOf('2026-03-10T13:00:00', side, () => null, false, SEVENTEEN)).toBeNull()
     }
   })
 })
 
 describe('edgeInstantOf with the time of day visible -- ' + NOTE_VISIBLE, () => {
-  const READ_INSTANT = 29_000_000 + 13 * 60
+  const READ_INSTANT = 29_000_000 + 13 * HOUR
 
   for (const side of ['start', 'finish'] as const) {
     // Spec: IMPS-397
-    it(`${side} edge is exactly what instantAt returns (${RV_1_VISIBLE})`, () => {
-      const dayAtNeverCalled = () => {
-        throw new Error('dayAt is not needed when the time of day is visible')
-      }
-      expect(edgeInstantOf('2026-03-10T13:00:00', side, () => READ_INSTANT, true, dayAtNeverCalled)).toBe(READ_INSTANT)
+    it(`${side} edge is exactly what the reader answers, whatever the default times`, () => {
+      expect(edgeInstantOf('2026-03-10T13:00:00', side, () => READ_INSTANT, true, SEVENTEEN)).toBe(READ_INSTANT)
+      expect(edgeInstantOf('2026-03-10T13:00:00', side, () => READ_INSTANT, true, MIDNIGHT)).toBe(READ_INSTANT)
     })
 
-    it(`${side} edge is null when instantAt returns null`, () => {
-      expect(edgeInstantOf('2026-03-10T13:00:00', side, () => null, true, dayOf)).toBeNull()
+    it(`${side} edge is null when the reader answers null`, () => {
+      expect(edgeInstantOf('2026-03-10T13:00:00', side, () => null, true, SEVENTEEN)).toBeNull()
     })
 
     it(`${side} edge keeps a 00:00:00 reading as the instant itself, not as the day before`, () => {
-      const midnight = dayStartOf('2026-03-10', 0)
-      expect(edgeInstantOf('2026-03-10T00:00:00', side, () => midnight, true, dayOf)).toBe(midnight)
+      const midnight = dayStartOf('2026-03-10')
+      expect(edgeInstantOf('2026-03-10T00:00:00', side, () => midnight, true, SEVENTEEN)).toBe(midnight)
     })
   }
 })

@@ -1811,7 +1811,7 @@
       "ja": "GRS は予実期間比ラベルを既定で隠す（`FR-049`）。"
      },
      "schemaNote": {
-      "en": "Whether GRS shows the Actual to Planned Duration Label of each task: the actual duration as a percentage of the planned duration."
+      "en": "Whether GRS shows the Actual to Planned Duration Label of each started task: the actual duration as a percentage of the planned duration."
      },
      "required": false,
      "schema": {
@@ -2351,7 +2351,7 @@
       "ja": "時刻を表示する（`FR-158`）。既定は表示しない —— 今の文書の見た目を変えない（利用者の判断）。⚠️ 表示の切り替えの入口（表 T-109 の `切り替える設定値` の欄）は持たず、文書設定の面（表 T-369 の `FO-13`）で切り替える"
      },
      "schemaNote": {
-      "en": "Whether GRS shows times of day on the Schedule Canvas. The date-times in scheduleData keep the time of day either way."
+      "en": "Whether GRS shows the time of day wherever GRS shows a date-time. The date-times in scheduleData keep the time of day either way."
      },
      "required": false,
      "schema": {

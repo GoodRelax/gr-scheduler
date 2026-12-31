@@ -467,11 +467,13 @@ function versionReading(parsed: unknown, greatestKnownSchemaVersion: string | un
     return { refusal: older === null ? refusal([UNMARKED_FAULT]) : refusal([older], OLDER_FORMAT_REFUSAL_REASON), formatVersion: 'notCompared' }
   }
   const declared = grsJsonVersionPartsOf(parsed[VERSION_KEY])
+  const known = grsJsonVersionPartsOf(greatestKnownSchemaVersion)
   if (declared === null) {
-    const fault = jsonFault(`/${VERSION_KEY}`, 'is not a semver MAJOR.MINOR.PATCH such as 1.0.0')
+    // Why: the example is the version this build writes, so a copied example opens (CR-960).
+    const example = known === null ? '' : ` such as ${known.major}.${known.minor}.${known.patch}`
+    const fault = jsonFault(`/${VERSION_KEY}`, `is not a semver MAJOR.MINOR.PATCH${example}`)
     return { refusal: refusal([fault]), formatVersion: 'notCompared' }
   }
-  const known = grsJsonVersionPartsOf(greatestKnownSchemaVersion)
   if (known === null) return { refusal: null, formatVersion: 'notCompared' }
   const version = String(parsed[VERSION_KEY])
   if (declared.major > known.major) {
