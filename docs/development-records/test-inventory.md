@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 681 | 8793 | 9 | 0 | 13 | 6 |
+| `contract` | TS-5 | VT-2 | 681 | 8796 | 9 | 0 | 13 | 6 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 225 | 1491 | 2 | 0 | 0 | 0 |
-| `unit` | TS-6 | - | 346 | 5688 | 0 | 1 | 2 | 4 |
+| `unit` | TS-6 | - | 346 | 5695 | 0 | 1 | 2 | 4 |
 | `use-case` | TS-1 | VT-1 | 23 | 41 | 0 | 0 | 0 | 0 |
-| **all** | | | 1281 | 16106 | 11 | 1 | 15 | 10 |
+| **all** | | | 1281 | 16116 | 11 | 1 | 15 | 10 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -289,7 +289,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/gr-scheduler-cli/gr-scheduler-cli-core.test.ts` | documentFromJson (pure), jsonFromDocument (pure), saveNameProblemOf (pure), schemaNotes (pure), searchPageOf (pure), stampOf (pure) | yes | FR-012, FR-101 |
 | `tests/unit/gr-scheduler-cli/gr-scheduler-cli-rows-checks-and-differences.test.ts` | stampOf (pure) | yes | FR-388, FR-389, FR-390, T-019 |
 | `tests/unit/grs-json-converter/alpha-to-beta.test.ts` | documentFromJson (pure) | yes | T-214, T-220 |
-| `tests/unit/grs-json-converter/grs-json-convert.test.ts` | - | - | T-220 |
+| `tests/unit/grs-json-converter/grs-json-convert.test.ts` | - | - | FR-073, T-220 |
 | `tests/unit/grs-json-converter/mspdi-omissions.test.ts` | - | - | FR-073 |
 | `tests/unit/grs-json-converter/semver-1-to-2-finish-days.test.ts` | actualMinutesOf (pure), actualToPlannedDurationPercent (pure), documentFromJson (pure), instantOnSide (pure), withDateTimesConverted (pure), workingCalendarOf (pure) | yes | T-214, T-350 |
 | `tests/unit/grs-json-converter/semver-1-to-2-progress.test.ts` | NoWorkingDayReached (class), actualMinutesOf (pure), actualToPlannedDurationPercent (pure), convertedDateTimeOf (pure), documentFromJson (pure), instantAfterWorkingMinutes (pure), instantOnSide (pure), progressStatus (pure), textOfInstant (pure), withDateTimesConverted (pure), workingCalendarOf (pure) | - | T-019 |
@@ -853,8 +853,8 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-956-a-run-of-presses-on-the-progress-marker.contract.test.ts` | 8 | - | - | T-270 | MK-13, PE-1, PE-8, PE-10 | - | - | - | - |
 | `tests/contract/cr-958-a-typed-finish-day-is-that-day-as-ms-project-writes-it.contract.test.ts` | 68 | FR-054 | - | - | AM-32, AV-4, CM-13, DA-4, DL-1, FA-4, FA-11, FA-13, FA-20, FA-24, FM-8, GO-2, GO-6, GO-7, GO-10, IV-10, IV-21, PE-1, PE-6, PE-13, PL-5, PM-4, PV-1, RS-88, RS-144, RV-6, SG-2, SV-7, TC-6, TL-8, VC-11, VC-15, VS-5, WH-1, WH-6, WH-11, WT-1, WT-2, WT-3, WT-4, WT-5 | - | - | - | - |
 | `tests/contract/cr-959-the-built-relay-keeps-the-save-folder-the-settings-show.contract.test.ts` | 10 | FR-400, FR-401 | - | - | - | - | - | - | - |
-| `tests/contract/cr-960-the-schema-speaks-to-a-reader-without-the-spec.contract.test.ts` | 7 | FR-008, FR-024, FR-064, FR-073 | - | - | AM-1, AM-2, AM-30 | - | - | - | - |
-| `tests/contract/cr-961-mspdi-reading-drops-what-is-never-written-back.contract.test.ts` | 4 | - | - | - | AT-143, DF-3, EX-1, EX-52, MR-16 | - | - | - | - |
+| `tests/contract/cr-960-the-schema-speaks-to-a-reader-without-the-spec.contract.test.ts` | 8 | FR-008, FR-024, FR-064, FR-073 | - | - | AM-1, AM-2, AM-30 | - | - | - | - |
+| `tests/contract/cr-961-mspdi-reading-drops-what-is-never-written-back.contract.test.ts` | 6 | - | - | - | AT-143, DF-3, EX-1, EX-52, MR-16 | - | - | - | - |
 | `tests/contract/cr-961-the-mspdi-import-record-leaves-grs-json.contract.test.ts` | 5 | FR-021, FR-056, FR-073 | - | - | RS-25 | - | - | - | - |
 | `tests/contract/cr-961-the-task-calendar-uid-leaves-grs-json.contract.test.ts` | 9 | FR-073 | - | - | AT-18, AT-89, DF-3, EX-17, EX-48, MG-5 | - | - | - | yes |
 | `tests/contract/dfc-1000-hf-10-the-open-all-stance-counts-every-placed-task-group.test.ts` | 10 | - | - | T-051, T-109 | HF-2, HF-10, IC-58, IC-74, RS-31 | - | - | - | - |
@@ -1552,8 +1552,8 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/gr-scheduler-cli/gr-scheduler-cli-core.test.ts` | 99 | FR-012, FR-101 | - | - | AM-3, AM-19, AM-28, AM-32, RS-52 | - | - | - | - |
 | `tests/unit/gr-scheduler-cli/gr-scheduler-cli-rows-checks-and-differences.test.ts` | 25 | FR-388, FR-389, FR-390 | - | T-019 | AT-244, CM-105, PA-2 | - | - | - | - |
 | `tests/unit/grs-json-converter/alpha-to-beta.test.ts` | 77 | - | - | T-214, T-220 | IV-1, IV-2, IV-4, IV-5, IV-6, IV-7, IV-9, IV-10, IV-12, IV-14, IV-15, IV-18, IV-19, IV-20, IV-21, IV-25, RS-91, S-483, WT-2, WT-4, WT-5 | - | - | - | - |
-| `tests/unit/grs-json-converter/grs-json-convert.test.ts` | 41 | - | - | T-220 | IV-4, IV-17 | - | - | - | - |
-| `tests/unit/grs-json-converter/mspdi-omissions.test.ts` | 7 | FR-073 | - | - | EX-14, EX-19, EX-41, EX-50, EX-52, GK-1 | - | - | - | - |
+| `tests/unit/grs-json-converter/grs-json-convert.test.ts` | 43 | FR-073 | - | T-220 | IV-4, IV-17 | - | - | - | - |
+| `tests/unit/grs-json-converter/mspdi-omissions.test.ts` | 12 | FR-073 | - | - | DF-3, EX-14, EX-19, EX-41, EX-50, EX-52, GK-1 | - | - | - | - |
 | `tests/unit/grs-json-converter/semver-1-to-2-finish-days.test.ts` | 16 | - | - | T-214, T-350 | WT-2, WT-4, WT-5 | - | - | - | - |
 | `tests/unit/grs-json-converter/semver-1-to-2-progress.test.ts` | 26 | - | - | T-019 | IV-21, MR-14 | - | - | - | - |
 | `tests/unit/grs-json-converter/semver-1-to-2.test.ts` | 9 | - | - | - | - | - | - | - | - |

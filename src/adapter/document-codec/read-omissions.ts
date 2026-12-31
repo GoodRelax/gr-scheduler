@@ -68,7 +68,9 @@ function withoutOmissionsAt(element: XmlElement, path: string, context: Omission
     if (kept !== child) isChanged = true
     children.push(kept)
   }
-  return isChanged ? { ...element, children } : element
+  if (!isChanged) return element
+  // Why: the indentation around the dropped children is no value of the element.
+  return { ...element, children, text: children.length === 0 ? '' : element.text }
 }
 
 // Spec: IMPS-878

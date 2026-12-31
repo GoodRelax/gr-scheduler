@@ -290,7 +290,7 @@
 | K-84 | 表示の切り替え | `isBaselineVisible` | 前回予定を重ねるか |
 | K-85 | 表示の切り替え | `fontSizeStep` | 文字サイズ |
 | K-125 | 表示の切り替え | `displayScale` | 表示の倍率 |
-| K-86 | 表示の切り替え | `mspdiImportCount` | MSPDI のインポート回数 |
+| K-86 | 表示の切り替え | `documentMergeCount` | 文書の合流回数 |
 | K-87 | 出力 | `exportCanvasSizePx` | SVG / PNG の出力サイズ |
 | K-141 | 表示の切り替え | `fitSpanStart` / `fitSpanFinish` | 全体表示期間（開始日 / 終了日） |
 | K-142 | 画面の状態 | `isFitSpanFixed` | 全体表示期間を固定する |

@@ -495,7 +495,7 @@ const SCHEMA_DEFS: Readonly<Record<string, SchemaNode>> = {
   },
   ImportOrigin: {
     type: ['object'],
-    required: ['sourceTaskUid', 'importSessionId', 'mspdiImportCountWhenLastIncluded'],
+    required: ['sourceTaskUid', 'importSessionId', 'documentMergeCountWhenLastIncluded'],
     closed: true,
     properties: {
       sourceProjectUid: {
@@ -510,7 +510,7 @@ const SCHEMA_DEFS: Readonly<Record<string, SchemaNode>> = {
       importSessionId: {
         ref: 'Uuid',
       },
-      mspdiImportCountWhenLastIncluded: {
+      documentMergeCountWhenLastIncluded: {
         type: ['integer'],
         minimum: 1,
       },
@@ -1970,7 +1970,7 @@ const GRS_DOCUMENT_SCHEMA: SchemaNode = {
           type: ['integer'],
           minimum: 0,
         },
-        mspdiImportCount: {
+        documentMergeCount: {
           type: ['integer'],
           minimum: 0,
         },

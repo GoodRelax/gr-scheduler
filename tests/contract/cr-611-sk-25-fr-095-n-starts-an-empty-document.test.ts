@@ -246,7 +246,7 @@ describe('T-342 -- the empty document, after N and proceed', () => {
     const scheduleData = after['scheduleData'] as Loose
     const project = scheduleData['project'] as Loose
     expect(after['documentSettings']['themeHue']).toBe(settingLiteral('S-73'))
-    expect(scheduleData['mspdiImportCount']).toBe(settingNumber('S-71'))
+    expect(scheduleData['documentMergeCount']).toBe(settingNumber('S-71'))
     expect(scheduleData['highestIssuedUid']).toBe(0)
     expect(scheduleData['importedTopTaskOutlineLevel']).toBe(1)
     expect(scheduleData['sourceFormat']).toBe('grs')

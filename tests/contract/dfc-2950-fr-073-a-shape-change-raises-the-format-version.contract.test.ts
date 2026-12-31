@@ -124,7 +124,7 @@ const VERSION_FINGERPRINTS: readonly { readonly version: string; readonly finger
   // Why: CR-949 renames and removes Task keys under the unreleased 2.1.0; a version moves only when main is published
   // (10-versions.md section 1), so the pair of an unreleased version holds the last shape (CR-955: the version stays).
   // Why: CR-951's hyperlinkAddress limit of 2048 (BGQA146) changes the same unreleased fingerprint.
-  { version: '2.1.0', fingerprint: 'c463bf2bc6f99c3411a4d99ed98bc961460f1dab0e157cdd6b6302e28c7bb3a4' },
+  { version: '2.1.0', fingerprint: '35d15e25486664848b4b25dbedb4716dd8820c3dbddc70efd4a69d25a8cc73ff' },
 ]
 
 const NEWEST = VERSION_FINGERPRINTS[VERSION_FINGERPRINTS.length - 1]!

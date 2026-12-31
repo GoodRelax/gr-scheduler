@@ -529,10 +529,10 @@ test('DFC-1961: the shipped MSPDI sample opens with its one-off exception days e
 
 // Spec: MG-3, U-61, FR-056
 test('DFC-3773: a merge whose two incoming tasks land on one current task, one by origin and one by UID, stops and asks with the origin note', async () => {
-  const origin = { sourceProjectUid: 'P3773', sourceTaskUid: 7, importSessionId: '5c000000-0000-4000-8000-000000003773', mspdiImportCountWhenLastIncluded: 1 }
+  const origin = { sourceProjectUid: 'P3773', sourceTaskUid: 7, importSessionId: '5c000000-0000-4000-8000-000000003773', documentMergeCountWhenLastIncluded: 1 }
   const current = documentWith([task(10, 'Alpha', '2026-04-06T08:00:00', '2026-04-10T17:00:00')], (d) => {
     d.scheduleData.tasks[0].grs.importOrigin = origin
-    d.scheduleData.mspdiImportCount = 1
+    d.scheduleData.documentMergeCount = 1
   })
   await openFile('press-3773-current.json', conforming(current))
   expect(await taskNames(), 'premise: the current document opened').toEqual(['Alpha'])

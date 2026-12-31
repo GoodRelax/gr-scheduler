@@ -871,7 +871,7 @@ describe('the ordinary case -- one MSPDI in', () => {
     expect(document.changeLogEntries).toBeUndefined()
     // Why: the theme hue is a document setting now, and the import count sits on scheduleData.
     expect(document.documentSettings?.themeHue).toBe(CURRENT.documentSettings?.themeHue)
-    expect(document.scheduleData.mspdiImportCount).toBe(CURRENT.scheduleData.mspdiImportCount)
+    expect(document.scheduleData.documentMergeCount).toBe(CURRENT.scheduleData.documentMergeCount)
   })
 
   it('merges nothing of `current.scheduleData` -- that is FR-056, in CP-10', () => {

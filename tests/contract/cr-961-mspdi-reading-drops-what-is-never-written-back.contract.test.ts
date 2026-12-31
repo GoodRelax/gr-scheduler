@@ -274,6 +274,28 @@ it('opens a same-major file with original passthrough values and exports the sam
   expect(mspdiFromDocument(document, LAST_SAVED).text).toBe(mspdiFromDocument(original, LAST_SAVED).text)
 })
 
+// Spec: IMPS-878, DF-3
+it('carries a resource with only Work through GRS JSON and preserves the MSPDI export bytes', () => {
+  const document = imported(fixtureText().replace('</Resources>', '<Resource><Work>PT1H</Work></Resource></Resources>'))
+  const carried = { precedingResourceUid: Number(RESOURCE_UID), mspdiElement: { Work: 'PT1H' } }
+  expect(document.scheduleData.passthroughResources).toContainEqual(carried)
+  const beforeSave = mspdiFromDocument(document, LAST_SAVED).text
+
+  const reopened = documentFromJson(jsonFromDocument(document), CURRENT.grsJsonVersion)
+  if (!reopened.ok) throw new Error(`Carried resource fixture was refused: ${JSON.stringify(reopened.faults)}`)
+  expect(reopened.document.scheduleData.passthroughResources).toContainEqual(carried)
+  expect(mspdiFromDocument(reopened.document, LAST_SAVED).text).toBe(beforeSave)
+})
+
+// Spec: IMPS-878
+it('exports an indented resource Baseline containing only Work as an empty element', () => {
+  const resource = '<Resource><UID>8</UID><Name>Planner</Name><Type>1</Type>' +
+    '<Baseline>\n  <Work>PT1H</Work>\n</Baseline></Resource>'
+  const document = imported(fixtureText().replace('</Resources>', `${resource}</Resources>`))
+
+  expect(mspdiFromDocument(document, LAST_SAVED).text).toContain('<Baseline></Baseline>')
+})
+
 // Why: the code before CR-961 (commit 79e18da11) wrote these bytes for the two texts.
 const PRE_CHANGE_EXPORT_SHA256 = {
   pj12: 'b35524921d67af09bc052e3b5c8a2671d801159096b73eee76351635c548015b',

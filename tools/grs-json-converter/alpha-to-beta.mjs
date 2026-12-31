@@ -7,6 +7,7 @@
 import {
   OMITTED_TASK_COLUMNS,
   fieldOmissionOf,
+  isWholeMspdiElementOmitted,
   isWholeTaskPassthroughKeyOmitted,
   scheduleWithMspdiOmissions,
   taskOmissionNoteOf,
@@ -706,6 +707,9 @@ function convertDocument(alpha, betaSchemaVersionUtc, notes) {
   const read = withAlphaFaultsMended(withUidsInRange({ ...checked, schedule: { ...checked.schedule, tasks } }, notes), notes)
   const groups = convertTaskGroups(read.schedule, read.documentSettings, notes)
   const omissions = scheduleWithMspdiOmissions(convertScheduleData(read.schedule, groups, sessionIdOf, notes))
+  for (const { key, taskUid } of omissions.retiredTaskNoteOmissions) {
+    notes.add(taskOmissionNoteOf(`grs.passthrough.${key}`), uidName(taskUid))
+  }
   for (const note of omissions.notes) notes.add(note)
   const scheduleData = omissions.schedule
   const beta = /** @type {Obj} */ ({})
@@ -790,12 +794,9 @@ function withAlphaFaultsMended(alpha, notes) {
   return copy
 }
 
-/**
- * IV-15: no task import origin may be last included in an MSPDI import later than the import count. The alpha
- * GRS opened such counts. An origin later than the count is set to the count; origins with no import counted
- * (count 0 or none) raise the count to 1, the first import, since an origin is made only by an import.
- * @param {Obj} schedule @param {Notes} notes
- */
+// Why: The alpha reader accepted origin counts that the current format rejects.
+/** @param {Obj} schedule @param {Notes} notes */
+/** @purity non-pure */
 function mendImportCounts(schedule, notes) {
   const origins = arrayOf(schedule.taskOrigins).filter(isObject)
   if (origins.length === 0) return
@@ -1357,6 +1358,7 @@ function convertTaskGroup(group, id, parentId, siblingIndex, handed, taskNames, 
  * @param {Obj} schedule @param {Groups} groups @param {(sourceProjectId: unknown) => string} sessionIdOf
  * @param {Notes} notes @returns {Obj}
  */
+/** @purity non-pure */
 function convertScheduleData(schedule, groups, sessionIdOf, notes) {
   const project = schedule.project
   /** @type {Obj} */
@@ -1419,7 +1421,8 @@ function convertScheduleData(schedule, groups, sessionIdOf, notes) {
       const assignment = { uid: row.uid }
       put(assignment, 'taskUid', row.taskUid)
       put(assignment, 'resourceUid', row.resourceUid)
-      put(assignment, 'grs', grsOf(passthroughOf(row, notes, `assignment ${row.uid}`)))
+      put(assignment, 'grs', grsOf(passthroughOf(row, notes, `assignment ${row.uid}`, undefined, [],
+        (name) => isWholeMspdiElementOmitted('Assignment', name, false))))
       assignments.push(assignment)
       writtenAssignments.push({ uid: row.uid })
     } else {
@@ -1440,6 +1443,7 @@ function convertScheduleData(schedule, groups, sessionIdOf, notes) {
 }
 
 /** @param {Obj} project @param {Obj[]} elements @param {Notes} notes */
+/** @purity non-pure */
 function convertProject(project, elements, notes) {
   /** @type {Obj} */
   const out = {}
@@ -1463,7 +1467,8 @@ function convertProject(project, elements, notes) {
   for (const key of ['minutesPerDay', 'minutesPerWeek', 'daysPerMonth']) if (isInteger(project[key])) out[key] = project[key]
   if (isInteger(project.weekStartDay)) out.weekStartDay = project.weekStartDay
   put(out, 'statusDate', dateTime(project.statusDate, 'project.statusDate', 'dateDay', finishTimeOf(project)))
-  put(out, 'grs', grsOf(passthroughOf({ carry: project.carry, carryElements: elements }, notes, 'project', extra)))
+  put(out, 'grs', grsOf(passthroughOf({ carry: project.carry, carryElements: elements }, notes, 'project', extra, [],
+    (name) => isWholeMspdiElementOmitted('Project', name, true))))
   return out
 }
 
@@ -1556,6 +1561,7 @@ function convertException(row, calendarUid, notes) {
 }
 
 /** @param {Obj} row @param {Notes} notes */
+/** @purity non-pure */
 function convertResource(row, notes) {
   /** @type {Obj} */
   const out = { uid: row.uid }
@@ -1572,7 +1578,8 @@ function convertResource(row, notes) {
     if (isUid(row.calendarUid)) out.calendarUid = row.calendarUid
     else notes.add('A resource calendar uid outside 1..2147483647 (MSPDI -1 = none) was dropped', row.uid)
   }
-  put(out, 'grs', grsOf(passthroughOf(row, notes, `resource ${row.uid}`, extra)))
+  put(out, 'grs', grsOf(passthroughOf(row, notes, `resource ${row.uid}`, extra, [],
+    (name) => isWholeMspdiElementOmitted('Resource', name, true))))
   return out
 }
 

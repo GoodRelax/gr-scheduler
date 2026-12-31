@@ -8585,14 +8585,14 @@
    ]
   },
   {
-   "key": "mspdiImportCountWhenLastIncluded",
+   "key": "documentMergeCountWhenLastIncluded",
    "label": {
-    "en": "mspdiImportCountWhenLastIncluded",
-    "ja": "mspdiImportCountWhenLastIncluded"
+    "en": "documentMergeCountWhenLastIncluded",
+    "ja": "documentMergeCountWhenLastIncluded"
    },
    "definition": {
-    "en": "A copy of scheduleData.mspdiImportCount at the last import whose file contained the task. A value below the current count means that the latest import left the task out.",
-    "ja": "このタスクを含むファイルをインポートした最後の時の scheduleData.mspdiImportCount の写し。値が今の回数より小さいとき、最新のインポートはこのタスクを含まなかった。"
+    "en": "A copy of scheduleData.documentMergeCount at the last import whose file contained the task. A value below the current count means that the latest import left the task out.",
+    "ja": "このタスクを含むファイルをインポートした最後の時の scheduleData.documentMergeCount の写し。値が今の回数より小さいとき、最新のインポートはこのタスクを含まなかった。"
    },
    "renames": [
     {
@@ -8601,6 +8601,17 @@
      "reason": {
       "en": "The owner settled this name in the frozen contract (GRS JSON beta or the Agent API names) after the draft was written.",
       "ja": "下書きの後に、持ち主が凍結した契約（GRS JSON の beta、または Agent API の名）でこの名に決めた。"
+     },
+     "basis": [
+      "JDG-3737"
+     ]
+    },
+    {
+     "from": "mspdiImportCountWhenLastIncluded",
+     "version": "2.0.0",
+     "reason": {
+      "en": "BGQA156 names the merge count at which the task was last included, for either file format.",
+      "ja": "BGQA156 で、どちらの形式でも、タスクが最後に含まれた合流の通し番号を表す名に改めた。"
      },
      "basis": [
       "JDG-3737"
@@ -12754,14 +12765,14 @@
    ]
   },
   {
-   "key": "mspdiImportCount",
+   "key": "documentMergeCount",
    "label": {
-    "en": "mspdiImportCount",
-    "ja": "mspdiImportCount"
+    "en": "documentMergeCount",
+    "ja": "documentMergeCount"
    },
    "definition": {
-    "en": "How many times GRS has imported an MSPDI file into this Schedule Document; 0 means never. GRS compares ImportOrigin.mspdiImportCountWhenLastIncluded with this number.",
-    "ja": "GRS がこのスケジュール文書へ MSPDI のファイルをインポートした回数。0 は一度も無いことを表す。GRS は ImportOrigin.mspdiImportCountWhenLastIncluded とこの数を比べる。"
+    "en": "How many times GRS has imported an MSPDI file into this Schedule Document; 0 means never. GRS compares ImportOrigin.documentMergeCountWhenLastIncluded with this number.",
+    "ja": "GRS がこのスケジュール文書へ MSPDI のファイルをインポートした回数。0 は一度も無いことを表す。GRS は ImportOrigin.documentMergeCountWhenLastIncluded とこの数を比べる。"
    },
    "renames": [
     {
@@ -12770,6 +12781,17 @@
      "reason": {
       "en": "The owner settled this name in the frozen contract (GRS JSON beta or the Agent API names) after the draft was written.",
       "ja": "下書きの後に、持ち主が凍結した契約（GRS JSON の beta、または Agent API の名）でこの名に決めた。"
+     },
+     "basis": [
+      "JDG-3627"
+     ]
+    },
+    {
+     "from": "mspdiImportCount",
+     "version": "2.0.0",
+     "reason": {
+      "en": "BGQA156 names the count of file merges for both GRS JSON and MSPDI.",
+      "ja": "BGQA156 で、GRS JSON と MSPDI の両方の合流回数を表す名に改めた。"
      },
      "basis": [
       "JDG-3627"
@@ -34864,14 +34886,14 @@
    ]
   },
   {
-   "key": "reasonMspdiImportCountAhead",
+   "key": "reasonImportOriginCountAhead",
    "label": {
-    "en": "mspdiImportCountAhead",
-    "ja": "mspdiImportCountAhead"
+    "en": "importOriginCountAhead",
+    "ja": "importOriginCountAhead"
    },
    "definition": {
-    "en": "ImportOrigin.mspdiImportCountWhenLastIncluded is greater than scheduleData.mspdiImportCount.",
-    "ja": "ImportOrigin.mspdiImportCountWhenLastIncluded が scheduleData.mspdiImportCount より大きい。"
+    "en": "ImportOrigin.documentMergeCountWhenLastIncluded is greater than scheduleData.documentMergeCount.",
+    "ja": "ImportOrigin.documentMergeCountWhenLastIncluded が scheduleData.documentMergeCount より大きい。"
    },
    "renames": [
     {

@@ -96,8 +96,9 @@ const VERSION_FINGERPRINTS: readonly { readonly version: string; readonly finger
   // 4.1.0 is not released, so the pair holds the last call shapes of the CRs that share it.
   { version: '4.1.0', fingerprint: '80065f6142e08f496d48a82d6b306b44607974105a15ffac8894fc4a7728ed39' },
   // Why: CR-950 adds an optional command value, CR-949 renames members and adds removesMissingReferences, CR-954 adds
-  // a readTasks column, CR-958 adds the refusal reason zeroLengthTask, CR-959 adds saveFolderNotAllowed, and CR-961 removes the document part lastMspdiImport. They share unreleased 4.2.0: a version moves only when main is published (10-versions.md section 1).
-  { version: '4.2.0', fingerprint: 'a2468cd5780bc941c8532e8ffdd39c1ceeb4f721626dc4b2119e98307740ac4f' },
+  // a readTasks column, CR-958 adds the refusal reason zeroLengthTask, CR-959 adds saveFolderNotAllowed, and CR-961 removes the document part lastMspdiImport
+  // and renames mspdiImportCount. They share unreleased 4.2.0: a version moves only when main is published (10-versions.md section 1).
+  { version: '4.2.0', fingerprint: '58bc9e12a52aea3ff4a7afcfa5e9f051a7f763a479ff73ec594824076e75266b' },
 ]
 
 const NEWEST = VERSION_FINGERPRINTS[VERSION_FINGERPRINTS.length - 1]!

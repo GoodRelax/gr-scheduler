@@ -74,7 +74,7 @@ const documentOf = (tasks: readonly Task[], project: Project = projectOf()): Doc
       scheduleDataTimeZone: { utcOffset: '+00:00' },
       sourceFormat: 'grs',
       importedTopTaskOutlineLevel: 1,
-      mspdiImportCount: 0,
+      documentMergeCount: 0,
       highestIssuedUid: 0,
       project,
       // Why: the open path judges every row of table T-220 (FR-023), so the document holds the one calendar IV-7 asks for.

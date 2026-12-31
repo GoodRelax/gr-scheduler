@@ -448,7 +448,7 @@ export type DocumentPartName =
   | 'changeLogEntries'
   | 'sourceFormat'
   | 'importedTopTaskOutlineLevel'
-  | 'mspdiImportCount'
+  | 'documentMergeCount'
   | 'highestIssuedUid'
   | 'calendars'
   | 'passthroughCalendars'

@@ -26,7 +26,7 @@ erDiagram
         オブジェクト scheduleDataTimeZone "GRS"
         列挙 sourceFormat "GRS・3 値"
         整数 importedTopTaskOutlineLevel "Consume・0 以上"
-        整数 mspdiImportCount "GRS・0 以上"
+        整数 documentMergeCount "GRS・0 以上"
         整数 highestIssuedUid "GRS・0〜2147483647"
         Project project "GRS"
         Calendar[] calendars "GRS"
@@ -124,7 +124,7 @@ erDiagram
         文字列 sourceProjectUid "GRS・16 字以下"
         整数 sourceTaskUid "GRS・0〜2147483647"
         文字列 importSessionId "GRS・UUID"
-        整数 mspdiImportCountWhenLastIncluded "GRS・1 以上"
+        整数 documentMergeCountWhenLastIncluded "GRS・1 以上"
     }
     Resource {
         整数 **uid** PK "Own・Uid"
@@ -390,7 +390,7 @@ erDiagram
 | AT-176 | `ScheduleData` | `scheduleDataTimeZone.utcOffset` | UTC との差 | 否 | — | GRS | — | UTC との差（"+09:00" の形。標準時の行だけ） |
 | AT-143 | `ScheduleData` | `sourceFormat` | 列挙（3 値） | 可 | — | GRS | — | 元の形式 |
 | AT-139 | `ScheduleData` | `importedTopTaskOutlineLevel` | 整数（0 以上） | 可 | — | Consume | — | インポートしたファイルのタスクが`OutlineLevel` を数え始める数（`FR-021`。プロジェクトの要約タスクは数えない —— 表 T-265 の `MR-4`）。エクスポートはこの数から書く。**既定は `1`** |
-| AT-21 | `ScheduleData` | `mspdiImportCount` | 整数（0 以上） | 可 | — | GRS | — | インポートごとの通し番号。値は `tbl-settings.md` の `S-71`、進め方と照合は表 T-032 の `MG-13`。**既定は `0`** |
+| AT-21 | `ScheduleData` | `documentMergeCount` | 整数（0 以上） | 可 | — | GRS | — | インポートごとの通し番号。値は `tbl-settings.md` の `S-71`、進め方と照合は表 T-032 の `MG-13`。**既定は `0`** |
 | AT-20 | `ScheduleData` | `highestIssuedUid` | 整数（0〜2147483647） | 可 | — | GRS | — | 発番済みの `uid` の最大値。**複製（`FR-033`）の採番はここに従う**。キーが無い文書を開くとき、`GRS` は 4 つの配列の `uid` の最大をこの値にする（表 T-239 の `TC-2`） |
 | AT-180 | `ScheduleData` | `project` | `Project` | 可 | — | GRS | — | プロジェクト（1 件）。scheduleData.project は、プロジェクト全体の値だけを持つ。MSPDI のリスト（calendars, tasks, resources, assignments）は、MSPDI のように project の中に入らず、scheduleData の中で project と並ぶ |
 | AT-181 | `ScheduleData` | `calendars` | `Calendar[]` | 可 | — | GRS | — | カレンダー。GRS は、project.calendarUid が指すカレンダーのほかのカレンダーを、MSPDI へ書き戻すためだけに持つ |
@@ -492,7 +492,7 @@ erDiagram
 | AT-106 | `ImportOrigin` | `sourceProjectUid` | 文字列（16 字以下） | 可 | — | GRS | — | 元のファイルの Project の UID |
 | AT-107 | `ImportOrigin` | `sourceTaskUid` | 整数（0〜2147483647） | 否 | — | GRS | — | 元のファイルでの、このタスクの UID。GRS がインポートしたタスクに新しい uid を付けることがあるので、この値は uid と違うことがある |
 | AT-109 | `ImportOrigin` | `importSessionId` | 文字列（UUID） | 否 | — | GRS | — | インポートの id（インポートのたびに GRS が作る）。MSPDI ファイルに Project UID が無かったとき、この id が sourceProjectUid の代わりをする |
-| AT-108 | `ImportOrigin` | `mspdiImportCountWhenLastIncluded` | 整数（1 以上） | 否 | — | GRS | — | このタスクを最後に含んでいたインポートが何回目か。このタスクを含むファイルをインポートした最後の時の scheduleData.mspdiImportCount のコピー。値が今の回数より小さいとき、最新のインポートはこのタスクを含まなかった |
+| AT-108 | `ImportOrigin` | `documentMergeCountWhenLastIncluded` | 整数（1 以上） | 否 | — | GRS | — | このタスクを最後に含んでいたインポートが何回目か。このタスクを含むファイルをインポートした最後の時の scheduleData.documentMergeCount のコピー。値が今の回数より小さいとき、最新のインポートはこのタスクを含まなかった |
 | AT-85 | `Resource` | `uid` | 整数（`Uid`） | 否 | PK | Own | `Resource/UID` | 担当の識別子 |
 | AT-86 | `Resource` | `name` | 文字列（512 字以下） | 可 | — | Own | `Resource/Name` | 担当名 |
 | AT-87 | `Resource` | `type` | 整数（列挙 2 値） | 可 | — | Own | `Resource/Type` | 資材か作業か（判別子ではない）。番号に関わらず、どの担当も同じキーを持つ |

@@ -525,7 +525,7 @@
      "documentStamp     Last change, last save and last editor",
      "documentSettings  How GRS shows the schedule on opening",
      "scheduleData      Schedule data",
-     "  +- head values: scheduleDataTimeZone, sourceFormat, importedTopTaskOutlineLevel, mspdiImportCount, highestIssuedUid",
+     "  +- head values: scheduleDataTimeZone, sourceFormat, importedTopTaskOutlineLevel, documentMergeCount, highestIssuedUid",
      "  +- same as MSPDI: project, calendars, tasks, resources, assignments",
      "  +- passthrough lists: passthroughCalendars, passthroughTasks, passthroughResources, passthroughAssignments",
      "  +- GRS only: taskGroups, baselineTasks, highlightBoxes, commentBoxes",
@@ -782,7 +782,7 @@
     },
     {
      "seat": 21,
-     "name": "mspdiImportCount",
+     "name": "documentMergeCount",
      "type": "整数（0 以上）",
      "required": false,
      "key": "",
@@ -2944,17 +2944,17 @@
     },
     {
      "seat": 108,
-     "name": "mspdiImportCountWhenLastIncluded",
+     "name": "documentMergeCountWhenLastIncluded",
      "type": "整数（1 以上）",
      "required": true,
      "key": "",
      "origin": "GRS",
      "exchange": "",
      "meaning": {
-      "ja": "このタスクを最後に含んでいたインポートが何回目か。このタスクを含むファイルをインポートした最後の時の scheduleData.mspdiImportCount のコピー。値が今の回数より小さいとき、最新のインポートはこのタスクを含まなかった"
+      "ja": "このタスクを最後に含んでいたインポートが何回目か。このタスクを含むファイルをインポートした最後の時の scheduleData.documentMergeCount のコピー。値が今の回数より小さいとき、最新のインポートはこのタスクを含まなかった"
      },
      "schemaNote": {
-      "en": "A copy of scheduleData.mspdiImportCount at the last import whose file contained the task. A value below the current count means that the latest import left the task out."
+      "en": "A copy of scheduleData.documentMergeCount at the last import whose file contained the task. A value below the current count means that the latest import left the task out."
      },
      "schema": {
       "type": "integer",

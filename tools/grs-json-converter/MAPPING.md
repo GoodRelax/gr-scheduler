@@ -18,6 +18,11 @@ therefore always ends as GRS JSON 2.0.0, so the English notes and refusals of th
 "GRS JSON 2.0.0" and "the GRS JSON 2.0.0 shape" (BGQA76 question 4, CR-906, CR-943). Their meaning (what is cut, dropped
 or refused) is unchanged.
 
+For 1.x and early beta input, `JCS-3` renames `scheduleData.mspdiImportCount` to `documentMergeCount` and
+`scheduleData.tasks[].grs.importOrigin.mspdiImportCountWhenLastIncluded` to `documentMergeCountWhenLastIncluded`.
+Each rename keeps the value and key position. If both names are present, the converter drops the old key and
+keeps the new key in its existing position with its existing value. The renames produce no conversion note.
+
 Rules that hold for every row (not repeated in the rows):
 
 - R1 `null` is not written: the beta key is omitted (JDG-3309). An empty array or an empty object is not
@@ -274,7 +279,7 @@ Rules that hold for every row (not repeated in the rows):
 | `/$defs/TaskOrigin/taskUid` | (join key to `scheduleData.tasks[].grs.importOrigin`) | See `/schedule/taskOrigins` | JDG-3710 |
 | `/$defs/TaskOrigin/sourceProjectId` | `scheduleData.tasks[].grs.importOrigin.sourceProjectUid` | Copied (string, at most 16) | JDG-3701 |
 | `/$defs/TaskOrigin/sourceUid` | `scheduleData.tasks[].grs.importOrigin.sourceTaskUid` | Copied (0..2147483647) | JDG-3701 |
-| `/$defs/TaskOrigin/lastSeenImportSequence` | `scheduleData.tasks[].grs.importOrigin.mspdiImportCountWhenLastIncluded` | Copied; below 1 (IV-15 allows 0) -> 1, the lowest the beta holds; with `mspdiImportCount` 2 or more it still reads "left out of the latest import" (note). The origin is never dropped for it (REVIEW-1 F8, decided by the apply seat) | JDG-3737 |
+| `/$defs/TaskOrigin/lastSeenImportSequence` | `scheduleData.tasks[].grs.importOrigin.mspdiImportCountWhenLastIncluded` | Copied; below 1 -> 1, the lowest the beta holds; with `mspdiImportCount` 2 or more the task still counts as absent from the latest merge (note). The origin is retained (REVIEW-1 F8, decided by the apply seat) | JDG-3737 |
 | `/$defs/TaskOrigin/importSessionId` | `scheduleData.tasks[].grs.importOrigin.importSessionId` | Lower case; required in the beta: `null` (alpha AT-109 allows it) or a non-UUID -> a UUID derived by R12 from the text `grs-alpha-to-beta importSessionId`, the `sourceProjectId` (or nothing) and the JSON text of the whole alpha document, one per line, so the origins of one source project in one file share one id (note). The origin is never dropped for it (REVIEW-1 F8, decided by the apply seat) | JDG-3710 |
 | `/$defs/CommentBox/id` | `scheduleData.commentBoxes[].id` | Lower case | JDG-3557 |
 | `/$defs/CommentBox/leaderShapeKind` | (none) | Dropped (CR-851 section 3) (note when a box had a value) | CR-851 section 3 |
@@ -360,7 +365,7 @@ beta code side by side, and each has a case in `tests/unit/grs-json-converter/al
 | IV-2 | A dependency on a task the document does not hold (the alpha GRS drew no line) | Dropped (DATA LOSS note with successor and predecessor uids) |
 | IV-2 | An assignment of a task or a resource the document does not hold | Dropped (DATA LOSS note with the assignment, task and resource uids) |
 | IV-2 | A task group derived from a task the document does not hold | The reference is dropped (note) |
-| IV-15 | A task import origin later than the import count, or origins with an import count of 0 | The count becomes at least 1; a later origin is set to the count (note) |
+| IV-15 | A task's last included merge count exceeds the document merge count, or tasks have origins and the document count is 0 | The document count becomes at least 1 and each higher task count is set to the document count (note) |
 | IV-9 | A task with a transparent fill and outline, or a highlight box with no seen fill and no frame (unseen in the alpha GRS) | The theme outline or frame is added (note) |
 | IV-12 | Slopes longer, together, than the plan | Copied in days; the later step JCS-3 cuts the slopes in minutes, the start slope first (note, JCR-33) |
 | IV-19 | A highlight box whose top task group is below its bottom one | The two are swapped, as alpha drew between them (note) |

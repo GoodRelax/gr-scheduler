@@ -174,11 +174,11 @@ const TASK_B_UID = 102
 const GROUP_ONE_ID = uuidOf(1)
 const GROUP_TWO_ID = uuidOf(2)
 
-// Why: IV-15 weighs this against ScheduleData.mspdiImportCount, so the two are equal: the boundary the row admits.
+// Why: IV-15 weighs this against ScheduleData.documentMergeCount, so the two are equal: the boundary the row admits.
 const ORIGIN: ImportOrigin = {
   sourceTaskUid: 7,
   importSessionId: uuidOf(31),
-  mspdiImportCountWhenLastIncluded: MSPDI_IMPORT_COUNT,
+  documentMergeCountWhenLastIncluded: MSPDI_IMPORT_COUNT,
 }
 
 const TASK_A: Task = {
@@ -242,7 +242,7 @@ const SCHEDULE: ScheduleData = {
   scheduleDataTimeZone: { utcOffset: '+00:00' },
   sourceFormat: 'grs',
   importedTopTaskOutlineLevel: 1,
-  mspdiImportCount: MSPDI_IMPORT_COUNT,
+  documentMergeCount: MSPDI_IMPORT_COUNT,
   highestIssuedUid: 400,
   project: PROJECT,
   calendars: [CALENDAR],
@@ -406,7 +406,7 @@ const BREACH: Readonly<Record<string, () => DocumentUnderTest>> = {
   'IV-15': () =>
     withSchedule({
       tasks: [
-        withGrs(TASK_A, { importOrigin: { ...ORIGIN, mspdiImportCountWhenLastIncluded: MSPDI_IMPORT_COUNT + 1 } }),
+        withGrs(TASK_A, { importOrigin: { ...ORIGIN, documentMergeCountWhenLastIncluded: MSPDI_IMPORT_COUNT + 1 } }),
         TASK_B,
       ],
     }),

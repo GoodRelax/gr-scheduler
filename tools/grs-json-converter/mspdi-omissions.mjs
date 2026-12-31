@@ -35,11 +35,17 @@ export const OMITTED_TASK_COLUMNS = Object.freeze(omissionsByEntity.Task
 const retiredTaskKeys = Object.freeze(RETIRED_NOTE_KEYS.filter(({ entity }) => entity === 'Task').map(({ key }) => key))
 const projectCostRule = omissionsByEntity.Project.find(({ rowScope }) => rowScope === 'costFieldOnly')
 
+/** @param {keyof typeof omissionsByEntity} entity @param {string} name @param {boolean} isHeldRow */
+/** @purity pure */
+export function isWholeMspdiElementOmitted(entity, name, isHeldRow) {
+  return omissionsByEntity[entity].some(({ elementPath, rowScope }) =>
+    elementPath === name && (rowScope === 'everyRow' || (rowScope === 'heldRow' && isHeldRow)))
+}
+
 /** @param {string} name */
 /** @purity pure */
 export function isWholeTaskPassthroughKeyOmitted(name) {
-  return retiredTaskKeys.includes(name) || omissionsByEntity.Task.some(({ elementPath, rowScope }) =>
-    elementPath === name && (rowScope === 'everyRow' || rowScope === 'heldRow'))
+  return retiredTaskKeys.includes(name) || isWholeMspdiElementOmitted('Task', name, true)
 }
 
 /** @param {Fields} fields @param {readonly string[]} candidateKeys */
@@ -127,7 +133,7 @@ function passthroughWithOmissions(passthrough, entity, isHeldRow, costFieldIds) 
       kept = withElementOmitted(kept, path, () => undefined)
     }
     if (rowScope === 'costFieldOnly') {
-      kept = withElementOmitted(kept, path, (value, parent) => {
+      kept = withElementOmitted(kept, path, /** @purity pure */ (value, parent) => {
         if (entity === 'Project') return isCostDefinition(parent) ? undefined : value
         const entries = itemsOf(value)
         const retained = entries.filter((entry) => !isFields(entry) || !costFieldIds.has(itemsOf(entry.FieldID)[0]))
@@ -135,9 +141,6 @@ function passthroughWithOmissions(passthrough, entity, isHeldRow, costFieldIds) 
         return retained.length === 0 ? undefined : retained
       })
     }
-  }
-  if (entity === 'Task' && isHeldRow) {
-    for (const key of retiredTaskKeys) kept = withElementOmitted(kept, [key], () => undefined)
   }
   return kept
 }
@@ -177,12 +180,14 @@ function assignmentsExcludedFromAsImportedExport(schedule) {
     if (uid !== undefined) namedCarriedResourceUids.add(uid)
   }
 
-  const parentTaskUids = new Set(itemsOf(schedule.tasks).filter(isFields).map((row) => row.parentTaskUid))
+  const tasks = itemsOf(schedule.tasks).filter(isFields)
+  const taskUids = new Set(tasks.map((row) => row.uid))
+  const parentTaskUids = new Set(tasks.map((row) => row.parentTaskUid))
   const firstAssignmentsByTask = new Map()
   const excluded = new Set()
   for (const row of itemsOf(schedule.assignments).filter(isFields)) {
     const { taskUid, resourceUid } = row
-    if (taskUid === undefined) continue
+    if (taskUid === undefined || !taskUids.has(taskUid)) continue
     if (resourceUids.has(resourceUid)) {
       excluded.add(row)
       continue
@@ -208,6 +213,7 @@ function passthroughOmissionNoteOf(entity, count) {
 export function scheduleWithMspdiOmissions(schedule) {
   const kept = { ...schedule }
   const notes = []
+  const retiredTaskNoteOmissions = []
   if (isFields(schedule.project)) {
     const project = schedule.project
     const passthrough = isFields(project.grs) ? project.grs.passthrough : undefined
@@ -241,17 +247,28 @@ export function scheduleWithMspdiOmissions(schedule) {
         const passthrough = isCarriedList ? row.mspdiElement : isFields(row.grs) ? row.grs.passthrough : undefined
         const isHeldRow = !isCarriedList && (entity !== 'Assignment' || excludedAssignments.has(row))
         const retained = passthroughWithOmissions(passthrough, entity, isHeldRow, costFieldIds)
-        if (retained === passthrough) retainedRows.push(row)
-        else {
-          count += 1
-          if (!isCarriedList) retainedRows.push(rowWithPassthrough(row, retained))
-          else if (retained !== undefined) retainedRows.push({ ...row, mspdiElement: retained })
+        if (isCarriedList && retained === undefined) {
+          retainedRows.push(row)
+          continue
         }
+        if (retained !== passthrough) count += 1
+        if (isCarriedList) {
+          retainedRows.push(retained === passthrough ? row : { ...row, mspdiElement: retained })
+          continue
+        }
+        let keptPassthrough = retained
+        if (entity === 'Task' && isFields(retained)) {
+          const { keptFields, omittedKeys } = fieldOmissionOf(retained, retiredTaskKeys)
+          if (omittedKeys.length > 0) {
+            for (const key of omittedKeys) retiredTaskNoteOmissions.push({ key, taskUid: row.uid })
+            keptPassthrough = Object.keys(keptFields).length === 0 ? undefined : keptFields
+          }
+        }
+        retainedRows.push(rowWithPassthrough(row, keptPassthrough))
       }
-      if (rows.length > 0 && retainedRows.length === 0) delete kept[listKey]
-      else kept[listKey] = retainedRows
+      kept[listKey] = retainedRows
     }
     if (count > 0) notes.push(passthroughOmissionNoteOf(entity, count))
   }
-  return { schedule: kept, notes }
+  return { schedule: kept, notes, retiredTaskNoteOmissions }
 }

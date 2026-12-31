@@ -149,7 +149,7 @@ const documentWith = (task: Task): Document => ({
   documentSettings: settingsOf(),
   scheduleData: {
     scheduleDataTimeZone: { utcOffset: '+00:00' },
-    mspdiImportCount: 0,
+    documentMergeCount: 0,
     highestIssuedUid: 10,
     project: { title: 'DFC-572', revision: 1 },
     tasks: [task],

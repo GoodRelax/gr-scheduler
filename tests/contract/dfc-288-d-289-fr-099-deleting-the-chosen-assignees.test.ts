@@ -166,7 +166,7 @@ function documentWithRoster(): Document {
       scheduleDataTimeZone: structuredClone(scheduleData.scheduleDataTimeZone),
       sourceFormat: scheduleData.sourceFormat,
       importedTopTaskOutlineLevel: scheduleData.importedTopTaskOutlineLevel,
-      mspdiImportCount: scheduleData.mspdiImportCount,
+      documentMergeCount: scheduleData.documentMergeCount,
       highestIssuedUid: 100,
       project,
       calendars: structuredClone(scheduleData.calendars),

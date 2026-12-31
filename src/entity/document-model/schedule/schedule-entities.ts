@@ -20,7 +20,7 @@ export interface ScheduleData {
   /** AT-139 */
   readonly importedTopTaskOutlineLevel?: number
   /** AT-21 */
-  readonly mspdiImportCount?: number
+  readonly documentMergeCount?: number
   /** AT-20 */
   readonly highestIssuedUid?: number
   /** AT-180 */
@@ -292,7 +292,7 @@ export interface ImportOrigin {
   /** AT-109 */
   readonly importSessionId: Uuid
   /** AT-108 */
-  readonly mspdiImportCountWhenLastIncluded: number
+  readonly documentMergeCountWhenLastIncluded: number
 }
 
 /** ET-9 of table T-056. */
@@ -1010,7 +1010,7 @@ export const ENTITY_ROWS: readonly EntityRows[] = [
 export const COLUMN_DEFAULTS: {
   readonly ScheduleData: {
     readonly importedTopTaskOutlineLevel: NonNullable<ScheduleData['importedTopTaskOutlineLevel']>
-    readonly mspdiImportCount: NonNullable<ScheduleData['mspdiImportCount']>
+    readonly documentMergeCount: NonNullable<ScheduleData['documentMergeCount']>
   }
   readonly Project: {
     readonly weekStartDay: NonNullable<Project['weekStartDay']>
@@ -1046,7 +1046,7 @@ export const COLUMN_DEFAULTS: {
     readonly cornerRadiusPx: NonNullable<HighlightBoxStyle['cornerRadiusPx']>
   }
 } = {
-  ScheduleData: { importedTopTaskOutlineLevel: 1, mspdiImportCount: 0 },
+  ScheduleData: { importedTopTaskOutlineLevel: 1, documentMergeCount: 0 },
   Project: { weekStartDay: 1 },
   Calendar: { isBaseCalendar: false },
   WeekDay: { dayWorking: false },

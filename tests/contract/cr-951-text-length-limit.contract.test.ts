@@ -674,7 +674,7 @@ describe('IMPS-2225 an empty text a command carries into a column with a least o
 // Why: an identifier column is no text column (IMPS-2220): one over its limit refuses the document whole, never as a task to drop.
 describe('IMPS-2013 an identifier over its limit refuses the file whole', () => {
   it('Given a task whose importOrigin.sourceProjectUid holds 17 characters, When the file is opened, Then it is refused, not opened without the task', () => {
-    const origin = { sourceProjectUid: text(17, 'p'), sourceTaskUid: 1, importSessionId: '95100000-0000-4000-8000-000000000002', mspdiImportCountWhenLastIncluded: 1 }
+    const origin = { sourceProjectUid: text(17, 'p'), sourceTaskUid: 1, importSessionId: '95100000-0000-4000-8000-000000000002', documentMergeCountWhenLastIncluded: 1 }
     const row = taskRow(UID, { name: 'Design' }) as unknown as { readonly grs: Record<string, unknown> }
     const document = asDocument({ tasks: [{ ...row, grs: { ...row.grs, importOrigin: origin } } as never] })
     const read = documentFromJson(jsonFromDocument(document), BUILT)

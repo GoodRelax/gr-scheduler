@@ -63,6 +63,20 @@ describe('SCN-661 -- a reader who holds only the schema reads the changes in sho
     for (const one of changes) expect(one.summary).toMatch(/^(Added|Removed|Renamed|Replaced) \S.*\.$/)
   })
 
+  // Spec: FR-073, IMPS-1387
+  it('should list the 1.x converter changes under 2.0.0 and the AI Usage Note under 2.1.0', /** @purity non-pure */ () => {
+    const converterSummaries = [
+      'Removed Task.calendarUid.',
+      'Removed scheduleData.lastMspdiImport.',
+      'Renamed scheduleData.mspdiImportCount to documentMergeCount.',
+      'Renamed Task.grs.importOrigin.mspdiImportCountWhenLastIncluded to documentMergeCountWhenLastIncluded.',
+      'Removed Task.grs.passthrough.#StopCountedFrom.',
+      'Removed the passthrough values that GRS never writes back to MSPDI.',
+    ]
+    expect(rows.find((row) => row.grsJsonVersion === '2.0.0')?.description.endsWith(converterSummaries.join(' '))).toBe(true)
+    expect(rows.find((row) => row.grsJsonVersion === '2.1.0')?.description).toBe('Added Task.grs.aiUsageNote.')
+  })
+
   // Spec: FR-024, SCN-661, IMPS-1372, IMPS-1387
   it('no description holds a specification ID, and the address of the converter page stands in one place, the head comment', () => {
     // Why: ISO names a standard, not a row of the specification.

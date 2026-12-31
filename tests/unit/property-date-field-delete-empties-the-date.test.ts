@@ -257,7 +257,7 @@ const scheduleWith = (task: Task): ScheduleData =>
   ({
     scheduleDataTimeZone: { utcOffset: '+00:00' },
     sourceFormat: 'grs',
-    mspdiImportCount: 0,
+    documentMergeCount: 0,
     highestIssuedUid: 100,
     project: { title: 'A', revision: 1 },
     tasks: [task],

@@ -1993,9 +1993,9 @@
      "group": {
       "ja": "表示の切り替え"
      },
-     "name": "`mspdiImportCount`",
+     "name": "`documentMergeCount`",
      "japanese": {
-      "ja": "MSPDI のインポート回数"
+      "ja": "文書の合流回数"
      }
     },
     {

@@ -149,7 +149,7 @@ const TASK: Task = {
 const SCHEDULE: ScheduleData = {
   scheduleDataTimeZone: { utcOffset: '+00:00' },
   highestIssuedUid: 100,
-  mspdiImportCount: 0,
+  documentMergeCount: 0,
   project: { title: 'A', revision: 1 },
   tasks: [TASK],
   taskGroups: [{ id: 'g1', name: 'task group', siblingIndex: 0, style: { color: { type: 'theme' } } }],

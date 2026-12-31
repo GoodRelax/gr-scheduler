@@ -167,7 +167,7 @@ function documentWith(rowId: string, taskGroupLabel: string, tasks: readonly Tas
       scheduleDataTimeZone: template.scheduleData.scheduleDataTimeZone,
       sourceFormat: 'grs',
       importedTopTaskOutlineLevel: template.scheduleData.importedTopTaskOutlineLevel,
-      mspdiImportCount: template.scheduleData.mspdiImportCount,
+      documentMergeCount: template.scheduleData.documentMergeCount,
       highestIssuedUid: 100,
       project: { ...structuredClone(template.scheduleData.project), title: taskGroupLabel },
       calendars: structuredClone(template.scheduleData.calendars),

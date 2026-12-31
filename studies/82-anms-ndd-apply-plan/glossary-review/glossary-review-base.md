@@ -598,7 +598,7 @@
 | K-78 | `isProgressMarkerVisible` | `isProgressStatusMarkVisible`: `isProgressStatusMarkVisible` |
 | K-84 | `isBaselineVisible` | `isBaselineOutlineVisible`: `Baseline` |
 | K-125 | `displayScale` | `displayScaleRatio`: `displayScaleRatio` |
-| K-86 | `mspdiImportCount` | `mspdiImportCount`: `mspdiImportCount` |
+| K-86 | `documentMergeCount` | `documentMergeCount`: `documentMergeCount` |
 | K-141 | `fitSpanStart` | `fitDayRange`: `fitDayRange` |
 | K-141 | `fitSpanFinish` | `fitDayRange`: `fitDayRange` |
 | K-142 | `isFitSpanFixed` | `fitDayRangeType`: `type` |

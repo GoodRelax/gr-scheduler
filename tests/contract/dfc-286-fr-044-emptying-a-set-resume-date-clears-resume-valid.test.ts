@@ -153,7 +153,7 @@ const scheduleWith = (task: Task): ScheduleData =>
   ({
     scheduleDataTimeZone: { utcOffset: '+00:00' },
     highestIssuedUid: 100,
-    mspdiImportCount: 0,
+    documentMergeCount: 0,
     project: {
       title: 'A',
       revision: 1,

@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-vgqR/mCPr9rBaTpNGKII6a6tHyljN126KIZtgTDAGgw='; script-src 'sha256-s4cv8MWoiQUsNg9iqZcyXHwnQ7vKAkx1425PhT+Ke8Q='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-vgqR/mCPr9rBaTpNGKII6a6tHyljN126KIZtgTDAGgw='; script-src 'sha256-FC46Z8DUEkR1ZgF121d+hQFigcNzskO/+XVJp24QcNA='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>GRS JSON Version Converter</title>
 <style>
@@ -865,11 +865,17 @@ const OMITTED_TASK_COLUMNS = Object.freeze(omissionsByEntity.Task
 const retiredTaskKeys = Object.freeze(RETIRED_NOTE_KEYS.filter(({ entity }) => entity === 'Task').map(({ key }) => key))
 const projectCostRule = omissionsByEntity.Project.find(({ rowScope }) => rowScope === 'costFieldOnly')
 
+/** @param {keyof typeof omissionsByEntity} entity @param {string} name @param {boolean} isHeldRow */
+/** @purity pure */
+function isWholeMspdiElementOmitted(entity, name, isHeldRow) {
+  return omissionsByEntity[entity].some(({ elementPath, rowScope }) =>
+    elementPath === name && (rowScope === 'everyRow' || (rowScope === 'heldRow' && isHeldRow)))
+}
+
 /** @param {string} name */
 /** @purity pure */
 function isWholeTaskPassthroughKeyOmitted(name) {
-  return retiredTaskKeys.includes(name) || omissionsByEntity.Task.some(({ elementPath, rowScope }) =>
-    elementPath === name && (rowScope === 'everyRow' || rowScope === 'heldRow'))
+  return retiredTaskKeys.includes(name) || isWholeMspdiElementOmitted('Task', name, true)
 }
 
 /** @param {Fields} fields @param {readonly string[]} candidateKeys */
@@ -957,7 +963,7 @@ function passthroughWithOmissions(passthrough, entity, isHeldRow, costFieldIds) 
       kept = withElementOmitted(kept, path, () => undefined)
     }
     if (rowScope === 'costFieldOnly') {
-      kept = withElementOmitted(kept, path, (value, parent) => {
+      kept = withElementOmitted(kept, path, /** @purity pure */ (value, parent) => {
         if (entity === 'Project') return isCostDefinition(parent) ? undefined : value
         const entries = itemsOf(value)
         const retained = entries.filter((entry) => !isFields(entry) || !costFieldIds.has(itemsOf(entry.FieldID)[0]))
@@ -965,9 +971,6 @@ function passthroughWithOmissions(passthrough, entity, isHeldRow, costFieldIds) 
         return retained.length === 0 ? undefined : retained
       })
     }
-  }
-  if (entity === 'Task' && isHeldRow) {
-    for (const key of retiredTaskKeys) kept = withElementOmitted(kept, [key], () => undefined)
   }
   return kept
 }
@@ -1007,12 +1010,14 @@ function assignmentsExcludedFromAsImportedExport(schedule) {
     if (uid !== undefined) namedCarriedResourceUids.add(uid)
   }
 
-  const parentTaskUids = new Set(itemsOf(schedule.tasks).filter(isFields).map((row) => row.parentTaskUid))
+  const tasks = itemsOf(schedule.tasks).filter(isFields)
+  const taskUids = new Set(tasks.map((row) => row.uid))
+  const parentTaskUids = new Set(tasks.map((row) => row.parentTaskUid))
   const firstAssignmentsByTask = new Map()
   const excluded = new Set()
   for (const row of itemsOf(schedule.assignments).filter(isFields)) {
     const { taskUid, resourceUid } = row
-    if (taskUid === undefined) continue
+    if (taskUid === undefined || !taskUids.has(taskUid)) continue
     if (resourceUids.has(resourceUid)) {
       excluded.add(row)
       continue
@@ -1038,6 +1043,7 @@ function passthroughOmissionNoteOf(entity, count) {
 function scheduleWithMspdiOmissions(schedule) {
   const kept = { ...schedule }
   const notes = []
+  const retiredTaskNoteOmissions = []
   if (isFields(schedule.project)) {
     const project = schedule.project
     const passthrough = isFields(project.grs) ? project.grs.passthrough : undefined
@@ -1071,22 +1077,33 @@ function scheduleWithMspdiOmissions(schedule) {
         const passthrough = isCarriedList ? row.mspdiElement : isFields(row.grs) ? row.grs.passthrough : undefined
         const isHeldRow = !isCarriedList && (entity !== 'Assignment' || excludedAssignments.has(row))
         const retained = passthroughWithOmissions(passthrough, entity, isHeldRow, costFieldIds)
-        if (retained === passthrough) retainedRows.push(row)
-        else {
-          count += 1
-          if (!isCarriedList) retainedRows.push(rowWithPassthrough(row, retained))
-          else if (retained !== undefined) retainedRows.push({ ...row, mspdiElement: retained })
+        if (isCarriedList && retained === undefined) {
+          retainedRows.push(row)
+          continue
         }
+        if (retained !== passthrough) count += 1
+        if (isCarriedList) {
+          retainedRows.push(retained === passthrough ? row : { ...row, mspdiElement: retained })
+          continue
+        }
+        let keptPassthrough = retained
+        if (entity === 'Task' && isFields(retained)) {
+          const { keptFields, omittedKeys } = fieldOmissionOf(retained, retiredTaskKeys)
+          if (omittedKeys.length > 0) {
+            for (const key of omittedKeys) retiredTaskNoteOmissions.push({ key, taskUid: row.uid })
+            keptPassthrough = Object.keys(keptFields).length === 0 ? undefined : keptFields
+          }
+        }
+        retainedRows.push(rowWithPassthrough(row, keptPassthrough))
       }
-      if (rows.length > 0 && retainedRows.length === 0) delete kept[listKey]
-      else kept[listKey] = retainedRows
+      kept[listKey] = retainedRows
     }
     if (count > 0) notes.push(passthroughOmissionNoteOf(entity, count))
   }
-  return { schedule: kept, notes }
+  return { schedule: kept, notes, retiredTaskNoteOmissions }
 }
 
-return { OMITTED_TASK_COLUMNS: OMITTED_TASK_COLUMNS, isWholeTaskPassthroughKeyOmitted: isWholeTaskPassthroughKeyOmitted, fieldOmissionOf: fieldOmissionOf, taskOmissionNoteOf: taskOmissionNoteOf, scheduleWithMspdiOmissions: scheduleWithMspdiOmissions };
+return { OMITTED_TASK_COLUMNS: OMITTED_TASK_COLUMNS, isWholeMspdiElementOmitted: isWholeMspdiElementOmitted, isWholeTaskPassthroughKeyOmitted: isWholeTaskPassthroughKeyOmitted, fieldOmissionOf: fieldOmissionOf, taskOmissionNoteOf: taskOmissionNoteOf, scheduleWithMspdiOmissions: scheduleWithMspdiOmissions };
 })();
 var module_schedule_import_omission = (function () {
 "use strict";
@@ -1121,6 +1138,7 @@ var module_alpha_to_beta = (function () {
 // Pure: no DOM, no I/O, no clock, no randomness. The same input gives the same output.
 var OMITTED_TASK_COLUMNS = module_mspdi_omissions.OMITTED_TASK_COLUMNS;
 var fieldOmissionOf = module_mspdi_omissions.fieldOmissionOf;
+var isWholeMspdiElementOmitted = module_mspdi_omissions.isWholeMspdiElementOmitted;
 var isWholeTaskPassthroughKeyOmitted = module_mspdi_omissions.isWholeTaskPassthroughKeyOmitted;
 var scheduleWithMspdiOmissions = module_mspdi_omissions.scheduleWithMspdiOmissions;
 var taskOmissionNoteOf = module_mspdi_omissions.taskOmissionNoteOf;
@@ -1819,6 +1837,9 @@ function convertDocument(alpha, betaSchemaVersionUtc, notes) {
   const read = withAlphaFaultsMended(withUidsInRange({ ...checked, schedule: { ...checked.schedule, tasks } }, notes), notes)
   const groups = convertTaskGroups(read.schedule, read.documentSettings, notes)
   const omissions = scheduleWithMspdiOmissions(convertScheduleData(read.schedule, groups, sessionIdOf, notes))
+  for (const { key, taskUid } of omissions.retiredTaskNoteOmissions) {
+    notes.add(taskOmissionNoteOf(`grs.passthrough.${key}`), uidName(taskUid))
+  }
   for (const note of omissions.notes) notes.add(note)
   const scheduleData = omissions.schedule
   const beta = /** @type {Obj} */ ({})
@@ -1903,12 +1924,9 @@ function withAlphaFaultsMended(alpha, notes) {
   return copy
 }
 
-/**
- * IV-15: no task import origin may be last included in an MSPDI import later than the import count. The alpha
- * GRS opened such counts. An origin later than the count is set to the count; origins with no import counted
- * (count 0 or none) raise the count to 1, the first import, since an origin is made only by an import.
- * @param {Obj} schedule @param {Notes} notes
- */
+// Why: The alpha reader accepted origin counts that the current format rejects.
+/** @param {Obj} schedule @param {Notes} notes */
+/** @purity non-pure */
 function mendImportCounts(schedule, notes) {
   const origins = arrayOf(schedule.taskOrigins).filter(isObject)
   if (origins.length === 0) return
@@ -2470,6 +2488,7 @@ function convertTaskGroup(group, id, parentId, siblingIndex, handed, taskNames, 
  * @param {Obj} schedule @param {Groups} groups @param {(sourceProjectId: unknown) => string} sessionIdOf
  * @param {Notes} notes @returns {Obj}
  */
+/** @purity non-pure */
 function convertScheduleData(schedule, groups, sessionIdOf, notes) {
   const project = schedule.project
   /** @type {Obj} */
@@ -2532,7 +2551,8 @@ function convertScheduleData(schedule, groups, sessionIdOf, notes) {
       const assignment = { uid: row.uid }
       put(assignment, 'taskUid', row.taskUid)
       put(assignment, 'resourceUid', row.resourceUid)
-      put(assignment, 'grs', grsOf(passthroughOf(row, notes, `assignment ${row.uid}`)))
+      put(assignment, 'grs', grsOf(passthroughOf(row, notes, `assignment ${row.uid}`, undefined, [],
+        (name) => isWholeMspdiElementOmitted('Assignment', name, false))))
       assignments.push(assignment)
       writtenAssignments.push({ uid: row.uid })
     } else {
@@ -2553,6 +2573,7 @@ function convertScheduleData(schedule, groups, sessionIdOf, notes) {
 }
 
 /** @param {Obj} project @param {Obj[]} elements @param {Notes} notes */
+/** @purity non-pure */
 function convertProject(project, elements, notes) {
   /** @type {Obj} */
   const out = {}
@@ -2576,7 +2597,8 @@ function convertProject(project, elements, notes) {
   for (const key of ['minutesPerDay', 'minutesPerWeek', 'daysPerMonth']) if (isInteger(project[key])) out[key] = project[key]
   if (isInteger(project.weekStartDay)) out.weekStartDay = project.weekStartDay
   put(out, 'statusDate', dateTime(project.statusDate, 'project.statusDate', 'dateDay', finishTimeOf(project)))
-  put(out, 'grs', grsOf(passthroughOf({ carry: project.carry, carryElements: elements }, notes, 'project', extra)))
+  put(out, 'grs', grsOf(passthroughOf({ carry: project.carry, carryElements: elements }, notes, 'project', extra, [],
+    (name) => isWholeMspdiElementOmitted('Project', name, true))))
   return out
 }
 
@@ -2669,6 +2691,7 @@ function convertException(row, calendarUid, notes) {
 }
 
 /** @param {Obj} row @param {Notes} notes */
+/** @purity non-pure */
 function convertResource(row, notes) {
   /** @type {Obj} */
   const out = { uid: row.uid }
@@ -2685,7 +2708,8 @@ function convertResource(row, notes) {
     if (isUid(row.calendarUid)) out.calendarUid = row.calendarUid
     else notes.add('A resource calendar uid outside 1..2147483647 (MSPDI -1 = none) was dropped', row.uid)
   }
-  put(out, 'grs', grsOf(passthroughOf(row, notes, `resource ${row.uid}`, extra)))
+  put(out, 'grs', grsOf(passthroughOf(row, notes, `resource ${row.uid}`, extra, [],
+    (name) => isWholeMspdiElementOmitted('Resource', name, true))))
   return out
 }
 
@@ -4227,7 +4251,8 @@ function convertedTask(task, calendar, noted) {
   // Why: table 7 removes the stop or the resume of some tasks, and no time is written in a removed date.
   const isTimeWritten = Object.keys(timed).some((key) => timed[key] !== task[key] && converted[NEW_PROGRESS_KEY_OF[key] ?? key] === timed[key])
   if (isTimeWritten) noted.finishTimeWritten.push(String(task['uid']))
-  return converted
+  return changedAt(converted, ['grs', 'importOrigin'], (origin) =>
+    withFieldRenamed(origin, 'mspdiImportCountWhenLastIncluded', 'documentMergeCountWhenLastIncluded'))
 }
 
 /**
@@ -4285,6 +4310,16 @@ function changedAt(value, path, change) {
   if (step === undefined) return change(value)
   if (!isFields(value) || !Object.hasOwn(value, step)) return value
   return mapped(value, (key, held) => [key, key === step ? changedAt(held, rest, change) : held])
+}
+
+/** @param {unknown} fields @param {string} oldKey @param {string} newKey */
+/** @purity pure */
+function withFieldRenamed(fields, oldKey, newKey) {
+  if (!isFields(fields) || !Object.hasOwn(fields, oldKey)) return fields
+  if (Object.hasOwn(fields, newKey)) {
+    return Object.fromEntries(Object.entries(fields).filter(([key]) => key !== oldKey))
+  }
+  return mapped(fields, (key, value) => [key === oldKey ? newKey : key, value])
 }
 
 const GRAPHEMES = new Intl.Segmenter([], { granularity: 'grapheme' })
@@ -4346,6 +4381,7 @@ function noteOf(what, uids) {
   return [`${what} (${uids.length > 1 ? `${uids.length} times; ` : ''}${where})`]
 }
 
+// Spec: JCR-32
 /**
  * Converts one GRS JSON 1.x document (JCR-32 to JCR-43).
  * @param {unknown} document the parsed JSON of the GRS JSON 1.x file
@@ -4370,8 +4406,9 @@ function convertSemver1ToSemver2(document, grsJsonVersion, textColumns = []) {
   /** @type {Map<string, string[]>} */
   const omissionUidsByNote = new Map()
   const scheduleOmission = scheduleImportOmissionOf(document['scheduleData'])
-  const withoutImportRecord = changedAt(document, ['scheduleData'], () => scheduleOmission.scheduleFields)
-  const tasksConverted = changedAt(withPercentNamesRenamed(withoutImportRecord), ['scheduleData', 'tasks'], (tasks) =>
+  const withScheduleMergeCountRenamed = changedAt(document, ['scheduleData'], () =>
+    withFieldRenamed(scheduleOmission.scheduleFields, 'mspdiImportCount', 'documentMergeCount'))
+  const tasksConverted = changedAt(withPercentNamesRenamed(withScheduleMergeCountRenamed), ['scheduleData', 'tasks'], (tasks) =>
     Array.isArray(tasks) ? tasks.map((task) => (
       isFields(task) ? convertedTask(recordAndDropFormerTaskColumns(task, omissionUidsByNote), calendar(), noted) : task
     )) : tasks)
@@ -4397,17 +4434,21 @@ function convertSemver1ToSemver2(document, grsJsonVersion, textColumns = []) {
   const converted = /** @type {Record<string, unknown>} */ (changedAt(textsWithin, [VERSION_KEY], () => grsJsonVersion))
   const schedule = converted['scheduleData']
   const omissions = isFields(schedule) ? scheduleWithMspdiOmissions(schedule) : undefined
+  for (const { key, taskUid } of omissions?.retiredTaskNoteOmissions ?? []) {
+    const uid = Number.isInteger(taskUid) ? String(taskUid) : 'without an integer uid'
+    addTaskOmissionUid(omissionUidsByNote, `grs.passthrough.${key}`, uid)
+  }
   const doc = omissions === undefined ? converted : { ...converted, scheduleData: omissions.schedule }
   const progressNotes = /** @type {(keyof typeof PROGRESS_NOTES)[]} */ (Object.keys(PROGRESS_NOTES)).flatMap((kind) => noteOf(PROGRESS_NOTES[kind], noted[kind]))
   // Why: a task and its BaselineTask share one uid, which the note names once.
   const finishTimeNotes = noteOf(FINISH_TIME_NOTE, [...new Set(noted.finishTimeWritten)])
-  const columnNotes = [...omissionUidsByNote].flatMap(([note, uids]) => noteOf(note, uids))
+  const taskOmissionNotes = [...omissionUidsByNote].flatMap(([note, uids]) => noteOf(note, uids))
   return {
     ok: true,
     doc,
     notes: [
       ...noteOf(CUT_NOTE, noted.cut), ...textNotes, ...progressNotes, ...finishTimeNotes,
-      ...statusDateNotes, ...columnNotes, ...(omissions?.notes ?? []), ...scheduleOmission.notes,
+      ...statusDateNotes, ...taskOmissionNotes, ...(omissions?.notes ?? []), ...scheduleOmission.notes,
     ],
   }
 }

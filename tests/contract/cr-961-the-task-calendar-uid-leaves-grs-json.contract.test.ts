@@ -197,12 +197,12 @@ it('MG-5 / IMPS-878 merges without a dropped task calendar reference and renumbe
 })
 
 const DESIGN_PLAN = { uid: DESIGN_UID, name: DESIGN_NAME, start: TASK_START, finish: TASK_FINISH } as const
-const RETIRED_PASSTHROUGH = { CalendarUID: String(RESOURCE_CALENDAR_UID), '#StopCountedFrom': 'PT4H0M0S' } as const
+const RETIRED_PASSTHROUGH = { '#StopCountedFrom': 'PT4H0M0S' } as const
 const FUTURE_NOTE = { '#FutureNote': 'keep' } as const
 const OMISSION_NOTE_PREFIX = 'DATA LOSS: The converter dropped Task'
 const TASK_OMISSION_NOTES = [
   `${OMISSION_NOTE_PREFIX}.calendarUid (${DESIGN_UID})`,
-  `${OMISSION_NOTE_PREFIX} MSPDI passthrough values (1 row)`,
+  `${OMISSION_NOTE_PREFIX}.grs.passthrough.#StopCountedFrom (${DESIGN_UID})`,
 ].sort()
 
 /** @purity non-pure */
@@ -216,7 +216,7 @@ function expectConvertedDesign(document: Record<string, unknown>): void {
 }
 
 // Spec: FR-073, JCR-32
-it('SCN-668 drops the retired 1.x task values and reports the column and affected passthrough row', () => {
+it('SCN-668 drops the retired 1.x task values and reports both keys with the task uid', () => {
   const converted = convertSemver1ToSemver2({
     grsJsonVersion: '1.1.0',
     scheduleData: {
@@ -226,7 +226,7 @@ it('SCN-668 drops the retired 1.x task values and reports the column and affecte
         grs: { passthrough: RETIRED_PASSTHROUGH },
       }],
     },
-  }, EMPTY_DOCUMENT.grsJsonVersion)
+  }, '2.0.0')
   if (!converted.ok) throw new Error(converted.message)
   expect(converted.doc).toHaveProperty('scheduleData.tasks', [DESIGN_PLAN])
   expect(converted.notes.filter((note) => note.startsWith(OMISSION_NOTE_PREFIX)).sort()).toEqual(TASK_OMISSION_NOTES)
@@ -237,7 +237,7 @@ it('SCN-669 keeps #FutureNote through 1.x conversion', () => {
   const converted = convertSemver1ToSemver2({
     grsJsonVersion: '1.1.0',
     scheduleData: { tasks: [{ ...DESIGN_PLAN, grs: { passthrough: FUTURE_NOTE } }] },
-  }, EMPTY_DOCUMENT.grsJsonVersion)
+  }, '2.0.0')
   if (!converted.ok) throw new Error(converted.message)
   expectConvertedDesign(converted.doc)
   expect(converted.notes.filter((note) => note.startsWith(OMISSION_NOTE_PREFIX))).toEqual([])

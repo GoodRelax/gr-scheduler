@@ -141,7 +141,7 @@ const task = (uid: number, name: string, start: string, finish: string, actual: 
   grs: {
     style: { taskShape: 'rectangle', fill: { color: THEME, opacityPercent: 100 }, stroke: { color: THEME, opacityPercent: 100, widthPx: 1 } },
     taskGroupId: GROUP,
-    importOrigin: { sourceTaskUid: uid, importSessionId: IMPORT_SESSION, mspdiImportCountWhenLastIncluded: 1 },
+    importOrigin: { sourceTaskUid: uid, importSessionId: IMPORT_SESSION, documentMergeCountWhenLastIncluded: 1 },
     passthrough: { ...TASK_PASSTHROUGH },
   },
 })
@@ -150,7 +150,7 @@ function scheduleOf(tasks: readonly Loose[], extra: Loose = {}): Loose {
   const uids = tasks.map((one) => one['uid'] as number)
   return {
     ...TEMPLATE.scheduleData,
-    mspdiImportCount: 1,
+    documentMergeCount: 1,
     tasks,
     taskGroups: [
       { id: GROUP, name: 'Main', siblingIndex: 0, style: { color: THEME } },

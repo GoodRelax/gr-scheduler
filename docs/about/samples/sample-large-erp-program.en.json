@@ -65,7 +65,7 @@
     },
     "sourceFormat": "mspdi12",
     "importedTopTaskOutlineLevel": 1,
-    "mspdiImportCount": 0,
+    "documentMergeCount": 0,
     "highestIssuedUid": 1960,
     "project": {
       "name": "sample-large-erp-program.xml",

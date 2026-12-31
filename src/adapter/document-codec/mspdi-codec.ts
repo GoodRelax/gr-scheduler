@@ -441,9 +441,10 @@ function carriedRowOf(
   costFields: CostFieldTests | undefined,
 ): CarriedRow[] {
   const kept = costFields === undefined ? element : withoutOmittedElements(element, false, costFields)
-  const mspdiElement = mspdiElementOf(kept, path)
-  if (mspdiElement === undefined && kept === element) return []
-  return [{ ...(precedingUid === undefined ? {} : { precedingUid }), mspdiElement: mspdiElement ?? {} }]
+  // Why: GRS JSON holds no carried row without a child, so a row of dropped values alone stays as it came.
+  const mspdiElement = mspdiElementOf(kept, path) ?? mspdiElementOf(element, path)
+  if (mspdiElement === undefined) return []
+  return [{ ...(precedingUid === undefined ? {} : { precedingUid }), mspdiElement }]
 }
 
 /** @purity pure */
@@ -552,7 +553,7 @@ function scheduleDataFromRoot(
     ...calendarSchedule,
     ...withoutUndefined({
       importedTopTaskOutlineLevel: tasks.outlineBase,
-      mspdiImportCount: current.mspdiImportCount,
+      documentMergeCount: current.documentMergeCount,
     }),
     ...withListKeys('Tasks', tasks.rows, tasks.carried),
     ...withListKeys('Resources', resources.rows, resources.carried),

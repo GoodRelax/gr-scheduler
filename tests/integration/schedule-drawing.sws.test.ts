@@ -191,7 +191,7 @@ const scheduleOf = (
   scheduleDataTimeZone: { utcOffset: '+00:00' },
   sourceFormat: 'grs',
   importedTopTaskOutlineLevel: 1,
-  mspdiImportCount: 0,
+  documentMergeCount: 0,
   highestIssuedUid: 1000,
   project: {
     startDate: '2026-03-01T00:00:00',

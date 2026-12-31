@@ -771,14 +771,14 @@ const INVARIANTS: readonly Invariant[] = [
     kind: 'range',
     /** @purity pure */
     find: ({ schedule }) => {
-      const ceiling = schedule.mspdiImportCount ?? 0
+      const ceiling = schedule.documentMergeCount ?? 0
       return taskBreaches(schedule, /** @purity pure */ (task, index) => {
         const origin = task.grs.importOrigin
-        if (origin !== undefined && origin.mspdiImportCountWhenLastIncluded > ceiling) {
+        if (origin !== undefined && origin.documentMergeCountWhenLastIncluded > ceiling) {
           return {
             at: `/scheduleData/tasks/${index}/grs/importOrigin`,
             what: `Task uid ${task.uid} was last included at import `
-              + `${origin.mspdiImportCountWhenLastIncluded}, past the document's ${ceiling}`,
+              + `${origin.documentMergeCountWhenLastIncluded}, past the document's ${ceiling}`,
           }
         }
         return null

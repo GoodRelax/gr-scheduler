@@ -438,6 +438,73 @@ describe('JCR-29 / JCS-2 an early beta file', () => {
   })
 })
 
+/** @purity non-pure */
+function expectConvertedMergeCounters(versionFields: Readonly<Record<string, string>>): void {
+  const cwd = freshFolder()
+  const task = { uid: 2, start: '2026-12-01T08:00:00', finish: '2026-12-01T17:00:00' }
+  const importSessionId = '96100000-0000-4000-8000-000000000005'
+
+  write(join(cwd, 'legacy.json'), textOf({
+    ...versionFields,
+    scheduleData: {
+      sourceFormat: 'grs',
+      mspdiImportCount: 3,
+      tasks: [{ ...task, grs: { importOrigin: {
+        sourceTaskUid: 2,
+        mspdiImportCountWhenLastIncluded: 2,
+        importSessionId,
+      } } }],
+    },
+  }))
+  write(join(cwd, 'mixed.json'), textOf({
+    ...versionFields,
+    scheduleData: {
+      mspdiImportCount: 5,
+      sourceFormat: 'grs',
+      documentMergeCount: 3,
+      tasks: [{ ...task, grs: { importOrigin: {
+        sourceTaskUid: 2,
+        documentMergeCountWhenLastIncluded: 2,
+        importSessionId,
+        mspdiImportCountWhenLastIncluded: 4,
+      } } }],
+    },
+  }))
+
+  const result = run(['--out', 'out', 'legacy.json', 'mixed.json'], cwd)
+  expect(result.status, result.stderr).toBe(0)
+  const report = parse(result.lines)
+  expect(report.unknown).toEqual([])
+  expect(report.converted.map(({ count, notes }) => ({ count, notes }))).toEqual([
+    { count: 0, notes: [] },
+    { count: 0, notes: [] },
+  ])
+  const expected = textOf({
+    grsJsonVersion: NEWEST,
+    scheduleData: {
+      sourceFormat: 'grs',
+      documentMergeCount: 3,
+      tasks: [{ ...task, grs: { importOrigin: {
+        sourceTaskUid: 2,
+        documentMergeCountWhenLastIncluded: 2,
+        importSessionId,
+      } } }],
+    },
+  })
+  expect(readText(join(cwd, 'out', outName('legacy.json')))).toBe(expected)
+  expect(readText(join(cwd, 'out', outName('mixed.json')))).toBe(expected)
+}
+
+// Spec: FR-073, JCR-32, SCN-688
+it('SCN-688 converts 1.x merge counters in place and keeps existing new values without notes', /** @purity non-pure */ () => {
+  expectConvertedMergeCounters({ grsJsonVersion: '1.1.0' })
+})
+
+// Spec: FR-073, JCR-29, JCR-32, SCN-689
+it('SCN-689 converts early beta merge counters in place and keeps existing new values without notes', /** @purity non-pure */ () => {
+  expectConvertedMergeCounters({ schemaVersionUtc: BETA_VERSION })
+})
+
 describe('JCR-31 / JCR-24 a version the converter only reads is no target', () => {
   it.each(['1.0.0', 'beta', 'alpha'])('JCR-31: --to %s writes nothing and exits 2 with the reason on standard error', (name) => {
     const cwd = freshFolder()

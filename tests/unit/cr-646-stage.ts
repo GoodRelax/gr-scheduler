@@ -182,7 +182,7 @@ export function documentObject(parts: DocumentParts = {}): Record<string, any> {
       scheduleDataTimeZone: template.scheduleData.scheduleDataTimeZone,
       sourceFormat: 'grs',
       importedTopTaskOutlineLevel: template.scheduleData.importedTopTaskOutlineLevel,
-      mspdiImportCount: template.scheduleData.mspdiImportCount,
+      documentMergeCount: template.scheduleData.documentMergeCount,
       highestIssuedUid: 100,
       ...parts.scheduleData,
       project,

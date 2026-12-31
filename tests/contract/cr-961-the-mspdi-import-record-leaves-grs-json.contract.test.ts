@@ -36,14 +36,14 @@ const MSPDI = `<Project xmlns="${MSPDI_NAMESPACE}">
   </Task></Tasks>
 </Project>`
 
-// Spec: FR-021, FR-056, SCN-679
+// Spec: FR-021, FR-056, SCN-686
 it.each([
-  { choice: 'replace', mspdiImportCount: 0 },
-  { choice: 'merge', mspdiImportCount: 1 },
+  { choice: 'replace', documentMergeCount: 0 },
+  { choice: 'merge', documentMergeCount: 1 },
 ] as const)(
-  'SCN-679 leaves no import record after MSPDI $choice',
+  'SCN-686 leaves no import record after MSPDI $choice',
   /** @purity non-pure */
-  ({ choice, mspdiImportCount }) => {
+  ({ choice, documentMergeCount }) => {
     const current = documentFromJson(JSON.stringify(emptyDocument), CURRENT_VERSION)
     if (!current.ok) throw new Error(JSON.stringify(current.faults))
     const incoming = documentFromMspdi(MSPDI, current.document)
@@ -65,13 +65,13 @@ it.each([
     if (!outcome.ok) throw new Error(JSON.stringify(outcome.refusal))
     expect(outcome.document.scheduleData.tasks).toMatchObject([{ name: TASK_NAME }])
     expect(outcome.document.scheduleData).not.toHaveProperty('lastMspdiImport')
-    expect(outcome.report.mspdiImportCount).toBe(mspdiImportCount)
+    expect(outcome.report.documentMergeCount).toBe(documentMergeCount)
     expect(JSON.parse(jsonFromDocument(outcome.document)).scheduleData).not.toHaveProperty('lastMspdiImport')
   },
 )
 
-// Spec: FR-073, JCR-32, SCN-680
-it('SCN-680 converts a 1.x document, reports one omission, and passes GRS JSON validation', /** @purity non-pure */ () => {
+// Spec: FR-073, JCR-32, SCN-687
+it('SCN-687 converts a 1.x document, reports one omission, and passes GRS JSON validation', /** @purity non-pure */ () => {
   const converted = convertSemver1ToSemver2({
     ...emptyDocument,
     grsJsonVersion: SEMVER_ONE_VERSION,

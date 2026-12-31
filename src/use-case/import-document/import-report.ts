@@ -19,14 +19,14 @@ export function isFitToScreenRequired(document: Document): boolean {
 
 // Spec: MG-7
 /** @purity pure */
-export function emptyReport(choice: OpenChoice, mspdiImportCount: number): ImportReport {
+export function emptyReport(choice: OpenChoice, documentMergeCount: number): ImportReport {
   return {
     choice,
     undo: 'oneStep',
     isHistoryDiscarded: false,
     isFitToScreenRequired: false,
     source: 'notJudged',
-    mspdiImportCount,
+    documentMergeCount,
     candidates: [],
     overwrittenTaskUids: [],
     addedTaskUids: [],
@@ -45,7 +45,7 @@ export function emptyReport(choice: OpenChoice, mspdiImportCount: number): Impor
 export function mergeReportOf(
   judged: Pick<ImportReport, 'source' | 'candidates' | 'keptProfileRows'>,
   document: Document,
-  mspdiImportCount: number,
+  documentMergeCount: number,
   uids: {
     readonly overwritten: readonly number[]
     readonly added: readonly number[]
@@ -56,7 +56,7 @@ export function mergeReportOf(
   dropped: ImportReport['droppedReferences'],
 ): ImportReport {
   return {
-    ...emptyReport('merge', mspdiImportCount),
+    ...emptyReport('merge', documentMergeCount),
     undo: 'oneStep',
     isFitToScreenRequired: isFitToScreenRequired(document),
     source: judged.source,

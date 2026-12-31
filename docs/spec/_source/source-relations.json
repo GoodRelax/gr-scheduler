@@ -277,10 +277,10 @@
    "to": "docs/spec/_source/erd.json",
    "family": "entity names",
    "fields": {
-    "entity": 13
+    "entity": 17
    },
    "prefixes": [],
-   "count": 13
+   "count": 17
   },
   {
    "from": "docs/spec/_source/mspdi-custom-fields.json",
@@ -1471,6 +1471,13 @@
   {
    "from": "docs/spec/_source/grs-json-changes.json",
    "field": "column",
+   "token": "ImportOrigin.mspdiImportCountWhenLastIncluded",
+   "status": "unresolved",
+   "count": 1
+  },
+  {
+   "from": "docs/spec/_source/grs-json-changes.json",
+   "field": "column",
    "token": "Project.xmlns",
    "status": "unresolved",
    "count": 1
@@ -1479,6 +1486,20 @@
    "from": "docs/spec/_source/grs-json-changes.json",
    "field": "column",
    "token": "ScheduleData.lastMspdiImport",
+   "status": "unresolved",
+   "count": 1
+  },
+  {
+   "from": "docs/spec/_source/grs-json-changes.json",
+   "field": "column",
+   "token": "ScheduleData.mspdiImportCount",
+   "status": "unresolved",
+   "count": 1
+  },
+  {
+   "from": "docs/spec/_source/grs-json-changes.json",
+   "field": "column",
+   "token": "ScheduleData.passthrough",
    "status": "unresolved",
    "count": 1
   },
@@ -1495,6 +1516,13 @@
    "token": "ScheduleDocument.schemaVersionUtc",
    "status": "unresolved",
    "count": 2
+  },
+  {
+   "from": "docs/spec/_source/grs-json-changes.json",
+   "field": "column",
+   "token": "Task.StopCountedFrom",
+   "status": "unresolved",
+   "count": 1
   },
   {
    "from": "docs/spec/_source/grs-json-changes.json",

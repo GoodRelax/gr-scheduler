@@ -646,7 +646,8 @@ function convertedTask(task, calendar, noted) {
   // Why: table 7 removes the stop or the resume of some tasks, and no time is written in a removed date.
   const isTimeWritten = Object.keys(timed).some((key) => timed[key] !== task[key] && converted[NEW_PROGRESS_KEY_OF[key] ?? key] === timed[key])
   if (isTimeWritten) noted.finishTimeWritten.push(String(task['uid']))
-  return converted
+  return changedAt(converted, ['grs', 'importOrigin'], (origin) =>
+    withFieldRenamed(origin, 'mspdiImportCountWhenLastIncluded', 'documentMergeCountWhenLastIncluded'))
 }
 
 /**
@@ -704,6 +705,16 @@ function changedAt(value, path, change) {
   if (step === undefined) return change(value)
   if (!isFields(value) || !Object.hasOwn(value, step)) return value
   return mapped(value, (key, held) => [key, key === step ? changedAt(held, rest, change) : held])
+}
+
+/** @param {unknown} fields @param {string} oldKey @param {string} newKey */
+/** @purity pure */
+function withFieldRenamed(fields, oldKey, newKey) {
+  if (!isFields(fields) || !Object.hasOwn(fields, oldKey)) return fields
+  if (Object.hasOwn(fields, newKey)) {
+    return Object.fromEntries(Object.entries(fields).filter(([key]) => key !== oldKey))
+  }
+  return mapped(fields, (key, value) => [key === oldKey ? newKey : key, value])
 }
 
 const GRAPHEMES = new Intl.Segmenter([], { granularity: 'grapheme' })
@@ -765,6 +776,7 @@ function noteOf(what, uids) {
   return [`${what} (${uids.length > 1 ? `${uids.length} times; ` : ''}${where})`]
 }
 
+// Spec: JCR-32
 /**
  * Converts one GRS JSON 1.x document (JCR-32 to JCR-43).
  * @param {unknown} document the parsed JSON of the GRS JSON 1.x file
@@ -789,8 +801,9 @@ export function convertSemver1ToSemver2(document, grsJsonVersion, textColumns = 
   /** @type {Map<string, string[]>} */
   const omissionUidsByNote = new Map()
   const scheduleOmission = scheduleImportOmissionOf(document['scheduleData'])
-  const withoutImportRecord = changedAt(document, ['scheduleData'], () => scheduleOmission.scheduleFields)
-  const tasksConverted = changedAt(withPercentNamesRenamed(withoutImportRecord), ['scheduleData', 'tasks'], (tasks) =>
+  const withScheduleMergeCountRenamed = changedAt(document, ['scheduleData'], () =>
+    withFieldRenamed(scheduleOmission.scheduleFields, 'mspdiImportCount', 'documentMergeCount'))
+  const tasksConverted = changedAt(withPercentNamesRenamed(withScheduleMergeCountRenamed), ['scheduleData', 'tasks'], (tasks) =>
     Array.isArray(tasks) ? tasks.map((task) => (
       isFields(task) ? convertedTask(recordAndDropFormerTaskColumns(task, omissionUidsByNote), calendar(), noted) : task
     )) : tasks)
@@ -816,17 +829,21 @@ export function convertSemver1ToSemver2(document, grsJsonVersion, textColumns = 
   const converted = /** @type {Record<string, unknown>} */ (changedAt(textsWithin, [VERSION_KEY], () => grsJsonVersion))
   const schedule = converted['scheduleData']
   const omissions = isFields(schedule) ? scheduleWithMspdiOmissions(schedule) : undefined
+  for (const { key, taskUid } of omissions?.retiredTaskNoteOmissions ?? []) {
+    const uid = Number.isInteger(taskUid) ? String(taskUid) : 'without an integer uid'
+    addTaskOmissionUid(omissionUidsByNote, `grs.passthrough.${key}`, uid)
+  }
   const doc = omissions === undefined ? converted : { ...converted, scheduleData: omissions.schedule }
   const progressNotes = /** @type {(keyof typeof PROGRESS_NOTES)[]} */ (Object.keys(PROGRESS_NOTES)).flatMap((kind) => noteOf(PROGRESS_NOTES[kind], noted[kind]))
   // Why: a task and its BaselineTask share one uid, which the note names once.
   const finishTimeNotes = noteOf(FINISH_TIME_NOTE, [...new Set(noted.finishTimeWritten)])
-  const columnNotes = [...omissionUidsByNote].flatMap(([note, uids]) => noteOf(note, uids))
+  const taskOmissionNotes = [...omissionUidsByNote].flatMap(([note, uids]) => noteOf(note, uids))
   return {
     ok: true,
     doc,
     notes: [
       ...noteOf(CUT_NOTE, noted.cut), ...textNotes, ...progressNotes, ...finishTimeNotes,
-      ...statusDateNotes, ...columnNotes, ...(omissions?.notes ?? []), ...scheduleOmission.notes,
+      ...statusDateNotes, ...taskOmissionNotes, ...(omissions?.notes ?? []), ...scheduleOmission.notes,
     ],
   }
 }
