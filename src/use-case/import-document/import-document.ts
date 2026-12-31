@@ -498,6 +498,16 @@ function previousVersionOf(incoming: MergeLists, index: CurrentIndex, imports: r
   return scoreOf(index.taskByUid) > most ? undefined : best
 }
 
+// Spec: MG-3
+// Why: an import holding another name under a number of the file came from another file, so an equal task in it is not the one that returned.
+/** @purity pure */
+function isWithoutOtherName(incoming: MergeLists, held: TasksBySourceUid): boolean {
+  return incoming.tasks.every(/** @purity pure */ (task) => {
+    const one = held.get(task.uid)
+    return one === undefined || heldValue(one.name) === heldValue(task.name)
+  })
+}
+
 // Spec: MG-3, IMPS-903
 // Why: a file without a Project UID is matched to the tasks of its previous version; a task that version lacks is
 // new, and pairing it by uid alone would let "same" overwrite an unrelated task.
@@ -505,8 +515,9 @@ function previousVersionOf(incoming: MergeLists, index: CurrentIndex, imports: r
 function plansByPreviousVersion(incoming: MergeLists, index: CurrentIndex, imports: readonly TasksBySourceUid[]): Map<number, IncomingPlan> | null {
   const previous = previousVersionOf(incoming, index, imports)
   if (previous === undefined) return null
+  const mayHoldReturned = imports.filter((one) => isWithoutOtherName(incoming, one))
   return new Map(incoming.tasks.map(/** @purity pure */ (task) => {
-    const held = previous.get(task.uid) ?? imports.find((one) => isSameNumberAndName(task, one))?.get(task.uid)
+    const held = previous.get(task.uid) ?? mayHoldReturned.find((one) => isSameNumberAndName(task, one))?.get(task.uid)
     return [task.uid, held === undefined ? { kind: 'fresh' } : { kind: 'candidate', currentTaskUid: held.uid }]
   }))
 }

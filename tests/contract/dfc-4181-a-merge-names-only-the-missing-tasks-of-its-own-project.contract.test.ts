@@ -133,6 +133,14 @@ describe.each(['mspdi', 'grsJson'] as const)('MG-11 -- a merge of %s names only 
     expect(missingNamesAfterEach([master, file, without(file, 2)], format, answers), 'a task of the last import answered as different').toEqual([[], [], []])
   })
 
+  it('Given the tasks of a file were added as different, When it comes again with every name changed, Then no older copy of a task that came is named (SCN-681, MG-11)', () => {
+    const master: GivenFile = { projectUid: 'MASTER-M', tasks: { 1: 'M one', 2: 'M two' } }
+    const file: GivenFile = { projectUid: null, tasks: { 1: 'E one', 2: 'E two', 3: 'E three' } }
+    const renamed: GivenFile = { projectUid: null, tasks: { 1: 'F one', 2: 'F two', 3: 'F three' } }
+    const lastSame: MergeMapping = { kind: 'eachCandidate', decisions: [{ incomingTaskUid: 3, mapping: 'same' }], rest: 'different' }
+    expect(missingNamesAfterEach([master, file, renamed], format, [ALL_SAME, ALL_DIFFERENT, lastSame])).toEqual([[], [], []])
+  })
+
   it('Given two files without a Project UID were merged, When the first comes again with a new task on a number of the second, Then only the task missing from the first is named', () => {
     const first = unidentified(MASTER_A)
     const second: GivenFile = { projectUid: null, tasks: { 4: 'D design', 5: 'D build' } }

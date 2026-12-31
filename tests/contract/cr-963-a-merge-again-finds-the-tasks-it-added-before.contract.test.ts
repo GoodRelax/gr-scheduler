@@ -152,6 +152,16 @@ describe.each(FORMATS)('DFC-4183 -- a %s file without a Project UID that comes a
     }
   })
 
+  it('SCN-689 Given two unrelated files were added, When one comes again with a new task whose number and name the other holds, Then the new task is added and the other keeps its task @UC-014.OK', () => {
+    const first: GivenFile = { tasks: { 1: { name: 'Site' }, 2: { name: 'Design' }, 3: { name: 'Test' } } }
+    const second: GivenFile = { tasks: { 1: { name: 'Ware' }, 2: { name: 'Shelf' } } }
+    const both = mergedInTurn(START, [[first, ALL_DIFFERENT], [second, ALL_DIFFERENT]], format)
+    const longer = withTasks(second, { 3: { name: 'Test', finish: LATER } })
+    expect(pairsAskedOf(both, longer, format)).toEqual([['Ware', 'Ware'], ['Shelf', 'Shelf']])
+    const { document } = accepted(merge(both, longer, format, ALL_SAME))
+    expect(finishesOf(document, 'Test')).toEqual(['2027-01-08T17:00:00', LATER])
+  })
+
   it('meets the task a shorter file had left behind when that task returns', () => {
     const shorter = mergedInTurn(added, [[without(SITE, 4), ALL_SAME]], format)
     const { document } = accepted(merge(shorter, SITE, format, ALL_SAME))
