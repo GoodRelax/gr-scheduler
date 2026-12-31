@@ -129,15 +129,16 @@ function askingPressedOn(on: ScreenPart | null, session: ScreenSession): Pressed
   return surfaceName !== null && on.part === names[surfaceName] ? { kind: 'surface', surfaceName, questionOver: question } : null
 }
 
-// Spec: IN-1, OP-3, OP-4, OP-24
-// Why: a file read can replace the surface or question under a held press (DFC-4164), or raise a question over it (DFC-4165); a question is told by reference, as a second QN-5 is another.
+// Spec: IN-1, NT-7, WB-10, OP-3, OP-4, OP-24
+// Why: a file read can replace the surface or question under a held press (DFC-4164); a surface under a question takes no press but its title bar (DFC-4165); a question is told by reference, as a second QN-5 is another.
 /** @purity pure */
-export function isPressedAskingGone(press: PointerPress | null, session: ScreenSession): boolean {
+export function isPressedAskingUnanswerable(press: PointerPress | null, session: ScreenSession): boolean {
   const asking = press?.askingAtPress
   if (asking === undefined) return false
   const question = questionIn(session)
   if (asking.kind === 'question') return question !== asking.question
-  return openSurfaceNameIn(session) !== asking.surfaceName || (question !== null && question !== asking.questionOver)
+  const isPressedUnderQuestion = asking.questionOver !== null && press?.on?.windowGrab === undefined
+  return openSurfaceNameIn(session) !== asking.surfaceName || isPressedUnderQuestion || (question !== null && question !== asking.questionOver)
 }
 
 /** @purity semi-pure-mutable */

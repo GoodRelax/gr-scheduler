@@ -43,7 +43,7 @@ import { answerWatermarkUnlock } from './watermark-unlock'
 import { answerRelayConnection } from './agent-api-relay-link'
 import { TABLE_WINDOW_OF_SURFACE } from './tool-windows-hold'
 import { actionWithJumpViews, jumpToSearchHit, searchJumpOnRelease } from './search-hit-jump'
-import { POINTER_RELEASED, PRESS_INTERRUPTED, collectPress, isPressedAskingGone, pressedOnOf } from './pointer-press-hold'
+import { POINTER_RELEASED, PRESS_INTERRUPTED, collectPress, isPressedAskingUnanswerable, pressedOnOf } from './pointer-press-hold'
 import { answersAtPointerOf, isSameGrab, isSameScreenPart, noteHintTarget } from './under-pointer-hold'
 import { showDiagnosisRow } from './delay-diagnosis-hold'
 import {
@@ -436,11 +436,11 @@ function spendPointerArrival(parts: FrameLoopParts, input: HumanInput, frame: Fr
 }
 
 /** @purity non-pure */
-function spendReleaseOfGoneAsking(parts: FrameLoopParts, input: HumanInput, frame: FrameValues): boolean {
-  if (input.kind !== 'pointer' || input.phase !== 'up' || !isPressedAskingGone(parts.pointerPress.pressed(), parts.readSession())) return false
+function spendReleaseOfUnanswerableAsking(parts: FrameLoopParts, input: HumanInput, frame: FrameValues): boolean {
+  if (input.kind !== 'pointer' || input.phase !== 'up' || !isPressedAskingUnanswerable(parts.pointerPress.pressed(), parts.readSession())) return false
   endPointerPress(parts, true, frame)
   parts.ask()
-  recordLine(parts, parts.interactionRecorder, 'done', 'spent=releaseOfGoneAsking frame=yes')
+  recordLine(parts, parts.interactionRecorder, 'done', 'spent=releaseOfUnanswerableAsking frame=yes')
   return true
 }
 
@@ -637,7 +637,7 @@ export function receiveInput(parts: FrameLoopParts, input: HumanInput): void {
   if (leaveWheelToHost(parts, input) || spendParentTaskChoice(parts, input, frame)) return
   const partBefore = parts.underPointer.part()
   const grabBefore = parts.underPointer.grab()
-  if (spendPointerArrival(parts, input, frame) || spendReleaseOfGoneAsking(parts, input, frame) || spendConfirmationKey(parts, input, frame)) return
+  if (spendPointerArrival(parts, input, frame) || spendReleaseOfUnanswerableAsking(parts, input, frame) || spendConfirmationKey(parts, input, frame)) return
   const sessionBefore = parts.readSession()
   const translation = sendInputEvents(parts, input, frame, isNotificationStandingOnArrival)
   const diagnosisRow = followPressDrop(parts, input, frame, translation)

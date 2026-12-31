@@ -32,6 +32,7 @@ const OP_3 = '`GRS` は、置き換え、合流、重ねの 3 つから取り込
 const OP_4 = '作成者が現在の文書を置き換えるとき、`GRS` は、文書を捨てる前に未保存の編集について確認すること。'
 const OP_24 = '作成者がキャンセルを押したとき、`GRS` は、現在の文書を変えずに開く経路を終えること。'
 
+const keyNamed = (key: string): Parameters<ShellStage['key']>[0] => ({ ...keyOfRow('SK-25'), key })
 const ruleOf = (id: string): string => unbroken(specTable('T-024a').rows.find((one) => one.id === id)?.cells.join(' ') ?? '')
 const surfaceNow = (built: ShellStage): string | null => built.last().openModal?.surface ?? null
 const questionNow = (built: ShellStage): string | null => built.last().confirmation?.question ?? null
@@ -202,6 +203,61 @@ describe('DFC-4165 a press held on a surface does nothing once a question stands
     expect(surfaceNow(built)).toBe(EXPORT_CHOOSER())
     const destination = built.file('out.json', new Uint8Array())
     built.browser.toSave.push(destination)
+    await built.press(EXPORT_CHOOSER(), null, { format: 'IO-2' })
+    await settle()
+    expect(built.browser.saveQuestions()).toBe(1)
+    expect(surfaceNow(built)).toBeNull()
+  })
+})
+
+// Spec: NT-7, IN-1, IN-4, WB-10
+describe('DFC-4165 while a question stands, a press on the surface under it does nothing', () => {
+  async function questionOverSaveAs(): Promise<ShellStage> {
+    const built = await shellStage()
+    const land = await beginReopeningOverEdits(built)
+    await raiseExportChooser(built)
+    await land()
+    expect([questionNow(built), surfaceNow(built)], 'premise: QN-5 stands over the Save As Dialog').toEqual(['QN-5', EXPORT_CHOOSER()])
+    return built
+  }
+
+  const PRESSES = [
+    { named: 'a format', entry: null, extra: { format: 'IO-2' } },
+    { named: 'the close entry', entry: 'IC-52', extra: {} },
+  ]
+
+  it.each(PRESSES)('Given QN-5 stands over the Save As Dialog, When $named is pressed and let go, Then both stand and nothing is written', async ({ entry, extra }) => {
+    const built = await questionOverSaveAs()
+    await built.press(EXPORT_CHOOSER(), entry, extra)
+    expect([questionNow(built), surfaceNow(built)]).toEqual(['QN-5', EXPORT_CHOOSER()])
+    expect(built.browser.saveQuestions()).toBe(0)
+    expect(built.loop.hasUnsavedEdits()).toBe(true)
+  })
+
+  it('Given a format was pressed while QN-5 stood, When QN-5 is answered by a key before the release, Then the release does nothing', async () => {
+    const built = await questionOverSaveAs()
+    const letGo = await built.hold(EXPORT_CHOOSER(), null, { format: 'IO-2' })
+    await built.key(keyNamed('N'))
+    await letGo()
+    expect([questionNow(built), surfaceNow(built)]).toEqual([null, EXPORT_CHOOSER()])
+    expect(built.browser.saveQuestions()).toBe(0)
+  })
+
+  const ANSWERS = [
+    { named: 'Yes', isDropped: true, give: (built: ShellStage) => built.answer('proceed') },
+    { named: 'No', isDropped: false, give: (built: ShellStage) => built.answer('cancel') },
+    { named: 'the y key', isDropped: true, give: (built: ShellStage) => built.key(keyNamed('Y')) },
+    { named: 'the n key', isDropped: false, give: (built: ShellStage) => built.key(keyNamed('N')) },
+    { named: 'the Esc key', isDropped: false, give: (built: ShellStage) => built.key(keyNamed('Esc')) },
+  ]
+
+  it.each(ANSWERS)('Given a press under QN-5 did nothing, When QN-5 is answered by $named, Then it is answered and the Save As Dialog writes the file', async ({ isDropped, give }) => {
+    const built = await questionOverSaveAs()
+    await built.press(EXPORT_CHOOSER(), null, { format: 'IO-2' })
+    await give(built)
+    expect([questionNow(built), surfaceNow(built)]).toEqual([null, EXPORT_CHOOSER()])
+    expect(built.loop.hasUnsavedEdits()).toBe(!isDropped)
+    built.browser.toSave.push(built.file('out.json', new Uint8Array()))
     await built.press(EXPORT_CHOOSER(), null, { format: 'IO-2' })
     await settle()
     expect(built.browser.saveQuestions()).toBe(1)

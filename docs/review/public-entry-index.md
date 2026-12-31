@@ -2081,7 +2081,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `collectPress` | file only | function | `src/framework/single-html-shell/pointer-press-hold.ts#collectPress` | -- | function collectPress( parts: Pick<FrameLoopParts, 'readSession'> & Partial<Pick<FrameLoopParts, 'pointerPress'>>, at: PointerInput, frame: FrameValues, on: ... |
 | `heldWholeOf` | file only | function | `src/framework/single-html-shell/pointer-press-hold.ts#heldWholeOf` | -- | function heldWholeOf(press: PointerPress \| null): HeldWholes \| null |
 | `HeldWholes` | file only | interface | `src/framework/single-html-shell/pointer-press-hold.ts#HeldWholes` | -- | interface HeldWholes |
-| `isPressedAskingGone` | file only | function | `src/framework/single-html-shell/pointer-press-hold.ts#isPressedAskingGone` | -- | function isPressedAskingGone(press: PointerPress \| null, session: ScreenSession): boolean |
+| `isPressedAskingUnanswerable` | file only | function | `src/framework/single-html-shell/pointer-press-hold.ts#isPressedAskingUnanswerable` | -- | function isPressedAskingUnanswerable(press: PointerPress \| null, session: ScreenSession): boolean |
 | `POINTER_RELEASED` | file only | const | `src/framework/single-html-shell/pointer-press-hold.ts#POINTER_RELEASED` | -- | const POINTER_RELEASED: SessionEvent = { type: 'pointerReleased' } |
 | `PointerPressHold` | file only | type | `src/framework/single-html-shell/pointer-press-hold.ts#PointerPressHold` | -- | type PointerPressHold = ReturnType<typeof pointerPressHoldOf> |
 | `pointerPressHoldOf` | file only | function | `src/framework/single-html-shell/pointer-press-hold.ts#pointerPressHoldOf` | -- | function pointerPressHoldOf() |
