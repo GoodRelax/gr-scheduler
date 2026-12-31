@@ -3487,7 +3487,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `localIsoTimeOf` | entry | function | `src/framework/mcp-relay-server/mcp-relay-server.ts#localIsoTimeOf` | -- | function localIsoTimeOf(time: Date): string |
 | `McpRelay` | entry | interface | `src/framework/mcp-relay-server/mcp-relay-server.ts#McpRelay` | -- | interface McpRelay |
 | `McpRelayOptions` | entry | interface | `src/framework/mcp-relay-server/mcp-relay-server.ts#McpRelayOptions` | -- | interface McpRelayOptions extends DefaultBrowserOptions |
-| `saveNameProblemOf` | entry | function | `src/framework/mcp-relay-server/mcp-relay-server.ts#saveNameProblemOf` | -- | function saveNameProblemOf(fileName: unknown, extension: string): string \| null |
+| `saveNameProblemOf` | entry | function | `src/framework/mcp-relay-server/mcp-relay-server.ts#saveNameProblemOf` | -- | function saveNameProblemOf(fileName: unknown, extension: string, rules: SaveNameRules = {}): string \| null |
 | `startMcpRelay` | entry | function | `src/framework/mcp-relay-server/mcp-relay-server.ts#startMcpRelay` | PI-41 | `non-pure`。 |
 | `BrowserTool` | file only | interface | `src/framework/mcp-relay-server/default-browser.ts#BrowserTool` | -- | interface BrowserTool |
 | `browserToolOf` | file only | function | `src/framework/mcp-relay-server/default-browser.ts#browserToolOf` | -- | function browserToolOf(platform: NodeJS.Platform, pageUrl: string, systemRoot: string \| undefined): BrowserTool \| null |

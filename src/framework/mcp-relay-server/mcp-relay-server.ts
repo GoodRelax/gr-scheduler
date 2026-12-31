@@ -489,7 +489,14 @@ async function pageResultOf(state: RelayState, call: RelayedCall, canceled: Prom
 
 // Why: Windows opens these as devices whatever extension follows; `:` would open an alternate data stream.
 const DEVICE_NAME = /^(con|prn|aux|nul|com[0-9¹²³]|lpt[0-9¹²³]|conin\$|conout\$)$/i
-const FORBIDDEN_CHARACTERS = /[<>:"|?*\u0000-\u001f]/
+const FORBIDDEN_CHARACTERS = /[<>:"|?*\u0000-\u001f\u007f-\u009f]/
+// Why: these characters turn the order of the letters, so the person would read another name.
+const DIRECTION_CHARACTERS = /[\u061c\u200e\u200f\u2028-\u202e\u2066-\u2069]/
+// Why: Windows reads a slash as a backslash, so any two leading separators start a network path.
+const FULL_PATH_START = /^(?:[a-z]:[\\/]|[\\/]{2}|\/)/i
+const NETWORK_START_LENGTH = 2
+// Why: a network path names a computer, a shared folder and a file.
+const FEWEST_NETWORK_PARTS = 3
 const PATH_SEPARATORS = /[\\/]/
 const LONGEST_NAME_PART = 255
 const BACKUP_MARK = '-auto-bak'
@@ -506,17 +513,40 @@ function namePartProblemOf(part: string): string | null {
   return null
 }
 
-// Spec: AG-12
+// Trap: Node.js reads a path with a drive letter on macOS and Linux as a relative name and would make a file with that whole name.
 /** @purity pure */
-export function saveNameProblemOf(fileName: unknown, extension: string): string | null {
+function fullPathProblemOf(start: string, partCount: number, platform: NodeJS.Platform): string | null {
+  if (platform !== 'win32') return start === '' || start.startsWith('/') ? null : 'fileName is no full path on this computer'
+  const isShort = start.length === NETWORK_START_LENGTH && partCount < FEWEST_NETWORK_PARTS
+  return isShort ? 'fileName must name a computer, a shared folder and a file in a network path' : null
+}
+
+interface SaveNameRules {
+  readonly takesFullPath?: boolean
+  readonly platform?: NodeJS.Platform
+}
+
+// Spec: AG-12, IMPS-2255
+// Temporary: only GRS CLI takes a full path. Until: the owner has seen the question of FR-401 in the AI apps (CR-954).
+/** @purity pure */
+export function saveNameProblemOf(fileName: unknown, extension: string, rules: SaveNameRules = {}): string | null {
   if (typeof fileName !== 'string' || fileName === '') return 'fileName must be a non-empty string'
-  if (FORBIDDEN_CHARACTERS.test(fileName) || PATH_SEPARATORS.test(fileName[0]!)) {
-    return 'fileName must be relative to the save folder: no drive, no leading slash, no ":" and none of < > " | ? *'
+  const { takesFullPath = false, platform = process.platform } = rules
+  const start = takesFullPath ? (FULL_PATH_START.exec(fileName)?.[0] ?? '') : ''
+  const name = fileName.slice(start.length)
+  if (FORBIDDEN_CHARACTERS.test(name) || DIRECTION_CHARACTERS.test(name) || (start === '' && PATH_SEPARATORS.test(fileName[0]!))) {
+    const place = takesFullPath
+      ? 'a name relative to the save folder, or a full path: no control character, no ":" except after the drive letter'
+      : 'relative to the save folder: no drive, no leading slash, no ":"'
+    return `fileName must be ${place} and none of < > " | ? *`
   }
-  for (const part of fileName.split(PATH_SEPARATORS)) {
+  const parts = name.split(PATH_SEPARATORS)
+  for (const part of parts) {
     const problem = namePartProblemOf(part)
     if (problem !== null) return `fileName ${problem}`
   }
+  const pathProblem = fullPathProblemOf(start, parts.length, platform)
+  if (pathProblem !== null) return pathProblem
   return fileName.toLowerCase().endsWith(extension) ? null : `fileName must end in ${extension}`
 }
 
