@@ -21,7 +21,9 @@ docs/review/, the earlier rename tools, and the built files (dist/, dist-relay/,
 record's file name, and so do the three test files named after CR-882, CR-890 and CR-916. A
 `"from": ...` line of glossary.json is the record of a former name.
 A line that holds KEEP_MARK keeps its old name on purpose: the steps that tell a person to remove the
-earlier extension must call the extension by the name the person sees.
+earlier extension must call the extension by the name the person sees. A comment line that holds nothing
+but KEEP_MARK keeps the line below it (a Gherkin step takes no trailing comment).
+.claude/skills/spec-graph-check/path-renames.txt is the record of the moves and keeps the old paths.
 """
 import argparse
 import collections
@@ -44,6 +46,7 @@ OPEN, CLOSE = '\u300c', '\u300d'
 RECORD_PREFIXES = (
     'change-request/', 'studies/', 'plan/', 'docs/development-records/', 'docs/release-notes/',
     'docs/review/', 'tools/rename/', 'dist/', 'dist-relay/', 'plugins/', '.claude-plugin/', 'docs/grs-beta.html',
+    '.claude/skills/spec-graph-check/path-renames.txt',
 )
 SPEC_PREFIXES = ('docs/spec/', 'docs/development-rules/')
 SPEC_OUTPUT = 'docs/spec/output/'
@@ -152,15 +155,20 @@ def write(root, path, text):
         handle.write(text)
 
 
-def is_kept_line(path, line):
-    return KEEP_MARK in line or (path == GLOSSARY and re.search(r'"from":', line) is not None)
+MARK_ONLY = re.compile(r'\s*(?:#|//|<!--)\s*%s\s*(?:-->)?\s*' % KEEP_MARK)
+
+
+def is_kept_line(path, line, above=''):
+    return KEEP_MARK in line or MARK_ONLY.fullmatch(above) is not None or (path == GLOSSARY and re.search(r'"from":', line) is not None)
 
 
 def split_kept(path, text):
     """Runs of (is_kept, text): a rule that reads a whole file must not reach a kept line."""
     runs = []
+    above = ''
     for line in text.splitlines(keepends=True):
-        kept = is_kept_line(path, line)
+        kept = is_kept_line(path, line, above)
+        above = line
         if runs and runs[-1][0] == kept:
             runs[-1][1].append(line)
         else:
@@ -190,8 +198,11 @@ def renamed(path, text):
 
 def old_names_in(path, text):
     found = []
+    above = ''
     for number, line in enumerate(text.split('\n'), 1):
-        if is_kept_line(path, line):
+        kept = is_kept_line(path, line, above)
+        above = line
+        if kept:
             continue
         for match in OLD_NAME.finditer(CLIPBOARD.sub('', RECORD_NAME.sub('', line))):
             found.append((number, match.group(0)))
@@ -300,6 +311,8 @@ SELF_TEST = (
     ('docs/x.md', 'studies/88-grs-relay-plugin/README.md', None),
     ('docs/x.md', 'tests/contract/cr-916-grs-relay-reconnects-within-a-minute-and-names-the-ai.contract.test.ts', None),
     ('docs/x.md', 'GRS Relay <!-- %s -->' % KEEP_MARK, None),
+    ('docs/x.md', '    # %s\n    Then GRS Relay\n    And GRS Relay' % KEEP_MARK,
+     '    # %s\n    Then GRS Relay\n    And %s' % (KEEP_MARK, RELAY)),
     (GLOSSARY, '     "from": "GRS Relay",', None),
     ('src/a.ts', 'cancelRelayConnectionDialog relayConnectionAsked isRelayConnectionSurface relayConnectionDialogOf',
      'cancelRelayDialog relayDialogAsked isRelayDialogSurface relayDialogModalOf'),

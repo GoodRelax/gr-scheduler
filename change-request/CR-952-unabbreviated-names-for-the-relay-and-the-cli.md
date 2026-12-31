@@ -38,7 +38,7 @@
 | 所 | 変えたこと |
 | --- | --- |
 | `spec-ch4-15.md` の 表 T-772（`FR-400`） | `IMPS-2350`（名）と `IMPS-2351`（前の名の拡張機能からの移り方）を、根拠と一緒に足した |
-| `08-10-test.md` | `UC-013` に `SCN-550`・`SCN-551` を足した |
+| `08-10-test.md` | `UC-013` に `SCN-560`・`SCN-561` を足した |
 | `_assets/design-mcp-relay.md` の 6 | 入手する所のページの中身に、移り方を足した |
 | `docs/development-rules/user-wording.json` の `UW-11`、`09-tools.md` | 「略さない」と、新しい道具の説明を足した |
 | `docs/spec`・`docs/development-rules` の全体 | スクリプトが 3 節の名を替え、用語集の 6 語に `renames[]` を足した |
@@ -52,12 +52,12 @@
 | --- | --- | --- |
 | 要求（uid）・表・図 | 0 | 0 |
 | 表の行（`IMPS-`） | +2 | 登録簿の歩いた行 6116 → 6118 |
-| 場面 | +2 | `SCN-550`・`SCN-551` |
+| 場面 | +2 | `SCN-560`・`SCN-561` |
 | 用語集の `renames[]` | +12（6 語の日英） | 549 → 561 |
 
 ### 1.2 新しい ID
 
-`IMPS-2350`・`IMPS-2351`・`SCN-550`・`SCN-551`。2026-12-31 に、取得した枝の全部と開いている PR を `git grep` で調べた。使われている一番大きい番号は `IMPS-2340`・`SCN-545` である。
+`IMPS-2350`・`IMPS-2351`・`SCN-560`・`SCN-561`。2026-12-31 に、取得した枝の全部と開いている PR を `git grep` で調べた。`IMPS-` の一番大きい番号は `IMPS-2340` だった。`SCN-546`〜`SCN-559` は CR-957（PR 332）が使うので、その次を取った。
 
 ---
 
@@ -71,12 +71,13 @@
 | `--apply --part spec` | `docs/spec/` と `docs/development-rules/` を替える（本 PR） |
 | `--apply --part code` | 残りを替え、29 本のファイルを `git mv` で移す（コードの PR） |
 | `--check` | 前の名が残っていれば、所を告げて失敗を返す |
-| `--self-test` | 20 の例を 1 度と 2 度替えて、答えが同じことを確かめる |
+| `--self-test` | 21 の例を 1 度と 2 度替えて、答えが同じことを確かめる |
 
 - 何度流しても同じ木になる。develop が進んだら、取り込んでからもう一度流す。
 - 記録は替えない: `change-request/`・`studies/`・`plan/`・`docs/development-records/`・`docs/release-notes/`・`docs/review/`。
+- 生成器が書く物は、この記録の置き場の中でも変わる: `studies/82-…/glossary-review/` の 2 本と `docs/review/public-entry-index.md`。
 - 組み立てた物も替えない: `dist/`・`dist-relay/`・`plugins/`・`.claude-plugin/`・`docs/grs-beta.html`。統合役が組み直す。
-- 前の名を残したい行には `CR-952 former name` と書く。スクリプトはその行を飛ばす。
+- 前の名を残したい行には `CR-952 former name` と書く。スクリプトはその行を飛ばす。注だけの行に書くと、次の行を飛ばす（Gherkin の段は行の末に注を書けない）。
 
 替える所の数（develop `a7e73bd10`、`--survey`）: GRS Relay の仲間 982、GRS CLI の仲間 790、「Relay」と「接続」の重なり 328。束15 が入った `83b2a020e` では 983・811・328。
 
@@ -139,12 +140,15 @@ Claude Desktop の中の道具の名は最長 65 字になる（今は 49 字）
 ### 5.3 コードの席が手で直す所
 
 - `tests/contract/t-233-reason-words-tell-the-row.contract.test.ts` の指紋 6 つ（`RS-90`・`RS-99`・`RS-100`・`RS-102`・`RS-103`・`RS-104`）。行と言葉を並べて読んでから替える。
-- ダウンロードページの、前の名の拡張機能からの移り方（`IMPS-2351`、`SCN-551`）。文の案は下。前の名を含む行に `CR-952 former name` の注を付ける。
-- `IMPS-2350`・`IMPS-2351` の `Spec:` の行と、`SCN-550`・`SCN-551` の試験。
+- ダウンロードページの、前の名の拡張機能からの移り方（`IMPS-2351`、`SCN-561`）。文の案は下。前の名を含む行に `CR-952 former name` の注を付ける。
+- ダウンロードページの英語で、機械的に替えると不自然になる 2 文: 「run separate GoodRelax Scheduler Relays」と「the GoodRelax Scheduler Relay's save folder」。
+- `IMPS-2350`・`IMPS-2351` の `Spec:` の行と、`SCN-560`・`SCN-561` の試験。
 
 > 日: 前の版の拡張機能「GRS Relay」を使っている人は、先に Claude Desktop の「設定 › 拡張機能」で「GRS Relay」をアンインストールしてください。次に、この手順で「GoodRelax Scheduler Relay」をインストールし、保存先のフォルダと、上書きの前に確認するかどうかを選び直してください。
 >
 > 英: If you use the earlier extension named “GRS Relay”, first uninstall “GRS Relay” in Settings › Extensions of Claude Desktop. Then follow the steps below to install GoodRelax Scheduler Relay, and choose the save folder and the confirmation before an overwrite again.
+
+移す 29 本の道は、本 PR が `path-renames.txt` に 1 行ずつ記録した（規則 02 の 2.6）。コードの席が足す行は無い。
 
 ---
 
@@ -152,8 +156,8 @@ Claude Desktop の中の道具の名は最長 65 字になる（今は 49 字）
 
 | 場面 | 見ること | 今の試験 |
 | --- | --- | --- |
-| `SCN-550` | プラグイン・MCP サーバー・MCP バンドル・取次の答えの名 | 名を 1 つずつ見る試験はある。4 つを合わせて見る試験は無い |
-| `SCN-551` | ダウンロードページの移り方の文（日英） | 無い |
+| `SCN-560` | プラグイン・MCP サーバー・MCP バンドル・取次の答えの名 | 名を 1 つずつ見る試験はある。4 つを合わせて見る試験は無い |
+| `SCN-561` | ダウンロードページの移り方の文（日英） | 無い |
 
 ---
 
@@ -190,9 +194,27 @@ Claude Desktop の中の道具の名は最長 65 字になる（今は 49 字）
 
 ## 9. 統合役に書いてほしい台帳の文
 
-- `changelog.md` —— 「⭐ **GRS Relay と GRS CLI を略さない名に替えた（`CR-952`、JDG-5030〜JDG-5033）** —— GoodRelax Scheduler Relay と GoodRelax Scheduler Command Line Interface。面 `U-69` は GoodRelax Scheduler Relay Dialog、題は GoodRelax Scheduler Relay。表 T-772 に `IMPS-2350`・`IMPS-2351`、場面 `SCN-550`・`SCN-551`。用語集の 6 語に `renames[]`。」
+- `changelog.md` —— 「⭐ **GRS Relay と GRS CLI を略さない名に替えた（`CR-952`、JDG-5030〜JDG-5033）** —— GoodRelax Scheduler Relay と GoodRelax Scheduler Command Line Interface。面 `U-69` は GoodRelax Scheduler Relay Dialog、題は GoodRelax Scheduler Relay。表 T-772 に `IMPS-2350`・`IMPS-2351`、場面 `SCN-560`・`SCN-561`。用語集の 6 語に `renames[]`。」
 - `rulings.md` の `JDG-5030`〜`JDG-5033` —— 着地の欄に「仕様は CR-952（表 T-772 の `IMPS-2350`・`IMPS-2351`、`U-69`）。コードは CR-952 のコードの PR」。
-- 検査 37 の基準線 —— `NT-7`・`QN-18`・`QN-19`・`RS-` の対を、行と言葉を読んでから書き直す。替わったのは名だけである。
+- 検査 37 の基準線 —— `NT-7`・`QN-18`・`QN-19` の 3 つの対を、行と言葉を読んでから書き直す。替わったのは名だけである。
 - 検査 66 —— `perf-pending.md` に「CR-952 は名だけを替え、毎フレームの処理を変えない」と書くか、測定を行う。
 - 図 `fig-sm-dialogDisplayStateMachine.svg` —— draw.io と Graphviz のある PC で `npm run machines` を走らせる。
-- 組み立て —— `dist/`・`dist-relay/`・`plugins/` を組み直し、前の名の `dist-relay/grs-relay.mcpb`・`dist-relay/grs-cli.mjs`・`plugins/grs-relay/` を消し、`node tools/artifact_versions.mjs bump grSchedulerRelay` を走らせる。
+- 組み立て —— 前の名の `dist-relay/grs-relay.mcpb`・`dist-relay/grs-cli.mjs`・`plugins/grs-relay/` を消し、規則 10 の順で進める: `node tools/artifact_versions.mjs bump grsApp` → `npm run build` → `node tools/artifact_versions.mjs bump grSchedulerRelay` → `npm run build:relay` → `npm run build:relay-plugin`。`node tools/artifact_versions.mjs bump serverSyncDemo` も要る。
+- ⛔ 検査 85 は、`grSchedulerRelay` の bump を忘れても告げない。検査は `"<キー>BuiltAt"` の行を最後に変えたコミットを bump と数えるので、キーの名を替えたコミットを bump と読む。忘れると、同じ版で中身の違う取次ができる。
+- リリースノート —— 名を変えた版（β）の日英の 2 本に、下の文を入れる（`IMPS-2351` と 5.1 節）。リリースノートは統合役がリリースのコミットで書く。
+
+### 9.1 リリースノートの文の案
+
+> 日:
+> - GRS Relay の名を GoodRelax Scheduler Relay に変えました。GRS CLI の名を GoodRelax Scheduler Command Line Interface に変えました。
+> - 前の版の拡張機能「GRS Relay」を使っている人は、先に Claude Desktop の「設定 › 拡張機能」で「GRS Relay」をアンインストールしてください。次に `gr-scheduler-relay.mcpb` をインストールし、保存先のフォルダと、上書きの前に確認するかどうかを選び直してください。
+> - ダウンロードのファイルの名を `gr-scheduler-relay.mcpb`・`gr-scheduler-relay.mcpb.sha256`・`gr-scheduler-relay.mjs` に変えました。前の名の URL は開けません。
+> - `grs-relay.mjs` を自分で AI のアプリに登録した人は、`gr-scheduler-relay.mjs` をダウンロードし、登録し直してください。
+> - スキーマの URI は `gr-scheduler-relay://` で始まります。GoodRelax Scheduler Relay は `grs-relay://` の URI に答えません。
+>
+> 英:
+> - GRS Relay is now named GoodRelax Scheduler Relay. GRS CLI is now named GoodRelax Scheduler Command Line Interface.
+> - If you use the earlier extension named “GRS Relay”, first uninstall “GRS Relay” in Settings › Extensions of Claude Desktop. Then install `gr-scheduler-relay.mcpb`, and choose the save folder and the confirmation before an overwrite again.
+> - The download files are now named `gr-scheduler-relay.mcpb`, `gr-scheduler-relay.mcpb.sha256` and `gr-scheduler-relay.mjs`. The URLs with the earlier names no longer open.
+> - If you registered `grs-relay.mjs` in an AI app by hand, download `gr-scheduler-relay.mjs` and register the new file.
+> - The schema URIs now begin with `gr-scheduler-relay://`. GoodRelax Scheduler Relay does not answer a `grs-relay://` URI.
