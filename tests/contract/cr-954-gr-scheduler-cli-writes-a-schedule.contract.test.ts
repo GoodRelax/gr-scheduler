@@ -219,17 +219,6 @@ describe('GoodRelax Scheduler Command Line Interface converts an older file and 
     expect(folderOf(folder)).toEqual(before)
   })
 
-  it('IMPS-2244 a minor version rise is told in the answer, with no cannot-open warning and no conversion backup', async () => {
-    const recent = '\u8a08\u753b-auto-bak-20261230-235000.json'
-    const folder = makeFolder({ [PLAN]: textOf({ ...documentOf(), grsJsonVersion: '2.0.0' }), [recent]: CURRENT })
-    const ran = await apply(folder, [renameOf(2, NEW_NAME)])
-    expect(ran.code).toBe(0)
-    expect(answerOf(ran)['grsJsonVersion']).toEqual({ before: '2.0.0', after: CURRENT_VERSION })
-    expect(ran.stderr).toContain(CURRENT_VERSION)
-    expect(ran.stderr).not.toMatch(OPEN_WARNING)
-    expect(Object.keys(folderOf(folder))).toEqual([recent, PLAN, bakOf(PLAN)].sort())
-  })
-
   it.each(['file', 'folder'])('SCN-436 a %s that already has the dated name stays and the next second is used', async (kind) => {
     const folder = makeFolder({ [PLAN]: VERSION_1 })
     if (kind === 'file') writeFileSync(join(folder, DATED), 'an earlier conversion backup')

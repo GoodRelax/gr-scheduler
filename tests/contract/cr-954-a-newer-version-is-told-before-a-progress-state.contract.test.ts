@@ -15,7 +15,6 @@ const THIS_BUILD = TEMPLATE.grsJsonVersion as string
 const [MAJOR, MINOR, PATCH] = THIS_BUILD.split('.').map(Number) as [number, number, number]
 const NEWER_MINOR = minorAfter(THIS_BUILD)
 const NEWER_PATCH = `${MAJOR}.${MINOR}.${PATCH + 1}`
-const OLDER_MINOR = `${MAJOR}.${MINOR - 1}.0`
 const TESTED = '\u8a66\u9a13'
 const UNKNOWN_KEY = 'aKeyNoBuildKnows'
 const CONFLICTED_AT = '/scheduleData/tasks/0'
@@ -102,10 +101,10 @@ describe('a newer version is told before a progress state (FR-073)', () => {
 
   // Spec: IMPS-388
   it.each([
-    { state: 'the same version', version: THIS_BUILD },
-    { state: 'an older minor version', version: OLDER_MINOR },
-  ])('IMPS-388: documentFromJson refuses $state with a state conflict as RS-120', ({ version }) => {
-    const decoded = documentFromJson(conflicted(version), THIS_BUILD)
+    { state: 'the same version', known: THIS_BUILD },
+    { state: 'an older minor version', known: NEWER_MINOR },
+  ])('IMPS-388: documentFromJson refuses $state with a state conflict as RS-120', ({ known }) => {
+    const decoded = documentFromJson(conflicted(THIS_BUILD), known)
     expect(decoded.ok).toBe(false)
     if (!decoded.ok) expect(decoded.reason).toBe('RS-120')
   })
