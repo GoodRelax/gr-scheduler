@@ -109,7 +109,7 @@ describe('FR-073 the version is judged before the contents', () => {
   })
 
   it('IMPS-2095: a smaller major is refused with RS-91 and names the oldest version the build reads', () => {
-    const decoded = documentFromJson(JSON.stringify(rootAt('1.9.0')), '2.1.0')
+    const decoded = documentFromJson(JSON.stringify(rootAt('1.9.0')), '2.4.0')
     expect(decoded.ok).toBe(false)
     if (decoded.ok) return
     expect(decoded.reason).toBe('RS-91')

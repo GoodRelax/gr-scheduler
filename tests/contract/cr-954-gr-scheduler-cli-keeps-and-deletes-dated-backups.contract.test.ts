@@ -240,11 +240,8 @@ describe('IMPS-2254 only a file that meets all four conditions is deleted', () =
     await expectKeptBesideControl(crowded({ [CANDIDATE]: bytes }), CANDIDATE)
   })
 
-  it.each([
-    { content: 'an older minor version', bytes: textOf({ ...documentOf(), grsJsonVersion: '2.0.0' }) },
-    { content: 'saved with a byte order mark', bytes: `\uFEFF${CURRENT}` },
-  ])('IMPS-2254 condition 4 holds: an old backup of the same major version, $content, is deleted', async ({ bytes }) => {
-    const folder = crowded({ [CANDIDATE]: bytes })
+  it('IMPS-2254 condition 4 holds: an old backup of the current version saved with a byte order mark is deleted', async () => {
+    const folder = crowded({ [CANDIDATE]: `\uFEFF${CURRENT}` })
     const before = entriesOf(folder)
     expectOnlyDeleted(await edit(folder), folder, before, [CONTROL, CANDIDATE])
   })

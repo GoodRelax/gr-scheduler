@@ -38,7 +38,7 @@ const FINISH = '2027-01-04T17:00:00'
 const LAST_SAVED = '2027-01-05T12:34:56'
 const OLD_FINISH = '2027-01-15T17:00:00'
 const CURRENT: Document = {
-  grsJsonVersion: '2.1.0',
+  grsJsonVersion: '2.0.0',
   scheduleData: { scheduleDataTimeZone: { utcOffset: '+00:00' } },
 }
 const COST_FIELD_ID = '101'

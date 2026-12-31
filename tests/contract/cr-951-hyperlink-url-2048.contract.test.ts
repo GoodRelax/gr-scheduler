@@ -10,7 +10,7 @@ import { agentApiOf, windowStage } from './cr-760-stage'
 import { OPEN_CHOOSER, here, partName, shellStage } from './cr-610-file-flow-stage'
 
 const UID = 12
-const BUILT = '2.1.0'
+const BUILT = '2.0.0'
 const COMMENT_BOX_ID = '95100000-0000-4000-8000-000000000004'
 
 const urlOf = (count: number): string => 'https://example.com/' + 'u'.repeat(count - 20)

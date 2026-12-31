@@ -19,7 +19,7 @@ const LIMITS: SettingsLimits = {
   taskGroupLanesWidthWithoutTaskGroupPanel: 982,
 }
 const CURRENT: Document = {
-  grsJsonVersion: '2.1.0',
+  grsJsonVersion: '2.0.0',
   scheduleData: { scheduleDataTimeZone: { utcOffset: '+00:00' } },
 }
 const DESIGN_UID = 1

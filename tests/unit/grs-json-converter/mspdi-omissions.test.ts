@@ -106,7 +106,7 @@ it.each(ROW_OMISSIONS)('applies $rowScope to $entity/$elementPath in held and ca
     [carriedList]: [{ mspdiElement: { UID: CARRIED_UID, ...original } }],
   }
 
-  const result = convertSemver1ToSemver2({ grsJsonVersion: '1.1.0', scheduleData }, '2.1.0')
+  const result = convertSemver1ToSemver2({ grsJsonVersion: '1.1.0', scheduleData }, '2.0.0')
   if (!result.ok) throw new Error(result.message)
   const schedule = result.doc.scheduleData as Fields
   expect(schedule[heldList]).toEqual([Object.keys(kept).length === 0 ? heldRow : { ...heldRow, grs: { passthrough: kept } }])
@@ -126,7 +126,7 @@ it.each(OMISSIONS.filter(({ entity }) => entity === 'Project'))('applies $rowSco
   const result = convertSemver1ToSemver2({
     grsJsonVersion: '1.1.0',
     scheduleData: { project: { grs: { passthrough: original } } },
-  }, '2.1.0')
+  }, '2.0.0')
 
   if (!result.ok) throw new Error(result.message)
   expect(result.doc).toHaveProperty('scheduleData.project', isCostField
@@ -416,7 +416,7 @@ it('keeps carried rows made entirely of omitted values through 1.x conversion wi
     passthroughResources: [{ precedingResourceUid: HELD_ROWS.Resource.uid, mspdiElement }],
     passthroughAssignments: [{ precedingAssignmentUid: HELD_ROWS.Assignment.uid, mspdiElement }],
   }
-  const result = convertSemver1ToSemver2({ grsJsonVersion: '1.1.0', scheduleData }, '2.1.0')
+  const result = convertSemver1ToSemver2({ grsJsonVersion: '1.1.0', scheduleData }, '2.0.0')
 
   if (!result.ok) throw new Error(result.message)
   expect(result.doc.scheduleData).toEqual(scheduleData)
