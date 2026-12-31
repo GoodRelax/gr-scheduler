@@ -1,15 +1,14 @@
-// File: cr-954-grs-cli-exports-and-runs.contract.test: CR-954: SCN-430, 431, 440 to 442, 449 to 451, 453, 455, 456 and 481, exports, usage and readTasks.
+// File: cr-954-grs-cli-exports-and-runs.contract.test: CR-954: SCN-430, 431, 440 to 442, 449 to 451, 453, 455, 456, 481 and 496, exports, usage and readTasks.
 
 import { spawnSync } from 'node:child_process'
 import { chmodSync, linkSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { readRepoFile } from '../spec-files'
 import {
-  CURRENT_VERSION, DESIGN, JOINT_TEST, PLAN, answerOf, documentOf, folderOf, linkFile, linkFolder, loadTool, makeFolder,
+  CURRENT_VERSION, DESIGN, IS_WINDOWS, JOINT_TEST, PLAN, answerOf, documentOf, folderOf, linkFile, linkFolder, loadTool, makeFolder,
   refusalOf, removeFolders, renameOf, requestOf, runCli, taskOf, textOf, type Loose, bakOf,
 } from './cr-954-grs-cli-fixtures'
 
@@ -98,6 +97,18 @@ describe('readTasks of GRS CLI (FR-388)', () => {
   })
 })
 
+/** @purity non-pure */
+function launchedBelow(files: Record<string, string> = {}): { parent: string; folder: string } {
+  const parent = makeFolder()
+  const folder = join(parent, 'launch')
+  mkdirSync(folder)
+  for (const [name, content] of Object.entries({ [PLAN]: CURRENT, ...files })) writeFileSync(join(folder, name), content)
+  return { parent, folder }
+}
+
+const MATTER = '\u6848\u4ef6A'
+const FULL_XML = '\u8a08\u753b.xml'
+
 describe('GRS CLI exports into the folder where GRS CLI was launched (FR-398)', () => {
   // Spec: IMPS-2255, IMPS-2256, IMPS-2257
   it.each([
@@ -106,14 +117,136 @@ describe('GRS CLI exports into the folder where GRS CLI was launched (FR-398)', 
     { tool: 'exportJson', name: PLAN, reason: 'badFileName' },
     { tool: 'exportMspdi', name: XML, reason: 'fileExists' },
     { tool: 'exportMspdi', name: 'out.json', reason: 'badFileName' },
-    { tool: 'exportJson', name: join(tmpdir(), 'grs-954-absolute.json'), reason: 'badFileName' },
+    { tool: 'exportJson', name: `<launch folder>/../${PLAN}`, reason: 'badFileName' },
+    // Why: on Windows a drive path is a full path that GRS CLI takes, so this example holds on the other systems only.
+    ...(process.platform === 'win32' ? [] : [{ tool: 'exportJson', name: ['Q', `\\${PLAN}`].join(':'), reason: 'badFileName' }]),
   ])('SCN-440 $tool to $name is refused as $reason', async ({ tool, name, reason }) => {
-    const folder = launched({ [XML]: 'the earlier export' })
-    const before = folderOf(folder)
-    const ran = await runCli(folder, exportOf(tool, name))
+    const { parent, folder } = launchedBelow({ [XML]: 'the earlier export' })
+    const before = folderOf(parent)
+    const ran = await runCli(folder, exportOf(tool, name.replace('<launch folder>', folder)))
     expect(ran.code).toBe(1)
     expect(refusalOf(ran)['reason']).toBe(reason)
+    expect(folderOf(parent)).toEqual(before)
+  })
+
+  // Spec: IMPS-2255, IMPS-2259
+  it('SCN-496 a full path writes the export outside the launch folder and leaves the launch folder as it was', async () => {
+    const folder = launched()
+    const outside = makeFolder()
+    mkdirSync(join(outside, MATTER))
+    const path = join(outside, MATTER, FULL_XML)
+    const before = folderOf(folder)
+    const ran = await runCli(folder, exportOf('exportMspdi', path))
+    expect([ran.code, ran.stderr]).toEqual([0, ''])
+    expect(answerOf(ran)).toEqual({
+      isAccepted: true, savedFilePath: path, savedFileBytes: statSync(path).size, backupFilePath: null,
+    })
+    expect(readFileSync(path, 'utf8')).toContain(JOINT_TEST)
     expect(folderOf(folder)).toEqual(before)
+  })
+
+  it('IMPS-2255 a full path whose folder is missing makes the folder', async () => {
+    const folder = launched()
+    const path = join(makeFolder(), MATTER, 'new', 'out.json')
+    const ran = await runCli(folder, exportOf('exportJson', path))
+    expect(ran.code).toBe(0)
+    expect(answerOf(ran)['savedFilePath']).toBe(path)
+    expect(JSON.parse(readFileSync(path, 'utf8')).grsJsonVersion).toBe(CURRENT_VERSION)
+  })
+
+  // Spec: IMPS-2255, IMPS-2257
+  it('IMPS-2257 canOverwrite with a full path keeps the -auto-bak backup beside the export', async () => {
+    const folder = launched()
+    const outside = makeFolder({ [XML]: 'the earlier export' })
+    const path = join(outside, XML)
+    const kept = folderOf(outside)
+    const refused = await runCli(folder, exportOf('exportMspdi', path))
+    expect(refusalOf(refused)).toMatchObject({ reason: 'fileExists', existingFilePath: path })
+    expect(folderOf(outside)).toEqual(kept)
+    const ran = await runCli(folder, exportOf('exportMspdi', path, '--canOverwrite', 'true'))
+    expect(ran.code).toBe(0)
+    expect(answerOf(ran)['backupFilePath']).toBe(join(outside, bakOf(XML)))
+    expect(readFileSync(join(outside, bakOf(XML)), 'utf8')).toBe('the earlier export')
+    expect(readFileSync(path, 'utf8')).toContain('<Project')
+    expect(Object.keys(folderOf(outside))).toEqual([XML, bakOf(XML)].sort())
+    expect(Object.keys(folderOf(folder))).toEqual([PLAN])
+  })
+
+  // Spec: IMPS-2255, IMPS-2256
+  it.each([
+    { what: 'the schedule', schedule: PLAN, target: PLAN },
+    { what: 'an export whose backup is the schedule', schedule: bakOf(COPY), target: COPY },
+  ])('IMPS-2256 a full path naming $what is refused as badFileName', async ({ schedule, target }) => {
+    const folder = makeFolder({ [schedule]: CURRENT })
+    const before = folderOf(folder)
+    const ran = await runCli(folder, ['exportJson', schedule, '--fileName', join(folder, target), '--canOverwrite', 'true'])
+    expect(ran.code).toBe(1)
+    expect(refusalOf(ran)['reason']).toBe('badFileName')
+    expect(folderOf(folder)).toEqual(before)
+  })
+
+  it('IMPS-2255 a full path through a folder link is written', async () => {
+    const outside = makeFolder()
+    const folder = launched()
+    linkFolder(outside, join(folder, 'out'))
+    const path = join(folder, 'out', 'far.json')
+    const ran = await runCli(folder, exportOf('exportJson', path))
+    expect(ran.code).toBe(0)
+    expect(answerOf(ran)['isAccepted']).toBe(true)
+    expect(JSON.parse(readFileSync(join(outside, 'far.json'), 'utf8')).grsJsonVersion).toBe(CURRENT_VERSION)
+  })
+
+  // Spec: IMPS-2255, AG-12
+  it.each([
+    { what: 'a ".." part', tail: 'held/../out.json' },
+    { what: 'a control character', tail: 'a\u0001b.json' },
+    { what: 'a direction character', tail: 'a\u202Eb.json' },
+    { what: 'a ":" in the middle', tail: 'a:b.json' },
+    { what: 'a device name', tail: 'nul.json' },
+    { what: 'another extension', tail: 'out.xml' },
+  ])('IMPS-2255 a full path holding $what is refused as badFileName and makes no file', async ({ tail }) => {
+    const folder = launched()
+    const outside = makeFolder()
+    mkdirSync(join(outside, 'held'))
+    const before = [folderOf(folder), folderOf(outside)]
+    const ran = await runCli(folder, exportOf('exportJson', `${outside}/${tail}`))
+    expect(ran.code).toBe(1)
+    expect(refusalOf(ran)['reason']).toBe('badFileName')
+    expect([folderOf(folder), folderOf(outside)]).toEqual(before)
+  })
+
+  // Why: on Windows a drive path and a network path are places of the computer, so these rows hold on Linux and macOS alone.
+  it.skipIf(IS_WINDOWS).each([
+    ['C:', 'grs-954', 'out.json'].join('\\'), ['C:', 'grs-954', 'out.json'].join('/'),
+    '\\\\server\\share\\out.json', ['\\\\?', 'C:', 'out.json'].join('\\'),
+  ])('IMPS-2255 the path %s of another system is refused as badFileName and makes no file', async (name) => {
+    const folder = launched()
+    const before = folderOf(folder)
+    const ran = await runCli(folder, exportOf('exportJson', name))
+    expect(ran.code).toBe(1)
+    expect(refusalOf(ran)['reason']).toBe('badFileName')
+    expect(folderOf(folder)).toEqual(before)
+  })
+
+  it('IMPS-2255 a full path whose folder cannot be made is refused as saveFolderUnavailable with saveFolderPath', async () => {
+    const folder = launched()
+    const outside = makeFolder({ blocker: 'a file where a folder is needed' })
+    const before = [folderOf(folder), folderOf(outside)]
+    const ran = await runCli(folder, exportOf('exportJson', join(outside, 'blocker', 'out.json')))
+    expect(ran.code).toBe(1)
+    expect(refusalOf(ran)).toMatchObject({ reason: 'saveFolderUnavailable', saveFolderPath: join(outside, 'blocker') })
+    expect([folderOf(folder), folderOf(outside)]).toEqual(before)
+  })
+
+  it('IMPS-2258 a failed write to a full path is refused as saveFolderUnavailable with saveFolderPath', async () => {
+    const folder = launched()
+    const outside = makeFolder({ [XML]: 'previous' })
+    const before = folderOf(outside)
+    Object.assign(refusedDestination, { path: join(outside, XML), times: 1 })
+    const ran = await runCli(folder, exportOf('exportMspdi', join(outside, XML), '--canOverwrite', 'true'))
+    expect(ran.code).toBe(1)
+    expect(refusalOf(ran)).toMatchObject({ reason: 'saveFolderUnavailable', saveFolderPath: outside })
+    expect(folderOf(outside)).toEqual(before)
   })
 
   it.each(['a destination that is a symbolic link', 'a folder link that leads outside'])('IMPS-2255 %s is refused as badFileName', async (what) => {

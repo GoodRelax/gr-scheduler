@@ -41,7 +41,7 @@ const caseName = (task: MarkerTask): string => `${task.name} (${task.state}${tas
 // Spec: T-019, IMPS-388, RS-120, VC-7
 describe('T-019 -- an unstarted task holding a resume day no longer reaches the marker', () => {
   it('the bench refuses the former Stopped start row as a whole', () => {
-    expect(() => documentOf([STOPPED_START_SPEC], { statusDate: MARKER_STATUS_DATE })).toThrow(/matches no row of table T-019/)
+    expect(() => documentOf([STOPPED_START_SPEC], { statusDate: MARKER_STATUS_DATE })).toThrow(/matches no progress status/)
   })
 })
 

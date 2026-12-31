@@ -9,6 +9,11 @@ import { settle } from './cr-610-file-flow-stage'
 const BEFORE = '2027-01-08T17:00:00'
 const MISSING_LINK = '<PredecessorLink><PredecessorUID>77</PredecessorUID><Type>1</Type></PredecessorLink>'
 const AFTER = '2027-01-15T17:00:00'
+// Why: every specification row ID and table number has this shape (AV-3).
+const SPEC_ID = /\b(?!UTF-)[A-Z]{1,4}-\d+[a-z]?\b/
+
+const INVERTED = '<ActualStart>2027-01-06T08:00:00</ActualStart><ActualFinish>2027-01-05T17:00:00</ActualFinish>'
+const DATES_TEXT = 'GRS did not reopen the file: GRS cannot use the dates of 1 task(s): Inverted. Ask the person to correct the dates in the file.'
 
 /** @purity pure */
 function addedTask(uid: number, name: string, extra: string): string {
@@ -53,11 +58,10 @@ async function refusalOf(changed: Uint8Array, removesMissingReferences?: boolean
 // Spec: OP-22, RS-50, RS-121, MR-10, MR-14, MR-15, AV-3
 describe('OP-22 9 -- reopenFile leaves out no task, and a reference only on removesMissingReferences', () => {
   it('Given an actual finish before the actual start, the reopen is refused as documentInvalid and names the task', async () => {
-    const inverted = '<ActualStart>2027-01-06T08:00:00</ActualStart><ActualFinish>2027-01-05T17:00:00</ActualFinish>'
-    const refusal = await refusalOf(changedFile(addedTask(2, 'Inverted', inverted)))
+    const refusal = await refusalOf(changedFile(addedTask(2, 'Inverted', INVERTED)))
     expect(refusal['reason']).toBe('documentInvalid')
-    expect(refusal['message']).toContain('would leave out 1 task(s): Inverted')
-    expect(refusal['message'], 'AV-3: the message holds no row ID of the specification').not.toMatch(/\bRS-\d+/)
+    expect(refusal['message']).toBe(DATES_TEXT)
+    expect(refusal['message']).not.toMatch(SPEC_ID)
   })
 
   it('Given an actual start in 1900, the reopen is refused as documentInvalid and names the task', async () => {
@@ -72,7 +76,7 @@ describe('OP-22 9 -- reopenFile leaves out no task, and a reference only on remo
     expect(refusal['reason']).toBe('importNotApplied')
     expect(refusal['cause']).toBe('missingReferenceChoiceNeeded')
     expect(refusal['message']).toContain('tasks refer to tasks that are not in the file: Follower <- UID 77')
-    expect(refusal['message'], 'AV-3: the message holds no row ID of the specification').not.toMatch(/\bRS-\d+/)
+    expect(refusal['message'], 'AV-3: the message holds no row ID of the specification').not.toMatch(SPEC_ID)
   })
 
   // Spec: IMPS-2320
@@ -102,7 +106,14 @@ describe('OP-22 9 -- reopenFile leaves out no task, and a reference only on remo
     const refusal = await refusalOf(changedFile(deep))
     expect(refusal['cause']).toBe('missingReferenceChoiceNeeded')
     expect(refusal['message']).toContain('tasks refer to tasks that are not in the file: Deep -> no parent row')
-    expect(refusal['message'], 'AV-3: the message holds no row ID of the specification').not.toMatch(/\bRS-\d+/)
+    expect(refusal['message'], 'AV-3: the message holds no row ID of the specification').not.toMatch(SPEC_ID)
+  })
+
+  // Why: the person corrects the file first, so the references are asked about on the next reopen.
+  it('Given unusable dates and a predecessor link to a missing task, the reopen tells the dates', async () => {
+    const refusal = await refusalOf(changedFile(addedTask(2, 'Inverted', INVERTED), addedTask(3, 'Follower', MISSING_LINK)))
+    expect(refusal['reason']).toBe('documentInvalid')
+    expect(refusal['message']).toBe(DATES_TEXT)
   })
 
   it('Given two tasks with one UID, the reopen is refused as documentInvalid with the duplicate key of IV-1', async () => {

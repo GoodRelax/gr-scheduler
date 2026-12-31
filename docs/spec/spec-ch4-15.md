@@ -26,7 +26,7 @@
 | --- | --- | --- | --- |
 | IMPS-1000 | 読めないバージョンの通知 | もし開いた文書の形式のバージョンが読めないバージョンである場合、`GRS` は読めないバージョンであることを通知すること。 | FR-073 |
 | IMPS-1001 | 読めないバージョン | `GRS` は、メジャーが動いている `GRS` の造りの知る最大のバージョン（`newestKnownGrsJsonVersion`）と同じで、マイナーかパッチが大きいバージョンを、読めないバージョンとすること。 | FR-073 |
-| IMPS-1002 | 読めないバージョンの文書を開く | もし開いた文書の形式のバージョンが読めないバージョンであり、読めなかった列（`IMPS-1004`）が 1 つも無い場合、`GRS` は文書を受けて開くこと。<br>`GRS` は、読めないバージョンの文書を、読めなかった列が 1 つ以上ある場合（`FR-360`）と、スケジュールデータの群が合わない場合（`IMPS-1007`）に拒むこと。 | FR-073, FR-360 |
+| IMPS-1002 | 読めないバージョンの文書を開く | もし開いた文書の形式のバージョンが読めないバージョンであり、読めなかった列（`IMPS-1004`）が 1 つも無い場合、`GRS` は文書を受けて開くこと。<br>`GRS` は、読めないバージョンの文書を、読めなかった列が 1 つ以上ある場合（`FR-360`）と、スケジュールデータの群が合わない場合（`IMPS-1007`）と、表 T-019 のどの行にも合わないタスクがある場合（`IMPS-388`）に拒むこと。 | FR-073, FR-360 |
 | IMPS-1003 | 黙って開かない | `GRS` は、読めないバージョンの文書を黙って開かないこと。 | FR-073, FR-360 |
 | IMPS-1004 | 読めなかった列 | `GRS` は、動いている造りのスキーマ（`_source/grs-document.schema.json`）に無い鍵と、`documentSettings` のうち捨てた鍵と既定値に戻した鍵（表 T-024a の `OP-6`）を、読めなかった列として数えること。 | FR-360 |
 | IMPS-1005 | 読めなかった列を捨てて開かない | `GRS` は、読めないバージョンの文書の読めなかった列を捨てて文書を開かないこと。<br>`GRS` は、読めないバージョンの文書の読めなかった列について、続けるかを問わないこと。 | FR-360 |
@@ -782,7 +782,7 @@ UC-013 で文書に残す「変更の理由」も、どのバージョンに対�
 | 行 ID | 何についてか | 実装仕様 | traces |
 | --- | --- | --- | --- |
 | IMPS-2163 | `schemaViolation` | `GRS CLI` は、ファイルを開く検査（`FR-023`）が挙げるスキーマに合わない所を、JSON Pointer の所ごとに 1 つと数えること。<br>`GRS` のページは、開いている文書について 0 を返すこと。<br>`GRS` は、`problemTaskUids` を空にすること。 | FR-389 |
-| IMPS-2177 | `documentInvalid` | `GRS` は、`FR-023` の検証で、`05-07-design.md` の表 T-220 の違反と日付の範囲の違反を箇所ごとに 1 件と数えること。<br>タスクが違反を含むとき、`GRS` は、タスクの `uid` を `problemTaskUids` に 1 度だけ入れること。 | FR-389 |
+| IMPS-2177 | `documentInvalid` | `GRS` は、`FR-023` の検証で、`05-07-design.md` の表 T-220 の違反と日付の範囲の違反を箇所ごとに 1 件と数えること。<br>タスクが違反を含むとき、`GRS` は、タスクの `uid` を `problemTaskUids` に 1 度だけ入れること。<br>もしスキーマに合うファイルが 表 T-019 のどの行にも合わないタスク（`IMPS-388`）を持つ場合、`GRS CLI` は、合わないタスクも 1 つを 1 件と数え、残りの点検を `IMPS-2168` に従って走らせること。 | FR-389 |
 | IMPS-2164 | `actualFinishBeforeActualStart` と `actualFinishWithoutActualStart` | `GRS` は、実績の終わり（完了したタスクでは `actualFinish`、完了していないタスクでは `actualStop`）の瞬間が `actualStart` の瞬間より前のタスクを前者に（`AV-4` と同じ範囲）、`actualFinish` を持ち `actualStart` を持たないタスクを後者に数えること。 | FR-389 |
 | IMPS-2165 | `actualDateAfterNow` | `GRS` は、`actualStart`・`actualStop`・`actualFinish` のうち 1 つ以上が `scheduleData.scheduleDataTimeZone` での現在日時より後のタスクを 1 件ずつ数えること。<br>`S-576` が真のとき、`GRS` は、日時が表す瞬間を比べること。<br>`S-576` が偽のとき、`GRS` は、`IMPS-766` に従って実績の日と現在の日を比べること。<br>`GRS` は、再開予定日（`plannedResume`）を実績の日付の点検から外すこと。 | FR-389 |
 | IMPS-2166 | `plannedStartBeforePredecessorFinish` | `GRS` は、未着手のタスクのうち、FS の依存の先行の終わり（完了なら `actualFinish`、ほかは `finish`）にラグを足した瞬間が自分の `start` より後のタスクを数えること。<br>`GRS` は、ラグを 表 T-310 の `VC-15` と同じく稼働時間で進め、`GRS` が解さない形式のラグを持つ依存を数えないこと。<br>もし `documentInvalid` が 1 つ以上ある場合、`GRS` は、`hasRun` を偽とすること。 | FR-389 |
@@ -902,13 +902,13 @@ UC-013 で文書に残す「変更の理由」も、どのバージョンに対�
 **Type**: FUNC_REQ
 **UID**: FR-398
 
-**STATEMENT**: `GRS CLI` の呼び手がエクスポートの命令（`exportJson`・`exportMspdi`）を呼んだとき、`GRS CLI` は、渡されたファイルのスケジュールを、`GRS CLI` を起動したフォルダの中の `fileName` のファイルに書くこと。
+**STATEMENT**: `GRS CLI` の呼び手がエクスポートの命令（`exportJson`・`exportMspdi`）を呼んだとき、`GRS CLI` は、渡されたファイルのスケジュールを、`fileName` が指すファイルに書くこと。
 
 **表 T-770 — GRS CLI でスケジュールをファイルにエクスポートすることの実装仕様**
 
 | 行 ID | 何についてか | 実装仕様 | traces |
 | --- | --- | --- | --- |
-| IMPS-2255 | 書いてよい名 | `GRS CLI` は、`fileName` を、起動したフォルダからの相対の名とし、取次の保存の名の規則（表 T-035 の `AG-12` の ⑨）で点検すること。<br>もし `exportJson` の `fileName` が `.json` で終わらない場合、`exportMspdi` の `fileName` が `.xml` で終わらない場合、またはリンクをたどった先が起動したフォルダの外に出る場合、`GRS CLI` は、`badFileName` で断ること。<br>もし `fileName` が指すフォルダが起動したフォルダの中に無い場合、`GRS CLI` は、フォルダを作ってからエクスポートを書くこと。<br>もしフォルダを作れない場合、`GRS CLI` は、`saveFolderUnavailable` で断ること。 | FR-398 |
+| IMPS-2255 | 書いてよい名 | `GRS CLI` は、`fileName` として、起動したフォルダからの相対の名と、全部のパスを受けること。<br>`GRS CLI` は、`/` で始まるパスを全部のパスとすること。<br>Windows では、`GRS CLI` は、ドライブの名と区切りで始まるパスと、ネットワークのフォルダの `\\` で始まるパスも、全部のパスとすること。<br>`GRS CLI` は、Windows では、`fileName` の `/` と `\` を同じ区切りとして読んでから、`fileName` の始まりを見分けること。<br>もし `fileName` が、`..` を含む名、Windows の装置名を含む名、制御の文字か字の向きを変える文字を含む名、全部のパスのドライブの名のほかに `:` を含む名、`\\?\` か `\\.\` で始まる名、または Windows のほかの OS でドライブの名か `\\` で始まる名の場合、`GRS CLI` は、`badFileName` で断ること。<br>もし `fileName` が全部のパスの場合、`GRS CLI` は、フォルダを限らず、人に聞かずに書くこと。<br>もし `exportJson` の `fileName` が `.json` で終わらない場合、`exportMspdi` の `fileName` が `.xml` で終わらない場合、または相対の名のリンクをたどった先が起動したフォルダの外に出る場合、`GRS CLI` は、`badFileName` で断ること。<br>もし `fileName` が指すフォルダが無い場合、`GRS CLI` は、フォルダを作ってからエクスポートを書くこと。<br>もしフォルダを作れない場合、`GRS CLI` は、`saveFolderUnavailable` で断ること。 | FR-398 |
 | IMPS-2256 | 読んだファイルを守る | もし出力先か出力先の控えが、別の名・ハードリンク・シンボリックリンクを通して、読んだファイルと同じ実体を指す場合、`GRS CLI` は、`badFileName` で断ること。<br>もし読んだファイルの中身・ファイルの実体が、開いた後に変わった場合、`GRS CLI` は、`fileChanged` で断り、エクスポートを書かないこと。<br>もしエクスポートを書く前に、読んだファイルをもう 1 度読めない場合、`GRS CLI` は、`openedFileUnreadable` で断り、エクスポートを書かないこと。<br>`GRS CLI` は、エクスポートで、読んだファイルを変えないこと。 | FR-398 |
 | IMPS-2257 | 既にあるファイル | もし出力先に既にファイルがあり、`canOverwrite` が真でない場合、`GRS CLI` は、`fileExists` で断ること。<br>もし出力先に既にファイルがあり、`canOverwrite` が真の場合、`GRS CLI` は、前のファイルを、`IMPS-2243` と同じ決め方の名の控えに 1 世代だけ残してから置き換えること。<br>もし出力先に既にファイルがあり、`canOverwrite` が真で、既にあるファイルか控えが読み取り専用の場合、`GRS CLI` は、`saveFolderUnavailable` で断ること。<br>もし既にあるファイルを置き換える直前に、`GRS CLI` が置いた控えが無いか、別の物に替わっている場合、`GRS CLI` は、`saveFolderUnavailable` で断ること。<br>もし出力先がシンボリックリンクかフォルダの場合、`GRS CLI` は、`badFileName` で断ること。 | FR-398 |
 | IMPS-2258 | 書く途中の失敗 | もしエクスポートを書く途中で失敗した場合、`GRS CLI` は、表 T-769 の `IMPS-2250` と同じ手当てをし、書きかけのファイルを出力先の名で残さないこと。 | FR-398 |
@@ -917,6 +917,9 @@ UC-013 で文書に残す「変更の理由」も、どのバージョンに対�
 **ORIGIN**: UC-013.OK
 
 **RATIONALE**: AI エージェントが名を取り違えると、エクスポートが元の計画を消しうる。  
+`IMPS-2255` —— `GRS CLI` を走らせる AI のアプリは、走らせる前に人に聞くことができ、`GRS CLI` の編集の命令は前からどのフォルダのファイルも直す。  
+エクスポートだけをフォルダで限っても、守りにならない。  
+⚠️ 人が AI のアプリに、聞かずにプログラムを走らせることを許すと、`GRS CLI` は人に聞かれずにどのフォルダにも書く。  
 `IMPS-2256` —— 名の文字だけを比べると、大文字と小文字の違い・リンク・控えを通して元の計画に届く。  
 `IMPS-2256` —— 開いた後の変化を名の誤りとして断ると、AI エージェントは正しい名を直そうとする。
 
@@ -944,7 +947,7 @@ UC-013 で文書に残す「変更の理由」も、どのバージョンに対�
 | IMPS-2266 | 使い方の表示 | `--help` が渡されたとき、`GRS CLI` は、持つ命令の全部と、書き込みの規則（刻印・控えを残す時と消す時・形式の版が上がること）と、要る Node.js の版と、終了コードの意味と、断りの `page` と `relay` の意味（`IMPS-2269`）を、ファイルを読まずに示すこと。<br>命令の名と `--help` が渡されたとき、`GRS CLI` は、命令の説明と引数の全部を示すこと。 | FR-399 |
 | IMPS-2267 | 読める文字 | もし渡された `GRS JSON` のファイルを UTF-8 の文字として読めない場合、`GRS CLI` は、`openedFileUnreadable` で断り、ファイルを変えないこと。<br>もし `--request` のファイルか標準入力を UTF-8 の文字として読めない場合、`GRS CLI` は、使い方の誤り（`IMPS-2263`）として `malformedRequest` で断り、ファイルを変えないこと。<br>`GRS CLI` は、読めない文字を別の文字に置き換えて続けないこと。 | FR-399 |
 | IMPS-2268 | 版の表示 | `--version` が渡されたとき、`GRS CLI` は、ビルドの版を `<版> (built <時刻>)` の 1 行（例 `2026.1230.110413 (built 2026-12-30T11:04:13Z)`）で標準出力に示し、ファイルを読まずに、終了コード 0 で終わること。<br>`GRS CLI` は、示す版を、取次が `serverInfo` で名乗る版と同じ書式にすること。 | FR-399 |
-| IMPS-2269 | 断りの形 | 命令を断るとき、`GRS CLI` は、取次が返すのと同じ形の JSON（`isAccepted` が偽の値と、表 T-400 の `AV-3` の `refusal`）を標準出力に書き、スケジュールの中身を断りに入れないこと（命令の名の誤りは `IMPS-2263` が決める）。<br>`GRS CLI` は、`member` に、呼ばれた道具の名を、どの断りでも入れること。<br>もし渡された `GRS JSON` のファイル（`beforeDocument` のファイルを含む）を開けない場合、ファイルの中身が決まりに合わない場合、または命令を当てられない場合、`GRS CLI` は、`refusedBy` を `page` とし、`reason` を次の値とすること —— ファイルが無い・読めない・空・JSON として読めないは `openedFileUnreadable`、スキーマに合わないは `schemaViolation`、形式の版が大きい（`IMPS-2244`）は `grsJsonVersionTooNew`、書く前の点検（`IMPS-2242`）が弾いたは `documentInvalid`、刻印と命令の断りと、点検（`IMPS-2263`）を通った引数の断り（例 `IMPS-2159`）は `Agent API` と同じ値である。<br>もし引数が誤りを持つ場合（`IMPS-2263`・`IMPS-2267`）、ファイルの名が決まりに合わない場合、またはファイルを書けない場合、`GRS CLI` は、`refusedBy` を `relay` とし、`reason` を次の値とすること —— 引数の誤りは `malformedRequest`、名の誤りは `badFileName`、既にあるファイルは `fileExists`、開いた後の変化は `fileChanged`、読み取り専用のファイル・控えかファイルかフォルダを書けない・持ち主を同じにできないは `saveFolderUnavailable` である。<br>`readSchema` を断るとき、`GRS CLI` は、`refusedBy` を `relay` とし、`reason` を、取次が同じ `requestedGrsJsonVersion` に返すのと同じ値とすること。<br>`GRS CLI` は、`reason` が決める欄（`existingFilePath`・`saveFolderPath`・`documentFaults` など）を、`AV-3` のとおりに断りに入れ、`saveFolderPath` を、書けなかったファイルのフォルダの絶対の所とすること。<br>もし渡された `GRS JSON` のファイルを開けなかった場合、`GRS CLI` は、断りに `stamp` を入れないこと。<br>`GRS CLI` は、スキーマに合わないファイルを渡された `validateDocument` を断らず、見つけた誤りを答えること（`FR-389`）。 | FR-399 |
+| IMPS-2269 | 断りの形 | 命令を断るとき、`GRS CLI` は、取次が返すのと同じ形の JSON（`isAccepted` が偽の値と、表 T-400 の `AV-3` の `refusal`）を標準出力に書き、スケジュールの中身を断りに入れないこと（命令の名の誤りは `IMPS-2263` が決める）。<br>`GRS CLI` は、`member` に、呼ばれた道具の名を、どの断りでも入れること。<br>もし渡された `GRS JSON` のファイル（`beforeDocument` のファイルを含む）を開けない場合、ファイルの中身が決まりに合わない場合、または命令を当てられない場合、`GRS CLI` は、`refusedBy` を `page` とし、`reason` を次の値とすること —— ファイルが無い・読めない・空・JSON として読めないは `openedFileUnreadable`、スキーマに合わないは `schemaViolation`、実績と中断のキーの組み合わせが 表 T-019 のどの行にも合わない（`IMPS-388`）は `documentInvalid`、形式の版が大きい（`IMPS-2244`）は `grsJsonVersionTooNew`、書く前の点検（`IMPS-2242`）が弾いたは `documentInvalid`、刻印と命令の断りと、点検（`IMPS-2263`）を通った引数の断り（例 `IMPS-2159`）は `Agent API` と同じ値である。<br>もし形式の版が大きいファイルが、スキーマか 表 T-019 にも合わない場合、`GRS CLI` は、`reason` を `grsJsonVersionTooNew` とすること。<br>もし版が今より大きくないファイルが、スキーマにも 表 T-019 にも合わない場合、`GRS CLI` は、`reason` を `Agent API` と同じ `documentInvalid` とすること。<br>もしファイルが `FR-023` の検証に合わないために、道具が答えを作れない場合（例 稼働する曜日の無い計画への `readDelayDiagnosis`・`applyFixProposals`）、`GRS CLI` は、`reason` を `documentInvalid` とし、合わない所を `documentFaults` に入れること。<br>もし引数が誤りを持つ場合（`IMPS-2263`・`IMPS-2267`）、ファイルの名が決まりに合わない場合、またはファイルを書けない場合、`GRS CLI` は、`refusedBy` を `relay` とし、`reason` を次の値とすること —— 引数の誤りは `malformedRequest`、名の誤りは `badFileName`、既にあるファイルは `fileExists`、開いた後の変化は `fileChanged`、読み取り専用のファイル・控えかファイルかフォルダを書けない・持ち主を同じにできないは `saveFolderUnavailable` である。<br>`readSchema` を断るとき、`GRS CLI` は、`refusedBy` を `relay` とし、`reason` を、取次が同じ `requestedGrsJsonVersion` に返すのと同じ値とすること。<br>`GRS CLI` は、`reason` が決める欄（`existingFilePath`・`saveFolderPath`・`documentFaults` など）を、`AV-3` のとおりに断りに入れ、`saveFolderPath` を、書けなかったファイルのフォルダの絶対の所とすること。<br>もし渡された `GRS JSON` のファイルを開けなかった場合、`GRS CLI` は、断りに `stamp` を入れないこと。<br>`GRS CLI` は、スキーマか 表 T-019 に合わないファイル（形式の版が大きいファイルを除く）を渡された `validateDocument` を断らず、見つけた誤りを答えること（`FR-389`）。 | FR-399 |
 
 **ORIGIN**: UC-013.OK
 
@@ -988,7 +991,7 @@ UC-013 で文書に残す「変更の理由」も、どのバージョンに対�
 
 **ORIGIN**: UC-013.OK
 
-**RATIONALE**: 利用者は、`GRS Relay` と `GRS CLI` を 1 つのプラグインとして配ると定めた（BGQA139）。  
+**RATIONALE**: 利用者は、`GRS Relay` と `GRS CLI` を 1 つのプラグインとして配ると定めた（JDG-5032、BGQA139）。  
 1 度のインストールで、画面を開いた計画は `GRS Relay` で、閉じた計画は `GRS CLI` で直せる。  
 `IMPS-2270` —— `bin/` を持つプラグインは、claude.ai と Cowork でインストールできない。  
 `IMPS-2274` —— ソースだけを変えて版を進めないと、同じ版で中身の違う `GRS CLI` が 2 つできる。  

@@ -8,7 +8,7 @@ import { pathToFileURL } from 'node:url'
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { bare, specTable, unbroken } from '../contract/spec-table'
 import { settledReading } from './after-paint'
-import { CLEARING_UP_MS, DRAWN_SVG, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
+import { CLEARING_UP_MS, barPointOf, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
 import { rowOf } from './sws-case'
 
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
@@ -87,23 +87,7 @@ test.afterAll(async () => {
 
 /** @purity non-pure */
 async function openOn(page: Page, uids: readonly number[]): Promise<number> {
-  const at = await page.evaluate(
-    ({ svg, uids }: { svg: string; uids: readonly number[] }) => {
-      const drawing = document.querySelector(svg)
-      for (const uid of uids) {
-        const plan = drawing?.querySelector(`[data-figure="task-${uid}-plan"]`)
-        if (plan === null || plan === undefined) continue
-        const box = plan.getBoundingClientRect()
-        const x = box.left + box.width / 2
-        const y = box.top + box.height / 2
-        const under = document.elementFromPoint(x, y)?.closest('[data-figure]')?.getAttribute('data-figure') ?? ''
-        if (box.width <= 0 || !under.startsWith(`task-${uid}-`)) continue
-        return { uid, x, y }
-      }
-      return null
-    },
-    { svg: DRAWN_SVG, uids },
-  )
+  const at = await barPointOf(page, uids)
   expect(at, `premise: one of the Tasks ${uids.slice(0, 5).join(', ')} is drawn where it can be double-clicked`).not.toBeNull()
   if (at === null) return -1
   await page.mouse.dblclick(at.x, at.y)

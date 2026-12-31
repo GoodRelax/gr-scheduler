@@ -22,7 +22,7 @@ describe('SCN-525 -- isSuspended false is refused, not repaired', () => {
     if (decoded.ok) return
     expect(decoded.reason).toBe('RS-120')
     expect('repair' in decoded && decoded.repair !== undefined).toBe(false)
-    expect(decoded.faults.map((fault) => fault.what)).toContainEqual(expect.stringMatching(/isSuspended false.*T-019/))
+    expect(decoded.faults.map((fault) => fault.what)).toContainEqual(expect.stringMatching(/isSuspended false.*matches no progress status/))
   })
 
   // Spec: IMPS-388, T-019

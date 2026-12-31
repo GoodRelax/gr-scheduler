@@ -14,7 +14,8 @@ const EDIT_HELP = `${EDIT_SAFETY_HELP}\n` +
   'For an older file, the write and the dry run also report grsJsonVersion.'
 
 const EXPORT_NAME_HELP =
-  'Use a name relative to the current directory with no drive, leading slash, colon, device name, or ".." part. ' +
+  'Use a name relative to the current directory, or a full path to a file in any folder. ' +
+  'The name holds no device name, no ".." part, and no colon except after a drive letter. ' +
   'The export and backup names cannot point to the source file. GRS CLI makes the missing folders of the name.'
 
 const READ_ONLY_HELP =

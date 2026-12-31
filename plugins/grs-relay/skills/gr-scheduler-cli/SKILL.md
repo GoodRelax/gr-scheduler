@@ -49,4 +49,4 @@ GRS CLI and GRS Relay need Node.js 20.19 or later on the 20.x line, or Node.js 2
 
 ## Export a schedule
 
-`exportJson` and `exportMspdi` write only inside the current directory. If GRS CLI refuses with `fileExists`, ask the person before you pass `--canOverwrite true`.
+`exportJson` and `exportMspdi` write in the current directory when you pass a file name, and in any folder when you pass a full path. If GRS CLI refuses with `fileExists`, ask the person before you pass `--canOverwrite true`.

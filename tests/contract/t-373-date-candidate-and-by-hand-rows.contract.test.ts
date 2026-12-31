@@ -98,7 +98,7 @@ describe('FA-5 / FA-6 -- retired by CR-949: a finish without a start never reach
     ['a task with a planned span', () => finishedWithoutStart('2027-05-14')],
     ['a zero-length task', () => zeroLengthFinishedWithoutStart('2027-05-07')],
   ])('%s holding actualFinish without actualStart is refused by table T-019', (_name, laid) => {
-    expect(laid).toThrow(/matches no row of table T-019/)
+    expect(laid).toThrow(/matches no progress status/)
   })
 })
 

@@ -1,6 +1,6 @@
 // File: uc-005-record-actuals.test: Use-case test for UC-005 (record actuals), table T-334 row VT-1.
 import { expect, test, type Page } from '@playwright/test'
-import { VIEWPORT, answerConfirmation, countedPercentOf, drag, enableAgentApi, figureBox, launch, press, readDocument, settle } from './uc-harness'
+import { VIEWPORT, answerConfirmation, countedPercentOf, drag, enableAgentApi, figureBox, launch, press, readDocument, settle, waitPastDoubleClick } from './uc-harness'
 
 test.use({ viewport: VIEWPORT, locale: 'en-US' })
 
@@ -41,6 +41,7 @@ const markerShape = (page: Page, uid: number): Promise<string> =>
   page.evaluate((uid) => [...document.querySelectorAll('[data-figure="task-' + uid + '-marker"]')].map((e) => e.tagName).join('|'), uid)
 
 const pressMarker = async (page: Page, uid: number): Promise<void> => {
+  await waitPastDoubleClick(page)
   const marker = (await figureBox(page, 'task-' + uid + '-marker'))!
   const before = JSON.stringify(await readDocument(page))
   await page.mouse.click(marker.x + marker.w * 0.85, marker.y + marker.h / 2)

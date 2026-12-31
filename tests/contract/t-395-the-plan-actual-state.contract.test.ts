@@ -21,7 +21,7 @@ describe('T-395 -- the five states', () => {
   // left beside the finish match no row of table T-019, and GRS JSON refuses the whole document (RS-120).
   it('a task finished after a stop with a resume day left behind is refused as a whole; the finish alone is read and judged finished', () => {
     const shape = { actualStart: day(6), actualStop: day(7), plannedResume: day(8), isSuspended: true, actualFinish: day(10) }
-    expect(() => documentOf([{ uid: 1, part: { name: 'Basic design', start: day(6), finish: day(10), ...shape } }])).toThrow(/T-019/)
+    expect(() => documentOf([{ uid: 1, part: { name: 'Basic design', start: day(6), finish: day(10), ...shape } }])).toThrow(/matches no progress status/)
     const finished = { actualStart: day(6), actualFinish: day(10) }
     const document = documentOf([{ uid: 1, part: { name: 'Basic design', start: day(6), finish: day(10), ...finished } }])
     const held = (document.scheduleData.tasks ?? [])[0]!

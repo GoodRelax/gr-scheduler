@@ -107,14 +107,14 @@ function isPressInPlace(grab: string, press: PointerPress, release: PointerInput
   return isPressOnly && !hasDraggedPastThreshold(press, release)
 }
 
-// Spec: T-023d, MK-13, GO-10, IMPS-517, IMPS-1678, GO-1, GO-2, IMPS-1599, IMPS-1646, IMPS-1652, IMPS-1656, PE-13, PE-3, IMPS-457, IMPS-1733, IMPS-1658
+// Spec: T-023d, MK-13, GO-10, IMPS-517, IMPS-1678, GO-1, GO-2, IMPS-1599, IMPS-1646, IMPS-1652, IMPS-1656, PE-13, PE-3, IMPS-457, IMPS-1733, IMPS-1658, IMPS-2340
 /** @purity pure */
 export function commandFromGrab(
   release: PointerInput,
   press: PointerPress,
   context: InputContext,
 ): TranslatedInput {
-  const hit = grabbedHitOf(press, context)
+  const hit = grabbedHitOf(press, release, context)
   if (hit === null) return CONSUMED_ELSEWHERE
   const item = hit.item
   if (hit.grab === 'GA-24') {
@@ -223,11 +223,11 @@ function resumeMarkWrite(context: InputContext, release: PointerInput, uid: numb
   }])
 }
 
-// Spec: EL-18, MK-13
+// Spec: EL-18, MK-13, IMPS-2340
 // Trap: judged above MK-13 and every grab row; judged by the caller alone, a Task body's second press opens its name.
 /** @purity pure */
-function grabbedHitOf(press: PointerPress, context: InputContext): Hit | null {
-  return isSwallowedSecondPress(press, context) ? null : press.hit
+function grabbedHitOf(press: PointerPress, release: PointerInput, context: InputContext): Hit | null {
+  return isSwallowedSecondPress(press, release, context) ? null : press.hit
 }
 
 // Spec: MK-13, IMPS-1522

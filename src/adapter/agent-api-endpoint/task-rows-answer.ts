@@ -174,7 +174,7 @@ interface CheckResult {
 }
 
 // Why: null means the check could not run; a count of 0 means it ran and found nothing (IMPS-2168).
-type RunCheck = (document: Document, readAt: string) => CheckResult | null
+type RunCheck = (document: Document, readAt: string, unmatchedTaskUids: readonly number[]) => CheckResult | null
 
 /** @purity pure */
 function perTask(uids: readonly number[]): CheckResult {
@@ -185,15 +185,18 @@ const TASK_POINTER = /^\/scheduleData\/tasks\/(\d+)(?:\/|$)/
 
 // Spec: IMPS-2177
 /** @purity pure */
-function invalidPlacesOf(document: Document): CheckResult {
+function invalidPlacesOf(document: Document, unmatchedTaskUids: readonly number[]): CheckResult {
   const verdict = validateImportedDocument({ document, fileFormat: 'grsJson', byteLength: 0, emptyRowTaskUids: [] })
-  if (verdict.ok) return { problemCount: 0, problemTaskUids: NO_ROWS }
-  const uids = verdict.refusals.flatMap(/** @purity pure */ ({ at }) => {
+  const refusals = verdict.ok ? [] : verdict.refusals
+  const uids = refusals.flatMap(/** @purity pure */ ({ at }) => {
     const index = TASK_POINTER.exec(at)?.[1]
     const uid = index === undefined ? undefined : document.scheduleData.tasks?.[Number(index)]?.uid
     return uid === undefined ? [] : [uid]
   })
-  return { problemCount: verdict.refusals.length, problemTaskUids: [...new Set(uids)].sort((a, b) => a - b) }
+  return {
+    problemCount: refusals.length + unmatchedTaskUids.length,
+    problemTaskUids: [...new Set([...uids, ...unmatchedTaskUids])].sort((a, b) => a - b),
+  }
 }
 
 // Spec: IMPS-2165
@@ -207,14 +210,14 @@ function nowInDocumentZone(document: Document, readAt: string): string {
 const CHECKS: Readonly<Record<CheckKind, RunCheck>> = {
   // Spec: IMPS-2163
   schemaViolation: () => perTask(NO_ROWS),
-  documentInvalid: invalidPlacesOf,
+  documentInvalid: (document, _readAt, unmatchedTaskUids) => invalidPlacesOf(document, unmatchedTaskUids),
   actualFinishBeforeActualStart: ({ scheduleData }) => perTask(tasksFinishedBeforeStarted(scheduleData)),
   actualFinishWithoutActualStart: ({ scheduleData }) => perTask(tasksFinishedWithoutStart(scheduleData)),
   actualDateAfterNow: (document, readAt) =>
     perTask(tasksWithActualAfter(document.scheduleData, nowInDocumentZone(document, readAt), isTimeOfDayVisibleOf(document.documentSettings ?? {}))),
   // Why: this check alone follows a dependency to its task, which an invalid document may lack (IMPS-2166).
-  plannedStartBeforePredecessorFinish: (document) =>
-    invalidPlacesOf(document).problemCount > 0 ? null : perTask(tasksPlannedBeforePredecessorFinish(document.scheduleData)),
+  plannedStartBeforePredecessorFinish: (document, _readAt, unmatchedTaskUids) =>
+    invalidPlacesOf(document, unmatchedTaskUids).problemCount > 0 ? null : perTask(tasksPlannedBeforePredecessorFinish(document.scheduleData)),
   /** @purity pure */
   plannedFinishPassedWithoutActualFinish: ({ scheduleData }) => {
     const uids = tasksPastPlannedFinish(scheduleData)
@@ -236,11 +239,17 @@ function chosenKindsOf(checkKinds: readonly CheckKind[] | undefined): readonly C
   return checkKinds === undefined || checkKinds.length === 0 ? CHECK_KINDS : CHECK_KINDS.filter((kind) => checkKinds.includes(kind))
 }
 
-// Spec: FR-389, AV-49, IMPS-2168
+// Spec: FR-389, AV-49, IMPS-2168, IMPS-2177
+// Why: GRS opens no document with a task outside table T-019, so only GRS CLI hands in unmatchedTaskUids.
 /** @purity pure */
-export function documentChecksOf(document: Document, checkKinds: readonly CheckKind[] | undefined, readAt: string): readonly DocumentCheck[] {
+export function documentChecksOf(
+  document: Document,
+  checkKinds: readonly CheckKind[] | undefined,
+  readAt: string,
+  unmatchedTaskUids: readonly number[] = NO_ROWS,
+): readonly DocumentCheck[] {
   return chosenKindsOf(checkKinds).map(/** @purity pure */ (checkKind) => {
-    const result = CHECKS[checkKind](document, readAt)
+    const result = CHECKS[checkKind](document, readAt, unmatchedTaskUids)
     return { checkKind, hasRun: result !== null, ...(result ?? { problemCount: null, problemTaskUids: NO_ROWS }) }
   })
 }
