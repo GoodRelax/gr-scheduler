@@ -130,7 +130,7 @@ function askingPressedOn(on: ScreenPart | null, session: ScreenSession): Pressed
 }
 
 // Spec: IN-1, NT-7, WB-10, OP-3, OP-4, OP-24
-// Why: a file read can replace the surface or question under a held press (DFC-4164); a surface under a question takes no press but its title bar (DFC-4165); a question is told by reference, as a second QN-5 is another.
+// Why: a file read can replace the surface or question under a held press (DFC-4164); a surface under a question takes no press but its title bar (DFC-4171); a question is told by reference, as a second QN-5 is another.
 /** @purity pure */
 export function isPressedAskingUnanswerable(press: PointerPress | null, session: ScreenSession): boolean {
   const asking = press?.askingAtPress

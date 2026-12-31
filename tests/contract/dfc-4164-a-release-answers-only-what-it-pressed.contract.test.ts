@@ -23,10 +23,13 @@ import {
   type StandInFile,
 } from './cr-610-file-flow-stage'
 import { specTable, unbroken } from './spec-table'
+import { pointerOf, SCREEN } from '../unit/cr-541-stage'
+import type { HumanInput } from '../../src/adapter/input-command-translator/input-command-translator'
 
 const MSPDI = UTF8.encode(readRepoFile('docs/about/samples/sample-medium-sfa-webapp.en.xml', 'utf8'))
 const THIRD_TASK_GROUP = 'cccccccc-0000-4000-8000-00000000000c'
 const RESET_ENTRY = 'IC-139'
+const DELETE_TASK_GROUP_ENTRY = 'IC-82'
 
 const OP_3 = '`GRS` は、置き換え、合流、重ねの 3 つから取り込み方法を選ぶ入口を示すこと。'
 const OP_4 = '作成者が現在の文書を置き換えるとき、`GRS` は、文書を捨てる前に未保存の編集について確認すること。'
@@ -34,6 +37,7 @@ const OP_24 = '作成者がキャンセルを押したとき、`GRS` は、現�
 
 const keyNamed = (key: string): Parameters<ShellStage['key']>[0] => ({ ...keyOfRow('SK-25'), key })
 const ruleOf = (id: string): string => unbroken(specTable('T-024a').rows.find((one) => one.id === id)?.cells.join(' ') ?? '')
+const taskGroupIdsOf = (built: ShellStage): string[] => (built.loop.agentApiSeams().source.readSnapshot().document.scheduleData.taskGroups ?? []).map((one) => one.id)
 const surfaceNow = (built: ShellStage): string | null => built.last().openModal?.surface ?? null
 const questionNow = (built: ShellStage): string | null => built.last().confirmation?.question ?? null
 
@@ -170,7 +174,7 @@ describe('DFC-4164 a press held on the question before leaves QN-5 to be asked',
 })
 
 // Spec: OP-4, OP-13, QN-5, IN-1
-describe('DFC-4165 a press held on a surface does nothing once a question stands over it', () => {
+describe('DFC-4171 a press held on a surface does nothing once a question stands over it', () => {
   const HELD_ON_SAVE_AS = [
     { named: 'a format', entry: null, extra: { format: 'IO-2' } },
     { named: 'the close entry', entry: 'IC-52', extra: {} },
@@ -189,6 +193,22 @@ describe('DFC-4165 a press held on a surface does nothing once a question stands
     expect(surfaceNow(built)).toBe(EXPORT_CHOOSER())
     expect(built.browser.saveQuestions()).toBe(0)
     expect(built.loop.hasUnsavedEdits(), OP_4).toBe(true)
+  })
+
+  it.each(['Y', 'N'])('SCN-558 Given a format is held, When QN-5 rises and is answered by %s before the release, Then the release writes the file', async (key) => {
+    const built = await shellStage()
+    const land = await beginReopeningOverEdits(built)
+    await raiseExportChooser(built)
+    const letGo = await built.hold(EXPORT_CHOOSER(), null, { format: 'IO-2' })
+    await land()
+    expect(questionNow(built), 'premise: QN-5 rose over the dialog').toBe('QN-5')
+    await built.key(keyNamed(key))
+    expect([questionNow(built), surfaceNow(built)], 'premise: QN-5 is answered').toEqual([null, EXPORT_CHOOSER()])
+    built.browser.toSave.push(built.file('out.json', new Uint8Array()))
+    await letGo()
+    await settle()
+    expect(built.browser.saveQuestions()).toBe(1)
+    expect(surfaceNow(built)).toBeNull()
   })
 
   it.each(['proceed', 'cancel'] as const)('Given the release did nothing, When QN-5 is answered by %s, Then the Save As Dialog still writes the file', async (answer) => {
@@ -211,7 +231,7 @@ describe('DFC-4165 a press held on a surface does nothing once a question stands
 })
 
 // Spec: NT-7, IN-1, IN-4, WB-10
-describe('DFC-4165 while a question stands, a press on the surface under it does nothing', () => {
+describe('DFC-4171 while a question stands, a press on the surface under it does nothing', () => {
   async function questionOverSaveAs(): Promise<ShellStage> {
     const built = await shellStage()
     const land = await beginReopeningOverEdits(built)
@@ -240,6 +260,23 @@ describe('DFC-4165 while a question stands, a press on the surface under it does
     await built.key(keyNamed('N'))
     await letGo()
     expect([questionNow(built), surfaceNow(built)]).toEqual([null, EXPORT_CHOOSER()])
+    expect(built.browser.saveQuestions()).toBe(0)
+  })
+
+  // Spec: SCN-557, WB-10, GR-24
+  it('SCN-557 Given QN-5 stands over the Save As Dialog, When its title band is dragged to the right, Then the dialog moves and QN-5 stands', async () => {
+    const built = await questionOverSaveAs()
+    const windowBox = { x: 400, y: 280, width: 200, height: 240 }
+    const range = { x: 0, y: 0, width: SCREEN.width, height: SCREEN.height }
+    await built.hold(EXPORT_CHOOSER(), null, {
+      windowGrab: { window: 'closeOnlyTitledSurface', region: 'titleBand', windowBox, range, floor: { width: 200, height: 240 } },
+    })
+    built.loop.receiveInput(pointerOf('move', 560, 300))
+    await built.repaint()
+    built.loop.receiveInput(pointerOf('up', 560, 300))
+    await built.repaint()
+    expect(built.last().openModalAt).toEqual({ x: windowBox.x + 60, y: windowBox.y })
+    expect([questionNow(built), surfaceNow(built)]).toEqual(['QN-5', EXPORT_CHOOSER()])
     expect(built.browser.saveQuestions()).toBe(0)
   })
 
@@ -293,7 +330,13 @@ describe('DFC-4164 a press whose own surface or question still stands is answere
 
 // Spec: NT-7
 describe('DFC-4164 a held answer key answers one question', () => {
-  const heardFrom = (events: readonly { readonly key: string; readonly repeat: boolean; readonly ctrlKey?: boolean }[]): string[] => {
+  interface KeyDown {
+    readonly key: string
+    readonly repeat: boolean
+    readonly ctrlKey?: boolean
+  }
+
+  const keyboardInto = (receive: (input: HumanInput) => void): ((one: KeyDown) => void) => {
     const listeners = new Map<string, (event: Event) => void>()
     const host = {
       innerWidth: 800,
@@ -301,12 +344,14 @@ describe('DFC-4164 a held answer key answers one question', () => {
       addEventListener: (type: string, listener: (event: Event) => void) => void listeners.set(type, listener),
       removeEventListener: () => undefined,
     }
-    const heard: string[] = []
     const source = domInputSource(host as never, () => false, {} as never)
-    source.watchInput((input) => void (input.kind === 'key' && heard.push(input.key)))
-    for (const one of events) {
-      listeners.get('keydown')?.({ code: '', ctrlKey: false, shiftKey: false, altKey: false, metaKey: false, preventDefault: () => undefined, ...one } as unknown as Event)
-    }
+    source.watchInput(receive)
+    return (one) => listeners.get('keydown')?.({ code: '', ctrlKey: false, shiftKey: false, altKey: false, metaKey: false, preventDefault: () => undefined, ...one } as unknown as Event)
+  }
+
+  const heardFrom = (events: readonly KeyDown[]): string[] => {
+    const heard: string[] = []
+    events.forEach(keyboardInto((input) => void (input.kind === 'key' && heard.push(input.key))))
     return heard
   }
 
@@ -316,5 +361,53 @@ describe('DFC-4164 a held answer key answers one question', () => {
 
   it('Given Ctrl+Y is held, When its keydown repeats, Then every one is reported, so redoing goes on', () => {
     expect(heardFrom([{ key: 'y', repeat: false, ctrlKey: true }, { key: 'y', repeat: true, ctrlKey: true }])).toEqual(['Y', 'Y'])
+  })
+
+  // Spec: SCN-549, QN-1, QN-5, OP-4
+  it.each(['y', 'n'])('SCN-549 Given QN-1 was answered by %s and the key stays down, When the read raises QN-5 and the key repeats, Then QN-5 stands until n is pressed again', async (key) => {
+    const built = await shellStage()
+    const land = await beginReopeningOverEdits(built)
+    const type = keyboardInto((input) => built.loop.receiveInput(input))
+    await built.press(surfaceOfEntrance(DELETE_TASK_GROUP_ENTRY), DELETE_TASK_GROUP_ENTRY, { taskGroupId: THIRD_TASK_GROUP })
+    expect(questionNow(built), 'premise: deleting a task group that holds a task asks').toBe('QN-1')
+    type({ key, repeat: false })
+    await built.repaint()
+    expect(questionNow(built), 'premise: the key answered QN-1').toBeNull()
+    expect(taskGroupIdsOf(built).includes(THIRD_TASK_GROUP), 'premise: y deletes, n keeps').toBe(key === 'n')
+    await land()
+    for (let count = 0; count < 3; count += 1) type({ key, repeat: true })
+    await settle()
+    await built.repaint()
+    expect(questionNow(built), OP_4).toBe('QN-5')
+    expect(built.loop.hasUnsavedEdits(), OP_4).toBe(true)
+    const kept = built.loop.agentApiSeams().source.readSnapshot().document
+    type({ key: 'n', repeat: false })
+    await settle()
+    await built.repaint()
+    expect(questionNow(built)).toBeNull()
+    expect(built.loop.agentApiSeams().source.readSnapshot().document).toBe(kept)
+    expect(built.loop.hasUnsavedEdits()).toBe(true)
+  })
+
+  // Spec: SCN-551, SK-25
+  it('SCN-551 Given no question stands and nothing is unsaved, When n is kept down and repeats 3 times, Then one new document is started and nothing is asked', async () => {
+    const built = await shellStage()
+    const documentNow = () => built.loop.agentApiSeams().source.readSnapshot().document
+    const type = keyboardInto((input) => built.loop.receiveInput(input))
+    const press = async (repeat: boolean): Promise<void> => {
+      type({ key: 'n', repeat })
+      await settle()
+      await built.repaint()
+    }
+    expect([questionNow(built), built.loop.hasUnsavedEdits()], 'premise: no question, no unsaved edit').toEqual([null, false])
+    const opened = documentNow()
+    await press(false)
+    const started = documentNow()
+    expect(started, 'premise: n started a new document').not.toBe(opened)
+    for (let count = 0; count < 3; count += 1) await press(true)
+    expect(documentNow()).toBe(started)
+    expect(questionNow(built)).toBeNull()
+    await press(false)
+    expect(documentNow(), 'premise: a second start would have shown').not.toBe(started)
   })
 })
