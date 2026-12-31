@@ -8,40 +8,27 @@
 
 | 区分 | 語の数 |
 | --- | ---: |
-| 画面に出る語 | 3 |
+| 画面に出る語 | 0 |
 | MCP の説明だけに出る語 | 0 |
-| 外との約束の群にあり、凍結した契約で突き合わなかった語 | 10 |
+| 外との約束の群にあり、凍結した契約で突き合わなかった語 | 0 |
 | 仕様とコードの中だけの語 | 457 |
-| 確かめ済み（拠り所あり） | 1322 |
+| 確かめ済み（拠り所あり） | 1335 |
 | 計 | 1792 |
 
-## 画面に出る語（3 語）
+## 画面に出る語（0 語）
 
 | # | キー | 英語の名 | 日本語の名 | 持ち主 | 群 | 意味（英語） |
 | ---: | --- | --- | --- | --- | --- | --- |
-| 1 | `mspdiImportLimitationsDialog` | MSPDI Import Limitations Dialog | MSPDI インポート制限事項ダイアログ |  | 画面の大きな区分 | The MSPDI Import Limitations Dialog: shows the fixed limitations of MSPDI import after GRS has read and checked an MSPDI file and before GRS asks how to import it. The MSPDI Import Limitations Dialog has the buttons OK and Cancel. |
-| 2 | `mspdiExportLimitationsDialog` | MSPDI Export Limitations Dialog | MSPDI エクスポート制限事項ダイアログ |  | 画面の大きな区分 | The MSPDI Export Limitations Dialog: shows the fixed limitations of MSPDI export before GRS writes an MSPDI file. The MSPDI Export Limitations Dialog has the buttons OK and Cancel. |
-| 3 | `taskAiUsageNoteField` | AI Usage Note | AI Usage Note | Task | プロパティパネルの欄 | The Properties Panel field that shows and edits the AI Usage Note of the selected task or milestone. |
 
 ## MCP の説明だけに出る語（0 語）
 
 | # | キー | 英語の名 | 日本語の名 | 持ち主 | 群 | 意味（英語） |
 | ---: | --- | --- | --- | --- | --- | --- |
 
-## 外との約束の群にあり、凍結した契約で突き合わなかった語（10 語）
+## 外との約束の群にあり、凍結した契約で突き合わなかった語（0 語）
 
 | # | キー | 英語の名 | 日本語の名 | 持ち主 | 群 | 意味（英語） |
 | ---: | --- | --- | --- | --- | --- | --- |
-| 1 | `aiUsageNote` | aiUsageNote | aiUsageNote |  | タスクと依存 | Free text in `Task.grs` for estimated and actual AI usage and charges. Omit the key when empty. |
-| 2 | `openAsQuestion` | openAsQuestion | openAsQuestion | pendingQuestion | 受け渡す値の型 | The question that the Open As Dialog puts to the person: how to open the document that the AI handed over, by replace, merge or overlay as the baseline. |
-| 3 | `reasonNoOpenedFile` | noOpenedFile | noOpenedFile | reason | 断りと理由 | The GRS page holds no file that GRS can read again. |
-| 4 | `reasonUnsavedEditsExist` | unsavedEditsExist | unsavedEditsExist | reason | 断りと理由 | The GRS page holds unsaved edits, and canDiscardUnsavedEdits true was not given, or the document changed after the refusal that the caller asked the person about. |
-| 5 | `reasonOpenedFileUnreadable` | openedFileUnreadable | openedFileUnreadable | reason | 断りと理由 | GRS could not read the whole file that the person opened: the file is gone, moved, empty, half written, or broken in some places. |
-| 6 | `canDiscardUnsavedEdits` | canDiscardUnsavedEdits | canDiscardUnsavedEdits |  | 断りと理由 | Whether reopenFile may discard the unsaved edits on the GRS page; ask the person first. |
-| 7 | `appliesMspdiBaseline` | appliesMspdiBaseline | appliesMspdiBaseline |  | 断りと理由 | Whether reopenFile also applies the Baseline from the MSPDI file; ask the person first. |
-| 8 | `removesMissingReferences` | removesMissingReferences | removesMissingReferences |  | 断りと理由 | Whether reopenFile removes references to tasks that are missing from the file or that GRS cannot import; ask the person first. |
-| 9 | `causeMspdiBaselineChoiceNeeded` | mspdiBaselineChoiceNeeded | mspdiBaselineChoiceNeeded | cause | 断りと理由 | The MSPDI file has a Baseline, so GRS needs the answer whether GRS also applies the Baseline from the MSPDI file. |
-| 10 | `causeMissingReferenceChoiceNeeded` | missingReferenceChoiceNeeded | missingReferenceChoiceNeeded | cause | 断りと理由 | Tasks in the file refer to tasks that are missing from the file or that GRS cannot import, so GRS needs the answer whether GRS removes the references. |
 
 ## 仕様とコードの中だけの語（457 語）
 

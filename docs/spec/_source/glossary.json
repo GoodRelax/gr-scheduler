@@ -6980,6 +6980,9 @@
    "xGroup": "task",
    "xSpecTableRowId": "P-24",
    "xSince": "2.1.0",
+   "checkedBasis": [
+    "JDG-5087"
+   ],
    "xUses": [
     "grsJsonSchema",
     "spec",
@@ -14584,7 +14587,8 @@
    "xGroup": "screenAreas",
    "xParent": "dialog",
    "checkedBasis": [
-    "JDG-4627"
+    "JDG-4627",
+    "JDG-5033"
    ],
    "xSpecTableRowId": "U-69",
    "xUses": [
@@ -14678,6 +14682,9 @@
    "xGroup": "screenAreas",
    "xParent": "dialog",
    "xSpecTableRowId": "U-72",
+   "checkedBasis": [
+    "JDG-5019"
+   ],
    "xUses": [
     "screen",
     "spec"
@@ -14696,6 +14703,9 @@
    "xGroup": "screenAreas",
    "xParent": "dialog",
    "xSpecTableRowId": "U-73",
+   "checkedBasis": [
+    "JDG-5019"
+   ],
    "xUses": [
     "screen",
     "spec"
@@ -22437,6 +22447,9 @@
    "xIdentifier": "aiUsageNoteField",
    "xOwner": "Task",
    "xSpecTableRowId": "PR-58",
+   "checkedBasis": [
+    "JDG-5087"
+   ],
    "xUses": [
     "screen",
     "spec"
@@ -30496,6 +30509,9 @@
    "xParent": "pendingQuestion",
    "xOwner": "pendingQuestion",
    "xSince": "2.0.0",
+   "checkedBasis": [
+    "JDG-4905"
+   ],
    "xUses": [
     "agentApi",
     "mcpText",
@@ -34038,6 +34054,9 @@
    "xParent": "agentApiReason",
    "xOwner": "reason",
    "xSince": "2026-12-29T00:00:00Z",
+   "checkedBasis": [
+    "JDG-5076"
+   ],
    "xUses": [
     "agentApi",
     "mcpText",
@@ -34058,6 +34077,9 @@
    "xParent": "agentApiReason",
    "xOwner": "reason",
    "xSince": "2026-12-29T00:00:00Z",
+   "checkedBasis": [
+    "JDG-5076"
+   ],
    "xUses": [
     "agentApi",
     "mcpText",
@@ -34078,6 +34100,9 @@
    "xParent": "agentApiReason",
    "xOwner": "reason",
    "xSince": "2026-12-29T00:00:00Z",
+   "checkedBasis": [
+    "JDG-5076"
+   ],
    "xUses": [
     "agentApi",
     "mcpText",
@@ -35906,6 +35931,9 @@
    },
    "xGroup": "refusals",
    "xSince": "2026-12-29T00:00:00Z",
+   "checkedBasis": [
+    "JDG-5076"
+   ],
    "xUses": [
     "agentApi",
     "mcpText",
@@ -35924,6 +35952,9 @@
    },
    "xGroup": "refusals",
    "xSince": "2026-12-30T00:00:00Z",
+   "checkedBasis": [
+    "JDG-5025"
+   ],
    "xUses": [
     "agentApi",
     "mcpText",
@@ -35942,6 +35973,10 @@
    },
    "xGroup": "refusals",
    "xSince": "2026-12-30T00:00:00Z",
+   "checkedBasis": [
+    "JDG-5050",
+    "JDG-5067"
+   ],
    "xUses": [
     "agentApi",
     "mcpText",
@@ -36157,6 +36192,9 @@
    "xParent": "cause",
    "xOwner": "cause",
    "xSince": "2026-12-30T00:00:00Z",
+   "checkedBasis": [
+    "JDG-5025"
+   ],
    "xUses": [
     "agentApi",
     "mcpText",
@@ -36178,6 +36216,9 @@
    "xParent": "cause",
    "xOwner": "cause",
    "xSince": "2026-12-30T00:00:00Z",
+   "checkedBasis": [
+    "JDG-5067"
+   ],
    "xUses": [
     "agentApi",
     "mcpText",
