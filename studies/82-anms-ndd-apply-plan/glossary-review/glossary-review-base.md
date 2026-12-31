@@ -10,10 +10,10 @@
 | --- | ---: |
 | 画面に出る語 | 0 |
 | MCP の説明だけに出る語 | 0 |
-| 外との約束の群にあり、凍結した契約で突き合わなかった語 | 0 |
+| 外との約束の群にあり、凍結した契約で突き合わなかった語 | 1 |
 | 仕様とコードの中だけの語 | 457 |
 | 確かめ済み（拠り所あり） | 1335 |
-| 計 | 1792 |
+| 計 | 1793 |
 
 ## 画面に出る語（0 語）
 
@@ -25,10 +25,11 @@
 | # | キー | 英語の名 | 日本語の名 | 持ち主 | 群 | 意味（英語） |
 | ---: | --- | --- | --- | --- | --- | --- |
 
-## 外との約束の群にあり、凍結した契約で突き合わなかった語（0 語）
+## 外との約束の群にあり、凍結した契約で突き合わなかった語（1 語）
 
 | # | キー | 英語の名 | 日本語の名 | 持ち主 | 群 | 意味（英語） |
 | ---: | --- | --- | --- | --- | --- | --- |
+| 1 | `reasonZeroLengthTask` | zeroLengthTask | zeroLengthTask | reason | 断りと理由 | The command would make a task of zero length that is not a milestone: finish is the same instant as start. |
 
 ## 仕様とコードの中だけの語（457 語）
 
@@ -333,7 +334,7 @@
 | 297 | `textOfDay` | textOfDay | textOfDay |  | entity の層 | Writes a calendar day as text (YYYY-MM-DD). |
 | 298 | `textOfDayEnd` | textOfDayEnd | textOfDayEnd |  | entity の層 | Writes the end of a day as a date-time text. |
 | 299 | `textOfDayStart` | textOfDayStart | textOfDayStart |  | entity の層 | Writes the start of a day as a date-time text. |
-| 300 | `textOfFinishSide` | textOfFinishSide | textOfFinishSide |  | entity の層 | Writes a day as a finish date-time, with the project's default finish time. |
+| 300 | `textOfFinishSide` | textOfFinishSide | textOfFinishSide |  | entity の層 | Writes the end of a day as a finish date-time: the day at the default finish time, or 00:00:00 on the next day when the default finish time is 00:00:00. |
 | 301 | `textOfInstant` | textOfInstant | textOfInstant |  | entity の層 | Writes an instant as a date-time text. |
 | 302 | `textOfStartSide` | textOfStartSide | textOfStartSide |  | entity の層 | Writes a day as a start date-time, with the project's default start time; a milestone takes the finish time. |
 | 303 | `viewTimeZoneInEffectOf` | viewTimeZoneInEffectOf | viewTimeZoneInEffectOf |  | entity の層 | The time zone the screen is shown in, from the Schedule Data time zone and the view time zone. |

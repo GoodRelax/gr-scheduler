@@ -269,6 +269,7 @@ export type RefusalReason =
   | 'noCalendar'
   | 'fillAndStrokeBothInvisible'
   | 'finishBeforeStart'
+  | 'zeroLengthTask'
   | 'actualFinishBeforeActualStart'
   | 'lastDayBeforeFirstDay'
   | 'slopeWithoutFinish'
