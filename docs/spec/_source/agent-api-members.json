@@ -108,7 +108,7 @@
   },
   "saveFolderNotAllowed": {
    "en": [
-    "The person did not allow GRS Relay to save files in {saveFolderPath}.",
+    "GRS Relay did not get permission from the person to save files in {saveFolderPath}.",
     "GRS Relay saved nothing.",
     "Do not try {saveFolderPath} again unless the person asks you to.",
     "To save in the save folder of the relay's settings, pass a file name without a folder."
@@ -148,8 +148,8 @@
     "en": "Answer"
    },
    "answerDescription": {
-    "ja": "「いつもよい」を選ぶと、GRS Relay は、次から、{saveFolderPath} と下のフォルダに、聞かずに保存します。",
-    "en": "If you choose Always, GRS Relay saves in {saveFolderPath} and the folders below without asking again."
+    "ja": "「いつもよい」を選ぶと、GRS Relay は、次から、{saveFolderPath} と、中のフォルダに、聞かずに保存します。",
+    "en": "If you choose Always, GRS Relay saves in {saveFolderPath} and all subfolders without asking again."
    },
    "always": {
     "ja": "いつもよい",
@@ -165,8 +165,8 @@
    }
   },
   "allowedFoldersFileHeader": {
-   "ja": "# GRS Relay は、下のフォルダに、聞かずに保存します。許可を取り消すには、フォルダの行を消してください。",
-   "en": "# GRS Relay saves in the folders below without asking. To take back a permission, delete the line of the folder."
+   "ja": "# GRS Relay は、一覧のフォルダと、一覧のフォルダの中のフォルダに、聞かずに保存します。許可を取り消すには、フォルダの行を消してください。",
+   "en": "# GRS Relay saves without asking in the folders on the list and in all subfolders. To take back a permission, delete the line of the folder."
   }
  },
  "relayNoteTexts": {
