@@ -269,7 +269,7 @@ function fontFamilyFromSettings() {
   const row = rows.get('S-246') // "画面と書き出す絵の字の書体の並び" -- named for exactly this use
   const ja = row && row.default && row.default.ja
   if (typeof ja === 'string') return ja.replace(/`/g, '')
-  return '"Yu Gothic UI", "Yu Gothic", YuGothic, "BIZ UDPGothic", sans-serif'
+  return '"Yu Gothic UI", "Yu Gothic", YuGothic, "BIZ UDPGothic", "Hiragino Sans", "Noto Sans JP", "Noto Sans CJK JP", "IPAexGothic", "IPAGothic", sans-serif'
 }
 
 function provenanceComment(figureFile) {

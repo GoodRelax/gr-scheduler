@@ -2405,8 +2405,7 @@ def not_stored_cell(cell):
         return ("'%s'" % cell['lit'], "'%s'" % cell['lit'])
     # ⭐ A CELL PRINTED AS ONE CODE SPAN AND NOTHING ELSE STATES ITS VALUE IN
     # THAT SPAN. S-246 (CR-419) is the first such row: its value is the CSS
-    # `font-family` list `"Yu Gothic UI", "Yu Gothic", YuGothic, "BIZ UDPGothic",
-    # sans-serif`, printed in backticks and carrying no `lit`. The span is the
+    # `font-family` list `"Yu Gothic UI", "Yu Gothic", ..., sans-serif`, printed in backticks and carrying no `lit`. The span is the
     # same in every edition, so reading it is reading the value, not a guess.
     # ⛔ Only a WHOLE-cell span: a cell with prose around a span (e.g. "same as
     # `S-53`") is not a value, and a span holding a single quote or a backslash
