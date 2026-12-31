@@ -13,7 +13,7 @@ GoodRelax Scheduler Relay は、GRS のページをあなたの PC（127.0.0.1�
 |---|---|
 | Claude Code（ターミナル・IDE の拡張機能・デスクトップアプリの Code タブ） | 動きます |
 | Claude Desktop のチャット（Cowork を含む） | プラグインの代わりに、[ダウンロードページ](https://goodrelax.github.io/gr-scheduler/download/)の gr-scheduler-relay.mcpb を使ってください |
-| claude.ai とモバイルアプリ | 動きません（PC のプログラムを起動しません） |
+| claude.ai とモバイルアプリ | 動きません（claude.ai とモバイルアプリは、PC のプログラムを起動しません） |
 
 プラグインは、PC にインストールした Node.js で動きます。Node.js 20.19 以上の 20.x か、22.12 以上が必要です。Node.js が無いか古いとき、Claude は、Node.js を公式サイトからダウンロードしてインストールしてよいかを、あなたに尋ねます。Claude がインストールするのは、あなたが「はい」と答えたときだけです。
 

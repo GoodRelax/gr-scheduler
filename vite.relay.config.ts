@@ -56,7 +56,8 @@ const missing = saveFolder === undefined ? 'no saveFolder value arrived'
   : saveFolder.startsWith('\${') ? 'the saveFolder value arrived unfilled: ' + saveFolder
   : null
 const saveFolderSetting = missing === null ? { saveFolder } : {}
-log('GoodRelax Scheduler Relay [info]: the save folder is ' + saveFolderOf(saveFolderSetting) + ' (' + (missing === null ? 'the saveFolder value as it arrived' : 'the default, because ' + missing) + ')')
+const told = saveFolderOf(saveFolderSetting) + ' (' + (missing === null ? 'the saveFolder value as it arrived' : 'the default, because ' + missing) + ')'
+log('GoodRelax Scheduler Relay [info]: the save folder is ' + told.replace(/[\\r\\n]+/g, ' '))
 const relay = await startMcpRelay({
   input: process.stdin,
   output: process.stdout,

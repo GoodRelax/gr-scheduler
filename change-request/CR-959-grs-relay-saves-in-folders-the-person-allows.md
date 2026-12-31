@@ -151,7 +151,7 @@ README の「保存する場所」の段（足した事: Claude Code に足し�
 | 同じ段の「既定は…」のかっこ | 既定は `${HOME}/Documents/GRS`。`${HOME}` はホームのフォルダ | the default is `${HOME}/Documents/GRS`; `${HOME}` means your home folder |
 | ダウンロードページのプラグインの文 | Claude Code では、プラグインをインストールすると、GoodRelax Scheduler Relay と GoodRelax Scheduler Command Line Interface の両方を使えます。 | In Claude Code, one plugin installs both GoodRelax Scheduler Relay and GoodRelax Scheduler Command Line Interface. |
 | README の設定の表の「保存先のフォルダ」の既定 | 空: ホームのフォルダの中の `Documents/GRS` フォルダ | empty: the folder `Documents/GRS` in your home folder |
-| README の「動く場所」の表の 2 行目と 3 行目（Cowork の行を消す） | Claude Desktop のチャット（Cowork を含む）｜プラグインの代わりに、ダウンロードページの gr-scheduler-relay.mcpb を使ってください<br>claude.ai とモバイルアプリ｜動きません（PC のプログラムを起動しません） | Chat in Claude Desktop, Cowork included ｜ Use gr-scheduler-relay.mcpb from the download page instead of the plugin<br>Claude on the web and in the mobile apps ｜ Does not run (starts no program on your PC) |
+| README の「動く場所」の表の 2 行目と 3 行目（Cowork の行を消す） | Claude Desktop のチャット（Cowork を含む）｜プラグインの代わりに、ダウンロードページの gr-scheduler-relay.mcpb を使ってください<br>claude.ai とモバイルアプリ｜動きません（claude.ai とモバイルアプリは、PC のプログラムを起動しません） | Chat in Claude Desktop, Cowork included ｜ Use gr-scheduler-relay.mcpb from the download page instead of the plugin<br>Claude on the web and in the mobile apps ｜ Does not run (Claude on the web and in the mobile apps starts no program on your PC) |
 | `names.json` の `marketplaceDescription` | （英語だけ） | GoodRelax Scheduler (GRS) for Claude Code: GoodRelax Scheduler Relay and GoodRelax Scheduler Command Line Interface in one plugin. |
 
 ダウンロードページの OneDrive の注意（日・英）は、そのままで正しい。README の「ダウンロードページ」の語には、今と同じリンクを付ける。
@@ -170,7 +170,7 @@ README の「保存する場所」の段（足した事: Claude Code に足し�
 
 ## 7. 残る問いと、残る仕事
 
-オーナーの答えを待つ問いは無い。BGQA150 の 3 つと BGQA153 の 3 つは、2026-12-31 に決まった。
+オーナーの答えを待つ問いは無い。BGQA150 の 3 つと BGQA153 の 3 つと BGQA155 の 2 つは、2026-12-31 に決まった。BGQA155 の答えは 2 つとも a で、決定 18（初めの保存先のフォルダ）と決定 21（プラグインの紹介文）のままである。
 
 1. ✅ 人が Claude Code に足した Temp のフォルダにも、聞かずに保存する（BGQA153 の問 1「a」） —— `IMPS-2280` の ②
 2. ✅ Claude Desktop の設定の説明は、今の文のまま残す（BGQA153 の問 2「a」） —— `tools/build_relay_bundle.mjs`
@@ -185,7 +185,7 @@ README の「保存する場所」の段（足した事: Claude Code に足し�
 | デスクトップアプリの Code タブのプラグイン | 端末と同じ設定のファイルを読む（plugins/install）。窓を開く命令は Code タブでは動きが違い、端末で打つよう勧めている（desktop） | Code タブの中で設定を変える画面 |
 | Cowork のプラグイン | Cowork は設定の値を人に聞かない（claude.com の plugins/platform-support） | 保存先のフォルダを変える方法。文には書かない |
 
-- 確かめの残り: 1 つになった Claude Desktop の画面で、プラグインの取次が動くか。Claude Desktop を起動し直した後に、設定の初めの値が取次に届くか（届いても届かなくても、保存先は同じになる）。
+- 確かめの残り: 1 つになった Claude Desktop の画面で、プラグインの取次が動くか。Claude Desktop を起動し直した後に、設定の初めの値が取次に届くか（届いても届かなくても、保存先は同じになる）。公式の部品 `@anthropic-ai/mcpb` 2.1.2 を走らせると、初めの値は `${HOME}/Documents/GRS` の字のまま届いた。Claude Desktop が同じ部品を使うかは確かめていない。
 - β の後の仕事: BGQA142 の問 8-2 の「a」は、Claude Desktop で問いの画面が出ないとき、GRS のページで聞く案（同じ票の b）を β の後に足すと決めた。別の変更要求で行う。
 
 ---

@@ -230,6 +230,22 @@ describe('SCN-645 a save folder value that does not arrive gives Documents/GRS b
     expectLineOnlyOnStderr(running, folder, false)
   })
 
+  it.each([
+    ['whole', 'first part', '\nsecond part', false],
+    ['whole, with a carriage return', 'first part', '\rsecond part', false],
+    ['unfilled', '${HOME}/first part', '\r\nsecond part', true],
+  ])('IMPS-2293: a save folder value with a line break, %s, still gives one line about the save folder', async (_label, start, rest, isDefault) => {
+    const home = homeOf()
+    const running = await relayOf(home, ['--saveFolder', `${isDefault ? start : join(home, start)}${rest}`])
+    const lines = running.stderrLines().flatMap((line) => line.split('\r')).filter((line) => line !== '')
+    const about = lines.filter((line) => line.includes('save folder is'))
+    expect(about).toHaveLength(1)
+    expect(about[0]).toContain('first part')
+    expect(about[0]).toContain('second part')
+    expect(lines.filter((line) => line.includes('second part'))).toHaveLength(1)
+    expect(about[0]).toMatch(isDefault ? /default, because .*saveFolder/ : /saveFolder value as it arrived/)
+  })
+
   it('SCN-645 the first value of saveFolder in the built bundle is below the home folder', () => {
     expect(manifest['user_config']['saveFolder']['default']).toBe('${HOME}/Documents/GRS')
   })
@@ -291,6 +307,13 @@ describe('IMPS-2293: the download page and the two READMEs hold the texts of CR-
 
   it('IMPS-2293: the table of section 5 holds the six places', () => {
     expect(sentencesOfSection5().rows.map((row) => row.length)).toEqual([3, 3, 3, 3, 3, 3])
+  })
+
+  it('IMPS-2293: the description at the top of the marketplace is the sentence of the change request, whole', () => {
+    const [place, , en] = sentencesOfSection5().rows[5] as [string, string, string]
+    expect(place).toContain('marketplaceDescription')
+    const names = JSON.parse(readFileSync(join(ROOT, 'tools/relay-plugin/names.json'), 'utf8')) as Json
+    expect(names['marketplaceDescription']).toBe(en)
   })
 
   it.each([

@@ -13,7 +13,7 @@ Version {{version}} (built {{builtAt}}). 日本語の説明は [README-ja.md](RE
 |---|---|
 | Claude Code (terminal, IDE extensions, the Code tab of the desktop app) | Runs |
 | Chat in Claude Desktop, Cowork included | Use gr-scheduler-relay.mcpb from the [download page](https://goodrelax.github.io/gr-scheduler/download/) instead of the plugin |
-| Claude on the web and in the mobile apps | Does not run (starts no program on your PC) |
+| Claude on the web and in the mobile apps | Does not run (Claude on the web and in the mobile apps starts no program on your PC) |
 
 The plugin runs on the Node.js installed on your PC. The plugin needs Node.js 20.19 or later on the 20.x line, or Node.js 22.12 or later. If Node.js is missing or too old, Claude asks you whether Claude may download Node.js from the official site and install Node.js. Claude installs Node.js only after you answer Yes.
 
