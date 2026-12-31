@@ -42,6 +42,8 @@ const networkCalls = (): string[] => fsCalls.filter((call) => /^\w+ [\\/]{2}/.te
 
 const WAIT_MS = 2000
 const CALL_MS = 6000
+// Why: Windows takes up to 6 s to find that a network name it has not looked up lately does not exist.
+const NETWORK_CALL_MS = 20000
 const POLL_MS = 20
 const SETTLE_MS = 250
 const WEBSOCKET_GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11'
@@ -509,11 +511,11 @@ describe('SCN-497 the relay saves into a folder that is allowed without asking',
     const folders = foldersOf()
     writeList(folders, '\\\\server\\share\\plans\n')
     const bench = await benchOf({ folders, options: { platform: 'win32' } })
-    const result = await exportTo(bench, fileName).result
+    const result = await bench.client.start('exportJson', { fileName }, NETWORK_CALL_MS).result
     expect(reasonOf(result)).not.toBe('saveFolderNotAllowed')
     expect(bench.client.questions()).toEqual([])
     if (process.platform !== 'win32') expect(existsSync(fileName)).toBe(false)
-  })
+  }, NETWORK_CALL_MS + WAIT_MS)
 })
 
 // Spec: IMPS-2282, IMPS-2283

@@ -108,7 +108,7 @@ function cloneErd(): Record<string, any> {
   return JSON.parse(JSON.stringify(ERD)) as Record<string, any>
 }
 
-// Why: newest last. Raising the version AND changing the shape means adding one pair; a pair is never edited or removed.
+// Why: newest last. Raising the version AND changing the shape means adding one pair; the pair of a version published on main is never edited or removed.
 const VERSION_FINGERPRINTS: readonly { readonly version: string; readonly fingerprint: string }[] = [
   { version: '2026-10-16T12:35:39Z', fingerprint: '2c273409e5b2234e4d63cdf9a06dcdef8c6e1f28b40b90495fe35409e29795bb' },
   { version: '2026-10-17T15:27:48Z', fingerprint: '81b900632ae4d04a207af1bc827cfefe7709e4961f65700f4a80e0fc56395781' },
@@ -119,12 +119,9 @@ const VERSION_FINGERPRINTS: readonly { readonly version: string; readonly finger
   { version: '1.0.0', fingerprint: '188b5782f37d77ec2940b23a384d096fb8836a807d77ef50de9bda13443198a4' },
   // Why: CR-915 adds the # note keys of grs.passthrough (EX-17 .. EX-19); no T-058 column moves, so the shape is the same.
   { version: '1.1.0', fingerprint: '188b5782f37d77ec2940b23a384d096fb8836a807d77ef50de9bda13443198a4' },
-  // Why: CR-943 renames the two slope keys of a task (AT-40, AT-41) and changes their unit from days to minutes.
-  { version: '2.0.0', fingerprint: '1b1dc49c369cc58d10591e5b261cdf50e0526503b01048b701704d7e19a7ef0a' },
-  // Why: CR-949 renames and removes Task keys under the unreleased 2.1.0; a version moves only when main is published
-  // (10-versions.md section 1), so the pair of an unreleased version holds the last shape (CR-955: the version stays).
-  // Why: CR-951's hyperlinkAddress limit of 2048 (BGQA146) changes the same unreleased fingerprint.
-  { version: '2.1.0', fingerprint: '35d15e25486664848b4b25dbedb4716dd8820c3dbddc70efd4a69d25a8cc73ff' },
+  // Why: the version published on main is 1.1.0, so all changes after it are one step, 2.0.0 (10-versions.md section 1).
+  // CR-965 folded the development version 2.1.0, which main never held, into this pair.
+  { version: '2.0.0', fingerprint: '35d15e25486664848b4b25dbedb4716dd8820c3dbddc70efd4a69d25a8cc73ff' },
 ]
 
 const NEWEST = VERSION_FINGERPRINTS[VERSION_FINGERPRINTS.length - 1]!

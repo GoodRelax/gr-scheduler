@@ -23,7 +23,7 @@ import { openRelayLinkThroughSession } from './relay-link-harness'
 import { PAGE_AGENT_API_VERSION } from './relay-page-versions'
 
 const UID = 12
-const BUILT = '2.1.0'
+const BUILT = '2.0.0'
 const LIMITS = { taskGroupDepth: 8 } as never
 
 const text = (count: number, unit = 'x') => unit.repeat(count)
