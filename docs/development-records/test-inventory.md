@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 675 | 8676 | 9 | 0 | 12 | 6 |
+| `contract` | TS-5 | VT-2 | 675 | 8690 | 9 | 0 | 12 | 6 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 225 | 1491 | 2 | 0 | 0 | 0 |
-| `unit` | TS-6 | - | 344 | 5652 | 0 | 1 | 2 | 4 |
+| `unit` | TS-6 | - | 344 | 5656 | 0 | 1 | 2 | 4 |
 | `use-case` | TS-1 | VT-1 | 23 | 41 | 0 | 0 | 0 | 0 |
-| **all** | | | 1273 | 15953 | 11 | 1 | 14 | 10 |
+| **all** | | | 1273 | 15971 | 11 | 1 | 14 | 10 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -847,7 +847,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-954-gr-scheduler-cli-writes-a-schedule.contract.test.ts` | 31 | FR-063, FR-064, FR-397, FR-398 | - | - | - | - | - | - | - |
 | `tests/contract/cr-954-the-page-writes-no-update-time-twice.contract.test.ts` | 2 | FR-063, FR-064 | - | - | AG-2 | - | - | - | - |
 | `tests/contract/cr-954-the-relay-names-the-tool-in-its-refusals.contract.test.ts` | 10 | - | - | - | AV-3 | - | - | - | - |
-| `tests/contract/cr-954-the-relay-saves-in-the-folders-a-person-allows.contract.test.ts` | 62 | FR-401 | - | T-773 | AG-12 | - | - | - | - |
+| `tests/contract/cr-954-the-relay-saves-in-the-folders-a-person-allows.contract.test.ts` | 76 | FR-401 | - | T-773 | AG-12 | - | - | - | - |
 | `tests/contract/cr-956-a-run-of-presses-on-the-progress-marker.contract.test.ts` | 8 | - | - | T-270 | MK-13, PE-1, PE-8, PE-10 | - | - | - | - |
 | `tests/contract/dfc-1000-hf-10-the-open-all-stance-counts-every-placed-task-group.test.ts` | 10 | - | - | T-051, T-109 | HF-2, HF-10, IC-58, IC-74, RS-31 | - | - | - | - |
 | `tests/contract/dfc-1013-tl-12-the-delay-days-are-told-only-in-the-ez-6-tip.test.ts` | 8 | FR-047 | - | T-038, T-348 | DG-4, DX-10, EZ-6, OC-8, TL-12 | - | - | - | - |
@@ -1541,7 +1541,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/go-3-the-released-day-is-the-actual-finish-date.test.ts` | 8 | FR-011, FR-054, FR-103 | - | T-019, T-245 | GA-4, GO-2, GO-3, RV-1, RV-6, WT-2, WT-4 | - | - | - | - |
 | `tests/unit/gr-scheduler-cli/cli-review.test.ts` | 5 | - | - | - | - | - | - | - | - |
 | `tests/unit/gr-scheduler-cli/file-publication.test.ts` | 1 | - | - | - | - | - | - | - | - |
-| `tests/unit/gr-scheduler-cli/gr-scheduler-cli-core.test.ts` | 98 | FR-012, FR-101 | - | - | AM-3, AM-19, AM-28, AM-32, RS-52 | - | - | - | - |
+| `tests/unit/gr-scheduler-cli/gr-scheduler-cli-core.test.ts` | 99 | FR-012, FR-101 | - | - | AM-3, AM-19, AM-28, AM-32, RS-52 | - | - | - | - |
 | `tests/unit/gr-scheduler-cli/gr-scheduler-cli-rows-checks-and-differences.test.ts` | 25 | FR-388, FR-389, FR-390 | - | T-019 | AT-244, CM-105, PA-2 | - | - | - | - |
 | `tests/unit/grs-json-converter/alpha-to-beta.test.ts` | 75 | - | - | T-220 | IV-1, IV-2, IV-4, IV-5, IV-6, IV-7, IV-9, IV-10, IV-12, IV-14, IV-15, IV-18, IV-19, IV-20, IV-21, IV-25, RS-91, S-483, WT-2, WT-4, WT-5 | - | - | - | - |
 | `tests/unit/grs-json-converter/grs-json-convert.test.ts` | 41 | - | - | T-220 | IV-4, IV-17 | - | - | - | - |
@@ -1662,8 +1662,8 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/uf-310-write-back-to-wbs-master.test.ts` | 1 | UC-023 | - | T-764 | CP-65, PI-65, UF-310 | - | - | - | - |
 | `tests/unit/uf-311-fold-task-groups.test.ts` | 4 | FR-018, UC-024 | - | T-328 | CP-66, PI-66, UF-311 | - | - | - | - |
 | `tests/unit/uf-319-text-limit-guard.test.ts` | 12 | - | - | - | RS-131, RS-132, UF-319 | - | - | - | - |
-| `tests/unit/uf-323-save-folder-permission.test.ts` | 12 | - | - | - | UF-323 | - | - | - | - |
-| `tests/unit/uf-324-saved-file.test.ts` | 13 | - | - | - | AG-12, AV-21, UF-324 | - | - | - | - |
+| `tests/unit/uf-323-save-folder-permission.test.ts` | 14 | - | - | - | UF-323 | - | - | - | - |
+| `tests/unit/uf-324-saved-file.test.ts` | 14 | - | - | - | AG-12, AV-21, UF-324 | - | - | - | - |
 | `tests/unit/uf-36.test.ts` | 161 | FR-011, FR-021, FR-023, FR-027, FR-028, FR-054, FR-056, FR-057, FR-058, FR-076, FR-303 | - | T-006a, T-019, T-033, T-037, T-053, T-058, T-059, T-209, T-220, T-748, T-764 | AT-17, AT-20, AT-22, AT-28, AT-29, AT-37, AT-38, AT-40, AT-41, AT-43, AT-51, AT-73, AT-141, AT-158, AT-159, AT-172, AT-187, AT-188, CN-5, CP-10, CP-13, DF-1, DF-2, DF-3, DF-4, DF-5, DR-2, DR-3, DR-4, DR-5, DV-1, DV-4, DV-5, DV-6, DV-7, DV-10, DV-11, EX-1, EX-2, EX-3, EX-4, EX-5, EX-6, EX-7, EX-8, EX-9, EX-17, EX-28, EX-29, EX-30, EX-32, EX-37, EX-38, EX-41, EX-44, EX-45, EX-47, EX-52, FD-7, G-13, IV-1, IV-6, IV-7, IV-17, IV-23, MR-7, MR-13, MR-14, NR-5, NT-1, NT-5, OP-3, PI-20, QN-30, RS-50, RS-121, S-106, S-115, S-125, S-128, S-580, UF-36, W-9, WS-1 | - | - | - | yes |
 | `tests/unit/uf-37-38.test.ts` | 58 | FR-024, FR-027, FR-028, FR-067, FR-073 | - | T-024, T-034, T-035, T-037, T-052, T-064, T-075, T-107 | AG-7, AG-8, AM-15, BT-1, BT-4, CN-5, CN-8, CP-20, DR-4, IF-8, IO-2, IO-7, NT-1, NT-3a, PI-20, UF-37, UF-38 | - | - | - | - |
 | `tests/unit/uf-39-40.test.ts` | 78 | FR-025, FR-028, FR-035, FR-038, FR-039, FR-051, FR-052, FR-055, FR-080, FR-085, FR-098 | - | T-024, T-037, T-041, T-064, T-065, T-076, T-202, T-206, T-233, T-252, T-305 | AG-8, CP-31, DR-5, EP-1, EP-3, EP-5, EP-9, EP-10, EP-11, HF-1, IC-52, IF-6, IO-1, IO-2, IO-3, IO-4, IO-7, IX-10, IX-15, NT-1, NT-3a, PI-21, RS-43, S-33, S-36, S-37, S-38, S-73, S-81, S-146, S-217, SC-1, SC-4, U-46, UF-39, UF-40, UF-58, WY-1, WY-2, WY-3 | - | - | - | - |

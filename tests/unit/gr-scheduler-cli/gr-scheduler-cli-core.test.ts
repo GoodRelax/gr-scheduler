@@ -1344,6 +1344,19 @@ describe('exports',
       },
     )
 
+    it.each(['a\u200b.json', 'a\u2060.json', 'a\ufeff.json', 'a\u200bb/out.json', 'a\u2060b/out.json', 'a\ufeffb/out.json'])(
+      'SCN-440 exportJson refuses the unseen character in %j with badFileName and makes no file',
+      /** @purity non-pure */
+      async (fileName) => {
+        const cli = fixture()
+        const before = new Map(cli.files)
+        expect(await cli.run(['exportJson', PLAN, '--fileName', fileName])).toBe(1)
+        expect(JSON.parse(cli.stdout.join('\n'))).toMatchObject({ isAccepted: false, refusal: { reason: 'badFileName', fileName } })
+        expect(cli.writes).toEqual([])
+        expect(cli.files).toEqual(before)
+      },
+    )
+
     it('SCN-440 exportJson refuses the full path of the current folder followed by /../ with badFileName',
       /** @purity non-pure */
       async () => {

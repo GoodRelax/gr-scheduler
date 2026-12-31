@@ -40,6 +40,7 @@ import {
   connectionStatusOf,
   clientAbilitiesOf,
   rootUrisOf,
+  saveFolderNotAllowedResult,
 } from '../../adapter/mcp-tool-translator/mcp-tool-translator'
 import { imageToJsonPromptTextForAgent } from '../../use-case/import-schedule-from-image/import-schedule-from-image'
 import { openPageResultOf, type DefaultBrowserOptions } from './default-browser'
@@ -530,7 +531,7 @@ function clientAnswerOf(
   })
 }
 
-// Spec: IMPS-2279, FR-401
+// Spec: IMPS-2279, IMPS-2283, FR-401
 /** @purity non-pure */
 async function permittedFolderOf(state: RelayState, member: string, fileName: string, mayReplace: boolean, canceled: Promise<null>): Promise<string | McpToolResult> {
   const platform = state.options.platform ?? process.platform
@@ -553,6 +554,8 @@ async function permittedFolderOf(state: RelayState, member: string, fileName: st
     readHeldFileRefusal: async () => (mayReplace ? null : heldFileRefusalOf(member, fileName, platform)),
   }, member, fileName))
   if (!('kind' in permission)) return permission
+  // Trap: the next step makes the folder, and a canceled save leaves neither a file nor a folder.
+  if (isCanceled) return saveFolderNotAllowedResult(member, dirname(fileName))
   return permission.kind === 'allowed' ? permission.allowedFolder : permission.result
 }
 

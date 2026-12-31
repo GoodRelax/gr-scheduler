@@ -81,7 +81,6 @@ export async function usedFolderOf<T>(member: string, folder: string, use: () =>
 }
 
 // Spec: AG-12, IMPS-2281
-// Trap: the real path is checked, not the name: a link or junction inside the folder can lead out of it.
 /** @purity non-pure */
 export async function saveTargetOf(
   options: SaveFolderOptions,
@@ -93,7 +92,8 @@ export async function saveTargetOf(
   const saveFolder = saveFolderOf(options)
   const holder = allowedFolder ?? (await usedFolderOf(member, saveFolder, () => linkedFolderOf(options, saveFolder)))
   if (typeof holder !== 'string') return holder
-  const named = resolve(holder, fileName)
+  // Trap: a Windows path without a drive letter would take the drive of the allowed folder, not the drive the permission was checked on.
+  const named = allowedFolder === null ? resolve(holder, fileName) : resolve(fileName)
   const made = await usedFolderOf(member, dirname(named), () => madeFolderInside(options, holder, named))
   if ('problem' in made) return relayRefusalResult(member, 'badFileName', `fileName ${fileName} ${made.problem}`, { fileName })
   if (!('folder' in made)) return made

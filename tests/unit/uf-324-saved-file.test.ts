@@ -75,6 +75,12 @@ describe('UF-324 the name that is handed', () => {
     'nul.json',
     'a\u0007.json',
     'a\u202e.json',
+    'a\u200b.json',
+    'a\u2060.json',
+    'a\ufeff.json',
+    'a\u200bb/plan.json',
+    'a\u2060b/plan.json',
+    'a\ufeffb/plan.json',
     'a:b.json',
     'sub//plan.json',
     './plan.json',
@@ -132,6 +138,12 @@ describe('UF-324 where the file goes', () => {
     const path = join(folders.allowed, 'link', 'plan.json')
     expect(reasonOf(await saveTargetOf(optionsOf(folders), MEMBER, path, folders.allowed, false))).toBe('badFileName')
     expect(readdirSync(folders.outside)).toEqual([])
+  })
+
+  it('IMPS-2281: a full path in a folder below the allowed one is written in its own folder', async () => {
+    const folders = foldersOf()
+    const path = join(folders.allowed, 'sub', 'plan.json')
+    expect(await saveTargetOf(optionsOf(folders), MEMBER, path, folders.allowed, false)).toEqual({ path, isExisting: false })
   })
 
   it('IMPS-2279: the refusal before the question is fileExists for a file that is there, and nothing for one that is not', async () => {

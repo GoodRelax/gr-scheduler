@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync,
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import {
   isSameOrBelow,
@@ -19,6 +19,19 @@ type Json = Record<string, unknown>
 type Answer = Awaited<ReturnType<PermissionHands['ask']>>
 
 const MEMBER = 'exportJson'
+
+// Why: a test puts a link in place just before the folder is made, as another program could between the two checks.
+const race = vi.hoisted(() => ({ beforeMkdir: null as null | ((path: string) => void) }))
+
+vi.mock('node:fs/promises', async (importOriginal) => {
+  const real = await importOriginal<typeof import('node:fs/promises')>()
+  /** @purity non-pure */
+  const mkdir = ((path: string, options: { recursive: boolean }) => {
+    race.beforeMkdir?.(path)
+    return real.mkdir(path, options)
+  }) as typeof real.mkdir
+  return { ...real, mkdir, default: { ...real, mkdir } }
+})
 const bases: string[] = []
 
 /** @purity non-pure */
@@ -90,6 +103,8 @@ const reasonOf = (permission: Awaited<ReturnType<typeof saveFolderPermissionOf>>
 const listedLines = (folders: Folders): string[] => (existsSync(folders.list) ? readFileSync(folders.list, 'utf8').split(/\r?\n/).filter((line) => line !== '') : [])
 
 afterEach(() => {
+  race.beforeMkdir = null
+  vi.restoreAllMocks()
   for (const base of bases.splice(0)) rmSync(base, { recursive: true, force: true })
 })
 
@@ -229,5 +244,38 @@ describe('UF-323 the folder made after the permission', () => {
     const made = await madeFolderInside(optionsOf(folders), folders.open, join(folders.open, 'link', 'a', 'plan.json'))
     expect(made).toHaveProperty('problem')
     expect(existsSync(join(folders.other, 'a'))).toBe(false)
+  })
+})
+
+describe('UF-323 what changes under the relay, and the language of the question', () => {
+  it('IMPS-2281: a link that appears while the folder is made is found by the check after it', async (context) => {
+    const folders = foldersOf()
+    try {
+      symlinkSync(folders.other, join(folders.open, 'probe'), 'junction')
+    } catch {
+      context.skip()
+    }
+    const sub = join(folders.open, 'a')
+    let isLinked = false
+    race.beforeMkdir = (path) => {
+      if (path !== sub || isLinked) return
+      isLinked = true
+      symlinkSync(folders.other, sub, 'junction')
+    }
+    const made = await madeFolderInside(optionsOf(folders), folders.open, join(sub, 'plan.json'))
+    expect(isLinked).toBe(true)
+    expect(made).toHaveProperty('problem')
+  })
+
+  it('IMPS-2282: with no language set the question is in the language of the system', async () => {
+    const folders = foldersOf()
+    const real = Intl.DateTimeFormat().resolvedOptions()
+    vi.spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions').mockReturnValue({ ...real, locale: 'ja-JP' })
+    const asked = handsOf(folders)
+    await saveFolderPermissionOf(asked.hands, MEMBER, join(folders.other, 'plan.json'))
+    const manuscript = JSON.parse(readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'agent-api-members.json'), 'utf8')) as {
+      relayQuestionTexts: { saveFolderPermission: { question: { ja: string } } }
+    }
+    expect(asked.questions[0]?.['message']).toBe(manuscript.relayQuestionTexts.saveFolderPermission.question.ja.replace('{saveFolderPath}', folders.other))
   })
 })

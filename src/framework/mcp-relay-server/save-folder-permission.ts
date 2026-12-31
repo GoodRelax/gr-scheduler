@@ -4,7 +4,7 @@
 // @purity    non-pure
 
 import { randomBytes } from 'node:crypto'
-import { access, mkdir, readFile, realpath, rename, unlink, writeFile } from 'node:fs/promises'
+import { access, lstat, mkdir, readFile, realpath, rename, unlink, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { dirname, join, posix, win32 } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -61,8 +61,8 @@ const ALLOWED_FOLDERS_FILE = '.gr-scheduler/allowed-save-folders.txt'
 const TEMP_NAME_BYTES = 6
 const NETWORK_START = /^[\\/]{2}/
 // Spec: IMPS-2281
-// Why: control characters, and the characters that turn the order of the letters, so the person would read another name.
-export const HIDDEN_CHARACTERS = /[\u0000-\u001f\u007f-\u009f\u061c\u200e\u200f\u2028-\u202e\u2066-\u2069]/
+// Why: control characters, characters nobody sees, and the ones that turn the order of the letters: the person would read another name.
+export const HIDDEN_CHARACTERS = /[\u0000-\u001f\u007f-\u009f\u061c\u200b\u200e\u200f\u2028-\u202e\u2060\u2066-\u2069\ufeff]/
 const BYTE_ORDER_MARK = '\ufeff'
 
 /** @purity pure */
@@ -91,9 +91,16 @@ function allowedFoldersPathOf(options: SaveFolderOptions): string {
 }
 
 /** @purity pure */
-function isMissing(error: unknown): boolean {
-  const code = (error as NodeJS.ErrnoException | null)?.code
-  return code === 'ENOENT' || code === 'ENOTDIR'
+function hasNoRealPath(error: unknown): boolean {
+  return ['ENOENT', 'ENOTDIR', 'ELOOP'].includes((error as NodeJS.ErrnoException | null)?.code ?? '')
+}
+
+// Spec: IMPS-2281
+class DeadLink extends Error {
+  /** @purity pure */
+  constructor(readonly linkPath: string) {
+    super(`the link ${linkPath} leads to nothing`)
+  }
 }
 
 // Trap: a folder that is not made yet has no real path, so the nearest folder that exists is resolved and the missing names follow it.
@@ -106,8 +113,10 @@ export async function linkedFolderOf(options: SaveFolderOptions, folder: string)
     try {
       return rules.join(await realpath(nearest), ...missing)
     } catch (error) {
-      if (!isMissing(error)) throw error
+      if (!hasNoRealPath(error)) throw error
       if (rules.dirname(nearest) === nearest) return folder
+      const held = await lstat(nearest).catch(() => null)
+      if (held?.isSymbolicLink()) throw new DeadLink(nearest)
       missing.unshift(rules.basename(nearest))
       nearest = rules.dirname(nearest)
     }
@@ -134,6 +143,15 @@ function rootFolderOf(options: SaveFolderOptions, uri: string): string | null {
   }
 }
 
+// Spec: IMPS-2281
+// Trap: a link put in the place of a folder the person allowed would lead the save to a folder the person never saw.
+/** @purity semi-pure-mutable */
+async function isStillAllowed(options: SaveFolderOptions, folder: string): Promise<boolean> {
+  if (isNetworkFolder(options, folder)) return true
+  const resolved = await linkedFolderOf(options, folder).catch(() => null)
+  return resolved !== null && pathRulesOf(options).relative(folder, resolved) === ''
+}
+
 // Spec: IMPS-2284, IMPS-2285
 /** @purity semi-pure-mutable */
 async function readAllowedFolders(options: SaveFolderOptions): Promise<readonly string[]> {
@@ -144,7 +162,9 @@ async function readAllowedFolders(options: SaveFolderOptions): Promise<readonly 
     return []
   }
   const lines = text.replace(BYTE_ORDER_MARK, '').split('\n').map((line) => line.trim())
-  return lines.filter((line) => !line.startsWith('#') && pathRulesOf(options).isAbsolute(line))
+  const folders = lines.filter((line) => !line.startsWith('#') && pathRulesOf(options).isAbsolute(line))
+  const isStill = await Promise.all(folders.map((folder) => isStillAllowed(options, folder)))
+  return folders.filter((_folder, index) => isStill[index])
 }
 
 /** @purity semi-pure-mutable */
@@ -157,7 +177,6 @@ async function readAllowedFoldersBytes(path: string): Promise<Buffer> {
   }
 }
 
-// Why: the bytes that are there stay as they are, so a line the person wrote never changes.
 /** @purity non-pure */
 async function addAllowedFolder(options: SaveFolderOptions, folder: string): Promise<void> {
   const listed = allowedFoldersPathOf(options)
@@ -240,6 +259,7 @@ async function askedPermissionOf(hands: PermissionHands, member: string, folder:
 }
 
 const DOT_FOLDER_PROBLEM = 'leads to a folder whose name starts with a dot'
+const DEAD_LINK_PROBLEM = 'passes a link that leads to nothing'
 
 /** @purity pure */
 function hiddenProblemOf(folder: string, name: string): string | null {
@@ -258,15 +278,32 @@ function badPlace(member: string, fileName: string, problem: string): SaveFolder
   return refused(relayRefusalResult(member, 'badFileName', `fileName ${problem}`, { fileName }))
 }
 
+// Spec: IMPS-2281
+// Trap: a dead link in the save folder's own path is a fault of the setting, not of the file name, so that error goes on.
+/** @purity semi-pure-mutable */
+async function linkedPlacesOf(options: SaveFolderOptions, given: string, name: string): Promise<{ readonly folder: string; readonly target: string } | DeadLink> {
+  const path = pathRulesOf(options).join(given, name)
+  if (isNetworkFolder(options, given)) return { folder: given, target: path }
+  try {
+    return { folder: await linkedFolderOf(options, given), target: await linkedFolderOf(options, path) }
+  } catch (error) {
+    if (!(error instanceof DeadLink)) throw error
+    const saveFolder = saveFolderOf(options)
+    const isOfSaveFolder = isSameOrBelow(platformOf(options), error.linkPath, saveFolder) && isSameOrBelow(platformOf(options), saveFolder, given)
+    if (isOfSaveFolder) throw error
+    return error
+  }
+}
+
 // Spec: IMPS-2279, IMPS-2280, IMPS-2287
 /** @purity non-pure */
 export async function saveFolderPermissionOf(hands: PermissionHands, member: string, fileName: string): Promise<SaveFolderPermission> {
   const { options, questions, abilities } = hands
   const rules = pathRulesOf(options)
   const given = rules.resolve(rules.dirname(fileName))
-  const isUntouched = isNetworkFolder(options, given)
-  const folder = isUntouched ? given : await linkedFolderOf(options, given)
-  const target = isUntouched ? fileName : await linkedFolderOf(options, rules.join(given, rules.basename(fileName)))
+  const places = await linkedPlacesOf(options, given, rules.basename(fileName))
+  if (places instanceof DeadLink) return badPlace(member, fileName, DEAD_LINK_PROBLEM)
+  const { folder, target } = places
   const problem = [fileName, target].map((path) => hiddenProblemOf(rules.dirname(path), rules.basename(path))).find((one) => one !== null)
   if (problem !== undefined) return badPlace(member, fileName, problem)
   /** @purity non-pure */
@@ -298,13 +335,18 @@ export async function saveFolderPermissionOf(hands: PermissionHands, member: str
 /** @purity non-pure */
 export async function madeFolderInside(options: SaveFolderOptions, holder: string, path: string): Promise<{ readonly folder: string } | { readonly problem: string }> {
   const { basename, dirname: folderOf } = pathRulesOf(options)
+  const linked = await linkedFolderOf(options, folderOf(path)).catch(/** @purity pure */ (error: unknown) => {
+    if (error instanceof DeadLink) return null
+    throw error
+  })
+  if (linked === null) return { problem: DEAD_LINK_PROBLEM }
   const realHolder = isNetworkFolder(options, holder) ? await linkedFolderOf(options, holder) : holder
   /** @purity pure */
   const problemOf = (folder: string): string | null => {
     if (!isSameOrBelow(platformOf(options), realHolder, folder)) return `leads out of ${realHolder}`
     return isHiddenBelow(options, realHolder, folder) ? DOT_FOLDER_PROBLEM : hiddenProblemOf(folder, basename(path))
   }
-  const early = problemOf(await linkedFolderOf(options, folderOf(path)))
+  const early = problemOf(linked)
   if (early !== null) return { problem: early }
   await mkdir(folderOf(path), { recursive: true })
   const folder = await realpath(folderOf(path))

@@ -4,18 +4,41 @@ import { createHash, randomBytes } from 'node:crypto'
 import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { connect, type Socket } from 'node:net'
 import { tmpdir } from 'node:os'
-import { basename, dirname, join, relative } from 'node:path'
+import { basename, dirname, join, relative, sep } from 'node:path'
 import { PassThrough } from 'node:stream'
 import { pathToFileURL } from 'node:url'
 
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { startMcpRelay, type McpRelay } from '../../src/framework/mcp-relay-server/mcp-relay-server'
 import { isSameOrBelow } from '../../src/framework/mcp-relay-server/save-folder-permission'
+import { heldFileRefusalOf } from '../../src/framework/mcp-relay-server/saved-file'
 import { readRepoFile } from '../spec-files'
 import { RELAY_PAGE_VERSIONS } from './relay-page-versions'
 
 type Json = Record<string, unknown>
+
+// Why: a system that has no network folder answers only "missing" for one, so the calls themselves are recorded.
+const fsCalls = vi.hoisted(() => [] as string[])
+
+vi.mock('node:fs/promises', async (importOriginal) => {
+  const real = (await importOriginal()) as Record<string, unknown>
+  const wrapped = Object.fromEntries(
+    Object.entries(real).map(([name, value]) => {
+      if (typeof value !== 'function') return [name, value]
+      /** @purity non-pure */
+      const recorded = (...args: unknown[]): unknown => {
+        for (const one of args.slice(0, 2)) if (typeof one === 'string') fsCalls.push(`${name} ${one}`)
+        return (value as (...all: unknown[]) => unknown)(...args)
+      }
+      return [name, recorded]
+    }),
+  )
+  return { ...wrapped, default: wrapped }
+})
+
+/** @purity semi-pure */
+const networkCalls = (): string[] => fsCalls.filter((call) => /^\w+ [\\/]{2}/.test(call))
 
 const WAIT_MS = 2000
 const CALL_MS = 6000
@@ -936,6 +959,274 @@ describe('SCN-502 a name that leaves the allowed folders is not written', () => 
   })
 })
 
+// Spec: IMPS-2281, IMPS-2284
+describe('SCN-643 a folder of the list whose real path is no longer the path of its line is not allowed', () => {
+  /** @purity non-pure */
+  async function allowedThenLinked(skip: () => void, to: (f: Folders) => string): Promise<{ bench: Bench; plans: string; target: string }> {
+    const folders = foldersOf()
+    const plans = join(folders.c, '\u56f3\u9762')
+    mkdirSync(plans)
+    const bench = await benchOf({ folders, rootUris: [rootOf(folders.a)] })
+    const first = exportTo(bench, join(plans, 'first.json'))
+    reply(bench.client, await bench.client.question(), 'always')
+    expectSaved(await first.result, join(plans, 'first.json'))
+    const target = to(folders)
+    mkdirSync(target, { recursive: true })
+    renameSync(plans, join(folders.base, 'moved'))
+    try {
+      linked(target, plans)
+    } catch {
+      skip()
+    }
+    return { bench, plans, target }
+  }
+
+  it('SCN-643 after the allowed folder becomes a link the next save asks about the folder it leads to, and no writes nothing there', async (context) => {
+    const { bench, plans, target } = await allowedThenLinked(() => context.skip(), (f) => f.b)
+    const call = exportTo(bench, join(plans, PLAN))
+    const question = await bench.client.question(1)
+    expect(paramsOf(question)['message']).toBe(filled(ASKED.question.en, target))
+    reply(bench.client, question, 'no')
+    expectNotAllowed(await call.result, target)
+    expect(filesUnder(target)).toEqual([])
+  })
+
+  it('IMPS-2281: after the folder becomes a link to a .claude folder, canOverwrite does not replace settings.json', async (context) => {
+    const { bench, plans, target } = await allowedThenLinked(() => context.skip(), (f) => join(f.base, 'secret', '.claude'))
+    writeFileSync(join(target, 'settings.json'), 'the old content')
+    const call = exportTo(bench, join(plans, 'settings.json'), { canOverwrite: true })
+    const question = await bench.client.question(1)
+    expect(paramsOf(question)['message']).toBe(filled(ASKED.question.en, target))
+    reply(bench.client, question, 'no')
+    expectNotAllowed(await call.result, target)
+    expect(readFileSync(join(target, 'settings.json'), 'utf8')).toBe('the old content')
+    expect(filesUnder(target)).toEqual(['settings.json'])
+  })
+
+  it('IMPS-2284: always for a folder reached through a link writes the path the link leads to', async (context) => {
+    const folders = foldersOf()
+    try {
+      linked(folders.c, join(folders.b, 'link'))
+    } catch {
+      context.skip()
+    }
+    const bench = await benchOf({ folders })
+    const call = exportTo(bench, join(folders.b, 'link', PLAN))
+    reply(bench.client, await bench.client.question(), 'always')
+    expectSaved(await call.result, join(folders.c, PLAN))
+    expect(listedLines(folders).at(-1)).toBe(folders.c)
+  })
+
+  it('IMPS-2281: a line of the list with a separator at its end still counts', async () => {
+    const folders = foldersOf()
+    writeList(folders, `${folders.b}${sep}\n`)
+    const bench = await benchOf({ folders })
+    expectSaved(await exportTo(bench, join(folders.b, PLAN)).result, join(folders.b, PLAN))
+    expect(bench.client.questions()).toEqual([])
+  })
+
+  it('IMPS-2281: a line whose folder is unchanged and a line whose folder is not there yet still save without a question', async () => {
+    const folders = foldersOf()
+    const later = join(folders.c, 'later')
+    writeList(folders, `${folders.b}\n${later}\n`)
+    const bench = await benchOf({ folders })
+    expectSaved(await exportTo(bench, join(folders.b, PLAN)).result, join(folders.b, PLAN))
+    expectSaved(await exportTo(bench, join(later, PLAN)).result, join(later, PLAN))
+    expect(bench.client.questions()).toEqual([])
+  })
+})
+
+// Spec: IMPS-2281
+describe('SCN-502 a link that cannot be followed on the way to the folder is refused with badFileName', () => {
+  /** @purity non-pure */
+  const dead = (f: Folders, at: string): void => linked(join(f.base, 'none'), at)
+
+  const WAYS: readonly (readonly [string, (f: Folders) => void, (f: Folders) => string])[] = [
+    ['a link to no folder in a folder that is not allowed', (f) => dead(f, join(f.c, 'link')), (f) => join(f.c, 'link', PLAN)],
+    ['a link to no folder in the opened folder', (f) => dead(f, join(f.a, 'link')), (f) => join(f.a, 'link', PLAN)],
+    ['a link to no folder in the middle of the path', (f) => dead(f, join(f.c, 'link')), (f) => join(f.c, 'link', 'sub', PLAN)],
+    ['a loop of links', (f) => linked(join(f.c, 'loop'), join(f.c, 'loop')), (f) => join(f.c, 'loop', PLAN)],
+    ['a link to no folder in the save folder, for a relative name', (f) => { mkdirSync(f.save, { recursive: true }); dead(f, join(f.save, 'link')) }, () => `link/${PLAN}`],
+    ['a loop of links in the save folder, for a relative name', (f) => { mkdirSync(f.save, { recursive: true }); linked(join(f.save, 'loop'), join(f.save, 'loop')) }, () => `loop/sub/${PLAN}`],
+  ]
+
+  it.for(WAYS.flatMap(([label, make, named]) => [[label, 'can', make, named, ASKABLE] as const, [label, 'cannot', make, named, { roots: {} }] as const]))(
+    'SCN-502 %s is refused and nobody is asked (a client that %s be asked)',
+    async ([, , make, named, capabilities], context) => {
+      const folders = foldersOf()
+      try {
+        make(folders)
+      } catch {
+        context.skip()
+      }
+      const before = [filesUnder(folders.a), filesUnder(folders.c), filesUnder(folders.save)]
+      const bench = await benchOf({ folders, capabilities, rootUris: [rootOf(folders.a)] })
+      const result = await exportTo(bench, named(folders)).result
+      expect(reasonOf(result)).toBe('badFileName')
+      expect(bench.client.questions()).toEqual([])
+      expect([filesUnder(folders.a), filesUnder(folders.c), filesUnder(folders.save)]).toEqual(before)
+      expect(existsSync(join(folders.base, 'none'))).toBe(false)
+    },
+  )
+
+  const NAMED: readonly (readonly [string, (f: Folders) => string])[] = [
+    ['a name alone', () => PLAN],
+    ['the full path of a file in the save folder', (f) => join(f.save, PLAN)],
+  ]
+  const SETTINGS: readonly (readonly [string, (f: Folders) => string])[] = [
+    ['SCN-644 when the save folder is the link to nothing', (f) => f.save],
+    ['IMPS-2281: when the folder above the save folder is the link to nothing', (f) => dirname(f.save)],
+  ]
+
+  it.for(SETTINGS.flatMap(([when, at]) => NAMED.map(([label, named]) => [when, label, at, named] as const)))(
+    '%s, %s is refused with saveFolderUnavailable, nobody is asked and nothing is made',
+    async ([, , at, named], context) => {
+      const folders = foldersOf()
+      mkdirSync(dirname(at(folders)), { recursive: true })
+      try {
+        dead(folders, at(folders))
+      } catch {
+        context.skip()
+      }
+      const before = filesUnder(folders.base)
+      const bench = await benchOf({ folders })
+      const result = await exportTo(bench, named(folders)).result
+      expect(reasonOf(result)).toBe('saveFolderUnavailable')
+      expect(bench.client.questions()).toEqual([])
+      expect(filesUnder(folders.base)).toEqual(before)
+    },
+  )
+
+  it('IMPS-2281: a full path that is not below the save folder, through the dead link above the save folder, is refused with badFileName', async (context) => {
+    const folders = foldersOf()
+    const above = dirname(folders.save)
+    try {
+      dead(folders, above)
+    } catch {
+      context.skip()
+    }
+    const before = filesUnder(folders.base)
+    const bench = await benchOf({ folders })
+    const result = await exportTo(bench, join(above, 'other', PLAN)).result
+    expect(reasonOf(result)).toBe('badFileName')
+    expect(bench.client.questions()).toEqual([])
+    expect(filesUnder(folders.base)).toEqual(before)
+  })
+
+  it('SCN-502 a link to a folder whose name holds U+200B is refused with badFileName and nobody is asked', async (context) => {
+    const folders = foldersOf()
+    const unseen = join(folders.base, 'pla\u200bns')
+    mkdirSync(unseen)
+    try {
+      linked(unseen, join(folders.a, 'link'))
+    } catch {
+      context.skip()
+    }
+    const bench = await benchOf({ folders, rootUris: [rootOf(folders.a)] })
+    expect(reasonOf(await exportTo(bench, join(folders.a, 'link', PLAN)).result)).toBe('badFileName')
+    expect(bench.client.questions()).toEqual([])
+    expect(filesUnder(unseen)).toEqual([])
+  })
+
+  // Why: the folder the relay was started in gives the drive, so a made-up one on another drive is put in its place.
+  it('SCN-502 on Windows a path without a drive letter asks about the folder on the drive the relay was started on', async () => {
+    const bench = await benchOf({ options: { platform: 'win32' } })
+    const started = vi.spyOn(process, 'cwd').mockReturnValue(['D:', 'started'].join('\\'))
+    try {
+      const call = exportTo(bench, '/reports/plan.json')
+      const question = await bench.client.question()
+      const folder = ['D:', 'reports'].join('\\')
+      expect(paramsOf(question)['message']).toBe(filled(ASKED.question.en, folder))
+      reply(bench.client, question, 'no')
+      expectNotAllowed(await call.result, folder)
+    } finally {
+      started.mockRestore()
+    }
+  })
+})
+
+// Spec: IMPS-2283
+describe('IMPS-2283: a save cancelled while it waits for its turn', () => {
+  it('IMPS-2283: after always to the first question the cancelled save makes neither a file nor a folder', async () => {
+    const bench = await benchOf()
+    const { folders, client } = bench
+    const first = exportTo(bench, join(folders.c, PLAN))
+    const question = await client.question()
+    const second = exportTo(bench, join(folders.c, 'sub', PLAN))
+    await sleep(SETTLE_MS)
+    client.send({ jsonrpc: '2.0', method: 'notifications/cancelled', params: { requestId: second.id } })
+    await sleep(SETTLE_MS)
+    reply(client, question, 'always')
+    expectSaved(await first.result, join(folders.c, PLAN))
+    await sleep(SETTLE_MS)
+    expect(existsSync(join(folders.c, 'sub'))).toBe(false)
+    expect(client.questions()).toHaveLength(1)
+  })
+})
+
+// Spec: IMPS-2281
+describe('SCN-502 the network folder is not touched before the permission', () => {
+  const NETWORK = ['\\\\server\\share\\plans', `\\\\server\\share\\plans\\${PLAN}`] as const
+
+  it.each([
+    ['backslashes', NETWORK[1]],
+    ['slashes', `//server/share/plans/${PLAN}`],
+  ])('SCN-502 the path that is handed (%s) is asked about and no file system call reaches the network', async (_label, fileName) => {
+    const folders = foldersOf()
+    const bench = await benchOf({ folders, options: { platform: 'win32' } })
+    fsCalls.length = 0
+    const call = exportTo(bench, fileName)
+    reply(bench.client, await bench.client.question(), 'no')
+    expect(reasonOf(await call.result)).toBe('saveFolderNotAllowed')
+    expect(fsCalls.length).toBeGreaterThan(0)
+    expect(networkCalls()).toEqual([])
+  })
+
+  it.each([
+    ['a line of the list', true],
+    ['a folder the AI app answers', false],
+  ])('SCN-502 a network folder that is allowed as %s is not touched for a save outside it', async (_label, isListed) => {
+    const folders = foldersOf()
+    if (isListed) writeList(folders, `${NETWORK[0]}\n`)
+    const bench = await benchOf({ folders, options: { platform: 'win32' }, rootUris: isListed ? [] : ['file://server/share/plans'] })
+    fsCalls.length = 0
+    const call = exportTo(bench, join(folders.c, PLAN))
+    reply(bench.client, await bench.client.question(), 'no')
+    await call.result
+    expect(fsCalls.length).toBeGreaterThan(0)
+    expect(networkCalls()).toEqual([])
+  })
+
+  it('SCN-502 the look for a file that is there does not reach a network folder', async () => {
+    fsCalls.length = 0
+    expect(await heldFileRefusalOf('exportJson', NETWORK[1], 'win32')).toBeNull()
+    expect(fsCalls).toEqual([])
+  })
+})
+
+// Spec: IMPS-2280
+describe('IMPS-2280: a root whose URI would be cut short allows nothing', () => {
+  it.each(['#x', '?x'])('IMPS-2280: a root ending with %s does not allow the folder before the mark', async (tail) => {
+    const folders = foldersOf()
+    const bench = await benchOf({ folders, rootUris: [`${rootOf(folders.c)}${tail}`] })
+    const call = exportTo(bench, join(folders.c, PLAN))
+    reply(bench.client, await bench.client.question(), 'no')
+    expectNotAllowed(await call.result, folders.c)
+  })
+})
+
+// Why: design 3.1: the requests to the client have the form of the revisions before 2026-07-28, so the relay names none from that date on.
+// Spec: IMPS-2282
+describe('IMPS-2282: the revision the relay names in its answer to initialize', () => {
+  it.each(['2026-07-28', '2027-01-01'])('IMPS-2282: a client that asks for %s is answered with an earlier revision', async (protocolVersion) => {
+    const bench = await benchOf({ hasPage: false })
+    const answer = await bench.client.request('initialize', { protocolVersion, capabilities: ASKABLE, clientInfo: { name: 'x', version: '1' } }).answer()
+    const named = String((answer['result'] as Json)['protocolVersion'])
+    expect(named).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+    expect(named < '2026-07-28').toBe(true)
+  })
+})
+
 // Spec: IMPS-2287
 describe('SCN-503 questions are not piled up', () => {
   it('SCN-503 two saves into one folder ask once when the person chooses always', async () => {
@@ -1159,6 +1450,9 @@ describe('IMPS-2279: the permission is settled before the page is asked for the 
     ['U+001F', '\u001f'],
     ['U+007F', '\u007f'],
     ['U+0085', '\u0085'],
+    ['U+200B', '\u200b'],
+    ['U+2060', '\u2060'],
+    ['U+FEFF', '\ufeff'],
     ['U+061C', '\u061c'],
     ['U+200E', '\u200e'],
     ['U+200F', '\u200f'],
