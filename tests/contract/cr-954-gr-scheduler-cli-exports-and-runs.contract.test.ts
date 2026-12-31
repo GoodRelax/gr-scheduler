@@ -1,4 +1,4 @@
-// File: cr-954-grs-cli-exports-and-runs.contract.test: CR-954: SCN-430, 431, 440 to 442, 449 to 451, 453, 455, 456, 481 and 496, exports, usage and readTasks.
+// File: cr-954-gr-scheduler-cli-exports-and-runs.contract.test: CR-954: SCN-430, 431, 440 to 442, 449 to 451, 453, 455, 456, 481 and 496, exports, usage and readTasks.
 
 import { spawnSync } from 'node:child_process'
 import { chmodSync, linkSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs'
@@ -10,7 +10,7 @@ import { readRepoFile } from '../spec-files'
 import {
   CURRENT_VERSION, DESIGN, IS_WINDOWS, JOINT_TEST, PLAN, answerOf, documentOf, folderOf, linkFile, linkFolder, loadTool, makeFolder,
   refusalOf, removeFolders, renameOf, requestOf, runCli, taskOf, textOf, type Loose, bakOf,
-} from './cr-954-grs-cli-fixtures'
+} from './cr-954-gr-scheduler-cli-fixtures'
 
 const refusedDestination = vi.hoisted(() => ({ path: '', times: 0 }))
 
@@ -37,9 +37,9 @@ const SEMVER = '2026.1230.110413'
 let bundlePath = ''
 
 beforeAll(async () => {
-  const { bundleCli } = await loadTool('grs-cli/build-standalone.mjs')
+  const { bundleCli } = await loadTool('gr-scheduler-cli/build-standalone.mjs')
   const folder = makeFolder()
-  bundlePath = join(folder, 'grs-cli.mjs')
+  bundlePath = join(folder, 'gr-scheduler-cli.mjs')
   writeFileSync(bundlePath, await bundleCli({ isStandalone: true, version: { semver: SEMVER, builtAt: BUILT_AT } }))
 })
 
@@ -68,7 +68,7 @@ function exportOf(tool: string, fileName: string, ...flags: string[]): string[] 
   return [tool, PLAN, '--fileName', fileName, ...flags]
 }
 
-describe('readTasks of GRS CLI (FR-388)', () => {
+describe('readTasks of GoodRelax Scheduler Command Line Interface (FR-388)', () => {
   const NOTE = '\u5b9f\u7e3e 340,000 \u30c8\u30fc\u30af\u30f3'
   const TWO = textOf(documentOf([taskOf(1, DESIGN, { notes: 'n' }, { aiUsageNote: NOTE }), taskOf(2, JOINT_TEST)]))
   const columnRow = readRepoFile('docs/spec/_assets/tbl-agent-api-members.md', 'utf8').split('\n')
@@ -109,7 +109,7 @@ function launchedBelow(files: Record<string, string> = {}): { parent: string; fo
 const MATTER = '\u6848\u4ef6A'
 const FULL_XML = '\u8a08\u753b.xml'
 
-describe('GRS CLI exports into the folder where GRS CLI was launched (FR-398)', () => {
+describe('GoodRelax Scheduler Command Line Interface exports into the folder where GoodRelax Scheduler Command Line Interface was launched (FR-398)', () => {
   // Spec: IMPS-2255, IMPS-2256, IMPS-2257
   it.each([
     { tool: 'exportJson', name: `../${PLAN}`, reason: 'badFileName' },
@@ -118,7 +118,7 @@ describe('GRS CLI exports into the folder where GRS CLI was launched (FR-398)', 
     { tool: 'exportMspdi', name: XML, reason: 'fileExists' },
     { tool: 'exportMspdi', name: 'out.json', reason: 'badFileName' },
     { tool: 'exportJson', name: `<launch folder>/../${PLAN}`, reason: 'badFileName' },
-    // Why: on Windows a drive path is a full path that GRS CLI takes, so this example holds on the other systems only.
+    // Why: on Windows a drive path is a full path that GoodRelax Scheduler Command Line Interface takes, so this example holds on the other systems only.
     ...(process.platform === 'win32' ? [] : [{ tool: 'exportJson', name: ['Q', `\\${PLAN}`].join(':'), reason: 'badFileName' }]),
   ])('SCN-440 $tool to $name is refused as $reason', async ({ tool, name, reason }) => {
     const { parent, folder } = launchedBelow({ [XML]: 'the earlier export' })
@@ -403,7 +403,7 @@ describe('GRS CLI exports into the folder where GRS CLI was launched (FR-398)', 
   })
 })
 
-describe('GRS CLI runs a tool without the page (FR-399)', () => {
+describe('GoodRelax Scheduler Command Line Interface runs a tool without the page (FR-399)', () => {
   const toolRows = [...readRepoFile('docs/spec/_assets/tbl-agent-api-members.md', 'utf8')
     .matchAll(/^\| (AM-\d+) \| [^|]+ \| `(\w+)` \|/gm)].map((row) => ({ id: row[1]!, name: row[2]! }))
   const HELD = [1, 2, 3, 4, 7, 11, 12, 19, 25, 28, 30, 32, 39, 40, 42].map((number) => `AM-${number}`)
@@ -466,7 +466,7 @@ describe('GRS CLI runs a tool without the page (FR-399)', () => {
   // Spec: IMPS-2265, IMPS-2266
   it('IMPS-2266 --help tells the Node.js versions, the exit codes 0 to 2 and the two refusing sides', async () => {
     const help = (await runCli(makeFolder(), ['--help'])).stdout
-    expect(help).toContain('GRS CLI needs Node.js 20.19 or later on the 20.x line, or Node.js 22.12 or later.')
+    expect(help).toContain('GoodRelax Scheduler Command Line Interface needs Node.js 20.19 or later on the 20.x line, or Node.js 22.12 or later.')
     expect(help).not.toMatch(/rolldown|source launcher/i)
     const exitLines = help.split('\n').filter((line) => /exit codes?/i.test(line))
     expect(exitLines).toHaveLength(1)

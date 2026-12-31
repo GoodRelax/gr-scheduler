@@ -1,4 +1,4 @@
-// File: cr-954-grs-cli-refuses-in-the-relay-shape.contract.test: CR-954: SCN-480, 483 and 509, every refusal of GRS CLI has the shape of GRS Relay.
+// File: cr-954-gr-scheduler-cli-refuses-in-the-relay-shape.contract.test: CR-954: SCN-480, 483 and 509, every refusal of GoodRelax Scheduler Command Line Interface has the shape of GoodRelax Scheduler Relay.
 
 import { chmodSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import {
   CURRENT_VERSION, DESIGN, JOINT_TEST, PLAN, UNIT_TEST, answerOf, documentOf, folderOf, makeFolder, refusalOf, removeFolders,
   renameOf, requestOf, runCli, stampOfFile, taskOf, textOf, type Loose, type Ran, type RunOptions, bakOf,
-} from './cr-954-grs-cli-fixtures'
+} from './cr-954-gr-scheduler-cli-fixtures'
 
 afterEach(removeFolders)
 
@@ -179,7 +179,7 @@ function expectRefused(ran: Ran, member: string, refusedBy: string, reason: stri
   return refusal
 }
 
-describe('GRS CLI refuses in the shape of GRS Relay (FR-399)', () => {
+describe('GoodRelax Scheduler Command Line Interface refuses in the shape of GoodRelax Scheduler Relay (FR-399)', () => {
   // Spec: IMPS-2244, IMPS-2263, IMPS-2265, IMPS-2269, AV-3
   it.each(CASES)('IMPS-2269 $given is refused by $refusedBy as $reason', async (row) => {
     const folder = arranged(row)
@@ -238,7 +238,7 @@ describe('GRS CLI refuses in the shape of GRS Relay (FR-399)', () => {
     expect(refusalOf(ran)).not.toHaveProperty('documentFaults')
   })
 
-  it('IMPS-2269 a schedule changed after GRS CLI opened it is refused as fileChanged', async () => {
+  it('IMPS-2269 a schedule changed after GoodRelax Scheduler Command Line Interface opened it is refused as fileChanged', async () => {
     const folder = makeFolder({ [PLAN]: CURRENT })
     let theirs: Record<string, string> = {}
     const options: RunOptions = {
@@ -324,7 +324,7 @@ describe('GRS CLI refuses in the shape of GRS Relay (FR-399)', () => {
   })
 })
 
-describe('GRS CLI answers in JSON when a read tool cannot answer (FR-399)', () => {
+describe('GoodRelax Scheduler Command Line Interface answers in JSON when a read tool cannot answer (FR-399)', () => {
   /** @purity pure */
   function neverWorking(): string {
     const plan = documentOf()
@@ -383,7 +383,7 @@ describe('GRS CLI answers in JSON when a read tool cannot answer (FR-399)', () =
   })
 })
 
-describe('GRS CLI tells where a conversion refusal stands and quotes no value (FR-399)', () => {
+describe('GoodRelax Scheduler Command Line Interface tells where a conversion refusal stands and quotes no value (FR-399)', () => {
   const ALPHA = readFileSync('tests/fixtures/alpha/sample-small-website-renewal.ja.json', 'utf8').replace(/^\uFEFF/, '')
   const BAD = 'planted-secret-bad-value'
 

@@ -44,15 +44,15 @@ class AutoBackupKeptError extends Error {
   }
 }
 
-// Why: another GRS CLI removes the dated backup of a failed write, and this write counted on that dated backup.
+// Why: another GoodRelax Scheduler Command Line Interface removes the dated backup of a failed write, and this write counted on that dated backup.
 class AutoBackupGoneError extends Error {
   /** @purity pure */
   constructor() {
-    super('the dated backup of another GRS CLI is gone')
+    super('the dated backup of another GoodRelax Scheduler Command Line Interface is gone')
   }
 }
 
-// Why: an export writes no schedule, so a schedule that GRS CLI cannot read again is no failure of the export folder.
+// Why: an export writes no schedule, so a schedule that GoodRelax Scheduler Command Line Interface cannot read again is no failure of the export folder.
 class ExportSourceUnreadableError extends Error {}
 
 type FileChangedOutcome = Extract<ScheduleWriteOutcome, { readonly kind: 'fileChanged' }>
@@ -365,7 +365,7 @@ function checkScheduleChanged(file: ScheduleFile, namedPath: string): boolean {
 }
 
 // Spec: IMPS-2250, IMPS-2252
-// Why: the dated name appears only on complete bytes, so a stopped GRS CLI leaves no half-written dated backup.
+// Why: the dated name appears only on complete bytes, so a stopped GoodRelax Scheduler Command Line Interface leaves no half-written dated backup.
 /** @purity non-pure */
 function keepAutoBackup<T extends object>(
   file: ScheduleFile,
@@ -383,7 +383,7 @@ function keepAutoBackup<T extends object>(
     try {
       return { ...publish(), autoBackupName: nameOf(backupPath) }
     } catch (error) {
-      // Why: another GRS CLI can have counted this dated backup and made none, so the backup may be the only one of the write that landed.
+      // Why: another GoodRelax Scheduler Command Line Interface can have counted this dated backup and made none, so the backup may be the only one of the write that landed.
       if (isOtherWriterError(primaryErrorOf(error)) || checkScheduleChanged(file, namedPath)) throw new AutoBackupKeptError(nameOf(backupPath), error)
       try {
         removeOwnedFile(backupPath, identity)

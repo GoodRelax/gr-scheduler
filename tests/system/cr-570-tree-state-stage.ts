@@ -10,7 +10,7 @@ import { validateDocument } from '../fixtures/grs-document'
 import { nextPaint, readDrawnSvg, readSettledDrawnSvg, screenOf } from './live-app'
 import { rowOf } from './sws-case'
 import { passImportLimitations } from '../use-case/uc-harness'
-import { AGENT_API_ENTRANCE_ROW, cancelRelayConnectionDialog } from './relay-connection-dialog'
+import { AGENT_API_ENTRANCE_ROW, cancelRelayDialog } from './relay-dialog'
 
 export const SHIPPED_BUILD = join(process.cwd(), 'dist', 'index.html')
 // Spec: T-025, MC-6
@@ -177,7 +177,7 @@ async function pressAt(page: Page, at: { x: number; y: number }): Promise<void> 
 /** @purity non-pure */
 export async function pressEntrance(page: Page, icon: string): Promise<boolean> {
   const pressed = await pressEntranceAlone(page, icon)
-  if (icon === AGENT_API_ENTRANCE_ROW) await cancelRelayConnectionDialog(page)
+  if (icon === AGENT_API_ENTRANCE_ROW) await cancelRelayDialog(page)
   return pressed
 }
 

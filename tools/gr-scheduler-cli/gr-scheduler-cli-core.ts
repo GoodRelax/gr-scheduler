@@ -1,4 +1,4 @@
-// File: grs-cli-core: Runs the headless GRS Relay tools against local GRS JSON.
+// File: gr-scheduler-cli-core: Runs the headless GoodRelax Scheduler Relay tools against local GRS JSON.
 
 import { randomUUID } from 'node:crypto'
 
@@ -173,11 +173,11 @@ const VERSIONS = checkVersionTable(versionTableJson)
 const GREATEST_KNOWN = startupTemplateManifest.grsJsonVersion
 const BEFORE_DOCUMENT = 'beforeDocument'
 // Spec: FR-390
-// Why: GRS CLI alone holds this tool: a page holds one document, and GRS Relay reads no file to compare it with.
+// Why: GoodRelax Scheduler Command Line Interface alone holds this tool: a page holds one document, and GoodRelax Scheduler Relay reads no file to compare it with.
 const DIFFERENCES_TOOL: ToolDefinition = {
   name: 'readDocumentDifferences',
   description: 'Compares an earlier GRS JSON file with the given file and returns the tasks, dependencies, resources assigned to tasks and project fields that differ.\n' +
-    'GRS CLI compares only tasks, dependencies, the resources assigned to tasks, and the fields of the project (the status date included). ' +
+    'GoodRelax Scheduler Command Line Interface compares only tasks, dependencies, the resources assigned to tasks, and the fields of the project (the status date included). ' +
     'Differences in task groups, calendars, resources, comment boxes, highlight boxes, baseline tasks, the change log, the time zone of the schedule data and the document settings are not returned.\n' +
     'addedTasks and addedDependencies are only in the given file; deletedTasks and deletedDependencies are only in the earlier file. ' +
     'changedTasks and changedDependencies hold one entry for each changed field, with the earlier value (before) and the current value (after); ' +
@@ -214,7 +214,7 @@ const TOOL_EXAMPLES: Readonly<Record<string, readonly string[]>> = {
   applyCommands: ['plan.json --request changes.json --dryRun', 'plan.json --request -'],
 }
 // Spec: IMPS-2175, FR-012
-// Why: the help states the formula in the same sentence as GRS Relay's readTasks description (one source, not a copy).
+// Why: the help states the formula in the same sentence as GoodRelax Scheduler Relay's readTasks description (one source, not a copy).
 const ACTUAL_TO_PLANNED_DURATION_HELP = (relayDescriptions.tools.find((tool) => tool.name === 'readTasks')?.description ?? '')
   .split('\n').find((line) => line.startsWith('GRS calculates `actualToPlannedDurationPercent`')) ?? ''
 const DECIMAL_NUMBER = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/
@@ -464,7 +464,7 @@ function invocationOf(tool: ToolDefinition, args: readonly string[]): Invocation
 // Trap: the message of the converter quotes values of the schedule, so only the fault without a value goes on.
 /** @purity pure */
 function conversionFaultErrorOf(givenName: string, fault = { jsonPointer: '', message: 'The converter stopped on an unexpected value.' }): FileFaultError {
-  const message = `GRS CLI cannot convert ${givenName} to GRS JSON ${GREATEST_KNOWN}. ${fault.message}`
+  const message = `GoodRelax Scheduler Command Line Interface cannot convert ${givenName} to GRS JSON ${GREATEST_KNOWN}. ${fault.message}`
   return new FileFaultError(message, { faults: [{ at: fault.jsonPointer, what: fault.message }] })
 }
 
@@ -516,7 +516,7 @@ function newerFormatRefusalOf(givenName: string, faults: FailedDecoding['faults'
   const documentFaults = faults.map(({ at, what }) => ({ jsonPointer: at, reason: 'grsJsonVersionTooNew' as const, message: what }))
   return {
     cause: 'scheduleVersionTooNew',
-    message: `GRS CLI cannot open ${givenName}: the file is in a newer format than GRS JSON ${GREATEST_KNOWN}, the newest version that GRS CLI knows.`,
+    message: `GoodRelax Scheduler Command Line Interface cannot open ${givenName}: the file is in a newer format than GRS JSON ${GREATEST_KNOWN}, the newest version that GoodRelax Scheduler Command Line Interface knows.`,
     details: { newestKnownGrsJsonVersion: GREATEST_KNOWN, ...(documentFaults.length === 0 ? {} : { documentFaults }) },
   }
 }
@@ -603,14 +603,14 @@ function unstampedTextOf(document: Document): string {
 }
 
 // Spec: IMPS-2242, FR-023
-// Why: the checks run on the document as GRS opens the text, so GRS CLI writes no file that GRS then refuses.
+// Why: the checks run on the document as GRS opens the text, so GoodRelax Scheduler Command Line Interface writes no file that GRS then refuses.
 /** @purity pure */
 function editedScheduleRefusalOf(text: string, stamp: ReturnType<typeof stampOf>): CliRefusal | undefined {
   const reading = documentFromJson(text, GREATEST_KNOWN)
   if (!reading.ok) {
     return {
       cause: 'editedScheduleInvalid',
-      message: `GRS CLI did not write the file: ${misfitTextOf('the edited schedule', reading)}.`,
+      message: `GoodRelax Scheduler Command Line Interface did not write the file: ${misfitTextOf('the edited schedule', reading)}.`,
       details: { stamp, documentFaults: documentFaultsOf(reading) },
     }
   }
@@ -618,7 +618,7 @@ function editedScheduleRefusalOf(text: string, stamp: ReturnType<typeof stampOf>
   if (documentFaults.length === 0) return undefined
   return {
     cause: 'editedScheduleInvalid',
-    message: 'GRS CLI did not write the file: GRS cannot open the edited schedule. documentFaults lists the values to correct.',
+    message: 'GoodRelax Scheduler Command Line Interface did not write the file: GRS cannot open the edited schedule. documentFaults lists the values to correct.',
     details: { stamp, documentFaults },
   }
 }
@@ -639,7 +639,7 @@ function failedCallErrorOf(error: unknown, member: string, schedule: OpenedSched
   if (schedule === undefined || !(error instanceof RelayCallError)) return error
   const documentFaults = openingFaultsOf(schedule.document, Buffer.byteLength(schedule.original))
   if (documentFaults.length === 0) return error
-  const message = `GRS CLI cannot answer ${member}: GRS cannot open the schedule. documentFaults lists the values to correct.`
+  const message = `GoodRelax Scheduler Command Line Interface cannot answer ${member}: GRS cannot open the schedule. documentFaults lists the values to correct.`
   return new CliRefusalError({ cause: 'scheduleCheckFailed', message, details: { stamp: stampOf(schedule.document), documentFaults } })
 }
 
@@ -662,7 +662,7 @@ function readScheduleText(givenName: string, read: () => string): string {
     return read()
   } catch (error) {
     const cause = error instanceof NotUtf8Error ? `${givenName} is not UTF-8 text` : error instanceof Error ? error.message : String(error)
-    throw new CliRefusalError({ cause: 'scheduleUnreadable', message: `GRS CLI cannot read a schedule: ${cause}.` })
+    throw new CliRefusalError({ cause: 'scheduleUnreadable', message: `GoodRelax Scheduler Command Line Interface cannot read a schedule: ${cause}.` })
   }
 }
 
@@ -674,7 +674,7 @@ function scheduleJsonOf(givenName: string, text: string): unknown {
     return JSON.parse(withoutBom(text))
   } catch {
     const what = text.trim() === '' ? 'empty' : 'not JSON'
-    throw new CliRefusalError({ cause: 'scheduleUnreadable', message: `GRS CLI cannot read a schedule: ${givenName} is ${what}.` })
+    throw new CliRefusalError({ cause: 'scheduleUnreadable', message: `GoodRelax Scheduler Command Line Interface cannot read a schedule: ${givenName} is ${what}.` })
   }
 }
 
@@ -716,7 +716,7 @@ function openDocument(original: string, givenName: string, io: CliIo): Pick<Open
   if (!reading.ok && reading.reason === NEWER_FORMAT_REASON) throw new CliRefusalError(newerFormatRefusalOf(givenName, reading.faults))
   for (const notice of notices) io.writeStderr(notice)
   if (!reading.ok) {
-    const message = `GRS CLI cannot open ${givenName}: ${misfitTextOf('the content', reading)}. documentFaults lists the values to correct.`
+    const message = `GoodRelax Scheduler Command Line Interface cannot open ${givenName}: ${misfitTextOf('the content', reading)}. documentFaults lists the values to correct.`
     throw new FileFaultError(message, reading)
   }
   // Trap: the codec can open a newer minor or patch version when every field is understood.
@@ -931,7 +931,7 @@ function isOlderMajor(versionName: string): boolean {
 // Why: a GRS opens a newer minor version when the GRS can read every column (IMPS-1008), so only a new major version warns.
 /** @purity pure */
 function upgradeLineOf(givenName: string, before: string): string {
-  const line = `GRS CLI saves ${givenName} as GRS JSON ${GREATEST_KNOWN}`
+  const line = `GoodRelax Scheduler Command Line Interface saves ${givenName} as GRS JSON ${GREATEST_KNOWN}`
   if (!isOlderMajor(before)) return `${line}.`
   const major = MAJOR_VERSION.exec(before)?.[1]
   const olderFormat = major === undefined ? `the ${before} format` : `GRS JSON ${major}.x`
@@ -988,8 +988,8 @@ function isCurrentFormat(bytes: Buffer): boolean {
 /** @purity non-pure */
 function deleteOldAutoBackups(file: ScheduleFile, io: CliIo): void {
   const { deletedNames, undeletedNames } = io.deleteOldAutoBackups(file, isCurrentFormat)
-  for (const name of deletedNames) io.writeStderr(`GRS CLI deleted ${name}, a dated backup older than 30 days.`)
-  for (const name of undeletedNames) io.writeStderr(`warning: GRS CLI could not delete ${name}, a dated backup older than 30 days`)
+  for (const name of deletedNames) io.writeStderr(`GoodRelax Scheduler Command Line Interface deleted ${name}, a dated backup older than 30 days.`)
+  for (const name of undeletedNames) io.writeStderr(`warning: GoodRelax Scheduler Command Line Interface could not delete ${name}, a dated backup older than 30 days`)
 }
 
 // Spec: IMPS-2243, IMPS-2244, IMPS-2245, IMPS-2252, IMPS-2253
@@ -1011,7 +1011,7 @@ function saveScheduleEdit(
     const exitCode = printRefusal({ cause: 'scheduleChanged', message: publication.message ?? FILE_CHANGED_MESSAGE }, member, io)
     if (publication.recoveryMessage !== undefined) io.writeStderr(`warning: ${publication.recoveryMessage}`)
     if (publication.autoBackupName !== undefined) {
-      io.writeStderr(`GRS CLI keeps the content that GRS CLI read from ${file.givenName} at ${publication.autoBackupName}.`)
+      io.writeStderr(`GoodRelax Scheduler Command Line Interface keeps the content that GoodRelax Scheduler Command Line Interface read from ${file.givenName} at ${publication.autoBackupName}.`)
     }
     return exitCode
   }
@@ -1019,7 +1019,7 @@ function saveScheduleEdit(
   const keptBackupName = publication?.kind === 'publishedWithKeptBackup' ? publication.keptBackupName : undefined
   if (publication !== undefined && grsJsonVersion !== undefined) io.writeStderr(upgradeLineOf(file.givenName, grsJsonVersion.before))
   if (publication?.autoBackupName !== undefined) {
-    io.writeStderr(`GRS CLI keeps the content of ${file.givenName} before the edit at ${publication.autoBackupName}.`)
+    io.writeStderr(`GoodRelax Scheduler Command Line Interface keeps the content of ${file.givenName} before the edit at ${publication.autoBackupName}.`)
   }
   if (publication !== undefined) deleteOldAutoBackups(file, io)
   const exitCode = printAnswer({

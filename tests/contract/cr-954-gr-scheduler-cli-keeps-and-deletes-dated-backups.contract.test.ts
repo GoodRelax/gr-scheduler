@@ -1,4 +1,4 @@
-// File: cr-954-grs-cli-keeps-and-deletes-dated-backups.contract.test: CR-954: SCN-457 to SCN-459, 478, 479, when GRS CLI keeps and deletes dated backups.
+// File: cr-954-gr-scheduler-cli-keeps-and-deletes-dated-backups.contract.test: CR-954: SCN-457 to SCN-459, 478, 479, when GoodRelax Scheduler Command Line Interface keeps and deletes dated backups.
 
 import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, utimesSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   CURRENT_VERSION, PLAN, answerOf, apply, documentOf, fakeClock, folderOf, linkFile, linkSchedule, makeFolder, removeFolders,
   renameOf, requestOf, runCli, taskIn, taskOf, textOf, type Loose, type Ran, bakOf,
-} from './cr-954-grs-cli-fixtures'
+} from './cr-954-gr-scheduler-cli-fixtures'
 
 const deletion = vi.hoisted(() => ({ refusedPath: '', silentPath: '', unreadablePath: '', isArmed: false, attempts: 0 }))
 
@@ -250,7 +250,7 @@ describe('IMPS-2254 only a file that meets all four conditions is deleted', () =
   })
 })
 
-describe('GRS CLI deletes only the backups of the file it wrote (IMPS-2246, IMPS-2253, IMPS-2254)', () => {
+describe('GoodRelax Scheduler Command Line Interface deletes only the backups of the file it wrote (IMPS-2246, IMPS-2253, IMPS-2254)', () => {
   it('IMPS-2254 a plan opened through a symbolic link cleans the folder of the target, not of the link', async () => {
     const target = crowded()
     const aliasFolder = makeFolder({
@@ -299,7 +299,7 @@ describe('GRS CLI deletes only the backups of the file it wrote (IMPS-2246, IMPS
   })
 })
 
-describe('GRS CLI keeps a dated backup when none is younger than 15 minutes (FR-397)', () => {
+describe('GoodRelax Scheduler Command Line Interface keeps a dated backup when none is younger than 15 minutes (FR-397)', () => {
   it.each([
     { earlier: false, at: [10, 0, 0], made: '100000' },
     { earlier: true, at: [10, 14, 59], made: undefined },
@@ -344,7 +344,7 @@ describe('GRS CLI keeps a dated backup when none is younger than 15 minutes (FR-
   })
 })
 
-describe('GRS CLI cleans old dated backups (FR-397)', () => {
+describe('GoodRelax Scheduler Command Line Interface cleans old dated backups (FR-397)', () => {
   it('SCN-458 the newest 10 and the content from before a conversion stay', async () => {
     const names = daily('11', 1, 12)
     const folder = makeFolder({ [PLAN]: CURRENT, ...filesOf(names), [names[0]!]: VERSION_1 })
@@ -448,7 +448,7 @@ describe('GRS CLI cleans old dated backups (FR-397)', () => {
 })
 
 // Spec: IMPS-2253, IMPS-2254
-describe('GRS CLI never takes the plain backup for a dated backup (IMPS-2253, IMPS-2254)', () => {
+describe('GoodRelax Scheduler Command Line Interface never takes the plain backup for a dated backup (IMPS-2253, IMPS-2254)', () => {
   it('IMPS-2253 a plain backup written a moment ago is not counted, so the edit keeps a dated backup', async () => {
     const folder = makeFolder({ [PLAN]: CURRENT, [bakOf(PLAN)]: CURRENT })
     utimesSync(join(folder, bakOf(PLAN)), new Date(2026, 11, 30, 9, 59, 0), new Date(2026, 11, 30, 9, 59, 0))

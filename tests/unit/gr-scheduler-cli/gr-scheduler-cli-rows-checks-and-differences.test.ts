@@ -1,11 +1,11 @@
-// File: grs-cli-rows-checks-and-differences.test: CR-946: the row, check and difference tools, the notes edit and the status date on GRS JSON files.
+// File: gr-scheduler-cli-rows-checks-and-differences.test: CR-946: the row, check and difference tools, the notes edit and the status date on GRS JSON files.
 
 import { describe, expect, it } from 'vitest'
 
 import sampleSchedule from '../../../sample-schedule/Three-Year Product Plan.json'
 import { stampOf } from '../../../src/adapter/agent-api-endpoint/agent-api-answers'
 import type { Document } from '../../../src/entity/document-model/document/document'
-import { main, type CliIo } from '../../../tools/grs-cli/grs-cli-core'
+import { main, type CliIo } from '../../../tools/gr-scheduler-cli/gr-scheduler-cli-core'
 
 const PLAN = 'Plan.json'
 const EARLIER = 'Earlier.json'

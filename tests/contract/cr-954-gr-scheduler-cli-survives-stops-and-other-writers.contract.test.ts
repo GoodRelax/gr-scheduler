@@ -1,4 +1,4 @@
-// File: cr-954-grs-cli-survives-stops-and-other-writers.contract.test: CR-954: GRS CLI beside another writer, stopped at any file change, and without hard links.
+// File: cr-954-gr-scheduler-cli-survives-stops-and-other-writers.contract.test: CR-954: GoodRelax Scheduler Command Line Interface beside another writer, stopped at any file change, and without hard links.
 
 import { spawnSync } from 'node:child_process'
 import { chmodSync, readFileSync, readdirSync, renameSync, statSync, unlinkSync, utimesSync, writeFileSync } from 'node:fs'
@@ -10,7 +10,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest
 import {
   PLAN, answerOf, apply, bakOf, documentIn, documentOf, fakeClock, folderOf, loadTool, makeFolder, platformMode, refusalOf,
   removeFolders, renameOf, requestOf, runCli, stampOfFile, taskIn, taskOf, textOf, type Loose, type Ran,
-} from './cr-954-grs-cli-fixtures'
+} from './cr-954-gr-scheduler-cli-fixtures'
 
 const hooks = vi.hoisted(() => ({
   before: undefined as ((call: string, to: string, from?: string) => void) | undefined,
@@ -94,7 +94,7 @@ const EARLIER_BAK = 'the earlier backup'
 const EARLIER_EXPORT = 'the earlier export'
 const DATED_MARK = '-auto-bak-'
 
-// Why: a stop is a process that ends between two file changes, so no handler of GRS CLI runs after it.
+// Why: a stop is a process that ends between two file changes, so no handler of GoodRelax Scheduler Command Line Interface runs after it.
 const PRELOAD = `
 import fs from 'node:fs'
 import { syncBuiltinESMExports } from 'node:module'
@@ -146,9 +146,9 @@ let bundlePath = ''
 let preloadUrl = ''
 
 beforeAll(async () => {
-  const { bundleCli } = await loadTool('grs-cli/build-standalone.mjs')
+  const { bundleCli } = await loadTool('gr-scheduler-cli/build-standalone.mjs')
   const tools = makeFolder()
-  bundlePath = join(tools, 'grs-cli.mjs')
+  bundlePath = join(tools, 'gr-scheduler-cli.mjs')
   writeFileSync(bundlePath, await bundleCli({ isStandalone: true, version: { semver: '2026.1230.110413', builtAt: '2026-12-30T11:04:13Z' } }))
   writeFileSync(join(tools, 'stop.mjs'), PRELOAD)
   preloadUrl = pathToFileURL(join(tools, 'stop.mjs')).href
@@ -182,7 +182,7 @@ function withoutStamp(text: string): unknown {
   return rest
 }
 
-describe('GRS CLI beside another writer (IMPS-2245, IMPS-2250)', () => {
+describe('GoodRelax Scheduler Command Line Interface beside another writer (IMPS-2245, IMPS-2250)', () => {
   const FIRST = 'by the first writer'
   const SECOND = 'by the second writer'
 
@@ -248,7 +248,7 @@ describe('GRS CLI beside another writer (IMPS-2245, IMPS-2250)', () => {
       }
     })
 
-  // Why: GRS CLI holds no lock between the last check and the rename, so only the plain backup of a successful export is demanded here.
+  // Why: GoodRelax Scheduler Command Line Interface holds no lock between the last check and the rename, so only the plain backup of a successful export is demanded here.
   it.each([
     { moment: 'at the rename of the first', call: 'rename', name: OUT, once: undefined },
     { moment: 'at the last look of the first at the schedule', call: 'look', name: PLAN, once: bakOf(OUT) },
@@ -289,7 +289,7 @@ describe('GRS CLI beside another writer (IMPS-2245, IMPS-2250)', () => {
   it.each([
     { moment: 'after our dated backup', isDated: true },
     { moment: 'after our plain backup', isDated: false },
-  ])('IMPS-2253 another GRS CLI writes $moment: our fileChanged keeps our dated backup and names it', async ({ isDated }) => {
+  ])('IMPS-2253 another GoodRelax Scheduler Command Line Interface writes $moment: our fileChanged keeps our dated backup and names it', async ({ isDated }) => {
     const folder = makeFolder({ [PLAN]: CURRENT })
     const stamp = await stampOfFile(folder)
     let second: Ran | undefined
@@ -307,7 +307,7 @@ describe('GRS CLI beside another writer (IMPS-2245, IMPS-2250)', () => {
     expect(taskIn(folder, 2)['name']).toBe(SECOND)
     expect(bytesIn(folder, BAK)).toBe(CURRENT)
     const dated = readdirSync(folder).filter((entry) => entry.includes(DATED_MARK))
-    expect(dated, 'the other GRS CLI counted our dated backup and made none').toHaveLength(1)
+    expect(dated, 'the other GoodRelax Scheduler Command Line Interface counted our dated backup and made none').toHaveLength(1)
     expect(bytesIn(folder, dated[0]!)).toBe(CURRENT)
     expect(first.stderr).toContain(dated[0])
   })
@@ -422,7 +422,7 @@ async function stoppedEverywhere(
   throw new Error('the run never completed')
 }
 
-describe('GRS CLI stopped at any file change (IMPS-2250, IMPS-2252, IMPS-2258)', () => {
+describe('GoodRelax Scheduler Command Line Interface stopped at any file change (IMPS-2250, IMPS-2252, IMPS-2258)', () => {
   const NEW_NAME = 'Acceptance'
   const AFTER = 'after the stop'
   const STOPS = [
@@ -497,7 +497,7 @@ describe('GRS CLI stopped at any file change (IMPS-2250, IMPS-2252, IMPS-2258)',
   }, STOPS_TIMEOUT_MS)
 })
 
-describe('GRS CLI stopped at any file change where hard links are refused (IMPS-2243, IMPS-2250, IMPS-2258)', () => {
+describe('GoodRelax Scheduler Command Line Interface stopped at any file change where hard links are refused (IMPS-2243, IMPS-2250, IMPS-2258)', () => {
   const NEW_NAME = 'Acceptance'
   const STOPS = [
     { how: 'before a file change', isHalf: false },
@@ -628,7 +628,7 @@ describe('GRS CLI stopped at any file change where hard links are refused (IMPS-
   })
 })
 
-describe('GRS CLI on a file system without hard links (IMPS-2243, IMPS-2252, IMPS-2257)', () => {
+describe('GoodRelax Scheduler Command Line Interface on a file system without hard links (IMPS-2243, IMPS-2252, IMPS-2257)', () => {
   /** @purity non-pure */
   async function sameWithAndWithoutLinks(files: Record<string, string>, call: (folder: string) => Promise<Ran>): Promise<Ran> {
     const linked = makeFolder(files)
@@ -702,7 +702,7 @@ function replaceByAnother(folder: string, name: string, content: string, seconds
   const made = join(folder, 'theirs.part')
   writeFileSync(made, content)
   if (seconds !== undefined) utimesSync(made, seconds, seconds)
-  // Trap: Windows refuses a rename over a file that GRS CLI holds open, and allows that file to be moved to a free name.
+  // Trap: Windows refuses a rename over a file that GoodRelax Scheduler Command Line Interface holds open, and allows that file to be moved to a free name.
   const movedAway = join(folder, MOVED_AWAY)
   renameSync(join(folder, name), movedAway)
   renameSync(made, join(folder, name))
@@ -738,7 +738,7 @@ function expectRefusedSaying(ran: Ran, message: string): void {
   expect(ran.stderr.split('\n')).toContain(`refused: ${message}`)
 }
 
-describe('GRS CLI never takes the file of another program for its own (IMPS-2243, IMPS-2250, IMPS-2257)', () => {
+describe('GoodRelax Scheduler Command Line Interface never takes the file of another program for its own (IMPS-2243, IMPS-2250, IMPS-2257)', () => {
   // Spec: IMPS-2243, IMPS-2250, IMPS-2257
   it.each([
     { call: 'an edit', target: PLAN, kept: CURRENT, reason: 'fileChanged' },
@@ -906,12 +906,12 @@ describe('GRS CLI never takes the file of another program for its own (IMPS-2243
     })
 })
 
-describe('GRS CLI checks the dated backups and the writers again before it answers (IMPS-2245, IMPS-2253)', () => {
+describe('GoodRelax Scheduler Command Line Interface checks the dated backups and the writers again before it answers (IMPS-2245, IMPS-2253)', () => {
   // Spec: IMPS-2253
   it.each([true, false])(
     'IMPS-2253 an edit whose counted dated backup is gone before the replacement makes its own (earlier backup: %s)',
     async (hasEarlier) => {
-      const files: Record<string, string> = { [PLAN]: CURRENT, [DATED_RECENT]: 'the dated backup of another GRS CLI' }
+      const files: Record<string, string> = { [PLAN]: CURRENT, [DATED_RECENT]: 'the dated backup of another GoodRelax Scheduler Command Line Interface' }
       if (hasEarlier) files[BAK] = EARLIER_BAK
       const folder = makeFolder(files)
       const stamp = await stampOfFile(folder)
@@ -951,7 +951,7 @@ describe('GRS CLI checks the dated backups and the writers again before it answe
     })
 })
 
-describe('GRS CLI names the file that the OS refuses during an export (IMPS-2269)', () => {
+describe('GoodRelax Scheduler Command Line Interface names the file that the OS refuses during an export (IMPS-2269)', () => {
   // Spec: IMPS-2269
   it.each([
     { code: 'EBUSY', isOverwrite: false },
@@ -1011,7 +1011,7 @@ describe('GRS CLI names the file that the OS refuses during an export (IMPS-2269
 })
 
 // Spec: IMPS-2243, IMPS-2250, IMPS-2258
-describe('GRS CLI after the rename that places a file where hard links are refused (IMPS-2250, IMPS-2258)', () => {
+describe('GoodRelax Scheduler Command Line Interface after the rename that places a file where hard links are refused (IMPS-2250, IMPS-2258)', () => {
   /** @purity non-pure */
   function failOnSourceAfterRename(target: string, failing: 'fstat' | 'close'): () => boolean {
     let source: string | undefined
@@ -1067,7 +1067,7 @@ describe('GRS CLI after the rename that places a file where hard links are refus
     })
 })
 
-describe('GRS CLI where the reserved empty name meets a failure or a change (IMPS-2250, IMPS-2256)', () => {
+describe('GoodRelax Scheduler Command Line Interface where the reserved empty name meets a failure or a change (IMPS-2250, IMPS-2256)', () => {
   // Spec: IMPS-2256
   it('IMPS-2256 without hard links, a schedule changed after the export name is reserved is fileChanged', async () => {
     const folder = makeFolder({ [PLAN]: CURRENT })
@@ -1112,7 +1112,7 @@ describe('GRS CLI where the reserved empty name meets a failure or a change (IMP
     })
 })
 
-describe('GRS CLI judges again at the replacement (IMPS-2243, IMPS-2245, IMPS-2253)', () => {
+describe('GoodRelax Scheduler Command Line Interface judges again at the replacement (IMPS-2243, IMPS-2245, IMPS-2253)', () => {
   // Spec: IMPS-2245, IMPS-2250
   it.each([
     { writer: 'another writer', reason: 'fileChanged', hasEarlier: true },

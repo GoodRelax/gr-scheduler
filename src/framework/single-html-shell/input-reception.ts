@@ -40,7 +40,7 @@ import { drainFieldEditPhaseChanges, noteChoiceMoved, spendFieldCommit, tryWante
 import { isLeavingTaskGroupLanes } from './held-press-preview'
 import { recordHappening, recordLine } from './interaction-record'
 import { answerWatermarkUnlock } from './watermark-unlock'
-import { answerRelayConnection } from './agent-api-relay-link'
+import { answerRelayDialog } from './agent-api-relay-link'
 import { TABLE_WINDOW_OF_SURFACE } from './tool-windows-hold'
 import { actionWithJumpViews, jumpToSearchHit, searchJumpOnRelease } from './search-hit-jump'
 import { POINTER_RELEASED, PRESS_INTERRUPTED, collectPress, isPressedAskingUnanswerable, pressedOnOf } from './pointer-press-hold'
@@ -506,7 +506,7 @@ function answerSettledRelease(parts: FrameLoopParts, input: HumanInput, context:
     (settledAnswer !== null &&
       answerWatermarkUnlock(parts, settledAnswer === CONFIRMATION_PROCEED_ANSWER)) ||
     (settledAnswer !== null &&
-      answerRelayConnection(parts, settledAnswer === CONFIRMATION_PROCEED_ANSWER)) ||
+      answerRelayDialog(parts, settledAnswer === CONFIRMATION_PROCEED_ANSWER)) ||
     (settledAnswer !== null &&
       answerLimitations(parts, settledAnswer === CONFIRMATION_PROCEED_ANSWER, frame)) ||
     (settledAnswer !== null &&

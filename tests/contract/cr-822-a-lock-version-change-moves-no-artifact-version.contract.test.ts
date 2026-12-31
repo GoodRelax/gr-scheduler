@@ -57,7 +57,7 @@ function greenRoot(): string {
   git(root, ['init', '-q'], '2026-01-01T00:00:00Z')
   put(root, 'src/a.ts', 'export const a = 1\n')
   put(root, 'package-lock.json', lockText('0.0.0', '1.0.0'))
-  const versions = { grsRelayBuiltAt: '2026-01-01T00:00:00Z', grsRelayInputs: ['src', 'package-lock.json'], serverSyncDemoBuiltAt: '2026-01-01T00:00:00Z', serverSyncDemoInputs: ['demo'] }
+  const versions = { grSchedulerRelayBuiltAt: '2026-01-01T00:00:00Z', grSchedulerRelayInputs: ['src', 'package-lock.json'], serverSyncDemoBuiltAt: '2026-01-01T00:00:00Z', serverSyncDemoInputs: ['demo'] }
   put(root, 'tools/artifact-versions.json', `${JSON.stringify(versions, null, 1)}\n`)
   put(root, 'demo/b.txt', 'b\n')
   commitAll(root, '2026-01-01T00:00:00Z')
@@ -90,6 +90,6 @@ describe('CR-822 check 85 and the version of package-lock.json', () => {
     commitAll(root, '2026-01-02T00:00:00Z')
     const after = check(root)
     expect(after.status).toBe(1)
-    expect(after.output).toContain('grsRelay')
+    expect(after.output).toContain('grSchedulerRelay')
   })
 })

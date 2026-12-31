@@ -7,12 +7,12 @@ import { join } from 'node:path'
 import { expect, it, vi } from 'vitest'
 
 import sampleSchedule from '../../../sample-schedule/Three-Year Product Plan.json'
-import { runNamedFileOperation } from '../../../tools/grs-cli/file-messages'
-import { publishStagedFile } from '../../../tools/grs-cli/file-publication'
-import { main, type CliIo } from '../../../tools/grs-cli/grs-cli-core'
+import { runNamedFileOperation } from '../../../tools/gr-scheduler-cli/file-messages'
+import { publishStagedFile } from '../../../tools/gr-scheduler-cli/file-publication'
+import { main, type CliIo } from '../../../tools/gr-scheduler-cli/gr-scheduler-cli-core'
 // @ts-expect-error -- The JavaScript launcher ships without a TypeScript declaration.
-import { launcherFailureMessageOf } from '../../../tools/grs-cli/grs-cli.mjs'
-import { createNodeIo } from '../../../tools/grs-cli/node-io'
+import { launcherFailureMessageOf } from '../../../tools/gr-scheduler-cli/gr-scheduler-cli.mjs'
+import { createNodeIo } from '../../../tools/gr-scheduler-cli/node-io'
 
 it('previews UTF-8 stdin notes and writes the same notes using the returned stamp', async () => {
   const directory = mkdtempSync(join(realpathSync(tmpdir()), 'grs-'))
@@ -71,7 +71,7 @@ it('names the logical bundle when creating its temporary directory fails',
 it('reports a missing launcher module without exposing the importer or bundle path', () => {
   const directory = mkdtempSync(join(tmpdir(), 'grs-'))
   try {
-    const importer = join(directory, 'tools', 'grs-cli', 'build-standalone.mjs')
+    const importer = join(directory, 'tools', 'gr-scheduler-cli', 'build-standalone.mjs')
     const bundle = join(directory, 'cli.mjs')
     const missingModule = Object.assign(new Error(`Cannot find package 'rolldown' imported from ${importer}`), {
       code: 'ERR_MODULE_NOT_FOUND',

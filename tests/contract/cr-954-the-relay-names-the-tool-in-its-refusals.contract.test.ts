@@ -1,4 +1,4 @@
-// File: cr-954-the-relay-names-the-tool-in-its-refusals.contract.test: CR-954 spec-only tests: every refusal GRS Relay makes itself names the called tool in member (AV-3, SCN-482), over MCP stdio.
+// File: cr-954-the-relay-names-the-tool-in-its-refusals.contract.test: CR-954 spec-only tests: every refusal GoodRelax Scheduler Relay makes itself names the called tool in member (AV-3, SCN-482), over MCP stdio.
 
 import { createHash, randomBytes } from 'node:crypto'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'

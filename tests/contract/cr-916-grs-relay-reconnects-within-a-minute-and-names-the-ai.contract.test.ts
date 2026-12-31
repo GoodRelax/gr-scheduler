@@ -1,4 +1,4 @@
-// File: cr-916-grs-relay-reconnects-within-a-minute-and-names-the-ai.contract.test: CR-916: GRS Relay decides a reconnect within a minute and names the AI on both sides (AG-12 (2) (3), RS-106, RS-107).
+// File: cr-916-grs-relay-reconnects-within-a-minute-and-names-the-ai.contract.test: CR-916: GoodRelax Scheduler Relay decides a reconnect within a minute and names the AI on both sides (AG-12 (2) (3), RS-106, RS-107).
 
 import { createHash, randomBytes } from 'node:crypto'
 import { connect, type Socket } from 'node:net'
@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { localIsoTimeOf, startMcpRelay, type McpRelay, type McpRelayOptions } from '../../src/framework/mcp-relay-server/mcp-relay-server'
 import {
-  relayConnectionOf,
+  relayDialogOf,
   relayLinkSlotOf,
   relayPageAdmittedOf,
   type RelayLinkEvent,
@@ -197,10 +197,10 @@ async function admittedPage(relay: McpRelay): Promise<PageEnd> {
 
 const textsOf = (result: { readonly content: readonly Json[] }): string[] => result.content.map((one) => String(one['text']))
 const reconnectNotesOf = (result: { readonly content: readonly Json[] }): string[] =>
-  textsOf(result).filter((text) => text.startsWith('The GRS page reconnected to GRS Relay'))
+  textsOf(result).filter((text) => text.startsWith('The GRS page reconnected to GoodRelax Scheduler Relay'))
 
 // Spec: AG-12, ED-2, RS-106
-describe('Feature: GRS Relay の再接続を 1 分で決め、両側で告げる -- GRS Relay の側（CR-916）', () => {
+describe('Feature: GoodRelax Scheduler Relay の再接続を 1 分で決め、両側で告げる -- GoodRelax Scheduler Relay の側（CR-916）', () => {
   it('Scenario: 切れた後の繋ぎ直しで繋がる -- 受け入れの文が名 "claude-ai" を運び、次の道具の答えに鍵の無い注を 1 度だけ添える', async () => {
     const { relay, client } = await relayWith()
     await client.request('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: CALLER, version: '1' } })
@@ -213,7 +213,7 @@ describe('Feature: GRS Relay の再接続を 1 分で決め、両側で告げる
     expect(second.admissions()[0]?.['params']).toMatchObject({ callerName: CALLER })
     const address = `http://127.0.0.1:${String(relay.port)}/`
     const noted = reconnectNotesOf(await client.callTool('readPageUrl'))
-    expect(noted).toEqual([`The GRS page reconnected to GRS Relay at ${localIsoTimeOf(RECONNECTED_AT)}. Tell the person: "GRS reconnected to ${address}."`])
+    expect(noted).toEqual([`The GRS page reconnected to GoodRelax Scheduler Relay at ${localIsoTimeOf(RECONNECTED_AT)}. Tell the person: "GRS reconnected to ${address}."`])
     const key = relay.pageUrl.slice(relay.pageUrl.indexOf('#') + 1)
     expect(noted[0]).not.toContain(key)
     expect(noted[0]).not.toContain('#')
@@ -324,7 +324,7 @@ const notificationsIn = (effects: readonly AgentApiValuesEffect[]): unknown[] =>
 const waitsIn = (effects: readonly AgentApiValuesEffect[]): unknown[] => effects.filter((one) => one.type === 'startRelayRetryTimer').map((one) => (one as Loose)['delayMs'])
 
 // Spec: AG-12, RS-90, RS-106
-describe('Feature: GRS Relay の再接続を 1 分で決め、両側で告げる -- ページの側（CR-916）', () => {
+describe('Feature: GoodRelax Scheduler Relay の再接続を 1 分で決め、両側で告げる -- ページの側（CR-916）', () => {
   const admitted = runLink([OPEN_ASKED, OPENED, ADMITTED]).values
 
   it('Scenario: 切れた後の繋ぎ直しで繋がる -- 15 秒後に 1 回目を試み、受け入れられると RS-106 を告げ、RS-90 を告げない', () => {
@@ -357,12 +357,12 @@ describe('Feature: GRS Relay の再接続を 1 分で決め、両側で告げる
 })
 
 interface LoopStage {
-  readonly members: ReturnType<typeof relayConnectionOf>['loopMembers']
-  readonly connection: ReturnType<typeof relayConnectionOf>
+  readonly members: ReturnType<typeof relayDialogOf>['loopMembers']
+  readonly connection: ReturnType<typeof relayDialogOf>
   readonly raised: string[]
 }
 
-// Why: the session here is the Agent API region alone, which is all relayConnectionOf reads of it.
+// Why: the session here is the Agent API region alone, which is all relayDialogOf reads of it.
 function loopStage(): LoopStage {
   let agentApi: AgentApiValues = emptyAgentApiValues
   const raised: string[] = []
@@ -377,7 +377,7 @@ function loopStage(): LoopStage {
     raiseNotification: (reason: string) => void raised.push(reason),
     screen: undefined,
   }
-  const connection = relayConnectionOf(parts as never, relayLinkSlotOf())
+  const connection = relayDialogOf(parts as never, relayLinkSlotOf())
   return { members: connection.loopMembers, connection, raised }
 }
 

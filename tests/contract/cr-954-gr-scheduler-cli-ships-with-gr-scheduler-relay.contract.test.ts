@@ -1,4 +1,4 @@
-// File: cr-954-grs-cli-ships-with-grs-relay.contract.test: CR-954: SCN-443 to 445, 452, 494 and 495, GRS CLI ships as one file beside GRS Relay, with its skill.
+// File: cr-954-gr-scheduler-cli-ships-with-gr-scheduler-relay.contract.test: CR-954: SCN-443 to 445, 452, 494 and 495, GoodRelax Scheduler Command Line Interface ships as one file beside GoodRelax Scheduler Relay, with its skill.
 
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -7,10 +7,11 @@ import { dirname, join, resolve } from 'node:path'
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
-import { PLAN, documentOf, linkFolder, loadTool, makeFolder, removeFolders, renameOf, requestOf, textOf, type Loose } from './cr-954-grs-cli-fixtures'
+import { initializeResultOf } from '../../src/adapter/mcp-tool-translator/mcp-protocol-answers'
+import { PLAN, documentOf, linkFolder, loadTool, makeFolder, removeFolders, renameOf, requestOf, textOf, type Loose } from './cr-954-gr-scheduler-cli-fixtures'
 
 const ROOT = resolve('.')
-const BUILD = join(ROOT, 'tools', 'grs-cli', 'build-standalone.mjs')
+const BUILD = join(ROOT, 'tools', 'gr-scheduler-cli', 'build-standalone.mjs')
 const BUILD_TIMEOUT_MS = 120_000
 const SKILL = 'skills/gr-scheduler-cli/SKILL.md'
 const DOCUMENTED_TOOLS = ['readSchema', 'applyCommands', 'applyFixProposals', 'exportJson', 'exportMspdi']
@@ -71,29 +72,29 @@ function namesNodeVersions(text: string): boolean {
 function cliSectionOfDownloadPage(language: 'en' | 'ja'): string {
   const page = readFileSync(join(ROOT, 'docs/download/index.html'), 'utf8')
   const block = page.split(/(?=<div data-lang="(?:en|ja)" )/).find((part) => part.startsWith(`<div data-lang="${language}" `))
-  const section = block?.split(/(?=<h2[\s>])/).find((part) => /^<h2[^>]*>[^<]*GRS CLI[^<]*<\/h2>/.test(part))
-  if (section === undefined) throw new Error(`the download page has no GRS CLI section in ${language}`)
+  const section = block?.split(/(?=<h2[\s>])/).find((part) => /^<h2[^>]*>[^<]*GoodRelax Scheduler Command Line Interface[^<]*<\/h2>/.test(part))
+  if (section === undefined) throw new Error(`the download page has no GoodRelax Scheduler Command Line Interface section in ${language}`)
   return section
 }
 
 beforeAll(async () => {
   plugin = await loadTool('build_relay_plugin.mjs')
-  const { bundleCli } = await loadTool('grs-cli/build-standalone.mjs')
-  built = join(makeFolder(), 'grs-cli.mjs')
+  const { bundleCli } = await loadTool('gr-scheduler-cli/build-standalone.mjs')
+  built = join(makeFolder(), 'gr-scheduler-cli.mjs')
   const run = node(ROOT, [BUILD, '--out', built, '--sha256'])
   if (run.status !== 0) throw new Error(run.stderr)
 
-  // Why: the committed GRS CLI belongs to another role, so the temporary root takes one built at the bundle's version.
+  // Why: the committed GoodRelax Scheduler Command Line Interface belongs to another role, so the temporary root takes one built at the bundle's version.
   root = makeFolder()
-  for (const name of ['LICENSE', 'NOTICE', 'tools/relay-plugin', 'dist-relay/grs-relay.mcpb']) {
+  for (const name of ['LICENSE', 'NOTICE', 'tools/relay-plugin', 'dist-relay/gr-scheduler-relay.mcpb']) {
     mkdirSync(dirname(join(root, name)), { recursive: true })
     cpSync(join(ROOT, name), join(root, name), { recursive: true })
   }
-  const manifest = JSON.parse(plugin.entriesOfZip(readFileSync(join(ROOT, 'dist-relay/grs-relay.mcpb'))).get('manifest.json').toString('utf8'))
+  const manifest = JSON.parse(plugin.entriesOfZip(readFileSync(join(ROOT, 'dist-relay/gr-scheduler-relay.mcpb'))).get('manifest.json').toString('utf8'))
   const builtAt = /^Built (\S+?)\. /.exec(manifest.description)![1]!
-  writeFileSync(join(root, 'dist-relay/grs-cli.mjs'), await bundleCli({ isStandalone: true, version: { semver: manifest.version, builtAt } }))
+  writeFileSync(join(root, 'dist-relay/gr-scheduler-cli.mjs'), await bundleCli({ isStandalone: true, version: { semver: manifest.version, builtAt } }))
   plugin.writePluginFiles(root)
-  const inPlugin = filesUnder(join(root, 'plugins')).find((name) => name.endsWith('/cli/grs-cli.mjs'))!
+  const inPlugin = filesUnder(join(root, 'plugins')).find((name) => name.endsWith('/cli/gr-scheduler-cli.mjs'))!
   pluginFolder = join(root, 'plugins', inPlugin.split('/')[0]!)
 }, BUILD_TIMEOUT_MS)
 
@@ -103,8 +104,8 @@ describe('one file that needs nothing but Node.js (FR-400)', () => {
   // Spec: IMPS-2277
   it('SCN-443 help, readTasks, --dryRun, a write and an export succeed in an empty folder outside the repository', () => {
     const folder = makeFolder({ [PLAN]: textOf(documentOf()) })
-    copyFileSync(built, join(folder, 'grs-cli.mjs'))
-    const run = (...args: string[]) => node(folder, ['grs-cli.mjs', ...args])
+    copyFileSync(built, join(folder, 'gr-scheduler-cli.mjs'))
+    const run = (...args: string[]) => node(folder, ['gr-scheduler-cli.mjs', ...args])
     const stamp = JSON.parse(run('readStamp', PLAN).stdout) as unknown
     const request = requestOf([renameOf(2, 'Acceptance')], stamp)
     const calls = [
@@ -133,7 +134,7 @@ describe('one file that needs nothing but Node.js (FR-400)', () => {
     expect(imported.filter((name) => !name.startsWith('node:'))).toEqual([])
   })
 
-  it('IMPS-2272 the same answer comes from any folder that GRS CLI is started in', () => {
+  it('IMPS-2272 the same answer comes from any folder that GoodRelax Scheduler Command Line Interface is started in', () => {
     const folder = makeFolder({ [PLAN]: textOf(documentOf()) })
     const inside = node(folder, [built, 'readTasks', PLAN])
     const outside = node(makeFolder(), [built, 'readTasks', join(folder, PLAN)])
@@ -147,10 +148,10 @@ describe('one file that needs nothing but Node.js (FR-400)', () => {
   })
 
   // Why: rmSync of Node.js 24 on Windows stops the process for a path with Japanese text, so no handed-out tool calls it.
-  it('IMPS-2250 no source of GRS CLI and no line of the file handed out calls rmSync', () => {
-    const sources = readdirSync(join(ROOT, 'tools', 'grs-cli')).filter((name) => /\.(ts|mjs)$/.test(name))
-    expect(sources).toContain('grs-cli-core.ts')
-    for (const path of [...sources.map((name) => join(ROOT, 'tools', 'grs-cli', name)), built]) {
+  it('IMPS-2250 no source of GoodRelax Scheduler Command Line Interface and no line of the file handed out calls rmSync', () => {
+    const sources = readdirSync(join(ROOT, 'tools', 'gr-scheduler-cli')).filter((name) => /\.(ts|mjs)$/.test(name))
+    expect(sources).toContain('gr-scheduler-cli-core.ts')
+    for (const path of [...sources.map((name) => join(ROOT, 'tools', 'gr-scheduler-cli', name)), built]) {
       const code = readFileSync(path, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '$1')
       expect(code, path).not.toMatch(/\brmSync\s*\(/)
     }
@@ -167,34 +168,34 @@ describe('one file that needs nothing but Node.js (FR-400)', () => {
     }
     linkFolder(join(ROOT, 'node_modules'), join(checkout, 'node_modules'))
     const copied = join(checkout, 'copied.mjs')
-    const run = node(checkout, [join(checkout, 'tools/grs-cli/build-standalone.mjs'), '--out', copied])
+    const run = node(checkout, [join(checkout, 'tools/gr-scheduler-cli/build-standalone.mjs'), '--out', copied])
     expect([run.status, run.status === 0 ? '' : run.stderr]).toEqual([0, ''])
     expect(sha256Of(copied)).toBe(sha256Of(built))
   }, BUILD_TIMEOUT_MS)
 })
 
-describe('the plugin of GRS Relay and GRS CLI (FR-400)', () => {
+describe('the plugin of GoodRelax Scheduler Relay and GoodRelax Scheduler Command Line Interface (FR-400)', () => {
   // Spec: IMPS-2271, IMPS-2274, IMPS-2276
-  it('SCN-444 the plugin copy, the committed copy and the .sha256 value agree, and --version is the version of GRS Relay', async () => {
+  it('SCN-444 the plugin copy, the committed copy and the .sha256 value agree, and --version is the version of GoodRelax Scheduler Relay', async () => {
     const { buildVersion } = await loadTool('relay_version.mjs')
     expect(readFileSync(`${built}.sha256`, 'utf8')).toContain(sha256Of(built))
-    expect(sha256Of(join(pluginFolder, 'cli/grs-cli.mjs'))).toBe(sha256Of(join(root, 'dist-relay/grs-cli.mjs')))
+    expect(sha256Of(join(pluginFolder, 'cli/gr-scheduler-cli.mjs'))).toBe(sha256Of(join(root, 'dist-relay/gr-scheduler-cli.mjs')))
     const version = node(dirname(built), [built, '--version'])
     expect(version.stdout.split(' ')[0]).toBe(buildVersion().semver)
   })
 
-  it('IMPS-2270 the plugin holds the relay in server/ and GRS CLI in cli/, and nothing in bin/', () => {
+  it('IMPS-2270 the plugin holds the relay in server/ and GoodRelax Scheduler Command Line Interface in cli/, and nothing in bin/', () => {
     const files = filesUnder(pluginFolder)
     expect(files).toEqual(expect.arrayContaining([
-      '.claude-plugin/plugin.json', '.mcp.json', 'server/grs-relay.mjs', 'cli/grs-cli.mjs', SKILL, 'README.md', 'README-ja.md', 'LICENSE', 'NOTICE',
+      '.claude-plugin/plugin.json', '.mcp.json', 'server/gr-scheduler-relay.mjs', 'cli/gr-scheduler-cli.mjs', SKILL, 'README.md', 'README-ja.md', 'LICENSE', 'NOTICE',
     ]))
     expect(files.filter((name) => name.startsWith('bin/'))).toEqual([])
-    const bundled = plugin.entriesOfZip(readFileSync(join(root, 'dist-relay/grs-relay.mcpb'))).get('server/grs-relay.mjs')!
-    expect(readFileSync(join(pluginFolder, 'server/grs-relay.mjs')).equals(bundled)).toBe(true)
+    const bundled = plugin.entriesOfZip(readFileSync(join(root, 'dist-relay/gr-scheduler-relay.mcpb'))).get('server/gr-scheduler-relay.mjs')!
+    expect(readFileSync(join(pluginFolder, 'server/gr-scheduler-relay.mjs')).equals(bundled)).toBe(true)
   })
 
   // Spec: IMPS-2271
-  it.each(['cli/grs-cli.mjs', 'server/grs-relay.mjs', SKILL])('SCN-452 one changed byte in the plugin %s fails the check, which names the file', (name) => {
+  it.each(['cli/gr-scheduler-cli.mjs', 'server/gr-scheduler-relay.mjs', SKILL])('SCN-452 one changed byte in the plugin %s fails the check, which names the file', (name) => {
     expect(plugin.pluginProblemsOf(root)).toEqual([])
     const path = join(pluginFolder, name)
     const original = readFileSync(path)
@@ -207,7 +208,28 @@ describe('the plugin of GRS Relay and GRS CLI (FR-400)', () => {
   })
 })
 
-describe('the GRS CLI skill and the texts of the plugin (FR-400)', () => {
+describe('the unabbreviated names of the plugin, the MCP server and the MCP bundle (FR-400)', () => {
+  // Spec: IMPS-2350
+  it('SCN-560: the plugin is gr-scheduler, shown as GoodRelax Scheduler, in the marketplace gr-scheduler', () => {
+    const manifest = JSON.parse(pluginText('.claude-plugin/plugin.json')) as Loose
+    const marketplace = JSON.parse(readFileSync(join(root, '.claude-plugin/marketplace.json'), 'utf8')) as Loose
+    expect([manifest['name'], manifest['displayName']]).toEqual(['gr-scheduler', 'GoodRelax Scheduler'])
+    expect(marketplace['name']).toBe('gr-scheduler')
+    expect((marketplace['plugins'] as Loose[]).map((one) => one['name'])).toEqual(['gr-scheduler'])
+    expect(skillParts().front['name']).toBe('gr-scheduler-cli')
+  })
+
+  it('SCN-560: the MCP server, the MCP bundle and serverInfo are all gr-scheduler-relay, shown as GoodRelax Scheduler Relay', () => {
+    const servers = Object.keys((JSON.parse(pluginText('.mcp.json')) as Loose)['mcpServers'])
+    const bundle = plugin.entriesOfZip(readFileSync(join(root, 'dist-relay/gr-scheduler-relay.mcpb')))
+    const manifest = JSON.parse(bundle.get('manifest.json').toString('utf8')) as Loose
+    const serverInfo = initializeResultOf({})['serverInfo'] as Loose
+    expect([servers, manifest['name'], serverInfo['name']]).toEqual([['gr-scheduler-relay'], 'gr-scheduler-relay', 'gr-scheduler-relay'])
+    expect(manifest['display_name']).toBe('GoodRelax Scheduler Relay')
+  })
+})
+
+describe('the GoodRelax Scheduler Command Line Interface skill and the texts of the plugin (FR-400)', () => {
   // Spec: IMPS-2270
   it('IMPS-2270 the plugin holds one skill, whose front matter names its folder and describes it', () => {
     expect(filesUnder(pluginFolder).filter((name) => name.startsWith('skills/') || name.endsWith('SKILL.md'))).toEqual([SKILL])
@@ -219,8 +241,8 @@ describe('the GRS CLI skill and the texts of the plugin (FR-400)', () => {
 
   it('IMPS-2270 the skill tells the launch command, the dry run before a write, and when to use the MCP server instead', () => {
     const { body } = skillParts()
-    expect(body).toContain('node "${CLAUDE_PLUGIN_ROOT}/cli/grs-cli.mjs"')
-    expect(existsSync(join(pluginFolder, 'cli/grs-cli.mjs'))).toBe(true)
+    expect(body).toContain('node "${CLAUDE_PLUGIN_ROOT}/cli/gr-scheduler-cli.mjs"')
+    expect(existsSync(join(pluginFolder, 'cli/gr-scheduler-cli.mjs'))).toBe(true)
 
     const dryRun = body.indexOf('with `--dryRun`')
     const write = body.indexOf('without `--dryRun`')
@@ -231,7 +253,7 @@ describe('the GRS CLI skill and the texts of the plugin (FR-400)', () => {
 
     const servers = Object.keys((JSON.parse(pluginText('.mcp.json')) as Loose)['mcpServers'])
     expect(servers).toHaveLength(1)
-    const rule = body.split('\n').find((line) => /GRS page has the same file open/.test(line) && /do not use GRS CLI/i.test(line))
+    const rule = body.split('\n').find((line) => /GRS page has the same file open/.test(line) && /do not use GoodRelax Scheduler Command Line Interface/i.test(line))
     expect(rule).toMatch(/tools of the MCP server/)
     expect(rule).toContain(`\`${servers[0]}\``)
   })
@@ -253,7 +275,7 @@ describe('the GRS CLI skill and the texts of the plugin (FR-400)', () => {
     expect(pluginText(name)).not.toMatch(/Node(?:\.js)?\s*(?:v|version\s*)?18\b/i)
   })
 
-  it.each(['en', 'ja'] as const)('IMPS-2275 the GRS CLI section of the download page names the Node.js versions (%s)', (language) => {
+  it.each(['en', 'ja'] as const)('IMPS-2275 the GoodRelax Scheduler Command Line Interface section of the download page names the Node.js versions (%s)', (language) => {
     expect(namesNodeVersions(cliSectionOfDownloadPage(language))).toBe(true)
   })
 
@@ -263,8 +285,8 @@ describe('the GRS CLI skill and the texts of the plugin (FR-400)', () => {
     expect(steps.map((step) => step.slice(0, 2))).toEqual(['1.', '2.', '3.', '4.', '5.'])
     const [check, ask, install, refused, again] = steps as [string, string, string, string, string]
     expect(check).toContain('`node --version`')
-    expect(check).toMatch(/before the first use of GRS CLI/i)
-    expect(check).toMatch(/when the GRS Relay tools are missing/i)
+    expect(check).toMatch(/before the first use of GoodRelax Scheduler Command Line Interface/i)
+    expect(check).toMatch(/when the GoodRelax Scheduler Relay tools are missing/i)
     expect(ask).toMatch(/missing or too old/i)
     expect(ask).toMatch(/name the program that needs Node\.js/i)
     expect(ask).toContain('nodejs.org')
@@ -276,7 +298,7 @@ describe('the GRS CLI skill and the texts of the plugin (FR-400)', () => {
     expect(refused).toContain('https://nodejs.org/en/download')
     expect(again).toMatch(/after the installation/i)
     expect(again).toContain('`node --version` again')
-    expect(again).toMatch(/Node\.js or the GRS Relay tools are still missing/i)
+    expect(again).toMatch(/Node\.js or the GoodRelax Scheduler Relay tools are still missing/i)
     expect(again).toMatch(/restart the AI app/i)
   })
 
@@ -300,8 +322,8 @@ describe('the GRS CLI skill and the texts of the plugin (FR-400)', () => {
     expect(refused).not.toMatch(/winget|\.msi|\.pkg/)
   })
 
-  it('IMPS-2278 the description of the skill says to use the skill when the GRS Relay tools are missing', () => {
-    expect(skillParts().front['description']).toMatch(/use this skill when the GRS Relay tools are missing/i)
+  it('IMPS-2278 the description of the skill says to use the skill when the GoodRelax Scheduler Relay tools are missing', () => {
+    expect(skillParts().front['description']).toMatch(/use this skill when the GoodRelax Scheduler Relay tools are missing/i)
   })
 
   it.each([
@@ -312,27 +334,27 @@ describe('the GRS CLI skill and the texts of the plugin (FR-400)', () => {
     expect(pluginText(name)).toMatch(only)
   })
 
-  it('IMPS-2270 the top description of marketplace.json names GRS Relay and GRS CLI', () => {
+  it('IMPS-2270 the top description of marketplace.json names GoodRelax Scheduler Relay and GoodRelax Scheduler Command Line Interface', () => {
     const marketplace = JSON.parse(readFileSync(join(root, '.claude-plugin/marketplace.json'), 'utf8')) as Loose
-    expect(marketplace['description']).toContain('GRS Relay')
-    expect(marketplace['description']).toContain('GRS CLI')
+    expect(marketplace['description']).toContain('GoodRelax Scheduler Relay')
+    expect(marketplace['description']).toContain('GoodRelax Scheduler Command Line Interface')
   })
 
   // Spec: IMPS-2270
-  it('IMPS-2270 plugin.json and the marketplace entry carry one description, which names GRS Relay and GRS CLI', () => {
+  it('IMPS-2270 plugin.json and the marketplace entry carry one description, which names GoodRelax Scheduler Relay and GoodRelax Scheduler Command Line Interface', () => {
     const manifest = JSON.parse(pluginText('.claude-plugin/plugin.json')) as Loose
     const marketplace = JSON.parse(readFileSync(join(root, '.claude-plugin/marketplace.json'), 'utf8')) as Loose
     const entry = (marketplace['plugins'] as Loose[]).find((one) => one['name'] === manifest['name'])
     expect(entry?.['description']).toBe(manifest['description'])
-    expect(manifest['description']).toContain('GRS Relay')
-    expect(manifest['description']).toContain('GRS CLI')
+    expect(manifest['description']).toContain('GoodRelax Scheduler Relay')
+    expect(manifest['description']).toContain('GoodRelax Scheduler Command Line Interface')
   })
 
   it('IMPS-2270 --help of the plugin copy lists every tool that the skill names', () => {
     const named = [...skillParts().body.matchAll(/`([a-z]+[A-Z][A-Za-z]*)`/g)].map((found) => found[1]!)
     const tools = [...new Set(named)].filter((name) => !NOT_TOOLS.includes(name))
     expect(tools).toEqual(expect.arrayContaining(DOCUMENTED_TOOLS))
-    const help = node(makeFolder(), [join(pluginFolder, 'cli/grs-cli.mjs'), '--help'])
+    const help = node(makeFolder(), [join(pluginFolder, 'cli/gr-scheduler-cli.mjs'), '--help'])
     expect(help.status).toBe(0)
     const listed = [...help.stdout.matchAll(/^ {2}([a-z][A-Za-z]*) {2}/gm)].map((found) => found[1]!)
     expect(tools.filter((name) => !listed.includes(name))).toEqual([])
@@ -341,7 +363,7 @@ describe('the GRS CLI skill and the texts of the plugin (FR-400)', () => {
   it('IMPS-2270 the dry run, then the write with its expectedStamp, works with the plugin copy from another folder', () => {
     const before = textOf(documentOf())
     const folder = makeFolder({ [PLAN]: before, 'changes.json': requestOf([renameOf(2, 'Acceptance')]) })
-    const run = (...args: string[]) => node(folder, [join(pluginFolder, 'cli/grs-cli.mjs'), ...args])
+    const run = (...args: string[]) => node(folder, [join(pluginFolder, 'cli/gr-scheduler-cli.mjs'), ...args])
 
     const dry = run('applyCommands', PLAN, '--request', 'changes.json', '--dryRun')
     expect([dry.status, dry.status === 0 ? '' : dry.stderr]).toEqual([0, ''])

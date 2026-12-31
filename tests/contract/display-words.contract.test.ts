@@ -134,8 +134,8 @@ const KEY_FIELD: Readonly<Record<string, string>> = {
   openChooser: 'part',
   // Why: this keys the Drop Cue's line (OP-17, U-68) by the part it fills.
   dropCue: 'part',
-  // Why: this keys the GRS Relay Connection Dialog's words (AG-14, U-69) by the part they fill.
-  relayConnectionDialog: 'part',
+  // Why: this keys the GoodRelax Scheduler Relay Dialog's words (AG-14, U-69) by the part they fill.
+  relayDialog: 'part',
   differenceReview: 'part',
   // Why: this keys a line of the MSPDI Import / Export Limitations Dialog (U-72, U-73) by the part it fills.
   mspdiImportLimitations: 'part',
@@ -1836,27 +1836,27 @@ for (const entry of GENERATED['dropCue'] ?? []) {
 // Spec: AG-14, U-69
 // Why: the title is the heading, the field's name and the hint stand by the field, and Connect and
 // Cancel are the two answers, proceed then cancel (AG-14 (2)).
-const RELAY_CONNECTION_READ: Readonly<Record<string, (modal: Extract<OpenModal, { readonly surface: 'GRS Relay Connection Dialog' }>) => string | undefined>> = {
+const RELAY_DIALOG_READ: Readonly<Record<string, (modal: Extract<OpenModal, { readonly surface: 'GoodRelax Scheduler Relay Dialog' }>) => string | undefined>> = {
   title: (modal) => modal.heading,
   addressLabel: (modal) => modal.addressLabel,
   addressHint: (modal) => modal.addressHint,
   connect: (modal) => modal.answers.find((one) => one.answer === 'proceed')?.text,
   cancel: (modal) => modal.answers.find((one) => one.answer === 'cancel')?.text,
 }
-for (const entry of GENERATED['relayConnectionDialog'] ?? []) {
-  const part = keyOf('relayConnectionDialog', entry)
-  const read = RELAY_CONNECTION_READ[part]
+for (const entry of GENERATED['relayDialog'] ?? []) {
+  const part = keyOf('relayDialog', entry)
+  const read = RELAY_DIALOG_READ[part]
   if (read === undefined) {
-    drop('relayConnectionDialog', part, 'AG-14 (2) names no place of the GRS Relay Connection Dialog for this part')
+    drop('relayDialog', part, 'AG-14 (2) names no place of the GoodRelax Scheduler Relay Dialog for this part')
     continue
   }
   place({
-    section: 'relayConnectionDialog',
+    section: 'relayDialog',
     key: part,
     field: 'text',
     unit: 'UF-66',
-    what: `the GRS Relay Connection Dialog's ${part} word`,
-    frame: surfaceOpen('GRS Relay Connection Dialog'),
+    what: `the GoodRelax Scheduler Relay Dialog's ${part} word`,
+    frame: surfaceOpen('GoodRelax Scheduler Relay Dialog'),
     read: (view) => {
       const modal = view.openModal
       return modal !== null && 'addressHint' in modal ? read(modal) : undefined

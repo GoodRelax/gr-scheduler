@@ -1,4 +1,4 @@
-// File: grs-cli-core.test: Exercises the headless GRS Relay tools and atomic file writes.
+// File: gr-scheduler-cli-core.test: Exercises the headless GoodRelax Scheduler Relay tools and atomic file writes.
 
 import {
   accessSync, chmodSync, chownSync, linkSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync,
@@ -18,12 +18,12 @@ import { schemaNotes } from '../../../src/adapter/mcp-tool-translator/mcp-tool-t
 import type { Document } from '../../../src/entity/document-model/document/document'
 import { saveNameProblemOf } from '../../../src/framework/mcp-relay-server/mcp-relay-server'
 import startupTemplateManifest from '../../../src/framework/single-html-shell/startup-template-manifest.json'
-import { HEADLESS_TOOLS, main, type CliIo } from '../../../tools/grs-cli/grs-cli-core'
-import { CLI_TOOL_DESCRIPTIONS } from '../../../tools/grs-cli/cli-help-text'
-import { isSameFileOwner } from '../../../tools/grs-cli/cli-io'
+import { HEADLESS_TOOLS, main, type CliIo } from '../../../tools/gr-scheduler-cli/gr-scheduler-cli-core'
+import { CLI_TOOL_DESCRIPTIONS } from '../../../tools/gr-scheduler-cli/cli-help-text'
+import { isSameFileOwner } from '../../../tools/gr-scheduler-cli/cli-io'
 import convertedVersions from '../../../tools/grs-json-converter/grs-json-versions.json'
-import { createNodeIo, hasWriteModeBits } from '../../../tools/grs-cli/node-io'
-import { TOOL_NAME, TOOL_TITLE } from '../../../tools/grs-cli/tool-identity'
+import { createNodeIo, hasWriteModeBits } from '../../../tools/gr-scheduler-cli/node-io'
+import { TOOL_NAME, TOOL_TITLE } from '../../../tools/gr-scheduler-cli/tool-identity'
 
 vi.mock('node:fs',
   /** @purity non-pure */
@@ -427,9 +427,9 @@ describe('Relay tools and usage',
         expect(help).toContain('newer than 15 minutes')
         expect(help).toContain('older than 30 days')
         expect(help).toContain('The 10 newest dated backups')
-        expect(help).toContain('GRS CLI answers in the same shape as GRS Relay')
-        expect(help).toContain('refusedBy page means that GRS CLI could not open the schedule file, or that the schedule or a command broke a rule.')
-        expect(help).toContain('refusedBy relay means that an argument or a file name broke a rule, that another program changed the file, or that GRS CLI could not write a file.')
+        expect(help).toContain('GoodRelax Scheduler Command Line Interface answers in the same shape as GoodRelax Scheduler Relay')
+        expect(help).toContain('refusedBy page means that GoodRelax Scheduler Command Line Interface could not open the schedule file, or that the schedule or a command broke a rule.')
+        expect(help).toContain('refusedBy relay means that an argument or a file name broke a rule, that another program changed the file, or that GoodRelax Scheduler Command Line Interface could not write a file.')
       },
     )
 
@@ -450,7 +450,7 @@ describe('Relay tools and usage',
       const cli = fixture()
       expect(await cli.run(['--help'])).toBe(0)
       const help = cli.stdout.join('\n')
-      expect(help).toContain('GRS CLI needs Node.js 20.19 or later on the 20.x line, or Node.js 22.12 or later.')
+      expect(help).toContain('GoodRelax Scheduler Command Line Interface needs Node.js 20.19 or later on the 20.x line, or Node.js 22.12 or later.')
       expect(help).toContain('readDocumentDifferences also reads the supplied comparison input')
       expect(help).toContain('Validation can use the system clock')
       expect(help).not.toContain('Rolldown')
@@ -1347,7 +1347,7 @@ describe('file versions and codec refusals',
       /** @purity non-pure */
       async () => {
         const schedule = oldSchedule()
-        const upgrade = `GRS CLI saves ${PLAN} as GRS JSON ${VERSION}; a GRS that knows only GRS JSON 1.x cannot open the file.`
+        const upgrade = `GoodRelax Scheduler Command Line Interface saves ${PLAN} as GRS JSON ${VERSION}; a GRS that knows only GRS JSON 1.x cannot open the file.`
         const write = fixture({ schedule })
         const dry = fixture({ schedule })
         expect(await write.run(APPLY)).toBe(0)
@@ -1355,7 +1355,7 @@ describe('file versions and codec refusals',
         for (const cli of [write, dry]) {
           expect(JSON.parse(cli.stdout.join('\n')).grsJsonVersion).toEqual({ before: '1.0.0', after: VERSION })
         }
-        expect(write.stderr.filter((line) => line.startsWith('GRS CLI saves'))).toEqual([upgrade])
+        expect(write.stderr.filter((line) => line.startsWith('GoodRelax Scheduler Command Line Interface saves'))).toEqual([upgrade])
         expect(dry.stderr).not.toContain(upgrade)
         expect(write.files.get(bakOf(PLAN))).toBe(schedule)
         expect(dry.files.has(bakOf(PLAN))).toBe(false)
@@ -1375,7 +1375,7 @@ describe('file versions and codec refusals',
           expect(await main(['applyCommands', PLAN, '--request', notesRequestOf(FILE_NOTES)], io)).toBe(0)
           expect(JSON.parse(io.writeStdout.mock.calls[0]![0]).grsJsonVersion)
             .toEqual({ before: OLDER_MINOR_VERSION, after: VERSION })
-          expect(io.writeStderr.mock.calls).toEqual([[`GRS CLI saves ${PLAN} as GRS JSON ${VERSION}.`]])
+          expect(io.writeStderr.mock.calls).toEqual([[`GoodRelax Scheduler Command Line Interface saves ${PLAN} as GRS JSON ${VERSION}.`]])
           expect(io.readFile(bakOf(PLAN))).toBe(schedule)
           expect(readdirSync(directory).sort()).toEqual([PLAN, bakOf(PLAN), RECENT_DATED_BACKUP].sort())
         } finally {
@@ -2087,13 +2087,13 @@ describe('Node.js atomic writes',
         try {
           const io = recordedNodeIo(directory)
           expect(await main(['readStamp', 'nofile.json'], io)).toBe(1)
-          expect(io.writeStderr.mock.calls).toEqual([['refused: GRS CLI cannot read a schedule: nofile.json: no such file.']])
+          expect(io.writeStderr.mock.calls).toEqual([['refused: GoodRelax Scheduler Command Line Interface cannot read a schedule: nofile.json: no such file.']])
           // Spec: IMPS-2269
           expect(JSON.parse(io.writeStdout.mock.calls[0]![0])).toEqual({
             isAccepted: false,
             refusal: {
               refusedBy: 'page', member: 'readStamp', reason: 'openedFileUnreadable',
-              message: 'GRS CLI cannot read a schedule: nofile.json: no such file.',
+              message: 'GoodRelax Scheduler Command Line Interface cannot read a schedule: nofile.json: no such file.',
             },
           })
           expect(io.writeStdout.mock.calls[0]![0]).not.toContain(directory)
@@ -2201,11 +2201,11 @@ describe('Node.js atomic writes',
             isAccepted: true, grsJsonVersion: { before: '1.0.0', after: VERSION },
           })
           const stderr = io.writeStderr.mock.calls.flat()
-          expect(stderr.filter((line) => /^(warning:|refused:|GRS CLI saves)/.test(line))).toEqual([
-            `GRS CLI saves ${PLAN} as GRS JSON ${VERSION}; a GRS that knows only GRS JSON 1.x cannot open the file.`,
+          expect(stderr.filter((line) => /^(warning:|refused:|GoodRelax Scheduler Command Line Interface saves)/.test(line))).toEqual([
+            `GoodRelax Scheduler Command Line Interface saves ${PLAN} as GRS JSON ${VERSION}; a GRS that knows only GRS JSON 1.x cannot open the file.`,
             `warning: ${keptNames[0]} was left in place`,
           ])
-          expect(io.writeStderr.mock.invocationCallOrder[io.writeStderr.mock.calls.findIndex(([line]) => line.startsWith('GRS CLI saves'))])
+          expect(io.writeStderr.mock.invocationCallOrder[io.writeStderr.mock.calls.findIndex(([line]) => line.startsWith('GoodRelax Scheduler Command Line Interface saves'))])
             .toBeLessThan(io.writeStdout.mock.invocationCallOrder[0]!)
           expect(io.writeStderr.mock.invocationCallOrder.at(-1)).toBeGreaterThan(io.writeStdout.mock.invocationCallOrder[0]!)
           expect(decodedScheduleOf(io.readFile(PLAN)).grsJsonVersion).toBe(VERSION)

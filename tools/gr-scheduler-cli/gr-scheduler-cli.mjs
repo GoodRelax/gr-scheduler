@@ -1,4 +1,4 @@
-// File: grs-cli: Bundles and launches the CLI from the repository.
+// File: gr-scheduler-cli: Bundles and launches the CLI from the repository.
 
 import { existsSync, mkdtempSync, readFileSync, realpathSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'

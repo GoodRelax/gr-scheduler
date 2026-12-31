@@ -232,7 +232,7 @@ describe(`T-233 display column -- ${FR_076_THE_COLUMN_HOLDS_IT}`, () => {
   // Why: DFC-3844 added RS-95 (autoDismiss), a batch of children with one that would form a loop: -> 84, autoDismiss 21.
   // Why: CR-865 retired the show row for the unread columns of a newer document, which FR-360 now refuses: -> 83, show 37.
   // Why: CR-870 added RS-96 (show, NT-1), an MSPDI that does not conform to the schema: -> 84, show 38. CR-849 added RS-97 (show) and RS-98 (autoDismiss), hyperlinks: -> 86, show 39, autoDismiss 22.
-  // Why: CR-882 added RS-99 and RS-100 (show), the GRS Relay Connection Dialog: -> 88, show 41.
+  // Why: CR-882 added RS-99 and RS-100 (show), the GoodRelax Scheduler Relay Dialog: -> 88, show 41.
   // Why: CR-905 wave 3 added RS-102 and RS-103 (show), the two update recommendations: -> 90, show 43. CR-915 added RS-104 and RS-105 (show): -> 92, show 45.
   // Why: CR-915 (PR 169 final review M-1) added RS-108 (autoDismiss), characters and keys XML does not allow left out of an MSPDI export: -> 93, autoDismiss 23. CR-916 added RS-106 and RS-107 (show): -> 95, show 47.
   // Why: CR-920 added RS-109 (show, NT-1), an MSPDI value GRS cannot use, and RS-110 (autoDismiss, NT-5), leader lines removed: -> 97, show 48, autoDismiss 24.

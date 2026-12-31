@@ -812,7 +812,7 @@ describe('AG-12 (2) and design-mcp-relay.md section 5: the page retries the rela
 })
 
 // Spec: AG-12, IMPS-1068
-describe('CR-890 / AG-12 (2): the page counts as linked only after GRS Relay admits it (relayPageAdmitted)', () => {
+describe('CR-890 / AG-12 (2): the page counts as linked only after GoodRelax Scheduler Relay admits it (relayPageAdmitted)', () => {
   it('an open WebSocket is linked, not admitted; the word of admission takes it to admitted', () => {
     const run = relayRun(relayState('unlinked'), [OPEN_ASKED, OPENED, ADMITTED])
     expect(run.kinds).toEqual(['opening', 'linked', 'admitted'])
