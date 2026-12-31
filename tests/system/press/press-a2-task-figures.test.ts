@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { bare, specTable } from '../../contract/spec-table'
 import { VIEWPORT, dayAxis, dayNumber, launch, openByDrop, press, readSample } from '../../use-case/uc-harness'
 import { rowOf } from '../sws-case'
-import { cancelRelayConnectionDialog } from '../relay-connection-dialog'
+import { cancelRelayDialog } from '../relay-dialog'
 
 test.describe.configure({ mode: 'serial', timeout: 180_000 })
 
@@ -119,7 +119,7 @@ test.beforeAll(async ({ browser }) => {
   page = await browser.newPage({ viewport: VIEWPORT, locale: 'en-US' })
   await launch(page)
   await press(page, 'IC-20')
-  await cancelRelayConnectionDialog(page)
+  await cancelRelayDialog(page)
   startup = {
     marks: await page.locator('[data-role="Schedule Canvas"] svg [data-figure$="-marker"]').count(),
     pressed: (await page.getAttribute('[data-icon="IC-40"]', 'aria-pressed')) ?? (await page.getAttribute('[data-icon="IC-40"]', 'data-pressed')),

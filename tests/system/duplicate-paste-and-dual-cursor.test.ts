@@ -8,7 +8,7 @@ import { specTable, type SpecTable } from '../contract/spec-table'
 import { afterPaint, settledShape } from './after-paint'
 import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
 import { rowOf } from './sws-case'
-import { AGENT_API_ENTRANCE_ROW, cancelRelayConnectionDialog } from './relay-connection-dialog'
+import { AGENT_API_ENTRANCE_ROW, cancelRelayDialog } from './relay-dialog'
 
 const T025: SpecTable = specTable('T-025')
 const T036: SpecTable = specTable('T-036')
@@ -358,7 +358,7 @@ async function pressAt(page: Page, at: { x: number; y: number }): Promise<void> 
 /** @purity non-pure */
 async function pressEntrance(page: Page, icon: string): Promise<void> {
   const pressed = await pressEntranceAlone(page, icon)
-  if (icon === AGENT_API_ENTRANCE_ROW) await cancelRelayConnectionDialog(page)
+  if (icon === AGENT_API_ENTRANCE_ROW) await cancelRelayDialog(page)
   return pressed
 }
 

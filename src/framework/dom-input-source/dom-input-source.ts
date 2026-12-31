@@ -119,6 +119,15 @@ function isHeldEscapeRepeat(event: { readonly key: string; readonly repeat: bool
   return event.key === HOST_ESCAPE && event.repeat
 }
 
+const ANSWER_KEYS: ReadonlySet<string> = new Set(['y', 'n'])
+
+// Spec: NT-7
+// Why: a repeat would answer the question that took the place (DFC-4164); a modified key passes, as a held Ctrl+Y redoes.
+/** @purity pure */
+function isHeldAnswerRepeat(event: KeyboardEvent): boolean {
+  return event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey && ANSWER_KEYS.has(event.key.toLowerCase())
+}
+
 // Spec: IN-4
 // Why: an Esc during conversion stops the conversion; left to the browser, it spends no rung (CR-874).
 /** @purity pure */
@@ -357,7 +366,7 @@ export function domInputSource(
   function onKeyDown(event: Event): void {
     if (watcher === null) return
     const key = event as KeyboardEvent
-    if (isHeldEscapeRepeat(key) || isEscapeWhileComposing(key)) return
+    if (isHeldEscapeRepeat(key) || isHeldAnswerRepeat(key) || isEscapeWhileComposing(key)) return
     deliver({ kind: 'key', key: keyOf(key), modifiers: modifiersOf(key) }, key)
   }
 

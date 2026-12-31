@@ -1,13 +1,13 @@
-// File: press-b5-relay.test: Press batch B5 (plan 224): the built GRS Relay (dist-relay/grs-relay.mjs) carrying MCP calls to the shipped page.
+// File: press-b5-relay.test: Press batch B5 (plan 224): the built GoodRelax Scheduler Relay (dist-relay/gr-scheduler-relay.mjs) carrying MCP calls to the shipped page.
 
 import { expect, test, type Page } from '@playwright/test'
 import { spawn, type ChildProcess } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { HOST_STUB, VIEWPORT, settle } from '../../use-case/uc-harness'
-import { cancelRelayConnectionDialog } from '../relay-connection-dialog'
+import { cancelRelayDialog } from '../relay-dialog'
 
-const RELAY_JS = resolve('dist-relay/grs-relay.mjs')
+const RELAY_JS = resolve('dist-relay/gr-scheduler-relay.mjs')
 const SOURCE = (name: string): string => readFileSync(resolve('docs/spec/_source', name), 'utf8')
 const ANSWER_MS = 20_000
 
@@ -21,7 +21,7 @@ class Relay {
   private readonly waiting = new Map<number, (answer: Answer) => void>()
 
   constructor() {
-    if (!existsSync(RELAY_JS)) throw new Error('dist-relay/grs-relay.mjs is not built; run the build:relay script first')
+    if (!existsSync(RELAY_JS)) throw new Error('dist-relay/gr-scheduler-relay.mjs is not built; run the build:relay script first')
     this.child = spawn(process.execPath, [RELAY_JS], { stdio: ['pipe', 'pipe', 'pipe'] })
     this.child.stderr?.on('data', () => undefined)
     this.child.stdout?.on('data', (chunk: Buffer) => {
@@ -92,7 +92,7 @@ const walk = (node: unknown, visit: (key: string, value: unknown, owner: Record<
   }
 }
 
-test.describe('B5 the GRS Relay and the page it serves', () => {
+test.describe('B5 the GoodRelax Scheduler Relay and the page it serves', () => {
   test.describe.configure({ mode: 'default' })
   test.setTimeout(90_000)
   let relay: Relay
@@ -116,7 +116,7 @@ test.describe('B5 the GRS Relay and the page it serves', () => {
     await page.waitForSelector('[data-role="Schedule Canvas"]')
     await settle(page)
     await page.click('[data-icon="IC-20"]')
-    await cancelRelayConnectionDialog(page)
+    await cancelRelayDialog(page)
     await expect.poll(async () => (await relay.tool('readStamp'))?.refusal?.reason ?? 'connected', { timeout: 15_000 }).toBe('connected')
   })
   test.afterAll(async () => {
@@ -134,10 +134,10 @@ test.describe('B5 the GRS Relay and the page it serves', () => {
     expect(block.length, 'premise: the spec holds the instructions').toBeGreaterThan(0)
     expect(String(result.instructions).replace(/\r\n/g, '\n').trim()).toBe(block.trim())
     const listed = (await relay.ask('resources/list', {})).result.resources as Array<Record<string, string>>
-    const schema = listed.find((one) => one.uri === 'grs-relay://grs-document.schema.json')
+    const schema = listed.find((one) => one.uri === 'gr-scheduler-relay://grs-document.schema.json')
     expect(schema?.name).toBe('grs-document.schema.json')
     expect(schema?.mimeType).toBe('application/schema+json')
-    const read = await relay.ask('resources/read', { uri: 'grs-relay://grs-document.schema.json' })
+    const read = await relay.ask('resources/read', { uri: 'gr-scheduler-relay://grs-document.schema.json' })
     expect(JSON.parse(read.result.contents[0].text)).toEqual(JSON.parse(SOURCE('grs-document.schema.json')))
   })
 

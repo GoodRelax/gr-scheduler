@@ -265,8 +265,8 @@ async function connectPage({ relay, client }: Started, answerer: Answerer): Prom
 
 const structuredOf = (result: Json): Json => result['structuredContent'] as Json
 
-const SCHEMA_URI = 'grs-relay://grs-document.schema.json'
-const COMMANDS_URI = 'grs-relay://grs-commands.schema.json'
+const SCHEMA_URI = 'gr-scheduler-relay://grs-document.schema.json'
+const COMMANDS_URI = 'gr-scheduler-relay://grs-commands.schema.json'
 
 const bases: string[] = []
 

@@ -1,19 +1,19 @@
 // Build each published artifact twice and require the same bytes (CR-820), and require the
-// committed GRS Relay bundle (the owner's ruling 2026-12-20) and GRS CLI (IMPS-2273) to be those bytes.
+// committed GoodRelax Scheduler Relay bundle (the owner's ruling 2026-12-20) and GoodRelax Scheduler Command Line Interface (IMPS-2273) to be those bytes.
 //
 //     node tools/check_reproducible_artifacts.mjs              the GT-2 step (runs the self-test first)
 //     node tools/check_reproducible_artifacts.mjs --self-test  red unless a planted difference and a missing file are both found
 //
-// Builds grs-relay.mcpb (vite relay build + tools/build_relay_bundle.mjs), grs-cli.mjs
-// (tools/grs-cli/build-standalone.mjs, from two different folders) and grs-server-sync-demo.zip (demo/server-sync/build-demo.mjs) twice from the dist/index.html
+// Builds gr-scheduler-relay.mcpb (vite relay build + tools/build_relay_bundle.mjs), gr-scheduler-cli.mjs
+// (tools/gr-scheduler-cli/build-standalone.mjs, from two different folders) and grs-server-sync-demo.zip (demo/server-sync/build-demo.mjs) twice from the dist/index.html
 // on disk, and is red when a SHA-256 differs between the two runs: then something other than
 // the inputs (a clock, a locale, an order) reached the bytes. Both builds read their version
 // from tools/artifact-versions.json, so a docs-only commit cannot move them either.
-// Then it compares the built grs-relay.mcpb and grs-cli.mjs with the files of dist-relay/ as committed in HEAD
+// Then it compares the built gr-scheduler-relay.mcpb and gr-scheduler-cli.mjs with the files of dist-relay/ as committed in HEAD
 // (.gitignore keeps those two files of dist-relay/): red when HEAD holds no such file or other
 // bytes, so each file in git is always the one the commit builds. The fix is to commit the
 // rebuilt file and run GT-2 again; only the Integrator commits it (10-versions.md section 2).
-// Then it runs the built grs-cli.mjs in an empty folder outside the repository: help, a read, a dry run,
+// Then it runs the built gr-scheduler-cli.mjs in an empty folder outside the repository: help, a read, a dry run,
 // a write and an export (IMPS-2277).
 // Last it holds the plugin files to those two files (IMPS-2271, tools/build_relay_plugin.mjs).
 // The built version needs no second check: manifest.json's `version` is inside the bytes.
@@ -28,13 +28,13 @@ import { fileURLToPath } from 'node:url'
 import { pluginProblemsOf } from './build_relay_plugin.mjs'
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)))
-const COMMITTED_BUNDLE = 'dist-relay/grs-relay.mcpb'
-const COMMITTED_CLI = 'dist-relay/grs-cli.mjs'
+const COMMITTED_BUNDLE = 'dist-relay/gr-scheduler-relay.mcpb'
+const COMMITTED_CLI = 'dist-relay/gr-scheduler-cli.mjs'
 const SAMPLE_SCHEDULE = 'sample-schedule/Three-Year Product Plan.json'
-// Trap: the relay build empties dist-relay/, so grs-cli.mjs comes after grs-relay.mcpb.
+// Trap: the relay build empties dist-relay/, so gr-scheduler-cli.mjs comes after gr-scheduler-relay.mcpb.
 const ARTIFACTS = [
-  { name: 'grs-relay.mcpb', path: join(ROOT, COMMITTED_BUNDLE), committedPath: COMMITTED_BUNDLE, build: buildRelay },
-  { name: 'grs-cli.mjs', path: join(ROOT, COMMITTED_CLI), committedPath: COMMITTED_CLI, build: buildCli },
+  { name: 'gr-scheduler-relay.mcpb', path: join(ROOT, COMMITTED_BUNDLE), committedPath: COMMITTED_BUNDLE, build: buildRelay },
+  { name: 'gr-scheduler-cli.mjs', path: join(ROOT, COMMITTED_CLI), committedPath: COMMITTED_CLI, build: buildCli },
   { name: 'grs-server-sync-demo.zip', path: join(ROOT, 'dist-server-sync-demo', 'grs-server-sync-demo.zip'), build: buildDemo },
 ]
 
@@ -60,7 +60,7 @@ function buildRelay() {
 
 /** @purity non-pure */
 function buildCli(isSecond) {
-  node([join(ROOT, 'tools', 'grs-cli', 'build-standalone.mjs'), '--out', join(ROOT, COMMITTED_CLI), '--sha256'], isSecond ? tmpdir() : ROOT)
+  node([join(ROOT, 'tools', 'gr-scheduler-cli', 'build-standalone.mjs'), '--out', join(ROOT, COMMITTED_CLI), '--sha256'], isSecond ? tmpdir() : ROOT)
 }
 
 /** @purity non-pure */
@@ -86,11 +86,11 @@ function committedBytesOf(path) {
 // Spec: IMPS-2277
 /** @purity non-pure */
 function cliRunProblems() {
-  const folder = mkdtempSync(join(tmpdir(), 'grs-cli-run-'))
+  const folder = mkdtempSync(join(tmpdir(), 'gr-scheduler-cli-run-'))
   try {
-    copyFileSync(join(ROOT, COMMITTED_CLI), join(folder, 'grs-cli.mjs'))
+    copyFileSync(join(ROOT, COMMITTED_CLI), join(folder, 'gr-scheduler-cli.mjs'))
     copyFileSync(join(ROOT, SAMPLE_SCHEDULE), join(folder, 'plan.json'))
-    const run = (args) => execFileSync(process.execPath, ['grs-cli.mjs', ...args], { cwd: folder, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
+    const run = (args) => execFileSync(process.execPath, ['gr-scheduler-cli.mjs', ...args], { cwd: folder, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
     const commands = [{ type: 'editTask', taskUid: 1, set: { notes: 'A note from the check of the published file' } }]
     let expectedStamp
     const calls = [
@@ -103,7 +103,7 @@ function cliRunProblems() {
     for (const call of calls) call()
     return []
   } catch (error) {
-    return [`grs-cli.mjs failed outside the repository: ${error.message}`]
+    return [`gr-scheduler-cli.mjs failed outside the repository: ${error.message}`]
   } finally {
     rmSync(folder, { recursive: true, force: true })
   }
@@ -160,7 +160,7 @@ function main() {
   const runProblems = cliRunProblems()
   if (runProblems.length > 0) failed += 1
   for (const one of runProblems) process.stdout.write(`FAIL     ${one}\n`)
-  if (runProblems.length === 0) process.stdout.write('OK       grs-cli.mjs runs help, a read, a dry run, a write and an export outside the repository\n')
+  if (runProblems.length === 0) process.stdout.write('OK       gr-scheduler-cli.mjs runs help, a read, a dry run, a write and an export outside the repository\n')
   const pluginProblems = pluginProblemsOf(ROOT)
   if (pluginProblems.length > 0) failed += 1
   for (const one of pluginProblems) process.stdout.write(`FAIL     ${one} -- run npm run build:relay-plugin and commit plugins/\n`)

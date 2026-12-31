@@ -1631,8 +1631,8 @@
     "ja": "バージョン"
    },
    "definition": {
-    "en": "Version: the number that tells one release of GRS, of GRS Relay, of the Agent API or of the GRS JSON format from another. In Japanese the word is バージョン, never 版; the set phrases α 版, β 版, 最新版 and デモ版, and the UUID name 版 4 の UUID, stay as they are (JDG-4658).",
-    "ja": "バージョン: GRS・GRS Relay・Agent API・GRS JSON の形式の、ある出し方をほかの出し方から見分ける番号。日本語では「版」と書かず「バージョン」と書く。慣用句の「α 版」「β 版」「最新版」「デモ版」と、UUID の名の「版 4 の UUID」はそのまま残す（JDG-4658）。"
+    "en": "Version: the number that tells one release of GRS, of GoodRelax Scheduler Relay, of the Agent API or of the GRS JSON format from another. In Japanese the word is バージョン, never 版; the set phrases α 版, β 版, 最新版 and デモ版, and the UUID name 版 4 の UUID, stay as they are (JDG-4658).",
+    "ja": "バージョン: GRS・GoodRelax Scheduler Relay・Agent API・GRS JSON の形式の、ある出し方をほかの出し方から見分ける番号。日本語では「版」と書かず「バージョン」と書く。慣用句の「α 版」「β 版」「最新版」「デモ版」と、UUID の名の「版 4 の UUID」はそのまま残す（JDG-4658）。"
    },
    "avoid": {
     "ja": [
@@ -14546,15 +14546,41 @@
    ]
   },
   {
-   "key": "relayConnectionDialog",
+   "key": "relayDialog",
    "label": {
-    "en": "GRS Relay Connection Dialog",
-    "ja": "GRS Relay 接続ダイアログ"
+    "en": "GoodRelax Scheduler Relay Dialog",
+    "ja": "GoodRelax Scheduler Relay ダイアログ"
    },
    "definition": {
-    "en": "The GRS Relay Connection Dialog: on a GRS page whose URL holds no relay key, takes the GRS Relay address that a person pastes, and connects the GRS page to GRS Relay without opening the document again.",
-    "ja": "GRS Relay 接続ダイアログ: URL に取次の鍵を持たない GRS のページで、人が貼る GRS Relay のアドレスを受け、文書を開き直さずに GRS のページを GRS Relay に接続する。"
+    "en": "The GoodRelax Scheduler Relay Dialog: on a GRS page whose URL holds no relay key, takes the GoodRelax Scheduler Relay address that a person pastes, and connects the GRS page to GoodRelax Scheduler Relay without opening the document again.",
+    "ja": "GoodRelax Scheduler Relay ダイアログ: URL に取次の鍵を持たない GRS のページで、人が貼る GoodRelax Scheduler Relay のアドレスを受け、文書を開き直さずに GRS のページを GoodRelax Scheduler Relay に接続する。"
    },
+   "renames": [
+    {
+     "from": "GRS Relay Connection Dialog",
+     "version": "CR-952",
+     "reason": {
+      "en": "The owner ruled that a name of the product is not abbreviated and that the dialog name does not repeat the link (BGQA139; CR-952).",
+      "ja": "製品の名は略さず、ダイアログの名で接続を重ねて言わないと持ち主が裁定した（BGQA139。CR-952）。"
+     },
+     "basis": [
+      "JDG-5033"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "GRS Relay 接続ダイアログ",
+     "version": "CR-952",
+     "reason": {
+      "en": "The owner ruled that a name of the product is not abbreviated and that the dialog name does not repeat the link (BGQA139; CR-952).",
+      "ja": "製品の名は略さず、ダイアログの名で接続を重ねて言わないと持ち主が裁定した（BGQA139。CR-952）。"
+     },
+     "basis": [
+      "JDG-5033"
+     ],
+     "xLanguage": "ja"
+    }
+   ],
    "xGroup": "screenAreas",
    "xParent": "dialog",
    "checkedBasis": [
@@ -24860,8 +24886,8 @@
     "ja": "{relayPageUrl}"
    },
    "definition": {
-    "en": "A slot in the text of a notification: the address of the GRS page that GRS Relay serves, http://127.0.0.1:<port>/#<key>, with the port and the key of the address that the person pasted into the page.",
-    "ja": "知らせの文の差し込み。GRS Relay が配る GRS のページのアドレス http://127.0.0.1:<口>/#<鍵>。口と鍵は、人がページに貼ったアドレスのもの。"
+    "en": "A slot in the text of a notification: the address of the GRS page that GoodRelax Scheduler Relay serves, http://127.0.0.1:<port>/#<key>, with the port and the key of the address that the person pasted into the page.",
+    "ja": "知らせの文の差し込み。GoodRelax Scheduler Relay が配る GRS のページのアドレス http://127.0.0.1:<口>/#<鍵>。口と鍵は、人がページに貼ったアドレスのもの。"
    },
    "xGroup": "notifications",
    "checkedBasis": [
@@ -31806,7 +31832,7 @@
     "ja": "isPageConnected"
    },
    "definition": {
-    "en": "Whether a GRS page holds a connection to GRS Relay now; false before the person opens pageUrl and while the GRS page reconnects.",
+    "en": "Whether a GRS page holds a connection to GoodRelax Scheduler Relay now; false before the person opens pageUrl and while the GRS page reconnects.",
     "ja": "いま GRS のページが取次につながっているか。人が pageUrl を開く前と、ページがつなぎ直している間は偽。"
    },
    "xGroup": "valueTypes",
@@ -31828,8 +31854,8 @@
     "ja": "isRelayUpdateRecommended"
    },
    "definition": {
-    "en": "Whether the Agent API version of GRS Relay was older than recommendedRelayAgentApiVersion of the GRS page that GRS Relay took last. The message relayPageAdmitted and the answers of readPageUrl and openPageInBrowser carry the value; the answers carry false while no GRS page holds a connection. When the value is true, ask the person to download the latest GRS Relay from the download page and reinstall GRS Relay.",
-    "ja": "GRS Relay が最後に受け入れた GRS のページについて、GRS Relay の Agent API のバージョンが、そのページの recommendedRelayAgentApiVersion より古かったか。受け入れの文 relayPageAdmitted と、readPageUrl・openPageInBrowser の答えが持つ。GRS のページが繋がっていない間、答えは偽を持つ。真のとき、AI は、ダウンロードページから新しい GRS Relay をダウンロードして再インストールするよう人に勧める。"
+    "en": "Whether the Agent API version of GoodRelax Scheduler Relay was older than recommendedRelayAgentApiVersion of the GRS page that GoodRelax Scheduler Relay took last. The message relayPageAdmitted and the answers of readPageUrl and openPageInBrowser carry the value; the answers carry false while no GRS page holds a connection. When the value is true, ask the person to download the latest GoodRelax Scheduler Relay from the download page and reinstall GoodRelax Scheduler Relay.",
+    "ja": "GoodRelax Scheduler Relay が最後に受け入れた GRS のページについて、GoodRelax Scheduler Relay の Agent API のバージョンが、そのページの recommendedRelayAgentApiVersion より古かったか。受け入れの文 relayPageAdmitted と、readPageUrl・openPageInBrowser の答えが持つ。GRS のページが繋がっていない間、答えは偽を持つ。真のとき、AI は、ダウンロードページから新しい GoodRelax Scheduler Relay をダウンロードして再インストールするよう人に勧める。"
    },
    "xGroup": "valueTypes",
    "checkedBasis": [
@@ -31851,8 +31877,8 @@
     "ja": "isPageUpdateRecommended"
    },
    "definition": {
-    "en": "Whether the Agent API version of the GRS page that GRS Relay took last was older than the Agent API version that GRS Relay recommends for a GRS page. The message relayPageAdmitted and the answers of readPageUrl and openPageInBrowser carry the value; the answers carry false while no GRS page holds a connection. When the value is true, ask the person to save the document on the GRS page, open pageUrl, and open the document again on the GRS page at pageUrl.",
-    "ja": "GRS Relay が最後に受け入れた GRS のページの Agent API のバージョンが、GRS Relay の勧めるページのバージョンより古かったか。受け入れの文 relayPageAdmitted と、readPageUrl・openPageInBrowser の答えが持つ。GRS のページが繋がっていない間、答えは偽を持つ。真のとき、AI は、GRS のページで文書を保存し、pageUrl を開いて、文書を開き直すよう人に勧める。"
+    "en": "Whether the Agent API version of the GRS page that GoodRelax Scheduler Relay took last was older than the Agent API version that GoodRelax Scheduler Relay recommends for a GRS page. The message relayPageAdmitted and the answers of readPageUrl and openPageInBrowser carry the value; the answers carry false while no GRS page holds a connection. When the value is true, ask the person to save the document on the GRS page, open pageUrl, and open the document again on the GRS page at pageUrl.",
+    "ja": "GoodRelax Scheduler Relay が最後に受け入れた GRS のページの Agent API のバージョンが、GoodRelax Scheduler Relay の勧めるページのバージョンより古かったか。受け入れの文 relayPageAdmitted と、readPageUrl・openPageInBrowser の答えが持つ。GRS のページが繋がっていない間、答えは偽を持つ。真のとき、AI は、GRS のページで文書を保存し、pageUrl を開いて、文書を開き直すよう人に勧める。"
    },
    "xGroup": "valueTypes",
    "checkedBasis": [
@@ -31874,8 +31900,8 @@
     "ja": "connectionRefusalReason"
    },
    "definition": {
-    "en": "Why GRS Relay refused a connection because of an Agent API version while no GRS page held a connection: relayAgentApiVersionTooOld or pageAgentApiVersionTooOld. The answers of readPageUrl and openPageInBrowser carry connectionRefusalReason only while no GRS page has connected after the refusal.",
-    "ja": "GRS のページが繋がっていない間に、GRS Relay が接続をバージョンで断った理由。relayAgentApiVersionTooOld か pageAgentApiVersionTooOld。readPageUrl・openPageInBrowser の答えは、断った後に GRS のページが繋がるまでの間だけ connectionRefusalReason を持つ。"
+    "en": "Why GoodRelax Scheduler Relay refused a connection because of an Agent API version while no GRS page held a connection: relayAgentApiVersionTooOld or pageAgentApiVersionTooOld. The answers of readPageUrl and openPageInBrowser carry connectionRefusalReason only while no GRS page has connected after the refusal.",
+    "ja": "GRS のページが繋がっていない間に、GoodRelax Scheduler Relay が接続をバージョンで断った理由。relayAgentApiVersionTooOld か pageAgentApiVersionTooOld。readPageUrl・openPageInBrowser の答えは、断った後に GRS のページが繋がるまでの間だけ connectionRefusalReason を持つ。"
    },
    "xGroup": "valueTypes",
    "checkedBasis": [
@@ -31919,7 +31945,7 @@
     "ja": "PageOpeningOutcome"
    },
    "definition": {
-    "en": "The answer to openPageInBrowser: pageUrl and isPageConnected, or a refusal when GRS Relay cannot start the default browser.",
+    "en": "The answer to openPageInBrowser: pageUrl and isPageConnected, or a refusal when GoodRelax Scheduler Relay cannot start the default browser.",
     "ja": "openPageInBrowser への答え。pageUrl と isPageConnected を持つか、取次が既定のブラウザーを起動できなかったときの拒否である。"
    },
    "xGroup": "valueTypes",
@@ -33377,8 +33403,8 @@
     "ja": "page"
    },
    "definition": {
-    "en": "The GRS page refused the call. In an answer of GRS CLI, GRS CLI could not open the schedule file, or the schedule or a command broke a rule.",
-    "ja": "GRS のページが断った。GRS CLI の答えでは、GRS CLI がスケジュールのファイルを開けなかったか、スケジュールか命令が決まりに合わなかった。"
+    "en": "The GRS page refused the call. In an answer of GoodRelax Scheduler Command Line Interface, GoodRelax Scheduler Command Line Interface could not open the schedule file, or the schedule or a command broke a rule.",
+    "ja": "GRS のページが断った。GoodRelax Scheduler Command Line Interface の答えでは、GoodRelax Scheduler Command Line Interface がスケジュールのファイルを開けなかったか、スケジュールか命令が決まりに合わなかった。"
    },
    "xGroup": "refusals",
    "xParent": "refusedBy",
@@ -33402,8 +33428,8 @@
     "ja": "relay"
    },
    "definition": {
-    "en": "The relay refused the call itself. In an answer of GRS CLI, an argument or a file name broke a rule, or GRS CLI could not write a file.",
-    "ja": "取次が自分で断った。GRS CLI の答えでは、引数かファイルの名が決まりに合わなかったか、GRS CLI がファイルを書けなかった。"
+    "en": "The relay refused the call itself. In an answer of GoodRelax Scheduler Command Line Interface, an argument or a file name broke a rule, or GoodRelax Scheduler Command Line Interface could not write a file.",
+    "ja": "取次が自分で断った。GoodRelax Scheduler Command Line Interface の答えでは、引数かファイルの名が決まりに合わなかったか、GoodRelax Scheduler Command Line Interface がファイルを書けなかった。"
    },
    "xGroup": "refusals",
    "xParent": "refusedBy",
@@ -34172,8 +34198,8 @@
     "ja": "relayAgentApiVersionTooOld"
    },
    "definition": {
-    "en": "A value of connectionRefusalReason: the Agent API version of GRS Relay is older than minimumRelayAgentApiVersion of the GRS page, so GRS Relay refused the GRS page with the close code 4000.",
-    "ja": "connectionRefusalReason の値。GRS Relay の Agent API のバージョンが GRS のページの minimumRelayAgentApiVersion より古いので、GRS Relay は閉じる符号 4000 で GRS のページを断った。"
+    "en": "A value of connectionRefusalReason: the Agent API version of GoodRelax Scheduler Relay is older than minimumRelayAgentApiVersion of the GRS page, so GoodRelax Scheduler Relay refused the GRS page with the close code 4000.",
+    "ja": "connectionRefusalReason の値。GoodRelax Scheduler Relay の Agent API のバージョンが GRS のページの minimumRelayAgentApiVersion より古いので、GoodRelax Scheduler Relay は閉じる符号 4000 で GRS のページを断った。"
    },
    "xGroup": "refusals",
    "xParent": "agentApiReason",
@@ -34197,8 +34223,8 @@
     "ja": "pageAgentApiVersionTooOld"
    },
    "definition": {
-    "en": "A value of connectionRefusalReason: the Agent API version of the GRS page is older than the oldest Agent API version that GRS Relay takes, or the first message of the GRS page lacks pageAgentApiVersion or a lower bound of GRS Relay (a GRS page built before Agent API 1.0.0), so GRS Relay refused the GRS page.",
-    "ja": "connectionRefusalReason の値。GRS のページの Agent API のバージョンが GRS Relay の受け入れる最も古いバージョンより古いか、GRS のページの最初の文が pageAgentApiVersion か GRS Relay の下限を持たない（Agent API 1.0.0 より前のページ）ので、GRS Relay は GRS のページを断った。"
+    "en": "A value of connectionRefusalReason: the Agent API version of the GRS page is older than the oldest Agent API version that GoodRelax Scheduler Relay takes, or the first message of the GRS page lacks pageAgentApiVersion or a lower bound of GoodRelax Scheduler Relay (a GRS page built before Agent API 1.0.0), so GoodRelax Scheduler Relay refused the GRS page.",
+    "ja": "connectionRefusalReason の値。GRS のページの Agent API のバージョンが GoodRelax Scheduler Relay の受け入れる最も古いバージョンより古いか、GRS のページの最初の文が pageAgentApiVersion か GoodRelax Scheduler Relay の下限を持たない（Agent API 1.0.0 より前のページ）ので、GoodRelax Scheduler Relay は GRS のページを断った。"
    },
    "xGroup": "refusals",
    "xParent": "agentApiReason",
@@ -34320,7 +34346,7 @@
     "ja": "browserNotOpened"
    },
    "definition": {
-    "en": "GRS Relay could not start the default browser of the person's computer to open pageUrl.",
+    "en": "GoodRelax Scheduler Relay could not start the default browser of the person's computer to open pageUrl.",
     "ja": "取次が pageUrl を開くために、人の PC の既定のブラウザーを起動できなかった。"
    },
    "xGroup": "refusals",
@@ -34344,8 +34370,8 @@
     "ja": "badFileName"
    },
    "definition": {
-    "en": "fileName does not follow the rules for the name of a saved file, or fileName names the file that GRS CLI reads.",
-    "ja": "fileName が、保存するファイルの名の規則に合わない。または、GRS CLI が読むファイルを指す。"
+    "en": "fileName does not follow the rules for the name of a saved file, or fileName names the file that GoodRelax Scheduler Command Line Interface reads.",
+    "ja": "fileName が、保存するファイルの名の規則に合わない。または、GoodRelax Scheduler Command Line Interface が読むファイルを指す。"
    },
    "xGroup": "refusals",
    "xParent": "agentApiReason",
@@ -34394,8 +34420,8 @@
     "ja": "saveFolderUnavailable"
    },
    "definition": {
-    "en": "The save folder cannot be made, read or written. In GRS CLI, the save folder is the folder of the file that GRS CLI writes.",
-    "ja": "保存先のフォルダを作れない、読めない、または書けない。GRS CLI では、GRS CLI が書くファイルのフォルダ。"
+    "en": "The save folder cannot be made, read or written. In GoodRelax Scheduler Command Line Interface, the save folder is the folder of the file that GoodRelax Scheduler Command Line Interface writes.",
+    "ja": "保存先のフォルダを作れない、読めない、または書けない。GoodRelax Scheduler Command Line Interface では、GoodRelax Scheduler Command Line Interface が書くファイルのフォルダ。"
    },
    "xGroup": "refusals",
    "xParent": "agentApiReason",
@@ -35820,8 +35846,8 @@
     "ja": "fileName"
    },
    "definition": {
-    "en": "The file name under which an export is saved: a name relative to the save folder the person chose in the relay, or, in GRS CLI, a name relative to the folder where GRS CLI starts or a full path.",
-    "ja": "エクスポートを保存するファイル名。人が取次で選んだ保存先のフォルダからの相対の名。GRS CLI では、GRS CLI を起動したフォルダからの相対の名か、全部のパス。"
+    "en": "The file name under which an export is saved: a name relative to the save folder the person chose in the relay, or, in GoodRelax Scheduler Command Line Interface, a name relative to the folder where GoodRelax Scheduler Command Line Interface starts or a full path.",
+    "ja": "エクスポートを保存するファイル名。人が取次で選んだ保存先のフォルダからの相対の名。GoodRelax Scheduler Command Line Interface では、GoodRelax Scheduler Command Line Interface を起動したフォルダからの相対の名か、全部のパス。"
    },
    "xGroup": "refusals",
    "checkedBasis": [
@@ -36332,8 +36358,8 @@
      "from": "agentApiVersionUtc",
      "version": "GRS JSON 1.0.0 / Agent API 1.0.0",
      "reason": {
-      "en": "The version became a semver version, and the name says whose version it is, the page or GRS Relay (JDG-4705).",
-      "ja": "版が semver になり、ページと GRS Relay のどちらの版かを名に書く（JDG-4705）。"
+      "en": "The version became a semver version, and the name says whose version it is, the page or GoodRelax Scheduler Relay (JDG-4705).",
+      "ja": "版が semver になり、ページと GoodRelax Scheduler Relay のどちらの版かを名に書く（JDG-4705）。"
      },
      "basis": [
       "JDG-4705"
@@ -36405,8 +36431,8 @@
     "ja": "addedTasks"
    },
    "definition": {
-    "en": "The tasks that only the later document holds. readDocumentDifferences and the dry run of GRS CLI return addedTasks.",
-    "ja": "後の文書だけが持つタスク。readDocumentDifferences と GRS CLI の dry run が返す。"
+    "en": "The tasks that only the later document holds. readDocumentDifferences and the dry run of GoodRelax Scheduler Command Line Interface return addedTasks.",
+    "ja": "後の文書だけが持つタスク。readDocumentDifferences と GoodRelax Scheduler Command Line Interface の dry run が返す。"
    },
    "xGroup": "members",
    "xParent": "readDocumentDifferences",
@@ -36546,34 +36572,34 @@
    ]
   },
   {
-   "key": "grsCliDryRun",
+   "key": "grSchedulerCliDryRun",
    "label": {
     "en": "dryRun",
     "ja": "dryRun"
    },
    "definition": {
-    "en": "The GRS CLI option that runs an edit and validates the result without writing the file. The answer lists the differences that the write would make.",
-    "ja": "編集を走らせて結果を点検し、ファイルを書かない GRS CLI のオプション。答えは、書いたときに出る違いを並べる。"
+    "en": "The GoodRelax Scheduler Command Line Interface option that runs an edit and validates the result without writing the file. The answer lists the differences that the write would make.",
+    "ja": "編集を走らせて結果を点検し、ファイルを書かない GoodRelax Scheduler Command Line Interface のオプション。答えは、書いたときに出る違いを並べる。"
    },
    "xGroup": "members",
-   "xOwner": "GrsCli",
+   "xOwner": "GrSchedulerCli",
    "xSince": "2026-12-29T00:00:00Z",
    "xUses": [
     "spec"
    ]
   },
   {
-   "key": "grsCliChangedTasksOnOpen",
+   "key": "grSchedulerCliChangedTasksOnOpen",
    "label": {
     "en": "changedTasksOnOpen",
     "ja": "changedTasksOnOpen"
    },
    "definition": {
-    "en": "The task fields that GRS changed while GRS CLI opened the file, such as a conversion of an older file or a recount of percentComplete. The dry run of GRS CLI returns changedTasksOnOpen.",
-    "ja": "GRS CLI がファイルを開く間に GRS が変えたタスクの欄（古いファイルの変換や percentComplete の数え直しなど）。GRS CLI の dry run が返す。"
+    "en": "The task fields that GRS changed while GoodRelax Scheduler Command Line Interface opened the file, such as a conversion of an older file or a recount of percentComplete. The dry run of GoodRelax Scheduler Command Line Interface returns changedTasksOnOpen.",
+    "ja": "GoodRelax Scheduler Command Line Interface がファイルを開く間に GRS が変えたタスクの欄（古いファイルの変換や percentComplete の数え直しなど）。GoodRelax Scheduler Command Line Interface の dry run が返す。"
    },
    "xGroup": "members",
-   "xOwner": "GrsCli",
+   "xOwner": "GrSchedulerCli",
    "checkedBasis": [
     "JDG-4967"
    ],
@@ -36583,68 +36609,68 @@
    ]
   },
   {
-   "key": "grsCliOutcome",
+   "key": "grSchedulerCliOutcome",
    "label": {
     "en": "outcome",
     "ja": "outcome"
    },
    "definition": {
-    "en": "The answer that the edit itself gives in a GRS CLI dry run: accepted or refused, in the same shape as WriteOutcome.",
-    "ja": "GRS CLI の dry run の答えのうち、編集そのものの結果（受け入れたか断ったか）。WriteOutcome と同じ形。"
+    "en": "The answer that the edit itself gives in a GoodRelax Scheduler Command Line Interface dry run: accepted or refused, in the same shape as WriteOutcome.",
+    "ja": "GoodRelax Scheduler Command Line Interface の dry run の答えのうち、編集そのものの結果（受け入れたか断ったか）。WriteOutcome と同じ形。"
    },
    "xGroup": "members",
-   "xOwner": "GrsCli",
+   "xOwner": "GrSchedulerCli",
    "xSince": "2026-12-30T00:00:00Z",
    "xUses": [
     "spec"
    ]
   },
   {
-   "key": "grsCliChangedParts",
+   "key": "grSchedulerCliChangedParts",
    "label": {
     "en": "changedParts",
     "ja": "changedParts"
    },
    "definition": {
-    "en": "The parts of the file that a write of GRS CLI changes, such as documentSettings, changeLogEntries and scheduleData.project. The write and the dry run of GRS CLI return changedParts.",
-    "ja": "GRS CLI の書き込みが変えるファイルの部分（documentSettings・changeLogEntries・scheduleData.project など）。GRS CLI の書き込みと dry run が返す。"
+    "en": "The parts of the file that a write of GoodRelax Scheduler Command Line Interface changes, such as documentSettings, changeLogEntries and scheduleData.project. The write and the dry run of GoodRelax Scheduler Command Line Interface return changedParts.",
+    "ja": "GoodRelax Scheduler Command Line Interface の書き込みが変えるファイルの部分（documentSettings・changeLogEntries・scheduleData.project など）。GoodRelax Scheduler Command Line Interface の書き込みと dry run が返す。"
    },
    "xGroup": "members",
-   "xOwner": "GrsCli",
+   "xOwner": "GrSchedulerCli",
    "xSince": "2026-12-29T00:00:00Z",
    "xUses": [
     "spec"
    ]
   },
   {
-   "key": "grsCliFileChanged",
+   "key": "grSchedulerCliFileChanged",
    "label": {
     "en": "fileChanged",
     "ja": "fileChanged"
    },
    "definition": {
-    "en": "The reason of a GRS CLI refusal: another program changed the file after GRS CLI opened the file. GRS CLI keeps the content that the other program wrote.",
-    "ja": "GRS CLI の断りの理由。GRS CLI がファイルを開いた後に、ほかのプログラムがファイルを変えた。GRS CLI は、ほかのプログラムが書いた中身を残す。"
+    "en": "The reason of a GoodRelax Scheduler Command Line Interface refusal: another program changed the file after GoodRelax Scheduler Command Line Interface opened the file. GoodRelax Scheduler Command Line Interface keeps the content that the other program wrote.",
+    "ja": "GoodRelax Scheduler Command Line Interface の断りの理由。GoodRelax Scheduler Command Line Interface がファイルを開いた後に、ほかのプログラムがファイルを変えた。GoodRelax Scheduler Command Line Interface は、ほかのプログラムが書いた中身を残す。"
    },
    "xGroup": "members",
-   "xOwner": "GrsCli",
+   "xOwner": "GrSchedulerCli",
    "xSince": "2026-12-30T00:00:00Z",
    "xUses": [
     "spec"
    ]
   },
   {
-   "key": "grsCliWriterName",
+   "key": "grSchedulerCliWriterName",
    "label": {
     "en": "writerName",
     "ja": "writerName"
    },
    "definition": {
-    "en": "The GRS CLI option that sets the name of the agent in the lastEditedBy stamp of the saved file.",
-    "ja": "保存するファイルの刻印 lastEditedBy に書くエージェントの名を決める GRS CLI のオプション。"
+    "en": "The GoodRelax Scheduler Command Line Interface option that sets the name of the agent in the lastEditedBy stamp of the saved file.",
+    "ja": "保存するファイルの刻印 lastEditedBy に書くエージェントの名を決める GoodRelax Scheduler Command Line Interface のオプション。"
    },
    "xGroup": "members",
-   "xOwner": "GrsCli",
+   "xOwner": "GrSchedulerCli",
    "checkedBasis": [
     "JDG-4945"
    ],
@@ -36800,8 +36826,8 @@
     "ja": "pageAgentApiVersion"
    },
    "definition": {
-    "en": "A parameter of the first message relayKeyPresented that the page sends to GRS Relay: the Agent API version of the page, the value of pageAgentApiVersion.",
-    "ja": "ページが GRS Relay へ送る最初の文 relayKeyPresented の引数。ページの Agent API のバージョンで、pageAgentApiVersion の値。"
+    "en": "A parameter of the first message relayKeyPresented that the page sends to GoodRelax Scheduler Relay: the Agent API version of the page, the value of pageAgentApiVersion.",
+    "ja": "ページが GoodRelax Scheduler Relay へ送る最初の文 relayKeyPresented の引数。ページの Agent API のバージョンで、pageAgentApiVersion の値。"
    },
    "xGroup": "members",
    "xParent": "pageAgentApiVersion",
@@ -36822,8 +36848,8 @@
     "ja": "minimumRelayAgentApiVersion"
    },
    "definition": {
-    "en": "A parameter of the first message relayKeyPresented that the page sends to GRS Relay: the oldest Agent API version of GRS Relay that the page connects to, a semver version of three numbers (for example 1.0.0). When the Agent API version of GRS Relay is older, GRS Relay refuses the page with the close code 4000.",
-    "ja": "ページが GRS Relay へ送る最初の文 relayKeyPresented の引数。ページが接続する GRS Relay の Agent API の最も古いバージョンで、3 つの数の semver（例 1.0.0）。GRS Relay の Agent API のバージョンがこのバージョンより古いとき、GRS Relay は閉じる符号 4000 でページを断る。"
+    "en": "A parameter of the first message relayKeyPresented that the page sends to GoodRelax Scheduler Relay: the oldest Agent API version of GoodRelax Scheduler Relay that the page connects to, a semver version of three numbers (for example 1.0.0). When the Agent API version of GoodRelax Scheduler Relay is older, GoodRelax Scheduler Relay refuses the page with the close code 4000.",
+    "ja": "ページが GoodRelax Scheduler Relay へ送る最初の文 relayKeyPresented の引数。ページが接続する GoodRelax Scheduler Relay の Agent API の最も古いバージョンで、3 つの数の semver（例 1.0.0）。GoodRelax Scheduler Relay の Agent API のバージョンがこのバージョンより古いとき、GoodRelax Scheduler Relay は閉じる符号 4000 でページを断る。"
    },
    "xGroup": "members",
    "checkedBasis": [
@@ -36843,8 +36869,8 @@
     "ja": "recommendedRelayAgentApiVersion"
    },
    "definition": {
-    "en": "A parameter of the first message relayKeyPresented that the page sends to GRS Relay: the Agent API version of GRS Relay that the page recommends, a semver version of three numbers (for example 1.0.0). When the Agent API version of GRS Relay is older, GRS Relay takes the page and sets isRelayUpdateRecommended to true.",
-    "ja": "ページが GRS Relay へ送る最初の文 relayKeyPresented の引数。ページが勧める GRS Relay の Agent API のバージョンで、3 つの数の semver（例 1.0.0）。GRS Relay の Agent API のバージョンがこのバージョンより古いとき、GRS Relay はページを受け入れ、isRelayUpdateRecommended を真にする。"
+    "en": "A parameter of the first message relayKeyPresented that the page sends to GoodRelax Scheduler Relay: the Agent API version of GoodRelax Scheduler Relay that the page recommends, a semver version of three numbers (for example 1.0.0). When the Agent API version of GoodRelax Scheduler Relay is older, GoodRelax Scheduler Relay takes the page and sets isRelayUpdateRecommended to true.",
+    "ja": "ページが GoodRelax Scheduler Relay へ送る最初の文 relayKeyPresented の引数。ページが勧める GoodRelax Scheduler Relay の Agent API のバージョンで、3 つの数の semver（例 1.0.0）。GoodRelax Scheduler Relay の Agent API のバージョンがこのバージョンより古いとき、GoodRelax Scheduler Relay はページを受け入れ、isRelayUpdateRecommended を真にする。"
    },
    "xGroup": "members",
    "checkedBasis": [
@@ -36864,8 +36890,8 @@
     "ja": "pageBuiltAt"
    },
    "definition": {
-    "en": "A parameter of the first message relayKeyPresented that the page sends to GRS Relay: the UTC time, to the second, of the build of the page, the value of the meta element grs-built-at; null when the page carries no build time. GRS Relay writes the value to the log and does not compare the value.",
-    "ja": "ページが GRS Relay へ送る最初の文 relayKeyPresented の引数。ページのビルドの UTC の秒までの時刻で、meta 要素 grs-built-at の値。ページが時刻を持たないときは null。GRS Relay は値を記録に書き、比べない。"
+    "en": "A parameter of the first message relayKeyPresented that the page sends to GoodRelax Scheduler Relay: the UTC time, to the second, of the build of the page, the value of the meta element grs-built-at; null when the page carries no build time. GoodRelax Scheduler Relay writes the value to the log and does not compare the value.",
+    "ja": "ページが GoodRelax Scheduler Relay へ送る最初の文 relayKeyPresented の引数。ページのビルドの UTC の秒までの時刻で、meta 要素 grs-built-at の値。ページが時刻を持たないときは null。GoodRelax Scheduler Relay は値を記録に書き、比べない。"
    },
    "xGroup": "members",
    "checkedBasis": [
@@ -36885,8 +36911,8 @@
     "ja": "relayAgentApiVersion"
    },
    "definition": {
-    "en": "A parameter of the message relayPageAdmitted that GRS Relay sends to the page when GRS Relay takes the page: the Agent API version of GRS Relay, a semver version of three numbers (for example 1.0.0).",
-    "ja": "GRS Relay がページを受け入れたときにページへ送る文 relayPageAdmitted の引数。GRS Relay の Agent API のバージョンで、3 つの数の semver（例 1.0.0）。"
+    "en": "A parameter of the message relayPageAdmitted that GoodRelax Scheduler Relay sends to the page when GoodRelax Scheduler Relay takes the page: the Agent API version of GoodRelax Scheduler Relay, a semver version of three numbers (for example 1.0.0).",
+    "ja": "GoodRelax Scheduler Relay がページを受け入れたときにページへ送る文 relayPageAdmitted の引数。GoodRelax Scheduler Relay の Agent API のバージョンで、3 つの数の semver（例 1.0.0）。"
    },
    "xGroup": "members",
    "checkedBasis": [
@@ -36906,8 +36932,8 @@
     "ja": "relayBuiltAt"
    },
    "definition": {
-    "en": "A parameter of the message relayPageAdmitted: the UTC time, to the second, of the build of GRS Relay; null when GRS Relay runs from the source without a build.",
-    "ja": "受け入れの文 relayPageAdmitted の引数。GRS Relay のビルドの UTC の秒までの時刻。ビルドせずにソースから動く GRS Relay では null。"
+    "en": "A parameter of the message relayPageAdmitted: the UTC time, to the second, of the build of GoodRelax Scheduler Relay; null when GoodRelax Scheduler Relay runs from the source without a build.",
+    "ja": "受け入れの文 relayPageAdmitted の引数。GoodRelax Scheduler Relay のビルドの UTC の秒までの時刻。ビルドせずにソースから動く GoodRelax Scheduler Relay では null。"
    },
    "xGroup": "members",
    "checkedBasis": [
@@ -37000,7 +37026,7 @@
     "ja": "readPageUrl"
    },
    "definition": {
-    "en": "Returns the address (URL) of the GRS page that GRS Relay serves and whether a GRS page holds a connection to GRS Relay now. GRS Relay answers readPageUrl without the GRS page, even before a GRS page connects. Call readPageUrl when the person asks for the address and before any work starts.",
+    "en": "Returns the address (URL) of the GRS page that GoodRelax Scheduler Relay serves and whether a GRS page holds a connection to GoodRelax Scheduler Relay now. GoodRelax Scheduler Relay answers readPageUrl without the GRS page, even before a GRS page connects. Call readPageUrl when the person asks for the address and before any work starts.",
     "ja": "取次が配る GRS のページのアドレスと、いまページが取次につながっているかを返す。取次が自分で答え、ページがつながる前でも答える。人がアドレスを尋ねたときと、作業を始める前に呼ぶ。"
    },
    "xGroup": "members",
@@ -37022,7 +37048,7 @@
     "ja": "openPageInBrowser"
    },
    "definition": {
-    "en": "Opens pageUrl in the default browser of the person's computer and returns pageUrl and isPageConnected. GRS Relay answers openPageInBrowser without the GRS page and opens nothing while a GRS page holds a connection to GRS Relay.",
+    "en": "Opens pageUrl in the default browser of the person's computer and returns pageUrl and isPageConnected. GoodRelax Scheduler Relay answers openPageInBrowser without the GRS page and opens nothing while a GRS page holds a connection to GoodRelax Scheduler Relay.",
     "ja": "人の PC の既定のブラウザーで pageUrl を開き、pageUrl と isPageConnected を返す。取次が自分で答え、ページが取次につながっている間は何も開かない。"
    },
    "xGroup": "members",
@@ -37044,8 +37070,8 @@
     "ja": "readHowToConvertScheduleToGrsJson"
    },
    "definition": {
-    "en": "Returns the instructions that have an AI turn a schedule made in another tool (an Excel workbook, PowerPoint slides, a PDF or an image) into GRS JSON: the English prompt that IC-115 copies, with a part before the prompt for an AI that reads the prompt through a tool and the steps for handing the GRS JSON over through GRS CLI or GRS Relay. GRS Relay and GRS CLI answer the member without a page and without a file.",
-    "ja": "別のソフトで作った日程（Excel・PowerPoint・PDF・画像）を AI に GRS JSON へ変えさせる指示を返す。IC-115 がコピーする英語のプロンプトに、道具から読む AI のための前書きと、GRS CLI か GRS Relay で GRS JSON を渡す手順を添えたもの。GRS Relay と GRS CLI は、ページもファイルも無しに答える。"
+    "en": "Returns the instructions that have an AI turn a schedule made in another tool (an Excel workbook, PowerPoint slides, a PDF or an image) into GRS JSON: the English prompt that IC-115 copies, with a part before the prompt for an AI that reads the prompt through a tool and the steps for handing the GRS JSON over through GoodRelax Scheduler Command Line Interface or GoodRelax Scheduler Relay. GoodRelax Scheduler Relay and GoodRelax Scheduler Command Line Interface answer the member without a page and without a file.",
+    "ja": "別のソフトで作った日程（Excel・PowerPoint・PDF・画像）を AI に GRS JSON へ変えさせる指示を返す。IC-115 がコピーする英語のプロンプトに、道具から読む AI のための前書きと、GoodRelax Scheduler Command Line Interface か GoodRelax Scheduler Relay で GRS JSON を渡す手順を添えたもの。GoodRelax Scheduler Relay と GoodRelax Scheduler Command Line Interface は、ページもファイルも無しに答える。"
    },
    "xGroup": "members",
    "checkedBasis": [
@@ -37070,8 +37096,8 @@
     "ja": "readSchema"
    },
    "definition": {
-    "en": "Returns a JSON Schema the relay carries, in parts. With neither defs nor returnsWholeSchema it returns a table of contents: the top-level keys and every definition name with one line about it, and the GRS JSON version of the schema (grsJsonVersion). With defs it returns only those definitions, with the names of the other definitions they refer to; with returnsWholeSchema true it returns the whole text, the same as the resource grs-document.schema.json or grs-commands.schema.json. With part 'notes' it returns the short notes to read before writing. It works even before a page is connected; the schemas are those of the page the relay serves. With requestedGrsJsonVersion, the grsJsonVersion of the file the AI edits, GRS Relay compares the major of requestedGrsJsonVersion with the major of the schema GRS Relay holds: a greater major is refused with grsJsonVersionTooNew, a smaller major with grsJsonVersionTooOld, and a newer minor or patch returns the schema with a note.",
-    "ja": "取次が持つ JSON Schema を部分ごとに返す。defs も returnsWholeSchema も無ければ目次を返す。目次は、いちばん上のキーと、すべての定義の名前とその 1 行の説明、スキーマの GRS JSON のバージョン（grsJsonVersion）。defs を渡せばその定義だけを、それが指すほかの定義の名前と一緒に返す。returnsWholeSchema が真なら本文の全部を返し、資源 grs-document.schema.json か grs-commands.schema.json と同じになる。part が notes なら、書く前に読む短い注意を返す。ページがつながる前でも動き、スキーマは取次が配るページのものである。requestedGrsJsonVersion（AI が編集するファイルの grsJsonVersion）を渡せば、GRS Relay は requestedGrsJsonVersion のメジャーを GRS Relay が持つスキーマのメジャーと比べ、大きければ grsJsonVersionTooNew で、小さければ grsJsonVersionTooOld で拒み、マイナーかパッチだけが新しければ注を添えてスキーマを返す。"
+    "en": "Returns a JSON Schema the relay carries, in parts. With neither defs nor returnsWholeSchema it returns a table of contents: the top-level keys and every definition name with one line about it, and the GRS JSON version of the schema (grsJsonVersion). With defs it returns only those definitions, with the names of the other definitions they refer to; with returnsWholeSchema true it returns the whole text, the same as the resource grs-document.schema.json or grs-commands.schema.json. With part 'notes' it returns the short notes to read before writing. It works even before a page is connected; the schemas are those of the page the relay serves. With requestedGrsJsonVersion, the grsJsonVersion of the file the AI edits, GoodRelax Scheduler Relay compares the major of requestedGrsJsonVersion with the major of the schema GoodRelax Scheduler Relay holds: a greater major is refused with grsJsonVersionTooNew, a smaller major with grsJsonVersionTooOld, and a newer minor or patch returns the schema with a note.",
+    "ja": "取次が持つ JSON Schema を部分ごとに返す。defs も returnsWholeSchema も無ければ目次を返す。目次は、いちばん上のキーと、すべての定義の名前とその 1 行の説明、スキーマの GRS JSON のバージョン（grsJsonVersion）。defs を渡せばその定義だけを、それが指すほかの定義の名前と一緒に返す。returnsWholeSchema が真なら本文の全部を返し、資源 grs-document.schema.json か grs-commands.schema.json と同じになる。part が notes なら、書く前に読む短い注意を返す。ページがつながる前でも動き、スキーマは取次が配るページのものである。requestedGrsJsonVersion（AI が編集するファイルの grsJsonVersion）を渡せば、GoodRelax Scheduler Relay は requestedGrsJsonVersion のメジャーを GoodRelax Scheduler Relay が持つスキーマのメジャーと比べ、大きければ grsJsonVersionTooNew で、小さければ grsJsonVersionTooOld で拒み、マイナーかパッチだけが新しければ注を添えてスキーマを返す。"
    },
    "xGroup": "members",
    "checkedBasis": [
@@ -37096,8 +37122,8 @@
     "ja": "requestedGrsJsonVersion"
    },
    "definition": {
-    "en": "An optional argument of readSchema: the grsJsonVersion of the file the AI edits, a semver version of three numbers (for example 1.0.0). GRS Relay compares the value with the version of the schema GRS Relay holds.",
-    "ja": "readSchema の任意の引数。AI が編集するファイルの grsJsonVersion で、3 つの数の semver（例 1.0.0）。GRS Relay はこの値を GRS Relay が持つスキーマのバージョンと比べる。"
+    "en": "An optional argument of readSchema: the grsJsonVersion of the file the AI edits, a semver version of three numbers (for example 1.0.0). GoodRelax Scheduler Relay compares the value with the version of the schema GoodRelax Scheduler Relay holds.",
+    "ja": "readSchema の任意の引数。AI が編集するファイルの grsJsonVersion で、3 つの数の semver（例 1.0.0）。GoodRelax Scheduler Relay はこの値を GoodRelax Scheduler Relay が持つスキーマのバージョンと比べる。"
    },
    "xGroup": "members",
    "xParent": "readSchema",
@@ -37120,8 +37146,8 @@
     "ja": "grsJsonVersion"
    },
    "definition": {
-    "en": "The head of a readSchema answer: the GRS JSON version of the schema GRS Relay holds, a semver version of three numbers (for example 1.0.0).",
-    "ja": "readSchema の答えの頭。GRS Relay が持つスキーマの GRS JSON のバージョンで、3 つの数の semver（例 1.0.0）。"
+    "en": "The head of a readSchema answer: the GRS JSON version of the schema GoodRelax Scheduler Relay holds, a semver version of three numbers (for example 1.0.0).",
+    "ja": "readSchema の答えの頭。GoodRelax Scheduler Relay が持つスキーマの GRS JSON のバージョンで、3 つの数の semver（例 1.0.0）。"
    },
    "xGroup": "members",
    "xParent": "readSchema",
@@ -41453,15 +41479,41 @@
    ]
   },
   {
-   "key": "grsRelay",
+   "key": "grSchedulerRelay",
    "label": {
-    "en": "GRS Relay",
-    "ja": "GRS Relay"
+    "en": "GoodRelax Scheduler Relay",
+    "ja": "GoodRelax Scheduler Relay"
    },
    "definition": {
-    "en": "GRS Relay: the relay a person who uses MCP adds (grs-relay.mcpb, an MCP bundle that runs grs-relay.mjs). It listens only on 127.0.0.1 on the person's computer, serves the GRS page and carries the AI's tool calls to the Agent API of that page. A person who does not use MCP needs only the .html file.",
-    "ja": "GRS Relay: MCP を使う人が足す取次（grs-relay.mcpb。grs-relay.mjs を動かす MCP バンドル）。利用者の PC の中の 127.0.0.1 だけで待ち受け、GRS のページを配り、AI の道具の呼び出しをそのページの Agent API へ運ぶ。MCP を使わない人は .html ファイルだけで足りる。"
+    "en": "GoodRelax Scheduler Relay: the relay a person who uses MCP adds (gr-scheduler-relay.mcpb, an MCP bundle that runs gr-scheduler-relay.mjs). It listens only on 127.0.0.1 on the person's computer, serves the GRS page and carries the AI's tool calls to the Agent API of that page. A person who does not use MCP needs only the .html file.",
+    "ja": "GoodRelax Scheduler Relay: MCP を使う人が足す取次（gr-scheduler-relay.mcpb。gr-scheduler-relay.mjs を動かす MCP バンドル）。利用者の PC の中の 127.0.0.1 だけで待ち受け、GRS のページを配り、AI の道具の呼び出しをそのページの Agent API へ運ぶ。MCP を使わない人は .html ファイルだけで足りる。"
    },
+   "renames": [
+    {
+     "from": "GRS Relay",
+     "version": "CR-952",
+     "reason": {
+      "en": "The owner ruled that a name of the product is not abbreviated and that the dialog name does not repeat the link (BGQA139; CR-952).",
+      "ja": "製品の名は略さず、ダイアログの名で接続を重ねて言わないと持ち主が裁定した（BGQA139。CR-952）。"
+     },
+     "basis": [
+      "JDG-5031"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "GRS Relay",
+     "version": "CR-952",
+     "reason": {
+      "en": "The owner ruled that a name of the product is not abbreviated and that the dialog name does not repeat the link (BGQA139; CR-952).",
+      "ja": "製品の名は略さず、ダイアログの名で接続を重ねて言わないと持ち主が裁定した（BGQA139。CR-952）。"
+     },
+     "basis": [
+      "JDG-5031"
+     ],
+     "xLanguage": "ja"
+    }
+   ],
    "xGroup": "deliverables",
    "xUses": [
     "spec"
@@ -41472,47 +41524,125 @@
    ]
   },
   {
-   "key": "grsRelayBundle",
+   "key": "grSchedulerRelayBundle",
    "label": {
-    "en": "grsRelayBundle",
-    "ja": "grsRelayBundle"
+    "en": "grSchedulerRelayBundle",
+    "ja": "grSchedulerRelayBundle"
    },
    "definition": {
-    "en": "grs-relay.mcpb: the MCP bundle file a person installs in an MCP application; it needs no separate installation of its own. Claude Desktop shows grs-relay.mcpb as an extension.",
-    "ja": "grs-relay.mcpb: 人が MCP のアプリに入れる MCP バンドルのファイル。これのほかに別のインストールは要らない。Claude Desktop の日本語の画面は、grs-relay.mcpb を「拡張機能」と出す。"
+    "en": "gr-scheduler-relay.mcpb: the MCP bundle file a person installs in an MCP application; it needs no separate installation of its own. Claude Desktop shows gr-scheduler-relay.mcpb as an extension.",
+    "ja": "gr-scheduler-relay.mcpb: 人が MCP のアプリに入れる MCP バンドルのファイル。これのほかに別のインストールは要らない。Claude Desktop の日本語の画面は、gr-scheduler-relay.mcpb を「拡張機能」と出す。"
    },
+   "renames": [
+    {
+     "from": "grsRelayBundle",
+     "version": "CR-952",
+     "reason": {
+      "en": "The owner ruled that a name of the product is not abbreviated and that the dialog name does not repeat the link (BGQA139; CR-952).",
+      "ja": "製品の名は略さず、ダイアログの名で接続を重ねて言わないと持ち主が裁定した（BGQA139。CR-952）。"
+     },
+     "basis": [
+      "JDG-5032"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "grsRelayBundle",
+     "version": "CR-952",
+     "reason": {
+      "en": "The owner ruled that a name of the product is not abbreviated and that the dialog name does not repeat the link (BGQA139; CR-952).",
+      "ja": "製品の名は略さず、ダイアログの名で接続を重ねて言わないと持ち主が裁定した（BGQA139。CR-952）。"
+     },
+     "basis": [
+      "JDG-5032"
+     ],
+     "xLanguage": "ja"
+    }
+   ],
    "xGroup": "deliverables",
-   "xParent": "grsRelay",
+   "xParent": "grSchedulerRelay",
    "xUses": [
     "spec"
    ]
   },
   {
-   "key": "grsRelayScript",
+   "key": "grSchedulerRelayScript",
    "label": {
-    "en": "grsRelayScript",
-    "ja": "grsRelayScript"
+    "en": "grSchedulerRelayScript",
+    "ja": "grSchedulerRelayScript"
    },
    "definition": {
-    "en": "grs-relay.mjs: the relay program inside the bundle.",
-    "ja": "grs-relay.mjs: バンドルの中の取次のプログラム。"
+    "en": "gr-scheduler-relay.mjs: the relay program inside the bundle.",
+    "ja": "gr-scheduler-relay.mjs: バンドルの中の取次のプログラム。"
    },
+   "renames": [
+    {
+     "from": "grsRelayScript",
+     "version": "CR-952",
+     "reason": {
+      "en": "The owner ruled that a name of the product is not abbreviated and that the dialog name does not repeat the link (BGQA139; CR-952).",
+      "ja": "製品の名は略さず、ダイアログの名で接続を重ねて言わないと持ち主が裁定した（BGQA139。CR-952）。"
+     },
+     "basis": [
+      "JDG-5032"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "grsRelayScript",
+     "version": "CR-952",
+     "reason": {
+      "en": "The owner ruled that a name of the product is not abbreviated and that the dialog name does not repeat the link (BGQA139; CR-952).",
+      "ja": "製品の名は略さず、ダイアログの名で接続を重ねて言わないと持ち主が裁定した（BGQA139。CR-952）。"
+     },
+     "basis": [
+      "JDG-5032"
+     ],
+     "xLanguage": "ja"
+    }
+   ],
    "xGroup": "deliverables",
-   "xParent": "grsRelay",
+   "xParent": "grSchedulerRelay",
    "xUses": [
     "spec"
    ]
   },
   {
-   "key": "grsCli",
+   "key": "grSchedulerCli",
    "label": {
-    "en": "GRS CLI",
-    "ja": "GRS CLI"
+    "en": "GoodRelax Scheduler Command Line Interface",
+    "ja": "GoodRelax Scheduler Command Line Interface"
    },
    "definition": {
-    "en": "GRS CLI: the command-line program (grs-cli.mjs) that reads, checks, edits and exports a GRS JSON file on Node.js without a browser, a GRS page or GRS Relay.",
-    "ja": "GRS CLI: ブラウザーも GRS のページも GRS Relay も使わずに、Node.js の上で GRS JSON のファイルを読み、点検し、直し、エクスポートするコマンドラインのプログラム（grs-cli.mjs）。"
+    "en": "GoodRelax Scheduler Command Line Interface: the command-line program (gr-scheduler-cli.mjs) that reads, checks, edits and exports a GRS JSON file on Node.js without a browser, a GRS page or GoodRelax Scheduler Relay.",
+    "ja": "GoodRelax Scheduler Command Line Interface: ブラウザーも GRS のページも GoodRelax Scheduler Relay も使わずに、Node.js の上で GRS JSON のファイルを読み、点検し、直し、エクスポートするコマンドラインのプログラム（gr-scheduler-cli.mjs）。"
    },
+   "renames": [
+    {
+     "from": "GRS CLI",
+     "version": "CR-952",
+     "reason": {
+      "en": "The owner ruled that a name of the product is not abbreviated and that the dialog name does not repeat the link (BGQA139; CR-952).",
+      "ja": "製品の名は略さず、ダイアログの名で接続を重ねて言わないと持ち主が裁定した（BGQA139。CR-952）。"
+     },
+     "basis": [
+      "JDG-5031"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "GRS CLI",
+     "version": "CR-952",
+     "reason": {
+      "en": "The owner ruled that a name of the product is not abbreviated and that the dialog name does not repeat the link (BGQA139; CR-952).",
+      "ja": "製品の名は略さず、ダイアログの名で接続を重ねて言わないと持ち主が裁定した（BGQA139。CR-952）。"
+     },
+     "basis": [
+      "JDG-5031"
+     ],
+     "xLanguage": "ja"
+    }
+   ],
    "xGroup": "deliverables",
    "xSince": "2026-12-30T00:00:00Z",
    "xUses": [
@@ -41523,17 +41653,43 @@
    ]
   },
   {
-   "key": "grsRelayBuiltAt",
+   "key": "grSchedulerRelayBuiltAt",
    "label": {
-    "en": "grsRelayBuiltAt",
-    "ja": "grsRelayBuiltAt"
+    "en": "grSchedulerRelayBuiltAt",
+    "ja": "grSchedulerRelayBuiltAt"
    },
    "definition": {
-    "en": "The version of GRS Relay: the time of the last commit that changed its contents, kept in the tools' artifact version file and written into the bundle.",
-    "ja": "GRS Relay のバージョン。中身を最後に変えたコミットの時刻で、道具の成果物のバージョンのファイルが持ち、バンドルへ書き入れる。"
+    "en": "The version of GoodRelax Scheduler Relay: the time of the last commit that changed its contents, kept in the tools' artifact version file and written into the bundle.",
+    "ja": "GoodRelax Scheduler Relay のバージョン。中身を最後に変えたコミットの時刻で、道具の成果物のバージョンのファイルが持ち、バンドルへ書き入れる。"
    },
+   "renames": [
+    {
+     "from": "grsRelayBuiltAt",
+     "version": "CR-952",
+     "reason": {
+      "en": "The owner ruled that a name of the product is not abbreviated and that the dialog name does not repeat the link (BGQA139; CR-952).",
+      "ja": "製品の名は略さず、ダイアログの名で接続を重ねて言わないと持ち主が裁定した（BGQA139。CR-952）。"
+     },
+     "basis": [
+      "JDG-5032"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "grsRelayBuiltAt",
+     "version": "CR-952",
+     "reason": {
+      "en": "The owner ruled that a name of the product is not abbreviated and that the dialog name does not repeat the link (BGQA139; CR-952).",
+      "ja": "製品の名は略さず、ダイアログの名で接続を重ねて言わないと持ち主が裁定した（BGQA139。CR-952）。"
+     },
+     "basis": [
+      "JDG-5032"
+     ],
+     "xLanguage": "ja"
+    }
+   ],
    "xGroup": "deliverables",
-   "xParent": "grsRelay",
+   "xParent": "grSchedulerRelay",
    "xUses": [
     "spec"
    ]

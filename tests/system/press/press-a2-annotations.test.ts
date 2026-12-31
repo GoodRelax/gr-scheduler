@@ -1,7 +1,7 @@
 // File: press-a2-annotations.test: Press (prebeta 2026-12): ledger rows at jissoku-machi pressed on the shipped build dist/index.html. Spec-only.
 import { expect, test, type Page } from '@playwright/test'
 import { VIEWPORT, launch, pressRowControl, press, settle } from '../../use-case/uc-harness'
-import { cancelRelayConnectionDialog } from '../relay-connection-dialog'
+import { cancelRelayDialog } from '../relay-dialog'
 
 test.describe.configure({ mode: 'serial', timeout: 180_000 })
 
@@ -19,7 +19,7 @@ type Api = {
 const agent = async (): Promise<void> => {
   if ((await page.evaluate(() => typeof (window as unknown as { grSchedulerAgentApi?: unknown }).grSchedulerAgentApi)) === 'object') return
   await press(page, 'IC-20')
-  await cancelRelayConnectionDialog(page)
+  await cancelRelayDialog(page)
   await expect.poll(() => page.evaluate(() => typeof (window as unknown as { grSchedulerAgentApi?: unknown }).grSchedulerAgentApi)).toBe('object')
 }
 const readDocument = async (): Promise<ReturnType<Api['readDocument']>> => {

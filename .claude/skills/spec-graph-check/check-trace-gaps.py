@@ -19,11 +19,12 @@ THE CHAIN AS IT STANDS (2026-11-24)
   src/, or in the build-time code whose output ships (BUILD_CODE:
   vite.config.ts, the tools/generate_*.py and docs/spec/_source/*.py
   generators; `# Spec: <ID>` in Python; B13, 2026-11-28), or in the shipped
-  command line tool (tools/grs-cli/*.ts and tools/grs-cli/*.mjs, CR-946),
-  the GRS JSON converter (tools/grs-json-converter/*.mjs, CR-955) and the
+  command line tool (tools/gr-scheduler-cli/*.ts and tools/gr-scheduler-cli/*.mjs, CR-946),
+  the GRS JSON converter (tools/grs-json-converter/*.mjs, CR-955), the
   scripts that build and try the files handed out (tools/build_relay_plugin.mjs
-  and tools/check_reproducible_artifacts.mjs, FR-400). SHIPPED_TOOLS lists
-  these five patterns. A test cites an ID anywhere in a tests/ file (title, describe title,
+  and tools/check_reproducible_artifacts.mjs, FR-400) and the published
+  download page (docs/download/index.html, `<!-- Spec: <ID> -->`, CR-952).
+  SHIPPED_TOOLS lists these six patterns. A test cites an ID anywhere in a tests/ file (title, describe title,
   comment), matched on whole IDs, so FR-001 never hits NFR-001; R6 wants the
   `// Spec:` comment, and the lenient reading is held until stage B11 moves
   the IDs into comments.
@@ -98,14 +99,15 @@ CHAIN = ABOVE | REQUIREMENT | BELOW
 
 ID = r'[A-Z]{1,5}-[0-9]+[a-z]?'
 WHOLE_ID = re.compile(r'(?<![A-Za-z0-9-])(' + ID + r')(?![A-Za-z0-9-])')
-CITE = re.compile(r'(?://|\*|#)\s*(?:see|Spec:)\s+(' + ID + r'(?:\s*,\s*' + ID +
+CITE = re.compile(r'(?://|\*|#|<!--)\s*(?:see|Spec:)\s+(' + ID + r'(?:\s*,\s*' + ID +
                   r')*)')
 # Build-time code that writes what ships (the single HTML, generated src/ data):
 # R1b counts the code that implements a behaviour wherever it sits.
 BUILD_CODE = ('vite.config.ts', 'tools/generate_*.py', 'docs/spec/_source/*.py')
-# GRS CLI is handed to users with GRS Relay (JDG-4950), and FR-390 lives only there.
-SHIPPED_TOOLS = ('tools/grs-cli/*.ts', 'tools/grs-cli/*.mjs', 'tools/grs-json-converter/*.mjs',
-                 'tools/build_relay_plugin.mjs', 'tools/check_reproducible_artifacts.mjs')
+# GoodRelax Scheduler Command Line Interface is handed to users with GoodRelax Scheduler Relay (JDG-4950), and FR-390 lives only there.
+SHIPPED_TOOLS = ('tools/gr-scheduler-cli/*.ts', 'tools/gr-scheduler-cli/*.mjs', 'tools/grs-json-converter/*.mjs',
+                 'tools/build_relay_plugin.mjs', 'tools/check_reproducible_artifacts.mjs',
+                 'docs/download/index.html')
 CELL = re.compile(r'(?<!\\)\|')
 VERIFY_METHOD = u'\u691c\u8a3c\u65b9\u6cd5'      # the verification method column
 VERIFIER = u'\u691c\u8a3c\u8005'                 # the verifier column
@@ -242,7 +244,7 @@ def implementation_files():
     out = tracked('src')
     listed = subprocess.run(['git', 'ls-files', '--'] + list(BUILD_CODE) + list(SHIPPED_TOOLS), cwd=ROOT,
                             capture_output=True, text=True, check=True).stdout
-    out.extend(p for p in listed.split('\n') if p.endswith(('.ts', '.py', '.mjs')))
+    out.extend(p for p in listed.split('\n') if p.endswith(('.ts', '.py', '.mjs', '.html')))
     return out
 
 

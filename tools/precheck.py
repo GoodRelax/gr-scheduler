@@ -78,7 +78,7 @@ def changed_files():
     """What git reports as changed, tracked and untracked alike."""
     out = subprocess.run(
         # Why: `-uall` names each untracked file, so an ignored file beside one
-        # (dist-relay/grs-relay.mjs beside the untracked grs-relay.mcpb) is not walked in.
+        # (dist-relay/gr-scheduler-relay.mjs beside the untracked gr-scheduler-relay.mcpb) is not walked in.
         ['git', 'status', '--porcelain', '--untracked-files=all'],
         cwd=ROOT, capture_output=True, text=True, encoding='utf-8', errors='replace',
     ).stdout

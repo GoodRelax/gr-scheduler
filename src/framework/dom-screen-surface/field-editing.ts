@@ -323,7 +323,7 @@ type KeyedDate = ReturnType<typeof keyedDateOf>
 
 const DOCUMENT_TITLE_TASK_GROUP = 'U-27'
 const WATERMARK_UNLOCK_ROW = 'U-60'
-const RELAY_CONNECTION_ROW = 'U-69'
+const RELAY_DIALOG_ROW = 'U-69'
 const DOCUMENT_TITLE_KEY: PropertyFieldKey = { holder: 'project', column: 'title' }
 
 interface FieldEditingHands {
@@ -870,7 +870,7 @@ function watermarkUnlockHoldOf(hands: FieldEditingHands): WatermarkUnlockHold {
 function holdWatermarkUnlock(unlock: WatermarkUnlockHold, drawnModal: DrawnWatermarkUnlockModal | null): void {
   const relayAddressEntry = drawnModal === null ? null : drawnModal.relayAddressEntry
   unlock.watermarkUnlockEntry = drawnModal === null ? null : (drawnModal.watermarkUnlockEntry ?? relayAddressEntry)
-  unlock.entryRow = relayAddressEntry === null ? WATERMARK_UNLOCK_ROW : RELAY_CONNECTION_ROW
+  unlock.entryRow = relayAddressEntry === null ? WATERMARK_UNLOCK_ROW : RELAY_DIALOG_ROW
   unlock.watermarkUnlockSurface = drawnModal === null ? null : drawnModal.element
   if (drawnModal !== null && unlock.watermarkUnlockEntry !== null) {
     watchWatermarkUnlock(unlock, drawnModal.element)
@@ -885,7 +885,7 @@ function readWatermarkUnlockAnswer(unlock: WatermarkUnlockHold): string {
 // Spec: AG-14
 /** @purity semi-pure-mutable */
 function readPastedRelayAddress(unlock: WatermarkUnlockHold): string {
-  return unlock.watermarkUnlockEntry === null || unlock.entryRow !== RELAY_CONNECTION_ROW ? '' : unlock.watermarkUnlockEntry.value
+  return unlock.watermarkUnlockEntry === null || unlock.entryRow !== RELAY_DIALOG_ROW ? '' : unlock.watermarkUnlockEntry.value
 }
 
 /** @purity non-pure */

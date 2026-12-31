@@ -1,12 +1,12 @@
-// Write the GRS Relay as a Claude plugin, and the marketplace that lists it, from the committed grs-relay.mcpb.
+// Write the GoodRelax Scheduler plugin for Claude, and the marketplace that lists it, from the committed gr-scheduler-relay.mcpb.
 //
 //     npm run build:relay-plugin           write plugins/<pluginName>/ and .claude-plugin/marketplace.json
 //     npm run build:relay-plugin:check     red when a written file differs from what this script writes, or plugins/ holds a stray file
 //
-// Nothing here builds the relay or GRS CLI again. The plugin's MCP server is the very file server/grs-relay.mjs inside
-// dist-relay/grs-relay.mcpb (the bundle the Integrator commits after a passing GT-2), copied byte for byte,
-// so the plugin and the bundle of one version run the same code. cli/grs-cli.mjs is the committed
-// dist-relay/grs-cli.mjs, copied byte for byte too, and its version must be the bundle's. The version and the two
+// Nothing here builds the relay or GoodRelax Scheduler Command Line Interface again. The plugin's MCP server is the very file server/gr-scheduler-relay.mjs inside
+// dist-relay/gr-scheduler-relay.mcpb (the bundle the Integrator commits after a passing GT-2), copied byte for byte,
+// so the plugin and the bundle of one version run the same code. cli/gr-scheduler-cli.mjs is the committed
+// dist-relay/gr-scheduler-cli.mjs, copied byte for byte too, and its version must be the bundle's. The version and the two
 // settings come from the bundle's manifest.json for the same reason. The outward names and the
 // description come from tools/relay-plugin/names.json alone, and the two READMEs and the skill from the templates beside it.
 //
@@ -21,13 +21,13 @@ import { fileURLToPath } from 'node:url'
 import { inflateRawSync } from 'node:zlib'
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)))
-const BUNDLE = 'dist-relay/grs-relay.mcpb'
-const CLI = 'dist-relay/grs-cli.mjs'
+const BUNDLE = 'dist-relay/gr-scheduler-relay.mcpb'
+const CLI = 'dist-relay/gr-scheduler-cli.mjs'
 const TEMPLATES = 'tools/relay-plugin'
 const PLUGINS_FOLDER = 'plugins'
 const MARKETPLACE_FILE = '.claude-plugin/marketplace.json'
-const SERVER_ENTRY = 'server/grs-relay.mjs'
-const CLI_ENTRY = 'cli/grs-cli.mjs'
+const SERVER_ENTRY = 'server/gr-scheduler-relay.mjs'
+const CLI_ENTRY = 'cli/gr-scheduler-cli.mjs'
 const REPOSITORY = 'https://github.com/GoodRelax/gr-scheduler'
 const HOMEPAGE = 'https://goodrelax.github.io/gr-scheduler/'
 const LICENSE_ID = 'Apache-2.0'
@@ -185,7 +185,7 @@ function committedBytesOf(root, path) {
   return readFileSync(absolute)
 }
 
-// Spec: FR-400, IMPS-2270, IMPS-2271, IMPS-2274, IMPS-2275, IMPS-2278
+// Spec: FR-400, IMPS-2270, IMPS-2271, IMPS-2274, IMPS-2275, IMPS-2278, IMPS-2350
 /** @purity semi-pure-mutable */
 export function pluginFilesOf(root) {
   const template = (name) => textOf(committedBytesOf(root, `${TEMPLATES}/${name}`))

@@ -676,6 +676,9 @@ fullScreen	fullScreenModeStateMachineFull
 fullScreen	fullScreenModeStateMachineNormal
 fullScreenModeStateMachine	fullScreenModeStateMachineFull
 fullScreenModeStateMachine	fullScreenModeStateMachineNormal
+grSchedulerRelay	grSchedulerRelayBuiltAt
+grSchedulerRelay	grSchedulerRelayBundle
+grSchedulerRelay	grSchedulerRelayScript
 grabbed	grabbedArea
 grabbed	grabbedAreaArrowDummyFinish
 grabbed	grabbedAreaArrowDummyStart
@@ -702,10 +705,6 @@ grs	grsJsonFormat
 grs	grsJsonVersion
 grs	grsJsonVersionTooNew
 grs	grsJsonVersionTooOld
-grs	grsRelay
-grs	grsRelayBuiltAt
-grs	grsRelayBundle
-grs	grsRelayScript
 grs	grsReset
 grs	grsResetIcon
 grs	grsType
@@ -718,9 +717,6 @@ grsJson	grsJsonVersionTooNew
 grsJson	grsJsonVersionTooOld
 grsJsonVersion	grsJsonVersionTooNew
 grsJsonVersion	grsJsonVersionTooOld
-grsRelay	grsRelayBuiltAt
-grsRelay	grsRelayBundle
-grsRelay	grsRelayScript
 grsReset	grsResetIcon
 guideCursor	guideCursorMode
 help	helpDisplayStateMachine

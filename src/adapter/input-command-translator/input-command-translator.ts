@@ -57,6 +57,7 @@ import { settingsOf, type DocumentCommand } from '../../use-case/edit-document/e
 import {
   armedOf,
   type CreatedSubject,
+  type FileFlowQuestion,
   type ScreenValues,
 } from '../../use-case/advance-screen-session/advance-screen-session'
 
@@ -187,7 +188,12 @@ export interface PointerPress {
   readonly scrollTrackSideAtPress?: 'beforeThumb' | 'afterThumb'
   // Trap: the picture DRAWN when the press began; the context's geometry follows the held picture (PE-8, DFC-2980).
   readonly geometryAtPress?: DrawnGeometry
+  readonly askingAtPress?: PressedAsking
 }
+
+type PressedAsking =
+  | { readonly kind: 'surface'; readonly surfaceName: string; readonly questionOver: FileFlowQuestion | null }
+  | { readonly kind: 'question'; readonly question: FileFlowQuestion }
 
 export interface InputContext {
   readonly document: Document

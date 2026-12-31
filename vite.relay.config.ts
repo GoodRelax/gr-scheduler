@@ -18,11 +18,11 @@ const PAGE_HTML_PATH = 'dist/index.html'
 // The two schemas the relay serves as its MCP resources (AG-12 (8), design-mcp-relay.md 3.1).
 const DOCUMENT_SCHEMA_PATH = 'docs/spec/_source/grs-document.schema.json'
 const COMMANDS_SCHEMA_PATH = 'docs/spec/_source/grs-commands.schema.json'
-const OUTPUT_FILE_NAME = 'grs-relay.mjs'
-const ENTRY_ID = 'virtual:grs-relay-entry'
-const PAGE_HTML_ID = 'virtual:grs-relay-page-html'
-const DOCUMENT_SCHEMA_ID = 'virtual:grs-relay-document-schema'
-const COMMANDS_SCHEMA_ID = 'virtual:grs-relay-commands-schema'
+const OUTPUT_FILE_NAME = 'gr-scheduler-relay.mjs'
+const ENTRY_ID = 'virtual:gr-scheduler-relay-entry'
+const PAGE_HTML_ID = 'virtual:gr-scheduler-relay-page-html'
+const DOCUMENT_SCHEMA_ID = 'virtual:gr-scheduler-relay-document-schema'
+const COMMANDS_SCHEMA_ID = 'virtual:gr-scheduler-relay-commands-schema'
 // Each virtual schema module and the generated file it inlines as a string.
 const SCHEMA_PATH_OF_ID: ReadonlyMap<string, string> = new Map([
   [DOCUMENT_SCHEMA_ID, DOCUMENT_SCHEMA_PATH],
@@ -71,7 +71,7 @@ if (process.stdin.readableEnded) stop()
 
 function relayEntry(): Plugin {
   return {
-    name: 'grs-relay-entry',
+    name: 'gr-scheduler-relay-entry',
     enforce: 'pre',
     resolveId(id) {
       return id === ENTRY_ID || id === PAGE_HTML_ID || SCHEMA_PATH_OF_ID.has(id) ? RESOLVED_PREFIX + id : null
@@ -97,12 +97,12 @@ function relayEntry(): Plugin {
 // tools/build_relay_bundle.mjs writes the same into manifest.json, so the AI app and serverInfo agree.
 const relayVersion = buildVersion().semver
 // CR-905: the same instant as written in JSON (YYYY-MM-DDTHH:MM:SSZ), which the relay hands the page as relayBuiltAt.
-const relayBuiltAt = artifactBuiltAt('grsRelayBuiltAt')
+const relayBuiltAt = artifactBuiltAt('grSchedulerRelayBuiltAt')
 
 export default defineConfig({
   plugins: [relayEntry()],
   publicDir: false,
-  define: { __GRS_RELAY_VERSION__: JSON.stringify(relayVersion), __GRS_RELAY_BUILT_AT__: JSON.stringify(relayBuiltAt) },
+  define: { __GR_SCHEDULER_RELAY_VERSION__: JSON.stringify(relayVersion), __GR_SCHEDULER_RELAY_BUILT_AT__: JSON.stringify(relayBuiltAt) },
   ssr: { noExternal: true, target: 'node' },
   build: {
     ssr: true,

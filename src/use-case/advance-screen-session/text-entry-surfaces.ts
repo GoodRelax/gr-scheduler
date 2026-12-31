@@ -10,15 +10,15 @@ import type { ScreenValuesEvent } from './screen-values'
 // Why: the table steps these nine events (SF-12); the shell's check of the typed text answers with the next one.
 export const TEXT_ENTRY_EVENT_TYPES = [
   'watermarkEntryPressed', 'watermarkUnlockAnswered', 'watermarkUnlockMatched', 'watermarkUnlockMismatched',
-  'relayConnectionAsked', 'relayConnectionAnswered', 'relayAddressMatched', 'relayAddressMismatched',
-  'relayConnectionWithdrawn',
+  'relayDialogAsked', 'relayDialogAnswered', 'relayAddressMatched', 'relayAddressMismatched',
+  'relayDialogWithdrawn',
 ] as const satisfies readonly ScreenValuesEvent['type'][]
 
 // Spec: AG-14
 // Why: the two entrances carry no surface name, so the surface each opens is the one value the table cannot copy.
 export const SURFACE_OPENED_BY: { readonly [T in ScreenValuesEvent['type']]?: string } = {
   watermarkEntryPressed: 'U-60',
-  relayConnectionAsked: 'U-69',
+  relayDialogAsked: 'U-69',
 }
 
 // Why: the parts of a screen file that moves no event onto the shared step; the five files read this one value.

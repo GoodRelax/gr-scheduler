@@ -3,7 +3,7 @@
 //
 //     node tools/release_version.mjs <Alpha|Beta|Release>
 //
-// Step 1 of a release: the version is the build version of what is released (grsRelayBuiltAt in
+// Step 1 of a release: the version is the build version of what is released (grSchedulerRelayBuiltAt in
 // tools/artifact-versions.json), written in the compact form into package.json and both places of
 // package-lock.json. Prints the tag, the two release-note files to write and the tag command.
 // Refuses when a release of the same instant exists: nothing was built since.
@@ -63,7 +63,7 @@ function main() {
     process.stderr.write(`usage: node tools/release_version.mjs ${STAGES.join('|')}\n`)
     return 2
   }
-  const compact = compactOf(artifactBuiltAt('grsRelayBuiltAt'))
+  const compact = compactOf(artifactBuiltAt('grSchedulerRelayBuiltAt'))
   const same = releaseNotesIn().find((one) => one.note !== null && one.note.compact === compact)
   if (same) {
     process.stderr.write(`release_version: ${same.name} already names ${compact} -- nothing was built since that release\n`)
