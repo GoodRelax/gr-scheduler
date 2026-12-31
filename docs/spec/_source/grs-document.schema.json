@@ -3,7 +3,7 @@
  "$id": "https://goodrelax.github.io/gr-scheduler/spec/_source/grs-document.schema.json",
  "$comment": "Generated from docs/spec/_source/erd.json, settings.json and grs-json-changes.json by erd_json_to_schema.py (npm run gen). Never edit by hand. x-grsChanges lists the keys that each version added, removed, renamed or replaced, oldest first. To open a document of an older major version, convert the document first on the GRS JSON Version Converter page: https://goodrelax.github.io/gr-scheduler/grs-json-converter/",
  "title": "GRS JSON document",
- "description": "Terms:\nGRS is GoodRelax Scheduler, which opens and edits a Schedule Document and reads and writes GRS JSON files, the format that the GRS JSON Schema defines.\nMSPDI (Microsoft Project XML Data Interchange) is the XML file format that Microsoft Project uses. GRS can also read and write MSPDI (.xml) files.\nGRS maps MSPDI elements to camelCase keys unless a description specifies a different mapping. GRS uses actualStop, plannedResume and isSuspended for task progress.\nConcepts:\nWBS is the tree of parent and child tasks, as in MSPDI.\nTask groups are GRS's own objects that let GRS draw several tasks in one Task Group Lane. Each task names exactly one task group in grs.taskGroupId.\nAn MSPDI object keeps the values that only GRS uses under the key grs of the same MSPDI object.\nGRS counts working days using a single calendar: the calendar that project.calendarUid names.\nGRS keeps other MSPDI values in grs.passthrough and whole elements in passthrough lists. GRS skips original values that export rules replace or omit.\nA key that starts with # is a note that GRS keeps for GRS, not an MSPDI element. No XML element name can contain #, so the key never collides with an MSPDI element. GRS never writes a key that starts with # to MSPDI. Do not add, rename, change or delete a key that starts with # or the value of the key.\nGRS derives task progress from actualStart, actualStop, actualFinish, isSuspended and plannedResume. GRS calculates the actual to planned duration percentage for display and API queries only.\nDelay Diagnosis: GRS never stores Delay Diagnosis results in a GRS JSON file, because a stored result goes out of date as soon as the Schedule Document changes.\nA key whose name ends in Px holds a length in screen pixels (CSS pixels).\nA key whose name ends in Percent holds a percentage.\nA key whose name ends in Ratio holds a scale factor, where 1 means the same size.\nThe shape of GRS JSON:\n$schema           Address of the GRS JSON Schema\ngrsJsonVersion    Version of the GRS JSON format\nwriterBuiltAt     Build time of the GRS that wrote the file\ndocumentStamp     Last change, last save and last editor\ndocumentSettings  How GRS shows the schedule on opening\nscheduleData      Schedule data\n  +- head values: scheduleDataTimeZone, sourceFormat, importedTopTaskOutlineLevel, documentMergeCount, highestIssuedUid\n  +- same as MSPDI: project, calendars, tasks, resources, assignments\n  +- passthrough lists: passthroughCalendars, passthroughTasks, passthroughResources, passthroughAssignments\n  +- GRS only: taskGroups, baselineTasks, highlightBoxes, commentBoxes\nchangeLogEntries  Notes on changes\nOmit a property that has no value: never write null or [].",
+ "description": "Terms:\nGRS is GoodRelax Scheduler, which opens and edits a Schedule Document and reads and writes GRS JSON files, the format that the GRS JSON Schema defines.\nMSPDI (Microsoft Project XML Data Interchange) is the XML file format that Microsoft Project uses. GRS can also read and write MSPDI (.xml) files.\nGRS maps MSPDI elements to camelCase keys with the same meaning and values, unless a description specifies a difference. GRS uses actualStop, plannedResume and isSuspended for task progress.\nConcepts:\nWBS is the tree of parent and child tasks, as in MSPDI.\nTask groups are GRS's own objects that let GRS draw several tasks in one Task Group Lane. Each task names exactly one task group in grs.taskGroupId.\nAn MSPDI object keeps the values that only GRS uses under the key grs of the same MSPDI object.\nGRS counts working days using a single calendar: the calendar that project.calendarUid names.\nGRS keeps the other MSPDI values in grs.passthrough, and the MSPDI elements outside the lists of scheduleData in the passthrough lists. When GRS reads an MSPDI file, GRS drops the values that GRS never writes back to MSPDI, such as work, costs and rates.\nA key that starts with # is a note that GRS keeps for GRS, not an MSPDI element. No XML element name can contain #, so the key never collides with an MSPDI element. GRS never writes a key that starts with # to MSPDI. Do not add, rename, change or delete a key that starts with # or the value of the key.\nGRS derives task progress from actualStart, actualStop, actualFinish, isSuspended and plannedResume. GRS calculates the actual to planned duration percentage for display and API queries only.\nDelay Diagnosis: GRS never stores Delay Diagnosis results in a GRS JSON file, because a stored result goes out of date as soon as the Schedule Document changes.\nA key whose name ends in Px holds a length in screen pixels (CSS pixels).\nA key whose name ends in Percent holds a percentage.\nA key whose name ends in Ratio holds a scale factor, where 1 means the same size.\nThe shape of GRS JSON:\n$schema           Address of the GRS JSON Schema\ngrsJsonVersion    Version of the GRS JSON format\nwriterBuiltAt     Build time of the GRS that wrote the file\ndocumentStamp     Last change, last save and last editor\ndocumentSettings  How GRS shows the schedule on opening\nscheduleData      Schedule data\n  +- head values: scheduleDataTimeZone, sourceFormat, importedTopTaskOutlineLevel, documentMergeCount, highestIssuedUid\n  +- same as MSPDI: project, calendars, tasks, resources, assignments\n  +- passthrough lists: passthroughCalendars, passthroughTasks, passthroughResources, passthroughAssignments\n  +- GRS only: taskGroups, baselineTasks, highlightBoxes, commentBoxes\nchangeLogEntries  Notes on changes\nOmit a property that has no value: never write null or [].",
  "x-grsChanges": [
   {
    "grsJsonVersion": "2026-11-29T06:07:34Z",
@@ -47,7 +47,7 @@
   },
   "writerBuiltAt": {
    "description": "The UTC time, to the second, of the build of the GRS that wrote the file. The value serves debugging only; grsJsonVersion tells whether GRS can read the file.",
-   "title": "GRS build that wrote the file",
+   "title": "Build time of the GRS that wrote the file",
    "$ref": "#/$defs/UtcInstant"
   },
   "documentStamp": {
@@ -707,7 +707,7 @@
      "default": 1
     },
     "documentMergeCount": {
-     "description": "The number of times that GRS has merged a file into the Schedule Document. Opening a file in place of the Schedule Document does not count.",
+     "description": "The number of times that GRS has merged a file, GRS JSON or MSPDI, into the Schedule Document. Opening a file in place of the Schedule Document does not count.",
      "type": "integer",
      "minimum": 0,
      "default": 0
@@ -760,7 +760,7 @@
      }
     },
     "passthroughTasks": {
-     "description": "The whole MSPDI Task elements outside tasks[], such as the project summary task.",
+     "description": "The MSPDI Task elements outside tasks[], such as the project summary task.",
      "type": "array",
      "minItems": 1,
      "items": {
@@ -789,7 +789,7 @@
      }
     },
     "passthroughResources": {
-     "description": "The whole MSPDI Resource elements outside resources[]. GRS keeps the elements only to write the elements back to MSPDI.",
+     "description": "The MSPDI Resource elements outside resources[]. GRS keeps the elements only to write the elements back to MSPDI.",
      "type": "array",
      "minItems": 1,
      "items": {
@@ -818,7 +818,7 @@
      }
     },
     "passthroughAssignments": {
-     "description": "The whole MSPDI Assignment elements outside assignments[], such as an element whose ResourceUID is -65535, the MSPDI value for no resource.",
+     "description": "The MSPDI Assignment elements outside assignments[], such as an element whose ResourceUID is -65535, the MSPDI value for no resource.",
      "type": "array",
      "minItems": 1,
      "items": {
@@ -847,7 +847,7 @@
      }
     },
     "baselineTasks": {
-     "description": "GRS maps baseline dates to Baseline number 0 of each matching task in MSPDI. GRS asks before replacing the baseline. Each Baseline Outline uses the shape of the current task with the same uid.",
+     "description": "The baseline: the earlier start and finish of tasks, which GRS compares with the current plan. GRS maps baseline dates to Baseline number 0 of each matching task in MSPDI. GRS asks before replacing the baseline. Each Baseline Outline uses the shape of the current task with the same uid.",
      "type": "array",
      "minItems": 1,
      "items": {
@@ -1177,7 +1177,7 @@
   },
   "Task": {
    "type": "object",
-   "description": "A task without actual dates has not started. A finished task has actualStart and actualFinish only among the five progress keys. An unfinished task with actualStart also has actualStop. Only suspended tasks have isSuspended set to true and may have plannedResume. GRS rejects inconsistent combinations.",
+   "description": "A task without actual dates has not started. A finished task has actualStart and actualFinish only among the five progress keys (actualStart, actualStop, isSuspended, plannedResume and actualFinish). An unfinished task with actualStart also has actualStop. Only suspended tasks have isSuspended set to true and may have plannedResume. GRS rejects inconsistent combinations.",
    "properties": {
     "uid": {
      "$ref": "#/$defs/Uid"
@@ -1204,7 +1204,7 @@
      "$ref": "#/$defs/DateTime"
     },
     "isSuspended": {
-     "description": "Only suspended tasks carry isSuspended. On MSPDI export, GRS omits the MSPDI Resume and ResumeValid elements.",
+     "description": "Only suspended tasks carry isSuspended. On MSPDI export, GRS omits the MSPDI Resume and ResumeValid elements. The MSPDI file does not say that the task is suspended, so GRS reads the task back as in progress.",
      "type": "boolean",
      "const": true
     },
@@ -1252,12 +1252,12 @@
      "type": "object",
      "properties": {
       "startSlopeElapsedMinutes": {
-       "description": "The Start Slope in elapsed minutes: GRS slants the start edge of the Plan Bar inward, from start toward finish, to mark a start that is not firm, without changing the schedule. 1 day is 1440 minutes: GRS counts every minute, nights, weekends and holidays included, and does not use project.minutesPerDay (for example, 2160 is 1 day and 12 hours). 1 day of the Actual Duration is one working day of project.minutesPerDay minutes, so 1 day of a slope is longer. startSlopeElapsedMinutes plus finishSlopeElapsedMinutes must not exceed the elapsed minutes from the planned start to the planned finish (start and finish, not actualStart and actualFinish): a task from 2026-12-07T08:00:00 to 2026-12-09T17:00:00 holds at most 3420 in the two keys together. GRS refuses a document or a command that exceeds the limit, so shorten the slopes when you shorten the task. GRS draws a slope only on a rectangle or a chevron. Omit the key when the start has no slope. 0 is not the same as an omitted key: on a chevron, 0 draws a flat start edge, and an omitted key keeps the usual notch; on a rectangle, both draw a vertical edge. Hiding the time of day on the screen does not change startSlopeElapsedMinutes.",
+       "description": "The Start Slope in elapsed minutes: GRS slants the start edge of the Plan Bar inward, from start toward finish, to mark a start that is not firm, without changing the schedule. Elapsed minutes count nights, weekends and holidays, so 1 day is 1440 minutes. startSlopeElapsedMinutes plus finishSlopeElapsedMinutes must not exceed the elapsed minutes from start to finish. GRS draws a slope only on a rectangle or a chevron. Omit the key when the start has no slope: on a chevron, 0 draws a flat start edge, and an omitted key keeps the usual notch.",
        "type": "integer",
        "minimum": 0
       },
       "finishSlopeElapsedMinutes": {
-       "description": "The Finish Slope in elapsed minutes: GRS slants the finish edge of the Plan Bar inward, from finish toward start, to mark a finish that is not firm, without changing the schedule. 1 day is 1440 minutes: GRS counts every minute, nights, weekends and holidays included, and does not use project.minutesPerDay (for example, 2160 is 1 day and 12 hours). 1 day of the Actual Duration is one working day of project.minutesPerDay minutes, so 1 day of a slope is longer. startSlopeElapsedMinutes plus finishSlopeElapsedMinutes must not exceed the elapsed minutes from the planned start to the planned finish (start and finish, not actualStart and actualFinish): a task from 2026-12-07T08:00:00 to 2026-12-09T17:00:00 holds at most 3420 in the two keys together. GRS refuses a document or a command that exceeds the limit, so shorten the slopes when you shorten the task. GRS draws a slope only on a rectangle or a chevron. Omit the key when the finish has no slope. 0 is not the same as an omitted key: on a chevron, 0 draws a flat finish edge, and an omitted key keeps the usual tip; on a rectangle, both draw a vertical edge. Hiding the time of day on the screen does not change finishSlopeElapsedMinutes.",
+       "description": "The Finish Slope in elapsed minutes: GRS slants the finish edge of the Plan Bar inward, from finish toward start, to mark a finish that is not firm, without changing the schedule. The rules of startSlopeElapsedMinutes also apply to finishSlopeElapsedMinutes. On a chevron, 0 draws a flat finish edge, and an omitted key keeps the usual tip.",
        "type": "integer",
        "minimum": 0
       },
@@ -1466,7 +1466,7 @@
   },
   "ImportOrigin": {
    "type": "object",
-   "description": "Which MSPDI file and task an imported task came from.",
+   "description": "Which merged file, GRS JSON or MSPDI, and which task in the file the task came from.",
    "properties": {
     "sourceProjectUid": {
      "type": "string",
@@ -1479,11 +1479,11 @@
      "maximum": 2147483647
     },
     "importSessionId": {
-     "description": "The id stands in for sourceProjectUid when the MSPDI file had no Project UID.",
+     "description": "The id of the last merge whose file contained the task. GRS makes one new importSessionId for each merge, so tasks from the same merge have the same importSessionId. GRS writes importSessionId but does not read importSessionId.",
      "$ref": "#/$defs/Uuid"
     },
     "documentMergeCountWhenLastIncluded": {
-     "description": "A copy of scheduleData.documentMergeCount at the last import whose file contained the task. A value below the current count means that the latest import left the task out.",
+     "description": "A copy of scheduleData.documentMergeCount at the last merge whose file contained the task. A value below the current count means that the file of the latest merge did not contain the task.",
      "type": "integer",
      "minimum": 1
     }
@@ -2117,7 +2117,7 @@
    ]
   },
   "Passthrough": {
-   "description": "GRS keeps eligible MSPDI child elements by name and restores only values that the export rules preserve. GRS omits keys starting with # from MSPDI. People and AI agents must preserve such keys and values. Under Project, Calendars, Tasks, Resources and Assignments hold only children outside the rows. GRS stores the rows as objects. GRS uses #ImportedOutlineNumber to detect changes of parent or level and rebuilds WBS and WBSLevel for affected tasks, descendants and duplicate codes.",
+   "description": "GRS keeps MSPDI child elements by name to write the elements back to MSPDI. When GRS reads an MSPDI file, GRS drops the elements that GRS never writes back, such as Work, Cost, StandardRate and the CalendarUID of a task. GRS omits keys starting with # from MSPDI. People and AI agents must preserve such keys and values. In project.grs.passthrough, the keys Calendars, Tasks, Resources and Assignments hold only the child elements other than Calendar, Task, Resource and Assignment. GRS keeps the Calendar, Task, Resource and Assignment elements in the lists of scheduleData. GRS uses #ImportedOutlineNumber to detect changes of parent or level and rebuilds WBS and WBSLevel for affected tasks, descendants and duplicate codes.",
    "type": "object",
    "minProperties": 1,
    "additionalProperties": {
@@ -2125,7 +2125,7 @@
    }
   },
   "MspdiElement": {
-   "description": "One whole MSPDI element that GRS does not hold as an entity, keyed by child element names.",
+   "description": "One MSPDI element that GRS does not hold as an entity, keyed by child element names. GRS drops the child elements that GRS never writes back to MSPDI, such as Work and Cost.",
    "type": "object",
    "minProperties": 1,
    "additionalProperties": {

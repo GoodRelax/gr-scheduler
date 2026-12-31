@@ -946,17 +946,17 @@
   {
    "from": "docs/spec/_source/erd.json",
    "to": "docs/spec UIDs",
-   "count": 91
+   "count": 90
   },
   {
    "from": "docs/spec/_source/erd.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 60
+   "count": 51
   },
   {
    "from": "docs/spec/_source/erd.json",
    "to": "docs/spec/05-07-design.md",
-   "count": 8
+   "count": 4
   },
   {
    "from": "docs/spec/_source/erd.json",
@@ -966,7 +966,7 @@
   {
    "from": "docs/spec/_source/erd.json",
    "to": "docs/spec/_source/settings.json",
-   "count": 9
+   "count": 8
   },
   {
    "from": "docs/spec/_source/fig-mcp-relay.json",
