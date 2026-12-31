@@ -2177,6 +2177,12 @@
       }
      },
      {
+      "type": "'zeroLengthTask'",
+      "meaning": {
+       "ja": "命令が、マイルストーンでない長さ 0 のタスクを新しく生む —— 予定の終わり（`finish`）が予定の始まり（`start`）と同じ瞬間になる（`FR-012` の 表 T-398 の `IMPS-2363`）"
+      }
+     },
+     {
       "type": "'actualFinishBeforeActualStart'",
       "meaning": {
        "ja": "タスクの実績終了日（完了時の `actualFinish`）か実績最終日（進行中と中断中の `actualStop`）が実績開始日（`actualStart`）より前にある（表 T-220 の `IV-21`、JDG-4473、CR-919）。"

@@ -837,11 +837,11 @@
   {
    "id": "RS-58",
    "scene": {
-    "ja": "**終了が開始より前である**"
+    "ja": "**タスクの予定の終了が開始より前である**"
    },
    "manner": "NT-1",
    "source": {
-    "ja": "Chapter 6.1 の 表 T-220 の `IV-10` ／ `FR-055` の 表 T-367 の `FX-1`"
+    "ja": "Chapter 6.1 の 表 T-220 の `IV-10`"
    },
    "display": "autoDismiss"
   },
@@ -853,6 +853,17 @@
    "manner": "NT-1",
    "source": {
     "ja": "`FR-012` の 表 T-398 の `IMPS-2363`"
+   },
+   "display": "autoDismiss"
+  },
+  {
+   "id": "RS-145",
+   "scene": {
+    "ja": "全体表示の期間の終わりの日が始まりの日より前である"
+   },
+   "manner": "NT-1",
+   "source": {
+    "ja": "`FR-055` の 表 T-367 の `FX-1`"
    },
    "display": "autoDismiss"
   },
