@@ -16,6 +16,7 @@ import { documentFromJson, jsonFromDocument } from '../../../src/adapter/documen
 import relayDescriptions from '../../../src/adapter/mcp-tool-translator/mcp-tool-descriptions.json'
 import { schemaNotes } from '../../../src/adapter/mcp-tool-translator/mcp-tool-translator'
 import type { Document } from '../../../src/entity/document-model/document/document'
+import { saveNameProblemOf } from '../../../src/framework/mcp-relay-server/mcp-relay-server'
 import startupTemplateManifest from '../../../src/framework/single-html-shell/startup-template-manifest.json'
 import { HEADLESS_TOOLS, main, type CliIo } from '../../../tools/grs-cli/grs-cli-core'
 import { CLI_TOOL_DESCRIPTIONS } from '../../../tools/grs-cli/cli-help-text'
@@ -1299,6 +1300,17 @@ describe('exports',
         expect(JSON.parse(cli.stdout.join('\n'))).toMatchObject({ isAccepted: true })
         expect(cli.writes).toEqual([fileName])
         expect(decodedScheduleOf(cli.files.get(fileName)).grsJsonVersion).toBe(VERSION)
+      },
+    )
+
+    it.each([
+      { platform: 'win32', fileName: '/reports/out.json' },
+      { platform: 'win32', fileName: '\\reports\\out.json' },
+      { platform: 'win32', fileName: '\\\\computer\\shared\\out.json' },
+    ] as const)('IMPS-2255: on $platform takes the full path $fileName',
+      /** @purity non-pure */
+      ({ platform, fileName }) => {
+        expect(saveNameProblemOf(fileName, '.json', { takesFullPath: true, platform })).toBeNull()
       },
     )
 

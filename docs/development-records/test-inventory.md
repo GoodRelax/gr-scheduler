@@ -16,9 +16,9 @@ what this reading does not see.
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 225 | 1491 | 2 | 0 | 0 | 0 |
-| `unit` | TS-6 | - | 342 | 5624 | 0 | 1 | 2 | 4 |
+| `unit` | TS-6 | - | 342 | 5625 | 0 | 1 | 2 | 4 |
 | `use-case` | TS-1 | VT-1 | 23 | 41 | 0 | 0 | 0 | 0 |
-| **all** | | | 1268 | 15846 | 11 | 1 | 14 | 10 |
+| **all** | | | 1268 | 15847 | 11 | 1 | 14 | 10 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -286,7 +286,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/go-3-the-released-day-is-the-actual-finish-date.test.ts` | blankTaskStyle (pure), dateAtX (pure), dayOf (pure), frameLoop (non-pure), isWorkingDay (pure), textOfDay (pure), workingCalendarOf (pure) | - | FR-011, FR-054, FR-103, T-019, T-245 |
 | `tests/unit/grs-cli/cli-review.test.ts` | - | - | - |
 | `tests/unit/grs-cli/file-publication.test.ts` | - | - | - |
-| `tests/unit/grs-cli/grs-cli-core.test.ts` | documentFromJson (pure), jsonFromDocument (pure), schemaNotes (pure), searchPageOf (pure), stampOf (pure) | yes | FR-012, FR-101 |
+| `tests/unit/grs-cli/grs-cli-core.test.ts` | documentFromJson (pure), jsonFromDocument (pure), saveNameProblemOf (pure), schemaNotes (pure), searchPageOf (pure), stampOf (pure) | yes | FR-012, FR-101 |
 | `tests/unit/grs-cli/grs-cli-rows-checks-and-differences.test.ts` | stampOf (pure) | yes | FR-388, FR-389, FR-390, T-019 |
 | `tests/unit/grs-json-converter/alpha-to-beta.test.ts` | dateTextOf (pure), documentFromJson (pure), finishSideDayOf (pure) | yes | T-220 |
 | `tests/unit/grs-json-converter/grs-json-convert.test.ts` | - | - | T-220 |
@@ -1536,7 +1536,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/go-3-the-released-day-is-the-actual-finish-date.test.ts` | 8 | FR-011, FR-054, FR-103 | - | T-019, T-245 | GA-4, GO-2, GO-3, RV-1, RV-6, WT-2, WT-4 | - | - | - | - |
 | `tests/unit/grs-cli/cli-review.test.ts` | 5 | - | - | - | - | - | - | - | - |
 | `tests/unit/grs-cli/file-publication.test.ts` | 1 | - | - | - | - | - | - | - | - |
-| `tests/unit/grs-cli/grs-cli-core.test.ts` | 95 | FR-012, FR-101 | - | - | AM-3, AM-19, AM-28, AM-32, RS-52 | - | - | - | - |
+| `tests/unit/grs-cli/grs-cli-core.test.ts` | 96 | FR-012, FR-101 | - | - | AM-3, AM-19, AM-28, AM-32, RS-52 | - | - | - | - |
 | `tests/unit/grs-cli/grs-cli-rows-checks-and-differences.test.ts` | 25 | FR-388, FR-389, FR-390 | - | T-019 | AT-244, CM-105, PA-2 | - | - | - | - |
 | `tests/unit/grs-json-converter/alpha-to-beta.test.ts` | 75 | - | - | T-220 | IV-1, IV-2, IV-4, IV-5, IV-6, IV-7, IV-9, IV-10, IV-12, IV-14, IV-15, IV-18, IV-19, IV-20, IV-21, IV-25, RS-91, S-483, WT-2, WT-4, WT-5 | - | - | - | - |
 | `tests/unit/grs-json-converter/grs-json-convert.test.ts` | 41 | - | - | T-220 | IV-4, IV-17 | - | - | - | - |

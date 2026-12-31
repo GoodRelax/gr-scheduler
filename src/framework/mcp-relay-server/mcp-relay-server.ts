@@ -493,7 +493,7 @@ const FORBIDDEN_CHARACTERS = /[<>:"|?*\u0000-\u001f]/
 // Why: control characters over U+007E, and the characters that turn the order of the letters, so the person would read another name.
 const HIDDEN_CHARACTERS = /[\u007f-\u009f\u061c\u200e\u200f\u2028-\u202e\u2066-\u2069]/
 // Why: Windows reads a slash as a backslash, so any two leading separators start a network path.
-const FULL_PATH_START = /^(?:[a-z]:[\\/]|[\\/]{2}|\/)/i
+const FULL_PATH_START = /^(?:[a-z]:[\\/]|[\\/]{1,2})/i
 const NETWORK_START_LENGTH = 2
 // Why: a network path names a computer, a shared folder and a file.
 const FEWEST_NETWORK_PARTS = 3
