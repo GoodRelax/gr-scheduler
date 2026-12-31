@@ -534,8 +534,6 @@ function releasedText(context: InputContext, release: PointerInput, side: Releas
 const NOON_MINUTES = MINUTES_PER_CALENDAR_DAY / 2
 
 // Spec: GO-2, IMPS-2361
-// Why: the half of the day column decides, whether the time of day is shown or not (MS Project); the exact middle is the first half.
-// Why: a non-working column has no half; a release anywhere in it is the end of that day, as before.
 /** @purity pure */
 function releasedPlanFinishText(context: InputContext, release: PointerInput): string | null {
   if (snapMinutesOfView(context) !== MINUTES_PER_CALENDAR_DAY) return releasedText(context, release, 'finish', false)
@@ -547,7 +545,6 @@ function releasedPlanFinishText(context: InputContext, release: PointerInput): s
 }
 
 // Spec: IMPS-2362, T-378
-// Why: a pull makes no plan of length 0; the released end stands one unit off the other end.
 /** @purity pure */
 function heldApartText(context: InputContext, released: string, other: string, isStartHeld: boolean): string {
   const within = workingCalendarOf(scheduleDataOf(context))
@@ -586,7 +583,6 @@ function planMoveWrite(context: InputContext, task: Task, drag: DragSpan): Docum
 }
 
 // Spec: PE-6, GO-11, IMPS-1601, WT-5
-// Why: a milestone lands on a day as a typed one does, so its shown day moves and takes the default finish time.
 /** @purity pure */
 function milestoneMoveWrite(context: InputContext, task: Task, dayCount: number): DocumentCommand | null {
   const day = shownDayOf(task.start)
@@ -626,7 +622,6 @@ function bodyDayCount(context: InputContext, press: PointerPress, release: Point
 }
 
 // Spec: IMPS-1601, IMPS-1603
-// Why: wherever in a day column it is let go, the count is to that day, with the time of day shown too.
 /** @purity pure */
 function milestoneDayCount(context: InputContext, release: PointerInput, milestone: Task): number | null {
   const released = dayAtX(context.layout, release.x)

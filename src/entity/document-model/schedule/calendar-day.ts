@@ -150,8 +150,6 @@ export function dayOfInstant(instant: number): CalendarDay {
   return dayFromSerial(Math.floor(instant / MINUTES_PER_CALENDAR_DAY))
 }
 
-// Why: a finish-side text without a time is read at the default finish time (IMPS-767), so its last day needs the document's.
-// A Project and a WorkingCalendar both hold it; an absent time is S-483, which is not 00:00:00.
 export interface DefaultFinishHolder {
   readonly defaultFinishTime?: string | null | undefined
 }
@@ -162,7 +160,7 @@ function isMidnightFinishHeld(held: DefaultFinishHolder): boolean {
 }
 
 // Spec: IMPS-766, IMPS-767
-// Why: the last day a finish covers, never the day shown (shownDayOf): an end at 00:00 closes the day before.
+// Why: an end at 00:00 closes the day before; the day shown is shownDayOf.
 /** @purity pure */
 export function finishSideDayOf(text: StoredText, held: DefaultFinishHolder): CalendarDay | null {
   const read = dayWithTimeOf(dayOf(text), text)
@@ -172,7 +170,6 @@ export function finishSideDayOf(text: StoredText, held: DefaultFinishHolder): Ca
 }
 
 // Spec: IMPS-766
-// Why: the one rule of the day a date-time is shown as, on either side, as MS Project shows it: the day its text names.
 /** @purity pure */
 export function shownDayOf(text: StoredText): CalendarDay | null {
   return dayOf(text)
@@ -200,7 +197,6 @@ export function startColumnDayOf(task: { readonly milestone?: boolean }, text: S
 const NO_DEFAULT_FINISH: DefaultFinishHolder = {}
 
 // Spec: IMPS-766, IMPS-767
-// Why: the covered-day reader of one document; without the document, a date without a time covers its own day (S-483).
 /** @purity pure */
 export function coveredDayReaderOf(held: DefaultFinishHolder = NO_DEFAULT_FINISH): (text: StoredText, side: DateTimeSide) => CalendarDay | null {
   return (text, side) => dayOnSideOf(text, side, held)

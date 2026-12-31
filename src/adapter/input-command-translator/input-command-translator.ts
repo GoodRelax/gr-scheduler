@@ -231,7 +231,6 @@ export interface InputContext {
   readonly isSurfaceStanding: boolean
   readonly dualCursorFollowing: DualCursorSide | null
   readonly today: string
-  // Why: the wall clock of the reader's machine to the minute, for a status date set at a unit finer than a day (IMPS-515).
   readonly localNow: string
   readonly newTaskGroupId: string
   readonly newCommentBoxId: string
@@ -788,7 +787,6 @@ function shownPlanDaysOf(task: Task): { readonly start: CalendarDay; readonly fi
 }
 
 // Spec: FR-034, SL-7b, IMPS-310, IMPS-766, IMPS-2364, WT-5
-// Why: both ends move by one count of days and keep their times, so a length, a zero one too, is kept (IMPS-310, IMPS-2364).
 /** @purity pure */
 export function alignWrites(context: InputContext, isAlignedByStart: boolean): readonly DocumentCommand[] {
   const chosen = context.selection.items.filter((one) => one.kind === 'task')

@@ -508,8 +508,6 @@ function climbOf(own: TaskGroup, reading: EndReading): Climb | null {
   return null
 }
 
-// Spec: EL-2, EL-20, IMPS-2360
-// Why: an end that is not drawn stands where its bar's ends or its diamond would with the time of day hidden.
 /** @purity pure */
 function planEndsOf(task: Task, inputs: GeometryInputs): { readonly startInstant: number; readonly finishInstant: number } | null {
   /** @purity pure */
@@ -657,7 +655,6 @@ function baselineOutlinesOf(schedule: ScheduleData, inputs: GeometryInputs): Bas
 }
 
 // Spec: IMPS-521, IMPS-522
-// Why: hidden, 00:00 is the left line of its day and any later time the right line, whatever the default times are.
 /** @purity pure */
 export function statusLineInstantOf(instant: number, isTimeOfDayVisible: boolean): number {
   return isTimeOfDayVisible ? instant : Math.ceil(instant / MINUTES_PER_CALENDAR_DAY) * MINUTES_PER_CALENDAR_DAY

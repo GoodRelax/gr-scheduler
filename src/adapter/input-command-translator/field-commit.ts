@@ -173,7 +173,6 @@ function typedLengthOf(text: string, minutesPerDay: number): TypedLength | null 
 type SideText = (day: CalendarDay) => string
 
 // Spec: IMPS-909, WT-1, WT-2, WT-3, WT-4, WT-5
-// Why: a typed day takes the default time of its side and stays that day; the end of a day is textOfFinishSide's.
 /** @purity pure */
 function sideTextOf(project: Project, task: Task, column: string): SideText {
   return sideOfTaskColumn(task, column) === 'start'

@@ -22,7 +22,6 @@ export interface WorkingCalendar {
   readonly weekDays: readonly WeekDay[]
   readonly exceptions: readonly Exception[]
   readonly weekStartDay?: number | null
-  // Why: a date without a time on the finish side is read at the document's default finish time (IMPS-767).
   readonly defaultStartTime?: string | null
   readonly defaultFinishTime?: string | null
 }
@@ -393,7 +392,6 @@ function serialAtRank(index: CalendarIndex, walk: RankWalk, rank: number): numbe
 }
 
 // Spec: FR-159, WH-1, IMPS-766
-// Why: the window shows this day, so a milestone at 00:00 counts from the day it is shown as, not the day before.
 /** @purity pure */
 export function earliestPlanStartDayOf(tasks: readonly Pick<Task, 'start' | 'milestone'>[]): CalendarDay | null {
   let earliest: CalendarDay | null = null
@@ -459,7 +457,6 @@ function dayWithoutTimeOf(text: StoredText): CalendarDay | null {
 }
 
 // Spec: IMPS-767, IMPS-909, WT-1, WT-2
-// Why: a start is the first working minute of its day; a finish is what the author gets by typing that day.
 /** @purity pure */
 function instantOfDayOnSide(index: TimeIndex, day: CalendarDay, side: DateTimeSide): number {
   const midnight = daySerialOf(day) * MINUTES_PER_CALENDAR_DAY
@@ -976,21 +973,18 @@ export function defaultFinishTimeOf(project: Project): string {
 }
 
 // Spec: IMPS-908, IMPS-945, IMPS-946, WT-5
-// Why: a milestone's day is written as a typed one (WT-5), so its start and its finish are written by one function.
 /** @purity pure */
 export function textOfStartSide(day: CalendarDay, project: Project, milestone: boolean): string {
   return milestone ? textOfTypedFinishSide(day, project) : textOfDayAt(day, defaultStartTimeOf(project))
 }
 
 // Spec: IMPS-909, WT-2, WT-4, WT-5, IMPS-1601
-// Why: a day the author typed, or a milestone's day, never the end of that day: 00:00:00 stays on the day (MS Project).
 /** @purity pure */
 export function textOfTypedFinishSide(day: CalendarDay, project: Project): string {
   return textOfDayAt(day, defaultFinishTimeOf(project))
 }
 
 // Spec: IMPS-908, IMPS-945, IMPS-909, IMPS-520, IMPS-1601, IMPS-2361, EX-7
-// Why: the end of day D, only where a requirement names it; a typed day is textOfTypedFinishSide.
 /** @purity pure */
 export function textOfFinishSide(day: CalendarDay, project: Project): string {
   const time = defaultFinishTimeOf(project)
@@ -1003,7 +997,6 @@ export interface DefaultMinutes {
   readonly finish: number
 }
 
-// Spec: IMPS-909, S-482, S-483
 /** @purity pure */
 export function defaultMinutesOf(within: Pick<WorkingCalendar, 'defaultStartTime' | 'defaultFinishTime'>): DefaultMinutes {
   return {
@@ -1013,8 +1006,6 @@ export function defaultMinutesOf(within: Pick<WorkingCalendar, 'defaultStartTime
 }
 
 // Spec: IMPS-2360, IMPS-396, RV-1, RV-6, DA-4
-// Why: with the time of day hidden a mark stands on its day column's left line up to the default start and on the right line
-// from the default finish; between, time / 24 hours of the column is the instant itself. A finish of 00:00 is 24:00 here.
 /** @purity pure */
 export function markInstantOf(instant: number, defaults: DefaultMinutes): number {
   const midnight = Math.floor(instant / MINUTES_PER_CALENDAR_DAY) * MINUTES_PER_CALENDAR_DAY
@@ -1025,7 +1016,6 @@ export function markInstantOf(instant: number, defaults: DefaultMinutes): number
 }
 
 // Spec: RV-1, RV-6, BL-2, DA-4, FR-054, FR-158, IMPS-396, IMPS-397, IMPS-721, IMPS-767, IMPS-2360, WT-5
-// Why: a start without a time has no time to place by, so it stands on its day's left line, whatever the working hours.
 /** @purity pure */
 export function edgeInstantOf(text: StoredText, reading: DateTimeSide, onSide: ReadInstantOnSide,
                               isTimeOfDayVisible: boolean, defaults: DefaultMinutes): number | null {
