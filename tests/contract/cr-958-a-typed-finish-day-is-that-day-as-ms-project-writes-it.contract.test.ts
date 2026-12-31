@@ -638,7 +638,11 @@ describe('a task that is not a milestone has a length (IMPS-2363, IMPS-2362, IMP
 // Why: a calendar whose Saturday and Sunday do not work.
 const FIVE_DAYS = AROUND_THE_CLOCK.map((day) => (day.dayType === 1 || day.dayType === 7 ? { dayType: day.dayType, dayWorking: false } : day))
 
-const MONDAY = '2027-01-11T00:00:00'
+const FRIDAY = `${TYPED}T00:00:00`
+const SATURDAY = `${DAY_AFTER}T00:00:00`
+const linkTo = (predecessorUid: number, type: number) => [{ predecessorUid, type, linkLag: 0, lagFormat: 7 }]
+/** @purity pure */
+const reasonsIn = (document: Document) => diagnoseDelay(document, workingCalendarOf(document.scheduleData)).findings.map((finding) => finding.findingReason)
 
 describe('a task moved to the day of another, and the whole schedule moved (IMPS-310, WH-1, WH-6, WH-11)', () => {
   /** @purity non-pure */
@@ -699,39 +703,55 @@ describe('a task moved to the day of another, and the whole schedule moved (IMPS
   })
 
   // Spec: SCN-630, WH-6
-  it('SCN-630: a milestone at the instant the first task finishes stands on Monday, not on Saturday, after one working day from Friday', () => {
-    const document = documentOf(MIDNIGHT, [taskRow(DESIGN, { start: '2027-01-07T00:00:00', finish: `${TYPED}T00:00:00` }), milestoneAt(`${TYPED}T00:00:00`)], { weekDays: FIVE_DAYS })
+  it('SCN-630: a milestone at the instant the first task finishes stays at that instant after one working day from Friday', () => {
+    const document = documentOf(MIDNIGHT, [taskRow(DESIGN, { start: '2027-01-07T00:00:00', finish: FRIDAY }), milestoneAt(FRIDAY)], { weekDays: FIVE_DAYS })
     const after = applied(document, [{ type: 'shiftScheduleToStartDay', newStartDay: TYPED }])
-    expect([planIn(after, DESIGN), planIn(after, MILESTONE)]).toEqual([[`${TYPED}T00:00:00`, `${DAY_AFTER}T00:00:00`], [MONDAY, MONDAY]])
+    expect([planIn(after, DESIGN), planIn(after, MILESTONE)]).toEqual([[FRIDAY, SATURDAY], [SATURDAY, SATURDAY]])
   })
 
   // Spec: SCN-631, WH-6, IMPS-2364
-  it('SCN-631: a task of no length and the milestone after it land on Monday together, and the deadline goes with them', () => {
-    const at = `${TYPED}T00:00:00`
+  it('SCN-631: a task of no length and the milestone after it keep one instant, and the deadline goes with them', () => {
     const NO_LENGTH = 9
-    const document = documentOf(MIDNIGHT, [taskRow(DESIGN, { start: '2027-01-07T00:00:00', finish: at }), taskRow(NO_LENGTH, { start: at, finish: at, deadline: at }),
-      { ...milestoneAt(at), predecessorLinks: [{ predecessorUid: NO_LENGTH, type: 1, linkLag: 0, lagFormat: 7 }] }], { weekDays: FIVE_DAYS })
+    const document = documentOf(MIDNIGHT, [taskRow(DESIGN, { start: '2027-01-07T00:00:00', finish: FRIDAY }), taskRow(NO_LENGTH, { start: FRIDAY, finish: FRIDAY, deadline: FRIDAY }),
+      { ...milestoneAt(FRIDAY), predecessorLinks: linkTo(NO_LENGTH, 1) }], { weekDays: FIVE_DAYS })
     const after = applied(document, [{ type: 'shiftScheduleToStartDay', newStartDay: TYPED }])
-    expect([planIn(after, NO_LENGTH), planIn(after, MILESTONE), taskIn(after, NO_LENGTH).deadline]).toEqual([[MONDAY, MONDAY], [MONDAY, MONDAY], MONDAY])
+    expect([planIn(after, NO_LENGTH), planIn(after, MILESTONE), taskIn(after, NO_LENGTH).deadline]).toEqual([[SATURDAY, SATURDAY], [SATURDAY, SATURDAY], SATURDAY])
   })
 
   // Spec: SCN-632, WH-6, DL-1, VS-5
   it('SCN-632: the shift makes no new delay and no actual after the status date', () => {
-    const at = `${TYPED}T00:00:00`
-    const saturday = `${DAY_AFTER}T00:00:00`
     const document = documentOf(MIDNIGHT, [
-      taskRow(DESIGN, { start: '2027-01-07T00:00:00', finish: at, actualStart: '2027-01-07T00:00:00', actualStop: at }),
-      { ...milestoneAt(at), actualStart: at, actualFinish: at },
-    ], { weekDays: FIVE_DAYS, project: { statusDate: at } })
+      taskRow(DESIGN, { start: '2027-01-07T00:00:00', finish: FRIDAY, actualStart: '2027-01-07T00:00:00', actualStop: FRIDAY }),
+      { ...milestoneAt(FRIDAY), actualStart: FRIDAY, actualFinish: FRIDAY },
+    ], { weekDays: FIVE_DAYS, project: { statusDate: FRIDAY } })
     const after = applied(document, [{ type: 'shiftScheduleToStartDay', newStartDay: TYPED }])
     const milestone = taskIn(after, MILESTONE)
-    expect([taskIn(after, DESIGN).finish, after.scheduleData.project?.statusDate]).toEqual([saturday, saturday])
-    expect([planIn(after, MILESTONE), milestone.actualStart, milestone.actualFinish]).toEqual([[MONDAY, MONDAY], saturday, saturday])
+    expect([taskIn(after, DESIGN).finish, after.scheduleData.project?.statusDate]).toEqual([SATURDAY, SATURDAY])
+    expect([planIn(after, MILESTONE), milestone.actualStart, milestone.actualFinish]).toEqual([[SATURDAY, SATURDAY], SATURDAY, SATURDAY])
     for (const one of [document, after]) {
       const dayAt = coveredDayReaderOf(one.scheduleData.project)
       expect(isDelayed(taskIn(one, DESIGN), dayAt(one.scheduleData.project?.statusDate, 'finish'), dayAt)).toBe(false)
-      expect(diagnoseDelay(one, workingCalendarOf(one.scheduleData)).findings.map((finding) => finding.findingReason)).not.toContain('actualDateAfterStatusDate')
+      expect(reasonsIn(one)).not.toContain('actualDateAfterStatusDate')
     }
+  })
+
+  // Spec: WH-6, VC-11
+  it('a parent and the milestone that ends it do not part: the shift raises no finding of a plan unlike the children', () => {
+    const PARENT = 9
+    const document = documentOf(MIDNIGHT, [taskRow(PARENT, { start: '2027-01-07T00:00:00', finish: FRIDAY }), taskRow(DESIGN, { start: '2027-01-07T00:00:00', finish: FRIDAY, parentTaskUid: PARENT }),
+      { ...milestoneAt(FRIDAY), parentTaskUid: PARENT }], { weekDays: FIVE_DAYS, project: { statusDate: '2027-01-05T00:00:00' } })
+    const after = applied(document, [{ type: 'shiftScheduleToStartDay', newStartDay: TYPED }])
+    expect([taskIn(after, PARENT).finish, taskIn(after, MILESTONE).finish]).toEqual([SATURDAY, SATURDAY])
+    for (const one of [document, after]) expect(reasonsIn(one)).not.toContain('parentPlanDatesDifferFromChildren')
+  })
+
+  // Spec: WH-6, VC-15
+  it('a milestone that binds the finish of a task (FF) keeps the link satisfied', () => {
+    const document = documentOf(MIDNIGHT, [milestoneAt(FRIDAY), taskRow(DESIGN, { start: '2027-01-07T00:00:00', finish: FRIDAY, predecessorLinks: linkTo(MILESTONE, 0) })],
+      { weekDays: FIVE_DAYS, project: { statusDate: '2027-01-05T00:00:00' } })
+    const after = applied(document, [{ type: 'shiftScheduleToStartDay', newStartDay: TYPED }])
+    expect([taskIn(after, MILESTONE).finish, taskIn(after, DESIGN).finish]).toEqual([SATURDAY, SATURDAY])
+    for (const one of [document, after]) expect(reasonsIn(one)).not.toContain('planDatesViolateDependency')
   })
 
   // Spec: WH-6, WH-11
