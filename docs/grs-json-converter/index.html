@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-h3DF4bMdubEIwXxQHuLebb46MPbZ2j98xddZKceIVs8='; script-src 'sha256-5sUAgGzCHbkf/96ol/nTHWb0nDciCnf5lj/PhMy/ME8='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-h3DF4bMdubEIwXxQHuLebb46MPbZ2j98xddZKceIVs8='; script-src 'sha256-xHdLBJsiZACBk89vJrTS7f+NTNViOow1RqRLSpYReD4='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>GRS JSON Version Converter</title>
 <style>
@@ -816,6 +816,13 @@ const OMITTED_ELEMENTS = [
     "rowScope": "heldRow"
   }
 ]
+const OMITTED_ROWS = [
+  {
+    "entity": "Assignment",
+    "elementPath": "ResourceUID",
+    "value": -65535
+  }
+]
 const RETIRED_NOTE_KEYS = [
   {
     "entity": "Task",
@@ -823,12 +830,13 @@ const RETIRED_NOTE_KEYS = [
   }
 ]
 
-return { OMITTED_ELEMENTS: OMITTED_ELEMENTS, RETIRED_NOTE_KEYS: RETIRED_NOTE_KEYS };
+return { OMITTED_ELEMENTS: OMITTED_ELEMENTS, OMITTED_ROWS: OMITTED_ROWS, RETIRED_NOTE_KEYS: RETIRED_NOTE_KEYS };
 })();
 var module_mspdi_omissions = (function () {
 "use strict";
 // File: MSPDI omissions: Applies the shared omission rules to legacy GRS JSON.
 var OMITTED_ELEMENTS = module_mspdi_read_omissions.OMITTED_ELEMENTS;
+var OMITTED_ROWS = module_mspdi_read_omissions.OMITTED_ROWS;
 var RETIRED_NOTE_KEYS = module_mspdi_read_omissions.RETIRED_NOTE_KEYS;
 
 /** @typedef {Record<string, unknown>} Fields */
@@ -912,6 +920,14 @@ function integerOf(value) {
   if (typeof value !== 'string' || !/^[+-]?\d+$/.test(value.trim())) return undefined
   const integer = Number(value)
   return Number.isSafeInteger(integer) ? integer : undefined
+}
+
+// Spec: IMPS-878, EX-41
+/** @param {string} entity @param {unknown} mspdiElement */
+/** @purity pure */
+function isOmittedMspdiRow(entity, mspdiElement) {
+  return isFields(mspdiElement) && OMITTED_ROWS.some((row) =>
+    row.entity === entity && integerOf(mspdiElement[row.elementPath]) === row.value)
 }
 
 /** @param {unknown} value */
@@ -1051,6 +1067,10 @@ function scheduleWithMspdiOmissions(schedule) {
           retainedRows.push(row)
           continue
         }
+        if (isCarriedList && isOmittedMspdiRow(entity, row.mspdiElement)) {
+          count += 1
+          continue
+        }
         const passthrough = isCarriedList ? row.mspdiElement : isFields(row.grs) ? row.grs.passthrough : undefined
         const isHeldRow = !isCarriedList && (entity !== 'Assignment' || heldAssignments.has(row))
         const retained = passthroughWithOmissions(passthrough, entity, isHeldRow, costFieldIds)
@@ -1073,14 +1093,16 @@ function scheduleWithMspdiOmissions(schedule) {
         }
         retainedRows.push(rowWithPassthrough(row, keptPassthrough))
       }
-      kept[listKey] = retainedRows
+      // Why: GRS JSON holds no empty list.
+      if (retainedRows.length === 0 && rows.length > 0) delete kept[listKey]
+      else kept[listKey] = retainedRows
     }
     if (count > 0) notes.push(passthroughOmissionNoteOf(entity, count))
   }
   return { schedule: kept, notes, retiredTaskNoteOmissions }
 }
 
-return { OMITTED_TASK_COLUMNS: OMITTED_TASK_COLUMNS, isWholeMspdiElementOmitted: isWholeMspdiElementOmitted, isWholeTaskPassthroughKeyOmitted: isWholeTaskPassthroughKeyOmitted, fieldOmissionOf: fieldOmissionOf, taskOmissionNoteOf: taskOmissionNoteOf, scheduleWithMspdiOmissions: scheduleWithMspdiOmissions };
+return { OMITTED_TASK_COLUMNS: OMITTED_TASK_COLUMNS, isWholeMspdiElementOmitted: isWholeMspdiElementOmitted, isWholeTaskPassthroughKeyOmitted: isWholeTaskPassthroughKeyOmitted, fieldOmissionOf: fieldOmissionOf, taskOmissionNoteOf: taskOmissionNoteOf, isOmittedMspdiRow: isOmittedMspdiRow, scheduleWithMspdiOmissions: scheduleWithMspdiOmissions };
 })();
 var module_schedule_import_omission = (function () {
 "use strict";
@@ -1115,6 +1137,7 @@ var module_alpha_to_beta = (function () {
 // Pure: no DOM, no I/O, no clock, no randomness. The same input gives the same output.
 var OMITTED_TASK_COLUMNS = module_mspdi_omissions.OMITTED_TASK_COLUMNS;
 var fieldOmissionOf = module_mspdi_omissions.fieldOmissionOf;
+var isOmittedMspdiRow = module_mspdi_omissions.isOmittedMspdiRow;
 var isWholeMspdiElementOmitted = module_mspdi_omissions.isWholeMspdiElementOmitted;
 var isWholeTaskPassthroughKeyOmitted = module_mspdi_omissions.isWholeTaskPassthroughKeyOmitted;
 var scheduleWithMspdiOmissions = module_mspdi_omissions.scheduleWithMspdiOmissions;
@@ -2533,8 +2556,11 @@ function convertScheduleData(schedule, groups, sessionIdOf, notes) {
       assignments.push(assignment)
       writtenAssignments.push({ uid: row.uid })
     } else {
-      notes.add('An assignment whose uid, taskUid or resourceUid is outside 1..2147483647 (MSPDI -65535 = no resource) is kept whole in passthroughAssignments', row.uid)
-      writtenAssignments.push({ element: mspdiElementOf([['UID', row.uid], ['TaskUID', row.taskUid], ['ResourceUID', row.resourceUid]], row) })
+      const element = mspdiElementOf([['UID', row.uid], ['TaskUID', row.taskUid], ['ResourceUID', row.resourceUid]], row)
+      if (!isOmittedMspdiRow('Assignment', element)) {
+        notes.add('An assignment whose uid, taskUid or resourceUid is outside 1..2147483647 is kept whole in passthroughAssignments', row.uid)
+      }
+      writtenAssignments.push({ element })
     }
   }
   put(out, 'assignments', assignments)

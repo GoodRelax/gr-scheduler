@@ -1712,6 +1712,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `costDefinitionsFromRoot` | file only | function | `src/adapter/document-codec/read-omissions.ts#costDefinitionsFromRoot` | -- | function costDefinitionsFromRoot(root: XmlElement): readonly XmlElement[] |
 | `costFieldsOf` | file only | function | `src/adapter/document-codec/read-omissions.ts#costFieldsOf` | -- | function costFieldsOf(definitions: readonly XmlElement[]): CostFieldTests |
 | `CostFieldTests` | file only | interface | `src/adapter/document-codec/read-omissions.ts#CostFieldTests` | -- | interface CostFieldTests |
+| `isOmittedRow` | file only | function | `src/adapter/document-codec/read-omissions.ts#isOmittedRow` | -- | function isOmittedRow(entity: string, integerOf: (elementName: string) => number \| null): boolean |
 | `withoutCostFieldValues` | file only | function | `src/adapter/document-codec/read-omissions.ts#withoutCostFieldValues` | -- | function withoutCostFieldValues(elements: readonly XmlElement[]): readonly XmlElement[] |
 | `withoutOmittedElements` | file only | function | `src/adapter/document-codec/read-omissions.ts#withoutOmittedElements` | -- | function withoutOmittedElements( element: XmlElement, isHeldRow: boolean, costFields: CostFieldTests, ): XmlElement |
 
@@ -3730,4 +3731,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1577 name(s) leave through a public entry (1022 of them published by table T-064), 1828 more are exported by a file and not by its entry.
+Totals: 1577 name(s) leave through a public entry (1022 of them published by table T-064), 1829 more are exported by a file and not by its entry.

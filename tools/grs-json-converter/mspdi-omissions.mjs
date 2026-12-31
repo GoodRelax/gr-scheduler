@@ -1,5 +1,5 @@
 // File: MSPDI omissions: Applies the shared omission rules to legacy GRS JSON.
-import { OMITTED_ELEMENTS, RETIRED_NOTE_KEYS } from './mspdi-read-omissions.mjs'
+import { OMITTED_ELEMENTS, OMITTED_ROWS, RETIRED_NOTE_KEYS } from './mspdi-read-omissions.mjs'
 
 /** @typedef {Record<string, unknown>} Fields */
 
@@ -82,6 +82,14 @@ function integerOf(value) {
   if (typeof value !== 'string' || !/^[+-]?\d+$/.test(value.trim())) return undefined
   const integer = Number(value)
   return Number.isSafeInteger(integer) ? integer : undefined
+}
+
+// Spec: IMPS-878, EX-41
+/** @param {string} entity @param {unknown} mspdiElement */
+/** @purity pure */
+export function isOmittedMspdiRow(entity, mspdiElement) {
+  return isFields(mspdiElement) && OMITTED_ROWS.some((row) =>
+    row.entity === entity && integerOf(mspdiElement[row.elementPath]) === row.value)
 }
 
 /** @param {unknown} value */
@@ -221,6 +229,10 @@ export function scheduleWithMspdiOmissions(schedule) {
           retainedRows.push(row)
           continue
         }
+        if (isCarriedList && isOmittedMspdiRow(entity, row.mspdiElement)) {
+          count += 1
+          continue
+        }
         const passthrough = isCarriedList ? row.mspdiElement : isFields(row.grs) ? row.grs.passthrough : undefined
         const isHeldRow = !isCarriedList && (entity !== 'Assignment' || heldAssignments.has(row))
         const retained = passthroughWithOmissions(passthrough, entity, isHeldRow, costFieldIds)
@@ -243,7 +255,9 @@ export function scheduleWithMspdiOmissions(schedule) {
         }
         retainedRows.push(rowWithPassthrough(row, keptPassthrough))
       }
-      kept[listKey] = retainedRows
+      // Why: GRS JSON holds no empty list.
+      if (retainedRows.length === 0 && rows.length > 0) delete kept[listKey]
+      else kept[listKey] = retainedRows
     }
     if (count > 0) notes.push(passthroughOmissionNoteOf(entity, count))
   }

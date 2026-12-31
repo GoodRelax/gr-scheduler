@@ -78,8 +78,8 @@ const assignmentXml = (uid: number, taskUid: number, resourceUid: number): strin
 // Why: a null row is the element GRS makes no row of and carries in its place (DF-3); E is the null task.
 const CARRIED_TASK_XML = '<Task><UID>9</UID><IsNull>1</IsNull></Task>'
 const CARRIED_RESOURCE_XML = '<Resource><UID>8</UID><IsNull>1</IsNull></Resource>'
-// Why: F, an assignment to no resource (-65535), is carried whole (MR-4).
-const CARRIED_ASSIGNMENT_XML = assignmentXml(6, DETAILED_DESIGN_UID, -65535)
+// Why: F, an assignment whose ResourceUID no resource can hold, is carried whole (MR-4) and written back; EX-41 leaves -65535 out.
+const CARRIED_ASSIGNMENT_XML = assignmentXml(6, DETAILED_DESIGN_UID, -1)
 
 const ASSIGNMENTS_XML =
   assignmentXml(A1_UID, REQUIREMENTS_UID, PERSON_UID) +
