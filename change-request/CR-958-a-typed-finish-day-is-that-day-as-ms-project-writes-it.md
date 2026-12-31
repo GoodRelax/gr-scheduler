@@ -1,6 +1,6 @@
 # CR-958 —— 日付だけの終わりの日を MS Project と同じくその日の 0:00 にし、描く位置と長さ 0 の扱いを MS Project に合わせる
 
-> 状態　設計者は仕様と場面を直し、レビューの指摘に 3 回答えた（8 節）。持ち主の答えを待つ文が 1 つある（7 節の待ち 3、GQA BGQA152）。コードと試験は別の PR が直す。
+> 状態　設計者は仕様と場面を直し、レビューの指摘に 3 回答えた（8 節）。持ち主の答えを待つ文は無い（7 節）。コードと試験は別の PR が直す。
 >
 > 根拠　持ち主の答え（2026-12-31、GQA BGQA124 の問 11 と BGQA148 の問 1〜7。`docs/development-records/owner-qa/goodrelax-qa-b148-finish-day-follow-up.md`）。BGQA124 の問 11: 「a   MSPDIに合わせる。」。BGQA148 の問 5: 「a MSPには半分あっているし、直感的」。問 6: 「a MSPに合わせる」。問 7: 「…だったらエラーで弾け。 エラーメッセージは長さ0のタスクは設定できません。 だな。…」。
 >
@@ -27,12 +27,13 @@
 
 | 裁定した人 | 物 |
 | --- | --- |
-| 持ち主 | 打った日付の値（BGQA124 の問 11）、印の位置を MS Project に合わせる事（BGQA124 の問 9）、基準日を今日にする値（BGQA148 の問 1）、日付だけの字の読み（問 2）、マイルストーンに打った日付の値（問 5）、予定の終了の前半 12:00・後半日の終わりと、非稼働日の列を今のままにする事（問 6）、プロパティパネルで長さ 0 になる入力を断る事と知らせの日本語の文（問 7）、長さ 0 を断る理由の名 `zeroLengthTask`（下の裁定 1）、`RS-58` の文と期間用の行（裁定 2） |
+| 持ち主 | 打った日付の値（BGQA124 の問 11）、印の位置を MS Project に合わせる事（BGQA124 の問 9）、基準日を今日にする値（BGQA148 の問 1）、日付だけの字の読み（問 2）、マイルストーンに打った日付の値（問 5）、予定の終了の前半 12:00・後半日の終わりと、非稼働日の列を今のままにする事（問 6）、プロパティパネルで長さ 0 になる入力を断る事と知らせの日本語の文（問 7）、長さ 0 を断る理由の名 `zeroLengthTask`（下の裁定 1）、`RS-58` の文と期間用の行（裁定 2）、AI に渡す説明文 5 つ（裁定 3） |
 | BOSS-Coordinator | 決定 1・決定 2・決定 7・決定 9・決定 11 |
 | 設計担当者 | 決定 3〜決定 6・決定 8・決定 10・決定 13 |
 
 - 裁定 1（持ち主、2026-12-31 18:32 JST、プロジェクトの会話）—— 長さ 0 を断るときに `Agent API` が返す理由の名。答えの原文: 「a: zeroLengthTask を足す」。問いの b は、`finishBeforeStart` を使い回す案だった。
 - 裁定 2（持ち主、2026-12-31 18:35 JST、プロジェクトの会話）—— タスクの終了を開始より前に打った時の文。答えの原文: 「a: タスク用の文を直し、期間用は今の文のまま分ける。」。タスク用は `RS-58`（「終了が、開始より前になっています」「終了を開始より後にしてください」、"The finish is before the start." "Set the finish after the start."）、期間用は今の文のままの `RS-145`（`FX-1`）である。
+- 裁定 3（持ち主、2026-12-31 18:54 JST、GQA BGQA152 の問 1「AI に渡す説明文を、次の文 1〜文 5 に直してよいか」）—— 答えの原文: 「a」。a は「文 1〜文 5 を案のとおり直す」。文 1・文 2 は公開の案内文と画像から `GRS JSON` を作る案内文の日本語と英語、文 3・文 4 は `schemaNotes`、文 5 は `defaultFinishTime`（`AT-155`）の説明である。BGQA152 の問 2〜問 4 は CR-955 とほかの変更要求が受ける。
 - 決定 1 —— 長さ 0 を断る道を、プロパティパネル（持ち主の裁定）のほかの画面の入力と、`Agent API` の `editTask`・`createTask` に広げた。15 分の単位で端を引いて長さ 0 になるときは 1 単位で止める。実績、ファイルを開く、長さを保つ操作は今のまま（2026-12-31）。
 - 決定 2 —— 知らせの英語の文「A task cannot have a length of 0.」と、次にする事「終了を開始より後にしてください」「Set the finish after the start.」。
 - 決定 3 —— MS Project で試していない所は今の値を保つ: 基準日線を引いて離す（`IMPS-520`、日の終わり）、実績の終了を引く（`GO-3`）、バーの形状を引いて作る（`TC-6`）、日の単位で予定の開始を引く、遅延診断の直しが求めた日（`IMPS-680`）。
@@ -72,7 +73,7 @@
 | `_source/agent-api-members.json` の `AV-4`、`_source/glossary.json` | 理由の名 `zeroLengthTask` |
 | `_source/notification-reasons.json` に `RS-144`、`_source/display-words.json` に `RS-144` | 知らせ「長さ0のタスクは設定できません。」 |
 | `_source/notification-reasons.json`・`_source/display-words.json` の `RS-58`・`RS-145`、`spec-ch4-12.md` の `FX-1` | タスク用の文と、全体表示の期間用の文を分ける |
-| `_source/erd.json` の `AT-155`、`_source/image-to-grs-json-prompt.en.md`・`.ja.md` | AI に向けた 0:00 の文書の書き方 |
+| `_source/erd.json` の `AT-155`、`_source/image-to-grs-json-prompt.en.md`・`.ja.md`、`_source/agent-api-members.json` の `schemaNotes`、`docs/guides/schedule-to-grs-json/prompt-ja.md`・`prompt-en.md` | AI に向けた 0:00 の文書の書き方（裁定 3）。配る `GRS Relay` と `GRS CLI` の写し（`plugins/`・`dist-relay/`）は、統合役が組み直す |
 | `08-10-test.md` | `SCN-570`〜`SCN-589`、`SCN-610`〜`SCN-634`。場面は、確かめるユースケースの Feature に置く |
 | 生成物 | `npm run gen` で作り直した物（`fig-erd-detail.md`・`grs-document.schema.json`・`tbl-notification-reasons.md`・`tbl-row-id-prefixes.md`・`source-relations.json`・`src` の 3 つの生成物） |
 
@@ -134,13 +135,13 @@
 | --- | --- | --- |
 | 待ち 1（答えが来た。裁定 1） | 長さ 0 を断るときに `Agent API` が返す理由の名 | 表 T-107 の `AV-4`（`_source/agent-api-members.json`）、用語集、`IMPS-2363` の 1 文、`SCN-585` |
 | 待ち 2（答えが来た。裁定 2） | `RS-58` のタスク用の文と、全体表示の期間（`FX-1`）用に分ける行 | `_source/notification-reasons.json`・`_source/display-words.json` の `RS-58` と新しい行、`FX-1` の指し先、`SCN-624` |
-| 待ち 3 | `schemaNotes` と公開の案内文 2 枚（`docs/guides/schedule-to-grs-json/prompt-ja.md`・`prompt-en.md`）の文 | `_source/agent-api-members.json` の `schemaNotes`、案内文 2 枚 |
+| 待ち 3（答えが来た。裁定 3） | `schemaNotes` と公開の案内文 2 枚（`docs/guides/schedule-to-grs-json/prompt-ja.md`・`prompt-en.md`）の文 | `_source/agent-api-members.json` の `schemaNotes`、案内文 2 枚 |
 
 ## 8. レビューの指摘への答え（2026-12-31 のレビュー、読んだ頭 `c5c42e324`）
 
 | 指摘 | 答え |
 | --- | --- |
-| 重-1 | 文の案を書いた。待ち 3 |
+| 重-1 | 裁定 3。`schemaNotes`、公開の案内文 2 枚、`AT-155`、`IMPS-909` |
 | 重-2 | `IMPS-766`・`IMPS-1602`・`IMPS-1603`・`IMPS-310`・`WH-1`。整列の終了日は案と違う（決定 8）。`WH-6` は決定 9。`SCN-582`・`SCN-589`・`SCN-610`・`SCN-611` |
 | 重-3 | `IMPS-909` が全数を名指す。`TC-6`・`IMPS-400`・`IMPS-402`・`IMPS-680`・`PV-1`・`GO-6`・`GO-7`。`GO-2` は `IMPS-2361` が持つ。`SCN-612`・`SCN-613`・`SCN-621` |
 | 重-4 | `IMPS-2360` を、順に当てる ①〜③ にした（決定 4）。`SCN-614` |
