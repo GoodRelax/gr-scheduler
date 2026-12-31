@@ -2,9 +2,10 @@
  "$schema": "../../development-rules/manuscript-schemas/grs-json-changes.schema.json",
  "$comment": [
   "SINGLE SOURCE OF TRUTH -- EDIT THIS FILE.",
-  "The change ledger of the GRS JSON format (FR-073, Chapter 6.2 of 05-07-design.md): one element per changed column, oldest first, appended only -- an earlier element is never rewritten.",
+  "The change ledger of the GRS JSON format (FR-073, Chapter 6.2 of 05-07-design.md): one element per changed column, oldest first, appended only -- an element published on main is never rewritten.",
   "WRITTEN FROM CR-851 ON (JDG-3262 overturns in part the 'empty until official use' rule of JDG-1677; JDG-3765): CR-851 writes ONE element -- GRS refuses an alpha document as a whole (kind refused) and points to the converter page. From beta on, every CR that changes the shape adds one element per changed key. While S-541 of table T-206 is null, an element may only come from a ruling check 76 lists (RULED_BEFORE_DECLARATION); a format change otherwise refuses an older document (FR-073). CR-905 adds the two elements of 1.0.0 (JDG-4699, names by JDG-4705): a document that holds the root keys schemaVersionUtc and buildVersionUtc, the names before 1.0.0, is refused and pointed to the converter page, not renamed.",
   "THE NEWEST VERSION IS THE VERSION OF THE LAST ELEMENT (one place, CR-905): tools/generate_startup_template.py takes SCHEMA_VERSION from the last element, and check 76 reads it here. The elements before 1.0.0 carry a UTC instant (the CR-851 element, the version of the pre-release beta, which the converter recognizes); from 1.0.0 on an element carries a semver version (IMPS-1012). The two forms do not compare by value, so the order is the order of the elements.",
+  "THE PUBLISHED SCHEMA PRINTS ONLY summary (CR-960, BGQA154): the summaries of one version, joined, are the description of the one x-grsChanges row of that version. kind, to and rule stay here; rule names the specification row that holds the conversion, and the published schema points to the converter page instead.",
   "Generated FROM this file: the root annotation x-grsChanges of docs/spec/_source/grs-document.schema.json (docs/spec/_source/erd_json_to_schema.py).",
   "Rebuild: npm run gen   |   npm run gen:check fails if anything has drifted.",
   "Validated by docs/development-rules/manuscript-schemas/grs-json-changes.schema.json (check 76)."
@@ -14,89 +15,102 @@
    "grsJsonVersion": "2026-11-29T06:07:34Z",
    "kind": "refused",
    "entity": "ScheduleDocument",
-   "column": "schemaVersionUtc"
+   "column": "schemaVersionUtc",
+   "summary": "Replaced the alpha format."
   },
   {
    "grsJsonVersion": "1.0.0",
    "kind": "refused",
    "entity": "ScheduleDocument",
-   "column": "schemaVersionUtc"
+   "column": "schemaVersionUtc",
+   "summary": "Replaced schemaVersionUtc with grsJsonVersion."
   },
   {
    "grsJsonVersion": "1.0.0",
    "kind": "refused",
    "entity": "ScheduleDocument",
-   "column": "buildVersionUtc"
+   "column": "buildVersionUtc",
+   "summary": "Renamed buildVersionUtc to writerBuiltAt."
   },
   {
    "grsJsonVersion": "1.1.0",
    "kind": "converted",
    "entity": "Project",
    "column": "xmlns",
-   "rule": "EX-19"
+   "rule": "EX-19",
+   "summary": "Renamed Project.grs.passthrough.xmlns to #xmlns."
   },
   {
    "grsJsonVersion": "2.0.0",
    "kind": "converted",
    "entity": "Task",
    "column": "startSlopeCalendarDays",
-   "rule": "IMPS-2121"
+   "rule": "IMPS-2121",
+   "summary": "Replaced Task.grs.startSlopeCalendarDays with startSlopeElapsedMinutes."
   },
   {
    "grsJsonVersion": "2.0.0",
    "kind": "converted",
    "entity": "Task",
    "column": "finishSlopeCalendarDays",
-   "rule": "IMPS-2121"
+   "rule": "IMPS-2121",
+   "summary": "Replaced Task.grs.finishSlopeCalendarDays with finishSlopeElapsedMinutes."
   },
   {
    "grsJsonVersion": "2.0.0",
    "kind": "renamed",
    "entity": "Task",
    "column": "stop",
-   "to": "actualStop"
+   "to": "actualStop",
+   "summary": "Renamed Task.stop to actualStop."
   },
   {
    "grsJsonVersion": "2.0.0",
    "kind": "renamed",
    "entity": "Task",
    "column": "resume",
-   "to": "plannedResume"
+   "to": "plannedResume",
+   "summary": "Renamed Task.resume to plannedResume."
   },
   {
    "grsJsonVersion": "2.0.0",
    "kind": "converted",
    "entity": "Task",
    "column": "resumeValid",
-   "rule": "IMPS-2290"
+   "rule": "IMPS-2290",
+   "summary": "Replaced Task.resumeValid with isSuspended."
   },
   {
    "grsJsonVersion": "2.0.0",
    "kind": "converted",
    "entity": "Task",
    "column": "percentComplete",
-   "rule": "IMPS-2290"
+   "rule": "IMPS-2290",
+   "summary": "Removed Task.percentComplete."
   },
   {
    "grsJsonVersion": "2.0.0",
    "kind": "converted",
    "entity": "documentSettings",
    "column": "scheduleCanvasElements",
-   "rule": "IMPS-2291"
+   "rule": "IMPS-2291",
+   "summary": "Renamed documentSettings.scheduleCanvasElements.isPercentCompleteLabelVisible to isActualToPlannedDurationLabelVisible."
   },
   {
    "grsJsonVersion": "2.0.0",
    "kind": "converted",
    "entity": "documentSettings",
    "column": "tableWindows",
-   "rule": "IMPS-2291"
+   "rule": "IMPS-2291",
+   "summary": "Renamed the column percentComplete in documentSettings.tableWindows to actualToPlannedDurationPercent."
   },
   {
    "grsJsonVersion": "2.1.0",
    "kind": "converted",
    "entity": "Task",
    "column": "grs",
-   "rule": "IMPS-2199"
+   "rule": "IMPS-2199",
+   "summary": "Added Task.grs.aiUsageNote."
   }
  ]
 }

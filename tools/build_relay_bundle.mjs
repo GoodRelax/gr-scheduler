@@ -155,7 +155,8 @@ function manifestOf() {
         type: 'directory',
         title: 'Save folder',
         description: 'The AI saves files only inside this folder. It is made on the first save.',
-        default: '${DOCUMENTS}/GRS',
+        // Spec: IMPS-2293
+        default: '${HOME}/Documents/GRS',
         required: false,
       },
       confirmsBeforeOverwrite: {

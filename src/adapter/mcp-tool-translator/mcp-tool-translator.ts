@@ -7,7 +7,7 @@
 import type { answerRelayedCall } from '../agent-api-endpoint/agent-api-endpoint'
 import toolDescriptions from './mcp-tool-descriptions.json'
 
-export { clientNameOf, initializeResultOf, recordAt, relayedAnswerOf, resourceReadReplyOf, schemaResourceOf, schemaToolResultOf, INTERNAL_ERROR, INVALID_PARAMS, SCHEMA_MIME_TYPE, SCHEMA_RESOURCES, SCHEMA_TEXT_OF, admissionMemoryAfter, admittedParamsOf, connectionStatusOf, isPlainRecord, isTakenOrigin, pageAdmissionOf, parsedJsonOf, presentedKeyOf, FIRST_ADMISSION_MEMORY } from './mcp-protocol-answers'
+export { clientNameOf, initializeResultOf, recordAt, relayedAnswerOf, resourceReadReplyOf, schemaResourceOf, schemaToolResultOf, INTERNAL_ERROR, INVALID_PARAMS, SCHEMA_MIME_TYPE, SCHEMA_RESOURCES, SCHEMA_TEXT_OF, admissionMemoryAfter, admittedParamsOf, connectionStatusOf, isPlainRecord, isTakenOrigin, pageAdmissionOf, parsedJsonOf, presentedKeyOf, FIRST_ADMISSION_MEMORY, allowedFoldersFileHeader, clientAbilitiesOf, rootUrisOf, questionNotShownResult, saveFolderAnswerOf, saveFolderNotAllowedResult, saveFolderQuestionOf } from './mcp-protocol-answers'
 
 // Why: read off answerRelayedCall, the name table T-064 PI-17 lists; importing the
 // types by name would cross the folder with names the table does not hold.
@@ -124,7 +124,7 @@ const SLOT = /\{([A-Za-z]+)\}/g
 // Why: the texts are printed from the manuscript (CR-799); a name in braces is filled here, and a
 // name the slots lack is left as written, so a missed slot shows instead of vanishing.
 /** @purity pure */
-function filledText(text: string, slots: Readonly<Record<string, string>>): string {
+export function filledText(text: string, slots: Readonly<Record<string, string>>): string {
   return text.replace(SLOT, (whole: string, name: string) => slots[name] ?? whole)
 }
 

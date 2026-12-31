@@ -3443,10 +3443,13 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `admissionMemoryAfter` | entry | function | `src/adapter/mcp-tool-translator/relay-page-admission.ts#admissionMemoryAfter` | PI-40 | 受けるかの判じの後に取次が覚える値（更新の勧めと、版で断った理由）を返す。 |
 | `admittedParamsOf` | entry | function | `src/adapter/mcp-tool-translator/relay-page-admission.ts#admittedParamsOf` | PI-40 | 受けたページへ送る `relayPageAdmitted` の引数を組む —— 取次の `Agent API` の版と組み立ての時刻、更新の勧めの 2 つ、客の名（表 T-035 の `AG-12` の ⑦、`_assets/design-mcp-relay.md` の 3.2） |
+| `allowedFoldersFileHeader` | entry | function | `src/adapter/mcp-tool-translator/mcp-protocol-answers.ts#allowedFoldersFileHeader` | PI-40 | 許したフォルダの一覧のファイルの先頭に書く、日本語と英語の説明の 2 行（表 T-773 の `IMPS-2284`） |
 | `backupNotRestoredMessage` | entry | function | `src/adapter/mcp-tool-translator/mcp-tool-translator.ts#backupNotRestoredMessage` | PI-40 | 取次が上書きに失敗し、`<名>-auto-bak.<拡張子>` を元の名へ戻すことにも失敗したときの断りの文。 |
 | `browserNotOpenedResult` | entry | function | `src/adapter/mcp-tool-translator/mcp-tool-translator.ts#browserNotOpenedResult` | PI-40 | 取次が既定のブラウザーを起動できなかったときの答え。 |
+| `clientAbilitiesOf` | entry | function | `src/adapter/mcp-tool-translator/mcp-protocol-answers.ts#clientAbilitiesOf` | PI-40 | MCP の `initialize` の `capabilities` から、客が `roots/list` に答えられるかと、フォームの問いを人に見せられるかを読む（表 T-773 の `IMPS-2280`・`IMPS-2282`・`IMPS-2286`） |
 | `clientNameOf` | entry | function | `src/adapter/mcp-tool-translator/mcp-protocol-answers.ts#clientNameOf` | PI-40 | `initialize` の `clientInfo.name` から、ページが書き手の名に使う客の名を読む。 |
 | `connectionStatusOf` | entry | function | `src/adapter/mcp-tool-translator/relay-page-admission.ts#connectionStatusOf` | PI-40 | `readPageUrl` と `openPageInBrowser` の答え（表 T-400 の `AV-23`・`AV-24`）のうち、繋がりの状態の欄を組む（表 T-107 の `AM-36`・`AM-37`） |
+| `filledText` | entry | function | `src/adapter/mcp-tool-translator/mcp-tool-translator.ts#filledText` | -- | function filledText(text: string, slots: Readonly<Record<string, string>>): string |
 | `FIRST_ADMISSION_MEMORY` | entry | const | `src/adapter/mcp-tool-translator/relay-page-admission.ts#FIRST_ADMISSION_MEMORY` | PI-40 | 取次が起動したときに覚える値 —— 更新の勧めは無く、版で断った理由も無い |
 | `initializeResultOf` | entry | function | `src/adapter/mcp-tool-translator/mcp-protocol-answers.ts#initializeResultOf` | PI-40 | MCP の `initialize` の答えの `result` を組む —— 客が求めたプロトコルの版（無ければ既定の版）、道具と資源の能力、取次の名と版、案内（表 T-035 の `AG-12` の ⑧）（`_assets/design-mcp-relay.md` の 3.1） |
 | `INTERNAL_ERROR` | entry | const | `src/adapter/mcp-tool-translator/mcp-protocol-answers.ts#INTERNAL_ERROR` | PI-40 | JSON-RPC の誤りの番号 -32603（中の誤り）（`_assets/design-mcp-relay.md` の 3.1） |
@@ -3463,18 +3466,24 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `pageReconnectedNote` | entry | function | `src/adapter/mcp-tool-translator/mcp-tool-translator.ts#pageReconnectedNote` | PI-40 | 取次が同じ起動のあいだにページを受け入れ直した後、次の道具の答えに 1 度だけ添える英語の注（表 T-035 の `AG-12` の ②、CR-916）。 |
 | `parsedJsonOf` | entry | function | `src/adapter/mcp-tool-translator/relay-page-admission.ts#parsedJsonOf` | PI-40 | 文を JSON として読む。 |
 | `presentedKeyOf` | entry | function | `src/adapter/mcp-tool-translator/relay-page-admission.ts#presentedKeyOf` | PI-40 | ページの最初の文 `relayKeyPresented` から、鍵とページの `Agent API` の版の 3 つとページの組み立ての時刻を読む。 |
+| `questionNotShownResult` | entry | function | `src/adapter/mcp-tool-translator/mcp-protocol-answers.ts#questionNotShownResult` | PI-40 | 客が問いを人に見せられないときの、保存の断り。 |
 | `recordAt` | entry | function | `src/adapter/mcp-tool-translator/mcp-protocol-answers.ts#recordAt` | PI-40 | 値が JSON のオブジェクトで、名の鍵の値も JSON のオブジェクトのときは鍵の値を返し、ほかは空のオブジェクトを返す |
 | `relayedAnswerOf` | entry | function | `src/adapter/mcp-tool-translator/mcp-protocol-answers.ts#relayedAnswerOf` | PI-40 | ページが WebSocket で返した 1 通を、`result` か `error` の運べる答えの形にする（`_assets/design-mcp-relay.md` の 3.2） |
 | `relayedCallOf` | entry | function | `src/adapter/mcp-tool-translator/mcp-tool-translator.ts#relayedCallOf` | PI-40 | MCP の道具の呼び出しを、ページへ運ぶ呼び出しに写す |
 | `relayRefusalResult` | entry | function | `src/adapter/mcp-tool-translator/mcp-tool-translator.ts#relayRefusalResult` | PI-40 | 取次が自ら返す拒否の値（刻印を持たない）。 |
 | `relayTimedOutResult` | entry | function | `src/adapter/mcp-tool-translator/mcp-tool-translator.ts#relayTimedOutResult` | PI-40 | 取次の締め切りを過ぎた呼び出しの答え。 |
 | `resourceReadReplyOf` | entry | function | `src/adapter/mcp-tool-translator/mcp-protocol-answers.ts#resourceReadReplyOf` | PI-40 | MCP の `resources/read` の答えを組む —— 求めたアドレスのスキーマの文、または JSON-RPC の誤りの値（`_assets/design-mcp-relay.md` の 3.1） |
+| `rootUrisOf` | entry | function | `src/adapter/mcp-tool-translator/mcp-protocol-answers.ts#rootUrisOf` | PI-40 | `roots/list` の答えから、客が開いているフォルダの URI の並びを読む（表 T-773 の `IMPS-2280`、`_assets/design-mcp-relay.md` の 3.1） |
+| `saveFolderAnswerOf` | entry | function | `src/adapter/mcp-tool-translator/mcp-protocol-answers.ts#saveFolderAnswerOf` | PI-40 | `elicitation/create` の答えを、`always`・`once`・`no`・`notShown`（客が問いを人に見せられない）の 1 つに読む（表 T-773 の `IMPS-2283`・`IMPS-2286`） |
+| `saveFolderNotAllowedResult` | entry | function | `src/adapter/mcp-tool-translator/mcp-protocol-answers.ts#saveFolderNotAllowedResult` | PI-40 | 保存のフォルダに許しが無いときの答え。 |
+| `saveFolderQuestionOf` | entry | function | `src/adapter/mcp-tool-translator/mcp-protocol-answers.ts#saveFolderQuestionOf` | PI-40 | 保存のフォルダと OS の言語から、`elicitation/create` に渡す問いを組む（表 T-773 の `IMPS-2282`）。 |
 | `SCHEMA_MIME_TYPE` | entry | const | `src/adapter/mcp-tool-translator/mcp-protocol-answers.ts#SCHEMA_MIME_TYPE` | PI-40 | スキーマの資源に付ける MIME の型の名（`_assets/design-mcp-relay.md` の 3.1） |
 | `SCHEMA_RESOURCES` | entry | const | `src/adapter/mcp-tool-translator/mcp-protocol-answers.ts#SCHEMA_RESOURCES` | PI-40 | 取次が MCP の資源として出す 2 つのスキーマの、アドレス・名・題・説明の表（`_assets/design-mcp-relay.md` の 3.1） |
 | `SCHEMA_TEXT_OF` | entry | const | `src/adapter/mcp-tool-translator/mcp-protocol-answers.ts#SCHEMA_TEXT_OF` | PI-40 | `readSchema` の `part` の値から、返すスキーマの文を引く表（`_assets/design-mcp-relay.md` の 3.1） |
 | `schemaNotes` | entry | function | `src/adapter/mcp-tool-translator/mcp-tool-translator.ts#schemaNotes` | PI-40 | `readSchema` が `notes` で返す、書く前に読む短い注意（CR-802）。 |
 | `schemaResourceOf` | entry | function | `src/adapter/mcp-tool-translator/mcp-protocol-answers.ts#schemaResourceOf` | PI-40 | スキーマの資源 1 つを、`resources/list` の答えの 1 行の形に組む（`_assets/design-mcp-relay.md` の 3.1） |
 | `schemaToolResultOf` | entry | function | `src/adapter/mcp-tool-translator/mcp-protocol-answers.ts#schemaToolResultOf` | PI-40 | `readSchema`（表 T-107 の `AM-30`）の答えを、取次が持つ 2 つのスキーマの文から組む —— `part` と `defs` と `returnsWholeSchema` と `requestedGrsJsonVersion` の読み、版の照らしと注（`AG-9a`、`IMPS-1012...` |
+| `ClientAbilities` | file only | interface | `src/adapter/mcp-tool-translator/mcp-protocol-answers.ts#ClientAbilities` | -- | interface ClientAbilities |
 | `SchemaResource` | file only | interface | `src/adapter/mcp-tool-translator/mcp-protocol-answers.ts#SchemaResource` | -- | interface SchemaResource |
 | `AdmissionMemory` | file only | interface | `src/adapter/mcp-tool-translator/relay-page-admission.ts#AdmissionMemory` | -- | interface AdmissionMemory |
 | `CLOSE_REFUSED_FOR_PAGE_VERSION` | file only | const | `src/adapter/mcp-tool-translator/relay-page-admission.ts#CLOSE_REFUSED_FOR_PAGE_VERSION` | -- | const CLOSE_REFUSED_FOR_PAGE_VERSION = 4001 |
@@ -3498,14 +3507,30 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `localIsoTimeOf` | entry | function | `src/framework/mcp-relay-server/mcp-relay-server.ts#localIsoTimeOf` | -- | function localIsoTimeOf(time: Date): string |
 | `McpRelay` | entry | interface | `src/framework/mcp-relay-server/mcp-relay-server.ts#McpRelay` | -- | interface McpRelay |
-| `McpRelayOptions` | entry | interface | `src/framework/mcp-relay-server/mcp-relay-server.ts#McpRelayOptions` | -- | interface McpRelayOptions extends DefaultBrowserOptions |
-| `saveNameProblemOf` | entry | function | `src/framework/mcp-relay-server/mcp-relay-server.ts#saveNameProblemOf` | -- | function saveNameProblemOf(fileName: unknown, extension: string, rules: SaveNameRules = {}): string \| null |
+| `McpRelayOptions` | entry | interface | `src/framework/mcp-relay-server/mcp-relay-server.ts#McpRelayOptions` | -- | interface McpRelayOptions extends DefaultBrowserOptions, SaveFolderOptions |
+| `saveFolderOf` | entry | function | `src/framework/mcp-relay-server/save-folder-permission.ts#saveFolderOf` | -- | function saveFolderOf(options: SaveFolderOptions): string |
+| `saveNameProblemOf` | entry | function | `src/framework/mcp-relay-server/saved-file.ts#saveNameProblemOf` | -- | function saveNameProblemOf(fileName: unknown, extension: string, platform: NodeJS.Platform = process.platform): string \| null |
 | `startMcpRelay` | entry | function | `src/framework/mcp-relay-server/mcp-relay-server.ts#startMcpRelay` | PI-41 | `non-pure`。 |
 | `BrowserTool` | file only | interface | `src/framework/mcp-relay-server/default-browser.ts#BrowserTool` | -- | interface BrowserTool |
 | `browserToolOf` | file only | function | `src/framework/mcp-relay-server/default-browser.ts#browserToolOf` | -- | function browserToolOf(platform: NodeJS.Platform, pageUrl: string, systemRoot: string \| undefined): BrowserTool \| null |
 | `DefaultBrowserOptions` | file only | interface | `src/framework/mcp-relay-server/default-browser.ts#DefaultBrowserOptions` | -- | interface DefaultBrowserOptions |
 | `openPageResultOf` | file only | function | `src/framework/mcp-relay-server/default-browser.ts#openPageResultOf` | -- | async function openPageResultOf( opening: PageOpening, member: string, connectionStatus: () => Readonly<Record<string, unknown>>, ): Promise<McpToolResult> |
 | `PageOpening` | file only | interface | `src/framework/mcp-relay-server/default-browser.ts#PageOpening` | -- | interface PageOpening |
+| `HIDDEN_CHARACTERS` | file only | const | `src/framework/mcp-relay-server/save-folder-permission.ts#HIDDEN_CHARACTERS` | -- | const HIDDEN_CHARACTERS = /[\u0000-\u001f\u007f-\u009f\u061c\u200b\u200e\u200f\u2028-\u202e\u2060\u2066-\u2069\ufeff]/ |
+| `isSameOrBelow` | file only | function | `src/framework/mcp-relay-server/save-folder-permission.ts#isSameOrBelow` | -- | function isSameOrBelow(platform: NodeJS.Platform, holder: string, folder: string): boolean |
+| `linkedFolderOf` | file only | function | `src/framework/mcp-relay-server/save-folder-permission.ts#linkedFolderOf` | -- | async function linkedFolderOf(options: SaveFolderOptions, folder: string): Promise<string> |
+| `madeFolderInside` | file only | function | `src/framework/mcp-relay-server/save-folder-permission.ts#madeFolderInside` | -- | async function madeFolderInside(options: SaveFolderOptions, holder: string, path: string): Promise<{ readonly folder: string } \| { readonly problem: string }> |
+| `PermissionHands` | file only | interface | `src/framework/mcp-relay-server/save-folder-permission.ts#PermissionHands` | -- | interface PermissionHands |
+| `PermissionState` | file only | interface | `src/framework/mcp-relay-server/save-folder-permission.ts#PermissionState` | -- | interface PermissionState |
+| `SaveFolderOptions` | file only | interface | `src/framework/mcp-relay-server/save-folder-permission.ts#SaveFolderOptions` | -- | interface SaveFolderOptions |
+| `SaveFolderPermission` | file only | type | `src/framework/mcp-relay-server/save-folder-permission.ts#SaveFolderPermission` | -- | type SaveFolderPermission = \| { readonly kind: 'allowed'; readonly allowedFolder: string } \| { readonly kind: 'refused'; readonly result: McpToolResult } // ... |
+| `saveFolderPermissionOf` | file only | function | `src/framework/mcp-relay-server/save-folder-permission.ts#saveFolderPermissionOf` | -- | async function saveFolderPermissionOf(hands: PermissionHands, member: string, fileName: string): Promise<SaveFolderPermission> |
+| `heldFileRefusalOf` | file only | function | `src/framework/mcp-relay-server/saved-file.ts#heldFileRefusalOf` | -- | async function heldFileRefusalOf(member: string, fullPath: string, platform: NodeJS.Platform): Promise<McpToolResult \| null> |
+| `isFullPathName` | file only | function | `src/framework/mcp-relay-server/saved-file.ts#isFullPathName` | -- | function isFullPathName(fileName: string): boolean |
+| `SaveTarget` | file only | interface | `src/framework/mcp-relay-server/saved-file.ts#SaveTarget` | -- | interface SaveTarget |
+| `saveTargetOf` | file only | function | `src/framework/mcp-relay-server/saved-file.ts#saveTargetOf` | -- | async function saveTargetOf( options: SaveFolderOptions, member: string, fileName: string, allowedFolder: string \| null, mayReplace: boolean, ): Promise<Save... |
+| `usedFolderOf` | file only | function | `src/framework/mcp-relay-server/saved-file.ts#usedFolderOf` | -- | async function usedFolderOf<T>(member: string, folder: string, use: () => Promise<T>): Promise<T \| McpToolResult> |
+| `writeSaveTarget` | file only | function | `src/framework/mcp-relay-server/saved-file.ts#writeSaveTarget` | -- | async function writeSaveTarget(member: string, target: SaveTarget, bytes: Buffer): Promise<McpToolResult> |
 | `CLOSE_GOING_AWAY` | file only | const | `src/framework/mcp-relay-server/web-socket-link.ts#CLOSE_GOING_AWAY` | -- | const CLOSE_GOING_AWAY = 1001 |
 | `CLOSE_POLICY_VIOLATION` | file only | const | `src/framework/mcp-relay-server/web-socket-link.ts#CLOSE_POLICY_VIOLATION` | -- | const CLOSE_POLICY_VIOLATION = 1008 |
 | `closeWebSocket` | file only | function | `src/framework/mcp-relay-server/web-socket-link.ts#closeWebSocket` | -- | function closeWebSocket(link: WebSocketLink, code: number): void |
@@ -3699,4 +3724,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1568 name(s) leave through a public entry (1015 of them published by table T-064), 1806 more are exported by a file and not by its entry.
+Totals: 1577 name(s) leave through a public entry (1022 of them published by table T-064), 1822 more are exported by a file and not by its entry.

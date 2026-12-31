@@ -1810,6 +1810,9 @@
      "note": {
       "ja": "GRS は予実期間比ラベルを既定で隠す（`FR-049`）。"
      },
+     "schemaNote": {
+      "en": "Whether GRS shows the Actual to Planned Duration Label of each started task: the actual duration as a percentage of the planned duration."
+     },
      "required": false,
      "schema": {
       "type": "boolean"
@@ -1958,6 +1961,9 @@
      "max": "—",
      "note": {
       "ja": "前回予定を重ねるか。既定が `false` である理由は `FR-015`"
+     },
+     "schemaNote": {
+      "en": "Whether GRS draws the tasks in scheduleData.baselineTasks as Baseline Outlines over the current tasks."
      },
      "required": false,
      "schema": {
@@ -2108,6 +2114,9 @@
      "note": {
       "ja": "全体表示の期間の最後の日 —— その日の列を含めて見せ、描く（`FX-3`・`IX-13`）。⭐ ほかは `S-518` の注に同じ"
      },
+     "schemaNote": {
+      "en": "Write the key only when type is \"fixed\". The last day of the Fit Span, as a day in the Display Base Time Zone."
+     },
      "required": false,
      "schema": {
       "$ref": "#/$defs/Day"
@@ -2197,6 +2206,9 @@
      "max": "—",
      "note": {
       "ja": "UTC との差（\"+09:00\" の形。標準時の行だけ）（fixed）。"
+     },
+     "schemaNote": {
+      "en": "Write the key only when type is \"fixed\". The offset of the Display Base Time Zone from UTC."
      },
      "required": false,
      "schema": {
@@ -2337,6 +2349,9 @@
      "max": "—",
      "note": {
       "ja": "時刻を表示する（`FR-158`）。既定は表示しない —— 今の文書の見た目を変えない（利用者の判断）。⚠️ 表示の切り替えの入口（表 T-109 の `切り替える設定値` の欄）は持たず、文書設定の面（表 T-369 の `FO-13`）で切り替える"
+     },
+     "schemaNote": {
+      "en": "Whether GRS shows the time of day wherever GRS shows a date-time. The date-times in scheduleData keep the time of day either way."
      },
      "required": false,
      "schema": {
@@ -2609,6 +2624,9 @@
      "max": "—",
      "note": {
       "ja": "開いたときの位置。"
+     },
+     "schemaNote": {
+      "en": "The place that the Schedule Canvas shows first when GRS opens the Schedule Document."
      },
      "required": false,
      "schema": {
@@ -3217,6 +3235,9 @@
      "note": {
       "ja": "空の行を隠すか（values）。"
      },
+     "schemaNote": {
+      "en": "Only when type is \"values\". Whether the filter also hides the rows whose cell in the column is empty."
+     },
      "required": false,
      "schema": {
       "type": "boolean"
@@ -3247,6 +3268,9 @@
      },
      "note": {
       "ja": "最後の日（dateRange）。"
+     },
+     "schemaNote": {
+      "en": "Only when type is \"dateRange\". The last day that the filter keeps, as a day in the time zone of scheduleData.scheduleDataTimeZone."
      },
      "required": false,
      "schema": {
@@ -3310,6 +3334,9 @@
      "note": {
       "ja": "チェックしたタスク。 ⚠️ 以下は退役した `S-561` の注である: 検索の表の表示の列（表 T-331 の `SQ-10`）でチェックを入れた（「表示」の）タスク（表 T-353 の `TV-2`）。チェックの入った行だけを持つ —— 既定の `[]` は、どの行にもチェックが入っていないことである。文書に無い `uid` は読むときに捨てる（表 T-024a の `OP-18`）"
      },
+     "schemaNote": {
+      "en": "The uids of the tasks whose row has a check in the table. When the key is absent, no row has a check."
+     },
      "required": false,
      "schema": {
       "type": "array",
@@ -3347,6 +3374,9 @@
      "note": {
       "ja": "表の並べ方（列と向き）。 ⚠️ 以下は退役した `S-563` の注である: 検索ウィンドウの並べ替え（表 T-330 の `SV-8`）。`null` は既定の並びである。`S-560` と同じく文書に保存する。⭐ 表示の列は並べ替えない（`SV-8`） —— その列を指す値は、`S-562` と同じく開くときに捨てる"
      },
+     "schemaNote": {
+      "en": "The column and the direction of the sort. When the key is absent, GRS lists the rows in the default order."
+     },
      "required": false,
      "schema": {
       "$ref": "#/$defs/ColumnSort"
@@ -3379,6 +3409,9 @@
      "note": {
       "ja": "（担当なし）の行をチェックしたか。 ⚠️ 以下は退役した `S-570` の注である: 担当リストの表の（担当なし）の行（表 T-353 の `TV-13`）にチェックが入っている（「表示」）か。既定の `false` はチェックが外れていることである（`TV-2`）。`S-560` と同じく文書に保存する"
      },
+     "schemaNote": {
+      "en": "Whether the table row that stands for the tasks without an assignee has a check."
+     },
      "required": false,
      "schema": {
       "type": "boolean",
@@ -3393,6 +3426,9 @@
      },
      "note": {
       "ja": "チェックした担当。 ⚠️ 以下は退役した `S-569` の注である: 担当リストの表の表示の列（`FR-099` の 表 T-371 の `RQ-1`）でチェックを入れた担当。持ち方と読み方は `S-561` と同じ"
+     },
+     "schemaNote": {
+      "en": "The uids of the resources whose row has a check in the table. When the key is absent, no resource row has a check."
      },
      "required": false,
      "schema": {
@@ -3430,6 +3466,9 @@
      "type": "`ColumnSort`",
      "note": {
       "ja": "表の並べ方（列と向き）。 ⚠️ 以下は退役した `S-572` の注である: 担当リストの表の並べ替え。`S-563` と同じ"
+     },
+     "schemaNote": {
+      "en": "The column and the direction of the sort. When the key is absent, GRS lists the rows in the default order."
      },
      "required": false,
      "schema": {
@@ -6881,7 +6920,7 @@
       "code": true
      },
      "note": {
-      "ja": "⭐ 利用者が `GRS` の公式運用を宣言したときに、その時の形式のバージョン（`FR-073` の書式）を入れる。値を入れるのは利用者の宣言だけである。⭐ `null` のあいだも、変更の台帳（`05-07-design.md` の Chapter 6.2）は CR-851 の 1 行から始まり、CR-851 の後に形を変える変更が、変えた鍵 1 つにつき 1 行を足す。`null` のあいだ、形を変えたバージョンは古い形の文書を読み替えずに拒む（`FR-073`）。⭐ 値が入った後にバージョンを上げる変更は、台帳に行を足す（`FR-073`）。⭐ 値が入った後も、`GRS` は台帳の行で古い形の文書を読み替えない —— 台帳の行は、変換のページと AI が古い形を読み替えるために持つ（`spec-ch4-15.md` の 表 T-660 の `IMPS-1016`、CR-905）。検査 76 が、足していないバージョンを赤にする。⚠️ `src/` は本行を読まない —— 読むのは検査だけである。保存しないのは、運用の始まりが製品のものであって文書の内容ではないからである"
+      "ja": "⭐ 利用者が `GRS` の公式運用を宣言したときに、その時の形式のバージョン（`FR-073` の書式）を入れる。値を入れるのは利用者の宣言だけである。⭐ `null` のあいだも、変更の台帳（`05-07-design.md` の Chapter 6.2）は CR-851 の 1 行から始まり、CR-851 の後に形を変える変更が、変えた鍵 1 つにつき 1 行を足す。`null` のあいだ、形を変えたバージョンは古い形の文書を読み替えずに拒む（`FR-073`）。⭐ 値が入った後にバージョンを上げる変更は、台帳に行を足す（`FR-073`）。⭐ 値が入った後も、`GRS` は台帳の行で古い形の文書を読み替えない —— 台帳の行は、変換のページが古い形を読み替えるために持つ（`spec-ch4-15.md` の 表 T-660 の `IMPS-1016`、CR-905）。検査 76 が、足していないバージョンを赤にする。⚠️ `src/` は本行を読まない —— 読むのは検査だけである。保存しないのは、運用の始まりが製品のものであって文書の内容ではないからである"
      }
     },
     {

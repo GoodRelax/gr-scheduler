@@ -579,17 +579,17 @@
      "origin": "GRS",
      "exchange": "",
      "meaning": {
-      "ja": "GRS JSON の形式のバージョン（semver の MAJOR.MINOR.PATCH、例 1.0.0）。形を壊す変更でメジャー、任意のキーを足すか値の幅を広げる変更でマイナー、スキーマの説明だけの変更でパッチを上げる（表 T-660 の `IMPS-1013`）"
+      "ja": "GRS JSON の形式のバージョン（semver の MAJOR.MINOR.PATCH）。形を壊す変更でメジャー、任意のキーを足すか値の幅を広げる変更でマイナー、スキーマの説明だけの変更でパッチを上げる（表 T-660 の `IMPS-1013`）"
      },
      "schemaNote": {
-      "en": "The version of the GRS JSON format the document is written in: a semver version of three numbers, MAJOR.MINOR.PATCH, for example 1.0.0. The major goes up when a change breaks the shape, the minor when a change adds an optional key or widens the values of a key, and the patch when only the description of the schema changes. GRS opens a document whose major is the major GRS knows."
+      "en": "The version of the GRS JSON format the document is written in: a semver version of three numbers, MAJOR.MINOR.PATCH. The major goes up when a change breaks the shape, the minor when a change adds an optional key or widens the values of a key, and the patch when only the description of the schema changes. GRS opens a document whose major is the major GRS knows."
      },
      "schema": {
       "title": "Version of the GRS JSON format",
       "type": "string",
       "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
       "examples": [
-       "1.0.0"
+       "{{grsJsonVersion}}"
       ]
      }
     },
@@ -713,7 +713,7 @@
       "ja": "データの日時の時差。GRS はこのゾーンを MSPDI へ書かない"
      },
      "schemaNote": {
-      "en": "GRS does not write scheduleDataTimeZone to MSPDI."
+      "en": "The time zone of every date-time in scheduleData. GRS does not write scheduleDataTimeZone to MSPDI."
      },
      "schema": {
       "type": "object",
@@ -747,6 +747,9 @@
      "exchange": "",
      "meaning": {
       "ja": "元の形式"
+     },
+     "schemaNote": {
+      "en": "The format of the file that the Schedule Document started from. \"grs\": the Schedule Document did not start from an MSPDI file, so write \"grs\" in a new document. \"mspdi15\": an MSPDI file with an element that only the Microsoft Project 2013 schema defines; \"mspdi12\": any other MSPDI file. Merging an MSPDI file later does not change sourceFormat."
      },
      "schema": {
       "type": "string",
@@ -787,6 +790,9 @@
      "exchange": "",
      "meaning": {
       "ja": "インポートごとの通し番号。値は `tbl-settings.md` の `S-71`、進め方と照合は表 T-032 の `MG-13`"
+     },
+     "schemaNote": {
+      "en": "The number of times that GRS has merged a file into the Schedule Document. Opening a file in place of the Schedule Document does not count."
      },
      "schema": {
       "type": "integer",
@@ -920,6 +926,9 @@
      "exchange": "",
      "meaning": {
       "ja": "GRS がカレンダーにしない MSPDI の要素"
+     },
+     "schemaNote": {
+      "en": "The whole MSPDI Calendar elements outside calendars[]. GRS keeps the elements only to write the elements back to MSPDI."
      },
      "schema": {
       "type": "array",
@@ -1078,6 +1087,9 @@
      "meaning": {
       "ja": "GRS が担当にしない MSPDI の要素"
      },
+     "schemaNote": {
+      "en": "The whole MSPDI Resource elements outside resources[]. GRS keeps the elements only to write the elements back to MSPDI."
+     },
      "schema": {
       "type": "array",
       "minItems": 1,
@@ -1133,6 +1145,9 @@
      "meaning": {
       "ja": "割当"
      },
+     "schemaNote": {
+      "en": "Which resource works on which task: one item for each pair of a task and a resource. For a task with several assignments, the Assignee Label names the first work resource in the order of the list, so put the main assignee first."
+     },
      "schema": {
       "type": "array",
       "minItems": 1,
@@ -1151,6 +1166,9 @@
      "exchange": "",
      "meaning": {
       "ja": "GRS が割当にしない MSPDI の要素"
+     },
+     "schemaNote": {
+      "en": "The whole MSPDI Assignment elements outside assignments[], such as an element whose ResourceUID is -65535, the MSPDI value for no resource."
      },
      "schema": {
       "type": "array",
@@ -1338,6 +1356,9 @@
      "meaning": {
       "ja": "プロジェクト名 —— 画面には出さない（交換形式の `Project/Name` を持ち運ぶ値であり、画面の文書名は `title`）"
      },
+     "schemaNote": {
+      "en": "The Name of the project in MSPDI. GRS does not show the value; title holds the name that GRS shows."
+     },
      "schema": {
       "type": "string",
       "maxLength": 255
@@ -1470,6 +1491,9 @@
      "exchange": "Project/Revision",
      "meaning": {
       "ja": "⚠️ 交換相手の保存回数。`documentStamp` の 2 つの刻とは別物"
+     },
+     "schemaNote": {
+      "en": "The number of times that the application that made the MSPDI file had saved the project."
      },
      "schema": {
       "type": "integer"
@@ -1733,6 +1757,9 @@
      "meaning": {
       "ja": "基準のカレンダーか"
      },
+     "schemaNote": {
+      "en": "Whether the calendar is a base calendar in MSPDI, not the calendar of one resource. When project.calendarUid names no calendar, GRS uses the first base calendar."
+     },
      "schema": {
       "type": "boolean",
       "default": false
@@ -1800,6 +1827,9 @@
      "meaning": {
       "ja": "**曜日ごとの稼働**（表 T-053 の `DF-1`）"
      },
+     "schemaNote": {
+      "en": "The working days and the working times by day of the week. GRS counts a day of the week that weekDays does not list as a non-working day."
+     },
      "schema": {
       "type": "array",
       "minItems": 1,
@@ -1818,6 +1848,9 @@
      "exchange": "Calendars/Calendar/Exceptions/Exception",
      "meaning": {
       "ja": "**例外日**（表 T-053 の `DF-1`）。`Exceptions` の無い MSPDI では `WeekDays/WeekDay`（`DayType` が `0`）からも読む（表 T-606 の `IMPS-2116`）"
+     },
+     "schemaNote": {
+      "en": "The dates that differ from the rule for the day of the week, such as holidays and extra working days."
      },
      "schema": {
       "type": "array",
@@ -1860,6 +1893,9 @@
      "exchange": "Calendars/Calendar/WeekDays/WeekDay/DayType",
      "meaning": {
       "ja": "曜日。**`1` が日曜で、土曜の `7` まで 1 ずつ増える**（正は Chapter 6.2 が指す公式 XSD）。⚠️ **`0` は例外日を表すので本列は採らない** —— 例外日は `Exception` が持つ。⛔ **`Project.weekStartDay` とは番号が 1 ずれる** —— 交換相手が列ごとに別の体系を使っている。"
+     },
+     "schemaNote": {
+      "en": "The day of the week as an MSPDI code: 1 is Sunday, 2 is Monday, and so on to 7, Saturday. The codes differ from project.weekStartDay, where 0 is Sunday."
      },
      "schema": {
       "type": "integer",
@@ -2077,6 +2113,9 @@
      "exchange": "…/Exception/Period",
      "meaning": {
       "ja": "繰り返しの間隔"
+     },
+     "schemaNote": {
+      "en": "The repeat interval of a recurring exception, the same as MSPDI Exception/Period."
      },
      "schema": {
       "type": "integer",
@@ -2324,6 +2363,9 @@
      "meaning": {
       "ja": "GRS は Start を予定開始日として読む。GRS は表 T-764 に従って Start を書く。"
      },
+     "schemaNote": {
+      "en": "The planned start. actualStart holds the actual start."
+     },
      "schema": {
       "$ref": "#/$defs/DateTime"
      }
@@ -2412,6 +2454,9 @@
      "meaning": {
       "ja": "マイルストーンか"
      },
+     "schemaNote": {
+      "en": "Whether the task is a milestone, which GRS draws as a Milestone Mark. In grs.style, a milestone holds milestoneShape, and any other task holds taskShape."
+     },
      "schema": {
       "type": "boolean",
       "default": false
@@ -2494,6 +2539,9 @@
      "meaning": {
       "ja": "リンクのタイトル"
      },
+     "schemaNote": {
+      "en": "The title of the task link, not the address."
+     },
      "schema": {
       "type": "string",
       "minLength": 1,
@@ -2544,6 +2592,9 @@
      "exchange": "",
      "meaning": {
       "ja": "親タスク。交換相手には対応要素が無く、深さと出現順から起こす"
+     },
+     "schemaNote": {
+      "en": "The uid of the parent task in the WBS. When the key is absent, the task is at the top level of the WBS."
      },
      "schema": {
       "$ref": "#/$defs/Uid"
@@ -2721,6 +2772,9 @@
      "meaning": {
       "ja": "先行への結び付き"
      },
+     "schemaNote": {
+      "en": "The dependencies in which the task is the successor; each item names one predecessor."
+     },
      "schema": {
       "type": "array",
       "minItems": 1,
@@ -2776,6 +2830,9 @@
      "exchange": "PredecessorLink/Type",
      "meaning": {
       "ja": "依存の種類（判別子ではない）"
+     },
+     "schemaNote": {
+      "en": "The type of the dependency, from the predecessor to the successor, as an MSPDI code: 0 is finish-to-finish (FF), 1 is finish-to-start (FS), 2 is start-to-finish (SF), 3 is start-to-start (SS)."
      },
      "schema": {
       "type": "integer",
@@ -3041,7 +3098,7 @@
       "ja": "資材か作業か（判別子ではない）。番号に関わらず、どの担当も同じキーを持つ"
      },
      "schemaNote": {
-      "en": "Every resource has the same keys, whatever the code."
+      "en": "The type of the resource as an MSPDI code: 0 is a material resource, 1 is a work resource, such as a person or a machine. The Assignee Label names only work resources, so write 1 for a person. Every resource has the same keys, whatever the code."
      },
      "schema": {
       "type": "integer",
@@ -3061,6 +3118,9 @@
      "exchange": "Resource/IsCostResource",
      "meaning": {
       "ja": "費用資源か"
+     },
+     "schemaNote": {
+      "en": "Whether the resource is a cost, such as a travel expense. The Assignee Label does not name a cost."
      },
      "schema": {
       "type": "boolean",
@@ -3124,7 +3184,8 @@
    "seat": 10,
    "name": "Assignment",
    "description": {
-    "ja": "どの担当がどのタスクに就くか"
+    "ja": "どの担当がどのタスクに就くか",
+    "en": "One assignment: the resource that resourceUid names works on the task that taskUid names. Write both keys. The two keys are optional only because MSPDI allows an Assignment element without TaskUID or ResourceUID: GRS opens and keeps an assignment that lacks taskUid or resourceUid, shows no assignee for the assignment, and writes the assignment back to MSPDI without the missing element."
    },
    "export": true,
    "carry": true,
@@ -3163,6 +3224,9 @@
      "meaning": {
       "ja": "就くタスク"
      },
+     "schemaNote": {
+      "en": "The uid of the task that the resource works on."
+     },
      "schema": {
       "$ref": "#/$defs/Uid"
      }
@@ -3177,6 +3241,9 @@
      "exchange": "Assignment/ResourceUID",
      "meaning": {
       "ja": "就く担当"
+     },
+     "schemaNote": {
+      "en": "The uid of the resource that works on the task."
      },
      "schema": {
       "$ref": "#/$defs/Uid"
@@ -3450,7 +3517,8 @@
    "seat": 18,
    "name": "BaselineTask",
    "description": {
-    "ja": "GRS は前回予定のタスクを uid で現在のタスクと対応付ける（`FR-015`）。"
+    "ja": "GRS は前回予定のタスクを uid で現在のタスクと対応付ける（`FR-015`）。",
+    "en": "One task of the baseline: the earlier plan that the author keeps to compare the current plan with."
    },
    "export": true,
    "carry": false,
@@ -3472,6 +3540,9 @@
      "exchange": "Task/UID",
      "meaning": {
       "ja": "重ねる相手での識別子。**現在の文書のタスクとはこの一致で対応づける**（`FR-015`）"
+     },
+     "schemaNote": {
+      "en": "The uid of the task in tasks[] that GRS compares with the baseline."
      },
      "schema": {
       "$ref": "#/$defs/Uid"
@@ -3770,6 +3841,9 @@
        "meaning": {
         "ja": "横のずれ"
        },
+       "schemaNote": {
+        "en": "A positive value moves the box to the right."
+       },
        "schema": {
         "type": "number"
        }
@@ -3932,6 +4006,9 @@
      "meaning": {
       "ja": "判別子"
      },
+     "schemaNote": {
+      "en": "What the Leader Line points at. \"freePoint\": the point that dateTime, taskGroupId and taskGroupTopOffsetPercent give. \"task\": the task that taskUid names. \"highlightBox\": the Highlight Box that highlightBoxId names."
+     },
      "schema": {
       "type": "string",
       "enum": [
@@ -3952,6 +4029,9 @@
      "meaning": {
       "ja": "時点（freePoint）"
      },
+     "schemaNote": {
+      "en": "Only when type is \"freePoint\". The date-time at which the Leader Target stands."
+     },
      "schema": {
       "$ref": "#/$defs/DateTime"
      }
@@ -3966,6 +4046,9 @@
      "exchange": "",
      "meaning": {
       "ja": "線先の自由点のタスクグループ（freePoint）。type が \"freePoint\" のときだけ書く"
+     },
+     "schemaNote": {
+      "en": "Only when type is \"freePoint\". The id of the task group whose Task Group Lane holds the Leader Target."
      },
      "schema": {
       "$ref": "#/$defs/Uuid"
@@ -4001,6 +4084,9 @@
      "exchange": "",
      "meaning": {
       "ja": "タスク（task）"
+     },
+     "schemaNote": {
+      "en": "Only when type is \"task\". The uid of the task that the Leader Line points at."
      },
      "schema": {
       "$ref": "#/$defs/Uid"
@@ -4040,6 +4126,9 @@
      "meaning": {
       "ja": "箱（highlightBox）"
      },
+     "schemaNote": {
+      "en": "Only when type is \"highlightBox\". The id of the Highlight Box that the Leader Line points at."
+     },
      "schema": {
       "$ref": "#/$defs/Uuid"
      }
@@ -4054,6 +4143,9 @@
      "exchange": "",
      "meaning": {
       "ja": "吸着する 8 点の 1 つ（task・highlightBox）"
+     },
+     "schemaNote": {
+      "en": "Only when type is \"task\" or \"highlightBox\". The point on the edge of the bar, of the Milestone Mark or of the Highlight Box at which the Leader Line ends."
      },
      "schema": {
       "type": "string",
@@ -4364,6 +4456,9 @@
      "meaning": {
       "ja": "及んだ部分"
      },
+     "schemaNote": {
+      "en": "The part of the Schedule Document that the change affects, in the words of the writer."
+     },
      "schema": {
       "type": "string",
       "minLength": 1,
@@ -4523,7 +4618,8 @@
    "name": "UtcInstant",
    "kind": "type",
    "description": {
-    "ja": "UTC の時刻（秒まで）"
+    "ja": "UTC の時刻（秒まで）",
+    "en": "A UTC date and time, to the second."
    },
    "export": false,
    "carry": false,
@@ -4855,6 +4951,9 @@
      "meaning": {
       "ja": "明るいテーマの側（custom）"
      },
+     "schemaNote": {
+      "en": "Only when type is \"custom\". The color in the light theme."
+     },
      "schema": {
       "$ref": "#/$defs/ColorSide"
      }
@@ -4869,6 +4968,9 @@
      "exchange": "",
      "meaning": {
       "ja": "暗いテーマの側（custom）"
+     },
+     "schemaNote": {
+      "en": "Only when type is \"custom\". The color in the dark theme."
      },
      "schema": {
       "$ref": "#/$defs/ColorSide"
@@ -5133,6 +5235,9 @@
      "exchange": "",
      "meaning": {
       "ja": "マイルストーンマークの形（マイルストーンのときだけ）。マイルストーンのタスクは必ず持ち、マイルストーンでないタスクは持たない（`Task` の `allOf`）。キーを持たないタスクをマイルストーンとして描くとき（表 T-339 の `BL-2`）、GRS は `'diamond'` で描く"
+     },
+     "schemaNote": {
+      "en": "The shape of the Milestone Mark. Only a milestone has milestoneShape."
      },
      "schema": {
       "type": "string",

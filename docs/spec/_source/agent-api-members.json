@@ -42,7 +42,7 @@
     "A refusal is a value, not an error: the refusal names the reason and carries the current stamp, never the document. Read again what you need, then retry.",
     "While the person is dragging, typing in place or answering a question, writes are refused; try again shortly.",
     "Before moving tasks with actual dates, the agent asks the user once per request which dates to move unless the user has already specified the dates. The user chooses the start, the end, the start and end, or neither for the plan and separately for the actual dates. The actual end is actualFinish for a finished task and actualStop for a task in progress or under suspension. The agent sends editTask and setTaskProgressStatus in one applyCommands batch and keeps the current progressStatus. The agent supplies every date the status requires, including unchanged dates and plannedResume for suspendedWithResumeDate. A whole-schedule shift needs no question because shiftScheduleByMinutes and shiftScheduleToStartDay move the plan, actual dates and status date together.",
-    "To save, pass fileName to an export tool: the relay writes into the save folder the person chose in the relay's settings. If the file exists you may be refused with fileExists: ask the person before passing canOverwrite true, unless the person told you not to ask in this conversation. A request to save again under the same name is not permission to replace the file: ask once even then. The old file is kept in the same folder with -auto-bak added to the name (for example plan-auto-bak.json). To open a file, call requestOpenFile: the person picks the file in the person's own file window.",
+    "To save, pass fileName to an export tool: a name alone (plan.json) goes into the save folder the person chose in the relay's settings, and a full path goes into the folder in the path. With a full path, the relay saves without a question into the folders the person opened in the AI app and the folders the person allowed before; for any other folder, the AI app asks the person. When the AI app cannot show a question from the relay (Claude Desktop, for example), the relay saves only in the save folder. When the relay refuses with saveFolderNotAllowed, do not try the same folder again unless the person asks you to. Before you export under the name of the schedule that is open on the GRS page, tell the person that the export makes a second schedule file and does not save the open file. If the file exists you may be refused with fileExists: ask the person before passing canOverwrite true, unless the person told you not to ask in this conversation. A request to save again under the same name is not permission to replace the file: ask once even then. The old file is kept in the same folder with -auto-bak added to the name (for example plan-auto-bak.json). To open a file, call requestOpenFile: the person picks the file in the person's own file window.",
     "After another program, such as GoodRelax Scheduler Command Line Interface, changed the file that is open on the GRS page, call reopenFile: GRS reads the file again and the person does not open the file again. Before you change the file with another program, ask the person to save the unsaved edits on the GRS page.",
     "A key that starts with # is a note that GRS keeps for itself, not an MSPDI element. No XML element name can contain #, so the key never collides with an MSPDI element. GRS never writes a key that starts with # to MSPDI. Do not add, rename, change or delete a key that starts with # or the value of the key.",
     "The descriptions here use no row ids of the GRS specification; the GRS specification is at https://goodrelax.github.io/gr-scheduler/spec-html/"
@@ -82,7 +82,7 @@
    "ja": [
     "取次が自分で拒むときの答えの `what` の文である（表 T-035 の `AG-12`、`_assets/design-mcp-relay.md` の 5）。",
     "読むのは AI なので英語で書き、1 つの文字列を 1 文として空白で繋ぐ。",
-    "波括弧の名（`{pageUrl}`・`{member}`・`{seconds}`・`{fileName}`・`{backupFilePath}`）は、取次が断りの文を返す時点の値で埋める。"
+    "波括弧の名（`{pageUrl}`・`{member}`・`{seconds}`・`{fileName}`・`{backupFilePath}`・`{saveFolderPath}`）は、取次が断りの文を返す時点の値で埋める。"
    ]
   },
   "pageNotConnected": {
@@ -106,12 +106,79 @@
     "Tell the person to rename {backupFilePath} to {fileName} to get the earlier file back."
    ]
   },
+  "saveFolderNotAllowed": {
+   "en": [
+    "GoodRelax Scheduler Relay did not get permission from the person to save files in {saveFolderPath}.",
+    "GoodRelax Scheduler Relay saved nothing.",
+    "Do not try {saveFolderPath} again unless the person asks you to.",
+    "To save in the save folder of the relay's settings, pass a file name without a folder."
+   ]
+  },
+  "saveFolderQuestionNotShown": {
+   "en": [
+    "GoodRelax Scheduler Relay has no permission to save files in {saveFolderPath}, and the AI app cannot show the person the question from GoodRelax Scheduler Relay.",
+    "GoodRelax Scheduler Relay saved nothing.",
+    "To save in the save folder of the relay's settings, pass a file name without a folder.",
+    "To save in {saveFolderPath}, the person can choose {saveFolderPath} as the save folder in the relay's settings, or save with Save As on the GRS page."
+   ]
+  },
+  "saveFolderChangeStepsInExtension": {
+   "en": [
+    "When GoodRelax Scheduler Relay is installed as an extension in Claude Desktop, the person opens Settings > Desktop app, clicks Manage next to Extensions, clicks Configure on the GoodRelax Scheduler Relay row, chooses the folder with Browse in the Save folder field, and clicks Save.",
+    "GoodRelax Scheduler Relay has one save folder: the new save folder replaces the current save folder."
+   ]
+  },
+  "saveFolderChangeStepsInPlugin": {
+   "en": [
+    "When GoodRelax Scheduler Relay runs from the plugin gr-scheduler in Claude Code, the person runs /plugin configure gr-scheduler@gr-scheduler in Claude Code in a terminal, changes the Save folder field in the dialog, saves the settings, and restarts Claude Code.",
+    "GoodRelax Scheduler Relay has one save folder: the new save folder replaces the current save folder."
+   ]
+  },
   "browserNotOpened": {
    "en": [
     "GoodRelax Scheduler Relay could not open {pageUrl} in the default browser of the person's computer.",
     "Ask the person to open {pageUrl} in a browser: the whole address, the part after # included.",
     "Then the person opens the document in the page at {pageUrl} (a document open in another tab or window does not count) and presses the Agent API button in the page header."
    ]
+  }
+ },
+ "relayQuestionTexts": {
+  "lead": {
+   "ja": [
+    "取次が、AI のアプリの画面で人に見せる問いの文である（表 T-773 の `IMPS-2282`）。",
+    "読むのは人なので、日本語と英語の 2 つを持つ。",
+    "波括弧の名（`{saveFolderPath}`）は、取次が問いを出す時点の値で埋める。"
+   ]
+  },
+  "saveFolderPermission": {
+   "question": {
+    "ja": "GoodRelax Scheduler Relay が {saveFolderPath} に保存してよいですか？",
+    "en": "May GoodRelax Scheduler Relay save files in {saveFolderPath}?"
+   },
+   "answerTitle": {
+    "ja": "答え",
+    "en": "Answer"
+   },
+   "answerDescription": {
+    "ja": "「いつもよい」は、このフォルダと中のフォルダへの、次からの保存も許します。",
+    "en": "\"Always\" also allows later saves in the folder and all subfolders."
+   },
+   "always": {
+    "ja": "いつもよい",
+    "en": "Always"
+   },
+   "once": {
+    "ja": "今回だけ",
+    "en": "Once"
+   },
+   "no": {
+    "ja": "いいえ",
+    "en": "No"
+   }
+  },
+  "allowedFoldersFileHeader": {
+   "ja": "# GoodRelax Scheduler Relay は、一覧のフォルダと、一覧のフォルダの中のフォルダに、聞かずに保存します。許可を取り消すには、フォルダの行を消してください。",
+   "en": "# GoodRelax Scheduler Relay saves without asking in the folders on the list and in all subfolders. To take back a permission, delete the line of the folder."
   }
  },
  "relayNoteTexts": {
@@ -199,11 +266,11 @@
     "returns": "string",
     "carries": {
      "ja": [
-      "このページの `Agent API` の版 —— semver の `MAJOR.MINOR.PATCH`（例 `1.0.0`）。",
+      "このページの `Agent API` の版 —— semver の `MAJOR.MINOR.PATCH`（例 `{{agentApiVersion}}`）。",
       "呼ぶ側が `readPageUrl`（`AM-36`）の次に読む"
      ],
      "en": [
-      "The Agent API version of this page, a semver MAJOR.MINOR.PATCH (for example 1.0.0).",
+      "The Agent API version of this page, a semver MAJOR.MINOR.PATCH (for example {{agentApiVersion}}).",
       "Read pageAgentApiVersion right after readPageUrl."
      ]
     },
@@ -223,12 +290,12 @@
     "returns": "string",
     "carries": {
      "ja": [
-      "このページの `GRS` が知る最新の `GRS JSON` の版 —— semver の `MAJOR.MINOR.PATCH`（例 `1.0.0`）。",
+      "このページの `GRS` が知る最新の `GRS JSON` の版 —— semver の `MAJOR.MINOR.PATCH`（例 `{{grsJsonVersion}}`）。",
       "この版の `GRS` が書く文書の形式の版でもある。",
       "いま開いている文書が持つ版（`grsJsonVersion`）は `AM-3` で読む"
      ],
      "en": [
-      "The newest GRS JSON version the GRS of this page knows, a semver MAJOR.MINOR.PATCH (for example 1.0.0); the GRS of this page writes documents in this version.",
+      "The newest GRS JSON version the GRS of this page knows, a semver MAJOR.MINOR.PATCH (for example {{grsJsonVersion}}); the GRS of this page writes documents in this version.",
       "The open document carries the document's own version, grsJsonVersion, which readDocument returns."
      ]
     },
@@ -336,8 +403,8 @@
       "name": "requestedGrsJsonVersion",
       "type": "string",
       "meaning": {
-       "ja": "任意 —— AI が編集するファイルの `grsJsonVersion`（semver、例 `1.0.0`）—— 取次は、メジャーが自分のスキーマより大きければ `grsJsonVersionTooNew` で、小さければ `grsJsonVersionTooOld` で拒み、マイナーかパッチだけが大きければスキーマに注を添えて返す（JDG-4703）",
-       "en": "Optional: the grsJsonVersion of the file you edit, a semver MAJOR.MINOR.PATCH (for example 1.0.0). A greater major than the schema of GoodRelax Scheduler Relay is refused with grsJsonVersionTooNew and a smaller major with grsJsonVersionTooOld; a newer minor or patch returns the schema with a note"
+       "ja": "任意 —— AI が編集するファイルの `grsJsonVersion`（semver、例 `{{grsJsonVersion}}`）—— 取次は、メジャーが自分のスキーマより大きければ `grsJsonVersionTooNew` で、小さければ `grsJsonVersionTooOld` で拒み、マイナーかパッチだけが大きければスキーマに注を添えて返す（JDG-4703）",
+       "en": "Optional: the grsJsonVersion of the file you edit, a semver MAJOR.MINOR.PATCH (for example {{grsJsonVersion}}). A greater major than the schema of GoodRelax Scheduler Relay is refused with grsJsonVersionTooNew and a smaller major with grsJsonVersionTooOld; a newer minor or patch returns the schema with a note"
       }
      }
     ],
@@ -1192,11 +1259,11 @@
     "carries": {
      "ja": [
       "`GRS JSON` を値で返す",
-      "⭐ MCP だけの鍵 `fileName`（拡張子 `.json`）を渡すと、取次が値を保存先のフォルダへ書く（表 T-035 の `AG-12` の ⑨）。"
+      "⭐ MCP だけの鍵 `fileName`（拡張子 `.json`）を渡すと、取次が値を、設定の保存先のフォルダか、全部のパスのフォルダへ書く（表 T-035 の `AG-12` の ⑨）。"
      ],
      "en": [
       "Returns the document as GRS JSON text.",
-      "Pass fileName (ending in .json) to have the relay save the export in the person's save folder instead."
+      "Pass fileName (ending in .json) to have the relay save the export to a file instead: a name alone goes into the person's save folder, a full path goes into the folder in the path."
      ]
     },
     "source": {
@@ -1207,8 +1274,8 @@
       "name": "fileName",
       "type": "string",
       "meaning": {
-       "ja": "保存するファイルの名 —— 取次の設定の保存先のフォルダからの相対の所で、渡せば取次がファイルに書き、値の代わりに `SavedFile`（`AV-21`）を返す（表 T-035 の `AG-12` の ⑨）",
-       "en": "The file to save to, relative to the save folder the person set in the relay's settings. When given, the relay writes the file and answers with where the relay saved the file and how many bytes the file holds, not with the value"
+       "ja": "保存するファイルの名 —— 取次の設定の保存先のフォルダからの相対の名か、人が許したフォルダの中の全部のパスで、渡せば取次がファイルに書き、値の代わりに `SavedFile`（`AV-21`）を返す（表 T-035 の `AG-12` の ⑨、`FR-401`）",
+       "en": "The file to save to: a name relative to the save folder the person set in the relay's settings, or a full path. With a full path, the relay saves only into a folder that the person allows, and may ask the person in the AI app first. When given, the relay writes the file and answers with where the relay saved the file and how many bytes the file holds, not with the value"
       }
      },
      {
@@ -1234,11 +1301,11 @@
     "carries": {
      "ja": [
       "交換形式を値で返す",
-      "⭐ MCP だけの鍵 `fileName`（拡張子 `.xml`）を渡すと、取次が値を保存先のフォルダへ書く（表 T-035 の `AG-12` の ⑨）。"
+      "⭐ MCP だけの鍵 `fileName`（拡張子 `.xml`）を渡すと、取次が値を、設定の保存先のフォルダか、全部のパスのフォルダへ書く（表 T-035 の `AG-12` の ⑨）。"
      ],
      "en": [
       "Returns the document as Microsoft Project XML (MSPDI).",
-      "Pass fileName (ending in .xml) to have the relay save the export in the person's save folder instead."
+      "Pass fileName (ending in .xml) to have the relay save the export to a file instead: a name alone goes into the person's save folder, a full path goes into the folder in the path."
      ]
     },
     "source": {
@@ -1249,8 +1316,8 @@
       "name": "fileName",
       "type": "string",
       "meaning": {
-       "ja": "保存するファイルの名 —— 取次の設定の保存先のフォルダからの相対の所で、渡せば取次がファイルに書き、値の代わりに `SavedFile`（`AV-21`）を返す（表 T-035 の `AG-12` の ⑨）",
-       "en": "The file to save to, relative to the save folder the person set in the relay's settings. When given, the relay writes the file and answers with where the relay saved the file and how many bytes the file holds, not with the value"
+       "ja": "保存するファイルの名 —— 取次の設定の保存先のフォルダからの相対の名か、人が許したフォルダの中の全部のパスで、渡せば取次がファイルに書き、値の代わりに `SavedFile`（`AV-21`）を返す（表 T-035 の `AG-12` の ⑨、`FR-401`）",
+       "en": "The file to save to: a name relative to the save folder the person set in the relay's settings, or a full path. With a full path, the relay saves only into a folder that the person allows, and may ask the person in the AI app first. When given, the relay writes the file and answers with where the relay saved the file and how many bytes the file holds, not with the value"
       }
      },
      {
@@ -1276,11 +1343,11 @@
     "carries": {
      "ja": [
       "エクスポートする絵（`FR-080`、文書が全体表示期間を固定しているときは 表 T-241 の `IX-12`）を値で返す",
-      "⭐ MCP だけの鍵 `fileName`（拡張子 `.svg`）を渡すと、取次が値を保存先のフォルダへ書く（表 T-035 の `AG-12` の ⑨）。"
+      "⭐ MCP だけの鍵 `fileName`（拡張子 `.svg`）を渡すと、取次が値を、設定の保存先のフォルダか、全部のパスのフォルダへ書く（表 T-035 の `AG-12` の ⑨）。"
      ],
      "en": [
       "Returns the exported picture as SVG text; when the document fixes the span of the fit view, the picture uses the fixed span.",
-      "Pass fileName (ending in .svg) to have the relay save the export in the person's save folder instead."
+      "Pass fileName (ending in .svg) to have the relay save the export to a file instead: a name alone goes into the person's save folder, a full path goes into the folder in the path."
      ]
     },
     "source": {
@@ -1291,8 +1358,8 @@
       "name": "fileName",
       "type": "string",
       "meaning": {
-       "ja": "保存するファイルの名 —— 取次の設定の保存先のフォルダからの相対の所で、渡せば取次がファイルに書き、値の代わりに `SavedFile`（`AV-21`）を返す（表 T-035 の `AG-12` の ⑨）",
-       "en": "The file to save to, relative to the save folder the person set in the relay's settings. When given, the relay writes the file and answers with where the relay saved the file and how many bytes the file holds, not with the value"
+       "ja": "保存するファイルの名 —— 取次の設定の保存先のフォルダからの相対の名か、人が許したフォルダの中の全部のパスで、渡せば取次がファイルに書き、値の代わりに `SavedFile`（`AV-21`）を返す（表 T-035 の `AG-12` の ⑨、`FR-401`）",
+       "en": "The file to save to: a name relative to the save folder the person set in the relay's settings, or a full path. With a full path, the relay saves only into a folder that the person allows, and may ask the person in the AI app first. When given, the relay writes the file and answers with where the relay saved the file and how many bytes the file holds, not with the value"
       }
      },
      {
@@ -1319,11 +1386,11 @@
      "ja": [
       "画像を値で返す。",
       "失敗も値で返す",
-      "⭐ MCP だけの鍵 `fileName`（拡張子 `.png`）を渡すと、取次が値を保存先のフォルダへ書く（表 T-035 の `AG-12` の ⑨）。"
+      "⭐ MCP だけの鍵 `fileName`（拡張子 `.png`）を渡すと、取次が値を、設定の保存先のフォルダか、全部のパスのフォルダへ書く（表 T-035 の `AG-12` の ⑨）。"
      ],
      "en": [
       "Returns the exported picture as a PNG image; a failure is a value too.",
-      "Pass fileName (ending in .png) to have the relay save the export in the person's save folder instead."
+      "Pass fileName (ending in .png) to have the relay save the export to a file instead: a name alone goes into the person's save folder, a full path goes into the folder in the path."
      ]
     },
     "source": {
@@ -1334,8 +1401,8 @@
       "name": "fileName",
       "type": "string",
       "meaning": {
-       "ja": "保存するファイルの名 —— 取次の設定の保存先のフォルダからの相対の所で、渡せば取次がファイルに書き、値の代わりに `SavedFile`（`AV-21`）を返す（表 T-035 の `AG-12` の ⑨）",
-       "en": "The file to save to, relative to the save folder the person set in the relay's settings. When given, the relay writes the file and answers with where the relay saved the file and how many bytes the file holds, not with the value"
+       "ja": "保存するファイルの名 —— 取次の設定の保存先のフォルダからの相対の名か、人が許したフォルダの中の全部のパスで、渡せば取次がファイルに書き、値の代わりに `SavedFile`（`AV-21`）を返す（表 T-035 の `AG-12` の ⑨、`FR-401`）",
+       "en": "The file to save to: a name relative to the save folder the person set in the relay's settings, or a full path. With a full path, the relay saves only into a folder that the person allows, and may ask the person in the AI app first. When given, the relay writes the file and answers with where the relay saved the file and how many bytes the file holds, not with the value"
       }
      },
      {
@@ -1361,11 +1428,11 @@
     "carries": {
      "ja": [
       "本体と文書を合わせた 1 つの `.html` を値で返す",
-      "⭐ MCP だけの鍵 `fileName`（拡張子 `.html`）を渡すと、取次が値を保存先のフォルダへ書く（表 T-035 の `AG-12` の ⑨）。"
+      "⭐ MCP だけの鍵 `fileName`（拡張子 `.html`）を渡すと、取次が値を、設定の保存先のフォルダか、全部のパスのフォルダへ書く（表 T-035 の `AG-12` の ⑨）。"
      ],
      "en": [
       "Returns one .html file that holds GRS and the document together.",
-      "Pass fileName (ending in .html) to have the relay save the export in the person's save folder instead."
+      "Pass fileName (ending in .html) to have the relay save the export to a file instead: a name alone goes into the person's save folder, a full path goes into the folder in the path."
      ]
     },
     "source": {
@@ -1376,8 +1443,8 @@
       "name": "fileName",
       "type": "string",
       "meaning": {
-       "ja": "保存するファイルの名 —— 取次の設定の保存先のフォルダからの相対の所で、渡せば取次がファイルに書き、値の代わりに `SavedFile`（`AV-21`）を返す（表 T-035 の `AG-12` の ⑨）",
-       "en": "The file to save to, relative to the save folder the person set in the relay's settings. When given, the relay writes the file and answers with where the relay saved the file and how many bytes the file holds, not with the value"
+       "ja": "保存するファイルの名 —— 取次の設定の保存先のフォルダからの相対の名か、人が許したフォルダの中の全部のパスで、渡せば取次がファイルに書き、値の代わりに `SavedFile`（`AV-21`）を返す（表 T-035 の `AG-12` の ⑨、`FR-401`）",
+       "en": "The file to save to: a name relative to the save folder the person set in the relay's settings, or a full path. With a full path, the relay saves only into a folder that the person allows, and may ask the person in the AI app first. When given, the relay writes the file and answers with where the relay saved the file and how many bytes the file holds, not with the value"
       }
      },
      {
@@ -1403,11 +1470,11 @@
     "carries": {
      "ja": [
       "遅延診断の修正の記録（表 T-374）を `.tsv` の文字列で返す —— 人の「.tsv で保存」（`IC-169`、`RW-20`）と同じ列と書き方で、記録の全部の行を表の順に（窓の語と列のフィルターは読まない、CR-814）",
-      "⭐ MCP だけの鍵 `fileName`（拡張子 `.tsv`）を渡すと、取次が値を保存先のフォルダへ書く（表 T-035 の `AG-12` の ⑨）。"
+      "⭐ MCP だけの鍵 `fileName`（拡張子 `.tsv`）を渡すと、取次が値を、設定の保存先のフォルダか、全部のパスのフォルダへ書く（表 T-035 の `AG-12` の ⑨）。"
      ],
      "en": [
       "Returns the fix log of the Delay Diagnosis as tab-separated text, with the same columns and form as the person's Save As .tsv: every row of the log in the table's order.",
-      "Pass fileName (ending in .tsv) to have the relay save the export in the person's save folder instead."
+      "Pass fileName (ending in .tsv) to have the relay save the export to a file instead: a name alone goes into the person's save folder, a full path goes into the folder in the path."
      ]
     },
     "source": {
@@ -1418,8 +1485,8 @@
       "name": "fileName",
       "type": "string",
       "meaning": {
-       "ja": "保存するファイルの名 —— 取次の設定の保存先のフォルダからの相対の所で、渡せば取次がファイルに書き、値の代わりに `SavedFile`（`AV-21`）を返す（表 T-035 の `AG-12` の ⑨）",
-       "en": "The file to save to, relative to the save folder the person set in the relay's settings. When given, the relay writes the file and answers with where the relay saved the file and how many bytes the file holds, not with the value"
+       "ja": "保存するファイルの名 —— 取次の設定の保存先のフォルダからの相対の名か、人が許したフォルダの中の全部のパスで、渡せば取次がファイルに書き、値の代わりに `SavedFile`（`AV-21`）を返す（表 T-035 の `AG-12` の ⑨、`FR-401`）",
+       "en": "The file to save to: a name relative to the save folder the person set in the relay's settings, or a full path. With a full path, the relay saves only into a folder that the person allows, and may ask the person in the AI app first. When given, the relay writes the file and answers with where the relay saved the file and how many bytes the file holds, not with the value"
       }
      },
      {
@@ -1855,7 +1922,7 @@
       "name": "saveFolderPath",
       "type": "string",
       "meaning": {
-       "ja": "保存先のフォルダの所（`saveFolderUnavailable` のとき）"
+       "ja": "保存先のフォルダの所（`saveFolderUnavailable`・`saveFolderNotAllowed` のとき）"
       },
       "optional": true
      },
@@ -2059,7 +2126,7 @@
      {
       "type": "'openedFileUnreadable'",
       "meaning": {
-       "ja": "人が開いたファイルを読めない、または全部を読めない —— 消えた・動いた・空・書きかけ・壊れた所がある（`AM-38`）"
+       "ja": "人が開いたファイルを読めない、または全部を読めない —— 消えた・動いた・空・書きかけ・壊れた所がある（`AM-38`）—— GoodRelax Scheduler Command Line Interface では、AI が命令で指定した日程のファイルを指す"
       }
      },
      {
@@ -2120,6 +2187,12 @@
       "type": "'saveFolderUnavailable'",
       "meaning": {
        "ja": "保存先のフォルダを作れない・読めない・書けない（取次と GoodRelax Scheduler Command Line Interface だけ）"
+      }
+     },
+     {
+      "type": "'saveFolderNotAllowed'",
+      "meaning": {
+       "ja": "全部のパスのフォルダに保存することを、人が許さなかったか、AI のアプリが人に聞けない（取次だけ、`FR-401`）"
       }
      },
      {

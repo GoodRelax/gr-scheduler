@@ -13409,8 +13409,8 @@
     "ja": "grsJsonVersion"
    },
    "definition": {
-    "en": "The version of the GRS JSON format the document is written in, a semver version of three numbers (for example 1.0.0). The major goes up when a change breaks the shape, the minor when a change adds an optional key or widens the values of a key, and the patch when only the description of the schema changes.",
-    "ja": "文書が書かれた GRS JSON の形式のバージョン。3 つの数の semver（例 1.0.0）。形を壊す変更でメジャー、任意のキーを足すかキーの値の幅を広げる変更でマイナー、スキーマの説明だけの変更でパッチを上げる。"
+    "en": "The version of the GRS JSON format the document is written in, a semver version of three numbers. The major goes up when a change breaks the shape, the minor when a change adds an optional key or widens the values of a key, and the patch when only the description of the schema changes.",
+    "ja": "文書が書かれた GRS JSON の形式のバージョン。3 つの数の semver。形を壊す変更でメジャー、任意のキーを足すかキーの値の幅を広げる変更でマイナー、スキーマの説明だけの変更でパッチを上げる。"
    },
    "renames": [
     {
@@ -34070,8 +34070,8 @@
     "ja": "unsavedEditsExist"
    },
    "definition": {
-    "en": "The GRS page holds unsaved edits, and canDiscardUnsavedEdits true was not given, or the document changed after the refusal that the caller asked the person about.",
-    "ja": "ページに未保存の編集があり、canDiscardUnsavedEdits が真で渡されていないか、人に聞くもとになった拒否の後に文書が変わった。"
+    "en": "The GRS page holds unsaved edits. Either the caller did not pass canDiscardUnsavedEdits true, or the document changed after GRS refused with unsavedEditsExist.",
+    "ja": "ページに未保存の編集がある。AI が canDiscardUnsavedEdits に真を渡さなかったか、GRS が unsavedEditsExist で断った後に文書が変わった。"
    },
    "xGroup": "refusals",
    "xParent": "agentApiReason",
@@ -34093,8 +34093,8 @@
     "ja": "openedFileUnreadable"
    },
    "definition": {
-    "en": "GRS could not read the whole file that the person opened: the file is gone, moved, empty, half written, or broken in some places.",
-    "ja": "人が開いたファイルの全部を GRS が読めなかった。ファイルが消えたか、動いたか、空か、書きかけか、壊れた所がある。"
+    "en": "GRS could not read the whole file that the person opened: the file is gone, moved, empty, half written, or broken in some places. In GoodRelax Scheduler Command Line Interface, the file is the schedule file that the caller names.",
+    "ja": "人が開いたファイルの全部を GRS が読めなかった。ファイルが消えたか、動いたか、空か、書きかけか、壊れた所がある。GoodRelax Scheduler Command Line Interface では、AI が命令で指定した日程のファイルを指す。"
    },
    "xGroup": "refusals",
    "xParent": "agentApiReason",
@@ -34273,8 +34273,8 @@
     "ja": "oldestReadableGrsJsonVersion"
    },
    "definition": {
-    "en": "The oldest GRS JSON version this build reads: the major of newestKnownGrsJsonVersion followed by .0.0 (for example 1.0.0). A refusal grsJsonVersionTooOld carries the value.",
-    "ja": "このビルドが読む最も古い GRS JSON のバージョン。newestKnownGrsJsonVersion のメジャーに .0.0 を付けたバージョン（例 1.0.0）。拒否 grsJsonVersionTooOld がこの値を添える。"
+    "en": "The oldest GRS JSON version this build reads: the major of newestKnownGrsJsonVersion followed by .0.0. A refusal grsJsonVersionTooOld carries the value.",
+    "ja": "このビルドが読む最も古い GRS JSON のバージョン。newestKnownGrsJsonVersion のメジャーに .0.0 を付けたバージョン。拒否 grsJsonVersionTooOld がこの値を添える。"
    },
    "xGroup": "refusals",
    "checkedBasis": [
@@ -34456,6 +34456,27 @@
     "JDG-3781"
    ],
    "xSince": "2026-11-01T00:00:00Z",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "reasonSaveFolderNotAllowed",
+   "label": {
+    "en": "saveFolderNotAllowed",
+    "ja": "saveFolderNotAllowed"
+   },
+   "definition": {
+    "en": "The person did not allow GoodRelax Scheduler Relay to save files in the folder of the full path, or the AI app cannot ask the person.",
+    "ja": "全部のパスのフォルダに GoodRelax Scheduler Relay が保存することを、人が許さなかった。または、AI のアプリが人に聞けない。"
+   },
+   "xGroup": "refusals",
+   "xParent": "agentApiReason",
+   "xOwner": "reason",
+   "xSince": "2026-12-31T00:00:00Z",
    "xUses": [
     "agentApi",
     "mcpText",
@@ -35892,8 +35913,8 @@
     "ja": "fileName"
    },
    "definition": {
-    "en": "The file name under which an export is saved: a name relative to the save folder the person chose in the relay, or, in GoodRelax Scheduler Command Line Interface, a name relative to the folder where GoodRelax Scheduler Command Line Interface starts or a full path.",
-    "ja": "エクスポートを保存するファイル名。人が取次で選んだ保存先のフォルダからの相対の名。GoodRelax Scheduler Command Line Interface では、GoodRelax Scheduler Command Line Interface を起動したフォルダからの相対の名か、全部のパス。"
+    "en": "The file name under which an export is saved: a name relative to the save folder the person chose in the relay (in GoodRelax Scheduler Command Line Interface, relative to the folder where GoodRelax Scheduler Command Line Interface starts), or a full path.",
+    "ja": "エクスポートを保存するファイル名。人が取次で選んだ保存先のフォルダからの相対の名（GoodRelax Scheduler Command Line Interface では、GoodRelax Scheduler Command Line Interface を起動したフォルダからの相対の名）か、全部のパス。"
    },
    "xGroup": "refusals",
    "checkedBasis": [
@@ -36047,8 +36068,8 @@
     "ja": "saveFolderPath"
    },
    "definition": {
-    "en": "The path of the save folder that cannot be used.",
-    "ja": "使えない保存先のフォルダの所。"
+    "en": "The path of the folder that cannot be used, or that the person did not allow.",
+    "ja": "使えないか、人が許さなかった、保存先のフォルダの所。"
    },
    "renames": [
     {
@@ -36401,8 +36422,8 @@
     "ja": "pageAgentApiVersion"
    },
    "definition": {
-    "en": "The Agent API version of the page, a semver version of three numbers (for example 1.0.0). Read pageAgentApiVersion right after readPageUrl.",
-    "ja": "ページの Agent API のバージョン。3 つの数の semver（例 1.0.0）。readPageUrl の次に読む。"
+    "en": "The Agent API version of the page, a semver version of three numbers. Read pageAgentApiVersion right after readPageUrl.",
+    "ja": "ページの Agent API のバージョン。3 つの数の semver。readPageUrl の次に読む。"
    },
    "renames": [
     {
@@ -36910,8 +36931,8 @@
     "ja": "minimumRelayAgentApiVersion"
    },
    "definition": {
-    "en": "A parameter of the first message relayKeyPresented that the page sends to GoodRelax Scheduler Relay: the oldest Agent API version of GoodRelax Scheduler Relay that the page connects to, a semver version of three numbers (for example 1.0.0). When the Agent API version of GoodRelax Scheduler Relay is older, GoodRelax Scheduler Relay refuses the page with the close code 4000.",
-    "ja": "ページが GoodRelax Scheduler Relay へ送る最初の文 relayKeyPresented の引数。ページが接続する GoodRelax Scheduler Relay の Agent API の最も古いバージョンで、3 つの数の semver（例 1.0.0）。GoodRelax Scheduler Relay の Agent API のバージョンがこのバージョンより古いとき、GoodRelax Scheduler Relay は閉じる符号 4000 でページを断る。"
+    "en": "A parameter of the first message relayKeyPresented that the page sends to GoodRelax Scheduler Relay: the oldest Agent API version of GoodRelax Scheduler Relay that the page connects to, a semver version of three numbers. When the Agent API version of GoodRelax Scheduler Relay is older, GoodRelax Scheduler Relay refuses the page with the close code 4000.",
+    "ja": "ページが GoodRelax Scheduler Relay へ送る最初の文 relayKeyPresented の引数。ページが接続する GoodRelax Scheduler Relay の Agent API の最も古いバージョンで、3 つの数の semver。GoodRelax Scheduler Relay の Agent API のバージョンがこのバージョンより古いとき、GoodRelax Scheduler Relay は閉じる符号 4000 でページを断る。"
    },
    "xGroup": "members",
    "checkedBasis": [
@@ -36931,8 +36952,8 @@
     "ja": "recommendedRelayAgentApiVersion"
    },
    "definition": {
-    "en": "A parameter of the first message relayKeyPresented that the page sends to GoodRelax Scheduler Relay: the Agent API version of GoodRelax Scheduler Relay that the page recommends, a semver version of three numbers (for example 1.0.0). When the Agent API version of GoodRelax Scheduler Relay is older, GoodRelax Scheduler Relay takes the page and sets isRelayUpdateRecommended to true.",
-    "ja": "ページが GoodRelax Scheduler Relay へ送る最初の文 relayKeyPresented の引数。ページが勧める GoodRelax Scheduler Relay の Agent API のバージョンで、3 つの数の semver（例 1.0.0）。GoodRelax Scheduler Relay の Agent API のバージョンがこのバージョンより古いとき、GoodRelax Scheduler Relay はページを受け入れ、isRelayUpdateRecommended を真にする。"
+    "en": "A parameter of the first message relayKeyPresented that the page sends to GoodRelax Scheduler Relay: the Agent API version of GoodRelax Scheduler Relay that the page recommends, a semver version of three numbers. When the Agent API version of GoodRelax Scheduler Relay is older, GoodRelax Scheduler Relay takes the page and sets isRelayUpdateRecommended to true.",
+    "ja": "ページが GoodRelax Scheduler Relay へ送る最初の文 relayKeyPresented の引数。ページが勧める GoodRelax Scheduler Relay の Agent API のバージョンで、3 つの数の semver。GoodRelax Scheduler Relay の Agent API のバージョンがこのバージョンより古いとき、GoodRelax Scheduler Relay はページを受け入れ、isRelayUpdateRecommended を真にする。"
    },
    "xGroup": "members",
    "checkedBasis": [
@@ -36973,8 +36994,8 @@
     "ja": "relayAgentApiVersion"
    },
    "definition": {
-    "en": "A parameter of the message relayPageAdmitted that GoodRelax Scheduler Relay sends to the page when GoodRelax Scheduler Relay takes the page: the Agent API version of GoodRelax Scheduler Relay, a semver version of three numbers (for example 1.0.0).",
-    "ja": "GoodRelax Scheduler Relay がページを受け入れたときにページへ送る文 relayPageAdmitted の引数。GoodRelax Scheduler Relay の Agent API のバージョンで、3 つの数の semver（例 1.0.0）。"
+    "en": "A parameter of the message relayPageAdmitted that GoodRelax Scheduler Relay sends to the page when GoodRelax Scheduler Relay takes the page: the Agent API version of GoodRelax Scheduler Relay, a semver version of three numbers.",
+    "ja": "GoodRelax Scheduler Relay がページを受け入れたときにページへ送る文 relayPageAdmitted の引数。GoodRelax Scheduler Relay の Agent API のバージョンで、3 つの数の semver。"
    },
    "xGroup": "members",
    "checkedBasis": [
@@ -37015,8 +37036,8 @@
     "ja": "newestKnownGrsJsonVersion"
    },
    "definition": {
-    "en": "The newest GRS JSON version the GRS of the page knows, a semver version of three numbers (for example 1.0.0). A refusal grsJsonVersionTooNew carries the same value. The open document carries the grsJsonVersion of the document, and readDocument returns that grsJsonVersion.",
-    "ja": "ページの GRS が知る最新の GRS JSON のバージョン。3 つの数の semver（例 1.0.0）。拒否 grsJsonVersionTooNew も同じ値を添える。開いている文書は文書の grsJsonVersion を持ち、readDocument がその grsJsonVersion を返す。"
+    "en": "The newest GRS JSON version the GRS of the page knows, a semver version of three numbers. A refusal grsJsonVersionTooNew carries the same value. The open document carries the grsJsonVersion of the document, and readDocument returns that grsJsonVersion.",
+    "ja": "ページの GRS が知る最新の GRS JSON のバージョン。3 つの数の semver。拒否 grsJsonVersionTooNew も同じ値を添える。開いている文書は文書の grsJsonVersion を持ち、readDocument がその grsJsonVersion を返す。"
    },
    "renames": [
     {
@@ -37184,8 +37205,8 @@
     "ja": "requestedGrsJsonVersion"
    },
    "definition": {
-    "en": "An optional argument of readSchema: the grsJsonVersion of the file the AI edits, a semver version of three numbers (for example 1.0.0). GoodRelax Scheduler Relay compares the value with the version of the schema GoodRelax Scheduler Relay holds.",
-    "ja": "readSchema の任意の引数。AI が編集するファイルの grsJsonVersion で、3 つの数の semver（例 1.0.0）。GoodRelax Scheduler Relay はこの値を GoodRelax Scheduler Relay が持つスキーマのバージョンと比べる。"
+    "en": "An optional argument of readSchema: the grsJsonVersion of the file the AI edits, a semver version of three numbers. GoodRelax Scheduler Relay compares the value with the version of the schema GoodRelax Scheduler Relay holds.",
+    "ja": "readSchema の任意の引数。AI が編集するファイルの grsJsonVersion で、3 つの数の semver。GoodRelax Scheduler Relay はこの値を GoodRelax Scheduler Relay が持つスキーマのバージョンと比べる。"
    },
    "xGroup": "members",
    "xParent": "readSchema",
@@ -37208,8 +37229,8 @@
     "ja": "grsJsonVersion"
    },
    "definition": {
-    "en": "The head of a readSchema answer: the GRS JSON version of the schema GoodRelax Scheduler Relay holds, a semver version of three numbers (for example 1.0.0).",
-    "ja": "readSchema の答えの頭。GoodRelax Scheduler Relay が持つスキーマの GRS JSON のバージョンで、3 つの数の semver（例 1.0.0）。"
+    "en": "The head of a readSchema answer: the GRS JSON version of the schema GoodRelax Scheduler Relay holds, a semver version of three numbers.",
+    "ja": "readSchema の答えの頭。GoodRelax Scheduler Relay が持つスキーマの GRS JSON のバージョンで、3 つの数の semver。"
    },
    "xGroup": "members",
    "xParent": "readSchema",
@@ -38208,8 +38229,8 @@
     "ja": "exportJson"
    },
    "definition": {
-    "en": "Returns the document as GRS JSON text. Pass fileName (ending in .json) to have the relay save it in the person's save folder instead.",
-    "ja": "文書を GRS JSON の文字列で返す。fileName（.json で終わる）を渡すと、代わりに取次が人の保存先のフォルダに保存する。"
+    "en": "Returns the document as GRS JSON text. Pass fileName (ending in .json) to have the relay save it to a file instead: a name alone goes into the person's save folder, a full path goes into the folder in the path.",
+    "ja": "文書を GRS JSON の文字列で返す。fileName（.json で終わる）を渡すと、代わりに取次がファイルに保存する。名だけなら人の保存先のフォルダに、全部のパスならパスのフォルダに保存する。"
    },
    "xGroup": "members",
    "checkedBasis": [
@@ -38231,8 +38252,8 @@
     "ja": "exportMspdi"
    },
    "definition": {
-    "en": "Returns the document as Microsoft Project XML (MSPDI). Pass fileName (ending in .xml) to have the relay save it in the person's save folder instead.",
-    "ja": "文書を Microsoft Project XML（MSPDI）で返す。fileName（.xml で終わる）を渡すと、代わりに取次が人の保存先のフォルダに保存する。"
+    "en": "Returns the document as Microsoft Project XML (MSPDI). Pass fileName (ending in .xml) to have the relay save it to a file instead: a name alone goes into the person's save folder, a full path goes into the folder in the path.",
+    "ja": "文書を Microsoft Project XML（MSPDI）で返す。fileName（.xml で終わる）を渡すと、代わりに取次がファイルに保存する。名だけなら人の保存先のフォルダに、全部のパスならパスのフォルダに保存する。"
    },
    "xGroup": "members",
    "checkedBasis": [
@@ -38254,8 +38275,8 @@
     "ja": "exportSvg"
    },
    "definition": {
-    "en": "Returns the exported picture as SVG text; when the document fixes the span of the fit view, the picture uses that span. Pass fileName (ending in .svg) to have the relay save it in the person's save folder instead.",
-    "ja": "エクスポートする絵を SVG の文字列で返す。文書が全体表示の期間を固定していれば、絵はその期間を使う。fileName（.svg で終わる）を渡すと、代わりに取次が人の保存先のフォルダに保存する。"
+    "en": "Returns the exported picture as SVG text; when the document fixes the span of the fit view, the picture uses that span. Pass fileName (ending in .svg) to have the relay save it to a file instead: a name alone goes into the person's save folder, a full path goes into the folder in the path.",
+    "ja": "エクスポートする絵を SVG の文字列で返す。文書が全体表示の期間を固定していれば、絵はその期間を使う。fileName（.svg で終わる）を渡すと、代わりに取次がファイルに保存する。名だけなら人の保存先のフォルダに、全部のパスならパスのフォルダに保存する。"
    },
    "xGroup": "members",
    "checkedBasis": [
@@ -38277,8 +38298,8 @@
     "ja": "exportPng"
    },
    "definition": {
-    "en": "Returns the exported picture as a PNG image; a failure is a value too. Pass fileName (ending in .png) to have the relay save it in the person's save folder instead.",
-    "ja": "エクスポートする絵を PNG の画像で返す。失敗も値で返す。fileName（.png で終わる）を渡すと、代わりに取次が人の保存先のフォルダに保存する。"
+    "en": "Returns the exported picture as a PNG image; a failure is a value too. Pass fileName (ending in .png) to have the relay save it to a file instead: a name alone goes into the person's save folder, a full path goes into the folder in the path.",
+    "ja": "エクスポートする絵を PNG の画像で返す。失敗も値で返す。fileName（.png で終わる）を渡すと、代わりに取次がファイルに保存する。名だけなら人の保存先のフォルダに、全部のパスならパスのフォルダに保存する。"
    },
    "xGroup": "members",
    "checkedBasis": [
@@ -38300,8 +38321,8 @@
     "ja": "exportEmbeddedHtml"
    },
    "definition": {
-    "en": "Returns one .html file that holds GRS and the document together. Pass fileName (ending in .html) to have the relay save it in the person's save folder instead.",
-    "ja": "GRS と文書を合わせた 1 つの .html ファイルを返す。fileName（.html で終わる）を渡すと、代わりに取次が人の保存先のフォルダに保存する。"
+    "en": "Returns one .html file that holds GRS and the document together. Pass fileName (ending in .html) to have the relay save it to a file instead: a name alone goes into the person's save folder, a full path goes into the folder in the path.",
+    "ja": "GRS と文書を合わせた 1 つの .html ファイルを返す。fileName（.html で終わる）を渡すと、代わりに取次がファイルに保存する。名だけなら人の保存先のフォルダに、全部のパスならパスのフォルダに保存する。"
    },
    "xGroup": "members",
    "checkedBasis": [
@@ -38323,8 +38344,8 @@
     "ja": "exportFixLogTsv"
    },
    "definition": {
-    "en": "Returns the fix log of the Delay Diagnosis as tab-separated text, with the same columns and form as the person's Save As .tsv: every row of the log in the table's order. Pass fileName (ending in .tsv) to have the relay save it in the person's save folder instead.",
-    "ja": "遅延診断の修正の記録を、タブで区切った文字列で返す。人の「.tsv で保存」と同じ列と書き方で、記録のすべての行を表の順に並べる。fileName（.tsv で終わる）を渡すと、代わりに取次が人の保存先のフォルダに保存する。"
+    "en": "Returns the fix log of the Delay Diagnosis as tab-separated text, with the same columns and form as the person's Save As .tsv: every row of the log in the table's order. Pass fileName (ending in .tsv) to have the relay save it to a file instead: a name alone goes into the person's save folder, a full path goes into the folder in the path.",
+    "ja": "遅延診断の修正の記録を、タブで区切った文字列で返す。人の「.tsv で保存」と同じ列と書き方で、記録のすべての行を表の順に並べる。fileName（.tsv で終わる）を渡すと、代わりに取次がファイルに保存する。名だけなら人の保存先のフォルダに、全部のパスならパスのフォルダに保存する。"
    },
    "xGroup": "members",
    "checkedBasis": [

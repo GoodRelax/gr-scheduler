@@ -55,6 +55,8 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+sys.path.insert(0, os.path.join(ROOT, 'docs', 'spec', '_source'))
+from spec_md_printing import versions_filled  # noqa: E402
 
 REL_SOURCE = 'docs/spec/_source/agent-api-members.json'
 REL_REVISIONS = 'docs/spec/_source/agent-api-revisions.json'
@@ -122,7 +124,7 @@ def load():
     if problems:
         stop('%s does not match %s: %s' % (REL_REVISIONS, REL_REVISIONS_SCHEMA, problems[0].message))
     doc['lowerBounds'] = lower_bounds(revisions['revisions'], doc['version'])
-    return doc
+    return versions_filled(doc, doc['version'])
 
 
 # CR-919 (AG-15): the parts readDelayDiagnosis and readDocument always keep, so no part name names them.

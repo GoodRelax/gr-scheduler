@@ -13,11 +13,13 @@ manuscript is being printed.
     broken_prose        every prose sentence on its own line (check 46)
     broken              every sentence of a table cell on its own line
     schema_problems     what a manuscript's hand-written schema refuses
+    versions_filled     a manuscript with its version tokens replaced
 
 This module writes nothing. Run a generator, not this file.
 """
 import io
 import json
+import os
 import sys
 
 STOP = u'。'
@@ -35,6 +37,31 @@ def say(message):
     """
     enc = getattr(sys.stdout, 'encoding', None) or 'utf-8'
     sys.stdout.write(message.encode(enc, 'replace').decode(enc) + '\n')
+
+
+def versions_filled(node, agent_api_version):
+    """The manuscript with {{grsJsonVersion}} and {{agentApiVersion}} replaced (CR-960).
+
+    The first is the version of the last element of grs-json-changes.json and
+    the second the version of agent-api-members.json, so an example a reader
+    copies is a version the GRS of today takes. Nobody writes one by hand.
+    """
+    here = os.path.dirname(os.path.abspath(__file__))
+    ledger = json.load(io.open(os.path.join(here, 'grs-json-changes.json'), encoding='utf-8'))
+    versions = {'{{grsJsonVersion}}': ledger['changes'][-1]['grsJsonVersion'],
+                '{{agentApiVersion}}': agent_api_version}
+
+    def filled(one):
+        if isinstance(one, dict):
+            return {key: filled(value) for key, value in one.items()}
+        if isinstance(one, list):
+            return [filled(value) for value in one]
+        if isinstance(one, str):
+            for token, version in versions.items():
+                one = one.replace(token, version)
+        return one
+
+    return filled(node)
 
 
 def separate_tables(text):

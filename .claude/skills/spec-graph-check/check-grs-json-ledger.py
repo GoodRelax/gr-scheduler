@@ -123,11 +123,14 @@ def startup_problems(text):
 
 
 def is_ruled(change, turn):
-    """Whether element `turn` of the ledger is the one a ruling writes there."""
+    """Whether element `turn` of the ledger is the one a ruling writes there.
+
+    The words of `summary` are free (CR-960); the contract holds their form."""
     if turn >= len(RULED_BEFORE_DECLARATION) or not isinstance(change, dict):
         return False
     wanted = RULED_BEFORE_DECLARATION[turn][1]
-    return dict((k, v) for k, v in change.items() if k != VERSION_KEY) == wanted
+    return dict((k, v) for k, v in change.items()
+                if k not in (VERSION_KEY, 'summary')) == wanted
 
 
 def t206(settings):
@@ -280,7 +283,10 @@ def self_test():
     cr851 = dict(RULED_BEFORE_DECLARATION[0][1], grsJsonVersion='2026-11-25T00:00:00Z')
     beta = [dict(RULED_BEFORE_DECLARATION[turn][1], grsJsonVersion='1.0.0') for turn in (1, 2)]
     ruled = [cr851] + beta
-    ledger = lambda changes: {'$schema': 'x', '$comment': ['x'], 'changes': changes}
+    raw = lambda changes: {'$schema': 'x', '$comment': ['x'], 'changes': changes}
+    # Every fixture row carries a summary, so a case is red for its own reason only.
+    ledger = lambda changes: raw([dict({'summary': 'Removed Task.gone.'}, **c) for c in changes])
+    row = {'grsJsonVersion': '1.1.0', 'kind': 'renamed', 'entity': 'Task', 'column': 'label', 'to': 'title'}
     cases = [
         ('a version as an instant', version_problems('2026-10-08T03:13:21Z'), True),
         ('a version without a patch', version_problems('1.0'), True),
@@ -344,6 +350,11 @@ def self_test():
             ledger([{'grsJsonVersion': '1.1.0', 'kind': 'renamed',
                      'entity': 'Task', 'column': 'label', 'to': 'title'}]),
             contract, '1.1.0', '1.0.0', have), False),
+        ('a row without a summary (CR-960)', ledger_problems(
+            raw([row]), contract, '1.1.0', '1.0.0', have), True),
+        ('a summary that names a specification ID (CR-960)', ledger_problems(
+            ledger([dict(row, summary='Renamed Task.label to title, IMPS-2121.')]),
+            contract, '1.1.0', '1.0.0', have), True),
         ('an empty ledger before declaration (JDG-3765 writes one row)', ledger_problems(
             ledger([]), contract, '1.0.0', None, have), True),
         ('an address outside docs/ (DFC-2230)', address_problems(

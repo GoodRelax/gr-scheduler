@@ -230,6 +230,9 @@ interface Started {
 async function startRelay(options: Json = {}): Promise<Started> {
   const client = new StdioClient()
   clients.push(client)
+  // Why: the list of allowed folders lives under the home folder; a test must not read the real one.
+  const home = mkdtempSync(join(tmpdir(), 'grs-s7-home-'))
+  bases.push(home)
   const relay = await startMcpRelay({
     input: client.input,
     output: client.output,
@@ -237,6 +240,7 @@ async function startRelay(options: Json = {}): Promise<Started> {
     pageHtml: PAGE_HTML,
     documentSchema: DOCUMENT_SCHEMA,
     commandsSchema: COMMANDS_SCHEMA,
+    homeFolder: home,
     ...options,
   } as Parameters<typeof startMcpRelay>[0])
   relays.push(relay)
@@ -264,8 +268,15 @@ async function connectPage({ relay, client }: Started, answerer: Answerer): Prom
 }
 
 const CLAUSE_WRITES =
-  'エクスポートの道具（`_assets/tbl-agent-api-members.md` の 表 T-107 の `AM-11`〜`AM-15`）が MCP だけの鍵 `fileName` を受けたとき、`GRS` は、取次で、ページが返した値を、人が取次の設定で決めたフォルダの中へファイルとして書くこと。'
-const CLAUSE_OUTSIDE = '`GRS` は、取次で、`..`・絶対の所・ドライブ・UNC・装置名・`:` を含む名と、解いた実の所がフォルダの外へ出る名を断ること。'
+  'エクスポートの道具（`_assets/tbl-agent-api-members.md` の 表 T-107 の `AM-11`〜`AM-15`・`AM-34`）が MCP だけの鍵 `fileName` を受けたとき、`GRS` は、取次で、ページが返した値を、取次の設定の保存先のフォルダか、人が許したフォルダ（表 T-773 の `IMPS-2280`）の中へファイルとして書くこと。'
+const CLAUSE_PLACES = '`GRS` は、取次で、鍵が告げる所として、設定の保存先のフォルダからの相対の名と、全部のパスだけを受けること。'
+const CLAUSE_OUTSIDE =
+  '`GRS` は、取次で、`..` を含む名・Windows の装置名を含む名・制御の文字か字の向きを変える文字を含む名・全部のパスのドライブの名のほかに `:` を含む名・空の部分か `.` だけの部分を含む名・点か空白で終わる部分を含む名・`<`・`>`・`"`・`?`・`*`・縦棒（U+007C）のどれかを含む名・`\\\\?\\` か `\\\\.\\` で始まる名・Windows のほかの OS でドライブの名か `\\` で始まる名・相対の名のうち解いた実の所が設定の保存先のフォルダの外へ出る名を断ること。'
+const CLAUSE_FULL_PATH =
+  '`GRS` は、取次で、全部のパスを、ドライブの名と区切り・`/`・ネットワークのフォルダの `\\\\` のどれかで始まるパスとすること。'
+const CLAUSE_PERMITTED = '全部のパスのフォルダに書いてよいかは、表 T-773 が決める。'
+const CLAUSE_SEPARATORS = 'Windows では、`GRS` は、取次で、名の `/` と `\\` を同じ区切りとして読んでから、名の始まりを見分けること。'
+const CLAUSE_READS_ONLY_LIST = '`GRS` は、取次で、許したフォルダの一覧（表 T-773 の `IMPS-2284`）のほかに、ファイルの中身を読まないこと'
 const CLAUSE_EXISTS =
   '取次の設定「上書きの前に確認する」が入っている間、もし鍵が告げる所にファイルが既にあり、`canOverwrite` が真でない場合、`GRS` は、取次で、書き込みを拒むこと。'
 const CLAUSE_BACKUP =
@@ -441,16 +452,29 @@ describe('AG-12 (9) / design 7: a name that leaves the folder, or is not the for
     ['../escape.json', () => '../escape.json'],
     ['..\\escape.json', () => '..\\escape.json'],
     ['sub/../../escape.json', () => 'sub/../../escape.json'],
-    ['an absolute path of this machine', (base) => join(base, 'abs-escape.json')],
-    ['the full path of a file inside the save folder', (base) => join(base, 'save', 'inside.json')],
-    ['a rooted path /abs-escape.json', () => '/abs-escape.json'],
     ['a drive-relative name C:x.json', () => 'C:x.json'],
-    ['a UNC path with backslashes', () => '\\\\server\\share\\a.json'],
-    ['a UNC path with slashes', () => '//server/share/a.json'],
+    ['a full path with ..', (base) => `${base}/save/../escape.json`],
+    ['a full path with a device name', (base) => join(base, 'con', 'a.json')],
+    ['a full path with a colon', (base) => join(base, 'a:b.json')],
+    ['a control character', () => 'a\u0007b.json'],
+    ['a character that turns the text direction', () => 'a\u202eb.json'],
+    ['a name starting with \\\\?\\', () => ['\\\\?', 'C:', 'a.json'].join('\\')],
+    ['a name starting with \\\\.\\', () => ['\\\\.', 'C:', 'a.json'].join('\\')],
     ['a device name con.json', () => 'con.json'],
     ['a device name NUL.json', () => 'NUL.json'],
     ['a device name aux.json', () => 'aux.json'],
     ['a name with a colon a:b.json', () => 'a:b.json'],
+    ['an empty part sub//a.json', () => 'sub//a.json'],
+    ['a part that is only a dot ./a.json', () => './a.json'],
+    ['a part that is only a dot sub/./a.json', () => 'sub/./a.json'],
+    ['a part that ends with a dot', () => 'sub./a.json'],
+    ['a part that ends with a space', () => 'sub /a.json'],
+    ['a name with <', () => 'a<b.json'],
+    ['a name with >', () => 'a>b.json'],
+    ['a name with "', () => 'a"b.json'],
+    ['a name with ?', () => 'a?b.json'],
+    ['a name with *', () => 'a*b.json'],
+    ['a name with U+007C', () => 'a|b.json'],
   ]
 
   it.each(bad)(`${CLAUSE_OUTSIDE} -- %s`, async (_label, make) => {
@@ -463,6 +487,62 @@ describe('AG-12 (9) / design 7: a name that leaves the folder, or is not the for
     expect(reasonOf(result)).toBe('badFileName')
     expect(refusalOf(result)?.['fileName'], 'AV-3: the refusal names the fileName it was handed').toBe(make(here.base))
     expect(filesUnder(here.base)).toEqual([])
+  })
+
+  const fullPaths: readonly (readonly [string, (base: string) => string, Json])[] = [
+    ['an absolute path of this machine', (base) => join(base, 'abs-escape.json'), {}],
+    ['a rooted path /abs-escape.json', () => '/abs-escape.json', {}],
+    ['a UNC path with backslashes', () => '\\\\server\\share\\a.json', { platform: 'win32' }],
+    ['a UNC path with slashes', () => '//server/share/a.json', { platform: 'win32' }],
+  ]
+
+  it.each(fullPaths)(`${CLAUSE_PLACES} -- %s outside every allowed folder, from a client that cannot be asked, is not written`, async (_label, make, options) => {
+    const here = place()
+    const started = await startRelay({ saveFolder: here.folder, ...options })
+    await connectPage(started, () => ({ result: { isAccepted: true, exportedContent: 'x' } }))
+    const result = await started.client.callTool('exportJson', { fileName: make(here.base) })
+    expect(result['isError']).not.toBe(true)
+    expect(structuredOf(result)['isAccepted']).toBe(false)
+    expect(reasonOf(result)).toBe('saveFolderNotAllowed')
+    expect(filesUnder(here.base)).toEqual([])
+  })
+
+  const windowsOnlyNames: readonly (readonly [string, string])[] = [
+    ['one backslash', '\\reports\\out.json'],
+    ['a drive letter and backslashes', ['C:', 'plans', 'out.json'].join('\\')],
+    ['a drive letter and slashes', ['c:', 'plans', 'out.json'].join('/')],
+  ]
+
+  it.each((['linux', 'darwin'] as const).flatMap((platform) => windowsOnlyNames.map(([label, name]) => [platform, label, name] as const)))(
+    `${CLAUSE_OUTSIDE} -- on %s a name that starts with %s`,
+    async (platform, _label, fileName) => {
+      const here = place()
+      const started = await startRelay({ saveFolder: here.folder, platform })
+      await connectPage(started, () => ({ result: { isAccepted: true, exportedContent: 'x' } }))
+      const result = await started.client.callTool('exportJson', { fileName })
+      expect(reasonOf(result)).toBe('badFileName')
+      expect(refusalOf(result)?.['fileName']).toBe(fileName)
+      expect(filesUnder(here.base)).toEqual([])
+    },
+  )
+
+  it(`${CLAUSE_PLACES} -- the full path of a file inside the save folder is written for a client that cannot show a question`, async () => {
+    const here = place()
+    const started = await startRelay({ saveFolder: here.folder })
+    const id = started.client.newId()
+    started.client.send({
+      jsonrpc: '2.0',
+      id,
+      method: 'initialize',
+      params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'agent under test', version: '1' } },
+    })
+    await started.client.answerTo(id)
+    await connectPage(started, () => ({ result: { isAccepted: true, exportedContent: 'x' } }))
+    const target = join(realpathSync(here.folder), 'inside.json')
+    const result = await started.client.callTool('exportJson', { fileName: target })
+    expect(structuredOf(result)).toMatchObject({ isAccepted: true, savedFilePath: target })
+    expect(readRepoFile(target, 'utf8')).toBe('x')
+    expect(started.client.messages.filter((one) => one['method'] === 'elicitation/create')).toEqual([])
   })
 
   it(`${CLAUSE_OUTSIDE} -- a name whose resolved real place leaves the folder (a link inside it) is refused`, async (context) => {
@@ -613,7 +693,7 @@ describe('AG-12 (9): a file that exists is not replaced unless canOverwrite is t
 // Spec: AG-12
 describe('AG-12 (9) -- the clauses slice 7 added, held verbatim', () => {
   const requirements = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
-  const clauses = [CLAUSE_WRITES, CLAUSE_OUTSIDE, CLAUSE_EXISTS, CLAUSE_BACKUP, CLAUSE_NO_DOCUMENT]
+  const clauses = [CLAUSE_WRITES, CLAUSE_PLACES, CLAUSE_FULL_PATH, CLAUSE_OUTSIDE, CLAUSE_PERMITTED, CLAUSE_SEPARATORS, CLAUSE_READS_ONLY_LIST, CLAUSE_EXISTS, CLAUSE_BACKUP, CLAUSE_NO_DOCUMENT]
   it.each(clauses)('the specification says: %s', (clause) => {
     expect(requirements).toContain(clause)
   })

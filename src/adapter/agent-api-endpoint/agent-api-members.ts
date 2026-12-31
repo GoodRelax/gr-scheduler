@@ -260,6 +260,7 @@ export type RefusalReason =
   | 'badFileName'
   | 'fileExists'
   | 'saveFolderUnavailable'
+  | 'saveFolderNotAllowed'
   | 'relayAgentApiVersionTooOld'
   | 'pageAgentApiVersionTooOld'
   | 'duplicateKey'

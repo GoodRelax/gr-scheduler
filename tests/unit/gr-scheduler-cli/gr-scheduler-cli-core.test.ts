@@ -1310,7 +1310,62 @@ describe('exports',
     ] as const)('IMPS-2255: on $platform takes the full path $fileName',
       /** @purity non-pure */
       ({ platform, fileName }) => {
-        expect(saveNameProblemOf(fileName, '.json', { takesFullPath: true, platform })).toBeNull()
+        expect(saveNameProblemOf(fileName, '.json', platform)).toBeNull()
+      },
+    )
+
+    const windowsOnlyNames = [
+      '\\reports\\out.json',
+      ['C:', 'plans', 'out.json'].join('\\'),
+      ['c:', 'plans', 'out.json'].join('/'),
+    ]
+
+    it.each((['linux', 'darwin'] as const).flatMap((platform) => windowsOnlyNames.map((fileName) => ({ platform, fileName }))))(
+      'IMPS-2255: on $platform refuses the name $fileName',
+      /** @purity non-pure */
+      ({ platform, fileName }) => {
+        expect(saveNameProblemOf(fileName, '.json', platform)).toEqual(expect.any(String))
+      },
+    )
+
+    it.skipIf(process.platform === 'win32').each(windowsOnlyNames)(
+      'SCN-440 on a system other than Windows exportJson refuses %s with badFileName and makes no file',
+      /** @purity non-pure */
+      async (fileName) => {
+        const cli = fixture()
+        const before = new Map(cli.files)
+        expect(await cli.run(['exportJson', PLAN, '--fileName', fileName])).toBe(1)
+        expect(JSON.parse(cli.stdout.join('\n'))).toMatchObject({
+          isAccepted: false,
+          refusal: { member: 'exportJson', reason: 'badFileName', fileName },
+        })
+        expect(cli.writes).toEqual([])
+        expect(cli.files).toEqual(before)
+      },
+    )
+
+    it.each(['a\u200b.json', 'a\u2060.json', 'a\ufeff.json', 'a\u200bb/out.json', 'a\u2060b/out.json', 'a\ufeffb/out.json'])(
+      'SCN-440 exportJson refuses the unseen character in %j with badFileName and makes no file',
+      /** @purity non-pure */
+      async (fileName) => {
+        const cli = fixture()
+        const before = new Map(cli.files)
+        expect(await cli.run(['exportJson', PLAN, '--fileName', fileName])).toBe(1)
+        expect(JSON.parse(cli.stdout.join('\n'))).toMatchObject({ isAccepted: false, refusal: { reason: 'badFileName', fileName } })
+        expect(cli.writes).toEqual([])
+        expect(cli.files).toEqual(before)
+      },
+    )
+
+    it('SCN-440 exportJson refuses the full path of the current folder followed by /../ with badFileName',
+      /** @purity non-pure */
+      async () => {
+        const cli = fixture()
+        const before = new Map(cli.files)
+        expect(await cli.run(['exportJson', PLAN, '--fileName', `${FAKE_FOLDER}/../${PLAN}`, '--canOverwrite'])).toBe(1)
+        expect(JSON.parse(cli.stdout.join('\n'))).toMatchObject({ isAccepted: false, refusal: { reason: 'badFileName' } })
+        expect(cli.writes).toEqual([])
+        expect(cli.files).toEqual(before)
       },
     )
 

@@ -187,7 +187,8 @@
       },
       "name": {
        "type": "string",
-       "maxLength": 255
+       "maxLength": 255,
+       "description": "The Name of the project in MSPDI. GRS does not show the value; title holds the name that GRS shows."
       },
       "subject": {
        "type": "string",
@@ -210,7 +211,8 @@
        "maxLength": 512
       },
       "revision": {
-       "type": "integer"
+       "type": "integer",
+       "description": "The number of times that the application that made the MSPDI file had saved the project."
       },
       "startDate": {
        "type": "string",
@@ -321,7 +323,7 @@
       "utcOffset"
      ],
      "additionalProperties": false,
-     "description": "GRS does not write scheduleDataTimeZone to MSPDI."
+     "description": "The time zone of every date-time in scheduleData. GRS does not write scheduleDataTimeZone to MSPDI."
     }
    },
    "required": [
@@ -401,11 +403,13 @@
       "meetingPeople",
       "smilingFace",
       "beerMug"
-     ]
+     ],
+     "description": "The shape of the Milestone Mark. Only a milestone has milestoneShape."
     },
     "start": {
      "type": "string",
-     "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-](?:(?:0\\d|1[0-3]):?[0-5]\\d|14:?00))?$"
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-](?:(?:0\\d|1[0-3]):?[0-5]\\d|14:?00))?$",
+     "description": "The planned start. actualStart holds the actual start."
     },
     "finish": {
      "type": "string",
@@ -537,7 +541,8 @@
       },
       "start": {
        "type": "string",
-       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-](?:(?:0\\d|1[0-3]):?[0-5]\\d|14:?00))?$"
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-](?:(?:0\\d|1[0-3]):?[0-5]\\d|14:?00))?$",
+       "description": "The planned start. actualStart holds the actual start."
       },
       "finish": {
        "type": "string",
@@ -551,7 +556,8 @@
       "parentTaskUid": {
        "type": "integer",
        "minimum": 1,
-       "maximum": 2147483647
+       "maximum": 2147483647,
+       "description": "The uid of the parent task in the WBS. When the key is absent, the task is at the top level of the WBS."
       },
       "hyperlinkAddress": {
        "type": "string",
@@ -561,7 +567,8 @@
       "hyperlink": {
        "type": "string",
        "minLength": 1,
-       "maxLength": 512
+       "maxLength": 512,
+       "description": "The title of the task link, not the address."
       }
      },
      "additionalProperties": false
@@ -769,7 +776,8 @@
         "meetingPeople",
         "smilingFace",
         "beerMug"
-       ]
+       ],
+       "description": "The shape of the Milestone Mark. Only a milestone has milestoneShape."
       },
       "fill": {
        "type": "object",
@@ -1950,7 +1958,8 @@
        6,
        7
       ]
-     }
+     },
+     "description": "The day of the week as an MSPDI code: 1 is Sunday, 2 is Monday, and so on to 7, Saturday. The codes differ from project.weekStartDay, where 0 is Sunday."
     },
     "weekStartDay": {
      "type": "integer",
@@ -2199,12 +2208,14 @@
     "taskUid": {
      "type": "integer",
      "minimum": 1,
-     "maximum": 2147483647
+     "maximum": 2147483647,
+     "description": "The uid of the task that the resource works on."
     },
     "resourceUid": {
      "type": "integer",
      "minimum": 1,
-     "maximum": 2147483647
+     "maximum": 2147483647,
+     "description": "The uid of the resource that works on the task."
     }
    },
    "required": [
@@ -2224,12 +2235,14 @@
     "taskUid": {
      "type": "integer",
      "minimum": 1,
-     "maximum": 2147483647
+     "maximum": 2147483647,
+     "description": "The uid of the task that the resource works on."
     },
     "resourceUid": {
      "type": "integer",
      "minimum": 1,
-     "maximum": 2147483647
+     "maximum": 2147483647,
+     "description": "The uid of the resource that works on the task."
     }
    },
    "required": [
@@ -3766,7 +3779,8 @@
        "description": "While GRS shows times of day, each clock adds a row under the Time Ruler."
       },
       "isTimeOfDayVisible": {
-       "type": "boolean"
+       "type": "boolean",
+       "description": "Whether GRS shows the time of day wherever GRS shows a date-time. The date-times in scheduleData keep the time of day either way."
       },
       "dayWidthPx": {
        "type": "number",
@@ -3916,7 +3930,8 @@
        ],
        "required": [
         "type"
-       ]
+       ],
+       "description": "The place that the Schedule Canvas shows first when GRS opens the Schedule Document."
       },
       "scheduleCanvasElements": {
        "type": "object",
@@ -3929,13 +3944,15 @@
          "type": "boolean"
         },
         "isBaselineOutlineVisible": {
-         "type": "boolean"
+         "type": "boolean",
+         "description": "Whether GRS draws the tasks in scheduleData.baselineTasks as Baseline Outlines over the current tasks."
         },
         "isAssigneeLabelVisible": {
          "type": "boolean"
         },
         "isActualToPlannedDurationLabelVisible": {
-         "type": "boolean"
+         "type": "boolean",
+         "description": "Whether GRS shows the Actual to Planned Duration Label of each started task: the actual duration as a percentage of the planned duration."
         },
         "isProgressStatusMarkVisible": {
          "type": "boolean",
@@ -4039,7 +4056,8 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 2147483647
-         }
+         },
+         "description": "The uids of the tasks whose row has a check in the table. When the key is absent, no row has a check."
         },
         "columnFilters": {
          "allOf": [
@@ -4296,7 +4314,8 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 2147483647
-         }
+         },
+         "description": "The uids of the tasks whose row has a check in the table. When the key is absent, no row has a check."
         },
         "columnFilters": {
          "allOf": [
@@ -4545,10 +4564,12 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 2147483647
-         }
+         },
+         "description": "The uids of the resources whose row has a check in the table. When the key is absent, no resource row has a check."
         },
         "isUnassignedChecked": {
-         "type": "boolean"
+         "type": "boolean",
+         "description": "Whether the table row that stands for the tasks without an assignee has a check."
         },
         "columnFilters": {
          "allOf": [
@@ -4877,7 +4898,8 @@
     "affectedArea": {
      "type": "string",
      "minLength": 1,
-     "maxLength": 512
+     "maxLength": 512,
+     "description": "The part of the Schedule Document that the change affects, in the words of the writer."
     },
     "reason": {
      "type": "string",

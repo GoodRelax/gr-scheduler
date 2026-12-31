@@ -53,9 +53,10 @@ describe('CR-799 the page has an English block and a Japanese block, each with i
 })
 
 describe('CR-799 each block names the save folder, how to change it and the OneDrive caution', () => {
-  it.each(BLOCKS)('%s: Save folder, ${DOCUMENTS}/GRS and Confirm before overwrite', (_name, block) => {
+  it.each(BLOCKS)('%s: Save folder, ${HOME}/Documents/GRS and Confirm before overwrite', (_name, block) => {
     expect(block).toContain('Save folder')
-    expect(block).toContain('${DOCUMENTS}/GRS')
+    expect(block).toContain('${HOME}/Documents/GRS')
+    expect(block).not.toContain('${DOCUMENTS}')
     expect(block).toContain('Confirm before overwrite')
   })
 
