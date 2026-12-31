@@ -153,7 +153,6 @@ const COMMAND_TEXTS: readonly CommandText[] = [
 // Why: the text columns no command writes; a column the schema adds must land in one of the two lists.
 const COLUMNS_NO_COMMAND_WRITES: readonly TextColumn[] = [
   'Editor.name',
-  'ScheduleData.lastMspdiImport.fileName',
   'Calendar.name',
   'BaselineTask.name',
   'ChangeLogEntry.changedBy.name',

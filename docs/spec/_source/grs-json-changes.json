@@ -118,6 +118,13 @@
    "entity": "Task",
    "column": "calendarUid",
    "summary": "Removed Task.calendarUid."
+  },
+  {
+   "grsJsonVersion": "2.1.0",
+   "kind": "removed",
+   "entity": "ScheduleData",
+   "column": "lastMspdiImport",
+   "summary": "Removed ScheduleData.lastMspdiImport."
   }
  ]
 }

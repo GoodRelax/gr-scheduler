@@ -525,7 +525,7 @@
      "documentStamp     Last change, last save and last editor",
      "documentSettings  How GRS shows the schedule on opening",
      "scheduleData      Schedule data",
-     "  +- head values: scheduleDataTimeZone, sourceFormat, importedTopTaskOutlineLevel, mspdiImportCount, lastMspdiImport, highestIssuedUid",
+     "  +- head values: scheduleDataTimeZone, sourceFormat, importedTopTaskOutlineLevel, mspdiImportCount, highestIssuedUid",
      "  +- same as MSPDI: project, calendars, tasks, resources, assignments",
      "  +- passthrough lists: passthroughCalendars, passthroughTasks, passthroughResources, passthroughAssignments",
      "  +- GRS only: taskGroups, baselineTasks, highlightBoxes, commentBoxes",
@@ -799,62 +799,6 @@
       "minimum": 0,
       "default": 0
      }
-    },
-    {
-     "seat": 177,
-     "name": "lastMspdiImport",
-     "type": "オブジェクト",
-     "required": false,
-     "key": "",
-     "origin": "GRS",
-     "exchange": "",
-     "meaning": {
-      "ja": "最後の MSPDI のインポート（インポートするたびに上書き。一度もインポートしていなければ無い）。人と AI エージェントがこのオブジェクトを読む。GRS は代わりに mspdiImportCount を比べる"
-     },
-     "schemaNote": {
-      "en": "People and AI agents read lastMspdiImport; GRS compares mspdiImportCount instead."
-     },
-     "schema": {
-      "type": "object",
-      "additionalProperties": false
-     },
-     "columns": [
-      {
-       "seat": 178,
-       "name": "importedAt",
-       "type": "UTC の時刻",
-       "required": true,
-       "key": "",
-       "origin": "GRS",
-       "exchange": "",
-       "meaning": {
-        "ja": "インポートした時（UTC）"
-       },
-       "schema": {
-        "$ref": "#/$defs/UtcInstant"
-       }
-      },
-      {
-       "seat": 179,
-       "name": "fileName",
-       "type": "文字列（1〜255 字）",
-       "required": true,
-       "key": "",
-       "origin": "GRS",
-       "exchange": "",
-       "meaning": {
-        "ja": "インポートしたファイルの名（フォルダーを除く）。GRS はファイル名だけを書き、フォルダーを決して書かない。こうして、ファイルは個人のパスを持たない"
-       },
-       "schemaNote": {
-        "en": "GRS writes the file name only, never the folder, so that the file keeps no personal path."
-       },
-       "schema": {
-        "type": "string",
-        "minLength": 1,
-        "maxLength": 255
-       }
-      }
-     ]
     },
     {
      "seat": 20,

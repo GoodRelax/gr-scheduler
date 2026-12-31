@@ -21,13 +21,6 @@ export interface ScheduleData {
   readonly importedTopTaskOutlineLevel?: number
   /** AT-21 */
   readonly mspdiImportCount?: number
-  /** AT-177 */
-  readonly lastMspdiImport?: {
-    /** AT-178 */
-    readonly importedAt: UtcInstant
-    /** AT-179 */
-    readonly fileName: string
-  }
   /** AT-20 */
   readonly highestIssuedUid?: number
   /** AT-180 */

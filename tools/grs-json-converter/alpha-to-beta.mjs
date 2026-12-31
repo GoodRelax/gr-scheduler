@@ -11,6 +11,7 @@ import {
   scheduleWithMspdiOmissions,
   taskOmissionNoteOf,
 } from './mspdi-omissions.mjs'
+import { scheduleImportOmissionOf } from './schedule-import-omission.mjs'
 
 /** The only alpha shape this converter reads (both alpha releases share it). */
 export const ALPHA_SCHEMA_VERSION = '2026-10-19T00:35:37Z'
@@ -94,6 +95,7 @@ function uidName(uid) {
  *   into grs-json-versions.json, and the test reads the same file. Step JCS-2 (early-beta-to-semver.mjs) then
  *   writes GRS JSON 1.0.0 from the result, and step JCS-3 (semver-1-to-2.mjs) GRS JSON 2.0.0.
  * @returns {Converted | Refused}
+ * @purity pure
  */
 export function convertAlphaToBeta(alpha, betaSchemaVersionUtc) {
   if (typeof betaSchemaVersionUtc !== 'string' || !UTC_INSTANT.test(betaSchemaVersionUtc)) {
@@ -694,6 +696,9 @@ function recordAndDropFormerTaskColumns(task, notes) {
 /** @param {unknown} alpha @param {string} betaSchemaVersionUtc @param {Notes} notes @returns {Obj} @purity non-pure */
 function convertDocument(alpha, betaSchemaVersionUtc, notes) {
   const checked = checkedAlphaDocument(alpha)
+  const importOmissionNote = scheduleImportOmissionOf(checked.schedule).notes[0]
+    ?? scheduleImportOmissionOf(checked.scheduleData).notes[0]
+  if (importOmissionNote !== undefined) notes.add(importOmissionNote)
   const sessionIdOf = importSessionIdDeriver(checked)
   const tasks = checked.schedule.tasks.map(
     /** @purity non-pure */ (/** @type {unknown} */ task) => isObject(task) ? recordAndDropFormerTaskColumns(task, notes) : task,

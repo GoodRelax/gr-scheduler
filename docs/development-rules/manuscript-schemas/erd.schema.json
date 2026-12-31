@@ -488,7 +488,7 @@
      "items": {
       "$ref": "#/$defs/column"
      },
-     "description": "The keys of a nested object (grs, style, lastMspdiImport ...) or of the objects of an array, in order. Each is a column with a seat of its own, printed in table T-058 with a dotted name."
+     "description": "The keys of a nested object (for example, grs or style) or of the objects of an array, in order. Each is a column with a seat of its own, printed in table T-058 with a dotted name."
     },
     "settings": {
      "const": true,

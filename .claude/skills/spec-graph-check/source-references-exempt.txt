@@ -21,3 +21,4 @@ docs/spec/_source/grs-json-changes.json | documentSettings | CR-955: the contrac
 docs/spec/_source/grs-json-changes.json | documentSettings.scheduleCanvasElements | CR-955: a presentation key of table T-202; IMPS-2291 converts the key in it that changed its name
 docs/spec/_source/grs-json-changes.json | documentSettings.tableWindows | CR-955: a presentation key of table T-203; IMPS-2291 converts the column value in it that changed its name
 docs/spec/_source/grs-json-changes.json | Task.calendarUid | CR-961: a removed row names the key an older document carries; no key holds the value, since MSPDI export writes the project calendar
+docs/spec/_source/grs-json-changes.json | ScheduleData.lastMspdiImport | CR-961: the removed row identifies the former import record for readers of older documents

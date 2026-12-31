@@ -277,10 +277,10 @@
    "to": "docs/spec/_source/erd.json",
    "family": "entity names",
    "fields": {
-    "entity": 12
+    "entity": 13
    },
    "prefixes": [],
-   "count": 12
+   "count": 13
   },
   {
    "from": "docs/spec/_source/mspdi-custom-fields.json",
@@ -1478,6 +1478,13 @@
   {
    "from": "docs/spec/_source/grs-json-changes.json",
    "field": "column",
+   "token": "ScheduleData.lastMspdiImport",
+   "status": "unresolved",
+   "count": 1
+  },
+  {
+   "from": "docs/spec/_source/grs-json-changes.json",
+   "field": "column",
    "token": "ScheduleDocument.buildVersionUtc",
    "status": "unresolved",
    "count": 1
@@ -1928,7 +1935,7 @@
    "CM": 57
   },
   "docs/spec/_source/erd.json": {
-   "AT": 208,
+   "AT": 205,
    "DV": 24,
    "ET": 40,
    "RL": 32

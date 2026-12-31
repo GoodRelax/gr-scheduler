@@ -3,7 +3,7 @@
  "$id": "https://goodrelax.github.io/gr-scheduler/spec/_source/grs-document.schema.json",
  "$comment": "Generated from docs/spec/_source/erd.json, settings.json and grs-json-changes.json by erd_json_to_schema.py (npm run gen). Never edit by hand. x-grsChanges lists the keys that each version added, removed, renamed or replaced, oldest first. To open a document of an older major version, convert the document first on the GRS JSON Version Converter page: https://goodrelax.github.io/gr-scheduler/grs-json-converter/",
  "title": "GRS JSON document",
- "description": "Terms:\nGRS is GoodRelax Scheduler, which opens and edits a Schedule Document and reads and writes GRS JSON files, the format that the GRS JSON Schema defines.\nMSPDI (Microsoft Project XML Data Interchange) is the XML file format that Microsoft Project uses. GRS can also read and write MSPDI (.xml) files.\nGRS maps MSPDI elements to camelCase keys unless a description specifies a different mapping. GRS uses actualStop, plannedResume and isSuspended for task progress.\nConcepts:\nWBS is the tree of parent and child tasks, as in MSPDI.\nTask groups are GRS's own objects that let GRS draw several tasks in one Task Group Lane. Each task names exactly one task group in grs.taskGroupId.\nAn MSPDI object keeps the values that only GRS uses under the key grs of the same MSPDI object.\nGRS counts working days using a single calendar: the calendar that project.calendarUid names.\nGRS keeps other MSPDI values in grs.passthrough and whole elements in passthrough lists. GRS skips original values that export rules replace or omit.\nA key that starts with # is a note that GRS keeps for GRS, not an MSPDI element. No XML element name can contain #, so the key never collides with an MSPDI element. GRS never writes a key that starts with # to MSPDI. Do not add, rename, change or delete a key that starts with # or the value of the key.\nGRS derives task progress from actualStart, actualStop, actualFinish, isSuspended and plannedResume. GRS calculates the actual to planned duration percentage for display and API queries only.\nDelay Diagnosis: GRS never stores Delay Diagnosis results in a GRS JSON file, because a stored result goes out of date as soon as the Schedule Document changes.\nA key whose name ends in Px holds a length in screen pixels (CSS pixels).\nA key whose name ends in Percent holds a percentage.\nA key whose name ends in Ratio holds a scale factor, where 1 means the same size.\nThe shape of GRS JSON:\n$schema           Address of the GRS JSON Schema\ngrsJsonVersion    Version of the GRS JSON format\nwriterBuiltAt     Build time of the GRS that wrote the file\ndocumentStamp     Last change, last save and last editor\ndocumentSettings  How GRS shows the schedule on opening\nscheduleData      Schedule data\n  +- head values: scheduleDataTimeZone, sourceFormat, importedTopTaskOutlineLevel, mspdiImportCount, lastMspdiImport, highestIssuedUid\n  +- same as MSPDI: project, calendars, tasks, resources, assignments\n  +- passthrough lists: passthroughCalendars, passthroughTasks, passthroughResources, passthroughAssignments\n  +- GRS only: taskGroups, baselineTasks, highlightBoxes, commentBoxes\nchangeLogEntries  Notes on changes\nOmit a property that has no value: never write null or [].",
+ "description": "Terms:\nGRS is GoodRelax Scheduler, which opens and edits a Schedule Document and reads and writes GRS JSON files, the format that the GRS JSON Schema defines.\nMSPDI (Microsoft Project XML Data Interchange) is the XML file format that Microsoft Project uses. GRS can also read and write MSPDI (.xml) files.\nGRS maps MSPDI elements to camelCase keys unless a description specifies a different mapping. GRS uses actualStop, plannedResume and isSuspended for task progress.\nConcepts:\nWBS is the tree of parent and child tasks, as in MSPDI.\nTask groups are GRS's own objects that let GRS draw several tasks in one Task Group Lane. Each task names exactly one task group in grs.taskGroupId.\nAn MSPDI object keeps the values that only GRS uses under the key grs of the same MSPDI object.\nGRS counts working days using a single calendar: the calendar that project.calendarUid names.\nGRS keeps other MSPDI values in grs.passthrough and whole elements in passthrough lists. GRS skips original values that export rules replace or omit.\nA key that starts with # is a note that GRS keeps for GRS, not an MSPDI element. No XML element name can contain #, so the key never collides with an MSPDI element. GRS never writes a key that starts with # to MSPDI. Do not add, rename, change or delete a key that starts with # or the value of the key.\nGRS derives task progress from actualStart, actualStop, actualFinish, isSuspended and plannedResume. GRS calculates the actual to planned duration percentage for display and API queries only.\nDelay Diagnosis: GRS never stores Delay Diagnosis results in a GRS JSON file, because a stored result goes out of date as soon as the Schedule Document changes.\nA key whose name ends in Px holds a length in screen pixels (CSS pixels).\nA key whose name ends in Percent holds a percentage.\nA key whose name ends in Ratio holds a scale factor, where 1 means the same size.\nThe shape of GRS JSON:\n$schema           Address of the GRS JSON Schema\ngrsJsonVersion    Version of the GRS JSON format\nwriterBuiltAt     Build time of the GRS that wrote the file\ndocumentStamp     Last change, last save and last editor\ndocumentSettings  How GRS shows the schedule on opening\nscheduleData      Schedule data\n  +- head values: scheduleDataTimeZone, sourceFormat, importedTopTaskOutlineLevel, mspdiImportCount, highestIssuedUid\n  +- same as MSPDI: project, calendars, tasks, resources, assignments\n  +- passthrough lists: passthroughCalendars, passthroughTasks, passthroughResources, passthroughAssignments\n  +- GRS only: taskGroups, baselineTasks, highlightBoxes, commentBoxes\nchangeLogEntries  Notes on changes\nOmit a property that has no value: never write null or [].",
  "x-grsChanges": [
   {
    "grsJsonVersion": "2026-11-29T06:07:34Z",
@@ -23,7 +23,7 @@
   },
   {
    "grsJsonVersion": "2.1.0",
-   "description": "Added Task.grs.aiUsageNote. Removed Task.calendarUid."
+   "description": "Added Task.grs.aiUsageNote. Removed Task.calendarUid. Removed ScheduleData.lastMspdiImport."
   }
  ],
  "type": "object",
@@ -711,26 +711,6 @@
      "type": "integer",
      "minimum": 0,
      "default": 0
-    },
-    "lastMspdiImport": {
-     "description": "People and AI agents read lastMspdiImport; GRS compares mspdiImportCount instead.",
-     "type": "object",
-     "properties": {
-      "importedAt": {
-       "$ref": "#/$defs/UtcInstant"
-      },
-      "fileName": {
-       "description": "GRS writes the file name only, never the folder, so that the file keeps no personal path.",
-       "type": "string",
-       "minLength": 1,
-       "maxLength": 255
-      }
-     },
-     "required": [
-      "importedAt",
-      "fileName"
-     ],
-     "additionalProperties": false
     },
     "highestIssuedUid": {
      "description": "The highest uid that GRS has issued, one counter for tasks, resources, assignments and calendars. When the key is absent, GRS takes the highest uid of the four lists on opening.",

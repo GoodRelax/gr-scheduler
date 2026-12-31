@@ -25,6 +25,7 @@ import {
   scheduleWithMspdiOmissions,
   taskOmissionNoteOf,
 } from './mspdi-omissions.mjs'
+import { scheduleImportOmissionOf } from './schedule-import-omission.mjs'
 
 /** The root key of the semver versions (JCV-3, JCV-4). */
 const VERSION_KEY = 'grsJsonVersion'
@@ -787,7 +788,9 @@ export function convertSemver1ToSemver2(document, grsJsonVersion, textColumns = 
   const calendar = () => (read ??= projectCalendarOf(document['scheduleData']))
   /** @type {Map<string, string[]>} */
   const omissionUidsByNote = new Map()
-  const tasksConverted = changedAt(withPercentNamesRenamed(document), ['scheduleData', 'tasks'], (tasks) =>
+  const scheduleOmission = scheduleImportOmissionOf(document['scheduleData'])
+  const withoutImportRecord = changedAt(document, ['scheduleData'], () => scheduleOmission.scheduleFields)
+  const tasksConverted = changedAt(withPercentNamesRenamed(withoutImportRecord), ['scheduleData', 'tasks'], (tasks) =>
     Array.isArray(tasks) ? tasks.map((task) => (
       isFields(task) ? convertedTask(recordAndDropFormerTaskColumns(task, omissionUidsByNote), calendar(), noted) : task
     )) : tasks)
@@ -823,7 +826,7 @@ export function convertSemver1ToSemver2(document, grsJsonVersion, textColumns = 
     doc,
     notes: [
       ...noteOf(CUT_NOTE, noted.cut), ...textNotes, ...progressNotes, ...finishTimeNotes,
-      ...statusDateNotes, ...columnNotes, ...(omissions?.notes ?? []),
+      ...statusDateNotes, ...columnNotes, ...(omissions?.notes ?? []), ...scheduleOmission.notes,
     ],
   }
 }

@@ -27,7 +27,6 @@ erDiagram
         列挙 sourceFormat "GRS・3 値"
         整数 importedTopTaskOutlineLevel "Consume・0 以上"
         整数 mspdiImportCount "GRS・0 以上"
-        オブジェクト lastMspdiImport "GRS"
         整数 highestIssuedUid "GRS・0〜2147483647"
         Project project "GRS"
         Calendar[] calendars "GRS"
@@ -392,9 +391,6 @@ erDiagram
 | AT-143 | `ScheduleData` | `sourceFormat` | 列挙（3 値） | 可 | — | GRS | — | 元の形式 |
 | AT-139 | `ScheduleData` | `importedTopTaskOutlineLevel` | 整数（0 以上） | 可 | — | Consume | — | インポートしたファイルのタスクが`OutlineLevel` を数え始める数（`FR-021`。プロジェクトの要約タスクは数えない —— 表 T-265 の `MR-4`）。エクスポートはこの数から書く。**既定は `1`** |
 | AT-21 | `ScheduleData` | `mspdiImportCount` | 整数（0 以上） | 可 | — | GRS | — | インポートごとの通し番号。値は `tbl-settings.md` の `S-71`、進め方と照合は表 T-032 の `MG-13`。**既定は `0`** |
-| AT-177 | `ScheduleData` | `lastMspdiImport` | オブジェクト | 可 | — | GRS | — | 最後の MSPDI のインポート（インポートするたびに上書き。一度もインポートしていなければ無い）。人と AI エージェントがこのオブジェクトを読む。GRS は代わりに mspdiImportCount を比べる |
-| AT-178 | `ScheduleData` | `lastMspdiImport.importedAt` | UTC の時刻 | 否 | — | GRS | — | インポートした時（UTC） |
-| AT-179 | `ScheduleData` | `lastMspdiImport.fileName` | 文字列（1〜255 字） | 否 | — | GRS | — | インポートしたファイルの名（フォルダーを除く）。GRS はファイル名だけを書き、フォルダーを決して書かない。こうして、ファイルは個人のパスを持たない |
 | AT-20 | `ScheduleData` | `highestIssuedUid` | 整数（0〜2147483647） | 可 | — | GRS | — | 発番済みの `uid` の最大値。**複製（`FR-033`）の採番はここに従う**。キーが無い文書を開くとき、`GRS` は 4 つの配列の `uid` の最大をこの値にする（表 T-239 の `TC-2`） |
 | AT-180 | `ScheduleData` | `project` | `Project` | 可 | — | GRS | — | プロジェクト（1 件）。scheduleData.project は、プロジェクト全体の値だけを持つ。MSPDI のリスト（calendars, tasks, resources, assignments）は、MSPDI のように project の中に入らず、scheduleData の中で project と並ぶ |
 | AT-181 | `ScheduleData` | `calendars` | `Calendar[]` | 可 | — | GRS | — | カレンダー。GRS は、project.calendarUid が指すカレンダーのほかのカレンダーを、MSPDI へ書き戻すためだけに持つ |

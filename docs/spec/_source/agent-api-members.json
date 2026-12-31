@@ -4342,12 +4342,6 @@
       }
      },
      {
-      "type": "'lastMspdiImport'",
-      "meaning": {
-       "ja": "`GRS JSON` の `scheduleData` の `lastMspdiImport`"
-      }
-     },
-     {
       "type": "'highestIssuedUid'",
       "meaning": {
        "ja": "`GRS JSON` の `scheduleData` の `highestIssuedUid`"

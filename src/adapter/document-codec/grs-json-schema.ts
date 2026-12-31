@@ -1974,21 +1974,6 @@ const GRS_DOCUMENT_SCHEMA: SchemaNode = {
           type: ['integer'],
           minimum: 0,
         },
-        lastMspdiImport: {
-          type: ['object'],
-          required: ['importedAt', 'fileName'],
-          closed: true,
-          properties: {
-            importedAt: {
-              ref: 'UtcInstant',
-            },
-            fileName: {
-              type: ['string'],
-              minLength: 1,
-              maxLength: 255,
-            },
-          },
-        },
         highestIssuedUid: {
           type: ['integer'],
           minimum: 0,

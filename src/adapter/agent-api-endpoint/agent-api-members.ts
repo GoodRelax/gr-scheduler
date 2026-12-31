@@ -449,7 +449,6 @@ export type DocumentPartName =
   | 'sourceFormat'
   | 'importedTopTaskOutlineLevel'
   | 'mspdiImportCount'
-  | 'lastMspdiImport'
   | 'highestIssuedUid'
   | 'calendars'
   | 'passthroughCalendars'

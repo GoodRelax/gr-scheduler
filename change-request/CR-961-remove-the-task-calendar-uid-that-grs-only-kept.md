@@ -63,6 +63,15 @@
 - MSPDI に原値を書き戻さない作業時間や費用は、第 5 節で扱う。
 - 変更の台帳の原稿の既存スキーマには、`removed` の説明に無告知の読み捨てという文が残る。`IMPS-1389` も同じ事を定めるが、GRS のコードに捨てる処理は無い。同じメジャーの古いファイルが `Task.calendarUid` を持つとき、GRS は、知らない列の問い（`RS-25`）を出す。この食い違いは CR-961 では直さず、台帳に記録を頼む。
 
+## 5. 第 3 部 — MSPDI のインポート記録を除く
+
+- 持ち主は、最後の MSPDI インポートの時刻とファイル名を保つ `ScheduleData.lastMspdiImport` を GRS JSON から外すと決めた。画面も計算も旧記録を参照しない。
+- ERD と用語集から親と子の列を外し、Agent API と MCP の `readDocument` の部分の一覧から旧記録を外す。プロンプトに添えるスキーマは ERD から刷る。
+- `mspdiImportCount` と `grs.importOrigin` は従来どおり扱う。取り込み、合流、取り消しには既存の経路を使う。
+- α 版・先行 β 版・1.x の変換は、旧記録を除いて変換の注を出す。同じメジャーの文書を GRS で開くときは、知らない列の問い（`RS-25`）が出る。
+- GRS JSON `2.1.0` と Agent API `4.2.0` を保つ。変更の台帳では、`Task.calendarUid` の行の次に旧記録の `removed` の行を置く。
+- `SCN-679` は MSPDI の置き換えと合流を確かめる。`SCN-680` は 1.x の変換結果と変換の注を確かめる。
+
 ## 5. 後半 —— MSPDI の持ち回りから使わない原値を除く
 
 - `CR-961-remove-list.txt` の裁定を `docs/spec/_source/mspdi-read-omissions.json` に移す。原稿は `entity`・`elementPath`・`rowScope` を持ち、旧列がある項目は `formerColumn` も持つ。MSPDI の読み込みと古い GRS JSON の変換は同じ原稿を使う。

@@ -533,7 +533,6 @@ test('DFC-3773: a merge whose two incoming tasks land on one current task, one b
   const current = documentWith([task(10, 'Alpha', '2026-04-06T08:00:00', '2026-04-10T17:00:00')], (d) => {
     d.scheduleData.tasks[0].grs.importOrigin = origin
     d.scheduleData.mspdiImportCount = 1
-    d.scheduleData.lastMspdiImport = { importedAt: '2026-04-01T00:00:00Z', fileName: 'wbs-3773.xml' }
   })
   await openFile('press-3773-current.json', conforming(current))
   expect(await taskNames(), 'premise: the current document opened').toEqual(['Alpha'])

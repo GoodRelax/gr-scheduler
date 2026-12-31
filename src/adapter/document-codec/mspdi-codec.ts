@@ -553,7 +553,6 @@ function scheduleDataFromRoot(
     ...withoutUndefined({
       importedTopTaskOutlineLevel: tasks.outlineBase,
       mspdiImportCount: current.mspdiImportCount,
-      lastMspdiImport: current.lastMspdiImport,
     }),
     ...withListKeys('Tasks', tasks.rows, tasks.carried),
     ...withListKeys('Resources', resources.rows, resources.carried),
