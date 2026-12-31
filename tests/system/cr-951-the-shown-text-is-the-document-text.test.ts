@@ -31,7 +31,8 @@ const FIELDS: readonly Field[] = [
   { row: 'PR-1', limit: 512, isUrl: false, source: 'PR-58', read: (task) => textOf(task['name']) },
   { row: 'PR-2', limit: 65535, isUrl: false, source: 'PR-1', read: (task) => textOf(task['notes']) },
   { row: 'PR-52', limit: 512, isUrl: false, source: 'PR-1', read: (task) => textOf(task['hyperlink']) },
-  { row: 'PR-51', limit: 512, isUrl: true, source: 'PR-1', read: (task) => textOf(task['hyperlinkAddress']) },
+  // Why: the URL holds 2048 characters (BGQA146); the 512 of MS Project applies to the MSPDI export alone (EX-60).
+  { row: 'PR-51', limit: 2048, isUrl: true, source: 'PR-1', read: (task) => textOf(task['hyperlinkAddress']) },
   { row: 'PR-58', limit: 1024, isUrl: false, source: 'PR-1', read: (task) => textOf(task.grs?.['aiUsageNote']) },
 ]
 
@@ -386,8 +387,8 @@ test('a composition over the URL limit put in place of chosen characters leaves 
   const uid = await openTaskPanel(page)
   const cdp = await context.newCDPSession(page)
   const url = fieldOf(page, 'PR-51')
-  const start = URL_HEAD + 'a'.repeat(400)
-  await test.step('Given the URL holds 420 characters, settled, and ten of them are chosen', async () => {
+  const start = URL_HEAD + 'a'.repeat(1880)
+  await test.step('Given the URL holds 1900 characters, settled, and ten of them are chosen', async () => {
     await url.click()
     await url.fill(start)
     await pressOutside(page)
