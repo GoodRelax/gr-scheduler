@@ -369,7 +369,7 @@
 
 `npm run gen` で作り直した生成物（本 PR に入れた）: `grs-document.schema.json`・`grs-commands.schema.json`・`fig-erd-detail.md`・`tbl-row-id-prefixes.md`・`source-relations.json`、`src/adapter/document-codec/grs-json-schema.ts`、`src/entity/document-model/document/document.ts`（`TEXT_COLUMN_LENGTHS` の 3 列が 2048）、`image-to-grs-json-prompt.json`、変換のページ（`docs/grs-json-converter/index.html`・`grs-json-versions.json`、`build_converter_page.py` で作った）。
 
-コードの席が直す所（本 PR の木で、単体試験 15 件が落ちる。どれもコードの側の試験で、古い URL の上限か古いスキーマの指紋を持つか、新しい理由の行 `RS-143`・`RS-144` をまだ登録していない）:
+コードの席が直す所（本 PR の木で、単体試験 13 件が落ちる見込み。どれもコードの側の試験で、古い URL の上限か古いスキーマの指紋を持つか、新しい理由の行 `RS-143` をまだ登録していない）:
 
 | 試験のファイル | 落ちる件数 | 直し方 |
 | --- | --- | --- |
@@ -377,8 +377,8 @@
 | `tests/contract/cr-951-over-long-file-opens-after-a-question.contract.test.ts` | 3 | `SCN-389` の URL を 2,100 字にする |
 | `tests/contract/cr-951-screen-field-limit.contract.test.ts` | 3 | `SCN-383`・`SCN-384` の URL を 2,049 字にし、告げる文の上限を 2,048 にする |
 | `tests/contract/cr-951-text-length-limit.contract.test.ts` | 2 | `SCN-391` の URL（2,049 字は外し、1,000 字は残す）と、空の文字の断りの文の上限 |
-| `tests/contract/cr-712-the-display-manner-of-every-task-group.contract.test.ts` | 3 | 理由の数（106 → 108、辞書の項は 101 → 103）と、表示の仕方の表に `RS-143`（`show`）・`RS-144`（`report`）を足す |
-| `tests/contract/t-233-reason-words-tell-the-row.contract.test.ts` | 3 | `RS-143`・`RS-144` の場面と語を読み合わせ、指紋を記録する |
+| `tests/contract/cr-712-the-display-manner-of-every-task-group.contract.test.ts` | 2 | 理由の数（106 → 107、辞書の項は 101 → 102）と、表示の仕方の表に `RS-143`（`show`）を足す（`RS-144` は BGQA147 の問 2 の答えで消した） |
+| `tests/contract/t-233-reason-words-tell-the-row.contract.test.ts` | 2 | `RS-143` の場面と語を読み合わせ、指紋を記録する |
 
 足すコード: `IMPS-2330`（`mspdi-codec.ts` の読む道の `columnValueOf`/`isColumnValue` で、`Task/HyperlinkAddress` だけを 512 字（UTF-16 の単位）で照らし、超えれば `passthrough` に残して数え、`RS-144` で告げる）、`EX-60`（`src/adapter/document-codec/mspdi-codec.ts` の書き出しで、512 字を超える `hyperlinkAddress` を書かず数える。`passthrough` の要素は今のとおり書き戻す。MS Project の上限 512 は定数 1 つにする）、理由の行 `RS-143`・`RS-144`（`notification-reasons.json` と `display-words.json`。語は BGQA147 の推奨で仮に作り、`// Provisional: OPQ-95` を付ける）、`SCN-534`・`SCN-535`・`SCN-538` の試験。
 
@@ -410,7 +410,7 @@
 | 中-3 `JDG-3287` との関係を台帳に書く文が無い | 直した。下の「統合役に書いてほしい文」に置いた |
 | 軽-1 512 字の数え方と定数の出どころ | 数え方を `EX-60` と `IMPS-2330` に書いた（UTF-16 の単位）。設定の表（表 T-206）に行は置かない —— 512 は利用者が変える値ではなく MS Project の事実なので、コードの定数 1 つにする（11.3） |
 | 軽-2 `Agent API` と GRS CLI の `exportMspdi` に外した数が届かない | 本 PR では直さない。`EX-20` の `RS-108` も同じ穴を持ち、直すには `ExportOutcome` の形（外に出る名前）を変える。2 つをまとめて別の CR で決めるよう、調整役に頼んだ |
-| 軽-3 時間で消える知らせだと見落とす | 直した。`RS-143` は閉じるまで残す表示にし、BGQA147 の問 1 の選択肢に時間で消す表示（b）も並べた |
+| 軽-3 時間で消える知らせだと見落とす | 直した。`RS-143` は閉じるまで残す表示にし、BGQA147 の問 1 の選択肢に時間で消す表示（b）も並べた（答えは a） |
 
 統合役に書いてほしい文（`rulings.md`、BGQA146 の答えを写すとき）:
 
@@ -436,3 +436,20 @@
 - 置き換え（`IC-71`）は文書を丸ごと替える操作なので、本行の外に置き、変えない。
 - 確かめの席の中-2（前回予定として重ねたときの `RS-144`）は、仕様を変えない。`IMPS-2330` は「`passthrough` に残したとき」に告げると言い、重ねでは `passthrough` に残さないので、告げないのが仕様どおりである。コードの席が直す。
 - 本節が足した ID: `MG-16`、`SCN-539`。
+
+### 11.9 BGQA147 の答え（2026-12-31）
+
+- 問 1: 答えは a。`RS-143` の語（文と次の手段の日英）と表示の仕方（閉じるまで残す）が決まった。仮の印 `OPQ-95` を外した。
+- 問 2: オーナーの答えは「インポートするときに何の確認も要らん。そもそも各タスクに URL が付いているかどうか知る由もない」。インポートでは告げない。理由の行 `RS-144`（原稿の 2 つと生成物）、`IMPS-2330` の告げる文、`SCN-538` の告げる手順、付録 A.3 の `OPQ-95` の行、2 つの仮の印を消した。
+- 残したもの: `IMPS-2330`（MSPDI を読むとき、512 字を超える URL を `passthrough` に残し、往復で失わない）。告げなくても往復は守れる。`IMPS-2330` に「残したことを告げないこと」を書き、`SCN-538` で確かめる。
+- 決まった語:
+
+| | 日本語 | 英語 |
+| --- | --- | --- |
+| 文（`text`） | 「MS Project は 512 字を超えるハイパーリンク URL を持てないので、GRS は {count} 個の URL を外して、MSPDI のファイルに書き出しました」 | "GRS exported the MSPDI file without the hyperlink URLs longer than 512 characters, because MS Project holds hyperlink URLs of up to 512 characters. Hyperlink URLs left out: {count}." |
+| 次の手段（`nextStep`） | 「GRS の文書は URL を持ったままです。リンクを MS Project で使うときは、長い URL を短いリンク（例: SharePoint の［リンクのコピー］で作るリンク）に替えてから、もう一度書き出してください」 | "The GRS document still holds the URLs. To use the links in MS Project, replace each long URL with a short link, for example a link made with "Copy link" in SharePoint, and export the file again." |
+
+統合役に書いてほしい文（`rulings.md`）:
+
+> BGQA147（2026-12-31）: 問 1 は a —— MSPDI へ書き出すとき、512 字を超えて外したハイパーリンク URL の数を `RS-143` の語で告げ、作成者が閉じるまで残す。問 2 —— MSPDI を読むとき、512 字を超える URL を `passthrough` に残したことは告げない（作成者はどのタスクに URL があるかを知らない）。
+
