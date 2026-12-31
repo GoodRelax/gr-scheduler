@@ -46,6 +46,12 @@ export function costDefinitionsFromRoot(root: XmlElement): readonly XmlElement[]
     ))
 }
 
+// Spec: IMPS-878, EX-41
+/** @purity pure */
+export function isOmittedRow(entity: string, integerOf: (elementName: string) => number | null): boolean {
+  return readOmissions.omittedRows.some((row) => row.entity === entity && integerOf(row.elementPath) === row.value)
+}
+
 interface OmissionContext {
   readonly isHeldRow: boolean
   readonly isCostOmitted: (parent: XmlElement, child: XmlElement) => boolean
