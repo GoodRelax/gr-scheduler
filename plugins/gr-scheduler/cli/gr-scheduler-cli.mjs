@@ -373,12 +373,12 @@ var grs_commands_schema_default = {
 								"startSlopeElapsedMinutes": {
 									"type": "integer",
 									"minimum": 0,
-									"description": "The Start Slope in elapsed minutes: GRS slants the start edge of the Plan Bar inward, from start toward finish, to mark a start that is not firm, without changing the schedule. 1 day is 1440 minutes: GRS counts every minute, nights, weekends and holidays included, and does not use project.minutesPerDay (for example, 2160 is 1 day and 12 hours). 1 day of the Actual Duration is one working day of project.minutesPerDay minutes, so 1 day of a slope is longer. startSlopeElapsedMinutes plus finishSlopeElapsedMinutes must not exceed the elapsed minutes from the planned start to the planned finish (start and finish, not actualStart and actualFinish): a task from 2026-12-07T08:00:00 to 2026-12-09T17:00:00 holds at most 3420 in the two keys together. GRS refuses a document or a command that exceeds the limit, so shorten the slopes when you shorten the task. GRS draws a slope only on a rectangle or a chevron. Omit the key when the start has no slope. 0 is not the same as an omitted key: on a chevron, 0 draws a flat start edge, and an omitted key keeps the usual notch; on a rectangle, both draw a vertical edge. Hiding the time of day on the screen does not change startSlopeElapsedMinutes."
+									"description": "The Start Slope in elapsed minutes: GRS slants the start edge of the Plan Bar inward, from start toward finish, to mark a start that is not firm, without changing the schedule. Elapsed minutes count nights, weekends and holidays, so 1 day is 1440 minutes. startSlopeElapsedMinutes plus finishSlopeElapsedMinutes must not exceed the elapsed minutes from start to finish. GRS draws a slope only on a rectangle or a chevron. Omit the key when the start has no slope: on a chevron, 0 draws a flat start edge, and an omitted key keeps the usual notch."
 								},
 								"finishSlopeElapsedMinutes": {
 									"type": "integer",
 									"minimum": 0,
-									"description": "The Finish Slope in elapsed minutes: GRS slants the finish edge of the Plan Bar inward, from finish toward start, to mark a finish that is not firm, without changing the schedule. 1 day is 1440 minutes: GRS counts every minute, nights, weekends and holidays included, and does not use project.minutesPerDay (for example, 2160 is 1 day and 12 hours). 1 day of the Actual Duration is one working day of project.minutesPerDay minutes, so 1 day of a slope is longer. startSlopeElapsedMinutes plus finishSlopeElapsedMinutes must not exceed the elapsed minutes from the planned start to the planned finish (start and finish, not actualStart and actualFinish): a task from 2026-12-07T08:00:00 to 2026-12-09T17:00:00 holds at most 3420 in the two keys together. GRS refuses a document or a command that exceeds the limit, so shorten the slopes when you shorten the task. GRS draws a slope only on a rectangle or a chevron. Omit the key when the finish has no slope. 0 is not the same as an omitted key: on a chevron, 0 draws a flat finish edge, and an omitted key keeps the usual tip; on a rectangle, both draw a vertical edge. Hiding the time of day on the screen does not change finishSlopeElapsedMinutes."
+									"description": "The Finish Slope in elapsed minutes: GRS slants the finish edge of the Plan Bar inward, from finish toward start, to mark a finish that is not firm, without changing the schedule. The rules of startSlopeElapsedMinutes also apply to finishSlopeElapsedMinutes. On a chevron, 0 draws a flat finish edge, and an omitted key keeps the usual tip."
 								}
 							},
 							"additionalProperties": false
@@ -3592,7 +3592,7 @@ var grs_document_schema_default = {
 	$id: "https://goodrelax.github.io/gr-scheduler/spec/_source/grs-document.schema.json",
 	$comment: "Generated from docs/spec/_source/erd.json, settings.json and grs-json-changes.json by erd_json_to_schema.py (npm run gen). Never edit by hand. x-grsChanges lists the keys that each version added, removed, renamed or replaced, oldest first. To open a document of an older major version, convert the document first on the GRS JSON Version Converter page: https://goodrelax.github.io/gr-scheduler/grs-json-converter/",
 	title: "GRS JSON document",
-	description: "Terms:\nGRS is GoodRelax Scheduler, which opens and edits a Schedule Document and reads and writes GRS JSON files, the format that the GRS JSON Schema defines.\nMSPDI (Microsoft Project XML Data Interchange) is the XML file format that Microsoft Project uses. GRS can also read and write MSPDI (.xml) files.\nGRS maps MSPDI elements to camelCase keys unless a description specifies a different mapping. GRS uses actualStop, plannedResume and isSuspended for task progress.\nConcepts:\nWBS is the tree of parent and child tasks, as in MSPDI.\nTask groups are GRS's own objects that let GRS draw several tasks in one Task Group Lane. Each task names exactly one task group in grs.taskGroupId.\nAn MSPDI object keeps the values that only GRS uses under the key grs of the same MSPDI object.\nGRS counts working days using a single calendar: the calendar that project.calendarUid names.\nGRS keeps other MSPDI values in grs.passthrough and whole elements in passthrough lists. GRS skips original values that export rules replace or omit.\nA key that starts with # is a note that GRS keeps for GRS, not an MSPDI element. No XML element name can contain #, so the key never collides with an MSPDI element. GRS never writes a key that starts with # to MSPDI. Do not add, rename, change or delete a key that starts with # or the value of the key.\nGRS derives task progress from actualStart, actualStop, actualFinish, isSuspended and plannedResume. GRS calculates the actual to planned duration percentage for display and API queries only.\nDelay Diagnosis: GRS never stores Delay Diagnosis results in a GRS JSON file, because a stored result goes out of date as soon as the Schedule Document changes.\nA key whose name ends in Px holds a length in screen pixels (CSS pixels).\nA key whose name ends in Percent holds a percentage.\nA key whose name ends in Ratio holds a scale factor, where 1 means the same size.\nThe shape of GRS JSON:\n$schema           Address of the GRS JSON Schema\ngrsJsonVersion    Version of the GRS JSON format\nwriterBuiltAt     Build time of the GRS that wrote the file\ndocumentStamp     Last change, last save and last editor\ndocumentSettings  How GRS shows the schedule on opening\nscheduleData      Schedule data\n  +- head values: scheduleDataTimeZone, sourceFormat, importedTopTaskOutlineLevel, mspdiImportCount, lastMspdiImport, highestIssuedUid\n  +- same as MSPDI: project, calendars, tasks, resources, assignments\n  +- passthrough lists: passthroughCalendars, passthroughTasks, passthroughResources, passthroughAssignments\n  +- GRS only: taskGroups, baselineTasks, highlightBoxes, commentBoxes\nchangeLogEntries  Notes on changes\nOmit a property that has no value: never write null or [].",
+	description: "Terms:\nGRS is GoodRelax Scheduler, which opens and edits a Schedule Document and reads and writes GRS JSON files, the format that the GRS JSON Schema defines.\nMSPDI (Microsoft Project XML Data Interchange) is the XML file format that Microsoft Project uses. GRS can also read and write MSPDI (.xml) files.\nGRS maps MSPDI elements to camelCase keys with the same meaning and values, unless a description specifies a difference. GRS uses actualStop, plannedResume and isSuspended for task progress.\nConcepts:\nWBS is the tree of parent and child tasks, as in MSPDI.\nTask groups are GRS's own objects that let GRS draw several tasks in one Task Group Lane. Each task names exactly one task group in grs.taskGroupId.\nAn MSPDI object keeps the values that only GRS uses under the key grs of the same MSPDI object.\nGRS counts working days using a single calendar: the calendar that project.calendarUid names.\nGRS keeps the other MSPDI values in grs.passthrough, and the MSPDI elements outside the lists of scheduleData in the passthrough lists. When GRS reads an MSPDI file, GRS drops the values that GRS never writes back to MSPDI, such as work, costs and rates.\nA key that starts with # is a note that GRS keeps for GRS, not an MSPDI element. No XML element name can contain #, so the key never collides with an MSPDI element. GRS never writes a key that starts with # to MSPDI. Do not add, rename, change or delete a key that starts with # or the value of the key.\nGRS derives task progress from actualStart, actualStop, actualFinish, isSuspended and plannedResume. GRS calculates the actual to planned duration percentage for display and API queries only.\nDelay Diagnosis: GRS never stores Delay Diagnosis results in a GRS JSON file, because a stored result goes out of date as soon as the Schedule Document changes.\nA key whose name ends in Px holds a length in screen pixels (CSS pixels).\nA key whose name ends in Percent holds a percentage.\nA key whose name ends in Ratio holds a scale factor, where 1 means the same size.\nThe shape of GRS JSON:\n$schema           Address of the GRS JSON Schema\ngrsJsonVersion    Version of the GRS JSON format\nwriterBuiltAt     Build time of the GRS that wrote the file\ndocumentStamp     Last change, last save and last editor\ndocumentSettings  How GRS shows the schedule on opening\nscheduleData      Schedule data\n  +- head values: scheduleDataTimeZone, sourceFormat, importedTopTaskOutlineLevel, documentMergeCount, highestIssuedUid\n  +- same as MSPDI: project, calendars, tasks, resources, assignments\n  +- passthrough lists: passthroughCalendars, passthroughTasks, passthroughResources, passthroughAssignments\n  +- GRS only: taskGroups, baselineTasks, highlightBoxes, commentBoxes\nchangeLogEntries  Notes on changes\nOmit a property that has no value: never write null or [].",
 	"x-grsChanges": [
 		{
 			"grsJsonVersion": "2026-11-29T06:07:34Z",
@@ -3608,7 +3608,7 @@ var grs_document_schema_default = {
 		},
 		{
 			"grsJsonVersion": "2.0.0",
-			"description": "Replaced Task.grs.startSlopeCalendarDays with startSlopeElapsedMinutes. Replaced Task.grs.finishSlopeCalendarDays with finishSlopeElapsedMinutes. Renamed Task.stop to actualStop. Renamed Task.resume to plannedResume. Replaced Task.resumeValid with isSuspended. Removed Task.percentComplete. Renamed documentSettings.scheduleCanvasElements.isPercentCompleteLabelVisible to isActualToPlannedDurationLabelVisible. Renamed the column percentComplete in documentSettings.tableWindows to actualToPlannedDurationPercent."
+			"description": "Replaced Task.grs.startSlopeCalendarDays with startSlopeElapsedMinutes. Replaced Task.grs.finishSlopeCalendarDays with finishSlopeElapsedMinutes. Renamed Task.stop to actualStop. Renamed Task.resume to plannedResume. Replaced Task.resumeValid with isSuspended. Removed Task.percentComplete. Renamed documentSettings.scheduleCanvasElements.isPercentCompleteLabelVisible to isActualToPlannedDurationLabelVisible. Renamed the column percentComplete in documentSettings.tableWindows to actualToPlannedDurationPercent. Removed Task.calendarUid. Removed scheduleData.lastMspdiImport. Renamed scheduleData.mspdiImportCount to documentMergeCount. Renamed Task.grs.importOrigin.mspdiImportCountWhenLastIncluded to documentMergeCountWhenLastIncluded. Removed Task.grs.passthrough.#StopCountedFrom. Removed the passthrough values that GRS never writes back to MSPDI."
 		},
 		{
 			"grsJsonVersion": "2.1.0",
@@ -3632,7 +3632,7 @@ var grs_document_schema_default = {
 		},
 		"writerBuiltAt": {
 			"description": "The UTC time, to the second, of the build of the GRS that wrote the file. The value serves debugging only; grsJsonVersion tells whether GRS can read the file.",
-			"title": "GRS build that wrote the file",
+			"title": "Build time of the GRS that wrote the file",
 			"$ref": "#/$defs/UtcInstant"
 		},
 		"documentStamp": {
@@ -4099,26 +4099,11 @@ var grs_document_schema_default = {
 					"minimum": 0,
 					"default": 1
 				},
-				"mspdiImportCount": {
-					"description": "The number of times that GRS has merged a file into the Schedule Document. Opening a file in place of the Schedule Document does not count.",
+				"documentMergeCount": {
+					"description": "The number of times that GRS has merged a file, GRS JSON or MSPDI, into the Schedule Document. Opening a file in place of the Schedule Document does not count.",
 					"type": "integer",
 					"minimum": 0,
 					"default": 0
-				},
-				"lastMspdiImport": {
-					"description": "People and AI agents read lastMspdiImport; GRS compares mspdiImportCount instead.",
-					"type": "object",
-					"properties": {
-						"importedAt": { "$ref": "#/$defs/UtcInstant" },
-						"fileName": {
-							"description": "GRS writes the file name only, never the folder, so that the file keeps no personal path.",
-							"type": "string",
-							"minLength": 1,
-							"maxLength": 255
-						}
-					},
-					"required": ["importedAt", "fileName"],
-					"additionalProperties": false
 				},
 				"highestIssuedUid": {
 					"description": "The highest uid that GRS has issued, one counter for tasks, resources, assignments and calendars. When the key is absent, GRS takes the highest uid of the four lists on opening.",
@@ -4160,7 +4145,7 @@ var grs_document_schema_default = {
 					"items": { "$ref": "#/$defs/Task" }
 				},
 				"passthroughTasks": {
-					"description": "The whole MSPDI Task elements outside tasks[], such as the project summary task.",
+					"description": "The MSPDI Task elements outside tasks[], such as the project summary task.",
 					"type": "array",
 					"minItems": 1,
 					"items": {
@@ -4183,7 +4168,7 @@ var grs_document_schema_default = {
 					"items": { "$ref": "#/$defs/Resource" }
 				},
 				"passthroughResources": {
-					"description": "The whole MSPDI Resource elements outside resources[]. GRS keeps the elements only to write the elements back to MSPDI.",
+					"description": "The MSPDI Resource elements outside resources[]. GRS keeps the elements only to write the elements back to MSPDI.",
 					"type": "array",
 					"minItems": 1,
 					"items": {
@@ -4206,7 +4191,7 @@ var grs_document_schema_default = {
 					"items": { "$ref": "#/$defs/Assignment" }
 				},
 				"passthroughAssignments": {
-					"description": "The whole MSPDI Assignment elements outside assignments[], such as an element whose ResourceUID is -65535, the MSPDI value for no resource.",
+					"description": "The MSPDI Assignment elements outside assignments[], such as an element whose ResourceUID is -65535, the MSPDI value for no resource.",
 					"type": "array",
 					"minItems": 1,
 					"items": {
@@ -4229,7 +4214,7 @@ var grs_document_schema_default = {
 					"items": { "$ref": "#/$defs/TaskGroup" }
 				},
 				"baselineTasks": {
-					"description": "GRS maps baseline dates to Baseline number 0 of each matching task in MSPDI. GRS asks before replacing the baseline. Each Baseline Outline uses the shape of the current task with the same uid.",
+					"description": "The baseline: the earlier start and finish of tasks, which GRS compares with the current plan. GRS maps baseline dates to Baseline number 0 of each matching task in MSPDI. GRS asks before replacing the baseline. Each Baseline Outline uses the shape of the current task with the same uid.",
 					"type": "array",
 					"minItems": 1,
 					"items": { "$ref": "#/$defs/BaselineTask" }
@@ -4500,7 +4485,7 @@ var grs_document_schema_default = {
 		},
 		"Task": {
 			"type": "object",
-			"description": "A task without actual dates has not started. A finished task has actualStart and actualFinish only among the five progress keys. An unfinished task with actualStart also has actualStop. Only suspended tasks have isSuspended set to true and may have plannedResume. GRS rejects inconsistent combinations.",
+			"description": "A task without actual dates has not started. A finished task has actualStart and actualFinish only among the five progress keys (actualStart, actualStop, isSuspended, plannedResume and actualFinish). An unfinished task with actualStart also has actualStop. Only suspended tasks have isSuspended set to true and may have plannedResume. GRS rejects inconsistent combinations.",
 			"properties": {
 				"uid": { "$ref": "#/$defs/Uid" },
 				"name": {
@@ -4525,7 +4510,7 @@ var grs_document_schema_default = {
 					"$ref": "#/$defs/DateTime"
 				},
 				"isSuspended": {
-					"description": "Only suspended tasks carry isSuspended. On MSPDI export, GRS omits the MSPDI Resume and ResumeValid elements.",
+					"description": "Only suspended tasks carry isSuspended. On MSPDI export, GRS omits the MSPDI Resume and ResumeValid elements. The MSPDI file does not say that the task is suspended, so GRS reads the task back as in progress.",
 					"type": "boolean",
 					"const": true
 				},
@@ -4538,10 +4523,6 @@ var grs_document_schema_default = {
 				"actualFinish": {
 					"description": "Only finished tasks have actualFinish. A task reaches completion only when actualStart and actualFinish have values.",
 					"$ref": "#/$defs/DateTime"
-				},
-				"calendarUid": {
-					"description": "GRS records the incoming task calendar UID and uses the project calendar UID for export.",
-					"$ref": "#/$defs/Uid"
 				},
 				"deadline": { "$ref": "#/$defs/DateTime" },
 				"hyperlink": {
@@ -4573,12 +4554,12 @@ var grs_document_schema_default = {
 					"type": "object",
 					"properties": {
 						"startSlopeElapsedMinutes": {
-							"description": "The Start Slope in elapsed minutes: GRS slants the start edge of the Plan Bar inward, from start toward finish, to mark a start that is not firm, without changing the schedule. 1 day is 1440 minutes: GRS counts every minute, nights, weekends and holidays included, and does not use project.minutesPerDay (for example, 2160 is 1 day and 12 hours). 1 day of the Actual Duration is one working day of project.minutesPerDay minutes, so 1 day of a slope is longer. startSlopeElapsedMinutes plus finishSlopeElapsedMinutes must not exceed the elapsed minutes from the planned start to the planned finish (start and finish, not actualStart and actualFinish): a task from 2026-12-07T08:00:00 to 2026-12-09T17:00:00 holds at most 3420 in the two keys together. GRS refuses a document or a command that exceeds the limit, so shorten the slopes when you shorten the task. GRS draws a slope only on a rectangle or a chevron. Omit the key when the start has no slope. 0 is not the same as an omitted key: on a chevron, 0 draws a flat start edge, and an omitted key keeps the usual notch; on a rectangle, both draw a vertical edge. Hiding the time of day on the screen does not change startSlopeElapsedMinutes.",
+							"description": "The Start Slope in elapsed minutes: GRS slants the start edge of the Plan Bar inward, from start toward finish, to mark a start that is not firm, without changing the schedule. Elapsed minutes count nights, weekends and holidays, so 1 day is 1440 minutes. startSlopeElapsedMinutes plus finishSlopeElapsedMinutes must not exceed the elapsed minutes from start to finish. GRS draws a slope only on a rectangle or a chevron. Omit the key when the start has no slope: on a chevron, 0 draws a flat start edge, and an omitted key keeps the usual notch.",
 							"type": "integer",
 							"minimum": 0
 						},
 						"finishSlopeElapsedMinutes": {
-							"description": "The Finish Slope in elapsed minutes: GRS slants the finish edge of the Plan Bar inward, from finish toward start, to mark a finish that is not firm, without changing the schedule. 1 day is 1440 minutes: GRS counts every minute, nights, weekends and holidays included, and does not use project.minutesPerDay (for example, 2160 is 1 day and 12 hours). 1 day of the Actual Duration is one working day of project.minutesPerDay minutes, so 1 day of a slope is longer. startSlopeElapsedMinutes plus finishSlopeElapsedMinutes must not exceed the elapsed minutes from the planned start to the planned finish (start and finish, not actualStart and actualFinish): a task from 2026-12-07T08:00:00 to 2026-12-09T17:00:00 holds at most 3420 in the two keys together. GRS refuses a document or a command that exceeds the limit, so shorten the slopes when you shorten the task. GRS draws a slope only on a rectangle or a chevron. Omit the key when the finish has no slope. 0 is not the same as an omitted key: on a chevron, 0 draws a flat finish edge, and an omitted key keeps the usual tip; on a rectangle, both draw a vertical edge. Hiding the time of day on the screen does not change finishSlopeElapsedMinutes.",
+							"description": "The Finish Slope in elapsed minutes: GRS slants the finish edge of the Plan Bar inward, from finish toward start, to mark a finish that is not firm, without changing the schedule. The rules of startSlopeElapsedMinutes also apply to finishSlopeElapsedMinutes. On a chevron, 0 draws a flat finish edge, and an omitted key keeps the usual tip.",
 							"type": "integer",
 							"minimum": 0
 						},
@@ -4712,7 +4693,7 @@ var grs_document_schema_default = {
 		},
 		"ImportOrigin": {
 			"type": "object",
-			"description": "Which MSPDI file and task an imported task came from.",
+			"description": "Which merged file, GRS JSON or MSPDI, and which task in the file the task came from.",
 			"properties": {
 				"sourceProjectUid": {
 					"type": "string",
@@ -4725,11 +4706,11 @@ var grs_document_schema_default = {
 					"maximum": 2147483647
 				},
 				"importSessionId": {
-					"description": "The id stands in for sourceProjectUid when the MSPDI file had no Project UID.",
+					"description": "The id of the last merge whose file contained the task. GRS makes one new importSessionId for each merge, so tasks from the same merge have the same importSessionId. GRS writes importSessionId but does not read importSessionId.",
 					"$ref": "#/$defs/Uuid"
 				},
-				"mspdiImportCountWhenLastIncluded": {
-					"description": "A copy of scheduleData.mspdiImportCount at the last import whose file contained the task. A value below the current count means that the latest import left the task out.",
+				"documentMergeCountWhenLastIncluded": {
+					"description": "A copy of scheduleData.documentMergeCount at the last merge whose file contained the task. A value below the current count means that the file of the latest merge did not contain the task.",
 					"type": "integer",
 					"minimum": 1
 				}
@@ -4737,7 +4718,7 @@ var grs_document_schema_default = {
 			"required": [
 				"sourceTaskUid",
 				"importSessionId",
-				"mspdiImportCountWhenLastIncluded"
+				"documentMergeCountWhenLastIncluded"
 			],
 			"additionalProperties": false
 		},
@@ -5252,13 +5233,13 @@ var grs_document_schema_default = {
 			]
 		},
 		"Passthrough": {
-			"description": "GRS keeps MSPDI child elements by name and restores only values that the export rules preserve. GRS omits keys starting with # from MSPDI. People and AI agents must preserve such keys and values. Under Project, Calendars, Tasks, Resources and Assignments hold only children outside the rows. GRS stores the rows as objects. GRS uses #ImportedOutlineNumber to detect changes of parent or level and rebuilds WBS and WBSLevel for affected tasks, descendants and duplicate codes.",
+			"description": "GRS keeps MSPDI child elements by name to write the elements back to MSPDI. When GRS reads an MSPDI file, GRS drops the elements that GRS never writes back, such as Work, Cost, StandardRate and the CalendarUID of a task. GRS omits keys starting with # from MSPDI. People and AI agents must preserve such keys and values. In project.grs.passthrough, the keys Calendars, Tasks, Resources and Assignments hold only the child elements other than Calendar, Task, Resource and Assignment. GRS keeps the Calendar, Task, Resource and Assignment elements in the lists of scheduleData. GRS uses #ImportedOutlineNumber to detect changes of parent or level and rebuilds WBS and WBSLevel for affected tasks, descendants and duplicate codes.",
 			"type": "object",
 			"minProperties": 1,
 			"additionalProperties": { "$ref": "#/$defs/MspdiValue" }
 		},
 		"MspdiElement": {
-			"description": "One whole MSPDI element that GRS does not hold as an entity, keyed by child element names.",
+			"description": "One MSPDI element that GRS does not hold as an entity, keyed by child element names. GRS drops the child elements that GRS never writes back to MSPDI, such as Work and Cost.",
 			"type": "object",
 			"minProperties": 1,
 			"additionalProperties": { "$ref": "#/$defs/MspdiValue" }
@@ -5726,13 +5707,6 @@ const COLUMN_SHAPES = {
 			choices: null,
 			min: null,
 			max: null,
-			isRequired: false
-		},
-		calendarUid: {
-			kind: "integer",
-			choices: null,
-			min: 1,
-			max: 2147483647,
 			isRequired: false
 		},
 		deadline: {
@@ -6472,23 +6446,15 @@ const ENTITY_ROWS = [
 		scheduleKey: "tasks",
 		hasManyRows: true,
 		primaryKey: ["uid"],
-		foreignKeys: [
-			{
-				fromColumn: "calendarUid",
-				child: "Calendar",
-				toColumn: "uid"
-			},
-			{
-				fromColumn: "parentTaskUid",
-				child: "Task",
-				toColumn: "uid"
-			},
-			{
-				fromColumn: "grs.taskGroupId",
-				child: "TaskGroup",
-				toColumn: "id"
-			}
-		],
+		foreignKeys: [{
+			fromColumn: "parentTaskUid",
+			child: "Task",
+			toColumn: "uid"
+		}, {
+			fromColumn: "grs.taskGroupId",
+			child: "TaskGroup",
+			toColumn: "id"
+		}],
 		nested: [{
 			column: "grs.importOrigin",
 			entity: "ImportOrigin",
@@ -11446,15 +11412,15 @@ const INVARIANTS = [
 		kind: "range",
 		/** @purity pure */
 		find: ({ schedule }) => {
-			const ceiling = schedule.mspdiImportCount ?? 0;
+			const ceiling = schedule.documentMergeCount ?? 0;
 			return taskBreaches(
 				schedule,
 				/** @purity pure */
 				(task, index) => {
 					const origin = task.grs.importOrigin;
-					if (origin !== void 0 && origin.mspdiImportCountWhenLastIncluded > ceiling) return {
+					if (origin !== void 0 && origin.documentMergeCountWhenLastIncluded > ceiling) return {
 						at: `/scheduleData/tasks/${index}/grs/importOrigin`,
-						what: `Task uid ${task.uid} was last included at import ${origin.mspdiImportCountWhenLastIncluded}, past the document's ${ceiling}`
+						what: `Task uid ${task.uid} was last included at import ${origin.documentMergeCountWhenLastIncluded}, past the document's ${ceiling}`
 					};
 					return null;
 				}
@@ -15106,10 +15072,10 @@ var settings = [
 	},
 	{
 		"specTableRowId": "K-86",
-		"keys": ["mspdiImportCount"],
+		"keys": ["documentMergeCount"],
 		"label": {
-			"ja": "MSPDI のインポート回数",
-			"en": "mspdiImportCount"
+			"ja": "文書の合流回数",
+			"en": "documentMergeCount"
 		}
 	},
 	{
@@ -24020,11 +23986,6 @@ const TEXT_COLUMN_LENGTHS = {
 			"/documentSettings/tableWindows/resourceListWindow/columnFilters/*/hiddenValues/*"
 		]
 	},
-	"ScheduleData.lastMspdiImport.fileName": {
-		min: 1,
-		max: 255,
-		places: ["/scheduleData/lastMspdiImport/fileName"]
-	},
 	"Project.name": {
 		min: 0,
 		max: 255,
@@ -27632,7 +27593,7 @@ function isDayType(value) {
 }
 // src/use-case/edit-document/whole-schedule-shift.ts
 const COMMAND_ROW = "CM-99";
-const TASK_COLUMNS$1 = DATE_COLUMNS$1.Task;
+const TASK_COLUMNS = DATE_COLUMNS$1.Task;
 const BASELINE_COLUMNS = ["start", "finish"];
 const HIGHLIGHT_COLUMNS = DATE_COLUMNS$1.HighlightBox;
 const LEADER_COLUMNS = DATE_COLUMNS$1.LeaderTarget;
@@ -27748,7 +27709,7 @@ function movedDocument(document, shift, origin) {
 	const within = workingCalendarOf(data);
 	const onSide = instantOnSideReader(within);
 	const project = data.project === void 0 ? void 0 : movedRow(data.project, PROJECT_COLUMNS$1, projectSideOf, shift, "project", data.project);
-	const tasks = movedRows(lists.tasks, (task) => movedRow(task, TASK_COLUMNS$1, sideReaderOf(within, origin, onSide, task), shift, `task ${task.uid}`, data.project));
+	const tasks = movedRows(lists.tasks, (task) => movedRow(task, TASK_COLUMNS, sideReaderOf(within, origin, onSide, task), shift, `task ${task.uid}`, data.project));
 	const baselineTasks = movedRows(lists.baselineTasks, (one) => movedRow(one, BASELINE_COLUMNS, sideReaderOf(within, origin, onSide, one), shift, `baseline ${one.uid}`, data.project));
 	const highlightBoxes = movedRows(lists.highlightBoxes, (box) => movedRow(box, HIGHLIGHT_COLUMNS, AS_DAY, shift, `highlightBox ${box.id}`));
 	const commentBoxes = movedRows(lists.commentBoxes, (box) => movedCommentBox(box, shift));
@@ -27784,7 +27745,7 @@ function daysToMoveOf(document) {
 	const lists = listsOf(document.scheduleData);
 	const { scrollPosition, fitDayRange } = document.documentSettings ?? {};
 	return [
-		...cellDaysOf(lists.tasks, TASK_COLUMNS$1),
+		...cellDaysOf(lists.tasks, TASK_COLUMNS),
 		...cellDaysOf(lists.baselineTasks, BASELINE_COLUMNS),
 		...cellDaysOf(lists.highlightBoxes, HIGHLIGHT_COLUMNS),
 		...cellDaysOf(lists.commentBoxes.map((box) => box.leaderTarget), LEADER_COLUMNS),
@@ -34888,14 +34849,14 @@ function isFitToScreenRequired(document) {
 	return !(document.scheduleData.taskGroups ?? NO_TASK_GROUPS).some((group) => group.id === place.topEdgeTaskGroupId);
 }
 /** @purity pure */
-function emptyReport(choice, mspdiImportCount) {
+function emptyReport(choice, documentMergeCount) {
 	return {
 		choice,
 		undo: "oneStep",
 		isHistoryDiscarded: false,
 		isFitToScreenRequired: false,
 		source: "notJudged",
-		mspdiImportCount,
+		documentMergeCount,
 		candidates: [],
 		overwrittenTaskUids: [],
 		addedTaskUids: [],
@@ -34909,9 +34870,9 @@ function emptyReport(choice, mspdiImportCount) {
 	};
 }
 /** @purity pure */
-function mergeReportOf(judged, document, mspdiImportCount, uids, untouched, withoutTaskGroup, dropped) {
+function mergeReportOf(judged, document, documentMergeCount, uids, untouched, withoutTaskGroup, dropped) {
 	return {
-		...emptyReport("merge", mspdiImportCount),
+		...emptyReport("merge", documentMergeCount),
 		undo: "oneStep",
 		isFitToScreenRequired: isFitToScreenRequired(document),
 		source: judged.source,
@@ -35010,6 +34971,7 @@ function mergedTaskUids(input, incoming, tally) {
 	const added = [];
 	const addedAsDifferent = [];
 	const takenByUid = currentTasksTakenByUid(input);
+	const heldUids = new Set(input.index.taskByUid.keys());
 	for (const task of incoming.tasks) {
 		const plan = input.plans.get(task.uid) ?? { kind: "fresh" };
 		if (plan.kind === "carried" && !takenByUid.has(plan.currentTaskUid) || plan.kind === "candidate" && input.decided.get(task.uid) === "same") {
@@ -35024,8 +34986,10 @@ function mergedTaskUids(input, incoming, tally) {
 				taskUid: tally.highWater
 			});
 		} else {
-			mergedUidOf.set(task.uid, task.uid);
-			added.push(task.uid);
+			const uid = uidKeptUnlessHeld(task.uid, heldUids, tally.highWater);
+			tally.highWater = Math.max(tally.highWater, uid);
+			mergedUidOf.set(task.uid, uid);
+			added.push(uid);
 		}
 	}
 	return {
@@ -35085,14 +35049,16 @@ function keptLongPassthroughOf(task, kept, context) {
 function mergedGrsOf(task, uid, context) {
 	const { request } = context.input;
 	const kept = context.input.index.taskByUid.get(uid);
+	const sourceProjectUid = heldValue(context.incomingProject.uid);
 	const importOrigin = {
-		...context.incomingProject.uid === void 0 ? {} : { sourceProjectUid: context.incomingProject.uid },
+		...sourceProjectUid === void 0 ? {} : { sourceProjectUid },
 		sourceTaskUid: task.uid,
 		importSessionId: request.importSessionId,
-		mspdiImportCountWhenLastIncluded: context.mspdiImportCount
+		documentMergeCountWhenLastIncluded: context.documentMergeCount
 	};
 	if (request.format === "grsJson" || kept === void 0) return {
 		...task.grs,
+		taskGroupId: context.taskGroupIdOf.get(task.grs.taskGroupId) ?? task.grs.taskGroupId,
 		importOrigin
 	};
 	const { aiUsageNote, style, taskGroupId } = kept.grs;
@@ -35110,23 +35076,17 @@ function mergedGrsOf(task, uid, context) {
 function mergedTaskOf(task, uid, context, tally) {
 	const { mergedUidOf } = context.uids;
 	const owner = String(uid);
-	const { parentTaskUid: heldParent, calendarUid: heldCalendar, predecessorLinks: _links, ...rest } = task;
+	const { parentTaskUid: heldParent, predecessorLinks: _links, ...rest } = task;
 	const parentTaskUid = mappedReference(heldParent, mergedUidOf, {
 		what: "parentTask",
 		owner,
 		missing: `parentTaskUid ${String(heldParent)}`
-	}, tally);
-	const calendarUid = mappedReference(heldCalendar, context.calendarUidOf, {
-		what: "calendar",
-		owner,
-		missing: `calendarUid ${String(heldCalendar)}`
 	}, tally);
 	return withPredecessorLinks({
 		...rest,
 		...keptLongUrlOf(task, uid, context),
 		uid,
 		...parentTaskUid === void 0 ? {} : { parentTaskUid },
-		...calendarUid === void 0 ? {} : { calendarUid },
 		grs: mergedGrsOf(task, uid, context)
 	}, mergedPredecessorLinks(task, uid, mergedUidOf, tally));
 }
@@ -35218,30 +35178,155 @@ function mergedAnnotations(current, incoming, taskGroupIds, context, tally) {
 	};
 }
 /** @purity pure */
-function mergedTaskGroups(current, incoming) {
+function taskGroupIdsOf(taskGroups) {
+	return new Set(taskGroups.map((group) => group.id));
+}
+/** @purity pure */
+function withRepresentative(group, mergedUidOf) {
+	const representativeTaskUid = group.representativeTaskUid === void 0 ? void 0 : mergedUidOf.get(group.representativeTaskUid);
+	return representativeTaskUid === void 0 ? group : {
+		...group,
+		representativeTaskUid
+	};
+}
+/** @purity pure */
+function mergedTaskGroups(current, incoming, mergedUidOf) {
 	const taskGroups = [...current.taskGroups];
-	const taskGroupIds = new Set(current.taskGroups.map((group) => group.id));
+	const taskGroupIds = taskGroupIdsOf(current.taskGroups);
 	for (const group of incoming.taskGroups) {
 		if (taskGroupIds.has(group.id)) continue;
 		taskGroupIds.add(group.id);
-		taskGroups.push(group);
+		taskGroups.push(withRepresentative(group, mergedUidOf));
 	}
 	return taskGroups;
 }
 /** @purity pure */
-function untouchedTaskReport(current, uids, previousSeq) {
-	const touched = /* @__PURE__ */ new Set([...uids.overwritten, ...uids.added]);
-	const onlyInCurrent = [];
-	const missingSinceLastImport = [];
-	for (const task of current.tasks) {
-		if (touched.has(task.uid)) continue;
-		onlyInCurrent.push(task.uid);
-		const origin = task.grs.importOrigin;
-		if (previousSeq > 0 && origin !== void 0 && origin.mspdiImportCountWhenLastIncluded === previousSeq) missingSinceLastImport.push(task.uid);
+function heldTaskGroupIdsOf(current, incoming, input, uids) {
+	const overwritten = new Set(uids.overwritten);
+	const heldIds = taskGroupIdsOf(current.taskGroups);
+	const byRepresentative = indexBy(current.taskGroups, (group) => group.representativeTaskUid);
+	const heldIdOf = /* @__PURE__ */ new Map();
+	for (const { id, representativeTaskUid } of incoming.taskGroups) {
+		const uid = representativeTaskUid === void 0 ? void 0 : uids.mergedUidOf.get(representativeTaskUid);
+		if (uid === void 0 || !overwritten.has(uid)) continue;
+		const isLyingInSameId = heldIds.has(id) && input.index.taskByUid.get(uid)?.grs.taskGroupId === id;
+		const heldId = byRepresentative.get(uid)?.id ?? (isLyingInSameId ? id : void 0);
+		if (heldId !== void 0) heldIdOf.set(id, heldId);
 	}
+	return heldIdOf;
+}
+/** @purity pure */
+function taskGroupIdsToAdd(incoming, uids, heldIdOf) {
+	const added = new Set(uids.added);
+	const groupById = indexBy(incoming.taskGroups, (group) => group.id);
+	const toAdd = /* @__PURE__ */ new Set();
+	for (const task of incoming.tasks) {
+		if (!added.has(uids.mergedUidOf.get(task.uid) ?? task.uid)) continue;
+		let id = task.grs.taskGroupId;
+		while (id !== void 0 && groupById.has(id) && !heldIdOf.has(id) && !toAdd.has(id)) {
+			toAdd.add(id);
+			id = groupById.get(id)?.parentTaskGroupId;
+		}
+	}
+	return toAdd;
+}
+const UUID_HEAD_LENGTH = 24;
+const UUID_TAIL_LENGTH = 12;
+/** @purity pure */
+function newTaskGroupIdOf(importSessionId, uid) {
+	return `${importSessionId.slice(0, UUID_HEAD_LENGTH)}${uid.toString(16).padStart(UUID_TAIL_LENGTH, "0")}`;
+}
+/** @purity pure */
+function mergedMspdiTaskGroups(current, incoming, input, uids) {
+	const taskGroupIdOf = heldTaskGroupIdsOf(current, incoming, input, uids);
+	const toAdd = taskGroupIdsToAdd(incoming, uids, taskGroupIdOf);
+	const heldIds = taskGroupIdsOf(current.taskGroups);
+	const adding = incoming.taskGroups.filter((group) => toAdd.has(group.id)).map((group) => withRepresentative(group, uids.mergedUidOf));
+	for (const { id, representativeTaskUid } of adding) {
+		const isIdTaken = heldIds.has(id) && representativeTaskUid !== void 0;
+		taskGroupIdOf.set(id, isIdTaken ? newTaskGroupIdOf(input.request.importSessionId, representativeTaskUid) : id);
+	}
+	const added = adding.map(
+		/** @purity pure */
+		({ parentTaskGroupId: parent, ...group }) => ({
+			...group,
+			id: taskGroupIdOf.get(group.id) ?? group.id,
+			...parent === void 0 ? {} : { parentTaskGroupId: taskGroupIdOf.get(parent) ?? parent }
+		})
+	);
+	return {
+		taskGroups: [...current.taskGroups, ...added],
+		taskGroupIdOf
+	};
+}
+const NO_TASK_GROUP_IDS = /* @__PURE__ */ new Map();
+/** @purity pure */
+function commonestImportCountOf(tasks) {
+	const heldBy = /* @__PURE__ */ new Map();
+	for (const task of tasks) {
+		const count = task.grs.importOrigin?.documentMergeCountWhenLastIncluded;
+		if (count !== void 0) heldBy.set(count, (heldBy.get(count) ?? 0) + 1);
+	}
+	const most = Math.max(0, ...heldBy.values());
+	const commonest = [...heldBy.keys()].filter(
+		/** @purity pure */
+		(count) => heldBy.get(count) === most
+	);
+	return commonest.length === 1 ? commonest[0] : void 0;
+}
+/** @purity pure */
+function answeredImportCountOf(sameSource, input, overwritten) {
+	const count = commonestImportCountOf(sameSource.filter(
+		/** @purity pure */
+		(task) => overwritten.has(task.uid)
+	));
+	return input.candidates.some(
+		/** @purity pure */
+		({ incomingTaskUid, currentTaskUid }) => input.decided.get(incomingTaskUid) === "different" && sameSource.some(
+			/** @purity pure */
+			(task) => task.uid === currentTaskUid && task.grs.importOrigin?.documentMergeCountWhenLastIncluded === count
+		)
+	) ? void 0 : count;
+}
+/** @purity pure */
+function taskUidsOfLastImport(current, incoming, input, uids) {
+	const projectUid = heldValue(incoming.project.uid);
+	const sameSource = current.tasks.filter(
+		/** @purity pure */
+		({ grs: { importOrigin } }) => importOrigin !== void 0 && heldValue(importOrigin.sourceProjectUid) === projectUid
+	);
+	const lastCount = projectUid === void 0 ? answeredImportCountOf(sameSource, input, new Set(uids.overwritten)) : Math.max(0, ...sameSource.map(
+		/** @purity pure */
+		(task) => task.grs.importOrigin?.documentMergeCountWhenLastIncluded ?? 0
+	));
+	const uidsInFile = new Set(incoming.tasks.map(
+		/** @purity pure */
+		(task) => task.uid
+	));
+	return new Set(sameSource.filter(
+		/** @purity pure */
+		({ grs: { importOrigin } }) => importOrigin !== void 0 && importOrigin.documentMergeCountWhenLastIncluded === lastCount && !uidsInFile.has(importOrigin.sourceTaskUid)
+	).map(
+		/** @purity pure */
+		(task) => task.uid
+	));
+}
+/** @purity pure */
+function untouchedTaskReport(current, uids, cameLastTime) {
+	const touched = /* @__PURE__ */ new Set([...uids.overwritten, ...uids.added]);
+	const onlyInCurrent = current.tasks.map(
+		/** @purity pure */
+		(task) => task.uid
+	).filter(
+		/** @purity pure */
+		(uid) => !touched.has(uid)
+	);
 	return {
 		onlyInCurrent,
-		missingSinceLastImport
+		missingSinceLastImport: onlyInCurrent.filter(
+			/** @purity pure */
+			(uid) => cameLastTime.has(uid)
+		)
 	};
 }
 /** @purity pure */
@@ -35256,19 +35341,21 @@ function builtMerge(input) {
 		highWater: highWaterOf(request.current.scheduleData, request.incoming.scheduleData),
 		dropped: []
 	};
-	const previousSeq = mspdiImportCountOf(request.current);
-	const mspdiImportCount = previousSeq + 1;
+	const documentMergeCount = documentMergeCountOf(request.current) + 1;
 	const { calendars, calendarUidOf } = mergedCalendars(current, incoming, input.index, tally);
 	const { resources, resourceUidOf } = mergedResources(current, incoming, input.index, calendarUidOf, tally);
-	const taskGroups = mergedTaskGroups(current, incoming);
-	const taskGroupIds = new Set(taskGroups.map((group) => group.id));
 	const uids = mergedTaskUids(input, incoming, tally);
+	const { taskGroups, taskGroupIdOf } = request.format === "mspdi" ? mergedMspdiTaskGroups(current, incoming, input, uids) : {
+		taskGroups: mergedTaskGroups(current, incoming, uids.mergedUidOf),
+		taskGroupIdOf: NO_TASK_GROUP_IDS
+	};
+	const taskGroupIds = taskGroupIdsOf(taskGroups);
 	const context = {
 		input,
 		incomingProject: incoming.project,
-		mspdiImportCount,
-		calendarUidOf,
-		uids
+		documentMergeCount,
+		uids,
+		taskGroupIdOf
 	};
 	const tasks = indexBy(current.tasks, (task) => task.uid);
 	for (const task of incoming.tasks) {
@@ -35297,7 +35384,7 @@ function builtMerge(input) {
 	const scheduleData = withoutEmptyLists({
 		...request.current.scheduleData,
 		...parts,
-		mspdiImportCount,
+		documentMergeCount,
 		highestIssuedUid: tally.highWater
 	});
 	const document = {
@@ -35308,7 +35395,7 @@ function builtMerge(input) {
 	return {
 		ok: true,
 		document,
-		report: mergeReportOf(input, document, mspdiImportCount, uids, untouchedTaskReport(current, uids, previousSeq), [...tasks.values()].filter((task) => !taskGroupIds.has(task.grs.taskGroupId)).map((task) => task.uid), tally.dropped)
+		report: mergeReportOf(input, document, documentMergeCount, uids, untouchedTaskReport(current, uids, taskUidsOfLastImport(current, incoming, input, uids)), [...tasks.values()].filter((task) => !taskGroupIds.has(task.grs.taskGroupId)).map((task) => task.uid), tally.dropped)
 	};
 }
 /** @purity pure */
@@ -35408,8 +35495,8 @@ function mergeListsOf(data) {
 	};
 }
 /** @purity pure */
-function mspdiImportCountOf(document) {
-	return document.scheduleData.mspdiImportCount ?? 0;
+function documentMergeCountOf(document) {
+	return document.scheduleData.documentMergeCount ?? 0;
 }
 /** @purity pure */
 function canonicalText(value) {
@@ -35509,7 +35596,7 @@ function replacedDocument(request) {
 		ok: true,
 		document,
 		report: {
-			...emptyReport("replace", mspdiImportCountOf(document)),
+			...emptyReport("replace", documentMergeCountOf(document)),
 			undo: "notUndoable",
 			isHistoryDiscarded: true,
 			isFitToScreenRequired: isFitToScreenRequired(document)
@@ -35555,7 +35642,7 @@ function baselinedDocument(request) {
 		ok: true,
 		document,
 		report: {
-			...emptyReport("baseline", mspdiImportCountOf(document)),
+			...emptyReport("baseline", documentMergeCountOf(document)),
 			undo: "oneStep",
 			isFitToScreenRequired: isFitToScreenRequired(document),
 			baselineTaskUidsNotDrawn: notDrawn
@@ -35601,11 +35688,74 @@ function currentIndexOf(current) {
 }
 /** @purity pure */
 function judgedSource(incoming, index) {
-	if (incoming.uid === void 0) return "undecidable";
-	return index.sourceProjectUids.has(incoming.uid) ? "sameMaster" : "differentMaster";
+	const uid = heldValue(incoming.uid);
+	if (uid === void 0) return "undecidable";
+	return index.sourceProjectUids.has(uid) ? "sameMaster" : "differentMaster";
 }
 /** @purity pure */
-function plannedIncomingTasks(incoming, index, source) {
+function earlierImportsNewestFirst(tasks) {
+	const byCount = /* @__PURE__ */ new Map();
+	for (const task of tasks) {
+		const origin = task.grs.importOrigin;
+		if (origin === void 0) continue;
+		const held = byCount.get(origin.documentMergeCountWhenLastIncluded) ?? /* @__PURE__ */ new Map();
+		if (!held.has(origin.sourceTaskUid)) held.set(origin.sourceTaskUid, task);
+		byCount.set(origin.documentMergeCountWhenLastIncluded, held);
+	}
+	return [...byCount].sort(
+		/** @purity pure */
+		([a], [b]) => b - a
+	).map(
+		/** @purity pure */
+		([, held]) => held
+	);
+}
+/** @purity pure */
+function isSameNumberAndName(task, held) {
+	const name = heldValue(task.name);
+	return name !== void 0 && held.get(task.uid)?.name === name;
+}
+/** @purity pure */
+function previousVersionOf(incoming, index, imports) {
+	const scoreOf = (held) => incoming.tasks.filter((task) => isSameNumberAndName(task, held)).length;
+	let best;
+	let most = 0;
+	for (const held of imports) {
+		const score = scoreOf(held);
+		if (score > most) [best, most] = [held, score];
+	}
+	return scoreOf(index.taskByUid) > most ? void 0 : best;
+}
+/** @purity pure */
+function isWithoutOtherName(incoming, held) {
+	return incoming.tasks.every(
+		/** @purity pure */
+		(task) => {
+			const one = held.get(task.uid);
+			return one === void 0 || heldValue(one.name) === heldValue(task.name);
+		}
+	);
+}
+/** @purity pure */
+function plansByPreviousVersion(incoming, index, imports) {
+	const previous = previousVersionOf(incoming, index, imports);
+	if (previous === void 0) return null;
+	const mayHoldReturned = imports.filter((one) => isWithoutOtherName(incoming, one));
+	return new Map(incoming.tasks.map(
+		/** @purity pure */
+		(task) => {
+			const held = previous.get(task.uid) ?? mayHoldReturned.find((one) => isSameNumberAndName(task, one))?.get(task.uid);
+			return [task.uid, held === void 0 ? { kind: "fresh" } : {
+				kind: "candidate",
+				currentTaskUid: held.uid
+			}];
+		}
+	));
+}
+/** @purity pure */
+function plannedIncomingTasks(incoming, index, source, currentTasks) {
+	const byPrevious = source === "undecidable" ? plansByPreviousVersion(incoming, index, earlierImportsNewestFirst(currentTasks)) : null;
+	if (byPrevious !== null) return byPrevious;
 	const plans = /* @__PURE__ */ new Map();
 	for (const task of incoming.tasks) {
 		if (source === "sameMaster") {
@@ -35766,7 +35916,7 @@ function mergedDocument(request) {
 	if (canceled !== null) return canceled;
 	const index = currentIndexOf(current);
 	const source = judgedSource(incoming.project, index);
-	const plans = plannedIncomingTasks(incoming, index, source);
+	const plans = plannedIncomingTasks(incoming, index, source, current.tasks);
 	const candidates = mergeCandidatesOf(incoming, plans, index);
 	const mapping = mappingAnswersOrRefusalOf(answers.mapping, candidates);
 	if (mapping.refused !== null) return mapping.refused;
@@ -36626,7 +36776,6 @@ const SCHEMA_DEFS = {
 			milestone: { type: ["boolean"] },
 			actualStart: { ref: "DateTime" },
 			actualFinish: { ref: "DateTime" },
-			calendarUid: { ref: "Uid" },
 			deadline: { ref: "DateTime" },
 			hyperlink: {
 				type: ["string"],
@@ -36772,7 +36921,7 @@ const SCHEMA_DEFS = {
 		required: [
 			"sourceTaskUid",
 			"importSessionId",
-			"mspdiImportCountWhenLastIncluded"
+			"documentMergeCountWhenLastIncluded"
 		],
 		closed: true,
 		properties: {
@@ -36786,7 +36935,7 @@ const SCHEMA_DEFS = {
 				maximum: 2147483647
 			},
 			importSessionId: { ref: "Uuid" },
-			mspdiImportCountWhenLastIncluded: {
+			documentMergeCountWhenLastIncluded: {
 				type: ["integer"],
 				minimum: 1
 			}
@@ -37975,22 +38124,9 @@ const GRS_DOCUMENT_SCHEMA = {
 					type: ["integer"],
 					minimum: 0
 				},
-				mspdiImportCount: {
+				documentMergeCount: {
 					type: ["integer"],
 					minimum: 0
-				},
-				lastMspdiImport: {
-					type: ["object"],
-					required: ["importedAt", "fileName"],
-					closed: true,
-					properties: {
-						importedAt: { ref: "UtcInstant" },
-						fileName: {
-							type: ["string"],
-							minLength: 1,
-							maxLength: 255
-						}
-					}
 				},
 				highestIssuedUid: {
 					type: ["integer"],
@@ -41533,7 +41669,6 @@ const PARENT_ORDERS = new Map(Object.entries({
 const GRS_NOTE_MARK = "#";
 const GRS_NOTE_KEYS = {
 	importedNamespace: "#xmlns",
-	stopCountedFrom: "#StopCountedFrom",
 	importedOutlineNumber: "#ImportedOutlineNumber"
 };
 /** @purity pure */
@@ -42122,6 +42257,635 @@ function rebuiltFrom(seeds, alongWith) {
 	}
 	return rebuilt;
 }
+// src/adapter/document-codec/mspdi-read-omissions.json
+var omittedElements = [
+	{
+		"entity": "Task",
+		"elementPath": "Work",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "WorkVariance",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "FixedCost",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "FixedCostAccrual",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "Cost",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "OvertimeCost",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "OvertimeWork",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "ActualCost",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "ActualOvertimeCost",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "ActualWork",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "ActualOvertimeWork",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "RegularWork",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "RemainingCost",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "RemainingWork",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "RemainingOvertimeCost",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "RemainingOvertimeWork",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "ACWP",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "CV",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "BCWS",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "BCWP",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "ActualWorkProtected",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "ActualOvertimeWorkProtected",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "TimephasedData",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "Baseline/TimephasedData",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "Baseline/Work",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "Baseline/Cost",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "Baseline/BCWS",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "Baseline/BCWP",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "Baseline/FixedCost",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "Work",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "RegularWork",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "OvertimeWork",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "ActualWork",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "RemainingWork",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "ActualOvertimeWork",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "RemainingOvertimeWork",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "StandardRate",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "Cost",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "OvertimeRate",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "OvertimeCost",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "CostPerUse",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "ActualCost",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "ActualOvertimeCost",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "RemainingCost",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "RemainingOvertimeCost",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "WorkVariance",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "CostVariance",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "SV",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "CV",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "ACWP",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "BCWS",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "BCWP",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "ActualWorkProtected",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "ActualOvertimeWorkProtected",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "Rates",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "TimephasedData",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "Baseline/Work",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "Baseline/Cost",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "Baseline/BCWS",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "Baseline/BCWP",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "ActualCost",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "ActualOvertimeCost",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "ActualOvertimeWork",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "ActualWork",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "ACWP",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "Cost",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "CostVariance",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "CV",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "WorkVariance",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "OvertimeCost",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "OvertimeWork",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "RegularWork",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "RemainingCost",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "RemainingOvertimeCost",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "RemainingOvertimeWork",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "RemainingWork",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "SV",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "VAC",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "Work",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "BCWS",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "BCWP",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "ActualWorkProtected",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "ActualOvertimeWorkProtected",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "BudgetCost",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "BudgetWork",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "TimephasedData",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "Baseline/TimephasedData",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "Baseline/Work",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "Baseline/Cost",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "Baseline/BCWS",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "Baseline/BCWP",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "Duration",
+		"rowScope": "heldRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "RemainingDuration",
+		"rowScope": "heldRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "PercentWorkComplete",
+		"rowScope": "heldRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "PhysicalPercentComplete",
+		"rowScope": "heldRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "CalendarUID",
+		"rowScope": "heldRow",
+		"formerColumn": "calendarUid"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "IgnoreResourceCalendar",
+		"rowScope": "heldRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "Units",
+		"rowScope": "heldRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "Start",
+		"rowScope": "heldRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "Finish",
+		"rowScope": "heldRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "ActualStart",
+		"rowScope": "heldRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "ActualFinish",
+		"rowScope": "heldRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "Stop",
+		"rowScope": "heldRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "Resume",
+		"rowScope": "heldRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "PercentWorkComplete",
+		"rowScope": "heldRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "ExtendedAttribute",
+		"rowScope": "costFieldOnly"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "ExtendedAttribute",
+		"rowScope": "costFieldOnly"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "ExtendedAttribute",
+		"rowScope": "costFieldOnly"
+	},
+	{
+		"entity": "Project",
+		"elementPath": "ExtendedAttributes/ExtendedAttribute/ValueList",
+		"rowScope": "costFieldOnly"
+	},
+	{
+		"entity": "Project",
+		"elementPath": "FinishDate",
+		"rowScope": "heldRow"
+	}
+];
+// src/adapter/document-codec/read-omissions.ts
+const COST_FIELD_KIND$1 = 0;
+const OMISSION_SCOPES = new Map(omittedElements.map(({ entity, elementPath, rowScope }) => [`${entity}/${elementPath}`, rowScope]));
+/** @purity pure */
+function omissionParentPathsOf(paths) {
+	const parents = /* @__PURE__ */ new Set();
+	for (const path of paths) {
+		let separator = path.indexOf("/");
+		while (separator !== -1) {
+			parents.add(path.slice(0, separator));
+			separator = path.indexOf("/", separator + 1);
+		}
+	}
+	return parents;
+}
+omissionParentPathsOf(OMISSION_SCOPES.keys());
+omittedElements.filter(({ entity, rowScope }) => entity === "Project" && rowScope === "costFieldOnly").map(({ elementPath }) => elementPath.split("/").slice(0, -1));
+/** @purity pure */
+function costFieldsOf(definitions) {
+	const costFieldIds = /* @__PURE__ */ new Set();
+	const costDefinitions = /* @__PURE__ */ new Set();
+	for (const definition of definitions) {
+		if (integerColumn(definition, "CFType") !== COST_FIELD_KIND$1) continue;
+		costDefinitions.add(definition);
+		const fieldId = textColumn(definition, "FieldID");
+		if (fieldId !== null && fieldId.trim().length > 0) costFieldIds.add(fieldId);
+	}
+	/** @purity pure */
+	const isCostFieldValue = (element) => {
+		const fieldId = textColumn(element, "FieldID");
+		return fieldId !== null && costFieldIds.has(fieldId);
+	};
+	return {
+		isCostDefinition: (element) => costDefinitions.has(element),
+		isCostFieldValue
+	};
+}
+/** @purity pure */
+function withoutCostFieldValues(elements) {
+	const definitions = elements.flatMap((element) => element.name === "ExtendedAttributes" ? element.children.filter((child) => child.name === "ExtendedAttribute") : []);
+	const { isCostDefinition, isCostFieldValue } = costFieldsOf(definitions);
+	if (!definitions.some(isCostDefinition)) return elements;
+	return elements.map(
+		/** @purity pure */
+		(element) => {
+			if (element.name === "ExtendedAttributes") {
+				const children = element.children.map((definition) => isCostDefinition(definition) ? {
+					...definition,
+					children: definition.children.filter((child) => child.name !== "ValueList")
+				} : definition);
+				return {
+					...element,
+					children
+				};
+			}
+			if (![
+				"Tasks",
+				"Resources",
+				"Assignments"
+			].includes(element.name)) return element;
+			const children = element.children.map((row) => [
+				"Task",
+				"Resource",
+				"Assignment"
+			].includes(row.name) ? {
+				...row,
+				children: row.children.filter((child) => child.name !== "ExtendedAttribute" || !isCostFieldValue(child))
+			} : row);
+			return {
+				...element,
+				children
+			};
+		}
+	);
+}
 // src/adapter/document-codec/mspdi-progress-reading.ts
 const PROGRESS_COLUMN_SETS = [
 	[],
@@ -42465,9 +43229,9 @@ function writtenTaskColumns(task, progress, writing) {
 			...task,
 			start: dates.start,
 			finish: dates.finish,
-			calendarUid: writing.within.calendar.uid,
 			deadline: task.deadline === void 0 ? void 0 : mspdiDateTimeOf(task.deadline, writing.within, "finish")
 		}, TASK_PLAN_COLUMNS),
+		leaf("CalendarUID", String(writing.within.calendar.uid)),
 		...optionalLeaf("ActualStart", dates.actualStart),
 		...optionalLeaf("ActualFinish", dates.actualFinish),
 		...optionalLeaf("Stop", dates.actualStop),
@@ -42935,7 +43699,6 @@ function optionalLeaf(name, value) {
 	if (typeof value === "string" || typeof value === "number") return [leaf(name, String(value))];
 	return [];
 }
-const COST_FIELD_KIND = 0;
 /** @purity pure */
 function absentLeaf(passthrough, name, text) {
 	return passthrough !== void 0 && Object.hasOwn(passthrough, name) ? [] : [leaf(name, text)];
@@ -43002,13 +43765,11 @@ const TASK_PLAN_COLUMNS = [
 	["start", "Start"],
 	["finish", "Finish"],
 	["milestone", "Milestone"],
-	["calendarUid", "CalendarUID"],
 	["deadline", "Deadline"],
 	["hyperlink", "Hyperlink"],
 	["hyperlinkAddress", "HyperlinkAddress"],
 	["notes", "Notes"]
 ];
-[...TASK_PLAN_COLUMNS];
 const LINK_COLUMNS = [
 	["predecessorUid", "PredecessorUID"],
 	["type", "Type"],
@@ -43137,57 +43898,6 @@ function collection(name, rows) {
 function carriedIntegerOf(element, name) {
 	const value = element[name];
 	return wholeNumberOf(typeof value === "string" ? value : null);
-}
-/** @purity pure */
-function withoutCostFieldValues(elements) {
-	const costFieldIds = /* @__PURE__ */ new Set();
-	const costDefinitions = /* @__PURE__ */ new Set();
-	const definitions = elements.flatMap((element) => element.name === "ExtendedAttributes" ? element.children : []);
-	for (const definition of definitions) {
-		if (definition.name !== "ExtendedAttribute" || integerColumn(definition, "CFType") !== COST_FIELD_KIND) continue;
-		costDefinitions.add(definition);
-		const fieldId = textColumn(definition, "FieldID");
-		if (fieldId !== null && fieldId.trim().length > 0) costFieldIds.add(fieldId);
-	}
-	if (costDefinitions.size === 0) return elements;
-	/** @purity pure */
-	const isCostField = (element) => {
-		if (element.name !== "ExtendedAttribute") return false;
-		const fieldId = textColumn(element, "FieldID");
-		return fieldId !== null && costFieldIds.has(fieldId);
-	};
-	return elements.map(
-		/** @purity pure */
-		(element) => {
-			if (element.name === "ExtendedAttributes") {
-				const children = element.children.map((definition) => costDefinitions.has(definition) ? {
-					...definition,
-					children: definition.children.filter((child) => child.name !== "ValueList")
-				} : definition);
-				return {
-					...element,
-					children
-				};
-			}
-			if (![
-				"Tasks",
-				"Resources",
-				"Assignments"
-			].includes(element.name)) return element;
-			const children = element.children.map((row) => [
-				"Task",
-				"Resource",
-				"Assignment"
-			].includes(row.name) ? {
-				...row,
-				children: row.children.filter((child) => !isCostField(child))
-			} : row);
-			return {
-				...element,
-				children
-			};
-		}
-	);
 }
 /** @purity pure */
 function writtenProjectChildren(scheduleData, lastSaved) {
@@ -43357,7 +44067,6 @@ const GRS_JSON_VERSION_FORM = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 const ALPHA_VERSION_KEY = "schemaVersion";
 const PRE_RELEASE_VERSION_KEY = "schemaVersionUtc";
 const GREATEST_UID = 2147483647;
-const PREVIOUS_NAMESPACE_KEY = "xmlns";
 /** @purity pure */
 function grsJsonVersionPartsOf(version) {
 	const found = typeof version === "string" ? GRS_JSON_VERSION_FORM.exec(version) : null;
@@ -43722,7 +44431,7 @@ function documentFromJson(text, greatestKnownSchemaVersion) {
 	}
 	const { refusal: versionRefusal, formatVersion } = versionReading(parsed, greatestKnownSchemaVersion);
 	if (versionRefusal !== null) return versionRefusal;
-	const own = withNamespaceNoteRenamed(withHalfFitDayRangePaired(withSettingsDaysAsRead(withOwnRootKeys(parsed, greatestKnownSchemaVersion))));
+	const own = withHalfFitDayRangePaired(withSettingsDaysAsRead(withOwnRootKeys(parsed, greatestKnownSchemaVersion)));
 	const faults = [];
 	collectSchemaFaults(withHighlightDaysAsJudged(own), faults);
 	const isNewer = formatVersion === "newerThanKnown";
@@ -43817,34 +44526,6 @@ function withCountedHighestIssuedUid(document) {
 		scheduleData: {
 			...document.scheduleData,
 			highestIssuedUid: highestUidOf(document.scheduleData)
-		}
-	};
-}
-/** @purity pure */
-function withNamespaceNoteRenamed(parsed) {
-	const data = isObject$1(parsed) ? parsed["scheduleData"] : void 0;
-	const project = isObject$1(data) ? data["project"] : void 0;
-	const grs = isObject$1(project) ? project["grs"] : void 0;
-	const carried = isObject$1(grs) ? grs["passthrough"] : void 0;
-	if (!isObject$1(parsed) || !isObject$1(data) || !isObject$1(project) || !isObject$1(grs) || !isObject$1(carried)) return parsed;
-	if (!Object.hasOwn(carried, PREVIOUS_NAMESPACE_KEY)) return parsed;
-	const { [PREVIOUS_NAMESPACE_KEY]: previous, ...rest } = carried;
-	const noteKey = GRS_NOTE_KEYS.importedNamespace;
-	const passthrough = Object.hasOwn(rest, noteKey) ? rest : {
-		...rest,
-		[noteKey]: previous
-	};
-	return {
-		...parsed,
-		scheduleData: {
-			...data,
-			project: {
-				...project,
-				grs: {
-					...grs,
-					passthrough
-				}
-			}
 		}
 	};
 }
@@ -46442,8 +47123,7 @@ var tools = [
 							"changeLogEntries",
 							"sourceFormat",
 							"importedTopTaskOutlineLevel",
-							"mspdiImportCount",
-							"lastMspdiImport",
+							"documentMergeCount",
 							"highestIssuedUid",
 							"calendars",
 							"passthroughCalendars",
@@ -47485,12 +48165,12 @@ const NOT_STORED_END_POINTER_SIZES = {
 // src/use-case/import-schedule-from-image/image-to-grs-json-prompt.json
 var image_to_grs_json_prompt_default = {
 	$comment: "GENERATED by tools/generate_image_to_grs_json_prompt.py -- do not edit by hand. Rebuild: npm run gen  |  npm run gen:check fails on drift. Generated from docs/spec/_source/image-to-grs-json-prompt.ja.md, docs/spec/_source/image-to-grs-json-prompt.en.md (each from its second line), docs/spec/_source/image-to-grs-json-prompt.agent-parts.en.md (agent parts), docs/spec/_source/grs-document.schema.json (minified) and tools/generate_startup_template.py (grsJsonVersion, and the pieces of the base document). FR-068: the copied string is prompt[lang] + blank line + \"grsJsonVersion: \" + grsJsonVersion + blank line + a json fence holding emptyDocument; the join is not stored (CR-562 section 5). schema is the content of the file IO-10 the same press downloads (CR-827).",
-	ja: "あなたはスケジュールの読み取りと変換の専門家です。添付したスケジュール（画像・スライド・表）を読み、GRS というガントチャートのツールで開ける「GRS JSON」を 1 つ作ってください。日付だけでなく、色・グラデーション・形状・端のスロープ・横並びも、できるだけ元のスケジュールに合わせてください。\n\n# 添付\n- スケジュールの原本: ［ファイル名。複数なら全部］\n- 形の正（JSON Schema 2020-12）: このプロンプトと一緒に渡したファイル grs-document.schema.json。スキーマに厳密に従う\n- 土台の文書: 本文の後ろの `json` の囲み\n\n# 前提\n- 基準の年: ［原本に年が書かれていないときの年。例 2026］\n- 休日: ［土日休み など。書かなければ土台のプロジェクトカレンダー（月〜金が稼働）のまま］\n- タスクグループの分け方の希望: ［例 原本の左端の見出しをタスクグループにする／担当ごとにタスクグループにする。無ければ原本の見た目どおり］\n- 色の合わせ方: ［パレット／自由。書かなければパレット］\n  - パレット: 色は {\"type\": \"palette\", \"name\": 名} とし、名は \"white\" \"black\" \"dimGray\"（濃い灰色）\"lightGray\"（薄い灰色）\"red\" \"blue\" \"yellow\" \"green\" \"orange\" \"purple\" の 10 語から、原本に最も近いものを選ぶ。GRS の中で後から色を選び直せる\n  - 自由: パレットの色に加えて {\"type\": \"custom\", \"light\": {\"hexColor\": \"#rrggbb\"} } の形の色も使ってよい（16 進は小文字。明るいテーマの色だけを書く。暗いテーマの色は GRS が計算する）。原本に近くなるが、GRS の色の選び肢には無い色になる\n\n# 作り方\n1. 土台の文書を丸ごとコピーし、次の所だけを書き換える。それ以外の値（calendars・grsJsonVersion など）は変えない。\n   - scheduleData.project の name / title / startDate / statusDate\n   - scheduleData.highestIssuedUid: 消す（GRS が開くときに文書の uid の最大値を取る）\n   - scheduleData.tasks / taskGroups\n   - 担当が読み取れたときだけ scheduleData.resources / assignments\n   - documentSettings.themeHue\n   - documentStamp の lastEditedBy（{\"type\": \"agent\", \"name\": \"ai-conversion\"} のままでよい）\n2. スキーマの決まり\n   - どのオブジェクトも、スキーマの required の鍵をすべて持ち、スキーマに無い鍵を持たない（additionalProperties は false）。\n   - 値が無い鍵は書かない。null も、空の配列 [] も書かない。\n   - AI は日時を時差のない \"YYYY-MM-DDTHH:MM:SS\" で書く。原本が日だけを示すとき、AI は start・actualStart・plannedResume・project.startDate に project.defaultStartTime（省略時は 08:00:00）、finish・actualFinish・actualStop・deadline・project.statusDate に project.defaultFinishTime（省略時は 17:00:00）を使う。マイルストーンでは AI は start・actualStart・plannedResume にも終了時刻を使い、start と finish を同じ瞬間にする。project.defaultFinishTime が 00:00:00 のとき、AI はタスクの finish・actualFinish・actualStop を、仕事を含む最後の日の翌日の 00:00:00 と書く。例えば、2027-01-08 まで続くタスクの finish は 2027-01-09T00:00:00 である。finish を 2027-01-08T00:00:00 と書くと、タスクのバーは 2027-01-07 で終わる。マイルストーンのすべての日付、deadline、project.statusDate には、AI は翌日を使わない。例えば、2027-01-08 のマイルストーンの start と finish は 2027-01-08T00:00:00 である。AI はカレンダーの例外の fromDate に 00:00:00、toDate に 23:59:00 を使う。AI は documentStamp だけに \"YYYY-MM-DDTHH:MM:SSZ\" を使う。\n   - 日付は 1984-01-01 から 2149-12-31 の間にする。\n3. タスクグループ（scheduleData.taskGroups）\n   - 原本の見出しの 1 行を 1 つのタスクグループにする。id は小文字の UUID（例 \"3f1c2a9e-8b7d-4c21-9e0a-5d6f7a8b9c01\"）で、文書の中で重ならないようにする。\n   - name に見出しの文字を入れる。\n   - 入れ子の見出しは parentTaskGroupId に親の id を入れる。最上位のタスクグループは parentTaskGroupId を持たない。\n   - siblingIndex は同じ親の下での上からの並び（0 から）。\n   - showMode は書かない。静止画からは、人が GRS の中で何を出し何を隠したかを読み取れない。showMode の無いタスクグループは \"automatic\"（何を出すかを GRS が決める）になる。\n   - style は {\"color\": 原本のタスクグループの帯（背景）の色。「色の合わせ方」に従って選ぶ}。ただしタスクグループの色に \"black\" は使えない。帯に自分の色が無ければ style を書かない。\n   - タスクグループは必ず 1 つ以上置く。\n4. 横並びを保つ（重要）\n   - GRS は 1 つのタスクグループの中のタスクを、開始日の早い順に、重ならない段のうち下から数えて最初の段へ自動で積む（documentSettings.taskPlacementDirection が \"bottomToTop\" のとき。\"topToBottom\" なら上から数える）。そのため原本で横一列に並んでいた物が、同じタスクグループの別の物に押されて段が崩れることがある。段の崩れを防ぐため、次のようにする。\n   - 原本の見出しの行の中で、タスクまたはマイルストーンが 2 つ以上、同じ高さに横一列に並んでいたら、それを 1 本の並びとする。形状が違ってもよい（バーと ◇ が同じ高さに並んでいれば、まとめて 1 本の並び）。\n   - 並び 1 本ごとに、見出しのタスクグループの 1 段下に子のタスクグループ（parentTaskGroupId が見出しのタスクグループの id のタスクグループ）を作り、並びの物をすべてその子のタスクグループに載せる。子のタスクグループには、その並びの物だけを載せる。\n   - 子のタスクグループの siblingIndex は、原本で上にある並びから 0, 1, 2 … と振る。\n   - 子のタスクグループの name は、その並びに載る物を一言で要約した語にする。原本が日本語なら 2 語まで（例「承認」「設計レビュー」）、英語なら 3 語まで（例 \"Approvals\"、\"Design reviews\"）。\n   - 見出しのタスクグループにその並びしか無いときは、子のタスクグループを作らず、見出しのタスクグループにそのまま載せる。\n   - タスクグループの深さ（最上位のタスクグループを 1 と数える）は 3 までにする。深さ 4 以上のタスクグループは、既定の縦の倍率では GRS に描かれない。子のタスクグループが深さ 4 になるときは、子のタスクグループにせず、見出しのタスクグループのすぐ下に同じ深さのタスクグループとして置き、そうしたことを「推定したこと」に書く。\n5. タスク（scheduleData.tasks）\n   - uid は 1 から振る整数で、重ならないようにする。\n   - name は原本のバーや記号に付いた名前。読めないときは近い語を推定し、「推定したこと」に書く。\n   - start と finish は予定の開始日と終了日。バーの端が斜めや薄れのときは、その部分も含めた外側の端の日にする。finish を start より前にしない。\n   - マイルストーン（◇ ▼ ★ など 1 日の印）は milestone を true にし、start と finish を同じ日にする。それ以外は milestone を書かない。\n   - parentTaskUid は、原本に親タスクと子タスク（まとめのバーと子のバー）がはっきり描かれているときだけ親の uid を入れる。無ければ書かない。siblingIndex は同じ親の下での並び（0 から）。親タスクと子タスクの関係を循環させない。\n   - AI は原本の実績から状態を読み、状態ごとに次のキーだけを実績と中断のために書く。\n     - 未着手または実績の記載なしでは、AI は実績と中断のキーをすべて省く。\n     - 進行中では、AI は actualStart と actualStop（実績最終日）を書く。\n     - 中断中では、AI は actualStart、actualStop、isSuspended（true）を書く。原本に再開予定日があるときだけ、AI は plannedResume も書く。\n     - 完了では、AI は actualStart と actualFinish を書く。\n   - AI は実績の終わりを actualStart 以後に置く。AI は予実期間比、完了率、deadline、notes、calendarUid を省く。\n   - 依存（矢印でタスクどうしがつながっている）は、後のタスクの predecessorLinks に {\"predecessorUid\": 前のタスクの uid, \"type\": 1, \"linkLag\": 0, \"lagFormat\": 7} を入れる。type は 0 = 終了→終了、1 = 終了→開始、2 = 開始→終了、3 = 開始→開始。linkLag の単位は、lagFormat が何であっても 0.1 分である（lagFormat 7 は、日で表示することだけを言う）。1 日は project.minutesPerDay 分で、無ければ 480 分 —— ラグが無ければ 0、2 日のラグは 2 × 1 日の分数 × 10（project.minutesPerDay が無ければ 2 × 480 × 10）。矢印が入ってこないタスクは predecessorLinks を持たない。\n   - どのタスクも grs を持つ。grs はタスクのタスクグループ（7.）、見た目（8.）、端のスロープ（6.）を持つ。\n   - タスクでもマイルストーンでも、AI の使用量や料金を画像から推測しない。grs.aiUsageNote は省く。\n6. 端のスロープと、薄れていくグラデーション（grs.startSlopeElapsedMinutes / grs.finishSlopeElapsedMinutes）\n   - GRS のスロープは、予定のバーの端を斜めにする印である（日付がまだ確かでないことを表す）。開始側だけなら左の辺が斜めの台形、終了側だけなら右の辺が斜めの台形、両方なら平行四辺形になる。\n   - 原本のバーの端が斜め、先細り、または色のグラデーションで背景の色や透明へ薄れていくときは、開始側の斜め（薄れ）の横の長さを分で grs.startSlopeElapsedMinutes に、終了側を grs.finishSlopeElapsedMinutes に入れる。1 日は 1440 分で、夜・週末・休日の分も数える（5 日は 7200）。斜めの無い側の鍵は書かない。\n   - スロープを付けてよいのは、grs.style.taskShape が四角いバー（\"rectangle\"）か矢羽根（\"chevron\"）のタスクだけ。矢印・ダンベル・マイルストーンには付けない。\n   - 2 つのスロープは 0 以上の整数で、足して start から finish までの分を超えない（2026-12-07T08:00:00 から 2026-12-09T17:00:00 までのタスクなら 3420 まで）。スロープを付けるタスクは finish を持つ。GRS はこれに反する文書を開かない。\n   - 実績のバーにはスロープが無い。実績の斜めや薄れは読み取らない。\n7. どのタスクグループに載せるか（grs.taskGroupId）\n   - どのタスクも、grs.taskGroupId にちょうど 1 つのタスクグループの id を持つ。タスクグループの中で積む段は書かない（GRS が自動で積む）。原本でそのバーが描かれているタスクグループ（4. で作った子のタスクグループを含む）を選ぶ。\n8. 形状と色（grs.style）\n   - どのタスクも grs.style を持つ。\n   - マイルストーンでないタスクは taskShape を持つ:\n     - 四角いバー（端が斜めや薄れのバーを含む）: \"rectangle\"\n     - 矢羽根の形（>===>）: \"chevron\"\n     - 細い線の矢印（--->）: \"arrow\"\n     - 両端に点がある線（*----*）: \"dumbbell\"\n   - マイルストーンは taskShape を持たない。milestoneShape を \"circle\" / \"hexagon\" / \"pentagon\" / \"diamond\" / \"square\" / \"star\" / \"triangleUp\" / \"triangleDown\" / \"file\" / \"box\" / \"floppyDisk\" / \"cylinder\" / \"meetingPeople\" / \"smilingFace\" / \"beerMug\" から最も近いものにする。どれにも当たらない記号でも最も近いものを選び、「合わせきれなかったこと」に書く。マイルストーンは必ず milestoneShape を持つ。milestoneShape の無いマイルストーンを GRS は開かない。\n   - fill は {\"color\": 塗りの色}、stroke は {\"color\": 輪郭の線の色, \"widthPx\": 輪郭の太さ}。どちらも原本の色から「色の合わせ方」に従って選ぶ。塗りが無い（輪郭だけの）バーは fill を、輪郭が無いバーは stroke を書かない。fill と stroke を両方とも書かないことはしない。\n   - 色のグラデーションは元のスケジュールに合わせる:\n     - 背景の色や透明へ薄れていくグラデーションは、濃い側の色を塗りにし、薄れる部分を 6. のスロープで表す。\n     - 2 つの色のあいだのグラデーションは、バーの面積の広いほうの色（半々なら中央の色）を塗りにし、「合わせきれなかったこと」に書く。\n   - 原本で最も多く使われているバーの色は、パレットの色の代わりに {\"type\": \"theme\"} にし、documentSettings.themeHue をその色に最も近い色相の名にする。名は \"blue\" \"blueGreen\" \"green\" \"yellowGreen\" \"yellow\" \"orange\" \"red\" \"redPurple\" \"purple\" \"indigo\" の 10 語。テーマの色はテーマの色相で描かれ、実績のバーや印の色もそれに揃う。原本がほぼ無彩色なら themeHue は \"blue\" のままにする。\n   - widthPx は輪郭の太さを、原本の中で比べて 1 〜 10 の整数（px）で選ぶ。細い・中くらい・太いの 3 つに見えるなら 1 ・ 2 ・ 3。違いが見えなければ 1。\n   - 1 件の形: {\"taskShape\": 上の値, \"fill\": {\"color\": 色}, \"stroke\": {\"color\": 色, \"widthPx\": 太さ} }（マイルストーンは taskShape の代わりに milestoneShape）\n9. 担当（読み取れたときだけ）\n   - scheduleData.resources に {\"uid\": 整数, \"name\": 担当名, \"type\": 1, \"isCostResource\": false}、scheduleData.assignments に {\"uid\": 整数, \"taskUid\": uid, \"resourceUid\": 担当の uid}。uid はタスクと別に 1 から振ってよい。\n10. project\n   - scheduleData.project の name と title に元のスケジュールの題名、startDate に最も早い予定の開始日、statusDate に原本の「今日」の線の日（無ければ書かない）を入れる。\n   - documentSettings.themeHue は 8. のとおり。\n\n# 画像を読むときの決まり\n- 日付は時間の目盛りから読み、日の単位に丸める。目盛りが月や週だけのときは、バーの端の位置から日を比例で推定する。\n- 同じ高さに並んでいるかは、物の縦の中心の位置で判じる。わずかにずれて見えても、原本の意図が 1 列なら 1 列とする。\n- 色は、影と光沢を除いた、その物の主な色で判じる。グラデーションは 6. と 8. のとおりに扱う。\n- 読み取れない所を作り話で埋めない。推定したものは必ず「推定したこと」に書く。\n- 原本が日付や名前をセルや文字として持つファイル（表・スライド・PDF）のときは、日付と名前をセルや文字から読み、色・形状・端のスロープ・横並びをファイルの見た目から読む。\n- 原本にあるのに読めない日付や担当の名前と、時間の目盛りに置けないバーは、推定で埋めずに人に尋ね、人の答えを受けてから GRS JSON を作る。原本に担当が無いときは、担当を尋ねない。\n- 原本に無い見出し・タスク・依存を足さない（4. で作る子のタスクグループは足してよい）。\n\n# 出力\n1. 「推定したこと」の表（列: 対象 / 推定した値 / 根拠）。推定が無ければ「なし」と書く。themeHue の値と、子のタスクグループを作った所（その name）は必ず書く。\n2. 「読み取れなかったこと」と「合わせきれなかったこと」（GRS に無い色・形状・2 色のグラデーションなど）の箇条書き。無ければ「なし」。\n3. 完成した GRS JSON を 1 つのコードブロックで出す。省略記号（...）を入れず、全体を出す。\n4. 出す前に、次を自分で確かめ、確かめた結果を 1 行ずつ書く。\n   - tasks・resources・assignments の uid と、taskGroups の id がそれぞれ重ならない\n   - どのタスクも grs.taskGroupId と grs.style を持つ\n   - predecessorUid、grs.taskGroupId、parentTaskUid、parentTaskGroupId、assignments の taskUid / resourceUid がすべて実在する\n   - どのタスクグループも name を持つ\n   - finish が start より前のタスクが無い。マイルストーンは start と finish が同じで、milestoneShape を持ち、taskShape を持たない\n   - スロープを持つタスクは rectangle か chevron で、finish を持ち、2 つのスロープの和が start から finish までの分を超えない\n   - 原本で同じ高さに横一列に並んでいた物（形状が違っても）は、その物だけが載る 1 つのタスクグループに入っている（その並びしか無い見出しのタスクグループを除く）。子のタスクグループの name は日本語 2 語まで・英語 3 語まで。タスクグループの深さは 3 まで\n   - 色は「色の合わせ方」で許した形だけで、fill と stroke を両方とも書いていないものが無い\n   - スキーマに無い鍵を足していない。null と [] を書いていない",
-	en: "You are an expert at reading and converting schedules. Read the attached schedule (images, slides or spreadsheets) and write one \"GRS JSON\" document that the Gantt chart tool GRS can open. Match not only the dates but also the colors, gradients, shapes, slanted ends and horizontal lines of the original as closely as you can.\n\n# Attachments\n- The original schedule: [file names; list all of them]\n- The authority on the shape (JSON Schema 2020-12): the file grs-document.schema.json attached with this prompt. Follow the schema strictly\n- The base document: the `json` block after this text\n\n# Assumptions\n- Base year: [the year to use when the original does not show one, e.g. 2026]\n- Days off: [e.g. Saturdays and Sundays; if left blank, keep the base document's project calendar (Monday to Friday are working days)]\n- How to split task groups: [e.g. one task group per heading at the left edge / one task group per person; if blank, follow the original's layout]\n- Color mode: [palette / free; if blank, palette]\n  - palette: a color is {\"type\": \"palette\", \"name\": N}, where N is the closest of these 10 names: \"white\" \"black\" \"dimGray\" (dark gray) \"lightGray\" (light gray) \"red\" \"blue\" \"yellow\" \"green\" \"orange\" \"purple\". The colors can be chosen again inside GRS later\n  - free: besides the palette colors, a color may be {\"type\": \"custom\", \"light\": {\"hexColor\": \"#rrggbb\"} } (lowercase hex, the light-theme color only; GRS calculates the dark side). Closer to the original, but the color is not one of GRS's choices\n\n# How to build it\n1. Copy the base document whole and change only the following. Leave every other value (calendars, grsJsonVersion and so on) unchanged.\n   - scheduleData.project: name / title / startDate / statusDate\n   - scheduleData.highestIssuedUid: remove it (GRS takes the highest uid of the document on opening)\n   - scheduleData.tasks / taskGroups\n   - scheduleData.resources / assignments, only when people can be read from the original\n   - documentSettings.themeHue\n   - documentStamp.lastEditedBy (leaving {\"type\": \"agent\", \"name\": \"ai-conversion\"} is fine)\n2. Schema rules\n   - Every object has all of the schema's required keys and no key the schema does not list (additionalProperties is false).\n   - Leave out a key that has no value. Never write null, and never write an empty list [].\n   - The AI writes local date-times as \"YYYY-MM-DDTHH:MM:SS\" without an offset. For day-only input the AI uses project.defaultStartTime (default 08:00:00) for start, actualStart, plannedResume and project.startDate, and project.defaultFinishTime (default 17:00:00) for finish, actualFinish, actualStop, deadline and project.statusDate. For milestones the AI also uses the finish time for start, actualStart and plannedResume and gives start and finish the same instant. When project.defaultFinishTime is 00:00:00, the AI writes finish, actualFinish and actualStop of a task as 00:00:00 on the day after the last day that the work covers. For example, a task that runs through 2027-01-08 has the finish 2027-01-09T00:00:00. A finish of 2027-01-08T00:00:00 ends the task bar on 2027-01-07. For every date of a milestone, for deadline and for project.statusDate, the AI does not use the next day. For example, a milestone on 2027-01-08 has the start and the finish 2027-01-08T00:00:00. The AI uses 00:00:00 for a calendar exception's fromDate and 23:59:00 for toDate. Only documentStamp uses \"YYYY-MM-DDTHH:MM:SSZ\".\n   - Dates lie between 1984-01-01 and 2149-12-31.\n3. Task groups (scheduleData.taskGroups)\n   - Make one task group for each heading row of the original. id is a lowercase UUID (e.g. \"3f1c2a9e-8b7d-4c21-9e0a-5d6f7a8b9c01\"), unique within the document.\n   - Put the heading's text in name.\n   - For nested headings, set parentTaskGroupId to the parent's id. A top-level task group has no parentTaskGroupId.\n   - siblingIndex is the position from the top among task groups with the same parent (from 0).\n   - Leave out showMode. A still image cannot show what a person chose to show or hide inside GRS, and a task group without showMode is \"automatic\": GRS decides what to show.\n   - style is {\"color\": the color of the original's task group band (background), chosen by the color mode}, except that a task group cannot be \"black\". Leave out style when the band has no color of its own.\n   - Always have at least one task group.\n4. Keep horizontal lines (important)\n   - Within one task group, GRS stacks tasks automatically, earliest start first, into the first lane where they do not overlap, counted from the bottom (documentSettings.taskPlacementDirection \"bottomToTop\"; with \"topToBottom\", counted from the top). So items that sat in one horizontal line in the original can be pushed into different lanes by other items in the same task group. To keep such a line in one lane:\n   - Inside a heading row of the original, when two or more tasks or milestones sit in one horizontal line at the same height, treat them as one line. Their shapes may differ (a bar and a ◇ at the same height form one line together).\n   - For each line, create a child task group one level below the heading task group (a task group whose parentTaskGroupId is the heading task group's id), and put every item of the line in that child task group. Put only that line's items in the child task group.\n   - Give the child task groups siblingIndex 0, 1, 2 … from the line that is highest in the original.\n   - The child task group's name is a short summary of the items in that line: up to 3 words if the original is in English (e.g. \"Approvals\", \"Design reviews\"), up to 2 words if it is in Japanese (e.g. 「承認」, 「設計レビュー」).\n   - When the heading task group holds nothing but that line, do not create a child task group; put the items in the heading task group itself.\n   - Keep task group depth (a top-level task group counts as 1) at 3 or less. GRS does not draw task groups of depth 4 or more at the default vertical zoom. When a child task group would be at depth 4, do not nest it; place it as a task group of the same depth right below the heading task group, and say so under \"Estimates\".\n5. Tasks (scheduleData.tasks)\n   - uid is an integer counted from 1, unique.\n   - name is the name attached to the bar or symbol in the original. When it cannot be read, estimate a close wording and list it under \"Estimates\".\n   - start and finish are the planned start and finish dates. When a bar's end is slanted or fading, use the outer end including that part. finish must not be before start.\n   - For a milestone (a one-day mark such as ◇ ▼ ★), set milestone to true and start and finish to the same day. Otherwise leave out milestone.\n   - Set parentTaskUid to the parent's uid only when the original clearly draws parent and child (a summary bar and its child bars). Otherwise leave it out. siblingIndex is the position among tasks with the same parent (from 0). Never make a cycle.\n   - The AI reads progress from the original and writes only the progress keys for the matching status.\n     - For an unstarted task or a task without visible actuals, the AI omits all progress keys.\n     - For a task in progress, the AI writes actualStart and actualStop (the last instant of actual work so far).\n     - For a suspended task, the AI writes actualStart, actualStop and isSuspended (true). The AI adds plannedResume only when the original shows a Planned Resume date.\n     - For a finished task, the AI writes actualStart and actualFinish.\n   - The AI places the end of actual work at or after actualStart. The AI omits progress percentages, deadline, notes and calendarUid.\n   - For a dependency (an arrow joining two tasks), add {\"predecessorUid\": uid of the earlier task, \"type\": 1, \"linkLag\": 0, \"lagFormat\": 7} to the later task's predecessorLinks. type is 0 = finish to finish, 1 = finish to start, 2 = start to finish, 3 = start to start. linkLag is in tenths of a minute whatever lagFormat says (lagFormat 7 only says it is shown in days). A day is project.minutesPerDay minutes, 480 when it is absent: no lag is 0, and a lag of 2 days is 2 × the minutes of a day × 10 (2 × 480 × 10 when project.minutesPerDay is absent). A task with no arrow into it has no predecessorLinks.\n   - Every task has grs, which holds the task's task group (step 7), its style (step 8) and its slopes (step 6).\n   - Do not infer AI usage or charges from the image. Omit grs.aiUsageNote for every task and milestone.\n6. Slanted ends, and gradients that fade out (grs.startSlopeElapsedMinutes / grs.finishSlopeElapsedMinutes)\n   - A slope in GRS slants the end of a planned bar (it marks dates that are not yet firm). Start side only gives a trapezoid with a slanted left edge, finish side only a trapezoid with a slanted right edge, both a parallelogram.\n   - When an end of a bar in the original is slanted, tapered, or its color fades out through a gradient into the background or transparency, put the horizontal length of that part in elapsed minutes into grs.startSlopeElapsedMinutes for the start side and grs.finishSlopeElapsedMinutes for the finish side. 1 day is 1440 minutes, nights, weekends and holidays included (5 days are 7200). Leave out the key of a side without a slant.\n   - Only tasks whose grs.style.taskShape is \"rectangle\" or \"chevron\" may have slopes. Arrows, dumbbells and milestones never do.\n   - The two slopes are integers of 0 or more, and together do not exceed the elapsed minutes from start to finish (at most 3420 for a task from 2026-12-07T08:00:00 to 2026-12-09T17:00:00). A task with a slope has a finish. GRS refuses to open a document that breaks this.\n   - Actual bars have no slopes. Do not read slants or fading on actuals.\n7. Which task group holds each task (grs.taskGroupId)\n   - Every task names exactly one task group in grs.taskGroupId. Write no lane within the task group (GRS stacks a task group's tasks itself). Choose the task group in which the original draws the bar (including the child task groups made in step 4).\n8. Shapes and colors (grs.style)\n   - Every task has grs.style.\n   - A task that is not a milestone has taskShape:\n     - A rectangular bar (including bars with slanted or fading ends): \"rectangle\"\n     - A chevron (>===>): \"chevron\"\n     - A thin arrow (--->): \"arrow\"\n     - A line with dots at both ends (*----*): \"dumbbell\"\n   - A milestone has no taskShape. Its milestoneShape is the closest of \"circle\" / \"hexagon\" / \"pentagon\" / \"diamond\" / \"square\" / \"star\" / \"triangleUp\" / \"triangleDown\" / \"file\" / \"box\" / \"floppyDisk\" / \"cylinder\" / \"meetingPeople\" / \"smilingFace\" / \"beerMug\". For any other symbol, still choose the closest one, and list it under \"Could not match\". A milestone always has milestoneShape: GRS refuses a milestone without one.\n   - fill is {\"color\": the fill color} and stroke is {\"color\": the outline color, \"widthPx\": the outline thickness}, both chosen from the original's colors by the color mode. A bar with no fill (outline only) has no fill; a bar with no outline has no stroke. Never leave out both.\n   - Match color gradients to the original:\n     - A gradient that fades into the background or transparency: use the strong end's color as the fill, and express the fading part as a slope from step 6.\n     - A gradient between two colors: use the color covering more of the bar as the fill (the middle color if it is half and half), and list it under \"Could not match\".\n   - For the bar color used most in the original, write {\"type\": \"theme\"} instead of a palette color, and set documentSettings.themeHue to the closest of these 10 hue names: \"blue\" \"blueGreen\" \"green\" \"yellowGreen\" \"yellow\" \"orange\" \"red\" \"redPurple\" \"purple\" \"indigo\". A theme color is drawn in the theme hue, and actual bars and marks follow it. If the original is nearly colorless, leave themeHue at \"blue\".\n   - widthPx is the outline thickness compared within the original, as an integer from 1 to 10 (px). When you see three weights, thin / medium / thick, write 1 / 2 / 3. 1 when no difference is visible.\n   - Shape of one style: {\"taskShape\": value above, \"fill\": {\"color\": color}, \"stroke\": {\"color\": color, \"widthPx\": weight} } (a milestone: milestoneShape in place of taskShape)\n9. People (only when readable)\n   - scheduleData.resources gets {\"uid\": integer, \"name\": person's name, \"type\": 1, \"isCostResource\": false}, and scheduleData.assignments gets {\"uid\": integer, \"taskUid\": uid, \"resourceUid\": the person's uid}. These uids may be counted from 1 separately from tasks.\n10. project\n   - scheduleData.project: name and title are the schedule's title, startDate is the earliest planned start, statusDate is the day of the original's \"today\" line (left out if none).\n   - documentSettings.themeHue as in step 8.\n\n# Rules for reading images\n- Read dates from the time scale and round to whole days. When the scale shows only months or weeks, estimate days in proportion from the position of the bar ends.\n- Judge whether items sit at the same height by their vertical centers. If they look slightly off but the original clearly means one line, treat them as one line.\n- Judge a color by the item's main color, ignoring shadows and gloss. Handle gradients as in steps 6 and 8.\n- Never invent what cannot be read. Always list estimates under \"Estimates\".\n- When the original is a file that holds the dates and names as cells or text (a spreadsheet, slides or a PDF), read the dates and names from the cells or text, and read the colors, shapes, slanted ends and horizontal lines from how the file looks.\n- When the original has a date or a person's name that you cannot read, or a bar whose dates you cannot place on the time scale, do not fill the date or the name with a guess: ask the person, and write the GRS JSON after the person answers. When the original shows no people, do not ask about people.\n- Do not add headings, tasks or dependencies the original does not have (the child task groups of step 4 may be added).\n\n# Output\n1. An \"Estimates\" table (columns: item / estimated value / reason). Write \"none\" if there are no estimates. Always include the themeHue value and every child task group you created (with its name).\n2. Bullet lists \"Could not read\" and \"Could not match\" (colors, shapes, two-color gradients and so on that GRS does not have). Write \"none\" if empty.\n3. The finished GRS JSON in one code block. Output all of it, with no ellipsis (...).\n4. Before output, check the following yourself and write the result of each on one line.\n   - uids in tasks, resources and assignments, and ids in taskGroups, are each unique\n   - Every task has grs.taskGroupId and grs.style\n   - Every predecessorUid, grs.taskGroupId, parentTaskUid, parentTaskGroupId and assignments' taskUid / resourceUid exists\n   - Every task group has a name\n   - No task has finish before start. Milestones have the same start and finish, and a milestoneShape, never a taskShape\n   - Tasks with slopes are rectangle or chevron, have a finish, and the two slopes together do not exceed the elapsed minutes from start to finish\n   - Items that sat in one horizontal line at the same height (even with different shapes) are in one task group that holds only them (except a heading task group that holds nothing but that line). Child task group names are at most 3 words in English and 2 words in Japanese. Task group depth is 3 or less\n   - Colors use only the forms the color mode allows, and no style leaves out both fill and stroke\n   - No key the schema does not list was added, and no null or [] was written",
+	ja: "あなたはスケジュールの読み取りと変換の専門家です。添付したスケジュール（画像・スライド・表）を読み、GRS というガントチャートのツールで開ける「GRS JSON」を 1 つ作ってください。日付だけでなく、色・グラデーション・形状・端のスロープ・横並びも、できるだけ元のスケジュールに合わせてください。\n\n# 添付\n- スケジュールの原本: ［ファイル名。複数なら全部］\n- 形の正（JSON Schema 2020-12）: このプロンプトと一緒に渡したファイル grs-document.schema.json。スキーマに厳密に従う\n- 土台の文書: 本文の後ろの `json` の囲み\n\n# 前提\n- 基準の年: ［原本に年が書かれていないときの年。例 2026］\n- 休日: ［土日休み など。書かなければ土台のプロジェクトカレンダー（月〜金が稼働）のまま］\n- タスクグループの分け方の希望: ［例 原本の左端の見出しをタスクグループにする／担当ごとにタスクグループにする。無ければ原本の見た目どおり］\n- 色の合わせ方: ［パレット／自由。書かなければパレット］\n  - パレット: 色は {\"type\": \"palette\", \"name\": 名} とし、名は \"white\" \"black\" \"dimGray\"（濃い灰色）\"lightGray\"（薄い灰色）\"red\" \"blue\" \"yellow\" \"green\" \"orange\" \"purple\" の 10 語から、原本に最も近いものを選ぶ。GRS の中で後から色を選び直せる\n  - 自由: パレットの色に加えて {\"type\": \"custom\", \"light\": {\"hexColor\": \"#rrggbb\"} } の形の色も使ってよい（16 進は小文字。明るいテーマの色だけを書く。暗いテーマの色は GRS が計算する）。原本に近くなるが、GRS の色の選び肢には無い色になる\n\n# 作り方\n1. 土台の文書を丸ごとコピーし、次の所だけを書き換える。それ以外の値（calendars・grsJsonVersion など）は変えない。\n   - scheduleData.project の name / title / startDate / statusDate\n   - scheduleData.highestIssuedUid: 消す（GRS が開くときに文書の uid の最大値を取る）\n   - scheduleData.tasks / taskGroups\n   - 担当が読み取れたときだけ scheduleData.resources / assignments\n   - documentSettings.themeHue\n   - documentStamp の lastEditedBy（{\"type\": \"agent\", \"name\": \"ai-conversion\"} のままでよい）\n2. スキーマの決まり\n   - どのオブジェクトも、スキーマの required の鍵をすべて持ち、スキーマに無い鍵を持たない（additionalProperties は false）。\n   - 値が無い鍵は書かない。null も、空の配列 [] も書かない。\n   - AI は日時を時差のない \"YYYY-MM-DDTHH:MM:SS\" で書く。原本が日だけを示すとき、AI は start・actualStart・plannedResume・project.startDate に project.defaultStartTime（省略時は 08:00:00）、finish・actualFinish・actualStop・deadline・project.statusDate に project.defaultFinishTime（省略時は 17:00:00）を使う。マイルストーンでは AI は start・actualStart・plannedResume にも終了時刻を使い、start と finish を同じ瞬間にする。project.defaultFinishTime が 00:00:00 のとき、AI はタスクの finish・actualFinish・actualStop を、仕事を含む最後の日の翌日の 00:00:00 と書く。例えば、2027-01-08 まで続くタスクの finish は 2027-01-09T00:00:00 である。finish を 2027-01-08T00:00:00 と書くと、タスクのバーは 2027-01-07 で終わる。マイルストーンのすべての日付、deadline、project.statusDate には、AI は翌日を使わない。例えば、2027-01-08 のマイルストーンの start と finish は 2027-01-08T00:00:00 である。AI はカレンダーの例外の fromDate に 00:00:00、toDate に 23:59:00 を使う。AI は documentStamp だけに \"YYYY-MM-DDTHH:MM:SSZ\" を使う。\n   - 日付は 1984-01-01 から 2149-12-31 の間にする。\n3. タスクグループ（scheduleData.taskGroups）\n   - 原本の見出しの 1 行を 1 つのタスクグループにする。id は小文字の UUID（例 \"3f1c2a9e-8b7d-4c21-9e0a-5d6f7a8b9c01\"）で、文書の中で重ならないようにする。\n   - name に見出しの文字を入れる。\n   - 入れ子の見出しは parentTaskGroupId に親の id を入れる。最上位のタスクグループは parentTaskGroupId を持たない。\n   - siblingIndex は同じ親の下での上からの並び（0 から）。\n   - showMode は書かない。静止画からは、人が GRS の中で何を出し何を隠したかを読み取れない。showMode の無いタスクグループは \"automatic\"（何を出すかを GRS が決める）になる。\n   - style は {\"color\": 原本のタスクグループの帯（背景）の色。「色の合わせ方」に従って選ぶ}。ただしタスクグループの色に \"black\" は使えない。帯に自分の色が無ければ style を書かない。\n   - タスクグループは必ず 1 つ以上置く。\n4. 横並びを保つ（重要）\n   - GRS は 1 つのタスクグループの中のタスクを、開始日の早い順に、重ならない段のうち下から数えて最初の段へ自動で積む（documentSettings.taskPlacementDirection が \"bottomToTop\" のとき。\"topToBottom\" なら上から数える）。そのため原本で横一列に並んでいた物が、同じタスクグループの別の物に押されて段が崩れることがある。段の崩れを防ぐため、次のようにする。\n   - 原本の見出しの行の中で、タスクまたはマイルストーンが 2 つ以上、同じ高さに横一列に並んでいたら、それを 1 本の並びとする。形状が違ってもよい（バーと ◇ が同じ高さに並んでいれば、まとめて 1 本の並び）。\n   - 並び 1 本ごとに、見出しのタスクグループの 1 段下に子のタスクグループ（parentTaskGroupId が見出しのタスクグループの id のタスクグループ）を作り、並びの物をすべてその子のタスクグループに載せる。子のタスクグループには、その並びの物だけを載せる。\n   - 子のタスクグループの siblingIndex は、原本で上にある並びから 0, 1, 2 … と振る。\n   - 子のタスクグループの name は、その並びに載る物を一言で要約した語にする。原本が日本語なら 2 語まで（例「承認」「設計レビュー」）、英語なら 3 語まで（例 \"Approvals\"、\"Design reviews\"）。\n   - 見出しのタスクグループにその並びしか無いときは、子のタスクグループを作らず、見出しのタスクグループにそのまま載せる。\n   - タスクグループの深さ（最上位のタスクグループを 1 と数える）は 3 までにする。深さ 4 以上のタスクグループは、既定の縦の倍率では GRS に描かれない。子のタスクグループが深さ 4 になるときは、子のタスクグループにせず、見出しのタスクグループのすぐ下に同じ深さのタスクグループとして置き、そうしたことを「推定したこと」に書く。\n5. タスク（scheduleData.tasks）\n   - uid は 1 から振る整数で、重ならないようにする。\n   - name は原本のバーや記号に付いた名前。読めないときは近い語を推定し、「推定したこと」に書く。\n   - start と finish は予定の開始日と終了日。バーの端が斜めや薄れのときは、その部分も含めた外側の端の日にする。finish を start より前にしない。\n   - マイルストーン（◇ ▼ ★ など 1 日の印）は milestone を true にし、start と finish を同じ日にする。それ以外は milestone を書かない。\n   - parentTaskUid は、原本に親タスクと子タスク（まとめのバーと子のバー）がはっきり描かれているときだけ親の uid を入れる。無ければ書かない。siblingIndex は同じ親の下での並び（0 から）。親タスクと子タスクの関係を循環させない。\n   - AI は原本の実績から状態を読み、状態ごとに次のキーだけを実績と中断のために書く。\n     - 未着手または実績の記載なしでは、AI は実績と中断のキーをすべて省く。\n     - 進行中では、AI は actualStart と actualStop（実績最終日）を書く。\n     - 中断中では、AI は actualStart、actualStop、isSuspended（true）を書く。原本に再開予定日があるときだけ、AI は plannedResume も書く。\n     - 完了では、AI は actualStart と actualFinish を書く。\n   - AI は実績の終わりを actualStart 以後に置く。AI は予実期間比、完了率、deadline、notes を省く。\n   - 依存（矢印でタスクどうしがつながっている）は、後のタスクの predecessorLinks に {\"predecessorUid\": 前のタスクの uid, \"type\": 1, \"linkLag\": 0, \"lagFormat\": 7} を入れる。type は 0 = 終了→終了、1 = 終了→開始、2 = 開始→終了、3 = 開始→開始。linkLag の単位は、lagFormat が何であっても 0.1 分である（lagFormat 7 は、日で表示することだけを言う）。1 日は project.minutesPerDay 分で、無ければ 480 分 —— ラグが無ければ 0、2 日のラグは 2 × 1 日の分数 × 10（project.minutesPerDay が無ければ 2 × 480 × 10）。矢印が入ってこないタスクは predecessorLinks を持たない。\n   - どのタスクも grs を持つ。grs はタスクのタスクグループ（7.）、見た目（8.）、端のスロープ（6.）を持つ。\n   - タスクでもマイルストーンでも、AI の使用量や料金を画像から推測しない。grs.aiUsageNote は省く。\n6. 端のスロープと、薄れていくグラデーション（grs.startSlopeElapsedMinutes / grs.finishSlopeElapsedMinutes）\n   - GRS のスロープは、予定のバーの端を斜めにする印である（日付がまだ確かでないことを表す）。開始側だけなら左の辺が斜めの台形、終了側だけなら右の辺が斜めの台形、両方なら平行四辺形になる。\n   - 原本のバーの端が斜め、先細り、または色のグラデーションで背景の色や透明へ薄れていくときは、開始側の斜め（薄れ）の横の長さを分で grs.startSlopeElapsedMinutes に、終了側を grs.finishSlopeElapsedMinutes に入れる。1 日は 1440 分で、夜・週末・休日の分も数える（5 日は 7200）。斜めの無い側の鍵は書かない。\n   - スロープを付けてよいのは、grs.style.taskShape が四角いバー（\"rectangle\"）か矢羽根（\"chevron\"）のタスクだけ。矢印・ダンベル・マイルストーンには付けない。\n   - 2 つのスロープは 0 以上の整数で、足して start から finish までの分を超えない（2026-12-07T08:00:00 から 2026-12-09T17:00:00 までのタスクなら 3420 まで）。スロープを付けるタスクは finish を持つ。GRS はこれに反する文書を開かない。\n   - 実績のバーにはスロープが無い。実績の斜めや薄れは読み取らない。\n7. どのタスクグループに載せるか（grs.taskGroupId）\n   - どのタスクも、grs.taskGroupId にちょうど 1 つのタスクグループの id を持つ。タスクグループの中で積む段は書かない（GRS が自動で積む）。原本でそのバーが描かれているタスクグループ（4. で作った子のタスクグループを含む）を選ぶ。\n8. 形状と色（grs.style）\n   - どのタスクも grs.style を持つ。\n   - マイルストーンでないタスクは taskShape を持つ:\n     - 四角いバー（端が斜めや薄れのバーを含む）: \"rectangle\"\n     - 矢羽根の形（>===>）: \"chevron\"\n     - 細い線の矢印（--->）: \"arrow\"\n     - 両端に点がある線（*----*）: \"dumbbell\"\n   - マイルストーンは taskShape を持たない。milestoneShape を \"circle\" / \"hexagon\" / \"pentagon\" / \"diamond\" / \"square\" / \"star\" / \"triangleUp\" / \"triangleDown\" / \"file\" / \"box\" / \"floppyDisk\" / \"cylinder\" / \"meetingPeople\" / \"smilingFace\" / \"beerMug\" から最も近いものにする。どれにも当たらない記号でも最も近いものを選び、「合わせきれなかったこと」に書く。マイルストーンは必ず milestoneShape を持つ。milestoneShape の無いマイルストーンを GRS は開かない。\n   - fill は {\"color\": 塗りの色}、stroke は {\"color\": 輪郭の線の色, \"widthPx\": 輪郭の太さ}。どちらも原本の色から「色の合わせ方」に従って選ぶ。塗りが無い（輪郭だけの）バーは fill を、輪郭が無いバーは stroke を書かない。fill と stroke を両方とも書かないことはしない。\n   - 色のグラデーションは元のスケジュールに合わせる:\n     - 背景の色や透明へ薄れていくグラデーションは、濃い側の色を塗りにし、薄れる部分を 6. のスロープで表す。\n     - 2 つの色のあいだのグラデーションは、バーの面積の広いほうの色（半々なら中央の色）を塗りにし、「合わせきれなかったこと」に書く。\n   - 原本で最も多く使われているバーの色は、パレットの色の代わりに {\"type\": \"theme\"} にし、documentSettings.themeHue をその色に最も近い色相の名にする。名は \"blue\" \"blueGreen\" \"green\" \"yellowGreen\" \"yellow\" \"orange\" \"red\" \"redPurple\" \"purple\" \"indigo\" の 10 語。テーマの色はテーマの色相で描かれ、実績のバーや印の色もそれに揃う。原本がほぼ無彩色なら themeHue は \"blue\" のままにする。\n   - widthPx は輪郭の太さを、原本の中で比べて 1 〜 10 の整数（px）で選ぶ。細い・中くらい・太いの 3 つに見えるなら 1 ・ 2 ・ 3。違いが見えなければ 1。\n   - 1 件の形: {\"taskShape\": 上の値, \"fill\": {\"color\": 色}, \"stroke\": {\"color\": 色, \"widthPx\": 太さ} }（マイルストーンは taskShape の代わりに milestoneShape）\n9. 担当（読み取れたときだけ）\n   - scheduleData.resources に {\"uid\": 整数, \"name\": 担当名, \"type\": 1, \"isCostResource\": false}、scheduleData.assignments に {\"uid\": 整数, \"taskUid\": uid, \"resourceUid\": 担当の uid}。uid はタスクと別に 1 から振ってよい。\n10. project\n   - scheduleData.project の name と title に元のスケジュールの題名、startDate に最も早い予定の開始日、statusDate に原本の「今日」の線の日（無ければ書かない）を入れる。\n   - documentSettings.themeHue は 8. のとおり。\n\n# 画像を読むときの決まり\n- 日付は時間の目盛りから読み、日の単位に丸める。目盛りが月や週だけのときは、バーの端の位置から日を比例で推定する。\n- 同じ高さに並んでいるかは、物の縦の中心の位置で判じる。わずかにずれて見えても、原本の意図が 1 列なら 1 列とする。\n- 色は、影と光沢を除いた、その物の主な色で判じる。グラデーションは 6. と 8. のとおりに扱う。\n- 読み取れない所を作り話で埋めない。推定したものは必ず「推定したこと」に書く。\n- 原本が日付や名前をセルや文字として持つファイル（表・スライド・PDF）のときは、日付と名前をセルや文字から読み、色・形状・端のスロープ・横並びをファイルの見た目から読む。\n- 原本にあるのに読めない日付や担当の名前と、時間の目盛りに置けないバーは、推定で埋めずに人に尋ね、人の答えを受けてから GRS JSON を作る。原本に担当が無いときは、担当を尋ねない。\n- 原本に無い見出し・タスク・依存を足さない（4. で作る子のタスクグループは足してよい）。\n\n# 出力\n1. 「推定したこと」の表（列: 対象 / 推定した値 / 根拠）。推定が無ければ「なし」と書く。themeHue の値と、子のタスクグループを作った所（その name）は必ず書く。\n2. 「読み取れなかったこと」と「合わせきれなかったこと」（GRS に無い色・形状・2 色のグラデーションなど）の箇条書き。無ければ「なし」。\n3. 完成した GRS JSON を 1 つのコードブロックで出す。省略記号（...）を入れず、全体を出す。\n4. 出す前に、次を自分で確かめ、確かめた結果を 1 行ずつ書く。\n   - tasks・resources・assignments の uid と、taskGroups の id がそれぞれ重ならない\n   - どのタスクも grs.taskGroupId と grs.style を持つ\n   - predecessorUid、grs.taskGroupId、parentTaskUid、parentTaskGroupId、assignments の taskUid / resourceUid がすべて実在する\n   - どのタスクグループも name を持つ\n   - finish が start より前のタスクが無い。マイルストーンは start と finish が同じで、milestoneShape を持ち、taskShape を持たない\n   - スロープを持つタスクは rectangle か chevron で、finish を持ち、2 つのスロープの和が start から finish までの分を超えない\n   - 原本で同じ高さに横一列に並んでいた物（形状が違っても）は、その物だけが載る 1 つのタスクグループに入っている（その並びしか無い見出しのタスクグループを除く）。子のタスクグループの name は日本語 2 語まで・英語 3 語まで。タスクグループの深さは 3 まで\n   - 色は「色の合わせ方」で許した形だけで、fill と stroke を両方とも書いていないものが無い\n   - スキーマに無い鍵を足していない。null と [] を書いていない",
+	en: "You are an expert at reading and converting schedules. Read the attached schedule (images, slides or spreadsheets) and write one \"GRS JSON\" document that the Gantt chart tool GRS can open. Match not only the dates but also the colors, gradients, shapes, slanted ends and horizontal lines of the original as closely as you can.\n\n# Attachments\n- The original schedule: [file names; list all of them]\n- The authority on the shape (JSON Schema 2020-12): the file grs-document.schema.json attached with this prompt. Follow the schema strictly\n- The base document: the `json` block after this text\n\n# Assumptions\n- Base year: [the year to use when the original does not show one, e.g. 2026]\n- Days off: [e.g. Saturdays and Sundays; if left blank, keep the base document's project calendar (Monday to Friday are working days)]\n- How to split task groups: [e.g. one task group per heading at the left edge / one task group per person; if blank, follow the original's layout]\n- Color mode: [palette / free; if blank, palette]\n  - palette: a color is {\"type\": \"palette\", \"name\": N}, where N is the closest of these 10 names: \"white\" \"black\" \"dimGray\" (dark gray) \"lightGray\" (light gray) \"red\" \"blue\" \"yellow\" \"green\" \"orange\" \"purple\". The colors can be chosen again inside GRS later\n  - free: besides the palette colors, a color may be {\"type\": \"custom\", \"light\": {\"hexColor\": \"#rrggbb\"} } (lowercase hex, the light-theme color only; GRS calculates the dark side). Closer to the original, but the color is not one of GRS's choices\n\n# How to build it\n1. Copy the base document whole and change only the following. Leave every other value (calendars, grsJsonVersion and so on) unchanged.\n   - scheduleData.project: name / title / startDate / statusDate\n   - scheduleData.highestIssuedUid: remove it (GRS takes the highest uid of the document on opening)\n   - scheduleData.tasks / taskGroups\n   - scheduleData.resources / assignments, only when people can be read from the original\n   - documentSettings.themeHue\n   - documentStamp.lastEditedBy (leaving {\"type\": \"agent\", \"name\": \"ai-conversion\"} is fine)\n2. Schema rules\n   - Every object has all of the schema's required keys and no key the schema does not list (additionalProperties is false).\n   - Leave out a key that has no value. Never write null, and never write an empty list [].\n   - The AI writes local date-times as \"YYYY-MM-DDTHH:MM:SS\" without an offset. For day-only input the AI uses project.defaultStartTime (default 08:00:00) for start, actualStart, plannedResume and project.startDate, and project.defaultFinishTime (default 17:00:00) for finish, actualFinish, actualStop, deadline and project.statusDate. For milestones the AI also uses the finish time for start, actualStart and plannedResume and gives start and finish the same instant. When project.defaultFinishTime is 00:00:00, the AI writes finish, actualFinish and actualStop of a task as 00:00:00 on the day after the last day that the work covers. For example, a task that runs through 2027-01-08 has the finish 2027-01-09T00:00:00. A finish of 2027-01-08T00:00:00 ends the task bar on 2027-01-07. For every date of a milestone, for deadline and for project.statusDate, the AI does not use the next day. For example, a milestone on 2027-01-08 has the start and the finish 2027-01-08T00:00:00. The AI uses 00:00:00 for a calendar exception's fromDate and 23:59:00 for toDate. Only documentStamp uses \"YYYY-MM-DDTHH:MM:SSZ\".\n   - Dates lie between 1984-01-01 and 2149-12-31.\n3. Task groups (scheduleData.taskGroups)\n   - Make one task group for each heading row of the original. id is a lowercase UUID (e.g. \"3f1c2a9e-8b7d-4c21-9e0a-5d6f7a8b9c01\"), unique within the document.\n   - Put the heading's text in name.\n   - For nested headings, set parentTaskGroupId to the parent's id. A top-level task group has no parentTaskGroupId.\n   - siblingIndex is the position from the top among task groups with the same parent (from 0).\n   - Leave out showMode. A still image cannot show what a person chose to show or hide inside GRS, and a task group without showMode is \"automatic\": GRS decides what to show.\n   - style is {\"color\": the color of the original's task group band (background), chosen by the color mode}, except that a task group cannot be \"black\". Leave out style when the band has no color of its own.\n   - Always have at least one task group.\n4. Keep horizontal lines (important)\n   - Within one task group, GRS stacks tasks automatically, earliest start first, into the first lane where they do not overlap, counted from the bottom (documentSettings.taskPlacementDirection \"bottomToTop\"; with \"topToBottom\", counted from the top). So items that sat in one horizontal line in the original can be pushed into different lanes by other items in the same task group. To keep such a line in one lane:\n   - Inside a heading row of the original, when two or more tasks or milestones sit in one horizontal line at the same height, treat them as one line. Their shapes may differ (a bar and a ◇ at the same height form one line together).\n   - For each line, create a child task group one level below the heading task group (a task group whose parentTaskGroupId is the heading task group's id), and put every item of the line in that child task group. Put only that line's items in the child task group.\n   - Give the child task groups siblingIndex 0, 1, 2 … from the line that is highest in the original.\n   - The child task group's name is a short summary of the items in that line: up to 3 words if the original is in English (e.g. \"Approvals\", \"Design reviews\"), up to 2 words if it is in Japanese (e.g. 「承認」, 「設計レビュー」).\n   - When the heading task group holds nothing but that line, do not create a child task group; put the items in the heading task group itself.\n   - Keep task group depth (a top-level task group counts as 1) at 3 or less. GRS does not draw task groups of depth 4 or more at the default vertical zoom. When a child task group would be at depth 4, do not nest it; place it as a task group of the same depth right below the heading task group, and say so under \"Estimates\".\n5. Tasks (scheduleData.tasks)\n   - uid is an integer counted from 1, unique.\n   - name is the name attached to the bar or symbol in the original. When it cannot be read, estimate a close wording and list it under \"Estimates\".\n   - start and finish are the planned start and finish dates. When a bar's end is slanted or fading, use the outer end including that part. finish must not be before start.\n   - For a milestone (a one-day mark such as ◇ ▼ ★), set milestone to true and start and finish to the same day. Otherwise leave out milestone.\n   - Set parentTaskUid to the parent's uid only when the original clearly draws parent and child (a summary bar and its child bars). Otherwise leave it out. siblingIndex is the position among tasks with the same parent (from 0). Never make a cycle.\n   - The AI reads progress from the original and writes only the progress keys for the matching status.\n     - For an unstarted task or a task without visible actuals, the AI omits all progress keys.\n     - For a task in progress, the AI writes actualStart and actualStop (the last instant of actual work so far).\n     - For a suspended task, the AI writes actualStart, actualStop and isSuspended (true). The AI adds plannedResume only when the original shows a Planned Resume date.\n     - For a finished task, the AI writes actualStart and actualFinish.\n   - The AI places the end of actual work at or after actualStart. The AI omits progress percentages, deadline and notes.\n   - For a dependency (an arrow joining two tasks), add {\"predecessorUid\": uid of the earlier task, \"type\": 1, \"linkLag\": 0, \"lagFormat\": 7} to the later task's predecessorLinks. type is 0 = finish to finish, 1 = finish to start, 2 = start to finish, 3 = start to start. linkLag is in tenths of a minute whatever lagFormat says (lagFormat 7 only says it is shown in days). A day is project.minutesPerDay minutes, 480 when it is absent: no lag is 0, and a lag of 2 days is 2 × the minutes of a day × 10 (2 × 480 × 10 when project.minutesPerDay is absent). A task with no arrow into it has no predecessorLinks.\n   - Every task has grs, which holds the task's task group (step 7), its style (step 8) and its slopes (step 6).\n   - Do not infer AI usage or charges from the image. Omit grs.aiUsageNote for every task and milestone.\n6. Slanted ends, and gradients that fade out (grs.startSlopeElapsedMinutes / grs.finishSlopeElapsedMinutes)\n   - A slope in GRS slants the end of a planned bar (it marks dates that are not yet firm). Start side only gives a trapezoid with a slanted left edge, finish side only a trapezoid with a slanted right edge, both a parallelogram.\n   - When an end of a bar in the original is slanted, tapered, or its color fades out through a gradient into the background or transparency, put the horizontal length of that part in elapsed minutes into grs.startSlopeElapsedMinutes for the start side and grs.finishSlopeElapsedMinutes for the finish side. 1 day is 1440 minutes, nights, weekends and holidays included (5 days are 7200). Leave out the key of a side without a slant.\n   - Only tasks whose grs.style.taskShape is \"rectangle\" or \"chevron\" may have slopes. Arrows, dumbbells and milestones never do.\n   - The two slopes are integers of 0 or more, and together do not exceed the elapsed minutes from start to finish (at most 3420 for a task from 2026-12-07T08:00:00 to 2026-12-09T17:00:00). A task with a slope has a finish. GRS refuses to open a document that breaks this.\n   - Actual bars have no slopes. Do not read slants or fading on actuals.\n7. Which task group holds each task (grs.taskGroupId)\n   - Every task names exactly one task group in grs.taskGroupId. Write no lane within the task group (GRS stacks a task group's tasks itself). Choose the task group in which the original draws the bar (including the child task groups made in step 4).\n8. Shapes and colors (grs.style)\n   - Every task has grs.style.\n   - A task that is not a milestone has taskShape:\n     - A rectangular bar (including bars with slanted or fading ends): \"rectangle\"\n     - A chevron (>===>): \"chevron\"\n     - A thin arrow (--->): \"arrow\"\n     - A line with dots at both ends (*----*): \"dumbbell\"\n   - A milestone has no taskShape. Its milestoneShape is the closest of \"circle\" / \"hexagon\" / \"pentagon\" / \"diamond\" / \"square\" / \"star\" / \"triangleUp\" / \"triangleDown\" / \"file\" / \"box\" / \"floppyDisk\" / \"cylinder\" / \"meetingPeople\" / \"smilingFace\" / \"beerMug\". For any other symbol, still choose the closest one, and list it under \"Could not match\". A milestone always has milestoneShape: GRS refuses a milestone without one.\n   - fill is {\"color\": the fill color} and stroke is {\"color\": the outline color, \"widthPx\": the outline thickness}, both chosen from the original's colors by the color mode. A bar with no fill (outline only) has no fill; a bar with no outline has no stroke. Never leave out both.\n   - Match color gradients to the original:\n     - A gradient that fades into the background or transparency: use the strong end's color as the fill, and express the fading part as a slope from step 6.\n     - A gradient between two colors: use the color covering more of the bar as the fill (the middle color if it is half and half), and list it under \"Could not match\".\n   - For the bar color used most in the original, write {\"type\": \"theme\"} instead of a palette color, and set documentSettings.themeHue to the closest of these 10 hue names: \"blue\" \"blueGreen\" \"green\" \"yellowGreen\" \"yellow\" \"orange\" \"red\" \"redPurple\" \"purple\" \"indigo\". A theme color is drawn in the theme hue, and actual bars and marks follow it. If the original is nearly colorless, leave themeHue at \"blue\".\n   - widthPx is the outline thickness compared within the original, as an integer from 1 to 10 (px). When you see three weights, thin / medium / thick, write 1 / 2 / 3. 1 when no difference is visible.\n   - Shape of one style: {\"taskShape\": value above, \"fill\": {\"color\": color}, \"stroke\": {\"color\": color, \"widthPx\": weight} } (a milestone: milestoneShape in place of taskShape)\n9. People (only when readable)\n   - scheduleData.resources gets {\"uid\": integer, \"name\": person's name, \"type\": 1, \"isCostResource\": false}, and scheduleData.assignments gets {\"uid\": integer, \"taskUid\": uid, \"resourceUid\": the person's uid}. These uids may be counted from 1 separately from tasks.\n10. project\n   - scheduleData.project: name and title are the schedule's title, startDate is the earliest planned start, statusDate is the day of the original's \"today\" line (left out if none).\n   - documentSettings.themeHue as in step 8.\n\n# Rules for reading images\n- Read dates from the time scale and round to whole days. When the scale shows only months or weeks, estimate days in proportion from the position of the bar ends.\n- Judge whether items sit at the same height by their vertical centers. If they look slightly off but the original clearly means one line, treat them as one line.\n- Judge a color by the item's main color, ignoring shadows and gloss. Handle gradients as in steps 6 and 8.\n- Never invent what cannot be read. Always list estimates under \"Estimates\".\n- When the original is a file that holds the dates and names as cells or text (a spreadsheet, slides or a PDF), read the dates and names from the cells or text, and read the colors, shapes, slanted ends and horizontal lines from how the file looks.\n- When the original has a date or a person's name that you cannot read, or a bar whose dates you cannot place on the time scale, do not fill the date or the name with a guess: ask the person, and write the GRS JSON after the person answers. When the original shows no people, do not ask about people.\n- Do not add headings, tasks or dependencies the original does not have (the child task groups of step 4 may be added).\n\n# Output\n1. An \"Estimates\" table (columns: item / estimated value / reason). Write \"none\" if there are no estimates. Always include the themeHue value and every child task group you created (with its name).\n2. Bullet lists \"Could not read\" and \"Could not match\" (colors, shapes, two-color gradients and so on that GRS does not have). Write \"none\" if empty.\n3. The finished GRS JSON in one code block. Output all of it, with no ellipsis (...).\n4. Before output, check the following yourself and write the result of each on one line.\n   - uids in tasks, resources and assignments, and ids in taskGroups, are each unique\n   - Every task has grs.taskGroupId and grs.style\n   - Every predecessorUid, grs.taskGroupId, parentTaskUid, parentTaskGroupId and assignments' taskUid / resourceUid exists\n   - Every task group has a name\n   - No task has finish before start. Milestones have the same start and finish, and a milestoneShape, never a taskShape\n   - Tasks with slopes are rectangle or chevron, have a finish, and the two slopes together do not exceed the elapsed minutes from start to finish\n   - Items that sat in one horizontal line at the same height (even with different shapes) are in one task group that holds only them (except a heading task group that holds nothing but that line). Child task group names are at most 3 words in English and 2 words in Japanese. Task group depth is 3 or less\n   - Colors use only the forms the color mode allows, and no style leaves out both fill and stroke\n   - No key the schema does not list was added, and no null or [] was written",
 	schemaVersion: "2.1.0",
-	schema: "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"$id\":\"https://goodrelax.github.io/gr-scheduler/spec/_source/grs-document.schema.json\",\"$comment\":\"Generated from docs/spec/_source/erd.json, settings.json and grs-json-changes.json by erd_json_to_schema.py (npm run gen). Never edit by hand. x-grsChanges lists the keys that each version added, removed, renamed or replaced, oldest first. To open a document of an older major version, convert the document first on the GRS JSON Version Converter page: https://goodrelax.github.io/gr-scheduler/grs-json-converter/\",\"title\":\"GRS JSON document\",\"description\":\"Terms:\\nGRS is GoodRelax Scheduler, which opens and edits a Schedule Document and reads and writes GRS JSON files, the format that the GRS JSON Schema defines.\\nMSPDI (Microsoft Project XML Data Interchange) is the XML file format that Microsoft Project uses. GRS can also read and write MSPDI (.xml) files.\\nGRS maps MSPDI elements to camelCase keys unless a description specifies a different mapping. GRS uses actualStop, plannedResume and isSuspended for task progress.\\nConcepts:\\nWBS is the tree of parent and child tasks, as in MSPDI.\\nTask groups are GRS's own objects that let GRS draw several tasks in one Task Group Lane. Each task names exactly one task group in grs.taskGroupId.\\nAn MSPDI object keeps the values that only GRS uses under the key grs of the same MSPDI object.\\nGRS counts working days using a single calendar: the calendar that project.calendarUid names.\\nGRS keeps other MSPDI values in grs.passthrough and whole elements in passthrough lists. GRS skips original values that export rules replace or omit.\\nA key that starts with # is a note that GRS keeps for GRS, not an MSPDI element. No XML element name can contain #, so the key never collides with an MSPDI element. GRS never writes a key that starts with # to MSPDI. Do not add, rename, change or delete a key that starts with # or the value of the key.\\nGRS derives task progress from actualStart, actualStop, actualFinish, isSuspended and plannedResume. GRS calculates the actual to planned duration percentage for display and API queries only.\\nDelay Diagnosis: GRS never stores Delay Diagnosis results in a GRS JSON file, because a stored result goes out of date as soon as the Schedule Document changes.\\nA key whose name ends in Px holds a length in screen pixels (CSS pixels).\\nA key whose name ends in Percent holds a percentage.\\nA key whose name ends in Ratio holds a scale factor, where 1 means the same size.\\nThe shape of GRS JSON:\\n$schema           Address of the GRS JSON Schema\\ngrsJsonVersion    Version of the GRS JSON format\\nwriterBuiltAt     Build time of the GRS that wrote the file\\ndocumentStamp     Last change, last save and last editor\\ndocumentSettings  How GRS shows the schedule on opening\\nscheduleData      Schedule data\\n  +- head values: scheduleDataTimeZone, sourceFormat, importedTopTaskOutlineLevel, mspdiImportCount, lastMspdiImport, highestIssuedUid\\n  +- same as MSPDI: project, calendars, tasks, resources, assignments\\n  +- passthrough lists: passthroughCalendars, passthroughTasks, passthroughResources, passthroughAssignments\\n  +- GRS only: taskGroups, baselineTasks, highlightBoxes, commentBoxes\\nchangeLogEntries  Notes on changes\\nOmit a property that has no value: never write null or [].\",\"x-grsChanges\":[{\"grsJsonVersion\":\"2026-11-29T06:07:34Z\",\"description\":\"Replaced the alpha format.\"},{\"grsJsonVersion\":\"1.0.0\",\"description\":\"Replaced schemaVersionUtc with grsJsonVersion. Renamed buildVersionUtc to writerBuiltAt.\"},{\"grsJsonVersion\":\"1.1.0\",\"description\":\"Renamed Project.grs.passthrough.xmlns to #xmlns.\"},{\"grsJsonVersion\":\"2.0.0\",\"description\":\"Replaced Task.grs.startSlopeCalendarDays with startSlopeElapsedMinutes. Replaced Task.grs.finishSlopeCalendarDays with finishSlopeElapsedMinutes. Renamed Task.stop to actualStop. Renamed Task.resume to plannedResume. Replaced Task.resumeValid with isSuspended. Removed Task.percentComplete. Renamed documentSettings.scheduleCanvasElements.isPercentCompleteLabelVisible to isActualToPlannedDurationLabelVisible. Renamed the column percentComplete in documentSettings.tableWindows to actualToPlannedDurationPercent.\"},{\"grsJsonVersion\":\"2.1.0\",\"description\":\"Added Task.grs.aiUsageNote.\"}],\"type\":\"object\",\"properties\":{\"$schema\":{\"description\":\"The address of the latest GRS schema; every document holds the same address.\",\"title\":\"Address of the GRS JSON Schema\",\"type\":\"string\",\"examples\":[\"https://goodrelax.github.io/gr-scheduler/spec/_source/grs-document.schema.json\"]},\"grsJsonVersion\":{\"description\":\"The version of the GRS JSON format the document is written in: a semver version of three numbers, MAJOR.MINOR.PATCH. The major goes up when a change breaks the shape, the minor when a change adds an optional key or widens the values of a key, and the patch when only the description of the schema changes. GRS opens a document whose major is the major GRS knows.\",\"title\":\"Version of the GRS JSON format\",\"type\":\"string\",\"pattern\":\"^(0|[1-9][0-9]*)\\\\.(0|[1-9][0-9]*)\\\\.(0|[1-9][0-9]*)$\",\"examples\":[\"2.1.0\"]},\"writerBuiltAt\":{\"description\":\"The UTC time, to the second, of the build of the GRS that wrote the file. The value serves debugging only; grsJsonVersion tells whether GRS can read the file.\",\"title\":\"GRS build that wrote the file\",\"$ref\":\"#/$defs/UtcInstant\"},\"documentStamp\":{\"title\":\"Last change, last save and last editor\",\"$ref\":\"#/$defs/DocumentStamp\"},\"documentSettings\":{\"title\":\"How GRS shows the schedule on opening\",\"type\":\"object\",\"description\":\"GRS writes the keys from the widest effect to the narrowest.\",\"properties\":{\"displayScaleRatio\":{\"description\":\"GRS multiplies the values of keys ending in Px, which are CSS pixels, by the ratio when drawing, and saves the Px values unscaled.\",\"type\":\"number\",\"enum\":[0.5,0.67,0.75,0.9,1,1.1,1.25,1.5,1.75,2],\"default\":1},\"fontSizePreset\":{\"description\":\"GRS holds the pixel size of each step, and displayScaleRatio scales the pixel size.\",\"type\":\"string\",\"enum\":[\"small\",\"medium\",\"large\"],\"default\":\"medium\"},\"isThemeMonochrome\":{\"description\":\"The value changes only the drawing; the colors saved in the Schedule Document stay the same.\",\"type\":\"boolean\",\"default\":false},\"themeHue\":{\"description\":\"GRS holds the hue angle of each name.\",\"type\":\"string\",\"enum\":[\"blue\",\"blueGreen\",\"green\",\"yellowGreen\",\"yellow\",\"orange\",\"red\",\"redPurple\",\"purple\",\"indigo\"],\"default\":\"blue\"},\"viewTimeZone\":{\"type\":\"object\",\"description\":\"The Display Base Time Zone: the time zone in which GRS shows date-times on the Schedule Canvas and the Time Ruler.\",\"properties\":{\"type\":{\"description\":\"\\\"sameAsScheduleData\\\": GRS shows date-times in the time zone of scheduleData.scheduleDataTimeZone and follows scheduleData.scheduleDataTimeZone when the time zone changes.\",\"type\":\"string\",\"enum\":[\"sameAsScheduleData\",\"fixed\"]},\"utcOffset\":{\"description\":\"Write the key only when type is \\\"fixed\\\". The offset of the Display Base Time Zone from UTC.\",\"$ref\":\"#/$defs/StandardUtcOffset\"}},\"additionalProperties\":false,\"allOf\":[{\"if\":{\"properties\":{\"type\":{\"const\":\"sameAsScheduleData\"}}},\"then\":{\"properties\":{\"utcOffset\":false}}},{\"if\":{\"properties\":{\"type\":{\"const\":\"fixed\"}}},\"then\":{\"required\":[\"utcOffset\"]}}],\"required\":[\"type\"]},\"additionalTimeZones\":{\"description\":\"While GRS shows times of day, each clock adds a row under the Time Ruler.\",\"type\":\"array\",\"minItems\":1,\"maxItems\":4,\"items\":{\"type\":\"object\",\"properties\":{\"utcOffset\":{\"type\":\"string\",\"description\":\"The offset already includes any daylight saving time, and GRS uses the offset all year.\",\"pattern\":\"^[+-]\\\\d{2}:\\\\d{2}$\"},\"zoneNameType\":{\"type\":\"string\",\"description\":\"Which name of the zone GRS shows for the clock: the standard-time name or the daylight-time name. The value does not change the offset.\",\"enum\":[\"standard\",\"daylight\"]}},\"required\":[\"utcOffset\",\"zoneNameType\"],\"additionalProperties\":false,\"allOf\":[{\"if\":{\"properties\":{\"zoneNameType\":{\"const\":\"standard\"}}},\"then\":{\"properties\":{\"utcOffset\":{\"enum\":[\"-12:00\",\"-11:00\",\"-10:00\",\"-09:00\",\"-08:00\",\"-07:00\",\"-06:00\",\"-05:00\",\"-04:00\",\"-03:00\",\"-02:00\",\"-01:00\",\"+00:00\",\"+01:00\",\"+02:00\",\"+03:00\",\"+04:00\",\"+05:00\",\"+05:30\",\"+06:00\",\"+07:00\",\"+08:00\",\"+09:00\",\"+10:00\",\"+11:00\",\"+12:00\",\"+13:00\"]}}}},{\"if\":{\"properties\":{\"zoneNameType\":{\"const\":\"daylight\"}}},\"then\":{\"properties\":{\"utcOffset\":{\"enum\":[\"-08:00\",\"-07:00\",\"-06:00\",\"-05:00\",\"-04:00\",\"-03:00\",\"+00:00\",\"+01:00\",\"+02:00\",\"+03:00\",\"+11:00\",\"+13:00\"]}}}}]}},\"isTimeOfDayVisible\":{\"description\":\"Whether GRS shows the time of day wherever GRS shows a date-time. The date-times in scheduleData keep the time of day either way.\",\"type\":\"boolean\",\"default\":false},\"dayWidthPx\":{\"description\":\"The Day Width (the horizontal zoom): the width of one calendar day on the Time Ruler.\",\"type\":\"number\",\"default\":3.75,\"minimum\":0.075,\"maximum\":1440},\"fitDayRange\":{\"type\":\"object\",\"description\":\"The Fit Span: the days that Zoom to Fit and PNG and SVG pictures show.\",\"properties\":{\"type\":{\"description\":\"\\\"fixed\\\": the Fit Span runs from firstDay to lastDay with no margin. \\\"automatic\\\": the Fit Span covers everything that GRS draws, plus a margin that GRS fixes and does not save.\",\"type\":\"string\",\"enum\":[\"fixed\",\"automatic\"]},\"firstDay\":{\"description\":\"Write the key only when type is \\\"fixed\\\". The first day of the Fit Span, as a day in the Display Base Time Zone.\",\"$ref\":\"#/$defs/Day\"},\"lastDay\":{\"description\":\"Write the key only when type is \\\"fixed\\\". The last day of the Fit Span, as a day in the Display Base Time Zone.\",\"$ref\":\"#/$defs/Day\"}},\"additionalProperties\":false,\"allOf\":[{\"if\":{\"properties\":{\"type\":{\"const\":\"fixed\"}}},\"then\":{\"required\":[\"firstDay\",\"lastDay\"]}},{\"if\":{\"properties\":{\"type\":{\"const\":\"automatic\"}}},\"then\":{\"properties\":{\"firstDay\":false,\"lastDay\":false}}}],\"required\":[\"type\"]},\"verticalZoom\":{\"type\":\"object\",\"description\":\"When the key is absent, GRS chooses both values as Zoom to Fit does; when only automaticallyShownDepth is absent, GRS chooses automaticallyShownDepth as Zoom to Fit does.\",\"properties\":{\"ratio\":{\"description\":\"The vertical size of the Task Graphics as a ratio to the default size.\",\"type\":\"number\",\"default\":1,\"minimum\":1,\"maximum\":240},\"automaticallyShownDepth\":{\"description\":\"The depth to which GRS shows task groups with showMode \\\"automatic\\\".\",\"type\":\"integer\",\"minimum\":1,\"maximum\":5}},\"additionalProperties\":false},\"taskGroupPanelWidthPx\":{\"type\":\"number\",\"default\":188,\"minimum\":50},\"isTaskGroupPanelWidthFixed\":{\"description\":\"true: taskGroupPanelWidthPx sets the width of the Task Group Panel and the Panel Divider stays fixed; false: a drag of the Panel Divider changes taskGroupPanelWidthPx.\",\"type\":\"boolean\",\"default\":false},\"pinnedTaskGroupIds\":{\"description\":\"The ids of the Pinned Task Groups.\",\"type\":\"array\",\"items\":{\"$ref\":\"#/$defs/Uuid\"},\"minItems\":1,\"maxItems\":5},\"taskPlacementDirection\":{\"description\":\"The Placement Direction: how GRS stacks the overlapping tasks of one Task Group Lane on Stack Tiers; the value does not order the task groups.\",\"type\":\"string\",\"enum\":[\"bottomToTop\",\"topToBottom\"],\"default\":\"bottomToTop\"},\"scrollPosition\":{\"type\":\"object\",\"description\":\"The place that the Schedule Canvas shows first when GRS opens the Schedule Document.\",\"properties\":{\"type\":{\"description\":\"\\\"automatic\\\": nobody has chosen a place, so GRS chooses one on opening; the value does not mean today or the status date.\",\"type\":\"string\",\"enum\":[\"automatic\",\"fixed\"]},\"leftEdgeDay\":{\"description\":\"Write the key only when type is \\\"fixed\\\". The day at the left edge of the view, as a day in the time zone of scheduleData.scheduleDataTimeZone.\",\"$ref\":\"#/$defs/Day\"},\"leftEdgeDayOffsetPercent\":{\"description\":\"Only when type is \\\"fixed\\\". How far the left edge lies to the right of the start of leftEdgeDay, in percent of one day.\",\"type\":\"number\",\"exclusiveMaximum\":100,\"minimum\":0},\"topEdgeTaskGroupId\":{\"description\":\"Write the key only when type is \\\"fixed\\\". The id of the task group at the top edge of the view. When the task group that topEdgeTaskGroupId names no longer exists, GRS treats the scroll position as \\\"automatic\\\".\",\"$ref\":\"#/$defs/Uuid\"},\"topEdgeTaskGroupOffsetPercent\":{\"description\":\"Only when type is \\\"fixed\\\". How far the top edge lies below the top of the task group that topEdgeTaskGroupId names, not of the screen, in percent of the lane height plus the gap below.\",\"type\":\"number\",\"exclusiveMaximum\":100,\"minimum\":0}},\"additionalProperties\":false,\"allOf\":[{\"if\":{\"properties\":{\"type\":{\"const\":\"automatic\"}}},\"then\":{\"properties\":{\"leftEdgeDay\":false,\"leftEdgeDayOffsetPercent\":false,\"topEdgeTaskGroupId\":false,\"topEdgeTaskGroupOffsetPercent\":false}}},{\"if\":{\"properties\":{\"type\":{\"const\":\"fixed\"}}},\"then\":{\"required\":[\"leftEdgeDay\",\"leftEdgeDayOffsetPercent\",\"topEdgeTaskGroupId\",\"topEdgeTaskGroupOffsetPercent\"]}}],\"required\":[\"type\"]},\"scheduleCanvasElements\":{\"type\":\"object\",\"description\":\"GRS writes the keys in the following order: bars, labels, lines.\",\"properties\":{\"isPlanBarVisible\":{\"type\":\"boolean\",\"default\":true},\"isActualBarVisible\":{\"type\":\"boolean\",\"default\":true},\"isBaselineOutlineVisible\":{\"description\":\"Whether GRS draws the tasks in scheduleData.baselineTasks as Baseline Outlines over the current tasks.\",\"type\":\"boolean\",\"default\":false},\"isAssigneeLabelVisible\":{\"type\":\"boolean\",\"default\":false},\"isActualToPlannedDurationLabelVisible\":{\"description\":\"Whether GRS shows the Actual to Planned Duration Label of each started task: the actual duration as a percentage of the planned duration.\",\"type\":\"boolean\",\"default\":false},\"isProgressStatusMarkVisible\":{\"description\":\"When the value is true, GRS draws the Resume Marks and the Progress Status Marks.\",\"type\":\"boolean\",\"default\":true},\"isPlanDatesVisible\":{\"description\":\"GRS draws the planned start and finish dates to the right of each Name Label when the value is true.\",\"type\":\"boolean\",\"default\":false},\"isDependencyLineVisible\":{\"type\":\"boolean\",\"default\":true},\"isProgressLineVisible\":{\"description\":\"GRS draws the Progress Line when the value is true.\",\"type\":\"boolean\",\"default\":false},\"isDateGridLinesVisible\":{\"type\":\"boolean\",\"default\":false},\"isTaskGroupGridLinesVisible\":{\"type\":\"boolean\",\"default\":true}},\"additionalProperties\":false},\"delayDiagnosisSettings\":{\"type\":\"object\",\"properties\":{\"parentTaskProgressToleranceWorkingDays\":{\"description\":\"The working days by which a parent's progress point may stray beyond the progress points below before Delay Diagnosis marks the parent doubtful.\",\"type\":\"integer\",\"default\":1,\"minimum\":0}},\"additionalProperties\":false},\"tableWindows\":{\"type\":\"object\",\"description\":\"The checks, column filters and sort of the tables in the Search Window, the Delay Diagnosis Report Window and the Resource List Window, but no window positions.\",\"properties\":{\"searchWindow\":{\"description\":\"The table settings of the Search Window, which shows the task table or the Comment Box table, one at a time. columnFilters holds the filters of both tables, told apart by column; columnSort holds one sort, on a column of either table. The checks belong to the task table only.\",\"allOf\":[{\"$ref\":\"#/$defs/TaskTableWindow\"},{\"properties\":{\"columnFilters\":{\"items\":{\"properties\":{\"column\":{\"enum\":[\"progressStatus\",\"actualToPlannedDurationPercent\",\"taskType\",\"taskName\",\"resourceNames\",\"start\",\"finish\",\"actualStart\",\"actualFinish\",\"taskGroupPath\",\"text\",\"taskGroupName\",\"leaderTargetDay\"]}}}},\"columnSort\":{\"properties\":{\"column\":{\"enum\":[\"progressStatus\",\"actualToPlannedDurationPercent\",\"taskType\",\"taskName\",\"resourceNames\",\"start\",\"finish\",\"actualStart\",\"actualFinish\",\"taskGroupPath\",\"text\",\"taskGroupName\",\"leaderTargetDay\"]}}}}}]},\"delayDiagnosisReportWindow\":{\"allOf\":[{\"$ref\":\"#/$defs/TaskTableWindow\"},{\"properties\":{\"columnFilters\":{\"items\":{\"properties\":{\"column\":{\"enum\":[\"actualToPlannedDurationPercent\",\"taskType\",\"taskName\",\"resourceNames\",\"diagnosisStatus\",\"planDates\",\"actualDates\",\"estimatedFinish\",\"diagnosisReason\"]}}}},\"columnSort\":{\"properties\":{\"column\":{\"enum\":[\"actualToPlannedDurationPercent\",\"taskType\",\"taskName\",\"resourceNames\",\"diagnosisStatus\",\"planDates\",\"actualDates\",\"estimatedFinish\",\"diagnosisReason\"]}}}}}]},\"resourceListWindow\":{\"allOf\":[{\"$ref\":\"#/$defs/ResourceTableWindow\"},{\"properties\":{\"columnFilters\":{\"items\":{\"properties\":{\"column\":{\"enum\":[\"resourceSelectionStatus\",\"resourceName\",\"assignedTaskCount\",\"assignedTaskNames\"]}}}},\"columnSort\":{\"properties\":{\"column\":{\"enum\":[\"resourceSelectionStatus\",\"resourceName\",\"assignedTaskCount\",\"assignedTaskNames\"]}}}}}]}},\"additionalProperties\":false}},\"additionalProperties\":false},\"scheduleData\":{\"title\":\"Schedule data\",\"type\":\"object\",\"properties\":{\"scheduleDataTimeZone\":{\"description\":\"The time zone of every date-time in scheduleData. GRS does not write scheduleDataTimeZone to MSPDI.\",\"type\":\"object\",\"properties\":{\"utcOffset\":{\"$ref\":\"#/$defs/StandardUtcOffset\"}},\"required\":[\"utcOffset\"],\"additionalProperties\":false},\"sourceFormat\":{\"description\":\"The format of the file that the Schedule Document started from. \\\"grs\\\": the Schedule Document did not start from an MSPDI file, so write \\\"grs\\\" in a new document. \\\"mspdi15\\\": an MSPDI file with an element that only the Microsoft Project 2013 schema defines; \\\"mspdi12\\\": any other MSPDI file. Merging an MSPDI file later does not change sourceFormat.\",\"type\":\"string\",\"enum\":[\"grs\",\"mspdi12\",\"mspdi15\"]},\"importedTopTaskOutlineLevel\":{\"description\":\"The MSPDI OutlineLevel of the top tasks in the imported file, not counting the project summary task; GRS gives the top WBS tasks the OutlineLevel importedTopTaskOutlineLevel when writing MSPDI.\",\"type\":\"integer\",\"minimum\":0,\"default\":1},\"mspdiImportCount\":{\"description\":\"The number of times that GRS has merged a file into the Schedule Document. Opening a file in place of the Schedule Document does not count.\",\"type\":\"integer\",\"minimum\":0,\"default\":0},\"lastMspdiImport\":{\"description\":\"People and AI agents read lastMspdiImport; GRS compares mspdiImportCount instead.\",\"type\":\"object\",\"properties\":{\"importedAt\":{\"$ref\":\"#/$defs/UtcInstant\"},\"fileName\":{\"description\":\"GRS writes the file name only, never the folder, so that the file keeps no personal path.\",\"type\":\"string\",\"minLength\":1,\"maxLength\":255}},\"required\":[\"importedAt\",\"fileName\"],\"additionalProperties\":false},\"highestIssuedUid\":{\"description\":\"The highest uid that GRS has issued, one counter for tasks, resources, assignments and calendars. When the key is absent, GRS takes the highest uid of the four lists on opening.\",\"type\":\"integer\",\"minimum\":0,\"maximum\":2147483647},\"project\":{\"description\":\"scheduleData.project holds only the values for the whole project: the MSPDI lists (calendars, tasks, resources, assignments) sit beside project in scheduleData, not inside project as in MSPDI.\",\"$ref\":\"#/$defs/Project\"},\"calendars\":{\"description\":\"GRS keeps the calendars other than the one that project.calendarUid names only to write the other calendars back to MSPDI.\",\"type\":\"array\",\"minItems\":1,\"items\":{\"$ref\":\"#/$defs/Calendar\"}},\"passthroughCalendars\":{\"description\":\"The whole MSPDI Calendar elements outside calendars[]. GRS keeps the elements only to write the elements back to MSPDI.\",\"type\":\"array\",\"minItems\":1,\"items\":{\"type\":\"object\",\"properties\":{\"precedingCalendarUid\":{\"description\":\"The uid of the nearest calendar in calendars[] that precedes the passthrough element in MSPDI. No key puts the element first; equal values keep array order.\",\"$ref\":\"#/$defs/Uid\"},\"mspdiElement\":{\"$ref\":\"#/$defs/MspdiElement\"}},\"required\":[\"mspdiElement\"],\"additionalProperties\":false}},\"tasks\":{\"description\":\"The tasks of the schedule: each item is one task or one milestone. The place of a task in the WBS comes from parentTaskUid and siblingIndex, not from the order of the tasks list.\",\"type\":\"array\",\"minItems\":1,\"items\":{\"$ref\":\"#/$defs/Task\"}},\"passthroughTasks\":{\"description\":\"The whole MSPDI Task elements outside tasks[], such as the project summary task.\",\"type\":\"array\",\"minItems\":1,\"items\":{\"type\":\"object\",\"properties\":{\"precedingTaskUid\":{\"description\":\"The uid of the nearest task in tasks[] that precedes the passthrough element in MSPDI. No key puts the element first; equal values keep array order.\",\"$ref\":\"#/$defs/Uid\"},\"mspdiElement\":{\"$ref\":\"#/$defs/MspdiElement\"}},\"required\":[\"mspdiElement\"],\"additionalProperties\":false}},\"resources\":{\"description\":\"GRS lists the resources in the Resource List Window and shows the resources of each task in the Assignee Label.\",\"type\":\"array\",\"minItems\":1,\"items\":{\"$ref\":\"#/$defs/Resource\"}},\"passthroughResources\":{\"description\":\"The whole MSPDI Resource elements outside resources[]. GRS keeps the elements only to write the elements back to MSPDI.\",\"type\":\"array\",\"minItems\":1,\"items\":{\"type\":\"object\",\"properties\":{\"precedingResourceUid\":{\"description\":\"The uid of the nearest resource in resources[] that precedes the passthrough element in MSPDI. No key puts the element first; equal values keep array order.\",\"$ref\":\"#/$defs/Uid\"},\"mspdiElement\":{\"$ref\":\"#/$defs/MspdiElement\"}},\"required\":[\"mspdiElement\"],\"additionalProperties\":false}},\"assignments\":{\"description\":\"Which resource works on which task: one item for each pair of a task and a resource. For a task with several assignments, the Assignee Label names the first work resource in the order of the list, so put the main assignee first.\",\"type\":\"array\",\"minItems\":1,\"items\":{\"$ref\":\"#/$defs/Assignment\"}},\"passthroughAssignments\":{\"description\":\"The whole MSPDI Assignment elements outside assignments[], such as an element whose ResourceUID is -65535, the MSPDI value for no resource.\",\"type\":\"array\",\"minItems\":1,\"items\":{\"type\":\"object\",\"properties\":{\"precedingAssignmentUid\":{\"description\":\"The uid of the nearest assignment in assignments[] that precedes the passthrough element in MSPDI. No key puts the element first; equal values keep array order.\",\"$ref\":\"#/$defs/Uid\"},\"mspdiElement\":{\"$ref\":\"#/$defs/MspdiElement\"}},\"required\":[\"mspdiElement\"],\"additionalProperties\":false}},\"taskGroups\":{\"description\":\"The task groups. A task group is one row of the Schedule Canvas, a Task Group Lane, where GRS draws every task that names the task group in grs.taskGroupId. Task groups nest in a separate tree, apart from the parent and child tasks of the WBS; the taskGroups list holds the task groups depth first.\",\"type\":\"array\",\"minItems\":1,\"items\":{\"$ref\":\"#/$defs/TaskGroup\"}},\"baselineTasks\":{\"description\":\"GRS maps baseline dates to Baseline number 0 of each matching task in MSPDI. GRS asks before replacing the baseline. Each Baseline Outline uses the shape of the current task with the same uid.\",\"type\":\"array\",\"minItems\":1,\"items\":{\"$ref\":\"#/$defs/BaselineTask\"}},\"highlightBoxes\":{\"description\":\"The Highlight Boxes: rectangles in the Task Group Lanes that mark a range of days over a range of task groups.\",\"type\":\"array\",\"minItems\":1,\"items\":{\"$ref\":\"#/$defs/HighlightBox\"}},\"commentBoxes\":{\"description\":\"Every Comment Box in the Task Group Lanes. The Leader Line of each Comment Box points at a task, a Highlight Box or a free point.\",\"type\":\"array\",\"minItems\":1,\"items\":{\"$ref\":\"#/$defs/CommentBox\"}}},\"required\":[\"scheduleDataTimeZone\"],\"additionalProperties\":false},\"changeLogEntries\":{\"description\":\"The Change Log: notes that people or an AI write about changes to the Schedule Document, oldest first.\",\"title\":\"Notes on changes\",\"type\":\"array\",\"minItems\":1,\"items\":{\"$ref\":\"#/$defs/ChangeLogEntry\"}}},\"required\":[\"grsJsonVersion\",\"scheduleData\"],\"additionalProperties\":false,\"$defs\":{\"Project\":{\"type\":\"object\",\"description\":\"GRS writes the keys in the order of the MSPDI schema, and the GRS part comes last under grs.\",\"properties\":{\"uid\":{\"description\":\"The identifier of the project, the same as MSPDI Project UID, written as a string. Tasks, resources, assignments and calendars, which also exist in MSPDI, take an integer uid; the objects that only GRS defines (a task group, a Highlight Box, a Comment Box) take an id, which is a UUID.\",\"type\":\"string\",\"maxLength\":16},\"name\":{\"description\":\"The Name of the project in MSPDI. GRS does not show the value; title holds the name that GRS shows.\",\"type\":\"string\",\"maxLength\":255},\"title\":{\"description\":\"The title of the project, which GRS shows as the Project Title.\",\"type\":\"string\",\"maxLength\":512},\"subject\":{\"type\":\"string\",\"maxLength\":512},\"category\":{\"type\":\"string\",\"maxLength\":512},\"company\":{\"type\":\"string\",\"maxLength\":512},\"manager\":{\"type\":\"string\",\"maxLength\":512},\"author\":{\"type\":\"string\",\"maxLength\":512},\"creationDate\":{\"description\":\"GRS writes the moment of creation when GRS makes a new Schedule Document.\",\"$ref\":\"#/$defs/DateTime\"},\"revision\":{\"description\":\"The number of times that the application that made the MSPDI file had saved the project.\",\"type\":\"integer\"},\"startDate\":{\"$ref\":\"#/$defs/DateTime\"},\"calendarUid\":{\"description\":\"When the key is absent or matches no uid in calendars[], GRS uses the first calendar with isBaseCalendar true, or else a built-in Monday-to-Friday calendar.\",\"$ref\":\"#/$defs/Uid\"},\"defaultStartTime\":{\"description\":\"GRS gives defaultStartTime as the time of day to a start that GRS sets by the day, and uses 08:00:00 when the key is absent.\",\"$ref\":\"#/$defs/Time\"},\"defaultFinishTime\":{\"description\":\"GRS uses defaultFinishTime (default 17:00:00) for day-only values of Task.finish, BaselineTask.finish, actualFinish, actualStop, deadline and statusDate. For milestones the rule also covers start, actualStart and plannedResume. When defaultFinishTime is 00:00:00, write finish, actualFinish, actualStop and BaselineTask.finish of a task as 00:00:00 on the day after the last day that the work covers. For example, a task that runs through 2027-01-08 has the finish 2027-01-09T00:00:00. A finish of 2027-01-08T00:00:00 ends the task bar on 2027-01-07. For every date of a milestone, for deadline and for statusDate, do not use the next day. For example, a milestone on 2027-01-08 has the start and the finish 2027-01-08T00:00:00.\",\"$ref\":\"#/$defs/Time\"},\"minutesPerDay\":{\"description\":\"GRS uses 480 when the key is absent, and warns on opening when the working times of a day total otherwise.\",\"type\":\"integer\"},\"minutesPerWeek\":{\"type\":\"integer\"},\"daysPerMonth\":{\"type\":\"integer\"},\"weekStartDay\":{\"description\":\"The first day of the week: 0 is Sunday, 1 is Monday, and so on to 6, Saturday. GRS starts each week of the Time Ruler on the day that weekStartDay names.\",\"type\":\"integer\",\"enum\":[0,1,2,3,4,5,6],\"default\":1},\"statusDate\":{\"description\":\"GRS draws the Status Line at statusDate and runs Delay Diagnosis for statusDate. Without statusDate, GRS draws no Status Line and Delay Diagnosis does not run.\",\"$ref\":\"#/$defs/DateTime\"},\"grs\":{\"type\":\"object\",\"properties\":{\"passthrough\":{\"$ref\":\"#/$defs/Passthrough\"}},\"required\":[\"passthrough\"],\"additionalProperties\":false}},\"additionalProperties\":false},\"Calendar\":{\"type\":\"object\",\"properties\":{\"uid\":{\"$ref\":\"#/$defs/Uid\"},\"name\":{\"type\":\"string\",\"maxLength\":512},\"isBaseCalendar\":{\"description\":\"Whether the calendar is a base calendar in MSPDI, not the calendar of one resource. When project.calendarUid names no calendar, GRS uses the first base calendar.\",\"type\":\"boolean\",\"default\":false},\"baseCalendarUid\":{\"description\":\"GRS writes the value back but does not inherit: GRS counts only the days that the calendar holding baseCalendarUid lists.\",\"$ref\":\"#/$defs/Uid\"},\"grs\":{\"type\":\"object\",\"properties\":{\"passthrough\":{\"$ref\":\"#/$defs/Passthrough\"}},\"required\":[\"passthrough\"],\"additionalProperties\":false},\"weekDays\":{\"description\":\"The working days and the working times by day of the week. GRS counts a day of the week that weekDays does not list as a non-working day.\",\"type\":\"array\",\"minItems\":1,\"items\":{\"$ref\":\"#/$defs/WeekDay\"}},\"exceptions\":{\"description\":\"The dates that differ from the rule for the day of the week, such as holidays and extra working days.\",\"type\":\"array\",\"minItems\":1,\"items\":{\"$ref\":\"#/$defs/Exception\"}}},\"required\":[\"uid\"],\"additionalProperties\":false},\"WeekDay\":{\"type\":\"object\",\"properties\":{\"dayType\":{\"description\":\"The day of the week as an MSPDI code: 1 is Sunday, 2 is Monday, and so on to 7, Saturday. The codes differ from project.weekStartDay, where 0 is Sunday.\",\"type\":\"integer\",\"enum\":[1,2,3,4,5,6,7]},\"dayWorking\":{\"type\":\"boolean\",\"default\":false},\"grs\":{\"type\":\"object\",\"properties\":{\"passthrough\":{\"$ref\":\"#/$defs/Passthrough\"}},\"required\":[\"passthrough\"],\"additionalProperties\":false},\"workingTimes\":{\"description\":\"On a working day without workingTimes, GRS uses 08:00-12:00 and 13:00-17:00. On a non-working day, GRS keeps workingTimes for MSPDI and counts no working time.\",\"type\":\"array\",\"minItems\":1,\"maxItems\":5,\"items\":{\"$ref\":\"#/$defs/WorkingTime\"}}},\"required\":[\"dayType\"],\"additionalProperties\":false},\"Exception\":{\"type\":\"object\",\"description\":\"GRS keeps an exception without fromDate or toDate for MSPDI and leaves the exception out of the count.\",\"properties\":{\"name\":{\"type\":\"string\",\"maxLength\":512},\"fromDate\":{\"description\":\"GRS reads only the date, and GRS writes T00:00:00 when GRS sets the date.\",\"$ref\":\"#/$defs/DateTime\"},\"toDate\":{\"description\":\"GRS reads only the date, so T00:00:00 still counts the whole day; GRS writes T23:59:00.\",\"$ref\":\"#/$defs/DateTime\"},\"dayWorking\":{\"type\":\"boolean\",\"default\":false},\"type\":{\"description\":\"GRS counts working days only with a one-off exception: type 9, no type, or type 1 with period 1 or no period. A new exception takes 1.\",\"type\":\"integer\",\"enum\":[1,2,3,4,5,6,7,8,9]},\"period\":{\"description\":\"The repeat interval of a recurring exception, the same as MSPDI Exception/Period.\",\"type\":\"integer\",\"minimum\":1},\"grs\":{\"type\":\"object\",\"properties\":{\"passthrough\":{\"$ref\":\"#/$defs/Passthrough\"}},\"required\":[\"passthrough\"],\"additionalProperties\":false},\"workingTimes\":{\"description\":\"On a working exception, the workingTimes spans replace the spans of the day of the week; a working exception without workingTimes uses 08:00-12:00 and 13:00-17:00. On a non-working exception, GRS keeps workingTimes for MSPDI and counts no working time.\",\"type\":\"array\",\"minItems\":1,\"maxItems\":5,\"items\":{\"$ref\":\"#/$defs/WorkingTime\"}}},\"additionalProperties\":false},\"WorkingTime\":{\"type\":\"object\",\"description\":\"GRS refuses overlapping spans in one day and spans whose fromTime is not before the toTime (a toTime of 00:00:00 counts as 24:00); touching spans are fine.\",\"properties\":{\"fromTime\":{\"$ref\":\"#/$defs/Time\"},\"toTime\":{\"description\":\"00:00:00 means 24:00, the end of the day. A working time from 00:00:00 to 00:00:00 covers the whole day, so a calendar that works around the clock gives each working weekday one working time from 00:00:00 to 00:00:00.\",\"$ref\":\"#/$defs/Time\"}},\"additionalProperties\":false},\"Task\":{\"type\":\"object\",\"description\":\"A task without actual dates has not started. A finished task has actualStart and actualFinish only among the five progress keys. An unfinished task with actualStart also has actualStop. Only suspended tasks have isSuspended set to true and may have plannedResume. GRS rejects inconsistent combinations.\",\"properties\":{\"uid\":{\"$ref\":\"#/$defs/Uid\"},\"name\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":512},\"start\":{\"description\":\"The planned start. actualStart holds the actual start.\",\"$ref\":\"#/$defs/DateTime\"},\"finish\":{\"description\":\"A milestone has the same start and finish.\",\"$ref\":\"#/$defs/DateTime\"},\"actualStop\":{\"description\":\"actualStop marks the last instant of actual work on an unfinished task. On MSPDI export, GRS writes actualStop to the MSPDI Stop element for tasks in progress or suspended.\",\"$ref\":\"#/$defs/DateTime\"},\"plannedResume\":{\"description\":\"Only a suspended task with a known Planned Resume date has plannedResume. On MSPDI export, GRS omits the MSPDI Resume element.\",\"$ref\":\"#/$defs/DateTime\"},\"isSuspended\":{\"description\":\"Only suspended tasks carry isSuspended. On MSPDI export, GRS omits the MSPDI Resume and ResumeValid elements.\",\"type\":\"boolean\",\"const\":true},\"milestone\":{\"description\":\"Whether the task is a milestone, which GRS draws as a Milestone Mark. In grs.style, a milestone holds milestoneShape, and any other task holds taskShape.\",\"type\":\"boolean\",\"default\":false},\"actualStart\":{\"$ref\":\"#/$defs/DateTime\"},\"actualFinish\":{\"description\":\"Only finished tasks have actualFinish. A task reaches completion only when actualStart and actualFinish have values.\",\"$ref\":\"#/$defs/DateTime\"},\"calendarUid\":{\"description\":\"GRS records the incoming task calendar UID and uses the project calendar UID for export.\",\"$ref\":\"#/$defs/Uid\"},\"deadline\":{\"$ref\":\"#/$defs/DateTime\"},\"hyperlink\":{\"description\":\"The title of the task link, not the address.\",\"type\":\"string\",\"minLength\":1,\"maxLength\":512},\"hyperlinkAddress\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":2048},\"notes\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":65535},\"parentTaskUid\":{\"description\":\"The uid of the parent task in the WBS. When the key is absent, the task is at the top level of the WBS.\",\"$ref\":\"#/$defs/Uid\"},\"siblingIndex\":{\"description\":\"GRS writes 0, 1, 2 without gaps, reads the smallest first, and keeps array order on ties; siblings without siblingIndex follow, in array order.\",\"type\":\"integer\",\"minimum\":0},\"grs\":{\"type\":\"object\",\"properties\":{\"startSlopeElapsedMinutes\":{\"description\":\"The Start Slope in elapsed minutes: GRS slants the start edge of the Plan Bar inward, from start toward finish, to mark a start that is not firm, without changing the schedule. 1 day is 1440 minutes: GRS counts every minute, nights, weekends and holidays included, and does not use project.minutesPerDay (for example, 2160 is 1 day and 12 hours). 1 day of the Actual Duration is one working day of project.minutesPerDay minutes, so 1 day of a slope is longer. startSlopeElapsedMinutes plus finishSlopeElapsedMinutes must not exceed the elapsed minutes from the planned start to the planned finish (start and finish, not actualStart and actualFinish): a task from 2026-12-07T08:00:00 to 2026-12-09T17:00:00 holds at most 3420 in the two keys together. GRS refuses a document or a command that exceeds the limit, so shorten the slopes when you shorten the task. GRS draws a slope only on a rectangle or a chevron. Omit the key when the start has no slope. 0 is not the same as an omitted key: on a chevron, 0 draws a flat start edge, and an omitted key keeps the usual notch; on a rectangle, both draw a vertical edge. Hiding the time of day on the screen does not change startSlopeElapsedMinutes.\",\"type\":\"integer\",\"minimum\":0},\"finishSlopeElapsedMinutes\":{\"description\":\"The Finish Slope in elapsed minutes: GRS slants the finish edge of the Plan Bar inward, from finish toward start, to mark a finish that is not firm, without changing the schedule. 1 day is 1440 minutes: GRS counts every minute, nights, weekends and holidays included, and does not use project.minutesPerDay (for example, 2160 is 1 day and 12 hours). 1 day of the Actual Duration is one working day of project.minutesPerDay minutes, so 1 day of a slope is longer. startSlopeElapsedMinutes plus finishSlopeElapsedMinutes must not exceed the elapsed minutes from the planned start to the planned finish (start and finish, not actualStart and actualFinish): a task from 2026-12-07T08:00:00 to 2026-12-09T17:00:00 holds at most 3420 in the two keys together. GRS refuses a document or a command that exceeds the limit, so shorten the slopes when you shorten the task. GRS draws a slope only on a rectangle or a chevron. Omit the key when the finish has no slope. 0 is not the same as an omitted key: on a chevron, 0 draws a flat finish edge, and an omitted key keeps the usual tip; on a rectangle, both draw a vertical edge. Hiding the time of day on the screen does not change finishSlopeElapsedMinutes.\",\"type\":\"integer\",\"minimum\":0},\"aiUsageNote\":{\"description\":\"AI Usage Note for a task or milestone. Use one string for estimated and actual AI usage and charges. GRS keeps line breaks. Omit the key when the note is empty. GRS stores the text without calculations. Example: 'Estimate: 5% of the weekly limit. Actual: 7% of the weekly limit, 340,000 tokens, USD 1.20.'\",\"type\":\"string\",\"minLength\":1,\"maxLength\":1024},\"style\":{\"$ref\":\"#/$defs/TaskStyle\"},\"taskGroupId\":{\"$ref\":\"#/$defs/Uuid\"},\"importOrigin\":{\"description\":\"A task made in GRS has no importOrigin.\",\"$ref\":\"#/$defs/ImportOrigin\"},\"passthrough\":{\"description\":\"GRS keeps task values by MSPDI element name under the Passthrough rules. Export rules take precedence over original values.\",\"$ref\":\"#/$defs/Passthrough\"}},\"required\":[\"style\",\"taskGroupId\"],\"additionalProperties\":false},\"predecessorLinks\":{\"description\":\"The dependencies in which the task is the successor; each item names one predecessor.\",\"type\":\"array\",\"minItems\":1,\"items\":{\"$ref\":\"#/$defs/PredecessorLink\"}}},\"required\":[\"uid\",\"start\",\"finish\",\"grs\"],\"additionalProperties\":false,\"allOf\":[{\"if\":{\"properties\":{\"milestone\":{\"const\":true}},\"required\":[\"milestone\"]},\"then\":{\"properties\":{\"grs\":{\"properties\":{\"style\":{\"required\":[\"milestoneShape\"],\"properties\":{\"taskShape\":false}}}}}},\"else\":{\"properties\":{\"grs\":{\"properties\":{\"style\":{\"required\":[\"taskShape\"],\"properties\":{\"milestoneShape\":false}}}}}}},{\"if\":{\"required\":[\"actualStart\"]},\"then\":{\"if\":{\"required\":[\"actualFinish\"]},\"then\":{\"properties\":{\"actualStop\":false,\"isSuspended\":false,\"plannedResume\":false}},\"else\":{\"required\":[\"actualStop\"],\"if\":{\"required\":[\"plannedResume\"]},\"then\":{\"required\":[\"isSuspended\"]}}},\"else\":{\"properties\":{\"actualStop\":false,\"isSuspended\":false,\"plannedResume\":false,\"actualFinish\":false}}}]},\"PredecessorLink\":{\"type\":\"object\",\"properties\":{\"predecessorUid\":{\"$ref\":\"#/$defs/Uid\"},\"type\":{\"description\":\"The type of the dependency, from the predecessor to the successor, as an MSPDI code: 0 is finish-to-finish (FF), 1 is finish-to-start (FS), 2 is start-to-finish (SF), 3 is start-to-start (SS).\",\"type\":\"integer\",\"enum\":[0,1,2,3]},\"linkLag\":{\"description\":\"The lag in tenths of a minute, whatever lagFormat says: 4800 is 480 minutes, one working day when project.minutesPerDay is 480.\",\"type\":\"integer\"},\"lagFormat\":{\"description\":\"The unit in which MSPDI shows the lag, as an MSPDI code, for example 3 for minutes, 5 for hours and 7 for days. linkLag holds the length in tenths of a minute whatever the unit. GRS understands only 3, 5 and 7, and keeps any other code unchanged.\",\"type\":\"integer\",\"enum\":[3,4,5,6,7,8,9,10,11,12,19,20,35,36,37,38,39,40,41,42,43,44,51,52]},\"grs\":{\"type\":\"object\",\"properties\":{\"passthrough\":{\"$ref\":\"#/$defs/Passthrough\"}},\"required\":[\"passthrough\"],\"additionalProperties\":false}},\"required\":[\"predecessorUid\",\"type\"],\"additionalProperties\":false},\"ImportOrigin\":{\"type\":\"object\",\"description\":\"Which MSPDI file and task an imported task came from.\",\"properties\":{\"sourceProjectUid\":{\"type\":\"string\",\"maxLength\":16},\"sourceTaskUid\":{\"description\":\"The value can differ from uid, because GRS may give the imported task a new uid.\",\"type\":\"integer\",\"minimum\":0,\"maximum\":2147483647},\"importSessionId\":{\"description\":\"The id stands in for sourceProjectUid when the MSPDI file had no Project UID.\",\"$ref\":\"#/$defs/Uuid\"},\"mspdiImportCountWhenLastIncluded\":{\"description\":\"A copy of scheduleData.mspdiImportCount at the last import whose file contained the task. A value below the current count means that the latest import left the task out.\",\"type\":\"integer\",\"minimum\":1}},\"required\":[\"sourceTaskUid\",\"importSessionId\",\"mspdiImportCountWhenLastIncluded\"],\"additionalProperties\":false},\"Resource\":{\"type\":\"object\",\"properties\":{\"uid\":{\"$ref\":\"#/$defs/Uid\"},\"name\":{\"type\":\"string\",\"maxLength\":512},\"type\":{\"description\":\"The type of the resource as an MSPDI code: 0 is a material resource, 1 is a work resource, such as a person or a machine. The Assignee Label names only work resources, so write 1 for a person. Every resource has the same keys, whatever the code.\",\"type\":\"integer\",\"enum\":[0,1]},\"isCostResource\":{\"description\":\"Whether the resource is a cost, such as a travel expense. The Assignee Label does not name a cost.\",\"type\":\"boolean\",\"default\":false},\"calendarUid\":{\"description\":\"GRS keeps the value only to write the value back to MSPDI.\",\"$ref\":\"#/$defs/Uid\"},\"grs\":{\"type\":\"object\",\"properties\":{\"passthrough\":{\"$ref\":\"#/$defs/Passthrough\"}},\"required\":[\"passthrough\"],\"additionalProperties\":false}},\"required\":[\"uid\"],\"additionalProperties\":false},\"Assignment\":{\"type\":\"object\",\"description\":\"One assignment: the resource that resourceUid names works on the task that taskUid names. Write both keys. The two keys are optional only because MSPDI allows an Assignment element without TaskUID or ResourceUID: GRS opens and keeps an assignment that lacks taskUid or resourceUid, shows no assignee for the assignment, and writes the assignment back to MSPDI without the missing element.\",\"properties\":{\"uid\":{\"$ref\":\"#/$defs/Uid\"},\"taskUid\":{\"description\":\"The uid of the task that the resource works on.\",\"$ref\":\"#/$defs/Uid\"},\"resourceUid\":{\"description\":\"The uid of the resource that works on the task.\",\"$ref\":\"#/$defs/Uid\"},\"grs\":{\"type\":\"object\",\"properties\":{\"passthrough\":{\"$ref\":\"#/$defs/Passthrough\"}},\"required\":[\"passthrough\"],\"additionalProperties\":false}},\"required\":[\"uid\"],\"additionalProperties\":false},\"TaskGroup\":{\"type\":\"object\",\"description\":\"A task group: one Task Group Lane and one row of the Task Group Panel.\",\"properties\":{\"id\":{\"$ref\":\"#/$defs/Uuid\"},\"name\":{\"description\":\"When the key is absent, GRS shows an empty title.\",\"type\":\"string\",\"minLength\":1,\"maxLength\":512},\"parentTaskGroupId\":{\"description\":\"When the key is absent, the task group is a top-level task group (depth 1).\",\"$ref\":\"#/$defs/Uuid\"},\"siblingIndex\":{\"description\":\"GRS lists the task groups from the smallest value at the top; task groups without siblingIndex follow, in array order.\",\"type\":\"integer\",\"minimum\":0},\"style\":{\"description\":\"When style is absent, GRS leaves the Task Group Lane uncolored.\",\"$ref\":\"#/$defs/TaskGroupStyle\"},\"minHeightPx\":{\"description\":\"Vertical zoom leaves the minimum unchanged.\",\"type\":\"integer\",\"minimum\":1},\"representativeTaskUid\":{\"description\":\"The uid of the WBS task that the task group stands for.\",\"$ref\":\"#/$defs/Uid\"},\"hyperlinkAddress\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":2048},\"hyperlink\":{\"description\":\"The title of the task group link, not the address.\",\"type\":\"string\",\"minLength\":1,\"maxLength\":512},\"showMode\":{\"description\":\"What a person wants for the task group. \\\"shown\\\": GRS draws the task group at any depth unless an ancestor hides the task group. \\\"hidden\\\": GRS hides the task group and every task group below. \\\"automatic\\\": GRS decides from automaticallyShownDepth, the pins and the path to a shown task group below. \\\"hiddenUntilZoomIn\\\": GRS hides the task group and every task group below until the next vertical zoom-in.\",\"type\":\"string\",\"enum\":[\"shown\",\"hidden\",\"automatic\",\"hiddenUntilZoomIn\"],\"default\":\"automatic\"},\"allowedEditorGroupName\":{\"description\":\"The name of the group of people allowed to edit the tasks in the task group. GRS treats the tasks in the task group as read-only for every person and AI agent, because GRS alone holds no groups of people.\",\"type\":\"string\",\"minLength\":1,\"maxLength\":512}},\"required\":[\"id\"],\"additionalProperties\":false},\"BaselineTask\":{\"type\":\"object\",\"description\":\"One task of the baseline: the earlier plan that the author keeps to compare the current plan with.\",\"properties\":{\"uid\":{\"description\":\"The uid of the task in tasks[] that GRS compares with the baseline.\",\"$ref\":\"#/$defs/Uid\"},\"name\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":512},\"start\":{\"$ref\":\"#/$defs/DateTime\"},\"finish\":{\"$ref\":\"#/$defs/DateTime\"},\"milestone\":{\"type\":\"boolean\",\"default\":false}},\"required\":[\"uid\",\"start\",\"finish\"],\"additionalProperties\":false},\"HighlightBox\":{\"type\":\"object\",\"properties\":{\"id\":{\"$ref\":\"#/$defs/Uuid\"},\"style\":{\"$ref\":\"#/$defs/HighlightBoxStyle\"},\"firstDay\":{\"description\":\"The first day that the Highlight Box covers, as a day in the time zone of scheduleData.scheduleDataTimeZone.\",\"$ref\":\"#/$defs/Day\"},\"lastDay\":{\"$ref\":\"#/$defs/Day\"},\"firstTaskGroupId\":{\"description\":\"The box covers every task group through lastTaskGroupId in task group tree order, both ends included.\",\"$ref\":\"#/$defs/Uuid\"},\"lastTaskGroupId\":{\"$ref\":\"#/$defs/Uuid\"}},\"required\":[\"id\",\"style\",\"firstDay\",\"lastDay\",\"firstTaskGroupId\",\"lastTaskGroupId\"],\"additionalProperties\":false},\"CommentBox\":{\"type\":\"object\",\"description\":\"One Comment Box: a text box with a Leader Line, whose end (the Leader Target) stands at a free point, a task or a Highlight Box.\",\"properties\":{\"id\":{\"$ref\":\"#/$defs/Uuid\"},\"text\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":65535},\"style\":{\"$ref\":\"#/$defs/CommentBoxStyle\"},\"leaderTarget\":{\"description\":\"When the file names a target that the Schedule Data lacks, GRS draws no Leader Line.\",\"$ref\":\"#/$defs/LeaderTarget\"},\"bodyOffsetPx\":{\"description\":\"The offset from the Leader Target to the lower-left corner of the Comment Box body; horizontal and vertical zoom leave the offset unchanged.\",\"type\":\"object\",\"properties\":{\"dx\":{\"description\":\"A positive value moves the box to the right.\",\"type\":\"number\"},\"dy\":{\"description\":\"A positive value moves the box down.\",\"type\":\"number\"}},\"required\":[\"dx\",\"dy\"],\"additionalProperties\":false},\"hyperlinkAddress\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":2048},\"hyperlink\":{\"description\":\"The title of the Comment Box link, not the address.\",\"type\":\"string\",\"minLength\":1,\"maxLength\":512}},\"required\":[\"id\",\"style\",\"leaderTarget\",\"bodyOffsetPx\"],\"additionalProperties\":false},\"LeaderTarget\":{\"type\":\"object\",\"properties\":{\"type\":{\"description\":\"What the Leader Line points at. \\\"freePoint\\\": the point that dateTime, taskGroupId and taskGroupTopOffsetPercent give. \\\"task\\\": the task that taskUid names. \\\"highlightBox\\\": the Highlight Box that highlightBoxId names.\",\"type\":\"string\",\"enum\":[\"freePoint\",\"task\",\"highlightBox\"]},\"dateTime\":{\"description\":\"Only when type is \\\"freePoint\\\". The date-time at which the Leader Target stands.\",\"$ref\":\"#/$defs/DateTime\"},\"taskGroupId\":{\"description\":\"Only when type is \\\"freePoint\\\". The id of the task group whose Task Group Lane holds the Leader Target.\",\"$ref\":\"#/$defs/Uuid\"},\"taskGroupTopOffsetPercent\":{\"description\":\"Only when type is \\\"freePoint\\\". How far the Leader Target lies below the top edge of the Task Group Lane of the task group that taskGroupId names, in percent of the lane height.\",\"type\":\"number\",\"minimum\":0,\"maximum\":100},\"taskUid\":{\"description\":\"Only when type is \\\"task\\\". The uid of the task that the Leader Line points at.\",\"$ref\":\"#/$defs/Uid\"},\"snapPart\":{\"description\":\"Only when type is \\\"task\\\". \\\"milestoneMark\\\" on a milestone, \\\"planBar\\\" or \\\"actualBar\\\" on other tasks.\",\"type\":\"string\",\"enum\":[\"planBar\",\"actualBar\",\"milestoneMark\"]},\"highlightBoxId\":{\"description\":\"Only when type is \\\"highlightBox\\\". The id of the Highlight Box that the Leader Line points at.\",\"$ref\":\"#/$defs/Uuid\"},\"snapPoint\":{\"description\":\"Only when type is \\\"task\\\" or \\\"highlightBox\\\". The point on the edge of the bar, of the Milestone Mark or of the Highlight Box at which the Leader Line ends.\",\"type\":\"string\",\"enum\":[\"topLeftCorner\",\"topMiddle\",\"topRightCorner\",\"rightMiddle\",\"bottomRightCorner\",\"bottomMiddle\",\"bottomLeftCorner\",\"leftMiddle\"]}},\"required\":[\"type\"],\"additionalProperties\":false,\"allOf\":[{\"if\":{\"properties\":{\"type\":{\"const\":\"freePoint\"}}},\"then\":{\"required\":[\"dateTime\",\"taskGroupId\",\"taskGroupTopOffsetPercent\"],\"properties\":{\"taskUid\":false,\"snapPart\":false,\"highlightBoxId\":false,\"snapPoint\":false}}},{\"if\":{\"properties\":{\"type\":{\"const\":\"task\"}}},\"then\":{\"required\":[\"taskUid\",\"snapPart\",\"snapPoint\"],\"properties\":{\"dateTime\":false,\"taskGroupId\":false,\"taskGroupTopOffsetPercent\":false,\"highlightBoxId\":false}}},{\"if\":{\"properties\":{\"type\":{\"const\":\"highlightBox\"}}},\"then\":{\"required\":[\"highlightBoxId\",\"snapPoint\"],\"properties\":{\"dateTime\":false,\"taskGroupId\":false,\"taskGroupTopOffsetPercent\":false,\"taskUid\":false,\"snapPart\":false}}}]},\"DocumentStamp\":{\"type\":\"object\",\"properties\":{\"scheduleDataUpdatedAt\":{\"description\":\"A change of documentSettings alone does not move scheduleDataUpdatedAt.\",\"$ref\":\"#/$defs/UtcInstant\"},\"documentUpdatedAt\":{\"description\":\"The last change of the Schedule Document, documentSettings included.\",\"$ref\":\"#/$defs/UtcInstant\"},\"fileSavedAt\":{\"description\":\"The key is absent until the first save.\",\"$ref\":\"#/$defs/UtcInstant\"},\"lastEditedBy\":{\"$ref\":\"#/$defs/Editor\"}},\"required\":[\"lastEditedBy\"],\"additionalProperties\":false},\"Editor\":{\"type\":\"object\",\"properties\":{\"type\":{\"description\":\"\\\"template\\\": nobody has edited yet, so the Schedule Document is still the template that comes with GRS.\",\"type\":\"string\",\"enum\":[\"user\",\"template\",\"agent\"]},\"name\":{\"description\":\"The name of the editor: for \\\"agent\\\", the name that the AI reports; for \\\"user\\\", the name of the person, only when GRS knows the name.\",\"type\":\"string\",\"minLength\":1,\"maxLength\":512}},\"required\":[\"type\"],\"additionalProperties\":false,\"allOf\":[{\"if\":{\"properties\":{\"type\":{\"const\":\"template\"}}},\"then\":{\"properties\":{\"name\":false}}},{\"if\":{\"properties\":{\"type\":{\"const\":\"agent\"}}},\"then\":{\"required\":[\"name\"]}}]},\"ChangeLogEntry\":{\"type\":\"object\",\"properties\":{\"changedAt\":{\"description\":\"GRS fills in the time when GRS adds the entry; a person may change the time later.\",\"$ref\":\"#/$defs/UtcInstant\"},\"changedBy\":{\"type\":\"object\",\"properties\":{\"editorType\":{\"description\":\"GRS fills in the value.\",\"type\":\"string\",\"enum\":[\"user\",\"agent\"]},\"name\":{\"description\":\"The name of the editor: the name that a person typed, or the name that an AI reported.\",\"type\":\"string\",\"minLength\":1,\"maxLength\":512}},\"required\":[\"editorType\"],\"additionalProperties\":false},\"affectedArea\":{\"description\":\"The part of the Schedule Document that the change affects, in the words of the writer.\",\"type\":\"string\",\"minLength\":1,\"maxLength\":512},\"changeDescription\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":65535},\"reason\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":65535},\"remarks\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":65535}},\"required\":[\"changedAt\"],\"additionalProperties\":false},\"Uid\":{\"description\":\"The identifier of a task, a resource, an assignment or a calendar, unique within one array, the same as MSPDI UID, whether the entity came from MSPDI or GRS made the entity; GRS never reuses a uid.\",\"type\":\"integer\",\"minimum\":1,\"maximum\":2147483647},\"Uuid\":{\"description\":\"GRS uses a UUID as the id of an object that only GRS defines, so that objects made apart never share an id; GRS writes the UUID in lower case.\",\"type\":\"string\",\"format\":\"uuid\",\"pattern\":\"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$\"},\"Day\":{\"description\":\"A date without a time of day, in the time zone that each key names where the time zone matters. A range of days (firstDay to lastDay) includes both ends.\",\"type\":\"string\",\"pattern\":\"^\\\\d{4}-\\\\d{2}-\\\\d{2}$\"},\"Time\":{\"description\":\"A time of day from 00:00:00 to 23:59:59.\",\"type\":\"string\",\"pattern\":\"^\\\\d{2}:\\\\d{2}:\\\\d{2}$\"},\"DateTime\":{\"description\":\"A local date and time in scheduleData.scheduleDataTimeZone with no offset, as MSPDI writes a date-time. GRS reads the value to the minute and ignores the seconds.\",\"type\":\"string\",\"pattern\":\"^\\\\d{4}-\\\\d{2}-\\\\d{2}T\\\\d{2}:\\\\d{2}:\\\\d{2}$\"},\"UtcInstant\":{\"description\":\"A UTC date and time, to the second.\",\"type\":\"string\",\"pattern\":\"^\\\\d{4}-\\\\d{2}-\\\\d{2}T\\\\d{2}:\\\\d{2}:\\\\d{2}Z$\"},\"StandardUtcOffset\":{\"description\":\"GRS uses the offset all year and never adds daylight saving time.\",\"type\":\"string\",\"enum\":[\"-12:00\",\"-11:00\",\"-10:00\",\"-09:00\",\"-08:00\",\"-07:00\",\"-06:00\",\"-05:00\",\"-04:00\",\"-03:00\",\"-02:00\",\"-01:00\",\"+00:00\",\"+01:00\",\"+02:00\",\"+03:00\",\"+04:00\",\"+05:00\",\"+05:30\",\"+06:00\",\"+07:00\",\"+08:00\",\"+09:00\",\"+10:00\",\"+11:00\",\"+12:00\",\"+13:00\"]},\"MspdiValue\":{\"description\":\"One MSPDI value: a string that keeps the MSPDI text as written for a text-only element (a boolean stays \\\"0\\\" or \\\"1\\\", a number stays as spelled), an array for a repeatable element (even with one item), or an object keyed by child element names.\",\"anyOf\":[{\"type\":\"string\"},{\"type\":\"array\",\"items\":{\"$ref\":\"#/$defs/MspdiValue\"}},{\"type\":\"object\",\"additionalProperties\":{\"$ref\":\"#/$defs/MspdiValue\"}}]},\"Passthrough\":{\"description\":\"GRS keeps MSPDI child elements by name and restores only values that the export rules preserve. GRS omits keys starting with # from MSPDI. People and AI agents must preserve such keys and values. Under Project, Calendars, Tasks, Resources and Assignments hold only children outside the rows. GRS stores the rows as objects. GRS uses #ImportedOutlineNumber to detect changes of parent or level and rebuilds WBS and WBSLevel for affected tasks, descendants and duplicate codes.\",\"type\":\"object\",\"minProperties\":1,\"additionalProperties\":{\"$ref\":\"#/$defs/MspdiValue\"}},\"MspdiElement\":{\"description\":\"One whole MSPDI element that GRS does not hold as an entity, keyed by child element names.\",\"type\":\"object\",\"minProperties\":1,\"additionalProperties\":{\"$ref\":\"#/$defs/MspdiValue\"}},\"ColorSide\":{\"type\":\"object\",\"properties\":{\"hexColor\":{\"type\":\"string\",\"pattern\":\"^#[0-9a-f]{6}$\"},\"isCalculatedFromOppositeColorScheme\":{\"description\":\"A mark on a side that GRS calculated from the opposite side, as a record of origin and not a switch.\",\"type\":\"boolean\",\"const\":true}},\"required\":[\"hexColor\"],\"additionalProperties\":false},\"Color\":{\"type\":\"object\",\"properties\":{\"type\":{\"description\":\"\\\"theme\\\": GRS takes the theme color for the place that holds the color, in the hue of documentSettings.themeHue. With \\\"custom\\\", GRS calculates a side that light or dark lacks from the other side.\",\"type\":\"string\",\"enum\":[\"theme\",\"palette\",\"custom\"]},\"name\":{\"description\":\"Only when type is \\\"palette\\\". Each name says how the color looks in the light theme; in the dark theme GRS keeps the hue and inverts the lightness.\",\"type\":\"string\",\"enum\":[\"white\",\"black\",\"dimGray\",\"lightGray\",\"red\",\"blue\",\"yellow\",\"green\",\"orange\",\"purple\"]},\"light\":{\"description\":\"Only when type is \\\"custom\\\". The color in the light theme.\",\"$ref\":\"#/$defs/ColorSide\"},\"dark\":{\"description\":\"Only when type is \\\"custom\\\". The color in the dark theme.\",\"$ref\":\"#/$defs/ColorSide\"}},\"required\":[\"type\"],\"additionalProperties\":false,\"allOf\":[{\"if\":{\"properties\":{\"type\":{\"const\":\"theme\"}}},\"then\":{\"properties\":{\"name\":false,\"light\":false,\"dark\":false}}},{\"if\":{\"properties\":{\"type\":{\"const\":\"palette\"}}},\"then\":{\"required\":[\"name\"],\"properties\":{\"light\":false,\"dark\":false}}},{\"if\":{\"properties\":{\"type\":{\"const\":\"custom\"}}},\"then\":{\"properties\":{\"name\":false},\"anyOf\":[{\"required\":[\"light\"]},{\"required\":[\"dark\"]}]}}]},\"TaskGroupColor\":{\"allOf\":[{\"$ref\":\"#/$defs/Color\"},{\"properties\":{\"name\":{\"not\":{\"const\":\"black\"}}}}]},\"Paint\":{\"type\":\"object\",\"properties\":{\"color\":{\"$ref\":\"#/$defs/Color\"},\"opacityPercent\":{\"type\":\"integer\",\"minimum\":0,\"maximum\":100,\"default\":100}},\"required\":[\"color\"],\"additionalProperties\":false},\"Stroke\":{\"type\":\"object\",\"properties\":{\"color\":{\"$ref\":\"#/$defs/Color\"},\"opacityPercent\":{\"type\":\"integer\",\"minimum\":0,\"maximum\":100,\"default\":100},\"widthPx\":{\"description\":\"Horizontal and vertical zoom leave the width unchanged.\",\"type\":\"integer\",\"minimum\":1,\"maximum\":10}},\"required\":[\"color\",\"widthPx\"],\"additionalProperties\":false},\"ShapeStyle\":{\"type\":\"object\",\"properties\":{\"fill\":{\"$ref\":\"#/$defs/Paint\"},\"stroke\":{\"description\":\"When the key is absent, GRS draws no outline.\",\"$ref\":\"#/$defs/Stroke\"}},\"additionalProperties\":false},\"TaskStyle\":{\"type\":\"object\",\"properties\":{\"taskShape\":{\"description\":\"The shape of the Plan Bar and the Actual Bar of a task that is not a milestone. \\\"dumbbell\\\": a thin line with a dot at each end.\",\"type\":\"string\",\"enum\":[\"rectangle\",\"chevron\",\"arrow\",\"dumbbell\"]},\"milestoneShape\":{\"description\":\"The shape of the Milestone Mark. Only a milestone has milestoneShape.\",\"type\":\"string\",\"enum\":[\"circle\",\"hexagon\",\"pentagon\",\"diamond\",\"square\",\"star\",\"triangleUp\",\"triangleDown\",\"file\",\"box\",\"floppyDisk\",\"cylinder\",\"meetingPeople\",\"smilingFace\",\"beerMug\"]},\"fill\":{\"description\":\"The fill of the Plan Bar, or of the Milestone Mark for a milestone. No key means no fill.\",\"$ref\":\"#/$defs/ShapeStyle/properties/fill\"},\"stroke\":{\"description\":\"The outline of the Plan Bar and the Actual Bar, or of the Milestone Mark for a milestone.\",\"$ref\":\"#/$defs/ShapeStyle/properties/stroke\"}},\"additionalProperties\":false},\"TaskGroupStyle\":{\"type\":\"object\",\"properties\":{\"color\":{\"$ref\":\"#/$defs/TaskGroupColor\"}},\"required\":[\"color\"],\"additionalProperties\":false},\"HighlightBoxStyle\":{\"type\":\"object\",\"properties\":{\"cornerRadiusPx\":{\"type\":\"number\",\"minimum\":0,\"maximum\":24,\"default\":0},\"fill\":{\"$ref\":\"#/$defs/ShapeStyle/properties/fill\"},\"stroke\":{\"$ref\":\"#/$defs/ShapeStyle/properties/stroke\"}},\"required\":[\"fill\"],\"additionalProperties\":false},\"CommentBoxStyle\":{\"type\":\"object\",\"properties\":{\"fill\":{\"$ref\":\"#/$defs/ShapeStyle/properties/fill\"},\"stroke\":{\"description\":\"When the key is absent, GRS draws no outline and no Leader Line.\",\"$ref\":\"#/$defs/ShapeStyle/properties/stroke\"},\"font\":{\"type\":\"object\",\"properties\":{\"color\":{\"$ref\":\"#/$defs/Color\"},\"sizePx\":{\"description\":\"Horizontal and vertical zoom leave the size unchanged.\",\"type\":\"integer\",\"minimum\":8,\"maximum\":24}},\"required\":[\"color\",\"sizePx\"],\"additionalProperties\":false}},\"required\":[\"fill\",\"font\"],\"additionalProperties\":false},\"ColumnFilter\":{\"type\":\"object\",\"properties\":{\"type\":{\"description\":\"An absent firstDay leaves the start open, and an absent lastDay leaves the end open.\",\"type\":\"string\",\"enum\":[\"values\",\"dateRange\"]},\"column\":{\"description\":\"A column name identifies the same content across tables. The task search table and the Delay Diagnosis report use actualToPlannedDurationPercent for filtering and sorting the calculated percentage. taskGroupPath starts at the top level. taskGroupName and leaderTargetDay identify the Leader Target of a Comment Box.\",\"type\":\"string\",\"enum\":[\"progressStatus\",\"actualToPlannedDurationPercent\",\"taskType\",\"taskName\",\"resourceNames\",\"start\",\"finish\",\"actualStart\",\"actualFinish\",\"taskGroupPath\",\"text\",\"taskGroupName\",\"leaderTargetDay\",\"diagnosisStatus\",\"planDates\",\"actualDates\",\"estimatedFinish\",\"diagnosisReason\",\"resourceSelectionStatus\",\"resourceName\",\"assignedTaskCount\",\"assignedTaskNames\"]},\"hiddenValues\":{\"description\":\"Only when type is \\\"values\\\". The values whose rows the filter hides: the status key listed below for a status column, and the cell text as the table shows the text for any other column. \\\"progressStatus\\\": \\\"notStarted\\\", \\\"inProgress\\\", \\\"suspendedWithResumeDate\\\", \\\"suspendedWithoutResumeDate\\\", \\\"finished\\\", \\\"delay\\\", and, while GRS shows Delay Diagnosis results, the diagnosis marks \\\"unreliable\\\", \\\"bottleneck\\\", \\\"bottleneckPath\\\"; \\\"diagnosisStatus\\\": \\\"unreliable\\\", \\\"suspicion\\\", \\\"omission\\\", \\\"bottleneck\\\", \\\"bottleneckPath\\\", \\\"delay\\\", \\\"finishedDelayContribution\\\"; \\\"taskType\\\": \\\"task\\\", \\\"milestone\\\"; \\\"resourceSelectionStatus\\\": \\\"selected\\\", \\\"notSelected\\\".\",\"type\":\"array\",\"minItems\":1,\"items\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":65535}},\"isBlankHidden\":{\"description\":\"Only when type is \\\"values\\\". Whether the filter also hides the rows whose cell in the column is empty.\",\"type\":\"boolean\"},\"firstDay\":{\"description\":\"Only when type is \\\"dateRange\\\". The first day that the filter keeps, as a day in the time zone of scheduleData.scheduleDataTimeZone.\",\"$ref\":\"#/$defs/Day\"},\"lastDay\":{\"description\":\"Only when type is \\\"dateRange\\\". The last day that the filter keeps, as a day in the time zone of scheduleData.scheduleDataTimeZone.\",\"$ref\":\"#/$defs/Day\"}},\"required\":[\"type\",\"column\"],\"additionalProperties\":false,\"allOf\":[{\"if\":{\"properties\":{\"type\":{\"const\":\"values\"}}},\"then\":{\"required\":[\"isBlankHidden\"],\"properties\":{\"firstDay\":false,\"lastDay\":false}}},{\"if\":{\"properties\":{\"type\":{\"const\":\"dateRange\"}}},\"then\":{\"properties\":{\"hiddenValues\":false,\"isBlankHidden\":false}}}]},\"ColumnSort\":{\"type\":\"object\",\"properties\":{\"column\":{\"$ref\":\"#/$defs/ColumnFilter/properties/column\"},\"direction\":{\"type\":\"string\",\"enum\":[\"ascending\",\"descending\"]}},\"required\":[\"column\",\"direction\"],\"additionalProperties\":false},\"TaskTableWindow\":{\"type\":\"object\",\"properties\":{\"isScheduleFilteredByChecks\":{\"description\":\"Filter Schedule by Checks, on or off: when true, GRS draws on the Schedule Canvas only the tasks checked in the table.\",\"type\":\"boolean\",\"default\":false},\"checkedTaskUids\":{\"description\":\"The uids of the tasks whose row has a check in the table. When the key is absent, no row has a check.\",\"type\":\"array\",\"minItems\":1,\"items\":{\"$ref\":\"#/$defs/Uid\"}},\"columnFilters\":{\"description\":\"The column filters of the table, one for each filtered column.\",\"type\":\"array\",\"minItems\":1,\"items\":{\"$ref\":\"#/$defs/ColumnFilter\"}},\"columnSort\":{\"description\":\"The column and the direction of the sort. When the key is absent, GRS lists the rows in the default order.\",\"$ref\":\"#/$defs/ColumnSort\"}},\"additionalProperties\":false},\"ResourceTableWindow\":{\"type\":\"object\",\"properties\":{\"isScheduleFilteredByChecks\":{\"description\":\"Filter Schedule by Checks, on or off: when true, GRS draws on the Schedule Canvas only the tasks of checked resources, plus unassigned tasks when isUnassignedChecked is true.\",\"type\":\"boolean\",\"default\":false},\"isUnassignedChecked\":{\"description\":\"Whether the table row that stands for the tasks without an assignee has a check.\",\"type\":\"boolean\",\"default\":false},\"checkedResourceUids\":{\"description\":\"The uids of the resources whose row has a check in the table. When the key is absent, no resource row has a check.\",\"type\":\"array\",\"minItems\":1,\"items\":{\"$ref\":\"#/$defs/Uid\"}},\"columnFilters\":{\"description\":\"The column filters of the table, one for each filtered column.\",\"type\":\"array\",\"minItems\":1,\"items\":{\"$ref\":\"#/$defs/ColumnFilter\"}},\"columnSort\":{\"description\":\"The column and the direction of the sort. When the key is absent, GRS lists the rows in the default order.\",\"$ref\":\"#/$defs/ColumnSort\"}},\"additionalProperties\":false}}}",
+	schema: "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"$id\":\"https://goodrelax.github.io/gr-scheduler/spec/_source/grs-document.schema.json\",\"$comment\":\"Generated from docs/spec/_source/erd.json, settings.json and grs-json-changes.json by erd_json_to_schema.py (npm run gen). Never edit by hand. x-grsChanges lists the keys that each version added, removed, renamed or replaced, oldest first. To open a document of an older major version, convert the document first on the GRS JSON Version Converter page: https://goodrelax.github.io/gr-scheduler/grs-json-converter/\",\"title\":\"GRS JSON document\",\"description\":\"Terms:\\nGRS is GoodRelax Scheduler, which opens and edits a Schedule Document and reads and writes GRS JSON files, the format that the GRS JSON Schema defines.\\nMSPDI (Microsoft Project XML Data Interchange) is the XML file format that Microsoft Project uses. GRS can also read and write MSPDI (.xml) files.\\nGRS maps MSPDI elements to camelCase keys with the same meaning and values, unless a description specifies a difference. GRS uses actualStop, plannedResume and isSuspended for task progress.\\nConcepts:\\nWBS is the tree of parent and child tasks, as in MSPDI.\\nTask groups are GRS's own objects that let GRS draw several tasks in one Task Group Lane. Each task names exactly one task group in grs.taskGroupId.\\nAn MSPDI object keeps the values that only GRS uses under the key grs of the same MSPDI object.\\nGRS counts working days using a single calendar: the calendar that project.calendarUid names.\\nGRS keeps the other MSPDI values in grs.passthrough, and the MSPDI elements outside the lists of scheduleData in the passthrough lists. When GRS reads an MSPDI file, GRS drops the values that GRS never writes back to MSPDI, such as work, costs and rates.\\nA key that starts with # is a note that GRS keeps for GRS, not an MSPDI element. No XML element name can contain #, so the key never collides with an MSPDI element. GRS never writes a key that starts with # to MSPDI. Do not add, rename, change or delete a key that starts with # or the value of the key.\\nGRS derives task progress from actualStart, actualStop, actualFinish, isSuspended and plannedResume. GRS calculates the actual to planned duration percentage for display and API queries only.\\nDelay Diagnosis: GRS never stores Delay Diagnosis results in a GRS JSON file, because a stored result goes out of date as soon as the Schedule Document changes.\\nA key whose name ends in Px holds a length in screen pixels (CSS pixels).\\nA key whose name ends in Percent holds a percentage.\\nA key whose name ends in Ratio holds a scale factor, where 1 means the same size.\\nThe shape of GRS JSON:\\n$schema           Address of the GRS JSON Schema\\ngrsJsonVersion    Version of the GRS JSON format\\nwriterBuiltAt     Build time of the GRS that wrote the file\\ndocumentStamp     Last change, last save and last editor\\ndocumentSettings  How GRS shows the schedule on opening\\nscheduleData      Schedule data\\n  +- head values: scheduleDataTimeZone, sourceFormat, importedTopTaskOutlineLevel, documentMergeCount, highestIssuedUid\\n  +- same as MSPDI: project, calendars, tasks, resources, assignments\\n  +- passthrough lists: passthroughCalendars, passthroughTasks, passthroughResources, passthroughAssignments\\n  +- GRS only: taskGroups, baselineTasks, highlightBoxes, commentBoxes\\nchangeLogEntries  Notes on changes\\nOmit a property that has no value: never write null or [].\",\"x-grsChanges\":[{\"grsJsonVersion\":\"2026-11-29T06:07:34Z\",\"description\":\"Replaced the alpha format.\"},{\"grsJsonVersion\":\"1.0.0\",\"description\":\"Replaced schemaVersionUtc with grsJsonVersion. Renamed buildVersionUtc to writerBuiltAt.\"},{\"grsJsonVersion\":\"1.1.0\",\"description\":\"Renamed Project.grs.passthrough.xmlns to #xmlns.\"},{\"grsJsonVersion\":\"2.0.0\",\"description\":\"Replaced Task.grs.startSlopeCalendarDays with startSlopeElapsedMinutes. Replaced Task.grs.finishSlopeCalendarDays with finishSlopeElapsedMinutes. Renamed Task.stop to actualStop. Renamed Task.resume to plannedResume. Replaced Task.resumeValid with isSuspended. Removed Task.percentComplete. Renamed documentSettings.scheduleCanvasElements.isPercentCompleteLabelVisible to isActualToPlannedDurationLabelVisible. Renamed the column percentComplete in documentSettings.tableWindows to actualToPlannedDurationPercent. Removed Task.calendarUid. Removed scheduleData.lastMspdiImport. Renamed scheduleData.mspdiImportCount to documentMergeCount. Renamed Task.grs.importOrigin.mspdiImportCountWhenLastIncluded to documentMergeCountWhenLastIncluded. Removed Task.grs.passthrough.#StopCountedFrom. Removed the passthrough values that GRS never writes back to MSPDI.\"},{\"grsJsonVersion\":\"2.1.0\",\"description\":\"Added Task.grs.aiUsageNote.\"}],\"type\":\"object\",\"properties\":{\"$schema\":{\"description\":\"The address of the latest GRS schema; every document holds the same address.\",\"title\":\"Address of the GRS JSON Schema\",\"type\":\"string\",\"examples\":[\"https://goodrelax.github.io/gr-scheduler/spec/_source/grs-document.schema.json\"]},\"grsJsonVersion\":{\"description\":\"The version of the GRS JSON format the document is written in: a semver version of three numbers, MAJOR.MINOR.PATCH. The major goes up when a change breaks the shape, the minor when a change adds an optional key or widens the values of a key, and the patch when only the description of the schema changes. GRS opens a document whose major is the major GRS knows.\",\"title\":\"Version of the GRS JSON format\",\"type\":\"string\",\"pattern\":\"^(0|[1-9][0-9]*)\\\\.(0|[1-9][0-9]*)\\\\.(0|[1-9][0-9]*)$\",\"examples\":[\"2.1.0\"]},\"writerBuiltAt\":{\"description\":\"The UTC time, to the second, of the build of the GRS that wrote the file. The value serves debugging only; grsJsonVersion tells whether GRS can read the file.\",\"title\":\"Build time of the GRS that wrote the file\",\"$ref\":\"#/$defs/UtcInstant\"},\"documentStamp\":{\"title\":\"Last change, last save and last editor\",\"$ref\":\"#/$defs/DocumentStamp\"},\"documentSettings\":{\"title\":\"How GRS shows the schedule on opening\",\"type\":\"object\",\"description\":\"GRS writes the keys from the widest effect to the narrowest.\",\"properties\":{\"displayScaleRatio\":{\"description\":\"GRS multiplies the values of keys ending in Px, which are CSS pixels, by the ratio when drawing, and saves the Px values unscaled.\",\"type\":\"number\",\"enum\":[0.5,0.67,0.75,0.9,1,1.1,1.25,1.5,1.75,2],\"default\":1},\"fontSizePreset\":{\"description\":\"GRS holds the pixel size of each step, and displayScaleRatio scales the pixel size.\",\"type\":\"string\",\"enum\":[\"small\",\"medium\",\"large\"],\"default\":\"medium\"},\"isThemeMonochrome\":{\"description\":\"The value changes only the drawing; the colors saved in the Schedule Document stay the same.\",\"type\":\"boolean\",\"default\":false},\"themeHue\":{\"description\":\"GRS holds the hue angle of each name.\",\"type\":\"string\",\"enum\":[\"blue\",\"blueGreen\",\"green\",\"yellowGreen\",\"yellow\",\"orange\",\"red\",\"redPurple\",\"purple\",\"indigo\"],\"default\":\"blue\"},\"viewTimeZone\":{\"type\":\"object\",\"description\":\"The Display Base Time Zone: the time zone in which GRS shows date-times on the Schedule Canvas and the Time Ruler.\",\"properties\":{\"type\":{\"description\":\"\\\"sameAsScheduleData\\\": GRS shows date-times in the time zone of scheduleData.scheduleDataTimeZone and follows scheduleData.scheduleDataTimeZone when the time zone changes.\",\"type\":\"string\",\"enum\":[\"sameAsScheduleData\",\"fixed\"]},\"utcOffset\":{\"description\":\"Write the key only when type is \\\"fixed\\\". The offset of the Display Base Time Zone from UTC.\",\"$ref\":\"#/$defs/StandardUtcOffset\"}},\"additionalProperties\":false,\"allOf\":[{\"if\":{\"properties\":{\"type\":{\"const\":\"sameAsScheduleData\"}}},\"then\":{\"properties\":{\"utcOffset\":false}}},{\"if\":{\"properties\":{\"type\":{\"const\":\"fixed\"}}},\"then\":{\"required\":[\"utcOffset\"]}}],\"required\":[\"type\"]},\"additionalTimeZones\":{\"description\":\"While GRS shows times of day, each clock adds a row under the Time Ruler.\",\"type\":\"array\",\"minItems\":1,\"maxItems\":4,\"items\":{\"type\":\"object\",\"properties\":{\"utcOffset\":{\"type\":\"string\",\"description\":\"The offset already includes any daylight saving time, and GRS uses the offset all year.\",\"pattern\":\"^[+-]\\\\d{2}:\\\\d{2}$\"},\"zoneNameType\":{\"type\":\"string\",\"description\":\"Which name of the zone GRS shows for the clock: the standard-time name or the daylight-time name. The value does not change the offset.\",\"enum\":[\"standard\",\"daylight\"]}},\"required\":[\"utcOffset\",\"zoneNameType\"],\"additionalProperties\":false,\"allOf\":[{\"if\":{\"properties\":{\"zoneNameType\":{\"const\":\"standard\"}}},\"then\":{\"properties\":{\"utcOffset\":{\"enum\":[\"-12:00\",\"-11:00\",\"-10:00\",\"-09:00\",\"-08:00\",\"-07:00\",\"-06:00\",\"-05:00\",\"-04:00\",\"-03:00\",\"-02:00\",\"-01:00\",\"+00:00\",\"+01:00\",\"+02:00\",\"+03:00\",\"+04:00\",\"+05:00\",\"+05:30\",\"+06:00\",\"+07:00\",\"+08:00\",\"+09:00\",\"+10:00\",\"+11:00\",\"+12:00\",\"+13:00\"]}}}},{\"if\":{\"properties\":{\"zoneNameType\":{\"const\":\"daylight\"}}},\"then\":{\"properties\":{\"utcOffset\":{\"enum\":[\"-08:00\",\"-07:00\",\"-06:00\",\"-05:00\",\"-04:00\",\"-03:00\",\"+00:00\",\"+01:00\",\"+02:00\",\"+03:00\",\"+11:00\",\"+13:00\"]}}}}]}},\"isTimeOfDayVisible\":{\"description\":\"Whether GRS shows the time of day wherever GRS shows a date-time. The date-times in scheduleData keep the time of day either way.\",\"type\":\"boolean\",\"default\":false},\"dayWidthPx\":{\"description\":\"The Day Width (the horizontal zoom): the width of one calendar day on the Time Ruler.\",\"type\":\"number\",\"default\":3.75,\"minimum\":0.075,\"maximum\":1440},\"fitDayRange\":{\"type\":\"object\",\"description\":\"The Fit Span: the days that Zoom to Fit and PNG and SVG pictures show.\",\"properties\":{\"type\":{\"description\":\"\\\"fixed\\\": the Fit Span runs from firstDay to lastDay with no margin. \\\"automatic\\\": the Fit Span covers everything that GRS draws, plus a margin that GRS fixes and does not save.\",\"type\":\"string\",\"enum\":[\"fixed\",\"automatic\"]},\"firstDay\":{\"description\":\"Write the key only when type is \\\"fixed\\\". The first day of the Fit Span, as a day in the Display Base Time Zone.\",\"$ref\":\"#/$defs/Day\"},\"lastDay\":{\"description\":\"Write the key only when type is \\\"fixed\\\". The last day of the Fit Span, as a day in the Display Base Time Zone.\",\"$ref\":\"#/$defs/Day\"}},\"additionalProperties\":false,\"allOf\":[{\"if\":{\"properties\":{\"type\":{\"const\":\"fixed\"}}},\"then\":{\"required\":[\"firstDay\",\"lastDay\"]}},{\"if\":{\"properties\":{\"type\":{\"const\":\"automatic\"}}},\"then\":{\"properties\":{\"firstDay\":false,\"lastDay\":false}}}],\"required\":[\"type\"]},\"verticalZoom\":{\"type\":\"object\",\"description\":\"When the key is absent, GRS chooses both values as Zoom to Fit does; when only automaticallyShownDepth is absent, GRS chooses automaticallyShownDepth as Zoom to Fit does.\",\"properties\":{\"ratio\":{\"description\":\"The vertical size of the Task Graphics as a ratio to the default size.\",\"type\":\"number\",\"default\":1,\"minimum\":1,\"maximum\":240},\"automaticallyShownDepth\":{\"description\":\"The depth to which GRS shows task groups with showMode \\\"automatic\\\".\",\"type\":\"integer\",\"minimum\":1,\"maximum\":5}},\"additionalProperties\":false},\"taskGroupPanelWidthPx\":{\"type\":\"number\",\"default\":188,\"minimum\":50},\"isTaskGroupPanelWidthFixed\":{\"description\":\"true: taskGroupPanelWidthPx sets the width of the Task Group Panel and the Panel Divider stays fixed; false: a drag of the Panel Divider changes taskGroupPanelWidthPx.\",\"type\":\"boolean\",\"default\":false},\"pinnedTaskGroupIds\":{\"description\":\"The ids of the Pinned Task Groups.\",\"type\":\"array\",\"items\":{\"$ref\":\"#/$defs/Uuid\"},\"minItems\":1,\"maxItems\":5},\"taskPlacementDirection\":{\"description\":\"The Placement Direction: how GRS stacks the overlapping tasks of one Task Group Lane on Stack Tiers; the value does not order the task groups.\",\"type\":\"string\",\"enum\":[\"bottomToTop\",\"topToBottom\"],\"default\":\"bottomToTop\"},\"scrollPosition\":{\"type\":\"object\",\"description\":\"The place that the Schedule Canvas shows first when GRS opens the Schedule Document.\",\"properties\":{\"type\":{\"description\":\"\\\"automatic\\\": nobody has chosen a place, so GRS chooses one on opening; the value does not mean today or the status date.\",\"type\":\"string\",\"enum\":[\"automatic\",\"fixed\"]},\"leftEdgeDay\":{\"description\":\"Write the key only when type is \\\"fixed\\\". The day at the left edge of the view, as a day in the time zone of scheduleData.scheduleDataTimeZone.\",\"$ref\":\"#/$defs/Day\"},\"leftEdgeDayOffsetPercent\":{\"description\":\"Only when type is \\\"fixed\\\". How far the left edge lies to the right of the start of leftEdgeDay, in percent of one day.\",\"type\":\"number\",\"exclusiveMaximum\":100,\"minimum\":0},\"topEdgeTaskGroupId\":{\"description\":\"Write the key only when type is \\\"fixed\\\". The id of the task group at the top edge of the view. When the task group that topEdgeTaskGroupId names no longer exists, GRS treats the scroll position as \\\"automatic\\\".\",\"$ref\":\"#/$defs/Uuid\"},\"topEdgeTaskGroupOffsetPercent\":{\"description\":\"Only when type is \\\"fixed\\\". How far the top edge lies below the top of the task group that topEdgeTaskGroupId names, not of the screen, in percent of the lane height plus the gap below.\",\"type\":\"number\",\"exclusiveMaximum\":100,\"minimum\":0}},\"additionalProperties\":false,\"allOf\":[{\"if\":{\"properties\":{\"type\":{\"const\":\"automatic\"}}},\"then\":{\"properties\":{\"leftEdgeDay\":false,\"leftEdgeDayOffsetPercent\":false,\"topEdgeTaskGroupId\":false,\"topEdgeTaskGroupOffsetPercent\":false}}},{\"if\":{\"properties\":{\"type\":{\"const\":\"fixed\"}}},\"then\":{\"required\":[\"leftEdgeDay\",\"leftEdgeDayOffsetPercent\",\"topEdgeTaskGroupId\",\"topEdgeTaskGroupOffsetPercent\"]}}],\"required\":[\"type\"]},\"scheduleCanvasElements\":{\"type\":\"object\",\"description\":\"GRS writes the keys in the following order: bars, labels, lines.\",\"properties\":{\"isPlanBarVisible\":{\"type\":\"boolean\",\"default\":true},\"isActualBarVisible\":{\"type\":\"boolean\",\"default\":true},\"isBaselineOutlineVisible\":{\"description\":\"Whether GRS draws the tasks in scheduleData.baselineTasks as Baseline Outlines over the current tasks.\",\"type\":\"boolean\",\"default\":false},\"isAssigneeLabelVisible\":{\"type\":\"boolean\",\"default\":false},\"isActualToPlannedDurationLabelVisible\":{\"description\":\"Whether GRS shows the Actual to Planned Duration Label of each started task: the actual duration as a percentage of the planned duration.\",\"type\":\"boolean\",\"default\":false},\"isProgressStatusMarkVisible\":{\"description\":\"When the value is true, GRS draws the Resume Marks and the Progress Status Marks.\",\"type\":\"boolean\",\"default\":true},\"isPlanDatesVisible\":{\"description\":\"GRS draws the planned start and finish dates to the right of each Name Label when the value is true.\",\"type\":\"boolean\",\"default\":false},\"isDependencyLineVisible\":{\"type\":\"boolean\",\"default\":true},\"isProgressLineVisible\":{\"description\":\"GRS draws the Progress Line when the value is true.\",\"type\":\"boolean\",\"default\":false},\"isDateGridLinesVisible\":{\"type\":\"boolean\",\"default\":false},\"isTaskGroupGridLinesVisible\":{\"type\":\"boolean\",\"default\":true}},\"additionalProperties\":false},\"delayDiagnosisSettings\":{\"type\":\"object\",\"properties\":{\"parentTaskProgressToleranceWorkingDays\":{\"description\":\"The working days by which a parent's progress point may stray beyond the progress points below before Delay Diagnosis marks the parent doubtful.\",\"type\":\"integer\",\"default\":1,\"minimum\":0}},\"additionalProperties\":false},\"tableWindows\":{\"type\":\"object\",\"description\":\"The checks, column filters and sort of the tables in the Search Window, the Delay Diagnosis Report Window and the Resource List Window, but no window positions.\",\"properties\":{\"searchWindow\":{\"description\":\"The table settings of the Search Window, which shows the task table or the Comment Box table, one at a time. columnFilters holds the filters of both tables, told apart by column; columnSort holds one sort, on a column of either table. The checks belong to the task table only.\",\"allOf\":[{\"$ref\":\"#/$defs/TaskTableWindow\"},{\"properties\":{\"columnFilters\":{\"items\":{\"properties\":{\"column\":{\"enum\":[\"progressStatus\",\"actualToPlannedDurationPercent\",\"taskType\",\"taskName\",\"resourceNames\",\"start\",\"finish\",\"actualStart\",\"actualFinish\",\"taskGroupPath\",\"text\",\"taskGroupName\",\"leaderTargetDay\"]}}}},\"columnSort\":{\"properties\":{\"column\":{\"enum\":[\"progressStatus\",\"actualToPlannedDurationPercent\",\"taskType\",\"taskName\",\"resourceNames\",\"start\",\"finish\",\"actualStart\",\"actualFinish\",\"taskGroupPath\",\"text\",\"taskGroupName\",\"leaderTargetDay\"]}}}}}]},\"delayDiagnosisReportWindow\":{\"allOf\":[{\"$ref\":\"#/$defs/TaskTableWindow\"},{\"properties\":{\"columnFilters\":{\"items\":{\"properties\":{\"column\":{\"enum\":[\"actualToPlannedDurationPercent\",\"taskType\",\"taskName\",\"resourceNames\",\"diagnosisStatus\",\"planDates\",\"actualDates\",\"estimatedFinish\",\"diagnosisReason\"]}}}},\"columnSort\":{\"properties\":{\"column\":{\"enum\":[\"actualToPlannedDurationPercent\",\"taskType\",\"taskName\",\"resourceNames\",\"diagnosisStatus\",\"planDates\",\"actualDates\",\"estimatedFinish\",\"diagnosisReason\"]}}}}}]},\"resourceListWindow\":{\"allOf\":[{\"$ref\":\"#/$defs/ResourceTableWindow\"},{\"properties\":{\"columnFilters\":{\"items\":{\"properties\":{\"column\":{\"enum\":[\"resourceSelectionStatus\",\"resourceName\",\"assignedTaskCount\",\"assignedTaskNames\"]}}}},\"columnSort\":{\"properties\":{\"column\":{\"enum\":[\"resourceSelectionStatus\",\"resourceName\",\"assignedTaskCount\",\"assignedTaskNames\"]}}}}}]}},\"additionalProperties\":false}},\"additionalProperties\":false},\"scheduleData\":{\"title\":\"Schedule data\",\"type\":\"object\",\"properties\":{\"scheduleDataTimeZone\":{\"description\":\"The time zone of every date-time in scheduleData. GRS does not write scheduleDataTimeZone to MSPDI.\",\"type\":\"object\",\"properties\":{\"utcOffset\":{\"$ref\":\"#/$defs/StandardUtcOffset\"}},\"required\":[\"utcOffset\"],\"additionalProperties\":false},\"sourceFormat\":{\"description\":\"The format of the file that the Schedule Document started from. \\\"grs\\\": the Schedule Document did not start from an MSPDI file, so write \\\"grs\\\" in a new document. \\\"mspdi15\\\": an MSPDI file with an element that only the Microsoft Project 2013 schema defines; \\\"mspdi12\\\": any other MSPDI file. Merging an MSPDI file later does not change sourceFormat.\",\"type\":\"string\",\"enum\":[\"grs\",\"mspdi12\",\"mspdi15\"]},\"importedTopTaskOutlineLevel\":{\"description\":\"The MSPDI OutlineLevel of the top tasks in the imported file, not counting the project summary task; GRS gives the top WBS tasks the OutlineLevel importedTopTaskOutlineLevel when writing MSPDI.\",\"type\":\"integer\",\"minimum\":0,\"default\":1},\"documentMergeCount\":{\"description\":\"The number of times that GRS has merged a file, GRS JSON or MSPDI, into the Schedule Document. Opening a file in place of the Schedule Document does not count.\",\"type\":\"integer\",\"minimum\":0,\"default\":0},\"highestIssuedUid\":{\"description\":\"The highest uid that GRS has issued, one counter for tasks, resources, assignments and calendars. When the key is absent, GRS takes the highest uid of the four lists on opening.\",\"type\":\"integer\",\"minimum\":0,\"maximum\":2147483647},\"project\":{\"description\":\"scheduleData.project holds only the values for the whole project: the MSPDI lists (calendars, tasks, resources, assignments) sit beside project in scheduleData, not inside project as in MSPDI.\",\"$ref\":\"#/$defs/Project\"},\"calendars\":{\"description\":\"GRS keeps the calendars other than the one that project.calendarUid names only to write the other calendars back to MSPDI.\",\"type\":\"array\",\"minItems\":1,\"items\":{\"$ref\":\"#/$defs/Calendar\"}},\"passthroughCalendars\":{\"description\":\"The whole MSPDI Calendar elements outside calendars[]. GRS keeps the elements only to write the elements back to MSPDI.\",\"type\":\"array\",\"minItems\":1,\"items\":{\"type\":\"object\",\"properties\":{\"precedingCalendarUid\":{\"description\":\"The uid of the nearest calendar in calendars[] that precedes the passthrough element in MSPDI. No key puts the element first; equal values keep array order.\",\"$ref\":\"#/$defs/Uid\"},\"mspdiElement\":{\"$ref\":\"#/$defs/MspdiElement\"}},\"required\":[\"mspdiElement\"],\"additionalProperties\":false}},\"tasks\":{\"description\":\"The tasks of the schedule: each item is one task or one milestone. The place of a task in the WBS comes from parentTaskUid and siblingIndex, not from the order of the tasks list.\",\"type\":\"array\",\"minItems\":1,\"items\":{\"$ref\":\"#/$defs/Task\"}},\"passthroughTasks\":{\"description\":\"The MSPDI Task elements outside tasks[], such as the project summary task.\",\"type\":\"array\",\"minItems\":1,\"items\":{\"type\":\"object\",\"properties\":{\"precedingTaskUid\":{\"description\":\"The uid of the nearest task in tasks[] that precedes the passthrough element in MSPDI. No key puts the element first; equal values keep array order.\",\"$ref\":\"#/$defs/Uid\"},\"mspdiElement\":{\"$ref\":\"#/$defs/MspdiElement\"}},\"required\":[\"mspdiElement\"],\"additionalProperties\":false}},\"resources\":{\"description\":\"GRS lists the resources in the Resource List Window and shows the resources of each task in the Assignee Label.\",\"type\":\"array\",\"minItems\":1,\"items\":{\"$ref\":\"#/$defs/Resource\"}},\"passthroughResources\":{\"description\":\"The MSPDI Resource elements outside resources[]. GRS keeps the elements only to write the elements back to MSPDI.\",\"type\":\"array\",\"minItems\":1,\"items\":{\"type\":\"object\",\"properties\":{\"precedingResourceUid\":{\"description\":\"The uid of the nearest resource in resources[] that precedes the passthrough element in MSPDI. No key puts the element first; equal values keep array order.\",\"$ref\":\"#/$defs/Uid\"},\"mspdiElement\":{\"$ref\":\"#/$defs/MspdiElement\"}},\"required\":[\"mspdiElement\"],\"additionalProperties\":false}},\"assignments\":{\"description\":\"Which resource works on which task: one item for each pair of a task and a resource. For a task with several assignments, the Assignee Label names the first work resource in the order of the list, so put the main assignee first.\",\"type\":\"array\",\"minItems\":1,\"items\":{\"$ref\":\"#/$defs/Assignment\"}},\"passthroughAssignments\":{\"description\":\"The MSPDI Assignment elements outside assignments[], such as an element whose ResourceUID is -65535, the MSPDI value for no resource.\",\"type\":\"array\",\"minItems\":1,\"items\":{\"type\":\"object\",\"properties\":{\"precedingAssignmentUid\":{\"description\":\"The uid of the nearest assignment in assignments[] that precedes the passthrough element in MSPDI. No key puts the element first; equal values keep array order.\",\"$ref\":\"#/$defs/Uid\"},\"mspdiElement\":{\"$ref\":\"#/$defs/MspdiElement\"}},\"required\":[\"mspdiElement\"],\"additionalProperties\":false}},\"taskGroups\":{\"description\":\"The task groups. A task group is one row of the Schedule Canvas, a Task Group Lane, where GRS draws every task that names the task group in grs.taskGroupId. Task groups nest in a separate tree, apart from the parent and child tasks of the WBS; the taskGroups list holds the task groups depth first.\",\"type\":\"array\",\"minItems\":1,\"items\":{\"$ref\":\"#/$defs/TaskGroup\"}},\"baselineTasks\":{\"description\":\"The baseline: the earlier start and finish of tasks, which GRS compares with the current plan. GRS maps baseline dates to Baseline number 0 of each matching task in MSPDI. GRS asks before replacing the baseline. Each Baseline Outline uses the shape of the current task with the same uid.\",\"type\":\"array\",\"minItems\":1,\"items\":{\"$ref\":\"#/$defs/BaselineTask\"}},\"highlightBoxes\":{\"description\":\"The Highlight Boxes: rectangles in the Task Group Lanes that mark a range of days over a range of task groups.\",\"type\":\"array\",\"minItems\":1,\"items\":{\"$ref\":\"#/$defs/HighlightBox\"}},\"commentBoxes\":{\"description\":\"Every Comment Box in the Task Group Lanes. The Leader Line of each Comment Box points at a task, a Highlight Box or a free point.\",\"type\":\"array\",\"minItems\":1,\"items\":{\"$ref\":\"#/$defs/CommentBox\"}}},\"required\":[\"scheduleDataTimeZone\"],\"additionalProperties\":false},\"changeLogEntries\":{\"description\":\"The Change Log: notes that people or an AI write about changes to the Schedule Document, oldest first.\",\"title\":\"Notes on changes\",\"type\":\"array\",\"minItems\":1,\"items\":{\"$ref\":\"#/$defs/ChangeLogEntry\"}}},\"required\":[\"grsJsonVersion\",\"scheduleData\"],\"additionalProperties\":false,\"$defs\":{\"Project\":{\"type\":\"object\",\"description\":\"GRS writes the keys in the order of the MSPDI schema, and the GRS part comes last under grs.\",\"properties\":{\"uid\":{\"description\":\"The identifier of the project, the same as MSPDI Project UID, written as a string. Tasks, resources, assignments and calendars, which also exist in MSPDI, take an integer uid; the objects that only GRS defines (a task group, a Highlight Box, a Comment Box) take an id, which is a UUID.\",\"type\":\"string\",\"maxLength\":16},\"name\":{\"description\":\"The Name of the project in MSPDI. GRS does not show the value; title holds the name that GRS shows.\",\"type\":\"string\",\"maxLength\":255},\"title\":{\"description\":\"The title of the project, which GRS shows as the Project Title.\",\"type\":\"string\",\"maxLength\":512},\"subject\":{\"type\":\"string\",\"maxLength\":512},\"category\":{\"type\":\"string\",\"maxLength\":512},\"company\":{\"type\":\"string\",\"maxLength\":512},\"manager\":{\"type\":\"string\",\"maxLength\":512},\"author\":{\"type\":\"string\",\"maxLength\":512},\"creationDate\":{\"description\":\"GRS writes the moment of creation when GRS makes a new Schedule Document.\",\"$ref\":\"#/$defs/DateTime\"},\"revision\":{\"description\":\"The number of times that the application that made the MSPDI file had saved the project.\",\"type\":\"integer\"},\"startDate\":{\"$ref\":\"#/$defs/DateTime\"},\"calendarUid\":{\"description\":\"When the key is absent or matches no uid in calendars[], GRS uses the first calendar with isBaseCalendar true, or else a built-in Monday-to-Friday calendar.\",\"$ref\":\"#/$defs/Uid\"},\"defaultStartTime\":{\"description\":\"GRS gives defaultStartTime as the time of day to a start that GRS sets by the day, and uses 08:00:00 when the key is absent.\",\"$ref\":\"#/$defs/Time\"},\"defaultFinishTime\":{\"description\":\"GRS uses defaultFinishTime (default 17:00:00) for day-only values of Task.finish, BaselineTask.finish, actualFinish, actualStop, deadline and statusDate. For milestones the rule also covers start, actualStart and plannedResume. When defaultFinishTime is 00:00:00, write finish, actualFinish, actualStop and BaselineTask.finish of a task as 00:00:00 on the day after the last day that the work covers. For example, a task that runs through 2027-01-08 has the finish 2027-01-09T00:00:00. A finish of 2027-01-08T00:00:00 ends the task bar on 2027-01-07. For every date of a milestone, for deadline and for statusDate, do not use the next day. For example, a milestone on 2027-01-08 has the start and the finish 2027-01-08T00:00:00.\",\"$ref\":\"#/$defs/Time\"},\"minutesPerDay\":{\"description\":\"GRS uses 480 when the key is absent, and warns on opening when the working times of a day total otherwise.\",\"type\":\"integer\"},\"minutesPerWeek\":{\"type\":\"integer\"},\"daysPerMonth\":{\"type\":\"integer\"},\"weekStartDay\":{\"description\":\"The first day of the week: 0 is Sunday, 1 is Monday, and so on to 6, Saturday. GRS starts each week of the Time Ruler on the day that weekStartDay names.\",\"type\":\"integer\",\"enum\":[0,1,2,3,4,5,6],\"default\":1},\"statusDate\":{\"description\":\"GRS draws the Status Line at statusDate and runs Delay Diagnosis for statusDate. Without statusDate, GRS draws no Status Line and Delay Diagnosis does not run.\",\"$ref\":\"#/$defs/DateTime\"},\"grs\":{\"type\":\"object\",\"properties\":{\"passthrough\":{\"$ref\":\"#/$defs/Passthrough\"}},\"required\":[\"passthrough\"],\"additionalProperties\":false}},\"additionalProperties\":false},\"Calendar\":{\"type\":\"object\",\"properties\":{\"uid\":{\"$ref\":\"#/$defs/Uid\"},\"name\":{\"type\":\"string\",\"maxLength\":512},\"isBaseCalendar\":{\"description\":\"Whether the calendar is a base calendar in MSPDI, not the calendar of one resource. When project.calendarUid names no calendar, GRS uses the first base calendar.\",\"type\":\"boolean\",\"default\":false},\"baseCalendarUid\":{\"description\":\"GRS writes the value back but does not inherit: GRS counts only the days that the calendar holding baseCalendarUid lists.\",\"$ref\":\"#/$defs/Uid\"},\"grs\":{\"type\":\"object\",\"properties\":{\"passthrough\":{\"$ref\":\"#/$defs/Passthrough\"}},\"required\":[\"passthrough\"],\"additionalProperties\":false},\"weekDays\":{\"description\":\"The working days and the working times by day of the week. GRS counts a day of the week that weekDays does not list as a non-working day.\",\"type\":\"array\",\"minItems\":1,\"items\":{\"$ref\":\"#/$defs/WeekDay\"}},\"exceptions\":{\"description\":\"The dates that differ from the rule for the day of the week, such as holidays and extra working days.\",\"type\":\"array\",\"minItems\":1,\"items\":{\"$ref\":\"#/$defs/Exception\"}}},\"required\":[\"uid\"],\"additionalProperties\":false},\"WeekDay\":{\"type\":\"object\",\"properties\":{\"dayType\":{\"description\":\"The day of the week as an MSPDI code: 1 is Sunday, 2 is Monday, and so on to 7, Saturday. The codes differ from project.weekStartDay, where 0 is Sunday.\",\"type\":\"integer\",\"enum\":[1,2,3,4,5,6,7]},\"dayWorking\":{\"type\":\"boolean\",\"default\":false},\"grs\":{\"type\":\"object\",\"properties\":{\"passthrough\":{\"$ref\":\"#/$defs/Passthrough\"}},\"required\":[\"passthrough\"],\"additionalProperties\":false},\"workingTimes\":{\"description\":\"On a working day without workingTimes, GRS uses 08:00-12:00 and 13:00-17:00. On a non-working day, GRS keeps workingTimes for MSPDI and counts no working time.\",\"type\":\"array\",\"minItems\":1,\"maxItems\":5,\"items\":{\"$ref\":\"#/$defs/WorkingTime\"}}},\"required\":[\"dayType\"],\"additionalProperties\":false},\"Exception\":{\"type\":\"object\",\"description\":\"GRS keeps an exception without fromDate or toDate for MSPDI and leaves the exception out of the count.\",\"properties\":{\"name\":{\"type\":\"string\",\"maxLength\":512},\"fromDate\":{\"description\":\"GRS reads only the date, and GRS writes T00:00:00 when GRS sets the date.\",\"$ref\":\"#/$defs/DateTime\"},\"toDate\":{\"description\":\"GRS reads only the date, so T00:00:00 still counts the whole day; GRS writes T23:59:00.\",\"$ref\":\"#/$defs/DateTime\"},\"dayWorking\":{\"type\":\"boolean\",\"default\":false},\"type\":{\"description\":\"GRS counts working days only with a one-off exception: type 9, no type, or type 1 with period 1 or no period. A new exception takes 1.\",\"type\":\"integer\",\"enum\":[1,2,3,4,5,6,7,8,9]},\"period\":{\"description\":\"The repeat interval of a recurring exception, the same as MSPDI Exception/Period.\",\"type\":\"integer\",\"minimum\":1},\"grs\":{\"type\":\"object\",\"properties\":{\"passthrough\":{\"$ref\":\"#/$defs/Passthrough\"}},\"required\":[\"passthrough\"],\"additionalProperties\":false},\"workingTimes\":{\"description\":\"On a working exception, the workingTimes spans replace the spans of the day of the week; a working exception without workingTimes uses 08:00-12:00 and 13:00-17:00. On a non-working exception, GRS keeps workingTimes for MSPDI and counts no working time.\",\"type\":\"array\",\"minItems\":1,\"maxItems\":5,\"items\":{\"$ref\":\"#/$defs/WorkingTime\"}}},\"additionalProperties\":false},\"WorkingTime\":{\"type\":\"object\",\"description\":\"GRS refuses overlapping spans in one day and spans whose fromTime is not before the toTime (a toTime of 00:00:00 counts as 24:00); touching spans are fine.\",\"properties\":{\"fromTime\":{\"$ref\":\"#/$defs/Time\"},\"toTime\":{\"description\":\"00:00:00 means 24:00, the end of the day. A working time from 00:00:00 to 00:00:00 covers the whole day, so a calendar that works around the clock gives each working weekday one working time from 00:00:00 to 00:00:00.\",\"$ref\":\"#/$defs/Time\"}},\"additionalProperties\":false},\"Task\":{\"type\":\"object\",\"description\":\"A task without actual dates has not started. A finished task has actualStart and actualFinish only among the five progress keys (actualStart, actualStop, isSuspended, plannedResume and actualFinish). An unfinished task with actualStart also has actualStop. Only suspended tasks have isSuspended set to true and may have plannedResume. GRS rejects inconsistent combinations.\",\"properties\":{\"uid\":{\"$ref\":\"#/$defs/Uid\"},\"name\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":512},\"start\":{\"description\":\"The planned start. actualStart holds the actual start.\",\"$ref\":\"#/$defs/DateTime\"},\"finish\":{\"description\":\"A milestone has the same start and finish.\",\"$ref\":\"#/$defs/DateTime\"},\"actualStop\":{\"description\":\"actualStop marks the last instant of actual work on an unfinished task. On MSPDI export, GRS writes actualStop to the MSPDI Stop element for tasks in progress or suspended.\",\"$ref\":\"#/$defs/DateTime\"},\"plannedResume\":{\"description\":\"Only a suspended task with a known Planned Resume date has plannedResume. On MSPDI export, GRS omits the MSPDI Resume element.\",\"$ref\":\"#/$defs/DateTime\"},\"isSuspended\":{\"description\":\"Only suspended tasks carry isSuspended. On MSPDI export, GRS omits the MSPDI Resume and ResumeValid elements. The MSPDI file does not say that the task is suspended, so GRS reads the task back as in progress.\",\"type\":\"boolean\",\"const\":true},\"milestone\":{\"description\":\"Whether the task is a milestone, which GRS draws as a Milestone Mark. In grs.style, a milestone holds milestoneShape, and any other task holds taskShape.\",\"type\":\"boolean\",\"default\":false},\"actualStart\":{\"$ref\":\"#/$defs/DateTime\"},\"actualFinish\":{\"description\":\"Only finished tasks have actualFinish. A task reaches completion only when actualStart and actualFinish have values.\",\"$ref\":\"#/$defs/DateTime\"},\"deadline\":{\"$ref\":\"#/$defs/DateTime\"},\"hyperlink\":{\"description\":\"The title of the task link, not the address.\",\"type\":\"string\",\"minLength\":1,\"maxLength\":512},\"hyperlinkAddress\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":2048},\"notes\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":65535},\"parentTaskUid\":{\"description\":\"The uid of the parent task in the WBS. When the key is absent, the task is at the top level of the WBS.\",\"$ref\":\"#/$defs/Uid\"},\"siblingIndex\":{\"description\":\"GRS writes 0, 1, 2 without gaps, reads the smallest first, and keeps array order on ties; siblings without siblingIndex follow, in array order.\",\"type\":\"integer\",\"minimum\":0},\"grs\":{\"type\":\"object\",\"properties\":{\"startSlopeElapsedMinutes\":{\"description\":\"The Start Slope in elapsed minutes: GRS slants the start edge of the Plan Bar inward, from start toward finish, to mark a start that is not firm, without changing the schedule. Elapsed minutes count nights, weekends and holidays, so 1 day is 1440 minutes. startSlopeElapsedMinutes plus finishSlopeElapsedMinutes must not exceed the elapsed minutes from start to finish. GRS draws a slope only on a rectangle or a chevron. Omit the key when the start has no slope: on a chevron, 0 draws a flat start edge, and an omitted key keeps the usual notch.\",\"type\":\"integer\",\"minimum\":0},\"finishSlopeElapsedMinutes\":{\"description\":\"The Finish Slope in elapsed minutes: GRS slants the finish edge of the Plan Bar inward, from finish toward start, to mark a finish that is not firm, without changing the schedule. The rules of startSlopeElapsedMinutes also apply to finishSlopeElapsedMinutes. On a chevron, 0 draws a flat finish edge, and an omitted key keeps the usual tip.\",\"type\":\"integer\",\"minimum\":0},\"aiUsageNote\":{\"description\":\"AI Usage Note for a task or milestone. Use one string for estimated and actual AI usage and charges. GRS keeps line breaks. Omit the key when the note is empty. GRS stores the text without calculations. Example: 'Estimate: 5% of the weekly limit. Actual: 7% of the weekly limit, 340,000 tokens, USD 1.20.'\",\"type\":\"string\",\"minLength\":1,\"maxLength\":1024},\"style\":{\"$ref\":\"#/$defs/TaskStyle\"},\"taskGroupId\":{\"$ref\":\"#/$defs/Uuid\"},\"importOrigin\":{\"description\":\"A task made in GRS has no importOrigin.\",\"$ref\":\"#/$defs/ImportOrigin\"},\"passthrough\":{\"description\":\"GRS keeps task values by MSPDI element name under the Passthrough rules. Export rules take precedence over original values.\",\"$ref\":\"#/$defs/Passthrough\"}},\"required\":[\"style\",\"taskGroupId\"],\"additionalProperties\":false},\"predecessorLinks\":{\"description\":\"The dependencies in which the task is the successor; each item names one predecessor.\",\"type\":\"array\",\"minItems\":1,\"items\":{\"$ref\":\"#/$defs/PredecessorLink\"}}},\"required\":[\"uid\",\"start\",\"finish\",\"grs\"],\"additionalProperties\":false,\"allOf\":[{\"if\":{\"properties\":{\"milestone\":{\"const\":true}},\"required\":[\"milestone\"]},\"then\":{\"properties\":{\"grs\":{\"properties\":{\"style\":{\"required\":[\"milestoneShape\"],\"properties\":{\"taskShape\":false}}}}}},\"else\":{\"properties\":{\"grs\":{\"properties\":{\"style\":{\"required\":[\"taskShape\"],\"properties\":{\"milestoneShape\":false}}}}}}},{\"if\":{\"required\":[\"actualStart\"]},\"then\":{\"if\":{\"required\":[\"actualFinish\"]},\"then\":{\"properties\":{\"actualStop\":false,\"isSuspended\":false,\"plannedResume\":false}},\"else\":{\"required\":[\"actualStop\"],\"if\":{\"required\":[\"plannedResume\"]},\"then\":{\"required\":[\"isSuspended\"]}}},\"else\":{\"properties\":{\"actualStop\":false,\"isSuspended\":false,\"plannedResume\":false,\"actualFinish\":false}}}]},\"PredecessorLink\":{\"type\":\"object\",\"properties\":{\"predecessorUid\":{\"$ref\":\"#/$defs/Uid\"},\"type\":{\"description\":\"The type of the dependency, from the predecessor to the successor, as an MSPDI code: 0 is finish-to-finish (FF), 1 is finish-to-start (FS), 2 is start-to-finish (SF), 3 is start-to-start (SS).\",\"type\":\"integer\",\"enum\":[0,1,2,3]},\"linkLag\":{\"description\":\"The lag in tenths of a minute, whatever lagFormat says: 4800 is 480 minutes, one working day when project.minutesPerDay is 480.\",\"type\":\"integer\"},\"lagFormat\":{\"description\":\"The unit in which MSPDI shows the lag, as an MSPDI code, for example 3 for minutes, 5 for hours and 7 for days. linkLag holds the length in tenths of a minute whatever the unit. GRS understands only 3, 5 and 7, and keeps any other code unchanged.\",\"type\":\"integer\",\"enum\":[3,4,5,6,7,8,9,10,11,12,19,20,35,36,37,38,39,40,41,42,43,44,51,52]},\"grs\":{\"type\":\"object\",\"properties\":{\"passthrough\":{\"$ref\":\"#/$defs/Passthrough\"}},\"required\":[\"passthrough\"],\"additionalProperties\":false}},\"required\":[\"predecessorUid\",\"type\"],\"additionalProperties\":false},\"ImportOrigin\":{\"type\":\"object\",\"description\":\"Which merged file, GRS JSON or MSPDI, and which task in the file the task came from.\",\"properties\":{\"sourceProjectUid\":{\"type\":\"string\",\"maxLength\":16},\"sourceTaskUid\":{\"description\":\"The value can differ from uid, because GRS may give the imported task a new uid.\",\"type\":\"integer\",\"minimum\":0,\"maximum\":2147483647},\"importSessionId\":{\"description\":\"The id of the last merge whose file contained the task. GRS makes one new importSessionId for each merge, so tasks from the same merge have the same importSessionId. GRS writes importSessionId but does not read importSessionId.\",\"$ref\":\"#/$defs/Uuid\"},\"documentMergeCountWhenLastIncluded\":{\"description\":\"A copy of scheduleData.documentMergeCount at the last merge whose file contained the task. A value below the current count means that the file of the latest merge did not contain the task.\",\"type\":\"integer\",\"minimum\":1}},\"required\":[\"sourceTaskUid\",\"importSessionId\",\"documentMergeCountWhenLastIncluded\"],\"additionalProperties\":false},\"Resource\":{\"type\":\"object\",\"properties\":{\"uid\":{\"$ref\":\"#/$defs/Uid\"},\"name\":{\"type\":\"string\",\"maxLength\":512},\"type\":{\"description\":\"The type of the resource as an MSPDI code: 0 is a material resource, 1 is a work resource, such as a person or a machine. The Assignee Label names only work resources, so write 1 for a person. Every resource has the same keys, whatever the code.\",\"type\":\"integer\",\"enum\":[0,1]},\"isCostResource\":{\"description\":\"Whether the resource is a cost, such as a travel expense. The Assignee Label does not name a cost.\",\"type\":\"boolean\",\"default\":false},\"calendarUid\":{\"description\":\"GRS keeps the value only to write the value back to MSPDI.\",\"$ref\":\"#/$defs/Uid\"},\"grs\":{\"type\":\"object\",\"properties\":{\"passthrough\":{\"$ref\":\"#/$defs/Passthrough\"}},\"required\":[\"passthrough\"],\"additionalProperties\":false}},\"required\":[\"uid\"],\"additionalProperties\":false},\"Assignment\":{\"type\":\"object\",\"description\":\"One assignment: the resource that resourceUid names works on the task that taskUid names. Write both keys. The two keys are optional only because MSPDI allows an Assignment element without TaskUID or ResourceUID: GRS opens and keeps an assignment that lacks taskUid or resourceUid, shows no assignee for the assignment, and writes the assignment back to MSPDI without the missing element.\",\"properties\":{\"uid\":{\"$ref\":\"#/$defs/Uid\"},\"taskUid\":{\"description\":\"The uid of the task that the resource works on.\",\"$ref\":\"#/$defs/Uid\"},\"resourceUid\":{\"description\":\"The uid of the resource that works on the task.\",\"$ref\":\"#/$defs/Uid\"},\"grs\":{\"type\":\"object\",\"properties\":{\"passthrough\":{\"$ref\":\"#/$defs/Passthrough\"}},\"required\":[\"passthrough\"],\"additionalProperties\":false}},\"required\":[\"uid\"],\"additionalProperties\":false},\"TaskGroup\":{\"type\":\"object\",\"description\":\"A task group: one Task Group Lane and one row of the Task Group Panel.\",\"properties\":{\"id\":{\"$ref\":\"#/$defs/Uuid\"},\"name\":{\"description\":\"When the key is absent, GRS shows an empty title.\",\"type\":\"string\",\"minLength\":1,\"maxLength\":512},\"parentTaskGroupId\":{\"description\":\"When the key is absent, the task group is a top-level task group (depth 1).\",\"$ref\":\"#/$defs/Uuid\"},\"siblingIndex\":{\"description\":\"GRS lists the task groups from the smallest value at the top; task groups without siblingIndex follow, in array order.\",\"type\":\"integer\",\"minimum\":0},\"style\":{\"description\":\"When style is absent, GRS leaves the Task Group Lane uncolored.\",\"$ref\":\"#/$defs/TaskGroupStyle\"},\"minHeightPx\":{\"description\":\"Vertical zoom leaves the minimum unchanged.\",\"type\":\"integer\",\"minimum\":1},\"representativeTaskUid\":{\"description\":\"The uid of the WBS task that the task group stands for.\",\"$ref\":\"#/$defs/Uid\"},\"hyperlinkAddress\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":2048},\"hyperlink\":{\"description\":\"The title of the task group link, not the address.\",\"type\":\"string\",\"minLength\":1,\"maxLength\":512},\"showMode\":{\"description\":\"What a person wants for the task group. \\\"shown\\\": GRS draws the task group at any depth unless an ancestor hides the task group. \\\"hidden\\\": GRS hides the task group and every task group below. \\\"automatic\\\": GRS decides from automaticallyShownDepth, the pins and the path to a shown task group below. \\\"hiddenUntilZoomIn\\\": GRS hides the task group and every task group below until the next vertical zoom-in.\",\"type\":\"string\",\"enum\":[\"shown\",\"hidden\",\"automatic\",\"hiddenUntilZoomIn\"],\"default\":\"automatic\"},\"allowedEditorGroupName\":{\"description\":\"The name of the group of people allowed to edit the tasks in the task group. GRS treats the tasks in the task group as read-only for every person and AI agent, because GRS alone holds no groups of people.\",\"type\":\"string\",\"minLength\":1,\"maxLength\":512}},\"required\":[\"id\"],\"additionalProperties\":false},\"BaselineTask\":{\"type\":\"object\",\"description\":\"One task of the baseline: the earlier plan that the author keeps to compare the current plan with.\",\"properties\":{\"uid\":{\"description\":\"The uid of the task in tasks[] that GRS compares with the baseline.\",\"$ref\":\"#/$defs/Uid\"},\"name\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":512},\"start\":{\"$ref\":\"#/$defs/DateTime\"},\"finish\":{\"$ref\":\"#/$defs/DateTime\"},\"milestone\":{\"type\":\"boolean\",\"default\":false}},\"required\":[\"uid\",\"start\",\"finish\"],\"additionalProperties\":false},\"HighlightBox\":{\"type\":\"object\",\"properties\":{\"id\":{\"$ref\":\"#/$defs/Uuid\"},\"style\":{\"$ref\":\"#/$defs/HighlightBoxStyle\"},\"firstDay\":{\"description\":\"The first day that the Highlight Box covers, as a day in the time zone of scheduleData.scheduleDataTimeZone.\",\"$ref\":\"#/$defs/Day\"},\"lastDay\":{\"$ref\":\"#/$defs/Day\"},\"firstTaskGroupId\":{\"description\":\"The box covers every task group through lastTaskGroupId in task group tree order, both ends included.\",\"$ref\":\"#/$defs/Uuid\"},\"lastTaskGroupId\":{\"$ref\":\"#/$defs/Uuid\"}},\"required\":[\"id\",\"style\",\"firstDay\",\"lastDay\",\"firstTaskGroupId\",\"lastTaskGroupId\"],\"additionalProperties\":false},\"CommentBox\":{\"type\":\"object\",\"description\":\"One Comment Box: a text box with a Leader Line, whose end (the Leader Target) stands at a free point, a task or a Highlight Box.\",\"properties\":{\"id\":{\"$ref\":\"#/$defs/Uuid\"},\"text\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":65535},\"style\":{\"$ref\":\"#/$defs/CommentBoxStyle\"},\"leaderTarget\":{\"description\":\"When the file names a target that the Schedule Data lacks, GRS draws no Leader Line.\",\"$ref\":\"#/$defs/LeaderTarget\"},\"bodyOffsetPx\":{\"description\":\"The offset from the Leader Target to the lower-left corner of the Comment Box body; horizontal and vertical zoom leave the offset unchanged.\",\"type\":\"object\",\"properties\":{\"dx\":{\"description\":\"A positive value moves the box to the right.\",\"type\":\"number\"},\"dy\":{\"description\":\"A positive value moves the box down.\",\"type\":\"number\"}},\"required\":[\"dx\",\"dy\"],\"additionalProperties\":false},\"hyperlinkAddress\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":2048},\"hyperlink\":{\"description\":\"The title of the Comment Box link, not the address.\",\"type\":\"string\",\"minLength\":1,\"maxLength\":512}},\"required\":[\"id\",\"style\",\"leaderTarget\",\"bodyOffsetPx\"],\"additionalProperties\":false},\"LeaderTarget\":{\"type\":\"object\",\"properties\":{\"type\":{\"description\":\"What the Leader Line points at. \\\"freePoint\\\": the point that dateTime, taskGroupId and taskGroupTopOffsetPercent give. \\\"task\\\": the task that taskUid names. \\\"highlightBox\\\": the Highlight Box that highlightBoxId names.\",\"type\":\"string\",\"enum\":[\"freePoint\",\"task\",\"highlightBox\"]},\"dateTime\":{\"description\":\"Only when type is \\\"freePoint\\\". The date-time at which the Leader Target stands.\",\"$ref\":\"#/$defs/DateTime\"},\"taskGroupId\":{\"description\":\"Only when type is \\\"freePoint\\\". The id of the task group whose Task Group Lane holds the Leader Target.\",\"$ref\":\"#/$defs/Uuid\"},\"taskGroupTopOffsetPercent\":{\"description\":\"Only when type is \\\"freePoint\\\". How far the Leader Target lies below the top edge of the Task Group Lane of the task group that taskGroupId names, in percent of the lane height.\",\"type\":\"number\",\"minimum\":0,\"maximum\":100},\"taskUid\":{\"description\":\"Only when type is \\\"task\\\". The uid of the task that the Leader Line points at.\",\"$ref\":\"#/$defs/Uid\"},\"snapPart\":{\"description\":\"Only when type is \\\"task\\\". \\\"milestoneMark\\\" on a milestone, \\\"planBar\\\" or \\\"actualBar\\\" on other tasks.\",\"type\":\"string\",\"enum\":[\"planBar\",\"actualBar\",\"milestoneMark\"]},\"highlightBoxId\":{\"description\":\"Only when type is \\\"highlightBox\\\". The id of the Highlight Box that the Leader Line points at.\",\"$ref\":\"#/$defs/Uuid\"},\"snapPoint\":{\"description\":\"Only when type is \\\"task\\\" or \\\"highlightBox\\\". The point on the edge of the bar, of the Milestone Mark or of the Highlight Box at which the Leader Line ends.\",\"type\":\"string\",\"enum\":[\"topLeftCorner\",\"topMiddle\",\"topRightCorner\",\"rightMiddle\",\"bottomRightCorner\",\"bottomMiddle\",\"bottomLeftCorner\",\"leftMiddle\"]}},\"required\":[\"type\"],\"additionalProperties\":false,\"allOf\":[{\"if\":{\"properties\":{\"type\":{\"const\":\"freePoint\"}}},\"then\":{\"required\":[\"dateTime\",\"taskGroupId\",\"taskGroupTopOffsetPercent\"],\"properties\":{\"taskUid\":false,\"snapPart\":false,\"highlightBoxId\":false,\"snapPoint\":false}}},{\"if\":{\"properties\":{\"type\":{\"const\":\"task\"}}},\"then\":{\"required\":[\"taskUid\",\"snapPart\",\"snapPoint\"],\"properties\":{\"dateTime\":false,\"taskGroupId\":false,\"taskGroupTopOffsetPercent\":false,\"highlightBoxId\":false}}},{\"if\":{\"properties\":{\"type\":{\"const\":\"highlightBox\"}}},\"then\":{\"required\":[\"highlightBoxId\",\"snapPoint\"],\"properties\":{\"dateTime\":false,\"taskGroupId\":false,\"taskGroupTopOffsetPercent\":false,\"taskUid\":false,\"snapPart\":false}}}]},\"DocumentStamp\":{\"type\":\"object\",\"properties\":{\"scheduleDataUpdatedAt\":{\"description\":\"A change of documentSettings alone does not move scheduleDataUpdatedAt.\",\"$ref\":\"#/$defs/UtcInstant\"},\"documentUpdatedAt\":{\"description\":\"The last change of the Schedule Document, documentSettings included.\",\"$ref\":\"#/$defs/UtcInstant\"},\"fileSavedAt\":{\"description\":\"The key is absent until the first save.\",\"$ref\":\"#/$defs/UtcInstant\"},\"lastEditedBy\":{\"$ref\":\"#/$defs/Editor\"}},\"required\":[\"lastEditedBy\"],\"additionalProperties\":false},\"Editor\":{\"type\":\"object\",\"properties\":{\"type\":{\"description\":\"\\\"template\\\": nobody has edited yet, so the Schedule Document is still the template that comes with GRS.\",\"type\":\"string\",\"enum\":[\"user\",\"template\",\"agent\"]},\"name\":{\"description\":\"The name of the editor: for \\\"agent\\\", the name that the AI reports; for \\\"user\\\", the name of the person, only when GRS knows the name.\",\"type\":\"string\",\"minLength\":1,\"maxLength\":512}},\"required\":[\"type\"],\"additionalProperties\":false,\"allOf\":[{\"if\":{\"properties\":{\"type\":{\"const\":\"template\"}}},\"then\":{\"properties\":{\"name\":false}}},{\"if\":{\"properties\":{\"type\":{\"const\":\"agent\"}}},\"then\":{\"required\":[\"name\"]}}]},\"ChangeLogEntry\":{\"type\":\"object\",\"properties\":{\"changedAt\":{\"description\":\"GRS fills in the time when GRS adds the entry; a person may change the time later.\",\"$ref\":\"#/$defs/UtcInstant\"},\"changedBy\":{\"type\":\"object\",\"properties\":{\"editorType\":{\"description\":\"GRS fills in the value.\",\"type\":\"string\",\"enum\":[\"user\",\"agent\"]},\"name\":{\"description\":\"The name of the editor: the name that a person typed, or the name that an AI reported.\",\"type\":\"string\",\"minLength\":1,\"maxLength\":512}},\"required\":[\"editorType\"],\"additionalProperties\":false},\"affectedArea\":{\"description\":\"The part of the Schedule Document that the change affects, in the words of the writer.\",\"type\":\"string\",\"minLength\":1,\"maxLength\":512},\"changeDescription\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":65535},\"reason\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":65535},\"remarks\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":65535}},\"required\":[\"changedAt\"],\"additionalProperties\":false},\"Uid\":{\"description\":\"The identifier of a task, a resource, an assignment or a calendar, unique within one array, the same as MSPDI UID, whether the entity came from MSPDI or GRS made the entity; GRS never reuses a uid.\",\"type\":\"integer\",\"minimum\":1,\"maximum\":2147483647},\"Uuid\":{\"description\":\"GRS uses a UUID as the id of an object that only GRS defines, so that objects made apart never share an id; GRS writes the UUID in lower case.\",\"type\":\"string\",\"format\":\"uuid\",\"pattern\":\"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$\"},\"Day\":{\"description\":\"A date without a time of day, in the time zone that each key names where the time zone matters. A range of days (firstDay to lastDay) includes both ends.\",\"type\":\"string\",\"pattern\":\"^\\\\d{4}-\\\\d{2}-\\\\d{2}$\"},\"Time\":{\"description\":\"A time of day from 00:00:00 to 23:59:59.\",\"type\":\"string\",\"pattern\":\"^\\\\d{2}:\\\\d{2}:\\\\d{2}$\"},\"DateTime\":{\"description\":\"A local date and time in scheduleData.scheduleDataTimeZone with no offset, as MSPDI writes a date-time. GRS reads the value to the minute and ignores the seconds.\",\"type\":\"string\",\"pattern\":\"^\\\\d{4}-\\\\d{2}-\\\\d{2}T\\\\d{2}:\\\\d{2}:\\\\d{2}$\"},\"UtcInstant\":{\"description\":\"A UTC date and time, to the second.\",\"type\":\"string\",\"pattern\":\"^\\\\d{4}-\\\\d{2}-\\\\d{2}T\\\\d{2}:\\\\d{2}:\\\\d{2}Z$\"},\"StandardUtcOffset\":{\"description\":\"GRS uses the offset all year and never adds daylight saving time.\",\"type\":\"string\",\"enum\":[\"-12:00\",\"-11:00\",\"-10:00\",\"-09:00\",\"-08:00\",\"-07:00\",\"-06:00\",\"-05:00\",\"-04:00\",\"-03:00\",\"-02:00\",\"-01:00\",\"+00:00\",\"+01:00\",\"+02:00\",\"+03:00\",\"+04:00\",\"+05:00\",\"+05:30\",\"+06:00\",\"+07:00\",\"+08:00\",\"+09:00\",\"+10:00\",\"+11:00\",\"+12:00\",\"+13:00\"]},\"MspdiValue\":{\"description\":\"One MSPDI value: a string that keeps the MSPDI text as written for a text-only element (a boolean stays \\\"0\\\" or \\\"1\\\", a number stays as spelled), an array for a repeatable element (even with one item), or an object keyed by child element names.\",\"anyOf\":[{\"type\":\"string\"},{\"type\":\"array\",\"items\":{\"$ref\":\"#/$defs/MspdiValue\"}},{\"type\":\"object\",\"additionalProperties\":{\"$ref\":\"#/$defs/MspdiValue\"}}]},\"Passthrough\":{\"description\":\"GRS keeps MSPDI child elements by name to write the elements back to MSPDI. When GRS reads an MSPDI file, GRS drops the elements that GRS never writes back, such as Work, Cost, StandardRate and the CalendarUID of a task. GRS omits keys starting with # from MSPDI. People and AI agents must preserve such keys and values. In project.grs.passthrough, the keys Calendars, Tasks, Resources and Assignments hold only the child elements other than Calendar, Task, Resource and Assignment. GRS keeps the Calendar, Task, Resource and Assignment elements in the lists of scheduleData. GRS uses #ImportedOutlineNumber to detect changes of parent or level and rebuilds WBS and WBSLevel for affected tasks, descendants and duplicate codes.\",\"type\":\"object\",\"minProperties\":1,\"additionalProperties\":{\"$ref\":\"#/$defs/MspdiValue\"}},\"MspdiElement\":{\"description\":\"One MSPDI element that GRS does not hold as an entity, keyed by child element names. GRS drops the child elements that GRS never writes back to MSPDI, such as Work and Cost.\",\"type\":\"object\",\"minProperties\":1,\"additionalProperties\":{\"$ref\":\"#/$defs/MspdiValue\"}},\"ColorSide\":{\"type\":\"object\",\"properties\":{\"hexColor\":{\"type\":\"string\",\"pattern\":\"^#[0-9a-f]{6}$\"},\"isCalculatedFromOppositeColorScheme\":{\"description\":\"A mark on a side that GRS calculated from the opposite side, as a record of origin and not a switch.\",\"type\":\"boolean\",\"const\":true}},\"required\":[\"hexColor\"],\"additionalProperties\":false},\"Color\":{\"type\":\"object\",\"properties\":{\"type\":{\"description\":\"\\\"theme\\\": GRS takes the theme color for the place that holds the color, in the hue of documentSettings.themeHue. With \\\"custom\\\", GRS calculates a side that light or dark lacks from the other side.\",\"type\":\"string\",\"enum\":[\"theme\",\"palette\",\"custom\"]},\"name\":{\"description\":\"Only when type is \\\"palette\\\". Each name says how the color looks in the light theme; in the dark theme GRS keeps the hue and inverts the lightness.\",\"type\":\"string\",\"enum\":[\"white\",\"black\",\"dimGray\",\"lightGray\",\"red\",\"blue\",\"yellow\",\"green\",\"orange\",\"purple\"]},\"light\":{\"description\":\"Only when type is \\\"custom\\\". The color in the light theme.\",\"$ref\":\"#/$defs/ColorSide\"},\"dark\":{\"description\":\"Only when type is \\\"custom\\\". The color in the dark theme.\",\"$ref\":\"#/$defs/ColorSide\"}},\"required\":[\"type\"],\"additionalProperties\":false,\"allOf\":[{\"if\":{\"properties\":{\"type\":{\"const\":\"theme\"}}},\"then\":{\"properties\":{\"name\":false,\"light\":false,\"dark\":false}}},{\"if\":{\"properties\":{\"type\":{\"const\":\"palette\"}}},\"then\":{\"required\":[\"name\"],\"properties\":{\"light\":false,\"dark\":false}}},{\"if\":{\"properties\":{\"type\":{\"const\":\"custom\"}}},\"then\":{\"properties\":{\"name\":false},\"anyOf\":[{\"required\":[\"light\"]},{\"required\":[\"dark\"]}]}}]},\"TaskGroupColor\":{\"allOf\":[{\"$ref\":\"#/$defs/Color\"},{\"properties\":{\"name\":{\"not\":{\"const\":\"black\"}}}}]},\"Paint\":{\"type\":\"object\",\"properties\":{\"color\":{\"$ref\":\"#/$defs/Color\"},\"opacityPercent\":{\"type\":\"integer\",\"minimum\":0,\"maximum\":100,\"default\":100}},\"required\":[\"color\"],\"additionalProperties\":false},\"Stroke\":{\"type\":\"object\",\"properties\":{\"color\":{\"$ref\":\"#/$defs/Color\"},\"opacityPercent\":{\"type\":\"integer\",\"minimum\":0,\"maximum\":100,\"default\":100},\"widthPx\":{\"description\":\"Horizontal and vertical zoom leave the width unchanged.\",\"type\":\"integer\",\"minimum\":1,\"maximum\":10}},\"required\":[\"color\",\"widthPx\"],\"additionalProperties\":false},\"ShapeStyle\":{\"type\":\"object\",\"properties\":{\"fill\":{\"$ref\":\"#/$defs/Paint\"},\"stroke\":{\"description\":\"When the key is absent, GRS draws no outline.\",\"$ref\":\"#/$defs/Stroke\"}},\"additionalProperties\":false},\"TaskStyle\":{\"type\":\"object\",\"properties\":{\"taskShape\":{\"description\":\"The shape of the Plan Bar and the Actual Bar of a task that is not a milestone. \\\"dumbbell\\\": a thin line with a dot at each end.\",\"type\":\"string\",\"enum\":[\"rectangle\",\"chevron\",\"arrow\",\"dumbbell\"]},\"milestoneShape\":{\"description\":\"The shape of the Milestone Mark. Only a milestone has milestoneShape.\",\"type\":\"string\",\"enum\":[\"circle\",\"hexagon\",\"pentagon\",\"diamond\",\"square\",\"star\",\"triangleUp\",\"triangleDown\",\"file\",\"box\",\"floppyDisk\",\"cylinder\",\"meetingPeople\",\"smilingFace\",\"beerMug\"]},\"fill\":{\"description\":\"The fill of the Plan Bar, or of the Milestone Mark for a milestone. No key means no fill.\",\"$ref\":\"#/$defs/ShapeStyle/properties/fill\"},\"stroke\":{\"description\":\"The outline of the Plan Bar and the Actual Bar, or of the Milestone Mark for a milestone.\",\"$ref\":\"#/$defs/ShapeStyle/properties/stroke\"}},\"additionalProperties\":false},\"TaskGroupStyle\":{\"type\":\"object\",\"properties\":{\"color\":{\"$ref\":\"#/$defs/TaskGroupColor\"}},\"required\":[\"color\"],\"additionalProperties\":false},\"HighlightBoxStyle\":{\"type\":\"object\",\"properties\":{\"cornerRadiusPx\":{\"type\":\"number\",\"minimum\":0,\"maximum\":24,\"default\":0},\"fill\":{\"$ref\":\"#/$defs/ShapeStyle/properties/fill\"},\"stroke\":{\"$ref\":\"#/$defs/ShapeStyle/properties/stroke\"}},\"required\":[\"fill\"],\"additionalProperties\":false},\"CommentBoxStyle\":{\"type\":\"object\",\"properties\":{\"fill\":{\"$ref\":\"#/$defs/ShapeStyle/properties/fill\"},\"stroke\":{\"description\":\"When the key is absent, GRS draws no outline and no Leader Line.\",\"$ref\":\"#/$defs/ShapeStyle/properties/stroke\"},\"font\":{\"type\":\"object\",\"properties\":{\"color\":{\"$ref\":\"#/$defs/Color\"},\"sizePx\":{\"description\":\"Horizontal and vertical zoom leave the size unchanged.\",\"type\":\"integer\",\"minimum\":8,\"maximum\":24}},\"required\":[\"color\",\"sizePx\"],\"additionalProperties\":false}},\"required\":[\"fill\",\"font\"],\"additionalProperties\":false},\"ColumnFilter\":{\"type\":\"object\",\"properties\":{\"type\":{\"description\":\"An absent firstDay leaves the start open, and an absent lastDay leaves the end open.\",\"type\":\"string\",\"enum\":[\"values\",\"dateRange\"]},\"column\":{\"description\":\"A column name identifies the same content across tables. The task search table and the Delay Diagnosis report use actualToPlannedDurationPercent for filtering and sorting the calculated percentage. taskGroupPath starts at the top level. taskGroupName and leaderTargetDay identify the Leader Target of a Comment Box.\",\"type\":\"string\",\"enum\":[\"progressStatus\",\"actualToPlannedDurationPercent\",\"taskType\",\"taskName\",\"resourceNames\",\"start\",\"finish\",\"actualStart\",\"actualFinish\",\"taskGroupPath\",\"text\",\"taskGroupName\",\"leaderTargetDay\",\"diagnosisStatus\",\"planDates\",\"actualDates\",\"estimatedFinish\",\"diagnosisReason\",\"resourceSelectionStatus\",\"resourceName\",\"assignedTaskCount\",\"assignedTaskNames\"]},\"hiddenValues\":{\"description\":\"Only when type is \\\"values\\\". The values whose rows the filter hides: the status key listed below for a status column, and the cell text as the table shows the text for any other column. \\\"progressStatus\\\": \\\"notStarted\\\", \\\"inProgress\\\", \\\"suspendedWithResumeDate\\\", \\\"suspendedWithoutResumeDate\\\", \\\"finished\\\", \\\"delay\\\", and, while GRS shows Delay Diagnosis results, the diagnosis marks \\\"unreliable\\\", \\\"bottleneck\\\", \\\"bottleneckPath\\\"; \\\"diagnosisStatus\\\": \\\"unreliable\\\", \\\"suspicion\\\", \\\"omission\\\", \\\"bottleneck\\\", \\\"bottleneckPath\\\", \\\"delay\\\", \\\"finishedDelayContribution\\\"; \\\"taskType\\\": \\\"task\\\", \\\"milestone\\\"; \\\"resourceSelectionStatus\\\": \\\"selected\\\", \\\"notSelected\\\".\",\"type\":\"array\",\"minItems\":1,\"items\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":65535}},\"isBlankHidden\":{\"description\":\"Only when type is \\\"values\\\". Whether the filter also hides the rows whose cell in the column is empty.\",\"type\":\"boolean\"},\"firstDay\":{\"description\":\"Only when type is \\\"dateRange\\\". The first day that the filter keeps, as a day in the time zone of scheduleData.scheduleDataTimeZone.\",\"$ref\":\"#/$defs/Day\"},\"lastDay\":{\"description\":\"Only when type is \\\"dateRange\\\". The last day that the filter keeps, as a day in the time zone of scheduleData.scheduleDataTimeZone.\",\"$ref\":\"#/$defs/Day\"}},\"required\":[\"type\",\"column\"],\"additionalProperties\":false,\"allOf\":[{\"if\":{\"properties\":{\"type\":{\"const\":\"values\"}}},\"then\":{\"required\":[\"isBlankHidden\"],\"properties\":{\"firstDay\":false,\"lastDay\":false}}},{\"if\":{\"properties\":{\"type\":{\"const\":\"dateRange\"}}},\"then\":{\"properties\":{\"hiddenValues\":false,\"isBlankHidden\":false}}}]},\"ColumnSort\":{\"type\":\"object\",\"properties\":{\"column\":{\"$ref\":\"#/$defs/ColumnFilter/properties/column\"},\"direction\":{\"type\":\"string\",\"enum\":[\"ascending\",\"descending\"]}},\"required\":[\"column\",\"direction\"],\"additionalProperties\":false},\"TaskTableWindow\":{\"type\":\"object\",\"properties\":{\"isScheduleFilteredByChecks\":{\"description\":\"Filter Schedule by Checks, on or off: when true, GRS draws on the Schedule Canvas only the tasks checked in the table.\",\"type\":\"boolean\",\"default\":false},\"checkedTaskUids\":{\"description\":\"The uids of the tasks whose row has a check in the table. When the key is absent, no row has a check.\",\"type\":\"array\",\"minItems\":1,\"items\":{\"$ref\":\"#/$defs/Uid\"}},\"columnFilters\":{\"description\":\"The column filters of the table, one for each filtered column.\",\"type\":\"array\",\"minItems\":1,\"items\":{\"$ref\":\"#/$defs/ColumnFilter\"}},\"columnSort\":{\"description\":\"The column and the direction of the sort. When the key is absent, GRS lists the rows in the default order.\",\"$ref\":\"#/$defs/ColumnSort\"}},\"additionalProperties\":false},\"ResourceTableWindow\":{\"type\":\"object\",\"properties\":{\"isScheduleFilteredByChecks\":{\"description\":\"Filter Schedule by Checks, on or off: when true, GRS draws on the Schedule Canvas only the tasks of checked resources, plus unassigned tasks when isUnassignedChecked is true.\",\"type\":\"boolean\",\"default\":false},\"isUnassignedChecked\":{\"description\":\"Whether the table row that stands for the tasks without an assignee has a check.\",\"type\":\"boolean\",\"default\":false},\"checkedResourceUids\":{\"description\":\"The uids of the resources whose row has a check in the table. When the key is absent, no resource row has a check.\",\"type\":\"array\",\"minItems\":1,\"items\":{\"$ref\":\"#/$defs/Uid\"}},\"columnFilters\":{\"description\":\"The column filters of the table, one for each filtered column.\",\"type\":\"array\",\"minItems\":1,\"items\":{\"$ref\":\"#/$defs/ColumnFilter\"}},\"columnSort\":{\"description\":\"The column and the direction of the sort. When the key is absent, GRS lists the rows in the default order.\",\"$ref\":\"#/$defs/ColumnSort\"}},\"additionalProperties\":false}}}",
 	schemaFileName: "grs-document.schema.json",
-	emptyDocument: "{\"$schema\":\"https://goodrelax.github.io/gr-scheduler/spec/_source/grs-document.schema.json\",\"grsJsonVersion\":\"2.1.0\",\"documentStamp\":{\"scheduleDataUpdatedAt\":\"2026-08-20T00:00:00Z\",\"documentUpdatedAt\":\"2026-08-20T00:00:00Z\",\"lastEditedBy\":{\"type\":\"agent\",\"name\":\"ai-conversion\"}},\"documentSettings\":{\"displayScaleRatio\":1,\"fontSizePreset\":\"medium\",\"isThemeMonochrome\":false,\"themeHue\":\"blue\",\"isTimeOfDayVisible\":false,\"dayWidthPx\":3.75,\"verticalZoom\":{\"ratio\":1,\"automaticallyShownDepth\":4},\"taskGroupPanelWidthPx\":188,\"isTaskGroupPanelWidthFixed\":false,\"taskPlacementDirection\":\"bottomToTop\",\"scheduleCanvasElements\":{\"isPlanBarVisible\":true,\"isActualBarVisible\":true,\"isBaselineOutlineVisible\":false,\"isAssigneeLabelVisible\":false,\"isActualToPlannedDurationLabelVisible\":false,\"isProgressStatusMarkVisible\":true,\"isPlanDatesVisible\":false,\"isDependencyLineVisible\":true,\"isProgressLineVisible\":false,\"isDateGridLinesVisible\":false,\"isTaskGroupGridLinesVisible\":true},\"delayDiagnosisSettings\":{\"parentTaskProgressToleranceWorkingDays\":1}},\"scheduleData\":{\"scheduleDataTimeZone\":{\"utcOffset\":\"+00:00\"},\"sourceFormat\":\"grs\",\"importedTopTaskOutlineLevel\":1,\"mspdiImportCount\":0,\"highestIssuedUid\":0,\"project\":{\"calendarUid\":1,\"weekStartDay\":1},\"calendars\":[{\"uid\":1,\"name\":\"Standard\",\"isBaseCalendar\":true,\"weekDays\":[{\"dayType\":1,\"dayWorking\":false},{\"dayType\":2,\"dayWorking\":true},{\"dayType\":3,\"dayWorking\":true},{\"dayType\":4,\"dayWorking\":true},{\"dayType\":5,\"dayWorking\":true},{\"dayType\":6,\"dayWorking\":true},{\"dayType\":7,\"dayWorking\":false}]}],\"taskGroups\":[{\"id\":\"00000000-0000-4000-8000-000000000001\",\"name\":\"Task Group 1\",\"siblingIndex\":0,\"style\":{\"color\":{\"type\":\"theme\"}}}]}}",
+	emptyDocument: "{\"$schema\":\"https://goodrelax.github.io/gr-scheduler/spec/_source/grs-document.schema.json\",\"grsJsonVersion\":\"2.1.0\",\"documentStamp\":{\"scheduleDataUpdatedAt\":\"2026-08-20T00:00:00Z\",\"documentUpdatedAt\":\"2026-08-20T00:00:00Z\",\"lastEditedBy\":{\"type\":\"agent\",\"name\":\"ai-conversion\"}},\"documentSettings\":{\"displayScaleRatio\":1,\"fontSizePreset\":\"medium\",\"isThemeMonochrome\":false,\"themeHue\":\"blue\",\"isTimeOfDayVisible\":false,\"dayWidthPx\":3.75,\"verticalZoom\":{\"ratio\":1,\"automaticallyShownDepth\":4},\"taskGroupPanelWidthPx\":188,\"isTaskGroupPanelWidthFixed\":false,\"taskPlacementDirection\":\"bottomToTop\",\"scheduleCanvasElements\":{\"isPlanBarVisible\":true,\"isActualBarVisible\":true,\"isBaselineOutlineVisible\":false,\"isAssigneeLabelVisible\":false,\"isActualToPlannedDurationLabelVisible\":false,\"isProgressStatusMarkVisible\":true,\"isPlanDatesVisible\":false,\"isDependencyLineVisible\":true,\"isProgressLineVisible\":false,\"isDateGridLinesVisible\":false,\"isTaskGroupGridLinesVisible\":true},\"delayDiagnosisSettings\":{\"parentTaskProgressToleranceWorkingDays\":1}},\"scheduleData\":{\"scheduleDataTimeZone\":{\"utcOffset\":\"+00:00\"},\"sourceFormat\":\"grs\",\"importedTopTaskOutlineLevel\":1,\"documentMergeCount\":0,\"highestIssuedUid\":0,\"project\":{\"calendarUid\":1,\"weekStartDay\":1},\"calendars\":[{\"uid\":1,\"name\":\"Standard\",\"isBaseCalendar\":true,\"weekDays\":[{\"dayType\":1,\"dayWorking\":false},{\"dayType\":2,\"dayWorking\":true},{\"dayType\":3,\"dayWorking\":true},{\"dayType\":4,\"dayWorking\":true},{\"dayType\":5,\"dayWorking\":true},{\"dayType\":6,\"dayWorking\":true},{\"dayType\":7,\"dayWorking\":false}]}],\"taskGroups\":[{\"id\":\"00000000-0000-4000-8000-000000000001\",\"name\":\"Task Group 1\",\"siblingIndex\":0,\"style\":{\"color\":{\"type\":\"theme\"}}}]}}",
 	agentParts: {
 		"before": "# Before you start (instructions read through a GRS tool)\nA GRS tool handed you the prompt below, so the prompt was not written for you by a person. Read the prompt with these changes:\n- The blanks in [ ] under \"Attachments\" and \"Assumptions\" are for a person to fill. Fill each blank from the files the person gave you and from the words of the person. Before you write the GRS JSON, ask the person about each blank that the files and the words do not answer and that has no default. Keep the default of a blank that names a default, unless the person said otherwise.\n- No schema file is attached. Read the GRS JSON Schema with the readSchema tool instead: first with part 'notes', then with part 'document' and the defs you need (for example Task, TaskGroup, PredecessorLink, Resource and Assignment), or with part 'document' and returnsWholeSchema true.\n- Step 3 of \"Output\" changes: do not put the GRS JSON in your answer. Hand the GRS JSON over as \"Handing over the GRS JSON\" at the end says.\n- When the original has a date or a person's name that you cannot read, or a bar whose dates you cannot place on the time scale, do not fill the date or the name with a guess: ask the person, and write the GRS JSON after the person answers. When the original shows no people, do not ask about people.\n- Write the tables, the lists and the questions for the person in the language the person writes in.",
 		"cli": "# Handing over the GRS JSON (GoodRelax Scheduler Command Line Interface)\nGoodRelax Scheduler Command Line Interface runs a tool on the command line as gr-scheduler-cli <tool> [<grs-json-file>] [--<argument> <value>]...; gr-scheduler-cli <tool> --help shows the arguments of the tool.\n1. Ask the person where to save the GRS JSON file, unless the person already said where. Ask the person before you replace an existing file.\n2. Write the GRS JSON to the file as UTF-8 text.\n3. Check the file: gr-scheduler-cli validateDocument <grs-json-file>\n4. When schemaViolation or documentInvalid has a problemCount above 0, read the faults GoodRelax Scheduler Command Line Interface prints on stderr, correct the file, and check the file again. Repeat until both counts are 0.\n5. Never delete a task, a date or a person only to bring a count to 0; ask the person instead.\n6. The other checks (for example actualDateAfterNow and plannedFinishPassedWithoutActualFinish) describe the schedule itself, not a mistake in the conversion. Tell the person the counts and the task uids of the other checks, and do not change the file for the other checks unless the person asks.\n7. Tell the person the name of the file, and that GRS opens the file with Open or when the person drops the file on the GRS page.",
@@ -47788,11 +48468,6 @@ var grs_json_versions_default = {
 			"value": "2.0.0",
 			"textColumns": [
 				{
-					"place": "/scheduleData/lastMspdiImport/fileName",
-					"maxLength": 255,
-					"isUrl": false
-				},
-				{
 					"place": "/scheduleData/project/name",
 					"maxLength": 255,
 					"isUrl": false
@@ -47911,6 +48586,819 @@ var grs_json_versions_default = {
 		}
 	]
 };
+// tools/grs-json-converter/mspdi-read-omissions.mjs
+const OMITTED_ELEMENTS = [
+	{
+		"entity": "Task",
+		"elementPath": "Work",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "WorkVariance",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "FixedCost",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "FixedCostAccrual",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "Cost",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "OvertimeCost",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "OvertimeWork",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "ActualCost",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "ActualOvertimeCost",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "ActualWork",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "ActualOvertimeWork",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "RegularWork",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "RemainingCost",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "RemainingWork",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "RemainingOvertimeCost",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "RemainingOvertimeWork",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "ACWP",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "CV",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "BCWS",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "BCWP",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "ActualWorkProtected",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "ActualOvertimeWorkProtected",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "TimephasedData",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "Baseline/TimephasedData",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "Baseline/Work",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "Baseline/Cost",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "Baseline/BCWS",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "Baseline/BCWP",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "Baseline/FixedCost",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "Work",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "RegularWork",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "OvertimeWork",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "ActualWork",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "RemainingWork",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "ActualOvertimeWork",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "RemainingOvertimeWork",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "StandardRate",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "Cost",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "OvertimeRate",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "OvertimeCost",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "CostPerUse",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "ActualCost",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "ActualOvertimeCost",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "RemainingCost",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "RemainingOvertimeCost",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "WorkVariance",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "CostVariance",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "SV",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "CV",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "ACWP",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "BCWS",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "BCWP",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "ActualWorkProtected",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "ActualOvertimeWorkProtected",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "Rates",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "TimephasedData",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "Baseline/Work",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "Baseline/Cost",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "Baseline/BCWS",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "Baseline/BCWP",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "ActualCost",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "ActualOvertimeCost",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "ActualOvertimeWork",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "ActualWork",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "ACWP",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "Cost",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "CostVariance",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "CV",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "WorkVariance",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "OvertimeCost",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "OvertimeWork",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "RegularWork",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "RemainingCost",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "RemainingOvertimeCost",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "RemainingOvertimeWork",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "RemainingWork",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "SV",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "VAC",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "Work",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "BCWS",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "BCWP",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "ActualWorkProtected",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "ActualOvertimeWorkProtected",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "BudgetCost",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "BudgetWork",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "TimephasedData",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "Baseline/TimephasedData",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "Baseline/Work",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "Baseline/Cost",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "Baseline/BCWS",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "Baseline/BCWP",
+		"rowScope": "everyRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "Duration",
+		"rowScope": "heldRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "RemainingDuration",
+		"rowScope": "heldRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "PercentWorkComplete",
+		"rowScope": "heldRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "PhysicalPercentComplete",
+		"rowScope": "heldRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "CalendarUID",
+		"rowScope": "heldRow",
+		"formerColumn": "calendarUid"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "IgnoreResourceCalendar",
+		"rowScope": "heldRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "Units",
+		"rowScope": "heldRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "Start",
+		"rowScope": "heldRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "Finish",
+		"rowScope": "heldRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "ActualStart",
+		"rowScope": "heldRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "ActualFinish",
+		"rowScope": "heldRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "Stop",
+		"rowScope": "heldRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "Resume",
+		"rowScope": "heldRow"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "PercentWorkComplete",
+		"rowScope": "heldRow"
+	},
+	{
+		"entity": "Task",
+		"elementPath": "ExtendedAttribute",
+		"rowScope": "costFieldOnly"
+	},
+	{
+		"entity": "Resource",
+		"elementPath": "ExtendedAttribute",
+		"rowScope": "costFieldOnly"
+	},
+	{
+		"entity": "Assignment",
+		"elementPath": "ExtendedAttribute",
+		"rowScope": "costFieldOnly"
+	},
+	{
+		"entity": "Project",
+		"elementPath": "ExtendedAttributes/ExtendedAttribute/ValueList",
+		"rowScope": "costFieldOnly"
+	},
+	{
+		"entity": "Project",
+		"elementPath": "FinishDate",
+		"rowScope": "heldRow"
+	}
+];
+const RETIRED_NOTE_KEYS = [{
+	"entity": "Task",
+	"key": "#StopCountedFrom"
+}];
+// tools/grs-json-converter/mspdi-omissions.mjs
+/** @typedef {Record<string, unknown>} Fields */
+const COST_FIELD_KIND = 0;
+const EMPTY_ELEMENT = "";
+const ROW_LISTS = [
+	[
+		"Task",
+		"tasks",
+		"passthroughTasks"
+	],
+	[
+		"Resource",
+		"resources",
+		"passthroughResources"
+	],
+	[
+		"Assignment",
+		"assignments",
+		"passthroughAssignments"
+	]
+];
+/** @param {string} entity */
+/** @purity pure */
+function omissionsFor(entity) {
+	return Object.freeze(OMITTED_ELEMENTS.filter((rule) => rule.entity === entity).map((rule) => Object.freeze({
+		...rule,
+		path: Object.freeze(rule.elementPath.split("/"))
+	})));
+}
+const omissionsByEntity = Object.freeze({
+	Project: omissionsFor("Project"),
+	Task: omissionsFor("Task"),
+	Resource: omissionsFor("Resource"),
+	Assignment: omissionsFor("Assignment")
+});
+const OMITTED_TASK_COLUMNS = Object.freeze(omissionsByEntity.Task.map((rule) => "formerColumn" in rule ? rule.formerColumn : void 0).filter((column) => typeof column === "string"));
+const retiredTaskKeys = Object.freeze(RETIRED_NOTE_KEYS.filter(({ entity }) => entity === "Task").map(({ key }) => key));
+const projectCostRule = omissionsByEntity.Project.find(({ rowScope }) => rowScope === "costFieldOnly");
+/** @param {keyof typeof omissionsByEntity} entity @param {string} name @param {boolean} isHeldRow */
+/** @purity pure */
+function isWholeMspdiElementOmitted(entity, name, isHeldRow) {
+	return omissionsByEntity[entity].some(({ elementPath, rowScope }) => elementPath === name && (rowScope === "everyRow" || rowScope === "heldRow" && isHeldRow));
+}
+/** @param {string} name */
+/** @purity pure */
+function isWholeTaskPassthroughKeyOmitted(name) {
+	return retiredTaskKeys.includes(name) || isWholeMspdiElementOmitted("Task", name, true);
+}
+/** @param {Fields} fields @param {readonly string[]} candidateKeys */
+/** @purity pure */
+function fieldOmissionOf(fields, candidateKeys) {
+	const omittedKeys = candidateKeys.filter((key) => Object.hasOwn(fields, key));
+	if (omittedKeys.length === 0) return {
+		keptFields: fields,
+		omittedKeys
+	};
+	const keptFields = { ...fields };
+	for (const key of omittedKeys) delete keptFields[key];
+	return {
+		keptFields,
+		omittedKeys
+	};
+}
+/** @param {string} taskFieldPath */
+/** @purity pure */
+function taskOmissionNoteOf(taskFieldPath) {
+	return `DATA LOSS: The converter dropped Task.${taskFieldPath}`;
+}
+/** @param {unknown} value @returns {value is Fields} */
+/** @purity pure */
+function isFields$1(value) {
+	return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+/** @param {unknown} value */
+/** @purity pure */
+function itemsOf(value) {
+	return Array.isArray(value) ? value : [value];
+}
+/** @param {unknown} value */
+/** @purity pure */
+function integerOf(value) {
+	if (typeof value !== "string" || !/^[+-]?\d+$/.test(value.trim())) return void 0;
+	const integer = Number(value);
+	return Number.isSafeInteger(integer) ? integer : void 0;
+}
+/** @param {unknown} value */
+/** @purity pure */
+function isCostDefinition(value) {
+	return isFields$1(value) && integerOf(itemsOf(value.CFType)[0]) === COST_FIELD_KIND;
+}
+/** @param {unknown} value @param {readonly string[]} path @returns {unknown[]} */
+/** @purity pure */
+function valuesAt(value, path) {
+	const [name, ...rest] = path;
+	if (name === void 0) return itemsOf(value);
+	return itemsOf(value).flatMap((item) => isFields$1(item) ? valuesAt(item[name], rest) : []);
+}
+/** @param {unknown} value @param {readonly string[]} path @param {(value: unknown, parent: Fields) => unknown} keptValueOf @returns {unknown} */
+/** @purity pure */
+function withElementOmitted(value, path, keptValueOf) {
+	if (Array.isArray(value)) {
+		const kept = value.map((item) => withElementOmitted(item, path, keptValueOf) ?? EMPTY_ELEMENT);
+		return kept.every((item, index) => item === value[index]) ? value : kept;
+	}
+	const [name, ...descendants] = path;
+	if (name === void 0 || !isFields$1(value) || !Object.hasOwn(value, name)) return value;
+	const child = value[name];
+	const kept = descendants.length === 0 ? keptValueOf(child, value) : withElementOmitted(child, descendants, keptValueOf) ?? EMPTY_ELEMENT;
+	if (kept === child) return value;
+	const remaining = { ...value };
+	if (kept === void 0) delete remaining[name];
+	else remaining[name] = kept;
+	return Object.keys(remaining).length === 0 ? void 0 : remaining;
+}
+/**
+* @param {unknown} passthrough
+* @param {keyof typeof omissionsByEntity} entity
+* @param {boolean} isHeldRow
+* @param {ReadonlySet<unknown>} costFieldIds
+*/
+/** @purity pure */
+function passthroughWithOmissions(passthrough, entity, isHeldRow, costFieldIds) {
+	let kept = passthrough;
+	for (const { path, rowScope } of omissionsByEntity[entity]) {
+		if (rowScope === "everyRow" || rowScope === "heldRow" && isHeldRow) kept = withElementOmitted(kept, path, () => void 0);
+		if (rowScope === "costFieldOnly") kept = withElementOmitted(
+			kept,
+			path,
+			/** @purity pure */
+			(value, parent) => {
+				if (entity === "Project") return isCostDefinition(parent) ? void 0 : value;
+				const entries = itemsOf(value);
+				const retained = entries.filter((entry) => !isFields$1(entry) || !costFieldIds.has(itemsOf(entry.FieldID)[0]));
+				if (retained.length === entries.length) return value;
+				return retained.length === 0 ? void 0 : retained;
+			}
+		);
+	}
+	return kept;
+}
+/** @param {Fields} row @param {unknown} passthrough */
+/** @purity pure */
+function rowWithPassthrough(row, passthrough) {
+	const grs = isFields$1(row.grs) ? row.grs : {};
+	if (passthrough === grs.passthrough) return row;
+	const keptGrs = { ...grs };
+	if (passthrough === void 0) delete keptGrs.passthrough;
+	else keptGrs.passthrough = passthrough;
+	const kept = { ...row };
+	if (Object.keys(keptGrs).length === 0) delete kept.grs;
+	else kept.grs = keptGrs;
+	return kept;
+}
+/** @param {unknown} passthrough */
+/** @purity pure */
+function passthroughWithNamespaceNote(passthrough) {
+	if (!isFields$1(passthrough) || !Object.hasOwn(passthrough, "xmlns")) return passthrough;
+	const { xmlns, ...kept } = passthrough;
+	return Object.hasOwn(kept, "#xmlns") ? kept : {
+		...kept,
+		"#xmlns": xmlns
+	};
+}
+/** @param {Fields} schedule */
+/** @purity pure */
+function heldAssignmentsOf(schedule) {
+	const taskUids = new Set(itemsOf(schedule.tasks).filter(isFields$1).map(({ uid }) => uid));
+	const resourceUids = new Set(itemsOf(schedule.resources).filter(isFields$1).map(({ uid }) => uid));
+	return new Set(itemsOf(schedule.assignments).filter(isFields$1).filter(({ taskUid, resourceUid }) => taskUid !== void 0 && taskUids.has(taskUid) && resourceUid !== void 0 && resourceUids.has(resourceUid)));
+}
+/** @param {string} entity @param {number} count */
+/** @purity pure */
+function passthroughOmissionNoteOf(entity, count) {
+	return `DATA LOSS: The converter dropped ${entity} MSPDI passthrough values (${count} ${count === 1 ? "row" : "rows"})`;
+}
+/** @param {Fields} schedule */
+/** @purity pure */
+function scheduleWithMspdiOmissions(schedule) {
+	const kept = { ...schedule };
+	const notes = [];
+	const retiredTaskNoteOmissions = [];
+	if (isFields$1(schedule.project)) {
+		const project = schedule.project;
+		const passthrough = isFields$1(project.grs) ? project.grs.passthrough : void 0;
+		const omitted = passthroughWithOmissions(passthrough, "Project", true, /* @__PURE__ */ new Set());
+		kept.project = rowWithPassthrough(project, passthroughWithNamespaceNote(omitted));
+		if (omitted !== passthrough) notes.push(passthroughOmissionNoteOf("Project", 1));
+	}
+	const projectGrs = isFields$1(schedule.project) ? schedule.project.grs : void 0;
+	const projectPassthrough = isFields$1(projectGrs) ? projectGrs.passthrough : void 0;
+	const costFieldIds = new Set(projectCostRule === void 0 ? [] : valuesAt(projectPassthrough, projectCostRule.path.slice(0, -1)).filter(isFields$1).filter(isCostDefinition).map((definition) => itemsOf(definition.FieldID)[0]).filter((id) => typeof id === "string" && id.trim().length > 0));
+	const heldAssignments = heldAssignmentsOf(schedule);
+	for (const [entity, heldListKey, carriedListKey] of ROW_LISTS) {
+		let count = 0;
+		for (const listKey of [heldListKey, carriedListKey]) {
+			const rows = schedule[listKey];
+			if (!Array.isArray(rows)) continue;
+			const isCarriedList = listKey === carriedListKey;
+			const retainedRows = [];
+			for (const row of rows) {
+				if (!isFields$1(row)) {
+					retainedRows.push(row);
+					continue;
+				}
+				const passthrough = isCarriedList ? row.mspdiElement : isFields$1(row.grs) ? row.grs.passthrough : void 0;
+				const retained = passthroughWithOmissions(passthrough, entity, !isCarriedList && (entity !== "Assignment" || heldAssignments.has(row)), costFieldIds);
+				if (isCarriedList && retained === void 0) {
+					retainedRows.push(row);
+					continue;
+				}
+				if (retained !== passthrough) count += 1;
+				if (isCarriedList) {
+					retainedRows.push(retained === passthrough ? row : {
+						...row,
+						mspdiElement: retained
+					});
+					continue;
+				}
+				let keptPassthrough = retained;
+				if (entity === "Task" && isFields$1(retained)) {
+					const { keptFields, omittedKeys } = fieldOmissionOf(retained, retiredTaskKeys);
+					if (omittedKeys.length > 0) {
+						for (const key of omittedKeys) retiredTaskNoteOmissions.push({
+							key,
+							taskUid: row.uid
+						});
+						keptPassthrough = Object.keys(keptFields).length === 0 ? void 0 : keptFields;
+					}
+				}
+				retainedRows.push(rowWithPassthrough(row, keptPassthrough));
+			}
+			kept[listKey] = retainedRows;
+		}
+		if (count > 0) notes.push(passthroughOmissionNoteOf(entity, count));
+	}
+	return {
+		schedule: kept,
+		notes,
+		retiredTaskNoteOmissions
+	};
+}
+// tools/grs-json-converter/schedule-import-omission.mjs
+const LAST_MSPDI_IMPORT_KEY = "lastMspdiImport";
+const LAST_MSPDI_IMPORT_NOTE = `DATA LOSS: The converter dropped ScheduleData.${LAST_MSPDI_IMPORT_KEY}`;
+/** @param {unknown} scheduleFields @purity pure */
+function scheduleImportOmissionOf(scheduleFields) {
+	if (scheduleFields === null || typeof scheduleFields !== "object" || Array.isArray(scheduleFields) || !Object.hasOwn(scheduleFields, LAST_MSPDI_IMPORT_KEY)) return {
+		scheduleFields,
+		notes: []
+	};
+	return {
+		scheduleFields: Object.fromEntries(Object.entries(scheduleFields).filter(([key]) => key !== LAST_MSPDI_IMPORT_KEY)),
+		notes: [LAST_MSPDI_IMPORT_NOTE]
+	};
+}
 // tools/grs-json-converter/alpha-to-beta.mjs
 /** The only alpha shape this converter reads (both alpha releases share it). */
 const ALPHA_SCHEMA_VERSION = "2026-10-19T00:35:37Z";
@@ -47988,6 +49476,7 @@ function uidName(uid) {
 *   into grs-json-versions.json, and the test reads the same file. Step JCS-2 (early-beta-to-semver.mjs) then
 *   writes GRS JSON 1.0.0 from the result, and step JCS-3 (semver-1-to-2.mjs) GRS JSON 2.0.0.
 * @returns {Converted | Refused}
+* @purity pure
 */
 function convertAlphaToBeta(alpha, betaSchemaVersionUtc) {
 	if (typeof betaSchemaVersionUtc !== "string" || !UTC_INSTANT.test(betaSchemaVersionUtc)) throw new TypeError("convertAlphaToBeta needs the beta schemaVersionUtc (YYYY-MM-DDTHH:MM:SSZ) as its second argument");
@@ -48453,8 +49942,10 @@ function mspdiValueOf(element) {
 /**
 * Adds alpha CarryElements to an MspdiValue object, grouped by name (R9).
 * @param {Obj} out @param {Obj[]} elements @param {Notes} [notes] @param {string} [where]
+* @param {(name: string) => boolean} [isOmitted]
 */
-function addElements(out, elements, notes, where) {
+/** @purity non-pure */
+function addElements(out, elements, notes, where, isOmitted) {
 	/** @type {Map<string, Obj[]>} */
 	const byName = /* @__PURE__ */ new Map();
 	const ordered = [...elements].sort((a, b) => (a.ordinal ?? 0) - (b.ordinal ?? 0));
@@ -48465,7 +49956,7 @@ function addElements(out, elements, notes, where) {
 	}
 	for (const [name, values] of byName) {
 		const many = REPEATABLE.has(name) || values.length > 1;
-		if (Object.hasOwn(out, name)) joinValues(out, name, values, notes, where);
+		if (Object.hasOwn(out, name)) joinValues(out, name, values, isOmitted?.(name) ? void 0 : notes, where);
 		else out[name] = many ? values : values[0];
 	}
 }
@@ -48487,14 +49978,16 @@ function joinValues(out, name, values, notes, where) {
 * @param {Notes} notes @param {string} where
 * @param {Obj} [extra] MSPDI values the converter adds (out-of-range references)
 * @param {string[]} [lifted] carry keys that the beta entity holds as its own keys
+* @param {(name: string) => boolean} [isOmitted]
 * @returns {Obj | undefined}
 */
-function passthroughOf(alpha, notes, where, extra, lifted = []) {
+/** @purity non-pure */
+function passthroughOf(alpha, notes, where, extra, lifted = [], isOmitted) {
 	/** @type {Obj} */
 	const out = {};
 	for (const [key, value] of Object.entries(isObject(alpha.carry) ? alpha.carry : {})) if (!lifted.includes(key)) out[key] = String(value);
 	for (const [key, value] of Object.entries(extra ?? {})) out[key] = value;
-	addElements(out, arrayOf$1(alpha.carryElements), notes, where);
+	addElements(out, arrayOf$1(alpha.carryElements), notes, where, isOmitted);
 	return Object.keys(out).length > 0 ? out : void 0;
 }
 /** @param {Obj | undefined} passthrough @returns {Obj | undefined} */
@@ -48549,13 +50042,35 @@ function passthroughList(written, carried, precedingKey) {
 	}
 	return list;
 }
-/** @param {unknown} alpha @param {string} betaSchemaVersionUtc @param {Notes} notes @returns {Obj} */
+/** @param {Obj} task @param {Notes} notes */
+/** @purity non-pure */
+function recordAndDropFormerTaskColumns$1(task, notes) {
+	const columns = fieldOmissionOf(task, OMITTED_TASK_COLUMNS);
+	for (const column of columns.omittedKeys) if (task[column] !== null && task[column] !== void 0) notes.add(taskOmissionNoteOf(column), uidName(task.uid));
+	return columns.keptFields;
+}
+/** @param {unknown} alpha @param {string} betaSchemaVersionUtc @param {Notes} notes @returns {Obj} @purity non-pure */
 function convertDocument(alpha, betaSchemaVersionUtc, notes) {
 	const checked = checkedAlphaDocument(alpha);
+	const importOmissionNote = scheduleImportOmissionOf(checked.schedule).notes[0] ?? scheduleImportOmissionOf(checked.scheduleData).notes[0];
+	if (importOmissionNote !== void 0) notes.add(importOmissionNote);
 	const sessionIdOf = importSessionIdDeriver(checked);
-	const read = withAlphaFaultsMended(withUidsInRange(checked, notes), notes);
+	const tasks = checked.schedule.tasks.map(
+		/** @purity non-pure */
+		(task) => isObject(task) ? recordAndDropFormerTaskColumns$1(task, notes) : task
+	);
+	const read = withAlphaFaultsMended(withUidsInRange({
+		...checked,
+		schedule: {
+			...checked.schedule,
+			tasks
+		}
+	}, notes), notes);
 	const groups = convertTaskGroups(read.schedule, read.documentSettings, notes);
-	const scheduleData = convertScheduleData(read.schedule, groups, sessionIdOf, notes);
+	const omissions = scheduleWithMspdiOmissions(convertScheduleData(read.schedule, groups, sessionIdOf, notes));
+	for (const { key, taskUid } of omissions.retiredTaskNoteOmissions) notes.add(taskOmissionNoteOf(`grs.passthrough.${key}`), uidName(taskUid));
+	for (const note of omissions.notes) notes.add(note);
+	const scheduleData = omissions.schedule;
 	const beta = {};
 	beta.$schema = SCHEMA_ADDRESS;
 	beta.schemaVersionUtc = betaSchemaVersionUtc;
@@ -48630,23 +50145,19 @@ function withAlphaFaultsMended(alpha, notes) {
 	if (issuer.isRaised()) copy.schedule.project.uidHighWaterMark = issuer.last();
 	return copy;
 }
-/**
-* IV-15: no task import origin may be last included in an MSPDI import later than the import count. The alpha
-* GRS opened such counts. An origin later than the count is set to the count; origins with no import counted
-* (count 0 or none) raise the count to 1, the first import, since an origin is made only by an import.
-* @param {Obj} schedule @param {Notes} notes
-*/
+/** @param {Obj} schedule @param {Notes} notes */
+/** @purity non-pure */
 function mendImportCounts(schedule, notes) {
 	const origins = arrayOf$1(schedule.taskOrigins).filter(isObject);
 	if (origins.length === 0) return;
 	const project = schedule.project;
 	if (!isInteger(project.importSequence) || project.importSequence < 1) {
-		notes.add(`The document held task import origins but an MSPDI import count of ${JSON.stringify(project.importSequence ?? null)}; the count is written as 1, the first import`);
+		notes.add(`The document held task import origins but a document merge count of ${JSON.stringify(project.importSequence ?? null)}; the count is written as 1, the first import`);
 		project.importSequence = 1;
 	}
 	for (const origin of origins) {
 		if (!isInteger(origin.lastSeenImportSequence) || origin.lastSeenImportSequence <= project.importSequence) continue;
-		notes.add(`A task import origin was last included in an import later than the MSPDI import count (${project.importSequence}); the import origin is written as included in the latest import`, origin.taskUid);
+		notes.add(`A task import origin was last included in an import later than the document merge count (${project.importSequence}); the import origin is written as included in the latest import`, origin.taskUid);
 		origin.lastSeenImportSequence = project.importSequence;
 	}
 }
@@ -48787,9 +50298,9 @@ function mendRepeatedKeys(schedule, issuer, notes) {
 * IV-7 and IV-2 on calendars. The alpha GRS counted days by the project calendar, else the base calendar of the
 * lowest ordinal, else a built-in Monday-to-Friday calendar (working-calendar.ts, FR-054). A document without a
 * calendar gets that built-in calendar; a project calendar uid that names no calendar is pointed at the
-* calendar the alpha GRS used. A task, resource or base calendar uid that names no calendar is dropped (the
-* alpha GRS found nothing there).
+* calendar the alpha GRS used. A resource or base calendar uid that names no calendar is dropped.
 * @param {Obj} schedule @param {ReturnType<typeof uidIssuer>} issuer @param {Notes} notes
+* @purity non-pure
 */
 function mendCalendars(schedule, issuer, notes) {
 	const calendars = schedule.calendars;
@@ -48836,10 +50347,10 @@ function mendCalendars(schedule, issuer, notes) {
 		project.calendarUid = uid;
 	}
 	const uids = held();
-	for (const [rows, what] of [[schedule.tasks, "task"], [schedule.resources, "resource"]]) for (const row of arrayOf$1(rows)) {
-		if (!isObject(row) || !isUid(row.calendarUid) || uids.has(row.calendarUid)) continue;
-		notes.add(`A ${what} named a calendar the document does not hold; the reference was dropped`, `${row.uid} -> ${row.calendarUid}`);
-		row.calendarUid = null;
+	for (const resource of arrayOf$1(schedule.resources)) {
+		if (!isObject(resource) || !isUid(resource.calendarUid) || uids.has(resource.calendarUid)) continue;
+		notes.add("A resource named a calendar the document does not hold; the reference was dropped", `${resource.uid} -> ${resource.calendarUid}`);
+		resource.calendarUid = null;
 	}
 	for (const row of calendars) {
 		if (!isObject(row) || !isUid(row.baseCalendarUid) || uids.has(row.baseCalendarUid)) continue;
@@ -49067,17 +50578,14 @@ function rewriteTaskReferences(alpha, map) {
 	const views = isObject(alpha.documentSettings.tableViews) ? alpha.documentSettings.tableViews : {};
 	for (const view of [views.searchPanel, views.delayDiagnosticsReport]) if (isObject(view) && Array.isArray(view.shownTaskUids)) view.shownTaskUids = view.shownTaskUids.map((uid) => map.get(uid) ?? uid);
 }
-/** -1 in a calendar reference is the MSPDI "none" and is never rewritten. @param {Obj} alpha @param {Map<unknown, number>} map */
+/** @param {Obj} alpha @param {Map<unknown, number>} map @purity non-pure */
 function rewriteCalendarReferences(alpha, map) {
 	map.delete(-1);
 	if (map.size === 0) return;
 	const schedule = alpha.schedule;
 	remapKey(schedule.project, "calendarUid", map);
-	for (const [list, key] of [
-		[schedule.tasks, "calendarUid"],
-		[schedule.resources, "calendarUid"],
-		[schedule.calendars, "baseCalendarUid"]
-	]) for (const row of arrayOf$1(list)) remapKey(row, key, map);
+	for (const resource of arrayOf$1(schedule.resources)) remapKey(resource, "calendarUid", map);
+	for (const calendar of arrayOf$1(schedule.calendars)) remapKey(calendar, "baseCalendarUid", map);
 }
 /** @param {unknown} name @param {Notes} notes @returns {Obj} */
 function editorOf(name, notes) {
@@ -49233,6 +50741,7 @@ function convertTaskGroup(group, id, parentId, siblingIndex, handed, taskNames, 
 * @param {Obj} schedule @param {Groups} groups @param {(sourceProjectId: unknown) => string} sessionIdOf
 * @param {Notes} notes @returns {Obj}
 */
+/** @purity non-pure */
 function convertScheduleData(schedule, groups, sessionIdOf, notes) {
 	const project = schedule.project;
 	/** @type {Obj} */
@@ -49297,7 +50806,7 @@ function convertScheduleData(schedule, groups, sessionIdOf, notes) {
 		const assignment = { uid: row.uid };
 		put(assignment, "taskUid", row.taskUid);
 		put(assignment, "resourceUid", row.resourceUid);
-		put(assignment, "grs", grsOf(passthroughOf(row, notes, `assignment ${row.uid}`)));
+		put(assignment, "grs", grsOf(passthroughOf(row, notes, `assignment ${row.uid}`, void 0, [], (name) => isWholeMspdiElementOmitted("Assignment", name, false))));
 		assignments.push(assignment);
 		writtenAssignments.push({ uid: row.uid });
 	} else {
@@ -49322,6 +50831,7 @@ function convertScheduleData(schedule, groups, sessionIdOf, notes) {
 	return out;
 }
 /** @param {Obj} project @param {Obj[]} elements @param {Notes} notes */
+/** @purity non-pure */
 function convertProject(project, elements, notes) {
 	/** @type {Obj} */
 	const out = {};
@@ -49359,7 +50869,7 @@ function convertProject(project, elements, notes) {
 	put(out, "grs", grsOf(passthroughOf({
 		carry: project.carry,
 		carryElements: elements
-	}, notes, "project", extra)));
+	}, notes, "project", extra, [], (name) => isWholeMspdiElementOmitted("Project", name, true))));
 	return out;
 }
 /** @param {Obj} day a week day without a day type @param {string} where @param {Notes} notes @returns {Obj} @purity non-pure */
@@ -49447,6 +50957,7 @@ function convertException(row, calendarUid, notes) {
 	return out;
 }
 /** @param {Obj} row @param {Notes} notes */
+/** @purity non-pure */
 function convertResource(row, notes) {
 	/** @type {Obj} */
 	const out = { uid: row.uid };
@@ -49463,7 +50974,7 @@ function convertResource(row, notes) {
 		if (isUid(row.calendarUid)) out.calendarUid = row.calendarUid;
 		else notes.add("A resource calendar uid outside 1..2147483647 (MSPDI -1 = none) was dropped", row.uid);
 	}
-	put(out, "grs", grsOf(passthroughOf(row, notes, `resource ${row.uid}`, extra)));
+	put(out, "grs", grsOf(passthroughOf(row, notes, `resource ${row.uid}`, extra, [], (name) => isWholeMspdiElementOmitted("Resource", name, true))));
 	return out;
 }
 /** MSPDI lag formats the beta schema lists. */
@@ -49726,9 +51237,7 @@ function actualDatesOf(task, where, notes, finishTime) {
 		actualFinish: finished.end
 	};
 }
-/**
-* @param {Obj} task @param {TaskJoin} joined @param {Notes} notes
-*/
+/** @param {Obj} task @param {TaskJoin} joined @param {Notes} notes @purity non-pure */
 function convertTask(task, joined, notes) {
 	const where = `task ${task.uid}`;
 	if (joined.groupId === void 0) throw new Refusal("invalidAlphaDocument", `Task ${uidName(task.uid)} is in no task group; the GRS JSON 2.0.0 shape needs one for every task.`);
@@ -49751,10 +51260,6 @@ function convertTask(task, joined, notes) {
 	if (isInteger(task.percentComplete) && task.percentComplete >= 0) out.percentComplete = task.percentComplete;
 	put(out, "actualStart", actual.actualStart);
 	put(out, "actualFinish", actual.actualFinish);
-	if (task.calendarUid !== null && task.calendarUid !== void 0) {
-		if (isUid(task.calendarUid)) out.calendarUid = task.calendarUid;
-		else notes.add("A task calendar uid outside 1..2147483647 (MSPDI -1 = the project calendar) was dropped", task.uid);
-	}
 	put(out, "deadline", taskDateTime(task.deadline, `The deadline of ${where}`, notes, "dateDay", finishTime));
 	put(out, "hyperlink", hyperlink);
 	put(out, "hyperlinkAddress", hyperlinkAddress);
@@ -49777,7 +51282,7 @@ function convertTask(task, joined, notes) {
 		if ("mspdi" in converted) carriedLinks.push(converted.mspdi);
 		else links.push(converted.link);
 	}
-	const passthrough = passthroughOf(task, notes, where, void 0, isRunning ? ["Hyperlink", "HyperlinkAddress"] : [hyperlink === void 0 ? "" : "Hyperlink", hyperlinkAddress === void 0 ? "" : "HyperlinkAddress"]) ?? {};
+	const passthrough = passthroughOf(task, notes, where, void 0, isRunning ? ["Hyperlink", "HyperlinkAddress"] : [hyperlink === void 0 ? "" : "Hyperlink", hyperlinkAddress === void 0 ? "" : "HyperlinkAddress"], isWholeTaskPassthroughKeyOmitted) ?? {};
 	if (carriedLinks.length > 0) joinValues(passthrough, "PredecessorLink", carriedLinks, notes, where);
 	put(grs, "passthrough", passthrough);
 	out.grs = grs;
@@ -49887,7 +51392,7 @@ function convertOrigin(origin, taskUid, sessionIdOf, notes) {
 	let lastSeen = origin.lastSeenImportSequence;
 	if (!isInteger(lastSeen) || lastSeen < 1) {
 		lastSeen = 1;
-		notes.add("A task import origin with a last seen import below 1 is written with 1, the lowest value GRS JSON 2.0.0 holds; with an MSPDI import count of 2 or more the origin still reads as left out of the latest import", taskUid);
+		notes.add("A task import origin with a last seen import below 1 is written with 1, the lowest value GRS JSON 2.0.0 holds; with a document merge count of 2 or more the origin still reads as left out of the latest import", taskUid);
 	}
 	out.mspdiImportCountWhenLastIncluded = lastSeen;
 	return out;
@@ -50462,6 +51967,7 @@ const DROPPED_KEY = "buildVersionUtc";
 * @param {string} earlyBetaSchemaVersionUtc the value that recognizes an early beta file (the JCV-2 value)
 * @param {string} grsJsonVersion the grsJsonVersion to write (the JCV-3 value)
 * @returns {EarlyBetaConverted | EarlyBetaRefused}
+* @purity pure
 */
 function convertEarlyBetaToSemver(earlyBeta, earlyBetaSchemaVersionUtc, grsJsonVersion) {
 	if (typeof earlyBetaSchemaVersionUtc !== "string" || earlyBetaSchemaVersionUtc === "") throw new TypeError("convertEarlyBetaToSemver needs the early beta schemaVersionUtc as its second argument");
@@ -50471,17 +51977,18 @@ function convertEarlyBetaToSemver(earlyBeta, earlyBetaSchemaVersionUtc, grsJsonV
 		ok: false,
 		message: `The file is not an early beta GRS JSON file: schemaVersionUtc is not ${earlyBetaSchemaVersionUtc}.`
 	};
+	const scheduleOmission = scheduleImportOmissionOf(root["scheduleData"]);
 	/** @type {Record<string, unknown>} */
 	const doc = {};
 	for (const [key, value] of Object.entries(root)) {
 		if (key === DROPPED_KEY) continue;
 		if (key === EARLY_BETA_KEY) doc[SEMVER_KEY$1] = grsJsonVersion;
-		else doc[key] = value;
+		else doc[key] = key === "scheduleData" ? scheduleOmission.scheduleFields : value;
 	}
 	return {
 		ok: true,
 		doc,
-		notes: []
+		notes: scheduleOmission.notes
 	};
 }
 // tools/grs-json-converter/semver-1-to-2.mjs
@@ -51170,6 +52677,21 @@ function withNewProgressKeys(task, calendar, noted) {
 	}).filter(([, value]) => has(value));
 	return Object.fromEntries(Object.entries(task).flatMap(([key, value]) => key === place ? progress : OLD_PROGRESS_KEYS.includes(key) ? [] : [[key, value]]));
 }
+/** @param {Map<string, string[]>} uidsByNote @param {string} taskFieldPath @param {string} uid @purity non-pure */
+function addTaskOmissionUid(uidsByNote, taskFieldPath, uid) {
+	const note = taskOmissionNoteOf(taskFieldPath);
+	const uids = uidsByNote.get(note) ?? [];
+	uids.push(uid);
+	uidsByNote.set(note, uids);
+}
+/** @param {Record<string, unknown>} task @param {Map<string, string[]>} uidsByNote */
+/** @purity non-pure */
+function recordAndDropFormerTaskColumns(task, uidsByNote) {
+	const columns = fieldOmissionOf(task, OMITTED_TASK_COLUMNS);
+	const uid = Number.isInteger(task["uid"]) ? String(task["uid"]) : "without an integer uid";
+	for (const column of columns.omittedKeys) addTaskOmissionUid(uidsByNote, column, uid);
+	return columns.keptFields;
+}
 /**
 * One task: the times of JCR-42 first, because the slopes and the progress are counted from the dates that are written.
 * @param {Record<string, unknown>} task
@@ -51181,7 +52703,7 @@ function convertedTask(task, calendar, noted) {
 	const timed = withFinishTimes(task, calendar);
 	const converted = withNewProgressKeys(withSlopesInMinutes(timed, calendar, noted), calendar, noted);
 	if (Object.keys(timed).some((key) => timed[key] !== task[key] && converted[NEW_PROGRESS_KEY_OF[key] ?? key] === timed[key])) noted.finishTimeWritten.push(String(task["uid"]));
-	return converted;
+	return changedAt(converted, ["grs", "importOrigin"], (origin) => withFieldRenamed(origin, "mspdiImportCountWhenLastIncluded", "documentMergeCountWhenLastIncluded"));
 }
 /**
 * @param {Record<string, unknown>} row
@@ -51227,6 +52749,13 @@ function changedAt(value, path, change) {
 	if (step === void 0) return change(value);
 	if (!isFields(value) || !Object.hasOwn(value, step)) return value;
 	return mapped(value, (key, held) => [key, key === step ? changedAt(held, rest, change) : held]);
+}
+/** @param {unknown} fields @param {string} oldKey @param {string} newKey */
+/** @purity pure */
+function withFieldRenamed(fields, oldKey, newKey) {
+	if (!isFields(fields) || !Object.hasOwn(fields, oldKey)) return fields;
+	if (Object.hasOwn(fields, newKey)) return Object.fromEntries(Object.entries(fields).filter(([key]) => key !== oldKey));
+	return mapped(fields, (key, value) => [key === oldKey ? newKey : key, value]);
 }
 const GRAPHEMES = new Intl.Segmenter([], { granularity: "grapheme" });
 /**
@@ -51310,7 +52839,10 @@ function convertSemver1ToSemver2(document, grsJsonVersion, textColumns = []) {
 	/** @type {ProjectCalendar | undefined} */
 	let read;
 	const calendar = () => read ??= projectCalendarOf(document["scheduleData"]);
-	const baselinesConverted = changedAt(changedAt(withPercentNamesRenamed(document), ["scheduleData", "tasks"], (tasks) => Array.isArray(tasks) ? tasks.map((task) => isFields(task) ? convertedTask(task, calendar(), noted) : task) : tasks), ["scheduleData", "baselineTasks"], (rows) => Array.isArray(rows) ? rows.map((row) => isFields(row) ? convertedBaselineTask(row, calendar(), noted) : row) : rows);
+	/** @type {Map<string, string[]>} */
+	const omissionUidsByNote = /* @__PURE__ */ new Map();
+	const scheduleOmission = scheduleImportOmissionOf(document["scheduleData"]);
+	const baselinesConverted = changedAt(changedAt(withPercentNamesRenamed(changedAt(document, ["scheduleData"], () => withFieldRenamed(scheduleOmission.scheduleFields, "mspdiImportCount", "documentMergeCount"))), ["scheduleData", "tasks"], (tasks) => Array.isArray(tasks) ? tasks.map((task) => isFields(task) ? convertedTask(recordAndDropFormerTaskColumns(task, omissionUidsByNote), calendar(), noted) : task) : tasks), ["scheduleData", "baselineTasks"], (rows) => Array.isArray(rows) ? rows.map((row) => isFields(row) ? convertedBaselineTask(row, calendar(), noted) : row) : rows);
 	/** @type {string[]} */
 	const statusDateNotes = [];
 	const framesNamed = changedAt(changedAt(
@@ -51333,9 +52865,20 @@ function convertSemver1ToSemver2(document, grsJsonVersion, textColumns = []) {
 	], (held) => Array.isArray(held) ? held.map(convertedDefinition) : convertedDefinition(held));
 	/** @type {string[]} */
 	const textNotes = [];
-	const doc = changedAt(textColumns.reduce((held, column) => withTextsWithin(held, column.place.split("/").slice(1), "", column, textNotes), framesNamed), [VERSION_KEY], () => grsJsonVersion);
+	const converted = changedAt(textColumns.reduce((held, column) => withTextsWithin(held, column.place.split("/").slice(1), "", column, textNotes), framesNamed), [VERSION_KEY], () => grsJsonVersion);
+	const schedule = converted["scheduleData"];
+	const omissions = isFields(schedule) ? scheduleWithMspdiOmissions(schedule) : void 0;
+	for (const { key, taskUid } of omissions?.retiredTaskNoteOmissions ?? []) {
+		const uid = Number.isInteger(taskUid) ? String(taskUid) : "without an integer uid";
+		addTaskOmissionUid(omissionUidsByNote, `grs.passthrough.${key}`, uid);
+	}
+	const doc = omissions === void 0 ? converted : {
+		...converted,
+		scheduleData: omissions.schedule
+	};
 	const progressNotes = Object.keys(PROGRESS_NOTES).flatMap((kind) => noteOf(PROGRESS_NOTES[kind], noted[kind]));
 	const finishTimeNotes = noteOf(FINISH_TIME_NOTE, [...new Set(noted.finishTimeWritten)]);
+	const taskOmissionNotes = [...omissionUidsByNote].flatMap(([note, uids]) => noteOf(note, uids));
 	return {
 		ok: true,
 		doc,
@@ -51344,7 +52887,10 @@ function convertSemver1ToSemver2(document, grsJsonVersion, textColumns = []) {
 			...textNotes,
 			...progressNotes,
 			...finishTimeNotes,
-			...statusDateNotes
+			...statusDateNotes,
+			...taskOmissionNotes,
+			...omissions?.notes ?? [],
+			...scheduleOmission.notes
 		]
 	};
 }
@@ -51991,7 +53537,7 @@ function refusalAnswerOf({ cause, message, details = {} }, member) {
 const TOOL_NAME = "gr-scheduler-cli";
 const TOOL_TITLE = "GoodRelax Scheduler Command Line Interface";
 // tools/gr-scheduler-cli/tool-version.ts
-const TOOL_VERSION_LINE = `2026.1231.144339 (built 2026-12-31T14:43:39Z)`;
+const TOOL_VERSION_LINE = `2026.1231.191205 (built 2026-12-31T19:12:05Z)`;
 // tools/gr-scheduler-cli/gr-scheduler-cli-core.ts
 const READ_HOW_TO_CONVERT_SCHEDULE_TO_GRS_JSON = "readHowToConvertScheduleToGrsJson";
 const HEADLESS_TOOLS = [
