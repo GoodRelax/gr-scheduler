@@ -192,7 +192,7 @@
 | `IMPS-2269` | GRS CLI は、`RS-120` で断られたファイルを `schemaViolation` で断る | `documentInvalid` で断る。`documentFaults` の `reason` も `documentInvalid` |
 | `IMPS-2177` | `validateDocument` は、`RS-120` のファイルの矛盾を `schemaViolation` に数え、残りの点検を走らせない | `documentInvalid` に数え、残りの点検を走らせる |
 | 表 T-400 の `AV-3` | `importDocument` は、`schemaViolation` と状態の矛盾の `documentInvalid` で断るとき、誤りの所を `message` の中にだけ書く（`agent-api-answers.ts` の `withVersionValues`）。`reopenFile` は、誤りの所をどこにも書かない（`document-file-flow.ts` の `refusalOfDecoding`） | 2 つとも `documentFaults` を返す |
-| 表 T-400 の `AV-3`・`AV-22` | 断りの文の 15 か所と、変換の注の 1 か所が、仕様の行 ID・表の番号・裁定の番号を含む（10 節の案 8 の一覧） | 番号を含まない |
+| 表 T-400 の `AV-3`・`AV-22` | 断りの文の 14 か所と、変換の注の 1 か所が、仕様の行 ID・表の番号・裁定の番号を含む（10 節の案 8 の一覧） | 番号を含まない |
 | `IMPS-2269` | 稼働する曜日の無い計画への `readDelayDiagnosis`・`readTableRows`（遅延診断の表）・`applyFixProposals` は、標準エラーに `error -32603: table T-214: …` だけを出す | `documentInvalid` の JSON を標準出力に返す |
 | `IMPS-2263` | 引数の誤りは、使い方の文だけを出す | `malformedRequest`（`relay`）の JSON も返す。終了コードは 2 のまま |
 | `IMPS-2255` | 出力先のフォルダが無いと断る | フォルダを作って書く |
@@ -211,7 +211,7 @@
 | `SCN-457`〜`SCN-459`・`SCN-478`・`SCN-479` | 15 分、時計の戻り、消す条件、人の控え、消せないとき、書かない呼び出し | 無い |
 | `SCN-488`〜`SCN-492` | 同じ 1 秒の 2 度の更新、先の刻を持つファイル、ほかの書き手に負けたときの控え | 無い |
 | `SCN-505`・`SCN-506` | 版が新しく状態も矛盾するファイル、状態の矛盾を数える `validateDocument` | 無い。`dfc-357-fr-073-a-newer-version-is-opened-not-refused.test.ts` に近い試験がある |
-| `SCN-508` | 番号を含まない断りの文 | 無い |
+| `SCN-508` | 番号を含まない断りの文 | 無い。`cr-949-w6`（59 行）は、`reopenFile` の文が `would leave out 1 task(s): Inverted` を含むことを確かめるので、直した文を見る形に直す |
 | `SCN-509` | 稼働する曜日の無い計画の遅延診断を使う 3 つの道具 | 無い |
 | `SCN-507` | 文書の誤りの所を返す `importDocument` と `reopenFile` | 無い。`cr-932` と `cr-949-w6` に近い試験がある |
 | `SCN-480`〜`SCN-483` | 断りの JSON、`readSchema` の断り、書き出しの答え、取次の `member` | 無い |
@@ -300,7 +300,7 @@ GRS CLI の動きは、`node tools/grs-cli/build-standalone.mjs --out <file>` �
 - `defects.md` に足す行の案 5 —— 「同じ書き手が同じ 1 秒に文書を 2 度直すと、2 つの更新が同じ刻印を持ち、1 度目の刻印を渡した書き込みが `AG-2` を通って 2 度目の編集を消す（GRS CLI・GRS のページ）。`IMPS-2260`・`SCN-488`・`SCN-489` で直す」。
 - `defects.md` に足す行の案 6 —— 「人が作った `<ファイル名>.bak` を、GRS CLI の編集と GRS Relay の上書きが、読み取り専用でも上書きして消す。`IMPS-2243`・`AG-12` の ⑨・`SCN-432`・`SCN-493` で直す」。
 - `defects.md` に足す行の案 7（`DFC-4161`） —— 「`importDocument` と `reopenFile` は、スキーマに合わない GRS JSON（`schemaViolation`）と、実績と中断のキーが 表 T-019 に合わない GRS JSON（`documentInvalid`）を断るとき、`documentFaults` を返さない。`importDocument` は誤りの所を `message` の中にだけ書き、`reopenFile` はどこにも書かない。AI は、直す所を欄から読めない。前からの動きで、コードの席が 2026-12-31 に見つけた。期待: 表 T-400 の `AV-3` のとおり、誤りごとに `jsonPointer`・`reason`・`message` を返す。直し: `withVersionValues` と `refusalOfDecoding` が、読み込みの誤りを `documentFaults` に入れる。`SCN-507` で確かめる」。
-- `defects.md` に足す行の案 8（`DFC-4162`） —— 「AI に届く断りの文と、変換の注に、仕様の行 ID・表の番号・裁定の番号が残る（例: `actualFinish is given, but notStarted holds no actualFinish (table T-019)`）。AI も人も、番号の先を引けない。前からの動きで、コードの席が 2026-12-31 に見つけた。期待: 表 T-400 の `AV-3`・`AV-22` と `JDG-3285` のとおり、番号を含まない。直し: CR-954 の 10 節の一覧の 16 か所を直す。`SCN-508` で確かめる」。
+- `defects.md` に足す行の案 8（`DFC-4162`） —— 「AI に届く断りの文と、変換の注に、仕様の行 ID・表の番号・裁定の番号が残る（例: `actualFinish is given, but notStarted holds no actualFinish (table T-019)`）。AI も人も、番号の先を引けない。前からの動きで、コードの席が 2026-12-31 に見つけた。期待: 表 T-400 の `AV-3`・`AV-22` と `JDG-3285` のとおり、番号を含まない。直し: CR-954 の 10 節の一覧の 15 か所と、除く訳を言わない 1 か所を直す。`SCN-508` で確かめる」。
 
   一覧（2026-12-31、`src/`・`tools/grs-cli/`・`tools/grs-json-converter/` の文字列を構文木で全部拾い、行き先をたどった。「出た」は、GRS CLI で呼んで文を見たか、今の試験が文を確かめているもの）:
 
@@ -314,12 +314,12 @@ GRS CLI の動きは、`node tools/grs-cli/build-standalone.mjs --out <file>` �
   | `edit-document-settings.ts` 392・394 | `table T-372 gives` | 393 と同じ直し | 今はスキーマの点検が先に止める |
   | `task-appearance.ts` 80 | `table T-012 SH-5` | `the milestone shape is not one of ` の後に、使える形の名を並べる（同じファイルの 75 行と同じ書き方） | 今はスキーマの点検が先に止める |
   | `working-calendar.ts` 165・174（`whole-schedule-shift.ts` 212 が断りの文に使う） | `table T-214: ` | 番号を外す | 出た（`shiftScheduleToStartDay` を、165 は全部の曜日が休みの計画、174 は `finish` が `9999-12-31` のタスクを持つ計画に渡す。確かめの席の測定） |
-  | `document-file-flow.ts` 865（`reopenFile`） | `(RS-50)` | `GRS did not reopen the file: GRS cannot use the dates of 2 task(s): …. Ask the person to correct the dates in the file.` | 出た |
+  | `document-file-flow.ts` 865（`reopenFile`） | 番号は無い（束 14 が外した）。今の文 `opening it would leave out 1 task(s): …` は、除く訳を言わない | `GRS did not reopen the file: GRS cannot use the dates of 2 task(s): …. Ask the person to correct the dates in the file.` | 出た |
   | `document-file-flow.ts` 887（`reopenFile`） | `(MR-10)` | `GRS did not reopen the file: two tasks share a UID, or parent tasks or predecessor links form a ring. documentFaults lists the places.` | 道はある |
   | `grs-cli-core.ts` の `reasonTextOf` と、読み込みの断りの理由 | `RS-64: `・`RS-25: `・`RS-120: `（PR 322 では `RS-52: `） | 番号を付けず、語だけを書く | 出た（標準エラー。番号を変数で組み立てるので、文字列の調べには出ない） |
   | `mspdi-xml.ts` 274 | `(FR-023 disables external entities, MUST)` | 番号を外し、`a DOCTYPE declaration, which GRS does not accept` とする | 今は届かない。`documentFaults` に MSPDI の誤りを入れると届くので、一緒に直す |
-  | `alpha-to-beta.mjs` 2118（変換のページと GRS CLI の注） | `(JDG-3291)` | 番号を外す | 道はある |
+  | `alpha-to-beta.mjs` 2185（変換のページと GRS CLI の注） | `(JDG-3291)` | 番号を外す | 道はある |
 
-  `json-codec.ts` 547 の `table T-019` は、案 7 の直しに含む。GRS が壊れたときだけ、`internalFault` の `Detail` か取次の誤りの文として出る番号は、β の後に直す: `task-group-folding.ts` 96・516・540、`delay-diagnosis.ts` 498、`working-calendar.ts` 157、`document-codec.ts` 68、`svg-renderer.ts` 213・298・456。
+  `json-codec.ts` 546 の `table T-019` は、案 7 の直しに含む。GRS が壊れたときだけ、`internalFault` の `Detail` か取次の誤りの文として出る番号は、β の後に直す: `task-group-folding.ts` 96・516・540、`delay-diagnosis.ts` 498、`working-calendar.ts` 157、`document-codec.ts` 68、`svg-renderer.ts` 213・298・456。
 - `defects.md` に足す行の案 9（`DFC-4163`） —— 「稼働する曜日の無い計画に `readDelayDiagnosis`・`readTableRows`（`delayDiagnosisReport`・`fixProposals`・`fixLog`）・`applyFixProposals` を呼ぶと、GRS CLI は JSON の断りを返さず、標準エラーに `error -32603: table T-214: calendar 1 works no day …` だけを出す。確かめの席が 2026-12-31 に見つけた。期待: `IMPS-2269` のとおり、`documentInvalid` の JSON を標準出力に返す。`SCN-509` で確かめる」。
 - `defects.md` に足す行の案 2 —— 「`tools/grs-cli/build-standalone.mjs` は、起動したフォルダが違うと違うバイト列を作る（`IMPS-2273`）」。
