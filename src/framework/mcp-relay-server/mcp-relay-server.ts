@@ -489,9 +489,9 @@ async function pageResultOf(state: RelayState, call: RelayedCall, canceled: Prom
 
 // Why: Windows opens these as devices whatever extension follows; `:` would open an alternate data stream.
 const DEVICE_NAME = /^(con|prn|aux|nul|com[0-9¹²³]|lpt[0-9¹²³]|conin\$|conout\$)$/i
-const FORBIDDEN_CHARACTERS = /[<>:"|?*\u0000-\u001f\u007f-\u009f]/
-// Why: these characters turn the order of the letters, so the person would read another name.
-const DIRECTION_CHARACTERS = /[\u061c\u200e\u200f\u2028-\u202e\u2066-\u2069]/
+const FORBIDDEN_CHARACTERS = /[<>:"|?*\u0000-\u001f]/
+// Why: control characters over U+007E, and the characters that turn the order of the letters, so the person would read another name.
+const HIDDEN_CHARACTERS = /[\u007f-\u009f\u061c\u200e\u200f\u2028-\u202e\u2066-\u2069]/
 // Why: Windows reads a slash as a backslash, so any two leading separators start a network path.
 const FULL_PATH_START = /^(?:[a-z]:[\\/]|[\\/]{2}|\/)/i
 const NETWORK_START_LENGTH = 2
@@ -527,14 +527,14 @@ interface SaveNameRules {
 }
 
 // Spec: AG-12, IMPS-2255
-// Temporary: only GRS CLI takes a full path. Until: the owner has seen the question of FR-401 in the AI apps (CR-954).
+// Why: GRS Relay refuses every full path (AG-12), and only GRS CLI writes to any folder (IMPS-2255).
 /** @purity pure */
 export function saveNameProblemOf(fileName: unknown, extension: string, rules: SaveNameRules = {}): string | null {
   if (typeof fileName !== 'string' || fileName === '') return 'fileName must be a non-empty string'
   const { takesFullPath = false, platform = process.platform } = rules
   const start = takesFullPath ? (FULL_PATH_START.exec(fileName)?.[0] ?? '') : ''
   const name = fileName.slice(start.length)
-  if (FORBIDDEN_CHARACTERS.test(name) || DIRECTION_CHARACTERS.test(name) || (start === '' && PATH_SEPARATORS.test(fileName[0]!))) {
+  if (FORBIDDEN_CHARACTERS.test(name) || (takesFullPath && HIDDEN_CHARACTERS.test(name)) || (start === '' && PATH_SEPARATORS.test(fileName[0]!))) {
     const place = takesFullPath
       ? 'a name relative to the save folder, or a full path: no control character, no ":" except after the drive letter'
       : 'relative to the save folder: no drive, no leading slash, no ":"'

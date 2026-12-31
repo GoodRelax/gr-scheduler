@@ -887,7 +887,7 @@ export function reopenIntakeOf(intake: DecodedIntake, removesMissingReferences: 
 /** @purity pure */
 export function refusalOfDecoding(decoded: DecodedIntake | RefusedIntake | UnreadableMspdi | BrokenIntake): ReopenRefusal | null {
   if ('unlistedFaultCount' in decoded && decoded.structureRefusals.length > 0) {
-    const message = 'GRS did not reopen the file: two tasks share a UID, a parent task is missing, or predecessor links form a ring. documentFaults lists the places.'
+    const message = 'GRS did not reopen the file: two tasks share a UID, or parent tasks or predecessor links form a ring. documentFaults lists the places.'
     return reopenRefused('documentInvalid', message, decoded.structureRefusals)
   }
   if ('unlistedFaultCount' in decoded || 'repaired' in decoded) return reopenRefused('openedFileUnreadable', NOT_WHOLE_MESSAGE)

@@ -136,7 +136,7 @@ describe('a document refused for its faults lists them (FR-073, FR-360)', () => 
     expect((outcome['refusal'] as Loose)['reason']).toBe('documentInvalid')
     expectNoSpecId(outcome['refusal'] as Loose)
     expect((outcome['refusal'] as Loose)['message']).toBe(
-      'GRS did not reopen the file: two tasks share a UID, a parent task is missing, or predecessor links form a ring. documentFaults lists the places.',
+      'GRS did not reopen the file: two tasks share a UID, or parent tasks or predecessor links form a ring. documentFaults lists the places.',
     )
     expect((outcome['refusal'] as Loose)['documentFaults']).toEqual(expect.arrayContaining([expect.any(Object)]))
   })
