@@ -19,7 +19,7 @@
 | UW-8 | 起動する | start | アプリ・サーバーを動かし始める | 立ち上げる・起こす | wake | `readme`, `release-notes`, `download-page`, `demo-readme` | - |
 | UW-9 | 拡張機能 | extension | ブラウザーや AI アプリに機能を足すもの | 拡張・足し物 | add-on piece | `readme`, `release-notes`, `download-page` | - |
 | UW-10 | 接続する | connect | ページと GRS Relay を通じさせる | つなぐ・繋ぐ | hook up | `readme`, `release-notes`, `download-page`, `about-page` | - |
-| UW-11 | GRS Relay | GRS Relay | AI からの依頼をページへ伝える MCP サーバー | 取次 | the relay | `readme`, `release-notes`, `download-page`, `about-page` | 利用者向けの文では製品の名で呼ぶ |
+| UW-11 | GRS Relay | GRS Relay | AI からの依頼をページへ伝える MCP サーバー | 取次 | the relay | `readme`, `release-notes`, `download-page`, `about-page` | 利用者向けの文では製品の名で呼ぶ。略さない |
 | UW-12 | 依頼 | request | AI が GRS にしてほしいこと | 求め | - | `readme`, `release-notes`, `download-page`, `about-page` | - |
 | UW-13 | 自動で | automatically | 人の操作なしに機械がする | 自分で（機械が主語のとき） | by itself | `readme`, `release-notes`, `download-page`, `about-page` | - |
 | UW-14 | バックアップを取る | keep a backup | ファイルの複製を残して守る | 控えを取る | keep a copy | `readme`, `release-notes` | - |
