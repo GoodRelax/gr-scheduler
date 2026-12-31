@@ -141,7 +141,8 @@ const taskOf = (turn: Turn): Task => {
     turn.shape === 'dummy'
       ? {}
       : turn.actualIsEarly
-        ? { actualStart: '2026-04-02T00:00:00', actualStop: milestone ? '2026-04-02T17:00:00' : '2026-04-12T17:00:00' }
+        ? // Why: the first day of the frame, so the early actual stays in the task group area when a day is over 1000 px wide.
+          { actualStart: '2026-04-01T00:00:00', actualStop: milestone ? '2026-04-01T17:00:00' : '2026-04-12T17:00:00' }
         : { actualStart: '2026-04-10T00:00:00', actualStop: milestone ? '2026-04-10T17:00:00' : '2026-04-28T17:00:00' }
   return {
     uid: TASK_UID,
