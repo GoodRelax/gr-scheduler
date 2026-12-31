@@ -989,7 +989,7 @@ UC-013 で文書に残す「変更の理由」も、どのバージョンに対�
 | IMPS-2276 | 入手する所 | `GRS` は、最新版を入手する所（`_assets/tbl-settings.md` の 表 T-206 の `S-350`）に、`GoodRelax Scheduler Command Line Interface` のファイル（`gr-scheduler-cli.mjs`）と、SHA-256 を書いた `gr-scheduler-cli.mjs.sha256` を、MCP バンドルと並べて置くこと。 | FR-400 |
 | IMPS-2277 | 配る物の試験 | `GRS` は、配る `GoodRelax Scheduler Command Line Interface` のファイルを、公開の前に、リポジトリの外の空のフォルダに置き、使い方の表示・読む命令・`--dryRun`・書き込み・エクスポートの 5 つを走らせて試すこと。<br>もし 5 つのどれかが失敗した場合、`GRS` は、`GoodRelax Scheduler Command Line Interface` を公開しないこと。 | FR-400 |
 | IMPS-2350 | 名 | `GRS` は、プラグインの名を `gr-scheduler`、プラグインの表示名を `GoodRelax Scheduler`、マーケットプレイスの名を `gr-scheduler`、プラグインの中の MCP サーバーの名を `gr-scheduler-relay`、プラグインの中のスキルの名を `gr-scheduler-cli` とすること。<br>`GRS` は、MCP バンドルの `name` と、取次が初期化の答えに書く `serverInfo` の `name` を `gr-scheduler-relay` とし、MCP バンドルの `display_name` を `GoodRelax Scheduler Relay` とすること。<br>`GRS` は、画面の文、配るページの文、README、名を変えた版からのリリースノート、AI が読む説明で、`GoodRelax Scheduler Relay` と `GoodRelax Scheduler Command Line Interface` を略さずに書くこと。<br>ただし、名を変えたことを利用者に告げる文（`IMPS-2351` の手順を含む）が、前の名を示す所を除く。 | FR-400 |
-| IMPS-2351 | 前の名の拡張機能からの移り方 | `GRS` は、最新版を入手する所のページと、名を変えた版のリリースノートに、前の名の拡張機能を使っている人が、前の名の拡張機能をアンインストールしてから新しい MCP バンドルをインストールする手順を書くこと。<br>`GRS` は、同じ手順で、前の名の拡張機能を、AI のアプリの拡張機能の一覧に出る名 `GRS Relay` で示すこと。<br>`GRS` は、同じ手順に、保存先のフォルダと上書きの前の確認の設定を、新しい拡張機能で選び直すことを書くこと。 <!-- CR-952 former name --> | FR-400 |
+| IMPS-2351 | 前の名の拡張機能からの移り方 | `GRS` は、最新版を入手する所のページと、名を変えた版のリリースノートに、前の名の拡張機能を使っている人が、前の名の拡張機能をアンインストールしてから新しい MCP バンドルをインストールする手順を書くこと。<br>`GRS` は、同じ手順で、前の名の拡張機能を、AI のアプリの拡張機能の一覧に出る名 `GRS Relay` で示すこと。<br><!-- CR-952 former name -->`GRS` は、同じ手順に、保存先のフォルダと上書きの前の確認の設定を、新しい拡張機能で選び直すことを書くこと。 | FR-400 |
 
 **ORIGIN**: UC-013.OK
 
