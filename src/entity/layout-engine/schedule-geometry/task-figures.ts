@@ -640,7 +640,6 @@ function deadlineOf(placed: TaskPlacement, settings: DrawnSettings): DeadlineGeo
 }
 
 // Spec: IMPS-1730, IMPS-766, FR-158
-// Why: with the time hidden the bar can end inside its last day's column (IMPS-2360), and the mark still stands on the next day.
 /** @purity pure */
 function undecidedResumeXOf(inputs: GeometryInputs, task: Task, stopX: number): number {
   const lastDay = isTimeOfDayVisibleOf(inputs.settings) ? null : actualLastDay(task, inputs.within)

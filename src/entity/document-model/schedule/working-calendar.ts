@@ -4,9 +4,9 @@
 // @purity    pure
 
 import {
-  MINUTES_PER_CALENDAR_DAY, compareDays, dayFromSerial, utcWeekdayIndexOfSerial, dayOf, dayOnSideOf, finishSideDayOf,
-  instantOf, isDateWithoutTime, minuteOfClockText, planDaysOf, daySerialOf, shownDayOf, startColumnDayOf, startSideOf, textOfDay, textOfDayAt,
-  type DefaultFinishHolder,
+  MINUTES_PER_CALENDAR_DAY, compareDays, dayFromSerial, utcWeekdayIndexOfSerial, dayOf, dayOnSideOf, dayWithoutTimeOf, finishSideDayOf,
+  instantOf, minuteOfClockText, planDaysOf, daySerialOf, startColumnDayOf, startSideOf, textOfDay, textOfDayAt,
+  type DefaultFinishHolder, type DefaultMinutes,
   type CalendarDay, type DateTimeSide, type StoredText,
 } from './calendar-day'
 import { SETTINGS_CONSTANTS } from '../document-settings/document-settings'
@@ -391,18 +391,6 @@ function serialAtRank(index: CalendarIndex, walk: RankWalk, rank: number): numbe
   return serialAtRank(index, rankWalkOf(index, walk.zero, walk.calendarUid, isAhead ? size : 0, isAhead ? 0 : size), rank)
 }
 
-// Spec: FR-159, WH-1, IMPS-766
-/** @purity pure */
-export function earliestPlanStartDayOf(tasks: readonly Pick<Task, 'start' | 'milestone'>[]): CalendarDay | null {
-  let earliest: CalendarDay | null = null
-  for (const task of tasks) {
-    if (instantOf(task.start) === null) continue
-    const day = shownDayOf(task.start)
-    if (day !== null && (earliest === null || compareDays(day, earliest) < 0)) earliest = day
-  }
-  return earliest
-}
-
 // Spec: FR-011, T-019, IMPS-408
 /** @purity pure */
 export function actualLastDay(task: Task, held: DefaultFinishHolder): CalendarDay | null {
@@ -449,11 +437,6 @@ export function instantOnSideReader(within: WorkingCalendar | ScheduleData): Rea
 function instantOnSideAt(index: TimeIndex, text: StoredText, side: DateTimeSide): number | null {
   const day = dayWithoutTimeOf(text)
   return day === null ? instantOf(text) : instantOfDayOnSide(index, day, side)
-}
-
-/** @purity pure */
-function dayWithoutTimeOf(text: StoredText): CalendarDay | null {
-  return typeof text === 'string' && isDateWithoutTime(text) ? dayOf(text) : null
 }
 
 // Spec: IMPS-767, IMPS-909, WT-1, WT-2
@@ -992,39 +975,12 @@ export function textOfFinishSide(day: CalendarDay, project: Project): string {
   return textOfDayAt(isTwentyFourHundred ? dayFromSerial(daySerialOf(day) + 1) : day, time)
 }
 
-export interface DefaultMinutes {
-  readonly start: number
-  readonly finish: number
-}
-
 /** @purity pure */
 export function defaultMinutesOf(within: Pick<WorkingCalendar, 'defaultStartTime' | 'defaultFinishTime'>): DefaultMinutes {
   return {
     start: minuteOfClockText(within.defaultStartTime ?? DEFAULT_CALENDAR_VALUES['S-482']) ?? 0,
     finish: minuteOfClockText(within.defaultFinishTime ?? DEFAULT_CALENDAR_VALUES['S-483']) ?? 0,
   }
-}
-
-// Spec: IMPS-2360, IMPS-396, RV-1, RV-6, DA-4
-/** @purity pure */
-export function markInstantOf(instant: number, defaults: DefaultMinutes): number {
-  const midnight = Math.floor(instant / MINUTES_PER_CALENDAR_DAY) * MINUTES_PER_CALENDAR_DAY
-  const minute = instant - midnight
-  if (minute <= defaults.start) return midnight
-  if (defaults.finish === 0 || minute >= defaults.finish) return midnight + MINUTES_PER_CALENDAR_DAY
-  return instant
-}
-
-// Spec: RV-1, RV-6, BL-2, DA-4, FR-054, FR-158, IMPS-396, IMPS-397, IMPS-721, IMPS-767, IMPS-2360, WT-5
-/** @purity pure */
-export function edgeInstantOf(text: StoredText, reading: DateTimeSide, onSide: ReadInstantOnSide,
-                              isTimeOfDayVisible: boolean, defaults: DefaultMinutes): number | null {
-  if (!isTimeOfDayVisible && reading === 'start') {
-    const day = dayWithoutTimeOf(text)
-    if (day !== null) return daySerialOf(day) * MINUTES_PER_CALENDAR_DAY
-  }
-  const instant = onSide(text, reading)
-  return instant === null || isTimeOfDayVisible ? instant : markInstantOf(instant, defaults)
 }
 
 // Spec: FR-009, AT-47, AT-48, IMPS-359, IMPS-360

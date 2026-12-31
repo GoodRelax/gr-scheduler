@@ -63,6 +63,11 @@ function windowFocusContextOf(
 }
 
 /** @purity non-pure */
+function clocksNow(): Pick<InputContext, 'today' | 'instantNow'> {
+  return { today: readToday(), instantNow: readInstantOfWrite() }
+}
+
+/** @purity non-pure */
 export function collectInputContext(
   parts: FrameLoopParts,
   frame: FrameValues,
@@ -100,8 +105,7 @@ export function collectInputContext(
     onScreenTaskGroupBoxes,
     isSurfaceStanding: isAnySurfaceStanding(parts.readSession()),
     dualCursorFollowing: dualCursorFollowingIn(parts.readSession()),
-    today: readToday(),
-    instantNow: readInstantOfWrite(),
+    ...clocksNow(),
     newTaskGroupId: crypto.randomUUID(),
     newCommentBoxId: crypto.randomUUID(),
     newHighlightBoxId: crypto.randomUUID(),

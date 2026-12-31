@@ -343,3 +343,47 @@ export function dayFromSerial(value: number): CalendarDay {
 export function utcWeekdayIndexOfSerial(value: number): number {
   return new Date(Date.UTC(1970, 0, 1 + value)).getUTCDay()
 }
+
+// Spec: FR-159, WH-1, IMPS-766
+/** @purity pure */
+export function earliestPlanStartDayOf(tasks: readonly { readonly start?: StoredText }[]): CalendarDay | null {
+  let earliest: CalendarDay | null = null
+  for (const task of tasks) {
+    if (instantOf(task.start) === null) continue
+    const day = shownDayOf(task.start)
+    if (day !== null && (earliest === null || compareDays(day, earliest) < 0)) earliest = day
+  }
+  return earliest
+}
+
+/** @purity pure */
+export function dayWithoutTimeOf(text: StoredText): CalendarDay | null {
+  return typeof text === 'string' && isDateWithoutTime(text) ? dayOf(text) : null
+}
+
+export interface DefaultMinutes {
+  readonly start: number
+  readonly finish: number
+}
+
+// Spec: IMPS-2360, IMPS-396, RV-1, RV-6, DA-4
+/** @purity pure */
+export function markInstantOf(instant: number, defaults: DefaultMinutes): number {
+  const midnight = Math.floor(instant / MINUTES_PER_CALENDAR_DAY) * MINUTES_PER_CALENDAR_DAY
+  const minute = instant - midnight
+  if (minute <= defaults.start) return midnight
+  if (defaults.finish === 0 || minute >= defaults.finish) return midnight + MINUTES_PER_CALENDAR_DAY
+  return instant
+}
+
+// Spec: RV-1, RV-6, BL-2, DA-4, FR-054, FR-158, IMPS-396, IMPS-397, IMPS-721, IMPS-767, IMPS-2360, WT-5
+/** @purity pure */
+export function edgeInstantOf(text: StoredText, reading: DateTimeSide, onSide: (text: StoredText, side: DateTimeSide) => number | null,
+                              isTimeOfDayVisible: boolean, defaults: DefaultMinutes): number | null {
+  if (!isTimeOfDayVisible && reading === 'start') {
+    const day = dayWithoutTimeOf(text)
+    if (day !== null) return daySerialOf(day) * MINUTES_PER_CALENDAR_DAY
+  }
+  const instant = onSide(text, reading)
+  return instant === null || isTimeOfDayVisible ? instant : markInstantOf(instant, defaults)
+}

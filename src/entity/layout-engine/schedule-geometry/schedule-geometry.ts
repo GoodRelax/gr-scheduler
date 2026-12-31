@@ -660,6 +660,12 @@ export function statusLineInstantOf(instant: number, isTimeOfDayVisible: boolean
   return isTimeOfDayVisible ? instant : Math.ceil(instant / MINUTES_PER_CALENDAR_DAY) * MINUTES_PER_CALENDAR_DAY
 }
 
+/** @purity pure */
+function statusFactsOf(schedule: ScheduleData, within: WorkingCalendar): Pick<GeometryFacts, 'statusDate' | 'statusInstant'> {
+  const text = schedule.project?.statusDate
+  return { statusDate: finishSideDayOf(text, within), statusInstant: instantOnSide(within, text, 'finish') }
+}
+
 // Spec: FR-046, FR-014, CU-1, FR-158, IMPS-514, IMPS-521, IMPS-522, IMPS-1444
 /** @purity pure */
 export function statusLineXOf(inputs: GeometryInputs, statusDate: CalendarDay): number {
@@ -707,8 +713,7 @@ export function scheduleGeometryOf(
     settings,
     within,
     taskByUid: new Map((schedule.tasks ?? []).map((one) => [one.uid, one])),
-    statusDate: finishSideDayOf(schedule.project?.statusDate, within),
-    statusInstant: instantOnSide(within, schedule.project?.statusDate, 'finish'),
+    ...statusFactsOf(schedule, within),
     isPlanVisible: isCanvasElementVisible(settings, 'isPlanBarVisible'),
     isActualVisible: isCanvasElementVisible(settings, 'isActualBarVisible'),
     selectedTaskUids: new Set(taskUidsIn(selection)),

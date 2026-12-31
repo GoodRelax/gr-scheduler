@@ -3,7 +3,7 @@
 // @component Schedule, layer documentModel (table T-062)
 // @purity    pure
 
-import { dayFromSerial, dayOf, daySerialOf, isDateWithoutTime, shownDayOf, textOfDay, textOfInstant, type CalendarDay } from './calendar-day'
+import { dayOf, isDateWithoutTime, textOfDay, textOfInstant } from './calendar-day'
 import { diagnoseDelay, groupBy, type DelayDiagnosisReport, type DelayFinding, type FindingReason } from './delay-diagnosis'
 import type { DocumentSettings } from '../document-settings/document-settings'
 import { taskMapOf, withPredecessorLinks, withoutDependencyAt } from './schedule'
@@ -332,20 +332,6 @@ function isCheckedByDefault(draft: FixDraft): boolean {
   return draft.fixKind !== 'suggestedDate' && !isOneChoice(draft)
 }
 
-// Spec: FM-8, IMPS-664, IMPS-680, IMPS-766
-// Why: a fix sets the last day covered, the date field shows and takes the day shown; the two are apart by the days the written text stands after the day set.
-/** @purity pure */
-function shownDaysAfterSetDay(draft: FixDraft, day: CalendarDay): number {
-  const after = draft.outcomeOn?.(day)?.after
-  const shown = after?.type === 'dateTime' ? shownDayOf(after.dateTime) : null
-  return shown === null ? 0 : daySerialOf(shown) - daySerialOf(day)
-}
-
-/** @purity pure */
-function shiftedDay(day: CalendarDay, dayCount: number): CalendarDay {
-  return dayFromSerial(daySerialOf(day) + dayCount)
-}
-
 // Spec: FM-8, RW-16, IMPS-664
 /** @purity pure */
 function outcomeOf(draft: FixDraft, chosen: DelayFixChoice | null, check: DelayFixCheck | null): FixOutcome | null {
@@ -355,8 +341,7 @@ function outcomeOf(draft: FixDraft, chosen: DelayFixChoice | null, check: DelayF
     case 'choose':
       return chosen
     case 'suggestedDate': {
-      const typed = dayOf(check?.date ?? null)
-      const day = typed === null ? draft.suggested : shiftedDay(typed, -shownDaysAfterSetDay(draft, typed))
+      const day = dayOf(check?.date ?? null) ?? draft.suggested
       return day === null ? null : draft.outcomeOn?.(day) ?? null
     }
     case 'byHand':
@@ -392,7 +377,7 @@ function rowOf(context: FixContext, seed: Seed, draft: FixDraft, check: DelayFix
     fixType: draft.fixKind,
     choices: draft.choices,
     chosenChoiceKey: chosen?.key ?? null,
-    suggestedDay: draft.suggested === null ? null : textOfDay(shiftedDay(draft.suggested, shownDaysAfterSetDay(draft, draft.suggested))),
+    suggestedDay: draft.suggested === null ? null : textOfDay(draft.suggested),
     isChecked: isCheckable && (check?.checked ?? isCheckedByDefault(draft)),
     isCheckable,
     causedBy: seed.causedBy,

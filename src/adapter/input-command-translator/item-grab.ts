@@ -212,7 +212,6 @@ function planEndWrite(context: InputContext, release: PointerInput, uid: number,
 }
 
 // Spec: GO-10, PE-13, IMPS-766
-// Why: the mark moves the resume alone; the held actualStop is written back as it stands.
 /** @purity pure */
 function resumeMarkWrite(context: InputContext, release: PointerInput, uid: number): TranslatedInput {
   const task = taskInContext(context, uid)
@@ -538,7 +537,6 @@ function releasedText(context: InputContext, release: PointerInput, side: Releas
 const NOON_MINUTES = MINUTES_PER_CALENDAR_DAY / 2
 
 // Spec: GO-2, IMPS-2361, IMPS-1602
-// Why: a column that does not work keeps the day every other finish is let go on (BGQA148 question 6).
 /** @purity pure */
 function releasedPlanFinishText(context: InputContext, release: PointerInput): string | null {
   if (snapMinutesOfView(context) !== MINUTES_PER_CALENDAR_DAY) return releasedText(context, release, 'finish', false)

@@ -1,4 +1,4 @@
-// File: cr-958-a-typed-finish-day-is-that-day-as-ms-project-writes-it.contract.test: CR-958 (BGQA124 question 11, BGQA148): SCN-570 .. SCN-589 and SCN-610 .. SCN-625, the typed finish day, the day shown, the marks, the finish edge let go and the refusal of a task of no length, as MS Project does them.
+// File: cr-958-a-typed-finish-day-is-that-day-as-ms-project-writes-it.contract.test: CR-958 (BGQA124 question 11, BGQA148): SCN-570 .. SCN-589 and SCN-610 .. SCN-629, the typed finish day, the day shown, the marks, the finish edge let go and the refusal of a task of no length, as MS Project does them.
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -635,6 +635,9 @@ describe('a task that is not a milestone has a length (IMPS-2363, IMPS-2362, IMP
     })
 })
 
+// Why: a calendar whose Saturday and Sunday do not work.
+const FIVE_DAYS = AROUND_THE_CLOCK.map((day) => (day.dayType === 1 || day.dayType === 7 ? { dayType: day.dayType, dayWorking: false } : day))
+
 describe('a task moved to the day of another, and the whole schedule moved (IMPS-310, WH-1, WH-6, WH-11)', () => {
   /** @purity non-pure */
   const aligned = (document: Document, uids: readonly number[], isAlignedByStart: boolean): Document => {
@@ -664,6 +667,12 @@ describe('a task moved to the day of another, and the whole schedule moved (IMPS
     expect(planIn(aligned(document, [DESIGN, MILESTONE], isAlignedByStart), DESIGN)).toEqual([`${TYPED}T10:00:00`, `${TYPED}T12:00:00`])
   })
 
+  // Spec: SCN-628, IMPS-310
+  it('SCN-628: a task of 10:00 to 12:00 aligned by its start to a task of 01-08T08:00 is 10:00 to 12:00 of 01-08', () => {
+    const document = documentOf(SEVENTEEN, [taskRow(DESIGN, { start: `${TYPED}T08:00:00`, finish: '2027-01-11T17:00:00' }), taskRow(MILESTONE, { start: '2027-01-06T10:00:00', finish: '2027-01-06T12:00:00' })])
+    expect(planIn(aligned(document, [MILESTONE, DESIGN], true), MILESTONE)).toEqual([`${TYPED}T10:00:00`, `${TYPED}T12:00:00`])
+  })
+
   // Spec: IMPS-2364
   it.each([true, false])('a task of no length keeps having no length when it is aligned (by start: %s)', (isAlignedByStart) => {
     const at = '2027-01-05T10:00:00'
@@ -680,10 +689,9 @@ describe('a task moved to the day of another, and the whole schedule moved (IMPS
     expect([planIn(after, MILESTONE), planIn(after, DESIGN)]).toEqual([['2027-01-10T00:00:00', '2027-01-10T00:00:00'], ['2027-01-10T00:00:00', '2027-01-13T00:00:00']])
   })
 
-  // Spec: WH-6, WH-1
-  it('a first milestone of Friday 01-08 moved to Monday 01-11 stands on Monday, not on the Saturday after the last day it covers', () => {
-    const weekDays = AROUND_THE_CLOCK.map((day) => (day.dayType === 1 || day.dayType === 7 ? { dayType: day.dayType, dayWorking: false } : day))
-    const document = documentOf(MIDNIGHT, [milestoneAt(`${TYPED}T00:00:00`)], { weekDays })
+  // Spec: SCN-610, WH-6, WH-1
+  it('SCN-610: a first milestone of Friday 01-08 moved to Monday 01-11 stands on Monday, not on the Saturday after the last day it covers', () => {
+    const document = documentOf(MIDNIGHT, [milestoneAt(`${TYPED}T00:00:00`)], { weekDays: FIVE_DAYS })
     const after = applied(document, [{ type: 'shiftScheduleToStartDay', newStartDay: '2027-01-11' }])
     expect(planIn(after, MILESTONE)).toEqual(['2027-01-11T00:00:00', '2027-01-11T00:00:00'])
   })
@@ -691,41 +699,73 @@ describe('a task moved to the day of another, and the whole schedule moved (IMPS
   // Spec: WH-6, WH-11
   // Why: the task before ends with Friday 01-08, so both stand at 0:00 of Tuesday 01-12 after one working day.
   it('a milestone at the instant the task before it finishes stays at that instant across a weekend, and the question names the day it lands on', () => {
-    const weekDays = AROUND_THE_CLOCK.map((day) => (day.dayType === 1 || day.dayType === 7 ? { dayType: day.dayType, dayWorking: false } : day))
-    const document = documentOf(MIDNIGHT, [milestoneAt(`${DAY_AFTER}T00:00:00`), taskRow(DESIGN, { start: `${TYPED}T00:00:00`, finish: `${DAY_AFTER}T00:00:00` })], { weekDays })
+    const document = documentOf(MIDNIGHT, [milestoneAt(`${DAY_AFTER}T00:00:00`), taskRow(DESIGN, { start: `${TYPED}T00:00:00`, finish: `${DAY_AFTER}T00:00:00` })], { weekDays: FIVE_DAYS })
     const after = applied(document, [{ type: 'shiftScheduleToStartDay', newStartDay: '2027-01-11' }])
     expect([planIn(after, MILESTONE)[0], planIn(after, DESIGN)[1]]).toEqual(['2027-01-12T00:00:00', '2027-01-12T00:00:00'])
     expect(wholeScheduleShiftPreviewOf(document, '2027-01-11')?.example).toMatchObject({ before: DAY_AFTER, after: '2027-01-12' })
   })
 })
 
-describe('a fix that sets a day writes the end of that day, and shows the day it wrote (IMPS-680, FM-8)', () => {
-  // Why: the task after began on 01-08 and is done, the task before is not, so GRS suggests that it finished on 01-08.
-  const document = documentOf(MIDNIGHT, [
-    taskRow(DESIGN, { start: '2027-01-06T00:00:00', finish: '2027-01-07T00:00:00', actualStart: '2027-01-06T00:00:00', actualStop: '2027-01-07T00:00:00' }),
-    taskRow(MILESTONE, { start: `${TYPED}T00:00:00`, finish: `${DAY_AFTER}T00:00:00`, actualStart: `${TYPED}T00:00:00`, actualFinish: `${DAY_AFTER}T00:00:00`, predecessorLinks: [{ predecessorUid: DESIGN, type: 1, linkLag: 0, lagFormat: 7 }] }),
-  ], { project: { statusDate: '2027-01-20T00:00:00' } })
+describe('a fix writes a date the author picks as typed, and a day it works out as the last day covered (IMPS-680, FM-8)', () => {
   /** @purity pure */
-  const proposed = (date: string | null): FixProposalRow => {
-    const report = diagnoseDelay(document, workingCalendarOf(document.scheduleData))
-    const rows = (checks: Parameters<typeof proposeDelayFixes>[2]) => proposeDelayFixes(document as never, report, checks)
-    const found = rows([]).find((one) => one.fixType === 'suggestedDate' && one.propertyField === 'actualFinishField')
-    if (found === undefined) throw new Error('premise: GRS suggests a finish')
+  const rowsOf = (document: Document, checks: Parameters<typeof proposeDelayFixes>[2] = []): readonly FixProposalRow[] =>
+    proposeDelayFixes(document as never, diagnoseDelay(document, workingCalendarOf(document.scheduleData)), checks)
+  /** @purity pure */
+  const rowIn = (document: Document, isWanted: (row: FixProposalRow) => boolean, date: string | null = null): FixProposalRow => {
+    const found = rowsOf(document).find(isWanted)
+    if (found === undefined) throw new Error('premise: GRS proposes the fix')
     if (date === null) return found
-    return rows([{ key: found.key, checked: true, choice: null, date }]).find((one) => one.key === found.key) as FixProposalRow
+    return rowsOf(document, [{ key: found.key, checked: true, choice: null, date }]).find((one) => one.key === found.key) as FixProposalRow
   }
+  const isFinishDate = (row: FixProposalRow): boolean => row.fixType === 'suggestedDate' && row.propertyField === 'actualFinishField'
+  const isStartDate = (row: FixProposalRow): boolean => row.fixType === 'suggestedDate' && row.propertyField === 'actualStartField'
 
-  // Spec: SCN-613, IMPS-680, IMPS-766, FM-8
-  it('SCN-613: the suggested finish that covers 01-08 is 01-09T00:00:00, and 01-09 is the day the row and the Agent API name', () => {
-    const row = proposed(null)
-    expect(row.after).toEqual({ type: 'dateTime', dateTime: `${DAY_AFTER}T00:00:00` })
-    expect(row.suggestedDay?.slice(0, 10)).toBe(DAY_AFTER)
-    expect(tableText(document, row.after?.type === 'dateTime' ? row.after.dateTime : null)).toBe('2027/01/09')
+  // Why: the task after began on 01-08 and is done, the task before is not, so GRS suggests that it finished on 01-08.
+  /** @purity pure */
+  const lateStartIn = (hours: typeof MIDNIGHT | typeof SEVENTEEN, before: Record<string, unknown>) => documentOf(hours, [
+    taskRow(DESIGN, before),
+    taskRow(MILESTONE, { start: `${TYPED}T${hours.startTime}`, finish: '2027-01-12T00:00:00', actualStart: `${TYPED}T${hours.startTime}`, actualFinish: '2027-01-12T00:00:00', predecessorLinks: [{ predecessorUid: DESIGN, type: 1, linkLag: 0, lagFormat: 7 }] }),
+  ], { project: { statusDate: '2027-01-20T00:00:00' } })
+  const midnightRow = { start: '2027-01-06T00:00:00', finish: '2027-01-07T00:00:00', actualStart: '2027-01-06T00:00:00', actualStop: '2027-01-07T00:00:00' }
+
+  // Spec: SCN-626, IMPS-664, IMPS-680, IMPS-766, FM-8
+  it.each([[null, TYPED], [TYPED, TYPED], [DAY_AFTER, DAY_AFTER]])('SCN-626: in a 0:00 document the candidate 01-08 replaced with %s is written as %s at 0:00, and shown as that day', (date, day) => {
+    const document = lateStartIn(MIDNIGHT, midnightRow)
+    expect(rowIn(document, isFinishDate).suggestedDay?.slice(0, 10)).toBe(TYPED)
+    const { after } = rowIn(document, isFinishDate, date)
+    expect(after).toEqual({ type: 'dateTime', dateTime: `${day}T00:00:00` })
+    expect(tableText(document, after?.type === 'dateTime' ? after.dateTime : null)).toBe(day.replaceAll('-', '/'))
   })
 
-  // Spec: FM-8, IMPS-664, IMPS-766
-  it.each([DAY_AFTER, '2027-01-11'])('the day %s put in the date field of the row is the day the row then shows', (date) => {
-    expect(proposed(date).after).toEqual({ type: 'dateTime', dateTime: `${date}T00:00:00` })
+  // Spec: IMPS-680, WT-3, WT-4
+  it('in a 17:00 document a candidate date is written at the default times, whatever the times of the plan', () => {
+    const plan = { start: '2027-01-06T10:00:00', finish: '2027-01-07T12:00:00' }
+    expect(rowIn(lateStartIn(SEVENTEEN, { ...plan, actualStart: '2027-01-06T10:00:00', actualStop: '2027-01-07T12:00:00' }), isFinishDate).after).toEqual({ type: 'dateTime', dateTime: `${TYPED}T17:00:00` })
+    const unbegun = documentOf(SEVENTEEN, [taskRow(DESIGN, plan)], { project: { statusDate: '2027-01-20T17:00:00' } })
+    expect(rowIn(unbegun, isStartDate).after).toEqual({ type: 'dateTime', dateTime: '2027-01-06T08:00:00' })
+  })
+
+  // Spec: SCN-627, FA-4, IMPS-680
+  it.each([[MIDNIGHT, '00:00:00', '00:00:00'], [SEVENTEEN, '17:00:00', '17:00:00'], [SEVENTEEN, '12:00:00', '17:00:00']] as const)(
+    'SCN-627: a milestone of 01-08 and 01-10 set to 01-08 starts and finishes on 01-08 at the default finish time (%o, held at %s)', (hours, held, written) => {
+      const document = documentOf(hours, [taskRow(MILESTONE, { start: `${TYPED}T${held}`, finish: `2027-01-10T${held}`, milestone: true })], { project: { statusDate: '2027-01-20T00:00:00' } })
+      const choice = rowIn(document, (row) => row.propertyField === 'plannedDateField').choices.find((one) => one.key === 'start')
+      expect(choice?.after).toEqual({ type: 'dateTimes', dateTimes: [`${TYPED}T${written}`, `${TYPED}T${written}`] })
+      expect(choice?.dateTime?.slice(0, 10)).toBe(TYPED)
+    })
+
+  // Spec: SCN-613, FA-20, IMPS-680, IMPS-766
+  it.each([
+    [MIDNIGHT, '2027-01-07', `${DAY_AFTER}T00:00:00`, '2027/01/09'],
+    [MIDNIGHT, '2027-01-07T00:00:00', `${DAY_AFTER}T00:00:00`, '2027/01/09'],
+    [SEVENTEEN, '2027-01-06', `${TYPED}T17:00:00`, '2027/01/08'],
+    [SEVENTEEN, '2027-01-06T12:00:00', `${TYPED}T12:00:00`, '2027/01/08'],
+  ] as const)('SCN-613: in the document of %o the status date %s moved to the actual that covers 01-08 is %s, shown as %s', (hours, held, written, shown) => {
+    const actualStop = hours === MIDNIGHT ? `${DAY_AFTER}T00:00:00` : `${TYPED}T17:00:00`
+    const document = documentOf(hours, [taskRow(DESIGN, { start: `2027-01-06T${hours.startTime}`, finish: '2027-01-12T00:00:00', actualStart: `2027-01-06T${hours.startTime}`, actualStop })], { project: { statusDate: held } })
+    const choice = rowsOf(document).flatMap((row) => row.choices).find((one) => one.action === 'moveStatusDateToActual')
+    expect(choice?.after).toEqual({ type: 'dateTime', dateTime: written })
+    expect(tableText(document, written)).toBe(shown)
   })
 })
 

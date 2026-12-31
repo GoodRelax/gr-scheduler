@@ -782,14 +782,13 @@ export function chosenOnScreenTaskCount(context: InputContext): number {
 }
 
 // Spec: IMPS-310, IMPS-766
-// Why: the start side counts a milestone's shown day, the finish side the last day covered, so a milestone aligned to a finish stands at that instant.
 /** @purity pure */
 function alignedEndDayOf(task: Task, project: Project, isAlignedByStart: boolean): CalendarDay | null {
-  return isAlignedByStart ? shownDayOf(task.start) : finishSideDayOf(task.finish, project)
+  if (isAlignedByStart) return shownDayOf(task.start)
+  return finishSideDayOf(task.finish, project)
 }
 
 // Spec: FR-034, SL-7b, IMPS-310, IMPS-2364
-// Why: both ends move by the one count of days and keep their times, so the length stays.
 /** @purity pure */
 export function alignWrites(context: InputContext, isAlignedByStart: boolean): readonly DocumentCommand[] {
   const chosen = context.selection.items.filter((one) => one.kind === 'task')

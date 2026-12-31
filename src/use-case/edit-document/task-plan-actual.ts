@@ -505,8 +505,7 @@ function dummyActualEndOf(within: WorkingCalendar, start: number, snapMinutes: n
 }
 
 // Spec: IMPS-909, WT-5
-// Why: with time of day shown the instant itself, a date-only text read on its side; never the day's default time.
-// Why: a milestone covers no day, so the day it is shown as takes the default time, not the last day it covers.
+// Why: with time of day shown the instant itself; hidden, the default time of the day, which for a milestone is the day it is shown as.
 /** @purity pure */
 function dummyStartText(text: string, day: CalendarDay, frame: DummyActualFrame): string {
   if (!frame.isTimeOfDayVisible) return textOfStartSide(frame.milestone ? shownDayOf(text) ?? day : day, frame.project, frame.milestone)
@@ -515,7 +514,6 @@ function dummyStartText(text: string, day: CalendarDay, frame: DummyActualFrame)
 }
 
 // Spec: IMPS-440, IMPS-448
-// Why: a milestone is a point on its instant; a timed actual runs S-585; otherwise it ends on the floor day.
 /** @purity pure */
 function dummyLastText(actualStart: string, startDay: CalendarDay, frame: DummyActualFrame): string {
   if (frame.milestone) return actualStart

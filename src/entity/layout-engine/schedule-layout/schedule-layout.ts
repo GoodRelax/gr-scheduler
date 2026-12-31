@@ -444,15 +444,8 @@ function actualSpanOf(
 // Spec: DA-4, RV-6
 // Why: the tip stands where a plan right end, or a milestone's diamond, of the same date-time would (IMPS-2360).
 /** @purity pure */
-function deadlineXOf(
-  task: Task,
-  reader: EdgeReader,
-  originSerial: number,
-  pxPerDay: number,
-  originX: number,
-): number | null {
-  const at = reader.edge(task.deadline, 'finish')
-  return at === null ? null : xAtEdge(at, originSerial, pxPerDay, originX)
+function deadlineXOf(edge: number | null, originSerial: number, pxPerDay: number, originX: number): number | null {
+  return edge === null ? null : xAtEdge(edge, originSerial, pxPerDay, originX)
 }
 
 // Spec: DA-2, OC-9
@@ -717,7 +710,7 @@ export function documentLayoutOf(
       const outsideLabelWidth = labelWidth(outsideLabel, font, settings)
       const outsideWidth =
         outsideLabel === '' ? 0 : settings.assigneeLabelGapPx + assigneeHaloReachOf(font, settings) + outsideLabelWidth
-      const deadlineX = deadlineXOf(task, reader, originSerial, pxPerDay, originX)
+      const deadlineX = deadlineXOf(reader.edge(task.deadline, 'finish'), originSerial, pxPerDay, originX)
       const references = { held: heldReference, planOnly: planOnlyReference }
       const labeledX0 = labeledLeftOf(kind, references, { x, actual, nameX: laid.nameX, outsideWidth })
       const labeled = { x0: labeledX0, x1: labeledX1 }

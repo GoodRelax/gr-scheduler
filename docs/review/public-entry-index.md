@@ -120,8 +120,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `diagnoseDelay` | entry | function | `src/entity/document-model/schedule/delay-diagnosis.ts#diagnoseDelay` | PI-1 | 遅延診断のレポート（表 T-317）を作る。 |
 | `diagnosedMarkerRowsOf` | entry | function | `src/entity/document-model/schedule/bottleneck-detection.ts#diagnosedMarkerRowsOf` | PI-1 | 遅延診断を出しているあいだタスクグループレーンズに描く 表 T-315 の行（`DG-1` 〜 `DG-3`）を、`Task.uid` ごとに求める（`FR-133`）。 |
 | `DiagnosisBlocker` | entry | interface | `src/entity/document-model/schedule/delay-diagnosis.ts#DiagnosisBlocker` | PI-1 | 型。 |
-| `earliestPlanStartDayOf` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#earliestPlanStartDayOf` | PI-1 | 全体日程シフトの最初のタスクの開始日（表 T-379 の `WH-1`）—— `Task` の予定の開始の日のうち、いちばん早い日。 |
-| `edgeInstantOf` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#edgeInstantOf` | PI-1 | タスクグループレーンズに描く端（予定バー・実績バーの左右の端、マイルストーンの菱形の中心、期限、変更前の予定の輪郭の左右の端）が時間軸に立つ瞬間（分）。 |
+| `earliestPlanStartDayOf` | entry | function | `src/entity/document-model/schedule/calendar-day.ts#earliestPlanStartDayOf` | PI-1 | 全体日程シフトの最初のタスクの開始日（表 T-379 の `WH-1`）—— `Task` の予定の開始の日のうち、いちばん早い日。 |
+| `edgeInstantOf` | entry | function | `src/entity/document-model/schedule/calendar-day.ts#edgeInstantOf` | PI-1 | タスクグループレーンズに描く端（予定バー・実績バーの左右の端、マイルストーンの菱形の中心、期限、変更前の予定の輪郭の左右の端）が時間軸に立つ瞬間（分）。 |
 | `EndTaskDelay` | entry | interface | `src/entity/document-model/schedule/delay-diagnosis.ts#EndTaskDelay` | PI-1 | 型。 |
 | `EntityRows` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#EntityRows` | -- | interface EntityRows |
 | `Exception` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#Exception` | PI-1 | 型。 |
@@ -291,7 +291,10 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `markerStatesOf` | file only | function | `src/entity/document-model/schedule/bottleneck-detection.ts#markerStatesOf` | -- | function markerStatesOf(facts: Facts, unreliable: ReadonlySet<number>, bottlenecks: readonly Bottleneck[]): readonly TaskDiagnosisMark[] |
 | `pushOutsOf` | file only | function | `src/entity/document-model/schedule/bottleneck-detection.ts#pushOutsOf` | -- | function pushOutsOf(facts: Facts, flows: ReadonlyMap<number, Flow>, undiagnosable: ReadonlySet<number>): PushOuts |
 | `wallsOf` | file only | function | `src/entity/document-model/schedule/bottleneck-detection.ts#wallsOf` | -- | function wallsOf(facts: Facts, contradictions: readonly DelayFinding[]): Walls |
+| `dayWithoutTimeOf` | file only | function | `src/entity/document-model/schedule/calendar-day.ts#dayWithoutTimeOf` | -- | function dayWithoutTimeOf(text: StoredText): CalendarDay \| null |
+| `DefaultMinutes` | file only | interface | `src/entity/document-model/schedule/calendar-day.ts#DefaultMinutes` | -- | interface DefaultMinutes |
 | `isDateWithoutTime` | file only | function | `src/entity/document-model/schedule/calendar-day.ts#isDateWithoutTime` | -- | function isDateWithoutTime(text: string): boolean |
+| `markInstantOf` | file only | function | `src/entity/document-model/schedule/calendar-day.ts#markInstantOf` | -- | function markInstantOf(instant: number, defaults: DefaultMinutes): number |
 | `minuteOfClockText` | file only | function | `src/entity/document-model/schedule/calendar-day.ts#minuteOfClockText` | -- | function minuteOfClockText(text: string): number \| null |
 | `textOfDayAt` | file only | function | `src/entity/document-model/schedule/calendar-day.ts#textOfDayAt` | -- | function textOfDayAt(day: CalendarDay, time: string): string |
 | `utcWeekdayIndexOfSerial` | file only | function | `src/entity/document-model/schedule/calendar-day.ts#utcWeekdayIndexOfSerial` | -- | function utcWeekdayIndexOfSerial(value: number): number |
@@ -372,8 +375,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `DelayedProgressStatus` | file only | type | `src/entity/document-model/schedule/task-delay.ts#DelayedProgressStatus` | -- | type DelayedProgressStatus = 'inProgress' \| 'notStarted' \| 'suspendedWithResumeDate' |
 | `taskGroupPathReaderOf` | file only | function | `src/entity/document-model/schedule/task-group-names.ts#taskGroupPathReaderOf` | -- | function taskGroupPathReaderOf(schedule: ScheduleData): (taskGroupId: string) => readonly string[] |
 | `dayOnSideReader` | file only | function | `src/entity/document-model/schedule/working-calendar.ts#dayOnSideReader` | -- | function dayOnSideReader(held: DefaultFinishHolder): (text: StoredText, side: DateTimeSide) => CalendarDay \| null |
-| `DefaultMinutes` | file only | interface | `src/entity/document-model/schedule/working-calendar.ts#DefaultMinutes` | -- | interface DefaultMinutes |
-| `markInstantOf` | file only | function | `src/entity/document-model/schedule/working-calendar.ts#markInstantOf` | -- | function markInstantOf(instant: number, defaults: DefaultMinutes): number |
 | `MinuteSpan` | file only | interface | `src/entity/document-model/schedule/working-calendar.ts#MinuteSpan` | -- | interface MinuteSpan |
 | `WorkingCalendarReader` | file only | interface | `src/entity/document-model/schedule/working-calendar.ts#WorkingCalendarReader` | -- | interface WorkingCalendarReader |
 | `workingCalendarReaderOf` | file only | function | `src/entity/document-model/schedule/working-calendar.ts#workingCalendarReaderOf` | -- | function workingCalendarReaderOf(within: WorkingCalendar): WorkingCalendarReader |
@@ -3697,4 +3698,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1568 name(s) leave through a public entry (1013 of them published by table T-064), 1804 more are exported by a file and not by its entry.
+Totals: 1568 name(s) leave through a public entry (1013 of them published by table T-064), 1805 more are exported by a file and not by its entry.

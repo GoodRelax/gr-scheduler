@@ -4,7 +4,7 @@
 // @purity    pure
 
 import {
-  compareDays, dayFromSerial, dayOf, dayOnSideOf, finishSideDayOf, isSameDay, daySerialOf, startColumnDayOf, textOfDay, textOfInstant,
+  compareDays, dayFromSerial, dayOf, dayOnSideOf, finishSideDayOf, isDateWithoutTime, isSameDay, daySerialOf, shownDayOf, startColumnDayOf, textOfDay, textOfInstant,
   type CalendarDay, type DateTimeSide,
   type StoredText,
 } from './calendar-day'
@@ -25,6 +25,7 @@ import {
   startSideOf,
   textOfFinishSide,
   textOfStartSide,
+  textOfTypedFinishSide,
   type WorkingCalendar,
 } from './working-calendar'
 
@@ -224,7 +225,7 @@ function linksValue(links: readonly DelayFixLink[]): DelayFixValue {
 /** @purity pure */
 function onDay(context: FixContext, held: string | null | undefined, day: CalendarDay, fallback: string, side: DateTimeSide): string {
   const heldDay = dayOf(held)
-  if (held === null || held === undefined || heldDay === null) return fallback
+  if (held === null || held === undefined || heldDay === null || isDateWithoutTime(held)) return fallback
   const sideDay = dayOnSideOf(held, side, projectOf(context.schedule))
   const at = sideDay === null ? day : dayFromSerial(daySerialOf(day) + daySerialOf(heldDay) - daySerialOf(sideDay))
   return `${textOfDay(at).slice(0, DATE_LENGTH)}${held.slice(DATE_LENGTH)}`
@@ -234,11 +235,6 @@ function onDay(context: FixContext, held: string | null | undefined, day: Calend
 function startSideOn(context: FixContext, task: Task, held: string | null | undefined, day: CalendarDay): string {
   const project = projectOf(context.schedule)
   return onDay(context, held, day, task.milestone === true ? textOfFinishSide(day, project) : textOfStartSide(day, project, false), startSideOf(task))
-}
-
-/** @purity pure */
-function finishSideOn(context: FixContext, held: string | null | undefined, day: CalendarDay): string {
-  return onDay(context, held, day, textOfFinishSide(day, projectOf(context.schedule)), 'finish')
 }
 
 /** @purity pure */
@@ -476,31 +472,29 @@ function duplicateDrafts(context: FixContext, finding: DelayFinding): readonly F
   return [draftOf({ ...base, fixKind: 'choose', choices })]
 }
 
-// Spec: FA-4, VC-4, PR-35, IMPS-679
+// Spec: FA-4, VC-4, PR-35, IMPS-679, IMPS-680
 /** @purity pure */
 function milestoneDateDrafts(context: FixContext, finding: DelayFinding): readonly FixDraft[] {
   const task = context.byUid.get(finding.taskUid)
   if (task === undefined || isSameDay(task.start, task.finish)) return []
   const choices = [task.start, task.finish].flatMap(/** @purity pure */ (text, at) => {
-    const day = finishSideDayOf(text, projectOf(context.schedule))
+    const day = shownDayOf(text)
     if (day === null) return []
-    const start = startSideOn(context, task, task.start, day)
-    const finish = finishSideOn(context, task.finish, day)
-    const outcome = planOutcome(task.uid, start, finish, datesValue([start, finish]))
+    const placed = textOfTypedFinishSide(day, projectOf(context.schedule))
+    const outcome = planOutcome(task.uid, placed, placed, datesValue([placed, placed]))
     return outcome === null ? [] : [choiceOf(at === 0 ? 'start' : 'finish', 'setPlannedDate', { dateTime: text }, outcome)]
   })
   const before = datesValue([task.start, task.finish])
   return [draftOf({ fixKind: 'choose', column: 'plannedDateField', before, choices, manualEditTarget: field(task.uid, 'plannedDateField') })]
 }
 
-// Spec: FA-5, FA-6, FA-7, FA-18, FA-22, PR-4
+// Spec: FA-18, FA-22, PR-4, IMPS-664, IMPS-680
 /** @purity pure */
 function actualStartOn(context: FixContext, task: Task, day: CalendarDay): FixOutcome | null {
-  const actualStart = startSideOn(context, task, task.actualStart ?? task.start, day)
+  const actualStart = textOfStartSide(day, projectOf(context.schedule), task.milestone === true)
   return actualsOutcome(task, { actualStart }, dateValue(actualStart))
 }
 
-// Spec: FA-13, FA-24, PR-6
 // Spec: FA-9, FA-13
 // Why: a task finished with no start of its own starts on its planned start, or on the finish day if that is earlier.
 /** @purity pure */
@@ -508,10 +502,13 @@ function actualStartBy(context: FixContext, task: Task, finishDay: CalendarDay):
   return task.actualStart ?? startSideOn(context, task, task.start, earlierDay(startColumnDayOf(task, task.start, projectOf(context.schedule)), finishDay) ?? finishDay)
 }
 
+// Spec: FA-13, FA-24, PR-6, IMPS-664, IMPS-680
 /** @purity pure */
 function actualFinishOn(context: FixContext, task: Task, day: CalendarDay): FixOutcome | null {
-  const actualFinish = finishSideOn(context, task.actualFinish ?? task.finish, day)
-  return actualsOutcome(task, { actualStart: actualStartBy(context, task, day), actualFinish }, dateValue(actualFinish))
+  const project = projectOf(context.schedule)
+  const actualFinish = textOfTypedFinishSide(day, project)
+  const lastDay = finishSideDayOf(actualFinish, project) ?? day
+  return actualsOutcome(task, { actualStart: actualStartBy(context, task, lastDay), actualFinish }, dateValue(actualFinish))
 }
 
 /** @purity pure */
@@ -530,7 +527,7 @@ function suggestedStartDraft(context: FixContext, task: Task, suggested: Calenda
 /** @purity pure */
 function notStartedDrafts(context: FixContext, finding: DelayFinding): readonly FixDraft[] {
   const task = context.byUid.get(finding.taskUid)
-  return task === undefined || task.actualStart !== undefined ? [] : [suggestedStartDraft(context, task, startColumnDayOf(task, task.start, projectOf(context.schedule)))]
+  return task === undefined || task.actualStart !== undefined ? [] : [suggestedStartDraft(context, task, shownDayOf(task.start))]
 }
 
 // Spec: FA-9, FA-14
@@ -665,7 +662,7 @@ function bindingEndDrafts(context: FixContext, finding: DelayFinding): readonly 
     column,
     other: predecessor.uid,
     before: dateValue(isByPredecessorStart ? predecessor.actualStart : predecessor.actualFinish),
-    suggested: bindsSuccessorStart(linkType) ? startColumnDayOf(successor, successor.actualStart, projectOf(context.schedule)) : finishSideDayOf(successor.actualFinish, projectOf(context.schedule)),
+    suggested: shownDayOf(bindsSuccessorStart(linkType) ? successor.actualStart : successor.actualFinish),
     outcomeOn: (day) => (isByPredecessorStart ? actualStartOn(context, predecessor, day) : actualFinishOn(context, predecessor, day)),
     manualEditTarget: field(predecessor.uid, column),
     related: [predecessor.uid],
@@ -771,7 +768,7 @@ function predecessorStartDrafts(context: FixContext, finding: DelayFinding): rea
   if (ends === null) return []
   const { predecessor, successor } = ends
   if (predecessor.actualStart !== undefined) return []
-  const suggested = earlierDay(startColumnDayOf(successor, successor.actualStart, projectOf(context.schedule)), startColumnDayOf(predecessor, predecessor.start, projectOf(context.schedule)))
+  const suggested = earlierDay(shownDayOf(successor.actualStart), shownDayOf(predecessor.start))
   return [{ ...suggestedStartDraft(context, predecessor, suggested), other: predecessor.uid, related: [predecessor.uid] }]
 }
 
@@ -822,8 +819,8 @@ function finishOmissionDrafts(context: FixContext, finding: DelayFinding): reado
   const started = tasksOf(context, context.successorsOf.get(task.uid) ?? NO_UIDS)
     .filter((one) => one.actualStart !== undefined && linksOf(one)
       .some((link) => link.predecessorUid === task.uid && link.type === FINISH_TO_START))
-  const earliest = started.map((one) => startColumnDayOf(one, one.actualStart, projectOf(context.schedule))).reduce<CalendarDay | null>(earlierDay, null)
-  const suggested = earliest === null ? null : laterDay(earliest, startColumnDayOf(task, task.actualStart, projectOf(context.schedule)))
+  const earliest = started.map((one) => shownDayOf(one.actualStart)).reduce<CalendarDay | null>(earlierDay, null)
+  const suggested = earliest === null ? null : laterDay(earliest, shownDayOf(task.actualStart))
   const successorUid = numberIn(finding, 'successorUid')
   return [draftOf({
     fixKind: 'suggestedDate',
