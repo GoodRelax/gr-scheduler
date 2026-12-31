@@ -164,8 +164,8 @@ export type ReopenApplied =
       readonly reason: ReopenRefusalReason
       readonly what: string
       readonly refusals?: readonly ReopenFault[]
-      // Spec: OP-4
-      readonly cause?: 'mspdiBaselineChoiceNeeded'
+      // Spec: OP-4, IMPS-2320
+      readonly cause?: 'mspdiBaselineChoiceNeeded' | 'missingReferenceChoiceNeeded'
     }
 
 // Spec: OP-22, FR-023
@@ -179,8 +179,9 @@ export interface ReopenFault {
 export interface ReopenPermission {
   readonly canDiscardUnsavedEdits: boolean
   readonly expectedStamp: DocumentStamp | null
-  // Why: null is the argument left out, which OP-4 tells apart from false (BGQA137 Q8 b).
+  // Why: null is the argument left out, which OP-4 and IMPS-2320 tell apart from false (BGQA137 Q8 b, BGQA143 Q8).
   readonly appliesMspdiBaseline: boolean | null
+  readonly removesMissingReferences: boolean | null
 }
 
 // <generated -- do not edit by hand>
@@ -955,13 +956,11 @@ const REOPEN_BROKE_MESSAGE = 'GRS did not reopen the file: the reopen broke part
 
 // Why: canDiscardUnsavedEdits is a boolean or left out, and true needs the stamp of the refusal the person was asked about (OP-22).
 /** @purity pure */
-function malformedReopenWhat(canDiscardUnsavedEdits: unknown, expectedStamp: unknown, appliesMspdiBaseline: unknown): string | null {
-  if (canDiscardUnsavedEdits !== undefined && canDiscardUnsavedEdits !== null && typeof canDiscardUnsavedEdits !== 'boolean') {
-    return 'reopenFile takes canDiscardUnsavedEdits as true or false'
+function malformedReopenWhat(expectedStamp: unknown, choices: Readonly<Record<string, unknown>>): string | null {
+  for (const [name, value] of Object.entries(choices)) {
+    if (value !== undefined && value !== null && typeof value !== 'boolean') return `reopenFile takes ${name} as true or false`
   }
-  if (appliesMspdiBaseline !== undefined && appliesMspdiBaseline !== null && typeof appliesMspdiBaseline !== 'boolean') {
-    return 'reopenFile takes appliesMspdiBaseline as true or false'
-  }
+  const canDiscardUnsavedEdits = choices['canDiscardUnsavedEdits']
   if (canDiscardUnsavedEdits !== true) return null
   return typeof expectedStamp === 'object' && expectedStamp !== null && !Array.isArray(expectedStamp)
     ? null
@@ -985,11 +984,12 @@ async function reopenFileThrough(
   canDiscardUnsavedEdits: unknown,
   expectedStamp: unknown,
   appliesMspdiBaseline: unknown,
+  removesMissingReferences: unknown,
 ): Promise<ReopenOutcome> {
   const snapshot = wiring.source.readSnapshot()
   const road = wiring.reopenOpenedFile
   if (road === undefined) return { isAccepted: false, refusal: notImplemented('reopenFile', snapshot, 'the wiring carries no reopen road') }
-  const malformed = malformedReopenWhat(canDiscardUnsavedEdits, expectedStamp, appliesMspdiBaseline)
+  const malformed = malformedReopenWhat(expectedStamp, { canDiscardUnsavedEdits, appliesMspdiBaseline, removesMissingReferences })
   if (malformed !== null) return { isAccepted: false, refusal: agentRefusal('reopenFile', 'malformedRequest', snapshot, malformed, []) }
   const busy = busyRefusalOf('reopenFile', snapshot)
   if (busy !== null) return { isAccepted: false, refusal: busy }
@@ -1000,6 +1000,7 @@ async function reopenFileThrough(
       canDiscardUnsavedEdits: isDiscardAgreed,
       expectedStamp: isDiscardAgreed ? (expectedStamp as DocumentStamp) : null,
       appliesMspdiBaseline: typeof appliesMspdiBaseline === 'boolean' ? appliesMspdiBaseline : null,
+      removesMissingReferences: typeof removesMissingReferences === 'boolean' ? removesMissingReferences : null,
     })
   } catch {
     applied = { isReplaced: false, reason: 'importNotApplied', what: REOPEN_BROKE_MESSAGE }
@@ -1268,7 +1269,8 @@ export function agentApiMembers(wiring: AgentApiWiring): AgentApi {
     requestOpenFile: (): ImportOutcome => askToOpenFileThrough(wiring),
 
     /** @purity non-pure */
-    reopenFile: (canDiscardUnsavedEdits, expectedStamp, appliesMspdiBaseline) => reopenFileThrough(wiring, canDiscardUnsavedEdits, expectedStamp, appliesMspdiBaseline),
+    reopenFile: (canDiscardUnsavedEdits, expectedStamp, appliesMspdiBaseline, removesMissingReferences) =>
+      reopenFileThrough(wiring, canDiscardUnsavedEdits, expectedStamp, appliesMspdiBaseline, removesMissingReferences),
 
     /** @purity non-pure */
     applyFixProposals: (expectedStamp: DocumentStamp, fixProposalKeys: readonly string[]): WriteOutcome =>

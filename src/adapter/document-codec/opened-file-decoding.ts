@@ -18,7 +18,7 @@ const NOT_MSPDI_SCHEMA_REASON: 'RS-96' = 'RS-96'
 
 const UNUSABLE_MSPDI_VALUE_REASON: 'RS-109' = 'RS-109'
 
-const NO_EXCLUSIONS: MspdiExclusions = Object.freeze({ droppedTaskNames: [], skippedPredecessorLinks: [] })
+const NO_EXCLUSIONS: MspdiExclusions = Object.freeze({ droppedTaskNames: [], skippedPredecessorLinks: [], removedParentReferences: [], skippedBaselines: [] })
 
 export interface DecodedIntake {
   readonly document: Document
@@ -53,19 +53,21 @@ export interface BrokenIntake {
 export interface UnreadableMspdi {
   readonly unlistedFaultCount: number
   readonly structureRefusals: readonly MspdiStructureRefusal[]
+  // Spec: RS-140
+  readonly loopTaskNames?: readonly (string | null)[]
 }
 
 interface MspdiStructureRefusal {
-  readonly rule: 'IV-1' | 'IV-2' | 'MR-10'
+  readonly rule: 'IV-1' | 'IV-2' | 'RS-140'
   readonly at: string
   readonly what: string
 }
 
-// Why: a predecessor ring keeps MR-10, no row of table T-220, so it falls to RS-15 until BGQA143 Q4 names its words.
+// Spec: MR-10, RS-140
 const STRUCTURE_RULE_OF: { readonly [Reason in TaskStructureFault['reason']]: MspdiStructureRefusal['rule'] } = {
   duplicateTaskUid: 'IV-1',
   missingParentTask: 'IV-2',
-  predecessorCycle: 'MR-10',
+  predecessorCycle: 'RS-140',
 }
 
 // Spec: MR-10, MR-15, FR-076
@@ -76,7 +78,8 @@ function unreadableMspdiOf(read: Extract<ReturnType<typeof documentFromMspdi>, {
     return { unlistedFaultCount: read.faults.length, structureRefusals: [] }
   }
   const rule = STRUCTURE_RULE_OF[reason]
-  return { unlistedFaultCount: 0, structureRefusals: read.faults.map(/** @purity pure */ (fault) => ({ rule, at: fault.at, what: fault.what })) }
+  const structureRefusals = read.faults.map(/** @purity pure */ (fault) => ({ rule, at: fault.at, what: fault.what }))
+  return { unlistedFaultCount: 0, structureRefusals, ...(read.loopTaskNames === undefined ? {} : { loopTaskNames: read.loopTaskNames }) }
 }
 
 // Spec: IMPS-2109
@@ -132,7 +135,7 @@ export function decodedDocument(
     unlistedNoticeCount: read.notices.length,
     isNewerFormat: false,
     exceptionDaysWithUnreadTimes: read.exceptionDaysWithUnreadTimes,
-    exclusions: { droppedTaskNames: read.droppedTaskNames, skippedPredecessorLinks: read.skippedPredecessorLinks },
+    exclusions: { droppedTaskNames: read.droppedTaskNames, skippedPredecessorLinks: read.skippedPredecessorLinks, removedParentReferences: read.removedParentReferences, skippedBaselines: read.skippedBaselines },
   }
 }
 

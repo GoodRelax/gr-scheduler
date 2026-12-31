@@ -107,7 +107,7 @@ const WATERMARK_ROW: IconId = 'IC-41'
 
 const RESOURCE_LIST_ROW: IconId = 'IC-62'
 
-const FLOW_SURFACES_AWAITING_ANSWER: ReadonlySet<string> = new Set(['U-56', 'U-61'])
+const FLOW_SURFACES_AWAITING_ANSWER: ReadonlySet<string> = new Set(['U-56', 'U-61', 'U-72', 'U-73'])
 
 interface EntranceFacts {
   readonly settings: DocumentSettings
@@ -164,7 +164,7 @@ function isFlowSurfaceOpen(open: ScreenValues['currentDialogDisplayState']): boo
 }
 
 // Spec: IMPS-1108
-// Why: T-280 refuses a surface entry over U-56 / U-61 with RS-27; IC-41 opens one only while shown.
+// Why: T-280 refuses a surface entry over U-56, U-61, U-72 or U-73 with RS-27; IC-41 opens one only while shown.
 /** @purity pure */
 function isSurfaceEntryRefused(row: IconRosterRow, facts: EntranceFacts): boolean {
   if (!facts.isFlowAwaitingAnswer) return false

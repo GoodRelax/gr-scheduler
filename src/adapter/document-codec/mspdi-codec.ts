@@ -39,7 +39,7 @@ import {
 } from './mspdi-child-placement'
 import { claimedFrames, withSlopesReadToFit, writtenSlopeDefinitions } from './mspdi-slope-frames'
 import { firstUnusableScheduleValue, mspdiFault, parentsInFileOrder, readXml, writtenXml, type MspdiFault, type MspdiRefusalReason, type UnusableMspdiValue, type XmlElement } from './mspdi-xml'
-import { type MspdiAssignees, mspdiAssigneesOf, type SkippedPredecessorLink, tasksFromRoot, writtenTasks } from './mspdi-tasks'
+import { type MspdiAssignees, mspdiAssigneesOf, type RemovedParentReference, type SkippedBaseline, type SkippedPredecessorLink, tasksFromRoot, writtenTasks } from './mspdi-tasks'
 import { mspdiCalendarOf } from './mspdi-progress-reading'
 import { FULL_ASSIGNMENT_PERCENT, latestTaskFinish, mspdiDateTimeOf, type MspdiProgress, workTextOf } from './mspdi-progress-writing'
 import { calendarsFromRoot, exceptionDaysWithUnreadTimes, type ExceptionDayWithUnreadTimes, scheduleWithExportCalendar, writtenCalendars } from './mspdi-calendars'
@@ -54,6 +54,8 @@ export interface MspdiNotice {
 export interface MspdiExclusions {
   readonly droppedTaskNames: readonly (string | null)[]
   readonly skippedPredecessorLinks: readonly SkippedPredecessorLink[]
+  readonly removedParentReferences: readonly RemovedParentReference[]
+  readonly skippedBaselines: readonly SkippedBaseline[]
 }
 
 export type MspdiDecoding =
@@ -72,6 +74,8 @@ export type MspdiDecoding =
       readonly reason: MspdiRefusalReason
       readonly faults: readonly MspdiFault[]
       readonly unusableValue?: UnusableMspdiValue
+      // Spec: RS-140
+      readonly loopTaskNames?: readonly (string | null)[]
       // Spec: OP-22
       // Why: the text is no XML at all (written partway), apart from an XML that breaks the MSPDI schema.
       readonly isNotXml?: true
@@ -381,13 +385,15 @@ export function documentFromMspdi(text: string, current: Document): MspdiDecodin
   const stray = straySummaryFaults(root)
   if (stray.length > 0) return { ok: false, reason: 'strayProjectSummary', faults: stray }
   const read = scheduleDataFromRoot(root, reading.rootNamespace, current.scheduleData)
-  if ('fault' in read) return { ok: false, reason: read.reason, faults: [read.fault] }
+  if ('fault' in read) return { ok: false, reason: read.reason, faults: [read.fault], ...(read.loopTaskNames === undefined ? {} : { loopTaskNames: read.loopTaskNames }) }
   const { scheduleData, shortenedSlopeTasks } = withSlopesReadToFit(read.scheduleData)
   return {
     ok: true,
     notices: read.notices,
     droppedTaskNames: read.droppedTaskNames,
     skippedPredecessorLinks: read.skippedPredecessorLinks,
+    removedParentReferences: read.removedParentReferences,
+    skippedBaselines: read.skippedBaselines,
     duplicateLeaves: duplicateLeafCount(root),
     shortenedSlopeTasks,
     exceptionDaysWithUnreadTimes: exceptionDaysWithUnreadTimes(withExceptionDatesAsRead(scheduleData)),
@@ -462,6 +468,7 @@ export interface ScheduleDataReading extends MspdiExclusions {
 export interface TaskStructureFault {
   readonly reason: 'duplicateTaskUid' | 'missingParentTask' | 'predecessorCycle'
   readonly fault: MspdiFault
+  readonly loopTaskNames?: readonly (string | null)[]
 }
 
 // Spec: MR-4, MR-17, IMPS-936
@@ -523,6 +530,8 @@ function scheduleDataFromRoot(
     notices: [...calendars.notices, ...tasks.notices, ...resources.notices, ...assignments.notices],
     droppedTaskNames: tasks.droppedTaskNames,
     skippedPredecessorLinks: tasks.skippedPredecessorLinks,
+    removedParentReferences: tasks.removedParentReferences,
+    skippedBaselines: tasks.skippedBaselines,
   }
 }
 

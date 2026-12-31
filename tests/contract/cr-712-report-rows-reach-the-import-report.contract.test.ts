@@ -95,6 +95,8 @@ function landed(reportedCounts: unknown): SessionEvent {
     type: 'documentOpenApplied',
     droppedTaskNames: [],
     skippedPredecessorLinks: [],
+    removedParentReferences: [],
+    skippedBaselines: [],
     missingTaskNames: [],
     exceptionDaysWithUnreadTimes: [],
     openedFileName: 'incoming.json',
@@ -129,7 +131,8 @@ describe('FR-076, U-62, MG-14, RS-51 and EP-22 read as CR-712 E-05 wrote them', 
     expect(u62).toContain(U_62_WHAT_IT_IS)
     expect(u62).toContain(U_62_A_COUNT_ROW)
     expect(u62).toContain(U_62_A_NAME_TASK_GROUP)
-    expect(u62).toContain('除いた先行の指定を持つ理由（`RS-121`）は、その理由の語の下に、除いた指定を 1 行ずつ並べる（`MR-15`・`MR-18`）。')
+    expect(u62).toContain('除いた先行の指定を持つ理由（`RS-121`）と除いた親の指定を持つ理由（`RS-142`）は、その理由の語と次の一手の下に、除いた指定を 1 行ずつ並べる（`MR-15`・`MR-18`・`IMPS-2320`）。')
+    expect(u62).toContain('取り込まなかった前回予定を持つ理由（`RS-141`）は、その理由の語と次の一手の下に、タスクごとに 1 行ずつ並べる（`MR-16`・`MR-18`）。')
     expect(u62).toContain(U_62_ONCE_ON_APPLYING)
     expect(u62).toContain(U_62_NO_ZERO_COUNT)
   })

@@ -20,7 +20,7 @@ const BUSY_NONE = {
   fileFlow: { currentConfirmationState: { kind: 'notAsked' }, currentFileOperationState: { kind: 'idle' } },
 }
 
-const PERMIT_NOTHING = { canDiscardUnsavedEdits: false, expectedStamp: null, appliesMspdiBaseline: null }
+const PERMIT_NOTHING = { canDiscardUnsavedEdits: false, expectedStamp: null, appliesMspdiBaseline: null, removesMissingReferences: null }
 
 interface CheckBench {
   readonly road: ReopenCheckRoad

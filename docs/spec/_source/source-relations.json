@@ -214,12 +214,12 @@
    "to": "docs/spec/_source/notification-reasons.json",
    "family": "RS",
    "fields": {
-    "specTableRowId": 106
+    "specTableRowId": 107
    },
    "prefixes": [
     "RS"
    ],
-   "count": 106
+   "count": 107
   },
   {
    "from": "docs/spec/_source/display-words.json",
@@ -1130,12 +1130,12 @@
   {
    "from": "docs/spec/_source/notification-reasons.json",
    "to": "docs/spec UIDs",
-   "count": 87
+   "count": 89
   },
   {
    "from": "docs/spec/_source/notification-reasons.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 363
+   "count": 368
   },
   {
    "from": "docs/spec/_source/notification-reasons.json",
@@ -1210,7 +1210,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 974
+   "count": 979
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1738,7 +1738,7 @@
    "EL": 21,
    "EN": 9,
    "EP": 25,
-   "EX": 46,
+   "EX": 47,
    "EZ": 12,
    "FA": 26,
    "FD": 9,
@@ -1774,7 +1774,7 @@
    "LM": 26,
    "LP": 8,
    "MC": 14,
-   "MG": 17,
+   "MG": 18,
    "MH": 5,
    "MK": 17,
    "MM": 4,
@@ -1926,7 +1926,7 @@
   },
   "docs/spec/_source/notification-reasons.json": {
    "QN": 21,
-   "RS": 111
+   "RS": 112
   },
   "docs/spec/_source/property-items.json": {
    "PR": 52

@@ -2573,6 +2573,39 @@ const PARENT_TASK_CHOICE = (isArmed: boolean): Frame =>
 const TELLING = (manner: string, reason: string): Frame =>
   frameWith({ readings: sessionWith({ notifications: [{ manner, reason, affectedCount: null }] }) })
 
+// Spec: MR-18, U-62, RS-121, RS-141, RS-142, IMPS-2320
+// Why: the line words of a reason are forms with slots, so this frame fills every slot with an ASCII stand-in and
+// the case fills the form with the same stand-ins before it looks; {items} is the joined pieces, read as any text.
+const REPORT_LINE_SLOTS: Readonly<Record<string, string>> = {
+  successorName: 'a task', predecessorUid: '99', childName: 'a task', parentUid: '7', taskName: 'a task', value: '2027-02-30T08:00:00',
+}
+const IMPORT_REPORT_LINES = frameWith({
+  root: rootWithSurface('Import Report Dialog'),
+  readings: sessionWith({
+    skippedPredecessorLinks: [{ successorName: 'a task', predecessorUid: 99 }],
+    removedParentReferences: [{ childName: 'a task', parentUid: 7 }, { childName: 'a task', parentUid: null }],
+    skippedBaselines: [{ taskName: 'a task', start: '2027-02-30T08:00:00', finish: '2027-02-30T08:00:00' }],
+  }),
+})
+// Spec: RS-140, MR-10
+const PREDECESSOR_LOOP_TELLING = frameWith({
+  readings: sessionWith({ notifications: [{ manner: 'NT-1', reason: 'RS-140', affectedCount: null }], loopTaskNames: ['a task'] }),
+})
+// Spec: IV-4, IMPS-933
+const PARENT_LOOP_TELLING = frameWith({
+  readings: sessionWith({ notifications: [{ manner: 'NT-1', reason: 'IV-4', affectedCount: null }], loopTaskNames: ['a task'] }),
+})
+const LINE_FRAMES: ReadonlySet<Frame> = new Set([IMPORT_REPORT_LINES, PREDECESSOR_LOOP_TELLING, PARENT_LOOP_TELLING])
+const isReportLineField = (cell: { readonly section: string; readonly field: string }): boolean =>
+  (cell.section === 'reasons' || cell.section === 'invariants') && /^line/.test(cell.field)
+const reportLineFramesShowing = (field: string, word: string, language: string): readonly { readonly what: string; readonly frame: Frame }[] => {
+  const escaped = word.replace(/[.*+?^$()|[\]\\]/g, '\\$&')
+  const body = escaped.replace(/\{([A-Za-z]+)\}/g, (slot: string, name: string) =>
+    name === 'items' ? '.+' : (REPORT_LINE_SLOTS[name] ?? slot).replace(/[.*+?^$()|[\]\\]/g, '\\$&'))
+  const pattern = new RegExp(field === 'line' || field === 'lineNoParent' ? `^${body}$` : body, 'u')
+  return FRAMES.filter((one) => LINE_FRAMES.has(one.frame) && stringsOfView(viewOf(screenViewFromRegions, one.frame, language)).some((text) => pattern.test(text)))
+}
+
 // Why: one frame is counted once however many places stand on it, by identity: the acceptance
 // sweep costs words x frames, and two lookalike frames are both still built.
 const FRAMES: readonly { readonly what: string; readonly frame: Frame }[] = (() => {
@@ -2592,6 +2625,9 @@ const FRAMES: readonly { readonly what: string; readonly frame: Frame }[] = (() 
       what: `the import refusal ${row} of table T-220 raises, in the manner of ${IMPORT_REFUSAL_MANNER}`,
       frame: TELLING(IMPORT_REFUSAL_MANNER, row),
     })),
+    { what: 'the Import Report Dialog listing one line of each form (MR-18)', frame: IMPORT_REPORT_LINES },
+    { what: 'the RS-140 refusal naming a task on the ring (MR-10)', frame: PREDECESSOR_LOOP_TELLING },
+    { what: 'the IV-4 refusal naming a task on the parent loop (IMPS-933)', frame: PARENT_LOOP_TELLING },
     { what: 'a picked task group that is placed (MH-3 of table T-338)', frame: TASK_GROUP_PLACED },
     { what: 'the QN-12 chooser while parent tasks are armed', frame: PARENT_TASK_CHOICE(true) },
     { what: 'the QN-12 chooser while nothing is armed', frame: PARENT_TASK_CHOICE(false) },
@@ -3166,6 +3202,8 @@ describe('CR-194 section 5 / PND-160 -- fill one word of the manuscript and it r
                 ? countSlottedFramesShowing(cell.word, cell.language)
                 : cell.section === 'settings' && NUMBERED_SETTINGS_ROWS.has(cell.key)
                 ? framesShowing(`${printed}${FIRST_ROW_NUMBER}`, cell.language)
+                : isReportLineField(cell)
+                ? reportLineFramesShowing(cell.field, cell.word, cell.language)
                 : cell.section === 'reasons' && printed.includes(CALLER_NAME_SLOT)
                 ? framesShowing(printed.split(CALLER_NAME_SLOT).join(unnamedCallerWord(cell.language)), cell.language)
                 : framesShowing(printed, cell.language)

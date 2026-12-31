@@ -6,6 +6,7 @@
 import type {
   Confirmation,
   ConfirmationAnswer,
+  ConfirmationItem,
   DisplayLanguage,
   LinkedWords,
   Notification,
@@ -689,8 +690,15 @@ function slopeLimitLines(reason: string, limit: string | null | undefined, langu
   return [word.replace('{limit}', limit)]
 }
 
+// Spec: RS-140, MR-10, IV-4, IMPS-933
 /** @purity pure */
-function toldNotification(raised: RaisedNotification, language: DisplayLanguage, readings: Pick<ScreenViewReadings, 'relayPageAddress' | 'unusableMspdiValue' | 'refusedSlopeLimit'>): Notification {
+function loopTaskLines(reason: string, names: ScreenViewReadings['loopTaskNames'], language: DisplayLanguage): readonly string[] {
+  if ((reason !== 'RS-140' && reason !== 'IV-4') || names == null) return []
+  return names.map(/** @purity pure */ (name) => filledOnce(lineWordOf(reason, 'line', language), { taskName: shownNameOf(name, language) }))
+}
+
+/** @purity pure */
+function toldNotification(raised: RaisedNotification, language: DisplayLanguage, readings: Pick<ScreenViewReadings, 'relayPageAddress' | 'unusableMspdiValue' | 'refusedSlopeLimit' | 'loopTaskNames'>): Notification {
   const relayPageAddress = readings.relayPageAddress ?? null
   const nextStep = reasonWord(raised.reason, 'nextStep', language, relayPageAddress)
   const link = reasonNextStepLink(raised.reason, language, relayPageAddress)
@@ -702,7 +710,11 @@ function toldNotification(raised: RaisedNotification, language: DisplayLanguage,
     ...reasonsHeadMark([raised], language),
     ...counted,
     text: fieldLimitText(mspdiValueNamedText(counted.text, readings.unusableMspdiValue), raised),
-    nextSteps: [...slopeLimitLines(raised.reason, readings.refusedSlopeLimit, language), ...(nextStep === NO_WORDS ? NO_NEXT_STEPS : [nextStep])],
+    nextSteps: [
+      ...loopTaskLines(raised.reason, readings.loopTaskNames, language),
+      ...slopeLimitLines(raised.reason, readings.refusedSlopeLimit, language),
+      ...(nextStep === NO_WORDS ? NO_NEXT_STEPS : [nextStep]),
+    ],
     ...(link === null ? {} : { nextStepLinks: [link] }),
     dismissText: dismissText(language),
     dismissKey: dismissKeyOf(raised),
@@ -791,6 +803,60 @@ function parentTaskChoiceOf(choice: ParentTaskChoice, language: DisplayLanguage)
   }
 }
 
+// Spec: QN-30, IMPS-2320
+const REASON_WORDS = new Map<string, Readonly<Record<string, unknown>>>(displayWords.reasons.map((entry) => [entry.specTableRowId, entry]))
+
+const INVARIANT_WORDS = new Map<string, Readonly<Record<string, unknown>>>(displayWords.invariants.map((entry) => [entry.specTableRowId, entry]))
+
+const NO_NAME_WORDS = displayWords.searchWindow.find((entry) => entry.part === 'noName')?.text
+
+export interface ImportReferenceReadings {
+  readonly skippedPredecessorLinks?: readonly { readonly successorName: string | null; readonly predecessorUid: number }[]
+  readonly removedParentReferences?: readonly { readonly childName: string | null; readonly parentUid: number | null }[]
+  readonly skippedBaselines?: readonly { readonly taskName: string | null; readonly start: string | null; readonly finish: string | null }[]
+  readonly loopTaskNames?: readonly (string | null)[] | null | undefined
+}
+
+/** @purity pure */
+function lineWordOf(reason: string, field: string, language: DisplayLanguage): string {
+  return ((REASON_WORDS.get(reason) ?? INVARIANT_WORDS.get(reason))?.[field] as Readonly<Record<DisplayLanguage, string>> | undefined)?.[language] ?? ''
+}
+
+/** @purity pure */
+function shownNameOf(name: string | null | undefined, language: DisplayLanguage): string {
+  return name === null || name === undefined || name === '' ? (NO_NAME_WORDS?.[language] ?? '') : name
+}
+
+// Spec: MR-18, RS-121, QN-30, IMPS-2320
+/** @purity pure */
+export function skippedLinkLine(successorName: string | null, predecessorUid: number, language: DisplayLanguage): string {
+  return filledOnce(lineWordOf('RS-121', 'line', language), { successorName: shownNameOf(successorName, language), predecessorUid: String(predecessorUid) })
+}
+
+// Spec: MR-18, RS-142, QN-30, IMPS-2320
+/** @purity pure */
+export function removedParentLine(childName: string | null, parentUid: number | null, language: DisplayLanguage): string {
+  const childNameShown = shownNameOf(childName, language)
+  if (parentUid === null) return filledOnce(lineWordOf('RS-142', 'lineNoParent', language), { childName: childNameShown })
+  return filledOnce(lineWordOf('RS-142', 'line', language), { childName: childNameShown, parentUid: String(parentUid) })
+}
+
+// Spec: MR-16, MR-18, RS-141
+/** @purity pure */
+export function skippedBaselineLine(taskName: string | null, start: string | null, finish: string | null, language: DisplayLanguage): string {
+  const items = [
+    ...(start === null ? [] : [filledOnce(lineWordOf('RS-141', 'lineItemStart', language), { value: start })]),
+    ...(finish === null ? [] : [filledOnce(lineWordOf('RS-141', 'lineItemFinish', language), { value: finish })]),
+  ].join(lineWordOf('RS-141', 'lineItemSeparator', language))
+  return filledOnce(lineWordOf('RS-141', 'line', language), { taskName: shownNameOf(taskName, language), items })
+}
+
+/** @purity pure */
+function referenceLineOf(item: ConfirmationItem, reference: NonNullable<ConfirmationItem['reference']>, language: DisplayLanguage): string {
+  if (reference.kind === 'parent') return removedParentLine(item.name, reference.uid, language)
+  return skippedLinkLine(item.name, reference.uid ?? 0, language)
+}
+
 // Spec: NT-7
 /** @purity pure */
 export function confirmationFromSession(
@@ -803,6 +869,7 @@ export function confirmationFromSession(
   if (raised === null) return choice === null ? null : parentTaskChoiceOf(choice, language)
   return {
     ...raised,
+    items: raised.items.map(/** @purity pure */ (item) => (item.reference === undefined ? item : { ...item, name: referenceLineOf(item, item.reference, language) })),
     mannerText: mannerText(raised.manner, language),
     ...questionHeadMark(language),
     text: questionText(raised.question, language),

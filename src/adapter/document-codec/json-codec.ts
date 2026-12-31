@@ -512,7 +512,7 @@ export function documentFromJson(
   collectSchemaFaults(withHighlightDaysAsJudged(own), faults)
   const isNewer = formatVersion === 'newerThanKnown'
   const { refusing, shaped } = sortedFaults(own, faults, isNewer)
-  const unmatchedStates = progressStateFaultsOf(shaped)
+  const unmatchedStates = [...suspendedFalseFaultsOf(own), ...progressStateFaultsOf(shaped)]
   if (unmatchedStates.length > 0) return refusal(unmatchedStates, PROGRESS_STATE_REFUSAL_REASON)
   if (refusing.length > 0) {
     if (isNewer) return refusal(refusing, NEWER_SCHEMA_REFUSAL_REASON)
@@ -547,6 +547,17 @@ function progressStateFaultsOf(shaped: unknown): readonly JsonFault[] {
     faults.push(jsonFault(`${TASK_ROW_PREFIX}${index}`, `holds ${held} together, which matches no row of table T-019`))
   })
   return faults
+}
+
+// Spec: IMPS-388, RS-120, T-019
+/** @purity pure */
+function suspendedFalseFaultsOf(own: unknown): readonly JsonFault[] {
+  const tasks = isObject(own) && isObject(own['scheduleData']) ? own['scheduleData']['tasks'] : undefined
+  if (!Array.isArray(tasks)) return []
+  return tasks.flatMap(/** @purity pure */ (task: unknown, index) =>
+    isObject(task) && task['isSuspended'] === false
+      ? [jsonFault(`${TASK_ROW_PREFIX}${index}`, 'holds isSuspended false, which matches no row of table T-019')]
+      : [])
 }
 
 /** @purity pure */

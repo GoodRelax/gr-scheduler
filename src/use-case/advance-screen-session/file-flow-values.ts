@@ -45,8 +45,8 @@ export type FileFlowFixBundle = readonly { readonly key: string }[]
 
 export interface FileFlowQuestion {
   readonly manner: string
-  readonly question: 'QN-1' | 'QN-2' | 'QN-3' | 'QN-4' | 'QN-5' | 'QN-10' | 'QN-11' | 'QN-14' | 'QN-15' | 'QN-16' | 'QN-17' | 'QN-18' | 'QN-19' | 'QN-20' | 'QN-21' | 'QN-22' | 'QN-23'
-  readonly items: readonly { readonly name: string | null; readonly isShownOnAnotherTaskGroup: boolean }[]
+  readonly question: 'QN-1' | 'QN-2' | 'QN-3' | 'QN-4' | 'QN-5' | 'QN-10' | 'QN-11' | 'QN-14' | 'QN-15' | 'QN-16' | 'QN-17' | 'QN-18' | 'QN-19' | 'QN-20' | 'QN-21' | 'QN-22' | 'QN-23' | 'QN-30'
+  readonly items: readonly { readonly name: string | null; readonly isShownOnAnotherTaskGroup: boolean; readonly reference?: { readonly kind: 'predecessor' | 'parent'; readonly uid: number | null } }[]
 }
 
 // Why: what a change made, for the screen to stand on; held here so the translator, which reads this component,
@@ -86,6 +86,19 @@ export interface FileFlowSkippedPredecessorLink {
   readonly predecessorUid: number
 }
 
+// Spec: RS-142, IMPS-2320, MR-15
+export interface FileFlowRemovedParentReference {
+  readonly childName: string | null
+  readonly parentUid: number | null
+}
+
+// Spec: RS-141, MR-16
+export interface FileFlowSkippedBaseline {
+  readonly taskName: string | null
+  readonly start: string | null
+  readonly finish: string | null
+}
+
 // Spec: OP-12, T-024
 export type FileFlowDocumentFormat = string
 
@@ -111,6 +124,8 @@ export interface FileFlowValuesStateCarried {
   readonly openedFileName: string | null
   readonly droppedTaskNames: readonly (string | null)[]
   readonly skippedPredecessorLinks: readonly FileFlowSkippedPredecessorLink[]
+  readonly removedParentReferences: readonly FileFlowRemovedParentReference[]
+  readonly skippedBaselines: readonly FileFlowSkippedBaseline[]
   readonly missingTaskNames: readonly (string | null)[]
   readonly exceptionDaysWithUnreadTimes: readonly FileFlowExceptionDay[]
   readonly reportedCounts: readonly { readonly reason: string; readonly count: number }[]
@@ -142,6 +157,8 @@ export interface FileFlowValuesEventCarried {
   readonly surfaceName: string
   readonly droppedTaskNames: readonly (string | null)[]
   readonly skippedPredecessorLinks: FileFlowValuesStateCarried['skippedPredecessorLinks']
+  readonly removedParentReferences: FileFlowValuesStateCarried['removedParentReferences']
+  readonly skippedBaselines: FileFlowValuesStateCarried['skippedBaselines']
   readonly documentFormat: FileFlowDocumentFormat
   readonly missingTaskNames: FileFlowValuesStateCarried['missingTaskNames']
   readonly exceptionDaysWithUnreadTimes: FileFlowValuesStateCarried['exceptionDaysWithUnreadTimes']
@@ -166,6 +183,7 @@ interface FileFlowValuesEffectPayloads {
   readonly discardIncomingDocument: NoPayload
   readonly answerOverwriteQuestion: { readonly isProceeding: boolean }
   readonly answerBaselineQuestion: { readonly isProceeding: boolean }
+  readonly answerMissingReferenceQuestion: { readonly isProceeding: boolean }
   readonly carryOutOwedAction: { readonly owedAction: FileFlowOwedAction }
   readonly issueDelayFixBundle: { readonly fixBundle: FileFlowFixBundle | null }
 }
@@ -841,6 +859,10 @@ const NO_SKIPPED_LINKS: FileFlowValuesStateCarried['skippedPredecessorLinks'] = 
 
 const NO_REPORTED_COUNTS: FileFlowValuesStateCarried['reportedCounts'] = Object.freeze([])
 
+const NO_REMOVED_PARENTS: FileFlowValuesStateCarried['removedParentReferences'] = Object.freeze([])
+
+const NO_SKIPPED_BASELINES: FileFlowValuesStateCarried['skippedBaselines'] = Object.freeze([])
+
 const NO_EXCEPTION_DAYS: FileFlowValuesStateCarried['exceptionDaysWithUnreadTimes'] = Object.freeze([])
 
 const START_NEW_DOCUMENT: FileFlowOwedAction = Object.freeze({ kind: 'startNewDocument' })
@@ -852,6 +874,8 @@ export const emptyFileFlowValues: FileFlowValues = {
   openedFileName: null,
   droppedTaskNames: NO_TASK_NAMES,
   skippedPredecessorLinks: NO_SKIPPED_LINKS,
+  removedParentReferences: NO_REMOVED_PARENTS,
+  skippedBaselines: NO_SKIPPED_BASELINES,
   missingTaskNames: NO_TASK_NAMES,
   exceptionDaysWithUnreadTimes: NO_EXCEPTION_DAYS,
   reportedCounts: NO_REPORTED_COUNTS,
@@ -1035,6 +1059,8 @@ function landedRootOf(
     openedFileName,
     droppedTaskNames: event.droppedTaskNames,
     skippedPredecessorLinks: event.skippedPredecessorLinks,
+    removedParentReferences: event.removedParentReferences,
+    skippedBaselines: event.skippedBaselines,
     missingTaskNames: event.missingTaskNames,
     exceptionDaysWithUnreadTimes: event.exceptionDaysWithUnreadTimes,
     reportedCounts: event.reportedCounts,
@@ -1063,6 +1089,7 @@ const FILE_FLOW_PARTS: FileFlowValuesTableParts = {
     importIncomingDocument: (values, event) => ({ type: 'importIncomingDocument', answer: importAnswerOf(values, event) }),
     answerOverwriteQuestion: (_values, event) => ({ type: 'answerOverwriteQuestion', isProceeding: event.isProceeding }),
     answerBaselineQuestion: (_values, event) => ({ type: 'answerBaselineQuestion', isProceeding: event.isProceeding }),
+    answerMissingReferenceQuestion: (_values, event) => ({ type: 'answerMissingReferenceQuestion', isProceeding: event.isProceeding }),
     issueDelayFixBundle: (values) => ({ type: 'issueDelayFixBundle', fixBundle: writingHeld(values.currentFileOperationState)?.fixBundle ?? null }),
     carryOutOwedAction: (values, event) => ({ type: 'carryOutOwedAction', owedAction: owedActionOf(values, event) }),
   },
@@ -1073,6 +1100,8 @@ const FILE_FLOW_PARTS: FileFlowValuesTableParts = {
     flowSurfaceClosed: (_branch, values) => ({
       droppedTaskNames: emptied(values.droppedTaskNames, NO_TASK_NAMES),
       skippedPredecessorLinks: emptied(values.skippedPredecessorLinks, NO_SKIPPED_LINKS),
+      removedParentReferences: emptied(values.removedParentReferences, NO_REMOVED_PARENTS),
+      skippedBaselines: emptied(values.skippedBaselines, NO_SKIPPED_BASELINES),
       missingTaskNames: emptied(values.missingTaskNames, NO_TASK_NAMES),
       exceptionDaysWithUnreadTimes: emptied(values.exceptionDaysWithUnreadTimes, NO_EXCEPTION_DAYS),
       reportedCounts: emptied(values.reportedCounts, NO_REPORTED_COUNTS),

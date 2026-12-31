@@ -265,6 +265,7 @@ export interface ScreenViewReadingsTaken extends Pick<
   readonly relayAddressHeld: string
   readonly relayPageAddress: string | null
   readonly unusableMspdiValue?: ScreenViewReadings['unusableMspdiValue']
+  readonly loopTaskNames?: ScreenViewReadings['loopTaskNames']
   readonly refusedSlopeLimit?: ScreenViewReadings['refusedSlopeLimit']
   readonly themePreference: ScreenValues['themePreference']
   readonly hintHolderUnderPointer: HintHolder | null
@@ -282,6 +283,8 @@ export interface ScreenViewReadingsTaken extends Pick<
   readonly leftOutHyperlinkUrls: Exclude<ScreenViewReadings['leftOutHyperlinkUrls'], undefined>
   readonly droppedTaskNames: readonly (string | null)[]
   readonly skippedPredecessorLinks?: ScreenSession['fileFlow']['skippedPredecessorLinks']
+  readonly removedParentReferences?: ScreenSession['fileFlow']['removedParentReferences']
+  readonly skippedBaselines?: ScreenSession['fileFlow']['skippedBaselines']
   readonly missingTaskNames: ScreenSession['fileFlow']['missingTaskNames']
   readonly exceptionDaysWithUnreadTimes?: ScreenSession['fileFlow']['exceptionDaysWithUnreadTimes']
   readonly reportedCounts?: ScreenSession['fileFlow']['reportedCounts']
@@ -506,6 +509,7 @@ function readScreenViewReadingsTaken(parts: FrameLoopParts, values: FrameValues,
     relayAddressHeld: parts.readRelayAddressHeld(),
     relayPageAddress: parts.readRelayPageAddressTold(),
     unusableMspdiValue: parts.documentFileFlow.readUnusableMspdiValue(),
+    loopTaskNames: parts.documentFileFlow.readLoopTaskNames(),
     refusedSlopeLimit: slopeLimitTextOf(parts),
     themePreference: parts.readSession().screen.themePreference,
     pointer: underPointer.pointerAt(),

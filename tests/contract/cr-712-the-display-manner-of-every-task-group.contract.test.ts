@@ -79,7 +79,8 @@ function askingStep(type: string, question: FileFlowQuestion): { readonly operat
   switch (type) {
     case 'changeQuestionRaised':
       return { operation: idle, event: { type, question, owedAction: { kind: 'changeDocument', writes: [], created: null } } }
-    // Spec: T-290, QN-22, QN-23
+    // Spec: T-290, QN-22, QN-23, QN-30
+    case 'missingReferenceQuestionRaised':
     case 'baselineQuestionRaised': {
       const baselineQuestionEvent: { readonly type: string; readonly question: FileFlowQuestion } = {
         type,
@@ -156,7 +157,7 @@ const TIMED = [
   'RS-130', 'RS-131',
 ] as const
 // Why: CR-858 made RS-14 a refusal shown at once (OP-11, JDG-3584), so it left the reported rows.
-const REPORTED = ['RS-16', 'RS-50', 'RS-51', 'RS-60', 'RS-71', 'RS-72', 'RS-73', 'RS-112', 'RS-113', 'RS-114', 'RS-115', 'RS-121'] as const
+const REPORTED = ['RS-16', 'RS-50', 'RS-51', 'RS-60', 'RS-71', 'RS-72', 'RS-73', 'RS-112', 'RS-113', 'RS-114', 'RS-115', 'RS-121', 'RS-141', 'RS-142'] as const
 const RIDING: Readonly<Record<string, string>> = {
   'RS-7': 'RS-6',
   'RS-9': 'RS-6',
@@ -241,15 +242,15 @@ describe(`T-233 display column -- ${FR_076_THE_COLUMN_HOLDS_IT}`, () => {
   // Why: CR-943 added RS-116 (autoDismiss, NT-5), slopes shortened on an old MSPDI import (EX-6): -> 102, autoDismiss 25.
   // Why: CR-947 added RS-117 (show, NT-3a), the earlier content handed to a download when the write-back failed (IMPS-2144): -> 103, show 49.
   // Why: CR-951 added RS-130 and RS-131 (autoDismiss) and RS-132 (show), a field over its column limit (IMPS-2222..2224).
-  // Why: CR-949 and CR-951 together: -> 108, show 53, autoDismiss 26.
-  // Why: CR-951 (BGQA146, BGQA147) added RS-143 (show), hyperlink URLs an MSPDI export left out (EX-60): -> 109, show 54.
-  it('the manuscript holds 109 reasons: show 54 (5 riding), autoDismiss 26, hide 17, report 12', () => {
+  // Why: CR-949 and CR-951 together: -> 108, show 53, autoDismiss 26. BGQA143 added RS-140 (show), RS-141 and RS-142 (report): -> 111.
+    // Why: CR-951 (BGQA146, BGQA147) added RS-143 (show), hyperlink URLs an MSPDI export left out (EX-60): -> 112, show 55.
+  it('the manuscript holds 112 reasons: show 55 (5 riding), autoDismiss 26, hide 17, report 14', () => {
     const count = (display: ReasonDisplay): number => ROSTER.reasons.filter((one) => one.display === display).length
-    expect(ROSTER.reasons).toHaveLength(109)
-    expect(count('show')).toBe(54)
+    expect(ROSTER.reasons).toHaveLength(112)
+    expect(count('show')).toBe(55)
     expect(count('autoDismiss')).toBe(26)
     expect(count('hide')).toBe(17)
-    expect(count('report')).toBe(12)
+    expect(count('report')).toBe(14)
     expect(ROSTER.reasons.filter((one) => one.wordsOf !== undefined)).toHaveLength(5)
   })
 
@@ -284,7 +285,7 @@ describe(`T-233 display column -- ${FR_076_THE_COLUMN_HOLDS_IT}`, () => {
   it('calendar edits, invalid actuals, omitted predecessors and missing baselines use their own display manners', () => {
     expect(reasonRow('RS-52')).toMatchObject({ manner: 'NT-3', display: 'show', source: { ja: '`FR-012`' } })
     expect(reasonRow('RS-120')).toMatchObject({ manner: 'NT-1', display: 'show', source: { ja: '`FR-010` の `IMPS-388`' } })
-    expect(reasonRow('RS-121')).toMatchObject({ manner: 'NT-5', display: 'report', source: { ja: '表 T-762' } })
+    expect(reasonRow('RS-121')).toMatchObject({ manner: 'NT-5', display: 'report', source: { ja: '表 T-762 ／ 表 T-646 の `IMPS-2320`' } })
     expect(reasonRow('RS-122')).toMatchObject({ manner: 'NT-1', display: 'show', source: { ja: '表 T-024a の `OP-9`' } })
   })
 
@@ -342,27 +343,29 @@ describe('the generated rosters src reads are the manuscript (PI-39)', () => {
     expect({ ...NOTIFICATION_DISPLAY_OF_REASON }).toEqual(wanted)
   })
 
-  // Spec: T-234, QN-5, QN-22, QN-23
-  it('notification-reasons.json gives every T-234 row its column: ask 19, askOnlyWithUnsavedEdits 1 (QN-5)', () => {
+  // Spec: T-234, QN-5, QN-22, QN-23, QN-30
+  it('notification-reasons.json gives every T-234 row its column: ask 20, askOnlyWithUnsavedEdits 1 (QN-5)', () => {
     const wanted: Record<string, QuestionDisplay> = {}
     for (const one of ROSTER.questions) wanted[one.id] = one.display
-    expect(ROSTER.questions).toHaveLength(20)
-    expect(ROSTER.questions.filter((one) => one.display === 'ask')).toHaveLength(19)
+    expect(ROSTER.questions).toHaveLength(21)
+    expect(ROSTER.questions.filter((one) => one.display === 'ask')).toHaveLength(20)
     expect(wanted['QN-5']).toBe('askOnlyWithUnsavedEdits')
     expect(wanted['QN-22']).toBe('ask')
     expect(wanted['QN-23']).toBe('ask')
+    expect(wanted['QN-30']).toBe('ask')
   })
 
-  // Spec: T-290, QN-5, QN-22, QN-23
-  it('REGION_TABLE asks every T-234 row a file-flow event carries by its column: ask 14, askOnlyWithUnsavedEdits 1 (QN-5)', () => {
+  // Spec: T-290, QN-5, QN-22, QN-23, QN-30
+  it('REGION_TABLE asks every T-234 row a file-flow event carries by its column: ask 15, askOnlyWithUnsavedEdits 1 (QN-5)', () => {
     const shown = displaysByTable()
     const wanted: Record<string, readonly string[]> = {}
     for (const one of ROSTER.questions) if (one.id in shown) wanted[one.id] = [one.display]
     expect(shown).toEqual(wanted)
-    expect(Object.keys(shown)).toHaveLength(15)
+    expect(Object.keys(shown)).toHaveLength(16)
     expect(shown['QN-5']).toEqual(['askOnlyWithUnsavedEdits'])
     expect(shown['QN-22']).toEqual(['ask'])
     expect(shown['QN-23']).toEqual(['ask'])
+    expect(shown['QN-30']).toEqual(['ask'])
   })
 
   // Why: the applied PI-39 lists NOTIFICATION_DISPLAY_OF_REASON only; the display of a question is decided inside the use case (REGION_TABLE of file-flow-values.ts), not by the shell.
@@ -379,14 +382,14 @@ describe(`the dictionary follows the riding -- ${FR_076_A_RIDING_ROW_HAS_NONE}`,
   // Why: CR-924 added RS-115 with words of its own: -> 96.
   // Why: CR-943 added RS-116 with words of its own: -> 97.
   // Why: CR-947 added RS-117 with words of its own: -> 98.
-  // Why: CR-951 added RS-130, RS-131 and RS-132 with words of their own; with CR-949's rows -> 103.
-  // Why: CR-951 (BGQA146, BGQA147) added RS-143 with words of its own: -> 104.
-  it('a riding row has no entry in reasons, and every other row of T-233 has one (104)', () => {
+  // Why: CR-951 added RS-130, RS-131 and RS-132 with words of their own; with CR-949's rows -> 103. BGQA143 added RS-140 .. RS-142: -> 106.
+    // Why: CR-951 (BGQA146, BGQA147) added RS-143 with words of its own: -> 107.
+  it('a riding row has no entry in reasons, and every other row of T-233 has one (107)', () => {
     const entries = WORDS.reasons.map((one) => one.specTableRowId)
     for (const rider of Object.keys(RIDING)) expect(entries, `${rider} rides and has no words of its own`).not.toContain(rider)
     const owners = ROSTER.reasons.filter((one) => one.wordsOf === undefined).map((one) => one.id)
     expect([...entries].sort()).toEqual([...owners].sort())
-    expect(entries).toHaveLength(104)
+    expect(entries).toHaveLength(107)
   })
 
   it('a hidden row keeps its words (JDG-1759)', () => {

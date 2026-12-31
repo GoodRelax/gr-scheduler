@@ -188,22 +188,42 @@ const READ_SCRIPT = `(() => {
   const canvas = document.querySelector('[data-role="Schedule Canvas"]')
   const drawing = canvas ? canvas.innerHTML : ''
   const keys = window.__grsKeys || []
-  // Why: IMPS-2053 shows one picture either moved by a translate or re-cut at the view place, so what
-  // is drawn is read as each element's place on the page, with its markup apart from the geometry.
-  const GEOMETRY = /^(?:points|d|x|y|x1|x2|y1|y2|cx|cy|r|rx|ry|width|height|transform)$/
+  // Why: IMPS-2053 shows one picture either moved by a translate or re-cut at the view place, so a shape is read
+  // by its box and points on the page; a definition (a cut, a marker) is not moved, so it is read as written.
+  const GEOMETRY = /^(?:points|d|x|y|x1|x2|y1|y2|cx|cy|r|width|height|transform)$/
   const elements = canvas ? [...canvas.querySelectorAll('*')] : []
-  const markup = elements.map((e) => e.tagName + ' ' + [...e.attributes].filter((a) => !GEOMETRY.test(a.name))
+  const isDefinition = (e) => e.closest('clipPath, mask, marker, pattern') !== null
+  const markup = elements.map((e) => e.tagName + ' ' + [...e.attributes].filter((a) => isDefinition(e) || !GEOMETRY.test(a.name))
     .map((a) => a.name + '=' + a.value).join(' ') + (e.childElementCount === 0 ? '|' + (e.textContent || '') : '')).join('\\n')
+  const PATH_SAMPLES = 8
+  const placesOf = (e) => {
+    const box = e.getBoundingClientRect()
+    const places = [box.left, box.top, box.width, box.height]
+    const m = typeof e.getScreenCTM === 'function' && !isDefinition(e) ? e.getScreenCTM() : null
+    if (m === null) return places
+    const at = (x, y) => places.push(x * m.a + y * m.c + m.e, x * m.b + y * m.d + m.f)
+    if (e.points) for (const p of e.points) at(p.x, p.y)
+    else if (e.tagName === 'path' && typeof e.getTotalLength === 'function') {
+      // Trap: an empty path has no length and throws on getPointAtLength; its box already reads it.
+      const length = e.getTotalLength()
+      places.push(length)
+      for (let k = 0; length > 0 && k <= PATH_SAMPLES; k += 1) {
+        const p = e.getPointAtLength((length * k) / PATH_SAMPLES)
+        at(p.x, p.y)
+      }
+    } else if (e.tagName === 'line') {
+      at(e.x1.baseVal.value, e.y1.baseVal.value)
+      at(e.x2.baseVal.value, e.y2.baseVal.value)
+    }
+    return places
+  }
   return {
     roles: [...new Set([...document.querySelectorAll('[data-role]')]
       .map((e) => e.getAttribute('data-role')))].sort(),
     canvas: hash(drawing),
     page: hash(document.body.innerHTML),
     drawnMarkup: hash(markup),
-    drawnPlaces: elements.flatMap((e) => {
-      const box = e.getBoundingClientRect()
-      return [box.left, box.top, box.width, box.height]
-    }),
+    drawnPlaces: elements.flatMap(placesOf),
     beside: hash(drawing === '' ? document.body.innerHTML : document.body.innerHTML.split(drawing).join('')),
     notifications: [...document.querySelectorAll('[data-role="Notification Area"]')]
       .map((e) => (e.textContent || '').trim()).filter(Boolean),
