@@ -3,7 +3,7 @@
   "owner": {
     "name": "GoodRelax"
   },
-  "description": "GoodRelax Scheduler (GRS) for Claude Code and Cowork: GoodRelax Scheduler Relay and GoodRelax Scheduler Command Line Interface in one plugin.",
+  "description": "GoodRelax Scheduler (GRS) for Claude Code: GoodRelax Scheduler Relay and GoodRelax Scheduler Command Line Interface in one plugin.",
   "plugins": [
     {
       "name": "gr-scheduler",

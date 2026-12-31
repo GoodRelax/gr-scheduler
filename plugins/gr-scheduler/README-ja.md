@@ -5,15 +5,15 @@ GRS は、1 つの HTML ファイルで動くガントチャートのスケジ�
 GoodRelax Scheduler Relay は、GRS のページをあなたの PC（127.0.0.1）で提供し、Claude からの道具の呼び出しを GRS のページへ中継します。
 スケジュールの唯一の写しは GRS のページが持ちます。GoodRelax Scheduler Relay は写しを持ちません。
 
-版 2026.1231.115659（ビルド 2026-12-31T11:56:59Z）。English: [README.md](README.md)。
+版 2026.1231.142844（ビルド 2026-12-31T14:28:44Z）。English: [README.md](README.md)。
 
 ## GoodRelax Scheduler Relay が動く場所
 
 | Claude の場所 | GoodRelax Scheduler Relay |
 |---|---|
 | Claude Code（ターミナル・IDE の拡張機能・デスクトップアプリの Code タブ） | 動きます |
-| Cowork（Cowork のセッションがあなたの PC で動くとき） | 動きます |
-| claude.ai・デスクトップアプリ・モバイルアプリのチャット | 動きません（チャットは PC のプログラムを起動しません）。Claude Desktop のチャットでは、[ダウンロードページ](https://goodrelax.github.io/gr-scheduler/download/) の gr-scheduler-relay.mcpb を使ってください |
+| Claude Desktop のチャット（Cowork を含む） | プラグインの代わりに、[ダウンロードページ](https://goodrelax.github.io/gr-scheduler/download/)の gr-scheduler-relay.mcpb を使ってください |
+| claude.ai とモバイルアプリ | 動きません（claude.ai とモバイルアプリは、PC のプログラムを起動しません） |
 
 プラグインは、PC にインストールした Node.js で動きます。Node.js 20.19 以上の 20.x か、22.12 以上が必要です。Node.js が無いか古いとき、Claude は、Node.js を公式サイトからダウンロードしてインストールしてよいかを、あなたに尋ねます。Claude がインストールするのは、あなたが「はい」と答えたときだけです。
 
@@ -40,7 +40,7 @@ Claude Code で、次の 2 つのコマンドを実行します。
 
 | 設定 | 既定 | 意味 |
 |---|---|---|
-| 保存先のフォルダ（`saveFolder`） | 空: ドキュメントのフォルダの中の GRS フォルダ | Claude は、このフォルダの中にだけファイルを保存します。最初の保存のときに GoodRelax Scheduler Relay がフォルダを作ります。 |
+| 保存先のフォルダ（`saveFolder`） | 空: ホームのフォルダの中の `Documents/GRS` フォルダ | Claude がファイルの名だけを指定すると、GoodRelax Scheduler Relay は、保存先のフォルダにファイルを保存します。最初の保存のときに GoodRelax Scheduler Relay がフォルダを作ります。 |
 | 上書きの前に確認（`confirmsBeforeOverwrite`） | true | Claude があなたに尋ねるまで、GoodRelax Scheduler Relay は既にあるファイルの置き換えを断ります。どちらの場合も、古いファイルは、同じフォルダに、名前に -auto-bak を付けて（例 計画-auto-bak.json）残ります。 |
 
 プラグインを有効にするとき、Claude Code が設定を尋ねます。Claude は、どちらの設定も変えられません。
@@ -51,9 +51,10 @@ Claude Code で、次の 2 つのコマンドを実行します。
 
 - **起動:** Claude が、GoodRelax Scheduler Relay をあなたの PC の Node.js のプログラムとして起動し（`node server/gr-scheduler-relay.mjs`）、標準入力と標準出力で GoodRelax Scheduler Relay とやり取りします。Claude が標準入力を閉じると、GoodRelax Scheduler Relay は終了します。
 - **待ち受け:** GoodRelax Scheduler Relay は 127.0.0.1（あなたの PC）でだけ接続を待ち受けます。ポート番号は空いている番号で、起動のたびに変わります。GoodRelax Scheduler Relay が出すのはアドレス `/` の GRS のページだけで、GoodRelax Scheduler Relay が接続するのは、起動ごとの秘密の鍵を示した GRS のページだけです。
-- **外への接続:** GoodRelax Scheduler Relay は、インターネットにも、ほかのコンピューターにも接続しません。GoodRelax Scheduler Relay が使う Node.js のモジュールは、http（サーバーの側だけ。PC の中の Web サーバーに使う）・fs（ファイル）・crypto（秘密の鍵）・os と path（フォルダのパス）・child_process（ブラウザーの起動）だけです。
+- **外への接続:** GoodRelax Scheduler Relay は、あなたが選ぶか許したネットワークのフォルダにファイルを保存するときを除いて、インターネットにも、ほかのコンピューターにも接続しません。GoodRelax Scheduler Relay が使う Node.js のモジュールは、http（サーバーの側だけ。PC の中の Web サーバーに使う）・fs（ファイル）・crypto（秘密の鍵）・os・path・url（フォルダのパス）・child_process（ブラウザーの起動）だけです。
 - **GRS のページ:** GRS のページの Content-Security-Policy は、GRS のページが接続できる先を、GRS のページを出したアドレスと 127.0.0.1 だけに限ります。
-- **ファイル:** GoodRelax Scheduler Relay がファイルを書くのは、保存先のフォルダの中だけです。GoodRelax Scheduler Relay が書くのは、Claude が保存するファイル、置き換える前のファイル（名前に -auto-bak が付く。例 計画-auto-bak.json）、保存の途中の一時ファイル（.tmp）です。保存先のフォルダが無いときは、GoodRelax Scheduler Relay が保存先のフォルダを作ります。保存先のフォルダの外へ出るファイル名を、GoodRelax Scheduler Relay は断ります。GoodRelax Scheduler Relay は PC のファイルの中身を読みません。GRS のページとスキーマは `server/gr-scheduler-relay.mjs` の中に入っています。
+- **保存する場所:** GoodRelax Scheduler Relay は、保存先のフォルダ、Claude Code を開いたフォルダ、Claude Code に足したフォルダ（`/add-dir`・`--add-dir`・Claude Code の設定の `additionalDirectories`）と、それぞれの中のフォルダに、聞かずに保存します。ほかのフォルダに保存する前に、GoodRelax Scheduler Relay は、保存してよいかを Claude Code の画面であなたに尋ねます。「いつもよい」を選んだフォルダは、ホームのフォルダの `.gr-scheduler/allowed-save-folders.txt` に残ります。許可を取り消すには、フォルダの行を消してください。ホームのフォルダで Claude Code を開くか、ホームのフォルダかドライブの一番上に「いつもよい」を選ぶと、GoodRelax Scheduler Relay は、中のどのフォルダにも、聞かずに保存します。問いを画面に出せない AI のアプリでは、GoodRelax Scheduler Relay は、保存先のフォルダの中にだけ保存します。
+- **ファイル:** GoodRelax Scheduler Relay が書くのは、Claude が保存するファイル、置き換える前のファイル（名前に -auto-bak が付く。例 計画-auto-bak.json）、保存の途中の一時ファイル（.tmp）、許可したフォルダの一覧です。保存するフォルダが無いときは、GoodRelax Scheduler Relay がフォルダを作ります。GoodRelax Scheduler Relay が中身を読む PC のファイルは、許可したフォルダの一覧だけです。GRS のページとスキーマは `server/gr-scheduler-relay.mjs` の中に入っています。
 - **ほかのプログラム:** GoodRelax Scheduler Relay がほかのプログラムを起動するのは、GRS のページをブラウザーで開くよう Claude が頼んだときだけです。Windows では rundll32.exe、macOS では open が、GRS のページのアドレスを既定のブラウザーへ渡します。
 - **GoodRelax Scheduler Relay が Claude へ渡すもの:** GoodRelax Scheduler Relay は、Claude が頼んだ答え（スケジュールの中身・検索の結果・遅延診断のレポート・エクスポートしたスケジュール）を Claude へ渡します。
 - **AI の会社へ届くもの:** GoodRelax Scheduler Relay が Claude へ渡した中身は、会話の一部になります。Claude は、Claude が読んだスケジュールの中身を、あなたが打った文と同じように、Claude を運営する会社の Anthropic へ送ります。会話に貼ってもよいスケジュールだけを Claude に読ませてください。中身を保存する期間と、モデルの学習に使うかどうかは、あなたの Claude の契約と設定で決まります。Team や Enterprise の契約と個人のプランでは、扱いが違います。詳しくは <https://code.claude.com/docs/en/data-usage> を見てください。

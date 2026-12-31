@@ -305,7 +305,7 @@ test.describe('CR-850 at the hour tier, on the dev server', () => {
 test.describe('CR-850 at the day tier with the time shown, on the dev server', () => {
   test.setTimeout(180_000)
 
-  test('SG-1: below the hour tier a grabbed plan finish moves by whole days and keeps the default finish time', async () => {
+  test('SG-1: below the hour tier a plan finish dropped on the right half of a day moves by whole days and keeps the default finish time', async () => {
     const opened = await openAtHourTier()
     try {
       const page = opened.page

@@ -46787,13 +46787,13 @@ var tools = [
 	},
 	{
 		"name": "exportJson",
-		"description": "Returns the document as GRS JSON text.\nPass fileName (ending in .json) to have the relay save the export in the person's save folder instead.",
+		"description": "Returns the document as GRS JSON text.\nPass fileName (ending in .json) to have the relay save the export to a file instead: a name alone goes into the person's save folder, a full path goes into the folder in the path.",
 		"inputSchema": {
 			"type": "object",
 			"properties": {
 				"fileName": {
 					"type": "string",
-					"description": "The file to save to, relative to the save folder the person set in the relay's settings. When given, the relay writes the file and answers with where the relay saved the file and how many bytes the file holds, not with the value"
+					"description": "The file to save to: a name relative to the save folder the person set in the relay's settings, or a full path. With a full path, the relay saves only into a folder that the person allows, and may ask the person in the AI app first. When given, the relay writes the file and answers with where the relay saved the file and how many bytes the file holds, not with the value"
 				},
 				"canOverwrite": {
 					"type": "boolean",
@@ -46804,13 +46804,13 @@ var tools = [
 	},
 	{
 		"name": "exportMspdi",
-		"description": "Returns the document as Microsoft Project XML (MSPDI).\nPass fileName (ending in .xml) to have the relay save the export in the person's save folder instead.",
+		"description": "Returns the document as Microsoft Project XML (MSPDI).\nPass fileName (ending in .xml) to have the relay save the export to a file instead: a name alone goes into the person's save folder, a full path goes into the folder in the path.",
 		"inputSchema": {
 			"type": "object",
 			"properties": {
 				"fileName": {
 					"type": "string",
-					"description": "The file to save to, relative to the save folder the person set in the relay's settings. When given, the relay writes the file and answers with where the relay saved the file and how many bytes the file holds, not with the value"
+					"description": "The file to save to: a name relative to the save folder the person set in the relay's settings, or a full path. With a full path, the relay saves only into a folder that the person allows, and may ask the person in the AI app first. When given, the relay writes the file and answers with where the relay saved the file and how many bytes the file holds, not with the value"
 				},
 				"canOverwrite": {
 					"type": "boolean",
@@ -46821,13 +46821,13 @@ var tools = [
 	},
 	{
 		"name": "exportSvg",
-		"description": "Returns the exported picture as SVG text; when the document fixes the span of the fit view, the picture uses the fixed span.\nPass fileName (ending in .svg) to have the relay save the export in the person's save folder instead.",
+		"description": "Returns the exported picture as SVG text; when the document fixes the span of the fit view, the picture uses the fixed span.\nPass fileName (ending in .svg) to have the relay save the export to a file instead: a name alone goes into the person's save folder, a full path goes into the folder in the path.",
 		"inputSchema": {
 			"type": "object",
 			"properties": {
 				"fileName": {
 					"type": "string",
-					"description": "The file to save to, relative to the save folder the person set in the relay's settings. When given, the relay writes the file and answers with where the relay saved the file and how many bytes the file holds, not with the value"
+					"description": "The file to save to: a name relative to the save folder the person set in the relay's settings, or a full path. With a full path, the relay saves only into a folder that the person allows, and may ask the person in the AI app first. When given, the relay writes the file and answers with where the relay saved the file and how many bytes the file holds, not with the value"
 				},
 				"canOverwrite": {
 					"type": "boolean",
@@ -46838,13 +46838,13 @@ var tools = [
 	},
 	{
 		"name": "exportPng",
-		"description": "Returns the exported picture as a PNG image; a failure is a value too.\nPass fileName (ending in .png) to have the relay save the export in the person's save folder instead.",
+		"description": "Returns the exported picture as a PNG image; a failure is a value too.\nPass fileName (ending in .png) to have the relay save the export to a file instead: a name alone goes into the person's save folder, a full path goes into the folder in the path.",
 		"inputSchema": {
 			"type": "object",
 			"properties": {
 				"fileName": {
 					"type": "string",
-					"description": "The file to save to, relative to the save folder the person set in the relay's settings. When given, the relay writes the file and answers with where the relay saved the file and how many bytes the file holds, not with the value"
+					"description": "The file to save to: a name relative to the save folder the person set in the relay's settings, or a full path. With a full path, the relay saves only into a folder that the person allows, and may ask the person in the AI app first. When given, the relay writes the file and answers with where the relay saved the file and how many bytes the file holds, not with the value"
 				},
 				"canOverwrite": {
 					"type": "boolean",
@@ -46855,13 +46855,13 @@ var tools = [
 	},
 	{
 		"name": "exportEmbeddedHtml",
-		"description": "Returns one .html file that holds GRS and the document together.\nPass fileName (ending in .html) to have the relay save the export in the person's save folder instead.",
+		"description": "Returns one .html file that holds GRS and the document together.\nPass fileName (ending in .html) to have the relay save the export to a file instead: a name alone goes into the person's save folder, a full path goes into the folder in the path.",
 		"inputSchema": {
 			"type": "object",
 			"properties": {
 				"fileName": {
 					"type": "string",
-					"description": "The file to save to, relative to the save folder the person set in the relay's settings. When given, the relay writes the file and answers with where the relay saved the file and how many bytes the file holds, not with the value"
+					"description": "The file to save to: a name relative to the save folder the person set in the relay's settings, or a full path. With a full path, the relay saves only into a folder that the person allows, and may ask the person in the AI app first. When given, the relay writes the file and answers with where the relay saved the file and how many bytes the file holds, not with the value"
 				},
 				"canOverwrite": {
 					"type": "boolean",
@@ -46872,13 +46872,13 @@ var tools = [
 	},
 	{
 		"name": "exportFixLogTsv",
-		"description": "Returns the fix log of the Delay Diagnosis as tab-separated text, with the same columns and form as the person's Save As .tsv: every row of the log in the table's order.\nPass fileName (ending in .tsv) to have the relay save the export in the person's save folder instead.",
+		"description": "Returns the fix log of the Delay Diagnosis as tab-separated text, with the same columns and form as the person's Save As .tsv: every row of the log in the table's order.\nPass fileName (ending in .tsv) to have the relay save the export to a file instead: a name alone goes into the person's save folder, a full path goes into the folder in the path.",
 		"inputSchema": {
 			"type": "object",
 			"properties": {
 				"fileName": {
 					"type": "string",
-					"description": "The file to save to, relative to the save folder the person set in the relay's settings. When given, the relay writes the file and answers with where the relay saved the file and how many bytes the file holds, not with the value"
+					"description": "The file to save to: a name relative to the save folder the person set in the relay's settings, or a full path. With a full path, the relay saves only into a folder that the person allows, and may ask the person in the AI app first. When given, the relay writes the file and answers with where the relay saved the file and how many bytes the file holds, not with the value"
 				},
 				"canOverwrite": {
 					"type": "boolean",
@@ -47647,10 +47647,11 @@ function convertedAsOpened(incoming) {
 function asOpenedForTheCheck(incoming) {
 	return convertedAsOpened(incoming).document;
 }
-// src/framework/mcp-relay-server/mcp-relay-server.ts
+// src/framework/mcp-relay-server/save-folder-permission.ts
+const HIDDEN_CHARACTERS = /[\u0000-\u001f\u007f-\u009f\u061c\u200b\u200e\u200f\u2028-\u202e\u2060\u2066-\u2069\ufeff]/;
+// src/framework/mcp-relay-server/saved-file.ts
 const DEVICE_NAME = /^(con|prn|aux|nul|com[0-9¹²³]|lpt[0-9¹²³]|conin\$|conout\$)$/i;
 const FORBIDDEN_CHARACTERS = /[<>:"|?*\u0000-\u001f]/;
-const HIDDEN_CHARACTERS = /[\u007f-\u009f\u061c\u200e\u200f\u2028-\u202e\u2066-\u2069]/;
 const FULL_PATH_START = /^(?:[a-z]:[\\/]|[\\/]{1,2})/i;
 const NETWORK_START_LENGTH = 2;
 const FEWEST_NETWORK_PARTS = 3;
@@ -47670,12 +47671,11 @@ function fullPathProblemOf(start, partCount, platform) {
 	return start.length === NETWORK_START_LENGTH && partCount < FEWEST_NETWORK_PARTS ? "fileName must name a computer, a shared folder and a file in a network path" : null;
 }
 /** @purity pure */
-function saveNameProblemOf(fileName, extension, rules = {}) {
+function saveNameProblemOf(fileName, extension, platform = process.platform) {
 	if (typeof fileName !== "string" || fileName === "") return "fileName must be a non-empty string";
-	const { takesFullPath = false, platform = process.platform } = rules;
-	const start = takesFullPath ? FULL_PATH_START.exec(fileName)?.[0] ?? "" : "";
+	const start = FULL_PATH_START.exec(fileName)?.[0] ?? "";
 	const name = fileName.slice(start.length);
-	if (FORBIDDEN_CHARACTERS.test(name) || takesFullPath && HIDDEN_CHARACTERS.test(name) || start === "" && PATH_SEPARATORS.test(fileName[0])) return `fileName must be ${takesFullPath ? "a name relative to the save folder, or a full path: no control character, no \":\" except after the drive letter" : "relative to the save folder: no drive, no leading slash, no \":\""} and none of < > " | ? *`;
+	if (FORBIDDEN_CHARACTERS.test(name) || HIDDEN_CHARACTERS.test(name) || start === "" && PATH_SEPARATORS.test(fileName[0])) return "fileName must be a name relative to the save folder, or a full path: no control character, no \":\" except after the drive letter and none of < > \" | ? *";
 	const parts = name.split(PATH_SEPARATORS);
 	for (const part of parts) {
 		const problem = namePartProblemOf(part);
@@ -51933,7 +51933,7 @@ function refusalAnswerOf({ cause, message, details = {} }, member) {
 const TOOL_NAME = "gr-scheduler-cli";
 const TOOL_TITLE = "GoodRelax Scheduler Command Line Interface";
 // tools/gr-scheduler-cli/tool-version.ts
-const TOOL_VERSION_LINE = `2026.1231.115659 (built 2026-12-31T11:56:59Z)`;
+const TOOL_VERSION_LINE = `2026.1231.142844 (built 2026-12-31T14:28:44Z)`;
 // tools/gr-scheduler-cli/gr-scheduler-cli-core.ts
 const READ_HOW_TO_CONVERT_SCHEDULE_TO_GRS_JSON = "readHowToConvertScheduleToGrsJson";
 const HEADLESS_TOOLS = [
@@ -52656,7 +52656,7 @@ function exportRefusalOf(outcome, fileName) {
 async function saveExport(member, api, params, source, io) {
 	const fileName = params["fileName"];
 	if (typeof fileName !== "string") throw new Error("--fileName needs a value");
-	const nameProblem = saveNameProblemOf(fileName, extensionOfFormat(EXPORT_FORMAT_ROWS[member] ?? ""), { takesFullPath: true });
+	const nameProblem = saveNameProblemOf(fileName, extensionOfFormat(EXPORT_FORMAT_ROWS[member] ?? ""));
 	if (nameProblem !== null) return printRefusal({
 		cause: "exportNameRefused",
 		message: nameProblem.replace("the save folder", "the current directory"),
