@@ -197,3 +197,23 @@ export function workTextOf(durationMinutes: number, unitsPercent: number): strin
   const seconds = (hundredthsOfMinute % FULL_ASSIGNMENT_PERCENT) * SECONDS_PER_MINUTE / FULL_ASSIGNMENT_PERCENT
   return `PT${Math.floor(wholeMinutes / MINUTES_PER_HOUR)}H${wholeMinutes % MINUTES_PER_HOUR}M${seconds}S`
 }
+
+/** @purity pure */
+function textOfSeconds(seconds: number): string {
+  const minutes = Math.floor(seconds / SECONDS_PER_MINUTE)
+  return `PT${Math.floor(minutes / MINUTES_PER_HOUR)}H${minutes % MINUTES_PER_HOUR}M${seconds % SECONDS_PER_MINUTE}S`
+}
+
+// Spec: EX-38
+// Why: the two parts add up to the amount, so the remaining part is what the used part leaves.
+/** @purity pure */
+export function amountTextsOf(
+  amountMinutes: number,
+  durations: MspdiDurations,
+): { readonly actualWork: string; readonly remainingWork: string } {
+  const amountSeconds = Math.round(amountMinutes * SECONDS_PER_MINUTE)
+  const isFinished = durations.mspdiCompletionPercent === FULL_COMPLETION_PERCENT
+  const usedRatio = isFinished ? 1 : durations.durationMinutes === 0 ? 0 : durations.mspdiActualDurationMinutes / durations.durationMinutes
+  const usedSeconds = Math.round(amountSeconds * usedRatio)
+  return { actualWork: textOfSeconds(usedSeconds), remainingWork: textOfSeconds(amountSeconds - usedSeconds) }
+}

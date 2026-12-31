@@ -608,12 +608,12 @@ erDiagram
 | DV-10 | `Resource` | `id` | `Resource/ID` | エクスポートする順に振り直す。**`uid` とは別物** |
 | DV-13 | `Exception` | `occurrences` | `…/Exception/Occurrences` | `passthrough` に控えた原値。無く、行が `01-04-requirements.md` の 表 T-033 の `EX-13` に当たるときは `1` |
 | DV-14 | `Exception` | `enteredByOccurrences` | `…/Exception/EnteredByOccurrences` | `passthrough` に控えた原値。無く、行が `EX-13` に当たるときは `0`（範囲を終わりの日で決める） |
-| DV-15 | `Assignment` | `units` | `Assignment/Units` | GRS は 100 を担当数で割った商の整数部分を各担当の百分率とし、余りを先頭の担当に加える（`EX-14`）。GRS は各担当の百分率を 100 で割って Units を求める。 |
+| DV-15 | `Assignment` | `units` | `Assignment/Units` | GRS は 100 を作業資源の担当の数で割った商の整数部分を各担当の百分率とし、余りを先頭の作業資源の担当に加える（`EX-14`）。GRS は各担当の百分率を 100 で割って Units を求める。材料資源と費用資源の担当では、GRS は原値の Units を書く。 |
 | DV-18 | `Task` | `mspdiCompletionPercent` | `Task/PercentComplete` | GRS は完了時に 100% を書く。GRS は未完了時に実績の期間を実績の期間と残りの期間の和で割った百分率を 99% を上限に書く（`EX-31`）。 |
 | DV-19 | `Task` | `remainingDurationMinutes` | `Task/RemainingDuration` | GRS は全タスクの残りの期間を分で求めて `EX-9` の形式で書く（`EX-33`）。GRS は着手直後に `actualStop` から出力する `Finish` までの稼働時間の全部、完了時に 0 分を書く。 |
 | DV-20 | `Task` | `isResourceCalendarIgnored` | `Task/IgnoreResourceCalendar` | GRS は全タスクで担当のカレンダーを無視する指定を 1 と書く（`FR-057`）。 |
 | DV-21 | `Task` | `contact` | `Task/Contact` | GRS は `EX-50` に従って子を持つ親タスクの担当名を 255 文字まで書く。 |
-| DV-22 | `Assignment` | `actualWorkMinutes` | `Assignment/ActualWork` | GRS は実績の期間（分）に `DV-15` の値を掛ける（`EX-38`）。 |
-| DV-23 | `Assignment` | `remainingWorkMinutes` | `Assignment/RemainingWork` | GRS は残りの期間（分）に `DV-15` の値を掛ける（`EX-38`）。 |
-| DV-24 | `Assignment` | `workMinutes` | `Assignment/Work` | GRS は `DV-22` と `DV-23` の和を `EX-9` の形式で書く（`EX-38`）。 |
+| DV-22 | `Assignment` | `actualWorkMinutes` | `Assignment/ActualWork` | GRS は実績の期間（分）に `DV-15` の値を掛ける（`EX-38`）。材料資源と費用資源の担当では、GRS は Work の原値に、タスクの期間に対する実績の期間の比を掛ける。 |
+| DV-23 | `Assignment` | `remainingWorkMinutes` | `Assignment/RemainingWork` | GRS は残りの期間（分）に `DV-15` の値を掛ける（`EX-38`）。材料資源と費用資源の担当では、GRS は Work の原値から `DV-22` の値を引く。 |
+| DV-24 | `Assignment` | `workMinutes` | `Assignment/Work` | GRS は `DV-22` と `DV-23` の和を `EX-9` の形式で書く（`EX-38`）。材料資源と費用資源の担当では、GRS は Work の原値を書く。 |
 | DV-25 | `Task` | `projectCalendarUid` | `Task/CalendarUID` | GRS は `EX-48` に従って出力するプロジェクトカレンダーの `UID` を使う。 |

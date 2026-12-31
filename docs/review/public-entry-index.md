@@ -1668,6 +1668,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ProgressColumnSet` | file only | type | `src/adapter/document-codec/mspdi-progress-reading.ts#ProgressColumnSet` | -- | type ProgressColumnSet = \| readonly [] \| readonly ['actualStop', 'actualStart'] \| readonly ['actualStart', 'actualFinish'] \| readonly ['actualStop', 'isSuspe... |
 | `ProgressInputs` | file only | interface | `src/adapter/document-codec/mspdi-progress-reading.ts#ProgressInputs` | -- | interface ProgressInputs |
 | `taskProgressOf` | file only | function | `src/adapter/document-codec/mspdi-progress-reading.ts#taskProgressOf` | -- | function taskProgressOf(given: ProgressInputs, calendar: MspdiCalendar): ImportedProgress \| undefined |
+| `amountTextsOf` | file only | function | `src/adapter/document-codec/mspdi-progress-writing.ts#amountTextsOf` | -- | function amountTextsOf( amountMinutes: number, durations: MspdiDurations, ): { readonly actualWork: string; readonly remainingWork: string } |
 | `FULL_ASSIGNMENT_PERCENT` | file only | const | `src/adapter/document-codec/mspdi-progress-writing.ts#FULL_ASSIGNMENT_PERCENT` | -- | const FULL_ASSIGNMENT_PERCENT = 100 |
 | `latestTaskFinish` | file only | function | `src/adapter/document-codec/mspdi-progress-writing.ts#latestTaskFinish` | -- | function latestTaskFinish(progressByUid: ReadonlyMap<number, MspdiProgress>): string \| null |
 | `mspdiDateTimeOf` | file only | function | `src/adapter/document-codec/mspdi-progress-writing.ts#mspdiDateTimeOf` | -- | function mspdiDateTimeOf(text: string, within: WorkingCalendar, side: DateTimeSide): string |
@@ -1689,8 +1690,10 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `WrittenSlopeValues` | file only | interface | `src/adapter/document-codec/mspdi-slope-frames.ts#WrittenSlopeValues` | -- | interface WrittenSlopeValues |
 | `writtenSlopeValues` | file only | function | `src/adapter/document-codec/mspdi-slope-frames.ts#writtenSlopeValues` | -- | function writtenSlopeValues(task: Task, frames: readonly ClaimedFrame[]): WrittenSlopeValues |
 | `contactOf` | file only | function | `src/adapter/document-codec/mspdi-tasks.ts#contactOf` | -- | function contactOf(names: readonly string[]): string \| undefined |
+| `isNonWorkResource` | file only | function | `src/adapter/document-codec/mspdi-tasks.ts#isNonWorkResource` | -- | function isNonWorkResource(resource: Resource \| undefined): boolean |
 | `MspdiAssignees` | file only | interface | `src/adapter/document-codec/mspdi-tasks.ts#MspdiAssignees` | -- | interface MspdiAssignees |
 | `mspdiAssigneesOf` | file only | function | `src/adapter/document-codec/mspdi-tasks.ts#mspdiAssigneesOf` | -- | function mspdiAssigneesOf(scheduleData: ScheduleData): MspdiAssignees |
+| `rebuiltAssignmentColumns` | file only | function | `src/adapter/document-codec/mspdi-tasks.ts#rebuiltAssignmentColumns` | -- | function rebuiltAssignmentColumns( assignment: Assignment, assignees: MspdiAssignees, progress: MspdiProgress, ): readonly PlacedChild[] \| undefined |
 | `RemovedParentReference` | file only | interface | `src/adapter/document-codec/mspdi-tasks.ts#RemovedParentReference` | -- | interface RemovedParentReference |
 | `SkippedBaseline` | file only | interface | `src/entity/document-model/schedule/schedule.ts#SkippedBaseline` | -- | interface SkippedBaseline |
 | `SkippedPredecessorLink` | file only | interface | `src/adapter/document-codec/mspdi-tasks.ts#SkippedPredecessorLink` | -- | interface SkippedPredecessorLink |
@@ -1714,7 +1717,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `CostFieldTests` | file only | interface | `src/adapter/document-codec/read-omissions.ts#CostFieldTests` | -- | interface CostFieldTests |
 | `isOmittedRow` | file only | function | `src/adapter/document-codec/read-omissions.ts#isOmittedRow` | -- | function isOmittedRow(entity: string, integerOf: (elementName: string) => number \| null): boolean |
 | `withoutCostFieldValues` | file only | function | `src/adapter/document-codec/read-omissions.ts#withoutCostFieldValues` | -- | function withoutCostFieldValues(elements: readonly XmlElement[]): readonly XmlElement[] |
-| `withoutOmittedElements` | file only | function | `src/adapter/document-codec/read-omissions.ts#withoutOmittedElements` | -- | function withoutOmittedElements( element: XmlElement, isHeldRow: boolean, costFields: CostFieldTests, ): XmlElement |
+| `withoutOmittedElements` | file only | function | `src/adapter/document-codec/read-omissions.ts#withoutOmittedElements` | -- | function withoutOmittedElements( element: XmlElement, isHeldRow: boolean, costFields: CostFieldTests, isNonWorkResource = false, |
 
 ## ImageExporter (PI-21, `src/adapter/image-exporter/image-exporter.ts`)
 
@@ -3731,4 +3734,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1577 name(s) leave through a public entry (1022 of them published by table T-064), 1829 more are exported by a file and not by its entry.
+Totals: 1577 name(s) leave through a public entry (1022 of them published by table T-064), 1832 more are exported by a file and not by its entry.

@@ -453,6 +453,30 @@ describe('passthrough (JDG-3606, JDG-3613, JDG-3748, JDG-3750, JDG-3802)', () =>
     expect(notes).toContain('DATA LOSS: The converter dropped Assignment MSPDI passthrough values (1 row)')
     expect(notes.join('\n')).not.toContain('kept whole in passthroughAssignments')
   })
+  // Spec: JCR-32, IMPS-878, SCN-705
+  it('SCN-705 GRS opens a 1.1.0 file whose only carried assignment, one to no resource, the conversion dropped', () => {
+    const older = semverOf(convert(baseDocument()).beta)
+    const passthroughAssignments = [{ mspdiElement: { UID: '2', TaskUID: '1', ResourceUID: '-65535' } }]
+    const result = convertSemver1ToSemver2({ ...older, grsJsonVersion: '1.1.0', scheduleData: { ...older.scheduleData, passthroughAssignments } }, '2.0.0')
+    if (!result.ok) throw new Error(result.message)
+    expect(result.doc.scheduleData).not.toHaveProperty('passthroughAssignments')
+    expect(betaOpenRefusals(result.doc)).toEqual([])
+  })
+  // Spec: IMPS-878, EX-38
+  it('an alpha assignment of a material keeps Units and Work, and one of a person drops both', () => {
+    const doc = baseDocument()
+    doc.schedule.resources = [
+      { uid: 1, name: 'Analyst A', resourceKind: 1, isCostResource: false, calendarUid: null, carry: {}, carryElements: [] },
+      { uid: 2, name: 'Concrete', resourceKind: 0, isCostResource: false, calendarUid: null, carry: {}, carryElements: [] },
+    ]
+    doc.schedule.assignments = [1, 2].map((uid) => (
+      { uid, taskUid: 1, resourceUid: uid, carry: { Units: '10', Work: 'PT10H0M0S' }, carryElements: [] }))
+    const { assignments } = convert(doc).beta.scheduleData
+    expect(assignments).toEqual([
+      { uid: 1, taskUid: 1, resourceUid: 1 },
+      { uid: 2, taskUid: 1, resourceUid: 2, grs: { passthrough: { Units: '10', Work: 'PT10H0M0S' } } },
+    ])
+  })
 })
 
 describe('tasks, groups, boxes, stamps', () => {

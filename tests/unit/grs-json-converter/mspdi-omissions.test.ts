@@ -421,6 +421,22 @@ it('drops a carried assignment to no resource through 1.x conversion with one no
   expect(convertedWith([noResource, onSummary]).doc.scheduleData).toHaveProperty('passthroughAssignments', [onSummary])
 })
 
+// Spec: JCR-32, IMPS-878, EX-38, SCN-708
+it('SCN-708 keeps Units and Work of a material and of a cost, and drops both of a work resource', () => {
+  const grs = { passthrough: { Units: '10', Work: 'PT10H0M0S', RemainingWork: 'PT10H0M0S' } }
+  const scheduleData = {
+    tasks: [HELD_ROWS.Task],
+    resources: [{ uid: 8, type: 1 }, { uid: 9, type: 0 }, { uid: 10, type: 1, isCostResource: true }],
+    assignments: [8, 9, 10].map((resourceUid) => ({ uid: resourceUid, taskUid: 2, resourceUid, grs })),
+  }
+  const result = convertSemver1ToSemver2({ grsJsonVersion: '1.1.0', scheduleData }, '2.0.0')
+  if (!result.ok) throw new Error(result.message)
+  const kept = { grs: { passthrough: { Units: '10', Work: 'PT10H0M0S' } } }
+  expect(result.doc.scheduleData).toHaveProperty('assignments', [
+    { uid: 8, taskUid: 2, resourceUid: 8 }, { uid: 9, taskUid: 2, resourceUid: 9, ...kept }, { uid: 10, taskUid: 2, resourceUid: 10, ...kept },
+  ])
+})
+
 // Spec: JCR-32, IMPS-878, DF-3
 it('keeps carried rows made entirely of omitted values through 1.x conversion without loss notes', () => {
   const mspdiElement = { Work: 'PT1H' }

@@ -14,6 +14,7 @@ import {
   type MspdiElement,
   type Passthrough,
   type PredecessorLink,
+  type Resource,
   ringMembersOf,
   type ScheduleData,
   type SkippedBaseline,
@@ -40,14 +41,15 @@ import {
 } from './mspdi-slope-frames'
 import { taskGroupsFromTasks, wbsRebuiltUids } from './mspdi-imported-task-groups'
 import { mspdiFault, type XmlElement } from './mspdi-xml'
-import { type CostFieldTests, withoutOmittedElements } from './read-omissions'
+import { type CostFieldTests, isOmittedRow, withoutOmittedElements } from './read-omissions'
 import { baselineDatesOf, taskProgressOf, type MspdiCalendar } from './mspdi-progress-reading'
-import { FULL_ASSIGNMENT_PERCENT, mspdiDateTimeOf, mspdiProgressOf, type MspdiProgress } from './mspdi-progress-writing'
+import { amountTextsOf, FULL_ASSIGNMENT_PERCENT, mspdiDateTimeOf, mspdiProgressOf, type MspdiProgress, workTextOf } from './mspdi-progress-writing'
 import {
   carriedIntegerOf,
   carriedReading,
   carriedRowsOf,
   childOf,
+  type ColumnPairs,
   type ColumnsReading,
   grsOfPassthrough,
   integerColumn,
@@ -782,7 +784,8 @@ export function contactOf(names: readonly string[]): string | undefined {
 /** @purity pure */
 export function summaryContactOf(scheduleData: ScheduleData, resourceNames: ReadonlyMap<number, string | undefined>): SummaryContact {
   const held = (scheduleData.passthroughAssignments ?? [])
-    .filter((row) => carriedIntegerOf(row.mspdiElement, 'TaskUID') === PROJECT_SUMMARY_UID)
+    .filter((row) => carriedIntegerOf(row.mspdiElement, 'TaskUID') === PROJECT_SUMMARY_UID
+      && !isOmittedRow('Assignment', (name) => carriedIntegerOf(row.mspdiElement, name)))
   if (held.length === 0) return { hasAssignments: false }
   const names: string[] = []
   for (const { mspdiElement } of held) {
@@ -836,6 +839,7 @@ export interface MspdiAssignees {
   // Why: an assigned parent whose assignees have no name holds undefined, so its carried Contact is left out too (EX-50).
   readonly contactsByTaskUid: ReadonlyMap<number, string | undefined>
   readonly unitsPercentByAssignmentUid: ReadonlyMap<number, number>
+  readonly nonWorkAssignmentUids: ReadonlySet<number>
   readonly summaryContact: SummaryContact
 }
 
@@ -853,6 +857,14 @@ function resourceNamesOf(scheduleData: ScheduleData): ReadonlyMap<number, string
     if (uid !== null && typeof name === 'string' && !resourceNames.has(uid)) resourceNames.set(uid, name)
   }
   return resourceNames
+}
+
+const MATERIAL_RESOURCE = 0
+
+// Spec: EX-14, EX-38, AT-87, AT-88
+/** @purity pure */
+export function isNonWorkResource(resource: Resource | undefined): boolean {
+  return resource !== undefined && (resource.type === MATERIAL_RESOURCE || resource.isCostResource === true)
 }
 
 // Spec: EX-14, AS-13
@@ -879,18 +891,70 @@ export function mspdiAssigneesOf(scheduleData: ScheduleData): MspdiAssignees {
   const resourceNames = resourceNamesOf(scheduleData)
   const contactsByTaskUid = new Map<number, string | undefined>()
   const unitsPercentByAssignmentUid = new Map<number, number>()
+  const nonWorkResourceUids = new Set((scheduleData.resources ?? []).filter(isNonWorkResource).map(({ uid }) => uid))
+  const nonWorkAssignmentUids = new Set<number>()
   for (const [taskUid, assignments] of assignmentsByTaskUidOf(scheduleData, resourceNames)) {
     if (parentUids.has(taskUid)) {
       const names = [...assignments.keys()].flatMap((resourceUid) => resourceNames.get(resourceUid) ?? [])
       contactsByTaskUid.set(taskUid, contactOf(names))
       continue
     }
-    const sharePercent = Math.floor(FULL_ASSIGNMENT_PERCENT / assignments.size)
-    const remainderPercent = FULL_ASSIGNMENT_PERCENT - sharePercent * assignments.size
-    const primary = assignments.values().next().value
-    for (const assignment of assignments.values()) {
+    const workers = [...assignments].flatMap(([resourceUid, assignment]) => nonWorkResourceUids.has(resourceUid) ? [] : [assignment])
+    for (const [resourceUid, { uid }] of assignments) if (nonWorkResourceUids.has(resourceUid)) nonWorkAssignmentUids.add(uid)
+    const sharePercent = Math.floor(FULL_ASSIGNMENT_PERCENT / workers.length)
+    const remainderPercent = FULL_ASSIGNMENT_PERCENT - sharePercent * workers.length
+    const [primary] = workers
+    for (const assignment of workers) {
       unitsPercentByAssignmentUid.set(assignment.uid, sharePercent + (assignment === primary ? remainderPercent : 0))
     }
   }
-  return { parentUids, contactsByTaskUid, unitsPercentByAssignmentUid, summaryContact: summaryContactOf(scheduleData, resourceNames) }
+  return { parentUids, contactsByTaskUid, unitsPercentByAssignmentUid, nonWorkAssignmentUids, summaryContact: summaryContactOf(scheduleData, resourceNames) }
+}
+
+const ASSIGNMENT_DATE_COLUMNS: ColumnPairs = [
+  ['start', 'Start'], ['finish', 'Finish'], ['actualStart', 'ActualStart'], ['actualFinish', 'ActualFinish'],
+]
+
+// Spec: EX-38, EX-39, DV-22, DV-23, DV-24
+/** @purity pure */
+function writtenAssignmentColumns(progress: MspdiProgress, unitsPercent: number): PlacedChild[] {
+  const named = [
+    leaf('Units', String(unitsPercent / FULL_ASSIGNMENT_PERCENT)),
+    ...writtenColumns(progress.dates, ASSIGNMENT_DATE_COLUMNS),
+  ]
+  const durations = progress.durations
+  if (durations === undefined) return named
+  return [
+    ...named,
+    leaf('ActualWork', workTextOf(durations.mspdiActualDurationMinutes, unitsPercent)),
+    leaf('RemainingWork', workTextOf(durations.remainingDurationMinutes, unitsPercent)),
+    leaf('Work', workTextOf(durations.durationMinutes, unitsPercent)),
+  ]
+}
+
+// Spec: EX-14, EX-38, EX-39
+// Why: the Work of a material is its amount, which the dates of the task do not change.
+/** @purity pure */
+function writtenNonWorkColumns(progress: MspdiProgress, passthrough: Passthrough): PlacedChild[] {
+  const { Units: units, Work: work } = passthrough
+  const named = [
+    leaf('Units', typeof units === 'string' ? units : '1'),
+    ...writtenColumns(progress.dates, ASSIGNMENT_DATE_COLUMNS),
+  ]
+  const amountMinutes = typeof work === 'string' ? minutesOfDuration(work) : null
+  if (typeof work !== 'string' || amountMinutes === null || progress.durations === undefined) return named
+  const { actualWork, remainingWork } = amountTextsOf(amountMinutes, progress.durations)
+  return [...named, leaf('ActualWork', actualWork), leaf('RemainingWork', remainingWork), leaf('Work', work)]
+}
+
+// Spec: EX-14, EX-38, EX-41
+/** @purity pure */
+export function rebuiltAssignmentColumns(
+  assignment: Assignment,
+  assignees: MspdiAssignees,
+  progress: MspdiProgress,
+): readonly PlacedChild[] | undefined {
+  if (assignees.nonWorkAssignmentUids.has(assignment.uid)) return writtenNonWorkColumns(progress, assignment.grs?.passthrough ?? {})
+  const unitsPercent = assignees.unitsPercentByAssignmentUid.get(assignment.uid)
+  return unitsPercent === undefined ? undefined : writtenAssignmentColumns(progress, unitsPercent)
 }

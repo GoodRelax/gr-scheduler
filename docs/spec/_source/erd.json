@@ -5866,7 +5866,7 @@
    "name": "units",
    "exchange": "Assignment/Units",
    "source": {
-    "ja": "GRS は 100 を担当数で割った商の整数部分を各担当の百分率とし、余りを先頭の担当に加える（`EX-14`）。GRS は各担当の百分率を 100 で割って Units を求める。"
+    "ja": "GRS は 100 を作業資源の担当の数で割った商の整数部分を各担当の百分率とし、余りを先頭の作業資源の担当に加える（`EX-14`）。GRS は各担当の百分率を 100 で割って Units を求める。材料資源と費用資源の担当では、GRS は原値の Units を書く。"
    }
   },
   {
@@ -5911,7 +5911,7 @@
    "name": "actualWorkMinutes",
    "exchange": "Assignment/ActualWork",
    "source": {
-    "ja": "GRS は実績の期間（分）に `DV-15` の値を掛ける（`EX-38`）。"
+    "ja": "GRS は実績の期間（分）に `DV-15` の値を掛ける（`EX-38`）。材料資源と費用資源の担当では、GRS は Work の原値に、タスクの期間に対する実績の期間の比を掛ける。"
    }
   },
   {
@@ -5920,7 +5920,7 @@
    "name": "remainingWorkMinutes",
    "exchange": "Assignment/RemainingWork",
    "source": {
-    "ja": "GRS は残りの期間（分）に `DV-15` の値を掛ける（`EX-38`）。"
+    "ja": "GRS は残りの期間（分）に `DV-15` の値を掛ける（`EX-38`）。材料資源と費用資源の担当では、GRS は Work の原値から `DV-22` の値を引く。"
    }
   },
   {
@@ -5929,7 +5929,7 @@
    "name": "workMinutes",
    "exchange": "Assignment/Work",
    "source": {
-    "ja": "GRS は `DV-22` と `DV-23` の和を `EX-9` の形式で書く（`EX-38`）。"
+    "ja": "GRS は `DV-22` と `DV-23` の和を `EX-9` の形式で書く（`EX-38`）。材料資源と費用資源の担当では、GRS は Work の原値を書く。"
    }
   },
   {
