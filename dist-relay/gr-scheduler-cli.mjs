@@ -9866,7 +9866,7 @@ function raisedFinishOf(context, task, actualStart, finish) {
 function actualFinishOn(context, task, day) {
 	const project = projectOf(context.schedule);
 	const typed = textOfTypedFinishSide(day, project);
-	const actualStart = actualStartBy(context, task, finishSideDayOf(typed, project) ?? day);
+	const actualStart = actualStartBy(context, task, task.milestone === true ? finishSideDayOf(typed, project) ?? day : day);
 	const actualFinish = raisedFinishOf(context, task, actualStart, typed);
 	return actualsOutcome(task, {
 		actualStart,
@@ -9959,6 +9959,12 @@ function parentUnfinishedDrafts(context, finding) {
 	})];
 }
 /** @purity pure */
+function isStartPastFinish(context, start, heldFinish) {
+	const from = instantOnSide$1(context.calendar, start, "start");
+	const to = instantOnSide$1(context.calendar, heldFinish ?? null, "finish");
+	return from !== null && to !== null && from >= to;
+}
+/** @purity pure */
 function parentPlanDrafts(context, finding) {
 	const family = statedFamilyOf(context, finding.taskUid);
 	if (family === null) return [BLANK_DRAFT];
@@ -9987,7 +9993,7 @@ function parentPlanDrafts(context, finding) {
 			related
 		}));
 	}
-	return drafts;
+	return isStartPastFinish(context, start, parent.finish) ? drafts.reverse() : drafts;
 }
 /** @purity pure */
 function parentActualDrafts(context, finding) {
@@ -27156,13 +27162,14 @@ function aiUsageNoteRefusals(text) {
 	return [reject("CM-105", "IMPS-2197", `grs.aiUsageNote must hold ${min} to ${max} characters`, "malformedRequest")];
 }
 /** @purity pure */
-function editTaskFields(document, command, task, within) {
+function editTaskFields(document, command, task, within, isDelayFix) {
 	const written = editedRecord(task, command, EDIT_TASK_GROUPS, EDIT_TASK_CLEARS);
 	if (!written.ok) return refusedEdit([unwrittenEditRefusal("CM-105", written)]);
 	const next = written.record;
+	const isParentPlanFix = isDelayFix && listsOf(document.scheduleData).tasks.some((one) => one.parentTaskUid === task.uid);
 	const faults = [
 		...planDateRefusals("CM-105", next.start, next.finish, task, within),
-		...zeroLengthPlanRefusals("CM-105", next, within, task),
+		...isParentPlanFix ? NO_REFUSALS$1 : zeroLengthPlanRefusals("CM-105", next, within, task),
 		...deadlineRefusals(next, task),
 		...aiUsageNoteRefusals(next.grs.aiUsageNote),
 		...slopeRefusals("CM-105", next, within),
@@ -27209,9 +27216,9 @@ function moveTaskToTaskGroup(document, command, task) {
 	return acceptedEdit(withScheduleData(moved, { tasks: tasksRankedByTheTaskGroupTree(moved.scheduleData) }));
 }
 /** @purity pure */
-function editHeldTask(document, command, task, within) {
+function editHeldTask(document, command, task, within, isDelayFix) {
 	switch (command.type) {
-		case "editTask": return editTaskFields(document, command, task, within);
+		case "editTask": return editTaskFields(document, command, task, within, isDelayFix);
 		case "setTaskProgressStatus": return setTaskProgressStatus(document, command, task, within);
 		case "beginTaskActual": return beginTaskActual(document, command, task, within);
 		case "switchTaskToNextProgressStatus": return switchTaskToNextProgressStatusInDocument(document, command, task, within);
@@ -27221,7 +27228,7 @@ function editHeldTask(document, command, task, within) {
 	}
 }
 /** @purity pure */
-function editTask(document, command, _defaultTaskGroupName, drawnTips = NO_DRAWN_TIPS) {
+function editTask(document, command, _defaultTaskGroupName, drawnTips = NO_DRAWN_TIPS, isDelayFix = false) {
 	const within = workingCalendarOf(document.scheduleData);
 	switch (command.type) {
 		case "createTask": return createTask(document, command, within);
@@ -27230,7 +27237,7 @@ function editTask(document, command, _defaultTaskGroupName, drawnTips = NO_DRAWN
 	}
 	const task = taskByUid(document.scheduleData, command.taskUid);
 	if (task === null) return refusedEdit([reject(TABLE_T108_ROWS[command.type], "IV-2", `no Task with uid ${command.taskUid}`)]);
-	const result = editHeldTask(document, command, task, within);
+	const result = editHeldTask(document, command, task, within, isDelayFix);
 	const refusal = result.ok ? actualOrderRefusalOf(document, result.document, TABLE_T108_ROWS[command.type]) : null;
 	return refusal === null ? result : refusedEdit([refusal]);
 }
@@ -28426,7 +28433,7 @@ function routes(kinds, run) {
 	return table;
 }
 const ROUTE_TABLE = {
-	...routes(COMMAND_KINDS_BY_UNION.TaskCommand, (document, command, _limits, defaultTaskGroupName, drawnTips) => editTask(document, command, defaultTaskGroupName, drawnTips)),
+	...routes(COMMAND_KINDS_BY_UNION.TaskCommand, (document, command, _limits, defaultTaskGroupName, drawnTips, _authorship, isDelayFix) => editTask(document, command, defaultTaskGroupName, drawnTips, isDelayFix)),
 	...routes(COMMAND_KINDS_BY_UNION.TaskGroupCommand, (document, command, _limits, defaultTaskGroupName, drawnTips) => editTaskGroup(document, command, defaultTaskGroupName, drawnTips)),
 	...routes(COMMAND_KINDS_BY_UNION.DependencyCommand, (document, command) => editDependency(document, command)),
 	...routes(COMMAND_KINDS_BY_UNION.AnnotationCommand, (document, command, _limits, _name, drawnTips) => editAnnotation(document, command, drawnTips)),
@@ -28799,7 +28806,7 @@ function commandInDocumentTimeZone(document, command) {
 	return days.reduce((one, path) => withCellConverted(one, path, toDay), converted);
 }
 /** @purity pure */
-function editDocument(document, command, limits, defaultTaskGroupName, drawnTips = NO_DRAWN_TIPS, authorship) {
+function editDocument(document, command, limits, defaultTaskGroupName, drawnTips = NO_DRAWN_TIPS, authorship, isDelayFix = false) {
 	const run = ROUTES.get(command.type);
 	if (run === void 0) return refusedEdit([{
 		command: command.type,
@@ -28809,7 +28816,7 @@ function editDocument(document, command, limits, defaultTaskGroupName, drawnTips
 	const overLong = overLongTextRefusals(command);
 	if (overLong.length > 0) return refusedEdit(overLong);
 	const inDocumentZone = commandInDocumentTimeZone(document, command);
-	const result = run(document, inDocumentZone, limits, defaultTaskGroupName, drawnTips, authorship);
+	const result = run(document, inDocumentZone, limits, defaultTaskGroupName, drawnTips, authorship, isDelayFix);
 	return withCarriedPositionsKept(document, withinUidCeiling(inDocumentZone, withinActualOrder(document, inDocumentZone, result.ok ? {
 		...result,
 		document: withWrittenColumnsUnheld(result.document, inDocumentZone)
@@ -35913,7 +35920,7 @@ function editedInTurn(input) {
 	let brokenBefore = /* @__PURE__ */ new Map();
 	let lastWrite = null;
 	for (const [commandIndex, command] of input.commands.entries()) {
-		const result = editDocument(held, command, input.settingsLimits, input.defaultTaskGroupName, input.drawnTipLanePercents, authorship);
+		const result = editDocument(held, command, input.settingsLimits, input.defaultTaskGroupName, input.drawnTipLanePercents, authorship, input.isDelayFix);
 		if (!result.ok) {
 			refusals.push(...result.refusals.map((refusal) => ({
 				...refusal,
@@ -45696,10 +45703,10 @@ function focusTaskThrough(wiring, snapshot, taskUid) {
 	};
 }
 /** @purity non-pure */
-function writeThroughTheOnePath(wiring, snapshot, member, expectedStamp, commands, batch = plannedAsSent(commands)) {
+function writeThroughTheOnePath(wiring, snapshot, member, expectedStamp, commands, batch = plannedAsSent(commands), isDelayFix = false) {
 	let outcome;
 	try {
-		outcome = planAndApply(wiring, snapshot, expectedStamp, commands);
+		outcome = planAndApply(wiring, snapshot, expectedStamp, commands, isDelayFix);
 	} catch (thrown) {
 		return {
 			isAccepted: false,
@@ -45767,7 +45774,7 @@ function historyStepThrough(wiring, snapshot, row, expectedStamp) {
 	};
 }
 /** @purity non-pure */
-function planAndApply(wiring, snapshot, expectedStamp, commands) {
+function planAndApply(wiring, snapshot, expectedStamp, commands, isDelayFix = false) {
 	return applyDocumentChange({
 		expectedStamp,
 		commands,
@@ -45778,7 +45785,8 @@ function planAndApply(wiring, snapshot, expectedStamp, commands) {
 		newTaskGroupId: wiring.readNewTaskGroupId(),
 		editedBy: wiring.writerName,
 		updatedAt: snapshot.readAt,
-		...drawnTipsOf(snapshot)
+		...drawnTipsOf(snapshot),
+		isDelayFix
 	}, wiring.holder, wiring.audience);
 }
 const IMPORT_BROKE_MESSAGE = "GRS did not apply the import: the import broke partway for an unexpected reason, and the import changed nothing in the document";
@@ -46000,7 +46008,8 @@ function applyFixProposalsThrough(wiring, expectedStamp, fixProposalKeys) {
 		refusal: agentRefusal("applyFixProposals", "fixProposalsEmpty", snapshot, "there is no fix proposal to apply", [])
 	};
 	const before = wiring.holder.read().document;
-	const outcome = writeThroughTheOnePath(wiring, snapshot, "applyFixProposals", expectedStamp, delayFixCommands(rows));
+	const commands = delayFixCommands(rows);
+	const outcome = writeThroughTheOnePath(wiring, snapshot, "applyFixProposals", expectedStamp, commands, plannedAsSent(commands), true);
 	if (outcome.isAccepted) wiring.delayFixLog?.applyDelayFixes?.(rows, before, wiring.holder.read().document, agentFixWriterOf(wiring));
 	return outcome;
 }
@@ -51924,7 +51933,7 @@ function refusalAnswerOf({ cause, message, details = {} }, member) {
 const TOOL_NAME = "gr-scheduler-cli";
 const TOOL_TITLE = "GoodRelax Scheduler Command Line Interface";
 // tools/gr-scheduler-cli/tool-version.ts
-const TOOL_VERSION_LINE = `2026.1231.105707 (built 2026-12-31T10:57:07Z)`;
+const TOOL_VERSION_LINE = `2026.1231.115659 (built 2026-12-31T11:56:59Z)`;
 // tools/gr-scheduler-cli/gr-scheduler-cli-core.ts
 const READ_HOW_TO_CONVERT_SCHEDULE_TO_GRS_JSON = "readHowToConvertScheduleToGrsJson";
 const HEADLESS_TOOLS = [
