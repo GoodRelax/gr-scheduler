@@ -3674,7 +3674,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | name | reach | kind | declared in | T-064 | what it is for / its declaration |
 | --- | --- | --- | --- | --- | --- |
 | `imageToJsonPromptText` | entry | function | `src/use-case/import-schedule-from-image/import-schedule-from-image.ts#imageToJsonPromptText` | PI-64 | `IC-115` がコピーする、画像から `GRS JSON` を作るプロンプトの全文を、画面の言語と版で組む。 |
-| `imageToJsonPromptTextForAgent` | entry | function | `src/use-case/import-schedule-from-image/import-schedule-from-image.ts#imageToJsonPromptTextForAgent` | PI-64 | 表 T-107 の `AM-42` が返す、日程を `GRS JSON` に変える指示の全文を、道（GRS CLI か GRS Relay）と版で組む（表 T-761 の `IMPS-2188`）。 |
+| `imageToJsonPromptTextForAgent` | entry | function | `src/use-case/import-schedule-from-image/import-schedule-from-image.ts#imageToJsonPromptTextForAgent` | PI-64 | 表 T-107 の `AM-42` が返す、日程を `GRS JSON` に変える指示の全文を、道（GoodRelax Scheduler Command Line Interface か GoodRelax Scheduler Relay）と版で組む（表 T-761 の `IMPS-2188`）。 |
 | `imageToJsonSchemaFile` | entry | function | `src/use-case/import-schedule-from-image/import-schedule-from-image.ts#imageToJsonSchemaFile` | PI-64 | `IC-115` の同じ押下でダウンロードに渡す、`GRS JSON` のスキーマのファイル（表 T-024 の `IO-10`）の名と中身を返す。 |
 
 ## WriteBackToWbsMaster (PI-65, `src/use-case/write-back-to-wbs-master/write-back-to-wbs-master.ts`)
