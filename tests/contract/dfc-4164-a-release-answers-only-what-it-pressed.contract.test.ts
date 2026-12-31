@@ -168,6 +168,47 @@ describe('DFC-4164 a press held on the question before leaves QN-5 to be asked',
   })
 })
 
+// Spec: OP-4, OP-13, QN-5, IN-1
+describe('DFC-4165 a press held on a surface does nothing once a question stands over it', () => {
+  const HELD_ON_SAVE_AS = [
+    { named: 'a format', entry: null, extra: { format: 'IO-2' } },
+    { named: 'the close entry', entry: 'IC-52', extra: {} },
+  ]
+
+  it.each(HELD_ON_SAVE_AS)('Given $named of the Save As Dialog is held, When QN-5 rises over it and the press is let go, Then both stand and the edits stay', async ({ entry, extra }) => {
+    const built = await shellStage()
+    const land = await beginReopeningOverEdits(built)
+    await raiseExportChooser(built)
+    const letGo = await built.hold(EXPORT_CHOOSER(), entry, extra)
+    await land()
+    expect(questionNow(built), 'premise: QN-5 rose over the dialog').toBe('QN-5')
+    expect(surfaceNow(built), 'premise: the Save As Dialog stands under it').toBe(EXPORT_CHOOSER())
+    await letGo()
+    expect(questionNow(built), OP_4).toBe('QN-5')
+    expect(surfaceNow(built)).toBe(EXPORT_CHOOSER())
+    expect(built.browser.saveQuestions()).toBe(0)
+    expect(built.loop.hasUnsavedEdits(), OP_4).toBe(true)
+  })
+
+  it.each(['proceed', 'cancel'] as const)('Given the release did nothing, When QN-5 is answered by %s, Then the Save As Dialog still writes the file', async (answer) => {
+    const built = await shellStage()
+    const land = await beginReopeningOverEdits(built)
+    await raiseExportChooser(built)
+    const letGo = await built.hold(EXPORT_CHOOSER(), null, { format: 'IO-2' })
+    await land()
+    await letGo()
+    await built.answer(answer)
+    expect(questionNow(built)).toBeNull()
+    expect(surfaceNow(built)).toBe(EXPORT_CHOOSER())
+    const destination = built.file('out.json', new Uint8Array())
+    built.browser.toSave.push(destination)
+    await built.press(EXPORT_CHOOSER(), null, { format: 'IO-2' })
+    await settle()
+    expect(built.browser.saveQuestions()).toBe(1)
+    expect(surfaceNow(built)).toBeNull()
+  })
+})
+
 // Spec: IN-1
 describe('DFC-4164 a press whose own surface or question still stands is answered as before', () => {
   it('Given the reset question stands over the Open As Dialog, When its cancel is let go after the read landed, Then the question is answered', async () => {

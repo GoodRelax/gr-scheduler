@@ -189,7 +189,7 @@ export interface PointerPress {
 }
 
 type PressedAsking =
-  | { readonly kind: 'surface'; readonly surfaceName: string }
+  | { readonly kind: 'surface'; readonly surfaceName: string; readonly questionOver: FileFlowQuestion | null }
   | { readonly kind: 'question'; readonly question: FileFlowQuestion }
 
 export interface InputContext {
