@@ -523,6 +523,8 @@
     "backupNotRestored",
     "saveFolderNotAllowed",
     "saveFolderQuestionNotShown",
+    "saveFolderChangeStepsInExtension",
+    "saveFolderChangeStepsInPlugin",
     "browserNotOpened"
    ],
    "additionalProperties": false,
@@ -543,6 +545,12 @@
      "$ref": "#/$defs/englishLines"
     },
     "saveFolderQuestionNotShown": {
+     "$ref": "#/$defs/englishLines"
+    },
+    "saveFolderChangeStepsInExtension": {
+     "$ref": "#/$defs/englishLines"
+    },
+    "saveFolderChangeStepsInPlugin": {
      "$ref": "#/$defs/englishLines"
     },
     "browserNotOpened": {

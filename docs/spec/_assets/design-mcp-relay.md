@@ -106,9 +106,9 @@
   ⚠️ MCP の 2026-07-28 の版は、サーバーから客へ送る求めの形を替えた —— 取次が 2026-07-28 か後の版を名乗るときは、2 つの求めを作り直す。
 - **資源** —— 2 つを出す（`AG-12` の ⑧）。  
   1 つ目は `GRS JSON` のスキーマである。  
-  所は `grs-relay://grs-document.schema.json`、名は `grs-document.schema.json`、型は `application/schema+json` とする。  
+  所は `gr-scheduler-relay://grs-document.schema.json`、名は `grs-document.schema.json`、型は `application/schema+json` とする。  
   中身は、取次の組み立てが `_source/grs-document.schema.json` から中に持ったバイト列であり、配るページと同じバージョンである。  
-  2 つ目は命令の形のスキーマであり、所は `grs-relay://grs-commands.schema.json`、名は `grs-commands.schema.json`、型は `application/schema+json` とする。  
+  2 つ目は命令の形のスキーマであり、所は `gr-scheduler-relay://grs-commands.schema.json`、名は `grs-commands.schema.json`、型は `application/schema+json` とする。  
   中身は 表 T-108 の原稿（`_source/document-commands.json`）から刷った JSON Schema であり、命令ごとの `type` の値と鍵・型・説明を持つ —— 命令の択は `oneOf` で書いてよい（資源は AI が読む文書であり、受け手が解く道具の入力ではない）。  
   命令ごとの形は `$defs` に確定名を鍵として 1 つずつ置き、`oneOf` はその名を `$ref` で指すだけとする（CR-806） —— `readSchema`（表 T-107 の `AM-30`）の目次が命令ごとに 1 行を出し、AI は要る命令の形だけを読める。  
   文書の列を書く値の形は、1 つ目の資源の同じ列の形を指す。  
@@ -273,10 +273,10 @@ page  -> relay   {"jsonrpc":"2.0","method":"changeNoticed","params":<one change 
 配り方は `AG-12` の ① が持つ —— AI のアプリが MCP の相手としてインストールする 1 つのファイルと、同じ中身をコマンド行の JavaScript の実行環境で動かす形である。  
 どちらの形も、同じバージョンで作った `GRS HTML` を中に持ち、3.2 のとおりそのまま配る。  
 取次を使わない人の `GRS` は、今までどおり `GRS HTML` を開くだけで動く（`FR-150`）。  
-⭐ 前者の形は MCP バンドル（`grs-relay.mcpb`）とする —— `manifest.json` と、取次を 1 つに束ねた JavaScript の 2 つだけを入れた zip であり、`manifest.json` の実行の土台は `node` とする。  
+⭐ 前者の形は MCP バンドル（`gr-scheduler-relay.mcpb`）とする —— `manifest.json` と、取次を 1 つに束ねた JavaScript の 2 つだけを入れた zip であり、`manifest.json` の実行の土台は `node` とする。  
 JavaScript が、同じバージョンの `GRS HTML` と `GRS JSON` のスキーマを中に持つ —— ⛔ バンドルに `GRS HTML` を別のファイルとして入れない（読まれないままバンドルを重くするだけである）。  
 バンドルをインストールする人は Node も何もインストールしなくてよい —— 実行の土台は AI のアプリが持つ（`AG-12` の ①）。  
-後者の形は、同じ JavaScript のファイル 1 つ（`grs-relay.mjs`）である。  
+後者の形は、同じ JavaScript のファイル 1 つ（`gr-scheduler-relay.mjs`）である。  
 取次は、動くときに手元のファイルを 1 つも読まない。  
 ⭐ バンドルと取次はバージョンを持ち、取次の中身を変えるまで同じバージョンである —— 中身に触れない組み立て（docs だけのコミット）からは、同じバージョンと同じバイト列ができる（CR-799、CR-820）。  
 バージョンの決め方・書き方・上げ方は `docs/development-rules/10-versions.md` の表が持つ（CR-822）。  
@@ -291,11 +291,11 @@ GT-2 はバンドルを 2 度作り、SHA-256 が同じことを確かめる（`
 ⛔ バッチファイル・シェルのスクリプト・実行ファイルでは配らない —— インターネットからダウンロードした署名の無いこれらを OS の保護が止め、止まらない機械でも利用者に警告を越えさせる。  
 取次を別の言語でもう 1 つ書くことにもなり、`AG-12` の ① の「同じ中身」を破る。  
 バンドルに署名は付けない —— 付けるときはバンドルの形式の署名であり、OS の保護には関係しない。  
-取次と `GRS CLI` を 1 つに入れるプラグインの中身と、`GRS CLI` のファイルの配り方は、`FR-400` の 表 T-772 が持つ。
+取次と `GoodRelax Scheduler Command Line Interface` を 1 つに入れるプラグインの中身と、`GoodRelax Scheduler Command Line Interface` のファイルの配り方は、`FR-400` の 表 T-772 が持つ。
 
 ⭐ 入手する所の頁の原稿は `docs/download/index.html` であり、手で書いた 1 つの自己完結した `.html` である。  
 公開の組み立ては `docs/` をそのままサイトに載せるので、頁は `/download/index.html` に着く。  
-組み立ては同じ所に、公開する `GRS HTML` を `GRS.html` の名で置き、バンドルと、バンドルの SHA-256 を書いた `grs-relay.mcpb.sha256` と、`grs-relay.mjs` と、`GRS CLI` の 2 つのファイル（表 T-772 の `IMPS-2276`）を並べる。  
+組み立ては同じ所に、公開する `GRS HTML` を `GRS.html` の名で置き、バンドルと、バンドルの SHA-256 を書いた `gr-scheduler-relay.mcpb.sha256` と、`gr-scheduler-relay.mjs` と、`GoodRelax Scheduler Command Line Interface` の 2 つのファイル（表 T-772 の `IMPS-2276`）を並べる。  
 頁は外の資源を読まない —— 頁の中の書式とスクリプトは、頁の Content Security Policy に SHA-256 を書いたものだけが動く。  
 頁が持つものは次のとおりである。
 
@@ -326,10 +326,11 @@ GT-2 はバンドルを 2 度作り、SHA-256 が同じことを確かめる（`
   起動し直すことは手順の 1 段にしない —— 新しくインストールしたバンドルは、ふつうは起動し直さずに会話へ渡る。渡らなかったときの手当てである。
   `IC-20` を押しても押された見た目にならず、入口の右上に点が出たままのとき（`Agent API` は有効で、ページが取次に繋がっていない —— 表 T-668 の `IMPS-1068`）の手当てを書く（BGQA57 の問 8、CR-890） —— AI に開く所を尋ねてそのアドレスを開き直すことと、公開のページと手元のファイルのページでは窓（`U-69`）に貼ることと、別のタブが既に繋がっていないかを確かめることである。  
   「GRS のページが接続されていないと Claude が言う」の手当ても、押された見た目でないことを手がかりに書く —— 押された見た目である間は、ページは繋がっている。
-- 進んだ人向けに、コマンドで MCP の相手を起動する客で `grs-relay.mjs` を動かす形と、`grs-relay.mcpb.sha256` でダウンロードしたものを確かめる手。  
+- 名が変わる前の拡張機能（一覧に出る名は `GRS Relay`）を使っている人の移り方（表 T-772 の `IMPS-2351`） —— インストールの手順の前に置く。先に前の名の拡張機能をアンインストールしないと、取次が 2 つ起動する。 <!-- CR-952 former name -->
+- 進んだ人向けに、コマンドで MCP の相手を起動する客で `gr-scheduler-relay.mjs` を動かす形と、`gr-scheduler-relay.mcpb.sha256` でダウンロードしたものを確かめる手。  
   この客は、コマンドラインの Claude Code と、拡張機能をインストールできない AI のアプリである —— デスクトップのアプリの Code タブはこの形を要らない。
-- `GRS CLI` の段 —— `GRS CLI` が何をするか（`GRS` のページを開かずに `GRS JSON` のファイルを読む・点検する・直す）、要る Node.js の版、`grs-cli.mjs` のダウンロード、使い方を示す命令（`--help`）、直す前の中身が、名に `-auto-bak` を入れた控えに残ること、`grs-cli.mjs.sha256` でダウンロードしたものを確かめる手、Claude Code と Cowork では 1 つのプラグインのインストールで取次と `GRS CLI` の両方を使えること。  
-  進んだ人向けの段の後に置く —— 画面で使う人は `GRS CLI` を要らない。
+- `GoodRelax Scheduler Command Line Interface` の段 —— `GoodRelax Scheduler Command Line Interface` が何をするか（`GRS` のページを開かずに `GRS JSON` のファイルを読む・点検する・直す）、要る Node.js の版、`gr-scheduler-cli.mjs` のダウンロード、使い方を示す命令（`--help`）、直す前の中身が、名に `-auto-bak` を入れた控えに残ること、`gr-scheduler-cli.mjs.sha256` でダウンロードしたものを確かめる手、Claude Code と Cowork では 1 つのプラグインのインストールで取次と `GoodRelax Scheduler Command Line Interface` の両方を使えること。  
+  進んだ人向けの段の後に置く —— 画面で使う人は `GoodRelax Scheduler Command Line Interface` を要らない。
 - 技術紹介への案内 —— 最上部のボタンの右の、紹介頁（`_assets/tbl-settings.md` の 表 T-206 の `S-583` の所）を開くボタンであり、頁の言語を `?lang=ja` ／ `?lang=en` で付けて新しいタブで開く —— 利用者が、最上部のボタンの右を技術紹介のボタンにすると定めた。  
   ⛔ 入手する所にも手順の 1 段にもしない —— `GRS.html` とバンドルは上のボタンとリンクでダウンロードし、手順は紹介頁を開かずに済む（下の段）。  
   頁は表を読めないので所を書き写す —— 所を変えたときに直す 2 つ目の場所であることは `S-583` の注が持つ。
@@ -363,11 +364,15 @@ GT-2 はバンドルを 2 度作り、SHA-256 が同じことを確かめる（`
   エクスポートのほかに取次が書くのは、許したフォルダの一覧（表 T-773 の `IMPS-2284`）だけである。  
   ⭐ 取次の設定は 2 つ —— 保存先のフォルダ `saveFolder`（既定は利用者のドキュメントの下の `GRS`）と、上書きの前に確認する `confirmsBeforeOverwrite`（既定は入）。  
   バンドル（`.mcpb`）では AI のアプリの拡張の設定に出し、人がいつでも変えられる。  
-  コマンド行の形（`grs-relay.mjs`）では同じ名の引数で受ける。  
+  コマンド行の形（`gr-scheduler-relay.mjs`）では同じ名の引数で受ける。  
   ⛔ 設定の保存先のフォルダと、人が許したフォルダは、AI の引数でも会話でも変えられない —— 他人から受け取った文書に仕込まれた文に従って、AI が、人の許しの無い所へ書くのを防ぐ。  
   AI は、全部のパスで保存先のフォルダを頼めるが、許すのは人だけである。  
   ⚠️ 残る危険: 人が AI に PC のファイルの書き換えを許すと、AI は、取次を通さずに、許したフォルダの一覧と AI のアプリの設定を書き換えられる。  
-  取次が中身を読むファイルは、許したフォルダの一覧だけである。
+  ⚠️ 残る危険: 許しのあるフォルダでは、`canOverwrite` を付けたエクスポートが、`package.json` のような、`.` で始まらない設定のファイルも置き換えられる。`canOverwrite` は AI の申告であり、取次は人の答えを確かめない。前の中身は控えに 1 世代残る。  
+  ⚠️ 残る危険: 手元のフォルダのリンクがネットワークのフォルダを指すとき、取次は、リンクをたどるので、許しの前にネットワークのフォルダに触れる。  
+  ⚠️ 残る危険: 問いの能力を名乗る客では、AI は、許しの無いフォルダにある名のファイルがあるかを、`fileExists` の断りから知れる（`IMPS-2279`）。中身は読めない。  
+  取次が中身を読むファイルは、許したフォルダの一覧だけである。  
+  取次は、拡張機能かプラグインかを見分けるとき、プログラムを置くフォルダの 1 つ上のフォルダに宣言のファイルがあるかだけを見て、中身を読まない（表 T-773 の `IMPS-2286`）。
 - 取次がほかのプログラムを起動するのは、`AM-37` で人の PC の既定のブラウザーにページを開かせるときだけである（`AG-12` の ④、CR-880）。  
   起動するのは、OS が URL を既定のブラウザーに渡す道具 1 つ（Windows・macOS・Linux それぞれの OS の道具）であり、引数のうち呼ぶたびに変わるのは、取次が自分で作った `pageUrl`（`http://127.0.0.1:<口>/#<鍵>`）1 つだけである。  
   ほかの引数は道具ごとに決まった字だけである —— Windows は `System32` の `rundll32.exe` に、決まった `url.dll,FileProtocolHandler` を `pageUrl` の前に置いて渡し、`SystemRoot` が無ければ何も起動しない（`PATH` の上の別の `rundll32` を動かさないため）。macOS は `/usr/bin/open`、Linux は `xdg-open` に `pageUrl` だけを渡す。  

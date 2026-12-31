@@ -656,7 +656,7 @@ function fieldLimitText(word: string, raised: NotificationSlotValues): string {
 
 const UNNAMED_CALLER_WORD = displayWords.defaultNames.find((entry) => entry.use === 'caller')?.text
 
-// Why: the name GRS Relay took from MCP initialize (ED-2); a caller that gave none reads as the dictionary's word (RS-106).
+// Why: the name GoodRelax Scheduler Relay took from MCP initialize (ED-2); a caller that gave none reads as the dictionary's word (RS-106).
 /** @purity pure */
 function callerNamedText(word: string, callerName: string | null, language: DisplayLanguage): string {
   if (!word.includes(CALLER_NAME_SLOT)) return word

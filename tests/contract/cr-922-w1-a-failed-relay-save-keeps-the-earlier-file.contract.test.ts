@@ -1,4 +1,4 @@
-// File: cr-922-w1-a-failed-relay-save-keeps-the-earlier-file.contract.test: CR-922 W1: every step of GRS Relay's overwrite is made to fail, and the earlier content is still there (NFR-017, IMPS-2112).
+// File: cr-922-w1-a-failed-relay-save-keeps-the-earlier-file.contract.test: CR-922 W1: every step of GoodRelax Scheduler Relay's overwrite is made to fail, and the earlier content is still there (NFR-017, IMPS-2112).
 
 import { createHash, randomBytes } from 'node:crypto'
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
@@ -211,7 +211,7 @@ const messageOf = (answer: Json): string => String(refusalOf(answer)['message'])
 
 // Why: the sentences of BGQA105 question 1, choice a, letter for letter; the manuscript is compared with them, not read for them.
 const THREE_SENTENCES = [
-  'GRS Relay could not put the earlier content back under the name {fileName}.',
+  'GoodRelax Scheduler Relay could not put the earlier content back under the name {fileName}.',
   'The earlier content is in {backupFilePath}.',
   'Tell the person to rename {backupFilePath} to {fileName} to get the earlier file back.',
 ]
@@ -341,7 +341,7 @@ async function secondSaveDuringTheFirst(firstFailsWith: string | null, heldMs: n
 }
 
 // Spec: NFR-017, IMPS-2112, AG-12
-describe('IMPS-2112: one GRS Relay makes its saves one at a time, so a save told as done is still there', () => {
+describe('IMPS-2112: one GoodRelax Scheduler Relay makes its saves one at a time, so a save told as done is still there', () => {
   const HELD_MS = 300
 
   it('a first save that fails does not put the earlier content over the file of a second save told as done', async () => {

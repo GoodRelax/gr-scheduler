@@ -7,9 +7,9 @@
 #   /api /dev /mock /security  -> the rest of docs/
 #   /download/       -> the download page (S-350): index.html from docs/download/,
 #                       GRS.html (dist/index.html under the name the page offers),
-#                       and the MCP relay: grs-relay.mcpb, its .sha256, grs-relay.mjs
+#                       and the MCP relay: gr-scheduler-relay.mcpb, its .sha256, gr-scheduler-relay.mjs
 #                       (FR-150; the bundle carries a build provenance attestation)
-#                       and GRS CLI: grs-cli.mjs and its .sha256 (FR-400)
+#                       and GoodRelax Scheduler Command Line Interface: gr-scheduler-cli.mjs and its .sha256 (FR-400)
 #
 # No generated file is committed to the repo; this workflow assembles the site
 # from source on every push to main and deploys it as a Pages artifact.
@@ -58,7 +58,7 @@ jobs:
 
       - name: Build the MCP relay bundle
         # Needs dist/index.html from the step above: the relay carries those bytes.
-        run: npm run build:relay # -> dist-relay/grs-relay.mjs, dist-relay/grs-relay.mcpb, dist-relay/grs-relay.mcpb.sha256
+        run: npm run build:relay # -> dist-relay/gr-scheduler-relay.mjs, dist-relay/gr-scheduler-relay.mcpb, dist-relay/gr-scheduler-relay.mcpb.sha256
 
       - name: Build the server-sync demo
         # Reads dist/index.html unchanged and adds one script (demo/server-sync/README.md).
@@ -69,7 +69,7 @@ jobs:
         # workflow built it from which commit, checked with `gh attestation verify`.
         uses: actions/attest-build-provenance@v2
         with:
-          subject-path: dist-relay/grs-relay.mcpb
+          subject-path: dist-relay/gr-scheduler-relay.mcpb
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -108,8 +108,8 @@ jobs:
           mkdir -p _site/download
           test -f _site/download/index.html
           cp dist/index.html _site/download/GRS.html
-          cp dist-relay/grs-relay.mcpb dist-relay/grs-relay.mcpb.sha256 dist-relay/grs-relay.mjs _site/download/
-          cp dist-relay/grs-cli.mjs dist-relay/grs-cli.mjs.sha256 _site/download/
+          cp dist-relay/gr-scheduler-relay.mcpb dist-relay/gr-scheduler-relay.mcpb.sha256 dist-relay/gr-scheduler-relay.mjs _site/download/
+          cp dist-relay/gr-scheduler-cli.mjs dist-relay/gr-scheduler-cli.mjs.sha256 _site/download/
           #    The server-sync demo zip, linked from tab 05 of the overview page (DFC-3071).
           cp dist-server-sync-demo/grs-server-sync-demo.zip _site/download/
           #    The page shows the build's version under both buttons (CR-799): the time its inputs

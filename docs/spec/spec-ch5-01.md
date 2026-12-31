@@ -168,7 +168,7 @@ graph RL
 | CP-61 | `UseCase` | `DefineCalendar` | `UC-019` の UseCase。<br>タイムゾーンの下書きから、文書のタイムゾーンを替える命令を作る | 表 T-064 の `PI-61` | `UC-019` / `FR-156` | UC-019, FR-156 |
 | CP-62 | `UseCase` | `ShiftWholeSchedule` | `UC-020` の UseCase。<br>書き込みの束が全体日程シフトかを答える | 表 T-064 の `PI-62` | `UC-020` / `FR-159` | UC-020, FR-159 |
 | CP-63 | `UseCase` | `SearchTasks` | `UC-021` の UseCase。<br>飛ぶ先のタスクグループと祖先を展開し、表示を寄せる書き込みを、表 T-332 に従って作る | 表 T-064 の `PI-63` | `UC-021` / 表 T-332 / `FR-151` | UC-021, FR-151 |
-| CP-64 | `UseCase` | `ImportScheduleFromImage` | `UC-022` の UseCase。<br>スケジュールの画像から `GRS JSON` を作らせるプロンプトの文と、添えるスキーマのファイルを組む。<br>GRS CLI と GRS Relay が AI に返す、同じプロンプトに前書きと終わりの手順を添えた指示も組む | 表 T-064 の `PI-64` | `UC-022` / `FR-068` / `FR-392` | UC-022, FR-068, FR-392 |
+| CP-64 | `UseCase` | `ImportScheduleFromImage` | `UC-022` の UseCase。<br>スケジュールの画像から `GRS JSON` を作らせるプロンプトの文と、添えるスキーマのファイルを組む。<br>GoodRelax Scheduler Command Line Interface と GoodRelax Scheduler Relay が AI に返す、同じプロンプトに前書きと終わりの手順を添えた指示も組む | 表 T-064 の `PI-64` | `UC-022` / `FR-068` / `FR-392` | UC-022, FR-068, FR-392 |
 | CP-65 | `UseCase` | `WriteBackToWbsMaster` | `UC-023` の UseCase。<br>MSPDI へ書く値は、`DocumentCodec` が表 T-764 に従って決める（表 T-075 の `UF-273`・`UF-322`）。<br>CR-949 が、実績工数を省いた文書を見分ける規則を退けたので、`WriteBackToWbsMaster` は他のコンポーネントから呼ばれるメンバを持たない | 表 T-064 の `PI-65` | `UC-023` / `FR-057` | UC-023, FR-057 |
 | CP-66 | `UseCase` | `FoldTaskGroups` | `UC-024` の UseCase。<br>`EditDocument` の表 T-328 の判定を、タスクグループの木を開け閉めする入口として名指す | 表 T-064 の `PI-66` | `UC-024` / 表 T-328 | UC-024, FR-004, FR-018 |
 
@@ -721,7 +721,7 @@ src/
 | UF-298 | `StepByTable` | `step-by-table.ts` | `pure` | 全領域が共有する、遷移表を引いて 1 段を進める関数（`transitionCellOf` ・ `stepByTable`）と、領域が手で書く 3 つの表の型（`TableParts`） | — |
 | UF-86 | `AdvanceScreenSession` | `screen-values.ts` | `pure` | 画面の値の領域の入口 `stepScreenValues`（5 つのファイルの段を合わせて引く）と、表 T-280 から生成した型と初期値と遷移表の定数の区画 | `FR-048`（`OW-2`）・`FR-053`（`OW-2`）・`FR-071`（`OW-2`）・`FR-107`（`OW-2`） |
 | UF-203 | `AdvanceScreenSession` | `calendar-draft.ts` | `pure` | 休日設定（`_assets/tbl-glossary.md` の `U-65`）の下書き（表 T-280 の `calendarDraftStateMachine` が運ぶ値）を、プロジェクトカレンダーから組み、入口と欄の確定ごとに直し、断り（`01-04-requirements.md` の 表 T-344 の `WC-10`）を判じ、表 T-108 の `CM-39` へ写す。<br>断りの判じは `CM-39` が断るのと同じ Entity の述語を呼び、写しを持たない（同表の `WC-10`） | — |
-| UF-246 | `AdvanceScreenSession` | `text-entry-surfaces.ts` | `pure` | 画面の値の領域（表 T-280）のうち、人が打った文字をシェルに照らさせる 2 つの面 —— `Watermark Unlock`（`_assets/tbl-glossary.md` の `U-60`、`FR-020` の `WM-8`・`WM-9`）と `GRS Relay Connection Dialog`（`U-69`、表 T-035 の `AG-14`）—— の出来事の段（面を立てる・答える・合う・合わない）を組む（CR-882） | — |
+| UF-246 | `AdvanceScreenSession` | `text-entry-surfaces.ts` | `pure` | 画面の値の領域（表 T-280）のうち、人が打った文字をシェルに照らさせる 2 つの面 —— `Watermark Unlock`（`_assets/tbl-glossary.md` の `U-60`、`FR-020` の `WM-8`・`WM-9`）と `GoodRelax Scheduler Relay Dialog`（`U-69`、表 T-035 の `AG-14`）—— の出来事の段（面を立てる・答える・合う・合わない）を組む（CR-882） | — |
 | UF-299 | `AdvanceScreenSession` | `screen-windows.ts` | `pure` | 画面の値の領域（表 T-280）のうち、ウィンドウの 6 つのステートマシン（`searchWindowDisplayStateMachine` ・ `helpDisplayStateMachine` ・ `delayDiagnosisDisplayStateMachine` ・ `delayDiagnosisReportWindowDisplayStateMachine` ・ `resourceListWindowDisplayStateMachine` ・ `holidaySettingsWindowDisplayStateMachine`）が受ける出来事の段 | — |
 | UF-300 | `AdvanceScreenSession` | `screen-surfaces.ts` | `pure` | 画面の値の領域（表 T-280）のうち、面・透かし・プロパティパネルの 3 つのステートマシン（`dialogDisplayStateMachine` ・ `watermarkDisplayStateMachine` ・ `propertiesPanelContentStateMachine`）が受ける出来事の段と、`escapePressed` ・ `surfaceCloseAsked` の段。<br>文字を照らす 2 つの面（`U-60` ・ `U-69`）の 9 つの出来事の段は `text-entry-surfaces.ts` が持つ | — |
 | UF-301 | `AdvanceScreenSession` | `screen-drafts.ts` | `pure` | 画面の値の領域（表 T-280）のうち、4 つの下書きのステートマシン（`scheduleDataTimeZoneDraftStateMachine` ・ `timeShiftDraftStateMachine` ・ `wholeScheduleShiftDraftStateMachine` ・ `calendarDraftStateMachine`）が受ける出来事の段と、`holidaySettingsWindowClosed` の段 | — |
@@ -765,12 +765,12 @@ src/
 - `FR-069`（ライセンス全文を成果物の中に持つ）—— 検査 27 が走らせる `tools/generate_license.py --check`。
 - `FR-369`（`FR-069` の子）—— `FR-069` と同じく、検査 27 が走らせる `tools/generate_license.py --check`。
 - `FR-370`（`FR-069` の子）—— `FR-069` と同じく、検査 27 が走らせる `tools/generate_license.py --check`。
-- `FR-390`（前の文書との違いを読む）—— `GRS CLI` だけが持ち、`src/` のユニットではない —— `tests/unit/grs-cli/grs-cli-rows-checks-and-differences.test.ts`。
-- `FR-397`（GRS CLI でファイルのスケジュールを直す）—— `GRS CLI` だけが持つ —— `tests/unit/grs-cli/grs-cli-core.test.ts` と `tests/unit/grs-cli/file-publication.test.ts`。
-- `FR-398`（GRS CLI でスケジュールをファイルにエクスポートする）—— `GRS CLI` だけが持つ —— `tests/unit/grs-cli/grs-cli-core.test.ts`。
-- `FR-399`（GRS CLI を、ページも取次も無しで走らせる）—— `GRS CLI` だけが持つ —— `tests/unit/grs-cli/grs-cli-core.test.ts`。
-- `FR-400`（GRS Relay と GRS CLI を 1 つのプラグインで配る）—— 配る物の組み立てが持つ —— 2 度作って比べる `tools/check_reproducible_artifacts.mjs`（`IMPS-2273`）。
-  ⚠️ `tools/check_reproducible_artifacts.mjs` は、いまは `GRS CLI` を作らない —— `GRS CLI` を足すことと、`IMPS-2271` の点検と `IMPS-2277` の試験を作ることが残っている。
+- `FR-390`（前の文書との違いを読む）—— `GoodRelax Scheduler Command Line Interface` だけが持ち、`src/` のユニットではない —— `tests/unit/gr-scheduler-cli/gr-scheduler-cli-rows-checks-and-differences.test.ts`。
+- `FR-397`（GoodRelax Scheduler Command Line Interface でファイルのスケジュールを直す）—— `GoodRelax Scheduler Command Line Interface` だけが持つ —— `tests/unit/gr-scheduler-cli/gr-scheduler-cli-core.test.ts` と `tests/unit/gr-scheduler-cli/file-publication.test.ts`。
+- `FR-398`（GoodRelax Scheduler Command Line Interface でスケジュールをファイルにエクスポートする）—— `GoodRelax Scheduler Command Line Interface` だけが持つ —— `tests/unit/gr-scheduler-cli/gr-scheduler-cli-core.test.ts`。
+- `FR-399`（GoodRelax Scheduler Command Line Interface を、ページも取次も無しで走らせる）—— `GoodRelax Scheduler Command Line Interface` だけが持つ —— `tests/unit/gr-scheduler-cli/gr-scheduler-cli-core.test.ts`。
+- `FR-400`（GoodRelax Scheduler Relay と GoodRelax Scheduler Command Line Interface を 1 つのプラグインで配る）—— 配る物の組み立てが持つ —— 2 度作って比べる `tools/check_reproducible_artifacts.mjs`（`IMPS-2273`）。
+  ⚠️ `tools/check_reproducible_artifacts.mjs` は、いまは `GoodRelax Scheduler Command Line Interface` を作らない —— `GoodRelax Scheduler Command Line Interface` を足すことと、`IMPS-2271` の点検と `IMPS-2277` の試験を作ることが残っている。
 - `FR-392`（日程を `GRS JSON` に変える指示を AI に渡す）—— `tests/contract/cr-948-schedule-conversion-instructions.contract.test.ts`。
 
 ⚠️ **起点をまだ書いていない要求が 14 件ある。**  

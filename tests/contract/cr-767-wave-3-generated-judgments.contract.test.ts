@@ -483,7 +483,7 @@ const GUARD_CASES: readonly GuardCase[] = [
     sc('U-60 open, a mismatch', { currentDialogDisplayState: open('U-60') }, { type: 'watermarkUnlockMismatched' }),
     sc('U-30 open, a mismatch', { currentDialogDisplayState: open('U-30') }, { type: 'watermarkUnlockMismatched' }),
   ] },
-  { region: SCREEN, guard: 'isRelayConnectionSurface', machine: 'dialogDisplayStateMachine', state: 'open', scenes: [
+  { region: SCREEN, guard: 'isRelayDialogSurface', machine: 'dialogDisplayStateMachine', state: 'open', scenes: [
     sc('U-69 open, a mismatch', { currentDialogDisplayState: open('U-69') }, { type: 'relayAddressMismatched' }),
     sc('U-30 open, a mismatch', { currentDialogDisplayState: open('U-30') }, { type: 'relayAddressMismatched' }),
   ] },

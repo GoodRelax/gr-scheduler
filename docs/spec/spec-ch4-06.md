@@ -87,7 +87,7 @@
 | IMPS-484 | 逆転した入力の丸め | `GRS` は、`finish` が `start` より前の入力を丸めて `finish` = `start` にしないこと。 | FR-012 |
 | IMPS-485 | 予定の期間が 0 の割り算 | `GRS` は、予定の期間が 0 の `Task` で割り算を行わないこと。 | FR-012 |
 | IMPS-486 | 予定の期間が 0 分の予実期間比 | 予定の期間が 0 分でタスクが完了している間、`GRS` は予実期間比を 100% とすること。<br>予定の期間が 0 分でタスクが未完了の間、`GRS` は予実期間比を 0% とすること。 | FR-012 |
-| IMPS-2175 | 予実期間比と完了の説明 | `GRS` は、`Agent API`、`GRS Relay`、`GRS CLI` の説明に、予実期間比の式、完了後も値が 100% を下回るか上回る可能性、予定の期間が 0 分のときの値を同じ文で記すこと。<br>`GRS` は、各説明と `setTaskProgressStatus` の命令スキーマに、完了には `actualStart` と `actualFinish` が必要であること、`actualStop` が実績最終日を表すこと、中断を `isSuspended` で区別することを同じ文で記すこと。<br>`GRS` は、`Agent API`、`GRS Relay`、`GRS CLI` の `readTasks` の説明に、完了したタスクの `progressStatus` が `finished` になることを同じ文で記すこと。 | FR-012 |
+| IMPS-2175 | 予実期間比と完了の説明 | `GRS` は、`Agent API`、`GoodRelax Scheduler Relay`、`GoodRelax Scheduler Command Line Interface` の説明に、予実期間比の式、完了後も値が 100% を下回るか上回る可能性、予定の期間が 0 分のときの値を同じ文で記すこと。<br>`GRS` は、各説明と `setTaskProgressStatus` の命令スキーマに、完了には `actualStart` と `actualFinish` が必要であること、`actualStop` が実績最終日を表すこと、中断を `isSuspended` で区別することを同じ文で記すこと。<br>`GRS` は、`Agent API`、`GoodRelax Scheduler Relay`、`GoodRelax Scheduler Command Line Interface` の `readTasks` の説明に、完了したタスクの `progressStatus` が `finished` になることを同じ文で記すこと。 | FR-012 |
 
 **ORIGIN**: UC-005.OK
 

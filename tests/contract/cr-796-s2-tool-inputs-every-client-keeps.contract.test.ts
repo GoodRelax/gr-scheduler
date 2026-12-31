@@ -28,8 +28,8 @@ const POLL_MS = 20
 const ROOT = process.cwd()
 const SPEC = join(ROOT, 'docs', 'spec')
 
-const DOCUMENT_URI = 'grs-relay://grs-document.schema.json'
-const COMMANDS_URI = 'grs-relay://grs-commands.schema.json'
+const DOCUMENT_URI = 'gr-scheduler-relay://grs-document.schema.json'
+const COMMANDS_URI = 'gr-scheduler-relay://grs-commands.schema.json'
 const SCHEMA_MIME = 'application/schema+json'
 const RESOURCE_NOT_FOUND = -32002
 
@@ -245,7 +245,7 @@ describe('CR-796 s2 -- the relay serves two resources (AG-12 (8), design-mcp-rel
   })
 
   it('an unknown uri is still the resource-not-found error -32002', async () => {
-    for (const uri of ['grs-relay://nothing.json', 'grs-relay://grs-commands.schema.json.bak']) {
+    for (const uri of ['gr-scheduler-relay://nothing.json', 'gr-scheduler-relay://grs-commands.schema.json.bak']) {
       const answer = await client.request('resources/read', { uri })
       expect((answer['error'] as Json | undefined)?.['code'], uri).toBe(RESOURCE_NOT_FOUND)
     }

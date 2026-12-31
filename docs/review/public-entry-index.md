@@ -1782,15 +1782,15 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentApiPublication` | file only | interface | `src/framework/single-html-shell/agent-api-relay-link.ts#AgentApiPublication` | -- | interface AgentApiPublication |
 | `AgentApiRelayLink` | file only | interface | `src/framework/single-html-shell/agent-api-relay-link.ts#AgentApiRelayLink` | -- | interface AgentApiRelayLink |
 | `agentApiRelayLinkOf` | file only | function | `src/framework/single-html-shell/agent-api-relay-link.ts#agentApiRelayLinkOf` | -- | function agentApiRelayLinkOf( place: RelayPlace, openSocket: (address: string) => WebSocket, send: (event: RelayLinkEvent) => void, recommend: (recommendatio... |
-| `answerRelayConnection` | file only | function | `src/framework/single-html-shell/agent-api-relay-link.ts#answerRelayConnection` | -- | function answerRelayConnection(hands: RelayConnectionHands, isProceeding: boolean): boolean |
+| `answerRelayDialog` | file only | function | `src/framework/single-html-shell/agent-api-relay-link.ts#answerRelayDialog` | -- | function answerRelayDialog(hands: RelayDialogHands, isProceeding: boolean): boolean |
 | `PastedRelayAddress` | file only | interface | `src/framework/single-html-shell/agent-api-relay-link.ts#PastedRelayAddress` | -- | interface PastedRelayAddress |
 | `pastedRelayAddressOf` | file only | function | `src/framework/single-html-shell/agent-api-relay-link.ts#pastedRelayAddressOf` | -- | function pastedRelayAddressOf(text: string): PastedRelayAddress \| null |
 | `RELAY_LINK_CLOSE_ASKED` | file only | const | `src/framework/single-html-shell/agent-api-relay-link.ts#RELAY_LINK_CLOSE_ASKED` | -- | const RELAY_LINK_CLOSE_ASKED: RelayLinkEvent = { type: 'relayLinkCloseAsked' } |
 | `RELAY_LINK_OPEN_ASKED` | file only | const | `src/framework/single-html-shell/agent-api-relay-link.ts#RELAY_LINK_OPEN_ASKED` | -- | const RELAY_LINK_OPEN_ASKED: RelayLinkEvent = { type: 'relayLinkOpenAsked', isAimedByDialog: false } |
 | `RELAY_LINK_OPEN_ASKED_BY_DIALOG` | file only | const | `src/framework/single-html-shell/agent-api-relay-link.ts#RELAY_LINK_OPEN_ASKED_BY_DIALOG` | -- | const RELAY_LINK_OPEN_ASKED_BY_DIALOG: RelayLinkEvent = { type: 'relayLinkOpenAsked', isAimedByDialog: true } |
 | `RelayAdmission` | file only | interface | `src/framework/single-html-shell/agent-api-relay-link.ts#RelayAdmission` | -- | interface RelayAdmission extends RelayUpdateRecommendation |
-| `RelayConnectionHands` | file only | type | `src/framework/single-html-shell/agent-api-relay-link.ts#RelayConnectionHands` | -- | type RelayConnectionHands = Pick<FrameLoopHands, 'readSession' \| 'readValues' \| 'sendToSession' \| 'ask'> |
-| `relayConnectionOf` | file only | function | `src/framework/single-html-shell/agent-api-relay-link.ts#relayConnectionOf` | -- | function relayConnectionOf( parts: Pick<FrameLoopParts, 'screen' \| 'sendToSession' \| 'ask' \| 'readSession' \| 'raiseNotification'>, slot: ReturnType<typeof re... |
+| `RelayDialogHands` | file only | type | `src/framework/single-html-shell/agent-api-relay-link.ts#RelayDialogHands` | -- | type RelayDialogHands = Pick<FrameLoopHands, 'readSession' \| 'readValues' \| 'sendToSession' \| 'ask'> |
+| `relayDialogOf` | file only | function | `src/framework/single-html-shell/agent-api-relay-link.ts#relayDialogOf` | -- | function relayDialogOf( parts: Pick<FrameLoopParts, 'screen' \| 'sendToSession' \| 'ask' \| 'readSession' \| 'raiseNotification'>, slot: ReturnType<typeof relayL... |
 | `RelayLinkEvent` | file only | type | `src/framework/single-html-shell/agent-api-relay-link.ts#RelayLinkEvent` | -- | type RelayLinkEvent = Extract< |
 | `RelayLinkHands` | file only | interface | `src/framework/single-html-shell/agent-api-relay-link.ts#RelayLinkHands` | -- | interface RelayLinkHands |
 | `relayLinkSlotOf` | file only | function | `src/framework/single-html-shell/agent-api-relay-link.ts#relayLinkSlotOf` | -- | function relayLinkSlotOf(): { readonly hands: RelayLinkHands; hold(hands: RelayLinkHands): void } |
@@ -2082,6 +2082,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `collectPress` | file only | function | `src/framework/single-html-shell/pointer-press-hold.ts#collectPress` | -- | function collectPress( parts: Pick<FrameLoopParts, 'readSession'> & Partial<Pick<FrameLoopParts, 'pointerPress'>>, at: PointerInput, frame: FrameValues, on: ... |
 | `heldWholeOf` | file only | function | `src/framework/single-html-shell/pointer-press-hold.ts#heldWholeOf` | -- | function heldWholeOf(press: PointerPress \| null): HeldWholes \| null |
 | `HeldWholes` | file only | interface | `src/framework/single-html-shell/pointer-press-hold.ts#HeldWholes` | -- | interface HeldWholes |
+| `isPressedAskingUnanswerable` | file only | function | `src/framework/single-html-shell/pointer-press-hold.ts#isPressedAskingUnanswerable` | -- | function isPressedAskingUnanswerable(press: PointerPress \| null, session: ScreenSession): boolean |
 | `POINTER_RELEASED` | file only | const | `src/framework/single-html-shell/pointer-press-hold.ts#POINTER_RELEASED` | -- | const POINTER_RELEASED: SessionEvent = { type: 'pointerReleased' } |
 | `PointerPressHold` | file only | type | `src/framework/single-html-shell/pointer-press-hold.ts#PointerPressHold` | -- | type PointerPressHold = ReturnType<typeof pointerPressHoldOf> |
 | `pointerPressHoldOf` | file only | function | `src/framework/single-html-shell/pointer-press-hold.ts#pointerPressHoldOf` | -- | function pointerPressHoldOf() |
@@ -2605,7 +2606,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `helpWindowFromSession` | file only | function | `src/adapter/screen-renderer/open-modals.ts#helpWindowFromSession` | -- | function helpWindowFromSession( session: ScreenSession, area: HelpWindowArea, versions: HelpVersions = NO_VERSIONS, |
 | `LimitationsModal` | file only | interface | `src/adapter/screen-renderer/open-modals.ts#LimitationsModal` | -- | interface LimitationsModal extends OpenSurface |
 | `openModalFromSession` | file only | function | `src/adapter/screen-renderer/open-modals.ts#openModalFromSession` | -- | function openModalFromSession( session: ScreenSession, readings: ScreenViewReadings, settings: DocumentSettings, ): OpenModal \| null |
-| `RelayConnectionModal` | file only | interface | `src/adapter/screen-renderer/open-modals.ts#RelayConnectionModal` | -- | interface RelayConnectionModal extends OpenSurface |
+| `RelayDialogModal` | file only | interface | `src/adapter/screen-renderer/open-modals.ts#RelayDialogModal` | -- | interface RelayDialogModal extends OpenSurface |
 | `WatermarkUnlockModal` | file only | interface | `src/adapter/screen-renderer/open-modals.ts#WatermarkUnlockModal` | -- | interface WatermarkUnlockModal extends OpenSurface, HeadMarked |
 | `ACTUAL_LENGTH_ITEM` | file only | const | `src/adapter/screen-renderer/properties-panel.ts#ACTUAL_LENGTH_ITEM` | -- | const ACTUAL_LENGTH_ITEM = 'actualDuration' |
 | `annotationBoundsOf` | file only | function | `src/adapter/screen-renderer/properties-panel.ts#annotationBoundsOf` | -- | function annotationBoundsOf( entity: PanelEntity, column: string, ): { readonly min: number; readonly max: number; readonly default: number } \| null |
@@ -3674,7 +3675,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | name | reach | kind | declared in | T-064 | what it is for / its declaration |
 | --- | --- | --- | --- | --- | --- |
 | `imageToJsonPromptText` | entry | function | `src/use-case/import-schedule-from-image/import-schedule-from-image.ts#imageToJsonPromptText` | PI-64 | `IC-115` がコピーする、画像から `GRS JSON` を作るプロンプトの全文を、画面の言語と版で組む。 |
-| `imageToJsonPromptTextForAgent` | entry | function | `src/use-case/import-schedule-from-image/import-schedule-from-image.ts#imageToJsonPromptTextForAgent` | PI-64 | 表 T-107 の `AM-42` が返す、日程を `GRS JSON` に変える指示の全文を、道（GRS CLI か GRS Relay）と版で組む（表 T-761 の `IMPS-2188`）。 |
+| `imageToJsonPromptTextForAgent` | entry | function | `src/use-case/import-schedule-from-image/import-schedule-from-image.ts#imageToJsonPromptTextForAgent` | PI-64 | 表 T-107 の `AM-42` が返す、日程を `GRS JSON` に変える指示の全文を、道（GoodRelax Scheduler Command Line Interface か GoodRelax Scheduler Relay）と版で組む（表 T-761 の `IMPS-2188`）。 |
 | `imageToJsonSchemaFile` | entry | function | `src/use-case/import-schedule-from-image/import-schedule-from-image.ts#imageToJsonSchemaFile` | PI-64 | `IC-115` の同じ押下でダウンロードに渡す、`GRS JSON` のスキーマのファイル（表 T-024 の `IO-10`）の名と中身を返す。 |
 
 ## WriteBackToWbsMaster (PI-65, `src/use-case/write-back-to-wbs-master/write-back-to-wbs-master.ts`)
@@ -3688,4 +3689,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1562 name(s) leave through a public entry (1009 of them published by table T-064), 1801 more are exported by a file and not by its entry.
+Totals: 1562 name(s) leave through a public entry (1009 of them published by table T-064), 1802 more are exported by a file and not by its entry.

@@ -172,7 +172,7 @@ describe('UF-188 openAgentApiRelayLink: when the page connects (AG-12 (2) (7))',
   })
 
   // Spec: AG-12
-  // Why: the version, GRS Relay's two lower bounds and the build time ride with the key, so the relay judges both
+  // Why: the version, GoodRelax Scheduler Relay's two lower bounds and the build time ride with the key, so the relay judges both
   // directions (AG-12 (7), CR-882, CR-905).
   it('AG-12 (7): on open the first message presents the key from the hash, the page\'s version, the two lower bounds and the build time', () => {
     const { socket, fake } = openedWithKey()

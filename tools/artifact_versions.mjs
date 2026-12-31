@@ -2,7 +2,7 @@
 // version, who bumps it, how it is spelled -- is docs/development-rules/10-versions.md section 2.
 //
 //     node tools/artifact_versions.mjs check         red when an input changed after the version did
-//     node tools/artifact_versions.mjs bump <key>    write the time the inputs last changed (grsApp | grsRelay | serverSyncDemo)
+//     node tools/artifact_versions.mjs bump <key>    write the time the inputs last changed (grsApp | grSchedulerRelay | serverSyncDemo)
 //
 // tools/artifact-versions.json holds, per artifact, `<key>BuiltAt` (the version) and `<key>Inputs`
 // (the paths that make its bytes). CHECK: the newest commit touching an input must be an ancestor
@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url'
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)))
 const FILE = 'tools/artifact-versions.json'
-const KNOWN_KEYS = ['grsApp', 'grsRelay', 'serverSyncDemo']
+const KNOWN_KEYS = ['grsApp', 'grSchedulerRelay', 'serverSyncDemo']
 const APP_KEY = 'grsApp'
 const APP_PAGE = 'dist/index.html'
 const APP_VERSION_META = /<meta name="grs-built-at" content="([^"]*)">/
