@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-vgqR/mCPr9rBaTpNGKII6a6tHyljN126KIZtgTDAGgw='; script-src 'sha256-4y+8KgR0MMa85EAueVbIbraYKV9fZlfc7YEGR2jvu4I='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-vgqR/mCPr9rBaTpNGKII6a6tHyljN126KIZtgTDAGgw='; script-src 'sha256-xbnWByY7a2ItLRL5YUHszNpV6sLUh3MsT8Hh1Vjeon4='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>GRS JSON Version Converter</title>
 <style>
@@ -2789,9 +2789,13 @@ const OLD_PROGRESS_KEYS = ['actualStart', 'stop', 'resume', 'resumeValid', 'actu
  * @type {Readonly<Record<string, string>>}
  */
 const NEW_PROGRESS_KEY_OF = { stop: 'actualStop', resume: 'plannedResume' }
-/** The columns of a Task or a BaselineTask on the finish side (JCR-42, table T-350), and the ones a milestone adds (WT-5). */
+/**
+ * Every column JCR-42 writes a time in (table T-350): of a Task or a BaselineTask, of one that is a milestone (WT-5), and of the Project.
+ * Trap: the owner has not confirmed the milestones, the deadline and the status date yet (CR-955 decision 17); this is the only place that lists the columns.
+ */
 const FINISH_SIDE_KEYS = ['finish', 'stop', 'actualFinish', 'deadline']
 const MILESTONE_FINISH_SIDE_KEYS = [...FINISH_SIDE_KEYS, 'start', 'actualStart', 'resume']
+const PROJECT_FINISH_SIDE_KEYS = ['statusDate']
 const OLD_LABEL_SETTING = 'isPercentCompleteLabelVisible'
 const NEW_LABEL_SETTING = 'isActualToPlannedDurationLabelVisible'
 const OLD_PERCENT_COLUMN = 'percentComplete'
@@ -3179,13 +3183,13 @@ function withFinishTime(calendar, value) {
 }
 
 /**
- * A Task or a BaselineTask with the times of JCR-42 written in its finish-side columns.
+ * A row with the times of JCR-42 written in its finish-side columns.
  * @param {Record<string, unknown>} row
  * @param {ProjectCalendar} calendar
+ * @param {readonly string[]} [keys] the columns of a Task or a BaselineTask where none are given
  * @purity pure
  */
-function withFinishTimes(row, calendar) {
-  const keys = row['milestone'] === true ? MILESTONE_FINISH_SIDE_KEYS : FINISH_SIDE_KEYS
+function withFinishTimes(row, calendar, keys = row['milestone'] === true ? MILESTONE_FINISH_SIDE_KEYS : FINISH_SIDE_KEYS) {
   return mapped(row, (key, value) => [key, keys.includes(key) ? withFinishTime(calendar, value) : value])
 }
 
@@ -3487,13 +3491,14 @@ function convertSemver1ToSemver2(document, grsJsonVersion, textColumns = []) {
     Array.isArray(rows) ? rows.map((row) => (isFields(row) ? convertedBaselineTask(row, calendar(), noted) : row)) : rows)
   /** @type {string[]} */
   const statusDateNotes = []
-  const statusDateConverted = changedAt(baselinesConverted, ['scheduleData', 'project', 'statusDate'], /** @purity non-pure */ (statusDate) => {
-    const written = withFinishTime(calendar(), statusDate)
-    if (written !== statusDate) statusDateNotes.push(STATUS_DATE_TIME_NOTE)
-    return written
+  const projectConverted = changedAt(baselinesConverted, ['scheduleData', 'project'], /** @purity non-pure */ (project) => {
+    if (!isFields(project)) return project
+    const timed = withFinishTimes(project, calendar(), PROJECT_FINISH_SIDE_KEYS)
+    if (timed['statusDate'] !== project['statusDate']) statusDateNotes.push(STATUS_DATE_TIME_NOTE)
+    return timed
   })
   const framesNamed = changedAt(
-    statusDateConverted,
+    projectConverted,
     ['scheduleData', 'project', 'grs', 'passthrough', 'ExtendedAttributes', 'ExtendedAttribute'],
     (held) => (Array.isArray(held) ? held.map(convertedDefinition) : convertedDefinition(held)),
   )
