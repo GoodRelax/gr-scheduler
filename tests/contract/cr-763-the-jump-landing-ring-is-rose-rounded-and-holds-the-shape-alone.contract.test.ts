@@ -39,18 +39,23 @@ const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '
 const SETTINGS_MD = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-settings.md'), 'utf8'))
 const PUBLISHED = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-published-entries.md'), 'utf8'))
 
+// Spec: SJ-10
 const SJ_10_RING =
-  '`GRS` は、囲みを、予定の形（タスクは描いた予定の図形で実績を含めず、コメントボックスは箱）の外接矩形から線の内側の縁まで `_assets/tbl-settings.md` の `S-555` だけ空けて、表 T-236 の `S-587` の色、太さ `S-556`、角の丸み `S-588` の実線の矩形で描くこと。'
-const SJ_10_TOUCHES = '既定の `S-555`（0）では囲みの線は形に接し'
-const SJ_10_ABOVE_RING = '`GRS` は、選択の枠（表 T-023c の `SL-8`）とスロープハンドル（`FR-075`）を、囲みより手前の層（`FR-110` の 表 T-020 の `ZO-10`）に描くこと'
+  '`GRS` は、タスクの予定の図形かコメントボックスの箱の外接矩形から囲みの線の内側の縁まで `S-555` だけ空けること。' +
+  '`GRS` は、囲みを、表 T-236 の `S-587` の色、太さ `S-556`、角の丸み `S-588` の実線の矩形で描くこと。'
+const SJ_10_TOUCHES = '⭐ `S-555` が既定の 0 のとき、囲みの線は形に接する。'
+const SJ_10_ABOVE_RING = '`GRS` は、選択の枠（表 T-023c の `SL-8`）とスロープハンドル（`FR-075`）を囲みより手前の層（表 T-020 の `ZO-10`）に描くこと。'
 const SJ_10_NO_MARKER =
-  '`GRS` は、進捗ステータスマーク（表 T-273 の「マークの位置」）・担当と進捗のラベル・名称ラベルを囲みで囲まないこと。'
-const SJ_10_NO_HUE = '`GRS` は、囲みの色をテーマの色相に追随させないこと。'
+  '`GRS` は、実績・進捗ステータスマーク（表 T-273）・担当と予実期間比のラベル・名称ラベルを囲みの寸法に含めないこと。'
+const SJ_10_NO_HUE = '`GRS` は、テーマの色相によらず囲みの色を保つこと。'
 const SJ_10_MONO =
-  'モノクロ（`FR-041`）の間、`GRS` は、囲みの線を太さ `S-556` の中で 2 本に分けること（3 等分の外と内を描き、中を空ける —— 既定の 3px なら 1px の線 ＋ 1px の隙間 ＋ 1px の線）。'
+  'モノクロ（`FR-041`）の間、`GRS` は、表 T-236 に従って囲みを灰色で描くこと。' +
+  'モノクロの間、`GRS` は、`S-556` の外側と内側の各 3 分の 1 に線を 1 本ずつ描くこと（既定の 3 px では 1 px の線、1 px の隙間、1 px の線）。'
 const SJ_10_RIPPLE =
-  '`GRS` は、印を付けた時から、囲みと同じ色・太さ・角の丸みの矩形を、`S-558` の長さのあいだに囲みの所から各辺 `S-559` だけ外へ広げながら、不透明から透明へ消すこと。'
-const SJ_10_Z = '`GRS` は、囲みと波紋を、`Task Group Lanes` の前後（`FR-110` の 表 T-020）の `ZO-8` に描くこと（進捗ステータスマークとラベルより奥）。'
+  '`GRS` は、波紋を囲みと同じ色・太さ・角の丸みの矩形で描くこと。' +
+  '`GRS` は、印を付けた時から `S-558` の間に、波紋の各辺を囲みの位置から `S-559` だけ外へ広げること。' +
+  '`GRS` は、波紋が広がる間に不透明度を不透明から透明まで変えること。'
+const SJ_10_Z = '`GRS` は、囲みと波紋を `Task Group Lanes`（`U-50`）の中の `ZO-8` に描くこと。'
 const ZO_8_RING = '飛んだ先の印の囲み（`FR-151` の 表 T-332 の `SJ-10`、関係するタスクの囲み `RW-13` も）'
 const ZO_8_WHY = '飛んだ先の囲みを進捗ステータスマーク（`ZO-3`）とラベル（`ZO-5`）より奥に置くのは、形のすぐ外に立つマークとラベルを囲みの線が横切らないためである'
 const ZO_10_FRAME = '選択の枠・スロープハンドル（選んでいるタスクにだけ出す。'
@@ -199,7 +204,6 @@ const FINISHED: Loose = {
   name: 'A finished task whose name is far too long to fit inside its bar',
   actualStart: at0(iso(30)),
   actualFinish: at0(iso(32)),
-  percentComplete: 100,
 }
 
 interface SceneSpec {
@@ -245,7 +249,7 @@ const BASE_SETTINGS: Loose = {
   scheduleCanvasElements: {
     isProgressStatusMarkVisible: true,
     isAssigneeLabelVisible: true,
-    isPercentCompleteLabelVisible: true,
+    isActualToPlannedDurationLabelVisible: true,
     isActualBarVisible: true,
     isPlanBarVisible: true,
   },

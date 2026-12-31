@@ -62,7 +62,7 @@ const oneTaskDocument = (): Document => {
       tasks: [
         {
           uid: TASK_UID, name: 'named', start: '2026-04-06T00:00:00', finish: '2026-04-14T00:00:00',
-          milestone: false, percentComplete: 0, siblingIndex: 0,
+          milestone: false, siblingIndex: 0,
           grs: { style: blankTaskStyle(false), taskGroupId: ROW_ID },
         } as Task,
       ],

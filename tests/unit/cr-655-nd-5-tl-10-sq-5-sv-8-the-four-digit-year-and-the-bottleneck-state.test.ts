@@ -162,12 +162,12 @@ function diagnosedDocument(): Document {
   raw.scheduleData.project.statusDate = F(5, 12)
   raw.scheduleData.highestIssuedUid = 1000
   raw.scheduleData.tasks = inTheRow([
-    taskOf(LEAD, { name: 'Lead', start: S(5, 3), finish: F(5, 7), actualStart: S(5, 3), percentComplete: 20 }),
+    taskOf(LEAD, { name: 'Lead', start: S(5, 3), finish: F(5, 7), actualStart: S(5, 3) }),
     taskOf(TRAIL, {
-      name: 'Trail', start: S(5, 3), finish: F(5, 7), predecessorLinks: [after(LEAD, FF)], actualStart: S(5, 3), percentComplete: 20,
+      name: 'Trail', start: S(5, 3), finish: F(5, 7), predecessorLinks: [after(LEAD, FF)], actualStart: S(5, 3),
     }),
     taskOf(LATER, { name: 'Later', start: S(6, 7), finish: F(6, 11) }),
-    taskOf(DONE, { name: 'Done', start: S(4, 5), finish: F(4, 9), actualStart: S(4, 5), actualFinish: F(4, 9), percentComplete: 100 }),
+    taskOf(DONE, { name: 'Done', start: S(4, 5), finish: F(4, 9), actualStart: S(4, 5), actualFinish: F(4, 9) }),
   ])
   const decoded = documentFromJson(JSON.stringify(raw))
   if (!decoded.ok) throw new Error(`the schedule does not decode: ${JSON.stringify(decoded.faults)}`)

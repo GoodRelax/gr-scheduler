@@ -10,17 +10,19 @@ const S_25 = settingNumber('T-201', 'S-25')
 const S_26 = settingNumber('T-201', 'S-26')
 const S_27 = settingNumber('T-201', 'S-27')
 
-const stopped = (resumeValid: boolean) => ({
+// Spec: PA-3, PA-4
+// Why: PA-3 is suspended with plannedResume; PA-4 is suspended without it and draws the undecided icon.
+const stopped = (isResumeDecided: boolean) => ({
   actualStart: day(5),
-  stop: day(8),
-  resume: day(12),
-  resumeValid,
+  actualStop: day(8),
+  ...(isResumeDecided ? { plannedResume: day(12) } : {}),
+  isSuspended: true as const,
 })
-const seeds = (resumeValid: boolean): readonly TaskSeed[] => [
-  { uid: 1, start: 5, finish: 20, name: 'Basic design', shape: 'rectangle', extra: stopped(resumeValid) },
-  { uid: 2, start: 5, finish: 20, name: 'Detailed design', shape: 'chevron', extra: stopped(resumeValid) },
-  { uid: 3, start: 5, finish: 20, name: 'Integration test', shape: 'arrow', extra: stopped(resumeValid) },
-  { uid: 4, start: 5, finish: 20, name: 'System test', shape: 'dumbbell', extra: stopped(resumeValid) },
+const seeds = (isResumeDecided: boolean): readonly TaskSeed[] => [
+  { uid: 1, start: 5, finish: 20, name: 'Basic design', shape: 'rectangle', extra: stopped(isResumeDecided) },
+  { uid: 2, start: 5, finish: 20, name: 'Detailed design', shape: 'chevron', extra: stopped(isResumeDecided) },
+  { uid: 3, start: 5, finish: 20, name: 'Integration test', shape: 'arrow', extra: stopped(isResumeDecided) },
+  { uid: 4, start: 5, finish: 20, name: 'System test', shape: 'dumbbell', extra: stopped(isResumeDecided) },
 ]
 const valid = stageOf(scheduleOf(seeds(true)))
 const invalid = stageOf(scheduleOf(seeds(false)))
@@ -52,7 +54,7 @@ describe('T-455 IMPS-1897 -- the marker is S-22 and the resume icon follows S-25
       expect(armAndHead(resume).arm, `task ${uid}: S-26`).toBeCloseTo(S_26 * diameter, 6)
       expect(armAndHead(resume).head, `task ${uid}: S-27`).toBeCloseTo(S_27 * diameter, 6)
       const undecided = resumeOf(invalid, uid)
-      expect(undecided.isValid, 'premise: resumeValid false draws the undecided icon').toBe(false)
+      expect(undecided.isUndecided, 'premise: a suspension without plannedResume (PA-4) draws the undecided icon').toBe(true)
       expect(armAndHead(undecided).arm, `task ${uid}: S-25 shrinks the undecided arm`).toBeCloseTo(S_25 * S_26 * diameter, 6)
       expect(armAndHead(undecided).head, `task ${uid}: S-25 shrinks the undecided head`).toBeCloseTo(S_25 * S_27 * diameter, 6)
     }

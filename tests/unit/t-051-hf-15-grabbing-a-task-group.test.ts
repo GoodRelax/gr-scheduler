@@ -135,7 +135,6 @@ function documentWith(part: Fixture = {}): Document {
       start: '2026-04-06T00:00:00',
       finish: '2026-04-10T00:00:00',
       milestone: false,
-      percentComplete: 0,
       siblingIndex: uid,
       grs: { style: blankTaskStyle(false), taskGroupId },
     }) as unknown as Task

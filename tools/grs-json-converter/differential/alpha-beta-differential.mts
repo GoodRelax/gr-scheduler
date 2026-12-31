@@ -54,6 +54,7 @@ if (instantRows.length !== 1 || semverRow === undefined || semver2Row === undefi
 const CONVERSION_VERSION: string = instantRows[0].grsJsonVersion
 const SEMVER_VERSION: string = semverRow.grsJsonVersion
 const SEMVER_2_VERSION: string = semver2Row.grsJsonVersion
+const SEMVER_2_TEXT_COLUMNS = JSON.parse(readFileSync('tools/grs-json-converter/grs-json-versions.json', 'utf8')).versions.find((one: any) => one.name.startsWith('2.')).textColumns ?? []
 
 export function alphaOpens(text: string): { ok: boolean; why?: string } {
   try { return alphaOpensInner(text) } catch (e: any) { return { ok: false, why: 'alpha threw ' + e?.message } }
@@ -136,7 +137,7 @@ function check(label: string, doc: any) {
   if (!r.ok) { record('REFUSED ' + r.reason + ' ' + String(r.message).replace(/\d+/g, 'N').slice(0, 90), label); return }
   const done = step2.convertEarlyBetaToSemver(r.beta, CONVERSION_VERSION, SEMVER_VERSION)
   if (!done.ok) { record('JCS-2 REFUSED ' + String(done.message).slice(0, 90), label); return }
-  const last = step3.convertSemver1ToSemver2(done.doc, SEMVER_2_VERSION)
+  const last = step3.convertSemver1ToSemver2(done.doc, SEMVER_2_VERSION, SEMVER_2_TEXT_COLUMNS)
   if (!last.ok) { record('JCS-3 REFUSED ' + String(last.message).slice(0, 90), label); return }
   let b: any
   try { b = betaOpens(JSON.stringify(last.doc)) } catch (e: any) { record('BETA THREW ' + String(e?.message).replace(/\d+/g, 'N').slice(0, 80), label); return }
@@ -239,6 +240,20 @@ for (let i = 0; i < N; i++) {
   labels.push(`${path.join('/')} = ${JSON.stringify(value)?.slice(0, 40)}`)
   }
   check(`${c.name} ${labels.join(' & ')}`, doc)
+}
+// ---- targeted: every pair of dates around a midnight, on each pair of columns, for a task and a milestone
+const midnightDates = ['2026-12-03', '2026-12-03T00:00:00', '2026-12-03T08:00:00', '2026-12-03T18:00:00', '2026-12-04', '2026-12-04T00:00:00']
+const smallest = [...corpus].filter((c) => c.doc.schedule.tasks.length > 0).sort((a, b) => JSON.stringify(a.doc).length - JSON.stringify(b.doc).length)[0]!
+for (const milestone of [false, true]) for (const defaultFinishTime of [null, '00:00:00']) for (const clock of [false, true]) for (const from of midnightDates) for (const to of midnightDates) {
+  for (const [start, end] of [['start', 'finish'], ['actualStart', 'stop'], ['actualStart', 'actualFinish']] as const) {
+    const doc = clone(smallest.doc)
+    const task = doc.schedule.tasks[0]
+    Object.assign(task, { milestone, start: '2026-12-01', finish: milestone ? '2026-12-01' : '2026-12-10', actualStart: null, stop: null, actualFinish: null, resume: null, resumeValid: null, fadeInDays: null, fadeOutDays: null, [start]: from, [end]: to })
+    doc.schedule.taskVisuals.find((v: any) => v.taskUid === task.uid).shapeKind = null
+    doc.schedule.project.defaultFinishTime = defaultFinishTime
+    if (clock) for (const day of doc.schedule.calendars.flatMap((c: any) => c.weekDays)) Object.assign(day, { dayWorking: true, workingTimes: [{ ordinal: 0, fromTime: '00:00:00', toTime: '00:00:00' }] })
+    check(`${start} ${from} ${end} ${to}, milestone ${milestone}, finish time ${defaultFinishTime}, around the clock ${clock}`, doc)
+  }
 }
 // ---- targeted: each table T-220 row broken once (a probe the alpha GRS refuses is fine: it is not converted)
 const U = (n: number) => `${String(n).padStart(8, '0')}-0000-4000-8000-000000000000`

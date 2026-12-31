@@ -8,7 +8,7 @@ import { automaticallyShownDepthOf, type DocumentSettings } from '../../entity/d
 import { calendarDaysBetween, dateTextOf, dayOf, taskGroupRankById } from '../../entity/document-model/schedule/schedule'
 import { dateAtX, fitZoom, timeAxisOf } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import type { ScreenRegions } from '../../entity/layout-engine/screen-regions/screen-regions'
-import { NOT_STORED_ZOOM_BOUNDS, listsOf, settingsOf } from '../../use-case/edit-document/edit-document'
+import { NOT_STORED_ZOOM_BOUNDS, actualToPlannedDurationPercentCounterOf, listsOf, settingsOf } from '../../use-case/edit-document/edit-document'
 import { isPlaceNamed } from '../../use-case/show-range/show-range'
 import { NOT_STORED_ZOOM_STEP, type InputContext } from './input-command-translator'
 import { settingsAtDepth } from './zoom-and-fit'
@@ -170,7 +170,8 @@ export function viewSettings(
 
   const pinned: DocumentSettings = { ...stored, scrollPosition: pinnedPlaceOf(held, stored, runDay) }
 
-  const fitted = fitZoom(held.scheduleData, pinned, regions, fitBounds, taskGroupControlsHeightPx)
+  const fitted = fitZoom(held.scheduleData, pinned, regions, fitBounds, taskGroupControlsHeightPx, null,
+                         actualToPlannedDurationPercentCounterOf(held.scheduleData))
   return { settings: fittedSettingsOf(pinned, fitted), isAtStoredZoom: false }
 }
 
@@ -182,7 +183,8 @@ export function fitDepthOf(
   taskGroupControlsHeightPx: number | undefined,
   fitBounds: Parameters<typeof fitZoom>[3],
 ): number {
-  return fitZoom(held.scheduleData, stored, regions, fitBounds, taskGroupControlsHeightPx).automaticallyShownDepth
+  return fitZoom(held.scheduleData, stored, regions, fitBounds, taskGroupControlsHeightPx, null,
+                 actualToPlannedDurationPercentCounterOf(held.scheduleData)).automaticallyShownDepth
 }
 
 // Spec: OP-10

@@ -37,7 +37,7 @@ import {
   standingNotificationsIn,
   type ScreenSession,
   type SessionEvent,
-  RECOUNTED_PERCENT_COMPLETE_REASON,
+  ACTUAL_TO_PLANNED_DURATION_CHANGED_REASON,
   reasonOfWriteRefusal,
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import { notifyChangeWatchers } from '../../use-case/notify-change-watchers/notify-change-watchers'
@@ -294,7 +294,7 @@ export function writeDocument(
     if (parts.readHeld().document !== documentBefore) parts.sendToSession(DOCUMENT_EDIT_APPLIED, frame)
     parts.shownTasks.holdCreatedTasks(documentBefore.scheduleData, parts.readHeld().document.scheduleData)
     const recounted = outcome.report.recountedTaskUids.length
-    if (recounted > 0) parts.raiseNotification(RECOUNTED_PERCENT_COMPLETE_REASON, recounted)
+    if (recounted > 0) parts.raiseNotification(ACTUAL_TO_PLANNED_DURATION_CHANGED_REASON, recounted)
     return
   }
   raiseWriteRefusal(parts, outcome.refusal)

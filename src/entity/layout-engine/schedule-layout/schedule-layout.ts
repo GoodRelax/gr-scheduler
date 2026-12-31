@@ -554,11 +554,12 @@ function membersByGroupOf(schedule: ScheduleData): ReadonlyMap<string, readonly 
 
 // Spec: OC-2, AS-2, IMPS-919, IMPS-928
 /** @purity pure */
-function shownOutsideLabelOf(task: Task, settings: DrawnSettings, assigneeLabels: ReadonlyMap<number, string>): string {
+function shownOutsideLabelOf(task: Task, settings: DrawnSettings, assigneeLabels: ReadonlyMap<number, string>,
+                             percentOf: ((task: Task) => number) | null): string {
   const assigneeLabel = isCanvasElementVisible(settings, 'isAssigneeLabelVisible')
     ? (assigneeLabels.get(task.uid) ?? NO_ASSIGNEE_MARK)
     : ''
-  const percentLabel = isCanvasElementVisible(settings, 'isPercentCompleteLabelVisible') ? percentLabelOf(task) : ''
+  const percentLabel = isCanvasElementVisible(settings, 'isActualToPlannedDurationLabelVisible') ? percentLabelOf(task, percentOf) : ''
   return outsideLabelOf(assigneeLabel, percentLabel)
 }
 
@@ -636,6 +637,8 @@ export function documentLayoutOf(
   groupDepthCap?: number,
   taskGroupControlsHeightPx?: number,
   shownTaskUids: ReadonlySet<number> | null = null,
+  // Why: the UF-75 reader of the use case layer; without it the Actual to Planned Duration Label shows no percent.
+  percentOf: ((task: Task) => number) | null = null,
 ): DocumentLayout {
   const settings = drawnSettingsOf(storedSettings)
   const { pxPerDay } = timeAxisOf(storedSettings, regions)
@@ -712,7 +715,7 @@ export function documentLayoutOf(
       const labeledX1 = labeledRightOf(kind, planRight, heldReference.x + heldReference.width, laid.nameX + text + nameRoom)
       // Trap: never condition this on planActualDisplay: a toggle must not move a Task (T-038). OC-6 counts a lowered actual too.
       const spread = actual !== null && actualPlacementOf(kind) !== 'sideways' ? actual : null
-      const outsideLabel = shownOutsideLabelOf(task, settings, assigneeLabels)
+      const outsideLabel = shownOutsideLabelOf(task, settings, assigneeLabels, percentOf)
       const outsideLabelWidth = labelWidth(outsideLabel, font, settings)
       const outsideWidth =
         outsideLabel === '' ? 0 : settings.assigneeLabelGapPx + assigneeHaloReachOf(font, settings) + outsideLabelWidth

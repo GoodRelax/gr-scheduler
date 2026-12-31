@@ -45,13 +45,13 @@ const DOCUMENT = scenarioDocument({
   dayWidthPx: 40,
   tasks: [
     { uid: 1, name: 'Basic design', group: 'Lane', start: '2026-12-01', finish: '2026-12-04', actualStart: '2026-12-01', actualFinish: '2026-12-04' },
-    { uid: 2, name: 'Detailed design', group: 'Lane', start: '2026-12-07', finish: '2026-12-11', actualStart: '2026-12-07', stop: '2026-12-08' },
+    { uid: 2, name: 'Detailed design', group: 'Lane', start: '2026-12-07', finish: '2026-12-11', actualStart: '2026-12-07', actualStop: '2026-12-08' },
     { uid: 3, name: 'Integration test', group: 'Lane', start: '2026-12-14', finish: '2026-12-18' },
   ],
   extra: (scheduleData, groupIdOf) => {
     const tasks = scheduleData['tasks'] as Loose[]
-    tasks[1]!['resume'] = '2026-12-10T08:00:00'
-    tasks[1]!['resumeValid'] = true
+    tasks[1]!['plannedResume'] = '2026-12-10T08:00:00'
+    tasks[1]!['isSuspended'] = true
     tasks[2]!['deadline'] = '2026-12-18T17:00:00'
     tasks[2]!['start'] = '2026-12-14T09:00:00'
     tasks[2]!['finish'] = '2026-12-18T11:00:00'
@@ -73,7 +73,7 @@ const shifted = (text: string, minutes: number): string =>
 function rewrittenColumns(document: GrsDocument): Record<string, string> {
   const out: Record<string, string> = {}
   for (const task of document.scheduleData.tasks) {
-    for (const key of ['start', 'finish', 'actualStart', 'actualFinish', 'stop', 'resume', 'deadline']) {
+    for (const key of ['start', 'finish', 'actualStart', 'actualFinish', 'actualStop', 'plannedResume', 'deadline']) {
       if (typeof task[key] === 'string') out[`task ${task['uid']} ${key}`] = task[key]
     }
   }

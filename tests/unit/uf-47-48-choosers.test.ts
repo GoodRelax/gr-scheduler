@@ -104,6 +104,7 @@ function partNameOf(id: string): string {
 const OPEN_CHOOSER = partNameOf('U-56')
 const EXPORT_CHOOSER = partNameOf('U-54')
 const CONFIRMATION = partNameOf('U-55')
+const EXPORT_LIMITATIONS = partNameOf('U-73')
 
 // Why: a row may name several surfaces (IC-52 names every surface IN-4 closes), so every
 // code span in the cell is read rather than the cell as a whole.
@@ -275,7 +276,6 @@ function task(uid: number, start: string, finish: string, name: string, taskGrou
     start,
     finish,
     milestone: false,
-    percentComplete: 0,
     grs: { style: blankTaskStyle(false), taskGroupId },
   }
 }
@@ -525,6 +525,16 @@ function takeEntry(loop: FrameLoop, screen: ScreenPane, surface: string, entry: 
 /** @purity non-pure */
 function takeFormat(loop: FrameLoop, screen: ScreenPane, format: string): void {
   screen.drawAt({ part: EXPORT_CHOOSER, entry: null, format, taskGroupId: null, resourceUid: null, dividerPanel: null, notificationDismissKey: null })
+  loop.receiveInput(pointer('down', 500, 300))
+  loop.receiveInput(pointer('up', 500, 300))
+  screen.drawAt(null)
+  if (format === 'IO-1') acceptExportLimitations(loop, screen)
+}
+
+// Spec: U-73
+/** @purity non-pure */
+function acceptExportLimitations(loop: FrameLoop, screen: ScreenPane): void {
+  screen.drawAt({ part: EXPORT_LIMITATIONS, entry: null, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, notificationDismissKey: null, confirmationAnswer: 'proceed' })
   loop.receiveInput(pointer('down', 500, 300))
   loop.receiveInput(pointer('up', 500, 300))
   screen.drawAt(null)

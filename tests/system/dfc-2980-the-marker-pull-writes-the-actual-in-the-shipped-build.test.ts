@@ -66,7 +66,7 @@ for (const travel of [64, 66, 70, 120]) {
     await expect(page.locator(`[data-figure="task-${String(uid)}-actual"]`), `release at ${String(travel)} px (GO-9)`).toHaveCount(1)
     const task = (await readDocument(page)).scheduleData.tasks.find((one) => one.uid === uid)!
     expect(task.actualStart?.slice(0, 10), `release at ${String(travel)} px: actualStart is the plan start (GO-9)`).toBe(planStart)
-    const lastDay = (task.actualFinish ?? task.stop) as string | null
+    const lastDay = (task.actualFinish ?? task.actualStop) as string | null
     expect(lastDay, `release at ${String(travel)} px: the last day of the actual is written (GO-9)`).not.toBeNull()
     expect(
       Math.abs(dayNumber(lastDay!) - axis.dayOf(press0.x + travel)),

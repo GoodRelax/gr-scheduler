@@ -16,6 +16,7 @@ import { DEFAULT_TASK_GROUP_NAME } from '../../src/adapter/screen-renderer/scree
 import type { Document } from '../../src/entity/document-model/document/document'
 import { NOT_STORED_LIMITS, type EditHistory } from '../../src/entity/document-model/edit-history/edit-history'
 import { searchRowsOf } from '../../src/entity/document-model/schedule/schedule'
+import { actualToPlannedDurationPercentCounterOf } from '../../src/use-case/edit-document/actual-to-planned-duration-percent'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import type { ChangeStep, SettingsLimits } from '../../src/use-case/apply-document-change/apply-document-change'
 import { emptyChangeWatchers, notifyChangeWatchers } from '../../src/use-case/notify-change-watchers/notify-change-watchers'
@@ -129,13 +130,13 @@ const D = (day: string): string => `${day}T00:00:00`
 const THEME = { type: 'theme' }
 const IMPORT_SESSION = '00000000-0000-4000-8000-000000000796'
 
-const task = (uid: number, name: string, start: string, finish: string, percentComplete: number | null): Loose => ({
+const task = (uid: number, name: string, start: string, finish: string, actual: Loose = {}): Loose => ({
   uid,
   name,
   start,
   finish,
   milestone: false,
-  ...(percentComplete === null ? {} : { percentComplete }),
+  ...actual,
   siblingIndex: uid,
   grs: {
     style: { taskShape: 'rectangle', fill: { color: THEME, opacityPercent: 100 }, stroke: { color: THEME, opacityPercent: 100, widthPx: 1 } },
@@ -182,13 +183,17 @@ function scheduleOf(tasks: readonly Loose[], extra: Loose = {}): Loose {
   }
 }
 
-// Why: four tasks whose default order is the start-day order.
+const AT = (day: string, time: string): string => `${day}T${time}:00`
+const stopped = (start: string, stop: string): Loose => ({ actualStart: start, actualStop: stop })
+
+// Why: four tasks whose default order is the start-day order; the stops give the counted percents (FR-012, UF-75)
+// 30, 10, 50 and 20 on plans of 32, 16, 32 and 32 hours, so the SQ-11 order differs from the start-day order.
 function searchedDocument(searchWindow: Loose = {}): Document {
   const tasks = [
-    task(201, 'Alpha', D('2026-04-01'), D('2026-04-05'), 30),
-    task(202, 'Bravo', D('2026-05-01'), D('2026-05-05'), 10),
-    task(203, 'Charlie', D('2026-06-01'), D('2026-06-05'), 50),
-    task(204, 'Delta', D('2026-07-01'), D('2026-07-05'), 20),
+    task(201, 'Alpha', D('2026-04-01'), D('2026-04-05'), stopped(AT('2026-04-01', '08:00'), AT('2026-04-02', '09:36'))),
+    task(202, 'Bravo', D('2026-05-01'), D('2026-05-05'), stopped(AT('2026-05-01', '08:00'), AT('2026-05-01', '09:36'))),
+    task(203, 'Charlie', D('2026-06-01'), D('2026-06-05'), stopped(AT('2026-06-01', '08:00'), AT('2026-06-02', '17:00'))),
+    task(204, 'Delta', D('2026-07-01'), D('2026-07-05'), stopped(AT('2026-07-01', '08:00'), AT('2026-07-01', '15:24'))),
   ]
   const settings = TEMPLATE.documentSettings
   return withStamp({
@@ -212,7 +217,7 @@ const filter = (column: string, hiddenValues: string[], fromDate: string | null 
 // Spec: AM-3, AG-2, AV-17
 const SEARCH_COLUMN_KEY_OF_ROW: Readonly<Record<string, string>> = {
   'SQ-1': 'taskName', 'SQ-2': 'resourceNames', 'SQ-3': 'start', 'SQ-4': 'finish', 'SQ-5': 'progressStatus',
-  'SQ-6': 'taskGroupPath', 'SQ-10': 'isChecked', 'SQ-11': 'percentComplete', 'SQ-12': 'actualStart',
+  'SQ-6': 'taskGroupPath', 'SQ-10': 'isChecked', 'SQ-11': 'actualToPlannedDurationPercent', 'SQ-12': 'actualStart',
   'SQ-13': 'actualFinish', 'SQ-14': 'taskType',
 }
 
@@ -256,9 +261,9 @@ describe('AM-3 readDocument(false, taskUids) -- the groups that belong to a task
       withStamp({
         ...TEMPLATE,
         scheduleData: scheduleOf([
-          task(101, 'One', D('2026-04-01'), D('2026-04-02'), 0),
-          task(102, 'Two', D('2026-04-03'), D('2026-04-04'), 0),
-          task(103, 'Three', D('2026-04-05'), D('2026-04-06'), 0),
+          task(101, 'One', D('2026-04-01'), D('2026-04-02')),
+          task(102, 'Two', D('2026-04-03'), D('2026-04-04')),
+          task(103, 'Three', D('2026-04-05'), D('2026-04-06')),
         ]),
       }),
     )
@@ -320,7 +325,7 @@ describe('AM-25 readSearchRows -- the answer is SearchWindowPage and the task ro
           Array.from({ length: count }, (_, at) => {
             const start = new Date(Date.UTC(2026, 4, 1 + at)).toISOString().slice(0, 10)
             const finish = new Date(Date.UTC(2026, 4, 2 + at)).toISOString().slice(0, 10)
-            return task(1000 + at, `Task ${at}`, D(start), D(finish), null)
+            return task(1000 + at, `Task ${at}`, D(start), D(finish))
           }),
         ),
       }),
@@ -343,7 +348,8 @@ describe('AM-25 readSearchRows -- the answer is SearchWindowPage and the task ro
     const state = searchState()
     const page = readerOf(state).readSearchRows('', false)
     // Spec: AV-40, AV-41
-    const expected = searchAnswerOf(searchRowsOf(state.document.scheduleData, ''))
+    const schedule = state.document.scheduleData
+    const expected = searchAnswerOf(searchRowsOf(schedule, '', undefined, undefined, actualToPlannedDurationPercentCounterOf(schedule)))
     expect(page.taskRows).toEqual(expected.taskRows)
     expect(page.commentBoxRows).toEqual(expected.commentBoxRows)
     expect(page.commentBoxRows).toHaveLength(1)
@@ -440,14 +446,14 @@ describe('AM-25 readSearchRows(word, followsScreenFiltersAndSort) -- true applie
     expect(uidsOf(reader.readSearchRows('', true))).toEqual([203, 204])
   })
 
-  it('T-372: a sort (SQ-11 percentComplete descending) reorders the rows under true only', () => {
-    const reader = readerOf(searchState({ columnSort: { column: 'percentComplete', direction: 'descending' } }))
+  it('T-372: a sort (SQ-11 actualToPlannedDurationPercent descending) reorders the rows under true only', () => {
+    const reader = readerOf(searchState({ columnSort: { column: 'actualToPlannedDurationPercent', direction: 'descending' } }))
     expect(uidsOf(reader.readSearchRows('', true))).toEqual([203, 201, 204, 202])
     expect(uidsOf(reader.readSearchRows('', false))).toEqual([201, 202, 203, 204])
   })
 
   it('T-372: a sort (SQ-11 ascending) is the reverse of the descending one', () => {
-    const reader = readerOf(searchState({ columnSort: { column: 'percentComplete', direction: 'ascending' } }))
+    const reader = readerOf(searchState({ columnSort: { column: 'actualToPlannedDurationPercent', direction: 'ascending' } }))
     expect(uidsOf(reader.readSearchRows('', true))).toEqual([202, 204, 201, 203])
   })
 
@@ -455,7 +461,7 @@ describe('AM-25 readSearchRows(word, followsScreenFiltersAndSort) -- true applie
     const reader = readerOf(
       searchState({
         columnFilters: [filter('taskName', ['Delta'])],
-        columnSort: { column: 'percentComplete', direction: 'descending' },
+        columnSort: { column: 'actualToPlannedDurationPercent', direction: 'descending' },
       }),
     )
     // Why: the word "l" is found in Alpha, Charlie and Delta, not in Bravo.
@@ -464,7 +470,7 @@ describe('AM-25 readSearchRows(word, followsScreenFiltersAndSort) -- true applie
   })
 
   it('the panel is not changed by reading: the saved column filters and sort are as they were', () => {
-    const state = searchState({ columnFilters: [filter('taskName', ['Bravo'])], columnSort: { column: 'percentComplete', direction: 'descending' } })
+    const state = searchState({ columnFilters: [filter('taskName', ['Bravo'])], columnSort: { column: 'actualToPlannedDurationPercent', direction: 'descending' } })
     const before = JSON.stringify(state.document.documentSettings)
     const reader = readerOf(state)
     reader.readSearchRows('', true)

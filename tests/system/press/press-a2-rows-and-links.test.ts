@@ -31,7 +31,7 @@ const documentOf = (groups: Group[], tasks: Task[], settings: Record<string, unk
     finish: t.finish,
     milestone: false,
     siblingIndex: i,
-    ...(t.actualStart ? { actualStart: t.actualStart, percentComplete: 10 } : {}),
+    ...(t.actualStart ? { actualStart: t.actualStart } : {}),
     ...(t.links ? { predecessorLinks: t.links.map((p) => ({ predecessorUid: p, type: 1, linkLag: 0, lagFormat: 7 })) } : {}),
     grs: { taskGroupId: G(t.group), style: { taskShape: 'rectangle', fill: { color: { type: 'theme' }, opacityPercent: 100 }, stroke: { color: { type: 'theme' }, opacityPercent: 100, widthPx: 1 } } },
   }))

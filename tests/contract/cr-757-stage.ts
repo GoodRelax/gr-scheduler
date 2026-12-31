@@ -130,9 +130,8 @@ export interface TaskSpec {
   readonly deadline?: string | null
   readonly actualStart?: string | null
   readonly actualFinish?: string | null
-  readonly stop?: string | null
-  readonly resume?: string | null
-  readonly percentComplete?: number
+  readonly actualStop?: string | null
+  readonly plannedResume?: string | null
   readonly startSlopeDays?: number | null
   readonly finishSlopeDays?: number | null
   readonly after?: readonly (readonly [number, number])[]
@@ -182,11 +181,10 @@ function taskText(one: TaskSpec, siblingIndex: number): Loose {
     name: one.name ?? `Task ${String(one.uid)}`,
     start: one.start,
     finish: one.finish,
-    ...present('stop', one.stop),
-    ...present('resume', one.resume),
-    ...(one.resume === undefined || one.resume === null ? {} : { resumeValid: true }),
+    ...present('actualStop', one.actualStop),
+    ...present('plannedResume', one.plannedResume),
+    ...(one.plannedResume === undefined || one.plannedResume === null ? {} : { isSuspended: true }),
     milestone: one.milestone === true,
-    percentComplete: one.percentComplete ?? 0,
     ...present('actualStart', one.actualStart),
     ...present('actualFinish', one.actualFinish),
     ...present('deadline', one.deadline),
@@ -307,8 +305,11 @@ export const TASK_A = 1
 export const MILESTONE_M = 2
 export const TASK_B = 3
 export const TASK_C = 4
+export const TASK_D = 5
 
 // Why: one value in every column WH-7 names, laid on the rows of the worked example of CR-757 section 4.6.
+// Why: table T-019 lets one task hold either actualFinish (PA-5) or actualStop with plannedResume (PA-3), so
+//      Task A carries the finished actuals and Task D, on the same plan, the suspended ones (WH-7, second sentence).
 export const WORKED = (): Document =>
   documentOf({
     exceptions: [HOLIDAY_2029_03_20],
@@ -319,10 +320,7 @@ export const WORKED = (): Document =>
         start: '2028-04-04T08:00:00',
         finish: '2028-04-07T17:00:00',
         actualStart: '2028-04-04T08:00:00',
-        stop: '2028-04-05T17:00:00',
-        resume: '2028-04-06T08:00:00',
         actualFinish: '2028-04-07T17:00:00',
-        percentComplete: 100,
       },
       { uid: MILESTONE_M, name: 'Milestone M', start: '2028-04-14T17:00:00', finish: '2028-04-14T17:00:00', milestone: true },
       {
@@ -331,12 +329,20 @@ export const WORKED = (): Document =>
         start: '2028-05-01T08:00:00',
         finish: '2028-05-02T17:00:00',
         deadline: '2028-05-06T17:00:00',
-        percentComplete: 40,
         startSlopeDays: 2,
         finishSlopeDays: 3,
         after: [[TASK_A, 4800]],
       },
       { uid: TASK_C, name: 'Task C', start: '2028-04-05', finish: '2028-04-08T00:00:00' },
+      {
+        uid: TASK_D,
+        name: 'Task D',
+        start: '2028-04-04T08:00:00',
+        finish: '2028-04-07T17:00:00',
+        actualStart: '2028-04-04T08:00:00',
+        actualStop: '2028-04-05T17:00:00',
+        plannedResume: '2028-04-06T08:00:00',
+      },
     ],
     startDate: '2028-04-03T08:00:00',
     statusDate: '2028-04-10T17:00:00',

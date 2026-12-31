@@ -114,7 +114,7 @@ const taskOf = (startSlopeDays: Slope, finishSlopeDays: Slope, withActual: boole
     uid: 1,
     start: day(START),
     finish: day(FINISH),
-    ...(withActual ? { actualStart: day(START), stop: day(14) } : {}),
+    ...(withActual ? { actualStart: day(START), actualStop: day(14) } : {}),
     grs: {
       ...(startSlopeDays === null ? {} : { startSlopeElapsedMinutes: startSlopeDays * 1440 }),
       ...(finishSlopeDays === null ? {} : { finishSlopeElapsedMinutes: finishSlopeDays * 1440 }),

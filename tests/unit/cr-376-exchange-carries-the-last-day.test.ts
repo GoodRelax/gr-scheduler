@@ -68,7 +68,6 @@ const taskRow = (uid: number, part: Record<string, unknown>): Record<string, unk
   start: stored(ymd(5)),
   finish: storedEnd(ymd(30)),
   milestone: false,
-  percentComplete: 0,
   siblingIndex: uid - 1,
   grs: { style: blankTaskStyle(false), taskGroupId: ROW },
   ...part,
@@ -94,20 +93,20 @@ const documentObject = (tasks: readonly Record<string, unknown>[], minutesPerDay
 }
 
 const RUNNING = [
-  { uid: 1, start: ymd(9), last: ymd(10), days: 2, what: 'Fri to Sat' },
-  { uid: 2, start: ymd(10), last: ymd(10), days: 1, what: 'Sat to Sat' },
-  { uid: 3, start: ymd(9), last: ymd(12), days: 2, what: 'Fri to Mon' },
-  { uid: 4, start: ymd(10), last: ymd(12), days: 2, what: 'Sat to Mon' },
-  { uid: 5, start: ymd(12), last: ymd(12), days: 1, what: 'Mon to Mon' },
-  { uid: 6, start: ymd(8), last: ymd(13), days: 4, what: 'Thu to Tue' },
-  { uid: 7, start: ymd(10), last: ymd(11), days: 2, what: 'Sat to Sun' },
+  { uid: 1, start: ymd(9), last: ymd(10), days: 2, exchangeDays: 1, what: 'Fri to Sat' },
+  { uid: 2, start: ymd(10), last: ymd(10), days: 1, exchangeDays: 0, what: 'Sat to Sat' },
+  { uid: 3, start: ymd(9), last: ymd(12), days: 2, exchangeDays: 2, what: 'Fri to Mon' },
+  { uid: 4, start: ymd(10), last: ymd(12), days: 2, exchangeDays: 1, what: 'Sat to Mon' },
+  { uid: 5, start: ymd(12), last: ymd(12), days: 1, exchangeDays: 1, what: 'Mon to Mon' },
+  { uid: 6, start: ymd(8), last: ymd(13), days: 4, exchangeDays: 4, what: 'Thu to Tue' },
+  { uid: 7, start: ymd(10), last: ymd(11), days: 2, exchangeDays: 0, what: 'Sat to Sun' },
 ] as const
 
-const FINISHED = { uid: 8, start: ymd(9), last: ymd(10), days: 2 } as const
+const FINISHED = { uid: 8, start: ymd(9), last: ymd(10), days: 2, exchangeDays: 1 } as const
 
 const exchangeTasks = (): Record<string, unknown>[] => [
-  ...RUNNING.map((one) => taskRow(one.uid, { actualStart: stored(one.start), stop: storedEnd(one.last), resumeValid: true })),
-  taskRow(FINISHED.uid, { actualStart: stored(FINISHED.start), actualFinish: storedEnd(FINISHED.last), resumeValid: false }),
+  ...RUNNING.map((one) => taskRow(one.uid, { actualStart: stored(one.start), actualStop: storedEnd(one.last) })),
+  taskRow(FINISHED.uid, { actualStart: stored(FINISHED.start), actualFinish: storedEnd(FINISHED.last) }),
 ]
 
 const taskBlock = (xml: string, uid: number): string => {
@@ -134,7 +133,7 @@ const written = (minutesPerDay: number | null): string =>
 
 describe('CR-376 exchange premises read from the manuscript', () => {
   it('AT-141 maps stop to Task/Stop, DV-11 makes ActualDuration, and S-128 is a number of minutes', () => {
-    expect(cellOf('T-058', 'AT-141', '列')).toContain('stop')
+    expect(cellOf('T-058', 'AT-141', '列')).toContain('actualStop')
     expect(cellOf('T-058', 'AT-141', '交換相手の要素')).toContain('Task/Stop')
     expect(specTable('T-058').rows.map((one) => one.id)).not.toContain('AT-35')
     expect(cellOf('T-059', 'DV-11', '交換相手の要素')).toContain('Task/ActualDuration')
@@ -146,29 +145,30 @@ describe('CR-376 exchange premises read from the manuscript', () => {
   })
 })
 
+// Why: EX-32 counts no rest day at either end in what goes to the exchange partner (LM-22), unlike the screen length (days).
 describe('Chapter 6.2 export: Stop is the last day itself, ActualDuration is DV-11', () => {
   // Why: DV-11 counts working time (FR-011, FR-054), so a minutesPerDay unlike the spans does not scale it.
   const MINUTES = 420
 
   for (const one of RUNNING) {
-    // Spec: IMPS-410
-    it(`${one.what}: Stop is ${one.last} at 17:00:00 and ActualDuration is ${one.days} days of working time`, () => {
+    // Spec: IMPS-410, EX-32
+    it(`${one.what}: Stop is ${one.last} at 17:00:00 and ActualDuration is ${one.exchangeDays} days of working time`, () => {
       const block = taskBlock(written(MINUTES), one.uid)
       expect(childText(block, 'Stop')).toBe(storedEnd(one.last))
-      expect(minutesOf(childText(block, 'ActualDuration'))).toBe(one.days * DAY_SPAN_MINUTES)
+      expect(minutesOf(childText(block, 'ActualDuration'))).toBe(one.exchangeDays * DAY_SPAN_MINUTES)
     })
   }
 
   it('a finished task writes ActualFinish as its last day and ActualDuration from it', () => {
     const block = taskBlock(written(MINUTES), FINISHED.uid)
     expect(childText(block, 'ActualFinish')).toBe(storedEnd(FINISHED.last))
-    expect(minutesOf(childText(block, 'ActualDuration'))).toBe(FINISHED.days * DAY_SPAN_MINUTES)
+    expect(minutesOf(childText(block, 'ActualDuration'))).toBe(FINISHED.exchangeDays * DAY_SPAN_MINUTES)
   })
 
   // Why: retired "an empty minutesPerDay falls back to S-128" -- CR-710 made DV-11 the working time (FR-011).
   it('minutesPerDay does not scale ActualDuration: an empty one writes the same working time', () => {
     const block = taskBlock(written(null), 1)
-    expect(minutesOf(childText(block, 'ActualDuration'))).toBe(2 * DAY_SPAN_MINUTES)
+    expect(minutesOf(childText(block, 'ActualDuration'))).toBe(RUNNING[0].exchangeDays * DAY_SPAN_MINUTES)
   })
 })
 
@@ -186,7 +186,7 @@ describe('FR-011 import: Stop is read as stop; without Stop, ActualDuration plac
 
   // Spec: IMPS-80, IMPS-419
   it('a Saturday Stop comes back as that Saturday, not the Monday its ActualDuration would count to', () => {
-    expect(dayPart(importedTask(text, 1).stop)).toBe(ymd(10))
+    expect(dayPart(importedTask(text, 1).actualStop)).toBe(ymd(10))
   })
 
   it('with Stop removed, ActualDuration of 4 days from Thursday the 8th puts stop on Tuesday the 13th', () => {
@@ -194,7 +194,7 @@ describe('FR-011 import: Stop is read as stop; without Stop, ActualDuration plac
     const withoutStop = text.replace(block, block.replace(/<Stop>[^<]*<\/Stop>/, ''))
     expect(withoutStop).not.toBe(text)
     const task = importedTask(withoutStop, 6)
-    expect(dayPart(task.stop)).toBe(ymd(13))
+    expect(dayPart(task.actualStop)).toBe(ymd(13))
     expect(task.actualFinish).toBeUndefined()
   })
 })

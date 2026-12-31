@@ -39,7 +39,7 @@ export interface RelayedParams {
   applyCommands: { request: WriteRequest }
   importDocument: { source: ImportSource }
   requestOpenFile: {}
-  reopenFile: { canDiscardUnsavedEdits: boolean; expectedStamp: DocumentStamp }
+  reopenFile: { canDiscardUnsavedEdits: boolean; expectedStamp: DocumentStamp; appliesMspdiBaseline: boolean }
   applyFixProposals: { expectedStamp: DocumentStamp; fixProposalKeys: readonly string[] }
   undoEdit: { expectedStamp: DocumentStamp }
   redoEdit: { expectedStamp: DocumentStamp }
@@ -74,7 +74,7 @@ const MEMBER_PARAMETERS = {
   readDelayDiagnosis: ['parts', 'limit'],
   applyCommands: ['request'],
   importDocument: ['source'],
-  reopenFile: ['canDiscardUnsavedEdits', 'expectedStamp'],
+  reopenFile: ['canDiscardUnsavedEdits', 'expectedStamp', 'appliesMspdiBaseline'],
   applyFixProposals: ['expectedStamp', 'fixProposalKeys'],
   undoEdit: ['expectedStamp'],
   redoEdit: ['expectedStamp'],

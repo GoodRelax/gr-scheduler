@@ -240,9 +240,9 @@ function takeEntry(loop: FrameLoop, screen: ScreenPane, surface: string, entry: 
   screen.drawAt(null)
 }
 
-function answerQuestion(loop: FrameLoop, screen: ScreenPane, answer: string): void {
+function answerQuestion(loop: FrameLoop, screen: ScreenPane, answer: string, part: string = CONFIRMATION): void {
   screen.drawAt({
-    part: CONFIRMATION,
+    part,
     entry: null,
     format: null,
     taskGroupId: null,
@@ -280,6 +280,7 @@ afterEach(() => {
 
 const OPEN_CHOOSER = partNameOf('U-56')
 const CONFIRMATION = partNameOf('U-55')
+const IMPORT_LIMITATIONS = partNameOf('U-72')
 
 async function replacedWithMspdi(text: string): Promise<{ loop: FrameLoop; screen: ScreenPane }> {
   const pane = host()
@@ -288,12 +289,21 @@ async function replacedWithMspdi(text: string): Promise<{ loop: FrameLoop; scree
   const loop = frameLoop(pane.surface, currentDocument(), SCREEN, screen.wiring, files.store)
 
   await openAnMspdiFile(loop, pane, files, text)
+  // Why: OP-24 shows U-72 before the chooser of an MSPDI open.
+  if (screen.last().openModal?.surface === IMPORT_LIMITATIONS) {
+    answerQuestion(loop, screen, PROCEED_ANSWER, IMPORT_LIMITATIONS)
+    await settle()
+    pane.runAnimationFrames()
+  }
   takeEntry(loop, screen, OPEN_CHOOSER, 'IC-71')
   await settle()
   pane.runAnimationFrames()
-  answerQuestion(loop, screen, PROCEED_ANSWER)
-  await settle()
-  pane.runAnimationFrames()
+  // Why: a file with Baseline 0 asks QN-22 (OP-4) before the replace question.
+  for (let round = 0; round < 2 && (screen.last().confirmation ?? null) !== null; round += 1) {
+    answerQuestion(loop, screen, PROCEED_ANSWER)
+    await settle()
+    pane.runAnimationFrames()
+  }
 
   return { loop, screen }
 }

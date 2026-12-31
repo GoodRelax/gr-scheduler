@@ -21,7 +21,6 @@ const ACTUAL_OFF = { 'scheduleCanvasElements.isActualBarVisible': false }
 const DAY_WIDTH_PX = (SETTINGS_DEFAULTS['dayWidthPx'] as number) * 4
 
 const finishedActual = (from: string, to: string): Readonly<Record<string, unknown>> => ({
-  percentComplete: 100,
   actualStart: `${from}T00:00:00`,
   actualFinish: `${to}T17:00:00`,
 })

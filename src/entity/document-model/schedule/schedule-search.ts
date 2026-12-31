@@ -14,7 +14,7 @@ import {
 } from './calendar-day'
 import { instantOnSideReader, startSideOf } from './working-calendar'
 import { progressStatus } from './progress-status'
-import type { ProgressStatus } from './progress-status'
+import type { ActualToPlannedDurationPercentOf, ProgressStatus } from './progress-status'
 import { taskGroupNameOf, taskGroupPathReaderOf } from './task-group-names'
 import type { CommentBox, HighlightBox, ScheduleData, Task } from './schedule-entities'
 import { taskGroupRankById } from './schedule-invariants'
@@ -26,7 +26,8 @@ export type TaskSearchRow = {
   readonly assigneeNames: readonly string[]
   readonly plannedStart: string | null
   readonly plannedFinish: string | null
-  readonly percentComplete: number | null
+  // Why: null only when the caller hands no UF-75 reader (a reader-free count of rows); every screen and Agent API row has it.
+  readonly actualToPlannedDurationPercent: number | null
   readonly actualStart: string | null
   readonly actualFinish: string | null
   readonly progressStatus: ProgressStatus
@@ -36,11 +37,12 @@ export type TaskSearchRow = {
   readonly taskGroupId: string | null
 }
 
-// Spec: SQ-11, SQ-12, SQ-13
+// Spec: SQ-11, SQ-12, SQ-13, FR-012
 /** @purity pure */
-function progressOf(task: Task): Pick<TaskSearchRow, 'percentComplete' | 'actualStart' | 'actualFinish'> {
+function progressOf(task: Task, percentOf: ActualToPlannedDurationPercentOf | null):
+  Pick<TaskSearchRow, 'actualToPlannedDurationPercent' | 'actualStart' | 'actualFinish'> {
   return {
-    percentComplete: task.percentComplete ?? null,
+    actualToPlannedDurationPercent: percentOf?.(task) ?? null,
     actualStart: task.actualStart ?? null,
     actualFinish: task.actualFinish ?? null,
   }
@@ -137,14 +139,15 @@ const NOTHING_DIAGNOSED: ReadonlyMap<number, 'DG-1' | 'DG-2' | 'DG-3'> = new Map
 
 /** @purity pure */
 function taskSearchRowOf(task: Task, assigneeNames: readonly string[],
-                         place: Pick<TaskSearchRow, 'rowPath' | 'taskGroupId'>, progressMarker: ProgressMarker): TaskSearchRow {
+                         place: Pick<TaskSearchRow, 'rowPath' | 'taskGroupId'>, progressMarker: ProgressMarker,
+                         percentOf: ActualToPlannedDurationPercentOf | null): TaskSearchRow {
   return {
     taskUid: task.uid,
     name: task.name ?? '',
     assigneeNames,
     plannedStart: task.start,
     plannedFinish: plannedFinishOf(task),
-    ...progressOf(task),
+    ...progressOf(task, percentOf),
     progressStatus: progressStatus(task),
     progressMarker,
     milestone: task.milestone === true,
@@ -180,6 +183,7 @@ export function searchRowsOf(
   word: string,
   diagnosed: ReadonlyMap<number, 'DG-1' | 'DG-2' | 'DG-3'> = NOTHING_DIAGNOSED,
   statusDate: CalendarDay | null = statusDayOf(schedule),
+  percentOf: ActualToPlannedDurationPercentOf | null = null,
 ): SearchRows {
   const rankById = taskGroupRankById(schedule.taskGroups ?? NO_ROWS)
   const rankOf = (taskGroupId: string | null): number =>
@@ -205,7 +209,7 @@ export function searchRowsOf(
     if (!isSearchWordFound(name, word) && !names.some((one) => isSearchWordFound(one, word))) continue
     const taskGroupId = heldTaskGroup(task.grs.taskGroupId)
     const marker = progressMarkerOf(task, statusDate, diagnosed.get(task.uid))
-    const row = taskSearchRowOf(task, names, { rowPath: pathOf(taskGroupId), taskGroupId }, marker)
+    const row = taskSearchRowOf(task, names, { rowPath: pathOf(taskGroupId), taskGroupId }, marker, percentOf)
     taskRows.push({ row, rank: rankOf(taskGroupId), at: startAt.get(task.uid) ?? null, key: task.uid })
   }
 

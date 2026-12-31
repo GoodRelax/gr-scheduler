@@ -13,16 +13,16 @@ const DOCUMENT = scenarioDocument({
   leftEdgeDay: '2026-11-30',
   dayWidthPx: 40,
   tasks: [
-    { uid: 1, name: 'Run', group: 'Lane', start: '2026-12-07', finish: '2026-12-18', actualStart: '2026-12-07', stop: '2026-12-09' },
+    { uid: 1, name: 'Run', group: 'Lane', start: '2026-12-07', finish: '2026-12-18', actualStart: '2026-12-07', actualStop: '2026-12-09' },
     { uid: 2, name: 'Done', group: 'Lane', start: '2026-12-01', finish: '2026-12-04', actualStart: '2026-12-01', actualFinish: '2026-12-04' },
     { uid: 3, name: 'Wait', group: 'Lane', start: '2026-12-14', finish: '2026-12-18' },
     { uid: 4, name: 'Late', group: 'Lane', start: '2026-12-02', finish: '2026-12-04' },
-    { uid: 5, name: 'Held', group: 'Lane', start: '2026-12-07', finish: '2026-12-18', actualStart: '2026-12-07', stop: '2026-12-08' },
+    { uid: 5, name: 'Held', group: 'Lane', start: '2026-12-07', finish: '2026-12-18', actualStart: '2026-12-07', actualStop: '2026-12-08' },
   ],
   extra: (scheduleData) => {
     const held = (scheduleData['tasks'] as Array<Record<string, unknown>>)[4]!
-    held['resume'] = '2026-12-14T08:00:00'
-    held['resumeValid'] = true
+    held['plannedResume'] = '2026-12-14T08:00:00'
+    held['isSuspended'] = true
   },
 })
 
@@ -107,11 +107,11 @@ test.describe('T-399 -- the progress status mark on the shipped build', () => {
     await pressAt(page, await markerCenter(page, WAIT))
     const pressed = (await readDocument(page)).scheduleData.tasks.find((task) => task['uid'] === WAIT)!
     expect(pressed['actualStart'], 'premise: the press set the actual start (PV-1)').toBe('2026-12-14T08:00:00')
-    expect(typeof pressed['stop'], 'premise: the press set the last day of the actual').toBe('string')
+    expect(typeof pressed['actualStop'], 'premise: the press set the last day of the actual').toBe('string')
     await applied(page, [{ type: 'editTask', taskUid: WAIT, set: { start: '2026-12-16T08:00:00', finish: '2026-12-22T17:00:00' } }], 'the plan moves two days later')
     await applied(page, [{ type: 'editProject', set: { statusDate: '2026-12-21T17:00:00' } }], 'the status date moves')
     const after = (await readDocument(page)).scheduleData.tasks.find((task) => task['uid'] === WAIT)!
-    expect({ actualStart: after['actualStart'], stop: after['stop'] }).toEqual({ actualStart: pressed['actualStart'], stop: pressed['stop'] })
+    expect({ actualStart: after['actualStart'], actualStop: after['actualStop'] }).toEqual({ actualStart: pressed['actualStart'], actualStop: pressed['actualStop'] })
   })
 })
 

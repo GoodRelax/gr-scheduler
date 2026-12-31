@@ -17,7 +17,8 @@ const { values } = printedValueTypes()
 const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8'))
 const PUBLISHED = unbroken(readRepoFile(join(SPEC, '_assets', 'tbl-published-entries.md'), 'utf8'))
 
-const OP_16_NO_FILE_NO_NAME = '—— 空の段では、名が無いのか読めなかったのかが読めない。文書がファイルを持たずに渡されたとき（`_assets/tbl-agent-api-members.md` の 表 T-107 の `AM-8`）、`GRS` は、② を出さないこと'
+// Spec: OP-16, AM-8
+const OP_16_NO_FILE_NO_NAME = '`AM-8` がファイルを伴わずに文書を渡したとき、`GRS` は、ファイルの段を省くこと。'
 const PI_17_NOT_COPIED = ' `SnapshotSource`（表 T-065）。　　⚠️ 外へ公開する 34 メンバの名前は `_assets/tbl-agent-api-members.md` の 表 T-107 が持つ。　　本表に書き写さない（MUST NOT）'
 
 const markdownUnder = (folder: string): string[] =>
@@ -29,8 +30,12 @@ const markdownUnder = (folder: string): string[] =>
 
 // Spec: OP-16, AM-8, T-107, AV-7
 describe('OP-16 (MUST): a document handed over without a file shows no file row, and AM-8 is the member that hands it', () => {
-  it('the requirement still says so, and still points at table T-107 in its new file', () => {
+  it('OP-16: a document from AM-8 without a file omits the file row', () => {
     expect(REQUIREMENTS).toContain(OP_16_NO_FILE_NO_NAME)
+    expect(specTable('T-024a').rows.find((row) => row.id === 'OP-16')?.by['規則']).toContain(OP_16_NO_FILE_NO_NAME)
+    const memberTable = specTable('T-107')
+    expect(memberTable.file).toBe(join('_assets', 'tbl-agent-api-members.md'))
+    expect(memberTable.rows.find((row) => row.id === 'AM-8')?.by['確定名']).toBe('`importDocument`')
   })
 
   it('AM-8 is importDocument, and the source it takes (AV-7) is a document, a wrapped document or a text -- never a file name', () => {

@@ -60,8 +60,12 @@ describe('CR-646 the manuscript as these cases read it', () => {
   it('FR-073: a shape change raises the version once, by one semver step, and is not read across', () => {
     // Why: CR-822 (JDG-2985) moved when and how often the version is raised to docs/development-rules/10-versions.md.
     expect(REQUIREMENTS).toContain('文書の形（`_assets/fig-erd-detail.md` の 表 T-058 の列と、表 T-052 の鍵）か、刊行するスキーマの説明が変わったとき、`GRS` は、`IMPS-1013` の 3 つの数のうち当たる最も上の数を 1 つ上げ、上げた数より下の数を 0 にすること。')
-    expect(VERSION_TABLE).toContain('1 つの変更要求の中で版を上げるのは 1 度だけとする')
+    // Spec: IMPS-1014, IMPS-1015, IMPS-1016
+    expect(VERSION_TABLE).toContain('互換を判じる版は `main` へ公開するときだけ変える。')
+    expect(VERSION_TABLE).toContain('直前に公開した `main` と公開する内容を比べ、版ごとに当たる最も上の数を 1 回だけ上げ、下の数を 0 にする。')
+    expect(VERSION_TABLE).toContain('差が無ければ公開済みの版を保つ。開発中のコミットや変更要求ごとには上げない。')
     expect(REQUIREMENTS).toContain('は、バージョンを上げても古い形の文書を読み替えない')
+    expect(REQUIREMENTS).toContain('`S-541` が `null` でない間も、`GRS` は、台帳の行で古い形の文書を `GRS` の中で読み替えないこと（BGQA74 の問 4、JDG-4710）')
   })
 
   // Why: CR-905 (JDG-4704) made the version semver; check 76 holds the same shape.

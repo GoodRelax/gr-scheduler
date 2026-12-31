@@ -951,7 +951,7 @@
      "note": {
       "ja": [
        "実績の最後の日。",
-       "完了したタスクでは `actualFinish`、それ以外では `stop` であり、未着手なら無い。",
+       "GRS は完了時に `actualFinish`、進行中と中断中に `actualStop` の日を返し、未着手のときは日を返さない。",
        "`FR-011`"
       ]
      }
@@ -961,8 +961,8 @@
      "note": {
       "ja": [
        "実績の長さ。",
-       "数え方は `FR-011` が持ち、`_assets/fig-erd-detail.md` の `DV-11` がこの長さを読む。",
-       "`FR-012` は予定の期間もこの数え方で数える"
+       "GRS は `FR-011` に従い、中断中の稼働日も実績の期間に含める。",
+       "GRS は `FR-012` の予定の期間にも同じ数え方を使う。"
       ]
      }
     },
@@ -971,7 +971,7 @@
      "note": {
       "ja": [
        "実績の終わりの日時。",
-       "完了なら `actualFinish`、それ以外は `stop`、未着手なら無い（`FR-011`）"
+       "GRS は完了時に `actualFinish`、進行中と中断中に `actualStop` を返し、未着手のときは日時を返さない（`FR-011`）。"
       ]
      }
     },
@@ -981,7 +981,8 @@
       "ja": [
        "実績の長さ（分）。",
        "端の日が非稼働日ならその日を `FR-088` の 表 T-344 の `WC-8` の 1 組で数える（`FR-011`）。",
-       "`FR-012` は予定の期間もこの数え方で数え、`_assets/fig-erd-detail.md` の `DV-11` がこの長さを読む"
+       "`FR-012` は予定の期間もこの数え方で数える。",
+       "MSPDI の `ActualDuration`（`_assets/fig-erd-detail.md` の `DV-11`）はこの長さを読まず、`workingMinutesBetween` で数える（`LM-22`）"
       ]
      }
     },
@@ -990,7 +991,7 @@
      "note": {
       "ja": [
        "瞬間から稼働時間を分だけ進めた（負なら戻した）瞬間。",
-       "`ActualDuration` から `stop` を置く（`FR-011`）"
+       "GRS は表 T-762 で `Stop` を補うとき、MSPDI の `ActualDuration` から `actualStop` を求める。"
       ]
      }
     },
@@ -999,7 +1000,8 @@
      "note": {
       "ja": [
        "2 つの瞬間の間の稼働時間（分）。",
-       "`_assets/fig-erd-detail.md` の `DV-8` が読む"
+       "非稼働日の端の日を数えない。",
+       "`_assets/fig-erd-detail.md` の `DV-8`・`DV-11`・`DV-19` が読む（`LM-22`）"
       ]
      }
     },
@@ -1079,10 +1081,10 @@
      "name": "workingTimeCounterOf",
      "note": {
       "ja": [
-       "予定の期間と実績の長さ（分）を、1 回の数え直しの間くり返して数える数え手（暦の索引は初めて要るときに 1 度だけ作る）。",
-       "数え方は `plannedLengthMinutesOf` ・ `actualInstantsOf` と `actualMinutesOf` と同じ（`FR-011`・`FR-012`）。",
-       "完了率の数え直しがタスクごとに暦の索引を作り直さないために公開した。",
-       "呼び方: 暦（`WorkingCalendar` —— `workingCalendarOf` の答え）1 つを渡す"
+       "GRS は予実期間比の計算で予定と実績の期間を分で数える。",
+       "GRS は `plannedLengthMinutesOf`・`actualInstantsOf`・`actualMinutesOf` と同じ規則を使う（`FR-011`・`FR-012`）。",
+       "GRS は計算に必要な暦の索引を初回に作り、全タスクで共有する。",
+       "呼び出し元は `workingCalendarOf` が返す `WorkingCalendar` を渡す。"
       ]
      }
     },
@@ -1170,7 +1172,7 @@
      "name": "startColumnDayOf",
      "note": {
       "ja": [
-       "`Task` の開始の側の列（`start`・`actualStart`・`resume`）の日時の字を、`startSideOf` の側で読んだ日。",
+       "GRS は `Task` の `start`・`actualStart`・`plannedResume` の日時を `startSideOf` が示す側で読む。",
        "マイルストーンでは終了の側の日になり、`00:00:00` は前の日の終わりである（`FR-054` の 表 T-350 の `WT-5`、表 T-606 の `IMPS-766`）。",
        "開始の側の列を日にする読み手（掴み・実績の置き方・案内線・ダミーの絵・注釈の置き場・プロパティパネルの欄）が、マイルストーンの読み分けを写さないために公開した。",
        "呼び方: `Task`（マイルストーンかを見る）、日時の字（無いこともある）の順に渡し、字が読めなければ無い"
@@ -1211,7 +1213,7 @@
      "note": {
       "ja": [
        "`Task` の日時の列を読む側。",
-       "`start` ・ `actualStart` ・ `resume` は開始の側（マイルストーンは終了の側）、ほかは終了の側（`FR-054` の 表 T-350 の `WT-1` 〜 `WT-5`）"
+       "GRS は表 T-350 の `WT-1`〜`WT-5` に従い、`start`・`actualStart`・`plannedResume` を開始の側、マイルストーンの開始と実績開始を含む残りの日時を終了の側で読む。"
       ]
      }
     },
@@ -1248,8 +1250,8 @@
      "note": {
       "ja": [
        "実績の始まりと終わりの瞬間の対。",
-       "`actualStart` と、完了なら `actualFinish`、それ以外は `stop` を、`instantOnSide` で読む。",
-       "未着手か、どちらかが読めなければ無い（`FR-011`）"
+       "GRS は `instantOnSide` で `actualStart` と、完了時の `actualFinish` か進行中と中断中の `actualStop` を読む。",
+       "GRS は未着手のときと日時を読めないときに対を返さない（`FR-011`）。"
       ]
      }
     },
@@ -1285,8 +1287,8 @@
      "name": "lastDayForLength",
      "note": {
       "ja": [
-       "`actualStart` と長さから実績の最後の日を置く。",
-       "`FR-011` の、`stop` を持たないインポートと以前の版の読み"
+       "GRS は `actualStart` と実績の期間から実績最終日を求める。",
+       "GRS は MSPDI の `Stop` を欠くタスクの補完に表 T-762 を使う（`FR-011`）。"
       ]
      }
     },
@@ -2933,8 +2935,8 @@
      "name": "assigneeAnchorOf",
      "note": {
       "ja": [
-       "担当と進捗のラベルの右端を合わせる位置。",
-       "表 T-273 の担当と進捗の段"
+       "GRS は担当ラベルと予実期間比ラベルの右端を合わせる。",
+       "表 T-273 の担当ラベルと予実期間比ラベルの段"
       ]
      },
      "after": {
@@ -3680,7 +3682,7 @@
      "note": {
       "ja": [
        "型。",
-       "**全数と、命令ごとに運ぶ値は 表 T-108 が持ち、本型はその原稿から生成する**（`_assets/tbl-document-commands.md`）"
+       "`ApplyDocumentChange` は表 T-108 の原稿から作る型を公開し、`Agent API` は画面専用の `CM-15` を除く公開用の命令だけを受け付ける。"
       ]
      }
     },
@@ -3932,7 +3934,7 @@
       "ja": [
        "型。",
        "受け入れた編集が人に告げるべきこと。",
-       "`FR-012` が数え直した `Task` の uid を運ぶ"
+       "`EditReport` はプロジェクトカレンダーの編集で予実期間比が変わったタスクの uid を運ぶ（`IMPS-465`、`RS-52`）。"
       ]
      }
     },
@@ -3963,11 +3965,20 @@
      }
     },
     {
-     "name": "recountedPercentComplete",
+     "name": "actualToPlannedDurationPercent",
      "note": {
       "ja": [
-       "文書の全 `Task` の完了率を日付から数え直し、値が変わった `Task` の uid を答える（`FR-012`）。",
-       "`GRS JSON` を読む `DocumentCodec` が呼ぶ —— 式を 1 か所に閉じ込める（`EZ-5`）"
+       "GRS はタスクの日付とプロジェクトカレンダーから予実期間比（%）を求める（`FR-012`）。",
+       "画面と `Agent API` は同じ計算結果を使う（`IMPS-462`・`IMPS-486`）。"
+      ]
+     }
+    },
+    {
+     "name": "actualToPlannedDurationPercentCounterOf",
+     "note": {
+      "ja": [
+       "GRS は、1 つの文書について予実期間比（%）を数える数え手を 1 つ作り、暦の索引を全タスクで共有する（`FR-012`）。",
+       "`AgentApiEndpoint` の検索と `ScreenRenderer` が読む（`IMPS-462`・`IMPS-486`）"
       ]
      }
     },
@@ -3990,13 +4001,13 @@
      }
     },
     {
-     "name": "cycleTaskProgressStatus",
+     "name": "switchTaskToNextProgressStatus",
      "note": {
       "ja": [
-       "表 T-108 の `CM-15` の効果を求める。",
-       "押す前の `Task` と、`ScreenState` が覚えている実績を受け取り、置き直した予実と、覚え直す実績を返す。",
-       "巡りの輪と置く値は `01-04-requirements.md` の `FR-107` の 表 T-270 の結びと 表 T-021a が持つ。",
-       "⭐ 公開したのは、覚えた実績が `ScreenState` に在り、命令の側だけでは巡りを閉じられないからである"
+       "画面は進捗ステータスマークの押下で `CM-15` を実行する（`FR-107`、表 T-270）。",
+       "`EditDocument` は押下前の `Task` と、復元時に `ScreenState` が渡す `actualToRestore` を使う。",
+       "`EditDocument` は表 T-021a に従って次の状態と日付を求め、画面に変更内容と記憶する実績を返す。",
+       "`Agent API` は状態の指定に `CM-13` を使う。"
       ]
      }
     },
@@ -4247,9 +4258,9 @@
      "note": {
       "ja": [
        "型。",
-       "表 T-108 の命令。",
-       "持ち主は本コンポーネントで、原稿から生成する。",
-       "`ApplyDocumentChange`（`PI-8`）が出し直す"
+       "`EditDocument` は表 T-108 の命令を扱う。",
+       "生成器は表 T-108 の原稿から型を作る。",
+       "`ApplyDocumentChange`（`PI-8`）は型を再公開する。"
       ]
      },
      "after": {
@@ -4363,6 +4374,24 @@
      "after": {
       "ja": [
        "⭐ `ApplyDocumentChange` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "hasMspdiBaseline",
+     "note": {
+      "ja": [
+       "GRS は、MSPDI から読んだ文書が前回予定を持つかを答える（表 T-762 の `MR-16`）。",
+       "`SingleHtmlShell` が、前回予定の問い（`QN-22`）を出すかを決めるために読む（表 T-024a の `OP-4`）"
+      ]
+     }
+    },
+    {
+     "name": "withoutBaseline",
+     "note": {
+      "ja": [
+       "GRS は、読んだ文書から前回予定を外した文書を返す。",
+       "`SingleHtmlShell` が、`QN-22` に No と答えたときに読む（表 T-024a の `OP-4`）"
       ]
      }
     }
@@ -5429,8 +5458,8 @@
      "note": {
       "ja": [
        "`pure`。",
-       "命令 1 つが 表 T-108 の形（種類・要る値・持てない値・値の型）に合うかを答える。",
-       "`applyCommands` が外れたバッチを表 T-035 の `AG-9a` の `malformedRequest` で断るのに使う（`FR-028`）"
+       "GRS は命令の種類、引数の過不足、値の型を表 T-108 の公開範囲に照らして調べる。",
+       "`applyCommands` は画面専用の命令や引数を含むバッチを `malformedRequest` で断る（`FR-028`、`AG-9a`）。"
       ]
      }
     },
@@ -6524,10 +6553,10 @@
      "note": {
       "ja": [
        "型。",
-       "中断から未着手へ戻したときに外した実績（`01-04-requirements.md` の `FR-107` の 表 T-270 の「押下の巡り」）。",
-       "実績の開始・実績の最後の日・停止日と、インポートした原値の実績期間を運ぶ。",
-       "⛔ **文書には持たない** —— 文書を開いているあいだだけの値であり、閉じれば消える。",
-       "覚えるのは画面の値の根（表 T-280）である"
+       "`ScreenState` は未着手に戻す直前の実績をタスクごとに記憶する（`FR-107`、`IMPS-1667`）。",
+       "`RememberedActual` は `PV-4` で `actualStart` と `actualStop`、`PV-5` で `actualStart` と `actualFinish` を持つ。",
+       "画面は復元時に実績を `actualToRestore` として `CM-15` に渡す。",
+       "`ScreenState` は文書を閉じると記憶した実績を破棄する（表 T-280）。"
       ]
      }
     },
@@ -8541,6 +8570,16 @@
      }
     },
     {
+     "name": "FileFlowDocumentFormat",
+     "note": {
+      "ja": [
+       "型。",
+       "読んだ内容の扱い方を選ぶ面（`U-56`）が扱う形式の行 ID（表 T-024 の `IO-1`・`IO-2`・`IO-7`）。",
+       "`SingleHtmlShell` が読む"
+      ]
+     }
+    },
+    {
      "name": "CreatedSubject",
      "note": {
       "ja": [
@@ -9019,7 +9058,7 @@
      "name": "isFlowSurface",
      "note": {
       "ja": [
-       "面の名がファイルの流れの面（`U-56`・`U-61`・`U-62`）か",
+       "面の名がファイルの流れの面（`U-56`・`U-61`・`U-62`・`U-72`・`U-73`）か",
        "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
       ]
      }
@@ -9133,10 +9172,10 @@
      }
     },
     {
-     "name": "RECOUNTED_PERCENT_COMPLETE_REASON",
+     "name": "ACTUAL_TO_PLANNED_DURATION_CHANGED_REASON",
      "note": {
       "ja": [
-       "格納済みの完了率を数え直した知らせ（`RS-52`）",
+       "GRS はプロジェクトカレンダーの編集で予実期間比が変わったタスクの件数を知らせる（`RS-52`）。",
        "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
       ]
      }
@@ -10098,10 +10137,11 @@
    "component": "WriteBackToWbsMaster",
    "members": [
     {
-     "name": "holdsWorkValues",
-     "note": {
+     "text": {
       "ja": [
-       "作業量の値を持つ文書か（表 T-033 の `EX-3`）"
+       "**他のコンポーネントから呼ばれるメンバを持たない**。",
+       "MSPDI へ書く値は、`DocumentCodec` が表 T-764 に従って決める（表 T-075 の `UF-273`・`UF-322`）。",
+       "CR-949 が、実績工数を省いた文書を見分ける規則を退けたので、公開する名が無くなった"
       ]
      }
     }

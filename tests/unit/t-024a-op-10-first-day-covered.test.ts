@@ -78,7 +78,6 @@ const STORED_ZOOM_Y = 2
 function task(over: Partial<Task> & { readonly uid: number }, taskGroupId: string): Task {
   return {
     milestone: false,
-    percentComplete: 0,
     siblingIndex: over.uid,
     ...over,
     grs: { style: blankTaskStyle(over.milestone === true), taskGroupId },
@@ -114,8 +113,7 @@ function documentOf(edit: (draft: any) => void = () => {}): Document {
           finish: stored('2026-04-30'),
           actualStart: stored(EARLIEST_ACTUAL_START),
           // Why: the last day of 5 working days counted from 2026-04-03 (FR-011).
-          stop: stored('2026-04-09'),
-          percentComplete: 20,
+          actualStop: stored('2026-04-09'),
         }, TASK_GROUP_TWO),
       ],
       taskGroups: [group(TASK_GROUP_ONE, 0, 'One'), group(TASK_GROUP_TWO, 1, 'Two')],
@@ -273,7 +271,7 @@ describe('OP-10 -- which days 「その文書が覆う最初の日」 counts', (
     const noActuals = documentOf((draft) => {
       for (const one of draft.scheduleData.tasks) {
         delete one.actualStart
-        delete one.stop
+        delete one.actualStop
         one.percentComplete = 0
       }
     })

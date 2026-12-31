@@ -30,33 +30,29 @@ import {
   type XmlNode,
 } from '../unit/cr-429-mspdi-schema'
 
-const EX_11_PINNED =
-  '`GRS` は、`GRS` が作ったタスクと日付を編集したタスクの `ConstraintType` に、`2`（この日に開始、`mspdi_pj12.xsd:1996`）を書くこと —— 日付は人が決める（表 T-002 の `SO-10`）。`GRS` は、`GRS` が作ったタスクと日付を編集したタスクの `ConstraintDate` に、エクスポートした `Start` と同じ値（開始の側の時刻を含む、表 T-350）を書くこと'
+// Spec: EX-11
+const EX_11_TARGETS =
+  '`GRS` は、`ScheduleData.sourceFormat` が `grs` の文書の全タスク、追加したタスク（貼り付けを含む）、日付を編集したタスク、表 T-764 の `Start` か `Finish` がインポート元の日時と異なるタスクに開始の制約を書くこと。'
 
-const EX_11_NOT_UNEDITED = '`GRS` は、編集していないタスクに `ConstraintType` と `ConstraintDate` を書かないこと（`EX-2`）。'
+const EX_11_JUDGED_BY_DIFFERENCE =
+  '`GRS` は、日付を編集したタスクを、出力する `Start` か `Finish` がインポート元の日時と異なることで判じること'
 
-const EX_11_GRS_EVERY_TASK = '`grs` の文書では全タスクに書く。'
+const EX_11_PINNED = '`GRS` は、開始の制約として `ConstraintType` に `2`、`ConstraintDate` に出力する `Start` と同じ日時を書くこと。'
 
-const EX_11_MSPDI_ON_EDIT =
-  'MSPDI から読んだ文書をエクスポートするとき、`GRS` は、`ConstraintType` ／ `ConstraintDate` を書き足さないこと。MSPDI から読んだ文書で日付を編集したとき、またはタスクを足したとき、`GRS` は、編集したタスクまたは足したタスクの持ち回りの `ConstraintType` ／ `ConstraintDate` ／ `Duration` を置き換えること'
+const EX_11_OTHERS_KEPT = '`GRS` は、対象外のタスクの制約の有無と値を保つこと。'
 
-const EX_12_DURATION = '`GRS` は、日付を編集したタスクの `Duration` を `DV-8` のとおり作り直すこと。'
+// Spec: EX-12
+const EX_12_DURATION = '`GRS` は、`Duration` に `EX-32` と `EX-33` の稼働時間の和を書くこと。'
 
 const EX_12_MANUAL =
-  '日付を編集したタスクが `ManualStart` / `ManualFinish` / `ManualDuration` を持つとき、`GRS` は、持っている列を、新しい日付から、インポートしたときと同じ綴り（`EX-4`）で作り直すこと —— `ManualStart` ／ `ManualFinish` は、エクスポートした `Start` ／ `Finish` と同じ日時を表す。'
+  '`EX-11` の対象のタスクが `ManualStart`・`ManualFinish`・`ManualDuration` のうち 1 つ以上を持つとき、`GRS` は、元からある各要素に、出力する `Start`・`Finish`・`Duration` に対応する値を元の書式で書くこと。'
 
-const EX_12_NO_SLACK = '`GRS` は、日付を編集したタスクに余裕日数（`FreeSlack` / `TotalSlack` / `StartSlack` / `FinishSlack`）を書かないこと'
-
-const EX_12_GRS_TASKS = '`GRS` は、`GRS` が作ったタスクにも `Duration` を `DV-8` のとおり書くこと'
-
-const EX_12_PASTED =
-  '`GRS` は、貼り付けで足したコピーを、日付を編集したタスクと同じに扱うこと —— 部分木の外へ出ていた依存はコピーに含まれない（`FR-033`）ので、元の余裕日数はコピーについての事実ではない。'
+const EX_12_NO_SLACK = '`GRS` は、`EX-11` の対象のタスクから `FreeSlack`・`TotalSlack`・`StartSlack`・`FinishSlack` を省くこと。'
 
 const SO_10_PEOPLE_DECIDE = '日付は人が決める'
 
-// Why: CR-649 (JDG-1222) rewrote DV-8 to count both end days; the clause still makes Duration from the dates.
-// Why: CR-710 rewrote this clause (FR-054 reads instants and counts working time in minutes).
-const DV_8_FROM_DATES = '`start` から `finish` までの、プロジェクトカレンダーの稼働時間の合計（分、`01-04-requirements.md` の `FR-054`）'
+// Why: CR-949 made DV-8 the sum EX-12 writes, so Duration still comes from the dates through EX-32 and EX-33.
+const DV_8_FROM_DATES = 'GRS は `EX-12` に従って `ActualDuration` と `RemainingDuration` の和を書く'
 
 const START_ON = '2'
 
@@ -114,6 +110,13 @@ function normalizedTask(text: string, uid: number): unknown {
   return normalizedMspdi(wrapped)
 }
 
+// Spec: IMPS-878, T-764
+// Why: an export rebuilds the T-764 elements of every task (EX-12, EX-32, EX-48), so a task nobody touched is compared
+// with the same file written without the edit.
+function uneditedOutput(input: string): string {
+  return writtenText(accepted(input).document)
+}
+
 function serialized(node: XmlNode): string {
   if (node.children.length === 0) return `<${node.name}>${node.text.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</${node.name}>`
   return `<${node.name}>${node.children.map(serialized).join('')}</${node.name}>`
@@ -124,15 +127,13 @@ describe('the rows these cases answer to', () => {
   it('EX-11, EX-12, SO-10, DV-8: the clauses are still where the cases found them', () => {
     const ex11 = rowText('T-033', 'EX-11')
     const ex12 = rowText('T-033', 'EX-12')
+    expect(ex11).toContain(EX_11_TARGETS)
+    expect(ex11).toContain(EX_11_JUDGED_BY_DIFFERENCE)
     expect(ex11).toContain(EX_11_PINNED)
-    expect(ex11).toContain(EX_11_NOT_UNEDITED)
-    expect(ex11).toContain(EX_11_GRS_EVERY_TASK)
-    expect(ex11).toContain(EX_11_MSPDI_ON_EDIT)
+    expect(ex11).toContain(EX_11_OTHERS_KEPT)
     expect(ex12).toContain(EX_12_DURATION)
     expect(ex12).toContain(EX_12_MANUAL)
     expect(ex12).toContain(EX_12_NO_SLACK)
-    expect(ex12).toContain(EX_12_GRS_TASKS)
-    expect(ex12).toContain(EX_12_PASTED)
     expect(rowText('T-002', 'SO-10')).toContain(SO_10_PEOPLE_DECIDE)
     expect(rowText('T-059', 'DV-8')).toContain(DV_8_FROM_DATES)
   })
@@ -196,10 +197,11 @@ describe('EX-11 and EX-12 -- a document read from MSPDI, one task given new date
     expect(slacksOf(writtenTaskOf(move(readPj12()), 2))).toEqual([])
   })
 
-  it('EX-2, EX-11: the tasks nobody moved go out exactly as they came in', () => {
+  it('EX-2, EX-11: the tasks nobody moved go out exactly as an unedited export writes them', () => {
     const input = mspdiText(pj12Fixture())
+    const unedited = uneditedOutput(input)
     const output = writtenText(move(accepted(input).document))
-    for (const uid of [1, 3, 4]) expect(normalizedTask(output, uid), `task ${uid}`).toEqual(normalizedTask(input, uid))
+    for (const uid of [1, 3, 4]) expect(normalizedTask(output, uid), `task ${uid}`).toEqual(normalizedTask(unedited, uid))
   })
 
   it('EX-11: an unmoved task that came without a constraint is given none', () => {
@@ -238,8 +240,9 @@ describe('EX-11 and EX-12 -- a document read from MSPDI, one task drawn into it'
 
   it('EX-2: drawing a task changes nothing on the tasks that came in', () => {
     const input = mspdiText(pj12Fixture())
+    const unedited = uneditedOutput(input)
     const output = writtenText(created(accepted(input).document, 13, 17).document)
-    for (const uid of [1, 2, 3, 4]) expect(normalizedTask(output, uid), `task ${uid}`).toEqual(normalizedTask(input, uid))
+    for (const uid of [1, 2, 3, 4]) expect(normalizedTask(output, uid), `task ${uid}`).toEqual(normalizedTask(unedited, uid))
   })
 
   it('EX-12, DV-8: one more working day between start and finish is one more working day of Duration', () => {
@@ -268,6 +271,7 @@ function copyUidOf(before: Document, after: Document): number {
 describe('EX-11 and EX-12 -- a document read from MSPDI, one task pasted into it (FR-033)', () => {
   it('EX-11, EX-12, FR-033: the copy is a task GRS added -- pinned to its Start, with a Duration from its dates', () => {
     const input = mspdiText(withTaskLeaves(pj12Fixture(), 3, [leaf('Duration', hours(1))]))
+    const unedited = uneditedOutput(input)
     const document = accepted(input).document
     const pasted = edited(document, { type: 'pasteTasks', sourceTaskUids: [3] })
     const task = writtenTaskOf(pasted, copyUidOf(document, pasted))
@@ -276,7 +280,7 @@ describe('EX-11 and EX-12 -- a document read from MSPDI, one task pasted into it
     expect(textAt(task, 'ConstraintDate')).toBe(textAt(task, 'Start'))
     expect(textAt(task, 'Duration')).toBe(textAt(writtenTaskOf(drawn.document, drawn.uid), 'Duration'))
     expect(textAt(task, 'Duration')).not.toBe(hours(1))
-    expect(normalizedTask(writtenText(pasted), 3)).toEqual(normalizedTask(input, 3))
+    expect(normalizedTask(writtenText(pasted), 3)).toEqual(normalizedTask(unedited, 3))
   })
 
   it('EX-12, FR-033: the copy goes out with no slack, and its manual fields follow its own dates', () => {
@@ -287,6 +291,7 @@ describe('EX-11 and EX-12 -- a document read from MSPDI, one task pasted into it
       leaf('StartSlack', 0),
       leaf('FinishSlack', 0),
     ]))
+    const unedited = uneditedOutput(input)
     const document = accepted(input).document
     const pasted = edited(document, { type: 'pasteTasks', sourceTaskUids: [3] })
     const task = writtenTaskOf(pasted, copyUidOf(document, pasted))
@@ -294,7 +299,7 @@ describe('EX-11 and EX-12 -- a document read from MSPDI, one task pasted into it
     expect(textAt(task, 'ManualStart')).toBe(textAt(task, 'Start'))
     expect(textAt(task, 'ManualFinish')).toBe(textAt(task, 'Finish'))
     expect(textAt(task, 'ManualDuration')).toBe(textAt(task, 'Duration'))
-    expect(normalizedTask(writtenText(pasted), 3)).toEqual(normalizedTask(input, 3))
+    expect(normalizedTask(writtenText(pasted), 3)).toEqual(normalizedTask(unedited, 3))
   })
 })
 

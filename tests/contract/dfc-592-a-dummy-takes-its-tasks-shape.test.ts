@@ -97,7 +97,6 @@ const oneWorkingDayActual = (taskShape: TaskShape): string =>
         finish: day(14),
         actualStart: day(6),
         actualFinish: day(6),
-        percentComplete: 100,
       }, taskShape),
     ),
   )

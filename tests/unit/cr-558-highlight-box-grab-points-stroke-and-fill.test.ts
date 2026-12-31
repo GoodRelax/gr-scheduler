@@ -212,7 +212,6 @@ const TASK = {
   start: day(2),
   finish: day(12),
   milestone: false,
-  percentComplete: 0,
   grs: { style: blankTaskStyle(false), taskGroupId: ROW.B },
 }
 

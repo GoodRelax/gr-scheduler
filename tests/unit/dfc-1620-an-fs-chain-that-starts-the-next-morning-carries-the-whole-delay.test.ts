@@ -54,7 +54,7 @@ function chain(sourceFormat: 'grs' | 'pj12' | 'pj15', finishOfA: number): Docume
   raw['scheduleData'].highestIssuedUid = 1000
   raw['scheduleData'].sourceFormat = SOURCE_FORMAT[sourceFormat]
   raw['scheduleData'].tasks = [
-    taskOf(A, { name: 'A', start: S(6), finish: F(8), actualStart: S(6), actualFinish: F(finishOfA), percentComplete: 100, grs: { taskGroupId: R1 } }),
+    taskOf(A, { name: 'A', start: S(6), finish: F(8), actualStart: S(6), actualFinish: F(finishOfA), grs: { taskGroupId: R1 } }),
     taskOf(B, { name: 'B', start: S(9), finish: F(10), predecessorLinks: [after(A)], grs: { taskGroupId: R2 } }),
     taskOf(C, { name: 'C', start: S(13), finish: F(14), predecessorLinks: [after(B)], grs: { taskGroupId: R3 } }),
   ]

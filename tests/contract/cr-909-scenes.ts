@@ -94,12 +94,12 @@ const SHAPES = ['rectangle', 'chevron', 'arrow', 'dumbbell', 'milestone'] as con
 const extraOf = (kind: string, shape: SceneTask['shape'], start: number, length: number): Record<string, unknown> => {
   const point = shape === 'milestone'
   if (kind === 'early') {
-    return { actualStart: `${dayText(start - 2)}T00:00:00`, stop: `${dayText(point ? start - 2 : start + Math.max(0, length - 3))}T17:00:00`, resumeValid: true }
+    return { actualStart: `${dayText(start - 2)}T00:00:00`, actualStop: `${dayText(point ? start - 2 : start + Math.max(0, length - 3))}T17:00:00` }
   }
   if (kind === 'late') {
-    return { actualStart: `${dayText(start + 2)}T00:00:00`, stop: `${dayText(point ? start + 2 : start + length + 3)}T17:00:00`, resumeValid: true }
+    return { actualStart: `${dayText(start + 2)}T00:00:00`, actualStop: `${dayText(point ? start + 2 : start + length + 3)}T17:00:00` }
   }
-  if (kind === 'partial') return { actualStart: `${dayText(start)}T00:00:00`, stop: `${dayText(start + Math.floor(length / 3))}T17:00:00` }
+  if (kind === 'partial') return { actualStart: `${dayText(start)}T00:00:00`, actualStop: `${dayText(start + Math.floor(length / 3))}T17:00:00` }
   if (kind === 'deadline') return { deadline: `${dayText(start + length + 2)}T17:00:00` }
   return {}
 }
@@ -120,7 +120,9 @@ export const SWEEP_SCENES: readonly SweepScene[] = (() => {
       const start = Math.floor(random() * 40)
       const length = shape === 'milestone' ? 0 : Math.floor(random() * 12)
       const kind = pick(['none', 'none', 'early', 'late', 'partial', 'deadline'])
-      const extra = { percentComplete: Math.floor(random() * 100), ...extraOf(kind, shape, start, length) }
+      // Why: the percent draw stays (CR-949 dropped the column), so every later draw of the seed is the same as before.
+      random()
+      const extra = { ...extraOf(kind, shape, start, length) }
       return { uid: at + 1, name: pick(names), start: dayText(start), finish: dayText(start + length), shape, extra }
     })
     const toggles = {
@@ -128,7 +130,7 @@ export const SWEEP_SCENES: readonly SweepScene[] = (() => {
       [`${SHOWN}isActualBarVisible`]: random() < 0.5,
       [`${SHOWN}isProgressStatusMarkVisible`]: random() < 0.5,
       [`${SHOWN}isAssigneeLabelVisible`]: random() < 0.3,
-      [`${SHOWN}isPercentCompleteLabelVisible`]: random() < 0.3,
+      [`${SHOWN}isActualToPlannedDurationLabelVisible`]: random() < 0.3,
       [`${SHOWN}isPlanDatesVisible`]: random() < 0.3,
     }
     return { number, schedule: scheduleOf(tasks), toggles }

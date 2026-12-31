@@ -4813,11 +4813,14 @@ def beta_of(alpha, settings):
            'the alpha-to-beta converter changed values of the document:\n    %s'
            % '\n    '.join(told.get('notes') or []))
     beta = told['beta']
-    shape = json.load(io.open(SCHEMA, encoding='utf-8'))['properties']['documentSettings']
-    beta['documentSettings'] = ordered_like(settings, shape)
+    schema = json.load(io.open(SCHEMA, encoding='utf-8'))
+    beta['documentSettings'] = ordered_like(settings, schema['properties']['documentSettings'])
     tasks = beta.get('scheduleData', {}).get('tasks')
     if tasks:
-        beta['scheduleData']['tasks'] = tasks_depth_first(tasks)
+        # CR-955: the converter writes the progress keys side by side (JCR-36), GRS in the schema's order.
+        rank = dict((key, at) for at, key in enumerate(schema['$defs']['Task']['properties']))
+        beta['scheduleData']['tasks'] = tasks_depth_first(
+            [dict(sorted(task.items(), key=lambda held: rank[held[0]])) for task in tasks])
     return beta
 
 

@@ -24,8 +24,9 @@ const EDIT_PERMISSION_FOLLOWS_THE_CHOSEN_TASK_GROUP =
 const MANY_TASKS_ALL_COPIED =
   '選択に `Task` が 2 つ以上ある間、コピーし貼り付けたとき、`GRS` は、選ばれた `Task` をすべて複製すること。'
 // Why: CR-714 (JDG-1736) replaced "the copy keeps its source's parent" with a parent inferred from the landing task group.
+// Spec: DU-1
 const PARENT_FROM_THE_TASK_GROUP =
-  'コピー元の親をコピーしないとき（コピー元が親を持たないときを含む）、`GRS` は、コピーの親タスクを、コピーを載せたタスクグループから推定すること —— コピーを載せたタスクグループからタスクグループの木を根の側へたどり、最初に出会う導出元を持つタスクグループの `Task` を親とし、無ければ根（親なし）とする（表 T-015a の `HM-12` と同じたどり）。'
+  'コピー元に親がないか作成者が親を複製しないとき、`GRS` はコピーの所属先から根へたどって最初に導出元を持つタスクグループの導出元をコピーの親にすること（表 T-015a の `HM-12`）。もし所属先の導出元がコピーかコピー元である場合、`GRS` は所属先の親のタスクグループからたどること。もし導出元がコピーの配下のタスクである場合、`GRS` は該当するタスクグループを飛ばすこと。もし親の候補がない場合、`GRS` はコピーを根に置くこと。'
 const NO_SAME_UID = '`GRS` は、複製した `Task` に、複製元と同じ `UID` を使わないこと。'
 const REASON_IS_A_T233_ROW = '`GRS` は、通知が運ぶ理由を 表 T-233 の行とすること。'
 

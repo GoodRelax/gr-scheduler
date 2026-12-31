@@ -75,7 +75,6 @@ function twoTaskGroupDocument(edit: (draft: any) => void = () => {}): Document {
     start,
     finish,
     milestone: false,
-    percentComplete: 0,
     grs: { style: blankTaskStyle(false), taskGroupId },
   })
   const row = (id: string, parentId: string | null, label: string) => ({
@@ -275,7 +274,7 @@ describe('the document these cases drive', () => {
     for (const task of (twoTaskGroupDocument() as any).scheduleData.tasks) {
       expect(progressStatus(task)).toBe('notStarted')
       expect(task.actualStart).toBeUndefined()
-      expect(task.stop).toBeUndefined()
+      expect(task.actualStop).toBeUndefined()
       expect(task.actualFinish).toBeUndefined()
     }
   })
@@ -357,7 +356,7 @@ describe('OP-10 of table T-024a -- a place the person has not chosen yet', () =>
     // what leaves the screen is the actual, so the fit must count the part of it sticking out (OC-5).
     const late = twoTaskGroupDocument((draft) => {
       draft.scheduleData.tasks[0].actualStart = LATE_ACTUAL_START
-      draft.scheduleData.tasks[0].stop = LATE_ACTUAL_LAST_DAY
+      draft.scheduleData.tasks[0].actualStop = LATE_ACTUAL_LAST_DAY
     })
     expect(validateDocument(late).valid).toBe(true)
 

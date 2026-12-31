@@ -39,26 +39,42 @@ const REQUIREMENTS = unbroken(readRepoFile(
   'utf8',
 ))
 
+// Spec: FR-341
 const FR_023_DROP_AND_TAKE_IN =
-  'その行を落として残りをインポートすること。\n\n**表 T-647 — 使えない日付を持つ行を落としてインポートすることの実装仕様**\n\n| 行 ID | 何についてか | 実装仕様 | traces |\n| --- | --- | --- | --- |\n| IMPS-934 | 文書が使えない日付 | `GRS` は、日付の列が「文書が使えない日付」を持つ入力を、黙ってインポートしないこと。「文書が使えない日付」とは、日として読めない値（空文字を含む）と、表 T-214 の範囲の外にある値をいう。`GRS` は、空文字を特例にしないこと。 | FR-341 |\n| IMPS-935 | 人に選ばせること | `GRS` は、使えない日付を持つ入力の扱いを人に選ばせないこと。'
+  'もし `IMPS-764` の規則を適用した後も入力の行が `IMPS-934` に該当する日付を持つ場合、`GRS` は、表 T-647 に従って行を除くこと。'
 
+// Spec: IMPS-936
 const FR_023_CD1_AND_TELL_NAMES =
-  '`GRS` は、落としたものを 表 T-050 の `CD-1` に従わせること。 | FR-341 |\n| IMPS-937 | 落とした `Task` を告げること | インポートしたあとで、`GRS` は、落とした `Task` の名前を並べて告げること'
+  'MSPDI のタスク以外の入力に表 T-050 の `CD-1` が当たるとき、`GRS` は、`CD-1` に従って関連する行を除くこと。'
 
+// Spec: IMPS-937
 const FR_023_NOT_COUNT_NOT_TRANSLATED =
-  'NT-8` が持つ。`GRS` は、落とした `Task` の件数だけを告げて済ませないこと。`GRS` は、告げる名前を訳さないこと。'
+  '`GRS` がインポートを文書に反映したとき、`GRS` は、日付を理由に除いたタスクの名前を表 T-103 の `U-62` に `RS-50` で並べること。'
 
 describe('FR-023 -- the manuscript this file is driven by', () => {
+  // Spec: FR-341, IMPS-934, IMPS-935, IMPS-2033
   it('still drops the row and takes the rest in, without asking', () => {
     expect(REQUIREMENTS).toContain(FR_023_DROP_AND_TAKE_IN)
+    expect(REQUIREMENTS).toContain('`FR-341` が行を落として残りを取り込むのと同じ筋で、落とすのはそのタスクのリンクの 2 列だけである。')
+    expect(REQUIREMENTS).toContain('`GRS` は、日付として読めない値（空文字を含む）と表 T-214 の範囲外の値を、文書が使えない日付として扱うこと。')
+    expect(REQUIREMENTS).toContain('`GRS` は、`GRS JSON` の状態の矛盾（`IMPS-388`）、予定日の欠落（`IMPS-478`）、予定日の逆転（`IMPS-483`）に、行の除外より文書全体の拒否を優先すること。')
+    expect(REQUIREMENTS).toContain('`GRS` は、使えない日付を持つ行の除外について作成者に選択を求めないこと。')
   })
 
+  // Spec: IMPS-936, IMPS-937
   it('still sends the drop through CD-1’s cascade, and still tells the names afterwards', () => {
     expect(REQUIREMENTS).toContain(FR_023_CD1_AND_TELL_NAMES)
+    expect(REQUIREMENTS).toContain('MSPDI のタスクを除くとき、`GRS` は、除いたタスクを指す割り当てを除くこと。')
+    expect(REQUIREMENTS).toContain('MSPDI のタスクを除いたとき、`GRS` は、除外後の親と先行タスクの参照を表 T-762 の `MR-15` に従って検証すること。')
+    expect(REQUIREMENTS).toContain(FR_023_NOT_COUNT_NOT_TRANSLATED)
   })
 
+  // Spec: IMPS-937
   it('still forbids a bare count, and still forbids translating the names', () => {
     expect(REQUIREMENTS).toContain(FR_023_NOT_COUNT_NOT_TRANSLATED)
+    expect(REQUIREMENTS).toContain('MSPDI のインポートを文書に反映したとき、`GRS` は、表 T-762 の `MR-18` に従って、除いたタスクと除いた先行の指定を区別して同じ一覧に示すこと。')
+    expect(REQUIREMENTS).toContain('`GRS` は、タスク名を元の言語で示すこと。')
+    expect(REQUIREMENTS).toContain('`GRS` は、一覧を閉じる入口の語に `NT-8` の語を使うこと。')
   })
 })
 
@@ -126,7 +142,6 @@ function task(part: Partial<Task> & { readonly uid: number; readonly name: strin
     start: '2026-04-01T00:00:00',
     finish: '2026-04-10T00:00:00',
     milestone: false,
-    percentComplete: 0,
     grs: { style: blankTaskStyle(false) },
     ...part,
   } as unknown as Task

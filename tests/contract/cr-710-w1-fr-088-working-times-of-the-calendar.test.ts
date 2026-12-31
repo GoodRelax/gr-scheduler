@@ -41,6 +41,7 @@ import {
   type CalendarParts,
   type WorkingByDayType,
 } from './cr-710-w1-stage'
+import { percentOfUid } from '../fixtures/actual-to-planned-duration-percent'
 
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 const DESIGN = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '05-07-design.md'), 'utf8'))
@@ -303,35 +304,34 @@ describe('CM-39: the one set is written to the weekdays FR-088 names and to no o
 // Spec: FR-012, FR-088
 describe('FR-012: a calendar edit counts the stored completion again from the instants', () => {
   const task = (uid: number, part: Record<string, unknown>) =>
-    taskRow(uid, { start: jan(JAN_WEDNESDAY, '08:00'), finish: jan(JAN_NEXT_FRIDAY, '17:00'), percentComplete: 0, ...part })
+    taskRow(uid, { start: jan(JAN_WEDNESDAY, '08:00'), finish: jan(JAN_NEXT_FRIDAY, '17:00'), ...part })
 
   it('counts a Thursday holiday out of the plan and not out of an actual that ends on it', () => {
-    const progressed = task(1, { actualStart: jan(JAN_WEDNESDAY, '08:00'), stop: jan(JAN_THURSDAY, '17:00'), percentComplete: 67 })
+    const progressed = task(1, { actualStart: jan(JAN_WEDNESDAY, '08:00'), actualStop: jan(JAN_THURSDAY, '17:00') })
     const before = documentOver({ working: MONDAY_TO_FRIDAY_WITH_SPANS }, {}, [progressed])
     const result = applied(before, { exceptions: [exceptionOf(1, JAN_THURSDAY, JAN_THURSDAY, false)] })
-    const found = (result.document.scheduleData.tasks ?? []).find((one) => one.uid === 1)
-    expect(found?.percentComplete).toBe(100)
+    expect(percentOfUid(result.document, 1)).toBe(100)
     expect(result.report.recountedTaskUids).toContain(1)
   })
 
   it('stores a share over 100 when the actual ran longer than the plan, and rounds the share to an integer', () => {
-    const longer = task(1, { finish: jan(JAN_WEDNESDAY, '17:00'), actualStart: jan(JAN_WEDNESDAY, '08:00'), stop: jan(JAN_THURSDAY, '17:00'), percentComplete: 10 })
-    const third = task(2, { finish: jan(JAN_WEDNESDAY, '15:00'), actualStart: jan(JAN_WEDNESDAY, '08:00'), stop: jan(JAN_WEDNESDAY, '10:00'), percentComplete: 10 })
+    const longer = task(1, { finish: jan(JAN_WEDNESDAY, '17:00'), actualStart: jan(JAN_WEDNESDAY, '08:00'), actualStop: jan(JAN_THURSDAY, '17:00') })
+    const third = task(2, { finish: jan(JAN_WEDNESDAY, '15:00'), actualStart: jan(JAN_WEDNESDAY, '08:00'), actualStop: jan(JAN_WEDNESDAY, '10:00') })
     const before = documentOver({ working: MONDAY_TO_FRIDAY_WITH_SPANS }, {}, [longer, third])
     const after = applied(before, { exceptions: [exceptionOf(1, A_FAR_FRIDAY, A_FAR_FRIDAY, false)] }).document
-    expect((after.scheduleData.tasks ?? []).find((one) => one.uid === 1)?.percentComplete).toBe(200)
-    expect((after.scheduleData.tasks ?? []).find((one) => one.uid === 2)?.percentComplete).toBe(33)
+    expect(percentOfUid(after, 1)).toBe(200)
+    expect(percentOfUid(after, 2)).toBe(33)
   })
 
   // Spec: IMPS-922
   it('stores 100 for a finished task whose plan counts for no minute and 0 for one that has not begun', () => {
     const empty = { start: jan(JAN_WEDNESDAY, '17:00'), finish: jan(JAN_WEDNESDAY, '17:00') }
-    const finished = task(1, { ...empty, actualStart: jan(JAN_WEDNESDAY, '17:00'), actualFinish: jan(JAN_WEDNESDAY, '17:00'), percentComplete: 40 })
-    const waiting = task(2, { ...empty, percentComplete: 40 })
+    const finished = task(1, { ...empty, actualStart: jan(JAN_WEDNESDAY, '17:00'), actualFinish: jan(JAN_WEDNESDAY, '17:00') })
+    const waiting = task(2, { ...empty })
     const before = documentOver({ working: MONDAY_TO_FRIDAY_WITH_SPANS }, {}, [finished, waiting])
     const after = applied(before, { exceptions: [exceptionOf(1, A_FAR_FRIDAY, A_FAR_FRIDAY, false)] }).document
-    expect((after.scheduleData.tasks ?? []).find((one) => one.uid === 1)?.percentComplete).toBe(100)
-    expect((after.scheduleData.tasks ?? []).find((one) => one.uid === 2)?.percentComplete).toBe(0)
+    expect(percentOfUid(after, 1)).toBe(100)
+    expect(percentOfUid(after, 2)).toBe(0)
   })
 })
 

@@ -11,7 +11,7 @@ const PARENT_DISPLAY_ENTRY = 'IC-141'
 
 // Why: Task 3 is stated a child of Task 1; Task 5 sits in a child task group and is only partly over either bar above, so its parent is undecided (IP-3).
 const SEEDS: readonly TaskSeed[] = [
-  { uid: 1, part: { name: 'First half', start: day(6), finish: day(12), actualStart: day(6), stop: day(8), resumeValid: true } },
+  { uid: 1, part: { name: 'First half', start: day(6), finish: day(12), actualStart: day(6), actualStop: day(8) } },
   { uid: 2, part: { name: 'Second half', start: day(14), finish: day(20) } },
   { uid: 3, part: { name: 'Stated child', start: day(7), finish: day(9), parentTaskUid: 1 } },
   { uid: 4, part: { name: 'After', start: day(22), finish: day(24), predecessorLinks: [link(5, 1)] } },

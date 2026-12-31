@@ -641,11 +641,10 @@ function deadlineOf(placed: TaskPlacement, settings: DrawnSettings): DeadlineGeo
 /** @purity pure */
 function resumeOf(inputs: GeometryInputs, task: Task, placed: TaskPlacement,
                   settings: DrawnSettings): ResumeGeometry {
-  const valid = task.resumeValid !== false
   const diameter = markerDiameterOf(placed.shapeKind, placed.labelFontSize, settings)
-  const resumeDay = startColumnDayOf(task, task.resume)
+  const resumeDay = startColumnDayOf(task, task.plannedResume)
   const undecided = resumeDay === null
-  const side = diameter * (valid && !undecided ? 1 : settings.resumeScaleUndecided)
+  const side = diameter * (undecided ? settings.resumeScaleUndecided : 1)
   const stopX = placed.actualX === null ? placed.x : placed.actualX + placed.actualWidth
   const x = resumeDay === null ? stopX : xFromDay(inputs.layout, resumeDay)
   const middle = isThinLineShape(placed.shapeKind)
@@ -654,15 +653,13 @@ function resumeOf(inputs: GeometryInputs, task: Task, placed: TaskPlacement,
   const arm = side * settings.resumeArmOfMarker
   const head = side * settings.resumeHeadOfMarker
   return {
-    // Trap: the stem follows `side`, not the diameter; an undecided resume shrinks the
-    // whole drawn icon by S-25, while GA-20 keeps `box` below at the marker's diameter.
+    // Trap: the stem follows `side`; an undecided resume shrinks the icon by S-25, GA-20 keeps `box` at the diameter.
     arm: [point(x, middle + side / 2), point(x, middle), point(x + arm, middle)],
     head: [
       point(x + arm, middle - head),
       point(x + arm + head, middle),
       point(x + arm, middle + head),
     ],
-    isValid: valid,
     box: { x, y: middle - diameter / 2, width: diameter, height: diameter },
     dash: undecided ? [] : [point(stopX, middle), point(x, middle)],
     isUndecided: undecided,

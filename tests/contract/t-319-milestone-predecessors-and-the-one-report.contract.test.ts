@@ -17,7 +17,6 @@ const done = (uid: number, from: string, to: string, extra: Partial<TaskSpec> = 
   finish: FINISH_OF(`2027-${to}`),
   actualStart: START_OF(`2027-${from}`),
   actualFinish: FINISH_OF(`2027-${to}`),
-  percentComplete: 100,
   ...extra,
 })
 
@@ -26,7 +25,6 @@ const open = (uid: number, from: string, to: string, extra: Partial<TaskSpec> = 
   start: START_OF(`2027-${from}`),
   finish: FINISH_OF(`2027-${to}`),
   actualStart: START_OF(`2027-${from}`),
-  percentComplete: 40,
   ...extra,
 })
 

@@ -34,7 +34,8 @@ const cellOf = (table: string, id: string, heading: string): string => unbroken(
 
 const DT_5_JOIN = 'yyyy/mm/dd - yyyy/mm/dd —— 2 つの日を、半角空白 1 つ、`-`、半角空白 1 つでつなぐ'
 const DT_5_MILESTONE = 'マイルストーンは 1 つの日'
-const DT_6_OPEN = '進行中は「yyyy/mm/dd -」（終わりの日を空けたつなぎ）、未着手は空'
+const DT_6_OPEN = 'タスクが進行中または中断中の間、`GRS` は、実績終了日を空欄にすること（例 `2027/03/10 -`）。'
+const DT_6_BLANK = 'タスクが未着手の間、`GRS` は、欄全体を空にすること。'
 const DT_7_ASPECT = '`DX-3` の観点の語（辞書の、表 T-310 ・ 表 T-311 ・ 表 T-312 の行ごとに 1 つの語 —— `VS-6` は 表 T-311 の自分の告げる語で、`VO-5` は 表 T-312 の問いの語で告げる）'
 const DT_7_WALL = '表 T-316 の診断阻害の語（辞書の、行ごとに 1 つの語）と原因の `Task` の名前 —— 診断阻害の止まった範囲（`DX-6`）のどのタスクにも出す'
 const DT_7_LATE = '`DG-4` は遅れの日数（`DX-10`）'
@@ -47,6 +48,7 @@ describe('CR-670 -- the cells these cases are driven by', () => {
     expect(cellOf('T-347', 'DT-5', '書き方')).toContain(DT_5_JOIN)
     expect(cellOf('T-347', 'DT-5', '書き方')).toContain(DT_5_MILESTONE)
     expect(cellOf('T-347', 'DT-6', '書き方')).toContain(DT_6_OPEN)
+    expect(cellOf('T-347', 'DT-6', '書き方')).toContain(DT_6_BLANK)
     expect(cellOf('T-347', 'DT-7', '値')).toContain(DT_7_ASPECT)
     expect(cellOf('T-347', 'DT-7', '値')).toContain(DT_7_WALL)
     expect(cellOf('T-347', 'DT-7', '値')).toContain(DT_7_LATE)
@@ -128,7 +130,6 @@ const plainTask = (uid: number, name: string, extra: Record<string, unknown> = {
   start: '2027-05-03T08:00:00',
   finish: '2027-05-07T17:00:00',
   milestone: false,
-  percentComplete: 0,
   ...extra,
   grs: { style: scheduleEntry.blankTaskStyle(extra['milestone'] === true), taskGroupId: TASK_GROUP },
 })
@@ -142,8 +143,8 @@ describe(`CR-670 DT-5 / DT-6 "${DT_5_JOIN}"`, () => {
   const tasks = [
     plainTask(1, 'Range'),
     plainTask(2, 'Stone', { milestone: true, start: '2027-05-10T08:00:00', finish: '2027-05-10T08:00:00' }),
-    plainTask(3, 'Going', { actualStart: '2027-05-03T08:00:00', percentComplete: 40 }),
-    plainTask(4, 'Done', { actualStart: '2027-05-03T08:00:00', actualFinish: '2027-05-06T17:00:00', percentComplete: 100 }),
+    plainTask(3, 'Going', { actualStart: '2027-05-03T08:00:00' }),
+    plainTask(4, 'Done', { actualStart: '2027-05-03T08:00:00', actualFinish: '2027-05-06T17:00:00' }),
   ]
   const report: DelayDiagnosisReport = {
     ...EMPTY_REPORT,
@@ -151,7 +152,7 @@ describe(`CR-670 DT-5 / DT-6 "${DT_5_JOIN}"`, () => {
   }
   const pattern = DT_5_JOIN.split(' —— ')[0] ?? ''
   const range = (from: string, to: string): string => pattern.replace('yyyy/mm/dd', slash(from)).replace('yyyy/mm/dd', slash(to))
-  const open = (/「(yyyy\/mm\/dd -)」/.exec(DT_6_OPEN)?.[1] ?? '').replace('yyyy/mm/dd', '')
+  const open = /（例 `\d{4}\/\d{2}\/\d{2}( -)`）/.exec(DT_6_OPEN)?.[1] ?? ''
 
   for (const language of LANGUAGES) {
     it(`${language}: a planned range is "from - to", a milestone one date`, () => {
@@ -244,11 +245,11 @@ const STATUS = F(5, 21)
 const CAUSE = 401
 const NEXT = 402
 const LAST = 403
-const CAUSE_NAME = 'Cause with a finish and no start'
+const CAUSE_NAME = 'Cause milestone with two dates'
 
-// Why: CAUSE carries a T-310 contradiction (an actual finish with no actual start); NEXT and LAST hang below it by FS.
+// Why: CAUSE carries a T-310 contradiction (VC-4, a milestone whose start differs from its finish); NEXT and LAST hang below it by FS.
 const WALLED = flatDocument(STATUS, [
-  taskOf(CAUSE, { name: CAUSE_NAME, start: S(5, 3), finish: F(5, 7), actualFinish: F(5, 7), percentComplete: 100 }),
+  taskOf(CAUSE, { name: CAUSE_NAME, start: S(5, 3), finish: F(5, 7), milestone: true }),
   taskOf(NEXT, { name: 'Next', start: S(5, 10), finish: F(5, 14), predecessorLinks: [after(CAUSE)] }),
   taskOf(LAST, { name: 'Last', start: S(5, 17), finish: F(5, 20), predecessorLinks: [after(NEXT)] }),
 ])

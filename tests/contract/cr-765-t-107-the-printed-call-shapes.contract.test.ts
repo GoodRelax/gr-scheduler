@@ -87,7 +87,7 @@ const EXPECTED_ROWS: readonly (readonly [string, string, readonly string[], stri
   ['AM-8', 'importDocument', ['source: ImportSource'], 'Promise<ImportOutcome>'],
   ['AM-29', 'requestOpenFile', [], 'ImportOutcome'],
   // Spec: AM-38
-  ['AM-38', 'reopenFile', ['canDiscardUnsavedEdits: boolean', 'expectedStamp: DocumentStamp'], 'Promise<ReopenOutcome>'],
+  ['AM-38', 'reopenFile', ['canDiscardUnsavedEdits: boolean', 'expectedStamp: DocumentStamp', 'appliesMspdiBaseline: boolean'], 'Promise<ReopenOutcome>'],
   ['AM-32', 'applyFixProposals', ['expectedStamp: DocumentStamp', 'fixProposalKeys: readonly string[]'], 'WriteOutcome'],
   ['AM-9', 'undoEdit', ['expectedStamp: DocumentStamp'], 'WriteOutcome'],
   ['AM-10', 'redoEdit', ['expectedStamp: DocumentStamp'], 'WriteOutcome'],

@@ -16,7 +16,7 @@ const OTHER_TEXT_WEIGHT =
   '`GRS` は、名称ラベル・`NT-7` の頭 1 文字・`Project Title`・遅延診断レポートの【再診断】（表 T-109 の `IC-168`、`S-623`）のほかの字を、すべて `_assets/tbl-settings.md` の 表 T-206 の `S-529` の太さで描くこと。'
 
 // Spec: FR-096
-const FORMAT_BUTTON_GAP = '`GRS` は、上下に隣り合う 2 つの形式のボタンのあいだを、`_assets/tbl-settings.md` の 表 T-206 の `S-517` の隔たりとすること。'
+const FORMAT_BUTTON_GAP = '`GRS` は、上下に隣り合う形式のボタンの間に、`_assets/tbl-settings.md` の表 T-206 の `S-517` が定める間隔を置くこと。'
 
 // Spec: FR-052
 const HELD_WIDTH_IS_RELEASED_WIDTH =

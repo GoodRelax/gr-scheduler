@@ -128,6 +128,11 @@ function mergedFlip(shapeIsMilestone: boolean, flip: boolean): MergeScene {
   if (flip) {
     task['milestone'] = !(task['milestone'] === true)
     task['grs'] = { ...task['grs'], style: blankTaskStyle(task['milestone'] === true) }
+    // Spec: MR-14, MR-15
+    // Why: a started milestone with no actualFinish is left out on import and its children refuse the file; the case checks the shape only.
+    if (task['milestone'] === true && task['actualFinish'] === undefined) {
+      for (const key of ['actualStart', 'actualStop', 'plannedResume', 'isSuspended']) delete task[key]
+    }
   }
   const source = decoded(json)
   const read = documentFromMspdi(mspdiFromDocument(source, LAST_SAVED_AT).text, current)

@@ -58,36 +58,48 @@ const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '
 const STATE_MACHINES = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-state-machines.md'), 'utf8'))
 
 
-const SJ_10_MARK = '飛んだとき、`GRS` は、飛ぶ先のタスクかコメントボックスに、飛んだ先の印を付けること。'
-const SJ_10_KEEP = '`GRS` は、囲みを `FR-009` の 表 T-303 の `EL-17` の決まりで消すこと（押下とキーの押下で消し、見る位置と倍率だけを動かす操作では消さない）。'
-const SJ_10_RING = '`GRS` は、囲みを、予定の形（タスクは描いた予定の図形で実績を含めず、コメントボックスは箱）の外接矩形から線の内側の縁まで `_assets/tbl-settings.md` の `S-555` だけ空けて、表 T-236 の `S-587` の色、太さ `S-556`、角の丸み `S-588` の実線の矩形で描くこと。'
-const SJ_10_ABOVE_RING = '`GRS` は、選択の枠（表 T-023c の `SL-8`）とスロープハンドル（`FR-075`）を、囲みより手前の層（`FR-110` の 表 T-020 の `ZO-10`）に描くこと'
+const SJ_10_MARK =
+  '`GRS` がタスクかコメントボックスへ飛んだとき、`GRS` は、飛んだ先に囲みと波紋の印を付けること。'
+const SJ_10_KEEP =
+  '`GRS` は、囲みを表 T-303 の `EL-17` に従って消すこと。'
+const SJ_10_RING =
+  '`GRS` は、囲みを、表 T-236 の `S-587` の色、太さ `S-556`、角の丸み `S-588` の実線の矩形で描くこと。'
+const SJ_10_ABOVE_RING =
+  '`GRS` は、選択の枠（表 T-023c の `SL-8`）とスロープハンドル（`FR-075`）を囲みより手前の層（表 T-020 の `ZO-10`）に描くこと'
 const SJ_10_RIPPLE =
-  '`GRS` は、印を付けた時から、囲みと同じ色・太さ・角の丸みの矩形を、`S-558` の長さのあいだに囲みの所から各辺 `S-559` だけ外へ広げながら、不透明から透明へ消すこと。'
-const SJ_10_TIMES = '`GRS` は、波紋を `S-557` 回続けて出すこと。'
-const SJ_10_INSIDE = '`GRS` は、囲みと波紋を `Task Group Lanes`（`_assets/tbl-glossary.md` の `U-50`）の中に描くこと。'
-const SJ_10_Z = '`GRS` は、囲みと波紋を、`Task Group Lanes` の前後（`FR-110` の 表 T-020）の `ZO-8` に描くこと（進捗ステータスマークとラベルより奥）。'
+  '`GRS` は、印を付けた時から `S-558` の間に、波紋の各辺を囲みの位置から `S-559` だけ外へ広げること。'
+const SJ_10_TIMES =
+  '`GRS` は、波紋を `S-557` 回続けて描くこと。'
+const SJ_10_INSIDE =
+  '`GRS` は、囲みと波紋を `Task Group Lanes`（`U-50`）の中の `ZO-8` に描くこと。'
+const SJ_10_Z = SJ_10_INSIDE
+const SJ_10_GAP = '`GRS` は、タスクの予定の図形かコメントボックスの箱の外接矩形から囲みの線の内側の縁まで `S-555` だけ空けること。'
+const SJ_10_SIZE =
+  '`GRS` は、実績・進捗ステータスマーク（表 T-273）・担当と予実期間比のラベル・名称ラベルを囲みの寸法に含めないこと。'
 const SJ_10_REDUCED =
-  '閲覧環境が動きを減らす設定（`prefers-reduced-motion: reduce`）の間、`GRS` は、波紋を出さずに囲みだけを描くこと。'
+  '閲覧環境が動きを減らす設定（`prefers-reduced-motion: reduce`）の間、`GRS` は、囲みだけを描くこと。'
 const SJ_10_ENTRANCES =
-  '押して飛ぶ入口（`SJ-1` のセル、`FR-134` の行、表 T-351 の `PTL-16` の親の名、`_assets/tbl-property-items.md` の `PR-37`・`PR-38` の名）を押したとき、`GRS` は、古い印を消すこと（`EL-17`）。'
-const SJ_10_AM_16 = '`GRS` は、`SJ-9` の `AM-16` では、古い印を新しい印に置き換えること。'
+  '利用者が飛ぶ入口（`SJ-1` のセル、`FR-134` の行、表 T-351 の `PTL-16` の親の名、`PR-37`・`PR-38` の名）を押したとき、`GRS` は、古い印を消すこと（`EL-17`）。'
+const SJ_10_AM_16 =
+  '`GRS` は、`SJ-9` の `AM-16` で古い印を新しい印に置き換えること。'
 const SJ_10_NOT_DRAWN =
-  'もし `SJ-8` で画面に出せなかった場合か、飛ぶ先の予定の形を描いていない場合（予定を持たないタスク、予定を表示していないとき —— `S-227` が偽）、`GRS` は、囲みも波紋も描かないこと。'
+  '飛ぶ先の予定の形を描いていない間（予定が無いか `S-227` が偽）、`GRS` は、囲みも波紋も描かないこと。'
 const SJ_10_NOT_SAVED =
-  '`GRS` は、飛んだ先の印の保存と「元に戻す」を、`EL-16` の送った先の印と同じにすること（`_assets/tbl-state-machines.md` の 表 T-280 の `landingMarkDisplayStateMachine`）。'
-const SJ_10_EXPORT = '`GRS` は、エクスポートする絵（`FR-080`）に飛んだ先の印を描かないこと。'
-const SJ_10_NO_GAP = '`GRS` は、飛んだ先の印で、掴み代（`FR-105`）と縦の隙間（`FR-094`）を変えないこと。'
+  '`GRS` は、印の保存と「元に戻す」に `EL-16` と同じ規則を使うこと（表 T-280 の `landingMarkDisplayStateMachine`）。'
+const SJ_10_EXPORT =
+  '`GRS` は、エクスポートする絵（`FR-080`）に印を描かないこと。'
+const SJ_10_NO_GAP =
+  '`GRS` は、印の有無にかかわらず、掴み代（`FR-105`）と縦の隙間（`FR-094`）を保つこと。'
 const SJ_5_MIDDLE =
   '`GRS` は、飛ぶ先の予定の形（タスクは描いた予定の図形、コメントボックスは箱）の縦の中点が、ピン止めの帯（`FR-098`）の下に残る `Task Group Lanes`（`_assets/tbl-glossary.md` の `U-50`）の上の縁から、残る `Task Group Lanes` の高さに `_assets/tbl-settings.md` の `S-554` を掛けた所に来るよう、`S-78` と `S-176` を置くこと。'
 const SJ_5_AFTER_REVEAL = '`GRS` は、縦の位置を、`SJ-2` で展開した後の割付けで読むこと。'
 const SJ_5_FIRST = 'もし `SJ-5` の所へ置くのに最初のタスクグループより上へ送ることになる場合、`GRS` は、送れる所（`S-176` は 0 から）で止めること。'
 const SJ_6_MIDDLE =
-  '飛ぶ先の予定の形の幅が `Task Group Lanes` の幅から `S-428` の 2 つ分を引いた幅以下のとき、`GRS` は、形の横の中点が `Task Group Lanes` の横の中点に来るよう、`S-77` と `S-177` を置くこと。'
+  '飛ぶ先に日付があり、予定の形の幅が `Task Group Lanes` の幅から `S-428` の 2 つ分を引いた幅以下のとき、`GRS` は、形の横の中点が `Task Group Lanes` の横の中点に来るように `S-77` と `S-177` を置くこと。'
 const SJ_6_WIDE =
-  '飛ぶ先の予定の形の幅が `Task Group Lanes` の幅から `S-428` の 2 つ分を引いた幅より広いとき、`GRS` は、飛ぶ先の日付（タスクは `AT-28`、コメントボックスは `SQ-9` と同じ線先が立つ日時）が表示の左端から `S-428` だけ内側に来るよう置くこと。'
+  '飛ぶ先に日付があり、予定の形が `Task Group Lanes` の幅から `S-428` の 2 つ分を引いた幅より広いとき、`GRS` は、横の基準を表示の左端から `S-428` だけ内側に置くこと。'
 const SJ_6_OCCUPANCY =
-  '飛ぶ先の予定の形の幅が `Task Group Lanes` の幅から `S-428` の 2 つ分を引いた幅より広く、飛ぶ先がタスクで、表 T-038 が左へ数える占有（担当と完了率のラベル `OC-2` ほか）が日付より左へ出ているとき、`GRS` は、日付ではなく占有の左端を `S-428` だけ内側に置くこと。'
+  '`GRS` は、タスクの横の基準を、予定開始日と表 T-038 の占有の左端（担当と予実期間比のラベル `OC-2` を含む）のうち左の位置とすること。'
 const SJ_9_STEPS = '`GRS` は、`_assets/tbl-agent-api-members.md` の 表 T-107 の `AM-16` で、`SJ-0`・`SJ-2`・`SJ-5` 〜 `SJ-8`・`SJ-10` を行うこと。'
 const SJ_9_NO_PANEL = '`GRS` は、`AM-16` では検索ウィンドウに触れないこと。'
 const FR_134_JUMP = '表の 1 行の名前を押したとき、`GRS` は、行の `Task` へ、`FR-151` の 表 T-332 の飛び方（`SJ-0`・`SJ-2` 〜 `SJ-8`・`SJ-10`）で飛ぶこと。'
@@ -116,7 +128,8 @@ describe('CR-728 -- the manuscript these cases are driven by', () => {
     ['T-332 SJ-10 (ripple)', rowCells('T-332', 'SJ-10'), SJ_10_RIPPLE],
     ['T-332 SJ-10 (times)', rowCells('T-332', 'SJ-10'), SJ_10_TIMES],
     ['T-332 SJ-10 (inside the Task Group Lanes)', rowCells('T-332', 'SJ-10'), SJ_10_INSIDE],
-    ['T-332 SJ-10 (ZO-8)', rowCells('T-332', 'SJ-10'), SJ_10_Z],
+    ['T-332 SJ-10 (gap)', rowCells('T-332', 'SJ-10'), SJ_10_GAP],
+    ['T-332 SJ-10 (what the ring measures)', rowCells('T-332', 'SJ-10'), SJ_10_SIZE],
     ['T-332 SJ-10 (the selection frame above the ring)', rowCells('T-332', 'SJ-10'), SJ_10_ABOVE_RING],
     ['T-332 SJ-10 (reduced motion)', rowCells('T-332', 'SJ-10'), SJ_10_REDUCED],
     ['T-332 SJ-10 (entrances)', rowCells('T-332', 'SJ-10'), SJ_10_ENTRANCES],
@@ -491,7 +504,7 @@ describe(`T-332 SJ-6 -- ${SJ_6_WIDE}`, () => {
       assignments: [{ ...(TEMPLATE['scheduleData'].assignments[0] as Loose), uid: 2001, taskUid: 15, resourceUid: 1001 }],
       settings: { scheduleCanvasElements: { isAssigneeLabelVisible: true, isPercentCompleteLabelVisible: true } },
     })
-    const withLabel = spec.tasks.map(([task, group]) => (task['uid'] === 15 ? ([{ ...task, percentComplete: 40 }, group] as const) : ([task, group] as const)))
+    const withLabel = spec.tasks.map(([task, group]) => (task['uid'] === 15 ? ([{ ...task }, group] as const) : ([task, group] as const)))
     const { after } = jump({ ...spec, tasks: withLabel }, TASK(15), FAR_START)
     const placed = placementOf(after, 15)
     expect(placed.occupiedX0, 'premise: the label hangs left of the date (OC-2)').toBeLessThan(placed.x - 1)
@@ -811,7 +824,6 @@ const shellTask = (uid: number, start: string, finish: string): Loose => ({
   start: `${start}T08:00:00`,
   finish: `${finish}T17:00:00`,
   milestone: false,
-  percentComplete: 0,
 })
 
 const shellDocument = (

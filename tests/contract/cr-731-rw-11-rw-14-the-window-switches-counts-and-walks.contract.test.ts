@@ -102,12 +102,13 @@ describe('RW-11 -- three tables, one at a time, the diagnosis first', () => {
   })
 
   // Spec: IMPS-678
+  // Why: since CR-949 retired the percent findings, FS_SUCCESSOR_STARTED holds no row to choose; MIXED holds both kinds.
   it('a suggested date row says Suggested beside the day (FA-24), and a choice row says to choose', async () => {
-    const stage = await opened(FS_SUCCESSOR_STARTED())
+    const stage = await opened(MIXED())
     await stage.press('IC-155')
     const text = stage.need(PROPOSALS_ROLE).textContent
     expect(text).toContain(fixWord('suggested'))
-    expect(dayTextIn(text.replace(/\//g, '-'))).toContain('2027-05-28')
+    expect(dayTextIn(text.replace(/\//g, '-'))).toContain('2027-04-14')
     expect(text).toContain(fixWord('choosePlaceholder'))
   })
 
@@ -321,7 +322,7 @@ describe('item 16 -- FR-155: nothing of the fix window is written to the documen
 
   it('T-372 names the rows of T-331, T-347 and T-371 as the only columns a view may name, and none of T-374', () => {
     const block = SETTINGS_BOOK.slice(SETTINGS_BOOK.indexOf('**表 T-372'), SETTINGS_BOOK.indexOf('## 5a.'))
-    expect(block).toContain('表 T-331（検索の表）・表 T-347（遅延診断レポートの表）・表 T-371（担当リストの表）の行')
+    expect(block).toContain('GRS は列名で表 T-331・T-347・T-371 の列を識別する。')
     expect(block).not.toMatch(/T-374|FM-[0-9]/)
   })
 

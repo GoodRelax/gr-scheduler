@@ -84,7 +84,7 @@ describe('DFC-1338: a started task tells its actual, its assignees and its perce
     start: '2026-06-01T00:00:00',
     finish: '2026-06-05T00:00:00',
     actualStart: '2026-06-03T00:00:00',
-    percentComplete: 50,
+    actualStop: '2026-06-05T12:00:00',
     deadline: '2026-06-09T00:00:00',
   }
 
@@ -95,7 +95,7 @@ describe('DFC-1338: a started task tells its actual, its assignees and its perce
     expect(lines[1]).toBe(`予定: ${dayText('2026-06-01', 'ja')} - ${dayText('2026-06-05', 'ja')}`)
     expect(lines[2]?.startsWith('実績: ')).toBe(true)
     expect(lines[3]?.startsWith('担当: ')).toBe(true)
-    expect(lines[4]?.startsWith('完了率: ')).toBe(true)
+    expect(lines[4]?.startsWith('予実期間比: ')).toBe(true)
     expect(lines[5]).toBe(`期限: ${dayText('2026-06-09', 'ja')}`)
   })
 
@@ -104,12 +104,13 @@ describe('DFC-1338: a started task tells its actual, its assignees and its perce
   })
 
   it('TL-6 an actual that has finished writes both days', () => {
-    const lines = linesOf({ task: { ...STARTED, actualFinish: '2026-06-04T00:00:00', percentComplete: 100 } })
+    const { actualStop: _actualStop, ...started } = STARTED
+    const lines = linesOf({ task: { ...started, actualFinish: '2026-06-04T00:00:00' } })
     expect(lines[2]).toBe(`実績: ${dayText('2026-06-03', 'ja')} - ${dayText('2026-06-04', 'ja')}`)
   })
 
   it('TL-6 an unfinished task never gets its stop day written as an end day', () => {
-    const lines = linesOf({ task: { ...STARTED, stop: '2026-06-04T00:00:00' } })
+    const lines = linesOf({ task: { ...STARTED, actualStop: '2026-06-04T00:00:00' } })
     expect(lines[2]).not.toContain(dayText('2026-06-04', 'ja'))
   })
 
@@ -124,22 +125,28 @@ describe('DFC-1338: a started task tells its actual, its assignees and its perce
     expect(lines.every((one) => one.trim() !== '')).toBe(true)
   })
 
+  // Spec: TL-8, IMPS-462, PS-5
   it('TL-8 the percent is the whole number and a percent sign, not rounded, then the state word (SQ-5, PS-5)', () => {
-    expect(linesOf({ task: STARTED })).toContain('完了率: 50% (進行中)')
+    expect(linesOf({ task: STARTED })).toContain('予実期間比: 50% (進行中)')
   })
 
   it('TL-8 a started task at 0 percent still tells 0% (CR-793: with the state word)', () => {
-    expect(linesOf({ task: { ...STARTED, percentComplete: 0 } })).toContain('完了率: 0% (進行中)')
+    const actualStart = '2026-06-03T08:00:00'
+    expect(linesOf({ task: { ...STARTED, actualStart, actualStop: actualStart } })).toContain('予実期間比: 0% (進行中)')
   })
 
-  it('TL-8 an empty percent gives no percent line', () => {
-    expect(linesOf({ task: { ...STARTED, percentComplete: undefined } }).some((one) => one.startsWith('完了率'))).toBe(false)
+  // Spec: TL-8, IMPS-466, UF-75
+  it('TL-8: a started task without a stored percent shows the ratio counted from its dates', () => {
+    expect(STARTED).not.toHaveProperty('percentComplete')
+    expect(STARTED).not.toHaveProperty('actualToPlannedDurationPercent')
+    expect(linesOf({ task: { ...STARTED, actualStop: '2026-06-03T17:00:00' } })).toContain('予実期間比: 20% (進行中)')
   })
 
   it('TL-6 / TL-8 a task not started tells neither actual nor percent', () => {
-    const lines = linesOf({ task: { ...STARTED, actualStart: undefined, percentComplete: 30 } })
+    const { actualStart: _actualStart, actualStop: _actualStop, ...unstarted } = STARTED
+    const lines = linesOf({ task: unstarted })
     expect(lines.some((one) => one.startsWith('実績'))).toBe(false)
-    expect(lines.some((one) => one.startsWith('完了率'))).toBe(false)
+    expect(lines.some((one) => one.startsWith('予実期間比'))).toBe(false)
   })
 
   it('TL-11 the weekday word follows the screen language', () => {
@@ -164,7 +171,7 @@ describe('DFC-1356: a milestone tells one day for its plan and one for its actua
     start: '2026-06-10T00:00:00',
     finish: '2026-06-10T00:00:00',
     actualStart: '2026-06-10T00:00:00',
-    percentComplete: 100,
+    actualFinish: '2026-06-10T00:00:00',
   }
 
   it('TL-5 the plan of a milestone is its start day alone', () => {
@@ -180,7 +187,8 @@ describe('DFC-1356: a milestone tells one day for its plan and one for its actua
   })
 
   it('TL-6 an unstarted milestone has no actual line', () => {
-    const lines = linesOf({ task: { ...MILESTONE, actualStart: undefined, percentComplete: undefined } })
+    const { actualStart: _actualStart, actualFinish: _actualFinish, ...unstarted } = MILESTONE
+    const lines = linesOf({ task: unstarted })
     expect(lines.some((one) => one.startsWith('実績'))).toBe(false)
   })
 })

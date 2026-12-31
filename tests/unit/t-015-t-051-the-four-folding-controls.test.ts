@@ -177,7 +177,6 @@ function documentWith(part: Fixture = {}): Document {
       start,
       finish,
       milestone: false,
-      percentComplete: 0,
       siblingIndex: uid,
       grs: { style: blankTaskStyle(false), taskGroupId },
     }) as unknown as Task

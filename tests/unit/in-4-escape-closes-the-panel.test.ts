@@ -101,7 +101,6 @@ function openPanelDocument(edit: (draft: any) => void = () => {}): Document {
       start,
       finish,
       milestone: false,
-      percentComplete: 0,
       grs: { style: blankTaskStyle(false), taskGroupId },
     }) as unknown as Task
   const row = (id: string, parentId: string | null, label: string) => ({

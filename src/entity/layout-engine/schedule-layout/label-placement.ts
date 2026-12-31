@@ -26,7 +26,7 @@ export interface LabelLayout {
 export function hasUndecidedResume(task: Task, shapeKind: ShapeKind): boolean {
   return (
     shapeKind !== 'milestone' &&
-    task.resume === undefined &&
+    task.plannedResume === undefined &&
     progressStatus(task) === 'suspendedWithoutResumeDate'
   )
 }

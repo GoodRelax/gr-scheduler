@@ -33,28 +33,37 @@ const cellOf = (tableId: string, specTableRowId: string, heading: string): strin
   return cell
 }
 
+// Spec: IV-21
 const IV_21_NOT_BELOW_ZERO =
-  '`actualStart` と実績の最後の日（完了なら `actualFinish`、それ以外は `stop`）がともに非 `null` の `Task` で、`FR-011` が数えた実績の長さ（`IMPS-412` の稼働時間の分）が 0 を下回らないこと。'
+  '`Task.actualStart` と実績の終わりがあるとき、`GRS` は、`FR-011` の `IMPS-412` に従って求めた実績の長さが 0 分以上であることを確かめること。' +
+  '`GRS` は、完了したタスクでは `Task.actualFinish` を、進行中か中断中のタスクでは `Task.actualStop` を実績の終わりとすること。'
 
-const IV_21_FLOOR_IS_NOT_ITS_CONCERN = '⚠️ **0 以上で床を下回る値は本行の対象ではない**'
+const IV_21_FLOOR_IS_NOT_ITS_CONCERN = '実績の長さの下限（`S-129`）は `FR-011` が定める。'
 
 // Why: CR-710 rewrote this clause (FR-054 reads instants and counts working time in minutes).
 const FR_011_NEGATIVE_LENGTH =
   '`GRS` は、終わりが `actualStart` より前のときの長さを、終わりから `actualStart` までの稼働時間の合計に負の符号を付けたものにすること。'
 
-const OP_5_REGARDLESS_OF_PATH = '`GRS` は、経路によらず、読んだ内容に `FR-023` の検証を通すこと。'
+// Spec: OP-5
+const OP_5_REGARDLESS_OF_PATH =
+  '`GRS` は、`OP-3` の選択に先立って `FR-023` の検証を行うこと。' +
+  '`GRS` は、選択を省く経路でも文書に反映する前に検証を終えること。'
 
+// Spec: FR-023, IMPS-933
 const FR_023_STATEMENT =
-  '外部からファイルを開くとき、`GRS` は、それを信頼できない入力として、生成したスキーマ（Chapter 6.1 の `IMPS-1306`）と Chapter 6.1 の 表 T-220 のすべての行で確かめること。'
+  '外部からファイルを開くとき、`GRS` は、入力を信頼せず、表 T-646 に従って検証すること。'
 
-// Spec: T-220, IV-21, FR-011, T-024a, OP-5, FR-023
+// Spec: IV-21, IMPS-415, OP-5, FR-023, IMPS-933
 describe('DFC-577 premise -- the clauses this test is built from', () => {
   it('T-220 IV-21, FR-011, T-024a OP-5 and FR-023 still read as quoted here', () => {
     expect(cellOf('T-220', 'IV-21', '不変条件')).toContain(IV_21_NOT_BELOW_ZERO)
     expect(cellOf('T-220', 'IV-21', '不変条件')).toContain(IV_21_FLOOR_IS_NOT_ITS_CONCERN)
+    expect(cellOf('T-220', 'IV-21', '不変条件')).toContain('MSPDI をインポートするとき、`GRS` は、表 T-762 に従って日付を補った後に、予定と実績の開始日時と終了日時を別々に比べること。')
+    expect(cellOf('T-220', 'IV-21', '不変条件')).toContain('もし予定か実績の終了日時が開始日時より前の場合、`GRS` は、稼働時間が 0 分でも該当タスクを除いて一覧に出すこと。')
     expect(REQUIREMENTS).toContain(FR_011_NEGATIVE_LENGTH)
     expect(cellOf('T-024a', 'OP-5', '規則')).toContain(OP_5_REGARDLESS_OF_PATH)
     expect(REQUIREMENTS).toContain(FR_023_STATEMENT)
+    expect(REQUIREMENTS).toContain('`GRS` は、`IMPS-1306` が定めるスキーマと表 T-220 の全行に照らして取り込み候補の文書を検証すること。')
   })
 })
 
@@ -106,7 +115,7 @@ const finishSide = (day: string): string => `${day}T${DEFAULT_CALENDAR_VALUES['S
 const IN_RANGE = { start: startSide('2026-01-05'), finish: finishSide('2026-01-09') } as const
 
 const runningUntil = (stop: string): Task =>
-  taskOf({ uid: 1, name: 't1', ...IN_RANGE, actualStart: startSide('2026-01-05'), stop: finishSide(stop), resumeValid: true })
+  taskOf({ uid: 1, name: 't1', ...IN_RANGE, actualStart: startSide('2026-01-05'), actualStop: finishSide(stop) })
 
 const finishedOn = (actualFinish: string): Task =>
   taskOf({
@@ -115,7 +124,6 @@ const finishedOn = (actualFinish: string): Task =>
     ...IN_RANGE,
     actualStart: startSide('2026-01-05'),
     actualFinish: finishSide(actualFinish),
-    resumeValid: false,
   })
 
 // Spec: UF-22, IV-21, FR-011

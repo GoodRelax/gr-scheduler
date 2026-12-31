@@ -117,7 +117,6 @@ const SCROLL_TASK_GROUP = TASK_GROUPS[3] as string
 function task(over: Partial<Task> & { readonly uid: number }, taskGroupId: string): Task {
   return {
     milestone: false,
-    percentComplete: 0,
     siblingIndex: over.uid,
     ...over,
     grs: { style: blankTaskStyle(over.milestone === true), taskGroupId },

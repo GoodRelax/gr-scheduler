@@ -23,7 +23,7 @@ export function delayStart(task: Task): { readonly progressStatus: DelayedProgre
       return { progressStatus: 'notStarted', from: task.start, side: startSideOf(task) }
     case 'suspendedWithoutResumeDate':
     case 'suspendedWithResumeDate':
-      return { progressStatus: 'suspendedWithResumeDate', from: task.resume, side: startSideOf(task) }
+      return { progressStatus: 'suspendedWithResumeDate', from: task.plannedResume, side: startSideOf(task) }
     case 'finished':
       return null
   }

@@ -43,7 +43,7 @@ const need = (): Browser => {
 function annotatedDocument(): string {
   return documentOf(6, (doc) => {
     doc.scheduleData.tasks[1].actualStart = doc.scheduleData.tasks[1].start
-    doc.scheduleData.tasks[1].percentComplete = 50
+    doc.scheduleData.tasks[1].actualStop = `${doc.scheduleData.tasks[1].start.slice(0, 10)}T17:00:00`
     doc.scheduleData.tasks[2].predecessorLinks = [{ predecessorUid: 2, type: 1 }]
     doc.scheduleData.project.statusDate = '2026-03-10T17:00:00'
     doc.documentSettings.scheduleCanvasElements.isProgressLineVisible = true

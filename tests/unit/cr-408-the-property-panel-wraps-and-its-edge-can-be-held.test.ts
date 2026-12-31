@@ -127,7 +127,6 @@ function oneTaskDocument(): Document {
           start: `2026-04-06T${DEFAULT_CALENDAR_VALUES['S-482']}`,
           finish: `2026-04-20T${DEFAULT_CALENDAR_VALUES['S-483']}`,
           milestone: false,
-          percentComplete: 0,
           siblingIndex: 0,
           grs: { style: blankTaskStyle(false), taskGroupId: ROW_ID },
         },

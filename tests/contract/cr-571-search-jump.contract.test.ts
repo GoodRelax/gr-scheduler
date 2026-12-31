@@ -24,9 +24,13 @@ const cellOf = (table: string, id: string, heading: string): string => unbroken(
 const SJ_2_OPENS =
   '`GRS` は、飛ぶ先のタスクグループ（タスクは `AT-61`、コメントボックスは `AT-114`）の `showMode` を `shown` にすること。`GRS` は、飛ぶ先のタスクグループの祖先のうち `showMode` が `hidden` か `hiddenUntilZoomIn` のものを `automatic` にすること。`GRS` は、祖先の `automatic` と `shown` と、兄弟の `showMode` を書き換えないこと。`GRS` は、今の `showMode` の値が `hidden` でも、確かめを問わずに書き換えること。'
 const SJ_2_NOTHING_CHANGED = '`GRS` は、`SJ-2` の書き込みのうち `showMode` の値を 1 つも変えないものを、「元に戻す」の段に積まないこと。'
-const SJ_6_NO_ZOOM = '`GRS` は、飛ぶときに倍率を変えないこと。'
-const SJ_6_NO_DATE = 'もし飛ぶ先の日付が空の場合、`GRS` は、横の位置を動かさないこと。'
-const SJ_6_WIDE = '飛ぶ先の予定の形の幅が `Task Group Lanes` の幅から `S-428` の 2 つ分を引いた幅より広いとき、`GRS` は、飛ぶ先の日付（タスクは `AT-28`、コメントボックスは `SQ-9` と同じ線先が立つ日時）が表示の左端から `S-428` だけ内側に来るよう置くこと。'
+// Spec: SJ-6
+const SJ_6_NO_ZOOM = '`GRS` は、飛ぶときに倍率を保つこと。'
+const SJ_6_NO_DATE = 'もし飛ぶ先の日付が空の場合、`GRS` は、横の位置を保つこと。'
+const SJ_6_WIDE =
+  '飛ぶ先に日付があり、予定の形が `Task Group Lanes` の幅から `S-428` の 2 つ分を引いた幅より広いとき、`GRS` は、横の基準を表示の左端から `S-428` だけ内側に置くこと。' +
+  '`GRS` は、タスクの横の基準を、予定開始日と表 T-038 の占有の左端（担当と予実期間比のラベル `OC-2` を含む）のうち左の位置とすること。' +
+  '`GRS` は、コメントボックスの横の基準を線先の日時とすること。'
 const SJ_7_PINNED =
   '飛ぶ先のタスクグループがピン止めのタスクグループ（`S-126`）で、ピン止めの帯（`FR-098`）に描いてある間、`GRS` は、`SJ-5` を行わずに `SJ-6` だけを行うこと。'
 const SJ_8_NO_ROOM =
@@ -69,11 +73,10 @@ const TASK_GROUPS: readonly (readonly [string, string | null, number])[] = [
 const {
   parentTaskUid: _parentTaskUid,
   actualStart: _actualStart,
-  stop: _stop,
+  actualStop: _stop,
   actualFinish: _actualFinish,
-  resume: _resume,
-  resumeValid: _resumeValid,
-  percentComplete: _percentComplete,
+  plannedResume: _resume,
+  isSuspended: _isSuspended,
   predecessorLinks: _predecessorLinks,
   ...TEMPLATE_TASK
 } = templateTasks[0] as Loose
@@ -186,6 +189,7 @@ describe('table T-332 and RS-66 -- the clauses these cases are driven by', () =>
     expect(cellOf('T-332', 'SJ-2', '定め')).toContain(SJ_2_OPENS)
     // Why: retired by JDG-3664 (CR-851): level 0 holds no show value, so SJ-2 lost its level-zero sentence.
     expect(cellOf('T-332', 'SJ-2', '定め')).toContain(SJ_2_NOTHING_CHANGED)
+    expect(cellOf('T-332', 'SJ-6', '定め')).toContain('`GRS` は、飛ぶ先の日付として、タスクでは `AT-28`、コメントボックスでは `SQ-9` の線先の日時を使うこと。')
     expect(cellOf('T-332', 'SJ-6', '定め')).toContain(SJ_6_WIDE)
     expect(cellOf('T-332', 'SJ-6', '定め')).toContain(SJ_6_NO_ZOOM)
     expect(cellOf('T-332', 'SJ-6', '定め')).toContain(SJ_6_NO_DATE)

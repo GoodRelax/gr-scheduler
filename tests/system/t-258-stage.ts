@@ -50,7 +50,6 @@ export function documentOf(groups: readonly { n: number; parent?: number; name: 
         start: one.start ?? '2026-01-05T08:00:00',
         finish: one.finish ?? '2026-01-07T17:00:00',
         milestone: false,
-        percentComplete: 0,
         siblingIndex: index,
         ...(one.parent === undefined ? {} : { parentTaskUid: one.parent }),
         grs: {

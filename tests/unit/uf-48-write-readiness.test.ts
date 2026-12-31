@@ -82,7 +82,6 @@ function twoTaskGroupDocument(): Document {
     start,
     finish,
     milestone: false,
-    percentComplete: 0,
     grs: { style: blankTaskStyle(false), taskGroupId },
   })
   const row = (id: string, parentId: string | null, label: string) => ({
@@ -562,7 +561,7 @@ const EXPECTED_BOOLEAN_KEYS = [
   'scheduleCanvasElements.isPlanBarVisible',
   'scheduleCanvasElements.isActualBarVisible',
   'scheduleCanvasElements.isAssigneeLabelVisible',
-  'scheduleCanvasElements.isPercentCompleteLabelVisible',
+  'scheduleCanvasElements.isActualToPlannedDurationLabelVisible',
   'scheduleCanvasElements.isDependencyLineVisible',
   'scheduleCanvasElements.isProgressStatusMarkVisible',
   'scheduleCanvasElements.isProgressLineVisible',
@@ -639,7 +638,7 @@ const THEME_ENTRY = 'IC-16'
 // Why: kept out of ENTRANCES so the press cases over the ten stay as they were.
 const PALETTE_SWITCHES_NOT_PRESSED: readonly Entrance[] = [
   { entry: 'IC-79', part: COMMAND_PALETTE, table: 'T-202', row: 'S-60', key: 'scheduleCanvasElements.isAssigneeLabelVisible' },
-  { entry: 'IC-80', part: COMMAND_PALETTE, table: 'T-202', row: 'S-61', key: 'scheduleCanvasElements.isPercentCompleteLabelVisible' },
+  { entry: 'IC-80', part: COMMAND_PALETTE, table: 'T-202', row: 'S-61', key: 'scheduleCanvasElements.isActualToPlannedDurationLabelVisible' },
   { entry: 'IC-81', part: COMMAND_PALETTE, table: 'T-202', row: 'S-62', key: 'scheduleCanvasElements.isDependencyLineVisible' },
   { entry: 'IC-103', part: COMMAND_PALETTE, table: 'T-202', row: 'S-232', key: 'scheduleCanvasElements.isPlanDatesVisible' },
 ]

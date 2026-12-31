@@ -402,7 +402,7 @@ export function earliestPlanStartDayOf(tasks: readonly Pick<Task, 'start' | 'mil
 /** @purity pure */
 export function actualLastDay(task: Task): CalendarDay | null {
   if (progressStatus(task) === 'notStarted') return null
-  return finishSideDayOf(task.actualFinish ?? task.stop ?? null)
+  return finishSideDayOf(task.actualFinish ?? task.actualStop ?? null)
 }
 
 // Spec: FR-011, IV-21, IMPS-403
@@ -421,7 +421,7 @@ type MilestoneMark = Partial<Pick<Task, 'milestone'>>
 
 type PlannedEnds = Pick<Task, 'start' | 'finish'> & MilestoneMark
 
-const START_SIDE_COLUMNS: ReadonlySet<string> = new Set(['start', 'actualStart', 'resume'])
+const START_SIDE_COLUMNS: ReadonlySet<string> = new Set(['start', 'actualStart', 'plannedResume'])
 
 // Spec: T-350, FR-054, WT-2, WT-3, IMPS-908
 /** @purity pure */
@@ -865,7 +865,7 @@ export function reversedActualMinutesOf(within: WorkingCalendar, task: Task): nu
 /** @purity pure */
 export function actualEndOf(task: Task): string | null {
   if (progressStatus(task) === 'notStarted') return null
-  return task.actualFinish ?? task.stop ?? null
+  return task.actualFinish ?? task.actualStop ?? null
 }
 
 // Spec: FR-011, AT-141, IMPS-420, IMPS-421

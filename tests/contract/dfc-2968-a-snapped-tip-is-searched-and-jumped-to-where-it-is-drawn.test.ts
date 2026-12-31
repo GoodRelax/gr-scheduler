@@ -36,7 +36,8 @@ const FR_019_FOLLOWS = '`GRS` は、② の線先を、描くたびに対象の�
 // Spec: T-331, SQ-9
 const SQ_9_SOURCE = '線先が立つ日時（`FR-019`） —— 吸着していれば吸着先のその点の日時、そうでなければ `LeaderTarget.dateTime`（`AT-113`）'
 // Spec: T-332, SJ-6
-const SJ_6_DATE = 'コメントボックスは `SQ-9` と同じ線先が立つ日時'
+// Spec: SJ-6, SQ-9
+const SJ_6_DATE = '`GRS` は、飛ぶ先の日付として、タスクでは `AT-28`、コメントボックスでは `SQ-9` の線先の日時を使うこと。'
 
 const cellsOf = (table: string, id: string): string =>
   unbroken((specTable(table).rows.find((one) => one.id === id)?.cells ?? []).join(' '))

@@ -14,7 +14,7 @@ import {
   type DocumentSettings,
   type StoredViewPlace,
 } from '../../document-model/document-settings/document-settings'
-import { dateTextOf, type CalendarDay, type ScheduleData } from '../../document-model/schedule/schedule'
+import { dateTextOf, type CalendarDay, type ScheduleData, type Task } from '../../document-model/schedule/schedule'
 import { drawnSettingsOf, type ScreenRegions } from '../screen-regions/screen-regions'
 import { placedTaskGroupsOf } from './placed-task-groups'
 import { layoutFromSchedule, type LayoutInView } from './schedule-layout'
@@ -208,6 +208,7 @@ export function fitZoom(
   zoom: NotStoredZoom,
   taskGroupControlsHeightPx?: number,
   shownTaskUids: ReadonlySet<number> | null = null,
+  percentOf: ((task: Task) => number) | null = null,
 ): FitToScreen {
   const drawn = drawnSettingsOf(settings)
   const floorZoomY = zoomYAtPlanHeightFloor(drawn)
@@ -215,7 +216,7 @@ export function fitZoom(
   const runAt = (zoomX: number, zoomY: number, cap: number): LayoutInView =>
     layoutFromSchedule(
       schedule, withVerticalZoomRatio(withDayWidthPx(settings, zoomX * UNIT_DAY_WIDTH_PX), zoomY), regions, cap,
-      taskGroupControlsHeightPx, shownTaskUids,
+      taskGroupControlsHeightPx, shownTaskUids, percentOf,
     )
 
   const atUnity = runAt(1, floorZoomY, deepest)

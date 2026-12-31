@@ -42,13 +42,18 @@ const FR_011_DO_NOT_READ_RIGHT_END_AS_FINISH =
 const FR_011_MILESTONE =
   '`GRS` は、マイルストーンの実績の終了日を、`actualStart` と同じ日にすること（`IMPS-407`・`IMPS-408` の読みをマイルストーンに当てない）。'
 
-const PV_1_ACTUAL_FINISH =
-  'もし覚えている実績が無い場合、`GRS` は、`actualStart` ＝ `start`、`stop` ＝ `FR-011` の床の日（`actualStart` の後に来る稼働日を `_assets/tbl-settings.md` の 表 T-201 の `S-129` − 1 個数えた日）を置くこと。'
+// Spec: PV-1
+const PV_1_ACTUAL_STOP =
+  '`ScreenState` に実績がなく `GRS` が時刻を表示しない間、`GRS` は `actualStart` に `start` の日と表 T-350 の既定の開始時刻を置くこと（仮の決め `OPQ-22`）。' +
+  '`ScreenState` に実績がなく `GRS` が時刻を表示しない間、`GRS` は `actualStop` に `FR-011` の床の日を置くこと。'
 
-const PV_1_OWN_READING = '覚えている実績とは、`PV-4` で外して `ScreenState` が持っている実績のことである。'
+const PV_1_OWN_READING =
+  '`ScreenState` が `PV-4` で外した実績を覚えている間、`GRS` は `actualToRestore` から `actualStart` と `actualStop` を戻すこと。'
 
+// Spec: PV-2
 const PV_2_CELL =
-  '`GRS` は、`actualFinish` ＝ `stop`、`stop` ＝ 空 を置くこと（`FR-011`）。`actualFinish` は実績の最後の日そのものであり、実績バーの右端の位置ではない。`GRS` は、`PV-2` の 2 つの置き換えを 1 回の置き換えで行うこと。`GRS` は、`resumeValid` を `false` にすること。`GRS` は、実績の左端も右端も動かさないこと。'
+  '`GRS` は、`actualStart` を保ち、変更前の `actualStop` を `actualFinish` とする `PA-5` の組み合わせを 1 回の置き換えで記録すること。' +
+  '`GRS` は実績バーの両端を動かさないこと。'
 
 const T_021A = specTable('T-021a')
 
@@ -159,7 +164,7 @@ const accepted = (result: EditResult): Document => {
 }
 
 const pressed = (document: Document): Task => {
-  const next = accepted(editTask(document, { type: 'cycleTaskProgressStatus', taskUid: 1 }, DEFAULT_TASK_GROUP_NAME_FIXTURE))
+  const next = accepted(editTask(document, { type: 'switchTaskToNextProgressStatus', taskUid: 1 }, DEFAULT_TASK_GROUP_NAME_FIXTURE))
   const found = (next.scheduleData.tasks ?? []).find((one) => one.uid === 1)
   if (found === undefined) throw new Error('Task 1 left the document')
   return found
@@ -183,8 +188,11 @@ describe('DFC-572 premises: the clauses and the calendar still read this way', (
   })
 
   it('table T-021a PV-1 and PV-2 still name the last day, not the right end', () => {
-    expect(cellOfRow('PV-1')).toContain(PV_1_ACTUAL_FINISH)
+    // Spec: PV-1, PV-2, IMPS-400, IMPS-395
+    expect(cellOfRow('PV-1')).toContain(PV_1_ACTUAL_STOP)
     expect(cellOfRow('PV-1')).toContain(PV_1_OWN_READING)
+    expect(REQUIREMENTS).toContain('`GRS` は、`actualStart` の後に来る稼働日を `_assets/tbl-settings.md` の表 T-201 の `S-129` − 1 個数えた日を床の日とすること。')
+    expect(REQUIREMENTS).toContain('タスクが完了している間、`GRS` は実績の最後の日に `actualFinish` を使うこと。')
     expect(cellOfRow('PV-2')).toBe(PV_2_CELL)
   })
 
@@ -201,36 +209,34 @@ describe('DFC-572 premises: the clauses and the calendar still read this way', (
 })
 
 describe('DFC-572 table T-021a PV-1: not started -> in progress writes the floor day', () => {
-  // Why: CR-430 lengthened the cycle, so `PV-1` writes its floor day to `stop`
-  // and not `actualFinish`; the day is the actual's last, not the bar's end.
-  // Spec: IMPS-452, IMPS-433
-  it('⭐ 実績の開始と終わりが同じ日の 08:00 〜 17:00 であるとき、その実績は 480 分（1d）である -- PV-1 on a Monday writes stop = actualStart', () => {
+  // Spec: PV-1, IMPS-400, IMPS-407, IMPS-433, IMPS-452
+  it('PV-1 on a Monday writes actualStop on the day of actualStart', () => {
     const task = pressed(documentWith(taskOf({ start: stored(ymd(5)), finish: stored(ymd(9)) })))
     expect(task.actualStart).toBe(startSide(ymd(5)))
     expect(task.actualFinish, 'PV-1: actualFinish stays empty until PV-2').toBeUndefined()
-    expect(task.stop, 'PV-1 floor day').toBe(finishSide(ymd(5)))
+    expect(task.actualStop, 'PV-1 floor day').toBe(finishSide(ymd(5)))
     // Why: the two ends sit on different sides of T-350, so FR-054 compares the day parts.
-    expect(dayOf(task.stop), 'FR-011 last day of a 1-day actual is its start').toEqual(dayOf(task.actualStart))
-    expect(task.stop, 'MUST NOT: the right end').not.toBe(stored(rightEndOf(ymd(5))))
+    expect(dayOf(task.actualStop), 'FR-011 last day of a 1-day actual is its start').toEqual(dayOf(task.actualStart))
+    expect(task.actualStop, 'MUST NOT: the right end').not.toBe(stored(rightEndOf(ymd(5))))
     expect(progressStatus(task)).toBe('inProgress')
   })
 
   it('PV-1 on a Friday still stops that Friday, not on the Saturday right end nor the next worked day', () => {
     const task = pressed(documentWith(taskOf({ start: stored(ymd(9)), finish: stored(ymd(23)) })))
     expect(task.actualStart).toBe(startSide(ymd(9)))
-    expect(task.stop, 'PV-1 floor day').toBe(finishSide(ymd(9)))
+    expect(task.actualStop, 'PV-1 floor day').toBe(finishSide(ymd(9)))
     expect(rightEndOf(ymd(9))).toBe(ymd(10))
-    expect(task.stop, 'MUST NOT: the next worked day (Monday)').not.toBe(stored(ymd(12)))
-    expect(task.stop, 'MUST NOT: the right end (Saturday)').not.toBe(stored(ymd(10)))
+    expect(task.actualStop, 'MUST NOT: the next worked day (Monday)').not.toBe(stored(ymd(12)))
+    expect(task.actualStop, 'MUST NOT: the right end (Saturday)').not.toBe(stored(ymd(10)))
   })
 
-  // Spec: IMPS-409
-  it('⚠️ マイルストーンにはこの読みを当てない —— 長さを持たない点なので（`S-130`、表 T-012 の `SH-5`）、実績の終了日は `actualStart` と同じ日である。 -- PV-1 on a milestone', () => {
+  // Spec: PV-5, IMPS-409
+  it('PV-5 on a milestone places actualStart and actualFinish on the same day', () => {
     const task = pressed(
       // Why: a milestone's start and finish are finish-side date-times (WT-5, CR-940); 00:00:00 would be the end of the 8th.
       documentWith(taskOf({ name: 'Ship', start: finishSide(ymd(9)), finish: finishSide(ymd(9)), milestone: true })),
     )
-    expect(task.stop, 'PV-1: stop stays empty').toBeUndefined()
+    expect(task.actualStop, 'PV-1: stop stays empty').toBeUndefined()
     expect(task.actualStart, 'T-350 WT-5: a milestone start side takes the finish time').toBe(finishSide(ymd(9)))
     expect(task.actualFinish, 'FR-011: a milestone finishes on its actualStart').toBe(task.actualStart)
     expect(progressStatus(task)).toBe('finished')
@@ -240,7 +246,7 @@ describe('DFC-572 table T-021a PV-1: not started -> in progress writes the floor
 describe('DFC-572 table T-021a PV-2: in progress -> finished moves stop to actualFinish', () => {
   const inProgress = (start: string, last: string): Document =>
     documentWith(
-      taskOf({ start: stored(ymd(5)), finish: stored(ymd(23)), actualStart: stored(start), stop: stored(last), resumeValid: true }))
+      taskOf({ start: stored(ymd(5)), finish: stored(ymd(23)), actualStart: stored(start), actualStop: stored(last) }))
 
   it('PV-2 within one week: three worked days from Monday finish on Wednesday, not on the Thursday right end', () => {
     const task = pressed(inProgress(ymd(5), ymd(7)))
@@ -248,8 +254,8 @@ describe('DFC-572 table T-021a PV-2: in progress -> finished moves stop to actua
     expect(lengthOf(ymd(5), dayPart(task.actualFinish))).toBe(3)
     expect(task.actualFinish, 'MUST NOT: the right end').not.toBe(stored(rightEndOf(ymd(7))))
     expect(task.actualStart).toBe(stored(ymd(5)))
-    expect(task.stop, 'PV-2: stop = empty').toBeUndefined()
-    expect(task.resumeValid).toBe(false)
+    expect(task.actualStop, 'PV-2: stop = empty').toBeUndefined()
+    expect(task.isSuspended).toBeUndefined()
     expect(progressStatus(task)).toBe('finished')
   })
 
@@ -260,7 +266,7 @@ describe('DFC-572 table T-021a PV-2: in progress -> finished moves stop to actua
     expect(task.actualFinish, 'PV-2: actualFinish = stop').toBe(stored(ymd(12)))
     expect(task.actualFinish, 'MUST NOT: the right end').not.toBe(stored(ymd(13)))
     expect(task.actualStart).toBe(stored(ymd(8)))
-    expect(task.stop, 'PV-2: stop = empty').toBeUndefined()
+    expect(task.actualStop, 'PV-2: stop = empty').toBeUndefined()
   })
 
   it('PV-2 on a one-day actual standing on a Friday finishes that Friday, not on the Saturday right end', () => {
@@ -275,7 +281,7 @@ describe('DFC-572 table T-021a PV-2: in progress -> finished moves stop to actua
     expect(task.actualFinish, 'PV-2: actualFinish = stop, even on a rest day').toBe(stored(ymd(10)))
     expect(task.actualFinish, 'not the worked day before').not.toBe(stored(ymd(9)))
     expect(task.actualFinish, 'not the worked day after').not.toBe(stored(ymd(12)))
-    expect(task.stop).toBeUndefined()
+    expect(task.actualStop).toBeUndefined()
   })
 
   it('PV-5 on a milestone carrying an actual takes it back to not started', () => {
@@ -286,15 +292,14 @@ describe('DFC-572 table T-021a PV-2: in progress -> finished moves stop to actua
           start: stored(ymd(7)),
           finish: stored(ymd(7)),
           milestone: true,
-          actualStart: stored(ymd(9)),
-          stop: stored(ymd(9)),
-          resumeValid: true,
+          actualStart: finishSide(ymd(9)),
+          actualFinish: finishSide(ymd(9)),
         })),
     )
     // Why: CR-430 gives a milestone two states, one of them carrying an actual,
     // so this press takes the actual off and `ScreenState` alone remembers it.
     expect(task.actualFinish, 'PV-5: the actual comes off').toBeUndefined()
     expect(task.actualStart, 'PV-5: the actual comes off').toBeUndefined()
-    expect(task.stop, 'PV-5: the actual comes off').toBeUndefined()
+    expect(task.actualStop, 'PV-5: the actual comes off').toBeUndefined()
   })
 })

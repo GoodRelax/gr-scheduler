@@ -184,8 +184,11 @@ export const EVERY_KIND = (): Document =>
       span(1, '05-10', '05-21'),
       span(2, '05-10', '05-14', { parent: 1 }),
       span(3, '05-17', '05-26', { parent: 1 }),
-      span(4, '04-12', '04-16', { actualStart: START_OF('2027-05-03'), percentComplete: 10 }),
+      span(4, '04-12', '04-16', { actualStart: START_OF('2027-05-03') }),
       span(5, '04-05', '04-09'),
+      // Why: VO-2 left with CR-949 (T-019 gives task 4 its actualStop), so a milestone whose start differs from its finish
+      // stands for the choose row of two choices (VC-4, FA-4).
+      span(6, '05-10', '05-14', { milestone: true }),
       span(10, '05-10', '05-21', { readOnly: true }),
       span(11, '05-10', '05-14', { parent: 10 }),
       span(12, '05-17', '05-26', { parent: 10 }),
@@ -196,8 +199,8 @@ export const EVERY_KIND = (): Document =>
 export const TWO_ONE_CHOICE_ROWS = (): Document =>
   documentOf(
     [
-      span(4, '05-10', '05-14', { actualStart: START_OF('2027-05-03'), percentComplete: 10 }),
-      span(6, '05-10', '05-14', { actualStart: START_OF('2027-05-04'), percentComplete: 10 }),
+      span(4, '05-10', '05-14', { actualStart: START_OF('2027-05-03') }),
+      span(6, '05-10', '05-14', { actualStart: START_OF('2027-05-04') }),
     ],
     { statusDate: STATUS_DATE },
   )

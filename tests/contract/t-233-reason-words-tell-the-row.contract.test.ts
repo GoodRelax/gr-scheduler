@@ -118,10 +118,12 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   'RS-63': '9983f0724248ebde',
   'RS-64': 'a003e11b7801f478',
   'RS-49': 'bc8994edd6fe60b0',
-  'RS-50': '9c533ceeee152bc5',
+  // Why: CR-949 -- read together with the scene (2026-12-30): the words still tell it.
+  'RS-50': 'c1a21c3a03910b93',
   // Why: CR-933 (BGQA122 Q1) -- the scene names the key taskGroupGapPx, read again with the words (2026-12-27).
   'RS-51': '868c16f2e11f9724',
-  'RS-52': 'cfa96b241d18c1d1',
+  // Why: CR-949 -- read together with the scene (2026-12-30): the words still tell it.
+  'RS-52': '4496297b79e946b5',
   'RS-53': '2f557c98d990dee4',
   'RS-15': '7fda468e873e24ab',
   'RS-54': '8e5695a01eb16a44',
@@ -145,11 +147,11 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   'RS-74': '238d4e9c2280e8c6',
   'RS-75': '58f57993f0cb2b08',
   'RS-76': 'd995616941b8ddc8',
-  'RS-77': '471f8fb6eb30f1a4',
   'RS-78': '26f6fe27cfdfeee5',
   'RS-79': '9c98d592995f59ac',
   'RS-80': '15bd68cb53186bfc',
-  'RS-81': '336ec89c3ace670f',
+  // Why: CR-949 -- read together with the scene (2026-12-30): the words still tell it.
+  'RS-81': 'b20028bacc5f18f6',
   'RS-82': '18fda15e27abdb78',
   'RS-83': '0958905eddaa61e0',
   'RS-84': '0e7ce40d0a0ba296',
@@ -202,6 +204,10 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   'RS-116': '3a3a833dc17ad8dd',
   // Why: CR-947 -- read together: the scene is the write-back that failed, the words hand the earlier content to a download.
   'RS-117': '13a0def170a6c72d',
+  // Why: CR-949 -- new rows, each read together with its scene (2026-12-30).
+  'RS-120': '51fd55ff2ff7f430',
+  'RS-121': 'b7b98165f65f9ff7',
+  'RS-122': 'a3f8d7519a2f30e5',
   // Why: CR-951 (BGQA138 Q1 = a) -- read together: the scenes are a field that refused characters over the column limit
   // (IMPS-2222 one character, IMPS-2223 the rest of a longer entry, IMPS-2224 a URL kept out whole), the words tell that limit.
   // Why: read again after the PR 318 check: RS-130 and RS-131 replace a standing notice instead of adding to it.
