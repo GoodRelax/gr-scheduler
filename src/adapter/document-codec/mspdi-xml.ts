@@ -271,7 +271,7 @@ function readNonElementMarkup(text: string, from: number, stack: readonly OpenEl
   if (text.startsWith('<!DOCTYPE', from)) {
     return {
       ok: false,
-      fault: mspdiFault('', 'a DOCTYPE declaration (FR-023 disables external entities, MUST)'),
+      fault: mspdiFault('', 'a DOCTYPE declaration, which GRS does not accept'),
     }
   }
   if (text.startsWith('<?', from)) {

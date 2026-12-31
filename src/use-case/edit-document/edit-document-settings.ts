@@ -22,6 +22,7 @@ import {
   isNonDaylightTimeZoneKey,
   isTimeZoneKey,
   standardTimeZoneKeyOf,
+  TIME_ZONE_ROWS,
   timeZoneKeyOf,
   utcOffsetOfKey,
   type ScheduleData,
@@ -467,6 +468,7 @@ const TASK_PLACEMENT_DIRECTIONS: Readonly<Record<NonNullable<DocumentSettings['t
 }
 
 const MOST_ADDITIONAL_TIME_ZONES = 4
+const UTC_OFFSET_IN_KEY = /[+-]\d{2}:\d{2}/
 
 /** @purity pure */
 function isStandardOffset(value: unknown): boolean {
@@ -544,6 +546,18 @@ const panelWidthRule: SettingsRule = (value, { settings, limits, taskGroupCount 
   return taskGroupLanes > 0 ? null : reject('CM-111', 'FR-052', 'the width would leave the Task Group Lanes at or below zero')
 }
 
+// Spec: CM-111, FR-156, AV-22, SCN-508
+// Why: neither the schema nor a tool description lists the time zones, so the refusal is where an AI learns them.
+/** @purity pure */
+const additionalTimeZonesRule: SettingsRule = (value) => {
+  if (Array.isArray(value) && value.length > MOST_ADDITIONAL_TIME_ZONES) {
+    return reject('CM-111', 'FR-156', `additionalTimeZones takes at most ${MOST_ADDITIONAL_TIME_ZONES} time zones`)
+  }
+  if (isListOf(value, isAdditionalTimeZone)) return null
+  const offered = TIME_ZONE_ROWS.map((row) => `${UTC_OFFSET_IN_KEY.exec(row.key)?.[0]} ${row.isDaylight ? 'daylight' : 'standard'}`).join(', ')
+  return reject('CM-111', 'FR-156', `additionalTimeZones holds a time zone that GRS does not offer. The time zones that GRS offers: ${offered}`)
+}
+
 // Spec: CM-111, FR-016, FR-039, FR-156, S-487, S-629, IMPS-577
 const SETTINGS_RULES: Readonly<Partial<Record<string, SettingsRule>>> = {
   '/displayScaleRatio': ruleOf('S-234', (value) => DISPLAY_SCALE_STEPS.includes(value as DisplayScaleRatio), 'not a display scale ratio'),
@@ -551,11 +565,7 @@ const SETTINGS_RULES: Readonly<Partial<Record<string, SettingsRule>>> = {
   '/themeHue': ruleOf('S-73', isThemeHue, 'not a theme hue name'),
   '/taskPlacementDirection': ruleOf('S-58', isOneOf(TASK_PLACEMENT_DIRECTIONS), 'not a task placement direction'),
   '/viewTimeZone': ruleOf('FR-156', isViewTimeZone, 'not a view time zone of a standard-time offset'),
-  '/additionalTimeZones': ruleOf(
-    'FR-156',
-    (value) => isListOf(value, isAdditionalTimeZone) && (value as readonly unknown[]).length <= MOST_ADDITIONAL_TIME_ZONES,
-    `not 0 to ${MOST_ADDITIONAL_TIME_ZONES} time zones that GRS offers`,
-  ),
+  '/additionalTimeZones': additionalTimeZonesRule,
   '/dayWidthPx': ruleOf('FR-016', Number.isFinite, 'zoom must be a finite number'),
   '/taskGroupPanelWidthPx': panelWidthRule,
   '/fitDayRange': fitDayRangeRule,

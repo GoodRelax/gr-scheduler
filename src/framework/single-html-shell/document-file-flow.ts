@@ -862,7 +862,10 @@ const REOPEN_REASON_OF_INTAKE_REFUSAL: Readonly<Record<RefusedIntake['refusal'],
 /** @purity pure */
 export function reopenIntakeOf(intake: DecodedIntake, removesMissingReferences: boolean | null): DecodedIntake | ReopenRefusal {
   const tasks = intake.exclusions.droppedTaskNames.map(/** @purity pure */ (name) => name ?? '(no name)')
-  if (tasks.length > 0) return reopenRefused('documentInvalid', `GRS did not reopen the file: opening it would leave out ${String(tasks.length)} task(s): ${tasks.join(', ')}`)
+  if (tasks.length > 0) {
+    const what = `GRS cannot use the dates of ${String(tasks.length)} task(s): ${tasks.join(', ')}. Ask the person to correct the dates in the file.`
+    return reopenRefused('documentInvalid', `GRS did not reopen the file: ${what}`)
+  }
   const absent = absentReferencesOf(intake.document)
   const links = [...intake.exclusions.skippedPredecessorLinks, ...absent.references.skippedPredecessorLinks]
   const parents = [...intake.exclusions.removedParentReferences, ...absent.references.removedParentReferences]
@@ -884,7 +887,8 @@ export function reopenIntakeOf(intake: DecodedIntake, removesMissingReferences: 
 /** @purity pure */
 export function refusalOfDecoding(decoded: DecodedIntake | RefusedIntake | UnreadableMspdi | BrokenIntake): ReopenRefusal | null {
   if ('unlistedFaultCount' in decoded && decoded.structureRefusals.length > 0) {
-    return reopenRefused('documentInvalid', 'GRS did not reopen the file: the task structure was refused', decoded.structureRefusals)
+    const message = 'GRS did not reopen the file: two tasks share a UID, a parent task is missing, or predecessor links form a ring. documentFaults lists the places.'
+    return reopenRefused('documentInvalid', message, decoded.structureRefusals)
   }
   if ('unlistedFaultCount' in decoded || 'repaired' in decoded) return reopenRefused('openedFileUnreadable', NOT_WHOLE_MESSAGE)
   if (!('refusal' in decoded)) return null

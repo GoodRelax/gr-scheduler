@@ -1,4 +1,4 @@
-// File: cr-954-grs-cli-refuses-in-the-relay-shape.contract.test: CR-954: SCN-480 and 483, every refusal of GRS CLI has the shape of GRS Relay.
+// File: cr-954-grs-cli-refuses-in-the-relay-shape.contract.test: CR-954: SCN-480, 483 and 509, every refusal of GRS CLI has the shape of GRS Relay.
 
 import { chmodSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -173,6 +173,7 @@ function expectRefused(ran: Ran, member: string, refusedBy: string, reason: stri
   expect(refusal).toMatchObject({ refusedBy, member, reason })
   expect(refusal['message']).toEqual(expect.any(String))
   expect(refusal['message']).not.toMatch(SPEC_ID)
+  expect(ran.stderr).not.toMatch(SPEC_ID)
   for (const fault of (refusal['documentFaults'] ?? []) as Loose[]) expect(fault['message']).not.toMatch(SPEC_ID)
   expect(ran.stdout).not.toContain(SECRET)
   return refusal
@@ -319,6 +320,38 @@ describe('GRS CLI refuses in the shape of GRS Relay (FR-399)', () => {
     expect(answerOf(ran)).not.toHaveProperty('refusal')
     expect(ran.stdout).toMatch(/"problemCount":\s*[1-9]/)
     expect(ran.stdout).not.toContain(SECRET)
+    expect(folderOf(folder)).toEqual(before)
+  })
+})
+
+describe('GRS CLI answers in JSON when a read tool cannot answer (FR-399)', () => {
+  /** @purity pure */
+  function neverWorking(): string {
+    const plan = documentOf()
+    for (const calendar of plan['scheduleData'].calendars as Loose[]) {
+      calendar['weekDays'] = (calendar['weekDays'] as Loose[]).map((day) => ({ ...day, dayWorking: false }))
+    }
+    return textOf(plan)
+  }
+
+  // Spec: SCN-509, IMPS-2269
+  it('SCN-509 readDelayDiagnosis on a plan with no working day is refused as documentInvalid with exit code 1', async () => {
+    const folder = makeFolder({ [PLAN]: neverWorking() })
+    const before = folderOf(folder)
+    const ran = await runCli(folder, ['readDelayDiagnosis', PLAN])
+    const refusal = expectRefused(ran, 'readDelayDiagnosis', 'page', 'documentInvalid', 1)
+    const faults = refusal['documentFaults'] as Loose[]
+    expect(faults.filter((fault) => fault['reason'] === 'calendarWithoutWorkingDay')).toHaveLength(1)
+    expect(folderOf(folder)).toEqual(before)
+  })
+
+  // Spec: IMPS-2269
+  it.each(['readTasks', 'validateDocument'])('IMPS-2269 %s still answers a plan with no working day', async (member) => {
+    const folder = makeFolder({ [PLAN]: neverWorking() })
+    const before = folderOf(folder)
+    const ran = await runCli(folder, [member, PLAN])
+    expect(ran.code, `${ran.stdout}\n${ran.stderr}`).toBe(0)
+    expect(answerOf(ran)).toMatchObject({ isAccepted: true })
     expect(folderOf(folder)).toEqual(before)
   })
 })

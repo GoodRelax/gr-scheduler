@@ -1,4 +1,4 @@
-// File: cr-954-a-refusal-names-no-specification-row.contract.test: CR-954: SCN-508, AV-3 and AV-22, a text that refuses a command names no specification row and no table.
+// File: cr-954-a-refusal-names-no-specification-row.contract.test: CR-954: SCN-508, AV-3 and AV-22, a text that refuses names no specification row and no table, and says what to correct.
 
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -7,6 +7,9 @@ import { parseAst } from 'vite'
 import { describe, expect, it } from 'vitest'
 
 import { jsonFromDocument } from '../../src/adapter/document-codec/document-codec'
+import { documentFromMspdi } from '../../src/adapter/document-codec/mspdi-codec'
+import { mspdiTask, mspdiText } from '../unit/cr-646-stage'
+import { T_376_ROWS, type ZoneRow } from './cr-755-stage'
 import { UTF8, benchWithOpenedPlan, planDocument, type Loose } from './cr-947-stage'
 
 // Why: every specification row ID and table number has this shape; UTF-8 has it too and names an encoding, not a row.
@@ -72,6 +75,88 @@ describe('a refused command is told with no specification number (AV-3, AV-22)',
     expect(messages.some((message) => message.includes(place)), JSON.stringify(messages)).toBe(true)
     expect(refusal['message']).toMatch(/\S/)
     for (const message of [String(refusal['message']), ...messages]) expect(message).not.toMatch(SPEC_ID)
+  })
+})
+
+const TOO_MANY_ZONES = 'additionalTimeZones takes at most 4 time zones'
+const UNOFFERED_ZONE = 'additionalTimeZones holds a time zone that GRS does not offer. The time zones that GRS offers: '
+
+interface Clock {
+  readonly utcOffset: string
+  readonly zoneNameType: string
+}
+
+// Spec: T-376
+/** @purity pure */
+function clockOfRow(row: ZoneRow): Clock {
+  const minutes = Math.abs(row.offsetMinutes)
+  const two = /** @purity pure */ (value: number): string => String(value).padStart(2, '0')
+  const sign = row.offsetMinutes < 0 ? '-' : '+'
+  return { utcOffset: `${sign}${two(Math.floor(minutes / 60))}:${two(minutes % 60)}`, zoneNameType: row.isDaylight ? 'daylight' : 'standard' }
+}
+
+// Why: the text may write the kind before or after its offsets, one pair or one group at a time.
+/** @purity pure */
+function listedPairs(list: string): string[] {
+  const tokens = list.match(/[+\-\u2212\u00b1]\d{2}:\d{2}|standard|daylight/g) ?? []
+  const isKind = /** @purity pure */ (token: string): boolean => token === 'standard' || token === 'daylight'
+  const ordered = isKind(tokens[0] ?? '') ? tokens : [...tokens].reverse()
+  const pairs: string[] = []
+  let kind = ''
+  for (const token of ordered) {
+    if (isKind(token)) kind = token
+    else pairs.push(`${token} ${kind}`)
+  }
+  return pairs
+}
+
+/** @purity non-pure */
+async function writtenZones(zones: readonly Clock[]): Promise<Loose> {
+  const bench = await benchWithOpenedPlan(UTF8.encode(jsonFromDocument(planDocument('2027-01-08T17:00:00') as never)))
+  return bench.api.applyCommands({
+    expectedStamp: bench.api.readStamp(),
+    commands: [{ type: 'editDocumentSettings', set: { additionalTimeZones: zones } }],
+  } as never) as unknown as Loose
+}
+
+/** @purity pure */
+function messagesOf(outcome: Loose): string[] {
+  expect(outcome['isAccepted']).toBe(false)
+  return ((outcome['refusal'] as Loose)['commandRefusals'] as Loose[]).map((one) => String(one['message']))
+}
+
+describe('a refused time zone write says what to correct (AV-22)', () => {
+  // Spec: SCN-508, AV-22, T-376, IMPS-737
+  it('SCN-508 a time zone GRS does not offer is refused with every offset and name kind of table T-376', async () => {
+    const [message, ...others] = messagesOf(await writtenZones([{ utcOffset: '+09:15', zoneNameType: 'standard' }]))
+    expect(others).toEqual([])
+    expect(message!.slice(0, UNOFFERED_ZONE.length)).toBe(UNOFFERED_ZONE)
+    const offered = T_376_ROWS.map(clockOfRow).map((clock) => `${clock.utcOffset} ${clock.zoneNameType}`)
+    expect(listedPairs(message!.slice(UNOFFERED_ZONE.length)).sort()).toEqual([...offered].sort())
+  })
+
+  // Spec: AV-22, IMPS-735
+  it('AV-22: five time zones that GRS offers are refused as too many', async () => {
+    const outcome = await writtenZones(T_376_ROWS.slice(0, 5).map(clockOfRow))
+    expect(messagesOf(outcome)).toEqual([TOO_MANY_ZONES])
+  })
+
+  // Spec: IMPS-735
+  it('IMPS-735: four time zones that GRS offers are accepted', async () => {
+    const outcome = await writtenZones(T_376_ROWS.slice(0, 4).map(clockOfRow))
+    expect(outcome['isAccepted'], JSON.stringify(outcome['refusal'])).toBe(true)
+  })
+})
+
+describe('an MSPDI text with a DOCTYPE is refused in words (AV-3)', () => {
+  // Spec: AV-3, FR-023
+  it('AV-3: the fault of a DOCTYPE names the declaration and no specification row', () => {
+    const tasks = mspdiTask(1, '2027-01-04T08:00:00', '2027-01-08T17:00:00')
+    const text = mspdiText({ tasks }).replace('<Project', '<!DOCTYPE Project>\n<Project')
+    const read = documentFromMspdi(text, planDocument('2027-01-08T17:00:00') as never)
+    expect(read.ok).toBe(false)
+    if (read.ok) return
+    expect(read.faults.map((fault) => (fault as unknown as Loose)['what'])).toEqual(['a DOCTYPE declaration, which GRS does not accept'])
   })
 })
 

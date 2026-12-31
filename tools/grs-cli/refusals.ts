@@ -7,6 +7,7 @@ const REFUSAL_OF_CAUSE = Object.freeze({
   scheduleUnreadable: { refusedBy: 'page', reason: 'openedFileUnreadable' },
   scheduleSchemaInvalid: { refusedBy: 'page', reason: 'schemaViolation' },
   scheduleProgressInvalid: { refusedBy: 'page', reason: 'documentInvalid' },
+  scheduleCheckFailed: { refusedBy: 'page', reason: 'documentInvalid' },
   scheduleVersionTooNew: { refusedBy: 'page', reason: 'grsJsonVersionTooNew' },
   editedScheduleInvalid: { refusedBy: 'page', reason: 'documentInvalid' },
   stampMissing: { refusedBy: 'page', reason: 'malformedRequest' },

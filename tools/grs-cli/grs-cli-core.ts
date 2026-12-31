@@ -614,16 +614,33 @@ function editedScheduleRefusalOf(text: string, stamp: ReturnType<typeof stampOf>
       details: { stamp, documentFaults: documentFaultsOf(reading) },
     }
   }
-  const { document } = withLostLeaderLinesRemoved(reading.document)
-  const verdict = validateImportedDocument({
-    document: asOpenedForTheCheck(document), fileFormat: 'grsJson', byteLength: Buffer.byteLength(text), emptyRowTaskUids: [],
-  })
-  if (verdict.ok) return undefined
+  const documentFaults = openingFaultsOf(reading.document, Buffer.byteLength(text))
+  if (documentFaults.length === 0) return undefined
   return {
     cause: 'editedScheduleInvalid',
     message: 'GRS CLI did not write the file: GRS cannot open the edited schedule. documentFaults lists the values to correct.',
-    details: { stamp, documentFaults: verdict.refusals.map((one) => documentFaultOf(one as InvariantRefusal)) },
+    details: { stamp, documentFaults },
   }
+}
+
+// Spec: FR-023
+/** @purity pure */
+function openingFaultsOf(document: Document, byteLength: number): NonNullable<Refusal['documentFaults']> {
+  const verdict = validateImportedDocument({
+    document: asOpenedForTheCheck(withLostLeaderLinesRemoved(document).document), fileFormat: 'grsJson', byteLength, emptyRowTaskUids: [],
+  })
+  return verdict.ok ? [] : verdict.refusals.map((one) => documentFaultOf(one as InvariantRefusal))
+}
+
+// Spec: IMPS-2269, SCN-509
+// Why: judged only after a failed read, so readTasks and validateDocument still answer a schedule that the page would refuse to open.
+/** @purity pure */
+function failedReadErrorOf(error: unknown, member: string, schedule: OpenedSchedule | undefined): unknown {
+  if (schedule === undefined || !(error instanceof RelayCallError)) return error
+  const documentFaults = openingFaultsOf(schedule.document, Buffer.byteLength(schedule.original))
+  if (documentFaults.length === 0) return error
+  const message = `GRS CLI cannot answer ${member}: GRS cannot open the schedule. documentFaults lists the values to correct.`
+  return new CliRefusalError({ cause: 'scheduleCheckFailed', message, details: { stamp: stampOf(schedule.document), documentFaults } })
 }
 
 // Section: External reads
@@ -1105,8 +1122,12 @@ async function runInvocation(invocation: Invocation, io: CliIo): Promise<number>
   const document = schedule?.document ?? emptyDocument
   const exportDocument = member === 'exportJson' ? withoutWriterBuiltAt(document) : document
   const api = installAgentApi(createAgentApiWiring(exportDocument, writerName, readSnapshotTimes(io.readCurrentTime())))
-  if (isExporting(member) && schedule !== undefined) return saveExport(member, api, params, schedule.file, io)
-  return printAnswer(await callRelay(api, member, params), io)
+  try {
+    if (isExporting(member) && schedule !== undefined) return await saveExport(member, api, params, schedule.file, io)
+    return printAnswer(await callRelay(api, member, params), io)
+  } catch (error) {
+    throw failedReadErrorOf(error, member, schedule)
+  }
 }
 
 // Spec: FR-399, IMPS-2263, IMPS-2264, IMPS-2265, IMPS-2266, IMPS-2268
