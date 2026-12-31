@@ -785,7 +785,8 @@ describe('FR-028 -- a failure is a VALUE, never a throw', () => {
     }
   })
 
-  it('loses nothing when an element the schema allows cannot become a row -- DELIBERATELY LEFT FAILING', () => {
+  // Spec: IMPS-2320, RS-121, QN-30
+  it('loses nothing silently when an element the schema allows cannot become a row; a reference it leaves out is reported', () => {
     // Why: the schema makes these UIDs optional, so such a file is still MSPDI;
     // refusing with the element named or keeping it are both lawful, silence is not.
     const cases = [
@@ -813,8 +814,21 @@ describe('FR-028 -- a failure is a VALUE, never a throw', () => {
       return lost
     }
     const lostWithEveryUid = lostBy(BASE_TEXT, accepted(BASE_TEXT))
-    const beyond = (lost: ReadonlyMap<string, number>): number =>
-      [...lost].reduce((sum, [name, count]) => sum + Math.max(0, count - Math.max(0, lostWithEveryUid.get(name) ?? 0)), 0)
+    // Why: IMPS-2320 leaves out a link to a task the file no longer names only after QN-30 asks, and lists it under
+    // RS-121; only the elements of a link the read reports are not silent, everything else still counts.
+    const reportedBy = (text: string, links: readonly { readonly successorName: string | null; readonly predecessorUid: number }[]): ReadonlyMap<string, number> => {
+      const told = new Map<string, number>()
+      const tasks = parseXml(text).children.filter((node) => node.name === 'Tasks').flatMap((node) => node.children)
+      for (const link of links) {
+        const task = tasks.find((node) => textAt(node, 'Name') === link.successorName)
+        const node = task?.children.find((child) => child.name === 'PredecessorLink' && textAt(child, 'PredecessorUID') === String(link.predecessorUid))
+        expect(node, `the reported link ${link.successorName ?? ''} <- ${String(link.predecessorUid)} is a PredecessorLink of the file`).toBeDefined()
+        if (node !== undefined) for (const path of pathsOf(node, '/Project/Tasks/Task')) told.set(path, (told.get(path) ?? 0) + 1)
+      }
+      return told
+    }
+    const beyond = (lost: ReadonlyMap<string, number>, told: ReadonlyMap<string, number>): number =>
+      [...lost].reduce((sum, [name, count]) => sum + Math.max(0, count - Math.max(0, lostWithEveryUid.get(name) ?? 0) - (told.get(name) ?? 0)), 0)
     const dropped = cases.flatMap((each) => {
       const read = documentFromMspdi(each.text, CURRENT)
       if (!read.ok) {
@@ -822,10 +836,14 @@ describe('FR-028 -- a failure is a VALUE, never a throw', () => {
         expect(read.faults.some((fault) => fault.at.length > 1), each.why).toBe(true)
         return []
       }
-      const missing = beyond(lostBy(each.text, read.document))
-      return missing === 0 ? [] : [`${each.why}: ${missing} elements went missing`]
+      const told = reportedBy(each.text, read.skippedPredecessorLinks)
+      const missing = beyond(lostBy(each.text, read.document), told)
+      return missing === 0 ? [] : [`${each.why}: ${missing} elements went missing without a report`]
     })
     expect(dropped).toEqual([])
+    // Why: the Task without a UID is kept, and the one link that named it is reported, not dropped in silence.
+    const taskCase = documentFromMspdi(cases[0]?.text ?? '', CURRENT)
+    expect(taskCase.ok && taskCase.skippedPredecessorLinks).toEqual([{ successorName: SAMPLE.childName, predecessorUid: SAMPLE.taskUid }])
   })
 
   it('answers a write with notices beside the text, never a throw', () => {
