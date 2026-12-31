@@ -10,10 +10,10 @@
 | --- | ---: |
 | 画面に出る語 | 1 |
 | MCP の説明だけに出る語 | 0 |
-| 外との約束の群にあり、凍結した契約で突き合わなかった語 | 6 |
+| 外との約束の群にあり、凍結した契約で突き合わなかった語 | 7 |
 | 仕様とコードの中だけの語 | 457 |
 | 確かめ済み（拠り所あり） | 1322 |
-| 計 | 1786 |
+| 計 | 1787 |
 
 ## 画面に出る語（1 語）
 
@@ -26,7 +26,7 @@
 | # | キー | 英語の名 | 日本語の名 | 持ち主 | 群 | 意味（英語） |
 | ---: | --- | --- | --- | --- | --- | --- |
 
-## 外との約束の群にあり、凍結した契約で突き合わなかった語（6 語）
+## 外との約束の群にあり、凍結した契約で突き合わなかった語（7 語）
 
 | # | キー | 英語の名 | 日本語の名 | 持ち主 | 群 | 意味（英語） |
 | ---: | --- | --- | --- | --- | --- | --- |
@@ -35,7 +35,8 @@
 | 3 | `reasonNoOpenedFile` | noOpenedFile | noOpenedFile | reason | 断りと理由 | The GRS page holds no file that GRS can read again. |
 | 4 | `reasonUnsavedEditsExist` | unsavedEditsExist | unsavedEditsExist | reason | 断りと理由 | The GRS page holds unsaved edits, and canDiscardUnsavedEdits true was not given, or the document changed after the refusal that the caller asked the person about. |
 | 5 | `reasonOpenedFileUnreadable` | openedFileUnreadable | openedFileUnreadable | reason | 断りと理由 | GRS could not read the whole file that the person opened: the file is gone, moved, empty, half written, or broken in some places. |
-| 6 | `canDiscardUnsavedEdits` | canDiscardUnsavedEdits | canDiscardUnsavedEdits |  | 断りと理由 | Whether reopenFile may discard the unsaved edits on the GRS page; ask the person first. |
+| 6 | `reasonSaveFolderNotAllowed` | saveFolderNotAllowed | saveFolderNotAllowed | reason | 断りと理由 | The person did not allow GRS Relay to save files in the folder of the full path, or the AI app cannot ask the person. |
+| 7 | `canDiscardUnsavedEdits` | canDiscardUnsavedEdits | canDiscardUnsavedEdits |  | 断りと理由 | Whether reopenFile may discard the unsaved edits on the GRS page; ask the person first. |
 
 ## 仕様とコードの中だけの語（457 語）
 

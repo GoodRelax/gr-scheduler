@@ -6,7 +6,7 @@
 >
 > 土台　`integ/batch-11` の頭 `32ebb7015`。2026-12-31 に develop の `025911c68` を取り込んだ。
 >
-> 残る問い　1（BGQA142 の問 8 の出し直し。GRS Relay のフォルダの許可で、本 CR の範囲ではない）。問 1〜7・9 は 2026-12-31 までに答えが届いた。
+> 残る問い　BGQA142 は 0（問 8-2 の答え「a」は 2026-12-31 に届いた）。問 8-2 の票に無い名と文の案は、7 節の 10 にある。
 
 ---
 
@@ -25,6 +25,14 @@
 
 ### ③ 持ち主に**問わずに決めた**こと（**覆してよい**）
 
+- 決定 32: GRS Relay が任意のフォルダに、人の許しを取って保存する決まりを、本 CR に入れた（`FR-401`、表 T-773）。BGQA142 の問 8-2 の答え「a」に従う。CR-954 が GRS Relay の保存（`AG-12` の ⑨）を既に直しており、別の CR にすると同じ文を 2 度直す。
+- 決定 33: 「いつもよい」は、答えたフォルダの下のフォルダにも効く。設定の保存先のフォルダと `/add-dir` のフォルダが、どちらも下のフォルダを含むので、そろえた。問いの説明の文で人に告げる。
+- 決定 34: 「今回だけ」は 1 回の保存だけに効く。「いいえ」は覚えず、AI には、人に頼まれない限り繰り返さないように告げる（`IMPS-2283`・`IMPS-2288`）。「いいえ」を覚えると、人が考えを変えたときに取り消す所がもう 1 つ要る。
+- 決定 35: 人が許さなかったときと、AI のアプリが人に聞けないときは、同じ理由 `saveFolderNotAllowed` で断り、`message` で分ける。`badFileName` を使うと、AI は名の誤りと読んで名を直し続ける。
+- 決定 36: 開いたフォルダは、保存のたびに客に聞き直す（`IMPS-2280`）。覚えた答えを使うと、人が `/add-dir` のフォルダを外した後も書ける。
+- 決定 37: ネットワークのフォルダ（`\\` で始まるパス）にも、人が許せば保存する。許しがあると分かるまでは触れない（`IMPS-2281`）。触れるだけで、OS が相手のコンピューターに認証の情報を送ることがある。
+- 決定 38: 問いの言語は OS の言語で決める（`IMPS-2282`）。GRS Relay は、AI のアプリの表示の言語を知らない。
+- 決定 39: GRS CLI は、全部のパスを渡せば、どのフォルダにもエクスポートする（`IMPS-2255`）。相対の名の決まりは変えない（`../` は `badFileName`）。GRS CLI は人に聞かない —— AI のアプリが、GRS CLI を走らせる前に人に聞く。
 - 決定 1: `readTasks` の `columnKeys` に `aiUsageNote` を足す。`columnKeys` が空のときは `notes` と同じく返さない。CR-946 の決定 4（「備考は長い」）と同じ理由であり、AI Usage Note は 1024 字まで持てる。`Task.grs` の中の値を 1 列に平らにする形は `taskGroupId` の前例に従う。
 - 決定 2: `IMPS-2198`（AI Usage Note を使わない所）は変えない。`IMPS-2198` が禁じるのは画面と検索と MSPDI であり、AI が名指して読む `readTasks` は含まない。検索と絞り込みの条件にも足さない。
 - 決定 3: 空の `taskUids`・`progressStatuses` は、条件に数えない（指摘 F-14）。`AM-39` の説明は前から「空なら絞らない」であり、`IMPS-2157` に同じ規則を書いた。
@@ -67,10 +75,12 @@
 | `spec-ch4-15.md` の `AG-12` の ⑨、`spec-ch4-17.md` の `NFR-017` と `IMPS-2112`、`spec-ch4-14.md` の `IMPS-2142`、`design-mcp-relay.md` の 5・6、`published-entries.json` | GRS Relay の控えの名を `<名>-auto-bak.<拡張子>` に変えた（決定 29） |
 | `spec-ch4-15.md` の 表 T-667・`AG-2` | 同じ刻を 2 度書かない決まり（`IMPS-2260`）を足し、`AG-2` の「後から来たほうが残る」の注を直した。GRS のページにも効く |
 | `_assets/design-mcp-relay.md` の 6 | 配り方の持ち主として 表 T-772 を指し、入手する所のページの中身に GRS CLI の段を足した |
-| `spec-ch5-01.md` | 要求の数を 189 に、起点のユニットを持たない要求を 13 に直し、`FR-397`〜`FR-400` の確かめる手立てを書いた |
+| `spec-ch5-01.md` | 要求の数を 190 に、起点のユニットを持たない要求を 13 に直し、`FR-397`〜`FR-400` の確かめる手立てを書いた。`FR-401` の起点は `UF-187` である |
 | `_source/agent-api-members.json` | `AM-39` の `columnKeys` の説明、`AV-45`・`AV-47` に `aiUsageNote`。`AV-3`・`AV-4`・`AV-21` に、GRS CLI も同じ値と形で答えることを足した |
 | `_source/glossary.json` | `columnKeys` の説明を直し、`GRS CLI`・`fileChanged`・`writerName` を足した。`refusedBy` の `page`・`relay` と `saveFolderUnavailable` に、GRS CLI での意味を足した |
-| `08-10-test.md` | `UC-013` に `SCN-430`〜`SCN-459`・`SCN-478`〜`SCN-483`・`SCN-488`〜`SCN-495` を足した |
+| `08-10-test.md` | `UC-013` に `SCN-430`〜`SCN-459`・`SCN-478`〜`SCN-483`・`SCN-488`〜`SCN-496`、`UC-012` に `SCN-497`〜`SCN-503` を足した |
+| `spec-ch4-15.md` の `FR-401`・`FR-398`・`AG-12` の ⑨、`design-mcp-relay.md` の 3.1・5・6・7 | GRS Relay が人の許したフォルダに保存する決まり（表 T-773）と、GRS CLI が全部のパスにエクスポートする決まりを書いた（問 8-2 の「a」） |
+| `_source/agent-api-members.json`（と原稿のスキーマ）・`_source/glossary.json` | 理由 `saveFolderNotAllowed`、断りの文 2 つ、人に見せる問いの文（`relayQuestionTexts`）、案内とエクスポートの道具と `fileName` の説明 |
 | 生成物 | `tbl-agent-api-members.md`・`tbl-row-id-prefixes.md`・`agent-api-members.ts`・`mcp-tool-descriptions.json`・`test-inventory.md`・用語集の確かめの 2 つの表（`npm run gen` の各段） |
 
 `docs/spec/A-appendix.md` は変えていない。変更履歴の行は `docs/development-records/changelog.md` にあり、10 節に文を添える。
@@ -79,15 +89,15 @@
 
 | 数 | 見込み | 実測（`check.sh` の前と後） |
 | --- | --- | --- |
-| 要求（uid） | +4 | 248 → 252 |
-| 表 | +4 | 422 → 426 |
-| 表の行（`IMPS-`） | +38（15・5・8・9 と、表 T-667 の 1） | 登録簿の歩いた行 6011 → 6049 |
+| 要求（uid） | +5 | 248 → 253 |
+| 表 | +5 | 422 → 427 |
+| 表の行（`IMPS-`） | +49（15・5・8・9・11 と、表 T-667 の 1） | 登録簿の歩いた行 6011 → 6060 |
 | 図 | 0 | 33 → 33 |
-| 場面 | +44 | `SCN-430`〜`SCN-459`・`SCN-478`〜`SCN-483`・`SCN-488`〜`SCN-495` |
+| 場面 | +52 | `SCN-430`〜`SCN-459`・`SCN-478`〜`SCN-483`・`SCN-488`〜`SCN-503` |
 
 ### 1.2 新しい ID
 
-`FR-397`〜`FR-400`、表 T-769〜表 T-772、`IMPS-2240`〜`IMPS-2260`・`IMPS-2262`〜`IMPS-2278`、`SCN-430`〜`SCN-459`・`SCN-478`〜`SCN-483`・`SCN-488`〜`SCN-495`。2026-12-30 に当てる直前に、取得した枝の全部を `git grep` で調べ、どの枝の番号とも重ならないことを確かめた（CR-951 が `FR-396`・`T-768`・`IMPS-2230` まで、CR-953 が `SCN-423` までを使う）。`SCN-460`〜`SCN-477` は枝 `claude/project-thread-ier6jm` が使うので飛ばした。`SCN-484`〜`SCN-487` も、ほかの 2 つの枝が使うので飛ばした。
+`FR-397`〜`FR-400`、表 T-769〜表 T-772、`IMPS-2240`〜`IMPS-2260`・`IMPS-2262`〜`IMPS-2278`、`SCN-430`〜`SCN-459`・`SCN-478`〜`SCN-483`・`SCN-488`〜`SCN-495`。2026-12-30 に当てる直前に、取得した枝の全部を `git grep` で調べ、どの枝の番号とも重ならないことを確かめた（CR-951 が `FR-396`・`T-768`・`IMPS-2230` まで、CR-953 が `SCN-423` までを使う）。`SCN-460`〜`SCN-477` は枝 `claude/project-thread-ier6jm` が使うので飛ばした。`SCN-484`〜`SCN-487` も、ほかの 2 つの枝が使うので飛ばした。`FR-401`・表 T-773・`IMPS-2279`〜`IMPS-2289`・`SCN-496`〜`SCN-503` は、2026-12-31 に取得した枝の全部を同じく調べて取った。
 
 ---
 
@@ -101,7 +111,7 @@
 ## 3. 変えない範囲
 
 - `GRS JSON` の形式と版、`Agent API` の版、画面の言葉。
-- 取次の道具・保存先・設定。取次はファイルを読まない（`AG-12` の ⑨）。
+- 取次の道具の集まりと、設定の 2 つの項目。
 - MCP バンドルの中身と、普通のチャットの利用者のインストールの手順。
 - GRS CLI が持つ命令の集まり（16 個）。
 - プラグインの宣言の値（名・マーケットプレイスの名・サーバーの名）。CR-952 と BGQA139 が決める。
@@ -121,6 +131,8 @@
 | 編集や上書き 1 回ごとの控えの名（`<名>-auto-bak.<拡張子>`） | ファイルの名 | 合 —— GRS が自分で残したバックアップだと名が言う | 合 —— 日時が無いので、日時付きの控えと別 | 合 —— 人の `.bak`・`-bak-` とも別 | 載せない | BGQA142 の問 9 | 合 |
 | 日時付きの控えの名（`<名>-auto-bak-<年月日>-<時分秒>.json`） | ファイルの名 | 合 —— GRS CLI が自分で残した、いつのバックアップかを名が言う | 合 —— 時刻は PC の時刻 | 合 —— `.bak` とも人の `-bak-` とも別 | 載せない | BGQA142 の問 2-2 | 合 |
 | `outcome` | `--dryRun` の答えの欄 | 合 —— 命令の結果。`Agent API` の `WriteOutcome` と同じ形 | 合 | 合 | 本 CR で足した | BGQA142 の問 2 | 合 |
+| `saveFolderNotAllowed` | 断りの理由 | 合 —— 保存先のフォルダを人が許していない | 合 | 合 —— `saveFolderUnavailable`（使えない）・`badFileName`（名の誤り）と別 | 本 CR で足した | 裁定待ち（7 節の 10） | 案 |
+| `.gr-scheduler/allowed-save-folders.txt` | ファイルの名 | 合 —— 保存を許したフォルダの一覧 | 合 —— 1 行に 1 つのフォルダ | 合 | 載せない | 裁定待ち（7 節の 10） | 案 |
 | `refusedBy` の `page`・`relay`（GRS CLI の答え） | 値 | 否 —— GRS CLI の断りを指さない | 合 | 否 —— `relay` が GRS Relay と GRS CLI の 2 つを指す | GRS CLI での意味を足した | BGQA142 の問 1-2（取次との差を作らない） | 合 —— オーナーが代償を知って選んだ |
 | `grs-cli.mjs`・`grs-cli.mjs.sha256` | 配るファイルの名 | 合 | 合 | 合 | `GRS CLI` の説明に書いた | 今の名。CR-952 が替える | 合 |
 | `cli/`・`server/`・`skills/` | プラグインの中のフォルダ | 合 | 合 | 合 | 載せない | BGQA139 | 合 |
@@ -143,6 +155,8 @@
 | `tools/grs-cli/grs-cli-core.ts`・`cli-help-text.ts`・`README.md` | `Spec:` の行（`FR-397`〜`FR-399` と行の ID。検査 97 が読む）、`columnKeys` の説明、BGQA142 の答え（`refusedBy`・版の見せ方・仮の名の印） |
 | `tools/build_relay_plugin.mjs`・`tools/relay-plugin/`（PR 304） | `cli/` と `skills/` を写す、README の Node.js の版（今は 18 以上）と GRS CLI の段、`plugin.json` と `marketplace.json` の説明文（BGQA142 の問 5）、写しの点検 |
 | `src/framework/mcp-relay-server/`・`src/adapter/` の MCP の答えを作る所 | 取次が自分で断るときの `member` に、呼ばれた道具の名を入れる（表 T-400 の `AV-3`、`SCN-482`）。空の所は `pageNotConnected`・`readSchema` を含む 16 か所（確かめの席の数え） |
+| `src/framework/mcp-relay-server/`（今の保存の `saveNameProblemOf`・`saveTargetOf`・`saveResultOf`）・`src/adapter/mcp-tool-translator/`・`tools/generate_mcp_tool_descriptions.py` | フォルダの許しを調べ、客に `roots/list` と `elicitation/create` を送り、許したフォルダの一覧を読み書きする（`FR-401`、`SCN-497`〜`SCN-503`）。生成器の `RELAY_REFUSALS` に `saveFolderNotAllowed`・`saveFolderQuestionNotShown` を足し、`relayQuestionTexts` を取次へ刷る。`tests/contract/cr-765` の `AV-4` と `cr-796-s7` の ⑨ の文を直す |
+| `tools/grs-cli/`・`tools/relay-plugin/README*.md`・`docs/download/index.html` | GRS CLI の全部のパス（`IMPS-2255`、`SCN-440`・`SCN-496`）、README の許しの段（`IMPS-2289`）、保存先のフォルダの外へは書かないと言う今の文 |
 | `src/entity/document-model/document-stamp/document-stamp.ts`・`src/use-case/apply-document-change/document-change-plan.ts`・`src/framework/single-html-shell/clock-readers.ts`・`document-open-flow.ts`（`stampedAsRead`） | 更新の刻を、前に書いた刻と重ねない（`IMPS-2260`、`SCN-488`〜`SCN-491`）。ページは「元に戻す」で戻した更新の刻も数えるので、文書の刻印だけを見る作りでは足りない |
 | `package.json`・`.gitignore` | GRS CLI の組み立ての命令、`dist-relay/grs-cli.mjs` を追跡する |
 | `tools/artifact-versions.json`・`tools/artifact_versions.mjs` | GRS CLI の入力を `grsRelay` の入力に足す（版の bump は統合役） |
@@ -177,6 +191,8 @@
 | `IMPS-2269` | JSON として読めないファイルを `validateDocument` に渡すと、断らずに `schemaViolation` 1 件と終了コード 0 を返す | `openedFileUnreadable` で断り、終了コード 1 を返す。断らないのは、JSON として読めてスキーマに合わないファイルだけである |
 | `IMPS-2263` | 引数の誤りは、使い方の文だけを出す | `malformedRequest`（`relay`）の JSON も返す。終了コードは 2 のまま |
 | `IMPS-2255` | 出力先のフォルダが無いと断る | フォルダを作って書く |
+| `IMPS-2255` | 全部のパスを `badFileName` で断る | どのフォルダにも書く |
+| `FR-401`・`AG-12` の ⑨ | GRS Relay は全部のパスを `badFileName` で断る | 人が許したフォルダに書く。許しが無ければ聞き、聞けなければ `saveFolderNotAllowed` で断る |
 | `IMPS-2259` | `fileName` だけを返す | `savedFilePath`・`savedFileBytes`・`backupFilePath` を返す |
 
 ---
@@ -208,8 +224,10 @@
 5. ✅ スキルとプラグインの説明、README の Node.js の版の文と GRS CLI の段 —— BGQA142 の問 5-2 の答え「b★参照。」のとおり、古い形式の話を消し、Node.js が無いときの手順を足した。文は BGQA142 の問 5-2 の「決まった文」をそのまま使う
 6. ✅ 許し済み —— `.github/workflows/pages.yml` に 2 行（説明 1 行と、GRS CLI の 2 つのファイルをコピーする 1 行）を足す許し
 7. ✅ 許し済み —— CR-952 が `.github/workflows/pages.yml` の `grs-relay` のファイルの名（71・110 行目と、10・60 行目の説明）を `gr-scheduler-relay` に直す許し（本 CR の範囲ではない。聞き直しを減らすために同じ票で問う）
-8. ❓ GRS Relay と GRS CLI が、任意のフォルダに、人の許可を取って書けるようにする方式（問 8 の出し直し）。本 CR の範囲ではない。決まったら別の CR で仕様を書く
+8. ✅ GRS Relay が、任意のフォルダに、人の許可を取って保存する方式 —— 問 8-2 の答え「a」。`FR-401` に書いた。GRS CLI は全部のパスでどのフォルダにもエクスポートする
 9. ✅ 編集や上書き 1 回ごとの控えの名 —— GRS CLI と GRS Relay の両方で `<名>-auto-bak.<拡張子>`（問 9 の答え「a」、決定 29）
+10. ❓ 問 8-2 の票に無い名と文の案 —— 理由の名 `saveFolderNotAllowed`、一覧のファイルの所と名 `<ホーム>/.gr-scheduler/allowed-save-folders.txt`、問いの英語の文と選択、問いの見出しと説明の文、断りの英文 2 つ、一覧のファイルの説明の行。原稿は `_source/agent-api-members.json` の `relayRefusalTexts`・`relayQuestionTexts`。README とダウンロードページの文の案は、BOSS-Coordinator に返した
+11. ❓ 本物の Claude Code と Claude Desktop で、問いの画面が出るか —— 確かめていない。Claude Desktop で出なければ、`IMPS-2286` のとおり設定の保存先のフォルダだけに保存する。Claude Code でも出なければ、`IMPS-2282`〜`IMPS-2285` を外し、開いたフォルダだけを許す（問 8-2 の票の c）
 
 ### 7.1 CR-952（名替え）が直す所
 
@@ -242,6 +260,8 @@
 - `npm run typecheck`: 赤 2 件（`task-rows-answer.ts` の 48 行と 137 行に `aiUsageNote` が無い）。コードの PR が直す。
 - `npx vitest run`: `Tests 2 failed | 74893 passed | 28 expected fail | 24 skipped | 10 todo (74957)`。赤は `AV-45` の欄の並び（`cr-765`）と `Agent API` の形の指紋（`cr-822`）の 2 件で、どちらも `aiUsageNote` を足したためである。コードの PR が直す（5 節）。変換前の控えの決まりを直した後は、`npx vitest run tests/contract tests/unit/grs-cli` だけを走らせた: `Tests 2 failed | 67881 passed | 28 expected fail | 15 skipped | 9 todo (67935)`、赤は同じ 2 件。
 
+問 8-2 の「a」を書いた後（2026-12-31、`eed96717b` の上）: `npm run gen:check` は通り、`check.sh` は `red: 58 85 97`（97 は `leaf-unbuilt` 8、`below-unbuilt` 439）、`npm run build` は通った。`npm run typecheck` は赤 3 件（前の 2 件と、`AV-4` に足した理由を試験の型が持たない `cr-765` の 1 件）。`npx vitest run tests/contract tests/unit/grs-cli tests/unit/mcp*` の赤は 6 件で、`cr-765`（`AV-4`・`AV-45`）・`cr-822`・`cr-796-s7`（`AG-12` の ⑨ の文 3 つ）である。どれもコードの PR が直す。
+
 GRS CLI の動きは、`node tools/grs-cli/build-standalone.mjs --out <file>` で作ったファイルを `plan/gr-scheduler-plan.json` の写しに走らせて確かめた（2026-12-30）。
 
 - 刻印の無い書き込みは `malformedRequest`・終了コード 1、古い刻印は `staleStamp`・1。どちらも `refusedBy` は `page` である。
@@ -256,6 +276,9 @@ GRS CLI の動きは、`node tools/grs-cli/build-standalone.mjs --out <file>` �
 ---
 
 ## 10. 統合役に書いてほしい台帳の文
+
+- `rulings.md` に足す行 —— BGQA142 の問 8-2「a」（Claude Code を開いたフォルダには聞かずに保存し、ほかのフォルダは Claude Code の画面が 1 回だけ聞く）。`JDG-2761`（「書き込みを許すのは、GRS Relay の設定 で決めたところだけにしよう」）を、問 8-2 の「a」が改める —— 設定の保存先のフォルダに、人が開いたフォルダと人が許したフォルダを足す。`JDG-2762`（既定の保存先）は変わらない。着地は `FR-401`・`AG-12` の ⑨。
+- `changelog.md` —— 「⭐ **GRS Relay は、人が許したフォルダに保存する（`CR-954`、BGQA142 の問 8-2）** —— `FR-401`、表 T-773、場面 `SCN-496`〜`SCN-503`。GRS CLI は全部のパスでエクスポートする（`IMPS-2255`）」。
 
 - `changelog.md` —— 「⭐ **GRS CLI の書き込みの決まりと配り方の仕様を書いた（`CR-954`）** —— `FR-397`〜`FR-400`、表 T-769〜表 T-772、場面 `SCN-430`〜`SCN-459`・`SCN-478`〜`SCN-483`。`readTasks` の列に `aiUsageNote` を足した（`AV-45`・`AV-47`、空の `columnKeys` では返さない）。コードは別の PR」。
 - `FR-400` の根拠は `BGQA139` を引く。統合役が BGQA139 の答えに `JDG-` の番号を付けたら、`FR-400` の根拠の番号を差し替える。
