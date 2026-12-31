@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 654 | 8313 | 9 | 0 | 12 | 4 |
+| `contract` | TS-5 | VT-2 | 654 | 8315 | 9 | 0 | 12 | 4 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 225 | 1491 | 2 | 0 | 0 | 0 |
 | `unit` | TS-6 | - | 340 | 5560 | 0 | 1 | 2 | 4 |
 | `use-case` | TS-1 | VT-1 | 23 | 35 | 0 | 0 | 0 | 0 |
-| **all** | | | 1248 | 15492 | 11 | 1 | 14 | 8 |
+| **all** | | | 1248 | 15494 | 11 | 1 | 14 | 8 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -813,7 +813,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-949-w2-t-762-mspdi-progress-reading.contract.test.ts` | 62 | FR-303 | - | T-019, T-019a, T-762 | AT-187, AT-195, MR-3, MR-4, MR-5, MR-6, MR-7, MR-9, MR-10, MR-11, MR-12, MR-13, MR-14, MR-15, MR-17, MR-18, PA-2, PA-3, RS-121, WT-4, WT-5 | - | - | - | - |
 | `tests/contract/cr-949-w3-t-764-mspdi-dates-and-durations.contract.test.ts` | 31 | - | - | - | DV-8, DV-11, EX-2, EX-3, EX-4, EX-7, EX-9, EX-11, EX-12, EX-14, EX-26, EX-27, EX-28, EX-29, EX-30, EX-31, EX-32, EX-33, EX-38, EX-44, EX-45, EX-46, EX-47, EX-48, EX-49, GK-2, LM-22, MR-14 | - | - | - | - |
 | `tests/contract/cr-949-w3-t-764-work-cost-baseline.contract.test.ts` | 17 | - | - | - | EX-3, EX-5, EX-10, EX-14, EX-34, EX-35, EX-37, EX-38, EX-39, EX-40, EX-41, EX-42, EX-43, EX-50, EX-51, EX-52, MR-4, S-1, S-2, S-3, S-4, S-5, W-1, W-2, W-3, W-4, W-5, W-6, W-7 | - | - | - | - |
-| `tests/contract/cr-949-w4-an-mspdi-open-asks-before-it-takes-the-baseline.contract.test.ts` | 16 | - | - | - | IC-71, IC-72, MG-4, MR-15, MR-16, MR-18, OP-4, OP-9, OP-24, QN-22, QN-23, RS-121, RS-122, SK-10, U-56, U-62, U-72, U-73 | - | - | - | - |
+| `tests/contract/cr-949-w4-an-mspdi-open-asks-before-it-takes-the-baseline.contract.test.ts` | 18 | SWS-8 | VT-2 | T-290 | IC-71, IC-72, MG-4, MR-15, MR-16, MR-18, OP-4, OP-9, OP-24, QN-22, QN-23, RS-121, RS-122, SK-10, U-56, U-62, U-72, U-73 | - | - | - | - |
 | `tests/contract/cr-949-w4-reopen-file-asks-for-the-mspdi-baseline.contract.test.ts` | 5 | - | - | - | AM-38, MR-16, OP-4, OP-22 | - | - | - | - |
 | `tests/contract/cr-949-w6-mr-10-refusals-name-their-t-220-row.contract.test.ts` | 3 | FR-076 | - | T-220 | IV-1, IV-2, MR-10, MR-15, RS-15 | - | - | - | - |
 | `tests/contract/cr-949-w6-reopen-file-leaves-nothing-out.contract.test.ts` | 4 | - | - | - | IV-1, MR-10, MR-14, MR-15, OP-22, RS-50, RS-121 | - | - | - | - |
