@@ -1794,7 +1794,7 @@ NOT_STORED_TARGETS = {
     'NOT_STORED_ENTRANCE_SIZES': (['S-138', 'S-237', 'S-243'],
                                   READ_WHERE_IT_STANDS),
     # CR-890: the dot IMPS-1068 draws at the top right of IC-20 while the Agent
-    # API is on and the page is not linked to GRS Relay. ⛔ NOT FOLDED INTO
+    # API is on and the page is not linked to GoodRelax Scheduler Relay. ⛔ NOT FOLDED INTO
     # NOT_STORED_ICON_SIZES: that constant composes every entrance's box, gap
     # and frame, while S-647 is a mark one entrance lays over its shape.
     # Drawn with the entrance, which no export draws (EP-1, EP-4).
@@ -2188,12 +2188,12 @@ NOT_STORED_TARGETS = {
     # CR-851: S-638, the converter's place on that page, fills {converterUrl}
     # of RS-91 (JDG-3306, JDG-3307) in the same unit for the same reason.
     'NOT_STORED_DOWNLOAD_ADDRESS': (['S-350', 'S-638'], READ_WHERE_IT_STANDS),
-    # CR-905 (JDG-4703, AV-3): GRS Relay's readSchema refuses an older major with
+    # CR-905 (JDG-4703, AV-3): GoodRelax Scheduler Relay's readSchema refuses an older major with
     # grsJsonVersionTooOld and adds the converter's place, the same value RS-91
     # fills. The relay bundle imports nothing of the page's units, so the row
     # stands again in a relay unit, relay-page-admission.ts (CR-921).
     'NOT_STORED_RELAY_CONVERTER_ADDRESS': (['S-638'], READ_WHERE_IT_STANDS),
-    # CR-922 (IMPS-2114): how long GRS Relay waits for the page's answer. Only
+    # CR-922 (IMPS-2114): how long GoodRelax Scheduler Relay waits for the page's answer. Only
     # the relay waits, and the document does not hold the relay's clocks.
     'NOT_STORED_RELAY_CALL_DEADLINE': (['S-654'], READ_WHERE_IT_STANDS),
     # CR-748: the address of the about page, which the help's link above the

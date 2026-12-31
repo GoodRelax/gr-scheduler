@@ -1,4 +1,4 @@
-// File: cr-948-schedule-conversion-instructions.contract.test: Exercises the Agent API conversion instructions through GRS Relay and GRS CLI.
+// File: cr-948-schedule-conversion-instructions.contract.test: Exercises the Agent API conversion instructions through GoodRelax Scheduler Relay and GoodRelax Scheduler Command Line Interface.
 
 import { once } from 'node:events'
 import { PassThrough } from 'node:stream'
@@ -10,8 +10,8 @@ import { startMcpRelay, type McpRelay } from '../../src/framework/mcp-relay-serv
 import startupTemplateManifest from '../../src/framework/single-html-shell/startup-template-manifest.json'
 import prompt from '../../src/use-case/import-schedule-from-image/image-to-grs-json-prompt.json'
 import { imageToJsonPromptText } from '../../src/use-case/import-schedule-from-image/import-schedule-from-image'
-import { HEADLESS_TOOLS, main, type CliIo } from '../../tools/grs-cli/grs-cli-core'
-import { TOOL_NAME } from '../../tools/grs-cli/tool-identity'
+import { HEADLESS_TOOLS, main, type CliIo } from '../../tools/gr-scheduler-cli/gr-scheduler-cli-core'
+import { TOOL_NAME } from '../../tools/gr-scheduler-cli/tool-identity'
 
 vi.mock('node:http', async (importOriginal) => {
   const http = await importOriginal<typeof import('node:http')>()
@@ -75,7 +75,7 @@ function clipboardPrompt() {
   return imageToJsonPromptText('en', startupTemplateManifest.grsJsonVersion).trimEnd()
 }
 
-describe('FR-392 through GRS Relay', () => {
+describe('FR-392 through GoodRelax Scheduler Relay', () => {
   let client: ReturnType<typeof stdioClient>
   let relay: McpRelay | undefined
 
@@ -112,7 +112,7 @@ describe('FR-392 through GRS Relay', () => {
     expect(await client.request<McpToolResult>('tools/call', { name: MEMBER })).toEqual(expected)
     expect(await client.request<McpToolResult>('tools/call', { name: MEMBER, arguments: {} })).toEqual(expected)
 
-    expect(agentParts.relay).toMatch(/^# Handing over the GRS JSON \(GRS Relay\)/)
+    expect(agentParts.relay).toMatch(/^# Handing over the GRS JSON \(GoodRelax Scheduler Relay\)/)
     expect(agentParts.relay).toContain('Call importDocument with source {"grsJsonText"')
     expect(agentParts.relay).toContain('When importDocument refuses with schemaViolation or documentInvalid')
   })
@@ -143,7 +143,7 @@ describe('FR-392 through GRS Relay', () => {
   })
 })
 
-describe('FR-392 through GRS CLI', () => {
+describe('FR-392 through GoodRelax Scheduler Command Line Interface', () => {
   // Spec: SCN-277, SCN-278, SCN-279
   it('given no file, when the AI reads the instructions, then stdout has the shared prompt followed by file validation steps', async () => {
     const cli = cliWithoutFiles()
@@ -155,8 +155,8 @@ describe('FR-392 through GRS CLI', () => {
     expect(agentParts.before).toMatch(unreadableOriginalRule)
     expect(clipboardPrompt()).toMatch(unreadableOriginalRule)
     expect(cli.stdout.join('\n')).not.toContain('percentComplete is 100')
-    expect(agentParts.cli).toMatch(/^# Handing over the GRS JSON \(GRS CLI\)/)
-    expect(agentParts.cli).toContain('grs-cli validateDocument <grs-json-file>')
+    expect(agentParts.cli).toMatch(/^# Handing over the GRS JSON \(GoodRelax Scheduler Command Line Interface\)/)
+    expect(agentParts.cli).toContain('gr-scheduler-cli validateDocument <grs-json-file>')
     expect(agentParts.cli).toContain('Repeat until both counts are 0.')
     expect(agentParts.cli).toContain('Tell the person the counts and the task uids of the other checks')
   })

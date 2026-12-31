@@ -474,11 +474,11 @@ export type ScreenValuesEvent =
   | { readonly type: 'watermarkUnlockAnswered'; readonly isProceeding: ScreenValuesEventCarried['isProceeding'] }
   | { readonly type: 'watermarkUnlockMatched' }
   | { readonly type: 'watermarkUnlockMismatched' }
-  | { readonly type: 'relayConnectionAsked' }
-  | { readonly type: 'relayConnectionAnswered'; readonly isProceeding: ScreenValuesEventCarried['isProceeding'] }
+  | { readonly type: 'relayDialogAsked' }
+  | { readonly type: 'relayDialogAnswered'; readonly isProceeding: ScreenValuesEventCarried['isProceeding'] }
   | { readonly type: 'relayAddressMatched' }
   | { readonly type: 'relayAddressMismatched' }
-  | { readonly type: 'relayConnectionWithdrawn' }
+  | { readonly type: 'relayDialogWithdrawn' }
   | { readonly type: 'settingsEntryPressed' }
   | { readonly type: 'propertiesOfChoiceAsked'; readonly subject: ScreenValuesEventCarried['subject'] }
   | { readonly type: 'selectionMoved'; readonly subject: ScreenValuesEventCarried['subject'] }
@@ -594,7 +594,7 @@ export type ScreenValuesGuardName =
   | 'isShiftZero'
   | 'isSurfaceTarget'
   | 'isWatermarkUnlockSurface'
-  | 'isRelayConnectionSurface'
+  | 'isRelayDialogSurface'
 
 const SCREEN_VALUES_INITIAL_CHILDREN: {
   readonly 'paletteDisplayStateMachine.shown': PaletteDisplayShownState
@@ -772,7 +772,7 @@ const SCREEN_VALUES_GUARDS = {
     event.isOtherThanShownBase,
   isPanelTarget: (event: Extract<ScreenValuesEvent, { readonly type: 'surfaceCloseAsked' }>): boolean =>
     event.target === 'panel',
-  isProceeding: (event: Extract<ScreenValuesEvent, { readonly type: 'watermarkUnlockAnswered' | 'relayConnectionAnswered' }>): boolean =>
+  isProceeding: (event: Extract<ScreenValuesEvent, { readonly type: 'watermarkUnlockAnswered' | 'relayDialogAnswered' }>): boolean =>
     event.isProceeding,
   isRungArmed: (event: Extract<ScreenValuesEvent, { readonly type: 'escapePressed' }>): boolean =>
     event.rung === 'armed',
@@ -816,7 +816,7 @@ const SCREEN_VALUES_GUARDS = {
       : null
     return dialogDisplaySurfaceName === 'U-60'
   },
-  isRelayConnectionSurface: (values: ScreenValues): boolean => {
+  isRelayDialogSurface: (values: ScreenValues): boolean => {
     const dialogDisplaySurfaceName =
       values.currentDialogDisplayState.kind === 'open' ? values.currentDialogDisplayState.surfaceName
       : null
@@ -998,34 +998,34 @@ const REGION_TABLE = regionTable<ScreenValues, ScreenValuesEvent, ScreenValuesEf
             { guard: [{ name: 'isWatermarkUnlockSurface' }], to: 'open', effect: { type: 'raiseNotification', reason: 'RS-41' } },
           ],
         },
-        relayConnectionAsked: {
+        relayDialogAsked: {
           closed: [
             { to: 'open' },
           ],
           open: [
-            { guard: [{ name: 'isRelayConnectionSurface', not: true }, { name: 'isFlowAwaitingAnswer', not: true }], to: 'open', effect: 'tellFlowSurfaceClosed' },
-            { guard: [{ name: 'isRelayConnectionSurface', not: true }, { name: 'isFlowAwaitingAnswer' }], to: 'open', effect: { type: 'raiseNotification', reason: 'RS-27' } },
+            { guard: [{ name: 'isRelayDialogSurface', not: true }, { name: 'isFlowAwaitingAnswer', not: true }], to: 'open', effect: 'tellFlowSurfaceClosed' },
+            { guard: [{ name: 'isRelayDialogSurface', not: true }, { name: 'isFlowAwaitingAnswer' }], to: 'open', effect: { type: 'raiseNotification', reason: 'RS-27' } },
           ],
         },
-        relayConnectionAnswered: {
+        relayDialogAnswered: {
           open: [
-            { guard: [{ name: 'isRelayConnectionSurface' }, { name: 'isProceeding' }], to: 'open', effect: 'checkRelayAddress' },
-            { guard: [{ name: 'isRelayConnectionSurface' }, { name: 'isProceeding', not: true }], to: 'closed' },
+            { guard: [{ name: 'isRelayDialogSurface' }, { name: 'isProceeding' }], to: 'open', effect: 'checkRelayAddress' },
+            { guard: [{ name: 'isRelayDialogSurface' }, { name: 'isProceeding', not: true }], to: 'closed' },
           ],
         },
         relayAddressMatched: {
           open: [
-            { guard: [{ name: 'isRelayConnectionSurface' }], to: 'closed' },
+            { guard: [{ name: 'isRelayDialogSurface' }], to: 'closed' },
           ],
         },
         relayAddressMismatched: {
           open: [
-            { guard: [{ name: 'isRelayConnectionSurface' }], to: 'open', effect: { type: 'raiseNotification', reason: 'RS-99' } },
+            { guard: [{ name: 'isRelayDialogSurface' }], to: 'open', effect: { type: 'raiseNotification', reason: 'RS-99' } },
           ],
         },
-        relayConnectionWithdrawn: {
+        relayDialogWithdrawn: {
           open: [
-            { guard: [{ name: 'isRelayConnectionSurface' }], to: 'closed' },
+            { guard: [{ name: 'isRelayDialogSurface' }], to: 'closed' },
           ],
         },
       },
@@ -1781,7 +1781,7 @@ const REGION_TABLE = regionTable<ScreenValues, ScreenValuesEvent, ScreenValuesEf
     isOpenAccepted: (_values, event) => SCREEN_VALUES_GUARDS.isOpenAccepted(event as Extract<ScreenValuesEvent, { readonly type: 'fileDragEntered' }>),
     isOtherThanShownBase: (_values, event) => SCREEN_VALUES_GUARDS.isOtherThanShownBase(event as Extract<ScreenValuesEvent, { readonly type: 'baseTimeZoneChosen' }>),
     isPanelTarget: (_values, event) => SCREEN_VALUES_GUARDS.isPanelTarget(event as Extract<ScreenValuesEvent, { readonly type: 'surfaceCloseAsked' }>),
-    isProceeding: (_values, event) => SCREEN_VALUES_GUARDS.isProceeding(event as Extract<ScreenValuesEvent, { readonly type: 'watermarkUnlockAnswered' | 'relayConnectionAnswered' }>),
+    isProceeding: (_values, event) => SCREEN_VALUES_GUARDS.isProceeding(event as Extract<ScreenValuesEvent, { readonly type: 'watermarkUnlockAnswered' | 'relayDialogAnswered' }>),
     isRungArmed: (_values, event) => SCREEN_VALUES_GUARDS.isRungArmed(event as Extract<ScreenValuesEvent, { readonly type: 'escapePressed' }>),
     isRungDelayDiagnosisReport: (_values, event) => SCREEN_VALUES_GUARDS.isRungDelayDiagnosisReport(event as Extract<ScreenValuesEvent, { readonly type: 'escapePressed' }>),
     isRungDualCursor: (_values, event) => SCREEN_VALUES_GUARDS.isRungDualCursor(event as Extract<ScreenValuesEvent, { readonly type: 'escapePressed' }>),
@@ -1795,13 +1795,13 @@ const REGION_TABLE = regionTable<ScreenValues, ScreenValuesEvent, ScreenValuesEf
     isShiftZero: (_values, event) => SCREEN_VALUES_GUARDS.isShiftZero(event as Extract<ScreenValuesEvent, { readonly type: 'timeShiftAmountSettled' }>),
     isSurfaceTarget: (_values, event) => SCREEN_VALUES_GUARDS.isSurfaceTarget(event as Extract<ScreenValuesEvent, { readonly type: 'surfaceCloseAsked' }>),
     isWatermarkUnlockSurface: (values, _event) => SCREEN_VALUES_GUARDS.isWatermarkUnlockSurface(values),
-    isRelayConnectionSurface: (values, _event) => SCREEN_VALUES_GUARDS.isRelayConnectionSurface(values),
+    isRelayDialogSurface: (values, _event) => SCREEN_VALUES_GUARDS.isRelayDialogSurface(values),
   },
 })
 
 type ScreenValuesTableParts = {
   readonly carried: {
-    readonly 'dialogDisplayStateMachine.open': (values: ScreenValues, event: Extract<ScreenValuesEvent, { readonly type: 'surfaceEntryPressed' | 'surfaceRaisedByFlow' | 'watermarkEntryPressed' | 'watermarkUnlockAnswered' | 'watermarkUnlockMismatched' | 'relayConnectionAsked' | 'relayConnectionAnswered' | 'relayAddressMismatched' }>) => Pick<ScreenValuesStateCarried, 'surfaceName'>
+    readonly 'dialogDisplayStateMachine.open': (values: ScreenValues, event: Extract<ScreenValuesEvent, { readonly type: 'surfaceEntryPressed' | 'surfaceRaisedByFlow' | 'watermarkEntryPressed' | 'watermarkUnlockAnswered' | 'watermarkUnlockMismatched' | 'relayDialogAsked' | 'relayDialogAnswered' | 'relayAddressMismatched' }>) => Pick<ScreenValuesStateCarried, 'surfaceName'>
     readonly 'dualCursorModeStateMachine.on': (values: ScreenValues, event: Extract<ScreenValuesEvent, { readonly type: 'dualCursorEntryPressed' | 'dualCursorPlaced' }>) => Pick<ScreenValuesStateCarried, 'dualCursor'>
     readonly 'landingMarkDisplayStateMachine.shown': (values: ScreenValues, event: Extract<ScreenValuesEvent, { readonly type: 'continuationMarkClicked' | 'searchJumpLanded' }>) => Pick<ScreenValuesStateCarried, 'landedBy' | 'landedRelatedTasks' | 'landedLink'> & Partial<Pick<ScreenValuesStateCarried, 'landedTarget'>>
   }
@@ -1813,9 +1813,9 @@ type ScreenValuesTableParts = {
     readonly storeGuideCursorMode: 'guideCursorEntryPressed'
     readonly storePropertiesPanelWidthPx: 'propertiesPanelWidthPxSettled'
     readonly askBrowserForFullScreen: 'fullScreenEntryPressed'
-    readonly tellFlowSurfaceClosed: 'surfaceEntryPressed' | 'surfaceRaisedByFlow' | 'surfaceCloseAsked' | 'escapePressed' | 'watermarkEntryPressed' | 'relayConnectionAsked'
+    readonly tellFlowSurfaceClosed: 'surfaceEntryPressed' | 'surfaceRaisedByFlow' | 'surfaceCloseAsked' | 'escapePressed' | 'watermarkEntryPressed' | 'relayDialogAsked'
     readonly matchWatermarkUnlock: 'watermarkUnlockAnswered'
-    readonly checkRelayAddress: 'relayConnectionAnswered'
+    readonly checkRelayAddress: 'relayDialogAnswered'
     readonly clearSelection: 'createdNameSettled'
     readonly storeClearedDualCursor: 'escapePressed' | 'dualCursorEntryPressed' | 'guideCursorEntryPressed'
     readonly storePlacedDualCursorClearingGuide: 'dualCursorEntryPressed'

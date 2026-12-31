@@ -9,7 +9,7 @@ Single-HTML-file Gantt chart scheduler with plan vs. actual, delay diagnosis, MS
 - **Open GRS in your browser:** <https://goodrelax.github.io/gr-scheduler/>
 - **Download GRS:** <https://goodrelax.github.io/gr-scheduler/download/>
   - `GRS.html` -- the whole app in one file. Save `GRS.html` anywhere and open `GRS.html` in your browser; `GRS.html` works offline.
-  - `grs-relay.mcpb` -- GRS Relay, the MCP server that lets an AI app work on the schedule you have open (see below).
+  - `gr-scheduler-relay.mcpb` -- GoodRelax Scheduler Relay, the MCP server that lets an AI app work on the schedule you have open (see below).
   - `grs-server-sync-demo.zip` -- a demo that opens and saves schedules on a small HTTPS server on your PC (Windows).
 
 ## Status: beta
@@ -19,12 +19,12 @@ Single-HTML-file Gantt chart scheduler with plan vs. actual, delay diagnosis, MS
 - The open items are listed in [the handoff](docs/development-records/handoff.md) and the [change requests](change-request/).
 - GRS refuses a file when the first number of the GRS JSON version differs from the first number that the running GRS knows. Keep the `GRS.html` you used together with your files.
 
-## Use with an AI (GRS Relay)
+## Use with an AI (GoodRelax Scheduler Relay)
 
-GRS Relay is an MCP server that links an AI app to the GRS page. GRS Relay works with any AI app that supports MCP (the common way for AI apps to use outside tools). The AI can read the schedule you have open, change the schedule, run the Delay Diagnosis and save files, while you watch every change on the screen. The schedule stays in your browser; GRS Relay keeps no copy.
+GoodRelax Scheduler Relay is an MCP server that links an AI app to the GRS page. GoodRelax Scheduler Relay works with any AI app that supports MCP (the common way for AI apps to use outside tools). The AI can read the schedule you have open, change the schedule, run the Delay Diagnosis and save files, while you watch every change on the screen. The schedule stays in your browser; GoodRelax Scheduler Relay keeps no copy.
 
-- `grs-relay.mcpb` -- in an AI app that reads MCP bundles (.mcpb), install `grs-relay.mcpb` by drag and drop.
-- `grs-relay.mjs` -- in other MCP apps, register `grs-relay.mjs` as an MCP server; `grs-relay.mjs` needs Node.js 18 or later.
+- `gr-scheduler-relay.mcpb` -- in an AI app that reads MCP bundles (.mcpb), install `gr-scheduler-relay.mcpb` by drag and drop.
+- `gr-scheduler-relay.mjs` -- in other MCP apps, register `gr-scheduler-relay.mjs` as an MCP server; `gr-scheduler-relay.mjs` needs Node.js 18 or later.
 
 The steps are on the [download page](https://goodrelax.github.io/gr-scheduler/download/).
 

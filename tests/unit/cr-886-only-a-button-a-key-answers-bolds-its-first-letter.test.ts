@@ -65,7 +65,7 @@ function parentTaskChoiceAnswers(language: Language, isArmed: boolean): readonly
 const SURFACES: readonly { readonly name: string; readonly answersOn: (language: Language) => readonly ConfirmationAnswer[]; readonly isKeyed: boolean }[] = [
   { name: 'Confirmation (NT-7)', answersOn: confirmationAnswers, isKeyed: true },
   { name: 'Watermark Unlock (U-60, WM-7)', answersOn: (language) => modalAnswers(language, 'U-60'), isKeyed: false },
-  { name: 'GRS Relay Connection Dialog (U-69, AG-14)', answersOn: (language) => modalAnswers(language, 'U-69'), isKeyed: false },
+  { name: 'GoodRelax Scheduler Relay Dialog (U-69, AG-14)', answersOn: (language) => modalAnswers(language, 'U-69'), isKeyed: false },
   { name: 'QN-12 armed', answersOn: (language) => parentTaskChoiceAnswers(language, true), isKeyed: false },
   { name: 'QN-12 not armed', answersOn: (language) => parentTaskChoiceAnswers(language, false), isKeyed: false },
 ]

@@ -427,7 +427,7 @@
 #          (source-names-allow.txt, reasons required; JDG-2691 seeds it), or
 #          a stale allow-list line. JDG-2692. Baseline 0
 #   85     tools/artifact_versions.mjs check : an input of the GRS HTML,
-#          grs-relay.mcpb or the server-sync demo zip changed after the line
+#          gr-scheduler-relay.mcpb or the server-sync demo zip changed after the line
 #          holding its version (tools/artifact-versions.json) last moved, or
 #          dist/index.html carries another build version than grsAppBuiltAt.
 #          CR-820, DFC-3737. Baseline 0
@@ -1299,7 +1299,7 @@ PYTHONIOENCODING=utf-8 python "$HERE/check-source-names.py" || failed
 echo ""
 section "85  a published artifact's version moves with its inputs"
 # CR-820 (2026-10-20). A Pages build from a docs-only merge re-stamped
-# grs-relay.mcpb because its version was the HEAD commit's time; the version
+# gr-scheduler-relay.mcpb because its version was the HEAD commit's time; the version
 # now lives in tools/artifact-versions.json. MEASURED 2026-10-20 on 922d57a8b:
 # both artifacts green; a src edit with no bump goes red. Baseline 0.
 node "$REPO/tools/artifact_versions.mjs" check || failed

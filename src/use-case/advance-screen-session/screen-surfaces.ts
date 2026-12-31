@@ -35,7 +35,7 @@ export function screenSurfacesPartsOf(tools: ScreenFileTools): TablePartsFor<Scr
       /** @purity pure */
       'dialogDisplayStateMachine.open': (values, event) => {
         const asked = SURFACE_OPENED_BY[event.type] ?? ('surfaceName' in event ? event.surfaceName : null)
-        // Why: isFlowAwaitingAnswer is the guard of the open -> open rows that raise RS-27 (surfaceEntryPressed, watermarkEntryPressed, relayConnectionAsked).
+        // Why: isFlowAwaitingAnswer is the guard of the open -> open rows that raise RS-27 (surfaceEntryPressed, watermarkEntryPressed, relayDialogAsked).
         const isKept = asked === null || SCREEN_VALUES_GUARDS.isFlowAwaitingAnswer(values)
         return { surfaceName: isKept ? surfaceNameBefore(values) : asked }
       },

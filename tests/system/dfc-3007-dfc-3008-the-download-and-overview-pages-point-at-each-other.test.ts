@@ -21,11 +21,11 @@ test.describe('DFC-3007: the download page wording and the install steps (JDG-25
       expect(found?.href, `① [${word}] opens the overview page`).toMatch(OVERVIEW_ADDRESS)
       expect(found?.target, `① [${word}] opens a new tab`).toBe('_blank')
     }
-    // Why: JDG-2507 replaced the GitHub link beside the download button; the GRS Relay check section links the source on purpose.
+    // Why: JDG-2507 replaced the GitHub link beside the download button; the GoodRelax Scheduler Relay check section links the source on purpose.
     const buttonRows = await page.evaluate(() => [...document.querySelectorAll('.cta a')].map((a) => a.getAttribute('href') ?? ''))
     expect(buttonRows.length, '① both languages hold the row of buttons').toBe(4)
     expect(buttonRows.some((href) => /github\.com/.test(href)), '① the GitHub link beside the download button is gone').toBe(false)
-    // Why: the only GitHub links are the source, the build steps and the GitHub CLI of the GRS Relay check section, once per language.
+    // Why: the only GitHub links are the source, the build steps and the GitHub CLI of the GoodRelax Scheduler Relay check section, once per language.
     const gitHubLinks = await page.evaluate(() => [...document.querySelectorAll('a')].map((a) => ({ href: a.getAttribute('href') ?? '', section: a.closest('[data-lang]')?.getAttribute('data-lang') ?? '' })).filter((one) => /github\.com/.test(one.href)))
     const sourceAddresses = [
       'https://cli.github.com/',
@@ -35,7 +35,7 @@ test.describe('DFC-3007: the download page wording and the install steps (JDG-25
     ]
     for (const lang of ['en', 'ja']) {
       const hrefs = gitHubLinks.filter((one) => one.section === lang).map((one) => one.href).sort()
-      expect(hrefs, `① ${lang}: each GitHub link is one the GRS Relay check section means, once`).toEqual(sourceAddresses)
+      expect(hrefs, `① ${lang}: each GitHub link is one the GoodRelax Scheduler Relay check section means, once`).toEqual(sourceAddresses)
     }
     expect(gitHubLinks.length, '① no GitHub link stands outside the two languages').toBe(sourceAddresses.length * 2)
     expect(text, '③ ja (JDG-2782)').toContain('Claude のデスクトップアプリの Claude（チャット）か Claude Code で使います。')
@@ -48,7 +48,7 @@ test.describe('DFC-3007: the download page wording and the install steps (JDG-25
     expect(text, '⑥ ja').not.toContain('となる予定')
     expect(text.toLowerCase(), '⑥ en').not.toContain('coming soon')
     const headings = await page.evaluate(() => [...document.querySelectorAll('h2, h3, h4')].map((one) => (one.textContent ?? '').trim()))
-    expect(headings, '⑤ the last section says it is for the command line (JDG-2513)').toEqual(expect.arrayContaining(['コマンドラインの Claude Code から使う', 'Use GRS Relay from Claude Code on the command line']))
+    expect(headings, '⑤ the last section says it is for the command line (JDG-2513)').toEqual(expect.arrayContaining(['コマンドラインの Claude Code から使う', 'Use GoodRelax Scheduler Relay from Claude Code on the command line']))
   })
 })
 

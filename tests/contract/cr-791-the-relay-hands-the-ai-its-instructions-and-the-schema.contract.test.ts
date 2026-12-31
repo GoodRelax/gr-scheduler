@@ -14,10 +14,10 @@ type Json = Record<string, unknown>
 const WAIT_MS = 1500
 const POLL_MS = 20
 
-const SCHEMA_URI = 'grs-relay://grs-document.schema.json'
+const SCHEMA_URI = 'gr-scheduler-relay://grs-document.schema.json'
 const SCHEMA_NAME = 'grs-document.schema.json'
 const SCHEMA_MIME = 'application/schema+json'
-const COMMANDS_URI = 'grs-relay://grs-commands.schema.json'
+const COMMANDS_URI = 'gr-scheduler-relay://grs-commands.schema.json'
 const COMMANDS_NAME = 'grs-commands.schema.json'
 const RESOURCE_NOT_FOUND = -32002
 
@@ -191,7 +191,7 @@ describe('CR-791 design 3.1: the resources are the GRS JSON schema and the comma
   })
 
   it('reading any other uri answers MCP error -32002', async () => {
-    for (const uri of ['grs-relay://other.json', 'file:///etc/passwd', 'grs-relay://grs-document.schema.json/x', '']) {
+    for (const uri of ['gr-scheduler-relay://other.json', 'file:///etc/passwd', 'gr-scheduler-relay://grs-document.schema.json/x', '']) {
       const answer = await client.request('resources/read', { uri })
       expect((answer['error'] as Json | undefined)?.['code'], uri).toBe(RESOURCE_NOT_FOUND)
       expect(answer['result']).toBeUndefined()

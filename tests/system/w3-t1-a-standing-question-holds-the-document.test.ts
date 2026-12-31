@@ -14,7 +14,8 @@ const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '
 // Why: each constant ends exactly at its marker, cut from the manuscript as check 39 reads it.
 const NT_7_NO_WRITE =
   '問いが立っている間、`GRS` は、画面からの書き込み（「元に戻す」・やり直しを含む）を 表 T-233 の `RS-27` として捨てること —— 同行は出さない行であり、問いが画面に立っているので、受けなかったことは見える。問いが立っている間、`GRS` は、`Agent API` の書き込みを 表 T-035 の `AG-9` のとおり拒むこと'
-const NT_7_YES_NO = '（`05-07-design.md` の 表 T-067 の `WS-2` と同じ例外である）。`GRS` は、問いの文を、`y` / `n` で答えられる形にすること'
+const NT_7_SAME_EXCEPTION = '（`05-07-design.md` の 表 T-067 の `WS-2` と同じ例外である）'
+const NT_7_YES_NO = '`GRS` は、問いの文を、`y` / `n` で答えられる形にすること'
 
 const WORDS = JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8')) as {
   readonly questions: readonly { readonly specTableRowId: string; readonly text: { readonly ja: string; readonly en: string } }[]
@@ -145,7 +146,7 @@ async function askedStage(): Promise<Stage> {
 
 test.describe('W3-T1 the manuscript these cases are driven by', () => {
   test('NT-7 still reads this way', () => {
-    for (const clause of [NT_7_NO_WRITE, NT_7_YES_NO]) expect(REQUIREMENTS, clause).toContain(clause)
+    for (const clause of [NT_7_NO_WRITE, NT_7_SAME_EXCEPTION, NT_7_YES_NO]) expect(REQUIREMENTS, clause).toContain(clause)
     expect([...NOT_ON_THE_CONFIRMATION].sort(), 'premise: the two rows that are not y / n questions').toEqual(['QN-12', 'QN-9'])
   })
 })

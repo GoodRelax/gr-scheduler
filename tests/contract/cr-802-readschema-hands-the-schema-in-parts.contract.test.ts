@@ -295,8 +295,8 @@ async function connectPage({ relay, client }: Started, answerer: Answerer): Prom
 
 
 
-const SCHEMA_URI = 'grs-relay://grs-document.schema.json'
-const COMMANDS_URI = 'grs-relay://grs-commands.schema.json'
+const SCHEMA_URI = 'gr-scheduler-relay://grs-document.schema.json'
+const COMMANDS_URI = 'gr-scheduler-relay://grs-commands.schema.json'
 
 afterEach(async () => {
   for (const socket of sockets.splice(0)) socket.destroy()
@@ -559,9 +559,9 @@ describe('AM-30 readSchema compares requestedGrsJsonVersion with the version of 
     const document = await jsonOf(client, { part: 'document', requestedGrsJsonVersion: '1.5.0' })
     expect(document['grsJsonVersion']).toBe('1.4.0')
     expect(document['note']).toBe(
-      'GRS Relay knows GRS JSON 1.4.0, and you asked for GRS JSON 1.5.0. ' +
+      'GoodRelax Scheduler Relay knows GRS JSON 1.4.0, and you asked for GRS JSON 1.5.0. ' +
         'When you edit the file, keep every key and every value that the returned schema does not list, unchanged. ' +
-        'Ask the person to update GRS Relay to the latest version.',
+        'Ask the person to update GoodRelax Scheduler Relay to the latest version.',
     )
   })
 
@@ -572,7 +572,7 @@ describe('AM-30 readSchema compares requestedGrsJsonVersion with the version of 
     const content = result['content'] as Json[]
     expect(content.map((one) => one['text'])).toEqual([
       schema,
-      expect.stringContaining('GRS Relay knows GRS JSON 1.4.0, and you asked for GRS JSON 1.4.1.'),
+      expect.stringContaining('GoodRelax Scheduler Relay knows GRS JSON 1.4.0, and you asked for GRS JSON 1.4.1.'),
     ])
   })
 

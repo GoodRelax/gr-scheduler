@@ -78,8 +78,8 @@ export async function openPageResultOf(
   const accepted = (): McpToolResult =>
     mcpToolResultOf(member, { result: { isAccepted: true, pageUrl, ...connectionStatus() } })
   if (opening.page !== null) return accepted()
-  options.log(`GRS Relay [info]: opening http://${host}/#... in the default browser`)
+  options.log(`GoodRelax Scheduler Relay [info]: opening http://${host}/#... in the default browser`)
   if ((await runBrowserTool(options, pageUrl)) === 'opened') return accepted()
-  options.log(`GRS Relay [warn]: the default browser did not open http://${host}/#...`)
+  options.log(`GoodRelax Scheduler Relay [warn]: the default browser did not open http://${host}/#...`)
   return browserNotOpenedResult(pageUrl, member)
 }

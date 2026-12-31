@@ -592,7 +592,7 @@ describe('SEAM-3 WebSocket: who may connect (AG-12 (3) (7), design 5 and 7, CR-6
 
 // Spec: AG-12
 describe('SEAM-3 MCP over stdio: the protocol messages', () => {
-  it('SEAM-3 initialize: echoes the client\'s protocol version, tools and resources capabilities, serverInfo grs-relay', async () => {
+  it('SEAM-3 initialize: echoes the client\'s protocol version, tools and resources capabilities, serverInfo gr-scheduler-relay', async () => {
     const answer = await client.request('initialize', {
       protocolVersion: '2025-03-26',
       capabilities: {},
@@ -602,7 +602,7 @@ describe('SEAM-3 MCP over stdio: the protocol messages', () => {
     expect(result['protocolVersion']).toBe('2025-03-26')
     expect(result['capabilities']).toEqual({ tools: {}, resources: {} })
     const info = result['serverInfo'] as Json
-    expect(info['name']).toBe('grs-relay')
+    expect(info['name']).toBe('gr-scheduler-relay')
     expect(typeof info['version']).toBe('string')
     expect(typeof result['instructions']).toBe('string')
   })

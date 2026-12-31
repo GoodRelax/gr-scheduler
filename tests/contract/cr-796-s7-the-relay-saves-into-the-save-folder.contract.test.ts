@@ -442,6 +442,7 @@ describe('AG-12 (9) / design 7: a name that leaves the folder, or is not the for
     ['..\\escape.json', () => '..\\escape.json'],
     ['sub/../../escape.json', () => 'sub/../../escape.json'],
     ['an absolute path of this machine', (base) => join(base, 'abs-escape.json')],
+    ['the full path of a file inside the save folder', (base) => join(base, 'save', 'inside.json')],
     ['a rooted path /abs-escape.json', () => '/abs-escape.json'],
     ['a drive-relative name C:x.json', () => 'C:x.json'],
     ['a UNC path with backslashes', () => '\\\\server\\share\\a.json'],

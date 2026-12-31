@@ -51,8 +51,8 @@ function temporaryRoot(): string {
 function versionsText(relayAt: string, demoAt: string): string {
   return `${JSON.stringify(
     {
-      grsRelayBuiltAt: relayAt,
-      grsRelayInputs: ['src', 'package-lock.json'],
+      grSchedulerRelayBuiltAt: relayAt,
+      grSchedulerRelayInputs: ['src', 'package-lock.json'],
       serverSyncDemoBuiltAt: demoAt,
       serverSyncDemoInputs: ['demo/server-sync'],
     },
@@ -124,7 +124,7 @@ describe('CR-820 relay_version reads the file, never git', () => {
     const root = temporaryRoot()
     put(root, VERSIONS_FILE, versionsText('2026-10-18T08:12:34Z', '2026-01-05T00:12:34Z'))
     const { artifactBuiltAt } = await relayVersion()
-    expect(artifactBuiltAt('grsRelayBuiltAt', root)).toBe('2026-10-18T08:12:34Z')
+    expect(artifactBuiltAt('grSchedulerRelayBuiltAt', root)).toBe('2026-10-18T08:12:34Z')
     expect(artifactBuiltAt('serverSyncDemoBuiltAt', root)).toBe('2026-01-05T00:12:34Z')
   })
 
@@ -137,9 +137,9 @@ describe('CR-820 relay_version reads the file, never git', () => {
 
   it('a missing value throws', async () => {
     const root = temporaryRoot()
-    put(root, VERSIONS_FILE, `${JSON.stringify({ grsRelayInputs: ['src'], serverSyncDemoBuiltAt: '2026-01-05T00:12:34Z' })}\n`)
+    put(root, VERSIONS_FILE, `${JSON.stringify({ grSchedulerRelayInputs: ['src'], serverSyncDemoBuiltAt: '2026-01-05T00:12:34Z' })}\n`)
     const { artifactBuiltAt, buildVersion } = await relayVersion()
-    expect(() => artifactBuiltAt('grsRelayBuiltAt', root)).toThrow()
+    expect(() => artifactBuiltAt('grSchedulerRelayBuiltAt', root)).toThrow()
     expect(() => buildVersion(root)).toThrow()
   })
 
@@ -147,7 +147,7 @@ describe('CR-820 relay_version reads the file, never git', () => {
     const root = temporaryRoot()
     put(root, VERSIONS_FILE, versionsText(bad, '2026-01-05T00:12:34Z'))
     const { artifactBuiltAt, buildVersion } = await relayVersion()
-    expect(() => artifactBuiltAt('grsRelayBuiltAt', root)).toThrow()
+    expect(() => artifactBuiltAt('grSchedulerRelayBuiltAt', root)).toThrow()
     expect(() => buildVersion(root)).toThrow()
   })
 
@@ -163,25 +163,25 @@ describe('CR-820 relay_version reads the file, never git', () => {
     const printed = JSON.parse(done.stdout) as Version
     const { buildVersion } = await relayVersion()
     expect(printed).toEqual(buildVersion())
-    const file = JSON.parse(readRepoFile(join(process.cwd(), VERSIONS_FILE), 'utf8')) as { grsRelayBuiltAt: string }
-    expect(printed.builtAt).toBe(file.grsRelayBuiltAt)
+    const file = JSON.parse(readRepoFile(join(process.cwd(), VERSIONS_FILE), 'utf8')) as { grSchedulerRelayBuiltAt: string }
+    expect(printed.builtAt).toBe(file.grSchedulerRelayBuiltAt)
     expect(printed.builtAt).toMatch(BUILT_AT)
   })
 
   it('the repository file lists the relay inputs and the demo inputs the specification names', () => {
     const file = JSON.parse(readRepoFile(join(process.cwd(), VERSIONS_FILE), 'utf8')) as {
-      grsRelayInputs: string[]
+      grSchedulerRelayInputs: string[]
       serverSyncDemoBuiltAt: string
       serverSyncDemoInputs: string[]
     }
-    expect([...file.grsRelayInputs].sort()).toEqual(
+    expect([...file.grSchedulerRelayInputs].sort()).toEqual(
       [
         'src',
         'dist/index.html',
         'vite.relay.config.ts',
         'tools/build_relay_bundle.mjs',
         'tools/relay_version.mjs',
-        'tools/grs-cli',
+        'tools/gr-scheduler-cli',
         'tools/grs-json-converter',
         'docs/spec/_source/grs-document.schema.json',
         'docs/spec/_source/grs-commands.schema.json',
@@ -223,7 +223,7 @@ describe('CR-820 check is green until an input changes without a bump', () => {
     commitAll(root, 'input without bump', '2026-02-01T00:00:00Z')
     const answer = tool(root, ['check'])
     expect(answer.status, answer.output).toBe(1)
-    expect(answer.output).toMatch(/^FAIL.*grsRelay/m)
+    expect(answer.output).toMatch(/^FAIL.*grSchedulerRelay/m)
   })
 
   it('a demo input changed with no bump is red for the demo, and the relay key is not blamed', () => {
@@ -233,7 +233,7 @@ describe('CR-820 check is green until an input changes without a bump', () => {
     const answer = tool(root, ['check'])
     expect(answer.status, answer.output).toBe(1)
     expect(answer.output).toMatch(/^FAIL.*serverSyncDemo/m)
-    expect(answer.output).not.toMatch(/^FAIL.*grsRelay/m)
+    expect(answer.output).not.toMatch(/^FAIL.*grSchedulerRelay/m)
   })
 
   it('a new file under an input folder counts as an input change', () => {
@@ -242,16 +242,16 @@ describe('CR-820 check is green until an input changes without a bump', () => {
     commitAll(root, 'new input file', '2026-02-01T00:00:00Z')
     const answer = tool(root, ['check'])
     expect(answer.status, answer.output).toBe(1)
-    expect(answer.output).toMatch(/^FAIL.*grsRelay/m)
+    expect(answer.output).toMatch(/^FAIL.*grSchedulerRelay/m)
   })
 
   it('bump then commit is green, and the written time is the input commit committer time', async () => {
     const root = repoWithBumpedVersions()
     put(root, 'src/main.ts', 'export const one = 2\n')
     commitAll(root, 'input change', '2026-05-06T07:08:09Z')
-    const bumped = tool(root, ['bump', 'grsRelay'])
+    const bumped = tool(root, ['bump', 'grSchedulerRelay'])
     expect(bumped.status, bumped.output).toBe(0)
-    expect(bumped.output).toContain('grsRelayBuiltAt = 2026-05-06T07:08:09Z')
+    expect(bumped.output).toContain('grSchedulerRelayBuiltAt = 2026-05-06T07:08:09Z')
     const { buildVersion } = await relayVersion()
     expect(buildVersion(root)).toEqual({ builtAt: '2026-05-06T07:08:09Z', semver: '2026.506.70809' })
     commitAll(root, 'bump', '2026-05-07T00:00:00Z')
@@ -259,17 +259,17 @@ describe('CR-820 check is green until an input changes without a bump', () => {
     expect(answer.status, answer.output).toBe(0)
   })
 
-  it('bump grsRelay rewrites only that key BuiltAt line and leaves the demo version and the input lists alone', () => {
+  it('bump grSchedulerRelay rewrites only that key BuiltAt line and leaves the demo version and the input lists alone', () => {
     const root = repoWithBumpedVersions()
     put(root, 'src/main.ts', 'export const one = 2\n')
     commitAll(root, 'input change', '2026-05-06T07:08:09Z')
     const before = read(root, VERSIONS_FILE).split('\n')
-    expect(tool(root, ['bump', 'grsRelay']).status).toBe(0)
+    expect(tool(root, ['bump', 'grSchedulerRelay']).status).toBe(0)
     const after = read(root, VERSIONS_FILE).split('\n')
     expect(after).toHaveLength(before.length)
     const changed = after.filter((line, at) => line !== before[at])
     expect(changed).toHaveLength(1)
-    expect(changed[0]).toContain('grsRelayBuiltAt')
+    expect(changed[0]).toContain('grSchedulerRelayBuiltAt')
   })
 
   it('bumping the relay does not clear a stale demo: the demo key still goes red until it is bumped itself', () => {
@@ -277,7 +277,7 @@ describe('CR-820 check is green until an input changes without a bump', () => {
     put(root, 'src/main.ts', 'export const one = 2\n')
     put(root, 'demo/server-sync/start.txt', 'changed\n')
     commitAll(root, 'both inputs', '2026-05-06T07:08:09Z')
-    expect(tool(root, ['bump', 'grsRelay']).status).toBe(0)
+    expect(tool(root, ['bump', 'grSchedulerRelay']).status).toBe(0)
     commitAll(root, 'bump relay', '2026-05-07T00:00:00Z')
     const half = tool(root, ['check'])
     expect(half.status, half.output).toBe(1)
@@ -295,12 +295,12 @@ describe('CR-820 check is green until an input changes without a bump', () => {
     put(root, 'src/main.ts', 'export const one = 3\n')
     const red = tool(root, ['check'])
     expect(red.status, red.output).toBe(1)
-    expect(red.output).toMatch(/^FAIL.*grsRelay/m)
+    expect(red.output).toMatch(/^FAIL.*grSchedulerRelay/m)
     const askedAfter = Date.now() - 2000
-    const bumped = tool(root, ['bump', 'grsRelay'])
+    const bumped = tool(root, ['bump', 'grSchedulerRelay'])
     const askedBefore = Date.now() + 2000
     expect(bumped.status, bumped.output).toBe(0)
-    const written = /grsRelayBuiltAt = (\S+)/.exec(bumped.output)?.[1] ?? ''
+    const written = /grSchedulerRelayBuiltAt = (\S+)/.exec(bumped.output)?.[1] ?? ''
     expect(written).toMatch(BUILT_AT)
     const writtenMs = Date.parse(written)
     expect(writtenMs).toBeGreaterThanOrEqual(askedAfter - 1000)
