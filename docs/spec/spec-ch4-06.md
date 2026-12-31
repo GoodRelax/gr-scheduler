@@ -443,7 +443,7 @@ MSPDI も `Project/StatusDate` だけを持ち、`Project/CurrentDate` は使わ
 | --- | --- | --- | --- |
 | IMPS-562 | 指摘の作り方 | `GRS` は、表 T-310 〜 表 T-312 の観点に当たった 1 件ごとに、指摘を 1 つ作ること。 | FR-131 |
 | IMPS-563 | 読む列 | `GRS` は、検査で文書モデルの列だけを読むこと。 | FR-131 |
-| IMPS-564 | 持ち越した値 | `GRS` は、`grs.passthrough` と `passthrough…` の群（`passthroughCalendars`・`passthroughTasks`・`passthroughResources`・`passthroughAssignments`）の中の値を解釈して判定しないこと。 | FR-131 |
+| IMPS-564 | 持ち越した値 | `GRS` は、`grs.passthrough` と `passthrough…` の群（`passthroughCalendars`・`passthroughTasks`・`passthroughResources`・`passthroughAssignments`）の中の値を解釈して判定しないこと。<br>例外として、MSPDI をエクスポートするとき、`GRS` は、表 T-033 の `EX-5` と表 T-764 の `EX-41` に従って書き戻す行を決めるために、要約タスクの `UID`、割当の `TaskUID` と `ResourceUID`、担当の `UID` と `Name` を読むこと。 | FR-131 |
 | IMPS-565 | 完了の判定 | `GRS` は、完了の判定を 表 T-019a の `PS-2`（`actualFinish` がある）とすること。 | FR-131 |
 | IMPS-566 | 予実期間比と完了 | `GRS` は、予実期間比から完了を判定しないこと。 | FR-131 |
 | IMPS-567 | 指摘の語 | `GRS` は、指摘の語に `Error` ／ `Warning` を用いないこと。 | FR-131 |
