@@ -1,0 +1,223 @@
+// File: dfc-4164-a-release-answers-only-what-it-pressed.contract.test: DFC-4164: a press held on a surface or a question while a file is read answers nothing once another surface or question has taken its place, and a held answer key answers one question (FR-087 T-024a OP-3, OP-4, OP-24; T-028 IN-1; T-037 NT-7).
+
+import { describe, expect, it } from 'vitest'
+
+import { domInputSource } from '../../src/framework/dom-input-source/dom-input-source'
+import { readRepoFile } from '../spec-files'
+import {
+  CONFIRMATION,
+  EXPORT_CHOOSER,
+  IMPORT_LIMITATIONS,
+  OPEN_CHOOSER,
+  UTF8,
+  closeImportReport,
+  jsonBytes,
+  keyOfRow,
+  oneTaskGroupDocument,
+  partName,
+  settle,
+  shellStage,
+  surfaceOfEntrance,
+  there,
+  type ShellStage,
+  type StandInFile,
+} from './cr-610-file-flow-stage'
+import { specTable, unbroken } from './spec-table'
+
+const MSPDI = UTF8.encode(readRepoFile('docs/about/samples/sample-medium-sfa-webapp.en.xml', 'utf8'))
+const THIRD_TASK_GROUP = 'cccccccc-0000-4000-8000-00000000000c'
+const RESET_ENTRY = 'IC-139'
+
+const OP_3 = '`GRS` は、置き換え、合流、重ねの 3 つから取り込み方法を選ぶ入口を示すこと。'
+const OP_4 = '作成者が現在の文書を置き換えるとき、`GRS` は、文書を捨てる前に未保存の編集について確認すること。'
+const OP_24 = '作成者がキャンセルを押したとき、`GRS` は、現在の文書を変えずに開く経路を終えること。'
+
+const ruleOf = (id: string): string => unbroken(specTable('T-024a').rows.find((one) => one.id === id)?.cells.join(' ') ?? '')
+const surfaceNow = (built: ShellStage): string | null => built.last().openModal?.surface ?? null
+const questionNow = (built: ShellStage): string | null => built.last().confirmation?.question ?? null
+
+// Why: the read waits until the case lets it land, so a press can begin before it and end after it.
+function heldBack(file: StandInFile): () => Promise<void> {
+  let release = (): void => undefined
+  const landed = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  const handle = file.handle as { getFile: StandInFile['handle']['getFile'] }
+  const read = handle.getFile.bind(file.handle)
+  handle.getFile = async () => {
+    await landed
+    return read()
+  }
+  return async () => {
+    release()
+    await settle()
+  }
+}
+
+async function beginOpening(built: ShellStage, name: string, bytes: Uint8Array): Promise<() => Promise<void>> {
+  const file = built.file(name, bytes)
+  const land = heldBack(file)
+  built.browser.toOpen.push(file)
+  await built.key(keyOfRow('SK-10'))
+  return async () => {
+    await land()
+    await built.repaint()
+  }
+}
+
+// Why: an opened file and an unsaved merge over it, then Ctrl+R whose read is held back: QN-5 stands when it lands.
+async function beginReopeningOverEdits(built: ShellStage): Promise<() => Promise<void>> {
+  const mine = built.file('mine.json', jsonBytes(there()))
+  await built.open(mine)
+  await built.press(OPEN_CHOOSER(), 'IC-71')
+  await built.open(built.file('third.json', jsonBytes(oneTaskGroupDocument('Third', THIRD_TASK_GROUP, 33))))
+  await built.press(OPEN_CHOOSER(), 'IC-72')
+  await closeImportReport(built)
+  expect(built.loop.hasUnsavedEdits(), 'premise: the merge left an unsaved edit').toBe(true)
+  const land = heldBack(mine)
+  await built.key(keyOfRow('SK-21'))
+  return async () => {
+    await land()
+    await built.repaint()
+  }
+}
+
+const raiseExportChooser = (built: ShellStage): Promise<void> => built.press(surfaceOfEntrance('IC-2'), 'IC-2')
+const raiseWatermarkUnlock = (built: ShellStage): Promise<void> => built.press(surfaceOfEntrance('IC-41'), 'IC-41')
+
+describe('DFC-4164 the manuscript these cases are driven by', () => {
+  it('OP-3, OP-4 and OP-24 still leave the open to the answer of the person', () => {
+    expect(ruleOf('OP-3')).toContain(OP_3)
+    expect(ruleOf('OP-4')).toContain(OP_4)
+    expect(ruleOf('OP-24')).toContain(OP_24)
+  })
+})
+
+// Spec: OP-3, IN-1
+describe('DFC-4164 a press held on the surface before leaves the Open As Dialog standing', () => {
+  it('Given the close entry of the Save As Dialog is held, When the read lands and the press is let go, Then the Open As Dialog stands and still opens the file', async () => {
+    const built = await shellStage()
+    const land = await beginOpening(built, 'theirs.json', jsonBytes(there()))
+    await raiseExportChooser(built)
+    const letGo = await built.hold(EXPORT_CHOOSER(), 'IC-52')
+    await land()
+    expect(surfaceNow(built), 'premise: the Open As Dialog took the place').toBe(OPEN_CHOOSER())
+    await letGo()
+    expect(surfaceNow(built), OP_3).toBe(OPEN_CHOOSER())
+    await built.press(OPEN_CHOOSER(), 'IC-71')
+    expect(built.loop.agentApiSeams().source.readSnapshot().document.scheduleData.project?.title).toBe('There')
+  })
+
+  it('Given a format of the Save As Dialog is held, When the read lands and the press is let go, Then the Open As Dialog stands and nothing is written', async () => {
+    const built = await shellStage()
+    const land = await beginOpening(built, 'theirs.json', jsonBytes(there()))
+    await raiseExportChooser(built)
+    const letGo = await built.hold(EXPORT_CHOOSER(), null, { format: 'IO-2' })
+    await land()
+    await letGo()
+    expect(surfaceNow(built), OP_3).toBe(OPEN_CHOOSER())
+    expect(built.browser.saveQuestions()).toBe(0)
+    await built.press(OPEN_CHOOSER(), 'IC-52')
+    await built.open(built.file('again.json', jsonBytes(there())))
+    expect(surfaceNow(built), 'a later open was taken').toBe(OPEN_CHOOSER())
+  })
+
+  it('Given the OK of the Import Report is held, When the read lands and the press is let go, Then the Open As Dialog stands', async () => {
+    const built = await shellStage()
+    await built.open(built.file('theirs.json', jsonBytes(there())))
+    await built.press(OPEN_CHOOSER(), 'IC-72')
+    expect(surfaceNow(built), 'premise: the merge left its report').toBe(partName('U-62'))
+    const land = await beginOpening(built, 'next.json', jsonBytes(there()))
+    const letGo = await built.hold(partName('U-62'), null, { isImportReportDismiss: true })
+    await land()
+    await letGo()
+    expect(surfaceNow(built), OP_3).toBe(OPEN_CHOOSER())
+  })
+})
+
+// Spec: OP-24, IN-1
+describe('DFC-4164 a press held on the Watermark Unlock leaves the MSPDI limitations to be read', () => {
+  it.each(['proceed', 'cancel'])('Given its %s is held, When an MSPDI lands and the press is let go, Then the limitations stand', async (confirmationAnswer) => {
+    const built = await shellStage()
+    const land = await beginOpening(built, 'theirs.xml', MSPDI)
+    await raiseWatermarkUnlock(built)
+    const letGo = await built.hold(partName('U-60'), null, { confirmationAnswer })
+    await land()
+    expect(surfaceNow(built), 'premise: the limitations took the place').toBe(IMPORT_LIMITATIONS())
+    await letGo()
+    expect(surfaceNow(built), OP_24).toBe(IMPORT_LIMITATIONS())
+  })
+})
+
+// Spec: OP-4, OP-13, QN-5, IN-1
+describe('DFC-4164 a press held on the question before leaves QN-5 to be asked', () => {
+  it.each(['proceed', 'cancel'])('Given the %s of another question is held, When the reopened file lands and the press is let go, Then QN-5 stands and the edits stay', async (confirmationAnswer) => {
+    const built = await shellStage()
+    const land = await beginReopeningOverEdits(built)
+    await built.press(partName('U-31'), RESET_ENTRY)
+    expect(questionNow(built), 'premise: the reset question stands').toBe('QN-11')
+    const letGo = await built.hold(CONFIRMATION(), null, { confirmationAnswer })
+    await land()
+    expect(questionNow(built), 'premise: QN-5 took the place').toBe('QN-5')
+    await letGo()
+    expect(questionNow(built), OP_4).toBe('QN-5')
+    expect(built.loop.hasUnsavedEdits(), OP_4).toBe(true)
+    await built.answer('proceed')
+    expect(questionNow(built)).toBeNull()
+    expect(built.loop.hasUnsavedEdits()).toBe(false)
+  })
+})
+
+// Spec: IN-1
+describe('DFC-4164 a press whose own surface or question still stands is answered as before', () => {
+  it('Given the reset question stands over the Open As Dialog, When its cancel is let go after the read landed, Then the question is answered', async () => {
+    const built = await shellStage()
+    const land = await beginOpening(built, 'theirs.json', jsonBytes(there()))
+    await built.press(partName('U-31'), RESET_ENTRY)
+    const letGo = await built.hold(CONFIRMATION(), null, { confirmationAnswer: 'cancel' })
+    await land()
+    await letGo()
+    expect(questionNow(built)).toBeNull()
+    expect(surfaceNow(built)).toBe(OPEN_CHOOSER())
+  })
+
+  it('Given an entry outside the surface is held, When the read lands and the press is let go, Then the entry acts and the Open As Dialog stands', async () => {
+    const built = await shellStage()
+    const land = await beginOpening(built, 'theirs.json', jsonBytes(there()))
+    await raiseExportChooser(built)
+    const before = built.last().language
+    const letGo = await built.hold(partName('U-31'), 'IC-21')
+    await land()
+    await letGo()
+    expect(built.last().language).not.toBe(before)
+    expect(surfaceNow(built)).toBe(OPEN_CHOOSER())
+  })
+})
+
+// Spec: NT-7
+describe('DFC-4164 a held answer key answers one question', () => {
+  const heardFrom = (events: readonly { readonly key: string; readonly repeat: boolean; readonly ctrlKey?: boolean }[]): string[] => {
+    const listeners = new Map<string, (event: Event) => void>()
+    const host = {
+      innerWidth: 800,
+      innerHeight: 600,
+      addEventListener: (type: string, listener: (event: Event) => void) => void listeners.set(type, listener),
+      removeEventListener: () => undefined,
+    }
+    const heard: string[] = []
+    const source = domInputSource(host as never, () => false, {} as never)
+    source.watchInput((input) => void (input.kind === 'key' && heard.push(input.key)))
+    for (const one of events) {
+      listeners.get('keydown')?.({ code: '', ctrlKey: false, shiftKey: false, altKey: false, metaKey: false, preventDefault: () => undefined, ...one } as unknown as Event)
+    }
+    return heard
+  }
+
+  it.each(['y', 'n', 'Y', 'N'])('Given %s is held, When its keydown repeats, Then only the first one is reported', (key) => {
+    expect(heardFrom([{ key, repeat: false }, { key, repeat: true }, { key, repeat: true }])).toEqual([key.toUpperCase()])
+  })
+
+  it('Given Ctrl+Y is held, When its keydown repeats, Then every one is reported, so redoing goes on', () => {
+    expect(heardFrom([{ key: 'y', repeat: false, ctrlKey: true }, { key: 'y', repeat: true, ctrlKey: true }])).toEqual(['Y', 'Y'])
+  })
+})
