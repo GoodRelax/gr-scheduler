@@ -433,7 +433,7 @@ erDiagram
 | AT-12 | `Project` | `startDate` | 日時 | 可 | — | Own | `Project/StartDate` | プロジェクトの開始日 |
 | AT-18 | `Project` | `calendarUid` | 整数（`Uid`） | 可 | FK | Consume | `Project/CalendarUID` | 稼働日を数えるカレンダー。このキーが無いか、calendars[] のどの uid にも当たらないとき、GRS は isBaseCalendar が true の最初のカレンダーを使い、それも無ければ組み込みの月曜〜金曜のカレンダーを使う |
 | AT-154 | `Project` | `defaultStartTime` | 時刻 | 可 | — | Own | `Project/DefaultStartTime` | 既定の開始時刻。GRS は、GRS が日単位で決める開始に、この時刻を付ける。キーが無いとき、GRS は 08:00:00 を使う |
-| AT-155 | `Project` | `defaultFinishTime` | 時刻 | 可 | — | Own | `Project/DefaultFinishTime` | GRS は日単位で決めるタスクと前回予定の終了日、実績終了日、実績最終日、期限、基準日に既定の終了時刻を使う。GRS はマイルストーンの開始日、実績開始日、再開予定日にも終了時刻を使う。GRS は既定の終了時刻を省いた文書に `S-483` を使う。終了時刻が `00:00:00` のとき、GRS は日付だけの D を D の `00:00:00` と書いて読み、バーは D の前の日で終わる。GRS は日 D の終わりを翌日の `00:00:00` と書く（`IMPS-909`）。 |
+| AT-155 | `Project` | `defaultFinishTime` | 時刻 | 可 | — | Own | `Project/DefaultFinishTime` | GRS は日単位で決めるタスクと前回予定の終了日、実績終了日、実績最終日、期限、基準日に既定の終了時刻を使う。GRS はマイルストーンの開始日、実績開始日、再開予定日にも終了時刻を使う。GRS は既定の終了時刻を省いた文書に `S-483` を使う。終了時刻が `00:00:00` のとき、タスクの終了日・実績終了日・実績最終日・前回予定の終了は、仕事を含む最後の日の翌日の `00:00:00` と書く。例えば、1/8 まで続くタスクの終了日は 1/9 の `00:00:00` であり、1/8 の `00:00:00` と書くとバーは 1/7 で終わる。マイルストーンのすべての日付・期限・基準日には翌日を使わず、1/8 のマイルストーンは 1/8 の `00:00:00` と書く（`IMPS-909`）。 |
 | AT-14 | `Project` | `minutesPerDay` | 整数 | 可 | — | Own | `Project/MinutesPerDay` | 1 日の稼働の分。キーが無いとき、GRS は 480 を使う。1 日の稼働時間の合計がこの値と違うとき、GRS は開くときに警告する |
 | AT-15 | `Project` | `minutesPerWeek` | 整数 | 可 | — | Own | `Project/MinutesPerWeek` | 1 週あたりの分数 |
 | AT-16 | `Project` | `daysPerMonth` | 整数 | 可 | — | Own | `Project/DaysPerMonth` | 1 か月あたりの日数 |

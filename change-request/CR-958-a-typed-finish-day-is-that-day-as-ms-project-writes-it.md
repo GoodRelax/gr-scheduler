@@ -74,7 +74,7 @@
 | `_source/notification-reasons.json` に `RS-144`、`_source/display-words.json` に `RS-144` | 知らせ「長さ0のタスクは設定できません。」 |
 | `_source/notification-reasons.json`・`_source/display-words.json` の `RS-58`・`RS-145`、`spec-ch4-12.md` の `FX-1` | タスク用の文と、全体表示の期間用の文を分ける |
 | `_source/erd.json` の `AT-155`、`_source/image-to-grs-json-prompt.en.md`・`.ja.md`、`_source/agent-api-members.json` の `schemaNotes`、`docs/guides/schedule-to-grs-json/prompt-ja.md`・`prompt-en.md` | AI に向けた 0:00 の文書の書き方（裁定 3）。配る `GRS Relay` と `GRS CLI` の写し（`plugins/`・`dist-relay/`）は、統合役が組み直す |
-| `08-10-test.md` | `SCN-570`〜`SCN-589`、`SCN-610`〜`SCN-634`。場面は、確かめるユースケースの Feature に置く |
+| `08-10-test.md` | `SCN-570`〜`SCN-589`、`SCN-610`〜`SCN-635`。場面は、確かめるユースケースの Feature に置く |
 | 生成物 | `npm run gen` で作り直した物（`fig-erd-detail.md`・`grs-document.schema.json`・`tbl-notification-reasons.md`・`tbl-row-id-prefixes.md`・`source-relations.json`・`src` の 3 つの生成物） |
 
 ## 2. MS Project で確かめた事
@@ -194,6 +194,14 @@
 | 新-9 | 案 1（台本の案 D）に替えた（決定 9、BOSS-Coordinator の判断）。`WH-6`、`SCN-630`〜`SCN-632`・`SCN-634` |
 | 軽-11 | 決定 9 に、0 件だった組を名指した |
 | 軽-12 | 10 節の `DFC-4175` の「前からある動き」から、長さ 0 のタスクを除いた |
+
+5 回目（読んだ頭 `aa22a539c`）の指摘への答え。
+
+| 指摘 | 答え |
+| --- | --- |
+| 軽-13 | `IMPS-909` に、打った実績の終わりを床へ持ち上げるときを除く句を足した |
+| 軽-14 | 開始より前の終わりは、持ち上げずに断る（BOSS-Coordinator の判断、2026-12-31。予定の側と同じ）。`IMPS-403`、`SCN-635`。遅延診断の候補の行は、`IMPS-680` のとおり持ち上げた値を渡す |
+| 軽-15 | `AT-155` の日本語の説明を、英語の新しい文にそろえた |
 
 ## 9. 本 CR のコードで直す別の不具合（決定 11）
 
