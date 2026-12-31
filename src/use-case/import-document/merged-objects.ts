@@ -419,7 +419,7 @@ function answeredImportCountOf(sameSource: readonly Task[], input: MergeInput, o
   return isAnotherFile ? undefined : count
 }
 
-// Spec: MG-11, MG-13, AT-106, AT-108
+// Spec: MG-11, MG-13, AT-106, AT-107, AT-108
 /** @purity pure */
 function taskUidsOfLastImport(current: MergeLists, incoming: MergeLists, input: MergeInput, uids: TaskUidMapping): ReadonlySet<number> {
   const projectUid = heldValue(incoming.project.uid)
@@ -428,9 +428,11 @@ function taskUidsOfLastImport(current: MergeLists, incoming: MergeLists, input: 
   const lastCount = projectUid === undefined
     ? answeredImportCountOf(sameSource, input, new Set(uids.overwritten))
     : Math.max(0, ...sameSource.map(/** @purity pure */ (task) => task.grs.importOrigin?.mspdiImportCountWhenLastIncluded ?? 0))
+  const uidsInFile = new Set(incoming.tasks.map(/** @purity pure */ (task) => task.uid))
   return new Set(
     sameSource
-      .filter(/** @purity pure */ (task) => task.grs.importOrigin?.mspdiImportCountWhenLastIncluded === lastCount)
+      .filter(/** @purity pure */ ({ grs: { importOrigin } }) =>
+        importOrigin !== undefined && importOrigin.mspdiImportCountWhenLastIncluded === lastCount && !uidsInFile.has(importOrigin.sourceTaskUid))
       .map(/** @purity pure */ (task) => task.uid),
   )
 }

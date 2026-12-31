@@ -26,11 +26,13 @@
 - 決定 3 —— 最も多い番号が 2 つ以上あるときと、「前回」のタスクに人が「別のもの」と答えたときは、一覧を出さない。要るタスクを消させるより、告げないほうが害が小さい。
 - 決定 4 —— GRS JSON にも同じ決まりを当てる。GRS で始めた文書は `Project.uid` を持たない。
 - 決定 5 —— 空の `Project/UID` を、`Project/UID` が無いのと同じに扱う（`MG-1`）。直す前は、空の `Project/UID` を持つ 2 つのファイルを同じマスタとみなし、問わずにタスクを上書きした。新しく記録する出自にも、空の `sourceProjectUid` を書かない。
+- 決定 6 —— 元の `UID`（`sourceTaskUid`）が今回のファイルに有るタスクは、一覧に入れない。「別のもの」と答えたタスクは、同じファイルをもう 1 度合流させると新しい写しとして届くので、古い写しは「届かなかった」に当たらない。
 
 ### 残る限界
 
 - 別のファイルが同じタスクを上書きすると、タスクの出自は後のファイルに移る。元のマスタからそのタスクが消えても、一覧に出ない。例: A（1、2）、B（1 を同じものと答える、11）、A（2 だけ）の順に合流させると、`GRS` はタスク 1 を告げない。
 - `Project/UID` の有るファイルを合流させた後に、同じマスタの `Project/UID` の無いファイルを合流させたときも、出自が続かないので、消えたタスクを告げない。
+- `Project/UID` の無いファイルで、一度減ったタスクがまとめて戻ると、最も多い番号が古い回を指し、その間に足されて消えたタスクを告げない。例: A（1〜10）、A（1、2、11）、A（1〜10）の順に合流させると、`GRS` はタスク 11 を告げない。
 
 ---
 
@@ -39,26 +41,26 @@
 | 所 | 変えたこと |
 | --- | --- |
 | `spec-ch4-13.md` 表 T-032 の `MG-1` | 空の `Project/UID` を、無いのと同じに扱う文を足す |
-| `spec-ch4-13.md` 表 T-032 の `MG-11` | 一覧に入れるタスクを、同じ外部 WBS マスタの前回のインポートのタスクに限る文と、前回を特定できない場合の文を足す |
+| `spec-ch4-13.md` 表 T-032 の `MG-11` | 一覧に入れるタスクを、同じ外部 WBS マスタの前回のインポートのタスクに限る文と、前回を特定できない場合の文と、古い写しを除く文を足す |
 | `spec-ch4-13.md` 表 T-032 の `MG-13` | `MG-11` の「前回」の番号の求め方を、`Project/UID` の有る場合と無い場合に分けて足す |
-| `08-10-test.md` の `UC-014` | `SCN-57` の合流するファイルを、前回と同じ `Project/UID` のファイルにする。`SCN-675`〜`SCN-680` を足す |
+| `08-10-test.md` の `UC-014` | `SCN-57` の合流するファイルを、前回と同じ `Project/UID` のファイルにする。`SCN-675`〜`SCN-681` を足す |
 | `src/use-case/import-document/merged-objects.ts` | `taskUidsOfLastImport` が、同じマスタの前回のインポートのタスクを求める。出自に空の `sourceProjectUid` を書かない |
 | `src/use-case/import-document/import-document.ts` | `judgedSource` が、空の `Project/UID` を判別できないとする |
 
 ### 1.1 数の見込み
 
-要求 0、表 0、図 0、表の行 0、場面 6。画面の言葉・設定値・命令・`Agent API`・GRS JSON のキーの変更は 0。
+要求 0、表 0、図 0、表の行 0、場面 7。画面の言葉・設定値・命令・`Agent API`・GRS JSON のキーの変更は 0。
 
 ### 1.2 新しい ID が空いていること（2026-12-31、develop `7029f8a02` と、新しい順に 45 本の枝で測った）
 
 - `CR-962` —— 0 件。
-- `SCN-675`〜`SCN-680` —— この PR の枝のほかに 0 件。develop の最大は `SCN-664`。
+- `SCN-675`〜`SCN-681` —— この PR の枝のほかに 0 件。develop の最大は `SCN-664`。
 
-## 2. 影響（`impact.py`・`induced.py`、2026-12-31）
+## 2. 影響（`impact.py`・`induced.py`、2026-12-31。直した後の仕様で測った）
 
 - `impact.py MG-11`: 要求 2 件（`FR-056`・`FR-076`）、参照 10 箇所。`CP-53`・`PI-53` は既に「同じマスタの前回」と書くので変えない。`PI-10`・`RS-73`・状態機械の `missingTaskNames` は `MG-11` を指すだけなので変えない。
-- `impact.py MG-1`: 要求 3 件、参照 6 箇所。`impact.py MG-13`: 要求 0 件、参照 2 箇所。どれも変えない。
-- `induced.py MG-1 MG-11 MG-13 FR-056 T-032`: 輪 0。
+- `impact.py MG-1`: 要求 3 件、参照 5 箇所。`impact.py MG-13`: 要求 1 件、参照 3 箇所。どれも変えない。
+- `induced.py MG-1 MG-11 MG-13 FR-056 T-032`: 輪 1（`MG-11` と `MG-13` が互いを指す）。2 行を同じ回に書いた。
 
 ## 3. 名の対応（NDD）
 
@@ -68,4 +70,4 @@
 
 | 場面 | 試験 |
 | --- | --- |
-| `SCN-57`・`SCN-675`〜`SCN-680` | `tests/contract/dfc-4181-a-merge-names-only-the-missing-tasks-of-its-own-project.contract.test.ts`（MSPDI と GRS JSON の両方） |
+| `SCN-57`・`SCN-675`〜`SCN-681` | `tests/contract/dfc-4181-a-merge-names-only-the-missing-tasks-of-its-own-project.contract.test.ts`（MSPDI と GRS JSON の両方） |
