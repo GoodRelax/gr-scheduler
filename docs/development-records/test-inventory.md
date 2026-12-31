@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 683 | 8830 | 9 | 0 | 13 | 6 |
+| `contract` | TS-5 | VT-2 | 684 | 8835 | 9 | 0 | 13 | 6 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 225 | 1491 | 2 | 0 | 0 | 0 |
 | `unit` | TS-6 | - | 346 | 5695 | 0 | 1 | 2 | 4 |
 | `use-case` | TS-1 | VT-1 | 23 | 41 | 0 | 0 | 0 | 0 |
-| **all** | | | 1283 | 16150 | 11 | 1 | 15 | 10 |
+| **all** | | | 1284 | 16155 | 11 | 1 | 15 | 10 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -769,7 +769,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-916-grs-relay-reconnects-within-a-minute-and-names-the-ai.contract.test.ts` | 24 | - | VT-2 | T-286 | AG-12, ED-2, NT-3, RS-90, RS-105, RS-106, RS-107 | - | - | - | - |
 | `tests/contract/cr-918-imps-764-a-zoned-date-time-from-mspdi.test.ts` | 12 | FR-021 | - | - | EX-4, EX-29, EX-39, MR-13 | - | - | - | - |
 | `tests/contract/cr-918-w2-a-saved-document-opens-after-the-settings-names-change.contract.test.ts` | 5 | - | - | - | K-67, K-77, K-83, K-84, K-110, K-122, K-123, K-141, K-142, K-144, K-145 | - | - | - | - |
-| `tests/contract/cr-918-w4b-a-carried-element-follows-the-row-before-a-deleted-one.test.ts` | 32 | FR-021, FR-023, FR-031, FR-032 | - | T-050 | AT-187, AT-191, CD-1, CD-2, CD-5, CD-6, CD-7, DF-3, DV-4, MR-4 | - | - | - | - |
+| `tests/contract/cr-918-w4b-a-carried-element-follows-the-row-before-a-deleted-one.test.ts` | 32 | FR-021, FR-023, FR-031, FR-032 | - | T-050 | AT-187, AT-191, CD-1, CD-2, CD-5, CD-6, CD-7, DF-3, DV-4, EX-41, MR-4 | - | - | - | - |
 | `tests/contract/cr-919-a-date-only-document-takes-its-own-fixes.contract.test.ts` | 4 | - | - | - | CM-13, CM-104, IV-14, P-4 | - | - | - | - |
 | `tests/contract/cr-919-each-refusal-names-its-av-4-reason.contract.test.ts` | 1 | - | - | - | AV-4, AV-22, FX-1, IV-10, IV-14, IV-21, S-77 | - | - | - | - |
 | `tests/contract/cr-919-every-screen-vertical-zoom-write-is-cm-120.contract.test.ts` | 7 | - | - | - | CM-111, CM-120, HF-15, HF-17, OP-23, UN-8, ZE-12 | - | - | - | - |
@@ -858,6 +858,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-961-the-mspdi-import-record-leaves-grs-json.contract.test.ts` | 5 | FR-021, FR-056, FR-073 | - | - | RS-25 | - | - | - | - |
 | `tests/contract/cr-961-the-task-calendar-uid-leaves-grs-json.contract.test.ts` | 9 | FR-073 | - | - | AT-18, AT-89, DF-3, EX-17, EX-48, MG-5 | - | - | - | yes |
 | `tests/contract/cr-963-a-merge-again-finds-the-tasks-it-added-before.contract.test.ts` | 17 | FR-022, FR-058, UC-014 | - | - | MG-1, MG-3, MG-18 | - | - | - | - |
+| `tests/contract/cr-964-an-assignment-to-no-resource-is-not-written-back.contract.test.ts` | 5 | - | - | - | EX-41 | - | - | - | - |
 | `tests/contract/dfc-1000-hf-10-the-open-all-stance-counts-every-placed-task-group.test.ts` | 10 | - | - | T-051, T-109 | HF-2, HF-10, IC-58, IC-74, RS-31 | - | - | - | - |
 | `tests/contract/dfc-1013-tl-12-the-delay-days-are-told-only-in-the-ez-6-tip.test.ts` | 8 | FR-047 | - | T-038, T-348 | DG-4, DX-10, EZ-6, OC-8, TL-12 | - | - | - | - |
 | `tests/contract/dfc-1015-fr-019-a-hidden-end-task-group-shrinks-the-frame.test.ts` | 5 | FR-019, UC-008 | - | - | - | - | - | - | - |

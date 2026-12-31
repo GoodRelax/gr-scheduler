@@ -926,6 +926,9 @@ const ASSIGNMENT_DATE_COLUMNS: ColumnPairs = [
   ['start', 'Start'], ['finish', 'Finish'], ['actualStart', 'ActualStart'], ['actualFinish', 'ActualFinish'],
 ]
 
+// Why: MSPDI writes this ResourceUID for an assignment to no resource.
+const NO_RESOURCE_UID = -65535
+
 const EXCLUDED_ASSIGNMENT_PASSTHROUGH_CHILDREN: ReadonlySet<string> = new Set([
   'Units', 'Start', 'Finish', 'ActualStart', 'ActualFinish', 'Stop', 'Resume', 'ResumeValid', 'PercentWorkComplete',
 ])
@@ -977,7 +980,8 @@ function writtenAssignments(
   const hasSummary = (scheduleData.passthroughTasks ?? []).some((row) => isSummaryElement(row.mspdiElement))
   const carried = carriedRowsOf(scheduleData.passthroughAssignments, 'precedingAssignmentUid').filter(
     /** @purity pure */
-    (row) => !hasSummary || carriedIntegerOf(row.mspdiElement, 'TaskUID') !== PROJECT_SUMMARY_UID,
+    (row) => carriedIntegerOf(row.mspdiElement, 'ResourceUID') !== NO_RESOURCE_UID
+      && (!hasSummary || carriedIntegerOf(row.mspdiElement, 'TaskUID') !== PROJECT_SUMMARY_UID),
   )
   return splicedRows(rows, carried, PATHS.assignment)
 }

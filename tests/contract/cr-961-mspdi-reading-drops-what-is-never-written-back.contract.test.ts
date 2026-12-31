@@ -333,13 +333,19 @@ it('writes an assignment whose resource is only carried over as it came after it
 
 // Why: the code before CR-961 (commit 79e18da11) wrote these bytes for the two texts.
 const PRE_CHANGE_EXPORT_SHA256 = {
-  pj12: 'b35524921d67af09bc052e3b5c8a2671d801159096b73eee76351635c548015b',
-  pj15: '16515a308f1f84ea5c89caa0b5dfac9ee977d568826c22aaa3ab638afabbbbbd',
+  pj12: '54d63fdbee2541891deda3f5e1d7fd0b065d7d6fca5d9f63ee83604f5827bb03',
+  pj15: '002443b5e8c6fbef14670ff1c3600e550b4afd6d9da71e4987fcc82223a25042',
+}
+
+// Why: EX-41 leaves an assignment of ResourceUID -65535 out, so the carried one here has a ResourceUID that is written back.
+/** @purity pure */
+function writtenBackText(text: string): string {
+  return text.replace('<ResourceUID>-65535</ResourceUID>', '<ResourceUID>-1</ResourceUID>')
 }
 
 const EXPORT_FIXTURES = [
-  { name: 'pj12', sourceFormat: 'mspdi12', text: fixtureText() },
-  { name: 'pj15', sourceFormat: 'mspdi15', text: fixtureText({ NewTasksAreManual: '1' }) },
+  { name: 'pj12', sourceFormat: 'mspdi12', text: writtenBackText(fixtureText()) },
+  { name: 'pj15', sourceFormat: 'mspdi15', text: writtenBackText(fixtureText({ NewTasksAreManual: '1' })) },
 ] as const
 
 // Spec: AT-143, IMPS-878, EX-1
