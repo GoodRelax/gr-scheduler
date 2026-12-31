@@ -64,7 +64,7 @@ describe('SCN-661 -- a reader who holds only the schema reads the changes in sho
   })
 
   // Spec: FR-073, IMPS-1387
-  it('should list the 1.x converter changes under 2.0.0 and the AI Usage Note under 2.1.0', /** @purity non-pure */ () => {
+  it('should list the 1.x converter changes and then the AI Usage Note under 2.0.0, the last version', /** @purity non-pure */ () => {
     const converterSummaries = [
       'Removed Task.calendarUid.',
       'Removed scheduleData.lastMspdiImport.',
@@ -72,9 +72,10 @@ describe('SCN-661 -- a reader who holds only the schema reads the changes in sho
       'Renamed Task.grs.importOrigin.mspdiImportCountWhenLastIncluded to documentMergeCountWhenLastIncluded.',
       'Removed Task.grs.passthrough.#StopCountedFrom.',
       'Removed the passthrough values that GRS never writes back to MSPDI.',
+      'Added Task.grs.aiUsageNote.',
     ]
     expect(rows.find((row) => row.grsJsonVersion === '2.0.0')?.description.endsWith(converterSummaries.join(' '))).toBe(true)
-    expect(rows.find((row) => row.grsJsonVersion === '2.1.0')?.description).toBe('Added Task.grs.aiUsageNote.')
+    expect(rows.at(-1)?.grsJsonVersion).toBe('2.0.0')
   })
 
   // Spec: FR-024, SCN-661, IMPS-1372, IMPS-1387

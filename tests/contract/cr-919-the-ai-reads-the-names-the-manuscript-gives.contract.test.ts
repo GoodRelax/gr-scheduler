@@ -184,8 +184,8 @@ describe('the other answers the AI reads carry the manuscript names', () => {
     expect((outcome['refusal'] as Loose)['reason']).toBe('malformedRequest')
   })
 
-  it('the page tells the Agent API version the manuscript gives, 4.2.0', () => {
-    expect(MEMBERS.version).toBe('4.2.0')
+  it('the page tells the Agent API version the manuscript gives, 2.0.0', () => {
+    expect(MEMBERS.version).toBe('2.0.0')
     expect((staged().api as unknown as Loose)['pageAgentApiVersion']).toBe(MEMBERS.version)
   })
 })

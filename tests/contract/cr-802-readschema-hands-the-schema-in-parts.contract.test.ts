@@ -598,7 +598,7 @@ describe('AM-30 readSchema compares requestedGrsJsonVersion with the version of 
   })
 
   it('SCN-151: a smaller major is refused with grsJsonVersionTooOld, 2.0.0 and the converter page', async () => {
-    const { client } = await startRelay({ documentSchema: SMALL_DOCUMENT_OF('2.1.0'), commandsSchema: SMALL_COMMANDS })
+    const { client } = await startRelay({ documentSchema: SMALL_DOCUMENT_OF('2.4.0'), commandsSchema: SMALL_COMMANDS })
     const result = await client.callTool('readSchema', { part: 'document', requestedGrsJsonVersion: '1.4.0' })
     expect(reasonOf(result)).toBe('grsJsonVersionTooOld')
     expect(refusalOf(result)?.['oldestReadableGrsJsonVersion']).toBe('2.0.0')

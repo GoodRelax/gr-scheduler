@@ -93,7 +93,6 @@ const PERMISSION_BITS = 0o777
 const LEAF_TASK_NAME = 'Stage the avatar picker behind a flag'
 const LEAF_TASK_PREDECESSOR_UID = 46
 const EARLIER_SAVED_AT = '2028-01-01T00:00:00Z'
-const OLDER_MINOR_VERSION = '2.0.0'
 const DATED_BACKUP = 'Plan-auto-bak-20261230-235100.json'
 const NEXT_DATED_BACKUP = 'Plan-auto-bak-20261230-235101.json'
 const FREE_DATED_BACKUP = 'Plan-auto-bak-20261230-235102.json'
@@ -1386,6 +1385,10 @@ describe('exports',
 describe('file versions and codec refusals',
   /** @purity non-pure */
   () => {
+    it('IMPS-2244: the newest version of the converter table has the major of GRS JSON', () => {
+      expect(CONVERTED_VERSION.split('.')[0]).toBe(VERSION.split('.')[0])
+    })
+
     it('converts an older file in memory and prints the converter note',
       /** @purity non-pure */
       async () => {
@@ -1415,27 +1418,6 @@ describe('file versions and codec refusals',
         expect(write.files.get(bakOf(PLAN))).toBe(schedule)
         expect(dry.files.has(bakOf(PLAN))).toBe(false)
         expect(decodedScheduleOf(write.files.get(PLAN)).grsJsonVersion).toBe(VERSION)
-      },
-    )
-
-    it('IMPS-2244, IMPS-2253: tells a minor version rise without the major version warning and keeps no dated backup beside a recent one',
-      /** @purity non-pure */
-      async () => {
-        const directory = mkdtempSync(join(tmpdir(), 'grs-'))
-        try {
-          const schedule = JSON.stringify({ ...SAMPLE_DOCUMENT, grsJsonVersion: OLDER_MINOR_VERSION })
-          writeFileSync(join(directory, PLAN), schedule, 'utf8')
-          writeFileSync(join(directory, RECENT_DATED_BACKUP), 'recent dated backup', 'utf8')
-          const io = recordedNodeIo(directory, fakeClock())
-          expect(await main(['applyCommands', PLAN, '--request', notesRequestOf(FILE_NOTES)], io)).toBe(0)
-          expect(JSON.parse(io.writeStdout.mock.calls[0]![0]).grsJsonVersion)
-            .toEqual({ before: OLDER_MINOR_VERSION, after: VERSION })
-          expect(io.writeStderr.mock.calls).toEqual([[`GoodRelax Scheduler Command Line Interface saves ${PLAN} as GRS JSON ${VERSION}.`]])
-          expect(io.readFile(bakOf(PLAN))).toBe(schedule)
-          expect(readdirSync(directory).sort()).toEqual([PLAN, bakOf(PLAN), RECENT_DATED_BACKUP].sort())
-        } finally {
-          rmSync(directory, { force: true, recursive: true })
-        }
       },
     )
 

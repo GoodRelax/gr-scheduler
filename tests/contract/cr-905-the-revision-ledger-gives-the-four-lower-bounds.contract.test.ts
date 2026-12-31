@@ -53,7 +53,7 @@ describe('AG-1 / AG-12 (7): the four lower bounds come from the revision ledger 
   it('the ledger of the tree ends at the own version, and its bounds are never newer than the own version', () => {
     expect(MANUSCRIPT.revisions.at(-1)?.['agentApiVersion']).toBe(OWN_VERSION)
     const found = boundsOf(MANUSCRIPT.revisions, OWN_VERSION) as Readonly<Record<string, string>>
-    expect(found).toEqual(bounds('4.0.0', '4.2.0', '4.0.0', '4.2.0'))
+    expect(found).toEqual(bounds('2.0.0', '2.0.0', '2.0.0', '2.0.0'))
     for (const bound of Object.values(found)) expect(bound.localeCompare(OWN_VERSION, 'en', { numeric: true })).toBeLessThanOrEqual(0)
   })
 
