@@ -251,7 +251,7 @@ export function annotationIdsDroppedByMerge(current: ScheduleData, incoming: Sch
   const theirs = mergeListsOf(incoming)
   const tally: MergeTally = { highWater: 0, dropped: [] }
   const context = { index: currentIndexOf(mine), mergedUidOf: new Map(theirs.tasks.map((task) => [task.uid, task.uid])) }
-  mergedAnnotations(mine, theirs, new Set(mergedTaskGroups(mine, theirs).map((group) => group.id)), context, tally)
+  mergedAnnotations(mine, theirs, new Set(mergedTaskGroups(mine, theirs, context.mergedUidOf).map((group) => group.id)), context, tally)
   return new Set(tally.dropped.map((one) => one.owner))
 }
 
@@ -461,6 +461,56 @@ export type IncomingPlan =
   | { readonly kind: 'candidate'; readonly currentTaskUid: number }
   | { readonly kind: 'fresh' }
 
+type TasksBySourceUid = ReadonlyMap<number, Task>
+
+// Spec: MG-3, AT-107, AT-108
+/** @purity pure */
+function earlierImportsNewestFirst(tasks: readonly Task[]): readonly TasksBySourceUid[] {
+  const byCount = new Map<number, Map<number, Task>>()
+  for (const task of tasks) {
+    const origin = task.grs.importOrigin
+    if (origin === undefined) continue
+    const held = byCount.get(origin.mspdiImportCountWhenLastIncluded) ?? new Map<number, Task>()
+    if (!held.has(origin.sourceTaskUid)) held.set(origin.sourceTaskUid, task)
+    byCount.set(origin.mspdiImportCountWhenLastIncluded, held)
+  }
+  return [...byCount].sort(/** @purity pure */ ([a], [b]) => b - a).map(/** @purity pure */ ([, held]) => held)
+}
+
+/** @purity pure */
+function isSameNumberAndName(task: Task, held: TasksBySourceUid): boolean {
+  const name = heldValue(task.name)
+  return name !== undefined && held.get(task.uid)?.name === name
+}
+
+// Spec: MG-3
+// Why: an equal score goes to the import, since "different" answered before outweighs an own task of the same name;
+// more tasks matching by their present uid mean the open document itself came back from an export.
+/** @purity pure */
+function previousVersionOf(incoming: MergeLists, index: CurrentIndex, imports: readonly TasksBySourceUid[]): TasksBySourceUid | undefined {
+  const scoreOf = /** @purity pure */ (held: TasksBySourceUid): number => incoming.tasks.filter((task) => isSameNumberAndName(task, held)).length
+  let best: TasksBySourceUid | undefined
+  let most = 0
+  for (const held of imports) {
+    const score = scoreOf(held)
+    if (score > most) [best, most] = [held, score]
+  }
+  return scoreOf(index.taskByUid) > most ? undefined : best
+}
+
+// Spec: MG-3, IMPS-903
+// Why: a file without a Project UID is matched to the tasks of its previous version; a task that version lacks is
+// new, and pairing it by uid alone would let "same" overwrite an unrelated task.
+/** @purity pure */
+function plansByPreviousVersion(incoming: MergeLists, index: CurrentIndex, imports: readonly TasksBySourceUid[]): Map<number, IncomingPlan> | null {
+  const previous = previousVersionOf(incoming, index, imports)
+  if (previous === undefined) return null
+  return new Map(incoming.tasks.map(/** @purity pure */ (task) => {
+    const held = previous.get(task.uid) ?? imports.find((one) => isSameNumberAndName(task, one))?.get(task.uid)
+    return [task.uid, held === undefined ? { kind: 'fresh' } : { kind: 'candidate', currentTaskUid: held.uid }]
+  }))
+}
+
 // Spec: MG-3, FR-022, MG-2, IMPS-902, IMPS-903
 // Trap: match origins only for the same master, or a different master becomes a silent identity.
 /** @purity pure */
@@ -468,7 +518,10 @@ function plannedIncomingTasks(
   incoming: MergeLists,
   index: CurrentIndex,
   source: SourceJudgment,
+  currentTasks: readonly Task[],
 ): Map<number, IncomingPlan> {
+  const byPrevious = source === 'undecidable' ? plansByPreviousVersion(incoming, index, earlierImportsNewestFirst(currentTasks)) : null
+  if (byPrevious !== null) return byPrevious
   const plans = new Map<number, IncomingPlan>()
   for (const task of incoming.tasks) {
     if (source === 'sameMaster') {
@@ -667,7 +720,7 @@ function mergedDocument(request: ImportRequest): ImportOutcome {
 
   const index = currentIndexOf(current)
   const source = judgedSource(incoming.project, index)
-  const plans = plannedIncomingTasks(incoming, index, source)
+  const plans = plannedIncomingTasks(incoming, index, source, current.tasks)
   const candidates = mergeCandidatesOf(incoming, plans, index)
 
   const mapping = mappingAnswersOrRefusalOf(answers.mapping, candidates)

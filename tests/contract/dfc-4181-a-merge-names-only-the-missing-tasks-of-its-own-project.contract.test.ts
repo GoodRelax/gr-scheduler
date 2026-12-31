@@ -123,13 +123,14 @@ describe.each(['mspdi', 'grsJson'] as const)('MG-11 -- a merge of %s names only 
     expect(missingNamesAfterEach([noUid, other], format, [ALL_SAME, oneSame]), 'one the same, one different').toEqual([[], []])
   })
 
-  it('SCN-681 Given a file without a Project UID whose tasks were added as different, When it comes again and they are added once more, Then only the task gone from the file is named @UC-014.OK', () => {
+  it('SCN-681 Given a file without a Project UID whose tasks were added as different, When it comes again, Then no older copy of a task that came is named @UC-014.OK', () => {
     const master: GivenFile = { projectUid: 'MASTER-M', tasks: { 1: 'M one', 2: 'M two' } }
     const file: GivenFile = { projectUid: null, tasks: { 1: 'E one', 2: 'E two', 3: 'E three' } }
     const lastSame: MergeMapping = { kind: 'eachCandidate', decisions: [{ incomingTaskUid: 3, mapping: 'same' }], rest: 'different' }
     const answers = [ALL_SAME, ALL_DIFFERENT, lastSame]
     expect(missingNamesAfterEach([master, file, file], format, answers), 'the same file again').toEqual([[], [], []])
-    expect(missingNamesAfterEach([master, file, without(file, 2)], format, answers), 'without one task').toEqual([[], [], ['E two']])
+    expect(missingNamesAfterEach([master, file, without(file, 2)], format, [ALL_SAME, ALL_DIFFERENT, ALL_SAME]), 'without one task').toEqual([[], [], ['E two']])
+    expect(missingNamesAfterEach([master, file, without(file, 2)], format, answers), 'a task of the last import answered as different').toEqual([[], [], []])
   })
 
   it('Given two files without a Project UID were merged, When the first comes again with a new task on a number of the second, Then only the task missing from the first is named', () => {
@@ -145,9 +146,14 @@ describe.each(['mspdi', 'grsJson'] as const)('MG-11 -- a merge of %s names only 
   })
 
   it('Given the overwritten tasks came equally often from two imports, When the file has no Project UID, Then nothing is named', () => {
+    const file = unidentified(MASTER_A)
+    expect(missingNamesAfterEach([file, without(file, 2), without(file, 3)], format)).toEqual([[], ['A build'], []])
+  })
+
+  it('Given a new task takes a number of another file, When its previous version is known, Then the tasks missing since that version are named (CR-963)', () => {
     const second: GivenFile = { projectUid: null, tasks: { 4: 'D design', 5: 'D build' } }
     const again: GivenFile = { projectUid: null, tasks: { 1: 'A design', 4: 'A release' } }
-    expect(missingNamesAfterEach([unidentified(MASTER_A), second, again], format)).toEqual([[], [], []])
+    expect(missingNamesAfterEach([unidentified(MASTER_A), second, again], format)).toEqual([[], [], ['A build', 'A test']])
   })
 
   it('SCN-57 Given A was merged, When A comes again without one task, Then that task is named @UC-014.OK', () => {
