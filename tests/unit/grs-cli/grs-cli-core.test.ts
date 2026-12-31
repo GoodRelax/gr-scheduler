@@ -2777,20 +2777,25 @@ describe('Node.js atomic writes',
         const secondOriginal = `${SAMPLE}\n`
         writeFileSync(path, SAMPLE, 'utf8')
         if (hasPreviousBackup) writeFileSync(backupPath, 'previous backup', 'utf8')
-        const firstWriter = recordedNodeIo(directory)
-        const secondWriter = createNodeIo(directory)
+        const clock = fakeClock()
+        const firstWriter = recordedNodeIo(directory, clock)
+        const secondWriter = createNodeIo(directory, clock)
         let hasRunSecondWriter = false
-        // Why: the final check reads the schedule by descriptor once the plain backup of the first writer holds the opened bytes.
-        await vi.mocked(readFileSync).withImplementation(
+        let secondOutcome: ReturnType<typeof secondWriter.writeFileIfUnchanged> | undefined
+        // Spec: IMPS-2243, IMPS-2245, IMPS-2250, IMPS-2253
+        await vi.mocked(openSync).withImplementation(
           /** @purity non-pure */
-          (...args) => {
-            if (typeof args[0] === 'number' && !hasRunSecondWriter && fs.existsSync(backupPath) && fs.readFileSync(backupPath, 'utf8') === SAMPLE) {
+          (name, flags, mode) => {
+            if (
+              name === path && flags === 'r' && !hasRunSecondWriter
+              && fs.existsSync(backupPath) && fs.readFileSync(backupPath, 'utf8') === SAMPLE
+            ) {
               hasRunSecondWriter = true
-              writeFileSync(path, secondOriginal, 'utf8')
-              expect(secondWriter.writeFileIfUnchanged(readScheduleFile(secondWriter, PLAN), 'second writer save'))
-                .toEqual({ kind: 'published' })
+              fs.writeFileSync(path, secondOriginal, 'utf8')
+              const opened = readScheduleFile(secondWriter, PLAN)
+              secondOutcome = secondWriter.writeFileIfUnchanged(opened, 'second writer save')
             }
-            return fs.readFileSync(...args)
+            return fs.openSync(name, flags, mode)
           },
           /** @purity non-pure */
           async () => {
@@ -2798,6 +2803,9 @@ describe('Node.js atomic writes',
           },
         )
         expect(hasRunSecondWriter).toBe(true)
+        expect(secondOutcome).toEqual({ kind: 'published' })
+        expect(readFileSync(join(directory, DATED_BACKUP), 'utf8')).toBe(SAMPLE)
+        expect(firstWriter.writeStderr.mock.calls.flat().join('\n')).toContain(DATED_BACKUP)
         expect(JSON.parse(firstWriter.writeStdout.mock.calls[0]![0])).toMatchObject({ refusal: { reason: 'fileChanged' } })
         expect(readFileSync(path, 'utf8')).toBe('second writer save')
         expect(readFileSync(backupPath, 'utf8')).toBe(secondOriginal)
