@@ -164,7 +164,6 @@ export type ReopenApplied =
       readonly reason: ReopenRefusalReason
       readonly what: string
       readonly refusals?: readonly ReopenFault[]
-      // Why: the faults the reading found, which no import check named by a rule (AV-3).
       readonly readingFaults?: readonly DocumentCodec.JsonFault[]
       // Spec: OP-4, IMPS-2320
       readonly cause?: 'mspdiBaselineChoiceNeeded' | 'missingReferenceChoiceNeeded'

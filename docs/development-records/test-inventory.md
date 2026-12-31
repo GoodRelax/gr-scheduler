@@ -1446,7 +1446,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/cr-892-imps-2055-the-part-under-the-pointer-is-read-at-the-next-paint.test.ts` | 4 | NFR-002, NFR-003, NFR-014 | - | - | - | - | - | - | - |
 | `tests/unit/cr-892-imps-2058-the-task-group-title-tree-moves-its-rows.test.ts` | 4 | NFR-002 | - | - | U-23 | - | - | - | - |
 | `tests/unit/cr-892-imps-2065-the-diagnosis-index-is-built-once.test.ts` | 4 | NFR-016 | - | - | - | - | - | - | - |
-| `tests/unit/cr-893-imps-2066-the-delay-report-stays-the-same.test.ts` | 7 | FR-054, FR-130, FR-155, NFR-016 | - | T-019 | BD-1, MC-10, MC-14, MR-10, VC-1, VC-2, VO-2, WT-2, WT-4, WT-5 | - | - | - | - |
+| `tests/unit/cr-893-imps-2066-the-delay-report-stays-the-same.test.ts` | 7 | FR-054, FR-130, FR-155, NFR-016 | - | T-019 | AV-22, BD-1, MC-10, MC-14, MR-10, VC-1, VC-2, VO-2, WT-2, WT-4, WT-5 | - | - | - | - |
 | `tests/unit/cr-893-imps-2067-2071-one-diagnosis-builds-and-reads-once.test.ts` | 5 | NFR-016 | - | - | MC-10, MP-1, MP-2, MP-3, VC-14, VO-3 | - | - | - | - |
 | `tests/unit/cr-893-imps-2068-one-diagnosis-reads-each-date-once.test.ts` | 2 | NFR-016 | - | - | MC-10 | - | - | - | - |
 | `tests/unit/cr-894-imps-2038-a-scroll-pulls-on-the-view.test.ts` | 5 | - | - | - | CE-1 | - | - | - | - |

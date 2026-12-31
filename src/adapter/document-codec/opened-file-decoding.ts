@@ -38,7 +38,6 @@ export interface RefusedIntake {
   readonly refusal: JsonRefusalReason | typeof NOT_OPENABLE_HTML_REASON | typeof NOT_MSPDI_SCHEMA_REASON | typeof UNUSABLE_MSPDI_VALUE_REASON
   readonly unusableValue?: UnusableMspdiValue
   readonly isNotParsed?: true
-  // Why: only a GRS JSON tells the places of its faults (AV-3).
   readonly faults?: readonly JsonFault[]
 }
 

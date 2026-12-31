@@ -118,6 +118,8 @@ describe('GRS CLI exports into the folder where GRS CLI was launched (FR-398)', 
     { tool: 'exportMspdi', name: XML, reason: 'fileExists' },
     { tool: 'exportMspdi', name: 'out.json', reason: 'badFileName' },
     { tool: 'exportJson', name: `<launch folder>/../${PLAN}`, reason: 'badFileName' },
+    // Why: on Windows a drive path is a full path that GRS CLI takes, so this example holds on the other systems only.
+    ...(process.platform === 'win32' ? [] : [{ tool: 'exportJson', name: ['Q', `\\${PLAN}`].join(':'), reason: 'badFileName' }]),
   ])('SCN-440 $tool to $name is refused as $reason', async ({ tool, name, reason }) => {
     const { parent, folder } = launchedBelow({ [XML]: 'the earlier export' })
     const before = folderOf(parent)
