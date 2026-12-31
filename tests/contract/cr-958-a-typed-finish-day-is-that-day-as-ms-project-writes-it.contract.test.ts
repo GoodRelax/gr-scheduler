@@ -35,7 +35,7 @@ import {
   HOUR_TIER, SOURCE, hitAt, planBox as sceneBoxOf, pointer, stage as sceneStage, taskOf,
 } from '../unit/cr-850-stage'
 import { benchOver, pressEntry, proposalsShown } from './cr-731-shell'
-import { UTF8, benchWithOpenedPlan, planDocument, type Loose } from './cr-947-stage'
+import { UTF8, benchWithOpenedPlan, notificationsOf, outsideFile, planDocument, type Loose } from './cr-947-stage'
 
 afterEach(() => {
   restoreAnimationFrames()
@@ -392,14 +392,20 @@ describe('a file whose dates carry no time, or carry every time (IMPS-767, IV-10
   })
 
   // Spec: SCN-624, IV-10, IMPS-2364
-  it('SCN-624: a start and a finish of the same date only are a task of no length when the day works from 0:00, and end before they start when it works from 8:00', () => {
+  it('SCN-624: a start and a finish of the same date only are a task of no length when the day works from 0:00, and end before they start when it works from 8:00', async () => {
     const task = taskRow(DESIGN, { start: TYPED, finish: TYPED })
     const document = opened(documentOf(MIDNIGHT, [task]))
     expect(plannedDays(document, DESIGN)).toBe(0)
     const verdictOf = (one: Document) => validateImportedDocument({ document: one, byteLength: 1 } as Parameters<typeof validateImportedDocument>[0])
     const rowsOf = (one: Document): string => JSON.stringify(verdictOf(one))
     expect(rowsOf(document)).not.toContain('IV-10')
-    expect(rowsOf(opened(documentOf(MIDNIGHT, [task], { weekDays: OFFICE_HOURS })))).toContain('IV-10')
+    const reversed = documentOf(MIDNIGHT, [task], { weekDays: OFFICE_HOURS })
+    expect(rowsOf(opened(reversed))).toContain('IV-10')
+    const { built } = await benchWithOpenedPlan()
+    const held = built.loop.document()
+    await built.open(outsideFile('reversed.json', UTF8.encode(jsonFromDocument(reversed))))
+    expect(built.loop.document()).toBe(held)
+    expect(notificationsOf(built).join()).toContain(displayWords.invariants.find((one) => one.specTableRowId === 'IV-10')?.text.ja)
   })
 
   // Spec: SCN-625, FR-054
@@ -929,6 +935,23 @@ describe('a fix writes a date the author picks as typed, and a day it works out 
     expect(rows.map((row) => row.isChecked)).toEqual([true, true])
     const after = taskIn(applied(document, delayFixCommands(rows) as readonly DocumentCommand[]), PARENT)
     expect([after.start, after.finish]).toEqual(children)
+  })
+
+  // Spec: SCN-636, FA-11, IMPS-2363, RS-144
+  it.each([
+    [{ start: FRIDAY, finish: FRIDAY, milestone: true }, FRIDAY],
+    [{ start: FRIDAY, finish: '2027-01-11T00:00:00' }, '2027-01-11T00:00:00'],
+  ])('SCN-636: the fix takes the plan of a parent from its only child %o, though the plan has no length at the end or on the way', async (child, finish) => {
+    const PARENT = 9
+    const document = documentOf(MIDNIGHT, [taskRow(PARENT, { start: '2027-01-06T00:00:00', finish: FRIDAY }), taskRow(DESIGN, { ...child, parentTaskUid: PARENT })],
+      { project: { statusDate: '2027-01-04T12:00:00' } })
+    expect(reasonsIn(document)).toContain('parentPlanDatesDifferFromChildren')
+    const { built } = await benchOver(document, { withTarget: false })
+    await proposalsShown({ built, target: null })
+    built.browser.toSave.push(built.file('chosen.json', new Uint8Array(0)))
+    await pressEntry(built, 'IC-157')
+    expect([taskIn(built.loop.document(), PARENT).start, taskIn(built.loop.document(), PARENT).finish]).toEqual([FRIDAY, finish])
+    expect(notificationsOf(built).join()).not.toContain('RS-144')
   })
 
   // Spec: FA-11, IMPS-2363, IMPS-650, AM-32, RS-144, AV-4
