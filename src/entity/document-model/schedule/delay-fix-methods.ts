@@ -605,8 +605,7 @@ function parentUnfinishedDrafts(context: FixContext, finding: DelayFinding): rea
   return [draftOf({ fixKind: 'automatic', column: 'actualFinishField', before: dateValue(parent.actualFinish), outcome, related: uidsOf(children) })]
 }
 
-// Spec: FA-11, IV-10, IMPS-2363
-// Why: the rows are applied one by one, so the finish goes first when the new start would leave the held finish no length.
+// Why: the rows are applied one by one, so the finish goes first when the new start would leave the held finish no length (IV-10, IMPS-2363).
 /** @purity pure */
 function isStartPastFinish(context: FixContext, start: string | null, heldFinish: string | undefined): boolean {
   const from = instantOnSide(context.calendar, start, 'start')
