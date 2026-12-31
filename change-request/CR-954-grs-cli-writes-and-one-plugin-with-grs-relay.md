@@ -39,6 +39,7 @@
 - 決定 44: `importDocument` と `reopenFile` が GRS JSON を `schemaViolation` か `documentInvalid` で断るとき、`GRS` は `documentFaults` を返す（`SCN-507`）。表 T-400 の `AV-3` は、2 つの理由のときに `documentFaults` を持つと決めており、用語集も `documentFaults` が誤りを 1 つずつ並べると AI に説明している。仕様の文は変えず、コードを直す。`message` に表の番号を入れない決まりも `AV-3` にある。
 - 決定 45: 今の版のファイルがスキーマの誤りと状態の矛盾の両方を持つとき、理由は `documentInvalid` とする（`IMPS-2269`）。ページの今の動きと同じである。`validateDocument` は、両方を持つファイルでは `schemaViolation` を 1 つ以上数え、残りの点検を走らせない（`IMPS-2163`・`IMPS-2168`）。`AV-4`・`AV-3`・用語集の説明も、決定 41・44 に合わせた（確かめの席の指摘 L-16〜L-18）。
 - 決定 46: 断りの文（`AV-3` と `AV-22` の `message`）は、仕様の行 ID に加えて表の番号も含めない（`SCN-508`）。`JDG-3285` は「行 ID は外に出さない」と決めており、AI も人も、番号の先を引けない。β で直すのは、普通の呼び出しで出る文だけにする。GRS が壊れたときだけ出る文（10 節の案 8 の終わり）は、β の後に直す。操作の記録（表 T-263）の行 ID は、仕様が書くと決めているので変えない。
+- 決定 47: ファイルが `FR-023` の検証に合わないために読む道具が答えを作れないとき、GRS CLI は `documentInvalid` で断る（`IMPS-2269`、`SCN-509`）。ページは同じファイルを開くときに断るので、読む道具まで届かない。GRS CLI は開くときに検証を走らせないので、今は例外がそのまま標準エラーに出る。開くときに断ると、`readTasks` で中を見て直すことも、`validateDocument` で誤りを数えることもできなくなるので、断るのは答えを作れないときだけにする。
 - 決定 39: GRS CLI は、全部のパスを渡せば、どのフォルダにもエクスポートする（`IMPS-2255`）。相対の名の決まりは変えない（`../` は `badFileName`）。GRS CLI は人に聞かない —— AI のアプリが、GRS CLI を走らせる前に人に聞く。
 - 決定 1: `readTasks` の `columnKeys` に `aiUsageNote` を足す。`columnKeys` が空のときは `notes` と同じく返さない。CR-946 の決定 4（「備考は長い」）と同じ理由であり、AI Usage Note は 1024 字まで持てる。`Task.grs` の中の値を 1 列に平らにする形は `taskGroupId` の前例に従う。
 - 決定 2: `IMPS-2198`（AI Usage Note を使わない所）は変えない。`IMPS-2198` が禁じるのは画面と検索と MSPDI であり、AI が名指して読む `readTasks` は含まない。検索と絞り込みの条件にも足さない。
@@ -86,7 +87,7 @@
 | `spec-ch5-01.md` | 要求の数を 190 に、起点のユニットを持たない要求を 13 に直し、`FR-397`〜`FR-400` の確かめる手立てを書いた。`FR-401` の起点は `UF-187` である |
 | `_source/agent-api-members.json` | `AM-39` の `columnKeys` の説明、`AV-45`・`AV-47` に `aiUsageNote`。`AV-3`・`AV-4`・`AV-21` に、GRS CLI も同じ値と形で答えることを足した |
 | `_source/glossary.json` | `columnKeys` の説明を直し、`GRS CLI`・`fileChanged`・`writerName` を足した。`refusedBy` の `page`・`relay` と `saveFolderUnavailable` に、GRS CLI での意味を足した |
-| `08-10-test.md` | `UC-013` に `SCN-430`〜`SCN-459`・`SCN-478`〜`SCN-483`・`SCN-488`〜`SCN-496`、`UC-012` に `SCN-497`〜`SCN-504`・`SCN-507`・`SCN-508`、`UC-018` に `SCN-505`、`UC-013` に `SCN-506` を足した。`SCN-480` に例を 2 つ足した |
+| `08-10-test.md` | `UC-013` に `SCN-430`〜`SCN-459`・`SCN-478`〜`SCN-483`・`SCN-488`〜`SCN-496`、`UC-012` に `SCN-497`〜`SCN-504`・`SCN-507`・`SCN-508`、`UC-018` に `SCN-505`、`UC-013` に `SCN-506`・`SCN-509` を足した。`SCN-480` に例を 2 つ足した |
 | `spec-ch4-15.md` の `FR-401`・`FR-398`・`AG-12` の ⑨、`design-mcp-relay.md` の 3.1・5・6・7 | GRS Relay が人の許したフォルダに保存する決まり（表 T-773）と、GRS CLI が全部のパスにエクスポートする決まりを書いた（問 8-2 の「a」） |
 | `_source/agent-api-members.json`（と原稿のスキーマ）・`_source/glossary.json` | 理由 `saveFolderNotAllowed`、断りの文 2 つ、人に見せる問いの文（`relayQuestionTexts`）、案内とエクスポートの道具と `fileName` の説明 |
 | 生成物 | `tbl-agent-api-members.md`・`tbl-row-id-prefixes.md`・`agent-api-members.ts`・`mcp-tool-descriptions.json`・`test-inventory.md`・用語集の確かめの 2 つの表（`npm run gen` の各段） |
@@ -101,11 +102,11 @@
 | 表 | +5 | 422 → 427 |
 | 表の行（`IMPS-`） | +49（15・5・8・9・11 と、表 T-667 の 1） | 登録簿の歩いた行 6011 → 6060 |
 | 図 | 0 | 33 → 33 |
-| 場面 | +57 | `SCN-430`〜`SCN-459`・`SCN-478`〜`SCN-483`・`SCN-488`〜`SCN-508` |
+| 場面 | +58 | `SCN-430`〜`SCN-459`・`SCN-478`〜`SCN-483`・`SCN-488`〜`SCN-509` |
 
 ### 1.2 新しい ID
 
-`FR-397`〜`FR-400`、表 T-769〜表 T-772、`IMPS-2240`〜`IMPS-2260`・`IMPS-2262`〜`IMPS-2278`、`SCN-430`〜`SCN-459`・`SCN-478`〜`SCN-483`・`SCN-488`〜`SCN-495`。2026-12-30 に当てる直前に、取得した枝の全部を `git grep` で調べ、どの枝の番号とも重ならないことを確かめた（CR-951 が `FR-396`・`T-768`・`IMPS-2230` まで、CR-953 が `SCN-423` までを使う）。`SCN-460`〜`SCN-477` は枝 `claude/project-thread-ier6jm` が使うので飛ばした。`SCN-484`〜`SCN-487` も、ほかの 2 つの枝が使うので飛ばした。`FR-401`・表 T-773・`IMPS-2279`〜`IMPS-2289`・`SCN-496`〜`SCN-504` は、2026-12-31 に取得した枝の全部を同じく調べて取った。`SCN-505`〜`SCN-508` も同じである。
+`FR-397`〜`FR-400`、表 T-769〜表 T-772、`IMPS-2240`〜`IMPS-2260`・`IMPS-2262`〜`IMPS-2278`、`SCN-430`〜`SCN-459`・`SCN-478`〜`SCN-483`・`SCN-488`〜`SCN-495`。2026-12-30 に当てる直前に、取得した枝の全部を `git grep` で調べ、どの枝の番号とも重ならないことを確かめた（CR-951 が `FR-396`・`T-768`・`IMPS-2230` まで、CR-953 が `SCN-423` までを使う）。`SCN-460`〜`SCN-477` は枝 `claude/project-thread-ier6jm` が使うので飛ばした。`SCN-484`〜`SCN-487` も、ほかの 2 つの枝が使うので飛ばした。`FR-401`・表 T-773・`IMPS-2279`〜`IMPS-2289`・`SCN-496`〜`SCN-504` は、2026-12-31 に取得した枝の全部を同じく調べて取った。`SCN-505`〜`SCN-509` も同じである。
 
 ---
 
@@ -201,7 +202,8 @@
 | `IMPS-2269` | GRS CLI は、`RS-120` で断られたファイルを `schemaViolation` で断る | `documentInvalid` で断る。`documentFaults` の `reason` も `documentInvalid` |
 | `IMPS-2177` | `validateDocument` は、`RS-120` のファイルの矛盾を `schemaViolation` に数え、残りの点検を走らせない | `documentInvalid` に数え、残りの点検を走らせる |
 | 表 T-400 の `AV-3` | `importDocument` は、`schemaViolation` と状態の矛盾の `documentInvalid` で断るとき、誤りの所を `message` の中にだけ書く（`agent-api-answers.ts` の `withVersionValues`）。`reopenFile` は、誤りの所をどこにも書かない（`document-file-flow.ts` の `refusalOfDecoding`） | 2 つとも `documentFaults` を返す |
-| 表 T-400 の `AV-3`・`AV-22` | 断りの文の 13 か所と、変換の注の 1 か所が、仕様の行 ID・表の番号・裁定の番号を含む（10 節の案 8 の一覧） | 番号を含まない |
+| 表 T-400 の `AV-3`・`AV-22` | 断りの文の 15 か所と、変換の注の 1 か所が、仕様の行 ID・表の番号・裁定の番号を含む（10 節の案 8 の一覧） | 番号を含まない |
+| `IMPS-2269` | 稼働する曜日の無い計画への `readDelayDiagnosis` は、標準エラーに `error -32603: table T-214: …` だけを出す | `documentInvalid` の JSON を標準出力に返す |
 | `IMPS-2263` | 引数の誤りは、使い方の文だけを出す | `malformedRequest`（`relay`）の JSON も返す。終了コードは 2 のまま |
 | `IMPS-2255` | 出力先のフォルダが無いと断る | フォルダを作って書く |
 | `IMPS-2255` | 全部のパスを `badFileName` で断る | どのフォルダにも書く |
@@ -220,7 +222,8 @@
 | `SCN-457`〜`SCN-459`・`SCN-478`・`SCN-479` | 15 分、時計の戻り、消す条件、人の控え、消せないとき、書かない呼び出し | 無い |
 | `SCN-488`〜`SCN-492` | 同じ 1 秒の 2 度の更新、先の刻を持つファイル、ほかの書き手に負けたときの控え | 無い |
 | `SCN-505`・`SCN-506` | 版が新しく状態も矛盾するファイル、状態の矛盾を数える `validateDocument` | 無い。`dfc-357-fr-073-a-newer-version-is-opened-not-refused.test.ts` に近い試験がある |
-| `SCN-508` | 番号を含まない断りの文 | 無い。`cr-949-w6` は、`reopenFile` の文が `RS-121` を含むことを確かめているので直す |
+| `SCN-508` | 番号を含まない断りの文 | 無い。`cr-949-w6` は、`reopenFile` の文が `RS-50`（53 行）と `RS-121`（67 行）を含むことを確かめているので、直した文を見る形にする |
+| `SCN-509` | 稼働する曜日の無い計画への `readDelayDiagnosis` | 無い |
 | `SCN-507` | 文書の誤りの所を返す `importDocument` と `reopenFile` | 無い。`cr-932` と `cr-949-w6` に近い試験がある |
 | `SCN-480`〜`SCN-483` | 断りの JSON、`readSchema` の断り、書き出しの答え、取次の `member` | 無い |
 | `SCN-437`・`SCN-439` | ほかの書き手、書く途中の失敗 | `file-publication.test.ts` に近い試験がある |
@@ -308,7 +311,7 @@ GRS CLI の動きは、`node tools/grs-cli/build-standalone.mjs --out <file>` �
 - `defects.md` に足す行の案 5 —— 「同じ書き手が同じ 1 秒に文書を 2 度直すと、2 つの更新が同じ刻印を持ち、1 度目の刻印を渡した書き込みが `AG-2` を通って 2 度目の編集を消す（GRS CLI・GRS のページ）。`IMPS-2260`・`SCN-488`・`SCN-489` で直す」。
 - `defects.md` に足す行の案 6 —— 「人が作った `<ファイル名>.bak` を、GRS CLI の編集と GRS Relay の上書きが、読み取り専用でも上書きして消す。`IMPS-2243`・`AG-12` の ⑨・`SCN-432`・`SCN-493` で直す」。
 - `defects.md` に足す行の案 7（`DFC-4156` の予定） —— 「`importDocument` と `reopenFile` は、スキーマに合わない GRS JSON（`schemaViolation`）と、実績と中断のキーが 表 T-019 に合わない GRS JSON（`documentInvalid`）を断るとき、`documentFaults` を返さない。`importDocument` は誤りの所を `message` の中にだけ書き、`reopenFile` はどこにも書かない。AI は、直す所を欄から読めない。前からの動きで、コードの席が 2026-12-31 に見つけた。期待: 表 T-400 の `AV-3` のとおり、誤りごとに `jsonPointer`・`reason`・`message` を返す。直し: `withVersionValues` と `refusalOfDecoding` が、読み込みの誤りを `documentFaults` に入れる。`SCN-507` で確かめる」。
-- `defects.md` に足す行の案 8（`DFC-4157` の予定） —— 「AI に届く断りの文と、変換の注に、仕様の行 ID・表の番号・裁定の番号が残る（例: `actualFinish is given, but notStarted holds no actualFinish (table T-019)`）。AI も人も、番号の先を引けない。前からの動きで、コードの席が 2026-12-31 に見つけた。期待: 表 T-400 の `AV-3`・`AV-22` と `JDG-3285` のとおり、番号を含まない。直し: CR-954 の 10 節の一覧の 14 か所から番号を外す。`SCN-508` で確かめる」。
+- `defects.md` に足す行の案 8（`DFC-4157` の予定） —— 「AI に届く断りの文と、変換の注に、仕様の行 ID・表の番号・裁定の番号が残る（例: `actualFinish is given, but notStarted holds no actualFinish (table T-019)`）。AI も人も、番号の先を引けない。前からの動きで、コードの席が 2026-12-31 に見つけた。期待: 表 T-400 の `AV-3`・`AV-22` と `JDG-3285` のとおり、番号を含まない。直し: CR-954 の 10 節の一覧の 16 か所を直す。`SCN-508` で確かめる」。
 
   一覧（2026-12-31、`src/`・`tools/grs-cli/`・`tools/grs-json-converter/` の文字列を構文木で全部拾い、行き先をたどった。「出た」は、GRS CLI で呼んで文を見たか、今の試験が文を確かめているもの）:
 
@@ -317,12 +320,17 @@ GRS CLI の動きは、`node tools/grs-cli/build-standalone.mjs --out <file>` �
   | `task-plan-actual.ts` 339 | `(table T-019)` | 番号を外す | 出た |
   | `edit-annotation.ts` 272（2 か所） | `(RL-33)`・`(RL-34)` | 番号を外す | 出た |
   | `edit-document-settings.ts` 393 | `table T-372 gives` | `a column filter is not of the shape grs-commands.schema.json gives` | 出た |
-  | `edit-document-settings.ts` 557 | `time zones of table T-376` | `not 0 to 4 time zones that GRS offers` | 出た |
+  | `edit-document-settings.ts` 557 | `time zones of table T-376` | 4 つを超えるとき: `additionalTimeZones takes at most 4 time zones`。GRS の持たない差のとき: `additionalTimeZones holds a time zone that GRS does not offer. The time zones that GRS offers: ` の後に、使える `utcOffset` と `zoneNameType` の組（表 T-376）を並べる。一覧はスキーマにも道具の説明にも無いので、AI は断りの文からだけ知れる | 出た |
   | `edit-document-settings.ts` 392・394 | `table T-372 gives` | 393 と同じ直し | 今はスキーマの点検が先に止める |
   | `task-appearance.ts` 80 | `table T-012 SH-5` | `the milestone shape is not one of ` の後に、使える形の名を並べる（同じファイルの 75 行と同じ書き方） | 今はスキーマの点検が先に止める |
-  | `working-calendar.ts` 165・174（`whole-schedule-shift.ts` 212 が断りの文に使う） | `table T-214: ` | 番号を外す | 道はある。出す文書は作れなかった |
-  | `document-file-flow.ts` 865・866・876（`reopenFile`） | `(RS-50)`・`(RS-121)`・`(MR-10)` | 番号を外す | 865・876 は道がある。866 は出た |
+  | `working-calendar.ts` 165・174（`whole-schedule-shift.ts` 212 が断りの文に使う） | `table T-214: ` | 番号を外す | 出た（`shiftScheduleToStartDay` を、165 は全部の曜日が休みの計画、174 は `finish` が `9999-12-31` のタスクを持つ計画に渡す。確かめの席の測定） |
+  | `document-file-flow.ts` 865（`reopenFile`） | `(RS-50)` | `GRS did not reopen the file: GRS cannot use the dates of 2 task(s): …. Ask the person to correct the dates in the file.` | 出た |
+  | `document-file-flow.ts` 866（`reopenFile`） | `(RS-121)` | `GRS did not reopen the file: 1 predecessor link(s) point to a task that the file does not hold: …`（865 と両方あるときは、2 つの文を続ける） | 出た |
+  | `document-file-flow.ts` 876（`reopenFile`） | `(MR-10)` | `GRS did not reopen the file: two tasks share a UID, a parent task is missing, or predecessor links form a ring. documentFaults lists the places.` | 道はある |
+  | `grs-cli-core.ts` の `reasonTextOf` と、読み込みの断りの理由 | `RS-64: `・`RS-25: `・`RS-120: `（PR 322 では `RS-52: `） | 番号を付けず、語だけを書く | 出た（標準エラー。番号を変数で組み立てるので、文字列の調べには出ない） |
+  | `mspdi-xml.ts` 274 | `(FR-023 disables external entities, MUST)` | 番号を外し、`a DOCTYPE declaration, which GRS does not accept` とする | 今は届かない。`documentFaults` に MSPDI の誤りを入れると届くので、一緒に直す |
   | `alpha-to-beta.mjs` 2118（変換のページと GRS CLI の注） | `(JDG-3291)` | 番号を外す | 道はある |
 
-  `json-codec.ts` 547 の `table T-019` は、案 7 の直しに含む。GRS が壊れたときだけ、`internalFault` の `Detail` か取次の誤りの文として出る番号は、β の後に直す: `task-group-folding.ts` 96・516・540、`delay-diagnosis.ts` 498、`document-codec.ts` 68、`svg-renderer.ts` 213・298・456。
+  `json-codec.ts` 547 の `table T-019` は、案 7 の直しに含む。GRS が壊れたときだけ、`internalFault` の `Detail` か取次の誤りの文として出る番号は、β の後に直す: `task-group-folding.ts` 96・516・540、`delay-diagnosis.ts` 498、`working-calendar.ts` 157、`document-codec.ts` 68、`svg-renderer.ts` 213・298・456。
+- `defects.md` に足す行の案 9（番号は統合役が決める） —— 「稼働する曜日の無い計画に `readDelayDiagnosis` を呼ぶと、GRS CLI は JSON の断りを返さず、標準エラーに `error -32603: table T-214: calendar 1 works no day …` だけを出す。確かめの席が 2026-12-31 に見つけた。期待: `IMPS-2269` のとおり、`documentInvalid` の JSON を標準出力に返す。`SCN-509` で確かめる」。
 - `defects.md` に足す行の案 2 —— 「`tools/grs-cli/build-standalone.mjs` は、起動したフォルダが違うと違うバイト列を作る（`IMPS-2273`）」。
