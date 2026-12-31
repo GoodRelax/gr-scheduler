@@ -235,6 +235,15 @@ export {
   tasksWithActualAfter,
 } from './task-problems'
 
+// Spec: EX-60, IMPS-2330, MG-17
+// Why: MS Project holds a HyperlinkAddress of at most this many UTF-16 units (BGQA146), never fewer than code points.
+const MS_PROJECT_URL_LIMIT = 512
+
+/** @purity pure */
+export function isOverMsProjectUrlLimit(url: string | undefined): boolean {
+  return url !== undefined && url.length > MS_PROJECT_URL_LIMIT
+}
+
 /** @purity pure */
 export function taskByUid(schedule: ScheduleData, uid: number): Task | null {
   return (schedule.tasks ?? []).find((task) => task.uid === uid) ?? null

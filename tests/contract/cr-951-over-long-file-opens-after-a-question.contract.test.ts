@@ -9,10 +9,10 @@ type Group = Record<string, any>
 
 const DIFFERENCE_REVIEW = 'Difference Review Dialog'
 const LONG_NAME = `${'設計書の作成と'.repeat(3)}${'x'.repeat(579)}`
-const LONG_URL = `https://example.com/${'a'.repeat(580)}`
+const LONG_URL = `https://example.com/${'a'.repeat(2080)}`
 const LONG_GROUP_LINK = 'g'.repeat(513)
 
-// Why: task 12 holds a name of 600, task 13 a URL of 600, and the task group a hyperlink of 513 (SCN-389).
+// Why: task 12 holds a name of 600, task 13 a URL of 2100, and the task group a hyperlink of 513 (SCN-389).
 function longRoot(): Group {
   const root = JSON.parse(jsonFromDocument(there())) as Group
   const data = root['scheduleData'] as Group
@@ -55,12 +55,12 @@ describe('IMPS-2012 -- over-long text of the scheduleData group is a broken spot
     const root = longRoot()
     const data = root['scheduleData'] as Group
     data['tasks'][1]['name'] = 'n'.repeat(512)
-    data['tasks'][2]['hyperlinkAddress'] = `https://example.com/${'a'.repeat(492)}`
+    data['tasks'][2]['hyperlinkAddress'] = `https://example.com/${'a'.repeat(2028)}`
     data['taskGroups'][0]['hyperlink'] = 'g'.repeat(512)
     expect(read(root).ok).toBe(true)
   })
 
-  it('Given a name of 600, a task group hyperlink of 513 and a URL of 600 When decoded Then the repair cuts the texts and leaves out the URL', () => {
+  it('Given a name of 600, a task group hyperlink of 513 and a URL of 2100 When decoded Then the repair cuts the texts and leaves out the URL', () => {
     const decoded = read(longRoot())
     expect(decoded.ok, 'IMPS-2230: not opened silently').toBe(false)
     if (decoded.ok) return
@@ -72,7 +72,7 @@ describe('IMPS-2012 -- over-long text of the scheduleData group is a broken spot
       { holderKind: 'TaskGroup', holderName: 'row 1', holderNumber: 1, column: 'TaskGroup.hyperlink', characterCount: 513, characterLimit: 512 },
     ])
     expect(repair?.leftOutHyperlinkUrls).toEqual([
-      { holderKind: 'Task', holderName: 'Short', holderNumber: 3, column: 'Task.hyperlinkAddress', characterCount: 600, characterLimit: 512 },
+      { holderKind: 'Task', holderName: 'Short', holderNumber: 3, column: 'Task.hyperlinkAddress', characterCount: 2100, characterLimit: 2048 },
     ])
     const document = repair?.reading.document
     const tasks = document?.scheduleData.tasks ?? []
@@ -112,7 +112,7 @@ describe('SCN-389 -- the question lists the over-long text, and continuing cuts 
       'タスクグループ「row 1」のハイパーリンクのタイトル: 513 字（上限 512 字）',
     ])
     expect(broken?.leftOutHyperlinkUrlsHeading).toBe('外すハイパーリンク URL')
-    expect(broken?.leftOutHyperlinkUrlLines).toEqual(['タスク「Short」のハイパーリンク URL: 600 字（上限 512 字）'])
+    expect(broken?.leftOutHyperlinkUrlLines).toEqual(['タスク「Short」のハイパーリンク URL: 2,100 字（上限 2,048 字）'])
     expect(broken?.cutNextStep).toBe(
       '続けて開くと、下に並べた文の後ろを切り、下に並べた URL を外して開きます。切りたくないときは、インポートをやめて、ファイルの文を短くしてから開いてください',
     )

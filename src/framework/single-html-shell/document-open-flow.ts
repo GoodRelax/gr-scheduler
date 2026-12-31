@@ -460,10 +460,7 @@ export async function openDocumentIntoHold(
   const dropping = withUnusableDatesDropped(hands, incoming, verdict)
   const droppedNames = [...excludedNames, ...dropping.droppedNames]
   incoming = dropping.document
-  const afterDropping =
-    droppedNames.length === 0
-      ? verdict
-      : validateImportedDocument({ ...file, document: asOpenedForTheCheck(incoming) })
+  const afterDropping = droppedNames.length === 0 ? verdict : validateImportedDocument({ ...file, document: asOpenedForTheCheck(incoming) })
   if (!afterDropping.ok) {
     tellImportRefusals(outer, afterDropping.refusals)
     return false

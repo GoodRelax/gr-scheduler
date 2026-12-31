@@ -214,6 +214,9 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   'RS-130': 'e19fe07789015318',
   'RS-131': '45b69927376c25e8',
   'RS-132': '2de1e79025a399bf',
+  // Why: CR-951 (BGQA146, BGQA147 Q1 = a) -- read together: RS-143 tells URLs over 512 left out of an export (EX-60) and kept
+  // in the document.
+  'RS-143': 'c9701c31e0de23bb',
 }
 
 const fingerprintOf = (specTableRowId: string): string => {

@@ -119,6 +119,8 @@ const READING_BROKE_REASON: NotificationReason = 'RS-75'
 
 const WRITING_BROKE_REASON: NotificationReason = 'RS-76'
 
+const URLS_LEFT_OUT_REASON: NotificationReason = 'RS-143'
+
 export const UNLISTED_REASON: NotificationReason = 'RS-15'
 
 type EmbeddedHtmlFaultReason = Exclude<
@@ -624,11 +626,12 @@ async function exportHeldDocumentToFile(
   hands.raiseFileFault(saving.fault)
 }
 
-// Spec: EX-6, EX-18, EX-20, RS-15, RS-108
+// Spec: EX-6, EX-18, EX-20, EX-60, RS-15, RS-108, RS-143
 /** @purity non-pure */
 function tellMspdiWritten(hands: Pick<DocumentFileFlowHands, 'raiseNotification'>, exported: ExportedText | null): void {
   tellUnlisted(hands, exported?.unlistedNoticeCount ?? 0)
   if ((exported?.leftOutCount ?? 0) > 0) hands.raiseNotification('RS-108', exported?.leftOutCount ?? null)
+  if ((exported?.urlLeftOutCount ?? 0) > 0) hands.raiseNotification(URLS_LEFT_OUT_REASON, exported?.urlLeftOutCount ?? null)
 }
 
 // Spec: IO-3, IO-4, IO-7, ST-7, IX-6, IX-7

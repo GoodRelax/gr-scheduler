@@ -318,7 +318,7 @@ const SCHEMA_DEFS: Readonly<Record<string, SchemaNode>> = {
       hyperlinkAddress: {
         type: ['string'],
         minLength: 1,
-        maxLength: 512,
+        maxLength: 2048,
       },
       notes: {
         type: ['string'],
@@ -612,7 +612,7 @@ const SCHEMA_DEFS: Readonly<Record<string, SchemaNode>> = {
       hyperlinkAddress: {
         type: ['string'],
         minLength: 1,
-        maxLength: 512,
+        maxLength: 2048,
       },
       hyperlink: {
         type: ['string'],
@@ -714,7 +714,7 @@ const SCHEMA_DEFS: Readonly<Record<string, SchemaNode>> = {
       hyperlinkAddress: {
         type: ['string'],
         minLength: 1,
-        maxLength: 512,
+        maxLength: 2048,
       },
       hyperlink: {
         type: ['string'],

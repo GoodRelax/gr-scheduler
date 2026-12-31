@@ -17,6 +17,7 @@ import type {
 import {
   DATE_COLUMNS,
   convertedDateTimeOf,
+  isOverMsProjectUrlLimit,
   scheduleDataZoneKeyOf,
   workingCalendarOf,
   zoneClockOf,
@@ -81,6 +82,8 @@ export interface MspdiEncoding {
   readonly notices: readonly MspdiNotice[]
   // Spec: EX-18, EX-20, RS-108
   readonly leftOut: readonly MspdiNotice[]
+  // Spec: EX-60, RS-143
+  readonly urlsLeftOut: readonly MspdiNotice[]
 }
 
 // Why: the XSD's namespace, written for a document not imported; reading matches local names in any namespace.
@@ -222,10 +225,11 @@ export interface ColumnsReading {
   readonly uid: number | null
 }
 
-// Spec: IMPS-764, IMPS-2110
+// Spec: IMPS-764, IMPS-2110, IMPS-2330
 // Why: a date-time keeps the text as written, offset included: the opening converts it and tells the text the file holds.
 /** @purity pure */
 function columnValueOf(definition: string, column: string, text: string): unknown {
+  if (definition === 'Task' && column === 'hyperlinkAddress' && isOverMsProjectUrlLimit(text)) return undefined
   const kind = columnKindOf(definition, column)
   const value = kind === 'integer' || kind === 'number' ? wholeNumberOf(text)
     : kind === 'boolean' ? booleanOf(text)
@@ -724,6 +728,22 @@ function unwritableKeyNotices(scheduleData: ScheduleData): readonly MspdiNotice[
 
 // Section: writing
 
+// Spec: EX-60, RS-143
+// Why: a URL cut to its head points at another page, so a longer one is left out whole; the document keeps it.
+/** @purity pure */
+function withOverLongUrlsLeftOut(scheduleData: ScheduleData): { readonly scheduleData: ScheduleData; readonly leftOut: readonly MspdiNotice[] } {
+  const tasks = scheduleData.tasks ?? []
+  const leftOut = tasks.filter((task) => isOverMsProjectUrlLimit(task.hyperlinkAddress)).map(/** @purity pure */ (task) =>
+    notice(`/${PATHS.task}[UID=${String(task.uid)}]/HyperlinkAddress`, 'is longer than MS Project holds, left out of the file'))
+  if (leftOut.length === 0) return { scheduleData, leftOut }
+  const kept = tasks.map(/** @purity pure */ (task) => {
+    if (!isOverMsProjectUrlLimit(task.hyperlinkAddress)) return task
+    const { hyperlinkAddress: _leftOut, ...rest } = task
+    return rest
+  })
+  return { scheduleData: { ...scheduleData, tasks: kept }, leftOut }
+}
+
 export interface WrittenElements {
   readonly elements: readonly XmlElement[]
   readonly notices: readonly MspdiNotice[]
@@ -733,7 +753,8 @@ export interface WrittenElements {
 // Why: the moment of the write is handed in (local wall time, no zone, to the second), so this stays pure.
 /** @purity pure */
 export function mspdiFromDocument(document: Document, lastSaved: string): MspdiEncoding {
-  const scheduleData = document.scheduleData
+  const urls = withOverLongUrlsLeftOut(document.scheduleData)
+  const scheduleData = urls.scheduleData
   const unwritable = unwritableKeyNotices(scheduleData)
   const children = writtenProjectChildren(scheduleData, lastSaved)
   const root: XmlElement = { name: 'Project', text: '', children: children.elements }
@@ -741,7 +762,7 @@ export function mspdiFromDocument(document: Document, lastSaved: string): MspdiE
   const written = writtenXml(root, typeof namespace === 'string' ? namespace : MSPDI_NAMESPACE)
   // Spec: EX-20, RS-108
   const stripped = written.strippedAt.map((at) => notice(at, 'held a char XML 1.0 cannot hold, left out of the file'))
-  return { text: written.text, notices: children.notices, leftOut: [...unwritable, ...stripped] }
+  return { text: written.text, notices: children.notices, leftOut: [...unwritable, ...stripped], urlsLeftOut: urls.leftOut }
 }
 
 const GRS_SAVE_VERSION = '12'

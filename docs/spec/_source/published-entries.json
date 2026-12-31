@@ -2115,6 +2115,15 @@
        "⭐ `AdvanceScreenSession`・`EditDocument`・`ScheduleGeometry`・`ScheduleLayout`・`SvgRenderer`・`ValidateImportedDocument` が読むために公開した（CR-935）"
       ]
      }
+    },
+    {
+     "name": "isOverMsProjectUrlLimit",
+     "note": {
+      "ja": [
+       "URL が MS Project の上限 512 字（UTF-16 の単位）を超えるか（表 T-033 の `EX-60`・表 T-768 の `IMPS-2330`・表 T-032 の `MG-17`）。",
+       "MSPDI の読み書きと合流の上書きが同じ数で照らすために公開した"
+      ]
+     }
     }
    ]
   },
