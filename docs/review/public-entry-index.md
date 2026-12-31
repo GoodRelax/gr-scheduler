@@ -1153,7 +1153,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `checkedConditionsOf` | file only | function | `src/adapter/agent-api-endpoint/task-rows-answer.ts#checkedConditionsOf` | -- | function checkedConditionsOf(document: Document, conditions: ReadTasksConditions): CheckedReadTasksConditions |
 | `checkKindsWhat` | file only | function | `src/adapter/agent-api-endpoint/task-rows-answer.ts#checkKindsWhat` | -- | function checkKindsWhat(checkKinds: unknown): string \| null |
 | `checksOfUnreadFile` | file only | function | `src/adapter/agent-api-endpoint/task-rows-answer.ts#checksOfUnreadFile` | -- | function checksOfUnreadFile(faultCount: number, checkKinds: readonly CheckKind[] \| undefined): readonly DocumentCheck[] |
-| `documentChecksOf` | file only | function | `src/adapter/agent-api-endpoint/task-rows-answer.ts#documentChecksOf` | -- | function documentChecksOf(document: Document, checkKinds: readonly CheckKind[] \| undefined, readAt: string): readonly DocumentCheck[] |
+| `documentChecksOf` | file only | function | `src/adapter/agent-api-endpoint/task-rows-answer.ts#documentChecksOf` | -- | function documentChecksOf( document: Document, checkKinds: readonly CheckKind[] \| undefined, readAt: string, unmatchedTaskUids: readonly number[] = NO_ROWS, |
 | `matchingTasksPageOf` | file only | function | `src/adapter/agent-api-endpoint/task-rows-answer.ts#matchingTasksPageOf` | -- | function matchingTasksPageOf(document: Document, conditions: ReadTasksConditions, offset: unknown, limit: unknown): ReadTasksAnswer |
 | `ReadTasksConditions` | file only | interface | `src/adapter/agent-api-endpoint/task-rows-answer.ts#ReadTasksConditions` | -- | interface ReadTasksConditions |
 
@@ -1568,6 +1568,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `GrsJsonVersionParts` | file only | interface | `src/adapter/document-codec/json-codec.ts#GrsJsonVersionParts` | -- | interface GrsJsonVersionParts |
 | `grsJsonVersionPartsOf` | file only | function | `src/adapter/document-codec/json-codec.ts#grsJsonVersionPartsOf` | -- | function grsJsonVersionPartsOf(version: unknown): GrsJsonVersionParts \| null |
 | `OverLongText` | file only | interface | `src/adapter/document-codec/json-codec.ts#OverLongText` | -- | interface OverLongText |
+| `UnmatchedProgressStates` | file only | interface | `src/adapter/document-codec/json-codec.ts#UnmatchedProgressStates` | -- | interface UnmatchedProgressStates |
 | `calendarsFromRoot` | file only | function | `src/adapter/document-codec/mspdi-calendars.ts#calendarsFromRoot` | -- | function calendarsFromRoot(root: XmlElement): RowsReading<Calendar> |
 | `exceptionDaysWithUnreadTimes` | file only | function | `src/adapter/document-codec/mspdi-calendars.ts#exceptionDaysWithUnreadTimes` | -- | function exceptionDaysWithUnreadTimes(scheduleData: ScheduleData): readonly ExceptionDayWithUnreadTimes[] |
 | `ExceptionDayWithUnreadTimes` | file only | interface | `src/adapter/document-codec/mspdi-calendars.ts#ExceptionDayWithUnreadTimes` | -- | interface ExceptionDayWithUnreadTimes |
@@ -3687,4 +3688,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1562 name(s) leave through a public entry (1009 of them published by table T-064), 1800 more are exported by a file and not by its entry.
+Totals: 1562 name(s) leave through a public entry (1009 of them published by table T-064), 1801 more are exported by a file and not by its entry.

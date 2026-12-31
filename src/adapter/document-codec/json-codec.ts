@@ -592,7 +592,7 @@ function progressStateFaultsOf(shaped: unknown): readonly JsonFault[] {
 function suspendedFalseFaultsOf(own: unknown): readonly JsonFault[] {
   return rawTasksOf(own).flatMap(/** @purity pure */ (task: unknown, index) =>
     isObject(task) && task['isSuspended'] === false
-      ? [jsonFault(`${TASK_ROW_PREFIX}${index}`, 'holds isSuspended false, which matches no row of table T-019')]
+      ? [jsonFault(`${TASK_ROW_PREFIX}${index}`, 'holds isSuspended false, which matches no progress status')]
       : [])
 }
 
