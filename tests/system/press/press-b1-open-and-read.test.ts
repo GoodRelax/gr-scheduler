@@ -528,7 +528,7 @@ test('DFC-1961: the shipped MSPDI sample opens with its one-off exception days e
 })
 
 // Spec: MG-3, U-61, FR-056
-test('DFC-3773: a merge whose two incoming tasks land on one current task, one by origin and one by UID, stops and asks with the origin note', async () => {
+test('DFC-3773: a merge whose two incoming tasks land on one current task, one by origin and one by UID and name, stops and asks with the origin note', async () => {
   const origin = { sourceProjectUid: 'P3773', sourceTaskUid: 7, importSessionId: '5c000000-0000-4000-8000-000000003773', documentMergeCountWhenLastIncluded: 1 }
   const current = documentWith([task(10, 'Alpha', '2026-04-06T08:00:00', '2026-04-10T17:00:00')], (d) => {
     d.scheduleData.tasks[0].grs.importOrigin = origin
@@ -537,7 +537,7 @@ test('DFC-3773: a merge whose two incoming tasks land on one current task, one b
   await openFile('press-3773-current.json', conforming(current))
   expect(await taskNames(), 'premise: the current document opened').toEqual(['Alpha'])
   const before = await documentText()
-  await openFile('wbs-3773.xml', mspdi(mspdiTask(7, 'Seven') + mspdiTask(10, 'Ten'), { projectUid: 'P3773' }), 'IC-72')
+  await openFile('wbs-3773.xml', mspdi(mspdiTask(7, 'Seven') + mspdiTask(10, 'Alpha'), { projectUid: 'P3773' }), 'IC-72')
   await expect(page.locator(REVIEW), 'MG-3: the merge did not stop to ask').toHaveCount(1)
   const note = DICTIONARY.differenceReview.find((one) => one.part === 'originMatchNote')!.text.en
   const [head, tail] = note.split('{name}') as [string, string]

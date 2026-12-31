@@ -522,6 +522,7 @@ function plansByPreviousVersion(incoming: MergeLists, index: CurrentIndex, impor
 
 // Spec: MG-3, FR-022, MG-2, IMPS-902, IMPS-903
 // Trap: match origins only for the same master, or a different master becomes a silent identity.
+// Why: in the same master an own task sharing the number alone is unrelated, and "same" would overwrite it.
 /** @purity pure */
 function plannedIncomingTasks(
   incoming: MergeLists,
@@ -540,7 +541,7 @@ function plannedIncomingTasks(
         continue
       }
     }
-    if (index.taskByUid.has(task.uid)) {
+    if (source === 'sameMaster' ? isSameNumberAndName(task, index.taskByUid) : index.taskByUid.has(task.uid)) {
       plans.set(task.uid, { kind: 'candidate', currentTaskUid: task.uid })
       continue
     }
