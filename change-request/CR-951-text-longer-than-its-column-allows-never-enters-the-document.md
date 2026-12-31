@@ -369,7 +369,7 @@
 
 `npm run gen` で作り直した生成物（本 PR に入れた）: `grs-document.schema.json`・`grs-commands.schema.json`・`fig-erd-detail.md`・`tbl-row-id-prefixes.md`・`source-relations.json`、`src/adapter/document-codec/grs-json-schema.ts`、`src/entity/document-model/document/document.ts`（`TEXT_COLUMN_LENGTHS` の 3 列が 2048）、`image-to-grs-json-prompt.json`、変換のページ（`docs/grs-json-converter/index.html`・`grs-json-versions.json`、`build_converter_page.py` で作った）。
 
-コードの席が直す所（本 PR の木で、単体試験 9 件が落ちる。どれもコードの側の試験で、古い URL の上限か古いスキーマの指紋を持つ）:
+コードの席が直す所（本 PR の木で、単体試験 15 件が落ちる。どれもコードの側の試験で、古い URL の上限か古いスキーマの指紋を持つか、新しい理由の行 `RS-143`・`RS-144` をまだ登録していない）:
 
 | 試験のファイル | 落ちる件数 | 直し方 |
 | --- | --- | --- |
@@ -377,6 +377,8 @@
 | `tests/contract/cr-951-over-long-file-opens-after-a-question.contract.test.ts` | 3 | `SCN-389` の URL を 2,100 字にする |
 | `tests/contract/cr-951-screen-field-limit.contract.test.ts` | 3 | `SCN-383`・`SCN-384` の URL を 2,049 字にし、告げる文の上限を 2,048 にする |
 | `tests/contract/cr-951-text-length-limit.contract.test.ts` | 2 | `SCN-391` の URL（2,049 字は外し、1,000 字は残す）と、空の文字の断りの文の上限 |
+| `tests/contract/cr-712-the-display-manner-of-every-task-group.contract.test.ts` | 3 | 理由の数（106 → 108、辞書の項は 101 → 103）と、表示の仕方の表に `RS-143`（`show`）・`RS-144`（`report`）を足す |
+| `tests/contract/t-233-reason-words-tell-the-row.contract.test.ts` | 3 | `RS-143`・`RS-144` の場面と語を読み合わせ、指紋を記録する |
 
 足すコード: `IMPS-2330`（`mspdi-codec.ts` の読む道の `columnValueOf`/`isColumnValue` で、`Task/HyperlinkAddress` だけを 512 字（UTF-16 の単位）で照らし、超えれば `passthrough` に残して数え、`RS-144` で告げる）、`EX-60`（`src/adapter/document-codec/mspdi-codec.ts` の書き出しで、512 字を超える `hyperlinkAddress` を書かず数える。`passthrough` の要素は今のとおり書き戻す。MS Project の上限 512 は定数 1 つにする）、理由の行 `RS-143`・`RS-144`（`notification-reasons.json` と `display-words.json`。語は BGQA147 の推奨で仮に作り、`// Provisional: OPQ-95` を付ける）、`SCN-534`・`SCN-535`・`SCN-538` の試験。
 
@@ -387,11 +389,11 @@
 | `bash .claude/skills/spec-graph-check/check.sh` | `red: 58 85 97` |
 | `npm run gen:check` | exit 0 |
 | `npm run typecheck` | exit 0 |
-| `npm test` | `Test Files  4 failed \| 964 passed (968)`、`Tests  9 failed \| 75026 passed \| 28 expected fail \| 24 skipped \| 10 todo (75097)`（落ちる 9 件は 11.3 の表） |
+| `npm test` | `Test Files  6 failed \| 962 passed (968)`、`Tests  15 failed \| 75022 passed \| 28 expected fail \| 24 skipped \| 10 todo (75099)`（落ちる 15 件は 11.3 の表。頭 `e0f2ede8` で測った） |
 
 - 58: クラウドに `msedge` が無い。
 - 85: 作り直した生成物が `grsApp`・`grsRelay` の入力を変えたので、ビルドの時刻の bump が要る（統合役の仕事）。
-- 97: `below-unbuilt: 391 > 390`。増えた 1 は `EX-60` で、コードがまだ無い。
+- 97: `below-unbuilt: 392 > 390`。増えた 2 は `EX-60` と `IMPS-2330` で、コードがまだ無い。
 
 ### 11.5 他の PR との重なり
 
