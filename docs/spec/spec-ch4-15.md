@@ -988,8 +988,8 @@ UC-013 で文書に残す「変更の理由」も、どのバージョンに対�
 | IMPS-2278 | Node.js が無いとき | `GRS` は、スキルに、次の ① 〜 ⑤ を AI への指示として書くこと。<br>① `GoodRelax Scheduler Command Line Interface` を初めて使う前と、取次の道具が見つからないとき、`node --version` で、Node.js があるかと、版が `IMPS-2275` の版に足りるかを確かめる。<br>② もし Node.js が無いか版が足りない場合、何に Node.js が要るかを人に告げ、公式サイト（`nodejs.org`）からダウンロードしてインストールしてよいかを、「はい」か「いいえ」で人に問う。<br>③ 人が「はい」と答えたときだけ、公式サイトが配る Node.js の最新の LTS をインストールする。<br>④ もし人が「いいえ」と答えたか、インストールに失敗した場合、別の手段でのインストールを試みずに、公式サイトのダウンロードのページの場所を人に告げる。<br>⑤ インストールした後に `node --version` を確かめ直し、Node.js か取次の道具がまだ見つからなければ、AI のアプリを起動し直すよう人に頼む。<br>`GRS` は、スキルの説明に、取次の道具が見つからないときにもスキルを使うことを書くこと。 | FR-400 |
 | IMPS-2276 | 入手する所 | `GRS` は、最新版を入手する所（`_assets/tbl-settings.md` の 表 T-206 の `S-350`）に、`GoodRelax Scheduler Command Line Interface` のファイル（`gr-scheduler-cli.mjs`）と、SHA-256 を書いた `gr-scheduler-cli.mjs.sha256` を、MCP バンドルと並べて置くこと。 | FR-400 |
 | IMPS-2277 | 配る物の試験 | `GRS` は、配る `GoodRelax Scheduler Command Line Interface` のファイルを、公開の前に、リポジトリの外の空のフォルダに置き、使い方の表示・読む命令・`--dryRun`・書き込み・エクスポートの 5 つを走らせて試すこと。<br>もし 5 つのどれかが失敗した場合、`GRS` は、`GoodRelax Scheduler Command Line Interface` を公開しないこと。 | FR-400 |
-| IMPS-2350 | 名 | `GRS` は、プラグインの名を `gr-scheduler`、プラグインの表示名を `GoodRelax Scheduler`、マーケットプレイスの名を `gr-scheduler`、プラグインの中の MCP サーバーの名を `gr-scheduler-relay`、プラグインの中のスキルの名を `gr-scheduler-cli` とすること。<br>`GRS` は、MCP バンドルの `name` と、取次が初期化の答えに書く `serverInfo` の `name` を `gr-scheduler-relay` とし、MCP バンドルの `display_name` を `GoodRelax Scheduler Relay` とすること。<br>`GRS` は、画面の文、配るページの文、AI が読む説明で、`GoodRelax Scheduler Relay` と `GoodRelax Scheduler Command Line Interface` を略さずに書くこと。 | FR-400 |
-| IMPS-2351 | 前の名の拡張機能からの移り方 | `GRS` は、最新版を入手する所のページと、名を変えた版のリリースノートに、前の名の拡張機能を使っている人が、前の名の拡張機能をアンインストールしてから新しい MCP バンドルをインストールする手順を書くこと。<br>`GRS` は、同じ手順に、保存先のフォルダと上書きの前の確認の設定を、新しい拡張機能で選び直すことを書くこと。 | FR-400 |
+| IMPS-2350 | 名 | `GRS` は、プラグインの名を `gr-scheduler`、プラグインの表示名を `GoodRelax Scheduler`、マーケットプレイスの名を `gr-scheduler`、プラグインの中の MCP サーバーの名を `gr-scheduler-relay`、プラグインの中のスキルの名を `gr-scheduler-cli` とすること。<br>`GRS` は、MCP バンドルの `name` と、取次が初期化の答えに書く `serverInfo` の `name` を `gr-scheduler-relay` とし、MCP バンドルの `display_name` を `GoodRelax Scheduler Relay` とすること。<br>`GRS` は、画面の文、配るページの文、README、名を変えた版からのリリースノート、AI が読む説明で、`GoodRelax Scheduler Relay` と `GoodRelax Scheduler Command Line Interface` を略さずに書くこと。<br>ただし、`IMPS-2351` の手順が前の名を示す所を除く。 | FR-400 |
+| IMPS-2351 | 前の名の拡張機能からの移り方 | `GRS` は、最新版を入手する所のページと、名を変えた版のリリースノートに、前の名の拡張機能を使っている人が、前の名の拡張機能をアンインストールしてから新しい MCP バンドルをインストールする手順を書くこと。<br>`GRS` は、同じ手順で、前の名の拡張機能を、AI のアプリの拡張機能の一覧に出る名 `GRS Relay` で示すこと。<br>`GRS` は、同じ手順に、保存先のフォルダと上書きの前の確認の設定を、新しい拡張機能で選び直すことを書くこと。 <!-- CR-952 former name --> | FR-400 |
 
 **ORIGIN**: UC-013.OK
 
@@ -998,8 +998,9 @@ UC-013 で文書に残す「変更の理由」も、どのバージョンに対�
 `IMPS-2270` —— `bin/` を持つプラグインは、claude.ai と Cowork でインストールできない。  
 `IMPS-2274` —— ソースだけを変えて版を進めないと、同じ版で中身の違う `GoodRelax Scheduler Command Line Interface` が 2 つできる。  
 `IMPS-2271` —— 同じ版を名乗る 2 つのファイルの中身が違うと、利用者は SHA-256 でダウンロードした物を確かめられない。  
-`IMPS-2350` —— 利用者は、名を略さないことと、画面の名・ファイルの名・命令の名を β の前に揃えることを定めた（JDG-5031、JDG-5032）。  
+`IMPS-2350` —— 利用者は、名を略さないことと、画面の名・ファイルの名・命令の名を β の前に揃えることを定めた（JDG-5030、JDG-5031、JDG-5032）。  
 `IMPS-2351` —— AI のアプリは、`name` の違う MCP バンドルを別の拡張機能として扱う見込みであり、前の名の拡張機能を残すと、同じ名の道具が 2 組並ぶ。  
+利用者は一覧で前の名を探すので、手順は前の名をそのまま書く。  
 `IMPS-2275` —— プラグインは、MCP バンドルと違って、利用者の PC の Node.js で動く。  
 `IMPS-2278` —— Node.js が無い PC では、取次も `GoodRelax Scheduler Command Line Interface` も起動せず、`GRS` のプログラムは自分では何も告げられない。  
 スキルは AI が読む文なので、Node.js が無くても AI に届く。  
