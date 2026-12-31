@@ -41,6 +41,9 @@
 - 決定 12: 名が `.` で始まるファイルと、許しのあるフォルダの下の、`.` で始まる名のフォルダには書かない（`IMPS-2281`、`SCN-502`）。リンクをたどった先のパスで調べる。保存先のフォルダの相対の名にも当てる —— 全部のパスだけに当てると、AI は相対の名で同じファイルを置き換えられる。人が `.claude/worktrees/` の下で Claude Code を開いたときは、開いたフォルダに保存できる。`.claude/settings.json` を置き換えると、人が書いた禁止の決まりが消える。`package.json` のような名は守れないので、残る危険として `design-mcp-relay.md` の 7 に書いた。
 - 決定 13: `roots/list` を待つ 10 秒は、設定の表に移さず `IMPS-2280` が持つ。人が変える値ではなく、使う所は 1 つである。
 - 決定 14: 保存先のフォルダを選び直す手順を、拡張機能の時とプラグインの時で分ける（`IMPS-2286`、`SCN-642`）。2026-12-31 のオーナーの注意「あ、今のか拡張機能の方の話ね。 プラグインの方じゃないから注意しろ。」による。取次は、プログラムの 1 つ上のフォルダの宣言のファイルで入れ方を見分ける。取次のプログラムはどちらでも同じバイト列で（`IMPS-2271`）、AI のアプリの名では分けない（決定 2）からである。どちらのファイルも無ければ、手順を告げない。
+- 決定 15: 許したフォルダの一覧の行のフォルダが後でリンクに替わったら、行を許しに数えず、人に聞き直す（`IMPS-2281`、`SCN-643`）。人が許したのは、問いに出たフォルダだけである。人がリンクのパスを手で書いた行でも聞く。設定の保存先のフォルダと人が開いたフォルダは、人がリンクで選ぶことがあるので、今までどおりリンクをたどって比べる。
+- 決定 16: 目に見えない字の U+200B・U+2060・U+FEFF を、断る字に足す（`IMPS-2281`、`SCN-502`）。問いの文で別のフォルダに見えるからである。U+200C・U+200D は、ペルシア語や絵文字の名が正しく使うので、断らない。断る字は `IMPS-2255` と同じなので、GoodRelax Scheduler Command Line Interface も同じ字を断る。
+- 決定 17: 先をたどれないリンクの下と、Windows でドライブの名を持たないパス（`IMPS-2281`、`SCN-502`）。前者は、ファイルができる本当の所を問いに書けないので断る。後者は、取次を起動したフォルダのドライブと決め、許しを調べる所と書く所を同じにする。前のコードは、前者で問いにリンクのパスを出し、後者で 2 つの所が違うことがあった（PR 345 の確かめの V-6・V-10）。
 
 ---
 
@@ -56,7 +59,7 @@
 | `_source/agent-api-members.json` と原稿のスキーマ | 理由 `saveFolderNotAllowed`、断りの文 2 つと、保存先のフォルダを選び直す手順 2 つ（拡張機能・プラグイン）、人に見せる問いの文（`relayQuestionTexts`）、案内とエクスポートの道具と `fileName` の説明 |
 | `_source/glossary.json`・`_source/published-entries.json` | `saveFolderNotAllowed` を足し、`fileName`・`saveFolderPath`・エクスポートの道具の説明を合わせた |
 | `_source/glossary.json` の `unsavedEditsExist`・`openedFileUnreadable`、`_source/agent-api-members.json` の `AV-4` の `openedFileUnreadable` | 意味の文を直した（BGQA152 の問 4 の「a」）。用語集の文は票の案の字のまま |
-| `08-10-test.md` | `UC-012` に `SCN-497`〜`SCN-504`・`SCN-640`〜`SCN-642` を足した。`SCN-440` に例を 1 つ足した |
+| `08-10-test.md` | `UC-012` に `SCN-497`〜`SCN-504`・`SCN-640`〜`SCN-643` を足した。`SCN-440` に例を 1 つ足した |
 | 生成物 | `npm run gen` の各段。`src/` の `agent-api-members.ts` と `mcp-tool-descriptions.json` の写しも含む |
 
 ### 1.1 数の見込みと実測
@@ -67,11 +70,11 @@
 | 表 | +1 | 428 → 429（検査 62 の数え方では 426 → 427） |
 | 表の行（`IMPS-`） | +11 | 登録簿の歩いた行 6118 → 6129 |
 | 図 | 0 | 33 → 33 |
-| 場面 | +11 | `SCN-497`〜`SCN-504`・`SCN-640`〜`SCN-642` |
+| 場面 | +12 | `SCN-497`〜`SCN-504`・`SCN-640`〜`SCN-643` |
 
 ### 1.2 新しい ID
 
-`FR-401`・表 T-773・`IMPS-2279`〜`IMPS-2289`・`SCN-497`〜`SCN-504`・`SCN-640`〜`SCN-642`。CR-954 の決定 32 が `SCN-640`〜`SCN-642` のほかを空けておいた。`SCN-640`〜`SCN-659` は BOSS-Coordinator がこの席に割り当てた。2026-12-31 に、develop `83b2a020e` と、番号 306 から後の開いている PR の枝 15 本を `git grep` で調べ、CR-954 の文のほかに 0 件だった。
+`FR-401`・表 T-773・`IMPS-2279`〜`IMPS-2289`・`SCN-497`〜`SCN-504`・`SCN-640`〜`SCN-643`。CR-954 の決定 32 が `SCN-640`〜`SCN-643` のほかを空けておいた。`SCN-640`〜`SCN-659` は BOSS-Coordinator がこの席に割り当てた。2026-12-31 に、develop `83b2a020e` と、番号 306 から後の開いている PR の枝 15 本を `git grep` で調べ、CR-954 の文のほかに 0 件だった。
 
 ### 1.3 影響の測り方
 
@@ -167,7 +170,7 @@ README の「保存する場所」の段（足した事: Claude Code に足し�
 ## 8. 統合役に書いてほしい台帳の文
 
 - `rulings.md` —— BGQA142 の問 8-2「a」の着地の欄を、`FR-401`・`AG-12` の ⑨（CR-959）に直す。`JDG-2761`（「書き込みを許すのは、GRS Relay の設定 で決めたところだけにしよう」）を、問 8-2 の「a」が改める —— 設定の保存先のフォルダに、人が開いたフォルダと人が許したフォルダを足す。`JDG-2762`（既定の保存先）は変わらない。
-- `changelog.md` —— 「⭐ **GoodRelax Scheduler Relay は、人が許したフォルダに保存する（`CR-959`、BGQA142 の問 8-2）** —— `FR-401`、表 T-773、場面 `SCN-497`〜`SCN-504`・`SCN-640`〜`SCN-642`。問いを見せられない AI のアプリでは、設定の保存先のフォルダの中だけに保存する。GoodRelax Scheduler Command Line Interface は、Mac と Linux で `\` 1 つで始まる名を断る（`IMPS-2255`）」。
+- `changelog.md` —— 「⭐ **GoodRelax Scheduler Relay は、人が許したフォルダに保存する（`CR-959`、BGQA142 の問 8-2）** —— `FR-401`、表 T-773、場面 `SCN-497`〜`SCN-504`・`SCN-640`〜`SCN-643`。問いを見せられない AI のアプリでは、設定の保存先のフォルダの中だけに保存する。GoodRelax Scheduler Command Line Interface は、Mac と Linux で `\` 1 つで始まる名を断る（`IMPS-2255`）」。
 - `rulings.md` に足す行 —— BGQA152 の問 4「a」。着地は用語集の `reasonUnsavedEditsExist`・`reasonOpenedFileUnreadable`（CR-959）。
 - `rulings.md` に足す行 —— BGQA150 の問 1「a」（`relayQuestionTexts` の `saveFolderPermission`、`IMPS-2280`。説明の文は、狭い窓で切れたので、意味を変えずに短くした）、問 2「a」（`IMPS-2284`。オーナーの念のための問い 4 つには BGQA153 の票が答えた）、問 3「a」（`IMPS-2289`・`relayRefusalTexts`・README）。答えの写しは project files の `b-cr954-spec/goodrelax-qa-b150-answered.md`。
 - 残る仕事の行 —— β の後に、GRS のページで保存の許しを聞く案を足す（BGQA142 の問 8-2 の「a」の後半）。
