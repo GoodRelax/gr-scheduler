@@ -334,14 +334,41 @@ describe('GRS CLI answers in JSON when a read tool cannot answer (FR-399)', () =
     return textOf(plan)
   }
 
-  // Spec: SCN-509, IMPS-2269
-  it('SCN-509 readDelayDiagnosis on a plan with no working day is refused as documentInvalid with exit code 1', async () => {
-    const folder = makeFolder({ [PLAN]: neverWorking() })
-    const before = folderOf(folder)
-    const ran = await runCli(folder, ['readDelayDiagnosis', PLAN])
-    const refusal = expectRefused(ran, 'readDelayDiagnosis', 'page', 'documentInvalid', 1)
+  /** @purity pure */
+  function expectNoWorkingDayFault(refusal: Loose): void {
     const faults = refusal['documentFaults'] as Loose[]
     expect(faults.filter((fault) => fault['reason'] === 'calendarWithoutWorkingDay')).toHaveLength(1)
+  }
+
+  // Spec: SCN-509, IMPS-2269
+  it.each<{ call: string; member: string; args: (stamp: Loose) => string[] }>([
+    { call: 'readDelayDiagnosis', member: 'readDelayDiagnosis', args: () => ['readDelayDiagnosis', PLAN] },
+    ...['delayDiagnosisReport', 'fixProposals', 'fixLog'].map((table) => ({
+      call: `readTableRows of ${table}`,
+      member: 'readTableRows',
+      /** @purity pure */
+      args: () => ['readTableRows', PLAN, '--table', table],
+    })),
+    { call: 'applyFixProposals with the current stamp', member: 'applyFixProposals', args: (stamp) => fixOf('[]', stamp) },
+  ])('SCN-509 $call on a plan with no working day is refused as documentInvalid with exit code 1', async ({ member, args }) => {
+    const folder = makeFolder({ [PLAN]: neverWorking() })
+    const before = folderOf(folder)
+    const stamp = await stampOfFile(folder)
+    expectNoWorkingDayFault(expectRefused(await runCli(folder, args(stamp)), member, 'page', 'documentInvalid', 1))
+    expect(folderOf(folder)).toEqual(before)
+  })
+
+  // Spec: IMPS-2241, IMPS-2269
+  it('IMPS-2241 applyFixProposals --dryRun on a plan with no working day answers the refusal as outcome and writes nothing', async () => {
+    const folder = makeFolder({ [PLAN]: neverWorking() })
+    const before = folderOf(folder)
+    const ran = await runCli(folder, ['applyFixProposals', PLAN, '--fixProposalKeys', '[]', '--dryRun'])
+    expect(ran.code, `${ran.stdout}\n${ran.stderr}`).toBe(1)
+    const outcome = answerOf(ran)['outcome'] as Loose
+    expect(outcome).toMatchObject({
+      isAccepted: false, refusal: { refusedBy: 'page', member: 'applyFixProposals', reason: 'documentInvalid' },
+    })
+    expectNoWorkingDayFault(outcome['refusal'] as Loose)
     expect(folderOf(folder)).toEqual(before)
   })
 

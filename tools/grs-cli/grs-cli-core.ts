@@ -633,9 +633,9 @@ function openingFaultsOf(document: Document, byteLength: number): NonNullable<Re
 }
 
 // Spec: IMPS-2269, SCN-509
-// Why: judged only after a failed read, so readTasks and validateDocument still answer a schedule that the page would refuse to open.
+// Why: judged only after a failed call, so readTasks and validateDocument still answer a schedule that the page would refuse to open.
 /** @purity pure */
-function failedReadErrorOf(error: unknown, member: string, schedule: OpenedSchedule | undefined): unknown {
+function failedCallErrorOf(error: unknown, member: string, schedule: OpenedSchedule | undefined): unknown {
   if (schedule === undefined || !(error instanceof RelayCallError)) return error
   const documentFaults = openingFaultsOf(schedule.document, Buffer.byteLength(schedule.original))
   if (documentFaults.length === 0) return error
@@ -1055,7 +1055,13 @@ async function applyScheduleEdit(
   // Consistency: One clock reading supplies both the edit time and the save time.
   const times = readSnapshotTimes(io.readCurrentTime())
   const wiring = createAgentApiWiring(editable, writerName, times)
-  const answer = await callRelay(installAgentApi(wiring), member, isDryRun ? dryRunParamsOf(member, params, expectedStamp) : params)
+  const relayParams = isDryRun ? dryRunParamsOf(member, params, expectedStamp) : params
+  const answer = await callRelay(installAgentApi(wiring), member, relayParams).catch(/** @purity pure */ (error: unknown) => {
+    const failure = failedCallErrorOf(error, member, schedule)
+    // Why: a dry run reports a refusal as its outcome (IMPS-2241).
+    if (isDryRun && failure instanceof CliRefusalError) return refusalAnswerOf(failure.refusal, member)
+    throw failure
+  })
   const isAccepted = isPlainRecord(answer) && answer['isAccepted'] === true
   const edit = isAccepted ? scheduleEditOf(schedule, wiring.holder.read().document, isDryRun ? null : times.readAt) : null
   const refusal = typeof edit?.written === 'string' ? editedScheduleRefusalOf(edit.written, expectedStamp) : undefined
@@ -1126,7 +1132,7 @@ async function runInvocation(invocation: Invocation, io: CliIo): Promise<number>
     if (isExporting(member) && schedule !== undefined) return await saveExport(member, api, params, schedule.file, io)
     return printAnswer(await callRelay(api, member, params), io)
   } catch (error) {
-    throw failedReadErrorOf(error, member, schedule)
+    throw failedCallErrorOf(error, member, schedule)
   }
 }
 
