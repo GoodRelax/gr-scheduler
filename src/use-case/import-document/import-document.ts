@@ -451,8 +451,9 @@ function currentIndexOf(current: MergeLists): CurrentIndex {
 // Spec: MG-1, AT-1, IMPS-903
 /** @purity pure */
 function judgedSource(incoming: Project, index: CurrentIndex): SourceJudgment {
-  if (incoming.uid === undefined) return 'undecidable'
-  return index.sourceProjectUids.has(incoming.uid) ? 'sameMaster' : 'differentMaster'
+  const uid = heldValue(incoming.uid)
+  if (uid === undefined) return 'undecidable'
+  return index.sourceProjectUids.has(uid) ? 'sameMaster' : 'differentMaster'
 }
 
 export type IncomingPlan =
