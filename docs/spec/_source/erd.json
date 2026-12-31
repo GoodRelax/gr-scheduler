@@ -1535,7 +1535,7 @@
      "origin": "Own",
      "exchange": "Project/DefaultFinishTime",
      "meaning": {
-      "ja": "GRS は日単位で決めるタスクと前回予定の終了日、実績終了日、実績最終日、期限、基準日に既定の終了時刻を使う。GRS はマイルストーンの開始日、実績開始日、再開予定日にも終了時刻を使う。GRS は既定の終了時刻を省いた文書に `S-483` を使う。終了時刻が `00:00:00` のとき、GRS は日付だけの D を D の `00:00:00` と書いて読み、バーは D の前の日で終わる。GRS は日 D の終わりを翌日の `00:00:00` と書く（`IMPS-909`）。"
+      "ja": "GRS は日単位で決めるタスクと前回予定の終了日、実績終了日、実績最終日、期限、基準日に既定の終了時刻を使う。GRS はマイルストーンの開始日、実績開始日、再開予定日にも終了時刻を使う。GRS は既定の終了時刻を省いた文書に `S-483` を使う。終了時刻が `00:00:00` のとき、タスクの終了日・実績終了日・実績最終日・前回予定の終了は、仕事を含む最後の日の翌日の `00:00:00` と書く。例えば、1/8 まで続くタスクの終了日は 1/9 の `00:00:00` であり、1/8 の `00:00:00` と書くとバーは 1/7 で終わる。マイルストーンのすべての日付・期限・基準日には翌日を使わず、1/8 のマイルストーンは 1/8 の `00:00:00` と書く（`IMPS-909`）。"
      },
      "schemaNote": {
       "en": "GRS uses defaultFinishTime (default {{S-483}}) for day-only values of Task.finish, BaselineTask.finish, actualFinish, actualStop, deadline and statusDate. For milestones the rule also covers start, actualStart and plannedResume. When defaultFinishTime is 00:00:00, write finish, actualFinish, actualStop and BaselineTask.finish of a task as 00:00:00 on the day after the last day that the work covers. For example, a task that runs through 2027-01-08 has the finish 2027-01-09T00:00:00. A finish of 2027-01-08T00:00:00 ends the task bar on 2027-01-07. For every date of a milestone, for deadline and for statusDate, do not use the next day. For example, a milestone on 2027-01-08 has the start and the finish 2027-01-08T00:00:00."
