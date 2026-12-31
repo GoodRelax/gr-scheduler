@@ -4,8 +4,8 @@
 // @purity    pure
 
 import {
-  MINUTES_PER_CALENDAR_DAY, compareDays, dayFromSerial, utcWeekdayIndexOfSerial, dayOf, dayOnSideOf, dayWithoutTimeOf, finishSideDayOf,
-  instantOf, minuteOfClockText, planDaysOf, daySerialOf, startColumnDayOf, startSideOf, textOfDay, textOfDayAt,
+  MINUTES_PER_CALENDAR_DAY, compareDays, dayFromSerial, utcWeekdayIndexOfSerial, dayOf, dayOnSideOf, instantOrDayInstantOf, finishSideDayOf,
+  minuteOfClockText, planDaysOf, daySerialOf, startColumnDayOf, startSideOf, textOfDay, textOfDayAt,
   type DefaultFinishHolder, type DefaultMinutes,
   type CalendarDay, type DateTimeSide, type StoredText,
 } from './calendar-day'
@@ -435,8 +435,7 @@ export function instantOnSideReader(within: WorkingCalendar | ScheduleData): Rea
 // Spec: IMPS-767
 /** @purity pure */
 function instantOnSideAt(index: TimeIndex, text: StoredText, side: DateTimeSide): number | null {
-  const day = dayWithoutTimeOf(text)
-  return day === null ? instantOf(text) : instantOfDayOnSide(index, day, side)
+  return instantOrDayInstantOf(text, (day) => instantOfDayOnSide(index, day, side))
 }
 
 // Spec: IMPS-767, IMPS-909, WT-1, WT-2
@@ -452,8 +451,7 @@ function instantOfDayOnSide(index: TimeIndex, day: CalendarDay, side: DateTimeSi
 // Spec: FR-054, WC-8
 /** @purity pure */
 export function instantOnSide(within: WorkingCalendar, text: StoredText, side: DateTimeSide): number | null {
-  const day = dayWithoutTimeOf(text)
-  return day === null ? instantOf(text) : instantOfDayOnSide(timeIndexOf(within), day, side)
+  return instantOrDayInstantOf(text, (day) => instantOfDayOnSide(timeIndexOf(within), day, side))
 }
 
 // Spec: FR-156, S-574, T-375
