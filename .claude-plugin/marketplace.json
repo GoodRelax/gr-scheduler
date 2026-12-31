@@ -1,0 +1,14 @@
+{
+  "name": "gr-scheduler",
+  "owner": {
+    "name": "GoodRelax"
+  },
+  "description": "GRS Relay: the MCP server of GoodRelax Scheduler (GRS) for Claude Code and Cowork.",
+  "plugins": [
+    {
+      "name": "grs-relay",
+      "source": "./plugins/grs-relay",
+      "description": "An MCP server that lets an AI app call the Agent API of a GoodRelax Scheduler page. GRS Relay serves the page on 127.0.0.1 and carries each tool call to it; the page stays the only copy of the document."
+    }
+  ]
+}

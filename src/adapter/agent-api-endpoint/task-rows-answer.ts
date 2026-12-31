@@ -59,6 +59,7 @@ const COLUMN_KEYS: Readonly<Record<ReadTaskColumnKey, true>> = {
   taskGroupPath: true,
   taskGroupId: true,
   notes: true,
+  aiUsageNote: true,
 }
 
 const PROGRESS_STATUSES: Readonly<Record<ReadTaskProgressStatus, true>> = {
@@ -72,7 +73,7 @@ const PROGRESS_STATUSES: Readonly<Record<ReadTaskProgressStatus, true>> = {
 const ALL_COLUMNS = Object.keys(COLUMN_KEYS) as readonly ReadTaskColumnKey[]
 
 // Spec: AM-39
-const DEFAULT_COLUMNS = ALL_COLUMNS.filter((key) => key !== 'notes')
+const DEFAULT_COLUMNS = ALL_COLUMNS.filter((key) => key !== 'notes' && key !== 'aiUsageNote')
 
 const NO_ROWS: readonly never[] = []
 
@@ -135,7 +136,7 @@ function isInRange(row: TaskSearchRow, range: ReadTaskPlanRange): boolean {
 
 /** @purity pure */
 function selectedTaskFieldsOf(row: TaskSearchRow, task: Task | undefined, keys: readonly ReadTaskColumnKey[]): ReadTask {
-  const cells: Readonly<Record<ReadTaskColumnKey, unknown>> = { ...row, notes: task?.notes ?? null }
+  const cells: Readonly<Record<ReadTaskColumnKey, unknown>> = { ...row, notes: task?.notes ?? null, aiUsageNote: task?.grs.aiUsageNote ?? null }
   return { taskUid: row.taskUid, ...Object.fromEntries(keys.map((key) => [key, cells[key]])) }
 }
 

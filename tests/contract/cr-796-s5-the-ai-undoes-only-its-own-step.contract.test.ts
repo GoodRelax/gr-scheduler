@@ -288,6 +288,24 @@ describe("AG-2 on the history walk -- a stale expectedStamp is refused 'staleSta
     expect(nameOf(state)).toBe('renamed by the AI')
   })
 
+  it.each(['an empty stamp', 'a stamp without lastEditedBy'])(
+    'AG-2 undoEdit with %s is staleStamp, throws nothing and changes nothing',
+    (sent) => {
+      const state = startingState()
+      const api = agentApiMembers(wiringFor(state, AI))
+      api.applyCommands({ expectedStamp: api.readStamp(), commands: [rename(FIRST_UID, 'renamed by the AI')] })
+      const { lastEditedBy: _editor, ...times } = api.readStamp() as unknown as Record<string, unknown>
+      const held = state.document
+
+      const refusal = refusalOf(api.undoEdit((sent === 'an empty stamp' ? {} : times) as never))
+
+      expect(refusal['reason']).toBe('staleStamp')
+      expect(refusal['stamp']).toEqual(api.readStamp())
+      expect(state.document).toBe(held)
+      expect(nameOf(state)).toBe('renamed by the AI')
+    },
+  )
+
   it('redoEdit with a stale stamp: staleStamp, the undone step stays undone', () => {
     const state = startingState()
     const api = agentApiMembers(wiringFor(state, AI))

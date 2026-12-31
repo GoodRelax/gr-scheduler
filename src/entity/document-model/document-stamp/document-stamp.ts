@@ -89,9 +89,10 @@ export function advancedStamp(
 
 // Spec: IMPS-1067
 // Spec: AT-224, AT-225
+// Trap: a caller of the Agent API can send a stamp without lastEditedBy, and such a stamp matches no document.
 /** @purity pure */
-function isSameEditor(left: Editor, right: Editor): boolean {
-  if (left.type !== right.type) return false
+function isSameEditor(left: Editor | undefined, right: Editor): boolean {
+  if (left?.type !== right.type) return false
   const leftName = 'name' in left ? left.name : undefined
   const rightName = 'name' in right ? right.name : undefined
   return leftName === rightName

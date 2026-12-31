@@ -23,6 +23,7 @@ import {
   type TaskGroup,
 } from '../../src/entity/document-model/schedule/schedule'
 import {
+  applyDocumentChange,
   replaceDocument,
   type ChangeAudience,
   type ChangeStep,
@@ -152,6 +153,7 @@ const EARLIER = '2026-08-10T09:00:00Z'
 const NOW = '2026-08-20T09:00:00Z'
 const FROM_A_FILE = '2026-08-01T12:00:00Z'
 const WRITE_INSTANT = '2026-08-22T10:00:00Z'
+const ONE_SECOND_AFTER_NOW = '2026-08-20T09:00:01Z'
 const WRITER = 'the case at the keyboard'
 const WRITER_EDITOR: Editor = { type: 'agent', name: WRITER }
 
@@ -250,6 +252,25 @@ const MERGE_CALL: ImportCall<'merge' | 'baseline'> = {
   importSessionId: 'session-rd-3',
 }
 
+// Spec: RD-3, FR-015, OP-9, IMPS-1062
+// Why: an overlay whose rows the document already holds leaves the schedule group as it was; a merge
+// Why: cannot, since MG-13 advances mspdiImportCount on each one.
+const HELD_BASELINE_ROWS = [
+  { uid: 1, name: 'ours', start: '2026-01-05T00:00:00', finish: '2026-01-06T00:00:00', milestone: false },
+]
+
+const WITH_THE_BASELINE_HELD = {
+  ...CURRENT,
+  scheduleData: { ...CURRENT.scheduleData, baselineTasks: HELD_BASELINE_ROWS },
+} as Document
+
+const SAME_BASELINE_CALL: ImportCall<'merge' | 'baseline'> = {
+  ...MERGE_CALL,
+  incoming: rowed([taskOf({ uid: 1, name: 'ours' })], stampOf({ lastEditedBy: SOMEBODY_ELSE })),
+  choice: 'baseline',
+  merge: null,
+}
+
 // Spec: RD-4, OP-3, OP-4
 const REPLACE_CALL: ImportCall<'replace'> = {
   incoming: OUT_OF_A_FILE,
@@ -281,6 +302,7 @@ interface RunPart {
 
 interface Bench {
   held(): HeldDocument
+  hold(next: HeldDocument): void
   readonly swapped: HeldDocument[]
   readonly delivered: Delivery[]
   readonly order: string[]
@@ -312,6 +334,9 @@ function bench(start: HeldDocument, onDeliver?: (self: Bench) => void): Bench {
 
   const one: Bench = {
     held: () => held,
+    hold: (next) => {
+      held = next
+    },
     swapped,
     delivered,
     order,
@@ -387,23 +412,24 @@ function driveOf(row: string, instants: Instants = 'differ'): RowDrive {
       }
     }
     case 'RD-3': {
-      // Why: this row advances the stamp, so the instant the caller hands is the one the
-      // schedule group carries afterwards, since this merge overwrites a Task.
-      const writeInstant = instants === 'differ' ? WRITE_INSTANT : NOW
-      const answer = acceptedImport(importDocument({ ...MERGE_CALL, current: start.document }))
+      // Why: IMPS-2260 lets no write repeat the held time, so the two times are equal only when
+      // Why: the import leaves the schedule group as it was and so keeps its time (IMPS-1062).
+      const importing = instants === 'differ' ? MERGE_CALL : SAME_BASELINE_CALL
+      const current = instants === 'differ' ? start : { ...start, document: WITH_THE_BASELINE_HELD }
+      const answer = acceptedImport(importDocument({ ...importing, current: current.document }))
       return {
-        start,
+        start: current,
         call: {
           row: 'RD-3',
-          importing: MERGE_CALL,
+          importing,
           historyLimits: GENEROUS,
           editedBy: WRITER,
-          updatedAt: writeInstant,
+          updatedAt: WRITE_INSTANT,
         },
         ws3Document: answer,
         ws3History: null,
         outgoingScheduleUpdatedAt,
-        incomingScheduleUpdatedAt: writeInstant,
+        incomingScheduleUpdatedAt: instants === 'differ' ? WRITE_INSTANT : outgoingScheduleUpdatedAt,
       }
     }
     case 'RD-4': {
@@ -436,7 +462,9 @@ function driveOf(row: string, instants: Instants = 'differ'): RowDrive {
         ws3Document: template,
         ws3History: null,
         outgoingScheduleUpdatedAt,
-        incomingScheduleUpdatedAt: writeInstant,
+        // Spec: IMPS-2260
+        // Why: a write in the second of the held stamp takes the next one, so this row never matches.
+        incomingScheduleUpdatedAt: instants === 'differ' ? writeInstant : ONE_SECOND_AFTER_NOW,
       }
     }
     default:
@@ -918,7 +946,7 @@ describe('スケジュールデータの群が動いたか -- 出て行く文書
     expect(one.delivered[0]?.isScheduleDataUpdated).toBe(true)
   })
 
-  it('GIVEN every drive WHEN their two 刻 are compared THEN half differ and half match, so the row-by-row case can answer either way', () => {
+  it('GIVEN every drive WHEN their two 刻 are compared THEN every differ drive differs and every match drive but RD-7 matches, so the row-by-row case can answer either way', () => {
     // Why: if every drive expected moved, a unit that never judged would pass the case below.
     const expectations = INSTANT_FLAVORS.map((instants) =>
       ROWS.map((row) => {
@@ -929,8 +957,8 @@ describe('スケジュールデータの群が動いたか -- 出て行く文書
     expect(expectations[0], 'the `differ` flavor must expect 動いた on every row').toEqual(
       ROWS.map(() => true),
     )
-    expect(expectations[1], 'the `match` flavor must expect 動いていない on every row').toEqual(
-      ROWS.map(() => false),
+    expect(expectations[1], 'the `match` flavor must expect 動いていない on every row but RD-7 (IMPS-2260)').toEqual(
+      ROWS.map((row) => row === 'RD-7'),
     )
   })
 
@@ -954,6 +982,17 @@ describe('スケジュールデータの群が動いたか -- 出て行く文書
         const moved = drive.outgoingScheduleUpdatedAt !== drive.incomingScheduleUpdatedAt
         const one = bench(drive.start)
         const outcome = accepted(one.run(drive.call))
+        if (row === 'RD-3') {
+          if (instants === 'match') {
+            expect(drive.ws3Document.scheduleData, where).toEqual(drive.start.document.scheduleData)
+            expect(outcome.document.scheduleData, where).toEqual(drive.start.document.scheduleData)
+          }
+          expect(outcome.document.documentStamp!.scheduleDataUpdatedAt, where).toBe(drive.incomingScheduleUpdatedAt)
+          expect(outcome.document.documentStamp!.documentUpdatedAt, where).toBe(WRITE_INSTANT)
+        }
+        if (row === 'RD-7') {
+          expect(outcome.document.documentStamp!.scheduleDataUpdatedAt, where).toBe(drive.incomingScheduleUpdatedAt)
+        }
         expect(outcome.isScheduleDataUpdated, where).toBe(moved)
         expect(one.delivered[0]?.isScheduleDataUpdated, where).toBe(moved)
       }
@@ -1038,5 +1077,126 @@ describe('表 T-230 RD-7 -- 扱いは `RD-4` と同じであり、選んだの�
     expect(one.swapped).toHaveLength(1)
     expect(one.delivered).toHaveLength(1)
     expect(one.delivered[0]?.visibleToASubscriber).toEqual(landed)
+  })
+})
+
+// Spec: IMPS-2260, RD-3, RD-4, RD-7
+describe('IMPS-2260 -- the whole-document roads of the page write no update time twice', () => {
+  const SECOND = '2026-12-30T10:00:00Z'
+  const ONE_LATER = '2026-12-30T10:00:01Z'
+  const TWO_LATER = '2026-12-30T10:00:02Z'
+
+  /** @purity non-pure */
+  const retitle = (one: Bench, title: string, now: string): DocumentStamp => {
+    let next: HeldDocument = one.held()
+    const outcome = applyDocumentChange(
+      {
+        defaultTaskGroupName: DEFAULT_TASK_GROUP_NAME_FIXTURE,
+        newTaskGroupId: 'fresh-task-group',
+        expectedStamp: next.document.documentStamp,
+        commands: [{ type: 'editProject', set: { title } }],
+        moment: CALM,
+        historyLimits: GENEROUS,
+        settingsLimits: { zoomMin: 0.02, zoomMax: 64, taskGroupLanesWidthWithoutTaskGroupPanel: 982 },
+        editedBy: WRITER,
+        updatedAt: now,
+      },
+      { read: () => one.held(), replace: (given) => { next = given; one.hold(given) } },
+      { deliver: () => {} },
+    )
+    expect(outcome.ok, JSON.stringify(outcome)).toBe(true)
+    return next.document.documentStamp!
+  }
+
+  /** @purity non-pure */
+  const mergeAt = (one: Bench, now: string): DocumentStamp =>
+    accepted(
+      one.run({ row: 'RD-3', importing: MERGE_CALL, historyLimits: GENEROUS, editedBy: WRITER, updatedAt: now }),
+    ).document.documentStamp!
+
+  /** @purity non-pure */
+  const newDocumentAt = (one: Bench, now: string): DocumentStamp =>
+    accepted(one.run({ row: 'RD-7', document: THE_BUNDLED_TEMPLATE, editedBy: WRITER, updatedAt: now }))
+      .document.documentStamp!
+
+  /** @purity pure */
+  const freshPage = (): Bench => bench({ document: CURRENT, history: emptyHistory<ChangeStep>() })
+
+  it('IMPS-2260: an import (RD-3) in the same second as an earlier update gets the later time', () => {
+    const one = freshPage()
+    expect(retitle(one, 'first', SECOND).documentUpdatedAt).toBe(SECOND)
+
+    const stamp = mergeAt(one, SECOND)
+
+    expect(stamp.documentUpdatedAt).toBe(ONE_LATER)
+    expect(stamp.scheduleDataUpdatedAt).toBe(ONE_LATER)
+  })
+
+  it('IMPS-2260: an import (RD-3) counts a time that an undo took back', () => {
+    const one = freshPage()
+    retitle(one, 'first', SECOND)
+    accepted(one.run({ row: 'RD-1' }))
+
+    expect(mergeAt(one, SECOND).documentUpdatedAt).toBe(ONE_LATER)
+  })
+
+  it('IMPS-2260: a new document (RD-7) and a change after it in the same second get later times', () => {
+    const one = freshPage()
+    retitle(one, 'first', SECOND)
+
+    const made = newDocumentAt(one, SECOND)
+    expect(made.documentUpdatedAt).toBe(ONE_LATER)
+    expect(made.scheduleDataUpdatedAt).toBe(ONE_LATER)
+
+    expect(retitle(one, 'after the new document', SECOND).documentUpdatedAt).toBe(TWO_LATER)
+  })
+
+  it('IMPS-2260: opening another file does not forget a time the page wrote since it started', () => {
+    const one = freshPage()
+    retitle(one, 'first', SECOND)
+    accepted(one.run({ row: 'RD-4', importing: REPLACE_CALL }))
+    expect(one.held().document.documentStamp!.documentUpdatedAt, 'premise: the file is older').toBe(FROM_A_FILE)
+
+    expect(retitle(one, 'in the other file', SECOND).documentUpdatedAt).toBe(ONE_LATER)
+  })
+
+  it('IMPS-2260: a file without a stamp opened (RD-4) in the second of an earlier update takes the later time', () => {
+    const one = freshPage()
+    retitle(one, 'first', SECOND)
+    const { documentStamp: _stamp, ...unstamped } = OUT_OF_A_FILE
+
+    const stamp = accepted(
+      one.run({ row: 'RD-4', importing: { ...REPLACE_CALL, incoming: unstamped as Document }, updatedAt: SECOND }),
+    ).document.documentStamp!
+
+    expect(stamp).toMatchObject({
+      scheduleDataUpdatedAt: ONE_LATER,
+      documentUpdatedAt: ONE_LATER,
+      lastEditedBy: { type: 'user' },
+    })
+    expect(one.held().document.documentStamp).toEqual(stamp)
+  })
+
+  it('IMPS-2260: a file opened (RD-4) with no time of reading keeps its own stamp', () => {
+    const one = freshPage()
+    retitle(one, 'first', SECOND)
+
+    const opened = accepted(one.run({ row: 'RD-4', importing: REPLACE_CALL })).document
+
+    expect(opened.documentStamp).toEqual(OUT_OF_A_FILE.documentStamp)
+  })
+
+  it('IMPS-2260: the time given to an opened file without a stamp counts after another file is opened', () => {
+    const one = freshPage()
+    const { documentStamp: _stamp, ...unstamped } = OUT_OF_A_FILE
+    const given = accepted(
+      one.run({ row: 'RD-4', importing: { ...REPLACE_CALL, incoming: unstamped as Document }, updatedAt: SECOND }),
+    ).document.documentStamp!
+    expect(given.documentUpdatedAt, 'premise: the file takes the time of reading').toBe(SECOND)
+
+    accepted(one.run({ row: 'RD-4', importing: REPLACE_CALL }))
+    expect(one.held().document.documentStamp!.documentUpdatedAt, 'premise: the file is older').toBe(FROM_A_FILE)
+
+    expect(retitle(one, 'in the other file', SECOND).documentUpdatedAt).toBe(ONE_LATER)
   })
 })

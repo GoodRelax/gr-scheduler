@@ -750,10 +750,10 @@ src/
 
 **「負う要求」の欄の結び。**
 
-`01-04-requirements.md` が持つ要求は 185 件である（`FR` が 168 件、`NFR` が 17 件）。  
+`01-04-requirements.md` が持つ要求は 189 件である（`FR` が 172 件、`NFR` が 17 件）。  
 そのうち 162 件は、上の欄が起点のユニットを名指している。
 
-⛔ **起点のユニットを持たない要求が 9 件ある** —— どれも 表 T-277 の `OW-5` である。  
+⛔ **起点のユニットを持たない要求が 13 件ある** —— どれも 表 T-277 の `OW-5` である。  
 `OW-5` は表 T-075 の欄に立たないので、確かめる手立てを本段が名指す。
 
 - `FR-092`（マニュアルを読まずに使えるようにする手立て）—— 表 T-040 の手立ては、どのユニットも単独では備えられない。
@@ -766,6 +766,11 @@ src/
 - `FR-369`（`FR-069` の子）—— `FR-069` と同じく、検査 27 が走らせる `tools/generate_license.py --check`。
 - `FR-370`（`FR-069` の子）—— `FR-069` と同じく、検査 27 が走らせる `tools/generate_license.py --check`。
 - `FR-390`（前の文書との違いを読む）—— `GRS CLI` だけが持ち、`src/` のユニットではない —— `tests/unit/grs-cli/grs-cli-rows-checks-and-differences.test.ts`。
+- `FR-397`（GRS CLI でファイルのスケジュールを直す）—— `GRS CLI` だけが持つ —— `tests/unit/grs-cli/grs-cli-core.test.ts` と `tests/unit/grs-cli/file-publication.test.ts`。
+- `FR-398`（GRS CLI でスケジュールをファイルにエクスポートする）—— `GRS CLI` だけが持つ —— `tests/unit/grs-cli/grs-cli-core.test.ts`。
+- `FR-399`（GRS CLI を、ページも取次も無しで走らせる）—— `GRS CLI` だけが持つ —— `tests/unit/grs-cli/grs-cli-core.test.ts`。
+- `FR-400`（GRS Relay と GRS CLI を 1 つのプラグインで配る）—— 配る物の組み立てが持つ —— 2 度作って比べる `tools/check_reproducible_artifacts.mjs`（`IMPS-2273`）。
+  ⚠️ `tools/check_reproducible_artifacts.mjs` は、いまは `GRS CLI` を作らない —— `GRS CLI` を足すことと、`IMPS-2271` の点検と `IMPS-2277` の試験を作ることが残っている。
 - `FR-392`（日程を `GRS JSON` に変える指示を AI に渡す）—— `tests/contract/cr-948-schedule-conversion-instructions.contract.test.ts`。
 
 ⚠️ **起点をまだ書いていない要求が 14 件ある。**  

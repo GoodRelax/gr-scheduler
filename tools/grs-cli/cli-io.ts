@@ -1,5 +1,7 @@
 // File: cli-io: Defines the file snapshots and I/O operations used by the CLI.
 
+import { parse } from 'node:path'
+
 export interface FileIdentity {
   readonly device: bigint
   readonly inode: bigint
@@ -27,18 +29,55 @@ export type PublishedFileOutcome =
   | { readonly kind: 'published' }
   | { readonly kind: 'publishedWithKeptBackup'; readonly keptBackupName: string }
 
+// Spec: IMPS-2243, IMPS-2252
+export const AUTO_BACKUP_MARK = '-auto-bak'
+
+// Spec: IMPS-2243, IMPS-2252, IMPS-2257
+// Why: the end of the name stays, so GRS opens a backup as it is; the text before the name stays, so a relative name stays relative.
+/** @purity pure */
+export function backupPathOf(path: string, namedTime = ''): string {
+  const { ext } = parse(path)
+  return `${path.slice(0, path.length - ext.length)}${AUTO_BACKUP_MARK}${namedTime}${ext}`
+}
+
 export const FILE_CHANGED_MESSAGE = 'the file changed while editing'
 
-export type ScheduleBackupKind = 'ordinary' | 'withVersionOneCopy'
+// Why: a conversion keeps a dated backup whatever the age of the last one; another edit keeps one after 15 minutes (IMPS-2253).
+export type ScheduleBackupKind = 'ordinary' | 'withConversionBackup'
+
+export class FileNotWrittenError extends Error {
+  /** @purity pure */
+  constructor(message: string, readonly folderPath: string, options?: ErrorOptions) {
+    super(message, options)
+  }
+}
+
+export interface Clock {
+  readCurrentTime(): Date
+  wait(milliseconds: number): void
+}
 
 export interface KeptPublicationFiles {
   readonly keptFileNames?: readonly string[]
 }
 
-export type ScheduleWriteOutcome = KeptPublicationFiles & (PublishedFileOutcome
-  | { readonly kind: 'fileChanged'; readonly recoveryMessage?: string })
-export type ExportWriteOutcome = KeptPublicationFiles & (PublishedFileOutcome
-  | { readonly kind: 'fileExists' | 'sourceAlias' | 'sourceChanged' | 'destinationSymlink' | 'destinationOutsideDirectory' })
+export interface AutoBackup {
+  readonly autoBackupName?: string
+}
+
+export interface AutoBackupCleanup {
+  readonly deletedNames: readonly string[]
+  readonly undeletedNames: readonly string[]
+}
+
+export type ScheduleWriteOutcome = KeptPublicationFiles & ((PublishedFileOutcome & AutoBackup)
+  | (AutoBackup & { readonly kind: 'fileChanged'; readonly message?: string; readonly recoveryMessage?: string }))
+export type ExportWriteOutcome = KeptPublicationFiles & (
+  | (PublishedFileOutcome & { readonly path: string; readonly backupPath: string | null })
+  | { readonly kind: 'fileExists'; readonly path: string }
+  | { readonly kind: 'sourceChanged'; readonly recoveryMessage?: string }
+  | { readonly kind: 'sourceUnreadable'; readonly message: string; readonly recoveryMessage?: string }
+  | { readonly kind: 'sourceAlias' | 'destinationNotFile' | 'destinationOutsideDirectory' })
 
 export interface CliIo {
   resolveFilePath(path: string): string
@@ -46,10 +85,25 @@ export interface CliIo {
   readScheduleSnapshot(path: string): ScheduleFileSnapshot
   readStdin(): string
   writeFileIfUnchanged(file: ScheduleFile, replacement: string, backupKind?: ScheduleBackupKind): ScheduleWriteOutcome
+  deleteOldAutoBackups(file: ScheduleFile, isCurrentFormat: (bytes: Buffer) => boolean): AutoBackupCleanup
   writeExport(fileName: string, content: string, canOverwrite: boolean, source: ScheduleFile): ExportWriteOutcome
   writeStdout(line: string): void
   writeStderr(line: string): void
   readCurrentTime(): Date
+}
+
+const YEAR_DIGITS = 4
+const CLOCK_PART_DIGITS = 2
+
+/** @purity semi-pure-mutable */
+export function readLocalClockText(now: Date): string {
+  const localParts = [
+    now.getFullYear(), now.getMonth() + 1, now.getDate(),
+    now.getHours(), now.getMinutes(), now.getSeconds(),
+  ]
+  const [year, month, day, hour, minute, second] =
+    localParts.map((part, index) => String(part).padStart(index === 0 ? YEAR_DIGITS : CLOCK_PART_DIGITS, '0'))
+  return `${year}-${month}-${day}T${hour}:${minute}:${second}`
 }
 
 /** @purity pure */

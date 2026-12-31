@@ -219,7 +219,7 @@ export interface Refusal {
   readonly newestKnownGrsJsonVersion?: string
   readonly oldestReadableGrsJsonVersion?: string
   readonly missingTaskUids?: readonly number[]
-  readonly cause?: 'openInProgress' | 'documentInvalid' | 'canceledByUser' | 'mspdiBaselineChoiceNeeded'
+  readonly cause?: 'openInProgress' | 'documentInvalid' | 'canceledByUser' | 'mspdiBaselineChoiceNeeded' | 'missingReferenceChoiceNeeded'
   readonly jsonPointer?: string
   readonly min?: number
   readonly max?: number
@@ -488,6 +488,7 @@ export interface ReadTask {
   readonly taskGroupPath?: readonly string[]
   readonly taskGroupId?: string | null
   readonly notes?: string | null
+  readonly aiUsageNote?: string | null
 }
 
 // Spec: AV-46
@@ -516,6 +517,7 @@ export type ReadTaskColumnKey =
   | 'taskGroupPath'
   | 'taskGroupId'
   | 'notes'
+  | 'aiUsageNote'
 
 // Spec: AV-48
 export type CheckKind =
@@ -585,7 +587,7 @@ export interface AgentApi {
   /** @purity non-pure */
   requestOpenFile(): ImportOutcome
   /** @purity non-pure */
-  reopenFile(canDiscardUnsavedEdits: boolean, expectedStamp: DocumentStamp, appliesMspdiBaseline: boolean): Promise<ReopenOutcome>
+  reopenFile(canDiscardUnsavedEdits: boolean, expectedStamp: DocumentStamp, appliesMspdiBaseline: boolean, removesMissingReferences: boolean): Promise<ReopenOutcome>
   /** @purity non-pure */
   applyFixProposals(expectedStamp: DocumentStamp, fixProposalKeys: readonly string[]): WriteOutcome
 
@@ -1039,6 +1041,18 @@ function closePropertiesPanelThrough(wiring: AgentApiWiring): WriteOutcome {
   return screenActionThrough(wiring, 'closePropertiesPanel', wiring.closePropertiesPanel, 'the wiring carries no Properties Panel')
 }
 
+/** @purity pure */
+function changeNothing(): void {}
+
+// Spec: AG-2
+// Why: a write of no command that lands nowhere asks WS-1 alone, so the rule of a stale stamp stands in one place.
+/** @purity semi-pure-mutable */
+function isStampStale(wiring: AgentApiWiring, snapshot: AgentSnapshot, expectedStamp: DocumentStamp): boolean {
+  const holder = { read: () => wiring.holder.read(), replace: changeNothing }
+  const outcome = planAndApply({ ...wiring, holder, audience: { deliver: changeNothing } }, snapshot, expectedStamp, [])
+  return !outcome.ok && outcome.refusal.reason === 'staleStamp'
+}
+
 // Spec: AM-32, FR-155, UN-21, AG-10, IMPS-651, IMPS-659, IMPS-660, FM-10
 // Why: no save first, unlike the screen's Fix (CR-803): the step is the caller's, so the caller can undo it.
 /** @purity non-pure */
@@ -1046,6 +1060,9 @@ function applyFixProposalsThrough(wiring: AgentApiWiring, expectedStamp: Documen
   const snapshot = wiring.source.readSnapshot()
   if (!Array.isArray(fixProposalKeys) || fixProposalKeys.some((key) => typeof key !== 'string')) {
     return { isAccepted: false, refusal: agentRefusal('applyFixProposals', 'malformedRequest', snapshot, 'fixProposalKeys is not a list of strings', []) }
+  }
+  if (isStampStale(wiring, snapshot, expectedStamp)) {
+    return { isAccepted: false, refusal: agentRefusal('applyFixProposals', 'staleStamp', snapshot, changeRefusalMessage({ step: 'WS-1', reason: 'staleStamp' }), []) }
   }
   const { rows, unknown } = issuedFixRowsOf(snapshot.document, fixProposalKeys as readonly string[])
   if (unknown.length > 0) {

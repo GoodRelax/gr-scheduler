@@ -637,9 +637,9 @@ describe('SEAM-3 MCP over stdio: the protocol messages', () => {
     expect((answer['error'] as Json | undefined)?.['code']).toBe(-32601)
   })
 
-  it('AG-12 (2) / design 5: tools/call with no page answers pageNotConnectedResult(pageUrl)', async () => {
+  it('AG-12 (2) / design 5, AV-3: tools/call with no page answers pageNotConnectedResult of the called tool', async () => {
     const result = await client.callTool('readStamp')
-    expect(result).toEqual(pageNotConnectedResult(theRelay().pageUrl))
+    expect(result).toEqual(pageNotConnectedResult(theRelay().pageUrl, 'readStamp'))
   })
 
   it('SEAM-3: standard output carries only JSON-RPC lines -- the log goes elsewhere', async () => {
@@ -723,7 +723,7 @@ describe('SEAM-3 relaying a call to the page and back (design 3.2, AG-5, AG-9a)'
       return null
     })
     const result = await client.callTool('readDocument')
-    expect(result).toEqual(pageNotConnectedResult(theRelay().pageUrl))
+    expect(result).toEqual(pageNotConnectedResult(theRelay().pageUrl, 'readDocument'))
   })
 
   it('design 5: the connection dropping mid-call (no close frame) answers the pending call pageNotConnected', async () => {
@@ -733,7 +733,7 @@ describe('SEAM-3 relaying a call to the page and back (design 3.2, AG-5, AG-9a)'
       return null
     })
     const result = await client.callTool('readDocument')
-    expect(result).toEqual(pageNotConnectedResult(theRelay().pageUrl))
+    expect(result).toEqual(pageNotConnectedResult(theRelay().pageUrl, 'readDocument'))
   })
 
   it('design 5: a late answer for a canceled call is dropped', async () => {

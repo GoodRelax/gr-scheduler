@@ -760,7 +760,7 @@
   {
    "from": "docs/spec/_source/agent-api-members.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 359
+   "count": 361
   },
   {
    "from": "docs/spec/_source/agent-api-members.json",

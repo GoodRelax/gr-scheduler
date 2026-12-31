@@ -221,6 +221,8 @@ export interface FileFlowValues {
   readonly openedFileName: FileFlowValuesStateCarried['openedFileName']
   readonly droppedTaskNames: FileFlowValuesStateCarried['droppedTaskNames']
   readonly skippedPredecessorLinks: FileFlowValuesStateCarried['skippedPredecessorLinks']
+  readonly removedParentReferences: FileFlowValuesStateCarried['removedParentReferences']
+  readonly skippedBaselines: FileFlowValuesStateCarried['skippedBaselines']
   readonly missingTaskNames: FileFlowValuesStateCarried['missingTaskNames']
   readonly exceptionDaysWithUnreadTimes: FileFlowValuesStateCarried['exceptionDaysWithUnreadTimes']
   readonly reportedCounts: FileFlowValuesStateCarried['reportedCounts']
@@ -229,7 +231,7 @@ export interface FileFlowValues {
   readonly currentUnsavedEditsState: UnsavedEditsState
 }
 
-export type FileFlowValuesAxes = Omit<FileFlowValues, 'openedFileName' | 'droppedTaskNames' | 'skippedPredecessorLinks' | 'missingTaskNames' | 'exceptionDaysWithUnreadTimes' | 'reportedCounts'>
+export type FileFlowValuesAxes = Omit<FileFlowValues, 'openedFileName' | 'droppedTaskNames' | 'skippedPredecessorLinks' | 'removedParentReferences' | 'skippedBaselines' | 'missingTaskNames' | 'exceptionDaysWithUnreadTimes' | 'reportedCounts'>
 
 export type FileFlowValuesEvent =
   | { readonly type: 'documentOpenAsked'; readonly openRoute: FileFlowValuesEventCarried['openRoute'] }
@@ -249,9 +251,10 @@ export type FileFlowValuesEvent =
   | { readonly type: 'brokenSpotsAsked'; readonly unreadColumns: FileFlowValuesEventCarried['unreadColumns']; readonly leftOutTaskNames: FileFlowValuesEventCarried['leftOutTaskNames']; readonly cutTexts: FileFlowValuesEventCarried['cutTexts']; readonly leftOutHyperlinkUrls: FileFlowValuesEventCarried['leftOutHyperlinkUrls'] }
   | { readonly type: 'brokenSpotsAccepted' }
   | { readonly type: 'limitationsAccepted' }
-  | { readonly type: 'documentOpenApplied'; readonly droppedTaskNames: FileFlowValuesEventCarried['droppedTaskNames']; readonly skippedPredecessorLinks: FileFlowValuesEventCarried['skippedPredecessorLinks']; readonly missingTaskNames: FileFlowValuesEventCarried['missingTaskNames']; readonly exceptionDaysWithUnreadTimes: FileFlowValuesEventCarried['exceptionDaysWithUnreadTimes']; readonly reportedCounts: FileFlowValuesEventCarried['reportedCounts']; readonly openedFileName: FileFlowValuesEventCarried['openedFileName']; readonly openChoice: FileFlowValuesEventCarried['openChoice']; readonly isHandedDocument: FileFlowValuesEventCarried['isHandedDocument'] }
+  | { readonly type: 'documentOpenApplied'; readonly droppedTaskNames: FileFlowValuesEventCarried['droppedTaskNames']; readonly skippedPredecessorLinks: FileFlowValuesEventCarried['skippedPredecessorLinks']; readonly removedParentReferences: FileFlowValuesEventCarried['removedParentReferences']; readonly skippedBaselines: FileFlowValuesEventCarried['skippedBaselines']; readonly missingTaskNames: FileFlowValuesEventCarried['missingTaskNames']; readonly exceptionDaysWithUnreadTimes: FileFlowValuesEventCarried['exceptionDaysWithUnreadTimes']; readonly reportedCounts: FileFlowValuesEventCarried['reportedCounts']; readonly openedFileName: FileFlowValuesEventCarried['openedFileName']; readonly openChoice: FileFlowValuesEventCarried['openChoice']; readonly isHandedDocument: FileFlowValuesEventCarried['isHandedDocument'] }
   | { readonly type: 'overwriteQuestionRaised'; readonly question: FileFlowValuesEventCarried['question'] }
   | { readonly type: 'baselineQuestionRaised'; readonly question: FileFlowValuesEventCarried['question'] }
+  | { readonly type: 'missingReferenceQuestionRaised'; readonly question: FileFlowValuesEventCarried['question'] }
   | { readonly type: 'documentFileSaved'; readonly openedFileName: FileFlowValuesEventCarried['openedFileName'] }
   | { readonly type: 'diagnosticFixBackupSaved' }
   | { readonly type: 'documentFileWriteEnded' }
@@ -268,6 +271,7 @@ export type FileFlowValuesEffectName =
   | 'discardIncomingDocument'
   | 'answerOverwriteQuestion'
   | 'answerBaselineQuestion'
+  | 'answerMissingReferenceQuestion'
   | 'issueDelayFixBundle'
   | 'carryOutOwedAction'
 
@@ -283,6 +287,7 @@ export type FileFlowValuesGuardName =
   | 'isOpenChooserSurface'
   | 'isOverwriteQuestion'
   | 'isBaselineQuestion'
+  | 'isMissingReferenceQuestion'
   | 'isProceeding'
   | 'isReplaceChoice'
   | 'isHandedDocument'
@@ -321,6 +326,8 @@ const FILE_FLOW_VALUES_GUARDS = {
   hasAnythingToReport: (event: Extract<FileFlowValuesEvent, { readonly type: 'documentOpenApplied' }>): boolean =>
     (event.droppedTaskNames?.length ?? NaN) > 0
       || (event.skippedPredecessorLinks?.length ?? NaN) > 0
+      || (event.removedParentReferences?.length ?? NaN) > 0
+      || (event.skippedBaselines?.length ?? NaN) > 0
       || (event.missingTaskNames?.length ?? NaN) > 0
       || (event.exceptionDaysWithUnreadTimes?.length ?? NaN) > 0
       || (event.reportedCounts?.length ?? NaN) > 0,
@@ -369,6 +376,12 @@ const FILE_FLOW_VALUES_GUARDS = {
       values.currentConfirmationState.kind === 'questionAsked' ? values.currentConfirmationState.question
       : null
     return (['QN-22', 'QN-23'] as readonly unknown[]).includes(confirmationQuestion?.question)
+  },
+  isMissingReferenceQuestion: (values: FileFlowValues): boolean => {
+    const confirmationQuestion =
+      values.currentConfirmationState.kind === 'questionAsked' ? values.currentConfirmationState.question
+      : null
+    return (['QN-30'] as readonly unknown[]).includes(confirmationQuestion?.question)
   },
   isProceeding: (event: Extract<FileFlowValuesEvent, { readonly type: 'confirmationAnswered' }>): boolean =>
     event.isProceeding,
@@ -542,6 +555,7 @@ const REGION_TABLE = regionTable<FileFlowValues, FileFlowValuesEvent, FileFlowVa
           ],
           importingDocument: [
             { guard: [{ name: 'isBaselineQuestion' }], to: 'importingDocument', effect: 'answerBaselineQuestion' },
+            { guard: [{ name: 'isMissingReferenceQuestion' }], to: 'importingDocument', effect: 'answerMissingReferenceQuestion' },
           ],
         },
         mergeMappingAsked: {
@@ -690,6 +704,14 @@ const REGION_TABLE = regionTable<FileFlowValues, FileFlowValuesEvent, FileFlowVa
             { to: 'questionAsked' },
           ],
         },
+        missingReferenceQuestionRaised: {
+          notAsked: [
+            { to: 'questionAsked' },
+          ],
+          questionAsked: [
+            { to: 'questionAsked' },
+          ],
+        },
         confirmationAnswered: {
           questionAsked: [
             { guard: [{ name: 'isProceeding' }, { name: 'isFileOperationQuestion', not: true }], to: 'notAsked', effect: 'carryOutOwedAction' },
@@ -769,6 +791,7 @@ const REGION_TABLE = regionTable<FileFlowValues, FileFlowValuesEvent, FileFlowVa
     isOpenChooserSurface: (_values, event) => FILE_FLOW_VALUES_GUARDS.isOpenChooserSurface(event as Extract<FileFlowValuesEvent, { readonly type: 'flowSurfaceClosed' }>),
     isOverwriteQuestion: (values, _event) => FILE_FLOW_VALUES_GUARDS.isOverwriteQuestion(values),
     isBaselineQuestion: (values, _event) => FILE_FLOW_VALUES_GUARDS.isBaselineQuestion(values),
+    isMissingReferenceQuestion: (values, _event) => FILE_FLOW_VALUES_GUARDS.isMissingReferenceQuestion(values),
     isProceeding: (_values, event) => FILE_FLOW_VALUES_GUARDS.isProceeding(event as Extract<FileFlowValuesEvent, { readonly type: 'confirmationAnswered' }>),
     isReplaceChoice: (_values, event) => FILE_FLOW_VALUES_GUARDS.isReplaceChoice(event as Extract<FileFlowValuesEvent, { readonly type: 'openChoiceAnswered' | 'documentOpenApplied' }>),
     isHandedDocument: (_values, event) => FILE_FLOW_VALUES_GUARDS.isHandedDocument(event as Extract<FileFlowValuesEvent, { readonly type: 'documentOpenApplied' }>),
@@ -788,7 +811,7 @@ type FileFlowValuesTableParts = {
     readonly 'fileOperationStateMachine.awaitingImportLimitationsAcceptance': (values: FileFlowValues, event: Extract<FileFlowValuesEvent, { readonly type: 'documentOpenAsked' | 'documentFileWriteAsked' | 'documentFileRead' }>) => Pick<FileFlowValuesStateCarried, 'openRoute'> & Partial<Pick<FileFlowValuesStateCarried, 'incomingFile' | 'question'>>
     readonly 'fileOperationStateMachine.writingDocumentFile': (values: FileFlowValues, event: Extract<FileFlowValuesEvent, { readonly type: 'documentOpenAsked' | 'documentFileWriteAsked' | 'confirmationAnswered' | 'limitationsAccepted' }>) => Pick<FileFlowValuesStateCarried, 'fixBundle'>
     readonly 'fileOperationStateMachine.awaitingExportLimitationsAcceptance': (values: FileFlowValues, event: Extract<FileFlowValuesEvent, { readonly type: 'documentOpenAsked' | 'documentFileWriteAsked' }>) => Pick<FileFlowValuesStateCarried, 'writeForm'>
-    readonly 'confirmationStateMachine.questionAsked': (values: FileFlowValues, event: Extract<FileFlowValuesEvent, { readonly type: 'changeQuestionRaised' | 'newDocumentEntryPressed' | 'grsResetEntryPressed' | 'openChoiceAnswered' | 'documentFileRead' | 'limitationsAccepted' | 'overwriteQuestionRaised' | 'baselineQuestionRaised' }>) => Pick<FileFlowValuesStateCarried, 'owedAction' | 'question'>
+    readonly 'confirmationStateMachine.questionAsked': (values: FileFlowValues, event: Extract<FileFlowValuesEvent, { readonly type: 'changeQuestionRaised' | 'newDocumentEntryPressed' | 'grsResetEntryPressed' | 'openChoiceAnswered' | 'documentFileRead' | 'limitationsAccepted' | 'overwriteQuestionRaised' | 'baselineQuestionRaised' | 'missingReferenceQuestionRaised' }>) => Pick<FileFlowValuesStateCarried, 'owedAction' | 'question'>
   }
   readonly effects: EffectBuilders<FileFlowValues, FileFlowValuesEvent, FileFlowValuesEffect, {
     readonly readDocumentFile: 'documentOpenAsked' | 'agentDocumentHanded' | 'agentReopenAsked'
@@ -797,14 +820,15 @@ type FileFlowValuesTableParts = {
     readonly discardIncomingDocument: 'confirmationAnswered' | 'mergeMappingAnswered' | 'flowSurfaceClosed'
     readonly answerOverwriteQuestion: 'confirmationAnswered'
     readonly answerBaselineQuestion: 'confirmationAnswered'
+    readonly answerMissingReferenceQuestion: 'confirmationAnswered'
     readonly issueDelayFixBundle: 'documentFileSaved' | 'diagnosticFixBackupSaved'
     readonly carryOutOwedAction: 'newDocumentEntryPressed' | 'confirmationAnswered'
   }>
   readonly root: {
-    readonly documentFileSaved: (branch: RootBranch<FileFlowValuesGuardName, FileFlowValuesEffect>, values: FileFlowValues, event: Extract<FileFlowValuesEvent, { readonly type: 'documentFileSaved' }>, after: FileFlowValues) => Partial<Pick<FileFlowValues, 'openedFileName' | 'droppedTaskNames' | 'skippedPredecessorLinks' | 'missingTaskNames' | 'exceptionDaysWithUnreadTimes' | 'reportedCounts'>>
-    readonly documentOpenApplied: (branch: RootBranch<FileFlowValuesGuardName, FileFlowValuesEffect>, values: FileFlowValues, event: Extract<FileFlowValuesEvent, { readonly type: 'documentOpenApplied' }>, after: FileFlowValues) => Partial<Pick<FileFlowValues, 'openedFileName' | 'droppedTaskNames' | 'skippedPredecessorLinks' | 'missingTaskNames' | 'exceptionDaysWithUnreadTimes' | 'reportedCounts'>>
-    readonly flowSurfaceClosed: (branch: RootBranch<FileFlowValuesGuardName, FileFlowValuesEffect>, values: FileFlowValues, event: Extract<FileFlowValuesEvent, { readonly type: 'flowSurfaceClosed' }>, after: FileFlowValues) => Partial<Pick<FileFlowValues, 'openedFileName' | 'droppedTaskNames' | 'skippedPredecessorLinks' | 'missingTaskNames' | 'exceptionDaysWithUnreadTimes' | 'reportedCounts'>>
-    readonly newDocumentApplied: (branch: RootBranch<FileFlowValuesGuardName, FileFlowValuesEffect>, values: FileFlowValues, event: Extract<FileFlowValuesEvent, { readonly type: 'newDocumentApplied' }>, after: FileFlowValues) => Partial<Pick<FileFlowValues, 'openedFileName' | 'droppedTaskNames' | 'skippedPredecessorLinks' | 'missingTaskNames' | 'exceptionDaysWithUnreadTimes' | 'reportedCounts'>>
+    readonly documentFileSaved: (branch: RootBranch<FileFlowValuesGuardName, FileFlowValuesEffect>, values: FileFlowValues, event: Extract<FileFlowValuesEvent, { readonly type: 'documentFileSaved' }>, after: FileFlowValues) => Partial<Pick<FileFlowValues, 'openedFileName' | 'droppedTaskNames' | 'skippedPredecessorLinks' | 'removedParentReferences' | 'skippedBaselines' | 'missingTaskNames' | 'exceptionDaysWithUnreadTimes' | 'reportedCounts'>>
+    readonly documentOpenApplied: (branch: RootBranch<FileFlowValuesGuardName, FileFlowValuesEffect>, values: FileFlowValues, event: Extract<FileFlowValuesEvent, { readonly type: 'documentOpenApplied' }>, after: FileFlowValues) => Partial<Pick<FileFlowValues, 'openedFileName' | 'droppedTaskNames' | 'skippedPredecessorLinks' | 'removedParentReferences' | 'skippedBaselines' | 'missingTaskNames' | 'exceptionDaysWithUnreadTimes' | 'reportedCounts'>>
+    readonly flowSurfaceClosed: (branch: RootBranch<FileFlowValuesGuardName, FileFlowValuesEffect>, values: FileFlowValues, event: Extract<FileFlowValuesEvent, { readonly type: 'flowSurfaceClosed' }>, after: FileFlowValues) => Partial<Pick<FileFlowValues, 'openedFileName' | 'droppedTaskNames' | 'skippedPredecessorLinks' | 'removedParentReferences' | 'skippedBaselines' | 'missingTaskNames' | 'exceptionDaysWithUnreadTimes' | 'reportedCounts'>>
+    readonly newDocumentApplied: (branch: RootBranch<FileFlowValuesGuardName, FileFlowValuesEffect>, values: FileFlowValues, event: Extract<FileFlowValuesEvent, { readonly type: 'newDocumentApplied' }>, after: FileFlowValues) => Partial<Pick<FileFlowValues, 'openedFileName' | 'droppedTaskNames' | 'skippedPredecessorLinks' | 'removedParentReferences' | 'skippedBaselines' | 'missingTaskNames' | 'exceptionDaysWithUnreadTimes' | 'reportedCounts'>>
   }
 }
 // </generated>

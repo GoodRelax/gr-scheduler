@@ -62,6 +62,7 @@ function cliWithoutFiles() {
     readScheduleSnapshot: unexpectedIo,
     readStdin: unexpectedIo,
     writeFileIfUnchanged: unexpectedIo,
+    deleteOldAutoBackups: unexpectedIo,
     writeExport: unexpectedIo,
     readCurrentTime: unexpectedIo,
     writeStdout: (line) => { stdout.push(line) },

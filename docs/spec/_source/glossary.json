@@ -31748,8 +31748,8 @@
     "ja": "backedUpTo"
    },
    "definition": {
-    "en": "The absolute place of the .bak file that took the old contents before an overwrite, or null when nothing was overwritten.",
-    "ja": "上書きの前の中身を移した .bak の絶対の所。上書きでなければ null。"
+    "en": "The absolute place of the backup file (-auto-bak in the name) that took the old contents before an overwrite, or null when nothing was overwritten.",
+    "ja": "上書きの前の中身を移した控え（名に -auto-bak を入れたファイル）の絶対の所。上書きでなければ null。"
    },
    "xGroup": "valueTypes",
    "checkedBasis": [
@@ -33377,8 +33377,8 @@
     "ja": "page"
    },
    "definition": {
-    "en": "The GRS page refused the call.",
-    "ja": "GRS のページが断った。"
+    "en": "The GRS page refused the call. In an answer of GRS CLI, GRS CLI could not open the schedule file, or the schedule or a command broke a rule.",
+    "ja": "GRS のページが断った。GRS CLI の答えでは、GRS CLI がスケジュールのファイルを開けなかったか、スケジュールか命令が決まりに合わなかった。"
    },
    "xGroup": "refusals",
    "xParent": "refusedBy",
@@ -33402,8 +33402,8 @@
     "ja": "relay"
    },
    "definition": {
-    "en": "The relay refused the call itself.",
-    "ja": "取次が自分で断った。"
+    "en": "The relay refused the call itself. In an answer of GRS CLI, an argument or a file name broke a rule, or GRS CLI could not write a file.",
+    "ja": "取次が自分で断った。GRS CLI の答えでは、引数かファイルの名が決まりに合わなかったか、GRS CLI がファイルを書けなかった。"
    },
    "xGroup": "refusals",
    "xParent": "refusedBy",
@@ -34344,8 +34344,8 @@
     "ja": "badFileName"
    },
    "definition": {
-    "en": "fileName is not a relative file name inside the save folder.",
-    "ja": "fileName が、保存先のフォルダの中の相対のファイル名でない。"
+    "en": "fileName is not a relative file name inside the save folder (in GRS CLI, inside the folder where GRS CLI starts), or fileName names the file that GRS CLI reads.",
+    "ja": "fileName が、保存先のフォルダ（GRS CLI では GRS CLI を起動したフォルダ）の中の相対のファイル名でない。または、GRS CLI が読むファイルを指す。"
    },
    "xGroup": "refusals",
    "xParent": "agentApiReason",
@@ -34394,8 +34394,8 @@
     "ja": "saveFolderUnavailable"
    },
    "definition": {
-    "en": "The save folder cannot be made, read or written.",
-    "ja": "保存先のフォルダを作れない、読めない、または書けない。"
+    "en": "The save folder cannot be made, read or written. In GRS CLI, the save folder is the folder of the file that GRS CLI writes.",
+    "ja": "保存先のフォルダを作れない、読めない、または書けない。GRS CLI では、GRS CLI が書くファイルのフォルダ。"
    },
    "xGroup": "refusals",
    "xParent": "agentApiReason",
@@ -35841,8 +35841,8 @@
     "ja": "canOverwrite"
    },
    "definition": {
-    "en": "Whether an existing file may be replaced; ask the person first. The old file is kept as .bak.",
-    "ja": "既にあるファイルを置き換えてよいか。先に人に問う。古いファイルは .bak として残る。"
+    "en": "Whether an existing file may be replaced; ask the person first. The old file is kept with -auto-bak added to the name.",
+    "ja": "既にあるファイルを置き換えてよいか。先に人に問う。古いファイルは、名に -auto-bak を入れた控えとして残る。"
    },
    "renames": [
     {
@@ -36583,6 +36583,23 @@
    ]
   },
   {
+   "key": "grsCliOutcome",
+   "label": {
+    "en": "outcome",
+    "ja": "outcome"
+   },
+   "definition": {
+    "en": "The answer that the edit itself gives in a GRS CLI dry run: accepted or refused, in the same shape as WriteOutcome.",
+    "ja": "GRS CLI の dry run の答えのうち、編集そのものの結果（受け入れたか断ったか）。WriteOutcome と同じ形。"
+   },
+   "xGroup": "members",
+   "xOwner": "GrsCli",
+   "xSince": "2026-12-30T00:00:00Z",
+   "xUses": [
+    "spec"
+   ]
+  },
+  {
    "key": "grsCliChangedParts",
    "label": {
     "en": "changedParts",
@@ -36595,6 +36612,43 @@
    "xGroup": "members",
    "xOwner": "GrsCli",
    "xSince": "2026-12-29T00:00:00Z",
+   "xUses": [
+    "spec"
+   ]
+  },
+  {
+   "key": "grsCliFileChanged",
+   "label": {
+    "en": "fileChanged",
+    "ja": "fileChanged"
+   },
+   "definition": {
+    "en": "The reason of a GRS CLI refusal: another program changed the file after GRS CLI opened the file. GRS CLI keeps the content that the other program wrote.",
+    "ja": "GRS CLI の断りの理由。GRS CLI がファイルを開いた後に、ほかのプログラムがファイルを変えた。GRS CLI は、ほかのプログラムが書いた中身を残す。"
+   },
+   "xGroup": "members",
+   "xOwner": "GrsCli",
+   "xSince": "2026-12-30T00:00:00Z",
+   "xUses": [
+    "spec"
+   ]
+  },
+  {
+   "key": "grsCliWriterName",
+   "label": {
+    "en": "writerName",
+    "ja": "writerName"
+   },
+   "definition": {
+    "en": "The GRS CLI option that sets the name of the agent in the lastEditedBy stamp of the saved file.",
+    "ja": "保存するファイルの刻印 lastEditedBy に書くエージェントの名を決める GRS CLI のオプション。"
+   },
+   "xGroup": "members",
+   "xOwner": "GrsCli",
+   "checkedBasis": [
+    "JDG-4945"
+   ],
+   "xSince": "2026-12-30T00:00:00Z",
    "xUses": [
     "spec"
    ]
@@ -36699,8 +36753,8 @@
     "ja": "columnKeys"
    },
    "definition": {
-    "en": "The columns that readTasks returns. An empty list returns every column except notes.",
-    "ja": "readTasks が返す列。空の並びは、notes を除く全部の列を返す。"
+    "en": "The columns that readTasks returns. An empty list returns every column except notes and aiUsageNote.",
+    "ja": "readTasks が返す列。空の並びは、notes と aiUsageNote を除く全部の列を返す。"
    },
    "xGroup": "members",
    "xParent": "readTasks",
@@ -41447,6 +41501,25 @@
    "xParent": "grsRelay",
    "xUses": [
     "spec"
+   ]
+  },
+  {
+   "key": "grsCli",
+   "label": {
+    "en": "GRS CLI",
+    "ja": "GRS CLI"
+   },
+   "definition": {
+    "en": "GRS CLI: the command-line program (grs-cli.mjs) that reads, checks, edits and exports a GRS JSON file on Node.js without a browser, a GRS page or GRS Relay.",
+    "ja": "GRS CLI: ブラウザーも GRS のページも GRS Relay も使わずに、Node.js の上で GRS JSON のファイルを読み、点検し、直し、エクスポートするコマンドラインのプログラム（grs-cli.mjs）。"
+   },
+   "xGroup": "deliverables",
+   "xSince": "2026-12-30T00:00:00Z",
+   "xUses": [
+    "spec"
+   ],
+   "xTags": [
+    "agentApi"
    ]
   },
   {

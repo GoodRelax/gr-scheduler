@@ -181,6 +181,8 @@ describe('CR-820 relay_version reads the file, never git', () => {
         'vite.relay.config.ts',
         'tools/build_relay_bundle.mjs',
         'tools/relay_version.mjs',
+        'tools/grs-cli',
+        'tools/grs-json-converter',
         'docs/spec/_source/grs-document.schema.json',
         'docs/spec/_source/grs-commands.schema.json',
         'package-lock.json',
