@@ -13,7 +13,7 @@ import {
   type ScheduleData,
 } from '../../entity/document-model/schedule/schedule'
 import { writeClipboard, type Clipboard } from '../../adapter/clipboard-gateway/clipboard-gateway'
-import type { FileFlowWriteForm, TableView } from '../../use-case/advance-screen-session/advance-screen-session'
+import { type FileFlowWriteForm, type TableView, COPY_REFUSED_REASON } from '../../use-case/advance-screen-session/advance-screen-session'
 import {
   DELAY_FIX_LOG_EXTENSION,
   delayDiagnosticsReportAfterEntry,
@@ -26,7 +26,6 @@ import {
   type IconId,
 } from '../../adapter/screen-renderer/screen-renderer'
 import { delayDiagnosticsNow, reportHeldNow } from './delay-diagnostics-hold'
-import { COPY_REFUSED_REASON } from './outcome-notices-and-questions'
 import { jumpToSearchHit } from './search-hit-jump'
 import type { FrameLoopHands, FrameLoopParts } from './frame-loop'
 

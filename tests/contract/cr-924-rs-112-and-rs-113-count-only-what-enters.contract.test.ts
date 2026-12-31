@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import type { DatePlace } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { blankTaskStyle, type ScheduleData, type Task } from '../../src/entity/document-model/schedule/schedule'
-import { landingPlacesOf, withDateTimesConverted } from '../../src/framework/single-html-shell/document-intake'
+import { landingPlacesOf, withDateTimesConverted } from '../../src/framework/single-html-shell/document-open-flow'
 import { HERE_TASK_GROUP, OPEN_CHOOSER, closeImportReport, jsonBytes, oneTaskGroupDocument, partName, shellStage, type ShellStage } from './cr-610-file-flow-stage'
 
 const COMMENT = 'c9240000-0000-4000-8000-000000000001'

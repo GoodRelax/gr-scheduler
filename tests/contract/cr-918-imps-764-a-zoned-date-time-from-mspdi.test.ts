@@ -8,7 +8,7 @@ import { documentFromJson, jsonFromDocument } from '../../src/adapter/document-c
 import { documentFromMspdi, mspdiFromDocument } from '../../src/adapter/document-codec/mspdi-codec'
 import type { Document } from '../../src/entity/document-model/document/document'
 import type { Task } from '../../src/entity/document-model/schedule/schedule'
-import { withDateTimesConverted } from '../../src/framework/single-html-shell/document-intake'
+import { withDateTimesConverted } from '../../src/framework/single-html-shell/document-open-flow'
 import { readRepoFile } from '../spec-files'
 
 const TEMPLATE_TEXT = readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8')

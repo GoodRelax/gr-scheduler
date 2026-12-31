@@ -3,7 +3,13 @@
 // @component SingleHtmlShell, layer Framework (table T-062)
 // @purity    non-pure
 
-import { fieldFocusWantedIn, type ScreenSession, type SessionEvent } from '../../use-case/advance-screen-session/advance-screen-session'
+import {
+  fieldFocusWantedIn,
+  type ScreenSession,
+  type SessionEvent,
+  CONFIRMATION_MANNER,
+  WORKING_TIMES_UNLIKE_DAY_REASON,
+} from '../../use-case/advance-screen-session/advance-screen-session'
 import {
   KEY,
   commandFromFieldCommit,
@@ -21,10 +27,6 @@ import type {
   ScreenWiring,
 } from './frame-loop'
 import { isSizeSettled } from './frame-run'
-import {
-  CONFIRMATION_MANNER,
-  WORKING_TIMES_UNLIKE_DAY_REASON,
-} from './outcome-notices-and-questions'
 
 export const CHOICE_MOVED: SessionEvent = { type: 'choiceMoved' }
 export const FIELD_FOCUS_WITHDRAWN: SessionEvent = { type: 'fieldFocusWithdrawn' }

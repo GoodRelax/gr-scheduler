@@ -13,6 +13,7 @@ import {
   type SearchPanelSession,
   type SessionEvent,
   type TableView,
+  grsResetEntryPressedOf,
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import type { OpenChoice } from '../../use-case/import-document/import-document'
 import {
@@ -36,9 +37,9 @@ import {
   type ScreenPart,
 } from '../../adapter/screen-renderer/screen-renderer'
 import { answerReportEntry } from './delay-diagnostics-report-window'
-import { answerOpenChoice } from './document-file-flow'
+import { answerOpenChoice } from './document-open-flow'
 import { answerTableWindowEntry } from './resource-list-window'
-import { GRS_RESET_ENTRY, grsResetEntryPressedOf } from './outcome-notices-and-questions'
+import { GRS_RESET_ENTRY } from './outcome-notices-and-questions'
 import {
   answerDelayDiagnosticsEntry,
   delayDiagnosticsNow,
@@ -218,7 +219,7 @@ function answerShellOwnEntry(parts: FrameLoopParts, entry: IconId, frame: FrameV
     return true
   }
   if (entry === GRS_RESET_ENTRY) {
-    parts.sendToSession(grsResetEntryPressedOf(parts.readHeld().document, parts.readSession()), frame)
+    parts.sendToSession(grsResetEntryPressedOf(parts.readHeld().document.scheduleData.project?.title ?? null, parts.readSession()), frame)
     return true
   }
   return false

@@ -1,3 +1,4 @@
+# PRUNED on 2026-12-27 (CR-921 wave 2a): document-file-flow.ts (under 1000, 725).
 # PRUNED on 2026-12-27 (fourth batch, PR 206, CR-921 wave 1b): input-command-translator.ts (under 1000, 882), item-grab.ts (under 1000, 861), mspdi-codec.ts (under 1000, 753), import-document.ts (under 1000, 696), schedule-task-figures.ts (under 1000, 831); LOWERED delay-diagnostics-report.ts 1640 -> 1637 (PR 195 and 208).
 # LOWERED on 2026-12-26 (fourth batch, PR 198 to 212): agent-api-members.ts 1120 -> 1119, mspdi-codec.ts 1325 -> 1141, item-grab.ts 1081 -> 1079, delay-diagnostics.ts 1440 -> 1396, document-file-flow.ts 1268 -> 1258, PRUNED properties-panel.ts (under 1000, 999), PRUNED dom-screen-surface.ts (under 1000, 994), PRUNED properties-panel-drawing.ts (under 1000, 788), PRUNED search-panel-drawing.ts (under 1000, 615).
 # LOWERED input-command-translator.ts 1461 -> 1458 on 2026-12-26 (PR 190, RVF-44).
@@ -10,5 +11,4 @@
 # Raising a line needs the owner's OK (JDG-520). Started 2026-12-03 on the CR-578 tree (frame-loop.ts left the list: 4,495 -> 769).
 1637 src/adapter/screen-renderer/delay-diagnostics-report.ts
 1396 src/entity/document-model/schedule/delay-diagnostics.ts
-1258 src/framework/single-html-shell/document-file-flow.ts
 1119 src/adapter/agent-api-endpoint/agent-api-members.ts

@@ -515,4 +515,9 @@ RETIRED = {'FR-050', 'T-030',
            # CR-924 (2026-12-27): OPQ-25 is answered (BGQA113 Q1 = a); wave W1
            # (PR 226) took the src mark off and the row left appendix A.3, so
            # the seat stays burned.
-           'OPQ-25'}
+           'OPQ-25',
+           # CR-921 wave 2a (2026-12-27): UF-243 document-intake.ts emptied --
+           # the decoding went to UF-293, the WBS subtree drop to UF-11, and
+           # the unusable-date drop and the date-time conversion to UF-277.
+           # CR-921 and the records name it, so the seat stays burned.
+           'UF-243'}

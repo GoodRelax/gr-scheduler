@@ -660,7 +660,7 @@ describe(`FR-153 "${FR_153_QUESTION}"`, () => {
     const built = await askedBench('ja', true)
     const asked = built.last().confirmation
     expect(asked?.question).toBe(QN_11)
-    const expected = discardQuestionOf(built.loop.document()).items
+    const expected = discardQuestionOf(built.loop.document().scheduleData.project?.title ?? null).items
     expect(expected).toHaveLength(1)
     expect(asked?.items).toEqual(expected)
   })
