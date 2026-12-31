@@ -12,8 +12,8 @@ GoodRelax Scheduler Relay は、GRS のページをあなたの PC（127.0.0.1�
 | Claude の場所 | GoodRelax Scheduler Relay |
 |---|---|
 | Claude Code（ターミナル・IDE の拡張機能・デスクトップアプリの Code タブ） | 動きます |
-| Cowork（Cowork のセッションがあなたの PC で動くとき） | 動きます |
-| claude.ai・デスクトップアプリ・モバイルアプリのチャット | 動きません（チャットは PC のプログラムを起動しません）。Claude Desktop のチャットでは、[ダウンロードページ](https://goodrelax.github.io/gr-scheduler/download/) の gr-scheduler-relay.mcpb を使ってください |
+| Claude Desktop のチャット（Cowork を含む） | プラグインの代わりに、[ダウンロードページ](https://goodrelax.github.io/gr-scheduler/download/)の gr-scheduler-relay.mcpb を使ってください |
+| claude.ai とモバイルアプリ | 動きません（PC のプログラムを起動しません） |
 
 プラグインは、PC にインストールした Node.js で動きます。Node.js 20.19 以上の 20.x か、22.12 以上が必要です。Node.js が無いか古いとき、Claude は、Node.js を公式サイトからダウンロードしてインストールしてよいかを、あなたに尋ねます。Claude がインストールするのは、あなたが「はい」と答えたときだけです。
 
@@ -40,7 +40,7 @@ Claude Code で、次の 2 つのコマンドを実行します。
 
 | 設定 | 既定 | 意味 |
 |---|---|---|
-| 保存先のフォルダ（`saveFolder`） | 空: ドキュメントのフォルダの中の GRS フォルダ | Claude がファイルの名だけを指定すると、GoodRelax Scheduler Relay は、保存先のフォルダにファイルを保存します。最初の保存のときに GoodRelax Scheduler Relay がフォルダを作ります。 |
+| 保存先のフォルダ（`saveFolder`） | 空: ホームのフォルダの中の `Documents/GRS` フォルダ | Claude がファイルの名だけを指定すると、GoodRelax Scheduler Relay は、保存先のフォルダにファイルを保存します。最初の保存のときに GoodRelax Scheduler Relay がフォルダを作ります。 |
 | 上書きの前に確認（`confirmsBeforeOverwrite`） | true | Claude があなたに尋ねるまで、GoodRelax Scheduler Relay は既にあるファイルの置き換えを断ります。どちらの場合も、古いファイルは、同じフォルダに、名前に -auto-bak を付けて（例 計画-auto-bak.json）残ります。 |
 
 プラグインを有効にするとき、Claude Code が設定を尋ねます。Claude は、どちらの設定も変えられません。

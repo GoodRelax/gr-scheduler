@@ -121,7 +121,7 @@ test('design 7 / AG-12 (9): the manifest asks for saveFolder and confirmsBeforeO
   }
   expect(Object.keys(manifest.user_config ?? {})).toEqual(['saveFolder', 'confirmsBeforeOverwrite'])
   expect(manifest.user_config?.['saveFolder']?.type).toBe('directory')
-  expect(manifest.user_config?.['saveFolder']?.default).toBe('${DOCUMENTS}/GRS')
+  expect(manifest.user_config?.['saveFolder']?.default).toBe('${HOME}/Documents/GRS')
   expect(manifest.user_config?.['confirmsBeforeOverwrite']?.type).toBe('boolean')
   expect(manifest.user_config?.['confirmsBeforeOverwrite']?.default).toBe(true)
   expect(manifest.server?.mcp_config?.args).toEqual([

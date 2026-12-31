@@ -34,7 +34,7 @@ const HOMEPAGE = 'https://goodrelax.github.io/gr-scheduler/'
 const LICENSE_ID = 'Apache-2.0'
 const KEYWORDS = ['schedule', 'gantt', 'project-management', 'mcp']
 // The bundle's default save folder uses an MCPB variable a plugin cannot use; an empty value
-// makes the relay take its own default, the folder GRS in the Documents folder.
+// makes the relay take its own default, the folder Documents/GRS in the home folder.
 const PLUGIN_SAVE_FOLDER_DEFAULT = ''
 // Why: the bundle says "only inside this folder", which holds in Claude Desktop; Claude Code can ask the person for other folders (CR-959).
 const PLUGIN_SAVE_FOLDER_DESCRIPTION =

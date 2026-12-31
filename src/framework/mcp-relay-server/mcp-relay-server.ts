@@ -44,11 +44,11 @@ import {
 } from '../../adapter/mcp-tool-translator/mcp-tool-translator'
 import { imageToJsonPromptTextForAgent } from '../../use-case/import-schedule-from-image/import-schedule-from-image'
 import { openPageResultOf, type DefaultBrowserOptions } from './default-browser'
-import { saveFolderPermissionOf, type PermissionState, type SaveFolderOptions } from './save-folder-permission'
+import { saveFolderOf, saveFolderPermissionOf, type PermissionState, type SaveFolderOptions } from './save-folder-permission'
 import { heldFileRefusalOf, isFullPathName, saveNameProblemOf, saveTargetOf, usedFolderOf, writeSaveTarget } from './saved-file'
 import { CLOSE_GOING_AWAY, CLOSE_POLICY_VIOLATION, closeWebSocket, openWebSocket, receiveChunk, sendPing, sendText, type WebSocketLink } from './web-socket-link'
 
-export { saveNameProblemOf }
+export { saveFolderOf, saveNameProblemOf }
 
 export interface McpRelayOptions extends DefaultBrowserOptions, SaveFolderOptions {
   readonly input: NodeJS.ReadableStream

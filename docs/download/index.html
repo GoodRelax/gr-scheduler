@@ -307,7 +307,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--line);
 
 <div class="card" id="save-folder">
   <h3>Where Claude saves files, and how to change the save folder</h3>
-  <p>By default Claude saves into the folder <code>GRS</code> under your Documents folder. To change the save folder: in Claude Desktop open <span class="menu">Settings › Desktop app › Extensions › Manage</span>, click <span class="menu">Configure</span> on the <b>GoodRelax Scheduler Relay</b> row, pick a folder with <span class="menu">Browse</span> in the <span class="menu">Save folder</span> field (the default is <code>${DOCUMENTS}/GRS</code>), and click <span class="menu">Save</span>.</p>
+  <p>By default Claude saves into the folder <code>Documents\GRS</code> in your home folder (for example <code>C:\Users\&lt;name&gt;\Documents\GRS</code>). To change the save folder: in Claude Desktop open <span class="menu">Settings › Desktop app › Extensions › Manage</span>, click <span class="menu">Configure</span> on the <b>GoodRelax Scheduler Relay</b> row, pick a folder with <span class="menu">Browse</span> in the <span class="menu">Save folder</span> field (the default is <code>${HOME}/Documents/GRS</code>; <code>${HOME}</code> means your home folder), and click <span class="menu">Save</span>.</p>
   <div class="note"><b>If your Documents folder is moved to OneDrive,</b> the default is <code>C:\Users\&lt;name&gt;\Documents\GRS</code>. The default folder is <b>not</b> the Documents folder Explorer shows (<code>C:\Users\&lt;name&gt;\OneDrive\Documents</code>). If you want the files somewhere else, pick the folder with <span class="menu">Browse</span>.</div>
   <p><span class="menu">Confirm before overwrite</span> (on by default) decides what happens when you ask Claude to save and a file with the same name is already in the save folder:</p>
   <ul>
@@ -473,7 +473,7 @@ Please tell me the address of the page to open.
 <p>Use <a href="gr-scheduler-cli.mjs.sha256" download="gr-scheduler-cli.mjs.sha256">gr-scheduler-cli.mjs.sha256</a> to check that gr-scheduler-cli.mjs arrived unchanged. The steps are the same as for <a href="#relay-hash-en">gr-scheduler-relay.mcpb</a>.</p>
 <p>Before GoodRelax Scheduler Command Line Interface edits a file, GoodRelax Scheduler Command Line Interface keeps the original file in the same folder (for example <code>plan-auto-bak.json</code>). GoodRelax Scheduler Command Line Interface keeps only one such backup, and the next edit replaces the backup.</p>
 <p>GoodRelax Scheduler Command Line Interface also keeps dated backups in the same folder (for example <code>plan-auto-bak-20261230-235100.json</code>). GoodRelax Scheduler Command Line Interface makes a dated backup at the first edit, and when 15 minutes or more have passed since the last dated backup. GoodRelax Scheduler Command Line Interface keeps dated backups for 30 days and deletes older dated backups at the next edit. The 10 newest dated backups stay after 30 days.</p>
-<p>In Claude Code and Cowork, one plugin installs both GoodRelax Scheduler Relay and GoodRelax Scheduler Command Line Interface.</p>
+<p>In Claude Code, one plugin installs both GoodRelax Scheduler Relay and GoodRelax Scheduler Command Line Interface.</p>
 
 <footer class="small">The download page holds every step of the setup. You do not need another manual.</footer>
 </div>
@@ -541,7 +541,7 @@ Please tell me the address of the page to open.
 
 <div class="card" id="save-folder-ja">
   <h3>Claude が保存する場所と、保存先のフォルダの変え方</h3>
-  <p>既定では、ドキュメントの下の <code>GRS</code> フォルダに保存します。変えるには、Claude Desktop で <span class="menu">設定 › デスクトップアプリ › 拡張機能 › 管理</span> を開き、<b>GoodRelax Scheduler Relay</b> の行の <span class="menu">設定</span> ボタンをクリックし、<span class="menu">Save folder</span> の欄（既定は <code>${DOCUMENTS}/GRS</code>）で <span class="menu">参照</span> をクリックしてフォルダを選び、<span class="menu">保存</span> をクリックします。</p>
+  <p>既定では、ホームのフォルダの中の <code>Documents\GRS</code>（例 <code>C:\Users\&lt;name&gt;\Documents\GRS</code>）に保存します。変えるには、Claude Desktop で <span class="menu">設定 › デスクトップアプリ › 拡張機能 › 管理</span> を開き、<b>GoodRelax Scheduler Relay</b> の行の <span class="menu">設定</span> ボタンをクリックし、<span class="menu">Save folder</span> の欄（既定は <code>${HOME}/Documents/GRS</code>。<code>${HOME}</code> はホームのフォルダ）で <span class="menu">参照</span> をクリックしてフォルダを選び、<span class="menu">保存</span> をクリックします。</p>
   <div class="note"><b>ドキュメントフォルダを OneDrive へ移している PC では、</b>既定は <code>C:\Users\&lt;name&gt;\Documents\GRS</code> です。この既定のフォルダは、エクスプローラーの「ドキュメント」（<code>C:\Users\&lt;name&gt;\OneDrive\Documents</code>）<b>ではありません</b>。別の場所に置きたいときは、<span class="menu">参照</span> でフォルダを選んでください。</div>
   <p><span class="menu">Confirm before overwrite</span>（上書きの前に確認する。既定はオン）は、Claude に保存を頼んだとき、保存先のフォルダに同じ名前のファイルが既にある場合の動きを決めます。</p>
   <ul>
@@ -707,7 +707,7 @@ GRS のスケジュールを読み書きしてもらうために、GRS のペー
 <p>ダウンロードした gr-scheduler-cli.mjs が壊れずに届いたかは、<a href="gr-scheduler-cli.mjs.sha256" download="gr-scheduler-cli.mjs.sha256">gr-scheduler-cli.mjs.sha256</a> で確かめられます。確かめ方は <a href="#relay-hash-ja">gr-scheduler-relay.mcpb</a> と同じです。</p>
 <p>GoodRelax Scheduler Command Line Interface は、ファイルを編集する前に、元のファイルを同じフォルダに残します（例 <code>計画-auto-bak.json</code>）。編集 1 回ごとのバックアップは 1 つだけで、次の編集で置き換わります。</p>
 <p>GoodRelax Scheduler Command Line Interface は、日時を付けたバックアップ（例 <code>計画-auto-bak-20261230-235100.json</code>）も同じフォルダに残します。残すのは、初めて編集するときと、前の日時付きのバックアップから 15 分以上たって編集するときです。GoodRelax Scheduler Command Line Interface は、日時付きのバックアップを 30 日分だけ残し、30 日より古い物を次の編集のときに消します。ただし、新しい 10 個は、30 日を過ぎても残します。</p>
-<p>Claude Code か Cowork では、プラグインをインストールすると、GoodRelax Scheduler Relay と GoodRelax Scheduler Command Line Interface の両方を使えます。</p>
+<p>Claude Code では、プラグインをインストールすると、GoodRelax Scheduler Relay と GoodRelax Scheduler Command Line Interface の両方を使えます。</p>
 
 <footer class="small">ダウンロードページに、インストールの手順がすべて載っています。ほかの説明書は不要です。</footer>
 </div>

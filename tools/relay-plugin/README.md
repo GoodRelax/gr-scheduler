@@ -12,8 +12,8 @@ Version {{version}} (built {{builtAt}}). 日本語の説明は [README-ja.md](RE
 | Claude surface | GoodRelax Scheduler Relay |
 |---|---|
 | Claude Code (terminal, IDE extensions, the Code tab of the desktop app) | Runs |
-| Cowork, when the Cowork session runs on your PC | Runs |
-| Chat on claude.ai, the desktop app and the mobile apps | Does not run (chat starts no program on your PC). In the chat of Claude Desktop, use gr-scheduler-relay.mcpb from the [download page](https://goodrelax.github.io/gr-scheduler/download/) |
+| Chat in Claude Desktop, Cowork included | Use gr-scheduler-relay.mcpb from the [download page](https://goodrelax.github.io/gr-scheduler/download/) instead of the plugin |
+| Claude on the web and in the mobile apps | Does not run (starts no program on your PC) |
 
 The plugin runs on the Node.js installed on your PC. The plugin needs Node.js 20.19 or later on the 20.x line, or Node.js 22.12 or later. If Node.js is missing or too old, Claude asks you whether Claude may download Node.js from the official site and install Node.js. Claude installs Node.js only after you answer Yes.
 
@@ -40,7 +40,7 @@ A schedule open in another browser tab does not reach GoodRelax Scheduler Relay:
 
 | Setting | Default | Meaning |
 |---|---|---|
-| Save folder (`saveFolder`) | empty: the folder GRS in your Documents folder | When Claude gives only a file name, GoodRelax Scheduler Relay saves the file in the save folder. GoodRelax Scheduler Relay makes the folder on the first save. |
+| Save folder (`saveFolder`) | empty: the folder `Documents/GRS` in your home folder | When Claude gives only a file name, GoodRelax Scheduler Relay saves the file in the save folder. GoodRelax Scheduler Relay makes the folder on the first save. |
 | Confirm before overwrite (`confirmsBeforeOverwrite`) | true | GoodRelax Scheduler Relay refuses to replace an existing file until Claude has asked you. The old file is kept in the same folder with -auto-bak added to the name (for example plan-auto-bak.json) either way. |
 
 Claude Code asks for the settings when you enable the plugin. Claude cannot change either setting.

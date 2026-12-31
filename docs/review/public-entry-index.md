@@ -3508,6 +3508,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `localIsoTimeOf` | entry | function | `src/framework/mcp-relay-server/mcp-relay-server.ts#localIsoTimeOf` | -- | function localIsoTimeOf(time: Date): string |
 | `McpRelay` | entry | interface | `src/framework/mcp-relay-server/mcp-relay-server.ts#McpRelay` | -- | interface McpRelay |
 | `McpRelayOptions` | entry | interface | `src/framework/mcp-relay-server/mcp-relay-server.ts#McpRelayOptions` | -- | interface McpRelayOptions extends DefaultBrowserOptions, SaveFolderOptions |
+| `saveFolderOf` | entry | function | `src/framework/mcp-relay-server/save-folder-permission.ts#saveFolderOf` | -- | function saveFolderOf(options: SaveFolderOptions): string |
 | `saveNameProblemOf` | entry | function | `src/framework/mcp-relay-server/saved-file.ts#saveNameProblemOf` | -- | function saveNameProblemOf(fileName: unknown, extension: string, platform: NodeJS.Platform = process.platform): string \| null |
 | `startMcpRelay` | entry | function | `src/framework/mcp-relay-server/mcp-relay-server.ts#startMcpRelay` | PI-41 | `non-pure`。 |
 | `BrowserTool` | file only | interface | `src/framework/mcp-relay-server/default-browser.ts#BrowserTool` | -- | interface BrowserTool |
@@ -3521,7 +3522,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `madeFolderInside` | file only | function | `src/framework/mcp-relay-server/save-folder-permission.ts#madeFolderInside` | -- | async function madeFolderInside(options: SaveFolderOptions, holder: string, path: string): Promise<{ readonly folder: string } \| { readonly problem: string }> |
 | `PermissionHands` | file only | interface | `src/framework/mcp-relay-server/save-folder-permission.ts#PermissionHands` | -- | interface PermissionHands |
 | `PermissionState` | file only | interface | `src/framework/mcp-relay-server/save-folder-permission.ts#PermissionState` | -- | interface PermissionState |
-| `saveFolderOf` | file only | function | `src/framework/mcp-relay-server/save-folder-permission.ts#saveFolderOf` | -- | function saveFolderOf(options: SaveFolderOptions): string |
 | `SaveFolderOptions` | file only | interface | `src/framework/mcp-relay-server/save-folder-permission.ts#SaveFolderOptions` | -- | interface SaveFolderOptions |
 | `SaveFolderPermission` | file only | type | `src/framework/mcp-relay-server/save-folder-permission.ts#SaveFolderPermission` | -- | type SaveFolderPermission = \| { readonly kind: 'allowed'; readonly allowedFolder: string } \| { readonly kind: 'refused'; readonly result: McpToolResult } // ... |
 | `saveFolderPermissionOf` | file only | function | `src/framework/mcp-relay-server/save-folder-permission.ts#saveFolderPermissionOf` | -- | async function saveFolderPermissionOf(hands: PermissionHands, member: string, fileName: string): Promise<SaveFolderPermission> |
@@ -3724,4 +3724,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1576 name(s) leave through a public entry (1022 of them published by table T-064), 1823 more are exported by a file and not by its entry.
+Totals: 1577 name(s) leave through a public entry (1022 of them published by table T-064), 1822 more are exported by a file and not by its entry.

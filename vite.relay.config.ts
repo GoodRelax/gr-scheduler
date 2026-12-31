@@ -36,7 +36,7 @@ const NODE_TARGET = 'node18'
 const ENTRY_SOURCE = `
 import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { startMcpRelay } from ${JSON.stringify(RELAY_SERVER_MODULE)}
+import { saveFolderOf, startMcpRelay } from ${JSON.stringify(RELAY_SERVER_MODULE)}
 import pageHtmlBase64 from ${JSON.stringify(PAGE_HTML_ID)}
 import documentSchema from ${JSON.stringify(DOCUMENT_SCHEMA_ID)}
 import commandsSchema from ${JSON.stringify(COMMANDS_SCHEMA_ID)}
@@ -45,17 +45,26 @@ import commandsSchema from ${JSON.stringify(COMMANDS_SCHEMA_ID)}
 // --confirmsBeforeOverwrite <true|false>; the .mcpb passes the person's extension settings this way.
 const argumentOf = (name) => {
   const at = process.argv.indexOf('--' + name)
-  return at < 0 ? undefined : process.argv[at + 1]
+  const value = at < 0 ? undefined : process.argv[at + 1]
+  return value?.startsWith('--') ? undefined : value
 }
+const log = (line) => process.stderr.write(line + '\\n')
+// IMPS-2293: a value that did not arrive, is empty or still holds a variable gives the first save folder.
 const saveFolder = argumentOf('saveFolder')
+const missing = saveFolder === undefined ? 'no saveFolder value arrived'
+  : saveFolder === '' ? 'the saveFolder value is empty'
+  : saveFolder.startsWith('\${') ? 'the saveFolder value arrived unfilled: ' + saveFolder
+  : null
+const saveFolderSetting = missing === null ? { saveFolder } : {}
+log('GoodRelax Scheduler Relay [info]: the save folder is ' + saveFolderOf(saveFolderSetting) + ' (' + (missing === null ? 'the saveFolder value as it arrived' : 'the default, because ' + missing) + ')')
 const relay = await startMcpRelay({
   input: process.stdin,
   output: process.stdout,
-  log: (line) => process.stderr.write(line + '\\n'),
+  log,
   pageHtml: Buffer.from(pageHtmlBase64, 'base64'),
   documentSchema,
   commandsSchema,
-  ...(saveFolder && !saveFolder.startsWith('\${') ? { saveFolder } : {}),
+  ...saveFolderSetting,
   // IMPS-2286: the folder above this one tells the extension from the plugin.
   programFolder: dirname(fileURLToPath(import.meta.url)),
   confirmsBeforeOverwrite: argumentOf('confirmsBeforeOverwrite') !== 'false',
