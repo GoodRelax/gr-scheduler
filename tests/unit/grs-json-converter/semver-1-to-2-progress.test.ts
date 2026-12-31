@@ -395,12 +395,12 @@ describe('CR-955: the calculated Actual Stop is the one the GRS calendar gives',
     const within = workingCalendarOf(stage['scheduleData'] as ScheduleData)
     for (const [start, finish] of SPANS) for (const actualStart of STARTS) for (const percentComplete of [1, 7, 33, 50, 99, 100]) {
       const document = onStage(stage, { start, finish, percentComplete, ...(actualStart === undefined ? {} : { actualStart }) })
-      const at = (text: string, side: 'start' | 'finish'): number => instantOnSide(within, text, side) as number
-      const from = actualStart ?? start
-      const minutes = Math.round(actualMinutesOf(within, at(start, 'start'), at(finish, 'finish')) * percentComplete / 100)
-      const expected = minutes === 0 ? (from.length === 10 ? textOfInstant(at(from, 'start')) : from) : textOfInstant(instantAfterWorkingMinutes(within, at(from, 'start'), minutes))
       const { doc, notes } = converted(document)
       const task = doc['scheduleData'].tasks[0]
+      const at = (text: string, side: 'start' | 'finish'): number => instantOnSide(within, text, side) as number
+      const from = actualStart ?? start
+      const minutes = Math.round(actualMinutesOf(within, at(start, 'start'), at(task.finish, 'finish')) * percentComplete / 100)
+      const expected = minutes === 0 ? (from.length === 10 ? textOfInstant(at(from, 'start')) : from) : textOfInstant(instantAfterWorkingMinutes(within, at(from, 'start'), minutes))
       const found = task.actualStop
       const isPercentChanged = actualToPlannedDurationPercent(within, task) !== percentComplete
       if (notes.some((note) => note.startsWith(NOTE.N6)) !== isPercentChanged) differing.push(`${start} to ${finish} from ${from}, ${percentComplete} %: N6 is wrong`)
@@ -423,6 +423,7 @@ describe('CR-955: the calculated Actual Stop is the one the GRS calendar gives',
     ['a Planned Start with an offset over 14 hours', { start: '2026-12-14T08:00:00+14:01', actualStart: LATE_START, percentComplete: 40 }, LATE_START],
     ['a Planned Finish with a small z and an Actual Start without a time', { finish: '2026-12-18T17:00:00z', actualStart: '2026-12-15', percentComplete: 40 }, LATE_START],
     ['a stop past 2149-12-31 and an Actual Start without a time', { actualStart: '2149-12-31', percentComplete: 40 }, '2149-12-31T08:00:00'],
+    ['a Planned Finish with 60 minutes in its offset', { finish: '2026-12-18T17:00:00+09:60', actualStart: LATE_START, percentComplete: 40 }, LATE_START],
     ['a second over 59', { finish: '2026-12-18T17:00:60', actualStart: LATE_START, percentComplete: 40 }, LATE_START],
     ['a day no calendar holds', { finish: '2026-02-30T08:00:00', actualStart: LATE_START, percentComplete: 40 }, LATE_START],
     ['an Actual Start with an offset and no seconds', { actualStart: '2026-12-14T08:00Z', percentComplete: 40 }, '2026-12-14T08:00Z'],
@@ -475,12 +476,16 @@ describe('CR-955: a date the GRS converts on opening counts as the instant the G
     expect(seenOf(inZone(oldDocument([task]), '+00:00'))).toEqual({ progress, notes: notesOf(notes), percent, refusals: [] })
   })
 
-  it('SCN-532: in a document of UTC+09:00, dates with a Z give 50 % and 100 %, and a % Complete of 0 is told', () => {
-    const design = seenOf(inZone(oldDocument([{ stop: '2026-12-16T03:00:00Z' }]), '+09:00'))
-    expect(design).toEqual({ progress: { actualStart: PLAN.start, actualStop: '2026-12-16T03:00:00Z' }, notes: notesOf(['N1']), percent: 50, refusals: [] })
+  it('SCN-532: in a document of UTC+09:00, dates with a Z give 50 % and 100 %, and each note names its own task', () => {
+    const design = { uid: 1, stop: '2026-12-16T03:00:00Z' }
     const actual = { actualStart: '2026-12-13T23:00:00Z', actualFinish: '2026-12-18T08:00:00Z' }
-    const production = seenOf(inZone(oldDocument([{ ...actual, percentComplete: 0 }]), '+09:00'))
-    expect(production).toEqual({ progress: actual, notes: notesOf(['N6']), percent: 100, refusals: [] })
+    const { doc, notes } = converted(inZone(oldDocument([design, { uid: 2, ...actual, percentComplete: 0 }]), '+09:00'))
+    expect(doc['scheduleData'].tasks.map(progressOf)).toEqual([{ actualStart: PLAN.start, actualStop: design.stop }, actual])
+    expect(notes).toEqual([...notesOf(['N1'], '1'), ...notesOf(['N6'], '2')])
+    const open = readByGrs(doc)
+    const within = workingCalendarOf(open['scheduleData'] as ScheduleData)
+    expect(open['scheduleData'].tasks.map((task: Task) => actualToPlannedDurationPercent(within, task))).toEqual([50, 100])
+    expect(betaOpenRefusals(open)).toEqual([])
   })
 
   it('a percentage alone is counted from a plan with offsets', () => {

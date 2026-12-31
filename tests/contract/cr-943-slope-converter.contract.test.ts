@@ -13,7 +13,6 @@ const START = '2026-12-07T08:00:00'
 const FINISH = '2026-12-10T07:00:00'
 const SPAN = 4260
 const CUT = 'The converter shortened the slopes of a task, because the start slope plus the finish slope was longer'
-const NOT_COMPARED = 'The converter did not compare the slopes of a task with the time from the start to the finish of the task'
 
 const oldDocument = (startDays: number, finishDays: number, start = START, finish = FINISH): Obj => ({
   ...(asDocument({
@@ -67,15 +66,28 @@ describe('SCN-195 -- a 1.x document that holds slopes in days', () => {
     expect(found.notes).toEqual([])
   })
 
+  // Spec: JCR-41, SCN-594
   it.each([
-    ['an offset on the start', '2026-12-07T08:00:00+09:00', FINISH],
-    ['an offset Z on the finish', START, '2026-12-10T07:00:00Z'],
-    ['fractional seconds', '2026-12-07T08:00:00.500', FINISH],
-  ])('SCN-195: with %s the slopes are not compared, only multiplied, and that is noted', (_name, start, finish) => {
+    ['an offset on the start', '2026-12-07T08:00:00+09:00', FINISH, SPAN],
+    ['an offset Z on the finish', START, '2026-12-10T07:00:00Z', SPAN + 540],
+    ['fractional seconds', '2026-12-07T08:00:00.500', FINISH, SPAN],
+    ['a space after the start', `${START} `, FINISH, SPAN],
+    ['dates without a time', '2026-12-07', '2026-12-09', 3420],
+  ])('SCN-195: with %s the span is counted as GRS reads it, in a document of UTC+09:00', (_name, start, finish, span) => {
+    const document = oldDocument(5, 5, start, finish)
+    const found = converted({ ...document, scheduleData: { ...document.scheduleData, scheduleDataTimeZone: { utcOffset: '+09:00' } } })
+    expect(found.slopes).toEqual([span, 0])
+    expect(found.notes).toHaveLength(1)
+    expect(found.notes[0]).toContain(CUT)
+    expect(found.notes[0]).toContain('(7)')
+  })
+
+  it.each([
+    ['the start', '2026-12-07T08:00:00z', FINISH],
+    ['the finish', START, '2026-02-30T08:00:00'],
+  ])('SCN-195: where %s cannot be read, the slopes are only multiplied and nothing is noted', (_name, start, finish) => {
     const found = converted(oldDocument(5, 5, start, finish))
     expect(found.slopes).toEqual([7200, 7200])
-    expect(found.notes).toHaveLength(1)
-    expect(found.notes[0]).toContain(NOT_COMPARED)
-    expect(found.notes[0]).toContain('(7)')
+    expect(found.notes).toEqual([])
   })
 })

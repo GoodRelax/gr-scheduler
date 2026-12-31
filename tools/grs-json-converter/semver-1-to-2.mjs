@@ -1,7 +1,7 @@
 // @ts-check
 // Converts a GRS JSON 1.x document into GRS JSON 2.0.0. It is step JCS-3 of the GRS JSON Version
 // Converter (spec/grs-json-converter-spec-ja.md, JCR-32 to JCR-34, CR-943; JCR-35, CR-951;
-// JCR-36 to JCR-41, CR-955).
+// JCR-36 to JCR-43, CR-955).
 //
 // GRS JSON 2.0.0 holds the slopes of a task in elapsed minutes: startSlopeCalendarDays becomes
 // startSlopeElapsedMinutes and finishSlopeCalendarDays becomes finishSlopeElapsedMinutes, 1440 minutes for each
@@ -11,10 +11,13 @@
 // progress keys of a 1.x task become the five of table T-019, and a missing actual date is filled by table 7
 // (JCR-37). The setting and the table column of the percentage take their new names (JCR-39).
 //
+// The 1.x GRS read a finish date without a time as the end of the working time of its day; the GRS of 2.0.0 reads the
+// default finish time in it. Where the two differ, the instant the 1.x GRS read is written, so every length stays (JCR-42).
+//
 // A text longer than GRS JSON 2.0.0 allows is cut at its end, and a hyperlink URL is left out, each with a note
 // holding the full text (JCR-35). Every other key keeps its name, value and place.
 //
-// Spec: IMPS-2290, IMPS-2291
+// Spec: IMPS-2121, IMPS-2290, IMPS-2291, IMPS-2292
 // Pure: no DOM, no I/O, no clock. grs-json-versions.mjs calls it, generate_startup_template.py runs it,
 // and build_converter_page.py inlines it into docs/grs-json-converter/index.html, so it must stay one
 // plain module with no imports.
@@ -38,7 +41,6 @@ const SCHEDULE_DATA_UTC_OFFSETS = [
 ]
 const LOCAL_DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::[0-5]\d)?$/
 const CUT_NOTE = 'The converter shortened the slopes of a task, because the start slope plus the finish slope was longer than the time from the start to the finish of the task. The converter kept as much of the start slope as fits, and then as much of the finish slope as fits'
-const NOT_COMPARED_NOTE = 'The converter did not compare the slopes of a task with the time from the start to the finish of the task, because the start or the finish of the task holds a time zone offset or fractional seconds. If the slopes are longer than the time from the start to the finish, GRS refuses the file: shorten the slopes in the file'
 /**
  * The notes N1 to N6 of JCR-40, in the order they are listed.
  * Why: the owner approved these sentences word for word (JDG-5046).
@@ -51,10 +53,24 @@ const PROGRESS_NOTES = {
   stopRemoved: 'DATA LOSS: The converter removed the Actual Stop of a finished task, because a finished task has only an Actual Start and an Actual Finish',
   percentChanged: 'DATA LOSS: The converter removed the % Complete of a started task, because the % Complete was different from the Actual to Planned Duration. GRS calculates the Actual to Planned Duration from the dates of the task',
 }
+/**
+ * The notes N7 and N8 of JCR-40, listed after N6. N8 names no uid.
+ * Trap: the owner has not approved these two sentences yet (BGQA151); this is the only place that holds them.
+ */
+const FINISH_TIME_NOTE = 'The finish or another end date of a task had no time. The converter wrote the time when the published beta ended that day, so the length of the task stays the same. If that time is 00:00 of the next day, GRS shows the next day as the date'
+const STATUS_DATE_TIME_NOTE = 'The status date had no time. The converter wrote the time when the published beta ended that day. If that time is 00:00 of the next day, GRS shows the next day as the date'
 const EXAMPLES_SHOWN = 5
 
 /** The progress keys of a GRS JSON 1.x task, replaced together (JCR-36). */
 const OLD_PROGRESS_KEYS = ['actualStart', 'stop', 'resume', 'resumeValid', 'actualFinish', 'percentComplete']
+/**
+ * The names two of them take in GRS JSON 2.0.0 (JCR-36).
+ * @type {Readonly<Record<string, string>>}
+ */
+const NEW_PROGRESS_KEY_OF = { stop: 'actualStop', resume: 'plannedResume' }
+/** The columns of a Task or a BaselineTask on the finish side (JCR-42, table T-350), and the ones a milestone adds (WT-5). */
+const FINISH_SIDE_KEYS = ['finish', 'stop', 'actualFinish', 'deadline']
+const MILESTONE_FINISH_SIDE_KEYS = [...FINISH_SIDE_KEYS, 'start', 'actualStart', 'resume']
 const OLD_LABEL_SETTING = 'isPercentCompleteLabelVisible'
 const NEW_LABEL_SETTING = 'isActualToPlannedDurationLabelVisible'
 const OLD_PERCENT_COLUMN = 'percentComplete'
@@ -63,10 +79,12 @@ const NEW_PERCENT_COLUMN = 'actualToPlannedDurationPercent'
 /** The first and last day GRS accepts (table T-214). */
 const FIRST_DAY = '1984-01-01'
 const LAST_DAY = '2149-12-31'
+const LAST_MINUTE = `${LAST_DAY}T23:59:00`
 /** The working times of a working day that states none, and the calendar of a document without one (table T-209). */
 const DEFAULT_WORKING_TIMES = [{ fromTime: '08:00:00', toTime: '12:00:00' }, { fromTime: '13:00:00', toTime: '17:00:00' }]
 const DEFAULT_WEEK_DAYS = [1, 2, 3, 4, 5, 6, 7].map((dayType) => ({ dayType, dayWorking: dayType >= 2 && dayType <= 6 }))
 const DEFAULT_WEEK_START_DAY = 1
+const DEFAULT_FINISH_MINUTE = 17 * 60
 const CLOCK_TIME = /^(\d{2}):(\d{2})(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?$/
 
 /**
@@ -74,11 +92,12 @@ const CLOCK_TIME = /^(\d{2}):(\d{2})(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?
  * @typedef {{ ok: false, message: string }} Semver2Refused
  * @typedef {{ readonly place: string, readonly maxLength: number, readonly isUrl: boolean }} TextColumn
  *   place: a JSON Pointer with `*` for each element of an array (grs-json-versions.json, read from the schema)
- * @typedef {Record<'cut' | 'notCompared' | keyof typeof PROGRESS_NOTES, string[]>} NotedUids the uids each note names
+ * @typedef {Record<'cut' | 'finishTimeWritten' | keyof typeof PROGRESS_NOTES, string[]>} NotedUids the uids each note names
  * @typedef {'start' | 'finish'} DateSide which end of its day a date without a time stands for (table T-350)
  * @typedef {{ readonly from: number, readonly to: number }} Span minutes of one day
- * @typedef {{ readonly spansOn: (daySerial: number) => readonly Span[], readonly usualSpans: readonly Span[], readonly utcOffsetMinutes: number | null }} ProjectCalendar
+ * @typedef {{ readonly spansOn: (daySerial: number) => readonly Span[], readonly usualSpans: readonly Span[], readonly utcOffsetMinutes: number | null, readonly defaultFinishMinute: number }} ProjectCalendar
  *   utcOffsetMinutes: of the time zone of the schedule data, or null where it is missing or GRS JSON 2.0.0 does not accept it
+ *   defaultFinishMinute: of project.defaultFinishTime, else of S-483 (IMPS-909)
  * @typedef {{ readonly actualStart?: unknown, readonly actualStop?: unknown, readonly actualFinish?: unknown }} ActualDates
  *
  * The progress of a 1.x task; a key it does not hold, or holds as null, is undefined.
@@ -137,13 +156,14 @@ function daySerialOf(value) {
 }
 
 /**
- * The elapsed minutes from start to finish, 0 where the finish stands before the start, or null where one of them is not a local date-time.
+ * The elapsed minutes from start to finish as GRS reads the two (JCR-41), 0 where the finish stands before the start, or null where one of them cannot be read.
  * @param {Record<string, unknown>} task
+ * @param {ProjectCalendar} calendar
  * @purity pure
  */
-function planMinutesOf(task) {
-  const start = minutesOfDateTime(task['start'])
-  const finish = minutesOfDateTime(task['finish'])
+function planMinutesOf(task, calendar) {
+  const start = instantOnSide(calendar, task['start'], startSideOf(task))
+  const finish = instantOnSide(calendar, task['finish'], 'finish')
   return start === null || finish === null ? null : Math.max(finish - start, 0)
 }
 
@@ -154,10 +174,11 @@ function inMinutes(days) {
 
 /**
  * @param {Record<string, unknown>} task
+ * @param {ProjectCalendar} calendar
  * @param {NotedUids} noted
  * @purity non-pure
  */
-function withSlopesInMinutes(task, noted) {
+function withSlopesInMinutes(task, calendar, noted) {
   if (!isFields(task['grs'])) return task
   const grs = mapped(task['grs'], /** @purity pure */ (key, value) => {
     const renamed = Object.hasOwn(NEW_KEY_OF, key) ? NEW_KEY_OF[key] : undefined
@@ -165,8 +186,7 @@ function withSlopesInMinutes(task, noted) {
   })
   const startSlope = typeof grs['startSlopeElapsedMinutes'] === 'number' ? grs['startSlopeElapsedMinutes'] : 0
   const finishSlope = typeof grs['finishSlopeElapsedMinutes'] === 'number' ? grs['finishSlopeElapsedMinutes'] : 0
-  const plan = planMinutesOf(task)
-  if (plan === null && startSlope + finishSlope > 0) noted.notCompared.push(String(task['uid']))
+  const plan = planMinutesOf(task, calendar)
   if (plan !== null && startSlope + finishSlope > plan) {
     const kept = Math.min(startSlope, plan)
     if (typeof grs['startSlopeElapsedMinutes'] === 'number') grs['startSlopeElapsedMinutes'] = kept
@@ -256,6 +276,7 @@ function projectCalendarOf(scheduleData) {
   const zone = isFields(data['scheduleDataTimeZone']) ? data['scheduleDataTimeZone']['utcOffset'] : undefined
   return {
     utcOffsetMinutes: typeof zone === 'string' && SCHEDULE_DATA_UTC_OFFSETS.includes(zone) ? utcOffsetMinutesOf(zone) : null,
+    defaultFinishMinute: minuteOfDay(project['defaultFinishTime'], false) ?? DEFAULT_FINISH_MINUTE,
     spansOn: /** @purity non-pure */ (daySerial) => {
       const held = spansRead.get(daySerial)
       if (held !== undefined) return held
@@ -409,7 +430,42 @@ function startSideOf(task) {
  */
 function writtenOnOtherSide(calendar, value, side) {
   const instant = typeof dateOrMinutesOf(calendar, value) === 'string' ? instantOnSide(calendar, value, side) : null
-  return instant === null ? value : dateTimeOfMinutes(instant)
+  return instant === null ? value : writtenDateTimeOf(instant)
+}
+
+/**
+ * The text an instant is written as. The end of the last day GRS accepts is written one minute early, because GRS leaves out a task with a date after that day (JCR-43).
+ * @param {number} instant
+ * @purity pure
+ */
+function writtenDateTimeOf(instant) {
+  return minutesOfDateTime(LAST_MINUTE) === instant - 1 ? LAST_MINUTE : dateTimeOfMinutes(instant)
+}
+
+/**
+ * A finish-side date without a time as the instant the 1.x GRS read in it (JCR-42), or the value itself where GRS JSON 2.0.0 reads the same instant or the value holds a time.
+ * @param {ProjectCalendar} calendar
+ * @param {unknown} value
+ * @purity pure
+ */
+function withFinishTime(calendar, value) {
+  const read = dateOrMinutesOf(calendar, value)
+  const instant = typeof read === 'string' ? instantOnSide(calendar, value, 'finish') : null
+  if (instant === null || instant === Number(daySerialOf(read)) * MINUTES_PER_DAY + calendar.defaultFinishMinute) return value
+  const text = writtenDateTimeOf(instant)
+  // Trap: the day after 9999-12-31 has a year of five digits, a text GRS JSON does not hold.
+  return LOCAL_DATE_TIME.test(text) ? text : value
+}
+
+/**
+ * A Task or a BaselineTask with the times of JCR-42 written in its finish-side columns.
+ * @param {Record<string, unknown>} row
+ * @param {ProjectCalendar} calendar
+ * @purity pure
+ */
+function withFinishTimes(row, calendar) {
+  const keys = row['milestone'] === true ? MILESTONE_FINISH_SIDE_KEYS : FINISH_SIDE_KEYS
+  return mapped(row, (key, value) => [key, keys.includes(key) ? withFinishTime(calendar, value) : value])
 }
 
 /**
@@ -429,7 +485,7 @@ function calculatedStopOf(task, actualStart, percent, calendar) {
   const worked = planned === null ? 0 : Math.round(planned * percent / 100)
   const stop = worked === 0 ? null : instantAfterWorkingMinutes(calendar, from, worked)
   if (stop === null) return atStart
-  const text = dateTimeOfMinutes(stop)
+  const text = writtenDateTimeOf(stop)
   return text.slice(0, 10) >= FIRST_DAY && text.slice(0, 10) <= LAST_DAY ? text : atStart
 }
 
@@ -524,14 +580,14 @@ function oldProgressOf(task, calendar) {
 
 /**
  * @param {Record<string, unknown>} task
- * @param {() => ProjectCalendar} calendar
+ * @param {ProjectCalendar} calendar
  * @param {NotedUids} noted
  * @purity non-pure
  */
 function withNewProgressKeys(task, calendar, noted) {
   const place = Object.keys(task).find((key) => OLD_PROGRESS_KEYS.includes(key))
   if (place === undefined) return task
-  const held = oldProgressOf(task, calendar())
+  const held = oldProgressOf(task, calendar)
   const actual = FILL_ROWS.find((one) => one.fits(held))?.dates(held) ?? {}
   const { actualStart, actualStop, actualFinish } = actual
   const isSuspended = has(actualStop) && (held.resumeValid === false || has(held.resume))
@@ -542,13 +598,41 @@ function withNewProgressKeys(task, calendar, noted) {
   if (has(actualStop) && !has(held.stop)) noted.stopFilled.push(uid)
   if (!has(actualStart) && Number(held.percentComplete) > 0) noted.percentRemoved.push(uid)
   if (has(held.resume) && !has(plannedResume)) noted.resumeRemoved.push(uid)
-  if (has(held.stop) && has(actualFinish) && !isSameEnd(calendar(), held.stop, actualFinish)) noted.stopRemoved.push(uid)
-  if (has(actualStart) && has(held.percentComplete) && held.percentComplete !== actualToPlannedDurationPercentOf(task, actual, calendar())) noted.percentChanged.push(uid)
+  if (has(held.stop) && has(actualFinish) && !isSameEnd(calendar, held.stop, actualFinish)) noted.stopRemoved.push(uid)
+  if (has(actualStart) && has(held.percentComplete) && held.percentComplete !== actualToPlannedDurationPercentOf(task, actual, calendar)) noted.percentChanged.push(uid)
 
   const progress = Object.entries({ actualStart, actualStop, isSuspended: isSuspended ? true : undefined, plannedResume, actualFinish })
     .filter(([, value]) => has(value))
   return Object.fromEntries(Object.entries(task).flatMap(([key, value]) =>
     (key === place ? progress : OLD_PROGRESS_KEYS.includes(key) ? [] : [[key, value]])))
+}
+
+/**
+ * One task: the times of JCR-42 first, because the slopes and the progress are counted from the dates that are written.
+ * @param {Record<string, unknown>} task
+ * @param {ProjectCalendar} calendar
+ * @param {NotedUids} noted
+ * @purity non-pure
+ */
+function convertedTask(task, calendar, noted) {
+  const timed = withFinishTimes(task, calendar)
+  const converted = withNewProgressKeys(withSlopesInMinutes(timed, calendar, noted), calendar, noted)
+  // Why: table 7 removes the stop or the resume of some tasks, and no time is written in a removed date.
+  const isTimeWritten = Object.keys(timed).some((key) => timed[key] !== task[key] && converted[NEW_PROGRESS_KEY_OF[key] ?? key] === timed[key])
+  if (isTimeWritten) noted.finishTimeWritten.push(String(task['uid']))
+  return converted
+}
+
+/**
+ * @param {Record<string, unknown>} row
+ * @param {ProjectCalendar} calendar
+ * @param {NotedUids} noted
+ * @purity non-pure
+ */
+function convertedBaselineTask(row, calendar, noted) {
+  const timed = withFinishTimes(row, calendar)
+  if (Object.keys(row).some((key) => timed[key] !== row[key])) noted.finishTimeWritten.push(String(row['uid']))
+  return timed
 }
 
 // ---- the setting and the column of the percentage (JCR-39)
@@ -656,7 +740,7 @@ function noteOf(what, uids) {
 }
 
 /**
- * Converts one GRS JSON 1.x document (JCR-32 to JCR-41).
+ * Converts one GRS JSON 1.x document (JCR-32 to JCR-43).
  * @param {unknown} document the parsed JSON of the GRS JSON 1.x file
  * @param {string} grsJsonVersion the grsJsonVersion to write (the JCV-4 value)
  * @param {readonly TextColumn[]} [textColumns] the text columns of scheduleData and their limits (JCR-35)
@@ -672,14 +756,23 @@ export function convertSemver1ToSemver2(document, grsJsonVersion, textColumns = 
     return { ok: false, message: 'The file is not a GRS JSON 1.x file: the major version of grsJsonVersion is not 1.' }
   }
   /** @type {NotedUids} */
-  const noted = { cut: [], notCompared: [], startFilled: [], stopFilled: [], percentRemoved: [], resumeRemoved: [], stopRemoved: [], percentChanged: [] }
+  const noted = { cut: [], finishTimeWritten: [], startFilled: [], stopFilled: [], percentRemoved: [], resumeRemoved: [], stopRemoved: [], percentChanged: [] }
   /** @type {ProjectCalendar | undefined} */
   let read
   const calendar = () => (read ??= projectCalendarOf(document['scheduleData']))
   const tasksConverted = changedAt(withPercentNamesRenamed(document), ['scheduleData', 'tasks'], (tasks) =>
-    Array.isArray(tasks) ? tasks.map((task) => (isFields(task) ? withNewProgressKeys(withSlopesInMinutes(task, noted), calendar, noted) : task)) : tasks)
+    Array.isArray(tasks) ? tasks.map((task) => (isFields(task) ? convertedTask(task, calendar(), noted) : task)) : tasks)
+  const baselinesConverted = changedAt(tasksConverted, ['scheduleData', 'baselineTasks'], (rows) =>
+    Array.isArray(rows) ? rows.map((row) => (isFields(row) ? convertedBaselineTask(row, calendar(), noted) : row)) : rows)
+  /** @type {string[]} */
+  const statusDateNotes = []
+  const statusDateConverted = changedAt(baselinesConverted, ['scheduleData', 'project', 'statusDate'], /** @purity non-pure */ (statusDate) => {
+    const written = withFinishTime(calendar(), statusDate)
+    if (written !== statusDate) statusDateNotes.push(STATUS_DATE_TIME_NOTE)
+    return written
+  })
   const framesNamed = changedAt(
-    tasksConverted,
+    statusDateConverted,
     ['scheduleData', 'project', 'grs', 'passthrough', 'ExtendedAttributes', 'ExtendedAttribute'],
     (held) => (Array.isArray(held) ? held.map(convertedDefinition) : convertedDefinition(held)),
   )
@@ -689,5 +782,7 @@ export function convertSemver1ToSemver2(document, grsJsonVersion, textColumns = 
     (held, column) => withTextsWithin(held, column.place.split('/').slice(1), '', column, textNotes), framesNamed)
   const doc = /** @type {Record<string, unknown>} */ (changedAt(textsWithin, [VERSION_KEY], () => grsJsonVersion))
   const progressNotes = /** @type {(keyof typeof PROGRESS_NOTES)[]} */ (Object.keys(PROGRESS_NOTES)).flatMap((kind) => noteOf(PROGRESS_NOTES[kind], noted[kind]))
-  return { ok: true, doc, notes: [...noteOf(CUT_NOTE, noted.cut), ...noteOf(NOT_COMPARED_NOTE, noted.notCompared), ...textNotes, ...progressNotes] }
+  // Why: a task and its BaselineTask share one uid, which the note names once.
+  const finishTimeNotes = noteOf(FINISH_TIME_NOTE, [...new Set(noted.finishTimeWritten)])
+  return { ok: true, doc, notes: [...noteOf(CUT_NOTE, noted.cut), ...textNotes, ...progressNotes, ...finishTimeNotes, ...statusDateNotes] }
 }

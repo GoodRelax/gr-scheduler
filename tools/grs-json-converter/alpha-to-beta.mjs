@@ -245,22 +245,28 @@ function dayShiftedBy(day, days) {
   return at.toISOString().slice(0, 10)
 }
 
+// The last day the GRS accepts (table T-214).
+const LAST_DAY = '2149-12-31'
+
 /**
- * A finish on day D as the GRS writes it (textOfFinishSide, IMPS-909): at the finish time, or 00:00:00 of the
- * day after D when the finish time is 00:00:00, which is 24:00 of D (IMPS-766).
+ * The end of day D as the GRS writes it (IMPS-909): at the finish time, or 00:00:00 of the day after D when the
+ * finish time is 00:00:00, which is 24:00 of D (IMPS-766). The GRS leaves out a task with a date after table T-214,
+ * so 24:00 of its last day is written one minute early (DFC-4152).
  * @param {string} day @param {string} finishTime @returns {string}
  */
 function finishSideTextOf(day, finishTime) {
-  return finishTime.startsWith('00:00:') ? `${dayShiftedBy(day, 1)}T00:00:00` : `${day}T${finishTime}`
+  if (!finishTime.startsWith('00:00:')) return `${day}T${finishTime}`
+  return day === LAST_DAY ? `${LAST_DAY}T23:59:00` : `${dayShiftedBy(day, 1)}T00:00:00`
 }
 
 /**
- * The beta text of a read alpha date-time on its side (CR-940, MAPPING.md R3), so that the beta GRS shows the day
- * the alpha GRS showed. A start side takes 00:00:00 for a date alone. 'finish' is a column the alpha GRS read on
- * the finish side (a task's finish, actualFinish and stop): a date alone is that day, 00:00:00 the end of the day
- * before (IMPS-766). 'dateDay' is a finish-side column the alpha GRS read by its date part (dayOf): the status
+ * The beta text of a read alpha date-time on its side (CR-940, MAPPING.md R3), so that every length stays. A start
+ * side takes 00:00:00 for a date alone. 'finish' is a column the alpha GRS read on the finish side (a task's finish,
+ * actualFinish and stop): a date alone is that day, 00:00:00 the end of the day before (IMPS-766). 'dateDay' is a finish-side column the alpha GRS read by its date part (dayOf): the status
  * date, a deadline and a milestone's dates; a date alone and 00:00:00 are both that day. Either is written as the
- * GRS writes a finish on that day. An exception toDate ('dayEnd') keeps 23:59:00 (textOfDayEnd, JDG-3342).
+ * end of that day, except a 'dateDay' 00:00:00 where the finish time is 00:00:00: it keeps its text, because the
+ * day after would show one day late (CR-955 decision 18). An exception toDate ('dayEnd') keeps 23:59:00
+ * (textOfDayEnd, JDG-3342).
  * @param {{ day: string, time: string | undefined }} read @param {Side} side
  * @param {string} finishTime @returns {string}
  */
@@ -269,7 +275,17 @@ function sideTextOf(read, side, finishTime) {
   if (side === 'dayEnd') return `${read.day}T${read.time ?? '23:59:00'}`
   if (read.time === undefined) return finishSideTextOf(read.day, finishTime)
   if (!read.time.startsWith('00:00:')) return `${read.day}T${read.time}`
+  if (side === 'dateDay' && finishTime.startsWith('00:00:')) return `${read.day}T00:00:00`
   return finishSideTextOf(side === 'dateDay' ? read.day : dayShiftedBy(read.day, -1), finishTime)
+}
+
+/**
+ * An end that closes its day at 00:00:00 of the day after (pairInOrder); an end with another time keeps the time.
+ * @param {{ day: string, time: string | undefined }} read @param {Side} side @returns {string}
+ */
+function closedDayTextOf(read, side) {
+  const isDateDay = side === 'dateDay' && read.time !== undefined && read.time.startsWith('00:00:')
+  return isDateDay ? finishSideTextOf(read.day, '00:00:00') : sideTextOf(read, side, '00:00:00')
 }
 
 /**
@@ -325,7 +341,7 @@ function taskDateTime(value, where, notes, side = 'start', finishTime = DEFAULT_
 function pairInOrder(start, end, held) {
   if (start === undefined || end === undefined || end >= start) return { start, end }
   const [readStart, readEnd] = [alphaDateTimeOf(held.start), alphaDateTimeOf(held.end)]
-  const closed = readEnd === null ? end : sideTextOf(readEnd, held.endSide, '00:00:00')
+  const closed = readEnd === null ? end : closedDayTextOf(readEnd, held.endSide)
   if (closed >= start || readStart === null) return { start, end: closed }
   const startHeld = sideTextOf(readStart, 'start', '00:00:00')
   const isReversedInFile = readStart.time !== undefined && startHeld > closed
