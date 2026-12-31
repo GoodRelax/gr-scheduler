@@ -217,13 +217,33 @@ interface MergeContext {
   readonly uids: TaskUidMapping
 }
 
+// Spec: MG-17
+// Why: an empty element may be MS Project writing back a link GRS sent as a title alone; it names no URL.
+/** @purity pure */
+function isUrlInFile(task: Task): boolean {
+  const kept = task.grs.passthrough?.['HyperlinkAddress']
+  return task.hyperlinkAddress !== undefined || (kept !== undefined && kept !== '')
+}
+
 // Spec: T-032, MG-17, EX-60
 // Why: MS Project holds no URL that long, so a file without one never says the URL was removed; nothing is told.
 /** @purity pure */
+function isLongUrlKept(task: Task, held: unknown, context: MergeContext): held is string {
+  return context.input.request.format === 'mspdi' && typeof held === 'string' && isOverMsProjectUrlLimit(held) && !isUrlInFile(task)
+}
+
+/** @purity pure */
 function keptLongUrlOf(task: Task, uid: number, context: MergeContext): Partial<Pick<Task, 'hyperlinkAddress'>> {
   const held = context.input.index.taskByUid.get(uid)?.hyperlinkAddress
-  const isInFile = task.hyperlinkAddress !== undefined || task.grs.passthrough?.['HyperlinkAddress'] !== undefined
-  return held !== undefined && context.input.request.format === 'mspdi' && !isInFile && isOverMsProjectUrlLimit(held) ? { hyperlinkAddress: held } : {}
+  return isLongUrlKept(task, held, context) ? { hyperlinkAddress: held } : {}
+}
+
+// Spec: MG-17, IMPS-2330
+// Why: a URL kept in passthrough stays where the document held it.
+/** @purity pure */
+function keptLongPassthroughOf(task: Task, kept: Task, context: MergeContext): Partial<Pick<Task['grs'], 'passthrough'>> {
+  const held = kept.grs.passthrough?.['HyperlinkAddress']
+  return isLongUrlKept(task, held, context) ? { passthrough: { ...task.grs.passthrough, HyperlinkAddress: held } } : {}
 }
 
 // Spec: T-032, MG-8, AT-208, AT-210, FR-021
@@ -245,6 +265,7 @@ function mergedGrsOf(task: Task, uid: number, context: MergeContext): Task['grs'
   return {
     ...incoming,
     ...(aiUsageNote === undefined ? {} : { aiUsageNote }),
+    ...keptLongPassthroughOf(task, kept, context),
     style: styleFollowingMilestone(style, task),
     taskGroupId,
     importOrigin,

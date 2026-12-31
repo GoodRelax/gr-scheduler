@@ -219,4 +219,36 @@ describe('SCN-539 a long URL the export left out stays when the same file is mer
     const told = built.last().notifications.flatMap((one) => one.raisedNotifications).map((one) => one.reason)
     expect(told).not.toContain('RS-143')
   })
+
+  it('counts an empty HyperlinkAddress in the file as no URL and keeps the URL of 600', async () => {
+    const start = here()
+    const first = start.scheduleData.tasks?.[0]
+    if (first === undefined) throw new Error('premise: the document holds a task')
+    const document = { ...start, scheduleData: { ...start.scheduleData, tasks: [{ ...first, name: DESIGN, hyperlink: DESIGN_TITLE, hyperlinkAddress: urlOf(600) }] } }
+    const exported = mspdiFromDocument(document, '2026-12-30T10:00:00').text
+    const edited = withTaskBlock(exported, DESIGN, (block) => block.replace(/(<Hyperlink>[^<]*<\/Hyperlink>)/, '$1<HyperlinkAddress></HyperlinkAddress>'))
+    expect(edited).toContain('<HyperlinkAddress></HyperlinkAddress>')
+    const merged = await mergedBack(document, edited)
+    expect(merged.find((one) => one.name === DESIGN)?.hyperlinkAddress).toBe(urlOf(600))
+  })
+
+  it('keeps a URL of 600 the document held in passthrough, in passthrough, when the file holds none', async () => {
+    const read = documentFromMspdi(wbsFromAnotherTool(), here())
+    if (!read.ok) throw new Error(`premise: the file imports, was ${read.reason}`)
+    const exported = mspdiFromDocument(read.document, '2026-12-30T10:00:00').text
+    const edited = withTaskBlock(exported, DESIGN, (block) => block.replace(/<HyperlinkAddress>[^<]*<\/HyperlinkAddress>/, ''))
+    expect(edited).not.toContain(LONG_FROM_ANOTHER_TOOL)
+    const design = (await mergedBack(read.document, edited)).find((one) => one.name === DESIGN)
+    expect(design?.grs.passthrough?.['HyperlinkAddress']).toBe(LONG_FROM_ANOTHER_TOOL)
+    expect(design?.hyperlinkAddress).toBeUndefined()
+  })
 })
+
+/** @purity non-pure */
+async function mergedBack(document: Parameters<typeof mspdiFromDocument>[0], text: string) {
+  const built = await shellStage({ document })
+  await built.open(built.file('wbs.xml', new TextEncoder().encode(text)))
+  await built.press(OPEN_CHOOSER(), 'IC-72')
+  if ((built.last().openModal as { readonly surface?: string } | null)?.surface === 'Difference Review Dialog') await built.press('Difference Review Dialog', 'IC-95')
+  return built.loop.document().scheduleData.tasks ?? []
+}
