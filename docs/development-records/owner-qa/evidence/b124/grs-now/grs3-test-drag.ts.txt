@@ -1,0 +1,32 @@
+import { test, expect } from '@playwright/test'
+import { readFileSync, writeFileSync } from 'node:fs'
+import { VIEWPORT, launch, openByDrop, enableAgentApi, settle, press, dayAxis, dayNumber, drag, figureBox, readDocument } from '../use-case/uc-harness'
+test.use({ viewport: VIEWPORT, locale: 'ja-JP', colorScheme: 'light', deviceScaleFactor: 1 })
+const OUT = '/tmp/b124/grs3/'
+for (const [name, target] of [['look00', 'mid7'], ['look00', 'mid9'], ['look00', 'right9'], ['look17', 'mid7'], ['look17', 'mid9'], ['look17', 'right9']] as const) {
+  test(name + '-' + target, async ({ page }) => {
+    test.setTimeout(120_000)
+    await launch(page)
+    await openByDrop(page, name + '.xml', readFileSync('/tmp/b124/look2/' + name + '.xml', 'utf8'))
+    await settle(page); await enableAgentApi(page)
+    await page.evaluate(() => { const api = (window as any).grSchedulerAgentApi; return api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ type: 'editProject', set: { statusDate: '2027-01-05T00:00:00' } }, { type: 'editDocumentSettings', set: { isTimeOfDayVisible: false, fitDayRange: { type: 'fixed', firstDay: '2027-01-05', lastDay: '2027-01-10' } } }] }) })
+    await settle(page); await press(page, 'IC-10'); await settle(page)
+    const before = (await readDocument(page)).scheduleData.tasks.map((t: any) => [t.uid, t.name, t.start, t.finish])
+    const b = before.find((t: any) => t[1].startsWith('B') || t[1].startsWith('A '))!
+    const uid = b[0]
+    const box = (await figureBox(page, 'task-' + uid + '-plan'))!
+    const axis = await dayAxis(page)
+    const x9 = axis.xOf(dayNumber('2027-01-09')), x8 = axis.xOf(dayNumber('2027-01-08'))
+    const w = x9 - x8
+    const toX = target === 'mid7' ? x8 - w / 2 : target === 'mid9' ? x9 + w / 2 : x9 + w - 2
+    const y = box.y + box.h / 2
+    await page.screenshot({ path: OUT + 'drag-' + name + '-' + target + '-before.png' })
+    await drag(page, { x: box.x + box.w + 3, y: box.y + 1 }, { x: toX, y: box.y + 1 })
+    await settle(page)
+    const after = (await readDocument(page)).scheduleData.tasks.map((t: any) => [t.uid, t.name, t.start, t.finish])
+    const rows = await page.evaluate(() => (window as any).grSchedulerAgentApi.readSearchRows('', false, 0, 50))
+    await press(page, 'IC-117'); await settle(page)
+    await page.screenshot({ path: OUT + 'drag-' + name + '-' + target + '-after.png' })
+    writeFileSync(OUT + 'drag-' + name + '-' + target + '.json', JSON.stringify({ uid, box, x8, x9, toX, before, after }, null, 1))
+  })
+}

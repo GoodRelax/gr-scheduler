@@ -80,10 +80,10 @@ function taskGroupY(built: Stage, uid: number): number {
 }
 
 /** @purity non-pure */
-function grabAndRelease(built: Stage, uid: number, grabArea: string, toDay: number): void {
+function grabAndRelease(built: Stage, uid: number, grabArea: string, toDay: number, columnsFromMiddle = 0): void {
   const frame = frameOf(built.loop)
   const from = pointAnswering(scanGrabAreas(frame.geometry, uid, frame.taskGroupLanes), grabArea)
-  built.drag(from.x, from.y, xOfDay(built.loop, april(toDay)), from.y)
+  built.drag(from.x, from.y, xOfDay(built.loop, april(toDay)) + columnsFromMiddle * frame.pxPerDay, from.y)
 }
 
 // Spec: T-270
@@ -144,9 +144,11 @@ describe('X-1 WT-1 / WT-2 / WT-5: a task moved by its grab areas (T-245) takes t
     expect(timeOf(task.start)).toBe(S_482)
   })
 
-  it('GO-2 / WT-2: the plan finish released is written at S-483', () => {
+  // Spec: GO-2, IMPS-2361
+  // Why: the second half of the day column writes the day's end; the first half writes 12:00 (MS Project, BGQA148 question 6).
+  it('GO-2 / WT-2: the plan finish released in the second half of the column is written at S-483', () => {
     const built = stage(grsDocument())
-    grabAndRelease(built, BAR, 'GA-2', 14)
+    grabAndRelease(built, BAR, 'GA-2', 14, 0.25)
     const task = taskOf(built.loop.document(), BAR)
     expect(task.finish?.slice(0, 10), 'premise: the finish moved').toBe('2026-04-14')
     expect(timeOf(task.finish)).toBe(S_483)

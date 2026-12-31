@@ -8,7 +8,7 @@ import {
   COLUMN_SHAPES,
   DATE_COLUMNS,
   type ColumnShape,
-  dayOnSideOf,
+  shownDayOf,
   taskByUid,
   taskGroupNameOf,
   textOfDay,
@@ -324,10 +324,10 @@ export function textOfValue(value: unknown): string {
 }
 
 // Spec: FR-054, EX-7, IMPS-766
-// Why: a finish-side column shows its last day, so a finish held at 00:00:00 shows the day before (MSPDI).
+// Why: a finish held at 00:00:00 shows the day its text names, as MS Project shows it, not the last day it covers.
 /** @purity pure */
-export function textOfDateColumn(stored: unknown, side: DateTimeSide): string {
-  const day = typeof stored === 'string' ? dayOnSideOf(stored, side) : null
+export function textOfDateColumn(stored: unknown): string {
+  const day = typeof stored === 'string' ? shownDayOf(stored) : null
   if (day === null) return ''
   return textOfDay(day).split(DAY_TIME_SEPARATOR)[0] ?? ''
 }

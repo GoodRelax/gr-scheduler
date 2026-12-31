@@ -6735,8 +6735,8 @@
     "ja": "defaultFinishTime"
    },
    "definition": {
-    "en": "GRS uses defaultFinishTime for dates without times in Task or BaselineTask finish, actualFinish, actualStop, deadline and project.statusDate and for milestone starts. GRS defaults to 17:00:00. For a midnight finish, GRS writes 00:00:00 on the following day.",
-    "ja": "GRS は Task と BaselineTask の finish、actualFinish、actualStop、deadline、project.statusDate とマイルストーンの開始に日付だけがあるときに defaultFinishTime を使う。GRS は既定値に 17:00:00 を使う。GRS は午前 0 時の終了を翌日の 00:00:00 と書く。"
+    "en": "GRS uses defaultFinishTime for dates without times in Task or BaselineTask finish, actualFinish, actualStop, deadline and project.statusDate and for milestone starts. GRS defaults to 17:00:00. When defaultFinishTime is 00:00:00, GRS writes a typed date as 00:00:00 on the typed date and writes the end of a day as 00:00:00 on the following day.",
+    "ja": "GRS は Task と BaselineTask の finish、actualFinish、actualStop、deadline、project.statusDate とマイルストーンの開始に日付だけがあるときに defaultFinishTime を使う。GRS は既定値に 17:00:00 を使う。defaultFinishTime が 00:00:00 のとき、GRS は、打った日付を打った日の 00:00:00 と書き、日の終わりを翌日の 00:00:00 と書く。"
    },
    "xGroup": "project",
    "checkedBasis": [
@@ -6980,6 +6980,9 @@
    "xGroup": "task",
    "xSpecTableRowId": "P-24",
    "xSince": "2.1.0",
+   "checkedBasis": [
+    "JDG-5087"
+   ],
    "xUses": [
     "grsJsonSchema",
     "spec",
@@ -14584,7 +14587,8 @@
    "xGroup": "screenAreas",
    "xParent": "dialog",
    "checkedBasis": [
-    "JDG-4627"
+    "JDG-4627",
+    "JDG-5033"
    ],
    "xSpecTableRowId": "U-69",
    "xUses": [
@@ -14678,6 +14682,9 @@
    "xGroup": "screenAreas",
    "xParent": "dialog",
    "xSpecTableRowId": "U-72",
+   "checkedBasis": [
+    "JDG-5019"
+   ],
    "xUses": [
     "screen",
     "spec"
@@ -14696,6 +14703,9 @@
    "xGroup": "screenAreas",
    "xParent": "dialog",
    "xSpecTableRowId": "U-73",
+   "checkedBasis": [
+    "JDG-5019"
+   ],
    "xUses": [
     "screen",
     "spec"
@@ -22437,6 +22447,9 @@
    "xIdentifier": "aiUsageNoteField",
    "xOwner": "Task",
    "xSpecTableRowId": "PR-58",
+   "checkedBasis": [
+    "JDG-5087"
+   ],
    "xUses": [
     "screen",
     "spec"
@@ -30496,6 +30509,9 @@
    "xParent": "pendingQuestion",
    "xOwner": "pendingQuestion",
    "xSince": "2.0.0",
+   "checkedBasis": [
+    "JDG-4905"
+   ],
    "xUses": [
     "agentApi",
     "mcpText",
@@ -34038,6 +34054,9 @@
    "xParent": "agentApiReason",
    "xOwner": "reason",
    "xSince": "2026-12-29T00:00:00Z",
+   "checkedBasis": [
+    "JDG-5076"
+   ],
    "xUses": [
     "agentApi",
     "mcpText",
@@ -34058,6 +34077,9 @@
    "xParent": "agentApiReason",
    "xOwner": "reason",
    "xSince": "2026-12-29T00:00:00Z",
+   "checkedBasis": [
+    "JDG-5076"
+   ],
    "xUses": [
     "agentApi",
     "mcpText",
@@ -34078,6 +34100,9 @@
    "xParent": "agentApiReason",
    "xOwner": "reason",
    "xSince": "2026-12-29T00:00:00Z",
+   "checkedBasis": [
+    "JDG-5076"
+   ],
    "xUses": [
     "agentApi",
     "mcpText",
@@ -34695,6 +34720,27 @@
     "JDG-4473"
    ],
    "xSince": "2026-11-01T00:00:00Z",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "reasonZeroLengthTask",
+   "label": {
+    "en": "zeroLengthTask",
+    "ja": "zeroLengthTask"
+   },
+   "definition": {
+    "en": "The command would make a task of zero length that is not a milestone: finish is the same instant as start.",
+    "ja": "命令が、マイルストーンでない長さ 0 のタスクを新しく生む。finish が start と同じ瞬間になる。"
+   },
+   "xGroup": "refusals",
+   "xParent": "agentApiReason",
+   "xOwner": "reason",
+   "xSince": "2026-12-31T00:00:00Z",
    "xUses": [
     "agentApi",
     "mcpText",
@@ -35927,6 +35973,9 @@
    },
    "xGroup": "refusals",
    "xSince": "2026-12-29T00:00:00Z",
+   "checkedBasis": [
+    "JDG-5076"
+   ],
    "xUses": [
     "agentApi",
     "mcpText",
@@ -35945,6 +35994,9 @@
    },
    "xGroup": "refusals",
    "xSince": "2026-12-30T00:00:00Z",
+   "checkedBasis": [
+    "JDG-5025"
+   ],
    "xUses": [
     "agentApi",
     "mcpText",
@@ -35963,6 +36015,10 @@
    },
    "xGroup": "refusals",
    "xSince": "2026-12-30T00:00:00Z",
+   "checkedBasis": [
+    "JDG-5050",
+    "JDG-5067"
+   ],
    "xUses": [
     "agentApi",
     "mcpText",
@@ -36178,6 +36234,9 @@
    "xParent": "cause",
    "xOwner": "cause",
    "xSince": "2026-12-30T00:00:00Z",
+   "checkedBasis": [
+    "JDG-5025"
+   ],
    "xUses": [
     "agentApi",
     "mcpText",
@@ -36199,6 +36258,9 @@
    "xParent": "cause",
    "xOwner": "cause",
    "xSince": "2026-12-30T00:00:00Z",
+   "checkedBasis": [
+    "JDG-5067"
+   ],
    "xUses": [
     "agentApi",
     "mcpText",
@@ -43223,8 +43285,8 @@
     "ja": "textOfFinishSide"
    },
    "definition": {
-    "en": "Writes a day as a finish date-time, with the project's default finish time.",
-    "ja": "日を、プロジェクトの既定の終了時刻を付けた終了の日時にする。"
+    "en": "Writes the end of a day as a finish date-time: the day at the default finish time, or 00:00:00 on the next day when the default finish time is 00:00:00.",
+    "ja": "日の終わりを終了の日時にする。日に既定の終了時刻を付け、既定の終了時刻が 00:00:00 のときは翌日の 00:00:00 とする。"
    },
    "xGroup": "entityComponents",
    "xParent": "documentModel",

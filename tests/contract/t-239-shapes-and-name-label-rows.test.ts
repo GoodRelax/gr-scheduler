@@ -140,8 +140,8 @@ describe('T-239 IMPS-1883 / IMPS-1884 / IMPS-1885 -- where the name label stands
   })
 })
 
-describe('T-239 TC-11 / IMPS-1886 -- a created task is a root, and a task of one day is accepted', () => {
-  const day = (d: number): string => `2026-04-${String(d).padStart(2, '0')}T00:00:00`
+describe('T-239 TC-11 / IMPS-1886 / IMPS-2363 -- a created task is a root, a task of one day is accepted, and a task of no length is refused', () => {
+  const day = (d: number, time = '00:00:00'): string => `2026-04-${String(d).padStart(2, '0')}T${time}`
   const createdIn = (start: string, finish: string): { readonly document: Document; readonly task: Task } => {
     const before = templateDocument()
     const held = new Set((before.scheduleData.tasks ?? []).map((one) => one.uid))
@@ -163,10 +163,16 @@ describe('T-239 TC-11 / IMPS-1886 -- a created task is a root, and a task of one
 
   // Spec: IMPS-1886
   it('IMPS-1886: a task whose start and finish are the same day is created and keeps that one day', () => {
-    const { task } = createdIn(day(6), day(6))
+    const { task } = createdIn(day(6, '08:00:00'), day(6, '17:00:00'))
     expect(task.start.slice(0, 10)).toBe('2026-04-06')
     expect(task.finish.slice(0, 10), 'no floor pushes the finish to a later day').toBe('2026-04-06')
     expect(task.milestone === true, 'it stays a task, not a milestone').toBe(false)
+  })
+
+  // Spec: IMPS-2363, RS-144
+  // Why: CR-958 (BGQA148 question 7): a start and a finish at one instant leave no length, so the task is refused, not drawn as a mark.
+  it('IMPS-2363: a task whose start and finish are the same instant is refused', () => {
+    expect(() => createdIn(day(6), day(6))).toThrow(/IMPS-2363/)
   })
 })
 

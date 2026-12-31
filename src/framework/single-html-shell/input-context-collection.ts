@@ -20,7 +20,7 @@ import {
   type DelayDiagnosisReportWindow,
   type HolidaySettingsWindowState,
 } from '../../adapter/screen-renderer/screen-renderer'
-import { readToday } from './clock-readers'
+import { readInstantOfWrite, readToday } from './clock-readers'
 import { drainFieldEditPhaseChanges, isFieldFocusWanted } from './field-entry'
 import { delayDiagnosisNow } from './delay-diagnosis-hold'
 import type { ResourceListWindow } from './resource-list-window'
@@ -63,6 +63,11 @@ function windowFocusContextOf(
 }
 
 /** @purity non-pure */
+function clocksNow(): Pick<InputContext, 'today' | 'instantNow'> {
+  return { today: readToday(), instantNow: readInstantOfWrite() }
+}
+
+/** @purity non-pure */
 export function collectInputContext(
   parts: FrameLoopParts,
   frame: FrameValues,
@@ -100,7 +105,7 @@ export function collectInputContext(
     onScreenTaskGroupBoxes,
     isSurfaceStanding: isAnySurfaceStanding(parts.readSession()),
     dualCursorFollowing: dualCursorFollowingIn(parts.readSession()),
-    today: readToday(),
+    ...clocksNow(),
     newTaskGroupId: crypto.randomUUID(),
     newCommentBoxId: crypto.randomUUID(),
     newHighlightBoxId: crypto.randomUUID(),

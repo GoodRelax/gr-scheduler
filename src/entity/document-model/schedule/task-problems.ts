@@ -3,7 +3,7 @@
 // @component Schedule, layer documentModel (table T-062)
 // @purity    pure
 
-import { compareDays, dayOf, dayOnSideOf, finishSideDayOf, instantOf, startSideOf } from './calendar-day'
+import { compareDays, coveredDayReaderOf, dayOf, instantOf, startSideOf } from './calendar-day'
 import { FINISH_TO_START, lagMinutesOf, laggedInstant, workingTimeWalkOf, type WorkingTimeWalk } from './delay-diagnosis'
 import { progressStatus } from './progress-status'
 import type { PredecessorLink, ScheduleData, Task } from './schedule-entities'
@@ -42,8 +42,9 @@ export function tasksWithActualAfter(schedule: ScheduleData, now: string, isTime
   const today = dayOf(now)
   if (nowInstant === null || today === null) return NO_ROWS
   if (!isTimeOfDayVisible) {
+    const dayAt = coveredDayReaderOf(schedule.project)
     return uidsOf(schedule.tasks ?? NO_ROWS, (task) =>
-      [dayOnSideOf(task.actualStart, startSideOf(task)), dayOnSideOf(task.actualFinish, 'finish'), dayOnSideOf(task.actualStop, 'finish')]
+      [dayAt(task.actualStart, startSideOf(task)), dayAt(task.actualFinish, 'finish'), dayAt(task.actualStop, 'finish')]
         .some((day) => day !== null && compareDays(day, today) > 0))
   }
   const read = instantOnSideReader(schedule)
@@ -88,10 +89,11 @@ export function tasksPlannedBeforePredecessorFinish(schedule: ScheduleData): rea
 // Spec: IMPS-2167, IMPS-2168, IMPS-766
 /** @purity pure */
 export function tasksPastPlannedFinish(schedule: ScheduleData): readonly number[] | null {
-  const statusDay = finishSideDayOf(schedule.project?.statusDate ?? null)
+  const dayAt = coveredDayReaderOf(schedule.project)
+  const statusDay = dayAt(schedule.project?.statusDate ?? null, 'finish')
   if (statusDay === null) return null
   return uidsOf(schedule.tasks ?? NO_ROWS, /** @purity pure */ (task) => {
-    const finish = dayOnSideOf(task.finish, 'finish')
+    const finish = dayAt(task.finish, 'finish')
     return task.actualFinish === undefined && finish !== null && compareDays(statusDay, finish) > 0
   })
 }

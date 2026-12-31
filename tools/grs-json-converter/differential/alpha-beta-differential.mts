@@ -54,7 +54,7 @@ if (instantRows.length !== 1 || semverRow === undefined || semver2Row === undefi
 const CONVERSION_VERSION: string = instantRows[0].grsJsonVersion
 const SEMVER_VERSION: string = semverRow.grsJsonVersion
 const SEMVER_2_VERSION: string = semver2Row.grsJsonVersion
-const SEMVER_2_TEXT_COLUMNS = JSON.parse(readFileSync('tools/grs-json-converter/grs-json-versions.json', 'utf8')).versions.find((one: any) => one.name.startsWith('2.')).textColumns ?? []
+const SEMVER_2_TEXT_COLUMNS = JSON.parse(readFileSync(`${BETA_ROOT}/tools/grs-json-converter/grs-json-versions.json`, 'utf8')).versions.find((one: any) => one.name.startsWith('2.')).textColumns ?? []
 
 export function alphaOpens(text: string): { ok: boolean; why?: string } {
   try { return alphaOpensInner(text) } catch (e: any) { return { ok: false, why: 'alpha threw ' + e?.message } }

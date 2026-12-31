@@ -5,6 +5,7 @@
 // @publishes table T-064 row PI-47
 
 import {
+  coveredDayReaderOf,
   delayWorkingDays,
   isDelayed,
   workingCalendarOf,
@@ -16,6 +17,7 @@ import {
 // Spec: UC-006, FR-047
 /** @purity pure */
 export function lateWorkingDaysOf(task: Task, schedule: ScheduleData, statusDate: CalendarDay | null): number | null {
-  if (!isDelayed(task, statusDate)) return null
-  return delayWorkingDays(workingCalendarOf(schedule), task, statusDate)
+  const dayAt = coveredDayReaderOf(schedule.project)
+  if (!isDelayed(task, statusDate, dayAt)) return null
+  return delayWorkingDays(workingCalendarOf(schedule), task, statusDate, undefined, dayAt)
 }

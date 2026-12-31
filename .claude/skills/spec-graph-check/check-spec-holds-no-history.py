@@ -15,9 +15,12 @@ so a hit there names the manuscript to fix):
 
   * an ATTRIBUTION WITH A DATE: 利用者の裁定 / 指示 / 指摘 / 申し立て followed,
     within four characters, by YYYY-MM-DD;
-  * an OVERTURNED-HISTORY MARKER: YYYY-MM-DD followed by まで.
+  * an OVERTURNED-HISTORY MARKER: YYYY-MM-DD followed by まで, except the one
+    phrase 「<date> まで続くタスクの finish は」. That phrase tells an AI what
+    finish to write for a task lasting to a day; it is an example of a rule,
+    not what the text said before. Every other wording after まで still counts.
 
-⭐ The number must be 0. There is no baseline and no exclusion list: the
+⭐ The number must be 0. There is no baseline and no file exclusion list: the
 cleaning reached 0 before this check was wired in.
 
 ⚠️ WHAT IT DOES NOT SEE. The undated noun is allowed on purpose -- 「図形の決定は
@@ -46,7 +49,7 @@ PATTERNS = [
     (u'attribution with a date',
      re.compile(u'利用者の(?:裁定|指示|指摘|申し立て)[^\\n。]{0,4}\\d{4}-\\d{2}-\\d{2}')),
     (u'overturned-history marker',
-     re.compile(u'\\d{4}-\\d{2}-\\d{2}\\s*まで')),
+     re.compile(u'\\d{4}-\\d{2}-\\d{2}\\s*まで(?!続くタスクの finish は)')),
 ]
 
 

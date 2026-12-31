@@ -316,8 +316,8 @@ test.describe('CR-850 at the day tier with the time shown, on the dev server', (
       const source = (await readSchedule(page)).tasks[0]
       const before = String(source.finish)
       const perDay = (plan.w * 1440) / (minuteOf(before) - minuteOf(String(source.start)))
-      // Step: pull the plan finish right by about 1.6 days, measured on the drawn bar.
-      await pull(page, { x: plan.x + plan.w - 1, y: plan.y + plan.h / 2 }, { x: plan.x + plan.w - 1 + perDay * 1.6, y: plan.y + plan.h / 2 }, null)
+      // Why: IMPS-2361 writes 12:00 on the left half of a day, so the 1.9 days from a 17:00 finish end on the right half.
+      await pull(page, { x: plan.x + plan.w - 1, y: plan.y + plan.h / 2 }, { x: plan.x + plan.w - 1 + perDay * 1.9, y: plan.y + plan.h / 2 }, null)
       const after = String((await readSchedule(page)).tasks[0].finish)
       expect(after.slice(10, 19), 'a whole-day unit writes the default finish time').toBe(DEFAULT_FINISH)
       expect((minuteOf(after) - minuteOf(before)) % 1440, 'the finish moved by whole days').toBe(0)

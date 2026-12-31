@@ -9,6 +9,7 @@ import {
   textOfFinishSide,
   textOfInstant,
   textOfStartSide,
+  textOfTypedFinishSide,
   type CalendarDay,
   type Project,
 } from '../../entity/document-model/schedule/schedule'
@@ -50,6 +51,6 @@ export function placedTaskSpanOf(layout: LayoutInView, project: Project, pull: P
   const fine = spanOnFineSnap(layout, pull, isMilestone)
   return {
     start: fine?.start ?? textOfStartSide(isMilestone ? pull.from : pull.early, project, isMilestone),
-    finish: fine?.finish ?? textOfFinishSide(isMilestone ? pull.from : pull.late, project),
+    finish: fine?.finish ?? (isMilestone ? textOfTypedFinishSide(pull.from, project) : textOfFinishSide(pull.late, project)),
   }
 }

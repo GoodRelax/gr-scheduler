@@ -431,8 +431,8 @@ test('DFC-2168: fixing the task group panel width takes the typed px, shows the 
   expect(savedAfterDrag).toBe(250)
 })
 
-// Spec: FR-072, FO-10, FR-055, T-367, FX-1, FX-4, FX-5, RS-58
-test('DFC-2193: the fit span row (two date inputs) sits above the tolerance; fixing copies the shown span; one date commits; a reversed span is refused with RS-58', async () => {
+// Spec: FR-072, FO-10, FR-055, T-367, FX-1, FX-4, FX-5, RS-145
+test('DFC-2193: the fit span row (two date inputs) sits above the tolerance; fixing copies the shown span; one date commits; a reversed span is refused with RS-145', async () => {
   const order = await page.evaluate((panel) => Array.from(document.querySelectorAll(panel + ' > div[data-field-row]')).map((one) => one.getAttribute('data-field-row')), PANEL)
   const locked = await dateInputs('K-141')
   const shownSpan = (await page.locator(PANEL + ' [data-field-readout="FX-6"]').innerText()).trim()
@@ -449,7 +449,7 @@ test('DFC-2193: the fit span row (two date inputs) sits above the tolerance; fix
   await page.keyboard.press('Enter')
   await settle(page)
   const reversed = await fitDays()
-  const told = await page.locator('[data-role="Notification Area"] [data-notification-box~="RS-58"]').innerText().catch(() => '')
+  const told = await page.locator('[data-role="Notification Area"] [data-notification-box~="RS-145"]').innerText().catch(() => '')
   test.info().annotations.push({ type: 'measured', description: `order K-142 ${order.indexOf('K-142')} < K-141 ${order.indexOf('K-141')} < FX-6 ${order.indexOf('FX-6')} < K-140 ${order.indexOf('K-140')}; inputs before fixing ${JSON.stringify(locked)}; shown "${shownSpan}"; fixed -> ${JSON.stringify(fixed)}, inputs ${JSON.stringify(open)}; start 2026-05-04 + Enter -> ${JSON.stringify(moved)}; finish 2026-05-01 + Enter -> ${JSON.stringify(reversed)}, notification "${told.replace(/\n/g, ' / ')}"` })
   expect(order.indexOf('K-142')).toBeLessThan(order.indexOf('K-141'))
   expect(order.indexOf('K-141')).toBeLessThan(order.indexOf('FX-6'))
@@ -461,7 +461,7 @@ test('DFC-2193: the fit span row (two date inputs) sits above the tolerance; fix
   expect(open.every((one) => !one.disabled)).toBe(true)
   expect(moved).toEqual({ type: 'fixed', first: '2026-05-04', last: fixed.last })
   expect(reversed).toEqual(moved)
-  expect(told).toContain(reasonWords('RS-58').ja)
+  expect(told).toContain(reasonWords('RS-145').ja)
 })
 
 // Spec: FX-5, UN-13

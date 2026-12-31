@@ -4530,6 +4530,28 @@
   {
    "specTableRowId": "RS-58",
    "text": {
+    "ja": "終了が、開始より前になっています",
+    "en": "The finish is before the start."
+   },
+   "nextStep": {
+    "ja": "終了を開始より後にしてください",
+    "en": "Set the finish after the start."
+   }
+  },
+  {
+   "specTableRowId": "RS-144",
+   "text": {
+    "ja": "長さ0のタスクは設定できません。",
+    "en": "A task cannot have a length of 0."
+   },
+   "nextStep": {
+    "ja": "終了を開始より後にしてください",
+    "en": "Set the finish after the start."
+   }
+  },
+  {
+   "specTableRowId": "RS-145",
+   "text": {
     "ja": "終了の日が、開始の日より前になっています",
     "en": "The finish day is before the start day."
    },

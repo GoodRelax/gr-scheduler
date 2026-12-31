@@ -61,13 +61,15 @@ export {
   calendarDaysBetween,
   calendarSpanOf,
   compareDays,
+  coveredDayReaderOf,
   dateTextOf,
   dayFromSerial,
   dayOf,
   dayOfInstant,
+  earliestPlanStartDayOf,
   edgeInstantOf,
-  finishSideDayFrom,
   finishSideDayOf,
+  shownDayOf,
   instantOf,
   isSameDay,
   MINUTES_PER_CALENDAR_DAY,
@@ -80,7 +82,7 @@ export {
   textOfDayStart,
   textOfInstant,
 } from './calendar-day'
-export type { CalendarDay, CalendarSpan, DateTimeConversion, StoredText } from './calendar-day'
+export type { CalendarDay, CalendarSpan, DateTimeConversion, DefaultFinishHolder, StoredText } from './calendar-day'
 export {
   actualEndOf,
   actualInstantsOf,
@@ -90,7 +92,6 @@ export {
   DAILY_RECURRENCE_KIND,
   dateFromWorkingDays,
   DaySpanTooWide,
-  earliestPlanStartDayOf,
   isWorkingDayUnlikeMinutesPerDay,
   instantAfterWorkingMinutes,
   instantOnSide,
@@ -114,6 +115,7 @@ export {
   isPlanReversed,
   reversedActualMinutesOf,
   shownInstantReader,
+  defaultMinutesOf,
   sideOfTaskColumn,
   startSideOf,
   startColumnDayOf,
@@ -122,6 +124,7 @@ export {
   TENTHS_OF_A_MINUTE,
   textOfFinishSide,
   textOfStartSide,
+  textOfTypedFinishSide,
   viewWallReader,
   WORKING_DAY_LAG_FORMAT,
   weekDayEntryOf,
@@ -160,6 +163,7 @@ export {
   timeZoneRowOf,
   viewTimeZoneInEffectOf,
   viewWallOfDataWall,
+  wallTextInZone,
   zoneClockOf,
 } from './time-zone'
 export type { SystemTimeZone, StandardTimeZoneKey, TimeZoneRow, ZoneClock } from './time-zone'

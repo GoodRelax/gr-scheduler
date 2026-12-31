@@ -8,41 +8,29 @@
 
 | 区分 | 語の数 |
 | --- | ---: |
-| 画面に出る語 | 3 |
+| 画面に出る語 | 0 |
 | MCP の説明だけに出る語 | 0 |
-| 外との約束の群にあり、凍結した契約で突き合わなかった語 | 11 |
+| 外との約束の群にあり、凍結した契約で突き合わなかった語 | 2 |
 | 仕様とコードの中だけの語 | 457 |
-| 確かめ済み（拠り所あり） | 1322 |
-| 計 | 1793 |
+| 確かめ済み（拠り所あり） | 1335 |
+| 計 | 1794 |
 
-## 画面に出る語（3 語）
+## 画面に出る語（0 語）
 
 | # | キー | 英語の名 | 日本語の名 | 持ち主 | 群 | 意味（英語） |
 | ---: | --- | --- | --- | --- | --- | --- |
-| 1 | `mspdiImportLimitationsDialog` | MSPDI Import Limitations Dialog | MSPDI インポート制限事項ダイアログ |  | 画面の大きな区分 | The MSPDI Import Limitations Dialog: shows the fixed limitations of MSPDI import after GRS has read and checked an MSPDI file and before GRS asks how to import it. The MSPDI Import Limitations Dialog has the buttons OK and Cancel. |
-| 2 | `mspdiExportLimitationsDialog` | MSPDI Export Limitations Dialog | MSPDI エクスポート制限事項ダイアログ |  | 画面の大きな区分 | The MSPDI Export Limitations Dialog: shows the fixed limitations of MSPDI export before GRS writes an MSPDI file. The MSPDI Export Limitations Dialog has the buttons OK and Cancel. |
-| 3 | `taskAiUsageNoteField` | AI Usage Note | AI Usage Note | Task | プロパティパネルの欄 | The Properties Panel field that shows and edits the AI Usage Note of the selected task or milestone. |
 
 ## MCP の説明だけに出る語（0 語）
 
 | # | キー | 英語の名 | 日本語の名 | 持ち主 | 群 | 意味（英語） |
 | ---: | --- | --- | --- | --- | --- | --- |
 
-## 外との約束の群にあり、凍結した契約で突き合わなかった語（11 語）
+## 外との約束の群にあり、凍結した契約で突き合わなかった語（2 語）
 
 | # | キー | 英語の名 | 日本語の名 | 持ち主 | 群 | 意味（英語） |
 | ---: | --- | --- | --- | --- | --- | --- |
-| 1 | `aiUsageNote` | aiUsageNote | aiUsageNote |  | タスクと依存 | Free text in `Task.grs` for estimated and actual AI usage and charges. Omit the key when empty. |
-| 2 | `openAsQuestion` | openAsQuestion | openAsQuestion | pendingQuestion | 受け渡す値の型 | The question that the Open As Dialog puts to the person: how to open the document that the AI handed over, by replace, merge or overlay as the baseline. |
-| 3 | `reasonNoOpenedFile` | noOpenedFile | noOpenedFile | reason | 断りと理由 | The GRS page holds no file that GRS can read again. |
-| 4 | `reasonUnsavedEditsExist` | unsavedEditsExist | unsavedEditsExist | reason | 断りと理由 | The GRS page holds unsaved edits. Either the caller did not pass canDiscardUnsavedEdits true, or the document changed after GRS refused with unsavedEditsExist. |
-| 5 | `reasonOpenedFileUnreadable` | openedFileUnreadable | openedFileUnreadable | reason | 断りと理由 | GRS could not read the whole file that the person opened: the file is gone, moved, empty, half written, or broken in some places. In GoodRelax Scheduler Command Line Interface, the file is the schedule file that the caller names. |
-| 6 | `reasonSaveFolderNotAllowed` | saveFolderNotAllowed | saveFolderNotAllowed | reason | 断りと理由 | The person did not allow GoodRelax Scheduler Relay to save files in the folder of the full path, or the AI app cannot ask the person. |
-| 7 | `canDiscardUnsavedEdits` | canDiscardUnsavedEdits | canDiscardUnsavedEdits |  | 断りと理由 | Whether reopenFile may discard the unsaved edits on the GRS page; ask the person first. |
-| 8 | `appliesMspdiBaseline` | appliesMspdiBaseline | appliesMspdiBaseline |  | 断りと理由 | Whether reopenFile also applies the Baseline from the MSPDI file; ask the person first. |
-| 9 | `removesMissingReferences` | removesMissingReferences | removesMissingReferences |  | 断りと理由 | Whether reopenFile removes references to tasks that are missing from the file or that GRS cannot import; ask the person first. |
-| 10 | `causeMspdiBaselineChoiceNeeded` | mspdiBaselineChoiceNeeded | mspdiBaselineChoiceNeeded | cause | 断りと理由 | The MSPDI file has a Baseline, so GRS needs the answer whether GRS also applies the Baseline from the MSPDI file. |
-| 11 | `causeMissingReferenceChoiceNeeded` | missingReferenceChoiceNeeded | missingReferenceChoiceNeeded | cause | 断りと理由 | Tasks in the file refer to tasks that are missing from the file or that GRS cannot import, so GRS needs the answer whether GRS removes the references. |
+| 1 | `reasonSaveFolderNotAllowed` | saveFolderNotAllowed | saveFolderNotAllowed | reason | 断りと理由 | The person did not allow GoodRelax Scheduler Relay to save files in the folder of the full path, or the AI app cannot ask the person. |
+| 2 | `reasonZeroLengthTask` | zeroLengthTask | zeroLengthTask | reason | 断りと理由 | The command would make a task of zero length that is not a milestone: finish is the same instant as start. |
 
 ## 仕様とコードの中だけの語（457 語）
 
@@ -347,7 +335,7 @@
 | 297 | `textOfDay` | textOfDay | textOfDay |  | entity の層 | Writes a calendar day as text (YYYY-MM-DD). |
 | 298 | `textOfDayEnd` | textOfDayEnd | textOfDayEnd |  | entity の層 | Writes the end of a day as a date-time text. |
 | 299 | `textOfDayStart` | textOfDayStart | textOfDayStart |  | entity の層 | Writes the start of a day as a date-time text. |
-| 300 | `textOfFinishSide` | textOfFinishSide | textOfFinishSide |  | entity の層 | Writes a day as a finish date-time, with the project's default finish time. |
+| 300 | `textOfFinishSide` | textOfFinishSide | textOfFinishSide |  | entity の層 | Writes the end of a day as a finish date-time: the day at the default finish time, or 00:00:00 on the next day when the default finish time is 00:00:00. |
 | 301 | `textOfInstant` | textOfInstant | textOfInstant |  | entity の層 | Writes an instant as a date-time text. |
 | 302 | `textOfStartSide` | textOfStartSide | textOfStartSide |  | entity の層 | Writes a day as a start date-time, with the project's default start time; a milestone takes the finish time. |
 | 303 | `viewTimeZoneInEffectOf` | viewTimeZoneInEffectOf | viewTimeZoneInEffectOf |  | entity の層 | The time zone the screen is shown in, from the Schedule Data time zone and the view time zone. |

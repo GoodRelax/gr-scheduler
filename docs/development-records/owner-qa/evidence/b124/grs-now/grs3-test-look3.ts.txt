@@ -1,0 +1,31 @@
+import { test, expect } from '@playwright/test'
+import { readFileSync, writeFileSync } from 'node:fs'
+import { VIEWPORT, launch, openByDrop, enableAgentApi, settle, press, dayAxis, dayNumber } from '../use-case/uc-harness'
+test.use({ viewport: VIEWPORT, locale: 'ja-JP', colorScheme: 'light', deviceScaleFactor: 1 })
+const OUT = '/tmp/b124/grs3/'
+const apply = (page: any, set: any) => page.evaluate((set: any) => { const api = (window as any).grSchedulerAgentApi; return api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ type: 'editDocumentSettings', set }] }) }, set)
+const figures = (page: any) => page.evaluate(() => [...document.querySelectorAll('[data-figure]')].map((e) => { const r = e.getBoundingClientRect(); return { f: e.getAttribute('data-figure'), x: +r.x.toFixed(1), y: +r.y.toFixed(1), w: +r.width.toFixed(1), h: +r.height.toFixed(1) } }).filter((o) => !/tick|band|grid/.test(o.f ?? '')))
+const rows = (page: any) => page.evaluate(() => (window as any).grSchedulerAgentApi.readSearchRows('', false, 0, 50))
+async function shoot(page: any, tag: string, set: any) {
+  const r = await apply(page, set); expect(r.isAccepted, JSON.stringify(r).slice(0, 400)).toBe(true)
+  await settle(page)
+  await press(page, 'IC-10'); await settle(page)
+  const axis = await dayAxis(page)
+  const ticks: any = {}; for (const d of ['2027-01-07', '2027-01-08', '2027-01-09']) ticks[d] = +axis.xOf(dayNumber(d)).toFixed(1)
+  writeFileSync(OUT + tag + '.json', JSON.stringify({ ticks, figures: await figures(page), rows: await rows(page) }, null, 1))
+  await page.screenshot({ path: OUT + tag + '.png' })
+}
+test('look3', async ({ page }) => {
+  test.setTimeout(180_000)
+  await launch(page)
+  await openByDrop(page, 'look3.xml', readFileSync('/tmp/b124/look3/look3.xml', 'utf8'))
+  await settle(page)
+  await enableAgentApi(page)
+  writeFileSync(OUT + 'look3-doc.json', JSON.stringify(await page.evaluate(() => (window as any).grSchedulerAgentApi.readDocument()), null, 1))
+  const ex = await page.evaluate(() => (window as any).grSchedulerAgentApi.exportMspdi())
+  writeFileSync(OUT + 'look3-grs-export.json', JSON.stringify(ex))
+  await press(page, 'IC-117'); await settle(page)
+  await shoot(page, 'grs3-day-date', { isTimeOfDayVisible: false, fitDayRange: { type: 'fixed', firstDay: '2027-01-05', lastDay: '2027-01-10' } })
+  await shoot(page, 'grs3-day-time', { isTimeOfDayVisible: true, fitDayRange: { type: 'fixed', firstDay: '2027-01-05', lastDay: '2027-01-10' } })
+  await shoot(page, 'grs3-week-date', { isTimeOfDayVisible: false, fitDayRange: { type: 'fixed', firstDay: '2026-12-21', lastDay: '2027-01-31' } })
+})

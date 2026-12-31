@@ -51,7 +51,7 @@ describe('CR-646 the manuscript as these cases read it', () => {
     ])
     // Spec: EX-7, IMPS-908
     expect(REQUIREMENTS).toContain('日から日時を作るとき、`GRS` は、表 T-350 に従って時刻を決めること。')
-    expect(REQUIREMENTS).toContain('終了の側の時刻が深夜 0 時のとき、`GRS` は、終了日（`IMPS-766`）の翌日の `00:00:00` を書くこと。')
+    expect(REQUIREMENTS).toContain('終了の側の時刻が深夜 0 時のとき、`GRS` は、終了日（`IMPS-766` の覆う最後の日）の「日の終わり」（`IMPS-909`）、つまり翌日の `00:00:00` を書くこと。')
     expect(REQUIREMENTS).toContain('`GRS` は、日時を書くときの時刻を 表 T-350 に従って決めること —— `GRS JSON` へ書くときも MSPDI へエクスポートするときも同じである（`FR-024`）。')
   })
 

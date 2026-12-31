@@ -3,8 +3,9 @@
 // @component InputCommandTranslator, layer Adapter (table T-062)
 // @purity    pure
 
-import { dayOf, finishSideDayOf, projectOf, textOfFinishSide, type ScheduleData } from '../../entity/document-model/schedule/schedule'
+import { MINUTES_PER_CALENDAR_DAY, scheduleDataZoneKeyOf, wallTextInZone, textOfTypedFinishSide, instantOnSide, workingCalendarOf, dayOf, projectOf, type ScheduleData } from '../../entity/document-model/schedule/schedule'
 import {
+  xOfInstant,
   documentLayoutOf,
   fitZoom,
   fixedFitSpanOf,
@@ -14,10 +15,10 @@ import {
   mayReachStackSafetyCap,
   taskGroupIdsAtZoomY,
   taskGroupAtHeightIn,
-  xFromDay,
   type DocumentLayout,
   type TaskGroupPlacement,
 } from '../../entity/layout-engine/schedule-layout/schedule-layout'
+import { statusLineInstantOf } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
 import type { ScreenRegions } from '../../entity/layout-engine/screen-regions/screen-regions'
 import { drawnSettingsOf, regionAtPointer } from '../../entity/layout-engine/screen-regions/screen-regions'
 import {
@@ -32,6 +33,7 @@ import { actualToPlannedDurationPercentCounterOf, showModeWritesFor, type Docume
 import type { ShowModeEvent } from '../../use-case/edit-document/edit-document'
 import { isPlaceNamed } from '../../use-case/show-range/show-range'
 import {
+  snapMinutesOfView,
   CONSUMED_ELSEWHERE,
   NOT_STORED_HOUR_WIDTH_CEILING,
   NOT_STORED_ROW_BAND_CEILING_SEARCH,
@@ -828,13 +830,14 @@ function fittedAsDrawn(context: InputContext) {
 }
 
 // Spec: FR-046, IC-44, IMPS-515, IMPS-516, IMPS-525, SK-20, WT-4
-// Why: the status date is a finish-side column (WT-4): today is written at the default finish time, never today's 00:00:00.
+// Why: at a unit of a day today is written as if the author typed it (WT-4); at a finer unit the minute of the press is, on the clock of the schedule data's time zone.
 /** @purity pure */
 export function statusLineWrites(context: InputContext): readonly DocumentCommand[] {
   const project = projectOf(scheduleDataOf(context))
   if (project.statusDate !== undefined) return [{ type: 'editProject', clear: ['/statusDate'] }]
   const today = dayOf(context.today)
-  const statusDate = today === null ? context.today : textOfFinishSide(today, project)
+  const isDayUnit = snapMinutesOfView(context) === MINUTES_PER_CALENDAR_DAY
+  const statusDate = !isDayUnit ? wallTextInZone(context.instantNow, scheduleDataZoneKeyOf(scheduleDataOf(context))) : today === null ? context.today : textOfTypedFinishSide(today, project)
   return [{ type: 'editProject', set: { statusDate } }, ...statusLineCentered(context, statusDate)]
 }
 
@@ -853,10 +856,12 @@ export function isPlaceSeatedIn(context: InputContext): boolean {
 // Spec: FR-046, OP-10, IMPS-527, IMPS-528, IMPS-766
 /** @purity pure */
 export function statusLineCentered(context: InputContext, date: string): readonly DocumentCommand[] {
-  const day = finishSideDayOf(date)
-  if (day === null) return []
+  const schedule = scheduleDataOf(context)
+  const instant = instantOnSide(workingCalendarOf(schedule), date, 'finish')
+  if (instant === null) return []
+  const lineX = xOfInstant(context.layout, statusLineInstantOf(instant, settingOr(settingsOf(context.document), 'isTimeOfDayVisible')))
   const area = context.regions.taskGroupLanes
-  const onDay = dayAnchorAt(context, xFromDay(context.layout, day) - area.width / 2)
+  const onDay = dayAnchorAt(context, lineX - area.width / 2)
   const rows = isPlaceSeatedIn(context) ? heldScrollAnchorOf(settingsOf(context.document)) : scrolledAnchor(context, 0, 0)
   const to: ScrollAnchor = {
     scrollDate: onDay.scrollDate,

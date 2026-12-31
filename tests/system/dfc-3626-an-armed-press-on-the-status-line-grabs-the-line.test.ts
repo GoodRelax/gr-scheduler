@@ -50,11 +50,11 @@ async function expectGrabbedOrCreated(page: Page, from: number, isOnTheLine: boo
 }
 
 // Why: after IC-106 the line stays on the sample's statusDate and the view opens on today, so the clock moves the line;
-// on 11-25 it stood 3.75 px from UC-004's press at x 900, one day before and three after 7.5 px.
+// on 11-27 it stands about 0.5 px from UC-004's press at x 900, two days before 8 px and two after 7 px (IMPS-522).
 const CLOCKS: ReadonlyArray<{ readonly now: string; readonly isOnTheLine: boolean }> = [
-  { now: '2026-11-24T09:00:00', isOnTheLine: false },
-  { now: '2026-11-25T09:00:00', isOnTheLine: true },
-  { now: '2026-11-28T09:00:00', isOnTheLine: false },
+  { now: '2026-11-25T09:00:00', isOnTheLine: false },
+  { now: '2026-11-27T09:00:00', isOnTheLine: true },
+  { now: '2026-11-29T09:00:00', isOnTheLine: false },
 ]
 
 for (const clock of CLOCKS) {

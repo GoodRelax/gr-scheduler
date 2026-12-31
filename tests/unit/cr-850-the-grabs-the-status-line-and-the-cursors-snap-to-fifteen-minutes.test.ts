@@ -171,11 +171,13 @@ describe('FR-046: the status line position', () => {
     expect(statusLineOf(built.loop).x).toBeCloseTo(columnLeft + pxOfMinutes(built.loop, hour * 60 + minute), 1)
   })
 
-  it('time hidden: the line stands at the left edge of the status day column whatever the time', () => {
+  // Spec: IMPS-522
+  // Why: CR-958 (MS Project): only 00:00 stands on the left line of the day; every later time stands on the right line.
+  it('time hidden: the line stands on the right line of the status day column whatever the time after 00:00', () => {
     for (const statusDate of ['2026-10-14T17:00:00', '2026-10-14T10:37:00']) {
       const built = stage({ ...TIME_HIDDEN, statusDate })
       const columnLeft = xFromDay(frameOf(built.loop).layout, { year: 2026, month: 10, day: 14 })
-      expect(statusLineOf(built.loop).x, statusDate).toBeCloseTo(columnLeft, 1)
+      expect(statusLineOf(built.loop).x, statusDate).toBeCloseTo(columnLeft + pxPerDay(built.loop), 1)
     }
   })
 })
@@ -298,11 +300,11 @@ describe('FR-014: a lane with no vertex passes where the status line stands', ()
 })
 
 describe('FR-046 / FR-103: a status line pull on the day unit writes the column the release falls in', () => {
-  // Spec: IMPS-1603
-  it('time hidden: pulled 1.5 days right of the 10/14 column edge writes 10/15 at the default finish time', () => {
+  // Spec: IMPS-520, IMPS-522
+  it('time hidden: pulled 1.5 days right of the right line of 10/14 writes 10/16 at the default finish time', () => {
     const built = stage(TIME_HIDDEN)
     dragBy(built, statusLineGrab(built), 1.5 * pxPerDay(built.loop))
-    expect(statusDateOf(built)).toBe(`2026-10-15T${DEFAULT_FINISH_TIME}`)
+    expect(statusDateOf(built)).toBe(`2026-10-16T${DEFAULT_FINISH_TIME}`)
   })
 })
 
