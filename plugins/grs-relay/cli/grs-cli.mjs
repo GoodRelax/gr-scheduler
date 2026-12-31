@@ -7629,7 +7629,7 @@ var NoWorkingDayReached = class extends Error {
 	calendarUid;
 	/** @purity pure */
 	constructor(calendarUid) {
-		super(`table T-214: calendar ${calendarUid} works no day inside the accepted range`);
+		super(`calendar ${calendarUid} works no day inside the accepted range`);
 		this.calendarUid = calendarUid;
 		this.name = "NoWorkingDayReached";
 	}
@@ -7639,7 +7639,7 @@ var DaySpanTooWide = class extends Error {
 	to;
 	/** @purity pure */
 	constructor(from, to) {
-		super(`table T-214: ${textOfDay(from)} to ${textOfDay(to)} is wider than the ${ACCEPTED_DAY_SPAN} days the accepted range holds`);
+		super(`${textOfDay(from)} to ${textOfDay(to)} is wider than the ${ACCEPTED_DAY_SPAN} days the accepted range holds`);
 		this.from = from;
 		this.to = to;
 		this.name = "DaySpanTooWide";
@@ -24335,7 +24335,7 @@ function snapTargetRefusals(target, { command, data }) {
 	const lists = listsOf(data);
 	const isTask = target["type"] === "task";
 	const isFound = isTask ? lists.tasks.some((one) => one.uid === target["taskUid"]) : lists.highlightBoxes.some((one) => one.id === target["highlightBoxId"]);
-	const named = isTask ? `task with uid ${String(target["taskUid"])} (RL-33)` : `highlight box with id ${String(target["highlightBoxId"])} (RL-34)`;
+	const named = isTask ? `task with uid ${String(target["taskUid"])}` : `highlight box with id ${String(target["highlightBoxId"])}`;
 	return [
 		...isFound ? [] : [reject(command, "IV-2", `the document holds no ${named}`)],
 		...!isTask || isOneOf$1(SNAP_PARTS$1, target["snapPart"]) ? [] : [reject(command, "AT-165", `not a part of a task: ${String(target["snapPart"])}`)],
@@ -25010,9 +25010,9 @@ function tableWindowFaultOf(name, window) {
 	if (foreign !== void 0) return `${name} holds no ${foreign}`;
 	const isFlags = isAbsentOr(row["isScheduleFilteredByChecks"], isFlag) && isAbsentOr(row["isUnassignedChecked"], isFlag);
 	const isUids = isAbsentOr(row["checkedTaskUids"], isUidList) && isAbsentOr(row["checkedResourceUids"], isUidList);
-	if (!isFlags || !isUids) return "a check or a checked uid list is not of the shape table T-372 gives";
-	if (!isAbsentOr(row["columnFilters"], (one) => isListOf(one, isColumnFilter))) return "a column filter is not of the shape table T-372 gives";
-	return isAbsentOr(row["columnSort"], isColumnSort) ? null : "the column sort is not of the shape table T-372 gives";
+	if (!isFlags || !isUids) return "a check or a checked uid list is not of the shape grs-commands.schema.json gives";
+	if (!isAbsentOr(row["columnFilters"], (one) => isListOf(one, isColumnFilter))) return "a column filter is not of the shape grs-commands.schema.json gives";
+	return isAbsentOr(row["columnSort"], isColumnSort) ? null : "the column sort is not of the shape grs-commands.schema.json gives";
 }
 /** @purity pure */
 const tableWindowEdited = (document, command) => {
@@ -25078,6 +25078,7 @@ const TASK_PLACEMENT_DIRECTIONS = {
 	topToBottom: true
 };
 const MOST_ADDITIONAL_TIME_ZONES = 4;
+const UTC_OFFSET_IN_KEY = /[+-]\d{2}:\d{2}/;
 /** @purity pure */
 function isStandardOffset(value) {
 	return typeof value === "string" && isNonDaylightTimeZoneKey(standardTimeZoneKeyOf(value));
@@ -25138,13 +25139,19 @@ const panelWidthRule = (value, { settings, limits, taskGroupCount }) => {
 	}, taskGroupCount);
 	return limits.taskGroupLanesWidthWithoutTaskGroupPanel - drawnWidth > 0 ? null : reject("CM-111", "FR-052", "the width would leave the Task Group Lanes at or below zero");
 };
+/** @purity pure */
+const additionalTimeZonesRule = (value) => {
+	if (Array.isArray(value) && value.length > MOST_ADDITIONAL_TIME_ZONES) return reject("CM-111", "FR-156", `additionalTimeZones takes at most ${MOST_ADDITIONAL_TIME_ZONES} time zones`);
+	if (isListOf(value, isAdditionalTimeZone)) return null;
+	return reject("CM-111", "FR-156", `additionalTimeZones holds a time zone that GRS does not offer. The time zones that GRS offers: ${TIME_ZONE_ROWS.map((row) => `${UTC_OFFSET_IN_KEY.exec(row.key)?.[0]} ${row.isDaylight ? "daylight" : "standard"}`).join(", ")}`);
+};
 const SETTINGS_RULES = {
 	"/displayScaleRatio": ruleOf("S-234", (value) => DISPLAY_SCALE_STEPS.includes(value), "not a display scale ratio"),
 	"/fontSizePreset": ruleOf("S-70", isOneOf(FONT_SIZE_PRESETS), "not a font size preset"),
 	"/themeHue": ruleOf("S-73", isThemeHue, "not a theme hue name"),
 	"/taskPlacementDirection": ruleOf("S-58", isOneOf(TASK_PLACEMENT_DIRECTIONS), "not a task placement direction"),
 	"/viewTimeZone": ruleOf("FR-156", isViewTimeZone, "not a view time zone of a standard-time offset"),
-	"/additionalTimeZones": ruleOf("FR-156", (value) => isListOf(value, isAdditionalTimeZone) && value.length <= MOST_ADDITIONAL_TIME_ZONES, `not 0 to ${MOST_ADDITIONAL_TIME_ZONES} time zones of table T-376`),
+	"/additionalTimeZones": additionalTimeZonesRule,
 	"/dayWidthPx": ruleOf("FR-016", Number.isFinite, "zoom must be a finite number"),
 	"/taskGroupPanelWidthPx": panelWidthRule,
 	"/fitDayRange": fitDayRangeRule,
@@ -26186,7 +26193,7 @@ function progressDateRefusals(placement, task) {
 		if (!checked.ok) faults.push(reject("CM-13", "IV-14", `${label} ${checked.what}`));
 	}
 	const needed = DATES_OF_STATUS[placement.progressStatus];
-	for (const label of PROGRESS_DATES.filter((one) => !needed.includes(one) && placement[one] !== void 0)) faults.push(reject("CM-13", "IV-14", `${label} is given, but ${placement.progressStatus} holds no ${label} (table T-019)`));
+	for (const label of PROGRESS_DATES.filter((one) => !needed.includes(one) && placement[one] !== void 0)) faults.push(reject("CM-13", "IV-14", `${label} is given, but ${placement.progressStatus} holds no ${label}`));
 	return faults;
 }
 const PROGRESS_DATES = [...new Set(Object.values(DATES_OF_STATUS).flat())];
@@ -26864,7 +26871,7 @@ function shapeChoiceRefusals(style) {
 	const taskShapes = COLUMN_SHAPES.TaskStyle.taskShape?.choices ?? [];
 	if (style.taskShape !== void 0 && !taskShapes.includes(style.taskShape)) faults.push(reject("CM-106", "AT-100", `the task shape is not one of ${taskShapes.join(", ")}`));
 	const milestoneShapes = COLUMN_SHAPES.TaskStyle.milestoneShape?.choices ?? [];
-	if (style.milestoneShape !== void 0 && !milestoneShapes.includes(style.milestoneShape)) faults.push(reject("CM-106", "AT-101", "the milestone figure is not one of those table T-012 SH-5 names"));
+	if (style.milestoneShape !== void 0 && !milestoneShapes.includes(style.milestoneShape)) faults.push(reject("CM-106", "AT-101", `the milestone shape is not one of ${milestoneShapes.join(", ")}`));
 	return faults;
 }
 const EDIT_TASK_STYLE_GROUPS = setGroupsOf()();
@@ -43530,11 +43537,13 @@ function documentFromJson(text, greatestKnownSchemaVersion) {
 	const faults = [];
 	collectSchemaFaults(withHighlightDaysAsJudged(own), faults);
 	const isNewer = formatVersion === "newerThanKnown";
-	const { refusing, shaped } = sortedFaults(own, faults, isNewer);
-	const unmatchedStates = [...suspendedFalseFaultsOf(own), ...progressStateFaultsOf(shaped)];
-	if (unmatchedStates.length > 0) return refusal$1(unmatchedStates, PROGRESS_STATE_REFUSAL_REASON);
+	const { refusing: found, shaped } = sortedFaults(own, faults, isNewer);
+	const suspendedFalse = suspendedFalseFaultsOf(own);
+	const unmatchedStates = [...suspendedFalse, ...progressStateFaultsOf(shaped)];
+	const refusing = withoutProgressStateFaults(found, unmatchedStates, suspendedFalse);
+	if (isNewer && (refusing.length > 0 || unmatchedStates.length > 0)) return refusal$1(refusing, NEWER_SCHEMA_REFUSAL_REASON);
+	if (unmatchedStates.length > 0) return progressStateRefusal(unmatchedStates, refusing, shaped, formatVersion);
 	if (refusing.length > 0) {
-		if (isNewer) return refusal$1(refusing, NEWER_SCHEMA_REFUSAL_REASON);
 		const broken = formatVersion === "known" ? brokenSpotsOf(shaped, refusing) : null;
 		if (broken === null) return refusal$1(refusing);
 		const reading = settledReading(withCountedHighestIssuedUid(broken.shaped), formatVersion);
@@ -43555,6 +43564,29 @@ function documentFromJson(text, greatestKnownSchemaVersion) {
 	}
 	return settledReading(withCountedHighestIssuedUid(shaped), formatVersion);
 }
+/** @purity pure */
+function withoutProgressStateFaults(faults, unmatchedStates, suspendedFalse) {
+	const places = new Set(unmatchedStates.flatMap((one) => PROGRESS_COLUMNS.map((column) => `${one.at}/${column}`)));
+	const falsePlaces = new Set(suspendedFalse.map((one) => `${one.at}/isSuspended`));
+	return faults.filter((one) => !falsePlaces.has(one.at) && !(places.has(one.at) && (isUnknownKeyFault(one) || isMissingKeyFault(one))));
+}
+/** @purity pure */
+function progressStateRefusal(unmatchedStates, schemaFaults, shaped, formatVersion) {
+	const tasks = rawTasksOf(shaped);
+	const taskUids = [...new Set(unmatchedStates.map((one) => one.at))].map((at) => readableUidOf(tasks[Number(at.slice(20))])).filter((uid) => uid !== null);
+	const reading = schemaFaults.length > 0 ? null : settledReading(withCountedHighestIssuedUid(shaped), formatVersion);
+	const document = reading?.ok === true ? reading.document : null;
+	return {
+		ok: false,
+		reason: PROGRESS_STATE_REFUSAL_REASON,
+		faults: unmatchedStates,
+		progressStates: {
+			schemaFaults,
+			taskUids,
+			document
+		}
+	};
+}
 const PROGRESS_COLUMNS = [...new Set(PROGRESS_COLUMN_SETS.flat())];
 const PROGRESS_STATE_ROWS = PROGRESS_COLUMN_SETS.map((held) => [...held].sort().join(" "));
 /** @purity pure */
@@ -43567,7 +43599,7 @@ function progressStateFaultsOf(shaped) {
 			if (!isObject$1(task)) return;
 			const held = PROGRESS_COLUMNS.filter((key) => task[key] !== void 0).sort().join(" ");
 			if (PROGRESS_STATE_ROWS.includes(held)) return;
-			faults.push(jsonFault(`${TASK_ROW_PREFIX}${index}`, `holds ${held} together, which matches no row of table T-019`));
+			faults.push(jsonFault(`${TASK_ROW_PREFIX}${index}`, `holds ${held} together, which matches no progress status`));
 		}
 	);
 	return faults;
@@ -43576,7 +43608,7 @@ function progressStateFaultsOf(shaped) {
 function suspendedFalseFaultsOf(own) {
 	return rawTasksOf(own).flatMap(
 		/** @purity pure */
-		(task, index) => isObject$1(task) && task["isSuspended"] === false ? [jsonFault(`${TASK_ROW_PREFIX}${index}`, "holds isSuspended false, which matches no row of table T-019")] : []
+		(task, index) => isObject$1(task) && task["isSuspended"] === false ? [jsonFault(`${TASK_ROW_PREFIX}${index}`, "holds isSuspended false, which matches no progress status")] : []
 	);
 }
 /** @purity pure */
@@ -44129,21 +44161,21 @@ function agentRefusal(member, reason, snapshot, message, commandRefusals) {
 /** @purity pure */
 function withVersionValues(refusal, faults, wiring) {
 	const oldest = oldestReadableGrsJsonVersionOf(wiring.schemaVersion);
-	const documentFaults = faults.map((one) => ({
-		jsonPointer: one.at,
-		reason: refusal.reason,
-		message: one.what
-	}));
 	if (refusal.reason === "grsJsonVersionTooOld") return {
 		...refusal,
 		...oldest === null ? {} : { oldestReadableGrsJsonVersion: oldest },
 		...wiring.converterUrl === void 0 ? {} : { converterUrl: wiring.converterUrl }
 	};
-	return refusal.reason === "grsJsonVersionTooNew" ? {
+	const documentFaults = faults.map((one) => ({
+		jsonPointer: one.at,
+		reason: refusal.reason,
+		message: one.what
+	}));
+	return {
 		...refusal,
-		newestKnownGrsJsonVersion: wiring.schemaVersion,
+		...refusal.reason === "grsJsonVersionTooNew" ? { newestKnownGrsJsonVersion: wiring.schemaVersion } : {},
 		...documentFaults.length === 0 ? {} : { documentFaults }
-	} : refusal;
+	};
 }
 /** @purity pure */
 function notImplemented(member, snapshot, missing) {
@@ -44197,7 +44229,7 @@ function handedDocument(handed, greatestKnownSchemaVersion) {
 			isNewerFormat
 		};
 	}
-	const faults = read.faults.map((one) => `${one.at} ${one.what}`).join("; ") || `grsJsonVersion has a greater major than ${greatestKnownSchemaVersion}, the newest version this GRS knows`;
+	const faults = read.faults.map((one) => `${one.at} ${one.what}`).join("; ") || `grsJsonVersion is newer than ${greatestKnownSchemaVersion}, the newest version this GRS knows`;
 	const what = `the codec refused it (${REASON_OF_CODEC_REFUSAL[read.reason]}): ${faults}`;
 	return {
 		ok: false,
@@ -44768,18 +44800,15 @@ function perTask(uids) {
 }
 const TASK_POINTER = /^\/scheduleData\/tasks\/(\d+)(?:\/|$)/;
 /** @purity pure */
-function invalidPlacesOf(document) {
+function invalidPlacesOf(document, unmatchedTaskUids) {
 	const verdict = validateImportedDocument({
 		document,
 		fileFormat: "grsJson",
 		byteLength: 0,
 		emptyRowTaskUids: []
 	});
-	if (verdict.ok) return {
-		problemCount: 0,
-		problemTaskUids: NO_ROWS
-	};
-	const uids = verdict.refusals.flatMap(
+	const refusals = verdict.ok ? [] : verdict.refusals;
+	const uids = refusals.flatMap(
 		/** @purity pure */
 		({ at }) => {
 			const index = TASK_POINTER.exec(at)?.[1];
@@ -44788,8 +44817,8 @@ function invalidPlacesOf(document) {
 		}
 	);
 	return {
-		problemCount: verdict.refusals.length,
-		problemTaskUids: [...new Set(uids)].sort((a, b) => a - b)
+		problemCount: refusals.length + unmatchedTaskUids.length,
+		problemTaskUids: [.../* @__PURE__ */ new Set([...uids, ...unmatchedTaskUids])].sort((a, b) => a - b)
 	};
 }
 /** @purity pure */
@@ -44799,11 +44828,11 @@ function nowInDocumentZone(document, readAt) {
 }
 const CHECKS = {
 	schemaViolation: () => perTask(NO_ROWS),
-	documentInvalid: invalidPlacesOf,
+	documentInvalid: (document, _readAt, unmatchedTaskUids) => invalidPlacesOf(document, unmatchedTaskUids),
 	actualFinishBeforeActualStart: ({ scheduleData }) => perTask(tasksFinishedBeforeStarted(scheduleData)),
 	actualFinishWithoutActualStart: ({ scheduleData }) => perTask(tasksFinishedWithoutStart(scheduleData)),
 	actualDateAfterNow: (document, readAt) => perTask(tasksWithActualAfter(document.scheduleData, nowInDocumentZone(document, readAt), isTimeOfDayVisibleOf(document.documentSettings ?? {}))),
-	plannedStartBeforePredecessorFinish: (document) => invalidPlacesOf(document).problemCount > 0 ? null : perTask(tasksPlannedBeforePredecessorFinish(document.scheduleData)),
+	plannedStartBeforePredecessorFinish: (document, _readAt, unmatchedTaskUids) => invalidPlacesOf(document, unmatchedTaskUids).problemCount > 0 ? null : perTask(tasksPlannedBeforePredecessorFinish(document.scheduleData)),
 	/** @purity pure */
 	plannedFinishPassedWithoutActualFinish: ({ scheduleData }) => {
 		const uids = tasksPastPlannedFinish(scheduleData);
@@ -44821,11 +44850,11 @@ function chosenKindsOf(checkKinds) {
 	return checkKinds === void 0 || checkKinds.length === 0 ? CHECK_KINDS : CHECK_KINDS.filter((kind) => checkKinds.includes(kind));
 }
 /** @purity pure */
-function documentChecksOf(document, checkKinds, readAt) {
+function documentChecksOf(document, checkKinds, readAt, unmatchedTaskUids = NO_ROWS) {
 	return chosenKindsOf(checkKinds).map(
 		/** @purity pure */
 		(checkKind) => {
-			const result = CHECKS[checkKind](document, readAt);
+			const result = CHECKS[checkKind](document, readAt, unmatchedTaskUids);
 			return {
 				checkKind,
 				hasRun: result !== null,
@@ -45720,7 +45749,7 @@ function reopenOutcomeOf(wiring, applied, after) {
 		stamp: frozenCopy(stampOf(after.documentAsWritten)),
 		openedFileName: applied.openedFileName
 	};
-	const told = withVersionValues(agentRefusal("reopenFile", applied.reason, after, applied.what, []), [], wiring);
+	const told = withVersionValues(agentRefusal("reopenFile", applied.reason, after, applied.what, []), applied.readingFaults ?? [], wiring);
 	const refusal = applied.cause === void 0 ? told : {
 		...told,
 		cause: applied.cause
@@ -47489,6 +47518,10 @@ function asOpenedForTheCheck(incoming) {
 // src/framework/mcp-relay-server/mcp-relay-server.ts
 const DEVICE_NAME = /^(con|prn|aux|nul|com[0-9¹²³]|lpt[0-9¹²³]|conin\$|conout\$)$/i;
 const FORBIDDEN_CHARACTERS = /[<>:"|?*\u0000-\u001f]/;
+const HIDDEN_CHARACTERS = /[\u007f-\u009f\u061c\u200e\u200f\u2028-\u202e\u2066-\u2069]/;
+const FULL_PATH_START = /^(?:[a-z]:[\\/]|[\\/]{2}|\/)/i;
+const NETWORK_START_LENGTH = 2;
+const FEWEST_NETWORK_PARTS = 3;
 const PATH_SEPARATORS = /[\\/]/;
 const LONGEST_NAME_PART = 255;
 /** @purity pure */
@@ -47500,13 +47533,24 @@ function namePartProblemOf(part) {
 	return null;
 }
 /** @purity pure */
-function saveNameProblemOf(fileName, extension) {
+function fullPathProblemOf(start, partCount, platform) {
+	if (platform !== "win32") return start === "" || start.startsWith("/") ? null : "fileName is a full path of another operating system";
+	return start.length === NETWORK_START_LENGTH && partCount < FEWEST_NETWORK_PARTS ? "fileName must name a computer, a shared folder and a file in a network path" : null;
+}
+/** @purity pure */
+function saveNameProblemOf(fileName, extension, rules = {}) {
 	if (typeof fileName !== "string" || fileName === "") return "fileName must be a non-empty string";
-	if (FORBIDDEN_CHARACTERS.test(fileName) || PATH_SEPARATORS.test(fileName[0])) return "fileName must be relative to the save folder: no drive, no leading slash, no \":\" and none of < > \" | ? *";
-	for (const part of fileName.split(PATH_SEPARATORS)) {
+	const { takesFullPath = false, platform = process.platform } = rules;
+	const start = takesFullPath ? FULL_PATH_START.exec(fileName)?.[0] ?? "" : "";
+	const name = fileName.slice(start.length);
+	if (FORBIDDEN_CHARACTERS.test(name) || takesFullPath && HIDDEN_CHARACTERS.test(name) || start === "" && PATH_SEPARATORS.test(fileName[0])) return `fileName must be ${takesFullPath ? "a name relative to the save folder, or a full path: no control character, no \":\" except after the drive letter" : "relative to the save folder: no drive, no leading slash, no \":\""} and none of < > " | ? *`;
+	const parts = name.split(PATH_SEPARATORS);
+	for (const part of parts) {
 		const problem = namePartProblemOf(part);
 		if (problem !== null) return `fileName ${problem}`;
 	}
+	const pathProblem = fullPathProblemOf(start, parts.length, platform);
+	if (pathProblem !== null) return pathProblem;
 	return fileName.toLowerCase().endsWith(extension) ? null : `fileName must end in ${extension}`;
 }
 // tools/grs-json-converter/grs-json-versions.json
@@ -49962,7 +50006,7 @@ function convertSettings(settings, schedule, scheduleData, groups, notes) {
 	out.tableWindows = tableWindowsOf(settings.tableViews, scheduleData, notes);
 	if (typeof settings.rulerFontSizePx === "number" && settings.rulerFontSizePx !== 21) notes.add(`The time ruler font size ${settings.rulerFontSizePx} px was dropped; GRS JSON 2.0.0 derives the font size from the font size preset`);
 	if (typeof settings.rulerHeightPx === "number" && settings.rulerHeightPx !== 69) notes.add(`The time ruler height ${settings.rulerHeightPx} px was dropped; GRS JSON 2.0.0 derives the height from the font size preset`);
-	if (displayScale !== 100 && (arrayOf$1(schedule.commentBoxes).length > 0 || arrayOf$1(schedule.highlightBoxes).length > 0)) notes.add("Comment box and highlight box sizes now follow the display scale (JDG-3291); at a display scale other than 100 GRS draws the boxes larger or smaller than in alpha");
+	if (displayScale !== 100 && (arrayOf$1(schedule.commentBoxes).length > 0 || arrayOf$1(schedule.highlightBoxes).length > 0)) notes.add("Comment box and highlight box sizes now follow the display scale; at a display scale other than 100 GRS draws the boxes larger or smaller than in alpha");
 	return out;
 }
 /** @param {Obj} settings @param {Notes} notes */
@@ -51199,7 +51243,7 @@ GRS CLI also keeps a dated backup beside the file, for example plan-auto-bak-202
 After an edit, GRS CLI deletes the dated backups older than 30 days. The 10 newest dated backups and the backups of files in an older format stay.
 GRS CLI refuses an edit and writes no file when GRS cannot open the edited schedule. GRS CLI reads only UTF-8 text.\nA write reports the outcome and changedParts. A dry run reports the outcome, expectedStamp, the task, dependency and project field differences, changedTasksOnOpen, and changedParts.
 For an older file, the write and the dry run also report grsJsonVersion.`;
-const EXPORT_NAME_HELP = "Use a name relative to the current directory with no drive, leading slash, colon, device name, or \"..\" part. The export and backup names cannot point to the source file. GRS CLI makes the missing folders of the name.";
+const EXPORT_NAME_HELP = "Use a name relative to the current directory, or a full path to a file in any folder. The name holds no device name, no \"..\" part, and no colon except after a drive letter. The export and backup names cannot point to the source file. GRS CLI makes the missing folders of the name.";
 const CLI_PUBLICATION_HELP = Object.freeze([
 	EDIT_HELP,
 	EXPORT_NAME_HELP,
@@ -51493,6 +51537,14 @@ const REFUSAL_OF_CAUSE = Object.freeze({
 		refusedBy: "page",
 		reason: "schemaViolation"
 	},
+	scheduleProgressInvalid: {
+		refusedBy: "page",
+		reason: "documentInvalid"
+	},
+	scheduleCheckFailed: {
+		refusedBy: "page",
+		reason: "documentInvalid"
+	},
 	scheduleVersionTooNew: {
 		refusedBy: "page",
 		reason: "grsJsonVersionTooNew"
@@ -51552,7 +51604,7 @@ function refusalAnswerOf({ cause, message, details = {} }, member) {
 const TOOL_NAME = "grs-cli";
 const TOOL_TITLE = "GRS CLI";
 // tools/grs-cli/tool-version.ts
-const TOOL_VERSION_LINE = `2026.1231.42417 (built 2026-12-31T04:24:17Z)`;
+const TOOL_VERSION_LINE = `2026.1231.60902 (built 2026-12-31T06:09:02Z)`;
 // tools/grs-cli/grs-cli-core.ts
 const READ_HOW_TO_CONVERT_SCHEDULE_TO_GRS_JSON = "readHowToConvertScheduleToGrsJson";
 const HEADLESS_TOOLS = [
@@ -51582,16 +51634,17 @@ var UsageError = class extends Error {
 	}
 };
 var RelayCallError = class extends Error {};
-var SchemaFaultError = class extends CliRefusalError {
-	faults;
+var FileFaultError = class extends CliRefusalError {
+	reading;
 	/** @purity pure */
-	constructor(message, faults) {
+	constructor(message, reading) {
+		const cause = reading.progressStates === void 0 ? "scheduleSchemaInvalid" : "scheduleProgressInvalid";
 		super({
-			cause: "scheduleSchemaInvalid",
+			cause,
 			message,
-			details: { documentFaults: schemaFaultsOf(faults) }
+			details: { documentFaults: documentFaultsOf(reading) }
 		});
-		this.faults = faults;
+		this.reading = reading;
 	}
 };
 const { checkVersionTable, detectVersion, newestIndex, convertBetween, withoutBom } = grs_json_versions_exports;
@@ -51869,10 +51922,10 @@ function conversionFaultErrorOf(givenName, fault = {
 	jsonPointer: "",
 	message: "The converter stopped on an unexpected value."
 }) {
-	return new SchemaFaultError(`GRS CLI cannot convert ${givenName} to GRS JSON ${GREATEST_KNOWN}. ${fault.message}`, [{
+	return new FileFaultError(`GRS CLI cannot convert ${givenName} to GRS JSON ${GREATEST_KNOWN}. ${fault.message}`, { faults: [{
 		at: fault.jsonPointer,
 		what: fault.message
-	}]);
+	}] });
 }
 /** @purity pure */
 function scheduleConversionOf(text, givenName) {
@@ -51906,12 +51959,17 @@ function scheduleConversionOf(text, givenName) {
 	};
 }
 /** @purity pure */
-function schemaFaultsOf(faults) {
-	return faults.map(({ at, what }) => ({
+function documentFaultsOf(reading) {
+	const reason = reading.progressStates === void 0 ? "schemaViolation" : "documentInvalid";
+	return reading.faults.map(({ at, what }) => ({
 		jsonPointer: at,
-		reason: "schemaViolation",
+		reason,
 		message: what
 	}));
+}
+/** @purity pure */
+function misfitTextOf(subject, reading) {
+	return reading.progressStates === void 0 ? `${subject} does not fit the GRS JSON Schema` : `${subject} holds a task whose actual and suspension keys do not go together`;
 }
 /** @purity pure */
 function newerFormatRefusalOf(givenName, faults) {
@@ -51994,28 +52052,46 @@ function editedScheduleRefusalOf(text, stamp) {
 	const reading = documentFromJson(text, GREATEST_KNOWN);
 	if (!reading.ok) return {
 		cause: "editedScheduleInvalid",
-		message: "GRS CLI did not write the file: the edited schedule does not fit the GRS JSON Schema.",
+		message: `GRS CLI did not write the file: ${misfitTextOf("the edited schedule", reading)}.`,
 		details: {
 			stamp,
-			documentFaults: schemaFaultsOf(reading.faults)
+			documentFaults: documentFaultsOf(reading)
 		}
 	};
-	const { document } = withLostLeaderLinesRemoved(reading.document);
-	const verdict = validateImportedDocument({
-		document: asOpenedForTheCheck(document),
-		fileFormat: "grsJson",
-		byteLength: Buffer.byteLength(text),
-		emptyRowTaskUids: []
-	});
-	if (verdict.ok) return void 0;
+	const documentFaults = openingFaultsOf(reading.document, Buffer.byteLength(text));
+	if (documentFaults.length === 0) return void 0;
 	return {
 		cause: "editedScheduleInvalid",
 		message: "GRS CLI did not write the file: GRS cannot open the edited schedule. documentFaults lists the values to correct.",
 		details: {
 			stamp,
-			documentFaults: verdict.refusals.map((one) => documentFaultOf(one))
+			documentFaults
 		}
 	};
+}
+/** @purity pure */
+function openingFaultsOf(document, byteLength) {
+	const verdict = validateImportedDocument({
+		document: asOpenedForTheCheck(withLostLeaderLinesRemoved(document).document),
+		fileFormat: "grsJson",
+		byteLength,
+		emptyRowTaskUids: []
+	});
+	return verdict.ok ? [] : verdict.refusals.map((one) => documentFaultOf(one));
+}
+/** @purity pure */
+function failedCallErrorOf(error, member, schedule) {
+	if (schedule === void 0 || !(error instanceof RelayCallError)) return error;
+	const documentFaults = openingFaultsOf(schedule.document, Buffer.byteLength(schedule.original));
+	if (documentFaults.length === 0) return error;
+	return new CliRefusalError({
+		cause: "scheduleCheckFailed",
+		message: `GRS CLI cannot answer ${member}: GRS cannot open the schedule. documentFaults lists the values to correct.`,
+		details: {
+			stamp: stampOf(schedule.document),
+			documentFaults
+		}
+	});
 }
 /** @purity semi-pure-mutable */
 function readSnapshotTimes(now) {
@@ -52079,7 +52155,7 @@ function openDocument(original, givenName, io) {
 	const reading = documentFromJson(text, GREATEST_KNOWN);
 	if (!reading.ok && reading.reason === NEWER_FORMAT_REASON) throw new CliRefusalError(newerFormatRefusalOf(givenName, reading.faults));
 	for (const notice of notices) io.writeStderr(notice);
-	if (!reading.ok) throw new SchemaFaultError(`GRS CLI cannot open ${givenName}: the content does not fit the GRS JSON Schema. documentFaults lists the values to correct.`, reading.faults);
+	if (!reading.ok) throw new FileFaultError(`GRS CLI cannot open ${givenName}: ${misfitTextOf("the content", reading)}. documentFaults lists the values to correct.`, reading);
 	if (reading.formatVersion === "newerThanKnown") throw new CliRefusalError(newerFormatRefusalOf(givenName, []));
 	return {
 		document: reading.document,
@@ -52251,7 +52327,7 @@ function exportRefusalOf(outcome, fileName) {
 async function saveExport(member, api, params, source, io) {
 	const fileName = params["fileName"];
 	if (typeof fileName !== "string") throw new Error("--fileName needs a value");
-	const nameProblem = saveNameProblemOf(fileName, extensionOfFormat(EXPORT_FORMAT_ROWS[member] ?? ""));
+	const nameProblem = saveNameProblemOf(fileName, extensionOfFormat(EXPORT_FORMAT_ROWS[member] ?? ""), { takesFullPath: true });
 	if (nameProblem !== null) return printRefusal({
 		cause: "exportNameRefused",
 		message: nameProblem.replace("the save folder", "the current directory"),
@@ -52406,7 +52482,15 @@ async function applyScheduleEdit(invocation, schedule, params, io) {
 	} : document;
 	const times = readSnapshotTimes(io.readCurrentTime());
 	const wiring = createAgentApiWiring(editable, writerName, times);
-	const answer = await callRelay(installAgentApi(wiring), member, isDryRun ? dryRunParamsOf(member, params, expectedStamp) : params);
+	const relayParams = isDryRun ? dryRunParamsOf(member, params, expectedStamp) : params;
+	const answer = await callRelay(installAgentApi(wiring), member, relayParams).catch(
+		/** @purity pure */
+		(error) => {
+			const failure = failedCallErrorOf(error, member, schedule);
+			if (isDryRun && failure instanceof CliRefusalError) return refusalAnswerOf(failure.refusal, member);
+			throw failure;
+		}
+	);
 	const edit = isPlainRecord(answer) && answer["isAccepted"] === true ? scheduleEditOf(schedule, wiring.holder.read().document, isDryRun ? null : times.readAt) : null;
 	const refusal = typeof edit?.written === "string" ? editedScheduleRefusalOf(edit.written, expectedStamp) : void 0;
 	if (refusal !== void 0 && isDryRun) return printDryRun(schedule, refusalAnswerOf(refusal, member), null, io);
@@ -52421,12 +52505,13 @@ function printDifferences(params, current, io) {
 	return printAnswer(documentDifferencesOf(scheduleOfJson(jsonFromDocument(before)), scheduleOfJson(jsonFromDocument(current.document))), io);
 }
 /** @purity non-pure */
-function printUnreadFileChecks(faults, params, io) {
-	for (const { at, what } of faults) io.writeStderr(at === "" ? what : `${at} ${what}`);
+function printUnreadFileChecks(reading, params, io) {
+	const { schemaFaults = reading.faults, document = null, taskUids = [] } = reading.progressStates ?? {};
+	for (const { at, what } of document === null ? schemaFaults : reading.faults) io.writeStderr(at === "" ? what : `${at} ${what}`);
 	const checkKinds = params["checkKinds"];
 	return printAnswer({
 		isAccepted: true,
-		checks: checksOfUnreadFile(faults.length, checkKinds)
+		checks: document === null ? checksOfUnreadFile(schemaFaults.length, checkKinds) : documentChecksOf(document, checkKinds, readSnapshotTimes(io.readCurrentTime()).readAt, taskUids)
 	}, io);
 }
 /** @purity non-pure */
@@ -52434,7 +52519,7 @@ function readCheckedFile(path, io) {
 	try {
 		return readScheduleFile(path, io);
 	} catch (error) {
-		if (error instanceof SchemaFaultError) return { faults: error.faults };
+		if (error instanceof FileFaultError) return error.reading;
 		throw error;
 	}
 }
@@ -52448,7 +52533,7 @@ async function runInvocation(invocation, io) {
 	const params = readArguments(invocation.cliArguments, io);
 	if (member === "validateDocument" && filePath !== void 0) {
 		const checked = readCheckedFile(filePath, io);
-		if ("faults" in checked) return printUnreadFileChecks(checked.faults, params, io);
+		if ("faults" in checked) return printUnreadFileChecks(checked, params, io);
 		return printAnswer(await callRelay(installAgentApi(createAgentApiWiring(checked.document, writerName, readSnapshotTimes(io.readCurrentTime()))), member, params), io);
 	}
 	const schedule = filePath === void 0 ? void 0 : readScheduleFile(filePath, io);
@@ -52457,8 +52542,12 @@ async function runInvocation(invocation, io) {
 	if (schedule !== void 0 && isEditing(member)) return applyScheduleEdit(invocation, schedule, params, io);
 	const document = schedule?.document ?? emptyDocument;
 	const api = installAgentApi(createAgentApiWiring(member === "exportJson" ? withoutWriterBuiltAt(document) : document, writerName, readSnapshotTimes(io.readCurrentTime())));
-	if (isExporting(member) && schedule !== void 0) return saveExport(member, api, params, schedule.file, io);
-	return printAnswer(await callRelay(api, member, params), io);
+	try {
+		if (isExporting(member) && schedule !== void 0) return await saveExport(member, api, params, schedule.file, io);
+		return printAnswer(await callRelay(api, member, params), io);
+	} catch (error) {
+		throw failedCallErrorOf(error, member, schedule);
+	}
 }
 /** @purity non-pure */
 async function main(args, io) {
@@ -53321,9 +53410,9 @@ function keepExportMode(path, stagedPath) {
 /** @purity non-pure */
 function makeExportFolder(realDirectory, folderPath) {
 	let nearestPath = folderPath;
-	while (readDirectoryEntry(nearestPath) === void 0) nearestPath = dirname(nearestPath);
+	while (readDirectoryEntry(nearestPath) === void 0 && dirname(nearestPath) !== nearestPath) nearestPath = dirname(nearestPath);
 	const realNearest = realpathSync(nearestPath);
-	if (realNearest !== realDirectory && !isExportPathInside(realDirectory, realNearest)) return void 0;
+	if (realDirectory !== void 0 && realNearest !== realDirectory && !isExportPathInside(realDirectory, realNearest)) return void 0;
 	mkdirSync(folderPath, { recursive: true });
 	return realpathSync(folderPath);
 }
@@ -53346,18 +53435,18 @@ function runExportPublication(publish) {
 function writeExport(directory, givenName, content, canOverwrite, source) {
 	const namedPath = resolve(directory, givenName);
 	const namedParent = dirname(namedPath);
-	const realDirectory = realpathSync(directory);
+	const realDirectory = isAbsolute(givenName) ? void 0 : realpathSync(directory);
 	const realParent = runFileWrite(namedParent, () => runNamedFileOperation(givenName, [directory, namedParent], () => makeExportFolder(realDirectory, namedParent)));
 	if (realParent === void 0) return { kind: "destinationOutsideDirectory" };
 	const path = join(realParent, basename(namedPath));
-	if (!isExportPathInside(realDirectory, path)) return { kind: "destinationOutsideDirectory" };
+	if (realDirectory !== void 0 && !isExportPathInside(realDirectory, path)) return { kind: "destinationOutsideDirectory" };
 	const stagedPath = chooseTemporaryFilePath(path);
 	const stagedBackupPath = chooseTemporaryFilePath(path);
 	const files = {
 		path,
 		givenName,
 		stagedPath,
-		directory: realDirectory
+		directory: realDirectory ?? realParent
 	};
 	return runFilePublication(files, [
 		path,
