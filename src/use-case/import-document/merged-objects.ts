@@ -254,8 +254,9 @@ function keptLongPassthroughOf(task: Task, kept: Task, context: MergeContext): P
 function mergedGrsOf(task: Task, uid: number, context: MergeContext): Task['grs'] {
   const { request } = context.input
   const kept = context.input.index.taskByUid.get(uid)
+  const sourceProjectUid = heldValue(context.incomingProject.uid)
   const importOrigin: ImportOrigin = {
-    ...(context.incomingProject.uid === undefined ? {} : { sourceProjectUid: context.incomingProject.uid }),
+    ...(sourceProjectUid === undefined ? {} : { sourceProjectUid }),
     sourceTaskUid: task.uid,
     importSessionId: request.importSessionId,
     mspdiImportCountWhenLastIncluded: context.mspdiImportCount,
@@ -393,25 +394,59 @@ export function mergedTaskGroups(current: MergeLists, incoming: MergeLists): rea
   return taskGroups
 }
 
-// Spec: MG-7, MG-11, AT-108
+// Spec: MG-13, AT-108
+// Why: a tie leaves the last import unknown, and a wrong guess would tell the author to delete tasks of another file.
+/** @purity pure */
+function commonestImportCountOf(tasks: readonly Task[]): number | undefined {
+  const heldBy = new Map<number, number>()
+  for (const task of tasks) {
+    const count = task.grs.importOrigin?.mspdiImportCountWhenLastIncluded
+    if (count !== undefined) heldBy.set(count, (heldBy.get(count) ?? 0) + 1)
+  }
+  const most = Math.max(0, ...heldBy.values())
+  const commonest = [...heldBy.keys()].filter(/** @purity pure */ (count) => heldBy.get(count) === most)
+  return commonest.length === 1 ? commonest[0] : undefined
+}
+
+// Spec: MG-2, MG-13
+// Why: only the answers tell where a file without a Project UID came from; one "different" on that import makes it another file.
+/** @purity pure */
+function answeredImportCountOf(sameSource: readonly Task[], input: MergeInput, overwritten: ReadonlySet<number>): number | undefined {
+  const count = commonestImportCountOf(sameSource.filter(/** @purity pure */ (task) => overwritten.has(task.uid)))
+  const isAnotherFile = input.candidates.some(/** @purity pure */ ({ incomingTaskUid, currentTaskUid }) =>
+    input.decided.get(incomingTaskUid) === 'different' &&
+    sameSource.some(/** @purity pure */ (task) => task.uid === currentTaskUid && task.grs.importOrigin?.mspdiImportCountWhenLastIncluded === count))
+  return isAnotherFile ? undefined : count
+}
+
+// Spec: MG-11, MG-13, AT-106, AT-107, AT-108
+/** @purity pure */
+function taskUidsOfLastImport(current: MergeLists, incoming: MergeLists, input: MergeInput, uids: TaskUidMapping): ReadonlySet<number> {
+  const projectUid = heldValue(incoming.project.uid)
+  const sameSource = current.tasks.filter(/** @purity pure */ ({ grs: { importOrigin } }) =>
+    importOrigin !== undefined && heldValue(importOrigin.sourceProjectUid) === projectUid)
+  const lastCount = projectUid === undefined
+    ? answeredImportCountOf(sameSource, input, new Set(uids.overwritten))
+    : Math.max(0, ...sameSource.map(/** @purity pure */ (task) => task.grs.importOrigin?.mspdiImportCountWhenLastIncluded ?? 0))
+  const uidsInFile = new Set(incoming.tasks.map(/** @purity pure */ (task) => task.uid))
+  return new Set(
+    sameSource
+      .filter(/** @purity pure */ ({ grs: { importOrigin } }) =>
+        importOrigin !== undefined && importOrigin.mspdiImportCountWhenLastIncluded === lastCount && !uidsInFile.has(importOrigin.sourceTaskUid))
+      .map(/** @purity pure */ (task) => task.uid),
+  )
+}
+
+// Spec: MG-7, MG-11
 /** @purity pure */
 function untouchedTaskReport(
   current: MergeLists,
   uids: TaskUidMapping,
-  previousSeq: number,
+  cameLastTime: ReadonlySet<number>,
 ): { readonly onlyInCurrent: readonly number[]; readonly missingSinceLastImport: readonly number[] } {
   const touched = new Set([...uids.overwritten, ...uids.added])
-  const onlyInCurrent: number[] = []
-  const missingSinceLastImport: number[] = []
-  for (const task of current.tasks) {
-    if (touched.has(task.uid)) continue
-    onlyInCurrent.push(task.uid)
-    const origin = task.grs.importOrigin
-    if (previousSeq > 0 && origin !== undefined && origin.mspdiImportCountWhenLastIncluded === previousSeq) {
-      missingSinceLastImport.push(task.uid)
-    }
-  }
-  return { onlyInCurrent, missingSinceLastImport }
+  const onlyInCurrent = current.tasks.map(/** @purity pure */ (task) => task.uid).filter(/** @purity pure */ (uid) => !touched.has(uid))
+  return { onlyInCurrent, missingSinceLastImport: onlyInCurrent.filter(/** @purity pure */ (uid) => cameLastTime.has(uid)) }
 }
 
 // Spec: MG-12
@@ -427,8 +462,7 @@ export function builtMerge(input: MergeInput): ImportOutcome {
   const { current, incoming } = mergeListsBothOf(request)
   const tally: MergeTally = { highWater: highWaterOf(request.current.scheduleData, request.incoming.scheduleData), dropped: [] }
 
-  const previousSeq = mspdiImportCountOf(request.current)
-  const mspdiImportCount = previousSeq + 1
+  const mspdiImportCount = mspdiImportCountOf(request.current) + 1
 
   const { calendars, calendarUidOf } = mergedCalendars(current, incoming, input.index, tally)
   const { resources, resourceUidOf } = mergedResources(current, incoming, input.index, calendarUidOf, tally)
@@ -461,7 +495,7 @@ export function builtMerge(input: MergeInput): ImportOutcome {
   const scheduleData = withoutEmptyLists({ ...request.current.scheduleData, ...parts, mspdiImportCount, highestIssuedUid: tally.highWater })
   const document: Document = { ...request.current, scheduleData, documentSettings }
 
-  const untouched = untouchedTaskReport(current, uids, previousSeq)
+  const untouched = untouchedTaskReport(current, uids, taskUidsOfLastImport(current, incoming, input, uids))
   const withoutTaskGroup = [...tasks.values()].filter((task) => !taskGroupIds.has(task.grs.taskGroupId)).map((task) => task.uid)
 
   return {
