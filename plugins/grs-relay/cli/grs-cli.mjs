@@ -9263,8 +9263,9 @@ function ringMembersOf(tasks, successorsOf) {
 			next: 0
 		}];
 		for (let frame = walk.at(-1); frame !== void 0; frame = walk.at(-1)) {
-			const to = (successorsOf.get(frame.uid) ?? []).filter((one) => one !== frame.uid)[frame.next];
+			const to = successorsOf.get(frame.uid)?.[frame.next];
 			frame.next += 1;
+			if (to === frame.uid) continue;
 			if (to !== void 0 && !indexOf.has(to)) {
 				enter(to);
 				walk.push({
@@ -32897,6 +32898,7 @@ searchWindow.find((entry) => entry.part === "filterSearch")?.text;
 icons.find((row) => row.specTableRowId === SCHEDULE_FILTER_ENTRY)?.surfaces;
 new Map(surfaces.map((entry) => [entry.name, entry.heading]));
 const PANEL_WORDS$1 = new Map(searchWindow.map((entry) => [entry.part, entry.text]));
+const NO_NAME_WORD = searchWindow.find((entry) => entry.part === "noName")?.text;
 searchWindow.find((entry) => entry.part === "dateFrom")?.text;
 searchWindow.find((entry) => entry.part === "dateTo")?.text;
 /** @purity pure */
@@ -33009,9 +33011,6 @@ new Map(notificationDismiss.map((entry) => [entry.answer, entry]));
 new Intl.NumberFormat("en-US");
 defaultNames.find((entry) => entry.use === "caller")?.text;
 propertyField.find((entry) => entry.part === "slopeLimit")?.text;
-new Map(reasons.map((entry) => [entry.specTableRowId, entry]));
-new Map(invariants.map((entry) => [entry.specTableRowId, entry]));
-searchWindow.find((entry) => entry.part === "noName")?.text;
 // src/adapter/screen-renderer/property-items.json
 var items = [
 	{
@@ -34059,7 +34058,6 @@ const WALL_WORDS = new Map(delayReportWalls.map((entry) => [entry.specTableRowId
 const BLANK_WORD = searchWindow.find((entry) => entry.part === "blank")?.text;
 const TASK_WITH_UID_WORD = propertyField.find((entry) => entry.part === "dependencyEnd")?.text;
 const LAG_DAYS_WORD = propertyField.find((entry) => entry.part === "lagDays")?.text;
-const NO_NAME_WORD = searchWindow.find((entry) => entry.part === "noName")?.text;
 const LINK_TYPE_ABBREVIATIONS = new Map(dependencyKinds.map((kind) => [kind.linkType, kind.abbreviation]));
 const DELAY_REPORT_COLUMNS = delayReportColumns.map((entry) => entry.specTableRowId);
 const VISIBILITY_COLUMN$1 = "DT-8";
@@ -43561,8 +43559,7 @@ const PROGRESS_COLUMNS = [...new Set(PROGRESS_COLUMN_SETS.flat())];
 const PROGRESS_STATE_ROWS = PROGRESS_COLUMN_SETS.map((held) => [...held].sort().join(" "));
 /** @purity pure */
 function progressStateFaultsOf(shaped) {
-	const tasks = isObject$1(shaped) && isObject$1(shaped["scheduleData"]) ? shaped["scheduleData"]["tasks"] : void 0;
-	if (!Array.isArray(tasks)) return [];
+	const tasks = rawTasksOf(shaped);
 	const faults = [];
 	tasks.forEach(
 		/** @purity non-pure */
@@ -43577,9 +43574,7 @@ function progressStateFaultsOf(shaped) {
 }
 /** @purity pure */
 function suspendedFalseFaultsOf(own) {
-	const tasks = isObject$1(own) && isObject$1(own["scheduleData"]) ? own["scheduleData"]["tasks"] : void 0;
-	if (!Array.isArray(tasks)) return [];
-	return tasks.flatMap(
+	return rawTasksOf(own).flatMap(
 		/** @purity pure */
 		(task, index) => isObject$1(task) && task["isSuspended"] === false ? [jsonFault(`${TASK_ROW_PREFIX}${index}`, "holds isSuspended false, which matches no row of table T-019")] : []
 	);
@@ -46069,7 +46064,18 @@ function readingMembersOf(wiring, source) {
 		readDelayDiagnosis: (parts, limit) => frozenCopy(diagnosticsPartsOf(answeredDiagnosisOf(delayDiagnosisWithFixes(source.readSnapshot().document, wiring.delayFixLog)), parts, limit))
 	};
 }
-/** @purity non-pure */
+/** @purity pure */
+function openingMembersOf(wiring) {
+	return {
+		/** @purity non-pure */
+		importDocument: (handedSource) => importHandedDocument(wiring, handedSource),
+		/** @purity non-pure */
+		requestOpenFile: () => askToOpenFileThrough(wiring),
+		/** @purity non-pure */
+		reopenFile: (canDiscardUnsavedEdits, expectedStamp, appliesMspdiBaseline, removesMissingReferences) => reopenFileThrough(wiring, canDiscardUnsavedEdits, expectedStamp, appliesMspdiBaseline, removesMissingReferences)
+	};
+}
+/** @purity pure */
 function agentApiMembers(wiring) {
 	const { source } = wiring;
 	return {
@@ -46078,12 +46084,7 @@ function agentApiMembers(wiring) {
 		...readingMembersOf(wiring, source),
 		/** @purity non-pure */
 		applyCommands: (request) => applyCommandsThrough(wiring, request),
-		/** @purity non-pure */
-		importDocument: (handedSource) => importHandedDocument(wiring, handedSource),
-		/** @purity non-pure */
-		requestOpenFile: () => askToOpenFileThrough(wiring),
-		/** @purity non-pure */
-		reopenFile: (canDiscardUnsavedEdits, expectedStamp, appliesMspdiBaseline, removesMissingReferences) => reopenFileThrough(wiring, canDiscardUnsavedEdits, expectedStamp, appliesMspdiBaseline, removesMissingReferences),
+		...openingMembersOf(wiring),
 		/** @purity non-pure */
 		applyFixProposals: (expectedStamp, fixProposalKeys) => applyFixProposalsThrough(wiring, expectedStamp, fixProposalKeys),
 		/** @purity non-pure */
@@ -51551,7 +51552,7 @@ function refusalAnswerOf({ cause, message, details = {} }, member) {
 const TOOL_NAME = "grs-cli";
 const TOOL_TITLE = "GRS CLI";
 // tools/grs-cli/tool-version.ts
-const TOOL_VERSION_LINE = `2026.1230.235805 (built 2026-12-30T23:58:05Z)`;
+const TOOL_VERSION_LINE = `2026.1231.42417 (built 2026-12-31T04:24:17Z)`;
 // tools/grs-cli/grs-cli-core.ts
 const READ_HOW_TO_CONVERT_SCHEDULE_TO_GRS_JSON = "readHowToConvertScheduleToGrsJson";
 const HEADLESS_TOOLS = [

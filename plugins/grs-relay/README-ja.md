@@ -5,7 +5,7 @@ GRS は、1 つの HTML ファイルで動くガントチャートのスケジ�
 GRS Relay は、GRS のページをあなたの PC（127.0.0.1）で提供し、Claude からの道具の呼び出しを GRS のページへ中継します。
 スケジュールの唯一の写しは GRS のページが持ちます。GRS Relay は写しを持ちません。
 
-版 2026.1230.235805（ビルド 2026-12-30T23:58:05Z）。English: [README.md](README.md)。
+版 2026.1231.42417（ビルド 2026-12-31T04:24:17Z）。English: [README.md](README.md)。
 
 ## GRS Relay が動く場所
 
