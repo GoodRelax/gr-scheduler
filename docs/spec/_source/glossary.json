@@ -34090,8 +34090,8 @@
     "ja": "grsJsonVersionTooNew"
    },
    "definition": {
-    "en": "The major of the grsJsonVersion of the document is greater than the major of the newest version this build knows; or the major is the same, the version is newer, and the document holds a key this build cannot read.",
-    "ja": "文書の grsJsonVersion のメジャーが、このビルドの知る最新のバージョンのメジャーより大きい。または、メジャーが同じでバージョンが新しく、文書がこのビルドの読めないキーを持つ。"
+    "en": "The major of the grsJsonVersion of the document is greater than the major of the newest version this build knows; or the major is the same, the version is newer, and the document holds a key this build cannot read, or a task holds a combination of actual and suspension keys that this build does not know.",
+    "ja": "文書の grsJsonVersion のメジャーが、このビルドの知る最新のバージョンのメジャーより大きい。または、メジャーが同じでバージョンが新しく、文書がこのビルドの読めないキーを持つか、このビルドの知らない実績と中断のキーの組み合わせのタスクを持つ。"
    },
    "renames": [
     {

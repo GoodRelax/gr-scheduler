@@ -37,6 +37,7 @@
 - 決定 42: 今の版のファイルを状態の矛盾で断るとき、GRS CLI の理由は `documentInvalid` とする（`IMPS-2269`）。`IMPS-388` が `Agent API` の理由を `documentInvalid` と決めており、ファイルはスキーマには合っているので、`schemaViolation` は嘘になる。
 - 決定 43: `validateDocument` は、状態の矛盾を持つ今の版のファイルを断らず、合わないタスクを `documentInvalid` で数え、残りの点検も走らせる（`IMPS-2177`、`SCN-506`）。残りの点検を止めると、`actualFinishWithoutActualStart` は、GRS CLI でもページでも 1 件も数えられない。
 - 決定 44: `importDocument` と `reopenFile` が GRS JSON を `schemaViolation` か `documentInvalid` で断るとき、`GRS` は `documentFaults` を返す（`SCN-507`）。表 T-400 の `AV-3` は、2 つの理由のときに `documentFaults` を持つと決めており、用語集も `documentFaults` が誤りを 1 つずつ並べると AI に説明している。仕様の文は変えず、コードを直す。`message` に表の番号を入れない決まりも `AV-3` にある。
+- 決定 45: 今の版のファイルがスキーマの誤りと状態の矛盾の両方を持つとき、理由は `documentInvalid` とする（`IMPS-2269`）。ページの今の動きと同じである。`validateDocument` は、両方を持つファイルでは `schemaViolation` を 1 つ以上数え、残りの点検を走らせない（`IMPS-2163`・`IMPS-2168`）。`AV-4`・`AV-3`・用語集の説明も、決定 41・44 に合わせた（確かめの席の指摘 L-16〜L-18）。
 - 決定 39: GRS CLI は、全部のパスを渡せば、どのフォルダにもエクスポートする（`IMPS-2255`）。相対の名の決まりは変えない（`../` は `badFileName`）。GRS CLI は人に聞かない —— AI のアプリが、GRS CLI を走らせる前に人に聞く。
 - 決定 1: `readTasks` の `columnKeys` に `aiUsageNote` を足す。`columnKeys` が空のときは `notes` と同じく返さない。CR-946 の決定 4（「備考は長い」）と同じ理由であり、AI Usage Note は 1024 字まで持てる。`Task.grs` の中の値を 1 列に平らにする形は `taskGroupId` の前例に従う。
 - 決定 2: `IMPS-2198`（AI Usage Note を使わない所）は変えない。`IMPS-2198` が禁じるのは画面と検索と MSPDI であり、AI が名指して読む `readTasks` は含まない。検索と絞り込みの条件にも足さない。

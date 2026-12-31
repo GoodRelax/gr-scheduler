@@ -1858,7 +1858,7 @@
       "name": "documentFaults",
       "type": "readonly { readonly jsonPointer: string; readonly reason: RefusalReason; readonly message: string }[]",
       "meaning": {
-       "ja": "インポートした文書の欠陥ごとの拒否 —— `reason` が `schemaViolation`・`documentInvalid` のときと、`grsJsonVersionTooNew` で読めなかった項目があるとき（メジャーが同じで新しい文書、`FR-360`）だけ持ち、1 つの欠陥は `jsonPointer`（文書の中の誤りの所、JSON Pointer）・`reason`・`message` を持つ —— メジャーが大きくて中身を見ずに拒んだときは持たない"
+       "ja": "インポートした文書か読み直したファイルの欠陥ごとの拒否 —— `reason` が `schemaViolation`・`documentInvalid` のときと、`grsJsonVersionTooNew` で読めなかった項目があるとき（メジャーが同じで新しい文書、`FR-360`）だけ持ち、1 つの欠陥は `jsonPointer`（文書の中の誤りの所、JSON Pointer）・`reason`・`message`（仕様の行 ID と表の番号を含めない）を持つ —— メジャーが大きくて中身を見ずに拒んだときは持たない"
       },
       "optional": true
      },
@@ -2114,7 +2114,7 @@
      {
       "type": "'grsJsonVersionTooNew'",
       "meaning": {
-       "ja": "`GRS JSON` の版のメジャーがこの造りの知る最新の版のメジャーより大きいか、メジャーが同じで新しく、読めなかった項目がある"
+       "ja": "`GRS JSON` の版のメジャーがこの造りの知る最新の版のメジャーより大きいか、メジャーが同じで新しく、読めなかった項目があるか、実績と中断のキーの組み合わせがこの造りの知るどの状態にも合わない（`IMPS-388`）"
       }
      },
      {
