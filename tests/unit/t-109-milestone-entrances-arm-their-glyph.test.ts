@@ -173,7 +173,6 @@ const milestoneTask = (uid: number, day: string, milestoneShape: string): unknow
   start: `${day}T00:00:00`,
   finish: `${day}T00:00:00`,
   milestone: true,
-  percentComplete: 0,
   grs: { style: { ...blankTaskStyle(true), milestoneShape }, taskGroupId: ROW },
 })
 

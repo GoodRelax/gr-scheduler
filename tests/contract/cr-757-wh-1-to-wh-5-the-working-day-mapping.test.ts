@@ -68,7 +68,7 @@ describe('WH-1 -- the current start is the earliest readable Task.start', () => 
 
   it(`${WH_1_NOT_COUNTED} -- the earlier actual, baseline, highlight box and Project.startDate do not move the start`, () => {
     const document = documentOf({
-      tasks: [{ uid: 1, start: '2028-04-04T08:00:00', finish: '2028-04-07T17:00:00', actualStart: '2028-03-01T08:00:00' }],
+      tasks: [{ uid: 1, start: '2028-04-04T08:00:00', finish: '2028-04-07T17:00:00', actualStart: '2028-03-01T08:00:00', actualStop: '2028-03-01T17:00:00' }],
       startDate: '2028-03-02T08:00:00',
       baselines: [{ uid: 1, start: '2028-03-03T08:00:00', finish: '2028-03-07T17:00:00' }],
       highlights: [{ id: '75700000-0000-4000-8000-0000000000e1', start: '2028-03-06T00:00:00', end: '2028-03-06T23:59:00' }],

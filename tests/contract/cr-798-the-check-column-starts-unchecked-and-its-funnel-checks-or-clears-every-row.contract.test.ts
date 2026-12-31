@@ -184,14 +184,13 @@ const reportTask = (uid: number, name: string, start: string, extra: Loose = {})
   start: `${start}T08:00:00`,
   finish: `${start}T17:00:00`,
   milestone: false,
-  percentComplete: 0,
   ...extra,
 })
 
 const REPORT_SCHEDULE = {
   tasks: [
     reportTask(ALPHA, 'Alpha', '2026-03-02'),
-    reportTask(BRAVO, 'Bravo', '2026-01-05', { percentComplete: 40, actualStart: '2026-01-05T08:00:00' }),
+    reportTask(BRAVO, 'Bravo', '2026-01-05', { actualStart: '2026-01-05T08:00:00' }),
     reportTask(CHARLIE, 'Charlie', '2026-02-02'),
   ],
   project: {},

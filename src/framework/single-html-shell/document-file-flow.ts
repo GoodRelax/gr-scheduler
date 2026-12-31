@@ -13,9 +13,8 @@ import {
   type Project,
 } from '../../entity/document-model/schedule/schedule'
 import { editDocument, isSameValue, settingsOf } from '../../use-case/edit-document/edit-document'
-import { holdsWorkValues } from '../../use-case/write-back-to-wbs-master/write-back-to-wbs-master'
 import { documentStampedAt } from '../../use-case/save-document/save-document'
-import type { OpenChoice } from '../../use-case/import-document/import-document'
+import { hasMspdiBaseline, withoutBaseline, type OpenChoice } from '../../use-case/import-document/import-document'
 import {
   HEIGHT_CEILING_REASON,
   SEAM_ABSENT_REASON,
@@ -25,6 +24,8 @@ import {
   isEditingFieldIn,
   isQuestionAskedIn,
   notificationReasonOfRefusals,
+  openSurfaceNameIn,
+  type FileFlowDocumentFormat,
   type FileFlowImportAnswer,
   type FileFlowOpenRoute,
   type FileFlowWriteForm,
@@ -40,6 +41,7 @@ import {
   projectIdentityFromText,
   savedDocumentText,
   writtenVersions,
+  type ExchangeFormat,
   type ExportedText,
   type BrokenIntake,
   type DecodedIntake,
@@ -84,7 +86,7 @@ import { storedNamesAPlace } from '../../adapter/input-command-translator/input-
 import { isSizeSettled } from './frame-run'
 import { DOCUMENT_EDIT_APPLIED, EDITED_BY_SCREEN } from './document-write-gate'
 import { readInstantOfWrite, readLocalMoment } from './clock-readers'
-import { NOTIFICATION_REASON_OF_RASTER_FAULT, overwriteQuestionAskersOf } from './outcome-notifications-and-questions'
+import { baselineQuestionAskerOf, NOTIFICATION_REASON_OF_RASTER_FAULT, overwriteQuestionAskersOf } from './outcome-notifications-and-questions'
 import { openDocumentIntoHold, reopenDocumentIntoHold, unusableMspdiValueHoldOf } from './document-open-flow'
 import type { HeldViewPlace } from './view-place'
 import { writePageLog } from './page-log'
@@ -116,8 +118,6 @@ type BrokenSpotsAsked = Omit<Extract<SessionEvent, { readonly type: 'brokenSpots
 const READING_BROKE_REASON: NotificationReason = 'RS-75'
 
 const WRITING_BROKE_REASON: NotificationReason = 'RS-76'
-
-const WORK_NOT_REWRITTEN_REASON: NotificationReason = 'RS-77'
 
 export const UNLISTED_REASON: NotificationReason = 'RS-15'
 
@@ -350,10 +350,11 @@ function incomingDocumentQuestionAskersOf(hands: DocumentFileFlowHands) {
   // Spec: OP-3, OP-4, OP-13, FR-022, T-290
   // Why: replace only once the discard is confirmed, else null; a handed document is asked the same way, the person answers (JDG-130).
   /** @purity non-pure */
-  function askHowToOpen(discarded: Document, incomingFile: IncomingFile) {
+  function askHowToOpen(discarded: Document, incomingFile: IncomingFile, documentFormat: FileFlowDocumentFormat) {
     return new Promise<OpenChoice | null>(/** @purity non-pure */ (answer) => {
       settleOpenChoice = answer
-      hands.sendFromFlow({ type: 'documentFileRead', question: discardQuestionOf(discarded.scheduleData.project?.title ?? null), incomingFile, isReplacePermitted: false })
+      const question = discardQuestionOf(discarded.scheduleData.project?.title ?? null)
+      hands.sendFromFlow({ type: 'documentFileRead', question, incomingFile, isReplacePermitted: false, documentFormat })
     })
   }
 
@@ -452,6 +453,7 @@ export function documentFileFlowOf(
 
   const flow = {
     ...overwriteQuestionAskersOf(hands),
+    ...baselineQuestionAskerOf(hands),
     ...incomingDocumentQuestionAskersOf(hands),
     beginReadingDocumentFile,
     beginWritingDocumentFile,
@@ -616,16 +618,15 @@ async function exportHeldDocumentToFile(
   if (saving.ok) {
     // Trap: leave stackSafetyCapToldFor alone; it is the frame's, and touching it silences the screen.
     if (picture.capStopTaskGroupId !== null) hands.raiseNotification(STACK_SAFETY_CAP_REASON, null)
-    if (form === 'IO-1') tellMspdiWritten(hands, written, exported)
+    if (form === 'IO-1') tellMspdiWritten(hands, exported)
     return
   }
   hands.raiseFileFault(saving.fault)
 }
 
-// Spec: EX-3, EX-6, EX-18, EX-20, RS-77, RS-15, RS-108
+// Spec: EX-6, EX-18, EX-20, RS-15, RS-108
 /** @purity non-pure */
-function tellMspdiWritten(hands: Pick<DocumentFileFlowHands, 'raiseNotification'>, written: Document, exported: ExportedText | null): void {
-  if (holdsWorkValues(written)) hands.raiseNotification(WORK_NOT_REWRITTEN_REASON, null)
+function tellMspdiWritten(hands: Pick<DocumentFileFlowHands, 'raiseNotification'>, exported: ExportedText | null): void {
   tellUnlisted(hands, exported?.unlistedNoticeCount ?? 0)
   if ((exported?.leftOutCount ?? 0) > 0) hands.raiseNotification('RS-108', exported?.leftOutCount ?? null)
 }
@@ -751,6 +752,23 @@ export function answerSettledFormat(hands: DocumentFileFlowHands, format: Export
   return true
 }
 
+const LIMITATIONS_ROWS: ReadonlySet<string> = new Set(['U-72', 'U-73'])
+
+// Spec: OP-24, IMPS-1033, T-290
+// Why: OK closes the surface first, so the next one the answer raises (U-56, QN-5) is not refused by an awaiting surface.
+/** @purity non-pure */
+export function answerLimitations(hands: DocumentFileFlowHands, isProceeding: boolean, frame: FrameValues): boolean {
+  const surfaceName = openSurfaceNameIn(hands.readSession())
+  if (surfaceName === null || !LIMITATIONS_ROWS.has(surfaceName)) return false
+  if (!isProceeding) {
+    hands.sendToSession({ type: 'surfaceCloseAsked', target: 'surface' }, frame)
+    return true
+  }
+  hands.sendToSession({ type: 'flowSurfaceAnswered', surfaceName }, frame)
+  hands.sendToSession({ type: 'limitationsAccepted' }, frame)
+  return true
+}
+
 /** @purity non-pure */
 export function askToOpenDroppedFile(hands: DocumentFileFlowHands): void {
   if (hands.files !== undefined) hands.sendToSession({ type: 'documentOpenAsked', openRoute: OPEN_ROUTE_FROM_DROP }, hands.readValues())
@@ -812,7 +830,10 @@ function busyReasonOf(session: ReturnType<DocumentFileFlowHands['readSession']>)
 // Spec: OP-22, OP-23, FR-100, IMPS-979
 // Why: asked before the read and again just before the replace (OP-22), for the person may start editing while the file is read.
 /** @purity non-pure */
-export function refusalBeforeReplacing(road: ReopenCheckRoad, permission: ReopenPermission): ReopenRefusal | null {
+export function refusalBeforeReplacing(
+  road: ReopenCheckRoad,
+  permission: Pick<ReopenPermission, 'canDiscardUnsavedEdits' | 'expectedStamp'>,
+): ReopenRefusal | null {
   const busy = busyReasonOf(road.hands.readSession())
   if (busy !== null) return reopenRefused(busy, PERSON_BUSY_MESSAGE)
   const held = road.hands.readHeld().document
@@ -827,15 +848,33 @@ const REOPEN_REASON_OF_INTAKE_REFUSAL: Readonly<Record<RefusedIntake['refusal'],
   'RS-25': 'schemaViolation',
   'RS-64': 'grsJsonVersionTooNew',
   'RS-91': 'grsJsonVersionTooOld',
+  'RS-120': 'documentInvalid',
   'RS-67': 'openedFileUnreadable',
   'RS-96': 'schemaViolation',
   'RS-109': 'documentInvalid',
+}
+
+// Spec: OP-22, RS-50, RS-121, MR-14, MR-15
+// Why: a reopen that left a task or a link out would lose it from the file at the next save, so nothing is left out.
+/** @purity pure */
+export function exclusionRefusalOf(exclusions: DecodedIntake['exclusions']): ReopenRefusal | null {
+  const tasks = exclusions.droppedTaskNames.map(/** @purity pure */ (name) => name ?? '(no name)')
+  const links = exclusions.skippedPredecessorLinks.map(/** @purity pure */ (link) => `${link.successorName ?? '(no name)'} <- UID ${String(link.predecessorUid)}`)
+  if (tasks.length === 0 && links.length === 0) return null
+  const told = [
+    ...(tasks.length === 0 ? [] : [`${String(tasks.length)} task(s) (RS-50): ${tasks.join(', ')}`]),
+    ...(links.length === 0 ? [] : [`${String(links.length)} predecessor link(s) (RS-121): ${links.join(', ')}`]),
+  ]
+  return reopenRefused('documentInvalid', `GRS did not reopen the file: opening it would leave out ${told.join('; ')}`)
 }
 
 // Spec: OP-22, FR-382, MR-4
 // Why: no FR-382 question and no notification: the person answers broken spots on a Ctrl+R of their own (OP-22).
 /** @purity pure */
 export function refusalOfDecoding(decoded: DecodedIntake | RefusedIntake | UnreadableMspdi | BrokenIntake): ReopenRefusal | null {
+  if ('unlistedFaultCount' in decoded && decoded.structureRefusals.length > 0) {
+    return reopenRefused('documentInvalid', 'GRS did not reopen the file: the task structure was refused (MR-10)', decoded.structureRefusals)
+  }
   if ('unlistedFaultCount' in decoded || 'repaired' in decoded) return reopenRefused('openedFileUnreadable', NOT_WHOLE_MESSAGE)
   if (!('refusal' in decoded)) return null
   if (decoded.isNotParsed === true) return reopenRefused('openedFileUnreadable', NOT_WHOLE_MESSAGE)
@@ -873,6 +912,67 @@ export function heldBackNotificationsOf<THands extends Pick<DocumentFileFlowHand
     /** @purity non-pure */
     release: (): void => {
       for (const [reason, count] of held) outer.raiseNotification(reason, count)
+    },
+  }
+}
+
+export type ImportedFormat = Exclude<ExchangeFormat, 'singleHtml'>
+
+const NO_MSPDI_BASELINE_REASON: NotificationReason = 'RS-122'
+
+// Spec: OP-4, OP-9, QN-22, QN-23, RS-122
+/** @purity non-pure */
+export async function incomingWithBaselineChoice(
+  hands: Pick<DocumentFileFlowHands, 'raiseNotification' | 'readHeld'>,
+  flow: Pick<DocumentFileFlow, 'askWhetherToTakeMspdiBaseline'>,
+  applying: { readonly format: ImportedFormat; readonly choice: OpenChoice; readonly incoming: Document },
+): Promise<Document | null> {
+  const { format, choice, incoming } = applying
+  if (format !== 'mspdi') return incoming
+  const hasBaseline = hasMspdiBaseline(format, incoming)
+  if (choice !== 'baseline') {
+    if (!hasBaseline) return incoming
+    return (await flow.askWhetherToTakeMspdiBaseline('QN-22')) ? incoming : withoutBaseline(incoming)
+  }
+  if (!hasBaseline) {
+    hands.raiseNotification(NO_MSPDI_BASELINE_REASON, null)
+    return null
+  }
+  const isBaselineHeld = (hands.readHeld().document.scheduleData.baselineTasks?.length ?? 0) > 0
+  if (!isBaselineHeld) return incoming
+  return (await flow.askWhetherToTakeMspdiBaseline('QN-23')) ? incoming : null
+}
+
+const MSPDI_BASELINE_CHOICE_MESSAGE =
+  'GRS did not reopen the file: the MSPDI file holds a Baseline; ask the person whether GRS also applies the Baseline, then call again with appliesMspdiBaseline'
+
+// Spec: OP-4, AM-38
+// Why: the Agent API road asks no QN-22 on the screen; a Baseline 0 with the argument left out refuses the reopen (BGQA137 Q8 b).
+/** @purity pure */
+export function baselineChoiceRefusalOf(read: { readonly readIn: { readonly format: ImportedFormat }; readonly incoming: Document }, permission: ReopenPermission): ReopenRefusal | null {
+  if (!hasMspdiBaseline(read.readIn.format, read.incoming) || permission.appliesMspdiBaseline !== null) return null
+  return { ...reopenRefused('importNotApplied', MSPDI_BASELINE_CHOICE_MESSAGE), cause: 'mspdiBaselineChoiceNeeded' }
+}
+
+// Why: the answer names the question by its unchanging English name, never a row id (BGQA122 Q11).
+export const OPEN_AS_QUESTION = 'openAsQuestion'
+
+// Spec: AG-12, AV-15, OP-3, U-61, IMPS-905
+/** @purity non-pure */
+export function askingOpeningFlow<F extends Pick<DocumentFileFlow, 'askHowToOpen' | 'askWhichFileToTakeFrom'>>(flow: F, onAsked: (asked: typeof OPEN_AS_QUESTION) => void): F {
+  return {
+    ...flow,
+    /** @purity non-pure */
+    askHowToOpen: (discarded, incomingFile, documentFormat) => {
+      const answer = flow.askHowToOpen(discarded, incomingFile, documentFormat)
+      onAsked(OPEN_AS_QUESTION)
+      return answer
+    },
+    /** @purity non-pure */
+    askWhichFileToTakeFrom: (mergeCandidates) => {
+      const answer = flow.askWhichFileToTakeFrom(mergeCandidates)
+      onAsked(OPEN_AS_QUESTION)
+      return answer
     },
   }
 }

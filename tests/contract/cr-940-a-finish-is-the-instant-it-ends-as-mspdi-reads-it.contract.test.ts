@@ -75,7 +75,7 @@ function documentOf(kind: Kind): Document {
       taskRow(DESIGN, { name: 'Design', start: `2027-01-04T${kind.startTime}`, finish: endOf(kind, '2027-01-06') }),
       taskRow(BUILD, {
         name: 'Build', start: `2027-01-04T${kind.startTime}`, finish: endOf(kind, '2027-01-12'),
-        actualStart: `2027-01-04T${kind.startTime}`, stop: endOf(kind, '2027-01-05'),
+        actualStart: `2027-01-04T${kind.startTime}`, actualStop: endOf(kind, '2027-01-05'),
       }),
       taskRow(SHIP, { name: 'Ship', start: endOf(kind, '2027-01-05'), finish: endOf(kind, '2027-01-05'), milestone: true }),
     ],
@@ -234,19 +234,19 @@ describe('Scenario Outline: A day GRS writes on the finish side reads back as th
         expect(panelText(after, BUILD, 'actualFinish')).toBe(ENTERED)
       })
 
-      it(`the dummy actual end let go (GA-6, W6): Task.stop ${kind.written}, the Actual Bar ends on 2027-01-08`, () => {
+      it(`the dummy actual end let go (GA-6, W6): Task.actualStop ${kind.written}, the Actual Bar ends on 2027-01-08`, () => {
         const built = grabbedTo(documentOf(kind), DESIGN, 'GA-6')
-        const stop = taskIn(built.loop.document(), DESIGN).stop
+        const stop = taskIn(built.loop.document(), DESIGN).actualStop
         expect(stop).toBe(kind.written)
         expect(shownDay(stop, finishSideDayOf)).toBe(ENTERED)
         expect(lastDrawnDay(built, actualBox(built.loop, DESIGN))).toBe(ENTERED)
       })
 
-      it(`the dummy actual start let go (GA-5, W6): Task.stop ${kind.written}, the Actual Bar starts and ends on 2027-01-08`, () => {
+      it(`the dummy actual start let go (GA-5, W6): Task.actualStop ${kind.written}, the Actual Bar starts and ends on 2027-01-08`, () => {
         const built = grabbedTo(documentOf(kind), DESIGN, 'GA-5')
         const task = taskIn(built.loop.document(), DESIGN)
-        expect([task.actualStart, task.stop]).toEqual([`${ENTERED}T${kind.startTime}`, kind.written])
-        expect(shownDay(task.stop, finishSideDayOf)).toBe(ENTERED)
+        expect([task.actualStart, task.actualStop]).toEqual([`${ENTERED}T${kind.startTime}`, kind.written])
+        expect(shownDay(task.actualStop, finishSideDayOf)).toBe(ENTERED)
         const box = actualBox(built.loop, DESIGN)
         expect([firstDrawnDay(built, box), lastDrawnDay(built, box)]).toEqual([ENTERED, ENTERED])
       })
@@ -609,9 +609,9 @@ function diagnosedDocumentOf(kind: Kind): Document {
   return asDocument({
     tasks: [
       taskRow(DESIGN, { name: 'Design', start: `2027-01-04T${kind.startTime}`, finish: endOf(kind, '2027-01-06') }),
-      taskRow(POUR, { name: 'Pour', start: `2027-01-04T${kind.startTime}`, finish: endOf(kind, '2027-01-07'), actualStart: `2027-01-04T${kind.startTime}`, percentComplete: 30 }),
+      taskRow(POUR, { name: 'Pour', start: `2027-01-04T${kind.startTime}`, finish: endOf(kind, '2027-01-07'), actualStart: `2027-01-04T${kind.startTime}` }),
       taskRow(LATER, { name: 'Later', start: `2027-01-11T${kind.startTime}`, finish: endOf(kind, '2027-01-13') }),
-      taskRow(BUILD, { name: 'Build', start: `2027-01-04T${kind.startTime}`, finish: endOf(kind, '2027-01-14'), actualStart: `2027-01-04T${kind.startTime}`, percentComplete: 10 }),
+      taskRow(BUILD, { name: 'Build', start: `2027-01-04T${kind.startTime}`, finish: endOf(kind, '2027-01-14'), actualStart: `2027-01-04T${kind.startTime}` }),
     ],
     project: {
       startDate: `2027-01-01T${kind.startTime}`, defaultStartTime: kind.startTime, defaultFinishTime: kind.finishTime,
@@ -659,7 +659,7 @@ describe('Scenario: A fix that moves a held 00:00:00 status date writes the day 
   for (const kind of [NORMAL, MIDNIGHT_8]) {
     it(`defaultFinishTime ${kind.finishTime}: the status date moves to the actual start 2027-01-07 and reads back as 2027-01-07`, () => {
       const document = asDocument({
-        tasks: [taskRow(DESIGN, { name: 'Design', start: `2027-01-04T${kind.startTime}`, finish: endOf(kind, '2027-01-12'), actualStart: '2027-01-07T08:00:00', percentComplete: 10 })],
+        tasks: [taskRow(DESIGN, { name: 'Design', start: `2027-01-04T${kind.startTime}`, finish: endOf(kind, '2027-01-12'), actualStart: '2027-01-07T08:00:00' })],
         project: { startDate: `2027-01-01T${kind.startTime}`, defaultStartTime: kind.startTime, defaultFinishTime: kind.finishTime, statusDate: endOf(kind, '2027-01-05') },
         scheduleData: { scheduleDataTimeZone: { utcOffset: '+09:00' } },
       })
@@ -688,7 +688,7 @@ describe('Scenario: The late check and the progress line read a held 00:00:00 as
     })
 
     it(`defaultFinishTime ${kind.finishTime}: the progress line of a task stopped on 2027-01-05 stands on 2027-01-06; a milestone not started on 2027-01-05 stands on its day`, () => {
-      const stopped = bareTask({ start: `2027-01-04T${kind.startTime}`, finish: endOf(kind, '2027-01-12'), actualStart: `2027-01-04T${kind.startTime}`, stop: endOf(kind, '2027-01-05') })
+      const stopped = bareTask({ start: `2027-01-04T${kind.startTime}`, finish: endOf(kind, '2027-01-12'), actualStart: `2027-01-04T${kind.startTime}`, actualStop: endOf(kind, '2027-01-05') })
       const milestone = bareTask({ start: endOf(kind, '2027-01-05'), finish: endOf(kind, '2027-01-05'), milestone: true })
       const statusDay = finishSideDayOf(endOf(kind, ENTERED))
       if (statusDay === null) throw new Error('premise: the status date reads')
@@ -704,7 +704,7 @@ const PAUSED = 10
 function pausedMilestoneDocument(resume: string): Document {
   return asDocument({
     tasks: [taskRow(PAUSED, { name: 'Paused', start: '2027-01-11T17:00:00', finish: '2027-01-11T17:00:00', milestone: true,
-      actualStart: '2027-01-05T17:00:00', stop: '2027-01-06T17:00:00', resume, resumeValid: true })],
+      actualStart: '2027-01-05T17:00:00', actualStop: '2027-01-06T17:00:00', plannedResume: resume, isSuspended: true })],
     project: { startDate: '2027-01-01T08:00:00', defaultStartTime: '08:00:00', defaultFinishTime: '17:00:00', statusDate: `${ENTERED}T17:00:00` },
     scheduleData: { scheduleDataTimeZone: { utcOffset: '+09:00' } },
     settings: { isTimeOfDayVisible: false, scrollPosition: JANUARY_SCROLL },
@@ -713,11 +713,11 @@ function pausedMilestoneDocument(resume: string): Document {
 
 // Spec: WT-5, IMPS-766, BD-1
 describe('Scenario: A paused milestone reads its resume on the finish side (WT-5)', () => {
-  const pausedTask = (part: Record<string, unknown>): Task => taskRow(9, { milestone: true, resumeValid: true, ...part }) as unknown as Task
+  const pausedTask = (part: Record<string, unknown>): Task => taskRow(9, { milestone: true, ...part }) as unknown as Task
   for (const kind of [NORMAL, MIDNIGHT_8]) {
     it(`defaultFinishTime ${kind.finishTime}: a milestone paused to resume on 2027-01-07 is late on 2027-01-08, and its progress point stands on 2027-01-07`, () => {
       const paused = pausedTask({ start: endOf(kind, '2027-01-11'), finish: endOf(kind, '2027-01-11'), actualStart: endOf(kind, '2027-01-05'),
-        stop: endOf(kind, '2027-01-06'), resume: endOf(kind, '2027-01-07') })
+        actualStop: endOf(kind, '2027-01-06'), plannedResume: endOf(kind, '2027-01-07'), isSuspended: true })
       const statusDay = finishSideDayOf(endOf(kind, ENTERED))
       if (statusDay === null) throw new Error('premise: the status date reads')
       expect(isDelayed(paused, statusDay)).toBe(true)
@@ -749,9 +749,9 @@ describe('Scenario: The resume icon reads its day on the side of its task (WT-5)
       const built = stage(asDocument({
         tasks: [
           taskRow(RESUMED_BAR, { name: 'Resumed', start: `2027-01-04T${kind.startTime}`, finish: endOf(kind, '2027-01-12'),
-            actualStart: `2027-01-04T${kind.startTime}`, stop: endOf(kind, '2027-01-05'), resume: `2027-01-07T${kind.startTime}`, resumeValid: true }),
+            actualStart: `2027-01-04T${kind.startTime}`, actualStop: endOf(kind, '2027-01-05'), plannedResume: `2027-01-07T${kind.startTime}`, isSuspended: true }),
           taskRow(PAUSED, { name: 'Paused', start: endOf(kind, '2027-01-11'), finish: endOf(kind, '2027-01-11'), milestone: true,
-            actualStart: endOf(kind, '2027-01-05'), stop: endOf(kind, '2027-01-06'), resume: endOf(kind, '2027-01-07'), resumeValid: true }),
+            actualStart: endOf(kind, '2027-01-05'), actualStop: endOf(kind, '2027-01-06'), plannedResume: endOf(kind, '2027-01-07'), isSuspended: true }),
         ],
         project: { startDate: `2027-01-01T${kind.startTime}`, defaultStartTime: kind.startTime, defaultFinishTime: kind.finishTime, statusDate: endOf(kind, ENTERED) },
         scheduleData: { scheduleDataTimeZone: { utcOffset: '+09:00' } },
@@ -811,7 +811,7 @@ describe('Scenario: In a normal document only the Status Line command and the mi
 
   it('every date-time the normal document holds reads the same day on the finish side and by its date text', () => {
     const tasks = documentOf(NORMAL).scheduleData.tasks ?? []
-    const texts = tasks.flatMap((task) => [task.start, task.finish, task.actualStart, task.stop, task.actualFinish])
+    const texts = tasks.flatMap((task) => [task.start, task.finish, task.actualStart, task.actualStop, task.actualFinish])
       .filter((text): text is string => typeof text === 'string')
     expect(texts.length).toBeGreaterThan(5)
     for (const text of texts) expect(shownDay(text, finishSideDayOf)).toBe(shownDay(text, dayOf))

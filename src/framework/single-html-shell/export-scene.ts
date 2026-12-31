@@ -20,7 +20,7 @@ import {
   type ScreenRect,
   type ScreenRegions,
 } from '../../entity/layout-engine/screen-regions/screen-regions'
-import { settingsOf } from '../../use-case/edit-document/edit-document'
+import { actualToPlannedDurationPercentCounterOf, settingsOf } from '../../use-case/edit-document/edit-document'
 import { dualCursorDatesIn } from '../../use-case/advance-screen-session/advance-screen-session'
 import { pictureSessionOf } from '../../use-case/share-schedule-image/share-schedule-image'
 import type { ExportScene } from '../../adapter/image-exporter/image-exporter'
@@ -59,6 +59,7 @@ function screenExportViewOf(
     undefined,
     environment.taskGroupControlsHeightPx,
     shownTaskUids,
+    actualToPlannedDurationPercentCounterOf(document.scheduleData),
   )
   return { regions, settings, layout, dualCursor }
 }
@@ -117,6 +118,7 @@ function spanExportViewOf(
     undefined,
     undefined,
     shownTaskUids,
+    actualToPlannedDurationPercentCounterOf(document.scheduleData),
   )
   const lastTaskGroupBottom = layout.taskGroups.reduce((bottom, taskGroup) => Math.max(bottom, taskGroup.y + taskGroup.height), reach.taskGroupLanes.y)
   const belowTaskGroupLanes = reach.scheduleCanvas.y + reach.scheduleCanvas.height - (reach.taskGroupLanes.y + reach.taskGroupLanes.height)

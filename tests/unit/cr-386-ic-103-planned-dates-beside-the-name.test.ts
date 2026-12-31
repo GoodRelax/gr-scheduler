@@ -160,8 +160,7 @@ const task = (one: Planned): Task =>
     start: atDayStart(one.start),
     finish: endOf(one.finish),
     milestone: one.milestone,
-    ...(one.actual === true ? { actualStart: atDayStart(one.start), stop: endOf(one.finish) } : {}),
-    percentComplete: 0,
+    ...(one.actual === true ? { actualStart: atDayStart(one.start), actualStop: endOf(one.finish) } : {}),
     siblingIndex: one.uid - 1,
     grs: { style: blankTaskStyle(one.milestone), taskGroupId: rowIdOf(one.uid) },
   }) as unknown as Task

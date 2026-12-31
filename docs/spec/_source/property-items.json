@@ -53,10 +53,10 @@
    ],
    "shownFor": "both",
    "note": {
-    "ja": "編集できる。入口と選び方は `FR-008` の表 T-225 が持つ。 ⚠️ **`Task` の列ではない** —— 実体は `Assignment` であり、表示する名は割当から導出する"
+    "ja": "GRS は割当から担当名を求める。利用者は着手後も担当を変更できる（`FR-008`・表 T-225）。GRS は担当の変更を通知しない。"
    },
    "mspdi": {
-    "ja": "`Assignment/ResourceUID`（`mspdi_pj12.xsd:3207`・`xsd:integer`）。名は `Resource/Name`"
+    "ja": "GRS は担当のいる葉のタスクに `Assignment/ResourceUID` を書く。GRS は子を持つ親タスクの担当名を `Task/Contact` に書く（`EX-41`・`EX-50`）。"
    }
   },
   {
@@ -72,7 +72,7 @@
     "ja": "**予定**の開始日"
    },
    "mspdi": {
-    "ja": "`Task/Start`"
+    "ja": "`Task/Start`（入力は予定、出力は表 T-764）"
    }
   },
   {
@@ -88,7 +88,7 @@
     "ja": "**予定**の終了日。⭐ 開始日と別の行にする —— 1 行に 2 つの日付を並べると、名が 2 つの値を兼ね、狭いパネルで折り返す"
    },
    "mspdi": {
-    "ja": "`Task/Finish`"
+    "ja": "`Task/Finish`（入力は予定、出力は表 T-764）"
    }
   },
   {
@@ -106,7 +106,7 @@
     "ja": "マイルストーンの**予定**の日。1 つの入力で `start` と `finish` へ同じ日を書く（表 T-108 の `CM-105`） —— MSPDI のマイルストーンは開始と終了が同じ日である。空のまま確定したときの扱いは `FR-006` の `start` ／ `finish` の欄と同じ"
    },
    "mspdi": {
-    "ja": "`Task/Start` `Task/Finish`（同じ日）"
+    "ja": "`Task/Start`・`Task/Finish`（入力は予定、出力は表 T-764）"
    }
   },
   {
@@ -119,7 +119,7 @@
    ],
    "shownFor": "task",
    "note": {
-    "ja": ""
+    "ja": "未着手のタスクに実績開始日を入れたとき、GRS は、入れた日時を `actualStart` として、表 T-245 の `GO-6` と同じ規則で `actualStop` を求め、`actualStart` と `actualStop` を 1 回の `CM-13` で置いて進行中（表 T-019 の `PA-2`）にする —— 実績開始日だけを持つタスクは無い（`PA-2` は `actualStop` を要る）。<br>マイルストーンは `PR-36` に従う。"
    },
    "mspdi": {
     "ja": "`Task/ActualStart`"
@@ -169,16 +169,16 @@
    ],
    "shownFor": "task",
    "note": {
-    "ja": "文書の列ではない —— `FR-011` が日時から数えた実績の長さ（分。端の日が非稼働日ならその日を稼働日の時間帯の 1 組で数える）。入れた長さは、時刻を表示する文書（`FR-158`）では `d` ／ `h` ／ `m` で読み（同要求の 表 T-375 の `TX-3`・`TX-10`）、表示しない文書では整数の稼働日で読む。入れると、`actualStart` から入れた長さだけ稼働時間を進めた瞬間を実績の終わり（完了していれば `actualFinish`、それ以外は `stop`）に置く。欄の入力は日付の欄と同じ幅で、右に単位の語（`FR-006`）"
+    "ja": "GRS は `IMPS-412`〜`IMPS-414` に従って実績の長さを分で求める。GRS は時刻を表示する間は `d`・`h`・`m`、時刻を隠す間は整数の稼働日で入力を読む（`FR-158`・`TX-3`・`TX-10`）。GRS は `Task.actualStart` から入力分の稼働時間を進めて、完了時は `Task.actualFinish`、進行中と中断中は `Task.actualStop` を決める。GRS は日付欄と同じ幅の入力欄の右に単位を示す（`FR-006`）。"
    },
    "mspdi": {
-    "ja": "`Task/ActualDuration`"
+    "ja": "—（`Task/ActualDuration` は `EX-32` の期間を表し、非稼働日の端の日を数えない —— `LM-22`。）"
    }
   },
   {
    "id": "PR-9",
    "columns": [
-    "percentComplete"
+    "actualToPlannedDurationPercent"
    ],
    "inputKinds": [
     "数値"
@@ -186,42 +186,42 @@
    "isReadOnly": true,
    "shownFor": "task",
    "note": {
-    "ja": "**読み取り専用。** 型と算出は `FR-012`"
+    "ja": "GRS は `FR-012` の予実期間比を読み取り専用で示す。GRS は計算値を文書に保存しない。"
    },
    "mspdi": {
-    "ja": "`Task/PercentComplete`"
+    "ja": "—（`Task/PercentComplete` は `EX-31` の完了率を表す。）"
    }
   },
   {
    "id": "PR-7",
    "columns": [
-    "resume"
+    "plannedResume"
    ],
    "inputKinds": [
     "日時"
    ],
    "shownFor": "task",
    "note": {
-    "ja": "中断したときだけ入る"
+    "ja": "GRS は `PA-3` の再開予定日を示す。"
    },
    "mspdi": {
-    "ja": "`Task/Resume`"
+    "ja": "GRS は `Task/Resume` を読み、出力を省く（`EX-29`）。"
    }
   },
   {
    "id": "PR-8",
    "columns": [
-    "resumeValid"
+    "isSuspended"
    ],
    "inputKinds": [
     "真偽"
    ],
    "shownFor": "task",
    "note": {
-    "ja": "`false` = 再開日未定の中断"
+    "ja": "GRS は `PA-3` と `PA-4` だけに `true` を記録する。GRS は中断以外の状態ではキーを省く。"
    },
    "mspdi": {
-    "ja": "`Task/ResumeValid`"
+    "ja": "GRS は表 T-762 に従って中断を判定する。GRS は `EX-29`・`EX-30` に従って再開情報を省く。"
    }
   },
   {

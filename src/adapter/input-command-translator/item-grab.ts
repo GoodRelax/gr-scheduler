@@ -219,7 +219,7 @@ function resumeMarkWrite(context: InputContext, release: PointerInput, uid: numb
   const project = projectOf(scheduleDataOf(context))
   return changed([{
     type: 'setTaskProgressStatus', taskUid: uid, progressStatus: 'suspendedWithResumeDate', actualStart: task.actualStart,
-    stop: textOfFinishSide(lastDay, project), resume: textOfStartSide(resume, project, task.milestone === true),
+    actualStop: textOfFinishSide(lastDay, project), plannedResume: textOfStartSide(resume, project, task.milestone === true),
   }])
 }
 

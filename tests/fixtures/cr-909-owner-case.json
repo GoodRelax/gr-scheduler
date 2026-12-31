@@ -29,7 +29,7 @@
    "isActualBarVisible": false,
    "isBaselineOutlineVisible": false,
    "isAssigneeLabelVisible": false,
-   "isPercentCompleteLabelVisible": false,
+   "isActualToPlannedDurationLabelVisible": false,
    "isProgressStatusMarkVisible": false,
    "isPlanDatesVisible": false,
    "isDependencyLineVisible": true,
@@ -97,7 +97,6 @@
     "name": "テストと準備と考え事と",
     "start": "2027-02-26T08:00:00",
     "finish": "2027-04-07T17:00:00",
-    "percentComplete": 0,
     "grs": {
      "style": {
       "taskShape": "rectangle",
@@ -123,7 +122,6 @@
     "name": "テスト",
     "start": "2027-02-15T08:00:00",
     "finish": "2027-02-22T17:00:00",
-    "percentComplete": 0,
     "grs": {
      "style": {
       "taskShape": "rectangle",

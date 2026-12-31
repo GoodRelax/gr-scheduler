@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { Document } from '../../src/entity/document-model/document/document'
 import type { DelayDiagnosisReport } from '../../src/entity/document-model/schedule/schedule'
+import { specTable } from '../contract/spec-table'
 import { REQUIREMENTS, taskOf } from './cr-541-stage'
 import {
   A0,
@@ -36,12 +37,23 @@ describe('CR-826 -- the sentences these cases are driven by', () => {
     '`GRS` は、`IMPS-615` の日の比べ方を 表 T-312 の `VO-1` と同じとすること（`FR-054`）。',
     '`GRS` は、着手済みの `Task` を、開始が基準日より後でも今のまま描くこと。',
     '`GRS` は、`IMPS-615` で `Task Group Lanes` の印だけを外すこと。`GRS` は、`IMPS-615` で診断の結果を変えないこと。',
-    '`GRS` は、表 T-312 の `VO-1`・`VO-2` の「基準日より前」を日で比べること（`FR-054`）。',
+    // Spec: IMPS-583, VO-1
+    '`GRS` は、表 T-312 の `VO-1` で予定開始日と基準日を日で比べること（`FR-054`）。',
     '⭐ 表 T-315 の条件は診断の結果であり、`Task Group Lanes` に描くかは `FR-133` の `IMPS-615` が決める',
     '⚠️ `Task Group Lanes` に描く印ではない —— 予定の開始が基準日より後で未着手の `Task` も、本行は 表 T-315 の行を持つ',
     '⚠️ 紫を `Task Group Lanes` に描くかは `FR-133` が決める —— 予定の開始が基準日より後で未着手の `Task` は、表 T-316 の範囲に数えるが、`Task Group Lanes` に紫を描かない（表 T-425 の `IMPS-615`）。',
   ])('the requirements still say: %s', (sentence) => {
     expect(REQUIREMENTS).toContain(sentence)
+  })
+
+  // Spec: VO-2
+  it('VO-2: the retired viewpoint has no diagnosis condition', () => {
+    const retiredViewpoint = specTable('T-312').rows.find((row) => row.id === 'VO-2')
+    expect(retiredViewpoint?.cells).toEqual([
+      '（欠番 —— CR-949 で消した —— 表 T-019 の組により、着手済みのタスクは必ず実績最終日か実績終了日を持ち、実績の日付の記載漏れは起きない —— 席番号を別の物に割り当て直さない）',
+      '—',
+      '—',
+    ])
   })
 })
 

@@ -11,12 +11,13 @@ import type { Task, TaskGroup } from '../../src/entity/document-model/schedule/s
 import { editTaskGroup, type TaskGroupCommand } from '../../src/use-case/edit-document/edit-document'
 import { editTask } from '../../src/use-case/edit-document/edit-task'
 
+// Spec: DU-1
 const PAIRED =
-  'コピー元の親もコピーするとき、`GRS` は、コピーの親タスクを、コピー元の親のコピーにすること。'
+  '作成者がコピー元の親も複製するとき、`GRS` は親のコピーを子のコピーの親にすること。'
 const INFERRED =
-  'コピー元の親をコピーしないとき（コピー元が親を持たないときを含む）、`GRS` は、コピーの親タスクを、コピーを載せたタスクグループから推定すること'
+  'コピー元に親がないか作成者が親を複製しないとき、`GRS` はコピーの所属先から根へたどって最初に導出元を持つタスクグループの導出元をコピーの親にすること（表 T-015a の `HM-12`）。'
 const OWN_TASK_GROUP =
-  'もしコピーを載せたタスクグループの導出元がコピー自身かコピー元である場合、`GRS` は、`DU-1` のたどりを、コピーを載せたタスクグループの親のタスクグループから始めること。'
+  'もし所属先の導出元がコピーかコピー元である場合、`GRS` は所属先の親のタスクグループからたどること。'
 const DERIVED_TASK_GROUP =
   '代表のタスク（`representativeTaskUid`）を持つタスクグループを代表の `Task` と一緒にコピーしたとき、`GRS` は、コピーのタスクグループの代表のタスクを、代表の `Task` のコピーにすること。'
 
@@ -61,7 +62,7 @@ function baseDocument(): Document {
   const sample = read.document.scheduleData.tasks?.[0] as Task
   const ridesOn = new Map<number, string>([[Q, G_Q], [P, G_P], [C, G_P], [X, G_X], [Y, G_X], [D, G_X]])
   // Why: a figure task holds no record and no links; the template's first task holds both.
-  const { actualStart: _a, stop: _s, actualFinish: _f, resume: _r, resumeValid: _v, predecessorLinks: _l, parentTaskUid: _p, ...bare } =
+  const { actualStart: _a, actualStop: _s, actualFinish: _f, plannedResume: _r, isSuspended: _v, predecessorLinks: _l, parentTaskUid: _p, ...bare } =
     sample
   const task = (uid: number, parentTaskUid: number | null, name: string): Task => ({
     ...bare,
@@ -69,7 +70,6 @@ function baseDocument(): Document {
     ...(parentTaskUid === null ? {} : { parentTaskUid }),
     siblingIndex: uid,
     name,
-    percentComplete: 0,
     grs: { style: sample.grs.style, taskGroupId: ridesOn.get(uid) as string },
   })
   const sampleTaskGroup = read.document.scheduleData.taskGroups?.[0] as TaskGroup

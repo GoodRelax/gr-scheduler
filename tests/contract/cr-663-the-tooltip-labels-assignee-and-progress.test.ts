@@ -39,12 +39,11 @@ const TL_7_NONE = '対象が 1 人もいないとき、`GRS` は、担当の行�
 const TL_7_NO_COUNT_FORM =
   '`GRS` は、担当の行に、担当ラベルの `-`（表 T-225 の `AS-2`）も、先頭 1 名と残りの人数の形もコピーしないこと'
 const TL_8_LINE =
-  '`GRS` は、完了率の語、`:`、半角空白 1 つ、`percentComplete`、半角空白 1 つ、`(`、状態の語、`)` の順に書くこと'
-const TL_8_THE_WORD =
-  '`GRS` は、完了率の語を、`FR-038` の辞書の `delayReportColumns` の `DT-3` の語とすること'
+  'タスクが `actualStart` を持つ間、`GRS` は、予実期間比の語、`:`、半角空白 1 つ、予実期間比の整数、`%`、半角空白 1 つ、`(`、状態の語、`)` の順に書くこと'
+const TL_8_THE_WORD = '`GRS` は、`FR-038` の辞書の `delayReportColumns` の `DT-3` から予実期間比の語を取ること'
 const TL_8_UNROUNDED =
-  '`GRS` は、`percentComplete` を、`FR-090` の完了率ラベルと同じく整数と百分率の記号で、丸めずに書くこと'
-const TL_8_NO_LINE = '`percentComplete` が空のときと、未着手（`actualStart` が空）のとき、`GRS` は、完了率の行を出さないこと'
+  '`GRS` は、`FR-090` の `IMPS-921` と同じく、`FR-012` が定める `actualToPlannedDurationPercent` を再び丸めず、0% も 100% を超える値も示すこと'
+const TL_8_NO_LINE = '`actualStart` が空の間、`GRS` は予実期間比の行を出さないこと'
 const FR_059_WORK_ONLY =
   '担当ラベルを描くとき、`GRS` は、**作業資源だけ**を対象とし、材料資源・費用資源・名前が空の資源を出さないこと。'
 
@@ -208,7 +207,9 @@ const namesPart = (line: string, language: Language): string => line.slice(ASSIG
 // Why: a name of a given length in code points, built of one wide character so its count is plain.
 const nameOf = (head: string, length: number): string => head + '鈴'.repeat(Math.max(0, length - codePoints(head)))
 
-const STARTED = { actualStart: day(2), percentComplete: 50 }
+// Why: the plan runs day 2 to day 8; a stop at the end of 2026-03-04 is half of it (FR-012).
+const HALF_STOP = '2026-03-04T17:00:00'
+const STARTED = { actualStart: day(2), actualStop: HALF_STOP }
 
 describe('CR-663 -- the words the cases below are written against', () => {
   it('TL-7 and TL-8 still say what the cases press', () => {
@@ -339,21 +340,20 @@ for (const language of ['ja', 'en'] as const) {
 
   describe(`CR-663 TL-8 -- the progress line (${language})`, () => {
     it(`TL-8 「${TL_8_LINE}」 / 「${TL_8_THE_WORD}」`, () => {
-      const tip = tipOf({ actualStart: day(2), percentComplete: 50 }, [], language)
+      const tip = tipOf(STARTED, [], language)
       expect(progressLinesOf(tip, language)).toEqual([PROGRESS_LINE(language, 50)])
       expect(linesOf(tip), 'the bare percent line is gone').not.toContain('50%')
     })
 
-    it(`TL-8 「${TL_8_UNROUNDED}」: a started task at 0 writes 0%`, () => {
-      const tip = tipOf({ actualStart: day(2), percentComplete: 0 }, [], language)
-      expect(progressLinesOf(tip, language)).toEqual([PROGRESS_LINE(language, 0)])
+    // Why: a started task holds at least one working day, so the case presses the side past 100%; SCN-306 holds the 0%.
+    it(`TL-8 「${TL_8_UNROUNDED}」: a started task past its plan writes more than 100%`, () => {
+      const tip = tipOf({ actualStart: day(2), actualStop: '2026-03-10T17:00:00' }, [], language)
+      expect(progressLinesOf(tip, language)).toEqual([PROGRESS_LINE(language, 117)])
     })
 
     it(`TL-8 「${TL_8_NO_LINE}」`, () => {
-      const notStarted = tipOf({ percentComplete: 50 }, [], language)
+      const notStarted = tipOf({}, [], language)
       expect(progressLinesOf(notStarted, language)).toEqual([])
-      const empty = tipOf({ actualStart: day(2) }, [], language)
-      expect(progressLinesOf(empty, language)).toEqual([])
     })
 
     it('TL-1: the assignee line stands right above the progress line', () => {
@@ -366,9 +366,9 @@ for (const language of ['ja', 'en'] as const) {
 }
 
 describe('CR-663 -- the English words', () => {
-  it('en: "Assignee: " and "% Complete: "', () => {
+  it('en: "Assignee: " and "Actual to Planned Duration: "', () => {
     const tip = tipOf(STARTED, [{ uid: 95, name: 'Ada' }], 'en')
     expect(linesOf(tip)).toContain('Assignee: Ada')
-    expect(linesOf(tip)).toContain('% Complete: 50% (In progress)')
+    expect(linesOf(tip)).toContain('Actual to Planned Duration: 50% (In progress)')
   })
 })

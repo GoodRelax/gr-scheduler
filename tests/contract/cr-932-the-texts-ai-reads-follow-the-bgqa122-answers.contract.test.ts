@@ -1,4 +1,4 @@
-// File: cr-932-the-texts-ai-reads-follow-the-bgqa122-answers.contract.test: CR-932 (BGQA122 Q8, Q11) and CR-930 4.1: the values and the texts the AI reads from importDocument and beginTaskActual.
+// File: cr-932-the-texts-ai-reads-follow-the-bgqa122-answers.contract.test: CR-932 (BGQA122 Q8, Q11) and CR-930 4.1: the values and the texts the AI reads from importDocument and setTaskProgressStatus.
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -161,7 +161,7 @@ const JAPAN_MINUTES = 9 * 60
 function japanWithTimeShown(): Document {
   const base = oneTaskGroupDocument('Japan plan', HERE_TASK_GROUP, 1)
   const held = (base.scheduleData.tasks ?? [])[0] as Task
-  const { actualStart: _a, actualFinish: _f, stop: _s, resume: _r, ...plan } = held as Task & Record<string, unknown>
+  const { actualStart: _a, actualFinish: _f, actualStop: _s, plannedResume: _r, ...plan } = held as Task & Record<string, unknown>
   const task = { ...plan, uid: 1, name: 'Fix', start: '2027-01-04T08:00:00', finish: '2027-01-08T17:00:00' } as Task
   return {
     ...base,
@@ -178,14 +178,15 @@ async function begun(start: string, finish: string): Promise<{ readonly answer: 
   const api = installAgentApi({ ...built.loop.agentApiSeams(), writerName: 'cr-932-agent', schemaVersion: SCHEMA_VERSION } as never)
   const answer = api.applyCommands({
     expectedStamp: api.readStamp(),
-    commands: [{ type: 'beginTaskActual', taskUid: 1, grabbedPoint: 'barDummyStart', releasedPlace: { start, finish }, snapMinutes: 30 }],
+    commands: [{ type: 'setTaskProgressStatus', taskUid: 1, progressStatus: 'inProgress', actualStart: start, actualStop: finish }],
   } as never) as unknown as Applied
   await settle()
   return { answer, task: built.loop.document().scheduleData.tasks?.find((one) => one.uid === 1) }
 }
 
-describe('Scenario: an offset on releasedPlace is converted to the time zone of the document (CR-930 4.1, IMPS-764, IV-14)', () => {
-  it('releasedPlace start "2027-01-04T09:00:00+05:30" and finish "2027-01-05T09:00:00.500Z" give actualStart "2027-01-04T12:30:00"', async () => {
+// Why: CR-949 took beginTaskActual and its releasedPlace off the AI's commands (SCN-330); setTaskProgressStatus carries the dates now.
+describe('Scenario: an offset on a setTaskProgressStatus date is converted to the time zone of the document (CR-930 4.1, IMPS-764, IV-14)', () => {
+  it('actualStart "2027-01-04T09:00:00+05:30" and actualStop "2027-01-05T09:00:00.500Z" give actualStart "2027-01-04T12:30:00"', async () => {
     const { answer, task } = await begun('2027-01-04T09:00:00+05:30', '2027-01-05T09:00:00.500Z')
     expect(answer.refusal?.reason, 'the answer is not refused with unusableDate').not.toBe('unusableDate')
     expect(answer.isAccepted).toBe(true)
@@ -196,7 +197,7 @@ describe('Scenario: an offset on releasedPlace is converted to the time zone of 
     ['an offset', '2027-01-04T09:00:00+05:30'],
     ['Z', '2027-01-04T01:30:00Z'],
     ['fractional seconds', '2027-01-04T10:30:00.500'],
-  ])('releasedPlace.start with %s (%s) lands where convertedDateTimeOf puts it', async (_what, start) => {
+  ])('actualStart with %s (%s) lands where convertedDateTimeOf puts it', async (_what, start) => {
     const { answer, task } = await begun(start, start)
     expect(answer.isAccepted).toBe(true)
     expect(task?.actualStart).toBe(convertedDateTimeOf(start, JAPAN_MINUTES, JAPAN_MINUTES).text)
@@ -254,7 +255,7 @@ function midnightDocument(): Document {
   return asDocument({
     tasks: [
       taskRow(DESIGN_UID, { name: 'Design', start: '2027-01-04T00:00:00', finish: '2027-01-06T00:00:00' }),
-      taskRow(BUILD_UID, { name: 'Build', start: '2027-01-04T00:00:00', finish: '2027-01-12T00:00:00', actualStart: '2027-01-04T00:00:00', stop: '2027-01-05T00:00:00' }),
+      taskRow(BUILD_UID, { name: 'Build', start: '2027-01-04T00:00:00', finish: '2027-01-12T00:00:00', actualStart: '2027-01-04T00:00:00', actualStop: '2027-01-05T00:00:00' }),
       taskRow(SHIP_UID, { name: 'Ship', start: '2027-01-05T00:00:00', finish: '2027-01-05T00:00:00', milestone: true }),
     ],
     project: { startDate: '2027-01-01T00:00:00', defaultStartTime: NO_FINISH_TIME, defaultFinishTime: NO_FINISH_TIME, statusDate: '2027-01-05T00:00:00' },
@@ -353,14 +354,14 @@ describe('Scenario Outline: a day GRS writes by the day reads back as the same l
 
   it('the dummy actual end let go on 2027-01-08 (GA-6): stop "2027-01-09T00:00:00", the Actual Bar ends on 2027-01-08', () => {
     const built = grabbedTo(DESIGN_UID, 'GA-6')
-    expect(taskIn(built.loop.document(), DESIGN_UID)?.stop).toBe('2027-01-09T00:00:00')
+    expect(taskIn(built.loop.document(), DESIGN_UID)?.actualStop).toBe('2027-01-09T00:00:00')
     expect(daysOfBox(built, actualBox(built.loop, DESIGN_UID))).toEqual(['2027-01-04', '2027-01-08'])
   })
 
   it('the dummy actual start let go on 2027-01-08 (GA-5, task-plan-actual): actualStart "2027-01-08T00:00:00" and stop "2027-01-09T00:00:00", the Actual Bar stands on 2027-01-08 alone', () => {
     const built = grabbedTo(DESIGN_UID, 'GA-5')
     const task = taskIn(built.loop.document(), DESIGN_UID)
-    expect([task?.actualStart, task?.stop]).toEqual(['2027-01-08T00:00:00', '2027-01-09T00:00:00'])
+    expect([task?.actualStart, task?.actualStop]).toEqual(['2027-01-08T00:00:00', '2027-01-09T00:00:00'])
     expect(daysOfBox(built, actualBox(built.loop, DESIGN_UID))).toEqual(['2027-01-08', '2027-01-08'])
   })
 

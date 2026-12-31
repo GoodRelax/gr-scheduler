@@ -80,7 +80,6 @@ const taskRow = (
   start: day(from),
   finish: day(to),
   milestone: false,
-  percentComplete: 0,
   ...part,
   grs: { style: blankTaskStyle(false), taskGroupId },
 })

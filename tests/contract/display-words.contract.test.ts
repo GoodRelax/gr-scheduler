@@ -137,6 +137,9 @@ const KEY_FIELD: Readonly<Record<string, string>> = {
   // Why: this keys the GRS Relay Connection Dialog's words (AG-14, U-69) by the part they fill.
   relayConnectionDialog: 'part',
   differenceReview: 'part',
+  // Why: this keys a line of the MSPDI Import / Export Limitations Dialog (U-72, U-73) by the part it fills.
+  mspdiImportLimitations: 'part',
+  mspdiExportLimitations: 'part',
   // Why: no panelHeadings key: FR-072 names no state of the panel for a word to be printed in,
   // and the case below says so by name.
   assignments: 'specTableRowId',
@@ -282,7 +285,7 @@ const T220_SHARING: Readonly<Record<string, string>> = (
 // Spec: FR-076
 const IMPORT_REFUSAL_MANNER = ((): string => {
   const requirements = readRepoFile(join(ROOT, 'docs', 'spec', '01-04-requirements.md'), 'utf8')
-  const found = /もしインポートの検証が拒んだ場合、`GRS` は `(NT-\d+[a-z]?)` の通知に、拒んだ Chapter 6\.1 の 表 T-220 の行の行 ID を理由として運ぶこと/.exec(requirements)
+  const found = /`GRS` が `FR-023` の検証で表 T-220 の違反を理由に文書を断るとき、`GRS` は、`(NT-\d+[a-z]?)` の通知と `Agent API` の拒否/.exec(requirements)
   if (found === null) throw new Error('FR-076 no longer names the manner an import refusal is told in')
   return found[1] as string
 })()
@@ -562,11 +565,11 @@ const SEARCH_TASK_BY_STATE: Readonly<
 > = {
   'PS-1': { uid: 1, name: '', actuals: {} },
   'PS-2': { uid: 2, name: 'a finished task', actuals: { actualStart: SEARCH_STARTED, actualFinish: '2026-01-09T17:00:00' } },
-  'PS-3': { uid: 3, name: 'a task paused with no resume date', actuals: { actualStart: SEARCH_STARTED, resumeValid: false } },
+  'PS-3': { uid: 3, name: 'a task paused with no resume date', actuals: { actualStart: SEARCH_STARTED, isSuspended: true } },
   'PS-4': {
     uid: 4,
     name: 'a task paused with a resume date',
-    actuals: { actualStart: SEARCH_STARTED, resume: '2026-02-02T08:00:00', resumeValid: true },
+    actuals: { actualStart: SEARCH_STARTED, plannedResume: '2026-02-02T08:00:00', isSuspended: true },
   },
   'PS-5': { uid: 5, name: 'a task in progress', actuals: { actualStart: SEARCH_STARTED } },
 }
@@ -1858,6 +1861,29 @@ for (const entry of GENERATED['relayConnectionDialog'] ?? []) {
       const modal = view.openModal
       return modal !== null && 'addressHint' in modal ? read(modal) : undefined
     },
+  })
+}
+
+// Spec: OP-24, IMPS-1033, U-72, U-73
+// Why: each part is one line of the list, printed in the dictionary's order.
+for (const [section, surface] of [
+  ['mspdiImportLimitations', 'MSPDI Import Limitations Dialog'],
+  ['mspdiExportLimitations', 'MSPDI Export Limitations Dialog'],
+] as const) {
+  ;(GENERATED[section] ?? []).forEach((entry, at) => {
+    const part = keyOf(section, entry)
+    place({
+      section,
+      key: part,
+      field: 'text',
+      unit: 'UF-66',
+      what: `the ${surface}'s ${part} line`,
+      frame: surfaceOpen(surface),
+      read: (view) => {
+        const modal = view.openModal
+        return modal !== null && 'limitations' in modal ? modal.limitations[at] : undefined
+      },
+    })
   })
 }
 

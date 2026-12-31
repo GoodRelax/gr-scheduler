@@ -78,7 +78,7 @@ test('SCN-94 UC-005 a milestone whose plan stands before its actual hangs the as
       groups: [NAME.design, NAME.test],
       leftEdgeDay: '2026-12-28',
       dayWidthPx: 40,
-      canvas: { isPlanBarVisible: true, isActualBarVisible: true, isAssigneeLabelVisible: true, isPercentCompleteLabelVisible: true, isDependencyLineVisible: true },
+      canvas: { isPlanBarVisible: true, isActualBarVisible: true, isAssigneeLabelVisible: true, isActualToPlannedDurationLabelVisible: true, isDependencyLineVisible: true },
       tasks: [
         { uid: SURVEY_UID, name: SURVEY, group: NAME.design, start: '2027-01-04', finish: '2027-01-06' },
         { uid: DONE_UID, name: SURVEY_DONE, group: NAME.test, start: '2027-01-08', finish: '2027-01-08', actualStart: '2027-01-13', actualFinish: '2027-01-13', predecessors: [SURVEY_UID] },
@@ -88,7 +88,6 @@ test('SCN-94 UC-005 a milestone whose plan stands before its actual hangs the as
         done['milestone'] = true
         done['start'] = done['finish'] = '2027-01-08T17:00:00'
         done['actualStart'] = done['actualFinish'] = '2027-01-13T17:00:00'
-        done['percentComplete'] = 100
         const { taskShape: _taskShape, ...style } = done['grs']['style']
         done['grs']['style'] = { ...style, milestoneShape: 'diamond' }
         scheduleData['resources'] = [{ uid: 1001, name: 'Analyst A', type: 1, isCostResource: false }]

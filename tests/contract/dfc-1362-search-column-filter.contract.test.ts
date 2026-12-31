@@ -149,11 +149,11 @@ const STATE_FIELDS: Readonly<Record<State, Loose>> = {
   finished: { actualStart: D('2026-03-30'), actualFinish: D('2026-04-08') },
   resumePlanned: {
     actualStart: D('2026-03-30'),
-    stop: D('2026-04-02'),
-    resume: D('2026-05-01'),
-    resumeValid: true,
+    actualStop: D('2026-04-02'),
+    plannedResume: D('2026-05-01'),
+    isSuspended: true,
   },
-  resumeUnknown: { actualStart: D('2026-03-30'), stop: D('2026-04-02'), resumeValid: false },
+  resumeUnknown: { actualStart: D('2026-03-30'), actualStop: D('2026-04-02'), isSuspended: true },
 }
 
 interface TaskSpec {

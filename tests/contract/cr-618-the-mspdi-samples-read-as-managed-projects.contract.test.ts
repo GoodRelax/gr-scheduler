@@ -72,7 +72,6 @@ function nodesOf(root: unknown): readonly unknown[] {
 // so each name reads back as its row.
 const ROW_OF_MARK: Readonly<Record<string, string>> = { unreliable: 'DG-1', bottleneck: 'DG-2', bottleneckPath: 'DG-3', delay: 'DG-4' }
 const ROW_OF_FINDING: Readonly<Record<string, string>> = {
-  percentCompleteWithoutActualStart: 'VC-5',
   parentActualDatesDifferFromChildren: 'VC-12',
   parentProgressPointOutsideLeafDescendants: 'VS-6',
 }
@@ -167,6 +166,8 @@ const TABLE_S: readonly TableSRow[] = [
     pathCeiling: 2,
     unreliable: 2,
     delay: 1,
+    // Why: CR-949 retired VC-5; with its task at PercentComplete 0 only the VS-6 parent stays DG-1.
+    unreliableExact: 1,
   },
   {
     sample: 'sample-medium-sfa-webapp',
@@ -177,6 +178,8 @@ const TABLE_S: readonly TableSRow[] = [
     pathCeiling: 8,
     unreliable: 7,
     delay: 2,
+    // Why: CR-949 retired VC-5, whose task and its downstream were the seven DG-1 of table S.
+    unreliableExact: 0,
   },
   // Why: the large row is CR-790 table S' (2026-10-17), not CR-618 table S: DG-2 11, DG-3 14 (ceiling 19),
   // DG-1 exactly 3, DG-4 9; tasks and delay are kept for the reader only.
@@ -202,11 +205,11 @@ const VS_6_COUNT_OF_SAMPLE: ReadonlyMap<string, number> = new Map([
   ['sample-medium-sfa-webapp', 0],
   ['sample-large-erp-program', 1],
 ])
-// Why: findings per sample, sorted. Small and medium: CR-618 table S (one VC-5) plus the VS-6 count of CR-651;
-// large: CR-790 table S' (VC-12 twice, VS-6 once, no other row).
+// Why: findings per sample, sorted. Small and medium: CR-618 table S plus the VS-6 count of CR-651, less the one VC-5
+// (CR-949 retired VC-5, and the samples' task that raised it holds PercentComplete 0 since); large: CR-790 table S'.
 const FINDINGS_OF_SAMPLE: ReadonlyMap<string, readonly string[]> = new Map([
-  ['sample-small-website-renewal', ['VC-5', 'VS-6']],
-  ['sample-medium-sfa-webapp', ['VC-5']],
+  ['sample-small-website-renewal', ['VS-6']],
+  ['sample-medium-sfa-webapp', []],
   ['sample-large-erp-program', ['VC-12', 'VC-12', 'VS-6']],
 ])
 const PATH_SLACK_BELOW_TABLE_NUMBER = 2
@@ -269,7 +272,7 @@ describe('CR-618 T8 -- each MSPDI sample diagnoses to table S of CR-618 section 
 
   // Why: CR-651 added VS-6 after table S was written (small 1, medium 0); the large sample is CR-790 table S':
   // VC-12 twice and VS-6 once, and no other finding row.
-  it.each(cases)('%s: exactly the findings of its table (small and medium: one VC-5 and the VS-6 count; large: CR-790)', (file, row) => {
+  it.each(cases)('%s: exactly the findings of its table (small and medium: the VS-6 count; large: CR-790)', (file, row) => {
     const findings = countsOf(file).findings
     expect([...findings].sort()).toEqual([...(FINDINGS_OF_SAMPLE.get(row.sample) ?? ['<no table row>'])].sort())
     expect(findings.filter((one) => one === VS_6)).toHaveLength(VS_6_COUNT_OF_SAMPLE.get(row.sample) ?? -1)

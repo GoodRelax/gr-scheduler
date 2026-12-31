@@ -81,7 +81,7 @@ describe('FM-4 -- a fix row tells the finding it mends when its task holds two o
   )
   const twoSuccessors = (): Document => documentOf(
     [
-      { uid: DESIGN, name: '設計', start: S('10'), finish: F('14'), actualStart: S('10'), stop: F('12'), percentComplete: 50 },
+      { uid: DESIGN, name: '設計', start: S('10'), finish: F('14'), actualStart: S('10'), actualStop: F('12') },
       { uid: OPERATION, name: '運用', start: S('17'), finish: F('21'), actualStart: S('17'), after: [[DESIGN, FS]] },
       { uid: IMPLEMENT, name: '実装', start: S('17'), finish: F('21'), actualStart: S('17'), after: [[DESIGN, FS]] },
     ],

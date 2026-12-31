@@ -63,7 +63,6 @@ function notStartedTask(uid: number, name: string, start: number, finish: number
     start: day(start, '08:00:00'),
     finish: day(finish, '17:00:00'),
     milestone: false,
-    percentComplete: 0,
     siblingIndex: uid - 1,
     grs: { style: blankTaskStyle(false), taskGroupId },
   } as unknown as Task

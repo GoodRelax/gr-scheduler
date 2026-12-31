@@ -137,7 +137,6 @@ function documentWithNoViewPlace(lastFinish: string | null = null): Loose {
     start,
     finish,
     milestone: false,
-    percentComplete: 0,
     siblingIndex: uid - 1,
     grs: { style: blankTaskStyle(false), taskGroupId: (GROUPS[uid - 1] as { readonly id: string }).id },
   })

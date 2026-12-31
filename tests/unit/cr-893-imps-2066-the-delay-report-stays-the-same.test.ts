@@ -28,6 +28,10 @@ import {
 // Trap: never record the reports again to make this green; a report that differs means the code is wrong (CR-893 section 5).
 // Why: CR-940 (MSPDI, the owner's ruling) reads a finish-side 00:00:00 as the day before, so the seeds were recorded again;
 // each answer that moved is recorded as before, after and the finish-side 00:00:00 that moved it.
+// Why: CR-949 renamed stop to actualStop; the measuring records and the ten-times digest equal the old ones translated name for name.
+// Why: CR-949 retired VO-2 and renamed the progress keys, so the seed digests were recorded again; the rest of each answer is unchanged.
+// Why: some started seed Tasks hold neither actualStop nor actualFinish: the diagnosis reads them, though T-019 would not open them.
+// Why: CR-953 (JDG-4974) changed the time left of BD-1; 38 seed digests were recorded again after every moved answer was traced to that rule.
 interface MeasuringRecords {
   readonly statusDateShiftedByDays: Readonly<Record<string, string>>
   readonly fixRows: { readonly noneChecked: string; readonly everyRowChecked: string }
@@ -98,7 +102,7 @@ const reasonOf = (scheduleData: ScheduleData, moved: MovedAnswer): readonly stri
     for (const [key, value] of Object.entries(JSON.parse(text) as Record<string, unknown>)) if (key.endsWith('TaskUid')) named.add(value as number)
   }
   return [...heldAt('statusDate', scheduleData.project?.statusDate), ...(scheduleData.tasks ?? []).filter((task) => named.has(task.uid)).flatMap((task) =>
-    (['finish', 'actualFinish', 'stop', 'deadline', ...(task.milestone === true ? ['start', 'actualStart', 'resume'] as const : [])] as const)
+    (['finish', 'actualFinish', 'actualStop', 'deadline', ...(task.milestone === true ? ['start', 'actualStart', 'plannedResume'] as const : [])] as const)
       .flatMap((column) => heldAt(`T${task.uid}.${column}`, task[column])))]
 }
 

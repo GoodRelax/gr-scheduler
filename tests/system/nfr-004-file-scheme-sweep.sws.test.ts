@@ -85,6 +85,11 @@ interface Reading {
   readonly roles: readonly string[]
   readonly canvas: number
   readonly page: number
+  // Spec: IMPS-2053
+  readonly drawnMarkup: number
+  readonly drawnPlaces: readonly number[]
+  // Why: the page apart from the canvas, so a re-cut of the same picture is not read as a change of the page.
+  readonly beside: number
   readonly notifications: readonly string[]
   // Spec: SL-8
   readonly dashed: number
@@ -183,11 +188,23 @@ const READ_SCRIPT = `(() => {
   const canvas = document.querySelector('[data-role="Schedule Canvas"]')
   const drawing = canvas ? canvas.innerHTML : ''
   const keys = window.__grsKeys || []
+  // Why: IMPS-2053 shows one picture either moved by a translate or re-cut at the view place, so what
+  // is drawn is read as each element's place on the page, with its markup apart from the geometry.
+  const GEOMETRY = /^(?:points|d|x|y|x1|x2|y1|y2|cx|cy|r|rx|ry|width|height|transform)$/
+  const elements = canvas ? [...canvas.querySelectorAll('*')] : []
+  const markup = elements.map((e) => e.tagName + ' ' + [...e.attributes].filter((a) => !GEOMETRY.test(a.name))
+    .map((a) => a.name + '=' + a.value).join(' ') + (e.childElementCount === 0 ? '|' + (e.textContent || '') : '')).join('\\n')
   return {
     roles: [...new Set([...document.querySelectorAll('[data-role]')]
       .map((e) => e.getAttribute('data-role')))].sort(),
     canvas: hash(drawing),
     page: hash(document.body.innerHTML),
+    drawnMarkup: hash(markup),
+    drawnPlaces: elements.flatMap((e) => {
+      const box = e.getBoundingClientRect()
+      return [box.left, box.top, box.width, box.height]
+    }),
+    beside: hash(drawing === '' ? document.body.innerHTML : document.body.innerHTML.split(drawing).join('')),
     notifications: [...document.querySelectorAll('[data-role="Notification Area"]')]
       .map((e) => (e.textContent || '').trim()).filter(Boolean),
     dashed: canvas ? canvas.querySelectorAll('[stroke-dasharray]').length : 0,
@@ -219,11 +236,21 @@ async function settled(page: Page): Promise<Reading> {
   return previous
 }
 
+// Spec: IMPS-2053
+// Why: the moved and the re-cut picture agree within 0.01 px after the two roundings; 0.05 px leaves room for the float sums.
+const SAME_PLACE_PX = 0.05
+
+/** @purity pure */
+function isSamePicture(before: Reading, after: Reading): boolean {
+  if (before.drawnMarkup !== after.drawnMarkup || before.drawnPlaces.length !== after.drawnPlaces.length) return false
+  return before.drawnPlaces.every((value, at) => Math.abs(value - (after.drawnPlaces[at] ?? Number.NaN)) <= SAME_PLACE_PX)
+}
+
 function outcomeOf(before: Reading, after: Reading, held: number | null): Outcome {
   return {
     moved:
-      before.canvas !== after.canvas ||
-      before.page !== after.page ||
+      !isSamePicture(before, after) ||
+      before.beside !== after.beside ||
       before.saved.length !== after.saved.length ||
       before.notifications.length !== after.notifications.length ||
       before.clipboardWrites !== after.clipboardWrites,
@@ -1083,7 +1110,7 @@ function fixableDocumentText(): string {
     task['finish'] = `${given[1]}T17:00:00`
     if (given[2] !== undefined) {
       task['actualStart'] = `${given[2]}T08:00:00`
-      task['percentComplete'] = 30
+      task['actualStop'] = `${given[2]}T17:00:00`
     }
     if (task['uid'] === 2) task['predecessorLinks'] = [{ predecessorUid: 1, type: 1 }]
   }
@@ -2312,13 +2339,19 @@ test(
       )
       .toEqual([])
 
+    // Why: each differing row carries both readings, so a red names what differed, not only the row.
     const differing = PROBES.filter((probe) => {
       const name = nameOf(probe)
       const underFile = fileResult.outcomes[name]
       const underHttp = httpResult.outcomes[name]
       if (underFile === undefined || underHttp === undefined) return true
       return JSON.stringify(comparable(underFile)) !== JSON.stringify(comparable(underHttp))
-    }).map(nameOf)
+    }).map(/** @purity pure */ (probe) => {
+      const name = nameOf(probe)
+      const underFile = fileResult.outcomes[name]
+      const underHttp = httpResult.outcomes[name]
+      return `${name} file:// ${underFile === undefined ? 'no reading' : JSON.stringify(comparable(underFile))} http:// ${underHttp === undefined ? 'no reading' : JSON.stringify(comparable(underHttp))}`
+    })
     expect
       .soft(
         differing,

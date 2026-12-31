@@ -244,7 +244,9 @@ describe(`AS-13 -- ${AS_13_MSPDI}`, () => {
     const base = currentDocument()
     const people = (base.scheduleData.resources ?? []).slice(0, 3).map((one) => one.uid)
     expect(people, 'premise: the startup document holds three resources').toHaveLength(3)
-    const taskUid = base.scheduleData.tasks?.[0]?.uid as number
+    const tasks = base.scheduleData.tasks ?? []
+    // Why: EX-41 writes Assignment rows only for a Task with no child, so the case takes the first leaf.
+    const taskUid = tasks.find((task) => !tasks.some((child) => child.parentTaskUid === task.uid))?.uid as number
     const ordered = withOrder(base, taskUid, [people[2] as number, people[0] as number, people[1] as number])
     const text = mspdiFromDocument(ordered, LAST_SAVED).text
     const read = documentFromMspdi(text, base)

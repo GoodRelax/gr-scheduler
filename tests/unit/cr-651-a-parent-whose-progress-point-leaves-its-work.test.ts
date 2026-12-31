@@ -160,7 +160,7 @@ const C1 = 401
 const C2 = 402
 
 const inProgress = (uid: number, name: string, start: string, finish: string, stop: string, extra: Loose = {}): Loose =>
-  taskOf(uid, { name, start, finish, actualStart: start, stop, percentComplete: 30, resumeValid: true, ...extra })
+  taskOf(uid, { name, start, finish, actualStart: start, actualStop: stop, ...extra })
 
 // Why: G's point is 05-06 (Thu, after its last day 05-05). The leaves' points are 05-12 (Wed) and 05-19 (Wed).
 // From 05-06 to 05-12 lie 4 working days (Thu, Fri, Mon, Tue) and 6 calendar days -- the weekend sits in the gap.
@@ -198,7 +198,9 @@ describe('CR-651 -- the rows these cases are driven by', () => {
     ['T-311', 'VS-6', '観点', '子を持つ配下の点は数えない'],
     // Why: CR-710 counts the distance in working minutes and holds it against S-487 x minutesPerDay.
     ['T-311', 'VS-6', '観点', '外れはプロジェクトカレンダー（`FR-054`）の稼働時間の分で、親の点から外れた側の端の点まで数え'],
-    ['T-022', 'PL-3', '頂点', 'もし `resume` < 基準日 の場合、`GRS` は、`resume` に頂点を打つこと。'],
+    // Spec: PL-3
+    ['T-022', 'PL-3', '頂点', '`plannedResume` が基準日より前の間、`GRS` は、`plannedResume` に頂点を打つこと。'],
+    ['T-022', 'PL-3', '頂点', '`plannedResume` が基準日以後の間、`GRS` は、頂点を打たないこと。'],
     ['T-022', 'PL-4', '頂点', 'もし `start` < 基準日 の場合、`GRS` は、`start` に頂点を打つこと。'],
     ['T-108', 'CM-111', '正', '`FR-131`'],
   ] as const)('%s %s still says: %s', (table, id, heading, sentence) => {
@@ -230,11 +232,11 @@ describe('CR-651 FR-014 T-022 -- progressPointDayOf answers the day the vertex i
   const plan: Loose = { start: S(5, 3), finish: F(5, 28) }
 
   it('PL-1 finished -> null', () => {
-    expect(pointOf({ ...plan, actualStart: S(5, 3), actualFinish: F(5, 14), percentComplete: 100 })).toBeNull()
+    expect(pointOf({ ...plan, actualStart: S(5, 3), actualFinish: F(5, 14) })).toBeNull()
   })
 
   it('PL-2 suspended with no resume day (PS-3, resumeValid false) -> null', () => {
-    expect(pointOf({ ...plan, actualStart: S(5, 3), stop: F(5, 5), resumeValid: false, percentComplete: 20 })).toBeNull()
+    expect(pointOf({ ...plan, actualStart: S(5, 3), actualStop: F(5, 5), isSuspended: true })).toBeNull()
   })
 
   it.each([
@@ -242,7 +244,7 @@ describe('CR-651 FR-014 T-022 -- progressPointDayOf answers the day the vertex i
     ['resume on the status date -> null (strictly before)', S(5, 21), null],
     ['resume after the status date -> null', S(5, 24), null],
   ] as const)('PL-3 suspended with a resume day: %s', (_name, resume, expected) => {
-    expect(pointOf({ ...plan, actualStart: S(5, 3), stop: F(5, 5), resume, resumeValid: true, percentComplete: 20 })).toBe(
+    expect(pointOf({ ...plan, actualStart: S(5, 3), actualStop: F(5, 5), plannedResume: resume, isSuspended: true })).toBe(
       expected,
     )
   })
@@ -260,7 +262,7 @@ describe('CR-651 FR-014 T-022 -- progressPointDayOf answers the day the vertex i
     ['last day Wednesday 05-12 -> Thursday 05-13', F(5, 12), D(5, 13)],
     ['last day Friday 05-14 -> Saturday 05-15 (the next calendar day, RV-1, not the next working day)', F(5, 14), D(5, 15)],
   ] as const)('PL-5 in progress: %s', (_name, stop, expected) => {
-    expect(pointOf({ ...plan, actualStart: S(5, 3), stop, resumeValid: true, percentComplete: 30 })).toBe(expected)
+    expect(pointOf({ ...plan, actualStart: S(5, 3), actualStop: stop })).toBe(expected)
   })
 })
 
@@ -348,7 +350,7 @@ describe('CR-651 T-311 VS-6 -- which descendants give a point', () => {
     // from 05-14 to 05-21 lie 5 working days. Skipping vertex-less leaves would leave nothing to compare.
     const document = documentOf(
       familyOf(inProgress(G, 'Parent', S(5, 3), F(5, 28), F(5, 13)), [
-        taskOf(C1, { name: 'Done', parentTaskUid: G, start: S(5, 3), finish: F(5, 7), actualStart: S(5, 3), actualFinish: F(5, 7), percentComplete: 100 }),
+        taskOf(C1, { name: 'Done', parentTaskUid: G, start: S(5, 3), finish: F(5, 7), actualStart: S(5, 3), actualFinish: F(5, 7) }),
         taskOf(C2, { name: 'Not yet', parentTaskUid: G, start: S(5, 24), finish: F(5, 28) }),
       ]),
     )
@@ -365,7 +367,7 @@ describe('CR-651 T-311 VS-6 -- which descendants give a point', () => {
     // Without the status-date point G would read 8 working days right of C2.
     const document = documentOf(
       familyOf(inProgress(G, 'Parent', S(5, 3), F(5, 28), F(5, 20)), [
-        taskOf(C1, { name: 'Done', parentTaskUid: G, start: S(5, 3), finish: F(5, 7), actualStart: S(5, 3), actualFinish: F(5, 7), percentComplete: 100 }),
+        taskOf(C1, { name: 'Done', parentTaskUid: G, start: S(5, 3), finish: F(5, 7), actualStart: S(5, 3), actualFinish: F(5, 7) }),
         inProgress(C2, 'Slow', S(5, 10), F(5, 28), F(5, 10), { parentTaskUid: G }),
       ]),
     )
@@ -410,9 +412,9 @@ describe('CR-651 T-311 VS-6 -- parents that are not judged', () => {
   const plan: Loose = { name: 'Parent', start: S(5, 3), finish: F(5, 28) }
 
   it.each([
-    ['PL-1 finished', { actualStart: S(5, 3), actualFinish: F(5, 14), percentComplete: 100 }],
-    ['PL-2 suspended, resume unknown', { actualStart: S(5, 3), stop: F(5, 4), resumeValid: false, percentComplete: 20 }],
-    ['PL-3 suspended, resume after the status date', { actualStart: S(5, 3), stop: F(5, 4), resume: S(5, 24), resumeValid: true, percentComplete: 20 }],
+    ['PL-1 finished', { actualStart: S(5, 3), actualFinish: F(5, 14) }],
+    ['PL-2 suspended, resume unknown', { actualStart: S(5, 3), actualStop: F(5, 4), isSuspended: true }],
+    ['PL-3 suspended, resume after the status date', { actualStart: S(5, 3), actualStop: F(5, 4), plannedResume: S(5, 24), isSuspended: true }],
     ['PL-4 not started, start after the status date', { start: S(5, 24) }],
   ] as const)('VS-6 a parent with no vertex is not judged: %s', (_name, state) => {
     const document = documentOf(familyOf(taskOf(G, { ...plan, ...state }), leaves()), 0)

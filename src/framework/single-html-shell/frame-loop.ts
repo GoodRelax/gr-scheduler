@@ -259,7 +259,6 @@ export interface HandedImport {
   readonly format: ExchangeFormat
   readonly byteLength: number
   readonly isNewerFormat: boolean
-  readonly recountedCount?: number
 }
 
 export type AgentApiSeams = Omit<AgentApiWiring, 'writerName' | 'schemaVersion'>
@@ -471,7 +470,7 @@ export interface FrameLoopParts extends FrameLoopHands {
 /** @purity pure */
 function startupReadingApplied(reason: NotificationReason, count: number | null, insertedValues?: OffsetDateValueTold): SessionEvent {
   const reportedCounts = [{ reason, count: count ?? 1, ...(insertedValues === undefined ? {} : { insertedValues }) }]
-  return { type: 'documentOpenApplied', droppedTaskNames: [], missingTaskNames: [], exceptionDaysWithUnreadTimes: [], reportedCounts, openedFileName: null, openChoice: 'replace', isHandedDocument: false }
+  return { type: 'documentOpenApplied', droppedTaskNames: [], skippedPredecessorLinks: [], missingTaskNames: [], exceptionDaysWithUnreadTimes: [], reportedCounts, openedFileName: null, openChoice: 'replace', isHandedDocument: false }
 }
 
 const FULL_SCREEN_REFUSED_REASON: NotificationReason = 'RS-59'
@@ -485,8 +484,7 @@ export type MergeChoices = NonNullable<Parameters<typeof importDocument>[0]['mer
 export type MergeMapping = NonNullable<MergeChoices['mapping']>
 
 // Spec: IMPS-1792
-// Why: the startup values seat the initial screen; sent as events they would store S-99 on
-// every start, which today's start never writes (FR-038).
+// Why: the startup values seat the initial screen; sent as events they would store S-99 on every start (FR-038).
 /** @purity pure */
 function startingSession(language: DisplayLanguage, themePreference: ScreenValues['themePreference']): ScreenSession {
   const screen: ScreenValues = {

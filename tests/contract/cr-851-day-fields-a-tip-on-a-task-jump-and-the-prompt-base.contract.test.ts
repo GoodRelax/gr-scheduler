@@ -268,7 +268,8 @@ const TASK_ROW = (taskUid: number) => ({ searchJumpTarget: { kind: 'task', taskU
 const S_77_DAY = '表示の左端の日。'
 const SJ_2_TARGET = '`GRS` は、飛ぶ先のタスクグループ（タスクは `AT-61`、コメントボックスは `AT-114`）の `showMode` を `shown` にすること。'
 const SJ_5_MIDDLE = '`GRS` は、飛ぶ先の予定の形（タスクは描いた予定の図形、コメントボックスは箱）の縦の中点が'
-const SJ_6_MIDDLE = '`GRS` は、形の横の中点が `Task Group Lanes` の横の中点に来るよう、`S-77` と `S-177` を置くこと。'
+// Spec: SJ-6
+const SJ_6_MIDDLE = '飛ぶ先に日付があり、予定の形の幅が `Task Group Lanes` の幅から `S-428` の 2 つ分を引いた幅以下のとき、`GRS` は、形の横の中点が `Task Group Lanes` の横の中点に来るように `S-77` と `S-177` を置くこと。'
 const AT_114_SNAPPED = '線先の自由点のタスクグループ（freePoint）。type が "freePoint" のときだけ書く'
 const IMPS_1082 = '`GRS` は、土台の文書を、初期テンプレートと同じバージョンと同じ `documentSettings` を持ち、タスクを 1 つも持たない `GRS JSON` とすること。'
 const IMPS_1079_NO_SCHEMA = '`GRS` は、コピーするプロンプトを、(1) 画面の言語の原稿、(2) バージョンの 1 行（`grsJsonVersion:` と 1 字の空白に、初期テンプレート（`FR-027`）の `grsJsonVersion` の値を続けたもの）、(3) 土台の文書、の 3 つを (1)・(2)・(3) の順に空行で区切って連ねた 1 つの文字列とすること。'

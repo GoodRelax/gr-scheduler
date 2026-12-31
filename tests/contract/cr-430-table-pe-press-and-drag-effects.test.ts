@@ -45,7 +45,7 @@ const FR_107_NOT_ON_THE_SIDE = '（表 T-270 の `PE-8` と `PE-10` と「押下
 const T_270_EVERY_ROAD = '`GRS` は、どの操作が何を変えるかを表 T-270 に従わせること。'
 const T_270_NO_OTHER_ROAD = '`GRS` は、表 T-270 に無い直接操作で実績の日付を変えないこと。'
 const T_270_PAUSED_MARKER =
-  '⚠️ `PE-10` —— 中断の間、進捗ステータスマークを引いても何もしない —— 停止日を動かすのは実績の終了の端（`PE-3`）である。'
+  '⚠️ `PE-10` —— 作成者は、中断中のタスクの実績最終日を、実績の終了の端（`PE-3`）を引いて変更する。'
 const T_270_SELECTS =
   'タスクに属する行（`PE-1` ／ `PE-3` ／ `PE-6` ／ `PE-7` ／ `PE-8` ／ `PE-10` ／ `PE-11`）を押して離したとき、`GRS` は押したタスクを選ぶこと。'
 const FR_105_NO_TEXT_SELECTION =
@@ -89,15 +89,15 @@ const datesOf = (one: Stage, uid: number): Readonly<Record<string, string | null
     start: dayPart(task.start),
     finish: dayPart(task.finish),
     actualStart: dayPart(task.actualStart),
-    stop: dayPart(task.stop),
+    actualStop: dayPart(task.actualStop),
     actualFinish: dayPart(task.actualFinish),
-    resume: dayPart(task.resume),
+    plannedResume: dayPart(task.plannedResume),
   }
 }
 
 const lastActualDayOf = (one: Stage, uid: number): string | null => {
   const task: Task = taskIn(one.loop, uid)
-  return dayPart(task.actualFinish ?? task.stop)
+  return dayPart(task.actualFinish ?? task.actualStop)
 }
 
 const rowIdOf = (one: Stage, uid: number): string | null => {
@@ -218,7 +218,7 @@ describe('PE-1 -- 予定の本体', () => {
     const after = datesOf(one, BAR_UID)
     expect(after['start'], 'the plan moved').not.toBe(before['start'])
     expect(after['actualStart'], cellOf('PE-1', SIDEWAYS)).toBe(before['actualStart'])
-    expect(after['stop'], cellOf('PE-1', SIDEWAYS)).toBe(before['stop'])
+    expect(after['actualStop'], cellOf('PE-1', SIDEWAYS)).toBe(before['actualStop'])
   })
 
   // Spec: IMPS-427, IMPS-428
@@ -243,7 +243,7 @@ describe(`PE-3 -- ${cellOf('PE-3', GRABBED)}`, () => {
     expect(after['finish'], cellOf('PE-3', SIDEWAYS)).toBe('2026-04-20')
     expect(after['start'], cellOf('PE-3', SIDEWAYS)).toBe(before['start'])
     expect(after['actualStart'], FR_107_NOT_ON_THE_SIDE).toBe(before['actualStart'])
-    expect(after['stop'], FR_107_NOT_ON_THE_SIDE).toBe(before['stop'])
+    expect(after['actualStop'], FR_107_NOT_ON_THE_SIDE).toBe(before['actualStop'])
   })
 
   it(`PE-3 sideways on the actual end: ${cellOf('PE-3', SIDEWAYS)}`, () => {
@@ -311,7 +311,7 @@ describe('PE-6 -- ◆ の予定', () => {
     expect(after['start'], cellOf('PE-6', SIDEWAYS)).not.toBe(before['start'])
     expect(after['finish'], cellOf('PE-6', SIDEWAYS)).toBe(after['start'])
     expect(after['actualStart'], FR_107_NOT_ON_THE_SIDE).toBe(before['actualStart'])
-    expect(after['stop'], FR_107_NOT_ON_THE_SIDE).toBe(before['stop'])
+    expect(after['actualStop'], FR_107_NOT_ON_THE_SIDE).toBe(before['actualStop'])
   })
 
   it(`PE-6 downwards: ${cellOf('PE-6', DOWNWARDS)}`, () => {
@@ -363,7 +363,10 @@ describe('PE-10 -- 進捗ステータスマーク（それ以外）', () => {
     expect(datesOf(one, uid), `${what}: ${cellOf('PE-10', SIDEWAYS)}`).toEqual(before)
   })
 
+  // Spec: PE-10, PE-3
   it(`PE-10 during a pause moves nothing: ${T_270_PAUSED_MARKER}`, () => {
+    expect(cellOf('PE-10', GRABBED)).toBe('進捗ステータスマーク（それ以外 —— 実績の中・`--->`・◆・中断のあいだ）')
+    expect(cellOf('PE-10', SIDEWAYS)).toBe('何もしない')
     const one = built()
     const before = datesOf(one, PAUSED_UID)
     const from = at(one, PAUSED_UID, 'GA-18')
@@ -420,8 +423,8 @@ describe('PE-13 -- 再開マーク', () => {
     const one = built()
     dragTo(one, at(one, PAUSED_UID, 'GA-20'), xOfDay(one.loop, april(22)))
     const after = taskIn(one.loop, PAUSED_UID)
-    expect(dayPart(after.resume), cellOf('PE-13', SIDEWAYS)).toBe('2026-04-22')
-    expect(after.resumeValid, cellOf('PE-13', SIDEWAYS)).toBe(true)
+    expect(dayPart(after.plannedResume), cellOf('PE-13', SIDEWAYS)).toBe('2026-04-22')
+    expect(after.isSuspended, cellOf('PE-13', SIDEWAYS)).toBe(true)
   })
 })
 

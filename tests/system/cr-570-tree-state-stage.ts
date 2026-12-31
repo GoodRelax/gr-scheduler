@@ -9,6 +9,7 @@ import { bare, specTable, unbroken } from '../contract/spec-table'
 import { validateDocument } from '../fixtures/grs-document'
 import { nextPaint, readDrawnSvg, readSettledDrawnSvg, screenOf } from './live-app'
 import { rowOf } from './sws-case'
+import { passImportLimitations } from '../use-case/uc-harness'
 import { AGENT_API_ENTRANCE_ROW, cancelRelayConnectionDialog } from './relay-connection-dialog'
 
 export const SHIPPED_BUILD = join(process.cwd(), 'dist', 'index.html')
@@ -200,6 +201,7 @@ export async function openDocument(page: Page, name: string, text: string): Prom
   }, { name, text })
   const drawnBefore = await readDrawnSvg(page)
   expect(await pressEntrance(page, OPEN), 'IC-1 is on the screen').toBe(true)
+  await passImportLimitations(page)
   await page.waitForSelector(`[data-icon="${REPLACE}"]`, { state: 'visible' })
   expect(await pressEntrance(page, REPLACE), 'IC-71 is on the screen').toBe(true)
   const asking = `${CONFIRMATION} button:has-text(${JSON.stringify(PROCEED_WORD)})`

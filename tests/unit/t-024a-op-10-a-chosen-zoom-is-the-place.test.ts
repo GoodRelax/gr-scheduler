@@ -107,7 +107,6 @@ const TASK_GROUP_TWO = '3a000000-0000-4000-8000-000000000002'
 function task(over: Partial<Task> & { readonly uid: number }, taskGroupId: string): Task {
   return {
     milestone: false,
-    percentComplete: 0,
     siblingIndex: over.uid,
     ...over,
     grs: { style: blankTaskStyle(over.milestone === true), taskGroupId },

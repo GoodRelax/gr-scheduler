@@ -51,7 +51,6 @@ function documentOf(groups: readonly GroupSpec[], tasks: readonly TaskSpec[]): D
     start: `${one.start}T08:00:00`,
     finish: one.milestone === true ? `${one.start}T08:00:00` : `${one.finish}T17:00:00`,
     milestone: one.milestone === true,
-    percentComplete: 0,
     grs: {
       style: {
         ...(one.milestone === true ? { milestoneShape: 'diamond' } : { taskShape: 'rectangle' }),

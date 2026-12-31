@@ -76,7 +76,6 @@ const task = (uid: number, name: string, start: string, finish: string, taskGrou
     start,
     finish,
     milestone: false,
-    percentComplete: 0,
     siblingIndex: uid - 1,
     grs: { style: blankTaskStyle(false), taskGroupId },
   }) as unknown as Task

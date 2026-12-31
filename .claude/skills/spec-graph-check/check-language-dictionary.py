@@ -41,7 +41,7 @@ MANUSCRIPT = 'SINGLE SOURCE OF TRUTH'
 EXEMPT = {
     'glossary.json': {
         '/terms[]/renames[]/from': (
-            121, 'a NAME, not prose: a rename of a Japanese label keeps the former '
+            127, 'a NAME, not prose: a rename of a Japanese label keeps the former '
                 'label as written, and xLanguage ja says its language (NDD '
                 'review standard A.2 step 2). 29 on 2026-11-25: the BGQA11 '
                 'renames (JDG-3901, JDG-3903) applied by '
@@ -75,11 +75,14 @@ EXEMPT = {
                 '121 on 2026-12-28: CR-943 (PR 296) split the slope field in two (JDG-4931), so the start field and the '
                 'finish field each hold the two former labels (JDG-3838, JDG-3913, JDG-3916) and the label the split retired; '
                 'raised without asking, as BGQA90 allows (JDG-4796). '
-                'Each later Japanese label rename raises the count by one.'),
+                'Each later Japanese label rename raises the count by one. '
+                '127 on 2026-12-31: bundle 13 (CR-949) recorded the former names '
+                'of six renamed Japanese labels; raised under JDG-778 until the '
+                'owner rules (DFC-4147).'),
     },
     'erd.json': {
         '/entities[]/columns[]/type': (
-            144, 'a CLASSIFICATION, not prose: 「文字列（16 字以下）」 is a type '
+            143, 'a CLASSIFICATION, not prose: 「文字列（16 字以下）」 is a type '
                  'and a range, and the Japanese wording of it is a display '
                  'decision. Wrapping it would fix the wording in the '
                  'manuscript. CR-176 left it for the change that decides how '
@@ -88,7 +91,9 @@ EXEMPT = {
                  'beta (columns moved into nested `columns`, shared types '
                  'became entities); a lowering. The `nullable` exemption '
                  'went with it: CR-851 replaced the column by the boolean '
-                 '`required`, so it holds no string (its history is in git).'),
+                 '`required`, so it holds no string (its history is in git). '
+                 '144->143 on 2026-12-31: bundle 13 (CR-949) removed one typed '
+                 'column; a lowering (JDG-520).'),
         '/entities[]/columns[]/columns[]/type': (
             16, 'CR-950 adds the nested type of Task.grs.aiUsageNote. '
                 'The same CLASSIFICATION as /entities[]/columns[]/type, one '

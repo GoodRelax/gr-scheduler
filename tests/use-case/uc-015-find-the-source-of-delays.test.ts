@@ -154,7 +154,7 @@ test('SCN-61 UC-015 no red is drawn while every delay fits in the float of its s
     tasks: [
       { uid: 1, name: NAME.basicDesign, group: NAME.design, start: '2027-01-05', finish: '2027-01-06' },
       { uid: 2, name: NAME.detailedDesign, group: NAME.design, start: '2027-01-25', finish: '2027-01-29', predecessors: [1] },
-      { uid: 3, name: NAME.screenDesign, group: NAME.design, start: '2027-01-04', finish: '2027-01-06', actualStart: '2027-01-04', stop: '2027-01-05' },
+      { uid: 3, name: NAME.screenDesign, group: NAME.design, start: '2027-01-04', finish: '2027-01-06', actualStart: '2027-01-04', actualStop: '2027-01-05' },
       { uid: 4, name: NAME.integrationDesign, group: NAME.design, start: '2027-01-25', finish: '2027-01-27', predecessors: [3] },
     ],
   })

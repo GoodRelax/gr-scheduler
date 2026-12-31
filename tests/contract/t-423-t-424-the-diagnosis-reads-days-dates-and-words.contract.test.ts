@@ -8,7 +8,8 @@ import { describe, expect, it } from 'vitest'
 import { documentFromJson } from '../../src/adapter/document-codec/json-codec'
 import { delayReportTableRows } from '../../src/adapter/screen-renderer/delay-diagnosis-report'
 import type { Document } from '../../src/entity/document-model/document/document'
-import { diagnoseDelay, workingCalendarOf, type DelayDiagnosisReport } from '../../src/entity/document-model/schedule/schedule'
+import { diagnoseDelay, progressStatus, workingCalendarOf, type DelayDiagnosisReport } from '../../src/entity/document-model/schedule/schedule'
+import { actualToPlannedDurationPercent } from '../../src/use-case/edit-document/actual-to-planned-duration-percent'
 import { estimatedFinishesOf } from '../../src/entity/document-model/schedule/delay-diagnosis'
 import { taskGroupDocument, taskOf } from '../unit/cr-541-stage'
 import { findingReasonRowOfName } from './cr-919-rows-of-names'
@@ -107,8 +108,8 @@ describe('T-423 IMPS-578 -- VC-4, VC-11 and VC-12 compare by day, not by instant
 describe('T-423 IMPS-580 -- VS-5 compares an actual date with the status date by day', () => {
   // Spec: IMPS-580
   it('an actual end later on the status day is not after the status date; one on the next working day is', () => {
-    const started = (stop: string): Document =>
-      documentOf(STATUS_AT_NOON, [taskOf(1, { start: at('2027-05-17', 8), finish: at('2027-05-28', 17), actualStart: at('2027-05-17', 8), stop })])
+    const started = (actualStop: string): Document =>
+      documentOf(STATUS_AT_NOON, [taskOf(1, { start: at('2027-05-17', 8), finish: at('2027-05-28', 17), actualStart: at('2027-05-17', 8), actualStop })])
     expect(count(diagnose(started(at(DAY, 17))), 'VS-5', 1)).toBe(0)
     expect(count(diagnose(started(at('2027-05-24', 17))), 'VS-5', 1)).toBe(1)
   })
@@ -122,55 +123,63 @@ describe('T-423 IMPS-583 -- VO-1 and VO-2 read "before the status date" by day',
     expect(count(diagnose(unstarted(at('2027-05-20', 8))), 'VO-1', 1)).toBe(1)
   })
 
-  // Spec: IMPS-583
-  it('VO-2: a finish earlier on the status day is not yet an omission; a finish the day before is', () => {
+  // Spec: VO-2, T-019
+  // Why: VO-2 is retired by CR-949.
+  it('VO-2 is retired: a started task past its finish draws no VO-2, on the status day or the day before', () => {
     const started = (finish: string): Document =>
-      documentOf(STATUS_AT_NOON, [taskOf(1, { start: at('2027-05-17', 8), finish, actualStart: at('2027-05-17', 8) })])
+      documentOf(STATUS_AT_NOON, [taskOf(1, { start: at('2027-05-17', 8), finish, actualStart: at('2027-05-17', 8), actualStop: at('2027-05-17', 17) })])
     expect(count(diagnose(started(at(DAY, 10))), 'VO-2', 1)).toBe(0)
-    expect(count(diagnose(started(at('2027-05-20', 17))), 'VO-2', 1)).toBe(1)
+    expect(count(diagnose(started(at('2027-05-20', 17))), 'VO-2', 1)).toBe(0)
   })
 })
 
-describe('T-423 IMPS-566 -- percentComplete does not make a task done', () => {
-  // Why: reading GRS JSON recounts percentComplete from the dates (IMPS-468), so the 100 is set on the decoded model.
+describe('T-423 IMPS-566 -- the actual to planned duration percent does not make a task done', () => {
+  // Why: the percent is counted from the dates (UF-75), so an actual stop on the planned finish makes it 100.
   const withHundred = (document: Document, uid: number): Document => ({
     ...document,
     scheduleData: {
       ...document.scheduleData,
-      tasks: (document.scheduleData.tasks ?? []).map((task) => (task.uid === uid ? { ...task, percentComplete: 100 } : task)),
+      tasks: (document.scheduleData.tasks ?? []).map((task) => (task.uid === uid ? { ...task, actualStop: task.finish } : task)),
     },
   })
 
-  // Spec: IMPS-566
-  it('a started task at 100 without actualFinish past its finish is still an omission (VO-2), as at 40', () => {
-    const document = documentOf(STATUS_AT_NOON, [taskOf(1, { start: at('2027-05-10', 8), finish: at('2027-05-14', 17), actualStart: at('2027-05-10', 8) })])
+  // Spec: IMPS-566, FR-012
+  it('a started task at 100 without actualFinish is still in progress, not finished', () => {
+    const document = documentOf(STATUS_AT_NOON, [taskOf(1, { start: at('2027-05-10', 8), finish: at('2027-05-14', 17), actualStart: at('2027-05-10', 8), actualStop: at('2027-05-11', 17) })])
     const atHundred = withHundred(document, 1)
-    expect(atHundred.scheduleData.tasks![0]!.percentComplete).toBe(100)
-    expect(count(diagnose(atHundred), 'VO-2', 1)).toBe(1)
+    const task = atHundred.scheduleData.tasks![0]!
+    expect(actualToPlannedDurationPercent(workingCalendarOf(atHundred.scheduleData), task)).toBe(100)
+    expect(progressStatus(task)).toBe('inProgress')
   })
 
   // Spec: IMPS-566
   it('a child at 100 without actualFinish is not a done child, so its open parent draws no VC-10', () => {
     const family = (secondChild: Loose): Document =>
       documentOf(STATUS_AT_NOON, [
-        taskOf(1, { start: at('2027-05-03', 8), finish: at('2027-05-14', 17), actualStart: at('2027-05-03', 8), stop: at('2027-05-14', 17) }),
+        taskOf(1, { start: at('2027-05-03', 8), finish: at('2027-05-14', 17), actualStart: at('2027-05-03', 8), actualStop: at('2027-05-14', 17) }),
         taskOf(2, { start: at('2027-05-03', 8), finish: at('2027-05-07', 17), actualStart: at('2027-05-03', 8), actualFinish: at('2027-05-07', 17), parentTaskUid: 1 }),
         taskOf(3, { start: at('2027-05-10', 8), finish: at('2027-05-14', 17), actualStart: at('2027-05-10', 8), parentTaskUid: 1, ...secondChild }),
       ])
     expect(count(diagnose(family({ actualFinish: at('2027-05-14', 17) })), 'VC-10', 1), 'premise: two done children draw VC-10').toBe(1)
-    expect(count(diagnose(withHundred(family({ stop: at('2027-05-14', 17) }), 3)), 'VC-10', 1)).toBe(0)
+    expect(count(diagnose(withHundred(family({ actualStop: at('2027-05-11', 17) }), 3)), 'VC-10', 1)).toBe(0)
   })
 })
 
-describe('T-310 VC-7 -- an unstarted task with a stop or a resume date is a contradiction', () => {
-  // Spec: VC-7
+describe('T-310 VC-7 (retired by CR-949) -- an unstarted task with a stop or a resume date never reaches the diagnosis', () => {
+  // Spec: VC-7, T-019, IMPS-388, RS-120
+  // Why: such a GRS JSON is refused as a whole, so VC-7 has nothing left to find.
   it.each([
-    ['a stop', { stop: at('2027-05-12', 17) }, 1],
-    ['a resume date', { resume: at('2027-05-24', 8) }, 1],
-    ['neither', {}, 0],
-  ] as const)('unstarted with %s: %i VC-7 finding', (_name, extra, expected) => {
-    const document = documentOf(STATUS_AT_NOON, [taskOf(1, { start: at('2027-05-24', 8), finish: at('2027-05-28', 17), ...extra })])
-    expect(count(diagnose(document), 'VC-7', 1)).toBe(expected)
+    ['a stop', { actualStop: at('2027-05-12', 17) }],
+    ['a resume date', { plannedResume: at('2027-05-24', 8), isSuspended: true }],
+  ] as const)('unstarted with %s: the document is refused by table T-019', (_name, extra) => {
+    expect(() => documentOf(STATUS_AT_NOON, [taskOf(1, { start: at('2027-05-24', 8), finish: at('2027-05-28', 17), ...extra })])).toThrow(
+      /matches no row of table T-019/,
+    )
+  })
+
+  it('unstarted with neither: no VC-7 finding', () => {
+    const document = documentOf(STATUS_AT_NOON, [taskOf(1, { start: at('2027-05-24', 8), finish: at('2027-05-28', 17) })])
+    expect(count(diagnose(document), 'VC-7', 1)).toBe(0)
   })
 })
 
@@ -178,7 +187,6 @@ describe('T-310 VC-7 -- an unstarted task with a stop or a resume date is a cont
 describe('T-423 IMPS-569 / IMPS-581 -- an omission other than VO-5 is told by the aspect word of its own row', () => {
   const ASPECT_OF: Readonly<Record<string, string>> = {
     'VO-1': '実績開始が入力されていない',
-    'VO-2': '予定終了日を過ぎたのに、実績終了も中断も入力されていない',
     'VO-3': '後続が着手しているのに、実績終了が入力されていない',
     'VO-4': '親タスクが 1 つに決まらない',
   }
@@ -196,18 +204,20 @@ describe('T-423 IMPS-569 / IMPS-581 -- an omission other than VO-5 is told by th
     expect(aspectOf(reasonOf(document, 1))).toBe(ASPECT_OF['VO-1'])
   })
 
-  // Spec: IMPS-569, IMPS-581
-  it('VO-2 (started, finish passed, no end) is told as exactly its own aspect word', () => {
-    const document = documentOf(STATUS_AT_NOON, [taskOf(1, { start: at('2027-05-10', 8), finish: at('2027-05-14', 17), actualStart: at('2027-05-10', 8) })])
-    expect(count(diagnose(document), 'VO-2', 1), 'premise: VO-2 stands').toBe(1)
-    expect(aspectOf(reasonOf(document, 1))).toBe(ASPECT_OF['VO-2'])
+  // Spec: VO-2, T-019
+  // Why: VO-2 is retired by CR-949; a started task holds actualStop or actualFinish, so the dictionary keeps no aspect for it.
+  it('VO-2 (retired) draws no finding on a started task past its finish', () => {
+    const document = documentOf(STATUS_AT_NOON, [
+      taskOf(1, { start: at('2027-05-10', 8), finish: at('2027-05-14', 17), actualStart: at('2027-05-10', 8), actualStop: at('2027-05-12', 17) }),
+    ])
+    expect(count(diagnose(document), 'VO-2', 1)).toBe(0)
   })
 
   // Spec: IMPS-569, IMPS-581
   it('VO-3 (an FS successor started, the predecessor has no actualFinish) is told as exactly its own aspect word', () => {
     const document = documentOf(STATUS_AT_NOON, [
-      taskOf(1, { start: at('2027-05-03', 8), finish: at('2027-05-07', 17), actualStart: at('2027-05-03', 8), stop: at('2027-05-07', 17) }),
-      taskOf(2, { start: at('2027-05-10', 8), finish: at('2027-05-28', 17), actualStart: at('2027-05-10', 8), stop: at('2027-05-20', 17), predecessorLinks: [after(1)] }),
+      taskOf(1, { start: at('2027-05-03', 8), finish: at('2027-05-07', 17), actualStart: at('2027-05-03', 8), actualStop: at('2027-05-07', 17) }),
+      taskOf(2, { start: at('2027-05-10', 8), finish: at('2027-05-28', 17), actualStart: at('2027-05-10', 8), actualStop: at('2027-05-20', 17), predecessorLinks: [after(1)] }),
     ])
     expect(count(diagnose(document), 'VO-3', 1), 'premise: VO-3 stands on the predecessor').toBe(1)
     expect(aspectOf(reasonOf(document, 1))).toBe(ASPECT_OF['VO-3'])
@@ -239,7 +249,7 @@ describe('T-423 IMPS-569 / IMPS-581 -- an omission other than VO-5 is told by th
 
 // Why: A started late and alone: planned 05-03..05-07 (2400 min), done 05-03..05-05 (1440 min), status 05-10 10:00.
 // BD-1 puts its finish at 05-10 10:00 + 960 working minutes = 05-12 10:00, so DQ-3 and its push-out are 1080 minutes.
-const LATE_ALONE: Loose = { start: at('2027-05-03', 8), finish: at('2027-05-07', 17), actualStart: at('2027-05-03', 8), stop: at('2027-05-05', 17) }
+const LATE_ALONE: Loose = { start: at('2027-05-03', 8), finish: at('2027-05-07', 17), actualStart: at('2027-05-03', 8), actualStop: at('2027-05-05', 17) }
 const STATUS_AT_TEN = at('2027-05-10', 10)
 
 describe('T-424 IMPS-589 / IMPS-593 -- the four stages run in order, and only BD-1 sets the estimated finish', () => {
@@ -262,10 +272,10 @@ describe('T-424 IMPS-589 / IMPS-593 -- the four stages run in order, and only BD
 
   // Spec: IMPS-593
   it('a started successor keeps its BD-1 estimate however late its FS predecessor runs', () => {
-    const successor = taskOf(2, { name: 'B', start: at('2027-05-03', 8), finish: at('2027-05-14', 17), actualStart: at('2027-05-03', 8), stop: at('2027-05-07', 17), predecessorLinks: [after(1)] })
+    const successor = taskOf(2, { name: 'B', start: at('2027-05-03', 8), finish: at('2027-05-14', 17), actualStart: at('2027-05-03', 8), actualStop: at('2027-05-07', 17), predecessorLinks: [after(1)] })
     const withPredecessor = (predecessor: Loose): Document => documentOf(STATUS_AT_TEN, [taskOf(1, { name: 'A', ...predecessor }), successor])
     const onTime = estimatedFinishesOf(diagnose(withPredecessor({ start: at('2027-04-26', 8), finish: at('2027-04-30', 17), actualStart: at('2027-04-26', 8), actualFinish: at('2027-04-30', 17) }))).get(2)
-    const late = estimatedFinishesOf(diagnose(withPredecessor({ start: at('2027-04-26', 8), finish: at('2027-04-30', 17), actualStart: at('2027-04-26', 8), stop: at('2027-04-27', 17) }))).get(2)
+    const late = estimatedFinishesOf(diagnose(withPredecessor({ start: at('2027-04-26', 8), finish: at('2027-04-30', 17), actualStart: at('2027-04-26', 8), actualStop: at('2027-04-27', 17) }))).get(2)
     expect(onTime).toBe(at('2027-05-17', 10))
     expect(late).toBe(onTime)
   })

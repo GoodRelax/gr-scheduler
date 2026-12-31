@@ -195,7 +195,6 @@ const PX_PER_DAY_AT_1X = 20
 function task(over: Partial<Task> & { readonly uid: number }, taskGroupId: string): Task {
   return {
     milestone: false,
-    percentComplete: 0,
     siblingIndex: over.uid,
     ...over,
     grs: { style: blankTaskStyle(over.milestone === true), taskGroupId },
@@ -242,8 +241,7 @@ function fixtureDocument(): Document {
           start: PLAIN_START,
           finish: PLAIN_FINISH,
           actualStart: PLAIN_ACTUAL_START,
-          stop: PLAIN_ACTUAL_LAST_DAY,
-          percentComplete: 25,
+          actualStop: PLAIN_ACTUAL_LAST_DAY,
         }, TASK_GROUP_A),
         // Why: the milestone's actual stands on another day so the plan and actual figures do not overlap.
         task({
@@ -253,7 +251,7 @@ function fixtureDocument(): Document {
           finish: MILESTONE_DAY,
           milestone: true,
           actualStart: MILESTONE_ACTUAL_START,
-          stop: MILESTONE_ACTUAL_START,
+          actualStop: MILESTONE_ACTUAL_START,
         }, TASK_GROUP_C),
         // Why: suspended with a resume date is the only state that draws the resume icon GA-20 grabs.
         task({
@@ -262,10 +260,9 @@ function fixtureDocument(): Document {
           start: SUSPENDED_START,
           finish: SUSPENDED_FINISH,
           actualStart: SUSPENDED_ACTUAL_START,
-          stop: day(8),
-          resume: SUSPENDED_RESUME,
-          resumeValid: true,
-          percentComplete: 15,
+          actualStop: day(8),
+          plannedResume: SUSPENDED_RESUME,
+          isSuspended: true,
         }, TASK_GROUP_D),
       ],
       taskGroups: [
@@ -897,13 +894,13 @@ describe('table T-028 IN-1: the release settles what the picture was showing', (
 
   it('GA-4 settles `stop` on the release', () => {
     const built = stage()
-    const before = dayOf(taskOf(built.loop, PLAIN_UID).stop)
+    const before = dayOf(taskOf(built.loop, PLAIN_UID).actualStop)
     dragRight(built, {
       x: actualBox(built.loop, PLAIN_UID).x1,
       y: midY(actualBox(built.loop, PLAIN_UID)),
     })
     expect(
-      dayOf(taskOf(built.loop, PLAIN_UID).stop) > before,
+      dayOf(taskOf(built.loop, PLAIN_UID).actualStop) > before,
       'table T-023d GA-4: the last day of an unfinished actual is held in stop',
     ).toBe(true)
   })
@@ -999,19 +996,19 @@ describe('table T-028 IN-1: the release settles what the picture was showing', (
 describe('table T-028 IN-1: GA-20 settles the resume date on the release', () => {
   it('moves `resume` to the day the pointer left the icon on', () => {
     const built = stage()
-    const before = dayOf(taskOf(built.loop, SUSPENDED_UID).resume)
+    const before = dayOf(taskOf(built.loop, SUSPENDED_UID).plannedResume)
     const at = resumePoint(built.loop, SUSPENDED_UID)
     const travel = TRAVEL_DAYS * pxPerDay(built.loop)
     built.send(pointer('down', at.x, at.y))
     built.send(pointer('move', at.x + travel, at.y))
     built.send(pointer('up', at.x + travel, at.y))
     expect(
-      dayOf(taskOf(built.loop, SUSPENDED_UID).resume) > before,
+      dayOf(taskOf(built.loop, SUSPENDED_UID).plannedResume) > before,
       'FR-044: 作成者が再開予定日を画面上で置き、置いた後に動かせるようにすること / table T-023d GA-20: `resume` を変える',
     ).toBe(true)
   })
 
-  it('leaves `resumeValid` true, so the suspension does not silently come undone', () => {
+  it('leaves `isSuspended` true, so the suspension does not silently come undone', () => {
     const built = stage()
     const at = resumePoint(built.loop, SUSPENDED_UID)
     const travel = TRAVEL_DAYS * pxPerDay(built.loop)
@@ -1019,8 +1016,8 @@ describe('table T-028 IN-1: GA-20 settles the resume date on the release', () =>
     built.send(pointer('move', at.x + travel, at.y))
     built.send(pointer('up', at.x + travel, at.y))
     expect(
-      taskOf(built.loop, SUSPENDED_UID).resumeValid,
-      'FR-044: 再開予定日を置いたとき、`resumeValid` を `true` にすること（MUST）',
+      taskOf(built.loop, SUSPENDED_UID).isSuspended,
+      'IMPS-454: タスクが中断中の間、`GRS` は再開予定日の有無にかかわらず `isSuspended` を `true` に保つこと。',
     ).toBe(true)
   })
 })

@@ -79,10 +79,18 @@ function askingStep(type: string, question: FileFlowQuestion): { readonly operat
   switch (type) {
     case 'changeQuestionRaised':
       return { operation: idle, event: { type, question, owedAction: { kind: 'changeDocument', writes: [], created: null } } }
+    // Spec: T-290, QN-22, QN-23
+    case 'baselineQuestionRaised': {
+      const baselineQuestionEvent: { readonly type: string; readonly question: FileFlowQuestion } = {
+        type,
+        question: { ...question, items: [] },
+      }
+      return { operation: { kind: 'importingDocument' }, event: baselineQuestionEvent as FileFlowValuesEvent }
+    }
     case 'openChoiceAnswered':
       return { operation: { kind: 'awaitingOpenChoice', incomingFile: INCOMING_FILE }, event: { type, openChoice: 'replace', question } }
     case 'documentFileRead':
-      return { operation: { kind: 'readingDocumentFile', openRoute: 'reopen' }, event: { type, question, incomingFile: INCOMING_FILE, isReplacePermitted: false } }
+      return { operation: { kind: 'readingDocumentFile', openRoute: 'reopen' }, event: { type, question, incomingFile: INCOMING_FILE, isReplacePermitted: false, documentFormat: 'IO-2' } }
     case 'newDocumentEntryPressed':
     case 'grsResetEntryPressed':
     case 'overwriteQuestionRaised':
@@ -142,13 +150,13 @@ const HIDDEN = [
 ] as const
 const TIMED = [
   'RS-23', 'RS-33', 'RS-54', 'RS-56', 'RS-58', 'RS-59', 'RS-61', 'RS-63', 'RS-65', 'RS-66', 'RS-68',
-  'RS-70', 'RS-69', 'RS-77',
+  'RS-70', 'RS-69',
   'RS-84', 'RS-85', 'RS-86', 'RS-87', 'RS-88', 'RS-92', 'RS-95', 'RS-98',
   'RS-108', 'RS-110', 'RS-116',
   'RS-130', 'RS-131',
 ] as const
 // Why: CR-858 made RS-14 a refusal shown at once (OP-11, JDG-3584), so it left the reported rows.
-const REPORTED = ['RS-16', 'RS-50', 'RS-51', 'RS-52', 'RS-60', 'RS-71', 'RS-72', 'RS-73', 'RS-112', 'RS-113', 'RS-114', 'RS-115'] as const
+const REPORTED = ['RS-16', 'RS-50', 'RS-51', 'RS-60', 'RS-71', 'RS-72', 'RS-73', 'RS-112', 'RS-113', 'RS-114', 'RS-115', 'RS-121'] as const
 const RIDING: Readonly<Record<string, string>> = {
   'RS-7': 'RS-6',
   'RS-9': 'RS-6',
@@ -202,6 +210,10 @@ function invariantRows(): readonly string[] {
   return out
 }
 
+
+// Why: CR-949 retired the reason row that told the work written back; the cases pin that it stays retired.
+const RETIRED_WORK_REASON = 'RS-77'
+
 describe('FR-076: the display column is the one place that decides', () => {
   it('FR-076 reads as CR-712 E-02 and E-06 wrote it', () => {
     expect(REQUIREMENTS).toContain(FR_076_THE_COLUMN_HOLDS_IT)
@@ -228,12 +240,13 @@ describe(`T-233 display column -- ${FR_076_THE_COLUMN_HOLDS_IT}`, () => {
   // Why: CR-924 added RS-115 (report, NT-5): the profile items of the open document a merge kept (MG-4): -> 101, report 12.
   // Why: CR-943 added RS-116 (autoDismiss, NT-5), slopes shortened on an old MSPDI import (EX-6): -> 102, autoDismiss 25.
   // Why: CR-947 added RS-117 (show, NT-3a), the earlier content handed to a download when the write-back failed (IMPS-2144): -> 103, show 49.
-  // Why: CR-951 added RS-130 and RS-131 (autoDismiss) and RS-132 (show), a field over its column limit (IMPS-2222..2224): -> 106, show 50, autoDismiss 27.
-  it('the manuscript holds 106 reasons: show 50 (5 riding), autoDismiss 27, hide 17, report 12', () => {
+  // Why: CR-951 added RS-130 and RS-131 (autoDismiss) and RS-132 (show), a field over its column limit (IMPS-2222..2224).
+  // Why: CR-949 and CR-951 together: -> 108, show 53, autoDismiss 26.
+  it('the manuscript holds 108 reasons: show 53 (5 riding), autoDismiss 26, hide 17, report 12', () => {
     const count = (display: ReasonDisplay): number => ROSTER.reasons.filter((one) => one.display === display).length
-    expect(ROSTER.reasons).toHaveLength(106)
-    expect(count('show')).toBe(50)
-    expect(count('autoDismiss')).toBe(27)
+    expect(ROSTER.reasons).toHaveLength(108)
+    expect(count('show')).toBe(53)
+    expect(count('autoDismiss')).toBe(26)
     expect(count('hide')).toBe(17)
     expect(count('report')).toBe(12)
     expect(ROSTER.reasons.filter((one) => one.wordsOf !== undefined)).toHaveLength(5)
@@ -259,12 +272,19 @@ describe(`T-233 display column -- ${FR_076_THE_COLUMN_HOLDS_IT}`, () => {
     }
   })
 
-  it('RS-77 is the new EX-3 row: NT-5, autoDismiss, sourced from EX-3', () => {
-    const row = reasonRow('RS-77')
-    expect(row.scene.ja).toContain('工数を持つ文書を `MSPDI` へエクスポートし、工数を書き換えなかった')
-    expect(row.manner).toBe('NT-5')
-    expect(row.source.ja).toBe('表 T-033 の `EX-3`')
-    expect(row.display).toBe('autoDismiss')
+  // Spec: EX-3, IMPS-1033, T-233
+  it(`${RETIRED_WORK_REASON} is retired from the reason roster and its dictionary`, () => {
+    expect(ROSTER.reasons).not.toContainEqual(expect.objectContaining({ id: RETIRED_WORK_REASON }))
+    expect(WORDS.reasons).not.toContainEqual(expect.objectContaining({ specTableRowId: RETIRED_WORK_REASON }))
+    expect(specTable('T-233').rows).not.toContainEqual(expect.objectContaining({ id: RETIRED_WORK_REASON }))
+  })
+
+  // Spec: RS-52, RS-120, RS-121, RS-122
+  it('calendar edits, invalid actuals, omitted predecessors and missing baselines use their own display manners', () => {
+    expect(reasonRow('RS-52')).toMatchObject({ manner: 'NT-3', display: 'show', source: { ja: '`FR-012`' } })
+    expect(reasonRow('RS-120')).toMatchObject({ manner: 'NT-1', display: 'show', source: { ja: '`FR-010` の `IMPS-388`' } })
+    expect(reasonRow('RS-121')).toMatchObject({ manner: 'NT-5', display: 'report', source: { ja: '表 T-762' } })
+    expect(reasonRow('RS-122')).toMatchObject({ manner: 'NT-1', display: 'show', source: { ja: '表 T-024a の `OP-9`' } })
   })
 
   it('RS-69 says what its words say, and the long-vowel slip is gone', () => {
@@ -273,10 +293,13 @@ describe(`T-233 display column -- ${FR_076_THE_COLUMN_HOLDS_IT}`, () => {
     expect(row.scene.ja).not.toContain('開始ー終了')
   })
 
-  it('table T-033 EX-3 names RS-77, once after the export', () => {
+  // Spec: EX-3, IMPS-1033
+  it('table T-033 EX-3 gives the work and cost limitations before export', () => {
     const ex3 = specTable('T-033').rows.find((one) => one.id === 'EX-3')
     expect(ex3, 'table T-033 has EX-3').toBeDefined()
-    expect((ex3?.cells ?? []).join(' ')).toContain('相手側での更新が要ることを、エクスポートの後に 1 回通知すること（表 T-233 の `RS-77`）')
+    expect((ex3?.cells ?? []).join(' ')).toContain('`GRS` は、作業時間と費用の制限を実行前の一覧だけで知らせること（`IMPS-1033`）。')
+    expect((ex3?.cells ?? []).join(' ')).not.toContain(RETIRED_WORK_REASON)
+    expect(REQUIREMENTS).toContain('作成者が `IC-2` の選択面で `MSPDI XML`（`IO-1`）を選んだとき、`GRS` は、ファイルを書く前に制限事項の画面（`MSPDI Export Limitations Dialog`、`U-73`）を示すこと。')
   })
 
   it('a refusal of the import check rides as the manuscript says: T-220, NT-1, show, IV-17 on RS-21', () => {
@@ -318,21 +341,27 @@ describe('the generated rosters src reads are the manuscript (PI-39)', () => {
     expect({ ...NOTIFICATION_DISPLAY_OF_REASON }).toEqual(wanted)
   })
 
-  it('notification-reasons.json gives every T-234 row its column: ask 17, askOnlyWithUnsavedEdits 1 (QN-5; QN-16 added by CR-774, QN-17 by CR-796, QN-18 by CR-882, QN-19 by CR-905, QN-20 by CR-915, QN-21 by CR-947)', () => {
+  // Spec: T-234, QN-5, QN-22, QN-23
+  it('notification-reasons.json gives every T-234 row its column: ask 19, askOnlyWithUnsavedEdits 1 (QN-5)', () => {
     const wanted: Record<string, QuestionDisplay> = {}
     for (const one of ROSTER.questions) wanted[one.id] = one.display
-    expect(ROSTER.questions).toHaveLength(18)
-    expect(ROSTER.questions.filter((one) => one.display === 'ask')).toHaveLength(17)
+    expect(ROSTER.questions).toHaveLength(20)
+    expect(ROSTER.questions.filter((one) => one.display === 'ask')).toHaveLength(19)
     expect(wanted['QN-5']).toBe('askOnlyWithUnsavedEdits')
+    expect(wanted['QN-22']).toBe('ask')
+    expect(wanted['QN-23']).toBe('ask')
   })
 
-  it('REGION_TABLE asks every T-234 row a file-flow event carries by its column: ask 12, askOnlyWithUnsavedEdits 1 (QN-5; QN-21 added by CR-947)', () => {
+  // Spec: T-290, QN-5, QN-22, QN-23
+  it('REGION_TABLE asks every T-234 row a file-flow event carries by its column: ask 14, askOnlyWithUnsavedEdits 1 (QN-5)', () => {
     const shown = displaysByTable()
     const wanted: Record<string, readonly string[]> = {}
     for (const one of ROSTER.questions) if (one.id in shown) wanted[one.id] = [one.display]
     expect(shown).toEqual(wanted)
-    expect(Object.keys(shown)).toHaveLength(13)
+    expect(Object.keys(shown)).toHaveLength(15)
     expect(shown['QN-5']).toEqual(['askOnlyWithUnsavedEdits'])
+    expect(shown['QN-22']).toEqual(['ask'])
+    expect(shown['QN-23']).toEqual(['ask'])
   })
 
   // Why: the applied PI-39 lists NOTIFICATION_DISPLAY_OF_REASON only; the display of a question is decided inside the use case (REGION_TABLE of file-flow-values.ts), not by the shell.
@@ -349,13 +378,13 @@ describe(`the dictionary follows the riding -- ${FR_076_A_RIDING_ROW_HAS_NONE}`,
   // Why: CR-924 added RS-115 with words of its own: -> 96.
   // Why: CR-943 added RS-116 with words of its own: -> 97.
   // Why: CR-947 added RS-117 with words of its own: -> 98.
-  // Why: CR-951 added RS-130, RS-131 and RS-132 with words of their own: -> 101.
-  it('a riding row has no entry in reasons, and every other row of T-233 has one (101)', () => {
+  // Why: CR-951 added RS-130, RS-131 and RS-132 with words of their own; with CR-949's rows -> 103.
+  it('a riding row has no entry in reasons, and every other row of T-233 has one (103)', () => {
     const entries = WORDS.reasons.map((one) => one.specTableRowId)
     for (const rider of Object.keys(RIDING)) expect(entries, `${rider} rides and has no words of its own`).not.toContain(rider)
     const owners = ROSTER.reasons.filter((one) => one.wordsOf === undefined).map((one) => one.id)
     expect([...entries].sort()).toEqual([...owners].sort())
-    expect(entries).toHaveLength(101)
+    expect(entries).toHaveLength(103)
   })
 
   it('a hidden row keeps its words (JDG-1759)', () => {

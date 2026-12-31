@@ -50,7 +50,7 @@ const PARAMS_OF: Readonly<Record<string, Record<string, unknown>>> = {
   applyCommands: { request: { expectedStamp: A_STAMP, commands: [{ type: 'editProject', set: { title: 'x' } }] } },
   importDocument: { source: { text: '{}' } },
   // Spec: AM-38
-  reopenFile: { canDiscardUnsavedEdits: true, expectedStamp: A_STAMP },
+  reopenFile: { canDiscardUnsavedEdits: true, expectedStamp: A_STAMP, appliesMspdiBaseline: true },
   applyFixProposals: { expectedStamp: A_STAMP, fixProposalKeys: ['FA-11:1'] },
   undoEdit: { expectedStamp: A_STAMP },
   redoEdit: { expectedStamp: A_STAMP },
@@ -148,7 +148,7 @@ describe('SEAM-1: the fake is built from table T-107', () => {
       ['readDelayDiagnosis', ['parts', 'limit']],
       ['applyCommands', ['request']],
       ['importDocument', ['source']],
-      ['reopenFile', ['canDiscardUnsavedEdits', 'expectedStamp']],
+      ['reopenFile', ['canDiscardUnsavedEdits', 'expectedStamp', 'appliesMspdiBaseline']],
       ['applyFixProposals', ['expectedStamp', 'fixProposalKeys']],
       ['undoEdit', ['expectedStamp']],
       ['redoEdit', ['expectedStamp']],

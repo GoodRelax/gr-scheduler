@@ -6,6 +6,7 @@ import { emptySelection, selectionWith } from '../../src/entity/document-model/s
 import { grabSizesOf, itemAtPointer } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
 import { geometryFromLayout } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import { layoutFromSchedule } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
+import { actualToPlannedDurationPercentCounterOf } from '../../src/use-case/edit-document/actual-to-planned-duration-percent'
 import { regionsFromScreen } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { specTable, type SpecRow } from '../contract/spec-table'
 
@@ -131,7 +132,7 @@ export const settingsOf = (part: Loose = {}): Settings =>
         topEdgeTaskGroupOffsetPercent: 0,
       },
       taskPlacementDirection: 'topToBottom',
-      scheduleCanvasElements: { isAssigneeLabelVisible: true, isPercentCompleteLabelVisible: true },
+      scheduleCanvasElements: { isAssigneeLabelVisible: true, isActualToPlannedDurationLabelVisible: true },
       dayWidthPx: 3.75 * 8,
     }),
     part,
@@ -142,8 +143,8 @@ export const PLAN_START = '2026-02-02'
 export const isoPlus = (from: string, days: number): string =>
   new Date(new Date(`${from}T00:00:00Z`).getTime() + days * 86400000).toISOString().slice(0, 10)
 
-const START_SIDE = new Set(['start', 'actualStart', 'resume'])
-const FINISH_SIDE = new Set(['finish', 'actualFinish', 'stop', 'deadline'])
+const START_SIDE = new Set(['start', 'actualStart', 'plannedResume'])
+const FINISH_SIDE = new Set(['finish', 'actualFinish', 'actualStop', 'deadline'])
 const DAY_ONLY = /^\d{4}-\d{2}-\d{2}$/
 
 const asDateTime = (key: string, value: unknown): unknown => {
@@ -175,11 +176,10 @@ const startedTask = (milestone: boolean, part: Loose = {}): Loose =>
     start: PLAN_START,
     finish: milestone ? milestoneFinish(PLAN_START) : isoPlus(PLAN_START, 24),
     milestone: milestone ? true : undefined,
-    percentComplete: 40,
     actualStart: PLAN_START,
-    stop: isoPlus(PLAN_START, 8),
-    resume: isoPlus(PLAN_START, 12),
-    resumeValid: true,
+    actualStop: isoPlus(PLAN_START, 8),
+    plannedResume: isoPlus(PLAN_START, 12),
+    isSuspended: true,
     ...part,
   })
 
@@ -266,7 +266,8 @@ const built = (shapeKind: ShapeKind, groups: readonly string[], part: Loose, sta
     shapeKind,
     groups,
   )
-  const layout = layoutFromSchedule(schedule, settings, regions)
+  // Why: the screen hands the layout the UF-75 reader, so the Actual to Planned Duration Label shows its percent.
+  const layout = layoutFromSchedule(schedule, settings, regions, undefined, undefined, null, actualToPlannedDurationPercentCounterOf(schedule))
   const selection = selectionWith(emptySelection(), { kind: 'task', uid: STARTED_UID } as never)
   const geometry = geometryFromLayout(schedule, settings, layout, regions, selection, null)
   return {

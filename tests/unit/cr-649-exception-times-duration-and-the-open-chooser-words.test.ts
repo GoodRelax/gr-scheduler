@@ -46,14 +46,14 @@ const FR_057_MOVED = '`GRS` は、引き合わせた元の行と日で比べて�
 const FR_057_ADDED = '`GRS` は、引き合わせる元の行が無い命令の例外日を、足した行として扱うこと。'
 const FR_057_UNREADABLE = '2 つの字の片方でも日として読めないとき、`GRS` は、2 つの字が同じときだけ日で比べて同じと見ること。'
 const CM_39_POINTS = '例外日の `fromDate` ／ `toDate` の時刻は、本命令を受けて文書へ書く側が揃える'
-// Spec: DV-8, T-059
-// Why: CR-710 rewrote this clause (FR-054 reads instants and counts working time in minutes).
+// Spec: DV-8, EX-9
 const DV_8_COUNTS =
-  '`start` から `finish` までの、プロジェクトカレンダーの稼働時間の合計（分、`01-04-requirements.md` の `FR-054`）を `PTnHnMnS` で書く。マイルストーン（`Task.milestone` が真）は `PT0H0M0S`。'
-const DV_8_EXAMPLE = '水曜の `08:00:00` に始まり木曜の `17:00:00` に終わるタスクを `PT16H0M0S` と書く'
-// Spec: EX-12, T-033
-const EX_12_REBUILDS = '`GRS` は、日付を編集したタスクの `Duration` を `DV-8` のとおり作り直すこと。'
-const EX_12_GRS_MADE = '`GRS` は、`GRS` が作ったタスクにも `Duration` を `DV-8` のとおり書くこと。'
+  'GRS は `EX-12` に従って `ActualDuration` と `RemainingDuration` の和を書く（`FR-054`）。'
+const DV_8_MILESTONES = '未着手のマイルストーンでは和が 0 分になる。完了したマイルストーンでは、同じ日の実績開始から実績終了までの稼働時間が和になる（`IMPS-409`）。着手して終わっていないマイルストーンでは、出力する `Finish` までの残りが和に入る。GRS は `EX-9` の書式を使う。'
+// Spec: EX-12, EX-32, EX-33
+const EX_12_REBUILDS = '`GRS` は、`Duration` に `EX-32` と `EX-33` の稼働時間の和を書くこと。作成者がカレンダーだけを編集したときも、`GRS` は、変更後の稼働時間を使うこと。'
+// Spec: EX-11
+const EX_11_TASKS = '`GRS` は、`ScheduleData.sourceFormat` が `grs` の文書の全タスク、追加したタスク（貼り付けを含む）、日付を編集したタスク、表 T-764 の `Start` か `Finish` がインポート元の日時と異なるタスクに開始の制約を書くこと。'
 
 // Why: April 2026 starts on a Wednesday, so the 6th is a Monday; the template calendar works Monday to Friday
 // and holds no exception in April 2026, and the template leaves minutesPerDay empty (S-128 answers).
@@ -125,15 +125,22 @@ describe('CR-649 the manuscript as these cases read it', () => {
     expect(cellsOf('T-108', 'CM-39')).toContain(CM_39_POINTS)
   })
 
-  it('DV-8 (T-059): Duration counts both end days, and a milestone is PT0H0M0S', () => {
+  // Spec: DV-8, EX-9, EX-32, EX-33, T-764
+  it('DV-8 (T-059): Duration combines actual and remaining work, with zero for an unstarted milestone', () => {
+    expect(REQUIREMENTS).toContain('`GRS` は、各タスクと `TaskUID` がタスクの `UID` に一致する割り当てに、表 T-764 の各要素の規則を適用すること。')
     expect(ERD_DETAIL).toContain(DV_8_COUNTS)
-    expect(ERD_DETAIL).toContain(DV_8_EXAMPLE)
+    expect(ERD_DETAIL).toContain(DV_8_MILESTONES)
+    expect(cellsOf('T-764', 'EX-32')).toContain('`GRS` は、着手前のタスクに 0 分を書くこと。')
+    expect(cellsOf('T-764', 'EX-33')).toContain('`GRS` は、着手前のタスクに、出力する `Start` から `Finish` までのプロジェクトカレンダーの稼働時間を書くこと（マイルストーンは 0 分 —— `IMPS-461`）。')
+    expect(cellsOf('T-033', 'EX-9')).toContain('`GRS` が期間や作業時間を計算したとき、`GRS` は、時・分・秒をすべて含む `PTnHnMnS` の形で時間の量を書くこと（`EX-12` の `ManualDuration` を除く）。')
   })
 
+  // Spec: EX-11, EX-12, DV-8
   it('EX-12 (T-033): an edited task and a GRS-made task both write Duration by DV-8', () => {
     const cells = cellsOf('T-033', 'EX-12')
     expect(cells).toContain(EX_12_REBUILDS)
-    expect(cells).toContain(EX_12_GRS_MADE)
+    expect(cellsOf('T-033', 'EX-11')).toContain(EX_11_TASKS)
+    expect(cells).toContain('`EX-11` の対象のタスクが `ManualStart`・`ManualFinish`・`ManualDuration` のうち 1 つ以上を持つとき、`GRS` は、元からある各要素に、出力する `Start`・`Finish`・`Duration` に対応する値を元の書式で書くこと。')
   })
 
   it('WT-6 / WT-7 (T-350): the whole-day range runs from 00:00:00 to 23:59:00', () => {

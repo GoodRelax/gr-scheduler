@@ -747,7 +747,7 @@
       "num": "25"
      },
      "note": {
-      "ja": "経路が最後に折れてから入口の辺までの走りであり、矢じりを含む（表 T-222 の前書き）。⭐ 下限を矢じりの長さに結ぶのは、矢じりが走りを食い尽くさないためである（矢じりを伸ばせば引き入れも伸びる）。⭐ 既定の 6 は、 後続の担当と進捗のラベル（`assigneeLabelGapPx`）の右で降りて入る長さとして、利用者が見本で選んだ"
+      "ja": "GRS は依存線の最後の折れ点から入口辺までの長さに矢じりを含める（表 T-222）。矢じりの長さが下限を決める。利用者は後続の担当と予実期間比のラベルの右から入る長さとして既定値 6 を選んだ。"
      }
     },
     {
@@ -819,7 +819,7 @@
       "num": "1"
      },
      "note": {
-      "ja": "再開日未定は小さく薄く。0.7 の由来は無い"
+      "ja": "GRS は再開予定日が未定の中断で再開マークを小さく薄く描く。設計者は縮小率 0.7 を実測で決めていない。"
      }
     },
     {
@@ -916,7 +916,7 @@
       "num": "1"
      },
      "note": {
-      "ja": "再開日が未定のときの再開マークの濃さである。⭐ 小さく描くこと（`resumeScaleUndecided`）とは別の値で持つ —— 大きさと濃さは別の向きである（1 値 1 役）。⛔ 測って決めた値ではない"
+      "ja": "GRS は再開予定日が未定の中断で再開マークの濃さを変える。GRS は大きさを `resumeScaleUndecided` で調整する。設計者は濃さを実測で決めていない。"
      }
     },
     {
@@ -937,7 +937,7 @@
       "num": "12.5"
      },
      "note": {
-      "ja": "停止日から再開マークまで引く破線の太さである。刻みは `resumeDashOnPx` / `resumeDashOffPx` が持つ。⛔ 測って決めた値ではない"
+      "ja": "GRS は実績最終日から再開マークまで引く破線に指定の太さを使う。`resumeDashOnPx` と `resumeDashOffPx` が刻みを定める。設計者は太さを実測で決めていない。"
      }
     },
     {
@@ -997,7 +997,7 @@
       "num": "18.75"
      },
      "note": {
-      "ja": "タスク名を進捗ステータスマークの右端から右へ離す量である（表 T-273 の `LP-1` / `LP-2` / `LP-5`）。⛔ マイルストーン名は本行ではなく `milestoneNameMarkerGapPx` を読む（1 値 1 役）。⭐ 左端に寄せたラベルでは、寄せた名前の印の右端から次の字（担当と進捗のラベルかマーク）までの隙間にも本行を使う（`FR-109` の 表 T-444 の `IMPS-2034`・`IMPS-2043`） —— 印はマークと同じく名前の前に立つ小さな形なので、「名前の前の印から字を離す量」の 1 役に入る"
+      "ja": "GRS は `S-32` を進捗ステータスマークの右端からタスク名までの距離に使う（`LP-1`・`LP-2`・`LP-5`）。マイルストーン名には GRS は `milestoneNameMarkerGapPx` を使う。左端では GRS は `S-32` を寄せた名前の印から担当と予実期間比のラベルか進捗ステータスマークまでの隙間にも使う（`IMPS-2034`・`IMPS-2043`）。"
      }
     },
     {
@@ -1037,7 +1037,7 @@
       "num": "18.75"
      },
      "note": {
-      "ja": "担当と進捗のラベルの右端を、描いている予定と実績のうち早い方の開始（マイルストーンは菱形の左端）から左へ離す量である（表 T-273 の担当と進捗の段）。上限の理由は `milestoneNameMarkerGapPx` と同じである"
+      "ja": "GRS は `S-302` を `IMPS-1715`〜`IMPS-1717` の基準位置から担当と予実期間比のラベルの右端までの距離に使う。上限の根拠は `milestoneNameMarkerGapPx` と共通である。"
      }
     },
     {
@@ -1118,7 +1118,7 @@
       "num": "0.3"
      },
      "note": {
-      "ja": "0 = 縁取りなし。縁取りの太さは字の大きさ × 本値である —— 12px の字で 3.6px（12 × 0.3）、表示の倍率が既定の 100 のときの字の床 7.5px（`S-8`）で 2.25px（7.5 × 0.3）。縁は字の下に描く（`paint-order=stroke`）ので、字の外に見えるのは太さの半分である。バーの上の文字が色に依存せず読める。⭐ 0.3 は範囲の上限であり、出荷ビルドを見て詰め直す試す値である。明るいテーマでは字（`S-168`）と実績の塗り（`S-157`）の比が 2.59 : 1 しかない（WCAG 2.1 の式）ので、実績の上の名称ラベルは縁で読ませる —— 縁取りの割合は字の芯と塗りの比を動かさず、字の周りの白い面だけを広げる（見本 `studies/34-actual-bar-label-legibility/README.md` の掃引。撮った画素の暗い側 2% と明るい側 2% を実績の塗りと同じ式で比べた）。⚠️ 縮めた表示の倍率 50・75 では、ラベルの面の 87% が白くなる（同じ掃引で、塗りより 2 : 1 以上明るい画素の割合。明るいテーマ、画素の倍率 1）。⚠️ 同じ値を、担当と進捗のラベルの縁取りも読む —— 2 つの縁は一緒に太さが変わる。⭐ 期限マークの縁（表 T-304 の `DA-3`）は本行を読まず、表 T-206 の `S-645` を読む（BGQA60）"
+      "ja": "GRS は文字サイズに係数を掛けて名称ラベルと担当と予実期間比のラベルの縁の太さを求める。0 は縁なしを表す。係数 0.3 では 12px の字の縁が 3.6px、7.5px の字の縁が 2.25px になる（`S-8`）。GRS は縁を字の下に描くため、縁の半分が外に出る。明るいテーマの字と実績の塗りの比は 2.59 対 1 である（`S-168`・`S-157`）。設計者は倍率 50 と 75 で白い面の割合 87% を測った（`studies/34-actual-bar-label-legibility/README.md`）。設計者は上限の 0.3 を出荷ビルドで見直す。GRS は期限マークに `S-645` を使う（`DA-3`・BGQA60）。"
      }
     },
     {
@@ -1797,7 +1797,7 @@
     },
     {
      "id": "S-61",
-     "key": "`scheduleCanvasElements.isPercentCompleteLabelVisible`",
+     "key": "`scheduleCanvasElements.isActualToPlannedDurationLabelVisible`",
      "type": {
       "ja": "真偽"
      },
@@ -1808,7 +1808,7 @@
      "min": "—",
      "max": "—",
      "note": {
-      "ja": "完了率ラベル。既定は隠す（下記）"
+      "ja": "GRS は予実期間比ラベルを既定で隠す（`FR-049`）。"
      },
      "required": false,
      "schema": {
@@ -2426,7 +2426,7 @@
    "lines": [
     "",
     {
-     "ja": "`isAssigneeVisible` と `isPercentCompleteVisible` の既定が `false` である根拠は `FR-049` が持つ。 実測は、前プロジェクトの PoC で `zoomX = 0.25` のとき段数 96 → 72（24 段ぶん減る）というものである。"
+     "ja": "`FR-049` が担当ラベル（`S-60`）と予実期間比ラベル（`S-61`）を既定で隠す理由を定める。前プロジェクトの試作では、`zoomX = 0.25` で積み段の数が 96 から 72 に減った。"
     },
     "",
     {
@@ -2904,7 +2904,7 @@
             "column": {
              "enum": [
               "progressStatus",
-              "percentComplete",
+              "actualToPlannedDurationPercent",
               "taskType",
               "taskName",
               "resourceNames",
@@ -2926,7 +2926,7 @@
            "column": {
             "enum": [
              "progressStatus",
-             "percentComplete",
+             "actualToPlannedDurationPercent",
              "taskType",
              "taskName",
              "resourceNames",
@@ -2970,7 +2970,7 @@
            "properties": {
             "column": {
              "enum": [
-              "percentComplete",
+              "actualToPlannedDurationPercent",
               "taskType",
               "taskName",
               "resourceNames",
@@ -2988,7 +2988,7 @@
           "properties": {
            "column": {
             "enum": [
-             "percentComplete",
+             "actualToPlannedDurationPercent",
              "taskType",
              "taskName",
              "resourceNames",
@@ -3149,19 +3149,19 @@
     {
      "shape": "`ColumnFilter`",
      "name": "`column`",
-     "type": "`'progressStatus'` / `'percentComplete'` / `'taskType'` / `'taskName'` / `'resourceNames'` / `'start'` / `'finish'` / `'actualStart'` / `'actualFinish'` / `'taskGroupPath'` / `'text'` / `'taskGroupName'` / `'leaderTargetDay'` / `'diagnosisStatus'` / `'planDates'` / `'actualDates'` / `'estimatedFinish'` / `'diagnosisReason'` / `'resourceSelectionStatus'` / `'resourceName'` / `'assignedTaskCount'` / `'assignedTaskNames'`",
+     "type": "`'progressStatus'` / `'actualToPlannedDurationPercent'` / `'taskType'` / `'taskName'` / `'resourceNames'` / `'start'` / `'finish'` / `'actualStart'` / `'actualFinish'` / `'taskGroupPath'` / `'text'` / `'taskGroupName'` / `'leaderTargetDay'` / `'diagnosisStatus'` / `'planDates'` / `'actualDates'` / `'estimatedFinish'` / `'diagnosisReason'` / `'resourceSelectionStatus'` / `'resourceName'` / `'assignedTaskCount'` / `'assignedTaskNames'`",
      "note": {
-      "ja": "列（列が見せる値の名）。同じ名は、どの表でも同じ中身を指す。検索ウィンドウのタスクの表: \"progressStatus\", \"percentComplete\", \"taskType\", \"taskName\", \"resourceNames\", \"start\", \"finish\", \"actualStart\", \"actualFinish\", \"taskGroupPath\"（最上位からの道筋）。検索ウィンドウのコメントボックスの表: \"text\", \"taskGroupName\"（線先のタスクグループ）, \"leaderTargetDay\"（線先の日）。名が指す列は `01-04-requirements.md` の 表 T-331（検索の表）・表 T-347（遅延診断レポートの表）・表 T-371（担当リストの表）の行である。⭐ 表示の列（`SQ-10`・`DT-8`・`RQ-1`）は除く —— 列のフィルターも並べ替えも持たない（表 T-330 の `SV-7`・`SV-8`）"
+      "ja": "GRS は列名で表 T-331・T-347・T-371 の列を識別する。検索の表の `SQ-11` と遅延診断レポートの `DT-3` は `actualToPlannedDurationPercent` を使う。GRS は表示の列（`SQ-10`・`DT-8`・`RQ-1`）を絞り込みと並べ替えの対象から外す（`SV-7`・`SV-8`）。"
      },
      "schemaNote": {
-      "en": "The same name means the same content in every table. Search Window, task table: \"progressStatus\", \"percentComplete\", \"taskType\", \"taskName\", \"resourceNames\", \"start\", \"finish\", \"actualStart\", \"actualFinish\", \"taskGroupPath\" (the path from the top level). Search Window, Comment Box table: \"text\", \"taskGroupName\" (the task group of the Leader Target), \"leaderTargetDay\" (the day of the Leader Target)."
+      "en": "A column name identifies the same content across tables. The task search table and the Delay Diagnosis report use actualToPlannedDurationPercent for filtering and sorting the calculated percentage. taskGroupPath starts at the top level. taskGroupName and leaderTargetDay identify the Leader Target of a Comment Box."
      },
      "required": true,
      "schema": {
       "type": "string",
       "enum": [
        "progressStatus",
-       "percentComplete",
+       "actualToPlannedDurationPercent",
        "taskType",
        "taskName",
        "resourceNames",
@@ -4361,7 +4361,7 @@
       "suffix": "px"
      },
      "note": {
-      "ja": "同上。⭐ 掴む箱はそのタスクの進捗ステータスマークの径（線だけの形は名称ラベルの字の大きさ）であり、描いた大きさによらない —— 再開日が未定のアイコンは小さく描くが、箱は縮めない"
+      "ja": "GRS は再開予定日が未定のときも再開マークの操作領域を進捗ステータスマークの径に保つ。線だけの形では GRS は名称ラベルの文字サイズを使う。"
      }
     },
     {
@@ -6114,7 +6114,7 @@
       "mark": "🔎"
      },
      "note": {
-      "ja": "⭐ 利用者がタスクとマイルストーンの字をもう少し太くするよう求めて置いた試す値である —— 描いた絵を見て選び直す。⭐ CSS の `font-weight` の数である —— 400 が標準、700 が太字である。⚠️ 掛けるのは 表 T-012 の形状の名称ラベル（表 T-038 の `OC-1`）だけであり、タスクグループ名・担当と完了率のラベル・目盛の字は標準の太さのままである（規則は `FR-039`）。⚠️ 字の幅の概算（`FR-093`）の 2 つの係数（表 T-201 の `S-30` と 表 T-206 の `S-650`）は、本行の太さ 600 で描いた字を測って選んだ（表 T-026 の `RC-3`、BGQA78 の問 2） —— 本行を選び直すときは係数も測り直す。保存しないのは、字の描き方を製品が持ち、文書が持たないからである（`S-233` と同じ）"
+      "ja": "利用者はタスクとマイルストーンの名称を太くするよう求めた。GRS は表 T-038 の `OC-1` だけに CSS の `font-weight` 600 を使う。GRS はタスクグループ名、担当と予実期間比のラベル、目盛に標準の 400 を使う（`FR-039`）。設計者は太さ 600 で `S-30` と `S-650` を測った（`FR-093`・`RC-3`・BGQA78）。設計者は太さを変えるときに係数を測り直す。GRS は描画用の値を文書に保存しない（`S-233`）。"
      }
     },
     {
@@ -6312,7 +6312,7 @@
       "suffix": "px"
      },
      "note": {
-      "ja": "同上。⭐ 押さえる点は折れ目（縦棒と腕の交わる点）であり、アイコンが表す再開日の左の境目に当たる。⭐ 12px は利用者が指定した値である"
+      "ja": "GRS は折れ矢印の折れ目を再開予定日の左端に合わせる。利用者はポインター画像の一辺に 12px を指定した。"
      }
     },
     {
@@ -7384,7 +7384,7 @@
     {
      "id": "S-477",
      "value": {
-      "ja": "同 —— `DT-3`（完了率）"
+      "ja": "`DT-3`（予実期間比）の列幅"
      },
      "default": {
       "ja": "測る（`SV-18`）"
@@ -8671,7 +8671,7 @@
     {
      "id": "S-311",
      "name": {
-      "ja": "停止日から再開マークへ引く破線の色"
+      "ja": "実績最終日から再開マークへ引く破線の色"
      },
      "light": {
       "sameAs": "S-158"

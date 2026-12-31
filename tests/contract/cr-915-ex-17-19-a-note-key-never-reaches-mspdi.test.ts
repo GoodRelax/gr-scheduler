@@ -150,12 +150,13 @@ describe('CR-915 table T-748: the code holds its notes in one roster, and the ro
 
 describe('CR-915 EX-17 to EX-19: the notes ride every road unchanged and never reach MSPDI', () => {
   // Spec: EX-15, EX-17, EX-18, GK-1, GK-2, GK-3
-  it('an import gives the three notes', () => {
+  it('an import gives the namespace and outline notes, and no longer makes #StopCountedFrom (GK-2)', () => {
     const document = imported()
     expect(document.scheduleData.project?.grs?.passthrough?.[GRS_NOTE_KEYS.importedNamespace]).toBe(PARTNER_NAMESPACE)
     expect(Object.hasOwn(document.scheduleData.project?.grs?.passthrough ?? {}, 'xmlns'), 'EX-17: no key without #').toBe(false)
     expect(taskByOutline(document, '1.1').grs.passthrough?.[GRS_NOTE_KEYS.importedOutlineNumber]).toBe('1.1')
-    expect(tasksOf(document).some((task) => task.grs.passthrough?.[GRS_NOTE_KEYS.stopCountedFrom] !== undefined), 'premise: a stop was counted from ActualDuration').toBe(true)
+    // Why: since CR-949 GK-2 only reads the key from an earlier document; an import never makes it.
+    expect(tasksOf(document).some((task) => task.grs.passthrough?.[GRS_NOTE_KEYS.stopCountedFrom] !== undefined), 'GK-2').toBe(false)
   })
 
   // Spec: EX-17, EX-18

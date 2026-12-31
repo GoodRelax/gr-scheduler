@@ -15,7 +15,7 @@ import {
   type Exception,
 } from '../../src/entity/document-model/schedule/schedule'
 import { specTable } from '../contract/spec-table'
-import { ERD_DETAIL, REQUIREMENTS, asDocument, documentObject, elementTexts, mspdiText } from './cr-646-stage'
+import { ERD_DETAIL, REQUIREMENTS, asDocument, documentObject, elementTexts, mspdiText, taskRow } from './cr-646-stage'
 
 const A_MOMENT = '2026-10-04T09:00:00'
 const RECURRING_NOTICE = 'repeats, and repeating exception days are not spread over real dates'
@@ -30,7 +30,8 @@ const WC_6_KIND = '休みとし、`AT-82` を `1` とする'
 // Spec: EX-13, EX-14, T-033
 const EX_13_SHAPE = '`Type` 1・`Occurrences` 1・`EnteredByOccurrences` 0 でエクスポートすること'
 const EX_13_ONLY_WHEN_ABSENT = '`GRS` は、`Occurrences` と `EnteredByOccurrences` を、行の `passthrough` に無いときだけ足すこと'
-const EX_14_UNITS = '割り当て（`Assignment`）の `passthrough` に `Units` が無いとき、`GRS` は、`Units` に `1` を書くこと'
+// Spec: EX-14, EX-41
+const EX_14_UNITS = '`GRS` は、`EX-41` のタスクごとに、100 を現在の担当の人数で割って小数部を切り捨てた整数を各担当の百分率とすること。`GRS` は、100 から全員分の整数の合計を引いた差を主担当（`AS-13`）の百分率に足すこと。`GRS` は、各担当の `Assignment/Units` に、配分後の百分率を 100 で割った値を書くこと。'
 
 /** @purity pure */
 function cellsOf(table: string, id: string): string {
@@ -97,7 +98,8 @@ describe('CR-654 the manuscript as these cases read it', () => {
     expect(cellsOf('T-033', 'EX-13')).toContain(EX_13_SHAPE)
     expect(cellsOf('T-033', 'EX-13')).toContain(EX_13_ONLY_WHEN_ABSENT)
     expect(cellsOf('T-033', 'EX-14')).toContain(EX_14_UNITS)
-    expect(ERD_DETAIL).toContain('| DV-15 | `Assignment` | `units` | `Assignment/Units` |')
+    expect(REQUIREMENTS).toContain('`GRS` は、子が無く担当がいるタスクだけに、現在の担当 1 人につき 1 件の `Assignment` を割当の並びの順に書くこと（`AS-13`・`EX-14`）。')
+    expect(ERD_DETAIL).toContain('| DV-15 | `Assignment` | `units` | `Assignment/Units` | GRS は 100 を担当数で割った商の整数部分を各担当の百分率とし、余りを先頭の担当に加える（`EX-14`）。GRS は各担当の百分率を 100 で割って Units を求める。')
   })
 })
 
@@ -184,18 +186,29 @@ describe('EX-13 / DFC-1960: an added exception goes out in the official one-off 
   })
 })
 
+// Spec: EX-14, EX-41, AS-13
 describe('EX-14 / DFC-1962: an assignment goes out with Units', () => {
-  const assignment = (carry: Record<string, string>): Record<string, unknown> => ({
-    uid: 1, ...(Object.keys(carry).length === 0 ? {} : { grs: { passthrough: carry } }),
+  const PEOPLE = [{ uid: 11, name: 'Ann' }, { uid: 12, name: 'Bob' }, { uid: 13, name: 'Cy' }]
+  const assigned = (count: number, carry: Record<string, string> = {}): Document => asDocument({
+    tasks: [taskRow(1)],
+    scheduleData: {
+      resources: PEOPLE,
+      assignments: PEOPLE.slice(0, count).map((person, at) => ({
+        uid: 21 + at, taskUid: 1, resourceUid: person.uid,
+        ...(Object.keys(carry).length === 0 ? {} : { grs: { passthrough: carry } }),
+      })),
+    },
   })
 
-  it('EX-14: an assignment with no Units in its carry writes Units 1', () => {
-    const [written] = writtenElements(documentHolding([], [assignment({})]), 'Assignment')
-    expect(elementTexts(written ?? '', 'Units')).toEqual(['1'])
+  it('EX-14: the sole assignee of a Task writes Units 1', () => {
+    expect(writtenElements(assigned(1), 'Assignment').map((one) => elementTexts(one, 'Units'))).toEqual([['1']])
   })
 
-  it('EX-14: a carried Units goes back as read', () => {
-    const [written] = writtenElements(documentHolding([], [assignment({ Units: '0.5' })]), 'Assignment')
-    expect(elementTexts(written ?? '', 'Units')).toEqual(['0.5'])
+  it('EX-14: a carried Units is not written back -- the share is counted from the current assignees', () => {
+    expect(writtenElements(assigned(1, { Units: '0.5' }), 'Assignment').map((one) => elementTexts(one, 'Units'))).toEqual([['1']])
+  })
+
+  it('EX-14: three assignees share 100 as 34, 33 and 33, the remainder going to the primary (AS-13)', () => {
+    expect(writtenElements(assigned(3), 'Assignment').map((one) => elementTexts(one, 'Units'))).toEqual([['0.34'], ['0.33'], ['0.33']])
   })
 })

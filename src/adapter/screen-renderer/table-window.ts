@@ -323,11 +323,11 @@ type HeldTableWindow = NonNullable<HeldTableViews[HeldWindowName]>
 
 const COLUMNS_OF_TABLE: { readonly [T in HeldWindowName]: ReadonlySet<string> } = {
   searchWindow: new Set([
-    'progressStatus', 'percentComplete', 'taskType', 'taskName', 'resourceNames', 'start', 'finish',
+    'progressStatus', 'actualToPlannedDurationPercent', 'taskType', 'taskName', 'resourceNames', 'start', 'finish',
     'actualStart', 'actualFinish', 'taskGroupPath', 'text', 'taskGroupName', 'leaderTargetDay',
   ]),
   delayDiagnosisReportWindow: new Set([
-    'diagnosisStatus', 'resourceNames', 'percentComplete', 'taskName', 'planDates', 'actualDates', 'estimatedFinish', 'diagnosisReason', 'taskType',
+    'diagnosisStatus', 'resourceNames', 'actualToPlannedDurationPercent', 'taskName', 'planDates', 'actualDates', 'estimatedFinish', 'diagnosisReason', 'taskType',
   ]),
   resourceListWindow: new Set(['resourceName', 'resourceSelectionStatus', 'assignedTaskCount', 'assignedTaskNames']),
 }

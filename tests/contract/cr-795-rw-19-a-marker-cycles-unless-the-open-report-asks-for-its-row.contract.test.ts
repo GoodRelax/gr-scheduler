@@ -171,7 +171,7 @@ function shellDocument() {
       { uid: SELF, start: START_OF('2027-04-19'), finish: FINISH_OF('2027-04-20'), after: [[SELF, FS]], name: 'Self' },
       { uid: PARENT, start: START_OF('2027-04-05'), finish: FINISH_OF('2027-04-09'), name: 'Parent' },
       { uid: LATE, start: START_OF('2027-04-05'), finish: FINISH_OF('2027-04-09'), parent: PARENT, name: 'Late child' },
-      { uid: SLOW, start: START_OF('2027-04-05'), finish: FINISH_OF('2027-04-09'), actualStart: START_OF('2027-04-05'), percentComplete: 50, name: 'Slow' },
+      { uid: SLOW, start: START_OF('2027-04-05'), finish: FINISH_OF('2027-04-09'), actualStart: START_OF('2027-04-05'), name: 'Slow' },
       { uid: WAITING, start: START_OF('2027-04-12'), finish: FINISH_OF('2027-04-16'), after: [[SLOW, FS]], name: 'Waiting' },
     ],
     { statusDate: '2027-04-21T00:00:00' },

@@ -322,11 +322,42 @@
 
 **STATEMENT**: 作成者がエクスポートを選んだとき、`GRS` は、作成者が選択面で選んだ形式の規約に従って、文書をエクスポートすること。
 
+**`IMPS-1033` の制限事項（`IO-1`）**
+
+MSPDI にエクスポートするとき（β 版） / Export to MSPDI (Beta)
+
+1. 実績開始日があるタスクの予定開始日は、実績開始日に変更して出力します。  
+/ For a task with an Actual Start, the Planned Start is exported as the Actual Start date.
+2. 実績終了日があるタスクの予定終了日は、実績終了日に変更して出力します。  
+/ For a task with an Actual Finish, the Planned Finish is exported as the Actual Finish date.
+3. 予定終了日まで作業しても終わっていないタスクの予定終了日は、実績最終日の次の稼働日に変更して出力します。  
+/ For an unfinished task worked up to or past the Planned Finish, the Planned Finish is exported as the next working day after the Actual Stop.
+4. 作業時間は、期間から計算した値を出力します。  
+担当が実際に働いた時間ではありません。  
+費用は、出力できません。  
+/ Work (Work Time) is calculated from the task duration. The exported value is not the time that the assignees actually worked. Costs are not exported.
+5. 担当は、今の担当だけを出力します。  
+いつ変えたかは出力できません。  
+/ Only current assignees are exported. The dates of assignment changes are not included.
+6. 中断中のタスクは、進行中のタスクとして出力します。  
+再開予定日は、出力できません。  
+/ Suspended tasks are exported as tasks in progress. Planned Resume dates are not exported.
+7. 子タスクがある親タスクの担当は、「連絡先」に担当名だけを出力します。  
+親タスクの日付と進捗は、他のソフトの自動スケジュール機能で、子タスクから計算し直される場合があります。  
+/ For parent tasks, only the assignee names are exported, in the Contact field. Automatic scheduling in other software may recalculate the dates and progress of parent tasks from the child tasks.
+8. 進行中のタスクの実績最終日は、他のソフトの自動スケジュール機能で、次の稼働日の朝まで移動する場合があります。  
+/ Automatic scheduling in other software may move the Actual Stop of a task in progress to as late as the morning of the next working day.
+9. 休日や勤務時間の外に始まる、または終わるタスクの日付は、他のソフトの自動スケジュール機能で、勤務時間の中に移動する場合があります。  
+/ Automatic scheduling in other software may move task dates that fall on non-working days or outside working hours into working hours.
+
+⚠️ 3 には例外が 1 つある —— 実績最終日の後の稼働日の終業日時を書いた字面の日付が日付の上限（`_assets/tbl-settings.md` の `S-120`）より後になるとき、`GRS` は、予定終了日を延ばさずに実績最終日時を書く（表 T-764 の `EX-46`、ADR-004）。  
+`GRS` は、2149 年の端だけに当たる例外を、画面の 9 項目に書かない。
+
 **表 T-664 — 文書をエクスポートするの実装仕様**
 
 | 行 ID | 何についてか | 実装仕様 | traces |
 | --- | --- | --- | --- |
-| IMPS-1033 | 選ばせる形式 | 作成者がエクスポートを選んだとき、`GRS` は、表 T-024 のうち「`IC-2` に出す」の欄が「出す」の形式から、作成者に形式を選ばせること。 | FR-096 |
+| IMPS-1033 | 形式の選択と MSPDI の制限事項 | 作成者がエクスポートを選んだとき、`GRS` は、表 T-024 の「`IC-2` に出す」の欄が「出す」の形式から作成者に形式を選ばせること。<br>作成者が `IC-2` の選択面で `MSPDI XML`（`IO-1`）を選んだとき、`GRS` は、ファイルを書く前に制限事項の画面（`MSPDI Export Limitations Dialog`、`U-73`）を示すこと。<br>`GRS` は、画面のタイトルに `IMPS-1033` の見出しを、本文に 9 項目を記載順に、`FR-038` の辞書から表示言語で示すこと。<br>`GRS` は、画面に、インポートの制限事項の画面（表 T-024a の `OP-24`）と同じ OK とキャンセルの 2 つのボタンを置くこと。<br>作成者が OK を押したとき、`GRS` は、MSPDI のファイルを書くこと。<br>作成者がキャンセルを押したとき、`GRS` は、ファイルを書かずにエクスポートを終えること。<br>`GRS` は、ほかの形式を選んだときに、制限事項の画面を示さないこと。<br>`GRS` は、`Agent API` の `exportMspdi` と GRS CLI の書き出しで、制限事項の画面を示さないこと —— 画面の前に人がいない。 | FR-096 |
 | IMPS-1034 | 入口 | `GRS` は、エクスポートの入口を、表 T-109 の `IC-2` の 1 つとすること。 | FR-096 |
 | IMPS-1035 | クリップボード | `GRS` は、`IO-6`（クリップボード）を、エクスポートの選択面に出さないこと。 | FR-096 |
 | IMPS-1036 | 提案する名 | `GRS` は、選択面が提案する名を、文書名（`FR-035`）を 表 T-352 で整えた名に 表 T-024 が定める拡張子を付けた名とすること。<br>もし整えた名が空の場合、`GRS` は、表 T-352 の `FN-5` の名に拡張子を付けて提案すること。<br>`GRS` は、エクスポートした先の名前が、選んだ行の拡張子で終わることを保証すること。<br>`GRS` は、選択面が提案した名の名前の部分を、作成者が書き換えられるようにすること。 | FR-096 |
@@ -335,8 +366,8 @@
 | IMPS-1039 | 形式を並べる順 | `GRS` は、選択面が形式を並べる順を、表 T-024 の行の並び（行 ID の順ではない）とすること。 | FR-096 |
 | IMPS-1040 | 横に並べない | `GRS` は、選択面の形式を横に並べないこと。 | FR-362 |
 | IMPS-1041 | ボタンの大きさ | `GRS` は、形式のボタンの幅と高さをすべて揃えること。<br>`GRS` は、どのボタンの幅も、最も長い語のボタンに合わせること。 | FR-362 |
-| IMPS-1042 | ボタンのあいだ | `GRS` は、上下に隣り合う 2 つの形式のボタンのあいだを、`_assets/tbl-settings.md` の 表 T-206 の `S-517` の隔たりとすること。 | FR-362 |
-| IMPS-1043 | 選択面の幅 | `GRS` は、選択面の幅を、縦に並べた形式と見出しの段から決めること。 | FR-362 |
+| IMPS-1042 | ボタンのあいだ | `GRS` は、上下に隣り合う形式のボタンの間に、`_assets/tbl-settings.md` の表 T-206 の `S-517` が定める間隔を置くこと。 | FR-362 |
+| IMPS-1043 | 選択面の幅 | `GRS` は、選択面の幅を、縦に並べた形式と見出しの段から決めること。<br>`GRS` は、`IMPS-1033` の制限事項の画面の文を、画面の幅に合わせて折り返すこと。<br>制限事項の画面の高さが窓の高さを超えるとき、`GRS` は、作成者が全文を読んでボタンを押せるように、画面の本文を縦にスクロールできるようにすること。 | FR-362 |
 | IMPS-1044 | 見出しの段 | `GRS` は、選択面の見出しの段を、`FR-036` の 表 T-335 の `WB-10` のタイトルバーとすること。<br>`GRS` は、タイトルバーの題を見出しの語とすること。 | FR-362 |
 | IMPS-1045 | 期間の行の語と日 | `GRS` は、期間の行の語を、`FR-038` の辞書の `exportChooser` の `fitSpan` の語とすること。<br>`GRS` は、語の中の 2 つの日を、`FR-055` の 表 T-367 の `FX-8` の形で書くこと。 | FR-363 |
 | IMPS-1046 | 期間を固定していないとき | 文書が全体表示期間を固定していない間、`GRS` は、期間の行を出さないこと。<br>文書が全体表示期間を固定していない間、`GRS` は、期間の行の場所を空けないこと。 | FR-363 |
@@ -432,7 +463,7 @@
 **STATEMENT**: `GRS` は、エクスポートの選択面に、形式を 表 T-664 の `IMPS-1039` の順で、上から下へ 1 段に 1 つずつ並べること。
 
 **RATIONALE**: 並べ方の細目は 表 T-664 の `IMPS-1040` 〜 `IMPS-1044` に従う。  
-開く面が選び方を 1 段に 1 つずつ並べる（表 T-024a の `OP-16` の ④）のと同じ並べ方であり、利用者が、ファイルを開く面と同じく縦に並べると定めた。  
+`GRS` は、ファイルを開く画面（表 T-024a の `OP-16`）でもエクスポートの選択面でも、選択肢を縦に 1 段に 1 つずつ並べる。
 `IMPS-1040` —— 横に並べると選択面の幅が形式の数だけ広がり、選択面より狭い閲覧環境の窓では端の形式が窓の外へ出て押せない。  
 `IMPS-1041` —— 利用者が「ボタンの大きさは揃えろ」と定めた —— 語の長さでボタンの幅が変わると、並びが崩れて読みにくい。  
 `IMPS-1043` —— 窓の幅の割合で抑えると、窓が狭いときに形式の語が折り返され、ボタンの大きさが揃わなくなる。
@@ -743,9 +774,9 @@ UC-013 で文書に残す「変更の理由」も、どのバージョンに対�
 | 行 ID | 何についてか | 実装仕様 | traces |
 | --- | --- | --- | --- |
 | IMPS-2163 | `schemaViolation` | `GRS CLI` は、ファイルを開く検査（`FR-023`）が挙げるスキーマに合わない所を、JSON Pointer の所ごとに 1 つと数えること。<br>`GRS` のページは、開いている文書について 0 を返すこと。<br>`GRS` は、`problemTaskUids` を空にすること。 | FR-389 |
-| IMPS-2177 | `documentInvalid` | `GRS` は、`FR-023` の検証が文書を弾く理由（`05-07-design.md` の 表 T-220 の行と、受け入れる日付の範囲）を、破った所ごとに 1 つと数えること。<br>`GRS` は、破った所がタスクの中にあるとき、タスクの `uid` を `problemTaskUids` に 1 度だけ入れること。 | FR-389 |
-| IMPS-2164 | `actualFinishBeforeActualStart` と `actualFinishWithoutActualStart` | `GRS` は、`actualFinish` の瞬間が `actualStart` の瞬間より前のタスクを前者に、`actualFinish` を持ち `actualStart` を持たないタスクを後者に数えること。 | FR-389 |
-| IMPS-2165 | `actualDateAfterNow` | `GRS` は、`actualStart`・`actualFinish`・`stop` のどれかが、`scheduleData.scheduleDataTimeZone` で読んだ今より後のタスクを数えること。<br>もし時刻を表示しない文書（`S-576` が偽）の場合、`GRS` は、瞬間ではなく日で比べること（実績の終わりは、終了の側の日で読む）。 | FR-389 |
+| IMPS-2177 | `documentInvalid` | `GRS` は、`FR-023` の検証で、`05-07-design.md` の表 T-220 の違反と日付の範囲の違反を箇所ごとに 1 件と数えること。<br>タスクが違反を含むとき、`GRS` は、タスクの `uid` を `problemTaskUids` に 1 度だけ入れること。 | FR-389 |
+| IMPS-2164 | `actualFinishBeforeActualStart` と `actualFinishWithoutActualStart` | `GRS` は、実績の終わり（完了したタスクでは `actualFinish`、完了していないタスクでは `actualStop`）の瞬間が `actualStart` の瞬間より前のタスクを前者に（`AV-4` と同じ範囲）、`actualFinish` を持ち `actualStart` を持たないタスクを後者に数えること。 | FR-389 |
+| IMPS-2165 | `actualDateAfterNow` | `GRS` は、`actualStart`・`actualStop`・`actualFinish` のうち 1 つ以上が `scheduleData.scheduleDataTimeZone` での現在日時より後のタスクを 1 件ずつ数えること。<br>`S-576` が真のとき、`GRS` は、日時が表す瞬間を比べること。<br>`S-576` が偽のとき、`GRS` は、`IMPS-766` に従って実績の日と現在の日を比べること。<br>`GRS` は、再開予定日（`plannedResume`）を実績の日付の点検から外すこと。 | FR-389 |
 | IMPS-2166 | `plannedStartBeforePredecessorFinish` | `GRS` は、未着手のタスクのうち、FS の依存の先行の終わり（完了なら `actualFinish`、ほかは `finish`）にラグを足した瞬間が自分の `start` より後のタスクを数えること。<br>`GRS` は、ラグを 表 T-310 の `VC-15` と同じく稼働時間で進め、`GRS` が解さない形式のラグを持つ依存を数えないこと。<br>もし `documentInvalid` が 1 つ以上ある場合、`GRS` は、`hasRun` を偽とすること。 | FR-389 |
 | IMPS-2167 | `plannedFinishPassedWithoutActualFinish` | `GRS` は、`actualFinish` を持たず、`finish` が基準日より前のタスクを数えること。<br>`GRS` は、親タスクと中断のタスクも数えること。 | FR-389 |
 | IMPS-2168 | 走らせられない点検 | もし `schemaViolation` が 1 つ以上ある場合、`GRS` は、残りの点検の `hasRun` を偽とすること。<br>もし文書が基準日を持たない場合、`GRS` は、`plannedFinishPassedWithoutActualFinish` の `hasRun` を偽とすること。<br>もし `hasRun` が偽の場合、`GRS` は、`problemCount` を `null`、`problemTaskUids` を空にすること。<br>もしタスクの日時が日時として読めない場合（例 `2026-02-30T08:00:00`、`IV-14`）、`GRS` は、読めない日時を比べる点検でタスクを数えず、`documentInvalid` で数えること。<br>`GRS` は、同じ `uid` のタスクが 2 つ以上ある文書（`IV-1`）でも、`problemTaskUids` に同じ `uid` を 1 度だけ入れ、`problemCount` にはタスクの数を入れること。 | FR-389 |
@@ -817,7 +848,7 @@ UC-013 で文書に残す「変更の理由」も、どのバージョンに対�
 | 行 ID | 規約 | traces |
 | --- | --- | --- |
 | AG-1 | `GRS` は、`Agent API` にバージョンを持たせること。<br>`Agent API` の呼び方が変わったとき、`GRS` は、バージョンを、それまでのどのバージョンよりも大きいバージョンにすること（大小は `FR-073` の 表 T-660 の `IMPS-1012` の比べ方）。<br>⚠️ 版の決め方と上げ方は `docs/development-rules/10-versions.md` の表が持つ（CR-822）。<br>`GRS` は、バージョンを、文書の形式のバージョン（`FR-073` の 表 T-660 の `IMPS-1012`）と同じ semver の書式で書くこと。<br>`GRS` は、`Agent API` のバージョンごとに 1 行を、改訂の台帳 `docs/spec/_source/agent-api-revisions.json` に持つこと（JDG-4691・JDG-4705、CR-905）。<br>`GRS` は、台帳の行に、相手が古いときに断るか（`refuse`）更新を勧めるか（`recommendUpdate`）を、取次が古いとき（`whenRelayIsOlder`）とページが古いとき（`whenPageIsOlder`）の向きごとに書くこと —— 何もしない向きは鍵を書かない。<br>`GRS` は、`AG-12` の ⑦ の 4 つの下限（`minimumRelayAgentApiVersion`・`recommendedRelayAgentApiVersion`・`minimumPageAgentApiVersion`・`recommendedPageAgentApiVersion`）を、自分のバージョン以下の台帳の行から生成器で作ること —— 人は下限を手で書かない。<br>`GRS` は、生成器で、最初の行のバージョンが `1.0.0` でないとき・行のバージョンが昇順でないとき・最後の行のバージョンが自分のバージョンと違うとき・メジャーを上げた行が 2 つの向きの両方で `refuse` を持たないとき・4 つの下限のどれかが自分のバージョンより新しいときに、下限を作らずに止まること —— 最後の場合、取次が自分の配ったページを断ってしまう。<br>取次とページは、互いのバージョンを `AG-12` の ⑦ のとおり下限と比べる —— 版どうしの文字列の一致では比べない。<br>呼び出す側は最初にバージョンを読む | FR-064 |
-| AG-15 | `GRS` が `Agent API` のメンバ・引数・命令・値の名をやめるとき、`GRS` は、刊行するスキーマ（`grs-commands.schema.json`・`grs-document.schema.json`・MCP の道具の入力の形）の中で、やめる名に JSON Schema の `"deprecated": true` を付け、代わりの名を説明に書くこと。<br>`GRS` は、変わった所をリリースノートに書くこと。<br>`GRS` は、やめる名の台帳を作らないこと —— `AG-1` の改訂の台帳は版ごとのつなぎ方を持ち、名の一覧を持たない。<br>`GRS` は、古い版の振る舞いを残さないこと —— 版の互換は `AG-1` の版の照合が守る。<br>`GRS` は、やめた名を断る専用の理由を持たず、やめた名を送った呼び出しを、ほかの形の誤りと同じくスキーマの点検で断ること（`malformedRequest`、断りの文が名の場所を名指す）。<br>もし `AM-3`（`readDocument`）か `AM-19`（`readDelayDiagnosis`）の引数 `parts` が、道具の入力の形の列挙に無い名を持つ場合、`GRS` は、取次で、呼び出しをページへ渡さずに、理由の区分を `malformedRequest` とした拒否を値で返すこと（`AG-9a`、断りの文が列挙に無い名を名指す、CR-919） —— 列挙に無い名を黙って落とすと、`Agent API` 1.x の部分の名を送った AI は、落ちた部分を文書や診断に無いと読み違える。<br>`GRS` は、やめる名を受け続ける猶予を、公式運用の後にだけ置くこと —— 猶予の長さは、やめると告げるときに決める。<br>⭐ β 版の前の `Agent API` 2.0.0 で退く名は、猶予を置かない（JDG-3301、JDG-4780、JDG-4836）。 | FR-064 |
+| AG-15 | `GRS` が公式運用の後に `Agent API` のメンバ・引数・命令・値の名をやめるとき、`GRS` は、刊行するスキーマ（`grs-commands.schema.json`・`grs-document.schema.json`・MCP の道具の入力の形）の中で、やめる名に JSON Schema の `"deprecated": true` を付け、代わりの名を説明に書くこと。<br>`GRS` は、変わった所をリリースノートに書くこと。<br>`GRS` は、やめる名の台帳を作らないこと —— `AG-1` の改訂の台帳は版ごとのつなぎ方を持ち、名の一覧を持たない。<br>`GRS` は、古い版の振る舞いを残さないこと —— 版の互換は `AG-1` の版の照合が守る。<br>`GRS` は、やめた名を断る専用の理由を持たず、やめた名を送った呼び出しを、ほかの形の誤りと同じくスキーマの点検で断ること（`malformedRequest`、断りの文が名の場所を名指す）。<br>もし `AM-3`（`readDocument`）か `AM-19`（`readDelayDiagnosis`）の引数 `parts` が、道具の入力の形の列挙に無い名を持つ場合、`GRS` は、取次で、呼び出しをページへ渡さずに、理由の区分を `malformedRequest` とした拒否を値で返すこと（`AG-9a`、断りの文が列挙に無い名を名指す、CR-919） —— 列挙に無い名を黙って落とすと、`Agent API` 1.x の部分の名を送った AI は、落ちた部分を文書や診断に無いと読み違える。<br>`GRS` は、やめる名を受け続ける猶予を、公式運用の後にだけ置くこと —— 猶予の長さは、やめると告げるときに決める。<br>⭐ β 版の前の `Agent API` 2.0.0 で退く名は、猶予を置かない（JDG-3301、JDG-4780、JDG-4836）。<br>`GRS` は、公式運用の前の 2.0.0 で退く名に `"deprecated": true` を付けず、2.0.0 のスキーマに新しい名だけを載せること —— 古い名と新しい名の対応は、リリースノートだけに書く（BGQA137 の問 2 の a）。 | FR-064 |
 | AG-2 | `GRS` は、書き込む側が「どの刻印を読んで書いているか」を申告できるようにすること。<br>もし申告した刻印が現在の刻印と食い違う場合、`GRS` は、書き込みを拒否すること。<br>書き込みを拒否したとき、`GRS` は、現在の刻印を返すこと。<br>`GRS` は、拒否の値に現在の文書を丸ごと載せないこと —— 雛形の文書で約 138 万字になり、AI のアプリの受け口を超える。<br>呼ぶ側は要るものを読み直す。<br>`GRS` は、刻印の照合を、刻印の 3 つすべての等値で行うこと —— スケジュールデータの群の刻だけでは見せ方の群の衝突を見落とす（`FR-063`）。<br>⭐ 人が画面を見て回るだけ（表 T-027 の「元に戻す」の対象外の行 —— ズーム・スクロール・パン・表示の切り替え・タスクグループパネルの幅）では刻印は動かず、この拒否は起きない（`FR-063`）。<br>⚠️ **同じ刻に 2 度書かれたときは後から来たほうが残る** —— `FR-063` が「**最後に**書いた者」と定め、`WS-6` が差し替えを 1 つの参照の置き換えと定めているためである | FR-064 |
 | AG-3 | `GRS` は、一括の書き込みをアトミックに行うこと。<br>もし一括の書き込みの途中で 1 つでも拒否された場合、`GRS` は、全部を元に戻すこと —— 半端に適用された文書を残さない | FR-064 |
 | AG-4 | `GRS` は、読み出しに凍結された複製を返すこと。<br>受け取った側がそれを書き換えても本体が変わらない。<br>⚠️ 複製と刻印が運ぶファイルへ書けた時刻（`AT-140`）は、`FR-101` の 表 T-341 の `HS-12` が決める | FR-064 |

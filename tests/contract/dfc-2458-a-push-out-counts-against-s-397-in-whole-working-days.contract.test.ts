@@ -52,11 +52,11 @@ function documentOf(statusDate: string, task: Record<string, unknown>): Document
 // Why: planned Mon 08:00 to Fri 17:00 (2400 min), worked to Thu 17:00 (1920), so 480 remain and BD-1 ends 480
 // working minutes after the status date: the push-out is the working minutes from Friday 08:00 to the status date.
 const startedOpen = (statusDate: string): Document =>
-  documentOf(statusDate, taskOf(UID, { start: may(3, '08:00'), finish: may(7, '17:00'), actualStart: may(3, '08:00'), stop: may(6, '17:00'), percentComplete: 80 }))
+  documentOf(statusDate, taskOf(UID, { start: may(3, '08:00'), finish: may(7, '17:00'), actualStart: may(3, '08:00'), actualStop: may(6, '17:00') }))
 
 // Why: finished at actualFinish; the push-out is the working minutes from the planned finish to it.
 const finishedAt = (actualFinish: string): Document =>
-  documentOf(may(10, '17:00'), taskOf(UID, { start: may(3, '08:00'), finish: may(7, '17:00'), actualStart: may(3, '08:00'), actualFinish, percentComplete: 100 }))
+  documentOf(may(10, '17:00'), taskOf(UID, { start: may(3, '08:00'), finish: may(7, '17:00'), actualStart: may(3, '08:00'), actualFinish }))
 
 const diagnose = (document: Document, threshold?: number): DelayDiagnosisReport =>
   threshold === undefined

@@ -197,17 +197,20 @@ describe('CR-796 slice 3 -- grs-commands.schema.json reads English', () => {
   })
 })
 
+// Spec: IMPS-2175
 const TASK_PROGRESS_SENTENCES = [
-  'A task is finished only when both `actualStart` and `actualFinish` have values.',
-  '`stop` is the last day of actual work so far.',
-  '`stop` does not mean that the task is finished or suspended.',
+  'A task reaches completion only when `actualStart` and `actualFinish` have values.',
+  '`actualStop` marks the last instant of actual work on an unfinished task.',
+  'Only a suspended task has `isSuspended` set to true.',
 ]
-const PERCENT_COMPLETE_SENTENCES = [
+const PERCENT_SENTENCES = [
   ...TASK_PROGRESS_SENTENCES,
-  'When the planned working time is zero, as for a milestone, the value is 100 if the task has an actual finish, and 0 if not.',
+  'GRS calculates `actualToPlannedDurationPercent` as round(actual duration in minutes / planned duration in minutes * 100).',
+  'A finished task can have a value below or above 100.',
+  'When planned duration is zero, a finished task has a value of 100 and an unfinished task has a value of 0.',
 ]
 const READ_TASKS_SENTENCES = [
-  ...PERCENT_COMPLETE_SENTENCES,
+  ...PERCENT_SENTENCES,
   'In the answer of `readTasks`, `progressStatus` is `finished` for a finished task.',
 ]
 const OLD_PERCENT_COMPLETE_SENTENCE = 'To know whether a task is finished, check the actual finish, not `percentComplete`.'
@@ -225,15 +228,19 @@ const documentSchema = readJson('docs/spec/_source/grs-document.schema.json')
 
 // Spec: IMPS-2175
 describe('the descriptions of task progress', () => {
+  // Why: CR-949 took percentComplete out of GRS JSON, so the GRS JSON notes carry the percent sentences alone.
+  it('Task holds no percentComplete column in the manuscript or the schema', () => {
+    expect(percentCompleteColumn).toBeUndefined()
+    expect(Object.keys(documentSchema.$defs.Task.properties)).not.toContain('percentComplete')
+  })
+
   it.each([
-    ['Task.percentComplete manuscript', percentCompleteColumn?.schemaNote?.en, PERCENT_COMPLETE_SENTENCES],
-    ['Task.percentComplete schema', documentSchema.$defs.Task.properties.percentComplete.description, PERCENT_COMPLETE_SENTENCES],
-    ['GRS JSON notes manuscript', members.schemaNotes.text.en.join('\n'), PERCENT_COMPLETE_SENTENCES],
-    ['Relay GRS JSON notes', descriptions.schemaNotes, PERCENT_COMPLETE_SENTENCES],
+    ['GRS JSON notes manuscript', members.schemaNotes.text.en.join('\n'), PERCENT_SENTENCES],
+    ['Relay GRS JSON notes', descriptions.schemaNotes, PERCENT_SENTENCES],
     ['readTasks manuscript', memberRows.find((member) => member.name === 'readTasks')?.carries.en.join('\n'), READ_TASKS_SENTENCES],
     ['Relay readTasks', tools.find((tool) => tool.name === 'readTasks')?.description, READ_TASKS_SENTENCES],
-    ['readSearchRows manuscript', memberRows.find((member) => member.name === 'readSearchRows')?.carries.en.join('\n'), PERCENT_COMPLETE_SENTENCES],
-    ['Relay readSearchRows', tools.find((tool) => tool.name === 'readSearchRows')?.description, PERCENT_COMPLETE_SENTENCES],
+    ['readSearchRows manuscript', memberRows.find((member) => member.name === 'readSearchRows')?.carries.en.join('\n'), PERCENT_SENTENCES],
+    ['Relay readSearchRows', tools.find((tool) => tool.name === 'readSearchRows')?.description, PERCENT_SENTENCES],
     ['setTaskProgressStatus manuscript', commandRows.find((row) => row.name === 'setTaskProgressStatus')?.carries.en.join('\n'), TASK_PROGRESS_SENTENCES],
     ['setTaskProgressStatus schema', commandsSchema.$defs.setTaskProgressStatus.description, TASK_PROGRESS_SENTENCES],
   ] as const)('%s gives each required sentence exactly once', (_name, description, requiredSentences) => {

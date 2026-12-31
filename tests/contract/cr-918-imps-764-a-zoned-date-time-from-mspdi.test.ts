@@ -199,17 +199,21 @@ const TASK_DATE_TIMES = [
   ['finish', 'Finish', '2027-01-08T17:00:00'],
   ['actualStart', 'ActualStart', '2027-01-04T08:00:00'],
   ['actualFinish', 'ActualFinish', '2027-01-08T17:00:00'],
-  ['stop', 'Stop', '2027-01-06T17:00:00'],
-  ['resume', 'Resume', '2027-01-07T08:00:00'],
+  ['actualStop', 'Stop', '2027-01-06T17:00:00'],
+  ['plannedResume', 'Resume', '2027-01-07T08:00:00'],
   ['deadline', 'Deadline', '2027-01-15T17:00:00'],
 ] as const
+
+// Spec: MR-13
+// Why: Resume is read only on a started task stopped before it with working time between; noon on Monday leaves the afternoon.
+const SUSPENDED_BEFORE_RESUME = '\n      <ActualStart>2027-01-04T08:00:00</ActualStart>\n      <Stop>2027-01-04T12:00:00</Stop>'
 
 describe('IMPS-764: each date-time column of a task is converted the same way', () => {
   const cases = TASK_DATE_TIMES.flatMap(([column, element, wallClock]) =>
     ZONES.map(([label, zone]) => ({ column, element, wallClock: inJapan(wallClock, zone), label, zoned: `${wallClock}${zone}` })))
 
-  // Spec: IMPS-764, EX-4
-  it.each(cases)('$element ending in $label is held as $wallClock and written back once without the offset', (one) => {
+  // Spec: IMPS-764, EX-4, EX-29
+  it.each(cases)('$element ending in $label is held as $wallClock and written back once without the offset (Resume: never)', (one) => {
     const isFinish = one.element === 'Finish'
     const text = fileOf({
       tasks: [{
@@ -217,7 +221,7 @@ describe('IMPS-764: each date-time column of a task is converted the same way', 
         name: '基本設計',
         start: '2027-01-04T08:00:00',
         finish: isFinish ? one.zoned : '2027-01-09T17:00:00',
-        more: isFinish ? '' : `\n      <${one.element}>${one.zoned}</${one.element}>`,
+        more: (isFinish ? '' : `\n      <${one.element}>${one.zoned}</${one.element}>`) + (one.element === 'Resume' ? SUSPENDED_BEFORE_RESUME : ''),
       }],
     })
     const document = imported(text)
@@ -225,7 +229,8 @@ describe('IMPS-764: each date-time column of a task is converted the same way', 
     expect((task as unknown as Record<string, unknown>)[one.column]).toBe(one.wallClock)
     expect(task.grs.passthrough?.[one.element], 'the zoned element is not carried as well').toBeUndefined()
     const written = writtenTask(mspdiFromDocument(document, LAST_SAVED).text, 1)
-    expect(textsOf(written, one.element)).toEqual([one.wallClock])
+    // Why: EX-29 leaves Resume out of every Task, a suspended one too, so a read Resume is never written back.
+    expect(textsOf(written, one.element)).toEqual(one.element === 'Resume' ? [] : [one.wallClock])
   })
 })
 
@@ -271,9 +276,9 @@ describe('IMPS-764: the days of a calendar exception drop the offset and keep th
   })
 })
 
-describe('IMPS-764: a resource and an assignment hold no date-time column, so a dated element of theirs is carried as it came', () => {
-  // Spec: IMPS-764, EX-4, FR-021
-  it('writes the zoned Start of an assignment back character for character, because GRS never read it', () => {
+describe('IMPS-764: an assignment holds no date-time column, so its dated element is carried, and EX-39 writes the Task date in its place', () => {
+  // Spec: IMPS-764, EX-4, EX-39, FR-021
+  it('carries the zoned Start of an assignment, and writes the Start of its Task instead of it', () => {
     const zoned = '2027-01-04T08:00:00+09:00'
     const document = imported(fileOf({
       tasks: [{ uid: 1, name: '基本設計', start: '2027-01-04T08:00:00', finish: '2027-01-08T17:00:00' }],
@@ -283,7 +288,7 @@ describe('IMPS-764: a resource and an assignment hold no date-time column, so a 
     expect(assignment?.grs?.passthrough?.['Start']).toBeDefined()
     const written = mspdiFromDocument(document, LAST_SAVED).text
     const assignments = written.slice(written.indexOf('<Assignments>'))
-    expect(textsOf(assignments, 'Start')).toEqual([zoned])
+    expect(textsOf(assignments, 'Start')).toEqual(['2027-01-04T08:00:00'])
   })
 })
 

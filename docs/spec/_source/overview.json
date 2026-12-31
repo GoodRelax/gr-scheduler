@@ -376,7 +376,7 @@
   {
    "name": "WriteBackToWbsMaster",
    "shape": "component",
-   "description": "Tells a document that holds work values apart (UC-023).",
+   "description": "Runs the MSPDI export that writes the schedule back to an external WBS master by FR-057 (UC-023).",
    "remark": "UC-023"
   },
   {
@@ -406,7 +406,7 @@
    "target": "usecase",
    "arrow": "dependency",
    "label": "one operation",
-   "description": "backed by 21 component edge(s): InputCommandTranslator -> ApplyDocumentChange; AgentApiEndpoint -> ApplyDocumentChange; AgentApiEndpoint -> NotifyChangeWatchers; FileGateway -> ApplyDocumentChange; AgentApiEndpoint -> EditDocument; DocumentCodec -> EditDocument; InputCommandTranslator -> EditDocument; InputCommandTranslator -> AdvanceScreenSession; ScreenRenderer -> AdvanceScreenSession; AgentApiEndpoint -> OperateThroughAgentApi; AgentApiEndpoint -> DiagnoseDelay; AgentApiEndpoint -> SearchTasks; AgentApiEndpoint -> ValidateImportedDocument; InputCommandTranslator -> AdjustDisplay; InputCommandTranslator -> AnnotateSchedule; InputCommandTranslator -> ArrangeTaskGroups; InputCommandTranslator -> FoldTaskGroups; InputCommandTranslator -> PlaceTask; InputCommandTranslator -> RecordActuals; InputCommandTranslator -> ShowRange; ScreenRenderer -> FindDelays"
+   "description": "backed by 22 component edge(s): InputCommandTranslator -> ApplyDocumentChange; AgentApiEndpoint -> ApplyDocumentChange; AgentApiEndpoint -> NotifyChangeWatchers; FileGateway -> ApplyDocumentChange; AgentApiEndpoint -> EditDocument; DocumentCodec -> EditDocument; InputCommandTranslator -> EditDocument; InputCommandTranslator -> AdvanceScreenSession; ScreenRenderer -> AdvanceScreenSession; AgentApiEndpoint -> OperateThroughAgentApi; AgentApiEndpoint -> DiagnoseDelay; AgentApiEndpoint -> SearchTasks; AgentApiEndpoint -> ValidateImportedDocument; InputCommandTranslator -> AdjustDisplay; InputCommandTranslator -> AnnotateSchedule; InputCommandTranslator -> ArrangeTaskGroups; InputCommandTranslator -> FoldTaskGroups; InputCommandTranslator -> PlaceTask; InputCommandTranslator -> RecordActuals; InputCommandTranslator -> ShowRange; ScreenRenderer -> FindDelays; ScreenRenderer -> EditDocument"
   },
   {
    "source": "framework",

@@ -57,7 +57,6 @@ const task = (uid: number, start: string, finish: string, predecessorLinks: Task
   start,
   finish,
   milestone: false,
-  percentComplete: 0,
   siblingIndex: uid - 1,
   grs: { style: blankTaskStyle(false), taskGroupId: rowIdOf(uid) },
   ...(predecessorLinks.length === 0 ? {} : { predecessorLinks }),

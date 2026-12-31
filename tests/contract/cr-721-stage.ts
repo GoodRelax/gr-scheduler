@@ -70,11 +70,10 @@ const {
   predecessorLinks: _predecessorLinks,
   notes: _notes,
   deadline: _deadline,
-  percentComplete: _percentComplete,
   actualStart: _actualStart,
-  stop: _stop,
+  actualStop: _stop,
   actualFinish: _actualFinish,
-  resume: _resume,
+  plannedResume: _resume,
   resumeValid: _resumeValid,
   ...FIRST_TASK
 } = firstOf('tasks')
@@ -197,14 +196,13 @@ const reportTask = (uid: number, name: string, start: string, extra: Loose = {})
   start: `${start}T08:00:00`,
   finish: `${start}T17:00:00`,
   milestone: false,
-  percentComplete: 0,
   ...extra,
 })
 
 export const REPORT_SCHEDULE = {
   tasks: [
     reportTask(1, 'Alpha', '2026-03-02'),
-    reportTask(2, 'Bravo', '2026-01-05', { percentComplete: 40, actualStart: '2026-01-05T08:00:00' }),
+    reportTask(2, 'Bravo', '2026-01-05', { actualStart: '2026-01-05T08:00:00' }),
     reportTask(3, 'Charlie', '2026-02-02'),
   ],
   // Why: CR-710 shows the T-314 quantities through 1d = Project.minutesPerDay (empty, so S-128 = 480 minutes, TX-8).

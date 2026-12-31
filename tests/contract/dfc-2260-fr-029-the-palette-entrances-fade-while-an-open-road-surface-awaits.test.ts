@@ -20,7 +20,7 @@ const MACHINES = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '_ass
 
 const FR_029_FAINT =
   '`GRS` は、押してもいま文書にも画面にも何も変えられない入口を薄く描くこと。'
-const REFUSES_ANOTHER = '開く道の答えを待つ面（`flowSurfaceAnswered` で答える `U-56`・`U-61`）は差し替えない。押した入口が効かない理由として運ぶ'
+const REFUSES_ANOTHER = 'ファイルの道の答えを待つ面（`flowSurfaceAnswered` で答える `U-56`・`U-61`・`U-72`・`U-73`）は差し替えない。押した入口が効かない理由として運ぶ'
 
 const ROSTER_ENTRANCE = 'IC-62'
 const WATERMARK_ENTRANCE = 'IC-41'
