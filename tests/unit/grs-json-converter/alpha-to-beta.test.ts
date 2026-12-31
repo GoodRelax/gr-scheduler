@@ -9,7 +9,6 @@ import { describe, expect, it } from 'vitest'
 import { createHash } from 'node:crypto'
 
 import { documentFromJson } from '../../../src/adapter/document-codec/json-codec'
-import { dateTextOf, finishSideDayOf } from '../../../src/entity/document-model/schedule/calendar-day'
 import startupTemplateManifest from '../../../src/framework/single-html-shell/startup-template-manifest.json'
 import { ALPHA_SCHEMA_VERSION, convertAlphaToBeta } from '../../../tools/grs-json-converter/alpha-to-beta.mjs'
 import { convertEarlyBetaToSemver } from '../../../tools/grs-json-converter/early-beta-to-semver.mjs'
@@ -969,11 +968,12 @@ describe('DFC-4029: files the alpha GRS opened convert to files the beta GRS ope
   })
 
   // Spec: IMPS-909, IMPS-766, WT-2, WT-4, WT-5
-  describe('CR-940 W10 to W13: a finish-side value converts to the day the alpha GRS showed, written as the GRS writes a finish', () => {
+  describe('CR-940 W10 to W13: a finish-side value converts to the end of the day the alpha GRS showed', () => {
     const SHOWN_DAY = '2026-12-03'
+    // Why: CR-955 decision 18; the day after an explicit 00:00:00 would show one day late, so that text stays.
     const KINDS = [
-      { finishTime: null, written: '2026-12-03T17:00:00' },
-      { finishTime: '00:00:00', written: '2026-12-04T00:00:00' },
+      { finishTime: null, written: '2026-12-03T17:00:00', writtenOfMidnight: '2026-12-03T17:00:00' },
+      { finishTime: '00:00:00', written: '2026-12-04T00:00:00', writtenOfMidnight: '2026-12-03T00:00:00' },
     ] as const
     // Why: the alpha GRS read a task's finish, stop and actualFinish on the finish side (00:00:00 closes the day
     // before), and the status date, a deadline and a milestone's dates by the date part (dayOf).
@@ -981,13 +981,9 @@ describe('DFC-4029: files the alpha GRS opened convert to files the beta GRS ope
       { form: 'a date alone', finishSide: SHOWN_DAY, datePart: SHOWN_DAY },
       { form: 'an explicit 00:00:00', finishSide: '2026-12-04T00:00:00', datePart: '2026-12-03T00:00:00' },
     ] as const
-    const dayOnFinishSide = (text: string): string | null => {
-      const day = finishSideDayOf(text, {})
-      return day === null ? null : dateTextOf(day)
-    }
     for (const kind of KINDS) {
       for (const { form, finishSide, datePart } of FORMS) {
-        it(`defaultFinishTime ${kind.finishTime ?? 'empty (S-483)'}, ${form}: every finish-side column shows the day the alpha GRS showed`, () => {
+        it(`defaultFinishTime ${kind.finishTime ?? 'empty (S-483)'}, ${form}: every finish-side column ends the day the alpha GRS showed`, () => {
           const doc = twoTasks()
           doc.schedule.project.defaultFinishTime = kind.finishTime
           doc.schedule.project.statusDate = datePart
@@ -1002,23 +998,43 @@ describe('DFC-4029: files the alpha GRS opened convert to files the beta GRS ope
           const data = beta.scheduleData
           const [task, milestone, finished] = data.tasks
           const [baseline, baselineMilestone] = data.baselineTasks
-          const written = [data.project.statusDate, task.finish, task.stop, task.deadline, finished.finish, finished.actualFinish, milestone.start,
-            milestone.finish, milestone.actualStart, milestone.actualFinish, baseline.finish, baselineMilestone.start, baselineMilestone.finish]
-          expect(written).toEqual(written.map(() => kind.written))
-          expect(written.map(dayOnFinishSide), 'the beta GRS shows the day the alpha GRS showed').toEqual(written.map(() => SHOWN_DAY))
+          expect([task.finish, task.stop, finished.finish, finished.actualFinish, baseline.finish]).toEqual(Array(5).fill(kind.written))
+          const byDatePart = [data.project.statusDate, task.deadline, milestone.start, milestone.finish, milestone.actualStart, milestone.actualFinish,
+            baselineMilestone.start, baselineMilestone.finish]
+          expect(byDatePart).toEqual(Array(8).fill(datePart === SHOWN_DAY ? kind.written : kind.writtenOfMidnight))
           expect([task.start, task.actualStart, baseline.start], 'a start side keeps 00:00:00').toEqual(['2026-12-01T00:00:00', '2026-12-01T00:00:00', '2026-12-01T00:00:00'])
         })
       }
     }
 
-    it('a milestone resume the alpha GRS drew on its date part shows that day; a task resume keeps its start side', () => {
+    it('a milestone resume of 00:00:00 keeps its text where the finish time is 00:00:00, as a task resume keeps its start side', () => {
       const doc = twoTasks()
       doc.schedule.project.defaultFinishTime = '00:00:00'
       doc.schedule.tasks[0] = alphaTask(1, { start: '2026-12-01', finish: '2026-12-10', actualStart: '2026-12-01', stop: '2026-12-02', resume: '2026-12-03T00:00:00', resumeValid: true })
       doc.schedule.tasks[1] = alphaTask(2, { wbsOrder: 2, milestone: true, start: '2026-12-05', finish: '2026-12-05', resume: '2026-12-03T00:00:00', resumeValid: true })
       const [task, milestone] = convert(doc).beta.scheduleData.tasks
-      expect([task.resume, milestone.resume]).toEqual(['2026-12-03T00:00:00', '2026-12-04T00:00:00'])
-      expect(dayOnFinishSide(milestone.resume)).toBe('2026-12-03')
+      expect([task.resume, milestone.resume]).toEqual(['2026-12-03T00:00:00', '2026-12-03T00:00:00'])
+    })
+
+    // Spec: T-214
+    it('the end of 2149-12-31 is written one minute early, inside the range the GRS accepts (DFC-4152)', () => {
+      const LAST_MINUTE = '2149-12-31T23:59:00'
+      const doc = baseDocument()
+      doc.schedule.project.defaultFinishTime = '00:00:00'
+      doc.schedule.project.statusDate = '2149-12-31'
+      doc.schedule.tasks = [alphaTask(1, { start: '2149-12-30', finish: '2149-12-31', deadline: '2149-12-31' })]
+      doc.schedule.baselineTasks = [{ uid: 1, start: '2149-12-31T18:00:00', finish: '2149-12-31', milestone: false }]
+      const { scheduleData } = convert(doc).beta
+      expect(scheduleData.tasks[0]).toMatchObject({ start: '2149-12-30T00:00:00', finish: LAST_MINUTE, deadline: LAST_MINUTE })
+      expect(scheduleData.project.statusDate).toBe(LAST_MINUTE)
+      expect(scheduleData.baselineTasks[0]).toMatchObject({ start: '2149-12-31T18:00:00', finish: LAST_MINUTE })
+    })
+
+    it('a milestone whose finish of 00:00:00 would stand before its start closes its day', () => {
+      const doc = baseDocument()
+      doc.schedule.project.defaultFinishTime = '00:00:00'
+      doc.schedule.tasks = [alphaTask(1, { milestone: true, start: '2026-12-03', finish: '2026-12-03T00:00:00' })]
+      expect(convert(doc).beta.scheduleData.tasks[0]).toMatchObject({ start: '2026-12-04T00:00:00', finish: '2026-12-04T00:00:00' })
     })
 
     // Spec: IV-10, IV-21
