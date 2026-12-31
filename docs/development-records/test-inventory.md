@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 642 | 8141 | 9 | 0 | 12 | 4 |
+| `contract` | TS-5 | VT-2 | 642 | 8142 | 9 | 0 | 12 | 4 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 225 | 1489 | 2 | 0 | 0 | 0 |
 | `unit` | TS-6 | - | 338 | 5528 | 0 | 1 | 2 | 4 |
 | `use-case` | TS-1 | VT-1 | 23 | 35 | 0 | 0 | 0 | 0 |
-| **all** | | | 1234 | 15286 | 11 | 1 | 14 | 8 |
+| **all** | | | 1234 | 15287 | 11 | 1 | 14 | 8 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -807,7 +807,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-948-schedule-conversion-instructions.contract.test.ts` | 6 | FR-392 | - | - | - | - | - | - | - |
 | `tests/contract/cr-948b-conversion-instruction-rows.contract.test.ts` | 8 | FR-392 | - | - | - | - | - | - | - |
 | `tests/contract/cr-950-ai-usage-note.contract.test.ts` | 12 | FR-038, FR-068 | - | - | AG-3, AM-7, AT-32, AT-244, CM-8, CM-28, CM-105, DU-1, MG-8, MG-8a, MG-12, PR-58, SK-4, SK-5, SK-6, SK-7 | - | - | - | - |
-| `tests/contract/cr-951-hyperlink-url-2048.contract.test.ts` | 6 | - | - | - | AG-3, EX-60, NT-5, RS-143, RS-144 | - | - | - | - |
+| `tests/contract/cr-951-hyperlink-url-2048.contract.test.ts` | 7 | - | - | - | AG-3, EX-60, NT-5, RS-143, RS-144 | - | - | - | - |
 | `tests/contract/cr-951-over-long-file-opens-after-a-question.contract.test.ts` | 9 | - | - | - | U-61 | - | - | - | - |
 | `tests/contract/cr-951-screen-field-limit.contract.test.ts` | 21 | - | - | - | RS-130, RS-131, RS-132 | - | - | - | - |
 | `tests/contract/cr-951-text-length-limit.contract.test.ts` | 40 | FR-021, FR-111, FR-396 | - | T-108 | AG-3, AG-9a, CM-105, ED-2 | - | - | - | - |

@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import { documentFromJson, documentFromMspdi, jsonFromDocument, mspdiFromDocument } from '../../src/adapter/document-codec/document-codec'
 import type { Document } from '../../src/entity/document-model/document/document'
+import { editDocument } from '../../src/use-case/edit-document/edit-document'
 import { asDocument, taskOf, taskRow } from '../unit/cr-646-stage'
 import { agentApiOf, windowStage } from './cr-760-stage'
 import { OPEN_CHOOSER, here, partName, shellStage } from './cr-610-file-flow-stage'
@@ -138,6 +139,21 @@ describe('SCN-538 an MSPDI URL over 512 characters is kept in passthrough, told,
     const written = mspdiFromDocument(read.document, '2026-12-30T11:00:00')
     expect(written.text).toContain(`<HyperlinkAddress>${LONG_FROM_ANOTHER_TOOL}</HyperlinkAddress>`)
     expect(written.urlsLeftOut).toEqual([])
+  })
+
+  it('drops the kept element when the same URL of 600 is entered, holds it in the column, and the export leaves it out on RS-143', () => {
+    const read = documentFromMspdi(wbsFromAnotherTool(), here())
+    if (!read.ok) throw new Error(`premise: the file imports, was ${read.reason}`)
+    const uid = (read.document.scheduleData.tasks ?? []).find((one) => one.name === DESIGN)?.uid
+    const set = { type: 'editTask', taskUid: uid, set: { hyperlinkAddress: LONG_FROM_ANOTHER_TOOL } }
+    const entered = editDocument(read.document, set as never, { taskGroupDepth: 8 } as never, 'Group')
+    if (!entered.ok) throw new Error(JSON.stringify(entered.refusals))
+    const design = (entered.document.scheduleData.tasks ?? []).find((one) => one.uid === uid)
+    expect(design?.hyperlinkAddress).toBe(LONG_FROM_ANOTHER_TOOL)
+    expect(design?.grs.passthrough?.['HyperlinkAddress']).toBeUndefined()
+    const written = mspdiFromDocument(entered.document, '2026-12-30T12:00:00')
+    expect(written.text).not.toContain(LONG_FROM_ANOTHER_TOOL)
+    expect(written.urlsLeftOut).toHaveLength(1)
   })
 
   it('counts 512 in UTF-16 units: a URL of 511 code points that is 513 units stays out of the column', () => {
