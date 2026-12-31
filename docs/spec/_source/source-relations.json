@@ -1205,17 +1205,17 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec UIDs",
-   "count": 253
+   "count": 256
   },
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 985
+   "count": 993
   },
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/05-07-design.md",
-   "count": 185
+   "count": 182
   },
   {
    "from": "docs/spec/_source/published-entries.json",

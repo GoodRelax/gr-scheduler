@@ -1025,7 +1025,7 @@
      "$ref": "#/$defs/Time"
     },
     "defaultFinishTime": {
-     "description": "GRS uses defaultFinishTime (default 17:00:00) for day-only values of Task.finish, BaselineTask.finish, actualFinish, actualStop, deadline and statusDate. For milestones the rule also covers start, actualStart and plannedResume. When defaultFinishTime is 00:00:00, GRS reads and writes a day-only value D as 00:00:00 on D, so a task bar with that finish ends on the day before D. To make a task cover day D, write its finish as 00:00:00 on the next day. Write a milestone's start and finish as 00:00:00 on its day.",
+     "description": "GRS uses defaultFinishTime (default 17:00:00) for day-only values of Task.finish, BaselineTask.finish, actualFinish, actualStop, deadline and statusDate. For milestones the rule also covers start, actualStart and plannedResume. When defaultFinishTime is 00:00:00, GRS reads and writes a day-only value D as 00:00:00 on D, so a task bar with a day-only finish D ends on the day before D. To make a task cover day D, write the finish as 00:00:00 on the day after D. Write the start and finish of a milestone on day D as 00:00:00 on D.",
      "$ref": "#/$defs/Time"
     },
     "minutesPerDay": {
