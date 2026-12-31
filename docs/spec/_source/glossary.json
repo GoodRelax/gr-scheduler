@@ -6979,7 +6979,7 @@
    },
    "xGroup": "task",
    "xSpecTableRowId": "P-24",
-   "xSince": "2.1.0",
+   "xSince": "2.0.0",
    "checkedBasis": [
     "JDG-5087"
    ],
