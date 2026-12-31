@@ -130,7 +130,7 @@
   },
   "saveFolderChangeStepsInPlugin": {
    "en": [
-    "When GoodRelax Scheduler Relay runs from the plugin gr-scheduler in Claude Code, the person runs /plugin configure gr-scheduler in Claude Code in a terminal, changes the Save folder field in the dialog, saves the settings, and restarts Claude Code.",
+    "When GoodRelax Scheduler Relay runs from the plugin gr-scheduler in Claude Code, the person runs /plugin configure gr-scheduler@gr-scheduler in Claude Code in a terminal, changes the Save folder field in the dialog, saves the settings, and restarts Claude Code.",
     "GoodRelax Scheduler Relay has one save folder: the new save folder replaces the current save folder."
    ]
   },
