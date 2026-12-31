@@ -1,4 +1,4 @@
-// File: cr-949-w6-reopen-file-leaves-nothing-out.contract.test: CR-949 W6 -- reopenFile refuses an MSPDI it could open only by leaving a task or a link out, and names why (OP-22, MR-10).
+// File: cr-949-w6-reopen-file-leaves-nothing-out.contract.test: CR-949 W6 -- reopenFile refuses an MSPDI it could open only by leaving a task out, and leaves out a reference only on removesMissingReferences (OP-22, MR-10, IMPS-2320).
 
 import { describe, expect, it } from 'vitest'
 
@@ -7,6 +7,7 @@ import { UTF8, benchWithOpenedPlan, planDocument, type Loose, type ReopenBench }
 import { settle } from './cr-610-file-flow-stage'
 
 const BEFORE = '2027-01-08T17:00:00'
+const MISSING_LINK = '<PredecessorLink><PredecessorUID>77</PredecessorUID><Type>1</Type></PredecessorLink>'
 const AFTER = '2027-01-15T17:00:00'
 
 /** @purity pure */
@@ -26,31 +27,37 @@ function changedFile(...tasks: string[]): Uint8Array {
 }
 
 /** @purity non-pure */
-function reopen(bench: ReopenBench): Promise<Loose> {
-  const member = (bench.api as unknown as Loose)['reopenFile'] as () => Promise<Loose>
-  return member.call(bench.api)
+function reopen(bench: ReopenBench, removesMissingReferences?: boolean): Promise<Loose> {
+  const member = (bench.api as unknown as Loose)['reopenFile'] as (...args: unknown[]) => Promise<Loose>
+  return removesMissingReferences === undefined ? member.call(bench.api) : member.call(bench.api, undefined, undefined, undefined, removesMissingReferences)
 }
 
 /** @purity non-pure */
-async function refusalOf(changed: Uint8Array): Promise<Loose> {
+async function benchOn(changed: Uint8Array): Promise<ReopenBench> {
   const bench = await benchWithOpenedPlan(UTF8.encode(mspdiFromDocument(planDocument(BEFORE), '2026-12-20T09:00:00').text), 'plan.xml')
-  const before = bench.built.loop.document()
   bench.plan.set(changed)
-  const outcome = await reopen(bench)
+  return bench
+}
+
+/** @purity non-pure */
+async function refusalOf(changed: Uint8Array, removesMissingReferences?: boolean): Promise<Loose> {
+  const bench = await benchOn(changed)
+  const before = bench.built.loop.document()
+  const outcome = await reopen(bench, removesMissingReferences)
   await settle()
   expect(outcome['isAccepted']).toBe(false)
   expect(bench.built.loop.document()).toBe(before)
   return outcome['refusal'] as Loose
 }
 
-// Spec: OP-22, RS-50, RS-121, MR-10, MR-14, MR-15
-describe('OP-22 9 -- reopenFile leaves out no task and no predecessor link', () => {
+// Spec: OP-22, RS-50, RS-121, MR-10, MR-14, MR-15, AV-3
+describe('OP-22 9 -- reopenFile leaves out no task, and a reference only on removesMissingReferences', () => {
   it('Given an actual finish before the actual start, the reopen is refused as documentInvalid and names the task', async () => {
     const inverted = '<ActualStart>2027-01-06T08:00:00</ActualStart><ActualFinish>2027-01-05T17:00:00</ActualFinish>'
     const refusal = await refusalOf(changedFile(addedTask(2, 'Inverted', inverted)))
     expect(refusal['reason']).toBe('documentInvalid')
-    expect(refusal['message']).toContain('Inverted')
-    expect(refusal['message']).toContain('RS-50')
+    expect(refusal['message']).toContain('would leave out 1 task(s): Inverted')
+    expect(refusal['message'], 'AV-3: the message holds no row ID of the specification').not.toMatch(/\bRS-\d+/)
   })
 
   it('Given an actual start in 1900, the reopen is refused as documentInvalid and names the task', async () => {
@@ -59,12 +66,43 @@ describe('OP-22 9 -- reopenFile leaves out no task and no predecessor link', () 
     expect(refusal['message']).toContain('Old')
   })
 
-  it('Given a predecessor link to a missing task, the reopen is refused as documentInvalid and names the link', async () => {
-    const link = '<PredecessorLink><PredecessorUID>77</PredecessorUID><Type>1</Type></PredecessorLink>'
-    const refusal = await refusalOf(changedFile(addedTask(2, 'Follower', link)))
+  // Spec: IMPS-2320, SCN-520
+  it('SCN-520: with no removesMissingReferences, a link to a missing task is refused as importNotApplied, missingReferenceChoiceNeeded', async () => {
+    const refusal = await refusalOf(changedFile(addedTask(2, 'Follower', MISSING_LINK)))
+    expect(refusal['reason']).toBe('importNotApplied')
+    expect(refusal['cause']).toBe('missingReferenceChoiceNeeded')
+    expect(refusal['message']).toContain('tasks refer to tasks that are not in the file: Follower <- UID 77')
+    expect(refusal['message'], 'AV-3: the message holds no row ID of the specification').not.toMatch(/\bRS-\d+/)
+  })
+
+  // Spec: IMPS-2320
+  it('removesMissingReferences false refuses the reopen as documentInvalid', async () => {
+    const refusal = await refusalOf(changedFile(addedTask(2, 'Follower', MISSING_LINK)), false)
     expect(refusal['reason']).toBe('documentInvalid')
-    expect(refusal['message']).toContain('Follower <- UID 77')
-    expect(refusal['message']).toContain('RS-121')
+    expect(refusal['cause']).toBeUndefined()
+  })
+
+  // Spec: IMPS-2320, MR-18, RS-121, SCN-530
+  it('SCN-530: removesMissingReferences true reopens without the link, lists it under RS-121, and asks no QN-30', async () => {
+    const bench = await benchOn(changedFile(addedTask(2, 'Follower', MISSING_LINK)))
+    const outcome = await reopen(bench, true)
+    await settle()
+    expect(outcome['isAccepted']).toBe(true)
+    const follower = bench.built.loop.document().scheduleData.tasks?.find((task) => task.uid === 2)
+    expect(follower?.predecessorLinks ?? []).toEqual([])
+    expect(bench.built.last().confirmation?.question).not.toBe('QN-30')
+    await bench.built.repaint()
+    const modal = bench.built.last().openModal as { readonly reportLines?: readonly { readonly reason: string; readonly names: readonly (string | null)[] }[] } | null
+    expect(modal?.reportLines?.find((line) => line.reason === 'RS-121')?.names).toEqual(['Follower（先行の UID 77）'])
+  })
+
+  // Spec: IMPS-2320, RS-142
+  it('Given a row two depths below the row before it, the reopen names the parent reference and waits for removesMissingReferences', async () => {
+    const deep = addedTask(5, 'Deep', '').replace('<OutlineLevel>1</OutlineLevel>', '<OutlineLevel>3</OutlineLevel>')
+    const refusal = await refusalOf(changedFile(deep))
+    expect(refusal['cause']).toBe('missingReferenceChoiceNeeded')
+    expect(refusal['message']).toContain('tasks refer to tasks that are not in the file: Deep -> no parent row')
+    expect(refusal['message'], 'AV-3: the message holds no row ID of the specification').not.toMatch(/\bRS-\d+/)
   })
 
   it('Given two tasks with one UID, the reopen is refused as documentInvalid with the duplicate key of IV-1', async () => {

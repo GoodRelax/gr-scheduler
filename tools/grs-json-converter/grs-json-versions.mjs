@@ -19,7 +19,8 @@ import { convertSemver1ToSemver2 } from './semver-1-to-2.mjs'
  *   textColumns: the newest version only, the text columns it bounds (JCR-35)
  * @typedef {{ versions: Version[] }} VersionTable
  * @typedef {{ ok: true, doc: unknown, notes: string[] }} StepDone
- * @typedef {{ ok: false, message: string }} StepRefused
+ * @typedef {{ ok: false, message: string, fault?: { jsonPointer: string, message: string } }} StepRefused
+ *   fault: where the refused value stands in the file and what is wrong, told without a value of the file.
  * @typedef {{ kind: 'version', index: number, value: string } | { kind: 'unknown', key: string, value: string } | { kind: 'notGrs' }} Detected
  *   value of a version: the document's own value of the recognizing key. It differs from the table value only
  *   for a newer minor or patch of the same major (JCR-28), which the page shows (JCW-18) and the command reports (JCR-30).
@@ -37,7 +38,7 @@ export const CONVERSION_STEPS = [
     to: 'beta',
     convert: (doc, target) => {
       const result = convertAlphaToBeta(doc, target.value)
-      return result.ok ? { ok: true, doc: result.beta, notes: result.notes } : { ok: false, message: result.message }
+      return result.ok ? { ok: true, doc: result.beta, notes: result.notes } : { ok: false, message: result.message, fault: result.fault }
     },
   },
   {

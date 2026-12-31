@@ -108,7 +108,7 @@ erDiagram
         整数 **calendarUid** FK "Consume・Uid"
         日時 deadline "Own"
         文字列 hyperlink "Own・1〜512 字"
-        文字列 hyperlinkAddress "Own・1〜512 字"
+        文字列 hyperlinkAddress "Own・1〜2048 字"
         文字列 notes "Own・1〜65535 字"
         整数 **parentTaskUid** FK "Consume・Uid"
         整数 siblingIndex "Consume・0 以上"
@@ -150,7 +150,7 @@ erDiagram
         TaskGroupStyle style "GRS"
         整数 minHeightPx "GRS・1 以上"
         整数 **representativeTaskUid** FK "GRS・Uid"
-        文字列 hyperlinkAddress "GRS・1〜512 字"
+        文字列 hyperlinkAddress "GRS・1〜2048 字"
         文字列 hyperlink "GRS・1〜512 字"
         列挙 showMode "GRS・4 値"
         文字列 allowedEditorGroupName "GRS・1〜512 字"
@@ -176,7 +176,7 @@ erDiagram
         CommentBoxStyle style "GRS"
         LeaderTarget leaderTarget "GRS"
         オブジェクト bodyOffsetPx "GRS"
-        文字列 hyperlinkAddress "GRS・1〜512 字"
+        文字列 hyperlinkAddress "GRS・1〜2048 字"
         文字列 hyperlink "GRS・1〜512 字"
     }
     LeaderTarget {
@@ -478,7 +478,7 @@ erDiagram
 | AT-33 | `Task` | `calendarUid` | 整数（`Uid`） | 可 | FK | Consume | `Task/CalendarUID` | GRS は MSPDI のタスクのカレンダーを記録する。GRS は稼働時間の計算と出力にプロジェクトカレンダーを使う（`FR-054`・`FR-057`）。 |
 | AT-31 | `Task` | `deadline` | 日時 | 可 | — | Own | `Task/Deadline` | 期限 |
 | AT-206 | `Task` | `hyperlink` | 文字列（1〜512 字） | 可 | — | Own | `Task/Hyperlink` | リンクのタイトル |
-| AT-207 | `Task` | `hyperlinkAddress` | 文字列（1〜512 字） | 可 | — | Own | `Task/HyperlinkAddress` | リンク先の URL |
+| AT-207 | `Task` | `hyperlinkAddress` | 文字列（1〜2048 字） | 可 | — | Own | `Task/HyperlinkAddress` | リンク先の URL |
 | AT-32 | `Task` | `notes` | 文字列（1〜65535 字） | 可 | — | Own | `Task/Notes` | 備考 |
 | AT-25 | `Task` | `parentTaskUid` | 整数（`Uid`） | 可 | FK | Consume | — | 親タスク。交換相手には対応要素が無く、深さと出現順から起こす |
 | AT-26 | `Task` | `siblingIndex` | 整数（0 以上） | 可 | — | Consume | — | 兄弟の中で何番目か（0 から）。GRS は 0, 1, 2 と隙間なく書き、小さい値から先に読み、同じ値なら配列の順を保つ。siblingIndex の無い兄弟は、その後ろに配列の順で並ぶ |
@@ -520,7 +520,7 @@ erDiagram
 | AT-58 | `TaskGroup` | `style` | `TaskGroupStyle` | 可 | — | GRS | — | 見た目（型 TaskGroupStyle）。style が無いとき、GRS はタスクグループレーンに色を付けない |
 | AT-59 | `TaskGroup` | `minHeightPx` | 整数（1 以上） | 可 | — | GRS | — | タスクグループの最小の高さ。表示の倍率 100 のときの画面の px（縦のズームでは伸び縮みしない）。描くときに掛ける比は `FR-039` の 表 T-252 の `DS-13`、欄の出し方は `FR-042` の 表 T-338 が持つ |
 | AT-54 | `TaskGroup` | `representativeTaskUid` | 整数（`Uid`） | 可 | FK | GRS | — | この帯を代表する WBS のタスク。このタスクグループが代表する WBS のタスクの uid |
-| AT-214 | `TaskGroup` | `hyperlinkAddress` | 文字列（1〜512 字） | 可 | — | GRS | — | リンク先の URL |
+| AT-214 | `TaskGroup` | `hyperlinkAddress` | 文字列（1〜2048 字） | 可 | — | GRS | — | リンク先の URL |
 | AT-215 | `TaskGroup` | `hyperlink` | 文字列（1〜512 字） | 可 | — | GRS | — | リンクのタイトル。タスクグループのリンクのタイトルで、アドレスではない |
 | AT-153 | `TaskGroup` | `showMode` | 列挙（4 値） | 可 | — | GRS | — | この帯を出すかの意図（書かなければ automatic。hidden と hiddenUntilZoomIn は配下も隠す）。このタスクグループについて人が望むこと。"shown": 祖先がこのタスクグループを隠さない限り、GRS はどの深さでもこのタスクグループを描く。"hidden": GRS はこのタスクグループと配下のすべてのタスクグループを隠す。"automatic": GRS は、automaticallyShownDepth、ピン、見えている配下のタスクグループへの道から決める。"hiddenUntilZoomIn": 次の縦のズームインまで、GRS はこのタスクグループと配下のすべてのタスクグループを隠す。⭐ GRS は、この鍵を文書が持つとおりにエクスポートする —— 鍵の無い帯はエクスポートしても鍵を持たず（鍵が無いことが automatic を言う。値の無い鍵は書かない）、編集が値を書いた帯は automatic も値のまま書く。**既定は `'automatic'`** |
 | AT-144 | `TaskGroup` | `allowedEditorGroupName` | 文字列（1〜512 字） | 可 | — | GRS | — | 編集してよい組の名。このタスクグループのタスクを編集してよい人の組の名。GRS はそれらのタスクを、どの人にもどの AI エージェントにも読み取り専用として扱う。GRS は単体では自分の組を持たないからである |
@@ -542,7 +542,7 @@ erDiagram
 | AT-115 | `CommentBox` | `bodyOffsetPx` | オブジェクト | 否 | — | GRS | — | 留めた点から本文の左下隅までのずれ（`FR-019`） |
 | AT-219 | `CommentBox` | `bodyOffsetPx.dx` | 数値 | 否 | — | GRS | — | 横のずれ |
 | AT-220 | `CommentBox` | `bodyOffsetPx.dy` | 数値 | 否 | — | GRS | — | 縦のずれ。正の値は箱を下へ動かす |
-| AT-221 | `CommentBox` | `hyperlinkAddress` | 文字列（1〜512 字） | 可 | — | GRS | — | リンク先の URL |
+| AT-221 | `CommentBox` | `hyperlinkAddress` | 文字列（1〜2048 字） | 可 | — | GRS | — | リンク先の URL |
 | AT-222 | `CommentBox` | `hyperlink` | 文字列（1〜512 字） | 可 | — | GRS | — | リンクのタイトル。コメントボックスのリンクのタイトルで、アドレスではない |
 | AT-223 | `LeaderTarget` | `type` | 列挙（3 値） | 否 | — | GRS | — | 判別子 |
 | AT-113 | `LeaderTarget` | `dateTime` | 日時 | 可 | — | GRS | — | 時点（freePoint） |

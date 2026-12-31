@@ -288,7 +288,7 @@ describe('SCN-383 -- composing characters are not cut; the committed text is', (
 
   it('a composition over the URL limit put in place of chosen characters gives the chosen characters back', () => {
     const { told, fire } = stage()
-    const start = `https://example.com/${'a'.repeat(400)}`
+    const start = `https://example.com/${'a'.repeat(1900)}`
     const url = field(URL_KEY, 'ハイパーリンク URL', start)
     url.setSelectionRange(20, 30)
     fire({ type: 'compositionstart', target: url })
@@ -296,7 +296,7 @@ describe('SCN-383 -- composing characters are not cut; the committed text is', (
     fire({ type: 'compositionend', target: url, data: 'u'.repeat(200) })
     expect(url.value, 'the URL is whole again, chosen characters too').toBe(start)
     expect([url.selectionStart, url.selectionEnd], 'and still chosen').toEqual([20, 30])
-    expect(told).toEqual([{ reason: 'RS-132', fieldName: 'ハイパーリンク URL', characterLimit: 512, leftOutCount: null }])
+    expect(told).toEqual([{ reason: 'RS-132', fieldName: 'ハイパーリンク URL', characterLimit: 2048, leftOutCount: null }])
   })
 })
 
@@ -308,13 +308,13 @@ describe('SCN-384 -- an over-long URL is not cut; the field keeps its value', ()
     const { told, paste } = stage()
     const url = field(URL_KEY, 'ハイパーリンク URL', 'https://example.com/a')
     url.setSelectionRange(0, url.value.length)
-    paste(url, `https://example.com/${'a'.repeat(493)}`)
+    paste(url, `https://example.com/${'a'.repeat(2029)}`)
     expect(url.value).toBe('https://example.com/a')
-    expect(told).toEqual([{ reason: 'RS-132', fieldName: 'ハイパーリンク URL', characterLimit: 512, leftOutCount: null }])
+    expect(told).toEqual([{ reason: 'RS-132', fieldName: 'ハイパーリンク URL', characterLimit: 2048, leftOutCount: null }])
   })
 
   it('Given an empty title, When a link with an over-long URL and a page name is pasted, Then neither the URL nor the title goes in', () => {
-    const address = `https://example.com/${'a'.repeat(493)}`
+    const address = `https://example.com/${'a'.repeat(2029)}`
     vi.stubGlobal('DOMParser', class {
       parseFromString() {
         return { querySelector: () => ({ getAttribute: () => address, textContent: 'Page name' }) }
@@ -329,14 +329,14 @@ describe('SCN-384 -- an over-long URL is not cut; the field keeps its value', ()
     fire({ type: 'paste', target: url, clipboardData: { getData: (kind) => (kind === 'text/html' ? html : kind === 'text/plain' ? address : '') } })
     expect(url.value).toBe('https://example.com/a')
     expect(title.value).toBe('')
-    expect(told).toEqual([{ reason: 'RS-132', fieldName: 'ハイパーリンク URL', characterLimit: 512, leftOutCount: null }])
+    expect(told).toEqual([{ reason: 'RS-132', fieldName: 'ハイパーリンク URL', characterLimit: 2048, leftOutCount: null }])
   })
 
-  it('a URL of 512 goes in', () => {
+  it('a URL of 2048 goes in', () => {
     const { told, paste } = stage()
     const url = field(URL_KEY, 'ハイパーリンク URL')
-    paste(url, `https://example.com/${'a'.repeat(492)}`)
-    expect(codePointCountOf(url.value)).toBe(512)
+    paste(url, `https://example.com/${'a'.repeat(2028)}`)
+    expect(codePointCountOf(url.value)).toBe(2048)
     expect(told).toEqual([])
   })
 })

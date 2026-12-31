@@ -143,6 +143,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `isNonDaylightTimeZoneKey` | entry | function | `src/entity/document-model/schedule/time-zone.ts#isNonDaylightTimeZoneKey` | PI-1 | 値が 表 T-376 の種が標準時の行の鍵か（`FR-156`、`AT-157`・`S-574`） |
 | `isNonRecurringException` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#isNonRecurringException` | PI-1 | 例外日が繰り返しの無いものか。 |
 | `isoDurationTextOfMinutes` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#isoDurationTextOfMinutes` | PI-1 | 働く分の長さを期間の字にする（`EX-9`） |
+| `isOverMsProjectUrlLimit` | entry | function | `src/entity/document-model/schedule/schedule.ts#isOverMsProjectUrlLimit` | PI-1 | URL が MS Project の上限 512 字（UTF-16 の単位）を超えるか（表 T-033 の `EX-60`・表 T-768 の `IMPS-2330`・表 T-032 の `MG-17`）。 |
 | `isPlanReversed` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#isPlanReversed` | PI-1 | 予定の `finish` が `start` より前の瞬間か。 |
 | `isRecommendedDelayFix` | entry | function | `src/entity/document-model/schedule/delay-fixes.ts#isRecommendedDelayFix` | PI-1 | 修正案の行が推奨か —— 直し方が 1 つに決まり当てられる行であり、画面の「推奨をすべて採用」（`IC-166`）と `Agent API` の `AM-32` が選ぶ行（CR-803） |
 | `isSameDay` | entry | function | `src/entity/document-model/schedule/calendar-day.ts#isSameDay` | PI-1 | 2 つの日時の字が同じ日か。 |
@@ -193,6 +194,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ReadInstantOnSide` | entry | type | `src/entity/document-model/schedule/working-calendar.ts#ReadInstantOnSide` | PI-1 | 型。 |
 | `Resource` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#Resource` | PI-1 | 型。 |
 | `reversedActualMinutesOf` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#reversedActualMinutesOf` | PI-1 | 終わりが始まりより前の実績の長さ（分、`FR-011` の数え方）。 |
+| `ringMembersOf` | entry | function | `src/entity/document-model/schedule/delay-diagnosis.ts#ringMembersOf` | PI-1 | 依存の向きにたどって互いに行き来できる、2 件以上のタスクの組に属する `uid` の集合。 |
 | `rowsInTreeOrder` | entry | function | `src/entity/document-model/schedule/schedule-invariants.ts#rowsInTreeOrder` | PI-1 | 行の並びを、親を指すキーと兄弟の順位でたどった木の順（深さ優先、親の後に子）に並べる。 |
 | `ScheduleData` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#ScheduleData` | PI-1 | 型。 |
 | `scheduleDataZoneKeyOf` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#scheduleDataZoneKeyOf` | PI-1 | スケジュールデータのタイムゾーンの 表 T-376 の鍵（`AT-157`） |
@@ -203,6 +205,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ShapeStyle` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#ShapeStyle` | -- | interface ShapeStyle |
 | `shownInstantReader` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#shownInstantReader` | PI-1 | 画面が見せる日時の読み手 —— 字を側で読み（`FR-054`）、見せる基準の時計で見せる（`FR-156`）。 |
 | `sideOfTaskColumn` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#sideOfTaskColumn` | PI-1 | `Task` の日時の列を読む側。 |
+| `SkippedBaseline` | entry | interface | `src/entity/document-model/schedule/schedule.ts#SkippedBaseline` | PI-1 | 型。 |
 | `slopeMinutesPerDayOf` | entry | function | `src/entity/document-model/schedule/slope-length.ts#slopeMinutesPerDayOf` | PI-1 | スロープの 1 日の分数（表 T-456 の `IMPS-2118`） |
 | `slopeRoomMinutesOf` | entry | function | `src/entity/document-model/schedule/slope-length.ts#slopeRoomMinutesOf` | PI-1 | 1 つの `Task` の開始と終了のスロープが合わせて持てる分数（`FD-6`・`IV-12`）。 |
 | `StandardTimeZoneKey` | entry | type | `src/entity/document-model/schedule/time-zone.ts#StandardTimeZoneKey` | PI-1 | 型。 |
@@ -324,7 +327,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `parentTaskProgressToleranceOf` | file only | function | `src/entity/document-model/schedule/delay-diagnosis.ts#parentTaskProgressToleranceOf` | -- | function parentTaskProgressToleranceOf(settings: Pick<DocumentSettings, 'delayDiagnosisSettings'> \| undefined): number |
 | `plannedInstants` | file only | function | `src/entity/document-model/schedule/delay-diagnosis.ts#plannedInstants` | -- | function plannedInstants(facts: Facts, task: Task): Instants |
 | `PushOuts` | file only | interface | `src/entity/document-model/schedule/delay-diagnosis.ts#PushOuts` | -- | interface PushOuts |
-| `ringMembersOf` | file only | function | `src/entity/document-model/schedule/delay-diagnosis.ts#ringMembersOf` | -- | function ringMembersOf(tasks: readonly Task[], successorsOf: ReadonlyMap<number, readonly number[]>): ReadonlySet<number> |
 | `sameDay` | file only | function | `src/entity/document-model/schedule/delay-diagnosis.ts#sameDay` | -- | function sameDay(a: CalendarDay \| null, b: CalendarDay \| null): boolean |
 | `START_TO_FINISH` | file only | const | `src/entity/document-model/schedule/delay-diagnosis.ts#START_TO_FINISH` | -- | const START_TO_FINISH = 2 |
 | `START_TO_START` | file only | const | `src/entity/document-model/schedule/delay-diagnosis.ts#START_TO_START` | -- | const START_TO_START = 3 |
@@ -738,6 +740,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ReplacementPlan` | file only | type | `src/use-case/apply-document-change/document-change-plan.ts#ReplacementPlan` | -- | type ReplacementPlan = \| { readonly ok: false; readonly refusal: ReplacementRefusal } \| |
 | `StampRefusal` | file only | type | `src/use-case/apply-document-change/document-change-plan.ts#StampRefusal` | -- | type StampRefusal = { readonly step: 'WS-1'; readonly reason: 'staleStamp' } |
 | `StepOwnerRefusal` | file only | type | `src/use-case/apply-document-change/document-change-plan.ts#StepOwnerRefusal` | -- | type StepOwnerRefusal = { readonly step: 'WS-3'; readonly reason: 'noStepToMove' \| 'notOwnStep' } |
+| `updateTimeAfterEarlierOnes` | file only | function | `src/use-case/apply-document-change/document-change-plan.ts#updateTimeAfterEarlierOnes` | -- | function updateTimeAfterEarlierOnes(now: string, held: HeldDocument): string |
 | `withViewValuesOf` | file only | function | `src/use-case/apply-document-change/document-change-plan.ts#withViewValuesOf` | -- | function withViewValuesOf(document: Document, leaving: Document): Document |
 
 ## EditDocument (PI-9, `src/use-case/edit-document/edit-document.ts`)
@@ -1610,6 +1613,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `minutesOfDuration` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#minutesOfDuration` | -- | function minutesOfDuration(raw: string): number \| null |
 | `MSPDI_NAMESPACE` | file only | const | `src/adapter/document-codec/mspdi-codec.ts#MSPDI_NAMESPACE` | -- | const MSPDI_NAMESPACE = 'http://schemas.microsoft.com/project/2007' |
 | `MspdiExclusions` | file only | interface | `src/adapter/document-codec/mspdi-codec.ts#MspdiExclusions` | -- | interface MspdiExclusions |
+| `mspdiExclusionsOf` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#mspdiExclusionsOf` | -- | function mspdiExclusionsOf(reading: MspdiExclusions): MspdiExclusions |
 | `MspdiRefusalReason` | file only | type | `src/adapter/document-codec/mspdi-xml.ts#MspdiRefusalReason` | -- | type MspdiRefusalReason = \| 'notConformingToSchema' \| 'strayProjectSummary' \| 'unusableScheduleValue' \| 'duplicateTaskUid' \| 'missingParentTask' \| 'predecess... |
 | `mspdiVersionOf` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#mspdiVersionOf` | -- | function mspdiVersionOf(scheduleData: ScheduleData): 'mspdi12' \| 'mspdi15' |
 | `notice` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#notice` | -- | function notice(at: string, what: string): MspdiNotice |
@@ -1676,11 +1680,13 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `contactOf` | file only | function | `src/adapter/document-codec/mspdi-tasks.ts#contactOf` | -- | function contactOf(names: readonly string[]): string \| undefined |
 | `MspdiAssignees` | file only | interface | `src/adapter/document-codec/mspdi-tasks.ts#MspdiAssignees` | -- | interface MspdiAssignees |
 | `mspdiAssigneesOf` | file only | function | `src/adapter/document-codec/mspdi-tasks.ts#mspdiAssigneesOf` | -- | function mspdiAssigneesOf(scheduleData: ScheduleData): MspdiAssignees |
+| `RemovedParentReference` | file only | interface | `src/adapter/document-codec/mspdi-tasks.ts#RemovedParentReference` | -- | interface RemovedParentReference |
+| `SkippedBaseline` | file only | interface | `src/entity/document-model/schedule/schedule.ts#SkippedBaseline` | -- | interface SkippedBaseline |
 | `SkippedPredecessorLink` | file only | interface | `src/adapter/document-codec/mspdi-tasks.ts#SkippedPredecessorLink` | -- | interface SkippedPredecessorLink |
 | `SummaryContact` | file only | type | `src/adapter/document-codec/mspdi-tasks.ts#SummaryContact` | -- | type SummaryContact = \| { readonly hasAssignments: false } \| { readonly hasAssignments: true; readonly text: string \| undefined } // Spec: EX-50 /** @purity ... |
 | `summaryContactOf` | file only | function | `src/adapter/document-codec/mspdi-tasks.ts#summaryContactOf` | -- | function summaryContactOf(scheduleData: ScheduleData, resourceNames: ReadonlyMap<number, string \| undefined>): SummaryContact |
 | `tasksFromRoot` | file only | function | `src/adapter/document-codec/mspdi-tasks.ts#tasksFromRoot` | -- | function tasksFromRoot(root: XmlElement, calendar: MspdiCalendar): TasksReading \| TaskStructureFault |
-| `withStopsFromActualDurations` | file only | function | `src/adapter/document-codec/mspdi-tasks.ts#withStopsFromActualDurations` | -- | function withStopsFromActualDurations( drafts: readonly PlacedDraft[], calendar: MspdiCalendar, ): AcceptedTasks \| TaskStructureFault |
+| `withStopsFromActualDurations` | file only | function | `src/adapter/document-codec/mspdi-tasks.ts#withStopsFromActualDurations` | -- | function withStopsFromActualDurations( drafts: readonly PlacedDraft[], calendar: MspdiCalendar, ): AcceptedTasks |
 | `writtenTasks` | file only | function | `src/adapter/document-codec/mspdi-tasks.ts#writtenTasks` | -- | function writtenTasks( scheduleData: ScheduleData, frames: readonly ClaimedFrame[], assignees: MspdiAssignees, within: WorkingCalendar, ): WrittenTasks |
 | `firstUnusableScheduleValue` | file only | function | `src/adapter/document-codec/mspdi-xml.ts#firstUnusableScheduleValue` | -- | function firstUnusableScheduleValue(root: XmlElement): UnusableMspdiValue \| null |
 | `mspdiFault` | file only | function | `src/adapter/document-codec/mspdi-xml.ts#mspdiFault` | -- | function mspdiFault(at: string, what: string): MspdiFault |
@@ -1853,7 +1859,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `DocumentFileFlowHands` | file only | type | `src/framework/single-html-shell/document-file-flow.ts#DocumentFileFlowHands` | -- | type DocumentFileFlowHands = Pick< |
 | `documentFileFlowOf` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#documentFileFlowOf` | -- | function documentFileFlowOf( hands: DocumentFileFlowHands, viewPlace: Pick<HeldViewPlace, 'documentToWrite'>, ) |
 | `EMBEDDED_DOCUMENT_ELEMENT_ID` | file only | const | `src/framework/single-html-shell/document-file-flow.ts#EMBEDDED_DOCUMENT_ELEMENT_ID` | -- | const EMBEDDED_DOCUMENT_ELEMENT_ID = 'embedded-document' |
-| `exclusionRefusalOf` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#exclusionRefusalOf` | -- | function exclusionRefusalOf(exclusions: DecodedIntake['exclusions']): ReopenRefusal \| null |
 | `EXPORT_CHOOSER_ROW` | file only | const | `src/framework/single-html-shell/document-file-flow.ts#EXPORT_CHOOSER_ROW` | -- | const EXPORT_CHOOSER_ROW = 'U-54' |
 | `FILE_OPERATION_RUNNING_MESSAGE` | file only | const | `src/framework/single-html-shell/document-file-flow.ts#FILE_OPERATION_RUNNING_MESSAGE` | -- | const FILE_OPERATION_RUNNING_MESSAGE = 'another open or save is running on the page; try again shortly' |
 | `FileSavedReading` | file only | interface | `src/framework/single-html-shell/document-file-flow.ts#FileSavedReading` | -- | interface FileSavedReading |
@@ -1878,6 +1883,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `refusalOfDecoding` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#refusalOfDecoding` | -- | function refusalOfDecoding(decoded: DecodedIntake \| RefusedIntake \| UnreadableMspdi \| BrokenIntake): ReopenRefusal \| null |
 | `REOPEN_BROKE_MESSAGE` | file only | const | `src/framework/single-html-shell/document-file-flow.ts#REOPEN_BROKE_MESSAGE` | -- | const REOPEN_BROKE_MESSAGE = 'GRS did not reopen the file: the reopen broke partway for an unexpected reason, and the reopen changed nothing' |
 | `ReopenCheckRoad` | file only | interface | `src/framework/single-html-shell/document-file-flow.ts#ReopenCheckRoad` | -- | interface ReopenCheckRoad |
+| `reopenIntakeOf` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#reopenIntakeOf` | -- | function reopenIntakeOf(intake: DecodedIntake, removesMissingReferences: boolean \| null): DecodedIntake \| ReopenRefusal |
 | `ReopenReason` | file only | type | `src/framework/single-html-shell/document-file-flow.ts#ReopenReason` | -- | type ReopenReason = ReopenRefusal['reason'] |
 | `ReopenRefusal` | file only | type | `src/framework/single-html-shell/document-file-flow.ts#ReopenRefusal` | -- | type ReopenRefusal = Extract<ReopenApplied, { readonly isReplaced: false }> |
 | `reopenRefused` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#reopenRefused` | -- | function reopenRefused(reason: ReopenReason, what: string, refusals?: ReopenRefusal['refusals']): ReopenRefusal |
@@ -1911,7 +1917,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `tellOpenedReading` | file only | function | `src/framework/single-html-shell/document-open-flow.ts#tellOpenedReading` | -- | function tellOpenedReading(hands: Pick<DocumentFileFlowHands, 'raiseNotification'>, reading: OpenedReading, openChoice: OpenChoice): void |
 | `unusableMspdiValueHoldOf` | file only | function | `src/framework/single-html-shell/document-open-flow.ts#unusableMspdiValueHoldOf` | -- | function unusableMspdiValueHoldOf() |
 | `withDateTimesConverted` | file only | function | `src/framework/single-html-shell/document-open-flow.ts#withDateTimesConverted` | -- | function withDateTimesConverted( incoming: Document, toZone: string, fromMinutes: number, isAppliedPlace: AppliedPlaces = isEveryPlaceApplied, |
-| `withUnusableDatesDropped` | file only | function | `src/framework/single-html-shell/document-open-flow.ts#withUnusableDatesDropped` | -- | function withUnusableDatesDropped( hands: SettingsLimitsHands, incoming: Document, verdict: ReturnType<typeof validateImportedDocument>, ): { readonly docume... |
 | `agentHolderOf` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#agentHolderOf` | -- | function agentHolderOf(holder: DocumentHolder, onApplied: () => void): DocumentHolder |
 | `changeAudienceOf` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#changeAudienceOf` | -- | function changeAudienceOf(partsOf: () => FrameLoopParts, changeWatchers: Parameters<typeof notifyChangeWatchers>[0]): ChangeAudience |
 | `DOCUMENT_EDIT_APPLIED` | file only | const | `src/framework/single-html-shell/document-write-gate.ts#DOCUMENT_EDIT_APPLIED` | -- | const DOCUMENT_EDIT_APPLIED: SessionEvent = { type: 'documentEditApplied', isBackToSavedDocument: false } |
@@ -2047,15 +2052,22 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `recordFrame` | file only | function | `src/framework/single-html-shell/interaction-record.ts#recordFrame` | -- | function recordFrame( hands: InteractionRecordHands, recorder: Pick<InteractionRecorder, 'appendRecordedLine'>, svg: string, drawnLayout: LayoutInView, ): void |
 | `recordHappening` | file only | function | `src/framework/single-html-shell/interaction-record.ts#recordHappening` | -- | function recordHappening( hands: InteractionRecordHands, recorder: Pick<InteractionRecorder, 'appendRecordedLine'>, input: HumanInput, ): void |
 | `recordLine` | file only | function | `src/framework/single-html-shell/interaction-record.ts#recordLine` | -- | function recordLine( hands: InteractionRecordHands, recorder: Pick<InteractionRecorder, 'appendRecordedLine'>, what: string, detail: string, ): void |
+| `absentReferencesOf` | file only | function | `src/framework/single-html-shell/outcome-notifications-and-questions.ts#absentReferencesOf` | -- | function absentReferencesOf(incoming: Document): { readonly document: Document; readonly references: ImportReferences } |
 | `AGENT_OPEN_FILE_ASKED` | file only | const | `src/framework/single-html-shell/outcome-notifications-and-questions.ts#AGENT_OPEN_FILE_ASKED` | -- | const AGENT_OPEN_FILE_ASKED: SessionEvent = |
+| `areReferencesRemoved` | file only | function | `src/framework/single-html-shell/outcome-notifications-and-questions.ts#areReferencesRemoved` | -- | async function areReferencesRemoved( flow: { readonly askWhetherToRemoveMissingReferences: (items: readonly QuestionItem[]) => Promise<boolean> }, reading: P... |
 | `baselineQuestionAskerOf` | file only | function | `src/framework/single-html-shell/outcome-notifications-and-questions.ts#baselineQuestionAskerOf` | -- | function baselineQuestionAskerOf(hands: Pick<DocumentFileFlowHands, 'sendFromFlow'>) |
 | `BROWSER_STORAGE_REFUSED_REASON` | file only | const | `src/framework/single-html-shell/outcome-notifications-and-questions.ts#BROWSER_STORAGE_REFUSED_REASON` | -- | const BROWSER_STORAGE_REFUSED_REASON: NotificationReason = 'RS-92' |
 | `GRS_RESET_ENTRY` | file only | const | `src/framework/single-html-shell/outcome-notifications-and-questions.ts#GRS_RESET_ENTRY` | -- | const GRS_RESET_ENTRY: IconId = 'IC-139' |
+| `keptForOpening` | file only | function | `src/framework/single-html-shell/outcome-notifications-and-questions.ts#keptForOpening` | -- | function keptForOpening( hands: Pick<DocumentFileFlowHands, 'settingsLimitsOf'>, incoming: Document, isAsking: boolean, checked: (document: Document) => Verd... |
 | `mergeCandidateLineOf` | file only | function | `src/framework/single-html-shell/outcome-notifications-and-questions.ts#mergeCandidateLineOf` | -- | function mergeCandidateLineOf(candidate: MappingRefusal['candidates'][number]): MergeCandidateLine |
+| `missingReferenceAskerOf` | file only | function | `src/framework/single-html-shell/outcome-notifications-and-questions.ts#missingReferenceAskerOf` | -- | function missingReferenceAskerOf(hands: Pick<DocumentFileFlowHands, 'sendFromFlow'>) |
 | `NOTIFICATION_REASON_OF_FILE_FAULT` | file only | const | `src/framework/single-html-shell/outcome-notifications-and-questions.ts#NOTIFICATION_REASON_OF_FILE_FAULT` | -- | const NOTIFICATION_REASON_OF_FILE_FAULT: Readonly< Record<DocumentFileFaultReason, NotificationReason \| null> > = |
 | `overwriteQuestionAskersOf` | file only | function | `src/framework/single-html-shell/outcome-notifications-and-questions.ts#overwriteQuestionAskersOf` | -- | function overwriteQuestionAskersOf(hands: Pick<DocumentFileFlowHands, 'sendFromFlow'>) |
 | `PAGE_VERSION_QUESTION_ASKED` | file only | const | `src/framework/single-html-shell/outcome-notifications-and-questions.ts#PAGE_VERSION_QUESTION_ASKED` | -- | const PAGE_VERSION_QUESTION_ASKED: SessionEvent = |
 | `RELAY_VERSION_QUESTION_ASKED` | file only | const | `src/framework/single-html-shell/outcome-notifications-and-questions.ts#RELAY_VERSION_QUESTION_ASKED` | -- | const RELAY_VERSION_QUESTION_ASKED: SessionEvent = |
+| `reportedReferencesOf` | file only | function | `src/framework/single-html-shell/outcome-notifications-and-questions.ts#reportedReferencesOf` | -- | function reportedReferencesOf(reading: Partial<ReportedReferences>): ReportedReferences |
+| `withBaselineAnswer` | file only | function | `src/framework/single-html-shell/outcome-notifications-and-questions.ts#withBaselineAnswer` | -- | function withBaselineAnswer<R extends Partial<ReportedReferences>>(reading: R, before: Document, chosen: Document): R |
+| `withReferences` | file only | function | `src/framework/single-html-shell/outcome-notifications-and-questions.ts#withReferences` | -- | function withReferences<R extends Partial<ReportedReferences>>(reading: R, references: ImportReferences): R |
 | `logAgentChangeTakenBack` | file only | function | `src/framework/single-html-shell/page-log.ts#logAgentChangeTakenBack` | -- | function logAgentChangeTakenBack(history: HeldDocument['history']): void |
 | `PageLogLevel` | file only | type | `src/framework/single-html-shell/page-log.ts#PageLogLevel` | -- | type PageLogLevel = 'error' \| 'warn' \| 'info' |
 | `writePageLog` | file only | function | `src/framework/single-html-shell/page-log.ts#writePageLog` | -- | function writePageLog(level: PageLogLevel, text: string, cause?: unknown): void |
@@ -2566,6 +2578,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `datePlaceWord` | file only | function | `src/adapter/screen-renderer/notifications.ts#datePlaceWord` | -- | function datePlaceWord(part: string, language: DisplayLanguage): string |
 | `filledOnce` | file only | function | `src/adapter/screen-renderer/notifications.ts#filledOnce` | -- | function filledOnce(word: string, slots: Slots): string |
 | `HeadMarked` | file only | interface | `src/adapter/screen-renderer/notifications.ts#HeadMarked` | -- | interface HeadMarked |
+| `ImportReferenceReadings` | file only | interface | `src/adapter/screen-renderer/notifications.ts#ImportReferenceReadings` | -- | interface ImportReferenceReadings |
 | `linkedWordsOf` | file only | function | `src/adapter/screen-renderer/notifications.ts#linkedWordsOf` | -- | function linkedWordsOf(word: string, relayPageAddress: string \| null = null): LinkedWords \| null |
 | `notificationsFromSession` | file only | function | `src/adapter/screen-renderer/notifications.ts#notificationsFromSession` | -- | function notificationsFromSession(session: ScreenSession, readings: ScreenViewReadings): readonly Notification[] |
 | `NotificationSlotValues` | file only | interface | `src/adapter/screen-renderer/notifications.ts#NotificationSlotValues` | -- | interface NotificationSlotValues |
@@ -2576,8 +2589,11 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `reasonNextStepLink` | file only | function | `src/adapter/screen-renderer/notifications.ts#reasonNextStepLink` | -- | function reasonNextStepLink(reason: string, language: DisplayLanguage, relayPageAddress: string \| null = null): LinkedWords \| null |
 | `reasonsHeadMark` | file only | function | `src/adapter/screen-renderer/notifications.ts#reasonsHeadMark` | -- | function reasonsHeadMark(reasons: readonly MarkedReason[], language: DisplayLanguage): HeadMarked |
 | `reasonSurfaceWords` | file only | function | `src/adapter/screen-renderer/notifications.ts#reasonSurfaceWords` | -- | function reasonSurfaceWords( reason: string, language: DisplayLanguage, ): { readonly text: string; readonly nextStep: string; readonly dismissText: string } |
+| `removedParentLine` | file only | function | `src/adapter/screen-renderer/notifications.ts#removedParentLine` | -- | function removedParentLine(childName: string \| null, parentUid: number \| null, language: DisplayLanguage): string |
 | `reportLineNamed` | file only | function | `src/adapter/screen-renderer/notifications.ts#reportLineNamed` | -- | function reportLineNamed<T extends ReportLineShape>( line: T, values: InsertedValues \| null \| undefined, language: DisplayLanguage, ): T |
 | `shownDateTimeOf` | file only | function | `src/adapter/screen-renderer/notifications.ts#shownDateTimeOf` | -- | function shownDateTimeOf(stored: string): string |
+| `skippedBaselineLine` | file only | function | `src/adapter/screen-renderer/notifications.ts#skippedBaselineLine` | -- | function skippedBaselineLine(taskName: string \| null, start: string \| null, finish: string \| null, language: DisplayLanguage): string |
+| `skippedLinkLine` | file only | function | `src/adapter/screen-renderer/notifications.ts#skippedLinkLine` | -- | function skippedLinkLine(successorName: string \| null, predecessorUid: number, language: DisplayLanguage): string |
 | `timeZoneAbbreviationOf` | file only | function | `src/adapter/screen-renderer/notifications.ts#timeZoneAbbreviationOf` | -- | function timeZoneAbbreviationOf(key: string, language: DisplayLanguage): string |
 | `timeZoneFieldWord` | file only | function | `src/adapter/screen-renderer/notifications.ts#timeZoneFieldWord` | -- | function timeZoneFieldWord(part: string, language: DisplayLanguage): string |
 | `timeZoneLinesOf` | file only | function | `src/adapter/screen-renderer/notifications.ts#timeZoneLinesOf` | -- | function timeZoneLinesOf(key: string, language: DisplayLanguage): readonly [string, string] |
@@ -2708,6 +2724,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `isRowShown` | file only | function | `src/adapter/screen-renderer/table-window.ts#isRowShown` | -- | function isRowShown(table: VisibilityTable, visibility: TableRowVisibility, key: VisibilityKey): boolean |
 | `isScheduleFilterAppliedIn` | file only | function | `src/adapter/screen-renderer/table-window.ts#isScheduleFilterAppliedIn` | -- | function isScheduleFilterAppliedIn(settings: DocumentSettings, table: VisibilityTable): boolean |
 | `isWorkingFilter` | file only | function | `src/adapter/screen-renderer/table-window.ts#isWorkingFilter` | -- | function isWorkingFilter(filter: ColumnFilter): boolean |
+| `NO_NAME_WORD` | file only | const | `src/adapter/screen-renderer/table-window.ts#NO_NAME_WORD` | -- | const NO_NAME_WORD = displayWords.searchWindow.find((entry) => entry.part === 'noName')?.text |
 | `openFilterIn` | file only | function | `src/adapter/screen-renderer/table-window.ts#openFilterIn` | -- | function openFilterIn(panel: TableWindowSession, shown: WindowSizeMode \| null, table: WindowTable): SearchColumn \| null |
 | `panelWithFilterShut` | file only | function | `src/adapter/screen-renderer/table-window.ts#panelWithFilterShut` | -- | function panelWithFilterShut<P extends TableWindowSession>(panel: P): P |
 | `scheduleFilterBarIn` | file only | function | `src/adapter/screen-renderer/table-window.ts#scheduleFilterBarIn` | -- | function scheduleFilterBarIn( schedule: ScheduleData, settings: DocumentSettings, shown: ReadonlySet<number> \| null, language: DisplayLanguage, ): ScheduleFi... |
@@ -3273,8 +3290,10 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `FileFlowMergeMapping` | file only | type | `src/use-case/advance-screen-session/file-flow-values.ts#FileFlowMergeMapping` | -- | type FileFlowMergeMapping = \| { readonly kind: 'allSame' } \| { readonly kind: 'allDifferent' } \| |
 | `FileFlowOpenChoice` | file only | type | `src/use-case/advance-screen-session/file-flow-values.ts#FileFlowOpenChoice` | -- | type FileFlowOpenChoice = 'replace' \| 'merge' \| 'baseline' |
 | `FileFlowOverLongText` | file only | interface | `src/use-case/advance-screen-session/file-flow-values.ts#FileFlowOverLongText` | -- | interface FileFlowOverLongText |
+| `FileFlowRemovedParentReference` | file only | interface | `src/use-case/advance-screen-session/file-flow-values.ts#FileFlowRemovedParentReference` | -- | interface FileFlowRemovedParentReference |
+| `FileFlowSkippedBaseline` | file only | type | `src/use-case/advance-screen-session/file-flow-values.ts#FileFlowSkippedBaseline` | -- | type FileFlowSkippedBaseline = SkippedBaseline |
 | `FileFlowValues` | file only | interface | `src/use-case/advance-screen-session/file-flow-values.ts#FileFlowValues` | -- | interface FileFlowValues |
-| `FileFlowValuesAxes` | file only | type | `src/use-case/advance-screen-session/file-flow-values.ts#FileFlowValuesAxes` | -- | type FileFlowValuesAxes = Omit<FileFlowValues, 'openedFileName' \| 'droppedTaskNames' \| 'skippedPredecessorLinks' \| 'missingTaskNames' \| 'exceptionDaysWithUnr... |
+| `FileFlowValuesAxes` | file only | type | `src/use-case/advance-screen-session/file-flow-values.ts#FileFlowValuesAxes` | -- | type FileFlowValuesAxes = Omit<FileFlowValues, 'openedFileName' \| 'droppedTaskNames' \| 'skippedPredecessorLinks' \| 'removedParentReferences' \| 'skippedBaseli... |
 | `FileFlowValuesEffect` | file only | type | `src/use-case/advance-screen-session/file-flow-values.ts#FileFlowValuesEffect` | -- | type FileFlowValuesEffect = |
 | `FileFlowValuesEffectName` | file only | type | `src/use-case/advance-screen-session/file-flow-values.ts#FileFlowValuesEffectName` | -- | type FileFlowValuesEffectName = \| 'raiseFlowSurface' \| 'readDocumentFile' \| 'raiseNotification' \| 'writeDocumentFile' \| 'importIncomingDocument' \| 'discardIn... |
 | `FileFlowValuesEvent` | file only | type | `src/use-case/advance-screen-session/file-flow-values.ts#FileFlowValuesEvent` | -- | type FileFlowValuesEvent = \| { readonly type: 'documentOpenAsked'; readonly openRoute: FileFlowValuesEventCarried['openRoute'] } \| { readonly type: 'agentDoc... |
@@ -3668,4 +3687,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1559 name(s) leave through a public entry (1006 of them published by table T-064), 1784 more are exported by a file and not by its entry.
+Totals: 1562 name(s) leave through a public entry (1009 of them published by table T-064), 1800 more are exported by a file and not by its entry.

@@ -62,8 +62,8 @@ export function isDeliveringNoticesIn(session: ScreenSession): boolean {
 
 /** @purity pure */
 export function importReportLinesIn(session: ScreenSession) {
-  const { droppedTaskNames, skippedPredecessorLinks, missingTaskNames, exceptionDaysWithUnreadTimes, reportedCounts } = session.fileFlow
-  return { droppedTaskNames, skippedPredecessorLinks, missingTaskNames, exceptionDaysWithUnreadTimes, reportedCounts }
+  const { droppedTaskNames, skippedPredecessorLinks, removedParentReferences, skippedBaselines, missingTaskNames, exceptionDaysWithUnreadTimes, reportedCounts } = session.fileFlow
+  return { droppedTaskNames, skippedPredecessorLinks, removedParentReferences, skippedBaselines, missingTaskNames, exceptionDaysWithUnreadTimes, reportedCounts }
 }
 
 // Spec: EL-16, EL-19, FR-098

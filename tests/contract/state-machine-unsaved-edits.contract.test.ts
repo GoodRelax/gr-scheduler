@@ -120,17 +120,18 @@ const EVENT_VARIANTS: Readonly<Record<string, readonly Loose[]>> = {
   // Spec: OP-24, OP-4
   limitationsAccepted: [{}],
   baselineQuestionRaised: [{ question: question('QN-22') }],
+  missingReferenceQuestionRaised: [{ question: question('QN-30') }],
   documentOpenFailed: [{}],
   mergeMappingAsked: [{ mergeCandidates: CANDIDATES, unreadColumns: ['Notes'] }],
   brokenSpotsAsked: [{ unreadColumns: ['colour'], leftOutTaskNames: ['Design'], cutTexts: [], leftOutHyperlinkUrls: [] }],
   brokenSpotsAccepted: [{}],
   documentOpenApplied: [
-    { skippedPredecessorLinks: [], droppedTaskNames: [], missingTaskNames: [], reportedCounts: [], openedFileName: 'next.xml', openChoice: 'replace', isHandedDocument: false },
-    { skippedPredecessorLinks: [], droppedTaskNames: ['Task C'], missingTaskNames: [], reportedCounts: [], openedFileName: null, openChoice: 'replace', isHandedDocument: false },
+    { skippedPredecessorLinks: [], removedParentReferences: [], skippedBaselines: [], droppedTaskNames: [], missingTaskNames: [], reportedCounts: [], openedFileName: 'next.xml', openChoice: 'replace', isHandedDocument: false },
+    { skippedPredecessorLinks: [], removedParentReferences: [], skippedBaselines: [], droppedTaskNames: ['Task C'], missingTaskNames: [], reportedCounts: [], openedFileName: null, openChoice: 'replace', isHandedDocument: false },
     // Spec: IMPS-2123
-    { skippedPredecessorLinks: [], droppedTaskNames: [], missingTaskNames: [], reportedCounts: [], openedFileName: null, openChoice: 'replace', isHandedDocument: true },
-    { skippedPredecessorLinks: [], droppedTaskNames: [], missingTaskNames: [], reportedCounts: [], openedFileName: null, openChoice: 'merge', isHandedDocument: true },
-    { skippedPredecessorLinks: [], droppedTaskNames: ['Task C'], missingTaskNames: [], reportedCounts: [], openedFileName: 'next.xml', openChoice: 'baseline', isHandedDocument: false },
+    { skippedPredecessorLinks: [], removedParentReferences: [], skippedBaselines: [], droppedTaskNames: [], missingTaskNames: [], reportedCounts: [], openedFileName: null, openChoice: 'replace', isHandedDocument: true },
+    { skippedPredecessorLinks: [], removedParentReferences: [], skippedBaselines: [], droppedTaskNames: [], missingTaskNames: [], reportedCounts: [], openedFileName: null, openChoice: 'merge', isHandedDocument: true },
+    { skippedPredecessorLinks: [], removedParentReferences: [], skippedBaselines: [], droppedTaskNames: ['Task C'], missingTaskNames: [], reportedCounts: [], openedFileName: 'next.xml', openChoice: 'baseline', isHandedDocument: false },
   ],
   overwriteQuestionRaised: [{ question: question('QN-4') }],
   documentFileSaved: [{ openedFileName: 'saved.xml' }, { openedFileName: null }],

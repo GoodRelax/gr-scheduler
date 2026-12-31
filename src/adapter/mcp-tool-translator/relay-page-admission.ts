@@ -6,6 +6,8 @@
 
 import { relayRefusalResult } from './mcp-tool-translator'
 
+const READ_SCHEMA = 'readSchema'
+
 const KEY_PRESENTED = 'relayKeyPresented'
 // Why: beside its own origin, the public GRS and a file page; the key alone guards a null origin (AG-12 (7)).
 const PUBLIC_PAGE_ORIGIN = 'https://goodrelax.github.io'
@@ -189,7 +191,7 @@ export function requestedVersionReading(held: unknown, requested: unknown): Requ
   const asked = semverNumbersOf(requested)
   if (asked === null) {
     const message = 'readSchema takes requestedGrsJsonVersion as a semver version of three numbers, such as 1.0.0'
-    return { kind: 'refused', result: relayRefusalResult('malformedRequest', message) }
+    return { kind: 'refused', result: relayRefusalResult(READ_SCHEMA, 'malformedRequest', message) }
   }
   const own = semverNumbersOf(held)
   if (own === null) return { kind: 'read', note: null }
@@ -197,13 +199,13 @@ export function requestedVersionReading(held: unknown, requested: unknown): Requ
   const [ownMajor, ownMinor, ownPatch] = own
   if (askedMajor > ownMajor) {
     const message = `GRS JSON ${String(requested)} is newer than every version GRS Relay knows (${String(held)})`
-    return { kind: 'refused', result: relayRefusalResult('grsJsonVersionTooNew', message, { newestKnownGrsJsonVersion: held }) }
+    return { kind: 'refused', result: relayRefusalResult(READ_SCHEMA, 'grsJsonVersionTooNew', message, { newestKnownGrsJsonVersion: held }) }
   }
   if (askedMajor < ownMajor) {
     const oldest = `${ownMajor}.0.0`
     const message = `GRS JSON ${String(requested)} is older than ${oldest}, the oldest version GRS Relay reads`
     const extra = { oldestReadableGrsJsonVersion: oldest, converterUrl: NOT_STORED_RELAY_CONVERTER_ADDRESS['S-638'] }
-    return { kind: 'refused', result: relayRefusalResult('grsJsonVersionTooOld', message, extra) }
+    return { kind: 'refused', result: relayRefusalResult(READ_SCHEMA, 'grsJsonVersionTooOld', message, extra) }
   }
   const isNewer = askedMinor - ownMinor || askedPatch - ownPatch
   return { kind: 'read', note: isNewer > 0 ? newerMinorNote(String(held), String(requested)) : null }

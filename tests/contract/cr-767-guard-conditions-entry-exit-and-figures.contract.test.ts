@@ -639,6 +639,17 @@ const SAMPLES: Readonly<Record<string, Readonly<Record<string, Sample>>>> = {
       event: { type: 'confirmationAnswered', isProceeding: true },
       lands: ['importingDocument'],
     },
+    // Spec: IMPS-2320, QN-30
+    'confirmationAnswered @ importingDocument #1': {
+      region: 'fileFlow',
+      field: 'currentFileOperationState',
+      session: flowWith({
+        ...operation('importingDocument'),
+        currentConfirmationState: { kind: 'questionAsked', question: { ...QN_5, question: 'QN-30', items: [] }, owedAction: null },
+      }),
+      event: { type: 'confirmationAnswered', isProceeding: true },
+      lands: ['importingDocument'],
+    },
     // Spec: OP-24
     'limitationsAccepted @ awaitingImportLimitationsAcceptance #1': {
       region: 'fileFlow',

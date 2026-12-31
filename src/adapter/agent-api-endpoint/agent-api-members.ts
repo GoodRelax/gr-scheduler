@@ -164,8 +164,8 @@ export type ReopenApplied =
       readonly reason: ReopenRefusalReason
       readonly what: string
       readonly refusals?: readonly ReopenFault[]
-      // Spec: OP-4
-      readonly cause?: 'mspdiBaselineChoiceNeeded'
+      // Spec: OP-4, IMPS-2320
+      readonly cause?: 'mspdiBaselineChoiceNeeded' | 'missingReferenceChoiceNeeded'
     }
 
 // Spec: OP-22, FR-023
@@ -179,8 +179,9 @@ export interface ReopenFault {
 export interface ReopenPermission {
   readonly canDiscardUnsavedEdits: boolean
   readonly expectedStamp: DocumentStamp | null
-  // Why: null is the argument left out, which OP-4 tells apart from false (BGQA137 Q8 b).
+  // Why: null is the argument left out, which OP-4 and IMPS-2320 tell apart from false (BGQA137 Q8 b, BGQA143 Q8).
   readonly appliesMspdiBaseline: boolean | null
+  readonly removesMissingReferences: boolean | null
 }
 
 // <generated -- do not edit by hand>
@@ -219,7 +220,7 @@ export interface Refusal {
   readonly newestKnownGrsJsonVersion?: string
   readonly oldestReadableGrsJsonVersion?: string
   readonly missingTaskUids?: readonly number[]
-  readonly cause?: 'openInProgress' | 'documentInvalid' | 'canceledByUser' | 'mspdiBaselineChoiceNeeded'
+  readonly cause?: 'openInProgress' | 'documentInvalid' | 'canceledByUser' | 'mspdiBaselineChoiceNeeded' | 'missingReferenceChoiceNeeded'
   readonly jsonPointer?: string
   readonly min?: number
   readonly max?: number
@@ -588,7 +589,7 @@ export interface AgentApi {
   /** @purity non-pure */
   requestOpenFile(): ImportOutcome
   /** @purity non-pure */
-  reopenFile(canDiscardUnsavedEdits: boolean, expectedStamp: DocumentStamp, appliesMspdiBaseline: boolean): Promise<ReopenOutcome>
+  reopenFile(canDiscardUnsavedEdits: boolean, expectedStamp: DocumentStamp, appliesMspdiBaseline: boolean, removesMissingReferences: boolean): Promise<ReopenOutcome>
   /** @purity non-pure */
   applyFixProposals(expectedStamp: DocumentStamp, fixProposalKeys: readonly string[]): WriteOutcome
 
@@ -956,13 +957,11 @@ const REOPEN_BROKE_MESSAGE = 'GRS did not reopen the file: the reopen broke part
 
 // Why: canDiscardUnsavedEdits is a boolean or left out, and true needs the stamp of the refusal the person was asked about (OP-22).
 /** @purity pure */
-function malformedReopenWhat(canDiscardUnsavedEdits: unknown, expectedStamp: unknown, appliesMspdiBaseline: unknown): string | null {
-  if (canDiscardUnsavedEdits !== undefined && canDiscardUnsavedEdits !== null && typeof canDiscardUnsavedEdits !== 'boolean') {
-    return 'reopenFile takes canDiscardUnsavedEdits as true or false'
+function malformedReopenWhat(expectedStamp: unknown, choices: Readonly<Record<string, unknown>>): string | null {
+  for (const [name, value] of Object.entries(choices)) {
+    if (value !== undefined && value !== null && typeof value !== 'boolean') return `reopenFile takes ${name} as true or false`
   }
-  if (appliesMspdiBaseline !== undefined && appliesMspdiBaseline !== null && typeof appliesMspdiBaseline !== 'boolean') {
-    return 'reopenFile takes appliesMspdiBaseline as true or false'
-  }
+  const canDiscardUnsavedEdits = choices['canDiscardUnsavedEdits']
   if (canDiscardUnsavedEdits !== true) return null
   return typeof expectedStamp === 'object' && expectedStamp !== null && !Array.isArray(expectedStamp)
     ? null
@@ -986,11 +985,12 @@ async function reopenFileThrough(
   canDiscardUnsavedEdits: unknown,
   expectedStamp: unknown,
   appliesMspdiBaseline: unknown,
+  removesMissingReferences: unknown,
 ): Promise<ReopenOutcome> {
   const snapshot = wiring.source.readSnapshot()
   const road = wiring.reopenOpenedFile
   if (road === undefined) return { isAccepted: false, refusal: notImplemented('reopenFile', snapshot, 'the wiring carries no reopen road') }
-  const malformed = malformedReopenWhat(canDiscardUnsavedEdits, expectedStamp, appliesMspdiBaseline)
+  const malformed = malformedReopenWhat(expectedStamp, { canDiscardUnsavedEdits, appliesMspdiBaseline, removesMissingReferences })
   if (malformed !== null) return { isAccepted: false, refusal: agentRefusal('reopenFile', 'malformedRequest', snapshot, malformed, []) }
   const busy = busyRefusalOf('reopenFile', snapshot)
   if (busy !== null) return { isAccepted: false, refusal: busy }
@@ -1001,6 +1001,7 @@ async function reopenFileThrough(
       canDiscardUnsavedEdits: isDiscardAgreed,
       expectedStamp: isDiscardAgreed ? (expectedStamp as DocumentStamp) : null,
       appliesMspdiBaseline: typeof appliesMspdiBaseline === 'boolean' ? appliesMspdiBaseline : null,
+      removesMissingReferences: typeof removesMissingReferences === 'boolean' ? removesMissingReferences : null,
     })
   } catch {
     applied = { isReplaced: false, reason: 'importNotApplied', what: REOPEN_BROKE_MESSAGE }
@@ -1042,6 +1043,18 @@ function closePropertiesPanelThrough(wiring: AgentApiWiring): WriteOutcome {
   return screenActionThrough(wiring, 'closePropertiesPanel', wiring.closePropertiesPanel, 'the wiring carries no Properties Panel')
 }
 
+/** @purity pure */
+function changeNothing(): void {}
+
+// Spec: AG-2
+// Why: a write of no command that lands nowhere asks WS-1 alone, so the rule of a stale stamp stands in one place.
+/** @purity semi-pure-mutable */
+function isStampStale(wiring: AgentApiWiring, snapshot: AgentSnapshot, expectedStamp: DocumentStamp): boolean {
+  const holder = { read: () => wiring.holder.read(), replace: changeNothing }
+  const outcome = planAndApply({ ...wiring, holder, audience: { deliver: changeNothing } }, snapshot, expectedStamp, [])
+  return !outcome.ok && outcome.refusal.reason === 'staleStamp'
+}
+
 // Spec: AM-32, FR-155, UN-21, AG-10, IMPS-651, IMPS-659, IMPS-660, FM-10
 // Why: no save first, unlike the screen's Fix (CR-803): the step is the caller's, so the caller can undo it.
 /** @purity non-pure */
@@ -1049,6 +1062,9 @@ function applyFixProposalsThrough(wiring: AgentApiWiring, expectedStamp: Documen
   const snapshot = wiring.source.readSnapshot()
   if (!Array.isArray(fixProposalKeys) || fixProposalKeys.some((key) => typeof key !== 'string')) {
     return { isAccepted: false, refusal: agentRefusal('applyFixProposals', 'malformedRequest', snapshot, 'fixProposalKeys is not a list of strings', []) }
+  }
+  if (isStampStale(wiring, snapshot, expectedStamp)) {
+    return { isAccepted: false, refusal: agentRefusal('applyFixProposals', 'staleStamp', snapshot, changeRefusalMessage({ step: 'WS-1', reason: 'staleStamp' }), []) }
   }
   const { rows, unknown } = issuedFixRowsOf(snapshot.document, fixProposalKeys as readonly string[])
   if (unknown.length > 0) {
@@ -1235,8 +1251,24 @@ function readingMembersOf(wiring: AgentApiWiring, source: SnapshotSource): Pick<
   }
 }
 
+// Spec: T-107, AM-38
+/** @purity pure */
+function openingMembersOf(wiring: AgentApiWiring): Pick<AgentApi, 'importDocument' | 'requestOpenFile' | 'reopenFile'> {
+  return {
+    /** @purity non-pure */
+    importDocument: (handedSource: ImportSource): Promise<ImportOutcome> => importHandedDocument(wiring, handedSource),
+
+    /** @purity non-pure */
+    requestOpenFile: (): ImportOutcome => askToOpenFileThrough(wiring),
+
+    /** @purity non-pure */
+    reopenFile: (canDiscardUnsavedEdits, expectedStamp, appliesMspdiBaseline, removesMissingReferences) =>
+      reopenFileThrough(wiring, canDiscardUnsavedEdits, expectedStamp, appliesMspdiBaseline, removesMissingReferences),
+  }
+}
+
 // Spec: T-107, IMPS-1057, IMPS-1059, IMPS-989
-/** @purity non-pure */
+/** @purity pure */
 export function agentApiMembers(wiring: AgentApiWiring): AgentApi {
   const { source } = wiring
   return {
@@ -1247,14 +1279,7 @@ export function agentApiMembers(wiring: AgentApiWiring): AgentApi {
     /** @purity non-pure */
     applyCommands: (request: WriteRequest): WriteOutcome => applyCommandsThrough(wiring, request),
 
-    /** @purity non-pure */
-    importDocument: (handedSource: ImportSource): Promise<ImportOutcome> => importHandedDocument(wiring, handedSource),
-
-    /** @purity non-pure */
-    requestOpenFile: (): ImportOutcome => askToOpenFileThrough(wiring),
-
-    /** @purity non-pure */
-    reopenFile: (canDiscardUnsavedEdits, expectedStamp, appliesMspdiBaseline) => reopenFileThrough(wiring, canDiscardUnsavedEdits, expectedStamp, appliesMspdiBaseline),
+    ...openingMembersOf(wiring),
 
     /** @purity non-pure */
     applyFixProposals: (expectedStamp: DocumentStamp, fixProposalKeys: readonly string[]): WriteOutcome =>

@@ -1,8 +1,9 @@
 // File: cr-949-limitations-and-the-baseline-choice.test: the answer to U-72 / U-73 (OP-24) and the MSPDI Baseline question of an open (OP-4, QN-22, QN-23, RS-122).
 
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { answerLimitations, incomingWithBaselineChoice } from '../../src/framework/single-html-shell/document-file-flow'
+import { areReferencesRemoved } from '../../src/framework/single-html-shell/outcome-notifications-and-questions'
 
 type Sent = { readonly type: string; readonly [key: string]: unknown }
 type Document = Parameters<typeof incomingWithBaselineChoice>[2]['incoming']
@@ -46,6 +47,71 @@ async function chosen(
   const result = await incomingWithBaselineChoice(hands as never, flow as never, applying as never)
   return { result, asked, raised }
 }
+
+// Spec: IMPS-2320, QN-30
+/** @purity non-pure */
+describe('areReferencesRemoved', () => {
+  type Ask = Parameters<typeof areReferencesRemoved>[0]['askWhetherToRemoveMissingReferences']
+  const predecessorUid = 99
+  const parentUid = 7
+
+  /** @purity non-pure */
+  it('continues without asking when neither list has a reference', async () => {
+    const askWhetherToRemoveMissingReferences = vi.fn<Ask>().mockResolvedValue(false)
+    const flow = { askWhetherToRemoveMissingReferences }
+    expect(await areReferencesRemoved(flow, {})).toBe(true)
+    expect(await areReferencesRemoved(flow, {
+      skippedPredecessorLinks: [],
+      removedParentReferences: [],
+    })).toBe(true)
+    expect(askWhetherToRemoveMissingReferences).not.toHaveBeenCalled()
+  })
+
+  /** @purity non-pure */
+  it.each([true, false])('asks once for all references and returns the answer %s', async (isProceeding) => {
+    const askWhetherToRemoveMissingReferences = vi.fn<Ask>().mockResolvedValue(isProceeding)
+    const reading = {
+      skippedPredecessorLinks: [{ successorName: 'Inspection', predecessorUid }],
+      removedParentReferences: [
+        { childName: 'Design', parentUid },
+        { childName: null, parentUid: null },
+      ],
+    }
+    const result = await areReferencesRemoved({ askWhetherToRemoveMissingReferences }, reading)
+    expect(result).toBe(isProceeding)
+    expect(askWhetherToRemoveMissingReferences.mock.calls).toEqual([[
+      [
+        { name: 'Inspection', isShownOnAnotherTaskGroup: false, reference: { kind: 'predecessor', uid: predecessorUid } },
+        { name: 'Design', isShownOnAnotherTaskGroup: false, reference: { kind: 'parent', uid: parentUid } },
+        { name: null, isShownOnAnotherTaskGroup: false, reference: { kind: 'parent', uid: null } },
+      ],
+    ]])
+  })
+
+  /** @purity non-pure */
+  it('asks about a predecessor even when the parent list is absent', async () => {
+    const askWhetherToRemoveMissingReferences = vi.fn<Ask>().mockResolvedValue(false)
+    const result = await areReferencesRemoved({ askWhetherToRemoveMissingReferences }, {
+      skippedPredecessorLinks: [{ successorName: null, predecessorUid }],
+    })
+    expect(result).toBe(false)
+    expect(askWhetherToRemoveMissingReferences.mock.calls).toEqual([[
+      [{ name: null, isShownOnAnotherTaskGroup: false, reference: { kind: 'predecessor', uid: predecessorUid } }],
+    ]])
+  })
+
+  /** @purity non-pure */
+  it('asks about a parent even when the predecessor list is absent', async () => {
+    const askWhetherToRemoveMissingReferences = vi.fn<Ask>().mockResolvedValue(true)
+    const result = await areReferencesRemoved({ askWhetherToRemoveMissingReferences }, {
+      removedParentReferences: [{ childName: 'Design', parentUid }],
+    })
+    expect(result).toBe(true)
+    expect(askWhetherToRemoveMissingReferences.mock.calls).toEqual([[
+      [{ name: 'Design', isShownOnAnotherTaskGroup: false, reference: { kind: 'parent', uid: parentUid } }],
+    ]])
+  })
+})
 
 // Spec: OP-24, IMPS-1033, T-290
 describe('answerLimitations -- OK goes on and Cancel closes U-72 / U-73', () => {

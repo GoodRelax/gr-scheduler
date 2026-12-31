@@ -216,6 +216,7 @@ describe('RS-122 / QN-23 -- an overlay of an MSPDI takes only its Baseline 0', (
 })
 
 // Spec: MR-15, MR-18, RS-121, U-62
+// Why: the line takes the form of the RS-121 line of the dictionary (BGQA143 Q1).
 describe('RS-121 -- a predecessor link to a Task the file does not hold is skipped and listed on U-62', () => {
   it('the replace lands with the Task, and U-62 lists the link by the successor name and the predecessor UID', async () => {
     const built = await shellStage({ document: here() })
@@ -223,22 +224,27 @@ describe('RS-121 -- a predecessor link to a Task the file does not hold is skipp
     await built.open(built.file('theirs.xml', UTF8.encode(mspdiText({ tasks: mspdiTask(7, PLANNED_START, PLANNED_FINISH, link) }))))
     await built.press(OPEN_CHOOSER(), 'IC-71')
     if (built.last().confirmation?.question === 'QN-5') await built.answer('proceed')
+    expect(built.last().confirmation?.question, 'IMPS-2320: QN-30 asks before the link is left out').toBe('QN-30')
+    await built.answer('proceed')
     const modal = built.last().openModal as { readonly reportLines?: readonly { readonly reason: string; readonly names: readonly (string | null)[] }[] } | null
-    expect(modal?.reportLines?.find((line) => line.reason === 'RS-121')?.names).toEqual(['M7 -> UID 99'])
+    expect(modal?.reportLines?.find((line) => line.reason === 'RS-121')?.names).toEqual(['M7（先行の UID 99）'])
     expect(built.loop.document().scheduleData.tasks?.map((task) => task.uid)).toEqual([7])
     expect(built.loop.document().scheduleData.tasks?.[0]?.predecessorLinks ?? []).toEqual([])
   })
 
-  // Spec: MR-18, OP-9
-  it('an overlay that lands lists the skipped link on U-62 as well', async () => {
+  // Spec: MR-18, OP-9, IMPS-2320, RS-121
+  // Why: an overlay reads no predecessor and asks no QN-30, so RS-121 and RS-142 list nothing for it.
+  it('an overlay that lands asks no QN-30 and lists no skipped link on U-62', async () => {
     const built = await shellStage({ document: here() })
     const link = '<PredecessorLink><PredecessorUID>99</PredecessorUID><Type>1</Type></PredecessorLink>'
     const tasks = mspdiTask(CURRENT_TASK_UID, PLANNED_START, PLANNED_FINISH, BASELINE_ZERO + link)
     await built.open(built.file('theirs.xml', UTF8.encode(mspdiText({ tasks }))))
     await built.press(OPEN_CHOOSER(), 'IC-73')
+    expect(built.last().confirmation?.question).not.toBe('QN-30')
     if (built.last().confirmation !== null) await built.answer('proceed')
     const modal = built.last().openModal as { readonly reportLines?: readonly { readonly reason: string; readonly names: readonly (string | null)[] }[] } | null
     expect(built.loop.document().scheduleData.baselineTasks?.length, 'premise: the overlay landed').toBe(1)
-    expect(modal?.reportLines?.find((line) => line.reason === 'RS-121')?.names).toEqual([`M${String(CURRENT_TASK_UID)} -> UID 99`])
+    expect(modal?.reportLines?.find((line) => line.reason === 'RS-121')).toBeUndefined()
+    expect(modal?.reportLines?.find((line) => line.reason === 'RS-142')).toBeUndefined()
   })
 })

@@ -116,6 +116,7 @@ import {
   windowTitleEntriesOf,
   windowWithColumnWidth,
   isWorkingFilter,
+  NO_NAME_WORD,
   wordOf,
   scheduleFilterReadinessOf,
   type ScheduleFilterReadiness,
@@ -151,7 +152,6 @@ const WALL_WORDS: ReadonlyMap<string, LanguageWord> = new Map(displayWords.delay
 export const BLANK_WORD = displayWords.searchWindow.find((entry) => entry.part === 'blank')?.text
 const TASK_WITH_UID_WORD = displayWords.propertyField.find((entry) => entry.part === 'dependencyEnd')?.text
 const LAG_DAYS_WORD = displayWords.propertyField.find((entry) => entry.part === 'lagDays')?.text
-const NO_NAME_WORD = displayWords.searchWindow.find((entry) => entry.part === 'noName')?.text
 
 export const LINK_TYPE_ABBREVIATIONS: ReadonlyMap<number, string> = new Map(
   dependencyKinds.dependencyKinds.map((kind) => [kind.linkType, kind.abbreviation]),

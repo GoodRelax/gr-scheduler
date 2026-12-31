@@ -1,13 +1,11 @@
 // File: file-publication: Publishes staged files and tracks backup recovery.
 
-import { lstatSync, renameSync, rmSync } from 'node:fs'
+import { renameSync } from 'node:fs'
 import { isAbsolute, parse, relative } from 'node:path'
 
-import type { PublishedFileOutcome } from './cli-io'
-import { fileErrorMessageOf } from './file-messages'
-
-export const BACKUP_SUFFIX = '.bak'
-export const VERSION_ONE_BACKUP_SUFFIX = `${BACKUP_SUFFIX}.v1`
+import { backupPathOf, type FileIdentity, type PublishedFileOutcome } from './cli-io'
+import { checkFileOwned, placeWithoutReplacing, removeFile, removeOwnedFile } from './file-entries'
+import { fileErrorMessageOf, hasErrorCode } from './file-messages'
 
 export interface PublicationFiles {
   readonly path: string
@@ -17,14 +15,16 @@ export interface PublicationFiles {
 }
 
 interface PublicationActions {
-  backUpDestination(backupPath: string): void
-  publishDestination(): void
-  restoreDestination(backupPath: string): void
+  readonly backupSourcePath: string
+  // Why: the caller runs the check of the new backup last, so the rename follows the check at once.
+  publishDestination(checkNewBackup: () => void): void
 }
 
-interface VersionedBackupActions {
-  publishBackup(): void
-  removeBackup(): void
+export class BackupConflictError extends Error {
+  /** @purity pure */
+  constructor(givenName: string, options?: ErrorOptions) {
+    super(`another program changed ${backupPathOf(givenName)}`, options)
+  }
 }
 
 const exportPublicationStateMachine = {
@@ -41,84 +41,37 @@ const exportPublicationStateMachine = {
   backingUp: {
     effect: 'backUpDestination',
     success: ['DestinationBackedUp', 'backedUp'],
-    versionedSuccess: ['DestinationBackedUpForUpgrade', 'publishingVersionedBackup'],
     failure: ['DestinationBackupFailed', 'failed'],
   },
   backingUpWithPreviousBackup: {
     effect: 'backUpDestination',
     success: ['DestinationBackedUp', 'backedUpWithPreviousBackup'],
-    versionedSuccess: ['DestinationBackedUpForUpgrade', 'publishingVersionedBackupWithPreviousBackup'],
     failure: ['DestinationBackupFailed', 'restoringPreviousBackup'],
   },
   backedUp: {
     effect: 'publishDestination',
     success: ['Published', 'published'],
-    failure: ['PublishFailed', 'restoringDestination'],
+    failure: ['PublishFailed', 'removingNewBackup'],
   },
   backedUpWithPreviousBackup: {
     effect: 'publishDestination',
     success: ['Published', 'discardingPreviousBackup'],
-    failure: ['PublishFailed', 'restoringDestinationWithPreviousBackup'],
+    failure: ['PublishFailed', 'removingNewBackupWithPreviousBackup'],
   },
-  publishingVersionedBackup: {
-    effect: 'publishVersionedBackup',
-    success: ['VersionedBackupPublished', 'backedUpWithVersionedBackup'],
-    failure: ['VersionedBackupPublishFailed', 'restoringDestination'],
+  removingNewBackup: {
+    effect: 'removeNewBackup',
+    success: ['NewBackupRemoved', 'failed'],
+    failure: ['NewBackupRemoveFailed', 'recoveryFailed', ['ordinary']],
   },
-  publishingVersionedBackupWithPreviousBackup: {
-    effect: 'publishVersionedBackup',
-    success: ['VersionedBackupPublished', 'backedUpWithPreviousAndVersionedBackups'],
-    failure: ['VersionedBackupPublishFailed', 'restoringDestinationWithPreviousBackup'],
-  },
-  backedUpWithVersionedBackup: {
-    effect: 'publishDestination',
-    success: ['Published', 'published'],
-    failure: ['PublishFailed', 'removingVersionedBackup'],
-  },
-  backedUpWithPreviousAndVersionedBackups: {
-    effect: 'publishDestination',
-    success: ['Published', 'discardingPreviousBackup'],
-    failure: ['PublishFailed', 'removingVersionedBackupWithPreviousBackup'],
-  },
-  removingVersionedBackup: {
-    effect: 'removeVersionedBackup',
-    success: ['VersionedBackupRemoved', 'restoringDestination'],
-    failure: ['VersionedBackupRemovalFailed', 'restoringDestinationWithRetainedVersionedBackup'],
-  },
-  removingVersionedBackupWithPreviousBackup: {
-    effect: 'removeVersionedBackup',
-    success: ['VersionedBackupRemoved', 'restoringDestinationWithPreviousBackup'],
-    failure: ['VersionedBackupRemovalFailed', 'restoringDestinationWithPreviousAndRetainedVersionedBackups'],
-  },
-  restoringDestination: {
-    effect: 'restoreDestination',
-    success: ['DestinationRestored', 'failed'],
-    failure: ['DestinationRestoreFailed', 'recoveryFailed', ['ordinary']],
-  },
-  restoringDestinationWithPreviousBackup: {
-    effect: 'restoreDestination',
-    success: ['DestinationRestored', 'restoringPreviousBackup'],
-    failure: ['DestinationRestoreFailed', 'recoveryFailed', ['ordinary', 'previous']],
-  },
-  restoringDestinationWithRetainedVersionedBackup: {
-    effect: 'restoreDestination',
-    success: ['DestinationRestored', 'recoveryFailed', ['versioned']],
-    failure: ['DestinationRestoreFailed', 'recoveryFailed', ['ordinary', 'versioned']],
-  },
-  restoringDestinationWithPreviousAndRetainedVersionedBackups: {
-    effect: 'restoreDestination',
-    success: ['DestinationRestored', 'restoringPreviousBackupWithRetainedVersionedBackup'],
-    failure: ['DestinationRestoreFailed', 'recoveryFailed', ['ordinary', 'previous', 'versioned']],
+  removingNewBackupWithPreviousBackup: {
+    effect: 'removeNewBackup',
+    success: ['NewBackupRemoved', 'restoringPreviousBackup'],
+    failure: ['NewBackupRemoveFailed', 'recoveryFailed', ['ordinary', 'previous']],
   },
   restoringPreviousBackup: {
     effect: 'restorePreviousBackup',
     success: ['PreviousBackupRestored', 'failed'],
     failure: ['PreviousBackupRestoreFailed', 'recoveryFailed', ['previous']],
-  },
-  restoringPreviousBackupWithRetainedVersionedBackup: {
-    effect: 'restorePreviousBackup',
-    success: ['PreviousBackupRestored', 'recoveryFailed', ['versioned']],
-    failure: ['PreviousBackupRestoreFailed', 'recoveryFailed', ['previous', 'versioned']],
   },
   discardingPreviousBackup: {
     effect: 'discardPreviousBackup',
@@ -130,11 +83,10 @@ const exportPublicationStateMachine = {
 export type ExportPublicationSourceState = keyof typeof exportPublicationStateMachine
 type PublicationStep = (typeof exportPublicationStateMachine)[ExportPublicationSourceState]
 type PublicationTransition = PublicationStep['success' | 'failure']
-  | Extract<PublicationStep, { readonly versionedSuccess: unknown }>['versionedSuccess']
 type ExportPublicationState = ExportPublicationSourceState | PublicationTransition[1]
 export type ExportPublicationEvent = PublicationTransition[0]
 type InitialPublicationState = 'unbacked' | 'backingUp' | 'keepingPreviousBackup'
-type RetainedBackupKind = 'ordinary' | 'previous' | 'versioned'
+type RetainedBackupKind = 'ordinary' | 'previous'
 
 /** @purity pure */
 function publicationTransitionOf(
@@ -144,7 +96,6 @@ function publicationTransitionOf(
   const step = exportPublicationStateMachine[source]
   if (trigger === step.success[0]) return step.success
   if (trigger === step.failure[0]) return step.failure
-  if ('versionedSuccess' in step && trigger === step.versionedSuccess[0]) return step.versionedSuccess
   return undefined
 }
 
@@ -187,9 +138,8 @@ function incompletePublicationErrorOf(
   lastError: unknown,
 ): Error {
   const backupPaths = {
-    ordinary: `${files.path}${BACKUP_SUFFIX}`,
-    previous: `${files.stagedPath}${BACKUP_SUFFIX}`,
-    versioned: `${files.path}${VERSION_ONE_BACKUP_SUFFIX}`,
+    ordinary: backupPathOf(files.path),
+    previous: backupPathOf(files.stagedPath),
   }
   const primaryMessage = fileErrorMessageOf(firstError, files.givenName, [files.path, files.stagedPath, ...Object.values(backupPaths)])
   const retainedBackupNames = retainedBackups.map(
@@ -200,41 +150,47 @@ function incompletePublicationErrorOf(
   return new PublicationRecoveryError(primaryMessage, firstError, recoveryMessage, lastError)
 }
 
+// Why: a backup name that another program takes or empties shows a second writer, and a backup of that writer stays.
+/** @purity non-pure */
+function runBackupStep<T>(givenName: string, conflictCode: 'EEXIST' | 'ENOENT', step: () => T): T {
+  try {
+    return step()
+  } catch (error) {
+    throw hasErrorCode(error, conflictCode) ? new BackupConflictError(givenName, { cause: error }) : error
+  }
+}
+
 /** @purity pure */
 function publicationEffectsOf(
+  givenName: string,
   backupPath: string,
   keptPath: string,
   actions: PublicationActions,
-  versionedBackup?: VersionedBackupActions,
 ) {
+  let newBackupIdentity: FileIdentity | undefined
   return {
     /** @purity non-pure */
-    backUpDestination: () => actions.backUpDestination(backupPath),
+    backUpDestination() {
+      newBackupIdentity = runBackupStep(givenName, 'EEXIST', () => placeWithoutReplacing(actions.backupSourcePath, backupPath))
+    },
+    // Spec: IMPS-2243, IMPS-2257
     /** @purity non-pure */
-    publishDestination: () => actions.publishDestination(),
+    publishDestination: () => actions.publishDestination(/** @purity semi-pure-mutable */ () => {
+      if (newBackupIdentity !== undefined && !checkFileOwned(backupPath, newBackupIdentity)) throw new BackupConflictError(givenName)
+    }),
     /** @purity non-pure */
-    publishVersionedBackup() {
-      if (versionedBackup === undefined) throw new Error('missing versioned backup actions')
-      versionedBackup.publishBackup()
+    removeNewBackup() {
+      if (newBackupIdentity !== undefined) removeOwnedFile(backupPath, newBackupIdentity)
     },
     /** @purity non-pure */
-    removeVersionedBackup() {
-      if (versionedBackup === undefined) throw new Error('missing versioned backup actions')
-      versionedBackup.removeBackup()
-    },
-    /** @purity non-pure */
-    restoreDestination: () => actions.restoreDestination(backupPath),
-    /** @purity non-pure */
-    keepPreviousBackup: () => renameSync(backupPath, keptPath),
+    keepPreviousBackup: () => runBackupStep(givenName, 'ENOENT', () => renameSync(backupPath, keptPath)),
     /** @purity non-pure */
     restorePreviousBackup() {
-      if (lstatSync(backupPath, { throwIfNoEntry: false }) !== undefined) {
-        throw new Error('backup name is occupied during recovery')
-      }
-      renameSync(keptPath, backupPath)
+      placeWithoutReplacing(keptPath, backupPath)
+      removeFile(keptPath)
     },
     /** @purity non-pure */
-    discardPreviousBackup: () => rmSync(keptPath, { force: true }),
+    discardPreviousBackup: () => removeFile(keptPath),
   }
 }
 
@@ -243,19 +199,16 @@ export function publishStagedFile(
   files: PublicationFiles,
   initialState: InitialPublicationState,
   actions: PublicationActions,
-  versionedBackup?: VersionedBackupActions,
 ): PublishedFileOutcome {
-  const backupPath = `${files.path}${BACKUP_SUFFIX}`
-  const keptPath = `${files.stagedPath}${BACKUP_SUFFIX}`
-  const effects = publicationEffectsOf(backupPath, keptPath, actions, versionedBackup)
+  const backupPath = backupPathOf(files.path)
+  const keptPath = backupPathOf(files.stagedPath)
+  const effects = publicationEffectsOf(files.givenName, backupPath, keptPath, actions)
   let currentExportPublicationState: ExportPublicationState = initialState
   let firstFailure: { readonly error: unknown } | undefined
   let lastError: unknown
   while (isPublicationSourceState(currentExportPublicationState)) {
     const step = exportPublicationStateMachine[currentExportPublicationState]
-    const successfulTransition = versionedBackup !== undefined && 'versionedSuccess' in step
-      ? step.versionedSuccess : step.success
-    let trigger: ExportPublicationEvent = successfulTransition[0]
+    let trigger: ExportPublicationEvent = step.success[0]
     try {
       effects[step.effect]()
     } catch (error) {

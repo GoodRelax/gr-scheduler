@@ -160,7 +160,7 @@ function manifestOf() {
       confirmsBeforeOverwrite: {
         type: 'boolean',
         title: 'Confirm before overwrite',
-        description: 'Refuse to replace an existing file until the AI has asked you. The old file is kept as .bak either way.',
+        description: 'Refuse to replace an existing file until the AI has asked you. The old file is kept in the same folder with -auto-bak added to the name (for example plan-auto-bak.json) either way.',
         default: true,
         required: false,
       },

@@ -165,6 +165,14 @@ describe('DocumentStamp (PI-3)', () => {
     }
   })
 
+  // Spec: IMPS-1067, AG-2
+  it.each([
+    { sent: 'an empty stamp', read: {} },
+    { sent: 'a stamp without lastEditedBy', read: { scheduleDataUpdatedAt: stamp.scheduleDataUpdatedAt, documentUpdatedAt: stamp.documentUpdatedAt } },
+  ])('IMPS-1067 $sent matches no document and throws nothing', ({ read }) => {
+    expect(isStampMatched(read as unknown as DocumentStamp, stamp)).toBe(false)
+  })
+
   it('PI-3 publishes no member that answers which of two stamps is newer', () => {
     // Why: FR-063 forbids reading stamps as an order, and a caller cannot reach for a member that is not published.
     expect(Object.keys(documentStampModule).sort()).toEqual(['advancedStamp', 'isStampMatched'])

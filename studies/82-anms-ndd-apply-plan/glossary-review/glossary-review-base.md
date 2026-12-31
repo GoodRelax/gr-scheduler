@@ -10,10 +10,10 @@
 | --- | ---: |
 | 画面に出る語 | 3 |
 | MCP の説明だけに出る語 | 0 |
-| 外との約束の群にあり、凍結した契約で突き合わなかった語 | 9 |
+| 外との約束の群にあり、凍結した契約で突き合わなかった語 | 11 |
 | 仕様とコードの中だけの語 | 457 |
 | 確かめ済み（拠り所あり） | 1322 |
-| 計 | 1791 |
+| 計 | 1793 |
 
 ## 画面に出る語（3 語）
 
@@ -28,7 +28,7 @@
 | # | キー | 英語の名 | 日本語の名 | 持ち主 | 群 | 意味（英語） |
 | ---: | --- | --- | --- | --- | --- | --- |
 
-## 外との約束の群にあり、凍結した契約で突き合わなかった語（9 語）
+## 外との約束の群にあり、凍結した契約で突き合わなかった語（11 語）
 
 | # | キー | 英語の名 | 日本語の名 | 持ち主 | 群 | 意味（英語） |
 | ---: | --- | --- | --- | --- | --- | --- |
@@ -40,7 +40,9 @@
 | 6 | `reasonSaveFolderNotAllowed` | saveFolderNotAllowed | saveFolderNotAllowed | reason | 断りと理由 | The person did not allow GRS Relay to save files in the folder of the full path, or the AI app cannot ask the person. |
 | 7 | `canDiscardUnsavedEdits` | canDiscardUnsavedEdits | canDiscardUnsavedEdits |  | 断りと理由 | Whether reopenFile may discard the unsaved edits on the GRS page; ask the person first. |
 | 8 | `appliesMspdiBaseline` | appliesMspdiBaseline | appliesMspdiBaseline |  | 断りと理由 | Whether reopenFile also applies the Baseline from the MSPDI file; ask the person first. |
-| 9 | `causeMspdiBaselineChoiceNeeded` | mspdiBaselineChoiceNeeded | mspdiBaselineChoiceNeeded | cause | 断りと理由 | The MSPDI file has a Baseline, so GRS needs the answer whether GRS also applies the Baseline from the MSPDI file. |
+| 9 | `removesMissingReferences` | removesMissingReferences | removesMissingReferences |  | 断りと理由 | Whether reopenFile removes references to tasks that are missing from the file or that GRS cannot import; ask the person first. |
+| 10 | `causeMspdiBaselineChoiceNeeded` | mspdiBaselineChoiceNeeded | mspdiBaselineChoiceNeeded | cause | 断りと理由 | The MSPDI file has a Baseline, so GRS needs the answer whether GRS also applies the Baseline from the MSPDI file. |
+| 11 | `causeMissingReferenceChoiceNeeded` | missingReferenceChoiceNeeded | missingReferenceChoiceNeeded | cause | 断りと理由 | Tasks in the file refer to tasks that are missing from the file or that GRS cannot import, so GRS needs the answer whether GRS removes the references. |
 
 ## 仕様とコードの中だけの語（457 語）
 

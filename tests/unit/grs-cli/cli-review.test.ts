@@ -46,7 +46,7 @@ it('previews UTF-8 stdin notes and writes the same notes using the returned stam
     expect(await main([...args, '--writerName', 'Planner'], io)).toBe(0)
     const saved = JSON.parse(readFileSync(path, 'utf8')) as typeof sampleSchedule
     expect(saved.scheduleData.tasks.find((task) => task.uid === taskUid)).toMatchObject({ notes })
-    expect(readFileSync(`${path}.bak`, 'utf8')).toBe(original)
+    expect(readFileSync(join(directory, 'Plan-auto-bak.json'), 'utf8')).toBe(original)
   } finally {
     rmSync(directory, { force: true, recursive: true })
   }
@@ -95,9 +95,8 @@ it('executes file publication once and publishes the staged bytes', () => {
     const stagedPath = join(directory, 'staged')
     writeFileSync(stagedPath, 'scheduled work', 'utf8')
     const publish = vi.fn(() => publishStagedFile({ directory, givenName, path, stagedPath }, 'unbacked', {
-      backUpDestination: vi.fn(),
+      backupSourcePath: path,
       publishDestination: () => renameSync(stagedPath, path),
-      restoreDestination: vi.fn(),
     }))
     expect(runNamedFileOperation(givenName, [path, stagedPath], publish)).toEqual({ kind: 'published' })
     expect(publish).toHaveBeenCalledTimes(1)
@@ -118,9 +117,8 @@ it('leaves the destination untouched when backing up fails', () => {
     writeFileSync(stagedPath, 'replacement schedule', 'utf8')
     const publishDestination = vi.fn()
     expect(() => publishStagedFile({ directory, givenName, path, stagedPath }, 'backingUp', {
-      backUpDestination: () => renameSync(join(directory, 'missing'), `${path}.bak`),
+      backupSourcePath: join(directory, 'missing'),
       publishDestination,
-      restoreDestination: vi.fn(),
     })).toThrow()
     expect(publishDestination).not.toHaveBeenCalled()
     expect(readFileSync(path, 'utf8')).toBe('original schedule')

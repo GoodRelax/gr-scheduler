@@ -191,19 +191,19 @@ describe('CR-799 refusal texts say what the person does and cite no table', () =
   const ADDRESS = 'http://127.0.0.1:50123/#some-key-after-the-hash'
 
   it('pageNotConnected names the Agent API button in the page header', () => {
-    const what = String(((pageNotConnectedResult(ADDRESS).structuredContent as Json)['refusal'] as Json)['message'])
+    const what = String(((pageNotConnectedResult(ADDRESS, 'readStamp').structuredContent as Json)['refusal'] as Json)['message'])
     expect(what).toContain('Agent API button')
     expect(what).toContain('page header')
   })
 
   it('pageNotConnected carries the whole address, the part after # included', () => {
-    const refusal = (pageNotConnectedResult(ADDRESS).structuredContent as Json)['refusal'] as Json
+    const refusal = (pageNotConnectedResult(ADDRESS, 'readStamp').structuredContent as Json)['refusal'] as Json
     expect(String(refusal['message'])).toContain(ADDRESS)
     expect(String(refusal['message'])).toMatch(/whole address|part after #/)
   })
 
   it('no refusal what the relay or the generated texts hold cites a table', () => {
-    const texts = [...Object.values(descriptions.relayRefusals), String(((pageNotConnectedResult(ADDRESS).structuredContent as Json)['refusal'] as Json)['message'])]
+    const texts = [...Object.values(descriptions.relayRefusals), String(((pageNotConnectedResult(ADDRESS, 'readStamp').structuredContent as Json)['refusal'] as Json)['message'])]
     for (const text of texts) expect(text).not.toMatch(/table T-/i)
   })
 

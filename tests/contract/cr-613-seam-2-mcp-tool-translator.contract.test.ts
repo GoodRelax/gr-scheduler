@@ -123,7 +123,7 @@ describe('SEAM-2 mcpToolList: the tools are table T-107, row for row (AG-12 (4))
       ['readDelayDiagnosis', ['parts', 'limit']],
       ['applyCommands', ['request']],
       ['importDocument', ['source']],
-      ['reopenFile', ['canDiscardUnsavedEdits', 'expectedStamp', 'appliesMspdiBaseline']],
+      ['reopenFile', ['canDiscardUnsavedEdits', 'expectedStamp', 'appliesMspdiBaseline', 'removesMissingReferences']],
       ['applyFixProposals', ['expectedStamp', 'fixProposalKeys']],
       ['undoEdit', ['expectedStamp']],
       ['redoEdit', ['expectedStamp']],
@@ -262,14 +262,14 @@ describe('SEAM-2 mcpToolResultOf: the page\'s answer becomes the tool\'s answer'
 describe('SEAM-2 pageNotConnectedResult (AG-12 (2), design 5)', () => {
   const PAGE_URL = 'http://127.0.0.1:50123/#abcdefABCDEF0123456789_-'
 
-  it('AG-12 (2) / AG-9a: a refusal as a value -- reason pageNotConnected, no stamp, and the URL to open', () => {
-    const got = pageNotConnectedResult(PAGE_URL)
+  it('AG-12 (2) / AG-9a, AV-3: a refusal as a value -- reason pageNotConnected, no stamp, and the URL to open', () => {
+    const got = pageNotConnectedResult(PAGE_URL, 'readStamp')
     expect(got.isError ?? false).toBe(false)
     expect(got.structuredContent).toEqual({
       isAccepted: false,
       refusal: {
         refusedBy: 'relay',
-        member: '',
+        member: 'readStamp',
         reason: 'pageNotConnected',
         message: expect.any(String),
         pageUrl: PAGE_URL,
@@ -280,7 +280,7 @@ describe('SEAM-2 pageNotConnectedResult (AG-12 (2), design 5)', () => {
   })
 
   it('design 5: the text says the URL, so an AI can tell the person what to open', () => {
-    const got = pageNotConnectedResult(PAGE_URL)
+    const got = pageNotConnectedResult(PAGE_URL, 'readStamp')
     expect(texts(got).some((text) => text.includes(PAGE_URL))).toBe(true)
   })
 })

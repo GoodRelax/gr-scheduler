@@ -103,7 +103,7 @@
         },
         {
           "place": "/scheduleData/tasks/*/hyperlinkAddress",
-          "maxLength": 512,
+          "maxLength": 2048,
           "isUrl": true
         },
         {
@@ -128,7 +128,7 @@
         },
         {
           "place": "/scheduleData/taskGroups/*/hyperlinkAddress",
-          "maxLength": 512,
+          "maxLength": 2048,
           "isUrl": true
         },
         {
@@ -153,7 +153,7 @@
         },
         {
           "place": "/scheduleData/commentBoxes/*/hyperlinkAddress",
-          "maxLength": 512,
+          "maxLength": 2048,
           "isUrl": true
         },
         {

@@ -1069,6 +1069,14 @@
        "ja": "MSPDI ファイルの前回予定も反映するか —— 省けば未定で、前回予定を持つ MSPDI ファイルの読み直しを `importNotApplied`（訳 `mspdiBaselineChoiceNeeded`）で拒む —— 人がチャットで答えた後だけ渡す（表 T-024a の `OP-4`、BGQA137 の問 8 の b）",
        "en": "Whether GRS also applies the Baseline from the MSPDI file; undecided when left out. Pass appliesMspdiBaseline only after the person answers in the chat"
       }
+     },
+     {
+      "name": "removesMissingReferences",
+      "type": "boolean",
+      "meaning": {
+       "ja": "取り込むタスクに無いタスクを指す参照を除いてよいか —— 省けば未定で、参照を持つファイルの読み直しを `importNotApplied`（訳 `missingReferenceChoiceNeeded`）で拒む —— 人がチャットで答えた後だけ渡す（表 T-646 の `IMPS-2320`、BGQA143 の問 8 の a） —— 英語の説明は BGQA143 の問 9 の a による",
+       "en": "Whether GRS may remove references to tasks that are missing from the file or that GRS cannot import. Pass removesMissingReferences only after the person answers in the chat."
+      }
      }
     ],
     "returns": "Promise<ReopenOutcome>",
@@ -1086,7 +1094,10 @@
       "もう一度拒まれたら、AI は、ファイルが無いか壊れていることを人に告げる。",
       "答えの刻印が、ほかのプログラムがファイルに書いた刻印と違えば、ファイルがもう一度変わったか、ページが持つのが別のファイルである。",
       "開いたファイルが MSPDI のときの刻印は、読んだ時刻である —— AI は刻印でなく `readDocument` で中身を確かめる。",
-      "前回予定を持つ MSPDI ファイルを `appliesMspdiBaseline` なしで読み直すと、何も変えずに `importNotApplied`（訳 `mspdiBaselineChoiceNeeded`）で拒む —— AI は、MSPDI ファイルの前回予定も反映するかをチャットで人に聞き、答えを `appliesMspdiBaseline` に渡して呼び直す。"
+      "前回予定を持つ MSPDI ファイルを `appliesMspdiBaseline` なしで読み直すと、何も変えずに `importNotApplied`（訳 `mspdiBaselineChoiceNeeded`）で拒む —— AI は、MSPDI ファイルの前回予定も反映するかをチャットで人に聞き、答えを `appliesMspdiBaseline` に渡して呼び直す。",
+      "取り込むタスクに無いタスクを親か先行として指すファイルを `removesMissingReferences` なしで読み直すと、何も変えずに `importNotApplied`（訳 `missingReferenceChoiceNeeded`）で拒む —— AI は、一覧の参照を削除して開くかをチャットで人に聞き、答えを `removesMissingReferences` に渡して呼び直す。",
+      "`removesMissingReferences` が偽なら、`documentInvalid` で拒む。",
+      "2 つの訳がどちらも当たるときは、先に `missingReferenceChoiceNeeded` を返す。"
      ],
      "en": [
       "Reads again the file that the person opened on the GRS page, and replaces the document on the screen with the content of the file.",
@@ -1098,7 +1109,8 @@
       "If the answer is noOpenedFile, call requestOpenFile.",
       "Compare the returned stamp with the stamp that the other program wrote: a different stamp means that the file changed again, or that the GRS page holds another file, even if openedFileName is the same.",
       "When openedFileName ends in .xml (an MSPDI file), the returned stamp is the time when GRS read the file: check the content with readDocument instead of the stamp.",
-      "If the MSPDI file has a Baseline and you leave out appliesMspdiBaseline, GRS changes nothing and refuses with importNotApplied and the cause mspdiBaselineChoiceNeeded. Ask the person in the chat whether GRS should also apply the Baseline from the MSPDI file, then call reopenFile again with the answer as appliesMspdiBaseline."
+      "If the MSPDI file has a Baseline and you leave out appliesMspdiBaseline, GRS changes nothing and refuses with importNotApplied and the cause mspdiBaselineChoiceNeeded. Ask the person in the chat whether GRS should also apply the Baseline from the MSPDI file, then call reopenFile again with the answer as appliesMspdiBaseline.",
+      "If tasks in the file refer to parent tasks or predecessors that are missing from the file or that GRS cannot import, and you leave out removesMissingReferences, GRS changes nothing and refuses with importNotApplied and the cause missingReferenceChoiceNeeded. Ask the person in the chat whether GRS should remove the references and open the file, then call reopenFile again with the answer as removesMissingReferences. If removesMissingReferences is false, GRS refuses with documentInvalid. GRS returns missingReferenceChoiceNeeded before mspdiBaselineChoiceNeeded."
      ]
     },
     "source": {
@@ -1936,7 +1948,7 @@
      },
      {
       "name": "cause",
-      "type": "'openInProgress' | 'documentInvalid' | 'canceledByUser' | 'mspdiBaselineChoiceNeeded'",
+      "type": "'openInProgress' | 'documentInvalid' | 'canceledByUser' | 'mspdiBaselineChoiceNeeded' | 'missingReferenceChoiceNeeded'",
       "meaning": {
        "ja": "GRS がインポートを文書に反映しなかった訳（`importNotApplied` のとき）—— 途中で思いがけない理由で失敗したときは省く（`FR-087` の 表 T-024a の `OP-20`）"
       },

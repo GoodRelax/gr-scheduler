@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto'
 
 import commandsSchema from '../../docs/spec/_source/grs-commands.schema.json'
 import documentSchema from '../../docs/spec/_source/grs-document.schema.json'
-import { stampOf } from '../../src/adapter/agent-api-endpoint/agent-api-answers'
+import { documentFaultOf, stampOf } from '../../src/adapter/agent-api-endpoint/agent-api-answers'
 import {
   answerRelayedCall,
   installAgentApi,
@@ -12,7 +12,7 @@ import {
   type AgentApiWiring,
   type AgentSnapshot,
 } from '../../src/adapter/agent-api-endpoint/agent-api-endpoint'
-import type { CheckKind } from '../../src/adapter/agent-api-endpoint/agent-api-members'
+import type { CheckKind, Refusal } from '../../src/adapter/agent-api-endpoint/agent-api-members'
 import { checksOfUnreadFile } from '../../src/adapter/agent-api-endpoint/task-rows-answer'
 import { documentFromJson, extensionOfFormat, jsonFromDocument, writtenVersions } from '../../src/adapter/document-codec/document-codec'
 import {
@@ -20,29 +20,35 @@ import {
   type SchemaResource,
 } from '../../src/adapter/mcp-tool-translator/mcp-protocol-answers'
 import relayDescriptions from '../../src/adapter/mcp-tool-translator/mcp-tool-descriptions.json'
-import { isPlainRecord, relayedCallOf, relayRefusalResult } from '../../src/adapter/mcp-tool-translator/mcp-tool-translator'
-import displayWords from '../../src/adapter/screen-renderer/display-words.json'
+import { isPlainRecord, relayedCallOf } from '../../src/adapter/mcp-tool-translator/mcp-tool-translator'
 import { DEFAULT_TASK_GROUP_NAME } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { emptyHistory } from '../../src/entity/document-model/edit-history/edit-history'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
+import { asOpenedForTheCheck } from '../../src/framework/single-html-shell/document-open-flow'
 import { HISTORY_LIMITS, settingsLimitsOf } from '../../src/framework/single-html-shell/document-write-gate'
 import startupTemplateManifest from '../../src/framework/single-html-shell/startup-template-manifest.json'
 import { saveNameProblemOf } from '../../src/framework/mcp-relay-server/mcp-relay-server'
+import { withLostLeaderLinesRemoved, type InvariantRefusal } from '../../src/use-case/edit-document/edit-document'
 import { imageToJsonPromptTextForAgent } from '../../src/use-case/import-schedule-from-image/import-schedule-from-image'
 import {
   emptyChangeWatchers,
   notifyChangeWatchers,
 } from '../../src/use-case/notify-change-watchers/notify-change-watchers'
 import { documentStampedAt } from '../../src/use-case/save-document/save-document'
+import { validateImportedDocument } from '../../src/use-case/validate-imported-document/validate-imported-document'
 import versionTableJson from '../grs-json-converter/grs-json-versions.json'
 // @ts-expect-error -- The JavaScript converter ships without a TypeScript declaration.
 import * as versionConverter from '../grs-json-converter/grs-json-versions.mjs'
 import { CLI_ARGUMENT_DESCRIPTIONS, CLI_OPTIONS_AND_EXIT_CODES, CLI_PUBLICATION_HELP, CLI_TOOL_DESCRIPTIONS } from './cli-help-text'
-import { FILE_CHANGED_MESSAGE, type CliIo, type ScheduleFile } from './cli-io'
+import {
+  FILE_CHANGED_MESSAGE, FileNotWrittenError, readLocalClockText, type CliIo, type ExportWriteOutcome, type ScheduleFile,
+} from './cli-io'
 import { changedPartsOf, documentDifferencesOf, type ComparedSchedule } from './document-differences'
-import { runNamedFileOperation } from './file-messages'
+import { NotUtf8Error, runNamedFileOperation, utf8TextOf } from './file-messages'
+import { CliRefusalError, refusalAnswerOf, type CliRefusal } from './refusals'
 import { TOOL_NAME, TOOL_TITLE } from './tool-identity'
+import { TOOL_VERSION_LINE } from './tool-version'
 
 export type { CliIo } from './cli-io'
 
@@ -79,7 +85,7 @@ interface VersionConverter {
   newestIndex(table: VersionTable): number
   convertBetween(table: VersionTable, document: unknown, from: number, to: number):
     | { readonly ok: true; readonly doc: unknown; readonly notes: readonly string[] }
-    | { readonly ok: false; readonly message: string }
+    | { readonly ok: false; readonly message: string; readonly fault?: { readonly jsonPointer: string; readonly message: string } }
   withoutBom(text: string): string
 }
 
@@ -142,12 +148,19 @@ interface TextLayout {
 
 type SnapshotTimes = Pick<AgentSnapshot, 'readAt' | 'localReadAt'>
 
-class UsageError extends Error {}
-class RelayCallError extends Error {}
-class UnreadFileError extends Error {
+// Spec: IMPS-2263
+class UsageError extends Error {
   /** @purity pure */
-  constructor(readonly reading: FailedDecoding) {
-    super(decodingMessageOf(reading))
+  constructor(message: string, readonly argumentName?: string) {
+    super(message)
+  }
+}
+class RelayCallError extends Error {}
+// Why: validateDocument answers the schema faults of a file, and every other command refuses the file (IMPS-2269).
+class SchemaFaultError extends CliRefusalError {
+  /** @purity pure */
+  constructor(message: string, readonly faults: FailedDecoding['faults']) {
+    super({ cause: 'scheduleSchemaInvalid', message, details: { documentFaults: schemaFaultsOf(faults) } })
   }
 }
 
@@ -155,6 +168,7 @@ const { checkVersionTable, detectVersion, newestIndex, convertBetween, withoutBo
   versionConverter as VersionConverter
 const VERSIONS = checkVersionTable(versionTableJson)
 const GREATEST_KNOWN = startupTemplateManifest.grsJsonVersion
+const BEFORE_DOCUMENT = 'beforeDocument'
 // Spec: FR-390
 // Why: GRS CLI alone holds this tool: a page holds one document, and GRS Relay reads no file to compare it with.
 const DIFFERENCES_TOOL: ToolDefinition = {
@@ -171,9 +185,9 @@ const DIFFERENCES_TOOL: ToolDefinition = {
     'Both files are read as GRS opens them, so the order of rows and keys in the file makes no difference; a changed siblingIndex is a difference. Neither file is written.',
   inputSchema: {
     properties: {
-      beforeDocument: { type: 'object', description: 'The earlier GRS JSON file: a file path, - for stdin, or inline JSON' },
+      [BEFORE_DOCUMENT]: { type: 'object', description: 'The earlier GRS JSON file: a file path, - for stdin, or inline JSON' },
     },
-    required: ['beforeDocument'],
+    required: [BEFORE_DOCUMENT],
   },
 }
 // Spec: IMPS-2193
@@ -201,11 +215,20 @@ const TOOL_EXAMPLES: Readonly<Record<string, readonly string[]>> = {
 const ACTUAL_TO_PLANNED_DURATION_HELP = (relayDescriptions.tools.find((tool) => tool.name === 'readTasks')?.description ?? '')
   .split('\n').find((line) => line.startsWith('GRS calculates `actualToPlannedDurationPercent`')) ?? ''
 const DECIMAL_NUMBER = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/
-const MAX_REPORTED_DECODING_FAULTS = 5
 const NEWER_FORMAT_REASON = 'RS-64'
-const VERSION_ONE_PREFIX = '1.'
-const YEAR_DIGITS = 4
-const CLOCK_PART_DIGITS = 2
+const MAJOR_VERSION = /^(\d+)\./
+const USAGE_ERROR_EXIT_CODE = 2
+const STANDARD_INPUT_NAME = 'standard input'
+// Spec: IMPS-2263
+// Why: the Relay definitions mark no argument as required, because the page refuses a call without the argument.
+const REQUIRED_ARGUMENTS: Readonly<Record<string, readonly string[]>> = {
+  applyCommands: ['request'],
+  applyFixProposals: ['fixProposalKeys'],
+  exportJson: ['fileName'],
+  exportMspdi: ['fileName'],
+  readSchema: ['part'],
+  readTableRows: ['table'],
+}
 
 const USAGE = `${TOOL_TITLE}\nUsage: ${TOOL_NAME} <tool> [<grs-json-file>] ` +
   '[--<argument> <value>]... [--dryRun] [--writerName NAME]'
@@ -234,8 +257,13 @@ function isExporting(member: string): boolean {
 }
 
 /** @purity pure */
+function requiredArgumentsOf(tool: ToolDefinition): readonly string[] {
+  return [...(tool.inputSchema.required ?? []), ...(REQUIRED_ARGUMENTS[tool.name] ?? [])]
+}
+
+/** @purity pure */
 function headlessToolOf(name: string): ToolDefinition {
-  if (!HEADLESS_NAMES.has(name)) throw new UsageError(`${name} needs the GRS page`)
+  if (!HEADLESS_NAMES.has(name)) throw new UsageError(TOOLS_BY_NAME.has(name) ? `${name} needs the GRS page` : `unknown tool ${name}`)
   const tool = TOOLS_BY_NAME.get(name)
   if (tool === undefined) throw new Error(`missing Relay tool definition for ${name}`)
   return tool
@@ -254,7 +282,7 @@ function generalHelp(): string {
 
 /** @purity pure */
 function toolHelp(tool: ToolDefinition): string {
-  const requiredNames = tool.inputSchema.required ?? []
+  const requiredNames = requiredArgumentsOf(tool)
   const file = isFileNeeded(tool.name) ? '<grs-json-file>' : '[<grs-json-file>]'
   const argumentLines = Object.entries(tool.inputSchema.properties).flatMap(
     /** @purity pure */
@@ -263,8 +291,7 @@ function toolHelp(tool: ToolDefinition): string {
       const type = shape.type === 'array' ? `array of ${shape.items?.type ?? 'values'}` : shape.type
       const argumentDescription = CLI_ARGUMENT_DESCRIPTIONS[tool.name]?.[name] ?? shape.description
       const description = argumentDescription === undefined ? '' : `\n    ${argumentDescription}`
-      const isRequired = requiredNames.includes(name) || (isExporting(tool.name) && name === 'fileName')
-      return [`  --${name} (${type}, ${isRequired ? 'required' : 'optional'})${description}`]
+      return [`  --${name} (${type}, ${requiredNames.includes(name) ? 'required' : 'optional'})${description}`]
     },
   )
   const fileUsage = tool.name === READ_HOW_TO_CONVERT_SCHEDULE_TO_GRS_JSON ? '' : ` ${file}`
@@ -366,9 +393,21 @@ function cliArgumentOf(tool: ToolDefinition, name: string, text: string | undefi
   return { name, kind: 'parsed', value }
 }
 
+// Why: one place adds the name of the argument, so each check of a value says only what the value lacks.
+/** @purity pure */
+function withArgumentName<T>(argumentName: string, read: () => T): T {
+  try {
+    return read()
+  } catch (error) {
+    throw error instanceof UsageError ? new UsageError(error.message, argumentName) : error
+  }
+}
+
 /** @purity pure */
 function writerNameOf(text: string | undefined): string {
   if (text === undefined) throw new UsageError('--writerName needs a value')
+  // Why: the schema refuses an empty editor name, so the name is refused here, before a file is read.
+  if (text === '') throw new UsageError('--writerName needs at least 1 character')
   if (text === USER_WRITER_NAME) {
     throw new UsageError('--writerName user is reserved for the person at the screen')
   }
@@ -381,10 +420,9 @@ function writerNameOf(text: string | undefined): string {
 /** @purity pure */
 function validatedInvocation(invocation: Invocation, tool: ToolDefinition): Invocation {
   const names = new Set(invocation.cliArguments.map(({ name }) => name))
-  for (const name of tool.inputSchema.required ?? []) {
-    if (!names.has(name)) throw new UsageError(`${tool.name} needs --${name}`)
+  for (const name of requiredArgumentsOf(tool)) {
+    if (!names.has(name)) throw new UsageError(`${tool.name} needs --${name}`, name)
   }
-  if (isExporting(tool.name) && !names.has('fileName')) throw new UsageError(`${tool.name} needs --fileName`)
   return invocation
 }
 
@@ -411,16 +449,24 @@ function invocationOf(tool: ToolDefinition, args: readonly string[]): Invocation
     const text = next?.startsWith('--') === false ? next : undefined
     if (text !== undefined) index += 1
     if (isEditTool && name === 'writerName') {
-      writerName = writerNameOf(text)
+      writerName = withArgumentName(name, () => writerNameOf(text))
     } else {
-      cliArguments.push(cliArgumentOf(tool, name, text))
+      cliArguments.push(withArgumentName(name, () => cliArgumentOf(tool, name, text)))
     }
   }
   return validatedInvocation({ member: tool.name, filePath, cliArguments, isDryRun, writerName }, tool)
 }
 
+// Spec: IMPS-2269
+// Trap: the message of the converter quotes values of the schedule, so only the fault without a value goes on.
 /** @purity pure */
-function scheduleConversionOf(text: string): ScheduleConversion {
+function conversionFaultErrorOf(givenName: string, fault = { jsonPointer: '', message: 'The converter stopped on an unexpected value.' }): SchemaFaultError {
+  const message = `GRS CLI cannot convert ${givenName} to GRS JSON ${GREATEST_KNOWN}. ${fault.message}`
+  return new SchemaFaultError(message, [{ at: fault.jsonPointer, what: fault.message }])
+}
+
+/** @purity pure */
+function scheduleConversionOf(text: string, givenName: string): ScheduleConversion {
   let parsed: unknown
   try {
     parsed = JSON.parse(withoutBom(text))
@@ -438,7 +484,7 @@ function scheduleConversionOf(text: string): ScheduleConversion {
   const newest = newestIndex(VERSIONS)
   if (detected.kind !== 'version' || detected.index >= newest) return { text, notices: [], ...sourceVersion }
   const converted = convertBetween(VERSIONS, parsed, detected.index, newest)
-  if (!converted.ok) throw new Error(`cannot convert: ${converted.message}`)
+  if (!converted.ok) throw conversionFaultErrorOf(givenName, converted.fault)
   const target = VERSIONS.versions[newest]!.value
   return {
     text: JSON.stringify(converted.doc),
@@ -448,20 +494,19 @@ function scheduleConversionOf(text: string): ScheduleConversion {
 }
 
 /** @purity pure */
-function reasonTextOf(reasonId: string): string {
-  const words = displayWords.reasons.find((reason) => reason.specTableRowId === reasonId)
-  if (words === undefined) throw new Error(`missing words of ${reasonId}`)
-  return `${reasonId}: ${words.text.en}`
+function schemaFaultsOf(faults: FailedDecoding['faults']): NonNullable<Refusal['documentFaults']> {
+  return faults.map(({ at, what }) => ({ jsonPointer: at, reason: 'schemaViolation', message: what }))
 }
 
-
-// Spec: RS-64
+// Spec: IMPS-2269
 /** @purity pure */
-function decodingMessageOf(reading: FailedDecoding): string {
-  const reason = reading.reason === NEWER_FORMAT_REASON ? reasonTextOf(NEWER_FORMAT_REASON) : reading.reason
-  const faults = reading.faults.slice(0, MAX_REPORTED_DECODING_FAULTS)
-    .map(({ at, what }) => at === '' ? what : `${at} ${what}`)
-  return faults.length === 0 ? reason : `${reason}: ${faults.join('; ')}`
+function newerFormatRefusalOf(givenName: string, faults: FailedDecoding['faults']): CliRefusal {
+  const documentFaults = faults.map(({ at, what }) => ({ jsonPointer: at, reason: 'grsJsonVersionTooNew' as const, message: what }))
+  return {
+    cause: 'scheduleVersionTooNew',
+    message: `GRS CLI cannot open ${givenName}: the file is in a newer format than GRS JSON ${GREATEST_KNOWN}, the newest version that GRS CLI knows.`,
+    details: { newestKnownGrsJsonVersion: GREATEST_KNOWN, ...(documentFaults.length === 0 ? {} : { documentFaults }) },
+  }
 }
 
 /** @purity pure */
@@ -545,41 +590,88 @@ function unstampedTextOf(document: Document): string {
   return jsonFromDocument(unstamped)
 }
 
+// Spec: IMPS-2242, FR-023
+// Why: the checks run on the document as GRS opens the text, so GRS CLI writes no file that GRS then refuses.
 /** @purity pure */
-function validatedEditTextOf(text: string): string {
-  const validated = documentFromJson(text, GREATEST_KNOWN)
-  if (!validated.ok) throw new Error(`written text fails the schema: ${decodingMessageOf(validated)}`)
-  return text
+function editedScheduleRefusalOf(text: string, stamp: ReturnType<typeof stampOf>): CliRefusal | undefined {
+  const reading = documentFromJson(text, GREATEST_KNOWN)
+  if (!reading.ok) {
+    return {
+      cause: 'editedScheduleInvalid',
+      message: 'GRS CLI did not write the file: the edited schedule does not fit the GRS JSON Schema.',
+      details: { stamp, documentFaults: schemaFaultsOf(reading.faults) },
+    }
+  }
+  const { document } = withLostLeaderLinesRemoved(reading.document)
+  const verdict = validateImportedDocument({
+    document: asOpenedForTheCheck(document), fileFormat: 'grsJson', byteLength: Buffer.byteLength(text), emptyRowTaskUids: [],
+  })
+  if (verdict.ok) return undefined
+  return {
+    cause: 'editedScheduleInvalid',
+    message: 'GRS CLI did not write the file: GRS cannot open the edited schedule. documentFaults lists the values to correct.',
+    details: { stamp, documentFaults: verdict.refusals.map((one) => documentFaultOf(one as InvariantRefusal)) },
+  }
 }
 
 // Section: External reads
 
 /** @purity semi-pure-mutable */
 function readSnapshotTimes(now: Date): SnapshotTimes {
-  const localParts = [
-    now.getFullYear(), now.getMonth() + 1, now.getDate(),
-    now.getHours(), now.getMinutes(), now.getSeconds(),
-  ]
-  const [year, month, day, hour, minute, second] =
-    localParts.map((part, index) => String(part).padStart(index === 0 ? YEAR_DIGITS : CLOCK_PART_DIGITS, '0'))
   return {
     readAt: now.toISOString().replace(/\.\d{3}Z$/, 'Z'),
-    localReadAt: `${year}-${month}-${day}T${hour}:${minute}:${second}`,
+    localReadAt: readLocalClockText(now),
   }
 }
 
 // Section: Invocation and publication
 
+// Spec: IMPS-2267, IMPS-2269
+/** @purity non-pure */
+function readScheduleText(givenName: string, read: () => string): string {
+  try {
+    return read()
+  } catch (error) {
+    const cause = error instanceof NotUtf8Error ? `${givenName} is not UTF-8 text` : error instanceof Error ? error.message : String(error)
+    throw new CliRefusalError({ cause: 'scheduleUnreadable', message: `GRS CLI cannot read a schedule: ${cause}.` })
+  }
+}
+
+// Spec: IMPS-2269
+// Trap: the error of JSON.parse quotes the text, and a refusal holds no content of the schedule.
+/** @purity pure */
+function scheduleJsonOf(givenName: string, text: string): unknown {
+  try {
+    return JSON.parse(withoutBom(text))
+  } catch {
+    const what = text.trim() === '' ? 'empty' : 'not JSON'
+    throw new CliRefusalError({ cause: 'scheduleUnreadable', message: `GRS CLI cannot read a schedule: ${givenName} is ${what}.` })
+  }
+}
+
+/** @purity non-pure */
+function readArgumentText(argument: Exclude<CliArgument, { readonly kind: 'parsed' }>, io: CliIo): string {
+  return argument.kind === 'stdin' ? io.readStdin() : runNamedFileOperation(argument.path, [], () => io.readFile(argument.path))
+}
+
+// Spec: IMPS-2263, IMPS-2267
 /** @purity non-pure */
 function readArgumentValue(argument: CliArgument, io: CliIo): unknown {
   if (argument.kind === 'parsed') return argument.value
-  const text = argument.kind === 'stdin' ? io.readStdin() : runNamedFileOperation(argument.path, [], () => io.readFile(argument.path))
-  try {
-    return argumentObjectOf(text, `--${argument.name}`)
-  } catch (error) {
-    if (!(error instanceof UsageError)) throw error
-    throw new Error(error.message, { cause: error })
+  const givenName = argument.kind === 'stdin' ? STANDARD_INPUT_NAME : argument.path
+  // Why: beforeDocument names a schedule file, so its unreadable text gives the reason of an unreadable schedule.
+  if (argument.name === BEFORE_DOCUMENT) {
+    return scheduleJsonOf(givenName, readScheduleText(givenName, () => readArgumentText(argument, io)))
   }
+  return withArgumentName(argument.name, /** @purity non-pure */ () => {
+    try {
+      return argumentObjectOf(readArgumentText(argument, io), `--${argument.name}`)
+    } catch (error) {
+      if (error instanceof UsageError) throw error
+      const cause = error instanceof NotUtf8Error ? `${givenName} is not UTF-8 text` : error instanceof Error ? error.message : String(error)
+      throw new UsageError(`cannot read --${argument.name}: ${cause}`)
+    }
+  })
 }
 
 /** @purity non-pure */
@@ -587,24 +679,33 @@ function readArguments(cliArguments: readonly CliArgument[], io: CliIo): Record<
   return Object.fromEntries(cliArguments.map((argument) => [argument.name, readArgumentValue(argument, io)]))
 }
 
+// Spec: IMPS-2244
 /** @purity non-pure */
-function openDocument(original: string, io: CliIo): Pick<OpenedSchedule, 'document' | 'versionName'> {
-  const { text, notices, versionName } = scheduleConversionOf(original)
-  for (const notice of notices) io.writeStderr(notice)
+function openDocument(original: string, givenName: string, io: CliIo): Pick<OpenedSchedule, 'document' | 'versionName'> {
+  const { text, notices, versionName } = scheduleConversionOf(original, givenName)
   const reading = documentFromJson(text, GREATEST_KNOWN)
-  if (!reading.ok) throw new UnreadFileError(reading)
+  if (!reading.ok && reading.reason === NEWER_FORMAT_REASON) throw new CliRefusalError(newerFormatRefusalOf(givenName, reading.faults))
+  for (const notice of notices) io.writeStderr(notice)
+  if (!reading.ok) {
+    const message = `GRS CLI cannot open ${givenName}: the content does not fit the GRS JSON Schema. documentFaults lists the values to correct.`
+    throw new SchemaFaultError(message, reading.faults)
+  }
   // Trap: the codec can open a newer minor or patch version when every field is understood.
-  if (reading.formatVersion === 'newerThanKnown') throw new Error(reasonTextOf(NEWER_FORMAT_REASON))
+  if (reading.formatVersion === 'newerThanKnown') throw new CliRefusalError(newerFormatRefusalOf(givenName, []))
   return { document: reading.document, versionName: versionName ?? reading.document.grsJsonVersion }
 }
 
 // Consistency: A single open schedule descriptor supplies the bytes, identity, and metadata.
 /** @purity non-pure */
 function readScheduleFile(givenName: string, io: CliIo): OpenedSchedule {
-  const path = runNamedFileOperation(givenName, [], () => io.resolveFilePath(givenName))
-  const snapshot = runNamedFileOperation(givenName, [path], () => io.readScheduleSnapshot(path))
-  const original = snapshot.bytes.toString('utf8')
-  return { file: { path, givenName, snapshot }, original, ...openDocument(original, io) }
+  let file: ScheduleFile | undefined
+  const original = readScheduleText(givenName, /** @purity non-pure */ () => {
+    const path = runNamedFileOperation(givenName, [], () => io.resolveFilePath(givenName))
+    file = { path, givenName, snapshot: runNamedFileOperation(givenName, [path], () => io.readScheduleSnapshot(path)) }
+    return utf8TextOf(file.snapshot.bytes)
+  })
+  scheduleJsonOf(givenName, original)
+  return { file: file!, original, ...openDocument(original, givenName, io) }
 }
 
 /** @purity non-pure */
@@ -654,9 +755,17 @@ async function callRelay(api: AgentApi, name: string, params?: Record<string, un
 }
 
 /** @purity non-pure */
+function exitCodeOf(answer: unknown, io: CliIo): number {
+  if (!isRefused(answer)) return 0
+  const { message } = (answer as { readonly refusal: { readonly message: string } }).refusal
+  io.writeStderr(`refused: ${message}`)
+  return 1
+}
+
+/** @purity non-pure */
 function printAnswer(answer: unknown, io: CliIo): number {
   io.writeStdout(JSON.stringify(answer, null, 2) ?? 'null')
-  return isRefused(answer) ? 1 : 0
+  return exitCodeOf(answer, io)
 }
 
 /** @purity non-pure */
@@ -669,13 +778,35 @@ function printSchema(params: Record<string, unknown>, io: CliIo): number {
   for (const content of answer.content) {
     if (content.type === 'text') io.writeStdout(content.text)
   }
-  return answer.isError === true || isRefused(answer.structuredContent) ? 1 : 0
+  const exitCode = exitCodeOf(answer.structuredContent, io)
+  return answer.isError === true ? 1 : exitCode
 }
 
 /** @purity non-pure */
-function printRelayRefusal(reason: string, message: string, member: string, io: CliIo, fileName?: string): number {
-  const extra = fileName === undefined ? { member } : { member, fileName }
-  return printAnswer(relayRefusalResult(reason, message, extra).structuredContent, io)
+function printRefusal(refusal: CliRefusal, member: string, io: CliIo): number {
+  return printAnswer(refusalAnswerOf(refusal, member), io)
+}
+
+// Spec: IMPS-2263
+/** @purity non-pure */
+function printUsageError({ message, argumentName }: UsageError, member: string | undefined, io: CliIo): number {
+  if (member !== undefined && HEADLESS_NAMES.has(member)) {
+    const details = argumentName === undefined ? {} : { jsonPointer: `/${argumentName}` }
+    io.writeStdout(JSON.stringify(refusalAnswerOf({ cause: 'argumentMalformed', message, details }, member), null, 2))
+  }
+  io.writeStderr(`${TOOL_NAME}: ${message}\n${USAGE}`)
+  return USAGE_ERROR_EXIT_CODE
+}
+
+// Spec: IMPS-2269
+/** @purity non-pure */
+function runScheduleWrite<T>(write: () => T): T {
+  try {
+    return write()
+  } catch (error) {
+    if (!(error instanceof FileNotWrittenError)) throw error
+    throw new CliRefusalError({ cause: 'fileNotWritten', message: error.message, details: { saveFolderPath: error.folderPath } })
+  }
 }
 
 /** @purity non-pure */
@@ -683,7 +814,28 @@ function printKeptFileWarning(keptFileName: string, io: CliIo): void {
   io.writeStderr(`warning: ${keptFileName} was left in place`)
 }
 
-// Spec: AG-12
+/** @purity pure */
+function exportRefusalOf(
+  outcome: Exclude<ExportWriteOutcome, { readonly kind: 'published' | 'publishedWithKeptBackup' }>,
+  fileName: string,
+): CliRefusal {
+  switch (outcome.kind) {
+    case 'destinationOutsideDirectory':
+      return { cause: 'exportNameRefused', message: `fileName ${fileName} leads out of the current directory`, details: { fileName } }
+    case 'sourceAlias':
+      return { cause: 'exportNameRefused', message: 'fileName must not name the file being read', details: { fileName } }
+    case 'destinationNotFile':
+      return { cause: 'exportNameRefused', message: `fileName ${fileName} names a folder or a link, not a file`, details: { fileName } }
+    case 'sourceChanged':
+      return { cause: 'scheduleChanged', message: 'the file changed while exporting' }
+    case 'sourceUnreadable':
+      return { cause: 'scheduleUnreadable', message: outcome.message }
+    case 'fileExists':
+      return { cause: 'exportExists', message: `${outcome.path} already exists. Ask the person whether to replace the file, then call again with canOverwrite true; the old file is kept in the same folder with -auto-bak added to the name (for example plan-auto-bak.json).`, details: { existingFilePath: outcome.path } }
+  }
+}
+
+// Spec: AG-12, FR-398, IMPS-2255, IMPS-2256, IMPS-2257, IMPS-2259
 /** @purity non-pure */
 async function saveExport(
   member: string,
@@ -696,30 +848,27 @@ async function saveExport(
   if (typeof fileName !== 'string') throw new Error('--fileName needs a value')
   const nameProblem = saveNameProblemOf(fileName, extensionOfFormat(EXPORT_FORMAT_ROWS[member] ?? ''))
   if (nameProblem !== null) {
-    return printRelayRefusal('badFileName', nameProblem.replace('the save folder', 'the current directory'), member, io, fileName)
+    const message = nameProblem.replace('the save folder', 'the current directory')
+    return printRefusal({ cause: 'exportNameRefused', message, details: { fileName } }, member, io)
   }
   const answer = await callRelay(api, member)
   if (isRefused(answer)) return printAnswer(answer, io)
-  const publication = io.writeExport(fileName, exportTextOf(answer), params['canOverwrite'] === true, source)
+  const content = exportTextOf(answer)
+  const publication = runScheduleWrite(() => io.writeExport(fileName, content, params['canOverwrite'] === true, source))
   for (const keptFileName of publication.keptFileNames ?? []) printKeptFileWarning(keptFileName, io)
-  switch (publication.kind) {
-    case 'destinationOutsideDirectory':
-      return printRelayRefusal('badFileName', `fileName ${fileName} leads out of the current directory`, member, io, fileName)
-    case 'sourceAlias':
-      return printRelayRefusal('badFileName', 'fileName must not name the file being read', member, io, fileName)
-    case 'sourceChanged':
-      return printRelayRefusal('badFileName', 'the file changed while exporting', member, io, fileName)
-    case 'destinationSymlink':
-      return printRelayRefusal('badFileName', `fileName ${fileName} names a symbolic link`, member, io, fileName)
-    case 'fileExists':
-      return printRelayRefusal('fileExists', `${fileName} already exists`, member, io, fileName)
-    case 'published':
-    case 'publishedWithKeptBackup': {
-      const exitCode = printAnswer({ isAccepted: true, fileName }, io)
-      if (publication.kind === 'publishedWithKeptBackup') printKeptFileWarning(publication.keptBackupName, io)
-      return exitCode
-    }
+  if (publication.kind !== 'published' && publication.kind !== 'publishedWithKeptBackup') {
+    const exitCode = printRefusal(exportRefusalOf(publication, fileName), member, io)
+    if ('recoveryMessage' in publication) io.writeStderr(`warning: ${publication.recoveryMessage}`)
+    return exitCode
   }
+  const exitCode = printAnswer({
+    isAccepted: true,
+    savedFilePath: publication.path,
+    savedFileBytes: Buffer.byteLength(content),
+    backupFilePath: publication.backupPath,
+  }, io)
+  if (publication.kind === 'publishedWithKeptBackup') printKeptFileWarning(publication.keptBackupName, io)
+  return exitCode
 }
 
 /** @purity pure */
@@ -741,7 +890,26 @@ function versionChangeOf(before: string): { readonly before: string; readonly af
   return before === GREATEST_KNOWN ? undefined : { before, after: GREATEST_KNOWN }
 }
 
-// Spec: FR-101
+// Spec: IMPS-2244, IMPS-2252
+// Why: an alpha or early beta file holds no grsJsonVersion, so its version name holds no major number.
+/** @purity pure */
+function isOlderMajor(versionName: string): boolean {
+  const major = MAJOR_VERSION.exec(versionName)?.[1]
+  return major === undefined || Number(major) < Number(MAJOR_VERSION.exec(GREATEST_KNOWN)?.[1])
+}
+
+// Spec: IMPS-2244
+// Why: a GRS opens a newer minor version when the GRS can read every column (IMPS-1008), so only a new major version warns.
+/** @purity pure */
+function upgradeLineOf(givenName: string, before: string): string {
+  const line = `GRS CLI saves ${givenName} as GRS JSON ${GREATEST_KNOWN}`
+  if (!isOlderMajor(before)) return `${line}.`
+  const major = MAJOR_VERSION.exec(before)?.[1]
+  const olderFormat = major === undefined ? `the ${before} format` : `GRS JSON ${major}.x`
+  return `${line}; a GRS that knows only ${olderFormat} cannot open the file.`
+}
+
+// Spec: FR-101, IMPS-2247, IMPS-2248, IMPS-2249, IMPS-2251
 /** @purity pure */
 function scheduleEditOf(schedule: OpenedSchedule, edited: Document, savedAt: string | null): ScheduleEdit {
   if (unstampedTextOf(schedule.document) === unstampedTextOf(edited)) {
@@ -750,11 +918,12 @@ function scheduleEditOf(schedule: OpenedSchedule, edited: Document, savedAt: str
   const withoutBuild = withoutWriterBuiltAt(edited)
   const saved = savedAt === null ? withoutBuild : documentStampedAt(withoutBuild, savedAt)
   const encoded = jsonFromDocument(saved, writtenVersions(GREATEST_KNOWN, null))
-  const written = validatedEditTextOf(textInLayout(encoded, layoutOf(schedule.original)))
+  const written = textInLayout(encoded, layoutOf(schedule.original))
   const before: unknown = JSON.parse(withoutBom(schedule.original))
   return { saved, written, changedParts: changedPartsOf(before, JSON.parse(encoded)) }
 }
 
+// Spec: IMPS-2241
 /** @purity non-pure */
 function printDryRun(schedule: OpenedSchedule, answer: unknown, edit: ScheduleEdit | null, io: CliIo): number {
   const opened = scheduleOfJson(jsonFromDocument(schedule.document))
@@ -772,9 +941,29 @@ function printDryRun(schedule: OpenedSchedule, answer: unknown, edit: ScheduleEd
     changedParts: edit?.changedParts ?? [],
     ...(grsJsonVersion === undefined ? {} : { grsJsonVersion }),
   }, null, 2))
-  return isRefused(answer) ? 1 : 0
+  return exitCodeOf(answer, io)
 }
 
+// Spec: IMPS-2254
+// Why: the codec refuses every other major version, so a backup from before a conversion never counts as current.
+/** @purity pure */
+function isCurrentFormat(bytes: Buffer): boolean {
+  try {
+    return documentFromJson(utf8TextOf(bytes), GREATEST_KNOWN).ok
+  } catch {
+    return false
+  }
+}
+
+// Spec: IMPS-2254
+/** @purity non-pure */
+function deleteOldAutoBackups(file: ScheduleFile, io: CliIo): void {
+  const { deletedNames, undeletedNames } = io.deleteOldAutoBackups(file, isCurrentFormat)
+  for (const name of deletedNames) io.writeStderr(`GRS CLI deleted ${name}, a dated backup older than 30 days.`)
+  for (const name of undeletedNames) io.writeStderr(`warning: GRS CLI could not delete ${name}, a dated backup older than 30 days`)
+}
+
+// Spec: IMPS-2243, IMPS-2244, IMPS-2245, IMPS-2252, IMPS-2253
 /** @purity non-pure */
 function saveScheduleEdit(
   schedule: OpenedSchedule,
@@ -785,20 +974,25 @@ function saveScheduleEdit(
 ): number {
   const { file } = schedule
   const grsJsonVersion = versionChangeOf(schedule.versionName)
-  const backupKind = grsJsonVersion?.before.startsWith(VERSION_ONE_PREFIX) ? 'withVersionOneCopy' : 'ordinary'
-  const publication = edit.written === null ? undefined : io.writeFileIfUnchanged(file, edit.written, backupKind)
+  const backupKind = isOlderMajor(schedule.versionName) ? 'withConversionBackup' : 'ordinary'
+  const { written } = edit
+  const publication = written === null ? undefined : runScheduleWrite(() => io.writeFileIfUnchanged(file, written, backupKind))
   for (const keptFileName of publication?.keptFileNames ?? []) printKeptFileWarning(keptFileName, io)
   if (publication?.kind === 'fileChanged') {
-    io.writeStderr(`refused: ${FILE_CHANGED_MESSAGE}`)
+    const exitCode = printRefusal({ cause: 'scheduleChanged', message: publication.message ?? FILE_CHANGED_MESSAGE }, member, io)
     if (publication.recoveryMessage !== undefined) io.writeStderr(`warning: ${publication.recoveryMessage}`)
-    return printRelayRefusal('fileChanged', FILE_CHANGED_MESSAGE, member, io)
+    if (publication.autoBackupName !== undefined) {
+      io.writeStderr(`GRS CLI keeps the content that GRS CLI read from ${file.givenName} at ${publication.autoBackupName}.`)
+    }
+    return exitCode
   }
 
-  const upgradeLine = publication === undefined || grsJsonVersion === undefined ? undefined
-    : `GRS CLI saves ${file.givenName} as GRS JSON ${grsJsonVersion.after}; ` +
-      `a GRS that knows only GRS JSON ${grsJsonVersion.before} cannot open the file.`
   const keptBackupName = publication?.kind === 'publishedWithKeptBackup' ? publication.keptBackupName : undefined
-  if (upgradeLine !== undefined) io.writeStderr(upgradeLine)
+  if (publication !== undefined && grsJsonVersion !== undefined) io.writeStderr(upgradeLineOf(file.givenName, grsJsonVersion.before))
+  if (publication?.autoBackupName !== undefined) {
+    io.writeStderr(`GRS CLI keeps the content of ${file.givenName} before the edit at ${publication.autoBackupName}.`)
+  }
+  if (publication !== undefined) deleteOldAutoBackups(file, io)
   const exitCode = printAnswer({
     ...answer,
     stamp: stampOf(edit.saved),
@@ -811,6 +1005,7 @@ function saveScheduleEdit(
   return exitCode
 }
 
+// Spec: FR-397, IMPS-2240, IMPS-2241, IMPS-2242
 /** @purity non-pure */
 async function applyScheduleEdit(
   invocation: Invocation,
@@ -821,6 +1016,11 @@ async function applyScheduleEdit(
   const { document } = schedule
   const { member, isDryRun, writerName } = invocation
   const expectedStamp = stampOf(document)
+  // Trap: the Agent API reports a missing stamp as a stale stamp.
+  if (!isDryRun && member === 'applyFixProposals' && params['expectedStamp'] === undefined) {
+    const message = 'applyFixProposals needs expectedStamp. readStamp and --dryRun return the stamp of the file.'
+    return printRefusal({ cause: 'stampMissing', message, details: { jsonPointer: '/expectedStamp', stamp: expectedStamp } }, member, io)
+  }
   // Trap: the holder must carry the template stamp handed out for an unstamped file.
   const editable = document.documentStamp === undefined ? { ...document, documentStamp: expectedStamp } : document
   // Consistency: One clock reading supplies both the edit time and the save time.
@@ -829,6 +1029,9 @@ async function applyScheduleEdit(
   const answer = await callRelay(installAgentApi(wiring), member, isDryRun ? dryRunParamsOf(member, params, expectedStamp) : params)
   const isAccepted = isPlainRecord(answer) && answer['isAccepted'] === true
   const edit = isAccepted ? scheduleEditOf(schedule, wiring.holder.read().document, isDryRun ? null : times.readAt) : null
+  const refusal = typeof edit?.written === 'string' ? editedScheduleRefusalOf(edit.written, expectedStamp) : undefined
+  if (refusal !== undefined && isDryRun) return printDryRun(schedule, refusalAnswerOf(refusal, member), null, io)
+  if (refusal !== undefined) return printRefusal(refusal, member, io)
   if (isDryRun) return printDryRun(schedule, answer, edit, io)
   if (edit === null || !isPlainRecord(answer)) return printAnswer(answer, io)
   return saveScheduleEdit(schedule, edit, answer, member, io)
@@ -837,12 +1040,7 @@ async function applyScheduleEdit(
 // Spec: FR-390, IMPS-2170, IMPS-2173, IMPS-2174
 /** @purity non-pure */
 function printDifferences(params: Record<string, unknown>, current: OpenedSchedule, io: CliIo): number {
-  let before: Document
-  try {
-    before = openDocument(JSON.stringify(params['beforeDocument']), io).document
-  } catch (error) {
-    throw new Error(`cannot read beforeDocument: ${error instanceof Error ? error.message : String(error)}`, { cause: error })
-  }
+  const before = openDocument(JSON.stringify(params[BEFORE_DOCUMENT]), BEFORE_DOCUMENT, io).document
   // Why: both sides pass the same write, so a default or an order that only one file spells out is no difference.
   const beforeSchedule = scheduleOfJson(jsonFromDocument(before))
   const currentSchedule = scheduleOfJson(jsonFromDocument(current.document))
@@ -852,25 +1050,23 @@ function printDifferences(params: Record<string, unknown>, current: OpenedSchedu
 // Spec: FR-389, IMPS-2163, IMPS-2168
 // Why: a file that cannot be opened is the finding itself, so the check answers it instead of refusing.
 /** @purity non-pure */
-function printUnreadFileChecks(reading: FailedDecoding, params: Record<string, unknown>, io: CliIo): number {
-  for (const { at, what } of reading.faults) io.writeStderr(at === '' ? what : `${at} ${what}`)
+function printUnreadFileChecks(faults: FailedDecoding['faults'], params: Record<string, unknown>, io: CliIo): number {
+  for (const { at, what } of faults) io.writeStderr(at === '' ? what : `${at} ${what}`)
   const checkKinds = params['checkKinds'] as readonly CheckKind[] | undefined
-  return printAnswer({ isAccepted: true, checks: checksOfUnreadFile(reading.faults.length, checkKinds) }, io)
+  return printAnswer({ isAccepted: true, checks: checksOfUnreadFile(faults.length, checkKinds) }, io)
 }
 
 /** @purity non-pure */
-function readCheckedFile(path: string, io: CliIo): OpenedSchedule | FailedDecoding {
+function readCheckedFile(path: string, io: CliIo): OpenedSchedule | Pick<FailedDecoding, 'faults'> {
   try {
     return readScheduleFile(path, io)
   } catch (error) {
-    if (error instanceof UnreadFileError && error.reading.reason === 'RS-25' && error.reading.faults.length > 0) {
-      return error.reading
-    }
+    if (error instanceof SchemaFaultError) return { faults: error.faults }
     throw error
   }
 }
 
-// Spec: IMPS-2186, IMPS-2187
+// Spec: IMPS-2186, IMPS-2187, IMPS-2262
 /** @purity non-pure */
 async function runInvocation(invocation: Invocation, io: CliIo): Promise<number> {
   const { member, filePath, writerName } = invocation
@@ -881,7 +1077,7 @@ async function runInvocation(invocation: Invocation, io: CliIo): Promise<number>
   const params = readArguments(invocation.cliArguments, io)
   if (member === 'validateDocument' && filePath !== undefined) {
     const checked = readCheckedFile(filePath, io)
-    if ('faults' in checked) return printUnreadFileChecks(checked, params, io)
+    if ('faults' in checked) return printUnreadFileChecks(checked.faults, params, io)
     const checkedApi = installAgentApi(createAgentApiWiring(checked.document, writerName, readSnapshotTimes(io.readCurrentTime())))
     return printAnswer(await callRelay(checkedApi, member, params), io)
   }
@@ -897,11 +1093,17 @@ async function runInvocation(invocation: Invocation, io: CliIo): Promise<number>
   return printAnswer(await callRelay(api, member, params), io)
 }
 
+// Spec: FR-399, IMPS-2263, IMPS-2264, IMPS-2265, IMPS-2266, IMPS-2268
 /** @purity non-pure */
 export async function main(args: readonly string[], io: CliIo): Promise<number> {
   const [name, ...rest] = args
   try {
-    if (name === undefined || (name === '--help' && rest.length === 0)) {
+    if (name === '--version' && rest.length === 0) {
+      io.writeStdout(TOOL_VERSION_LINE)
+      return 0
+    }
+    if (name === undefined) throw new UsageError('the name of a tool is needed')
+    if (name === '--help' && rest.length === 0) {
       io.writeStdout(generalHelp())
       return 0
     }
@@ -912,10 +1114,8 @@ export async function main(args: readonly string[], io: CliIo): Promise<number> 
     }
     return await runInvocation(invocationOf(tool, rest), io)
   } catch (error) {
-    if (error instanceof UsageError) {
-      io.writeStderr(`${TOOL_NAME}: ${error.message}\n${USAGE}`)
-      return 2
-    }
+    if (error instanceof UsageError) return printUsageError(error, name, io)
+    if (error instanceof CliRefusalError) return printRefusal(error.refusal, name ?? '', io)
     const message = error instanceof Error ? error.message : String(error)
     io.writeStderr(error instanceof RelayCallError ? message : `refused: ${message}`)
     return 1

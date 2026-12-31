@@ -29,7 +29,7 @@ import type {
   ScreenViewReadings,
 } from './screen-renderer'
 import { displayLanguageOf } from './screen-renderer'
-import { characterCountText, confirmationAnswers, datePlaceWord, downloadPageAddress, filledOnce, questionCell, questionHeadMark, reasonHeadMark, reasonSurfaceWords, reportLineNamed, type HeadMarked, type InsertedValues } from './notifications'
+import { characterCountText, confirmationAnswers, datePlaceWord, downloadPageAddress, filledOnce, questionCell, questionHeadMark, reasonHeadMark, reasonSurfaceWords, removedParentLine, reportLineNamed, skippedBaselineLine, skippedLinkLine, type HeadMarked, type InsertedValues } from './notifications'
 import { assignmentWords, iconHint, iconLabel, keysWords } from './tooltips'
 import { dateText } from './table-window'
 import { defaultWorkingTimesText } from './holiday-settings'
@@ -129,10 +129,18 @@ function exceptionDayLinesOf(readings: ScreenViewReadings): readonly string[] {
   return (readings.exceptionDaysWithUnreadTimes ?? []).map((one) => [dateText(one.fromDate), one.name ?? ''].filter((part) => part !== '').join(' '))
 }
 
-// Spec: MR-18, RS-121
+const REMOVED_PARENTS_REASON = 'RS-142'
+
+const SKIPPED_BASELINES_REASON = 'RS-141'
+
+// Spec: MR-18, RS-121, RS-141, RS-142
 /** @purity pure */
-function skippedLinkLinesOf(readings: ScreenViewReadings): readonly string[] {
-  return (readings.skippedPredecessorLinks ?? []).map((one) => `${one.successorName ?? ''} -> UID ${one.predecessorUid}`.trim())
+function referenceLinesOf(readings: ScreenViewReadings, language: DisplayLanguage) {
+  return {
+    links: (readings.skippedPredecessorLinks ?? []).map(/** @purity pure */ (one) => skippedLinkLine(one.successorName, one.predecessorUid, language)),
+    parents: (readings.removedParentReferences ?? []).map(/** @purity pure */ (one) => removedParentLine(one.childName, one.parentUid, language)),
+    baselines: (readings.skippedBaselines ?? []).map(/** @purity pure */ (one) => skippedBaselineLine(one.taskName, one.start, one.finish, language)),
+  }
 }
 
 // Spec: MG-14, U-62, RS-73
@@ -156,9 +164,12 @@ type ReportedReason = Pick<ImportReportLine, 'reason' | 'count' | 'names'> & { r
 // Spec: U-62, FR-076, MG-14, IMPS-937
 /** @purity pure */
 function reportLinesOf(readings: ScreenViewReadings, language: DisplayLanguage): readonly ImportReportLine[] {
+  const lines = referenceLinesOf(readings, language)
   const named: readonly ReportedReason[] = [
     { reason: IMPORT_REPORT_REASON, count: null, names: readings.droppedTaskNames ?? [] },
-    { reason: SKIPPED_LINKS_REASON, count: null, names: skippedLinkLinesOf(readings) },
+    { reason: SKIPPED_LINKS_REASON, count: null, names: lines.links },
+    { reason: REMOVED_PARENTS_REASON, count: null, names: lines.parents },
+    { reason: SKIPPED_BASELINES_REASON, count: null, names: lines.baselines },
     { reason: MISSING_TASKS_REASON, count: null, names: readings.missingTaskNames ?? [] },
     { reason: UNREAD_TIMES_REASON, count: null, names: exceptionDayLinesOf(readings) },
   ]

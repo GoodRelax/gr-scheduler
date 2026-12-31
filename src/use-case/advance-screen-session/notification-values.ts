@@ -244,6 +244,7 @@ export type ReasonRow =
   | 'RS-80'
   | 'RS-81'
   | 'RS-120'
+  | 'RS-140'
   | 'RS-122'
   | 'RS-96'
   | 'RS-109'
@@ -279,6 +280,8 @@ export type ReasonRow =
   | 'RS-49'
   | 'RS-50'
   | 'RS-121'
+  | 'RS-142'
+  | 'RS-141'
   | 'RS-51'
   | 'RS-52'
   | 'RS-89'
@@ -332,6 +335,7 @@ export type ReasonRow =
   | 'RS-130'
   | 'RS-131'
   | 'RS-132'
+  | 'RS-143'
   | 'RS-15'
 
 // Spec: T-220
@@ -383,6 +387,7 @@ export type QuestionRow =
   | 'QN-20'
   | 'QN-21'
   | 'QN-22'
+  | 'QN-30'
   | 'QN-23'
   | 'QN-8'
 
@@ -416,6 +421,7 @@ export const NOTIFICATION_MANNER_OF_REASON: Readonly<Record<NotificationReason, 
   'RS-80': 'NT-6',
   'RS-81': 'NT-1',
   'RS-120': 'NT-1',
+  'RS-140': 'NT-1',
   'RS-122': 'NT-1',
   'RS-96': 'NT-1',
   'RS-109': 'NT-1',
@@ -451,6 +457,8 @@ export const NOTIFICATION_MANNER_OF_REASON: Readonly<Record<NotificationReason, 
   'RS-49': 'NT-3',
   'RS-50': 'NT-5',
   'RS-121': 'NT-5',
+  'RS-142': 'NT-5',
+  'RS-141': 'NT-5',
   'RS-51': 'NT-5',
   'RS-52': 'NT-3',
   'RS-89': 'NT-3',
@@ -504,6 +512,7 @@ export const NOTIFICATION_MANNER_OF_REASON: Readonly<Record<NotificationReason, 
   'RS-130': 'NT-1',
   'RS-131': 'NT-5',
   'RS-132': 'NT-1',
+  'RS-143': 'NT-5',
   'RS-15': 'NT-3a',
   'IV-1': 'NT-1',
   'IV-2': 'NT-1',
@@ -551,6 +560,7 @@ export const NOTIFICATION_DISPLAY_OF_REASON: Readonly<Record<NotificationReason,
   'RS-80': 'show',
   'RS-81': 'show',
   'RS-120': 'show',
+  'RS-140': 'show',
   'RS-122': 'show',
   'RS-96': 'show',
   'RS-109': 'show',
@@ -586,6 +596,8 @@ export const NOTIFICATION_DISPLAY_OF_REASON: Readonly<Record<NotificationReason,
   'RS-49': 'hide',
   'RS-50': 'report',
   'RS-121': 'report',
+  'RS-142': 'report',
+  'RS-141': 'report',
   'RS-51': 'report',
   'RS-52': 'show',
   'RS-89': 'show',
@@ -639,6 +651,7 @@ export const NOTIFICATION_DISPLAY_OF_REASON: Readonly<Record<NotificationReason,
   'RS-130': 'autoDismiss',
   'RS-131': 'autoDismiss',
   'RS-132': 'show',
+  'RS-143': 'show',
   'RS-15': 'show',
   'IV-1': 'show',
   'IV-2': 'show',
@@ -686,6 +699,7 @@ export const NOTIFICATION_WORDS_ROW_OF_REASON: Readonly<Record<NotificationReaso
   'RS-80': 'RS-80',
   'RS-81': 'RS-81',
   'RS-120': 'RS-120',
+  'RS-140': 'RS-140',
   'RS-122': 'RS-122',
   'RS-96': 'RS-96',
   'RS-109': 'RS-109',
@@ -721,6 +735,8 @@ export const NOTIFICATION_WORDS_ROW_OF_REASON: Readonly<Record<NotificationReaso
   'RS-49': 'RS-49',
   'RS-50': 'RS-50',
   'RS-121': 'RS-121',
+  'RS-142': 'RS-142',
+  'RS-141': 'RS-141',
   'RS-51': 'RS-51',
   'RS-52': 'RS-52',
   'RS-89': 'RS-89',
@@ -774,6 +790,7 @@ export const NOTIFICATION_WORDS_ROW_OF_REASON: Readonly<Record<NotificationReaso
   'RS-130': 'RS-130',
   'RS-131': 'RS-131',
   'RS-132': 'RS-132',
+  'RS-143': 'RS-143',
   'RS-15': 'RS-15',
   'IV-1': 'IV-1',
   'IV-2': 'IV-2',

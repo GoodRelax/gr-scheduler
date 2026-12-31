@@ -640,9 +640,12 @@ export function linkHolds(facts: Facts, dependency: PredecessorLink, predecessor
   return sides[0] >= laggedInstant(facts.walk, sides[1], lagMinutes)
 }
 
-// Spec: VC-1
+// Spec: VC-1, MR-10
 /** @purity pure */
-export function ringMembersOf(tasks: readonly Task[], successorsOf: ReadonlyMap<number, readonly number[]>): ReadonlySet<number> {
+export function ringMembersOf(
+  tasks: readonly Pick<Task, 'uid'>[],
+  successorsOf: ReadonlyMap<number, readonly number[]>,
+): ReadonlySet<number> {
   const indexOf = new Map<number, number>()
   const lowOf = new Map<number, number>()
   const stack: number[] = []
@@ -674,8 +677,9 @@ export function ringMembersOf(tasks: readonly Task[], successorsOf: ReadonlyMap<
     enter(root.uid)
     const walk: { readonly uid: number; next: number }[] = [{ uid: root.uid, next: 0 }]
     for (let frame = walk.at(-1); frame !== undefined; frame = walk.at(-1)) {
-      const to = (successorsOf.get(frame.uid) ?? []).filter((one) => one !== frame.uid)[frame.next]
+      const to = successorsOf.get(frame.uid)?.[frame.next]
       frame.next += 1
+      if (to === frame.uid) continue
       if (to !== undefined && !indexOf.has(to)) {
         enter(to)
         walk.push({ uid: to, next: 0 })

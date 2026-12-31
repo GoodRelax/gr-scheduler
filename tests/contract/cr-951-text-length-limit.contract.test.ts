@@ -221,10 +221,10 @@ describe('IMPS-2225 a command carrying a text over its column limit is refused, 
 
 // Spec: IMPS-2225, IMPS-2229, FR-396
 describe('SCN-386 a command at the limit is written, and the saved file opens again', () => {
-  it('writes name 512, notes 65,535 and a 512 character URL, then a resource of 512 and a project name of 255', async () => {
+  it('writes name 512, notes 65,535 and a 2048 character URL, then a resource of 512 and a project name of 255', async () => {
     const api = agentApiOf(await windowStage(plan()))
-    const url = 'https://example.com/' + text(492)
-    expect(codePointCountOf(url)).toBe(512)
+    const url = 'https://example.com/' + text(2028)
+    expect(codePointCountOf(url)).toBe(2048)
     const edit = { type: 'editTask', taskUid: UID, set: { name: text(512, '\u3042'), notes: text(65535), hyperlinkAddress: url } }
     expect(applied(api, [edit]).isAccepted).toBe(true)
     expect(applied(api, [{ type: 'createResource', name: text(512) }, { type: 'editProject', set: { name: text(255) } }]).isAccepted).toBe(true)
@@ -239,7 +239,7 @@ describe('SCN-386 a command at the limit is written, and the saved file opens ag
 
   it('writes every text editTask and editProject carry at its limit, and each comes back from the saved file', async () => {
     const api = agentApiOf(await windowStage(plan()))
-    const task = { name: text(512, 'n'), notes: text(65535, 'o'), hyperlink: text(512, 'h'), hyperlinkAddress: 'https://example.com/' + text(492), grs: { aiUsageNote: text(1024, 'a') } }
+    const task = { name: text(512, 'n'), notes: text(65535, 'o'), hyperlink: text(512, 'h'), hyperlinkAddress: 'https://example.com/' + text(2028), grs: { aiUsageNote: text(1024, 'a') } }
     const project = { name: text(255, 'p'), title: text(512, 't'), subject: text(512, 's'), category: text(512, 'c'), company: text(512, 'y'), manager: text(512, 'm'), author: text(512, 'w') }
     expect(applied(api, [{ type: 'editTask', taskUid: UID, set: task }, { type: 'editProject', set: project }]).isAccepted).toBe(true)
     const back = reopened(api.readDocument(true, [], []) as unknown as Document)
@@ -456,13 +456,16 @@ describe('SCN-391 the converter cuts a text of a 1.x document to the 2.0.0 limit
     expect(betaOpenRefusals(result.doc)).toEqual([])
   })
 
-  it('leaves out a URL of 513 without cutting it, notes the full URL, and GRS opens the result', () => {
-    const url = 'https://example.com/' + text(493)
-    const result = convertedFrom(oneDocument([{ name: 'Design', hyperlinkAddress: url, hyperlink: 'Spec' }]))
+  it('leaves out a URL of 2049 without cutting it, notes the full URL, keeps a URL of 1000, and GRS opens the result', () => {
+    const url = 'https://example.com/' + text(2029)
+    const kept = 'https://example.com/' + text(980)
+    const result = convertedFrom(oneDocument([{ name: 'Design', hyperlinkAddress: url, hyperlink: 'Spec' }, { name: 'Test', hyperlinkAddress: kept }]))
     expect(Object.keys(result.doc.scheduleData.tasks[0] ?? {})).not.toContain('hyperlinkAddress')
     expect(result.doc.scheduleData.tasks[0]?.['hyperlink']).toBe('Spec')
+    expect(result.doc.scheduleData.tasks[1]?.['hyperlinkAddress']).toBe(kept)
+    expect(result.notes.filter((one) => one.includes('hyperlinkAddress'))).toHaveLength(1)
     expect(result.notes).toContain(
-      `/scheduleData/tasks/0/hyperlinkAddress had 513 characters, more than GRS JSON 2.0.0 allows, and was left out, because a cut URL points to another page; the full URL was: ${url}`,
+      `/scheduleData/tasks/0/hyperlinkAddress had 2049 characters, more than GRS JSON 2.0.0 allows, and was left out, because a cut URL points to another page; the full URL was: ${url}`,
     )
     expect(betaOpenRefusals(result.doc)).toEqual([])
   })
@@ -632,7 +635,7 @@ describe('IMPS-2225 an empty text a command carries into a column with a least o
     ['name', { name: '' }, 512, '/name'],
     ['notes', { notes: '' }, 65535, '/notes'],
     ['hyperlink', { hyperlink: '' }, 512, '/hyperlink'],
-    ['hyperlinkAddress', { hyperlinkAddress: '' }, 512, '/hyperlinkAddress'],
+    ['hyperlinkAddress', { hyperlinkAddress: '' }, 2048, '/hyperlinkAddress'],
     ['grs.aiUsageNote', { grs: { aiUsageNote: '' } }, 1024, '/grs/aiUsageNote'],
   ])('Given a task with a %s, When editTask sets it to an empty text, Then the command is refused, names the clear, and the task keeps it', (key, set, max, clearPath) => {
     const result = editDocument(start(), { type: 'editTask', taskUid: UID, set } as never, LIMITS, 'Group')

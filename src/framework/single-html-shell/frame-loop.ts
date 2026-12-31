@@ -470,7 +470,7 @@ export interface FrameLoopParts extends FrameLoopHands {
 /** @purity pure */
 function startupReadingApplied(reason: NotificationReason, count: number | null, insertedValues?: OffsetDateValueTold): SessionEvent {
   const reportedCounts = [{ reason, count: count ?? 1, ...(insertedValues === undefined ? {} : { insertedValues }) }]
-  return { type: 'documentOpenApplied', droppedTaskNames: [], skippedPredecessorLinks: [], missingTaskNames: [], exceptionDaysWithUnreadTimes: [], reportedCounts, openedFileName: null, openChoice: 'replace', isHandedDocument: false }
+  return { type: 'documentOpenApplied', droppedTaskNames: [], skippedPredecessorLinks: [], removedParentReferences: [], skippedBaselines: [], missingTaskNames: [], exceptionDaysWithUnreadTimes: [], reportedCounts, openedFileName: null, openChoice: 'replace', isHandedDocument: false }
 }
 
 const FULL_SCREEN_REFUSED_REASON: NotificationReason = 'RS-59'

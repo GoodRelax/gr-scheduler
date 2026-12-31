@@ -35926,6 +35926,24 @@
    ]
   },
   {
+   "key": "removesMissingReferences",
+   "label": {
+    "en": "removesMissingReferences",
+    "ja": "removesMissingReferences"
+   },
+   "definition": {
+    "en": "Whether reopenFile removes references to tasks that are missing from the file or that GRS cannot import; ask the person first.",
+    "ja": "reopenFile が、ファイルに無いか取り込めないタスクを指す参照を除くか。先に人に聞く。"
+   },
+   "xGroup": "refusals",
+   "xSince": "2026-12-30T00:00:00Z",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec"
+   ]
+  },
+  {
    "key": "existingFilePath",
    "label": {
     "en": "existingFilePath",
@@ -36129,6 +36147,27 @@
    "definition": {
     "en": "The MSPDI file has a Baseline, so GRS needs the answer whether GRS also applies the Baseline from the MSPDI file.",
     "ja": "MSPDI ファイルが前回予定を持つので、前回予定も反映するかの答えが要る。"
+   },
+   "xGroup": "refusals",
+   "xParent": "cause",
+   "xOwner": "cause",
+   "xSince": "2026-12-30T00:00:00Z",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "causeMissingReferenceChoiceNeeded",
+   "label": {
+    "en": "missingReferenceChoiceNeeded",
+    "ja": "missingReferenceChoiceNeeded"
+   },
+   "definition": {
+    "en": "Tasks in the file refer to tasks that are missing from the file or that GRS cannot import, so GRS needs the answer whether GRS removes the references.",
+    "ja": "ファイルのタスクが、ファイルに無いか取り込めないタスクを指すので、参照を除くかの答えが要る。"
    },
    "xGroup": "refusals",
    "xParent": "cause",

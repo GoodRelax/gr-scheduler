@@ -332,10 +332,12 @@ const asked = (row: string, owedAction: unknown): Loose => ({ currentConfirmatio
 const reading = (openRoute: string): Loose => ({ currentFileOperationState: { kind: 'readingDocumentFile', openRoute } })
 // Spec: OP-12, OP-24
 const fileRead = (documentFormat = 'IO-2'): Loose => ({ type: 'documentFileRead', question: question('QN-5'), incomingFile: INCOMING, documentFormat })
-const landed = (dropped: readonly unknown[], missing: readonly unknown[], counts: readonly unknown[], openChoice = 'merge', days: readonly unknown[] = [], isHandedDocument = false, skipped: readonly unknown[] = []): Loose => ({
+const landed = (dropped: readonly unknown[], missing: readonly unknown[], counts: readonly unknown[], openChoice = 'merge', days: readonly unknown[] = [], isHandedDocument = false, skipped: readonly unknown[] = [], parents: readonly unknown[] = [], baselines: readonly unknown[] = []): Loose => ({
   type: 'documentOpenApplied',
   droppedTaskNames: dropped,
   skippedPredecessorLinks: skipped,
+  removedParentReferences: parents,
+  skippedBaselines: baselines,
   missingTaskNames: missing,
   exceptionDaysWithUnreadTimes: days,
   reportedCounts: counts,
@@ -559,6 +561,14 @@ const GUARD_CASES: readonly GuardCase[] = [
     sc('1 exception day (RS-114)', {}, landed([], [], [], 'replace', [{ fromDate: '2027-01-11T00:00:00', name: null }])),
     // Spec: RS-121, MR-18
     sc('1 skipped predecessor link (RS-121)', {}, landed([], [], [], 'replace', [], false, [{ successorName: 'Task C', predecessorUid: 99 }])),
+    // Spec: RS-141, RS-142, MR-18
+    sc('1 removed parent reference (RS-142)', {}, landed([], [], [], 'replace', [], false, [], [{ childName: 'Task C', parentUid: null }])),
+    sc('1 skipped baseline (RS-141)', {}, landed([], [], [], 'replace', [], false, [], [], [{ taskName: 'Task C', start: '2027-02-30T08:00:00', finish: null }])),
+  ] },
+  // Spec: IMPS-2320, QN-30
+  { region: 'fileFlow', guard: 'isMissingReferenceQuestion', machine: 'fileOperationStateMachine', state: 'importingDocument', scenes: [
+    sc('QN-30 answered', { currentFileOperationState: { kind: 'importingDocument' }, ...asked('QN-30', null) }, { type: 'confirmationAnswered', isProceeding: true }),
+    sc('QN-22 answered', { currentFileOperationState: { kind: 'importingDocument' }, ...asked('QN-22', null) }, { type: 'confirmationAnswered', isProceeding: false }),
   ] },
   // Spec: OP-4, OP-9, QN-22, QN-23
   { region: 'fileFlow', guard: 'isBaselineQuestion', machine: 'fileOperationStateMachine', state: 'importingDocument', scenes: [

@@ -14,7 +14,9 @@ import {
   type MspdiElement,
   type Passthrough,
   type PredecessorLink,
+  ringMembersOf,
   type ScheduleData,
+  type SkippedBaseline,
   startSideOf,
   type Task,
   tasksInTreeOrder,
@@ -31,6 +33,7 @@ import {
 } from './mspdi-child-placement'
 import {
   type ClaimedFrame,
+  type SlopeColumn,
   slopeColumnsByFieldId,
   slopeOfPassthrough,
   writtenSlopeValues,
@@ -82,6 +85,14 @@ export interface SkippedPredecessorLink {
   readonly predecessorUid: number
 }
 
+// Spec: IMPS-2320, MR-15, RS-142
+export interface RemovedParentReference {
+  readonly childName: string | null
+  readonly parentUid: number | null
+}
+
+export type { SkippedBaseline }
+
 // Section: tasks
 
 interface TasksReading extends RowsReading<Task>, MspdiExclusions {
@@ -100,6 +111,7 @@ interface TaskDraft {
 
 interface PlacedDraft extends TaskDraft {
   readonly parentTaskUid?: number
+  readonly hasNoParentRow?: true
 }
 
 interface AcceptedTask {
@@ -112,6 +124,7 @@ interface AcceptedTasks {
   readonly notices: readonly MspdiNotice[]
   readonly excludedTaskUids: ReadonlySet<number>
   readonly droppedTaskNames: readonly (string | null)[]
+  readonly removedParentReferences: readonly RemovedParentReference[]
 }
 
 const ROOT_DEPTH = 1
@@ -126,7 +139,6 @@ export function tasksFromRoot(root: XmlElement, calendar: MspdiCalendar): TasksR
   const placed = rowsPlacedInTree(drafts.rows, outlineBase)
   if ('fault' in placed) return placed
   const accepted = withStopsFromActualDurations(placed, calendar)
-  if ('fault' in accepted) return accepted
   const groups = taskGroupsFromTasks(accepted.rows.map(({ row }) => row), SETTINGS_CONSTANTS.maxGroupDepth)
   const acceptedUids = new Set(accepted.rows.map(({ row }) => row.uid))
   const summaryTarget = summaryTargetOf(root)
@@ -134,17 +146,14 @@ export function tasksFromRoot(root: XmlElement, calendar: MspdiCalendar): TasksR
   const rows: Task[] = []
   const baselineTasks: BaselineTask[] = []
   const skippedPredecessorLinks: SkippedPredecessorLink[] = []
+  const skippedBaselines: SkippedBaseline[] = []
   for (const { draft, row } of accepted.rows) {
     const links = linksOfTask(draft.element, summaryTarget, acceptedUids, fileNameOf(draft.element) ?? undefined)
     for (const skippedLink of links.skippedPredecessorLinks) skippedPredecessorLinks.push(skippedLink)
     const baselines = baselinesOfTask(draft.element, row, calendar)
     if (baselines.baselineTask !== undefined) baselineTasks.push(baselines.baselineTask)
-    const carried = passthroughOf(draft.element, PATHS.task, [...draft.columns.consumed, ...TASK_REBUILT])
-    const read = withImportedOutlineNumber(carried, draft.element)
-    const withLinks = links.carried.length === 0 ? read : { ...read, PredecessorLink: links.carried }
-    const withBaselines = baselines.carried.length === 0 ? withLinks : { ...withLinks, Baseline: baselines.carried }
-    const slope = slopeOfPassthrough(withBaselines, slopeColumns)
-    const { passthrough, ...slopes } = slope
+    if (baselines.skipped !== undefined) skippedBaselines.push({ taskName: fileNameOf(draft.element), ...baselines.skipped })
+    const { passthrough, ...slopes } = importedTaskValuesOf(draft, links, baselines, slopeColumns)
     rows.push({
       ...row,
       ...(links.predecessorLinks.length === 0 ? {} : { predecessorLinks: links.predecessorLinks }),
@@ -166,7 +175,23 @@ export function tasksFromRoot(root: XmlElement, calendar: MspdiCalendar): TasksR
     excludedTaskUids: accepted.excludedTaskUids,
     droppedTaskNames: accepted.droppedTaskNames,
     skippedPredecessorLinks,
+    removedParentReferences: accepted.removedParentReferences,
+    skippedBaselines,
   }
+}
+
+/** @purity pure */
+function importedTaskValuesOf(
+  draft: PlacedDraft,
+  links: LinksReading,
+  baselines: BaselinesReading,
+  slopeColumns: ReadonlyMap<number, SlopeColumn>,
+) {
+  const carried = passthroughOf(draft.element, PATHS.task, [...draft.columns.consumed, ...TASK_REBUILT])
+  const read = withImportedOutlineNumber(carried, draft.element)
+  const withLinks = links.carried.length === 0 ? read : { ...read, PredecessorLink: links.carried }
+  const withBaselines = baselines.carried.length === 0 ? withLinks : { ...withLinks, Baseline: baselines.carried }
+  return slopeOfPassthrough(withBaselines, slopeColumns)
 }
 
 // Spec: AT-187
@@ -228,10 +253,8 @@ function rowsPlacedInTree(
     const depth = level === null ? ROOT_DEPTH : Math.max(ROOT_DEPTH, level - outlineBase + ROOT_DEPTH)
     while (ancestors.length > 0 && (ancestors.at(-1)?.depth ?? 0) >= depth) ancestors.pop()
     const parent = ancestors.at(-1)
-    if (depth > ROOT_DEPTH && (parent === undefined || parent.depth + 1 !== depth)) {
-      return { reason: 'missingParentTask', fault: mspdiFault(at, `no parent at outline depth ${depth - 1}`) }
-    }
-    rows.push({ ...draft, ...(parent === undefined ? {} : { parentTaskUid: parent.uid }) })
+    const hasNoParentRow = depth > ROOT_DEPTH && (parent === undefined || parent.depth + 1 !== depth)
+    rows.push({ ...draft, ...(parent === undefined ? {} : { parentTaskUid: parent.uid }), ...(hasNoParentRow ? { hasNoParentRow } : {}) })
     ancestors.push({ uid, depth })
   }
   // Why: MR-10 judges the file's own links, so a ring through a task MR-11 leaves out still refuses the file.
@@ -271,14 +294,16 @@ function draftProgressOf(
 export function withStopsFromActualDurations(
   drafts: readonly PlacedDraft[],
   calendar: MspdiCalendar,
-): AcceptedTasks | TaskStructureFault {
+): AcceptedTasks {
   const rows: AcceptedTask[] = []
   const notices: MspdiNotice[] = []
   const excludedTaskUids = new Set<number>()
   const droppedTaskNames: (string | null)[] = []
+  const removedParentReferences: RemovedParentReference[] = []
   const siblingCounts = new Map<number | undefined, number>()
+  const parentOf = new Map(drafts.map((draft) => [draft.uid, draft.parentTaskUid] as const))
   for (const draft of drafts) {
-    const { uid, columns, parentTaskUid } = draft
+    const { uid, columns } = draft
     const { start, finish } = columns.values
     const at = `/${PATHS.task}[uid=${uid}]`
     const progress = draftProgressOf(draft, calendar, at)
@@ -288,12 +313,9 @@ export function withStopsFromActualDurations(
       droppedTaskNames.push(fileNameOf(draft.element))
       continue
     }
-    if (parentTaskUid !== undefined && excludedTaskUids.has(parentTaskUid)) {
-      return {
-        reason: 'missingParentTask',
-        fault: mspdiFault(at, `parent Task UID ${parentTaskUid} was excluded`),
-      }
-    }
+    const parentTaskUid = keptAncestorOf(draft.parentTaskUid, parentOf, excludedTaskUids)
+    if (draft.hasNoParentRow === true) removedParentReferences.push({ childName: fileNameOf(draft.element), parentUid: null })
+    else if (parentTaskUid !== draft.parentTaskUid) removedParentReferences.push({ childName: fileNameOf(draft.element), parentUid: draft.parentTaskUid ?? null })
     const siblingIndex = siblingCounts.get(parentTaskUid) ?? 0
     siblingCounts.set(parentTaskUid, siblingIndex + 1)
     rows.push({
@@ -309,12 +331,21 @@ export function withStopsFromActualDurations(
       },
     })
   }
-  return { rows, notices, excludedTaskUids, droppedTaskNames }
+  return { rows, notices, excludedTaskUids, droppedTaskNames, removedParentReferences }
+}
+
+// Spec: IMPS-2320, MR-15
+/** @purity pure */
+function keptAncestorOf(parentTaskUid: number | undefined, parentOf: ReadonlyMap<number, number | undefined>, excluded: ReadonlySet<number>): number | undefined {
+  let ancestor = parentTaskUid
+  while (ancestor !== undefined && excluded.has(ancestor)) ancestor = parentOf.get(ancestor)
+  return ancestor
 }
 
 interface BaselinesReading {
   readonly baselineTask?: BaselineTask
   readonly carried: readonly MspdiElement[]
+  readonly skipped?: Omit<SkippedBaseline, 'taskName'>
 }
 
 // Spec: MR-2, MR-16, IMPS-878
@@ -342,7 +373,7 @@ function baselinesOfTask(
   const finish = textColumn(firstPreviousPlan, 'Finish')
   if (start === null || finish === null) return { carried }
   const dates = baselineDatesOf(start, finish, calendar)
-  if (dates === undefined) return { carried }
+  if (dates === undefined) return { carried, skipped: unusableValuesOf(start, finish, calendar) }
   return {
     carried,
     baselineTask: {
@@ -351,6 +382,15 @@ function baselinesOfTask(
       ...dates,
     },
   }
+}
+
+// Spec: MR-16, MR-18, RS-141
+// Why: a pair whose two dates each read but do not make a span names both values, so the line never comes out empty.
+/** @purity pure */
+function unusableValuesOf(start: string, finish: string, calendar: MspdiCalendar): Omit<SkippedBaseline, 'taskName'> {
+  const unusable = /** @purity pure */ (text: string): string | null => (baselineDatesOf(text, text, calendar) === undefined ? text : null)
+  const shown = { start: unusable(start), finish: unusable(finish) }
+  return shown.start === null && shown.finish === null ? { start, finish } : shown
 }
 
 // Spec: EX-2, DV-16, GK-3
@@ -749,10 +789,6 @@ export function summaryContactOf(scheduleData: ScheduleData, resourceNames: Read
   return { hasAssignments: true, text: contactOf(names) }
 }
 
-const UNSEEN = 0
-const ON_PATH = 1
-const DONE = 2
-
 // Spec: MR-10
 /** @purity pure */
 function filePredecessorUidsOf(element: XmlElement): readonly number[] {
@@ -760,39 +796,34 @@ function filePredecessorUidsOf(element: XmlElement): readonly number[] {
     .map((child) => integerColumn(child, 'PredecessorUID')).filter((uid): uid is number => uid !== null)
 }
 
-// Spec: MR-10
+// Spec: MR-10, RS-140
+/** @purity pure */
+function ringTaskUidsOf(tasks: readonly PlacedDraft[]): ReadonlySet<number> {
+  const successorsOf = new Map<number, number[]>()
+  const selfDependencies = new Set<number>()
+  for (const { uid } of tasks) successorsOf.set(uid, [])
+  for (const { uid, element } of tasks) {
+    for (const predecessorUid of filePredecessorUidsOf(element)) {
+      if (predecessorUid === uid) selfDependencies.add(uid)
+      else successorsOf.get(predecessorUid)?.push(uid)
+    }
+  }
+  return new Set([...ringMembersOf(tasks, successorsOf), ...selfDependencies])
+}
+
+// Spec: MR-10, RS-140
 // Why: a ring of predecessor links refuses an MSPDI file; a GRS JSON document keeps such a ring for VC-1 to find.
 /** @purity pure */
 function predecessorCycleFault(tasks: readonly PlacedDraft[]): TaskStructureFault | null {
-  const predecessorsOf = new Map(tasks.map((task) => [task.uid, filePredecessorUidsOf(task.element)] as const))
-  const state = new Map<number, number>()
-  for (const first of tasks) {
-    if ((state.get(first.uid) ?? UNSEEN) !== UNSEEN) continue
-    const path: { readonly uid: number; readonly next: readonly number[]; at: number }[] = []
-    let entered: number | null = first.uid
-    while (entered !== null || path.length > 0) {
-      if (entered !== null) {
-        state.set(entered, ON_PATH)
-        path.push({ uid: entered, next: predecessorsOf.get(entered) ?? [], at: 0 })
-        entered = null
-      }
-      const top = path[path.length - 1] as (typeof path)[number]
-      const next = top.next[top.at]
-      if (next === undefined) {
-        state.set(top.uid, DONE)
-        path.pop()
-        continue
-      }
-      top.at += 1
-      if (!predecessorsOf.has(next)) continue
-      const seen = state.get(next) ?? UNSEEN
-      if (seen === ON_PATH) {
-        return { reason: 'predecessorCycle', fault: mspdiFault(`/${PATHS.task}[uid=${String(top.uid)}]`, `predecessor Task UID ${String(next)} closes a ring of predecessor links`) }
-      }
-      if (seen === UNSEEN) entered = next
-    }
+  const onRing = ringTaskUidsOf(tasks)
+  const ring = tasks.filter(/** @purity pure */ (task) => onRing.has(task.uid))
+  const first = ring[0]
+  if (first === undefined) return null
+  return {
+    reason: 'predecessorCycle',
+    fault: mspdiFault(`/${PATHS.task}[uid=${String(first.uid)}]`, `Task UID ${ring.map((task) => String(task.uid)).join(', ')} close a ring of predecessor links`),
+    loopTaskNames: ring.map(/** @purity pure */ (task) => fileNameOf(task.element)),
   }
-  return null
 }
 
 export interface MspdiAssignees {

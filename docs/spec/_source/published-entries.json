@@ -66,6 +66,25 @@
      }
     },
     {
+     "name": "SkippedBaseline",
+     "note": {
+      "ja": [
+       "型。",
+       "表 T-762 の `MR-16` で取り込めなかった前回予定のタスク名と開始・終了の原値。",
+       "`DocumentCodec` と `AdvanceScreenSession` が表 T-233 の `RS-141` に同じ値を渡す"
+      ]
+     }
+    },
+    {
+     "name": "ringMembersOf",
+     "note": {
+      "ja": [
+       "依存の向きにたどって互いに行き来できる、2 件以上のタスクの組に属する `uid` の集合。",
+       "`VC-1` と `MR-10` が使い、自己依存は呼ぶ側が `VC-2` と `MR-10` に従って判定する"
+      ]
+     }
+    },
+    {
      "name": "baselineTaskOf",
      "note": {
       "ja": [
@@ -2113,6 +2132,15 @@
      "after": {
       "ja": [
        "⭐ `AdvanceScreenSession`・`EditDocument`・`ScheduleGeometry`・`ScheduleLayout`・`SvgRenderer`・`ValidateImportedDocument` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "isOverMsProjectUrlLimit",
+     "note": {
+      "ja": [
+       "URL が MS Project の上限 512 字（UTF-16 の単位）を超えるか（表 T-033 の `EX-60`・表 T-768 の `IMPS-2330`・表 T-032 の `MG-17`）。",
+       "MSPDI の読み書きと合流の上書きが同じ数で照らすために公開した"
       ]
      }
     }

@@ -17,6 +17,9 @@ export interface ChangeStep {
 export interface HeldDocument {
   readonly document: Document
   readonly history: EditHistory<ChangeStep>
+  // Spec: IMPS-2260
+  // Why: an undo restores an older stamp, so the stamp alone forgets a time that a writer has already read.
+  readonly writtenUpdateTimes?: readonly string[]
 }
 
 export type UndoOutcome =
