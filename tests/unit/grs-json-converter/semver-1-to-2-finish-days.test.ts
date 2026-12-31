@@ -13,9 +13,9 @@ import { betaOpenRefusals } from './beta-opens'
 
 type Obj = Record<string, any>
 
-// Trap: the owner has not approved these two sentences yet (BGQA151).
-const N7 = 'The finish or another end date of a task had no time. The converter wrote the time when the published beta ended that day, so the length of the task stays the same. If that time is 00:00 of the next day, GRS shows the next day as the date'
-const N8 = 'The status date had no time. The converter wrote the time when the published beta ended that day. If that time is 00:00 of the next day, GRS shows the next day as the date'
+// Why: the owner approved these sentences word for word (BGQA152 question 3).
+const N7 = 'The finish or another end date of a task, or a date of a milestone, had no time. The converter wrote the time when the published beta ended the day, so the length of the task stays the same. If the written time is 00:00 of the next day, GRS shows the next day as the date'
+const N8 = 'The status date had no time. The converter wrote the time when the published beta ended the day. If the written time is 00:00 of the next day, GRS shows the next day as the date'
 
 const MIDNIGHT = '00:00:00'
 const time = (fromTime: string, toTime: string): Obj => ({ fromTime, toTime })
@@ -144,6 +144,31 @@ describe('CR-955: a finish-side date without a time keeps the length the publish
     const baselineTasks = [{ uid: 1, start: '2027-01-08', finish: '2027-01-08', milestone: true }]
     const { data } = converted(oldDocument(AROUND, [{ uid: 1, start: '2027-01-06', finish: '2027-01-09T00:00:00' }], {}, { baselineTasks }))
     expect(data['baselineTasks']).toEqual([{ uid: 1, start: '2027-01-09T00:00:00', finish: '2027-01-09T00:00:00', milestone: true }])
+  })
+
+  it.each<[string, Obj, Obj[]]>([
+    ['only the stop of a task', { actualStart: '2027-01-06', stop: '2027-01-07' }, []],
+    ['only the resume of a milestone', { milestone: true, start: '2027-01-06T00:00:00', finish: '2027-01-06T00:00:00', actualStart: '2027-01-06T00:00:00', stop: '2027-01-06T00:00:00', resume: '2027-01-07' }, []],
+    ['only the finish of a BaselineTask', {}, [{ uid: 1, start: '2027-01-06', finish: '2027-01-07', milestone: false }]],
+  ])('JCR-40: N7 names the uid where %s takes a time', (_name, part, baselineTasks) => {
+    const { notes } = converted(oldDocument(AROUND, [{ uid: 1, start: '2027-01-06', finish: '2027-01-09T00:00:00', ...part }], {}, { baselineTasks }))
+    expect(notes).toEqual([`${N7} (1)`])
+  })
+
+  it('JCR-33: the slopes are cut to a plan that JCR-43 wrote one minute shorter, and the beta GRS opens the file', () => {
+    const grs = { startSlopeCalendarDays: 1, finishSlopeCalendarDays: 1 }
+    const { doc, tasks, notes } = converted(oldDocument(AROUND, [{ uid: 1, start: '2149-12-30', finish: '2149-12-31', grs }]))
+    expect(tasks[0]?.['grs']).toMatchObject({ startSlopeElapsedMinutes: 1440, finishSlopeElapsedMinutes: 1439 })
+    expect(notes).toHaveLength(2)
+    expect(notes[1]).toBe(`${N7} (1)`)
+    expect(betaOpenRefusals(doc)).toEqual([])
+  })
+
+  it('JCR-33: the plan of a milestone without a time starts at the end of its day, so its slopes become 0', () => {
+    const grs = { startSlopeCalendarDays: 1, finishSlopeCalendarDays: 1 }
+    const { tasks, notes } = converted(oldDocument(OFFICE, [{ uid: 1, milestone: true, start: '2027-01-08', finish: '2027-01-08', grs }]))
+    expect(tasks[0]?.['grs']).toMatchObject({ startSlopeElapsedMinutes: 0, finishSlopeElapsedMinutes: 0 })
+    expect(notes).toHaveLength(1)
   })
 
   it('JCR-42: a stop that table 7 removes is not told as a written time', () => {

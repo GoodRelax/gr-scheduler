@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-vgqR/mCPr9rBaTpNGKII6a6tHyljN126KIZtgTDAGgw='; script-src 'sha256-xbnWByY7a2ItLRL5YUHszNpV6sLUh3MsT8Hh1Vjeon4='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-vgqR/mCPr9rBaTpNGKII6a6tHyljN126KIZtgTDAGgw='; script-src 'sha256-OMtEfbjE4SZzrBRv4zVDZFicR/T3gAM+M8rnF9yUbKI='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>GRS JSON Version Converter</title>
 <style>
@@ -524,9 +524,10 @@ function finishSideTextOf(day, finishTime) {
 }
 
 /**
- * The beta text of a read alpha date-time on its side (CR-940, MAPPING.md R3), so that every length stays. A start
- * side takes 00:00:00 for a date alone. 'finish' is a column the alpha GRS read on the finish side (a task's finish,
- * actualFinish and stop): a date alone is that day, 00:00:00 the end of the day before (IMPS-766). 'dateDay' is a finish-side column the alpha GRS read by its date part (dayOf): the status
+ * The beta text of a read alpha date-time on its side (CR-940, MAPPING.md R3), so that every length stays in a
+ * document whose finish time is 00:00:00. A start side takes 00:00:00 for a date alone. 'finish' is a column the
+ * alpha GRS read on the finish side (a task's finish, actualFinish and stop): a date alone is that day, 00:00:00
+ * the end of the day before (IMPS-766). 'dateDay' is a finish-side column the alpha GRS read by its date part (dayOf): the status
  * date, a deadline and a milestone's dates; a date alone and 00:00:00 are both that day. Either is written as the
  * end of that day, except a 'dateDay' 00:00:00 where the finish time is 00:00:00: it keeps its text, because the
  * day after would show one day late (CR-955 decision 18). An exception toDate ('dayEnd') keeps 23:59:00
@@ -2776,10 +2777,10 @@ const PROGRESS_NOTES = {
 }
 /**
  * The notes N7 and N8 of JCR-40, listed after N6. N8 names no uid.
- * Trap: the owner has not approved these two sentences yet (BGQA151); this is the only place that holds them.
+ * Why: the owner approved these sentences word for word (BGQA152 question 3).
  */
-const FINISH_TIME_NOTE = 'The finish or another end date of a task had no time. The converter wrote the time when the published beta ended that day, so the length of the task stays the same. If that time is 00:00 of the next day, GRS shows the next day as the date'
-const STATUS_DATE_TIME_NOTE = 'The status date had no time. The converter wrote the time when the published beta ended that day. If that time is 00:00 of the next day, GRS shows the next day as the date'
+const FINISH_TIME_NOTE = 'The finish or another end date of a task, or a date of a milestone, had no time. The converter wrote the time when the published beta ended the day, so the length of the task stays the same. If the written time is 00:00 of the next day, GRS shows the next day as the date'
+const STATUS_DATE_TIME_NOTE = 'The status date had no time. The converter wrote the time when the published beta ended the day. If the written time is 00:00 of the next day, GRS shows the next day as the date'
 const EXAMPLES_SHOWN = 5
 
 /** The progress keys of a GRS JSON 1.x task, replaced together (JCR-36). */
@@ -2791,7 +2792,7 @@ const OLD_PROGRESS_KEYS = ['actualStart', 'stop', 'resume', 'resumeValid', 'actu
 const NEW_PROGRESS_KEY_OF = { stop: 'actualStop', resume: 'plannedResume' }
 /**
  * Every column JCR-42 writes a time in (table T-350): of a Task or a BaselineTask, of one that is a milestone (WT-5), and of the Project.
- * Trap: the owner has not confirmed the milestones, the deadline and the status date yet (CR-955 decision 17); this is the only place that lists the columns.
+ * Why: a milestone, a deadline and the status date have no length to keep, but a task that ends on the same day moves, and they stay in order with it (CR-955 decision 17, BGQA152 question 2).
  */
 const FINISH_SIDE_KEYS = ['finish', 'stop', 'actualFinish', 'deadline']
 const MILESTONE_FINISH_SIDE_KEYS = [...FINISH_SIDE_KEYS, 'start', 'actualStart', 'resume']

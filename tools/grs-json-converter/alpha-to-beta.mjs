@@ -260,9 +260,10 @@ function finishSideTextOf(day, finishTime) {
 }
 
 /**
- * The beta text of a read alpha date-time on its side (CR-940, MAPPING.md R3), so that every length stays. A start
- * side takes 00:00:00 for a date alone. 'finish' is a column the alpha GRS read on the finish side (a task's finish,
- * actualFinish and stop): a date alone is that day, 00:00:00 the end of the day before (IMPS-766). 'dateDay' is a finish-side column the alpha GRS read by its date part (dayOf): the status
+ * The beta text of a read alpha date-time on its side (CR-940, MAPPING.md R3), so that every length stays in a
+ * document whose finish time is 00:00:00. A start side takes 00:00:00 for a date alone. 'finish' is a column the
+ * alpha GRS read on the finish side (a task's finish, actualFinish and stop): a date alone is that day, 00:00:00
+ * the end of the day before (IMPS-766). 'dateDay' is a finish-side column the alpha GRS read by its date part (dayOf): the status
  * date, a deadline and a milestone's dates; a date alone and 00:00:00 are both that day. Either is written as the
  * end of that day, except a 'dateDay' 00:00:00 where the finish time is 00:00:00: it keeps its text, because the
  * day after would show one day late (CR-955 decision 18). An exception toDate ('dayEnd') keeps 23:59:00

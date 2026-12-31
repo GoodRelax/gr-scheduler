@@ -55,10 +55,10 @@ const PROGRESS_NOTES = {
 }
 /**
  * The notes N7 and N8 of JCR-40, listed after N6. N8 names no uid.
- * Trap: the owner has not approved these two sentences yet (BGQA151); this is the only place that holds them.
+ * Why: the owner approved these sentences word for word (BGQA152 question 3).
  */
-const FINISH_TIME_NOTE = 'The finish or another end date of a task had no time. The converter wrote the time when the published beta ended that day, so the length of the task stays the same. If that time is 00:00 of the next day, GRS shows the next day as the date'
-const STATUS_DATE_TIME_NOTE = 'The status date had no time. The converter wrote the time when the published beta ended that day. If that time is 00:00 of the next day, GRS shows the next day as the date'
+const FINISH_TIME_NOTE = 'The finish or another end date of a task, or a date of a milestone, had no time. The converter wrote the time when the published beta ended the day, so the length of the task stays the same. If the written time is 00:00 of the next day, GRS shows the next day as the date'
+const STATUS_DATE_TIME_NOTE = 'The status date had no time. The converter wrote the time when the published beta ended the day. If the written time is 00:00 of the next day, GRS shows the next day as the date'
 const EXAMPLES_SHOWN = 5
 
 /** The progress keys of a GRS JSON 1.x task, replaced together (JCR-36). */
@@ -70,7 +70,7 @@ const OLD_PROGRESS_KEYS = ['actualStart', 'stop', 'resume', 'resumeValid', 'actu
 const NEW_PROGRESS_KEY_OF = { stop: 'actualStop', resume: 'plannedResume' }
 /**
  * Every column JCR-42 writes a time in (table T-350): of a Task or a BaselineTask, of one that is a milestone (WT-5), and of the Project.
- * Trap: the owner has not confirmed the milestones, the deadline and the status date yet (CR-955 decision 17); this is the only place that lists the columns.
+ * Why: a milestone, a deadline and the status date have no length to keep, but a task that ends on the same day moves, and they stay in order with it (CR-955 decision 17, BGQA152 question 2).
  */
 const FINISH_SIDE_KEYS = ['finish', 'stop', 'actualFinish', 'deadline']
 const MILESTONE_FINISH_SIDE_KEYS = [...FINISH_SIDE_KEYS, 'start', 'actualStart', 'resume']
