@@ -181,3 +181,40 @@ describe('SCN-538 an MSPDI URL over 512 characters is kept in passthrough, told,
     expect(built.last().notifications.flatMap((one) => one.raisedNotifications).map((one) => one.reason)).not.toContain('RS-144')
   })
 })
+
+/** @purity pure */
+function withTaskBlock(xml: string, name: string, change: (block: string) => string): string {
+  return xml.replace(/<Task>[\s\S]*?<\/Task>/g, (block) => (block.includes(`<Name>${name}</Name>`) ? change(block) : block))
+}
+
+// Spec: SCN-539, MG-16, EX-60
+describe('SCN-539 a long URL the export left out stays when the same file is merged back with Overwrite', () => {
+  it('keeps the URL of 600 untold, takes the new finish of both tasks, and drops the URL of 300 the file no longer holds', async () => {
+    const start = here()
+    const first = start.scheduleData.tasks?.[0]
+    if (first === undefined) throw new Error('premise: the document holds a task')
+    const tasks = [
+      { ...first, name: DESIGN, hyperlink: DESIGN_TITLE, hyperlinkAddress: urlOf(600), siblingIndex: 0 },
+      { ...first, uid: first.uid + 100, name: TEST, hyperlink: TEST_TITLE, hyperlinkAddress: urlOf(300), siblingIndex: 1 },
+    ]
+    const document = { ...start, scheduleData: { ...start.scheduleData, tasks } }
+    const exported = mspdiFromDocument(document, '2026-12-30T10:00:00').text
+    expect(exported).not.toContain(urlOf(600))
+    const finishOf = (xml: string, name: string) => /<Finish>([^<]*)<\/Finish>/.exec(withTaskBlock(xml, name, (block) => `@@${block}@@`).split('@@')[1] ?? '')?.[1]
+    const moved = (block: string) => block.replace(/<Finish>([^<]*)T([^<]*)<\/Finish>/, (_whole, day: string, time: string) => `<Finish>${day.replace(/-(\d\d)$/, (_d, dd: string) => `-${String(Number(dd) + 1).padStart(2, '0')}`)}T${time}</Finish>`)
+    const edited = withTaskBlock(withTaskBlock(exported, DESIGN, moved), TEST, (block) => moved(block).replace(/<Hyperlink>[^<]*<\/Hyperlink>/, '').replace(/<HyperlinkAddress>[^<]*<\/HyperlinkAddress>/, ''))
+    expect(finishOf(edited, DESIGN)).not.toBe(finishOf(exported, DESIGN))
+    const built = await shellStage({ document })
+    await built.open(built.file('wbs.xml', new TextEncoder().encode(edited)))
+    await built.press(OPEN_CHOOSER(), 'IC-72')
+    if ((built.last().openModal as { readonly surface?: string } | null)?.surface === 'Difference Review Dialog') await built.press('Difference Review Dialog', 'IC-95')
+    const merged = built.loop.document().scheduleData.tasks ?? []
+    const byName = (name: string) => merged.find((one) => one.name === name)
+    expect(byName(DESIGN)?.hyperlinkAddress).toBe(urlOf(600))
+    expect(byName(TEST)?.hyperlinkAddress).toBeUndefined()
+    expect(byName(DESIGN)?.finish).not.toBe(first.finish)
+    expect(byName(TEST)?.finish).not.toBe(first.finish)
+    const told = built.last().notifications.flatMap((one) => one.raisedNotifications).map((one) => one.reason)
+    expect(told.filter((reason) => reason === 'RS-143' || reason === 'RS-144')).toEqual([])
+  })
+})

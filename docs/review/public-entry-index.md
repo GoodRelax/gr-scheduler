@@ -142,6 +142,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `isNonDaylightTimeZoneKey` | entry | function | `src/entity/document-model/schedule/time-zone.ts#isNonDaylightTimeZoneKey` | PI-1 | 値が 表 T-376 の種が標準時の行の鍵か（`FR-156`、`AT-157`・`S-574`） |
 | `isNonRecurringException` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#isNonRecurringException` | PI-1 | 例外日が繰り返しの無いものか。 |
 | `isoDurationTextOfMinutes` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#isoDurationTextOfMinutes` | PI-1 | 働く分の長さを期間の字にする（`EX-9`） |
+| `isOverMsProjectUrlLimit` | entry | function | `src/entity/document-model/schedule/schedule.ts#isOverMsProjectUrlLimit` | -- | function isOverMsProjectUrlLimit(url: string \| undefined): boolean |
 | `isPlanReversed` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#isPlanReversed` | PI-1 | 予定の `finish` が `start` より前の瞬間か。 |
 | `isRecommendedDelayFix` | entry | function | `src/entity/document-model/schedule/delay-fixes.ts#isRecommendedDelayFix` | PI-1 | 修正案の行が推奨か —— 直し方が 1 つに決まり当てられる行であり、画面の「推奨をすべて採用」（`IC-166`）と `Agent API` の `AM-32` が選ぶ行（CR-803） |
 | `isSameDay` | entry | function | `src/entity/document-model/schedule/calendar-day.ts#isSameDay` | PI-1 | 2 つの日時の字が同じ日か。 |
@@ -2012,6 +2013,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `overwriteQuestionAskersOf` | file only | function | `src/framework/single-html-shell/outcome-notifications-and-questions.ts#overwriteQuestionAskersOf` | -- | function overwriteQuestionAskersOf(hands: Pick<DocumentFileFlowHands, 'sendFromFlow'>) |
 | `PAGE_VERSION_QUESTION_ASKED` | file only | const | `src/framework/single-html-shell/outcome-notifications-and-questions.ts#PAGE_VERSION_QUESTION_ASKED` | -- | const PAGE_VERSION_QUESTION_ASKED: SessionEvent = |
 | `RELAY_VERSION_QUESTION_ASKED` | file only | const | `src/framework/single-html-shell/outcome-notifications-and-questions.ts#RELAY_VERSION_QUESTION_ASKED` | -- | const RELAY_VERSION_QUESTION_ASKED: SessionEvent = |
+| `tellKeptLongUrls` | file only | function | `src/framework/single-html-shell/outcome-notifications-and-questions.ts#tellKeptLongUrls` | -- | function tellKeptLongUrls(hands: Pick<DocumentFileFlowHands, 'raiseNotification'>, count: number \| undefined, choice: OpenChoice): void |
 | `logAgentChangeTakenBack` | file only | function | `src/framework/single-html-shell/page-log.ts#logAgentChangeTakenBack` | -- | function logAgentChangeTakenBack(history: HeldDocument['history']): void |
 | `PageLogLevel` | file only | type | `src/framework/single-html-shell/page-log.ts#PageLogLevel` | -- | type PageLogLevel = 'error' \| 'warn' \| 'info' |
 | `writePageLog` | file only | function | `src/framework/single-html-shell/page-log.ts#writePageLog` | -- | function writePageLog(level: PageLogLevel, text: string, cause?: unknown): void |
@@ -3622,4 +3624,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1553 name(s) leave through a public entry (1003 of them published by table T-064), 1744 more are exported by a file and not by its entry.
+Totals: 1554 name(s) leave through a public entry (1003 of them published by table T-064), 1745 more are exported by a file and not by its entry.

@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 642 | 8142 | 9 | 0 | 12 | 4 |
+| `contract` | TS-5 | VT-2 | 642 | 8143 | 9 | 0 | 12 | 4 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 225 | 1489 | 2 | 0 | 0 | 0 |
-| `unit` | TS-6 | - | 338 | 5528 | 0 | 1 | 2 | 4 |
+| `unit` | TS-6 | - | 339 | 5530 | 0 | 1 | 2 | 4 |
 | `use-case` | TS-1 | VT-1 | 23 | 35 | 0 | 0 | 0 | 0 |
-| **all** | | | 1234 | 15287 | 11 | 1 | 14 | 8 |
+| **all** | | | 1235 | 15290 | 11 | 1 | 14 | 8 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -76,12 +76,12 @@ named either way: 8 of 11.
 | `tests/system/every-shown-control-is-pressable-in-every-state-moving-the-view.test.ts` | (title computed at run time) | none |
 | `tests/system/every-shown-control-is-pressable-in-every-state.test.ts` | (title computed at run time) | none |
 
-## 6. The unit files kept for now (338) -- listing only
+## 6. The unit files kept for now (339) -- listing only
 
 Re-sorting them waits for the change-request organization (handoff 2026-09-26). "Imports"
 are the callables the file imports by name from `src/`, each with the `@purity` tag above
 its declaration. "UO-1 would omit" marks a file whose every such import is tagged `pure` /
-`semi-pure-immutable` (rule 04 table UO, row UO-1): 75 of 338.
+`semi-pure-immutable` (rule 04 table UO, row UO-1): 75 of 339.
 
 | file | imports from src/ (tag) | UO-1 would omit | ties |
 | --- | --- | --- | --- |
@@ -219,6 +219,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/cr-928-s4-the-dual-cursor-dates-leave-with-the-mode.test.ts` | dualCursorDatesIn (pure), stepScreenValues (pure) | yes | 5 rows |
 | `tests/unit/cr-947-the-reopen-checks.test.ts` | heldBackNotificationsOf (non-pure), keepViewValues (non-pure), refusalBeforeReplacing (non-pure), refusalOfDecoding (pure), reopenOpenedFileForAgent (non-pure), reopenRefused (pure) | - | FR-382 |
 | `tests/unit/cr-951-character-count-text.test.ts` | characterCountText (pure) | yes | - |
+| `tests/unit/cr-951-kept-long-urls.test.ts` | isOverMsProjectUrlLimit (pure), tellKeptLongUrls (non-pure) | - | 3 rows |
 | `tests/unit/dfc-1620-an-fs-chain-that-starts-the-next-morning-carries-the-whole-delay.test.ts` | documentFromJson (pure) | yes | T-313, T-314 |
 | `tests/unit/dfc-1991-sl-4-a-shift-drag-keeps-the-selection.test.ts` | commandFromInput (pure), grabSizesOf (pure), itemAtPointer (untagged), pressedRowOf (pure), selectionFromInput (pure), selectionOfAll (pure) | - | T-206, T-270 |
 | `tests/unit/dfc-2571-the-actual-floor-while-time-is-shown.test.ts` | editTask (pure), instantOf (pure), xOfInstant (pure) | yes | FR-011, T-378 |
@@ -807,7 +808,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-948-schedule-conversion-instructions.contract.test.ts` | 6 | FR-392 | - | - | - | - | - | - | - |
 | `tests/contract/cr-948b-conversion-instruction-rows.contract.test.ts` | 8 | FR-392 | - | - | - | - | - | - | - |
 | `tests/contract/cr-950-ai-usage-note.contract.test.ts` | 12 | FR-038, FR-068 | - | - | AG-3, AM-7, AT-32, AT-244, CM-8, CM-28, CM-105, DU-1, MG-8, MG-8a, MG-12, PR-58, SK-4, SK-5, SK-6, SK-7 | - | - | - | - |
-| `tests/contract/cr-951-hyperlink-url-2048.contract.test.ts` | 7 | - | - | - | AG-3, EX-60, NT-5, RS-143, RS-144 | - | - | - | - |
+| `tests/contract/cr-951-hyperlink-url-2048.contract.test.ts` | 8 | - | - | - | AG-3, EX-60, MG-16, NT-5, RS-143, RS-144 | - | - | - | - |
 | `tests/contract/cr-951-over-long-file-opens-after-a-question.contract.test.ts` | 9 | - | - | - | U-61 | - | - | - | - |
 | `tests/contract/cr-951-screen-field-limit.contract.test.ts` | 21 | - | - | - | RS-130, RS-131, RS-132 | - | - | - | - |
 | `tests/contract/cr-951-text-length-limit.contract.test.ts` | 40 | FR-021, FR-111, FR-396 | - | T-108 | AG-3, AG-9a, CM-105, ED-2 | - | - | - | - |
@@ -1435,6 +1436,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/cr-928-s4-the-dual-cursor-dates-leave-with-the-mode.test.ts` | 6 | - | - | - | DC-4, DC-7, DC-9, PI-39, S-65 | - | - | - | - |
 | `tests/unit/cr-947-the-reopen-checks.test.ts` | 13 | FR-382 | - | - | AG-9, AM-38, AV-44, MR-4, OP-10, OP-22, OP-23, RS-25, RS-64, RS-91, RS-96, RS-109 | - | - | - | - |
 | `tests/unit/cr-951-character-count-text.test.ts` | 1 | - | - | - | - | - | - | - | - |
+| `tests/unit/cr-951-kept-long-urls.test.ts` | 2 | - | - | - | EX-60, MG-16, RS-144 | - | - | - | - |
 | `tests/unit/dfc-1620-an-fs-chain-that-starts-the-next-morning-carries-the-whole-delay.test.ts` | 4 | - | - | T-313, T-314 | BD-2, BD-4, S-128 | - | - | - | - |
 | `tests/unit/dfc-1991-sl-4-a-shift-drag-keeps-the-selection.test.ts` | 8 | - | - | T-206, T-270 | PE-1, S-208, SL-4, SL-7a, TC-5 | - | - | - | - |
 | `tests/unit/dfc-2571-the-actual-floor-while-time-is-shown.test.ts` | 13 | FR-011 | - | T-378 | GO-3, GO-5, IV-21, SG-1, SG-2 | - | - | - | - |

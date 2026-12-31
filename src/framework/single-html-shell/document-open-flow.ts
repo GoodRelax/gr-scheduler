@@ -64,7 +64,7 @@ import {
 import type { FrameValues, HandedImport, MergeChoices, ReopenApplied, ReopenPermission } from './frame-loop'
 import { EDITED_BY_SCREEN, HISTORY_LIMITS } from './document-write-gate'
 import { readInstantOfWrite, readSystemStandardTimeZone } from './clock-readers'
-import { mergeCandidateLineOf } from './outcome-notifications-and-questions'
+import { mergeCandidateLineOf, tellKeptLongUrls } from './outcome-notifications-and-questions'
 import { writePageLog } from './page-log'
 import {
   AGENT_DOCUMENT_HANDED,
@@ -459,9 +459,7 @@ export async function openDocumentIntoHold(
 
   const choice = await flow.askHowToOpen(current, incomingFileOf(readIn, incoming))
   if (choice === null) return false
-  // Spec: IMPS-2330, RS-144
-  // Provisional: OPQ-95
-  if (choice !== 'baseline' && (newer.keptHyperlinkUrls ?? 0) > 0) hands.raiseNotification('RS-144', newer.keptHyperlinkUrls ?? null)
+  tellKeptLongUrls(hands, newer.keptHyperlinkUrls, choice)
   const isDiscardConfirmed = choice === 'replace'
 
   const importing = {
@@ -932,7 +930,7 @@ function replacedByReading(road: ReopenRoad, store: FileStore, read: ReadForReop
   const waiting = heldBackNotificationsOf(hands)
   const tally = readingTallyOf(waiting.hands, false)
   tellDecodedIntake(tally.hands, read.intake)
-  if (read.intake.keptHyperlinkUrls > 0) tally.hands.raiseNotification('RS-144', read.intake.keptHyperlinkUrls)
+  tellKeptLongUrls(tally.hands, read.intake.keptHyperlinkUrls, 'replace')
   const telling = { raiseNotification: tally.hands.raiseNotification, insertValues: tally.insertValues }
   const converted = convertedForApplying(telling, read.incoming, { current: before, choice: 'replace', format: read.readIn.format })
   const importing = {

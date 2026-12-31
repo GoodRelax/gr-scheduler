@@ -18,6 +18,7 @@ import {
   DATE_COLUMNS,
   convertedDateTimeOf,
   instantOnSide,
+  isOverMsProjectUrlLimit,
   scheduleDataZoneKeyOf,
   workingCalendarOf,
   zoneClockOf,
@@ -218,15 +219,6 @@ export interface ColumnsReading {
   readonly consumed: readonly string[]
   // Why: the UID column is the key a row is held by; null when the element holds no whole number there.
   readonly uid: number | null
-}
-
-// Spec: EX-60, IMPS-2330
-// Why: MS Project holds a HyperlinkAddress of at most this many UTF-16 units (BGQA146), never fewer than code points.
-const MS_PROJECT_URL_LIMIT = 512
-
-/** @purity pure */
-function isOverMsProjectUrlLimit(url: string | undefined): boolean {
-  return url !== undefined && url.length > MS_PROJECT_URL_LIMIT
 }
 
 // Spec: IMPS-764, IMPS-2110, IMPS-2330
@@ -701,7 +693,7 @@ function unwritableKeyNotices(scheduleData: ScheduleData): readonly MspdiNotice[
 function withOverLongUrlsLeftOut(scheduleData: ScheduleData): { readonly scheduleData: ScheduleData; readonly leftOut: readonly MspdiNotice[] } {
   const tasks = scheduleData.tasks ?? []
   const leftOut = tasks.filter((task) => isOverMsProjectUrlLimit(task.hyperlinkAddress)).map(/** @purity pure */ (task) =>
-    notice(`/${PATHS.task}[UID=${String(task.uid)}]/HyperlinkAddress`, `is over the ${String(MS_PROJECT_URL_LIMIT)} characters MS Project holds, left out of the file`))
+    notice(`/${PATHS.task}[UID=${String(task.uid)}]/HyperlinkAddress`, 'is longer than MS Project holds, left out of the file'))
   if (leftOut.length === 0) return { scheduleData, leftOut }
   const kept = tasks.map(/** @purity pure */ (task) => {
     if (!isOverMsProjectUrlLimit(task.hyperlinkAddress)) return task

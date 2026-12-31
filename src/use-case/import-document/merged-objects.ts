@@ -8,6 +8,7 @@ import type { DocumentSettings } from '../../entity/document-model/document-sett
 import {
   type Assignment,
   blankTaskStyle,
+  isOverMsProjectUrlLimit,
   type Calendar,
   type CommentBox,
   type HighlightBox,
@@ -216,6 +217,15 @@ interface MergeContext {
   readonly uids: TaskUidMapping
 }
 
+// Spec: T-032, MG-16, EX-60
+// Why: MS Project holds no URL that long, so a file without one never says the URL was removed; nothing is told.
+/** @purity pure */
+function keptLongUrlOf(task: Task, uid: number, context: MergeContext): Partial<Pick<Task, 'hyperlinkAddress'>> {
+  const held = context.input.index.taskByUid.get(uid)?.hyperlinkAddress
+  const isInFile = task.hyperlinkAddress !== undefined || task.grs.passthrough?.['HyperlinkAddress'] !== undefined
+  return held !== undefined && context.input.request.format === 'mspdi' && !isInFile && isOverMsProjectUrlLimit(held) ? { hyperlinkAddress: held } : {}
+}
+
 // Spec: T-032, MG-8, AT-208, AT-210, FR-021
 // Why: an MSPDI read of a task this document holds keeps the task's own GRS look and task group; every other
 // merged task brings its own; each one records where it came from (importOrigin).
@@ -253,6 +263,7 @@ function mergedTaskOf(task: Task, uid: number, context: MergeContext, tally: Mer
     { what: 'calendar', owner, missing: `calendarUid ${String(heldCalendar)}` }, tally)
   const merged: Task = {
     ...rest,
+    ...keptLongUrlOf(task, uid, context),
     uid,
     ...(parentTaskUid === undefined ? {} : { parentTaskUid }),
     ...(calendarUid === undefined ? {} : { calendarUid }),
