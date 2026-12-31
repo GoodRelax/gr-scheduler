@@ -95,10 +95,10 @@ function filledDocument(sourceFormat: 'grs' | 'mspdi12'): { readonly scheduleDat
       ],
       tasks: [
         filledTask(3, {
-          stop: START, resume: FINISH, resumeValid: true, milestone: false, percentComplete: 10, actualStart: START, actualFinish: START,
+          milestone: false, actualStart: START, actualFinish: START,
           calendarUid: 1, deadline: FINISH, hyperlink: 'h', hyperlinkAddress: 'https://example.com/', notes: 'n',
         }),
-        filledTask(4, { predecessorLinks: [{ predecessorUid: 3, type: 1, linkLag: 480, lagFormat: 7 }] }),
+        filledTask(4, { actualStart: START, actualStop: START, predecessorLinks: [{ predecessorUid: 3, type: 1, linkLag: 480, lagFormat: 7 }] }),
       ],
       resources: [{ uid: 5, name: 'r', type: 1, isCostResource: false, calendarUid: 1 }],
       assignments: [{ uid: 6, taskUid: 3, resourceUid: 5 }],
@@ -140,10 +140,13 @@ function columnElementsOf(entity: string, path: string): readonly string[] {
   })
 }
 
-// Spec: FR-021, MR-3, IMPS-878
+// Why: EX-29 leaves Resume out of every Task, so no row of the sweep can write it.
+const NEVER_WRITTEN: ReadonlySet<string> = new Set(['Resume'])
+
+// Spec: FR-021, MR-3, IMPS-878, EX-28, EX-29
 describe.each(OWNERS)('FR-021 -- a leaf carried under $path', ({ entity, path, rowOf }) => {
   it('FR-021: the sweep covers every element table T-058 names for the row', () => {
-    const names = columnElementsOf(entity, path)
+    const names = columnElementsOf(entity, path).filter((name) => !NEVER_WRITTEN.has(name))
     expect(names.length).toBeGreaterThan(0)
     expect([...namesWrittenAt(path, written(filledDocument('mspdi12') as unknown as Document))]).toEqual(expect.arrayContaining([...names]))
   })
@@ -228,18 +231,24 @@ const CASES: readonly Case[] = [
   },
   { what: 'empty Notes', text: file({ task: '<Notes/>' }), edit: taskSet({ notes: 'kept' }), path: `${TASK}/Notes`, expected: ['kept'] },
   { what: 'an empty HyperlinkAddress', text: file({ task: '<HyperlinkAddress/>' }), edit: taskSet({ hyperlinkAddress: 'https://example.com/' }), path: `${TASK}/HyperlinkAddress`, expected: ['https://example.com/'] },
-  { what: 'an empty Deadline', text: file({ task: '<Deadline/>' }), edit: taskSet({ deadline: FINISH }), path: `${TASK}/Deadline`, expected: [FINISH] },
-  {
-    what: 'empty actuals',
-    text: file({ task: EMPTY_ACTUALS }),
-    edit: (document) => editTask(document, { type: 'setTaskProgressStatus', taskUid: 2, progressStatus: 'finished', actualStart: START, actualFinish: '2026-04-08T17:00:00' }, 'g'),
-    path: `${TASK}/ActualFinish`,
-    expected: ['2026-04-08T17:00:00'],
-  },
   { what: 'an empty project Title', text: file({ project: '<Title/>' }), edit: projectSet({ title: 'kept' }), path: 'Project/Title', expected: ['kept'] },
   { what: 'an empty Revision', text: file({ project: '<Revision/>' }), edit: projectSet({ revision: 3 }), path: 'Project/Revision', expected: ['3'] },
   { what: 'an empty resource Name', text: file({ resource: '<Name/>' }), edit: (document) => editResource(document, { type: 'editResource', resourceUid: 1, set: { name: 'kept' } }), path: 'Project/Resources/Resource/Name', expected: ['kept'] },
 ]
+
+// Spec: IMPS-934, MR-14
+// Why: since CR-949 an empty date element is a date the document cannot use, so the task is left out; the old
+// FR-021 cases of an empty Deadline and empty actuals have no task left to set a value on.
+describe('IMPS-934 -- an empty date element leaves the task out', () => {
+  it.each([
+    ['an empty Deadline', '<Deadline/>'],
+    ['empty actuals', EMPTY_ACTUALS],
+    ['an empty ActualStart', '<ActualStart/>'],
+  ])('%s: the task is not imported', (_what, task) => {
+    const document = read(file({ task }))
+    expect((document.scheduleData.tasks ?? []).map((one) => one.uid)).not.toContain(2)
+  })
+})
 
 // Spec: FR-021, MR-3, EX-2
 describe('FR-021 -- a value set in GRS survives the file it is written to', () => {

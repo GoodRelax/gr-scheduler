@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 import { bare, specTable, type SpecRow, type SpecTable } from '../contract/spec-table'
 import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
 import { expectDeclarationsUsable, rowOf, swsRegistry } from './sws-case'
+import { acceptExportLimitations } from '../use-case/uc-harness'
 
 const registry = swsRegistry()
 const { swsCase } = registry
@@ -254,6 +255,7 @@ async function writeOutOnce(page: Page): Promise<WrittenFile> {
       'which FR-096 (MUST) has the author choose there',
   ).toHaveCount(1)
   await choice.click()
+  await acceptExportLimitations(page)
 
   await expect
     .poll(

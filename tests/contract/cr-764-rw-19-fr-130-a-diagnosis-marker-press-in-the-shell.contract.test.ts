@@ -76,7 +76,7 @@ function seeded(): Document {
       span(SELF, '04-19', '04-20', { after: [[SELF, FS]], name: 'Self' }),
       span(PARENT, '04-05', '04-09', { name: 'Parent' }),
       span(LATE, '04-05', '04-09', { parent: PARENT, name: 'Late child' }),
-      span(SLOW, '04-05', '04-09', { actualStart: START_OF('2027-04-05'), percentComplete: 50, name: 'Slow' }),
+      span(SLOW, '04-05', '04-09', { actualStart: START_OF('2027-04-05'), name: 'Slow' }),
       span(WAITING, '04-12', '04-16', { after: [[SLOW, FS]], name: 'Waiting' }),
       span(PLAIN, '06-07', '06-11', { name: 'Plain' }),
       span(AHEAD, '06-07', '06-11', { actualStart: START_OF('2027-04-19'), name: 'Ahead' }),

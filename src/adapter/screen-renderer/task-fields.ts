@@ -22,6 +22,7 @@ import {
   type Task,
 } from '../../entity/document-model/schedule/schedule'
 import { MORE_ASSIGNEES_MARK, lengthTextOf } from '../../entity/layout-engine/schedule-layout/schedule-layout'
+import { actualToPlannedDurationPercent } from '../../use-case/edit-document/edit-document'
 import {
   type AssigneeCandidate,
   type AssigneeCombo,
@@ -89,10 +90,14 @@ function linkedEndsText(schedule: ScheduleData, task: Task, column: string, lang
     .join(LINE_BREAK)
 }
 
+const COUNTED_PERCENT_ITEM = 'actualToPlannedDurationPercent'
+
 // Trap: assumes TaskStyle has no date column; textOfItem would write a new one raw.
 /** @purity pure */
 function textOfTaskColumn(schedule: ScheduleData, task: Task, column: string, inTime: ReadInstantOnSide | null): string {
   if (column === ACTUAL_LENGTH_ITEM) return textOfActualLength(schedule, task, inTime)
+  // Why: PR-9 is counted, never stored (FR-012), so the panel counts it as search and the Agent API do.
+  if (column === COUNTED_PERCENT_ITEM) return textOfValue(actualToPlannedDurationPercent(workingCalendarOf(schedule), task))
   const dateColumn = DATE_COLUMNS.Task.find((one) => one === column)
   if (dateColumn === undefined) return textOfValue(panelValueOf('Task', column, task))
   const stored = task[dateColumn]

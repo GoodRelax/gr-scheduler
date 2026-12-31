@@ -101,11 +101,10 @@ const {
   parentTaskUid: _parentTaskUid,
   notes: _notes,
   actualStart: _actualStart,
-  stop: _stop,
+  actualStop: _stop,
   actualFinish: _actualFinish,
-  resume: _resume,
+  plannedResume: _resume,
   resumeValid: _resumeValid,
-  percentComplete: _percentComplete,
   predecessorLinks: _predecessorLinks,
   ...TEMPLATE_TASK
 } = templateTasks[0] as Loose

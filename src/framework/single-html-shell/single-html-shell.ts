@@ -358,17 +358,15 @@ const NEWER_FORMAT_REFUSED_REASON: StartupNotificationReason = 'RS-64'
 
 interface StartupReadings {
   readonly clampedCount: number
-  readonly recountedCount: number
   readonly isNewerFormat: boolean
   readonly isRefusedAsNewer: boolean
   readonly converted: { readonly count: number; readonly told: OffsetDateValueTold | null }
 }
 
 const NOTHING_READ: StartupReadings = {
-  clampedCount: 0, recountedCount: 0, isNewerFormat: false, isRefusedAsNewer: false, converted: { count: 0, told: null },
+  clampedCount: 0, isNewerFormat: false, isRefusedAsNewer: false, converted: { count: 0, told: null },
 }
 
-const PERCENT_COMPLETE_RECOUNTED_REASON: StartupNotificationReason = 'RS-52'
 
 const OFFSET_DATES_CONVERTED_REASON: StartupNotificationReason = 'RS-112'
 
@@ -378,7 +376,6 @@ function startupReadingsOf(read: ReturnType<typeof documentFromJson>): StartupRe
   if (!read.ok) return { ...NOTHING_READ, isRefusedAsNewer: read.reason === NEWER_FORMAT_REFUSED_REASON }
   return {
     clampedCount: read.clampedCount,
-    recountedCount: read.recountedCount,
     isNewerFormat: read.formatVersion === 'newerThanKnown',
     isRefusedAsNewer: false,
     converted: NOTHING_READ.converted,
@@ -601,10 +598,6 @@ function raiseStartupNotifications(running: FrameLoop, chosen: ReturnType<typeof
   if (embedded.refusal !== null) running.raiseStartupNotification(embedded.refusal)
   if (chosen.row === 'BT-1' && embedded.clampedCount > 0) {
     running.raiseStartupNotification('RS-51', embedded.clampedCount)
-  }
-  // Why: told as opening a file tells it, with the Tasks whose value moved (FR-012, JDG-1196, DFC-1816).
-  if (chosen.row === 'BT-1' && embedded.recountedCount > 0) {
-    running.raiseStartupNotification(PERCENT_COMPLETE_RECOUNTED_REASON, embedded.recountedCount)
   }
   // Why: a newer embedded document with an unread column was refused at decoding and told RS-64 above (FR-360).
   if (chosen.row === 'BT-1' && embedded.isNewerFormat) running.raiseStartupNotification(NEWER_FORMAT_OPENED_REASON)

@@ -377,7 +377,7 @@
   {
    "name": "WriteBackToWbsMaster",
    "shape": "component",
-   "description": "Tells a document that holds work values apart (UC-023).",
+   "description": "Runs the MSPDI export that writes the schedule back to an external WBS master by FR-057 (UC-023).",
    "remark": "UC-023"
   },
   {
@@ -1858,6 +1858,13 @@
    "arrow": "dependency",
    "label": "calls",
    "description": "ScreenRenderer calls what FindDelays publishes"
+  },
+  {
+   "source": "ScreenRenderer",
+   "target": "EditDocument",
+   "arrow": "dependency",
+   "label": "actual-to-planned duration percent",
+   "description": "reads the actual-to-planned duration percent for the tooltip, the search window and the delay report"
   },
   {
    "source": "SearchTasks",

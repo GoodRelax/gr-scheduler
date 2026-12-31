@@ -86,6 +86,21 @@ const RELAY_CONNECTION_ANSWER_PARTS: readonly (readonly [string, string])[] = [
 
 const IMPORT_REPORT = 'Import Report Dialog'
 
+const MSPDI_IMPORT_LIMITATIONS = 'MSPDI Import Limitations Dialog'
+
+const MSPDI_EXPORT_LIMITATIONS = 'MSPDI Export Limitations Dialog'
+
+const LIMITATIONS_HEADINGS = new Map(displayWords.surfaces.map((entry) => [entry.name, entry.heading]))
+
+const LIMITATIONS_WORDS_OF_SURFACE: ReadonlyMap<string, readonly { readonly part: string; readonly text: Readonly<Record<DisplayLanguage, string>> }[]> = new Map([
+  [MSPDI_IMPORT_LIMITATIONS, displayWords.mspdiImportLimitations],
+  [MSPDI_EXPORT_LIMITATIONS, displayWords.mspdiExportLimitations],
+])
+
+const NT_8_OK_WORDS = displayWords.notificationDismiss[0]?.text
+
+const CANCEL_WORDS = displayWords.openChooser.find((entry) => entry.part === 'cancel')?.text
+
 const SURFACE_OF_ROW: ReadonlyMap<string, string> = new Map([
   ['U-54', EXPORT_CHOOSER],
   ['U-56', OPEN_CHOOSER],
@@ -93,11 +108,15 @@ const SURFACE_OF_ROW: ReadonlyMap<string, string> = new Map([
   ['U-61', DIFFERENCE_REVIEW],
   ['U-62', IMPORT_REPORT],
   ['U-69', RELAY_CONNECTION_DIALOG],
+  ['U-72', MSPDI_IMPORT_LIMITATIONS],
+  ['U-73', MSPDI_EXPORT_LIMITATIONS],
 ])
 
 const IMPORT_REPORT_REASON = 'RS-50'
 
 const MISSING_TASKS_REASON = 'RS-73'
+
+const SKIPPED_LINKS_REASON = 'RS-121'
 
 const UNREAD_TIMES_REASON = 'RS-114'
 
@@ -108,6 +127,12 @@ const DEFAULT_WORKING_TIMES_SLOT = '{defaultWorkingTimes}'
 /** @purity pure */
 function exceptionDayLinesOf(readings: ScreenViewReadings): readonly string[] {
   return (readings.exceptionDaysWithUnreadTimes ?? []).map((one) => [dateText(one.fromDate), one.name ?? ''].filter((part) => part !== '').join(' '))
+}
+
+// Spec: MR-18, RS-121
+/** @purity pure */
+function skippedLinkLinesOf(readings: ScreenViewReadings): readonly string[] {
+  return (readings.skippedPredecessorLinks ?? []).map((one) => `${one.successorName ?? ''} -> UID ${one.predecessorUid}`.trim())
 }
 
 // Spec: MG-14, U-62, RS-73
@@ -133,6 +158,7 @@ type ReportedReason = Pick<ImportReportLine, 'reason' | 'count' | 'names'> & { r
 function reportLinesOf(readings: ScreenViewReadings, language: DisplayLanguage): readonly ImportReportLine[] {
   const named: readonly ReportedReason[] = [
     { reason: IMPORT_REPORT_REASON, count: null, names: readings.droppedTaskNames ?? [] },
+    { reason: SKIPPED_LINKS_REASON, count: null, names: skippedLinkLinesOf(readings) },
     { reason: MISSING_TASKS_REASON, count: null, names: readings.missingTaskNames ?? [] },
     { reason: UNREAD_TIMES_REASON, count: null, names: exceptionDayLinesOf(readings) },
   ]
@@ -459,6 +485,30 @@ export interface RelayConnectionModal extends OpenSurface {
   readonly answers: readonly ConfirmationAnswer[]
 }
 
+// Spec: OP-24, IMPS-1033, U-72, U-73
+export interface LimitationsModal extends OpenSurface {
+  readonly surface: 'MSPDI Import Limitations Dialog' | 'MSPDI Export Limitations Dialog'
+  readonly limitations: readonly string[]
+  readonly answers: readonly ConfirmationAnswer[]
+}
+
+// Spec: OP-24, IMPS-1033, NT-8, OP-16, FR-038
+// Why: OK is the NT-8 word and Cancel the OP-16 word, never the Yes / No of NT-7 (BGQA136 Q2).
+/** @purity pure */
+function limitationsModalOf(surface: LimitationsModal['surface'], commands: readonly CommandItem[], language: DisplayLanguage): LimitationsModal {
+  const words = LIMITATIONS_WORDS_OF_SURFACE.get(surface) ?? []
+  return {
+    surface,
+    heading: LIMITATIONS_HEADINGS.get(surface)?.[language] ?? NO_WORDS,
+    commands,
+    limitations: words.map((entry) => entry.text[language]),
+    answers: [
+      { answer: 'proceed', text: NT_8_OK_WORDS?.[language] ?? NO_WORDS, isKeyAnswered: false },
+      { answer: 'cancel', text: CANCEL_WORDS?.[language] ?? NO_WORDS, isKeyAnswered: false },
+    ],
+  }
+}
+
 // Spec: FR-382, IMPS-2014
 // Why: a list of names only while U-61 asks about broken spots; null on a merge.
 export interface BrokenSpotsWords {
@@ -750,6 +800,8 @@ export function openModalFromSession(
   if (surface === RELAY_CONNECTION_DIALOG) return relayConnectionDialogOf(commands, language, readings.relayAddressHeld ?? '')
 
   if (surface === WATERMARK_UNLOCK) return watermarkUnlockOf(heading, commands, language)
+
+  if (surface === MSPDI_IMPORT_LIMITATIONS || surface === MSPDI_EXPORT_LIMITATIONS) return limitationsModalOf(surface, commands, language)
 
   if (surface === DIFFERENCE_REVIEW) {
     const brokenSpots = brokenSpotsWordsOf(readings, language)

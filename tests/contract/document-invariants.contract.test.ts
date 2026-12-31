@@ -434,7 +434,7 @@ const BREACH: Readonly<Record<string, () => DocumentUnderTest>> = {
 
   'IV-21': () =>
     withSchedule({
-      tasks: [{ ...TASK_A, actualStart: TASK_A.start, stop: '2026-01-01T00:00:00' }, TASK_B],
+      tasks: [{ ...TASK_A, actualStart: TASK_A.start, actualStop: '2026-01-01T00:00:00' }, TASK_B],
     }),
 
   'IV-24': () => withSchedule({ calendars: [calendarWithMonday(SIX_SPANS)] }),
@@ -452,12 +452,12 @@ const BREACH: Readonly<Record<string, () => DocumentUnderTest>> = {
 const IV_21_OUTSIDE: Readonly<Record<string, () => DocumentUnderTest>> = {
   'a last day whose counted length is 0': () =>
     withSchedule({
-      tasks: [{ ...TASK_A, actualStart: TASK_A.start, stop: '2026-01-04T00:00:00' }, TASK_B],
+      tasks: [{ ...TASK_A, actualStart: TASK_A.start, actualStop: '2026-01-04T00:00:00' }, TASK_B],
     }),
 
   'no actualStart': () =>
     withSchedule({
-      tasks: [{ ...TASK_A, stop: '2026-01-02T00:00:00' }, TASK_B],
+      tasks: [{ ...TASK_A, actualStop: '2026-01-02T00:00:00' }, TASK_B],
     }),
 }
 

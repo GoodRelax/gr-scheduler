@@ -78,4 +78,5 @@ leaf-unbuilt 3
 # LOWERED below-unbuilt 393 -> 392 on 2026-12-17 (CR-903 spec PR 130 and code PR 131; JDG-520): the CR-903 rows got code and tests.
 # LOWERED below-unbuilt 392 -> 391 on 2026-12-17 (CR-904 spec PR 132 and code PR 133; JDG-520): the CR-904 rows got code and tests.
 # LOWERED below-unbuilt 391 -> 390 on 2026-12-28 (seventh bundle, PR 283 CR-936 and CR-939; JDG-520).
-below-unbuilt 390
+# LOWERED below-unbuilt 390 -> 387 on 2026-12-31 (bundle 13, CR-949 CR-953 CR-955; JDG-520): check 97 reads the GRS JSON converter as shipped code, and the CR-949 and CR-955 rows got code and tests.
+below-unbuilt 387

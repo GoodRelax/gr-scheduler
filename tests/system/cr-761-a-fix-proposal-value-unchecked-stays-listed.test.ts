@@ -55,7 +55,7 @@ function proposingDocument(): string {
     task['finish'] = `${finish}T17:00:00`
     if (actualStart !== null) {
       task['actualStart'] = `${actualStart}T08:00:00`
-      task['percentComplete'] = 30
+      task['actualStop'] = `${actualStart}T17:00:00`
     }
     if (uid === 5) task['predecessorLinks'] = [{ predecessorUid: 4, type: 1 }]
   }

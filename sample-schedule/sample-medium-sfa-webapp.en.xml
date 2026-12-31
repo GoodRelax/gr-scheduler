@@ -13075,8 +13075,8 @@
       <TotalSlack>14400</TotalSlack>
       <FixedCost>0.00</FixedCost>
       <FixedCostAccrual>3</FixedCostAccrual>
-      <PercentComplete>10</PercentComplete>
-      <PercentWorkComplete>10</PercentWorkComplete>
+      <PercentComplete>0</PercentComplete>
+      <PercentWorkComplete>0</PercentWorkComplete>
       <Cost>7140.00</Cost>
       <OvertimeCost>0.00</OvertimeCost>
       <OvertimeWork>PT0H0M0S</OvertimeWork>

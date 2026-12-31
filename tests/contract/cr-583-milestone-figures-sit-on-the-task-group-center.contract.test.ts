@@ -488,7 +488,7 @@ const stageOf = (glyph: string, fillColor: Color | null = null): Stage => {
       finish: day(PLAN_DAY),
       milestone: true,
       actualStart: day(ACTUAL_DAY),
-      stop: day(ACTUAL_DAY),
+      actualStop: day(ACTUAL_DAY),
     }),
     taskOf({ uid: UNSTARTED_UID, start: day(UNSTARTED_DAY), finish: day(UNSTARTED_DAY), milestone: true }),
   ]

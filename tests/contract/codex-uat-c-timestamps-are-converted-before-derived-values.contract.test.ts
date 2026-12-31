@@ -5,6 +5,7 @@ import { expect, it } from 'vitest'
 import { jsonFromDocument } from '../../src/adapter/document-codec/document-codec'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { workingCalendarOf, workingTimeCounterOf } from '../../src/entity/document-model/schedule/schedule'
+import { actualToPlannedDurationPercent } from '../../src/use-case/edit-document/actual-to-planned-duration-percent'
 import { asOpenedForTheCheck } from '../../src/framework/single-html-shell/document-open-flow'
 import { convertSemver1ToSemver2 } from '../../tools/grs-json-converter/semver-1-to-2.mjs'
 import { checkOpen, mspdiText, readJson, readMspdi, taskOf, VERSION, withTask } from './codex-uat-codec-stage'
@@ -18,7 +19,7 @@ it('UAT mspdi F1: a fractional ActualStart still derives Stop from ActualDuratio
   const opened = asOpenedForTheCheck(readMspdi(text).document)
   expect(taskOf(opened)).toMatchObject({
     actualStart: '2026-04-08T08:00:00',
-    stop: '2026-04-08T12:00:00',
+    actualStop: '2026-04-08T12:00:00',
   })
 })
 
@@ -41,11 +42,11 @@ it('UAT mspdi F2: a fractional plan clips its start slope and reports one shorte
   }).toEqual({ verdict: { ok: true }, slope: 60, shortened: 1 })
 })
 
-// Spec: IMPS-462, IMPS-468, IMPS-764
+// Spec: IMPS-462, IMPS-468, IMPS-764, UF-75
 it('UAT saveload F9: a Z-suffixed actual start yields 50 percent on both opens', () => {
   const source = withTask({
     start: '2026-12-21T09:00:00', finish: '2026-12-21T11:00:00',
-    actualStart: '2026-12-21T09:00:00Z', actualFinish: '2026-12-21T10:00:00', percentComplete: 50,
+    actualStart: '2026-12-21T09:00:00Z', actualFinish: '2026-12-21T10:00:00',
   })
   const document: Document = {
     ...source,
@@ -61,7 +62,8 @@ it('UAT saveload F9: a Z-suffixed actual start yields 50 percent on both opens',
   }
   const opened = asOpenedForTheCheck(readJson(jsonFromDocument(document)))
   const reopened = asOpenedForTheCheck(readJson(jsonFromDocument(opened)))
-  expect([taskOf(opened).percentComplete, taskOf(reopened).percentComplete]).toEqual([50, 50])
+  const percentOf = (one: Document): number => actualToPlannedDurationPercent(workingCalendarOf(one.scheduleData), taskOf(one))
+  expect([percentOf(opened), percentOf(reopened)]).toEqual([50, 50])
 })
 
 function convertSemver(source: unknown): Record<string, unknown> {
@@ -75,12 +77,11 @@ it('UAT converter F1: converted fractional offset actual work opens at 100 perce
   const source = withTask({
     start: '2027-01-04T08:00:00', finish: '2027-01-04T17:00:00',
     actualStart: '2027-01-04T08:00:00.500+09:00', actualFinish: '2027-01-04T17:00:00',
-    percentComplete: 100,
   }, '+09:00')
   const text = JSON.stringify(convertSemver({ ...source, grsJsonVersion: '1.1.0' }))
   const opened = asOpenedForTheCheck(readJson(text))
   const task = taskOf(opened)
   const counter = workingTimeCounterOf(workingCalendarOf(opened.scheduleData))
-  expect([counter.plannedLengthMinutes(task), counter.actualLengthMinutes(task), task.percentComplete])
+  expect([counter.plannedLengthMinutes(task), counter.actualLengthMinutes(task), actualToPlannedDurationPercent(workingCalendarOf(opened.scheduleData), task)])
     .toEqual([480, 480, 100])
 })

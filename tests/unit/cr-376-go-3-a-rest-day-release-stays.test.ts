@@ -56,7 +56,6 @@ const task = (over: Record<string, unknown> & { readonly uid: number; readonly t
     start: day(6),
     finish: day(24),
     milestone: false,
-    percentComplete: 0,
     ...rest,
     grs: { style: blankTaskStyle(false), taskGroupId },
   } as unknown as Task
@@ -93,8 +92,8 @@ function fixtureDocument(): Document {
       project,
       calendars: template.scheduleData.calendars,
       tasks: [
-        task({ uid: RUNNING_UID, taskGroupId: TASK_GROUP_A, name: 'Running', actualStart: day(9), stop: day(14), resumeValid: true }),
-        task({ uid: FINISHED_UID, taskGroupId: TASK_GROUP_B, name: 'Finished', actualStart: day(9), actualFinish: day(14), resumeValid: false }),
+        task({ uid: RUNNING_UID, taskGroupId: TASK_GROUP_A, name: 'Running', actualStart: day(9), actualStop: day(14) }),
+        task({ uid: FINISHED_UID, taskGroupId: TASK_GROUP_B, name: 'Finished', actualStart: day(9), actualFinish: day(14) }),
       ],
       taskGroups: [group(TASK_GROUP_A, 0, 'A'), group(TASK_GROUP_B, 1, 'B')],
     },
@@ -202,10 +201,11 @@ function releasedOn(uid: number, target: string): { readonly released: string; r
 }
 
 describe('GO-3 premises', () => {
-  it('GO-3 names stop and actualFinish, and the fixture calendar rests on Saturday 11 and 18', () => {
+  // Spec: GO-3
+  it('GO-3 names actualStop and actualFinish, and the fixture calendar rests on Saturday 11 and 18', () => {
     const cell = specTable('T-245').rows.find((one) => one.id === 'GO-3')?.by['置く値'] ?? ''
-    expect(cell).toContain('`stop`')
-    expect(cell).toContain('`actualFinish`')
+    expect(cell).toContain('作成者が実績の終了を離したとき、`GRS` は、離した位置の日時を、完了（`PA-5`）なら `actualFinish` に、進行中または中断中（`PA-2` 〜 `PA-4`）なら `actualStop` に置くこと。')
+    expect(cell).toContain('作成者が非稼働日に実績の終了を置いたときも、`GRS` は、離した日を実績の最後の日とすること。')
     expect(isWorkingDay(CALENDAR, dayValue('2026-04-10'))).toBe(true)
     expect(isWorkingDay(CALENDAR, dayValue('2026-04-11'))).toBe(false)
     expect(isWorkingDay(CALENDAR, dayValue('2026-04-18'))).toBe(false)
@@ -216,7 +216,7 @@ describe('GO-3: a rest day released as the last day stays that day (JDG-67)', ()
   it('running, released on Saturday 18: stop is Saturday 18, actualStart kept, still not finished', () => {
     const { released, before, after } = releasedOn(RUNNING_UID, '2026-04-18')
     expect(released).toBe('2026-04-18')
-    expect(dayPart(after.stop)).toBe('2026-04-18')
+    expect(dayPart(after.actualStop)).toBe('2026-04-18')
     expect(after.actualFinish).toBeUndefined()
     expect(after.actualStart).toBe(before.actualStart)
   })
@@ -225,13 +225,13 @@ describe('GO-3: a rest day released as the last day stays that day (JDG-67)', ()
     const { released, before, after } = releasedOn(FINISHED_UID, '2026-04-11')
     expect(released).toBe('2026-04-11')
     expect(dayPart(after.actualFinish)).toBe('2026-04-11')
-    expect(after.stop).toBeUndefined()
+    expect(after.actualStop).toBeUndefined()
     expect(after.actualStart).toBe(before.actualStart)
   })
 
   it('running, released on its own start day: stop equals actualStart (one day, not refused)', () => {
     const { after } = releasedOn(RUNNING_UID, '2026-04-09')
-    expect(dayPart(after.stop)).toBe('2026-04-09')
+    expect(dayPart(after.actualStop)).toBe('2026-04-09')
     expect(dayPart(after.actualStart)).toBe('2026-04-09')
   })
 })

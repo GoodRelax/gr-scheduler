@@ -100,7 +100,6 @@ const task = (over: Partial<Task> & { readonly uid: number; readonly taskGroupId
   return {
     siblingIndex: over.uid,
     milestone: false,
-    percentComplete: 0,
     ...rest,
     grs: { style: blankTaskStyle(over.milestone === true), taskGroupId },
   } as unknown as Task
@@ -142,7 +141,7 @@ function fixtureDocument(): Document {
           finish: STONE_DAY,
           milestone: true,
           actualStart: STONE_DAY,
-          stop: STONE_DAY,
+          actualStop: STONE_DAY,
         }),
         task({
           uid: STARTED_BAR_UID,
@@ -150,7 +149,7 @@ function fixtureDocument(): Document {
           start: BAR_START,
           finish: STARTED_BAR_FINISH,
           actualStart: STARTED_BAR_ACTUAL_START,
-          stop: STARTED_BAR_ACTUAL_STOP,
+          actualStop: STARTED_BAR_ACTUAL_STOP,
         }),
       ],
       taskGroups: [

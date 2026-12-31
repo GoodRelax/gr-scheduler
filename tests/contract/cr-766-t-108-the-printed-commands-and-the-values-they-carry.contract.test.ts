@@ -34,7 +34,7 @@ const PRINTED_NOT_WRITTEN =
   'コードの命令の型と、`Agent API` の `applyCommands`（表 T-107 の `AM-7`）が受ける形は本表の原稿から生成し、手で書かない。'
 const MANUSCRIPT_IS_THE_TRUTH = '**文書を書き換える命令と、命令ごとに運ぶ値の唯一の正は `_source/document-commands.json` である。**'
 // Spec: PI-8
-const PI_8_GENERATED = '**全数と、命令ごとに運ぶ値は 表 T-108 が持ち、本型はその原稿から生成する**（`_assets/tbl-document-commands.md`）'
+const PI_8_GENERATED = '`ApplyDocumentChange` は表 T-108 の原稿から作る型を公開し、`Agent API` は画面専用の `CM-15` を除く公開用の命令だけを受け付ける。'
 // Why: CR-766 leaves section 7 of the glossary its heading and one pointer.
 const GLOSSARY_POINTER =
   '表 T-108（`DocumentCommand` の全数）と、命令ごとに運ぶ値は `_assets/tbl-document-commands.md` が持つ（原稿 `_source/document-commands.json`）。'

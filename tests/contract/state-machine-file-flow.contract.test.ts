@@ -113,6 +113,11 @@ const FILE_OPERATION_VALUES: Readonly<Record<string, readonly Loose[]>> = {
   awaitingBrokenSpotsAnswer: ['chooser', 'drop'].map((openRoute) => ({ openRoute, unreadColumns: ['colour'], leftOutTaskNames: ['Design', null], cutTexts: [{ holderKind: 'Task', holderName: 'Design', holderNumber: 1, column: 'Task.name', characterCount: 600, characterLimit: 512 }], leftOutHyperlinkUrls: [] })),
   leavingOutBrokenSpots: ['chooser', 'drop', 'reopen', 'baseline'].map((openRoute) => ({ openRoute })),
   writingDocumentFile: [{ fixBundle: null }, { fixBundle: FIX_BUNDLE }],
+  // Spec: OP-24, IMPS-1033
+  awaitingImportLimitationsAcceptance: ['chooser', 'drop', 'reopen', 'baseline'].map((openRoute) => ({
+    openRoute, incomingFile: { fileName: 'next.xml', byteLength: 120, documentTitle: null }, question: question('QN-5'),
+  })),
+  awaitingExportLimitationsAcceptance: [{ writeForm: { kind: 'export', format: 'IO-1' } }],
 }
 
 const CONFIRMATION_VALUES: Readonly<Record<string, readonly Loose[]>> = {
@@ -128,10 +133,10 @@ const CONFIRMATION_VALUES: Readonly<Record<string, readonly Loose[]>> = {
 
 // Spec: MG-11, MG-14, RS-73
 const ROOT_VALUES: readonly Loose[] = [
-  { openedFileName: null, droppedTaskNames: [], missingTaskNames: [], exceptionDaysWithUnreadTimes: [], reportedCounts: [] },
-  { openedFileName: 'plan.xml', droppedTaskNames: ['Task B', null], missingTaskNames: [], exceptionDaysWithUnreadTimes: [], reportedCounts: [] },
-  { openedFileName: 'plan.xml', droppedTaskNames: [], missingTaskNames: ['Task M'], exceptionDaysWithUnreadTimes: [], reportedCounts: [{ reason: 'RS-14', count: 3 }] },
-  { openedFileName: 'plan.xml', droppedTaskNames: [], missingTaskNames: [], exceptionDaysWithUnreadTimes: [{ fromDate: '2027-01-11T00:00:00', name: null }], reportedCounts: [] },
+  { openedFileName: null, skippedPredecessorLinks: [], droppedTaskNames: [], missingTaskNames: [], exceptionDaysWithUnreadTimes: [], reportedCounts: [] },
+  { openedFileName: 'plan.xml', skippedPredecessorLinks: [], droppedTaskNames: ['Task B', null], missingTaskNames: [], exceptionDaysWithUnreadTimes: [], reportedCounts: [] },
+  { openedFileName: 'plan.xml', skippedPredecessorLinks: [], droppedTaskNames: [], missingTaskNames: ['Task M'], exceptionDaysWithUnreadTimes: [], reportedCounts: [{ reason: 'RS-14', count: 3 }] },
+  { openedFileName: 'plan.xml', skippedPredecessorLinks: [], droppedTaskNames: [], missingTaskNames: [], exceptionDaysWithUnreadTimes: [{ fromDate: '2027-01-11T00:00:00', name: null }], reportedCounts: [] },
 ]
 
 function machine(name: string): RawMachine {
@@ -185,6 +190,8 @@ const EVENT_VARIANTS: Readonly<Record<string, readonly Loose[]>> = {
   documentFileWriteAsked: [
     { writeForm: { kind: 'save' }, fixBundle: null },
     { writeForm: { kind: 'export', format: 'MF-1' }, fixBundle: null },
+    // Spec: IMPS-1033
+    { writeForm: { kind: 'export', format: 'IO-1' }, fixBundle: null },
     { writeForm: { kind: 'beforeFixOverwrite' }, fixBundle: FIX_BUNDLE },
     { writeForm: { kind: 'beforeFixBackup' }, fixBundle: FIX_BUNDLE },
   ],
@@ -194,9 +201,15 @@ const EVENT_VARIANTS: Readonly<Record<string, readonly Loose[]>> = {
   changeQuestionRaised: [{ question: question('QN-1'), owedAction: CHANGE_WRITES }],
   newDocumentEntryPressed: [{ question: question('QN-5') }],
   grsResetEntryPressed: [{ question: question('QN-11') }],
-  flowSurfaceClosed: ['U-56', 'U-61', 'U-62', 'U-30'].map((surfaceName) => ({ surfaceName })),
+  flowSurfaceClosed: ['U-56', 'U-61', 'U-62', 'U-72', 'U-73', 'U-30'].map((surfaceName) => ({ surfaceName })),
   // Why: isReplacePermitted is read on the agentReopen road only (OP-22); both values walk every road.
-  documentFileRead: [false, true].map((isReplacePermitted) => ({ question: question('QN-5'), incomingFile: { fileName: 'next.json', byteLength: 120, documentTitle: null }, isReplacePermitted })),
+  // Spec: OP-24
+  documentFileRead: [false, true].flatMap((isReplacePermitted) => ['IO-2', 'IO-1'].map((documentFormat) => ({
+    question: question('QN-5'), incomingFile: { fileName: 'next.json', byteLength: 120, documentTitle: null }, isReplacePermitted, documentFormat,
+  }))),
+  limitationsAccepted: [{}],
+  // Spec: OP-4, OP-9
+  baselineQuestionRaised: [{ question: question('QN-22') }, { question: question('QN-23') }],
   documentOpenFailed: [{}],
   mergeMappingAsked: [{ mergeCandidates: CANDIDATES, unreadColumns: ['Notes'] }],
   brokenSpotsAsked: [
@@ -205,13 +218,13 @@ const EVENT_VARIANTS: Readonly<Record<string, readonly Loose[]>> = {
   ],
   brokenSpotsAccepted: [{}],
   documentOpenApplied: [
-    { droppedTaskNames: ['Task C', null], missingTaskNames: [], exceptionDaysWithUnreadTimes: [], reportedCounts: [], openedFileName: 'next.xml', openChoice: 'replace', isHandedDocument: false },
-    { droppedTaskNames: ['Task C'], missingTaskNames: ['Task M'], exceptionDaysWithUnreadTimes: [], reportedCounts: [], openedFileName: null, openChoice: 'merge', isHandedDocument: true },
-    { droppedTaskNames: [], missingTaskNames: ['Task M', null], exceptionDaysWithUnreadTimes: [], reportedCounts: [], openedFileName: null, openChoice: 'merge', isHandedDocument: false },
-    { droppedTaskNames: [], missingTaskNames: [], exceptionDaysWithUnreadTimes: [], reportedCounts: [], openedFileName: 'next.xml', openChoice: 'baseline', isHandedDocument: false },
-    { droppedTaskNames: [], missingTaskNames: [], exceptionDaysWithUnreadTimes: [], reportedCounts: [], openedFileName: null, openChoice: 'replace', isHandedDocument: true },
-    { droppedTaskNames: [], missingTaskNames: [], exceptionDaysWithUnreadTimes: [], reportedCounts: [{ reason: 'RS-51', count: 2 }], openedFileName: null, openChoice: 'merge', isHandedDocument: false },
-    { droppedTaskNames: [], missingTaskNames: [], exceptionDaysWithUnreadTimes: [{ fromDate: '2027-01-11T00:00:00', name: null }], reportedCounts: [], openedFileName: 'next.xml', openChoice: 'replace', isHandedDocument: false },
+    { skippedPredecessorLinks: [], droppedTaskNames: ['Task C', null], missingTaskNames: [], exceptionDaysWithUnreadTimes: [], reportedCounts: [], openedFileName: 'next.xml', openChoice: 'replace', isHandedDocument: false },
+    { skippedPredecessorLinks: [], droppedTaskNames: ['Task C'], missingTaskNames: ['Task M'], exceptionDaysWithUnreadTimes: [], reportedCounts: [], openedFileName: null, openChoice: 'merge', isHandedDocument: true },
+    { skippedPredecessorLinks: [], droppedTaskNames: [], missingTaskNames: ['Task M', null], exceptionDaysWithUnreadTimes: [], reportedCounts: [], openedFileName: null, openChoice: 'merge', isHandedDocument: false },
+    { skippedPredecessorLinks: [], droppedTaskNames: [], missingTaskNames: [], exceptionDaysWithUnreadTimes: [], reportedCounts: [], openedFileName: 'next.xml', openChoice: 'baseline', isHandedDocument: false },
+    { skippedPredecessorLinks: [], droppedTaskNames: [], missingTaskNames: [], exceptionDaysWithUnreadTimes: [], reportedCounts: [], openedFileName: null, openChoice: 'replace', isHandedDocument: true },
+    { skippedPredecessorLinks: [], droppedTaskNames: [], missingTaskNames: [], exceptionDaysWithUnreadTimes: [], reportedCounts: [{ reason: 'RS-51', count: 2 }], openedFileName: null, openChoice: 'merge', isHandedDocument: false },
+    { skippedPredecessorLinks: [], droppedTaskNames: [], missingTaskNames: [], exceptionDaysWithUnreadTimes: [{ fromDate: '2027-01-11T00:00:00', name: null }], reportedCounts: [], openedFileName: 'next.xml', openChoice: 'replace', isHandedDocument: false },
   ],
   overwriteQuestionRaised: [{ question: question('QN-4') }],
   documentFileSaved: [{ openedFileName: 'saved.xml' }, { openedFileName: null }],
@@ -272,6 +285,8 @@ function expectedEffect(branch: StateEffect, flow: Loose, event: Loose): Loose {
     case 'readDocumentFile':
       return { type: 'readDocumentFile', openRoute: openRouteOf(event) }
     case 'writeDocumentFile':
+      // Spec: IMPS-1033
+      if (event['type'] === 'limitationsAccepted') return { type: 'writeDocumentFile', writeForm: (flow['currentFileOperationState'] as Loose)['writeForm'] }
       return { type: 'writeDocumentFile', writeForm: event['writeForm'] }
     case 'importIncomingDocument':
       // Spec: FR-382, IMPS-2015
@@ -283,7 +298,7 @@ function expectedEffect(branch: StateEffect, flow: Loose, event: Loose): Loose {
         return { type: 'importIncomingDocument', answer: { kind: 'openChoice', openChoice: event['openChoice'] } }
       }
       // Spec: OP-15, OP-3
-      if (event['type'] === 'documentFileRead' && (flow['currentFileOperationState'] as Loose)['openRoute'] === 'baseline') {
+      if (['documentFileRead', 'limitationsAccepted'].includes(String(event['type'])) && (flow['currentFileOperationState'] as Loose)['openRoute'] === 'baseline') {
         return { type: 'importIncomingDocument', answer: { kind: 'openChoice', openChoice: 'baseline' } }
       }
       return { type: 'importIncomingDocument', answer: { kind: 'openChoice', openChoice: 'replace' } }
@@ -291,6 +306,9 @@ function expectedEffect(branch: StateEffect, flow: Loose, event: Loose): Loose {
       return { type: 'discardIncomingDocument' }
     case 'answerOverwriteQuestion':
       return { type: 'answerOverwriteQuestion', isProceeding: event['isProceeding'] }
+    // Spec: OP-4, OP-9
+    case 'answerBaselineQuestion':
+      return { type: 'answerBaselineQuestion', isProceeding: event['isProceeding'] }
     case 'carryOutOwedAction':
       return { type: 'carryOutOwedAction', owedAction: event['type'] === 'newDocumentEntryPressed' ? START_NEW : confirmation['owedAction'] }
     // Spec: FR-155, UN-21
@@ -320,6 +338,12 @@ function expectedCarried(target: string, before: Loose, event: Loose): Loose {
     }
   }
   if (target === 'awaitingMergeMapping') return { mergeCandidates: event['mergeCandidates'], unreadColumns: event['unreadColumns'] }
+  // Spec: OP-24, IMPS-1033
+  if (target === 'awaitingImportLimitationsAcceptance') {
+    return { openRoute: before['openRoute'], incomingFile: event['incomingFile'], question: event['question'] }
+  }
+  if (target === 'awaitingExportLimitationsAcceptance') return { writeForm: event['writeForm'] }
+  if (target === 'writingDocumentFile' && type === 'limitationsAccepted') return { fixBundle: null }
   if (target === 'writingDocumentFile') {
     const kind = (event['writeForm'] as Loose)['kind']
     return { fixBundle: kind === 'beforeFixOverwrite' || kind === 'beforeFixBackup' ? event['fixBundle'] : null }
@@ -386,7 +410,7 @@ function expectedRoot(root: RawBranch | undefined, flow: Loose, event: Loose): L
           }
         : { ...kept, openedFileName: name }
     case 'flowSurfaceClosed':
-      return { ...kept, droppedTaskNames: [], missingTaskNames: [], exceptionDaysWithUnreadTimes: [], reportedCounts: [] }
+      return { ...kept, skippedPredecessorLinks: [], droppedTaskNames: [], missingTaskNames: [], exceptionDaysWithUnreadTimes: [], reportedCounts: [] }
     case 'newDocumentApplied':
       return { ...kept, openedFileName: null }
     default:
@@ -500,7 +524,7 @@ describe('SS-5: screen, notifications and gesture events leave the fileFlow regi
   }
   const busy = withFlow({
     openedFileName: 'plan.xml',
-    droppedTaskNames: ['Task B'],
+    skippedPredecessorLinks: [], droppedTaskNames: ['Task B'],
     missingTaskNames: ['Task M'],
     currentFileOperationState: { kind: 'awaitingOpenChoice', incomingFile: { fileName: 'next.json', byteLength: 120, documentTitle: null } },
     currentConfirmationState: { kind: 'questionAsked', question: question('QN-5'), owedAction: null },
@@ -523,12 +547,14 @@ describe('SF-3 (T-290): the one landing the generated sweep does not reach (the 
   // Why: a landing that carries the very lists the region already holds moves no axis and no carried value (SF-3), yet the report surface is still raised.
   it('FR-023: a landing that reports the lists already held keeps the same fileFlow reference and still raises U-62', () => {
     const dropped = ['Task A']
+    const skipped: readonly Loose[] = []
     const missing = ['Task B']
     const counts = [{ reason: 'IR-1', count: 2 }]
     // Why: a merge carries exceptionDaysWithUnreadTimes as well, and empty (T-290, RS-114).
     const exceptionDays: readonly Loose[] = []
     const session = withFlow({
       droppedTaskNames: dropped,
+      skippedPredecessorLinks: skipped,
       missingTaskNames: missing,
       exceptionDaysWithUnreadTimes: exceptionDays,
       reportedCounts: counts,
@@ -538,6 +564,7 @@ describe('SF-3 (T-290): the one landing the generated sweep does not reach (the 
     const event = {
       type: 'documentOpenApplied',
       droppedTaskNames: dropped,
+      skippedPredecessorLinks: skipped,
       missingTaskNames: missing,
       exceptionDaysWithUnreadTimes: exceptionDays,
       reportedCounts: counts,

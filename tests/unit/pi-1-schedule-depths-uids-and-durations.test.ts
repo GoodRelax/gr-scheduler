@@ -46,8 +46,9 @@ const S_125_ROOT = '`parentId` が `null` の `TaskGroup` が深さ 1 である'
 const S_115_ROOT = '`parentTaskUid` が `null` の `Task` が深さ 1 である'
 const AT_20_HIGHEST = '発番済みの `uid` の最大値。'
 const IV_4_NO_RING = '`Task.parentTaskUid` がたどる親タスクと子タスクの関係が循環しないこと'
-const EX_9_FORM = '`GRS` は、書く時間の量を `PTnHnMnS` の形とすること'
-const EX_9_THREE = '`GRS` は、書く時間の量に、時・分・秒の 3 つを必ず置くこと。'
+// Spec: EX-9
+const EX_9_FORM = '`GRS` が期間や作業時間を計算したとき、`GRS` は、時・分・秒をすべて含む `PTnHnMnS` の形で時間の量を書くこと（`EX-12` の `ManualDuration` を除く）。'
+const EX_9_PRESERVED_FORMAT = '`GRS` は、`EX-4` で書式を保つ時間の量を元の字面で書くこと。'
 
 /** @purity pure */
 function group(id: string, parentTaskGroupId: string | null): TaskGroup {
@@ -75,8 +76,9 @@ describe('PI-1: the rows the specification states', () => {
     expect(SETTINGS_TABLE).toContain(S_115_ROOT)
     expect(ERD_DETAIL).toContain(AT_20_HIGHEST)
     expect(DESIGN).toContain(IV_4_NO_RING)
+    // Spec: EX-9
     expect(REQUIREMENTS).toContain(EX_9_FORM)
-    expect(REQUIREMENTS).toContain(EX_9_THREE)
+    expect(REQUIREMENTS).toContain(EX_9_PRESERVED_FORMAT)
   })
 })
 

@@ -67,21 +67,28 @@ const NOTIFICATION_ROSTER = unbroken(readRepoFile(
   'utf8',
 ))
 
-const FR_012_RECOUNT_ON_CALENDAR_EDIT =
-  '稼働日のカレンダーが変わったとき、`GRS` は、格納済みの完了率を数え直すこと。'
+// Spec: IMPS-464, IMPS-465, IMPS-466, IMPS-467, IMPS-468
+const CALENDAR_RATIO_CALCULATION =
+  'プロジェクトカレンダーが変わったとき、`GRS` は変更後の稼働時間から予実期間比を求めること。'
 
-// Why: this is the clause as rewritten for FR-054 (instants, working time in minutes).
-const FR_012_TELL_WITH_A_COUNT =
-  '`GRS` がカレンダーの編集で完了率を数え直したとき、`GRS` は、数え直したことを、値が変わった `Task` の件数を添えて告げること（作法は 表 T-037 の `NT-3`、理由は 表 T-233 の `RS-52`）。'
+const CALENDAR_RATIO_NOTIFICATION =
+  '作成者がプロジェクトカレンダーを編集して予実期間比が変わったとき、`GRS` は値が変わったタスクの件数を表 T-233 の `RS-52` で知らせること（表 T-037 の `NT-3`）。'
 
-const FR_012_SAME_WRITE =
-  '稼働日のカレンダーが変わったとき、`GRS` は、完了率の数え直しをカレンダーの変更と同じ書き込みの中で行うこと。'
+const RATIO_STORAGE_EXCLUSION =
+  '`GRS` は、タスクの予実期間比の値を `GRS JSON` に書かないこと。'
 
-const FR_012_NOT_A_SECOND_WRITE =
-  '`GRS` は、完了率の数え直しを、カレンダーの変更と別の書き込みに分けないこと。'
+const RATIO_HISTORY_EXCLUSION =
+  '`GRS` は、予実期間比の計算を編集履歴に加えないこと。'
 
-const RS_52_NEVER_SILENTLY =
-  '`GRS JSON` を読んだとき（`FR-012`）である。⭐ **件数を添えること** —— **値が変わった `Task` の数である。**⛔ **黙って数え直してはならない（MUST NOT）'
+const OPENED_DOCUMENT_RATIO =
+  '`GRS` が `GRS JSON` を読んだとき、`GRS` は文書の日付とプロジェクトカレンダーから予実期間比を求めること（`GRS HTML` の `IO-7` と `Agent API` の `AM-8` を含む）。'
+
+const OPENED_DOCUMENT_NOTIFICATION_EXCLUSION =
+  '`GRS` は、文書を開いたときの計算を `RS-52` で知らせないこと。'
+
+// Spec: RS-52
+const RS_52_CHANGED_TASK_COUNT =
+  '作成者がプロジェクトカレンダーを編集して予実期間比が変わったとき、`GRS` は値が変わったタスクの件数を通知すること（`IMPS-465`）。'
 
 const GR_21_LENGTH_IS_THE_VISIBLE_FRACTION =
   '`GRS` は、`Scroll Thumb` の長さを、`Scroll Track` の長さに対する「見えている範囲 ÷ 全体」の割合にすること。'
@@ -131,11 +138,13 @@ const FR_060_NO_HANDLE_IN_BROWSER_STORAGE =
   '`GRS` は、ファイルの取っ手を `localStorage` や `IndexedDB` へ保存しないこと。'
 
 const CLAUSES: readonly (readonly [string, string])[] = [
-  ['FR-012 (MUST) -- a calendar edit re-counts the stored percent complete', FR_012_RECOUNT_ON_CALENDAR_EDIT],
-  ['FR-012 (MUST) -- the telling carries the count of Tasks whose value moved', FR_012_TELL_WITH_A_COUNT],
-  ['FR-012 (MUST) -- inside the same write as the calendar change', FR_012_SAME_WRITE],
-  ['FR-012 (MUST NOT) -- never split into a second write', FR_012_NOT_A_SECOND_WRITE],
-  ['T-233 RS-52 (MUST NOT) -- never re-count silently', RS_52_NEVER_SILENTLY],
+  ['IMPS-464: a calendar edit changes the working time used for the ratio', CALENDAR_RATIO_CALCULATION],
+  ['IMPS-465: a calendar edit reports the number of changed ratios', CALENDAR_RATIO_NOTIFICATION],
+  ['IMPS-466: the ratio is absent from GRS JSON', RATIO_STORAGE_EXCLUSION],
+  ['IMPS-467: calculating the ratio creates no history entry', RATIO_HISTORY_EXCLUSION],
+  ['RS-52: calendar edits report the number of affected tasks', RS_52_CHANGED_TASK_COUNT],
+  ['IMPS-468: opening a document calculates the ratio from dates and the calendar', OPENED_DOCUMENT_RATIO],
+  ['IMPS-468: opening a document produces no calendar edit notification', OPENED_DOCUMENT_NOTIFICATION_EXCLUSION],
   ['T-023d GR-21 (MUST) -- the length is the visible fraction', GR_21_LENGTH_IS_THE_VISIBLE_FRACTION],
   ['T-023d GR-21 (MUST) -- the floor of that length is S-205', GR_21_FLOOR_IS_S_205],
   ['FR-051 (MUST) -- working the bar changes the display position', FR_051_SCROLLBAR_MOVES_THE_VIEW],

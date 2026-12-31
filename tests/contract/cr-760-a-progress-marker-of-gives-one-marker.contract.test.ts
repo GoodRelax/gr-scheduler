@@ -16,6 +16,7 @@ import {
   DIAGNOSED,
   MARKER_STATUS_DATE,
   MARKER_TASKS,
+  STOPPED_START_SPEC,
   calendarDayOf,
   markerDocument,
   markerTask,
@@ -23,7 +24,7 @@ import {
   progressMarkerSeam,
   type MarkerTask,
 } from './cr-760-stage'
-import { REQUIREMENTS, cellOf } from './cr-731-stage'
+import { REQUIREMENTS, cellOf, documentOf } from './cr-731-stage'
 import { specTable } from './spec-table'
 
 const DOCUMENT = markerDocument()
@@ -36,6 +37,13 @@ const taskOf = (uid: number): Task => {
 }
 
 const caseName = (task: MarkerTask): string => `${task.name} (${task.state}${task.late === null ? '' : `, late by ${task.late}`})`
+
+// Spec: T-019, IMPS-388, RS-120, VC-7
+describe('T-019 -- an unstarted task holding a resume day no longer reaches the marker', () => {
+  it('the bench refuses the former Stopped start row as a whole', () => {
+    expect(() => documentOf([STOPPED_START_SPEC], { statusDate: MARKER_STATUS_DATE })).toThrow(/matches no row of table T-019/)
+  })
+})
 
 describe('PI-1 progressMarkerOf -- the manuscript these cases read', () => {
   it('PI-1 publishes progressMarkerOf, says how it is called, and forbids a copy of the order', () => {

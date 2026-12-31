@@ -41,6 +41,7 @@ interface Told {
 }
 
 // Why: the finished sentences the owner accepted (BGQA104 table C, the omission aspects by BGQA106), one per finding reason that shows values.
+// Why: VC-5, VC-6, VC-7 and VO-2 are retired by CR-949 (table T-019 admits none of their combinations), so their reasons are gone from the list.
 const TOLD: readonly Told[] = [
   {
     findingReason: 'dependencyCycle',
@@ -65,24 +66,6 @@ const TOLD: readonly Told[] = [
     values: { milestone: true, start: S('03-01'), finish: F('03-03') },
     ja: 'マイルストーンなのに開始と終了が違う（予定開始日: 2027/03/01、予定終了日: 2027/03/03）',
     en: 'A milestone whose start and finish differ (Planned Start: 2027/03/01; Planned Finish: 2027/03/03)',
-  },
-  {
-    findingReason: 'percentCompleteWithoutActualStart',
-    values: { percentComplete: 30, actualStart: null },
-    ja: '完了率が 0 より大きいのに実績開始が無い（完了率: 30%、実績開始日: （空白））',
-    en: 'Progress above 0 but no actual start (% Complete: 30%; Actual Start: (Blanks))',
-  },
-  {
-    findingReason: 'actualFinishWithoutActualStart',
-    values: { actualFinish: F('03-10'), actualStart: null },
-    ja: '実績終了があるのに実績開始が無い（実績終了日: 2027/03/10、実績開始日: （空白））',
-    en: 'An actual finish but no actual start (Actual Finish: 2027/03/10; Actual Start: (Blanks))',
-  },
-  {
-    findingReason: 'stopOrResumeWithoutActualStart',
-    values: { percentComplete: 0, actualStart: null, stop: null, resume: S('03-15') },
-    ja: '未着手なのに中断または再開の日を持つ（完了率: 0%、実績開始日: （空白）、中断日: （空白）、再開予定日: 2027/03/15）',
-    en: 'Not started but has a stop or resume date (% Complete: 0%; Actual Start: (Blanks); Stop Date: (Blanks); Resume Date: 2027/03/15)',
   },
   {
     findingReason: 'parentFinishedChildUnfinished',
@@ -158,21 +141,15 @@ const TOLD: readonly Told[] = [
   },
   {
     findingReason: 'actualDateAfterStatusDate',
-    values: { actualStart: S('04-02'), stop: null, actualFinish: null },
-    ja: '実績の日付が基準日より後（実績開始日: 2027/04/02、中断日: （空白）、実績終了日: （空白））',
-    en: 'An actual date is after the status date (Actual Start: 2027/04/02; Stop Date: (Blanks); Actual Finish: (Blanks))',
+    values: { actualStart: S('04-02'), actualStop: null, actualFinish: null },
+    ja: '実績の日付が基準日より後（実績開始日: 2027/04/02、実績最終日: （空白）、実績終了日: （空白））',
+    en: 'An actual date is after the status date (Actual Start: 2027/04/02; Actual Stop: (Blanks); Actual Finish: (Blanks))',
   },
   {
     findingReason: 'actualStartMissing',
     values: { start: S('03-01'), actualStart: null },
     ja: '実績開始が入力されていない（予定開始日: 2027/03/01、実績開始日: （空白））',
     en: 'Actual start not entered (Planned Start: 2027/03/01; Actual Start: (Blanks))',
-  },
-  {
-    findingReason: 'finishPassedWithoutActualFinishOrStop',
-    values: { finish: F('03-10'), actualStart: S('03-02'), actualFinish: null, stop: null },
-    ja: '予定終了日を過ぎたのに、実績終了も中断も入力されていない（予定終了日: 2027/03/10、実績開始日: 2027/03/02、実績終了日: （空白）、中断日: （空白））',
-    en: 'Past the planned finish but no actual finish or stop entered (Planned Finish: 2027/03/10; Actual Start: 2027/03/02; Actual Finish: (Blanks); Stop Date: (Blanks))',
   },
   {
     findingReason: 'successorStartedPredecessorUnfinished',
@@ -333,7 +310,8 @@ const codesIn = (cell: string): readonly string[] => [...cell.matchAll(/`([^`]+)
 
 // Spec: T-752, FK-1, FK-2, FK-3, FK-4, FK-5, FK-6, FK-7, FK-8, FK-9, FK-10, FK-11, FK-12, FK-13, FK-14, FK-15, FK-16, FK-17, FK-18, FK-19, FK-20, FK-21
 describe('T-752 -- the order of the items', () => {
-  const orders = specTable('T-752').rows.flatMap((row) =>
+  // Why: a retired row (FK-4, FK-5, FK-6, FK-19 since CR-949) names its old aspect only to say it is gone.
+  const orders = specTable('T-752').rows.filter((row) => !(row.by['観点'] ?? '').startsWith('（欠番')).flatMap((row) =>
     codesIn(row.by['観点'] ?? '').map((aspectRow) => ({ aspectRow, keys: codesIn((row.by['項目の並び（値の鍵、左から）'] ?? '').split('（')[0] ?? '') })))
 
   it('the table orders every finding reason the sentences cover', () => {
@@ -386,8 +364,8 @@ describe('T-751 -- the four places read the same sentence', () => {
   it.each(LANGUAGES)('%s: the reason, the finding of a fix proposal and of the fix log, the refusal notification, the copy and the .tsv', (language) => {
     const document = documentOf(
       [
-        { uid: 2, name: 'P', start: S('05-10'), finish: F('05-21'), actualStart: S('05-10'), actualFinish: F('05-21'), percentComplete: 100 },
-        { uid: 5, name: NAME_OF[language], start: S('05-10'), finish: F('05-21'), actualStart: S('05-10'), percentComplete: 50, parent: 2 },
+        { uid: 2, name: 'P', start: S('05-10'), finish: F('05-21'), actualStart: S('05-10'), actualFinish: F('05-21') },
+        { uid: 5, name: NAME_OF[language], start: S('05-10'), finish: F('05-21'), actualStart: S('05-10'), parent: 2 },
       ],
       { statusDate: F('05-31') },
     )

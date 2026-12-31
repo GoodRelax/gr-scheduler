@@ -78,7 +78,7 @@ export interface EditDocumentSettingsSet {
     readonly isActualBarVisible?: NonNullable<NonNullable<DocumentSettings['scheduleCanvasElements']>['isActualBarVisible']>
     readonly isBaselineOutlineVisible?: NonNullable<NonNullable<DocumentSettings['scheduleCanvasElements']>['isBaselineOutlineVisible']>
     readonly isAssigneeLabelVisible?: NonNullable<NonNullable<DocumentSettings['scheduleCanvasElements']>['isAssigneeLabelVisible']>
-    readonly isPercentCompleteLabelVisible?: NonNullable<NonNullable<DocumentSettings['scheduleCanvasElements']>['isPercentCompleteLabelVisible']>
+    readonly isActualToPlannedDurationLabelVisible?: NonNullable<NonNullable<DocumentSettings['scheduleCanvasElements']>['isActualToPlannedDurationLabelVisible']>
     readonly isProgressStatusMarkVisible?: NonNullable<NonNullable<DocumentSettings['scheduleCanvasElements']>['isProgressStatusMarkVisible']>
     readonly isPlanDatesVisible?: NonNullable<NonNullable<DocumentSettings['scheduleCanvasElements']>['isPlanDatesVisible']>
     readonly isDependencyLineVisible?: NonNullable<NonNullable<DocumentSettings['scheduleCanvasElements']>['isDependencyLineVisible']>
@@ -731,7 +731,7 @@ export type VisibleElement =
   | 'scheduleCanvasElements.isDateGridLinesVisible'
   | 'scheduleCanvasElements.isTaskGroupGridLinesVisible'
   | 'scheduleCanvasElements.isAssigneeLabelVisible'
-  | 'scheduleCanvasElements.isPercentCompleteLabelVisible'
+  | 'scheduleCanvasElements.isActualToPlannedDurationLabelVisible'
   | 'scheduleCanvasElements.isDependencyLineVisible'
   | 'scheduleCanvasElements.isPlanDatesVisible'
 // </generated>

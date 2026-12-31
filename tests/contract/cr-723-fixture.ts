@@ -52,7 +52,6 @@ export function scheduleFixture(): Loose {
     start: `${from}T00:00:00`,
     finish: `${to}T00:00:00`,
     milestone: false,
-    percentComplete: 0,
     siblingIndex: at,
     grs: {
       style: { taskShape: 'rectangle', fill: { color: THEME, opacityPercent: 100 }, stroke: { color: THEME, opacityPercent: 100, widthPx: 1 } },

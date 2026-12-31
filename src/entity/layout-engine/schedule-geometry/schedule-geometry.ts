@@ -136,7 +136,6 @@ export interface MarkerGeometry {
 export interface ResumeGeometry {
   readonly arm: Path
   readonly head: Path
-  readonly isValid: boolean
   readonly box: ScreenRect
   readonly dash: Path
   readonly isUndecided: boolean

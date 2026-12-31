@@ -126,7 +126,7 @@ const TASK_TABLE: TableColumns<TaskSearchRow> = {
     'SQ-2': (row) => (row.assigneeNames.length === 0 ? [BLANK_SEARCH_VALUE] : row.assigneeNames),
     'SQ-5': (row) => [searchTaskStateOf(row)],
     'SQ-14': (row) => [taskTypeOf(row.milestone)],
-    'SQ-11': (row) => [percentText(row.percentComplete)],
+    'SQ-11': (row) => [percentText(row.actualToPlannedDurationPercent)],
     'SQ-6': (row) => [row.rowPath.join(TASK_GROUP_PATH_SEPARATOR)],
   },
   dates: {
@@ -286,8 +286,8 @@ export interface TableRowCells {
 export const STORED_COLUMN_OF_ROW: Readonly<Record<SearchColumn, StoredColumn>> = {
   'SQ-1': 'taskName', 'SQ-2': 'resourceNames', 'SQ-3': 'start', 'SQ-4': 'finish', 'SQ-5': 'progressStatus',
   'SQ-6': 'taskGroupPath', 'SQ-7': 'text', 'SQ-8': 'taskGroupName', 'SQ-9': 'leaderTargetDay',
-  'SQ-11': 'percentComplete', 'SQ-12': 'actualStart', 'SQ-13': 'actualFinish', 'SQ-14': 'taskType',
-  'DT-1': 'diagnosisStatus', 'DT-2': 'resourceNames', 'DT-3': 'percentComplete', 'DT-4': 'taskName',
+  'SQ-11': 'actualToPlannedDurationPercent', 'SQ-12': 'actualStart', 'SQ-13': 'actualFinish', 'SQ-14': 'taskType',
+  'DT-1': 'diagnosisStatus', 'DT-2': 'resourceNames', 'DT-3': 'actualToPlannedDurationPercent', 'DT-4': 'taskName',
   'DT-5': 'planDates', 'DT-6': 'actualDates', 'DT-10': 'estimatedFinish', 'DT-7': 'diagnosisReason', 'DT-9': 'taskType',
   'RQ-2': 'resourceName', 'RQ-3': 'resourceSelectionStatus', 'RQ-4': 'assignedTaskCount', 'RQ-5': 'assignedTaskNames',
 }

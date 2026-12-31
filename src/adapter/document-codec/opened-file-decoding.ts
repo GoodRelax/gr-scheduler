@@ -9,7 +9,7 @@ import { withLostLeaderLinesRemoved } from '../../use-case/edit-document/edit-do
 import type { ExchangeFormat } from './document-codec'
 import { documentFromEmbeddedHtml } from './embedded-html-codec'
 import { documentFromJson, type BrokenSpotsRepair, type JsonRefusalReason } from './json-codec'
-import { documentFromMspdi } from './mspdi-codec'
+import { documentFromMspdi, type MspdiExclusions, type TaskStructureFault } from './mspdi-codec'
 import type { UnusableMspdiValue } from './mspdi-xml'
 
 const NOT_OPENABLE_HTML_REASON: 'RS-67' = 'RS-67'
@@ -18,10 +18,11 @@ const NOT_MSPDI_SCHEMA_REASON: 'RS-96' = 'RS-96'
 
 const UNUSABLE_MSPDI_VALUE_REASON: 'RS-109' = 'RS-109'
 
+const NO_EXCLUSIONS: MspdiExclusions = Object.freeze({ droppedTaskNames: [], skippedPredecessorLinks: [] })
+
 export interface DecodedIntake {
   readonly document: Document
   readonly clampedCount: number
-  readonly recountedCount: number
   readonly duplicateLeaves: number
   readonly droppedHyperlinks: number
   readonly shortenedSlopeTasks: number
@@ -30,6 +31,7 @@ export interface DecodedIntake {
   readonly isNewerFormat: boolean
   // Spec: RS-114
   readonly exceptionDaysWithUnreadTimes: Extract<ReturnType<typeof documentFromMspdi>, { readonly ok: true }>['exceptionDaysWithUnreadTimes']
+  readonly exclusions: MspdiExclusions
 }
 
 export interface RefusedIntake {
@@ -50,6 +52,31 @@ export interface BrokenIntake {
 // Why: a readable MSPDI refused for a row (MR-4) has no row of its own in table T-233, so each fault falls to RS-15.
 export interface UnreadableMspdi {
   readonly unlistedFaultCount: number
+  readonly structureRefusals: readonly MspdiStructureRefusal[]
+}
+
+interface MspdiStructureRefusal {
+  readonly rule: 'IV-1' | 'IV-2' | 'MR-10'
+  readonly at: string
+  readonly what: string
+}
+
+// Why: a predecessor ring keeps MR-10, no row of table T-220, so it falls to RS-15 until BGQA143 Q4 names its words.
+const STRUCTURE_RULE_OF: { readonly [Reason in TaskStructureFault['reason']]: MspdiStructureRefusal['rule'] } = {
+  duplicateTaskUid: 'IV-1',
+  missingParentTask: 'IV-2',
+  predecessorCycle: 'MR-10',
+}
+
+// Spec: MR-10, MR-15, FR-076
+/** @purity pure */
+function unreadableMspdiOf(read: Extract<ReturnType<typeof documentFromMspdi>, { readonly ok: false }>): UnreadableMspdi {
+  const { reason } = read
+  if (reason !== 'duplicateTaskUid' && reason !== 'missingParentTask' && reason !== 'predecessorCycle') {
+    return { unlistedFaultCount: read.faults.length, structureRefusals: [] }
+  }
+  const rule = STRUCTURE_RULE_OF[reason]
+  return { unlistedFaultCount: 0, structureRefusals: read.faults.map(/** @purity pure */ (fault) => ({ rule, at: fault.at, what: fault.what })) }
 }
 
 // Spec: IMPS-2109
@@ -60,17 +87,17 @@ function decodedJsonIntake(read: Extract<ReturnType<typeof documentFromJson>, { 
     document,
     removedLeaderLines,
     clampedCount: read.clampedCount,
-    recountedCount: read.recountedCount,
     duplicateLeaves: 0,
     droppedHyperlinks: 0,
     shortenedSlopeTasks: 0,
     unlistedNoticeCount: 0,
     isNewerFormat: read.formatVersion === 'newerThanKnown',
     exceptionDaysWithUnreadTimes: [],
+    exclusions: NO_EXCLUSIONS,
   }
 }
 
-// Spec: OP-12, FR-073, IMPS-1074, IMPS-1075, IMPS-469, IMPS-1071, IMPS-2022, IMPS-2033, IMPS-2108, FR-012, FR-021
+// Spec: OP-12, FR-073, IMPS-1074, IMPS-1075, IMPS-469, IMPS-1071, IMPS-2022, IMPS-2033, IMPS-2108, FR-012, FR-021, MR-18, RS-121
 /** @purity pure */
 export function decodedDocument(
   format: ExchangeFormat,
@@ -93,7 +120,7 @@ export function decodedDocument(
   const read = documentFromMspdi(text, current)
   if (!read.ok && read.reason === 'notConformingToSchema') return read.isNotXml === true ? { refusal: NOT_MSPDI_SCHEMA_REASON, isNotParsed: true } : { refusal: NOT_MSPDI_SCHEMA_REASON }
   if (!read.ok && read.unusableValue !== undefined) return { refusal: UNUSABLE_MSPDI_VALUE_REASON, unusableValue: read.unusableValue }
-  if (!read.ok) return { unlistedFaultCount: read.faults.length }
+  if (!read.ok) return unreadableMspdiOf(read)
   const dropped = withRunningHyperlinksDropped(read.document.scheduleData)
   return {
     document: { ...read.document, scheduleData: dropped.scheduleData },
@@ -101,11 +128,11 @@ export function decodedDocument(
     shortenedSlopeTasks: read.shortenedSlopeTasks,
     removedLeaderLines: 0,
     clampedCount: 0,
-    recountedCount: 0,
     duplicateLeaves: read.duplicateLeaves,
     unlistedNoticeCount: read.notices.length,
     isNewerFormat: false,
     exceptionDaysWithUnreadTimes: read.exceptionDaysWithUnreadTimes,
+    exclusions: { droppedTaskNames: read.droppedTaskNames, skippedPredecessorLinks: read.skippedPredecessorLinks },
   }
 }
 

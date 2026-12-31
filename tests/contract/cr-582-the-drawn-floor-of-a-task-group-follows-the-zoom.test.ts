@@ -93,7 +93,6 @@ function taskOf(uid: number, taskGroupId: string): Record<string, unknown> {
     start: '2026-04-06T08:00:00',
     finish: '2026-04-10T17:00:00',
     milestone: false,
-    percentComplete: 0,
     grs: { style: blankTaskStyle(false), taskGroupId },
   }
 }

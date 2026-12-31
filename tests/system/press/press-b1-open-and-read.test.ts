@@ -10,10 +10,14 @@ import {
   APP_URL,
   HOST_STUB,
   VIEWPORT,
+  acceptExportLimitations,
   answerConfirmation,
+  countedPercentOf,
   enableAgentApi,
   icon,
+  passImportLimitations,
   press,
+  proceedThroughQuestions,
   readDocument,
   readSample,
   savedFiles,
@@ -97,12 +101,14 @@ const dismissAll = async (): Promise<void> => {
 const openFile = async (name: string, text: string, choice: 'IC-71' | 'IC-72' = 'IC-71'): Promise<void> => {
   await page.evaluate((given) => void ((window as any).__grsNextOpen = given), { name, text })
   await press(page, 'IC-1')
+  // Why: an MSPDI open shows U-72 before U-56 (OP-24), and QN-22 may come before QN-5 (OP-4).
+  await passImportLimitations(page)
   await page.waitForSelector(OPEN_AS, { timeout: 1_500 }).catch(() => undefined)
   if (await page.locator(OPEN_AS).count()) {
     await page.click(icon(choice, OPEN_AS))
     await page.waitForFunction((s) => document.querySelector(s.open) === null || document.querySelector(s.confirm) !== null, { open: OPEN_AS, confirm: CONFIRM })
   }
-  if (await page.locator(CONFIRM).count()) await answerConfirmation(page, 'proceed')
+  await proceedThroughQuestions(page)
   await settle(page)
 }
 
@@ -111,6 +117,8 @@ const writeOut = async (format: string): Promise<{ name: string; text: string }>
   const before = (await savedFiles(page)).length
   await press(page, 'IC-2')
   await page.click('[data-role="Save As Dialog"] [data-format="' + format + '"]')
+  // Why: an MSPDI write shows U-73 before the file is written (IMPS-1033).
+  if (format === 'IO-1') await acceptExportLimitations(page)
   await expect.poll(async () => (await savedFiles(page)).length).toBe(before + 1)
   await settle(page)
   return (await savedFiles(page))[before]!
@@ -354,18 +362,17 @@ test('DFC-3491: a task dated far outside the accepted range is dropped and named
   expect(report, 'IMPS-937: the dropped task is not named').toContain('Year 75 start')
 })
 
-// Spec: FR-076, IMPS-1135, RS-81, FR-012
-test('DFC-2310: a file holding a task with no start and no finish tells RS-81 with its next step until OK, not RS-15, and leaves the document', async () => {
-  const before = await documentText()
+// Spec: MR-11, MR-18, RS-50, IMPS-937, RS-81, IMPS-478
+// Why: CR-949 kept RS-81 for a GRS JSON task (IMPS-478); an MSPDI task without dates is left out by MR-11 instead.
+test('DFC-2310: an MSPDI holding a task with no start and no finish leaves that task out and lists it (RS-50), not RS-81 or RS-15', async () => {
   const noDates = mspdiTask(52, 'No dates', '<Duration>PT40H0M0S</Duration><DurationFormat>7</DurationFormat>')
   await openFile('press-2310.xml', mspdi(mspdiTask(51, 'Has dates') + noDates))
-  // Why: NT-1 "show" stays until OK; a notification that leaves by time would be gone after this wait.
-  await page.waitForTimeout(6_000)
   const told = await shownNow()
-  expect(told, `RS-81 is not standing; shown: ${told.slice(0, 300)}`).toContain(reason('RS-81').text.en)
-  expect(told, 'RS-81 has no next step').toContain(reason('RS-81').nextStep.en)
+  expect(told, `RS-50 is not listed; shown: ${told.slice(0, 300)}`).toContain(reason('RS-50').text.en)
+  expect(told, 'MR-18: the left-out task is not named').toContain('No dates')
+  expect(told, 'RS-81 is for a GRS JSON task (IMPS-478)').not.toContain(reason('RS-81').text.en)
   expect(told, 'the refusal was folded into RS-15').not.toContain(reason('RS-15').text.en)
-  expect(await documentText(), 'the refused file changed the document').toBe(before)
+  expect(await taskNames(), 'MR-11: only the dated task came in').toEqual(['Has dates'])
 })
 
 // Spec: FR-054, IMPS-765, IV-14, EX-4
@@ -386,7 +393,7 @@ test('DFC-2455: date-only strings read as the first and last working moments, so
   await openFile('press-2455.json', JSON.stringify(d))
   const read = await readDocument(page)
   expect(read.scheduleData.tasks.map((one) => one['name']), 'premise: the date-only document opened').toEqual(['Dates only'])
-  expect(read.scheduleData.tasks[0]?.['percentComplete'], 'FR-012 / IMPS-767: the percent complete is not 100').toBe(100)
+  expect(await countedPercentOf(page, 1), 'FR-012 / IMPS-767: the Actual to Planned Duration is not 100').toBe(100)
   const xml = (await writeOut('IO-1')).text
   const block = /<Task>(?:(?!<\/Task>)[\s\S])*?<Name>Dates only<\/Name>[\s\S]*?<\/Task>/.exec(xml)?.[0] ?? ''
   expect(/<Duration>([^<]*)<\/Duration>/.exec(block)?.[1], 'IMPS-767: the plan is not three working days (PT24H0M0S)').toBe('PT24H0M0S')
@@ -470,8 +477,9 @@ test('DFC-720: Ctrl+S on a document opened from MSPDI writes GRS JSON and never 
   }
 })
 
-// Spec: EX-3, EX-6, RS-77, RS-15, RS-96, IMPS-2022, SCN-76, IMPS-1126
-test('DFC-557: MSPDI reading and writing tell what the reader and writer report -- an unreadable file (RS-96), a progress edit on a file with work (RS-77), no free slope frame (RS-15)', async () => {
+// Spec: EX-6, RS-15, RS-96, IMPS-2022, SCN-76, IMPS-1126
+// Why: the step on a progress edit over imported work left with CR-949, which writes no imported work back (EX-52).
+test('DFC-557: MSPDI reading and writing tell what the reader and writer report -- an unreadable file (RS-96), no free slope frame (RS-15)', async () => {
   const before = await documentText()
   await openFile('press-557-broken.xml', '<?xml version="1.0"?><Project xmlns="http://schemas.microsoft.com/project"><Tasks><Task></Project>')
   const toldBroken = await shownNow()
@@ -480,20 +488,6 @@ test('DFC-557: MSPDI reading and writing tell what the reader and writer report 
   expect(toldBroken, 'IMPS-2022: RS-96 names the MSPDI schemas GRS reads').toContain(reason('RS-96').nextStep.en)
   expect(toldBroken, 'SCN-76: the unreadable MSPDI is not told with RS-15').not.toContain(reason('RS-15').text.en)
   expect(await documentText(), 'the unreadable file changed the document').toBe(before)
-  await dismissAll()
-  const withWork = mspdiTask(51, 'Work task', '<Start>2026-04-06T08:00:00</Start><Finish>2026-04-10T17:00:00</Finish><Duration>PT40H0M0S</Duration><DurationFormat>7</DurationFormat><Work>PT40H0M0S</Work>')
-  await openFile('press-557-work.xml', mspdi(withWork))
-  expect(await taskNames(), 'premise: the MSPDI with work opened').toEqual(['Work task'])
-  const progressed = await page.evaluate(() => {
-    const api = (window as any).grSchedulerAgentApi
-    return JSON.stringify(api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ type: 'setTaskProgressStatus', taskUid: 51, progressStatus: 'finished', actualStart: '2026-04-06T08:00:00', actualFinish: '2026-04-10T17:00:00' }] }))
-  })
-  expect(progressed, 'premise: the progress edit was accepted').toContain('"isAccepted":true')
-  await dismissAll()
-  await resetSeen()
-  const workXml = (await writeOut('IO-1')).text
-  expect(/<Work>PT40H0M0S<\/Work>/.test(workXml), 'EX-3: the work was not kept as imported').toBe(true)
-  await expect.poll(seen, { timeout: 5_000, message: 'EX-3: RS-77 was not told after the write' }).toContain(reason('RS-77').text.en)
   await dismissAll()
   const frame = (fieldId: number, name: string, alias: string): string =>
     `<ExtendedAttribute><FieldID>${fieldId}</FieldID><FieldName>${name}</FieldName><ElemType>20</ElemType><CFType>5</CFType><Alias>${alias}</Alias></ExtendedAttribute>`

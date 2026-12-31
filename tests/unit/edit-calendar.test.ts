@@ -15,6 +15,7 @@ import { planDocumentChange } from '../../src/use-case/apply-document-change/doc
 import { editCalendar, type CalendarCommand } from '../../src/use-case/edit-document/edit-calendar'
 import { calendarDraftOf } from '../../src/use-case/advance-screen-session/calendar-draft'
 import { undoEdit } from '../../src/use-case/undo-edit/undo-edit'
+import { percentOfUid } from '../fixtures/actual-to-planned-duration-percent'
 
 const DEFAULT_TASK_GROUP_NAME_FIXTURE = 'fixture default task group name'
 
@@ -99,7 +100,7 @@ const taskOf = (part: Record<string, unknown>): unknown => ({
 })
 
 const percentOf = (document: Document, uid: number): number | null =>
-  (document.scheduleData.tasks ?? []).find((one) => one.uid === uid)?.percentComplete ?? null
+  percentOfUid(document, uid) ?? null
 
 // Spec: UF-16, CM-39, AG-9a, FR-088, FR-054, S-106, S-108, IV-17, AT-17, AT-73, UN-13
 // Why: the exception-day half of FR-088 is not tested: CalendarCommand has no field for it, and no rule
@@ -343,12 +344,11 @@ const documentWithAPricedTask = (): Document =>
         start: PLAN_START,
         finish: PLAN_FINISH,
         actualStart: PLAN_START,
-        stop: WORKED_LAST_DAY,
-        percentComplete: PERCENT_UNDER_MON_TO_FRI,
+        actualStop: WORKED_LAST_DAY,
       }),
       // Why: FR-012 counts only the tasks whose value changed, so a task the change leaves alone must be in
-      // the document for the count to be a claim; the EX-5 row keeps its stored figure.
-      taskOf({ uid: 11, name: '中身のない行 (EX-5)', percentComplete: 99 }),
+      // the document for the count to be a claim; the EX-5 row has no actual, so UF-75 counts 0 for it.
+      taskOf({ uid: 11, name: '中身のない行 (EX-5)' }),
     ],
   })
 
@@ -379,7 +379,7 @@ describe('FR-012 -- カレンダーを編集したときの完了率の数え直
     expect(moved?.start).toBe(PLAN_START)
     expect(moved?.finish).toBe(PLAN_FINISH)
     expect(moved?.actualStart).toBe(PLAN_START)
-    expect(moved?.stop).toBe(WORKED_LAST_DAY)
+    expect(moved?.actualStop).toBe(WORKED_LAST_DAY)
   })
 
   it('GIVEN the same edit WHEN it is accepted THEN the report names the `Task`s whose value CHANGED, and only those', () => {
@@ -392,7 +392,7 @@ describe('FR-012 -- カレンダーを編集したときの完了率の数え直
     expect(result.report.recountedTaskUids).toEqual([10])
     // Why: uid 11's figure did not move, so counting it would report more than FR-012 asks for.
     expect(result.report.recountedTaskUids).not.toContain(11)
-    expect(percentOf(result.document, 11), 'EX-5 の中身のない行 keeps what it holds').toBe(99)
+    expect(percentOf(result.document, 11), 'EX-5 の中身のない行 has no actual, so UF-75 counts 0 before and after').toBe(0)
   })
 
   it('GIVEN a calendar edit that moves no figure WHEN it is accepted THEN the report is empty', () => {
@@ -405,8 +405,7 @@ describe('FR-012 -- カレンダーを編集したときの完了率の数え直
           start: '2026-09-07T08:00:00',
           finish: '2026-09-11T17:00:00',
           actualStart: '2026-09-07T08:00:00',
-          stop: WORKED_LAST_DAY,
-          percentComplete: 60,
+          actualStop: WORKED_LAST_DAY,
         }),
       ],
     })
@@ -456,19 +455,18 @@ describe('FR-012 -- カレンダーを編集したときの完了率の数え直
   })
 })
 
-// Why: 99 is a figure no calendar in this file counts to, so a build that re-counts on every write,
-// not only on FR-012's two occasions, shows by repairing it.
-const documentWithADisagreeingFigure = (): Document =>
+// Why: GRS JSON holds no figure since CR-949 (UF-75 counts it from the dates), so these cases pin that a
+// write which is neither of FR-012's occasions leaves the counted figure where it was and names no task.
+const documentWithAStartedTask = (): Document =>
   documentOf({
     tasks: [
       taskOf({
         uid: 10,
-        name: 'a figure an exchange partner stored',
+        name: 'a started task',
         start: PLAN_START,
         finish: PLAN_FINISH,
         actualStart: PLAN_START,
-        stop: WORKED_LAST_DAY,
-        percentComplete: 99,
+        actualStop: WORKED_LAST_DAY,
       }),
     ],
   })
@@ -492,23 +490,24 @@ describe('FR-012 -- the controls on the recount (DFC-353)', () => {
   it('ⓐ GIVEN a calendar command that moves only the week start WHEN it lands THEN nothing is counted again', () => {
     // Why: the week start is no input to working days (FR-054, AT-17), so this write is neither of FR-012's
     // occasions; a build that re-counted on every write would repair the figure and name uid 10.
-    const document = documentWithADisagreeingFigure()
+    const document = documentWithAStartedTask()
     const result = editCalendar(document, { type: 'replaceCalendarRules', weekStartDay: 4 })
     expect(result.ok).toBe(true)
     if (!result.ok) return
     expect(result.document.scheduleData.project?.weekStartDay, 'the half that DID move').toBe(4)
-    expect(percentOf(result.document, 10)).toBe(99)
+    expect(percentOf(result.document, 10)).toBe(percentOf(document, 10))
     expect(result.report.recountedTaskUids).toEqual([])
   })
 
   it('ⓐ GIVEN a write that is not a calendar edit at all WHEN it lands THEN nothing is counted again', () => {
-    const plan = planOf(documentWithADisagreeingFigure(), [
+    const before = documentWithAStartedTask()
+    const plan = planOf(before, [
       { type: 'editTask', taskUid: 10, set: { name: 'renamed' } } as DocumentCommand,
     ])
     expect(plan.ok).toBe(true)
     if (!plan.ok) return
     expect(plan.document.scheduleData.tasks?.[0]?.name).toBe('renamed')
-    expect(percentOf(plan.document, 10)).toBe(99)
+    expect(percentOf(plan.document, 10)).toBe(percentOf(before, 10))
     expect(plan.report.recountedTaskUids).toEqual([])
   })
 
@@ -563,16 +562,14 @@ describe('FR-012 -- the controls on the recount (DFC-353)', () => {
           start: PLAN_START,
           finish: PLAN_FINISH,
           actualStart: PLAN_START,
-        stop: WORKED_LAST_DAY,
-          percentComplete: PERCENT_UNDER_MON_TO_FRI,
+        actualStop: WORKED_LAST_DAY,
         }),
         taskOf({
           uid: 12,
           start: PLAN_START,
           finish: PLAN_FINISH,
           actualStart: PLAN_START,
-        stop: WORKED_LAST_DAY,
-          percentComplete: PERCENT_UNDER_MON_TO_FRI,
+        actualStop: WORKED_LAST_DAY,
         }),
         // Why: Mon 9/7 to Fri 9/11 spans 5 worked days with or without Saturday, so this figure stands.
         taskOf({
@@ -580,8 +577,7 @@ describe('FR-012 -- the controls on the recount (DFC-353)', () => {
           start: '2026-09-07T08:00:00',
           finish: '2026-09-11T17:00:00',
           actualStart: '2026-09-07T08:00:00',
-          stop: WORKED_LAST_DAY,
-          percentComplete: 60,
+          actualStop: WORKED_LAST_DAY,
         }),
       ],
     })

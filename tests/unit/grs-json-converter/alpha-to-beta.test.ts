@@ -799,6 +799,21 @@ describe('DFC-4029: files the alpha GRS opened convert to files the beta GRS ope
     expect(joined(notes)).toContain('project.calendarUid named calendar 99')
   })
 
+  // Spec: IMPS-764
+  it('R9: a week day without a day type is kept whole in the calendar, its working times and its carried elements too', () => {
+    const doc = twoTasks()
+    doc.schedule.calendars[0].weekDays.push({
+      ordinal: 7, dayType: null, dayWorking: true, carry: { Kept: 'x' }, carryElements: [],
+      workingTimes: [{ ordinal: 1, fromTime: '13:00:00', toTime: '17:00:00' }, { ordinal: 0, fromTime: '08:00:00', toTime: null }],
+    }, { ordinal: 8, dayType: 0, dayWorking: false, workingTimes: [], carry: {}, carryElements: [] })
+    const { beta, notes } = convert(doc)
+    expect(beta.scheduleData.calendars[0].grs.passthrough.WeekDays).toEqual({ WeekDay: [
+      { DayWorking: '1', Kept: 'x', WorkingTimes: { WorkingTime: [{ FromTime: '08:00:00' }, { FromTime: '13:00:00', ToTime: '17:00:00' }] } },
+      { DayType: '0', DayWorking: '0' },
+    ] })
+    expect(joined(notes)).toContain('A week day without a day type is kept whole')
+  })
+
   it('IV-7: a document without a calendar gets the built-in Monday-to-Friday calendar the alpha GRS used', () => {
     const doc = twoTasks()
     doc.schedule.calendars = []
@@ -1004,6 +1019,42 @@ describe('DFC-4029: files the alpha GRS opened convert to files the beta GRS ope
       const [task, milestone] = convert(doc).beta.scheduleData.tasks
       expect([task.resume, milestone.resume]).toEqual(['2026-12-03T00:00:00', '2026-12-04T00:00:00'])
       expect(dayOnFinishSide(milestone.resume)).toBe('2026-12-03')
+    })
+
+    // Spec: IV-10, IV-21, WT-5
+    // Why: each end is written on its own side, so a pair the alpha GRS opened could come out reversed, and the beta GRS refuses that.
+    it('a pair of dates the alpha GRS held in order stays in order, with the milestone stop read by its date part', () => {
+      const ends = ['2026-12-03', '2026-12-03T00:00:00', '2026-12-03T08:00:00', '2026-12-03T18:00:00', '2026-12-04', '2026-12-04T00:00:00']
+      const instantOf = (text: string, dayEdge: string): string => (text.length === 10 ? `${text}T${dayEdge}` : text)
+      const pairs = ends.flatMap((from) => ends.filter((to) => instantOf(to, '24:00:00') >= instantOf(from, '00:00:00')).map((to) => [from, to] as const))
+      const AROUND_THE_CLOCK = [{ ordinal: 0, fromTime: '00:00:00', toTime: '00:00:00' }]
+      const refused: string[] = []
+      for (const milestone of [false, true]) for (const defaultFinishTime of [null, '00:00:00']) for (const isAroundTheClock of [false, true]) for (const [from, to] of pairs) {
+        const doc = baseDocument()
+        doc.schedule.project.defaultFinishTime = defaultFinishTime
+        if (isAroundTheClock) for (const day of doc.schedule.calendars[0].weekDays) Object.assign(day, { dayWorking: true, workingTimes: AROUND_THE_CLOCK })
+        const shapes = { plan: { start: from, finish: to }, stop: { actualStart: from, stop: to }, actualFinish: { actualStart: from, actualFinish: to }, both: { actualStart: from, stop: to, actualFinish: to } }
+        for (const [name, shape] of Object.entries(shapes)) {
+          doc.schedule.tasks = [alphaTask(1, { milestone, ...(name === 'plan' ? {} : { start: '2026-12-01', finish: milestone ? '2026-12-01' : '2026-12-10' }), ...shape })]
+          const refusals = betaOpenRefusals(newestOf(convertWith(doc).ok ? (convertWith(doc) as Obj)['beta'] : undefined).doc)
+          if (refusals.length > 0) refused.push(`${name} ${from} to ${to}, milestone ${milestone}, finish time ${defaultFinishTime}, around the clock ${isAroundTheClock}: ${refusals.join('; ')}`)
+        }
+      }
+      expect(refused).toEqual([])
+    }, 60_000)
+
+    it.each([
+      ['a milestone at 00:00:00', { milestone: true, actualStart: '2026-12-03T00:00:00', stop: '2026-12-03T00:00:00' }, ['2026-12-03T17:00:00', '2026-12-03T17:00:00']],
+      ['a milestone that stops at a time of day', { milestone: true, actualStart: '2026-12-03', stop: '2026-12-03T08:00:00' }, ['2026-12-03T08:00:00', '2026-12-03T08:00:00']],
+      ['a task of no length at 00:00:00', { actualStart: '2026-12-03T00:00:00', stop: '2026-12-03T00:00:00' }, ['2026-12-03T00:00:00', '2026-12-03T00:00:00']],
+      ['a task that starts after the finish time', { actualStart: '2026-12-03T18:00:00', stop: '2026-12-03' }, ['2026-12-03T18:00:00', '2026-12-04T00:00:00']],
+      ['a milestone reversed over a night', { milestone: true, actualStart: '2026-12-09T00:00:00', stop: '2026-12-08T17:00:00' }, ['2026-12-09T00:00:00', '2026-12-08T17:00:00']],
+      ['a task reversed over a night', { actualStart: '2026-12-04T08:00:00', stop: '2026-12-03T17:00:00' }, ['2026-12-04T08:00:00', '2026-12-03T17:00:00']],
+    ])('the actual dates of %s keep the day the alpha GRS showed', (_name, shape, written) => {
+      const doc = baseDocument()
+      doc.schedule.tasks = [alphaTask(1, { start: '2026-12-01', finish: '2026-12-10', ...shape })]
+      const [task] = convert(doc).beta.scheduleData.tasks
+      expect([task.actualStart, task.stop]).toEqual(written)
     })
 
     it('a finish-side value with a time other than 00:00:00 keeps its day and time; an exception toDate keeps 23:59:00', () => {

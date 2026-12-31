@@ -144,7 +144,6 @@ export function fixtureDocument(scene: Scene): Document {
     start: scene.start,
     finish: scene.finish,
     milestone: false,
-    percentComplete: 0,
     siblingIndex: 0,
     grs: { style: blankTaskStyle(false), taskGroupId: TASK_GROUP_A },
   }

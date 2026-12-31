@@ -6,7 +6,7 @@ import type { Document } from '../../src/entity/document-model/document/document
 import * as DOCUMENTS from './cr-731-documents'
 import { commandsOf, heldOf, planned, proposed, type Loose } from './cr-731-stage'
 
-const DATE_KEYS = ['start', 'finish', 'actualStart', 'actualFinish', 'stop', 'resume'] as const
+const DATE_KEYS = ['start', 'finish', 'actualStart', 'actualFinish', 'actualStop', 'plannedResume'] as const
 const SECONDS_WRITTEN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/
 
 const dayOnly = (text: unknown): unknown => (typeof text === 'string' ? text.slice(0, 10) : text)

@@ -65,8 +65,8 @@ interface Task {
   readonly milestone?: boolean
   readonly actualStart?: string
   readonly actualFinish?: string
-  readonly stop?: string
-  readonly resume?: string
+  readonly actualStop?: string
+  readonly plannedResume?: string
   readonly parent?: number
   // Why: [predecessorUid, MSPDI link type (0 FF, 1 FS, 2 SF, 3 SS), linkLag in tenths of a minute]
   readonly links?: readonly (readonly [number, number?, number?])[]
@@ -98,11 +98,12 @@ const documentOf = (plan: Plan): string => {
       start: milestone ? closing(task.start) : opening(task.start),
       finish: milestone ? closing(task.start) : closing(task.finish ?? task.start),
       milestone,
-      percentComplete: task.actualFinish !== undefined ? 100 : task.actualStart !== undefined ? 50 : 0,
       ...(task.actualStart === undefined ? {} : { actualStart: milestone ? closing(task.actualStart) : opening(task.actualStart) }),
       ...(task.actualFinish === undefined ? {} : { actualFinish: closing(task.actualFinish) }),
-      ...(task.stop === undefined ? {} : { stop: closing(task.stop) }),
-      ...(task.resume === undefined ? {} : { resume: opening(task.resume), resumeValid: true }),
+      ...(task.actualStop === undefined ? {} : { actualStop: closing(task.actualStop) }),
+      // Why: T-019 gives a started, unfinished task its actualStop; a plan line without one has just started (PA-2).
+      ...(task.actualStop !== undefined || task.actualStart === undefined || task.actualFinish !== undefined || milestone ? {} : { actualStop: opening(task.actualStart) }),
+      ...(task.plannedResume === undefined ? {} : { plannedResume: opening(task.plannedResume), isSuspended: true }),
       ...(task.parent === undefined ? {} : { parentTaskUid: task.parent }),
       ...(task.links === undefined
         ? {}
@@ -410,8 +411,8 @@ test('DFC-1631: a started task is not held by its unfinished predecessor -- the 
     leftEdgeDay: '2027-04-30',
     rows: [{ name: 'Lane' }],
     tasks: [
-      { uid: 1, name: 'Alpha', row: 'Lane', start: '2027-05-03', finish: '2027-05-07', actualStart: '2027-05-03', stop: '2027-05-05' },
-      { uid: 2, name: 'Bravo', row: 'Lane', start: '2027-05-10', finish: '2027-05-14', actualStart: '2027-05-10', stop: '2027-05-12', links: [[1]] },
+      { uid: 1, name: 'Alpha', row: 'Lane', start: '2027-05-03', finish: '2027-05-07', actualStart: '2027-05-03', actualStop: '2027-05-05' },
+      { uid: 2, name: 'Bravo', row: 'Lane', start: '2027-05-10', finish: '2027-05-14', actualStart: '2027-05-10', actualStop: '2027-05-12', links: [[1]] },
       { uid: 3, name: 'Charlie', row: 'Lane', start: '2027-05-17', finish: '2027-05-21', links: [[2]] },
     ],
   })
@@ -454,8 +455,8 @@ test('DFC-1633: a predecessor whose finish the started successor says is missing
     leftEdgeDay: '2027-04-30',
     rows: [{ name: 'Lane' }, { name: 'Side' }],
     tasks: [
-      { uid: 1, name: 'Alpha', row: 'Lane', start: '2027-05-03', finish: '2027-05-07', actualStart: '2027-05-03', stop: '2027-05-07' },
-      { uid: 2, name: 'Bravo', row: 'Lane', start: '2027-05-10', finish: '2027-05-14', actualStart: '2027-05-10', stop: '2027-05-12', links: [[1]] },
+      { uid: 1, name: 'Alpha', row: 'Lane', start: '2027-05-03', finish: '2027-05-07', actualStart: '2027-05-03', actualStop: '2027-05-07' },
+      { uid: 2, name: 'Bravo', row: 'Lane', start: '2027-05-10', finish: '2027-05-14', actualStart: '2027-05-10', actualStop: '2027-05-12', links: [[1]] },
       { uid: 3, name: 'Delta', row: 'Side', start: '2027-05-10', finish: '2027-05-14', links: [[1]] },
     ],
   })
@@ -475,11 +476,11 @@ test('DFC-1660: VC-13 and VS-3 look at the link type -- SS done after a started 
     leftEdgeDay: '2027-04-30',
     rows: [{ name: 'Lane' }, { name: 'Pair' }, { name: 'Ward' }],
     tasks: [
-      { uid: 1, name: 'Alpha', row: 'Lane', start: '2027-05-03', finish: '2027-05-14', actualStart: '2027-05-03', stop: '2027-05-12' },
+      { uid: 1, name: 'Alpha', row: 'Lane', start: '2027-05-03', finish: '2027-05-14', actualStart: '2027-05-03', actualStop: '2027-05-12' },
       { uid: 2, name: 'Bravo', row: 'Lane', start: '2027-05-04', finish: '2027-05-07', actualStart: '2027-05-04', actualFinish: '2027-05-07', links: [[1, 3]] },
       { uid: 3, name: 'Charlie', row: 'Pair', start: '2027-05-10', finish: '2027-05-14' },
-      { uid: 4, name: 'Echo', row: 'Pair', start: '2027-05-10', finish: '2027-05-14', actualStart: '2027-05-10', stop: '2027-05-12', links: [[3, 0]] },
-      { uid: 5, name: 'Foxtrot', row: 'Ward', start: '2027-05-17', finish: '2027-05-21', actualStart: '2027-05-17', stop: '2027-05-19', links: [[3, 1]] },
+      { uid: 4, name: 'Echo', row: 'Pair', start: '2027-05-10', finish: '2027-05-14', actualStart: '2027-05-10', actualStop: '2027-05-12', links: [[3, 0]] },
+      { uid: 5, name: 'Foxtrot', row: 'Ward', start: '2027-05-17', finish: '2027-05-21', actualStart: '2027-05-17', actualStop: '2027-05-19', links: [[3, 1]] },
     ],
   })
   await diagnose()
@@ -496,7 +497,7 @@ test('DFC-1661: a paused task to resume after the status date is estimated to fi
     statusDate: '2027-05-18',
     leftEdgeDay: '2027-05-03',
     rows: [{ name: 'Lane' }],
-    tasks: [{ uid: 1, name: 'Paused', row: 'Lane', start: '2027-05-10', finish: '2027-05-14', actualStart: '2027-05-10', stop: '2027-05-11', resume: '2027-05-24' }],
+    tasks: [{ uid: 1, name: 'Paused', row: 'Lane', start: '2027-05-10', finish: '2027-05-14', actualStart: '2027-05-10', actualStop: '2027-05-11', plannedResume: '2027-05-24' }],
   })
   await diagnose()
   const rows = await reportRows()
@@ -531,7 +532,7 @@ test('DFC-1663: a started unfinished task is estimated to finish the remaining w
     statusDate: '2027-05-21',
     leftEdgeDay: '2027-04-30',
     rows: [{ name: 'Lane' }],
-    tasks: [{ uid: 1, name: 'Estimate', row: 'Lane', start: '2027-05-03', finish: '2027-05-19', actualStart: '2027-05-03', stop: '2027-05-12' }],
+    tasks: [{ uid: 1, name: 'Estimate', row: 'Lane', start: '2027-05-03', finish: '2027-05-19', actualStart: '2027-05-03', actualStop: '2027-05-12' }],
   })
   await diagnose()
   const rows = await reportRows()
@@ -707,7 +708,7 @@ test('DFC-2459: with the time of day shown, the bottleneck reason uses the words
     leftEdgeDay: '2027-04-30',
     timeShown: true,
     rows: [{ name: 'Lane' }],
-    tasks: [{ uid: 1, name: 'Late work', row: 'Lane', start: '2027-05-03', finish: '2027-05-07', actualStart: '2027-05-03', stop: '2027-05-05' }],
+    tasks: [{ uid: 1, name: 'Late work', row: 'Lane', start: '2027-05-03', finish: '2027-05-07', actualStart: '2027-05-03', actualStop: '2027-05-05' }],
   })
   await diagnose()
   const rows = await reportRows()
@@ -813,7 +814,8 @@ test('DFC-2425: lines both ways between two tasks are a loop (VC-1, no VC-3); a 
   expect(bToA, 'the reverse line stays').toBe(1)
 })
 
-// Why: A plan with one row of each fix method: FA-11 automatic, FA-20 one choice, FA-23 two choices, FA-22 suggested dates.
+// Why: A plan with one row of each fix method: FA-11 automatic, FA-20 one choice, FA-15 two choices, FA-22 suggested dates.
+// CR-949 retired FA-23 with VO-2, so the two-choice row is a plan that starts before its FS predecessor ends (VC-15).
 const FIX_PLAN: Plan = {
   statusDate: '2027-05-21',
   leftEdgeDay: '2027-04-30',
@@ -822,11 +824,11 @@ const FIX_PLAN: Plan = {
     { uid: 1, name: 'Parent', row: 'Phase', start: '2027-05-03', finish: '2027-05-14' },
     { uid: 2, name: 'Child', row: 'Work', start: '2027-05-04', finish: '2027-05-07', parent: 1 },
     { uid: 3, name: 'Reported late', row: 'Report', start: '2027-05-03', finish: '2027-05-07', actualStart: '2027-05-03', actualFinish: '2027-05-25' },
-    { uid: 4, name: 'Left open', row: 'Open', start: '2027-05-03', finish: '2027-05-07', actualStart: '2027-05-03' },
+    { uid: 4, name: 'Ahead of its predecessor', row: 'Open', start: '2027-05-05', finish: '2027-05-07', links: [[2]] },
   ],
 }
 
-// Spec: RW-18, IC-166, FM-1, FM-8, IMPS-666
+// Spec: RW-18, IC-166, FM-1, FM-8, IMPS-666, FA-15, FA-23
 test('DFC-2603: Check All Recommended checks the automatic and one-choice rows only; a one-choice row shows its choice, not a list', async () => {
   await opened('press-c1-fixes.json', FIX_PLAN)
   await diagnose()
@@ -858,7 +860,7 @@ test('DFC-2603: Check All Recommended checks the automatic and one-choice rows o
   expect(suggested.every((one) => !one.checked), 'suggested-date rows are untouched').toBe(true)
 })
 
-// Spec: FM-1, RW-12
+// Spec: FM-1, RW-12, FA-15
 test('DFC-2612: pressing the box of a row of two choices before choosing leaves it unchecked and moves to its choice list', async () => {
   if ((await page.locator(REPORT).count()) === 0) {
     await opened('press-c1-fixes.json', FIX_PLAN)
@@ -868,7 +870,7 @@ test('DFC-2612: pressing the box of a row of two choices before choosing leaves 
   const placeholder = wordOf('delayFixes', 'choosePlaceholder').ja
   const rows = await fixRows()
   const two = rows.find((one) => one.choices && !one.checked)
-  expect(two, 'premise: a row of two choices (FA-23)').toBeDefined()
+  expect(two, 'premise: a row of two choices (FA-15)').toBeDefined()
   const countBefore = await fixCount()
   await pressSelector(await fixBoxSelector(two?.finding ?? '\u0000', two?.task ?? ''))
   const after = (await fixRows()).find((one) => one.finding === two?.finding && one.task === two?.task)

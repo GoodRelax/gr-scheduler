@@ -558,7 +558,7 @@ test('DFC-2980: the marker of a not-started task pulled 66 px in 1 px steps writ
   await page.mouse.up()
   await settle(page)
   const task = await taskOf(uid)
-  const last = String(task['actualFinish'] ?? task['stop'] ?? '')
+  const last = String(task['actualFinish'] ?? task['actualStop'] ?? '')
   test.info().annotations.push({ type: 'measured', description: `pulled 66 px: frames without the pulled actual after 6 px ${missing}; actualStart ${String(task['actualStart'])}, last day ${last} (released on day ${Math.floor(axis.dayOf(from.x + 66))})` })
   expect(missing, 'the held picture draws the pulled actual on every move').toBe(0)
   expect(String(task['actualStart']).slice(0, 10), 'GO-9: actualStart is the plan start').toBe('2026-12-07')

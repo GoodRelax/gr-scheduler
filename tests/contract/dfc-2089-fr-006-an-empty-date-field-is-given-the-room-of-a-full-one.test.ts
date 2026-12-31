@@ -36,13 +36,12 @@ const DATE_ROWS = T_016.filter(
     one.shownFor !== 'milestone',
 ).map((one) => one.id)
 
-const EMPTY = taskOf(1, { deadline: null, actualStart: null, actualFinish: null, resume: null, resumeValid: null })
+const EMPTY = taskOf(1, { deadline: null, actualStart: null, actualFinish: null, plannedResume: null, resumeValid: null })
 const FULL = taskOf(2, {
   deadline: '2026-05-01T00:00:00',
   actualStart: '2026-04-07T08:00:00',
   actualFinish: '2026-04-09T17:00:00',
-  resume: '2026-04-20T08:00:00',
-  resumeValid: true,
+  plannedResume: '2026-04-20T08:00:00',
 })
 const DOCUMENT = documentOf({ tasks: [EMPTY, FULL] })
 

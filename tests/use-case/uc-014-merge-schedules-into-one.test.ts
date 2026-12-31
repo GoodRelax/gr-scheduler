@@ -1,6 +1,6 @@
 // File: uc-014-merge-schedules-into-one.test: Use-case test for UC-014 (merge several schedules into one), table T-334 row VT-1.
 import { expect, test, type Page } from '@playwright/test'
-import { VIEWPORT, enableAgentApi, figureBox, icon, launch, openByDrop, openThroughIc1, press, readDocument, readSample, settle } from './uc-harness'
+import { VIEWPORT, enableAgentApi, figureBox, icon, launch, openByDrop, openThroughIc1, press, proceedThroughQuestions, readDocument, readSample, settle } from './uc-harness'
 
 test.use({ viewport: VIEWPORT, locale: 'en-US' })
 
@@ -26,8 +26,12 @@ const mergeByDrop = async (page: Page): Promise<void> => {
   await openThroughIc1(page, ERP, readSample(ERP), 'IC-72')
 }
 
+// Spec: OP-4, QN-22
+// Why: the sample holds Baseline 0, so QN-22 follows the U-61 answer; the author answers Yes (MG-4).
 const answerReview = async (page: Page, id: 'IC-95' | 'IC-96' | 'IC-97'): Promise<void> => {
   await page.click(icon(id, REVIEW))
+  await settle(page)
+  await proceedThroughQuestions(page)
   await settle(page)
 }
 

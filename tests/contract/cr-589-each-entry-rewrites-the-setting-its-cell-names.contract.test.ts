@@ -185,7 +185,6 @@ function documentWith(settings: Readonly<Record<string, unknown>>): Document {
           start: '2026-04-01',
           finish: '2026-04-10',
           milestone: false,
-          percentComplete: 0,
           grs: { style: blankTaskStyle(false), taskGroupId: ROW_ID },
         },
       ],

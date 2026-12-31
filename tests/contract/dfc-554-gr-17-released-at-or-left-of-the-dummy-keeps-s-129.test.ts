@@ -21,6 +21,7 @@ import {
 } from '../../src/entity/document-model/schedule/schedule'
 import { editTask, type EditResult } from '../../src/use-case/edit-document/edit-document'
 import { specTable, unbroken } from './spec-table'
+import { percentOfUid } from '../fixtures/actual-to-planned-duration-percent'
 
 const DEFAULT_TASK_GROUP_NAME_FIXTURE = 'fixture default task group name'
 
@@ -28,10 +29,11 @@ const REQUIREMENTS = unbroken(
   readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'),
 )
 
-const ERD_DETAIL = readRepoFile(join(process.cwd(), 'docs', 'spec', '_assets', 'fig-erd-detail.md'), 'utf8')
+const TASK_COLUMNS = specTable('T-058').rows.filter((row) => row.by['エンティティ'] === '`Task`')
 
+// Spec: IMPS-400
 const FR_011_FLOOR =
-  '`GRS` は、着手しているタスクの実績の最後の日を、床の日より前に置かないこと'
+  '作成者が実績の端を置くとき、`GRS` は実績の最後の日を床の日より前に置かないこと。'
 
 const FR_011_ZERO_LIFTED =
   '`GRS` は、`IMPS-412` が数える長さが 0 になる置き方のうち、実績の終わりの瞬間が `actualStart` の瞬間と同じものを、床の日（時刻を表示している間は `IMPS-401` の床）へ持ち上げること。'
@@ -45,16 +47,22 @@ const FR_043_ZERO_ACCEPTED =
 const FR_043_ZERO_IS_A_POSITION =
   '`IMPS-450` —— ⚠️ 0 は位置の話である —— 開始日と終了日が同じ日の実績は 1 日であり、0 日ではない（`FR-011`）。'
 
+// Spec: GO-7
 const GO_7_PINS_THE_START =
-  '実績の最後の日 ＝ 離した所そのもの、`actualStart` ＝ 予定の開始日（時刻を表示しているとき（`FR-158`）は予定の開始の瞬間 —— ' +
-  '表 T-240 の `DM-1` であり、日の既定の開始時刻へ丸めない）、`resumeValid` ＝ `true`'
+  '作成者がダミーの終了を離したとき、`GRS` は、表 T-240 の `DM-1` の位置を `actualStart` に、離した位置を `actualStop` に一度に置くこと（進行中、`PA-2`、`FR-011`）。' +
+  '時刻を表示しない間、`GRS` は、予定開始日の既定の開始時刻を `actualStart` とすること。' +
+  '時刻を表示する間、`GRS` は、予定の開始の瞬間を `actualStart` とすること。'
 
 const DM_1_THE_PLAN_START_DAY = '`GRS` は、ダミーを予定の開始日の位置に描くこと。'
 
-const AT_39_NOT_NEGATIVE = '| `Task` | `percentComplete` | 整数（0 以上） |'
+// Spec: IMPS-462, IMPS-466
+const DURATION_RATIO_FORMULA =
+  '予定の期間が正でタスクが着手済みの間、`GRS` は、`round(実績の期間 ÷ 予定の期間 × 100)` を予実期間比とすること。'
 
+// Spec: IV-21
 const IV_21_NOT_BELOW_ZERO =
-  '`actualStart` と実績の最後の日（完了なら `actualFinish`、それ以外は `stop`）がともに非 `null` の `Task` で、`FR-011` が数えた実績の長さ（`IMPS-412` の稼働時間の分）が 0 を下回らないこと。'
+  '`Task.actualStart` と実績の終わりがあるとき、`GRS` は、`FR-011` の `IMPS-412` に従って求めた実績の長さが 0 分以上であることを確かめること。' +
+  '`GRS` は、完了したタスクでは `Task.actualFinish` を、進行中か中断中のタスクでは `Task.actualStop` を実績の終わりとすること。'
 
 const cellOf = (tableId: string, specTableRowId: string, heading: string): string => {
   const row = specTable(tableId).rows.find((one) => one.id === specTableRowId)
@@ -180,7 +188,8 @@ const numberSetting = (key: keyof typeof SETTINGS_CONSTANTS): number => {
 const ACTUAL_INITIAL_WORKING_DAYS = numberSetting('actualInitialWorkingDays')
 
 describe('DFC-554 premises: the clauses and the fixture still read this way', () => {
-  it('FR-011, FR-043, T-023d GA-6, IV-21, DM-1 and AT-39 still hold the clauses verbatim', () => {
+  // Spec: IMPS-400, GO-7, IV-21, DM-1, IMPS-462, IMPS-466
+  it('FR-011, FR-043, GA-6, IV-21 and DM-1 retain the floor and the ratio is derived', () => {
     expect(REQUIREMENTS).toContain(FR_011_FLOOR)
     expect(REQUIREMENTS).toContain(FR_011_ZERO_LIFTED)
     expect(REQUIREMENTS).toContain(FR_011_NOT_TO_ZERO)
@@ -189,7 +198,12 @@ describe('DFC-554 premises: the clauses and the fixture still read this way', ()
     expect(REQUIREMENTS).toContain(GO_7_PINS_THE_START)
     expect(cellOf('T-220', 'IV-21', '不変条件')).toContain(IV_21_NOT_BELOW_ZERO)
     expect(cellOf('T-240', 'DM-1', '規則')).toContain(DM_1_THE_PLAN_START_DAY)
-    expect(ERD_DETAIL).toContain(AT_39_NOT_NEGATIVE)
+    // Spec: AT-34, AT-141, IMPS-466
+    expect(TASK_COLUMNS.find((row) => row.id === 'AT-34')?.by['列']).toBe('`actualStart`')
+    expect(TASK_COLUMNS.find((row) => row.id === 'AT-141')?.by['列']).toBe('`actualStop`')
+    expect(TASK_COLUMNS.map((row) => row.by['列'])).not.toContain('`percentComplete`')
+    expect(REQUIREMENTS).toContain(DURATION_RATIO_FORMULA)
+    expect(REQUIREMENTS).toContain('`GRS` は、タスクの予実期間比の値を `GRS JSON` に書かないこと。')
   })
 
   it('the plan starts on a Monday, so GA-5 day is that same Monday (DM-1), and S-129 is 1', () => {
@@ -205,18 +219,22 @@ describe('DFC-554 premises: the clauses and the fixture still read this way', ()
 
 describe('DFC-554 table T-266 GA-6: released on the dummy day', () => {
   // Spec: IMPS-400
-  it('⭐ 着手しているタスクの実績の最後の日を、床の日より前に置かないこと（MUST） -- GA-6 released on the GA-5 day is accepted as a one-day actual', () => {
+  it('GA-6 released on the GA-5 day is accepted as a one-day actual', () => {
     const result = releasedFromGr17(DUMMY_DAY)
     expect(result.ok, 'FR-043: moving the end point to the start point position is accepted').toBe(true)
     if (!result.ok) return
     const task = taskOf(result.document)
     expect(task.actualStart, 'T-245 GO-7: actualStart is the plan start day').toBe(startSide(DUMMY_DAY))
-    expect(task.stop, 'FR-011 (MUST): stop is not before the floor day').toBe(finishSide(DUMMY_DAY))
+    expect(task.actualStop, 'FR-011 (MUST): stop is not before the floor day').toBe(finishSide(DUMMY_DAY))
     expect(signedLength(DUMMY_DAY, DUMMY_DAY), 'FR-043 / FR-011: same start and last day is one day, not zero').toBe(1)
-    expect(task.resumeValid).toBe(true)
-    if (task.percentComplete !== undefined) {
-      expect(task.percentComplete, 'AT-39: integer, 0 or more').toBeGreaterThanOrEqual(0)
-    }
+    expect(task.isSuspended).toBeUndefined()
+    // Spec: UF-75, IMPS-462, IMPS-466
+    // Why: the percent is counted, never stored (CR-949).
+    expect(task).not.toHaveProperty('percentComplete')
+    expect(task).not.toHaveProperty('actualToPlannedDurationPercent')
+    const percent = percentOfUid(result.document, task.uid)
+    expect(percent, 'UF-75: integer, 0 or more').toBeGreaterThanOrEqual(0)
+    expect(Number.isInteger(percent)).toBe(true)
   })
 })
 

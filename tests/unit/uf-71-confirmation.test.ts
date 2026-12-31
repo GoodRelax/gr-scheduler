@@ -1142,7 +1142,9 @@ describe('the specification still says what these cases copy', () => {
 
   it('GIVEN table T-024a OP-4 and table T-227 DI-4 / DI-5 WHEN they are read THEN two ask by NT-7 and one forbids asking', () => {
     const op4 = specTable('T-024a').rows.find((one) => one.id === 'OP-4')?.cells.join(' ') ?? ''
-    expect(op4).toContain('`GRS` は、現在の文書を捨てる前に確認を求めること')
+    // Spec: OP-4
+    expect(op4).toContain('作成者が現在の文書を置き換えるとき、`GRS` は、文書を捨てる前に未保存の編集について確認すること。')
+    expect(op4).toContain('`GRS` は、合流と重ねでは文書全体の置き換えの確認を省くこと。')
 
     const di4 = specTable('T-227').rows.find((one) => one.id === 'DI-4')?.cells.join(' ') ?? ''
     expect(di4).toContain('`GRS` は、上書きしてよいかを問うこと')

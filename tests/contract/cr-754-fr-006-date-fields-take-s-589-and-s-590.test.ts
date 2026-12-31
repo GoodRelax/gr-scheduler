@@ -46,8 +46,8 @@ const SHOWN_TIME = { isTimeOfDayVisible: true }
 const HIDDEN_TIME = { isTimeOfDayVisible: false }
 
 // Why: the first task of the startup document with its empty date columns filled, to compare a full field with an empty one.
-const FILLED_TASK = { [FIRST_TASK_UID]: { actualFinish: '2026-05-01T17:00:00', resume: '2026-05-10T08:00:00', deadline: '2026-06-01T17:00:00' } }
-const EMPTIED_TASK = { [FIRST_TASK_UID]: { actualStart: undefined, actualFinish: undefined, resume: undefined, deadline: undefined } }
+const FILLED_TASK = { [FIRST_TASK_UID]: { actualFinish: '2026-05-01T17:00:00', plannedResume: '2026-05-10T08:00:00', deadline: '2026-06-01T17:00:00' } }
+const EMPTIED_TASK = { [FIRST_TASK_UID]: { actualStart: undefined, actualFinish: undefined, plannedResume: undefined, deadline: undefined } }
 
 /** @purity pure */
 const roomOf = (control: PropertyControl): number => (control.isDateTime === true ? DATE_TIME_ROOM : DATE_ROOM)

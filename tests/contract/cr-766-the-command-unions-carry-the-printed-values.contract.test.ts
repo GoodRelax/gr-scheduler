@@ -70,8 +70,8 @@ const PRINTED_VALUES = {
     'taskUid:key:Task.uid:',
     'progressStatus:own::',
     'actualStart:column:Task.actualStart:optional',
-    'stop:column:Task.stop:optional',
-    'resume:column:Task.resume:optional',
+    'actualStop:column:Task.actualStop:optional',
+    'plannedResume:column:Task.plannedResume:optional',
     'actualFinish:column:Task.actualFinish:optional',
   ],
   beginTaskActual: [
@@ -82,13 +82,12 @@ const PRINTED_VALUES = {
     'releasedPlace.finish:own::',
     'snapMinutes:own::',
   ],
-  cycleTaskProgressStatus: [
+  switchTaskToNextProgressStatus: [
     'taskUid:key:Task.uid:',
-    'removedActual:own::optional',
-    'removedActual.actualStart:column:Task.actualStart:optional',
-    'removedActual.actualFinish:column:Task.actualFinish:optional',
-    'removedActual.stop:column:Task.stop:optional',
-    'removedActual.passthroughActualDuration:own::optional',
+    'actualToRestore:own::optional',
+    'actualToRestore.actualStart:column:Task.actualStart:optional',
+    'actualToRestore.actualFinish:column:Task.actualFinish:optional',
+    'actualToRestore.actualStop:column:Task.actualStop:optional',
     'snapMinutes:own::optional',
   ],
   moveTaskToTaskGroup: ['taskUid:key:Task.uid:', 'taskGroupId:column:Task.grs.taskGroupId:'],
@@ -310,7 +309,7 @@ describe('DocumentCommand is the union of the 57 commands of table T-108', () =>
     expectTypeOf<ProgressStatusPlacement>().toEqualTypeOf<Omit<CommandOf<'setTaskProgressStatus'>, 'type' | 'taskUid'>>()
     expectTypeOf<ProjectProfileFields>().toEqualTypeOf<FieldOf<CommandOf<'editProject'>, 'set'>>()
     expectTypeOf<TableWindow>().toEqualTypeOf<FieldOf<CommandOf<'editTableWindow'>, 'set'>>()
-    expectTypeOf<RememberedActual>().toEqualTypeOf<FieldOf<CommandOf<'cycleTaskProgressStatus'>, 'removedActual'>>()
+    expectTypeOf<RememberedActual>().toEqualTypeOf<FieldOf<CommandOf<'switchTaskToNextProgressStatus'>, 'actualToRestore'>>()
     expectTypeOf<Lag>().toEqualTypeOf<FieldOf<CommandOf<'setDependencyLag'>, 'lag'>>()
     expectTypeOf<keyof Extract<Lag, { type: 'workingDays' }>>().toEqualTypeOf<'type' | 'workingDays'>()
     expectTypeOf<keyof Extract<Lag, { type: 'duration' }>>().toEqualTypeOf<'type' | 'minutes' | 'displayUnit'>()
@@ -330,7 +329,7 @@ describe('DocumentCommand is the union of the 57 commands of table T-108', () =>
     expectTypeOf<ProgressStatusPlacement['progressStatus']>().toEqualTypeOf<
       'notStarted' | 'inProgress' | 'suspendedWithResumeDate' | 'suspendedWithoutResumeDate' | 'finished'
     >()
-    expectTypeOf<keyof ProgressStatusPlacement>().toEqualTypeOf<'progressStatus' | 'actualStart' | 'stop' | 'resume' | 'actualFinish'>()
+    expectTypeOf<keyof ProgressStatusPlacement>().toEqualTypeOf<'progressStatus' | 'actualStart' | 'actualStop' | 'plannedResume' | 'actualFinish'>()
   })
 })
 

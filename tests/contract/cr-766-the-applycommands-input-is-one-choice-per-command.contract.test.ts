@@ -160,18 +160,19 @@ describe('AM-7: the request is the stamp and the bundle of commands', () => {
     expect(new Set(kind['enum'] as string[])).toEqual(new Set(alternatives.map(kindOf)))
   })
 
-  it('the resource holds 58 alternatives -- one branch per command the AI takes, editTableWindow three times once its choice is opened', () => {
-    expect([...SCREEN_ONLY]).toEqual(['editVerticalZoom'])
-    expect(COMMANDS_SCHEMA.oneOf).toHaveLength(56)
-    expect(alternatives).toHaveLength(58)
+  // Spec: SCN-330
+  it('the resource holds 56 alternatives -- one branch per command the AI takes, editTableWindow three times once its choice is opened', () => {
+    expect([...SCREEN_ONLY]).toEqual(['beginTaskActual', 'switchTaskToNextProgressStatus', 'editVerticalZoom'])
+    expect(COMMANDS_SCHEMA.oneOf).toHaveLength(54)
+    expect(alternatives).toHaveLength(56)
   })
 })
 
 describe('one alternative per command the Agent API takes, in the order of table T-108', () => {
-  it('the types are the 56 command names of the table the AI takes, editTableWindow holding a choice of its three windows', () => {
+  it('the types are the 54 command names of the table the AI takes, editTableWindow holding a choice of its three windows', () => {
     const expected = offered.flatMap((command) => waysOf(command).map(() => command.name))
     expect(alternatives.map(kindOf)).toEqual(expected)
-    expect(offered).toHaveLength(56)
+    expect(offered).toHaveLength(54)
     expect(alternatives.map(kindOf)).not.toContain('editVerticalZoom')
     expect(alternativesOf('editTableWindow')).toHaveLength(3)
     expect(COMMANDS_SCHEMA.oneOf.map(kindOf)).toEqual(offered.map((command) => command.name))
@@ -212,8 +213,9 @@ describe('a shape a command carries is a closed object of the fields table T-108
       .map((value) => [command.name, value.name, value] as const),
   )
 
-  it('the table prints shapes with fields under three values', () => {
-    expect(shaped.length).toBeGreaterThanOrEqual(3)
+  // Why: CR-949 took CM-15 and its remembered actual off the AI's commands, so two shaped values are left.
+  it('the table prints shapes with fields under two values the AI sends', () => {
+    expect(shaped.length).toBe(2)
   })
 
   it.each(shaped)('%s.%s', (name, field, value) => {

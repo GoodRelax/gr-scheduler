@@ -23,7 +23,6 @@ import relayDescriptions from '../../src/adapter/mcp-tool-translator/mcp-tool-de
 import { isPlainRecord, relayedCallOf, relayRefusalResult } from '../../src/adapter/mcp-tool-translator/mcp-tool-translator'
 import displayWords from '../../src/adapter/screen-renderer/display-words.json'
 import { DEFAULT_TASK_GROUP_NAME } from '../../src/adapter/screen-renderer/screen-renderer'
-import { RECOUNTED_PERCENT_COMPLETE_REASON } from '../../src/use-case/advance-screen-session/outcome-notification-reasons'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { emptyHistory } from '../../src/entity/document-model/edit-history/edit-history'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
@@ -197,8 +196,10 @@ const TOOL_EXAMPLES: Readonly<Record<string, readonly string[]>> = {
   readSchema: ['--part notes', '--part commands --defs createTask,editTask', '--part document --defs Task'],
   applyCommands: ['plan.json --request changes.json --dryRun', 'plan.json --request -'],
 }
-// Spec: IMPS-2175
-const PERCENT_COMPLETE_HELP = `percentComplete: ${documentSchema.$defs.Task.properties.percentComplete.description}`
+// Spec: IMPS-2175, FR-012
+// Why: the help states the formula in the same sentence as GRS Relay's readTasks description (one source, not a copy).
+const ACTUAL_TO_PLANNED_DURATION_HELP = (relayDescriptions.tools.find((tool) => tool.name === 'readTasks')?.description ?? '')
+  .split('\n').find((line) => line.startsWith('GRS calculates `actualToPlannedDurationPercent`')) ?? ''
 const DECIMAL_NUMBER = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/
 const MAX_REPORTED_DECODING_FAULTS = 5
 const NEWER_FORMAT_REASON = 'RS-64'
@@ -248,7 +249,7 @@ function toolDescriptionOf(tool: ToolDefinition): string {
 /** @purity pure */
 function generalHelp(): string {
   const tools = HEADLESS_TOOLS.map((name) => `  ${name}  ${toolDescriptionOf(headlessToolOf(name)).split('\n', 1)[0]}`)
-  return [USAGE, '', ...tools, '', PERCENT_COMPLETE_HELP, '', ...CLI_PUBLICATION_HELP, '', ...CLI_OPTIONS_AND_EXIT_CODES].join('\n')
+  return [USAGE, '', ...tools, '', ACTUAL_TO_PLANNED_DURATION_HELP, '', ...CLI_PUBLICATION_HELP, '', ...CLI_OPTIONS_AND_EXIT_CODES].join('\n')
 }
 
 /** @purity pure */
@@ -453,11 +454,6 @@ function reasonTextOf(reasonId: string): string {
   return `${reasonId}: ${words.text.en}`
 }
 
-// Spec: RS-52
-/** @purity pure */
-function recountNoticeOf(recountedCount: number): string {
-  return `${reasonTextOf(RECOUNTED_PERCENT_COMPLETE_REASON)} affectedCount ${recountedCount}`
-}
 
 // Spec: RS-64
 /** @purity pure */
@@ -599,7 +595,6 @@ function openDocument(original: string, io: CliIo): Pick<OpenedSchedule, 'docume
   if (!reading.ok) throw new UnreadFileError(reading)
   // Trap: the codec can open a newer minor or patch version when every field is understood.
   if (reading.formatVersion === 'newerThanKnown') throw new Error(reasonTextOf(NEWER_FORMAT_REASON))
-  if (reading.recountedCount > 0) io.writeStderr(recountNoticeOf(reading.recountedCount))
   return { document: reading.document, versionName: versionName ?? reading.document.grsJsonVersion }
 }
 

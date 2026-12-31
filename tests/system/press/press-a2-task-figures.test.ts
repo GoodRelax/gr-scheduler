@@ -16,14 +16,15 @@ const G = (n: number): string => `a2000000-0000-4000-8000-0000000001${String(n).
 const style = (shape: string): Record<string, unknown> => ({ taskShape: shape, fill: { color: { type: 'theme' }, opacityPercent: 100 }, stroke: { color: { type: 'theme' }, opacityPercent: 100, widthPx: 1 } })
 const PLAN = { start: '2026-04-06T08:00:00', finish: '2026-04-17T17:00:00' }
 // Why: one task per row, each in the state one ledger row names; the status date keeps the started tasks out of delay.
+// An in-progress task holds actualStop (T-019), or the document is refused (RS-120).
 const TASKS: Record<string, unknown>[] = [
-  { uid: 1, name: 'Arrow late start', ...PLAN, finish: '2026-04-10T17:00:00', actualStart: '2026-04-15T08:00:00', percentComplete: 95, shape: 'arrow' },
-  { uid: 2, name: 'Arrow suspended', ...PLAN, actualStart: '2026-04-06T08:00:00', stop: '2026-04-09T17:00:00', resume: '2026-04-14T08:00:00', resumeValid: true, percentComplete: 30, shape: 'arrow' },
-  { uid: 3, name: 'Bar in progress', ...PLAN, actualStart: '2026-04-06T08:00:00', percentComplete: 95, deadline: '2026-04-21T17:00:00', shape: 'rectangle' },
-  { uid: 4, name: 'Bar suspended', ...PLAN, actualStart: '2026-04-06T08:00:00', stop: '2026-04-09T17:00:00', resumeValid: false, percentComplete: 30, shape: 'rectangle' },
+  { uid: 1, name: 'Arrow late start', ...PLAN, finish: '2026-04-10T17:00:00', actualStart: '2026-04-15T08:00:00', actualStop: '2026-04-16T17:00:00', shape: 'arrow' },
+  { uid: 2, name: 'Arrow suspended', ...PLAN, actualStart: '2026-04-06T08:00:00', actualStop: '2026-04-09T17:00:00', plannedResume: '2026-04-14T08:00:00', isSuspended: true, shape: 'arrow' },
+  { uid: 3, name: 'Bar in progress', ...PLAN, actualStart: '2026-04-06T08:00:00', actualStop: '2026-04-09T17:00:00', deadline: '2026-04-21T17:00:00', shape: 'rectangle' },
+  { uid: 4, name: 'Bar suspended', ...PLAN, actualStart: '2026-04-06T08:00:00', actualStop: '2026-04-09T17:00:00', isSuspended: true, shape: 'rectangle' },
   { uid: 5, name: 'Bar not started', ...PLAN, shape: 'rectangle' },
   { uid: 6, name: 'Arrow not started', ...PLAN, shape: 'arrow' },
-  { uid: 7, name: 'Bar done', ...PLAN, actualStart: '2026-04-06T08:00:00', actualFinish: '2026-04-16T17:00:00', percentComplete: 100, shape: 'rectangle' },
+  { uid: 7, name: 'Bar done', ...PLAN, actualStart: '2026-04-06T08:00:00', actualFinish: '2026-04-16T17:00:00', shape: 'rectangle' },
 ]
 const documentText = (): string => {
   const d = JSON.parse(readSample('Three-Year Product Plan.json')) as { scheduleData: Record<string, any>; documentSettings: Record<string, any> }

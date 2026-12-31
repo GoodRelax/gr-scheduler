@@ -46,7 +46,7 @@ const markerOf = (one: Stage, uid: number): { readonly x: number; readonly y: nu
 
 const lastActualDayOf = (one: Stage, uid: number): string | null => {
   const task = taskIn(one.loop, uid)
-  return dayPart(task.actualFinish ?? task.stop)
+  return dayPart(task.actualFinish ?? task.actualStop)
 }
 
 // Why: either figure may carry the picture of the actual to be put -- an actual bar or the dummy

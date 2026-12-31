@@ -69,7 +69,7 @@ function documentOf(wish: Wish): Document {
     tasks,
     commentBoxes: comments,
     settings: {
-      scheduleCanvasElements: { isAssigneeLabelVisible: true, isProgressStatusMarkVisible: false, isPercentCompleteLabelVisible: false },
+      scheduleCanvasElements: { isAssigneeLabelVisible: true, isProgressStatusMarkVisible: false, isActualToPlannedDurationLabelVisible: false },
     },
   })
   document.scheduleData.resources = [{ uid: 500, name: ASSIGNEE, type: 1, isCostResource: false }]

@@ -38,18 +38,18 @@ const at = (one: Stage, uid: number, grab: string): Point => {
 
 const actualOf = (one: Stage, uid: number) => {
   const task = taskIn(one.loop, uid)
-  return { start: dayPart(task.actualStart), finish: dayPart(task.actualFinish), stop: dayPart(task.stop) }
+  return { start: dayPart(task.actualStart), finish: dayPart(task.actualFinish), actualStop: dayPart(task.actualStop) }
 }
 
 describe('T-442 the press ring of a milestone', () => {
   // Spec: IMPS-1669, IMPS-1667
   it('rings unstarted -> finished -> unstarted -> finished, giving back the remembered day, which the document never holds', () => {
     const one = stage(benchDocument(MARK))
-    expect(actualOf(one, FRESH_MILESTONE_UID), 'premise: the milestone has not started').toEqual({ start: null, finish: null, stop: null })
+    expect(actualOf(one, FRESH_MILESTONE_UID), 'premise: the milestone has not started').toEqual({ start: null, finish: null, actualStop: null })
     pressAndRelease(one, at(one, FRESH_MILESTONE_UID, 'GA-18'))
     const first = actualOf(one, FRESH_MILESTONE_UID)
     expect(first.finish, 'unstarted -> finished').not.toBeNull()
-    expect(first.stop).toBeNull()
+    expect(first.actualStop).toBeNull()
 
     dragTo(one, at(one, FRESH_MILESTONE_UID, 'GA-16'), xOfDay(one.loop, april(21)))
     const moved = actualOf(one, FRESH_MILESTONE_UID)
@@ -57,7 +57,7 @@ describe('T-442 the press ring of a milestone', () => {
     expect(moved.finish).not.toBe(first.finish)
 
     pressAndRelease(one, at(one, FRESH_MILESTONE_UID, 'GA-18'))
-    expect(actualOf(one, FRESH_MILESTONE_UID), 'finished -> unstarted').toEqual({ start: null, finish: null, stop: null })
+    expect(actualOf(one, FRESH_MILESTONE_UID), 'finished -> unstarted').toEqual({ start: null, finish: null, actualStop: null })
     expect(JSON.stringify(one.loop.document()), 'the remembered actual is not in the document').not.toContain('2026-04-21')
 
     pressAndRelease(one, at(one, FRESH_MILESTONE_UID, 'GA-18'))

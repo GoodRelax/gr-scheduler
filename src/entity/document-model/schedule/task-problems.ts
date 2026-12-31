@@ -7,7 +7,7 @@ import { compareDays, dayOf, dayOnSideOf, finishSideDayOf, instantOf, startSideO
 import { FINISH_TO_START, lagMinutesOf, laggedInstant, workingTimeWalkOf, type WorkingTimeWalk } from './delay-diagnosis'
 import { progressStatus } from './progress-status'
 import type { PredecessorLink, ScheduleData, Task } from './schedule-entities'
-import { instantOnSideReader, NoWorkingDayReached, workingCalendarOf, type ReadInstantOnSide } from './working-calendar'
+import { actualInstantsOf, instantOnSideReader, NoWorkingDayReached, workingCalendarOf, type ReadInstantOnSide } from './working-calendar'
 
 const NO_ROWS: readonly never[] = []
 
@@ -16,13 +16,14 @@ function uidsOf(tasks: readonly Task[], isProblem: (task: Task) => boolean): rea
   return tasks.filter(isProblem).map((task) => task.uid).sort((a, b) => a - b)
 }
 
-// Spec: IMPS-2164
+// Spec: IMPS-2164, IMPS-767
+// Why: the actual ends at actualFinish once finished and at actualStop before; a date alone stands at its side's time.
 /** @purity pure */
 export function tasksFinishedBeforeStarted(schedule: ScheduleData): readonly number[] {
+  const within = workingCalendarOf(schedule)
   return uidsOf(schedule.tasks ?? NO_ROWS, /** @purity pure */ (task) => {
-    const start = instantOf(task.actualStart)
-    const finish = instantOf(task.actualFinish)
-    return start !== null && finish !== null && finish < start
+    const ends = actualInstantsOf(within, task)
+    return ends !== null && ends[1] < ends[0]
   })
 }
 
@@ -32,7 +33,7 @@ export function tasksFinishedWithoutStart(schedule: ScheduleData): readonly numb
   return uidsOf(schedule.tasks ?? NO_ROWS, (task) => task.actualFinish !== undefined && task.actualStart === undefined)
 }
 
-// Spec: IMPS-2165
+// Spec: IMPS-2165, IMPS-767
 // Why: a document that hides the time of day stores an actual finish at the end of the working day, so a task finished
 // today would stand after now until that hour; the days are compared instead.
 /** @purity pure */
@@ -42,11 +43,13 @@ export function tasksWithActualAfter(schedule: ScheduleData, now: string, isTime
   if (nowInstant === null || today === null) return NO_ROWS
   if (!isTimeOfDayVisible) {
     return uidsOf(schedule.tasks ?? NO_ROWS, (task) =>
-      [dayOnSideOf(task.actualStart, startSideOf(task)), dayOnSideOf(task.actualFinish, 'finish'), dayOnSideOf(task.stop, 'finish')]
+      [dayOnSideOf(task.actualStart, startSideOf(task)), dayOnSideOf(task.actualFinish, 'finish'), dayOnSideOf(task.actualStop, 'finish')]
         .some((day) => day !== null && compareDays(day, today) > 0))
   }
+  const read = instantOnSideReader(schedule)
   return uidsOf(schedule.tasks ?? NO_ROWS, (task) =>
-    [task.actualStart, task.actualFinish, task.stop].some((text) => (instantOf(text) ?? nowInstant) > nowInstant))
+    [read(task.actualStart, startSideOf(task)), read(task.actualFinish, 'finish'), read(task.actualStop, 'finish')]
+      .some((instant) => (instant ?? nowInstant) > nowInstant))
 }
 
 // Why: a lag that runs out of the accepted days ends beyond every start, on the side the lag points to.

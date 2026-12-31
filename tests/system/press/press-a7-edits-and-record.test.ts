@@ -44,7 +44,6 @@ const taskOn = (uid: number, taskGroupId: string, week: number, name = `Task ${u
   start: `2026-03-${String(2 + (week % 4) * 7).padStart(2, '0')}T08:00:00`,
   finish: `2026-03-${String(4 + (week % 4) * 7).padStart(2, '0')}T17:00:00`,
   milestone: false,
-  percentComplete: 0,
   siblingIndex: uid,
   grs: { style: STYLE(), taskGroupId },
 })

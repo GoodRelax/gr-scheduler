@@ -294,7 +294,6 @@ const PLAN_AND_ACTUAL = sceneTaskOf({
   finish: day(12),
   actualStart: day(4),
   actualFinish: day(8),
-  percentComplete: 100,
 })
 
 describe(`CL-2 / AT-104 -- ${AT_104_WIDTH}`, () => {

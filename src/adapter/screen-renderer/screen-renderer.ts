@@ -53,7 +53,7 @@ export const FIT_SPAN_COPY_TEXT = 'copyCurrent'
 export const DISPLAY_TIME_ZONE_SLOT_SEPARATOR = '|'
 
 export const ASSIGNEE_LIST_SEPARATOR = ','
-import { helpWindowFromSession, openModalFromSession, type BrokenSpotsWords, type RelayConnectionModal, type WatermarkUnlockModal } from './open-modals'
+import { helpWindowFromSession, openModalFromSession, type BrokenSpotsWords, type LimitationsModal, type RelayConnectionModal, type WatermarkUnlockModal } from './open-modals'
 import { propertiesPanelFromSelection } from './properties-panel'
 import { panelWithTextLimits, type TextLimit } from './text-limits'
 export { dateEntryWidthOf, panelFaceOf } from './properties-panel'
@@ -555,7 +555,7 @@ export type OpenModal =
   | ExportChooser
   | OpenChooser
   | WatermarkUnlockModal
-  | RelayConnectionModal
+  | RelayConnectionModal | LimitationsModal
   | (OpenSurface & {
       readonly surface: 'Difference Review Dialog'
       readonly candidates: readonly DifferenceReviewLine[]
@@ -770,6 +770,7 @@ export interface ScreenViewReadings {
   readonly cutTexts?: readonly OverLongTextReading[]
   readonly leftOutHyperlinkUrls?: readonly OverLongTextReading[]
   readonly droppedTaskNames?: readonly (string | null)[]
+  readonly skippedPredecessorLinks?: readonly { readonly successorName: string | null; readonly predecessorUid: number }[]
   readonly missingTaskNames?: readonly (string | null)[]
   // Spec: RS-114
   readonly exceptionDaysWithUnreadTimes?: readonly { readonly fromDate: string; readonly name: string | null }[]

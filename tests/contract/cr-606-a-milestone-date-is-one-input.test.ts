@@ -65,7 +65,6 @@ const MILESTONES = documentOf({
       finish: SAME_DAY,
       actualStart: SAME_DAY,
       actualFinish: SAME_DAY,
-      percentComplete: 100,
     }),
   ],
   visuals: [

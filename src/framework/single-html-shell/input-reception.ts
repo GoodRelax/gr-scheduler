@@ -35,7 +35,7 @@ import {
 import { HOLIDAY_SETTINGS_SURFACE, PROPERTIES_PANEL_SURFACE, type ScreenPart, type ScreenSurface } from '../../adapter/screen-renderer/screen-renderer'
 import { windowGrabPointerOf, type Grabbed } from './pointer-shape'
 import { reportBeforeJumpOf } from './delay-diagnosis-report-window'
-import { answerSettledFormat } from './document-file-flow'
+import { answerLimitations, answerSettledFormat } from './document-file-flow'
 import { drainFieldEditPhaseChanges, noteChoiceMoved, spendFieldCommit, tryWantedFieldBeforeInput } from './field-entry'
 import { isLeavingTaskGroupLanes } from './held-press-preview'
 import { recordHappening, recordLine } from './interaction-record'
@@ -498,6 +498,8 @@ function answerSettledRelease(parts: FrameLoopParts, input: HumanInput, context:
       answerWatermarkUnlock(parts, settledAnswer === CONFIRMATION_PROCEED_ANSWER)) ||
     (settledAnswer !== null &&
       answerRelayConnection(parts, settledAnswer === CONFIRMATION_PROCEED_ANSWER)) ||
+    (settledAnswer !== null &&
+      answerLimitations(parts, settledAnswer === CONFIRMATION_PROCEED_ANSWER, frame)) ||
     (settledAnswer !== null &&
       answerConfirmation(parts, settledAnswer === CONFIRMATION_PROCEED_ANSWER, frame))
   )

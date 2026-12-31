@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { writeFileSync } from 'node:fs'
 import { readRepoFile } from '../spec-files'
 import { resolve } from 'node:path'
-import { HOST_STUB, VIEWPORT, answerConfirmation, enableAgentApi, openThroughIc1, readDocument, settle } from '../use-case/uc-harness'
+import { HOST_STUB, VIEWPORT, acceptImportLimitations, answerConfirmation, enableAgentApi, openThroughIc1, readDocument, settle } from '../use-case/uc-harness'
 import { taskGroupsDocument } from './w3-t1-stage'
 
 test.use({ viewport: VIEWPORT, locale: 'en-US' })
@@ -128,7 +128,10 @@ test('Given nothing is unsaved, When a person drops an MSPDI XML, Then GRS opens
   await openDevServer(page)
   const before = (await readDocument(page)).scheduleData.tasks.length
   await dropForReal(page, MSPDI_SAMPLE)
+  await acceptImportLimitations(page)
   await expect(page.locator(OPEN_CHOOSER), OP_19_OPENS_WITHOUT_CHOOSER).toHaveCount(0)
+  // Why: the sample holds Baseline 0, so a replace asks QN-22 before it lands (OP-4).
+  await answerConfirmation(page, 'proceed')
   await expect.poll(async () => (await readDocument(page)).scheduleData.tasks.length, 'OP-19: the dropped MSPDI did not open').not.toBe(before)
 })
 
@@ -169,11 +172,14 @@ test('Given an unsaved edit, When a person drops an MSPDI XML, Then GRS asks QN-
   await makeAnUnsavedEdit(page)
   const before = (await readDocument(page)).scheduleData.tasks.length
   await dropForReal(page, MSPDI_SAMPLE)
+  await acceptImportLimitations(page)
   await expect(page.locator(OPEN_CHOOSER), OP_19_OPENS_WITHOUT_CHOOSER).toHaveCount(0)
   await expect(page.locator(CONFIRMATION), OP_19_KEEPS_OP_4).toHaveCount(1)
   expect((await readDocument(page)).scheduleData.tasks.length, 'OP-4: the document changed before the answer').toBe(before)
   await answerConfirmation(page, 'proceed')
-  await expect(page.locator(CONFIRMATION), 'OP-4: QN-5 was asked more than once').toHaveCount(0)
+  // Why: QN-22 follows QN-5 for the Baseline 0 of the sample; one Yes to each leaves no question standing.
+  await answerConfirmation(page, 'proceed')
+  await expect(page.locator(CONFIRMATION), 'OP-4: a question stood after QN-5 and QN-22').toHaveCount(0)
   await expect.poll(async () => (await readDocument(page)).scheduleData.tasks.length, 'OP-19: the dropped MSPDI did not open').not.toBe(before)
 })
 
@@ -183,6 +189,7 @@ test('Given an unsaved edit, When a person drops an MSPDI XML and cancels QN-5, 
   await makeAnUnsavedEdit(page)
   const before = await readDocument(page)
   await dropForReal(page, MSPDI_SAMPLE)
+  await acceptImportLimitations(page)
   await expect(page.locator(CONFIRMATION), OP_19_KEEPS_OP_4).toHaveCount(1)
   await answerConfirmation(page, 'cancel')
   await expect(page.locator(OPEN_CHOOSER)).toHaveCount(0)

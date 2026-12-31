@@ -39,6 +39,13 @@ interface Patches {
   readonly statusDate?: string | null
 }
 
+// Why: table T-019 PA-2 gives a started, unfinished task its actualStop; the stop at the start adds no actual
+// date after now, so each case keeps the dates it is about.
+const withStopAtStart = (patch: Loose): Loose =>
+  typeof patch['actualStart'] === 'string' && patch['actualFinish'] === undefined && patch['actualStop'] === undefined
+    ? { ...patch, actualStop: patch['actualStart'] }
+    : patch
+
 function twoTasks({ basic = {}, test = {}, statusDate = STATUS_DATE }: Patches = {}): Document {
   const base = documentOf('CR-946', { uid: BASIC, ...BASIC_PLAN })
   const first = base.scheduleData.tasks?.[0] as Task
@@ -50,11 +57,18 @@ function twoTasks({ basic = {}, test = {}, statusDate = STATUS_DATE }: Patches =
       scheduleDataTimeZone: { utcOffset: '+09:00' },
       project: statusDate === null ? project : { ...project, statusDate },
       tasks: [
-        { ...first, name: 'Basic design', ...basic },
-        { ...first, uid: TEST, name: 'Integration test', siblingIndex: 1, ...TEST_PLAN, ...test },
+        { ...first, name: 'Basic design', ...withStopAtStart(basic) },
+        { ...first, uid: TEST, name: 'Integration test', siblingIndex: 1, ...TEST_PLAN, ...withStopAtStart(test) },
       ],
     },
   }))
+}
+
+// Why: GRS JSON refuses an actualFinish without actualStart (table T-019, RS-120), so the case lays it on a
+// document already read; the check of IMPS-2164 still counts such a task held in memory.
+function withActualFinishAlone(document: Document): Document {
+  const [basic, ...rest] = document.scheduleData.tasks ?? []
+  return { ...document, scheduleData: { ...document.scheduleData, tasks: [{ ...basic, actualFinish: '2026-12-20T17:00:00' } as Task, ...rest] } }
 }
 
 async function pageOf(document: Document) {
@@ -300,6 +314,21 @@ describe('validateDocument counts the problems of each check (FR-389)', () => {
     expect(checks.get('plannedStartBeforePredecessorFinish')).toMatchObject({ hasRun: false, problemCount: null, problemTaskUids: [] })
   })
 
+  // Spec: IMPS-2164, IMPS-2165, IMPS-767
+  it('reads the actual end of an unfinished task at actualStop, and a date alone at the time of its side', () => {
+    const shown = twoTasks({
+      basic: { actualStart: '2026-12-22T18:00:00', actualStop: '2026-12-22T17:30:00' },
+      test: { actualStart: '2026-12-30' },
+    })
+    const document: Document = { ...shown, documentSettings: { ...shown.documentSettings, isTimeOfDayVisible: true } }
+    const checks = new Map(documentChecksOf(document, [], NOW).map((check) => [check.checkKind, check]))
+    expect(checks.get('actualFinishBeforeActualStart'), 'IMPS-2164: actualStop ends the actual of an unfinished task').toMatchObject({ problemTaskUids: [BASIC] })
+    expect(checks.get('actualDateAfterNow'), 'IMPS-767: 30 December alone starts at 08:00, after 05:15').toMatchObject({ problemTaskUids: [TEST] })
+    const dated = twoTasks({ basic: { actualStart: '2026-12-22T10:00:00', actualFinish: '2026-12-22' } })
+    const finished = new Map(documentChecksOf(dated, ['actualFinishBeforeActualStart'], NOW).map((check) => [check.checkKind, check]))
+    expect(finished.get('actualFinishBeforeActualStart'), 'IMPS-767: 22 December alone finishes at 17:00').toMatchObject({ problemCount: 0 })
+  })
+
   it('counts a date-time that is no real date in documentInvalid and compares it in no other check', () => {
     const unreal = '2026-02-30T08:00:00'
     const document = twoTasks({ statusDate: '2027-06-01T17:00:00' })
@@ -316,7 +345,7 @@ describe('validateDocument counts the problems of each check (FR-389)', () => {
   })
 
   it('names a uid once when two tasks share the uid, and counts both tasks', () => {
-    const document = twoTasks({ basic: { actualFinish: '2026-12-20T17:00:00' } })
+    const document = withActualFinishAlone(twoTasks())
     const [basic] = document.scheduleData.tasks ?? []
     const doubled: Document = { ...document, scheduleData: { ...document.scheduleData, tasks: [basic as Task, basic as Task] } }
     const check = documentChecksOf(doubled, ['actualFinishWithoutActualStart'], NOW)[0]
@@ -324,7 +353,7 @@ describe('validateDocument counts the problems of each check (FR-389)', () => {
   })
 
   it('finds an actual finish without an actual start', async () => {
-    const page = await pageOf(twoTasks({ basic: { actualFinish: '2026-12-20T17:00:00' } }))
+    const page = await pageOf(withActualFinishAlone(twoTasks()))
     expect(checkOf(page, 'actualFinishWithoutActualStart')).toMatchObject({ problemTaskUids: [BASIC] })
   })
 

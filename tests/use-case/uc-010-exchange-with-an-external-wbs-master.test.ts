@@ -1,17 +1,22 @@
 // File: uc-010-exchange-with-an-external-wbs-master.test: Use-case test for UC-010 (exchange with an external WBS master), table T-334 row VT-1.
 import { expect, test, type Page } from '@playwright/test'
-import { VIEWPORT, dismissStandingNotification, enableAgentApi, type GrsDocument, figureBox, icon, launch, openThroughIc1, press, readDocument, readSample, savedFiles, settle } from './uc-harness'
+import { VIEWPORT, acceptExportLimitations, enableAgentApi, type GrsDocument, figureBox, icon, launch, openThroughIc1, press, readDocument, readSample, savedFiles, settle } from './uc-harness'
 
 test.use({ viewport: VIEWPORT, locale: 'en-US' })
 
 const ERP = 'sample-large-erp-program.ja.xml'
 const EDITED_UID = 2
 const EDITED_NAME = 'Renamed in GRS'
+const FINISH_EDITED_UID = 217
+const BAR_END_INSET = 4
+
+// Why: an unedited write of the large sample leaves out about 25,000 work and cost items (EX-52), so the cap sits above that.
+const DIFFERENCE_CAP = 100_000
 
 // Spec: T-228
 const mspdiDifferences = (page: Page, left: string, right: string, namespaceBlind = false): Promise<string[]> =>
   page.evaluate(
-    ({ left, right, namespaceBlind }) => {
+    ({ left, right, namespaceBlind, cap }) => {
       // Spec: NR-7, DV-12
       // Why: Project/LastSaved is made at every write, so it is dropped from both sides first.
       const parse = (text: string) => {
@@ -28,7 +33,7 @@ const mspdiDifferences = (page: Page, left: string, right: string, namespaceBlin
       }
       const out: string[] = []
       const walk = (a: Element, b: Element, path: string): void => {
-        if (out.length > 2000) return
+        if (out.length > cap) return
         const kidsA = [...a.children]
         const kidsB = [...b.children]
         if (kidsA.length === 0 && kidsB.length === 0) {
@@ -55,13 +60,30 @@ const mspdiDifferences = (page: Page, left: string, right: string, namespaceBlin
       walk(parse(left), parse(right), '')
       return out
     },
-    { left, right, namespaceBlind },
+    { left, right, namespaceBlind, cap: DIFFERENCE_CAP },
   )
+
+// Spec: NR-7, IMPS-878, EX-11, EX-12, EX-14, EX-28, EX-29, EX-30, EX-32, EX-33, EX-39, EX-44, EX-45, EX-46, EX-47, EX-52
+// Why: T-762, T-033 and T-764 rebuild or leave out these items, so an unedited round trip compares only the carried rest.
+const REBUILT_OR_LEFT_OUT: ReadonlySet<string> = new Set([
+  'Start', 'Finish', 'Duration', 'ActualDuration', 'RemainingDuration', 'PercentComplete', 'PercentWorkComplete', 'PhysicalPercentComplete',
+  'Stop', 'Resume', 'ResumeValid', 'ConstraintType', 'ConstraintDate', 'TotalSlack', 'FreeSlack', 'StartSlack', 'FinishSlack',
+  'CalendarUID', 'IgnoreResourceCalendar', 'Units', 'Work', 'WorkVariance', 'RegularWork', 'OvertimeWork', 'ActualWork', 'RemainingWork',
+  'ActualOvertimeWork', 'RemainingOvertimeWork', 'Cost', 'FixedCost', 'FixedCostAccrual', 'OvertimeCost', 'ActualCost', 'ActualOvertimeCost',
+  'RemainingCost', 'RemainingOvertimeCost', 'ACWP', 'BCWS', 'BCWP', 'CV', 'SV', 'VAC', 'CostVariance', 'CostPerUse', 'StandardRate', 'OvertimeRate',
+])
+const carriedOnly = (lines: readonly string[]): string[] =>
+  lines.filter((line) => {
+    const path = line.split(/ = | count /)[0] ?? ''
+    if (/\/Baseline\[\d+\]\//.test(path)) return false
+    return !REBUILT_OR_LEFT_OUT.has(path.slice(path.lastIndexOf('/') + 1).replace(/\[\d+\]$/, ''))
+  })
 
 const exportMspdiByUi = async (page: Page): Promise<string> => {
   const before = (await savedFiles(page)).length
   await press(page, 'IC-2')
   await page.click('[data-role="Save As Dialog"] [data-format="IO-1"]')
+  await acceptExportLimitations(page)
   await expect.poll(async () => (await savedFiles(page)).length).toBe(before + 1)
   return (await savedFiles(page))[before]!.text
 }
@@ -113,14 +135,11 @@ test('SCN-37 SCN-38 UC-010 exchange with an external WBS master (FR-087 OP-3 OP-
     expect(doc.scheduleData.tasks.some((t) => Object.keys(t.grs.passthrough ?? {}).length > 0)).toBe(true)
   })
 
-  await test.step('SCN-37 UC-010.OK (no edit): writing back without an edit gives the same file after normalization (FR-021, T-228)', async () => {
+  await test.step('SCN-37 UC-010.OK (no edit): writing back without an edit gives the carried items back after normalization (FR-021, IMPS-878, T-228)', async () => {
     const written = await exportMspdiByUi(page)
     unedited = await mspdiDifferences(page, original, written, true)
-    expect.soft(unedited).toEqual([])
-    expect.soft(await mspdiDifferences(page, original, written)).toEqual([])
-    // Why: step 7 shows the write as done with the RS-77 notification; the author reads it and presses its OK (NT-8),
-    // else the Enter of the rename takes the notification down first (SK-19) and the name is not committed.
-    await dismissStandingNotification(page, 'RS-77')
+    expect.soft(carriedOnly(unedited)).toEqual([])
+    expect.soft(carriedOnly(await mspdiDifferences(page, original, written))).toEqual([])
   })
 
   await test.step('SCN-37 UC-010.OK: the author edits the schedule (MK-13, PR-1)', async () => {
@@ -145,60 +164,69 @@ test('SCN-37 SCN-38 UC-010 exchange with an external WBS master (FR-087 OP-3 OP-
 
 // Why: SCN-90's finish, and the place of the edited task in the sample, read from the sample itself.
 const NEW_FINISH = '2027-01-11'
-// Why: the sample's task 2 was done on plan, 2025-10-01 to 2025-10-15 (10 working days of calendar 1, 2025-10-13 is a
-// holiday). The new plan, 2025-10-01 to 2027-01-11, holds 304 working days of 8 hours.
-// Why: FR-012 (IMPS-463) counts the percent complete again from the dates: round(10 / 304 x 100) = 3.
-// DV-8 (EX-12) writes the Duration again: 304 x 8 h = PT2432H0M0S.
+const OLD_FINISH = '2026-12-22T17:00:00'
+// Why: the unstarted task 217 runs 2026-12-02 to 2026-12-22; to 2027-01-11 it holds 24 working days of calendar 1,
+// which rests 2026-12-29 to 2027-01-03 and 2027-01-11. EX-12 and EX-33 write 24 x 8 h = PT192H0M0S as Duration and remaining.
 // Why: EX-11 writes ConstraintType 2 and a ConstraintDate equal to the exported Start.
 // EX-12 writes none of the slacks of a task whose dates were edited.
 const EDITED_TASK_CHANGES = [
-  'Finish[0] = 2025-10-15T17:00:00 | ' + NEW_FINISH + 'T17:00:00',
-  'Duration[0] = PT80H0M0S | PT2432H0M0S',
-  'PercentComplete[0] = 100 | 3',
+  'Finish[0] = ' + OLD_FINISH + ' | ' + NEW_FINISH + 'T17:00:00',
+  'Duration[0] = PT120H0M0S | PT192H0M0S',
+  'RemainingDuration[0] = PT120H0M0S | PT192H0M0S',
   'ConstraintType[0] = 0 | 2',
   'ConstraintDate count 0 | 1',
   'FreeSlack count 1 | 0',
   'TotalSlack count 1 | 0',
 ]
-const EDITED_START = '2025-10-01T08:00:00'
+const EDITED_START = '2026-12-02T08:00:00'
+const assignmentIndicesOf = (mspdi: string, taskUid: number): number[] =>
+  [...mspdi.matchAll(/<Assignment>[\s\S]*?<\/Assignment>/g)].flatMap((one, index) => (new RegExp(`<TaskUID>${String(taskUid)}</TaskUID>`).test(one[0]) ? [index] : []))
 const taskIndexOf = (mspdi: string, uid: number): number =>
   [...mspdi.matchAll(/<Task>[\s\S]*?<\/Task>/g)].findIndex((one) => new RegExp(`<UID>${String(uid)}</UID>`).test(one[0]))
 
-// Spec: SCN-90, UC-023, FR-021, FR-057, T-228, PR-47, EX-11, EX-12, FR-012, IMPS-463, IMPS-469, DV-8
+// Spec: SCN-90, UC-023, FR-021, FR-057, T-228, PR-47, EX-11, EX-12, EX-14, EX-33, EX-39, EX-44, IMPS-469, DV-8
 test('SCN-90 UC-023 the author writes back an imported schedule after a finish edit, and the held items come back around it (FR-021, FR-057) @UC-023.OK', async ({ page }) => {
   test.setTimeout(120000)
   await launch(page)
   await enableAgentApi(page)
   const original = readSample(ERP)
-  const edited = taskIndexOf(original, EDITED_UID)
+  const edited = taskIndexOf(original, FINISH_EDITED_UID)
   expect(edited, 'premise: the sample holds the task to edit').toBeGreaterThan(0)
+  expect([...original.matchAll(/<Task>[\s\S]*?<\/Task>/g)][edited]?.[0] ?? '', 'premise: the task to edit has not started').not.toContain('<ActualStart>')
   await openThroughIc1(page, ERP, original)
   const held: GrsDocument = await page.evaluate(() => (window as any).grSchedulerAgentApi.readDocument(true))
   expect(held.scheduleData.tasks.some((t) => Object.keys(t.grs.passthrough ?? {}).length > 0), 'premise: items GRS does not use are held').toBe(true)
-  expect(held.scheduleData.tasks.find((t) => t.uid === EDITED_UID)!.percentComplete, 'IMPS-469: reading MSPDI keeps the 100 Microsoft Project wrote').toBe(100)
+  expect(Object.keys(held.scheduleData.tasks.find((t) => t.uid === FINISH_EDITED_UID)!), 'IMPS-469: reading MSPDI takes no percent complete in').not.toContain('percentComplete')
   const unedited = await mspdiDifferences(page, original, await exportMspdiByUi(page), true)
-  expect(unedited.filter((line) => line.includes('/PercentComplete')), 'IMPS-469: an unedited task writes its percent complete back as read').toEqual([])
-  await dismissStandingNotification(page, 'RS-77')
 
   await test.step('SCN-90 UC-023.OK: the author changes the finish of the task to 2027-01-11 in the Properties Panel (PR-47)', async () => {
     await press(page, 'IC-7')
-    const plan = (await figureBox(page, 'task-' + EDITED_UID + '-plan'))!
-    await page.mouse.dblclick(plan.x + Math.min(plan.w / 2, 20), plan.y + plan.h / 2)
+    const plan = (await figureBox(page, 'task-' + FINISH_EDITED_UID + '-plan'))!
+    // Why: the progress marker sits near the left end of a short bar, so the author double-clicks its right end.
+    await page.mouse.dblclick(plan.x + plan.w - BAR_END_INSET, plan.y + plan.h / 2)
     await settle(page)
     await page.fill('[data-role="Properties Panel"] input[data-field-row="PR-47"] >> nth=0', NEW_FINISH)
     await page.keyboard.press('Tab')
     await settle(page)
-    expect((await readDocument(page)).scheduleData.tasks.find((t) => t.uid === EDITED_UID)!.finish.slice(0, 10)).toBe(NEW_FINISH)
+    expect((await readDocument(page)).scheduleData.tasks.find((t) => t.uid === FINISH_EDITED_UID)!.finish.slice(0, 10)).toBe(NEW_FINISH)
   })
 
   await test.step('SCN-90 UC-023.OK: the written MSPDI differs from the imported file only in the values of the edited task, and its finish is 2027-01-11', async () => {
     const written = await exportMspdiByUi(page)
     const differences = (await mspdiDifferences(page, original, written, true)).filter((line) => !unedited.includes(line))
     const inTheTask = '/Tasks[0]/Task[' + String(edited) + ']/'
-    expect(differences.filter((line) => !line.startsWith(inTheTask)), 'FR-021: everything outside the edited task comes back as it was read').toEqual([])
+    // Spec: EX-14, EX-39
+    // Why: the assignments of the edited task follow its dates, and their work is the task's working time split equally.
+    const inItsAssignments = assignmentIndicesOf(original, FINISH_EDITED_UID).map((index) => '/Assignments[0]/Assignment[' + String(index) + ']/')
+    const outside = differences.filter((line) => !line.startsWith(inTheTask) && !inItsAssignments.some((prefix) => line.startsWith(prefix)))
+    expect(outside, 'FR-021: everything outside the edited task and its assignments comes back as it was read').toEqual([])
     expect(
-      differences.map((line) => line.slice(inTheTask.length)).sort(),
-      'FR-021: the edited task differs only where FR-012, EX-11 and EX-12 say',
+      differences.filter((line) => inItsAssignments.some((prefix) => line.startsWith(prefix))).map((line) => line.replace(/^\/Assignments\[0\]\/Assignment\[\d+\]\//, '')).filter((line) => line.startsWith('Finish')),
+      'EX-39: each assignment of the edited task finishes with the task',
+    ).toEqual(inItsAssignments.map(() => 'Finish[0] = ' + OLD_FINISH + ' | ' + NEW_FINISH + 'T17:00:00'))
+    expect(
+      differences.filter((line) => line.startsWith(inTheTask)).map((line) => line.slice(inTheTask.length)).sort(),
+      'FR-021: the edited task differs only where EX-11, EX-12 and EX-33 say',
     ).toEqual([...EDITED_TASK_CHANGES].sort())
     const task = [...written.matchAll(/<Task>[\s\S]*?<\/Task>/g)][edited]?.[0] ?? ''
     expect(task, 'EX-11: the ConstraintDate is the exported Start').toContain('<ConstraintDate>' + EDITED_START + '</ConstraintDate>')

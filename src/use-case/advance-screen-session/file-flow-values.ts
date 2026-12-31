@@ -45,7 +45,7 @@ export type FileFlowFixBundle = readonly { readonly key: string }[]
 
 export interface FileFlowQuestion {
   readonly manner: string
-  readonly question: 'QN-1' | 'QN-2' | 'QN-3' | 'QN-4' | 'QN-5' | 'QN-10' | 'QN-11' | 'QN-14' | 'QN-15' | 'QN-16' | 'QN-17' | 'QN-18' | 'QN-19' | 'QN-20' | 'QN-21'
+  readonly question: 'QN-1' | 'QN-2' | 'QN-3' | 'QN-4' | 'QN-5' | 'QN-10' | 'QN-11' | 'QN-14' | 'QN-15' | 'QN-16' | 'QN-17' | 'QN-18' | 'QN-19' | 'QN-20' | 'QN-21' | 'QN-22' | 'QN-23'
   readonly items: readonly { readonly name: string | null; readonly isShownOnAnotherTaskGroup: boolean }[]
 }
 
@@ -80,6 +80,15 @@ export interface FileFlowIncomingFile {
   readonly documentTitle: string | null
 }
 
+// Spec: RS-121, MR-15, MR-18
+export interface FileFlowSkippedPredecessorLink {
+  readonly successorName: string | null
+  readonly predecessorUid: number
+}
+
+// Spec: OP-12, T-024
+export type FileFlowDocumentFormat = string
+
 // Spec: RS-114, IMPS-2117
 export interface FileFlowExceptionDay {
   readonly fromDate: string
@@ -101,6 +110,7 @@ export interface FileFlowValuesStateCarried {
   readonly incomingFile: FileFlowIncomingFile
   readonly openedFileName: string | null
   readonly droppedTaskNames: readonly (string | null)[]
+  readonly skippedPredecessorLinks: readonly FileFlowSkippedPredecessorLink[]
   readonly missingTaskNames: readonly (string | null)[]
   readonly exceptionDaysWithUnreadTimes: readonly FileFlowExceptionDay[]
   readonly reportedCounts: readonly { readonly reason: string; readonly count: number }[]
@@ -114,6 +124,7 @@ export interface FileFlowValuesStateCarried {
   // Why: null is a question a file operation raised; its answer is carried on by that machine.
   readonly owedAction: FileFlowOwedAction | null
   readonly fixBundle: FileFlowFixBundle | null
+  readonly writeForm: FileFlowWriteForm
 }
 
 export interface FileFlowValuesEventCarried {
@@ -130,6 +141,8 @@ export interface FileFlowValuesEventCarried {
   readonly incomingFile: FileFlowIncomingFile
   readonly surfaceName: string
   readonly droppedTaskNames: readonly (string | null)[]
+  readonly skippedPredecessorLinks: FileFlowValuesStateCarried['skippedPredecessorLinks']
+  readonly documentFormat: FileFlowDocumentFormat
   readonly missingTaskNames: FileFlowValuesStateCarried['missingTaskNames']
   readonly exceptionDaysWithUnreadTimes: FileFlowValuesStateCarried['exceptionDaysWithUnreadTimes']
   readonly reportedCounts: FileFlowValuesStateCarried['reportedCounts']
@@ -152,6 +165,7 @@ interface FileFlowValuesEffectPayloads {
   readonly importIncomingDocument: { readonly answer: FileFlowImportAnswer }
   readonly discardIncomingDocument: NoPayload
   readonly answerOverwriteQuestion: { readonly isProceeding: boolean }
+  readonly answerBaselineQuestion: { readonly isProceeding: boolean }
   readonly carryOutOwedAction: { readonly owedAction: FileFlowOwedAction }
   readonly issueDelayFixBundle: { readonly fixBundle: FileFlowFixBundle | null }
 }
@@ -168,12 +182,14 @@ export type FileFlowValuesKey =
   | 'fileFlow'
   | 'fileOperationStateMachine.idle'
   | 'fileOperationStateMachine.readingDocumentFile'
+  | 'fileOperationStateMachine.awaitingImportLimitationsAcceptance'
   | 'fileOperationStateMachine.awaitingOpenChoice'
   | 'fileOperationStateMachine.awaitingDiscardAnswer'
   | 'fileOperationStateMachine.importingDocument'
   | 'fileOperationStateMachine.awaitingMergeMapping'
   | 'fileOperationStateMachine.awaitingBrokenSpotsAnswer'
   | 'fileOperationStateMachine.leavingOutBrokenSpots'
+  | 'fileOperationStateMachine.awaitingExportLimitationsAcceptance'
   | 'fileOperationStateMachine.writingDocumentFile'
   | 'confirmationStateMachine.notAsked'
   | 'confirmationStateMachine.questionAsked'
@@ -183,12 +199,14 @@ export type FileFlowValuesKey =
 export type FileOperationState =
   | { readonly kind: 'idle' }
   | { readonly kind: 'readingDocumentFile'; readonly openRoute: FileFlowValuesStateCarried['openRoute'] }
+  | { readonly kind: 'awaitingImportLimitationsAcceptance'; readonly openRoute: FileFlowValuesStateCarried['openRoute']; readonly incomingFile: FileFlowValuesStateCarried['incomingFile']; readonly question: FileFlowValuesStateCarried['question'] }
   | { readonly kind: 'awaitingOpenChoice'; readonly incomingFile: FileFlowValuesStateCarried['incomingFile'] }
   | { readonly kind: 'awaitingDiscardAnswer' }
   | { readonly kind: 'importingDocument' }
   | { readonly kind: 'awaitingMergeMapping'; readonly mergeCandidates: FileFlowValuesStateCarried['mergeCandidates']; readonly unreadColumns: FileFlowValuesStateCarried['unreadColumns'] }
   | { readonly kind: 'awaitingBrokenSpotsAnswer'; readonly openRoute: FileFlowValuesStateCarried['openRoute']; readonly unreadColumns: FileFlowValuesStateCarried['unreadColumns']; readonly leftOutTaskNames: FileFlowValuesStateCarried['leftOutTaskNames']; readonly cutTexts: FileFlowValuesStateCarried['cutTexts']; readonly leftOutHyperlinkUrls: FileFlowValuesStateCarried['leftOutHyperlinkUrls'] }
   | { readonly kind: 'leavingOutBrokenSpots'; readonly openRoute: FileFlowValuesStateCarried['openRoute'] }
+  | { readonly kind: 'awaitingExportLimitationsAcceptance'; readonly writeForm: FileFlowValuesStateCarried['writeForm'] }
   | { readonly kind: 'writingDocumentFile'; readonly fixBundle: FileFlowValuesStateCarried['fixBundle'] }
 
 export type ConfirmationState =
@@ -202,6 +220,7 @@ export type UnsavedEditsState =
 export interface FileFlowValues {
   readonly openedFileName: FileFlowValuesStateCarried['openedFileName']
   readonly droppedTaskNames: FileFlowValuesStateCarried['droppedTaskNames']
+  readonly skippedPredecessorLinks: FileFlowValuesStateCarried['skippedPredecessorLinks']
   readonly missingTaskNames: FileFlowValuesStateCarried['missingTaskNames']
   readonly exceptionDaysWithUnreadTimes: FileFlowValuesStateCarried['exceptionDaysWithUnreadTimes']
   readonly reportedCounts: FileFlowValuesStateCarried['reportedCounts']
@@ -210,7 +229,7 @@ export interface FileFlowValues {
   readonly currentUnsavedEditsState: UnsavedEditsState
 }
 
-export type FileFlowValuesAxes = Omit<FileFlowValues, 'openedFileName' | 'droppedTaskNames' | 'missingTaskNames' | 'exceptionDaysWithUnreadTimes' | 'reportedCounts'>
+export type FileFlowValuesAxes = Omit<FileFlowValues, 'openedFileName' | 'droppedTaskNames' | 'skippedPredecessorLinks' | 'missingTaskNames' | 'exceptionDaysWithUnreadTimes' | 'reportedCounts'>
 
 export type FileFlowValuesEvent =
   | { readonly type: 'documentOpenAsked'; readonly openRoute: FileFlowValuesEventCarried['openRoute'] }
@@ -224,13 +243,15 @@ export type FileFlowValuesEvent =
   | { readonly type: 'newDocumentEntryPressed'; readonly question: FileFlowValuesEventCarried['question'] }
   | { readonly type: 'grsResetEntryPressed'; readonly question: FileFlowValuesEventCarried['question'] }
   | { readonly type: 'flowSurfaceClosed'; readonly surfaceName: FileFlowValuesEventCarried['surfaceName'] }
-  | { readonly type: 'documentFileRead'; readonly question: FileFlowValuesEventCarried['question']; readonly incomingFile: FileFlowValuesEventCarried['incomingFile']; readonly isReplacePermitted: FileFlowValuesEventCarried['isReplacePermitted'] }
+  | { readonly type: 'documentFileRead'; readonly question: FileFlowValuesEventCarried['question']; readonly incomingFile: FileFlowValuesEventCarried['incomingFile']; readonly isReplacePermitted: FileFlowValuesEventCarried['isReplacePermitted']; readonly documentFormat: FileFlowValuesEventCarried['documentFormat'] }
   | { readonly type: 'documentOpenFailed' }
   | { readonly type: 'mergeMappingAsked'; readonly mergeCandidates: FileFlowValuesEventCarried['mergeCandidates']; readonly unreadColumns: FileFlowValuesEventCarried['unreadColumns'] }
   | { readonly type: 'brokenSpotsAsked'; readonly unreadColumns: FileFlowValuesEventCarried['unreadColumns']; readonly leftOutTaskNames: FileFlowValuesEventCarried['leftOutTaskNames']; readonly cutTexts: FileFlowValuesEventCarried['cutTexts']; readonly leftOutHyperlinkUrls: FileFlowValuesEventCarried['leftOutHyperlinkUrls'] }
   | { readonly type: 'brokenSpotsAccepted' }
-  | { readonly type: 'documentOpenApplied'; readonly droppedTaskNames: FileFlowValuesEventCarried['droppedTaskNames']; readonly missingTaskNames: FileFlowValuesEventCarried['missingTaskNames']; readonly exceptionDaysWithUnreadTimes: FileFlowValuesEventCarried['exceptionDaysWithUnreadTimes']; readonly reportedCounts: FileFlowValuesEventCarried['reportedCounts']; readonly openedFileName: FileFlowValuesEventCarried['openedFileName']; readonly openChoice: FileFlowValuesEventCarried['openChoice']; readonly isHandedDocument: FileFlowValuesEventCarried['isHandedDocument'] }
+  | { readonly type: 'limitationsAccepted' }
+  | { readonly type: 'documentOpenApplied'; readonly droppedTaskNames: FileFlowValuesEventCarried['droppedTaskNames']; readonly skippedPredecessorLinks: FileFlowValuesEventCarried['skippedPredecessorLinks']; readonly missingTaskNames: FileFlowValuesEventCarried['missingTaskNames']; readonly exceptionDaysWithUnreadTimes: FileFlowValuesEventCarried['exceptionDaysWithUnreadTimes']; readonly reportedCounts: FileFlowValuesEventCarried['reportedCounts']; readonly openedFileName: FileFlowValuesEventCarried['openedFileName']; readonly openChoice: FileFlowValuesEventCarried['openChoice']; readonly isHandedDocument: FileFlowValuesEventCarried['isHandedDocument'] }
   | { readonly type: 'overwriteQuestionRaised'; readonly question: FileFlowValuesEventCarried['question'] }
+  | { readonly type: 'baselineQuestionRaised'; readonly question: FileFlowValuesEventCarried['question'] }
   | { readonly type: 'documentFileSaved'; readonly openedFileName: FileFlowValuesEventCarried['openedFileName'] }
   | { readonly type: 'diagnosticFixBackupSaved' }
   | { readonly type: 'documentFileWriteEnded' }
@@ -246,6 +267,7 @@ export type FileFlowValuesEffectName =
   | 'importIncomingDocument'
   | 'discardIncomingDocument'
   | 'answerOverwriteQuestion'
+  | 'answerBaselineQuestion'
   | 'issueDelayFixBundle'
   | 'carryOutOwedAction'
 
@@ -260,16 +282,22 @@ export type FileFlowValuesGuardName =
   | 'isImportReportSurface'
   | 'isOpenChooserSurface'
   | 'isOverwriteQuestion'
+  | 'isBaselineQuestion'
   | 'isProceeding'
   | 'isReplaceChoice'
   | 'isHandedDocument'
   | 'isReplacePermitted'
   | 'isReplaceWithoutChooser'
+  | 'isLimitationsSurface'
+  | 'isMspdiDocument'
+  | 'isMspdiExport'
 
 export type FileFlowSurfaceName =
   | 'U-56'
   | 'U-61'
   | 'U-62'
+  | 'U-72'
+  | 'U-73'
 
 const fileOperationStateMachine: { readonly initial: FileOperationState } = {
   initial: { kind: 'idle' },
@@ -292,6 +320,7 @@ const FILE_FLOW_VALUES_INITIAL_AXES: FileFlowValuesAxes = {
 const FILE_FLOW_VALUES_GUARDS = {
   hasAnythingToReport: (event: Extract<FileFlowValuesEvent, { readonly type: 'documentOpenApplied' }>): boolean =>
     (event.droppedTaskNames?.length ?? NaN) > 0
+      || (event.skippedPredecessorLinks?.length ?? NaN) > 0
       || (event.missingTaskNames?.length ?? NaN) > 0
       || (event.exceptionDaysWithUnreadTimes?.length ?? NaN) > 0
       || (event.reportedCounts?.length ?? NaN) > 0,
@@ -300,6 +329,7 @@ const FILE_FLOW_VALUES_GUARDS = {
   isAgentReopenRoute: (values: FileFlowValues): boolean => {
     const fileOperationOpenRoute =
       values.currentFileOperationState.kind === 'readingDocumentFile' ? values.currentFileOperationState.openRoute
+      : values.currentFileOperationState.kind === 'awaitingImportLimitationsAcceptance' ? values.currentFileOperationState.openRoute
       : values.currentFileOperationState.kind === 'awaitingBrokenSpotsAnswer' ? values.currentFileOperationState.openRoute
       : values.currentFileOperationState.kind === 'leavingOutBrokenSpots' ? values.currentFileOperationState.openRoute
       : null
@@ -308,6 +338,7 @@ const FILE_FLOW_VALUES_GUARDS = {
   isBaselineRoute: (values: FileFlowValues): boolean => {
     const fileOperationOpenRoute =
       values.currentFileOperationState.kind === 'readingDocumentFile' ? values.currentFileOperationState.openRoute
+      : values.currentFileOperationState.kind === 'awaitingImportLimitationsAcceptance' ? values.currentFileOperationState.openRoute
       : values.currentFileOperationState.kind === 'awaitingBrokenSpotsAnswer' ? values.currentFileOperationState.openRoute
       : values.currentFileOperationState.kind === 'leavingOutBrokenSpots' ? values.currentFileOperationState.openRoute
       : null
@@ -333,6 +364,12 @@ const FILE_FLOW_VALUES_GUARDS = {
       : null
     return (['QN-4', 'QN-20', 'QN-21'] as readonly unknown[]).includes(confirmationQuestion?.question)
   },
+  isBaselineQuestion: (values: FileFlowValues): boolean => {
+    const confirmationQuestion =
+      values.currentConfirmationState.kind === 'questionAsked' ? values.currentConfirmationState.question
+      : null
+    return (['QN-22', 'QN-23'] as readonly unknown[]).includes(confirmationQuestion?.question)
+  },
   isProceeding: (event: Extract<FileFlowValuesEvent, { readonly type: 'confirmationAnswered' }>): boolean =>
     event.isProceeding,
   isReplaceChoice: (event: Extract<FileFlowValuesEvent, { readonly type: 'openChoiceAnswered' | 'documentOpenApplied' }>): boolean =>
@@ -344,11 +381,18 @@ const FILE_FLOW_VALUES_GUARDS = {
   isReplaceWithoutChooser: (values: FileFlowValues): boolean => {
     const fileOperationOpenRoute =
       values.currentFileOperationState.kind === 'readingDocumentFile' ? values.currentFileOperationState.openRoute
+      : values.currentFileOperationState.kind === 'awaitingImportLimitationsAcceptance' ? values.currentFileOperationState.openRoute
       : values.currentFileOperationState.kind === 'awaitingBrokenSpotsAnswer' ? values.currentFileOperationState.openRoute
       : values.currentFileOperationState.kind === 'leavingOutBrokenSpots' ? values.currentFileOperationState.openRoute
       : null
     return (fileOperationOpenRoute === 'reopen') || (fileOperationOpenRoute === 'drop')
   },
+  isLimitationsSurface: (event: Extract<FileFlowValuesEvent, { readonly type: 'flowSurfaceClosed' }>): boolean =>
+    (['U-72', 'U-73'] as readonly unknown[]).includes(event.surfaceName),
+  isMspdiDocument: (event: Extract<FileFlowValuesEvent, { readonly type: 'documentFileRead' }>): boolean =>
+    event.documentFormat === 'IO-1',
+  isMspdiExport: (event: Extract<FileFlowValuesEvent, { readonly type: 'documentFileWriteAsked' }>): boolean =>
+    (event.writeForm?.kind === 'export') && (event.writeForm?.format === 'IO-1'),
 }
 
 const REGION_TABLE = regionTable<FileFlowValues, FileFlowValuesEvent, FileFlowValuesEffect, FileFlowValuesGuardName, FileFlowValuesTableParts>({
@@ -359,12 +403,14 @@ const REGION_TABLE = regionTable<FileFlowValues, FileFlowValuesEvent, FileFlowVa
       states: {
         idle: {},
         readingDocumentFile: { carries: ['openRoute'], entry: { effect: 'readDocumentFile' } },
+        awaitingImportLimitationsAcceptance: { carries: ['openRoute', 'incomingFile', 'question'] },
         awaitingOpenChoice: { carries: ['incomingFile'] },
         awaitingDiscardAnswer: {},
         importingDocument: { entry: { effect: 'importIncomingDocument' } },
         awaitingMergeMapping: { carries: ['mergeCandidates', 'unreadColumns'] },
         awaitingBrokenSpotsAnswer: { carries: ['openRoute', 'unreadColumns', 'leftOutTaskNames', 'cutTexts', 'leftOutHyperlinkUrls'] },
         leavingOutBrokenSpots: { carries: ['openRoute'] },
+        awaitingExportLimitationsAcceptance: { carries: ['writeForm'] },
         writingDocumentFile: { carries: ['fixBundle'] },
       },
       cells: {
@@ -397,6 +443,12 @@ const REGION_TABLE = regionTable<FileFlowValues, FileFlowValuesEvent, FileFlowVa
           leavingOutBrokenSpots: [
             { to: 'leavingOutBrokenSpots', effect: { type: 'raiseNotification', reason: 'RS-27' } },
           ],
+          awaitingImportLimitationsAcceptance: [
+            { to: 'awaitingImportLimitationsAcceptance', effect: { type: 'raiseNotification', reason: 'RS-27' } },
+          ],
+          awaitingExportLimitationsAcceptance: [
+            { to: 'awaitingExportLimitationsAcceptance', effect: { type: 'raiseNotification', reason: 'RS-27' } },
+          ],
         },
         agentDocumentHanded: {
           idle: [
@@ -410,8 +462,9 @@ const REGION_TABLE = regionTable<FileFlowValues, FileFlowValuesEvent, FileFlowVa
         },
         documentFileWriteAsked: {
           idle: [
-            { guard: [{ in: 'confirmationStateMachine.notAsked' }], to: 'writingDocumentFile', effect: 'writeDocumentFile' },
+            { guard: [{ in: 'confirmationStateMachine.notAsked' }, { name: 'isMspdiExport', not: true }], to: 'writingDocumentFile', effect: 'writeDocumentFile' },
             { guard: [{ in: 'confirmationStateMachine.questionAsked' }], to: 'idle', effect: { type: 'raiseNotification', reason: 'RS-27' } },
+            { guard: [{ in: 'confirmationStateMachine.notAsked' }, { name: 'isMspdiExport' }], to: 'awaitingExportLimitationsAcceptance', effect: { type: 'raiseFlowSurface', surfaceName: 'U-73' } },
           ],
           readingDocumentFile: [
             { to: 'readingDocumentFile', effect: { type: 'raiseNotification', reason: 'RS-27' } },
@@ -437,15 +490,22 @@ const REGION_TABLE = regionTable<FileFlowValues, FileFlowValuesEvent, FileFlowVa
           leavingOutBrokenSpots: [
             { to: 'leavingOutBrokenSpots', effect: { type: 'raiseNotification', reason: 'RS-27' } },
           ],
+          awaitingImportLimitationsAcceptance: [
+            { to: 'awaitingImportLimitationsAcceptance', effect: { type: 'raiseNotification', reason: 'RS-27' } },
+          ],
+          awaitingExportLimitationsAcceptance: [
+            { to: 'awaitingExportLimitationsAcceptance', effect: { type: 'raiseNotification', reason: 'RS-27' } },
+          ],
         },
         documentFileRead: {
           readingDocumentFile: [
-            { guard: [{ name: 'isReplaceWithoutChooser' }, { in: 'unsavedEditsStateMachine.editsUnsaved' }], to: 'awaitingDiscardAnswer' },
-            { guard: [{ name: 'isReplaceWithoutChooser' }, { in: 'unsavedEditsStateMachine.nothingUnsaved' }], to: 'importingDocument' },
-            { guard: [{ name: 'isBaselineRoute' }], to: 'importingDocument' },
+            { guard: [{ name: 'isReplaceWithoutChooser' }, { in: 'unsavedEditsStateMachine.editsUnsaved' }, { name: 'isMspdiDocument', not: true }], to: 'awaitingDiscardAnswer' },
+            { guard: [{ name: 'isReplaceWithoutChooser' }, { in: 'unsavedEditsStateMachine.nothingUnsaved' }, { name: 'isMspdiDocument', not: true }], to: 'importingDocument' },
+            { guard: [{ name: 'isBaselineRoute' }, { name: 'isMspdiDocument', not: true }], to: 'importingDocument' },
             { guard: [{ name: 'isAgentReopenRoute' }, { name: 'isReplacePermitted' }], to: 'importingDocument' },
             { guard: [{ name: 'isAgentReopenRoute' }, { name: 'isReplacePermitted', not: true }], to: 'idle' },
-            { guard: [{ name: 'isReplaceWithoutChooser', not: true }, { name: 'isBaselineRoute', not: true }, { name: 'isAgentReopenRoute', not: true }], to: 'awaitingOpenChoice', effect: { type: 'raiseFlowSurface', surfaceName: 'U-56' } },
+            { guard: [{ name: 'isReplaceWithoutChooser', not: true }, { name: 'isBaselineRoute', not: true }, { name: 'isAgentReopenRoute', not: true }, { name: 'isMspdiDocument', not: true }], to: 'awaitingOpenChoice', effect: { type: 'raiseFlowSurface', surfaceName: 'U-56' } },
+            { guard: [{ name: 'isMspdiDocument' }, { name: 'isAgentReopenRoute', not: true }], to: 'awaitingImportLimitationsAcceptance', effect: { type: 'raiseFlowSurface', surfaceName: 'U-72' } },
           ],
           leavingOutBrokenSpots: [
             { guard: [{ name: 'isReplaceWithoutChooser' }, { in: 'unsavedEditsStateMachine.editsUnsaved' }], to: 'awaitingDiscardAnswer' },
@@ -480,6 +540,9 @@ const REGION_TABLE = regionTable<FileFlowValues, FileFlowValuesEvent, FileFlowVa
           writingDocumentFile: [
             { guard: [{ name: 'isOverwriteQuestion' }], to: 'writingDocumentFile', effect: 'answerOverwriteQuestion' },
           ],
+          importingDocument: [
+            { guard: [{ name: 'isBaselineQuestion' }], to: 'importingDocument', effect: 'answerBaselineQuestion' },
+          ],
         },
         mergeMappingAsked: {
           importingDocument: [
@@ -504,6 +567,12 @@ const REGION_TABLE = regionTable<FileFlowValues, FileFlowValuesEvent, FileFlowVa
           ],
           awaitingBrokenSpotsAnswer: [
             { guard: [{ name: 'isDifferenceReviewSurface' }], to: 'idle', effect: 'discardIncomingDocument' },
+          ],
+          awaitingImportLimitationsAcceptance: [
+            { guard: [{ name: 'isLimitationsSurface' }], to: 'idle', effect: 'discardIncomingDocument' },
+          ],
+          awaitingExportLimitationsAcceptance: [
+            { guard: [{ name: 'isLimitationsSurface' }], to: 'idle' },
           ],
         },
         documentOpenApplied: {
@@ -534,6 +603,17 @@ const REGION_TABLE = regionTable<FileFlowValues, FileFlowValuesEvent, FileFlowVa
         brokenSpotsAccepted: {
           awaitingBrokenSpotsAnswer: [
             { to: 'leavingOutBrokenSpots', effect: 'importIncomingDocument' },
+          ],
+        },
+        limitationsAccepted: {
+          awaitingImportLimitationsAcceptance: [
+            { guard: [{ name: 'isReplaceWithoutChooser' }, { in: 'unsavedEditsStateMachine.editsUnsaved' }], to: 'awaitingDiscardAnswer' },
+            { guard: [{ name: 'isReplaceWithoutChooser' }, { in: 'unsavedEditsStateMachine.nothingUnsaved' }], to: 'importingDocument' },
+            { guard: [{ name: 'isBaselineRoute' }], to: 'importingDocument' },
+            { guard: [{ name: 'isReplaceWithoutChooser', not: true }, { name: 'isBaselineRoute', not: true }, { name: 'isAgentReopenRoute', not: true }], to: 'awaitingOpenChoice', effect: { type: 'raiseFlowSurface', surfaceName: 'U-56' } },
+          ],
+          awaitingExportLimitationsAcceptance: [
+            { to: 'writingDocumentFile', effect: 'writeDocumentFile' },
           ],
         },
       },
@@ -578,15 +658,31 @@ const REGION_TABLE = regionTable<FileFlowValues, FileFlowValuesEvent, FileFlowVa
         },
         documentFileRead: {
           notAsked: [
-            { guard: [{ name: 'isReplaceWithoutChooser' }, { in: 'fileOperationStateMachine.readingDocumentFile' }, { in: 'unsavedEditsStateMachine.editsUnsaved' }], to: 'questionAsked' },
+            { guard: [{ name: 'isReplaceWithoutChooser' }, { in: 'fileOperationStateMachine.readingDocumentFile' }, { in: 'unsavedEditsStateMachine.editsUnsaved' }, { name: 'isMspdiDocument', not: true }], to: 'questionAsked' },
             { guard: [{ name: 'isReplaceWithoutChooser' }, { in: 'fileOperationStateMachine.leavingOutBrokenSpots' }, { in: 'unsavedEditsStateMachine.editsUnsaved' }], to: 'questionAsked' },
           ],
           questionAsked: [
-            { guard: [{ name: 'isReplaceWithoutChooser' }, { in: 'fileOperationStateMachine.readingDocumentFile' }, { in: 'unsavedEditsStateMachine.editsUnsaved' }], to: 'questionAsked' },
+            { guard: [{ name: 'isReplaceWithoutChooser' }, { in: 'fileOperationStateMachine.readingDocumentFile' }, { in: 'unsavedEditsStateMachine.editsUnsaved' }, { name: 'isMspdiDocument', not: true }], to: 'questionAsked' },
             { guard: [{ name: 'isReplaceWithoutChooser' }, { in: 'fileOperationStateMachine.leavingOutBrokenSpots' }, { in: 'unsavedEditsStateMachine.editsUnsaved' }], to: 'questionAsked' },
           ],
         },
+        limitationsAccepted: {
+          notAsked: [
+            { guard: [{ name: 'isReplaceWithoutChooser' }, { in: 'fileOperationStateMachine.awaitingImportLimitationsAcceptance' }, { in: 'unsavedEditsStateMachine.editsUnsaved' }], to: 'questionAsked' },
+          ],
+          questionAsked: [
+            { guard: [{ name: 'isReplaceWithoutChooser' }, { in: 'fileOperationStateMachine.awaitingImportLimitationsAcceptance' }, { in: 'unsavedEditsStateMachine.editsUnsaved' }], to: 'questionAsked' },
+          ],
+        },
         overwriteQuestionRaised: {
+          notAsked: [
+            { to: 'questionAsked' },
+          ],
+          questionAsked: [
+            { to: 'questionAsked' },
+          ],
+        },
+        baselineQuestionRaised: {
           notAsked: [
             { to: 'questionAsked' },
           ],
@@ -672,11 +768,15 @@ const REGION_TABLE = regionTable<FileFlowValues, FileFlowValuesEvent, FileFlowVa
     isImportReportSurface: (_values, event) => FILE_FLOW_VALUES_GUARDS.isImportReportSurface(event as Extract<FileFlowValuesEvent, { readonly type: 'flowSurfaceClosed' }>),
     isOpenChooserSurface: (_values, event) => FILE_FLOW_VALUES_GUARDS.isOpenChooserSurface(event as Extract<FileFlowValuesEvent, { readonly type: 'flowSurfaceClosed' }>),
     isOverwriteQuestion: (values, _event) => FILE_FLOW_VALUES_GUARDS.isOverwriteQuestion(values),
+    isBaselineQuestion: (values, _event) => FILE_FLOW_VALUES_GUARDS.isBaselineQuestion(values),
     isProceeding: (_values, event) => FILE_FLOW_VALUES_GUARDS.isProceeding(event as Extract<FileFlowValuesEvent, { readonly type: 'confirmationAnswered' }>),
     isReplaceChoice: (_values, event) => FILE_FLOW_VALUES_GUARDS.isReplaceChoice(event as Extract<FileFlowValuesEvent, { readonly type: 'openChoiceAnswered' | 'documentOpenApplied' }>),
     isHandedDocument: (_values, event) => FILE_FLOW_VALUES_GUARDS.isHandedDocument(event as Extract<FileFlowValuesEvent, { readonly type: 'documentOpenApplied' }>),
     isReplacePermitted: (_values, event) => FILE_FLOW_VALUES_GUARDS.isReplacePermitted(event as Extract<FileFlowValuesEvent, { readonly type: 'documentFileRead' }>),
     isReplaceWithoutChooser: (values, _event) => FILE_FLOW_VALUES_GUARDS.isReplaceWithoutChooser(values),
+    isLimitationsSurface: (_values, event) => FILE_FLOW_VALUES_GUARDS.isLimitationsSurface(event as Extract<FileFlowValuesEvent, { readonly type: 'flowSurfaceClosed' }>),
+    isMspdiDocument: (_values, event) => FILE_FLOW_VALUES_GUARDS.isMspdiDocument(event as Extract<FileFlowValuesEvent, { readonly type: 'documentFileRead' }>),
+    isMspdiExport: (_values, event) => FILE_FLOW_VALUES_GUARDS.isMspdiExport(event as Extract<FileFlowValuesEvent, { readonly type: 'documentFileWriteAsked' }>),
   },
 })
 
@@ -685,23 +785,26 @@ type FileFlowValuesTableParts = {
     readonly 'fileOperationStateMachine.readingDocumentFile': (values: FileFlowValues, event: Extract<FileFlowValuesEvent, { readonly type: 'documentOpenAsked' | 'agentDocumentHanded' | 'agentReopenAsked' | 'documentFileWriteAsked' }>) => Pick<FileFlowValuesStateCarried, 'openRoute'>
     readonly 'fileOperationStateMachine.awaitingBrokenSpotsAnswer': (values: FileFlowValues, event: Extract<FileFlowValuesEvent, { readonly type: 'documentOpenAsked' | 'documentFileWriteAsked' | 'brokenSpotsAsked' }>) => Pick<FileFlowValuesStateCarried, 'openRoute'> & Partial<Pick<FileFlowValuesStateCarried, 'unreadColumns' | 'leftOutTaskNames' | 'cutTexts' | 'leftOutHyperlinkUrls'>>
     readonly 'fileOperationStateMachine.leavingOutBrokenSpots': (values: FileFlowValues, event: Extract<FileFlowValuesEvent, { readonly type: 'documentOpenAsked' | 'documentFileWriteAsked' | 'brokenSpotsAccepted' }>) => Pick<FileFlowValuesStateCarried, 'openRoute'>
-    readonly 'fileOperationStateMachine.writingDocumentFile': (values: FileFlowValues, event: Extract<FileFlowValuesEvent, { readonly type: 'documentOpenAsked' | 'documentFileWriteAsked' | 'confirmationAnswered' }>) => Pick<FileFlowValuesStateCarried, 'fixBundle'>
-    readonly 'confirmationStateMachine.questionAsked': (values: FileFlowValues, event: Extract<FileFlowValuesEvent, { readonly type: 'changeQuestionRaised' | 'newDocumentEntryPressed' | 'grsResetEntryPressed' | 'openChoiceAnswered' | 'documentFileRead' | 'overwriteQuestionRaised' }>) => Pick<FileFlowValuesStateCarried, 'owedAction' | 'question'>
+    readonly 'fileOperationStateMachine.awaitingImportLimitationsAcceptance': (values: FileFlowValues, event: Extract<FileFlowValuesEvent, { readonly type: 'documentOpenAsked' | 'documentFileWriteAsked' | 'documentFileRead' }>) => Pick<FileFlowValuesStateCarried, 'openRoute'> & Partial<Pick<FileFlowValuesStateCarried, 'incomingFile' | 'question'>>
+    readonly 'fileOperationStateMachine.writingDocumentFile': (values: FileFlowValues, event: Extract<FileFlowValuesEvent, { readonly type: 'documentOpenAsked' | 'documentFileWriteAsked' | 'confirmationAnswered' | 'limitationsAccepted' }>) => Pick<FileFlowValuesStateCarried, 'fixBundle'>
+    readonly 'fileOperationStateMachine.awaitingExportLimitationsAcceptance': (values: FileFlowValues, event: Extract<FileFlowValuesEvent, { readonly type: 'documentOpenAsked' | 'documentFileWriteAsked' }>) => Pick<FileFlowValuesStateCarried, 'writeForm'>
+    readonly 'confirmationStateMachine.questionAsked': (values: FileFlowValues, event: Extract<FileFlowValuesEvent, { readonly type: 'changeQuestionRaised' | 'newDocumentEntryPressed' | 'grsResetEntryPressed' | 'openChoiceAnswered' | 'documentFileRead' | 'limitationsAccepted' | 'overwriteQuestionRaised' | 'baselineQuestionRaised' }>) => Pick<FileFlowValuesStateCarried, 'owedAction' | 'question'>
   }
   readonly effects: EffectBuilders<FileFlowValues, FileFlowValuesEvent, FileFlowValuesEffect, {
     readonly readDocumentFile: 'documentOpenAsked' | 'agentDocumentHanded' | 'agentReopenAsked'
-    readonly writeDocumentFile: 'documentFileWriteAsked'
-    readonly importIncomingDocument: 'documentFileRead' | 'openChoiceAnswered' | 'confirmationAnswered' | 'mergeMappingAnswered' | 'brokenSpotsAccepted'
+    readonly writeDocumentFile: 'documentFileWriteAsked' | 'limitationsAccepted'
+    readonly importIncomingDocument: 'documentFileRead' | 'openChoiceAnswered' | 'confirmationAnswered' | 'mergeMappingAnswered' | 'brokenSpotsAccepted' | 'limitationsAccepted'
     readonly discardIncomingDocument: 'confirmationAnswered' | 'mergeMappingAnswered' | 'flowSurfaceClosed'
     readonly answerOverwriteQuestion: 'confirmationAnswered'
+    readonly answerBaselineQuestion: 'confirmationAnswered'
     readonly issueDelayFixBundle: 'documentFileSaved' | 'diagnosticFixBackupSaved'
     readonly carryOutOwedAction: 'newDocumentEntryPressed' | 'confirmationAnswered'
   }>
   readonly root: {
-    readonly documentFileSaved: (branch: RootBranch<FileFlowValuesGuardName, FileFlowValuesEffect>, values: FileFlowValues, event: Extract<FileFlowValuesEvent, { readonly type: 'documentFileSaved' }>, after: FileFlowValues) => Partial<Pick<FileFlowValues, 'openedFileName' | 'droppedTaskNames' | 'missingTaskNames' | 'exceptionDaysWithUnreadTimes' | 'reportedCounts'>>
-    readonly documentOpenApplied: (branch: RootBranch<FileFlowValuesGuardName, FileFlowValuesEffect>, values: FileFlowValues, event: Extract<FileFlowValuesEvent, { readonly type: 'documentOpenApplied' }>, after: FileFlowValues) => Partial<Pick<FileFlowValues, 'openedFileName' | 'droppedTaskNames' | 'missingTaskNames' | 'exceptionDaysWithUnreadTimes' | 'reportedCounts'>>
-    readonly flowSurfaceClosed: (branch: RootBranch<FileFlowValuesGuardName, FileFlowValuesEffect>, values: FileFlowValues, event: Extract<FileFlowValuesEvent, { readonly type: 'flowSurfaceClosed' }>, after: FileFlowValues) => Partial<Pick<FileFlowValues, 'openedFileName' | 'droppedTaskNames' | 'missingTaskNames' | 'exceptionDaysWithUnreadTimes' | 'reportedCounts'>>
-    readonly newDocumentApplied: (branch: RootBranch<FileFlowValuesGuardName, FileFlowValuesEffect>, values: FileFlowValues, event: Extract<FileFlowValuesEvent, { readonly type: 'newDocumentApplied' }>, after: FileFlowValues) => Partial<Pick<FileFlowValues, 'openedFileName' | 'droppedTaskNames' | 'missingTaskNames' | 'exceptionDaysWithUnreadTimes' | 'reportedCounts'>>
+    readonly documentFileSaved: (branch: RootBranch<FileFlowValuesGuardName, FileFlowValuesEffect>, values: FileFlowValues, event: Extract<FileFlowValuesEvent, { readonly type: 'documentFileSaved' }>, after: FileFlowValues) => Partial<Pick<FileFlowValues, 'openedFileName' | 'droppedTaskNames' | 'skippedPredecessorLinks' | 'missingTaskNames' | 'exceptionDaysWithUnreadTimes' | 'reportedCounts'>>
+    readonly documentOpenApplied: (branch: RootBranch<FileFlowValuesGuardName, FileFlowValuesEffect>, values: FileFlowValues, event: Extract<FileFlowValuesEvent, { readonly type: 'documentOpenApplied' }>, after: FileFlowValues) => Partial<Pick<FileFlowValues, 'openedFileName' | 'droppedTaskNames' | 'skippedPredecessorLinks' | 'missingTaskNames' | 'exceptionDaysWithUnreadTimes' | 'reportedCounts'>>
+    readonly flowSurfaceClosed: (branch: RootBranch<FileFlowValuesGuardName, FileFlowValuesEffect>, values: FileFlowValues, event: Extract<FileFlowValuesEvent, { readonly type: 'flowSurfaceClosed' }>, after: FileFlowValues) => Partial<Pick<FileFlowValues, 'openedFileName' | 'droppedTaskNames' | 'skippedPredecessorLinks' | 'missingTaskNames' | 'exceptionDaysWithUnreadTimes' | 'reportedCounts'>>
+    readonly newDocumentApplied: (branch: RootBranch<FileFlowValuesGuardName, FileFlowValuesEffect>, values: FileFlowValues, event: Extract<FileFlowValuesEvent, { readonly type: 'newDocumentApplied' }>, after: FileFlowValues) => Partial<Pick<FileFlowValues, 'openedFileName' | 'droppedTaskNames' | 'skippedPredecessorLinks' | 'missingTaskNames' | 'exceptionDaysWithUnreadTimes' | 'reportedCounts'>>
   }
 }
 // </generated>
@@ -709,6 +812,8 @@ type FileFlowValuesTableParts = {
 type FileFlowStep = Step<FileFlowValues, FileFlowValuesEffect>
 
 const NO_TASK_NAMES: readonly (string | null)[] = Object.freeze([])
+
+const NO_SKIPPED_LINKS: FileFlowValuesStateCarried['skippedPredecessorLinks'] = Object.freeze([])
 
 const NO_REPORTED_COUNTS: FileFlowValuesStateCarried['reportedCounts'] = Object.freeze([])
 
@@ -722,6 +827,7 @@ export const emptyFileFlowValues: FileFlowValues = {
   ...FILE_FLOW_VALUES_INITIAL_AXES,
   openedFileName: null,
   droppedTaskNames: NO_TASK_NAMES,
+  skippedPredecessorLinks: NO_SKIPPED_LINKS,
   missingTaskNames: NO_TASK_NAMES,
   exceptionDaysWithUnreadTimes: NO_EXCEPTION_DAYS,
   reportedCounts: NO_REPORTED_COUNTS,
@@ -736,7 +842,22 @@ function emptied<T>(list: readonly T[], empty: readonly T[]): readonly T[] {
 /** @purity pure */
 function openRouteHeld(operation: FileOperationState): FileFlowOpenRoute | null {
   const kind = operation.kind
-  return kind === 'readingDocumentFile' || kind === 'awaitingBrokenSpotsAnswer' || kind === 'leavingOutBrokenSpots' ? operation.openRoute : null
+  return kind === 'readingDocumentFile' || kind === 'awaitingBrokenSpotsAnswer' || kind === 'leavingOutBrokenSpots'
+    || kind === 'awaitingImportLimitationsAcceptance' ? operation.openRoute : null
+}
+
+/** @purity pure */
+function importLimitationsHeld(
+  operation: FileOperationState,
+): Extract<FileOperationState, { readonly kind: 'awaitingImportLimitationsAcceptance' }> | null {
+  return operation.kind === 'awaitingImportLimitationsAcceptance' ? operation : null
+}
+
+/** @purity pure */
+function exportLimitationsHeld(
+  operation: FileOperationState,
+): Extract<FileOperationState, { readonly kind: 'awaitingExportLimitationsAcceptance' }> | null {
+  return operation.kind === 'awaitingExportLimitationsAcceptance' ? operation : null
 }
 
 /** @purity pure */
@@ -777,6 +898,8 @@ function askedQuestionOf(
       return held ?? { question: event.question, owedAction: START_NEW_DOCUMENT }
     case 'grsResetEntryPressed':
       return held ?? { question: event.question, owedAction: RESET_GRS }
+    case 'limitationsAccepted':
+      return { question: heldImportLimitationsOf(values).question, owedAction: null }
     default:
       // Why: a file operation's question owes nothing, and a second question replaces the first (CR-460 section 8).
       return { question: event.question, owedAction: null }
@@ -795,6 +918,24 @@ function isReplacedWithoutChooser(values: FileFlowValues): boolean {
   return FILE_FLOW_VALUES_GUARDS.isReplaceWithoutChooser(values) || FILE_FLOW_VALUES_GUARDS.isAgentReopenRoute(values)
 }
 
+// Why: the OK of U-72 carries nothing, so the road, the file and the QN-5 question come from the state it leaves (OP-24).
+/** @purity pure */
+function heldImportLimitationsOf(
+  values: FileFlowValues,
+): Extract<FileOperationState, { readonly kind: 'awaitingImportLimitationsAcceptance' }> {
+  const held = importLimitationsHeld(values.currentFileOperationState)
+  if (held === null) throw new Error('fileFlow: the U-72 OK was taken outside awaitingImportLimitationsAcceptance')
+  return held
+}
+
+// Spec: OP-24, IMPS-1033
+/** @purity pure */
+function heldExportWriteFormOf(values: FileFlowValues): FileFlowWriteForm {
+  const held = exportLimitationsHeld(values.currentFileOperationState)
+  if (held === null) throw new Error('fileFlow: the U-73 OK was taken outside awaitingExportLimitationsAcceptance')
+  return held.writeForm
+}
+
 // Spec: T-290, OP-3, OP-4, OP-15, MM-1, MM-2, MM-4, FR-382, IC-170, RD-4, IMPS-2015, IMPS-2016, IMPS-2020
 /** @purity pure */
 function importAnswerOf(
@@ -803,6 +944,7 @@ function importAnswerOf(
 ): FileFlowImportAnswer {
   switch (event.type) {
     case 'documentFileRead':
+    case 'limitationsAccepted':
       return { kind: 'openChoice', openChoice: isReplacedWithoutChooser(values) ? 'replace' : 'baseline' }
     case 'openChoiceAnswered':
       return { kind: 'openChoice', openChoice: event.openChoice }
@@ -835,6 +977,28 @@ function writtenFixBundleOf(
   return { fixBundle: event.type === 'documentFileWriteAsked' && isWriteBeforeFix(event.writeForm) ? event.fixBundle : null }
 }
 
+// Spec: OP-24
+/** @purity pure */
+function importLimitationsCarriedOf(
+  values: FileFlowValues,
+  event: Parameters<FileFlowValuesTableParts['carried']['fileOperationStateMachine.awaitingImportLimitationsAcceptance']>[1],
+): ReturnType<FileFlowValuesTableParts['carried']['fileOperationStateMachine.awaitingImportLimitationsAcceptance']> {
+  const openRoute = heldOpenRouteOf(values)
+  return event.type === 'documentFileRead' ? { openRoute, incomingFile: event.incomingFile, question: event.question } : { openRoute }
+}
+
+// Why: a second write asked while U-73 waits is refused and keeps the form chosen first (xBuiltCarries).
+/** @purity pure */
+function exportLimitationsCarriedOf(
+  values: FileFlowValues,
+  event: Parameters<FileFlowValuesTableParts['carried']['fileOperationStateMachine.awaitingExportLimitationsAcceptance']>[1],
+): Pick<FileFlowValuesStateCarried, 'writeForm'> {
+  const held = exportLimitationsHeld(values.currentFileOperationState)
+  if (held !== null) return { writeForm: held.writeForm }
+  if (event.type !== 'documentFileWriteAsked') throw new Error('fileFlow: U-73 was raised by no write')
+  return { writeForm: event.writeForm }
+}
+
 // Why: a landing that carries no name keeps the one shown, as today's open road does (DFC-574).
 /** @purity pure */
 function landedRootOf(
@@ -846,6 +1010,7 @@ function landedRootOf(
   return {
     openedFileName,
     droppedTaskNames: event.droppedTaskNames,
+    skippedPredecessorLinks: event.skippedPredecessorLinks,
     missingTaskNames: event.missingTaskNames,
     exceptionDaysWithUnreadTimes: event.exceptionDaysWithUnreadTimes,
     reportedCounts: event.reportedCounts,
@@ -860,14 +1025,20 @@ const FILE_FLOW_PARTS: FileFlowValuesTableParts = {
     }),
     'fileOperationStateMachine.awaitingBrokenSpotsAnswer': (values) => ({ openRoute: heldOpenRouteOf(values) }),
     'fileOperationStateMachine.leavingOutBrokenSpots': (values) => ({ openRoute: heldOpenRouteOf(values) }),
+    'fileOperationStateMachine.awaitingImportLimitationsAcceptance': importLimitationsCarriedOf,
     'fileOperationStateMachine.writingDocumentFile': writtenFixBundleOf,
+    'fileOperationStateMachine.awaitingExportLimitationsAcceptance': exportLimitationsCarriedOf,
     'confirmationStateMachine.questionAsked': askedQuestionOf,
   },
   effects: {
     readDocumentFile: (_values, event) => ({ type: 'readDocumentFile', openRoute: openRouteAskedBy(event) }),
-    writeDocumentFile: (_values, event) => ({ type: 'writeDocumentFile', writeForm: event.writeForm }),
+    writeDocumentFile: (values, event) => ({
+      type: 'writeDocumentFile',
+      writeForm: event.type === 'limitationsAccepted' ? heldExportWriteFormOf(values) : event.writeForm,
+    }),
     importIncomingDocument: (values, event) => ({ type: 'importIncomingDocument', answer: importAnswerOf(values, event) }),
     answerOverwriteQuestion: (_values, event) => ({ type: 'answerOverwriteQuestion', isProceeding: event.isProceeding }),
+    answerBaselineQuestion: (_values, event) => ({ type: 'answerBaselineQuestion', isProceeding: event.isProceeding }),
     issueDelayFixBundle: (values) => ({ type: 'issueDelayFixBundle', fixBundle: writingHeld(values.currentFileOperationState)?.fixBundle ?? null }),
     carryOutOwedAction: (values, event) => ({ type: 'carryOutOwedAction', owedAction: owedActionOf(values, event) }),
   },
@@ -877,6 +1048,7 @@ const FILE_FLOW_PARTS: FileFlowValuesTableParts = {
     documentOpenApplied: (_branch, values, event) => landedRootOf(values, event),
     flowSurfaceClosed: (_branch, values) => ({
       droppedTaskNames: emptied(values.droppedTaskNames, NO_TASK_NAMES),
+      skippedPredecessorLinks: emptied(values.skippedPredecessorLinks, NO_SKIPPED_LINKS),
       missingTaskNames: emptied(values.missingTaskNames, NO_TASK_NAMES),
       exceptionDaysWithUnreadTimes: emptied(values.exceptionDaysWithUnreadTimes, NO_EXCEPTION_DAYS),
       reportedCounts: emptied(values.reportedCounts, NO_REPORTED_COUNTS),

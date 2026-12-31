@@ -76,8 +76,7 @@ const barTask = (): Task =>
     finish: '2026-04-24T00:00:00',
     milestone: false,
     actualStart: '2026-04-08T00:00:00',
-    stop: '2026-04-14T00:00:00',
-    percentComplete: 40,
+    actualStop: '2026-04-14T00:00:00',
     grs: { style: blankTaskStyle(false), taskGroupId: 'g1' },
   }) as Task
 

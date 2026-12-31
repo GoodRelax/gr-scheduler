@@ -148,7 +148,8 @@ describe('the seams: load_valid, command_schemas and with_command_shapes', () =>
     expect(ran.out.trim()).toBe('57')
   })
 
-  it('command_schemas() gives 58 alternatives: every command, editTableWindow three times', () => {
+  // Why: 57 rows less the 3 the screen alone takes (CM-120, and CM-14 and CM-15 since CR-949), editTableWindow three times.
+  it('command_schemas() gives 56 alternatives: every command the AI takes, editTableWindow three times', () => {
     const ran = seam(
       ROOT,
       [
@@ -159,7 +160,7 @@ describe('the seams: load_valid, command_schemas and with_command_shapes', () =>
       ].join('\n'),
     )
     expect(ran, ran.out).toMatchObject({ status: 0 })
-    expect(JSON.parse(ran.out.trim())).toEqual([58, 3, false])
+    expect(JSON.parse(ran.out.trim())).toEqual([56, 3, false])
   })
 
   it('with_command_shapes() leaves the input of a member that takes no write request as it was', () => {
@@ -282,6 +283,6 @@ describe('on a scratch copy outside the repository: an untouched copy is green, 
       ].join('\n'),
     )
     expect(ran, ran.out).toMatchObject({ status: 0 })
-    expect(JSON.parse(ran.out.trim())).toEqual([57, false])
+    expect(JSON.parse(ran.out.trim())).toEqual([55, false])
   })
 })

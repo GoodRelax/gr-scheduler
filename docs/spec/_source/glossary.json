@@ -1585,8 +1585,8 @@
     "ja": "MSPDI の名"
    },
    "definition": {
-    "en": "Priority 3: a value that comes from MSPDI takes the MSPDI name in camelCase (StartDate becomes `startDate`). The MSPDI element Type becomes `type`, which selects no set of keys. An MSPDI numeric code stays a number. The MSPDI name wins over `descriptiveNames`, `ownerFreeKeys`, `typeDiscriminator`, `isBooleans`, `unitSuffixes`, `dateTimeTypeSuffixes` and `enumerationValues`: `predecessorUid`, `milestone`, `resumeValid`, `dayWorking`, `linkLag`, `startDate`, `statusDate`, `stop` and `resume` keep their MSPDI names.",
-    "ja": "優先 3: MSPDI から来た値は、MSPDI の名を camelCase にして使う（StartDate は `startDate`）。MSPDI の要素 Type は `type` になり、キーの組を選ばない。MSPDI の数の符号は数のまま。MSPDI の名は `descriptiveNames`・`ownerFreeKeys`・`typeDiscriminator`・`isBooleans`・`unitSuffixes`・`dateTimeTypeSuffixes`・`enumerationValues` に勝つ: `predecessorUid`・`milestone`・`resumeValid`・`dayWorking`・`linkLag`・`startDate`・`statusDate`・`stop`・`resume` は MSPDI の名のまま。"
+    "en": "GRS uses camelCase for MSPDI names at priority 3, ahead of `descriptiveNames`, `ownerFreeKeys`, `typeDiscriminator`, `isBooleans`, `unitSuffixes`, `dateTimeTypeSuffixes` and `enumerationValues`. Type maps to `type` without selecting keys. Numeric codes remain numbers. GRS uses `actualStop`, `plannedResume` and `isSuspended` for the task fields in ADR-005.",
+    "ja": "GRS は優先 3 で MSPDI の名を camelCase にし、`descriptiveNames`・`ownerFreeKeys`・`typeDiscriminator`・`isBooleans`・`unitSuffixes`・`dateTimeTypeSuffixes`・`enumerationValues` より優先する。Type はキーの組を選ばない `type` に対応する。数の符号は数のまま残る。GRS は ADR-005 のタスクの欄に `actualStop`・`plannedResume`・`isSuspended` を使う。"
    },
    "xGroup": "designPrinciples",
    "xParent": "namingRules",
@@ -2681,8 +2681,8 @@
     "ja": "実績"
    },
    "definition": {
-    "en": "Actual: the date-times at which a task really started, stopped, resumed and finished. One task holds both its plan and its actual.",
-    "ja": "実績: タスクが実際に始まり、止まり、再開し、終わった日時。1 つのタスクが予定と実績の両方を持つ。"
+    "en": "GRS records one interval of actual work per task. The interval includes working time during suspensions.",
+    "ja": "GRS はタスクごとに実績を一つの区間で記録する。実績の期間は中断中の稼働時間を含む。"
    },
    "xGroup": "scheduleConcepts",
    "checkedBasis": [
@@ -2706,8 +2706,8 @@
     "ja": "進捗ステータス"
    },
    "definition": {
-    "en": "Progress Status: how far a task has progressed. GRS reads it from the actual date-times and takes the first match in this order: Not started; Finished; Suspended, no resume date; Suspended, resume date set; and In progress for all the rest.",
-    "ja": "進捗ステータス: タスクの進み具合。実績の日時から、上から順に最初に当たったものを取る: 未着手、完了、中断・再開日未定、中断・再開予定あり、残りは進行中。"
+    "en": "GRS determines the progress status from the actual dates, suspension and planned resume under T-019 and T-019a.",
+    "ja": "GRS は表 T-019 と表 T-019a に従い、実績の日付、中断の有無、再開予定日から進捗ステータスを決める。"
    },
    "xGroup": "scheduleConcepts",
    "checkedBasis": [
@@ -2753,8 +2753,8 @@
     "ja": "完了"
    },
    "definition": {
-    "en": "Finished: the task has an actual finish.",
-    "ja": "完了: 実績の終了がある。"
+    "en": "A finished task has actualStart and actualFinish.",
+    "ja": "完了したタスクは actualStart と actualFinish を持つ。"
    },
    "xGroup": "scheduleConcepts",
    "xParent": "progressStatus",
@@ -2774,8 +2774,8 @@
     "ja": "中断・再開日未定"
    },
    "definition": {
-    "en": "Suspended, no resume date: the work has stopped, and the resume-date-confirmed flag (`resumeValid`) is false.",
-    "ja": "中断・再開日未定: 作業が止まり、再開日確定（`resumeValid`）が偽である。"
+    "en": "The task has isSuspended set to true and omits plannedResume.",
+    "ja": "タスクは isSuspended に true を持ち、plannedResume を省く。"
    },
    "xGroup": "scheduleConcepts",
    "xParent": "progressStatus",
@@ -2796,8 +2796,8 @@
     "ja": "中断・再開予定あり"
    },
    "definition": {
-    "en": "Suspended, resume date set: the work has stopped, and the task has a planned resume date.",
-    "ja": "中断・再開予定あり: 作業が止まり、再開の予定日がある。"
+    "en": "The task has isSuspended set to true and includes plannedResume.",
+    "ja": "タスクは isSuspended に true を持ち、plannedResume に再開予定日を持つ。"
    },
    "xGroup": "scheduleConcepts",
    "xParent": "progressStatus",
@@ -2817,8 +2817,8 @@
     "ja": "進行中"
    },
    "definition": {
-    "en": "In progress: the work has started and continues. This state covers every case that the four states above leave.",
-    "ja": "進行中: 作業が始まり、続いている。上の 4 つの状態の残りである。"
+    "en": "The task has actualStart and actualStop and omits isSuspended.",
+    "ja": "進行中のタスクは actualStart と actualStop を持ち、isSuspended を省く。"
    },
    "xGroup": "scheduleConcepts",
    "xParent": "progressStatus",
@@ -6714,8 +6714,8 @@
     "ja": "defaultStartTime"
    },
    "definition": {
-    "en": "Same as MSPDI Project/DefaultStartTime: the time of day GRS gives a start that has a date and no time (the start of a Task or a BaselineTask, actualStart, resume, project.startDate); 08:00:00 when absent. A milestone's start gets defaultFinishTime instead.",
-    "ja": "MSPDI の Project/DefaultStartTime と同じ。日付だけで時刻の無い開始（Task や BaselineTask の start、actualStart、resume、project.startDate）に GRS が与える時刻で、無ければ 08:00:00。マイルストーンの開始には defaultFinishTime を与える。"
+    "en": "GRS uses defaultStartTime for a date without a time in Task or BaselineTask start, actualStart, plannedResume and project.startDate. GRS defaults to 08:00:00 and uses defaultFinishTime for milestones.",
+    "ja": "GRS は Task と BaselineTask の start、actualStart、plannedResume、project.startDate に日付だけがあるときに defaultStartTime を使う。GRS は既定値に 08:00:00 を使い、マイルストーンには defaultFinishTime を使う。"
    },
    "xGroup": "project",
    "checkedBasis": [
@@ -6735,8 +6735,8 @@
     "ja": "defaultFinishTime"
    },
    "definition": {
-    "en": "Same as MSPDI Project/DefaultFinishTime: the time of day GRS gives a finish that has a date and no time (the finish of a Task or a BaselineTask, actualFinish, stop, deadline, project.statusDate); 17:00:00 when absent. The start, actualStart and resume of a milestone get defaultFinishTime as well. When defaultFinishTime is 00:00:00, 00:00:00 means 24:00, the end of the day: GRS and a writer write a finish-side date-time and the start, actualStart, resume and finish of a milestone on day D as 00:00:00 of the day after D, and GRS reads the date-time as the end of day D.",
-    "ja": "MSPDI の Project/DefaultFinishTime と同じ。日付だけで時刻の無い終了（Task や BaselineTask の finish、actualFinish、stop、deadline、project.statusDate）に GRS が与える時刻で、無ければ 17:00:00。GRS は、マイルストーンの開始・実績の開始・再開にも既定の終了時刻を与える。既定の終了時刻が 00:00:00 の文書では、00:00:00 は 24:00（その日の終わり）であり、GRS も書く者も、ある日 D の終了の側の日時とマイルストーンの開始・実績の開始・再開・終了を D の翌日の 00:00:00 で書き、GRS は D の終わりと読む。"
+    "en": "GRS uses defaultFinishTime for dates without times in Task or BaselineTask finish, actualFinish, actualStop, deadline and project.statusDate and for milestone starts. GRS defaults to 17:00:00. For a midnight finish, GRS writes 00:00:00 on the following day.",
+    "ja": "GRS は Task と BaselineTask の finish、actualFinish、actualStop、deadline、project.statusDate とマイルストーンの開始に日付だけがあるときに defaultFinishTime を使う。GRS は既定値に 17:00:00 を使う。GRS は午前 0 時の終了を翌日の 00:00:00 と書く。"
    },
    "xGroup": "project",
    "checkedBasis": [
@@ -7041,15 +7041,18 @@
    ]
   },
   {
-   "key": "stop",
+   "key": "actualStop",
    "label": {
-    "en": "stop",
-    "ja": "stop"
+    "en": "actualStop",
+    "ja": "actualStop"
    },
    "definition": {
-    "en": "Same as MSPDI Task/Stop: the end of the actual work so far on a task that is in progress or suspended. On a finished task actualFinish holds that end; GRS empties stop when GRS finishes a task.",
-    "ja": "MSPDI の Task/Stop と同じ。進行中か中断のタスクで、ここまでの実際の作業の終わり。完了したタスクでは actualFinish がその終わりを持ち、GRS はタスクを完了させるときに stop を空にする。"
+    "en": "On an in-progress or suspended task, actualStop marks the end of actual work so far. GRS writes actualStop to MSPDI Stop.",
+    "ja": "進行中か中断中のタスクでは、actualStop が実績最終日を表す。GRS は actualStop を MSPDI の Stop に書く。"
    },
+   "renames": [
+    {"from": "stop", "version": "CR-949 / BGQA135", "reason": {"en": "The name matches Actual Stop.", "ja": "名前が実績最終日を示す。"}, "basis": ["JDG-3781"]}
+   ],
    "xGroup": "task",
    "checkedBasis": [
     "JDG-3781",
@@ -7071,8 +7074,8 @@
     "ja": "actualFinish"
    },
    "definition": {
-    "en": "Same as MSPDI Task/ActualFinish. Present only on a finished task; a percentComplete of 100 does not mean finished.",
-    "ja": "MSPDI の Task/ActualFinish と同じ。完了したタスクだけが持つ。percentComplete が 100 でも完了とは限らない。"
+    "en": "Only a finished task has actualFinish. Completion also requires actualStart.",
+    "ja": "完了したタスクだけが actualFinish を持つ。完了には actualStart も必要である。"
    },
    "xGroup": "task",
    "checkedBasis": [
@@ -7093,15 +7096,18 @@
    ]
   },
   {
-   "key": "resume",
+   "key": "plannedResume",
    "label": {
-    "en": "resume",
-    "ja": "resume"
+    "en": "plannedResume",
+    "ja": "plannedResume"
    },
    "definition": {
-    "en": "Same as MSPDI Task/Resume: on a suspended task, the planned restart of the remaining work.",
-    "ja": "MSPDI の Task/Resume と同じ。中断したタスクで、残りの作業を再開する予定の時。"
+    "en": "A suspended task includes plannedResume only when the author specifies a planned resume date.",
+    "ja": "中断中のタスクは作成者が再開予定日を指定したときだけ plannedResume を持つ。"
    },
+   "renames": [
+    {"from": "resume", "version": "CR-949 / BGQA135", "reason": {"en": "The name identifies a plan.", "ja": "名前が予定を示す。"}, "basis": ["JDG-3781"]}
+   ],
    "xGroup": "task",
    "checkedBasis": [
     "JDG-3781",
@@ -7117,15 +7123,18 @@
    ]
   },
   {
-   "key": "resumeValid",
+   "key": "isSuspended",
    "label": {
-    "en": "resumeValid",
-    "ja": "resumeValid"
+    "en": "isSuspended",
+    "ja": "isSuspended"
    },
    "definition": {
-    "en": "Same as MSPDI Task/ResumeValid. On a task with actualStart and no actualFinish, false means suspended with no resume date, and GRS does not use a date-time in resume.",
-    "ja": "MSPDI の Task/ResumeValid と同じ。actualStart があり actualFinish が無いタスクで、偽は再開日の無い中断を表し、GRS は resume の日時を使わない。"
+    "en": "A suspended task has isSuspended set to true. All other tasks omit the key. GRS rejects false.",
+    "ja": "中断中のタスクは isSuspended に true を持つ。中断中以外のタスクはキーを省く。GRS は false を断る。"
    },
+   "renames": [
+    {"from": "resumeValid", "version": "CR-949 / BGQA135", "reason": {"en": "True means suspended.", "ja": "真が中断中を表す。"}, "basis": ["JDG-3495"]}
+   ],
    "xGroup": "task",
    "checkedBasis": [
     "JDG-3495",
@@ -7140,15 +7149,18 @@
    ]
   },
   {
-   "key": "percentComplete",
+   "key": "actualToPlannedDurationPercent",
    "label": {
-    "en": "percentComplete",
-    "ja": "percentComplete"
+    "en": "actualToPlannedDurationPercent",
+    "ja": "actualToPlannedDurationPercent"
    },
    "definition": {
-    "en": "Same as MSPDI Task/PercentComplete, except that GRS recalculates the value as actual working time (actualStart to actualFinish, or to stop) over planned working time (start to finish), times 100, rounded, with no cap at 100. With no planned working time, as on a milestone, the value is 100 once actualFinish is present, else 0.",
-    "ja": "MSPDI の Task/PercentComplete と同じ。ただし GRS はこの値を、実績の稼働時間（actualStart から actualFinish まで、または stop まで）を予定の稼働時間（start から finish まで）で割り、100 を掛けて丸めた数として計算し直し、100 で頭打ちにしない。マイルストーンのように予定の稼働時間が無いときは、actualFinish があれば 100、無ければ 0。"
+    "en": "GRS displays the actual duration as a percentage of the planned duration and returns the integer through the API. GRS omits the value from GRS JSON.",
+    "ja": "GRS は予定の期間に対する実績の期間の百分率を画面に示し、API で整数を返す。GRS は予実期間比の値を GRS JSON に書かない。"
    },
+   "renames": [
+    {"from": "percentComplete", "version": "CR-949 / BGQA135", "reason": {"en": "The denominator is planned duration.", "ja": "分母は予定の期間である。"}, "basis": ["JDG-3781"]}
+   ],
    "xGroup": "task",
    "checkedBasis": [
     "JDG-3781",
@@ -7157,7 +7169,7 @@
    "xSpecTableRowId": "P-8",
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
-    "grsJsonSchema",
+    "agentApi",
     "spec",
     "src",
     "commandSchema",
@@ -7300,8 +7312,8 @@
     "ja": "Task"
    },
    "definition": {
-    "en": "Same as MSPDI Task. GRS reads the progress state with these checks, first match wins: no actualStart, not started; actualFinish set, finished; resumeValid false, suspended with the resume date undecided; resume set, suspended with a resume date; otherwise in progress.",
-    "ja": "MSPDI の Task と同じ。GRS は進捗の状態を次の順に調べ、最初に当たったものを取る: actualStart が無ければ未着手、actualFinish があれば完了、resumeValid が偽なら再開日未定の中断、resume があれば再開日のある中断、どれでもなければ進行中。"
+    "en": "A task holds a plan and optionally one actual interval. GRS rejects a GRS JSON document if any task violates T-019.",
+    "ja": "タスクは予定と最大一つの実績区間を持つ。表 T-019 に合わないタスクが一つでもあれば、GRS は GRS JSON 文書の読み込みを断る。"
    },
    "xGroup": "task",
    "checkedBasis": [
@@ -11338,15 +11350,19 @@
    ]
   },
   {
-   "key": "isPercentCompleteLabelVisible",
+   "key": "isActualToPlannedDurationLabelVisible",
    "label": {
-    "en": "Percent Complete Label",
-    "ja": "完了率ラベル"
+    "en": "Actual to Planned Duration Label",
+    "ja": "予実期間比ラベル"
    },
    "definition": {
-    "en": "Whether GRS shows the Percent Complete Label of each task. A new Schedule Document starts with false.",
-    "ja": "GRS が各タスクの完了率ラベルを出すかどうか。新しいスケジュール文書は偽で始まる。"
+    "en": "GRS shows the Actual to Planned Duration Label when the value is true. New documents default to false.",
+    "ja": "値が真のとき、GRS は予実期間比ラベルを表示する。新しい文書の既定値は偽である。"
    },
+   "renames": [
+    {"from": "isPercentCompleteLabelVisible", "version": "CR-949 / BGQA135", "reason": {"en": "The label identifies the duration comparison.", "ja": "ラベルが予実期間比を示す。"}, "basis": ["JDG-3781"]},
+    {"from": "isPercentCompleteVisible", "version": "CR-949 / BGQA135", "reason": {"en": "The label identifies the duration comparison.", "ja": "ラベルが予実期間比を示す。"}, "basis": ["JDG-3781"]}
+   ],
    "xGroup": "documentSettings",
    "checkedBasis": [
     "JDG-3781",
@@ -14624,6 +14640,42 @@
    ]
   },
   {
+   "key": "mspdiImportLimitationsDialog",
+   "label": {
+    "en": "MSPDI Import Limitations Dialog",
+    "ja": "MSPDI インポート制限事項ダイアログ"
+   },
+   "definition": {
+    "en": "The MSPDI Import Limitations Dialog: shows the fixed limitations of MSPDI import after GRS has read and checked an MSPDI file and before GRS asks how to import it. The MSPDI Import Limitations Dialog has the buttons OK and Cancel.",
+    "ja": "MSPDI インポート制限事項ダイアログ: GRS が MSPDI ファイルを読んで検証した後、取り込み方法を尋ねる前に、インポートの決まった制限事項を示す。OK とキャンセルを持つ。"
+   },
+   "xGroup": "screenAreas",
+   "xParent": "dialog",
+   "xSpecTableRowId": "U-72",
+   "xUses": [
+    "screen",
+    "spec"
+   ]
+  },
+  {
+   "key": "mspdiExportLimitationsDialog",
+   "label": {
+    "en": "MSPDI Export Limitations Dialog",
+    "ja": "MSPDI エクスポート制限事項ダイアログ"
+   },
+   "definition": {
+    "en": "The MSPDI Export Limitations Dialog: shows the fixed limitations of MSPDI export before GRS writes an MSPDI file. The MSPDI Export Limitations Dialog has the buttons OK and Cancel.",
+    "ja": "MSPDI エクスポート制限事項ダイアログ: GRS が MSPDI ファイルを書く前に、エクスポートの決まった制限事項を示す。OK とキャンセルを持つ。"
+   },
+   "xGroup": "screenAreas",
+   "xParent": "dialog",
+   "xSpecTableRowId": "U-73",
+   "xUses": [
+    "screen",
+    "spec"
+   ]
+  },
+  {
    "key": "messageBox",
    "label": {
     "en": "Message Box",
@@ -15355,15 +15407,20 @@
    ]
   },
   {
-   "key": "percentCompleteLabel",
+   "key": "actualToPlannedDurationLabel",
    "label": {
-    "en": "Percent Complete Label",
-    "ja": "完了率ラベル"
+    "en": "Actual to Planned Duration Label",
+    "ja": "予実期間比ラベル"
    },
    "definition": {
-    "en": "The Percent Complete Label: the percent complete of a task, drawn beside it.",
-    "ja": "完了率ラベル: タスクの完了率を、タスクの横に描くもの。"
+    "en": "GRS shows the percentage beside the task.",
+    "ja": "GRS はタスクの横に予実期間比を示す。"
    },
+   "renames": [
+    {"from": "percentCompleteLabel", "version": "CR-949 / BGQA135", "reason": {"en": "The label identifies the duration comparison.", "ja": "ラベルが予実期間比を示す。"}, "basis": ["JDG-3370"]},
+    {"from": "Percent Complete Label", "version": "CR-949 / BGQA135", "reason": {"en": "The label identifies the duration comparison.", "ja": "ラベルが予実期間比を示す。"}, "basis": ["JDG-3370"], "xLanguage": "en"},
+    {"from": "完了率ラベル", "version": "CR-949 / BGQA135", "reason": {"en": "The label identifies the duration comparison.", "ja": "ラベルが予実期間比を示す。"}, "basis": ["JDG-3370"], "xLanguage": "ja"}
+   ],
    "xGroup": "drawnParts",
    "xParent": "taskLabels",
    "checkedBasis": [
@@ -19450,15 +19507,18 @@
    ]
   },
   {
-   "key": "percentCompleteLabelIcon",
+   "key": "actualToPlannedDurationLabelIcon",
    "label": {
-    "en": "Percent Complete Label",
-    "ja": "完了率ラベル"
+    "en": "Actual to Planned Duration Label",
+    "ja": "予実期間比ラベル"
    },
    "definition": {
-    "en": "Show or hide the Percent Complete Label",
-    "ja": "完了率ラベルを表示する。もう一度押すと非表示にする"
+    "en": "The button shows or hides the Actual to Planned Duration Label.",
+    "ja": "ボタンは予実期間比ラベルの表示と非表示を切り替える。"
    },
+   "renames": [
+    {"from": "percentCompleteLabelIcon", "version": "CR-949 / BGQA135", "reason": {"en": "The label identifies the duration comparison.", "ja": "ラベルが予実期間比を示す。"}, "basis": ["JDG-4280"]}
+   ],
    "xGroup": "icons",
    "xSpecTableRowId": "IC-80",
    "xUses": [
@@ -21896,17 +21956,23 @@
    ]
   },
   {
-   "key": "taskPercentCompleteField",
+   "key": "taskActualToPlannedDurationField",
    "label": {
-    "en": "% Complete",
-    "ja": "完了率"
+    "en": "Actual to Planned Duration",
+    "ja": "予実期間比"
    },
    "definition": {
-    "en": "The Properties Panel field that shows and edits the percent complete of the selected task.",
-    "ja": "選んだタスクの完了率を表示し編集する、プロパティパネルの欄。"
+    "en": "The Properties Panel shows the percentage in a read-only field.",
+    "ja": "プロパティパネルは予実期間比を読み取り専用の欄に示す。"
    },
+   "renames": [
+    {"from": "taskPercentCompleteField", "version": "CR-949 / BGQA135", "reason": {"en": "The label identifies the duration comparison.", "ja": "ラベルが予実期間比を示す。"}, "basis": ["JDG-1651"]},
+    {"from": "% Complete", "version": "CR-949 / BGQA135", "reason": {"en": "The label identifies the duration comparison.", "ja": "ラベルが予実期間比を示す。"}, "basis": ["JDG-1651"], "xLanguage": "en"},
+    {"from": "完了率", "version": "CR-949 / BGQA135", "reason": {"en": "The label identifies the duration comparison.", "ja": "ラベルが予実期間比を示す。"}, "basis": ["JDG-1651"], "xLanguage": "ja"},
+    {"from": "percentCompleteField", "version": "CR-949 / BGQA135", "reason": {"en": "The label identifies the duration comparison.", "ja": "ラベルが予実期間比を示す。"}, "basis": ["JDG-1651"]}
+   ],
    "xGroup": "propertiesPanelFields",
-   "xIdentifier": "percentCompleteField",
+   "xIdentifier": "actualToPlannedDurationField",
    "xOwner": "Task",
    "checkedBasis": [
     "JDG-1651"
@@ -21917,20 +21983,23 @@
     "spec"
    ],
    "xTags": [
-    "percentComplete"
+    "actualToPlannedDurationPercent"
    ]
   },
   {
-   "key": "taskResumeField",
+   "key": "taskPlannedResumeField",
    "label": {
-    "en": "Resume Date",
+    "en": "Planned Resume",
     "ja": "再開予定日"
    },
    "definition": {
-    "en": "The Properties Panel field that shows and edits the resume date of the selected task.",
-    "ja": "選んだタスクの再開予定日を表示し編集する、プロパティパネルの欄。"
+    "en": "The author can set or clear Planned Resume on a suspended task.",
+    "ja": "作成者は中断中のタスクの再開予定日を指定または削除できる。"
    },
    "renames": [
+    {"from": "taskResumeField", "version": "CR-949 / BGQA135", "reason": {"en": "The date is a plan.", "ja": "日付は予定を表す。"}, "basis": ["JDG-3838"]},
+    {"from": "Resume Date", "version": "CR-949 / BGQA135", "reason": {"en": "The date is a plan.", "ja": "日付は予定を表す。"}, "basis": ["JDG-3838"], "xLanguage": "en"},
+    {"from": "resumeField", "version": "CR-949 / BGQA135", "reason": {"en": "The date is a plan.", "ja": "日付は予定を表す。"}, "basis": ["JDG-3838"]},
     {
      "from": "Resume",
      "version": "BGQA9",
@@ -21945,7 +22014,7 @@
     }
    ],
    "xGroup": "propertiesPanelFields",
-   "xIdentifier": "resumeField",
+   "xIdentifier": "plannedResumeField",
    "xOwner": "Task",
    "checkedBasis": [
     "JDG-1651",
@@ -21957,21 +22026,27 @@
     "spec"
    ],
    "xTags": [
-    "resume"
+    "plannedResume"
    ]
   },
   {
-   "key": "taskResumeDateConfirmedField",
+   "key": "taskSuspendedField",
    "label": {
-    "en": "Resume Date Confirmed",
-    "ja": "再開日確定"
+    "en": "Suspended",
+    "ja": "中断中"
    },
    "definition": {
-    "en": "The Properties Panel field that shows and edits the resume date confirmed of the selected task.",
-    "ja": "選んだタスクの再開日確定を表示し編集する、プロパティパネルの欄。"
+    "en": "The check mark indicates a suspended task with or without a planned resume date.",
+    "ja": "チェックは再開予定日の有無にかかわらず中断中のタスクを示す。"
    },
+   "renames": [
+    {"from": "taskResumeDateConfirmedField", "version": "CR-949 / BGQA135", "reason": {"en": "The field indicates suspension.", "ja": "欄が中断の有無を示す。"}, "basis": ["JDG-1654"]},
+    {"from": "Resume Date Confirmed", "version": "CR-949 / BGQA135", "reason": {"en": "The field indicates suspension.", "ja": "欄が中断の有無を示す。"}, "basis": ["JDG-1654"], "xLanguage": "en"},
+    {"from": "再開日確定", "version": "CR-949 / BGQA135", "reason": {"en": "The field indicates suspension.", "ja": "欄が中断の有無を示す。"}, "basis": ["JDG-1654"], "xLanguage": "ja"},
+    {"from": "resumeDateConfirmedField", "version": "CR-949 / BGQA135", "reason": {"en": "The field indicates suspension.", "ja": "欄が中断の有無を示す。"}, "basis": ["JDG-1654"]}
+   ],
    "xGroup": "propertiesPanelFields",
-   "xIdentifier": "resumeDateConfirmedField",
+   "xIdentifier": "suspendedField",
    "xOwner": "Task",
    "checkedBasis": [
     "JDG-1654"
@@ -21982,7 +22057,7 @@
     "spec"
    ],
    "xTags": [
-    "resumeValid"
+    "isSuspended"
    ]
   },
   {
@@ -23278,16 +23353,20 @@
    ]
   },
   {
-   "key": "searchWindowProgressColumn",
+   "key": "searchWindowActualToPlannedDurationColumn",
    "label": {
-    "en": "% Complete",
-    "ja": "完了率"
+    "en": "Actual to Planned Duration",
+    "ja": "予実期間比"
    },
    "definition": {
-    "en": "The column % Complete of the task or Comment Box tables of the Search Window.",
-    "ja": "検索ウィンドウのタスクかコメントボックスの表の「完了率」の列。"
+    "en": "The Search Window shows the percentage in the task table.",
+    "ja": "検索ウィンドウはタスクの表に予実期間比を示す。"
    },
    "renames": [
+    {"from": "searchWindowProgressColumn", "version": "CR-949 / BGQA135", "reason": {"en": "The label identifies the duration comparison.", "ja": "ラベルが予実期間比を示す。"}, "basis": ["JDG-3839"]},
+    {"from": "% Complete", "version": "CR-949 / BGQA135", "reason": {"en": "The label identifies the duration comparison.", "ja": "ラベルが予実期間比を示す。"}, "basis": ["JDG-3839"], "xLanguage": "en"},
+    {"from": "完了率", "version": "CR-949 / BGQA135", "reason": {"en": "The label identifies the duration comparison.", "ja": "ラベルが予実期間比を示す。"}, "basis": ["JDG-3839"], "xLanguage": "ja"},
+    {"from": "progressColumn", "version": "CR-949 / BGQA135", "reason": {"en": "The label identifies the duration comparison.", "ja": "ラベルが予実期間比を示す。"}, "basis": ["JDG-3839"]},
     {
      "from": "Progress",
      "version": "BGQA9",
@@ -23314,7 +23393,7 @@
     }
    ],
    "xGroup": "tableColumns",
-   "xIdentifier": "progressColumn",
+   "xIdentifier": "actualToPlannedDurationColumn",
    "xOwner": "searchWindow",
    "checkedBasis": [
     "JDG-3726",
@@ -23694,16 +23773,20 @@
    ]
   },
   {
-   "key": "delayDiagnosisReportWindowProgressColumn",
+   "key": "delayDiagnosisReportWindowActualToPlannedDurationColumn",
    "label": {
-    "en": "% Complete",
-    "ja": "完了率"
+    "en": "Actual to Planned Duration",
+    "ja": "予実期間比"
    },
    "definition": {
-    "en": "The column % Complete of the table of the Delay Diagnosis Report Window.",
-    "ja": "遅延診断レポートウィンドウの表の「完了率」の列。"
+    "en": "The Delay Diagnosis Report Window shows the percentage in the task table.",
+    "ja": "遅延診断レポートウィンドウはタスクの表に予実期間比を示す。"
    },
    "renames": [
+    {"from": "delayDiagnosisReportWindowProgressColumn", "version": "CR-949 / BGQA135", "reason": {"en": "The label identifies the duration comparison.", "ja": "ラベルが予実期間比を示す。"}, "basis": ["JDG-4113"]},
+    {"from": "% Complete", "version": "CR-949 / BGQA135", "reason": {"en": "The label identifies the duration comparison.", "ja": "ラベルが予実期間比を示す。"}, "basis": ["JDG-4113"], "xLanguage": "en"},
+    {"from": "完了率", "version": "CR-949 / BGQA135", "reason": {"en": "The label identifies the duration comparison.", "ja": "ラベルが予実期間比を示す。"}, "basis": ["JDG-4113"], "xLanguage": "ja"},
+    {"from": "progressColumn", "version": "CR-949 / BGQA135", "reason": {"en": "The label identifies the duration comparison.", "ja": "ラベルが予実期間比を示す。"}, "basis": ["JDG-4113"]},
     {
      "from": "delayDiagnosticsReportWindowProgressColumn",
      "version": "CR-857",
@@ -23742,7 +23825,7 @@
     }
    ],
    "xGroup": "tableColumns",
-   "xIdentifier": "progressColumn",
+   "xIdentifier": "actualToPlannedDurationColumn",
    "xOwner": "delayDiagnosisReportWindow",
    "checkedBasis": [
     "JDG-1227",
@@ -24425,15 +24508,20 @@
    ]
   },
   {
-   "key": "findingItemStopDate",
+   "key": "findingItemActualStop",
    "label": {
-    "en": "Stop Date",
-    "ja": "中断日"
+    "en": "Actual Stop",
+    "ja": "実績最終日"
    },
    "definition": {
-    "en": "The item of a finding of the Delay Diagnosis Report that shows the stop of the task (the end of the actual work so far).",
-    "ja": "遅延診断レポートの指摘で、タスクの中断日（ここまでの実際の作業の終わり。GRS JSON の stop）を示す項目。"
+    "en": "The finding shows the actualStop of the task.",
+    "ja": "指摘はタスクの actualStop を実績最終日として示す。"
    },
+   "renames": [
+    {"from": "findingItemStopDate", "version": "CR-949 / BGQA135", "reason": {"en": "The date also applies to tasks in progress.", "ja": "進行中のタスクも実績最終日を持つ。"}, "basis": ["JDG-4867"]},
+    {"from": "Stop Date", "version": "CR-949 / BGQA135", "reason": {"en": "The date also applies to tasks in progress.", "ja": "進行中のタスクも実績最終日を持つ。"}, "basis": ["JDG-4867"], "xLanguage": "en"},
+    {"from": "中断日", "version": "CR-949 / BGQA135", "reason": {"en": "The date also applies to tasks in progress.", "ja": "進行中のタスクも実績最終日を持つ。"}, "basis": ["JDG-4867"], "xLanguage": "ja"}
+   ],
    "xGroup": "findingItems",
    "checkedBasis": [
     "JDG-4867"
@@ -28279,8 +28367,8 @@
     "ja": "assigneeLabelGapPx"
    },
    "definition": {
-    "en": "The gap between the start of a task and its assignee and progress labels.",
-    "ja": "タスクの開始と、担当と進捗のラベルのあいだの隙間。"
+    "en": "The gap separates the task start from the assignee and Actual to Planned Duration labels.",
+    "ja": "隙間はタスクの開始と担当ラベル・予実期間比ラベルとの間隔を示す。"
    },
    "xGroup": "labels",
    "xSpecTableRowId": "K-132",
@@ -33030,8 +33118,8 @@
     "ja": "action"
    },
    "definition": {
-    "en": "The action of the choice, for example deleteDependency or markStarted.",
-    "ja": "択がする直し（例 deleteDependency・markStarted）。"
+    "en": "The action specifies the selected fix (example deleteDependency).",
+    "ja": "action は選択した修正を表す（例 deleteDependency）。"
    },
    "xGroup": "valueTypes",
    "checkedBasis": [
@@ -34595,8 +34683,8 @@
     "ja": "actualFinishBeforeActualStart"
    },
    "definition": {
-    "en": "A task finishes before it starts in its actuals: the last actual day (actualFinish when finished, else stop) comes before actualStart.",
-    "ja": "タスクの実績で、終わりが始まりより前にある。実績の最後の日（完了なら actualFinish、それ以外は stop）が actualStart より前。"
+    "en": "The actual end (actualFinish for a finished task, actualStop otherwise) precedes actualStart.",
+    "ja": "実績の終わり（完了時は actualFinish、進行中と中断中は actualStop）が actualStart より前にある。"
    },
    "renames": [
     {
@@ -35820,6 +35908,24 @@
    ]
   },
   {
+   "key": "appliesMspdiBaseline",
+   "label": {
+    "en": "appliesMspdiBaseline",
+    "ja": "appliesMspdiBaseline"
+   },
+   "definition": {
+    "en": "Whether reopenFile also applies the Baseline from the MSPDI file; ask the person first.",
+    "ja": "reopenFile が、MSPDI ファイルの前回予定も反映するか。先に人に聞く。"
+   },
+   "xGroup": "refusals",
+   "xSince": "2026-12-30T00:00:00Z",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec"
+   ]
+  },
+  {
    "key": "existingFilePath",
    "label": {
     "en": "existingFilePath",
@@ -36007,6 +36113,27 @@
     "JDG-3781"
    ],
    "xSince": "2026-11-01T00:00:00Z",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "causeMspdiBaselineChoiceNeeded",
+   "label": {
+    "en": "mspdiBaselineChoiceNeeded",
+    "ja": "mspdiBaselineChoiceNeeded"
+   },
+   "definition": {
+    "en": "The MSPDI file has a Baseline, so GRS needs the answer whether GRS also applies the Baseline from the MSPDI file.",
+    "ja": "MSPDI ファイルが前回予定を持つので、前回予定も反映するかの答えが要る。"
+   },
+   "xGroup": "refusals",
+   "xParent": "cause",
+   "xOwner": "cause",
+   "xSince": "2026-12-30T00:00:00Z",
    "xUses": [
     "agentApi",
     "mcpText",
@@ -36515,8 +36642,8 @@
     "ja": "readTasks"
    },
    "definition": {
-    "en": "Returns the chosen columns of the tasks that meet every condition given. The tasks field holds one page of matches. matchingTaskCount counts all matching tasks.",
-    "ja": "条件の全部に当たるタスクの、選んだ列を返す。tasks は条件に合うタスクの 1 ページを持つ。matchingTaskCount は条件に合うタスクの全ページの合計数を表す。"
+    "en": "GRS returns one page of tasks that meet all conditions. Each row includes taskUid and the selected columns. The column actualToPlannedDurationPercent holds the percentage. matchingTaskCount counts matches across all pages.",
+    "ja": "GRS は全条件に合うタスクを一ページ分返す。各行は taskUid と選択した列を持つ。actualToPlannedDurationPercent は予実期間比を表す。matchingTaskCount は全ページの該当件数を表す。"
    },
    "xGroup": "members",
    "checkedBasis": [
@@ -37282,8 +37409,8 @@
     "ja": "readSearchRows"
    },
    "definition": {
-    "en": "Takes one word and returns the rows of the Search Window: the task table, one page at a time, and the comment-box table. The panel's own search field is neither read nor changed. An empty word narrows nothing, so the task rows are the whole outline. With followsScreenFiltersAndSort true (the default), readSearchRows applies the column filters and sort the person has set on the task table, so the answer holds the same rows in the same order as the screen shows. To change them as the person would, send editTableWindow through applyCommands; the person's table changes too. Up to limit task rows (at most 100) are returned from offset. The answer lists the task table's columns (columnKey, on-screen names, valueType), the total task row count (taskRowCount) and the next offset. taskRowCount counts every task row the word and the filters keep, milestones and parent tasks included; a milestone row has milestone true. Plan and actual: in a task row, plannedStart and plannedFinish are the plan (the columns Planned Start and Planned Finish; a milestone's plannedFinish is its start), and percentComplete, actualStart and actualFinish are the actual (the columns Progress, Actual Start and Actual Finish). The status column only compares date-times with the status date; for the exact delay analysis call readDelayDiagnosis.",
-    "ja": "語を 1 つ受け取り、検索ウィンドウの行を返す。タスクの表を 1 ページずつと、コメントボックスの表。ウィンドウ自身の入力欄は読みも変えもしない。空の語は何も絞らないので、タスクの行は全体の目次になる。followsScreenFiltersAndSort が真（既定）なら、人がタスクの表に掛けた列のフィルタと並べ替えを当てるので、画面と同じ行が同じ順に返る。人と同じようにそれを変えるには、applyCommands で editTableWindow を送る。人の表も変わる。offset から limit 個まで（多くても 100）のタスクの行を返す。答えは、タスクの表の列（columnKey、画面の名前、値の種類）、タスクの行の総数（taskRowCount）、次の offset を並べる。taskRowCount は、語とフィルタが残すタスクの行をすべて数え、マイルストーンと親タスクも含める。マイルストーンの行は milestone が真。予定と実績: タスクの行で、plannedStart と plannedFinish は予定（列の予定開始と予定終了。マイルストーンの plannedFinish はその開始）、percentComplete、actualStart、actualFinish は実績（列の進捗、実績開始、実績終了）。状態の列は日時を基準日と比べるだけである。正確な遅れの解析には readDelayDiagnosis を呼ぶ。"
+    "en": "GRS returns one page of task rows and the comment box rows for the search word. An empty word matches all rows. GRS keeps the search field intact and applies the screen filters and sort by default. The caller can change the screen settings through editTableWindow. GRS returns up to limit tasks (maximum 100) from offset, column descriptions, taskRowCount including milestones and parent tasks, and the next offset. Each task row gives start, finish, actualStart, actualFinish and actualToPlannedDurationPercent. A milestone has matching start and finish. The status column compares dates with the status date. readDelayDiagnosis provides the full analysis.",
+    "ja": "GRS は検索語に合うタスク一ページ分とコメントボックスの行を返す。空の語は全行に合う。GRS は検索欄を保ち、既定で画面の絞り込みと並べ替えを使う。呼び手は editTableWindow で画面の設定を変えられる。GRS は offset から limit 件まで（最大 100 件）のタスク、列の説明、マイルストーンと親を含む taskRowCount、次の offset を返す。各タスク行は start、finish、actualStart、actualFinish と予実期間比 actualToPlannedDurationPercent を持つ。マイルストーンの start と finish は一致する。状態の列は日付を基準日と比べる。readDelayDiagnosis は遅延診断の結果を返す。"
    },
    "xGroup": "members",
    "checkedBasis": [
@@ -37891,8 +38018,8 @@
     "ja": "fixProposalKeys"
    },
    "definition": {
-    "en": "Keys of the fix proposal rows to issue, as readDelayDiagnosis lists them in fixProposals. A key joins four parts with colons: findingReason, taskUid, propertyField, and the uid of the task at the other end of the dependency line; a part that the row does not have is - (for example actualFinishWithoutActualStart:7:actualStartField:- and dependencyBetweenParentAndChild:12:-:15). An empty list issues the recommended rows, as the screen's adopt-all button picks them",
-    "ja": "当てる修正案の行のキー。readDelayDiagnosis が fixProposals に並べるとおりに書く。キーは findingReason・taskUid・propertyField・依存線のもう一方の端のタスクの uid の 4 つをコロンでつないだ形で、行が持たない所は -（例 actualFinishWithoutActualStart:7:actualStartField:-、dependencyBetweenParentAndChild:12:-:15）。空の並びは、画面の「推奨案をすべてチェック」が選ぶのと同じ推奨の行を当てる。"
+    "en": "GRS applies the fixProposals rows from readDelayDiagnosis by key. Each key joins findingReason, taskUid, propertyField and the opposite task uid with colons. A hyphen marks a missing part (example dependencyBetweenParentAndChild:12:-:15). An empty list selects all recommended rows.",
+    "ja": "GRS は readDelayDiagnosis の fixProposals の行をキーで選んで適用する。キーは findingReason、taskUid、propertyField、依存線の相手の uid をコロンでつなぐ。ハイフンは欠けた項目を表す（例 dependencyBetweenParentAndChild:12:-:15）。空の配列は推奨の全行を選ぶ。"
    },
    "renames": [
     {
@@ -38825,8 +38952,8 @@
     "ja": "editTask"
    },
    "definition": {
-    "en": "Edits the task `taskUid`. `set` writes the listed properties and `clear` removes the listed optional ones; a property in both is refused (`fieldSetAndCleared`). The rules are checked on the task as it is after the edit, so you may send only one of `start` and `finish`; when either moves, GRS works out `percentComplete` again. A `hyperlinkAddress` that starts with `javascript:`, `vbscript:` or `data:` is refused (`hyperlinkSchemeNotAllowed`).",
-    "ja": "タスク taskUid を編集する。set は並べたプロパティを書き、clear は並べた省けるプロパティを取り除く。両方にあるプロパティは断る（fieldSetAndCleared）。規則は編集した後のタスクで調べるので、start と finish の片方だけを送ってよい。どちらかが動けば、GRS は percentComplete を計算し直す。javascript:・vbscript:・data: で始まる hyperlinkAddress は断る（hyperlinkSchemeNotAllowed）。"
+    "en": "GRS edits taskUid with set and clear. GRS rejects a property in both lists (fieldSetAndCleared) and validates the resulting task. The caller may send start or finish alone. GRS recalculates actualToPlannedDurationPercent after a date change. GRS rejects javascript:, vbscript: and data: prefixes in hyperlinkAddress (hyperlinkSchemeNotAllowed).",
+    "ja": "GRS は taskUid のタスクに set で値を書き、clear で任意項目を外す。GRS は重複指定を断り（fieldSetAndCleared）、編集後のタスクを検査する。呼び手は start か finish だけを渡せる。日付の変更後に GRS は actualToPlannedDurationPercent を求め直す。GRS は javascript:・vbscript:・data: で始まる hyperlinkAddress を断る（hyperlinkSchemeNotAllowed）。"
    },
    "xGroup": "taskCommands",
    "checkedBasis": [
@@ -39190,8 +39317,8 @@
     "ja": "setTaskProgressStatus"
    },
    "definition": {
-    "en": "Puts the task `taskUid` into one progress status. `progressStatus` holds the state and the actual date-times that the state needs: `actualStart`, `stop`, `resume` and `actualFinish`.",
-    "ja": "タスク taskUid を 1 つの進捗ステータスに置く。progressStatus は、その状態と、状態が要る実績の日時（actualStart・stop・resume・actualFinish）を持つ。"
+    "en": "GRS sets the progress status of taskUid. The caller supplies progressStatus with the dates the status requires (actualStart, actualStop, plannedResume, actualFinish). Completion requires `actualStart` and `actualFinish`. `actualStop` marks the end of actual work so far. In GRS JSON, only suspended tasks have `isSuspended` set to true.",
+    "ja": "GRS は taskUid のタスクを指定の進捗ステータスにする。呼び手は progressStatus に状態と必要な日付（actualStart・actualStop・plannedResume・actualFinish）を渡す。完了には actualStart と actualFinish が必要である。actualStop は実績最終日を表す。GRS JSON では中断中のタスクだけが isSuspended に true を持つ。"
    },
    "renames": [
     {
@@ -39223,8 +39350,8 @@
    ],
    "xTags": [
     "actualStart",
-    "stop",
-    "resume",
+    "actualStop",
+    "plannedResume",
     "actualFinish"
    ]
   },
@@ -39235,8 +39362,8 @@
     "ja": "progressStatus"
    },
    "definition": {
-    "en": "The progress status to put the task in, with the actual date-times that the state needs.",
-    "ja": "タスクを置く進捗ステータスと、その状態が要る実績の日時。"
+    "en": "The caller supplies the target status and the dates for the status, including plannedResume only for suspendedWithResumeDate.",
+    "ja": "呼び手は行き先の状態と必要な日付を指定し、suspendedWithResumeDate のときだけ plannedResume を渡す。"
    },
    "renames": [
     {
@@ -39276,8 +39403,8 @@
     "ja": "state"
    },
    "definition": {
-    "en": "Which plan-and-actual state: notStarted, inProgress, suspendedWithResumeDate, suspendedWithoutResumeDate or finished.",
-    "ja": "どの進捗ステータスか。notStarted・inProgress・suspendedWithResumeDate・suspendedWithoutResumeDate・finished のどれか。"
+    "en": "The status selects notStarted, inProgress, suspendedWithResumeDate, suspendedWithoutResumeDate or finished.",
+    "ja": "状態は notStarted・inProgress・suspendedWithResumeDate・suspendedWithoutResumeDate・finished の一つを表す。"
    },
    "xGroup": "taskCommands",
    "xParent": "setTaskProgressStatusProgressStatus",
@@ -39316,9 +39443,6 @@
    ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
-    "commandSchema",
-    "agentApi",
-    "mcpText",
     "spec",
     "src"
    ],
@@ -39359,9 +39483,6 @@
    ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
-    "commandSchema",
-    "agentApi",
-    "mcpText",
     "spec",
     "src"
    ]
@@ -39386,9 +39507,6 @@
    ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
-    "commandSchema",
-    "agentApi",
-    "mcpText",
     "spec",
     "src"
    ]
@@ -39413,9 +39531,6 @@
    ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
-    "commandSchema",
-    "agentApi",
-    "mcpText",
     "spec",
     "src"
    ]
@@ -39440,9 +39555,6 @@
    ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
-    "commandSchema",
-    "agentApi",
-    "mcpText",
     "spec",
     "src"
    ]
@@ -39467,9 +39579,6 @@
    ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
-    "commandSchema",
-    "agentApi",
-    "mcpText",
     "spec",
     "src"
    ]
@@ -39494,9 +39603,6 @@
    ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
-    "commandSchema",
-    "agentApi",
-    "mcpText",
     "spec",
     "src"
    ]
@@ -39533,9 +39639,6 @@
    ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
-    "commandSchema",
-    "agentApi",
-    "mcpText",
     "spec",
     "src"
    ]
@@ -39558,24 +39661,22 @@
    ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
-    "commandSchema",
-    "agentApi",
-    "mcpText",
     "spec",
     "src"
    ]
   },
   {
-   "key": "cycleTaskProgressStatus",
+   "key": "switchTaskToNextProgressStatus",
    "label": {
-    "en": "cycleTaskProgressStatus",
-    "ja": "cycleTaskProgressStatus"
+    "en": "switchTaskToNextProgressStatus",
+    "ja": "switchTaskToNextProgressStatus"
    },
    "definition": {
-    "en": "Moves the progress status of the task `taskUid` one step along the cycle: not started, in progress, finished, suspended, and back to not started. A milestone alternates between not started and finished. `removedActual` is the actual that an earlier step removed; pass it when the task leaves not started (to in progress, or to finished for a milestone) so that it is restored, and omit it when there is none. `snapMinutes` is the snap step in minutes; when omitted, the day step is used.",
-    "ja": "タスク taskUid の進捗ステータスを、未着手・進行中・完了・中断の輪に沿って 1 つ進め、未着手へ戻る。マイルストーンは未着手と完了を行き来する。removedActual は、前の段が取り除いた実績で、タスクが未着手を出るとき（進行中へ、マイルストーンなら完了へ）に渡すと戻る。無ければ省く。snapMinutes は刻み（分）で、省けば日の刻み。"
+    "en": "Only the screen switches the task to the next progress status under T-021a. GRS restores dates from actualToRestore when the task leaves Not started.",
+    "ja": "画面だけが表 T-021a に従ってタスクを次の進捗ステータスに切り替える。タスクが未着手から移るとき、GRS は actualToRestore から日付を戻す。"
    },
    "renames": [
+    {"from": "cycleTaskProgressStatus", "version": "CR-949 / BGQA135", "reason": {"en": "The name states the purpose of the screen operation.", "ja": "名前が画面操作の目的を表す。"}, "basis": ["JDG-3781"]},
     {
      "from": "cycleTaskPlanActualState",
      "version": "GRS JSON beta / Agent API names",
@@ -39596,9 +39697,6 @@
    ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
-    "commandSchema",
-    "agentApi",
-    "mcpText",
     "spec",
     "src"
    ],
@@ -39608,16 +39706,17 @@
    ]
   },
   {
-   "key": "removedActual",
+   "key": "actualToRestore",
    "label": {
-    "en": "removedActual",
-    "ja": "removedActual"
+    "en": "actualToRestore",
+    "ja": "actualToRestore"
    },
    "definition": {
-    "en": "The actual that an earlier step removed, passed so that it is restored when the task leaves not started.",
-    "ja": "前の段が取り除いた実績。タスクが未着手を出るときに戻すために渡す。"
+    "en": "The screen supplies the actual dates to restore when available.",
+    "ja": "画面は復元する実績の日付があるときだけ日付を渡す。"
    },
    "renames": [
+    {"from": "removedActual", "version": "CR-949 / BGQA135", "reason": {"en": "The name states the purpose of the screen operation.", "ja": "名前が画面操作の目的を表す。"}, "basis": ["JDG-3781"]},
     {
      "from": "remembered",
      "version": "GRS JSON beta / Agent API names",
@@ -39631,16 +39730,13 @@
     }
    ],
    "xGroup": "taskCommands",
-   "xParent": "cycleTaskProgressStatus",
+   "xParent": "switchTaskToNextProgressStatus",
    "checkedBasis": [
     "JDG-3427",
     "JDG-3781"
    ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
-    "commandSchema",
-    "agentApi",
-    "mcpText",
     "spec",
     "src"
    ]
@@ -41873,8 +41969,8 @@
     "ja": "RememberedActual"
    },
    "definition": {
-    "en": "An actual (start, stop and finish) that was removed and is remembered so that it can be restored.",
-    "ja": "取り除いたが、戻せるように覚えている実績（開始・停止・終了）。"
+    "en": "ScreenState remembers actualStart and either actualStop or actualFinish for restoration.",
+    "ja": "ScreenState は復元用に actualStart と、actualStop か actualFinish を覚える。"
    },
    "xGroup": "entityComponents",
    "xParent": "documentModel",
@@ -41883,7 +41979,7 @@
     "spec"
    ],
    "xTags": [
-    "removedActual"
+    "actualToRestore"
    ]
   },
   {
@@ -42616,8 +42712,8 @@
     "ja": "progressStatus"
    },
    "definition": {
-    "en": "Reads the progress status of a task from its actual date-times.",
-    "ja": "タスクの実績の日時から、進捗ステータスを読む。"
+    "en": "GRS reads the task status under T-019a.",
+    "ja": "GRS は表 T-019a に従ってタスクの進捗ステータスを読む。"
    },
    "xGroup": "entityComponents",
    "xParent": "documentModel",
@@ -45145,8 +45241,8 @@
     "ja": "WriteBackToWbsMaster"
    },
    "definition": {
-    "en": "The use case UC-023: tells a document that holds work values (CP-65). (src/use-case/write-back-to-wbs-master)",
-    "ja": "UC-023 のユースケース。作業量の値を持つ文書を見分ける（CP-65）。（src/use-case/write-back-to-wbs-master）"
+    "en": "GRS exports the schedule to the WBS master under UC-023 (CP-65).",
+    "ja": "GRS は UC-023 に従ってスケジュールを外部 WBS マスタへ書き戻す（CP-65）。"
    },
    "xGroup": "usecaseComponents",
    "xUses": [

@@ -1,4 +1,4 @@
-// File: dfc-286-fr-044-emptying-a-set-resume-date-clears-resume-valid.test: Contract tests: erasing a resume date that was put sends resumeValid back to false (FR-044).
+// File: dfc-286-fr-044-emptying-a-set-resume-date-clears-resume-valid.test: Erasing a planned resume date preserves suspension.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
@@ -60,13 +60,15 @@ const REQUIREMENTS = unbroken(readRepoFile(
   'utf8',
 ))
 
-const FR_044_ERASING_SENDS_IT_BACK =
-  '置いた再開日を消したとき、`GRS` は、`resumeValid` を `false` に戻すこと。'
+// Spec: IMPS-453, IMPS-454, IMPS-455
+const PLANNED_RESUME_ASSIGNMENT =
+  '作成者が中断中のタスクに再開予定日を指定したとき、`GRS` は `plannedResume` に指定日を記録すること（表 T-019 の `PA-3`）。'
 
-const FR_044_PUTTING_ONE_SETS_IT =
-  '再開予定日を置いたとき、`GRS` は、`resumeValid` を `true` にすること。'
+const CONTINUED_SUSPENSION =
+  'タスクが中断中の間、`GRS` は再開予定日の有無にかかわらず `isSuspended` を `true` に保つこと。'
 
-const FR_044_THE_NAMED_FAILURE = '`IMPS-455` —— `resumeValid` を `false` に戻さないと表 T-019a の `PS-5` に落ち、日付を消しただけで中断が黙って解ける。'
+const PLANNED_RESUME_REMOVAL =
+  '作成者が再開予定日を消したとき、`GRS` はタスクから `plannedResume` だけを外すこと（表 T-019 の `PA-4`）。'
 
 const T_016: SpecTable = specTable('T-016')
 const T_019: SpecTable = specTable('T-019')
@@ -83,7 +85,7 @@ const columnOf = (id: string): string => bare(rowOf(T_016, id).by['列（`GRS JS
 // Spec: PR-7
 const RESUME_COLUMN = columnOf('PR-7')
 // Spec: PR-8
-const RESUME_VALID_COLUMN = columnOf('PR-8')
+const SUSPENSION_COLUMN = columnOf('PR-8')
 
 const stateNameOf = (id: string): string => bare(rowOf(T_019, id).by['状態'] ?? '')
 
@@ -136,7 +138,6 @@ const taskOf = (part: Record<string, unknown>): Task =>
     start: '2026-04-06',
     finish: '2026-04-24',
     milestone: false,
-    percentComplete: 0,
     grs: { style: blankTaskStyle(false), taskGroupId: 'g1' },
     ...part,
   }) as unknown as Task
@@ -207,21 +208,19 @@ const ROOT: ScreenSession = {
 const holding = (...items: readonly ItemRef[]): Selection =>
   items.reduce((selection, item) => selectionWith(selection, item), emptySelection())
 
-const STARTED = { actualStart: '2026-04-06', stop: '2026-04-10' }
+const STARTED = { actualStart: '2026-04-06', actualStop: '2026-04-10' }
 
 // Spec: PA-3
 const THE_RESUME_DAY = '2026-05-11'
 // Why: a different day, so a case that moves the date cannot pass on the old one.
 const A_LATER_RESUME_DAY = '2026-06-15'
-const PA_3 = (): Task => taskOf({ ...STARTED, resume: THE_RESUME_DAY, resumeValid: true })
+const PA_3 = (): Task => taskOf({ ...STARTED, plannedResume: THE_RESUME_DAY, isSuspended: true })
 
 // Spec: PA-4
-const PA_4 = (): Task => taskOf({ ...STARTED, resumeValid: false })
+const PA_4 = (): Task => taskOf({ ...STARTED, isSuspended: true })
 
 // Spec: PA-2
-// Why: the control: it has nothing to erase, so a build that wrote false for every empty
-// commit would suspend it.
-const PA_2 = (): Task => taskOf({ ...STARTED, resumeValid: true })
+const PA_2 = (): Task => taskOf({ ...STARTED })
 
 const contextFor = (schedule: ScheduleData): InputContext => {
   const regions = regionsFromScreen(ENV, SETTINGS, 0)
@@ -314,9 +313,9 @@ function stateOf(task: Record<string, unknown>): string {
   const holds: Record<string, (one: Record<string, unknown>) => boolean> = {
     'PS-1': (one) => one[columnOf('PR-4')] === null || one[columnOf('PR-4')] === undefined,
     'PS-2': (one) => one[columnOf('PR-6')] !== null && one[columnOf('PR-6')] !== undefined,
-    'PS-3': (one) => one[RESUME_VALID_COLUMN] === false,
-    'PS-4': (one) => one[RESUME_COLUMN] !== null && one[RESUME_COLUMN] !== undefined,
-    'PS-5': () => true,
+    'PS-3': (one) => one[SUSPENSION_COLUMN] === true && one[RESUME_COLUMN] === undefined,
+    'PS-4': (one) => one[SUSPENSION_COLUMN] === true && typeof one[RESUME_COLUMN] === 'string',
+    'PS-5': (one) => typeof one['actualStop'] === 'string' && one[SUSPENSION_COLUMN] === undefined,
   }
   for (const id of order) {
     if ((holds[id] as (one: Record<string, unknown>) => boolean)(task)) {
@@ -327,20 +326,22 @@ function stateOf(task: Record<string, unknown>): string {
 }
 
 describe('FR-044 -- the manuscript this file is driven by', () => {
-  it('still carries both halves of the pair, each ending at its own （MUST）', () => {
-    expect(REQUIREMENTS).toContain(FR_044_PUTTING_ONE_SETS_IT)
-    expect(REQUIREMENTS).toContain(FR_044_ERASING_SENDS_IT_BACK)
-    expect(REQUIREMENTS).toContain(FR_044_THE_NAMED_FAILURE)
+  // Spec: IMPS-453, IMPS-454, IMPS-455
+  it('FR-044: setting and erasing a planned resume date preserve suspension', () => {
+    expect(REQUIREMENTS).toContain(PLANNED_RESUME_ASSIGNMENT)
+    expect(REQUIREMENTS).toContain(CONTINUED_SUSPENSION)
+    expect(REQUIREMENTS).toContain(PLANNED_RESUME_REMOVAL)
   })
 
-  it('表 T-016 still holds the two columns this file drives', () => {
-    expect(RESUME_COLUMN).toBe('resume')
-    expect(RESUME_VALID_COLUMN).toBe('resumeValid')
-    // Why: neither is read-only, or FR-006 would offer no control to settle.
+  it('PR-7: the resume date is editable and PR-8 records suspension only for suspended tasks', () => {
+    expect(RESUME_COLUMN).toBe('plannedResume')
+    expect(SUSPENSION_COLUMN).toBe('isSuspended')
+    expect(rowOf(T_016, 'PR-8').cells.join(' ')).toContain('GRS は `PA-3` と `PA-4` だけに `true` を記録する。')
+    expect(rowOf(T_016, 'PR-8').cells.join(' ')).toContain('GRS は中断以外の状態ではキーを省く。')
     expect(rowOf(T_016, 'PR-7').cells.some((cell) => cell.includes('読み取り専用'))).toBe(false)
   })
 
-  it('表 T-019 still separates the three rows this file stands between', () => {
+  it('PA-3: a resume date distinguishes PA-3 from PA-4 and both retain the actual dates', () => {
     // Why: without this, the pairing below could pass on a table that had merged the rows.
     const pa3 = rowOf(T_019, 'PA-3').cells.join(' ')
     const pa4 = rowOf(T_019, 'PA-4').cells.join(' ')
@@ -348,17 +349,17 @@ describe('FR-044 -- the manuscript this file is driven by', () => {
     expect(stateNameOf('PA-3')).toContain('中断')
     expect(stateNameOf('PA-4')).toContain('中断')
     expect(stateNameOf('PA-2')).toContain('進行中')
-    expect(pa3).toContain('`true`')
-    expect(pa4).toContain('`false`')
-    expect(pa2).toContain('`true`')
+    expect(pa3).toBe('中断・再開予定あり 日付 日付 `true` 日付 —')
+    expect(pa4).toBe('中断・再開日未定 日付 日付 `true` — —')
+    expect(pa2).toBe('進行中 日付 日付 — — —')
   })
 
-  it('表 T-019a still discriminates the way this file walks it', () => {
+  it('PS-3: the resume date and suspension keys distinguish PS-3, PS-4 and PS-5', () => {
     // Why: the raw cell, not bare: bare answers with the first backticked token, which here is
     // the column name alone.
-    expect(rowOf(T_019A, 'PS-3').by['条件'] ?? '').toContain('`resumeValid` が `false`')
-    expect(rowOf(T_019A, 'PS-4').by['条件'] ?? '').toContain('`resume` に日付がある')
-    expect(rowOf(T_019A, 'PS-5').by['条件'] ?? '').toContain('上のどれにも当たらない')
+    expect(rowOf(T_019A, 'PS-3').by['条件'] ?? '').toBe('`isSuspended` が `true` で `plannedResume` がない（`PA-4`）')
+    expect(rowOf(T_019A, 'PS-4').by['条件'] ?? '').toBe('`isSuspended` が `true` で `plannedResume` がある（`PA-3`）')
+    expect(rowOf(T_019A, 'PS-5').by['条件'] ?? '').toBe('`actualStop` があり `isSuspended` がない（`PA-2`）')
     expect(rowOf(T_019A, 'PS-5').by['状態'] ?? '').toContain('進行中')
     expect(stateOf(PA_3() as unknown as Record<string, unknown>)).toBe(stateNameOf('PA-3'))
     expect(stateOf(PA_4() as unknown as Record<string, unknown>)).toBe(stateNameOf('PA-4'))
@@ -376,82 +377,72 @@ describe('FR-044 -- the manuscript this file is driven by', () => {
 })
 
 describe('FR-044 (MUST) -- erasing a resume date that was put', () => {
-  it('sends `resumeValid` back to false', () => {
+  // Spec: IMPS-387, IMPS-454, IMPS-455, PA-3, PA-4
+  it('PA-4: clearing a resume date preserves both actual dates and removes only plannedResume', () => {
     const after = theTask(afterSettling(PA_3(), ''))
 
-    expect(
-      after[RESUME_VALID_COLUMN],
-      'FR-044 (MUST): 「置いた再開日を消したときは、`resumeValid` を `false` に戻すこと」',
-    ).toBe(false)
+    expect(after[SUSPENSION_COLUMN]).toBe(true)
+    expect(after).not.toHaveProperty(RESUME_COLUMN)
+    expect(after).toMatchObject(STARTED)
+    expect(after).not.toHaveProperty('actualFinish')
   })
 
-  // Spec: IMPS-454
-  it('leaves the task on 表 T-019 の `PA-4`, not on `PA-2`', () => {
+  // Spec: PA-4, IMPS-387, IMPS-454
+  it('PA-4: clearing a resume date keeps the task suspended with its actual dates', () => {
     const after = theTask(afterSettling(PA_3(), ''))
 
-    // Why: the state, not the column, is what the failure FR-044 names (falling to PS-5) is about.
-    expect(after[RESUME_COLUMN], '表 T-019 `PA-4` gives `resume` 空').toBeUndefined()
+    expect(after).toMatchObject(STARTED)
+    expect(after[RESUME_COLUMN], 'PA-4 omits plannedResume').toBeUndefined()
     expect(stateOf(after), 'the suspension came undone from erasing a date alone').toBe(
       stateNameOf('PA-4'),
     )
   })
 
-  it('⭐ the control: MOVING the date on the same field leaves `resumeValid` true', () => {
-    // Why: without this control, the cases above would pass on a build that wrote false for every
-    // commit on PR-7; same task, same field, only the text differs.
+  // Spec: IMPS-387, IMPS-453, IMPS-454, PA-3
+  it('PA-3: moving the resume date preserves suspension and both actual dates', () => {
     const after = theTask(afterSettling(PA_3(), A_LATER_RESUME_DAY))
 
-    expect(after[RESUME_VALID_COLUMN]).toBe(true)
+    expect(after).toMatchObject(STARTED)
+    expect(after[SUSPENSION_COLUMN]).toBe(true)
     expect(String(after[RESUME_COLUMN] ?? '')).toContain(A_LATER_RESUME_DAY)
     expect(stateOf(after)).toBe(stateNameOf('PA-3'))
   })
 })
 
-// Spec: FR-044
-// Why: PA-4 is the one state where putting a resume date is a new act; from PA-3 it is a move,
-// and from PA-2 a suspension nobody asked for.
-describe('⛔ RED ON PURPOSE -- FR-044 (MUST): putting a resume date sets `resumeValid` true', () => {
-  it('⛔ a task that is 中断・再開日未定 cannot be given a resume date at all', () => {
+// Spec: IMPS-387, IMPS-453, IMPS-454, PA-3, PA-4
+describe('FR-044: putting a resume date keeps `isSuspended` true', () => {
+  it('PA-3: setting a resume date preserves suspension and both actual dates', () => {
     const after = theTask(afterSettling(PA_4(), THE_RESUME_DAY))
 
-    expect(
-      String(after[RESUME_COLUMN] ?? ''),
-      'the settled date never reached the document -- FR-044 (MUST): 「再開予定日を置いたとき、' +
-        '`resumeValid` を `true` にすること」, and 表 T-019a の `PS-3` は先に当たっている',
-    ).toContain(THE_RESUME_DAY)
-    expect(after[RESUME_VALID_COLUMN]).toBe(true)
+    expect(after).toMatchObject(STARTED)
+    expect(String(after[RESUME_COLUMN] ?? ''), 'the settled date never reached the document').toContain(THE_RESUME_DAY)
+    expect(after[SUSPENSION_COLUMN]).toBe(true)
     expect(stateOf(after)).toBe(stateNameOf('PA-3'))
   })
 })
 
 describe('FR-044 -- a task that had no resume date is not suspended by an empty commit', () => {
-  it('⛔ a running task stays running', () => {
+  it('PA-2: an empty resume date leaves a running task running', () => {
     // Spec: PA-2
-    // Why: writing false unconditionally would put a running task, which has no date to erase,
-    // into a suspension nobody asked for.
     const after = theTask(afterSettling(PA_2(), ''))
 
-    expect(
-      after[RESUME_VALID_COLUMN],
-      'an empty commit suspended a running task -- FR-044 releases `resumeValid` only for a date ' +
-        'that was PUT',
-    ).not.toBe(false)
+    expect(after).not.toHaveProperty(SUSPENSION_COLUMN)
+    expect(after).not.toHaveProperty(RESUME_COLUMN)
+    expect(after['actualStop']).toBe(STARTED.actualStop)
     expect(stateOf(after), '表 T-019a `PS-3` caught a task nobody suspended').toBe(
       stateNameOf('PA-2'),
     )
   })
 
-  it('⛔ a task already 中断・再開日未定 is left where it stands', () => {
-    // Why: PA-4 already carries false, so this case cannot tell the two builds apart; it says only
-    // that an empty commit on an empty field disturbs neither column.
+  it('PA-4: an empty resume date leaves a task suspended without a resume date', () => {
     const after = theTask(afterSettling(PA_4(), ''))
 
-    expect(after[RESUME_VALID_COLUMN]).toBe(false)
-    expect(after[RESUME_COLUMN]).toBeUndefined()
+    expect(after[SUSPENSION_COLUMN]).toBe(true)
+    expect(after).not.toHaveProperty(RESUME_COLUMN)
     expect(stateOf(after)).toBe(stateNameOf('PA-4'))
   })
 
-  it('⭐ the control: the two empty commits really do part company', () => {
+  it('PA-4: an empty commit preserves the difference between suspended and running tasks', () => {
     // Why: the one case that cannot pass on either broken build: same field and text, two tasks
     // that differ only in whether a date was put.
     const fromSuspended = stateOf(theTask(afterSettling(PA_3(), '')))

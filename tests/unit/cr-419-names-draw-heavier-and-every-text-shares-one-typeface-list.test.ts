@@ -105,7 +105,7 @@ const settingsOf = (): DocumentSettings => {
     scheduleCanvasElements: {
       ...((defaults['scheduleCanvasElements'] as Record<string, unknown> | undefined) ?? {}),
       isAssigneeLabelVisible: true,
-      isPercentCompleteLabelVisible: true,
+      isActualToPlannedDurationLabelVisible: true,
     },
   } as unknown as DocumentSettings
 }
@@ -119,7 +119,6 @@ const taskOf = (uid: number, name: string, start: string, finish: string, style:
   start,
   finish,
   ...(milestone ? { milestone: true } : {}),
-  percentComplete: 30,
   grs: { style, taskGroupId: `g${uid}` },
 })
 

@@ -9,9 +9,10 @@ import { accepted, edited, pj12Fixture, writtenTask } from '../unit/cr-429-mspdi
 import { mspdiText, type XmlNode } from '../unit/cr-429-mspdi-schema'
 
 // Why: the constants end exactly at their markers, cut from the manuscript as check 39 reads it.
-const EX_12_COPY_IS_EDITED = '`GRS` は、貼り付けで足したコピーを、日付を編集したタスクと同じに扱うこと'
-const EX_12_NO_SLACK =
-  '`GRS` は、日付を編集したタスクに余裕日数（`FreeSlack` / `TotalSlack` / `StartSlack` / `FinishSlack`）を書かないこと'
+// Why: CR-949 moved the pasted copy into the EX-11 targets and EX-12 omits the slacks of every EX-11 target.
+// Spec: EX-11, EX-12
+const EX_12_COPY_IS_EDITED = '追加したタスク（貼り付けを含む）'
+const EX_12_NO_SLACK = '`GRS` は、`EX-11` の対象のタスクから `FreeSlack`・`TotalSlack`・`StartSlack`・`FinishSlack` を省くこと'
 
 const SLACKS = ['FreeSlack', 'TotalSlack', 'StartSlack', 'FinishSlack'] as const
 const SOURCE_UID = 3
@@ -69,7 +70,7 @@ describe('EX-12 -- the manuscript these cases are driven by', () => {
 })
 
 // Spec: EX-12
-describe(`EX-12 -- ${EX_12_COPY_IS_EDITED}`, () => {
+describe(`EX-11, EX-12 -- ${EX_12_COPY_IS_EDITED} is an EX-11 target`, () => {
   it('control: the source task of the sample file does carry its slack when written untouched', () => {
     expect([...slacksOf(writtenTask(opened(), SOURCE_UID))].sort()).toEqual(['FreeSlack', 'TotalSlack'])
   })

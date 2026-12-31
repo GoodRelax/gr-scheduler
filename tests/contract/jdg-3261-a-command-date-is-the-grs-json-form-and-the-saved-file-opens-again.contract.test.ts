@@ -104,7 +104,7 @@ interface Argument {
 
 const asTime = (value: string, from: string, to: string): string => value.replace(from, to)
 const progress = (status: string, dates: Record<string, string>): unknown[] => [{ type: 'setTaskProgressStatus', taskUid: UID, progressStatus: status, ...dates }]
-const cycled = (removedActual: Record<string, string>): unknown[] => [{ type: 'cycleTaskProgressStatus', taskUid: UID, removedActual }]
+const cycled = (actualToRestore: Record<string, string>): unknown[] => [{ type: 'switchTaskToNextProgressStatus', taskUid: UID, actualToRestore }]
 const filtered = (filter: Record<string, string>): unknown[] => [
   { type: 'editTableWindow', tableWindow: 'searchWindow', set: { columnFilters: [{ column: 'start', type: 'dateRange', ...filter }] } },
 ]
@@ -119,13 +119,13 @@ const ARGUMENTS: readonly Argument[] = [
   { name: 'editTask set.start', accepted: [DATE_TIME], refused: REFUSED_DATE_TIMES, commands: (v) => [{ type: 'editTask', taskUid: UID, set: { start: v } }] },
   { name: 'editTask set.finish', accepted: [DATE_TIME], refused: REFUSED_DATE_TIMES, commands: (v) => [{ type: 'editTask', taskUid: UID, set: { finish: v } }] },
   { name: 'editTask set.deadline', accepted: [DATE_TIME], refused: REFUSED_DATE_TIMES, commands: (v) => [{ type: 'editTask', taskUid: UID, set: { deadline: v } }] },
-  { name: 'setTaskProgressStatus actualStart', accepted: [DATE_TIME], refused: REFUSED_DATE_TIMES, commands: (v) => progress('inProgress', { actualStart: v, stop: '2026-12-10T17:00:00' }) },
-  { name: 'setTaskProgressStatus stop', accepted: [DATE_TIME], refused: REFUSED_DATE_TIMES, commands: (v) => progress('inProgress', { actualStart: '2026-12-07T08:00:00', stop: v }) },
+  { name: 'setTaskProgressStatus actualStart', accepted: [DATE_TIME], refused: REFUSED_DATE_TIMES, commands: (v) => progress('inProgress', { actualStart: v, actualStop: '2026-12-10T17:00:00' }) },
+  { name: 'setTaskProgressStatus stop', accepted: [DATE_TIME], refused: REFUSED_DATE_TIMES, commands: (v) => progress('inProgress', { actualStart: '2026-12-07T08:00:00', actualStop: v }) },
   {
     name: 'setTaskProgressStatus resume',
     accepted: ['2026-12-11T08:00:00'],
     refused: REFUSED_DATE_TIMES.map((v) => asTime(v, '12-09', '12-11')),
-    commands: (v) => progress('suspendedWithResumeDate', { actualStart: '2026-12-07T08:00:00', stop: '2026-12-08T17:00:00', resume: v }),
+    commands: (v) => progress('suspendedWithResumeDate', { actualStart: '2026-12-07T08:00:00', actualStop: '2026-12-08T17:00:00', plannedResume: v }),
   },
   { name: 'setTaskProgressStatus actualFinish', accepted: [DATE_TIME], refused: REFUSED_DATE_TIMES, commands: (v) => progress('finished', { actualStart: '2026-12-07T08:00:00', actualFinish: v }) },
   {
@@ -189,10 +189,10 @@ const ARGUMENTS: readonly Argument[] = [
       set: { scrollPosition: { type: 'fixed', leftEdgeDay: v, leftEdgeDayOffsetPercent: 0, topEdgeTaskGroupId: GROUP, topEdgeTaskGroupOffsetPercent: 0 } },
     }],
   },
-  { name: 'cycleTaskProgressStatus removedActual.actualStart', accepted: [DATE_TIME], refused: REFUSED_DATE_TIMES, commands: (v) => cycled({ actualStart: v, stop: '2026-12-10T17:00:00' }) },
-  { name: 'cycleTaskProgressStatus removedActual.stop', accepted: [DATE_TIME], refused: REFUSED_DATE_TIMES, commands: (v) => cycled({ actualStart: '2026-12-07T08:00:00', stop: v }) },
+  { name: 'switchTaskToNextProgressStatus actualToRestore.actualStart', accepted: [DATE_TIME], refused: REFUSED_DATE_TIMES, commands: (v) => cycled({ actualStart: v, actualStop: '2026-12-10T17:00:00' }) },
+  { name: 'switchTaskToNextProgressStatus actualToRestore.actualStop', accepted: [DATE_TIME], refused: REFUSED_DATE_TIMES, commands: (v) => cycled({ actualStart: '2026-12-07T08:00:00', actualStop: v }) },
   {
-    name: 'cycleTaskProgressStatus removedActual.actualFinish',
+    name: 'switchTaskToNextProgressStatus actualToRestore.actualFinish',
     accepted: [DATE_TIME],
     refused: REFUSED_DATE_TIMES,
     commands: (v) => cycled({ actualStart: '2026-12-07T08:00:00', actualFinish: v }),
@@ -372,13 +372,13 @@ describe('the screen sends a remembered actual back in the command form', () => 
     const zoned = '<ActualStart>2027-01-04T08:00:00+09:00</ActualStart><Stop>2027-01-06T17:00:00.000</Stop>'
     const xml = mspdiText({ tasks: mspdiTask(IMPORTED, '2027-01-04T08:00:00', '2027-01-15T17:00:00', zoned) })
     const back = await openedThenCycled('master.xml', UTF8.encode(xml))
-    expect([back?.actualStart, back?.stop]).toEqual(['2027-01-04T08:00:00', '2027-01-06T17:00:00'])
+    expect([back?.actualStart, back?.actualStop]).toEqual(['2027-01-04T08:00:00', '2027-01-06T17:00:00'])
   })
 
   it('a GRS JSON with a zoned actual opens with the actual converted, and the marker cycle keeps it', async () => {
-    const zoned = { actualStart: '2027-01-04T08:00:00+05:30', stop: '2027-01-06T17:00:00+05:30' }
+    const zoned = { actualStart: '2027-01-04T08:00:00+05:30', actualStop: '2027-01-06T17:00:00+05:30' }
     const task = taskRow(IMPORTED, { name: 'Design', start: '2027-01-04T08:00:00', finish: '2027-01-15T17:00:00', ...zoned })
     const back = await openedThenCycled('zoned.json', jsonBytes(asDocument({ tasks: [task], scheduleData: { scheduleDataTimeZone: { utcOffset: '+09:00' } } })))
-    expect([back?.actualStart, back?.stop]).toEqual(['2027-01-04T11:30:00', '2027-01-06T20:30:00'])
+    expect([back?.actualStart, back?.actualStop]).toEqual(['2027-01-04T11:30:00', '2027-01-06T20:30:00'])
   })
 })

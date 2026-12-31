@@ -65,8 +65,8 @@ test.describe('T-425 -- the marks of the delay diagnosis on the shipped build', 
       leftEdgeDay: '2026-11-30',
       dayWidthPx: 40,
       tasks: [
-        { uid: 1, name: 'Design', group: 'Design', start: '2026-12-01', finish: '2026-12-04', actualStart: '2026-12-01', stop: '2026-12-02' },
-        { uid: 2, name: 'Basic design', group: 'Basic design', start: '2026-12-01', finish: '2026-12-04', actualStart: '2026-12-01', stop: '2026-12-02', parent: 1 },
+        { uid: 1, name: 'Design', group: 'Design', start: '2026-12-01', finish: '2026-12-04', actualStart: '2026-12-01', actualStop: '2026-12-02' },
+        { uid: 2, name: 'Basic design', group: 'Basic design', start: '2026-12-01', finish: '2026-12-04', actualStart: '2026-12-01', actualStop: '2026-12-02', parent: 1 },
       ],
       extra: (scheduleData) => {
         ;(scheduleData['taskGroups'] as Array<Record<string, unknown>>)[1]!['parentTaskGroupId'] = groupIdFor(0)
@@ -84,16 +84,23 @@ test.describe('T-425 -- the marks of the delay diagnosis on the shipped build', 
 
   // Spec: IMPS-622
   test('IMPS-622: the search status of a not-yet-due task downstream of a contradiction reads its drawn not-started mark, not DG-1', async ({ page }) => {
-    // Why: A holds an actual finish with no actual start (VC-6, DW-1), so its FS successor B is DG-1 in the diagnosis; B starts after the status date.
+    // Why: A is a milestone whose start differs from its finish (VC-4, DW-1), so its FS successor B is DG-1 in the diagnosis; B starts after the status date.
+    // Why: VC-6 (a finish with no actual start) left with CR-949, as T-019 no longer lets such a task into the document.
     const json = scenarioDocument({
       groups: ['Lane'],
       statusDate: '2026-12-09',
       leftEdgeDay: '2026-11-30',
       dayWidthPx: 40,
       tasks: [
-        { uid: 1, name: 'Basic design', group: 'Lane', start: '2026-12-01', finish: '2026-12-04', actualFinish: '2026-12-04' },
+        { uid: 1, name: 'Basic design', group: 'Lane', start: '2026-12-01', finish: '2026-12-04' },
         { uid: 2, name: 'Integration test', group: 'Lane', start: '2026-12-14', finish: '2026-12-18', predecessors: [1] },
       ],
+      extra: (scheduleData) => {
+        const first = (scheduleData['tasks'] as Array<Record<string, any>>)[0]!
+        first['milestone'] = true
+        const { taskShape: _taskShape, ...style } = first['grs']['style']
+        first['grs']['style'] = { ...style, milestoneShape: 'diamond' }
+      },
     })
     await openedWith(page, json)
     await press(page, 'IC-107')

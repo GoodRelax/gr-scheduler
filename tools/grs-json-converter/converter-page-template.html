@@ -271,6 +271,7 @@ footer { margin-top: 40px; }
   var lang = DEFAULT_LANG;
   // state.kind: 'empty' | 'ready' (convertible) | 'newest' (JCW-20) | 'refused' (JCW-21 to JCW-24)
   var state = emptyState();
+  var readCount = 0;
 
   function emptyState() {
     return { kind: 'empty', name: '', doc: null, sourceIndex: -1, sourceValue: '', refusal: null, result: null };
@@ -402,10 +403,15 @@ footer { margin-top: 40px; }
     render();
   }
 
-  // JCR-14: one file at a time; only the first of several is read.
+  // JCR-14: one file at a time; only the first of several is read. JCR-20: a slow file never takes the place of one chosen after it.
   function readFile(file) {
     if (!file) return;
-    file.text().then(function (raw) { readText(file.name, raw); }, function () {
+    readCount += 1;
+    var turn = readCount;
+    file.text().then(function (raw) {
+      if (turn === readCount) readText(file.name, raw);
+    }, function () {
+      if (turn !== readCount) return;
       state = { kind: 'refused', name: file.name, doc: null, sourceIndex: -1, sourceValue: '', refusal: { kind: 'unreadable' }, result: null };
       showNotes([]);
       render();

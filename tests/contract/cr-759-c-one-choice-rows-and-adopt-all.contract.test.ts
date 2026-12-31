@@ -80,7 +80,7 @@ describe('CR-759 the manuscript these cases read', () => {
         ['VC-11', 1, 'automatic', 0],
         ['VC-11', 10, 'automatic', 0],
         ['VS-5', 4, 'choose', 1],
-        ['VO-2', 4, 'choose', 2],
+        ['VC-4', 6, 'choose', 2],
         ['VO-1', 5, 'suggestedDate', 0],
       ]),
     )
@@ -128,7 +128,7 @@ describe('T-346 RW-18 -- IC-166 ticks every machine row and every one-choice row
       machine: keyOf(document, 'VC-11', 1),
       readOnly: keyOf(document, 'VC-11', 10),
       oneChoice: keyOf(document, 'VS-5', 4),
-      twoChoices: keyOf(document, 'VO-2', 4),
+      twoChoices: keyOf(document, 'VC-4', 6),
       suggested: keyOf(document, 'VO-1', 5),
     }
   }

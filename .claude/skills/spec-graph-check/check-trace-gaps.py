@@ -19,7 +19,8 @@ THE CHAIN AS IT STANDS (2026-11-24)
   src/, or in the build-time code whose output ships (BUILD_CODE:
   vite.config.ts, the tools/generate_*.py and docs/spec/_source/*.py
   generators; `# Spec: <ID>` in Python; B13, 2026-11-28), or in the shipped
-  command line tool (SHIPPED_TOOLS: tools/grs-cli; CR-946, 2026-12-29). A test cites an ID anywhere in a tests/ file (title, describe title,
+  command line tool and the GRS JSON converter (SHIPPED_TOOLS: tools/grs-cli; CR-946, 2026-12-29;
+  tools/grs-json-converter, whose page ships; CR-955, 2026-12-31). A test cites an ID anywhere in a tests/ file (title, describe title,
   comment), matched on whole IDs, so FR-001 never hits NFR-001; R6 wants the
   `// Spec:` comment, and the lenient reading is held until stage B11 moves
   the IDs into comments.
@@ -100,7 +101,8 @@ CITE = re.compile(r'(?://|\*|#)\s*(?:see|Spec:)\s+(' + ID + r'(?:\s*,\s*' + ID +
 # R1b counts the code that implements a behaviour wherever it sits.
 BUILD_CODE = ('vite.config.ts', 'tools/generate_*.py', 'docs/spec/_source/*.py')
 # GRS CLI is handed to users with GRS Relay (JDG-4950), and FR-390 lives only there.
-SHIPPED_TOOLS = ('tools/grs-cli/*.ts',)
+# The converter page docs/grs-json-converter/index.html inlines tools/grs-json-converter/*.mjs (IMPS-2290, IMPS-2291).
+SHIPPED_TOOLS = ('tools/grs-cli/*.ts', 'tools/grs-json-converter/*.mjs')
 CELL = re.compile(r'(?<!\\)\|')
 VERIFY_METHOD = u'\u691c\u8a3c\u65b9\u6cd5'      # the verification method column
 VERIFIER = u'\u691c\u8a3c\u8005'                 # the verifier column
@@ -237,7 +239,7 @@ def implementation_files():
     out = tracked('src')
     listed = subprocess.run(['git', 'ls-files', '--'] + list(BUILD_CODE) + list(SHIPPED_TOOLS), cwd=ROOT,
                             capture_output=True, text=True, check=True).stdout
-    out.extend(p for p in listed.split('\n') if p.endswith(('.ts', '.py')))
+    out.extend(p for p in listed.split('\n') if p.endswith(('.ts', '.py', '.mjs')))
     return out
 
 

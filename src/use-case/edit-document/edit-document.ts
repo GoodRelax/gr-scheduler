@@ -37,8 +37,8 @@ export type {
   CycleSurroundings,
   CycledPlanActual,
 } from './edit-task'
-export { cycleTaskProgressStatus, withTaskSubtreesDropped } from './edit-task'
-export { recountedPercentComplete } from './percent-complete'
+export { switchTaskToNextProgressStatus, withTaskSubtreesDropped } from './edit-task'
+export { actualToPlannedDurationPercent, actualToPlannedDurationPercentCounterOf } from './actual-to-planned-duration-percent'
 export type { TaskGroupCommand } from './edit-task-group'
 export { wbsSubtreesOf } from './edit-task-group'
 export { pastedUidsOf } from './task-paste'
@@ -581,7 +581,7 @@ const COMMAND_KINDS_BY_UNION = {
     'editTaskNotes',
     'setTaskProgressStatus',
     'beginTaskActual',
-    'cycleTaskProgressStatus',
+    'switchTaskToNextProgressStatus',
     'moveTaskToTaskGroup',
     'editTaskStyle',
   ],
@@ -700,9 +700,9 @@ const COMMAND_DATE_TIMES: Readonly<Record<string, readonly (readonly string[])[]
   editProject: [['set', 'startDate'], ['set', 'statusDate']],
   createTask: [['start'], ['finish']],
   editTask: [['set', 'start'], ['set', 'finish'], ['set', 'deadline']],
-  setTaskProgressStatus: [['actualStart'], ['stop'], ['resume'], ['actualFinish']],
+  setTaskProgressStatus: [['actualStart'], ['actualStop'], ['plannedResume'], ['actualFinish']],
   beginTaskActual: [['releasedPlace', 'start'], ['releasedPlace', 'finish']],
-  cycleTaskProgressStatus: [['removedActual', 'actualStart'], ['removedActual', 'actualFinish'], ['removedActual', 'stop']],
+  switchTaskToNextProgressStatus: [['actualToRestore', 'actualStart'], ['actualToRestore', 'actualFinish'], ['actualToRestore', 'actualStop']],
   createCommentBox: [['leaderTarget', 'dateTime']],
   editCommentBox: [['set', 'leaderTarget', 'dateTime']],
 }

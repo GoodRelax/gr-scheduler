@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest'
 
 import { documentFromJson } from '../../src/adapter/document-codec/json-codec'
 import { taskGroupDocument, taskOf } from '../unit/cr-541-stage'
+import { percentOfUid } from '../fixtures/actual-to-planned-duration-percent'
 
 type Loose = Record<string, unknown>
 
@@ -27,18 +28,17 @@ describe('T-398 IMPS-462 -- the actualDuration of the formula is the length FR-0
   })
 
   // Spec: IMPS-462
-  it('Thursday to the next Tuesday over a weekend counts four working days of ten, so the stored 7 reads back as 40', () => {
+  it('Thursday to the next Tuesday over a weekend counts four working days of ten, so the percent reads 40 from the dates', () => {
     const decoded = decodedOf(
       taskOf(1, {
         start: '2027-05-03T08:00:00',
         finish: '2027-05-14T17:00:00',
         actualStart: '2027-05-06T08:00:00',
-        stop: '2027-05-11T17:00:00',
-        percentComplete: 7,
+        actualStop: '2027-05-11T17:00:00',
       }),
     )
     if (!decoded.ok) throw new Error(JSON.stringify(decoded.faults))
-    expect(decoded.document.scheduleData.tasks![0]!.percentComplete).toBe(40)
+    expect(percentOfUid(decoded.document, 1)).toBe(40)
   })
 })
 
