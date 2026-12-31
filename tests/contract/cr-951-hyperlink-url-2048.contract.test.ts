@@ -189,7 +189,7 @@ function withTaskBlock(xml: string, name: string, change: (block: string) => str
   return xml.replace(/<Task>[\s\S]*?<\/Task>/g, (block) => (block.includes(`<Name>${name}</Name>`) ? change(block) : block))
 }
 
-// Spec: SCN-539, MG-16, EX-60
+// Spec: SCN-539, MG-17, EX-60
 describe('SCN-539 a long URL the export left out stays when the same file is merged back with Overwrite', () => {
   it('keeps the URL of 600 untold, takes the new finish of both tasks, and drops the URL of 300 the file no longer holds', async () => {
     const start = here()

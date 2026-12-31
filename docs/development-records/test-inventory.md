@@ -808,7 +808,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-948-schedule-conversion-instructions.contract.test.ts` | 6 | FR-392 | - | - | - | - | - | - | - |
 | `tests/contract/cr-948b-conversion-instruction-rows.contract.test.ts` | 8 | FR-392 | - | - | - | - | - | - | - |
 | `tests/contract/cr-950-ai-usage-note.contract.test.ts` | 12 | FR-038, FR-068 | - | - | AG-3, AM-7, AT-32, AT-244, CM-8, CM-28, CM-105, DU-1, MG-8, MG-8a, MG-12, PR-58, SK-4, SK-5, SK-6, SK-7 | - | - | - | - |
-| `tests/contract/cr-951-hyperlink-url-2048.contract.test.ts` | 8 | - | - | - | AG-3, EX-60, MG-16, NT-5, RS-143 | - | - | - | - |
+| `tests/contract/cr-951-hyperlink-url-2048.contract.test.ts` | 8 | - | - | - | AG-3, EX-60, MG-17, NT-5, RS-143 | - | - | - | - |
 | `tests/contract/cr-951-over-long-file-opens-after-a-question.contract.test.ts` | 9 | - | - | - | U-61 | - | - | - | - |
 | `tests/contract/cr-951-screen-field-limit.contract.test.ts` | 21 | - | - | - | RS-130, RS-131, RS-132 | - | - | - | - |
 | `tests/contract/cr-951-text-length-limit.contract.test.ts` | 40 | FR-021, FR-111, FR-396 | - | T-108 | AG-3, AG-9a, CM-105, ED-2 | - | - | - | - |
@@ -1436,7 +1436,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/cr-928-s4-the-dual-cursor-dates-leave-with-the-mode.test.ts` | 6 | - | - | - | DC-4, DC-7, DC-9, PI-39, S-65 | - | - | - | - |
 | `tests/unit/cr-947-the-reopen-checks.test.ts` | 13 | FR-382 | - | - | AG-9, AM-38, AV-44, MR-4, OP-10, OP-22, OP-23, RS-25, RS-64, RS-91, RS-96, RS-109 | - | - | - | - |
 | `tests/unit/cr-951-character-count-text.test.ts` | 1 | - | - | - | - | - | - | - | - |
-| `tests/unit/cr-951-kept-long-urls.test.ts` | 1 | - | - | - | EX-60, MG-16 | - | - | - | - |
+| `tests/unit/cr-951-kept-long-urls.test.ts` | 1 | - | - | - | EX-60, MG-17 | - | - | - | - |
 | `tests/unit/dfc-1620-an-fs-chain-that-starts-the-next-morning-carries-the-whole-delay.test.ts` | 4 | - | - | T-313, T-314 | BD-2, BD-4, S-128 | - | - | - | - |
 | `tests/unit/dfc-1991-sl-4-a-shift-drag-keeps-the-selection.test.ts` | 8 | - | - | T-206, T-270 | PE-1, S-208, SL-4, SL-7a, TC-5 | - | - | - | - |
 | `tests/unit/dfc-2571-the-actual-floor-while-time-is-shown.test.ts` | 13 | FR-011 | - | T-378 | GO-3, GO-5, IV-21, SG-1, SG-2 | - | - | - | - |

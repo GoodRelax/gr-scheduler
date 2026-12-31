@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import { isOverMsProjectUrlLimit } from '../../src/entity/document-model/schedule/schedule'
 
-// Spec: EX-60, IMPS-2330, MG-16
+// Spec: EX-60, IMPS-2330, MG-17
 describe('isOverMsProjectUrlLimit -- MS Project holds a URL of at most 512 UTF-16 units', () => {
   it.each([
     [undefined, false],

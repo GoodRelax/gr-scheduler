@@ -217,7 +217,7 @@ interface MergeContext {
   readonly uids: TaskUidMapping
 }
 
-// Spec: T-032, MG-16, EX-60
+// Spec: T-032, MG-17, EX-60
 // Why: MS Project holds no URL that long, so a file without one never says the URL was removed; nothing is told.
 /** @purity pure */
 function keptLongUrlOf(task: Task, uid: number, context: MergeContext): Partial<Pick<Task, 'hyperlinkAddress'>> {

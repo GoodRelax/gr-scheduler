@@ -235,7 +235,7 @@ export {
   tasksWithActualAfter,
 } from './task-problems'
 
-// Spec: EX-60, IMPS-2330, MG-16
+// Spec: EX-60, IMPS-2330, MG-17
 // Why: MS Project holds a HyperlinkAddress of at most this many UTF-16 units (BGQA146), never fewer than code points.
 const MS_PROJECT_URL_LIMIT = 512
 
