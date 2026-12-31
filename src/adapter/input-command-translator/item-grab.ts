@@ -123,7 +123,7 @@ export function commandFromGrab(
 
   // Trap: MK-13 must be read before the switch; the actual ends stand above the body in T-267,
   // so the switch would rewrite the same day instead of opening the name.
-  const opened = isDoubleClickRelease(press, release) ? doubleClickOf(hit) : null
+  const opened = release.clickCount >= 2 ? doubleClickOf(hit) : null
   if (opened !== null) return opened
 
   if (item.kind === 'statusLine' && hit.grab === 'GR-16') {
@@ -134,7 +134,7 @@ export function commandFromGrab(
   }
 
   // Trap: must stay above GR-14's moves below, or a double click and a drag on one place are one press.
-  const boxTarget = isDoubleClickRelease(press, release) && hit.grab === 'GR-14' ? boxFieldTargetOf(item) : null
+  const boxTarget = release.clickCount >= 2 && hit.grab === 'GR-14' ? boxFieldTargetOf(item) : null
   if (boxTarget !== null) return acted({ kind: 'editInPlace', target: boxTarget })
 
   // Trap: the first release of a double click has `clickCount` 1; without this arm it falls to the
@@ -228,12 +228,6 @@ function resumeMarkWrite(context: InputContext, release: PointerInput, uid: numb
 /** @purity pure */
 function grabbedHitOf(press: PointerPress, release: PointerInput, context: InputContext): Hit | null {
   return isSwallowedSecondPress(press, release, context) ? null : press.hit
-}
-
-// Spec: MK-13, IMPS-2340
-/** @purity pure */
-function isDoubleClickRelease(press: PointerPress, release: PointerInput): boolean {
-  return release.clickCount >= 2 && press.isRunOnMarker !== true
 }
 
 // Spec: MK-13, IMPS-1522

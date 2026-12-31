@@ -120,12 +120,12 @@ export function pointerMoveAssignment(input: PointerInput, context: InputContext
 }
 
 // Spec: EL-18, MK-13, SJ-10, IMPS-2340
-// Why: a pulled press of a marker run still acts (T-270); one let go in place does nothing, whatever it hit.
+// Why: in a run begun on the marker even a pull does nothing; it would take the plan the moved marker uncovered.
 /** @purity pure */
 export function isSwallowedSecondPress(press: PointerPress, release: PointerInput, context: InputContext): boolean {
   const mark = context.screen.currentLandingMarkDisplayState
-  const isMarkerRunInPlace = press.isRunOnMarker === true && !hasDraggedPastThreshold(press, release)
-  return press.at.clickCount >= 2 && (isMarkerRunInPlace || (mark.kind === 'shown' && mark.landedBy === 'continuationMark'))
+  const isMarkerInPlace = press.pressRow === 'PTD-3' && press.hit?.grab === 'GA-18' && !hasDraggedPastThreshold(press, release)
+  return press.at.clickCount >= 2 && (press.isInRunBegunOnMarker === true || isMarkerInPlace || (mark.kind === 'shown' && mark.landedBy === 'continuationMark'))
 }
 
 // Spec: PTD-1, UN-8, MK-7

@@ -113,12 +113,6 @@ export function pressedOnOf(on: ScreenPart | null, hit: Hit | null): PressedOn |
   return { kind: 'otherPart', part: on.part }
 }
 
-// Spec: IMPS-2340, GA-18, PTD-3
-/** @purity pure */
-function isMarkerPress(pressRow: PointerPress['pressRow'], hit: Hit | null): boolean {
-  return pressRow === 'PTD-3' && hit?.grab === 'GA-18'
-}
-
 /** @purity semi-pure-mutable */
 export function collectPress(
   parts: Pick<FrameLoopParts, 'readSession'> & Partial<Pick<FrameLoopParts, 'pointerPress'>>,
@@ -127,8 +121,8 @@ export function collectPress(
   on: ScreenPart | null,
 ): PointerPress {
   const session = parts.readSession()
-  const isRunBegunOnMarker = at.clickCount >= 2 && parts.pointerPress?.isRunBegunOnMarker() === true
-  const resolving = at.clickCount >= 2 && !isRunBegunOnMarker ? 'doubleClick' : 'press'
+  const isInRunBegunOnMarker = at.clickCount >= 2 && parts.pointerPress?.isRunBegunOnMarker() === true
+  const resolving = at.clickCount >= 2 ? 'doubleClick' : 'press'
   // Trap: without the Task Group Lanes test a bar clipped under the Task Group Panel still takes the press.
   const isOnLanes = on === null && regionAtPointer(frame.regions, at.x, at.y) === 'taskGroupLanes'
   const pressed = isOnLanes ? itemAtPointer(frame.geometry, at.x, at.y, grabSizesOf(), resolving, landedLinkIn(session)) : null
@@ -142,10 +136,10 @@ export function collectPress(
   const scrollTrackSideAtPress = scrollTrackSideOf(on, at, parts.pointerPress?.scrollbarsShown() ?? [])
   return {
     at,
-    hit,
+    hit: isInRunBegunOnMarker ? null : hit,
     on,
-    pressRow,
-    isRunOnMarker: isRunBegunOnMarker || isMarkerPress(pressRow, hit),
+    pressRow: isInRunBegunOnMarker ? 'PTD-3' : pressRow,
+    isInRunBegunOnMarker,
     followedTo: { x: at.x, y: at.y },
     isTaskGroupGrabCarried: false,
     ...measuredAtPress(frame),
@@ -180,7 +174,7 @@ export function pointerPressHoldOf() {
     /** @purity non-pure */
     hold(press: PointerPress): void {
       pressed = press
-      if (press.at.clickCount < 2) isRunBegunOnMarker = press.isRunOnMarker === true
+      if (press.at.clickCount < 2) isRunBegunOnMarker = press.pressRow === 'PTD-3' && press.hit?.grab === 'GA-18'
     },
     /** @purity non-pure */
     drop(): void {

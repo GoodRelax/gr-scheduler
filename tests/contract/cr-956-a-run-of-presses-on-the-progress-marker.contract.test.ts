@@ -1,4 +1,4 @@
-// File: cr-956-a-run-of-presses-on-the-progress-marker.contract.test: CR-956 spec-only contract over the shell: a run of presses that began on the progress marker moves the state once, and a pulled second press still pulls.
+// File: cr-956-a-run-of-presses-on-the-progress-marker.contract.test: CR-956 spec-only contract over the shell: a run of presses that began on the progress marker moves the state once, and pulls nothing after its first press.
 
 import { describe, expect, it } from 'vitest'
 
@@ -11,6 +11,7 @@ import { windowStage, type WindowStage } from './cr-760-stage'
 const UID = 7
 const OTHER = 8
 const PULL_PX = 90
+const BLANK_BELOW_PX = 200
 
 interface Point {
   readonly x: number
@@ -109,34 +110,51 @@ describe('IMPS-2340 -- a run of presses on the progress marker', () => {
   })
 })
 
-// Spec: IMPS-2340, PE-8, T-270
-describe('IMPS-2340 -- a pulled second press follows the pull column of T-270', () => {
-  it('puts the actual end where the marker is let go', async () => {
+const pull = async (stage: WindowStage, from: Point, clickCount: number, whileHeld: () => void = () => undefined): Promise<void> => {
+  await send(stage, 'down', from, clickCount)
+  await send(stage, 'move', { x: from.x + PULL_PX / 2, y: from.y }, clickCount)
+  await send(stage, 'move', { x: from.x + PULL_PX, y: from.y }, clickCount)
+  whileHeld()
+  await send(stage, 'up', { x: from.x + PULL_PX, y: from.y }, clickCount)
+}
+
+// Spec: IMPS-2340, PE-1, PE-8, T-270
+describe('IMPS-2340 -- a pulled second press', () => {
+  it.each(['the same point', 'the marker where it stands now'])('does nothing in a run begun on the marker, pulled from %s, not even while held', async (place) => {
     const stage = await staged()
-    await press(stage, markerOf(stage), 1)
+    const first = markerOf(stage)
+    await press(stage, first, 1)
     const once = taskOf(stage)
-    const from = markerOf(stage)
-    await send(stage, 'down', from, 2)
-    await send(stage, 'move', { x: from.x + PULL_PX / 2, y: from.y }, 2)
-    await send(stage, 'move', { x: from.x + PULL_PX, y: from.y }, 2)
-    await send(stage, 'up', { x: from.x + PULL_PX, y: from.y }, 2)
-    const pulled = taskOf(stage)
-    expect(pulled.actualStart).toBe(once.actualStart)
-    expect(Date.parse(String(pulled.actualStop)), 'the actual end moved right').toBeGreaterThan(Date.parse(String(once.actualStop)))
+    const drawnOnce = drawnOf(stage, UID)
+    const from = place === 'the same point' ? first : markerOf(stage)
+    await pull(stage, from, 2, () => {
+      expect({ plan: drawnOf(stage, UID).plan, actual: drawnOf(stage, UID).actual }).toEqual({ plan: drawnOnce.plan, actual: drawnOnce.actual })
+    })
+    expect(taskOf(stage)).toEqual(once)
+    expect(selectedUids(stage)).toEqual([UID])
   })
 
-  it('writes the same as a first press pulled the same way', async () => {
-    const ends = await Promise.all(
-      [1, 2].map(async (clickCount) => {
-        const stage = await staged()
-        await press(stage, markerOf(stage), 1)
-        const from = markerOf(stage)
-        await send(stage, 'down', from, clickCount)
-        await send(stage, 'move', { x: from.x + PULL_PX, y: from.y }, clickCount)
-        await send(stage, 'up', { x: from.x + PULL_PX, y: from.y }, clickCount)
-        return taskOf(stage).actualStop
-      }),
-    )
-    expect(ends[1]).toBe(ends[0])
+  it('pulls from the same point again once the run is over', async () => {
+    const stage = await staged()
+    const first = markerOf(stage)
+    await press(stage, first, 1)
+    const once = taskOf(stage)
+    await press(stage, first, 2)
+    await pull(stage, first, 1)
+    expect(taskOf(stage), 'a new run pulls what now stands at the point').not.toEqual(once)
+  })
+
+  it('pulls the marker, and does nothing let go in place, when the run began on something else', async () => {
+    for (const isPulled of [true, false]) {
+      const stage = await staged()
+      await press(stage, markerOf(stage), 1)
+      const once = taskOf(stage)
+      await press(stage, { x: markerOf(stage).x, y: markerOf(stage).y + BLANK_BELOW_PX }, 1)
+      if (isPulled) await pull(stage, markerOf(stage), 2)
+      else await press(stage, markerOf(stage), 2)
+      const after = taskOf(stage)
+      if (isPulled) expect(Date.parse(String(after.actualStop)), 'the actual end moved right').toBeGreaterThan(Date.parse(String(once.actualStop)))
+      else expect(after).toEqual(once)
+    }
   })
 })

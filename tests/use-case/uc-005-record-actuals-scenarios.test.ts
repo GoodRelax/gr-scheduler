@@ -241,6 +241,44 @@ test('SCN-543 UC-005 a double click on the body of the bar still opens the name 
   expect(await stateNow(page)).toBe('notStarted')
 })
 
+// Spec: IMPS-2340, PE-1
+test('SCN-545 UC-005 a quick second press at the same point pulled a day right leaves the plan, and a later pull moves it @UC-005.OK', async ({ page }) => {
+  await openMarked(page, '2027-03-08', '2027-03-19')
+  const axis = await dayAxis(page)
+  const dayPx = axis.xOf(dayNumber('2027-03-09')) - axis.xOf(dayNumber('2027-03-08'))
+  const at = await markerPoint(page)
+  // Why: timed inside the page, so the round trips of a loaded machine do not stretch the 200 ms past the double click.
+  await page.evaluate(
+    async ({ x, y, dayPx }) => {
+      const send = (type: 'pointerdown' | 'pointermove' | 'pointerup', toX: number): void => {
+        document.elementFromPoint(toX, y)!.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, composed: true, clientX: toX, clientY: y, button: type === 'pointermove' ? -1 : 0, buttons: type === 'pointerup' ? 0 : 1, pointerId: 1, pointerType: 'mouse', isPrimary: true }))
+      }
+      send('pointerdown', x)
+      send('pointerup', x)
+      await new Promise((resolve) => setTimeout(resolve, 200))
+      send('pointerdown', x)
+      for (const share of [0.5, 1]) {
+        send('pointermove', x + dayPx * share)
+        await new Promise((resolve) => requestAnimationFrame(resolve))
+      }
+      send('pointerup', x + dayPx)
+    },
+    { ...at, dayPx },
+  )
+  await settle(page)
+  const day = (value: unknown): string => String(value).slice(0, 10)
+  const held = await taskNow(page)
+  expect(await stateNow(page)).toBe('inProgress')
+  expect([held['start'], held['finish']].map(day)).toEqual(['2027-03-08', '2027-03-19'])
+  expect([held['actualStart'], held['actualStop']].map(day), 'the one day the first press put').toEqual(['2027-03-08', '2027-03-08'])
+  await page.waitForTimeout(1000)
+  const plan = (await figureBox(page, 'task-' + UID + '-plan'))!
+  const body = { x: plan.x + plan.w * 0.75, y: plan.y + plan.h / 2 }
+  await drag(page, body, { x: body.x + dayPx, y: body.y })
+  const moved = await taskNow(page)
+  expect([moved['start'], moved['finish']].map(day)).toEqual(['2027-03-09', '2027-03-20'])
+})
+
 // Spec: IMPS-2340, RW-19
 test('SCN-544 UC-005 a double click on a diagnosis marker marks its row and leaves the state @UC-005.OK', async ({ page }) => {
   // Why: the successor is begun while this task is not done, so the diagnosis marks this task DG-1 (VO-3).
