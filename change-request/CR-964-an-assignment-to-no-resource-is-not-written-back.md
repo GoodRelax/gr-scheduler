@@ -42,8 +42,7 @@
 
 | 所 | 変えたこと |
 | --- | --- |
-| `spec-ch4-13.md` 表 T-764 の `EX-41` | `ResourceUID` が `-65535` の割当を書き戻さない文を足す |
-| `spec-ch4-06.md` 表 T-423 の `IMPS-564` | 持ち越した値を解釈しない決まりに、MSPDI のエクスポートで `EX-5` と `EX-41` が読む値の例外を足す。`EX-5` との前からの食い違いも、同じ文で無くす |
+| `spec-ch4-13.md` 表 T-764 の `EX-41` | `ResourceUID` が `-65535` の割当を書き戻さない文を足す。`IMPS-564` を指す句を消す（`IMPS-564` は進捗妥当性検査 `FR-131` の行で、書き出しの決まりではない） |
 | `08-10-test.md` の `UC-023` | `SCN-701`〜`SCN-703` を足す。`SCN-682`（除外の前後で書き出しのバイト列が同じ）の前提に、`-65535` の割当を持たないファイルであることを足す |
 | `src/adapter/document-codec/mspdi-codec.ts` | `writtenAssignments` が、`ResourceUID` が `-65535` の割当を書かない |
 | `tests/contract/cr-918-w4b-a-carried-element-follows-the-row-before-a-deleted-one.test.ts` | 持ち越しの割当 F の `ResourceUID` を `-65535` から `-1` に変える。割当の並び（`SCN-180`）の確かめは残す |
@@ -60,7 +59,7 @@
 ## 2. 影響（`impact.py`・`induced.py`、2027-01-01。直す前の仕様で測った）
 
 - `impact.py EX-41`: 要求 1 件（`FR-057`）、参照 5 箇所。`SCN-672` は読み込み、`SCN-698` は `-65535` でない担当を指す割当の場面なので変えない。`PR-16` は担当のいるタスクの行なので変えない。
-- `induced.py EX-41 FR-057 T-764`: 輪 0。`induced.py IMPS-564 EX-41 EX-5 FR-131 FR-057`: 輪 1（`EX-5` と `FR-057`）。どちらも変えない。
+- `induced.py EX-41 FR-057 T-764`: 輪 0。
 - `MR-4`・`DF-3`・`IMPS-878` は変えない。`IMPS-878` は、表 T-764 が省く項目を書き戻しから既に除いている。
 
 ## 3. 名の対応（NDD）
