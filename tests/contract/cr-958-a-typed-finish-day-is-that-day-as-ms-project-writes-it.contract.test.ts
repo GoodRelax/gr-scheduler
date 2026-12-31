@@ -1,4 +1,4 @@
-// File: cr-958-a-typed-finish-day-is-that-day-as-ms-project-writes-it.contract.test: CR-958 (BGQA124 question 11, BGQA148): SCN-570 .. SCN-589 and SCN-610 .. SCN-633, the typed finish day, the day shown, the marks, the finish edge let go and the refusal of a task of no length, as MS Project does them.
+// File: cr-958-a-typed-finish-day-is-that-day-as-ms-project-writes-it.contract.test: CR-958 (BGQA124 question 11, BGQA148): SCN-570 .. SCN-589 and SCN-610 .. SCN-634, the typed finish day, the day shown, the marks, the finish edge let go and the refusal of a task of no length, as MS Project does them.
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -778,13 +778,13 @@ describe('a task moved to the day of another, and the whole schedule moved (IMPS
     }
   })
 
-  // Spec: WH-6, VC-11
-  it('a parent and the milestone that ends it do not part: the shift raises no finding of a plan unlike the children', () => {
+  // Spec: SCN-634, WH-6, VC-11
+  it('SCN-634: a parent and the milestone that ends it do not part: the shift raises no finding of a plan unlike the children', () => {
     const PARENT = 9
     const document = documentOf(MIDNIGHT, [taskRow(PARENT, { start: '2027-01-07T00:00:00', finish: FRIDAY }), taskRow(DESIGN, { start: '2027-01-07T00:00:00', finish: FRIDAY, parentTaskUid: PARENT }),
       { ...milestoneAt(FRIDAY), parentTaskUid: PARENT }], { weekDays: FIVE_DAYS, project: { statusDate: '2027-01-05T00:00:00' } })
     const after = applied(document, [{ type: 'shiftScheduleToStartDay', newStartDay: TYPED }])
-    expect([taskIn(after, PARENT).finish, taskIn(after, MILESTONE).finish]).toEqual([SATURDAY, SATURDAY])
+    expect([taskIn(after, PARENT).finish, planIn(after, MILESTONE)]).toEqual([SATURDAY, [SATURDAY, SATURDAY]])
     for (const one of [document, after]) expect(reasonsIn(one)).not.toContain('parentPlanDatesDifferFromChildren')
   })
 
