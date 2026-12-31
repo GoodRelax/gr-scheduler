@@ -34025,8 +34025,8 @@
     "ja": "unsavedEditsExist"
    },
    "definition": {
-    "en": "The GRS page holds unsaved edits, and canDiscardUnsavedEdits true was not given, or the document changed after the refusal that the caller asked the person about.",
-    "ja": "ページに未保存の編集があり、canDiscardUnsavedEdits が真で渡されていないか、人に聞くもとになった拒否の後に文書が変わった。"
+    "en": "The GRS page holds unsaved edits. Either the caller did not pass canDiscardUnsavedEdits true, or the document changed after GRS refused with unsavedEditsExist.",
+    "ja": "ページに未保存の編集がある。AI が canDiscardUnsavedEdits に真を渡さなかったか、GRS が unsavedEditsExist で断った後に文書が変わった。"
    },
    "xGroup": "refusals",
    "xParent": "agentApiReason",
@@ -34045,8 +34045,8 @@
     "ja": "openedFileUnreadable"
    },
    "definition": {
-    "en": "GRS could not read the whole file that the person opened: the file is gone, moved, empty, half written, or broken in some places.",
-    "ja": "人が開いたファイルの全部を GRS が読めなかった。ファイルが消えたか、動いたか、空か、書きかけか、壊れた所がある。"
+    "en": "GRS could not read the whole file that the person opened: the file is gone, moved, empty, half written, or broken in some places. In GoodRelax Scheduler Command Line Interface, the file is the schedule file that the caller names.",
+    "ja": "人が開いたファイルの全部を GRS が読めなかった。ファイルが消えたか、動いたか、空か、書きかけか、壊れた所がある。GoodRelax Scheduler Command Line Interface では、AI が命令で指定した日程のファイルを指す。"
    },
    "xGroup": "refusals",
    "xParent": "agentApiReason",

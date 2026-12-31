@@ -7,6 +7,8 @@
 > 土台　develop `83b2a020e`（束 15 の後）。
 >
 > 残る問い　4（7 節）。
+>
+> 一緒に直す文　BGQA152 の問 4 の答え「a」（2026-12-31）—— `reopenFile` の 4 つの名は変えず、`unsavedEditsExist` と `openedFileUnreadable` の意味の文を直す。
 
 ---
 
@@ -49,6 +51,7 @@
 | `spec-ch5-01.md` | `CP-41`・`UF-187` に `FR-401` を足し、要求の数を 190 に直した |
 | `_source/agent-api-members.json` と原稿のスキーマ | 理由 `saveFolderNotAllowed`、断りの文 2 つ、人に見せる問いの文（`relayQuestionTexts`）、案内とエクスポートの道具と `fileName` の説明 |
 | `_source/glossary.json`・`_source/published-entries.json` | `saveFolderNotAllowed` を足し、`fileName`・`saveFolderPath`・エクスポートの道具の説明を合わせた |
+| `_source/glossary.json` の `unsavedEditsExist`・`openedFileUnreadable`、`_source/agent-api-members.json` の `AV-4` の `openedFileUnreadable` | 意味の文を直した（BGQA152 の問 4 の「a」）。用語集の文は票の案の字のまま |
 | `08-10-test.md` | `UC-012` に `SCN-497`〜`SCN-504`・`SCN-640` を足した。`SCN-440` に例を 1 つ足した |
 | 生成物 | `npm run gen` の各段。`src/` の `agent-api-members.ts` と `mcp-tool-descriptions.json` の写しも含む |
 
@@ -79,7 +82,7 @@
 | Claude Code 2.1.322 | `roots`・`elicitation` | 問いの画面が出た。3 つの答えは、どれも選んだとおりに効いた。窓が狭いと、答えの欄の説明が途中で切れた |
 | Claude Desktop | `roots`（と `io.modelcontextprotocol/ui`） | 問いの画面が出なかった。取次は `saveFolderNotAllowed` で断り、ファイルを作らなかった |
 
-- Claude Code は、`roots/list` に、開いたフォルダのほかに Windows の Temp も答えた。持ち主の Claude Code の設定の `additionalDirectories` に Temp がある。
+- Claude Code は、`roots/list` に、開いたフォルダのほかに Windows の Temp も答えた。持ち主の `settings.json` の `additionalDirectories` に Temp が 1 つある（PC の席が見て、BOSS-Coordinator が 2026-12-31 に伝えた）。いつ書かれたかは分からない。
 - クラウドの Claude Code 2.1.358 では、足したフォルダが無いとき、答えは開いたフォルダだけだった。`additionalDirectories` か `--add-dir` で足すと、足したフォルダが答えに加わった。
 
 ---
@@ -130,7 +133,7 @@
 
 1. ❓ 問いの英語の文、答えの欄の見出しと説明、「いつもよい」が下のフォルダに効くか —— `relayQuestionTexts` の `saveFolderPermission` と、`IMPS-2280` の「① 〜 ③ の下のフォルダ」
 2. ❓ 許したフォルダの一覧の名・場所・形 —— `IMPS-2284` と `relayQuestionTexts` の `allowedFoldersFileHeader`
-3. ❓ README・プラグインの設定の説明・断りの文 —— `IMPS-2289` と、`relayRefusalTexts` の `saveFolderNotAllowed`・`saveFolderQuestionNotShown`
+3. ❓ README・プラグインの設定の説明・断りの理由の名と文 —— `IMPS-2289` と、`relayRefusalTexts` の `saveFolderNotAllowed`・`saveFolderQuestionNotShown`
 4. ❓ 人が Claude Code に足した Temp のフォルダにも、聞かずに保存するか —— `IMPS-2280` の ②
 
 仕様は、4 つとも推奨の a で書いてある。
@@ -141,4 +144,5 @@
 
 - `rulings.md` —— BGQA142 の問 8-2「a」の着地の欄を、`FR-401`・`AG-12` の ⑨（CR-959）に直す。`JDG-2761`（「書き込みを許すのは、GRS Relay の設定 で決めたところだけにしよう」）を、問 8-2 の「a」が改める —— 設定の保存先のフォルダに、人が開いたフォルダと人が許したフォルダを足す。`JDG-2762`（既定の保存先）は変わらない。
 - `changelog.md` —— 「⭐ **GRS Relay は、人が許したフォルダに保存する（`CR-959`、BGQA142 の問 8-2）** —— `FR-401`、表 T-773、場面 `SCN-497`〜`SCN-504`・`SCN-640`。問いを見せられない AI のアプリでは、設定の保存先のフォルダの中だけに保存する。GRS CLI は、Mac と Linux で `\` 1 つで始まる名を断る（`IMPS-2255`）」。
+- `rulings.md` に足す行 —— BGQA152 の問 4「a」。着地は用語集の `reasonUnsavedEditsExist`・`reasonOpenedFileUnreadable`（CR-959）。
 - BGQA150 の答えの行は、答えが来た後に書く。

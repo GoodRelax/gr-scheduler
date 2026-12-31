@@ -168,8 +168,8 @@
    }
   },
   "allowedFoldersFileHeader": {
-   "ja": "# GRS Relay は、一覧のフォルダと、一覧のフォルダの中のフォルダに、聞かずに保存します。許可を取り消すには、フォルダの行を消してください。",
-   "en": "# GRS Relay saves without asking in the folders on the list and in all subfolders. To take back a permission, delete the line of the folder."
+   "ja": "# GRS Relay は、下の行に書いたフォルダと、中のフォルダに、聞かずに保存します。許可を取り消すには、フォルダの行を消してください。",
+   "en": "# GRS Relay saves without asking in the folders listed below and in all subfolders. To take back a permission, delete the line of the folder."
   }
  },
  "relayNoteTexts": {
@@ -2117,7 +2117,7 @@
      {
       "type": "'openedFileUnreadable'",
       "meaning": {
-       "ja": "人が開いたファイルを読めない、または全部を読めない —— 消えた・動いた・空・書きかけ・壊れた所がある（`AM-38`）"
+       "ja": "人が開いたファイルを読めない、または全部を読めない —— 消えた・動いた・空・書きかけ・壊れた所がある（`AM-38`）。GoodRelax Scheduler Command Line Interface では、AI が命令で指定した日程のファイルを指す"
       }
      },
      {
