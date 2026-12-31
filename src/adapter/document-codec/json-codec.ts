@@ -582,7 +582,7 @@ function progressStateFaultsOf(shaped: unknown): readonly JsonFault[] {
     if (!isObject(task)) return
     const held = PROGRESS_COLUMNS.filter((key) => task[key] !== undefined).sort().join(' ')
     if (PROGRESS_STATE_ROWS.includes(held)) return
-    faults.push(jsonFault(`${TASK_ROW_PREFIX}${index}`, `holds ${held} together, which matches no row of table T-019`))
+    faults.push(jsonFault(`${TASK_ROW_PREFIX}${index}`, `holds ${held} together, which matches no progress status`))
   })
   return faults
 }

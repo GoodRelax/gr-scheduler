@@ -879,7 +879,7 @@ export function reopenIntakeOf(intake: DecodedIntake, removesMissingReferences: 
   return { ...reopenRefused('importNotApplied', `${what}; ask the person whether GRS removes the references, then call again with removesMissingReferences`), cause: 'missingReferenceChoiceNeeded' }
 }
 
-// Spec: OP-22, FR-382, MR-4
+// Spec: OP-22, FR-382, MR-4, AV-3
 // Why: no FR-382 question and no notification: the person answers broken spots on a Ctrl+R of their own (OP-22).
 /** @purity pure */
 export function refusalOfDecoding(decoded: DecodedIntake | RefusedIntake | UnreadableMspdi | BrokenIntake): ReopenRefusal | null {
@@ -890,7 +890,8 @@ export function refusalOfDecoding(decoded: DecodedIntake | RefusedIntake | Unrea
   if (!('refusal' in decoded)) return null
   if (decoded.isNotParsed === true) return reopenRefused('openedFileUnreadable', NOT_WHOLE_MESSAGE)
   const reason = REOPEN_REASON_OF_INTAKE_REFUSAL[decoded.refusal]
-  return reopenRefused(reason, `GRS did not reopen the file: the file was refused as ${reason}`)
+  const refused = reopenRefused(reason, `GRS did not reopen the file: the file was refused as ${reason}`)
+  return decoded.faults === undefined ? refused : { ...refused, readingFaults: decoded.faults }
 }
 
 // Spec: OP-23, OP-10, UN-7, UN-8, UN-16

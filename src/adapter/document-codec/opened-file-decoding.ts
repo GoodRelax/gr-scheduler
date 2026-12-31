@@ -8,7 +8,7 @@ import { scheduleViolations, withCompletedCustomColors, type ScheduleData } from
 import { withLostLeaderLinesRemoved } from '../../use-case/edit-document/edit-document'
 import type { ExchangeFormat } from './document-codec'
 import { documentFromEmbeddedHtml } from './embedded-html-codec'
-import { documentFromJson, type BrokenSpotsRepair, type JsonRefusalReason } from './json-codec'
+import { documentFromJson, type BrokenSpotsRepair, type JsonFault, type JsonRefusalReason } from './json-codec'
 import { documentFromMspdi, mspdiExclusionsOf, type MspdiExclusions, type TaskStructureFault } from './mspdi-codec'
 import type { UnusableMspdiValue } from './mspdi-xml'
 
@@ -38,6 +38,8 @@ export interface RefusedIntake {
   readonly refusal: JsonRefusalReason | typeof NOT_OPENABLE_HTML_REASON | typeof NOT_MSPDI_SCHEMA_REASON | typeof UNUSABLE_MSPDI_VALUE_REASON
   readonly unusableValue?: UnusableMspdiValue
   readonly isNotParsed?: true
+  // Why: only a GRS JSON tells the places of its faults (AV-3).
+  readonly faults?: readonly JsonFault[]
 }
 
 // Spec: FR-382, IMPS-2012
@@ -116,7 +118,7 @@ export function decodedDocument(
         : documentFromEmbeddedHtml(text, known.containerOrder, known.greatestKnownVersion)
     if (!read.ok && read.reason === 'entryCountNotOne') return { refusal: NOT_OPENABLE_HTML_REASON }
     if (read.ok) return decodedJsonIntake(read)
-    if (read.repair === undefined) return read.isNotJson === true ? { refusal: read.reason, isNotParsed: true } : { refusal: read.reason }
+    if (read.repair === undefined) return { refusal: read.reason, faults: read.faults, ...(read.isNotJson === true ? { isNotParsed: true } : {}) }
     const { reading, unknownColumns, brokenTaskUids, cutTexts, leftOutHyperlinkUrls } = read.repair
     return { repaired: decodedJsonIntake(reading), unreadColumns: unknownColumns, brokenTaskUids, cutTexts, leftOutHyperlinkUrls }
   }

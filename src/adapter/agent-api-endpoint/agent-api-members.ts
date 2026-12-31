@@ -164,6 +164,8 @@ export type ReopenApplied =
       readonly reason: ReopenRefusalReason
       readonly what: string
       readonly refusals?: readonly ReopenFault[]
+      // Why: the faults the reading found, which no import check named by a rule (AV-3).
+      readonly readingFaults?: readonly DocumentCodec.JsonFault[]
       // Spec: OP-4, IMPS-2320
       readonly cause?: 'mspdiBaselineChoiceNeeded' | 'missingReferenceChoiceNeeded'
     }
@@ -970,7 +972,7 @@ function malformedReopenWhat(expectedStamp: unknown, choices: Readonly<Record<st
 /** @purity semi-pure-mutable */
 function reopenOutcomeOf(wiring: AgentApiWiring, applied: ReopenApplied, after: AgentSnapshot): ReopenOutcome {
   if (applied.isReplaced) return { isAccepted: true, stamp: frozenCopy(stampOf(after.documentAsWritten)), openedFileName: applied.openedFileName }
-  const told = withVersionValues(agentRefusal('reopenFile', applied.reason, after, applied.what, []), [], wiring)
+  const told = withVersionValues(agentRefusal('reopenFile', applied.reason, after, applied.what, []), applied.readingFaults ?? [], wiring)
   const refusal = applied.cause === undefined ? told : { ...told, cause: applied.cause }
   const faults = applied.refusals ?? []
   return { isAccepted: false, refusal: faults.length === 0 ? refusal : { ...refusal, documentFaults: faults.map((one) => documentFaultOf(one as InvariantRefusal)) } }
