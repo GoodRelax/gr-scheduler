@@ -234,7 +234,7 @@ function chosenKindsOf(checkKinds: readonly CheckKind[] | undefined): readonly C
 }
 
 // Spec: FR-389, AV-49, IMPS-2168, IMPS-2177
-// Why: GRS opens no document with a task outside table T-019, so only GRS CLI hands in unmatchedTaskUids.
+// Why: GRS opens no document with a task outside table T-019, so only GoodRelax Scheduler Command Line Interface hands in unmatchedTaskUids.
 /** @purity pure */
 export function documentChecksOf(
   document: Document,

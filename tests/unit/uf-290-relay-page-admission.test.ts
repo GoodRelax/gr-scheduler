@@ -1,4 +1,4 @@
-// File: uf-290-relay-page-admission.test: UF-290 relay-page-admission: whether GRS Relay takes a page that connects (AG-12 (7), design-mcp-relay.md 3.2).
+// File: uf-290-relay-page-admission.test: UF-290 relay-page-admission: whether GoodRelax Scheduler Relay takes a page that connects (AG-12 (7), design-mcp-relay.md 3.2).
 
 import { describe, expect, it } from 'vitest'
 
@@ -76,14 +76,14 @@ function pageOf(page: string, minimumRelay: string, recommendedRelay = minimumRe
   return { ...PAGE, key: KEY, pageAgentApiVersion: page, minimumRelayAgentApiVersion: minimumRelay, recommendedRelayAgentApiVersion: recommendedRelay }
 }
 
-// Why: GRS Relay compares the key itself and hands in whether it matched (CR-921); a plain compare stands in here.
+// Why: GoodRelax Scheduler Relay compares the key itself and hands in whether it matched (CR-921); a plain compare stands in here.
 /** @purity pure */
 function admissionOf(presented: Parameters<typeof pageAdmissionOf>[1], versions: typeof VERSIONS): ReturnType<typeof pageAdmissionOf> {
   return pageAdmissionOf(presented !== null && presented.key === KEY, presented, versions)
 }
 
 // Spec: AG-12, AM-1, AM-2, IMPS-1012
-describe('pageAdmissionOf: GRS Relay judges both directions (AG-12 (7), CR-905)', () => {
+describe('pageAdmissionOf: GoodRelax Scheduler Relay judges both directions (AG-12 (7), CR-905)', () => {
   it('the right key with versions at every lower bound is taken with nothing recommended', () => {
     expect(admissionOf({ key: KEY, ...PAGE }, VERSIONS))
       .toEqual({ kind: 'taken', isRelayUpdateRecommended: false, isPageUpdateRecommended: false })
@@ -97,25 +97,25 @@ describe('pageAdmissionOf: GRS Relay judges both directions (AG-12 (7), CR-905)'
     expect(admissionOf(page, VERSIONS)).toEqual({ kind: 'wrongKey' })
   })
 
-  it('SCN-152: GRS Relay below the page\'s minimum -> 4000, relayAgentApiVersionTooOld', () => {
+  it('SCN-152: GoodRelax Scheduler Relay below the page\'s minimum -> 4000, relayAgentApiVersionTooOld', () => {
     expect(admissionOf(pageOf('1.3.0', '1.2.0'), relayOf('1.1.0', '1.0.0'))).toEqual(RELAY_OLDER)
   })
 
-  it('SCN-153: the page below GRS Relay\'s minimum -> 4001, pageAgentApiVersionTooOld', () => {
+  it('SCN-153: the page below GoodRelax Scheduler Relay\'s minimum -> 4001, pageAgentApiVersionTooOld', () => {
     expect(admissionOf(pageOf('1.1.0', '1.0.0'), relayOf('1.3.0', '1.2.0'))).toEqual(PAGE_OLDER)
   })
 
-  it('SCN-154: GRS Relay below the page\'s recommended version only -> taken, isRelayUpdateRecommended', () => {
+  it('SCN-154: GoodRelax Scheduler Relay below the page\'s recommended version only -> taken, isRelayUpdateRecommended', () => {
     expect(admissionOf(pageOf('1.3.0', '1.0.0', '1.3.0'), relayOf('1.2.0', '1.0.0')))
       .toEqual({ kind: 'taken', isRelayUpdateRecommended: true, isPageUpdateRecommended: false })
   })
 
-  it('SCN-156: the page below GRS Relay\'s recommended version only -> taken, isPageUpdateRecommended', () => {
+  it('SCN-156: the page below GoodRelax Scheduler Relay\'s recommended version only -> taken, isPageUpdateRecommended', () => {
     expect(admissionOf(pageOf('1.2.0', '1.0.0'), relayOf('1.3.0', '1.0.0', '1.3.0')))
       .toEqual({ kind: 'taken', isRelayUpdateRecommended: false, isPageUpdateRecommended: true })
   })
 
-  it('SCN-157: both below the other\'s minimum -> 4000: the page GRS Relay serves connects once GRS Relay is newer', () => {
+  it('SCN-157: both below the other\'s minimum -> 4000: the page GoodRelax Scheduler Relay serves connects once GoodRelax Scheduler Relay is newer', () => {
     expect(admissionOf(pageOf('1.1.0', '1.3.0'), relayOf('1.2.0', '1.2.0'))).toEqual(RELAY_OLDER)
   })
 
@@ -136,7 +136,7 @@ describe('pageAdmissionOf: GRS Relay judges both directions (AG-12 (7), CR-905)'
     expect(admissionOf(pageOf('1.9.0', '1.0.0'), relayOf('1.10.0', '1.10.0'))).toEqual(PAGE_OLDER)
   })
 
-  it('a newer page and a newer GRS Relay than the other\'s bounds are taken (no longer an equality, CR-905)', () => {
+  it('a newer page and a newer GoodRelax Scheduler Relay than the other\'s bounds are taken (no longer an equality, CR-905)', () => {
     expect(admissionOf(pageOf('1.1.0', '1.0.0'), relayOf('1.0.0', '1.0.0')))
       .toEqual({ kind: 'taken', isRelayUpdateRecommended: false, isPageUpdateRecommended: false })
   })

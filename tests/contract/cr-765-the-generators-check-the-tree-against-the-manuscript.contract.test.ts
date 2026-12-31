@@ -17,7 +17,7 @@ const MANUSCRIPT = 'docs/spec/_source/agent-api-members.json'
 const MEMBERS_UNIT = 'src/adapter/agent-api-endpoint/agent-api-members.ts'
 const RELAYED_UNIT = 'src/adapter/agent-api-endpoint/relayed-call.ts'
 const RELAY_UNIT = 'src/framework/mcp-relay-server/mcp-relay-server.ts'
-// Why: CR-905 wave 3 prints the page's two lower bounds of GRS Relay into the relay link.
+// Why: CR-905 wave 3 prints the page's two lower bounds of GoodRelax Scheduler Relay into the relay link.
 const RELAY_LINK_UNIT = 'src/framework/single-html-shell/agent-api-relay-link.ts'
 const DESCRIPTIONS = 'src/adapter/mcp-tool-translator/mcp-tool-descriptions.json'
 const GENERATOR = 'tools/generate_agent_api.py'

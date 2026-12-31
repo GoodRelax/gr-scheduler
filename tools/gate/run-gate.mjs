@@ -459,7 +459,7 @@ function main(gate, argv = []) {
 
     mustPass('vite build', 'npm run build', env)
     mustPass('relay build', 'npm run build:relay', env)
-    // CR-820: the same commit packs the same grs-relay.mcpb and demo zip, built twice.
+    // CR-820: the same commit packs the same gr-scheduler-relay.mcpb and demo zip, built twice.
     mustPass('reproducible artifacts', 'node tools/check_reproducible_artifacts.mjs', env)
     const playwrightStatus = run('use-case tests (file://) and e2e', process.execPath, [
       findInNodeModules(join('@playwright', 'test', 'cli.js')), 'test', '--reporter=list,json',

@@ -48,7 +48,7 @@ const CHANGE_NOTICED = 'changeNoticed'
 const PAGE_ADMITTED = 'relayPageAdmitted'
 const INTERNAL_ERROR = -32603
 const CLOSE_REFUSED_BY_RELAY = 1008
-// Why: GRS Relay closes with 4000 when GRS Relay is older and with 4001 when the page is older (design-mcp-relay.md 5).
+// Why: GoodRelax Scheduler Relay closes with 4000 when GoodRelax Scheduler Relay is older and with 4001 when the page is older (design-mcp-relay.md 5).
 const CLOSE_REFUSED_FOR_RELAY_VERSION = 4000
 const CLOSE_REFUSED_FOR_PAGE_VERSION = 4001
 
@@ -80,8 +80,8 @@ function relayKeyOf(hash: string): string | null {
 }
 
 // Spec: AG-14, QN-19, RS-103
-// Why: the page GRS Relay serves is the address the person pasted, with the slash before # that AG-14 (3) lets
-// the person leave out; a page that GRS Relay served itself is never older than GRS Relay, so it holds none.
+// Why: the page GoodRelax Scheduler Relay serves is the address the person pasted, with the slash before # that AG-14 (3) lets
+// the person leave out; a page that GoodRelax Scheduler Relay served itself is never older than GoodRelax Scheduler Relay, so it holds none.
 /** @purity pure */
 export function relayPageAddressOf(heldAddress: string): string | null {
   const pasted = pastedRelayAddressOf(heldAddress)
@@ -116,7 +116,7 @@ export interface RelayAdmission extends RelayUpdateRecommendation {
 }
 
 // Spec: AG-12
-// Why: null when the text is not relayPageAdmitted; a recommendation or a caller name GRS Relay did not send reads as none.
+// Why: null when the text is not relayPageAdmitted; a recommendation or a caller name GoodRelax Scheduler Relay did not send reads as none.
 /** @purity pure */
 export function relayPageAdmittedOf(text: unknown): RelayAdmission | null {
   if (typeof text !== 'string') return null
@@ -332,18 +332,18 @@ export function agentApiRelayLinkOf(
   }
 }
 
-const RELAY_CONNECTION_ROW = 'U-69'
+const RELAY_DIALOG_ROW = 'U-69'
 const RELAY_UPDATE_RECOMMENDED = 'RS-102'
 const PAGE_UPDATE_RECOMMENDED = 'RS-103'
 const STARTUP_LINK_ADMITTED = 'RS-107'
 
-export type RelayConnectionHands = Pick<FrameLoopHands, 'readSession' | 'readValues' | 'sendToSession' | 'ask'>
+export type RelayDialogHands = Pick<FrameLoopHands, 'readSession' | 'readValues' | 'sendToSession' | 'ask'>
 
 // Spec: AG-14, U-69
 /** @purity non-pure */
-export function answerRelayConnection(hands: RelayConnectionHands, isProceeding: boolean): boolean {
-  if (openSurfaceNameIn(hands.readSession()) !== RELAY_CONNECTION_ROW) return false
-  hands.sendToSession({ type: 'relayConnectionAnswered', isProceeding }, hands.readValues())
+export function answerRelayDialog(hands: RelayDialogHands, isProceeding: boolean): boolean {
+  if (openSurfaceNameIn(hands.readSession()) !== RELAY_DIALOG_ROW) return false
+  hands.sendToSession({ type: 'relayDialogAnswered', isProceeding }, hands.readValues())
   if (!isProceeding) hands.ask()
   return true
 }
@@ -366,14 +366,14 @@ export function relayLinkSlotOf(): { readonly hands: RelayLinkHands; hold(hands:
 }
 
 type RelayLoopMembers = Pick<
-  FrameLoop, 'holdRelayLink' | 'sendRelayLinkEvent' | 'watchPastedRelayAddress' | 'raiseRelayConnectionDialog' | 'withdrawRelayConnection'
+  FrameLoop, 'holdRelayLink' | 'sendRelayLinkEvent' | 'watchPastedRelayAddress' | 'raiseRelayDialog' | 'withdrawRelayDialog'
     | 'recommendRelayUpdates' | 'holdRelayCallerName' | 'expectStartupRelayAdmission'
 >
 
 // Spec: AG-14, RS-99, RS-100
 // Why: the address lives in the relay link and here alone; neither the browser nor the document keeps it (AG-14 (3)).
 /** @purity non-pure */
-export function relayConnectionOf(
+export function relayDialogOf(
   parts: Pick<FrameLoopParts, 'screen' | 'sendToSession' | 'ask' | 'readSession' | 'raiseNotification'>,
   slot: ReturnType<typeof relayLinkSlotOf>,
 ): {
@@ -386,7 +386,7 @@ export function relayConnectionOf(
   const admission = relayAdmissionTellerOf(parts)
   /** @purity non-pure */
   const raise = (): void => {
-    parts.sendToSession({ type: 'relayConnectionAsked' }, null)
+    parts.sendToSession({ type: 'relayDialogAsked' }, null)
     parts.ask()
   }
   /** @purity non-pure */
@@ -413,14 +413,14 @@ export function relayConnectionOf(
     recommendRelayUpdates: relayUpdateTellerOf(parts, () => void (relayPageAddressTold = relayPageAddressOf(held))),
     holdRelayCallerName: admission.holdCallerName, expectStartupRelayAdmission: admission.expectStartup,
     /** @purity non-pure */
-    raiseRelayConnectionDialog: () => {
+    raiseRelayDialog: () => {
       held = ''
       raise()
     },
     /** @purity non-pure */
-    withdrawRelayConnection: () => {
+    withdrawRelayDialog: () => {
       held = ''
-      parts.sendToSession({ type: 'relayConnectionWithdrawn' }, null)
+      parts.sendToSession({ type: 'relayDialogWithdrawn' }, null)
       parts.ask()
     },
   }
@@ -485,7 +485,7 @@ function isDialogTryFailingOn(session: ReturnType<FrameLoopParts['readSession']>
 }
 
 type RelayWiringLoop = Pick<
-  FrameLoop, 'sendRelayLinkEvent' | 'watchAgentApiEnabling' | 'watchPastedRelayAddress' | 'raiseRelayConnectionDialog' | 'withdrawRelayConnection'
+  FrameLoop, 'sendRelayLinkEvent' | 'watchAgentApiEnabling' | 'watchPastedRelayAddress' | 'raiseRelayDialog' | 'withdrawRelayDialog'
     | 'expectStartupRelayAdmission'
 >
 
@@ -508,7 +508,7 @@ export function wireAgentApiRelayLink(
     if (!isEnabled) {
       publication.publish(null)
       relayLink.aimAt(null)
-      running.withdrawRelayConnection()
+      running.withdrawRelayDialog()
       return
     }
     const apiOf = publication.apiOfNow()
@@ -516,7 +516,7 @@ export function wireAgentApiRelayLink(
     if (relayLink.aimAt(apiOf)) {
       if (!isPressed) running.expectStartupRelayAdmission()
       running.sendRelayLinkEvent(RELAY_LINK_OPEN_ASKED)
-    } else if (isPressed) running.raiseRelayConnectionDialog()
+    } else if (isPressed) running.raiseRelayDialog()
   })
   running.watchPastedRelayAddress(/** @purity non-pure */ (text) => {
     if (!relayLink.aimAtPasted(text)) return false

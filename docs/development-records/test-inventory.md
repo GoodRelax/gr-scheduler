@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 672 | 8634 | 9 | 0 | 12 | 6 |
+| `contract` | TS-5 | VT-2 | 675 | 8661 | 9 | 0 | 12 | 6 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 225 | 1491 | 2 | 0 | 0 | 0 |
-| `unit` | TS-6 | - | 342 | 5622 | 0 | 1 | 2 | 4 |
+| `unit` | TS-6 | - | 342 | 5623 | 0 | 1 | 2 | 4 |
 | `use-case` | TS-1 | VT-1 | 23 | 41 | 0 | 0 | 0 | 0 |
-| **all** | | | 1268 | 15881 | 11 | 1 | 14 | 10 |
+| **all** | | | 1271 | 15909 | 11 | 1 | 14 | 10 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -47,14 +47,14 @@ Nodes with the prefixes `FR`, `NFR`, `UC`, `SWS`. A node named only in a test of
 | file | ledger rows it names instead |
 | --- | --- |
 | `tests/contract/bgqa87-the-glossary-rename-tool-holds-a-two-way-name-and-turns-red-on-a-name-left.contract.test.ts` | - |
-| `tests/contract/cr-954-grs-cli-survives-stops-and-other-writers.contract.test.ts` | - |
+| `tests/contract/cr-954-gr-scheduler-cli-survives-stops-and-other-writers.contract.test.ts` | - |
 | `tests/contract/jdg-4817-the-rename-tool-reuses-a-former-name-only-once-no-risk-remains.contract.test.ts` | - |
 | `tests/contract/privacy-count.contract.test.ts` | - |
 | `tests/contract/user-wording-screen-words.contract.test.ts` | - |
 | `tests/contract/w3-t5-the-grs-json-schema-is-generated-from-the-manuscripts.contract.test.ts` | - |
 | `tests/unit/cr-951-character-count-text.test.ts` | - |
-| `tests/unit/grs-cli/cli-review.test.ts` | - |
-| `tests/unit/grs-cli/file-publication.test.ts` | - |
+| `tests/unit/gr-scheduler-cli/cli-review.test.ts` | - |
+| `tests/unit/gr-scheduler-cli/file-publication.test.ts` | - |
 | `tests/unit/grs-json-converter/semver-1-to-2.test.ts` | - |
 
 ## 5. Expected-to-fail cases (11)
@@ -284,10 +284,10 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/fr-100-op-13-the-unsaved-edit-gate.test.ts` | frameLoop (non-pure) | - | FR-060, FR-100, T-024a, T-036, T-103, T-234 |
 | `tests/unit/fr-103-t-245-what-a-released-end-puts.test.ts` | blankTaskStyle (pure), dateAtX (pure), dayOf (pure), frameLoop (non-pure), isWorkingDay (pure), textOfDay (pure), workingCalendarOf (pure) | - | FR-011, FR-012, FR-054, FR-103, FR-104, T-023d, T-214, T-220, T-245, T-266 |
 | `tests/unit/go-3-the-released-day-is-the-actual-finish-date.test.ts` | blankTaskStyle (pure), dateAtX (pure), dayOf (pure), frameLoop (non-pure), isWorkingDay (pure), textOfDay (pure), workingCalendarOf (pure) | - | FR-011, FR-054, FR-103, T-019, T-245 |
-| `tests/unit/grs-cli/cli-review.test.ts` | - | - | - |
-| `tests/unit/grs-cli/file-publication.test.ts` | - | - | - |
-| `tests/unit/grs-cli/grs-cli-core.test.ts` | documentFromJson (pure), jsonFromDocument (pure), schemaNotes (pure), searchPageOf (pure), stampOf (pure) | yes | FR-012, FR-101 |
-| `tests/unit/grs-cli/grs-cli-rows-checks-and-differences.test.ts` | stampOf (pure) | yes | FR-388, FR-389, FR-390, T-019 |
+| `tests/unit/gr-scheduler-cli/cli-review.test.ts` | - | - | - |
+| `tests/unit/gr-scheduler-cli/file-publication.test.ts` | - | - | - |
+| `tests/unit/gr-scheduler-cli/gr-scheduler-cli-core.test.ts` | documentFromJson (pure), jsonFromDocument (pure), saveNameProblemOf (pure), schemaNotes (pure), searchPageOf (pure), stampOf (pure) | yes | FR-012, FR-101 |
+| `tests/unit/gr-scheduler-cli/gr-scheduler-cli-rows-checks-and-differences.test.ts` | stampOf (pure) | yes | FR-388, FR-389, FR-390, T-019 |
 | `tests/unit/grs-json-converter/alpha-to-beta.test.ts` | dateTextOf (pure), documentFromJson (pure), finishSideDayOf (pure) | yes | T-220 |
 | `tests/unit/grs-json-converter/grs-json-convert.test.ts` | - | - | T-220 |
 | `tests/unit/grs-json-converter/semver-1-to-2-progress.test.ts` | NoWorkingDayReached (class), actualMinutesOf (pure), actualToPlannedDurationPercent (pure), documentFromJson (pure), instantAfterWorkingMinutes (pure), instantOnSide (pure), progressStatus (pure), textOfInstant (pure), workingCalendarOf (pure) | - | T-019 |
@@ -369,7 +369,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/uf-165-tell-unlisted.test.ts` | tellUnlisted (non-pure) | - | 2 rows |
 | `tests/unit/uf-185-uf-188-relay-page-side.test.ts` | answerRelayedCall (non-pure) | - | T-107 |
 | `tests/unit/uf-188-agent-api-relay-wiring.test.ts` | agentApiRelayLinkOf (non-pure), wireAgentApiRelayLink (non-pure) | - | T-077 |
-| `tests/unit/uf-188-relay-connection-dialog-hands.test.ts` | advanceScreenSession (pure), answerRelayConnection (non-pure), openSurfaceNameIn (pure), relayConnectionOf (non-pure), relayLinkSlotOf (non-pure) | - | 5 rows |
+| `tests/unit/uf-188-relay-dialog-hands.test.ts` | advanceScreenSession (pure), answerRelayDialog (non-pure), openSurfaceNameIn (pure), relayDialogOf (non-pure), relayLinkSlotOf (non-pure) | - | 5 rows |
 | `tests/unit/uf-204-holiday-settings-date-fields.test.ts` | calendarDraftOf (pure), holidaySettingsOf (pure), withExceptionAdded (untagged) | - | 5 rows |
 | `tests/unit/uf-222-consult-ai-on-schedule.test.ts` | agentChangeUnderReviewOf (pure) | yes | FR-031, UC-013 |
 | `tests/unit/uf-223-page-log.test.ts` | logAgentChangeTakenBack (non-pure), writePageLog (non-pure) | - | FR-031, UC-013 |
@@ -831,17 +831,18 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-951-over-long-file-opens-after-a-question.contract.test.ts` | 9 | - | - | - | U-61 | - | - | - | - |
 | `tests/contract/cr-951-screen-field-limit.contract.test.ts` | 21 | - | - | - | RS-130, RS-131, RS-132 | - | - | - | - |
 | `tests/contract/cr-951-text-length-limit.contract.test.ts` | 40 | FR-021, FR-111, FR-396 | - | T-108 | AG-3, AG-9a, CM-105, ED-2 | - | - | - | - |
+| `tests/contract/cr-952-the-download-page-leads-on-from-the-former-extension.contract.test.ts` | 3 | FR-400 | - | - | - | - | - | - | - |
 | `tests/contract/cr-953-the-remaining-time-of-a-started-task.contract.test.ts` | 9 | - | - | T-313 | BD-1, DQ-1, DQ-3, S-397 | - | - | - | - |
 | `tests/contract/cr-954-a-newer-version-is-told-before-a-progress-state.contract.test.ts` | 8 | FR-073 | - | - | AV-4, RS-64, RS-120 | - | - | - | - |
 | `tests/contract/cr-954-a-refusal-names-no-specification-row.contract.test.ts` | 7 | FR-023 | - | T-376 | AV-3, AV-22 | - | - | - | - |
 | `tests/contract/cr-954-a-refused-document-lists-its-faults.contract.test.ts` | 6 | FR-073, FR-360 | - | - | AV-3, IV-3, OP-22 | - | - | - | - |
 | `tests/contract/cr-954-an-opened-mspdi-file-takes-a-new-time.contract.test.ts` | 5 | - | - | T-036 | AG-2, AT-172, SK-6, SK-20 | - | - | - | - |
-| `tests/contract/cr-954-grs-cli-exports-and-runs.contract.test.ts` | 36 | FR-388, FR-398, FR-399 | - | T-107 | AG-12 | - | - | - | - |
-| `tests/contract/cr-954-grs-cli-keeps-and-deletes-dated-backups.contract.test.ts` | 26 | FR-397 | - | - | - | - | - | - | - |
-| `tests/contract/cr-954-grs-cli-refuses-in-the-relay-shape.contract.test.ts` | 17 | FR-399 | - | - | AG-2, AV-3 | - | - | - | - |
-| `tests/contract/cr-954-grs-cli-ships-with-grs-relay.contract.test.ts` | 24 | FR-400 | - | - | - | - | - | - | - |
-| `tests/contract/cr-954-grs-cli-survives-stops-and-other-writers.contract.test.ts` | 37 | - | - | - | - | - | - | - | - |
-| `tests/contract/cr-954-grs-cli-writes-a-schedule.contract.test.ts` | 31 | FR-063, FR-064, FR-397, FR-398 | - | - | - | - | - | - | - |
+| `tests/contract/cr-954-gr-scheduler-cli-exports-and-runs.contract.test.ts` | 36 | FR-388, FR-398, FR-399 | - | T-107 | AG-12 | - | - | - | - |
+| `tests/contract/cr-954-gr-scheduler-cli-keeps-and-deletes-dated-backups.contract.test.ts` | 26 | FR-397 | - | - | - | - | - | - | - |
+| `tests/contract/cr-954-gr-scheduler-cli-refuses-in-the-relay-shape.contract.test.ts` | 17 | FR-399 | - | - | AG-2, AV-3 | - | - | - | - |
+| `tests/contract/cr-954-gr-scheduler-cli-ships-with-gr-scheduler-relay.contract.test.ts` | 26 | FR-400 | - | - | - | - | - | - | - |
+| `tests/contract/cr-954-gr-scheduler-cli-survives-stops-and-other-writers.contract.test.ts` | 37 | - | - | - | - | - | - | - | - |
+| `tests/contract/cr-954-gr-scheduler-cli-writes-a-schedule.contract.test.ts` | 31 | FR-063, FR-064, FR-397, FR-398 | - | - | - | - | - | - | - |
 | `tests/contract/cr-954-the-page-writes-no-update-time-twice.contract.test.ts` | 2 | FR-063, FR-064 | - | - | AG-2 | - | - | - | - |
 | `tests/contract/cr-954-the-relay-names-the-tool-in-its-refusals.contract.test.ts` | 10 | - | - | - | AV-3 | - | - | - | - |
 | `tests/contract/cr-956-a-run-of-presses-on-the-progress-marker.contract.test.ts` | 8 | - | - | T-270 | MK-13, PE-1, PE-8, PE-10 | - | - | - | - |
@@ -940,6 +941,8 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/dfc-405-gr-21-the-grip-is-a-fraction-of-its-lane.test.ts` | 6 | - | - | T-206 | GR-21, S-205 | - | - | - | - |
 | `tests/contract/dfc-406-d-411-the-reason-a-refused-write-carries.test.ts` | 8 | FR-009 | - | T-016, T-037, T-233 | AG-9a, IV-2, NT-1, NT-3a, NT-8, RS-10, RS-55, RS-56, RS-58, RS-82, SK-19, UF-48 | - | - | - | - |
 | `tests/contract/dfc-407-417-418-the-three-fixes-of-2026-09-09.test.ts` | 5 | FR-013, FR-039, FR-043, FR-078, FR-094 | - | T-012, T-108, T-201, T-231, T-252 | AG-5, NS-3, S-24, S-63, S-64, S-328, SH-5 | - | - | - | - |
+| `tests/contract/dfc-4164-a-release-answers-only-what-it-pressed.contract.test.ts` | 20 | FR-087 | - | T-024a, T-028, T-037 | GR-24, IN-1, IN-4, NT-7, OP-3, OP-4, OP-13, OP-24, QN-1, QN-5, SK-25, WB-10 | - | - | - | - |
+| `tests/contract/dfc-4173-a-notification-box-wraps-an-address-to-fit-the-screen.contract.test.ts` | 2 | - | - | - | NT-9, RS-103 | - | - | - | - |
 | `tests/contract/dfc-459-1701-hs-12-the-ai-reads-the-save-time-the-header-shows.test.ts` | 9 | FR-101 | - | T-341 | AG-2, AG-9a, AM-3, AM-4, AM-11, AT-140, AV-3, HS-5, HS-6, HS-11, HS-12 | - | - | - | - |
 | `tests/contract/dfc-49-one-indent-for-the-screen-and-the-picture.test.ts` | 4 | FR-029, FR-039, FR-085, FR-093 | - | T-202, T-252 | S-30, S-36, S-37, S-38, S-73, S-79, S-125, S-126, S-138, S-140, S-218, S-652 | - | - | - | - |
 | `tests/contract/dfc-507-go-3-go-4-a-finished-actual-finish-follows-the-grab.test.ts` | 14 | FR-006, FR-011, FR-054, FR-103 | - | T-016, T-019, T-021a, T-245 | GA-3, GA-4, GA-16, GO-3, GO-4, PR-6, PV-2, RV-1, RV-6, WT-2, WT-4, WT-5 | - | - | - | - |
@@ -1034,7 +1037,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/t-032-import-sequence-and-one-by-one.test.ts` | 3 | FR-022, FR-056 | - | T-032, T-032a | MG-13, MM-3 | - | - | - | - |
 | `tests/contract/t-056-color-entities-and-t-062-edit-document.contract.test.ts` | 6 | - | - | T-056, T-062 | CP-9, ET-34, ET-35 | - | - | - | - |
 | `tests/contract/t-233-an-empty-next-step-adds-no-words.contract.test.ts` | 3 | - | - | T-233 | RS-15, RS-68 | - | - | - | - |
-| `tests/contract/t-233-reason-words-tell-the-row.contract.test.ts` | 7 | FR-038 | - | T-037, T-233 | EX-60, FX-1, MG-4, NT-1, NT-3a, PF-7, PF-9, RS-21, RS-25, RS-52, RS-58, RS-63, RS-64, RS-68, RS-85, RS-86, RS-89, RS-91, RS-92, RS-99, RS-100, RS-102, RS-103, RS-104, RS-109, RS-110, RS-112, RS-113, RS-115, RS-130, RS-131, RS-143, RS-144, RS-145 | - | - | - | - |
+| `tests/contract/t-233-reason-words-tell-the-row.contract.test.ts` | 7 | FR-038 | - | T-037, T-233 | EX-60, FX-1, MG-4, NT-1, NT-3a, PF-7, PF-9, RS-21, RS-25, RS-52, RS-58, RS-63, RS-64, RS-68, RS-85, RS-86, RS-89, RS-90, RS-91, RS-92, RS-99, RS-100, RS-102, RS-103, RS-104, RS-109, RS-110, RS-112, RS-113, RS-115, RS-130, RS-131, RS-143, RS-144, RS-145 | - | - | - | - |
 | `tests/contract/t-239-shapes-and-name-label-rows.test.ts` | 9 | FR-001, FR-078 | - | T-012, T-058, T-239, T-273, T-454 | AT-101, BL-2, DS-3, LP-5, RS-144, S-32, S-196, SH-1, SH-2, SH-3, SH-4, SH-5, TC-4, TC-11, TC-12 | - | - | - | - |
 | `tests/contract/t-243-t-038-hidden-and-resume-occupancy.test.ts` | 13 | FR-003, FR-049, FR-383 | - | T-038, T-243, T-266, T-632 | GA-3, GA-4, LP-7, OC-1, OC-2, OC-4, OC-5, S-32, S-63, S-227, S-228, S-651, ST-9 | - | - | - | - |
 | `tests/contract/t-271-the-mid-line-and-the-line-resume-icon.test.ts` | 2 | FR-109 | - | T-271 | XS-6, XS-7, XS-12 | - | - | - | - |
@@ -1534,10 +1537,10 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/fr-100-op-13-the-unsaved-edit-gate.test.ts` | 10 | FR-060, FR-100 | - | T-024a, T-036, T-103, T-234 | IF-3, LM-11, NT-7, OP-3, OP-4, OP-13, QN-5, SK-21, U-55, U-56 | - | - | - | - |
 | `tests/unit/fr-103-t-245-what-a-released-end-puts.test.ts` | 21 | FR-011, FR-012, FR-054, FR-103, FR-104 | - | T-023d, T-214, T-220, T-245, T-266 | GA-1, GA-2, GA-4, GO-1, GO-2, GO-3, GO-4, IN-1, IV-10, IV-12, IV-14, IV-21, PA-5, RV-1, RV-6, S-120, WT-2, WT-4, WT-5 | - | - | - | - |
 | `tests/unit/go-3-the-released-day-is-the-actual-finish-date.test.ts` | 8 | FR-011, FR-054, FR-103 | - | T-019, T-245 | GA-4, GO-2, GO-3, RV-1, RV-6, WT-2, WT-4 | - | - | - | - |
-| `tests/unit/grs-cli/cli-review.test.ts` | 5 | - | - | - | - | - | - | - | - |
-| `tests/unit/grs-cli/file-publication.test.ts` | 1 | - | - | - | - | - | - | - | - |
-| `tests/unit/grs-cli/grs-cli-core.test.ts` | 95 | FR-012, FR-101 | - | - | AM-3, AM-19, AM-28, AM-32, RS-52 | - | - | - | - |
-| `tests/unit/grs-cli/grs-cli-rows-checks-and-differences.test.ts` | 25 | FR-388, FR-389, FR-390 | - | T-019 | AT-244, CM-105, PA-2 | - | - | - | - |
+| `tests/unit/gr-scheduler-cli/cli-review.test.ts` | 5 | - | - | - | - | - | - | - | - |
+| `tests/unit/gr-scheduler-cli/file-publication.test.ts` | 1 | - | - | - | - | - | - | - | - |
+| `tests/unit/gr-scheduler-cli/gr-scheduler-cli-core.test.ts` | 96 | FR-012, FR-101 | - | - | AM-3, AM-19, AM-28, AM-32, RS-52 | - | - | - | - |
+| `tests/unit/gr-scheduler-cli/gr-scheduler-cli-rows-checks-and-differences.test.ts` | 25 | FR-388, FR-389, FR-390 | - | T-019 | AT-244, CM-105, PA-2 | - | - | - | - |
 | `tests/unit/grs-json-converter/alpha-to-beta.test.ts` | 75 | - | - | T-220 | IV-1, IV-2, IV-4, IV-5, IV-6, IV-7, IV-9, IV-10, IV-12, IV-14, IV-15, IV-18, IV-19, IV-20, IV-21, IV-25, RS-91, S-483, WT-2, WT-4, WT-5 | - | - | - | - |
 | `tests/unit/grs-json-converter/grs-json-convert.test.ts` | 41 | - | - | T-220 | IV-4, IV-17 | - | - | - | - |
 | `tests/unit/grs-json-converter/semver-1-to-2-progress.test.ts` | 19 | - | - | T-019 | IV-21, MR-14 | - | - | - | - |
@@ -1619,7 +1622,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/uf-165-tell-unlisted.test.ts` | 4 | - | - | - | RS-15, UF-165 | - | - | - | - |
 | `tests/unit/uf-185-uf-188-relay-page-side.test.ts` | 15 | - | - | T-107 | AG-9a, AG-12, AM-25, ED-2, UF-185, UF-188 | - | - | - | - |
 | `tests/unit/uf-188-agent-api-relay-wiring.test.ts` | 7 | - | - | T-077 | AG-12, AG-14, RS-107, UF-188 | - | - | - | - |
-| `tests/unit/uf-188-relay-connection-dialog-hands.test.ts` | 11 | - | - | - | AG-14, RS-99, RS-100, U-69, UF-188 | - | - | - | - |
+| `tests/unit/uf-188-relay-dialog-hands.test.ts` | 11 | - | - | - | AG-14, RS-99, RS-100, U-69, UF-188 | - | - | - | - |
 | `tests/unit/uf-204-holiday-settings-date-fields.test.ts` | 3 | - | - | - | TX-3, UF-204, WC-4, WC-6, WC-10 | - | - | - | - |
 | `tests/unit/uf-222-consult-ai-on-schedule.test.ts` | 3 | FR-031, UC-013 | - | - | AM-9, CP-56, PI-56, UF-222 | - | - | - | - |
 | `tests/unit/uf-223-page-log.test.ts` | 4 | FR-031, UC-013 | - | - | UF-223 | - | - | - | - |

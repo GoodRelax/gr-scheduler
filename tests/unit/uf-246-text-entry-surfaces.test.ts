@@ -31,26 +31,26 @@ const ev = (event: Record<string, unknown>): SessionEvent => event as unknown as
 // Spec: AG-14, RS-99
 describe('U-69 through the screen table', () => {
   it('asked opens U-69; Connect asks checkRelayAddress; a mismatch tells RS-99; a match closes', () => {
-    const asked = stepped(emptyScreenSession, ev({ type: 'relayConnectionAsked' }))
+    const asked = stepped(emptyScreenSession, ev({ type: 'relayDialogAsked' }))
     expect(surfaceOf(asked.session)).toBe('U-69')
-    const connect = stepped(asked.session, ev({ type: 'relayConnectionAnswered', isProceeding: true }))
+    const connect = stepped(asked.session, ev({ type: 'relayDialogAnswered', isProceeding: true }))
     expect(connect.effects).toEqual([{ type: 'checkRelayAddress' }])
     const mismatch = stepped(asked.session, ev({ type: 'relayAddressMismatched' }))
     expect(mismatch.effects).toEqual([{ type: 'raiseNotification', reason: 'RS-99' }])
     expect(surfaceOf(stepped(asked.session, ev({ type: 'relayAddressMatched' })).session)).toBeNull()
-    expect(surfaceOf(stepped(asked.session, ev({ type: 'relayConnectionAnswered', isProceeding: false })).session)).toBeNull()
+    expect(surfaceOf(stepped(asked.session, ev({ type: 'relayDialogAnswered', isProceeding: false })).session)).toBeNull()
   })
 
   it('withdrawn (the Agent API turned disabled) closes U-69 and leaves another open surface open', () => {
-    const asked = stepped(emptyScreenSession, ev({ type: 'relayConnectionAsked' }))
-    expect(surfaceOf(stepped(asked.session, ev({ type: 'relayConnectionWithdrawn' })).session)).toBeNull()
+    const asked = stepped(emptyScreenSession, ev({ type: 'relayDialogAsked' }))
+    expect(surfaceOf(stepped(asked.session, ev({ type: 'relayDialogWithdrawn' })).session)).toBeNull()
     const watermarkUnlock = stepped(emptyScreenSession, ev({ type: 'watermarkEntryPressed' })).session
     expect(surfaceOf(watermarkUnlock)).not.toBeNull()
-    expect(advanceScreenSession(watermarkUnlock, ev({ type: 'relayConnectionWithdrawn' })).state).toBe(watermarkUnlock)
+    expect(advanceScreenSession(watermarkUnlock, ev({ type: 'relayDialogWithdrawn' })).state).toBe(watermarkUnlock)
   })
 
   it('the answers and the check results leave a closed surface as it is', () => {
-    for (const type of ['relayAddressMatched', 'relayAddressMismatched', 'relayConnectionWithdrawn']) {
+    for (const type of ['relayAddressMatched', 'relayAddressMismatched', 'relayDialogWithdrawn']) {
       expect(advanceScreenSession(emptyScreenSession, ev({ type })).state).toBe(emptyScreenSession)
     }
   })
@@ -73,10 +73,10 @@ describe('U-60 through the screen table', () => {
 describe('the text-entry events on the screen table', () => {
   it('names the nine text-entry events, steps each through the table, and fixes the surface of the two entrances', () => {
     expect([...TEXT_ENTRY_EVENT_TYPES].sort()).toEqual([
-      'relayAddressMatched', 'relayAddressMismatched', 'relayConnectionAnswered', 'relayConnectionAsked', 'relayConnectionWithdrawn',
+      'relayAddressMatched', 'relayAddressMismatched', 'relayDialogAnswered', 'relayDialogAsked', 'relayDialogWithdrawn',
       'watermarkEntryPressed', 'watermarkUnlockAnswered', 'watermarkUnlockMatched', 'watermarkUnlockMismatched',
     ])
     for (const type of TEXT_ENTRY_EVENT_TYPES) expect(SCREEN_SURFACES_TABLE_EVENTS).toContain(type)
-    expect(SURFACE_OPENED_BY).toEqual({ watermarkEntryPressed: 'U-60', relayConnectionAsked: 'U-69' })
+    expect(SURFACE_OPENED_BY).toEqual({ watermarkEntryPressed: 'U-60', relayDialogAsked: 'U-69' })
   })
 })

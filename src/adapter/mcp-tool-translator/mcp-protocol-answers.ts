@@ -37,14 +37,14 @@ export interface SchemaResource {
 }
 export const SCHEMA_RESOURCES: readonly SchemaResource[] = [
   {
-    uri: 'grs-relay://grs-document.schema.json',
+    uri: 'gr-scheduler-relay://grs-document.schema.json',
     name: 'grs-document.schema.json',
     title: 'GRS JSON document schema',
     description: 'The JSON Schema of the GRS JSON document, the same version as the page the relay serves.',
     text: 'documentSchema',
   },
   {
-    uri: 'grs-relay://grs-commands.schema.json',
+    uri: 'gr-scheduler-relay://grs-commands.schema.json',
     name: 'grs-commands.schema.json',
     title: 'GRS document commands schema',
     description: 'The JSON Schema of the commands applyCommands takes: every command kind with the fields of each command kind.',
@@ -69,13 +69,14 @@ export function schemaResourceOf(resource: SchemaResource, options: SchemaTexts)
   }
 }
 
-// Why: the version is grsRelay's in tools/artifact-versions.json, defined by the relay build (vite.relay.config.ts);
+// Why: the version is grSchedulerRelay's in tools/artifact-versions.json, defined by the relay build (vite.relay.config.ts);
 // a run from source (a test) has no build, so it says so instead.
-declare const __GRS_RELAY_VERSION__: string
+declare const __GR_SCHEDULER_RELAY_VERSION__: string
 const RELAY_VERSION =
-  typeof __GRS_RELAY_VERSION__ === 'string' ? __GRS_RELAY_VERSION__ : 'unbuilt'
+  typeof __GR_SCHEDULER_RELAY_VERSION__ === 'string' ? __GR_SCHEDULER_RELAY_VERSION__ : 'unbuilt'
 
-const RELAY_NAME = 'grs-relay'
+// Spec: IMPS-2350
+const RELAY_NAME = 'gr-scheduler-relay'
 const DEFAULT_PROTOCOL_VERSION = '2025-06-18'
 
 export const INVALID_PARAMS = -32602

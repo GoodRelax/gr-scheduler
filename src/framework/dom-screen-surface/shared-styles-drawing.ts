@@ -325,11 +325,11 @@ export const STYLE = {
   notifications:
     'position:absolute;left:0;right:0;pointer-events:none;' +
     'display:flex;flex-direction:column;align-items:center;',
-  // Spec: NT-10, S-641, S-642, S-643
+  // Spec: NT-9, NT-10, S-641, S-642, S-643
   notification:
     `box-sizing:border-box;margin:0.25em 0;padding:0.5em 0.75em;background:${PAINT.notificationGround};` +
     `color:${PAINT.ink};border:1px solid ${PAINT.notificationRule};pointer-events:auto;` +
-    'display:flex;flex-wrap:wrap;align-items:center;gap:0.5em;',
+    'display:flex;flex-wrap:wrap;align-items:center;gap:0.5em;overflow-wrap:anywhere;',
   notificationDismiss: 'flex:none;',
   // Why: a next step may hold numbered steps on their own lines (RS-100); pre-line draws the line breaks.
   notificationNextStep: `color:${PAINT.notificationQuiet};white-space:pre-line;`,
