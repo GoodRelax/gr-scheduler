@@ -671,6 +671,16 @@ describe('an actual that would have no length ends with its floor day while the 
     expect(results.flatMap((one) => (one.ok ? [] : one.refusals.map((refusal) => refusal.rule)))).toEqual(['IV-21'])
   })
 
+  // Spec: IMPS-403, IMPS-909, IV-21
+  // Why: 8:00 to 0:00 -- the day typed is its 00:00, eight hours before the start, so there is no equal instant to raise.
+  it('in a document of 8:00 to 0:00 the day of actualStart typed as the actual finish is refused', () => {
+    const started = `${TYPED}T08:00:00`
+    const document = documentOf({ startTime: '08:00:00', finishTime: '00:00:00' }, [{ ...RUNNING, actualStart: started }])
+    const results = commandsTyped(document, 'task', DESIGN, 'actualFinish', TYPED).map((command) => edited(document, command))
+    expect(results.flatMap((one) => (one.ok ? [] : one.refusals.map((refusal) => refusal.rule)))).toEqual(['IV-21'])
+    expect(edited(document, finishedBy(started, `${TYPED}T00:00:00`)).ok).toBe(false)
+  })
+
   // Spec: IMPS-401, IMPS-402
   it('with the time shown the floor stays one minute', () => {
     const document = documentOf(MIDNIGHT, [RUNNING], { settings: { isTimeOfDayVisible: true } })
