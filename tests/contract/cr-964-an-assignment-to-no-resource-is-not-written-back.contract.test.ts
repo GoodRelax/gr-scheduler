@@ -1,4 +1,4 @@
-// File: cr-964-an-assignment-to-no-resource-is-not-written-back.contract.test: CR-964: the MSPDI export leaves out each carried assignment whose ResourceUID is -65535 (EX-41, SCN-701 to SCN-703).
+// File: cr-964-an-assignment-to-no-resource-is-not-written-back.contract.test: CR-964: GRS drops each MSPDI assignment whose ResourceUID is -65535 at reading and never writes one (IMPS-878, EX-41, SCN-701 to SCN-705).
 
 import { describe, expect, it } from 'vitest'
 
@@ -54,8 +54,8 @@ const MASTER_XML = `<?xml version="1.0" encoding="UTF-8"?><Project xmlns="${MSPD
   + `<Assignments>${unassignedText(11, DESIGN_UID)}${unassignedText(12, TESTING_UID)}</Assignments></Project>`
 
 /** @purity pure */
-function imported(): Document {
-  const read = documentFromMspdi(MASTER_XML, CURRENT)
+function imported(xml = MASTER_XML): Document {
+  const read = documentFromMspdi(xml, CURRENT)
   if (!read.ok) throw new Error(JSON.stringify(read.faults))
   return read.document
 }
@@ -79,8 +79,11 @@ function assignmentElements(xml: string): readonly string[] {
 
 // Spec: EX-41, SCN-701, SCN-702, SCN-703
 describe('CR-964: an assignment whose ResourceUID is -65535 is not written back', () => {
-  it('Given master.xml, the document carries both assignments (precondition)', () => {
-    expect(imported().scheduleData.passthroughAssignments?.map((row) => row.mspdiElement['ResourceUID'])).toEqual(['-65535', '-65535'])
+  it('EX-41 the export leaves out an assignment to no resource that a GRS JSON file still carries', () => {
+    const document = imported()
+    const mspdiElement = { UID: '11', TaskUID: String(DESIGN_UID), ResourceUID: '-65535', PercentWorkComplete: '50', Units: '1' }
+    const holding: Document = { ...document, scheduleData: { ...document.scheduleData, passthroughAssignments: [{ mspdiElement }] } }
+    expect(assignmentElements(exported(holding))).toEqual([])
   })
 
   it('SCN-701 the export after a progress change holds no assignment, and the task holds the new percent', () => {
@@ -114,5 +117,27 @@ describe('CR-964: an assignment whose ResourceUID is -65535 is not written back'
     const xml = exported(edited(imported(), { type: 'editTask', taskUid: TESTING_UID, set: { parentTaskUid: DESIGN_UID } }))
     expect(elementTexts(taskElementOf(xml, DESIGN_UID), 'Summary')).toEqual(['1'])
     expect(assignmentElements(xml)).toEqual([])
+  })
+})
+
+// Spec: IMPS-878, MR-4, SCN-704
+describe('CR-964: an assignment whose ResourceUID is -65535 is dropped at reading', () => {
+  it('the master.xml sample holds two such assignments, and the document holds no assignment (precondition of SCN-701 to SCN-703)', () => {
+    expect(MASTER_XML.match(/<ResourceUID>-65535<\/ResourceUID>/g)).toHaveLength(2)
+    const { scheduleData } = imported()
+    expect(scheduleData).not.toHaveProperty('assignments')
+    expect(scheduleData).not.toHaveProperty('passthroughAssignments')
+  })
+
+  it('SCN-704 the document keeps the summary assignment to Sato alone', () => {
+    const summaryTask = '<Task><UID>0</UID><ID>0</ID><Name>master</Name><OutlineNumber>0</OutlineNumber><OutlineLevel>0</OutlineLevel></Task>'
+    const satoOnSummary = `<Assignment><UID>14</UID><TaskUID>0</TaskUID><ResourceUID>${SATO_UID}</ResourceUID></Assignment>`
+    const xml = MASTER_XML.replace('<Tasks>', `<Tasks>${summaryTask}`)
+      .replace('</Assignments>', `${unassignedText(13, 0)}${satoOnSummary}</Assignments>`)
+    const document = imported(xml)
+    expect(document.scheduleData.passthroughAssignments).toEqual([
+      { mspdiElement: { UID: '14', TaskUID: '0', ResourceUID: String(SATO_UID) } },
+    ])
+    expect(JSON.stringify(document)).not.toContain('-65535')
   })
 })

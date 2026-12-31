@@ -91,7 +91,7 @@ const ROWS: readonly FixtureRow[] = [
   { entity: 'Assignment', list: 'passthroughAssignments', isHeldRow: false,
     columns: { UID: '14', TaskUID: '0', ResourceUID: RESOURCE_UID } },
   { entity: 'Assignment', list: 'passthroughAssignments', isHeldRow: false,
-    columns: { UID: '15', TaskUID: TASK_UID, ResourceUID: '-65535' } },
+    columns: { UID: '15', TaskUID: TASK_UID, ResourceUID: '-1' } },
 ]
 
 function valueOf(name: string): MspdiValue {
@@ -337,15 +337,9 @@ const PRE_CHANGE_EXPORT_SHA256 = {
   pj15: '002443b5e8c6fbef14670ff1c3600e550b4afd6d9da71e4987fcc82223a25042',
 }
 
-// Why: EX-41 leaves an assignment of ResourceUID -65535 out, so the carried one here has a ResourceUID that is written back.
-/** @purity pure */
-function writtenBackText(text: string): string {
-  return text.replace('<ResourceUID>-65535</ResourceUID>', '<ResourceUID>-1</ResourceUID>')
-}
-
 const EXPORT_FIXTURES = [
-  { name: 'pj12', sourceFormat: 'mspdi12', text: writtenBackText(fixtureText()) },
-  { name: 'pj15', sourceFormat: 'mspdi15', text: writtenBackText(fixtureText({ NewTasksAreManual: '1' })) },
+  { name: 'pj12', sourceFormat: 'mspdi12', text: fixtureText() },
+  { name: 'pj15', sourceFormat: 'mspdi15', text: fixtureText({ NewTasksAreManual: '1' }) },
 ] as const
 
 // Spec: AT-143, IMPS-878, EX-1

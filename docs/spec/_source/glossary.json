@@ -13076,8 +13076,8 @@
     "ja": "passthroughAssignments"
    },
    "definition": {
-    "en": "The MSPDI Assignment elements outside assignments[], such as an element whose ResourceUID is -65535, the MSPDI value for no resource.",
-    "ja": "passthroughAssignments は、assignments[] に入らない MSPDI の Assignment 要素を持つ。例えば、ResourceUID に -65535 を持つ Assignment 要素が入る。MSPDI では -65535 が担当なしを表す。"
+    "en": "The MSPDI Assignment elements outside assignments[], such as an assignment to the project summary task. GRS drops an element whose ResourceUID is -65535, the MSPDI value for no resource.",
+    "ja": "passthroughAssignments は、assignments[] に入らない MSPDI の Assignment 要素を持つ。例えば、プロジェクトの要約タスクを指す Assignment 要素が入る。GRS は、ResourceUID に -65535 を持つ Assignment 要素を、読み込む時に消す。MSPDI では -65535 が担当なしを表す。"
    },
    "xGroup": "documentRoot",
    "checkedBasis": [

@@ -43,7 +43,7 @@ import { type MspdiAssignees, mspdiAssigneesOf, type RemovedParentReference, typ
 import { mspdiCalendarOf } from './mspdi-progress-reading'
 import { FULL_ASSIGNMENT_PERCENT, latestTaskFinish, mspdiDateTimeOf, type MspdiProgress, workTextOf } from './mspdi-progress-writing'
 import { calendarsFromRoot, exceptionDaysWithUnreadTimes, type ExceptionDayWithUnreadTimes, scheduleWithExportCalendar, writtenCalendars } from './mspdi-calendars'
-import { costDefinitionsFromRoot, costFieldsOf, type CostFieldTests, withoutCostFieldValues, withoutOmittedElements } from './read-omissions'
+import { costDefinitionsFromRoot, costFieldsOf, type CostFieldTests, isOmittedRow, withoutCostFieldValues, withoutOmittedElements } from './read-omissions'
 
 export type { MspdiFault, MspdiRefusalReason } from './mspdi-xml'
 
@@ -684,6 +684,7 @@ export function rowsFromRoot<Row>(
   for (const element of collection?.children ?? []) {
     if (element.name !== rowName) continue
     ordinal += 1
+    if (isOmittedRow(rowName, (name) => integerColumn(element, name))) continue
     const read = rowOf(element, path)
     if (read.kind === 'row') {
       for (const rowNotice of read.notices ?? []) notices.push(rowNotice)
@@ -926,9 +927,6 @@ const ASSIGNMENT_DATE_COLUMNS: ColumnPairs = [
   ['start', 'Start'], ['finish', 'Finish'], ['actualStart', 'ActualStart'], ['actualFinish', 'ActualFinish'],
 ]
 
-// Why: MSPDI writes this ResourceUID for an assignment to no resource.
-const NO_RESOURCE_UID = -65535
-
 const EXCLUDED_ASSIGNMENT_PASSTHROUGH_CHILDREN: ReadonlySet<string> = new Set([
   'Units', 'Start', 'Finish', 'ActualStart', 'ActualFinish', 'Stop', 'Resume', 'ResumeValid', 'PercentWorkComplete',
 ])
@@ -980,7 +978,7 @@ function writtenAssignments(
   const hasSummary = (scheduleData.passthroughTasks ?? []).some((row) => isSummaryElement(row.mspdiElement))
   const carried = carriedRowsOf(scheduleData.passthroughAssignments, 'precedingAssignmentUid').filter(
     /** @purity pure */
-    (row) => carriedIntegerOf(row.mspdiElement, 'ResourceUID') !== NO_RESOURCE_UID
+    (row) => !isOmittedRow('Assignment', (name) => carriedIntegerOf(row.mspdiElement, name))
       && (!hasSummary || carriedIntegerOf(row.mspdiElement, 'TaskUID') !== PROJECT_SUMMARY_UID),
   )
   return splicedRows(rows, carried, PATHS.assignment)

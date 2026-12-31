@@ -552,6 +552,13 @@ export const OMITTED_ELEMENTS = [
     "rowScope": "heldRow"
   }
 ]
+export const OMITTED_ROWS = [
+  {
+    "entity": "Assignment",
+    "elementPath": "ResourceUID",
+    "value": -65535
+  }
+]
 export const RETIRED_NOTE_KEYS = [
   {
     "entity": "Task",
