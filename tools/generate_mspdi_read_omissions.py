@@ -36,7 +36,7 @@ def omission_problems_of(manuscript, erd):
         for entity in erd['entities']
     }
     problems = []
-    for list_name, name_key in (('omittedElements', 'elementPath'), ('retiredNoteKeys', 'key')):
+    for list_name, name_key in (('omittedElements', 'elementPath'), ('omittedRows', 'elementPath'), ('retiredNoteKeys', 'key')):
         seen = set()
         for entry in manuscript[list_name]:
             entity = entry['entity']
@@ -57,10 +57,12 @@ def omission_problems_of(manuscript, erd):
 # @purity pure
 def generated_files_of(manuscript):
     omitted_elements = manuscript['omittedElements']
-    reader = {'$comment': PROVENANCE, 'omittedElements': omitted_elements}
+    omitted_rows = manuscript['omittedRows']
+    reader = {'$comment': PROVENANCE, 'omittedElements': omitted_elements, 'omittedRows': omitted_rows}
     converter = [
         f'// {PROVENANCE}',
         'export const OMITTED_ELEMENTS = ' + json.dumps(omitted_elements, indent=2),
+        'export const OMITTED_ROWS = ' + json.dumps(omitted_rows, indent=2),
         'export const RETIRED_NOTE_KEYS = ' + json.dumps(manuscript['retiredNoteKeys'], indent=2),
     ]
     return {

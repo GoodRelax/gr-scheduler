@@ -7,7 +7,7 @@ import { ALPHA_SCHEMA_VERSION, convertAlphaToBeta } from '../../../tools/grs-jso
 import { checkVersionTable, convertBetween, detectVersion, newestIndex, targetIndexes } from '../../../tools/grs-json-converter/grs-json-versions.mjs'
 import versionTable from '../../../tools/grs-json-converter/grs-json-versions.json'
 // @ts-expect-error -- The generated omission module has no TypeScript declaration.
-import { OMITTED_ELEMENTS, RETIRED_NOTE_KEYS } from '../../../tools/grs-json-converter/mspdi-read-omissions.mjs'
+import { OMITTED_ELEMENTS, OMITTED_ROWS, RETIRED_NOTE_KEYS } from '../../../tools/grs-json-converter/mspdi-read-omissions.mjs'
 import { convertSemver1ToSemver2 } from '../../../tools/grs-json-converter/semver-1-to-2.mjs'
 
 type Fields = Record<string, unknown>
@@ -403,6 +403,22 @@ it('drops assignment dates and units only where the document holds both the task
   expect(result.doc.scheduleData).toHaveProperty('assignments',
     source.scheduleData.assignments.map(({ grs: original, ...row }) => omittedUids.has(row.uid) ? row : { ...row, grs: original }))
   expect(result.notes).toEqual(['DATA LOSS: The converter dropped Assignment MSPDI passthrough values (3 rows)'])
+})
+
+// Spec: JCR-32, IMPS-878, EX-41, SCN-705
+it('drops a carried assignment to no resource through 1.x conversion with one note, and writes no empty list', () => {
+  expect(OMITTED_ROWS).toEqual(manuscript.omittedRows)
+  const noResource = { mspdiElement: { UID: '30', TaskUID: '3', ResourceUID: '-65535', PercentWorkComplete: '50' } }
+  const onSummary = { mspdiElement: { UID: '31', TaskUID: '0', ResourceUID: '8' } }
+  const convertedWith = (passthroughAssignments: readonly unknown[]) => {
+    const result = convertSemver1ToSemver2({ grsJsonVersion: '1.1.0', scheduleData: { tasks: [HELD_ROWS.Task], passthroughAssignments } }, '2.0.0')
+    if (!result.ok) throw new Error(result.message)
+    return result
+  }
+  const alone = convertedWith([noResource])
+  expect(alone.doc.scheduleData).toEqual({ tasks: [HELD_ROWS.Task] })
+  expect(alone.notes).toEqual(['DATA LOSS: The converter dropped Assignment MSPDI passthrough values (1 row)'])
+  expect(convertedWith([noResource, onSummary]).doc.scheduleData).toHaveProperty('passthroughAssignments', [onSummary])
 })
 
 // Spec: JCR-32, IMPS-878, DF-3

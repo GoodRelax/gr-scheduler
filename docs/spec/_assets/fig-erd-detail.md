@@ -406,7 +406,7 @@ erDiagram
 | AT-191 | `ScheduleData` | `passthroughResources.precedingResourceUid` | 整数（`Uid`） | 可 | FK | Carry | — | 前にある、いちばん近い担当の uid（先頭では書かない）。MSPDI でこの要素より前にある、resources[] の中のいちばん近い担当の uid。キーが無いと、その要素は先頭に来る。値が等しいときは、配列の順を保つ |
 | AT-192 | `ScheduleData` | `passthroughResources.mspdiElement` | `MspdiElement` | 否 | — | Carry | — | MSPDI の要素（構造と名のまま） |
 | AT-193 | `ScheduleData` | `assignments` | `Assignment[]` | 可 | — | GRS | — | 割当 |
-| AT-194 | `ScheduleData` | `passthroughAssignments` | オブジェクトの配列 | 可 | — | Carry | — | passthroughAssignments は、assignments[] に入らない MSPDI の Assignment 要素を持つ。例えば、ResourceUID に -65535 を持つ Assignment 要素が入る。MSPDI では -65535 が担当なしを表す。 |
+| AT-194 | `ScheduleData` | `passthroughAssignments` | オブジェクトの配列 | 可 | — | Carry | — | passthroughAssignments は、assignments[] に入らない MSPDI の Assignment 要素を持つ。例えば、プロジェクトの要約タスクを指す Assignment 要素が入る。GRS は、ResourceUID に -65535 を持つ Assignment 要素を、読み込む時に消す。MSPDI では -65535 が担当なしを表す。 |
 | AT-195 | `ScheduleData` | `passthroughAssignments.precedingAssignmentUid` | 整数（`Uid`） | 可 | FK | Carry | — | 前にある、いちばん近い割当の uid（先頭では書かない）。MSPDI でこの要素より前にある、assignments[] の中のいちばん近い割当の uid。キーが無いと、その要素は先頭に来る。値が等しいときは、配列の順を保つ |
 | AT-196 | `ScheduleData` | `passthroughAssignments.mspdiElement` | `MspdiElement` | 否 | — | Carry | — | MSPDI の要素（構造と名のまま） |
 | AT-197 | `ScheduleData` | `taskGroups` | `TaskGroup[]` | 可 | — | GRS | — | タスクグループ。タスクグループはチャートの 1 行（タスクグループレーン）で、GRS は grs.taskGroupId でそのタスクグループを指すタスクを、すべてその行に描く。タスクグループは、WBS のタスクの親子とは別の、自分の木を作る。この配列は深さ優先で並べる |

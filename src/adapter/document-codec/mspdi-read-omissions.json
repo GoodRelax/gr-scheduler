@@ -552,5 +552,12 @@
       "elementPath": "FinishDate",
       "rowScope": "heldRow"
     }
+  ],
+  "omittedRows": [
+    {
+      "entity": "Assignment",
+      "elementPath": "ResourceUID",
+      "value": -65535
+    }
   ]
 }
