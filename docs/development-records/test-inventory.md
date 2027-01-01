@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 691 | 8883 | 9 | 0 | 13 | 6 |
+| `contract` | TS-5 | VT-2 | 691 | 8884 | 9 | 0 | 13 | 6 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 227 | 1512 | 2 | 0 | 0 | 0 |
 | `unit` | TS-6 | - | 348 | 5731 | 0 | 1 | 2 | 5 |
 | `use-case` | TS-1 | VT-1 | 23 | 41 | 0 | 0 | 0 | 0 |
-| **all** | | | 1295 | 16260 | 11 | 1 | 15 | 11 |
+| **all** | | | 1295 | 16261 | 11 | 1 | 15 | 11 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -866,7 +866,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-966-the-rows-of-the-open-as-dialog-answer-a-press.contract.test.ts` | 5 | - | - | T-024a, T-032 | IC-52, IF-9, MG-14, OP-3, OP-16, RS-72, U-62 | - | - | - | - |
 | `tests/contract/cr-967-a-number-alone-pairs-no-task-of-the-same-master.contract.test.ts` | 9 | FR-022, UC-014 | - | - | MG-1, MG-3 | - | - | - | - |
 | `tests/contract/cr-970-the-published-pages-name-the-japanese-typefaces.contract.test.ts` | 3 | - | - | T-206 | S-246 | - | - | - | - |
-| `tests/contract/cr-971-material-and-cost-assignments-keep-their-amount.contract.test.ts` | 16 | - | - | - | EX-14, EX-38, EX-39, EX-41, EX-53 | - | - | - | - |
+| `tests/contract/cr-971-material-and-cost-assignments-keep-their-amount.contract.test.ts` | 17 | FR-096 | - | - | EX-14, EX-38, EX-39, EX-41, EX-53, U-73 | - | - | - | - |
 | `tests/contract/cr-972-the-task-group-panel-buttons-carry-their-words.contract.test.ts` | 3 | FR-038 | - | T-109 | HF-4, HF-10 | - | - | - | - |
 | `tests/contract/cr-974-the-schema-finds-a-file-that-grs-cannot-open.contract.test.ts` | 8 | FR-024, FR-095 | - | - | AT-52, AT-102, AT-103, AT-181, AT-197, CM-106, IV-5, IV-7, IV-9, IV-20, RS-25, S-125 | - | - | - | - |
 | `tests/contract/dfc-1000-hf-10-the-open-all-stance-counts-every-placed-task-group.test.ts` | 10 | - | - | T-051, T-109 | HF-2, HF-10, IC-58, IC-74, RS-31 | - | - | - | - |

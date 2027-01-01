@@ -558,16 +558,17 @@ DIFFERENCE_REVIEW_PARTS = ('separateNote', 'originMatchNote', 'brokenSpotsText',
                            'leftOutHyperlinkUrlsHeading', 'cutTextRow',
                            'namedHolder', 'numberedHolder', 'resource')
 # CR-949: the heading and the limitation lines of the MSPDI Limitations Dialog
-# (U-72): five lines before an MSPDI import (OP-24) and nine before an MSPDI
-# export (IMPS-1033), the texts BGQA135 settled (L1 to L9). No table holds them
+# (U-72): five lines before an MSPDI import (OP-24) and eleven before an MSPDI
+# export (IMPS-1033), the texts BGQA135 settled (L1 to L9) and the two BGQA164
+# added (CR-971). No table holds them
 # as rows, so they are HELD HERE, the same move as DIFFERENCE_REVIEW_PARTS.
 # KEYS, not words. Two sections: the import and the export screens list
 # different lines.
 MSPDI_IMPORT_LIMITATIONS_PARTS = ('baseline', 'actualStart', 'completion',
                                   'workAndCost', 'invalidTasks')
 MSPDI_EXPORT_LIMITATIONS_PARTS = ('actualStart', 'actualFinish', 'overrun',
-                                  'workAndCost', 'assignees', 'suspension', 'parentTasks',
-                                  'actualStop', 'workingHours')
+                                  'workAndCost', 'materialsAndCosts', 'taskType', 'assignees',
+                                  'suspension', 'parentTasks', 'actualStop', 'workingHours')
 # CR-677: the one line the Save As Dialog (U-54, FR-096) shows under its
 # format grid while the document fixes its fit span (S-532, CR-690). No
 # table holds it as a row, so it is HELD HERE, the same move as

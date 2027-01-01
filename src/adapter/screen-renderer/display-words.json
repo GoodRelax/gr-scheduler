@@ -5861,6 +5861,20 @@
    }
   },
   {
+   "part": "materialsAndCosts",
+   "text": {
+    "ja": "マイルストーンでは、材料と費用の割り当てを出力しません。費用だけを割り当てたタスクに実績開始日がある場合は、費用の割り当てを出力しません。どちらの割り当ても、GRS の文書には残ります。",
+    "en": "Material and cost assignments of milestones are not exported. For a task with only costs assigned and an Actual Start, the cost assignments are not exported. The GRS document keeps the omitted assignments."
+   }
+  },
+  {
+   "part": "taskType",
+   "text": {
+    "ja": "材料があり、人を割り当てていない完了したタスク（マイルストーンを除く）は、タスクの種類を「期間固定」に変更して出力します。",
+    "en": "For a finished task (except a milestone) with materials and no person assigned, the task type is exported as Fixed Duration."
+   }
+  },
+  {
    "part": "assignees",
    "text": {
     "ja": "担当は、今の担当だけを出力します。いつ変えたかは出力できません。",

@@ -1,11 +1,13 @@
-// File: cr-971-material-and-cost-assignments-keep-their-amount.contract.test: CR-971: MSPDI export writes the amount of a material or cost resource back and shares 100 % among the work resources alone (EX-14, EX-38, EX-39, EX-41, EX-53, SCN-706, SCN-707, SCN-709, SCN-710, SCN-711, SCN-714, SCN-715, SCN-716).
+// File: cr-971-material-and-cost-assignments-keep-their-amount.contract.test: CR-971: MSPDI export writes the amount of a material or cost resource back and shares 100 % among the work resources alone (EX-14, EX-38, EX-39, EX-41, EX-53, SCN-706, SCN-707, SCN-709, SCN-710, SCN-711, SCN-714, SCN-715, SCN-716) and tells the limits before the export (IMPS-1033, SCN-295).
 
 import { describe, expect, it } from 'vitest'
 
 import { documentFromMspdi, MSPDI_NAMESPACE, mspdiFromDocument } from '../../src/adapter/document-codec/mspdi-codec'
+import DISPLAY_WORDS from '../../src/adapter/screen-renderer/display-words.json'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { editDocument, NOT_STORED_ZOOM_BOUNDS, type SettingsLimits } from '../../src/use-case/edit-document/edit-document'
 import { elementTexts, taskElementOf } from '../unit/cr-646-stage'
+import { EXPORT_LIMITATIONS, here, shellStage } from './cr-610-file-flow-stage'
 
 const LAST_SAVED = '2027-01-05T12:34:56'
 const LIMITS: SettingsLimits = {
@@ -224,5 +226,36 @@ describe('CR-971: a material or cost assignment keeps its amount', () => {
   it('IMPS-878 the document keeps Units and Work of the material alone', () => {
     const document = imported([CONCRETE_10, assignmentText(12, SATO, '1', 'PT40H0M0S')])
     expect(document.scheduleData.assignments?.map((row) => row.grs?.passthrough)).toEqual([{ Units: '10', Work: 'PT10H0M0S' }, undefined])
+  })
+})
+
+// Spec: FR-096, IMPS-1033, U-73
+describe('CR-971: the surface before an MSPDI export tells what becomes of materials and costs', () => {
+  it('SCN-295 eleven limitations stand, the materials and the task type right after the work time', async () => {
+    const built = await shellStage({ document: here() })
+    await built.exportAs('IO-1', built.file('out.xml', new Uint8Array(0)), { isLimitationsLeftOpen: true })
+    const modal = built.last().openModal
+    if (modal === null || !('limitations' in modal)) throw new Error('U-73 does not stand')
+    expect(modal.surface).toBe(EXPORT_LIMITATIONS())
+    expect(modal.limitations).toHaveLength(11)
+    const added = DISPLAY_WORDS.mspdiExportLimitations.slice(4, 6)
+    expect(added).toEqual([
+      {
+        part: 'materialsAndCosts',
+        text: {
+          ja: 'マイルストーンでは、材料と費用の割り当てを出力しません。費用だけを割り当てたタスクに実績開始日がある場合は、費用の割り当てを出力しません。どちらの割り当ても、GRS の文書には残ります。',
+          en: 'Material and cost assignments of milestones are not exported. For a task with only costs assigned and an Actual Start, the cost assignments are not exported. The GRS document keeps the omitted assignments.',
+        },
+      },
+      {
+        part: 'taskType',
+        text: {
+          ja: '材料があり、人を割り当てていない完了したタスク（マイルストーンを除く）は、タスクの種類を「期間固定」に変更して出力します。',
+          en: 'For a finished task (except a milestone) with materials and no person assigned, the task type is exported as Fixed Duration.',
+        },
+      },
+    ])
+    expect(modal.limitations[3]).toMatch(/^作業時間は、/)
+    expect(modal.limitations.slice(4, 6)).toEqual(added.map(({ text }) => text.ja))
   })
 })

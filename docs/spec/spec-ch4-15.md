@@ -336,28 +336,34 @@ MSPDI にエクスポートするとき（β 版） / Export to MSPDI (Beta)
 担当が実際に働いた時間ではありません。  
 費用は、出力できません。  
 / Work (Work Time) is calculated from the task duration. The exported value is not the time that the assignees actually worked. Costs are not exported.
-5. 担当は、今の担当だけを出力します。  
+5. マイルストーンでは、材料と費用の割り当てを出力しません。  
+費用だけを割り当てたタスクに実績開始日がある場合は、費用の割り当てを出力しません。  
+どちらの割り当ても、GRS の文書には残ります。  
+/ Material and cost assignments of milestones are not exported. For a task with only costs assigned and an Actual Start, the cost assignments are not exported. The GRS document keeps the omitted assignments.
+6. 材料があり、人を割り当てていない完了したタスク（マイルストーンを除く）は、タスクの種類を「期間固定」に変更して出力します。  
+/ For a finished task (except a milestone) with materials and no person assigned, the task type is exported as Fixed Duration.
+7. 担当は、今の担当だけを出力します。  
 いつ変えたかは出力できません。  
 / Only current assignees are exported. The dates of assignment changes are not included.
-6. 中断中のタスクは、進行中のタスクとして出力します。  
+8. 中断中のタスクは、進行中のタスクとして出力します。  
 再開予定日は、出力できません。  
 / Suspended tasks are exported as tasks in progress. Planned Resume dates are not exported.
-7. 子タスクがある親タスクの担当は、「連絡先」に担当名だけを出力します。  
+9. 子タスクがある親タスクの担当は、「連絡先」に担当名だけを出力します。  
 親タスクの日付と進捗は、他のソフトの自動スケジュール機能で、子タスクから計算し直される場合があります。  
 / For parent tasks, only the assignee names are exported, in the Contact field. Automatic scheduling in other software may recalculate the dates and progress of parent tasks from the child tasks.
-8. 進行中のタスクの実績最終日は、他のソフトの自動スケジュール機能で、次の稼働日の朝まで移動する場合があります。  
+10. 進行中のタスクの実績最終日は、他のソフトの自動スケジュール機能で、次の稼働日の朝まで移動する場合があります。  
 / Automatic scheduling in other software may move the Actual Stop of a task in progress to as late as the morning of the next working day.
-9. 休日や勤務時間の外に始まる、または終わるタスクの日付は、他のソフトの自動スケジュール機能で、勤務時間の中に移動する場合があります。  
+11. 休日や勤務時間の外に始まる、または終わるタスクの日付は、他のソフトの自動スケジュール機能で、勤務時間の中に移動する場合があります。  
 / Automatic scheduling in other software may move task dates that fall on non-working days or outside working hours into working hours.
 
 ⚠️ 3 には例外が 1 つある —— 実績最終日の後の稼働日の終業日時を書いた字面の日付が日付の上限（`_assets/tbl-settings.md` の `S-120`）より後になるとき、`GRS` は、予定終了日を延ばさずに実績最終日時を書く（表 T-764 の `EX-46`、ADR-004）。  
-`GRS` は、2149 年の端だけに当たる例外を、画面の 9 項目に書かない。
+`GRS` は、2149 年の端だけに当たる例外を、画面の 11 項目に書かない。
 
 **表 T-664 — 文書をエクスポートするの実装仕様**
 
 | 行 ID | 何についてか | 実装仕様 | traces |
 | --- | --- | --- | --- |
-| IMPS-1033 | 形式の選択と MSPDI の制限事項 | 作成者がエクスポートを選んだとき、`GRS` は、表 T-024 の「`IC-2` に出す」の欄が「出す」の形式から作成者に形式を選ばせること。<br>作成者が `IC-2` の選択面で `MSPDI XML`（`IO-1`）を選んだとき、`GRS` は、ファイルを書く前に制限事項の画面（`MSPDI Export Limitations Dialog`、`U-73`）を示すこと。<br>`GRS` は、画面のタイトルに `IMPS-1033` の見出しを、本文に 9 項目を記載順に、`FR-038` の辞書から表示言語で示すこと。<br>`GRS` は、画面に、インポートの制限事項の画面（表 T-024a の `OP-24`）と同じ OK とキャンセルの 2 つのボタンを置くこと。<br>作成者が OK を押したとき、`GRS` は、MSPDI のファイルを書くこと。<br>作成者がキャンセルを押したとき、`GRS` は、ファイルを書かずにエクスポートを終えること。<br>`GRS` は、ほかの形式を選んだときに、制限事項の画面を示さないこと。<br>`GRS` は、`Agent API` の `exportMspdi` と GoodRelax Scheduler Command Line Interface の書き出しで、制限事項の画面を示さないこと —— 画面の前に人がいない。 | FR-096 |
+| IMPS-1033 | 形式の選択と MSPDI の制限事項 | 作成者がエクスポートを選んだとき、`GRS` は、表 T-024 の「`IC-2` に出す」の欄が「出す」の形式から作成者に形式を選ばせること。<br>作成者が `IC-2` の選択面で `MSPDI XML`（`IO-1`）を選んだとき、`GRS` は、ファイルを書く前に制限事項の画面（`MSPDI Export Limitations Dialog`、`U-73`）を示すこと。<br>`GRS` は、画面のタイトルに `IMPS-1033` の見出しを、本文に 11 項目を記載順に、`FR-038` の辞書から表示言語で示すこと。<br>`GRS` は、画面に、インポートの制限事項の画面（表 T-024a の `OP-24`）と同じ OK とキャンセルの 2 つのボタンを置くこと。<br>作成者が OK を押したとき、`GRS` は、MSPDI のファイルを書くこと。<br>作成者がキャンセルを押したとき、`GRS` は、ファイルを書かずにエクスポートを終えること。<br>`GRS` は、ほかの形式を選んだときに、制限事項の画面を示さないこと。<br>`GRS` は、`Agent API` の `exportMspdi` と GoodRelax Scheduler Command Line Interface の書き出しで、制限事項の画面を示さないこと —— 画面の前に人がいない。 | FR-096 |
 | IMPS-1034 | 入口 | `GRS` は、エクスポートの入口を、表 T-109 の `IC-2` の 1 つとすること。 | FR-096 |
 | IMPS-1035 | クリップボード | `GRS` は、`IO-6`（クリップボード）を、エクスポートの選択面に出さないこと。 | FR-096 |
 | IMPS-1036 | 提案する名 | `GRS` は、選択面が提案する名を、文書名（`FR-035`）を 表 T-352 で整えた名に 表 T-024 が定める拡張子を付けた名とすること。<br>もし整えた名が空の場合、`GRS` は、表 T-352 の `FN-5` の名に拡張子を付けて提案すること。<br>`GRS` は、エクスポートした先の名前が、選んだ行の拡張子で終わることを保証すること。<br>`GRS` は、選択面が提案した名の名前の部分を、作成者が書き換えられるようにすること。 | FR-096 |
