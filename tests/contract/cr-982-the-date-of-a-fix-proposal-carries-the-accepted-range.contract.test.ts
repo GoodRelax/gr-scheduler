@@ -26,7 +26,7 @@ const tablesOf = (window: DelayDiagnosisReportWindow): DelayFixTables => ({
 })
 
 const datedCellOf = (window: DelayDiagnosisReportWindow) => {
-  const view = delayDiagnosisReportFromWindow(SESSION, window, { ...NO_ROW_CHECKED }, REPORT, DOCUMENT.scheduleData, LAYOUT, tablesOf(window))
+  const view = delayDiagnosisReportFromWindow(SESSION, 'Control', window, { ...NO_ROW_CHECKED }, REPORT, DOCUMENT.scheduleData, LAYOUT, tablesOf(window))
   const cells = (view?.rows ?? []).flatMap((row) => ('fix' in row && row.fix?.date != null ? [row.fix] : []))
   expect(cells, 'the scene has one suggested-date row').toHaveLength(1)
   return cells[0]!

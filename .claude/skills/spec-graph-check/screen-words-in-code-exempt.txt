@@ -16,3 +16,4 @@ src/adapter/input-command-translator/input-command-translator.ts	Delete	the DOM 
 src/adapter/input-command-translator/input-command-translator.ts	Alt	the DOM KeyboardEvent.key value of the Alt and Option keys
 src/framework/dom-screen-surface/field-editing.ts	Delete	the DOM KeyboardEvent.key value of the Delete key
 src/framework/dom-screen-surface/table-window-reading.ts	Delete	the DOM KeyboardEvent.key value of the Delete key
+src/framework/dom-screen-surface/table-window-reading.ts	Alt	the DOM KeyboardEvent.key value of the Alt and Option keys
