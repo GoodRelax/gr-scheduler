@@ -2,7 +2,7 @@
 
 土台は develop の `9bfe7d220`（束 25b）。直す不具合は DFC-4254。
 
-触ってよいファイル: `docs/spec/08-10-test.md`・`docs/spec/spec-ch4-14.md`・`docs/spec/spec-ch4-17.md`・`docs/spec/spec-ch5-01.md`・`docs/spec/spec-ch5-02.md`、`src/framework/single-html-shell/` の `document-write-gate.ts`・`frame-loop.ts`・`frame-run.ts`・`input-context-collection.ts`・`input-reception.ts`、`tests/contract/dfc-4254-a-wheel-before-the-first-draw.contract.test.ts`、生成物の `docs/development-records/test-inventory.md` と `docs/review/public-entry-index.md`、この変更要求。ほかは読むだけにした。
+触ってよいファイル: `docs/spec/08-10-test.md`・`docs/spec/spec-ch4-14.md`・`docs/spec/spec-ch4-17.md`・`docs/spec/spec-ch5-01.md`・`docs/spec/spec-ch5-02.md`、`src/framework/single-html-shell/` の `document-write-gate.ts`・`frame-loop.ts`・`frame-run.ts`・`input-context-collection.ts`・`input-reception.ts`、`tests/contract/dfc-4254-a-wheel-before-the-first-draw.contract.test.ts`・`tests/unit/uf-235-input-reception.test.ts`・`tests/unit/uf-236-input-context-collection.test.ts`・`tests/unit/uf-239-document-write-gate.test.ts`・`tests/unit/uf-240-frame-run.test.ts`、生成物の `docs/development-records/test-inventory.md` と `docs/review/public-entry-index.md`、この変更要求。ほかは読むだけにした。
 
 ## 0. 立ちどまって答える 3 つ
 
@@ -23,6 +23,7 @@
 - 決定 2　先に描くのはホイールだけでなく、キーと押下も含める。横のズームのキーでも同じ狂いが出た。押していないポインターの移動は含めない。
 - 決定 3　`Agent API` の呼び出しも含める。AI が文書を開いた直後に縦のズームを呼ぶと、前の文書の 1 日の幅と位置が入った。
 - 決定 4　元に戻す・やり直し・合流では先に描かない。同じ文書のままで、狂いも出ない。
+- 決定 5　既存の単体試験 2 ファイルを直した。`uf-236` の 1 件は、文書が場所を持つのに全体表示の倍率を使う形を期待していた。`OP-10` に足した文に合わせ、場所を持たない文書の件と、場所を持つ文書の件に分けた。`uf-239` は、代わりの部品に新しい呼び先を足した。`uf-235` と `uf-240` には、先に描く関数の件を足しただけで、元の件は変えていない。
 
 ## 1. 再現と原因
 
@@ -74,10 +75,10 @@
 
 | 文書 | 操作 | 直す前 | 直した後 |
 | --- | --- | --- | --- |
-| 深さ 4 を保存 | 全展開 | 914・861・1019 | 870・911・888 |
-| 深さ 4 を保存 | 最初のスクロール | 174・159・207 | 194・198・188 |
-| 深さなし | 全展開 | 853・917・1231 | 898・902・1090 |
-| 深さなし | 最初のスクロール | 189・194・179 | 181・179・199 |
+| 深さ 4 を保存 | 全展開 | 1095・1023・874 | 901・987・921 |
+| 深さ 4 を保存 | 最初のスクロール | 177・202・178 | 179・190・185 |
+| 深さなし | 全展開 | 888・959・934 | 917・957・889 |
+| 深さなし | 最初のスクロール | 166・259・229 | 180・182・186 |
 
 `CR-988` の速さは保たれた。最初のスクロールは、全体表示が描いた倍率と同じ値を書くので、先に描くフレームを起こさない。手元の PC での測定は統合役が行う。
 

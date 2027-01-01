@@ -3,7 +3,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 // Why: the reading handed to the screen view and the layouts computed are watched at the real functions, which still run.
-const seen = vi.hoisted(() => ({ readings: [] as unknown[], layouts: 0 }))
+const seen = vi.hoisted(() => ({ readings: [] as unknown[], layouts: 0, receiveInput: vi.fn() }))
 
 vi.mock('../../src/adapter/screen-renderer/screen-renderer', async (importOriginal) => {
   const original = await importOriginal<typeof import('../../src/adapter/screen-renderer/screen-renderer')>()
@@ -28,14 +28,22 @@ vi.mock('../../src/entity/layout-engine/schedule-layout/schedule-layout', async 
   }
 })
 
+// Why: what an input does is beyond this unit (UF-235); only its order against the frame is watched here.
+vi.mock('../../src/framework/single-html-shell/input-reception', async (importOriginal) => ({
+  ...await importOriginal<typeof import('../../src/framework/single-html-shell/input-reception')>(),
+  receiveInput: seen.receiveInput,
+}))
+
 // Trap: frame-loop.ts is evaluated before frame-run.ts; the other order leaves cycle constants undefined.
 import { frameLoop, type FrameEnvironment, type FrameLoopParts } from '../../src/framework/single-html-shell/frame-loop'
 import {
   ask,
   beneathAndMarqueeOverlayShowerOf,
+  drawReplacedDocument,
   frameValuesHoldOf,
   isSizeSettled,
   owedOnNextFrameHoldOf,
+  receiveInputOnDrawnDocument,
   runFrame,
   shownTooltipAndNotificationsHoldOf,
 } from '../../src/framework/single-html-shell/frame-run'
@@ -47,7 +55,9 @@ import type { Document } from '../../src/entity/document-model/document/document
 import type { LayoutInView } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
 import type { ScreenRegions } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { emptyScreenSession, type SessionEvent } from '../../src/use-case/advance-screen-session/advance-screen-session'
+import { NO_MODS, pointerOf } from './cr-541-stage'
 import { sceneOf, taskOf, type Loose, type SceneSpec } from './cr-631-scene'
+import type { HumanInput } from '../../src/adapter/input-command-translator/input-command-translator'
 
 // Why: forty root task groups, one task each, so the last one lies below the drawn task group area.
 const TALL: SceneSpec = {
@@ -364,5 +374,61 @@ describe('ask: a frame is run when one is asked for, and only one while it is ow
     waiting.splice(0).forEach((callback) => callback())
     ask(rig.parts)
     expect(waiting).toHaveLength(1)
+  })
+})
+
+// Spec: T-230, CR-999
+describe('receiveInputOnDrawnDocument, drawReplacedDocument: a document just opened is drawn before it takes an input', () => {
+  const WHEEL: HumanInput = { kind: 'wheel', modifiers: NO_MODS, notches: 1, scrollPx: { x: 0, y: 70 }, x: 800, y: 350 }
+  const MOVE: HumanInput = pointerOf('move', 800, 350)
+
+  // Why: the first frame draws the former document; the ask after it stands for the frame the replacement asked.
+  const replacedRigOf = (isReplaced: boolean): { rig: Rig; waiting: (() => void)[] } => {
+    const waiting: (() => void)[] = []
+    ;(globalThis as Loose)['requestAnimationFrame'] = (callback: () => void): number => waiting.push(callback)
+    const rig = rigOf()
+    runFrame(rig.parts)
+    rig.order.length = 0
+    seen.receiveInput.mockReset().mockImplementation(() => { rig.order.push('receiveInput') })
+    if (isReplaced) rig.parts.frameValues.noteDocumentReplaced()
+    ask(rig.parts)
+    return { rig, waiting }
+  }
+
+  it('T-230: a wheel turn after a replacement is received once the new document is drawn, and no second frame is asked', () => {
+    const { rig, waiting } = replacedRigOf(true)
+    receiveInputOnDrawnDocument(rig.parts, WHEEL)
+    expect(rig.order).toEqual(['layout', 'showBeneathPicture', 'receiveInput'])
+    expect(rig.parts.frameValues.isOwed()).toBe(true)
+    expect(waiting).toHaveLength(1)
+  })
+
+  it('T-230: the second input before the paint draws nothing more', () => {
+    const { rig } = replacedRigOf(true)
+    receiveInputOnDrawnDocument(rig.parts, WHEEL)
+    receiveInputOnDrawnDocument(rig.parts, WHEEL)
+    expect(rig.order).toEqual(['layout', 'showBeneathPicture', 'receiveInput', 'receiveInput'])
+  })
+
+  it('T-230: an unpressed pointer move after a replacement draws nothing ahead of the paint', () => {
+    const { rig } = replacedRigOf(true)
+    receiveInputOnDrawnDocument(rig.parts, MOVE)
+    expect(rig.order).toEqual(['receiveInput'])
+  })
+
+  it('T-230: with no replacement, an input draws nothing ahead of the paint', () => {
+    const { rig } = replacedRigOf(false)
+    receiveInputOnDrawnDocument(rig.parts, WHEEL)
+    expect(rig.order).toEqual(['receiveInput'])
+  })
+
+  it('T-230: an Agent API call after a replacement draws the new document once; without one it draws nothing', () => {
+    const { rig } = replacedRigOf(true)
+    drawReplacedDocument(rig.parts)
+    drawReplacedDocument(rig.parts)
+    expect(rig.order).toEqual(['layout', 'showBeneathPicture'])
+    const still = replacedRigOf(false).rig
+    drawReplacedDocument(still.parts)
+    expect(still.order).toEqual([])
   })
 })

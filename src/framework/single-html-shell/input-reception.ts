@@ -622,12 +622,16 @@ export function applyHeldZoomNotches(parts: FrameLoopParts, frame: FrameValues):
   return answer.laid
 }
 
+/** @purity semi-pure-mutable */
+export function isUnpressedMove(parts: Pick<FrameLoopParts, 'pointerPress'>, input: HumanInput): boolean {
+  return input.kind === 'pointer' && input.phase === 'move' && parts.pointerPress.pressed() === null
+}
+
 // Spec: IMPS-2080
 // Why: an unpressed move reads the drawn picture only (FR-104); every other input reads the zoom or the place.
 /** @purity non-pure */
 function applyHeldZoomNotchesBefore(parts: FrameLoopParts, input: HumanInput, frame: FrameValues): boolean {
-  const isUnpressedMove = input.kind === 'pointer' && input.phase === 'move' && parts.pointerPress.pressed() === null
-  if (parts.zoomNotches === undefined || isUnpressedMove) return false
+  if (parts.zoomNotches === undefined || isUnpressedMove(parts, input)) return false
   // Why: a wheel left to the host (a tool window, the Properties Panel) is never held; it zooms nothing (SV-15, IMPS-1516).
   const isHeld = isZoomNotchTurn(input) && parts.pointerPress.pressed() === null && !isLeftToTheHost(input, parts.screen?.surface)
   if (isHeld && isWheelBrowserDefaultStopped(input, parts.collectInputContext(frame))) {

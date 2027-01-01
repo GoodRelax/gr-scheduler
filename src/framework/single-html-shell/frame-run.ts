@@ -75,7 +75,7 @@ import type { ResourceListWindow } from './resource-list-window'
 import { recordFrame } from './interaction-record'
 import { readInstantOfWrite } from './clock-readers'
 import { isSameScreenRegions, isSameSettingsApartFrom, type LentDocumentLayout } from './drawn-picture-hold'
-import { applyHeldZoomNotches, takeTypedWindowInput } from './input-reception'
+import { applyHeldZoomNotches, isUnpressedMove, receiveInput, takeTypedWindowInput } from './input-reception'
 import type { HeldShapes, ShownBeneathPicture } from './beneath-picture-hold'
 import { heldWholeOf, type HeldWholes } from './pointer-press-hold'
 import { familyPointedIn, rereadPartAfterDraw, type HintHolder } from './under-pointer-hold'
@@ -709,12 +709,17 @@ export function drawReplacedDocument(parts: FrameLoopParts): void {
 // Spec: T-230, OP-10, IMPS-2080
 // Why: the picture on screen is the former document's or the former fit's, and its zoom and place would be written back.
 /** @purity non-pure */
-export function drawChangedDocumentBefore(parts: FrameLoopParts, input: HumanInput): void {
+function drawChangedDocumentBefore(parts: FrameLoopParts, input: HumanInput): void {
   const frame = parts.readValues()
   if (frame === null || !parts.frameValues.isOwed()) return
   if (!parts.frameValues.isReplacedDocumentUndrawn() && !isFitPictureLeft(frame, parts.readHeld().document)) return
-  if (input.kind === 'pointer' && input.phase === 'move' && parts.pointerPress.pressed() === null) return
-  drawAheadOfPaint(parts)
+  if (!isUnpressedMove(parts, input)) drawAheadOfPaint(parts)
+}
+
+/** @purity non-pure */
+export function receiveInputOnDrawnDocument(parts: FrameLoopParts, input: HumanInput): void {
+  drawChangedDocumentBefore(parts, input)
+  receiveInput(parts, input)
 }
 
 // Why: the change a press raises (a color swatch's click, FT-1) comes after the release asked this frame.
