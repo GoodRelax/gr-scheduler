@@ -2048,7 +2048,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ShowPointerShape` | file only | type | `src/framework/single-html-shell/pointer-shape.ts#ShowPointerShape` | -- | type ShowPointerShape = (shape: PointerShape \| null) => void |
 | `STACK_SAFETY_CAP_REASON` | file only | const | `src/use-case/advance-screen-session/outcome-notification-reasons.ts#STACK_SAFETY_CAP_REASON` | -- | const STACK_SAFETY_CAP_REASON: NotificationReason = 'RS-24' |
 | `standingNotificationsIn` | file only | function | `src/use-case/advance-screen-session/session-readings.ts#standingNotificationsIn` | -- | function standingNotificationsIn(session: ScreenSession): readonly StandingNotification[] |
-| `UnstoredZoom` | file only | interface | `src/framework/single-html-shell/frame-loop.ts#UnstoredZoom` | -- | interface UnstoredZoom |
+| `UnstoredZoom` | file only | type | `src/framework/single-html-shell/frame-loop.ts#UnstoredZoom` | -- | type UnstoredZoom = NonNullable<InputContext['unstoredZoom']> |
 | `watchScrollbarProbe` | file only | function | `src/framework/single-html-shell/frame-loop.ts#watchScrollbarProbe` | -- | function watchScrollbarProbe(probe: Element, probeOuterPx: number, startupDefaultPx: number, floorPx: number, onThickness: () => void): () => number |
 | `WATERMARK_UNLOCK_DIGEST` | file only | const | `src/framework/single-html-shell/watermark-unlock.ts#WATERMARK_UNLOCK_DIGEST` | -- | const WATERMARK_UNLOCK_DIGEST: |
 | `WATERMARK_UNLOCK_ROW` | file only | const | `src/framework/single-html-shell/watermark-unlock.ts#WATERMARK_UNLOCK_ROW` | -- | const WATERMARK_UNLOCK_ROW = 'U-60' |

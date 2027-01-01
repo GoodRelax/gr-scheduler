@@ -5,6 +5,7 @@
 
 import type { Document } from '../../entity/document-model/document/document'
 import { automaticallyShownDepthOf, type DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
+import { taskGroupDepthOf } from '../../entity/document-model/schedule/schedule'
 import type { ScreenRegions } from '../../entity/layout-engine/screen-regions/screen-regions'
 import {
   fitDepthOf,
@@ -50,8 +51,17 @@ function withViewPlace(
 
 export type ViewPlaceHands = Pick<FrameLoopHands, 'readEnvironment'>
 
-// Why: a document holding no depth draws the one the fit would choose (JDG-3669), chosen once per document: an edit
-// never chooses again, a zoom step or the fit writes it, and a GRS JSON written of it carries it.
+// Spec: CE-3, OP-10
+/** @purity pure */
+function depthAfterFit(document: Document, chosen: number | null, fitted: number): number {
+  if (chosen === null || chosen <= fitted) return fitted
+  const taskGroups = document.scheduleData.taskGroups ?? []
+  const byId = new Map(taskGroups.map(taskGroup => [taskGroup.id, taskGroup]))
+  return taskGroups.some(taskGroup => taskGroupDepthOf(byId, taskGroup) > fitted) ? fitted : chosen
+}
+
+// Why: a document holding no depth draws the one the last fit chose (JDG-3669), so the first scroll moves no row in or out;
+// a deeper earlier one stays while it draws the same rows, for an undo. A GRS JSON written of it carries it.
 /** @purity non-pure */
 function shownDepthHoldOf(hands: ViewPlaceHands) {
   let chosenDepth: number | null = null
@@ -62,6 +72,9 @@ function shownDepthHoldOf(hands: ViewPlaceHands) {
     /** @purity non-pure */
     seen(document: Document, regions: ScreenRegions, view: ViewSettings): ViewSettings {
       lastShownDepth = automaticallyShownDepthOf(view.settings)
+      if (lastShownDepth !== null && !view.isAtStoredZoom && automaticallyShownDepthOf(document.documentSettings ?? {}) === null) {
+        chosenDepth = depthAfterFit(document, chosenDepth, lastShownDepth)
+      }
       if (lastShownDepth !== null) return view
       chosenDepth ??= fitDepthOf(document, view.settings, regions, hands.readEnvironment().taskGroupControlsHeightPx, NOT_STORED_FIT_BOUNDS)
       lastShownDepth = chosenDepth

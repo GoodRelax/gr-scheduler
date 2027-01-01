@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 706 | 9058 | 11 | 0 | 13 | 7 |
+| `contract` | TS-5 | VT-2 | 707 | 9064 | 11 | 0 | 13 | 7 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 236 | 1555 | 2 | 0 | 0 | 0 |
-| `unit` | TS-6 | - | 356 | 5830 | 0 | 1 | 2 | 5 |
+| `unit` | TS-6 | - | 356 | 5832 | 0 | 1 | 2 | 5 |
 | `use-case` | TS-1 | VT-1 | 23 | 42 | 0 | 0 | 0 | 0 |
-| **all** | | | 1327 | 16578 | 13 | 1 | 15 | 12 |
+| **all** | | | 1328 | 16586 | 13 | 1 | 15 | 12 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -198,7 +198,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/cr-890-mark-agent-api-link.test.ts` | markAgentApiLink (non-pure) | - | 1 rows |
 | `tests/unit/cr-891-a-press-is-carried-as-a-field-commit.test.ts` | commitOnPress (non-pure), letGoOnChange (non-pure), markChosen (non-pure) | - | 4 rows |
 | `tests/unit/cr-891-the-color-fields-are-drawn-by-a-unit-of-their-own.test.ts` | colorFieldElements (non-pure), fieldMarksOf (pure), forgetClosedCustomColor (non-pure), forgetCustomColor (non-pure), swatchFieldElements (non-pure) | - | FR-041 |
-| `tests/unit/cr-892-imps-2051-a-scroll-lays-out-nothing.test.ts` | documentLayoutOf (pure), drawnPictureHoldOf (non-pure), emptySelection (pure), layoutFromSchedule (pure), layoutInView (pure), regionsFromScreen (pure) | - | 3 rows |
+| `tests/unit/cr-892-imps-2051-a-scroll-lays-out-nothing.test.ts` | documentLayoutOf (pure), drawnPictureHoldOf (non-pure), emptySelection (pure), layoutFromSchedule (pure), layoutInView (pure), regionsFromScreen (pure) | - | FR-004, FR-016, FR-018, FR-055, NFR-002, NFR-003, UC-007 |
 | `tests/unit/cr-892-imps-2055-the-part-under-the-pointer-is-read-at-the-next-paint.test.ts` | atNextPaint (non-pure), frameValuesHoldOf (non-pure), owePartReread (non-pure) | - | NFR-002, NFR-003, NFR-014 |
 | `tests/unit/cr-892-imps-2058-the-task-group-title-tree-moves-its-rows.test.ts` | fillTaskGroupTitleTree (non-pure), taskGroupTitleTreeHoldsOf (pure) | - | NFR-002 |
 | `tests/unit/cr-892-imps-2065-the-diagnosis-index-is-built-once.test.ts` | diagnoseDelay (pure), proposeDelayFixes (pure), workingCalendarOf (pure) | yes | NFR-016 |
@@ -991,6 +991,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/dfc-4164-a-release-answers-only-what-it-pressed.contract.test.ts` | 20 | FR-087 | - | T-024a, T-028, T-037 | GR-24, IN-1, IN-4, NT-7, OP-3, OP-4, OP-13, OP-24, QN-1, QN-5, SK-25, WB-10 | - | - | - | - |
 | `tests/contract/dfc-4173-a-notification-box-wraps-an-address-to-fit-the-screen.contract.test.ts` | 2 | - | - | - | NT-9, RS-103 | - | - | - | - |
 | `tests/contract/dfc-4181-a-merge-names-only-the-missing-tasks-of-its-own-project.contract.test.ts` | 15 | UC-014 | - | - | MG-1, MG-11, MG-13, RS-73 | - | - | - | - |
+| `tests/contract/dfc-4197-first-scroll-after-expand-all.contract.test.ts` | 6 | FR-004, FR-016, FR-018, FR-031, FR-055, NFR-002, NFR-003, UC-007 | - | - | CE-1, CE-2, CE-3, IC-15, MK-5, OP-10, S-629 | - | - | - | - |
 | `tests/contract/dfc-459-1701-hs-12-the-ai-reads-the-save-time-the-header-shows.test.ts` | 9 | FR-101 | - | T-341 | AG-2, AG-9a, AM-3, AM-4, AM-11, AT-140, AV-3, HS-5, HS-6, HS-11, HS-12 | - | - | - | - |
 | `tests/contract/dfc-49-one-indent-for-the-screen-and-the-picture.test.ts` | 4 | FR-029, FR-039, FR-085, FR-093 | - | T-202, T-252 | S-30, S-36, S-37, S-38, S-73, S-79, S-125, S-126, S-138, S-140, S-218, S-652 | - | - | - | - |
 | `tests/contract/dfc-507-go-3-go-4-a-finished-actual-finish-follows-the-grab.test.ts` | 14 | FR-006, FR-011, FR-054, FR-103 | - | T-016, T-019, T-021a, T-245 | GA-3, GA-4, GA-16, GO-3, GO-4, PR-6, PV-2, RV-1, RV-6, WT-2, WT-4, WT-5 | - | - | - | - |
@@ -1507,7 +1508,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/cr-890-mark-agent-api-link.test.ts` | 2 | - | - | - | IC-20 | - | - | - | - |
 | `tests/unit/cr-891-a-press-is-carried-as-a-field-commit.test.ts` | 7 | - | - | - | CV-9, IF-9, MH-2, UF-107 | - | - | - | - |
 | `tests/unit/cr-891-the-color-fields-are-drawn-by-a-unit-of-their-own.test.ts` | 13 | FR-041 | - | - | CV-4, CV-5, CV-9, MK-13, S-338, S-368, UF-247 | - | - | - | - |
-| `tests/unit/cr-892-imps-2051-a-scroll-lays-out-nothing.test.ts` | 8 | - | - | - | CA-4, CE-1, LC-3 | - | - | - | - |
+| `tests/unit/cr-892-imps-2051-a-scroll-lays-out-nothing.test.ts` | 10 | FR-004, FR-016, FR-018, FR-055, NFR-002, NFR-003, UC-007 | - | - | CA-4, CE-1, LC-3, TD-4, TD-6 | - | - | - | - |
 | `tests/unit/cr-892-imps-2055-the-part-under-the-pointer-is-read-at-the-next-paint.test.ts` | 4 | NFR-002, NFR-003, NFR-014 | - | - | - | - | - | - | - |
 | `tests/unit/cr-892-imps-2058-the-task-group-title-tree-moves-its-rows.test.ts` | 4 | NFR-002 | - | - | U-23 | - | - | - | - |
 | `tests/unit/cr-892-imps-2065-the-diagnosis-index-is-built-once.test.ts` | 4 | NFR-016 | - | - | - | - | - | - | - |

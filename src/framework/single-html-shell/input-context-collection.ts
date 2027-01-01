@@ -35,9 +35,13 @@ const TABLE_WINDOW_FIELD_ROWS: ReadonlySet<string> = new Set([SEARCH_WORD_ROW, '
 const NO_MARKED_TASKS: ReadonlySet<number> = new Set()
 
 /** @purity pure */
-function zoomContextOf(frame: FrameValues): Pick<InputContext, 'isPictureAtStoredZoom' | 'shownDepth'> {
-  const isPictureAtStoredZoom = frame.isPictureAtStoredZoom
-  return frame.shownDepth === undefined ? { isPictureAtStoredZoom } : { isPictureAtStoredZoom, shownDepth: frame.shownDepth }
+function zoomContextOf(frame: FrameValues): Pick<InputContext, 'isPictureAtStoredZoom' | 'unstoredZoom' | 'shownDepth'> {
+  const { isPictureAtStoredZoom, unstoredZoom, shownDepth } = frame
+  return {
+    isPictureAtStoredZoom,
+    ...(unstoredZoom === null ? {} : { unstoredZoom }),
+    ...(shownDepth === undefined ? {} : { shownDepth }),
+  }
 }
 
 /** @purity semi-pure-mutable */
