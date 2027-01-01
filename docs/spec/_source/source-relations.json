@@ -951,7 +951,7 @@
   {
    "from": "docs/spec/_source/erd.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 51
+   "count": 50
   },
   {
    "from": "docs/spec/_source/erd.json",
@@ -1796,7 +1796,7 @@
    "EL": 21,
    "EN": 9,
    "EP": 25,
-   "EX": 47,
+   "EX": 48,
    "EZ": 12,
    "FA": 26,
    "FD": 9,
