@@ -53595,7 +53595,7 @@ function refusalAnswerOf({ cause, message, details = {} }, member) {
 const TOOL_NAME = "gr-scheduler-cli";
 const TOOL_TITLE = "GoodRelax Scheduler Command Line Interface";
 // tools/gr-scheduler-cli/tool-version.ts
-const TOOL_VERSION_LINE = `2027.101.40626 (built 2027-01-01T04:06:26Z)`;
+const TOOL_VERSION_LINE = `2027.101.41437 (built 2027-01-01T04:14:37Z)`;
 // tools/gr-scheduler-cli/gr-scheduler-cli-core.ts
 const READ_HOW_TO_CONVERT_SCHEDULE_TO_GRS_JSON = "readHowToConvertScheduleToGrsJson";
 const HEADLESS_TOOLS = [
