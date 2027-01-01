@@ -1,0 +1,848 @@
+run	file	uid	task	where	field	expected_or_input	actual_or_saved	mark
+final	msp-day	20	20 予定を過ぎて未完了 86%（中断日がずれる）	画面	開始	2027-02-08T08:00:00	2027-02-08T08:00:00	OK
+final	msp-day	20	20 予定を過ぎて未完了 86%（中断日がずれる）	画面	終了	2027-02-17T17:00:00	2027-02-17T17:00:00	OK
+final	msp-day	20	20 予定を過ぎて未完了 86%（中断日がずれる）	画面	期間（分）	3360	3360	OK
+final	msp-day	20	20 予定を過ぎて未完了 86%（中断日がずれる）	画面	完了率	86	86	OK
+final	msp-day	20	20 予定を過ぎて未完了 86%（中断日がずれる）	画面	実績の開始	2027-02-08T08:00:00	2027-02-08T08:00:00	OK
+final	msp-day	20	20 予定を過ぎて未完了 86%（中断日がずれる）	画面	中断	2027-02-16T17:00:00	2027-02-17T08:09:36	既知
+final	msp-day	20	20 予定を過ぎて未完了 86%（中断日がずれる）	画面	マイルストーン	0	0	OK
+final	msp-day	20	20 予定を過ぎて未完了 86%（中断日がずれる）	画面	担当	見本 坂本=1	見本 坂本=1	OK
+final	msp-day	20	20 予定を過ぎて未完了 86%（中断日がずれる）	画面	作業時間（分）	見本 坂本=3360	見本 坂本=3360	OK
+final	msp-day	41	41 担当3人 34 33 33	画面	開始	2027-02-22T08:00:00	2027-02-22T08:00:00	OK
+final	msp-day	41	41 担当3人 34 33 33	画面	終了	2027-02-26T17:00:00	2027-02-26T17:00:00	OK
+final	msp-day	41	41 担当3人 34 33 33	画面	期間（分）	2400	2400	OK
+final	msp-day	41	41 担当3人 34 33 33	画面	完了率	0	0	OK
+final	msp-day	41	41 担当3人 34 33 33	画面	マイルストーン	0	0	OK
+final	msp-day	41	41 担当3人 34 33 33	画面	担当	見本 青木=0.34; 見本 坂本=0.33; Sample Rivera=0.33	見本 青木=0.34; 見本 坂本=0.33; Sample Rivera=0.33	OK
+final	msp-day	41	41 担当3人 34 33 33	画面	作業時間（分）	見本 青木=816; 見本 坂本=792; Sample Rivera=792	見本 青木=816; 見本 坂本=792; Sample Rivera=792	OK
+final	msp-day	42	42 材料の担当だけ	画面	開始	2027-02-22T08:00:00	2027-02-22T08:00:00	OK
+final	msp-day	42	42 材料の担当だけ	画面	終了	2027-02-26T17:00:00	2027-02-26T17:00:00	OK
+final	msp-day	42	42 材料の担当だけ	画面	期間（分）	2400	2400	OK
+final	msp-day	42	42 材料の担当だけ	画面	完了率	0	0	OK
+final	msp-day	42	42 材料の担当だけ	画面	マイルストーン	0	0	OK
+final	msp-day	42	42 材料の担当だけ	画面	担当	見本コンクリート（材料）=1	見本コンクリート（材料）=40	要確認
+final	msp-day	42	42 材料の担当だけ	画面	作業時間（分）	見本コンクリート（材料）=2400	見本コンクリート（材料）=40	要確認
+final	msp-day	43	43 人と材料の担当	画面	開始	2027-02-22T08:00:00	2027-02-22T08:00:00	OK
+final	msp-day	43	43 人と材料の担当	画面	終了	2027-02-26T17:00:00	2027-02-26T17:00:00	OK
+final	msp-day	43	43 人と材料の担当	画面	期間（分）	2400	2400	OK
+final	msp-day	43	43 人と材料の担当	画面	完了率	0	0	OK
+final	msp-day	43	43 人と材料の担当	画面	マイルストーン	0	0	OK
+final	msp-day	43	43 人と材料の担当	画面	担当	見本 青木=0.5; 見本コンクリート（材料）=0.5	見本 青木=0.5; 見本コンクリート（材料）=20	要確認
+final	msp-day	43	43 人と材料の担当	画面	作業時間（分）	見本 青木=1200; 見本コンクリート（材料）=1200	見本 青木=1200; 見本コンクリート（材料）=20	要確認
+final	msp-day	52	52 FS ラグ +2日	画面	開始	2027-03-08T08:00:00	2027-03-08T08:00:00	OK
+final	msp-day	52	52 FS ラグ +2日	画面	終了	2027-03-09T17:00:00	2027-03-09T17:00:00	OK
+final	msp-day	52	52 FS ラグ +2日	画面	期間（分）	960	960	OK
+final	msp-day	52	52 FS ラグ +2日	画面	完了率	0	0	OK
+final	msp-day	52	52 FS ラグ +2日	画面	マイルストーン	0	0	OK
+final	msp-day	52	52 FS ラグ +2日	画面	先行	50:FS+960	50:FS+960	OK
+final	msp-day	57	57 先行2つ FS と FS +4時間	画面	開始	2027-03-08T08:00:00	2027-03-08T08:00:00	OK
+final	msp-day	57	57 先行2つ FS と FS +4時間	画面	終了	2027-03-09T17:00:00	2027-03-09T17:00:00	OK
+final	msp-day	57	57 先行2つ FS と FS +4時間	画面	期間（分）	960	960	OK
+final	msp-day	57	57 先行2つ FS と FS +4時間	画面	完了率	0	0	OK
+final	msp-day	57	57 先行2つ FS と FS +4時間	画面	マイルストーン	0	0	OK
+final	msp-day	57	57 先行2つ FS と FS +4時間	画面	先行	51:FS+0; 54:FS+240	51:FS+0; 54:FS+240	OK
+final	msp-day	61	61 日勤の暦で 0:00 に終わる	画面	開始	2027-02-22T08:00:00	2027-02-22T08:00:00	OK
+final	msp-day	61	61 日勤の暦で 0:00 に終わる	画面	終了	2027-02-27T00:00:00	2027-02-26T17:00:00	既知
+final	msp-day	61	61 日勤の暦で 0:00 に終わる	画面	期間（分）	2400	2400	OK
+final	msp-day	61	61 日勤の暦で 0:00 に終わる	画面	完了率	0	0	OK
+final	msp-day	61	61 日勤の暦で 0:00 に終わる	画面	マイルストーン	0	0	OK
+final	msp-day	61	61 日勤の暦で 0:00 に終わる	画面	担当	見本 青木=1	見本 青木=1	OK
+final	msp-day	61	61 日勤の暦で 0:00 に終わる	画面	作業時間（分）	見本 青木=2400	見本 青木=2400	OK
+final	msp-long-name	1	（255 字）	画面	名前	（255 字）	（255 字）	OK
+final	msp-long-name	2	（256 字）	画面	名前	（256 字）	（255 字）	要確認
+final	msp-long-name	3	（512 字）	画面	名前	（512 字）	（255 字）	要確認
+placeholder	edited-a	1	A 進行中	画面	終了	2026-04-17T17:00:00	2026-04-10T17:00:00	要確認
+placeholder	edited-a	1	A 進行中	画面	期間（分）	4800	2400	要確認
+placeholder	edited-a	1	A 進行中	画面	実績の終了	2026-04-17T17:00:00	2026-04-10T17:00:00	要確認
+placeholder	edited-a	1	A 進行中	画面	中断	2026-04-17T17:00:00	2026-04-10T17:00:00	要確認
+placeholder	edited-a	2	B 着手だけ	画面	完了率	50	0	要確認
+placeholder	edited-a	2	B 着手だけ	画面	中断	2026-04-10T17:00:00	2026-04-06T08:00:00	要確認
+placeholder	edited-a	3	C 分割	画面	終了	2026-04-24T17:00:00	2026-04-17T17:00:00	要確認
+placeholder	edited-a	3	C 分割	画面	期間（分）	7200	4800	要確認
+placeholder	edited-a	3	C 分割	画面	中断	2026-04-15T12:00:00	2026-04-10T17:00:00	要確認
+placeholder	edited-a	5	E 未着手	画面	完了率	50	0	要確認
+placeholder	edited-a	5	E 未着手	画面	中断	2026-04-10T17:00:00	2026-04-06T08:00:00	要確認
+material-forms	f01-draft	1	1 材料 10 個 50%	画面	完了率	50	1	要確認
+material-forms	f01-draft	1	1 材料 10 個 50%	画面	開始	2027-02-22T08:00:00	2027-02-22T08:00:00	OK
+material-forms	f01-draft	1	1 材料 10 個 50%	画面	終了	2027-02-26T17:00:00	2027-02-26T17:00:00	OK
+material-forms	f01-draft	1	1 材料 10 個 50%	画面	期間（分）	2400	2400	OK
+material-forms	f01-draft	1	1 材料 10 個 50%	画面	実績の開始	2027-02-22T08:00:00	2027-02-22T08:00:00	OK
+material-forms	f01-draft	1	1 材料 10 個 50%	画面	担当	見本コンクリート=10	見本コンクリート=10	OK
+material-forms	f01-draft	1	1 材料 10 個 50%	画面	作業時間（分）	見本コンクリート=10	見本コンクリート=10	OK
+material-forms	f01-draft	1	1 材料 10 個 50%	画面	実績の作業時間（分）	見本コンクリート=5	見本コンクリート=5	OK
+material-forms	f01-draft	2	2 材料 10 個 完了	画面	完了率	100	100	OK
+material-forms	f01-draft	2	2 材料 10 個 完了	画面	開始	2027-02-22T08:00:00	2027-02-22T08:00:00	OK
+material-forms	f01-draft	2	2 材料 10 個 完了	画面	終了	2027-02-26T17:00:00	2027-02-23T09:00:00	要確認
+material-forms	f01-draft	2	2 材料 10 個 完了	画面	期間（分）	2400	480	要確認
+material-forms	f01-draft	2	2 材料 10 個 完了	画面	実績の開始	2027-02-22T08:00:00	2027-02-22T08:00:00	OK
+material-forms	f01-draft	2	2 材料 10 個 完了	画面	実績の終了	2027-02-26T17:00:00	2027-02-23T09:00:00	要確認
+material-forms	f01-draft	2	2 材料 10 個 完了	画面	担当	見本コンクリート=10	見本コンクリート=10	OK
+material-forms	f01-draft	2	2 材料 10 個 完了	画面	作業時間（分）	見本コンクリート=10	見本コンクリート=10	OK
+material-forms	f01-draft	2	2 材料 10 個 完了	画面	実績の作業時間（分）	見本コンクリート=10	見本コンクリート=10	OK
+material-forms	f01-draft	9	9 費用だけ 50%	画面	完了率	50	0	要確認
+material-forms	f01-draft	9	9 費用だけ 50%	画面	開始	2027-02-22T08:00:00	2027-02-22T08:00:00	OK
+material-forms	f01-draft	9	9 費用だけ 50%	画面	終了	2027-02-26T17:00:00	2027-02-26T17:00:00	OK
+material-forms	f01-draft	9	9 費用だけ 50%	画面	期間（分）	2400	2400	OK
+material-forms	f01-draft	9	9 費用だけ 50%	画面	実績の開始	2027-02-22T08:00:00	2027-02-22T08:00:00	OK
+material-forms	f01-draft	9	9 費用だけ 50%	画面	担当	見本旅費=	見本旅費=	OK
+material-forms	f01-draft	9	9 費用だけ 50%	画面	作業時間（分）	見本旅費=	見本旅費=	OK
+material-forms	f01-draft	9	9 費用だけ 50%	画面	実績の作業時間（分）	見本旅費=	見本旅費=	OK
+material-forms	f05-stop	1	1 材料 10 個 50%	画面	完了率	50	50	OK
+material-forms	f05-stop	1	1 材料 10 個 50%	画面	開始	2027-02-22T08:00:00	2027-02-22T08:00:00	OK
+material-forms	f05-stop	1	1 材料 10 個 50%	画面	終了	2027-02-26T17:00:00	2027-02-26T17:00:00	OK
+material-forms	f05-stop	1	1 材料 10 個 50%	画面	期間（分）	2400	2400	OK
+material-forms	f05-stop	1	1 材料 10 個 50%	画面	実績の開始	2027-02-22T08:00:00	2027-02-22T08:00:00	OK
+material-forms	f05-stop	1	1 材料 10 個 50%	画面	担当	見本コンクリート=10	見本コンクリート=10	OK
+material-forms	f05-stop	1	1 材料 10 個 50%	画面	作業時間（分）	見本コンクリート=10	見本コンクリート=10	OK
+material-forms	f05-stop	1	1 材料 10 個 50%	画面	実績の作業時間（分）	見本コンクリート=5	見本コンクリート=5	OK
+material-forms	f05-stop	2	2 材料 10 個 完了	画面	完了率	100	100	OK
+material-forms	f05-stop	2	2 材料 10 個 完了	画面	開始	2027-02-22T08:00:00	2027-02-22T08:00:00	OK
+material-forms	f05-stop	2	2 材料 10 個 完了	画面	終了	2027-02-26T17:00:00	2027-02-22T17:00:00	要確認
+material-forms	f05-stop	2	2 材料 10 個 完了	画面	期間（分）	2400	480	要確認
+material-forms	f05-stop	2	2 材料 10 個 完了	画面	実績の開始	2027-02-22T08:00:00	2027-02-22T08:00:00	OK
+material-forms	f05-stop	2	2 材料 10 個 完了	画面	実績の終了	2027-02-26T17:00:00	2027-02-22T17:00:00	要確認
+material-forms	f05-stop	2	2 材料 10 個 完了	画面	担当	見本コンクリート=10	見本コンクリート=10	OK
+material-forms	f05-stop	2	2 材料 10 個 完了	画面	作業時間（分）	見本コンクリート=10	見本コンクリート=10	OK
+material-forms	f05-stop	2	2 材料 10 個 完了	画面	実績の作業時間（分）	見本コンクリート=10	見本コンクリート=10	OK
+material-forms	q1-quantity	1	1 量の無い材料 Units だけ（下書きのまま） 0%	画面	完了率	0	0	OK
+material-forms	q1-quantity	1	1 量の無い材料 Units だけ（下書きのまま） 0%	画面	開始	2027-02-22T08:00:00	2027-02-22T08:00:00	OK
+material-forms	q1-quantity	1	1 量の無い材料 Units だけ（下書きのまま） 0%	画面	終了	2027-02-26T17:00:00	2027-02-26T17:00:00	OK
+material-forms	q1-quantity	1	1 量の無い材料 Units だけ（下書きのまま） 0%	画面	期間（分）	2400	2400	OK
+material-forms	q1-quantity	1	1 量の無い材料 Units だけ（下書きのまま） 0%	画面	担当	見本コンクリート=1	見本コンクリート=40	要確認
+material-forms	q1-quantity	1	1 量の無い材料 Units だけ（下書きのまま） 0%	画面	作業時間（分）	見本コンクリート=1	見本コンクリート=40	要確認
+material-forms	q1-quantity	1	1 量の無い材料 Units だけ（下書きのまま） 0%	画面	実績の作業時間（分）	見本コンクリート=0	見本コンクリート=0	OK
+material-forms	q1-quantity	4	4 量の無い材料 Units・Work PT1H 0%	画面	完了率	0	0	OK
+material-forms	q1-quantity	4	4 量の無い材料 Units・Work PT1H 0%	画面	開始	2027-02-22T08:00:00	2027-02-22T08:00:00	OK
+material-forms	q1-quantity	4	4 量の無い材料 Units・Work PT1H 0%	画面	終了	2027-02-26T17:00:00	2027-02-26T17:00:00	OK
+material-forms	q1-quantity	4	4 量の無い材料 Units・Work PT1H 0%	画面	期間（分）	2400	2400	OK
+material-forms	q1-quantity	4	4 量の無い材料 Units・Work PT1H 0%	画面	担当	見本コンクリート=1	見本コンクリート=1	OK
+material-forms	q1-quantity	4	4 量の無い材料 Units・Work PT1H 0%	画面	作業時間（分）	見本コンクリート=1	見本コンクリート=1	OK
+material-forms	q1-quantity	4	4 量の無い材料 Units・Work PT1H 0%	画面	実績の作業時間（分）	見本コンクリート=0	見本コンクリート=0	OK
+material-final	a1-draft	29	29 マイルストーンと材料 10 個 未着手	画面	完了率	0	0	OK
+material-final	a1-draft	29	29 マイルストーンと材料 10 個 未着手	画面	開始	2027-02-22T08:00:00	2027-02-22T08:00:00	OK
+material-final	a1-draft	29	29 マイルストーンと材料 10 個 未着手	画面	終了	2027-02-22T08:00:00	2027-02-22T09:00:00	要確認
+material-final	a1-draft	29	29 マイルストーンと材料 10 個 未着手	画面	期間（分）	0	60	要確認
+material-final	a1-draft	29	29 マイルストーンと材料 10 個 未着手	画面	担当	見本コンクリート=10	見本コンクリート=10	OK
+material-final	a1-draft	29	29 マイルストーンと材料 10 個 未着手	画面	作業時間（分）	見本コンクリート=10	見本コンクリート=10	OK
+material-final	a1-draft	29	29 マイルストーンと材料 10 個 未着手	画面	実績の作業時間（分）	見本コンクリート=0	見本コンクリート=0	OK
+material-final	a2-draft-edited	6	6 材料 1 日に 10 個 50%（GRS で 100% に変更）	画面	完了率	100	100	OK
+material-final	a2-draft-edited	6	6 材料 1 日に 10 個 50%（GRS で 100% に変更）	画面	開始	2027-02-22T08:00:00	2027-02-22T08:00:00	OK
+material-final	a2-draft-edited	6	6 材料 1 日に 10 個 50%（GRS で 100% に変更）	画面	終了	2027-02-25T17:00:00	2027-02-26T15:24:00	要確認
+material-final	a2-draft-edited	6	6 材料 1 日に 10 個 50%（GRS で 100% に変更）	画面	期間（分）	1920	2304	要確認
+material-final	a2-draft-edited	6	6 材料 1 日に 10 個 50%（GRS で 100% に変更）	画面	実績の開始	2027-02-22T08:00:00	2027-02-22T08:00:00	OK
+material-final	a2-draft-edited	6	6 材料 1 日に 10 個 50%（GRS で 100% に変更）	画面	実績の終了	2027-02-25T17:00:00	2027-02-26T15:24:00	要確認
+material-final	a2-draft-edited	6	6 材料 1 日に 10 個 50%（GRS で 100% に変更）	画面	担当	見本コンクリート=1.25	見本コンクリート=1.5625	要確認
+material-final	a2-draft-edited	6	6 材料 1 日に 10 個 50%（GRS で 100% に変更）	画面	作業時間（分）	見本コンクリート=50	見本コンクリート=50	OK
+material-final	a2-draft-edited	6	6 材料 1 日に 10 個 50%（GRS で 100% に変更）	画面	実績の作業時間（分）	見本コンクリート=50	見本コンクリート=50	OK
+material-final	c1-fixed-duration	1	1 材料 10 個 完了	画面	完了率	100	100	OK
+material-final	c1-fixed-duration	1	1 材料 10 個 完了	画面	開始	2027-02-22T08:00:00	2027-02-22T08:00:00	OK
+material-final	c1-fixed-duration	1	1 材料 10 個 完了	画面	終了	2027-02-26T17:00:00	2027-02-26T17:00:00	OK
+material-final	c1-fixed-duration	1	1 材料 10 個 完了	画面	期間（分）	2400	2400	OK
+material-final	c1-fixed-duration	1	1 材料 10 個 完了	画面	実績の開始	2027-02-22T08:00:00	2027-02-22T08:00:00	OK
+material-final	c1-fixed-duration	1	1 材料 10 個 完了	画面	実績の終了	2027-02-26T17:00:00	2027-02-26T17:00:00	OK
+material-final	c1-fixed-duration	1	1 材料 10 個 完了	画面	担当	見本コンクリート=10	見本コンクリート=10	OK
+material-final	c1-fixed-duration	1	1 材料 10 個 完了	画面	作業時間（分）	見本コンクリート=10	見本コンクリート=10	OK
+material-final	c1-fixed-duration	1	1 材料 10 個 完了	画面	実績の作業時間（分）	見本コンクリート=10	見本コンクリート=10	OK
+material-last-3	e6-weekend-open-by-day	1	1 土日だけ 割り当て無し 未着手	画面	完了率	0	0	OK
+material-last-3	e6-weekend-open-by-day	1	1 土日だけ 割り当て無し 未着手	画面	開始	2027-02-27T08:00:00	2027-02-22T08:00:00	要確認
+material-last-3	e6-weekend-open-by-day	1	1 土日だけ 割り当て無し 未着手	画面	終了	2027-02-28T17:00:00	2027-02-22T08:00:00	要確認
+material-last-3	e6-weekend-open-by-day	1	1 土日だけ 割り当て無し 未着手	画面	期間（分）	960	0	要確認
+material-last-3	e6-weekend-open-by-day	1	1 土日だけ 割り当て無し 未着手	画面	費用の金額	0	0	OK
+material-last-3	e6-weekend-open-by-day	1	1 土日だけ 割り当て無し 未着手	画面	マイルストーン		1	記録
+material-last-3	f7-weekend-open-by-week	1	1 土日だけ 割り当て無し 未着手	画面	完了率	0	0	OK
+material-last-3	f7-weekend-open-by-week	1	1 土日だけ 割り当て無し 未着手	画面	開始	2027-02-27T08:00:00	2027-02-22T08:00:00	要確認
+material-last-3	f7-weekend-open-by-week	1	1 土日だけ 割り当て無し 未着手	画面	終了	2027-02-28T17:00:00	2027-02-22T08:00:00	要確認
+material-last-3	f7-weekend-open-by-week	1	1 土日だけ 割り当て無し 未着手	画面	期間（分）	960	0	要確認
+material-last-3	f7-weekend-open-by-week	1	1 土日だけ 割り当て無し 未着手	画面	費用の金額	0	0	OK
+material-last-3	f7-weekend-open-by-week	1	1 土日だけ 割り当て無し 未着手	画面	マイルストーン		1	記録
+material-last-3	g8-weekend-task-calendar	1	1 土日だけ 割り当て無し 未着手	画面	完了率	0	0	OK
+material-last-3	g8-weekend-task-calendar	1	1 土日だけ 割り当て無し 未着手	画面	開始	2027-02-27T08:00:00	2027-02-22T08:00:00	要確認
+material-last-3	g8-weekend-task-calendar	1	1 土日だけ 割り当て無し 未着手	画面	終了	2027-02-28T17:00:00	2027-02-22T08:00:00	要確認
+material-last-3	g8-weekend-task-calendar	1	1 土日だけ 割り当て無し 未着手	画面	期間（分）	960	0	要確認
+material-last-3	g8-weekend-task-calendar	1	1 土日だけ 割り当て無し 未着手	画面	費用の金額	0	0	OK
+material-last-3	g8-weekend-task-calendar	1	1 土日だけ 割り当て無し 未着手	画面	マイルストーン		1	記録
+material-last-3	h9-weekend-forced	4	4 土日だけ 材料 10 個 未着手	画面	完了率	0	0	OK
+material-last-3	h9-weekend-forced	4	4 土日だけ 材料 10 個 未着手	画面	開始	2027-02-27T08:00:00	2027-02-22T08:00:00	要確認
+material-last-3	h9-weekend-forced	4	4 土日だけ 材料 10 個 未着手	画面	終了	2027-02-28T17:00:00	2027-02-22T09:00:00	要確認
+material-last-3	h9-weekend-forced	4	4 土日だけ 材料 10 個 未着手	画面	期間（分）	0	60	要確認
+material-last-3	h9-weekend-forced	4	4 土日だけ 材料 10 個 未着手	画面	担当	見本コンクリート=10	見本コンクリート=10	OK
+material-last-3	h9-weekend-forced	4	4 土日だけ 材料 10 個 未着手	画面	作業時間（分）	見本コンクリート=10	見本コンクリート=10	OK
+material-last-3	h9-weekend-forced	4	4 土日だけ 材料 10 個 未着手	画面	実績の作業時間（分）	見本コンクリート=0	見本コンクリート=0	OK
+material-last-3	h9-weekend-forced	4	4 土日だけ 材料 10 個 未着手	画面	費用の金額	0	0	OK
+material-last-3	h9-weekend-forced	4	4 土日だけ 材料 10 個 未着手	画面	マイルストーン		0	記録
+material-last-3	h9-weekend-forced	6	6 土日だけ 材料 10 個 完了	画面	完了率	100	100	OK
+material-last-3	h9-weekend-forced	6	6 土日だけ 材料 10 個 完了	画面	開始	2027-02-27T08:00:00	2027-02-27T08:00:00	OK
+material-last-3	h9-weekend-forced	6	6 土日だけ 材料 10 個 完了	画面	終了	2027-02-28T17:00:00	2027-02-28T17:00:00	OK
+material-last-3	h9-weekend-forced	6	6 土日だけ 材料 10 個 完了	画面	期間（分）	0	0	OK
+material-last-3	h9-weekend-forced	6	6 土日だけ 材料 10 個 完了	画面	実績の開始	2027-02-27T08:00:00	2027-02-27T08:00:00	OK
+material-last-3	h9-weekend-forced	6	6 土日だけ 材料 10 個 完了	画面	実績の終了	2027-02-28T17:00:00	2027-02-28T17:00:00	OK
+material-last-3	h9-weekend-forced	6	6 土日だけ 材料 10 個 完了	画面	担当	見本コンクリート=10	見本コンクリート=0	要確認
+material-last-3	h9-weekend-forced	6	6 土日だけ 材料 10 個 完了	画面	作業時間（分）	見本コンクリート=10	見本コンクリート=0	要確認
+material-last-3	h9-weekend-forced	6	6 土日だけ 材料 10 個 完了	画面	実績の作業時間（分）	見本コンクリート=10	見本コンクリート=0	要確認
+material-last-3	h9-weekend-forced	6	6 土日だけ 材料 10 個 完了	画面	費用の金額	0	0	OK
+material-last-3	h9-weekend-forced	6	6 土日だけ 材料 10 個 完了	画面	マイルストーン		1	記録
+material-last-3	h9-weekend-forced	7	7 土日だけ 材料 1 日に 10 個 未着手	画面	完了率	0	0	OK
+material-last-3	h9-weekend-forced	7	7 土日だけ 材料 1 日に 10 個 未着手	画面	開始	2027-02-27T08:00:00	2027-02-22T08:00:00	要確認
+material-last-3	h9-weekend-forced	7	7 土日だけ 材料 1 日に 10 個 未着手	画面	終了	2027-02-28T17:00:00	2027-02-23T17:00:00	要確認
+material-last-3	h9-weekend-forced	7	7 土日だけ 材料 1 日に 10 個 未着手	画面	期間（分）	0	960	要確認
+material-last-3	h9-weekend-forced	7	7 土日だけ 材料 1 日に 10 個 未着手	画面	担当	見本コンクリート=1.25	見本コンクリート=1.25	OK
+material-last-3	h9-weekend-forced	7	7 土日だけ 材料 1 日に 10 個 未着手	画面	作業時間（分）	見本コンクリート=20	見本コンクリート=20	OK
+material-last-3	h9-weekend-forced	7	7 土日だけ 材料 1 日に 10 個 未着手	画面	実績の作業時間（分）	見本コンクリート=0	見本コンクリート=0	OK
+material-last-3	h9-weekend-forced	7	7 土日だけ 材料 1 日に 10 個 未着手	画面	費用の金額	0	0	OK
+material-last-3	h9-weekend-forced	7	7 土日だけ 材料 1 日に 10 個 未着手	画面	マイルストーン		0	記録
+material-last-3	h9-weekend-forced	10	10 土日だけ 費用だけ 未着手	画面	完了率	0	0	OK
+material-last-3	h9-weekend-forced	10	10 土日だけ 費用だけ 未着手	画面	開始	2027-02-27T08:00:00	2027-02-22T08:00:00	要確認
+material-last-3	h9-weekend-forced	10	10 土日だけ 費用だけ 未着手	画面	終了	2027-02-28T17:00:00	2027-03-18T15:00:00	要確認
+material-last-3	h9-weekend-forced	10	10 土日だけ 費用だけ 未着手	画面	期間（分）	0	9000	要確認
+material-last-3	h9-weekend-forced	10	10 土日だけ 費用だけ 未着手	画面	担当	見本旅費=	見本旅費=	OK
+material-last-3	h9-weekend-forced	10	10 土日だけ 費用だけ 未着手	画面	作業時間（分）	見本旅費=	見本旅費=	OK
+material-last-3	h9-weekend-forced	10	10 土日だけ 費用だけ 未着手	画面	実績の作業時間（分）	見本旅費=	見本旅費=	OK
+material-last-3	h9-weekend-forced	10	10 土日だけ 費用だけ 未着手	画面	費用の金額	0	0	OK
+material-last-3	h9-weekend-forced	10	10 土日だけ 費用だけ 未着手	画面	マイルストーン		0	記録
+material-last-3	e6-weekend-open-by-day			XML	Calendar 1/Exception「休日出勤」/DayWorking	1	0	
+material-last-3	e6-weekend-open-by-day			XML	Calendar 1/Exception「休日出勤」/Occurrences	1	2	
+material-last-3	e6-weekend-open-by-day			XML	Calendar 1/Exception「休日出勤」/EnteredByOccurrences	0	0	
+material-last-3	e6-weekend-open-by-day			XML	Calendar 1/Exception「休日出勤」/WorkingTimes	無し	無し	
+material-last-3	e6-weekend-open-by-day			XML	Calendar 1/WeekDay 1/DayWorking	0	0	
+material-last-3	e6-weekend-open-by-day			XML	Calendar 1/WeekDay 1/WorkingTimes	無し	無し	
+material-last-3	e6-weekend-open-by-day			XML	Calendar 1/WeekDay 7/DayWorking	0	0	
+material-last-3	e6-weekend-open-by-day			XML	Calendar 1/WeekDay 7/WorkingTimes	無し	無し	
+material-last-3	f7-weekend-open-by-week			XML	Calendar 1/WeekDay 1/DayWorking	1	0	
+material-last-3	f7-weekend-open-by-week			XML	Calendar 1/WeekDay 1/WorkingTimes	無し	無し	
+material-last-3	f7-weekend-open-by-week			XML	Calendar 1/WeekDay 7/DayWorking	1	0	
+material-last-3	f7-weekend-open-by-week			XML	Calendar 1/WeekDay 7/WorkingTimes	無し	無し	
+material-last-3	g8-weekend-task-calendar			XML	Calendar 1/WeekDay 1/DayWorking	0	0	
+material-last-3	g8-weekend-task-calendar			XML	Calendar 1/WeekDay 1/WorkingTimes	無し	無し	
+material-last-3	g8-weekend-task-calendar			XML	Calendar 1/WeekDay 7/DayWorking	0	0	
+material-last-3	g8-weekend-task-calendar			XML	Calendar 1/WeekDay 7/WorkingTimes	無し	無し	
+material-last-3	g8-weekend-task-calendar			XML	Calendar 2/Exception「休日出勤」/DayWorking	1	0	
+material-last-3	g8-weekend-task-calendar			XML	Calendar 2/Exception「休日出勤」/Occurrences	1	2	
+material-last-3	g8-weekend-task-calendar			XML	Calendar 2/Exception「休日出勤」/EnteredByOccurrences	0	0	
+material-last-3	g8-weekend-task-calendar			XML	Calendar 2/Exception「休日出勤」/WorkingTimes	無し	無し	
+material-last-3	g8-weekend-task-calendar			XML	Calendar 2/WeekDay 1/DayWorking	0	0	
+material-last-3	g8-weekend-task-calendar			XML	Calendar 2/WeekDay 1/WorkingTimes	無し	無し	
+material-last-3	g8-weekend-task-calendar			XML	Calendar 2/WeekDay 7/DayWorking	0	0	
+material-last-3	g8-weekend-task-calendar			XML	Calendar 2/WeekDay 7/WorkingTimes	無し	無し	
+material-last-3	h9-weekend-forced			XML	Calendar 1/WeekDay 1/DayWorking	0	0	
+material-last-3	h9-weekend-forced			XML	Calendar 1/WeekDay 1/WorkingTimes	無し	無し	
+material-last-3	h9-weekend-forced			XML	Calendar 1/WeekDay 7/DayWorking	0	0	
+material-last-3	h9-weekend-forced			XML	Calendar 1/WeekDay 7/WorkingTimes	無し	無し	
+material-weekend	d1-weekend-closed	1	1 土日だけ 割り当て無し 未着手	画面	完了率	0	0	OK
+material-weekend	d1-weekend-closed	1	1 土日だけ 割り当て無し 未着手	画面	開始	2027-02-27T08:00:00	2027-02-27T08:00:00	OK
+material-weekend	d1-weekend-closed	1	1 土日だけ 割り当て無し 未着手	画面	終了	2027-02-28T17:00:00	2027-02-27T08:00:00	要確認
+material-weekend	d1-weekend-closed	1	1 土日だけ 割り当て無し 未着手	画面	期間（分）	0	0	OK
+material-weekend	d1-weekend-closed	1	1 土日だけ 割り当て無し 未着手	画面	費用の金額	0	0	OK
+material-weekend	d1-weekend-closed	1	1 土日だけ 割り当て無し 未着手	画面	マイルストーン		1	記録
+material-weekend	d1-weekend-closed	2	2 土日だけ 割り当て無し 途中	画面	完了率	0	99	要確認
+material-weekend	d1-weekend-closed	2	2 土日だけ 割り当て無し 途中	画面	開始	2027-02-27T08:00:00	2027-02-27T08:00:00	OK
+material-weekend	d1-weekend-closed	2	2 土日だけ 割り当て無し 途中	画面	終了	2027-02-28T17:00:00	2027-02-27T08:00:00	要確認
+material-weekend	d1-weekend-closed	2	2 土日だけ 割り当て無し 途中	画面	期間（分）	0	0	OK
+material-weekend	d1-weekend-closed	2	2 土日だけ 割り当て無し 途中	画面	実績の開始	2027-02-27T08:00:00	2027-02-27T08:00:00	OK
+material-weekend	d1-weekend-closed	2	2 土日だけ 割り当て無し 途中	画面	費用の金額	0	0	OK
+material-weekend	d1-weekend-closed	2	2 土日だけ 割り当て無し 途中	画面	マイルストーン		1	記録
+material-weekend	d1-weekend-closed	4	4 土日だけ 材料 10 個 未着手	画面	完了率	0	0	OK
+material-weekend	d1-weekend-closed	4	4 土日だけ 材料 10 個 未着手	画面	開始	2027-02-27T08:00:00	2027-02-27T08:00:00	OK
+material-weekend	d1-weekend-closed	4	4 土日だけ 材料 10 個 未着手	画面	終了	2027-02-28T17:00:00	2027-02-27T08:00:00	要確認
+material-weekend	d1-weekend-closed	4	4 土日だけ 材料 10 個 未着手	画面	期間（分）	0	0	OK
+material-weekend	d1-weekend-closed	4	4 土日だけ 材料 10 個 未着手	画面	費用の金額	0	0	OK
+material-weekend	d1-weekend-closed	4	4 土日だけ 材料 10 個 未着手	画面	マイルストーン		1	記録
+material-weekend	d1-weekend-closed	5	5 土日だけ 材料 10 個 途中	画面	完了率	0	99	要確認
+material-weekend	d1-weekend-closed	5	5 土日だけ 材料 10 個 途中	画面	開始	2027-02-27T08:00:00	2027-02-27T08:00:00	OK
+material-weekend	d1-weekend-closed	5	5 土日だけ 材料 10 個 途中	画面	終了	2027-02-28T17:00:00	2027-02-27T08:00:00	要確認
+material-weekend	d1-weekend-closed	5	5 土日だけ 材料 10 個 途中	画面	期間（分）	0	0	OK
+material-weekend	d1-weekend-closed	5	5 土日だけ 材料 10 個 途中	画面	実績の開始	2027-02-27T08:00:00	2027-02-27T08:00:00	OK
+material-weekend	d1-weekend-closed	5	5 土日だけ 材料 10 個 途中	画面	費用の金額	0	0	OK
+material-weekend	d1-weekend-closed	5	5 土日だけ 材料 10 個 途中	画面	マイルストーン		1	記録
+material-weekend	d1-weekend-closed	7	7 土日だけ 材料 1 日に 10 個 未着手	画面	完了率	0	0	OK
+material-weekend	d1-weekend-closed	7	7 土日だけ 材料 1 日に 10 個 未着手	画面	開始	2027-02-27T08:00:00	2027-02-27T08:00:00	OK
+material-weekend	d1-weekend-closed	7	7 土日だけ 材料 1 日に 10 個 未着手	画面	終了	2027-02-28T17:00:00	2027-02-27T08:00:00	要確認
+material-weekend	d1-weekend-closed	7	7 土日だけ 材料 1 日に 10 個 未着手	画面	期間（分）	0	0	OK
+material-weekend	d1-weekend-closed	7	7 土日だけ 材料 1 日に 10 個 未着手	画面	費用の金額	0	0	OK
+material-weekend	d1-weekend-closed	7	7 土日だけ 材料 1 日に 10 個 未着手	画面	マイルストーン		1	記録
+material-weekend	d1-weekend-closed	8	8 土日だけ 材料 1 日に 10 個 途中	画面	完了率	0	99	要確認
+material-weekend	d1-weekend-closed	8	8 土日だけ 材料 1 日に 10 個 途中	画面	開始	2027-02-27T08:00:00	2027-02-27T08:00:00	OK
+material-weekend	d1-weekend-closed	8	8 土日だけ 材料 1 日に 10 個 途中	画面	終了	2027-02-28T17:00:00	2027-02-27T08:00:00	要確認
+material-weekend	d1-weekend-closed	8	8 土日だけ 材料 1 日に 10 個 途中	画面	期間（分）	0	0	OK
+material-weekend	d1-weekend-closed	8	8 土日だけ 材料 1 日に 10 個 途中	画面	実績の開始	2027-02-27T08:00:00	2027-02-27T08:00:00	OK
+material-weekend	d1-weekend-closed	8	8 土日だけ 材料 1 日に 10 個 途中	画面	費用の金額	0	0	OK
+material-weekend	d1-weekend-closed	8	8 土日だけ 材料 1 日に 10 個 途中	画面	マイルストーン		1	記録
+material-weekend	d1-weekend-closed	10	10 土日だけ 費用だけ 未着手	画面	完了率	0	0	OK
+material-weekend	d1-weekend-closed	10	10 土日だけ 費用だけ 未着手	画面	開始	2027-02-27T08:00:00	2027-02-27T08:00:00	OK
+material-weekend	d1-weekend-closed	10	10 土日だけ 費用だけ 未着手	画面	終了	2027-02-28T17:00:00	2027-02-27T08:00:00	要確認
+material-weekend	d1-weekend-closed	10	10 土日だけ 費用だけ 未着手	画面	期間（分）	0	0	OK
+material-weekend	d1-weekend-closed	10	10 土日だけ 費用だけ 未着手	画面	費用の金額	0	0	OK
+material-weekend	d1-weekend-closed	10	10 土日だけ 費用だけ 未着手	画面	マイルストーン		1	記録
+material-weekend	d1-weekend-closed	11	11 土日だけ 費用だけ 途中	画面	完了率	0	99	要確認
+material-weekend	d1-weekend-closed	11	11 土日だけ 費用だけ 途中	画面	開始	2027-02-27T08:00:00	2027-02-27T08:00:00	OK
+material-weekend	d1-weekend-closed	11	11 土日だけ 費用だけ 途中	画面	終了	2027-02-28T17:00:00	2027-02-27T08:00:00	要確認
+material-weekend	d1-weekend-closed	11	11 土日だけ 費用だけ 途中	画面	期間（分）	0	0	OK
+material-weekend	d1-weekend-closed	11	11 土日だけ 費用だけ 途中	画面	実績の開始	2027-02-27T08:00:00	2027-02-27T08:00:00	OK
+material-weekend	d1-weekend-closed	11	11 土日だけ 費用だけ 途中	画面	費用の金額	0	0	OK
+material-weekend	d1-weekend-closed	11	11 土日だけ 費用だけ 途中	画面	マイルストーン		1	記録
+material-weekend	d1-weekend-closed	12	12 土日だけ 費用だけ 完了	画面	完了率	100	100	OK
+material-weekend	d1-weekend-closed	12	12 土日だけ 費用だけ 完了	画面	開始	2027-02-27T08:00:00	2027-02-27T08:00:00	OK
+material-weekend	d1-weekend-closed	12	12 土日だけ 費用だけ 完了	画面	終了	2027-02-28T17:00:00	2027-02-28T17:00:00	OK
+material-weekend	d1-weekend-closed	12	12 土日だけ 費用だけ 完了	画面	期間（分）	0	0	OK
+material-weekend	d1-weekend-closed	12	12 土日だけ 費用だけ 完了	画面	実績の開始	2027-02-27T08:00:00	2027-02-27T08:00:00	OK
+material-weekend	d1-weekend-closed	12	12 土日だけ 費用だけ 完了	画面	実績の終了	2027-02-28T17:00:00	2027-02-28T17:00:00	OK
+material-weekend	d1-weekend-closed	12	12 土日だけ 費用だけ 完了	画面	費用の金額	0	0	OK
+material-weekend	d1-weekend-closed	12	12 土日だけ 費用だけ 完了	画面	マイルストーン		1	記録
+material-weekend	d1-weekend-closed	13	13 土日だけ 人だけ 未着手	画面	完了率	0	0	OK
+material-weekend	d1-weekend-closed	13	13 土日だけ 人だけ 未着手	画面	開始	2027-02-27T08:00:00	2027-02-27T08:00:00	OK
+material-weekend	d1-weekend-closed	13	13 土日だけ 人だけ 未着手	画面	終了	2027-02-28T17:00:00	2027-02-27T08:00:00	要確認
+material-weekend	d1-weekend-closed	13	13 土日だけ 人だけ 未着手	画面	期間（分）	0	0	OK
+material-weekend	d1-weekend-closed	13	13 土日だけ 人だけ 未着手	画面	担当	見本 青木=1	見本 青木=0	要確認
+material-weekend	d1-weekend-closed	13	13 土日だけ 人だけ 未着手	画面	作業時間（分）	見本 青木=0	見本 青木=0	OK
+material-weekend	d1-weekend-closed	13	13 土日だけ 人だけ 未着手	画面	実績の作業時間（分）	見本 青木=0	見本 青木=0	OK
+material-weekend	d1-weekend-closed	13	13 土日だけ 人だけ 未着手	画面	費用の金額	0	0	OK
+material-weekend	d1-weekend-closed	13	13 土日だけ 人だけ 未着手	画面	マイルストーン		1	記録
+material-weekend	d1-weekend-closed	14	14 土日だけ 人だけ 途中	画面	完了率	0	99	要確認
+material-weekend	d1-weekend-closed	14	14 土日だけ 人だけ 途中	画面	開始	2027-02-27T08:00:00	2027-02-27T08:00:00	OK
+material-weekend	d1-weekend-closed	14	14 土日だけ 人だけ 途中	画面	終了	2027-02-28T17:00:00	2027-02-28T17:00:00	OK
+material-weekend	d1-weekend-closed	14	14 土日だけ 人だけ 途中	画面	期間（分）	0	0	OK
+material-weekend	d1-weekend-closed	14	14 土日だけ 人だけ 途中	画面	実績の開始	2027-02-27T08:00:00	2027-02-27T08:00:00	OK
+material-weekend	d1-weekend-closed	14	14 土日だけ 人だけ 途中	画面	担当	見本 青木=1	見本 青木=0	要確認
+material-weekend	d1-weekend-closed	14	14 土日だけ 人だけ 途中	画面	作業時間（分）	見本 青木=0	見本 青木=0	OK
+material-weekend	d1-weekend-closed	14	14 土日だけ 人だけ 途中	画面	実績の作業時間（分）	見本 青木=0	見本 青木=0	OK
+material-weekend	d1-weekend-closed	14	14 土日だけ 人だけ 途中	画面	費用の金額	0	0	OK
+material-weekend	d1-weekend-closed	14	14 土日だけ 人だけ 途中	画面	マイルストーン		1	記録
+material-weekend	d1-weekend-closed	17	17 土日だけ 人と材料 10 個と費用 途中	画面	完了率	0	99	要確認
+material-weekend	d1-weekend-closed	17	17 土日だけ 人と材料 10 個と費用 途中	画面	開始	2027-02-27T08:00:00	2027-02-27T08:00:00	OK
+material-weekend	d1-weekend-closed	17	17 土日だけ 人と材料 10 個と費用 途中	画面	終了	2027-02-28T17:00:00	2027-02-28T17:00:00	OK
+material-weekend	d1-weekend-closed	17	17 土日だけ 人と材料 10 個と費用 途中	画面	期間（分）	0	0	OK
+material-weekend	d1-weekend-closed	17	17 土日だけ 人と材料 10 個と費用 途中	画面	実績の開始	2027-02-27T08:00:00	2027-02-27T08:00:00	OK
+material-weekend	d1-weekend-closed	17	17 土日だけ 人と材料 10 個と費用 途中	画面	担当	見本 青木=1	見本 青木=0	要確認
+material-weekend	d1-weekend-closed	17	17 土日だけ 人と材料 10 個と費用 途中	画面	作業時間（分）	見本 青木=0	見本 青木=0	OK
+material-weekend	d1-weekend-closed	17	17 土日だけ 人と材料 10 個と費用 途中	画面	実績の作業時間（分）	見本 青木=0	見本 青木=0	OK
+material-weekend	d1-weekend-closed	17	17 土日だけ 人と材料 10 個と費用 途中	画面	費用の金額	0	0	OK
+material-weekend	d1-weekend-closed	17	17 土日だけ 人と材料 10 個と費用 途中	画面	マイルストーン		1	記録
+material-weekend	d1-weekend-closed	29	29 金曜から日曜 人だけ 途中	画面	完了率	99	100	要確認
+material-weekend	d1-weekend-closed	29	29 金曜から日曜 人だけ 途中	画面	開始	2027-02-26T08:00:00	2027-02-26T08:00:00	OK
+material-weekend	d1-weekend-closed	29	29 金曜から日曜 人だけ 途中	画面	終了	2027-02-28T17:00:00	2027-02-26T17:00:00	要確認
+material-weekend	d1-weekend-closed	29	29 金曜から日曜 人だけ 途中	画面	期間（分）	480	480	OK
+material-weekend	d1-weekend-closed	29	29 金曜から日曜 人だけ 途中	画面	実績の開始	2027-02-26T08:00:00	2027-02-26T08:00:00	OK
+material-weekend	d1-weekend-closed	29	29 金曜から日曜 人だけ 途中	画面	実績の終了		2027-02-26T17:00:00	要確認
+material-weekend	d1-weekend-closed	29	29 金曜から日曜 人だけ 途中	画面	担当	見本 青木=1	見本 青木=1	OK
+material-weekend	d1-weekend-closed	29	29 金曜から日曜 人だけ 途中	画面	作業時間（分）	見本 青木=480	見本 青木=480	OK
+material-weekend	d1-weekend-closed	29	29 金曜から日曜 人だけ 途中	画面	実績の作業時間（分）	見本 青木=480	見本 青木=480	OK
+material-weekend	d1-weekend-closed	29	29 金曜から日曜 人だけ 途中	画面	費用の金額	0	0	OK
+material-weekend	d1-weekend-closed	29	29 金曜から日曜 人だけ 途中	画面	マイルストーン		0	記録
+material-weekend	d1-weekend-closed	35	35 土日をまたぐ 2/22〜3/3 人と材料 10 個 途中	画面	完了率	63	63	OK
+material-weekend	d1-weekend-closed	35	35 土日をまたぐ 2/22〜3/3 人と材料 10 個 途中	画面	開始	2027-02-22T08:00:00	2027-02-22T08:00:00	OK
+material-weekend	d1-weekend-closed	35	35 土日をまたぐ 2/22〜3/3 人と材料 10 個 途中	画面	終了	2027-03-03T17:00:00	2027-03-03T17:00:00	OK
+material-weekend	d1-weekend-closed	35	35 土日をまたぐ 2/22〜3/3 人と材料 10 個 途中	画面	期間（分）	3840	3840	OK
+material-weekend	d1-weekend-closed	35	35 土日をまたぐ 2/22〜3/3 人と材料 10 個 途中	画面	実績の開始	2027-02-22T08:00:00	2027-02-22T08:00:00	OK
+material-weekend	d1-weekend-closed	35	35 土日をまたぐ 2/22〜3/3 人と材料 10 個 途中	画面	担当	見本 青木=1; 見本コンクリート=10	見本 青木=1; 見本コンクリート=10	OK
+material-weekend	d1-weekend-closed	35	35 土日をまたぐ 2/22〜3/3 人と材料 10 個 途中	画面	作業時間（分）	見本 青木=3840; 見本コンクリート=10	見本 青木=3840; 見本コンクリート=10	OK
+material-weekend	d1-weekend-closed	35	35 土日をまたぐ 2/22〜3/3 人と材料 10 個 途中	画面	実績の作業時間（分）	見本 青木=2400; 見本コンクリート=6.25	見本 青木=2419.2; 見本コンクリート=6.3	要確認
+material-weekend	d1-weekend-closed	35	35 土日をまたぐ 2/22〜3/3 人と材料 10 個 途中	画面	費用の金額	0	0	OK
+material-weekend	d1-weekend-closed	35	35 土日をまたぐ 2/22〜3/3 人と材料 10 個 途中	画面	マイルストーン		0	記録
+material-weekend	d1-weekend-closed	37	37 実績が土日の 2 日あるマイルストーンと材料 10 個 完了	画面	完了率	100	100	OK
+material-weekend	d1-weekend-closed	37	37 実績が土日の 2 日あるマイルストーンと材料 10 個 完了	画面	開始	2027-02-27T08:00:00	2027-02-27T08:00:00	OK
+material-weekend	d1-weekend-closed	37	37 実績が土日の 2 日あるマイルストーンと材料 10 個 完了	画面	終了	2027-02-28T17:00:00	2027-02-28T17:00:00	OK
+material-weekend	d1-weekend-closed	37	37 実績が土日の 2 日あるマイルストーンと材料 10 個 完了	画面	期間（分）	0	0	OK
+material-weekend	d1-weekend-closed	37	37 実績が土日の 2 日あるマイルストーンと材料 10 個 完了	画面	実績の開始	2027-02-27T08:00:00	2027-02-27T08:00:00	OK
+material-weekend	d1-weekend-closed	37	37 実績が土日の 2 日あるマイルストーンと材料 10 個 完了	画面	実績の終了	2027-02-28T17:00:00	2027-02-28T17:00:00	OK
+material-weekend	d1-weekend-closed	37	37 実績が土日の 2 日あるマイルストーンと材料 10 個 完了	画面	費用の金額	0	0	OK
+material-weekend	d1-weekend-closed	37	37 実績が土日の 2 日あるマイルストーンと材料 10 個 完了	画面	マイルストーン		1	記録
+material-weekend	e2-weekend-open-by-day	1	1 土日だけ 割り当て無し 未着手	画面	完了率	0	0	OK
+material-weekend	e2-weekend-open-by-day	1	1 土日だけ 割り当て無し 未着手	画面	開始	2027-02-27T08:00:00	2027-02-27T08:00:00	OK
+material-weekend	e2-weekend-open-by-day	1	1 土日だけ 割り当て無し 未着手	画面	終了	2027-02-28T17:00:00	2027-02-28T17:00:00	OK
+material-weekend	e2-weekend-open-by-day	1	1 土日だけ 割り当て無し 未着手	画面	期間（分）	960	960	OK
+material-weekend	e2-weekend-open-by-day	1	1 土日だけ 割り当て無し 未着手	画面	費用の金額	0	0	OK
+material-weekend	e2-weekend-open-by-day	1	1 土日だけ 割り当て無し 未着手	画面	マイルストーン		0	記録
+material-weekend	e2-weekend-open-by-day	2	2 土日だけ 割り当て無し 途中	画面	完了率	50	50	OK
+material-weekend	e2-weekend-open-by-day	2	2 土日だけ 割り当て無し 途中	画面	開始	2027-02-27T08:00:00	2027-02-27T08:00:00	OK
+material-weekend	e2-weekend-open-by-day	2	2 土日だけ 割り当て無し 途中	画面	終了	2027-02-28T17:00:00	2027-02-28T17:00:00	OK
+material-weekend	e2-weekend-open-by-day	2	2 土日だけ 割り当て無し 途中	画面	期間（分）	960	960	OK
+material-weekend	e2-weekend-open-by-day	2	2 土日だけ 割り当て無し 途中	画面	実績の開始	2027-02-27T08:00:00	2027-02-27T08:00:00	OK
+material-weekend	e2-weekend-open-by-day	2	2 土日だけ 割り当て無し 途中	画面	費用の金額	0	0	OK
+material-weekend	e2-weekend-open-by-day	2	2 土日だけ 割り当て無し 途中	画面	マイルストーン		0	記録
+material-weekend	e2-weekend-open-by-day	4	4 土日だけ 材料 10 個 未着手	画面	完了率	0	0	OK
+material-weekend	e2-weekend-open-by-day	4	4 土日だけ 材料 10 個 未着手	画面	開始	2027-02-27T08:00:00	2027-02-27T08:00:00	OK
+material-weekend	e2-weekend-open-by-day	4	4 土日だけ 材料 10 個 未着手	画面	終了	2027-02-28T17:00:00	2027-02-28T17:00:00	OK
+material-weekend	e2-weekend-open-by-day	4	4 土日だけ 材料 10 個 未着手	画面	期間（分）	960	960	OK
+material-weekend	e2-weekend-open-by-day	4	4 土日だけ 材料 10 個 未着手	画面	担当	見本コンクリート=10	見本コンクリート=10	OK
+material-weekend	e2-weekend-open-by-day	4	4 土日だけ 材料 10 個 未着手	画面	作業時間（分）	見本コンクリート=10	見本コンクリート=10	OK
+material-weekend	e2-weekend-open-by-day	4	4 土日だけ 材料 10 個 未着手	画面	実績の作業時間（分）	見本コンクリート=0	見本コンクリート=0	OK
+material-weekend	e2-weekend-open-by-day	4	4 土日だけ 材料 10 個 未着手	画面	費用の金額	0	0	OK
+material-weekend	e2-weekend-open-by-day	4	4 土日だけ 材料 10 個 未着手	画面	マイルストーン		0	記録
+material-weekend	e2-weekend-open-by-day	7	7 土日だけ 材料 1 日に 10 個 未着手	画面	完了率	0	0	OK
+material-weekend	e2-weekend-open-by-day	7	7 土日だけ 材料 1 日に 10 個 未着手	画面	開始	2027-02-27T08:00:00	2027-02-27T08:00:00	OK
+material-weekend	e2-weekend-open-by-day	7	7 土日だけ 材料 1 日に 10 個 未着手	画面	終了	2027-02-28T17:00:00	2027-02-28T17:00:00	OK
+material-weekend	e2-weekend-open-by-day	7	7 土日だけ 材料 1 日に 10 個 未着手	画面	期間（分）	960	960	OK
+material-weekend	e2-weekend-open-by-day	7	7 土日だけ 材料 1 日に 10 個 未着手	画面	担当	見本コンクリート=1.25	見本コンクリート=1.25	OK
+material-weekend	e2-weekend-open-by-day	7	7 土日だけ 材料 1 日に 10 個 未着手	画面	作業時間（分）	見本コンクリート=20	見本コンクリート=20	OK
+material-weekend	e2-weekend-open-by-day	7	7 土日だけ 材料 1 日に 10 個 未着手	画面	実績の作業時間（分）	見本コンクリート=0	見本コンクリート=0	OK
+material-weekend	e2-weekend-open-by-day	7	7 土日だけ 材料 1 日に 10 個 未着手	画面	費用の金額	0	0	OK
+material-weekend	e2-weekend-open-by-day	7	7 土日だけ 材料 1 日に 10 個 未着手	画面	マイルストーン		0	記録
+material-weekend	e2-weekend-open-by-day	10	10 土日だけ 費用だけ 未着手	画面	完了率	0	0	OK
+material-weekend	e2-weekend-open-by-day	10	10 土日だけ 費用だけ 未着手	画面	開始	2027-02-27T08:00:00	2027-02-27T08:00:00	OK
+material-weekend	e2-weekend-open-by-day	10	10 土日だけ 費用だけ 未着手	画面	終了	2027-02-28T17:00:00	2027-02-28T17:00:00	OK
+material-weekend	e2-weekend-open-by-day	10	10 土日だけ 費用だけ 未着手	画面	期間（分）	960	960	OK
+material-weekend	e2-weekend-open-by-day	10	10 土日だけ 費用だけ 未着手	画面	担当	見本旅費=	見本旅費=	OK
+material-weekend	e2-weekend-open-by-day	10	10 土日だけ 費用だけ 未着手	画面	作業時間（分）	見本旅費=	見本旅費=	OK
+material-weekend	e2-weekend-open-by-day	10	10 土日だけ 費用だけ 未着手	画面	実績の作業時間（分）	見本旅費=	見本旅費=	OK
+material-weekend	e2-weekend-open-by-day	10	10 土日だけ 費用だけ 未着手	画面	費用の金額	0	0	OK
+material-weekend	e2-weekend-open-by-day	10	10 土日だけ 費用だけ 未着手	画面	マイルストーン		0	記録
+material-weekend	e2-weekend-open-by-day	11	11 土日だけ 費用だけ 途中	画面	完了率	50	50	OK
+material-weekend	e2-weekend-open-by-day	11	11 土日だけ 費用だけ 途中	画面	開始	2027-02-27T08:00:00	2027-02-27T08:00:00	OK
+material-weekend	e2-weekend-open-by-day	11	11 土日だけ 費用だけ 途中	画面	終了	2027-02-28T17:00:00	2027-02-28T17:00:00	OK
+material-weekend	e2-weekend-open-by-day	11	11 土日だけ 費用だけ 途中	画面	期間（分）	960	960	OK
+material-weekend	e2-weekend-open-by-day	11	11 土日だけ 費用だけ 途中	画面	実績の開始	2027-02-27T08:00:00	2027-02-27T08:00:00	OK
+material-weekend	e2-weekend-open-by-day	11	11 土日だけ 費用だけ 途中	画面	費用の金額	0	0	OK
+material-weekend	e2-weekend-open-by-day	11	11 土日だけ 費用だけ 途中	画面	マイルストーン		0	記録
+material-weekend	e2-weekend-open-by-day	12	12 土日だけ 費用だけ 完了	画面	完了率	100	100	OK
+material-weekend	e2-weekend-open-by-day	12	12 土日だけ 費用だけ 完了	画面	開始	2027-02-27T08:00:00	2027-02-27T08:00:00	OK
+material-weekend	e2-weekend-open-by-day	12	12 土日だけ 費用だけ 完了	画面	終了	2027-02-28T17:00:00	2027-02-28T17:00:00	OK
+material-weekend	e2-weekend-open-by-day	12	12 土日だけ 費用だけ 完了	画面	期間（分）	960	960	OK
+material-weekend	e2-weekend-open-by-day	12	12 土日だけ 費用だけ 完了	画面	実績の開始	2027-02-27T08:00:00	2027-02-27T08:00:00	OK
+material-weekend	e2-weekend-open-by-day	12	12 土日だけ 費用だけ 完了	画面	実績の終了	2027-02-28T17:00:00	2027-02-28T17:00:00	OK
+material-weekend	e2-weekend-open-by-day	12	12 土日だけ 費用だけ 完了	画面	費用の金額	0	0	OK
+material-weekend	e2-weekend-open-by-day	12	12 土日だけ 費用だけ 完了	画面	マイルストーン		0	記録
+material-weekend	e2-weekend-open-by-day	13	13 土日だけ 人だけ 未着手	画面	完了率	0	0	OK
+material-weekend	e2-weekend-open-by-day	13	13 土日だけ 人だけ 未着手	画面	開始	2027-02-27T08:00:00	2027-02-27T08:00:00	OK
+material-weekend	e2-weekend-open-by-day	13	13 土日だけ 人だけ 未着手	画面	終了	2027-02-28T17:00:00	2027-02-28T17:00:00	OK
+material-weekend	e2-weekend-open-by-day	13	13 土日だけ 人だけ 未着手	画面	期間（分）	960	960	OK
+material-weekend	e2-weekend-open-by-day	13	13 土日だけ 人だけ 未着手	画面	担当	見本 青木=1	見本 青木=1	OK
+material-weekend	e2-weekend-open-by-day	13	13 土日だけ 人だけ 未着手	画面	作業時間（分）	見本 青木=960	見本 青木=960	OK
+material-weekend	e2-weekend-open-by-day	13	13 土日だけ 人だけ 未着手	画面	実績の作業時間（分）	見本 青木=0	見本 青木=0	OK
+material-weekend	e2-weekend-open-by-day	13	13 土日だけ 人だけ 未着手	画面	費用の金額	0	0	OK
+material-weekend	e2-weekend-open-by-day	13	13 土日だけ 人だけ 未着手	画面	マイルストーン		0	記録
+material-weekend	e2-weekend-open-by-day	20	20 金曜から日曜 材料 10 個 途中	画面	完了率	33	33	OK
+material-weekend	e2-weekend-open-by-day	20	20 金曜から日曜 材料 10 個 途中	画面	開始	2027-02-26T08:00:00	2027-02-26T08:00:00	OK
+material-weekend	e2-weekend-open-by-day	20	20 金曜から日曜 材料 10 個 途中	画面	終了	2027-02-28T17:00:00	2027-02-28T17:00:00	OK
+material-weekend	e2-weekend-open-by-day	20	20 金曜から日曜 材料 10 個 途中	画面	期間（分）	1440	1440	OK
+material-weekend	e2-weekend-open-by-day	20	20 金曜から日曜 材料 10 個 途中	画面	実績の開始	2027-02-26T08:00:00	2027-02-26T08:00:00	OK
+material-weekend	e2-weekend-open-by-day	20	20 金曜から日曜 材料 10 個 途中	画面	担当	見本コンクリート=10	見本コンクリート=10	OK
+material-weekend	e2-weekend-open-by-day	20	20 金曜から日曜 材料 10 個 途中	画面	作業時間（分）	見本コンクリート=10	見本コンクリート=10	OK
+material-weekend	e2-weekend-open-by-day	20	20 金曜から日曜 材料 10 個 途中	画面	実績の作業時間（分）	見本コンクリート=3.3333	見本コンクリート=3.3	要確認
+material-weekend	e2-weekend-open-by-day	20	20 金曜から日曜 材料 10 個 途中	画面	費用の金額	0	0	OK
+material-weekend	e2-weekend-open-by-day	20	20 金曜から日曜 材料 10 個 途中	画面	マイルストーン		0	記録
+material-weekend	e2-weekend-open-by-day	23	23 金曜から日曜 材料 1 日に 10 個 途中	画面	完了率	33	33	OK
+material-weekend	e2-weekend-open-by-day	23	23 金曜から日曜 材料 1 日に 10 個 途中	画面	開始	2027-02-26T08:00:00	2027-02-26T08:00:00	OK
+material-weekend	e2-weekend-open-by-day	23	23 金曜から日曜 材料 1 日に 10 個 途中	画面	終了	2027-02-28T17:00:00	2027-02-28T17:00:00	OK
+material-weekend	e2-weekend-open-by-day	23	23 金曜から日曜 材料 1 日に 10 個 途中	画面	期間（分）	1440	1440	OK
+material-weekend	e2-weekend-open-by-day	23	23 金曜から日曜 材料 1 日に 10 個 途中	画面	実績の開始	2027-02-26T08:00:00	2027-02-26T08:00:00	OK
+material-weekend	e2-weekend-open-by-day	23	23 金曜から日曜 材料 1 日に 10 個 途中	画面	担当	見本コンクリート=1.25	見本コンクリート=1.25	OK
+material-weekend	e2-weekend-open-by-day	23	23 金曜から日曜 材料 1 日に 10 個 途中	画面	作業時間（分）	見本コンクリート=30	見本コンクリート=30	OK
+material-weekend	e2-weekend-open-by-day	23	23 金曜から日曜 材料 1 日に 10 個 途中	画面	実績の作業時間（分）	見本コンクリート=10	見本コンクリート=9.9	要確認
+material-weekend	e2-weekend-open-by-day	23	23 金曜から日曜 材料 1 日に 10 個 途中	画面	費用の金額	0	0	OK
+material-weekend	e2-weekend-open-by-day	23	23 金曜から日曜 材料 1 日に 10 個 途中	画面	マイルストーン		0	記録
+material-weekend	e2-weekend-open-by-day	29	29 金曜から日曜 人だけ 途中	画面	完了率	33	33	OK
+material-weekend	e2-weekend-open-by-day	29	29 金曜から日曜 人だけ 途中	画面	開始	2027-02-26T08:00:00	2027-02-26T08:00:00	OK
+material-weekend	e2-weekend-open-by-day	29	29 金曜から日曜 人だけ 途中	画面	終了	2027-02-28T17:00:00	2027-02-28T17:00:00	OK
+material-weekend	e2-weekend-open-by-day	29	29 金曜から日曜 人だけ 途中	画面	期間（分）	1440	1440	OK
+material-weekend	e2-weekend-open-by-day	29	29 金曜から日曜 人だけ 途中	画面	実績の開始	2027-02-26T08:00:00	2027-02-26T08:00:00	OK
+material-weekend	e2-weekend-open-by-day	29	29 金曜から日曜 人だけ 途中	画面	担当	見本 青木=1	見本 青木=1	OK
+material-weekend	e2-weekend-open-by-day	29	29 金曜から日曜 人だけ 途中	画面	作業時間（分）	見本 青木=1440	見本 青木=1440	OK
+material-weekend	e2-weekend-open-by-day	29	29 金曜から日曜 人だけ 途中	画面	実績の作業時間（分）	見本 青木=480	見本 青木=475.2	要確認
+material-weekend	e2-weekend-open-by-day	29	29 金曜から日曜 人だけ 途中	画面	費用の金額	0	0	OK
+material-weekend	e2-weekend-open-by-day	29	29 金曜から日曜 人だけ 途中	画面	マイルストーン		0	記録
+material-weekend	e2-weekend-open-by-day	35	35 土日をまたぐ 2/22〜3/3 人と材料 10 個 途中	画面	完了率	50	50	OK
+material-weekend	e2-weekend-open-by-day	35	35 土日をまたぐ 2/22〜3/3 人と材料 10 個 途中	画面	開始	2027-02-22T08:00:00	2027-02-22T08:00:00	OK
+material-weekend	e2-weekend-open-by-day	35	35 土日をまたぐ 2/22〜3/3 人と材料 10 個 途中	画面	終了	2027-03-03T17:00:00	2027-03-03T17:00:00	OK
+material-weekend	e2-weekend-open-by-day	35	35 土日をまたぐ 2/22〜3/3 人と材料 10 個 途中	画面	期間（分）	4800	4800	OK
+material-weekend	e2-weekend-open-by-day	35	35 土日をまたぐ 2/22〜3/3 人と材料 10 個 途中	画面	実績の開始	2027-02-22T08:00:00	2027-02-22T08:00:00	OK
+material-weekend	e2-weekend-open-by-day	35	35 土日をまたぐ 2/22〜3/3 人と材料 10 個 途中	画面	担当	見本 青木=1; 見本コンクリート=10	見本 青木=1; 見本コンクリート=10	OK
+material-weekend	e2-weekend-open-by-day	35	35 土日をまたぐ 2/22〜3/3 人と材料 10 個 途中	画面	作業時間（分）	見本 青木=4800; 見本コンクリート=10	見本 青木=4800; 見本コンクリート=10	OK
+material-weekend	e2-weekend-open-by-day	35	35 土日をまたぐ 2/22〜3/3 人と材料 10 個 途中	画面	実績の作業時間（分）	見本 青木=2400; 見本コンクリート=5	見本 青木=2400; 見本コンクリート=5	OK
+material-weekend	e2-weekend-open-by-day	35	35 土日をまたぐ 2/22〜3/3 人と材料 10 個 途中	画面	費用の金額	0	0	OK
+material-weekend	e2-weekend-open-by-day	35	35 土日をまたぐ 2/22〜3/3 人と材料 10 個 途中	画面	マイルストーン		0	記録
+material-weekend	e2-weekend-open-by-day	37	37 実績が土日の 2 日あるマイルストーンと材料 10 個 完了	画面	完了率	100	100	OK
+material-weekend	e2-weekend-open-by-day	37	37 実績が土日の 2 日あるマイルストーンと材料 10 個 完了	画面	開始	2027-02-27T08:00:00	2027-02-27T08:00:00	OK
+material-weekend	e2-weekend-open-by-day	37	37 実績が土日の 2 日あるマイルストーンと材料 10 個 完了	画面	終了	2027-02-28T17:00:00	2027-02-28T17:00:00	OK
+material-weekend	e2-weekend-open-by-day	37	37 実績が土日の 2 日あるマイルストーンと材料 10 個 完了	画面	期間（分）	960	960	OK
+material-weekend	e2-weekend-open-by-day	37	37 実績が土日の 2 日あるマイルストーンと材料 10 個 完了	画面	実績の開始	2027-02-27T08:00:00	2027-02-27T08:00:00	OK
+material-weekend	e2-weekend-open-by-day	37	37 実績が土日の 2 日あるマイルストーンと材料 10 個 完了	画面	実績の終了	2027-02-28T17:00:00	2027-02-28T17:00:00	OK
+material-weekend	e2-weekend-open-by-day	37	37 実績が土日の 2 日あるマイルストーンと材料 10 個 完了	画面	担当	見本コンクリート=10	見本コンクリート=10	OK
+material-weekend	e2-weekend-open-by-day	37	37 実績が土日の 2 日あるマイルストーンと材料 10 個 完了	画面	作業時間（分）	見本コンクリート=10	見本コンクリート=10	OK
+material-weekend	e2-weekend-open-by-day	37	37 実績が土日の 2 日あるマイルストーンと材料 10 個 完了	画面	実績の作業時間（分）	見本コンクリート=10	見本コンクリート=10	OK
+material-weekend	e2-weekend-open-by-day	37	37 実績が土日の 2 日あるマイルストーンと材料 10 個 完了	画面	費用の金額	0	0	OK
+material-weekend	e2-weekend-open-by-day	37	37 実績が土日の 2 日あるマイルストーンと材料 10 個 完了	画面	マイルストーン		1	記録
+material-weekend	f3-weekend-open-by-week	1	1 土日だけ 割り当て無し 未着手	画面	完了率	0	0	OK
+material-weekend	f3-weekend-open-by-week	1	1 土日だけ 割り当て無し 未着手	画面	開始	2027-02-27T08:00:00	2027-02-27T08:00:00	OK
+material-weekend	f3-weekend-open-by-week	1	1 土日だけ 割り当て無し 未着手	画面	終了	2027-02-28T17:00:00	2027-02-28T17:00:00	OK
+material-weekend	f3-weekend-open-by-week	1	1 土日だけ 割り当て無し 未着手	画面	期間（分）	960	960	OK
+material-weekend	f3-weekend-open-by-week	1	1 土日だけ 割り当て無し 未着手	画面	費用の金額	0	0	OK
+material-weekend	f3-weekend-open-by-week	1	1 土日だけ 割り当て無し 未着手	画面	マイルストーン		0	記録
+material-weekend	f3-weekend-open-by-week	2	2 土日だけ 割り当て無し 途中	画面	完了率	50	50	OK
+material-weekend	f3-weekend-open-by-week	2	2 土日だけ 割り当て無し 途中	画面	開始	2027-02-27T08:00:00	2027-02-27T08:00:00	OK
+material-weekend	f3-weekend-open-by-week	2	2 土日だけ 割り当て無し 途中	画面	終了	2027-02-28T17:00:00	2027-02-28T17:00:00	OK
+material-weekend	f3-weekend-open-by-week	2	2 土日だけ 割り当て無し 途中	画面	期間（分）	960	960	OK
+material-weekend	f3-weekend-open-by-week	2	2 土日だけ 割り当て無し 途中	画面	実績の開始	2027-02-27T08:00:00	2027-02-27T08:00:00	OK
+material-weekend	f3-weekend-open-by-week	2	2 土日だけ 割り当て無し 途中	画面	費用の金額	0	0	OK
+material-weekend	f3-weekend-open-by-week	2	2 土日だけ 割り当て無し 途中	画面	マイルストーン		0	記録
+material-weekend	f3-weekend-open-by-week	4	4 土日だけ 材料 10 個 未着手	画面	完了率	0	0	OK
+material-weekend	f3-weekend-open-by-week	4	4 土日だけ 材料 10 個 未着手	画面	開始	2027-02-27T08:00:00	2027-02-27T08:00:00	OK
+material-weekend	f3-weekend-open-by-week	4	4 土日だけ 材料 10 個 未着手	画面	終了	2027-02-28T17:00:00	2027-02-28T17:00:00	OK
+material-weekend	f3-weekend-open-by-week	4	4 土日だけ 材料 10 個 未着手	画面	期間（分）	960	960	OK
+material-weekend	f3-weekend-open-by-week	4	4 土日だけ 材料 10 個 未着手	画面	担当	見本コンクリート=10	見本コンクリート=10	OK
+material-weekend	f3-weekend-open-by-week	4	4 土日だけ 材料 10 個 未着手	画面	作業時間（分）	見本コンクリート=10	見本コンクリート=10	OK
+material-weekend	f3-weekend-open-by-week	4	4 土日だけ 材料 10 個 未着手	画面	実績の作業時間（分）	見本コンクリート=0	見本コンクリート=0	OK
+material-weekend	f3-weekend-open-by-week	4	4 土日だけ 材料 10 個 未着手	画面	費用の金額	0	0	OK
+material-weekend	f3-weekend-open-by-week	4	4 土日だけ 材料 10 個 未着手	画面	マイルストーン		0	記録
+material-weekend	f3-weekend-open-by-week	7	7 土日だけ 材料 1 日に 10 個 未着手	画面	完了率	0	0	OK
+material-weekend	f3-weekend-open-by-week	7	7 土日だけ 材料 1 日に 10 個 未着手	画面	開始	2027-02-27T08:00:00	2027-02-27T08:00:00	OK
+material-weekend	f3-weekend-open-by-week	7	7 土日だけ 材料 1 日に 10 個 未着手	画面	終了	2027-02-28T17:00:00	2027-02-28T17:00:00	OK
+material-weekend	f3-weekend-open-by-week	7	7 土日だけ 材料 1 日に 10 個 未着手	画面	期間（分）	960	960	OK
+material-weekend	f3-weekend-open-by-week	7	7 土日だけ 材料 1 日に 10 個 未着手	画面	担当	見本コンクリート=1.25	見本コンクリート=1.25	OK
+material-weekend	f3-weekend-open-by-week	7	7 土日だけ 材料 1 日に 10 個 未着手	画面	作業時間（分）	見本コンクリート=20	見本コンクリート=20	OK
+material-weekend	f3-weekend-open-by-week	7	7 土日だけ 材料 1 日に 10 個 未着手	画面	実績の作業時間（分）	見本コンクリート=0	見本コンクリート=0	OK
+material-weekend	f3-weekend-open-by-week	7	7 土日だけ 材料 1 日に 10 個 未着手	画面	費用の金額	0	0	OK
+material-weekend	f3-weekend-open-by-week	7	7 土日だけ 材料 1 日に 10 個 未着手	画面	マイルストーン		0	記録
+material-weekend	f3-weekend-open-by-week	13	13 土日だけ 人だけ 未着手	画面	完了率	0	0	OK
+material-weekend	f3-weekend-open-by-week	13	13 土日だけ 人だけ 未着手	画面	開始	2027-02-27T08:00:00	2027-02-27T08:00:00	OK
+material-weekend	f3-weekend-open-by-week	13	13 土日だけ 人だけ 未着手	画面	終了	2027-02-28T17:00:00	2027-02-28T17:00:00	OK
+material-weekend	f3-weekend-open-by-week	13	13 土日だけ 人だけ 未着手	画面	期間（分）	960	960	OK
+material-weekend	f3-weekend-open-by-week	13	13 土日だけ 人だけ 未着手	画面	担当	見本 青木=1	見本 青木=1	OK
+material-weekend	f3-weekend-open-by-week	13	13 土日だけ 人だけ 未着手	画面	作業時間（分）	見本 青木=960	見本 青木=960	OK
+material-weekend	f3-weekend-open-by-week	13	13 土日だけ 人だけ 未着手	画面	実績の作業時間（分）	見本 青木=0	見本 青木=0	OK
+material-weekend	f3-weekend-open-by-week	13	13 土日だけ 人だけ 未着手	画面	費用の金額	0	0	OK
+material-weekend	f3-weekend-open-by-week	13	13 土日だけ 人だけ 未着手	画面	マイルストーン		0	記録
+material-weekend	f3-weekend-open-by-week	29	29 金曜から日曜 人だけ 途中	画面	完了率	33	33	OK
+material-weekend	f3-weekend-open-by-week	29	29 金曜から日曜 人だけ 途中	画面	開始	2027-02-26T08:00:00	2027-02-26T08:00:00	OK
+material-weekend	f3-weekend-open-by-week	29	29 金曜から日曜 人だけ 途中	画面	終了	2027-02-28T17:00:00	2027-02-28T17:00:00	OK
+material-weekend	f3-weekend-open-by-week	29	29 金曜から日曜 人だけ 途中	画面	期間（分）	1440	1440	OK
+material-weekend	f3-weekend-open-by-week	29	29 金曜から日曜 人だけ 途中	画面	実績の開始	2027-02-26T08:00:00	2027-02-26T08:00:00	OK
+material-weekend	f3-weekend-open-by-week	29	29 金曜から日曜 人だけ 途中	画面	担当	見本 青木=1	見本 青木=1	OK
+material-weekend	f3-weekend-open-by-week	29	29 金曜から日曜 人だけ 途中	画面	作業時間（分）	見本 青木=1440	見本 青木=1440	OK
+material-weekend	f3-weekend-open-by-week	29	29 金曜から日曜 人だけ 途中	画面	実績の作業時間（分）	見本 青木=480	見本 青木=475.2	要確認
+material-weekend	f3-weekend-open-by-week	29	29 金曜から日曜 人だけ 途中	画面	費用の金額	0	0	OK
+material-weekend	f3-weekend-open-by-week	29	29 金曜から日曜 人だけ 途中	画面	マイルストーン		0	記録
+material-weekend	f3-weekend-open-by-week	35	35 土日をまたぐ 2/22〜3/3 人と材料 10 個 途中	画面	完了率	50	50	OK
+material-weekend	f3-weekend-open-by-week	35	35 土日をまたぐ 2/22〜3/3 人と材料 10 個 途中	画面	開始	2027-02-22T08:00:00	2027-02-22T08:00:00	OK
+material-weekend	f3-weekend-open-by-week	35	35 土日をまたぐ 2/22〜3/3 人と材料 10 個 途中	画面	終了	2027-03-03T17:00:00	2027-03-03T17:00:00	OK
+material-weekend	f3-weekend-open-by-week	35	35 土日をまたぐ 2/22〜3/3 人と材料 10 個 途中	画面	期間（分）	4800	4800	OK
+material-weekend	f3-weekend-open-by-week	35	35 土日をまたぐ 2/22〜3/3 人と材料 10 個 途中	画面	実績の開始	2027-02-22T08:00:00	2027-02-22T08:00:00	OK
+material-weekend	f3-weekend-open-by-week	35	35 土日をまたぐ 2/22〜3/3 人と材料 10 個 途中	画面	担当	見本 青木=1; 見本コンクリート=10	見本 青木=1; 見本コンクリート=10	OK
+material-weekend	f3-weekend-open-by-week	35	35 土日をまたぐ 2/22〜3/3 人と材料 10 個 途中	画面	作業時間（分）	見本 青木=4800; 見本コンクリート=10	見本 青木=4800; 見本コンクリート=10	OK
+material-weekend	f3-weekend-open-by-week	35	35 土日をまたぐ 2/22〜3/3 人と材料 10 個 途中	画面	実績の作業時間（分）	見本 青木=2400; 見本コンクリート=5	見本 青木=2400; 見本コンクリート=5	OK
+material-weekend	f3-weekend-open-by-week	35	35 土日をまたぐ 2/22〜3/3 人と材料 10 個 途中	画面	費用の金額	0	0	OK
+material-weekend	f3-weekend-open-by-week	35	35 土日をまたぐ 2/22〜3/3 人と材料 10 個 途中	画面	マイルストーン		0	記録
+material-weekend	g4-weekend-task-calendar	1	1 土日だけ 割り当て無し 未着手	画面	完了率	0	0	OK
+material-weekend	g4-weekend-task-calendar	1	1 土日だけ 割り当て無し 未着手	画面	開始	2027-02-27T08:00:00	2027-02-27T08:00:00	OK
+material-weekend	g4-weekend-task-calendar	1	1 土日だけ 割り当て無し 未着手	画面	終了	2027-02-28T17:00:00	2027-02-28T17:00:00	OK
+material-weekend	g4-weekend-task-calendar	1	1 土日だけ 割り当て無し 未着手	画面	期間（分）	960	960	OK
+material-weekend	g4-weekend-task-calendar	1	1 土日だけ 割り当て無し 未着手	画面	費用の金額	0	0	OK
+material-weekend	g4-weekend-task-calendar	1	1 土日だけ 割り当て無し 未着手	画面	マイルストーン		0	記録
+material-weekend	g4-weekend-task-calendar	2	2 土日だけ 割り当て無し 途中	画面	完了率	50	50	OK
+material-weekend	g4-weekend-task-calendar	2	2 土日だけ 割り当て無し 途中	画面	開始	2027-02-27T08:00:00	2027-02-27T08:00:00	OK
+material-weekend	g4-weekend-task-calendar	2	2 土日だけ 割り当て無し 途中	画面	終了	2027-02-28T17:00:00	2027-02-28T17:00:00	OK
+material-weekend	g4-weekend-task-calendar	2	2 土日だけ 割り当て無し 途中	画面	期間（分）	960	960	OK
+material-weekend	g4-weekend-task-calendar	2	2 土日だけ 割り当て無し 途中	画面	実績の開始	2027-02-27T08:00:00	2027-02-27T08:00:00	OK
+material-weekend	g4-weekend-task-calendar	2	2 土日だけ 割り当て無し 途中	画面	費用の金額	0	0	OK
+material-weekend	g4-weekend-task-calendar	2	2 土日だけ 割り当て無し 途中	画面	マイルストーン		0	記録
+material-weekend	g4-weekend-task-calendar	4	4 土日だけ 材料 10 個 未着手	画面	完了率	0	0	OK
+material-weekend	g4-weekend-task-calendar	4	4 土日だけ 材料 10 個 未着手	画面	開始	2027-02-27T08:00:00	2027-02-27T08:00:00	OK
+material-weekend	g4-weekend-task-calendar	4	4 土日だけ 材料 10 個 未着手	画面	終了	2027-02-28T17:00:00	2027-02-28T17:00:00	OK
+material-weekend	g4-weekend-task-calendar	4	4 土日だけ 材料 10 個 未着手	画面	期間（分）	960	960	OK
+material-weekend	g4-weekend-task-calendar	4	4 土日だけ 材料 10 個 未着手	画面	担当	見本コンクリート=10	見本コンクリート=10	OK
+material-weekend	g4-weekend-task-calendar	4	4 土日だけ 材料 10 個 未着手	画面	作業時間（分）	見本コンクリート=10	見本コンクリート=10	OK
+material-weekend	g4-weekend-task-calendar	4	4 土日だけ 材料 10 個 未着手	画面	実績の作業時間（分）	見本コンクリート=0	見本コンクリート=0	OK
+material-weekend	g4-weekend-task-calendar	4	4 土日だけ 材料 10 個 未着手	画面	費用の金額	0	0	OK
+material-weekend	g4-weekend-task-calendar	4	4 土日だけ 材料 10 個 未着手	画面	マイルストーン		0	記録
+material-weekend	g4-weekend-task-calendar	7	7 土日だけ 材料 1 日に 10 個 未着手	画面	完了率	0	0	OK
+material-weekend	g4-weekend-task-calendar	7	7 土日だけ 材料 1 日に 10 個 未着手	画面	開始	2027-02-27T08:00:00	2027-02-27T08:00:00	OK
+material-weekend	g4-weekend-task-calendar	7	7 土日だけ 材料 1 日に 10 個 未着手	画面	終了	2027-02-28T17:00:00	2027-02-28T17:00:00	OK
+material-weekend	g4-weekend-task-calendar	7	7 土日だけ 材料 1 日に 10 個 未着手	画面	期間（分）	960	960	OK
+material-weekend	g4-weekend-task-calendar	7	7 土日だけ 材料 1 日に 10 個 未着手	画面	担当	見本コンクリート=1.25	見本コンクリート=1.25	OK
+material-weekend	g4-weekend-task-calendar	7	7 土日だけ 材料 1 日に 10 個 未着手	画面	作業時間（分）	見本コンクリート=20	見本コンクリート=20	OK
+material-weekend	g4-weekend-task-calendar	7	7 土日だけ 材料 1 日に 10 個 未着手	画面	実績の作業時間（分）	見本コンクリート=0	見本コンクリート=0	OK
+material-weekend	g4-weekend-task-calendar	7	7 土日だけ 材料 1 日に 10 個 未着手	画面	費用の金額	0	0	OK
+material-weekend	g4-weekend-task-calendar	7	7 土日だけ 材料 1 日に 10 個 未着手	画面	マイルストーン		0	記録
+material-weekend	g4-weekend-task-calendar	13	13 土日だけ 人だけ 未着手	画面	完了率	0	0	OK
+material-weekend	g4-weekend-task-calendar	13	13 土日だけ 人だけ 未着手	画面	開始	2027-02-27T08:00:00	2027-02-27T08:00:00	OK
+material-weekend	g4-weekend-task-calendar	13	13 土日だけ 人だけ 未着手	画面	終了	2027-02-28T17:00:00	2027-02-28T17:00:00	OK
+material-weekend	g4-weekend-task-calendar	13	13 土日だけ 人だけ 未着手	画面	期間（分）	960	960	OK
+material-weekend	g4-weekend-task-calendar	13	13 土日だけ 人だけ 未着手	画面	担当	見本 青木=1	見本 青木=1	OK
+material-weekend	g4-weekend-task-calendar	13	13 土日だけ 人だけ 未着手	画面	作業時間（分）	見本 青木=960	見本 青木=960	OK
+material-weekend	g4-weekend-task-calendar	13	13 土日だけ 人だけ 未着手	画面	実績の作業時間（分）	見本 青木=0	見本 青木=0	OK
+material-weekend	g4-weekend-task-calendar	13	13 土日だけ 人だけ 未着手	画面	費用の金額	0	0	OK
+material-weekend	g4-weekend-task-calendar	13	13 土日だけ 人だけ 未着手	画面	マイルストーン		0	記録
+material-weekend	g4-weekend-task-calendar	29	29 金曜から日曜 人だけ 途中	画面	完了率	99	100	要確認
+material-weekend	g4-weekend-task-calendar	29	29 金曜から日曜 人だけ 途中	画面	開始	2027-02-26T08:00:00	2027-02-26T08:00:00	OK
+material-weekend	g4-weekend-task-calendar	29	29 金曜から日曜 人だけ 途中	画面	終了	2027-02-28T17:00:00	2027-02-26T17:00:00	要確認
+material-weekend	g4-weekend-task-calendar	29	29 金曜から日曜 人だけ 途中	画面	期間（分）	480	480	OK
+material-weekend	g4-weekend-task-calendar	29	29 金曜から日曜 人だけ 途中	画面	実績の開始	2027-02-26T08:00:00	2027-02-26T08:00:00	OK
+material-weekend	g4-weekend-task-calendar	29	29 金曜から日曜 人だけ 途中	画面	実績の終了		2027-02-26T17:00:00	要確認
+material-weekend	g4-weekend-task-calendar	29	29 金曜から日曜 人だけ 途中	画面	担当	見本 青木=1	見本 青木=1	OK
+material-weekend	g4-weekend-task-calendar	29	29 金曜から日曜 人だけ 途中	画面	作業時間（分）	見本 青木=480	見本 青木=480	OK
+material-weekend	g4-weekend-task-calendar	29	29 金曜から日曜 人だけ 途中	画面	実績の作業時間（分）	見本 青木=480	見本 青木=480	OK
+material-weekend	g4-weekend-task-calendar	29	29 金曜から日曜 人だけ 途中	画面	費用の金額	0	0	OK
+material-weekend	g4-weekend-task-calendar	29	29 金曜から日曜 人だけ 途中	画面	マイルストーン		0	記録
+material-weekend	g4-weekend-task-calendar	35	35 土日をまたぐ 2/22〜3/3 人と材料 10 個 途中	画面	完了率	63	63	OK
+material-weekend	g4-weekend-task-calendar	35	35 土日をまたぐ 2/22〜3/3 人と材料 10 個 途中	画面	開始	2027-02-22T08:00:00	2027-02-22T08:00:00	OK
+material-weekend	g4-weekend-task-calendar	35	35 土日をまたぐ 2/22〜3/3 人と材料 10 個 途中	画面	終了	2027-03-03T17:00:00	2027-03-03T17:00:00	OK
+material-weekend	g4-weekend-task-calendar	35	35 土日をまたぐ 2/22〜3/3 人と材料 10 個 途中	画面	期間（分）	3840	3840	OK
+material-weekend	g4-weekend-task-calendar	35	35 土日をまたぐ 2/22〜3/3 人と材料 10 個 途中	画面	実績の開始	2027-02-22T08:00:00	2027-02-22T08:00:00	OK
+material-weekend	g4-weekend-task-calendar	35	35 土日をまたぐ 2/22〜3/3 人と材料 10 個 途中	画面	担当	見本 青木=1; 見本コンクリート=10	見本 青木=1; 見本コンクリート=10	OK
+material-weekend	g4-weekend-task-calendar	35	35 土日をまたぐ 2/22〜3/3 人と材料 10 個 途中	画面	作業時間（分）	見本 青木=3840; 見本コンクリート=10	見本 青木=3840; 見本コンクリート=10	OK
+material-weekend	g4-weekend-task-calendar	35	35 土日をまたぐ 2/22〜3/3 人と材料 10 個 途中	画面	実績の作業時間（分）	見本 青木=2400; 見本コンクリート=6.25	見本 青木=2419.2; 見本コンクリート=6.3	要確認
+material-weekend	g4-weekend-task-calendar	35	35 土日をまたぐ 2/22〜3/3 人と材料 10 個 途中	画面	費用の金額	0	0	OK
+material-weekend	g4-weekend-task-calendar	35	35 土日をまたぐ 2/22〜3/3 人と材料 10 個 途中	画面	マイルストーン		0	記録
+material-weekend	d1-weekend-closed	1	1 土日だけ 割り当て無し 未着手	XML	Task/Milestone		1	
+material-weekend	d1-weekend-closed	1	1 土日だけ 割り当て無し 未着手	XML	Task/Start	2027-02-27T08:00:00	2027-02-27T08:00:00	
+material-weekend	d1-weekend-closed	1	1 土日だけ 割り当て無し 未着手	XML	Task/Finish	2027-02-28T17:00:00	2027-02-27T08:00:00	
+material-weekend	d1-weekend-closed	1	1 土日だけ 割り当て無し 未着手	XML	Task/Duration	PT0H0M0S	PT0H0M0S	
+material-weekend	d1-weekend-closed	1	1 土日だけ 割り当て無し 未着手	XML	Task/PercentComplete	0	0	
+material-weekend	d1-weekend-closed	1	1 土日だけ 割り当て無し 未着手	XML	Task/ActualDuration	PT0H0M0S	PT0H0M0S	
+material-weekend	d1-weekend-closed	1	1 土日だけ 割り当て無し 未着手	XML	Task/RemainingDuration	PT0H0M0S	PT0H0M0S	
+material-weekend	d1-weekend-closed	2	2 土日だけ 割り当て無し 途中	XML	Task/Milestone		1	
+material-weekend	d1-weekend-closed	2	2 土日だけ 割り当て無し 途中	XML	Task/Start	2027-02-27T08:00:00	2027-02-27T08:00:00	
+material-weekend	d1-weekend-closed	2	2 土日だけ 割り当て無し 途中	XML	Task/Finish	2027-02-28T17:00:00	2027-02-27T08:00:00	
+material-weekend	d1-weekend-closed	2	2 土日だけ 割り当て無し 途中	XML	Task/Duration	PT0H0M0S	PT0H0M0S	
+material-weekend	d1-weekend-closed	2	2 土日だけ 割り当て無し 途中	XML	Task/PercentComplete	0	99	
+material-weekend	d1-weekend-closed	2	2 土日だけ 割り当て無し 途中	XML	Task/ActualStart	2027-02-27T08:00:00	2027-02-27T08:00:00	
+material-weekend	d1-weekend-closed	2	2 土日だけ 割り当て無し 途中	XML	Task/Stop	2027-02-27T17:00:00	2027-02-27T08:00:00	
+material-weekend	d1-weekend-closed	2	2 土日だけ 割り当て無し 途中	XML	Task/ActualDuration	PT0H0M0S	PT0H0M0S	
+material-weekend	d1-weekend-closed	2	2 土日だけ 割り当て無し 途中	XML	Task/RemainingDuration	PT0H0M0S	PT0H0M0S	
+material-weekend	d1-weekend-closed	4	4 土日だけ 材料 10 個 未着手	XML	Task/Milestone		1	
+material-weekend	d1-weekend-closed	4	4 土日だけ 材料 10 個 未着手	XML	Task/Start	2027-02-27T08:00:00	2027-02-27T08:00:00	
+material-weekend	d1-weekend-closed	4	4 土日だけ 材料 10 個 未着手	XML	Task/Finish	2027-02-28T17:00:00	2027-02-27T08:00:00	
+material-weekend	d1-weekend-closed	4	4 土日だけ 材料 10 個 未着手	XML	Task/Duration	PT0H0M0S	PT0H0M0S	
+material-weekend	d1-weekend-closed	4	4 土日だけ 材料 10 個 未着手	XML	Task/PercentComplete	0	0	
+material-weekend	d1-weekend-closed	4	4 土日だけ 材料 10 個 未着手	XML	Task/ActualDuration	PT0H0M0S	PT0H0M0S	
+material-weekend	d1-weekend-closed	4	4 土日だけ 材料 10 個 未着手	XML	Task/RemainingDuration	PT0H0M0S	PT0H0M0S	
+material-weekend	d1-weekend-closed	5	5 土日だけ 材料 10 個 途中	XML	Task/Milestone		1	
+material-weekend	d1-weekend-closed	5	5 土日だけ 材料 10 個 途中	XML	Task/Start	2027-02-27T08:00:00	2027-02-27T08:00:00	
+material-weekend	d1-weekend-closed	5	5 土日だけ 材料 10 個 途中	XML	Task/Finish	2027-02-28T17:00:00	2027-02-27T08:00:00	
+material-weekend	d1-weekend-closed	5	5 土日だけ 材料 10 個 途中	XML	Task/Duration	PT0H0M0S	PT0H0M0S	
+material-weekend	d1-weekend-closed	5	5 土日だけ 材料 10 個 途中	XML	Task/PercentComplete	0	99	
+material-weekend	d1-weekend-closed	5	5 土日だけ 材料 10 個 途中	XML	Task/ActualStart	2027-02-27T08:00:00	2027-02-27T08:00:00	
+material-weekend	d1-weekend-closed	5	5 土日だけ 材料 10 個 途中	XML	Task/Stop	2027-02-27T17:00:00	2027-02-27T08:00:00	
+material-weekend	d1-weekend-closed	5	5 土日だけ 材料 10 個 途中	XML	Task/ActualDuration	PT0H0M0S	PT0H0M0S	
+material-weekend	d1-weekend-closed	5	5 土日だけ 材料 10 個 途中	XML	Task/RemainingDuration	PT0H0M0S	PT0H0M0S	
+material-weekend	d1-weekend-closed	7	7 土日だけ 材料 1 日に 10 個 未着手	XML	Task/Milestone		1	
+material-weekend	d1-weekend-closed	7	7 土日だけ 材料 1 日に 10 個 未着手	XML	Task/Start	2027-02-27T08:00:00	2027-02-27T08:00:00	
+material-weekend	d1-weekend-closed	7	7 土日だけ 材料 1 日に 10 個 未着手	XML	Task/Finish	2027-02-28T17:00:00	2027-02-27T08:00:00	
+material-weekend	d1-weekend-closed	7	7 土日だけ 材料 1 日に 10 個 未着手	XML	Task/Duration	PT0H0M0S	PT0H0M0S	
+material-weekend	d1-weekend-closed	7	7 土日だけ 材料 1 日に 10 個 未着手	XML	Task/PercentComplete	0	0	
+material-weekend	d1-weekend-closed	7	7 土日だけ 材料 1 日に 10 個 未着手	XML	Task/ActualDuration	PT0H0M0S	PT0H0M0S	
+material-weekend	d1-weekend-closed	7	7 土日だけ 材料 1 日に 10 個 未着手	XML	Task/RemainingDuration	PT0H0M0S	PT0H0M0S	
+material-weekend	d1-weekend-closed	8	8 土日だけ 材料 1 日に 10 個 途中	XML	Task/Milestone		1	
+material-weekend	d1-weekend-closed	8	8 土日だけ 材料 1 日に 10 個 途中	XML	Task/Start	2027-02-27T08:00:00	2027-02-27T08:00:00	
+material-weekend	d1-weekend-closed	8	8 土日だけ 材料 1 日に 10 個 途中	XML	Task/Finish	2027-02-28T17:00:00	2027-02-27T08:00:00	
+material-weekend	d1-weekend-closed	8	8 土日だけ 材料 1 日に 10 個 途中	XML	Task/Duration	PT0H0M0S	PT0H0M0S	
+material-weekend	d1-weekend-closed	8	8 土日だけ 材料 1 日に 10 個 途中	XML	Task/PercentComplete	0	99	
+material-weekend	d1-weekend-closed	8	8 土日だけ 材料 1 日に 10 個 途中	XML	Task/ActualStart	2027-02-27T08:00:00	2027-02-27T08:00:00	
+material-weekend	d1-weekend-closed	8	8 土日だけ 材料 1 日に 10 個 途中	XML	Task/Stop	2027-02-27T17:00:00	2027-02-27T08:00:00	
+material-weekend	d1-weekend-closed	8	8 土日だけ 材料 1 日に 10 個 途中	XML	Task/ActualDuration	PT0H0M0S	PT0H0M0S	
+material-weekend	d1-weekend-closed	8	8 土日だけ 材料 1 日に 10 個 途中	XML	Task/RemainingDuration	PT0H0M0S	PT0H0M0S	
+material-weekend	d1-weekend-closed	10	10 土日だけ 費用だけ 未着手	XML	Task/Milestone		1	
+material-weekend	d1-weekend-closed	10	10 土日だけ 費用だけ 未着手	XML	Task/Start	2027-02-27T08:00:00	2027-02-27T08:00:00	
+material-weekend	d1-weekend-closed	10	10 土日だけ 費用だけ 未着手	XML	Task/Finish	2027-02-28T17:00:00	2027-02-27T08:00:00	
+material-weekend	d1-weekend-closed	10	10 土日だけ 費用だけ 未着手	XML	Task/Duration	PT0H0M0S	PT0H0M0S	
+material-weekend	d1-weekend-closed	10	10 土日だけ 費用だけ 未着手	XML	Task/PercentComplete	0	0	
+material-weekend	d1-weekend-closed	10	10 土日だけ 費用だけ 未着手	XML	Task/ActualDuration	PT0H0M0S	PT0H0M0S	
+material-weekend	d1-weekend-closed	10	10 土日だけ 費用だけ 未着手	XML	Task/RemainingDuration	PT0H0M0S	PT0H0M0S	
+material-weekend	d1-weekend-closed	11	11 土日だけ 費用だけ 途中	XML	Task/Milestone		1	
+material-weekend	d1-weekend-closed	11	11 土日だけ 費用だけ 途中	XML	Task/Start	2027-02-27T08:00:00	2027-02-27T08:00:00	
+material-weekend	d1-weekend-closed	11	11 土日だけ 費用だけ 途中	XML	Task/Finish	2027-02-28T17:00:00	2027-02-27T08:00:00	
+material-weekend	d1-weekend-closed	11	11 土日だけ 費用だけ 途中	XML	Task/Duration	PT0H0M0S	PT0H0M0S	
+material-weekend	d1-weekend-closed	11	11 土日だけ 費用だけ 途中	XML	Task/PercentComplete	0	99	
+material-weekend	d1-weekend-closed	11	11 土日だけ 費用だけ 途中	XML	Task/ActualStart	2027-02-27T08:00:00	2027-02-27T08:00:00	
+material-weekend	d1-weekend-closed	11	11 土日だけ 費用だけ 途中	XML	Task/Stop	2027-02-27T17:00:00	2027-02-27T08:00:00	
+material-weekend	d1-weekend-closed	11	11 土日だけ 費用だけ 途中	XML	Task/ActualDuration	PT0H0M0S	PT0H0M0S	
+material-weekend	d1-weekend-closed	11	11 土日だけ 費用だけ 途中	XML	Task/RemainingDuration	PT0H0M0S	PT0H0M0S	
+material-weekend	d1-weekend-closed	12	12 土日だけ 費用だけ 完了	XML	Task/Milestone		1	
+material-weekend	d1-weekend-closed	12	12 土日だけ 費用だけ 完了	XML	Task/Start	2027-02-27T08:00:00	2027-02-27T08:00:00	
+material-weekend	d1-weekend-closed	12	12 土日だけ 費用だけ 完了	XML	Task/Finish	2027-02-28T17:00:00	2027-02-28T17:00:00	
+material-weekend	d1-weekend-closed	12	12 土日だけ 費用だけ 完了	XML	Task/Duration	PT0H0M0S	PT0H0M0S	
+material-weekend	d1-weekend-closed	12	12 土日だけ 費用だけ 完了	XML	Task/PercentComplete	100	100	
+material-weekend	d1-weekend-closed	12	12 土日だけ 費用だけ 完了	XML	Task/ActualStart	2027-02-27T08:00:00	2027-02-27T08:00:00	
+material-weekend	d1-weekend-closed	12	12 土日だけ 費用だけ 完了	XML	Task/ActualFinish	2027-02-28T17:00:00	2027-02-28T17:00:00	
+material-weekend	d1-weekend-closed	12	12 土日だけ 費用だけ 完了	XML	Task/Stop		2027-02-28T17:00:00	
+material-weekend	d1-weekend-closed	12	12 土日だけ 費用だけ 完了	XML	Task/ActualDuration	PT0H0M0S	PT0H0M0S	
+material-weekend	d1-weekend-closed	12	12 土日だけ 費用だけ 完了	XML	Task/RemainingDuration	PT0H0M0S	PT0H0M0S	
+material-weekend	d1-weekend-closed	13	13 土日だけ 人だけ 未着手	XML	Task/Milestone		1	
+material-weekend	d1-weekend-closed	13	13 土日だけ 人だけ 未着手	XML	Task/Start	2027-02-27T08:00:00	2027-02-27T08:00:00	
+material-weekend	d1-weekend-closed	13	13 土日だけ 人だけ 未着手	XML	Task/Finish	2027-02-28T17:00:00	2027-02-27T08:00:00	
+material-weekend	d1-weekend-closed	13	13 土日だけ 人だけ 未着手	XML	Task/Duration	PT0H0M0S	PT0H0M0S	
+material-weekend	d1-weekend-closed	13	13 土日だけ 人だけ 未着手	XML	Task/PercentComplete	0	0	
+material-weekend	d1-weekend-closed	13	13 土日だけ 人だけ 未着手	XML	Task/ActualDuration	PT0H0M0S	PT0H0M0S	
+material-weekend	d1-weekend-closed	13	13 土日だけ 人だけ 未着手	XML	Task/RemainingDuration	PT0H0M0S	PT0H0M0S	
+material-weekend	d1-weekend-closed	14	14 土日だけ 人だけ 途中	XML	Task/Milestone		1	
+material-weekend	d1-weekend-closed	14	14 土日だけ 人だけ 途中	XML	Task/Start	2027-02-27T08:00:00	2027-02-27T08:00:00	
+material-weekend	d1-weekend-closed	14	14 土日だけ 人だけ 途中	XML	Task/Finish	2027-02-28T17:00:00	2027-02-28T17:00:00	
+material-weekend	d1-weekend-closed	14	14 土日だけ 人だけ 途中	XML	Task/Duration	PT0H0M0S	PT0H0M0S	
+material-weekend	d1-weekend-closed	14	14 土日だけ 人だけ 途中	XML	Task/PercentComplete	0	99	
+material-weekend	d1-weekend-closed	14	14 土日だけ 人だけ 途中	XML	Task/ActualStart	2027-02-27T08:00:00	2027-02-27T08:00:00	
+material-weekend	d1-weekend-closed	14	14 土日だけ 人だけ 途中	XML	Task/Stop	2027-02-27T17:00:00	2027-02-28T17:00:00	
+material-weekend	d1-weekend-closed	14	14 土日だけ 人だけ 途中	XML	Task/ActualDuration	PT0H0M0S	PT0H0M0S	
+material-weekend	d1-weekend-closed	14	14 土日だけ 人だけ 途中	XML	Task/RemainingDuration	PT0H0M0S	PT0H0M0S	
+material-weekend	d1-weekend-closed	17	17 土日だけ 人と材料 10 個と費用 途中	XML	Task/Milestone		1	
+material-weekend	d1-weekend-closed	17	17 土日だけ 人と材料 10 個と費用 途中	XML	Task/Start	2027-02-27T08:00:00	2027-02-27T08:00:00	
+material-weekend	d1-weekend-closed	17	17 土日だけ 人と材料 10 個と費用 途中	XML	Task/Finish	2027-02-28T17:00:00	2027-02-28T17:00:00	
+material-weekend	d1-weekend-closed	17	17 土日だけ 人と材料 10 個と費用 途中	XML	Task/Duration	PT0H0M0S	PT0H0M0S	
+material-weekend	d1-weekend-closed	17	17 土日だけ 人と材料 10 個と費用 途中	XML	Task/PercentComplete	0	99	
+material-weekend	d1-weekend-closed	17	17 土日だけ 人と材料 10 個と費用 途中	XML	Task/ActualStart	2027-02-27T08:00:00	2027-02-27T08:00:00	
+material-weekend	d1-weekend-closed	17	17 土日だけ 人と材料 10 個と費用 途中	XML	Task/Stop	2027-02-27T17:00:00	2027-02-28T17:00:00	
+material-weekend	d1-weekend-closed	17	17 土日だけ 人と材料 10 個と費用 途中	XML	Task/ActualDuration	PT0H0M0S	PT0H0M0S	
+material-weekend	d1-weekend-closed	17	17 土日だけ 人と材料 10 個と費用 途中	XML	Task/RemainingDuration	PT0H0M0S	PT0H0M0S	
+material-weekend	d1-weekend-closed	29	29 金曜から日曜 人だけ 途中	XML	Task/Milestone		0	
+material-weekend	d1-weekend-closed	29	29 金曜から日曜 人だけ 途中	XML	Task/Start	2027-02-26T08:00:00	2027-02-26T08:00:00	
+material-weekend	d1-weekend-closed	29	29 金曜から日曜 人だけ 途中	XML	Task/Finish	2027-02-28T17:00:00	2027-02-26T17:00:00	
+material-weekend	d1-weekend-closed	29	29 金曜から日曜 人だけ 途中	XML	Task/Duration	PT8H0M0S	PT8H0M0S	
+material-weekend	d1-weekend-closed	29	29 金曜から日曜 人だけ 途中	XML	Task/PercentComplete	99	100	
+material-weekend	d1-weekend-closed	29	29 金曜から日曜 人だけ 途中	XML	Task/ActualStart	2027-02-26T08:00:00	2027-02-26T08:00:00	
+material-weekend	d1-weekend-closed	29	29 金曜から日曜 人だけ 途中	XML	Task/ActualFinish		2027-02-26T17:00:00	
+material-weekend	d1-weekend-closed	29	29 金曜から日曜 人だけ 途中	XML	Task/Stop	2027-02-26T17:00:00	2027-02-26T17:00:00	
+material-weekend	d1-weekend-closed	29	29 金曜から日曜 人だけ 途中	XML	Task/ActualDuration	PT8H0M0S	PT8H0M0S	
+material-weekend	d1-weekend-closed	29	29 金曜から日曜 人だけ 途中	XML	Task/RemainingDuration	PT0H0M0S	PT0H0M0S	
+material-weekend	d1-weekend-closed	35	35 土日をまたぐ 2/22〜3/3 人と材料 10 個 途中	XML	Task/Milestone		0	
+material-weekend	d1-weekend-closed	35	35 土日をまたぐ 2/22〜3/3 人と材料 10 個 途中	XML	Task/Start	2027-02-22T08:00:00	2027-02-22T08:00:00	
+material-weekend	d1-weekend-closed	35	35 土日をまたぐ 2/22〜3/3 人と材料 10 個 途中	XML	Task/Finish	2027-03-03T17:00:00	2027-03-03T17:00:00	
+material-weekend	d1-weekend-closed	35	35 土日をまたぐ 2/22〜3/3 人と材料 10 個 途中	XML	Task/Duration	PT64H0M0S	PT64H0M0S	
+material-weekend	d1-weekend-closed	35	35 土日をまたぐ 2/22〜3/3 人と材料 10 個 途中	XML	Task/PercentComplete	63	63	
+material-weekend	d1-weekend-closed	35	35 土日をまたぐ 2/22〜3/3 人と材料 10 個 途中	XML	Task/ActualStart	2027-02-22T08:00:00	2027-02-22T08:00:00	
+material-weekend	d1-weekend-closed	35	35 土日をまたぐ 2/22〜3/3 人と材料 10 個 途中	XML	Task/Stop	2027-02-26T17:00:00	2027-03-01T08:19:12	
+material-weekend	d1-weekend-closed	35	35 土日をまたぐ 2/22〜3/3 人と材料 10 個 途中	XML	Task/ActualDuration	PT40H0M0S	PT40H19M12S	
+material-weekend	d1-weekend-closed	35	35 土日をまたぐ 2/22〜3/3 人と材料 10 個 途中	XML	Task/RemainingDuration	PT24H0M0S	PT23H40M48S	
+material-weekend	d1-weekend-closed	37	37 実績が土日の 2 日あるマイルストーンと材料 10 個 完了	XML	Task/Milestone	1	1	
+material-weekend	d1-weekend-closed	37	37 実績が土日の 2 日あるマイルストーンと材料 10 個 完了	XML	Task/Start	2027-02-27T08:00:00	2027-02-27T08:00:00	
+material-weekend	d1-weekend-closed	37	37 実績が土日の 2 日あるマイルストーンと材料 10 個 完了	XML	Task/Finish	2027-02-28T17:00:00	2027-02-28T17:00:00	
+material-weekend	d1-weekend-closed	37	37 実績が土日の 2 日あるマイルストーンと材料 10 個 完了	XML	Task/Duration	PT0H0M0S	PT0H0M0S	
+material-weekend	d1-weekend-closed	37	37 実績が土日の 2 日あるマイルストーンと材料 10 個 完了	XML	Task/PercentComplete	100	100	
+material-weekend	d1-weekend-closed	37	37 実績が土日の 2 日あるマイルストーンと材料 10 個 完了	XML	Task/ActualStart	2027-02-27T08:00:00	2027-02-27T08:00:00	
+material-weekend	d1-weekend-closed	37	37 実績が土日の 2 日あるマイルストーンと材料 10 個 完了	XML	Task/ActualFinish	2027-02-28T17:00:00	2027-02-28T17:00:00	
+material-weekend	d1-weekend-closed	37	37 実績が土日の 2 日あるマイルストーンと材料 10 個 完了	XML	Task/Stop		2027-02-28T17:00:00	
+material-weekend	d1-weekend-closed	37	37 実績が土日の 2 日あるマイルストーンと材料 10 個 完了	XML	Task/ActualDuration	PT0H0M0S	PT0H0M0S	
+material-weekend	d1-weekend-closed	37	37 実績が土日の 2 日あるマイルストーンと材料 10 個 完了	XML	Task/RemainingDuration	PT0H0M0S	PT0H0M0S	
+material-weekend	d1-weekend-closed			XML	Calendar 1/WeekDay 1/DayWorking	0	0	
+material-weekend	d1-weekend-closed			XML	Calendar 1/WeekDay 1/WorkingTimes	無し	無し	
+material-weekend	d1-weekend-closed			XML	Calendar 1/WeekDay 7/DayWorking	0	0	
+material-weekend	d1-weekend-closed			XML	Calendar 1/WeekDay 7/WorkingTimes	無し	無し	
+material-weekend	e2-weekend-open-by-day	1	1 土日だけ 割り当て無し 未着手	XML	Task/Milestone		0	
+material-weekend	e2-weekend-open-by-day	1	1 土日だけ 割り当て無し 未着手	XML	Task/Start	2027-02-27T08:00:00	2027-02-27T08:00:00	
+material-weekend	e2-weekend-open-by-day	1	1 土日だけ 割り当て無し 未着手	XML	Task/Finish	2027-02-28T17:00:00	2027-02-28T17:00:00	
+material-weekend	e2-weekend-open-by-day	1	1 土日だけ 割り当て無し 未着手	XML	Task/Duration	PT16H0M0S	PT16H0M0S	
+material-weekend	e2-weekend-open-by-day	1	1 土日だけ 割り当て無し 未着手	XML	Task/PercentComplete	0	0	
+material-weekend	e2-weekend-open-by-day	1	1 土日だけ 割り当て無し 未着手	XML	Task/ActualDuration	PT0H0M0S	PT0H0M0S	
+material-weekend	e2-weekend-open-by-day	1	1 土日だけ 割り当て無し 未着手	XML	Task/RemainingDuration	PT16H0M0S	PT16H0M0S	
+material-weekend	e2-weekend-open-by-day	2	2 土日だけ 割り当て無し 途中	XML	Task/Milestone		0	
+material-weekend	e2-weekend-open-by-day	2	2 土日だけ 割り当て無し 途中	XML	Task/Start	2027-02-27T08:00:00	2027-02-27T08:00:00	
+material-weekend	e2-weekend-open-by-day	2	2 土日だけ 割り当て無し 途中	XML	Task/Finish	2027-02-28T17:00:00	2027-02-28T17:00:00	
+material-weekend	e2-weekend-open-by-day	2	2 土日だけ 割り当て無し 途中	XML	Task/Duration	PT16H0M0S	PT16H0M0S	
+material-weekend	e2-weekend-open-by-day	2	2 土日だけ 割り当て無し 途中	XML	Task/PercentComplete	50	50	
+material-weekend	e2-weekend-open-by-day	2	2 土日だけ 割り当て無し 途中	XML	Task/ActualStart	2027-02-27T08:00:00	2027-02-27T08:00:00	
+material-weekend	e2-weekend-open-by-day	2	2 土日だけ 割り当て無し 途中	XML	Task/Stop	2027-02-27T17:00:00	2027-02-27T17:00:00	
+material-weekend	e2-weekend-open-by-day	2	2 土日だけ 割り当て無し 途中	XML	Task/ActualDuration	PT8H0M0S	PT8H0M0S	
+material-weekend	e2-weekend-open-by-day	2	2 土日だけ 割り当て無し 途中	XML	Task/RemainingDuration	PT8H0M0S	PT8H0M0S	
+material-weekend	e2-weekend-open-by-day	4	4 土日だけ 材料 10 個 未着手	XML	Task/Milestone		0	
+material-weekend	e2-weekend-open-by-day	4	4 土日だけ 材料 10 個 未着手	XML	Task/Start	2027-02-27T08:00:00	2027-02-27T08:00:00	
+material-weekend	e2-weekend-open-by-day	4	4 土日だけ 材料 10 個 未着手	XML	Task/Finish	2027-02-28T17:00:00	2027-02-28T17:00:00	
+material-weekend	e2-weekend-open-by-day	4	4 土日だけ 材料 10 個 未着手	XML	Task/Duration	PT16H0M0S	PT16H0M0S	
+material-weekend	e2-weekend-open-by-day	4	4 土日だけ 材料 10 個 未着手	XML	Task/PercentComplete	0	0	
+material-weekend	e2-weekend-open-by-day	4	4 土日だけ 材料 10 個 未着手	XML	Task/ActualDuration	PT0H0M0S	PT0H0M0S	
+material-weekend	e2-weekend-open-by-day	4	4 土日だけ 材料 10 個 未着手	XML	Task/RemainingDuration	PT16H0M0S	PT16H0M0S	
+material-weekend	e2-weekend-open-by-day	7	7 土日だけ 材料 1 日に 10 個 未着手	XML	Task/Milestone		0	
+material-weekend	e2-weekend-open-by-day	7	7 土日だけ 材料 1 日に 10 個 未着手	XML	Task/Start	2027-02-27T08:00:00	2027-02-27T08:00:00	
+material-weekend	e2-weekend-open-by-day	7	7 土日だけ 材料 1 日に 10 個 未着手	XML	Task/Finish	2027-02-28T17:00:00	2027-02-28T17:00:00	
+material-weekend	e2-weekend-open-by-day	7	7 土日だけ 材料 1 日に 10 個 未着手	XML	Task/Duration	PT16H0M0S	PT16H0M0S	
+material-weekend	e2-weekend-open-by-day	7	7 土日だけ 材料 1 日に 10 個 未着手	XML	Task/PercentComplete	0	0	
+material-weekend	e2-weekend-open-by-day	7	7 土日だけ 材料 1 日に 10 個 未着手	XML	Task/ActualDuration	PT0H0M0S	PT0H0M0S	
+material-weekend	e2-weekend-open-by-day	7	7 土日だけ 材料 1 日に 10 個 未着手	XML	Task/RemainingDuration	PT16H0M0S	PT16H0M0S	
+material-weekend	e2-weekend-open-by-day	10	10 土日だけ 費用だけ 未着手	XML	Task/Milestone		0	
+material-weekend	e2-weekend-open-by-day	10	10 土日だけ 費用だけ 未着手	XML	Task/Start	2027-02-27T08:00:00	2027-02-27T08:00:00	
+material-weekend	e2-weekend-open-by-day	10	10 土日だけ 費用だけ 未着手	XML	Task/Finish	2027-02-28T17:00:00	2027-02-28T17:00:00	
+material-weekend	e2-weekend-open-by-day	10	10 土日だけ 費用だけ 未着手	XML	Task/Duration	PT16H0M0S	PT16H0M0S	
+material-weekend	e2-weekend-open-by-day	10	10 土日だけ 費用だけ 未着手	XML	Task/PercentComplete	0	0	
+material-weekend	e2-weekend-open-by-day	10	10 土日だけ 費用だけ 未着手	XML	Task/ActualDuration	PT0H0M0S	PT0H0M0S	
+material-weekend	e2-weekend-open-by-day	10	10 土日だけ 費用だけ 未着手	XML	Task/RemainingDuration	PT16H0M0S	PT16H0M0S	
+material-weekend	e2-weekend-open-by-day	11	11 土日だけ 費用だけ 途中	XML	Task/Milestone		0	
+material-weekend	e2-weekend-open-by-day	11	11 土日だけ 費用だけ 途中	XML	Task/Start	2027-02-27T08:00:00	2027-02-27T08:00:00	
+material-weekend	e2-weekend-open-by-day	11	11 土日だけ 費用だけ 途中	XML	Task/Finish	2027-02-28T17:00:00	2027-02-28T17:00:00	
+material-weekend	e2-weekend-open-by-day	11	11 土日だけ 費用だけ 途中	XML	Task/Duration	PT16H0M0S	PT16H0M0S	
+material-weekend	e2-weekend-open-by-day	11	11 土日だけ 費用だけ 途中	XML	Task/PercentComplete	50	50	
+material-weekend	e2-weekend-open-by-day	11	11 土日だけ 費用だけ 途中	XML	Task/ActualStart	2027-02-27T08:00:00	2027-02-27T08:00:00	
+material-weekend	e2-weekend-open-by-day	11	11 土日だけ 費用だけ 途中	XML	Task/Stop	2027-02-27T17:00:00	2027-02-27T17:00:00	
+material-weekend	e2-weekend-open-by-day	11	11 土日だけ 費用だけ 途中	XML	Task/ActualDuration	PT8H0M0S	PT8H0M0S	
+material-weekend	e2-weekend-open-by-day	11	11 土日だけ 費用だけ 途中	XML	Task/RemainingDuration	PT8H0M0S	PT8H0M0S	
+material-weekend	e2-weekend-open-by-day	12	12 土日だけ 費用だけ 完了	XML	Task/Milestone		0	
+material-weekend	e2-weekend-open-by-day	12	12 土日だけ 費用だけ 完了	XML	Task/Start	2027-02-27T08:00:00	2027-02-27T08:00:00	
+material-weekend	e2-weekend-open-by-day	12	12 土日だけ 費用だけ 完了	XML	Task/Finish	2027-02-28T17:00:00	2027-02-28T17:00:00	
+material-weekend	e2-weekend-open-by-day	12	12 土日だけ 費用だけ 完了	XML	Task/Duration	PT16H0M0S	PT16H0M0S	
+material-weekend	e2-weekend-open-by-day	12	12 土日だけ 費用だけ 完了	XML	Task/PercentComplete	100	100	
+material-weekend	e2-weekend-open-by-day	12	12 土日だけ 費用だけ 完了	XML	Task/ActualStart	2027-02-27T08:00:00	2027-02-27T08:00:00	
+material-weekend	e2-weekend-open-by-day	12	12 土日だけ 費用だけ 完了	XML	Task/ActualFinish	2027-02-28T17:00:00	2027-02-28T17:00:00	
+material-weekend	e2-weekend-open-by-day	12	12 土日だけ 費用だけ 完了	XML	Task/Stop		2027-02-28T17:00:00	
+material-weekend	e2-weekend-open-by-day	12	12 土日だけ 費用だけ 完了	XML	Task/ActualDuration	PT16H0M0S	PT16H0M0S	
+material-weekend	e2-weekend-open-by-day	12	12 土日だけ 費用だけ 完了	XML	Task/RemainingDuration	PT0H0M0S	PT0H0M0S	
+material-weekend	e2-weekend-open-by-day	13	13 土日だけ 人だけ 未着手	XML	Task/Milestone		0	
+material-weekend	e2-weekend-open-by-day	13	13 土日だけ 人だけ 未着手	XML	Task/Start	2027-02-27T08:00:00	2027-02-27T08:00:00	
+material-weekend	e2-weekend-open-by-day	13	13 土日だけ 人だけ 未着手	XML	Task/Finish	2027-02-28T17:00:00	2027-02-28T17:00:00	
+material-weekend	e2-weekend-open-by-day	13	13 土日だけ 人だけ 未着手	XML	Task/Duration	PT16H0M0S	PT16H0M0S	
+material-weekend	e2-weekend-open-by-day	13	13 土日だけ 人だけ 未着手	XML	Task/PercentComplete	0	0	
+material-weekend	e2-weekend-open-by-day	13	13 土日だけ 人だけ 未着手	XML	Task/ActualDuration	PT0H0M0S	PT0H0M0S	
+material-weekend	e2-weekend-open-by-day	13	13 土日だけ 人だけ 未着手	XML	Task/RemainingDuration	PT16H0M0S	PT16H0M0S	
+material-weekend	e2-weekend-open-by-day	20	20 金曜から日曜 材料 10 個 途中	XML	Task/Milestone		0	
+material-weekend	e2-weekend-open-by-day	20	20 金曜から日曜 材料 10 個 途中	XML	Task/Start	2027-02-26T08:00:00	2027-02-26T08:00:00	
+material-weekend	e2-weekend-open-by-day	20	20 金曜から日曜 材料 10 個 途中	XML	Task/Finish	2027-02-28T17:00:00	2027-02-28T17:00:00	
+material-weekend	e2-weekend-open-by-day	20	20 金曜から日曜 材料 10 個 途中	XML	Task/Duration	PT24H0M0S	PT24H0M0S	
+material-weekend	e2-weekend-open-by-day	20	20 金曜から日曜 材料 10 個 途中	XML	Task/PercentComplete	33	33	
+material-weekend	e2-weekend-open-by-day	20	20 金曜から日曜 材料 10 個 途中	XML	Task/ActualStart	2027-02-26T08:00:00	2027-02-26T08:00:00	
+material-weekend	e2-weekend-open-by-day	20	20 金曜から日曜 材料 10 個 途中	XML	Task/Stop	2027-02-26T17:00:00	2027-02-26T16:55:12	
+material-weekend	e2-weekend-open-by-day	20	20 金曜から日曜 材料 10 個 途中	XML	Task/ActualDuration	PT8H0M0S	PT7H55M12S	
+material-weekend	e2-weekend-open-by-day	20	20 金曜から日曜 材料 10 個 途中	XML	Task/RemainingDuration	PT16H0M0S	PT16H4M48S	
+material-weekend	e2-weekend-open-by-day	23	23 金曜から日曜 材料 1 日に 10 個 途中	XML	Task/Milestone		0	
+material-weekend	e2-weekend-open-by-day	23	23 金曜から日曜 材料 1 日に 10 個 途中	XML	Task/Start	2027-02-26T08:00:00	2027-02-26T08:00:00	
+material-weekend	e2-weekend-open-by-day	23	23 金曜から日曜 材料 1 日に 10 個 途中	XML	Task/Finish	2027-02-28T17:00:00	2027-02-28T17:00:00	
+material-weekend	e2-weekend-open-by-day	23	23 金曜から日曜 材料 1 日に 10 個 途中	XML	Task/Duration	PT24H0M0S	PT24H0M0S	
+material-weekend	e2-weekend-open-by-day	23	23 金曜から日曜 材料 1 日に 10 個 途中	XML	Task/PercentComplete	33	33	
+material-weekend	e2-weekend-open-by-day	23	23 金曜から日曜 材料 1 日に 10 個 途中	XML	Task/ActualStart	2027-02-26T08:00:00	2027-02-26T08:00:00	
+material-weekend	e2-weekend-open-by-day	23	23 金曜から日曜 材料 1 日に 10 個 途中	XML	Task/Stop	2027-02-26T17:00:00	2027-02-26T16:55:12	
+material-weekend	e2-weekend-open-by-day	23	23 金曜から日曜 材料 1 日に 10 個 途中	XML	Task/ActualDuration	PT8H0M0S	PT7H55M12S	
+material-weekend	e2-weekend-open-by-day	23	23 金曜から日曜 材料 1 日に 10 個 途中	XML	Task/RemainingDuration	PT16H0M0S	PT16H4M48S	
+material-weekend	e2-weekend-open-by-day	29	29 金曜から日曜 人だけ 途中	XML	Task/Milestone		0	
+material-weekend	e2-weekend-open-by-day	29	29 金曜から日曜 人だけ 途中	XML	Task/Start	2027-02-26T08:00:00	2027-02-26T08:00:00	
+material-weekend	e2-weekend-open-by-day	29	29 金曜から日曜 人だけ 途中	XML	Task/Finish	2027-02-28T17:00:00	2027-02-28T17:00:00	
+material-weekend	e2-weekend-open-by-day	29	29 金曜から日曜 人だけ 途中	XML	Task/Duration	PT24H0M0S	PT24H0M0S	
+material-weekend	e2-weekend-open-by-day	29	29 金曜から日曜 人だけ 途中	XML	Task/PercentComplete	33	33	
+material-weekend	e2-weekend-open-by-day	29	29 金曜から日曜 人だけ 途中	XML	Task/ActualStart	2027-02-26T08:00:00	2027-02-26T08:00:00	
+material-weekend	e2-weekend-open-by-day	29	29 金曜から日曜 人だけ 途中	XML	Task/Stop	2027-02-26T17:00:00	2027-02-26T16:55:12	
+material-weekend	e2-weekend-open-by-day	29	29 金曜から日曜 人だけ 途中	XML	Task/ActualDuration	PT8H0M0S	PT7H55M12S	
+material-weekend	e2-weekend-open-by-day	29	29 金曜から日曜 人だけ 途中	XML	Task/RemainingDuration	PT16H0M0S	PT16H4M48S	
+material-weekend	e2-weekend-open-by-day	35	35 土日をまたぐ 2/22〜3/3 人と材料 10 個 途中	XML	Task/Milestone		0	
+material-weekend	e2-weekend-open-by-day	35	35 土日をまたぐ 2/22〜3/3 人と材料 10 個 途中	XML	Task/Start	2027-02-22T08:00:00	2027-02-22T08:00:00	
+material-weekend	e2-weekend-open-by-day	35	35 土日をまたぐ 2/22〜3/3 人と材料 10 個 途中	XML	Task/Finish	2027-03-03T17:00:00	2027-03-03T17:00:00	
+material-weekend	e2-weekend-open-by-day	35	35 土日をまたぐ 2/22〜3/3 人と材料 10 個 途中	XML	Task/Duration	PT80H0M0S	PT80H0M0S	
+material-weekend	e2-weekend-open-by-day	35	35 土日をまたぐ 2/22〜3/3 人と材料 10 個 途中	XML	Task/PercentComplete	50	50	
+material-weekend	e2-weekend-open-by-day	35	35 土日をまたぐ 2/22〜3/3 人と材料 10 個 途中	XML	Task/ActualStart	2027-02-22T08:00:00	2027-02-22T08:00:00	
+material-weekend	e2-weekend-open-by-day	35	35 土日をまたぐ 2/22〜3/3 人と材料 10 個 途中	XML	Task/Stop	2027-02-26T17:00:00	2027-02-26T17:00:00	
+material-weekend	e2-weekend-open-by-day	35	35 土日をまたぐ 2/22〜3/3 人と材料 10 個 途中	XML	Task/ActualDuration	PT40H0M0S	PT40H0M0S	
+material-weekend	e2-weekend-open-by-day	35	35 土日をまたぐ 2/22〜3/3 人と材料 10 個 途中	XML	Task/RemainingDuration	PT40H0M0S	PT40H0M0S	
+material-weekend	e2-weekend-open-by-day	37	37 実績が土日の 2 日あるマイルストーンと材料 10 個 完了	XML	Task/Milestone	1	1	
+material-weekend	e2-weekend-open-by-day	37	37 実績が土日の 2 日あるマイルストーンと材料 10 個 完了	XML	Task/Start	2027-02-27T08:00:00	2027-02-27T08:00:00	
+material-weekend	e2-weekend-open-by-day	37	37 実績が土日の 2 日あるマイルストーンと材料 10 個 完了	XML	Task/Finish	2027-02-28T17:00:00	2027-02-28T17:00:00	
+material-weekend	e2-weekend-open-by-day	37	37 実績が土日の 2 日あるマイルストーンと材料 10 個 完了	XML	Task/Duration	PT16H0M0S	PT16H0M0S	
+material-weekend	e2-weekend-open-by-day	37	37 実績が土日の 2 日あるマイルストーンと材料 10 個 完了	XML	Task/PercentComplete	100	100	
+material-weekend	e2-weekend-open-by-day	37	37 実績が土日の 2 日あるマイルストーンと材料 10 個 完了	XML	Task/ActualStart	2027-02-27T08:00:00	2027-02-27T08:00:00	
+material-weekend	e2-weekend-open-by-day	37	37 実績が土日の 2 日あるマイルストーンと材料 10 個 完了	XML	Task/ActualFinish	2027-02-28T17:00:00	2027-02-28T17:00:00	
+material-weekend	e2-weekend-open-by-day	37	37 実績が土日の 2 日あるマイルストーンと材料 10 個 完了	XML	Task/Stop		2027-02-28T17:00:00	
+material-weekend	e2-weekend-open-by-day	37	37 実績が土日の 2 日あるマイルストーンと材料 10 個 完了	XML	Task/ActualDuration	PT16H0M0S	PT16H0M0S	
+material-weekend	e2-weekend-open-by-day	37	37 実績が土日の 2 日あるマイルストーンと材料 10 個 完了	XML	Task/RemainingDuration	PT0H0M0S	PT0H0M0S	
+material-weekend	e2-weekend-open-by-day			XML	Calendar 1/Exception「休日出勤」/DayWorking	1	1	
+material-weekend	e2-weekend-open-by-day			XML	Calendar 1/Exception「休日出勤」/Occurrences	1	2	
+material-weekend	e2-weekend-open-by-day			XML	Calendar 1/Exception「休日出勤」/EnteredByOccurrences	0	0	
+material-weekend	e2-weekend-open-by-day			XML	Calendar 1/Exception「休日出勤」/WorkingTimes	08:00:00-12:00:00 13:00:00-17:00:00	08:00:00-12:00:00 13:00:00-17:00:00	
+material-weekend	e2-weekend-open-by-day			XML	Calendar 1/WeekDay 1/DayWorking	0	0	
+material-weekend	e2-weekend-open-by-day			XML	Calendar 1/WeekDay 1/WorkingTimes	無し	無し	
+material-weekend	e2-weekend-open-by-day			XML	Calendar 1/WeekDay 7/DayWorking	0	0	
+material-weekend	e2-weekend-open-by-day			XML	Calendar 1/WeekDay 7/WorkingTimes	無し	無し	
+material-weekend	f3-weekend-open-by-week			XML	Calendar 1/WeekDay 1/DayWorking	1	1	
+material-weekend	f3-weekend-open-by-week			XML	Calendar 1/WeekDay 1/WorkingTimes	08:00:00-12:00:00 13:00:00-17:00:00	08:00:00-12:00:00 13:00:00-17:00:00	
+material-weekend	f3-weekend-open-by-week			XML	Calendar 1/WeekDay 7/DayWorking	1	1	
+material-weekend	f3-weekend-open-by-week			XML	Calendar 1/WeekDay 7/WorkingTimes	08:00:00-12:00:00 13:00:00-17:00:00	08:00:00-12:00:00 13:00:00-17:00:00	
+material-weekend	g4-weekend-task-calendar			XML	Calendar 1/WeekDay 1/DayWorking	0	0	
+material-weekend	g4-weekend-task-calendar			XML	Calendar 1/WeekDay 1/WorkingTimes	無し	無し	
+material-weekend	g4-weekend-task-calendar			XML	Calendar 1/WeekDay 7/DayWorking	0	0	
+material-weekend	g4-weekend-task-calendar			XML	Calendar 1/WeekDay 7/WorkingTimes	無し	無し	
+material-weekend	g4-weekend-task-calendar			XML	Calendar 2/Exception「休日出勤」/DayWorking	1	1	
+material-weekend	g4-weekend-task-calendar			XML	Calendar 2/Exception「休日出勤」/Occurrences	1	2	
+material-weekend	g4-weekend-task-calendar			XML	Calendar 2/Exception「休日出勤」/EnteredByOccurrences	0	0	
+material-weekend	g4-weekend-task-calendar			XML	Calendar 2/Exception「休日出勤」/WorkingTimes	08:00:00-12:00:00 13:00:00-17:00:00	08:00:00-12:00:00 13:00:00-17:00:00	
+material-weekend	g4-weekend-task-calendar			XML	Calendar 2/WeekDay 1/DayWorking	0	0	
+material-weekend	g4-weekend-task-calendar			XML	Calendar 2/WeekDay 1/WorkingTimes	無し	無し	
+material-weekend	g4-weekend-task-calendar			XML	Calendar 2/WeekDay 7/DayWorking	0	0	
+material-weekend	g4-weekend-task-calendar			XML	Calendar 2/WeekDay 7/WorkingTimes	無し	無し	
