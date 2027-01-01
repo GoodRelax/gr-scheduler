@@ -6342,8 +6342,8 @@
     "ja": "calendarUid"
    },
    "definition": {
-    "en": "Same as MSPDI Project/CalendarUID. GRS counts all working days with the one calendar that the key names. When the key is absent or matches no uid in calendars[], GRS uses the first calendar with isBaseCalendar true, or else a built-in Monday-to-Friday calendar.",
-    "ja": "MSPDI の Project/CalendarUID と同じ。GRS はすべての稼働日をこの 1 つのカレンダーで数える。このキーが無いか、calendars[] のどの uid にも合わないときは、isBaseCalendar が真の最初のカレンダーを使い、それも無ければ組み込みの月曜〜金曜のカレンダーを使う。"
+    "en": "Same as MSPDI Project/CalendarUID. GRS counts all working days with the one calendar that the key names. When the key is absent, GRS uses the first calendar with isBaseCalendar true, or else a built-in Monday-to-Friday calendar. GRS refuses to open a GRS JSON file in which calendarUid matches no uid in calendars[].",
+    "ja": "MSPDI の Project/CalendarUID と同じ。GRS はすべての稼働日をこの 1 つのカレンダーで数える。キーが無いとき、GRS は isBaseCalendar が true の最初のカレンダーを使い、true のカレンダーが無ければ組み込みの月曜〜金曜のカレンダーを使う。calendars[] のどの uid にも当たらない calendarUid を持つ GRS JSON ファイルを、GRS は開かない。"
    },
    "xGroup": "project",
    "xOwner": "Project",

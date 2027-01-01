@@ -381,8 +381,8 @@ erDiagram
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | AT-169 | `ScheduleDocument` | `$schema` | 文字列 | 可 | — | GRS | — | スキーマの所（URL）。最新の GRS スキーマの所（URL）。どの文書も同じ所を持つ |
 | AT-170 | `ScheduleDocument` | `grsJsonVersion` | 文字列 | 否 | — | GRS | — | GRS JSON の形式のバージョン（semver の MAJOR.MINOR.PATCH）。形を壊す変更でメジャー、任意のキーを足すか値の幅を広げる変更でマイナー、スキーマの説明だけの変更でパッチを上げる（表 T-660 の `IMPS-1013`） |
-| AT-171 | `ScheduleDocument` | `writerBuiltAt` | UTC の時刻 | 可 | — | GRS | — | ファイルを書いた GRS のビルドの UTC の秒までの時刻。この値はデバッグのためだけにある。GRS がファイルを読めるかどうかは、grsJsonVersion が示す |
-| AT-172 | `ScheduleDocument` | `documentStamp` | `DocumentStamp` | 可 | — | GRS | — | 文書刻印 |
+| AT-171 | `ScheduleDocument` | `writerBuiltAt` | UTC の時刻 | 可 | — | GRS | — | ファイルを書いた GRS のビルドの UTC の秒までの時刻。この値はデバッグのためだけにある。GRS がファイルを読めるかどうかは、grsJsonVersion が示す。GRS を使わずにファイルを直す AI は、writerBuiltAt を変えない。新しいファイルを書く AI は、writerBuiltAt を書かない |
+| AT-172 | `ScheduleDocument` | `documentStamp` | `DocumentStamp` | 可 | — | GRS | — | 文書刻印。GRS を使わずにファイルを直す AI は、lastEditedBy の type に "agent"、name に AI の名を書く。時計を読める AI は、documentUpdatedAt に今の UTC の時刻を書き、scheduleData を変えたときは scheduleDataUpdatedAt にも書く。時計を読めない AI は、2 つの時刻を変えない。fileSavedAt は GRS が保存するときに書くので、AI は fileSavedAt を変えない |
 | AT-173 | `ScheduleDocument` | `documentSettings` | オブジェクト | 可 | — | GRS | — | 文書設定（下の「文書設定」）。GRS はキーを、効く範囲の広いものから狭いものの順に書く |
 | AT-174 | `ScheduleDocument` | `scheduleData` | `ScheduleData` | 否 | — | GRS | — | スケジュールデータ（下の 2 つの群） |
 | AT-175 | `ScheduleDocument` | `changeLogEntries` | `ChangeLogEntry[]` | 可 | — | GRS | — | 変更履歴。変更履歴は、人や AI がスケジュール文書の変更について書くメモで、古いものから並ぶ |
@@ -424,7 +424,7 @@ erDiagram
 | AT-9 | `Project` | `creationDate` | 日時 | 可 | — | Own | `Project/CreationDate` | 作った日時。GRS は新しいスケジュール文書を作るとき、作った瞬間を書く |
 | AT-10 | `Project` | `revision` | 整数 | 可 | — | Own | `Project/Revision` | ⚠️ 交換相手の保存回数。`documentStamp` の 2 つの刻とは別物 |
 | AT-12 | `Project` | `startDate` | 日時 | 可 | — | Own | `Project/StartDate` | プロジェクトの開始日 |
-| AT-18 | `Project` | `calendarUid` | 整数（`Uid`） | 可 | FK | Consume | `Project/CalendarUID` | 稼働日を数えるカレンダー。このキーが無いか、calendars[] のどの uid にも当たらないとき、GRS は isBaseCalendar が true の最初のカレンダーを使い、それも無ければ組み込みの月曜〜金曜のカレンダーを使う。組み込みのカレンダーは、calendars が無い事を補わない。GRS は、カレンダーの無い GRS JSON ファイルを開かない |
+| AT-18 | `Project` | `calendarUid` | 整数（`Uid`） | 可 | FK | Consume | `Project/CalendarUID` | 稼働日を数えるカレンダー。キーが無いとき、GRS は isBaseCalendar が true の最初のカレンダーを使い、true のカレンダーが無ければ組み込みの月曜〜金曜のカレンダーを使う。calendarUid には、calendars[] にあるカレンダーの uid を書く。どの uid にも当たらない calendarUid を持つ GRS JSON ファイルを、GRS は開かない。組み込みのカレンダーは、calendars が無い事を補わない。GRS は、カレンダーの無い GRS JSON ファイルを開かない |
 | AT-154 | `Project` | `defaultStartTime` | 時刻 | 可 | — | Own | `Project/DefaultStartTime` | 既定の開始時刻。GRS は、GRS が日単位で決める開始に、この時刻を付ける。キーが無いとき、GRS は 08:00:00 を使う |
 | AT-155 | `Project` | `defaultFinishTime` | 時刻 | 可 | — | Own | `Project/DefaultFinishTime` | GRS は日単位で決めるタスクと前回予定の終了日、実績終了日、実績最終日、期限、基準日に既定の終了時刻を使う。GRS はマイルストーンの開始日、実績開始日、再開予定日にも終了時刻を使う。GRS は既定の終了時刻を省いた文書に `S-483` を使う。終了時刻が `00:00:00` のとき、タスクの終了日・実績終了日・実績最終日・前回予定の終了は、仕事を含む最後の日の翌日の `00:00:00` と書く。例えば、1/8 まで続くタスクの終了日は 1/9 の `00:00:00` であり、1/8 の `00:00:00` と書くとバーは 1/7 で終わる。マイルストーンのすべての日付・期限・基準日には翌日を使わず、1/8 のマイルストーンは 1/8 の `00:00:00` と書く（`IMPS-909`）。 |
 | AT-14 | `Project` | `minutesPerDay` | 整数 | 可 | — | Own | `Project/MinutesPerDay` | 1 日の稼働の分。キーが無いとき、GRS は 480 を使う。1 日の稼働時間の合計がこの値と違うとき、GRS は開くときに警告する |

@@ -602,10 +602,10 @@
      "origin": "GRS",
      "exchange": "",
      "meaning": {
-      "ja": "ファイルを書いた GRS のビルドの UTC の秒までの時刻。この値はデバッグのためだけにある。GRS がファイルを読めるかどうかは、grsJsonVersion が示す"
+      "ja": "ファイルを書いた GRS のビルドの UTC の秒までの時刻。この値はデバッグのためだけにある。GRS がファイルを読めるかどうかは、grsJsonVersion が示す。GRS を使わずにファイルを直す AI は、writerBuiltAt を変えない。新しいファイルを書く AI は、writerBuiltAt を書かない"
      },
      "schemaNote": {
-      "en": "The UTC time, to the second, of the build of the GRS that wrote the file. The value serves debugging only; grsJsonVersion tells whether GRS can read the file."
+      "en": "The UTC time, to the second, of the build of the GRS that wrote the file. The value serves debugging only; grsJsonVersion tells whether GRS can read the file. An AI that edits the file without GRS leaves writerBuiltAt as written. An AI that writes a new file leaves the key out."
      },
      "schema": {
       "title": "Build time of the GRS that wrote the file",
@@ -621,7 +621,10 @@
      "origin": "GRS",
      "exchange": "",
      "meaning": {
-      "ja": "文書刻印"
+      "ja": "文書刻印。GRS を使わずにファイルを直す AI は、lastEditedBy の type に \"agent\"、name に AI の名を書く。時計を読める AI は、documentUpdatedAt に今の UTC の時刻を書き、scheduleData を変えたときは scheduleDataUpdatedAt にも書く。時計を読めない AI は、2 つの時刻を変えない。fileSavedAt は GRS が保存するときに書くので、AI は fileSavedAt を変えない"
+     },
+     "schemaNote": {
+      "en": "An AI that edits the file without GRS writes type \"agent\" and the name of the AI in lastEditedBy. An AI that can read a clock writes the current UTC time in documentUpdatedAt, and also in scheduleDataUpdatedAt when the AI changes scheduleData. An AI without a clock leaves both times as written. GRS writes fileSavedAt when GRS saves the file, so an AI leaves fileSavedAt as written."
      },
      "schema": {
       "title": "Last change, last save and last editor",
@@ -1467,10 +1470,10 @@
      "origin": "Consume",
      "exchange": "Project/CalendarUID",
      "meaning": {
-      "ja": "稼働日を数えるカレンダー。このキーが無いか、calendars[] のどの uid にも当たらないとき、GRS は isBaseCalendar が true の最初のカレンダーを使い、それも無ければ組み込みの月曜〜金曜のカレンダーを使う。組み込みのカレンダーは、calendars が無い事を補わない。GRS は、カレンダーの無い GRS JSON ファイルを開かない"
+      "ja": "稼働日を数えるカレンダー。キーが無いとき、GRS は isBaseCalendar が true の最初のカレンダーを使い、true のカレンダーが無ければ組み込みの月曜〜金曜のカレンダーを使う。calendarUid には、calendars[] にあるカレンダーの uid を書く。どの uid にも当たらない calendarUid を持つ GRS JSON ファイルを、GRS は開かない。組み込みのカレンダーは、calendars が無い事を補わない。GRS は、カレンダーの無い GRS JSON ファイルを開かない"
      },
      "schemaNote": {
-      "en": "When the key is absent or matches no uid in calendars[], GRS uses the first calendar with isBaseCalendar true, or else a built-in Monday-to-Friday calendar. The built-in calendar does not make up for a missing calendars list: GRS refuses to open a GRS JSON file without a calendar."
+      "en": "When the key is absent, GRS uses the first calendar with isBaseCalendar true, or else a built-in Monday-to-Friday calendar. In calendarUid, write the uid of a calendar in calendars[]: GRS refuses to open a GRS JSON file in which calendarUid matches no uid in calendars[]. The built-in calendar does not make up for a missing calendars list: GRS refuses to open a GRS JSON file without a calendar."
      },
      "schema": {
       "$ref": "#/$defs/Uid"

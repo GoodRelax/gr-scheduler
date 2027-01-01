@@ -42,11 +42,12 @@
    ]
   },
   "writerBuiltAt": {
-   "description": "The UTC time, to the second, of the build of the GRS that wrote the file. The value serves debugging only; grsJsonVersion tells whether GRS can read the file.",
+   "description": "The UTC time, to the second, of the build of the GRS that wrote the file. The value serves debugging only; grsJsonVersion tells whether GRS can read the file. An AI that edits the file without GRS leaves writerBuiltAt as written. An AI that writes a new file leaves the key out.",
    "title": "Build time of the GRS that wrote the file",
    "$ref": "#/$defs/UtcInstant"
   },
   "documentStamp": {
+   "description": "An AI that edits the file without GRS writes type \"agent\" and the name of the AI in lastEditedBy. An AI that can read a clock writes the current UTC time in documentUpdatedAt, and also in scheduleDataUpdatedAt when the AI changes scheduleData. An AI without a clock leaves both times as written. GRS writes fileSavedAt when GRS saves the file, so an AI leaves fileSavedAt as written.",
    "title": "Last change, last save and last editor",
    "$ref": "#/$defs/DocumentStamp"
   },
@@ -941,7 +942,7 @@
      "$ref": "#/$defs/DateTime"
     },
     "calendarUid": {
-     "description": "When the key is absent or matches no uid in calendars[], GRS uses the first calendar with isBaseCalendar true, or else a built-in Monday-to-Friday calendar. The built-in calendar does not make up for a missing calendars list: GRS refuses to open a GRS JSON file without a calendar.",
+     "description": "When the key is absent, GRS uses the first calendar with isBaseCalendar true, or else a built-in Monday-to-Friday calendar. In calendarUid, write the uid of a calendar in calendars[]: GRS refuses to open a GRS JSON file in which calendarUid matches no uid in calendars[]. The built-in calendar does not make up for a missing calendars list: GRS refuses to open a GRS JSON file without a calendar.",
      "$ref": "#/$defs/Uid"
     },
     "defaultStartTime": {
