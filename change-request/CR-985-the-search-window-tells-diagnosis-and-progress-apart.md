@@ -340,7 +340,7 @@ develop の `dd5d3be81` を取り込み、PR 389 の確かめの 3 件を直し�
 | 検査 | 命令 | 結果 |
 | --- | --- | --- |
 | 型検査 | `npm run typecheck` | 終了コード 0、出力なし |
-| 単体試験の全体 | `npx vitest run` | PR 389 の CI の `build-and-test` が走らせる。取り込みの前の頭 `d010ed110` は `Test Files 1035 passed (1035)`、`Tests 90009 passed`（手元） |
+| 単体試験の全体 | `npx vitest run` | PR 389 の CI の `build-and-test` が走らせる。頭 `3aae70227` は `1 failed / 90221 passed`（`S-124` の文を引く `cr-576` の 1 件で、引く文を直した）。取り込みの前の頭 `d010ed110` は `Test Files 1035 passed (1035)`、`Tests 90009 passed`（手元） |
 | 出荷ビルドの試験 | `npx playwright test` に `cr-980`・`cr-660`・`cr-721`・`cr-597`・`t-425`・`t-441`・`cr-661`・`cr-982`・`uc-015` を渡した | `141 passed` |
 | 押す試験 | `playwright.press.config.ts` の `press-c2-search-window` | `27 passed` |
 | 生成物の照合 | `npm run gen:check` | 終了コード 0 |
