@@ -185,7 +185,8 @@ describe('SCN-799 and SCN-800 -- a backup is never written into the opened file'
     const bench = { built, plan } as unknown as ReopenBench
     await diagnosisStarted({ built, target: null })
     await pressEntry(built, 'IC-155')
-    const held = new Uint8Array(plan.bytes())
+    const held = UTF8.encode(`${textOf(plan.bytes())} `)
+    plan.set(held)
     const scheduleBefore = JSON.stringify(built.loop.document().scheduleData)
     plan.emptyOnChoose = isEmptied
     built.browser.toSave.push(chosenOnSave(plan))
@@ -201,6 +202,45 @@ describe('SCN-799 and SCN-800 -- a backup is never written into the opened file'
     expect(copy.writes, 'the checks were kept, so the next press writes the backup').toHaveLength(1)
     expect(JSON.stringify(built.loop.document().scheduleData)).not.toBe(scheduleBefore)
     expect(plan.bytes()).toEqual(held)
+    await built.save()
+    expect(questionOf(bench), 'the put-back content is still an outside change to the next save').toBe(QN_21)
+    expect(plan.bytes()).toEqual(held)
+  })
+
+  /** @purity non-pure */
+  async function chosenUnreadable(failedReads: number) {
+    const built = await shellStage({ document: ONE_PARENT(), dom: true })
+    const plan = outsideFile('plan.json', new Uint8Array(0))
+    built.browser.toSave.push(plan)
+    await built.save()
+    const bench = { built, plan } as unknown as ReopenBench
+    await diagnosisStarted({ built, target: null })
+    await pressEntry(built, 'IC-155')
+    const outside = UTF8.encode(`${textOf(plan.bytes())} `)
+    plan.set(outside)
+    const downloads: [string, Uint8Array][] = []
+    ;(built.browser.environment as { startDownload?: unknown }).startDownload = (name: string, bytes: Uint8Array) => void downloads.push([name, bytes])
+    const scheduleBefore = JSON.stringify(built.loop.document().scheduleData)
+    plan.emptyOnChoose = true
+    plan.failReadsOnChoose = failedReads
+    built.browser.toSave.push(chosenOnSave(plan))
+    await pressEntry(built, 'IC-158')
+    expect(JSON.stringify(built.loop.document().scheduleData)).toBe(scheduleBefore)
+    return { bench, plan, outside, downloads }
+  }
+
+  it('IMPS-2144: an emptied file that cannot be read once gets the outside change back before RS-123', async () => {
+    const { bench, plan, outside, downloads } = await chosenUnreadable(1)
+    expect(isShownIn(bench, 'RS-123')).toBe(true)
+    expect(plan.bytes()).toEqual(outside)
+    expect(downloads).toEqual([])
+  })
+
+  it('IMPS-2144: an emptied file that stays unreadable hands the outside change to a download and tells RS-117', async () => {
+    const { bench, plan, outside, downloads } = await chosenUnreadable(99)
+    expect(downloads).toEqual([['plan.json', outside]])
+    expect(isShownIn(bench, 'RS-117')).toBe(true)
+    expect(plan.writes, 'nothing is written over a file nobody could read').toHaveLength(1)
   })
 
   it('IMPS-2144: a file the chooser emptied, with no copy read, gets the opened content back before RS-123', async () => {

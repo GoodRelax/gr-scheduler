@@ -17,6 +17,7 @@ import {
   appendAssignment,
   made,
 } from './dom-screen-surface'
+import { ENTRY_ICON_ATTRIBUTE } from './table-filter-menu-drawing'
 
 type Point = { readonly x: number; readonly y: number }
 
@@ -357,19 +358,21 @@ export function hyperlinkMarkPartOf(first: Element | null): ScreenPart | null {
 }
 
 type ReportTooltipState = 'hidden' | 'waiting' | 'hovered' | 'focused' | 'dismissed'
-type ReportTooltipEvent = 'PointerEntered' | 'FocusEntered' | 'PointerLeft' | 'FocusLeft' | 'DelayElapsed' | 'EscapePressed' | 'Cleared'
+type ReportTooltipEvent = 'PointerEntered' | 'FocusEntered' | 'PointerLeft' | 'FocusLeft' | 'DelayElapsed' | 'EscapePressed' | 'Cleared' | 'OtherEntered'
 
 type ReportTooltipTransitions = Readonly<Record<ReportTooltipState, ReportTooltipState | 'ignore'>>
 
 // Spec: RW-21, IN-4
+// Why: after Esc only another cell or entry ends the dismissal; blank room, a scroll or a redraw does not.
 export const reportTooltipStateMachine: Readonly<Record<ReportTooltipEvent, ReportTooltipTransitions>> = {
-  PointerEntered: { hidden: 'waiting', waiting: 'waiting', hovered: 'waiting', focused: 'waiting', dismissed: 'waiting' },
-  FocusEntered: { hidden: 'focused', waiting: 'focused', hovered: 'focused', focused: 'focused', dismissed: 'focused' },
+  PointerEntered: { hidden: 'waiting', waiting: 'waiting', hovered: 'waiting', focused: 'waiting', dismissed: 'ignore' },
+  FocusEntered: { hidden: 'focused', waiting: 'focused', hovered: 'focused', focused: 'focused', dismissed: 'ignore' },
   PointerLeft: { hidden: 'ignore', waiting: 'hidden', hovered: 'hidden', focused: 'ignore', dismissed: 'ignore' },
   FocusLeft: { hidden: 'ignore', waiting: 'ignore', hovered: 'ignore', focused: 'hidden', dismissed: 'ignore' },
   DelayElapsed: { hidden: 'ignore', waiting: 'hovered', hovered: 'ignore', focused: 'ignore', dismissed: 'ignore' },
   EscapePressed: { hidden: 'ignore', waiting: 'ignore', hovered: 'dismissed', focused: 'dismissed', dismissed: 'ignore' },
-  Cleared: { hidden: 'ignore', waiting: 'hidden', hovered: 'hidden', focused: 'hidden', dismissed: 'hidden' },
+  Cleared: { hidden: 'ignore', waiting: 'hidden', hovered: 'hidden', focused: 'hidden', dismissed: 'ignore' },
+  OtherEntered: { hidden: 'ignore', waiting: 'ignore', hovered: 'ignore', focused: 'ignore', dismissed: 'hidden' },
 }
 
 // Spec: RW-21, IN-7
@@ -385,6 +388,11 @@ export function reportTooltipPlace(cell: Box, size: Size, room: Size): { readonl
 /** @purity semi-pure-mutable */
 function readReportCell(target: EventTarget | null): HTMLElement | null {
   return (target as HTMLElement | null)?.closest?.<HTMLElement>('[data-report-cell]') ?? null
+}
+
+/** @purity semi-pure-mutable */
+function readReportEntry(target: EventTarget | null): HTMLElement | null {
+  return readReportCell(target) ?? (target as HTMLElement | null)?.closest?.<HTMLElement>(`[${ENTRY_ICON_ATTRIBUTE}]`) ?? null
 }
 
 /** @purity semi-pure-mutable */
@@ -406,6 +414,27 @@ function readReportCellText(cell: HTMLElement): string {
   return `${field?.value.replaceAll('-', '/') ?? ''}${cell.textContent}`.trim()
 }
 
+// Spec: RW-21, FM-8
+// Why: a list clips its own text and its cell never overflows, so the width the chosen text asks for is read from a list that holds it alone.
+/** @purity non-pure */
+function isChosenTextClipped(host: Document, list: HTMLSelectElement): boolean {
+  const probe = made(host, 'select', 'position:absolute;visibility:hidden;width:max-content;max-width:none;margin:0;font:inherit;')
+  const option = host.createElement('option')
+  option.textContent = list.selectedOptions[0]?.textContent ?? ''
+  probe.append(option)
+  list.parentElement?.append(probe)
+  const askedPx = probe.getBoundingClientRect().width
+  probe.remove()
+  return askedPx > list.getBoundingClientRect().width + SUBPIXEL
+}
+
+/** @purity non-pure */
+function isReportCellClipped(host: Document, cell: HTMLElement): boolean {
+  if (cell.scrollWidth > cell.clientWidth) return true
+  const list = cell.querySelector<HTMLSelectElement>('select')
+  return list !== null && isChosenTextClipped(host, list)
+}
+
 // Section: Report cell tooltips
 /** @purity non-pure */
 function drawReportTooltip(host: Document, layer: HTMLElement, report: HTMLElement, cell: HTMLElement): void {
@@ -421,37 +450,57 @@ function drawReportTooltip(host: Document, layer: HTMLElement, report: HTMLEleme
   tip.style.top = `${place.top}px`
 }
 
+/** @purity non-pure */
+function delayTimerOf(delayMs: number | undefined, onElapsed: () => void) {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  return {
+    stop: (): void => clearTimeout(timer),
+    /** @purity non-pure */
+    restart(): void {
+      clearTimeout(timer)
+      timer = setTimeout(onElapsed, delayMs)
+    },
+  }
+}
+
+interface ReportTooltipTarget {
+  readonly cell: HTMLElement | null
+  // Why: the place and the text, not the node: a redraw makes the node anew under a still pointer.
+  readonly key: string
+}
+
+// Why: two widths of one list differ by a part of a pixel under a browser zoom.
+const SUBPIXEL = 0.5
+
+const NO_REPORT_TARGET: ReportTooltipTarget = { cell: null, key: '' }
+
 // Spec: RW-21
 /** @purity non-pure */
 function reportTooltipHoldOf(host: Document, report: HTMLElement, layer: HTMLElement, delayMs: number | undefined) {
   let currentReportTooltipState: ReportTooltipState = 'hidden'
-  let anchor: HTMLElement | null = null
-  let trigger: HTMLElement | null = null
-  let timer: ReturnType<typeof setTimeout> | undefined
+  let held = NO_REPORT_TARGET
+  const delay = delayTimerOf(delayMs, () => dispatch('DelayElapsed'))
 
   /** @purity non-pure */
-  function dispatch(event: ReportTooltipEvent, cell = anchor, entry = trigger): void {
+  function dispatch(event: ReportTooltipEvent, entered = held): void {
     const target = reportTooltipStateMachine[event][currentReportTooltipState]
     if (target === 'ignore') return
-    clearTimeout(timer)
-    layer.replaceChildren()
     currentReportTooltipState = target
-    anchor = target === 'hidden' ? null : cell
-    trigger = target === 'hidden' ? null : entry
-    if (target === 'waiting') timer = setTimeout(() => dispatch('DelayElapsed'), delayMs)
-    if (target === 'hovered' || target === 'focused') {
-      if (cell && report.contains(cell)) drawReportTooltip(host, layer, report, cell)
-      else dispatch('Cleared')
-    }
+    held = target === 'hidden' ? NO_REPORT_TARGET : entered
+    delay.stop()
+    layer.replaceChildren()
+    if (target === 'waiting') delay.restart()
+    if (target !== 'hovered' && target !== 'focused') return
+    if (held.cell !== null && report.contains(held.cell)) drawReportTooltip(host, layer, report, held.cell)
+    else dispatch('Cleared')
   }
 
   /** @purity non-pure */
   function enterCell(event: 'PointerEntered' | 'FocusEntered', cell: HTMLElement | null, entry: HTMLElement | null): void {
-    if (currentReportTooltipState === 'dismissed') {
-      if (entry === trigger) return
-      dispatch('Cleared')
-    }
-    if (cell && cell.scrollWidth > cell.clientWidth && readReportCellText(cell) !== '') dispatch(event, cell, entry)
+    const text = cell === null ? '' : readReportCellText(cell)
+    const entered = { cell, key: `${readReportPlace(entry)} ${text}` }
+    if (entry !== null && entered.key !== held.key) dispatch('OtherEntered')
+    if (cell !== null && text !== '' && isReportCellClipped(host, cell)) dispatch(event, entered)
   }
 
   return {
@@ -470,8 +519,8 @@ function watchPointerOnReport(report: HTMLElement, tips: ReportTooltipHold): voi
   report.addEventListener('pointerover',
     /** @purity non-pure */
     (event) => {
-      const cell = readReportCell(event.target)
-      if (cell !== readReportCell(event.relatedTarget)) tips.enterCell('PointerEntered', cell, cell)
+      const entry = readReportEntry(event.target)
+      if (entry !== readReportEntry(event.relatedTarget)) tips.enterCell('PointerEntered', readReportCell(event.target), entry)
     },
   )
   report.addEventListener('pointerout',

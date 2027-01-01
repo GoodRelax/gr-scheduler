@@ -423,8 +423,7 @@ function watchFileDrops(dropSurface: DropSurface, proposeHandle: (handle: FileHa
 
     const item = firstDroppedFile(transfer.items)
     if (item === null) return
-    // Trap: call these during the event (drop items die after it), and attach .catch at once
-    // because the promise may never be awaited.
+    // Trap: call these during the event (drop items die after it), and attach .catch at once, as the promise may never be awaited.
     const handle = item.getAsFileSystemHandle?.().catch(() => null) ?? null
     droppedFile = {
       file: item.getAsFile(),
@@ -466,7 +465,8 @@ function restoreFailed(writing: OpenedFileWriting, fileName: string, bytes: Uint
 // Spec: IMPS-2141, IMPS-2143, IMPS-2144, IMPS-2145, IMPS-2140, DI-5, DI-6, RS-123
 /** @purity non-pure */
 async function writeChosenOpenedFile(writing: OpenedFileWriting, handle: FileHandle, write: ChosenFileWrite, copy: Uint8Array | null, openedName: string): Promise<FileWriting> {
-  let current = await readBytesOf(handle)
+  // Why: a read can fail for a moment after the browser emptied the file, so it is read once more.
+  let current = (await readBytesOf(handle)) ?? (await readBytesOf(handle))
   if (current?.byteLength === 0 && copy !== null && copy.byteLength > 0) {
     if ((await writeBytesToFile(handle, copy)) !== null) return restoreFailed(writing, openedName, copy)
     current = copy
@@ -490,9 +490,10 @@ async function writeChosenOpenedFile(writing: OpenedFileWriting, handle: FileHan
 // Spec: IMPS-2144, IMPS-647, RS-123
 /** @purity non-pure */
 async function refusedOpenedFile(writing: OpenedFileWriting, handle: FileHandle, current: Uint8Array | null, copy: Uint8Array | null, openedName: string): Promise<FileWriting> {
-  const base = writing.base
-  if (copy === null && current?.byteLength === 0 && base !== null && base.byteLength > 0) {
-    if ((await writeBytesToFile(handle, base)) !== null) return restoreFailed(writing, openedName, base)
+  const kept = copy ?? writing.base
+  if (kept !== null && kept.byteLength > 0) {
+    if (current === null) return restoreFailed(writing, openedName, kept)
+    if (current.byteLength === 0 && (await writeBytesToFile(handle, kept)) !== null) return restoreFailed(writing, openedName, kept)
   }
   return { ok: false, fault: fault('openedFileChosen', `${handle.name}: ${REFUSED_OPENED_FILE}`) }
 }

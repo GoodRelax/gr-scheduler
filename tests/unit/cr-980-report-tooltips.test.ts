@@ -2,31 +2,10 @@
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
-import { canPinReportColumns, isReportColumn } from '../../src/framework/dom-screen-surface/search-window-drawing'
-import {
-  reportCellTooltips, reportTooltipPlace, reportTooltipStateMachine,
-} from '../../src/framework/dom-screen-surface/tooltips-drawing'
+import { canPinReportColumns, isReportColumn, tableRowsKeeper } from '../../src/framework/dom-screen-surface/search-window-drawing'
+import { reportCellTooltips, reportTooltipPlace, reportTooltipStateMachine } from '../../src/framework/dom-screen-surface/tooltips-drawing'
 import { stage, type FakeElement } from '../fixtures/fake-browser'
-
-const states = ['hidden', 'waiting', 'hovered', 'focused', 'dismissed'] as const
-
-// Spec: RW-21
-describe('reportTooltipStateMachine', () => {
-  const transitions = {
-    PointerEntered: ['waiting', 'waiting', 'waiting', 'waiting', 'waiting'],
-    FocusEntered: ['focused', 'focused', 'focused', 'focused', 'focused'],
-    PointerLeft: ['ignore', 'hidden', 'hidden', 'ignore', 'ignore'],
-    FocusLeft: ['ignore', 'ignore', 'ignore', 'hidden', 'ignore'],
-    DelayElapsed: ['ignore', 'hovered', 'ignore', 'ignore', 'ignore'],
-    EscapePressed: ['ignore', 'ignore', 'dismissed', 'dismissed', 'ignore'],
-    Cleared: ['ignore', 'hidden', 'hidden', 'hidden', 'hidden'],
-  }
-  for (const event of Object.keys(transitions) as (keyof typeof transitions)[]) {
-    it.each(states.map((source, at) => [source, transitions[event][at]] as const))(event + ' from %s yields %s', (source, target) => {
-      expect(reportTooltipStateMachine[event][source]).toBe(target)
-    })
-  }
-})
+import { stubResizeObserver } from '../fixtures/fake-resize-observer'
 
 function clippedReport(column = 'DT-7') {
   vi.useFakeTimers()
@@ -49,17 +28,23 @@ function clippedReport(column = 'DT-7') {
   check.append(entry)
   line.append(check, other)
   oppositePane.append(cell)
-  report.append(line, oppositePane)
+  const blank = host.createElement('div')
+  const button = host.createElement('button')
+  button.setAttribute('data-icon', 'IC-154')
+  report.append(line, oppositePane, blank, button)
   const tips = reportCellTooltips(host, report, layer, SETTINGS_CONSTANTS.iconHintDelayMs)
-  const send = (type: string, target: HTMLElement) => {
+  const send = (type: string, target: HTMLElement, relatedTarget: HTMLElement | null = null) => {
     const node = report as unknown as FakeElement
     const listener = world.registrations.find((one) => one.node === node && one.type === type)!.listener
-    listener({ type, target: target as unknown as FakeElement, currentTarget: node, defaultPrevented: false })
+    listener({ type, target: target as unknown as FakeElement, relatedTarget, currentTarget: node, defaultPrevented: false } as never)
   }
-  return { layer, entry, cell, other, tips, send, world }
+  return { layer, entry, cell, other, blank, button, tips, send, world }
 }
 
-afterEach(() => vi.useRealTimers())
+afterEach(() => {
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
+})
 
 // Spec: RW-21, IN-4
 describe('report cell text', () => {
@@ -112,6 +97,25 @@ describe('report cell text', () => {
     expect(layer.textContent).toBe('')
   })
 
+  it('SCN-790 after Esc neither blank room nor a scroll nor a redraw brings the same text back; an entry of the window does', () => {
+    const { layer, cell, blank, button, tips, send } = clippedReport()
+    send('pointerover', cell)
+    vi.advanceTimersByTime(delayMs)
+    tips.dismissReportTooltip()
+    send('pointerout', cell, blank)
+    send('pointerover', blank, cell)
+    send('scroll', cell)
+    tips.clear()
+    send('pointerover', cell, blank)
+    vi.advanceTimersByTime(delayMs)
+    expect(layer.textContent).toBe('')
+    send('pointerout', cell, button)
+    send('pointerover', button, cell)
+    send('pointerover', cell, button)
+    vi.advanceTimersByTime(delayMs)
+    expect(layer.textContent).toBe(cell.textContent)
+  })
+
   it('a press on a field raises no text, even when a redraw focuses the field again; the keyboard then does', () => {
     const { layer, cell, send, entry } = clippedReport('FM-4')
     send('pointerdown', entry)
@@ -133,6 +137,72 @@ describe('report cell text', () => {
   })
 })
 
+type ReportStage = ReturnType<typeof clippedReport>
+const STATES = ['hidden', 'waiting', 'hovered', 'focused', 'dismissed'] as const
+type State = (typeof STATES)[number]
+
+const DELAY_MS = SETTINGS_CONSTANTS.iconHintDelayMs
+
+// Why: each state is reached by the events a person makes, so the handlers and their guards are tested and not the table alone.
+const REACH: Readonly<Record<State, (at: ReportStage) => void>> = {
+  hidden: () => undefined,
+  waiting: ({ send, cell }) => send('pointerover', cell),
+  /** @purity non-pure */
+  hovered: ({ send, cell }) => {
+    send('pointerover', cell)
+    vi.advanceTimersByTime(DELAY_MS)
+  },
+  focused: ({ send, entry }) => send('focusin', entry),
+  /** @purity non-pure */
+  dismissed: ({ send, cell, tips }) => {
+    send('pointerover', cell)
+    vi.advanceTimersByTime(DELAY_MS)
+    tips.dismissReportTooltip()
+  },
+}
+
+// Why: no state is published, so it is read from what the person could see next; a dismissal is asked by the way the text was raised.
+/** @purity non-pure */
+function stateSeen({ layer, cell, entry, send }: ReportStage, isRaisedByFocus: boolean): State {
+  if (layer.textContent === '') {
+    if (vi.getTimerCount() > 0) return 'waiting'
+    if (isRaisedByFocus) send('focusin', entry)
+    else send('pointerover', cell)
+    return vi.getTimerCount() > 0 || layer.textContent !== '' ? 'hidden' : 'dismissed'
+  }
+  send('pointerout', cell)
+  return layer.textContent === '' ? 'hovered' : 'focused'
+}
+
+const HAPPENINGS: Readonly<Record<string, readonly [(at: ReportStage) => void, readonly State[]]>> = {
+  'the pointer enters the same cell': [({ send, cell }) => send('pointerover', cell), ['waiting', 'waiting', 'waiting', 'waiting', 'dismissed']],
+  'the pointer enters another clipped cell': [({ send, other }) => send('pointerover', other), ['waiting', 'waiting', 'waiting', 'waiting', 'waiting']],
+  'the pointer enters blank room': [({ send, blank }) => send('pointerover', blank), ['hidden', 'waiting', 'hovered', 'focused', 'dismissed']],
+  'the pointer enters an entry of the window': [({ send, button }) => send('pointerover', button), ['hidden', 'waiting', 'hovered', 'focused', 'hidden']],
+  'the keyboard focuses a box of the row': [({ send, entry }) => send('focusin', entry), ['focused', 'focused', 'focused', 'focused', 'focused']],
+  'the pointer leaves the cell': [({ send, cell }) => send('pointerout', cell), ['hidden', 'hidden', 'hidden', 'focused', 'dismissed']],
+  'the focus leaves the row': [({ send, entry }) => send('focusout', entry), ['hidden', 'waiting', 'hovered', 'hidden', 'dismissed']],
+  'the delay elapses': [() => vi.advanceTimersByTime(DELAY_MS), ['hidden', 'hovered', 'hovered', 'focused', 'dismissed']],
+  'Esc is pressed': [({ tips }) => tips.dismissReportTooltip(), ['hidden', 'waiting', 'dismissed', 'dismissed', 'dismissed']],
+  'the table scrolls': [({ send, cell }) => send('scroll', cell), ['hidden', 'hidden', 'hidden', 'hidden', 'dismissed']],
+  'the report is drawn again': [({ tips }) => tips.clear(), ['hidden', 'hidden', 'hidden', 'hidden', 'dismissed']],
+}
+
+// Spec: RW-21, IN-4
+describe('each state of the cell tooltip answers each happening', () => {
+  const crossings = Object.entries(HAPPENINGS).flatMap(([name, [happen, targets]]) => STATES.map((source, at) => [source, name, targets[at] as State, happen] as const))
+  it.each(crossings)('from %s, when %s, the tooltip is %s', (source, _name, target, happen) => {
+    const at = clippedReport()
+    REACH[source](at)
+    happen(at)
+    expect(stateSeen(at, source === 'focused')).toBe(target)
+  })
+
+  it('names a target for every state under every event', () => {
+    for (const targets of Object.values(reportTooltipStateMachine)) expect(Object.keys(targets).sort()).toEqual([...STATES].sort())
+  })
+})
+
 // Spec: RW-10
 it.each([[189, false], [190, true], [191, true]] as const)('SCN-781 with %i px left for scrolling', (remainingPx, expected) => {
   const fixedWidthPx = 642
@@ -142,4 +212,40 @@ it.each([[189, false], [190, true], [191, true]] as const)('SCN-781 with %i px l
 // Spec: RW-10, IMPS-691
 it.each([['DT-4', true], ['FM-5', true], ['SQ-1', false], ['RQ-2', false]] as const)('%s is a column of the report window: %s', (column, expected) => {
   expect(isReportColumn(column)).toBe(expected)
+})
+
+// Spec: RW-10, IMPS-691, IMPS-2061
+describe('SCN-781 the pinning follows the width as it is drawn now', () => {
+  const S_476 = 190
+  const SIZING = { floor: 0, measured: new Map<string, number>() }
+  const tableOf = (fixedPx: number) =>
+    ({ rows: [], columns: [{ column: 'DT-4', isFixed: true, width: fixedPx }, { column: 'DT-7', isFixed: false, width: 380 }] }) as never
+  const SHOWN = { first: 0, count: 0, topPx: 0, wholePx: 0, heights: [] } as never
+
+  /** @purity non-pure */
+  function heldTable(fixedPx: number, clientWidthPx: number) {
+    const observers = stubResizeObserver()
+    const box = stage().host.createElement('div')
+    let reads = 0
+    Object.defineProperty(box, 'clientWidth', { get: () => { reads += 1; return clientWidthPx } })
+    const rows = tableRowsKeeper(box.ownerDocument ?? stage().host, () => undefined)
+    rows.hold(box, { table: tableOf(fixedPx), fontPx: 10, sizing: SIZING, shown: SHOWN })
+    return { rows, box, readsOnHold: reads, settle: () => observers.notifyContentWidth(box, clientWidthPx), isPinned: () => !box.hasAttribute('data-report-unpinned') }
+  }
+
+  it('reads no width while the table is being written, only when the observer tells the settled one', () => {
+    const held = heldTable(300, 300 + S_476 - 1)
+    expect(held.readsOnHold).toBe(0)
+    expect(held.isPinned()).toBe(true)
+    held.settle()
+    expect(held.isPinned()).toBe(false)
+  })
+
+  it.each([[300, 301, true, false], [301, 300, false, true]] as const)('a fixed column drawn from %i to %i px wide turns the pinning from %s to %s', (from, to, before, after) => {
+    const held = heldTable(from, 300 + S_476)
+    held.settle()
+    expect(held.isPinned()).toBe(before)
+    held.rows.keepWidths(tableOf(to), SIZING)
+    expect(held.isPinned()).toBe(after)
+  })
 })

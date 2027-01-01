@@ -2,6 +2,7 @@
 
 import { describe, expect, it } from 'vitest'
 
+import { installAgentApi } from '../../src/adapter/agent-api-endpoint/agent-api-endpoint'
 import {
   FR_155_LOG_ROWS_ADDED,
   FR_155_NOT_WRITTEN_NO_FIX,
@@ -330,6 +331,79 @@ describe('CR-980 pending backups', () => {
     await finish()
     expect(parentFinish(built.loop.document())).toBe('2027-05-21')
     expect(entryIn(built, 'IC-156')).toBeNull()
+  })
+})
+
+type Bench = Awaited<ReturnType<typeof benchOver>>['built']
+
+const parentStart = (document: Parameters<typeof taskIn>[0]) => dayOf(taskIn(document, 1)['start'])
+
+/** @purity non-pure */
+function agentEdits(built: Bench, command: Record<string, unknown>): void {
+  const api = installAgentApi({ ...built.loop.agentApiSeams(), writerName: 'cr-980 tester', '$schema': 'x', schemaVersion: '2.0.0' } as never)
+  const sent = api.applyCommands({ expectedStamp: api.readStamp(), commands: [command] as never })
+  expect(sent, 'premise: the edit landed').toMatchObject({ isAccepted: true })
+}
+
+// Why: the parent's start moves off its children's, so a new diagnosis finds a start fix that nobody checked.
+const START_MOVED = { type: 'editTask', taskUid: 1, set: { start: '2027-05-11T08:00:00' } }
+
+// Spec: IMPS-646, IMPS-647, FR-155
+describe('CR-980 a fix writes only the rows that were checked', () => {
+  it('SCN-797 a fix found while the backup is written is not applied with the checked one', async () => {
+    const { built, finish } = await pendingBackup()
+    agentEdits(built, START_MOVED)
+    await finish()
+    expect(parentFinish(built.loop.document()), 'the checked finish is mended').toBe('2027-05-26')
+    expect(parentStart(built.loop.document()), 'the AI edit stays').toBe('2027-05-11')
+  })
+
+  it('IC-157 keeps an edit made after the diagnosis', async () => {
+    const { built } = await benchOver(ONE_PARENT(), { withTarget: true })
+    await proposalsShown({ built, target: null })
+    agentEdits(built, START_MOVED)
+    await pressEntry(built, 'IC-157')
+    expect(parentFinish(built.loop.document())).toBe('2027-05-26')
+    expect(parentStart(built.loop.document())).toBe('2027-05-11')
+  })
+
+  it('IC-157 mends nothing and names the row when the value it would mend has changed', async () => {
+    const { built } = await benchOver(ONE_PARENT(), { withTarget: true })
+    await proposalsShown({ built, target: null })
+    agentEdits(built, { type: 'editTask', taskUid: 1, set: { finish: '2027-05-20T17:00:00' } })
+    await pressEntry(built, 'IC-157')
+    expect(parentFinish(built.loop.document())).toBe('2027-05-20')
+    expect(needContainer(built, tellingRole).textContent).toContain('Task 1')
+    expect(needContainer(built, tellingRole).textContent).not.toContain('Ctrl+S')
+  })
+})
+
+const ZOOMED = { type: 'editDocumentSettings', set: { dayWidthPx: 33 } }
+
+// Spec: RW-16, RW-17, UN-8
+describe('CR-980 the log and the reminder follow the step, not the view', () => {
+  it('SCN-786 after a zoom, undoing another edit keeps the log and the reminder', async () => {
+    const { built } = await fixedReport()
+    agentEdits(built, ZOOMED)
+    await built.repaint()
+    expect(entryIn(built, 'IC-156'), 'a zoom is no step').not.toBeNull()
+    agentEdits(built, { type: 'editTask', taskUid: 2, set: { name: 'Renamed' } })
+    await built.key(undoKey())
+    expect(taskIn(built.loop.document(), 2)['name'], 'premise: the rename alone was undone').not.toBe('Renamed')
+    expect(parentFinish(built.loop.document())).toBe('2027-05-26')
+    expect(entryIn(built, 'IC-156')).not.toBeNull()
+    expect(needContainer(built, tellingRole).textContent).toContain('Ctrl+S')
+  })
+
+  it('a zoom between the undo and the redo of the fix loses no log row', async () => {
+    const { built } = await fixedReport()
+    await built.key(undoKey())
+    expect(entryIn(built, 'IC-156')).toBeNull()
+    agentEdits(built, ZOOMED)
+    await built.key(keyOfRow('SK-7'))
+    expect(parentFinish(built.loop.document())).toBe('2027-05-26')
+    await pressEntry(built, 'IC-156')
+    expect(bodyRowsOf(needContainer(built, LOG_ROLE))).toHaveLength(1)
   })
 })
 

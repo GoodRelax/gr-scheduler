@@ -467,10 +467,9 @@ export function canPinReportColumns(clientWidthPx: number, fixedWidthPx: number)
 
 // Spec: RW-10, IMPS-691
 /** @purity non-pure */
-function setReportPinning(box: HTMLElement, table: DrawnTable, sizing: ColumnSizing): void {
-  const fixedWidths = table.columns.filter((column) => column.isFixed).map((column) => columnWidthPx(column, sizing))
-  const clientWidthPx = box.clientWidth
+function setReportPinning({ box, table, sizing }: PinnedTable, clientWidthPx: number): void {
   if (!clientWidthPx) return
+  const fixedWidths = table.columns.filter((column) => column.isFixed).map((column) => columnWidthPx(column, sizing))
   const canPin = canPinReportColumns(clientWidthPx, widthOf(fixedWidths))
   const isPinned = !box.hasAttribute('data-report-unpinned')
   if (canPin === isPinned) return
@@ -488,35 +487,41 @@ interface PinnedTable {
   readonly sizing: ColumnSizing
 }
 
-// Spec: RW-10, IMPS-691
-// Why: a resize of the window redraws no table, so the drawn box itself is watched; a host with no observer decides on drawing alone.
+// Spec: RW-10, IMPS-691, IMPS-2061
+// Why: a resize of the window redraws no table, so the drawn box itself is watched; its width is read only in the observer's
+// call, when the layout is settled, and is kept for a column width. A host with no observer reads it on drawing.
 /** @purity non-pure */
 function reportPinningWatch() {
   let pinned: PinnedTable | null = null
+  let clientWidthPx = 0
   /** @purity non-pure */
-  const decide = (): void => {
-    if (pinned !== null) setReportPinning(pinned.box, pinned.table, pinned.sizing)
+  const measure = (): void => {
+    if (pinned === null) return
+    clientWidthPx = pinned.box.clientWidth
+    setReportPinning(pinned, clientWidthPx)
   }
-  const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(decide)
+  const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure)
   /** @purity non-pure */
   const forget = (): void => {
     observer?.disconnect()
     pinned = null
+    clientWidthPx = 0
   }
   return {
     forget,
     /** @purity non-pure */
-    watch(box: HTMLElement, table: DrawnTable, sizing: ColumnSizing): void {
+    watch(next: PinnedTable): void {
       forget()
-      if (!table.columns.some((column) => isReportColumn(column.column))) return
-      pinned = { box, table, sizing }
-      decide()
-      observer?.observe(box)
+      if (!next.table.columns.some((column) => isReportColumn(column.column))) return
+      pinned = next
+      if (observer === null) measure()
+      else observer.observe(next.box)
     },
     /** @purity non-pure */
-    keepSizing(sizing: ColumnSizing): void {
-      if (pinned !== null) pinned = { ...pinned, sizing }
-      decide()
+    keepWidths(table: DrawnTable, sizing: ColumnSizing): void {
+      if (pinned === null) return
+      pinned = { ...pinned, table, sizing }
+      setReportPinning(pinned, clientWidthPx)
     },
   }
 }
@@ -556,13 +561,13 @@ export function tableRowsKeeper(host: Document, onRowsMoved: () => void) {
     hold(drawnBox: HTMLElement, table: HeldTable): void {
       box = drawnBox
       held = table
-      pinning.watch(drawnBox, table.table, table.sizing)
+      pinning.watch({ box: drawnBox, table: table.table, sizing: table.sizing })
       lines.hold(drawnBox, table.table.rows.length, table.shown)
     },
     /** @purity non-pure */
-    keepSizing(sizing: ColumnSizing): void {
-      if (held !== null) held = { ...held, sizing }
-      pinning.keepSizing(sizing)
+    keepWidths(table: DrawnTable, sizing: ColumnSizing): void {
+      if (held !== null) held = { ...held, table, sizing }
+      pinning.keepWidths(table, sizing)
     },
     reveal: lines.reveal,
     /** @purity semi-pure-mutable */
