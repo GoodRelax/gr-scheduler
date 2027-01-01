@@ -99,6 +99,7 @@ const READINGS: ScreenViewReadings = {
   hintTargetDwellMs: 0,
   iconUnderPointer: null,
   commandPaletteAt: { x: 500, y: 300 },
+  isCommandPaletteAtDefaultCorner: true,
   themePreference: 'light',
   themeHue: 214,
   selectedTaskGroupIds: [],

@@ -139,7 +139,7 @@ describe('E-08 -- the words of the reasons the review rewrote', () => {
       'resource',
     ])
     expect(DICTIONARY.differenceReview?.[0]?.text).toEqual({
-      ja: '「両方とも残す」で足したタスクは、元の WBS の台帳へ書き戻せません',
+      ja: '「両方とも残す」で追加したタスクは、元の WBS の台帳へ書き戻せません',
       en: 'GRS cannot write the tasks added by Keep Both back to the original WBS ledger',
     })
   })

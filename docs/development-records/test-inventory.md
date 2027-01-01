@@ -15,10 +15,10 @@ what this reading does not see.
 | `contract` | TS-5 | VT-2 | 695 | 8895 | 9 | 0 | 13 | 7 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
-| `system` | TS-3 | - | 231 | 1527 | 2 | 0 | 0 | 0 |
+| `system` | TS-3 | - | 231 | 1529 | 2 | 0 | 0 | 0 |
 | `unit` | TS-6 | - | 351 | 5745 | 0 | 1 | 2 | 5 |
 | `use-case` | TS-1 | VT-1 | 23 | 41 | 0 | 0 | 0 | 0 |
-| **all** | | | 1306 | 16301 | 11 | 1 | 15 | 12 |
+| **all** | | | 1306 | 16303 | 11 | 1 | 15 | 12 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -1232,7 +1232,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/system/cr-976-delete-after-another-document-takes-nothing.test.ts` | 2 | FR-107, UC-018 | - | - | OP-3, OP-19, WS-2 | - | - | - | - |
 | `tests/system/cr-977-the-converter-link-opens-a-new-tab.test.ts` | 1 | - | - | T-025, T-109 | CN-6, RS-91, S-638 | - | - | - | - |
 | `tests/system/cr-978-the-palette-stands-still-under-a-resting-pointer.test.ts` | 1 | UC-007 | - | - | - | - | - | - | - |
-| `tests/system/cr-979-difference-review.test.ts` | 11 | - | - | - | EZ-2, GR-19, MG-10, MM-1, MM-2, MM-4, S-535, S-670, S-672 | - | - | - | - |
+| `tests/system/cr-979-difference-review.test.ts` | 13 | - | - | - | EZ-2, GR-19, MG-3, MG-10, MM-1, MM-2, MM-4, S-535, S-670, S-672 | - | - | - | - |
 | `tests/system/dfc-2178-a-plain-wheel-leaves-a-focused-number-alone.test.ts` | 3 | - | - | T-025, T-103 | MC-6, MH-4, MK-1, S-197 | - | - | - | - |
 | `tests/system/dfc-2309-a-refused-open-tells-rs-25-and-leaves-the-document.test.ts` | 3 | FR-023, FR-076, UC-010, UC-018 | - | T-233 | IC-1, NT-1, RS-11, RS-25, RS-91 | - | - | - | - |
 | `tests/system/dfc-2980-the-marker-pull-writes-the-actual-in-the-shipped-build.test.ts` | 1 | FR-095, FR-107 | - | T-245, T-267, T-270 | GA-5, GO-9, PE-8, QN-5 | - | - | - | - |

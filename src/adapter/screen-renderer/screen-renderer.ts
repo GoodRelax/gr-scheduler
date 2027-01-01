@@ -745,7 +745,7 @@ export interface ScreenViewReadings extends ImportReferenceReadings {
   readonly hintHolderUnderPointer?: Extract<TooltipAnchor, { readonly taskUid: number }> | null
   readonly iconRowUnderPointer?: string | null
   readonly commandPaletteAt: { readonly x: number; readonly y: number }
-  readonly isCommandPaletteAtDefaultCorner?: boolean
+  readonly isCommandPaletteAtDefaultCorner: boolean
   readonly themePreference: 'light' | 'dark'
   readonly themeHue: number
   readonly isRecordingInteractions?: boolean

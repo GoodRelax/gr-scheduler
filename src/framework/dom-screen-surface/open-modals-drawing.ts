@@ -589,7 +589,7 @@ function headingLine(host: Document, text: string): HTMLElement {
 function columnLines(host: Document, columns: readonly string[]): HTMLElement[] {
   const lines: HTMLElement[] = []
   for (const column of columns) {
-    const line = made(host, 'div', 'grid-column:1/-1;')
+    const line = made(host, 'div', '')
     line.setAttribute('data-unread-column', column)
     const name = made(host, 'span', STYLE.fieldName)
     name.textContent = column

@@ -210,9 +210,9 @@ test('SCN-760 Tab shows focus and six keys scroll the list', async ({ page }) =>
   await page.keyboard.press('Tab')
   await expect(list).toBeFocused()
   expect(await list.evaluate((node) => {
-    const style = getComputedStyle(node)
-    return node.matches(':focus-visible') && style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0
-  })).toBe(true)
+    const { outlineStyle, outlineWidth } = getComputedStyle(node)
+    return { isFocusShown: node.matches(':focus-visible'), outlineStyle, isOutlineWide: parseFloat(outlineWidth) > 0 }
+  })).toEqual({ isFocusShown: true, outlineStyle: 'solid', isOutlineWide: true })
   const top = () => list.evaluate((node) => node.scrollTop)
   for (const key of ['ArrowDown', 'PageDown', 'End', 'ArrowUp', 'PageUp', 'Home']) {
     const isDown = ['ArrowDown', 'PageDown', 'End'].includes(key)
@@ -335,6 +335,68 @@ for (const language of ['ja', 'en'] as const) {
       }
     })
   }
+}
+
+// Spec: IMPS-2383, S-535
+test('IMPS-2383 a palette dragged off its default corner leaves the review at the middle', async ({ page }) => {
+  const width = 1000
+  await page.setViewportSize({ width, height: STANDARD.height })
+  await openPlan(page, [CURRENT], 'en')
+  await expandPalette(page)
+  const corner = await boxOf(page.locator(PALETTE))
+  const grip = await boxOf(page.locator(icon('IC-53', PALETTE)))
+  const from = { x: grip.x + grip.width / 4, y: grip.y + grip.height / 2 }
+  await drag(page, from, { x: from.x - 60, y: from.y + 80 })
+  expect((await boxOf(page.locator(PALETTE))).x).toBeCloseTo(corner.x - 60, 0)
+  await merge(page, [OTHER])
+  const box = await boxOf(page.locator(REVIEW))
+  const middle = (width - box.width) / 2
+  expect(middle + box.width).toBeGreaterThan(corner.x - GAP_PX)
+  expect(box.width).toBeCloseTo(await naturalWidthPx(page.locator(REVIEW)), 1)
+  expect(box.x).toBeCloseTo(middle, 1)
+})
+
+/** @purity semi-pure-mutable */
+async function readColumnWidths(page: Page) {
+  return page.locator(LIST).evaluate((list) => {
+    const uids = Array.from(list.querySelectorAll('[data-uid] > :first-child'))
+    const textWidths = uids.map((node) => {
+      const range = document.createRange()
+      range.selectNodeContents(node)
+      return range.getBoundingClientRect().width
+    })
+    return { uidPx: uids[0]!.getBoundingClientRect().width, widestUidPx: Math.max(...textWidths), isSpilling: list.scrollWidth > list.clientWidth }
+  })
+}
+
+/** @purity non-pure */
+async function mergeCrossedByOrigin(page: Page, name: string) {
+  const incoming = JSON.parse(fileText([name, OTHER])) as GrsDocument
+  incoming.scheduleData.project.uid = 'P979'
+  const current = JSON.parse(fileText([name])) as GrsDocument
+  current.scheduleData.documentMergeCount = 1
+  Object.assign(current.scheduleData.tasks[0]!.grs!, { importOrigin: {
+    sourceProjectUid: 'P979', sourceTaskUid: 2, importSessionId: '5c000000-0000-4000-8000-000000000979', documentMergeCountWhenLastIncluded: 1,
+  } })
+  await openByDrop(page, 'plan.json', JSON.stringify(current))
+  await openThroughIc1(page, 'other.json', JSON.stringify(incoming), 'IC-72')
+  await expect(page.locator(LIST + ' [data-origin-match-note]')).toHaveCount(1)
+}
+
+// Spec: IMPS-901, MG-3, S-670
+for (const [kind, name] of [['short', CURRENT], ['long', LONG_NAME]] as const) {
+  test('IMPS-901 the UID column is as wide as its widest UID beside ' + kind + ' names', async ({ page }) => {
+    await launch(page)
+    await enableAgentApi(page)
+    await mergeCrossedByOrigin(page, name)
+    for (const width of [STANDARD.width, MIN_WIDTH_PX + 2 * GAP_PX]) {
+      await page.setViewportSize({ width, height: STANDARD.height })
+      await settle(page)
+      const { uidPx, widestUidPx, isSpilling } = await readColumnWidths(page)
+      expect(uidPx).toBeCloseTo(widestUidPx, 0)
+      expect(isSpilling).toBe(false)
+    }
+  })
 }
 
 // Spec: IMPS-2383, S-670
