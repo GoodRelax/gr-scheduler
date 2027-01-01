@@ -65,7 +65,7 @@ import {
   type OffsetDateValueTold,
 } from '../../adapter/screen-renderer/screen-renderer'
 import type { FrameValues, HandedImport, MergeChoices, ReopenApplied, ReopenPermission } from './frame-loop'
-import { EDITED_BY_SCREEN, HISTORY_LIMITS } from './document-write-gate'
+import { EDITED_BY_SCREEN, forgetReplacedDocument, HISTORY_LIMITS } from './document-write-gate'
 import { readInstantOfWrite, readSystemStandardTimeZone } from './clock-readers'
 import { areReferencesRemoved, keptForOpening, mergeCandidateLineOf, reportedReferencesOf, withBaselineAnswer, withReferences } from './outcome-notifications-and-questions'
 import { writePageLog } from './page-log'
@@ -419,6 +419,13 @@ export function documentAsOpened(document: Document): Document {
   return kept === held ? document : { ...document, documentSettings: { ...settings, tableWindows: kept } }
 }
 
+// Spec: IMPS-2375, IMPS-2376, OP-13
+// Why: a reopen reads the same document again, so its UIDs still name the same objects.
+/** @purity pure */
+function forgettingUnlessReopened(hands: DocumentFileFlowHands, route: OpenRoute): (() => void) | undefined {
+  return route === OPEN_ROUTE_REOPEN ? undefined : /** @purity non-pure */ () => forgetReplacedDocument(hands)
+}
+
 // Spec: OP-2, OP-5, OP-12, OP-18, T-230
 /** @purity non-pure */
 export async function openDocumentIntoHold(
@@ -504,7 +511,7 @@ export async function openDocumentIntoHold(
   const telling = { raiseNotification: hands.raiseNotification, insertValues: reading.insertValues }
   if (choice === 'replace') {
     const converted = convertedForApplying(telling, incoming, { current, choice, format: readIn.format })
-    const replaced = hands.replaceHeldDocument({ row: 'RD-4', importing: { ...importing, incoming: documentAsOpened(converted), choice }, ...readTime })
+    const replaced = hands.replaceHeldDocument({ row: 'RD-4', importing: { ...importing, incoming: documentAsOpened(converted), choice }, ...readTime }, forgettingUnlessReopened(hands, route))
     if (replaced) applyReplacedDocument(reading, flow, store, droppedNames, newer, readIn, converted)
     if (replaced) tellOpenedCalendar(hands, converted)
     return replaced
@@ -661,7 +668,10 @@ export async function takeInHandedDocument(
   let isReplaced = false
   const marking: DocumentFileFlowHands = {
     ...hands,
-    replaceHeldDocument: (call) => hands.replaceHeldDocument(call, /** @purity non-pure */ () => void (isReplaced = true)),
+    replaceHeldDocument: (call, onReplaced) => hands.replaceHeldDocument(call, /** @purity non-pure */ () => {
+      isReplaced = true
+      onReplaced?.()
+    }),
   }
   try {
     const handedText = jsonFromDocument(incoming)

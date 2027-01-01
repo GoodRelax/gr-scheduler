@@ -41,7 +41,8 @@ export interface SelectionValuesEventCarried {
   readonly chosenTaskGroups: readonly string[]
   readonly createdTaskGroupId: string
   readonly chosenResources: readonly number[]
-  readonly copiedForPaste: SelectionCopied
+  // Why: null empties the copy when another document replaces the held one (IMPS-2378).
+  readonly copiedForPaste: SelectionCopied | null
 }
 
 export type SelectionValuesEffect = never
@@ -280,8 +281,9 @@ function isSameList<T>(a: readonly T[], b: readonly T[]): boolean {
 }
 
 /** @purity pure */
-function isSameCopy(a: SelectionCopied | null, b: SelectionCopied): boolean {
-  if (a === null || a.kind !== b.kind) return false
+function isSameCopy(a: SelectionCopied | null, b: SelectionCopied | null): boolean {
+  if (a === null || b === null) return a === b
+  if (a.kind !== b.kind) return false
   if (a.kind === 'task') return isSameList(a.uids, (b as SelectionCopiedTask).uids)
   return a.taskGroupId === (b as SelectionCopiedTaskGroup).taskGroupId
 }
