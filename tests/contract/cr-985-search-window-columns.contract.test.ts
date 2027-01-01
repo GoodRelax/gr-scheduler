@@ -3,8 +3,9 @@
 import { describe, expect, it } from 'vitest'
 import { installAgentApi } from '../../src/adapter/agent-api-endpoint/agent-api-endpoint'
 import { documentFromJson } from '../../src/adapter/document-codec/document-codec'
-import { isSameValue } from '../../src/use-case/edit-document/edit-document'
-import { lastDiagnosisOf } from '../../src/use-case/diagnose-delay/diagnose-delay'
+import type { Document } from '../../src/entity/document-model/document/document'
+import { isSameValue, type DocumentCommand } from '../../src/use-case/edit-document/edit-document'
+import { delayDiagnosisOf, lastDiagnosisOf } from '../../src/use-case/diagnose-delay/diagnose-delay'
 import { DIAGNOSIS_STATUSES, PROGRESS_STATUSES, searchRowsOf } from '../../src/entity/document-model/schedule/schedule'
 import { filteredSearchRows } from '../../src/adapter/screen-renderer/search-table-filters'
 import { closeImportReport, replaceWith, shellStage } from './cr-610-file-flow-stage'
@@ -234,6 +235,81 @@ describe('the last result belongs to the open document', () => {
     expect(lastDiagnosisOf(copy, held, isSameValue)?.lastDiagnosisState).toBe('current')
     const delayDiagnosisSettings = { parentTaskProgressToleranceWorkingDays: 3 }
     expect(lastDiagnosisOf({ ...copy, documentSettings: { ...copy.documentSettings, delayDiagnosisSettings } }, held, isSameValue)?.lastDiagnosisState).toBe('outdated')
+  })
+
+  // Spec: IMPS-2402
+  it('SCN-838 a value that only says how GRS draws leaves the diagnosis as it is and the result current', () => {
+    const of = markerDocument()
+    const diagnosis = delayDiagnosisOf(of)
+    const { scheduleData } = of
+    const [tasks, taskGroups] = [scheduleData.tasks ?? [], scheduleData.taskGroups ?? []]
+    const onGroups = (drawing: object) => ({ taskGroups: taskGroups.map((one) => ({ ...one, ...drawing })) })
+    const onTasks = (drawing: object) => ({ tasks: tasks.map((one) => ({ ...one, grs: { ...one.grs, ...drawing } })) })
+    const color = { type: 'palette', name: 'red' }
+    const drawings: readonly (readonly [string, object])[] = [
+      ['showMode', onGroups({ showMode: 'hidden' })],
+      ['task group style', onGroups({ style: { color } })],
+      ['minHeightPx', onGroups({ minHeightPx: 90 })],
+      ['task style', onTasks({ style: { fill: { color } } })],
+      ['start slope', onTasks({ startSlopeElapsedMinutes: 60 })],
+      ['finish slope', onTasks({ finishSlopeElapsedMinutes: 60 })],
+      ['highlightBoxes', { highlightBoxes: [{ id: 'box' }] }],
+      ['commentBoxes', { commentBoxes: [{ id: 'comment' }] }],
+    ]
+    for (const [name, drawing] of drawings) {
+      const document = { ...of, scheduleData: { ...scheduleData, ...drawing } } as Document
+      expect(isSameValue(document, of), `${name}: the document did change`).toBe(false)
+      expect(delayDiagnosisOf(document), name).toEqual(diagnosis)
+      expect(lastDiagnosisOf(document, { of, diagnosisStatuses: new Map() }, isSameValue)?.lastDiagnosisState, name).toBe('current')
+    }
+  })
+
+  // Spec: IMPS-2402
+  it('SCN-838 every other value of a task, a task group or the project makes the result outdated', () => {
+    const of = markerDocument()
+    const { scheduleData } = of
+    const [first, ...others] = scheduleData.tasks ?? []
+    const [top, ...groups] = scheduleData.taskGroups ?? []
+    if (first === undefined || top === undefined) throw new Error('premise: a task and a task group')
+    const changed: readonly (readonly [string, object])[] = [
+      ['finish', { tasks: [{ ...first, finish: '2027-12-31T17:00:00' }, ...others] }],
+      ['name', { tasks: [{ ...first, name: 'renamed' }, ...others] }],
+      ['the task group of a task', { tasks: [{ ...first, grs: { ...first.grs, taskGroupId: 'other' } }, ...others] }],
+      ['one task less', { tasks: others }],
+      ['the order of the tasks', { tasks: [...others, first] }],
+      ['the parent of a task group', { taskGroups: [{ ...top, parentTaskGroupId: 'other' }, ...groups] }],
+      ['statusDate', { project: { ...scheduleData.project, statusDate: '2027-12-31T17:00:00' } }],
+      ['calendars', { calendars: [] }],
+    ]
+    for (const [name, change] of changed) {
+      const document = { ...of, scheduleData: { ...scheduleData, ...change } } as Document
+      expect(lastDiagnosisOf(document, { of, diagnosisStatuses: new Map() }, isSameValue)?.lastDiagnosisState, name).toBe('outdated')
+    }
+  })
+
+  // Spec: IMPS-2402, SV-21, AM-25
+  it('SCN-838 folding, coloring and a comment box raise no notice; a later finish does', async () => {
+    const stage = await stageIn(markerDocument(), 'ja')
+    const api = agentApiOf(stage)
+    await searchShown(stage)
+    await stage.press('IC-107')
+    const taskGroupId = markerDocument().scheduleData.taskGroups![0]!.id
+    const stateAfter = async (command: DocumentCommand) => {
+      const before = JSON.stringify(stage.loop.document().scheduleData)
+      expect(api.applyCommands({ expectedStamp: api.readStamp(), commands: [command] }), command.type).toMatchObject({ isAccepted: true })
+      expect(JSON.stringify(stage.loop.document().scheduleData), `${command.type} wrote the schedule`).not.toBe(before)
+      await stage.press('IC-118')
+      return [api.readSearchRows('', true, 0, pageSize).lastDiagnosisState, stage.last().searchWindow?.diagnosisNotice !== undefined]
+    }
+    const color = { type: 'palette', name: 'red' } as const
+    const drawing: readonly DocumentCommand[] = [
+      { type: 'setTaskGroupShowMode', taskGroupId, showMode: 'hidden' },
+      { type: 'setTaskGroupShowMode', taskGroupId, showMode: 'shown' },
+      { type: 'editTaskStyle', taskUid: 5, set: { fill: { color, opacityPercent: 100 } } },
+      { type: 'createCommentBox', commentBoxId: '00000000-0000-4000-8000-000000000985', leaderTarget: { type: 'task', taskUid: 5, snapPart: 'planBar', snapPoint: 'topMiddle' } },
+    ]
+    for (const command of drawing) expect(await stateAfter(command), command.type).toEqual(['current', false])
+    expect(await stateAfter({ type: 'editTask', taskUid: 5, set: { finish: '2027-12-31T17:00:00' } })).toEqual(['outdated', true])
   })
 
   // Spec: OP-18, IMPS-2401

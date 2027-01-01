@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 700 | 8976 | 9 | 0 | 13 | 7 |
+| `contract` | TS-5 | VT-2 | 700 | 8979 | 9 | 0 | 13 | 7 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
-| `system` | TS-3 | - | 235 | 1557 | 2 | 0 | 0 | 0 |
+| `system` | TS-3 | - | 235 | 1558 | 2 | 0 | 0 | 0 |
 | `unit` | TS-6 | - | 355 | 5811 | 0 | 1 | 2 | 5 |
 | `use-case` | TS-1 | VT-1 | 23 | 41 | 0 | 0 | 0 | 0 |
-| **all** | | | 1319 | 16478 | 11 | 1 | 15 | 12 |
+| **all** | | | 1319 | 16482 | 11 | 1 | 15 | 12 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -883,7 +883,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-982-the-date-of-a-fix-proposal-carries-the-accepted-range.contract.test.ts` | 3 | - | - | T-214 | FM-8, S-119, S-120 | - | - | - | - |
 | `tests/contract/cr-983-a-zoom-a-scroll-and-a-drag-lay-out-only-what-the-answer-reads.contract.test.ts` | 8 | FR-016, FR-055, FR-098 | - | - | BC-2, IC-14, IC-15, IV-1, IV-21, PI-5, PTD-7, S-629, S-631, ST-7 | - | - | - | - |
 | `tests/contract/cr-984-an-added-task-stays-in-the-saved-file.contract.test.ts` | 30 | FR-001, FR-008, FR-015, FR-022, FR-023, FR-024, FR-028, FR-033, FR-056, FR-057, FR-064, FR-088, FR-095, FR-397 | - | - | BK-4, EX-61, IV-1, MG-19, MG-20, OP-20, RS-15, TC-2 | - | - | - | - |
-| `tests/contract/cr-985-search-window-columns.contract.test.ts` | 12 | - | - | - | AM-25, OP-6, OP-18, SQ-5, SQ-15, SV-6, SV-7, SV-8, SV-18, SV-21 | - | - | - | - |
+| `tests/contract/cr-985-search-window-columns.contract.test.ts` | 15 | - | - | - | AM-25, OP-6, OP-18, SQ-5, SQ-15, SV-6, SV-7, SV-8, SV-18, SV-21 | - | - | - | - |
 | `tests/contract/cr-986-image-import-guidance.contract.test.ts` | 8 | FR-068, FR-367, FR-368, FR-382, FR-392 | - | - | NT-8, OP-12, RS-15, RS-25 | - | - | - | - |
 | `tests/contract/dfc-1000-hf-10-the-open-all-stance-counts-every-placed-task-group.test.ts` | 10 | - | - | T-051, T-109 | HF-2, HF-10, IC-58, IC-74, RS-31 | - | - | - | - |
 | `tests/contract/dfc-1013-tl-12-the-delay-days-are-told-only-in-the-ez-6-tip.test.ts` | 8 | FR-047 | - | T-038, T-348 | DG-4, DX-10, EZ-6, OC-8, TL-12 | - | - | - | - |
@@ -1180,7 +1180,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/system/cr-653-an-icon-tooltip-takes-no-press.test.ts` | 4 | FR-038 | - | T-103, T-109, T-212, T-337 | EZ-2, GR-19, IC-90, IN-3, S-124, U-26, U-53, UZ-2 | - | - | - | - |
 | `tests/system/cr-657-group-grid-lines-across-the-task-group-panel.test.ts` | 2 | FR-042 | - | T-025 | IC-43, S-68, U-18, U-22 | - | - | - | - |
 | `tests/system/cr-659-the-header-mark-margins-on-the-shipped-build.test.ts` | 2 | - | - | T-025, T-206, T-349 | BR-2, BR-3, BR-7, HS-9, S-461, S-462 | - | - | - | - |
-| `tests/system/cr-660-the-two-table-windows-on-the-shipped-build.test.ts` | 22 | - | - | T-019a, T-021, T-103, T-109, T-206, T-315, T-330, T-331, T-333, T-346, T-347 | DT-1, DT-3, DT-4, DT-8, DT-9, DT-10, DT-11, IC-122, IC-126, IN-4, RW-4, RW-9, RW-10, S-476, SQ-1, SQ-5, SQ-9, SQ-10, SQ-11, SQ-15, SV-2, SV-6, SV-7, SV-11, SV-14, SV-18, SV-21, U-32 | - | - | - | - |
+| `tests/system/cr-660-the-two-table-windows-on-the-shipped-build.test.ts` | 23 | - | - | T-019a, T-021, T-103, T-109, T-206, T-315, T-330, T-331, T-333, T-346, T-347 | DT-1, DT-3, DT-4, DT-8, DT-9, DT-10, DT-11, IC-122, IC-126, IN-4, RW-4, RW-9, RW-10, S-476, SQ-1, SQ-5, SQ-9, SQ-10, SQ-11, SQ-15, SV-2, SV-6, SV-7, SV-11, SV-14, SV-18, SV-21, U-32 | - | - | - | - |
 | `tests/system/cr-661-show-only-the-checked-tasks-on-the-shipped-build.test.ts` | 10 | FR-134, FR-151 | - | T-109, T-206, T-332, T-353 | AM-26, EL-21, IC-143, IX-11, S-497, S-498, SJ-0, SQ-10, SV-4, TV-1, TV-2, TV-3, TV-6, TV-8, TV-11 | - | - | - | - |
 | `tests/system/cr-664-the-color-rows-line-up-with-the-other-fields.test.ts` | 2 | FR-006, FR-052 | - | T-016, T-025, T-103, T-206 | CV-9, S-186, S-191, S-248, S-338 | - | - | - | - |
 | `tests/system/cr-665-help-fits-one-screen.test.ts` | 7 | FR-036, FR-069 | - | T-025, T-103, T-109, T-206, T-256 | MC-6, S-203 | - | - | - | - |

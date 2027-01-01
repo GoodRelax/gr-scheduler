@@ -99,6 +99,7 @@ const LINK = { light: rgbOf(bare(cellOf('T-236', 'S-503', '明るいテーマ'))
 const WORDS = JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8')) as {
   readonly progressStatuses: readonly { readonly specTableRowId: string; readonly text: { readonly ja: string; readonly en: string } }[]
   readonly delayReportStatuses: readonly { readonly specTableRowId: string; readonly text: { readonly ja: string; readonly en: string } }[]
+  readonly searchWindow: readonly { readonly part?: string; readonly text: { readonly ja: string; readonly en: string } }[]
 }
 // Why: the screen speaks the browser's language, so a word is looked up in both languages.
 const STATE_WORD = new Map(WORDS.progressStatuses.flatMap((one) => [[one.text.ja, one.specTableRowId] as const, [one.text.en, one.specTableRowId] as const]))
@@ -748,6 +749,24 @@ test.describe('T-331 SQ-5 / T-347 DT-1 / T-346 RW-4 -- the status glyph (area 4)
         expect(item, `RW-4: the summary holds ${word}`).toBeDefined()
         expect(item?.glyph ?? null, `RW-4: ${word} carries the table's glyph`).toBe([...glyphs][0] ?? null)
       }
+    } finally {
+      await stage.close()
+    }
+  })
+
+  // Spec: IMPS-2402, SV-21
+  test('SCN-838 a press on a task name after the diagnosis raises no notice', async () => {
+    const stage = await withReport()
+    try {
+      const page = stage.page
+      const notice = WORDS.searchWindow.find((one) => one.part === 'diagnosisOutdated')?.text
+      if (notice === undefined) throw new Error('the dictionary holds no diagnosisOutdated')
+      await page.keyboard.press(OPEN_SEARCH)
+      await settle(page)
+      await page.locator(`${PANEL} tr[data-row-at="0"] [data-search-task]`).first().click()
+      await settle(page)
+      await expect(page.locator(PANEL)).not.toContainText(notice.ja)
+      await expect(page.locator(PANEL)).not.toContainText(notice.en)
     } finally {
       await stage.close()
     }
