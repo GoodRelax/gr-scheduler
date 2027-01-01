@@ -705,7 +705,15 @@ fs.statSync = (path, options) => stat(require('node:path').resolve(path) === ${J
   })
 })
 
-describe('JCR-45 to JCR-50 replacing a previous output', () => {
+// Why: the reason of a refusal depends on the operating system, so a scenario names the system the command sees.
+const onPlatform = (platform: 'win32' | 'linux'): string => `Object.defineProperty(process, 'platform', { value: '${platform}' })`
+const OWNER_REFUSED = `const fstat = fs.fstatSync
+fs.fstatSync = (descriptor, options) => { const found = fstat(descriptor, options); found.uid += 1; return found }
+fs.fchownSync = () => refuse('EPERM')`
+const HELD_OPEN = 'could not be replaced; another program may have the file open. Close the file and run the command again. The previous output is unchanged.'
+const OTHER_OWNER = 'could not be replaced; another user owns the file. Choose another folder with --out, or delete the file, then run the command again. The previous output is unchanged.'
+
+describe('JCR-45 to JCR-53 replacing a previous output', () => {
   const PARTIAL_WRITE = `const writeFile = fs.writeFileSync
 let isFirst = true
 fs.writeFileSync = (file, text, options) => {
@@ -745,8 +753,8 @@ fs.renameSync = (source, target) => {
   it('SCN-903: should keep the previous output and remove the temporary file when the rename is refused', () => {
     const two = twoInputs()
     write(two.output, 'the previous output\n')
-    const r = overwriteBoth(two, fault(two.cwd, renameRefused(two.output)))
-    expectOnlyLaterConverted(two, r, 'could not be written: EBUSY')
+    const r = overwriteBoth(two, fault(two.cwd, `${onPlatform('win32')}\n${renameRefused(two.output)}`))
+    expectOnlyLaterConverted(two, r, `${HELD_OPEN} (EBUSY put in by the test)`)
     expect(readFileSync(two.output, 'utf8')).toBe('the previous output\n')
     expect(filesIn(two.out)).toEqual([outName('later.json'), outName('plan.json')])
   })
@@ -834,13 +842,47 @@ fs.closeSync = (descriptor) => {
   it('SCN-931: should keep the previous output when its owner cannot be given to the new one', () => {
     const two = twoInputs()
     write(two.output, 'the previous output\n')
-    const r = overwriteBoth(two, fault(two.cwd, `const fstat = fs.fstatSync
-fs.fstatSync = (descriptor, options) => { const found = fstat(descriptor, options); found.uid += 1; return found }
-fs.fchownSync = () => refuse('EPERM')`))
+    const r = overwriteBoth(two, fault(two.cwd, `${onPlatform('linux')}\n${OWNER_REFUSED}`))
     expect(r.status).toBe(1)
-    expect(parse(r.lines).failed[0]).toEqual({ input: 'plan.json', reason: expect.stringContaining('could not be written: EPERM') })
+    expect(parse(r.lines).failed[0]).toEqual({ input: 'plan.json', reason: expect.stringContaining(`${OTHER_OWNER} (EPERM put in by the test)`) })
     expect(readFileSync(two.output, 'utf8')).toBe('the previous output\n')
     expect(filesIn(two.out)).toEqual([outName('later.json'), outName('plan.json')])
+  })
+
+  // Spec: JCR-51
+  it.each(['EPERM', 'EACCES', 'EBUSY'])('SCN-953: should tell to close the file when Windows refuses the rename with %s', (code) => {
+    const two = twoInputs()
+    write(two.output, 'the previous output\n')
+    const r = overwriteBoth(two, fault(two.cwd, `${onPlatform('win32')}\n${renameRefused(two.output).replace("refuse('EBUSY')", `refuse('${code}')`)}`))
+    expectOnlyLaterConverted(two, r, `the output ${join('out', outName('plan.json'))} ${HELD_OPEN} (${code} put in by the test)`)
+    expect(readFileSync(two.output, 'utf8')).toBe('the previous output\n')
+  })
+
+  // Spec: JCR-52
+  it('SCN-954: should tell to choose another folder or delete the file when another user owns the previous output', () => {
+    const two = twoInputs()
+    write(two.output, 'the previous output\n')
+    const r = overwriteBoth(two, fault(two.cwd, `${onPlatform('linux')}\n${OWNER_REFUSED}`))
+    expect(r.status).toBe(1)
+    expect(parse(r.lines).failed[0]).toEqual({ input: 'plan.json', reason: expect.stringContaining(`the output ${join('out', outName('plan.json'))} ${OTHER_OWNER} (EPERM put in by the test)`) })
+    expect(readFileSync(two.output, 'utf8')).toBe('the previous output\n')
+    expect(filesIn(two.out)).toEqual([outName('later.json'), outName('plan.json')])
+  })
+
+  // Spec: JCR-53
+  it.each([
+    ['ENOSPC from the write', 'win32', PARTIAL_WRITE, 'ENOSPC'],
+    ['EBUSY from the rename off Windows', 'linux', 'RENAME', 'EBUSY'],
+    ['a refused group on a file of the same user', 'linux', `const fstat = fs.fstatSync
+fs.fstatSync = (descriptor, options) => { const found = fstat(descriptor, options); found.gid += 1; return found }
+fs.fchownSync = () => refuse('EPERM')`, 'EPERM'],
+  ] as const)('SCN-955: should keep the words of the other failures for %s', (_case, platform, body, code) => {
+    const two = twoInputs()
+    write(two.output, 'the previous output\n')
+    const r = overwriteBoth(two, fault(two.cwd, `${onPlatform(platform)}\n${body === 'RENAME' ? renameRefused(two.output) : body}`))
+    expect(r.status).toBe(1)
+    expect(parse(r.lines).failed[0]).toEqual({ input: 'plan.json', reason: expect.stringContaining(`could not be written: ${code} put in by the test`) })
+    expect(readFileSync(two.output, 'utf8')).toBe('the previous output\n')
   })
 
   // Spec: JCR-49

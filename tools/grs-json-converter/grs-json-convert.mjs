@@ -29,12 +29,28 @@ const COMMAND = 'node tools/grs-json-converter/grs-json-convert.mjs'
 const PERMISSION_BITS = 0o777
 const NEW_FILE_MODE = 0o666
 const OWNER_ONLY_MODE = 0o600
+// Why: the codes with which Windows refuses to rename over a file that another program holds open.
+const HELD_OPEN_CODES = new Set(['EPERM', 'EACCES', 'EBUSY'])
+const HELD_OPEN = 'another program may have the file open. Close the file and run the command again.'
+const OTHER_OWNER = 'another user owns the file. Choose another folder with --out, or delete the file, then run the command again.'
 
 /** @typedef {import('./grs-json-versions.mjs').VersionTable} VersionTable */
 /** @typedef {{ to: string | undefined, out: string, overwrite: boolean, inputs: string[] }} Options */
 /** @typedef {{ identity: string, uid: number, gid: number, mode: number, isFolder: boolean }} FileEntry */
 
 class UsageError extends Error {}
+
+/** A previous output that could not be replaced, where the command knows what the user can do next. */
+class NotReplaced extends Error {
+  /**
+   * @param {string} advice
+   * @param {unknown} error
+   */
+  constructor(advice, error) {
+    super(messageOf(error), { cause: error })
+    this.advice = advice
+  }
+}
 
 /** @param {VersionTable} table */
 function usageText(table) {
@@ -178,15 +194,46 @@ function messageOf(error) {
   return error instanceof Error ? error.message : String(error)
 }
 
+/** @param {unknown} error */
+function codeOf(error) {
+  return /** @type {NodeJS.ErrnoException} */ (error).code
+}
+
+/**
+ * @param {string} writtenPath
+ * @param {string} outPath
+ * @param {FileEntry | undefined} previous
+ * @purity non-pure
+ */
+// Spec: JCR-45, JCR-51
+function renameOver(writtenPath, outPath, previous) {
+  try {
+    renameSync(writtenPath, outPath)
+  } catch (error) {
+    if (process.platform === 'win32' && previous !== undefined && HELD_OPEN_CODES.has(codeOf(error) ?? '')) {
+      throw new NotReplaced(HELD_OPEN, error)
+    }
+    throw error
+  }
+}
+
 /**
  * @param {number} descriptor
  * @param {FileEntry} previous
  * @purity non-pure
  */
-// Spec: JCR-48
+// Spec: JCR-48, JCR-52
 function keepOwnerAndPermissions(descriptor, previous) {
   const created = fstatSync(descriptor)
-  if (created.uid !== previous.uid || created.gid !== previous.gid) fchownSync(descriptor, previous.uid, previous.gid)
+  if (created.uid !== previous.uid || created.gid !== previous.gid) {
+    try {
+      fchownSync(descriptor, previous.uid, previous.gid)
+    } catch (error) {
+      // Why: a refusal to give only the group leaves the user the owner of the file.
+      if (created.uid !== previous.uid && codeOf(error) === 'EPERM') throw new NotReplaced(OTHER_OWNER, error)
+      throw error
+    }
+  }
   if ((fstatSync(descriptor).mode & PERMISSION_BITS) !== previous.mode) fchmodSync(descriptor, previous.mode)
 }
 
@@ -200,7 +247,8 @@ function removeUnfinishedFile(path, writeError) {
   try {
     unlinkSync(path)
   } catch (error) {
-    throw new Error(`${messageOf(writeError)}; ${messageOf(error)}`, { cause: writeError })
+    const both = new Error(`${messageOf(writeError)}; ${messageOf(error)}`, { cause: writeError })
+    throw writeError instanceof NotReplaced ? new NotReplaced(writeError.advice, both) : both
   }
 }
 
@@ -211,7 +259,7 @@ function removeUnfinishedFile(path, writeError) {
  * @param {boolean} overwrite
  * @purity non-pure
  */
-// Spec: JCR-45, JCR-46, JCR-47, JCR-48, JCR-49, JCR-50
+// Spec: JCR-45, JCR-46, JCR-47, JCR-48, JCR-49, JCR-50, JCR-51, JCR-52
 function writeOutput(outPath, text, previous, overwrite) {
   if (overwrite && previous !== undefined) {
     // Why: a rename replaces a link to a folder and a read-only file on POSIX, where opening either of them for writing fails.
@@ -228,7 +276,7 @@ function writeOutput(outPath, text, previous, overwrite) {
     } finally {
       closeSync(descriptor)
     }
-    if (overwrite) renameSync(writtenPath, outPath)
+    if (overwrite) renameOver(writtenPath, outPath, previous)
   } catch (error) {
     removeUnfinishedFile(writtenPath, error)
     throw error
@@ -271,7 +319,10 @@ function convertOne(file, run) {
   }
   const outPath = join(options.out, outputNameOf(basename(file), target.name, table))
   const outKey = samePathKey(outPath)
-  const notWritten = (/** @type {unknown} */ error) => failed(`the output ${outPath} could not be written: ${messageOf(error)}`)
+  // Spec: JCR-51, JCR-52, JCR-53
+  const notWritten = (/** @type {unknown} */ error) => failed(error instanceof NotReplaced
+    ? `the output ${outPath} could not be replaced; ${error.advice} The previous output is unchanged. (${messageOf(error)})`
+    : `the output ${outPath} could not be written: ${messageOf(error)}`)
   let previous
   try {
     previous = readFileEntry(outPath)
