@@ -335,6 +335,8 @@ export interface FrameLoop {
   // Spec: HF-21, S-208
   /** @purity semi-pure-mutable */
   isPressDraggedPast(at: { readonly x: number; readonly y: number }): boolean
+  /** @purity semi-pure-mutable */
+  isColumnBorderHeld(): boolean
   /** @purity non-pure */
   fileDropped(): void
   /** @purity non-pure */
@@ -856,8 +858,7 @@ export function frameLoop(
     pressContinued: () => void (isSizeSettled(environment) && ask(parts)),
     /** @purity non-pure */
     tableRowsMoved: () => owePartReread(parts),
-    /** @purity semi-pure-mutable */
-    isPressDraggedPast: (at) => isHeldPressDraggedPast(pointerPress, at),
+    ...heldPressMembersOf(pointerPress),
     // Why: the store took the file in its capture listener; a host with no store still wakes (FT-1).
     /** @purity non-pure */
     fileDropped: () => askToOpenDroppedFile(hands),
@@ -887,12 +888,19 @@ function openingPaletteMembersOf(hands: Pick<FrameLoopHands, 'readSession' | 'se
   }
 }
 
-// Spec: HF-21, S-208
+// Spec: HF-21, S-208, GR-28, SV-20
 // Why: the translator's own press and threshold, so a task group name's link and its drag part at one distance.
-/** @purity semi-pure-mutable */
-function isHeldPressDraggedPast(pointerPress: PointerPressHold, at: { readonly x: number; readonly y: number }): boolean {
-  const pressed = pointerPress.pressed()
-  return pressed !== null && hasDraggedPastThreshold(pressed, at)
+/** @purity non-pure */
+function heldPressMembersOf(pointerPress: PointerPressHold): Pick<FrameLoop, 'isPressDraggedPast' | 'isColumnBorderHeld'> {
+  return {
+    /** @purity semi-pure-mutable */
+    isPressDraggedPast(at) {
+      const pressed = pointerPress.pressed()
+      return pressed !== null && hasDraggedPastThreshold(pressed, at)
+    },
+    /** @purity semi-pure-mutable */
+    isColumnBorderHeld: () => pointerPress.pressed()?.on?.windowGrab?.region === 'columnBorder',
+  }
 }
 
 // <generated -- do not edit by hand>

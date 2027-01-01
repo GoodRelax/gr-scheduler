@@ -67,7 +67,7 @@ import {
 } from './task-group-panel-drawing'
 import { ROW_ENTRY_ATTRIBUTE, helpWindowPainter, modalElement } from './open-modals-drawing'
 import { HOLIDAY_SETTINGS_TARGET_ATTRIBUTE, holidaySettingsWindowPainter } from './holiday-settings-drawing'
-import { SEARCH_WORD_ROW, searchWindowPainter, type TableWindowIdentity, type TableWindowView } from './search-window-drawing'
+import { SEARCH_WORD_ROW, pinningHeldWhile, searchWindowPainter, type TableWindowIdentity, type TableWindowView } from './search-window-drawing'
 import {
   glyphStyle,
   entryStyle,
@@ -431,6 +431,8 @@ export interface ScreenSurfaceWiring {
   // Spec: IMPS-2055, IMPS-2059
   readonly onTableRowsMoved?: () => void
   readonly isPressDraggedPast?: (at: { readonly x: number; readonly y: number }) => boolean
+  // Spec: GR-28, SV-20
+  readonly isColumnBorderHeld?: () => boolean
   // Why: on the wiring, not the seam: the focus and the settled filter changes are no member IF-9 lists.
   readonly holdWindowReaders?: (readers: WindowReaders) => void
   readonly readTheme: () => ScreenTheme
@@ -743,6 +745,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
     watchSurfaceFields: (drawn) => fieldEditing.watchSurfaceFields(drawn),
   })
 
+  const drawnWithPinningHeld = pinningHeldWhile(wiring.isColumnBorderHeld, [searchWindow, report])
   const tableWindows = toolWindowsInOrder(
     [searchWindowLayer, searchWindow],
     [resourceListLayer, resourceList],
@@ -853,7 +856,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
     if (changed('openModal')) redrawOpenModal(surfaceModal, differenceReviewSpaceOf(surfaceModal) !== null && !changed('differenceReviewSpace'))
     placeOpenModal(modalLayer, view, changed)
     if (changed('helpWindow') || changed('helpPlace')) drawHelp(helpWindow, changed('helpWindow'))
-    drawTableWindows(view, changed, drawnKeys)
+    drawnWithPinningHeld(() => drawTableWindows(view, changed, drawnKeys))
     if (changed('notifications')) {
       notificationLayer.replaceChildren(...view.notifications.map((one) => notificationElement(host, one)))
     }

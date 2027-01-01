@@ -488,10 +488,11 @@ type PinnedTable = Pick<HeldTable, 'table' | 'sizing'> & { readonly box: HTMLEle
 function tablePinningWatch(onPinned: (isPinned: boolean) => void) {
   let pinned: PinnedTable | null = null
   let clientWidthPx = 0
+  let isColumnBorderHeld = false
   /** @purity non-pure */
   const decide = (): void => {
     const minRestWidthPx = pinned === null ? null : minRestWidthPxOf(pinned.table.columns)
-    if (pinned === null || minRestWidthPx === null || !clientWidthPx) return
+    if (isColumnBorderHeld || pinned === null || minRestWidthPx === null || !clientWidthPx) return
     const { table, sizing } = pinned
     const fixedWidths = table.columns.filter((column) => column.isFixed).map((column) => columnWidthPx(column, sizing))
     onPinned(canPinFixedColumns(clientWidthPx, widthOf(fixedWidths), minRestWidthPx))
@@ -525,6 +526,26 @@ function tablePinningWatch(onPinned: (isPinned: boolean) => void) {
       pinned = { ...pinned, table, sizing }
       decide()
     },
+    // Spec: SV-18, SV-20
+    // Why: a change of pinning builds every drawn row again; a pull back and forth over the limit would do so at each frame.
+    /** @purity non-pure */
+    noteColumnBorderHeld(isHeld: boolean): void {
+      if (isHeld === isColumnBorderHeld) return
+      isColumnBorderHeld = isHeld
+      decide()
+    },
+  }
+}
+
+// Spec: SV-18, SV-20
+// Why: told after the drawing of the release, so the pinning is settled once, on the widths the release left.
+/** @purity non-pure */
+export function pinningHeldWhile(isHeldNow: (() => boolean) | undefined, painters: readonly { readonly noteColumnBorderHeld: (isHeld: boolean) => void }[]): (draw: () => void) => void {
+  return /** @purity non-pure */ (draw) => {
+    const isHeld = isHeldNow?.() ?? false
+    if (isHeld) for (const painter of painters) painter.noteColumnBorderHeld(true)
+    draw()
+    if (!isHeld) for (const painter of painters) painter.noteColumnBorderHeld(false)
   }
 }
 
@@ -604,6 +625,7 @@ export function tableRowsKeeper(host: Document, onRowsMoved: () => void) {
       if (held !== null) held = { ...held, table, sizing }
       pinning.keepWidths(table, sizing)
     },
+    noteColumnBorderHeld: pinning.noteColumnBorderHeld,
     reveal: lines.reveal,
     /** @purity semi-pure-mutable */
     listed: (): ListedRows | null => (held === null ? null : listedRowsOf(held.table)),
@@ -714,6 +736,7 @@ export function searchWindowPainter(host: Document, layer: HTMLElement, onWordTy
   return {
     draw: drawnWithRowRevealed(drawnUnlessHeld(draw, filterChanges.isDrawHeld, filterChanges.closeDate), rows.reveal),
     takeWord: typedWord.takeTypedWord,
+    noteColumnBorderHeld: rows.noteColumnBorderHeld,
     ...filterChanges,
     answerAt: (asked: PointAsked): ScreenPart | null =>
       withPressedWindowFilter(tableWindowPartAt(layer.firstElementChild, placed, asked, identity.role, sizes.floorDrawn()), asked.first, layer, filterLines.listed),

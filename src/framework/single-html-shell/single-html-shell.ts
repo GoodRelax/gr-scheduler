@@ -623,6 +623,17 @@ function paletteOpeningJudgeOf(loopOf: () => FrameLoop | null): (isOverTheLine: 
   }
 }
 
+// Spec: HF-21, GR-28, SV-20
+/** @purity non-pure */
+function heldPressReadersOf(loopOf: () => FrameLoop | null): Pick<FrameLoop, 'isPressDraggedPast' | 'isColumnBorderHeld'> {
+  return {
+    /** @purity semi-pure-mutable */
+    isPressDraggedPast: (at) => loopOf()?.isPressDraggedPast(at) ?? false,
+    /** @purity semi-pure-mutable */
+    isColumnBorderHeld: () => loopOf()?.isColumnBorderHeld() ?? false,
+  }
+}
+
 // Spec: IMPS-2221
 const TEXT_MEASURE = { countOf: codePointCountOf, headWithin: firstCharactersWithin }
 
@@ -687,8 +698,7 @@ function boot(): void {
     onSearchWordTyped: () => loop?.pressContinued(),
     /** @purity non-pure */
     onTableRowsMoved: () => loop?.tableRowsMoved(),
-    /** @purity semi-pure-mutable */
-    isPressDraggedPast: (at) => loop?.isPressDraggedPast(at) ?? false,
+    ...heldPressReadersOf(() => loop),
     /** @purity non-pure */
     onTaskGroupControlsHeightMeasured: (heightPx) => {
       taskGroupControlsHeightPx = heightPx

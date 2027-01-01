@@ -3061,6 +3061,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `minRestWidthPxOf` | file only | function | `src/framework/dom-screen-surface/search-window-drawing.ts#minRestWidthPxOf` | -- | function minRestWidthPxOf(columns: readonly { readonly column: string }[]): number \| null |
 | `NO_BORDER_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/search-window-drawing.ts#NO_BORDER_ATTRIBUTE` | -- | const NO_BORDER_ATTRIBUTE = 'data-no-border' |
 | `PanelDraw` | file only | type | `src/framework/dom-screen-surface/search-window-drawing.ts#PanelDraw` | -- | type PanelDraw = (panel: TableWindowView \| null \| undefined, isChanged: boolean, anchorsOf: () => Map<string, HTMLElement>) => void |
+| `pinningHeldWhile` | file only | function | `src/framework/dom-screen-surface/search-window-drawing.ts#pinningHeldWhile` | -- | function pinningHeldWhile(isHeldNow: (() => boolean) \| undefined, painters: readonly { readonly noteColumnBorderHeld: (isHeld: boolean) => void }[]): (draw: ... |
 | `ROW_AT_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/search-window-drawing.ts#ROW_AT_ATTRIBUTE` | -- | const ROW_AT_ATTRIBUTE = 'data-row-at' |
 | `SEARCH_JUMP_COMMENT_BOX_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/search-window-drawing.ts#SEARCH_JUMP_COMMENT_BOX_ATTRIBUTE` | -- | const SEARCH_JUMP_COMMENT_BOX_ATTRIBUTE = 'data-search-comment-box' |
 | `SEARCH_JUMP_PROPERTY_ROW_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/search-window-drawing.ts#SEARCH_JUMP_PROPERTY_ROW_ATTRIBUTE` | -- | const SEARCH_JUMP_PROPERTY_ROW_ATTRIBUTE = 'data-search-property-row-to-open' |
@@ -3814,4 +3815,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1595 name(s) leave through a public entry (1039 of them published by table T-064), 1894 more are exported by a file and not by its entry.
+Totals: 1595 name(s) leave through a public entry (1039 of them published by table T-064), 1895 more are exported by a file and not by its entry.
