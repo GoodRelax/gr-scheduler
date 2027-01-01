@@ -365,6 +365,9 @@ def trap_double_blank(relative, lines):
 
 
 # ---------------------------------------------------------------- trap 3
+RELAY_PLUGIN_SERVER_PATH = 'plugins/gr-scheduler/server/gr-scheduler-relay.mjs'
+
+
 def trap_generated_edit(relative, lines, dirty=()):
     """A generated artifact in the diff with no manuscript beside it.
 
@@ -379,6 +382,16 @@ def trap_generated_edit(relative, lines, dirty=()):
     one-second diff can answer; `npm run gen:check` (check 16) answers it.
     """
     if relative in NOT_A_HAND_EDITED_ARTIFACT:
+        return []
+    if relative == RELAY_PLUGIN_SERVER_PATH:
+        # Why: the bundled roster carries the generated marker as data, so the
+        # marker says nothing here; the rebuild that matches byte for byte does.
+        try:
+            subprocess.run(['node', 'tools/build_relay_plugin.mjs', '--check'],
+                           cwd=ROOT, capture_output=True, check=True)
+        except (OSError, subprocess.CalledProcessError):
+            return ['%s  the relay plugin check failed -- run '
+                    '`npm run build:relay-plugin` and commit the result' % relative]
         return []
     if not is_generated(relative, lines):
         return []

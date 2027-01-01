@@ -161,6 +161,15 @@ export function isPaletteOpenedMinimized(
   return across * down > lanes.width * lanes.height * (sharePercent / 100)
 }
 
+const SAME_BAND_WITHIN_PX = 0.5
+
+// Spec: IMPS-2085, S-535
+// Trap: the width read shifts by the browser's rounding with the corner, and the corner follows the width; an exact comparison redraws without end.
+/** @purity pure */
+function isSameBand(one: PaletteBandPx, other: PaletteBandPx): boolean {
+  return Math.abs(one.width - other.width) < SAME_BAND_WITHIN_PX && Math.abs(one.height - other.height) < SAME_BAND_WITHIN_PX
+}
+
 type PaletteRect = { readonly x: number; readonly y: number; readonly width: number; readonly height: number }
 
 export type PaletteOpeningJudge = (isOverTheLine: (lanes: PaletteRect, windowPx: PaletteBandPx) => boolean) => boolean
@@ -209,8 +218,9 @@ export function paletteBandWatch(
 
   /** @purity non-pure */
   function settleBand(width: number, height: number): void {
-    if (width === bandPx.width && height === bandPx.height) return
-    bandPx = { width, height }
+    const read = { width, height }
+    if (isSameBand(read, bandPx)) return
+    bandPx = read
     onBand(bandPx)
   }
 

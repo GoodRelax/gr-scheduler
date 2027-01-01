@@ -110,6 +110,7 @@ interface SettleRules {
   readonly settings: FixedDocument['documentSettings']
   readonly calendar: WorkingCalendar
   readonly checks: ReadonlyMap<string, DelayFixCheck>
+  readonly isOnlyAskedChecked: boolean
   readonly applies: AppliesRow
 }
 
@@ -397,11 +398,16 @@ function draftsOf(context: FixContext, seed: Seed): readonly FixDraft[] {
 }
 
 /** @purity pure */
+function checkOf(rules: SettleRules, key: string): DelayFixCheck | null {
+  return rules.checks.get(key) ?? (rules.isOnlyAskedChecked ? { key, checked: false, choice: null, date: null } : null)
+}
+
+/** @purity pure */
 function settleColumn(rules: SettleRules, settled: Settled, seed: Seed, column: string | null): Settled {
   const context = settled.context
   const draft = draftsOf(context, seed).find((one) => one.column === column)
   if (draft === undefined || (seed.causedBy !== null && draft.fixKind !== 'automatic')) return settled
-  const resolved = rowOf(context, seed, draft, rules.checks.get(rowKeyOf(seed.finding, draft)) ?? null)
+  const resolved = rowOf(context, seed, draft, checkOf(rules, rowKeyOf(seed.finding, draft)))
   const row: FixProposalRow = { ...resolved, applyIndex: settled.rows.length }
   if (!rules.applies(row)) return withRowShown(settled, row)
   return { context: row.commands.reduce(contextAfter, context), rows: [...settled.rows, row], applied: [...settled.applied, row] }
@@ -514,12 +520,14 @@ function withheldChainsOf(settled: readonly FixProposalRow[], discovered: readon
     .map((row, at) => ({ ...row, isChecked: false, isCheckable: false, commands: [], applyIndex: settled.length + at }))
 }
 
-// Spec: FR-155, T-373, DX-11, RW-16, IMPS-644, IMPS-677, IMPS-2065
+// Spec: FR-155, T-373, DX-11, RW-16, IMPS-644, IMPS-647, IMPS-677, IMPS-2065
+// Why: isOnlyAskedChecked makes the rows for one bundle: a row no check names stays unchecked, so no fix found since enters its commands.
 /** @purity pure */
 export function proposeDelayFixes(
   document: FixedDocument,
   report: DelayDiagnosisReport,
   checks: readonly DelayFixCheck[],
+  isOnlyAskedChecked = false,
 ): readonly FixProposalRow[] {
   if (!report.isDiagnosed) return []
   const schedule = document.scheduleData
@@ -529,10 +537,11 @@ export function proposeDelayFixes(
     settings: document.documentSettings,
     calendar,
     checks: new Map(checks.map((one) => [one.key, one])),
+    isOnlyAskedChecked,
   }
   const seeds = report.findings.map((finding) => ({ finding, causedBy: null }))
   const settled = settledRows({ ...rules, applies: isIssued }, seeds)
-  if (!settled.some(isWithheld)) return inCommandForm(schedule, settled)
+  if (isOnlyAskedChecked || !settled.some(isWithheld)) return inCommandForm(schedule, settled)
   const discovered = settledRows({ ...rules, applies: (row) => isIssued(row) || isWithheld(row) }, seeds)
   return inCommandForm(schedule, [...settled, ...withheldChainsOf(settled, discovered)])
 }

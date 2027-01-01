@@ -1900,7 +1900,7 @@ const GRS_DOCUMENT_SCHEMA: SchemaNode = {
                       items: {
                         properties: {
                           column: {
-                            enum: ['actualToPlannedDurationPercent', 'taskType', 'taskName', 'resourceNames', 'diagnosisStatus', 'planDates', 'actualDates', 'estimatedFinish', 'diagnosisReason'],
+                            enum: ['actualToPlannedDurationPercent', 'taskType', 'taskName', 'resourceNames', 'diagnosisStatus', 'progressStatus', 'planDates', 'actualDates', 'estimatedFinish', 'diagnosisReason'],
                           },
                         },
                       },
@@ -1908,7 +1908,7 @@ const GRS_DOCUMENT_SCHEMA: SchemaNode = {
                     columnSort: {
                       properties: {
                         column: {
-                          enum: ['actualToPlannedDurationPercent', 'taskType', 'taskName', 'resourceNames', 'diagnosisStatus', 'planDates', 'actualDates', 'estimatedFinish', 'diagnosisReason'],
+                          enum: ['actualToPlannedDurationPercent', 'taskType', 'taskName', 'resourceNames', 'diagnosisStatus', 'progressStatus', 'planDates', 'actualDates', 'estimatedFinish', 'diagnosisReason'],
                         },
                       },
                     },

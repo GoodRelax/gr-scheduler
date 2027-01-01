@@ -5,7 +5,7 @@
 
 import type { Document } from '../../entity/document-model/document/document'
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
-import { selectionWithinSchedule, type Selection } from '../../entity/document-model/selection/selection'
+import { emptySelection, selectionWithinSchedule, type Selection } from '../../entity/document-model/selection/selection'
 import {
   emptyHistory,
   NOT_STORED_LIMITS,
@@ -19,6 +19,7 @@ import {
   type ChangeAudience,
   type DocumentCommand,
   type DocumentHolder,
+  type BatchRefusal,
   type HeldDocument,
   type ChangeRefusal,
   type ReplacementCall,
@@ -46,6 +47,8 @@ import { DEFAULT_TASK_GROUP_NAME } from '../../adapter/screen-renderer/screen-re
 import { drainFieldEditPhaseChanges, noteChoiceMoved } from './field-entry'
 import { readInstantOfWrite } from './clock-readers'
 import { showDelayDiagnosis } from './delay-diagnosis-hold'
+import { LANDING_MARK_CLEAR_ASKED } from './input-reception'
+import { PANEL_CLOSE_ASKED } from './shell-answers-on-entry-release'
 import { scrollPlaceOf, zoomStepAndBounds, type ScrollPlace } from './view-place'
 import type { AgentApiWiring, FrameLoopHands, FrameLoopParts, FrameValues } from './frame-loop'
 
@@ -65,6 +68,7 @@ export function undoneStepCount<TStep>(history: EditHistory<TStep>): number {
 const DOCUMENT_REPLACED: SessionEvent = { type: 'documentReplaced' }
 // Why: only an open that replaces and a fresh start drop the screen drafts; undo, merge and writes keep them (T-280).
 const DOCUMENT_REPLACED_BY_OPEN_OR_NEW: SessionEvent = { type: 'documentReplacedByOpenOrNew' }
+const DOCUMENT_REPLACED_BY_ANOTHER: SessionEvent = { type: 'documentReplacedByAnother' }
 const OPEN_OR_NEW_ROWS: ReadonlySet<ReplacementCall['row']> = new Set(['RD-4', 'RD-7'])
 export const DOCUMENT_EDIT_APPLIED: SessionEvent = { type: 'documentEditApplied', isBackToSavedDocument: false }
 const DOCUMENT_BACK_TO_SAVED: SessionEvent = { type: 'documentEditApplied', isBackToSavedDocument: true }
@@ -251,6 +255,18 @@ export function pruneChoiceTo(hands: Pick<FrameLoopHands, 'readSession' | 'sendT
   return selectedObjectsIn(hands.readSession())
 }
 
+// Spec: IMPS-2375, IMPS-2376, IMPS-2377, IMPS-2378, IMPS-2379, EL-17
+/** @purity non-pure */
+export function forgetReplacedDocument(hands: Pick<FrameLoopHands, 'readSession' | 'sendToSession'>): void {
+  const { selection, screen } = hands.readSession()
+  if (selectedObjectsIn(hands.readSession()).items.length > 0 || selection.chosenTaskGroups.length > 0) pruneChoiceTo(hands, emptySelection(), [])
+  if (selection.chosenResources.length > 0) hands.sendToSession({ type: 'resourcesPicked', chosenResources: [] }, null)
+  if (selection.copiedForPaste !== null) hands.sendToSession({ type: 'copyTaken', copiedForPaste: null }, null)
+  hands.sendToSession(LANDING_MARK_CLEAR_ASKED, null)
+  hands.sendToSession(DOCUMENT_REPLACED_BY_ANOTHER, null)
+  if (screen.currentPropertiesPanelContentState.kind === 'selectionDisplayed') hands.sendToSession(PANEL_CLOSE_ASKED, null)
+}
+
 // Spec: WS-2, AG-9
 /** @purity non-pure */
 function collectWriteReadiness(hands: Pick<FrameLoopHands, 'readSession' | 'readValues' | 'screen' | 'sendToSession'>, isSettlingFieldCommit = false): WriteReadiness {
@@ -264,7 +280,8 @@ function collectWriteReadiness(hands: Pick<FrameLoopHands, 'readSession' | 'read
   }
 }
 
-// Spec: IMPS-465
+// Spec: IMPS-465, RW-17
+// Why: a refused fix bundle is told in its own window, never in a notification (RW-17), so its refusals go back to the caller.
 /** @purity non-pure */
 export function writeDocument(
   parts: FrameLoopParts,
@@ -272,7 +289,7 @@ export function writeDocument(
   frame: FrameValues,
   isSettlingFieldCommit = false,
   isDelayFix = false,
-): void {
+): readonly BatchRefusal[] | null {
   const settingsLimits = settingsLimitsOf(frame)
   const documentBefore = parts.readHeld().document
   const outcome = applyDocumentChange(
@@ -297,9 +314,11 @@ export function writeDocument(
     parts.shownTasks.holdCreatedTasks(documentBefore.scheduleData, parts.readHeld().document.scheduleData)
     const recounted = outcome.report.recountedTaskUids.length
     if (recounted > 0) parts.raiseNotification(ACTUAL_TO_PLANNED_DURATION_CHANGED_REASON, recounted)
-    return
+    return null
   }
+  if (isDelayFix && outcome.refusal.reason === 'refused') return outcome.refusal.refusals
   raiseWriteRefusal(parts, outcome.refusal)
+  return null
 }
 
 /** @purity non-pure */
@@ -340,6 +359,7 @@ export function replaceHeldDocumentAt(
   if (!outcome.ok) return outcome
   // Trap: roads outside a happening reach here, and nothing else clears the preview for them.
   parts.pointerPress.forgetPreview()
+  if (call.row === 'RD-1') parts.documentFileFlow.forgetUndoneFixTelling()
   const appliedEvent = appliedEventOfReplacement(call.row, parts.readHeld().document === parts.readSavedDocument())
   if (appliedEvent !== null) parts.sendToSession(appliedEvent, parts.readValues())
   if (OPEN_OR_NEW_ROWS.has(call.row)) parts.heldViewPlace.leaveStartupTemplate()

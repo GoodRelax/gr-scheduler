@@ -1,7 +1,8 @@
-// File: cr-731-sx-3-fr-155-the-file-is-written-before-the-fix.contract.test: CR-731 spec-only cases: IC-157 and IC-158 write first and fix only after a write, and the fix log (section 9 items 6, 7, 11, 15)
+// File: cr-731-sx-3-fr-155-the-file-is-written-before-the-fix.contract.test: CR-731 spec-only cases: only IC-158 writes before applying fixes, and the fix log (section 9 items 6, 7, 11, 15)
 
 import { describe, expect, it } from 'vitest'
 
+import { installAgentApi } from '../../src/adapter/agent-api-endpoint/agent-api-endpoint'
 import {
   FR_155_LOG_ROWS_ADDED,
   FR_155_NOT_WRITTEN_NO_FIX,
@@ -13,6 +14,7 @@ import {
 import { CHAIN, ONE_PARENT } from './cr-731-documents'
 import {
   LOG_ROLE,
+  containerIn,
   benchOver,
   bodyRowsOf,
   needContainer,
@@ -24,12 +26,13 @@ import {
   undoKey,
 } from './cr-731-shell'
 import { REQUIREMENTS, STATE_MACHINES_SOURCE, STATE_MACHINE_BOOK, dayOf, taskIn } from './cr-731-stage'
+import { keyOfRow } from './cr-610-file-flow-stage'
 import { specTable } from './spec-table'
 
 const parentFinish = (document: Parameters<typeof taskIn>[0]) => dayOf(taskIn(document, 1)['finish'])
 
 describe('FR-155 / T-340 / T-290 -- the manuscript these cases read', () => {
-  it('FR-155 and T-340 still write the order: write, then fix; nothing fixed when nothing was written', () => {
+  it('FR-155 and T-340 require a successful backup before applying the backup bundle', () => {
     expect(REQUIREMENTS).toContain(FR_155_SAVE_THEN_ONE_BUNDLE)
     expect(REQUIREMENTS).toContain(FR_155_NOT_WRITTEN_NO_FIX)
     expect(REQUIREMENTS).toContain(FR_155_LOG_ROWS_ADDED)
@@ -42,9 +45,11 @@ describe('FR-155 / T-340 / T-290 -- the manuscript these cases read', () => {
     expect(REQUIREMENTS).toContain(T_340_SX_3_ROW)
   })
 
-  it('T-290 names the backup event, the two forms of a write, the carried bundle and the effect', () => {
+  it('T-290 names the backup event, the backup write, the carried bundle and the effect', () => {
     const source = JSON.stringify(STATE_MACHINES_SOURCE)
-    for (const word of ['diagnosticFixBackupSaved', 'beforeFixOverwrite', 'beforeFixBackup', 'fixBundle', 'issueDelayFixBundle']) {
+    expect(source).not.toContain('beforeFixOverwrite')
+    expect(STATE_MACHINE_BOOK).not.toContain('beforeFixOverwrite')
+    for (const word of ['diagnosticFixBackupSaved', 'beforeFixBackup', 'fixBundle', 'issueDelayFixBundle']) {
       expect(source, word).toContain(word)
       expect(STATE_MACHINE_BOOK, word).toContain(word)
     }
@@ -70,26 +75,27 @@ describe('item 15 -- FR-130: starting the diagnosis writes nothing', () => {
   })
 })
 
-describe('item 6 -- IC-157: the file is written first, then one bundle is issued', () => {
+describe('SCN-783 IC-157 applies one bundle without writing a file', () => {
   // Spec: IMPS-646
-  it('with no save target the chooser opens; the file holds the document as it was and the document is then mended', async () => {
+  it('with no save target the chooser stays closed and the document is mended', async () => {
     const bench = await benchOver(ONE_PARENT(), { withTarget: false })
     await proposalsShown(bench)
     const chosen = bench.built.file('chosen.json', new Uint8Array(0))
     bench.built.browser.toSave.push(chosen)
     await pressEntry(bench.built, 'IC-157')
-    expect(bench.built.written).toEqual(['chosen.json'])
-    expect(parentFinish(savedDocument(chosen)), 'the file was written before the fix').toBe('2027-05-21')
-    expect(parentFinish(bench.built.loop.document()), 'the document was mended after the write').toBe('2027-05-26')
+    expect(bench.built.written).toEqual([])
+    expect(bench.built.browser.saveQuestions()).toBe(0)
+    expect(chosen.bytes()).toHaveLength(0)
+    expect(parentFinish(bench.built.loop.document())).toBe('2027-05-26')
   })
 
-  // Spec: IMPS-647
-  it('with a save target it writes over that file and asks nothing', async () => {
+  // Spec: IMPS-646
+  it('with a save target it leaves that file alone and asks nothing', async () => {
     const bench = await benchOver(ONE_PARENT(), { withTarget: true })
     await proposalsShown(bench)
     const asked = bench.built.browser.saveQuestions()
     await pressEntry(bench.built, 'IC-157')
-    expect(bench.built.written).toEqual(['mine.json'])
+    expect(bench.built.written).toEqual([])
     expect(bench.built.browser.saveQuestions()).toBe(asked)
     expect(parentFinish(savedDocument(bench.target!))).toBe('2027-05-21')
     expect(parentFinish(bench.built.loop.document())).toBe('2027-05-26')
@@ -102,13 +108,13 @@ describe('item 6 -- IC-157: the file is written first, then one bundle is issued
     expect(bench.built.loop.hasUnsavedEdits()).toBe(true)
   })
 
-  it('one undo gives the document back, and what was written to the file is not undone (UN-21)', async () => {
+  it('SCN-794 one undo restores the document and leaves the file untouched', async () => {
     const bench = await benchOver(ONE_PARENT(), { withTarget: true })
     await proposalsShown(bench)
     await pressEntry(bench.built, 'IC-157')
     await bench.built.key(undoKey())
     expect(parentFinish(bench.built.loop.document())).toBe('2027-05-21')
-    expect(bench.built.written).toEqual(['mine.json'])
+    expect(bench.built.written).toEqual([])
   })
 
   // Spec: IMPS-648
@@ -116,7 +122,7 @@ describe('item 6 -- IC-157: the file is written first, then one bundle is issued
     const bench = await benchOver(ONE_PARENT(), { withTarget: false })
     await proposalsShown(bench)
     bench.built.browser.toSave.push('closed')
-    await pressEntry(bench.built, 'IC-157')
+    await pressEntry(bench.built, 'IC-158')
     expect(bench.built.written).toEqual([])
     expect(parentFinish(bench.built.loop.document())).toBe('2027-05-21')
     expect(bench.built.loop.hasUnsavedEdits()).toBe(false)
@@ -129,9 +135,12 @@ describe('item 6 -- IC-157: the file is written first, then one bundle is issued
     const handle = refusing.handle as unknown as { createWritable: () => Promise<never> }
     handle.createWritable = () => Promise.reject(new Error('the write is refused'))
     bench.built.browser.toSave.push(refusing)
-    await pressEntry(bench.built, 'IC-157')
+    await pressEntry(bench.built, 'IC-158')
     expect(bench.built.written).toEqual([])
     expect(parentFinish(bench.built.loop.document())).toBe('2027-05-21')
+    await pressEntry(bench.built, 'IC-157')
+    expect(parentFinish(bench.built.loop.document())).toBe('2027-05-26')
+    expect(bench.built.written).toEqual([])
   })
 })
 
@@ -147,7 +156,7 @@ describe('item 7 -- IC-158 and SX-3: a backup is written, the work file and the 
     expect(options.suggestedName ?? '').toMatch(NAME_OF_A_BACKUP)
   })
 
-  it('the backup holds the document as it was, and the document is then mended', async () => {
+  it('SCN-784 the backup holds the document as it was, and the document is then mended', async () => {
     const bench = await benchOver(ONE_PARENT(), { withTarget: true })
     await proposalsShown(bench)
     const backup = bench.built.file('copy.json', new Uint8Array(0))
@@ -170,7 +179,7 @@ describe('item 7 -- IC-158 and SX-3: a backup is written, the work file and the 
     expect(bench.built.last().appHeaderItems.fileSavedAt).toBe(before.fileSavedAt)
   })
 
-  it('the next save writes over the work file, not over the backup', async () => {
+  it('SCN-795 the next save writes over the work file, not over the backup', async () => {
     const bench = await benchOver(ONE_PARENT(), { withTarget: true })
     await proposalsShown(bench)
     const asked = bench.built.browser.saveQuestions()
@@ -182,13 +191,16 @@ describe('item 7 -- IC-158 and SX-3: a backup is written, the work file and the 
     expect(parentFinish(savedDocument(bench.target!))).toBe('2027-05-26')
   })
 
-  it('a backup chooser closed with nothing chosen mends nothing', async () => {
+  it('SCN-785 cancelling the backup preserves the selected fixes for the next press', async () => {
     const bench = await benchOver(ONE_PARENT(), { withTarget: true })
     await proposalsShown(bench)
     bench.built.browser.toSave.push('closed')
     await pressEntry(bench.built, 'IC-158')
     expect(bench.built.written).toEqual([])
     expect(parentFinish(bench.built.loop.document())).toBe('2027-05-21')
+    await pressEntry(bench.built, 'IC-157')
+    expect(parentFinish(bench.built.loop.document())).toBe('2027-05-26')
+    expect(bench.built.written).toEqual([])
   })
 })
 
@@ -207,9 +219,14 @@ describe('item 11 -- the log of what was mended stands in the window only', () =
   it('a chain of two mends leaves two rows in the log', async () => {
     const bench = await benchOver(CHAIN(), { withTarget: true })
     await proposalsShown(bench)
+    const before = structuredClone(bench.built.loop.document().scheduleData)
     await pressEntry(bench.built, 'IC-157')
+    expect(bench.built.loop.document().scheduleData).not.toEqual(before)
     await pressEntry(bench.built, 'IC-156')
     expect(bodyRowsOf(needContainer(bench.built, LOG_ROLE))).toHaveLength(2)
+    await bench.built.key(undoKey())
+    expect(bench.built.loop.document().scheduleData).toEqual(before)
+    expect(entryIn(bench.built, 'IC-156')).toBeNull()
   })
 
   it('one undo takes the rows of that bundle out of the log and IC-156 goes with them (RW-16)', async () => {
@@ -232,3 +249,193 @@ describe('item 11 -- the log of what was mended stands in the window only', () =
     for (const trace of ['FA-11', 'fixBundle', 'before-fix', 'Delay Fix', 'proposal']) expect(text, trace).not.toContain(trace)
   })
 })
+
+const tellingRole = 'Delay Fix Telling'
+
+async function pendingBackup() {
+  const bench = await benchOver(ONE_PARENT(), { withTarget: true })
+  await proposalsShown(bench)
+  const { built } = bench
+  const copy = built.file('backup.json', new Uint8Array(0))
+  const create = copy.handle.createWritable.bind(copy.handle)
+  let release!: () => void
+  const waiting = new Promise<void>((resolve) => { release = resolve })
+  let isWriting = false
+  copy.handle.createWritable = async () => {
+    isWriting = true
+    await waiting
+    return create()
+  }
+  built.browser.toSave.push(copy)
+  await pressEntry(built, 'IC-158')
+  expect(isWriting).toBe(true)
+  const finish = async () => {
+    release()
+    await built.repaint()
+    expect(built.written).toEqual(['backup.json'])
+    expect(parentFinish(savedDocument(copy))).toBe('2027-05-21')
+  }
+  return { built, finish }
+}
+
+// Spec: IMPS-647, RW-17
+describe('CR-980 pending backups', () => {
+  it.each(['IC-157', 'IC-158'])('SCN-796 refuses %s during the backup and applies once after it', async (icon) => {
+    const { built, finish } = await pendingBackup()
+    const questions = built.browser.saveQuestions()
+    await pressEntry(built, icon)
+    expect(built.browser.saveQuestions()).toBe(questions)
+    expect(parentFinish(built.loop.document())).toBe('2027-05-21')
+    expect(built.loop.hasUnsavedEdits()).toBe(false)
+    expect(built.written).toEqual([])
+    await finish()
+    expect(parentFinish(built.loop.document())).toBe('2027-05-26')
+    expect(built.loop.hasUnsavedEdits()).toBe(true)
+    await built.key(undoKey())
+    expect(parentFinish(built.loop.document())).toBe('2027-05-21')
+  })
+
+  it.each(['rename', 'before', 'after', 'removed'])('SCN-797 compares pending proposals after a concurrent edit to %s', async (change) => {
+    const { built, finish } = await pendingBackup()
+    const holder = built.loop.agentApiSeams().holder
+    const held = holder.read()
+    const schedule = held.document.scheduleData
+    const tasks = schedule.tasks!.map((task) => {
+      if (change === 'rename' && task.uid === 2) return { ...task, name: 'New name' }
+      if (change === 'before' && task.uid === 1) return { ...task, finish: '2027-05-20T17:00:00' }
+      if (change === 'after' && task.uid === 3) return { ...task, finish: '2027-05-28T17:00:00' }
+      if (change === 'removed' && task.uid === 1) return { ...task, finish: '2027-05-26T17:00:00' }
+      return task
+    })
+    holder.replace({ ...held, document: { ...held.document, scheduleData: { ...schedule, tasks } } })
+    await finish()
+    const document = built.loop.document()
+    const telling = needContainer(built, tellingRole).textContent
+    if (change === 'rename') {
+      expect(parentFinish(document)).toBe('2027-05-26')
+      expect(taskIn(document, 2)['name']).toBe('New name')
+      expect(telling).toContain('Ctrl+S')
+    } else {
+      expect(document.scheduleData.tasks).toEqual(tasks)
+      expect(telling).toContain('Task 1')
+      expect(telling).not.toContain('Ctrl+S')
+      expect(entryIn(built, 'IC-156')).toBeNull()
+    }
+  })
+
+  it('ending the diagnosis cancels a pending fix even after starting a new diagnosis', async () => {
+    const { built, finish } = await pendingBackup()
+    await pressEntry(built, 'IC-40')
+    expect(entryIn(built, 'IC-155')).toBeNull()
+    await pressEntry(built, 'IC-107')
+    await finish()
+    expect(parentFinish(built.loop.document())).toBe('2027-05-21')
+    expect(entryIn(built, 'IC-156')).toBeNull()
+  })
+})
+
+type Bench = Awaited<ReturnType<typeof benchOver>>['built']
+
+const parentStart = (document: Parameters<typeof taskIn>[0]) => dayOf(taskIn(document, 1)['start'])
+
+/** @purity non-pure */
+function agentEdits(built: Bench, command: Record<string, unknown>): void {
+  const api = installAgentApi({ ...built.loop.agentApiSeams(), writerName: 'cr-980 tester', '$schema': 'x', schemaVersion: '2.0.0' } as never)
+  const sent = api.applyCommands({ expectedStamp: api.readStamp(), commands: [command] as never })
+  expect(sent, 'premise: the edit landed').toMatchObject({ isAccepted: true })
+}
+
+// Why: the parent's start moves off its children's, so a new diagnosis finds a start fix that nobody checked.
+const START_MOVED = { type: 'editTask', taskUid: 1, set: { start: '2027-05-11T08:00:00' } }
+
+// Spec: IMPS-646, IMPS-647, FR-155
+describe('CR-980 a fix writes only the rows that were checked', () => {
+  it('SCN-797 a fix found while the backup is written is not applied with the checked one', async () => {
+    const { built, finish } = await pendingBackup()
+    agentEdits(built, START_MOVED)
+    await finish()
+    expect(parentFinish(built.loop.document()), 'the checked finish is mended').toBe('2027-05-26')
+    expect(parentStart(built.loop.document()), 'the AI edit stays').toBe('2027-05-11')
+  })
+
+  it('IC-157 keeps an edit made after the diagnosis', async () => {
+    const { built } = await benchOver(ONE_PARENT(), { withTarget: true })
+    await proposalsShown({ built, target: null })
+    agentEdits(built, START_MOVED)
+    await pressEntry(built, 'IC-157')
+    expect(parentFinish(built.loop.document())).toBe('2027-05-26')
+    expect(parentStart(built.loop.document())).toBe('2027-05-11')
+  })
+
+  it('IC-157 mends nothing and names the row when the value it would mend has changed', async () => {
+    const { built } = await benchOver(ONE_PARENT(), { withTarget: true })
+    await proposalsShown({ built, target: null })
+    agentEdits(built, { type: 'editTask', taskUid: 1, set: { finish: '2027-05-20T17:00:00' } })
+    await pressEntry(built, 'IC-157')
+    expect(parentFinish(built.loop.document())).toBe('2027-05-20')
+    expect(needContainer(built, tellingRole).textContent).toContain('Task 1')
+    expect(needContainer(built, tellingRole).textContent).not.toContain('Ctrl+S')
+  })
+})
+
+const ZOOMED = { type: 'editDocumentSettings', set: { dayWidthPx: 33 } }
+
+// Spec: RW-16, RW-17, UN-8
+describe('CR-980 the log and the reminder follow the step, not the view', () => {
+  it('SCN-786 after a zoom, undoing another edit keeps the log and the reminder', async () => {
+    const { built } = await fixedReport()
+    agentEdits(built, ZOOMED)
+    await built.repaint()
+    expect(entryIn(built, 'IC-156'), 'a zoom is no step').not.toBeNull()
+    agentEdits(built, { type: 'editTask', taskUid: 2, set: { name: 'Renamed' } })
+    await built.key(undoKey())
+    expect(taskIn(built.loop.document(), 2)['name'], 'premise: the rename alone was undone').not.toBe('Renamed')
+    expect(parentFinish(built.loop.document())).toBe('2027-05-26')
+    expect(entryIn(built, 'IC-156')).not.toBeNull()
+    expect(needContainer(built, tellingRole).textContent).toContain('Ctrl+S')
+  })
+
+  it('a zoom between the undo and the redo of the fix loses no log row', async () => {
+    const { built } = await fixedReport()
+    await built.key(undoKey())
+    expect(entryIn(built, 'IC-156')).toBeNull()
+    agentEdits(built, ZOOMED)
+    await built.key(keyOfRow('SK-7'))
+    expect(parentFinish(built.loop.document())).toBe('2027-05-26')
+    await pressEntry(built, 'IC-156')
+    expect(bodyRowsOf(needContainer(built, LOG_ROLE))).toHaveLength(1)
+  })
+})
+
+// Spec: RW-17, UN-21
+describe('SCN-786 the save reminder follows the applied bundle', () => {
+  it('keeps the reminder across tabs until a save succeeds on another tab', async () => {
+    const { built } = await fixedReport()
+    await pressEntry(built, 'IC-154')
+    await pressEntry(built, 'IC-155')
+    expect(needContainer(built, tellingRole).textContent).toContain('Ctrl+S')
+    await pressEntry(built, 'IC-156')
+    await built.save()
+    await pressEntry(built, 'IC-155')
+    expect(containerIn(built, tellingRole)).toBeNull()
+    expect(built.written).toEqual(['mine.json'])
+    expect(built.loop.hasUnsavedEdits()).toBe(false)
+  })
+
+  it('undo discards the reminder permanently and redo restores the log', async () => {
+    const { built } = await fixedReport()
+    await built.key(undoKey())
+    expect(containerIn(built, tellingRole)).toBeNull()
+    await built.key(keyOfRow('SK-7'))
+    expect(entryIn(built, 'IC-156')).not.toBeNull()
+    expect(containerIn(built, tellingRole)).toBeNull()
+  })
+})
+
+async function fixedReport() {
+  const bench = await benchOver(ONE_PARENT(), { withTarget: true })
+  await proposalsShown(bench)
+  await pressEntry(bench.built, 'IC-157')
+  expect(needContainer(bench.built, tellingRole).textContent).toContain('Ctrl+S')
+  return bench
+}

@@ -184,7 +184,7 @@ export function redrawInPlace(
   if (drawnTable === null) return
   if (table.isKept) {
     columnWidthsRewrittenInPlace(drawnTable, panel.columns.map((column) => columnWidthPx(column, table.sizing)))
-    table.rows.keepSizing(table.sizing)
+    table.rows.keepWidths(panel, table.sizing)
     return
   }
   const shown = table.rows.shownFor(panel, table.fontPx, box.height)

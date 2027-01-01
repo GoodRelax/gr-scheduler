@@ -174,7 +174,7 @@ function compareTexts(a: string, b: string): number {
 const STATE_RANKS: ReadonlyMap<string, number> = new Map(STATES_ASCENDING.map((state, rank) => [state, rank]))
 
 /** @purity pure */
-function compareStates(a: string, b: string): number {
+export function compareStates(a: string, b: string): number {
   return (STATE_RANKS.get(a) ?? STATES_ASCENDING.length) - (STATE_RANKS.get(b) ?? STATES_ASCENDING.length)
 }
 
@@ -287,7 +287,7 @@ export const STORED_COLUMN_OF_ROW: Readonly<Record<SearchColumn, StoredColumn>> 
   'SQ-1': 'taskName', 'SQ-2': 'resourceNames', 'SQ-3': 'start', 'SQ-4': 'finish', 'SQ-5': 'progressStatus',
   'SQ-6': 'taskGroupPath', 'SQ-7': 'text', 'SQ-8': 'taskGroupName', 'SQ-9': 'leaderTargetDay',
   'SQ-11': 'actualToPlannedDurationPercent', 'SQ-12': 'actualStart', 'SQ-13': 'actualFinish', 'SQ-14': 'taskType',
-  'DT-1': 'diagnosisStatus', 'DT-2': 'resourceNames', 'DT-3': 'actualToPlannedDurationPercent', 'DT-4': 'taskName',
+  'DT-1': 'diagnosisStatus', 'DT-11': 'progressStatus', 'DT-2': 'resourceNames', 'DT-3': 'actualToPlannedDurationPercent', 'DT-4': 'taskName',
   'DT-5': 'planDates', 'DT-6': 'actualDates', 'DT-10': 'estimatedFinish', 'DT-7': 'diagnosisReason', 'DT-9': 'taskType',
   'RQ-2': 'resourceName', 'RQ-3': 'resourceSelectionStatus', 'RQ-4': 'assignedTaskCount', 'RQ-5': 'assignedTaskNames',
 }

@@ -9,7 +9,7 @@ import {
   type ScreenPart,
   type WindowSizeMode,
 } from '../../adapter/screen-renderer/screen-renderer'
-import type { SearchFilterChange, WindowName } from '../../adapter/screen-renderer/screen-renderer'
+import type { ScreenView, SearchFilterChange, WindowName } from '../../adapter/screen-renderer/screen-renderer'
 import type { ScreenRect } from '../../entity/layout-engine/screen-regions/screen-regions'
 import {
   NOT_STORED_HELP_SIZES,
@@ -21,6 +21,7 @@ import {
   entranceOuterHeightPx,
   made,
 } from './dom-screen-surface'
+import type { ReportTooltipReaders } from './tooltips-drawing'
 
 export const WINDOW_GRAB_ATTRIBUTE = 'data-window-grab'
 
@@ -344,7 +345,7 @@ export function atNextPaint(read: PaintRead): void {
 
 type TableWindowTyped = { readonly word: string | null; readonly changes: readonly SearchFilterChange[] }
 
-export interface WindowReaders {
+export interface WindowReaders extends ReportTooltipReaders {
   readonly readFocusedWindow: () => WindowName | null
   readonly isFocusInPropertiesPanel: () => boolean
   readonly takeFilterChanges: () => readonly SearchFilterChange[]
@@ -372,6 +373,7 @@ export function windowReadersOf(
   propertiesPanel: Element,
   painters: {
     readonly search: TableWindowInput; readonly report: TableWindowInput; readonly resourceList: TableWindowInput
+    readonly reportTips: ReportTooltipReaders
     readonly fields: Pick<TableWindowInput, 'takeBackTextEntry'> & { readonly isTextEntryFocused: () => boolean; readonly readPastedRelayAddress: () => string }
   },
 ): WindowReaders {
@@ -402,5 +404,12 @@ export function windowReadersOf(
   return {
     readFocusedWindow, isFocusInPropertiesPanel, takeFilterChanges: painters.search.takeFilterChanges, takeReportInput, takeResourceListInput,
     noteTextEntryFocus, takeBackTextEntry, readPastedRelayAddress: painters.fields.readPastedRelayAddress, atNextPaint,
+    isReportTooltipStanding: painters.reportTips.isReportTooltipStanding, dismissReportTooltip: painters.reportTips.dismissReportTooltip,
   }
+}
+
+// Spec: TV-11, U-32
+/** @purity pure */
+export function tableWindowCanvasOf(view: ScreenView): ScreenRect | undefined {
+  return (view.searchWindow ?? view.delayDiagnosisReport ?? view.resourceList)?.canvas
 }

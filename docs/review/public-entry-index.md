@@ -440,11 +440,11 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `HistoryLimits` | entry | interface | `src/entity/document-model/edit-history/edit-history.ts#HistoryLimits` | PI-4 | 型。 |
 | `HistoryMove` | entry | interface | `src/entity/document-model/edit-history/edit-history.ts#HistoryMove` | -- | interface HistoryMove<TStep> |
 | `historyWithStep` | entry | function | `src/entity/document-model/edit-history/edit-history.ts#historyWithStep` | PI-4 | 1 段積む |
-| `isFixBundleStanding` | entry | function | `src/entity/document-model/edit-history/edit-history.ts#isFixBundleStanding` | PI-4 | `pure`。 |
 | `nextStep` | entry | function | `src/entity/document-model/edit-history/edit-history.ts#nextStep` | PI-4 | function nextStep<TStep>( history: EditHistory<TStep>, leftBehind: (step: TStep) => TStep, ): HistoryMove<TStep> |
 | `NOT_STORED_LIMITS` | entry | const | `src/entity/document-model/edit-history/edit-history.ts#NOT_STORED_LIMITS` | PI-4 | 履歴の上限の定数（`_assets/tbl-settings.md` の 表 T-206 の `S-94`・`S-95`）。 |
 | `previousStep` | entry | function | `src/entity/document-model/edit-history/edit-history.ts#previousStep` | PI-4 | function previousStep<TStep>( history: EditHistory<TStep>, leftBehind: (step: TStep) => TStep, ): HistoryMove<TStep> |
 | `stepCount` | entry | function | `src/entity/document-model/edit-history/edit-history.ts#stepCount` | PI-4 | 元に戻せる段の数を答える。 |
+| `stepStandingOf` | entry | function | `src/entity/document-model/edit-history/edit-history.ts#stepStandingOf` | PI-4 | `pure`。 |
 
 ## ScheduleLayout (PI-5, `src/entity/layout-engine/schedule-layout/schedule-layout.ts`)
 
@@ -1855,7 +1855,9 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `showDiagnosisRow` | file only | function | `src/framework/single-html-shell/delay-diagnosis-hold.ts#showDiagnosisRow` | -- | function showDiagnosisRow(parts: DiagnosticsParts & Pick<FrameLoopParts, 'readSession' \| 'shownTasks'>, taskUid: number): void |
 | `answerDelayDiagnosisReportEntry` | file only | function | `src/framework/single-html-shell/delay-diagnosis-report-window.ts#answerDelayDiagnosisReportEntry` | -- | function answerDelayDiagnosisReportEntry( entry: IconId, filterColumn: string \| null, held: ReportHeld \| null, outlets: ReportOutlets, listed?: readonly stri... |
 | `answerReportEntry` | file only | function | `src/framework/single-html-shell/delay-diagnosis-report-window.ts#answerReportEntry` | -- | function answerReportEntry(parts: ReportEntryParts, entry: IconId, filterColumn: string \| null, listed?: readonly string[] \| null): boolean |
+| `CarriedFixBundle` | file only | type | `src/framework/single-html-shell/delay-diagnosis-report-window.ts#CarriedFixBundle` | -- | type CarriedFixBundle = Extract<SessionEffect, { readonly type: 'issueDelayFixBundle' }>['fixBundle'] |
 | `DELAY_DIAGNOSIS_REPORT_SURFACE` | file only | const | `src/adapter/screen-renderer/tool-window-arrangement.ts#DELAY_DIAGNOSIS_REPORT_SURFACE` | -- | const DELAY_DIAGNOSIS_REPORT_SURFACE = 'Delay Diagnosis Report' |
+| `delayFixBundleHoldOf` | file only | function | `src/framework/single-html-shell/delay-diagnosis-report-window.ts#delayFixBundleHoldOf` | -- | function delayFixBundleHoldOf(hands: FixHoldHands, screenWriter: FixLogWriter['type']) |
 | `DelayFixTables` | file only | type | `src/framework/single-html-shell/delay-diagnosis-report-window.ts#DelayFixTables` | -- | type DelayFixTables = NonNullable<Parameters<typeof delayDiagnosisReportAfterEntry>[4]['fixTables']> |
 | `delayFixTablesKeeper` | file only | function | `src/framework/single-html-shell/delay-diagnosis-report-window.ts#delayFixTablesKeeper` | -- | function delayFixTablesKeeper() |
 | `DelayFixTelling` | file only | type | `src/framework/single-html-shell/delay-diagnosis-report-window.ts#DelayFixTelling` | -- | type DelayFixTelling = NonNullable<DelayFixTables['telling']> |
@@ -1870,12 +1872,11 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `askingOpeningFlow` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#askingOpeningFlow` | -- | function askingOpeningFlow<F extends Pick<DocumentFileFlow, 'askHowToOpen' \| 'askWhichFileToTakeFrom'>>(flow: F, onAsked: (asked: typeof OPEN_AS_QUESTION) =>... |
 | `askToOpenDroppedFile` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#askToOpenDroppedFile` | -- | function askToOpenDroppedFile(hands: DocumentFileFlowHands): void |
 | `baselineChoiceRefusalOf` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#baselineChoiceRefusalOf` | -- | function baselineChoiceRefusalOf(read: { readonly readIn: { readonly format: ImportedFormat }; readonly incoming: Document }, permission: ReopenPermission): ... |
-| `CarriedFixBundle` | file only | type | `src/framework/single-html-shell/document-file-flow.ts#CarriedFixBundle` | -- | type CarriedFixBundle = Extract<SessionEffect, { readonly type: 'issueDelayFixBundle' }>['fixBundle'] |
 | `DOCUMENT_FILE_WRITE_ENDED` | file only | const | `src/framework/single-html-shell/document-file-flow.ts#DOCUMENT_FILE_WRITE_ENDED` | -- | const DOCUMENT_FILE_WRITE_ENDED: SessionEvent = { type: 'documentFileWriteEnded' } |
 | `DOCUMENT_OPEN_FAILED` | file only | const | `src/framework/single-html-shell/document-file-flow.ts#DOCUMENT_OPEN_FAILED` | -- | const DOCUMENT_OPEN_FAILED: SessionEvent = { type: 'documentOpenFailed' } |
 | `DocumentFileFlow` | file only | type | `src/framework/single-html-shell/document-file-flow.ts#DocumentFileFlow` | -- | type DocumentFileFlow = ReturnType<typeof documentFileFlowOf> |
 | `DocumentFileFlowHands` | file only | type | `src/framework/single-html-shell/document-file-flow.ts#DocumentFileFlowHands` | -- | type DocumentFileFlowHands = Pick< |
-| `documentFileFlowOf` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#documentFileFlowOf` | -- | function documentFileFlowOf( hands: DocumentFileFlowHands, viewPlace: Pick<HeldViewPlace, 'documentToWrite'>, ) |
+| `documentFileFlowOf` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#documentFileFlowOf` | -- | function documentFileFlowOf( hands: DocumentFileFlowHands, viewPlace: Pick<HeldViewPlace, 'documentToWrite'>, readFixChecks: () => readonly DelayFixCheck[] =... |
 | `EMBEDDED_DOCUMENT_ELEMENT_ID` | file only | const | `src/framework/single-html-shell/document-file-flow.ts#EMBEDDED_DOCUMENT_ELEMENT_ID` | -- | const EMBEDDED_DOCUMENT_ELEMENT_ID = 'embedded-document' |
 | `EXPORT_CHOOSER_ROW` | file only | const | `src/framework/single-html-shell/document-file-flow.ts#EXPORT_CHOOSER_ROW` | -- | const EXPORT_CHOOSER_ROW = 'U-54' |
 | `FILE_OPERATION_RUNNING_MESSAGE` | file only | const | `src/framework/single-html-shell/document-file-flow.ts#FILE_OPERATION_RUNNING_MESSAGE` | -- | const FILE_OPERATION_RUNNING_MESSAGE = 'another open or save is running on the page; try again shortly' |
@@ -1940,6 +1941,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `DOCUMENT_EDIT_APPLIED` | file only | const | `src/framework/single-html-shell/document-write-gate.ts#DOCUMENT_EDIT_APPLIED` | -- | const DOCUMENT_EDIT_APPLIED: SessionEvent = { type: 'documentEditApplied', isBackToSavedDocument: false } |
 | `documentHolderOf` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#documentHolderOf` | -- | function documentHolderOf(first: Document, partsOf: () => FrameLoopParts, stampWatermark: () => void): DocumentHolder |
 | `EDITED_BY_SCREEN` | file only | const | `src/framework/single-html-shell/document-write-gate.ts#EDITED_BY_SCREEN` | -- | const EDITED_BY_SCREEN = 'user' |
+| `forgetReplacedDocument` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#forgetReplacedDocument` | -- | function forgetReplacedDocument(hands: Pick<FrameLoopHands, 'readSession' \| 'sendToSession'>): void |
 | `HISTORY_LIMITS` | file only | const | `src/framework/single-html-shell/document-write-gate.ts#HISTORY_LIMITS` | -- | const HISTORY_LIMITS: HistoryLimits = |
 | `historyStepsOf` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#historyStepsOf` | -- | function historyStepsOf( replaceAt: (call: ReplacementCall, expectedStamp: Document['documentStamp']) => ReplaceOutcome, ): NonNullable<AgentApiWiring['histo... |
 | `placeWithTop` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#placeWithTop` | -- | function placeWithTop(stored: DocumentSettings, top: Pick<ScrollPlace, 'topEdgeTaskGroupId' \| 'topEdgeTaskGroupOffsetPercent'>): ScrollPlace |
@@ -2062,6 +2064,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `SEARCH_WORD_ROW` | file only | const | `src/framework/single-html-shell/input-context-collection.ts#SEARCH_WORD_ROW` | -- | const SEARCH_WORD_ROW = 'SV-2' |
 | `applyHeldZoomNotches` | file only | function | `src/framework/single-html-shell/input-reception.ts#applyHeldZoomNotches` | -- | function applyHeldZoomNotches(parts: FrameLoopParts, frame: FrameValues): LentDocumentLayout \| null |
 | `isBrowserDefaultStopped` | file only | function | `src/framework/single-html-shell/input-reception.ts#isBrowserDefaultStopped` | -- | function isBrowserDefaultStopped(parts: FrameLoopParts, input: HumanInput): boolean |
+| `LANDING_MARK_CLEAR_ASKED` | file only | const | `src/framework/single-html-shell/input-reception.ts#LANDING_MARK_CLEAR_ASKED` | -- | const LANDING_MARK_CLEAR_ASKED: ScreenValuesEvent = { type: 'landingMarkClearAsked' } |
 | `receiveInput` | file only | function | `src/framework/single-html-shell/input-reception.ts#receiveInput` | -- | function receiveInput(parts: FrameLoopParts, input: HumanInput): void |
 | `zoomNotchHoldOf` | file only | function | `src/framework/single-html-shell/input-reception.ts#zoomNotchHoldOf` | -- | function zoomNotchHoldOf() |
 | `InteractionRecorder` | file only | interface | `src/framework/single-html-shell/interaction-record.ts#InteractionRecorder` | -- | interface InteractionRecorder |
@@ -2382,7 +2385,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `LinkedWords` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#LinkedWords` | -- | interface LinkedWords |
 | `MARK_COLOR_ROWS` | entry | const | `src/adapter/screen-renderer/table-window.ts#MARK_COLOR_ROWS` | PI-37 | `statusGlyphSvg` の絵が塗る 表 T-236 の行の並び。 |
 | `markColorVariableOf` | entry | function | `src/adapter/screen-renderer/table-window.ts#markColorVariableOf` | PI-37 | 表 T-236 の行 ID から、その色を持つ CSS の変数の名を返す。 |
-| `MarkGlyph` | entry | type | `src/adapter/screen-renderer/table-window.ts#MarkGlyph` | -- | type MarkGlyph = Parameters<typeof markerGlyphSvg>[0] |
+| `MarkGlyph` | entry | type | `src/adapter/screen-renderer/table-window.ts#MarkGlyph` | -- | type MarkGlyph = Parameters<typeof markerGlyphSvg>[0] \| 'suspicion' \| 'omission' \| 'settled' |
 | `MergeCandidateLine` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#MergeCandidateLine` | -- | interface MergeCandidateLine |
 | `nextSearchWindowTextSizeStep` | entry | function | `src/adapter/screen-renderer/search-window.ts#nextSearchWindowTextSizeStep` | PI-37 | `IC-127` の押下で、字の大きさの段を表 T-333 の並びの次へ進める（末尾の次は先頭 —— `FR-151` の 表 T-330 の `SV-16`） |
 | `Notification` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#Notification` | PI-37 | 型。 |
@@ -2548,8 +2551,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `delayFixValuesOf` | file only | function | `src/adapter/screen-renderer/delay-fix-tables.ts#delayFixValuesOf` | -- | function delayFixValuesOf(window: DelayFixHoldingWindow): DelayFixWindowValues |
 | `delayFixViewOf` | file only | function | `src/adapter/screen-renderer/delay-fix-tables.ts#delayFixViewOf` | -- | function delayFixViewOf(values: DelayFixWindowValues, tables: DelayFixTables, words: FixWords): DelayFixView |
 | `DelayFixWindowValues` | file only | interface | `src/adapter/screen-renderer/delay-fix-tables.ts#DelayFixWindowValues` | -- | interface DelayFixWindowValues |
-| `DelayFixWriteForm` | file only | type | `src/adapter/screen-renderer/delay-fix-tables.ts#DelayFixWriteForm` | -- | type DelayFixWriteForm = 'beforeFixOverwrite' \| 'beforeFixBackup' |
-| `DelayReportAsk` | file only | type | `src/adapter/screen-renderer/delay-fix-tables.ts#DelayReportAsk` | -- | type DelayReportAsk = \| { readonly kind: 'fixWrite'; readonly writeForm: DelayFixWriteForm; readonly fixBundle: readonly FixProposalRow[] } \| { readonly kind... |
+| `DelayFixWriteForm` | file only | type | `src/adapter/screen-renderer/delay-fix-tables.ts#DelayFixWriteForm` | -- | type DelayFixWriteForm = 'beforeFixBackup' |
+| `DelayReportAsk` | file only | type | `src/adapter/screen-renderer/delay-fix-tables.ts#DelayReportAsk` | -- | type DelayReportAsk = \| { readonly kind: 'applyFixes'; readonly fixBundle: readonly FixProposalRow[] } \| { readonly kind: 'fixWrite'; readonly writeForm: Del... |
 | `DelayReportStep` | file only | interface | `src/adapter/screen-renderer/delay-fix-tables.ts#DelayReportStep` | -- | interface DelayReportStep extends WindowStep |
 | `DelayReportTable` | file only | type | `src/adapter/screen-renderer/delay-fix-tables.ts#DelayReportTable` | -- | type DelayReportTable = 'diagnosis' \| 'proposals' \| 'log' |
 | `FIX_CHECK_COLUMN` | file only | const | `src/adapter/screen-renderer/delay-fix-tables.ts#FIX_CHECK_COLUMN` | -- | const FIX_CHECK_COLUMN = 'FM-1' |
@@ -2694,6 +2697,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `columnValuesOf` | file only | function | `src/adapter/screen-renderer/search-table-filters.ts#columnValuesOf` | -- | function columnValuesOf( rows: SearchRows, column: SearchColumn, sort: ColumnSort \| null = null, |
 | `COMMENT_BOX_SEARCH_COLUMNS` | file only | const | `src/adapter/screen-renderer/search-table-filters.ts#COMMENT_BOX_SEARCH_COLUMNS` | -- | const COMMENT_BOX_SEARCH_COLUMNS: readonly SearchColumn[] = ['SQ-7', 'SQ-8', 'SQ-9'] |
 | `comparePercentTexts` | file only | function | `src/adapter/screen-renderer/search-table-filters.ts#comparePercentTexts` | -- | function comparePercentTexts(a: string, b: string): number |
+| `compareStates` | file only | function | `src/adapter/screen-renderer/search-table-filters.ts#compareStates` | -- | function compareStates(a: string, b: string): number |
 | `compareTaskTypes` | file only | function | `src/adapter/screen-renderer/search-table-filters.ts#compareTaskTypes` | -- | function compareTaskTypes(a: string, b: string): number |
 | `filteredRowsIn` | file only | function | `src/adapter/screen-renderer/search-table-filters.ts#filteredRowsIn` | -- | function filteredRowsIn<Row>(rows: readonly Row[], table: TableColumns<Row>, look: StoredLook): readonly Row[] |
 | `filteredTableRows` | file only | function | `src/adapter/screen-renderer/search-table-filters.ts#filteredTableRows` | -- | function filteredTableRows<Row>( rows: readonly Row[], table: TableColumns<Row>, columnFilters: readonly ColumnFilter[], sort: ColumnSort \| null, ): readonly... |
@@ -2724,10 +2728,15 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `TaskType` | file only | type | `src/adapter/screen-renderer/search-table-filters.ts#TaskType` | -- | type TaskType = 'task' \| 'milestone' |
 | `taskTypeOf` | file only | function | `src/adapter/screen-renderer/search-table-filters.ts#taskTypeOf` | -- | function taskTypeOf(isMilestone: boolean): TaskType |
 | `EntryRefusal` | file only | interface | `src/adapter/screen-renderer/table-window.ts#EntryRefusal` | -- | interface EntryRefusal |
+| `isProgressState` | file only | function | `src/adapter/screen-renderer/search-window.ts#isProgressState` | -- | function isProgressState(value: string): value is ProgressStatus |
+| `markedStateWordOf` | file only | function | `src/adapter/screen-renderer/search-window.ts#markedStateWordOf` | -- | function markedStateWordOf(state: ProgressStatus, language: DisplayLanguage): string |
+| `PROGRESS_STATES` | file only | const | `src/adapter/screen-renderer/search-window.ts#PROGRESS_STATES` | -- | const PROGRESS_STATES = Object.keys(STATE_SYMBOLS) as readonly ProgressStatus[] |
 | `SearchColumnView` | file only | interface | `src/adapter/screen-renderer/table-window.ts#SearchColumnView` | -- | interface SearchColumnView |
 | `SearchFilterMenuView` | file only | type | `src/adapter/screen-renderer/table-window.ts#SearchFilterMenuView` | -- | type SearchFilterMenuView = \| |
 | `SearchFilterValueView` | file only | interface | `src/adapter/screen-renderer/table-window.ts#SearchFilterValueView` | -- | interface SearchFilterValueView |
 | `SearchRowView` | file only | interface | `src/adapter/screen-renderer/search-window.ts#SearchRowView` | -- | interface SearchRowView |
+| `STATE_GLYPHS` | file only | const | `src/adapter/screen-renderer/search-window.ts#STATE_GLYPHS` | -- | const STATE_GLYPHS: { readonly [S in SearchTaskState]: MarkGlyph } = |
+| `stateWordOf` | file only | function | `src/adapter/screen-renderer/search-window.ts#stateWordOf` | -- | function stateWordOf(state: SearchTaskState, language: DisplayLanguage): string |
 | `taskStateWordOf` | file only | function | `src/adapter/screen-renderer/search-window.ts#taskStateWordOf` | -- | function taskStateWordOf( task: Task, statusDate: CalendarDay \| null, diagnosed: 'DG-1' \| 'DG-2' \| 'DG-3' \| undefined, language: DisplayLanguage, dayAt: Retu... |
 | `taskTypeWordOf` | file only | function | `src/adapter/screen-renderer/search-window.ts#taskTypeWordOf` | -- | function taskTypeWordOf(taskType: string, language: DisplayLanguage): string |
 | `taskTypeWordsIn` | file only | function | `src/adapter/screen-renderer/search-window.ts#taskTypeWordsIn` | -- | function taskTypeWordsIn(language: DisplayLanguage): readonly string[] |
@@ -2881,7 +2890,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `themeStyle` | entry | function | `src/framework/dom-screen-surface/shared-styles-drawing.ts#themeStyle` | -- | function themeStyle(theme: ScreenTheme): string |
 | `typefaceStyle` | entry | function | `src/framework/dom-screen-surface/dom-screen-surface.ts#typefaceStyle` | -- | function typefaceStyle(): string |
 | `UNIT_ROW` | entry | const | `src/framework/dom-screen-surface/dom-screen-surface.ts#UNIT_ROW` | -- | const UNIT_ROW = 'UF-71' |
-| `WindowReaders` | entry | interface | `src/framework/dom-screen-surface/window-frame-drawing.ts#WindowReaders` | -- | interface WindowReaders |
+| `WindowReaders` | entry | interface | `src/framework/dom-screen-surface/window-frame-drawing.ts#WindowReaders` | -- | interface WindowReaders extends ReportTooltipReaders |
 | `appHeaderStyle` | file only | function | `src/framework/dom-screen-surface/app-header-drawing.ts#appHeaderStyle` | -- | function appHeaderStyle(): string |
 | `drawLanguageReading` | file only | function | `src/framework/dom-screen-surface/app-header-drawing.ts#drawLanguageReading` | -- | function drawLanguageReading(host: Document, entry: HTMLElement, language: DisplayLanguage): void |
 | `fillAppHeader` | file only | function | `src/framework/dom-screen-surface/app-header-drawing.ts#fillAppHeader` | -- | function fillAppHeader( host: Document, header: HTMLElement, items: AppHeaderItems, anchors: Map<string, HTMLElement>, ): HTMLElement |
@@ -2980,13 +2989,14 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `STARTUP_APP_HEADER_ITEMS` | file only | const | `src/framework/dom-screen-surface/screen-frame-drawing.ts#STARTUP_APP_HEADER_ITEMS` | -- | const STARTUP_APP_HEADER_ITEMS: AppHeaderItems = |
 | `startupAppHeaderHeightPx` | file only | function | `src/framework/dom-screen-surface/screen-frame-drawing.ts#startupAppHeaderHeightPx` | -- | function startupAppHeaderHeightPx(host: Document, header: HTMLElement, maxHeightPx: number \| undefined): number |
 | `watchAppHeaderHeight` | file only | function | `src/framework/dom-screen-surface/screen-frame-drawing.ts#watchAppHeaderHeight` | -- | function watchAppHeaderHeight(header: HTMLElement, onHeight: (heightPx: number) => void): void |
+| `canPinReportColumns` | file only | function | `src/framework/dom-screen-surface/search-window-drawing.ts#canPinReportColumns` | -- | function canPinReportColumns(clientWidthPx: number, fixedWidthPx: number): boolean |
 | `CELL_PADDING_EM` | file only | const | `src/framework/dom-screen-surface/search-window-drawing.ts#CELL_PADDING_EM` | -- | const CELL_PADDING_EM = 0.25 |
 | `cellStyle` | file only | function | `src/framework/dom-screen-surface/search-window-drawing.ts#cellStyle` | -- | function cellStyle(): string |
 | `COLUMN_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/search-window-drawing.ts#COLUMN_ATTRIBUTE` | -- | const COLUMN_ATTRIBUTE = 'data-column' |
 | `ColumnSizing` | file only | interface | `src/framework/dom-screen-surface/search-window-drawing.ts#ColumnSizing` | -- | interface ColumnSizing |
 | `columnWidthPx` | file only | function | `src/framework/dom-screen-surface/table-window-grid-drawing.ts#columnWidthPx` | -- | function columnWidthPx(column: SearchColumnView, sizing: ColumnSizing): number |
 | `DrawnRow` | file only | interface | `src/framework/dom-screen-surface/search-window-drawing.ts#DrawnRow` | -- | interface DrawnRow |
-| `DrawnTable` | file only | type | `src/framework/dom-screen-surface/search-window-drawing.ts#DrawnTable` | -- | type DrawnTable = Pick<TableWindowView, 'columns' \| 'rows' \| 'jumpAt' \| 'glyphAt' \| 'showAt' \| 'showHeading' \| 'chosenAt' \| 'fixTable'> |
+| `DrawnTable` | file only | type | `src/framework/dom-screen-surface/search-window-drawing.ts#DrawnTable` | -- | type DrawnTable = Pick<TableWindowView, 'columns' \| 'rows' \| 'jumpAt' \| 'glyphAt' \| 'showAt' \| 'showHeading' \| 'chosenAt' \| 'fixTable' \| 'dateWidthSample'> |
 | `filterChangeWatch` | file only | function | `src/framework/dom-screen-surface/table-window-reading.ts#filterChangeWatch` | -- | function filterChangeWatch( layer: HTMLElement, onChanged: () => void, visibilityColumn: string, listedOf: () => ListedRows \| null = () => null, |
 | `FILTERED_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/search-window-drawing.ts#FILTERED_ATTRIBUTE` | -- | const FILTERED_ATTRIBUTE = 'data-filtered-column' |
 | `filterMenuPlaceIn` | file only | function | `src/framework/dom-screen-surface/search-window-drawing.ts#filterMenuPlaceIn` | -- | function filterMenuPlaceIn(window: Element \| null, column: string): FilterMenuPlace \| null |
@@ -2998,6 +3008,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `headerCellStyle` | file only | function | `src/framework/dom-screen-surface/search-window-drawing.ts#headerCellStyle` | -- | function headerCellStyle(isBordered: boolean): string |
 | `HEADING_LINE_STYLE` | file only | const | `src/framework/dom-screen-surface/search-window-drawing.ts#HEADING_LINE_STYLE` | -- | const HEADING_LINE_STYLE = 'display:flex;align-items:center;' |
 | `HEADING_WORD_STYLE` | file only | const | `src/framework/dom-screen-surface/search-window-drawing.ts#HEADING_WORD_STYLE` | -- | const HEADING_WORD_STYLE = 'flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;' |
+| `isReportColumn` | file only | function | `src/framework/dom-screen-surface/search-window-drawing.ts#isReportColumn` | -- | function isReportColumn(column: string): boolean |
 | `jumpCellStyle` | file only | function | `src/framework/dom-screen-surface/search-window-drawing.ts#jumpCellStyle` | -- | function jumpCellStyle(): string |
 | `measuredWidthFloor` | file only | function | `src/framework/dom-screen-surface/table-window-grid-drawing.ts#measuredWidthFloor` | -- | function measuredWidthFloor(fontPx: number): number |
 | `NO_BORDER_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/search-window-drawing.ts#NO_BORDER_ATTRIBUTE` | -- | const NO_BORDER_ATTRIBUTE = 'data-no-border' |
@@ -3119,6 +3130,10 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `hyperlinkMarkPartOf` | file only | function | `src/framework/dom-screen-surface/tooltips-drawing.ts#hyperlinkMarkPartOf` | -- | function hyperlinkMarkPartOf(first: Element \| null): ScreenPart \| null |
 | `keepTooltipsInside` | file only | function | `src/framework/dom-screen-surface/tooltips-drawing.ts#keepTooltipsInside` | -- | function keepTooltipsInside(layer: HTMLElement, marks: TooltipMarks): void |
 | `pointTipPlace` | file only | function | `src/framework/dom-screen-surface/tooltips-drawing.ts#pointTipPlace` | -- | function pointTipPlace(point: Point, size: Size, room: Size): { readonly left: number; readonly top: number } |
+| `reportCellTooltips` | file only | function | `src/framework/dom-screen-surface/tooltips-drawing.ts#reportCellTooltips` | -- | function reportCellTooltips(host: Document, report: HTMLElement, layer: HTMLElement, delayMs: number \| undefined): ReportTooltipReaders & { readonly clear: (... |
+| `reportTooltipPlace` | file only | function | `src/framework/dom-screen-surface/tooltips-drawing.ts#reportTooltipPlace` | -- | function reportTooltipPlace(cell: Box, size: Size, room: Size): { readonly left: number; readonly top: number } |
+| `ReportTooltipReaders` | file only | interface | `src/framework/dom-screen-surface/tooltips-drawing.ts#ReportTooltipReaders` | -- | interface ReportTooltipReaders |
+| `reportTooltipStateMachine` | file only | const | `src/framework/dom-screen-surface/tooltips-drawing.ts#reportTooltipStateMachine` | -- | const reportTooltipStateMachine: Readonly<Record<ReportTooltipEvent, ReportTooltipTransitions>> = |
 | `showPointTip` | file only | function | `src/framework/dom-screen-surface/tooltips-drawing.ts#showPointTip` | -- | function showPointTip( host: Document, layer: HTMLElement, tip: { readonly lines: readonly string[]; readonly at: Point } \| undefined, marks: TooltipMarks, t... |
 | `tooltipAnchorTable` | file only | function | `src/framework/dom-screen-surface/tooltips-drawing.ts#tooltipAnchorTable` | -- | function tooltipAnchorTable(root: HTMLElement) |
 | `tooltipElement` | file only | function | `src/framework/dom-screen-surface/tooltips-drawing.ts#tooltipElement` | -- | function tooltipElement( host: Document, tip: Tooltip, anchorFor: (key: string, anchor: TooltipAnchor) => HTMLElement \| undefined, marks: TooltipMarks, ): HT... |
@@ -3141,6 +3156,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `PlacedWindow` | file only | interface | `src/framework/dom-screen-surface/window-frame-drawing.ts#PlacedWindow` | -- | interface PlacedWindow |
 | `placedWindowBoxStyle` | file only | function | `src/framework/dom-screen-surface/window-frame-drawing.ts#placedWindowBoxStyle` | -- | function placedWindowBoxStyle(placed: PlacedWindow): string |
 | `PointAsked` | file only | interface | `src/framework/dom-screen-surface/window-frame-drawing.ts#PointAsked` | -- | interface PointAsked |
+| `tableWindowCanvasOf` | file only | function | `src/framework/dom-screen-surface/window-frame-drawing.ts#tableWindowCanvasOf` | -- | function tableWindowCanvasOf(view: ScreenView): ScreenRect \| undefined |
 | `WINDOW_GRAB_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/window-frame-drawing.ts#WINDOW_GRAB_ATTRIBUTE` | -- | const WINDOW_GRAB_ATTRIBUTE = 'data-window-grab' |
 | `windowFocusOf` | file only | function | `src/framework/dom-screen-surface/window-frame-drawing.ts#windowFocusOf` | -- | function windowFocusOf(marks: readonly string[], wordFieldAttribute: string) |
 | `windowPartAt` | file only | function | `src/framework/dom-screen-surface/window-frame-drawing.ts#windowPartAt` | -- | function windowPartAt( window: Element \| null, placed: PlacedWindow \| null, asked: PointAsked, partOfWindow: ScreenPart, ): ScreenPart \| null |
@@ -3738,4 +3754,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1578 name(s) leave through a public entry (1023 of them published by table T-064), 1835 more are exported by a file and not by its entry.
+Totals: 1578 name(s) leave through a public entry (1023 of them published by table T-064), 1851 more are exported by a file and not by its entry.

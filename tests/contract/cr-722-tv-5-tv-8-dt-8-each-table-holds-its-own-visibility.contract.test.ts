@@ -121,11 +121,11 @@ describe(`FR-151 T-353 TV-5 -- ${TV_5_ON_OFF.slice(0, 40)}`, () => {
 })
 
 describe(`FR-134 T-347 DT-8, T-346 RW-10 -- the report table leads with the Visibility column`, () => {
-  it('DT-8 is the first column of the report and the first five columns are fixed', () => {
+  it('DT-8 is the first column of the report and the first six columns are fixed', () => {
     const columns = reportViewOf(OPENED_REPORT).columns
-    expect(columns.map((one) => one.column).slice(0, 5)).toEqual(['DT-8', 'DT-1', 'DT-3', 'DT-9', 'DT-4'])
-    expect(columns.slice(0, 5).every((one) => one.isFixed)).toBe(true)
-    expect(columns.slice(5).some((one) => one.isFixed)).toBe(false)
+    expect(columns.map((one) => one.column).slice(0, 6)).toEqual(['DT-8', 'DT-1', 'DT-11', 'DT-3', 'DT-9', 'DT-4'])
+    expect(columns.slice(0, 6).every((one) => one.isFixed)).toBe(true)
+    expect(columns.slice(6).some((one) => one.isFixed)).toBe(false)
   })
 
   it('a report row checked reads Show, the others Hide', () => {

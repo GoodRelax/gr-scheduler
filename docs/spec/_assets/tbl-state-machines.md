@@ -114,7 +114,7 @@
 | `screen/surfaceEntryPressed` | 入力: `IC-2` ・ `SK-12` | `surfaceName` | `dialogDisplayStateMachine` |
 | `screen/surfaceRaisedByFlow` | 副作用の結果（ファイルの領域が面を立てる）: `OP-3` ・ `U-56` ・ `U-61` ・ `U-62` ・ `U-72` ・ `U-73` ・ `OP-24` | `surfaceName` | `dialogDisplayStateMachine` |
 | `screen/flowSurfaceAnswered` | 入力（`U-56` ・ `U-61` の答えと、`U-72`・`U-73` の OK（`NT-8`）の入口。呼び手は同じ入力から領域 `fileFlow` の答えの出来事（`U-72`・`U-73` では `limitationsAccepted`）も作り、`flowSurfaceAnswered` を先に送って面を閉じてから答えの出来事を送る —— 答えの出来事が立てる次の面（`U-56`・`U-61`）が、答えを待つ面に断られない。`U-72` のキャンセルは `U-56` の取りやめ（`OP-16`）と同じく `IC-52` の入口であり、`×` と同じ `surfaceCloseAsked` になる。`Esc` は `escapePressed` になる。どちらの出来事でも、`tellFlowSurfaceClosed` が領域 `fileFlow` に `flowSurfaceClosed` を返す）: `IC-71` ・ `IC-72` ・ `IC-73` ・ `IC-95` ・ `IC-96` ・ `IC-97` ・ `IC-170` ・ `OP-3` ・ `FR-022` ・ `OP-24` ・ `NT-8` | `surfaceName` | `dialogDisplayStateMachine` |
-| `screen/surfaceCloseAsked` | 入力: `IC-52` | `target`（閉じる対象。語は `surface`（開いている面、`S-99g`）・`panel`（プロパティパネル、`S-99h`）・`helpWindow`（ヘルプ、`U-30`）の 3 つ） | `dialogDisplayStateMachine` ・ `propertiesPanelContentStateMachine` ・ `helpDisplayStateMachine` |
+| `screen/surfaceCloseAsked` | 入力（閉じる入口の押下。別の文書への置き換え（`IMPS-2376`）を反映したときも、プロパティパネルが選択物を出していれば、呼び手が `target` を `panel` にして送る（`IMPS-2377`））: `IC-52` | `target`（閉じる対象。語は `surface`（開いている面、`S-99g`）・`panel`（プロパティパネル、`S-99h`）・`helpWindow`（ヘルプ、`U-30`）の 3 つ） | `dialogDisplayStateMachine` ・ `propertiesPanelContentStateMachine` ・ `helpDisplayStateMachine` |
 | `screen/escapePressed` | 入力（`Esc`）: `IN-4` | `rung`（消費する `IN-4` の段の語。呼び手が詰める） | `armModeStateMachine` ・ `dialogDisplayStateMachine` ・ `propertiesPanelContentStateMachine` ・ `dualCursorModeStateMachine` ・ `tooltipDisplayStateMachine` ・ `searchWindowDisplayStateMachine` ・ `helpDisplayStateMachine` ・ `delayDiagnosisReportWindowDisplayStateMachine` ・ `resourceListWindowDisplayStateMachine` |
 | `screen/armEntryPressed` | 入力: `IC-23` ・ `IC-24` ・ `IC-25` ・ `IC-26` ・ `IC-27` ・ `IC-61` ・ `IC-35` ・ `IC-36` ・ `IC-142` ・ `FR-016` | `armKind` ／ `shapeKind` ／ `glyph` | `armModeStateMachine` |
 | `screen/watermarkEntryPressed` | 入力: `IC-41` ・ `WM-10` | — | `dialogDisplayStateMachine` ・ `watermarkDisplayStateMachine` |
@@ -153,7 +153,7 @@
 | `screen/helpMinimizeToggled` | 入力（ヘルプのタイトルバーの最小化の入口）: `IC-129` | — | `helpDisplayStateMachine` |
 | `screen/helpMaximizeToggled` | 入力（ヘルプのタイトルバーの最大化と元に戻す入口）: `IC-130` ・ `IC-131` | — | `helpDisplayStateMachine` |
 | `screen/continuationMarkClicked` | 入力（続きマークを押して離した（動かさない））: `PE-12` ・ `EL-16` | `landedLink` ／ `landedTarget` | `landingMarkDisplayStateMachine` |
-| `screen/landingMarkClearAsked` | 入力（印が出ているあいだの押下・キーの押下。見る位置と倍率だけを動かす操作と修飾キーだけの押下（EL-17 の ⭐）、印を付けた押下の 2 回目（EL-18）を除く）: `EL-17` | — | `landingMarkDisplayStateMachine` |
+| `screen/landingMarkClearAsked` | 入力（印が出ているあいだの押下・キーの押下。見る位置と倍率だけを動かす操作と修飾キーだけの押下（EL-17 の ⭐）、印を付けた押下の 2 回目（EL-18）を除く。別の文書への置き換え（`IMPS-2376`）を反映したときも、呼び手が送る）: `EL-17` | — | `landingMarkDisplayStateMachine` |
 | `screen/searchJumpLanded` | 入力（押して飛ぶ入口（SJ-1 のセル・FR-134 の行・RW-13 の修正案の行・PTL-16 の親の名・PR-37 / PR-38 の名）を押して離し、飛んで画面に出した。AM-16 が寄せたときも送る。SJ-8 で出せなかったときは送らない）: `SJ-10` ・ `AM-16` ・ `RW-13` | `landedTarget` ／ `landedRelatedTasks` | `landingMarkDisplayStateMachine` |
 | `screen/fileDragEntered` | 入力（ファイルを持つドラッグ（`dataTransfer.types` に `Files`）がウィンドウに入った。ウィンドウの中の UI パーツから UI パーツへ移るだけのものは送らない）: `OP-17` | `isOpenAccepted` | `dropCueDisplayStateMachine` |
 | `screen/fileDragLeft` | 入力（ファイルを持つドラッグがウィンドウの外へ出た、またはドロップした）: `OP-17` | — | `dropCueDisplayStateMachine` |
@@ -170,6 +170,7 @@
 | `screen/calendarApplyEntryPressed` | 入力: `IC-138` ・ `WC-7` | — | `calendarDraftStateMachine` |
 | `screen/holidaySettingsWindowClosed` | 入力（休日設定ウィンドウを閉じた —— タイトルバーの `IC-52` か、`Esc` が `IN-4` の開いているウィンドウの段（`RG-16`）で休日設定ウィンドウを閉じた）: `IC-52` ・ `IN-4` | — | `calendarDraftStateMachine` ・ `holidaySettingsWindowDisplayStateMachine` |
 | `screen/documentReplacedByOpenOrNew` | 副作用の結果（文書を置き換えて開いた（`RD-4`）か、新しく始めた（`RD-7`）差し替えが受け入れられた。「元に戻す」・やり直し・合流と重ね・画面と `Agent API` の書き込みでは送らない —— 領域 `notifications` の同じ鍵（書き込みの毎巡）とは別の出来事である）: `RD-4` ・ `RD-7` | — | `scheduleDataTimeZoneDraftStateMachine` ・ `timeShiftDraftStateMachine` ・ `wholeScheduleShiftDraftStateMachine` ・ `calendarDraftStateMachine` |
+| `screen/documentReplacedByAnother` | 副作用の結果（別の文書への置き換え（`IMPS-2376`）を文書に反映した。読み直しでは送らない（`IMPS-2379`））: `FR-081` ・ `FR-107` | — | 根 |
 | `screen/delayDiagnosisRunAsked` | 入力（診断を始める、またはやり直す —— 窓が閉じているときの `IC-107`、窓の `IC-168`、AI の `AM-31`、遅延診断レポートの表で日程抽出している文書が開いたとき（`OP-18`）。シェルが送る）: `IC-107` ・ `IC-168` ・ `AM-31` ・ `OP-18` | — | `delayDiagnosisDisplayStateMachine` |
 | `screen/delayDiagnosisEnded` | 入力（診断の表示を終える —— 診断を出している間の `IC-40`と、遅延診断レポートの表で日程抽出していない文書に差し替えたとき（`OP-18`）。シェルが送る）: `IC-40` ・ `OP-18` | — | `delayDiagnosisDisplayStateMachine` |
 | `screen/delayDiagnosisReportWindowOpened` | 入力（遅延診断レポートの窓を開く —— 診断を始めた・やり直したとき、出している診断のマークを押して行へ送ったとき（`RW-19`）。シェルが送る）: `IC-107` ・ `IC-168` ・ `RW-19` ・ `AM-31` ・ `OP-18` | — | `delayDiagnosisReportWindowDisplayStateMachine` |
@@ -230,6 +231,7 @@
 | `screen/screenLanguageChosen` | → 自己 / `storeScreenLanguage`（`screenLanguage` を書き換える） |
 | `screen/helpLanguageChosen` | → 自己 / `writeHelpLanguage`（`helpLanguage` を書き換える。残さない） |
 | `screen/progressMarkerPressed` | → 自己 / `writeProgressStep`（画面は `CM-15` の結果で `rememberedActuals` を更新し、`writes` だけを文書に反映する。） |
+| `screen/documentReplacedByAnother` | → 自己（`rememberedActuals` を空にする（`IMPS-2379`）） |
 | `screen/themePreferenceChosen` | → 自己 / `storeThemePreference`（`themePreference` を書き換える） |
 | `screen/guideCursorEntryPressed` | → 自己 / `storeGuideCursorMode`（`guideCursorMode` を書き換える） |
 | `screen/propertiesPanelWidthPxSettled` | → 自己 / `storePropertiesPanelWidthPx`（`propertiesPanelWidthPx` を書き換える） |
@@ -879,7 +881,7 @@
 | `fileFlow/documentOpenAsked` | 入力（開く入口・`Ctrl` ＋ `O`、ファイルをドロップした、`Ctrl` ＋ `R`、重ねる予定が無いときの前回予定の入口）: `IC-1` ・ `SK-10` ・ `OP-2` ・ `CHN-1` ・ `SK-21` ・ `OP-13` ・ `IC-4` ・ `OP-15` | `openRoute`（`OP-2` ・ `OP-13` ・ `OP-15`。`chooser`（開く入口・`Ctrl` ＋ `O`）／ `drop`（ファイルをドロップした）／ `reopen`（`Ctrl` ＋ `R`）／ `baseline`（重ねる予定が無いときの前回予定の入口。`OP-3` を問わずに重ねる）） | `fileOperationStateMachine` |
 | `fileFlow/agentDocumentHanded` | 入力（`Agent API` が文書を渡した（`openRoute` は `handed`））: `AM-8` ・ `FR-022` | — | `fileOperationStateMachine` |
 | `fileFlow/agentReopenAsked` | 入力（`Agent API` が、開いているファイルの読み直しを求めた（`openRoute` は `agentReopen`））: `AM-38` ・ `OP-22` | — | `fileOperationStateMachine` |
-| `fileFlow/documentFileWriteAsked` | 入力（`Ctrl` ＋ `S`、エクスポートフォーマットを選んだ、遅延診断の修正案の `IC-157` ・ `IC-158` を押した、遅延診断レポートの `IC-140`（`.md`）・`IC-169`（`.tsv`）を押した）: `SK-11` ・ `FR-060` ・ `SK-12` ・ `FR-096` ・ `U-54` ・ `IC-157` ・ `IC-158` ・ `FR-155` ・ `IC-140` ・ `FR-134` ・ `IC-169` | `writeForm`（`FR-060` ・ `FR-096` ・ `FR-155` ・ `SX-3` ・ `FR-134` ・ `RW-20`。保存（`Ctrl` ＋ `S`）か、`U-54` で選んだエクスポートフォーマットか、直す前の保存。形は `kind`（`save`・`export`・`beforeFixOverwrite`・`beforeFixBackup`・`delayReportExport`・`delayFixRecordExport`）を持つ組であり、`export` は選んだ形式の行 ID（表 T-024 の `IO-n`）を `format` に持つ —— `beforeFixOverwrite`（`IC-157`。`SK-11` と同じ道で `GRS JSON` を書く）／ `beforeFixBackup`（`IC-158`。`RW-15` の選択面でバックアップを書く —— `SX-3`）／ `delayReportExport`（`IC-140`。遅延診断レポートを 表 T-024 の `IO-8` で書く —— 表 T-346 の `RW-7`）／ `delayFixRecordExport`（`IC-169`。修正の記録の表を `IO-9` で書く —— `RW-20`）。⭐ どの形も同じ書き込みの状態を通るので、上書きの問い（`QN-4`）への答えが書き込みに届き、答えの後に次の保存を受ける。⭐ `delayReportExport`・`delayFixRecordExport` が書く中身（レポートと修正の記録の表）は、入口を押した時点の窓の中身で取る —— 保存（`CS-4`）が押した時点の文書を書くのと同じであり、上書きの問いに答えるまでの間に窓が数え直しても、書く中身は変わらない） ／ `fixBundle`（`FR-155` ・ `UN-21`。`writeForm` が `beforeFixOverwrite` ／ `beforeFixBackup` のときだけ持つ —— チェックの入った行の直し（表 T-373 の命令の列）。ほかでは `null`） | `fileOperationStateMachine` |
+| `fileFlow/documentFileWriteAsked` | 入力（`Ctrl` ＋ `S`、エクスポートフォーマットを選んだ、遅延診断の修正案の `IC-158` を押した、遅延診断レポートの `IC-140`（`.md`）・`IC-169`（`.tsv`）を押した）: `SK-11` ・ `FR-060` ・ `SK-12` ・ `FR-096` ・ `U-54` ・ `IC-158` ・ `FR-155` ・ `IC-140` ・ `FR-134` ・ `IC-169` | `writeForm`（`FR-060` ・ `FR-096` ・ `FR-155` ・ `SX-3` ・ `FR-134` ・ `RW-20`。保存（`Ctrl` ＋ `S`）か、`U-54` で選んだエクスポートフォーマットか、直す前のバックアップか、レポートか、修正の記録の表。形は `kind`（`save`・`export`・`beforeFixBackup`・`delayReportExport`・`delayFixRecordExport`）を持つ組であり、`export` は選んだ形式の行 ID（表 T-024 の `IO-n`）を `format` に持つ —— `beforeFixBackup`（`IC-158`。`RW-15` の選択面でバックアップを書く —— `SX-3`）／ `delayReportExport`（`IC-140`。遅延診断レポートを 表 T-024 の `IO-8` で書く —— 表 T-346 の `RW-7`）／ `delayFixRecordExport`（`IC-169`。修正の記録の表を `IO-9` で書く —— `RW-20`）。⭐ どの形も同じ書き込みの状態を通るので、上書きの問い（`QN-4`）への答えが書き込みに届き、答えの後に次の保存を受ける。⭐ `delayReportExport`・`delayFixRecordExport` が書く中身（レポートと修正の記録の表）は、入口を押した時点の窓の中身で取る —— 保存（`CS-4`）が押した時点の文書を書くのと同じであり、上書きの問いに答えるまでの間に窓が数え直しても、書く中身は変わらない） ／ `fixBundle`（`FR-155` ・ `UN-21`。`writeForm` が `beforeFixBackup` のときだけ持つ —— チェックの入った行の直し（表 T-373 の命令の列）。ほかでは `null`） | `fileOperationStateMachine` |
 | `fileFlow/openChoiceAnswered` | 入力（`U-56` の 3 つの入口）: `IC-71` ・ `IC-72` ・ `IC-73` ・ `OP-3` | `openChoice`（`OP-3`。置き換え ／ 合流 ／ 重ね） ／ `question`（`QN-5`。置き換えを選んだときに立てる問い。挙げる名前は操作を始めた時点の文書（`CS-4`）。呼び手が詰める） | `fileOperationStateMachine` ・ `confirmationStateMachine` |
 | `fileFlow/mergeMappingAnswered` | 入力（`U-61` の 3 つの入口。壊れた所の問い（`FR-382`）では `IC-97` だけが出る）: `IC-95` ・ `IC-96` ・ `IC-97` ・ `FR-022` ・ `FR-382` | `mergeMapping`（`MM-1` ・ `MM-2` ・ `MM-4`） | `fileOperationStateMachine` |
 | `fileFlow/confirmationAnswered` | 入力（`Yes` / `No`、`y` / `n`、`Esc`）: `NT-7` ・ `IN-4` | `isProceeding`（`NT-7`。`Esc`（`IN-4` の段 `confirmation`）は偽。段は呼び手が決める） | `fileOperationStateMachine` ・ `confirmationStateMachine` |
@@ -969,8 +971,8 @@
 | `fileFlow/mergeMappingAnswered` | — | — | — | — | — | — | → `idle` [`isImportCanceled`（`event.mergeMapping.kind == 'cancelImport'`）] / `discardIncomingDocument`<br>→ `importingDocument` [not `isImportCanceled`（`event.mergeMapping.kind == 'cancelImport'`）] | → `idle` / `discardIncomingDocument`（この状態で出る合流の入口は `IC-97` だけなので、どの答えもインポートをやめる） | — | — | — |
 | `fileFlow/flowSurfaceClosed` | — | — | → `idle` [`isLimitationsSurface`（`event.surfaceName in ['U-72', 'U-73']`）] / `discardIncomingDocument`（キャンセル・`×`・`Esc`。いまの文書を変えずに開く道を終える）<br>それ以外 → — | → `idle` [`isOpenChooserSurface`（`event.surfaceName == 'U-56'`）] / `discardIncomingDocument`<br>それ以外 → — | — | — | → `idle` [`isDifferenceReviewSurface`（`event.surfaceName == 'U-61'`）] / `discardIncomingDocument`<br>それ以外 → — | → `idle` [`isDifferenceReviewSurface`（`event.surfaceName == 'U-61'`）] / `discardIncomingDocument`<br>それ以外 → — | — | → `idle` [`isLimitationsSurface`（`event.surfaceName in ['U-72', 'U-73']`）]（キャンセル・`×`・`Esc`。何も書かずにエクスポートを終える）<br>それ以外 → — | — |
 | `fileFlow/documentOpenApplied` | — | — | — | — | — | → `idle` | — | — | — | — | — |
-| `fileFlow/documentFileSaved` | — | — | — | — | — | — | — | — | — | — | → `idle` / `issueDelayFixBundle`（運んだ `fixBundle` があれば 1 つのバッチとして発行する（`writeForm` が `beforeFixOverwrite` のとき）。バッチのどれかを命令が断ったら何も当てず、断った行と理由を告げる） |
-| `fileFlow/diagnosticFixBackupSaved` | — | — | — | — | — | — | — | — | — | — | → `idle` / `issueDelayFixBundle`（運んだ `fixBundle` を 1 つのバッチとして発行する。`unsavedEditsStateMachine` とヘッダーのファイルの状態は動かさない（`SX-3`）） |
+| `fileFlow/documentFileSaved` | — | — | — | — | — | — | — | — | — | — | → `idle` |
+| `fileFlow/diagnosticFixBackupSaved` | — | — | — | — | — | — | — | — | — | — | → `idle` / `issueDelayFixBundle`（今の文書で作り直した修正案と運んだ `fixBundle` を照らし、どの行も押した時と同じなら 1 つのバッチとして発行する（`FR-155` の `IMPS-647`）。1 行でも変わっていたら当てず、合わなかった行を告げる。バッチのどれかを命令が断ったら何も当てず、断った行と理由を告げる。`unsavedEditsStateMachine` とヘッダーのファイルの状態は動かさない（`SX-3`）） |
 | `fileFlow/documentFileWriteEnded` | — | — | — | — | — | — | — | — | — | — | → `idle`（運んだ `fixBundle` は捨てる —— 書けなかったときは直さない（`FR-155`）） |
 | `fileFlow/brokenSpotsAsked` | — | → `awaitingBrokenSpotsAnswer` / `raiseFlowSurface`（`U-61`） | — | — | — | — | — | — | — | — | — |
 | `fileFlow/brokenSpotsAccepted` | — | — | — | — | — | — | — | → `leavingOutBrokenSpots` / `importIncomingDocument`（答えは「壊れた所を捨てる」。副作用の実行が壊れた所を捨て、開く手順の残りを進める（ファイルは読み直さない —— `readingDocumentFile` へ戻すと入場の `readDocumentFile` が読み直す）） | — | — | — |
@@ -986,7 +988,7 @@
 - `fileOperationStateMachine.awaitingBrokenSpotsAnswer` —— 運ぶ値 `openRoute`（`OP-2` ・ `OP-13`。続けたときに戻る `readingDocumentFile` の開く道） ／ `unreadColumns`（`FR-382`） ／ `leftOutTaskNames`（`FR-382`） ／ `cutTexts`（`FR-382` ・ `FR-396`） ／ `leftOutHyperlinkUrls`（`FR-382` ・ `FR-396`）。根拠 `FR-382` ・ `U-61`
 - `fileOperationStateMachine.leavingOutBrokenSpots` —— 運ぶ値 `openRoute`（`OP-2` ・ `OP-13`。読んだときの開く道。開く手順の残りの分かれ道に使う）。根拠 `FR-382`
 - `fileOperationStateMachine.awaitingExportLimitationsAcceptance` —— 運ぶ値 `writeForm`（`FR-096` ・ `FR-057`。OK のときに書く形式 —— `kind` が `export` で `format` が `IO-1` の `writeForm`（`documentFileWriteAsked` が運んだ組のまま））。根拠 `FR-057` ・ `U-73`
-- `fileOperationStateMachine.writingDocumentFile` —— 運ぶ値 `fixBundle`（書けたら 1 つのバッチとして発行する直し（`FR-155`）。直す前の保存でなければ `null`）。根拠 `FR-060` ・ `FR-096` ・ `DI-4` ・ `CS-4` ・ `FR-155`
+- `fileOperationStateMachine.writingDocumentFile` —— 運ぶ値 `fixBundle`（書けたら 1 つのバッチとして発行する直し（`FR-155`）。直す前のバックアップでなければ `null`）。根拠 `FR-060` ・ `FR-096` ・ `DI-4` ・ `CS-4` ・ `FR-155`
 
 表に無い出来事は `fileOperationStateMachine` を変えない（同じ参照）。
 
@@ -1144,13 +1146,13 @@
 | `selection/selectionEscapePressed` | 入力（`Esc`。画面の値の `escapePressed` と同じ押下から呼び手が作る）: `IN-4` | `rung`（消費する `IN-4` の段の語。呼び手が詰める） | 根 ・ `selectionStateMachine` |
 | `selection/selectionSettleKeyPressed` | 入力（`Enter`。通知も確定していないその場の編集も無く、プロパティパネルも出していないときだけ呼び手が送る）: `SK-19` | — | 根 ・ `selectionStateMachine` |
 | `selection/selectionCleared` | 副作用の結果（画面の値の副作用 `clearSelection` の結果）: `FR-091` | — | `selectionStateMachine` |
-| `selection/selectionPruned` | 副作用の結果（書き込みが文書に反映され、文書に無くなった対象を刈った。または、表示の切り替え・タスクグループの折りたたみと格納・縦軸の倍率で描かれなくなったタスクを刈った。⭐ 同じ反映で、文書に無くなったタスクグループもタスクグループの選択から刈る（`FR-085`））: `FR-081` ・ `UN-9` ・ `FR-049` ・ `FR-018` ・ `HR-1a` ・ `HR-6` ・ `FR-085` | `remainingObjects` ／ `chosenTaskGroups`（`FR-085`。刈ったあとに残るタスクグループ。文書から消えたタスクグループを除いたタスクグループの選択） | 根 ・ `selectionStateMachine` |
+| `selection/selectionPruned` | 副作用の結果（書き込みが文書に反映され、文書に無くなった対象を刈った。または、表示の切り替え・タスクグループの折りたたみと格納・縦軸の倍率で描かれなくなったタスクを刈った。⭐ 同じ反映で、文書に無くなったタスクグループもタスクグループの選択から刈る（`FR-085`）。別の文書への置き換え（`IMPS-2376`）を反映したときは、残す対象もタスクグループも無しで送る（`IMPS-2375`））: `FR-081` ・ `UN-9` ・ `FR-049` ・ `FR-018` ・ `HR-1a` ・ `HR-6` ・ `FR-085` | `remainingObjects` ／ `chosenTaskGroups`（`FR-085`。刈ったあとに残るタスクグループ。文書から消えたタスクグループを除いたタスクグループの選択） | 根 ・ `selectionStateMachine` |
 | `selection/createdTaskSelected` | 副作用の結果（作る書き込みが文書に反映され、作ったタスクが文書に在る）: `FR-001` ・ `FR-091` ・ `TC-9` | `createdTaskUid`（`TC-9`） | 根 ・ `selectionStateMachine` |
 | `selection/createdCommentBoxSelected` | 副作用の結果（置く書き込みが文書に反映され、置いたコメントボックスが文書に在る）: `FR-019` ・ `AR-5` | `createdCommentBoxId`（`AT-110`） | 根 ・ `selectionStateMachine` |
 | `selection/taskGroupsPicked` | 入力（タスクグループパネルでタスクグループを選ぶ・増減する）: `FR-085` ・ `FR-042` | `chosenTaskGroups` | 根 ・ `selectionStateMachine` |
 | `selection/createdTaskGroupSelected` | 副作用の結果（タスクグループを足す書き込みが文書に反映され、足したタスクグループが文書に在る）: `HF-14` | `createdTaskGroupId` | 根 ・ `selectionStateMachine` |
-| `selection/resourcesPicked` | 入力（担当リストで選ぶ・すべて選択・選択をすべて解除・増減する）: `FR-099` ・ `AS-6` | `chosenResources` | 根 |
-| `selection/copyTaken` | 入力（コピーできる選び方のときだけ呼び手が送る。コピーできないときは `RS-27` で断り、出来事を作らない）: `SK-4` ・ `FR-033` | `copiedForPaste` | 根 |
+| `selection/resourcesPicked` | 入力（担当リストで選ぶ・すべて選択・選択をすべて解除・増減する。別の文書への置き換え（`IMPS-2376`）を反映したときは、呼び手が空の選択で送る（`IMPS-2375`））: `FR-099` ・ `AS-6` | `chosenResources` | 根 |
+| `selection/copyTaken` | 入力（コピーできる選び方のときだけ呼び手が送る。コピーできないときは `RS-27` で断り、出来事を作らない。例外として、別の文書への置き換え（`IMPS-2376`）を反映したとき、呼び手は `copiedForPaste` を「無い」にして送る（`IMPS-2378`））: `SK-4` ・ `FR-033` | `copiedForPaste` | 根 |
 
 ### 選択のガード
 

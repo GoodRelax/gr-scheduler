@@ -1136,12 +1136,12 @@
   {
    "specTableRowId": "IC-157",
    "label": {
-    "ja": "上書きして修正",
-    "en": "Overwrite and Fix"
+    "ja": "修正を反映",
+    "en": "Apply Fixes"
    },
    "hint": {
-    "ja": "今のファイルに上書きして保存してから、チェックした行を修正する",
-    "en": "Save over the current file, then fix the checked rows"
+    "ja": "チェックした行の修正を、画面のスケジュールに反映する。GRS はファイルに書かない。",
+    "en": "Apply the fixes of the checked rows to the schedule on the screen. GRS does not write the file."
    }
   },
   {
@@ -3221,6 +3221,17 @@
    "specTableRowId": "RS-122",
    "text": {"ja": "MSPDI ファイルに前回予定が無いので、重ねませんでした", "en": "The MSPDI file has no Baseline, so GRS did not overlay the file."},
    "nextStep": {"ja": "MSPDI ファイルを作った道具で前回予定を保存してから、もう一度重ねてください", "en": "Save a Baseline in the tool that made the MSPDI file, then overlay the file again."}
+  },
+  {
+   "specTableRowId": "RS-123",
+   "text": {
+    "ja": "開いているファイルには、バックアップできません",
+    "en": "GRS cannot save the backup to the open file."
+   },
+   "nextStep": {
+    "ja": "別の名を選んでください",
+    "en": "Choose another name."
+   }
   },
   {
    "specTableRowId": "RS-96",
@@ -7365,8 +7376,15 @@
   {
    "specTableRowId": "DT-1",
    "text": {
-    "ja": "ステータス",
-    "en": "Status"
+    "ja": "診断結果",
+    "en": "Diagnosis"
+   }
+  },
+  {
+   "specTableRowId": "DT-11",
+   "text": {
+    "ja": "進捗ステータス",
+    "en": "Progress Status"
    }
   },
   {
@@ -7472,8 +7490,8 @@
   {
    "specTableRowId": "DX-9",
    "text": {
-    "ja": "確定",
-    "en": "Confirmed"
+    "ja": "遅延確定",
+    "en": "Confirmed delay"
    }
   }
  ],
@@ -8111,8 +8129,8 @@
   {
    "part": "fixedTelling",
    "text": {
-    "ja": "{n} 件を修正しました。元に戻す 1 回で直せます",
-    "en": "Fixed {n}. Undo reverts the fixes in one step."
+    "ja": "{n} 件を修正しました。元に戻す 1 回で直せます。修正結果をファイルに反映するには {saveKey} でファイルを保存してください。",
+    "en": "Fixed {n}. Undo reverts the fixes in one step. To write the fixes to the file, press {saveKey} to save the file."
    }
   },
   {
