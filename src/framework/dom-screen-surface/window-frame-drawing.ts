@@ -283,10 +283,18 @@ function buttonsKeyed(layer: Element, key: string): readonly HTMLElement[] {
   return [...layer.querySelectorAll<HTMLElement>('button')].filter((one) => buttonKeyOf(one) === key)
 }
 
+let hasTabbed = false
+
+// Why: (IMPS-2374) told by the input source; the browser draws its focus ring on a button the mouse pressed too, once a key goes down.
+/** @purity non-pure */
+export function noteTabbed(isTabbed: boolean): void {
+  hasTabbed = isTabbed
+}
+
 /** @purity semi-pure-mutable */
 export function isTabbedButton(node: unknown): boolean {
   const button = node as Partial<Element> | null
-  return button?.tagName === 'BUTTON' && typeof button.matches === 'function' && button.matches(':focus-visible')
+  return hasTabbed && button?.tagName === 'BUTTON' && typeof button.matches === 'function' && button.matches(':focus-visible')
 }
 
 /** @purity semi-pure-mutable */
@@ -306,7 +314,7 @@ function tabbedButtonPutBack(layer: Element, tabbed: HTMLElement): () => boolean
 // Why: a redraw drops the pressed button, and the next Enter would then fall to the later rungs of SK-19.
 /** @purity non-pure */
 export function drawnKeepingTabbedButton(root: Element, drawIt: () => void): void {
-  const tabbed = root.querySelector<HTMLElement>('button:focus-visible')
+  const tabbed = hasTabbed ? root.querySelector<HTMLElement>('button:focus-visible') : null
   const layer = tabbed === null ? undefined : [...root.children].find((one) => one.contains(tabbed))
   if (tabbed === null || layer === undefined) return drawIt()
   const putBack = tabbedButtonPutBack(layer, tabbed)

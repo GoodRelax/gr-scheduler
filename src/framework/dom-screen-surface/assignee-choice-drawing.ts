@@ -16,6 +16,7 @@ import {
 } from './field-editing'
 import { markTextLimit } from './text-limit-guard'
 import { LINES_PER_CHOICE, closedFieldOf } from './two-line-choice-drawing'
+import { noteTabbed } from './window-frame-drawing'
 import { FIELD_LINE_HEIGHT, fieldSizes, propertyControlStyle } from './properties-panel-drawing'
 
 // Why: the open list, its narrowing and order outlive the redraw after each check; the filter regains the focus.
@@ -51,6 +52,8 @@ function assigneeItemsStyle(): string {
   return `display:flex;flex-direction:column;max-height:${height}em;overflow-y:auto;`
 }
 
+const heldPresses = new WeakMap<object, () => void>()
+
 // Why: preventDefault keeps the focus where it is; stopPropagation keeps the press from settle-on-press-outside.
 /** @purity non-pure */
 function onPressHeld(element: HTMLElement, act: () => void): void {
@@ -59,12 +62,20 @@ function onPressHeld(element: HTMLElement, act: () => void): void {
     event.stopPropagation()
     act()
   })
-  // Spec: IMPS-2370
-  // Why: a key presses a tabbed button with no pointer; that click alone counts no press (detail 0).
-  element.addEventListener(HOST_CLICK, /** @purity non-pure */ (event: Event) => {
-    if ((event as MouseEvent).detail === 0) act()
-  })
+  heldPresses.set(element, act)
 }
+
+// Spec: IMPS-2370
+// Why: the input source alone knows whether the key belongs to a tabbed button; a click the browser makes of a key does not say so.
+/** @purity non-pure */
+export function pressHeldButton(button: HTMLElement): boolean {
+  const act = heldPresses.get(button)
+  act?.()
+  return act !== undefined
+}
+
+// Spec: IMPS-2370, IMPS-2374
+export const TABBED_BUTTON_HANDS = { noteTabbed, pressHeldButton }
 
 // Spec: AS-5, AS-7, IC-125, IC-126
 // Why: one carrier writes, as a list choice does; the filter lets go first, or the held field stops the redraw (MH-2).

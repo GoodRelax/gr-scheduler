@@ -13,6 +13,7 @@ import type {
   TooltipAnchor,
 } from '../../adapter/screen-renderer/screen-renderer'
 import { UI_PART_NAMES, type WindowName } from '../../adapter/screen-renderer/screen-renderer'
+export { TABBED_BUTTON_HANDS } from './assignee-choice-drawing'
 import { drawnKeepingTabbedButton, windowReadersOf, type WindowReaders } from './window-frame-drawing'
 export type { WindowReaders } from './window-frame-drawing'
 import type { ScreenRect } from '../../entity/layout-engine/screen-regions/screen-regions'

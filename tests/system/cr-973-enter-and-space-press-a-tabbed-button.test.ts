@@ -115,6 +115,67 @@ test('Scenario: SCN-731 after a mouse press, Space presses no button and Enter c
   expect(await isPressed(page, DATE_GRID_LINES)).toBe(before)
 })
 
+// Spec: SCN-731, IMPS-2370, SK-19
+// Why: a press on the assignee list never reaches the input source's own pointerdown and leaves the focus where Tab put it.
+for (const key of ['Enter', 'Space'] as const) {
+  const PEOPLE = `${PANEL} [data-assignee-list] input[type="checkbox"]`
+  const checks = (page: Page): Promise<boolean[]> =>
+    page.locator(PEOPLE).evaluateAll((all) => all.map((one) => (one as HTMLInputElement).checked))
+  const shownNames = (page: Page): Promise<string | null> => page.locator(`${PANEL} [data-assignee-field] button`).first().textContent()
+  const openAssigneeList = async (page: Page): Promise<void> => {
+    await startPlan(page)
+    await openTaskPanel(page)
+    await page.locator(`${PANEL} [data-assignee-field] button:visible`).first().click()
+    await settle(page)
+  }
+  const expectPanelAfter = async (page: Page): Promise<void> => {
+    if (key === 'Enter') await expect(page.locator(PANEL)).toBeHidden()
+    else await expect(page.locator(PANEL)).toBeVisible()
+  }
+
+  test(`Scenario: SCN-731 Tab onto IC-126, a person chosen with the mouse, then ${key}: the person stays assigned`, async ({ page }) => {
+    await openAssigneeList(page)
+    await tabTo(page, icon('IC-126', PANEL))
+    const person = (await page.locator(PEOPLE).nth(1).boundingBox())!
+    await page.mouse.click(person.x + 40, person.y + person.height / 2)
+    await settle(page)
+    expect(await checks(page)).toEqual([false, true, false])
+    await pressKey(page, key)
+    await expectPanelAfter(page)
+    if (key === 'Enter') await openTaskPanel(page)
+    await expect(page.locator(PANEL)).toContainText('Bob')
+    if (key === 'Space') expect(await checks(page)).toEqual([false, true, false])
+  })
+
+  test(`Scenario: SCN-731 Tab onto IC-125, IC-126 pressed with the mouse, then ${key}: no one is assigned`, async ({ page }) => {
+    await openAssigneeList(page)
+    await tabTo(page, icon('IC-125', PANEL))
+    await page.locator(icon('IC-126', PANEL)).click()
+    await settle(page)
+    const before = await shownNames(page)
+    await pressKey(page, key)
+    await expectPanelAfter(page)
+    if (key === 'Enter') await openTaskPanel(page)
+    expect(await shownNames(page)).toBe(before)
+    if (key === 'Space') expect(await checks(page)).toEqual([false, false, false])
+  })
+}
+
+// Spec: SCN-731, IMPS-2370
+test('Scenario: SCN-731 a mouse press on the folded text of the Help Window counts as a press too', async ({ page }) => {
+  await start(page)
+  await press(page, 'IC-22')
+  await tabTo(page, icon(DATE_GRID_LINES, PALETTE))
+  const before = await isPressed(page, DATE_GRID_LINES)
+  await page.locator(`${HELP} summary`).first().click()
+  await settle(page)
+  for (const key of ['Enter', 'Space']) {
+    await page.locator(icon(DATE_GRID_LINES, PALETTE)).focus()
+    await pressKey(page, key)
+    expect(await isPressed(page, DATE_GRID_LINES), key).toBe(before)
+  }
+})
+
 // Spec: SCN-732, SK-19, NT-8
 test('Scenario: SCN-732 Enter dismisses the standing notification first, and the next Enter presses the button', async ({ page }) => {
   await start(page)

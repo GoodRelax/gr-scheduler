@@ -1,8 +1,8 @@
 // File: cr-973-a-redraw-keeps-the-focus-on-the-tabbed-button.test: CR-973: a redraw puts the focus back on the button a reader reached with Tab, and on nothing else (IMPS-2374).
 
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
-import { drawnKeepingTabbedButton, isTabbedButton } from '../../src/framework/dom-screen-surface/window-frame-drawing'
+import { drawnKeepingTabbedButton, isTabbedButton, noteTabbed } from '../../src/framework/dom-screen-surface/window-frame-drawing'
 
 type Marks = Readonly<Record<string, string>>
 
@@ -71,7 +71,18 @@ function pageOn(buttons: FakeButton[], at: number, isFocusVisible = true): FakeP
   return { buttons, focused: buttons[at] ?? null, isFocusVisible }
 }
 
+beforeEach(() => noteTabbed(true))
+afterEach(() => noteTabbed(false))
+
 describe('IMPS-2374 -- the focus after a redraw', () => {
+  it('moves for no button a pointer press left the focus on, although the browser draws the focus ring', () => {
+    noteTabbed(false)
+    const page = pageOn([buttonOf('IC-1')], 0)
+    drawnKeepingTabbedButton(rootOf(page), () => redraw(page, [buttonOf('IC-1')]))
+    expect(page.focused).toBeNull()
+    expect(isTabbedButton({ tagName: 'BUTTON', matches: () => true })).toBe(false)
+  })
+
   it('goes to the same button of the same task group', () => {
     const page = pageOn([buttonOf('IC-1', 'g-1'), buttonOf('IC-1', 'g-2')], 1)
     const next = [buttonOf('IC-9'), buttonOf('IC-1', 'g-1'), buttonOf('IC-1', 'g-2')]

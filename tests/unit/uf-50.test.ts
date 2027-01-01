@@ -230,6 +230,8 @@ const NOT_LISTENED_FOR = [
 
 const LISTENED_FOR = [
   'pointerdown',
+  // Why: once more in the capture phase, as a list of the panel stops its own pointerdown (IMPS-2370).
+  'pointerdown',
   'pointermove',
   'pointerup',
   'pointercancel',
@@ -1383,6 +1385,40 @@ describe('CR-973 the button the Tab key moved the focus to', () => {
     run.fake.send('keydown', keyOn(button, 'Enter'))
     run.fake.send('click', clickOn(button))
     expect(pressesIn(run.heard)).toEqual([])
+  })
+
+  it('IMPS-2370: a pointer press another listener stops on the way up still ends the Tab state', () => {
+    const run = tabbed()
+    const button = buttonOf()
+    for (const one of run.fake.live()) {
+      if (one.type === 'pointerdown' && one.capture) (one.listener as (event: unknown) => void)(hostPointer())
+    }
+    run.fake.send('keydown', keyOn(button, 'Enter'))
+    run.fake.send('click', clickOn(button))
+    expect(pressesIn(run.heard)).toEqual([])
+    expect(run.heard.filter((one) => one.kind === 'key' && one.isOnTabbedButton === true)).toEqual([])
+  })
+
+  it('IMPS-2370: a button that acts on its own pointerdown is pressed there, only while tabbed, and reports no press', () => {
+    const fake = fakeHost()
+    const heard: HumanInput[] = []
+    const held: unknown[] = []
+    const told: boolean[] = []
+    const button = buttonOf()
+    const hands = { noteTabbed: (isTabbed: boolean) => void told.push(isTabbed), pressHeldButton: (one: unknown) => held.push(one) > 0 }
+    domInputSource(fake.host, () => false, fake.captureHolder, hands).watchInput((input) => heard.push(input))
+    const pressByKey = (): void => {
+      fake.send('keydown', keyOn(button, ' '))
+      fake.send('click', clickOn(button))
+    }
+    pressByKey()
+    expect(held).toEqual([])
+    fake.send('keydown', hostKey({ key: 'Tab', code: 'Tab' }))
+    pressByKey()
+    expect(held).toEqual([button])
+    expect(pressesIn(heard)).toEqual([])
+    fake.send('pointerdown', hostPointer())
+    expect(told).toEqual([true, false])
   })
 
   it('the pointer is told back to where the mouse stands, so no hint opens over the pressed button', () => {

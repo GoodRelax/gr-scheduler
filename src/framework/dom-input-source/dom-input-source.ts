@@ -220,6 +220,8 @@ function isSameRun(
 // Trap: a window wheel listener is passive by default, and a passive preventDefault is ignored.
 const MAY_STOP_DEFAULT: AddEventListenerOptions = { passive: false }
 const NOTHING_TO_STOP: AddEventListenerOptions = { passive: true }
+// Why: a list of the panel stops its own pointerdown on the way up; seen on the way down, no press is missed (IMPS-2370).
+const BEFORE_ANY_STOP: AddEventListenerOptions = { passive: true, capture: true }
 
 interface PointerTrackingHands {
   readonly isWatching: () => boolean
@@ -351,10 +353,21 @@ function forgetPointerTrackingOnUnwatch(state: PointerTracking): void {
 }
 
 // Why: the browser clicks a focused button by itself; that click, not the key, is the one press (IMPS-2372).
+// Spec: IMPS-2370, IMPS-2374
+interface TabbedButtonHands {
+  // Why: the side that draws keeps the focus only on a button Tab reached, and the browser's focus ring does not tell one.
+  readonly noteTabbed: (hasTabbed: boolean) => void
+  // Why: an entry that acts on its own pointerdown never lets the press reach here; true when the button was one.
+  readonly pressHeldButton: (button: HTMLElement) => boolean
+}
+
+const NO_BUTTON_HANDS: TabbedButtonHands = { noteTabbed: () => undefined, pressHeldButton: () => false }
+
 interface TabbedButtonTracking {
   readonly hands: Pick<PointerTrackingHands, 'isWatching' | 'isBrowserDefaultStopped' | 'report'>
   // Why: a pointer press leaves the focus on a button, and the keys then mean what they meant before Tab.
   hasTabbed: boolean
+  readonly buttons: TabbedButtonHands
   pressed: HTMLElement | null
   pointerAt: { readonly clientX: number; readonly clientY: number } | null
 }
@@ -363,6 +376,7 @@ interface TabbedButtonTracking {
 function forgetTabbedButton(state: TabbedButtonTracking): void {
   state.hasTabbed = false
   state.pressed = null
+  state.buttons.noteTabbed(false)
 }
 
 /** @purity non-pure */
@@ -374,7 +388,10 @@ function notePointerPlace(state: TabbedButtonTracking, event: Event): void {
 // Spec: IMPS-2370, IMPS-2372, SK-19
 /** @purity non-pure */
 function spendKeyOnTabbedButton(state: TabbedButtonTracking, key: KeyboardEvent): boolean {
-  if (key.key === HOST_TAB) state.hasTabbed = true
+  if (key.key === HOST_TAB) {
+    state.hasTabbed = true
+    state.buttons.noteTabbed(true)
+  }
   const button = state.hasTabbed ? buttonPressedBy(key) : null
   if (button === null) return false
   if (key.repeat) {
@@ -396,7 +413,7 @@ function pressTabbedButton(state: TabbedButtonTracking, event: Event): void {
   if (!state.hands.isWatching() || button === null || event.target !== button) return
   state.pressed = null
   const point = pressPointOf(button)
-  if (point === null) return
+  if (point === null || state.buttons.pressHeldButton(button)) return
   const modifiers = event as MouseEvent
   const at = { ctrlKey: modifiers.ctrlKey, shiftKey: modifiers.shiftKey, altKey: modifiers.altKey, metaKey: modifiers.metaKey }
   state.hands.report(pointerInputOf('down', 'left', 1, { ...at, ...point }))
@@ -411,6 +428,7 @@ export function domInputSource(
   host: InputHost,
   isBrowserDefaultStopped: (input: HumanInput) => boolean,
   pointerCaptureHolder: PointerCaptureTarget,
+  buttons: TabbedButtonHands = NO_BUTTON_HANDS,
 ): InputSource {
   let watcher: InputWatcher | null = null
 
@@ -434,7 +452,7 @@ export function domInputSource(
     gesture: null,
     previousPress: null,
   }
-  const tabbedButton: TabbedButtonTracking = { hands: pointerTracking.hands, hasTabbed: false, pressed: null, pointerAt: null }
+  const tabbedButton: TabbedButtonTracking = { hands: pointerTracking.hands, hasTabbed: false, buttons, pressed: null, pointerAt: null }
 
   /** @purity non-pure */
   function onWheel(event: Event): void {
@@ -457,10 +475,8 @@ export function domInputSource(
     (event: Event) => void,
     AddEventListenerOptions,
   ])[] = [
-    ['pointerdown', /** @purity non-pure */ (event) => {
-      forgetTabbedButton(tabbedButton)
-      onPointerDown(pointerTracking, event)
-    }, MAY_STOP_DEFAULT],
+    ['pointerdown', /** @purity non-pure */ () => forgetTabbedButton(tabbedButton), BEFORE_ANY_STOP],
+    ['pointerdown', /** @purity non-pure */ (event) => onPointerDown(pointerTracking, event), MAY_STOP_DEFAULT],
     ['pointermove', /** @purity non-pure */ (event) => {
       notePointerPlace(tabbedButton, event)
       onPointerMove(pointerTracking, event)

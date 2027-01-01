@@ -46,17 +46,18 @@
 | `_source/state-machines.json` の `RG-11`・`RG-12` | 段が立つ条件に、`Tab` で移ったボタンに焦点が無いことを足す |
 | `08-10-test.md` の `UC-018` | `SCN-730`〜`SCN-736` を足す |
 | `input-source.ts` | キーの入力に `isOnTabbedButton` を足す |
-| `dom-input-source.ts` | `Tab` で移ったボタンのキーを見分け、閲覧環境がそのボタンに起こす `click` を、ボタンの中央の 1 回の押しとして渡す |
+| `dom-input-source.ts` | `Tab` で移ったボタンのキーを見分け、閲覧環境がそのボタンに起こす `click` を、ボタンの中央の 1 回の押しとして渡す。ポインターを押した後かどうかは、途中の部品が伝わりを止めても届くように、上から下りる段（capture）で見る |
 | `input-reception.ts` | そのキーを、通知と編集の確定の後で閲覧環境に渡す。入力欄から `Tab` で出た直後は、編集が終わった知らせを先に読む |
-| `window-frame-drawing.ts`・`dom-screen-surface.ts` | 描き直しの後に、同じボタンへ焦点を戻す。同じボタンかどうかは、画面の言葉ではなく、ボタンと行が持つ印で見分ける |
+| `window-frame-drawing.ts`・`dom-screen-surface.ts` | 描き直しの後に、同じボタンへ焦点を戻す。同じボタンかどうかは、画面の言葉ではなく、ボタンと行が持つ印で見分ける。`Tab` で移ったかどうかは `DomInputSource` から受ける（閲覧環境の焦点の枠は、マウスで押したボタンにも、次のキーで出る） |
 | `field-editing.ts` | `Tab` で移ったボタンは、プロパティパネルの描き直しを止めず、押した後も焦点を持つ |
-| `assignee-choice-drawing.ts` | 担当の欄の一覧のボタン（`IC-123`〜`IC-126`）を、`Enter` と `Space` でも押せるようにする |
+| `_source/published-entries.json` の `PI-38` | `TABBED_BUTTON_HANDS` を足す（シェルが `DomInputSource` へ渡す） |
+| `assignee-choice-drawing.ts` | 担当の欄の一覧のボタン（`IC-123`〜`IC-126`）を、`Enter` と `Space` でも押せるようにする。`Tab` の状態を持つのは `dom-input-source.ts` だけなので、そこから渡された押しだけを受け、閲覧環境の `click` は受けない |
 
 ボタンの押しは、マウスの押しと同じ道（押す・離す）を通る。ボタンごとの動きは 1 か所にだけある。
 
 ### 1.1 数の見込み
 
-要求 0、表 0、図 0、表の行 5、場面 7。設定値・命令・`Agent API`・GRS JSON・画面の言葉の変更は 0。
+要求 0、表 0、図 0、表の行 5、場面 7、公開する名 1（内側だけ）。設定値・命令・`Agent API`・GRS JSON・画面の言葉の変更は 0。
 
 ### 1.2 新しい ID が空いていること（2026-12-31）
 
@@ -69,7 +70,7 @@
 
 ## 3. 名の対応（NDD）
 
-外に出る名は足さない。内側の名は `KeyInput.isOnTabbedButton`（`Tab` で移ったボタンに焦点がある間のキー）、`TabbedButtonTracking`、`drawnKeepingTabbedButton`。
+外に出る名は足さない。内側の名は `TabbedButtonHands`（`noteTabbed` は焦点が `Tab` で移ったものかを伝え、`pressHeldButton` は自分の `pointerdown` で動くボタンを押す）、`KeyInput.isOnTabbedButton`（`Tab` で移ったボタンに焦点がある間のキー）、`TabbedButtonTracking`、`drawnKeepingTabbedButton`。
 
 ## 4. 場面と試験
 

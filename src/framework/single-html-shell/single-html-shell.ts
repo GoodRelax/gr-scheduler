@@ -31,6 +31,7 @@ import {
   domScreenSurface,
   pageGroundStyle,
   showPointerShapeOver,
+  TABBED_BUTTON_HANDS,
   type ScreenTheme,
 } from '../dom-screen-surface/dom-screen-surface'
 import { domSvgSurface } from '../dom-svg-surface/dom-svg-surface'
@@ -770,7 +771,7 @@ function boot(): void {
   const inputSource = domInputSource(
     window,
     (input) => loop?.isBrowserDefaultStopped(input) ?? false,
-    pointerCaptureHolder,
+    pointerCaptureHolder, TABBED_BUTTON_HANDS,
   )
   inputSource.watchInput((input) => loop?.receiveInput(input))
 
