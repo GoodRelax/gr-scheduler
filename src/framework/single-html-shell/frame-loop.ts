@@ -160,6 +160,8 @@ import {
 import {
   ask,
   beneathAndMarqueeOverlayShowerOf,
+  drawChangedDocumentBefore,
+  drawReplacedDocument,
   frameValuesHoldOf,
   isSameEnvironment,
   isSizeSettled,
@@ -519,6 +521,7 @@ function snapshotSourceOf(parts: FrameLoopParts): AgentApiSeams['source'] {
   return {
     /** @purity non-pure */
     readSnapshot() {
+      drawReplacedDocument(parts)
       drainFieldEditPhaseChanges(parts, frameValues.read())
       // Why: notches held before an Agent API call land first, so its stamp and writes follow them (IMPS-2080).
       const heldNotchesFrame = frameValues.read()
@@ -802,7 +805,11 @@ export function frameLoop(
       replaceHeldDocument(parts, call)
     },
     isBrowserDefaultStopped: (input) => isBrowserDefaultStopped(parts, input),
-    receiveInput: (input) => receiveInput(parts, input),
+    /** @purity non-pure */
+    receiveInput(input): void {
+      drawChangedDocumentBefore(parts, input)
+      receiveInput(parts, input)
+    },
     // Spec: IMPS-1259, IMPS-1814
     /** @purity non-pure */
     resize(next: FrameEnvironment): void {

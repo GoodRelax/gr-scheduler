@@ -2071,6 +2071,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `WATERMARK_UNLOCK_ROW` | file only | const | `src/framework/single-html-shell/watermark-unlock.ts#WATERMARK_UNLOCK_ROW` | -- | const WATERMARK_UNLOCK_ROW = 'U-60' |
 | `ask` | file only | function | `src/framework/single-html-shell/frame-run.ts#ask` | -- | function ask(parts: FrameLoopParts): void |
 | `beneathAndMarqueeOverlayShowerOf` | file only | function | `src/framework/single-html-shell/frame-run.ts#beneathAndMarqueeOverlayShowerOf` | -- | function beneathAndMarqueeOverlayShowerOf(surface: SvgSurface): (beneath: ShownBeneathPicture, overlaySvg: string) => () => string |
+| `drawChangedDocumentBefore` | file only | function | `src/framework/single-html-shell/frame-run.ts#drawChangedDocumentBefore` | -- | function drawChangedDocumentBefore(parts: FrameLoopParts, input: HumanInput): void |
+| `drawReplacedDocument` | file only | function | `src/framework/single-html-shell/frame-run.ts#drawReplacedDocument` | -- | function drawReplacedDocument(parts: FrameLoopParts): void |
 | `environmentForRegionsOf` | file only | function | `src/framework/single-html-shell/frame-run.ts#environmentForRegionsOf` | -- | function environmentForRegionsOf(environment: FrameEnvironment, propertiesPanelWidthPx: number, isScheduleFiltered: boolean): ScreenEnvironment |
 | `frameValuesHoldOf` | file only | function | `src/framework/single-html-shell/frame-run.ts#frameValuesHoldOf` | -- | function frameValuesHoldOf() |
 | `owedOnNextFrameHoldOf` | file only | function | `src/framework/single-html-shell/frame-run.ts#owedOnNextFrameHoldOf` | -- | function owedOnNextFrameHoldOf() |
@@ -3814,4 +3816,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1595 name(s) leave through a public entry (1039 of them published by table T-064), 1894 more are exported by a file and not by its entry.
+Totals: 1595 name(s) leave through a public entry (1039 of them published by table T-064), 1896 more are exported by a file and not by its entry.

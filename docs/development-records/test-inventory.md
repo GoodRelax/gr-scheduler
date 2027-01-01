@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 708 | 9081 | 8 | 0 | 13 | 7 |
+| `contract` | TS-5 | VT-2 | 709 | 9087 | 8 | 0 | 13 | 7 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 236 | 1558 | 2 | 0 | 0 | 0 |
 | `unit` | TS-6 | - | 357 | 5864 | 0 | 1 | 2 | 5 |
 | `use-case` | TS-1 | VT-1 | 24 | 47 | 0 | 0 | 0 | 0 |
-| **all** | | | 1331 | 16643 | 10 | 1 | 15 | 12 |
+| **all** | | | 1332 | 16649 | 10 | 1 | 15 | 12 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -991,6 +991,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/dfc-4173-a-notification-box-wraps-an-address-to-fit-the-screen.contract.test.ts` | 2 | - | - | - | NT-9, RS-103 | - | - | - | - |
 | `tests/contract/dfc-4181-a-merge-names-only-the-missing-tasks-of-its-own-project.contract.test.ts` | 15 | UC-014 | - | - | MG-1, MG-11, MG-13, RS-73 | - | - | - | - |
 | `tests/contract/dfc-4197-first-scroll-after-expand-all.contract.test.ts` | 6 | FR-004, FR-016, FR-018, FR-031, FR-055, NFR-002, NFR-003, UC-007 | - | - | CE-1, CE-2, CE-3, IC-15, MK-5, OP-10, S-629 | - | - | - | - |
+| `tests/contract/dfc-4254-a-wheel-before-the-first-draw.contract.test.ts` | 6 | FR-016, FR-055, FR-087, UC-007 | - | T-230 | OP-10, RD-1, RD-2, RD-3, RD-4, RD-7 | - | - | - | - |
 | `tests/contract/dfc-459-1701-hs-12-the-ai-reads-the-save-time-the-header-shows.test.ts` | 9 | FR-101 | - | T-341 | AG-2, AG-9a, AM-3, AM-4, AM-11, AT-140, AV-3, HS-5, HS-6, HS-11, HS-12 | - | - | - | - |
 | `tests/contract/dfc-49-one-indent-for-the-screen-and-the-picture.test.ts` | 4 | FR-029, FR-039, FR-085, FR-093 | - | T-202, T-252 | S-30, S-36, S-37, S-38, S-73, S-79, S-125, S-126, S-138, S-140, S-218, S-652 | - | - | - | - |
 | `tests/contract/dfc-507-go-3-go-4-a-finished-actual-finish-follows-the-grab.test.ts` | 14 | FR-006, FR-011, FR-054, FR-103 | - | T-016, T-019, T-021a, T-245 | GA-3, GA-4, GA-16, GO-3, GO-4, PR-6, PV-2, RV-1, RV-6, WT-2, WT-4, WT-5 | - | - | - | - |

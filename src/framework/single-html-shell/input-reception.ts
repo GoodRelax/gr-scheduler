@@ -599,6 +599,8 @@ export function zoomNotchHoldOf() {
     hold(notch: WheelNotch): void {
       held = [...held, notch]
     },
+    /** @purity semi-pure-mutable */
+    isHolding: (): boolean => held.length > 0,
     /** @purity non-pure */
     take(): readonly WheelNotch[] {
       const taken = held

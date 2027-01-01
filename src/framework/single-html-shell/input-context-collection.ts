@@ -4,6 +4,7 @@
 // @purity    non-pure
 
 import type { Document } from '../../entity/document-model/document/document'
+import { automaticallyShownDepthOf } from '../../entity/document-model/document-settings/document-settings'
 import {
   dualCursorFollowingIn,
   isAnySurfaceStanding,
@@ -13,7 +14,7 @@ import {
   type ScreenSession,
   type TableView,
 } from '../../use-case/advance-screen-session/advance-screen-session'
-import type { InputContext } from '../../adapter/input-command-translator/input-command-translator'
+import { storedNamesAPlace, type InputContext } from '../../adapter/input-command-translator/input-command-translator'
 import {
   onScreenTaskGroupBoxesOf,
   resourceListListedUidsOf,
@@ -34,9 +35,15 @@ const TABLE_WINDOW_FIELD_ROWS: ReadonlySet<string> = new Set([SEARCH_WORD_ROW, '
 
 const NO_MARKED_TASKS: ReadonlySet<number> = new Set()
 
+// Spec: OP-10
+// Why: a place written since the frame (the fit key, a zoom) puts the document's zoom in force; the drawn one would overwrite it.
 /** @purity pure */
-function zoomContextOf(frame: FrameValues): Pick<InputContext, 'isPictureAtStoredZoom' | 'unstoredZoom' | 'shownDepth'> {
+function zoomContextOf(frame: FrameValues, held: Document): Pick<InputContext, 'isPictureAtStoredZoom' | 'unstoredZoom' | 'shownDepth'> {
   const { isPictureAtStoredZoom, unstoredZoom, shownDepth } = frame
+  const settings = held.documentSettings ?? {}
+  if (!isPictureAtStoredZoom && storedNamesAPlace(held, settings)) {
+    return { isPictureAtStoredZoom: true, ...(shownDepth === undefined || automaticallyShownDepthOf(settings) !== null ? {} : { shownDepth }) }
+  }
   return {
     isPictureAtStoredZoom,
     ...(unstoredZoom === null ? {} : { unstoredZoom }),
@@ -90,7 +97,7 @@ export function collectInputContext(
     chosenTaskGroups: parts.readSession().selection.chosenTaskGroups,
     chosenResources: parts.readSession().selection.chosenResources,
     ...zoomStepAndBounds(),
-    ...zoomContextOf(frame),
+    ...zoomContextOf(frame, parts.readHeld().document),
     ...(parts.readEnvironment().taskGroupControlsHeightPx === undefined
       ? {}
       : { taskGroupControlsHeightPx: parts.readEnvironment().taskGroupControlsHeightPx }),

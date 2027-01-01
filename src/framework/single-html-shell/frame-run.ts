@@ -43,7 +43,9 @@ import {
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import { watermarkOpenedByOf } from '../../use-case/show-confidential-schedule/show-confidential-schedule'
 import {
+  storedNamesAPlace,
   zoomEntranceEndsOf,
+  type HumanInput,
   type InputAction,
   type InputContext,
 } from '../../adapter/input-command-translator/input-command-translator'
@@ -160,7 +162,12 @@ export function frameValuesHoldOf() {
   let values: FrameValues | null = null
   let owed = false
   let isRereadOwed = false
+  let isReplacedDocumentUndrawn = false
   return {
+    /** @purity non-pure */
+    noteDocumentReplaced: (): void => void (isReplacedDocumentUndrawn = true),
+    /** @purity semi-pure-mutable */
+    isReplacedDocumentUndrawn: (): boolean => isReplacedDocumentUndrawn,
     // Spec: IMPS-2055
     /** @purity non-pure */
     owePartReread: (): boolean => {
@@ -179,7 +186,10 @@ export function frameValuesHoldOf() {
     /** @purity semi-pure-mutable */
     isOwed: (): boolean => owed,
     /** @purity non-pure */
-    hold: (next: FrameValues): void => void (values = next),
+    hold: (next: FrameValues): void => {
+      values = next
+      isReplacedDocumentUndrawn = false
+    },
     /** @purity non-pure */
     markOwed: (): void => void (owed = true),
     /** @purity non-pure */
@@ -674,6 +684,39 @@ function payOwedPartReread(parts: FrameLoopParts): void {
   if (values !== null) rereadPartAfterDraw(parts, values)
 }
 
+// Spec: OP-10
+// Why: the first scroll writes the very zoom the fit drew, so it owes no frame of its own.
+/** @purity pure */
+function isFitPictureLeft(frame: FrameValues, document: Document): boolean {
+  const { dayWidthPx, verticalZoom } = settingsOf(document)
+  if (frame.unstoredZoom === null || !storedNamesAPlace(document, settingsOf(document))) return false
+  return dayWidthPx !== frame.unstoredZoom.dayWidthPx || verticalZoom?.ratio !== frame.unstoredZoom.verticalZoom.ratio
+}
+
+/** @purity non-pure */
+function drawAheadOfPaint(parts: FrameLoopParts): void {
+  runAskedFrame(parts)
+  // Why: the frame already asked for still comes; the input's own ask must not add a second one.
+  parts.frameValues.markOwed()
+}
+
+// Spec: T-230
+/** @purity non-pure */
+export function drawReplacedDocument(parts: FrameLoopParts): void {
+  if (parts.frameValues.isOwed() && parts.frameValues.isReplacedDocumentUndrawn()) drawAheadOfPaint(parts)
+}
+
+// Spec: T-230, OP-10, IMPS-2080
+// Why: the picture on screen is the former document's or the former fit's, and its zoom and place would be written back.
+/** @purity non-pure */
+export function drawChangedDocumentBefore(parts: FrameLoopParts, input: HumanInput): void {
+  const frame = parts.readValues()
+  if (frame === null || !parts.frameValues.isOwed()) return
+  if (!parts.frameValues.isReplacedDocumentUndrawn() && !isFitPictureLeft(frame, parts.readHeld().document)) return
+  if (input.kind === 'pointer' && input.phase === 'move' && parts.pointerPress.pressed() === null) return
+  drawAheadOfPaint(parts)
+}
+
 // Why: the change a press raises (a color swatch's click, FT-1) comes after the release asked this frame.
 /** @purity non-pure */
 function runAskedFrame(parts: FrameLoopParts): void {
@@ -681,6 +724,8 @@ function runAskedFrame(parts: FrameLoopParts): void {
   const values = parts.readValues()
   if (values !== null) spendFieldCommit(parts, values)
   takeTypedWindowInput(parts)
+  // Why: a notch held over a replacement zooms the new document's own picture, not the one before it (T-230).
+  if (parts.frameValues.isReplacedDocumentUndrawn() && parts.zoomNotches?.isHolding() === true) runFrame(parts)
   // Spec: IMPS-2080, CS-1, CE-1, NC-4, FT-2
   const heldNotchesFrame = parts.readValues()
   runFrame(parts, heldNotchesFrame === null ? null : applyHeldZoomNotches(parts, heldNotchesFrame))
