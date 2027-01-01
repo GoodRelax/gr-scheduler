@@ -1,10 +1,10 @@
 # CR-985 —— 検索ウィンドウも、診断結果と進捗ステータスを別の列で示す
 
-> 状態　仕様は閉じた（BGQA168 の 2 回目の答え、2027-01-01）。残る問いは無い。コードは、`CR-980` のコードが入った後に別の席が直す。画面の言葉・保存の形・`Agent API` の原稿（5 節）は、コードと同じ PR に入れる。
+> 状態　仕様は閉じた（BGQA168 の 2 回目の答え、2027-01-01）。残る問いは無い。`CR-980` のコードは、この枝に入っている。本 CR のコードは別の席が直す。画面の言葉・保存の形・`Agent API` の原稿（5 節）は、コードと同じ PR に入れる。
 >
 > 根拠　持ち主の答え（2027-01-01、BGQA166 の問 4）: 「β版に間に合えばb  間に合わなければ、一旦a  あとでb.」。b は「検索ウィンドウも 2 列に分ける」である。BGQA168 の答え（2027-01-01）: 問 1「過去のことは気にせず、技術負債の無い、きれいな形で提案しろ。」、問 2「検索側も遅延診断と同じ構成にすべき。GRS JSONスキーマのキーや定義も同じにできるだろ？ タスク検索のときは、遅延診断結果は最後にやった遅延診断の結果ってことにすればよくない？」。2 回目の答え（2027-01-01）: 問 1-2「a  ※ただし、用語集と合っていることを念確しろ。」、問 2-2「a」、問 2-3「a」。裁定の番号は統合役が付ける。
 >
-> 土台　PR 368 の枝の `d02da3a6b`（`CR-980` の仕様）。
+> 土台　PR 377 の枝の `a4bbd2c40`（`CR-980` の仕様とコード）。2027-01-01 に merge で取り込んだ。
 >
 > 絵　`studies/91-cr985-search-window-columns/` の `CR-985-columns-ja.png` と `CR-985-columns-en.png`。同じフォルダの台本が、`dist/index.html` の検索ウィンドウの行を書き換えて撮った。製品のコードの絵ではない。
 
@@ -144,9 +144,9 @@
 
 ### 3.1 用語集との照合（2027-01-01、BGQA168 の問 1-2 の条件）
 
-`CR-980` と本 CR の原稿を順に当てた写しの木で、`_source/glossary.json` の行と 1 つずつ並べた。値の 12 語と見出しの 4 語は、台本で字を比べた。
+本 CR の原稿を当てた写しの木で、`_source/glossary.json` の行と 1 つずつ並べた。値の 12 語と見出しの 4 語は、台本で字を比べた。
 
-照合した項目 38、違い 12（直した 11、残した 1）。
+照合した項目 39、違い 24（直した 21、残した 3）。作った席が見つけた違いは 12、Codex が同じ照合を独立に行って足した違いは 12 である。Codex の 13 件の判定は、本節の終わりの表にある。下の表の「一致」と「直した」は、作った席の 1 回目の照合の結果である。
 
 **名（7）**
 
@@ -216,6 +216,32 @@
 | 用語集の `readSearchRows` | Progress Status、Delay Diagnosis | 「delay diagnosis」を直した |
 | 用語集の `bottleneckPath` | `diagnosisStatus`・`diagnosisStatuses` | 一致 |
 
+**変更点の一覧（1）**。1 回目の照合で漏れた項目である。
+
+| 所 | 使う用語 | 結果 |
+| --- | --- | --- |
+| `_source/grs-json-changes.json` の `tableWindows` | 進捗ステータス / Progress Status、診断結果 / Diagnosis | 一致 |
+
+**Codex の照合の 13 件（2027-01-01、依頼 3）**。本物 13、違う 0。12 件が 1 回目の照合の見落としである。
+
+| 指摘 | 判定 | 直した所か、訳 |
+| --- | --- | --- |
+| ① `finishedDelayContribution` の 2 つの言葉 | 本物。残した | 両方とも持ち主が決めた言葉である（上の ⚠️） |
+| ② `diagnosisStatus` が `null` を持つ場合 | 本物 | 用語集の `diagnosisStatus`・`readSearchRows` と `AM-25` に、検索ウィンドウのセルが空のとき `null` であることを書いた。スキーマの 7 つの値は変えない |
+| ③ 画面の文「遅延診断をしていないので、診断結果は空です」 | 本物。残した | 基準日を消して結果を捨てた後（`SCN-835`）は、診断したことがあるので事実と違う。持ち主が BGQA168 の票で見た文なので、直さずに知らせる。案: 「遅延診断の結果が無いので、診断結果は空です / Diagnosis is empty because GRS holds no Delay Diagnosis result」 |
+| ④ 遅延診断の設定だけが変わった場合 | 本物。説明は直し、画面の文は残した | 用語集の `lastDiagnosisState`・`readSearchRows`、`AM-25`、`AV-16` に、遅延診断の設定と、値が元に戻った場合を書いた。画面の文「最後の遅延診断の後に、スケジュールが変わりました」は、持ち主が票で見た文なので、直さずに知らせる。案: 「最後の遅延診断の後に、スケジュールか遅延診断の設定が変わりました / The schedule or the Delay Diagnosis settings have changed since the last Delay Diagnosis」 |
+| ⑤ 用語集の `bottleneckPath` に優先の順が無い | 本物 | 先に当たる 4 つの診断結果が無いときだけ `bottleneckPath` を付けることを書いた |
+| ⑥ `hiddenValues` の注に空の文字列の説明が残る | 本物 | 古い注を、`isBlankHidden` が空のセルを持つ文に替えた。型の欄を「文字列の配列」に戻した。8 節の F-28 の直し漏れである |
+| ⑦ 用語集の `readDelayDiagnosis` の「the status」 | 本物 | 「the Diagnosis, the Progress Status」に直した |
+| ⑧ `AM-19` の小文字の列名と窓の名 | 本物 | `Diagnosis`・`Progress Status`・`Delay Diagnosis Report` に直した |
+| ⑨ 「遅延診断の値」 | 本物 | `AM-19` と、`SCN-823`・`SCN-833`・`SCN-836` を「遅延診断の結果」に直した |
+| ⑩ 「fresh diagnosis」 | 本物 | `AM-28` と用語集の `readTableRows` を「a new Delay Diagnosis」「新たに行った遅延診断」に直した |
+| ⑪ 前の名「検索パネル」 | 本物 | `AM-25`・`AM-28` の 4 箇所を「検索ウィンドウ / Search Window」に直した。同じ原稿に残っていた 1 箇所も直した |
+| ⑫ `SCN-820` の「進捗」 | 本物 | 「進捗ステータス」に直した。同じ書き方の `SCN-770`（`CR-980`）も直した |
+| ⑬ 改名の履歴が無い | 本物 | 用語集の `renames` に 4 つを書いた: `diagnosisMarks`・`TaskDiagnosisMark`・`diagnosisMark`・`ReadTaskProgressStatus`。`progressStatusMark` は改名ではなく廃止である（タスクごとの進捗ステータスは `progressStatus`、診断結果は `diagnosisStatus` が持つ） |
+
+Codex が数えた、コードと生成物に残る前の名（11 ファイル、60 箇所）は、原稿だけが新しいから残る。コードの席が 5 節の原稿を当てて直す。
+
 ## 4. 場面と試験
 
 | 場面 | 要る試験 |
@@ -231,7 +257,7 @@
 
 ## 5. コードの席に渡す原稿（この PR には入れていない）
 
-`studies/91-cr985-search-window-columns/code-seat-manuscripts.patch`。`CR-980` の `code-seat-manuscripts.patch` の後に `git apply` で当てる。写しの木で 2 つを順に当て、設定値・スキーマ・Agent API の生成器が通ることを確かめた。
+`studies/91-cr985-search-window-columns/code-seat-manuscripts.patch`。この枝に `git apply` で当てる。`CR-980` の原稿は、PR 377 のコードと一緒にこの枝へ入ったので、先に当てない。
 
 1. `_source/erd.json` —— スキーマの定義 `ProgressStatus` と `DiagnosisStatus`。
 2. `_source/settings.json` —— `S-635` の列の名に `diagnosisStatus`（2 箇所）、`ColumnFilter` の条件（列の名で `hiddenValues` の定義を選ぶ）、`hiddenValues` の説明。空のセルの書き方の食い違い（F-28）も直した。
@@ -241,7 +267,7 @@
 6. `_source/grs-json-changes.json` —— `2.0.0` の `tableWindows` の行の `summary`。
 7. `tools/grs-json-converter/spec/grs-json-converter-spec-ja.md` の `JCR-39`。`tools/grs-json-converter` は GRS Relay の版の入力なので、この PR に入れると検査 85 が赤になる。
 
-写しの木で `CR-980` の原稿の後に当て、スキーマ・設定値・命令・`Agent API`・MCP の説明・画面の言葉・照合の生成器が通ることを確かめた。作ったスキーマの `ColumnFilter` は、`progressStatus` の `delay` と `diagnosisStatus` の `notStarted` を断り、`progressStatus` の `finished` と `diagnosisStatus` の `suspicion` を受けた（ajv）。外に出る説明と名を含むので、確かめの席が見る。
+写しの木で原稿を当て、`npm run gen` の生成器を 1 つずつ走らせた。スキーマ・設定値・命令・`Agent API`・MCP の説明・画面の言葉・用語集・照合の生成器は通る。⚠️ `npm run types`（`tools/generate_entity_types.py`）は止まる: `ColumnFilter` に `column` を見る条件が 2 つ加わり、`type` だけを見ていた型の分け方が読めなくなる。コードの席が、`type` の分け方を残し、`column` の 2 つの条件を照合に任せる形に直す。図を描く 3 つ（`machines`・`gen:components`・`gen:relations`）は、クラウドに draw.io が無いので図だけが描けない。作ったスキーマの `ColumnFilter` は、`progressStatus` の `delay` と `diagnosisStatus` の `notStarted` を断り、`progressStatus` の `finished` と `diagnosisStatus` の `suspicion` を受けた（ajv）。外に出る説明と名を含むので、確かめの席が見る。
 
 ### 5.1 コードの所
 
@@ -256,47 +282,39 @@
 - `src/framework/dom-screen-surface/search-window-drawing.ts` の `setReportPinning`（PR 377 が足した）—— 固定を全部外す今の形を、チェックボックスの列だけを残す形に変え、検索ウィンドウの表にも使う（`SV-20`）。
 - `src/adapter/agent-api-endpoint/search-answer.ts` —— 行の `diagnosisStatus` と `lastDiagnosisState`。最後の遅延診断の結果をシェルから受ける。
 - `src/adapter/agent-api-endpoint/agent-api-members.ts` と、`readDelayDiagnosis`・`applyFixProposals` の答え —— `diagnosisStatuses`。レポートの表と同じ関数で値を求める。
+- `tools/generate_entity_types.py` —— `ColumnFilter` の `type` の分け方を残し、`column` で値の定義を選ぶ 2 つの条件を照合（`GRS JSON` のスキーマ）に任せる。
 - `tools/generate_document_commands.py` と `_source/document-commands.json` の `CM-13` —— `progressStatus` の値を、写しではなくスキーマの `ProgressStatus` から起こす。
 - `tools/grs-json-converter/semver-1-to-2.mjs` —— `searchWindow` の `progressStatus` のフィルターを外す。
 
 ## 6. 統合役に書いてほしい台帳の文
 
 - `changelog.md` —— 検索ウィンドウのタスクの表に「診断結果」の列（`SQ-15`）を足し、「進捗ステータス」の列（`SQ-5`）を 5 つの進捗ステータスだけにした。診断結果は、最後に行った遅延診断の結果である（`IMPS-2401`・`IMPS-2402`・`SV-21`）。2 つの窓・GRS JSON・Agent API は、`DiagnosisStatus` と `ProgressStatus` の 1 つの定義を使う（`IMPS-2400`）。変換のページは 1.x の検索ウィンドウの `progressStatus` のフィルターを外す（`IMPS-2291`）。狭い窓では、2 つの窓の表で、チェックボックスの列だけを横に固定し（`SV-20`）、切れた文字の全文をツールチップで出す（`SV-19`）。場面は `SCN-820`〜`SCN-843`、変えた場面は `SCN-781`（`CR-985`）。
-- `rulings.md` —— BGQA166 の問 4 と、BGQA168 の 9 節の表の答え。問 2-3 の答えは `JDG-4398` の名 `diagnosisMarks` を `diagnosisStatuses` に替える。番号が付いたら、用語集の `searchWindowDiagnosisColumn`・`diagnosisStatusValue`・`progressStatusValue`・`diagnosisStatus`・`diagnosisStatuses`・`taskDiagnosisStatus`・`lastDiagnosisState` の `checkedBasis` に番号を書く（今は番号が無いので、キーを置いていない）。
+- `rulings.md` —— BGQA166 の問 4 と、BGQA168 の 9 節の表の答え。問 2-3 の答えは `JDG-4398` の名 `diagnosisMarks` を `diagnosisStatuses` に替える。番号が付いたら、用語集の `searchWindowDiagnosisColumn`・`diagnosisStatusValue`・`progressStatusValue`・`diagnosisStatus`・`diagnosisStatuses`・`taskDiagnosisStatus`・`lastDiagnosisState` の `checkedBasis` に番号を書く（今は番号が無いので、キーを置いていない）。4 つの `renames` の `basis` は、番号が付くまで前の裁定（`JDG-4398`・`JDG-3726`）を指すので、新しい番号を足す。
 - `defects.md`（前からの 2 件。Codex の 1 回目のレビューで見つかった。番号は統合役が振る）
   - F-18: `tooltipDisplayStateMachine` は `allowed` と `dismissed` だけを持ち、`S-124` の待ちの開始・取消し・期限の到来を表に持たない。`EZ-2`・`RW-21`・`SV-19` が同じ待ちを使う。
   - F-20: 要求の親が `UC-nnn` を指し、正常に終わる道の ID（`UC-nnn.OK`）を指さない。`FR-151` だけでなく、仕様の親の 155 行がすべて同じ形である（`grep -h '\*\*ID\*\*: `UC-' docs/spec/*.md` で数えた）。
 
 ## 7. 仕様だけを当てたときに落ちる試験
 
-2027-01-01 に試験の全体を走らせた: `Test Files 21 failed | 1005 passed (1026)`、`Tests 87 failed | 89554 passed | 28 expected fail | 27 skipped | 10 todo (89706)`。
+PR 377 の `a4bbd2c40` を取り込んだ後、2027-01-01 に試験の全体を走らせた（`npx vitest run`）: `Test Files 15 failed | 1019 passed (1034)`、`Tests 64 failed | 89884 passed | 28 expected fail | 27 skipped | 10 todo (90013)`。`CR-980` のコードが入ったので、`CR-980` の仕様だけで落ちていた分は無くなった。64 件は、コードと原稿がまだ前の列だから落ちる。
 
-87 件のうち 1 件（`cr-793`、`TL-8` の文の引用）は、動きが変わらないので、この PR で引用を直して緑にした（`58 passed`）。残る 86 件のうち 25 件は `CR-980` の仕様だけで前から落ちる。61 件が、この CR で増えた分である。
-
-BGQA168 の答えを当てた後に、変えた行を引く試験 125 ファイルを走らせた: `Test Files 15 failed | 110 passed (125)`、`Tests 69 failed | 68140 passed | 18 expected fail | 4 skipped | 1 todo (68232)`。落ちたファイルと件数は下の表と同じで、増えた件は無い。試験の全体は走らせ直していない。
-
-| ファイル | 件数 | うち `CR-980` から |
-| --- | --- | --- |
-| `tests/contract/cr-571-search-panel-view` | 13 | 0 |
-| `tests/contract/cr-571-search-rows` | 1 | 0 |
-| `tests/contract/cr-571-search-table-filters` | 1 | 0 |
-| `tests/contract/cr-660-the-two-tables-lead-with-status-and-filter-like-excel` | 11 | 4 |
-| `tests/contract/cr-670-the-report-joins-dates-with-a-dash-and-speaks-reasons-in-words` | 10 | 10 |
-| `tests/contract/cr-721-sv-18-rw-9-the-measured-widths-and-their-floor` | 1 | 0 |
-| `tests/contract/cr-721-sv-7-sq-10-the-filtered-mark-and-the-visibility-column` | 1 | 0 |
-| `tests/contract/cr-760-b-the-status-column-follows-the-marker` | 2 | 0 |
-| `tests/contract/cr-760-c-the-task-type-column-in-four-tables` | 2 | 1 |
-| `tests/contract/cr-761-sv-7-the-value-list-follows-the-sort-and-keeps-unchecked-values` | 1 | 0 |
-| `tests/contract/cr-768-the-hand-copies-are-generated-and-drift-is-caught` | 1 | 1 |
-| `tests/contract/cr-796-s4-the-ai-reads-in-small-pieces` | 1 | 0 |
-| `tests/contract/cr-796-s4b-the-ai-reads-the-report-and-the-resource-list` | 1 | 1 |
-| `tests/contract/cr-856-c-the-report-shows-the-estimated-finish` | 2 | 2 |
-| `tests/contract/cr-919-the-ai-reads-the-names-the-manuscript-gives` | 1 | 1 |
-| `tests/contract/dfc-1361-the-search-table-header-stays-on-top` | 4 | 0 |
-| `tests/contract/dfc-1362-search-column-filter` | 27 | 0 |
-| `tests/contract/t-735-the-word-manuscript-and-its-generator` | 1 | 1 |
-| `tests/unit/cr-648-the-delay-diagnostics-report-window-fixes` | 4 | 4 |
-| `tests/unit/cr-655-nd-5-tl-10-sq-5-sv-8-the-four-digit-year-and-the-bottleneck-state` | 1 | 0 |
+| ファイル | 件数 |
+| --- | --- |
+| `tests/contract/cr-571-search-panel-view` | 13 |
+| `tests/contract/cr-571-search-rows` | 1 |
+| `tests/contract/cr-571-search-table-filters` | 1 |
+| `tests/contract/cr-660-the-two-tables-lead-with-status-and-filter-like-excel` | 8 |
+| `tests/contract/cr-721-sv-18-rw-9-the-measured-widths-and-their-floor` | 1 |
+| `tests/contract/cr-721-sv-7-sq-10-the-filtered-mark-and-the-visibility-column` | 1 |
+| `tests/contract/cr-760-b-the-status-column-follows-the-marker` | 2 |
+| `tests/contract/cr-760-c-the-task-type-column-in-four-tables` | 1 |
+| `tests/contract/cr-761-sv-7-the-value-list-follows-the-sort-and-keeps-unchecked-values` | 1 |
+| `tests/contract/cr-768-the-hand-copies-are-generated-and-drift-is-caught` | 1 |
+| `tests/contract/cr-796-s4-the-ai-reads-in-small-pieces` | 1 |
+| `tests/contract/dfc-1361-the-search-table-header-stays-on-top` | 4 |
+| `tests/contract/dfc-1362-search-column-filter` | 27 |
+| `tests/contract/t-735-the-word-manuscript-and-its-generator` | 1 |
+| `tests/unit/cr-655-nd-5-tl-10-sq-5-sv-8-the-four-digit-year-and-the-bottleneck-state` | 1 |
 
 - 列の数と並びを比べる試験は、コードと 5 節の原稿を直すと緑に戻る。
 - 1 列の時の動きを見る試験は、コードの席が新しい仕様に合わせて書き直す: `cr-760-b`（`SQ-5` が描いた印に従う）、`cr-760-clauses`、`cr-571` の 3 本、`cr-660`、`cr-655`、`cr-721` の 2 本、`cr-761`、`dfc-1361`、`dfc-1362`。
