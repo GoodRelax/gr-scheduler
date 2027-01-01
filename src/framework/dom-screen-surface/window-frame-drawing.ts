@@ -157,7 +157,7 @@ type FocusMark = readonly (readonly [string, string | null])[]
 // Why: the window itself holds the focus after an Esc has left its text field (IN-4, CR-874).
 const WINDOW_FOCUS_MARK: FocusMark = [['window', 'true']]
 
-const TEXT_ENTRY_TYPES: ReadonlySet<string> = new Set(['', 'text', 'search'])
+const TEXT_ENTRY_TYPES: ReadonlySet<string> = new Set(['', 'text', 'search', 'date'])
 
 /** @purity semi-pure-mutable */
 function isInside(layer: Element, node: Element | null): boolean {
@@ -241,6 +241,10 @@ export function windowFocusOf(marks: readonly string[], wordFieldAttribute: stri
           if (field === null || mark === null) held = null
           else if (held === null || !isSameFocusMark(held.mark, mark)) held = { mark, value: field.value }
           return field !== null
+        },
+        /** @purity non-pure */
+        forgetTextEntry(): void {
+          held = null
         },
         /** @purity non-pure */
         takeBackTextEntry(): boolean {

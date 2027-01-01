@@ -46,7 +46,7 @@ import { TABLE_WINDOW_OF_SURFACE } from './tool-windows-hold'
 import { actionWithJumpViews, jumpToSearchHit, searchJumpOnRelease } from './search-hit-jump'
 import { POINTER_RELEASED, PRESS_INTERRUPTED, collectPress, isPressedAskingUnanswerable, pressedOnOf } from './pointer-press-hold'
 import { answersAtPointerOf, isSameGrab, isSameScreenPart, noteHintTarget } from './under-pointer-hold'
-import { showDiagnosisRow } from './delay-diagnosis-hold'
+import { delayDiagnosisNow, showDiagnosisRow } from './delay-diagnosis-hold'
 import {
   HOLIDAY_SETTINGS_WINDOW_CLOSED,
   answerSettledOnRelease,
@@ -397,10 +397,26 @@ interface InputOutcome {
 }
 
 /** @purity non-pure */
+export function takeTypedWindowInput(parts: FrameLoopParts): void {
+  parts.shownTasks.writeViews(parts.windows.takeTypedInput(parts.readSession(), parts.screen, () => parts.windows.fixTablesNow(delayDiagnosisNow(parts), parts.documentFileFlow)), parts.readValues())
+}
+
+// Spec: IN-6, RW-12
+// Why: the press that settles a keyed date is answered with that date: IC-157 would still stand for the day before it.
+/** @purity non-pure */
+function drawSettledFixDateBeforePress(parts: FrameLoopParts, input: HumanInput): void {
+  if (input.kind !== 'pointer' || input.phase !== 'down') return
+  const before = parts.windows.report()
+  takeTypedWindowInput(parts)
+  if (parts.windows.report() !== before) parts.runFrame()
+}
+
+/** @purity non-pure */
 function receiveArrival(parts: FrameLoopParts, input: HumanInput): FrameValues | null {
   recordHappening(parts, parts.interactionRecorder, input)
   tryWantedFieldBeforeInput(parts, parts.fieldFocusRetries, input)
   drainFieldEditPhaseChanges(parts, parts.readValues())
+  drawSettledFixDateBeforePress(parts, input)
   const frame = parts.readValues()
   if (frame === null) recordLine(parts, parts.interactionRecorder, 'dropped', 'reason=noFrameHasRunYet')
   return frame

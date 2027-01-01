@@ -38,6 +38,8 @@ const HEADER_COMMANDS_SCROLL_EVENTS = ['wheel', 'focusin', 'scroll']
 const LINK_GUARDS: readonly string[] = ['pointerdown', 'pointerup', 'keydown']
 // Why: the search word field hears composition, so a word still being converted is not sent.
 const TEXT_ENTRY_EVENTS: readonly string[] = ['input', 'compositionstart', 'compositionend']
+// Why: IN-6 (CR-982): a date keyed in a table window is held until Enter or until the focus leaves, so its layer hears both.
+const KEYED_DATE_EVENTS: readonly string[] = ['keydown', 'focusout']
 
 // Why: U-30, U-34 and U-35 spell two names in one cell, so the copy is a list of
 // names, not of rows; readsFromTable checks it against the .md.
@@ -1199,7 +1201,8 @@ describe('表 T-078 / NFR-010 (MUST NOT) -- nothing in this unit wakes a frame',
           isLinkGuard ||
           isHeaderCommandsScroll ||
           isFullTextGuard ||
-          (TEXT_ENTRY_EVENTS.includes(one.type) && searchLayers.some((layer) => layer.contains(one.node))),
+          (TEXT_ENTRY_EVENTS.includes(one.type) && searchLayers.some((layer) => layer.contains(one.node))) ||
+          (KEYED_DATE_EVENTS.includes(one.type) && searchLayers.some((layer) => layer === one.node)),
         `${one.type} on [data-role="${one.node.getAttribute('data-role') ?? ''}"]` +
           `[data-field-row="${one.node.getAttribute('data-field-row') ?? ''}"]`,
       ).toBe(true)

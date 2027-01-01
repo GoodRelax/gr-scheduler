@@ -3,6 +3,7 @@
 // @component ScreenRenderer, layer Adapter (table T-062)
 // @purity    pure
 
+import { SETTINGS_CONSTANTS } from '../../entity/document-model/document-settings/document-settings'
 import {
   DELAY_FIX_KINDS,
   delayFixColumnsOf,
@@ -131,6 +132,7 @@ export interface DelayFixCellView {
   readonly blankChoice: string
   readonly date: string | null
   readonly dateNote: string | null
+  readonly dateBounds?: { readonly min: string; readonly max: string } | null
   readonly isCurrent: boolean
 }
 
@@ -540,6 +542,8 @@ function fixCellViewOf(shown: ShownFixRow, row: FixProposalRow, values: DelayFix
     blankChoice: words.cells.choosePlaceholder,
     date: isDated ? (row.after?.type === 'dateTime' ? row.after.dateTime : row.suggestedDay) : null,
     dateNote: isDated ? fixCellOf(shown, FIX_AFTER_COLUMN) : null,
+    // Why: a slip such as the year 0026 would stop every later frame; a day outside is not taken (S-119, S-120).
+    dateBounds: isDated ? { min: SETTINGS_CONSTANTS.importMinDate, max: SETTINGS_CONSTANTS.importMaxDate } : null,
     isCurrent: values.at === row.key,
   }
 }

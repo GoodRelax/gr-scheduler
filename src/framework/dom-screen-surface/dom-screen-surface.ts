@@ -891,7 +891,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
     root.setAttribute('style', STYLE.rootShown + typefaceStyle() + themeStyle(readTheme()))
   }
 
-  const fieldEditing = fieldEditingOf(host, propertiesPanel, fieldMarks, wiring.textLimits)
+  const fieldEditing = fieldEditingOf(host, propertiesPanel, fieldMarks, wiring.textLimits, (event) => [searchWindow, report, resourceList].forEach((one) => one.settleOnPressOutside(event)))
 
   // Spec: IF-9, GR-20, GR-21, IMPS-1750
   /** @purity semi-pure-mutable */

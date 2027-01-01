@@ -569,9 +569,10 @@ export function searchWindowPainter(host: Document, layer: HTMLElement, onWordTy
   const rows = tableRowsKeeper(host, onRowsMoved)
   const filterLines = filterLinesKeeper(host)
   const typedWord = typedWordWatch(layer, onWordTyped)
-  const filterChanges = filterChangeWatch(layer, onWordTyped, identity.visibilityColumn, () => rows.listed())
   const keepFilterSearch = filterSearchKeeper(layer, filterLines.narrow)
   const textEntry = WINDOW_FOCUS.textEntryKeeper(host, layer)
+  // Why: a settled day is no longer an unsettled edit, so Esc takes the field back to it, not past it (IN-4).
+  const filterChanges = filterChangeWatch(layer, () => (textEntry.forgetTextEntry(), onWordTyped()), identity.visibilityColumn, () => rows.listed())
   const sizes = tableSizingKeeper(host, layer)
 
   /** @purity non-pure */
@@ -605,7 +606,7 @@ export function searchWindowPainter(host: Document, layer: HTMLElement, onWordTy
   return {
     draw: drawnWithRowRevealed(draw, rows.reveal),
     takeWord: typedWord.takeTypedWord,
-    takeFilterChanges: filterChanges.takeFilterChanges,
+    ...filterChanges,
     answerAt: (asked: PointAsked): ScreenPart | null =>
       withPressedWindowFilter(tableWindowPartAt(layer.firstElementChild, placed, asked, identity.role, sizes.floorDrawn()), asked.first, layer, filterLines.listed),
     focusWord: (): boolean => focusSearchWordIn(layer),
