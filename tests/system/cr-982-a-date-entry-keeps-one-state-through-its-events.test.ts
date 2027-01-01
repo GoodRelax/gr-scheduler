@@ -15,10 +15,13 @@ const TASKS = 4
 // Why: the browser's own language orders the parts of a date: month first in English, year first in Japanese.
 const ORDERS = [['en', TYPED], ['ja', '20270602']] as const
 
+// Why: a 0 typed into an empty entry is no value yet, and the browser still answers that the entry is empty.
+const DAYS_FROM_ZERO = [['en', '01152027', '2027-01-15'], ['en', '01022027', '2027-01-02'], ['en-GB', '02062027', '2027-06-02']] as const
+
 const browsers = new Map<string, Browser>()
 
 test.beforeAll(async () => {
-  for (const [language] of ORDERS) browsers.set(language, await launchReferenceBrowser(language))
+  for (const language of ['en', 'en-GB', 'ja'] as const) browsers.set(language, await launchReferenceBrowser(language))
 })
 
 test.afterAll(async () => {
@@ -67,6 +70,18 @@ for (const [language, digits] of ORDERS) {
         await pressKey(page, 'Enter')
         expect(await page.locator(SINCE).first().inputValue()).toBe(typed === digits ? TYPED_DAY : TYPED_DAY.replace('2027', '2026'))
       }
+    })
+  })
+}
+
+// Spec: IN-6, SV-7
+for (const [language, digits, day] of DAYS_FROM_ZERO) {
+  test(`SCN-880 UC-015: a day whose digits begin with 0 is taken whole by an empty bound (${language}, ${digits})`, async () => {
+    await inStage(language, TASKS, async (page) => {
+      await openBound(page)
+      await typeWhole(page, digits)
+      await pressKey(page, 'Enter')
+      expect(await page.locator(SINCE).first().inputValue()).toBe(day)
     })
   })
 }

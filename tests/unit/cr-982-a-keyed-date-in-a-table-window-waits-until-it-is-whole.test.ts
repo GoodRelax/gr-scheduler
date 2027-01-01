@@ -217,6 +217,16 @@ describe('SCN-870 a day typed into the After Fix date of a proposal is taken who
     expect(at.changes()).toEqual([])
   })
 
+  // Why: Chromium answers that an entry holding only a typed 0 is empty.
+  it('a 0 typed into an empty bound is half typed, not emptied, and the caret stays', () => {
+    const at = bench()
+    at.since.validity = { badInput: false, valid: true }
+    at.fire(at.since, 'keydown', '0')
+    at.fire(at.since, 'keyup', '0')
+    expect(at.starts()).toEqual([])
+    expect(at.changes()).toEqual([])
+  })
+
   it('a part deleted while the others stand is half typed, not emptied', () => {
     const at = bench()
     at.fire(at.date, 'keydown', 'Delete')

@@ -273,6 +273,7 @@ export function listedRowsOf(table: DrawnTable): ListedRows {
 const HOST_ENTER_KEY = 'Enter'
 const HOST_CALENDAR_KEYS: ReadonlySet<string> = new Set([' ', 'F4'])
 const HOST_STILL_KEYS: ReadonlySet<string> = new Set(['ArrowLeft', 'ArrowRight', 'Shift', 'Control', 'Alt', 'Meta', HOST_ENTER_KEY])
+const HOST_DELETING_KEYS: ReadonlySet<string> = new Set(['Delete', 'Backspace'])
 const HOST_PRESS_ENDS: ReadonlySet<string> = new Set(['pointerup', 'pointercancel', 'lostpointercapture'])
 const HOST_AFTER_PRESS: readonly string[] = [...HOST_PRESS_ENDS, 'pointermove', 'keyup']
 
@@ -326,9 +327,10 @@ function drawWaitOf(host: Document | undefined, ask: () => void) {
   }
 }
 
+// Trap: the host answers that an entry holding only a typed 0 is empty too, so only a deleting key empties one.
 /** @purity semi-pure-mutable */
-function isEmptied(control: HTMLInputElement): boolean {
-  return control.value === '' && control.validity?.badInput !== true
+function isEmptiedBy(event: KeyboardEvent, control: HTMLInputElement): boolean {
+  return HOST_DELETING_KEYS.has(event.key) && control.value === '' && control.validity?.badInput !== true
 }
 
 // Spec: IN-6
@@ -381,9 +383,9 @@ function dateEntryOf(layer: HTMLElement, hands: DateEntryHands) {
       state = { kind: 'keyed', control, valueAtStart: control.value, isTyping }
     }
   })
-  // Why: the host raises input for the first part deleted only, so the key going up tells that the last part is gone (IN-6).
-  layer.addEventListener('keyup', /** @purity non-pure */ () => {
-    if (state.kind !== 'keyed' || !state.isTyping || !isEmptied(state.control)) return
+  // Why: the host raises input for the first part deleted only, so a deleting key going up tells that the last part is gone (IN-6).
+  layer.addEventListener('keyup', /** @purity non-pure */ (event: KeyboardEvent) => {
+    if (state.kind !== 'keyed' || !state.isTyping || !isEmptiedBy(event, state.control)) return
     const { control } = state
     end('settled')
     startAtFirstPart(control)
