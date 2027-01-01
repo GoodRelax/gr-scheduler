@@ -62,6 +62,7 @@ function fixAfterElement(host: Document, fix: FixCell): HTMLElement | null {
   for (const [bound, day] of Object.entries(fix.dateBounds ?? {})) field.setAttribute(bound, day)
   field.style.minWidth = `${dateEntryWidthOf(false)}em`
   field.value = fix.date.slice(0, 10)
+  field.setAttribute('value', field.value)
   if (fix.dateNote === null || fix.dateNote === '') return field
   const held = made(host, 'span', 'white-space:nowrap;')
   held.replaceChildren(field, ` ${fix.dateNote}`)

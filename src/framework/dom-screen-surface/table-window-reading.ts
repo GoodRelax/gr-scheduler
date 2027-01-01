@@ -329,6 +329,7 @@ function keyedDateHoldOf(layer: HTMLElement, settled: (control: HTMLInputElement
     if (held.control.validity?.valid === false) held.control.value = held.valueAtStart
     else if (held.control.value !== held.valueAtStart) settled(held.control)
   }
+  const isEmptied = (control: HTMLInputElement): boolean => control.value === '' && control.validity?.badInput !== true
   layer.addEventListener('keydown', /** @purity non-pure */ (event: KeyboardEvent) => {
     const control = event.target as HTMLInputElement | null
     if (control === null || !isDateEntry(control)) return
@@ -340,6 +341,10 @@ function keyedDateHoldOf(layer: HTMLElement, settled: (control: HTMLInputElement
       state = { kind: 'keyed', control, valueAtStart: control.value, isTyping }
     }
   })
+  // Why: the host raises input for the first part deleted only, so the key going up tells that the last part is gone (IN-6).
+  layer.addEventListener('keyup', /** @purity non-pure */ () => {
+    if (state.kind === 'keyed' && state.isTyping && isEmptied(state.control)) settle()
+  })
   layer.addEventListener('focusout', settle)
   return {
     settle,
@@ -347,7 +352,7 @@ function keyedDateHoldOf(layer: HTMLElement, settled: (control: HTMLInputElement
     /** @purity non-pure */
     isAnswered: (control: HTMLInputElement | null): boolean => {
       if (state.kind === 'idle' || control !== state.control) return false
-      if (!state.isTyping || (control.value === '' && control.validity?.badInput !== true)) settle()
+      if (!state.isTyping || isEmptied(state.control)) settle()
       return true
     },
     /** @purity non-pure */
@@ -360,15 +365,30 @@ function keyedDateHoldOf(layer: HTMLElement, settled: (control: HTMLInputElement
   }
 }
 
-// Spec: IN-6
+// Spec: WB-8, WB-9, GR-28
+/** @purity pure */
+function drawnPanelAtPlaceOf(drawn: TableWindowView, asked: TableWindowView): TableWindowView {
+  const widths = new Map(asked.columns.map((column) => [column.column, column.width]))
+  const columns = drawn.columns.map((column) => ({ ...column, width: widths.get(column.column) ?? column.width }))
+  return { ...drawn, at: asked.at, size: asked.size, canvas: asked.canvas, columns }
+}
+
+// Spec: IN-6, WB-8
 // Why: a declined drawing is owed, so the next frame draws it; a window that closes is never kept on the screen.
+// Meanwhile the drawn window still follows the pointer that moves it: its place and widths rebuild no control.
 /** @purity non-pure */
 export function drawnUnlessHeld(draw: PanelDraw, isDrawHeld: () => boolean): PanelDraw {
   let isOwed = false
+  let drawn: TableWindowView | null = null
   return /** @purity non-pure */ (panel, isChanged, anchorsOf) => {
     isOwed = isOwed || isChanged
-    if (!isOwed || (isDrawHeld() && panel !== null && panel !== undefined)) return
+    if (!isOwed) return
+    if (panel !== null && panel !== undefined && isDrawHeld()) {
+      if (isChanged && drawn !== null) draw(drawnPanelAtPlaceOf(drawn, panel), true, anchorsOf)
+      return
+    }
     isOwed = false
+    drawn = panel ?? null
     draw(panel, true, anchorsOf)
   }
 }
@@ -388,6 +408,8 @@ export function filterChangeWatch(
     const change = filterChangeOf(control, layer, visibilityColumn, listedOf)
     if (change === null) return
     changes = [...changes, change]
+    // Why: an emptied fix date means the proposed day again (IMPS-664); with no tick to take off, no redraw puts it back.
+    if (control !== null && change.kind === 'fixPick' && change.part === 'date' && change.value === '') control.value = control.getAttribute('value') ?? ''
     onChanged()
   }
   const keyedDate = keyedDateHoldOf(layer, noteChange, hands.isEnterTaken ?? (() => false))

@@ -38,8 +38,9 @@ const HEADER_COMMANDS_SCROLL_EVENTS = ['wheel', 'focusin', 'scroll']
 const LINK_GUARDS: readonly string[] = ['pointerdown', 'pointerup', 'keydown']
 // Why: the search word field hears composition, so a word still being converted is not sent.
 const TEXT_ENTRY_EVENTS: readonly string[] = ['input', 'compositionstart', 'compositionend']
-// Why: IN-6 (CR-982): a date keyed in a table window is held until Enter or until the focus leaves, so its layer hears both.
-const KEYED_DATE_EVENTS: readonly string[] = ['keydown', 'focusout']
+// Why: IN-6 (CR-982): a date keyed in a table window is held until Enter or until the focus leaves, so its layer hears both;
+// the key going up tells that the last part was deleted, for which the browser raises no input.
+const KEYED_DATE_EVENTS: readonly string[] = ['keydown', 'keyup', 'focusout']
 
 // Why: U-30, U-34 and U-35 spell two names in one cell, so the copy is a list of
 // names, not of rows; readsFromTable checks it against the .md.

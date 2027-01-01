@@ -2,9 +2,10 @@
 
 import { describe, expect, it } from 'vitest'
 
+import { delayDiagnosisReportWithPick, type DelayFixHoldingWindow } from '../../src/adapter/screen-renderer/delay-fix-tables'
 import { isDateEntry } from '../../src/framework/dom-screen-surface/field-editing'
 import { fixControlOf, type FixCell } from '../../src/framework/dom-screen-surface/delay-fix-cells-drawing'
-import { drawnUnlessHeld, filterChangeWatch } from '../../src/framework/dom-screen-surface/table-window-reading'
+import { WINDOW_FOCUS, drawnUnlessHeld, filterChangeWatch } from '../../src/framework/dom-screen-surface/table-window-reading'
 import { stage, type FakeElement, type FakeEvent, type Stage } from '../fixtures/fake-browser'
 
 const KEY = 'data-delay-fix-key'
@@ -23,6 +24,7 @@ interface Bench {
   readonly until: Entry
   readonly list: Entry
   readonly asked: () => number
+  readonly hostListenerCount: () => number
   readonly isDrawHeld: () => boolean
   readonly noteStands: (isStanding: boolean) => void
   readonly changes: () => readonly unknown[]
@@ -54,6 +56,7 @@ function bench(): Bench {
   const until = controlOf(built, { type: 'date', [BOUND]: 'until' })
   const list = controlOf(built, { [KEY]: 'row-3', [PART]: 'choice' })
   date.value = '2026-11-30'
+  date.setAttribute('value', '2026-11-30')
   until.value = ''
   since.value = ''
   menu.replaceChildren(since, until)
@@ -77,6 +80,7 @@ function bench(): Bench {
     isDrawHeld: () => watch.isDrawHeld(),
     noteStands: (isStanding) => void (isNoteStanding = isStanding),
     asked: () => asked,
+    hostListenerCount: () => (built.hostListeners ?? []).length,
     changes: () => watch.takeFilterChanges(),
     key: (control, pressed, value) => {
       fire(control, 'keydown', pressed)
@@ -93,6 +97,18 @@ const KEYED: readonly (readonly [string, string])[] = [
 ]
 
 const picked = (value: string): unknown => ({ kind: 'fixPick', column: 'FM-8', key: 'row-1', part: 'date', value })
+
+function emptied(at: Bench, control: Entry, pressed: string): void {
+  for (const isLast of [false, false, true]) {
+    expect(at.fire(control, 'keydown', pressed).isStopped).toBe(false)
+    const isFirst = control.value !== ''
+    control.value = ''
+    control.validity = { badInput: !isLast, valid: isLast }
+    if (isFirst) at.fire(control, 'input')
+    if (!isLast) expect(at.changes(), 'a part still stands').toEqual([])
+    at.fire(control, 'keyup', pressed)
+  }
+}
 
 function keyedWhole(): Bench {
   const at = bench()
@@ -170,15 +186,25 @@ describe('SCN-790 a day typed into the After Fix date of a proposal is taken who
     }
   })
 
-  it.each(['Delete', 'Backspace'])('%s is left to the browser, and a field it emptied is taken at once (IN-5a, IN-6)', (pressed) => {
+  // Why: as Chromium sends it: input for the first part deleted only, since the value is empty from then on (PR 371, A-2).
+  it.each(['Delete', 'Backspace'])('%s is left to the browser, and the press that clears the last part takes the empty field at once (IN-5a, IN-6)', (pressed) => {
     const at = bench()
-    expect(at.fire(at.date, 'keydown', pressed).isStopped).toBe(false)
-    at.date.value = ''
-    at.fire(at.date, 'input')
+    emptied(at, at.date, pressed)
     expect(at.changes()).toEqual([picked('')])
-    at.fire(at.date, 'keydown', pressed)
+    expect(at.date.value, 'the proposed day stands again (IMPS-664)').toBe('2026-11-30')
     at.fire(at.date, 'focusout')
-    expect(at.changes(), 'an empty field emptied again is no change').toEqual([])
+    expect(at.changes()).toEqual([])
+  })
+
+  it('a bound emptied the same way is taken as no day at once, and emptied again is no change', () => {
+    const at = bench()
+    at.since.value = '2026-12-02'
+    emptied(at, at.since, 'Delete')
+    expect(at.changes()).toEqual([{ kind: 'bound', column: 'SQ-3', bound: 'since', day: null }])
+    at.fire(at.since, 'keydown', 'Delete')
+    at.fire(at.since, 'keyup', 'Delete')
+    at.fire(at.since, 'focusout')
+    expect(at.changes()).toEqual([])
   })
 
   it('a part deleted while the others stand is half typed, not emptied', () => {
@@ -187,6 +213,7 @@ describe('SCN-790 a day typed into the After Fix date of a proposal is taken who
     at.date.value = ''
     at.date.validity = { badInput: true, valid: false }
     at.fire(at.date, 'input')
+    at.fire(at.date, 'keyup', 'Delete')
     expect(at.changes()).toEqual([])
   })
 
@@ -261,6 +288,7 @@ describe('the drawing waits while a day is keyed and while the press that took i
     expect(at.isDrawHeld()).toBe(false)
     at.fire(at.outside, 'pointermove')
     expect(at.asked(), 'nothing is asked once it is drawn').toBe(before + 1)
+    expect(at.hostListenerCount(), 'the page is listened to only while the press lasts').toBe(0)
   })
 
   it('a press outside the window holds no drawing', () => {
@@ -283,6 +311,57 @@ describe('the drawing waits while a day is keyed and while the press that took i
     draw(panel, false, () => new Map())
     draw(panel, false, () => new Map())
     expect(drawn).toEqual([null, panel])
+  })
+})
+
+// Spec: WB-8, WB-9, GR-28
+describe('a window whose drawing waits still follows the pointer that moves it', () => {
+  it('draws the held content at the asked place, size and column widths, then the content that waited', () => {
+    let isHeld = false
+    const drawn: unknown[] = []
+    const draw = drawnUnlessHeld((panel) => void drawn.push(panel), () => isHeld)
+    const panelOf = (word: string, x: number, width: number) => ({ word, at: { x, y: 0 }, size: null, canvas: null, columns: [{ column: 'DT-1', heading: word, width }] })
+    const ask = (panel: unknown, isChanged: boolean): void => draw(panel as never, isChanged, () => new Map())
+    ask(panelOf('old', 0, 50), true)
+    isHeld = true
+    ask(panelOf('new', 30, 80), true)
+    ask(panelOf('new', 30, 80), false)
+    const moved = { ...panelOf('old', 30, 80), columns: [{ column: 'DT-1', heading: 'old', width: 80 }] }
+    expect(drawn).toEqual([panelOf('old', 0, 50), moved])
+    isHeld = false
+    ask(panelOf('new', 30, 80), false)
+    expect(drawn).toEqual([panelOf('old', 0, 50), moved, panelOf('new', 30, 80)])
+  })
+})
+
+// Spec: IN-6, IN-5a, FM-8, SV-7
+describe('a press outside a date lets go of it, so the next key is not keyed into it', () => {
+  it.each([['outside the window', false, 'none'], ['elsewhere in the window', true, 'window'], ['on the date itself', null, 'date']] as const)('a press %s', (_name, isInside, focusedAfter) => {
+    const built = stage()
+    const layer = built.host.createElement('div') as unknown as FakeElement
+    const root = built.host.createElement('div') as unknown as FakeElement
+    const date = controlOf(built, { type: 'date', [KEY]: 'row-1', [PART]: 'date' })
+    const cell = built.host.createElement('div') as unknown as FakeElement
+    const schedule = built.host.createElement('div') as unknown as FakeElement
+    let focused = 'date'
+    Object.assign(root, { focus: () => (focused = 'window') })
+    Object.assign(date, { blur: () => (focused = 'none') })
+    root.replaceChildren(date, cell)
+    layer.replaceChildren(root)
+    const host = { activeElement: date } as unknown as Document
+    const pressed = isInside === null ? date : isInside ? cell : schedule
+    WINDOW_FOCUS.textEntryKeeper(host, layer as unknown as HTMLElement).leaveDateOnPressOutside(pressed as unknown as Element)
+    expect(focused).toBe(focusedAfter)
+  })
+})
+
+// Spec: IMPS-664, RW-16
+describe('the tick that came with a typed date goes with it', () => {
+  it('a date typed and then emptied leaves the row unticked, with no date of its own', () => {
+    const change = (value: string) => ({ kind: 'fixPick', column: 'FM-8', key: 'row-1', part: 'date', value }) as const
+    const typed = delayDiagnosisReportWithPick<DelayFixHoldingWindow>({}, change('2026-12-02'))
+    expect(typed.fixes?.picks['row-1']).toMatchObject({ date: '2026-12-02', checked: true })
+    expect(delayDiagnosisReportWithPick(typed, change('')).fixes?.picks['row-1']).toMatchObject({ date: null, checked: false })
   })
 })
 

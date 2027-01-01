@@ -608,6 +608,12 @@ export function searchWindowPainter(host: Document, layer: HTMLElement, onWordTy
     draw: drawnWithRowRevealed(drawnUnlessHeld(draw, filterChanges.isDrawHeld), rows.reveal),
     takeWord: typedWord.takeTypedWord,
     ...filterChanges,
+    // Trap: settle first; the focus leaving the field settles it too, without noting the press the drawing waits for.
+    /** @purity non-pure */
+    settleOnPressOutside: (event: Event): void => {
+      filterChanges.settleOnPressOutside(event)
+      textEntry.leaveDateOnPressOutside(event.target as Element | null)
+    },
     answerAt: (asked: PointAsked): ScreenPart | null =>
       withPressedWindowFilter(tableWindowPartAt(layer.firstElementChild, placed, asked, identity.role, sizes.floorDrawn()), asked.first, layer, filterLines.listed),
     focusWord: (): boolean => focusSearchWordIn(layer),

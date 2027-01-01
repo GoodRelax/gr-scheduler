@@ -15,10 +15,10 @@ what this reading does not see.
 | `contract` | TS-5 | VT-2 | 691 | 8869 | 9 | 0 | 13 | 6 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
-| `system` | TS-3 | - | 228 | 1517 | 2 | 0 | 0 | 0 |
-| `unit` | TS-6 | - | 349 | 5749 | 0 | 1 | 2 | 5 |
+| `system` | TS-3 | - | 228 | 1521 | 2 | 0 | 0 | 0 |
+| `unit` | TS-6 | - | 349 | 5753 | 0 | 1 | 2 | 5 |
 | `use-case` | TS-1 | VT-1 | 23 | 41 | 0 | 0 | 0 | 0 |
-| **all** | | | 1297 | 16269 | 11 | 1 | 15 | 11 |
+| **all** | | | 1297 | 16277 | 11 | 1 | 15 | 11 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -227,7 +227,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/cr-951-kept-long-urls.test.ts` | isOverMsProjectUrlLimit (pure) | yes | 2 rows |
 | `tests/unit/cr-969-a-redrawn-search-table-counts-the-percent-with-little-work.test.ts` | actualToPlannedDurationPercentCounterOf (pure), advanceScreenSession (pure), instantOf (pure), searchWindowFromSession (pure), workingCalendarOf (pure), workingTimeCounterOf (pure) | yes | FR-012, NFR-002 |
 | `tests/unit/cr-973-a-redraw-keeps-the-focus-on-the-tabbed-button.test.ts` | drawnKeepingTabbedButton (non-pure), isTabbedButton (semi-pure-mutable), noteTabbed (non-pure) | - | - |
-| `tests/unit/cr-982-a-keyed-date-in-a-table-window-waits-until-it-is-whole.test.ts` | drawnUnlessHeld (non-pure), filterChangeWatch (non-pure), fixControlOf (non-pure), isDateEntry (semi-pure-mutable) | - | T-078 |
+| `tests/unit/cr-982-a-keyed-date-in-a-table-window-waits-until-it-is-whole.test.ts` | delayDiagnosisReportWithPick (pure), drawnUnlessHeld (non-pure), filterChangeWatch (non-pure), fixControlOf (non-pure), isDateEntry (semi-pure-mutable) | - | T-078 |
 | `tests/unit/dfc-1620-an-fs-chain-that-starts-the-next-morning-carries-the-whole-delay.test.ts` | documentFromJson (pure) | yes | T-313, T-314 |
 | `tests/unit/dfc-1991-sl-4-a-shift-drag-keeps-the-selection.test.ts` | commandFromInput (pure), grabSizesOf (pure), itemAtPointer (untagged), pressedRowOf (pure), selectionFromInput (pure), selectionOfAll (pure) | - | T-206, T-270 |
 | `tests/unit/dfc-2571-the-actual-floor-while-time-is-shown.test.ts` | editTask (pure), instantOf (pure), xOfInstant (pure) | yes | FR-011, T-378 |
@@ -1222,7 +1222,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/system/cr-951-the-shown-text-is-the-document-text.test.ts` | 7 | FR-035 | - | T-103 | CM-105, EX-60, IN-4, IN-6, IO-2, OP-19, PR-1, PR-2, PR-51, PR-52, PR-58 | - | - | - | - |
 | `tests/system/cr-966-the-rows-of-the-open-as-dialog-answer-a-press.test.ts` | 4 | FR-029, UC-014, UC-018 | - | T-212 | EZ-2, IC-52, MG-14, OP-3, OP-16, RS-72, S-124, U-62 | - | - | - | - |
 | `tests/system/cr-973-enter-and-space-press-a-tabbed-button.test.ts` | 17 | - | - | - | CV-9, IC-21, IC-125, IC-126, IF-9, IN-5a, NT-8, SK-19 | - | - | - | - |
-| `tests/system/cr-982-a-keyed-date-in-a-table-window-is-taken-whole.test.ts` | 5 | UC-015 | - | - | FM-8, IN-6, SV-7 | - | - | - | - |
+| `tests/system/cr-982-a-keyed-date-in-a-table-window-is-taken-whole.test.ts` | 9 | UC-015 | - | - | FM-8, IN-5a, IN-6, SV-7, WB-8 | - | - | - | - |
 | `tests/system/dfc-2178-a-plain-wheel-leaves-a-focused-number-alone.test.ts` | 3 | - | - | T-025, T-103 | MC-6, MH-4, MK-1, S-197 | - | - | - | - |
 | `tests/system/dfc-2309-a-refused-open-tells-rs-25-and-leaves-the-document.test.ts` | 3 | FR-023, FR-076, UC-010, UC-018 | - | T-233 | IC-1, NT-1, RS-11, RS-25, RS-91 | - | - | - | - |
 | `tests/system/dfc-2980-the-marker-pull-writes-the-actual-in-the-shipped-build.test.ts` | 1 | FR-095, FR-107 | - | T-245, T-267, T-270 | GA-5, GO-9, PE-8, QN-5 | - | - | - | - |
@@ -1506,7 +1506,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/cr-951-kept-long-urls.test.ts` | 1 | - | - | - | EX-60, MG-17 | - | - | - | - |
 | `tests/unit/cr-969-a-redrawn-search-table-counts-the-percent-with-little-work.test.ts` | 3 | FR-012, NFR-002 | - | - | GR-28, MC-8, SQ-11 | - | - | - | - |
 | `tests/unit/cr-973-a-redraw-keeps-the-focus-on-the-tabbed-button.test.ts` | 11 | - | - | - | - | - | - | - | - |
-| `tests/unit/cr-982-a-keyed-date-in-a-table-window-waits-until-it-is-whole.test.ts` | 20 | - | - | T-078 | FM-8, IN-1, IN-5a, IN-6, NT-8, S-119, S-120, SV-7 | - | - | - | - |
+| `tests/unit/cr-982-a-keyed-date-in-a-table-window-waits-until-it-is-whole.test.ts` | 24 | - | - | T-078 | FM-8, GR-28, IN-1, IN-5a, IN-6, NT-8, RW-16, S-119, S-120, SV-7, WB-8, WB-9 | - | - | - | - |
 | `tests/unit/dfc-1620-an-fs-chain-that-starts-the-next-morning-carries-the-whole-delay.test.ts` | 4 | - | - | T-313, T-314 | BD-2, BD-4, S-128 | - | - | - | - |
 | `tests/unit/dfc-1991-sl-4-a-shift-drag-keeps-the-selection.test.ts` | 8 | - | - | T-206, T-270 | PE-1, S-208, SL-4, SL-7a, TC-5 | - | - | - | - |
 | `tests/unit/dfc-2571-the-actual-floor-while-time-is-shown.test.ts` | 13 | FR-011 | - | T-378 | GO-3, GO-5, IV-21, SG-1, SG-2 | - | - | - | - |

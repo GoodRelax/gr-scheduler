@@ -2,7 +2,7 @@
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { openDocument, openStage, pressEntrance, settle, type Stage } from './cr-570-tree-state-stage'
-import { CLEARING_UP_MS, launchReferenceBrowser } from './live-app'
+import { CLEARING_UP_MS, barPointOf, launchReferenceBrowser } from './live-app'
 import { readDocumentOf, taskGroupsDocument } from './w3-t1-stage'
 
 const DIAGNOSE = 'IC-107'
@@ -30,18 +30,18 @@ test.afterAll(async () => {
 
 // Why: a task planned before the status date with no actual start has one proposal, a suggested actual start.
 /** @purity pure */
-function lateDocument(): string {
-  const base = JSON.parse(taskGroupsDocument({ rows: 1, parentTaskOf: {} })) as { scheduleData: { project: { statusDate?: string }; tasks: Record<string, unknown>[] } }
+function lateDocument(rows = 1): string {
+  const base = JSON.parse(taskGroupsDocument({ rows, parentTaskOf: {} })) as { scheduleData: { project: { statusDate?: string }; tasks: Record<string, unknown>[] } }
   base.scheduleData.project.statusDate = '2027-06-10T17:00:00'
   Object.assign(base.scheduleData.tasks[0] ?? {}, { start: '2027-05-31T08:00:00', finish: '2027-06-18T17:00:00' })
   return JSON.stringify(base)
 }
 
 /** @purity non-pure */
-async function reportOpened(): Promise<Stage> {
+async function reportOpened(rows?: number): Promise<Stage> {
   if (browser === null) throw new Error('no browser')
   const opened = await openStage(browser)
-  await openDocument(opened.page, 'cr-982.json', lateDocument())
+  await openDocument(opened.page, 'cr-982.json', lateDocument(rows))
   expect(await pressEntrance(opened.page, DIAGNOSE), 'IC-107 is on the screen').toBe(true)
   return opened
 }
@@ -132,6 +132,186 @@ test('SCN-792 UC-015: Delete in the date of a fix proposal deletes no selected t
     await settle(page)
     expect(await page.locator('[data-confirmation-answer]').count(), 'nothing asks about a deletion').toBe(0)
     expect(await count()).toBe(before)
+  } finally {
+    await close()
+  }
+})
+
+const QUESTION = '[data-confirmation-answer]'
+const PALETTE = '[data-role="Command Palette"]'
+const TASKS = 4
+
+/** @purity semi-pure-mutable */
+async function taskCount(page: Page): Promise<number> {
+  return (await readDocumentOf(page)).scheduleData.tasks.length
+}
+
+/** @purity non-pure */
+async function pressTask(page: Page, uid: number): Promise<void> {
+  const at = await barPointOf(page, [uid])
+  if (at === null) throw new Error(`no bar of task ${String(uid)} can be pressed`)
+  await page.mouse.click(at.x, at.y)
+  await settle(page)
+}
+
+/** @purity non-pure */
+async function pressKey(page: Page, key: string): Promise<void> {
+  await page.keyboard.press(key)
+  await settle(page)
+}
+
+/** @purity semi-pure-mutable */
+async function isPaletteShown(page: Page): Promise<boolean> {
+  return page.locator(PALETTE).first().isVisible()
+}
+
+const REPORT = '[data-role="Delay Diagnosis Report"]'
+
+/** @purity semi-pure-mutable */
+async function titleBarPoint(page: Page): Promise<{ x: number; y: number }> {
+  const box = await page.locator(REPORT).first().boundingBox()
+  if (box === null) throw new Error('the report is not drawn')
+  return { x: box.x + box.width / 2, y: box.y + 9 }
+}
+
+/** @purity non-pure */
+async function pressTitleBar(page: Page): Promise<void> {
+  const at = await titleBarPoint(page)
+  await page.mouse.click(at.x, at.y)
+  await settle(page)
+}
+
+interface KeysAnswered {
+  readonly pasted: number
+  readonly deleted: number
+  readonly isPaletteMoved: boolean
+  readonly isNewDocumentAsked: boolean
+}
+
+// Why: n comes last: it puts a question over the page.
+/** @purity non-pure */
+async function keysAnswered(page: Page): Promise<KeysAnswered> {
+  const before = await taskCount(page)
+  await pressKey(page, 'Control+c')
+  await pressKey(page, 'Control+v')
+  const pasted = await taskCount(page)
+  const wasShown = await isPaletteShown(page)
+  await pressKey(page, 'p')
+  const isPaletteMoved = (await isPaletteShown(page)) !== wasShown
+  await pressKey(page, 'Delete')
+  const deleted = await taskCount(page)
+  await pressKey(page, 'n')
+  return { pasted: pasted - before, deleted: pasted - deleted, isPaletteMoved, isNewDocumentAsked: (await page.locator(QUESTION).count()) > 0 }
+}
+
+const TAKEN_BY_THE_FIELD: KeysAnswered = { pasted: 0, deleted: 0, isPaletteMoved: false, isNewDocumentAsked: false }
+const TAKEN_BY_THE_SCHEDULE: KeysAnswered = { pasted: 1, deleted: 1, isPaletteMoved: true, isNewDocumentAsked: true }
+
+type Opening = (page: Page) => Promise<void>
+
+/** @purity non-pure */
+const openFixDate: Opening = async (page) => {
+  await pressEntrance(page, SHOW_PROPOSALS)
+  await page.locator(FIX_DATE).first().click({ position: { x: 12, y: 8 } })
+}
+
+/** @purity non-pure */
+const openBound: Opening = async (page) => {
+  await page.locator(START_FILTER).first().click()
+  await settle(page)
+  await page.locator(SINCE).first().click({ position: { x: 12, y: 8 } })
+}
+
+/** @purity semi-pure-mutable */
+async function isInADate(page: Page): Promise<boolean> {
+  return page.evaluate(() => (document.activeElement as HTMLInputElement | null)?.type === 'date')
+}
+
+/** @purity non-pure */
+async function typeWhole(page: Page): Promise<void> {
+  for (const digit of TYPED) await pressKey(page, digit)
+}
+
+// Spec: IN-5a, IN-6, FM-8, SV-7
+for (const [name, open] of [['the date of a fix proposal', openFixDate], ['a bound of a date filter', openBound]] as const) {
+  const rows: readonly (readonly [string, (page: Page) => Promise<void>, KeysAnswered])[] = [
+    ['while the focus is in the field', async () => undefined, TAKEN_BY_THE_FIELD],
+    ['after a day is typed', typeWhole, TAKEN_BY_THE_FIELD],
+    ['after Esc has left the field', async (page) => (await pressKey(page, 'Escape'), expect(await isInADate(page)).toBe(false)), TAKEN_BY_THE_SCHEDULE],
+    ['after a day is typed and the title bar of the window is pressed', async (page) => (await typeWhole(page), await pressTitleBar(page), expect(await isInADate(page)).toBe(false)), TAKEN_BY_THE_SCHEDULE],
+    ['after a task is pressed', (page) => pressTask(page, 2), TAKEN_BY_THE_SCHEDULE],
+    ['after a day is typed and a task is pressed', async (page) => (await typeWhole(page), await pressTask(page, 2)), TAKEN_BY_THE_SCHEDULE],
+  ]
+  for (const [place, go, answered] of rows) {
+    test(`SCN-793 UC-015: ${name}: the keys ${place}`, async () => {
+      const { page, close } = await reportOpened(TASKS)
+      try {
+        await pressTask(page, 3)
+        await open(page)
+        await go(page)
+        expect(await keysAnswered(page)).toEqual(answered)
+      } finally {
+        await close()
+      }
+    })
+  }
+}
+
+test('SCN-794 UC-015: a bound emptied part by part is taken as empty by the key that clears the last part', async () => {
+  const { page, close } = await reportOpened(TASKS)
+  try {
+    const rows = page.locator('[data-role="Delay Diagnosis Report"] tbody tr')
+    const before = await rows.count()
+    await openBound(page)
+    await typeWhole(page)
+    await pressKey(page, 'Enter')
+    expect(await rows.count(), 'the filter leaves rows out').toBeLessThan(before)
+    await page.locator(SINCE).first().click({ position: { x: 12, y: 8 } })
+    for (const key of ['Delete', 'ArrowRight', 'Delete', 'ArrowRight']) await pressKey(page, key)
+    expect(await rows.count(), 'a part still stands').toBeLessThan(before)
+    await pressKey(page, 'Delete')
+    expect(await rows.count()).toBe(before)
+  } finally {
+    await close()
+  }
+})
+
+test('SCN-795 UC-015: a fix date emptied after Enter shows the proposed day, unticked, and fixes nothing', async () => {
+  const { page, close } = await reportOpened()
+  try {
+    const tick = page.locator(`${PROPOSALS} input[data-delay-fix-part="check"]`).first()
+    const date = page.locator(FIX_DATE).first()
+    await pressEntrance(page, SHOW_PROPOSALS)
+    const proposed = await date.inputValue()
+    for (const isTyped of [true, false]) {
+      await date.click({ position: { x: 12, y: 8 } })
+      if (isTyped) await typeWhole(page)
+      if (isTyped) await pressKey(page, 'Enter')
+      expect(await tick.isChecked()).toBe(isTyped)
+      await date.click({ position: { x: 12, y: 8 } })
+      for (const key of ['Delete', 'ArrowRight', 'Delete', 'ArrowRight', 'Delete']) await pressKey(page, key)
+      expect([await date.inputValue(), await tick.isChecked()]).toEqual([proposed, false])
+    }
+  } finally {
+    await close()
+  }
+})
+
+test('SCN-796 UC-015: the window follows the pointer that drags its title bar right after a day is typed (WB-8)', async () => {
+  const { page, close } = await reportOpened()
+  try {
+    await openFixDate(page)
+    await typeWhole(page)
+    const from = await titleBarPoint(page)
+    await page.mouse.move(from.x, from.y)
+    await page.mouse.down()
+    await page.mouse.move(from.x + 120, from.y - 90, { steps: 4 })
+    await settle(page)
+    const held = await titleBarPoint(page)
+    await page.mouse.up()
+    await settle(page)
+    expect([held, await titleBarPoint(page)]).toEqual([{ x: from.x + 120, y: from.y - 90 }, { x: from.x + 120, y: from.y - 90 }])
+    expect(await page.locator(FIX_DATE).first().inputValue()).toBe(TYPED_DAY)
   } finally {
     await close()
   }

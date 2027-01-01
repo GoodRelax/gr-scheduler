@@ -192,10 +192,10 @@ export type DelayFixPickChange = Extract<SearchFilterChange, { readonly kind: 'f
 function pickAfterChange(held: DelayFixCheck | undefined, change: DelayFixPickChange): DelayFixCheck {
   const pick = held ?? { key: change.key, checked: null, choice: null, date: null }
   if (change.part === 'check') return { ...pick, checked: change.value === CHECK_MARK }
-  // Why: an emptied date leaves the proposed day, which a person ticks by hand (IMPS-664).
-  if (change.part === 'date') return change.value === '' ? { ...pick, date: null } : { ...pick, date: change.value, checked: true }
-  const choice = change.value === '' ? null : change.value
-  return { ...pick, choice, checked: choice !== null }
+  const written = change.value === '' ? null : change.value
+  // Why: an emptied date leaves the proposed day, which a person ticks by hand (IMPS-664), so the tick goes with the date.
+  if (change.part === 'date') return { ...pick, date: written, checked: written !== null }
+  return { ...pick, choice: written, checked: written !== null }
 }
 
 // Spec: RW-16, FM-1, FM-8
