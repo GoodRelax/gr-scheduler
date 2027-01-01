@@ -179,11 +179,14 @@ MSPDI の書き出しでも、タスクの数は同じだけ減った。
 
 | 段 | 所 | したこと |
 | --- | --- | --- |
-| 1 | `mspdi-codec.ts` の `highestUidRead` | GRS JSON と MSPDI の読み込みが、同じ関数でファイルの `uid` の最大を数える。前回予定を足した。`json-codec.ts` の `highestUidOf` は消した |
-| 2 | `task-create.ts` の `reusedUidRefusalOf` | `highestIssuedUid` が進んだ命令だけで、行の増えた配列の、命令が採った `uid` だけを見る。`edit-document.ts` に置くと手書きの行が 1,000 行を超えるので、表 T-239 を実装する `task-create.ts` に置いた |
+| 1 | `schedule.ts` の `highestUidIn`・`carriedUidsOf`・`UID_CEILING` | GRS JSON の読み込み・MSPDI の読み込み・合流が、同じ関数で `uid` の最大を数える。前回予定と、`passthroughAssignments` の `TaskUID`・`ResourceUID` も数える。Entity に置き、表 T-064 の `PI-1` に 3 つの名を足した。`json-codec.ts` の `highestUidOf`・`isUidLimitReached`、`mspdi-codec.ts` の `uidOfCarried`、`import-document.ts` の `highWaterOf` は消した |
+| 2 | `task-create.ts` の `issuedUidRefusalOf` | `highestIssuedUid` が進んだ命令だけで、行の増えた配列の、命令が採った `uid` だけを見る。`edit-document.ts` に置くと手書きの行が 1,000 行を超えるので、表 T-239 を実装する `task-create.ts` に置いた |
 | 3 | `schedule-invariants.ts` の `rowsInTreeOrder` | 子の一覧を親の主キーごとに 1 回だけ開く。行は省かない |
 | 4 | `action-carry-out.ts` の `startedDocumentOf` | 空の文書の `highestIssuedUid` を 0 にする |
-| 試験 | `tests/contract/cr-984-an-added-task-stays-in-the-saved-file.contract.test.ts` と `tests/unit/cr-984-rows-in-tree-order.test.ts` | `SCN-810`〜`SCN-819` と、`IMPS-2391` の重ね |
+| 5 | `merged-objects.ts` の `heldUidsOf` と `mergedTaskUids` | 合流で足す行の `uid` を、書き戻す行の `uid` と、名前の違う前回予定の `uid` に重ねない（`MG-20`） |
+| 6 | `merged-objects.ts` の `builtMerge` | 合流の後の `highestIssuedUid` が上限を超えたら `uidLimitReached`・`MG-19` で断る。人への文は `reasonOfImportRefusal` の 1 か所が選ぶので、オーナーが新しい文を決めたら、表 T-233 の行と、この関数だけを直せばよい |
+| 7 | `mspdi-codec.ts` の `splicedRows` | 書き戻す行を 1 回だけ書く（`EX-61`） |
+| 試験 | `tests/contract/cr-984-an-added-task-stays-in-the-saved-file.contract.test.ts` と `tests/unit/cr-984-rows-in-tree-order.test.ts` | `SCN-810`〜`SCN-819`・`SCN-844`〜`SCN-850` と、`IMPS-2391` の重ね |
 
 ### 4.2 コードの席に渡すこと（合流と書き戻す割り当て）
 

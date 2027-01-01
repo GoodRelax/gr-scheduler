@@ -1226,7 +1226,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 1002
+   "count": 1010
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1246,7 +1246,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/_source/erd.json",
-   "count": 96
+   "count": 98
   },
   {
    "from": "docs/spec/_source/published-entries.json",

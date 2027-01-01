@@ -7,7 +7,6 @@ import type { Document } from '../../entity/document-model/document/document'
 import type {
   Assignment,
   MspdiElement,
-  MspdiValue,
   Passthrough,
   Project,
   Resource,
@@ -17,7 +16,9 @@ import type {
 } from '../../entity/document-model/schedule/schedule'
 import {
   DATE_COLUMNS,
+  UID_CEILING,
   convertedDateTimeOf,
+  highestUidIn,
   isOverMsProjectUrlLimit,
   scheduleDataZoneKeyOf,
   workingCalendarOf,
@@ -558,7 +559,7 @@ function scheduleDataFromRoot(
     scheduleData: {
       ...read,
       sourceFormat: mspdiVersionOf(read),
-      highestIssuedUid: highestUidRead(read, 0),
+      highestIssuedUid: highestUidIn(read),
     },
     notices: [...calendars.notices, ...tasks.notices, ...resources.notices, ...assignments.notices],
     ...mspdiExclusionsOf(tasks),
@@ -568,50 +569,6 @@ function scheduleDataFromRoot(
 /** @purity pure */
 function withoutUndefined<Row extends object>(row: Row): Partial<Row> {
   return Object.fromEntries(Object.entries(row).filter(([, value]) => value !== undefined)) as Partial<Row>
-}
-
-const GREATEST_UID = 2147483647
-
-/** @purity pure */
-function isUidInRange(uid: number): boolean {
-  return uid >= 1 && uid <= GREATEST_UID
-}
-
-/** @purity pure */
-function textsOfValue(value: MspdiValue | undefined): readonly string[] {
-  if (typeof value === 'string') return [value]
-  return Array.isArray(value) ? value.flatMap(textsOfValue) : []
-}
-
-// Why: a held list of values is written as one UID element each, so every value of the list is a uid in the file.
-/** @purity pure */
-export function uidsOfCarried(row: { readonly mspdiElement: MspdiElement }): readonly number[] {
-  return textsOfValue(row.mspdiElement['UID'])
-    .map(wholeNumberOf)
-    .filter((uid) => uid !== null)
-    .filter(isUidInRange)
-}
-
-// Spec: AT-20, IMPS-2391
-// Why: a carried row and a baseline keep their uid in the file written back, so a new uid must pass them too.
-/** @purity pure */
-export function highestUidRead(scheduleData: ScheduleData, held: number): number {
-  const lists = [
-    scheduleData.tasks, scheduleData.resources, scheduleData.assignments,
-    scheduleData.calendars, scheduleData.baselineTasks,
-  ]
-  const carriedLists = [
-    scheduleData.passthroughTasks, scheduleData.passthroughResources,
-    scheduleData.passthroughAssignments, scheduleData.passthroughCalendars,
-  ]
-  let highest = held
-  for (const rows of lists) {
-    for (const row of rows ?? []) if (isUidInRange(row.uid)) highest = Math.max(highest, row.uid)
-  }
-  for (const rows of carriedLists) {
-    for (const row of rows ?? []) highest = Math.max(highest, ...uidsOfCarried(row))
-  }
-  return highest
 }
 
 // Spec: IMPS-876, IMPS-878
@@ -684,7 +641,7 @@ type RowReading<Row> =
 /** @purity pure */
 export function carriedReading(element: XmlElement, entity: string): RowReading<never> {
   if (integerColumn(element, 'UID') === 0 || isTrue(element, 'IsNull')) return { kind: 'carried' }
-  return { kind: 'carried', what: `has no UID from 1 to ${GREATEST_UID}, so it is carried back unchanged instead of becoming ${entity}` }
+  return { kind: 'carried', what: `has no UID from 1 to ${UID_CEILING}, so it is carried back unchanged instead of becoming ${entity}` }
 }
 
 /** @purity pure */

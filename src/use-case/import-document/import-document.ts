@@ -93,6 +93,7 @@ export type ImportRefusal =
   | { readonly reason: 'notValidated'; readonly rule: 'OP-5'; readonly what: string }
   | { readonly reason: 'unsavedEditsNotConfirmed'; readonly rule: 'OP-4'; readonly what: string }
   | { readonly reason: 'importCanceled'; readonly rule: 'MG-6'; readonly what: string }
+  | { readonly reason: 'uidLimitReached'; readonly rule: 'MG-19'; readonly what: string }
   | {
       readonly reason: 'mappingNotChosen'
       readonly rule: 'FR-022'
@@ -261,7 +262,7 @@ function restoredSettings(fromFile: DocumentSettings, defaults: DocumentSettings
 }
 
 /** @purity pure */
-function refuse(refusal: ImportRefusal): ImportOutcome {
+export function refuse(refusal: ImportRefusal): ImportOutcome {
   return { ok: false, refusal }
 }
 
@@ -484,7 +485,7 @@ function isSameNumberAndName(task: Task, held: TasksBySourceUid): boolean {
 // Spec: MG-3
 // Why: a task just drawn has no name, so two tasks without one count as named alike; else each return of a file adds it again.
 /** @purity pure */
-function isNamedAlike(one: Task, other: Task): boolean {
+export function isNamedAlike(one: Pick<Task, 'name'>, other: Pick<Task, 'name'>): boolean {
   return heldValue(one.name) === heldValue(other.name)
 }
 
@@ -624,20 +625,6 @@ function keptProfileRowsOf(current: Project, incoming: Project, incomingStartDat
 /** @purity pure */
 export function uidKeptUnlessHeld(uid: number, held: ReadonlySet<number>, highWater: number): number {
   return held.has(uid) ? highWater + 1 : uid
-}
-
-// Spec: IV-1, AT-20
-// Why: every row is scanned; an imported highestIssuedUid may be lower than its rows.
-/** @purity pure */
-export function highWaterOf(current: ScheduleData, incoming: ScheduleData): number {
-  let top = Math.max(current.highestIssuedUid ?? 0, incoming.highestIssuedUid ?? 0)
-  for (const lists of [mergeListsOf(current), mergeListsOf(incoming)]) {
-    for (const task of lists.tasks) top = Math.max(top, task.uid)
-    for (const resource of lists.resources) top = Math.max(top, resource.uid)
-    for (const assignment of lists.assignments) top = Math.max(top, assignment.uid)
-    for (const calendar of lists.calendars) top = Math.max(top, calendar.uid)
-  }
-  return top
 }
 
 /** @purity pure */

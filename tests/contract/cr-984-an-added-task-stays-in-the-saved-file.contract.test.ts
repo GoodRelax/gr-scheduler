@@ -1,4 +1,4 @@
-// File: cr-984-an-added-task-stays-in-the-saved-file.contract.test: CR-984: a row added to a file whose highestIssuedUid is too low stays in the saved file (SCN-810 to SCN-819).
+// File: cr-984-an-added-task-stays-in-the-saved-file.contract.test: CR-984: a row added to a file whose highestIssuedUid is too low stays in the saved file (SCN-810 to SCN-819, SCN-844 to SCN-850).
 
 import { afterEach, expect, it } from 'vitest'
 
@@ -7,10 +7,10 @@ import { documentFromJson, jsonFromDocument, mspdiFromDocument } from '../../src
 import type { Document } from '../../src/entity/document-model/document/document'
 import type { ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import { editDocument, withTaskSubtreesDropped, type DocumentCommand } from '../../src/use-case/edit-document/edit-document'
-import { importDocument } from '../../src/use-case/import-document/import-document'
+import { importDocument, type ImportOutcome } from '../../src/use-case/import-document/import-document'
 import { validateImportedDocument } from '../../src/use-case/validate-imported-document/validate-imported-document'
 import { commandsOf } from './cr-606-stage'
-import { replaceWith, shellStage, surfaceOfEntrance } from './cr-610-file-flow-stage'
+import { closeImportReport, keyOfRow, OPEN_CHOOSER, partName, replaceWith, shellStage, surfaceOfEntrance } from './cr-610-file-flow-stage'
 import { commentRow, documentWith, highlightRow, LIMITS } from './cr-777-stage'
 import { answerOf, apply, fileText, makeFolder, removeFolders } from './cr-954-gr-scheduler-cli-fixtures'
 import { exportStage, restoreAnimationFrames, templateDocument } from './w3-t3-frame-stage'
@@ -114,14 +114,29 @@ it.each(['passthroughTasks', 'passthroughResources', 'passthroughAssignments', '
   },
 )
 
+// Spec: FR-001, FR-023, IMPS-2391
+it.each([
+  ['TaskUID', '6', DRAW, 7],
+  ['ResourceUID', '6', ADD_RESOURCE, 7],
+  ['TaskUID', ['6', '8'], DRAW, 9],
+  ['ResourceUID', '-65535', ADD_RESOURCE, 6],
+] as const)('SCN-848 should count the %s %j of a carried assignment (case %#)', (element, value, command, expected) => {
+  const passthroughAssignments = [{ mspdiElement: { [element]: value } }]
+  const before = opened(fileOf({ ...scheduleOf(5), passthroughAssignments }))
+  const { tasks, resources } = edited(before, command).scheduleData
+  const added = command.type === 'createTask' ? tasks : resources
+  expect(added!.at(-1)!.uid).toBe(expected)
+})
+
 // Spec: IMPS-2391, IMPS-2015
-it('should leave out a task whose uid is above the ceiling, then add a task and open the saved file', () => {
+it('SCN-849 should leave the uid of a dropped task above the ceiling out of the counter, then add a task and open the saved file', () => {
   const { tasks, ...schedule } = scheduleOf(5)
   const broken = { ...tasks![0]!, uid: MAX_UID + 1, name: 'Broken', siblingIndex: 5 }
   const read = documentFromJson(fileOf({ ...schedule, tasks: [...tasks!, broken], highestIssuedUid: 5 }), TEMPLATE.grsJsonVersion)
   if (read.ok || read.repair === undefined || !read.repair.reading.ok) throw new Error('the file offers no repair')
   const seeds = new Set(read.repair.brokenTaskUids)
   const { document } = withTaskSubtreesDropped(read.repair.reading.document, seeds, LIMITS, 'Group')
+  expect(document.scheduleData).toMatchObject({ highestIssuedUid: 5, tasks: tasks!.map(({ uid, name }) => ({ uid, name })) })
   const saved = opened(jsonFromDocument(edited(document, DRAW))).scheduleData
   expect(saved.tasks!.map((task) => task.uid).sort()).toEqual([1, 2, 3, 4, 5, 6])
   expect(saved.highestIssuedUid).toBe(6)
@@ -365,6 +380,15 @@ it('SCN-818 should export both names once for two tasks with the same uid', () =
   expect(names).toEqual(['Design', 'Additional work'])
 })
 
+// Spec: FR-057, EX-61
+it('SCN-850 should write a carried row once, between the two tasks that share the uid it follows', () => {
+  const tasks = ['Design', 'Additional work'].map((name) => ({ ...SCHEDULE.tasks![0]!, name, uid: 2 }))
+  const passthroughTasks = [{ precedingTaskUid: 2, mspdiElement: { UID: '9', ID: '0', IsNull: '1', Name: 'Carried' } }]
+  const { text } = mspdiFromDocument({ ...TEMPLATE, scheduleData: { ...scheduleOf(5), tasks, passthroughTasks } }, PLAN.finish)
+  const rows = Array.from(text.matchAll(/<Task>([\s\S]*?)<\/Task>/g), ([, row]) => [row!.match(/<UID>(\d+)</)?.[1], row!.match(/<Name>([^<]+)</)?.[1]])
+  expect(rows.filter(([, name]) => name !== undefined)).toEqual([['2', 'Design'], ['9', 'Carried'], ['2', 'Additional work']])
+})
+
 // Spec: EX-61
 it('should write a carried row once, after the first of two tasks that share the uid it follows', () => {
   const tasks = ['Design', 'Additional work'].map((name) => ({ ...SCHEDULE.tasks![0]!, name, uid: 2 }))
@@ -426,4 +450,132 @@ it.each([undefined, 1])('SCN-810 should tell nothing on the screen when it raise
   expect(built.loop.document().scheduleData).toMatchObject({ highestIssuedUid: 5 })
   expect(built.last().notifications).toEqual([])
   expect(built.last().confirmation).toBeNull()
+})
+
+/** @purity pure */
+function mergedWith(current: Document, incoming: Document): ImportOutcome {
+  return importDocument({
+    current, incoming, format: 'grsJson', choice: 'merge', isValidationPassed: true,
+    isAnotherOpenInProgress: false, isUnsavedEditsDiscardConfirmed: true, defaultSettings: {},
+    importSessionId: COPY_ID, merge: { mapping: { kind: 'allDifferent' } },
+  })
+}
+
+/** @purity pure */
+function acceptedMerge(current: Document, incoming: Document): Document {
+  const result = mergedWith(current, incoming)
+  if (!result.ok) throw new Error(JSON.stringify(result.refusal))
+  opened(jsonFromDocument(result.document))
+  return result.document
+}
+
+const FILE_TO_MERGE = fileOf({ ...scheduleOf(5, 'B'), highestIssuedUid: 5 })
+
+// Spec: FR-056, FR-001, MG-19
+it('SCN-844 should refuse a merge that needs five uids when four are left', () => {
+  const current = opened(fileOf({ ...scheduleOf(5, 'A'), highestIssuedUid: MAX_UID - 4 }))
+  const what = `the merge needs 5 uid(s), but 4 uid(s) are left, because the last uid is ${MAX_UID}`
+  expect(mergedWith(current, opened(FILE_TO_MERGE))).toEqual({ ok: false, refusal: { reason: 'uidLimitReached', rule: 'MG-19', what } })
+})
+
+// Spec: FR-056, FR-001, MG-19, OP-20, RS-15
+it.each([0, 1])('SCN-844 should tell RS-15 once and keep the document, stamp, history and save target after %s edits', async (edits) => {
+  const built = await shellStage()
+  const plan = built.file('plan.json', new TextEncoder().encode(fileOf({ ...scheduleOf(5, 'A'), highestIssuedUid: MAX_UID - 4 })))
+  await replaceWith(built, plan)
+  const opening = built.loop.document()
+  const api = installAgentApi({ ...built.loop.agentApiSeams(), writerName: 'Agent', schemaVersion: TEMPLATE.grsJsonVersion })
+  for (const name of ['First', 'Second'].slice(0, edits * 2)) {
+    const command = { type: 'editTask', taskUid: 1, set: { name } } as const
+    expect(api.applyCommands({ commands: [command], expectedStamp: api.readStamp() })).toMatchObject({ isAccepted: true })
+  }
+  if (edits > 0) await built.key(keyOfRow('SK-6'))
+  const before = built.loop.document()
+  const stamp = api.readStamp()
+  expect(built.loop.hasUnsavedEdits()).toBe(edits > 0)
+
+  await built.open(built.file('other.json', new TextEncoder().encode(FILE_TO_MERGE)))
+  await built.press(OPEN_CHOOSER(), 'IC-72')
+  await built.press(partName('U-61'), 'IC-96')
+  await closeImportReport(built)
+
+  expect(built.last().notifications.flatMap((one) => one.raisedNotifications.map(({ reason }) => reason))).toEqual(['RS-15'])
+  expect(built.loop.document()).toEqual(before)
+  expect(built.loop.document().scheduleData.highestIssuedUid).toBe(MAX_UID - 4)
+  expect(api.readStamp()).toEqual(stamp)
+  expect(built.loop.hasUnsavedEdits()).toBe(edits > 0)
+  if (edits > 0) {
+    await built.key(keyOfRow('SK-7'))
+    expect(built.loop.document().scheduleData.tasks![0]!.name).toBe('Second')
+    await built.key(keyOfRow('SK-6'))
+    await built.key(keyOfRow('SK-6'))
+  }
+  expect(built.loop.document().scheduleData).toEqual(opening.scheduleData)
+  await built.save()
+  expect(built.written).toEqual(['plan.json'])
+})
+
+// Spec: FR-056, FR-001, MG-19, MG-20
+it('SCN-845 should accept a merge that uses exactly the uids left', () => {
+  const current = opened(fileOf({ ...scheduleOf(5, 'A'), highestIssuedUid: MAX_UID - 5 }))
+  const { tasks, highestIssuedUid } = acceptedMerge(current, opened(FILE_TO_MERGE)).scheduleData
+  expect(tasks!.map((row) => row.name).sort()).toEqual(['A1', 'A2', 'A3', 'A4', 'A5', 'B1', 'B2', 'B3', 'B4', 'B5'])
+  expect(highestIssuedUid).toBe(MAX_UID)
+})
+
+/** @purity pure */
+function fileWithB7(list: 'tasks' | 'resources' | 'assignments' | 'calendars'): Document {
+  const { tasks = [], ...schedule } = scheduleOf(5)
+  const rows = {
+    tasks: { tasks: [{ ...tasks[0]!, uid: 7, name: 'B7' }] },
+    resources: { tasks, resources: [{ uid: 7, name: 'B7' }] },
+    assignments: { tasks, assignments: [{ uid: 7, taskUid: 1 }] },
+    calendars: { tasks, calendars: [...SCHEDULE.calendars!, { ...SCHEDULE.calendars![0]!, uid: 7, name: 'B7' }] },
+  }
+  return opened(fileOf({ ...schedule, ...rows[list], highestIssuedUid: 7 }))
+}
+
+// Spec: FR-056, FR-022, MG-20
+it.each([
+  ['passthroughTasks', 'UID', 'tasks'],
+  ['passthroughAssignments', 'TaskUID', 'tasks'],
+  ['passthroughResources', 'UID', 'resources'],
+  ['passthroughAssignments', 'ResourceUID', 'resources'],
+  ['passthroughCalendars', 'UID', 'calendars'],
+  ['passthroughAssignments', 'UID', 'assignments'],
+] as const)('SCN-846 should give a new uid to an added row that meets a row of %s with the %s 7 in %s', (key, element, list) => {
+  const current = opened(fileOf({ ...scheduleOf(5), [key]: [{ mspdiElement: { [element]: '7' } }], highestIssuedUid: 7 }))
+  const held = new Set((current.scheduleData[list] ?? []).map((row) => row.uid))
+  const merged = acceptedMerge(current, fileWithB7(list)).scheduleData
+  const added = merged[list]!.filter((row) => !held.has(row.uid))
+  expect(added).toHaveLength(1)
+  expect(added[0]!.uid).toBeGreaterThan(7)
+  expect(merged.highestIssuedUid).toBeGreaterThanOrEqual(added[0]!.uid)
+  expect(merged[key]).toEqual(current.scheduleData[key])
+})
+
+// Spec: MG-20
+it.each([
+  ['passthroughResources', 'UID', 'tasks'], ['passthroughAssignments', 'ResourceUID', 'tasks'],
+  ['passthroughTasks', 'UID', 'resources'], ['passthroughAssignments', 'TaskUID', 'resources'],
+] as const)('should keep the uid 7 of an added row when only a row of another kind holds it: %s %s, %s', (key, element, list) => {
+  const current = opened(fileOf({ ...scheduleOf(5), [key]: [{ mspdiElement: { [element]: '7' } }], highestIssuedUid: 7 }))
+  expect(acceptedMerge(current, fileWithB7(list)).scheduleData[list]!.map((row) => row.uid)).toContain(7)
+})
+
+// Spec: FR-056, FR-015, MG-20
+it.each([
+  ['Design', 'Trial', false], ['Design', 'Design', true], [undefined, undefined, true], ['Design', undefined, false], [undefined, 'Trial', false],
+] as const)('SCN-847 should keep the baseline of the deleted task %s for the added task %s: %s', (deletedName, addedName, isKept) => {
+  const { tasks, ...schedule } = scheduleOf(5)
+  const { name: _name, ...fifth } = tasks![4]!
+  const named = (name: string | undefined) => name === undefined ? fifth : { ...fifth, name }
+  const before = opened(fileOf({ ...schedule, tasks: [...tasks!.slice(0, 4), named(deletedName)] }))
+  const current = edited(edited(before, { type: 'copyPlanToBaselineTasks' }), { type: 'deleteTask', taskUid: 5 })
+  const merged = acceptedMerge(current, opened(fileOf({ ...schedule, tasks: [named(addedName)] }))).scheduleData
+  const added = merged.tasks!.at(-1)!
+  expect(added.name).toBe(addedName)
+  expect(added.uid).toBe(isKept ? 5 : 6)
+  expect(merged.baselineTasks).toEqual(current.scheduleData.baselineTasks)
+  expect(merged.baselineTasks!.some((row) => row.uid === added.uid)).toBe(isKept)
 })

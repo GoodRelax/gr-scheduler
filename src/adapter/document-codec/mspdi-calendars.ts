@@ -5,6 +5,7 @@
 
 import {
   type Calendar,
+  carriedUidsOf,
   DAILY_RECURRENCE_KIND,
   type Exception,
   instantOf,
@@ -40,7 +41,6 @@ import {
   rowsFromRoot,
   type RowsReading,
   splicedRows,
-  uidsOfCarried,
   WEEKDAY_COLUMNS,
   WORKING_TIME_COLUMNS,
   writtenColumns,
@@ -399,7 +399,7 @@ export function scheduleWithExportCalendar(scheduleData: ScheduleData): Schedule
   }
   const usedUids = new Set([
     ...calendars.map((calendar) => calendar.uid),
-    ...(scheduleData.passthroughCalendars ?? []).flatMap(uidsOfCarried),
+    ...carriedUidsOf(scheduleData.passthroughCalendars),
   ])
   let calendarUid = 1
   while (usedUids.has(calendarUid)) calendarUid += 1

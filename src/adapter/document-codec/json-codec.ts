@@ -15,7 +15,7 @@ import {
   clampedSettings,
   type DocumentSettings,
 } from '../../entity/document-model/document-settings/document-settings'
-import { convertedDateTimeOf, type ScheduleData } from '../../entity/document-model/schedule/schedule'
+import { convertedDateTimeOf, highestUidIn, type ScheduleData } from '../../entity/document-model/schedule/schedule'
 import { additionalTimeZonesKeptIn, tableWindowsKeptIn } from '../../use-case/edit-document/edit-document'
 import {
   collectSchemaFaults,
@@ -26,7 +26,7 @@ import {
   jsonFault,
   type JsonFault,
 } from './grs-json-schema'
-import { highestUidRead, isObject, withoutLeadingByteOrderMark } from './mspdi-codec'
+import { isObject, withoutLeadingByteOrderMark } from './mspdi-codec'
 import { rowsInTreeOrder, tasksInTreeOrder } from '../../entity/document-model/schedule/schedule'
 import { PROGRESS_COLUMN_SETS, type ProgressColumn } from './mspdi-progress-reading'
 
@@ -594,7 +594,7 @@ function suspendedFalseFaultsOf(own: unknown): readonly JsonFault[] {
 /** @purity pure */
 function withCountedHighestIssuedUid(document: Document): Document {
   const { scheduleData } = document
-  const highestIssuedUid = highestUidRead(scheduleData, scheduleData.highestIssuedUid ?? 0)
+  const highestIssuedUid = highestUidIn(scheduleData)
   if (highestIssuedUid === scheduleData.highestIssuedUid) return document
   return { ...document, scheduleData: { ...scheduleData, highestIssuedUid } }
 }

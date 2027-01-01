@@ -5,7 +5,7 @@
 
 import type { Document } from '../../entity/document-model/document/document'
 import {
-  COLUMN_SHAPES,
+  UID_CEILING,
   blankTaskStyle,
   nextIssuedUid,
   type Task,
@@ -80,9 +80,6 @@ export function createTask(
     }),
   )
 }
-
-// Trap: the uid column's own bound (2147483647, JDG-3564); the fallback is never reached while that column holds a max.
-const UID_CEILING = COLUMN_SHAPES.Task['uid']?.max ?? Number.MAX_SAFE_INTEGER
 
 // Spec: AT-20, TC-2, IMPS-2392, IV-1
 /** @purity pure */
