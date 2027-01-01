@@ -5,7 +5,7 @@ GRS は、1 つの HTML ファイルで動くガントチャートのスケジ�
 GoodRelax Scheduler Relay は、GRS のページをあなたの PC（127.0.0.1）で提供し、Claude からの道具の呼び出しを GRS のページへ中継します。
 スケジュールの唯一の写しは GRS のページが持ちます。GoodRelax Scheduler Relay は写しを持ちません。
 
-版 2027.101.172808（ビルド 2027-01-01T17:28:08Z）。English: [README.md](README.md)。
+版 2027.101.190630（ビルド 2027-01-01T19:06:30Z）。English: [README.md](README.md)。
 
 ## GoodRelax Scheduler Relay が動く場所
 
