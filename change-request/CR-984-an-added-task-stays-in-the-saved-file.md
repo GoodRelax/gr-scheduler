@@ -1,6 +1,6 @@
 # CR-984 —— 足したタスクが、保存したファイルから黙って消えないようにする
 
-> 状態　仕様と場面だけを直した。コードと試験は別の PR で直す。オーナーへの問いが 1 つある（5 節）。
+> 状態　仕様・場面・コード・試験を直した（4.1 節）。オーナーへの問いが 1 つある（5 節）。
 >
 > 根拠　PR 370 の確かめの席が画面で再現した不具合（2027-01-01）。`highestIssuedUid` が実際の uid の最大より小さい GRS JSON を GRS は断らずに開き、足したタスクを保存したファイルに書かない。
 >
@@ -144,6 +144,16 @@ MSPDI の書き出しでも、タスクの数は同じだけ減った。
 - 1.1 と 1.3 の例のうち試した物は、全部無くなった（`createTask`・`pasteTasks`・`pasteTaskGroupSubtree`・`createResource`・`createAssignment`・`replaceCalendarRules` と、1.3 の 2 つ）。GoodRelax Scheduler Command Line Interface は、束ね直していないので試していない。
 - 1 の最初の形（4 つの配列だけ）と 2・3 を当てた `tests/unit` と `tests/contract` は、89,556 件が緑、1 件が赤（`cr-611` の `BK-4`）だった。
 - 1 を今の形にした後は、関わる試験 201 ファイルだけを走らせた。赤は同じ 1 件だった。4 を足した後、`cr-611` を含む 7 ファイルは 291 件とも緑だった。全部の試験は走らせ直していない。e2e は走らせていない。
+
+### 4.1 コードの席がしたこと
+
+| 段 | 所 | したこと |
+| --- | --- | --- |
+| 1 | `mspdi-codec.ts` の `highestUidRead` | GRS JSON と MSPDI の読み込みが、同じ関数でファイルの `uid` の最大を数える。前回予定を足した。`json-codec.ts` の `highestUidOf` は消した |
+| 2 | `task-create.ts` の `reusedUidRefusalOf` | `highestIssuedUid` が進んだ命令だけで、行の増えた配列の、命令が採った `uid` だけを見る。`edit-document.ts` に置くと手書きの行が 1,000 行を超えるので、表 T-239 を実装する `task-create.ts` に置いた |
+| 3 | `schedule-invariants.ts` の `rowsInTreeOrder` | 子の一覧を親の主キーごとに 1 回だけ開く。行は省かない |
+| 4 | `action-carry-out.ts` の `startedDocumentOf` | 空の文書の `highestIssuedUid` を 0 にする |
+| 試験 | `tests/contract/cr-984-an-added-task-stays-in-the-saved-file.contract.test.ts` と `tests/unit/cr-984-rows-in-tree-order.test.ts` | `SCN-810`〜`SCN-819` と、`IMPS-2391` の重ね |
 
 ---
 
