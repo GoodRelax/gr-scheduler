@@ -1613,7 +1613,9 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ColumnsReading` | file only | interface | `src/adapter/document-codec/mspdi-codec.ts#ColumnsReading` | -- | interface ColumnsReading |
 | `ENDS_BY_FINISH_DATE` | file only | const | `src/adapter/document-codec/mspdi-codec.ts#ENDS_BY_FINISH_DATE` | -- | const ENDS_BY_FINISH_DATE = 0 |
 | `EXCEPTION_COLUMNS` | file only | const | `src/adapter/document-codec/mspdi-codec.ts#EXCEPTION_COLUMNS` | -- | const EXCEPTION_COLUMNS: ColumnPairs = [ |
+| `GREATEST_UID` | file only | const | `src/adapter/document-codec/mspdi-codec.ts#GREATEST_UID` | -- | const GREATEST_UID = 2147483647 |
 | `grsOfPassthrough` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#grsOfPassthrough` | -- | function grsOfPassthrough(passthrough: Passthrough \| undefined): { readonly grs?: { readonly passthrough: Passthrough } } |
+| `highestUidRead` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#highestUidRead` | -- | function highestUidRead(scheduleData: ScheduleData, held: number): number |
 | `integerColumn` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#integerColumn` | -- | function integerColumn(element: XmlElement, name: string): number \| null |
 | `isObject` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#isObject` | -- | function isObject(value: unknown): value is Record<string, unknown> |
 | `isProjectSummary` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#isProjectSummary` | -- | function isProjectSummary(element: XmlElement): boolean |
@@ -3740,4 +3742,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1578 name(s) leave through a public entry (1023 of them published by table T-064), 1837 more are exported by a file and not by its entry.
+Totals: 1578 name(s) leave through a public entry (1023 of them published by table T-064), 1839 more are exported by a file and not by its entry.

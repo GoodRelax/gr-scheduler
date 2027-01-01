@@ -129,7 +129,15 @@ function startingAfreshCall(emptyDocument: Document): ReplacementCall {
 export function startedDocumentOf(emptyDocument: Document, created: string, scheduleDataTimeZone: string): Document {
   const schedule = emptyDocument.scheduleData
   const utcOffset = utcOffsetOfKey(scheduleDataTimeZone) ?? schedule.scheduleDataTimeZone.utcOffset
-  return { ...emptyDocument, scheduleData: { ...schedule, scheduleDataTimeZone: { utcOffset }, project: { ...schedule.project, creationDate: created } } }
+  return {
+    ...emptyDocument,
+    scheduleData: {
+      ...schedule,
+      highestIssuedUid: 0,
+      scheduleDataTimeZone: { utcOffset },
+      project: { ...schedule.project, creationDate: created },
+    },
+  }
 }
 
 // Spec: FR-091, HF-14, FR-019, AR-5, IMPS-829

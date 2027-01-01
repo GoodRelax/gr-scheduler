@@ -964,7 +964,9 @@ export function editDocument(
   const inDocumentZone = commandInDocumentTimeZone(document, command)
   const result = run(document, inDocumentZone, limits, defaultTaskGroupName, drawnTips, authorship, isDelayFix)
   const unheld = result.ok ? { ...result, document: withWrittenColumnsUnheld(result.document, inDocumentZone) } : result
-  return withCarriedPositionsKept(document, withinUidCeiling(inDocumentZone, withinActualOrder(document, inDocumentZone, unheld)))
+  const ordered = withinActualOrder(document, inDocumentZone, unheld)
+  const limited = withinUidCeiling(inDocumentZone, ordered)
+  return withCarriedPositionsKept(document, withReusedUidRefused(document, inDocumentZone, limited))
 }
 
 // Spec: CD-7, AT-183, AT-187, AT-191, AT-195
@@ -1065,6 +1067,30 @@ function withinUidCeiling(command: DocumentCommand, result: EditResult): EditRes
   if (!result.ok || (result.document.scheduleData.highestIssuedUid ?? 0) <= UID_CEILING) return result
   const what = `the document has issued uid ${UID_CEILING}, the last one, so nothing new can be added`
   return refusedEdit([reject(command.type, 'AT-20', what, 'uidLimitReached')])
+}
+
+// Spec: IMPS-2392, IV-1
+/** @purity pure */
+function withReusedUidRefused(before: Document, command: DocumentCommand, result: EditResult): EditResult {
+  if (!result.ok) return result
+  const highestBefore = before.scheduleData.highestIssuedUid ?? 0
+  const highestAfter = result.document.scheduleData.highestIssuedUid ?? 0
+  if (highestAfter <= highestBefore) return result
+
+  const listsBefore = listsOf(before.scheduleData)
+  const listsAfter = listsOf(result.document.scheduleData)
+  for (const listName of ['tasks', 'resources', 'assignments', 'calendars'] as const) {
+    const hasNewRow = listsAfter[listName].length > listsBefore[listName].length
+    if (!hasNewRow) continue
+    const seenUids = new Set<number>()
+    for (const { uid } of listsAfter[listName]) {
+      const isInIssuedRange = uid > highestBefore && uid <= highestAfter
+      if (!isInIssuedRange) continue
+      if (seenUids.has(uid)) return refusedEdit([reject(command.type, 'IV-1', `the uid ${uid} is already in use in ${listName}`)])
+      seenUids.add(uid)
+    }
+  }
+  return result
 }
 
 // <generated -- do not edit by hand>

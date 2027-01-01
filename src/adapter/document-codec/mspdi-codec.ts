@@ -569,7 +569,7 @@ function withoutUndefined<Row extends object>(row: Row): Partial<Row> {
   return Object.fromEntries(Object.entries(row).filter(([, value]) => value !== undefined)) as Partial<Row>
 }
 
-const GREATEST_UID = 2147483647
+export const GREATEST_UID = 2147483647
 
 /** @purity pure */
 export function uidOfCarried(row: { readonly mspdiElement: MspdiElement }): number {
@@ -577,19 +577,26 @@ export function uidOfCarried(row: { readonly mspdiElement: MspdiElement }): numb
   return uid === null || uid < 1 || uid > GREATEST_UID ? 0 : uid
 }
 
-// Spec: AT-20
-// Why: a carried row keeps its UID in the file written back, so a new uid must pass it too.
+// Spec: AT-20, IMPS-2391
+// Why: a carried row and a baseline keep their uid in the file written back, so a new uid must pass them too.
 /** @purity pure */
-function highestUidRead(scheduleData: ScheduleData, held: number): number {
-  const rows: readonly { readonly uid: number }[] = [
-    ...scheduleData.tasks ?? [], ...scheduleData.resources ?? [],
-    ...scheduleData.assignments ?? [], ...scheduleData.calendars ?? [],
+export function highestUidRead(scheduleData: ScheduleData, held: number): number {
+  const lists = [
+    scheduleData.tasks, scheduleData.resources, scheduleData.assignments,
+    scheduleData.calendars, scheduleData.baselineTasks,
   ]
-  const carried = [
-    ...scheduleData.passthroughTasks ?? [], ...scheduleData.passthroughResources ?? [],
-    ...scheduleData.passthroughAssignments ?? [], ...scheduleData.passthroughCalendars ?? [],
+  const carriedLists = [
+    scheduleData.passthroughTasks, scheduleData.passthroughResources,
+    scheduleData.passthroughAssignments, scheduleData.passthroughCalendars,
   ]
-  return Math.max(held, ...rows.map((row) => row.uid), ...carried.map(uidOfCarried))
+  let highest = held
+  for (const rows of lists) {
+    for (const row of rows ?? []) highest = Math.max(highest, row.uid)
+  }
+  for (const rows of carriedLists) {
+    for (const row of rows ?? []) highest = Math.max(highest, uidOfCarried(row))
+  }
+  return highest
 }
 
 // Spec: IMPS-876, IMPS-878

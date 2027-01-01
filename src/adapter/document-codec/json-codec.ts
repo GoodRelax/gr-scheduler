@@ -26,7 +26,7 @@ import {
   jsonFault,
   type JsonFault,
 } from './grs-json-schema'
-import { isObject, withoutLeadingByteOrderMark } from './mspdi-codec'
+import { GREATEST_UID, highestUidRead, isObject, withoutLeadingByteOrderMark } from './mspdi-codec'
 import { rowsInTreeOrder, tasksInTreeOrder } from '../../entity/document-model/schedule/schedule'
 import { PROGRESS_COLUMN_SETS, type ProgressColumn } from './mspdi-progress-reading'
 
@@ -57,9 +57,6 @@ const GRS_JSON_VERSION_FORM = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/
 const ALPHA_VERSION_KEY = 'schemaVersion'
 
 const PRE_RELEASE_VERSION_KEY = 'schemaVersionUtc'
-
-// Spec: AT-20
-const GREATEST_UID = 2147483647
 
 export type JsonDecoding =
   | {
@@ -594,25 +591,13 @@ function suspendedFalseFaultsOf(own: unknown): readonly JsonFault[] {
       : [])
 }
 
-/** @purity pure */
-function highestUidOf(scheduleData: ScheduleData): number {
-  const lists: readonly (readonly { readonly uid: number }[] | undefined)[] = [
-    scheduleData.tasks,
-    scheduleData.resources,
-    scheduleData.assignments,
-    scheduleData.calendars,
-  ]
-  return lists.reduce<number>((top, rows) => (rows ?? []).reduce((most, row) => Math.max(most, row.uid), top), 0)
-}
-
-// Spec: AT-20
+// Spec: IMPS-2391
 /** @purity pure */
 function withCountedHighestIssuedUid(document: Document): Document {
-  if (document.scheduleData.highestIssuedUid !== undefined) return document
-  return {
-    ...document,
-    scheduleData: { ...document.scheduleData, highestIssuedUid: highestUidOf(document.scheduleData) },
-  }
+  const { scheduleData } = document
+  const highestIssuedUid = highestUidRead(scheduleData, scheduleData.highestIssuedUid ?? 0)
+  if (highestIssuedUid === scheduleData.highestIssuedUid) return document
+  return { ...document, scheduleData: { ...scheduleData, highestIssuedUid } }
 }
 
 // Spec: FX-1
