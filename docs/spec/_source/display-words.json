@@ -4003,6 +4003,17 @@
    }
   },
   {
+   "specTableRowId": "RS-148",
+   "text": {
+    "ja": "どのファイルのタスクか見分けられないので、開いたファイルのタスクを新しいタスクとして追加しました",
+    "en": "GRS could not tell which file the matching tasks came from, so GRS added the tasks of the opened file as new tasks."
+   },
+   "nextStep": {
+    "ja": "余分なタスクになったときは、「元に戻す」で合流する前へ戻せます",
+    "en": "If you do not need the new tasks, undo to get back to before the merge."
+   }
+  },
+  {
    "specTableRowId": "RS-73",
    "text": {
     "ja": "前回のインポートでは届いていた下記のタスクが、今回は届きませんでした",
