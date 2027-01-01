@@ -128,6 +128,19 @@ export const STATE_GLYPHS: { readonly [S in SearchTaskState]: MarkGlyph } = {
   'DG-3': 'DG-3',
 }
 
+type ProgressState = ReturnType<typeof progressStatus>
+
+// Spec: T-774, DT-11
+const STATE_SYMBOLS: { readonly [S in ProgressState]: string } = {
+  notStarted: '\u{1F518}',
+  inProgress: '\u27A1\uFE0F',
+  finished: '\u2705',
+  suspendedWithResumeDate: '\u23F8\uFE0F',
+  suspendedWithoutResumeDate: '\u{1F4A4}',
+}
+
+export const PROGRESS_STATES = Object.keys(STATE_SYMBOLS) as readonly ProgressState[]
+
 const MARKER_WORD_ROWS: { readonly [S in SearchTaskState]?: string } = { 'DG-1': 'DG-1', 'DG-2': 'DG-2', 'DG-3': 'DG-3', 'PM-4': 'DG-4' }
 
 // Trap: the PS rows top down, which is the order of their words; a state out of that order shows another's words.
@@ -199,6 +212,17 @@ export function stateWordOf(state: SearchTaskState, language: DisplayLanguage): 
   const markerRow = MARKER_WORD_ROWS[state]
   if (markerRow !== undefined) return wordOf(displayWords.delayReportStatuses.find((entry) => entry.specTableRowId === markerRow)?.text, language)
   return wordOf(STATE_WORDS.get(state)?.text, language)
+}
+
+/** @purity pure */
+export function isProgressState(value: string): value is ProgressState {
+  return Object.hasOwn(STATE_SYMBOLS, value)
+}
+
+// Spec: T-774, DT-11, RW-6
+/** @purity pure */
+export function markedStateWordOf(state: ProgressState, language: DisplayLanguage): string {
+  return `${STATE_SYMBOLS[state]} ${stateWordOf(state, language)}`
 }
 
 // Spec: TL-8, SQ-5, IMPS-622

@@ -141,7 +141,7 @@ describe('glyphElement', () => {
     expect(statusGlyphSvg('suspicion')).toContain('M0.72 0.42 A0.3')
     expect(statusGlyphSvg('omission')).toContain('M0.5 0.12 H0.12')
     for (const glyph of ['suspicion', 'omission'] as const) {
-      expect(statusGlyphSvg(glyph)).toContain('fill="none" stroke="currentColor" stroke-width="var(--gr-report-stroke)"')
+      expect(statusGlyphSvg(glyph)).toContain('fill="none" stroke="currentColor" stroke-width="var(--report-mark-stroke)"')
     }
     const face = statusGlyphSvg('settled')
     expect(face).toContain('M18 11.8 C20 15')

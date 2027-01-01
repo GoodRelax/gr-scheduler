@@ -1,3 +1,5 @@
+// File: cr-980-report-tooltips.test: CR-980: the full text of a clipped report cell -- its state machine, its place, what raises and dismisses it, and the pinned columns (RW-21, RW-10, IMPS-691).
+
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
 import { canPinReportColumns, isReportColumn } from '../../src/framework/dom-screen-surface/search-window-drawing'

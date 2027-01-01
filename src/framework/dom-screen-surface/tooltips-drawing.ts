@@ -3,8 +3,8 @@
 // @component DomScreenSurface, layer Framework (table T-062)
 // @purity    non-pure
 
-import { SETTINGS_CONSTANTS } from '../../entity/document-model/document-settings/document-settings'
 import {
+  ICON_HINT_DELAY_MS,
   UI_PART_NAMES,
   type ScreenPart,
   type Tooltip,
@@ -424,14 +424,11 @@ function drawReportTooltip(host: Document, layer: HTMLElement, report: HTMLEleme
 
 // Spec: RW-21
 /** @purity non-pure */
-export function reportCellTooltips(host: Document, report: HTMLElement, layer: HTMLElement) {
+function reportTooltipHoldOf(host: Document, report: HTMLElement, layer: HTMLElement) {
   let currentReportTooltipState: ReportTooltipState = 'hidden'
   let anchor: HTMLElement | null = null
   let trigger: HTMLElement | null = null
   let timer: ReturnType<typeof setTimeout> | undefined
-  // Trap: a date field matches :focus-visible even when a press focuses it, and a redraw focuses it again as a new node;
-  // the pressed place is held, not the node, so only the keyboard raises the text (RW-21).
-  let pressedPlace: string | null = null
 
   /** @purity non-pure */
   function dispatch(event: ReportTooltipEvent, cell = anchor, entry = trigger): void {
@@ -442,7 +439,7 @@ export function reportCellTooltips(host: Document, report: HTMLElement, layer: H
     currentReportTooltipState = target
     anchor = target === 'hidden' ? null : cell
     trigger = target === 'hidden' ? null : entry
-    if (target === 'waiting') timer = setTimeout(() => dispatch('DelayElapsed'), SETTINGS_CONSTANTS.iconHintDelayMs)
+    if (target === 'waiting') timer = setTimeout(() => dispatch('DelayElapsed'), ICON_HINT_DELAY_MS)
     if (target === 'hovered' || target === 'focused') {
       if (cell && report.contains(cell)) drawReportTooltip(host, layer, report, cell)
       else dispatch('Cleared')
@@ -458,19 +455,41 @@ export function reportCellTooltips(host: Document, report: HTMLElement, layer: H
     if (cell && cell.scrollWidth > cell.clientWidth && readReportCellText(cell) !== '') dispatch(event, cell, entry)
   }
 
+  return {
+    dispatch,
+    enterCell,
+    /** @purity semi-pure-mutable */
+    isStanding: (): boolean => currentReportTooltipState === 'focused' || currentReportTooltipState === 'hovered',
+  }
+}
+
+type ReportTooltipHold = ReturnType<typeof reportTooltipHoldOf>
+
+// Spec: RW-21
+/** @purity non-pure */
+function watchPointerOnReport(report: HTMLElement, tips: ReportTooltipHold): void {
   report.addEventListener('pointerover',
     /** @purity non-pure */
     (event) => {
       const cell = readReportCell(event.target)
-      if (cell !== readReportCell(event.relatedTarget)) enterCell('PointerEntered', cell, cell)
+      if (cell !== readReportCell(event.relatedTarget)) tips.enterCell('PointerEntered', cell, cell)
     },
   )
   report.addEventListener('pointerout',
     /** @purity non-pure */
     (event) => {
-      if (readReportCell(event.target) !== readReportCell(event.relatedTarget)) dispatch('PointerLeft')
+      if (readReportCell(event.target) !== readReportCell(event.relatedTarget)) tips.dispatch('PointerLeft')
     },
   )
+  report.addEventListener('scroll', () => tips.dispatch('Cleared'), true)
+}
+
+// Spec: RW-21
+/** @purity non-pure */
+function watchFocusOnReport(report: HTMLElement, tips: ReportTooltipHold): void {
+  // Trap: a date field matches :focus-visible even when a press focuses it, and a redraw focuses it again as a new node;
+  // the pressed place is held, not the node, so only the keyboard raises the text (RW-21).
+  let pressedPlace: string | null = null
   report.addEventListener('focusin',
     /** @purity non-pure */
     (event) => {
@@ -480,36 +499,41 @@ export function reportCellTooltips(host: Document, report: HTMLElement, layer: H
       const row = readReportRow(entry)
       const column = readReportCell(entry)?.getAttribute('data-report-cell') === 'DT-8' ? 'DT-7' : 'FM-4'
       const cell = row === null ? null : report.querySelector<HTMLElement>(`[data-row-at="${row}"] [data-report-cell="${column}"]`)
-      enterCell('FocusEntered', cell, entry)
+      tips.enterCell('FocusEntered', cell, entry)
     },
   )
   report.addEventListener('focusout',
     /** @purity non-pure */
     (event) => {
-      if (readReportRow(event.target) !== readReportRow(event.relatedTarget)) dispatch('FocusLeft')
+      if (readReportRow(event.target) !== readReportRow(event.relatedTarget)) tips.dispatch('FocusLeft')
     },
   )
-  report.addEventListener('scroll', () => dispatch('Cleared'), true)
   report.addEventListener('pointerdown',
     /** @purity non-pure */
     (event) => {
       pressedPlace = readReportPlace(event.target)
-      dispatch('Cleared')
+      tips.dispatch('Cleared')
     },
   )
-  report.addEventListener('keydown',
-    /** @purity non-pure */
-    () => {
-      pressedPlace = null
-    },
-    true,
-  )
+  report.addEventListener('keydown', /** @purity non-pure */ () => void (pressedPlace = null), true)
+}
+
+export interface ReportTooltipReaders {
+  readonly isReportTooltipStanding: () => boolean
+  readonly dismissReportTooltip: () => void
+}
+
+// Spec: RW-21
+/** @purity non-pure */
+export function reportCellTooltips(host: Document, report: HTMLElement, layer: HTMLElement): ReportTooltipReaders & { readonly clear: () => void } {
+  const tips = reportTooltipHoldOf(host, report, layer)
+  watchPointerOnReport(report, tips)
+  watchFocusOnReport(report, tips)
   return {
-    /** @purity semi-pure-mutable */
-    isReportTooltipStanding: (): boolean => currentReportTooltipState === 'focused' || currentReportTooltipState === 'hovered',
     /** @purity non-pure */
-    dismissReportTooltip: (): void => dispatch('EscapePressed'),
+    clear: (): void => tips.dispatch('Cleared'),
+    isReportTooltipStanding: tips.isStanding,
     /** @purity non-pure */
-    clear: (): void => dispatch('Cleared'),
+    dismissReportTooltip: (): void => tips.dispatch('EscapePressed'),
   }
 }

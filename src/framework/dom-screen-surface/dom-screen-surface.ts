@@ -14,7 +14,7 @@ import type {
 } from '../../adapter/screen-renderer/screen-renderer'
 import { UI_PART_NAMES, type WindowName } from '../../adapter/screen-renderer/screen-renderer'
 export { TABBED_BUTTON_HANDS } from './assignee-choice-drawing'
-import { WINDOW_GRAB_ATTRIBUTE, drawnKeepingTabbedButton, windowReadersOf, type PointAsked, type WindowReaders } from './window-frame-drawing'
+import { WINDOW_GRAB_ATTRIBUTE, drawnKeepingTabbedButton, tableWindowCanvasOf, windowReadersOf, type PointAsked, type WindowReaders } from './window-frame-drawing'
 export type { WindowReaders } from './window-frame-drawing'
 import type { ScreenRect } from '../../entity/layout-engine/screen-regions/screen-regions'
 import iconGlyphs from './icon-glyphs.json'
@@ -504,14 +504,6 @@ export const SCHEDULE_FILTER_BAR_ROLE = 'Filtered by Checks Bar'
 
 const SCHEDULE_FILTER_ENTRY = 'IC-143'
 
-// Spec: TV-11, U-32
-// Why: the Schedule Canvas range the regions laid out, read off the table windows that carry it; undefined while
-// no table window is out, and then no filter stands either.
-/** @purity pure */
-function tableWindowCanvasOf(view: ScreenView): ScreenRect | undefined {
-  return (view.searchWindow ?? view.delayDiagnosisReport ?? view.resourceList)?.canvas
-}
-
 // Spec: TV-11, U-32, U-67
 // Why: under the band, the Schedule Canvas starts at the band's lower edge, so the panels start there too;
 // placed at the header's lower edge, the band covers the panels' top edge and the head controls (DFC-3853).
@@ -947,11 +939,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
     searchWindow: searchWindowLayer, delayDiagnosisReport: reportLayer, resourceList: resourceListLayer,
     holidaySettings: holidaySettingsLayer, helpWindow: helpLayer,
   }
-  wiring.holdWindowReaders?.({
-    ...windowReadersOf(host, windowLayers, propertiesPanel, { search: searchWindow, report, resourceList, fields: fieldEditing }),
-    isReportTooltipStanding: reportTips.isReportTooltipStanding,
-    dismissReportTooltip: reportTips.dismissReportTooltip,
-  })
+  wiring.holdWindowReaders?.(windowReadersOf(host, windowLayers, propertiesPanel, { search: searchWindow, report, resourceList, fields: fieldEditing, reportTips }))
 
   // Why: focusPropertyField travels on the wiring: the IF-9 cell of table T-065 names exactly these.
   return {

@@ -415,6 +415,12 @@ export function delayFixValueText(value: DelayFixValue, words: DelayFixWords): s
   }
 }
 
+// Spec: FM-8
+/** @purity pure */
+export function isSuggestedDayKept(row: FixProposalRow): boolean {
+  return row.after?.type === 'dateTime' && isSameDay(row.after.dateTime, row.suggestedDay)
+}
+
 // Spec: FM-8, IMPS-670, IMPS-678
 /** @purity pure */
 function proposalAfterText(row: FixProposalRow, words: DelayFixWords): string {
@@ -428,7 +434,7 @@ function proposalAfterText(row: FixProposalRow, words: DelayFixWords): string {
       return chosen === undefined ? words.choosePlaceholder : words.choiceOf(chosen, row.findingReason)
     }
     case 'suggestedDate':
-      return row.after?.type === 'dateTime' && isSameDay(row.after.dateTime, row.suggestedDay) ? `${after} ${words.suggested}` : after
+      return isSuggestedDayKept(row) ? `${after} ${words.suggested}` : after
     case 'automatic':
       return after
   }

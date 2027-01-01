@@ -85,6 +85,15 @@ const MEASURE_BOX_STYLE = 'position:fixed;left:0;top:0;width:max-content;visibil
 
 const MEASURE_TABLE_STYLE = 'border-collapse:collapse;table-layout:auto;'
 
+/** @purity non-pure */
+function sampleLineElement(host: Document, ...content: readonly (Node | string)[]): HTMLElement {
+  const line = made(host, 'tr', '')
+  const cell = made(host, 'td', cellStyle())
+  cell.replaceChildren(...content)
+  line.append(cell)
+  return line
+}
+
 // Spec: SV-18, RW-9, SV-17, IMPS-2063
 // Why: one line for each different text; equal texts lay out equally wide, so the set of texts is what counts.
 /** @purity non-pure */
@@ -92,14 +101,10 @@ function measureTableElement(host: Document, column: SearchColumnView, hasGlyph:
   const table = made(host, 'table', MEASURE_TABLE_STYLE + `font-size:${fontPx}px;`)
   const head = made(host, 'tr', '')
   head.replaceChildren(headerCellElement(host, column, null, unmeasuredSizing(fontPx)))
-  const lines = [...new Set(column.widthSamples ?? [])].map(/** @purity non-pure */ (text) => {
-    const line = made(host, 'tr', '')
-    const cell = made(host, 'td', cellStyle())
-    if (hasGlyph) cell.replaceChildren(glyphElement(host, null), text)
-    else cell.textContent = text
-    line.append(cell)
-    return line
-  })
+  const lines = [...new Set(column.widthSamples ?? [])].map(
+    /** @purity non-pure */
+    (text) => (hasGlyph ? sampleLineElement(host, glyphElement(host, null), text) : sampleLineElement(host, text)),
+  )
   table.replaceChildren(head, ...lines)
   return table
 }
@@ -117,12 +122,7 @@ export function measureDefaultColumnWidths(host: Document, layer: Element, table
       const sheet = measureTableElement(host, column, at === table.glyphAt || column.column === 'DT-11', fontPx)
       if (column.column !== 'FM-8' || !table.dateWidthSample) return sheet
       const control = fixControlOf(host, table.dateWidthSample, column.column)
-      if (!control) return sheet
-      const line = made(host, 'tr', '')
-      const cell = made(host, 'td', cellStyle())
-      cell.append(control)
-      line.append(cell)
-      sheet.append(line)
+      if (control) sheet.append(sampleLineElement(host, control))
       return sheet
     },
   )

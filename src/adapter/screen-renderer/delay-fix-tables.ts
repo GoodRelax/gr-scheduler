@@ -12,7 +12,7 @@ import {
   delayFixProposalCells,
   delayFixRowsInOrder,
   findingReasonRowOf,
-  isSameDay,
+  isSuggestedDayKept,
   isRecommendedDelayFix,
   isSearchWordFound,
   propertyRowOf,
@@ -538,7 +538,7 @@ function fixCellViewOf(row: FixProposalRow, values: DelayFixWindowValues, words:
       : null,
     blankChoice: words.cells.choosePlaceholder,
     date: isDated ? (row.after?.type === 'dateTime' ? row.after.dateTime : row.suggestedDay) : null,
-    dateNote: isDated && row.after?.type === 'dateTime' && isSameDay(row.after.dateTime, row.suggestedDay) ? words.cells.suggested : null,
+    dateNote: isDated && isSuggestedDayKept(row) ? words.cells.suggested : null,
     isCurrent: values.at === row.key,
   }
 }

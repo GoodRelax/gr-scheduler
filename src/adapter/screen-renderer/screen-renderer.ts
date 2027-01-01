@@ -138,12 +138,12 @@ export {
 export type { DelayDiagnosisReportView, DelayDiagnosisReportWindow } from './delay-diagnosis-report'
 export type { DelayFixTelling } from './delay-fix-tables'
 
-export { onScreenTaskGroupBoxesOf, taskGroupTitleFontPxOf }
+export { ICON_HINT_DELAY_MS, onScreenTaskGroupBoxesOf, taskGroupTitleFontPxOf }
 import { screenFrameFromRegions } from './screen-frame'
 export { horizontalScrollExtentOf, scrollExtentOf, verticalScrollExtentOf } from './screen-frame'
 export type { HorizontalScrollExtent, VerticalScrollExtent } from './screen-frame'
 export { achromatic, colorOf, isScheduleColorRow } from '../svg-renderer/svg-renderer'
-import { dualCursorReadoutOf, guideCursorLabelOf, tooltipsFromScreenView } from './tooltips'
+import { ICON_HINT_DELAY_MS, dualCursorReadoutOf, guideCursorLabelOf, tooltipsFromScreenView } from './tooltips'
 export { DELAY_DIAGNOSIS_REPORT_SURFACE, DISPLAYED_WINDOWS, DISPLAY_OF, PROPERTIES_PANEL_SURFACE, RESOURCE_LIST_SURFACE, SEARCH_WINDOW_SURFACE, displayEventsBetween, grabbedShown, grabbedWindowBox,
  placeOf, placesOf, rememberedOf, shownOf, windowPlacesAfterClosing, windowPlacesAfterColumnDrag, windowPlacesAfterEscape, windowPlacesAfterGrab, windowPlacesAtPress, windowsNow,
  withFrontTableWindowSettled, withHolidaySettings, withTableWindowRaised, withTableWindows } from './tool-window-arrangement'
