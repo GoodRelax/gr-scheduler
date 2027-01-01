@@ -288,6 +288,92 @@ it('GP-7: an agent cannot delete a parent group with an empty protected subgroup
     .toMatchObject({ isAccepted: false, refusal: { commandRefusals: [{ reason: 'taskGroupReadOnly' }] } })
 })
 
+// Spec: GP-1, IMPS-286, IMPS-287
+it.each<[string, DocumentCommand]>([
+  ['back onto the read-only group of the source', { type: 'pasteTasks', sourceTaskUids: [TASK_UID] }],
+  ['onto a read-only group named as the place', { type: 'pasteTasks', sourceTaskUids: [PARENT_UID],
+    placement: { taskGroupIdBySourceTaskUid: { [PARENT_UID]: group.id }, shiftMinutes: 0 } }],
+])('GP-1: a paste %s is refused and adds no task', (_place, command) => {
+  expect(resultOf(command, mixedDocument)).toMatchObject({ ok: false, refusals: [{ rule: 'GP-1', reasonCategory: 'taskGroupReadOnly' }] })
+})
+
+// Spec: GP-1, IMPS-287
+it('GP-1: a read-only task can be copied onto an open group', () => {
+  const placement = { taskGroupIdBySourceTaskUid: { [TASK_UID]: openGroup.id }, shiftMinutes: 0 }
+  const result = resultOf({ type: 'pasteTasks', sourceTaskUids: [TASK_UID], placement }, mixedDocument)
+  expect(result.ok && result.document.scheduleData.tasks!.map((one) => one.grs.taskGroupId)).toEqual([openGroup.id, group.id, openGroup.id])
+})
+
+const ALIAS_ID = 'a9940000-0000-4000-8000-000000000004'
+const OTHER_PARENT_UID = 5
+// Why: the alias is an open group that names the read-only task as its representative task.
+const aliasedDocument: Document = { ...mixedDocument, scheduleData: {
+  ...mixedDocument.scheduleData,
+  tasks: [
+    ...mixedDocument.scheduleData.tasks!,
+    ...documentOf({ tasks: [taskOf(OTHER_PARENT_UID, { grs: { taskGroupId: 'other' }, finish: '2026-06-26T17:00:00' })] }).scheduleData.tasks!,
+  ],
+  taskGroups: [
+    ...mixedDocument.scheduleData.taskGroups!,
+    { ...openGroup, id: 'other', name: 'Other', siblingIndex: 2, representativeTaskUid: OTHER_PARENT_UID },
+    { ...openGroup, id: ALIAS_ID, name: 'Alias', siblingIndex: 3, representativeTaskUid: TASK_UID },
+  ],
+} }
+const MOVE_ALIAS = { type: 'moveTaskGroup', taskGroupId: ALIAS_ID, parentTaskGroupId: 'other', siblingIndex: 0 } as const
+const parentUidOf = (document: Document) => document.scheduleData.tasks!.find((one) => one.uid === TASK_UID)!.parentTaskUid
+
+// Spec: GP-1, HM-1, FR-111
+it('SCN-940 GP-1: an agent cannot move a read-only task to another parent through a new group, and a person can', () => {
+  const { api, stage } = apiOf({ ...aliasedDocument, scheduleData: {
+    ...aliasedDocument.scheduleData, taskGroups: aliasedDocument.scheduleData.taskGroups!.filter((one) => one.id !== ALIAS_ID),
+  } }, 'user')
+  const before = structuredClone(stage.loop.document())
+  expect(api.applyCommands({ expectedStamp: api.readStamp(), commands: [
+    { type: 'createTaskGroup', id: ALIAS_ID, representativeTaskUid: TASK_UID, siblingIndex: 3 },
+    MOVE_ALIAS,
+  ] })).toMatchObject({ isAccepted: false, refusal: {
+    reason: 'commandRefused', commandRefusals: [{ commandIndex: 1, commandType: 'moveTaskGroup', reason: 'taskGroupReadOnly' }],
+  } })
+  expect(stage.loop.document()).toEqual(before)
+  const byPerson = resultOf(MOVE_ALIAS, aliasedDocument)
+  expect(byPerson.ok && parentUidOf(byPerson.document)).toBe(OTHER_PARENT_UID)
+})
+
+// Spec: GP-1, HM-1
+it('GP-1: wrapping the read-only group in the new group opens no second road for an agent', () => {
+  const { api, stage } = apiOf(aliasedDocument)
+  expect(api.applyCommands({ expectedStamp: api.readStamp(), commands: [
+    { type: 'moveTaskGroup', taskGroupId: group.id, parentTaskGroupId: ALIAS_ID, siblingIndex: 0 },
+    MOVE_ALIAS,
+  ] })).toMatchObject({ isAccepted: false, refusal: { commandRefusals: [{ commandIndex: 1, reason: 'taskGroupReadOnly' }] } })
+  expect(parentUidOf(stage.loop.document())).toBe(PARENT_UID)
+})
+
+// Spec: GP-1
+it('GP-1: an agent may move a group that changes the parent of no read-only task', () => {
+  const { api, stage } = apiOf(aliasedDocument)
+  expect(api.applyCommands({ expectedStamp: api.readStamp(), commands: [
+    { type: 'moveTaskGroup', taskGroupId: 'other', parentTaskGroupId: openGroup.id, siblingIndex: 0 },
+    { type: 'moveTaskGroup', taskGroupId: ALIAS_ID, siblingIndex: 0 },
+  ] }).isAccepted).toBe(true)
+  expect(parentUidOf(stage.loop.document())).toBe(PARENT_UID)
+})
+
+// Spec: FR-111, FR-385, OPQ-99
+it('SCN-941 OPQ-99: an agent cannot copy the plan of a read-only task to the baseline, and a person can', () => {
+  const { api, stage } = apiOf(aliasedDocument)
+  const before = structuredClone(stage.loop.document())
+  const sent = (command: DocumentCommand) => api.applyCommands({ expectedStamp: api.readStamp(), commands: [command] })
+  const refused = { isAccepted: false, refusal: { commandRefusals: [{ commandType: 'copyPlanToBaselineTasks', reason: 'taskGroupReadOnly' }] } }
+  expect(sent({ type: 'copyPlanToBaselineTasks' })).toMatchObject(refused)
+  expect(sent({ type: 'copyPlanToBaselineTasks', taskUids: [PARENT_UID, TASK_UID] })).toMatchObject(refused)
+  expect(stage.loop.document()).toEqual(before)
+  expect(sent({ type: 'copyPlanToBaselineTasks', taskUids: [PARENT_UID] }).isAccepted).toBe(true)
+  expect(stage.loop.document().scheduleData.baselineTasks!.map((one) => one.uid)).toEqual([PARENT_UID])
+  const byPerson = resultOf({ type: 'copyPlanToBaselineTasks' }, aliasedDocument)
+  expect(byPerson.ok && byPerson.document.scheduleData.baselineTasks!.map((one) => one.uid)).toContain(TASK_UID)
+})
+
 const ROSTER = JSON.parse(readFileSync(join(process.cwd(), 'docs/spec/_source/document-commands.json'), 'utf8')) as { rows: readonly { name: string }[] }
 const GUARDED_COMMANDS: readonly DocumentCommand['type'][] = [
   'editTask', 'editTaskNotes', 'editTaskStyle', 'setTaskProgressStatus', 'beginTaskActual', 'switchTaskToNextProgressStatus',
@@ -295,6 +381,7 @@ const GUARDED_COMMANDS: readonly DocumentCommand['type'][] = [
   'createAssignment', 'deleteAssignment', 'deleteResources', 'shiftScheduleByMinutes', 'shiftScheduleToStartDay',
   'editTaskGroup', 'deleteTask', 'deleteTaskGroup',
 ]
+const GUARDED_ONLY_FROM_AGENTS: readonly DocumentCommand['type'][] = ['moveTaskGroup', 'copyPlanToBaselineTasks']
 const COMMENT_ID = 'a9940000-0000-4000-8000-000000000001'
 const HIGHLIGHT_ID = 'a9940000-0000-4000-8000-000000000002'
 const NEW_ID = 'a9940000-0000-4000-8000-000000000003'
@@ -306,7 +393,7 @@ const UNGUARDED_COMMANDS = [
   { type: 'setScheduleDataTimeZone', scheduleDataTimeZone: { utcOffset: '+05:30' } },
   { type: 'createTaskGroup', id: NEW_ID, parentTaskGroupId: group.id, siblingIndex: 0 },
   { type: 'pasteTaskGroupSubtree', sourceTaskGroupId: group.id, newTaskGroupIdBySourceTaskGroupId: { [group.id]: NEW_ID } },
-  { type: 'reorderTaskGroupSiblings', orderedTaskGroupIds: [openGroup.id, group.id] },
+  { type: 'reorderTaskGroupSiblings', orderedTaskGroupIds: [openGroup.id, group.id, ALIAS_ID, 'other'] },
   { type: 'setTaskGroupShowMode', taskGroupId: group.id, showMode: 'hidden' },
   { type: 'expandOneLevel', pressedTarget: ON_PROTECTED_GROUP },
   { type: 'expandBelow', pressedTarget: ON_PROTECTED_GROUP },
@@ -342,13 +429,21 @@ const UNGUARDED_COMMANDS = [
 // Spec: T-108, GP-1
 it('GP-1: every command of the manuscript is either judged against the read-only groups or named as one that writes no task', () => {
   expect(GUARDED_COMMANDS).toHaveLength(21)
+  expect(UNGUARDED_COMMANDS.map((one) => one.type)).toEqual(expect.arrayContaining([...GUARDED_ONLY_FROM_AGENTS]))
   expect([...GUARDED_COMMANDS, ...UNGUARDED_COMMANDS.map((one) => one.type)].sort()).toEqual(ROSTER.rows.map((one) => one.name).sort())
 })
 
+const BY_AGENT = { changedAt: '2026-06-20T00:00:00Z', changedBy: { editorType: 'agent', editorName: 'test agent' } } as const
+const UNGUARDED_WRITES = [
+  ...UNGUARDED_COMMANDS.map((command) => ({ type: command.type, command, by: BY_PERSON, writer: 'a person' })),
+  ...UNGUARDED_COMMANDS.filter((one) => !GUARDED_ONLY_FROM_AGENTS.includes(one.type))
+    .map((command) => ({ type: command.type, command, by: BY_AGENT, writer: 'an agent' })),
+]
+
 // Spec: GP-1, GP-6
-it.each(UNGUARDED_COMMANDS)('GP-1: $type is not refused as read-only and leaves the protected task as it was', (command) => {
-  const noted = { ...mixedDocument, scheduleData: {
-    ...mixedDocument.scheduleData,
+it.each(UNGUARDED_WRITES)('GP-1: $type by $writer is not refused as read-only and leaves the protected task as it was', ({ command, by }) => {
+  const noted = { ...aliasedDocument, scheduleData: {
+    ...aliasedDocument.scheduleData,
     commentBoxes: [commentRow({ id: COMMENT_ID })],
     highlightBoxes: [highlightRow({ id: HIGHLIGHT_ID, firstTaskGroupId: group.id, lastTaskGroupId: group.id })],
   } } as unknown as Document
@@ -358,7 +453,7 @@ it.each(UNGUARDED_COMMANDS)('GP-1: $type is not refused as read-only and leaves 
     return [tasks!.find((one) => one.uid === TASK_UID), assignments!.filter((one) => one.taskUid === TASK_UID),
       { name, style, hyperlinkAddress, hyperlink, allowedEditorGroupName }]
   }
-  const result = editDocument(noted, command, LIMITS, 'Task group', undefined, BY_PERSON)
+  const result = editDocument(noted, command, LIMITS, 'Task group', undefined, by)
   const isZoomBeforeDrawing = !result.ok && result.refusals.every((one) => one.what.startsWith('the page has not drawn its screen yet'))
   expect(result.ok || isZoomBeforeDrawing).toBe(true)
   if (result.ok) expect(held(result.document)).toEqual(held(noted))

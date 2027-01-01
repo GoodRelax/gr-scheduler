@@ -413,6 +413,8 @@ WBS は外部 WBS マスタと共有する構造であり、`TaskGroup` は `GRS
 `Agent API` が返す拒否理由の名前は、表 T-400 の `AV-4` に従う（未決: OPQ-96）。
 合流の書き込みは、表 T-032 の `MG-21` が持つ。
 もし AI が `applyFixProposals` で明示した修正案に読み取り専用のタスクを書く案が含まれる場合、`GRS` は修正案の束全体を断ること（未決: OPQ-98）。
+もし `Agent API` の `moveTaskGroup` が、移すタスクグループに載っていない読み取り専用のタスクの親（`parentTaskUid`）を変える場合、`GRS` は `moveTaskGroup` を断ること。
+もし `Agent API` が `copyPlanToBaselineTasks`（`FR-385`）で、読み取り専用のタスクの行を前回予定に書こうとした場合、`GRS` は `copyPlanToBaselineTasks` を断ること（未決: OPQ-99）。
 
 **表 T-275 — 編集グループの規則**
 

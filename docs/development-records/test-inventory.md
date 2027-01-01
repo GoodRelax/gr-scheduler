@@ -16,9 +16,9 @@ what this reading does not see.
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 230 | 1516 | 2 | 0 | 0 | 0 |
-| `unit` | TS-6 | - | 352 | 5763 | 0 | 1 | 2 | 5 |
+| `unit` | TS-6 | - | 352 | 5769 | 0 | 1 | 2 | 5 |
 | `use-case` | TS-1 | VT-1 | 24 | 46 | 0 | 0 | 0 | 0 |
-| **all** | | | 1309 | 16357 | 10 | 1 | 15 | 12 |
+| **all** | | | 1309 | 16363 | 10 | 1 | 15 | 12 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -230,7 +230,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/cr-976-forget-replaced-document.test.ts` | advanceScreenSession (pure), emptySelection (pure), forgetReplacedDocument (non-pure), pasteWhatWasCopied (non-pure), selectedObjectsIn (pure), selectionWith (pure) | - | FR-085, FR-099 |
 | `tests/unit/cr-978-the-palette-band-settles-under-rounding.test.ts` | anchorKey (pure), paletteBandWatch (non-pure) | - | 1 rows |
 | `tests/unit/cr-984-rows-in-tree-order.test.ts` | rowsInTreeOrder (pure) | yes | 1 rows |
-| `tests/unit/cr-994-read-only-task-groups.test.ts` | confirmationElement (non-pure), editDocument (pure), importDocument (pure), installAgentApi (non-pure), mcpToolResultOf (pure), notificationReasonOfRefusals (pure), reasonOfImportRefusal (pure), reasonSurfaceWords (pure), withTaskSubtreesDropped (pure) | - | FR-028, FR-032, FR-056, FR-111, FR-150, UC-001, UC-003, UC-012, UC-014, T-108 |
+| `tests/unit/cr-994-read-only-task-groups.test.ts` | confirmationElement (non-pure), editDocument (pure), importDocument (pure), installAgentApi (non-pure), mcpToolResultOf (pure), notificationReasonOfRefusals (pure), reasonOfImportRefusal (pure), reasonSurfaceWords (pure), withTaskSubtreesDropped (pure) | - | FR-028, FR-032, FR-056, FR-111, FR-150, FR-385, UC-001, UC-003, UC-012, UC-014, T-108 |
 | `tests/unit/dfc-1620-an-fs-chain-that-starts-the-next-morning-carries-the-whole-delay.test.ts` | documentFromJson (pure) | yes | T-313, T-314 |
 | `tests/unit/dfc-1991-sl-4-a-shift-drag-keeps-the-selection.test.ts` | commandFromInput (pure), grabSizesOf (pure), itemAtPointer (untagged), pressedRowOf (pure), selectionFromInput (pure), selectionOfAll (pure) | - | T-206, T-270 |
 | `tests/unit/dfc-2571-the-actual-floor-while-time-is-shown.test.ts` | editTask (pure), instantOf (pure), xOfInstant (pure) | yes | FR-011, T-378 |
@@ -1520,7 +1520,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/cr-976-forget-replaced-document.test.ts` | 10 | FR-085, FR-099 | - | - | EL-17, RS-27, SL-1, UF-239 | - | - | - | - |
 | `tests/unit/cr-978-the-palette-band-settles-under-rounding.test.ts` | 2 | - | - | - | S-535 | - | - | - | - |
 | `tests/unit/cr-984-rows-in-tree-order.test.ts` | 2 | - | - | - | EX-61 | - | - | - | - |
-| `tests/unit/cr-994-read-only-task-groups.test.ts` | 19 | FR-028, FR-032, FR-056, FR-111, FR-150, UC-001, UC-003, UC-012, UC-014 | - | T-108 | AG-10, AM-9, AM-10, CD-1, GP-1, GP-2, GP-5, GP-6, GP-7, HM-11, MG-2, RS-62 | - | - | - | - |
+| `tests/unit/cr-994-read-only-task-groups.test.ts` | 25 | FR-028, FR-032, FR-056, FR-111, FR-150, FR-385, UC-001, UC-003, UC-012, UC-014 | - | T-108 | AG-10, AM-9, AM-10, CD-1, GP-1, GP-2, GP-5, GP-6, GP-7, HM-1, HM-11, MG-2, OPQ-99, RS-62 | - | - | - | - |
 | `tests/unit/dfc-1620-an-fs-chain-that-starts-the-next-morning-carries-the-whole-delay.test.ts` | 4 | - | - | T-313, T-314 | BD-2, BD-4, S-128 | - | - | - | - |
 | `tests/unit/dfc-1991-sl-4-a-shift-drag-keeps-the-selection.test.ts` | 8 | - | - | T-206, T-270 | PE-1, S-208, SL-4, SL-7a, TC-5 | - | - | - | - |
 | `tests/unit/dfc-2571-the-actual-floor-while-time-is-shown.test.ts` | 13 | FR-011 | - | T-378 | GO-3, GO-5, IV-21, SG-1, SG-2 | - | - | - | - |

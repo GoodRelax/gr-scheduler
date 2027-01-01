@@ -14,7 +14,7 @@ import { documentWithTableWindowsKept } from './edit-document-settings'
 import { createTaskGroup } from './task-group-naming'
 import { editTaskGroupFields, isAllowedEditorGroupNameTouched } from './task-group-look'
 import { setTaskGroupShowMode, setTaskGroupShowModesToAutomaticExceptHidden, showModeButtonPressed } from './task-group-folding'
-import { moveTaskGroup, reorderTaskGroupSiblings, withCopiesAfterSource } from './task-group-order'
+import { moveTaskGroup, reorderTaskGroupSiblings, taskReparentedFromOutside, withCopiesAfterSource } from './task-group-order'
 import { pastedCopyOf } from './task-plan-actual'
 import { copiedTask, newlyIssuedUidsOf, withInferredCopyParents } from './task-paste'
 
@@ -160,6 +160,15 @@ function landingTaskGroupIdsOf({ tasks }: EditLists, command: DocumentCommand): 
     .map((task) => command.placement?.taskGroupIdBySourceTaskUid[task.uid] ?? task.grs.taskGroupId)
 }
 
+// Why: only an agent is refused these two (FR-111, OPQ-99): another parent task through a foreign task group, and a new baseline.
+/** @purity pure */
+function taskUidsWrittenAroundTheTask(schedule: ScheduleData, command: DocumentCommand): readonly number[] {
+  if (command.type === 'copyPlanToBaselineTasks') return command.taskUids ?? listsOf(schedule).tasks.map((task) => task.uid)
+  if (command.type !== 'moveTaskGroup') return []
+  const task = taskReparentedFromOutside(schedule, command)
+  return task === null ? [] : [task.uid]
+}
+
 // Why: the height stays free (GP-1), and RS-62 judges the editor group name.
 /** @purity pure */
 function isGuardedLookTouched(command: TaskGroupCommandOf<'editTaskGroup'>): boolean {
@@ -177,7 +186,7 @@ function hasReadOnlyTarget(schedule: ScheduleData, command: DocumentCommand, isA
   }
   const lists = listsOf(schedule)
   if (landingTaskGroupIdsOf(lists, command).some((id) => readOnlyIds.has(id))) return true
-  const written = new Set(writtenTaskUidsOf(lists, command))
+  const written = new Set([...writtenTaskUidsOf(lists, command), ...(isAgent ? taskUidsWrittenAroundTheTask(schedule, command) : [])])
   return written.size > 0 && lists.tasks.some((task) => written.has(task.uid) && readOnlyIds.has(task.grs.taskGroupId))
 }
 
