@@ -110,17 +110,17 @@ describe('tableWindowPartAt', () => {
 
 interface Keeper {
   readonly rows: TableRowsKeeper
-  readonly kept: ColumnSizing[]
+  readonly kept: { readonly table: DrawnTable; readonly sizing: ColumnSizing }[]
   readonly held: { readonly box: FakeElement; readonly table: DrawnTable }[]
 }
 
 function keeperOf(): Keeper {
-  const kept: ColumnSizing[] = []
+  const kept: Keeper['kept'][number][] = []
   const held: Keeper['held'][number][] = []
   const rows = {
     shownFor: (): RowsShown => SHOWN,
-    keepSizing: (sizing: ColumnSizing): void => {
-      kept.push(sizing)
+    keepWidths: (table: DrawnTable, sizing: ColumnSizing): void => {
+      kept.push({ table, sizing })
     },
     hold: (box: FakeElement, table: { readonly table: DrawnTable }): void => {
       held.push({ box, table: table.table })
@@ -138,12 +138,14 @@ describe('redrawInPlace', () => {
     const before = window.children[0]
     const keeper = keeperOf()
     const sizing: ColumnSizing = { floor: unmeasuredSizing(FONT_PX).floor, measured: new Map([['SQ-3', 200]]) }
-    redrawInPlace(built.host, asElement(window), tableOf({}), BOX, { fontPx: FONT_PX, sizing, isKept: true, rows: keeper.rows })
+    const now = tableOf({})
+    redrawInPlace(built.host, asElement(window), now, BOX, { fontPx: FONT_PX, sizing, isKept: true, rows: keeper.rows })
     expect(window.children[0]).toBe(before)
     expect(cellsOf(window, 'TH').map((cell) => cell.getAttribute('data-width'))).toEqual([String(sizing.floor), '200'])
     const rest = selfAndDescendants(window).find((one) => one.getAttribute('data-table-pane') === 'restRows')
     expect(rest === undefined ? null : styleMap(rest).get('width')).toBe('200px')
-    expect(keeper.kept).toEqual([sizing])
+    expect(keeper.kept).toEqual([{ table: now, sizing }])
+    expect(keeper.kept[0]?.table).toBe(now)
     expect(keeper.held).toHaveLength(0)
   })
 

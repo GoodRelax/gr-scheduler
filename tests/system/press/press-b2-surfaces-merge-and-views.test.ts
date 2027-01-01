@@ -349,7 +349,8 @@ test.describe('B2 merges, newer files and constants', () => {
       await clearNotifications(page)
       await openWithIc1(page, name, text, 'IC-72')
       await expect(page.locator(REVIEW), `premise: the Difference Review Dialog asks about ${name}`).toHaveCount(1)
-      await page.click(icon('IC-95', REVIEW))
+      await expect(page.locator(REVIEW + ' button')).toHaveText(['Keep Both', 'Use Opened File', 'Cancel Import'])
+      await page.click(icon('IC-95', REVIEW) + ' span')
       await settle(page)
     }
     const lines = await toldLines()

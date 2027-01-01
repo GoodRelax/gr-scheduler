@@ -206,11 +206,17 @@ void SHAPE_FIELDS_MATCH
 
 /** @purity pure */
 export function withTask(document: Document, next: Task): Document {
-  const tasks = listsOf(document.scheduleData).tasks
-  const held = tasks.find((one) => one.uid === next.uid)
+  const before = listsOf(document.scheduleData).tasks
+  const at = before.findIndex((one) => one.uid === next.uid)
+  const held = before[at]
   // Trap: same document when nothing changed (document-change-plan.ts compares references); grs compares by value.
   if (held !== undefined && isSameValue(held, next)) return document
-  return withScheduleData(document, { tasks: tasks.map((one) => (one.uid === next.uid ? next : one)) })
+  // Why: a copy and a write in place cost a drag of many Tasks far less than a map callback per Task (CR-983).
+  const tasks = before.slice()
+  for (let index = Math.max(at, 0); index < tasks.length; index += 1) {
+    if (tasks[index]!.uid === next.uid) tasks[index] = next
+  }
+  return withScheduleData(document, { tasks })
 }
 
 // Spec: G-1, IV-22

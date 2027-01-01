@@ -10,7 +10,7 @@ const JSON_FENCE_OPEN = '```json\n'
 
 const JSON_FENCE_CLOSE = '\n```'
 
-// Spec: CP-64, FR-068, FR-027, FR-038, IMPS-1078, IMPS-1079, IMPS-1076, IMPS-1077, IMPS-2190, IMPS-2191
+// Spec: CP-64, FR-068, FR-027, FR-038, IMPS-1078, IMPS-1079, IMPS-1076, IMPS-1077, IMPS-2190, IMPS-2191, IMPS-2410, IMPS-2411, IMPS-2412, IMPS-2413
 /** @purity pure */
 export function imageToJsonPromptText(language: 'ja' | 'en', grsJsonVersion: string): string {
   const versionLine = `grsJsonVersion: ${grsJsonVersion}`

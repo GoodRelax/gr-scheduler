@@ -14,6 +14,7 @@ export type FileStoreFaultReason =
   | 'readBroke'
   | 'writeBroke'
   | 'restoreFailed'
+  | 'openedFileChosen'
 
 export interface FileStoreFault {
   readonly reason: FileStoreFaultReason
@@ -59,6 +60,9 @@ export interface ChosenFileWrite {
   readonly suggestedFileName: string
   readonly extension: string
   readonly isBecomingOpenedFile: boolean
+  // Spec: SX-3, RS-123
+  // Why: a backup written into the opened file is lost at the next save, so the write is refused before any question.
+  readonly isOpenedFileRefused?: boolean
   askToWriteOver(destination: ChosenWriteDestination): Promise<boolean>
   // Spec: IMPS-2141
   // Why: asked in place of askToWriteOver when the chosen file is the opened file and its content changed outside the page.

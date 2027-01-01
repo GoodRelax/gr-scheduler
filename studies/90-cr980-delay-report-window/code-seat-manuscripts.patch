@@ -1,0 +1,258 @@
+diff --git a/docs/spec/_assets/fig-icons.svg b/docs/spec/_assets/fig-icons.svg
+index 5a06be8..356e07e 100644
+--- a/docs/spec/_assets/fig-icons.svg
++++ b/docs/spec/_assets/fig-icons.svg
+@@ -774,9 +774,9 @@
+   </g>
+   <text class="lbl" x="64" y="530">IC-156</text>
+   <g transform="translate(88 496)">
+-    <path class="s" d="M5.5 3.5 H16 L20.5 8 V18.5 A2 2 0 0 1 18.5 20.5 H5.5 A2 2 0 0 1 3.5 18.5 V5.5 A2 2 0 0 1 5.5 3.5 Z"/>
+-    <path class="s" d="M8 3.5 V8 H15 V3.5"/>
+-    <path class="s" d="M7.5 20.5 V14 H16.5 V20.5"/>
++    <path class="s" d="M3.5 5.5 H13"/>
++    <path class="s" d="M14 11.5 H7.5 A1.5 1.5 0 0 0 6 13 V18 A1.5 1.5 0 0 0 7.5 19.5 H19 A1.5 1.5 0 0 0 20.5 18 V15.5"/>
++    <path class="s" d="M10.5 12.5 L13.5 15.5 L20.5 6.5"/>
+   </g>
+   <text class="lbl" x="100" y="530">IC-157</text>
+   <g transform="translate(124 496)">
+diff --git a/docs/spec/_source/agent-api-members.json b/docs/spec/_source/agent-api-members.json
+index 7c9930c..dd74ac5 100644
+--- a/docs/spec/_source/agent-api-members.json
++++ b/docs/spec/_source/agent-api-members.json
+@@ -912,7 +912,7 @@
+       "遅れの日数 `DX-10` は、予定の日から数えた量で、画面のイナズマ線の凹みとは別である —— `delayWorkingDays` は、`progressStatus` が指す予定の日（予定の終了・予定の開始・再開予定）から基準日までの稼働日であり、`delayWorkingDays` が最も大きいタスクと、イナズマ線が基準日より左へ最も深く凹む行のタスク（`FR-014` の 表 T-022 の頂点）は、違うことがある（`FR-047` の ⚠️）。",
+       "`diagnosisMarks` は `Task` ごとの診断の印であり、`taskUid` と `diagnosisMark`（`unreliable` 信用できない・要修正、`bottleneck` ボトルネック、`bottleneckPath` ボトルネック経路、`delay` 遅れ —— 表 T-315 の `DG-1` 〜 `DG-4`）を持つ。",
+       "`findings` の `findingType` は矛盾・疑義・記載漏れを言い、`findingReason` は観点の名である（JDG-3285 —— 値に行 ID を出さない）。",
+-      "`delays`・`diagnosisMarks`・`diagnosisBlockers`・`delayContributions`・`bottleneckAncestorTaskUids` は `Task` を `uid` だけで指す —— 人に `Task` を見せるときは、`readTableRows`（`AM-28`）で遅延診断レポートの表を読む（行がタスクの名・ステータス・理由を人が見る語で持つ —— 遅れた `Task` を全部並べるときは、人が掛けた列のフィルターが行を隠すので `followsScreenFiltersAndSort` を偽にする）か、`readDocument`（`AM-3`）の `taskUids` で名を読み、`uid` だけを見せない（CR-879）。",
++      "`delays`・`diagnosisMarks`・`diagnosisBlockers`・`delayContributions`・`bottleneckAncestorTaskUids` は `Task` を `uid` だけで指す —— 人に `Task` を見せるときは、`readTableRows`（`AM-28`）で遅延診断レポートの表を読む（行がタスクの名・診断結果・進捗ステータス・理由を人が見る語で持つ —— 遅れた `Task` を全部並べるときは、人が掛けた列のフィルターが行を隠すので `followsScreenFiltersAndSort` を偽にする）か、`readDocument`（`AM-3`）の `taskUids` で名を読み、`uid` だけを見せない（CR-879）。",
+       "長い並びの一部だけを人に見せるときは、並びの全部の件数を言う（CR-879）"
+      ],
+      "en": [
+@@ -929,7 +929,7 @@
+       "delayWorkingDays counts the working days from the planned date that progressStatus names (the planned finish, the planned start or the planned resume date) to the status date. The Progress Line on the screen shows a different amount: the task with the most delayWorkingDays can differ from the task where the Progress Line bends furthest to the left of the status date.",
+       "diagnosisMarks gives the diagnosis mark of each task: taskUid and diagnosisMark (unreliable: Unreliable, fix needed; bottleneck: Bottleneck; bottleneckPath: Bottleneck path; delay: Delayed).",
+       "In findings, findingType says contradiction, suspicion or omission, and findingReason names the viewpoint.",
+-      "delays, diagnosisMarks, diagnosisBlockers, delayContributions and bottleneckAncestorTaskUids name a task by uid alone. To show tasks to the person, for example the Delayed tasks, read readTableRows with table delayDiagnosisReport: each row of the Delay Diagnosis Report table carries the task name, the status and the reason in the words the person sees. To list every Delayed task, pass followsScreenFiltersAndSort false, because the column filters the person set can hide rows. Otherwise read the task names with readDocument and taskUids. Show the person task names, never a uid alone.",
++      "delays, diagnosisMarks, diagnosisBlockers, delayContributions and bottleneckAncestorTaskUids name a task by uid alone. To show tasks to the person, for example the Delayed tasks, read readTableRows with table delayDiagnosisReport: each row of the Delay Diagnosis Report table carries the task name, the diagnosis, the progress status and the reason in the words the person sees. To list every Delayed task, pass followsScreenFiltersAndSort false, because the column filters the person set can hide rows. Otherwise read the task names with readDocument and taskUids. Show the person task names, never a uid alone.",
+       "When you show only part of a long list, say how many entries the whole list holds."
+      ]
+     },
+@@ -1160,13 +1160,13 @@
+      "ja": [
+       "遅延診断の修正案を、画面の修正（`FR-155`）と同じく 1 つのバッチとして当てる —— バッチは 1 つの「元に戻す」の段（`UN-21`）であり、1 つでも断られれば何も当てない。",
+       "当てた行は修正ログ（`DX-12`）に残り、修正案の表から外れる。",
+-      "⚠️ 画面と違い、先に保存しない（利用者の裁定、CR-803） —— 段は呼んだ書き手のものなので `undoEdit` で戻せ、保存はエクスポートの道具の `fileName` でする。",
++      "⭐ 画面の［修正を反映］（`IC-157`）と同じく、ファイルに書かない（利用者の裁定、CR-803） —— 段は呼んだ書き手のものなので `undoEdit` で戻せ、保存はエクスポートの道具の `fileName` でする。",
+       "当てても診断は作り直さない —— 作り直すのは `runDelayDiagnosis`"
+      ],
+      "en": [
+-      "Issues fix proposals of the Delay Diagnosis as one batch, as the screen's Fix does: the batch is one undo step, and if any row is refused nothing is applied.",
++      "Issues fix proposals of the Delay Diagnosis as one batch, as the button Apply Fixes does: the batch is one undo step, and if any row is refused nothing is applied.",
+       "Issued rows are recorded in the fix log (fixLogEntries of readDelayDiagnosis) and leave the proposals table.",
+-      "Unlike the screen, applyFixProposals does not save first: the step is yours, so undoEdit takes the step back; save with an export tool's fileName.",
++      "Like the button Apply Fixes, applyFixProposals writes no file: the step is yours, so undoEdit takes the step back; save with an export tool's fileName.",
+       "Issuing does not run the diagnosis again; call runDelayDiagnosis to run the diagnosis again."
+      ]
+     },
+diff --git a/docs/spec/_source/display-words.json b/docs/spec/_source/display-words.json
+index 5e2b680..cfc6c07 100644
+--- a/docs/spec/_source/display-words.json
++++ b/docs/spec/_source/display-words.json
+@@ -1136,12 +1136,12 @@
+   {
+    "specTableRowId": "IC-157",
+    "label": {
+-    "ja": "上書きして修正",
+-    "en": "Overwrite and Fix"
++    "ja": "修正を反映",
++    "en": "Apply Fixes"
+    },
+    "hint": {
+-    "ja": "今のファイルに上書きして保存してから、チェックした行を修正する",
+-    "en": "Save over the current file, then fix the checked rows"
++    "ja": "チェックした行の修正を、画面のスケジュールに反映する。GRS はファイルに書かない。",
++    "en": "Apply the fixes of the checked rows to the schedule on the screen. GRS does not write the file."
+    }
+   },
+   {
+@@ -7365,8 +7365,15 @@
+   {
+    "specTableRowId": "DT-1",
+    "text": {
+-    "ja": "ステータス",
+-    "en": "Status"
++    "ja": "診断結果",
++    "en": "Diagnosis"
++   }
++  },
++  {
++   "specTableRowId": "DT-11",
++   "text": {
++    "ja": "進捗ステータス",
++    "en": "Progress Status"
+    }
+   },
+   {
+@@ -7472,8 +7479,8 @@
+   {
+    "specTableRowId": "DX-9",
+    "text": {
+-    "ja": "確定",
+-    "en": "Confirmed"
++    "ja": "遅延確定",
++    "en": "Confirmed delay"
+    }
+   }
+  ],
+@@ -8111,8 +8118,8 @@
+   {
+    "part": "fixedTelling",
+    "text": {
+-    "ja": "{n} 件を修正しました。元に戻す 1 回で直せます",
+-    "en": "Fixed {n}. Undo reverts the fixes in one step."
++    "ja": "{n} 件を修正しました。元に戻す 1 回で直せます。修正結果をファイルに反映するには Ctrl+S でファイルを保存してください。",
++    "en": "Fixed {n}. Undo reverts the fixes in one step. To write the fixes to the file, press Ctrl+S to save the file."
+    }
+   },
+   {
+diff --git a/docs/spec/_source/glossary.json b/docs/spec/_source/glossary.json
+index 2c7e768..d9a9583 100644
+--- a/docs/spec/_source/glossary.json
++++ b/docs/spec/_source/glossary.json
+@@ -38103,8 +38103,8 @@
+     "ja": "applyFixProposals"
+    },
+    "definition": {
+-    "en": "Issues fix proposals of the Delay Diagnosis as one batch, as the screen's Fix does: the batch is one undo step, and if any row is refused nothing is applied. Issued rows are recorded in the fix log (fixLogEntries of readDelayDiagnosis) and leave the proposals table. Unlike the screen it does not save first: the step is yours, so undoEdit takes it back; save with an export tool's fileName. Issuing does not run the diagnosis again; call runDelayDiagnosis for that. A recommended row can make a parent task from a task group whose tasks have none; createdUids in the answer lists the tasks it made. A row is named by the key fixProposals gives it (findingReason, taskUid, propertyField and the word of the choice, joined with colons).",
+-    "ja": "遅延診断の修正案を、画面の修正と同じく 1 つのバッチとして当てる。バッチは「元に戻す」の 1 段であり、どれかの行が断られれば何も当てない。当てた行は修正の記録（readDelayDiagnosis の fixLogEntries）に残り、修正案の表から外れる。画面と違って先に保存しない。段は呼んだ側のものなので undoEdit で戻せる。保存はエクスポートの道具の fileName でする。当てても診断はやり直さないので、やり直すには runDelayDiagnosis を呼ぶ。推奨の行は、タスクが親タスクを持たないタスクグループから親タスクを作ることがある。答えの createdUids が作ったタスクを並べる。行は fixProposals が付けるキー（findingReason・taskUid・propertyField・択の語をコロンでつないだ形）で名指す。"
++    "en": "Issues fix proposals of the Delay Diagnosis as one batch, as the button Apply Fixes does: the batch is one undo step, and if any row is refused nothing is applied. Issued rows are recorded in the fix log (fixLogEntries of readDelayDiagnosis) and leave the proposals table. Like the button Apply Fixes, applyFixProposals writes no file: the step is yours, so undoEdit takes it back; save with an export tool's fileName. Issuing does not run the diagnosis again; call runDelayDiagnosis for that. A recommended row can make a parent task from a task group whose tasks have none; createdUids in the answer lists the tasks it made. A row is named by the key fixProposals gives it (findingReason, taskUid, propertyField and the word of the choice, joined with colons).",
++    "ja": "遅延診断の修正案を、画面の［修正を反映］と同じく 1 つのバッチとして当てる。バッチは「元に戻す」の 1 段であり、どれかの行が断られれば何も当てない。当てた行は修正の記録（readDelayDiagnosis の fixLogEntries）に残り、修正案の表から外れる。画面の［修正を反映］と同じく、ファイルに書かない。段は呼んだ側のものなので undoEdit で戻せる。保存はエクスポートの道具の fileName でする。当てても診断はやり直さないので、やり直すには runDelayDiagnosis を呼ぶ。推奨の行は、タスクが親タスクを持たないタスクグループから親タスクを作ることがある。答えの createdUids が作ったタスクを並べる。行は fixProposals が付けるキー（findingReason・taskUid・propertyField・択の語をコロンでつないだ形）で名指す。"
+    },
+    "renames": [
+     {
+diff --git a/docs/spec/_source/icons.json b/docs/spec/_source/icons.json
+index 6484ed2..7e55dbe 100644
+--- a/docs/spec/_source/icons.json
++++ b/docs/spec/_source/icons.json
+@@ -1704,7 +1704,7 @@
+    ],
+    "group": "—",
+    "entryTo": {
+-    "ja": "いまのファイルへ上書きして保存し、書けたらチェックの入った直しを 1 つのバッチで発行する"
++    "ja": "ファイルに書かずに、チェックの入った直しを 1 つのバッチで発行する"
+    },
+    "authority": {
+     "ja": "`FR-155` ・ 表 T-346 の `RW-12`"
+@@ -1719,7 +1719,7 @@
+    ],
+    "group": "—",
+    "entryTo": {
+-    "ja": "修正する前の文書をバックアップとして別名で保存し、書けたら `IC-157` と同じく発行する"
++    "ja": "修正する前の文書をバックアップとして別名で保存し、書けたらチェックの入った直しを 1 つのバッチで発行する"
+    },
+    "authority": {
+     "ja": "表 T-346 の `RW-15` ・ 表 T-340 の `SX-3`"
+diff --git a/docs/spec/_source/settings.json b/docs/spec/_source/settings.json
+index 57d3eaf..d0657c3 100644
+--- a/docs/spec/_source/settings.json
++++ b/docs/spec/_source/settings.json
+@@ -2993,6 +2993,7 @@
+               "taskName",
+               "resourceNames",
+               "diagnosisStatus",
++              "progressStatus",
+               "planDates",
+               "actualDates",
+               "estimatedFinish",
+@@ -3011,6 +3012,7 @@
+              "taskName",
+              "resourceNames",
+              "diagnosisStatus",
++             "progressStatus",
+              "planDates",
+              "actualDates",
+              "estimatedFinish",
+@@ -3213,7 +3215,7 @@
+       "ja": "値の一覧で印を外した値の語（表 T-330 の `SV-7`）。担当名の列では担当の名前、空のセルの項目（「（空白）」）は空の文字列。⚠️ 担当を改名すると、外した名前は何にも当たらなくなる —— 読み替えない"
+      },
+      "schemaNote": {
+-      "en": "Only when type is \"values\". The values whose rows the filter hides: the status key listed below for a status column, and the cell text as the table shows the text for any other column. \"progressStatus\": \"notStarted\", \"inProgress\", \"suspendedWithResumeDate\", \"suspendedWithoutResumeDate\", \"finished\", \"delay\", and, while GRS shows Delay Diagnosis results, the diagnosis marks \"unreliable\", \"bottleneck\", \"bottleneckPath\"; \"diagnosisStatus\": \"unreliable\", \"suspicion\", \"omission\", \"bottleneck\", \"bottleneckPath\", \"delay\", \"finishedDelayContribution\"; \"taskType\": \"task\", \"milestone\"; \"resourceSelectionStatus\": \"selected\", \"notSelected\"."
++      "en": "Only when type is \"values\". The values whose rows the filter hides: the status key listed below for a status column, and the cell text as the table shows the text for any other column. \"progressStatus\": \"notStarted\", \"inProgress\", \"suspendedWithResumeDate\", \"suspendedWithoutResumeDate\", \"finished\", \"delay\", and, while GRS shows Delay Diagnosis results, the diagnosis marks \"unreliable\", \"bottleneck\", \"bottleneckPath\"; in delayDiagnosisReportWindow, \"progressStatus\" holds only \"notStarted\", \"inProgress\", \"suspendedWithResumeDate\", \"suspendedWithoutResumeDate\" and \"finished\"; \"diagnosisStatus\": \"unreliable\", \"suspicion\", \"omission\", \"bottleneck\", \"bottleneckPath\", \"delay\", \"finishedDelayContribution\"; \"taskType\": \"task\", \"milestone\"; \"resourceSelectionStatus\": \"selected\", \"notSelected\"."
+      },
+      "required": false,
+      "schema": {
+diff --git a/docs/spec/_source/state-machines.json b/docs/spec/_source/state-machines.json
+index d5566c6..5b3dd41 100644
+--- a/docs/spec/_source/state-machines.json
++++ b/docs/spec/_source/state-machines.json
+@@ -2878,7 +2878,6 @@
+        "SK-12",
+        "FR-096",
+        "U-54",
+-       "IC-157",
+        "IC-158",
+        "FR-155",
+        "IC-140",
+@@ -2886,7 +2885,7 @@
+        "IC-169"
+       ],
+       "note": {
+-       "ja": "`Ctrl` ＋ `S`、エクスポートフォーマットを選んだ、遅延診断の修正案の `IC-157` ・ `IC-158` を押した、遅延診断レポートの `IC-140`（`.md`）・`IC-169`（`.tsv`）を押した"
++       "ja": "`Ctrl` ＋ `S`、エクスポートフォーマットを選んだ、遅延診断の修正案の `IC-158` を押した、遅延診断レポートの `IC-140`（`.md`）・`IC-169`（`.tsv`）を押した"
+       }
+      },
+      "carries": [
+@@ -2901,7 +2900,7 @@
+         "RW-20"
+        ],
+        "note": {
+-        "ja": "保存（`Ctrl` ＋ `S`）か、`U-54` で選んだエクスポートフォーマットか、直す前の保存。形は `kind`（`save`・`export`・`beforeFixOverwrite`・`beforeFixBackup`・`delayReportExport`・`delayFixRecordExport`）を持つ組であり、`export` は選んだ形式の行 ID（表 T-024 の `IO-n`）を `format` に持つ —— `beforeFixOverwrite`（`IC-157`。`SK-11` と同じ道で `GRS JSON` を書く）／ `beforeFixBackup`（`IC-158`。`RW-15` の選択面でバックアップを書く —— `SX-3`）／ `delayReportExport`（`IC-140`。遅延診断レポートを 表 T-024 の `IO-8` で書く —— 表 T-346 の `RW-7`）／ `delayFixRecordExport`（`IC-169`。修正の記録の表を `IO-9` で書く —— `RW-20`）。⭐ どの形も同じ書き込みの状態を通るので、上書きの問い（`QN-4`）への答えが書き込みに届き、答えの後に次の保存を受ける。⭐ `delayReportExport`・`delayFixRecordExport` が書く中身（レポートと修正の記録の表）は、入口を押した時点の窓の中身で取る —— 保存（`CS-4`）が押した時点の文書を書くのと同じであり、上書きの問いに答えるまでの間に窓が数え直しても、書く中身は変わらない"
++        "ja": "保存（`Ctrl` ＋ `S`）か、`U-54` で選んだエクスポートフォーマットか、直す前のバックアップか、レポートか、修正の記録の表。形は `kind`（`save`・`export`・`beforeFixBackup`・`delayReportExport`・`delayFixRecordExport`）を持つ組であり、`export` は選んだ形式の行 ID（表 T-024 の `IO-n`）を `format` に持つ —— `beforeFixBackup`（`IC-158`。`RW-15` の選択面でバックアップを書く —— `SX-3`）／ `delayReportExport`（`IC-140`。遅延診断レポートを 表 T-024 の `IO-8` で書く —— 表 T-346 の `RW-7`）／ `delayFixRecordExport`（`IC-169`。修正の記録の表を `IO-9` で書く —— `RW-20`）。⭐ どの形も同じ書き込みの状態を通るので、上書きの問い（`QN-4`）への答えが書き込みに届き、答えの後に次の保存を受ける。⭐ `delayReportExport`・`delayFixRecordExport` が書く中身（レポートと修正の記録の表）は、入口を押した時点の窓の中身で取る —— 保存（`CS-4`）が押した時点の文書を書くのと同じであり、上書きの問いに答えるまでの間に窓が数え直しても、書く中身は変わらない"
+        }
+       },
+       {
+@@ -2911,7 +2910,7 @@
+         "UN-21"
+        ],
+        "note": {
+-        "ja": "`writeForm` が `beforeFixOverwrite` ／ `beforeFixBackup` のときだけ持つ —— チェックの入った行の直し（表 T-373 の命令の列）。ほかでは `null`"
++        "ja": "`writeForm` が `beforeFixBackup` のときだけ持つ —— チェックの入った行の直し（表 T-373 の命令の列）。ほかでは `null`"
+        }
+       }
+      ]
+@@ -9589,7 +9588,7 @@
+       {
+        "name": "fixBundle",
+        "note": {
+-        "ja": "書けたら 1 つのバッチとして発行する直し（`FR-155`）。直す前の保存でなければ `null`"
++        "ja": "書けたら 1 つのバッチとして発行する直し（`FR-155`）。直す前のバックアップでなければ `null`"
+        }
+       }
+      ],
+@@ -10217,15 +10216,10 @@
+      "source": "writingDocumentFile",
+      "target": "idle",
+      "trigger": "documentFileSaved",
+-     "effect": "issueDelayFixBundle",
+      "xEvidence": [
+       "FR-060",
+-      "FR-155",
+-      "UN-21"
+-     ],
+-     "xNote": {
+-      "ja": "運んだ `fixBundle` があれば 1 つのバッチとして発行する（`writeForm` が `beforeFixOverwrite` のとき）。バッチのどれかを命令が断ったら何も当てず、断った行と理由を告げる"
+-     }
++      "FR-155"
++     ]
+     },
+     {
+      "source": "writingDocumentFile",
+@@ -10238,7 +10232,7 @@
+       "UN-21"
+      ],
+      "xNote": {
+-      "ja": "運んだ `fixBundle` を 1 つのバッチとして発行する。`unsavedEditsStateMachine` とヘッダーのファイルの状態は動かさない（`SX-3`）"
++      "ja": "今の文書で作り直した修正案と運んだ `fixBundle` を照らし、どの行も押した時と同じなら 1 つのバッチとして発行する（`FR-155` の `IMPS-647`）。1 行でも変わっていたら当てず、合わなかった行を告げる。バッチのどれかを命令が断ったら何も当てず、断った行と理由を告げる。`unsavedEditsStateMachine` とヘッダーのファイルの状態は動かさない（`SX-3`）"
+      }
+     },
+     {

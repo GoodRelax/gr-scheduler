@@ -26,7 +26,7 @@ const NT_2_OK_STILL_DISMISSES = '`NT-8` の消し方（`OK`・`Enter`・`Esc`）
 
 const NOTIFICATION_AREA = '[data-role="Notification Area"]'
 
-const COPY_PROMPT = 'IC-115'
+const COPY_PICTURE = 'IC-3'
 
 // Why: a margin either side of each deadline, wide enough for a frame and a poll, narrow enough to tell a pause from a restart.
 const MARGIN_MS = 700
@@ -50,7 +50,7 @@ function wordsOf(specTableRowId: string): readonly string[] {
   return [found.text.ja, found.text.en]
 }
 
-// Why: the host clipboard is replaced, so the copy succeeds (RS-65) or is refused (RS-15) whatever the browser allows.
+// Why: the host clipboard is replaced, so the copy succeeds (RS-68) or is refused (RS-15) whatever the browser allows.
 const CLIPBOARD_STAND_IN = (refuse: boolean): void => {
   const board = navigator.clipboard as unknown as Record<string, unknown> | undefined
   if (board === undefined) return
@@ -111,14 +111,14 @@ async function moveAwayFromNotifications(page: Page): Promise<void> {
   await page.mouse.move(spot.x, spot.y)
 }
 
-// Spec: IC-115, FR-068
+// Spec: IC-3, FR-025
 /** @purity non-pure */
-async function pressCopy(page: Page): Promise<void> {
+async function pressCopy(page: Page, entry = COPY_PICTURE): Promise<void> {
   const at = await page.evaluate((icon: string) => {
     const box = document.querySelector(`[data-icon="${icon}"]`)?.getBoundingClientRect()
     return box === undefined ? null : { x: box.x + box.width / 2, y: box.y + box.height / 2 }
-  }, COPY_PROMPT)
-  expect(at, `${COPY_PROMPT} is on the screen`).not.toBeNull()
+  }, entry)
+  expect(at, `${entry} is on the screen`).not.toBeNull()
   await page.mouse.move(at!.x, at!.y)
   await page.mouse.down()
   await page.mouse.up()
@@ -156,49 +156,61 @@ test.describe('NT-2 still reads as CR-712 E-04 wrote it', () => {
 test.describe(`NT-2 (MUST): ${NT_2_GONE_AFTER_S_542}`, () => {
   test.setTimeout(90_000)
 
-  test('RS-65, a timed notification, stands until S-542 and is gone after it with nothing pressed', async ({ page }) => {
+  test('RS-68, a timed notification, stands until S-542 and is gone after it with nothing pressed', async ({ page }) => {
     const s542 = s542Ms()
     await openWithClipboard(page, false)
     await pressCopy(page)
-    const shown = await firstTold(page, 'RS-65')
+    const shown = await firstTold(page, 'RS-68')
     await waitUntil(page, shown + s542 - MARGIN_MS)
-    expect(await told(page, 'RS-65'), 'still standing just before S-542').toBe(true)
+    expect(await told(page, 'RS-68'), 'still standing just before S-542').toBe(true)
     await waitUntil(page, shown + s542 + MARGIN_MS * 2)
-    expect(await told(page, 'RS-65'), NT_2_GONE_AFTER_S_542).toBe(false)
+    expect(await told(page, 'RS-68'), NT_2_GONE_AFTER_S_542).toBe(false)
   })
 
   test(`${NT_2_NOT_COUNTED_UNDER_THE_POINTER} / ${NT_2_COUNTED_AGAIN_AFTER_LEAVING}`, async ({ page }) => {
     const s542 = s542Ms()
     await openWithClipboard(page, false)
     await pressCopy(page)
-    const shown = await firstTold(page, 'RS-65')
+    const shown = await firstTold(page, 'RS-68')
     await waitUntil(page, shown + s542 / 2)
-    const box = await notificationBox(page, 'RS-65')
-    expect(box, 'the RS-65 notification has a box to point at').not.toBeNull()
+    const box = await notificationBox(page, 'RS-68')
+    expect(box, 'the RS-68 notification has a box to point at').not.toBeNull()
     await page.mouse.move(box!.x + box!.w / 2, box!.y + box!.h / 2)
     await waitUntil(page, shown + s542 + MARGIN_MS * 2)
-    expect(await told(page, 'RS-65'), NT_2_NOT_COUNTED_UNDER_THE_POINTER).toBe(true)
+    expect(await told(page, 'RS-68'), NT_2_NOT_COUNTED_UNDER_THE_POINTER).toBe(true)
     await moveAwayFromNotifications(page)
     const left = Date.now()
     // Step: past where a resumed count would end (half of S-542), short of a restarted one
     await waitUntil(page, left + s542 / 2 + MARGIN_MS)
-    expect(await told(page, 'RS-65'), NT_2_COUNTED_AGAIN_AFTER_LEAVING).toBe(true)
+    expect(await told(page, 'RS-68'), NT_2_COUNTED_AGAIN_AFTER_LEAVING).toBe(true)
     await waitUntil(page, left + s542 + MARGIN_MS * 2)
-    expect(await told(page, 'RS-65'), 'gone S-542 after the pointer left').toBe(false)
+    expect(await told(page, 'RS-68'), 'gone S-542 after the pointer left').toBe(false)
   })
 
   test(NT_2_COUNTED_AGAIN_WHEN_BUNDLED, async ({ page }) => {
     const s542 = s542Ms()
     await openWithClipboard(page, false)
     await pressCopy(page)
-    const shown = await firstTold(page, 'RS-65')
+    const shown = await firstTold(page, 'RS-68')
     await waitUntil(page, shown + s542 * 0.6)
     await pressCopy(page)
     const again = Date.now()
     await waitUntil(page, shown + s542 + MARGIN_MS)
-    expect(await told(page, 'RS-65'), 'the bundled card counts from the second raise').toBe(true)
+    expect(await told(page, 'RS-68'), 'the bundled card counts from the second raise').toBe(true)
     await waitUntil(page, again + s542 + MARGIN_MS * 2)
-    expect(await told(page, 'RS-65'), 'gone S-542 after the second raise').toBe(false)
+    expect(await told(page, 'RS-68'), 'gone S-542 after the second raise').toBe(false)
+  })
+
+  // Spec: SCN-882, FR-368, NT-8
+  test('should keep the prompt past S-542 until Enter', async ({ page }) => {
+    const s542 = s542Ms()
+    await openWithClipboard(page, false)
+    await pressCopy(page, 'IC-115')
+    const shown = await firstTold(page, 'RS-65')
+    await waitUntil(page, shown + s542 + MARGIN_MS)
+    expect(await told(page, 'RS-65')).toBe(true)
+    await page.keyboard.press('Enter')
+    await expect.poll(() => told(page, 'RS-65')).toBe(false)
   })
 
   test(`${NT_2_ONLY_TIMED_ROWS} -- RS-15, a shown notification, is still standing after S-542`, async ({ page }) => {
@@ -213,9 +225,9 @@ test.describe(`NT-2 (MUST): ${NT_2_GONE_AFTER_S_542}`, () => {
   test(`${NT_2_OK_STILL_DISMISSES} -- Esc takes the timed notification away before S-542`, async ({ page }) => {
     await openWithClipboard(page, false)
     await pressCopy(page)
-    const shown = await firstTold(page, 'RS-65')
+    const shown = await firstTold(page, 'RS-68')
     await page.keyboard.press('Escape')
-    await expect.poll(() => told(page, 'RS-65'), NT_2_OK_STILL_DISMISSES).toBe(false)
+    await expect.poll(() => told(page, 'RS-68'), NT_2_OK_STILL_DISMISSES).toBe(false)
     expect(Date.now() - shown, 'premise: the check ran before S-542').toBeLessThan(s542Ms())
   })
 })

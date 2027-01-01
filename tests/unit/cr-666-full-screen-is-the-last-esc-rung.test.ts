@@ -89,6 +89,7 @@ const NOTHING_ON: Required<Pick<EscapeContext, Flag>> = {
   isArmed: false,
   isSelectionStanding: false,
   isDualCursorMode: false,
+  isReportTooltipStanding: false,
   isTooltipStanding: false,
   isFullScreen: false,
 }
@@ -113,6 +114,7 @@ const RUNGS_ABOVE_FULL_SCREEN: readonly (readonly [string, Flag, EscapeTarget])[
   ['an armed tool', 'isArmed', 'armed'],
   ['a selection', 'isSelectionStanding', 'selection'],
   ['Dual Cursor mode', 'isDualCursorMode', 'dualCursorMode'],
+  ['a clipped report cell', 'isReportTooltipStanding', 'reportTooltip'],
   ['a standing tooltip', 'isTooltipStanding', 'tooltip'],
 ]
 

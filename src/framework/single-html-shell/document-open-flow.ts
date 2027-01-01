@@ -426,7 +426,7 @@ function forgettingUnlessReopened(hands: DocumentFileFlowHands, route: OpenRoute
   return route === OPEN_ROUTE_REOPEN ? undefined : /** @purity non-pure */ () => forgetReplacedDocument(hands)
 }
 
-// Spec: OP-2, OP-5, OP-12, OP-18, T-230
+// Spec: OP-2, OP-5, OP-12, OP-18, T-230, IMPS-2414
 /** @purity non-pure */
 export async function openDocumentIntoHold(
   outer: DocumentFileFlowHands, flow: OpeningFlow, store: FileStore | null,
