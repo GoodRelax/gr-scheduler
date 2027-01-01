@@ -220,12 +220,12 @@
    "to": "docs/spec/_source/notification-reasons.json",
    "family": "RS",
    "fields": {
-    "specTableRowId": 110
+    "specTableRowId": 111
    },
    "prefixes": [
     "RS"
    ],
-   "count": 110
+   "count": 111
   },
   {
    "from": "docs/spec/_source/display-words.json",
@@ -791,7 +791,7 @@
   {
    "from": "docs/spec/_source/agent-api-members.json",
    "to": "docs/spec/_source/notification-reasons.json",
-   "count": 4
+   "count": 6
   },
   {
    "from": "docs/spec/_source/agent-api-members.json",
@@ -1151,12 +1151,17 @@
   {
    "from": "docs/spec/_source/notification-reasons.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 377
+   "count": 382
   },
   {
    "from": "docs/spec/_source/notification-reasons.json",
    "to": "docs/spec/05-07-design.md",
    "count": 43
+  },
+  {
+   "from": "docs/spec/_source/notification-reasons.json",
+   "to": "docs/spec/A-appendix.md",
+   "count": 1
   },
   {
    "from": "docs/spec/_source/notification-reasons.json",
@@ -1226,7 +1231,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 1010
+   "count": 1011
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1236,7 +1241,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/_source/agent-api-members.json",
-   "count": 81
+   "count": 83
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1832,7 +1837,7 @@
    "LM": 26,
    "LP": 8,
    "MC": 14,
-   "MG": 21,
+   "MG": 22,
    "MH": 5,
    "MK": 17,
    "MM": 4,
@@ -1958,7 +1963,7 @@
    "DPC": 35
   },
   "docs/spec/A-appendix.md": {
-   "OPQ": 21
+   "OPQ": 24
   },
   "docs/spec/_source/agent-api-members.json": {
    "AM": 34,
@@ -1984,7 +1989,7 @@
   },
   "docs/spec/_source/notification-reasons.json": {
    "QN": 21,
-   "RS": 115
+   "RS": 116
   },
   "docs/spec/_source/property-items.json": {
    "PR": 52

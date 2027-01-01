@@ -108,6 +108,9 @@ describe('T-389 -- when a deletion asks first, and what the question lists', () 
     byTask.send(keyOf(DELETE_KEY))
     const byGroup = benchOf(ROOTS, seats)
     pressTaskGroupDelete(byGroup, 'g1')
+    expect(listed(byGroup)).toContainEqual({
+      name: 'Child on another row', isShownOnAnotherTaskGroup: true, taskGroupName: 'row 2',
+    })
     const sorted = (items: ReturnType<typeof listed>) => [...items].sort((a, b) => String(a.name).localeCompare(String(b.name)))
     expect(sorted(listed(byTask)).map((one) => one.name), 'IMPS-258: the names').toEqual(sorted(listed(byGroup)).map((one) => one.name))
     expect(sorted(listed(byTask)), 'IMPS-260 as for a task group: the child sits on another task group').toEqual(sorted(listed(byGroup)))

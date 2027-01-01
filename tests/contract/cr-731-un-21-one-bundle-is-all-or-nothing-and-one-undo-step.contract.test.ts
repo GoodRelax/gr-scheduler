@@ -4,6 +4,9 @@ import { describe, expect, it } from 'vitest'
 
 import { FR_155_NOTHING_IN_THE_DOCUMENT, FR_155_REFUSED_NONE_APPLIED, FR_155_SAVE_THEN_ONE_BUNDLE } from './cr-731-clauses'
 import { CHAIN, CHAIN_ROOT_READ_ONLY, ONE_PARENT } from './cr-731-documents'
+import { closeImportReport, jsonBytes, OPEN_CHOOSER } from './cr-610-file-flow-stage'
+import { benchOver, FOOTER_ROLE, needContainer, pressEntry, proposalsShown, undoKey } from './cr-731-shell'
+import { reasonSurfaceWords } from '../../src/adapter/screen-renderer/notifications'
 import {
   REQUIREMENTS,
   cellOf,
@@ -63,9 +66,9 @@ describe('item 6 (undo) -- UN-21: what one approval mended comes back with one u
   })
 })
 
-// Why: the write path does not refuse an edit in a read-only task group yet (GP-1), so this bundle is not refused.
 describe('item 8 -- all or nothing: a command the document refuses stops the whole bundle', () => {
-  it.fails('the bundle of the first document is refused on a document that cannot take its second command', () => {
+  // Spec: GP-1, UN-21
+  it('GP-1: the whole bundle is refused when its second command would write a protected task', () => {
     const commands = bundleOf(CHAIN)
     expect(commands.length, 'premise: a bundle of at least two commands').toBeGreaterThanOrEqual(2)
     const target = CHAIN_ROOT_READ_ONLY()
@@ -73,12 +76,45 @@ describe('item 8 -- all or nothing: a command the document refuses stops the who
     expect(plan.ok, 'GP-1 refuses the root, so the bundle is refused').toBe(false)
   })
 
-  it.fails('the refusal leaves nothing applied: no document and no step come out of it', () => {
-    const target = CHAIN_ROOT_READ_ONLY()
-    const plan = planned(heldOf(target), bundleOf(CHAIN)) as unknown as Record<string, unknown>
-    expect(plan['document']).toBeUndefined()
-    expect(plan['history']).toBeUndefined()
-    expect(taskIn(target, 1)['finish']).toEqual(taskIn(CHAIN_ROOT_READ_ONLY(), 1)['finish'])
+  // Spec: FR-111, FR-056
+  it('FR-111: the merge dialog reports a protected overwrite without changing the document', async () => {
+    const { built } = await benchOver(CHAIN_ROOT_READ_ONLY(), { withTarget: true })
+    const before = structuredClone(built.loop.document())
+    await built.open(built.file('overwrite.json', jsonBytes(CHAIN())))
+    await built.press(OPEN_CHOOSER(), 'IC-72')
+    await built.press('Difference Review Dialog', 'IC-95')
+    expect(built.last().notifications.map((notice) => notice.text)).toContain(reasonSurfaceWords('RS-147', 'ja').text)
+    expect(built.loop.document()).toEqual(before)
+  })
+
+  // Spec: UC-015, FR-111, IMPS-650, UN-21
+  it('IMPS-650: the report names the protected row and leaves the merge as the newest step', async () => {
+    const bench = await benchOver(CHAIN(), { withTarget: true })
+    const { built } = bench
+    await proposalsShown(bench)
+    const original = built.loop.document().scheduleData
+    const incoming = CHAIN_ROOT_READ_ONLY()
+    const root = incoming.scheduleData.tasks![0]!
+    const group = incoming.scheduleData.taskGroups![0]!
+    const taskGroupId = 'cccccccc-0000-4000-8000-000000000099'
+    const protectedRoot = { ...incoming, scheduleData: {
+      ...incoming.scheduleData,
+      tasks: [{ ...root, grs: { ...root.grs, taskGroupId } }],
+      taskGroups: [{ ...group, id: taskGroupId }],
+    } }
+    await built.open(built.file('protected.json', jsonBytes(protectedRoot)))
+    await built.press(OPEN_CHOOSER(), 'IC-72')
+    await built.press('Difference Review Dialog', 'IC-95')
+    await closeImportReport(built)
+    const before = structuredClone(built.loop.document())
+    expect(taskIn(before, root.uid)['grs']).toMatchObject({ taskGroupId })
+    await pressEntry(built, 'IC-157')
+    const footer = needContainer(built, FOOTER_ROLE).textContent
+    expect(footer).toContain(root.name)
+    expect(footer).toContain(reasonSurfaceWords('RS-61', 'ja').text)
+    expect(built.loop.document()).toEqual(before)
+    await built.key(undoKey())
+    expect(built.loop.document().scheduleData).toEqual(original)
   })
 })
 

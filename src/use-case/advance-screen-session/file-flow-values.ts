@@ -47,7 +47,12 @@ export type FileFlowFixBundle = readonly { readonly key: string }[]
 export interface FileFlowQuestion {
   readonly manner: string
   readonly question: 'QN-1' | 'QN-2' | 'QN-3' | 'QN-4' | 'QN-5' | 'QN-10' | 'QN-11' | 'QN-14' | 'QN-15' | 'QN-16' | 'QN-17' | 'QN-18' | 'QN-19' | 'QN-20' | 'QN-21' | 'QN-22' | 'QN-23' | 'QN-30'
-  readonly items: readonly { readonly name: string | null; readonly isShownOnAnotherTaskGroup: boolean; readonly reference?: { readonly kind: 'predecessor' | 'parent'; readonly uid: number | null } }[]
+  readonly items: readonly {
+    readonly name: string | null
+    readonly isShownOnAnotherTaskGroup: boolean
+    readonly taskGroupName?: string
+    readonly reference?: { readonly kind: 'predecessor' | 'parent'; readonly uid: number | null }
+  }[]
 }
 
 // Why: what a change made, for the screen to stand on; held here so the translator, which reads this component,

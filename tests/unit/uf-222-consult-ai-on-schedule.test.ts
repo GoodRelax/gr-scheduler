@@ -6,6 +6,7 @@ import { agentChangeUnderReviewOf } from '../../src/use-case/consult-ai-on-sched
 
 interface Step {
   readonly editedBy?: string
+  readonly writerKind?: 'user' | 'agent'
   readonly commands: readonly string[]
 }
 
@@ -16,6 +17,12 @@ const historyOf = (done: readonly Step[], undone: readonly Step[] = []) => ({
 
 // Spec: UC-013, FR-031, AM-9
 describe('UF-222 -- the change the author reviews is the newest step an AI agent wrote', () => {
+  it('AM-9: the recorded writer kind distinguishes an agent named user from the person', () => {
+    const step = { editedBy: 'user', commands: ['editTask'] }
+    expect(agentChangeUnderReviewOf(historyOf([{ ...step, writerKind: 'agent' }]))).toEqual(step)
+    expect(agentChangeUnderReviewOf(historyOf([{ ...step, writerKind: 'user' }]))).toBeNull()
+  })
+
   it('names the agent and its commands when the newest step is the agent\'s', () => {
     const history = historyOf([{ editedBy: 'user', commands: ['moveTask'] }, { editedBy: 'agent-a', commands: ['setTaskName', 'moveTask'] }])
     expect(agentChangeUnderReviewOf(history)).toEqual({ editedBy: 'agent-a', commands: ['setTaskName', 'moveTask'] })

@@ -170,7 +170,7 @@ const TEMPLATE = JSON.parse(
 
 const PX_PER_DAY_AT_1X = 20
 
-function fixtureDocument(): Document {
+function fixtureDocument(readOnlyId?: string): Document {
   const template = structuredClone(TEMPLATE)
   const schedule = template['scheduleData'] as Record<string, unknown>
   const inProgress = { actualStart: '2026-04-06', actualStop: '2026-04-07' }
@@ -231,6 +231,7 @@ function fixtureDocument(): Document {
       ]),
       taskGroups: TASK_GROUPS.map((id, siblingIndex) => ({
         id,
+        ...(id === readOnlyId ? { allowedEditorGroupName: 'Design' } : {}),
         name: `row ${siblingIndex}`,
         siblingIndex,
         style: { color: { type: 'theme' } },
@@ -293,7 +294,7 @@ interface Stage {
   tasks(): readonly Task[]
 }
 
-function stage(): Stage {
+function stage(readOnlyId?: string): Stage {
   const waiting: ((time: number) => void)[] = []
   ;(globalThis as Record<string, unknown>)['requestAnimationFrame'] = (callback: (time: number) => void): number =>
     waiting.push(callback)
@@ -320,7 +321,7 @@ function stage(): Stage {
   }
   const wiring: ScreenWiring = { surface, language: 'en' }
   const shown: (PointerShape | null)[] = []
-  const loop = frameLoop({ showBeneathPicture: () => undefined } as never, fixtureDocument(), SCREEN, wiring, undefined, (one) => {
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as never, fixtureDocument(readOnlyId), SCREEN, wiring, undefined, (one) => {
     shown.push(one)
   })
   drain()
@@ -833,7 +834,14 @@ describe('T-308 CY-9: releases that copy nothing', () => {
 })
 
 describe('T-308 CY-10: refusals', () => {
-  it.todo('refuses to land a copy on a task group of another editPermission (waits for FR-111, DFC-730)')
+  // Spec: CY-10, GP-1
+  it('GP-1: a copy cannot land on a read-only task group', () => {
+    const built = stage(TASK_GROUP_B)
+    selectRoot(built)
+    const before = built.tasks()
+    drag(built, bodyOf(built.loop, ROOT), travel(built.loop, 3, 1), CTRL)
+    expect(built.tasks()).toEqual(before)
+  })
 })
 
 describe('T-223 DU-1: every road makes an unstarted copy and leaves the source', () => {

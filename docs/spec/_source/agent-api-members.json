@@ -2046,6 +2046,18 @@
       }
      },
      {
+      "type": "'taskGroupReadOnly'",
+      "meaning": {
+       "ja": "（命令と `applyFixProposals`）読み取り専用のタスクグループへの書き込み（`RS-61`）"
+      }
+     },
+     {
+      "type": "'allowedEditorGroupNameUserOnly'",
+      "meaning": {
+       "ja": "（命令）人だけが変えられる `allowedEditorGroupName` の書き換え（`RS-62`）"
+      }
+     },
+     {
       "type": "'notFound'",
       "meaning": {
        "ja": "名指した `uid` のタスクが無い"
@@ -2415,12 +2427,6 @@
       "type": "'unknownCommand'",
       "meaning": {
        "ja": "（命令）どの命令でもない `type`"
-      }
-     },
-     {
-      "type": "'notImplemented'",
-      "meaning": {
-       "ja": "（命令）まだ作っていないプロパティ（`allowedEditorGroupName`）を書こうとした"
       }
      },
      {

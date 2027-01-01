@@ -300,6 +300,7 @@ export function writeDocument(
       defaultTaskGroupName: DEFAULT_TASK_GROUP_NAME,
       newTaskGroupId: crypto.randomUUID(),
       editedBy: EDITED_BY_SCREEN,
+      isAgentWrite: false,
       updatedAt: readInstantOfWrite(),
       drawnTipLanePercents: drawnTipLanePercentsOf(documentBefore.scheduleData, frame.layout, frame.geometry.commentBoxes),
       isDelayFix,

@@ -15,7 +15,7 @@ import { NOT_STORED_LIMITS, type EditHistory } from '../../src/entity/document-m
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import type { ChangeStep, SettingsLimits } from '../../src/use-case/apply-document-change/apply-document-change'
 import { emptyChangeWatchers, notifyChangeWatchers } from '../../src/use-case/notify-change-watchers/notify-change-watchers'
-import { ONE_PARENT } from './cr-731-documents'
+import { CHAIN_ROOT_READ_ONLY, ONE_PARENT } from './cr-731-documents'
 import { TEMPLATE } from './cr-731-stage'
 
 type Loose = Record<string, unknown>
@@ -230,6 +230,19 @@ describe('AM-32 issueDelayFixes -- the proposals land as one bundle, one undo st
     if (outcome.isAccepted) expect(outcome.stamp).toEqual(api.readStamp())
     expect(land).toHaveBeenCalledTimes(1)
     expect((land.mock.calls[0]?.[0] as readonly Loose[]).length).toBeGreaterThan(0)
+  })
+
+  // Spec: GP-1, IMPS-659, IMPS-668
+  it('GP-1: all explicitly requested proposals are refused when one writes a read-only task', () => {
+    const state = stateOf(CHAIN_ROOT_READ_ONLY())
+    const api = apiOf(state)
+    const before = structuredClone(state)
+    const proposals = api.readDelayDiagnosis(['fixProposals'], 0)['fixProposals'] as readonly Loose[]
+    expect(proposals.length).toBeGreaterThan(1)
+    const keys = proposals.map((row) => String(row['key']))
+    const outcome = api.applyFixProposals(api.readStamp(), keys)
+    expect(outcome).toMatchObject({ isAccepted: false, refusal: { reason: 'taskGroupReadOnly' } })
+    expect(state).toEqual(before)
   })
 
   it('naming a key from fixProposals issues that row', () => {

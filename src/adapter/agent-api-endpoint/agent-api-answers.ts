@@ -10,7 +10,6 @@ import {
   proposeDelayFixes,
   searchRowsOf,
   type FixLogWriter,
-  type FixProposalRow,
   type ScheduleData,
 } from '../../entity/document-model/schedule/schedule'
 import { agentColumnKeyOf, searchAnswerOf } from './search-answer'
@@ -498,14 +497,17 @@ export function unchangedOutcomeOf(snapshot: AgentSnapshot): WriteOutcome {
 // Spec: IMPS-659
 // Why: the rows are rebuilt from the document as readDelayDiagnosis lists them, so a key the caller read names the same row.
 /** @purity pure */
-export function issuedFixRowsOf(document: Document, fixKeys: readonly string[]): { rows: readonly FixProposalRow[]; unknown: readonly string[] } {
+export function issuedFixRowsOf(document: Document, fixKeys: readonly string[]) {
   const report = delayDiagnosisOf(document)
   const proposed = proposeDelayFixes(document, report, [])
   const known = new Set(proposed.map((row) => row.key))
   const picked = fixKeys.length > 0 ? fixKeys.filter((key) => known.has(key)) : proposed.filter(isRecommendedDelayFix).map((row) => row.key)
   const checks = picked.map((key) => ({ key, checked: true, choice: null, date: null }))
-  const rows = proposeDelayFixes(document, report, checks).filter((row) => row.isChecked && row.isCheckable)
-  return { rows, unknown: fixKeys.filter((key) => !known.has(key)) }
+  const proposals = proposeDelayFixes(document, report, checks)
+  const requestedKeys = new Set(fixKeys)
+  const hasReadOnlyProposal = proposals.some((row) => requestedKeys.has(row.key) && row.refusalReason === 'readOnly')
+  const rows = proposals.filter((row) => row.isChecked && row.isCheckable)
+  return { rows, hasReadOnlyProposal, unknown: fixKeys.filter((key) => !known.has(key)) }
 }
 
 // Spec: FM-10

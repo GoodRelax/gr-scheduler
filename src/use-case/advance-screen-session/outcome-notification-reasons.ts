@@ -4,7 +4,7 @@
 // @purity    pure
 
 import type { ChangeRefusal, ReplacementRefusal } from '../apply-document-change/apply-document-change'
-import type { Refusal } from '../edit-document/edit-document'
+import { EDITOR_GROUP_REFUSAL_REASONS, type Refusal } from '../edit-document/edit-document'
 import type { ScreenSession, SessionEvent } from './advance-screen-session'
 import type { FileFlowQuestion } from './file-flow-values'
 import { NOTIFICATION_DISPLAY_OF_REASON, type NotificationReason } from './notification-values'
@@ -47,6 +47,9 @@ interface RefusalSituation {
 }
 
 const REFUSAL_SITUATIONS: readonly RefusalSituation[] = [
+  { reason: 'RS-61', command: null, rule: 'GP-1', reasonCategory: EDITOR_GROUP_REFUSAL_REASONS.readOnly },
+  { reason: 'RS-61', command: null, rule: 'GP-7', reasonCategory: EDITOR_GROUP_REFUSAL_REASONS.readOnly },
+  { reason: 'RS-62', command: 'CM-107', rule: 'GP-1', reasonCategory: EDITOR_GROUP_REFUSAL_REASONS.userOnly },
   { reason: 'RS-54', command: 'CM-106', rule: 'FR-083' },
   { reason: 'RS-55', command: null, rule: 'HM-4' },
   { reason: 'RS-56', command: 'CM-36', rule: 'FR-009', reasonCategory: 'bothEndsAreOneTask' },
@@ -99,12 +102,15 @@ type ImportRefusal = Extract<ReplacementRefusal, { readonly reason: 'importRefus
 const IMPORT_CANCELED_RULE: ImportRefusal['rule'] = 'MG-6'
 const UID_LIMIT_RULE: ImportRefusal['rule'] = 'MG-19'
 const UID_LIMIT_REASON: NotificationReason = 'RS-146'
+const READ_ONLY_MERGE_RULE: ImportRefusal['rule'] = 'MG-21'
+const READ_ONLY_MERGE_REASON: NotificationReason = 'RS-147'
 
-// Spec: OP-20, MG-6, MG-19, RS-15, RS-146, IMPS-1134
+// Spec: OP-20, MG-6, MG-19, MG-21, RS-15, RS-146, RS-147, IMPS-1134
 /** @purity pure */
 export function reasonOfImportRefusal(refusal: ImportRefusal): NotificationReason | null {
   if (refusal.rule === IMPORT_CANCELED_RULE) return null
   if (refusal.rule === UID_LIMIT_RULE) return UID_LIMIT_REASON
+  if (refusal.rule === READ_ONLY_MERGE_RULE) return READ_ONLY_MERGE_REASON
   return Object.hasOwn(NOTIFICATION_DISPLAY_OF_REASON, refusal.rule) ? (refusal.rule as NotificationReason) : UNLISTED_IMPORT_REFUSAL_ROW
 }
 

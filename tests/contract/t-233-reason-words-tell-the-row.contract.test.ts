@@ -229,6 +229,8 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   'RS-145': 'f4058888b5925c61',
   // Why: CR-984 (BGQA170 Q1 = a) -- read together: the scene is a merge refused past the uid limit (MG-19), the words tell it and the next step.
   'RS-146': 'e89b3dc8f91fb169',
+  // Why: CR-994 (BGQA171 Q6, form a) -- read together: the scene is a merge refused for a read-only task group (MG-21), the words tell it and the next step.
+  'RS-147': '7cf25a4a5972b489',
 }
 
 const fingerprintOf = (specTableRowId: string): string => {

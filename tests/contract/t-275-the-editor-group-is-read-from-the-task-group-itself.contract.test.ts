@@ -1,8 +1,5 @@
 // File: t-275-the-editor-group-is-read-from-the-task-group-itself.contract.test: T-275 GP-2, IMPS-1992: a task group claims an editor group only by its own allowedEditorGroupName; no claim is open to all.
 
-// Why: the write path does not refuse an edit in a claiming task group yet (GP-1, see cr-731-un-21), so the claim is read
-// where it already acts: a Delay Diagnostics fix proposal on a task of a claiming task group is refused as read-only (T-373).
-
 import { describe, expect, it } from 'vitest'
 
 import { BEFORE_ALL, FINISH_OF, START_OF, documentOf, proposed, type TaskSpec } from './cr-731-stage'

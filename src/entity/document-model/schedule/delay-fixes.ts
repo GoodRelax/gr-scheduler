@@ -6,7 +6,7 @@
 import { dayOf, isDateWithoutTime, textOfDay, textOfInstant } from './calendar-day'
 import { diagnoseDelay, groupBy, type DelayDiagnosisReport, type DelayFinding, type FindingReason } from './delay-diagnosis'
 import { isTimeOfDayVisibleOf, type DocumentSettings } from '../document-settings/document-settings'
-import { taskMapOf, withPredecessorLinks, withoutDependencyAt } from './schedule'
+import { readOnlyTaskGroupIdsOf, taskMapOf, withPredecessorLinks, withoutDependencyAt } from './schedule'
 import type { Project, ScheduleData, Task } from './schedule-entities'
 import {
   instantOnSideReader,
@@ -186,8 +186,7 @@ function writtenUidsOf(command: DelayFixCommand): readonly number[] {
 // Spec: GP-1, GP-2, IMPS-1992
 /** @purity pure */
 function readOnlyUidsOf(schedule: ScheduleData): ReadonlySet<number> {
-  const closed = new Set((schedule.taskGroups ?? NO_ROWS)
-    .filter((group) => group.allowedEditorGroupName !== undefined).map((group) => group.id))
+  const closed = readOnlyTaskGroupIdsOf(schedule)
   return new Set((schedule.tasks ?? NO_ROWS).filter((task) => closed.has(task.grs.taskGroupId)).map((task) => task.uid))
 }
 

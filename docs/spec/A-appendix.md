@@ -58,6 +58,9 @@ OPQ の番号は使い回さない。
 | OPQ-22 | 時刻を表示していないとき、進捗ステータスマークの 1 押し（`PV-1`）で実績の開始に何を書くか | `PV-1`・`GO-7`・表 T-350 の `WT-1`・`WT-5` | 持ち主 | 予定の開始の日に既定の開始時刻を付けた値を書く。<br>時刻を表示しないときのダミーの掴み（`GO-7`）も既定の開始時刻を書くので、2 つの入口が同じ値を書く | ダミーの実績の契約の試験（`cr-756`） | D | `PV-1` |
 | OPQ-24 | 取次（GoodRelax Scheduler Relay）が自分で断ったときの答えの形を、仕様のどこに書くか | 表 T-400 の `AV-3`・`AV-4`・`design-mcp-relay.md` の 5 節・`UF-186` | 持ち主 | 推奨は取次の拒否を表 T-400 の別の行に足す形（取次の拒否はページが無いときの答えで、持てる値が違う） | `tests/contract/cr-765-t-400-the-value-types.contract.test.ts` | E | `AV-4` |
 | OPQ-80 | 操作の記録をクリップボードへ渡せなかったとき、残した行をもう一度渡す道を持たせるか、持たせるならどの形にするか | `FR-102` の 表 T-623 の `IMPS-822`・表 T-233 の `RS-15`・`_assets/tbl-state-machines.md` の `interactionRecordingStateMachine`（`interactionRecordHandOutFailed` と `interactionRecordToggled` の升）・BGQA22 の問 2 | 持ち主 | β では今のまま —— 渡せなかったら `RS-15` で告げ、記録の溜めを空にせずに残すが、渡し直す入口は持たず、次に `IC-76` で記録を始めると `beginInteractionRecord` が溜めを空にする（持ち主の答え a、2026-12-06）。<br>β の後に決める候補は 2 つ: 次に記録を始めても前の行を消さずに続けて足し、次に渡せたとき前の分も一緒に渡す（行の上限 `S-207` の中で、入口は増えない）／渡せなかった知らせに「もう一度渡す」入口を足す（画面の入口が増える） | `tests/contract/state-machine-interaction-record.contract.test.ts` | C | `IMPS-822` `RS-15` `IC-76` `S-207` |
+| OPQ-96 | 読み取り専用と人だけが変更できる項目の公開拒否理由名をどうするか | `AV-4`・`RS-61`・`RS-62`・BGQA171 の問 5 | 持ち主 | `taskGroupReadOnly` と `allowedEditorGroupNameUserOnly` の 2 つを足す。<br>仕様の行 ID は外に出さない | cr-765・cr-803・cr-994 | E | `AV-4` `GP-1` |
+| OPQ-97 | 読み取り専用の所属先への上書きや追加を含む合流をどこまで断るか | `GP-1`・`MG-21`・`RS-147`・`UC-014.RJ2`・BGQA171 の問 6 | 持ち主 | 1 件でも当たれば合流の全体を断り、`RS-147` の文を出す。<br>合流で初めて加わるタスクグループは対象にしない | cr-994・SCN-923・SCN-924 | F | `MG-21` |
+| OPQ-98 | AI が読み取り専用の修正先を明示した場合に束全体を断るか | `FR-155`・`AG-3`・`AV-4`・BGQA171 の問 5 | 持ち主 | 束の全体を `taskGroupReadOnly` で断る。<br>名指しした案だけが黙って抜けることを防ぐ | cr-803 | F | `FR-111` `FR-155` |
 
 ## A.4 Changelog (変更履歴)
 
