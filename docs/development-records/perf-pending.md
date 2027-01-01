@@ -380,3 +380,4 @@
 | 384 | `CR-979`（差分確認の描画と置き場所。フレームごとに、`Command Palette` が既定の角にあるかを読む。`U-61` を開いている間だけ、面の置き場所も計算する。測って確かめる） | `23c3ea1d1`（PR 375） | `src/adapter/screen-renderer/display-words.json` ／ `src/adapter/screen-renderer/open-modals.ts` ／ `src/adapter/screen-renderer/screen-renderer.ts` ／ `src/framework/single-html-shell/frame-run.ts` |
 | 385 | `CR-980`（遅延診断レポートの列・印・ツールチップ・修正の反映。測って確かめる） | `c3599a2eb`（PR 377） | `src/adapter/screen-renderer/delay-diagnosis-report.ts` |
 | 386 | `CR-982`（表のウィンドウごとに、描き直しを待つかの判定が毎フレーム 1 つ増えた。測って確かめる） | `d7e913f8f`（PR 376） | `src/adapter/screen-renderer/delay-fix-tables.ts` ／ `src/adapter/screen-renderer/table-window.ts` ／ `src/framework/single-html-shell/frame-run.ts` ／ `src/framework/single-html-shell/input-reception.ts` ／ `src/framework/single-html-shell/input-context-collection.ts` |
+| 387 | `CR-986`（画像から取り込む案内の通知の文と並べ方を変えた。毎フレームの処理は増えない。測って確かめる） | `a97b7a64d`（PR 381） | `src/adapter/screen-renderer/display-words.json` |

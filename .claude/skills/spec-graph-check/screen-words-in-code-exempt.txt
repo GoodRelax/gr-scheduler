@@ -13,3 +13,4 @@ src/adapter/document-codec/mspdi-tasks.ts	UID	an MSPDI element name the exchange
 src/adapter/document-codec/grs-json-schema.ts	Time	the name of a GRS JSON schema definition, not a word on the screen
 src/adapter/input-command-translator/input-command-translator.ts	Delete	the DOM KeyboardEvent.key value of the Delete key
 src/framework/dom-screen-surface/field-editing.ts	Delete	the DOM KeyboardEvent.key value of the Delete key
+src/framework/dom-screen-surface/table-window-reading.ts	Delete	the DOM KeyboardEvent.key value of the Delete key
