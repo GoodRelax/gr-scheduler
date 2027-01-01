@@ -159,7 +159,7 @@ type FocusMark = readonly (readonly [string, string | null])[]
 // Why: the window itself holds the focus after an Esc has left its text field (IN-4, CR-874).
 const WINDOW_FOCUS_MARK: FocusMark = [['window', 'true']]
 
-const TEXT_ENTRY_TYPES: ReadonlySet<string> = new Set(['', 'text', 'search'])
+const TEXT_ENTRY_TYPES: ReadonlySet<string> = new Set(['', 'text', 'search', 'date'])
 
 /** @purity semi-pure-mutable */
 function isInside(layer: Element, node: Element | null): boolean {
@@ -190,6 +190,16 @@ function textEntryIn(host: Document, layer: Element): HTMLInputElement | HTMLTex
   if (active.tagName === 'TEXTAREA') return active as HTMLTextAreaElement
   if (active.tagName !== 'INPUT') return null
   return TEXT_ENTRY_TYPES.has((active.getAttribute('type') ?? '').toLowerCase()) ? (active as HTMLInputElement) : null
+}
+
+// Why: a press moves no focus by itself, and a date left focused goes on taking Delete and n from the schedule (IN-6, IN-5a).
+/** @purity non-pure */
+export function leaveDate(host: Document, layer: Element, pressed: Element | null): boolean {
+  const field = textEntryIn(host, layer)
+  if (field === null || field === pressed || field.getAttribute('type') !== 'date') return false
+  if (isInside(layer, pressed)) focusWindowRoot(layer)
+  else field.blur()
+  return true
 }
 
 /** @purity semi-pure-mutable */

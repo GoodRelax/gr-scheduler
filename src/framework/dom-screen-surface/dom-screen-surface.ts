@@ -733,11 +733,10 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
 
   const help = helpWindowPainter(host, helpLayer)
 
-  const searchWindow = searchWindowPainter(host, searchWindowLayer, () => wiring.onSearchWordTyped?.(), undefined, () => wiring.onTableRowsMoved?.())
-  const report = searchWindowPainter(host, reportLayer, () => wiring.onSearchWordTyped?.(), REPORT_IDENTITY, () => wiring.onTableRowsMoved?.())
-
-  const resourceList = searchWindowPainter(host, resourceListLayer, () => wiring.onSearchWordTyped?.(), RESOURCE_LIST_IDENTITY, () => wiring.onTableRowsMoved?.())
-
+  const isEnterTaken = (): boolean => fieldEditing.isEnterTakenByNotification()
+  const searchWindow = searchWindowPainter(host, searchWindowLayer, () => wiring.onSearchWordTyped?.(), undefined, () => wiring.onTableRowsMoved?.(), isEnterTaken)
+  const report = searchWindowPainter(host, reportLayer, () => wiring.onSearchWordTyped?.(), REPORT_IDENTITY, () => wiring.onTableRowsMoved?.(), isEnterTaken)
+  const resourceList = searchWindowPainter(host, resourceListLayer, () => wiring.onSearchWordTyped?.(), RESOURCE_LIST_IDENTITY, () => wiring.onTableRowsMoved?.(), isEnterTaken)
   // Why: read through closures, since fieldEditing is made after the painters.
   const holidaySettings = holidaySettingsWindowPainter(host, holidaySettingsLayer, {
     marks: fieldMarks,
@@ -883,7 +882,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
     root.setAttribute('style', STYLE.rootShown + typefaceStyle() + themeStyle(readTheme()))
   }
 
-  const fieldEditing = fieldEditingOf(host, propertiesPanel, fieldMarks, wiring.textLimits)
+  const fieldEditing = fieldEditingOf(host, propertiesPanel, fieldMarks, wiring.textLimits, (event) => [searchWindow, report, resourceList].forEach((one) => one.settleOnPressOutside(event)))
 
   // Spec: IF-9, GR-20, GR-21, IMPS-1750
   /** @purity semi-pure-mutable */

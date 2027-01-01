@@ -69,6 +69,7 @@ import {
   type TableRowCells,
 } from './search-table-filters'
 import {
+  ACCEPTED_DATE_BOUNDS,
   clearEntryOf,
   dateText,
   entryOf,
@@ -78,6 +79,7 @@ import {
   windowAfterEntry,
   windowColumnsViewOf,
   wordOf,
+  type DateBounds,
   type SearchFilterChange,
   type WindowStep,
   type WindowTable,
@@ -131,6 +133,7 @@ export interface DelayFixCellView {
   readonly blankChoice: string
   readonly date: string | null
   readonly dateNote: string | null
+  readonly dateBounds?: DateBounds | null
   readonly isCurrent: boolean
 }
 
@@ -190,9 +193,10 @@ export type DelayFixPickChange = Extract<SearchFilterChange, { readonly kind: 'f
 function pickAfterChange(held: DelayFixCheck | undefined, change: DelayFixPickChange): DelayFixCheck {
   const pick = held ?? { key: change.key, checked: null, choice: null, date: null }
   if (change.part === 'check') return { ...pick, checked: change.value === CHECK_MARK }
-  if (change.part === 'date') return { ...pick, date: change.value === '' ? null : change.value, checked: true }
-  const choice = change.value === '' ? null : change.value
-  return { ...pick, choice, checked: choice !== null }
+  const written = change.value === '' ? null : change.value
+  // Why: an emptied date leaves the proposed day, which a person ticks by hand (IMPS-664), so the tick goes with the date.
+  if (change.part === 'date') return { ...pick, date: written, checked: written !== null }
+  return { ...pick, choice: written, checked: written !== null }
 }
 
 // Spec: RW-16, FM-1, FM-8
@@ -540,6 +544,7 @@ function fixCellViewOf(shown: ShownFixRow, row: FixProposalRow, values: DelayFix
     blankChoice: words.cells.choosePlaceholder,
     date: isDated ? (row.after?.type === 'dateTime' ? row.after.dateTime : row.suggestedDay) : null,
     dateNote: isDated ? fixCellOf(shown, FIX_AFTER_COLUMN) : null,
+    dateBounds: isDated ? ACCEPTED_DATE_BOUNDS : null,
     isCurrent: values.at === row.key,
   }
 }

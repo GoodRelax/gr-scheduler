@@ -25,7 +25,7 @@ import {
   type TableRowVisibility,
   type VisibilityTable,
 } from '../../use-case/advance-screen-session/advance-screen-session'
-import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
+import { SETTINGS_CONSTANTS, type DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
 import {
   HIDE_VALUE,
   SHOW_VALUE,
@@ -85,6 +85,15 @@ const SORT_DIRECTIONS: { readonly [entry: IconId]: ColumnSort['direction'] } = {
   [SORT_ASCENDING_ENTRY]: 'ascending',
   [SORT_DESCENDING_ENTRY]: 'descending',
 }
+
+export interface DateBounds {
+  readonly min: string
+  readonly max: string
+}
+
+// Spec: S-119, S-120
+// Why: a slip such as the year 0026 would stop every later frame; the last day also keeps the host's year to four digits.
+export const ACCEPTED_DATE_BOUNDS: DateBounds = { min: SETTINGS_CONSTANTS.importMinDate, max: SETTINGS_CONSTANTS.importMaxDate }
 
 const DATE_SEPARATOR = '/'
 
@@ -155,6 +164,7 @@ export type SearchFilterMenuView =
       readonly to: string | null
       readonly fromWord: string
       readonly toWord: string
+      readonly dateBounds?: DateBounds
       readonly entries: readonly CommandItem[]
     }
 
@@ -440,7 +450,7 @@ export function tableFilterMenuOf(
   const sorts = [entryOf(SORT_ASCENDING_ENTRY, language), entryOf(SORT_DESCENDING_ENTRY, language)]
   if (table.isDateColumn(column)) {
     const words = { fromWord: wordOf(DATE_FROM_WORD, language), toWord: wordOf(DATE_TO_WORD, language) }
-    return { kind: 'dates', column, from: filter.fromDate, to: filter.toDate, ...words, entries: sorts }
+    return { kind: 'dates', column, from: filter.fromDate, to: filter.toDate, ...words, dateBounds: ACCEPTED_DATE_BOUNDS, entries: sorts }
   }
   const hidden = new Set(filter.hiddenValues)
   const values = table.valuesOf(column).map((value) => ({

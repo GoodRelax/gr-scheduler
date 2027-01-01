@@ -38,6 +38,9 @@ const HEADER_COMMANDS_SCROLL_EVENTS = ['wheel', 'focusin', 'scroll']
 const LINK_GUARDS: readonly string[] = ['pointerdown', 'pointerup', 'keydown']
 // Why: the search word field hears composition, so a word still being converted is not sent.
 const TEXT_ENTRY_EVENTS: readonly string[] = ['input', 'compositionstart', 'compositionend']
+// Why: IN-6 (CR-982): a date keyed in a table window is held until Enter or until the focus leaves, so its layer hears both;
+// the key going up tells that the last part was deleted, for which the browser raises no input.
+const KEYED_DATE_EVENTS: readonly string[] = ['keydown', 'keyup', 'focusout']
 
 // Why: U-30, U-34 and U-35 spell two names in one cell, so the copy is a list of
 // names, not of rows; readsFromTable checks it against the .md.
@@ -1176,6 +1179,10 @@ describe('表 T-078 / NFR-010 (MUST NOT) -- nothing in this unit wakes a frame',
       (one) => one.getAttribute('data-uz') === 'UZ-6',
     )
 
+    // Why: the Holiday Settings window shares UZ-6 but hears no typed word, so it gets no leave to hear keys here.
+    const tableLayers = searchLayers.filter((layer) => built.world.registrations.some((one) => one.node === layer && one.type === 'compositionstart'))
+    expect(tableLayers).toHaveLength(3)
+
     expect(built.world.registrations.length).toBeGreaterThan(0)
 
     // Why: the IN-6 outside-press listener sits on the host, not a node: the schedule
@@ -1199,7 +1206,8 @@ describe('表 T-078 / NFR-010 (MUST NOT) -- nothing in this unit wakes a frame',
           isLinkGuard ||
           isHeaderCommandsScroll ||
           isFullTextGuard ||
-          (TEXT_ENTRY_EVENTS.includes(one.type) && searchLayers.some((layer) => layer.contains(one.node))),
+          (TEXT_ENTRY_EVENTS.includes(one.type) && searchLayers.some((layer) => layer.contains(one.node))) ||
+          (KEYED_DATE_EVENTS.includes(one.type) && tableLayers.includes(one.node)),
         `${one.type} on [data-role="${one.node.getAttribute('data-role') ?? ''}"]` +
           `[data-field-row="${one.node.getAttribute('data-field-row') ?? ''}"]`,
       ).toBe(true)

@@ -19,10 +19,9 @@ import {
 } from './text-limit-guard'
 import { isTabbedButton } from './window-frame-drawing'
 
+export const HOST_ESCAPE_KEY = 'Escape'
 
-const HOST_ESCAPE_KEY = 'Escape'
-
-const HOST_TAB_KEY = 'Tab'
+export const HOST_TAB_KEY = 'Tab'
 
 const HOST_DELETE_KEY = 'Delete'
 
@@ -108,7 +107,7 @@ function textEntryControlOf(marks: FieldMarks, target: unknown): TextEntryContro
 }
 
 /** @purity pure */
-function isChorded(key: Partial<KeyboardEvent>): boolean {
+export function isChorded(key: Partial<KeyboardEvent>): boolean {
   return key.ctrlKey === true || key.altKey === true || key.metaKey === true
 }
 
@@ -119,7 +118,7 @@ export function isEnterTyped(event: Event): boolean {
 }
 
 /** @purity pure */
-function isPlainEnter(event: Event): boolean {
+export function isPlainEnter(event: Event): boolean {
   const key = event as Partial<KeyboardEvent>
   return isEnterTyped(event) && !isChorded(key) && key.shiftKey !== true
 }
@@ -189,7 +188,7 @@ function rowEntrancesOf(marks: FieldMarks, target: unknown): readonly TextEntryC
 }
 
 /** @purity semi-pure-mutable */
-function isDateEntry(control: unknown): boolean {
+export function isDateEntry(control: unknown): boolean {
   const type = (control as Partial<HTMLInputElement> | null)?.type
   return type === HOST_DATE_INPUT_TYPE || type === HOST_DATE_TIME_INPUT_TYPE
 }
@@ -950,7 +949,7 @@ function settleFieldsOnPressOutside(unlock: WatermarkUnlockHold, documentTitle: 
 
 // Spec: IMPS-3
 /** @purity non-pure */
-export function fieldEditingOf(host: Document, propertiesPanel: HTMLElement, marks: FieldMarks, textLimits?: TextLimitHands) {
+export function fieldEditingOf(host: Document, propertiesPanel: HTMLElement, marks: FieldMarks, textLimits?: TextLimitHands, settleTableWindows?: (event: Event) => void) {
   const holdersOfFields = new WeakSet<object>()
   const { listen, watchAlso } = fieldListenersOf(propertiesPanel, holdersOfFields)
   const shared = fieldEditingHandsOf(host, propertiesPanel, listen, { marks, holdersOfFields })
@@ -969,7 +968,7 @@ export function fieldEditingOf(host: Document, propertiesPanel: HTMLElement, mar
   // Why: on the host, not the root or readScreenPartAt: the schedule is outside this tree,
   // and readScreenPartAt is also asked on hover, which would end an edit.
   if (typeof host.addEventListener === 'function') {
-    host.addEventListener('pointerdown', (event: Event) => settleFieldsOnPressOutside(unlock, documentTitle, panel, event))
+    host.addEventListener('pointerdown', (event: Event) => (settleFieldsOnPressOutside(unlock, documentTitle, panel, event), settleTableWindows?.(event)))
   }
 
   return {
@@ -981,6 +980,7 @@ export function fieldEditingOf(host: Document, propertiesPanel: HTMLElement, mar
     holdDocumentTitle: (box: HTMLElement, shown: string, limit?: TextLimit): void => holdDocumentTitle(documentTitle, box, shown, limit),
     holdWatermarkUnlock: (drawnModal: DrawnWatermarkUnlockModal | null): void => holdWatermarkUnlock(unlock, drawnModal),
     holdNotificationShowing: shared.holdNotificationShowing,
+    isEnterTakenByNotification: (): boolean => shared.hands.isPressTakenByStandingNotification(HOST_ENTER),
     focusPropertyField: (row: string): boolean => focusPropertyField(panel, documentTitle, row),
     watchSurfaceFields: watchAlso,
     readWatermarkUnlockAnswer: (): string => readWatermarkUnlockAnswer(unlock),

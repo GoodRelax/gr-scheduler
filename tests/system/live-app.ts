@@ -30,9 +30,13 @@ export const CLEARING_UP_MS = 300_000
 // Why: the default failure message suggests installing the bundled
 // browser, which is the wrong fix here.
 /** @purity non-pure */
-export async function launchReferenceBrowser(): Promise<Browser> {
+export async function launchReferenceBrowser(language?: 'en' | 'en-GB' | 'ja'): Promise<Browser> {
+  // Why: the order of the parts of a date entry follows the browser's own language: the flag on Windows, LANG on Linux.
+  const place = language === 'ja' ? 'ja_JP' : language === 'en-GB' ? 'en_GB' : null
+  const env = { ...process.env, LANG: `${place ?? ''}.UTF-8`, LANGUAGE: place ?? '', LC_ALL: `${place ?? ''}.UTF-8` } as Record<string, string>
+  const spoken = place === null ? {} : { args: [`--lang=${language ?? ''}`], env }
   try {
-    return await chromium.launch({ channel: REFERENCE_CHANNEL })
+    return await chromium.launch({ channel: REFERENCE_CHANNEL, ...spoken })
   } catch (cause) {
     throw new Error(
       `the browser channel ${JSON.stringify(REFERENCE_CHANNEL)} that table T-025 row MC-5 ` +

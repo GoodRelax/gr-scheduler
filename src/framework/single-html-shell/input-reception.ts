@@ -46,7 +46,7 @@ import { TABLE_WINDOW_OF_SURFACE } from './tool-windows-hold'
 import { actionWithJumpViews, jumpToSearchHit, searchJumpOnRelease } from './search-hit-jump'
 import { POINTER_RELEASED, PRESS_INTERRUPTED, collectPress, isPressedAskingUnanswerable, pressedOnOf } from './pointer-press-hold'
 import { answersAtPointerOf, isSameGrab, isSameScreenPart, noteHintTarget } from './under-pointer-hold'
-import { showDiagnosisRow } from './delay-diagnosis-hold'
+import { delayDiagnosisNow, showDiagnosisRow } from './delay-diagnosis-hold'
 import {
   HOLIDAY_SETTINGS_WINDOW_CLOSED,
   answerSettledOnRelease,
@@ -397,10 +397,17 @@ interface InputOutcome {
 }
 
 /** @purity non-pure */
+export function takeTypedWindowInput(parts: FrameLoopParts): void {
+  parts.shownTasks.writeViews(parts.windows.takeTypedInput(parts.readSession(), parts.screen, () => parts.windows.fixTablesNow(delayDiagnosisNow(parts), parts.documentFileFlow)), parts.readValues())
+}
+
+/** @purity non-pure */
 function receiveArrival(parts: FrameLoopParts, input: HumanInput): FrameValues | null {
   recordHappening(parts, parts.interactionRecorder, input)
   tryWantedFieldBeforeInput(parts, parts.fieldFocusRetries, input)
   drainFieldEditPhaseChanges(parts, parts.readValues())
+  // Why: a press or Enter settles a keyed date (IN-6), and what this input or the next asks for (a save, an undo) reads that date.
+  if (input.kind === 'key' || (input.kind === 'pointer' && input.phase === 'down')) takeTypedWindowInput(parts)
   const frame = parts.readValues()
   if (frame === null) recordLine(parts, parts.interactionRecorder, 'dropped', 'reason=noFrameHasRunYet')
   return frame

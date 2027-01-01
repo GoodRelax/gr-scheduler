@@ -73,7 +73,7 @@ import type { ResourceListWindow } from './resource-list-window'
 import { recordFrame } from './interaction-record'
 import { readInstantOfWrite } from './clock-readers'
 import { isSameScreenRegions, isSameSettingsApartFrom, type LentDocumentLayout } from './drawn-picture-hold'
-import { applyHeldZoomNotches } from './input-reception'
+import { applyHeldZoomNotches, takeTypedWindowInput } from './input-reception'
 import type { HeldShapes, ShownBeneathPicture } from './beneath-picture-hold'
 import { heldWholeOf, type HeldWholes } from './pointer-press-hold'
 import { familyPointedIn, rereadPartAfterDraw, type HintHolder } from './under-pointer-hold'
@@ -676,7 +676,7 @@ function runAskedFrame(parts: FrameLoopParts): void {
   payOwedPartReread(parts)
   const values = parts.readValues()
   if (values !== null) spendFieldCommit(parts, values)
-  parts.shownTasks.writeViews(parts.windows.takeTypedInput(parts.readSession(), parts.screen, () => parts.windows.fixTablesNow(delayDiagnosisNow(parts), parts.documentFileFlow)), parts.readValues())
+  takeTypedWindowInput(parts)
   // Spec: IMPS-2080, CS-1, CE-1, NC-4, FT-2
   const heldNotchesFrame = parts.readValues()
   runFrame(parts, heldNotchesFrame === null ? null : applyHeldZoomNotches(parts, heldNotchesFrame))
