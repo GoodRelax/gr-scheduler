@@ -316,7 +316,7 @@ const diagnosisMarks = [
   ['settled', 'DX-9', '\u{1F622}'],
 ] as const
 
-// Spec: DT-1, DT-11, RW-3, RW-6, IMPS-642
+// Spec: DT-1, DT-11, RW-3, RW-6, IMPS-642, T-774, RM-1, RM-2, RM-3, RM-4, RM-5, RM-6, RM-7, RM-8, RM-9, RM-10, RM-11, RM-12
 describe.each(['en', 'ja'] as const)('CR-980 report in %s', (language) => {
   const progressWords = progressMarks.map(([, id]) => wordIn('progressStatuses', 'specTableRowId', id)[language])
   it('SCN-770 and SCN-774 keep ordinary progress marks alongside diagnosis marks', () => {
