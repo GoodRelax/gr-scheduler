@@ -338,12 +338,12 @@ MSPDI にエクスポートするとき（β 版） / Export to MSPDI (Beta)
 担当が実際に働いた時間ではありません。  
 費用は、出力できません。  
 / Work (Work Time) is calculated from the task duration. The exported value is not the time that the assignees actually worked. Costs are not exported.
-5. マイルストーンでは、材料と費用の割り当てを出力しません。  
+5. 稼働時間が 0 のタスク（マイルストーンや、休日だけのタスク）では、材料と費用の割り当てを出力しません。  
 費用だけを割り当てたタスクに実績開始日がある場合は、費用の割り当てを出力しません。  
 どちらの割り当ても、GRS の文書には残ります。  
-/ Material and cost assignments of milestones are not exported. For a task with only costs assigned and an Actual Start, the cost assignments are not exported. The GRS document keeps the omitted assignments.
-6. 材料があり、人を割り当てていない完了したタスク（マイルストーンを除く）は、タスクの種類を「期間固定」に変更して出力します。  
-/ For a finished task (except a milestone) with materials and no person assigned, the task type is exported as Fixed Duration.
+/ Material and cost assignments are not exported for a task with no working time, such as a milestone or a task only on non-working days. For a task with only costs assigned and an Actual Start, the cost assignments are not exported. The GRS document keeps the omitted assignments.
+6. 材料があり、人を割り当てていない完了したタスク（稼働時間が 0 のタスクを除く）は、タスクの種類を「期間固定」に変更して出力します。  
+/ For a finished task (except a task with no working time) with materials and no person assigned, the task type is exported as Fixed Duration.
 7. 担当は、今の担当だけを出力します。  
 いつ変えたかは出力できません。  
 / Only current assignees are exported. The dates of assignment changes are not included.
@@ -356,7 +356,9 @@ MSPDI にエクスポートするとき（β 版） / Export to MSPDI (Beta)
 10. 進行中のタスクの実績最終日は、他のソフトの自動スケジュール機能で、次の稼働日の朝まで移動する場合があります。  
 / Automatic scheduling in other software may move the Actual Stop of a task in progress to as late as the morning of the next working day.
 11. 休日や勤務時間の外に始まる、または終わるタスクの日付は、他のソフトの自動スケジュール機能で、勤務時間の中に移動する場合があります。  
-/ Automatic scheduling in other software may move task dates that fall on non-working days or outside working hours into working hours.
+休日に働くタスクは、「休日設定」で働く日を稼働日にしてから出力してください。  
+休日のままだと、他のソフトで、終了日が早まる場合や、作業が残っているタスクが完了になる場合があります。  
+/ Automatic scheduling in other software may move task dates that fall on non-working days or outside working hours into working hours. If a task includes work on non-working days, set the days with work as working days in Working Time before you export. Otherwise, other software may move the finish date earlier or show a task with remaining work as complete.
 
 ⚠️ 3 には例外が 1 つある —— 実績最終日の後の稼働日の終業日時を書いた字面の日付が日付の上限（`_assets/tbl-settings.md` の `S-120`）より後になるとき、`GRS` は、予定終了日を延ばさずに実績最終日時を書く（表 T-764 の `EX-46`、ADR-004）。  
 `GRS` は、2149 年の端だけに当たる例外を、画面の 11 項目に書かない。

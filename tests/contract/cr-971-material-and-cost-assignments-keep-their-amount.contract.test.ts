@@ -1,4 +1,4 @@
-// File: cr-971-material-and-cost-assignments-keep-their-amount.contract.test: CR-971: MSPDI export writes the amount of a material or cost resource back and shares 100 % among the work resources alone (EX-14, EX-38, EX-39, EX-41, EX-53, SCN-706, SCN-707, SCN-709, SCN-714, SCN-715, SCN-716, SCN-717, SCN-718) and tells the limits before the export (IMPS-1033, SCN-295).
+// File: cr-971-material-and-cost-assignments-keep-their-amount.contract.test: CR-971: MSPDI export writes the amount of a material or cost resource back and shares 100 % among the work resources alone (EX-14, EX-38, EX-39, EX-41, EX-53, SCN-706, SCN-707, SCN-709, SCN-714, SCN-715, SCN-716, SCN-717, SCN-718, SCN-719) and tells the limits before the export (IMPS-1033, SCN-295).
 
 import { describe, expect, it } from 'vitest'
 
@@ -244,6 +244,20 @@ describe('CR-971: a material or cost assignment keeps its amount', () => {
     expect(writtenOf(milestone(imported([TRAVEL_ROW])), TRAVEL)).toEqual(NO_ROW)
   })
 
+  it('SCN-719 a task only on non-working days goes out with the material only when those days are working days', () => {
+    const document = imported([CONCRETE_10])
+    const tasks = (document.scheduleData.tasks ?? []).map((task) => ({ ...task, start: '2027-01-09T08:00:00', finish: '2027-01-10T17:00:00' }))
+    const weekend: Document = { ...document, scheduleData: { ...document.scheduleData, tasks } }
+    expect(taskTexts(weekend, 'Duration')).toEqual(['PT0H0M0S'])
+    expect(writtenOf(weekend, CONCRETE)).toEqual(NO_ROW)
+    expect(weekend.scheduleData.assignments).toMatchObject([{ resourceUid: CONCRETE, grs: { passthrough: { Work: 'PT10H0M0S' } } }])
+    const exceptions = [{ fromDate: '2027-01-09T00:00:00', toDate: '2027-01-10T23:59:00', dayWorking: true, type: 1 as const }]
+    const opened = editDocument(weekend, { type: 'replaceCalendarRules', exceptions }, LIMITS, 'fixture task group')
+    if (!opened.ok) throw new Error(JSON.stringify(opened))
+    expect(taskTexts(opened.document, 'Duration')).toEqual(['PT16H0M0S'])
+    expect(writtenOf(opened.document, CONCRETE)).toMatchObject({ Units: ['10'], Work: ['PT10H0M0S'] })
+  })
+
   it('SCN-716 a milestone of a person and a material goes out with the person alone', () => {
     const document = milestone(imported([CONCRETE_10, SATO_ROW]))
     expect(writtenOf(document, SATO)).toMatchObject({ Units: ['1'], Work: ['PT0H0M0S'] })
@@ -307,19 +321,28 @@ describe('CR-971: the surface before an MSPDI export tells what becomes of mater
       {
         part: 'materialsAndCosts',
         text: {
-          ja: 'マイルストーンでは、材料と費用の割り当てを出力しません。費用だけを割り当てたタスクに実績開始日がある場合は、費用の割り当てを出力しません。どちらの割り当ても、GRS の文書には残ります。',
-          en: 'Material and cost assignments of milestones are not exported. For a task with only costs assigned and an Actual Start, the cost assignments are not exported. The GRS document keeps the omitted assignments.',
+          ja: '稼働時間が 0 のタスク（マイルストーンや、休日だけのタスク）では、材料と費用の割り当てを出力しません。費用だけを割り当てたタスクに実績開始日がある場合は、費用の割り当てを出力しません。どちらの割り当ても、GRS の文書には残ります。',
+          en: 'Material and cost assignments are not exported for a task with no working time, such as a milestone or a task only on non-working days. For a task with only costs assigned and an Actual Start, the cost assignments are not exported. The GRS document keeps the omitted assignments.',
         },
       },
       {
         part: 'taskType',
         text: {
-          ja: '材料があり、人を割り当てていない完了したタスク（マイルストーンを除く）は、タスクの種類を「期間固定」に変更して出力します。',
-          en: 'For a finished task (except a milestone) with materials and no person assigned, the task type is exported as Fixed Duration.',
+          ja: '材料があり、人を割り当てていない完了したタスク（稼働時間が 0 のタスクを除く）は、タスクの種類を「期間固定」に変更して出力します。',
+          en: 'For a finished task (except a task with no working time) with materials and no person assigned, the task type is exported as Fixed Duration.',
         },
       },
     ])
     expect(modal.limitations[3]).toMatch(/^作業時間は、/)
     expect(modal.limitations.slice(4, 6)).toEqual(added.map(({ text }) => text.ja))
+    const workingHours = DISPLAY_WORDS.mspdiExportLimitations[10]
+    expect(workingHours).toEqual({
+      part: 'workingHours',
+      text: {
+        ja: '休日や勤務時間の外に始まる、または終わるタスクの日付は、他のソフトの自動スケジュール機能で、勤務時間の中に移動する場合があります。休日に働くタスクは、「休日設定」で働く日を稼働日にしてから出力してください。休日のままだと、他のソフトで、終了日が早まる場合や、作業が残っているタスクが完了になる場合があります。',
+        en: 'Automatic scheduling in other software may move task dates that fall on non-working days or outside working hours into working hours. If a task includes work on non-working days, set the days with work as working days in Working Time before you export. Otherwise, other software may move the finish date earlier or show a task with remaining work as complete.',
+      },
+    })
+    expect(modal.limitations[10]).toBe(workingHours?.text.ja)
   })
 })
