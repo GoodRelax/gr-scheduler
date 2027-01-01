@@ -1,4 +1,4 @@
-// File: cr-977-the-converter-link-opens-a-new-tab.contract.test: Contract tests: the refusal of an older document links to the converter page in a new tab (IMPS-2380, SCN-751).
+// File: cr-977-the-converter-link-opens-a-new-tab.contract.test: Contract tests: the refusal of an older document links to the converter page in a new tab (IMPS-2380, SCN-752).
 
 import { describe, expect, it } from 'vitest'
 
@@ -11,8 +11,8 @@ import { UTF8, shellStage } from './cr-610-file-flow-stage'
 const ALPHA_FILE = 'tests/fixtures/alpha/sample-small-website-renewal.ja.json'
 
 // Spec: IMPS-2380, RS-91, S-638
-describe('SCN-751 -- the refusal of an older document links to the converter page', () => {
-  it('SCN-751: an alpha document is refused -> RS-91 is drawn -> its one link opens S-638 in a new tab, with no opener and no referrer', async () => {
+describe('SCN-752 -- the refusal of an older document links to the converter page', () => {
+  it('SCN-752: an alpha document is refused -> RS-91 is drawn -> its one link opens S-638 in a new tab, with no opener and no referrer', async () => {
     const built = await shellStage()
     await built.open(built.file('old.json', UTF8.encode(readRepoFile(ALPHA_FILE, 'utf8'))))
     const told = built.last().notifications.filter((one) => one.raisedNotifications.some((two) => two.reason === 'RS-91'))

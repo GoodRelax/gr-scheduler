@@ -44,7 +44,7 @@ develop `39329e5fc` の `dist/index.html`（GRS `2027-01-01T04:14:36Z`）を `fi
 | 所 | 変えたこと |
 | --- | --- |
 | `spec-ch4-15.md` 表 T-660 | `IMPS-2380` を足す。結びに理由を足す |
-| `08-10-test.md` の `UC-018` | `SCN-751` を足す |
+| `08-10-test.md` の `UC-018` | `SCN-752` を足す |
 | `tests/contract/` | 知らせのリンクの宛先・`target`・`rel` を見る試験を足す |
 | `tests/system/` | `file://` の `dist` でリンクを押し、新しいタブが開くことを見る試験を足す |
 
@@ -52,4 +52,4 @@ develop `39329e5fc` の `dist/index.html`（GRS `2027-01-01T04:14:36Z`）を `fi
 
 ## 4. 空いていることの確かめ（2027-01-01、`d42eb4082`）
 
-- `IMPS-2380`・`SCN-751`・`CR-977` —— develop・PR 358・PR 361・PR 363 の木に無い。
+- `IMPS-2380`・`SCN-752`・`CR-977` —— develop・PR 358・PR 361・PR 363・PR 365 の木に無い（始めに取った `SCN-751` は PR 365 の CR-978 が使うので、`SCN-752` に変えた）。

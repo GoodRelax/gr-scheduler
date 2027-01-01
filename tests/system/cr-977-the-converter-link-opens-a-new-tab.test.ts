@@ -1,4 +1,4 @@
-// File: cr-977-the-converter-link-opens-a-new-tab.test: CR-977 on the shipped build over file://: the link of RS-91 opens the converter page in a new tab and leaves GRS where it is (SCN-751).
+// File: cr-977-the-converter-link-opens-a-new-tab.test: CR-977 on the shipped build over file://: the link of RS-91 opens the converter page in a new tab and leaves GRS where it is (SCN-752).
 
 import { expect, test, type Browser } from '@playwright/test'
 import { join } from 'node:path'
@@ -29,7 +29,7 @@ test.afterAll(async () => {
 
 // Spec: IMPS-2380, RS-91, S-638, CN-6
 for (const way of ['a click', 'Tab and Enter'] as const) {
-  test(`SCN-751 -- ${way} on the link of RS-91 opens the converter page in a new tab, and GRS keeps its schedule`, async () => {
+  test(`SCN-752 -- ${way} on the link of RS-91 opens the converter page in a new tab, and GRS keeps its schedule`, async () => {
     if (browser === null) throw new Error('the reference browser did not start')
     const context = await browser.newContext({ viewport: BASE_SCREEN })
     try {
