@@ -153,8 +153,6 @@ export const FIX_COLUMN_WIDTH_ROWS: { readonly [column: string]: keyof typeof NO
 
 export const COLUMN_ATTRIBUTE = 'data-column'
 
-export const VISIBILITY_KEY_ATTRIBUTE = 'data-visibility-key'
-
 export const SHOWN_ALL_ATTRIBUTE = 'data-search-shown-all'
 
 export const VISIBILITY_COLUMNS: readonly string[] = ['SQ-10', 'DT-8', 'RQ-1']
@@ -537,8 +535,9 @@ export function tableRowsKeeper(host: Document, onRowsMoved: () => void) {
   const lines = rowWindowOf({
     /** @purity non-pure */
     write: (shown, isKept) => {
-      if (box !== null && isKept) rowsPlaced(box, shown)
-      else if (box !== null && held !== null) rowsRewritten(host, box, held.table, held.sizing, shown)
+      const [drawnBox, drawn] = [box, held]
+      if (drawnBox !== null && isKept) rowsPlaced(drawnBox, shown)
+      else if (drawnBox !== null && drawn !== null) WINDOW_FOCUS.rowsKeepingFocus(host, drawnBox, () => rowsRewritten(host, drawnBox, drawn.table, drawn.sizing, shown))
     },
     keepsRows: true,
     rowsReadIn: tableRowsReadIn,

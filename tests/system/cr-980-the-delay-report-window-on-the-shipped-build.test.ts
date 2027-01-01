@@ -36,10 +36,10 @@ test.afterAll(async () => {
   await browser?.close()
 })
 
-// Why: 1 and 2 give a date to choose (FA-24), 3 to 5 a loop of three lines to choose from (FA-1).
+// Why: 1 and 2 give a date to choose (FA-24), 3 to 5 a loop of three lines to choose from (FA-1); each pair after them is like 1 and 2.
 /** @purity pure */
-function planText(): string {
-  const plan = JSON.parse(taskGroupsDocument({ rows: 5 })) as { scheduleData: { project: Record<string, unknown>; tasks: Record<string, unknown>[] } }
+function planText(pairs: number): string {
+  const plan = JSON.parse(taskGroupsDocument({ rows: 5 + pairs * 2 })) as { scheduleData: { project: Record<string, unknown>; tasks: Record<string, unknown>[] } }
   plan.scheduleData.project['statusDate'] = '2027-05-31T17:00:00'
   const given: readonly { readonly days: readonly [string, string]; readonly started?: string; readonly after?: number }[] = [
     { days: ['2027-05-10', '2027-05-14'], started: '2027-05-10' },
@@ -47,6 +47,10 @@ function planText(): string {
     { days: ['2027-06-10', '2027-06-11'], after: 5 },
     { days: ['2027-06-14', '2027-06-15'], after: 3 },
     { days: ['2027-06-16', '2027-06-17'], after: 4 },
+    ...Array.from({ length: pairs }, (_one, pair) => [
+      { days: ['2027-05-10', '2027-05-14'] as const, started: '2027-05-10' },
+      { days: ['2027-05-17', '2027-05-21'] as const, started: '2027-05-28', after: 6 + pair * 2 },
+    ]).flat(),
   ]
   given.forEach(({ days, started, after }, at) => {
     const task = plan.scheduleData.tasks[at] as Record<string, unknown>
@@ -60,11 +64,11 @@ function planText(): string {
 }
 
 /** @purity non-pure */
-async function onReport(language: Language, isOnProposals: boolean, run: (page: Page) => Promise<void>): Promise<void> {
+async function onReport(language: Language, isOnProposals: boolean, run: (page: Page) => Promise<void>, pairs = 0): Promise<void> {
   if (browser === null) throw new Error('no browser')
   const stage: Stage = await openStage(browser, language === 'ja' ? 'ja-JP' : 'en-US')
   try {
-    await openDocument(stage.page, 'cr-980.json', planText())
+    await openDocument(stage.page, 'cr-980.json', planText(pairs))
     expect(await pressEntrance(stage.page, DIAGNOSE), 'IC-107 is on the screen').toBe(true)
     if (isOnProposals) expect(await pressEntrance(stage.page, SHOW_PROPOSALS), 'IC-155 is on the screen').toBe(true)
     await run(stage.page)
@@ -263,6 +267,11 @@ async function rowWith(page: Page, inner: string): Promise<string> {
   return at
 }
 
+/** @purity semi-pure-mutable */
+async function focusedRow(page: Page): Promise<string | null> {
+  return page.evaluate(() => document.activeElement?.closest('[data-row-at]')?.getAttribute('data-row-at') ?? null)
+}
+
 /** @purity non-pure */
 async function pointAt(page: Page, selector: string): Promise<void> {
   const box = await boxOf(page, selector)
@@ -289,22 +298,67 @@ test.describe('CR-980: the full text of a clipped cell', () => {
     })
   })
 
-  test('SCN-778 / SCN-792: Tab into a row shows its reason, and Tab out of the row hides it', async () => {
+  // Why: 960 px keeps the fixed columns, 500 px lets them go; on both, the headings before the rows scroll the table sideways.
+  for (const widthPx of [960, 500]) {
+    test(`SCN-778 / SCN-792: ${widthPx} px, every row Tab enters shows its reason while the table scrolls, and Tab out hides it`, async () => {
+      test.setTimeout(120_000)
+      await onReport('en', false, async (page) => {
+        await resizeWindowTo(page, widthPx)
+        await pointAt(page, TABLE_BOX)
+        await page.locator(`${REPORT} [data-search-word]`).focus()
+        const seen: { row: string | null; isShown: boolean; top: number }[] = []
+        const look = (): Promise<{ row: string | null; isShown: boolean; top: number }> =>
+          page.evaluate(([report, table, tooltip]: readonly string[]) => {
+            const row = document.activeElement?.closest('[data-row-at]')?.getAttribute('data-row-at') ?? null
+            const reason = document.querySelector(`${report} tr[data-row-at="${row}"] [data-report-cell="DT-7"]`)?.textContent
+            return { row, isShown: document.querySelector(tooltip ?? '')?.textContent === reason, top: document.querySelector(table ?? '')?.scrollTop ?? 0 }
+          }, [REPORT, TABLE_BOX, CELL_TOOLTIP])
+        const press = async (key: string): Promise<void> => {
+          await page.keyboard.press(key)
+          for (let frame = 0; frame < 3; frame += 1) await nextPaint(page)
+        }
+        for (let pressed = 0; pressed < 110; pressed += 1) {
+          await press('Tab')
+          const now = await look()
+          // Why: once in the rows no Tab may leave them, or the rows written again by the scroll dropped the focus.
+          if (now.row !== null || seen.length > 0) seen.push(now)
+        }
+        expect(seen.length, 'premise: Tab walks down the rows').toBeGreaterThan(80)
+        expect(new Set(seen.map((one) => one.top)).size, 'premise: the focus scrolls the table down more than once').toBeGreaterThan(3)
+        expect(seen.map((one) => Number(one.row)), 'Tab enters each row in turn').toEqual(seen.map((_one, at) => at))
+        expect(seen.filter((one) => !one.isShown).map((one) => one.row), 'rows whose reason is not shown').toEqual([])
+        await page.mouse.wheel(0, 30)
+        await expect(page.locator(CELL_TOOLTIP), 'the wheel hides the text').toHaveCount(0)
+        await page.locator(`${REPORT} [data-search-word]`).focus()
+        await expect(page.locator(CELL_TOOLTIP)).toHaveCount(0)
+      }, 60)
+    })
+  }
+
+  test('SCN-792: Shift+Tab out of the first row hides its reason', async () => {
     await onReport('en', false, async (page) => {
       const tooltip = page.locator(CELL_TOOLTIP)
-      // Why: a Tab that scrolls the headings reports the scroll one frame later; a person's next Tab comes after it.
-      const press = async (key: string): Promise<void> => {
-        await page.keyboard.press(key)
-        await nextPaint(page)
-      }
-      const focusedRow = (): Promise<string | null> => page.evaluate(() => document.activeElement?.closest('[data-row-at]')?.getAttribute('data-row-at') ?? null)
       await page.locator(`${REPORT} [data-search-word]`).focus()
-      for (let pressed = 0; pressed < 40 && (await focusedRow()) === null; pressed += 1) await press('Tab')
-      expect(await focusedRow(), 'Tab reaches the first row').toBe('0')
+      for (let pressed = 0; pressed < 40 && (await focusedRow(page)) === null; pressed += 1) await page.keyboard.press('Tab')
       await expect(tooltip).toHaveText((await page.locator(cellOf('0', 'DT-7')).textContent()) ?? '')
-      for (let pressed = 0; pressed < 10 && (await focusedRow()) !== null; pressed += 1) await press('Shift+Tab')
-      expect(await focusedRow(), 'Shift+Tab leaves the rows').toBeNull()
+      await page.keyboard.press('Shift+Tab')
+      expect(await focusedRow(page), 'Shift+Tab leaves the rows').toBeNull()
       await expect(tooltip).toHaveCount(0)
+    })
+  })
+
+  test('the box that Space checked keeps the focus, and the next Tab goes to the next row', async () => {
+    await onReport('en', false, async (page) => {
+      await page.locator(`${REPORT} [data-search-word]`).focus()
+      for (let pressed = 0; pressed < 40 && (await focusedRow(page)) !== '1'; pressed += 1) await page.keyboard.press('Tab')
+      const box = page.locator(`${REPORT} tr[data-row-at="1"] [data-visibility-key]`)
+      const before = await box.isChecked()
+      await page.keyboard.press('Space')
+      await settle(page)
+      expect(await box.isChecked(), 'premise: Space turned the box').toBe(!before)
+      expect(await focusedRow(page)).toBe('1')
+      await page.keyboard.press('Tab')
+      expect(await focusedRow(page)).toBe('2')
     })
   })
 

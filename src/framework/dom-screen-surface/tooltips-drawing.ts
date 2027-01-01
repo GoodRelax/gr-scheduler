@@ -506,6 +506,10 @@ function reportTooltipHoldOf(host: Document, report: HTMLElement, layer: HTMLEle
   return {
     dispatch,
     enterCell,
+    /** @purity non-pure */
+    drawAgain: (): void => void (held.cell !== null && drawReportTooltip(host, layer, report, held.cell)),
+    /** @purity semi-pure-mutable */
+    isFocused: (): boolean => currentReportTooltipState === 'focused',
     /** @purity semi-pure-mutable */
     isStanding: (): boolean => currentReportTooltipState === 'focused' || currentReportTooltipState === 'hovered',
   }
@@ -516,9 +520,13 @@ type ReportTooltipHold = ReturnType<typeof reportTooltipHoldOf>
 // Spec: RW-21
 /** @purity non-pure */
 function watchPointerOnReport(report: HTMLElement, tips: ReportTooltipHold): void {
+  let moved: { readonly x: number; readonly y: number } | null = null
+  report.addEventListener('pointermove', /** @purity non-pure */ (event) => void (moved = { x: event.clientX, y: event.clientY }), { passive: true })
   report.addEventListener('pointerover',
     /** @purity non-pure */
     (event) => {
+      // Trap: a scroll under a still pointer raises pointerover too; only a pointer that moved takes the text from the focus.
+      if (tips.isFocused() && moved !== null && moved.x === event.clientX && moved.y === event.clientY) return
       const entry = readReportEntry(event.target)
       if (entry !== readReportEntry(event.relatedTarget)) tips.enterCell('PointerEntered', readReportCell(event.target), entry)
     },
@@ -529,7 +537,6 @@ function watchPointerOnReport(report: HTMLElement, tips: ReportTooltipHold): voi
       if (readReportCell(event.target) !== readReportCell(event.relatedTarget)) tips.dispatch('PointerLeft')
     },
   )
-  report.addEventListener('scroll', () => tips.dispatch('Cleared'), true)
 }
 
 // Spec: RW-21
@@ -537,13 +544,23 @@ function watchPointerOnReport(report: HTMLElement, tips: ReportTooltipHold): voi
 function watchFocusOnReport(report: HTMLElement, tips: ReportTooltipHold): void {
   // Trap: a date field matches :focus-visible even when a press focuses it, and a redraw focuses it again as a new node;
   // the pressed place is held, not the node, so only the keyboard raises the text (RW-21).
-  let pressedPlace: string | null = null
+  let quietPlaces: readonly string[] = []
+  let focusedPlace = ''
+  // Why: the focus scrolls its own entry into view, and that scroll moves the text; one by the person's hand hides it.
+  let isScrollOfFocus = false
+  /** @purity non-pure */
+  const noteHand = (places: readonly string[]): void => {
+    quietPlaces = places
+    isScrollOfFocus = false
+  }
   report.addEventListener('focusin',
     /** @purity non-pure */
     (event) => {
       const entry = event.target as HTMLElement
-      if (readReportPlace(entry) === pressedPlace || entry.matches?.(':focus-visible') === false) return
-      pressedPlace = null
+      focusedPlace = readReportPlace(entry)
+      if (quietPlaces.includes(focusedPlace) || entry.matches?.(':focus-visible') === false) return
+      noteHand([])
+      isScrollOfFocus = true
       const row = readReportRow(entry)
       const column = readReportCell(entry)?.getAttribute('data-report-cell') === 'DT-8' ? 'DT-7' : 'FM-4'
       const cell = row === null ? null : report.querySelector<HTMLElement>(`[data-row-at="${row}"] [data-report-cell="${column}"]`)
@@ -559,11 +576,13 @@ function watchFocusOnReport(report: HTMLElement, tips: ReportTooltipHold): void 
   report.addEventListener('pointerdown',
     /** @purity non-pure */
     (event) => {
-      pressedPlace = readReportPlace(event.target)
+      noteHand([readReportPlace(event.target), focusedPlace])
       tips.dispatch('Cleared')
     },
   )
-  report.addEventListener('keydown', /** @purity non-pure */ () => void (pressedPlace = null), true)
+  report.addEventListener('wheel', /** @purity non-pure */ () => noteHand([focusedPlace]), { passive: true })
+  report.addEventListener('keydown', /** @purity non-pure */ () => noteHand([]), true)
+  report.addEventListener('scroll', /** @purity non-pure */ () => (isScrollOfFocus && tips.isFocused() ? tips.drawAgain() : tips.dispatch('Cleared')), true)
 }
 
 export interface ReportTooltipReaders {

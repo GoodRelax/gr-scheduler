@@ -38,6 +38,8 @@ export const SEARCH_FILTER_BOUND_ATTRIBUTE = 'data-search-filter-bound'
 
 export const SEARCH_FILTER_SEARCH_ATTRIBUTE = 'data-search-filter-search'
 
+export const VISIBILITY_KEY_ATTRIBUTE = 'data-visibility-key'
+
 const FILTER_LABEL_ATTRIBUTE = 'data-search-filter-label'
 
 const FILTER_LIST_ATTRIBUTE = 'data-search-filter-list'
