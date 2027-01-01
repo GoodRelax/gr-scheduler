@@ -54,11 +54,11 @@
 ## 3. 確かめていないこと
 
 - Windows の実機で、ほかのプログラムが前の出力を開いたままの動きは、確かめていない。試験は OS の名と失敗を差し込んで確かめた。
-- Mac と Linux で、本当に別の利用者が持つファイルでの動きは、本 CR では動かしていない。試験は失敗を差し込んで確かめた。
+- Linux で、本当に別の利用者が持つファイルでの動きは、確かめの席が root でない利用者で動かして確かめた（持ち主の文が出て、前の出力が残る）。本 CR の試験は失敗を差し込んで確かめる。Mac の実機では試していない。
 
 ## 4. リリースノートに足す文
 
-次の版の原稿は `docs/release-notes/` にまだ無い（最新は `Beta-20261220T190632Z`、公開済み）。版の名はリリースのときに `tools/release_version.mjs` が決めるので、原稿は作らない。置き場の案: `docs/development-rules/10-versions.md` の 2.1 節の段 2 で次の版の 2 本を書くときに、下の行を `-ja.md` の「わかっている制約」と `.md` の「Known limits」に足す。
+次の版の原稿は `docs/release-notes/` にまだ無い（最新は `Beta-20261220T190632Z`、公開済み）。版の名はリリースのときに `tools/release_version.mjs` が決めるので、原稿は作らない。置き場の案: `docs/development-rules/10-versions.md` の 2.1 節の段 2 で次の版の 2 本を書くときに、下の行を `-ja.md` の「わかっている制約」と `.md` の「Known limits」に足す。足す位置は、前の版で節の最後にある「残っている項目は引継書と変更要求にある」の行の前である。
 
 7 行目（プロジェクトの UID）は、BGQA171 の問 4 の直しが β に入るときだけ載せる。
 
@@ -81,6 +81,14 @@
 - If you select all the tasks of a schedule with about 10,000 tasks and drag a bar, the GRS screen can stop responding for a while.
 - GoodRelax has not checked the screens and the operation of GRS on a real Mac.
 - New files created in GRS have no Project UID. If a document already holds two or more merged files without a Project UID and you merge one of the files again, GRS sometimes cannot tell which file the matching tasks came from, and adds the tasks of the opened file as new tasks. If you do not need the new tasks, use Undo to go back to before the merge.
+
+## 後の CR
+
+- `grs-json-convert.mjs` の 5 行目の注の要求の範囲（`JCR-44 to JCR-50`）を `JCR-53` までに直す。
+- ほかの人の出力に自分が書き込めないとき（権限 644 など）は、今の `could not be written:` の文が出る。`JCR-52` と同じ案内を出すかを、持ち主に問う（決定 3）。
+- 文の「the file」は、行の頭の入力のファイルとも読める。`delete the previous output` にするかを問う。
+- ほかの人のファイルを削除する前に、所有者に聞く一言を足すかを問う。
+- Windows で、フォルダのアクセス権が置き換えを禁じるときも、「ほかのプログラムが開いているかもしれない」の文が出ると見込む（推測。実機では試していない）。
 
 ## 5. 台帳に写す文（書くのは統合役）
 

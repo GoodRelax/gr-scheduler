@@ -273,8 +273,8 @@ node tools/grs-json-converter/grs-json-convert.mjs --help
 - `JCR-48` 所有者と権限を引き継ぐ —— `--overwrite` がある場合、前の出力を置き換えるとき、コマンドは、前の出力の所有者・グループ・権限（読み・書き・実行の 9 ビット）を新しい出力に付けること。<br>所有者かグループを付けられないときは、`JCR-46` の失敗として扱う。Windows では、新しい出力はフォルダのアクセス権に従う。
 - `JCR-49` 読み取り専用の出力 —— `--overwrite` がある場合、もしコマンドを動かす人が前の出力に書き込めない場合、コマンドは、前の出力を元のまま残すこと。<br>`--overwrite` がある場合、もしコマンドを動かす人が前の出力に書き込めない場合、コマンドは、変換中の入力を `failed` にすること。
 - `JCR-50` 出力の名のフォルダ —— `--overwrite` がある場合、もし出力の名にフォルダか、フォルダを指すリンクがある場合、コマンドは、フォルダとリンクを元のまま残すこと。<br>`--overwrite` がある場合、もし出力の名にフォルダか、フォルダを指すリンクがある場合、コマンドは、変換中の入力を `failed` にすること。
-- `JCR-51` ほかのプログラムが開いている出力の理由 —— `--overwrite` がある場合、もし Windows で、一時ファイルの名を前の出力の名に替えるところで `EPERM`・`EACCES`・`EBUSY` の失敗が起きた場合、コマンドは、`failed` の行の理由に `the output {出力の道} could not be replaced; another program may have the file open. Close the file and run the command again. The previous output is unchanged. ({OS が返した訳})` を書くこと。
-- `JCR-52` ほかの利用者が所有する出力の理由 —— `--overwrite` がある場合、もし前の出力の所有者が別の利用者で、新しい出力に前の出力の所有者を付けるところで `EPERM` の失敗が起きた場合、コマンドは、`failed` の行の理由に `the output {出力の道} could not be replaced; another user owns the file. Choose another folder with --out, or delete the file, then run the command again. The previous output is unchanged. ({OS が返した訳})` を書くこと。
+- `JCR-51` ほかのプログラムが開いている出力の理由 —— `--overwrite` がある場合、OS が Windows の場合、もし一時ファイルの名を前の出力の名に替えるところで `EPERM`・`EACCES`・`EBUSY` の失敗が起きた場合、コマンドは、`failed` の行の理由に `the output {出力の道} could not be replaced; another program may have the file open. Close the file and run the command again. The previous output is unchanged. ({OS が返した訳})` を書くこと。
+- `JCR-52` ほかの利用者が所有する出力の理由 —— `--overwrite` がある場合、前の出力の所有者が別の利用者である間、もし新しい出力に前の出力の所有者を付けるところで `EPERM` の失敗が起きた場合、コマンドは、`failed` の行の理由に `the output {出力の道} could not be replaced; another user owns the file. Choose another folder with --out, or delete the file, then run the command again. The previous output is unchanged. ({OS が返した訳})` を書くこと。
 - `JCR-53` ほかの訳の理由 —— もし出力を書けない訳が `JCR-51` と `JCR-52` のどちらにも当たらない場合、コマンドは、`failed` の行の理由に `the output {出力の道} could not be written: {OS が返した訳}` を書くこと。
 
   ```gherkin
@@ -361,11 +361,11 @@ node tools/grs-json-converter/grs-json-convert.mjs --help
       And 前の出力の中身は変わらない
 
     @JCR-52
-    Scenario: SCN-954 ほかの利用者が前の出力の持ち主であるときは、別のフォルダか削除を伝える
+    Scenario: SCN-954 ほかの利用者が前の出力の所有者であるときは、別のフォルダか削除を伝える
       Given コマンドは Linux で動く
       And plan.json の前の出力は別の人が所有し、人は新しい出力に別の人を所有者として付けられない
       When 人は `--overwrite` を付けてコマンドを動かす
-      Then plan.json の `failed` の行は、ほかの利用者がファイルの持ち主であることと、`--out` で別のフォルダを選ぶかファイルを削除することと、前の出力が変わっていないことを伝える
+      Then plan.json の `failed` の行は、ほかの利用者がファイルの所有者であることと、`--out` で別のフォルダを選ぶかファイルを削除することと、前の出力が変わっていないことを伝える
       And 前の出力の中身は変わらない
 
     @JCR-53
