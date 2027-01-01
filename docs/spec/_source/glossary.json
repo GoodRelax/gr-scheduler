@@ -45944,6 +45944,22 @@
    ]
   },
   {
+   "key": "primaryModifier",
+   "label": {
+    "en": "Primary Modifier",
+    "ja": "主の修飾キー"
+   },
+   "definition": {
+    "en": "The modifier key that the screen names where tables T-023 and T-036 write Ctrl: Control or Command. Decided once, when the page opens.",
+    "ja": "表 T-023 と 表 T-036 が Ctrl と書くキーとして、画面で案内する修飾キー。Control か Command。ページを開いたときに 1 回だけ決める。"
+   },
+   "xGroup": "adapterComponents",
+   "xParent": "screenRenderer",
+   "xUses": [
+    "spec"
+   ]
+  },
+  {
    "key": "fieldCommit",
    "label": {
     "en": "FieldCommit",
