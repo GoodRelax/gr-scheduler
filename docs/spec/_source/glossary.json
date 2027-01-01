@@ -4246,11 +4246,15 @@
       "ja": "GRS JSON・2 つの窓・Agent API が、進捗ステータスの 5 つの値の 1 つの定義を使う。"
      },
      "basis": [
-      "JDG-3726"
+      "JDG-3726",
+      "JDG-5129"
      ]
     }
    ],
    "xGroup": "sharedTypes",
+   "checkedBasis": [
+    "JDG-5129"
+   ],
    "xSince": "2.0.0",
    "xUses": [
     "grsJsonSchema",
@@ -4270,6 +4274,9 @@
     "ja": "診断結果の 7 つの値。並びは昇順の並べ替えの順で、unreliable・suspicion・omission・bottleneck・bottleneckPath・delay・finishedDelayContribution。"
    },
    "xGroup": "sharedTypes",
+   "checkedBasis": [
+    "JDG-5129"
+   ],
    "xSince": "2.0.0",
    "xUses": [
     "grsJsonSchema",
@@ -23376,6 +23383,10 @@
     "ja": "検索ウィンドウのタスクの表の「診断結果」の列。"
    },
    "xGroup": "tableColumns",
+   "checkedBasis": [
+    "JDG-5124",
+    "JDG-5130"
+   ],
    "xIdentifier": "diagnosisColumn",
    "xOwner": "searchWindow",
    "xSpecTableRowId": "SQ-15",
@@ -32198,11 +32209,15 @@
       "ja": "答えは、スケジュールキャンバスが描くマーク（4 つの値）ではなく、タスクごとの診断結果（7 つの値）を持つ。"
      },
      "basis": [
-      "JDG-4398"
+      "JDG-4398",
+      "JDG-5131"
      ]
     }
    ],
    "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-5131"
+   ],
    "xOwner": "DelayDiagnosisReport",
    "xSince": "2.0.0",
    "xUses": [
@@ -32696,11 +32711,15 @@
       "ja": "型は、スケジュールキャンバスが描くマーク（4 つの値）ではなく、タスクの診断結果（7 つの値）を持つ。"
      },
      "basis": [
-      "JDG-4398"
+      "JDG-4398",
+      "JDG-5131"
      ]
     }
    ],
    "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-5131"
+   ],
    "xSince": "2.0.0",
    "xUses": [
     "agentApi",
@@ -32727,11 +32746,15 @@
       "ja": "キーは、スケジュールキャンバスが描くマーク（4 つの値）ではなく、タスクの診断結果（7 つの値）を持つ。2 つの窓と GRS JSON も同じキーを使う。"
      },
      "basis": [
-      "JDG-4398"
+      "JDG-4398",
+      "JDG-5131"
      ]
     }
    ],
    "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-5131"
+   ],
    "xSince": "2.0.0",
    "xUses": [
     "agentApi",
@@ -33389,6 +33412,10 @@
     "ja": "最後の遅延診断の結果を GRS が持っているかと、結果が今も新しいか。notDiagnosed（結果を持っていない）・current（スケジュールと遅延診断の設定が最後の遅延診断の時と同じ）・outdated（スケジュールか遅延診断の設定が最後の遅延診断の時と違う）のどれか。"
    },
    "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-5130",
+    "JDG-5131"
+   ],
    "xOwner": "SearchWindowPage",
    "xSince": "2.0.0",
    "xUses": [
