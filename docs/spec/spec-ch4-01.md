@@ -26,7 +26,7 @@
 | 行 ID | 何についてか | 規則 | traces |
 | --- | --- | --- | --- |
 | TC-1 | 形状と `milestone` | `GRS` は、構えている図形がマイルストーンのとき `Task.milestone` を真に、ほかの形状のとき偽にしてタスクを作ること。<br>`GRS` は、作ったタスクの `Task.milestone` の真偽値だけを変える入口を持たないこと。 | FR-001 |
-| TC-2 | 新しい `UID` の採り方 | `GRS` は、新しい `Task` の `uid` を `ScheduleData.highestIssuedUid`（表 T-058 の `AT-20`）に 1 を足した値とし、`highestIssuedUid` をその値へ進めること。<br>`GRS` は、一度発番した `uid` を使い回さないこと —— ただし、`highestIssuedUid` を持たない文書を開くときを除く。<br>`highestIssuedUid` を持たない文書を開くとき、`GRS` は、`tasks`・`resources`・`assignments`・`calendars` の `uid` の最大を `highestIssuedUid` とし、文書を断らないこと。<br>もし `highestIssuedUid` が `uid` の上限（2147483647）に届いている場合、`GRS` は、新しい `Task`・`Resource`・`Assignment`・`Calendar` を足す操作を断ること。 | FR-001 |
+| TC-2 | 新しい `UID` の採り方 | `GRS` は、新しい `Task` の `uid` を `ScheduleData.highestIssuedUid`（表 T-058 の `AT-20`）に 1 を足した値とし、`highestIssuedUid` をその値へ進めること。<br>`GRS` は、一度発番した `uid` を使い回さないこと —— ただし、`highestIssuedUid` を持たない文書と、`highestIssuedUid` が `tasks`・`resources`・`assignments`・`calendars` の `uid` の最大より小さい文書を開くときを除く。<br>`highestIssuedUid` を持たない文書を開くとき、`GRS` は、`tasks`・`resources`・`assignments`・`calendars` の `uid` の最大を `highestIssuedUid` とし、文書を断らないこと。<br>`highestIssuedUid` が `tasks`・`resources`・`assignments`・`calendars` の `uid` の最大より小さい文書を開くとき、`GRS` は、`uid` の最大を `highestIssuedUid` とし、文書を断らず、値を上げたことを知らせないこと。<br>`GRS` は、`GRS JSON` を読むすべての道（置き換え・合流・重ね・`GRS HTML` の起動・`Agent API` の `importDocument`）で、`highestIssuedUid` を同じ決まりで定めること。<br>もし `highestIssuedUid` が `uid` の上限（2147483647）に届いている場合、`GRS` は、新しい `Task`・`Resource`・`Assignment`・`Calendar` を足す操作を断ること。<br>もし新しい `Task`・`Resource`・`Assignment`・`Calendar` の `uid` と同じ `uid` の行を、新しい行を足す配列が既に持つ場合、`GRS` は、足す操作を `05-07-design.md` の 表 T-220 の `IV-1` の理由で断ること。 | FR-001 |
 | TC-3 | 載せるタスクグループ | `GRS` は、作ったタスクを、ドラッグを始めた縦位置が指す `TaskGroup` に載せること。<br>もしドラッグを始めた縦位置が `TaskGroup` を指さない場合、`GRS` はタスクグループを 1 つ作って、作ったタスクグループへ作ったタスクを載せること。<br>`GRS` は、縦位置が `TaskGroup` を指さないときに作るタスクグループを最も浅い段の末子にすること。 | FR-001 |
 | TC-4 | 形状の全数 | `GRS` は、タスク形状の全数を表 T-012 に従わせること。 | FR-001 |
 | TC-5 | ドラッグとクリックの境目 | `GRS` は、`_assets/tbl-settings.md` の 表 T-206 の `S-208` を超えて動いた押下をドラッグとし、超えない押下をクリックとすること。<br>`GRS` は、`S-208` の境目（引いた／押しただけ）を、「引いたか」を判じるためだけに使うこと。 | FR-001 |
@@ -75,6 +75,11 @@
 `FR-091` が作った直後に名前を打てることを求めており、欄に焦点が在るあいだ `Delete` が文字に効くのは `FR-091` の求めの裏側である。  
 `TC-1` —— 形の乗り換えは `FR-083` が禁じており、真偽値だけを変えられると、形と事実がずれた状態を人が作れる。  
 `TC-2` —— 最大値から採ると、「元に戻す」で消えた `UID` を採り直すことになり、やり直したときに同じ `UID` が 2 つになる。  
+`TC-2` の 4 文目 —— `highestIssuedUid` が `uid` の最大より小さいまま足すと、足した行は使用済みの `uid` を持ち、`IV-1` を破る。  
+ファイルを人か AI が直し、`highestIssuedUid` を直し忘れると、`highestIssuedUid` は `uid` の最大より小さくなる。  
+値を上げても、画面に出る物は変わらず、作成者が直す物も無いので、`GRS` は知らせない。  
+`TC-2` の最後の文 —— 開くときに値を上げるので、使用済みの `uid` を採るのは `GRS` の誤りだけである。  
+誤りが残っていても、`GRS` は、使用済みの `uid` を持つ行を文書に入れない。  
 `TC-3` —— 下へドラッグすれば、タスクグループの無い縦位置を指せる。  
 `TC-3` —— タスクグループの無い縦位置は描かれた最下段の下であり、`GRS` が最下段の下に描くのは最も浅い段の末子である（表 T-051 の `HF-17` が段 0 へ足すタスクグループも同じ所に置く）。  
 `TC-5` —— 同じ手の動きに同じ値を使い、タスクグループの掴みと別に持たない。  
