@@ -9,36 +9,31 @@ import type { LastDiagnosis, ScheduleData, Task, TaskGroup } from '../../entity/
 
 type CompareValues = (left: unknown, right: unknown) => boolean
 
-const TASK_DRAWING_KEYS: readonly (keyof Task['grs'])[] = ['style', 'startSlopeElapsedMinutes', 'finishSlopeElapsedMinutes']
-
-const TASK_GROUP_DRAWING_KEYS: readonly (keyof TaskGroup)[] = ['showMode', 'style', 'minHeightPx']
-
-// Why: the tasks and the task groups are compared row by row, so an edit that kept a row costs nothing for that row.
-const NOT_COMPARED_WHOLE: readonly (keyof ScheduleData)[] = ['tasks', 'taskGroups', 'highlightBoxes', 'commentBoxes']
-
 /** @purity pure */
-function withoutKeys<T extends object>(value: T, keys: readonly (keyof T)[]): Partial<T> {
-  const rest: Partial<T> = { ...value }
-  for (const key of keys) delete rest[key]
-  return rest
+function taskWithoutDrawing({ grs: { style, startSlopeElapsedMinutes, finishSlopeElapsedMinutes, ...grs }, ...task }: Task): object {
+  return { ...task, grs }
 }
 
 /** @purity pure */
-function isSameRows<T>(left: readonly T[] = [], right: readonly T[] = [], isSameRow: (left: T, right: T) => boolean): boolean {
-  return left.length === right.length && left.every((row, at) => row === right[at] || isSameRow(row, right[at] as T))
+function taskGroupWithoutDrawing({ showMode, style, minHeightPx, ...taskGroup }: TaskGroup): object {
+  return taskGroup
+}
+
+/** @purity pure */
+function scheduleWithoutRows({ tasks, taskGroups, highlightBoxes, commentBoxes, ...schedule }: ScheduleData): object {
+  return schedule
 }
 
 // Spec: IMPS-2402
 // Why: a value that only says how GRS draws never changes the diagnosis, and a press on a name of the Search Window writes showMode.
+// Rows are compared one by one, so a row an edit kept costs nothing.
 /** @purity pure */
 function isSameScheduleButDrawing(left: ScheduleData, right: ScheduleData, isSameValue: CompareValues): boolean {
-  if (left === right) return true
-  return isSameValue(withoutKeys(left, NOT_COMPARED_WHOLE), withoutKeys(right, NOT_COMPARED_WHOLE))
-    && isSameRows(left.taskGroups, right.taskGroups, (one, other) =>
-      isSameValue(withoutKeys(one, TASK_GROUP_DRAWING_KEYS), withoutKeys(other, TASK_GROUP_DRAWING_KEYS)))
-    && isSameRows(left.tasks, right.tasks, (one, other) =>
-      isSameValue(withoutKeys(one, ['grs']), withoutKeys(other, ['grs']))
-      && isSameValue(withoutKeys(one.grs, TASK_DRAWING_KEYS), withoutKeys(other.grs, TASK_DRAWING_KEYS)))
+  const isSameRows = /** @purity pure */ <T>(rows: readonly T[] = [], others: readonly T[] = [], comparedOf: (row: T) => object): boolean =>
+    rows.length === others.length && rows.every((row, at) => row === others[at] || isSameValue(comparedOf(row), comparedOf(others[at] as T)))
+  return left === right || (isSameValue(scheduleWithoutRows(left), scheduleWithoutRows(right))
+    && isSameRows(left.taskGroups, right.taskGroups, taskGroupWithoutDrawing)
+    && isSameRows(left.tasks, right.tasks, taskWithoutDrawing))
 }
 
 // Spec: IMPS-2401, IMPS-2402

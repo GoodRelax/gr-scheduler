@@ -333,27 +333,28 @@ stateDiagram-v2
 
 `SCN-820`〜`SCN-843` の契約試験は `tests/contract/cr-985-search-window-columns.contract.test.ts` と既存の検索・診断・説明の試験に分けた。横の固定と全文表示は `tests/unit/cr-980-report-tooltips.test.ts` と `tests/system/` の `cr-660`・`cr-980` で扱う。台帳の採番と試験一覧の再生成は統合時に行う。
 
-### 6.2 検査の記録（2027-01-01、クラウドの Linux、ブラウザは Chromium）
+### 6.2 検査の記録（2027-01-01〜02、クラウドの Linux、ブラウザは Chromium）
+
+develop の `dd5d3be81` を取り込み、PR 389 の確かめの 3 件を直した後の記録である。
 
 | 検査 | 命令 | 結果 |
 | --- | --- | --- |
 | 型検査 | `npm run typecheck` | 終了コード 0、出力なし |
-| 単体試験の全体 | `npx vitest run` | `Test Files 1035 passed (1035)`、`Tests 90009 passed / 28 expected fail / 27 skipped / 10 todo (90074)` |
-| 出荷ビルドの試験 | `npx playwright test` に `cr-980`・`cr-660`・`cr-721`・`cr-597`・`t-425`・`t-441`・`cr-661`・`uc-015` を渡した | `108 passed` |
-| 押す試験 | `playwright.press.config.ts` の `press-c2-search-window`・`press-b5-agent-api-in-page`・`press-b5-relay` | `27 passed`・`34 passed`（`press-b5` は列の固定を小さな関数に分ける前の形で走らせた） |
-| 生成物の照合 | `npm run gen:check` の全部を 1 本ずつ | 赤は `machines:check` の 1 本（`fig-sm-fileOperationStateMachine.svg` の描き直し。PR 374 と PR 377 を合わせた土台でも赤。draw.io が要る） |
-| 仕様の検査 | `check.sh` | 下の赤だけが残る |
+| 単体試験の全体 | `npx vitest run` | PR 389 の CI の `build-and-test` が走らせる。取り込みの前の頭 `d010ed110` は `Test Files 1035 passed (1035)`、`Tests 90009 passed`（手元） |
+| 出荷ビルドの試験 | `npx playwright test` に `cr-980`・`cr-660`・`cr-721`・`cr-597`・`t-425`・`t-441`・`cr-661`・`cr-982`・`uc-015` を渡した | `141 passed` |
+| 押す試験 | `playwright.press.config.ts` の `press-c2-search-window` | `27 passed` |
+| 生成物の照合 | `npm run gen:check` | 終了コード 0 |
+| 仕様の検査 | `check.sh` | 11・66・85 が赤 |
 
-`check.sh` に残る赤は、この変更のせいではないか、統合役の仕事に当たる。
+develop の `dd5d3be81` で赤い検査は 58 だけである（`msedge` が無いため）。11・66・85 は、この PR が増やした赤である。3 つとも、統合役が取り込みの束で書く物で緑に戻る。
 
 | 赤 | 理由 |
 | --- | --- |
-| 27 | 上の図と同じ |
-| 37 | 表 T-109 の `IC-157`・`IC-158` の指紋。`CR-980` から来る。基準線は統合役が書く |
-| 66 | `CR-980` のコミットが性能の測定を待つ一覧に無い。統合役が書く |
-| 85 | 配布物の版。統合役が `dist/` を組み直すときに上げる |
+| 11 | 重複の組 `IC-129`・`IC-130`・`IC-131` から `IC-131` が外れ、`IC-129`・`IC-130` の組が新しい組に数えられた。この PR は 3 つの行を変えていない。似かたの点は文書全体の語の数で決まる。`docs/review/duplication-baseline.txt` の 62 行目の組を直す |
+| 66 | `CR-985` が性能の測定を待つ一覧に無い |
+| 85 | 配布物の版。`dist/` を組み直すときに上げる |
 
-`check.sh` の全体は直しの前に 1 回走らせた。そのとき赤だった 45・55・60・65・97 は直し、1 本ずつ走らせ直して緑を確かめた。走らせていないもの: 出荷ビルドの試験の全体、性能の測定、`msedge` での試験。
+46 と 69 は途中で赤になったので直し、1 本ずつ走らせ直して緑を確かめた。走らせていないもの: 出荷ビルドの試験の全体、性能の測定、`msedge` での試験。
 
 目で見た画面: 日本語と英語、明るい画面と暗い画面、窓の幅 1280 と 640、キーだけの操作（`Tab`・`Enter`・`Space`・`Esc`）。
 
