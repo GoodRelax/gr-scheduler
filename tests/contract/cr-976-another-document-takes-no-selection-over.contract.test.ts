@@ -1,11 +1,13 @@
-// File: cr-976-another-document-takes-no-selection-over.contract.test: CR-976 on the shell stage: every road that replaces with another document ends the selection, so the next Delete takes nothing (SCN-743, SCN-747); every other happening keeps it (SCN-748).
+// File: cr-976-another-document-takes-no-selection-over.contract.test: Checks selection and clipboard behavior across document changes.
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { mspdiText } from './codex-uat-codec-stage'
+import type { KeyInput } from '../../src/adapter/input-command-translator/input-command-translator'
 import type * as DocumentWriteGateModule from '../../src/framework/single-html-shell/document-write-gate'
 import { benchWithOpenedPlan, planBytes, renameTask, reopen, textOf, UTF8, type ReopenBench } from './cr-947-stage'
 import { keyOfRow, mergeSomething, OPEN_CHOOSER, replaceWith, settle, surfaceOfEntrance } from './cr-610-file-flow-stage'
+import { NO_MODS } from '../unit/cr-541-stage'
 
 // Why: the remembered actuals have no reading outside the session, so the calls that forget them are counted (IMPS-2379).
 const forgetting = vi.hoisted(() => ({ times: 0 }))
@@ -25,7 +27,7 @@ afterEach(() => {
   forgetting.times = 0
 })
 
-const PLAN_TASK = [{ type: 'task', taskUid: 1 }]
+const PLAN_TASK = [{ type: 'task', taskUid: 1 }] as const
 const PLAN_B = (): Uint8Array => planBytes('2027-02-05T17:00:00', '2026-12-21T09:00:00Z', 'Another Task 1')
 const HTML_PLAN_B = (): Uint8Array =>
   UTF8.encode(`<!doctype html><html lang="en"><head><title>GRS</title></head><body><script type="application/json" id="embedded-document">${textOf(PLAN_B())}</script></body></html>`)
@@ -64,6 +66,12 @@ async function startAnew(bench: ReopenBench): Promise<void> {
 
 type Road = readonly [road: string, replace: (bench: ReopenBench) => Promise<void>, hasSameUid: boolean]
 
+const DELETE_INPUTS: readonly KeyInput[] = ['Delete', 'Backspace'].map((key) => ({
+  kind: 'key',
+  key,
+  modifiers: NO_MODS,
+}))
+
 const ROADS: readonly Road[] = [
   ['IC-71 on a chosen GRS JSON (OP-3)', (bench) => replaceWith(bench.built, bench.built.file('b.json', PLAN_B())), true],
   ['one dropped GRS JSON (OP-19)', (bench) => bench.built.drop(bench.built.file('b.json', PLAN_B())), true],
@@ -75,17 +83,30 @@ const ROADS: readonly Road[] = [
 
 // Spec: IMPS-2375, IMPS-2376, OP-3, OP-19, AM-8, FR-095
 describe('SCN-743: another document takes no selection over', () => {
-  it.each(ROADS)('IMPS-2375: after %s nothing is selected, and Delete takes no task', async (_road, replace, hasSameUid) => {
-    const bench = await benchWithSelectedTask()
-    const before = bench.built.loop.document()
-    await replace(bench)
-    expect(bench.built.loop.document(), 'premise: the document was replaced').not.toBe(before)
-    expect(taskUidsOf(bench).includes(1), 'premise: the other document holds the same UID').toBe(hasSameUid)
-    expect(selectedIn(bench)).toEqual([])
-    expect(forgetting.times).toBe(1)
-    const tasks = taskCountOf(bench)
-    await bench.built.key(keyOfRow('SK-3'))
-    expect(taskCountOf(bench)).toBe(tasks)
+  describe.each(DELETE_INPUTS)('SK-3: $key', (deleteInput) => {
+    // Spec: SK-3
+    it('SK-3: the key deletes the task selected again after replacement', async () => {
+      const bench = await benchWithSelectedTask()
+      await bench.built.drop(bench.built.file('b.json', PLAN_B()))
+      expect(taskNameOf(bench), 'premise: plan B is open').toBe('Another Task 1')
+      await bench.built.key(keyOfRow('SK-2'))
+      expect(selectedIn(bench), 'premise: the task of plan B is selected').toEqual(PLAN_TASK)
+      await bench.built.key(deleteInput)
+      expect(taskUidsOf(bench)).toEqual([])
+    })
+
+    it.each(ROADS)('IMPS-2375: after %s nothing is selected, and the key deletes no task', async (_road, replace, hasSameUid) => {
+      const bench = await benchWithSelectedTask()
+      const before = bench.built.loop.document()
+      await replace(bench)
+      expect(bench.built.loop.document(), 'premise: the document was replaced').not.toBe(before)
+      expect(taskUidsOf(bench).includes(PLAN_TASK[0].taskUid), 'premise: the other document holds the same UID').toBe(hasSameUid)
+      expect(selectedIn(bench)).toEqual([])
+      expect(forgetting.times).toBe(1)
+      const tasks = taskCountOf(bench)
+      await bench.built.key(deleteInput)
+      expect(taskCountOf(bench)).toBe(tasks)
+    })
   })
 
   it('IMPS-2376: the opened file itself, dropped again, is another document and ends the selection', async () => {
