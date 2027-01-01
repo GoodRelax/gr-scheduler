@@ -15,7 +15,7 @@ import {
   clampedSettings,
   type DocumentSettings,
 } from '../../entity/document-model/document-settings/document-settings'
-import { convertedDateTimeOf, type ScheduleData } from '../../entity/document-model/schedule/schedule'
+import { convertedDateTimeOf, highestUidIn, type ScheduleData } from '../../entity/document-model/schedule/schedule'
 import { additionalTimeZonesKeptIn, tableWindowsKeptIn } from '../../use-case/edit-document/edit-document'
 import {
   collectSchemaFaults,
@@ -58,9 +58,6 @@ const ALPHA_VERSION_KEY = 'schemaVersion'
 
 const PRE_RELEASE_VERSION_KEY = 'schemaVersionUtc'
 
-// Spec: AT-20
-const GREATEST_UID = 2147483647
-
 export type JsonDecoding =
   | {
       readonly ok: true
@@ -69,7 +66,6 @@ export type JsonDecoding =
       readonly formatVersion: FormatVersionReading
       // Why: the codec only tells the absence; the caller picks the depth as Zoom to Fit does.
       readonly isAutomaticallyShownDepthAbsent: boolean
-      readonly isUidLimitReached: boolean
     }
   | {
       readonly ok: false
@@ -594,25 +590,13 @@ function suspendedFalseFaultsOf(own: unknown): readonly JsonFault[] {
       : [])
 }
 
-/** @purity pure */
-function highestUidOf(scheduleData: ScheduleData): number {
-  const lists: readonly (readonly { readonly uid: number }[] | undefined)[] = [
-    scheduleData.tasks,
-    scheduleData.resources,
-    scheduleData.assignments,
-    scheduleData.calendars,
-  ]
-  return lists.reduce<number>((top, rows) => (rows ?? []).reduce((most, row) => Math.max(most, row.uid), top), 0)
-}
-
-// Spec: AT-20
+// Spec: IMPS-2391
 /** @purity pure */
 function withCountedHighestIssuedUid(document: Document): Document {
-  if (document.scheduleData.highestIssuedUid !== undefined) return document
-  return {
-    ...document,
-    scheduleData: { ...document.scheduleData, highestIssuedUid: highestUidOf(document.scheduleData) },
-  }
+  const { scheduleData } = document
+  const highestIssuedUid = highestUidIn(scheduleData)
+  if (highestIssuedUid === scheduleData.highestIssuedUid) return document
+  return { ...document, scheduleData: { ...scheduleData, highestIssuedUid } }
 }
 
 // Spec: FX-1
@@ -708,7 +692,6 @@ function settledReading(
     clampedCount: settling.clampedCount,
     formatVersion,
     isAutomaticallyShownDepthAbsent: document.documentSettings?.verticalZoom?.automaticallyShownDepth === undefined,
-    isUidLimitReached: (document.scheduleData.highestIssuedUid ?? 0) >= GREATEST_UID,
   }
 }
 

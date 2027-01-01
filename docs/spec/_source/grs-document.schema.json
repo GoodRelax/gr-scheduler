@@ -710,7 +710,7 @@
      "default": 0
     },
     "highestIssuedUid": {
-     "description": "The highest uid that GRS has issued, one counter for tasks, resources, assignments and calendars. When the key is absent, GRS takes the highest uid of the four lists on opening.",
+     "description": "The highest uid that GRS has issued, one counter for tasks, resources, assignments and calendars. When the key is absent or lower than the highest uid in the file, GRS takes the highest uid in the file on opening.",
      "type": "integer",
      "minimum": 0,
      "maximum": 2147483647

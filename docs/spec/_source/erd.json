@@ -812,10 +812,10 @@
      "origin": "GRS",
      "exchange": "",
      "meaning": {
-      "ja": "発番済みの `uid` の最大値。**複製（`FR-033`）の採番はここに従う**。キーが無い文書を開くとき、`GRS` は 4 つの配列の `uid` の最大をこの値にする（表 T-239 の `TC-2`）"
+      "ja": "発番済みの `uid` の最大値。`GRS` は、複製（`FR-033`）の `uid` も `highestIssuedUid` に従って採る。ファイルにキーが無いときと、値がファイルの `uid` の最大より小さいときの読み方は、表 T-239 の `IMPS-2391` が持つ"
      },
      "schemaNote": {
-      "en": "The highest uid that GRS has issued, one counter for tasks, resources, assignments and calendars. When the key is absent, GRS takes the highest uid of the four lists on opening."
+      "en": "The highest uid that GRS has issued, one counter for tasks, resources, assignments and calendars. When the key is absent or lower than the highest uid in the file, GRS takes the highest uid in the file on opening."
      },
      "schema": {
       "type": "integer",

@@ -4,7 +4,8 @@
 // @purity    pure
 // @publishes table T-064 row PI-1
 
-import type { BaselineTask, PredecessorLink, ScheduleData, Task, TaskGroup, TaskStyle } from './schedule-entities'
+import { COLUMN_SHAPES } from './schedule-entities'
+import type { BaselineTask, MspdiElement, MspdiValue, PredecessorLink, ScheduleData, Task, TaskGroup, TaskStyle } from './schedule-entities'
 
 export {
   COLUMN_DEFAULTS,
@@ -261,6 +262,59 @@ const MS_PROJECT_URL_LIMIT = 512
 /** @purity pure */
 export function isOverMsProjectUrlLimit(url: string | undefined): boolean {
   return url !== undefined && url.length > MS_PROJECT_URL_LIMIT
+}
+
+// Trap: the uid column's own bound (2147483647, JDG-3564); the fallback is never reached while that column holds a max.
+export const UID_CEILING = COLUMN_SHAPES.Task['uid']?.max ?? Number.MAX_SAFE_INTEGER
+
+/** @purity pure */
+function textsOfValue(value: MspdiValue | undefined): readonly string[] {
+  if (typeof value === 'string') return [value]
+  return Array.isArray(value) ? value.flatMap(textsOfValue) : []
+}
+
+/** @purity pure */
+function isUidInRange(uid: number): boolean {
+  return uid >= 1 && uid <= UID_CEILING
+}
+
+// Spec: IMPS-2391, MG-20
+// Why: a held list of values is written as one element each, so every value of the list is a uid in the file.
+/** @purity pure */
+export function carriedUidsOf(
+  rows: readonly { readonly mspdiElement: MspdiElement }[] | undefined,
+  pointer?: 'TaskUID' | 'ResourceUID',
+): readonly number[] {
+  return (rows ?? [])
+    .flatMap(/** @purity pure */ ({ mspdiElement }) => {
+      const { UID: ownUid } = mspdiElement
+      return textsOfValue(pointer === undefined ? ownUid : mspdiElement[pointer])
+    })
+    .filter((text) => /^\s*[+-]?\d+\s*$/.test(text))
+    .map(Number)
+    .filter(isUidInRange)
+}
+
+// Spec: AT-20, IMPS-2391
+// Why: a carried row and a baseline keep their uid in the file written back, so a new uid must pass them too.
+/** @purity pure */
+export function highestUidIn(schedule: ScheduleData): number {
+  const lists = [schedule.tasks, schedule.resources, schedule.assignments, schedule.calendars, schedule.baselineTasks]
+  const carriedAssignments = schedule.passthroughAssignments
+  const carried = [
+    carriedUidsOf(schedule.passthroughTasks),
+    carriedUidsOf(schedule.passthroughResources),
+    carriedUidsOf(schedule.passthroughCalendars),
+    carriedUidsOf(carriedAssignments),
+    carriedUidsOf(carriedAssignments, 'TaskUID'),
+    carriedUidsOf(carriedAssignments, 'ResourceUID'),
+  ]
+  let highest = schedule.highestIssuedUid ?? 0
+  for (const rows of lists) {
+    for (const { uid } of rows ?? []) if (isUidInRange(uid)) highest = Math.max(highest, uid)
+  }
+  for (const uids of carried) for (const uid of uids) highest = Math.max(highest, uid)
+  return highest
 }
 
 /** @purity pure */

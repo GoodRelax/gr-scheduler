@@ -9,6 +9,8 @@ import {
   type Assignment,
   type BaselineTask,
   blankTaskStyle,
+  carriedUidsOf,
+  highestUidIn,
   isOverMsProjectUrlLimit,
   type Calendar,
   type CommentBox,
@@ -22,6 +24,7 @@ import {
   type Task,
   type TaskGroup,
   type TaskStyle,
+  UID_CEILING,
   withPredecessorLinks,
 } from '../../entity/document-model/schedule/schedule'
 import { mergeReportOf } from './import-report'
@@ -32,12 +35,12 @@ import {
   type CurrentIndex,
   type DroppedReference,
   heldValue,
-  highWaterOf,
   type ImportOutcome,
   type ImportRequest,
   documentMergeCountOf,
   type IncomingPlan,
   indexBy,
+  isNamedAlike,
   type MergeCandidate,
   type MergeChoices,
   type MergeLists,
@@ -45,6 +48,7 @@ import {
   NO_ROWS,
   NO_SETTINGS,
   PROFILE_COLUMNS,
+  refuse,
   type SourceJudgment,
   type TaskMapping,
   uidKeptUnlessHeld,
@@ -78,20 +82,44 @@ export interface MergeTally {
   readonly dropped: DroppedReference[]
 }
 
-// Spec: T-032, MG-5, FR-021
+// Spec: MG-20, IMPS-2391
+// Why: a carried row is written back with its own uid, so a row added with that uid would stand in the file as its double.
+/** @purity pure */
+function heldUidsOf(
+  rows: readonly { readonly uid: number }[],
+  carriedRows: Parameters<typeof carriedUidsOf>[0],
+  pointedUids: readonly number[] = NO_ROWS,
+): Set<number> {
+  return new Set([...rows.map((row) => row.uid), ...carriedUidsOf(carriedRows), ...pointedUids])
+}
+
+/** @purity pure */
+function highestUidBefore({ current, incoming }: ImportRequest): number {
+  return Math.max(highestUidIn(current.scheduleData), highestUidIn(incoming.scheduleData))
+}
+
+/** @purity pure */
+function uidLimitRefusalOf(request: ImportRequest, highestAfter: number): ImportOutcome {
+  const highestBefore = highestUidBefore(request)
+  const left = Math.max(0, UID_CEILING - highestBefore)
+  const what = `the merge needs ${highestAfter - highestBefore} uid(s), but ${left} uid(s) are left, because the last uid is ${UID_CEILING}`
+  return refuse({ reason: 'uidLimitReached', rule: 'MG-19', what })
+}
+
+// Spec: T-032, MG-5, MG-20, FR-021
 // Why: keep an incoming uid unless taken; re-issuing it would lose FR-021's round trip.
 /** @purity pure */
 function mergedCalendars(
   current: MergeLists,
   incoming: MergeLists,
-  index: CurrentIndex,
+  input: MergeInput,
   tally: MergeTally,
 ): { readonly calendars: readonly Calendar[]; readonly calendarUidOf: ReadonlyMap<number, number> } {
   const calendars: Calendar[] = [...current.calendars]
-  const heldCalendarUids = new Set(current.calendars.map((one) => one.uid))
+  const heldCalendarUids = heldUidsOf(current.calendars, input.request.current.scheduleData.passthroughCalendars)
   const calendarUidOf = new Map<number, number>()
   for (const calendar of incoming.calendars) {
-    const held = index.calendarUidByContent.get(calendarContentKey(calendar))
+    const held = input.index.calendarUidByContent.get(calendarContentKey(calendar))
     if (held !== undefined) {
       calendarUidOf.set(calendar.uid, held)
       continue
@@ -105,20 +133,21 @@ function mergedCalendars(
   return { calendars, calendarUidOf }
 }
 
-// Spec: T-032, MG-5
+// Spec: T-032, MG-5, MG-20
 /** @purity pure */
 function mergedResources(
   current: MergeLists,
   incoming: MergeLists,
-  index: CurrentIndex,
+  input: MergeInput,
   calendarUidOf: ReadonlyMap<number, number>,
   tally: MergeTally,
 ): { readonly resources: readonly Resource[]; readonly resourceUidOf: ReadonlyMap<number, number> } {
   const resources: Resource[] = [...current.resources]
-  const heldResourceUids = new Set(current.resources.map((one) => one.uid))
+  const { passthroughResources, passthroughAssignments } = input.request.current.scheduleData
+  const heldResourceUids = heldUidsOf(current.resources, passthroughResources, carriedUidsOf(passthroughAssignments, 'ResourceUID'))
   const resourceUidOf = new Map<number, number>()
   for (const resource of incoming.resources) {
-    const held = resource.name === undefined ? undefined : index.resourceUidByName.get(resource.name)
+    const held = resource.name === undefined ? undefined : input.index.resourceUidByName.get(resource.name)
     if (held !== undefined) {
       resourceUidOf.set(resource.uid, held)
       continue
@@ -153,16 +182,18 @@ function currentTasksTakenByUid(input: MergeInput): ReadonlySet<number> {
   return taken
 }
 
-// Spec: T-032, MG-2, MG-3
+// Spec: T-032, MG-2, MG-3, MG-20
 // Why: resolved before writing, since a dependency or parent task may point at a later task.
 /** @purity pure */
-function mergedTaskUids(input: MergeInput, incoming: MergeLists, tally: MergeTally): TaskUidMapping {
+function mergedTaskUids(input: MergeInput, current: MergeLists, incoming: MergeLists, tally: MergeTally): TaskUidMapping {
   const mergedUidOf = new Map<number, number>()
   const overwritten: number[] = []
   const added: number[] = []
   const addedAsDifferent: AddedAsDifferent[] = []
   const takenByUid = currentTasksTakenByUid(input)
-  const heldUids = new Set(input.index.taskByUid.keys())
+  const { baselineTasks, passthroughAssignments, passthroughTasks } = input.request.current.scheduleData
+  const heldUids = heldUidsOf(current.tasks, passthroughTasks, carriedUidsOf(passthroughAssignments, 'TaskUID'))
+  const baselineByUid = indexBy(baselineTasks ?? NO_ROWS, (row) => row.uid)
   for (const task of incoming.tasks) {
     const plan = input.plans.get(task.uid) ?? { kind: 'fresh' as const }
     const isCarriedOver = plan.kind === 'carried' && !takenByUid.has(plan.currentTaskUid)
@@ -176,7 +207,9 @@ function mergedTaskUids(input: MergeInput, incoming: MergeLists, tally: MergeTal
       added.push(tally.highWater)
       addedAsDifferent.push({ incomingTaskUid: task.uid, taskUid: tally.highWater })
     } else {
-      const uid = uidKeptUnlessHeld(task.uid, heldUids, tally.highWater)
+      const baseline = baselineByUid.get(task.uid)
+      const isBaselineOfOther = baseline !== undefined && !isNamedAlike(baseline, task)
+      const uid = isBaselineOfOther ? tally.highWater + 1 : uidKeptUnlessHeld(task.uid, heldUids, tally.highWater)
       tally.highWater = Math.max(tally.highWater, uid)
       mergedUidOf.set(task.uid, uid)
       added.push(uid)
@@ -297,16 +330,17 @@ function mergedTaskOf(task: Task, uid: number, context: MergeContext, tally: Mer
   return withPredecessorLinks(merged, mergedPredecessorLinks(task, uid, mergedUidOf, tally))
 }
 
-// Spec: T-032, MG-5
+// Spec: T-032, MG-5, MG-20
 /** @purity pure */
 function mergedAssignments(
   current: MergeLists,
   incoming: MergeLists,
+  input: MergeInput,
   uidOf: { readonly task: ReadonlyMap<number, number>; readonly resource: ReadonlyMap<number, number> },
   tally: MergeTally,
 ): readonly Assignment[] {
   const assignments: Assignment[] = [...current.assignments]
-  const heldAssignmentUids = new Set(current.assignments.map((one) => one.uid))
+  const heldAssignmentUids = heldUidsOf(current.assignments, input.request.current.scheduleData.passthroughAssignments)
   const assignmentPairs = new Set(current.assignments.map((one) => assignmentKey(one.taskUid, one.resourceUid)))
   for (const assignment of incoming.assignments) {
     const taskUid = assignment.taskUid === undefined ? undefined : uidOf.task.get(assignment.taskUid)
@@ -541,18 +575,18 @@ function mergedDocumentSettingsOf(input: MergeInput): DocumentSettings {
   return input.request.current.documentSettings ?? NO_SETTINGS
 }
 
-// Spec: T-032, MG-5, MG-8, MG-13, MG-8a, MG-18, IMPS-902
+// Spec: T-032, MG-5, MG-8, MG-13, MG-8a, MG-18, MG-19, IMPS-902
 /** @purity pure */
 export function builtMerge(input: MergeInput): ImportOutcome {
   const { request } = input
   const { current, incoming } = mergeListsBothOf(request)
-  const tally: MergeTally = { highWater: highWaterOf(request.current.scheduleData, request.incoming.scheduleData), dropped: [] }
+  const tally: MergeTally = { highWater: highestUidBefore(request), dropped: [] }
 
   const documentMergeCount = documentMergeCountOf(request.current) + 1
 
-  const { calendars, calendarUidOf } = mergedCalendars(current, incoming, input.index, tally)
-  const { resources, resourceUidOf } = mergedResources(current, incoming, input.index, calendarUidOf, tally)
-  const uids = mergedTaskUids(input, incoming, tally)
+  const { calendars, calendarUidOf } = mergedCalendars(current, incoming, input, tally)
+  const { resources, resourceUidOf } = mergedResources(current, incoming, input, calendarUidOf, tally)
+  const uids = mergedTaskUids(input, current, incoming, tally)
   const { taskGroups, taskGroupIdOf } = request.format === 'mspdi'
     ? mergedMspdiTaskGroups(current, incoming, input, uids)
     : { taskGroups: mergedTaskGroups(current, incoming, uids.mergedUidOf), taskGroupIdOf: NO_TASK_GROUP_IDS }
@@ -565,10 +599,10 @@ export function builtMerge(input: MergeInput): ImportOutcome {
     if (uid !== undefined) tasks.set(uid, mergedTaskOf(task, uid, context, tally))
   }
 
-  const assignments = mergedAssignments(current, incoming, { task: uids.mergedUidOf, resource: resourceUidOf }, tally)
-  const annotations = mergedAnnotations(current, incoming, taskGroupIds, { index: input.index, mergedUidOf: uids.mergedUidOf }, tally)
+  const assignments = mergedAssignments(current, incoming, input, { task: uids.mergedUidOf, resource: resourceUidOf }, tally)
+  if (tally.highWater > UID_CEILING) return uidLimitRefusalOf(request, tally.highWater)
 
-  const documentSettings = mergedDocumentSettingsOf(input)
+  const annotations = mergedAnnotations(current, incoming, taskGroupIds, { index: input.index, mergedUidOf: uids.mergedUidOf }, tally)
 
   const parts: Partial<ScheduleData> = {
     project: mergedProject(current.project, incoming.project),
@@ -581,7 +615,7 @@ export function builtMerge(input: MergeInput): ImportOutcome {
     ...annotations,
   }
   const scheduleData = withoutEmptyLists({ ...request.current.scheduleData, ...parts, documentMergeCount, highestIssuedUid: tally.highWater })
-  const document: Document = { ...request.current, scheduleData, documentSettings }
+  const document: Document = { ...request.current, scheduleData, documentSettings: mergedDocumentSettingsOf(input) }
 
   const untouched = untouchedTaskReport(current, uids, taskUidsOfLastImport(current, incoming, input, uids))
   const withoutTaskGroup = [...tasks.values()].filter((task) => !taskGroupIds.has(task.grs.taskGroupId)).map((task) => task.uid)

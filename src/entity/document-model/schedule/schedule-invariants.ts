@@ -249,6 +249,7 @@ function childrenByParent<Row, Key>(
   return family
 }
 
+// Spec: IMPS-2390, EX-61
 // Why: a walk, not a flat sort, so a child follows its parent; a row on a ring is appended, not dropped.
 /** @purity pure */
 export function rowsInTreeOrder<Row, Key>(
@@ -262,16 +263,18 @@ export function rowsInTreeOrder<Row, Key>(
   const rank = (row: Row): number => rankOf(row) ?? Number.MAX_SAFE_INTEGER
   for (const kin of family.values()) kin.sort((a, b) => rank(a) - rank(b))
   const out: Row[] = []
-  const seen = new Set<Key>()
   const stack: Row[] = [...(family.get(undefined) ?? [])].reverse()
+  family.delete(undefined)
   for (let row = stack.pop(); row !== undefined; row = stack.pop()) {
-    const key = keyOf(row)
-    if (seen.has(key)) continue
-    seen.add(key)
     out.push(row)
-    stack.push(...[...(family.get(key) ?? [])].reverse().filter((child) => !seen.has(keyOf(child))))
+    const key = keyOf(row)
+    const children = family.get(key)
+    if (children === undefined) continue
+    family.delete(key)
+    for (const child of children.reverse()) stack.push(child)
   }
-  return [...out, ...rows.filter((row) => !seen.has(keyOf(row)))]
+  if (family.size === 0) return out
+  return [...out, ...rows.filter((row) => family.has(parentOf(row)))]
 }
 
 /** @purity pure */
