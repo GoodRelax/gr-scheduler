@@ -1,6 +1,6 @@
 // File: w3-t4-a-failure-notification-says-what-to-do-next.test: W3 tester 4: FR-076 table T-037 NT-3a -- a failure notification carries the next thing the person can do.
 
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { REQUIREMENTS, SPEC_WORDS, shellStage, surfaceOfEntrance } from './cr-610-file-flow-stage'
 import { bare, specTable } from './spec-table'
@@ -46,9 +46,14 @@ describe(`NT-3a -- ${NT_3A}`, () => {
       UNLOCK_SURFACE,
     )
     await built.press(UNLOCK_SURFACE, null, { confirmationAnswer: 'proceed' })
-    const told = built.last().notifications as readonly { manner?: string; nextSteps?: readonly string[]; text?: string }[]
-    const failures = told.filter((one) => one.manner === 'NT-3a')
-    expect(failures.length, `premise: the empty password was told as a failure (NT-3a): ${JSON.stringify(told)}`).toBeGreaterThan(0)
+    // Trap: GRS hashes the password in crypto.subtle, off the main thread, so one turn of the event loop is not always enough on a busy machine.
+    const failures = await vi.waitFor(async () => {
+      await built.repaint()
+      const told = built.last().notifications as readonly { manner?: string; nextSteps?: readonly string[]; text?: string }[]
+      const found = told.filter((one) => one.manner === 'NT-3a')
+      expect(found.length, `premise: the empty password was told as a failure (NT-3a): ${JSON.stringify(told)}`).toBeGreaterThan(0)
+      return found
+    }, { timeout: 5_000 })
     for (const one of failures) {
       expect((one.nextSteps ?? []).filter((step) => step.length > 0).length, `${NT_3A} -- ${one.text ?? ''}`).toBeGreaterThan(0)
     }
