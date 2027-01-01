@@ -291,7 +291,7 @@
     "carries": {
      "ja": [
       "このページの `GRS` が知る最新の `GRS JSON` の版 —— semver の `MAJOR.MINOR.PATCH`（例 `{{grsJsonVersion}}`）。",
-      "この版の `GRS` が書く文書の形式の版でもある。",
+      "現在の版の `GRS` が書く文書の形式の版でもある。",
       "いま開いている文書が持つ版（`grsJsonVersion`）は `AM-3` で読む"
      ],
      "en": [
@@ -2047,15 +2047,9 @@
       }
      },
      {
-      "type": "'taskGroupReadOnly'",
+      "type": "'userNotConfirmedAsAllowedEditor'",
       "meaning": {
-       "ja": "（命令と `applyFixProposals`）読み取り専用のタスクグループへの書き込み（`RS-61`）"
-      }
-     },
-     {
-      "type": "'allowedEditorGroupNameUserOnly'",
-      "meaning": {
-       "ja": "（命令）人だけが変えられる `allowedEditorGroupName` の書き換え（`RS-62`）"
+       "ja": "（命令と `applyFixProposals`）`GRS` が、使っている人が `allowedEditorIds` に入っていると確かめられないタスクグループの編集（`RS-61`）"
       }
      },
      {
@@ -3882,7 +3876,7 @@
       "name": "refusalReason",
       "type": "string | null",
       "meaning": {
-       "ja": "当てられない訳"
+       "ja": "当てられない訳（値は `userNotConfirmedAsAllowedEditor` だけ）"
       }
      },
      {

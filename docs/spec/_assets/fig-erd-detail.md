@@ -151,7 +151,7 @@ erDiagram
         文字列 hyperlinkAddress "GRS・1〜2048 字"
         文字列 hyperlink "GRS・1〜512 字"
         列挙 showMode "GRS・4 値"
-        文字列 allowedEditorGroupName "GRS・1〜512 字"
+        文字列の配列 allowedEditorIds "GRS・1 つ以上。各 1〜512 字"
     }
     BaselineTask {
         整数 **uid** PK "Consume・Uid"
@@ -517,7 +517,7 @@ erDiagram
 | AT-214 | `TaskGroup` | `hyperlinkAddress` | 文字列（1〜2048 字） | 可 | — | GRS | — | リンク先の URL |
 | AT-215 | `TaskGroup` | `hyperlink` | 文字列（1〜512 字） | 可 | — | GRS | — | リンクのタイトル。タスクグループのリンクのタイトルで、アドレスではない |
 | AT-153 | `TaskGroup` | `showMode` | 列挙（4 値） | 可 | — | GRS | — | この帯を出すかの意図（書かなければ automatic。hidden と hiddenUntilZoomIn は配下も隠す）。このタスクグループについて人が望むこと。"shown": 祖先がこのタスクグループを隠さない限り、GRS はどの深さでもこのタスクグループを描く。"hidden": GRS はこのタスクグループと配下のすべてのタスクグループを隠す。"automatic": GRS は、automaticallyShownDepth、ピン、見えている配下のタスクグループへの道から決める。"hiddenUntilZoomIn": 次の縦のズームインまで、GRS はこのタスクグループと配下のすべてのタスクグループを隠す。⭐ GRS は、この鍵を文書が持つとおりにエクスポートする —— 鍵の無い帯はエクスポートしても鍵を持たず（鍵が無いことが automatic を言う。値の無い鍵は書かない）、編集が値を書いた帯は automatic も値のまま書く。**既定は `'automatic'`** |
-| AT-144 | `TaskGroup` | `allowedEditorGroupName` | 文字列（1〜512 字） | 可 | — | GRS | — | 編集してよい組の名。このタスクグループのタスクを編集してよい人の組の名。GRS はそれらのタスクを、どの人にもどの AI エージェントにも読み取り専用として扱う。GRS は単体では自分の組を持たないからである |
+| AT-144 | `TaskGroup` | `allowedEditorIds` | 文字列の配列（1 つ以上。各 1〜512 字） | 可 | — | GRS | — | タスクグループの編集を許したユーザーとグループの ID。例はメールアドレス。ユーザー本人か、ユーザーが所属するグループが allowedEditorIds に入っているときだけ、ユーザーは、タスクグループと、タスクグループに載るタスクと、allowedEditorIds を編集できる。allowedEditorIds が無ければ、だれでも編集できる。現在の版の GRS は、使っている人がだれかを確かめられないので、タスクグループが allowedEditorIds を持つ間、どのユーザーの編集も（allowedEditorIds に入っているユーザーの編集も）、どの AI の編集も断る。行の高さの下限（minHeightPx）、順番、親は、例外としてだれでも変えられる |
 | AT-134 | `BaselineTask` | `uid` | 整数（`Uid`） | 否 | PK | Consume | `Task/UID` | 重ねる相手での識別子。**現在の文書のタスクとはこの一致で対応づける**（`FR-015`） |
 | AT-135 | `BaselineTask` | `name` | 文字列（1〜512 字） | 可 | — | GRS | — | タスク名 |
 | AT-136 | `BaselineTask` | `start` | 日時 | 否 | — | Consume | `Task/Baseline/Start` | 前回予定の開始 |

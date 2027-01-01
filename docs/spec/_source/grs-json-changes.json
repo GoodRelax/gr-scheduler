@@ -157,6 +157,13 @@
    "column": "grs",
    "rule": "IMPS-2199",
    "summary": "Added Task.grs.aiUsageNote."
+  },
+  {
+   "grsJsonVersion": "2.0.0",
+   "kind": "removed",
+   "entity": "TaskGroup",
+   "column": "allowedEditorGroupName",
+   "summary": "Removed taskGroups[].allowedEditorGroupName, and added the optional list taskGroups[].allowedEditorIds: the IDs of the users and groups that are allowed to edit the task group. A group name is not an ID, so GRS does not convert the old value."
   }
  ]
 }

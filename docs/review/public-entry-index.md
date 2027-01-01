@@ -102,7 +102,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `DelayFixPropertyField` | entry | type | `src/entity/document-model/schedule/delay-fix-methods.ts#DelayFixPropertyField` | -- | type DelayFixPropertyField = keyof typeof PROPERTY_ROW_OF_FIELD |
 | `delayFixProposalCells` | entry | function | `src/entity/document-model/schedule/delay-diagnosis-report-table.ts#delayFixProposalCells` | PI-1 | 修正案の 1 行を、表 T-374 の書き方の文字列の列にする（表 T-346 の `RW-6` の Markdown にも使う） |
 | `delayFixProposalRows` | entry | function | `src/entity/document-model/schedule/delay-diagnosis-report-table.ts#delayFixProposalRows` | PI-1 | 修正案の行を 表 T-374 の既定の並びにし、連鎖の行を元の行のすぐ下に置く |
-| `DelayFixRefusal` | entry | type | `src/entity/document-model/schedule/delay-fixes.ts#DelayFixRefusal` | -- | type DelayFixRefusal = 'readOnly' |
+| `DelayFixRefusal` | entry | type | `src/entity/document-model/schedule/delay-fixes.ts#DelayFixRefusal` | -- | type DelayFixRefusal = 'userNotConfirmedAsAllowedEditor' |
 | `delayFixRowsInOrder` | entry | function | `src/entity/document-model/schedule/delay-diagnosis-report-table.ts#delayFixRowsInOrder` | PI-1 | 修正案の行を渡された比べ方で並べ、連鎖の行を元の行から離さない（表 T-374） |
 | `DelayFixValue` | entry | type | `src/entity/document-model/schedule/delay-fix-methods.ts#DelayFixValue` | PI-1 | 型。 |
 | `delayFixValueText` | entry | function | `src/entity/document-model/schedule/delay-diagnosis-report-table.ts#delayFixValueText` | PI-1 | 表 T-374 の `FM-7` の書き方で値を文字列にする |
@@ -202,7 +202,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `propertyRowOf` | entry | function | `src/entity/document-model/schedule/delay-fix-methods.ts#propertyRowOf` | PI-1 | 修正案のプロパティの名（`AV-34` の `propertyField`）から 表 T-016 の行を返す。 |
 | `proposeDelayFixes` | entry | function | `src/entity/document-model/schedule/delay-fixes.ts#proposeDelayFixes` | PI-1 | 遅延診断の指摘（表 T-317 の `DX-3`）ごとに、表 T-373 の修正方法で修正案の行を作る（`FR-155`）。 |
 | `ReadInstantOnSide` | entry | type | `src/entity/document-model/schedule/working-calendar.ts#ReadInstantOnSide` | PI-1 | 型。 |
-| `readOnlyTaskGroupIdsOf` | entry | function | `src/entity/document-model/schedule/schedule.ts#readOnlyTaskGroupIdsOf` | PI-1 | 自分で編集グループを名乗るタスクグループの ID の集合 |
+| `readOnlyTaskGroupIdsOf` | entry | function | `src/entity/document-model/schedule/schedule.ts#readOnlyTaskGroupIdsOf` | PI-1 | 編集できる人を限ったタスクグループ（`allowedEditorIds` を持つタスクグループ）の ID の集合 |
 | `Resource` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#Resource` | PI-1 | 型。 |
 | `reversedActualMinutesOf` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#reversedActualMinutesOf` | PI-1 | 終わりが始まりより前の実績の長さ（分、`FR-011` の数え方）。 |
 | `ringMembersOf` | entry | function | `src/entity/document-model/schedule/delay-diagnosis.ts#ringMembersOf` | PI-1 | 依存の向きにたどって互いに行き来できる、2 件以上のタスクの組に属する `uid` の集合。 |
@@ -802,7 +802,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `edited` | entry | function | `src/use-case/edit-document/edit-document.ts#acceptedEdit` | -- | function acceptedEdit(document: Document, report: EditReport = NOTHING_TO_TELL): EditResult |
 | `EditedRecord` | entry | type | `src/use-case/edit-document/edit-document.ts#EditedRecord` | -- | type EditedRecord<T> = \| { readonly ok: true; readonly record: T; readonly setPointers: readonly string[] } \| { readonly ok: false; readonly pointer: string;... |
 | `editedRecord` | entry | function | `src/use-case/edit-document/edit-document.ts#editedRecord` | -- | function editedRecord<T extends object, S extends object, C extends string>( held: T, edit: SetAndClear<S, C>, groups: readonly string[], clears: readonly C[... |
-| `EDITOR_GROUP_REFUSAL_REASONS` | entry | const | `src/use-case/edit-document/edit-task-group.ts#EDITOR_GROUP_REFUSAL_REASONS` | PI-9 | 編集グループの規則（表 T-275）で断る理由の名前 2 つ（表 T-400 の `AV-4`）。 |
 | `editProject` | entry | function | `src/use-case/edit-document/edit-project.ts#editProject` | -- | function editProject(document: Document, command: ProjectCommand, writtenAt?: string): EditResult |
 | `EditReport` | entry | interface | `src/use-case/edit-document/edit-document.ts#EditReport` | PI-9 | 型。 |
 | `editResource` | entry | function | `src/use-case/edit-document/edit-resource.ts#editResource` | -- | function editResource(document: Document, command: ResourceCommand): EditResult |
@@ -828,7 +827,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ProgressStatusPlacement` | entry | type | `src/use-case/edit-document/edit-task.ts#ProgressStatusPlacement` | -- | type ProgressStatusPlacement = Omit<TaskCommandOf<'setTaskProgressStatus'>, 'type' \| 'taskUid'> |
 | `ProjectCommand` | entry | type | `src/use-case/edit-document/edit-project.ts#ProjectCommand` | -- | type ProjectCommand = \| |
 | `ProjectProfileFields` | entry | type | `src/use-case/edit-document/edit-project.ts#ProjectProfileFields` | -- | type ProjectProfileFields = EditProjectSet |
-| `READ_ONLY_TASK_GROUP_REFUSAL` | entry | const | `src/use-case/edit-document/edit-task-group.ts#READ_ONLY_TASK_GROUP_REFUSAL` | PI-9 | 読み取り専用のタスクグループに書き込む命令と修正案を断る理由の名前と、AI に返す英語の文 |
+| `READ_ONLY_TASK_GROUP_REFUSAL` | entry | const | `src/use-case/edit-document/edit-task-group.ts#READ_ONLY_TASK_GROUP_REFUSAL` | PI-9 | 編集できる人を限ったタスクグループ（表 T-275）に書き込む命令と修正案を断る理由の名前（表 T-400 の `AV-4`）と、AI に返す英語の文。 |
 | `reasonOfInvariant` | entry | function | `src/use-case/edit-document/edit-document.ts#reasonOfInvariant` | PI-9 | 文書の不変条件の行（`IV-`）を `AV-22` の理由へ写す |
 | `Refusal` | entry | type | `src/use-case/edit-document/edit-document.ts#Refusal` | PI-9 | 型。 |
 | `refused` | entry | function | `src/use-case/edit-document/edit-document.ts#refusedEdit` | -- | function refusedEdit(refusals: readonly Refusal[]): EditResult |
@@ -902,8 +901,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `EditResourceSet` | file only | interface | `src/use-case/edit-document/edit-resource.ts#EditResourceSet` | -- | interface EditResourceSet |
 | `EDIT_TASK_GROUP_CLEARS` | file only | const | `src/use-case/edit-document/edit-task-group.ts#EDIT_TASK_GROUP_CLEARS` | -- | const EDIT_TASK_GROUP_CLEARS: readonly EditTaskGroupClear[] = [ |
 | `editorGroupRefusalOf` | file only | function | `src/use-case/edit-document/edit-task-group.ts#editorGroupRefusalOf` | -- | function editorGroupRefusalOf(schedule: ScheduleData, command: DocumentCommand, isAgent: boolean): Refusal \| null |
-| `EditorGroupRefusalReason` | file only | type | `src/use-case/edit-document/edit-task-group.ts#EditorGroupRefusalReason` | -- | type EditorGroupRefusalReason = (typeof EDITOR_GROUP_REFUSAL_REASONS)[keyof typeof EDITOR_GROUP_REFUSAL_REASONS] |
-| `EditTaskGroupClear` | file only | type | `src/use-case/edit-document/edit-task-group.ts#EditTaskGroupClear` | -- | type EditTaskGroupClear = \| '/name' \| '/style' \| '/minHeightPx' \| '/allowedEditorGroupName' \| '/hyperlinkAddress' \| '/hyperlink' export const EDIT_TASK_GROUP... |
+| `EditorGroupRefusalReason` | file only | type | `src/use-case/edit-document/edit-task-group.ts#EditorGroupRefusalReason` | -- | type EditorGroupRefusalReason = (typeof READ_ONLY_TASK_GROUP_REFUSAL)['reason'] |
+| `EditTaskGroupClear` | file only | type | `src/use-case/edit-document/edit-task-group.ts#EditTaskGroupClear` | -- | type EditTaskGroupClear = \| '/name' \| '/style' \| '/minHeightPx' \| '/allowedEditorIds' \| '/hyperlinkAddress' \| '/hyperlink' export const EDIT_TASK_GROUP_CLEAR... |
 | `EditTaskGroupSet` | file only | interface | `src/use-case/edit-document/edit-task-group.ts#EditTaskGroupSet` | -- | interface EditTaskGroupSet |
 | `PressedTarget` | file only | type | `src/use-case/edit-document/edit-task-group.ts#PressedTarget` | -- | type PressedTarget = \| { readonly type: 'root' } \| { readonly type: 'taskGroup'; readonly taskGroupId: NonNullable<TaskGroup['id']> } // Spec: T-108, CM-107 ... |
 | `Subtree` | file only | interface | `src/use-case/edit-document/edit-task-group.ts#Subtree` | -- | interface Subtree |
@@ -943,7 +942,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ShowModeTransition` | file only | interface | `src/use-case/edit-document/task-group-folding.ts#ShowModeTransition` | -- | interface ShowModeTransition |
 | `acceptedTaskGroupClears` | file only | function | `src/use-case/edit-document/task-group-look.ts#acceptedTaskGroupClears` | -- | function acceptedTaskGroupClears(): readonly string[] |
 | `editTaskGroupFields` | file only | function | `src/use-case/edit-document/task-group-look.ts#editTaskGroupFields` | -- | function editTaskGroupFields( document: Document, command: TaskGroupCommandOf<'editTaskGroup'>, byId: ReadonlyMap<string, TaskGroup>, ): EditResult |
-| `isAllowedEditorGroupNameTouched` | file only | function | `src/use-case/edit-document/task-group-look.ts#isAllowedEditorGroupNameTouched` | -- | function isAllowedEditorGroupNameTouched(command: TaskGroupCommandOf<'editTaskGroup'>): boolean |
 | `createTaskGroup` | file only | function | `src/use-case/edit-document/task-group-naming.ts#createTaskGroup` | -- | function createTaskGroup( document: Document, command: TaskGroupCommandOf<'createTaskGroup'>, byId: ReadonlyMap<string, TaskGroup>, ): EditResult |
 | `moveTaskGroup` | file only | function | `src/use-case/edit-document/task-group-order.ts#moveTaskGroup` | -- | function moveTaskGroup( document: Document, command: TaskGroupCommandOf<'moveTaskGroup'>, byId: ReadonlyMap<string, TaskGroup>, ): EditResult |
 | `nearestDerivedTaskUid` | file only | function | `src/use-case/edit-document/task-group-order.ts#nearestDerivedTaskUid` | -- | function nearestDerivedTaskUid( data: ScheduleData, byId: ReadonlyMap<string, TaskGroup>, targetTaskGroup: TaskGroup \| null, passes: (uid: number) => boolean... |
@@ -1975,6 +1973,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `historyStepsOf` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#historyStepsOf` | -- | function historyStepsOf( replaceAt: (call: ReplacementCall, expectedStamp: Document['documentStamp']) => ReplaceOutcome, ): NonNullable<AgentApiWiring['histo... |
 | `placeWithTop` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#placeWithTop` | -- | function placeWithTop(stored: DocumentSettings, top: Pick<ScrollPlace, 'topEdgeTaskGroupId' \| 'topEdgeTaskGroupOffsetPercent'>): ScrollPlace |
 | `pruneChoiceTo` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#pruneChoiceTo` | -- | function pruneChoiceTo(hands: Pick<FrameLoopHands, 'readSession' \| 'sendToSession'>, remainingObjects: Selection, chosenTaskGroups = hands.readSession().sele... |
+| `refusedMergeTaskGroupsHoldOf` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#refusedMergeTaskGroupsHoldOf` | -- | function refusedMergeTaskGroupsHoldOf() |
 | `refusedSlopeLimitHoldOf` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#refusedSlopeLimitHoldOf` | -- | function refusedSlopeLimitHoldOf() |
 | `replaceHeldDocument` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#replaceHeldDocument` | -- | function replaceHeldDocument(parts: FrameLoopParts, call: ReplacementCall, onReplaced?: () => void): boolean |
 | `replaceHeldDocumentAt` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#replaceHeldDocumentAt` | -- | function replaceHeldDocumentAt( parts: FrameLoopParts, call: ReplacementCall, expectedStamp: Document['documentStamp'], onReplaced?: () => void, ): ReplaceOu... |
@@ -3814,4 +3813,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1595 name(s) leave through a public entry (1039 of them published by table T-064), 1894 more are exported by a file and not by its entry.
+Totals: 1594 name(s) leave through a public entry (1038 of them published by table T-064), 1894 more are exported by a file and not by its entry.

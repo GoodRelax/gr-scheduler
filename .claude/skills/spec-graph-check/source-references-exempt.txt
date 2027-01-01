@@ -26,3 +26,4 @@ docs/spec/_source/grs-json-changes.json | ScheduleData.mspdiImportCount | CR-961
 docs/spec/_source/grs-json-changes.json | ImportOrigin.mspdiImportCountWhenLastIncluded | CR-961: the renamed row names the former task origin counter for older documents
 docs/spec/_source/grs-json-changes.json | Task.StopCountedFrom | CR-961 (JCR-32): the converted row names the retired #StopCountedFrom passthrough key
 docs/spec/_source/grs-json-changes.json | ScheduleData.passthrough | CR-961 (JCR-32): the converted row covers omissions across held and passthrough lists
+docs/spec/_source/grs-json-changes.json | TaskGroup.allowedEditorGroupName | CR-998 (BGQA177): the removed row names the key an older document carries; a group name is not an ID, so 2.0.0 holds no key for the value
