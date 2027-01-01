@@ -709,8 +709,8 @@ function sortedBy<Row>(rows: readonly Row[] | undefined, order: (a: unknown, b: 
   return rows === undefined ? undefined : [...rows].sort(order)
 }
 
-// Spec: FR-024
-// Why: the passthrough lists keep their order, which their preceding uids read.
+// Spec: FR-024, AS-13
+// Why: the assignments keep their order, whose first row is the primary assignee, and the passthrough lists keep theirs, which their preceding uids read.
 /** @purity pure */
 function scheduleDataInWritingOrder(scheduleData: ScheduleData): ScheduleData {
   const byUid = byKey((row: { readonly uid: number }) => row.uid)
@@ -722,7 +722,6 @@ function scheduleDataInWritingOrder(scheduleData: ScheduleData): ScheduleData {
     ),
     calendars: sortedBy(scheduleData.calendars, byUid),
     resources: sortedBy(scheduleData.resources, byUid),
-    assignments: sortedBy(scheduleData.assignments, byUid),
     baselineTasks: sortedBy(scheduleData.baselineTasks, byUid),
     highlightBoxes: sortedBy(scheduleData.highlightBoxes, byId),
     commentBoxes: sortedBy(scheduleData.commentBoxes, byId),
