@@ -212,7 +212,6 @@ export {
   delayFixProposalRows,
   delayFixRowsInOrder,
   delayFixValueText,
-  isSuggestedDayKept,
 } from './delay-diagnosis-report-table'
 export { DELAY_FIX_KINDS, delayFixCommands, delayFixLogRowsOf, isRecommendedDelayFix, proposeDelayFixes } from './delay-fixes'
 export type { DelayFixCheck, FixLogRow, FixLogWriter, DelayFixRefusal, FixProposalRow } from './delay-fixes'

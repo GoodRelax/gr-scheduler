@@ -430,6 +430,8 @@ export interface ScreenSurfaceWiring {
   readonly mount: Element
   readonly onAppHeaderHeightMeasured: (heightPx: number) => void
   readonly appHeaderMaxHeightPx?: number
+  // Spec: RW-21, S-124
+  readonly iconHintDelayMs?: number
   readonly onTaskGroupControlsHeightMeasured?: (heightPx: number) => void
   readonly onCommandPaletteBandMeasured?: (bandPx: { readonly width: number; readonly height: number }) => void
   readonly judgePaletteOpening?: PaletteOpeningJudge
@@ -738,7 +740,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
   const help = helpWindowPainter(host, helpLayer)
 
   const searchWindow = searchWindowPainter(host, searchWindowLayer, () => wiring.onSearchWordTyped?.(), undefined, () => wiring.onTableRowsMoved?.())
-  const reportTips = reportCellTooltips(host, reportLayer, layers.reportTooltipLayer)
+  const reportTips = reportCellTooltips(host, reportLayer, layers.reportTooltipLayer, wiring.iconHintDelayMs)
   const report = searchWindowPainter(host, reportLayer, () => wiring.onSearchWordTyped?.(), REPORT_IDENTITY, () => wiring.onTableRowsMoved?.())
 
   const resourceList = searchWindowPainter(host, resourceListLayer, () => wiring.onSearchWordTyped?.(), RESOURCE_LIST_IDENTITY, () => wiring.onTableRowsMoved?.())

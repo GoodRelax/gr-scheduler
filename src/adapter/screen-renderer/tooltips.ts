@@ -58,9 +58,6 @@ import { taskStateWordOf } from './search-window'
 import displayWords from './display-words.json'
 import helpRoster from './help-roster.json'
 
-// Spec: S-124, IN-3, RW-21
-export const ICON_HINT_DELAY_MS: number = SETTINGS_CONSTANTS.iconHintDelayMs
-
 const HINTS_BY_ROW = new Map(displayWords.icons.map((entry) => [entry.specTableRowId, entry]))
 const ASSIGNMENTS_BY_ROW = new Map(displayWords.assignments.map((entry) => [entry.specTableRowId, entry]))
 const DEADLINE_ROW = 'PR-10'
@@ -496,7 +493,7 @@ function iconTooltipOf(
   schedule: ScheduleData,
 ): Tooltip | null {
   const icon = readings.iconUnderPointer
-  const isDue = readings.hintTargetDwellMs >= ICON_HINT_DELAY_MS
+  const isDue = readings.hintTargetDwellMs >= SETTINGS_CONSTANTS.iconHintDelayMs
   if (icon === null || readings.pointer === null || !isDue) return null
   const isOnHelp = readings.isPointerOnHelp === true
   const help = isOnHelp ? (shown.helpWindow ?? null) : null

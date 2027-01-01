@@ -152,7 +152,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `isSameWorkingTimeSet` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#isSameWorkingTimeSet` | PI-1 | 2 つの時間帯の組が同じか。 |
 | `isSearchWordFound` | entry | function | `src/entity/document-model/schedule/schedule-search.ts#isSearchWordFound` | PI-1 | 名や本文が語に当たるか（表 T-330 の `SV-4` の比べ方） |
 | `isStoredColor` | entry | function | `src/entity/document-model/schedule/stored-color.ts#isStoredColor` | PI-1 | 色の列が取る綴りか。 |
-| `isSuggestedDayKept` | entry | function | `src/entity/document-model/schedule/delay-diagnosis-report-table.ts#isSuggestedDayKept` | -- | function isSuggestedDayKept(row: FixProposalRow): boolean |
 | `isTaskGroupColor` | entry | function | `src/entity/document-model/schedule/stored-color.ts#isTaskGroupColor` | PI-1 | 値がタスクグループの色（黒を除く色、表 T-056 の `ET-35`、表 T-017b の `CV-9`）か |
 | `isTimeZoneKey` | entry | function | `src/entity/document-model/schedule/time-zone.ts#isTimeZoneKey` | PI-1 | 値が 表 T-376 の鍵か（標準時と夏時間のどちらの行でもよい、`FR-156`・`S-575`） |
 | `isWorkingDay` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#isWorkingDay` | PI-1 | その日が文書の暦の稼働日か（`FR-054`） |
@@ -2374,7 +2373,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `HolidayWorkingTimeLine` | entry | interface | `src/adapter/screen-renderer/holiday-settings.ts#HolidayWorkingTimeLine` | -- | interface HolidayWorkingTimeLine |
 | `HorizontalScrollExtent` | entry | interface | `src/adapter/screen-renderer/screen-frame.ts#HorizontalScrollExtent` | PI-37 | interface HorizontalScrollExtent |
 | `horizontalScrollExtentOf` | entry | function | `src/adapter/screen-renderer/screen-frame.ts#horizontalScrollExtentOf` | PI-37 | function horizontalScrollExtentOf(layout: LayoutInView, regions: ScreenRegions): HorizontalScrollExtent |
-| `ICON_HINT_DELAY_MS` | entry | const | `src/adapter/screen-renderer/tooltips.ts#ICON_HINT_DELAY_MS` | -- | const ICON_HINT_DELAY_MS: number = SETTINGS_CONSTANTS.iconHintDelayMs |
 | `IconId` | entry | type | `src/adapter/screen-renderer/screen-renderer.ts#IconId` | PI-37 | 型。 |
 | `ImportReportLine` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#ImportReportLine` | -- | interface ImportReportLine extends HeadMarked |
 | `InsertedValues` | entry | type | `src/adapter/screen-renderer/notifications.ts#InsertedValues` | PI-37 | 型。 |
@@ -2728,9 +2726,9 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `TaskType` | file only | type | `src/adapter/screen-renderer/search-table-filters.ts#TaskType` | -- | type TaskType = 'task' \| 'milestone' |
 | `taskTypeOf` | file only | function | `src/adapter/screen-renderer/search-table-filters.ts#taskTypeOf` | -- | function taskTypeOf(isMilestone: boolean): TaskType |
 | `EntryRefusal` | file only | interface | `src/adapter/screen-renderer/table-window.ts#EntryRefusal` | -- | interface EntryRefusal |
-| `isProgressState` | file only | function | `src/adapter/screen-renderer/search-window.ts#isProgressState` | -- | function isProgressState(value: string): value is ProgressState |
-| `markedStateWordOf` | file only | function | `src/adapter/screen-renderer/search-window.ts#markedStateWordOf` | -- | function markedStateWordOf(state: ProgressState, language: DisplayLanguage): string |
-| `PROGRESS_STATES` | file only | const | `src/adapter/screen-renderer/search-window.ts#PROGRESS_STATES` | -- | const PROGRESS_STATES = Object.keys(STATE_SYMBOLS) as readonly ProgressState[] |
+| `isProgressState` | file only | function | `src/adapter/screen-renderer/search-window.ts#isProgressState` | -- | function isProgressState(value: string): value is ProgressStatus |
+| `markedStateWordOf` | file only | function | `src/adapter/screen-renderer/search-window.ts#markedStateWordOf` | -- | function markedStateWordOf(state: ProgressStatus, language: DisplayLanguage): string |
+| `PROGRESS_STATES` | file only | const | `src/adapter/screen-renderer/search-window.ts#PROGRESS_STATES` | -- | const PROGRESS_STATES = Object.keys(STATE_SYMBOLS) as readonly ProgressStatus[] |
 | `SearchColumnView` | file only | interface | `src/adapter/screen-renderer/table-window.ts#SearchColumnView` | -- | interface SearchColumnView |
 | `SearchFilterMenuView` | file only | type | `src/adapter/screen-renderer/table-window.ts#SearchFilterMenuView` | -- | type SearchFilterMenuView = \| |
 | `SearchFilterValueView` | file only | interface | `src/adapter/screen-renderer/table-window.ts#SearchFilterValueView` | -- | interface SearchFilterValueView |
@@ -3130,7 +3128,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `hyperlinkMarkPartOf` | file only | function | `src/framework/dom-screen-surface/tooltips-drawing.ts#hyperlinkMarkPartOf` | -- | function hyperlinkMarkPartOf(first: Element \| null): ScreenPart \| null |
 | `keepTooltipsInside` | file only | function | `src/framework/dom-screen-surface/tooltips-drawing.ts#keepTooltipsInside` | -- | function keepTooltipsInside(layer: HTMLElement, marks: TooltipMarks): void |
 | `pointTipPlace` | file only | function | `src/framework/dom-screen-surface/tooltips-drawing.ts#pointTipPlace` | -- | function pointTipPlace(point: Point, size: Size, room: Size): { readonly left: number; readonly top: number } |
-| `reportCellTooltips` | file only | function | `src/framework/dom-screen-surface/tooltips-drawing.ts#reportCellTooltips` | -- | function reportCellTooltips(host: Document, report: HTMLElement, layer: HTMLElement): ReportTooltipReaders & { readonly clear: () => void } |
+| `reportCellTooltips` | file only | function | `src/framework/dom-screen-surface/tooltips-drawing.ts#reportCellTooltips` | -- | function reportCellTooltips(host: Document, report: HTMLElement, layer: HTMLElement, delayMs: number \| undefined): ReportTooltipReaders & { readonly clear: (... |
 | `reportTooltipPlace` | file only | function | `src/framework/dom-screen-surface/tooltips-drawing.ts#reportTooltipPlace` | -- | function reportTooltipPlace(cell: Box, size: Size, room: Size): { readonly left: number; readonly top: number } |
 | `ReportTooltipReaders` | file only | interface | `src/framework/dom-screen-surface/tooltips-drawing.ts#ReportTooltipReaders` | -- | interface ReportTooltipReaders |
 | `reportTooltipStateMachine` | file only | const | `src/framework/dom-screen-surface/tooltips-drawing.ts#reportTooltipStateMachine` | -- | const reportTooltipStateMachine: Readonly<Record<ReportTooltipEvent, ReportTooltipTransitions>> = |
@@ -3754,4 +3752,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1580 name(s) leave through a public entry (1023 of them published by table T-064), 1849 more are exported by a file and not by its entry.
+Totals: 1578 name(s) leave through a public entry (1023 of them published by table T-064), 1849 more are exported by a file and not by its entry.

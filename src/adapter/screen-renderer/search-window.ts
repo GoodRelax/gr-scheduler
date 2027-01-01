@@ -128,10 +128,8 @@ export const STATE_GLYPHS: { readonly [S in SearchTaskState]: MarkGlyph } = {
   'DG-3': 'DG-3',
 }
 
-type ProgressState = ReturnType<typeof progressStatus>
-
 // Spec: T-774, DT-11
-const STATE_SYMBOLS: { readonly [S in ProgressState]: string } = {
+const STATE_SYMBOLS: Readonly<Record<ProgressStatus, string>> = {
   notStarted: '\u{1F518}',
   inProgress: '\u27A1\uFE0F',
   finished: '\u2705',
@@ -139,7 +137,7 @@ const STATE_SYMBOLS: { readonly [S in ProgressState]: string } = {
   suspendedWithoutResumeDate: '\u{1F4A4}',
 }
 
-export const PROGRESS_STATES = Object.keys(STATE_SYMBOLS) as readonly ProgressState[]
+export const PROGRESS_STATES = Object.keys(STATE_SYMBOLS) as readonly ProgressStatus[]
 
 const MARKER_WORD_ROWS: { readonly [S in SearchTaskState]?: string } = { 'DG-1': 'DG-1', 'DG-2': 'DG-2', 'DG-3': 'DG-3', 'PM-4': 'DG-4' }
 
@@ -215,13 +213,13 @@ export function stateWordOf(state: SearchTaskState, language: DisplayLanguage): 
 }
 
 /** @purity pure */
-export function isProgressState(value: string): value is ProgressState {
+export function isProgressState(value: string): value is ProgressStatus {
   return Object.hasOwn(STATE_SYMBOLS, value)
 }
 
 // Spec: T-774, DT-11, RW-6
 /** @purity pure */
-export function markedStateWordOf(state: ProgressState, language: DisplayLanguage): string {
+export function markedStateWordOf(state: ProgressStatus, language: DisplayLanguage): string {
   return `${STATE_SYMBOLS[state]} ${stateWordOf(state, language)}`
 }
 

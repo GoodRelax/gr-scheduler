@@ -12,7 +12,7 @@ import {
   delayFixProposalCells,
   delayFixRowsInOrder,
   findingReasonRowOf,
-  isSuggestedDayKept,
+  isSameDay,
   isRecommendedDelayFix,
   isSearchWordFound,
   propertyRowOf,
@@ -530,6 +530,7 @@ function fixTargetOf(shown: ShownFixRow): SearchRowView['target'] {
 function fixCellViewOf(row: FixProposalRow, values: DelayFixWindowValues, words: FixWords): DelayFixCellView {
   const isOpen = row.refusalReason === null
   const isDated = isOpen && row.fixType === 'suggestedDate'
+  const writtenDay = row.after?.type === 'dateTime' ? row.after.dateTime : null
   return {
     key: row.key,
     check: fixCheckOf(row),
@@ -537,8 +538,8 @@ function fixCellViewOf(row: FixProposalRow, values: DelayFixWindowValues, words:
       ? row.choices.map((choice) => ({ key: choice.key, label: words.cells.choiceOf(choice, row.findingReason), isChosen: row.chosenChoiceKey === choice.key }))
       : null,
     blankChoice: words.cells.choosePlaceholder,
-    date: isDated ? (row.after?.type === 'dateTime' ? row.after.dateTime : row.suggestedDay) : null,
-    dateNote: isDated && isSuggestedDayKept(row) ? words.cells.suggested : null,
+    date: isDated ? (writtenDay ?? row.suggestedDay) : null,
+    dateNote: isDated && writtenDay !== null && isSameDay(writtenDay, row.suggestedDay) ? words.cells.suggested : null,
     isCurrent: values.at === row.key,
   }
 }

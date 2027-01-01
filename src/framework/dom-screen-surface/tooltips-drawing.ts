@@ -4,7 +4,6 @@
 // @purity    non-pure
 
 import {
-  ICON_HINT_DELAY_MS,
   UI_PART_NAMES,
   type ScreenPart,
   type Tooltip,
@@ -424,7 +423,7 @@ function drawReportTooltip(host: Document, layer: HTMLElement, report: HTMLEleme
 
 // Spec: RW-21
 /** @purity non-pure */
-function reportTooltipHoldOf(host: Document, report: HTMLElement, layer: HTMLElement) {
+function reportTooltipHoldOf(host: Document, report: HTMLElement, layer: HTMLElement, delayMs: number | undefined) {
   let currentReportTooltipState: ReportTooltipState = 'hidden'
   let anchor: HTMLElement | null = null
   let trigger: HTMLElement | null = null
@@ -439,7 +438,7 @@ function reportTooltipHoldOf(host: Document, report: HTMLElement, layer: HTMLEle
     currentReportTooltipState = target
     anchor = target === 'hidden' ? null : cell
     trigger = target === 'hidden' ? null : entry
-    if (target === 'waiting') timer = setTimeout(() => dispatch('DelayElapsed'), ICON_HINT_DELAY_MS)
+    if (target === 'waiting') timer = setTimeout(() => dispatch('DelayElapsed'), delayMs)
     if (target === 'hovered' || target === 'focused') {
       if (cell && report.contains(cell)) drawReportTooltip(host, layer, report, cell)
       else dispatch('Cleared')
@@ -525,8 +524,8 @@ export interface ReportTooltipReaders {
 
 // Spec: RW-21
 /** @purity non-pure */
-export function reportCellTooltips(host: Document, report: HTMLElement, layer: HTMLElement): ReportTooltipReaders & { readonly clear: () => void } {
-  const tips = reportTooltipHoldOf(host, report, layer)
+export function reportCellTooltips(host: Document, report: HTMLElement, layer: HTMLElement, delayMs: number | undefined): ReportTooltipReaders & { readonly clear: () => void } {
+  const tips = reportTooltipHoldOf(host, report, layer, delayMs)
   watchPointerOnReport(report, tips)
   watchFocusOnReport(report, tips)
   return {

@@ -50,7 +50,7 @@ function clippedReport(column = 'DT-7') {
   line.append(check, other)
   oppositePane.append(cell)
   report.append(line, oppositePane)
-  const tips = reportCellTooltips(host, report, layer)
+  const tips = reportCellTooltips(host, report, layer, SETTINGS_CONSTANTS.iconHintDelayMs)
   const send = (type: string, target: HTMLElement) => {
     const node = report as unknown as FakeElement
     const listener = world.registrations.find((one) => one.node === node && one.type === type)!.listener

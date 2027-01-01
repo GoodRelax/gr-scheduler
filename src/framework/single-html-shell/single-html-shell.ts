@@ -673,7 +673,7 @@ function boot(): void {
     host: document,
     mount: screenParts,
     readTheme: page.heldTheme,
-    appHeaderMaxHeightPx: SETTINGS_CONSTANTS.appHeaderMaxHeightPx,
+    appHeaderMaxHeightPx: SETTINGS_CONSTANTS.appHeaderMaxHeightPx, iconHintDelayMs: SETTINGS_CONSTANTS.iconHintDelayMs,
     /** @purity non-pure */
     holdFocusPropertyField: (focus) => void (focusPropertyFieldHeld = focus),
     /** @purity non-pure */
