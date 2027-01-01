@@ -99,12 +99,12 @@ describe('a write that changes no schedule walks no schedule for unreadable date
 })
 
 describe('a write that changes the schedule counts the held unreadable dates from the document before the command', () => {
-  it('one schedule command walks twice: the held document once, the written one once', () => {
+  it('one schedule command walks twice: the rows it wrote once, the written document once', () => {
     expect(written([renamed], heldDocument()).isAccepted).toBe(true)
     expect(walks.count).toBe(2)
   })
 
-  it('two schedule commands walk three times: the held count is read once and carried on', () => {
+  it('two schedule commands walk three times: the rows each wrote, then the written document once', () => {
     expect(written([renamed, { type: 'editTask', taskUid: UID, set: { name: 'again' } }], heldDocument()).isAccepted).toBe(true)
     expect(walks.count).toBe(3)
   })

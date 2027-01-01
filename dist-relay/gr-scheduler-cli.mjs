@@ -29156,7 +29156,8 @@ function screenDisplayPartsOf(_tools) {
 					...before.rememberedActuals,
 					[event.taskUid]: remembered
 				} };
-			}
+			},
+			documentReplacedByAnother: (_branch, before) => ({ rememberedActuals: Object.keys(before.rememberedActuals).length === 0 ? before.rememberedActuals : {} })
 		}
 	};
 }
@@ -30199,6 +30200,7 @@ regionTable({
 		screenLanguageChosen: [{ effect: "storeScreenLanguage" }],
 		helpLanguageChosen: [{ effect: "writeHelpLanguage" }],
 		progressMarkerPressed: [{ effect: "writeProgressStep" }],
+		documentReplacedByAnother: [{}],
 		themePreferenceChosen: [{ effect: "storeThemePreference" }],
 		guideCursorEntryPressed: [{ effect: "storeGuideCursorMode" }],
 		propertiesPanelWidthPxSettled: [{ effect: "storePropertiesPanelWidthPx" }],
@@ -36151,9 +36153,7 @@ function editedInTurn(input) {
 	const authorship = authorshipOf(input.editedBy, input.updatedAt);
 	const refusals = [];
 	const recountedTaskUids = /* @__PURE__ */ new Set();
-	let unreadable = null;
-	let brokenBefore = /* @__PURE__ */ new Map();
-	let lastWrite = null;
+	let lastWriteIndex = null;
 	for (const [commandIndex, command] of input.commands.entries()) {
 		const result = editDocument(held, command, input.settingsLimits, input.defaultTaskGroupName, input.drawnTipLanePercents, authorship, input.isDelayFix);
 		if (!result.ok) {
@@ -36164,13 +36164,7 @@ function editedInTurn(input) {
 			continue;
 		}
 		if (result.document.scheduleData !== held.scheduleData) {
-			if (unreadable === null) {
-				const breaches = scheduleBreachesOf(held.scheduleData);
-				unreadable = countsByKey(breaches.unreadable);
-				brokenBefore = countsByKey(breaches.broken);
-			}
-			const found = scheduleBreachesOf(result.document.scheduleData);
-			const left = beyondHeld(found.unreadable, unreadable);
+			const left = newUnreadableDatesOf(held.scheduleData, result.document.scheduleData);
 			if (left.length > 0) {
 				refusals.push(...left.map(({ rule, at, what }) => ({
 					rule,
@@ -36180,18 +36174,14 @@ function editedInTurn(input) {
 				})));
 				continue;
 			}
-			unreadable = countsByKey(found.unreadable);
-			lastWrite = {
-				commandIndex,
-				broken: found.broken
-			};
+			lastWriteIndex = commandIndex;
 		}
 		held = result.document;
 		for (const uid of result.report.recountedTaskUids) recountedTaskUids.add(uid);
 	}
-	if (lastWrite !== null) {
-		const { commandIndex, broken } = lastWrite;
-		refusals.push(...withSlopeLimits(beyondHeld(broken, brokenBefore), held.scheduleData).map((one) => ({
+	if (lastWriteIndex !== null) {
+		const commandIndex = lastWriteIndex;
+		refusals.push(...newScheduleRefusalsOf(input.document.scheduleData, held.scheduleData).map((one) => ({
 			...one,
 			commandIndex
 		})));
@@ -36204,9 +36194,36 @@ function editedInTurn(input) {
 }
 /** @purity pure */
 function newScheduleRefusalsOf(before, after) {
-	const found = scheduleBreachesOf(after).broken;
+	const found = brokenRowsOf(after);
 	if (found.length === 0) return [];
-	return withSlopeLimits(beyondHeld(found, countsByKey(scheduleBreachesOf(before).broken)), after);
+	return withSlopeLimits(beyondHeld(found, countsByKey(brokenRowsOf(before))), after);
+}
+/** @purity pure */
+function newUnreadableDatesOf(before, after) {
+	if (unreadableDatesOf(writtenRowsOf(before, after)).length === 0) return [];
+	return beyondHeld(unreadableDatesOf(after), countsByKey(unreadableDatesOf(before)));
+}
+/** @purity pure */
+function writtenRowsOf(before, after) {
+	const heldLists = { ...before };
+	const written = Object.entries(after).flatMap(
+		/** @purity pure */
+		([key, value]) => {
+			const held = heldLists[key];
+			if (value === held) return [];
+			return [[key, Array.isArray(value) && Array.isArray(held) ? rowsBetweenSharedEnds(held, value) : value]];
+		}
+	);
+	return Object.fromEntries(written);
+}
+/** @purity pure */
+function rowsBetweenSharedEnds(before, after) {
+	const shorter = Math.min(before.length, after.length);
+	let start = 0;
+	while (start < shorter && before[start] === after[start]) start += 1;
+	let end = 0;
+	while (end < shorter - start && before[before.length - 1 - end] === after[after.length - 1 - end]) end += 1;
+	return after.slice(start, after.length - end);
 }
 /** @purity pure */
 function withSlopeLimits(found, schedule) {
@@ -36231,25 +36248,22 @@ function brokenKeyOf(schedule, row, at, what) {
 	return `${row}:${list}/${rowNameOf((list === "tasks" ? schedule.tasks ?? [] : schedule.highlightBoxes ?? [])[Number(index)])}=${what}`;
 }
 /** @purity pure */
-function scheduleBreachesOf(schedule) {
-	const unreadable = [];
-	const broken = [];
-	for (const { row, at, what } of scheduleViolations(schedule, {}, WRITE_CHECKED_ROWS)) if (row === UNREADABLE_DATE_ROW) unreadable.push({
-		rule: row,
+function unreadableDatesOf(schedule) {
+	return scheduleViolations(schedule, {}, [UNREADABLE_DATE_ROW]).map(({ at, what }) => ({
+		rule: UNREADABLE_DATE_ROW,
 		at,
 		what,
 		key: rowKeyOf(schedule, at)
-	});
-	else broken.push({
+	}));
+}
+/** @purity pure */
+function brokenRowsOf(schedule) {
+	return scheduleViolations(schedule, {}, BROKEN_ROWS).map(({ row, at, what }) => ({
 		rule: row,
 		at,
 		what,
 		key: brokenKeyOf(schedule, row, at, what)
-	});
-	return {
-		unreadable,
-		broken
-	};
+	}));
 }
 /** @purity pure */
 function rowKeyOf(schedule, at) {
@@ -36286,8 +36300,7 @@ function beyondHeld(found, held) {
 	return beyond;
 }
 const UNREADABLE_DATE_ROW = "IV-14";
-const WRITE_CHECKED_ROWS = [
-	UNREADABLE_DATE_ROW,
+const BROKEN_ROWS = [
 	"IV-10",
 	"IV-12",
 	"IV-19"
@@ -53595,7 +53608,7 @@ function refusalAnswerOf({ cause, message, details = {} }, member) {
 const TOOL_NAME = "gr-scheduler-cli";
 const TOOL_TITLE = "GoodRelax Scheduler Command Line Interface";
 // tools/gr-scheduler-cli/tool-version.ts
-const TOOL_VERSION_LINE = `2027.101.41437 (built 2027-01-01T04:14:37Z)`;
+const TOOL_VERSION_LINE = `2027.101.101520 (built 2027-01-01T10:15:20Z)`;
 // tools/gr-scheduler-cli/gr-scheduler-cli-core.ts
 const READ_HOW_TO_CONVERT_SCHEDULE_TO_GRS_JSON = "readHowToConvertScheduleToGrsJson";
 const HEADLESS_TOOLS = [
