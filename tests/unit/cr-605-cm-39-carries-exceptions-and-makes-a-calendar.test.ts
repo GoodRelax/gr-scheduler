@@ -38,7 +38,7 @@ const FR_088_RECURRING_DELETE =
 const FR_088_UNDO = '`GRS` は、カレンダーの変更を「元に戻す」の対象とすること（表 T-027 の `UN-13`）。'
 // Spec: FR-054, IMPS-762
 const FR_054_RESOLVE =
-  '`Project.calendarUid` が指していないとき、および指す先が無いとき、`GRS` は、`isBaseCalendar` が真の `Calendar` のうち `ordinal` が最小のものをプロジェクトカレンダーとすること。`Project.calendarUid` が指していないか指す先が無く、`isBaseCalendar` が真の `Calendar` も無いとき、`GRS` は、表 T-209 の既定をプロジェクトカレンダーとすること。'
+  '`Project.calendarUid` が指していないとき、および指す先が無いとき、`GRS` は、`isBaseCalendar` が真の `Calendar` のうち、文書の `Calendar` の並び（`calendars` の配列の順）で最初の `Calendar` をプロジェクトカレンダーとすること。`Project.calendarUid` が指していないか指す先が無く、`isBaseCalendar` が真の `Calendar` も無いとき、`GRS` は、表 T-209 の既定をプロジェクトカレンダーとすること。'
 // Spec: CM-39
 // Why: CR-710 added the one working time set of WC-8 to what CM-39 carries.
 const CM_39_DOES = '暦（稼働する曜日・稼働日の時間帯の 1 組・例外日）と週の始まりを直す。'
