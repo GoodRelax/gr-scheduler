@@ -4,6 +4,7 @@
 // @purity    non-pure
 
 import type {
+  IconId,
   RulerAbbreviation,
   TaskGroupTitle,
   TaskGroupPanel,
@@ -338,6 +339,13 @@ function taskGroupGrabStripStyle(isHeld: boolean): string {
 interface TaskGroupAnchors {
   readonly anchors: Map<string, HTMLElement>
   readonly taskGroupId: string
+  readonly entryNames: TaskGroupPanel['entryNames']
+}
+
+// Spec: FR-038
+/** @purity pure */
+function entryNameOf(icon: IconId, entryNames: TaskGroupPanel['entryNames']): string {
+  return entryNames?.[icon] || icon
 }
 
 // Spec: FR-029, HF-5, T-109, IN-3
@@ -345,7 +353,7 @@ interface TaskGroupAnchors {
 function taskGroupControlElement(
   host: Document,
   role: string | null,
-  icon: string,
+  icon: IconId,
   canAct: boolean,
   anchoredIn: TaskGroupAnchors,
 ): HTMLElement {
@@ -355,7 +363,7 @@ function taskGroupControlElement(
   const control = role === null ? made(host, 'button', style) : part(host, 'button', role, style)
   control.setAttribute('type', 'button')
   control.setAttribute('data-icon', icon)
-  control.setAttribute('aria-label', icon)
+  control.setAttribute('aria-label', entryNameOf(icon, anchoredIn.entryNames))
   if (!canAct) control.setAttribute('aria-disabled', 'true')
   fillEntry(host, control, icon, taskGroupControlGlyphGapStyle())
   anchoredIn.anchors.set(anchorKey({ kind: 'icon', icon, taskGroupId: anchoredIn.taskGroupId }), control)
@@ -614,7 +622,6 @@ function panelCornerEntryElement(
   const entry = made(host, 'button', panelCornerEntryStyle(stepsFromEdge, true))
   entry.setAttribute('type', 'button')
   entry.setAttribute('data-icon', icon)
-  entry.setAttribute('aria-label', icon)
   fillEntry(host, entry, icon)
   return entry
 }
@@ -662,8 +669,10 @@ function markPanelCornerEntry(
   entry: HTMLElement,
   stepsFromEdge: number,
   canAct: boolean | undefined,
+  name: string,
 ): void {
   const usable = canAct !== false
+  entry.setAttribute('aria-label', name)
   entry.setAttribute('style', panelCornerEntryStyle(stepsFromEdge, usable))
   entry.setAttribute('data-enabled', String(usable))
   if (usable) entry.removeAttribute('aria-disabled')
@@ -690,8 +699,9 @@ function markHeadEntry(
   entry: HTMLElement,
   icon: HeadIcon,
   canAct: boolean | undefined,
+  entryNames: TaskGroupPanel['entryNames'],
 ): void {
-  markPanelCornerEntry(entry, headStepFromEdge(icon), canAct)
+  markPanelCornerEntry(entry, headStepFromEdge(icon), canAct, entryNameOf(icon, entryNames))
 }
 
 // Spec: HF-10, HF-12, HF-16, HF-17, HF-20, HF-22, HF-23, IMPS-1987, IMPS-1988
@@ -728,13 +738,13 @@ export function headEntriesInRunOrder(entries: HeadEntries): readonly HTMLElemen
 // Spec: HF-10, HF-17, HF-20, HF-22, HF-23
 /** @purity non-pure */
 export function markHeadEntries(entries: HeadEntries, panel: TaskGroupPanel): void {
-  markHeadEntry(entries.collapseEveryTaskGroup, COLLAPSE_EVERY_ROW_ENTRY, panel.canCloseEveryTaskGroup)
-  markHeadEntry(entries.openLevelZero, OPEN_LEVEL_ZERO_ENTRY, panel.canOpenLevelZero)
-  markHeadEntry(entries.openEveryTaskGroup, OPEN_EVERY_ROW_ENTRY, panel.canOpenEveryTaskGroup)
-  markHeadEntry(entries.collapseAllOneLevel, COLLAPSE_ALL_ONE_LEVEL_ENTRY, panel.canCollapseAllOneLevel)
-  markHeadEntry(entries.expandAllOneLevel, EXPAND_ALL_ONE_LEVEL_ENTRY, panel.canExpandAllOneLevel)
-  markHeadEntry(entries.addTopTaskGroup, ADD_TOP_ROW_ENTRY, true)
-  markHeadEntry(entries.deleteEveryTaskGroup, DELETE_EVERY_ROW_ENTRY, true)
+  markHeadEntry(entries.collapseEveryTaskGroup, COLLAPSE_EVERY_ROW_ENTRY, panel.canCloseEveryTaskGroup, panel.entryNames)
+  markHeadEntry(entries.openLevelZero, OPEN_LEVEL_ZERO_ENTRY, panel.canOpenLevelZero, panel.entryNames)
+  markHeadEntry(entries.openEveryTaskGroup, OPEN_EVERY_ROW_ENTRY, panel.canOpenEveryTaskGroup, panel.entryNames)
+  markHeadEntry(entries.collapseAllOneLevel, COLLAPSE_ALL_ONE_LEVEL_ENTRY, panel.canCollapseAllOneLevel, panel.entryNames)
+  markHeadEntry(entries.expandAllOneLevel, EXPAND_ALL_ONE_LEVEL_ENTRY, panel.canExpandAllOneLevel, panel.entryNames)
+  markHeadEntry(entries.addTopTaskGroup, ADD_TOP_ROW_ENTRY, true, panel.entryNames)
+  markHeadEntry(entries.deleteEveryTaskGroup, DELETE_EVERY_ROW_ENTRY, true, panel.entryNames)
 }
 
 // Why: inferred from task group tops: ScreenFrame carries no corner rectangle and no ruler height.
@@ -777,6 +787,8 @@ interface HeldTitleRow {
 
 interface HeldTitleTree {
   readonly host: Document
+  // Why: a row's content does not hold the names, so a language change starts the hold anew (FR-038).
+  readonly entryNames: TaskGroupPanel['entryNames']
   rows: Map<string, HeldTitleRow>
   readonly gridLines: HTMLElement[]
   readonly abbreviations: { readonly key: string; readonly element: HTMLElement }[]
@@ -798,9 +810,9 @@ function titleRowKeyOf(title: TaskGroupTitle, isPinned: boolean): string {
 }
 
 /** @purity non-pure */
-function builtTitleRow(host: Document, title: TaskGroupTitle, isPinned: boolean, key: string): HeldTitleRow {
+function builtTitleRow(host: Document, title: TaskGroupTitle, isPinned: boolean, key: string, entryNames: TaskGroupPanel['entryNames']): HeldTitleRow {
   const recorded = new Map<string, HTMLElement>()
-  const row = taskGroupTitleElement(host, title, isPinned, { anchors: recorded, taskGroupId: title.taskGroupId })
+  const row = taskGroupTitleElement(host, title, isPinned, { anchors: recorded, taskGroupId: title.taskGroupId, entryNames })
   recorded.set(anchorKey({ kind: 'taskGroupTitle', taskGroupId: title.taskGroupId }), row)
   const placed = boxStyle(title.box)
   const style = row.getAttribute('style') ?? ''
@@ -828,7 +840,7 @@ function shownTitleRow(
     const style = boxStyle(title.box) + last.placelessStyle
     if (last.row.getAttribute('style') !== style) last.row.setAttribute('style', style)
   } else {
-    shown = builtTitleRow(host, title, isPinned, key)
+    shown = builtTitleRow(host, title, isPinned, key, held.entryNames)
   }
   kept.set(slot, shown)
   for (const [anchor, element] of shown.anchors) anchors.set(anchor, element)
@@ -879,7 +891,8 @@ export function fillTaskGroupTitleTree(
   holds: TaskGroupTitleTreeHolds,
 ): void {
   const found = holds.get(tree)
-  const held: HeldTitleTree = found !== undefined && found.host === host ? found : { host, rows: new Map(), gridLines: [], abbreviations: [] }
+  const isHeld = found !== undefined && found.host === host && JSON.stringify(found.entryNames) === JSON.stringify(panel.entryNames)
+  const held: HeldTitleTree = isHeld ? found : { host, entryNames: panel.entryNames, rows: new Map(), gridLines: [], abbreviations: [] }
   holds.set(tree, held)
   const kept = new Map<string, HeldTitleRow>()
   const drawn: HTMLElement[] = []

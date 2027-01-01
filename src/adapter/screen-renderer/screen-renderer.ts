@@ -58,7 +58,7 @@ import { propertiesPanelFromSelection } from './properties-panel'
 import { panelWithTextLimits, type TextLimit } from './text-limits'
 export { dateEntryWidthOf, panelFaceOf } from './properties-panel'
 export type { PanelFace } from './properties-panel'
-import { onScreenTaskGroupBoxesOf, rulerAbbreviationsOf, taskGroupPanelFromSchedule, taskGroupTitleFontPxOf, type TaskGroupDropCue, type TaskGroupGrabCopy } from './task-group-panel'
+import { onScreenTaskGroupBoxesOf, rulerAbbreviationsOf, taskGroupPanelFromSchedule, taskGroupTitleFontPxOf, type TaskGroupDropCue, type TaskGroupGrabCopy, type TaskGroupPanelEntryNames } from './task-group-panel'
 export type { TaskGroupDropCue, TaskGroupGrabCopy } from './task-group-panel'
 import { searchWindowFromSession, type SearchWindowView } from './search-window'
 import {
@@ -217,7 +217,7 @@ export interface AppHeaderItems {
   readonly language: DisplayLanguage
 }
 
-export interface TaskGroupPanel {
+export interface TaskGroupPanel extends TaskGroupPanelEntryNames {
   readonly pinnedTitles: readonly TaskGroupTitle[]
   readonly titles: readonly TaskGroupTitle[]
   // Trap: optional so literals compile; a builder that forgets it leaves the entrance drawn usable, silently.
