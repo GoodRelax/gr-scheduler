@@ -477,6 +477,22 @@ describe('passthrough (JDG-3606, JDG-3613, JDG-3748, JDG-3750, JDG-3802)', () =>
       { uid: 2, taskUid: 1, resourceUid: 2, grs: { passthrough: { Units: '10', Work: 'PT10H0M0S' } } },
     ])
   })
+  // Spec: IMPS-878, EX-38
+  it('an alpha assignment that holds Work twice keeps and tells both for a material, and drops both unsaid for a person', () => {
+    const convertedWith = (resourceKind: number) => {
+      const doc = baseDocument()
+      doc.schedule.resources = [{ uid: 2, name: 'Concrete', resourceKind, isCostResource: false, calendarUid: null, carry: {}, carryElements: [] }]
+      doc.schedule.assignments = [{
+        uid: 2, taskUid: 1, resourceUid: 2, carry: { Work: 'PT10H0M0S' }, carryElements: [{ ordinal: 0, name: 'Work', fields: { A: '1' }, children: [] }],
+      }]
+      const { beta, notes } = convert(doc)
+      return { assignments: beta.scheduleData.assignments, isTold: notes.join('\n').includes('joined into one array (assignment 2)') }
+    }
+    expect(convertedWith(0)).toEqual({
+      assignments: [{ uid: 2, taskUid: 1, resourceUid: 2, grs: { passthrough: { Work: ['PT10H0M0S', { A: '1' }] } } }], isTold: true,
+    })
+    expect(convertedWith(1)).toEqual({ assignments: [{ uid: 2, taskUid: 1, resourceUid: 2 }], isTold: false })
+  })
 })
 
 describe('tasks, groups, boxes, stamps', () => {

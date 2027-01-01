@@ -25,7 +25,7 @@
 - 決定 1 —— 作業資源でない担当は、`Resource.type` が 0 の担当と、`isCostResource` が真の担当とする。`type` の無い担当は、今までどおり人に数える。
 - 決定 2 —— タスクの期間を変えても、材料の量は変えない。ただし、期間に比例する量（1 日に 10 など。`HasFixedRateUnits` の原値が 0）は、変えた期間に合わせて計算し直す。元の量を書くと、MS Project が量に合わせて期間を変える（2027-01-01 10:16 の確かめ）。
 - 決定 3 —— 実績の量は、量に、期間に対する実績の期間の比を掛ける。
-- 決定 4 —— `Units` と `Work` の原値が無い材料の割当（GRS で材料を付けた場合と、CR-961 の後の版が保存した GRS JSON）は、`Units` に 1、`Work` に `PT1H0M0S` を書く。費用の割当は作業時間を書かない。
+- 決定 4 —— `Units` と `Work` の原値が無い材料の割当（GRS で材料を付けた場合と、CR-961 の後の版が保存した GRS JSON）は、`HasFixedRateUnits` の原値が 0 でも、`Units` に 1、`Work` に `PT1H0M0S` を書く。費用の割当は作業時間を書かない。
 - 決定 5 —— 材料と費用の割当に `Stop` と `Resume` を書く。
 - 決定 6 —— 材料と費用の割当は、書き出す期間が 0 のタスク（マイルストーン）では書かない。費用だけを担当に持つタスクでは、実績の開始がある時に書かない。文書には残す。
 - 決定 7 —— 材料を持ち、作業資源の担当を持たない完了したタスクは、`Task/Type` に 1（期間固定）を書き、割当を量ごと書く（`EX-53`、BGQA164 の問 2 の a）。1 日に 10 など期間に比例する量だけのタスクは、`Type` を変えなくても残るが、規則を 1 つにするために含める。
@@ -64,7 +64,7 @@
 | `spec-ch4-13.md` の `EX-14`・`EX-38`・`EX-39`・`EX-41`・`EX-52`・`IMPS-878` | 上の決定を書く。`EX-53` を足す |
 | `spec-ch5-01.md` の `UF-273`・`UF-322`、`erd.json` の `DV-15`・`DV-22`〜`DV-24` | 同じ決定を写す |
 | `_source/mspdi-read-omissions.json` とスキーマ | `Assignment` の `Units` と `Work` に `isKeptForNonWorkResource` を付ける |
-| `08-10-test.md` | `SCN-706`〜`SCN-711`・`SCN-714`〜`SCN-716` を足す |
+| `08-10-test.md` | `SCN-706`〜`SCN-709`・`SCN-714`〜`SCN-718` を足す |
 | `spec-ch4-15.md` の `IMPS-1033`、`glossary-tables.json` の `U-73`、`display-words.json`、`SCN-295` | 書き出す前の画面の制限事項を 9 項目から 11 項目にする |
 | `mspdi-codec.ts`・`mspdi-tasks.ts`・`mspdi-progress-writing.ts`・`read-omissions.ts` | 読み込みと書き出し。`writtenAssignmentColumns` は `mspdi-tasks.ts` に移した（`mspdi-codec.ts` が 1,000 行を越えるため） |
 | `tools/grs-json-converter/` と変換ページ | 古い文書の材料と費用の割当に `Units` と `Work` を残す |
@@ -74,13 +74,31 @@
 - `summaryContactOf` は、`omittedRows` に当たる割当を数えない。2.0.0 の GRS JSON に、要約タスクを指す `-65535` の割当だけが残るとき、要約タスクの `Contact` が消えていた。
 - `SCN-705` の「GRS は変換した文書を開く」を見る試験を足した。
 
-### 1.2 数の見込み
+### 1.2 1 回目のレビューの指摘（2027-01-01）
+
+| 指摘 | 直したこと |
+| --- | --- |
+| 1 | `Units` の原値が無い材料では、期間を掛けない（決定 4） |
+| 2 | 量に直せない `Work` も、原値のまま書く。年と月が 0 の書き方を読む。空の `Units` を無い原値として扱う |
+| 3 | `EX-14` の材料資源を「`AT-87` が 0 で、`AT-88` が真でない資源」と書く。試験の費用資源を `Type` 0 にする |
+| 6・10 | 稼働時間の途中の `Resume` は `Stop` の字をそのまま書く。`Resume` も `S-120` を越えない |
+| 7 | `HasFixedRateUnits` の `false` と前後の空白を、0 と同じに読む |
+| 8 | `EX-53` の対象を「子の無いタスク」と書く |
+| 9 | `ActualWork` と `RemainingWork` の和を、秒に端数がある `Work` にも合わせる |
+| 11〜13・16 | 試験を足し、割当の行が無いことを見る形にする |
+| 14・15 | 同じ名の原値が複数あるときは最初の値を使う。期間を計算できないタスクでも `Work` を書く |
+
+指摘 4（スキーマの説明）と 5（マイルストーンと期間 0 の食い違い）は、オーナーの裁定を待つ。
+
+### 1.3 数の見込み
 
 要求 0、表 0、図 0、表の行 1（`EX-53`）、場面 9。画面の言葉 2（制限事項の画面の文）。設定値・命令・`Agent API`・GRS JSON のキーと説明の変更は 0。
 
-### 1.3 新しい ID が空いていること（2027-01-01、新しい順に 40 本の枝で測った）
+### 1.4 新しい ID が空いていること（2027-01-01、新しい順に 40 本の枝で測った）
 
-- `CR-971`・`DFC-4190`・`SCN-706`〜`SCN-711` —— 0 件（`EX-53`・`SCN-709`〜`SCN-711`・`SCN-714`〜`SCN-716` は、2027-01-01 に新しい順に 60 本の枝で測った。`SCN-712` と `SCN-713` は CR-967 の枝が使っている）。番号の `CR-971`・`DFC-4190`・`BGQA164` は BOSS-Coordinator が渡した。
+- `CR-971`・`DFC-4190`・`SCN-706`〜`SCN-709` —— 0 件（`EX-53`・`SCN-709`・`SCN-714`〜`SCN-716` は、2027-01-01 に新しい順に 60 本の枝で測った）。
+- `SCN-717`・`SCN-718` —— 0 件（2027-01-01 に全部の枝で測った）。初めに付けた `SCN-710` と `SCN-711` は、先に取り込まれた CR-967 と重なったので、付け直した。
+- 番号の `CR-971`・`DFC-4190`・`BGQA164` は BOSS-Coordinator が渡した。
 
 ## 2. 名の対応（NDD）
 
@@ -90,7 +108,7 @@
 
 | 場面 | 試験 |
 | --- | --- |
-| `SCN-706`・`SCN-707`・`SCN-709`〜`SCN-711`・`SCN-714`〜`SCN-716` | `tests/contract/cr-971-material-and-cost-assignments-keep-their-amount.contract.test.ts` |
+| `SCN-706`・`SCN-707`・`SCN-709`・`SCN-714`〜`SCN-718` | `tests/contract/cr-971-material-and-cost-assignments-keep-their-amount.contract.test.ts` |
 | `SCN-295` の 11 項目と並び | 同じ試験 |
 | `SCN-708` | `tests/unit/grs-json-converter/mspdi-omissions.test.ts`・`alpha-to-beta.test.ts` |
 

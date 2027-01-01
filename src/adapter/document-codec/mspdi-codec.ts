@@ -153,7 +153,7 @@ export function wholeNumberOf(raw: string | null | undefined): number | null {
 }
 
 /** @purity pure */
-function booleanOf(raw: string): boolean | null {
+export function booleanOf(raw: string): boolean | null {
   const trimmed = raw.trim()
   if (trimmed === '1' || trimmed === 'true') return true
   if (trimmed === '0' || trimmed === 'false') return false
