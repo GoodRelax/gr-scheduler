@@ -1,5 +1,5 @@
 diff --git a/docs/spec/_source/agent-api-members.json b/docs/spec/_source/agent-api-members.json
-index dd74ac5da..21f626af6 100644
+index dd74ac5da..267879708 100644
 --- a/docs/spec/_source/agent-api-members.json
 +++ b/docs/spec/_source/agent-api-members.json
 @@ -616,12 +616,12 @@
@@ -8,7 +8,7 @@ index dd74ac5da..21f626af6 100644
        "答えはタスクの表の列の一覧（列の鍵 `columnKey`・画面の名・値の種類）と全部の行数と次の `offset` を持つ（`AV-16`）。",
 -      "⭐ ステータスの列（`SQ-5`）は、遅延診断を出していないときの値（行の `progressStatus` と `progressStatusMark` —— `AV-40`）で返す —— 診断の値（表 T-315 の `DG-1` 〜 `DG-3`）は `AM-19` の 表 T-317 の `DX-8` が返す（`FR-134` の、AI へ渡す道は 1 つ）。",
 -      "⚠️ 遅延診断はしない —— ステータスの遅れは、予定の日が基準日を過ぎたタスク・マイルストーン（表 T-021b）を返すだけであり、信用できない・要修正 (?)・ボトルネック・ボトルネック経路 (!!) は入らない。",
-+      "⭐ 進捗ステータスの列（`SQ-5`）は行の `progressStatus`、診断結果の列（`SQ-15`）は行の `diagnosisStatus` で返す —— `diagnosisStatus` は、画面と同じく、最後の遅延診断の結果（`FR-130` の `IMPS-2391`）の値である。",
++      "⭐ 進捗ステータスの列（`SQ-5`）は行の `progressStatus`、診断結果の列（`SQ-15`）は行の `diagnosisStatus` で返す —— `diagnosisStatus` は、画面と同じく、最後の遅延診断の結果（`FR-130` の `IMPS-2401`）の値である。",
 +      "⚠️ 遅延診断はしない —— 最後の遅延診断の結果が無いか、古いかを、答えの `lastDiagnosisState`（`AV-16`）で返す。",
        "`taskRowCount` は語と列のフィルターが残したタスクの行の数であり、マイルストーンも親タスクも 1 行に数える（マイルストーンの行は `milestone` が真）。",
        "`readSearchRows` は予定を `start`・`finish`（`SQ-3`・`SQ-4`）、予実期間比を `actualToPlannedDurationPercent`（`SQ-11`）、実績の開始と終了を `actualStart`・`actualFinish`（`SQ-12`・`SQ-13`）で返す。",
@@ -23,8 +23,8 @@ index dd74ac5da..21f626af6 100644
        "Each task row gives the plan in start and finish, Actual to Planned Duration in actualToPlannedDurationPercent and the actual dates in actualStart and actualFinish. A milestone has the same start and finish. The task table uses actualToPlannedDurationPercent for filtering and sorting.",
        "GRS calculates `actualToPlannedDurationPercent` as round(actual duration in minutes / planned duration in minutes * 100). An unstarted task has a value of 0. When planned duration is zero, a finished task has a value of 100 and an unfinished task has a value of 0. A finished task can have a value below or above 100. A task reaches completion only when `actualStart` and `actualFinish` have values. `actualStop` marks the last instant of actual work on an unfinished task. Only a suspended task has `isSuspended` set to true.",
 -      "The status column only compares dates with the status date; for the exact delay analysis call readDelayDiagnosis."
-+      "Each task row gives the Progress Status in progressStatus and the Diagnosis in diagnosisStatus. diagnosisStatus holds the result of the last delay diagnosis of the open document, as the Search Window shows the result; diagnosisStatus is null when the last diagnosis found nothing for the task or when no diagnosis has run.",
-+      "readSearchRows runs no delay diagnosis. lastDiagnosisState tells whether diagnosisStatus is usable: notDiagnosed (no result), current (the schedule is the same as at the last diagnosis) or outdated (the schedule has changed since the last diagnosis). For the diagnosis of the schedule as the schedule is now, call readDelayDiagnosis."
++      "Each task row gives the Progress Status in progressStatus and the Diagnosis in diagnosisStatus. diagnosisStatus holds the result of the last Delay Diagnosis of the open document, as the Search Window shows the result; diagnosisStatus is null when the last Delay Diagnosis found nothing for the task or when no Delay Diagnosis has run.",
++      "readSearchRows runs no Delay Diagnosis. lastDiagnosisState tells whether diagnosisStatus is usable: notDiagnosed (no result), current (the schedule is the same as at the last Delay Diagnosis) or outdated (the schedule has changed since the last Delay Diagnosis). For the Diagnosis of each task in the schedule as the schedule is now, call readDelayDiagnosis."
       ]
      },
      "source": {
@@ -115,7 +115,7 @@ index dd74ac5da..21f626af6 100644
 +      "name": "lastDiagnosisState",
 +      "type": "'notDiagnosed' | 'current' | 'outdated'",
 +      "meaning": {
-+       "ja": "最後の遅延診断の結果の状態（`FR-130` の `IMPS-2391`・`IMPS-2392`） —— `notDiagnosed` 結果が無い、`current` 診断した時と今でスケジュールが同じ、`outdated` 診断した後にスケジュールが変わった"
++       "ja": "最後の遅延診断の結果の状態（`FR-130` の `IMPS-2401`・`IMPS-2402`） —— `notDiagnosed` 結果が無い、`current` 診断した時と今でスケジュールが同じ、`outdated` 診断した後にスケジュールが変わった"
 +      }
       }
      ],
@@ -183,15 +183,18 @@ index dd74ac5da..21f626af6 100644
        }
       },
       {
-@@ -4567,7 +4575,7 @@
+@@ -4567,9 +4575,9 @@
       },
       {
        "name": "progressStatus",
 -      "type": "ReadTaskProgressStatus",
 +      "type": "ProgressStatus",
        "meaning": {
-        "ja": "進み具合の状態 —— 選ばなかった列は持たない"
+-       "ja": "進み具合の状態 —— 選ばなかった列は持たない"
++       "ja": "進捗ステータス（`AV-52`） —— 選ばなかった列は持たない"
        },
+       "optional": true
+      },
 @@ -4960,10 +4968,10 @@
     },
     {
@@ -212,14 +215,15 @@ index dd74ac5da..21f626af6 100644
 +     {
 +      "type": "'suspendedWithResumeDate'",
 +      "meaning": {
-+       "ja": "再開の予定日のある中断"
++       "ja": "中断・再開予定あり"
 +      }
 +     },
       {
        "type": "'suspendedWithoutResumeDate'",
        "meaning": {
-        "ja": "再開の予定日の無い中断"
-       }
+-       "ja": "再開の予定日の無い中断"
++       "ja": "中断・再開日未定"
++      }
 +     }
 +    ],
 +    "source": {
@@ -238,13 +242,12 @@ index dd74ac5da..21f626af6 100644
 +      "type": "'unreliable'",
 +      "meaning": {
 +       "ja": "信用できない・要修正"
-+      }
+       }
       },
       {
 -      "type": "'suspendedWithResumeDate'",
 +      "type": "'suspicion'",
-       "meaning": {
--       "ja": "再開の予定日のある中断"
++      "meaning": {
 +       "ja": "疑義"
 +      }
 +     },
@@ -274,7 +277,8 @@ index dd74ac5da..21f626af6 100644
 +     },
 +     {
 +      "type": "'finishedDelayContribution'",
-+      "meaning": {
+       "meaning": {
+-       "ja": "再開の予定日のある中断"
 +       "ja": "遅延確定"
        }
       }
@@ -286,7 +290,7 @@ index dd74ac5da..21f626af6 100644
     }
    ]
 diff --git a/docs/spec/_source/display-words.json b/docs/spec/_source/display-words.json
-index cfc6c07e3..57dca6348 100644
+index cfc6c07e3..beefe0522 100644
 --- a/docs/spec/_source/display-words.json
 +++ b/docs/spec/_source/display-words.json
 @@ -6870,6 +6870,13 @@
@@ -311,14 +315,14 @@ index cfc6c07e3..57dca6348 100644
 +   "part": "notDiagnosed",
 +   "text": {
 +    "ja": "遅延診断をしていないので、診断結果は空です",
-+    "en": "Diagnosis is empty because no delay diagnosis has run"
++    "en": "Diagnosis is empty because no Delay Diagnosis has run"
 +   }
 +  },
 +  {
 +   "part": "diagnosisOutdated",
 +   "text": {
 +    "ja": "最後の遅延診断の後に、スケジュールが変わりました",
-+    "en": "The schedule has changed since the last delay diagnosis"
++    "en": "The schedule has changed since the last Delay Diagnosis"
 +   }
 +  },
    {
@@ -388,7 +392,7 @@ index dfd400ef2..1d7009190 100644
     "seat": 31,
     "name": "MspdiValue",
 diff --git a/docs/spec/_source/glossary.json b/docs/spec/_source/glossary.json
-index 6d7a32422..a9d1f7f50 100644
+index 6d7a32422..39129862d 100644
 --- a/docs/spec/_source/glossary.json
 +++ b/docs/spec/_source/glossary.json
 @@ -3900,8 +3900,8 @@
@@ -402,7 +406,52 @@ index 6d7a32422..a9d1f7f50 100644
     },
     "xGroup": "scheduleConcepts",
     "xParent": "delayDiagnosis",
-@@ -32129,21 +32129,17 @@
+@@ -4227,6 +4227,44 @@
+     "commandSchema"
+    ]
+   },
++  {
++   "key": "progressStatusValue",
++   "label": {
++    "en": "ProgressStatus",
++    "ja": "ProgressStatus"
++   },
++   "definition": {
++    "en": "The five Progress Status values, in ascending sort order: notStarted, inProgress, finished, suspendedWithResumeDate and suspendedWithoutResumeDate.",
++    "ja": "進捗ステータスの 5 つの値。並びは昇順の並べ替えの順で、notStarted・inProgress・finished・suspendedWithResumeDate・suspendedWithoutResumeDate。"
++   },
++   "xGroup": "sharedTypes",
++   "xSince": "2.0.0",
++   "xUses": [
++    "grsJsonSchema",
++    "agentApi",
++    "spec",
++    "src"
++   ]
++  },
++  {
++   "key": "diagnosisStatusValue",
++   "label": {
++    "en": "DiagnosisStatus",
++    "ja": "DiagnosisStatus"
++   },
++   "definition": {
++    "en": "The seven Diagnosis values, in ascending sort order: unreliable, suspicion, omission, bottleneck, bottleneckPath, delay and finishedDelayContribution.",
++    "ja": "診断結果の 7 つの値。並びは昇順の並べ替えの順で、unreliable・suspicion・omission・bottleneck・bottleneckPath・delay・finishedDelayContribution。"
++   },
++   "xGroup": "sharedTypes",
++   "xSince": "2.0.0",
++   "xUses": [
++    "grsJsonSchema",
++    "agentApi",
++    "spec",
++    "src"
++   ]
++  },
+   {
+    "key": "uidType",
+    "label": {
+@@ -32129,21 +32167,17 @@
     ]
    },
    {
@@ -429,7 +478,7 @@ index 6d7a32422..a9d1f7f50 100644
     "xSince": "2.0.0",
     "xUses": [
      "agentApi",
-@@ -32618,20 +32614,16 @@
+@@ -32618,20 +32652,16 @@
     ]
    },
    {
@@ -455,7 +504,7 @@ index 6d7a32422..a9d1f7f50 100644
     "xSince": "2.0.0",
     "xUses": [
      "agentApi",
-@@ -32640,20 +32632,16 @@
+@@ -32640,20 +32670,16 @@
     ]
    },
    {
@@ -481,7 +530,7 @@ index 6d7a32422..a9d1f7f50 100644
     "xSince": "2.0.0",
     "xUses": [
      "agentApi",
-@@ -33301,21 +33289,17 @@
+@@ -33301,21 +33327,17 @@
     ]
    },
    {
@@ -496,7 +545,7 @@ index 6d7a32422..a9d1f7f50 100644
     "definition": {
 -    "en": "The Progress Status Mark that the screen shows for the task: notStarted, inProgress, finished, suspended or delay.",
 -    "ja": "画面がタスクに出す進捗ステータスマーク。notStarted・inProgress・finished・suspended・delay のどれか。"
-+    "en": "Whether GRS holds a result of the last delay diagnosis, and whether the schedule has changed since: notDiagnosed, current or outdated.",
++    "en": "Whether GRS holds a result of the last Delay Diagnosis, and whether the schedule has changed since: notDiagnosed, current or outdated.",
 +    "ja": "最後の遅延診断の結果があるかと、診断した後にスケジュールが変わったか。notDiagnosed・current・outdated のどれか。"
     },
     "xGroup": "valueTypes",
@@ -509,18 +558,18 @@ index 6d7a32422..a9d1f7f50 100644
     "xSince": "2.0.0",
     "xUses": [
      "agentApi",
-@@ -37550,8 +37534,8 @@
+@@ -37550,8 +37572,8 @@
      "ja": "readSearchRows"
     },
     "definition": {
 -    "en": "GRS returns one page of task rows and the comment box rows for the search word. An empty word matches all rows. GRS keeps the search field intact and applies the screen filters and sort by default. The caller can change the screen settings through editTableWindow. GRS returns up to limit tasks (maximum 100) from offset, column descriptions, taskRowCount including milestones and parent tasks, and the next offset. Each task row gives start, finish, actualStart, actualFinish and actualToPlannedDurationPercent. A milestone has matching start and finish. The status column compares dates with the status date. readDelayDiagnosis provides the full analysis.",
 -    "ja": "GRS は検索語に合うタスク一ページ分とコメントボックスの行を返す。空の語は全行に合う。GRS は検索欄を保ち、既定で画面の絞り込みと並べ替えを使う。呼び手は editTableWindow で画面の設定を変えられる。GRS は offset から limit 件まで（最大 100 件）のタスク、列の説明、マイルストーンと親を含む taskRowCount、次の offset を返す。各タスク行は start、finish、actualStart、actualFinish と予実期間比 actualToPlannedDurationPercent を持つ。マイルストーンの start と finish は一致する。状態の列は日付を基準日と比べる。readDelayDiagnosis は遅延診断の結果を返す。"
-+    "en": "GRS returns one page of task rows and the comment box rows for the search word. An empty word matches all rows. GRS keeps the search field intact and applies the screen filters and sort by default. The caller can change the screen settings through editTableWindow. GRS returns up to limit tasks (maximum 100) from offset, column descriptions, taskRowCount including milestones and parent tasks, and the next offset. Each task row gives start, finish, actualStart, actualFinish and actualToPlannedDurationPercent. A milestone has matching start and finish. progressStatus gives the Progress Status, and diagnosisStatus gives the result of the last delay diagnosis of the open document. lastDiagnosisState tells whether GRS holds a result and whether the schedule has changed since. readDelayDiagnosis diagnoses the schedule as the schedule is now.",
++    "en": "GRS returns one page of task rows and the comment box rows for the search word. An empty word matches all rows. GRS keeps the search field intact and applies the screen filters and sort by default. The caller can change the screen settings through editTableWindow. GRS returns up to limit tasks (maximum 100) from offset, column descriptions, taskRowCount including milestones and parent tasks, and the next offset. Each task row gives start, finish, actualStart, actualFinish and actualToPlannedDurationPercent. A milestone has matching start and finish. progressStatus gives the Progress Status, and diagnosisStatus gives the result of the last Delay Diagnosis of the open document. lastDiagnosisState tells whether GRS holds a result and whether the schedule has changed since. readDelayDiagnosis diagnoses the schedule as the schedule is now.",
 +    "ja": "GRS は検索語に合うタスク一ページ分とコメントボックスの行を返す。空の語は全行に合う。GRS は検索欄を保ち、既定で画面の絞り込みと並べ替えを使う。呼び手は editTableWindow で画面の設定を変えられる。GRS は offset から limit 件まで（最大 100 件）のタスク、列の説明、マイルストーンと親を含む taskRowCount、次の offset を返す。各タスク行は start、finish、actualStart、actualFinish と予実期間比 actualToPlannedDurationPercent を持つ。マイルストーンの start と finish は一致する。progressStatus は進捗ステータスを、diagnosisStatus は開いている文書で最後に行った遅延診断の結果を持つ。lastDiagnosisState は、結果があるかと、診断した後にスケジュールが変わったかを言う。readDelayDiagnosis は今のスケジュールを診断する。"
     },
     "xGroup": "members",
     "checkedBasis": [
-@@ -37910,8 +37894,8 @@
+@@ -37910,8 +37932,8 @@
      "ja": "readDelayDiagnosis"
     },
     "definition": {
@@ -531,7 +580,7 @@ index 6d7a32422..a9d1f7f50 100644
     },
     "renames": [
      {
-@@ -37950,8 +37934,8 @@
+@@ -37950,8 +37972,8 @@
      "ja": "parts"
     },
     "definition": {
