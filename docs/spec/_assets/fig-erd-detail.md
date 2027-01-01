@@ -317,7 +317,7 @@ erDiagram
 | ET-29 | `UtcInstant` | UTC の時刻（秒まで） | — | **エクスポートしない** | — | FR-024, FR-063 |
 | ET-30 | `StandardUtcOffset` | 標準時の UTC との差（夏時間を足さない） | — | **エクスポートしない** | — | FR-156 |
 | ET-31 | `MspdiValue` | 1 つの MSPDI の値（文字列・配列・子要素名をキーにするオブジェクト） | — | **エクスポートしない** | — | FR-021 |
-| ET-32 | `Passthrough` | GRS は、MSPDI の子要素を MSPDI に書き戻すために要素名で持つ。GRS は MSPDI ファイルを読むとき、Work、Cost、StandardRate、タスクの CalendarUID のように MSPDI に書き戻さない要素を捨てる。GRS は # で始まるキーを MSPDI に書かない。人と AI エージェントは # で始まるキーと値を維持する。project.grs.passthrough の Calendars、Tasks、Resources、Assignments は、それぞれ Calendar、Task、Resource、Assignment 以外の子要素だけを持つ。GRS は Calendar、Task、Resource、Assignment を scheduleData のリストに持つ。GRS は #ImportedOutlineNumber で親や階層の深さの変化を見つける。GRS は、親や階層の深さが変わったタスクと変更先の影響を受ける子孫、コードが重なるタスクの WBS と WBSLevel を作り直す。 | — | **エクスポートしない** | — | FR-021 |
+| ET-32 | `Passthrough` | GRS は、MSPDI の子要素を MSPDI に書き戻すために要素名で持つ。GRS は MSPDI ファイルを読むとき、Work、Cost、StandardRate、タスクの CalendarUID のように MSPDI に書き戻さない要素を捨てる。ただし、GRS は、材料と費用の割り当ての Units と Work を残す。材料の割り当ての Work は、作業時間ではなく、使う量を表す。GRS は # で始まるキーを MSPDI に書かない。人と AI エージェントは # で始まるキーと値を維持する。project.grs.passthrough の Calendars、Tasks、Resources、Assignments は、それぞれ Calendar、Task、Resource、Assignment 以外の子要素だけを持つ。GRS は Calendar、Task、Resource、Assignment を scheduleData のリストに持つ。GRS は #ImportedOutlineNumber で親や階層の深さの変化を見つける。GRS は、親や階層の深さが変わったタスクと変更先の影響を受ける子孫、コードが重なるタスクの WBS と WBSLevel を作り直す。 | — | **エクスポートしない** | — | FR-021 |
 | ET-15 | `MspdiElement` | MspdiElement は、GRS が実体として持たない MSPDI の要素 1 つを、子要素の名をキーにして持つ。GRS は Work や Cost のように MSPDI に書き戻さない子要素を捨てる。 | — | **エクスポートしない** | — | FR-021 |
 | ET-33 | `ColorSide` | 色の片側（明るいテーマか暗いテーマ）の値 | — | **エクスポートしない** | — | FR-007 |
 | ET-34 | `Color` | 色。テーマ色・パレットの名・自分で決めた色の 3 通り | — | **エクスポートしない** | — | FR-007, FR-041 |
