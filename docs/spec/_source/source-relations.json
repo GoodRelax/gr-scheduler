@@ -220,12 +220,12 @@
    "to": "docs/spec/_source/notification-reasons.json",
    "family": "RS",
    "fields": {
-    "specTableRowId": 109
+    "specTableRowId": 110
    },
    "prefixes": [
     "RS"
    ],
-   "count": 109
+   "count": 110
   },
   {
    "from": "docs/spec/_source/display-words.json",
@@ -1151,7 +1151,7 @@
   {
    "from": "docs/spec/_source/notification-reasons.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 372
+   "count": 377
   },
   {
    "from": "docs/spec/_source/notification-reasons.json",
@@ -1984,7 +1984,7 @@
   },
   "docs/spec/_source/notification-reasons.json": {
    "QN": 21,
-   "RS": 114
+   "RS": 115
   },
   "docs/spec/_source/property-items.json": {
    "PR": 52
