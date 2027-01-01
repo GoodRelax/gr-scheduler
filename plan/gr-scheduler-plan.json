@@ -3,12 +3,12 @@
   "grsJsonVersion": "2.0.0",
   "writerBuiltAt": "2026-12-12T09:29:01Z",
   "documentStamp": {
-    "scheduleDataUpdatedAt": "2026-12-31T21:20:00Z",
-    "documentUpdatedAt": "2026-12-31T21:20:00Z",
-    "fileSavedAt": "2026-12-31T21:20:00Z",
+    "scheduleDataUpdatedAt": "2027-01-01T15:45:00Z",
+    "documentUpdatedAt": "2027-01-01T15:45:00Z",
+    "fileSavedAt": "2027-01-01T15:45:00Z",
     "lastEditedBy": {
       "type": "agent",
-      "name": "PMO pmo-11"
+      "name": "PMO pmo-13"
     }
   },
   "documentSettings": {
@@ -75,14 +75,14 @@
     "sourceFormat": "grs",
     "importedTopTaskOutlineLevel": 1,
     "documentMergeCount": 0,
-    "highestIssuedUid": 1017,
+    "highestIssuedUid": 1054,
     "project": {
       "uid": "GRS-PLAN",
       "name": "gr-scheduler のプロジェクト計画",
       "title": "gr-schedulerの計画",
       "subject": "α 版の後から β 版のリリースまで",
       "creationDate": "2026-10-31T08:50:00",
-      "revision": 21,
+      "revision": 23,
       "startDate": "2026-10-17T05:30:00",
       "calendarUid": 1,
       "defaultStartTime": "00:00:00",
@@ -91,7 +91,7 @@
       "minutesPerWeek": 10080,
       "daysPerMonth": 30,
       "weekStartDay": 1,
-      "statusDate": "2027-01-01T06:20:00"
+      "statusDate": "2027-01-02T00:45:00"
     },
     "calendars": [
       {
@@ -8264,10 +8264,10 @@
       {
         "uid": 690,
         "name": "🌑 試験の完了",
-        "start": "2027-01-02T14:15:00",
-        "finish": "2027-01-02T14:15:00",
+        "start": "2027-01-02T20:00:00",
+        "finish": "2027-01-02T20:00:00",
         "milestone": true,
-        "notes": "pmo-9 2026-12-03T09:34: completion milestone of the task group 「試験」 (owner 12-03). It waits the last tasks of that group; PMO recomputes its date and completion each round. pmo-11 2026-12-30T22:30: forecast with every step passing once; publishing is placed at 01-03 21:00 (BOSS-Coordinator 12-30 22:00), about 10 h of slack. pmo-11 2026-12-30T23:45: forecast 01-02 20:42 with every step passing once; about 24 h of slack to 01-03 21:00. Owner BGQA141 a: if it slips, publishing moves later with everything in. pmo-11 2026-12-31T11:15: forecast 01-03 10:42 with every step passing once; about 10 h of slack to 01-03 21:00. Longest road: owner answers by 13:00, bundle 14, CR-952, the BGQA124 and converter GT-2, the 2.0.0 version, full test 4, UAT, fixes, full test 5, the owner check. pmo-11 2026-12-31T11:20: forecast 01-02 22:27 (bundle 14 waits for no owner answer); about 22.5 h of slack to 01-03 21:00. The owner check (835) ends 21:45, 1 h 15 min before the owner hours end. pmo-11 2026-12-31T16:45: forecast 01-02 15:57 with steps 1 and 2 (owner a, 16:41) and every step passing once; about 29 h of slack to 01-03 21:00.",
+        "notes": "pmo-9 2026-12-03T09:34: completion milestone of the task group 「試験」 (owner 12-03). It waits the last tasks of that group; PMO recomputes its date and completion each round. pmo-11 2026-12-30T22:30: forecast with every step passing once; publishing is placed at 01-03 21:00 (BOSS-Coordinator 12-30 22:00), about 10 h of slack. pmo-11 2026-12-30T23:45: forecast 01-02 20:42 with every step passing once; about 24 h of slack to 01-03 21:00. Owner BGQA141 a: if it slips, publishing moves later with everything in. pmo-11 2026-12-31T11:15: forecast 01-03 10:42 with every step passing once; about 10 h of slack to 01-03 21:00. Longest road: owner answers by 13:00, bundle 14, CR-952, the BGQA124 and converter GT-2, the 2.0.0 version, full test 4, UAT, fixes, full test 5, the owner check. pmo-11 2026-12-31T11:20: forecast 01-02 22:27 (bundle 14 waits for no owner answer); about 22.5 h of slack to 01-03 21:00. The owner check (835) ends 21:45, 1 h 15 min before the owner hours end. pmo-11 2026-12-31T16:45: forecast 01-02 15:57 with steps 1 and 2 (owner a, 16:41) and every step passing once; about 29 h of slack to 01-03 21:00. pmo-13 2027-01-02T00:45:",
         "siblingIndex": 39,
         "grs": {
           "style": {
@@ -8343,10 +8343,10 @@
       {
         "uid": 751,
         "name": "🌑 grs-beta.html と変換ページの公開の完了",
-        "start": "2027-01-02T15:52:00",
-        "finish": "2027-01-02T15:52:00",
+        "start": "2027-01-02T20:37:00",
+        "finish": "2027-01-02T20:37:00",
         "milestone": true,
-        "notes": "pmo-9 2026-12-07T05:58: Completion milestone of the grs-beta.html task group (owner 12-07 05:54: show how its release stands). pmo-11 2026-12-30T22:30: forecast with every step passing once; publishing is placed at 01-03 21:00 (BOSS-Coordinator 12-30 22:00), about 10 h of slack. pmo-11 2026-12-30T23:45: forecast 01-02 20:42 with every step passing once; about 24 h of slack to 01-03 21:00. Owner BGQA141 a: if it slips, publishing moves later with everything in. pmo-11 2026-12-31T11:15: forecast 01-03 10:42 with every step passing once; about 10 h of slack to 01-03 21:00. Longest road: owner answers by 13:00, bundle 14, CR-952, the BGQA124 and converter GT-2, the 2.0.0 version, full test 4, UAT, fixes, full test 5, the owner check. pmo-11 2026-12-31T11:20: forecast 01-02 22:27 (bundle 14 waits for no owner answer); about 22.5 h of slack to 01-03 21:00. The owner check (835) ends 21:45, 1 h 15 min before the owner hours end. pmo-11 2026-12-31T16:45: forecast 01-02 15:57 with steps 1 and 2 (owner a, 16:41) and every step passing once; about 29 h of slack to 01-03 21:00.",
+        "notes": "pmo-9 2026-12-07T05:58: Completion milestone of the grs-beta.html task group (owner 12-07 05:54: show how its release stands). pmo-11 2026-12-30T22:30: forecast with every step passing once; publishing is placed at 01-03 21:00 (BOSS-Coordinator 12-30 22:00), about 10 h of slack. pmo-11 2026-12-30T23:45: forecast 01-02 20:42 with every step passing once; about 24 h of slack to 01-03 21:00. Owner BGQA141 a: if it slips, publishing moves later with everything in. pmo-11 2026-12-31T11:15: forecast 01-03 10:42 with every step passing once; about 10 h of slack to 01-03 21:00. Longest road: owner answers by 13:00, bundle 14, CR-952, the BGQA124 and converter GT-2, the 2.0.0 version, full test 4, UAT, fixes, full test 5, the owner check. pmo-11 2026-12-31T11:20: forecast 01-02 22:27 (bundle 14 waits for no owner answer); about 22.5 h of slack to 01-03 21:00. The owner check (835) ends 21:45, 1 h 15 min before the owner hours end. pmo-11 2026-12-31T16:45: forecast 01-02 15:57 with steps 1 and 2 (owner a, 16:41) and every step passing once; about 29 h of slack to 01-03 21:00. pmo-13 2027-01-02T00:45:",
         "siblingIndex": 40,
         "grs": {
           "style": {
@@ -8410,16 +8410,22 @@
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
+          },
+          {
+            "predecessorUid": 902,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
           }
         ]
       },
       {
         "uid": 49,
         "name": "🌑 計画の終わり",
-        "start": "2027-01-02T15:57:00",
-        "finish": "2027-01-02T15:57:00",
+        "start": "2027-01-02T20:42:00",
+        "finish": "2027-01-02T20:42:00",
         "milestone": true,
-        "notes": " pmo-6 2026-11-24T07:23: follows the beta (234) to 11-30 (JDG-3812). pmo-7 2026-11-28T09:39: follows 234 (no longer fixed). pmo-9 2026-12-03T09:34: moved to the β版リリース task group with 234. pmo-11 2026-12-30T22:30: forecast with every step passing once; publishing is placed at 01-03 21:00 (BOSS-Coordinator 12-30 22:00), about 10 h of slack. pmo-11 2026-12-30T23:45: forecast 01-02 20:42 with every step passing once; about 24 h of slack to 01-03 21:00. Owner BGQA141 a: if it slips, publishing moves later with everything in. pmo-11 2026-12-31T11:15: forecast 01-03 10:42 with every step passing once; about 10 h of slack to 01-03 21:00. Longest road: owner answers by 13:00, bundle 14, CR-952, the BGQA124 and converter GT-2, the 2.0.0 version, full test 4, UAT, fixes, full test 5, the owner check. pmo-11 2026-12-31T11:20: forecast 01-02 22:27 (bundle 14 waits for no owner answer); about 22.5 h of slack to 01-03 21:00. The owner check (835) ends 21:45, 1 h 15 min before the owner hours end. pmo-11 2026-12-31T16:45: forecast 01-02 15:57 with steps 1 and 2 (owner a, 16:41) and every step passing once; about 29 h of slack to 01-03 21:00.",
+        "notes": "pmo-6 2026-11-24T07:23: follows the beta (234) to 11-30 (JDG-3812). pmo-7 2026-11-28T09:39: follows 234 (no longer fixed). pmo-9 2026-12-03T09:34: moved to the β版リリース task group with 234. pmo-11 2026-12-30T22:30: forecast with every step passing once; publishing is placed at 01-03 21:00 (BOSS-Coordinator 12-30 22:00), about 10 h of slack. pmo-11 2026-12-30T23:45: forecast 01-02 20:42 with every step passing once; about 24 h of slack to 01-03 21:00. Owner BGQA141 a: if it slips, publishing moves later with everything in. pmo-11 2026-12-31T11:15: forecast 01-03 10:42 with every step passing once; about 10 h of slack to 01-03 21:00. Longest road: owner answers by 13:00, bundle 14, CR-952, the BGQA124 and converter GT-2, the 2.0.0 version, full test 4, UAT, fixes, full test 5, the owner check. pmo-11 2026-12-31T11:20: forecast 01-02 22:27 (bundle 14 waits for no owner answer); about 22.5 h of slack to 01-03 21:00. The owner check (835) ends 21:45, 1 h 15 min before the owner hours end. pmo-11 2026-12-31T16:45: forecast 01-02 15:57 with steps 1 and 2 (owner a, 16:41) and every step passing once; about 29 h of slack to 01-03 21:00. pmo-13 2027-01-02T00:45:",
         "siblingIndex": 41,
         "grs": {
           "style": {
@@ -8453,11 +8459,11 @@
       {
         "uid": 234,
         "name": "🌑 β版リリース",
-        "start": "2027-01-02T15:57:00",
-        "finish": "2027-01-02T15:57:00",
+        "start": "2027-01-02T20:42:00",
+        "finish": "2027-01-02T20:42:00",
         "milestone": true,
         "deadline": "2027-01-03T21:00:00",
-        "notes": "JDG-3001: no fixed date; the target is the deadline. pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): owner BGQA86 q4: publishing on 01-03 is a must, at the latest 01-04 by 12:00 (owner holidays end 01-04, nothing on 01-04 afternoon). Forecast 12-28 16:32 (pmo-10 10:45: the Designer started 883 at 10:40 without waiting for 881; the owner slot of 12-28 09:00 sets the date) if the AI seats run without stopping; with the token budget short until 12-30 19:00 and the open amount of 898, as late as 01-03 evening. Consult points: 12-31 21:00 (stage 3 not merged: drop RVF-69, 49, 48, 52?) and 01-02 21:00 (final merge not done: what else to drop). pmo-10 2026-12-27T02:45: forecast now 12-27 20:52 (BOSS-Coordinator 02:43): the remaining work is merges 4 to 6 and the CR-921 splits over 1,000 lines; the owner merge and UAT fall at 13:13-14:23 and the main merge and tag at 20:30-20:52, inside the holiday window. Risk: the weekly usage limit until 12-30 19:00; if it stops the seats, the beta moves to about 12-30 evening, still before 01-03. pmo-10 2026-12-27T16:55: plan v5: forecast 01-03 16:32 (freeze 12-30 12:00, UAT 12-30 evening to 01-02, UAT-fix reserve to 01-03 noon, judgment 4 at 15:00). By dependencies alone the pre-freeze work ends 12-28 16:00 (44 h before the freeze); by seat load (Implementer 31-42 h over 5 seats, one Integrator) it ends 12-29 evening (about half a day). pmo-11 2026-12-30T22:30: forecast with every step passing once; publishing is placed at 01-03 21:00 (BOSS-Coordinator 12-30 22:00), about 10 h of slack. pmo-11 2026-12-30T23:45: forecast 01-02 20:42 with every step passing once; about 24 h of slack to 01-03 21:00. Owner BGQA141 a: if it slips, publishing moves later with everything in. pmo-11 2026-12-31T11:15: forecast 01-03 10:42 with every step passing once; about 10 h of slack to 01-03 21:00. Longest road: owner answers by 13:00, bundle 14, CR-952, the BGQA124 and converter GT-2, the 2.0.0 version, full test 4, UAT, fixes, full test 5, the owner check. pmo-11 2026-12-31T11:20: forecast 01-02 22:27 (bundle 14 waits for no owner answer); about 22.5 h of slack to 01-03 21:00. The owner check (835) ends 21:45, 1 h 15 min before the owner hours end. pmo-11 2026-12-31T16:45: forecast 01-02 15:57 with steps 1 and 2 (owner a, 16:41) and every step passing once; about 29 h of slack to 01-03 21:00.",
+        "notes": "JDG-3001: no fixed date; the target is the deadline. pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): owner BGQA86 q4: publishing on 01-03 is a must, at the latest 01-04 by 12:00 (owner holidays end 01-04, nothing on 01-04 afternoon). Forecast 12-28 16:32 (pmo-10 10:45: the Designer started 883 at 10:40 without waiting for 881; the owner slot of 12-28 09:00 sets the date) if the AI seats run without stopping; with the token budget short until 12-30 19:00 and the open amount of 898, as late as 01-03 evening. Consult points: 12-31 21:00 (stage 3 not merged: drop RVF-69, 49, 48, 52?) and 01-02 21:00 (final merge not done: what else to drop). pmo-10 2026-12-27T02:45: forecast now 12-27 20:52 (BOSS-Coordinator 02:43): the remaining work is merges 4 to 6 and the CR-921 splits over 1,000 lines; the owner merge and UAT fall at 13:13-14:23 and the main merge and tag at 20:30-20:52, inside the holiday window. Risk: the weekly usage limit until 12-30 19:00; if it stops the seats, the beta moves to about 12-30 evening, still before 01-03. pmo-10 2026-12-27T16:55: plan v5: forecast 01-03 16:32 (freeze 12-30 12:00, UAT 12-30 evening to 01-02, UAT-fix reserve to 01-03 noon, judgment 4 at 15:00). By dependencies alone the pre-freeze work ends 12-28 16:00 (44 h before the freeze); by seat load (Implementer 31-42 h over 5 seats, one Integrator) it ends 12-29 evening (about half a day). pmo-11 2026-12-30T22:30: forecast with every step passing once; publishing is placed at 01-03 21:00 (BOSS-Coordinator 12-30 22:00), about 10 h of slack. pmo-11 2026-12-30T23:45: forecast 01-02 20:42 with every step passing once; about 24 h of slack to 01-03 21:00. Owner BGQA141 a: if it slips, publishing moves later with everything in. pmo-11 2026-12-31T11:15: forecast 01-03 10:42 with every step passing once; about 10 h of slack to 01-03 21:00. Longest road: owner answers by 13:00, bundle 14, CR-952, the BGQA124 and converter GT-2, the 2.0.0 version, full test 4, UAT, fixes, full test 5, the owner check. pmo-11 2026-12-31T11:20: forecast 01-02 22:27 (bundle 14 waits for no owner answer); about 22.5 h of slack to 01-03 21:00. The owner check (835) ends 21:45, 1 h 15 min before the owner hours end. pmo-11 2026-12-31T16:45: forecast 01-02 15:57 with steps 1 and 2 (owner a, 16:41) and every step passing once; about 29 h of slack to 01-03 21:00. pmo-13 2027-01-02T00:45: pmo-13 2027-01-02T00:45: forecast early 01-02 12:00, normal 01-02 20:42, late 01-03 19:00.",
         "siblingIndex": 42,
         "grs": {
           "style": {
@@ -8509,10 +8515,10 @@
       {
         "uid": 691,
         "name": "🌑 β の関門の通過",
-        "start": "2027-01-02T15:57:00",
-        "finish": "2027-01-02T15:57:00",
+        "start": "2027-01-02T20:42:00",
+        "finish": "2027-01-02T20:42:00",
         "milestone": true,
-        "notes": "pmo-9 2026-12-03T09:34: completion milestone of the task group 「β の関門(合流・GT-2・タグ・Pages)」 (owner 12-03). It waits the last tasks of that group; PMO recomputes its date and completion each round. pmo-11 2026-12-30T22:30: forecast with every step passing once; publishing is placed at 01-03 21:00 (BOSS-Coordinator 12-30 22:00), about 10 h of slack. pmo-11 2026-12-30T23:45: forecast 01-02 20:42 with every step passing once; about 24 h of slack to 01-03 21:00. Owner BGQA141 a: if it slips, publishing moves later with everything in. pmo-11 2026-12-31T11:15: forecast 01-03 10:42 with every step passing once; about 10 h of slack to 01-03 21:00. Longest road: owner answers by 13:00, bundle 14, CR-952, the BGQA124 and converter GT-2, the 2.0.0 version, full test 4, UAT, fixes, full test 5, the owner check. pmo-11 2026-12-31T11:20: forecast 01-02 22:27 (bundle 14 waits for no owner answer); about 22.5 h of slack to 01-03 21:00. The owner check (835) ends 21:45, 1 h 15 min before the owner hours end. pmo-11 2026-12-31T16:45: forecast 01-02 15:57 with steps 1 and 2 (owner a, 16:41) and every step passing once; about 29 h of slack to 01-03 21:00.",
+        "notes": "pmo-9 2026-12-03T09:34: completion milestone of the task group 「β の関門(合流・GT-2・タグ・Pages)」 (owner 12-03). It waits the last tasks of that group; PMO recomputes its date and completion each round. pmo-11 2026-12-30T22:30: forecast with every step passing once; publishing is placed at 01-03 21:00 (BOSS-Coordinator 12-30 22:00), about 10 h of slack. pmo-11 2026-12-30T23:45: forecast 01-02 20:42 with every step passing once; about 24 h of slack to 01-03 21:00. Owner BGQA141 a: if it slips, publishing moves later with everything in. pmo-11 2026-12-31T11:15: forecast 01-03 10:42 with every step passing once; about 10 h of slack to 01-03 21:00. Longest road: owner answers by 13:00, bundle 14, CR-952, the BGQA124 and converter GT-2, the 2.0.0 version, full test 4, UAT, fixes, full test 5, the owner check. pmo-11 2026-12-31T11:20: forecast 01-02 22:27 (bundle 14 waits for no owner answer); about 22.5 h of slack to 01-03 21:00. The owner check (835) ends 21:45, 1 h 15 min before the owner hours end. pmo-11 2026-12-31T16:45: forecast 01-02 15:57 with steps 1 and 2 (owner a, 16:41) and every step passing once; about 29 h of slack to 01-03 21:00. pmo-13 2027-01-02T00:45:",
         "siblingIndex": 43,
         "grs": {
           "style": {
@@ -15321,9 +15327,9 @@
         "uid": 626,
         "name": "🌒 出荷ビルドで押す試験とオーナーのチェックリスト",
         "start": "2026-12-04T08:47:00",
-        "finish": "2027-01-02T15:15:00",
+        "finish": "2027-01-02T20:00:00",
         "actualStart": "2026-12-04T08:47:00",
-        "actualStop": "2026-12-27T16:55:00",
+        "actualStop": "2027-01-02T00:45:00",
         "milestone": false,
         "notes": "pmo-9 2026-12-03T00:27: middle level (owner 12-03): a summary task of 6 tasks; its dates, actuals and links follow the children each round. The tasks are in the task group of the same name below.",
         "siblingIndex": 67,
@@ -16431,9 +16437,9 @@
       {
         "uid": 835,
         "name": "🌑 オーナー: 最後の版で直しを確かめ、速さの判定を見て JDG-11 を閉じるか決める(JDG-4779)",
-        "start": "2027-01-02T14:15:00",
-        "finish": "2027-01-02T15:15:00",
-        "notes": "pmo-10 2026-12-26T02:45: owner check of the final build, Sunday holiday hours from 09:00. 10 min placeholder. pmo-11 2026-12-30T22:30: owner holiday hours. pmo-11 2026-12-30T23:45: owner holiday hours. pmo-11 2026-12-31T11:15: 877 ends 22:30, past the owner hours end of 23:00 minus 1 h, so the owner check goes to 01-03 morning. pmo-11 2026-12-31T11:20: back on 01-02 inside the owner hours (to 23:00). pmo-11 2026-12-31T16:45: 877 ends after the owner hours. pmo-11 2026-12-31T16:45: owner hours. pmo-11 2026-12-31T18:30: JDG-4779 (owner a, 12-26): one speed judgment before the beta; measured by 926 (full test 4) and 876 on the PC, judged here by the owner.",
+        "start": "2027-01-02T19:00:00",
+        "finish": "2027-01-02T20:00:00",
+        "notes": "pmo-10 2026-12-26T02:45: owner check of the final build, Sunday holiday hours from 09:00. 10 min placeholder. pmo-11 2026-12-30T22:30: owner holiday hours. pmo-11 2026-12-30T23:45: owner holiday hours. pmo-11 2026-12-31T11:15: 877 ends 22:30, past the owner hours end of 23:00 minus 1 h, so the owner check goes to 01-03 morning. pmo-11 2026-12-31T11:20: back on 01-02 inside the owner hours (to 23:00). pmo-11 2026-12-31T16:45: 877 ends after the owner hours. pmo-11 2026-12-31T16:45: owner hours. pmo-11 2026-12-31T18:30: JDG-4779 (owner a, 12-26): one speed judgment before the beta; measured by 926 (full test 4) and 876 on the PC, judged here by the owner. pmo-13 2027-01-02T00:45: owner hours.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -16487,6 +16493,12 @@
           },
           {
             "predecessorUid": 877,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 1014,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -17158,10 +17170,10 @@
       },
       {
         "uid": 855,
-        "name": "🌑 全体試験 5 回目・押す試験・β の版を作り直す(版の bump・リリースノート、統合役)",
-        "start": "2027-01-02T09:15:00",
-        "finish": "2027-01-02T12:15:00",
-        "notes": "pmo-10 2026-12-26T02:45: release rebuild with bump and notes after the UAT fixes; its GT-2 is the release GT-2. 50 min placeholder (the integrator said 40-60 min). pmo-10 2026-12-26T06:30: BOSS-Coordinator: write in the release notes that GRS JSON 1.1.0 documents are opened only after updating GRS, because an older beta opening one and writing MSPDI gives broken XML without a notice (tested). pmo-10 2026-12-27T16:55: plan v5 (temp/beta-plan/plan.md section 13, state-table-design.md section 10; BGQA115 answered: q5 b, the rest a, 5 full test runs): 2 h. pmo-11 2026-12-30T22:30: full test 5, version bump, release notes in. pmo-11 2026-12-30T23:45: ",
+        "name": "🌑 β の版を作り直す(UAT 2 回目の直し・版の bump・リリースノート)と GT-2(統合役)",
+        "start": "2027-01-02T17:00:00",
+        "finish": "2027-01-02T18:30:00",
+        "notes": "pmo-10 2026-12-26T02:45: release rebuild with bump and notes after the UAT fixes; its GT-2 is the release GT-2. 50 min placeholder (the integrator said 40-60 min). pmo-10 2026-12-26T06:30: BOSS-Coordinator: write in the release notes that GRS JSON 1.1.0 documents are opened only after updating GRS, because an older beta opening one and writing MSPDI gives broken XML without a notice (tested). pmo-10 2026-12-27T16:55: plan v5 (temp/beta-plan/plan.md section 13, state-table-design.md section 10; BGQA115 answered: q5 b, the rest a, 5 full test runs): 2 h. pmo-11 2026-12-30T22:30: full test 5, version bump, release notes in. pmo-11 2026-12-30T23:45:  pmo-13 2027-01-02T00:45: assembling 1 h and GT-2 30 min; the release build.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -17184,13 +17196,25 @@
         },
         "predecessorLinks": [
           {
-            "predecessorUid": 1004,
+            "predecessorUid": 903,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
           },
           {
             "predecessorUid": 983,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 1034,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 1004,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -17871,9 +17895,9 @@
       {
         "uid": 876,
         "name": "🌑 速さの測り(作り直した版で。BOSSBOSS の GO の後、統合役)",
-        "start": "2027-01-02T12:15:00",
-        "finish": "2027-01-02T13:15:00",
-        "notes": "pmo-10 2026-12-26T02:45: speed runs wait for a GO from BOSSBOSS; placed while the owner sleeps. 1 h placeholder (the run of 12-25 took 13 min). pmo-11 2026-12-30T22:30: on the rebuilt release. pmo-11 2026-12-30T23:45:  pmo-11 2026-12-31T18:30: JDG-4779: the measure the owner judges in 835.",
+        "start": "2027-01-02T18:30:00",
+        "finish": "2027-01-02T19:00:00",
+        "notes": "pmo-10 2026-12-26T02:45: speed runs wait for a GO from BOSSBOSS; placed while the owner sleeps. 1 h placeholder (the run of 12-25 took 13 min). pmo-11 2026-12-30T22:30: on the rebuilt release. pmo-11 2026-12-30T23:45:  pmo-11 2026-12-31T18:30: JDG-4779: the measure the owner judges in 835. pmo-13 2027-01-02T00:45: needs the GO of BOSSBOSS.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -17906,9 +17930,9 @@
       {
         "uid": 877,
         "name": "🌑 β の公開の前に付帯情報を整理して確かめる(ヘルプ・コンバーター・ダウンロードページ・紹介ページ・サンプルサーバー・プラグイン・仕様書・計画・README・リリースノート・GRS Relay の配布物・サンプルの日程・LICENSE・NOTICE・SECURITY・Release とタグ)",
-        "start": "2027-01-02T12:15:00",
-        "finish": "2027-01-02T14:15:00",
-        "notes": "pmo-10 2026-12-26T05:20: owner memo 12-26 05:17 (items listed by the owner, the rest added by BOSS-Coordinator). Runs after the release rebuild (855) beside the speed run; the owner sees the result in the check 835. 2 h placeholder. pmo-11 2026-12-30T22:30:  pmo-11 2026-12-30T23:45: ",
+        "start": "2027-01-02T10:00:00",
+        "finish": "2027-01-02T12:00:00",
+        "notes": "pmo-10 2026-12-26T05:20: owner memo 12-26 05:17 (items listed by the owner, the rest added by BOSS-Coordinator). Runs after the release rebuild (855) beside the speed run; the owner sees the result in the check 835. 2 h placeholder. pmo-11 2026-12-30T22:30:  pmo-11 2026-12-30T23:45:  pmo-13 2027-01-02T00:45: starts on the bundle 25 build instead of waiting for the release build; 835 sees the rest.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -17931,7 +17955,7 @@
         },
         "predecessorLinks": [
           {
-            "predecessorUid": 855,
+            "predecessorUid": 1034,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -18801,10 +18825,12 @@
       },
       {
         "uid": 900,
-        "name": "🌑 オーナー: UAT(1-1)",
-        "start": "2027-01-01T10:55:00",
-        "finish": "2027-01-01T17:25:00",
-        "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): the full UAT is 873 on 12-26; this one only looks at what changed. 1 h placeholder. pmo-10 2026-12-27T02:45: 1 h placeholder. pmo-10 2026-12-27T16:55: plan v5 (temp/beta-plan/plan.md section 13, state-table-design.md section 10; BGQA115 answered: q5 b, the rest a, 5 full test runs): 6 h of owner time placeholder; the span runs to 1-2 evening. pmo-10 2026-12-29T05:50: fixed day 12-31. pmo-11 2026-12-30T22:30: 6 h of owner time, 01-01. If the owner is away on 01-01, the UAT moves to 01-02 09:00-15:00 and the plan misses 01-03 21:00. pmo-11 2026-12-30T23:45:  pmo-11 2026-12-31T18:30: manual UAT by the owner: in the plan, not started. pmo-11 2027-01-01T05:45: starts 13:30 (BOSS-Coordinator 05:40). pmo-11 2027-01-01T06:20: 6 h of owner steps from 10:55, with a 30 min break for the MS Project check (13:00-13:30). If the UAT must start after that check, it runs 13:30-19:30 and the fixes end 01-02 07:30; the forecast is the same.",
+        "name": "🌑 オーナー: UAT 1 回目(1-1 16:25 から、39329e5fc。残りは 2 回目へ)",
+        "start": "2027-01-01T16:25:00",
+        "finish": "2027-01-01T22:25:00",
+        "actualStart": "2027-01-01T16:25:00",
+        "actualFinish": "2027-01-01T22:25:00",
+        "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): the full UAT is 873 on 12-26; this one only looks at what changed. 1 h placeholder. pmo-10 2026-12-27T02:45: 1 h placeholder. pmo-10 2026-12-27T16:55: plan v5 (temp/beta-plan/plan.md section 13, state-table-design.md section 10; BGQA115 answered: q5 b, the rest a, 5 full test runs): 6 h of owner time placeholder; the span runs to 1-2 evening. pmo-10 2026-12-29T05:50: fixed day 12-31. pmo-11 2026-12-30T22:30: 6 h of owner time, 01-01. If the owner is away on 01-01, the UAT moves to 01-02 09:00-15:00 and the plan misses 01-03 21:00. pmo-11 2026-12-30T23:45:  pmo-11 2026-12-31T18:30: manual UAT by the owner: in the plan, not started. pmo-11 2027-01-01T05:45: starts 13:30 (BOSS-Coordinator 05:40). pmo-11 2027-01-01T06:20: 6 h of owner steps from 10:55, with a 30 min break for the MS Project check (13:00-13:30). If the UAT must start after that check, it runs 13:30-19:30 and the fixes end 01-02 07:30; the forecast is the same. pmo-12 2027-01-01T16:25: started 16:25 on 39329e5fc; the required steps take 122 min; the plan keeps the 6 h slot. pmo-13 2027-01-02T00:45: closed by BOSS-Coordinator (00:43 JST 01-02); the left items moved to the second UAT. The end time is the planned one, not measured.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -18827,13 +18853,7 @@
         },
         "predecessorLinks": [
           {
-            "predecessorUid": 902,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
-          },
-          {
-            "predecessorUid": 1017,
+            "predecessorUid": 926,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -18843,16 +18863,22 @@
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
+          },
+          {
+            "predecessorUid": 1017,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
           }
         ]
       },
       {
         "uid": 901,
         "name": "🌑 grs-beta.html を凍結の版に差し替える PR(統合役)",
-        "start": "2027-01-01T10:15:00",
-        "finish": "2027-01-01T10:45:00",
-        "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): 30 min placeholder. pmo-10 2026-12-27T02:45: 30 min placeholder. pmo-10 2026-12-27T16:55: plan v5 (temp/beta-plan/plan.md section 13, state-table-design.md section 10; BGQA115 answered: q5 b, the rest a, 5 full test runs): 30 min. pmo-11 2026-12-30T22:30: after full test 4. pmo-11 2026-12-30T23:45: ",
-        "parentTaskUid": 626,
+        "start": "2027-01-02T20:00:00",
+        "finish": "2027-01-02T20:20:00",
+        "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): 30 min placeholder. pmo-10 2026-12-27T02:45: 30 min placeholder. pmo-10 2026-12-27T16:55: plan v5 (temp/beta-plan/plan.md section 13, state-table-design.md section 10; BGQA115 answered: q5 b, the rest a, 5 full test runs): 30 min. pmo-11 2026-12-30T22:30: after full test 4. pmo-11 2026-12-30T23:45:  pmo-12 2027-01-01T16:25: the PMO has no report on this PR; the UAT runs on 39329e5fc. pmo-13 2027-01-02T00:45: a step of the beta release (BOSS-Coordinator 00:43); no PR is made before that.",
+        "parentTaskUid": 629,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -18874,7 +18900,7 @@
         },
         "predecessorLinks": [
           {
-            "predecessorUid": 926,
+            "predecessorUid": 835,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -18884,10 +18910,10 @@
       {
         "uid": 902,
         "name": "🌑 オーナー: grs-beta.html の差し替えの PR をマージする(凍結の版)",
-        "start": "2027-01-01T10:45:00",
-        "finish": "2027-01-01T10:55:00",
-        "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): 10 min placeholder. pmo-10 2026-12-27T02:45: 10 min placeholder. pmo-10 2026-12-27T16:55: plan v5 (temp/beta-plan/plan.md section 13, state-table-design.md section 10; BGQA115 answered: q5 b, the rest a, 5 full test runs): 10 min. pmo-11 2026-12-30T22:30: owner holiday hours (09:00-23:00). pmo-11 2026-12-30T23:45:  pmo-11 2026-12-31T21:50: owner hours. pmo-11 2027-01-01T06:20: the owner is back about 10:00.",
-        "parentTaskUid": 626,
+        "start": "2027-01-02T20:20:00",
+        "finish": "2027-01-02T20:30:00",
+        "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): 10 min placeholder. pmo-10 2026-12-27T02:45: 10 min placeholder. pmo-10 2026-12-27T16:55: plan v5 (temp/beta-plan/plan.md section 13, state-table-design.md section 10; BGQA115 answered: q5 b, the rest a, 5 full test runs): 10 min. pmo-11 2026-12-30T22:30: owner holiday hours (09:00-23:00). pmo-11 2026-12-30T23:45:  pmo-11 2026-12-31T21:50: owner hours. pmo-11 2027-01-01T06:20: the owner is back about 10:00. pmo-13 2027-01-02T00:45: in the same sitting as 231.",
+        "parentTaskUid": 629,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -18918,10 +18944,10 @@
       },
       {
         "uid": 903,
-        "name": "🌑 UAT の直し(12 時間で区切る: 1-1 17:25〜1-2 05:25)",
-        "start": "2027-01-01T17:25:00",
-        "finish": "2027-01-02T05:25:00",
-        "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): 3 h placeholder. pmo-10 2026-12-27T16:55: plan v5 (temp/beta-plan/plan.md section 13, state-table-design.md section 10; BGQA115 answered: q5 b, the rest a, 5 full test runs): reserve. pmo-10 2026-12-29T05:50: fixed deadline 01-02 12:00. pmo-11 2026-12-30T22:30: the deadline moves to 01-02 18:00. pmo-11 2026-12-30T23:45: same length as before (22 h 50 min). pmo-11 2026-12-31T11:15: same length as before (22 h 50 min). pmo-11 2026-12-31T16:45: owner step 2 = a (16:41): the UAT fixes are capped at 12 h, from 01-01 19:44 to 01-02 07:44. pmo-11 2026-12-31T21:50: the 12 h cap now runs 01-01 15:10 to 01-02 03:10. pmo-11 2027-01-01T00:45: the 12 h cap runs 01-01 20:10 to 01-02 08:10. pmo-11 2027-01-01T05:45: the 12 h cap runs 01-01 19:30 to 01-02 07:30. pmo-11 2027-01-01T06:20: the 12 h cap runs 01-01 17:25 to 01-02 05:25.",
+        "name": "🌑 UAT 2 回目の直し(1 巡 4 時間)",
+        "start": "2027-01-02T13:00:00",
+        "finish": "2027-01-02T17:00:00",
+        "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): 3 h placeholder. pmo-10 2026-12-27T16:55: plan v5 (temp/beta-plan/plan.md section 13, state-table-design.md section 10; BGQA115 answered: q5 b, the rest a, 5 full test runs): reserve. pmo-10 2026-12-29T05:50: fixed deadline 01-02 12:00. pmo-11 2026-12-30T22:30: the deadline moves to 01-02 18:00. pmo-11 2026-12-30T23:45: same length as before (22 h 50 min). pmo-11 2026-12-31T11:15: same length as before (22 h 50 min). pmo-11 2026-12-31T16:45: owner step 2 = a (16:41): the UAT fixes are capped at 12 h, from 01-01 19:44 to 01-02 07:44. pmo-11 2026-12-31T21:50: the 12 h cap now runs 01-01 15:10 to 01-02 03:10. pmo-11 2027-01-01T00:45: the 12 h cap runs 01-01 20:10 to 01-02 08:10. pmo-11 2027-01-01T05:45: the 12 h cap runs 01-01 19:30 to 01-02 07:30. pmo-11 2027-01-01T06:20: the 12 h cap runs 01-01 17:25 to 01-02 05:25. pmo-12 2027-01-01T16:25: the 12 h cap runs 01-01 22:25 to 01-02 10:25. pmo-13 2027-01-02T00:45: fixes after the second UAT: one CR cycle of 4 h (CR-979, 984: 3 h 51 min to 4 h 05 min from the thread to the passed check). The fixes of the first UAT are bundles 23 to 25b.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -18944,7 +18970,7 @@
         },
         "predecessorLinks": [
           {
-            "predecessorUid": 900,
+            "predecessorUid": 1036,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -19636,7 +19662,9 @@
         "name": "🌑 小さい直しと仕事 4(台帳の書き写し、BGQA135〜141)(統合役)",
         "start": "2026-12-30T09:30:00",
         "finish": "2026-12-31T02:00:00",
-        "notes": "pmo-10 2026-12-27T16:55: plan v5 (temp/beta-plan/plan.md section 13, state-table-design.md section 10; BGQA115 answered: q5 b, the rest a, 5 full test runs): 3 h placeholder. pmo-10 2026-12-27T19:05: BGQA122 (13 answered):  pmo-10 2026-12-27T22:55: also takes PR 272 and the N5/N6 code after BGQA123. pmo-10 2026-12-27T23:10: also the full push test (asked tonight), the speed judgment and the ledgers. 4 h. pmo-10 2026-12-27T23:45: BGQA123 answered (BOSS-Coordinator 23:42): after the seventh bundle (942). pmo-10 2026-12-28T07:00: push test, speed measurement (BOSSBOSS GO first), ledgers; judgment 3 is 12-30 09:00. pmo-10 2026-12-28T09:30: after the tenth and eleventh bundles. pmo-10 2026-12-29T05:50: before the freeze: the CR-945 bundle GT-2, the ledgers, judgment 3 (09:00). The speed judgment moves after the post-freeze bundle (926). pmo-11 2026-12-30T22:30: not confirmed done; the Integrator wrote the ledger rows of BGQA135 to BGQA138 on 12-30. Ask the Integrator. No longer a predecessor of 925. pmo-11 2026-12-30T23:45: Integrator 23:44: done are the ledgers of BGQA135 to 138 and the PR 310 and 313 fits; left are the batch-11 GT-2, e2e and push, and the ledgers of BGQA139 to 141. \"Judgment 3\" (BGQA115: do the PRs make the freeze) has no target after the freeze. pmo-11 2026-12-31T11:15: done: BGQA139 to 141 ledgers (be895622f 23:56) and the batch-11 push (01:22).",
+        "actualStart": "2026-12-30T09:30:00",
+        "actualFinish": "2026-12-31T01:22:00",
+        "notes": "pmo-10 2026-12-27T16:55: plan v5 (temp/beta-plan/plan.md section 13, state-table-design.md section 10; BGQA115 answered: q5 b, the rest a, 5 full test runs): 3 h placeholder. pmo-10 2026-12-27T19:05: BGQA122 (13 answered):  pmo-10 2026-12-27T22:55: also takes PR 272 and the N5/N6 code after BGQA123. pmo-10 2026-12-27T23:10: also the full push test (asked tonight), the speed judgment and the ledgers. 4 h. pmo-10 2026-12-27T23:45: BGQA123 answered (BOSS-Coordinator 23:42): after the seventh bundle (942). pmo-10 2026-12-28T07:00: push test, speed measurement (BOSSBOSS GO first), ledgers; judgment 3 is 12-30 09:00. pmo-10 2026-12-28T09:30: after the tenth and eleventh bundles. pmo-10 2026-12-29T05:50: before the freeze: the CR-945 bundle GT-2, the ledgers, judgment 3 (09:00). The speed judgment moves after the post-freeze bundle (926). pmo-11 2026-12-30T22:30: not confirmed done; the Integrator wrote the ledger rows of BGQA135 to BGQA138 on 12-30. Ask the Integrator. No longer a predecessor of 925. pmo-11 2026-12-30T23:45: Integrator 23:44: done are the ledgers of BGQA135 to 138 and the PR 310 and 313 fits; left are the batch-11 GT-2, e2e and push, and the ledgers of BGQA139 to 141. \"Judgment 3\" (BGQA115: do the PRs make the freeze) has no target after the freeze. pmo-11 2026-12-31T11:15: done: BGQA139 to 141 ledgers (be895622f 23:56) and the batch-11 push (01:22). pmo-13 2027-01-02T00:45: links from 951 taken off: the work overlapped, and the links stopped the Delay Diagnosis.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -19656,17 +19684,7 @@
             }
           },
           "taskGroupId": "31905cd1-9db6-436b-ba32-3b610f036140"
-        },
-        "predecessorLinks": [
-          {
-            "predecessorUid": 951,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
-          }
-        ],
-        "actualStart": "2026-12-30T09:30:00",
-        "actualFinish": "2026-12-31T01:22:00"
+        }
       },
       {
         "uid": 925,
@@ -19703,7 +19721,7 @@
         "name": "🌑 全体試験 4 回目・押す試験・速さの測り(統合役)",
         "start": "2027-01-01T07:15:00",
         "finish": "2027-01-01T10:15:00",
-        "notes": "pmo-10 2026-12-27T16:55: plan v5 (temp/beta-plan/plan.md section 13, state-table-design.md section 10; BGQA115 answered: q5 b, the rest a, 5 full test runs): BGQA115 q7 a. pmo-10 2026-12-29T05:50: full test 4 and the speed judgment only once, after the post-freeze bundle (951), 12-30 night to 12-31 morning. pmo-11 2026-12-30T22:30: full test 4 after the version change; the speed measure (about 55 min) inside. pmo-11 2026-12-30T23:45: ",
+        "notes": "pmo-10 2026-12-27T16:55: plan v5 (temp/beta-plan/plan.md section 13, state-table-design.md section 10; BGQA115 answered: q5 b, the rest a, 5 full test runs): BGQA115 q7 a. pmo-10 2026-12-29T05:50: full test 4 and the speed judgment only once, after the post-freeze bundle (951), 12-30 night to 12-31 morning. pmo-11 2026-12-30T22:30: full test 4 after the version change; the speed measure (about 55 min) inside. pmo-11 2026-12-30T23:45:  pmo-12 2027-01-01T16:25: done as the GT-2 runs of bundles 20 to 22; the last passed on 4a74c7dcc (39329e5fc, 13:50).",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -19737,7 +19755,9 @@
             "linkLag": 0,
             "lagFormat": 7
           }
-        ]
+        ],
+        "actualStart": "2027-01-01T07:23:00",
+        "actualFinish": "2027-01-01T13:50:00"
       },
       {
         "uid": 927,
@@ -20573,7 +20593,8 @@
         "start": "2026-12-30T22:12:00",
         "finish": "2026-12-31T01:45:00",
         "actualStart": "2026-12-30T22:12:00",
-        "notes": "pmo-10 2026-12-29T05:50: BOSS-Coordinator 05:17-05:45: one bundle after the freeze. pmo-11 2026-12-30T22:30: batch-11 = PR 310 and PR 313 on integ/batch-11; after the GRWB UAT END. About 2 h on the shared PC. pmo-11 2026-12-30T23:45: run 1 red at 22:45 (msedge 6, press test 3); GT-2 took 33 min, press test 9 min. Fix, then run again. pmo-11 2026-12-30T23:45: fix about 1 h, rerun about 45 min. pmo-11 2026-12-31T11:15: done: GT-2 passed on 6e7702f91 (cfa3038d3, 01:22).",
+        "actualFinish": "2026-12-31T01:22:00",
+        "notes": "pmo-10 2026-12-29T05:50: BOSS-Coordinator 05:17-05:45: one bundle after the freeze. pmo-11 2026-12-30T22:30: batch-11 = PR 310 and PR 313 on integ/batch-11; after the GRWB UAT END. About 2 h on the shared PC. pmo-11 2026-12-30T23:45: run 1 red at 22:45 (msedge 6, press test 3); GT-2 took 33 min, press test 9 min. Fix, then run again. pmo-11 2026-12-30T23:45: fix about 1 h, rerun about 45 min. pmo-11 2026-12-31T11:15: done: GT-2 passed on 6e7702f91 (cfa3038d3, 01:22). pmo-13 2027-01-02T00:45: links from 949, 950 taken off: the work overlapped, and the links stopped the Delay Diagnosis.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -20593,22 +20614,7 @@
             }
           },
           "taskGroupId": "31905cd1-9db6-436b-ba32-3b610f036140"
-        },
-        "predecessorLinks": [
-          {
-            "predecessorUid": 949,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
-          },
-          {
-            "predecessorUid": 950,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
-          }
-        ],
-        "actualFinish": "2026-12-31T01:22:00"
+        }
       },
       {
         "uid": 952,
@@ -21103,9 +21109,9 @@
         "uid": 629,
         "name": "🌑 β 版のリリースの準備(版・PR・Pages・タグ)",
         "start": "2026-12-12T09:34:00",
-        "finish": "2027-01-02T15:57:00",
+        "finish": "2027-01-02T20:42:00",
         "actualStart": "2026-12-12T09:34:00",
-        "actualStop": "2026-12-27T16:55:00",
+        "actualStop": "2027-01-02T00:45:00",
         "milestone": false,
         "notes": "pmo-9 2026-12-03T00:27: middle level (owner 12-03): a summary task of 7 tasks; its dates, actuals and links follow the children each round. The tasks are in the task group of the same name below.",
         "siblingIndex": 70,
@@ -21174,11 +21180,11 @@
         "uid": 230,
         "name": "🌑 develop → main の PR を出す(228 の GT-2 を通ったリリースの sha。GT-2 をもう一度回さない)",
         "start": "2026-12-21T01:18:00",
-        "finish": "2027-01-02T15:35:00",
+        "finish": "2027-01-02T20:20:00",
         "actualStart": "2026-12-21T01:18:00",
-        "actualStop": "2026-12-26T09:00:00",
+        "actualStop": "2027-01-02T00:45:00",
         "milestone": false,
-        "notes": "pmo-10 2026-12-26T02:45: PR 142 head moves to the rebuilt release (855) and leaves draft after the speed run (876). pmo-11 2026-12-30T22:30: the PR leaves draft after 835.",
+        "notes": "pmo-10 2026-12-26T02:45: PR 142 head moves to the rebuilt release (855) and leaves draft after the speed run (876). pmo-11 2026-12-30T22:30: the PR leaves draft after 835. pmo-13 2027-01-02T00:45: after 835. pmo-13 2027-01-02T00:45: links from 835 taken off: the work overlapped, and the links stopped the Delay Diagnosis. pmo-13 2027-01-02T00:45: actualStop moved to the status date: the PR only waits for 835, so the old stop made a delay of 6 days that is not one.",
         "parentTaskUid": 629,
         "siblingIndex": 1,
         "grs": {
@@ -21225,22 +21231,16 @@
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
-          },
-          {
-            "predecessorUid": 835,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
           }
         ]
       },
       {
         "uid": 231,
         "name": "🌖 オーナー: PR を見て main へ合流する(PR が出たらすぐ、タグ・Release まで 1 回の座りで)",
-        "start": "2027-01-02T15:35:00",
-        "finish": "2027-01-02T15:45:00",
+        "start": "2027-01-02T20:20:00",
+        "finish": "2027-01-02T20:30:00",
         "milestone": false,
-        "notes": "pmo-10 2026-12-21T01:25: approve and merge PR 142. 10 min placeholder (was 15). pmo-11 2026-12-30T22:30:  pmo-11 2026-12-30T23:45: ",
+        "notes": "pmo-10 2026-12-21T01:25: approve and merge PR 142. 10 min placeholder (was 15). pmo-11 2026-12-30T22:30:  pmo-11 2026-12-30T23:45:  pmo-13 2027-01-02T00:45: one sitting.",
         "parentTaskUid": 629,
         "siblingIndex": 2,
         "grs": {
@@ -21287,10 +21287,10 @@
       {
         "uid": 232,
         "name": "🌑 Pages の配備(gh workflow run pages.yml --ref main)",
-        "start": "2027-01-02T15:45:00",
-        "finish": "2027-01-02T15:47:00",
+        "start": "2027-01-02T20:30:00",
+        "finish": "2027-01-02T20:32:00",
         "milestone": false,
-        "notes": "pmo-10 2026-12-21T01:25: pages.yml starts by itself on the push to main; the last 6 runs took 72 to 90 s (gh run list). pmo-11 2026-12-30T22:30:  pmo-11 2026-12-30T23:45: ",
+        "notes": "pmo-10 2026-12-21T01:25: pages.yml starts by itself on the push to main; the last 6 runs took 72 to 90 s (gh run list). pmo-11 2026-12-30T22:30:  pmo-11 2026-12-30T23:45:  pmo-13 2027-01-02T00:45:",
         "parentTaskUid": 629,
         "siblingIndex": 3,
         "grs": {
@@ -21325,10 +21325,10 @@
       {
         "uid": 233,
         "name": "🌖 オーナー: Beta のタグを打ち、GitHub Release を作る",
-        "start": "2027-01-02T15:47:00",
-        "finish": "2027-01-02T15:57:00",
+        "start": "2027-01-02T20:32:00",
+        "finish": "2027-01-02T20:42:00",
         "milestone": false,
-        "notes": "pmo-10 2026-12-21T01:25: the GitHub Release is ready as a draft; the owner publishes it, which makes the tag. 10 min placeholder (was 15). pmo-11 2026-12-30T22:30:  pmo-11 2026-12-30T23:45: ",
+        "notes": "pmo-10 2026-12-21T01:25: the GitHub Release is ready as a draft; the owner publishes it, which makes the tag. 10 min placeholder (was 15). pmo-11 2026-12-30T22:30:  pmo-11 2026-12-30T23:45:  pmo-13 2027-01-02T00:45:",
         "parentTaskUid": 629,
         "siblingIndex": 4,
         "grs": {
@@ -21363,9 +21363,9 @@
       {
         "uid": 819,
         "name": "🌖 オーナー: OneDrive を戻す(合流・タグの座りの中で)",
-        "start": "2027-01-02T15:35:00",
-        "finish": "2027-01-02T15:40:00",
-        "notes": "pmo-10 2026-12-12T10:25: after the last heavy test (230). 5 min (PMO). pmo-11 2026-12-30T22:30: in the owner merge sitting. pmo-11 2026-12-30T23:45: ",
+        "start": "2027-01-02T20:20:00",
+        "finish": "2027-01-02T20:25:00",
+        "notes": "pmo-10 2026-12-12T10:25: after the last heavy test (230). 5 min (PMO). pmo-11 2026-12-30T22:30: in the owner merge sitting. pmo-11 2026-12-30T23:45:  pmo-13 2027-01-02T00:45: one sitting.",
         "parentTaskUid": 629,
         "grs": {
           "style": {
@@ -27029,10 +27029,10 @@
       {
         "uid": 750,
         "name": "🌑 6 回目の更新: grs-beta.html に β の版が出たことを確かめる(main への合流と Pages の配備の後)(統合役)",
-        "start": "2027-01-02T15:47:00",
-        "finish": "2027-01-02T15:52:00",
+        "start": "2027-01-02T20:32:00",
+        "finish": "2027-01-02T20:37:00",
         "milestone": false,
-        "notes": "pmo-9 2026-12-07T05:58: After the owner merges (231) and Pages deploys (232): compare the sha256 of the page with the file on main. 10 min placeholder (PMO). pmo-9 2026-12-07T06:13: now the 6th update (the beta build), after PR #38 and the update for the owner UI test. pmo-11 2026-12-30T22:30:  pmo-11 2026-12-30T23:45: ",
+        "notes": "pmo-9 2026-12-07T05:58: After the owner merges (231) and Pages deploys (232): compare the sha256 of the page with the file on main. 10 min placeholder (PMO). pmo-9 2026-12-07T06:13: now the 6th update (the beta build), after PR #38 and the update for the owner UI test. pmo-11 2026-12-30T22:30:  pmo-11 2026-12-30T23:45:  pmo-13 2027-01-02T00:45:",
         "siblingIndex": 96,
         "grs": {
           "style": {
@@ -27306,12 +27306,6 @@
             "lagFormat": 7
           },
           {
-            "predecessorUid": 19,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
-          },
-          {
             "predecessorUid": 20,
             "type": 1,
             "linkLag": 0,
@@ -27571,6 +27565,12 @@
           },
           {
             "predecessorUid": 649,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 1038,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -29490,11 +29490,11 @@
       },
       {
         "uid": 213,
-        "name": "🌑 接続が黙って切れる件(DFC-3340〜3342: ping・ページの下書き)の当て",
+        "name": "🌑 接続が黙って切れる件(DFC-3340・3342: ping)の当て",
         "start": "2027-01-03T19:47:00",
         "finish": "2027-01-03T21:02:00",
         "milestone": false,
-        "notes": "DFC-3341 の下書きは CR が要る(L)。 11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。 pmo-7 2026-11-28T08:01: BOSS 6th: the planned dates had passed; re-placed from now mechanically (no re-plan). pmo-8 2026-11-28T17:14: backlog with no seat; now waits the last develop merge (228), when hands are free (BOSS 6th, option 1). pmo-8 2026-11-28T17:14: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-28T17:12: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-28T22:30: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T06:57: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T07:16: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T07:21: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T07:29: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T10:13: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T10:38: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T12:56: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule.",
+        "notes": "DFC-3341 の下書きは CR が要る(L)。 11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。 pmo-7 2026-11-28T08:01: BOSS 6th: the planned dates had passed; re-placed from now mechanically (no re-plan). pmo-8 2026-11-28T17:14: backlog with no seat; now waits the last develop merge (228), when hands are free (BOSS 6th, option 1). pmo-8 2026-11-28T17:14: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-28T17:12: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-28T22:30: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T06:57: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T07:16: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T07:21: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T07:29: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T10:13: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T10:38: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T12:56: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-13 2027-01-02T00:45: DFC-3341 is a task of its own (BGQA170 q3); Codex reads DFC-3342 as already fixed.",
         "parentTaskUid": 649,
         "siblingIndex": 7,
         "grs": {
@@ -30743,11 +30743,11 @@
       },
       {
         "uid": 20,
-        "name": "🌑 実装待ちの残り(DFC-464・532〜562・582・630 ほか 35 行)の実装",
+        "name": "🌑 実装待ちの残り(DFC-532〜561・582・630 ほか 35 行)の実装",
         "start": "2027-01-03T17:17:00",
         "finish": "2027-01-03T18:47:00",
         "milestone": false,
-        "notes": "11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。 pmo-7 2026-11-28T08:01: BOSS 6th: the planned dates had passed; re-placed from now mechanically (no re-plan). pmo-8 2026-11-28T17:14: backlog with no seat; now waits the last develop merge (228), when hands are free (BOSS 6th, option 1). pmo-8 2026-11-28T17:14: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-28T17:12: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-28T22:30: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T06:57: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T07:16: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T07:21: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T07:29: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T10:13: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T10:38: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T12:56: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule.",
+        "notes": "11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。 pmo-7 2026-11-28T08:01: BOSS 6th: the planned dates had passed; re-placed from now mechanically (no re-plan). pmo-8 2026-11-28T17:14: backlog with no seat; now waits the last develop merge (228), when hands are free (BOSS 6th, option 1). pmo-8 2026-11-28T17:14: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-28T17:12: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-28T22:30: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T06:57: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T07:16: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T07:21: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T07:29: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T10:13: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T10:38: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T12:56: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-13 2027-01-02T00:45: DFC-464 and DFC-562 (the heavy mark) moved to a task of their own.",
         "parentTaskUid": 652,
         "siblingIndex": 1,
         "grs": {
@@ -30887,20 +30887,19 @@
       },
       {
         "uid": 19,
-        "name": "🌑 DFC-730(GP-1 編集権限の行は読み取り専用)の実装",
-        "start": "2027-01-03T21:47:00",
-        "finish": "2027-01-03T22:17:00",
+        "name": "🌑 CR-994: 編集できるグループの名を持つタスクグループのタスクの編集と削除を断る(DFC-730)",
+        "start": "2027-01-02T00:45:00",
+        "finish": "2027-01-02T06:30:00",
         "milestone": false,
-        "notes": "11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。 pmo-7 2026-11-28T08:01: BOSS 6th: the planned dates had passed; re-placed from now mechanically (no re-plan). pmo-8 2026-11-28T17:14: backlog with no seat; now waits the last develop merge (228), when hands are free (BOSS 6th, option 1). pmo-8 2026-11-28T17:14: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-28T17:12: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-28T22:30: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T06:57: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T07:16: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T07:21: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T07:29: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T10:13: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T10:38: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T12:56: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule.",
-        "parentTaskUid": 652,
+        "notes": "11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。 pmo-7 2026-11-28T08:01: BOSS 6th: the planned dates had passed; re-placed from now mechanically (no re-plan). pmo-8 2026-11-28T17:14: backlog with no seat; now waits the last develop merge (228), when hands are free (BOSS 6th, option 1). pmo-8 2026-11-28T17:14: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-28T17:12: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-28T22:30: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T06:57: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T07:16: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T07:21: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T07:29: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T10:13: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T10:38: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T12:56: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-13 2027-01-02T00:45: moved before the beta by the owner (BGQA170 q3 a): CR-994.",
+        "parentTaskUid": 626,
         "siblingIndex": 4,
         "grs": {
           "style": {
             "taskShape": "rectangle",
             "fill": {
               "color": {
-                "type": "palette",
-                "name": "green"
+                "type": "theme"
               },
               "opacityPercent": 100
             },
@@ -30912,22 +30911,8 @@
               "widthPx": 1
             }
           },
-          "taskGroupId": "f91bc2d0-784a-50a0-9013-38e25b79a4e4"
-        },
-        "predecessorLinks": [
-          {
-            "predecessorUid": 228,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
-          },
-          {
-            "predecessorUid": 234,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
-          }
-        ]
+          "taskGroupId": "456e7987-59d9-5f25-ab73-6e8865bae88e"
+        }
       },
       {
         "uid": 167,
@@ -31528,11 +31513,11 @@
       },
       {
         "uid": 269,
-        "name": "🌑 uid の最高水位と「行」と「タスクグループ」(F10 DFC-1066・F25 DFC-2174)の CR の起草と当て",
+        "name": "🌑 uid の最高水位と「行」と「タスクグループ」(F25 DFC-2174)の CR の起草と当て",
         "start": "2027-01-03T19:47:00",
         "finish": "2027-01-03T20:32:00",
         "milestone": false,
-        "notes": "棚卸しの 11 節。振る舞いが変わるので掃除の外。 11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。 pmo-7 2026-11-28T08:01: BOSS 6th: the planned dates had passed; re-placed from now mechanically (no re-plan). pmo-8 2026-11-28T17:14: backlog with no seat; now waits the last develop merge (228), when hands are free (BOSS 6th, option 1). pmo-8 2026-11-28T17:14: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-28T17:12: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-28T22:30: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T06:57: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T07:16: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T07:21: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T07:29: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T10:13: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T10:38: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T12:56: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule.",
+        "notes": "棚卸しの 11 節。振る舞いが変わるので掃除の外。 11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。 pmo-7 2026-11-28T08:01: BOSS 6th: the planned dates had passed; re-placed from now mechanically (no re-plan). pmo-8 2026-11-28T17:14: backlog with no seat; now waits the last develop merge (228), when hands are free (BOSS 6th, option 1). pmo-8 2026-11-28T17:14: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-28T17:12: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-28T22:30: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T06:57: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T07:16: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T07:21: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T07:29: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T10:13: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T10:38: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T12:56: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-13 2027-01-02T00:45: DFC-1066 is fixed by CR-984 (PR 378, bundle 24).",
         "parentTaskUid": 647,
         "siblingIndex": 6,
         "grs": {
@@ -31754,7 +31739,7 @@
         "start": "2026-11-04T19:00:00",
         "finish": "2027-01-03T21:47:00",
         "actualStart": "2026-11-04T19:00:00",
-        "actualStop": "2026-12-27T16:55:00",
+        "actualStop": "2027-01-02T00:45:00",
         "milestone": false,
         "notes": "pmo-9 2026-12-03T00:27: middle level (owner 12-03): a summary task of 8 tasks; its dates, actuals and links follow the children each round. The tasks are in the task group of the same name below.",
         "siblingIndex": 121,
@@ -32763,7 +32748,9 @@
         "name": "🌒 CR-953: 遅延診断 BD-1 のコードの確かめ(Verifier)",
         "start": "2026-12-30T23:20:00",
         "finish": "2026-12-31T00:30:00",
-        "notes": "pmo-11 2026-12-30T22:30:  pmo-11 2026-12-30T23:45: PR 320 under check. pmo-11 2026-12-30T23:45:  pmo-11 2026-12-31T11:15: done: PR 320 merged in bundle 13 (da86adc4b, 06:17).",
+        "actualStart": "2026-12-30T23:20:00",
+        "actualFinish": "2026-12-31T06:17:00",
+        "notes": "pmo-11 2026-12-30T22:30:  pmo-11 2026-12-30T23:45: PR 320 under check. pmo-11 2026-12-30T23:45:  pmo-11 2026-12-31T11:15: done: PR 320 merged in bundle 13 (da86adc4b, 06:17). pmo-13 2027-01-02T00:45: links from 960 taken off: the work overlapped, and the links stopped the Delay Diagnosis.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -32783,17 +32770,7 @@
             }
           },
           "taskGroupId": "ef123435-4537-49d5-ad6e-b548934e9419"
-        },
-        "predecessorLinks": [
-          {
-            "predecessorUid": 960,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
-          }
-        ],
-        "actualStart": "2026-12-30T23:20:00",
-        "actualFinish": "2026-12-31T06:17:00"
+        }
       },
       {
         "uid": 962,
@@ -32878,9 +32855,11 @@
       {
         "uid": 964,
         "name": "🌑 CR-954: GRS CLI の書き込みの決まりと配る仕組みのコード(Implementer)",
-        "start": "2026-12-31T00:30:00",
-        "finish": "2026-12-31T05:30:00",
-        "notes": "pmo-11 2026-12-30T22:30:  pmo-11 2026-12-30T23:45:  pmo-11 2026-12-31T11:15: PR 322 (created 01:19) checked; the text for the BGQA142 answers is left.",
+        "start": "2026-12-31T01:19:00",
+        "finish": "2027-01-01T00:32:00",
+        "actualStart": "2026-12-31T01:19:00",
+        "actualFinish": "2027-01-01T00:32:00",
+        "notes": "pmo-11 2026-12-30T22:30:  pmo-11 2026-12-30T23:45:  pmo-11 2026-12-31T11:15: PR 322 (created 01:19) checked; the text for the BGQA142 answers is left. pmo-13 2027-01-02T00:45: closed: PR 345 (CR-954) was merged 2027-01-01 00:32 JST (bundle 18). pmo-13 2027-01-02T00:45: links from 963, 985 taken off: the work overlapped, and the links stopped the Delay Diagnosis.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -32900,30 +32879,16 @@
             }
           },
           "taskGroupId": "765994a7-5980-4482-971d-ac98cbc8419e"
-        },
-        "predecessorLinks": [
-          {
-            "predecessorUid": 963,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
-          },
-          {
-            "predecessorUid": 985,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
-          }
-        ],
-        "actualStart": "2026-12-31T01:19:00",
-        "actualStop": "2026-12-31T11:00:00"
+        }
       },
       {
         "uid": 965,
         "name": "🌑 CR-954: GRS CLI の書き込みの決まりと配る仕組みの確かめ(Verifier)",
         "start": "2026-12-31T05:30:00",
         "finish": "2026-12-31T07:00:00",
-        "notes": "pmo-11 2026-12-30T22:30:  pmo-11 2026-12-30T23:45:  pmo-11 2026-12-31T11:15: PR 319 and PR 322 checked before the answers (BOSS-Coordinator); the answer text gets a short check in the bundle 14 task. Times are not measured.",
+        "actualStart": "2026-12-31T05:30:00",
+        "actualFinish": "2026-12-31T11:00:00",
+        "notes": "pmo-11 2026-12-30T22:30:  pmo-11 2026-12-30T23:45:  pmo-11 2026-12-31T11:15: PR 319 and PR 322 checked before the answers (BOSS-Coordinator); the answer text gets a short check in the bundle 14 task. Times are not measured. pmo-13 2027-01-02T00:45: links from 964 taken off: the work overlapped, and the links stopped the Delay Diagnosis.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -32946,27 +32911,21 @@
         },
         "predecessorLinks": [
           {
-            "predecessorUid": 964,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
-          },
-          {
             "predecessorUid": 956,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
           }
-        ],
-        "actualStart": "2026-12-31T05:30:00",
-        "actualFinish": "2026-12-31T11:00:00"
+        ]
       },
       {
         "uid": 966,
         "name": "🌑 CR-955: 古い GRS JSON のファイルの変換(変換器)の仕様(Designer)",
         "start": "2026-12-30T23:35:00",
         "finish": "2026-12-31T02:00:00",
-        "notes": "pmo-11 2026-12-30T22:30: BGQA137 q1 b, JCR-32: 4 keys, isPercentCompleteLabelVisible and the column value percentComplete; JCR-35 of CR-951. In the beta: beta users with GRS JSON 1.x files must open them in 2.0.0 (BOSS-Coordinator 12-30 22:00). pmo-11 2026-12-30T23:45: CR-955 (expected number): needed in the same bundle as the CR-949 code (BOSS-Coordinator 23:44). pmo-11 2026-12-30T23:45:  pmo-11 2026-12-31T11:15: done with PR 324.",
+        "actualStart": "2026-12-30T23:35:00",
+        "actualFinish": "2026-12-31T06:16:00",
+        "notes": "pmo-11 2026-12-30T22:30: BGQA137 q1 b, JCR-32: 4 keys, isPercentCompleteLabelVisible and the column value percentComplete; JCR-35 of CR-951. In the beta: beta users with GRS JSON 1.x files must open them in 2.0.0 (BOSS-Coordinator 12-30 22:00). pmo-11 2026-12-30T23:45: CR-955 (expected number): needed in the same bundle as the CR-949 code (BOSS-Coordinator 23:44). pmo-11 2026-12-30T23:45:  pmo-11 2026-12-31T11:15: done with PR 324. pmo-13 2027-01-02T00:45: links from 962 taken off: the work overlapped, and the links stopped the Delay Diagnosis.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -32986,17 +32945,7 @@
             }
           },
           "taskGroupId": "08aee500-f7c2-4d41-a740-6550d69fb0fa"
-        },
-        "predecessorLinks": [
-          {
-            "predecessorUid": 962,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
-          }
-        ],
-        "actualStart": "2026-12-30T23:35:00",
-        "actualFinish": "2026-12-31T06:16:00"
+        }
       },
       {
         "uid": 967,
@@ -33272,7 +33221,9 @@
         "name": "🌑 束13(PR 315・317・320・321・323・324: CR-949・CR-953・CR-955、計画ファイル)の GT-2 と押す試験、develop へ push(統合役)",
         "start": "2026-12-31T09:30:00",
         "finish": "2026-12-31T10:30:00",
-        "notes": "pmo-11 2026-12-30T22:30:  pmo-11 2026-12-30T23:45:  pmo-11 2026-12-31T11:15: done: GT-2 passed on 79008de54 (dd1e8aab1, 11:06); one flaky SWS-8 line fixed on the way (PR 323 again).",
+        "actualStart": "2026-12-31T06:16:00",
+        "actualFinish": "2026-12-31T11:06:00",
+        "notes": "pmo-11 2026-12-30T22:30:  pmo-11 2026-12-30T23:45:  pmo-11 2026-12-31T11:15: done: GT-2 passed on 79008de54 (dd1e8aab1, 11:06); one flaky SWS-8 line fixed on the way (PR 323 again). pmo-13 2027-01-02T00:45: links from 973 taken off: the work overlapped, and the links stopped the Delay Diagnosis.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -33305,16 +33256,8 @@
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
-          },
-          {
-            "predecessorUid": 973,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
           }
-        ],
-        "actualStart": "2026-12-31T06:16:00",
-        "actualFinish": "2026-12-31T11:06:00"
+        ]
       },
       {
         "uid": 975,
@@ -33504,7 +33447,7 @@
         "name": "🌒 CR-965: 版を 2.0.0 にそろえる(GRS JSON・Agent API。規則 10・IMPS-1014・版の試験・台帳、CLI の版の知らせと R2-2)(Implementer)",
         "start": "2027-01-01T05:39:00",
         "finish": "2027-01-01T07:15:00",
-        "notes": "pmo-11 2026-12-30T22:30: next-work.md item 7 and the 19:50 notes. pmo-11 2026-12-30T23:45:  pmo-11 2027-01-01T05:45: CR-965 started 05:39; draft PR target 07:30. pmo-11 2027-01-01T06:20: PR 351 head 0c4e76d31 at 06:12; another seat checks it (placeholder 1 h).",
+        "notes": "pmo-11 2026-12-30T22:30: next-work.md item 7 and the 19:50 notes. pmo-11 2026-12-30T23:45:  pmo-11 2027-01-01T05:45: CR-965 started 05:39; draft PR target 07:30. pmo-11 2027-01-01T06:20: PR 351 head 0c4e76d31 at 06:12; another seat checks it (placeholder 1 h). pmo-12 2027-01-01T16:25: done: PR 351 merged (204c1ad61, 06:20); GT-2 passed on de7045bd1 (bundle 20, 4d4c4b6cb, 07:23).",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -33534,7 +33477,7 @@
           }
         ],
         "actualStart": "2027-01-01T05:39:00",
-        "actualStop": "2027-01-01T06:12:00"
+        "actualFinish": "2027-01-01T07:23:00"
       },
       {
         "uid": 981,
@@ -33568,9 +33511,9 @@
       {
         "uid": 982,
         "name": "🌑 リリースノートの書き足し(Codex の下書きは PC の temp\\release-drafts\\)(Implementer)",
-        "start": "2027-01-01T07:15:00",
-        "finish": "2027-01-01T11:15:00",
-        "notes": "pmo-11 2026-12-30T22:30:  pmo-11 2026-12-30T23:45: ",
+        "start": "2027-01-02T01:00:00",
+        "finish": "2027-01-02T06:00:00",
+        "notes": "pmo-11 2026-12-30T22:30:  pmo-11 2026-12-30T23:45:  pmo-13 2027-01-02T00:45: Codex writes the limits of the six defects that stay and the Mac sentence, then the notes.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -33603,9 +33546,9 @@
       {
         "uid": 983,
         "name": "🌑 リリースノートの文を確かめる(別の席、規則 07)(Reviewer)",
-        "start": "2027-01-01T11:15:00",
-        "finish": "2027-01-01T12:15:00",
-        "notes": "pmo-11 2026-12-30T22:30:  pmo-11 2026-12-30T23:45: ",
+        "start": "2027-01-02T06:00:00",
+        "finish": "2027-01-02T07:00:00",
+        "notes": "pmo-11 2026-12-30T22:30:  pmo-11 2026-12-30T23:45:  pmo-13 2027-01-02T00:45: before bundle 25.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -33675,7 +33618,9 @@
         "name": "🌑 オーナー: BGQA142 問 8-2・BGQA143 問 9・BGQA147 問 1・2 に答える",
         "start": "2026-12-30T23:45:00",
         "finish": "2026-12-31T10:24:00",
-        "notes": "pmo-11 2026-12-30T23:45: CR-954 code waits for this. pmo-11 2026-12-31T11:15: BGQA142 to 145 mostly answered (JDG-5037..5047); q8-2 of BGQA142 (where GRS Relay saves) is open. pmo-11 2026-12-31T11:15: deadline 13:00: bundle 14 waits for these answers and is on the longest road. pmo-11 2026-12-31T11:20: correction (BOSS-Coordinator 11:12): all four were answered at 10:24; nothing is left.",
+        "actualStart": "2026-12-30T23:45:00",
+        "actualFinish": "2026-12-31T10:24:00",
+        "notes": "pmo-11 2026-12-30T23:45: CR-954 code waits for this. pmo-11 2026-12-31T11:15: BGQA142 to 145 mostly answered (JDG-5037..5047); q8-2 of BGQA142 (where GRS Relay saves) is open. pmo-11 2026-12-31T11:15: deadline 13:00: bundle 14 waits for these answers and is on the longest road. pmo-11 2026-12-31T11:20: correction (BOSS-Coordinator 11:12): all four were answered at 10:24; nothing is left. pmo-13 2027-01-02T00:45: links from 963 taken off: the work overlapped, and the links stopped the Delay Diagnosis.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -33695,17 +33640,7 @@
             }
           },
           "taskGroupId": "3ce7f125-7fe1-4a3c-90fa-a5bdedb6fa00"
-        },
-        "predecessorLinks": [
-          {
-            "predecessorUid": 963,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
-          }
-        ],
-        "actualStart": "2026-12-30T23:45:00",
-        "actualFinish": "2026-12-31T10:24:00"
+        }
       },
       {
         "uid": 986,
@@ -33889,7 +33824,9 @@
         "name": "🌑 CR-959: GRS Relay のフォルダの許可(BGQA142 問 8-2)の仕様とコードと確かめ(PR 344・345)",
         "start": "2026-12-31T18:50:00",
         "finish": "2027-01-01T01:00:00",
-        "notes": "pmo-11 2026-12-31T11:15: placeholder: code 2 h, check 1 h. pmo-11 2026-12-31T11:20: moved out of bundle 14 into bundle 15 (BOSS-Coordinator 11:12). pmo-11 2026-12-31T21:50: PR 344 (CR-959 spec) and PR 345 (code) under review; placeholder end. pmo-11 2027-01-01T00:45: done: PR 344 and 345 in bundle 18.",
+        "actualStart": "2026-12-31T18:50:00",
+        "actualFinish": "2027-01-01T00:26:00",
+        "notes": "pmo-11 2026-12-31T11:15: placeholder: code 2 h, check 1 h. pmo-11 2026-12-31T11:20: moved out of bundle 14 into bundle 15 (BOSS-Coordinator 11:12). pmo-11 2026-12-31T21:50: PR 344 (CR-959 spec) and PR 345 (code) under review; placeholder end. pmo-11 2027-01-01T00:45: done: PR 344 and 345 in bundle 18. pmo-13 2027-01-02T00:45: links from 1002 taken off: the work overlapped, and the links stopped the Delay Diagnosis.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -33909,17 +33846,7 @@
             }
           },
           "taskGroupId": "765994a7-5980-4482-971d-ac98cbc8419e"
-        },
-        "predecessorLinks": [
-          {
-            "predecessorUid": 1002,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
-          }
-        ],
-        "actualStart": "2026-12-31T18:50:00",
-        "actualFinish": "2027-01-01T00:26:00"
+        }
       },
       {
         "uid": 992,
@@ -34006,7 +33933,9 @@
         "name": "🌑 変換ページの直しの票 BGQA151 を作る(Designer)",
         "start": "2026-12-31T16:45:00",
         "finish": "2026-12-31T17:15:00",
-        "notes": "pmo-11 2026-12-31T11:15: BOSS-Coordinator 12-31 11:09: propose after the GRS spec is settled, then the owner rules. pmo-11 2026-12-31T16:45: done: the converter page ballot (BGQA151) was drafted before the spec settled (BOSS-Coordinator 14:34, step 1). Times not measured.",
+        "actualStart": "2026-12-31T14:40:00",
+        "actualFinish": "2026-12-31T16:00:00",
+        "notes": "pmo-11 2026-12-31T11:15: BOSS-Coordinator 12-31 11:09: propose after the GRS spec is settled, then the owner rules. pmo-11 2026-12-31T16:45: done: the converter page ballot (BGQA151) was drafted before the spec settled (BOSS-Coordinator 14:34, step 1). Times not measured. pmo-13 2027-01-02T00:45: links from 989 taken off: the work overlapped, and the links stopped the Delay Diagnosis.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -34026,24 +33955,16 @@
             }
           },
           "taskGroupId": "08aee500-f7c2-4d41-a740-6550d69fb0fa"
-        },
-        "predecessorLinks": [
-          {
-            "predecessorUid": 989,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
-          }
-        ],
-        "actualStart": "2026-12-31T14:40:00",
-        "actualFinish": "2026-12-31T16:00:00"
+        }
       },
       {
         "uid": 995,
         "name": "🌑 オーナー: 変換ページの直しの票 BGQA151 に答える",
         "start": "2026-12-31T16:00:00",
         "finish": "2026-12-31T16:38:00",
-        "notes": "pmo-11 2026-12-31T11:15:  pmo-11 2026-12-31T16:45: done: BGQA151 answered 16:38 (step 1 achieved).",
+        "actualStart": "2026-12-31T16:00:00",
+        "actualFinish": "2026-12-31T16:38:00",
+        "notes": "pmo-11 2026-12-31T11:15:  pmo-11 2026-12-31T16:45: done: BGQA151 answered 16:38 (step 1 achieved). pmo-13 2027-01-02T00:45: links from 994 taken off: the work overlapped, and the links stopped the Delay Diagnosis.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -34063,17 +33984,7 @@
             }
           },
           "taskGroupId": "3ce7f125-7fe1-4a3c-90fa-a5bdedb6fa00"
-        },
-        "predecessorLinks": [
-          {
-            "predecessorUid": 994,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
-          }
-        ],
-        "actualStart": "2026-12-31T16:00:00",
-        "actualFinish": "2026-12-31T16:38:00"
+        }
       },
       {
         "uid": 996,
@@ -34277,7 +34188,9 @@
         "name": "🌑 GRS Relay のフォルダの許可の名と文の票 BGQA150 を作る(Designer)",
         "start": "2026-12-31T11:20:00",
         "finish": "2026-12-31T11:50:00",
-        "notes": "pmo-11 2026-12-31T11:20: BOSS-Coordinator 11:12; names are external: Opus checks.",
+        "actualStart": "2026-12-31T11:20:00",
+        "actualFinish": "2026-12-31T11:50:00",
+        "notes": "pmo-11 2026-12-31T11:20: BOSS-Coordinator 11:12; names are external: Opus checks. pmo-13 2027-01-02T00:45: closed: BGQA150 was answered; the work times are the planned ones, not measured.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -34311,8 +34224,10 @@
         "uid": 1002,
         "name": "🌑 オーナー: BGQA150(GRS Relay のフォルダの許可の名と文)に答える(締め 12-31 23:00)",
         "start": "2026-12-31T11:50:00",
-        "finish": "2026-12-31T20:00:00",
-        "notes": "pmo-11 2026-12-31T11:20: placeholder answer time 14:00; the code has slack until the bundle 15 GT-2 (01-01 03:15). pmo-11 2026-12-31T16:45: open (3 questions) with two PC checks of about 25 min; placeholder 20:00.",
+        "finish": "2026-12-31T19:02:00",
+        "actualStart": "2026-12-31T11:50:00",
+        "actualFinish": "2026-12-31T19:02:00",
+        "notes": "pmo-11 2026-12-31T11:20: placeholder answer time 14:00; the code has slack until the bundle 15 GT-2 (01-01 03:15). pmo-11 2026-12-31T16:45: open (3 questions) with two PC checks of about 25 min; placeholder 20:00. pmo-13 2027-01-02T00:45: closed: the answered sheet is stored at 19:02 JST.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -34382,9 +34297,11 @@
       {
         "uid": 1004,
         "name": "🌑 オーナー: 12 時間で残った直しを β の後に回すか決める(手 2)",
-        "start": "2027-01-02T09:00:00",
-        "finish": "2027-01-02T09:15:00",
-        "notes": "pmo-11 2026-12-31T16:45: owner hours start 09:00. pmo-11 2026-12-31T21:50: still 01-02 09:00 (owner hours), so the end stays 01-02 15:57 although the UAT is earlier. pmo-11 2027-01-01T00:45: still 01-02 09:00; bundle 19 may slip about 50 min before the forecast moves (the 12 h fixes must end by 09:00).",
+        "start": "2027-01-01T23:33:00",
+        "finish": "2027-01-02T00:29:00",
+        "actualStart": "2027-01-01T23:33:00",
+        "actualFinish": "2027-01-02T00:29:00",
+        "notes": "pmo-11 2026-12-31T16:45: owner hours start 09:00. pmo-11 2026-12-31T21:50: still 01-02 09:00 (owner hours), so the end stays 01-02 15:57 although the UAT is earlier. pmo-11 2027-01-01T00:45: still 01-02 09:00; bundle 19 may slip about 50 min before the forecast moves (the 12 h fixes must end by 09:00). pmo-13 2027-01-02T00:45: done: the owner answered BGQA170 q3 a (7 defects before the beta, the rest after); start = the BGQA170 sheet.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -34404,15 +34321,7 @@
             }
           },
           "taskGroupId": "3ce7f125-7fe1-4a3c-90fa-a5bdedb6fa00"
-        },
-        "predecessorLinks": [
-          {
-            "predecessorUid": 903,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
-          }
-        ]
+        }
       },
       {
         "uid": 1005,
@@ -34543,7 +34452,9 @@
         "name": "🌑 束18(PR 344・345: CR-959、PR 346: CR-960)の GT-2 と押す試験、develop へ push(統合役)",
         "start": "2027-01-01T00:00:00",
         "finish": "2027-01-01T00:26:00",
-        "notes": "pmo-11 2026-12-31T21:50:  pmo-11 2027-01-01T00:45: done: GT-2 passed on 79e18da11 (7029f8a02, 00:26). Start not measured.",
+        "actualStart": "2027-01-01T00:00:00",
+        "actualFinish": "2027-01-01T00:26:00",
+        "notes": "pmo-11 2026-12-31T21:50:  pmo-11 2027-01-01T00:45: done: GT-2 passed on 79e18da11 (7029f8a02, 00:26). Start not measured. pmo-13 2027-01-02T00:45: links from 991, 1007 taken off: the work overlapped, and the links stopped the Delay Diagnosis.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -34566,26 +34477,12 @@
         },
         "predecessorLinks": [
           {
-            "predecessorUid": 991,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
-          },
-          {
-            "predecessorUid": 1007,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
-          },
-          {
             "predecessorUid": 1008,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
           }
-        ],
-        "actualStart": "2027-01-01T00:00:00",
-        "actualFinish": "2027-01-01T00:26:00"
+        ]
       },
       {
         "uid": 1010,
@@ -34666,7 +34563,9 @@
         "name": "🌑 束19(PR 347: DFC-4181、PR 348: CR-963、PR 349: CR-961)の全体の試験と GT-2、develop へ push(統合役)",
         "start": "2027-01-01T05:00:00",
         "finish": "2027-01-01T05:36:00",
-        "notes": "pmo-11 2027-01-01T00:45:  pmo-11 2027-01-01T03:40: the full run starts between 05:30 and 07:00 (BOSS-Coordinator 03:30). pmo-11 2027-01-01T05:45: done: GT-2 passed (042baeea6, 05:36), with plan 061df587e; CI was still running. Start not measured.",
+        "actualStart": "2027-01-01T05:00:00",
+        "actualFinish": "2027-01-01T05:36:00",
+        "notes": "pmo-11 2027-01-01T00:45:  pmo-11 2027-01-01T03:40: the full run starts between 05:30 and 07:00 (BOSS-Coordinator 03:30). pmo-11 2027-01-01T05:45: done: GT-2 passed (042baeea6, 05:36), with plan 061df587e; CI was still running. Start not measured. pmo-13 2027-01-02T00:45: links from 1010, 1015 taken off: the work overlapped, and the links stopped the Delay Diagnosis.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -34689,19 +34588,7 @@
         },
         "predecessorLinks": [
           {
-            "predecessorUid": 1010,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
-          },
-          {
             "predecessorUid": 1011,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
-          },
-          {
-            "predecessorUid": 1015,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -34712,9 +34599,7 @@
             "linkLag": 0,
             "lagFormat": 7
           }
-        ],
-        "actualStart": "2027-01-01T05:00:00",
-        "actualFinish": "2027-01-01T05:36:00"
+        ]
       },
       {
         "uid": 1013,
@@ -34748,9 +34633,9 @@
       {
         "uid": 1014,
         "name": "🌑 最終テスト: GRS が書き出した MSPDI を MSP が読めるかを確かめる(オーナーの PC、オーナーが PC を約 30 分離れる)(統合役)",
-        "start": "2027-01-01T13:00:00",
-        "finish": "2027-01-01T13:30:00",
-        "notes": "pmo-11 2027-01-01T00:45: added to the final test by the owner (00:41). Owner hours; the owner leaves the PC. pmo-11 2027-01-01T05:45: kept at 13:00-13:30 (BOSS-Coordinator 05:40).",
+        "start": "2027-01-02T18:30:00",
+        "finish": "2027-01-02T18:35:00",
+        "notes": "pmo-11 2027-01-01T00:45: added to the final test by the owner (00:41). Owner hours; the owner leaves the PC. pmo-11 2027-01-01T05:45: kept at 13:00-13:30 (BOSS-Coordinator 05:40). pmo-12 2027-01-01T16:25: about 2 min of MS Project check, on the rebuilt version or before it. pmo-13 2027-01-02T00:45: on the release build. The sample checks of 22:49 and 00:19 passed with exit code 0.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -34773,13 +34658,7 @@
         },
         "predecessorLinks": [
           {
-            "predecessorUid": 926,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
-          },
-          {
-            "predecessorUid": 1013,
+            "predecessorUid": 855,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -34849,7 +34728,7 @@
         "name": "🌑 オーナー: BGQA157 問 8-2・BGQA159(2 問)・BGQA160(1 問)に答える",
         "start": "2027-01-01T10:00:00",
         "finish": "2027-01-01T10:30:00",
-        "notes": "pmo-11 2027-01-01T03:40: expected about 10:00; before the UAT (14:10).",
+        "notes": "pmo-11 2027-01-01T03:40: expected about 10:00; before the UAT (14:10). pmo-12 2027-01-01T16:25: taken as done by the UAT start; the PMO has no separate report of the answers.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -34869,7 +34748,1448 @@
             }
           },
           "taskGroupId": "3ce7f125-7fe1-4a3c-90fa-a5bdedb6fa00"
+        },
+        "actualStart": "2027-01-01T10:00:00",
+        "actualFinish": "2027-01-01T16:25:00"
+      },
+      {
+        "uid": 1018,
+        "name": "🌑 UAT の前の Edge の拡張の試験(止める不具合 0)",
+        "start": "2027-01-01T14:57:00",
+        "finish": "2027-01-01T15:07:00",
+        "actualStart": "2027-01-01T14:57:00",
+        "actualFinish": "2027-01-01T15:07:00",
+        "notes": "pmo-12 2027-01-01T16:25: done 14:57-15:07; 0 blocking defects, 1 finding went to CR-976.",
+        "parentTaskUid": 626,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "31905cd1-9db6-436b-ba32-3b610f036140"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 926,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 1019,
+        "name": "🌑 CR-976: Edge の拡張の試験で見つかった 1 件の直しと確かめ(PR 362・363、束 23)",
+        "start": "2027-01-01T15:07:00",
+        "finish": "2027-01-01T16:25:00",
+        "actualStart": "2027-01-01T15:07:00",
+        "actualFinish": "2027-01-01T16:25:00",
+        "notes": "pmo-12 2027-01-01T16:25: done: fixed and checked, passed; goes into bundle 23.",
+        "parentTaskUid": 626,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "765994a7-5980-4482-971d-ac98cbc8419e"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 1018,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 1020,
+        "name": "🌑 束23(CR-976 ほか)の GT-2 と押す試験、develop へ push(統合役、UAT の後)",
+        "start": "2027-01-01T19:26:00",
+        "finish": "2027-01-01T21:03:00",
+        "actualStart": "2027-01-01T19:26:00",
+        "actualFinish": "2027-01-01T21:03:00",
+        "notes": "pmo-12 2027-01-01T16:25: after the UAT, about 1 h. pmo-13 2027-01-02T00:45: done: GT-2 failed at once at 19:26, passed 20:33-21:03; pushed as 909a2e415. Ran beside the UAT, so the link from the UAT is taken off.",
+        "parentTaskUid": 626,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "31905cd1-9db6-436b-ba32-3b610f036140"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 1019,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 1021,
+        "name": "🌑 束24(PR 369・370・375・376・377・378・381)の組み立てと GT-2、develop へ push(統合役)",
+        "start": "2027-01-01T21:17:00",
+        "finish": "2027-01-02T01:25:00",
+        "actualStart": "2027-01-01T21:17:00",
+        "actualStop": "2027-01-02T00:45:00",
+        "notes": "pmo-13 2027-01-02T00:45: first merge 21:17 JST (git log of integ/batch-24), last head 00:19, GO for GT-2 00:33; CR-986 (PR 381) went into bundle 24. Later half: GT-2 35 min and push.",
+        "parentTaskUid": 626,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "31905cd1-9db6-436b-ba32-3b610f036140"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 1020,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 1022,
+        "name": "🌑 束24 の速さの測定(統合役)",
+        "start": "2027-01-02T01:25:00",
+        "finish": "2027-01-02T01:50:00",
+        "notes": "pmo-13 2027-01-02T00:45: 15-25 min like bundle 23; needs the GO of BOSSBOSS.",
+        "parentTaskUid": 626,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "31905cd1-9db6-436b-ba32-3b610f036140"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 1021,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 1023,
+        "name": "🌑 CR-992: 休日を稼働日にした例外日の時間帯を MSPDI に書く(PR 383)",
+        "start": "2027-01-01T23:31:00",
+        "finish": "2027-01-02T01:30:00",
+        "actualStart": "2027-01-01T23:31:00",
+        "actualStop": "2027-01-02T00:45:00",
+        "notes": "pmo-13 2027-01-02T00:45: verification started 00:32.",
+        "parentTaskUid": 626,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "456e7987-59d9-5f25-ab73-6e8865bae88e"
         }
+      },
+      {
+        "uid": 1024,
+        "name": "🌑 CR-971: 材料と費用の割り当ての量を保つ(PR 373、CR-992 と同じ束)",
+        "start": "2027-01-01T08:27:00",
+        "finish": "2027-01-02T03:00:00",
+        "actualStart": "2027-01-01T08:27:00",
+        "actualStop": "2027-01-02T00:45:00",
+        "notes": "pmo-13 2027-01-02T00:45: PR 358 08:27 JST; BGQA166 r3 q3 then the last sample check.",
+        "parentTaskUid": 626,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "456e7987-59d9-5f25-ab73-6e8865bae88e"
+        }
+      },
+      {
+        "uid": 1025,
+        "name": "🌑 CR-985: 検索ウィンドウの状態を診断結果と進捗状況に分ける(仕様 PR 374)",
+        "start": "2027-01-01T21:00:00",
+        "finish": "2027-01-02T02:30:00",
+        "actualStart": "2027-01-01T21:00:00",
+        "actualStop": "2027-01-02T00:45:00",
+        "notes": "pmo-13 2027-01-02T00:45: code started 00:01.",
+        "parentTaskUid": 626,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "456e7987-59d9-5f25-ab73-6e8865bae88e"
+        }
+      },
+      {
+        "uid": 1026,
+        "name": "🌑 CR-987: Mac では修飾キーを Cmd・Option と書く(仕様 PR 382)",
+        "start": "2027-01-01T23:51:00",
+        "finish": "2027-01-02T02:30:00",
+        "actualStart": "2027-01-01T23:51:00",
+        "actualStop": "2027-01-02T00:45:00",
+        "notes": "pmo-13 2027-01-02T00:45: code started 00:11.",
+        "parentTaskUid": 626,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "456e7987-59d9-5f25-ab73-6e8865bae88e"
+        }
+      },
+      {
+        "uid": 1027,
+        "name": "🌑 CR-988: 大きな日程の展開の後の最初のスクロールを速くする(DFC-4197 の前半)",
+        "start": "2027-01-02T00:45:00",
+        "finish": "2027-01-02T04:45:00",
+        "notes": "pmo-13 2027-01-02T00:45: Codex draft, one spec line, code, check; built on PR 370.",
+        "parentTaskUid": 626,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "456e7987-59d9-5f25-ab73-6e8865bae88e"
+        }
+      },
+      {
+        "uid": 1028,
+        "name": "🌑 CR-989: 変換のコマンドが元のファイルと前の変換先を壊さない(DFC-4125・4126)",
+        "start": "2027-01-02T00:31:00",
+        "finish": "2027-01-02T03:00:00",
+        "actualStart": "2027-01-02T00:31:00",
+        "actualStop": "2027-01-02T00:45:00",
+        "notes": "pmo-13 2027-01-02T00:45: seat started 00:31, draft ready.",
+        "parentTaskUid": 626,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "456e7987-59d9-5f25-ab73-6e8865bae88e"
+        }
+      },
+      {
+        "uid": 1029,
+        "name": "🌑 CR-990: JSON の保存で主担当が替わらない(DFC-4121)",
+        "start": "2027-01-02T00:31:00",
+        "finish": "2027-01-02T03:00:00",
+        "actualStart": "2027-01-02T00:31:00",
+        "actualStop": "2027-01-02T00:45:00",
+        "notes": "pmo-13 2027-01-02T00:45: seat started 00:31, draft ready.",
+        "parentTaskUid": 626,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "456e7987-59d9-5f25-ab73-6e8865bae88e"
+        }
+      },
+      {
+        "uid": 1030,
+        "name": "🌑 CR-991: 文書が替わった後に前の文書の選択や修正を効かせない(DFC-4194・4158)",
+        "start": "2027-01-02T00:45:00",
+        "finish": "2027-01-02T05:45:00",
+        "notes": "pmo-13 2027-01-02T00:45: spec decision on Ctrl+R (selection is let go), then code. Large CR cycle measured at 4-5 h.",
+        "parentTaskUid": 626,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "456e7987-59d9-5f25-ab73-6e8865bae88e"
+        }
+      },
+      {
+        "uid": 1031,
+        "name": "🌑 CR-993: 同じひな形の 2 つのファイルの合流で別のタスクを書き換えない(DFC-4186・4191)",
+        "start": "2027-01-02T00:45:00",
+        "finish": "2027-01-02T07:00:00",
+        "notes": "pmo-13 2027-01-02T00:45: the largest of the seven.",
+        "parentTaskUid": 626,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "456e7987-59d9-5f25-ab73-6e8865bae88e"
+        }
+      },
+      {
+        "uid": 1032,
+        "name": "🌑 束25a(CR-971・985・987・989・990・992)の組み立てと GT-2、develop へ push(統合役。03:00 で締める)",
+        "start": "2027-01-02T03:00:00",
+        "finish": "2027-01-02T05:30:00",
+        "notes": "pmo-13 2027-01-02T00:45: closes at 03:00 whatever is ready; a late CR goes to the next bundle (BOSS-Coordinator 00:43). Assembling 1 h, GT-2 30 min, one retry 1 h.",
+        "parentTaskUid": 626,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "31905cd1-9db6-436b-ba32-3b610f036140"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 1021,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 1023,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 1024,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 1025,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 1026,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 1028,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 1029,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 1033,
+        "name": "🌑 束25b を別の作業木で前もって組む(空いた Claude の席 1 本。push はしない)",
+        "start": "2027-01-02T05:00:00",
+        "finish": "2027-01-02T07:00:00",
+        "notes": "pmo-13 2027-01-02T00:45: runs beside the GT-2 of bundle 25a.",
+        "parentTaskUid": 626,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "31905cd1-9db6-436b-ba32-3b610f036140"
+        }
+      },
+      {
+        "uid": 1034,
+        "name": "🌑 束25b(CR-988・991・993・994)の組み立てと GT-2、develop へ push(統合役。07:00 で締める)",
+        "start": "2027-01-02T07:00:00",
+        "finish": "2027-01-02T09:30:00",
+        "notes": "pmo-13 2027-01-02T00:45: closes at 07:00. Assembling 1 h, GT-2 30 min, one retry 1 h (4 of the 9 bundles 15-23 failed the first run).",
+        "parentTaskUid": 626,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "31905cd1-9db6-436b-ba32-3b610f036140"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 1032,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 1033,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 1027,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 1030,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 1031,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 19,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 1035,
+        "name": "🌑 束25 の速さの測定(統合役)",
+        "start": "2027-01-02T09:30:00",
+        "finish": "2027-01-02T10:00:00",
+        "notes": "pmo-13 2027-01-02T00:45: needs the GO of BOSSBOSS.",
+        "parentTaskUid": 626,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "31905cd1-9db6-436b-ba32-3b610f036140"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 1034,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 1036,
+        "name": "🌑 オーナー: UAT 2 回目(束25 の版、必須の部)",
+        "start": "2027-01-02T10:00:00",
+        "finish": "2027-01-02T13:00:00",
+        "notes": "pmo-13 2027-01-02T00:45: the required part of the sheet is 122 min; breaks and writing added.",
+        "parentTaskUid": 626,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "3ce7f125-7fe1-4a3c-90fa-a5bdedb6fa00"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 1034,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 1035,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 900,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 1037,
+        "name": "🌑 MS Project と GRS の動きの文書づくり(Codex が書き、別の Codex と Opus が検証。β を止めない)",
+        "start": "2027-01-02T01:30:00",
+        "finish": "2027-01-02T09:30:00",
+        "notes": "pmo-13 2027-01-02T00:45: BOSS-Coordinator 00:36, from the free field of BGQA166. No line to the beta: it does not hold the beta.",
+        "parentTaskUid": 626,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "456e7987-59d9-5f25-ab73-6e8865bae88e"
+        }
+      },
+      {
+        "uid": 1038,
+        "name": "🌑 β の後の修正計画(BGQA170 問 3 の残件)",
+        "start": "2027-01-03T21:00:00",
+        "finish": "2027-01-05T23:00:00",
+        "milestone": false,
+        "notes": "pmo-13 2027-01-02T00:45: owner BGQA170 q3: put the rest into the fix plan. Dates follow the children.",
+        "siblingIndex": 120,
+        "grs": {
+          "style": {
+            "taskShape": "chevron",
+            "fill": {
+              "color": {
+                "type": "palette",
+                "name": "blue"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "c0c96600-803c-5be2-bca5-426cea13eab4"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 234,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 1039,
+        "name": "🌑 DFC-3341: GRS Relay で編集中にブラウザーが落ちても作業を残す(下書きの保存)",
+        "start": "2027-01-03T21:00:00",
+        "finish": "2027-01-04T02:00:00",
+        "notes": "pmo-13 2027-01-02T00:45: large; the specification is decided first (CR-838).",
+        "parentTaskUid": 1038,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "4708efdd-c384-569b-b955-faef84d2d8ed"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 234,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 1040,
+        "name": "🌑 DFC-4149(消える依存線): 合流で消えた依存線を一覧に出す",
+        "start": "2027-01-03T21:00:00",
+        "finish": "2027-01-04T00:00:00",
+        "notes": "pmo-13 2027-01-02T00:45: medium.",
+        "parentTaskUid": 1038,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "4708efdd-c384-569b-b955-faef84d2d8ed"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 234,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 1041,
+        "name": "🌑 DFC-4148(長さ 0 分の実績): 時差の違うファイルの合流で、長さ 0 分の実績に違う終了時刻を付けない",
+        "start": "2027-01-04T00:00:00",
+        "finish": "2027-01-04T05:00:00",
+        "notes": "pmo-13 2027-01-02T00:45: large; the same reading code as DFC-4149 and DFC-4130, so one after another.",
+        "parentTaskUid": 1038,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "4708efdd-c384-569b-b955-faef84d2d8ed"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 234,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 1040,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 1042,
+        "name": "🌑 DFC-4130(スロープ): 時差の違うファイルの合流で、スロープを短くしない",
+        "start": "2027-01-04T05:00:00",
+        "finish": "2027-01-04T10:00:00",
+        "notes": "pmo-13 2027-01-02T00:45: large; the same reading code.",
+        "parentTaskUid": 1038,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "4708efdd-c384-569b-b955-faef84d2d8ed"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 234,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 1041,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 1043,
+        "name": "🌑 DFC-4175(休みの日のシフト): 全体日程シフトで、先のタスクの終わりを後のタスクの始まりより遅くしない",
+        "start": "2027-01-03T21:00:00",
+        "finish": "2027-01-04T02:00:00",
+        "notes": "pmo-13 2027-01-02T00:45: large; the specification is decided first.",
+        "parentTaskUid": 1038,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "4708efdd-c384-569b-b955-faef84d2d8ed"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 234,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 1044,
+        "name": "🌑 DFC-4197(全選択のドラッグ): 約 1 万件のタスクを全部選んだドラッグで画面を止めない",
+        "start": "2027-01-04T02:00:00",
+        "finish": "2027-01-04T07:00:00",
+        "notes": "pmo-13 2027-01-02T00:45: large; the owner put it after the beta (01-01 22:42). The first scroll is CR-988.",
+        "parentTaskUid": 1038,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "4708efdd-c384-569b-b955-faef84d2d8ed"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 234,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 1043,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 1045,
+        "name": "🌑 残りの不具合 1 重い: 印 ⛔ の行の直し(2 件)",
+        "start": "2027-01-03T21:00:00",
+        "finish": "2027-01-04T01:00:00",
+        "notes": "pmo-13 2027-01-02T00:45: 4 h placeholder. Rows: DFC-464 DFC-562",
+        "parentTaskUid": 1038,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "4708efdd-c384-569b-b955-faef84d2d8ed"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 234,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 1046,
+        "name": "🌑 残りの不具合 2 重い見込み: 実機で確かめてから直しを決める行(5 件)",
+        "start": "2027-01-04T01:00:00",
+        "finish": "2027-01-04T05:00:00",
+        "notes": "pmo-13 2027-01-02T00:45: Codex could not settle these from the code. DFC-4141: Chromium empties the file at the picker. Rows: DFC-4141 DFC-4177 DFC-4178 DFC-4129 DFC-943",
+        "parentTaskUid": 1038,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "4708efdd-c384-569b-b955-faef84d2d8ed"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 234,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 1045,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 1047,
+        "name": "🌑 残りの不具合 3 中: 未検討の行の仕分け(34 件)",
+        "start": "2027-01-04T05:00:00",
+        "finish": "2027-01-04T08:00:00",
+        "notes": "pmo-13 2027-01-02T00:45: Codex sorts, Opus checks. Rows: DFC-3575 DFC-3576 DFC-3585 DFC-3632 DFC-3633 DFC-3634 DFC-3721 DFC-3711 DFC-3725 DFC-3726 DFC-3727 DFC-3771 DFC-3852 DFC-3862 DFC-3921 DFC-4010 DFC-4025 DFC-4030 DFC-4031 DFC-4038 DFC-4040 DFC-4054 DFC-4056 DFC-4083 DFC-4084 DFC-4085 DFC-4086 DFC-4089 DFC-4091 DFC-4092 DFC-4093 DFC-4094 DFC-4176 DFC-4185",
+        "parentTaskUid": 1038,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "4708efdd-c384-569b-b955-faef84d2d8ed"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 234,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 1046,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 1048,
+        "name": "🌑 残りの不具合 4 中: 仕様が決まっている行のコードの直し(42 件)",
+        "start": "2027-01-04T08:00:00",
+        "finish": "2027-01-04T20:00:00",
+        "notes": "pmo-13 2027-01-02T00:45: PMO placement: 12 h with several Codex writers. Rows: DFC-611 DFC-679 DFC-687 DFC-704 DFC-726 DFC-1057 DFC-1062 DFC-1606 DFC-1695 DFC-1816 DFC-2643 DFC-2730 DFC-2870 DFC-3431 DFC-3434 DFC-3435 DFC-3437 DFC-3438 DFC-3439 DFC-3440 DFC-3441 DFC-3442 DFC-3443 DFC-3444 DFC-3445 DFC-3450 DFC-3452 DFC-3454 DFC-3455 DFC-3682 DFC-3731 DFC-3732 DFC-3736 DFC-3740 DFC-3741 DFC-3743 DFC-3744 DFC-3749 DFC-3858 DFC-4045 DFC-4075 DFC-4088",
+        "parentTaskUid": 1038,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "4708efdd-c384-569b-b955-faef84d2d8ed"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 234,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 1047,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 1049,
+        "name": "🌑 残りの不具合 5 中: 仕様の穴(仕様待ち・裁定待ち・状態の書き方が違う行)(65 件)",
+        "start": "2027-01-04T08:00:00",
+        "finish": "2027-01-05T08:00:00",
+        "notes": "pmo-13 2027-01-02T00:45: PMO placement: 24 h. Rows: DFC-631 DFC-641 DFC-711 DFC-760 DFC-788 DFC-946 DFC-1005 DFC-1070 DFC-1283 DFC-1284 DFC-1657 DFC-1675 DFC-2144 DFC-2175 DFC-2321 DFC-2473 DFC-2560 DFC-2561 DFC-2562 DFC-2563 DFC-2564 DFC-2565 DFC-2566 DFC-2567 DFC-2568 DFC-2645 DFC-2681 DFC-2690 DFC-2691 DFC-2692 DFC-2694 DFC-2695 DFC-2705 DFC-2706 DFC-2760 DFC-2761 DFC-2766 DFC-2770 DFC-2876 DFC-3391 DFC-3426 DFC-3427 DFC-3428 DFC-3429 DFC-3448 DFC-3564 DFC-3594 DFC-3582 DFC-3583 DFC-3550 DFC-3681 DFC-3734 DFC-3735 DFC-3738 DFC-3780 DFC-3861 DFC-4036 DFC-4051 DFC-4082 DFC-4090 DFC-869 DFC-3781 DFC-3782 DFC-3783 DFC-3784",
+        "parentTaskUid": 1038,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "4708efdd-c384-569b-b955-faef84d2d8ed"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 234,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 1047,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 1050,
+        "name": "🌑 残りの不具合 6 実測: Codex が「もう直っている」と読んだ行を確かめて閉じる(67 件)",
+        "start": "2027-01-04T08:00:00",
+        "finish": "2027-01-04T14:00:00",
+        "notes": "pmo-13 2027-01-02T00:45: PMO placement: 5 min a row. Rows: DFC-1221 DFC-374 DFC-487 DFC-569 DFC-582 DFC-637 DFC-781 DFC-784 DFC-786 DFC-971 DFC-1016 DFC-1020 DFC-1058 DFC-1061 DFC-1063 DFC-1064 DFC-1961 DFC-2190 DFC-2250 DFC-2469 DFC-2569 DFC-2855 DFC-2693 DFC-3342 DFC-3432 DFC-3436 DFC-3453 DFC-3620 DFC-3584 DFC-3586 DFC-3619 DFC-3720 DFC-3722 DFC-3774 DFC-3855 DFC-3925 DFC-3927 DFC-3931 DFC-4028 DFC-4067 DFC-4068 DFC-4071 DFC-4074 DFC-4076 DFC-4077 DFC-4078 DFC-4079 DFC-4080 DFC-4081 DFC-4087 DFC-4109 DFC-4120 DFC-4122 DFC-4123 DFC-4124 DFC-4146 DFC-4179 DFC-4180 DFC-4181 DFC-4182 DFC-4183 DFC-4184 DFC-4187 DFC-4192 DFC-4193 DFC-4195 DFC-4196",
+        "parentTaskUid": 1038,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "4708efdd-c384-569b-b955-faef84d2d8ed"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 234,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 1051,
+        "name": "🌑 残りの不具合 7 実測: 出荷ビルドで押して閉じる行(131 件)",
+        "start": "2027-01-04T14:00:00",
+        "finish": "2027-01-05T02:00:00",
+        "notes": "pmo-13 2027-01-02T00:45: PMO placement: 5 min a row; needs the PC. Rows: DFC-1225 DFC-485 DFC-571 DFC-583 DFC-616 DFC-620 DFC-623 DFC-627 DFC-635 DFC-638 DFC-640 DFC-655 DFC-667 DFC-685 DFC-699 DFC-709 DFC-750 DFC-787 DFC-855 DFC-1023 DFC-1024 DFC-1068 DFC-1143 DFC-1041 DFC-1131 DFC-1132 DFC-1282 DFC-1300 DFC-1285 DFC-1320 DFC-1427 DFC-1428 DFC-1461 DFC-1471 DFC-1472 DFC-1473 DFC-1466 DFC-1467 DFC-1468 DFC-1469 DFC-1667 DFC-1785 DFC-1810 DFC-1811 DFC-1820 DFC-2071 DFC-2118 DFC-2143 DFC-2161 DFC-2304 DFC-2312 DFC-2313 DFC-2316 DFC-2380 DFC-2413 DFC-2414 DFC-2417 DFC-2426 DFC-2446 DFC-2447 DFC-2448 DFC-2449 DFC-2461 DFC-2464 DFC-2465 DFC-2471 DFC-2472 DFC-2513 DFC-2570 DFC-2571 DFC-2800 DFC-2644 DFC-2697 DFC-2720 DFC-2722 DFC-2891 DFC-2962 DFC-3007 DFC-3132 DFC-3280 DFC-3375 DFC-3376 DFC-3377 DFC-3378 DFC-3379 DFC-3394 DFC-3430 DFC-3460 DFC-3468 DFC-3493 DFC-3504 DFC-3730 DFC-3739 DFC-3742 DFC-3844 DFC-3845 DFC-3859 DFC-3922 DFC-3923 DFC-3863 DFC-3926 DFC-3928 DFC-3929 DFC-3930 DFC-4026 DFC-4027 DFC-4033 DFC-4034 DFC-4035 DFC-4037 DFC-4039 DFC-4041 DFC-4042 DFC-4043 DFC-4046 DFC-4047 DFC-4049 DFC-4050 DFC-4057 DFC-4059 DFC-4060 DFC-4061 DFC-4062 DFC-4063 DFC-4064 DFC-4065 DFC-4066 DFC-4069 DFC-4070 DFC-4072 DFC-4189",
+        "parentTaskUid": 1038,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "4708efdd-c384-569b-b955-faef84d2d8ed"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 234,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 1050,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 1052,
+        "name": "🌑 残りの不具合 8 軽い: 改善要望と問いの行(38 件)",
+        "start": "2027-01-05T08:00:00",
+        "finish": "2027-01-05T20:00:00",
+        "notes": "pmo-13 2027-01-02T00:45: PMO placement: 12 h. Rows: DFC-1348 DFC-1350 DFC-2608 DFC-2696 DFC-2890 DFC-2907 DFC-2971 DFC-3070 DFC-3071 DFC-3506 DFC-3539 DFC-3565 DFC-3574 DFC-4052 DFC-4053 DFC-4095 DFC-4096 DFC-4100 DFC-4102 DFC-4103 DFC-4104 DFC-4127 DFC-4132 DFC-4134 DFC-4135 DFC-4136 DFC-4137 DFC-4140 DFC-4144 DFC-4145 DFC-4147 DFC-4150 DFC-4151 DFC-4154 DFC-4156 DFC-4157 DFC-4159 DFC-4160",
+        "parentTaskUid": 1038,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "4708efdd-c384-569b-b955-faef84d2d8ed"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 234,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 1049,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 1053,
+        "name": "🌑 修正計画の取り込みと GT-2・push(統合役、束に分ける)",
+        "start": "2027-01-05T20:00:00",
+        "finish": "2027-01-05T23:00:00",
+        "notes": "pmo-13 2027-01-02T00:45: PMO placement: the last of several bundles.",
+        "parentTaskUid": 1038,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "4708efdd-c384-569b-b955-faef84d2d8ed"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 234,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 1039,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 1041,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 1042,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 1044,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 1045,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 1046,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 1047,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 1048,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 1049,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 1050,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 1051,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 1052,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 1054,
+        "name": "🌑 MS Project と GRS の動きの文書を仕様書の asset に移し、仕様の本文から参照する",
+        "start": "2027-01-03T21:00:00",
+        "finish": "2027-01-04T01:00:00",
+        "notes": "pmo-13 2027-01-02T00:45: BOSS-Coordinator 00:36, from the free field of BGQA166.",
+        "parentTaskUid": 1038,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "4708efdd-c384-569b-b955-faef84d2d8ed"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 234,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 1037,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
       }
     ],
     "taskGroups": [
@@ -36150,6 +37470,29 @@
         },
         "representativeTaskUid": 611,
         "showMode": "hiddenUntilZoomIn"
+      },
+      {
+        "id": "456e7987-59d9-5f25-ab73-6e8865bae88e",
+        "name": "β の前の残り: 束 24・束 25(UAT の直しと BGQA170 の 7 件)",
+        "parentTaskGroupId": "5321b390-7f24-598b-8fb6-6de6c53cf32f",
+        "siblingIndex": 101,
+        "style": {
+          "color": {
+            "type": "theme"
+          }
+        }
+      },
+      {
+        "id": "4708efdd-c384-569b-b955-faef84d2d8ed",
+        "name": "β の後の修正計画(BGQA170 問 3 の残件)",
+        "parentTaskGroupId": "c0c96600-803c-5be2-bca5-426cea13eab4",
+        "siblingIndex": 6,
+        "style": {
+          "color": {
+            "type": "theme"
+          }
+        },
+        "representativeTaskUid": 1038
       }
     ],
     "baselineTasks": [
@@ -40477,6 +41820,22 @@
         "name": "PMO child session"
       },
       "changeDescription": "Plan change at 06:20 JST on 01-01 (BOSS-Coordinator 06:12). CR-965 head PR 351 0c4e76d31 at 06:12, check to about 07:15; task 981 done (plan files at 2.0.0, 87adf49e7). Full test 4 07:15-10:15, grs-beta.html PR and owner merge to 10:55, UAT 10:55-17:25 with a break for the MS Project check 13:00-13:30, the 12 h fixes to 01-02 05:25. The owner decision stays 01-02 09:00, so the forecast stays 01-02 15:57. Previous plan saved (87adf49e7)."
+    },
+    {
+      "changedAt": "2027-01-01T07:30:00Z",
+      "changedBy": {
+        "editorType": "agent",
+        "name": "PMO child session"
+      },
+      "changeDescription": "Plan change at 16:25 JST on 01-01 (BOSS-Coordinator 16:24). CR-965 done (bundle 20), full test 4 done as the bundle 20-22 GT-2 runs (39329e5fc, 13:50). Edge extension test 14:57-15:07 done, 0 blocking defects; CR-976 (PR 362, 363) fixed and checked, into bundle 23. UAT started 16:25 on 39329e5fc (6 h slot, required steps 122 min); bundle 23 GT-2 after the UAT; the 12 h fixes to 01-02 10:25, owner decision 10:25, full test 5 10:40-13:40, owner final check 15:40-16:40, beta 01-02 17:22. Previous plan saved (39329e5fc)."
+    },
+    {
+      "changedAt": "2027-01-01T15:45:00Z",
+      "changedBy": {
+        "editorType": "agent",
+        "name": "PMO child session"
+      },
+      "changeDescription": "Plan change at 00:45 JST on 01-02 (BOSS-Coordinator 00:31 and 00:36; owner BGQA170 q3 and q4). Bundle 23 done (909a2e415). Bundle 24 holds seven PRs, CR-986 included, and is at GT-2. Bundle 25a (CR-971, 985, 987, 989, 990, 992) closes at 03:00 and bundle 25b (CR-988, 991, 993, 994) at 07:00; then a second UAT, one round of fixes, the release build and the owner check. The six defects left for after the beta are one task each and the other open defect rows are eight bundles by weight. Two tasks for the document on how MS Project and GRS behave. Beta forecast: early 01-02 12:00, normal 01-02 20:42, late 01-03 19:00. Previous plan saved (6b1530cbc)."
     }
   ]
 }
