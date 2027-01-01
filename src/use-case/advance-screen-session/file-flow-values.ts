@@ -37,7 +37,6 @@ export interface FileFlowMergeCandidate {
 export type FileFlowWriteForm =
   | { readonly kind: 'save' }
   | { readonly kind: 'export'; readonly format: string }
-  | { readonly kind: 'beforeFixOverwrite' }
   | { readonly kind: 'beforeFixBackup' }
   | { readonly kind: 'delayReportExport' | 'delayFixRecordExport'; readonly text: string; readonly suggestedFileName: string }
 
@@ -616,7 +615,7 @@ const REGION_TABLE = regionTable<FileFlowValues, FileFlowValuesEvent, FileFlowVa
         },
         documentFileSaved: {
           writingDocumentFile: [
-            { to: 'idle', effect: 'issueDelayFixBundle' },
+            { to: 'idle' },
           ],
         },
         diagnosticFixBackupSaved: {
@@ -841,7 +840,7 @@ type FileFlowValuesTableParts = {
     readonly answerOverwriteQuestion: 'confirmationAnswered'
     readonly answerBaselineQuestion: 'confirmationAnswered'
     readonly answerMissingReferenceQuestion: 'confirmationAnswered'
-    readonly issueDelayFixBundle: 'documentFileSaved' | 'diagnosticFixBackupSaved'
+    readonly issueDelayFixBundle: 'diagnosticFixBackupSaved'
     readonly carryOutOwedAction: 'newDocumentEntryPressed' | 'confirmationAnswered'
   }>
   readonly root: {
@@ -931,7 +930,7 @@ function heldOpenRouteOf(values: FileFlowValues): FileFlowOpenRoute {
 
 /** @purity pure */
 function isWriteBeforeFix(writeForm: FileFlowWriteForm): boolean {
-  return writeForm.kind === 'beforeFixOverwrite' || writeForm.kind === 'beforeFixBackup'
+  return writeForm.kind === 'beforeFixBackup'
 }
 
 // Spec: IMPS-1053, IMPS-1054, IMPS-986, OP-4, QN-5, OP-13, OP-19

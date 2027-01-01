@@ -135,7 +135,10 @@ const rigOf = (on: Standing = {}, options: RigOptions = {}, first: Document = DO
       leaveStartupTemplate: () => { order.push('leaveStartupTemplate') },
       forgetFitForNoPlace: () => { order.push('forgetFitForNoPlace') },
     },
-    documentFileFlow: { forgetOpenedFile: () => { order.push('forgetOpenedFile') } },
+    documentFileFlow: {
+      forgetOpenedFile: () => { order.push('forgetOpenedFile') },
+      forgetUndoneFixTelling: () => { order.push('forgetUndoneFixTelling') },
+    },
     changeAudience: {
       deliver: (document: Document, isScheduleDataUpdated: boolean) => {
         order.push(`deliver(held ${heldIsNew()})`)

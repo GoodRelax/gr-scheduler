@@ -17,7 +17,7 @@ import {
 import { DELAY_FIX_KINDS, type FixLogRow, type FixLogWriter, type FixProposalRow } from './delay-fixes'
 import { propertyRowOf, type DelayFixChoice, type DelayFixKind, type DelayFixLink, type DelayFixValue } from './delay-fix-methods'
 import type { ScheduleData, Task } from './schedule-entities'
-import type { ActualToPlannedDurationPercentOf } from './progress-status'
+import { progressStatus, type ProgressStatus, type ActualToPlannedDurationPercentOf } from './progress-status'
 import { assigneeNamesByTaskUid, compareInstants, plannedFinishOf, plannedStartInstantsOf } from './schedule-search'
 
 // Spec: DT-1, DK-1, DK-2, DX-9
@@ -40,6 +40,7 @@ export type DelayReportReason =
 export interface DelayReportRow {
   readonly taskUid: number
   readonly status: DelayReportStatus
+  readonly progressStatus: ProgressStatus
   readonly name: string
   readonly assigneeNames: readonly string[]
   readonly actualToPlannedDurationPercent: number | null
@@ -150,6 +151,7 @@ function rowOf(task: Task, status: DelayReportStatus, report: DelayDiagnosisRepo
   return {
     taskUid: task.uid,
     status,
+    progressStatus: progressStatus(task),
     name: task.name ?? '',
     assigneeNames: facts.assignees,
     actualToPlannedDurationPercent: facts.percentOf === null ? null : facts.percentOf(task),

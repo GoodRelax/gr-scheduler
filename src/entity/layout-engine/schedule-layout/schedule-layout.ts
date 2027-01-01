@@ -74,6 +74,7 @@ import {
   outlineWidthOf,
   planHeightOf,
   shapeHeightOf,
+  unnamedOutlineWidthOf,
 } from './shape-cross-sections'
 import { dateAtX, rulerTierOf, serialOf, snapMinutesOf, snappedInstantAtX, timeAxisOf } from './time-axis'
 
@@ -630,10 +631,10 @@ export function documentLayoutOf(
   shownTaskUids: ReadonlySet<number> | null = null,
   // Why: the UF-75 reader of the use case layer; without it the Actual to Planned Duration Label shows no percent.
   percentOf: ((task: Task) => number) | null = null,
+  onlyTaskGroupIds: ReadonlySet<string> | null = null,
 ): DocumentLayout {
   const settings = drawnSettingsOf(storedSettings)
   const { pxPerDay } = timeAxisOf(storedSettings, regions)
-
   const rows = taskGroupRowsOf(schedule, settings, groupDepthCap, shownTaskUids)
 
   const membersByGroup = membersByGroupOf(schedule)
@@ -657,7 +658,7 @@ export function documentLayoutOf(
   const stackTierGap = verticalGapOf(settings)
   let capStop: StackSafetyCapStop | null = null
 
-  for (const row of rows) {
+  for (const row of onlyTaskGroupIds === null ? rows : rows.filter((one) => onlyTaskGroupIds.has(one.id))) {
     const tasksToPlace = (membersByGroup.get(row.id) ?? [])
       // Why: TV-3 and FR-003 -- a task the filter leaves out is not laid, so the Stack Tiers stack what is drawn.
       .filter((text) => shownTaskUids === null || shownTaskUids.has(text.uid))
@@ -759,6 +760,7 @@ export function documentLayoutOf(
 
     measured.forEach(/** @purity non-pure */ (item, index) => {
       const stackTier = stackTierOf[index]!
+      const { startSlopePx, finishSlopePx, isStartSlopeUnset, isFinishSlopeUnset } = placedSlopeOf(item.task, item.slope)
       placements.push({
         taskUid: item.task.uid,
         taskGroupId: row.id,
@@ -768,7 +770,7 @@ export function documentLayoutOf(
         x: item.x,
         width: item.width,
         isPlanOnOneDay: item.oneDay,
-        ...placedSlopeOf(item.task, item.slope),
+        startSlopePx, finishSlopePx, isStartSlopeUnset, isFinishSlopeUnset,
         y: tops[stackTier]! + drawnEdgeOverhangOf(item.kind, item.outline) + labelLiftOf(item.kind, settings),
         outlineWidth: item.outline,
         height: shapeHeightOf(item.kind, settings),
@@ -787,9 +789,7 @@ export function documentLayoutOf(
         labelFontSize: item.font,
         outsideLabel: item.outsideLabel,
         outsideLabelWidth: item.outsideLabelWidth,
-        occupiedX0: item.occupiedX0,
-        occupiedX1: item.occupiedX1,
-        deadlineX: item.deadlineX,
+        occupiedX0: item.occupiedX0, occupiedX1: item.occupiedX1, deadlineX: item.deadlineX,
       })
       widest = Math.max(widest, item.occupiedX1)
       leftmost = Math.min(leftmost, item.occupiedX0)
@@ -935,13 +935,44 @@ export function mayReachStackSafetyCap(schedule: ScheduleData, drawn: DrawnSetti
 // Spec: FR-016, FR-018, ST-7, T-068
 // Why: with no pin and no task group over the stack cap, no row is taken away, so no task need be stacked.
 /** @purity pure */
-export function taskGroupIdsAtZoomY(...probe: Parameters<typeof taskGroupPlacesAtZoomY>): readonly string[] {
-  const [schedule, settings, , zoomY] = probe
+export function taskGroupIdsAtZoomY(
+  schedule: ScheduleData,
+  settings: DocumentSettings,
+  regions: ScreenRegions,
+  zoomY: number,
+  taskGroupControlsHeightPx?: number,
+): readonly string[] {
   const drawn = drawnSettingsOf(withVerticalZoomRatio(settings, zoomY))
   if (pinnedTaskGroupIdsOf(drawn).length === 0 && !mayReachStackSafetyCap(schedule, drawn)) {
     return taskGroupRowsOf(schedule, drawn, undefined, null).map((row) => row.id)
   }
-  return taskGroupPlacesAtZoomY(...probe).map((one) => one.taskGroupId)
+  return taskGroupPlacesAtZoomY(schedule, settings, regions, zoomY, taskGroupControlsHeightPx).map((one) => one.taskGroupId)
+}
+
+const BAND_ROUNDING_ROOM = 1 + 1e-9
+
+// Spec: FR-016, BC-2, LF-2, LF-3, DS-13, ST-7
+// Why: a band holds at most one Stack Tier per Task; null rules none out (a pin or ST-7 reads other rows).
+/** @purity pure */
+function taskGroupIdsMaybeAsTallAs(heightPx: number, schedule: ScheduleData, storedSettings: DocumentSettings): ReadonlySet<string> | null {
+  const settings = drawnSettingsOf(storedSettings)
+  if (pinnedTaskGroupIdsOf(settings).length > 0 || mayReachStackSafetyCap(schedule, settings)) return null
+  const taskCounts = new Map<string, number>()
+  let widestOutline = unnamedOutlineWidthOf(settings)
+  for (const { grs } of schedule.tasks ?? []) {
+    taskCounts.set(grs.taskGroupId, (taskCounts.get(grs.taskGroupId) ?? 0) + 1)
+    widestOutline = Math.max(widestOutline, outlineWidthOf(grs.style.stroke, settings))
+  }
+  const kinds = Object.keys(settings.shapeHeightOf) as readonly ShapeKind[]
+  const tallestStackTier = Math.max(...kinds.map((kind) => drawnExtentOf(kind, settings, widestOutline))) + verticalGapOf(settings)
+  const floor = Math.max(bandFloorOf(1, settings), bandFloorOf(2, settings))
+  const maybe = new Set<string>()
+  for (const { id, minHeightPx } of schedule.taskGroups ?? []) {
+    const stacked = Math.max(1, taskCounts.get(id) ?? 0) * tallestStackTier
+    const tallest = Math.max(stacked, floor, drawnMinHeightPxOf(minHeightPx, settings))
+    if (tallest * BAND_ROUNDING_ROOM >= heightPx) maybe.add(id)
+  }
+  return maybe
 }
 
 // Spec: FR-016, T-068, IMPS-1486
@@ -952,14 +983,12 @@ export function taskGroupPlacesAtZoomY(
   regions: ScreenRegions,
   zoomY: number,
   taskGroupControlsHeightPx?: number,
+  onlyHeightsAtLeastPx?: number,
 ): readonly TaskGroupPlacement[] {
-  return layoutFromSchedule(
-    schedule,
-    withVerticalZoomRatio(settings, zoomY),
-    regions,
-    undefined,
-    taskGroupControlsHeightPx,
-  ).taskGroups
+  const zoomed = withVerticalZoomRatio(settings, zoomY)
+  const onlyIds = onlyHeightsAtLeastPx === undefined ? null : taskGroupIdsMaybeAsTallAs(onlyHeightsAtLeastPx, schedule, zoomed)
+  if (onlyIds?.size === 0) return []
+  return layoutFromSchedule(schedule, zoomed, regions, undefined, taskGroupControlsHeightPx, null, null, onlyIds).taskGroups
 }
 
 // <generated -- do not edit by hand>

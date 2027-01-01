@@ -12,13 +12,14 @@ import {
   withDayWidthPx,
   withVerticalZoomRatio,
   type DocumentSettings,
+  type DrawnSettings,
   type StoredViewPlace,
 } from '../../document-model/document-settings/document-settings'
-import { dateTextOf, type CalendarDay, type ScheduleData, type Task } from '../../document-model/schedule/schedule'
+import { dateTextOf, type CalendarDay, type ScheduleData } from '../../document-model/schedule/schedule'
 import { drawnSettingsOf, type ScreenRegions } from '../screen-regions/screen-regions'
 import { placedTaskGroupsOf } from './placed-task-groups'
-import { layoutFromSchedule, type LayoutInView } from './schedule-layout'
-import { zoomYAtPlanHeightFloor } from './shape-cross-sections'
+import { documentLayoutOf, layoutInView, type DocumentLayout, type LayoutInView } from './schedule-layout'
+import { drawnExtentOf, zoomYAtPlanHeightFloor } from './shape-cross-sections'
 import { dateAtX, xFromDay } from './time-axis'
 
 export interface FitToScreen {
@@ -41,10 +42,23 @@ export interface NotStoredZoom {
 
 const FIT_VERTICAL_ZOOM_RATIO = 1
 
+type PlacedTaskGroups = ReturnType<typeof placedTaskGroupsOf>
+
+const LEAST_HEIGHT_ROUNDING_ROOM = 1 - 1e-9
+
+// Spec: LF-2, LF-3, FR-098
+// Why: each drawn task group is at least one empty Stack Tier high, so the count rules out a depth that cannot fit.
 /** @purity pure */
-function deepestPlacedDepth(schedule: ScheduleData, settings: DocumentSettings, shownTaskUids: ReadonlySet<number> | null): number {
+function leastHeightAtCap(placed: PlacedTaskGroups, pinnedIds: ReadonlySet<string>, cap: number, drawn: DrawnSettings): number {
+  const count = placed.filter((row) => row.depth <= cap && !pinnedIds.has(row.id)).length
+  const least = count * drawnExtentOf('rectangle', drawn) + Math.max(0, count - 1) * drawn.taskGroupGapPx
+  return least * LEAST_HEIGHT_ROUNDING_ROOM
+}
+
+/** @purity pure */
+function deepestPlacedDepth(placed: PlacedTaskGroups): number {
   let deepest = 0
-  for (const row of placedTaskGroupsOf(schedule, shownTaskUids, new Set(pinnedTaskGroupIdsOf(settings)))) {
+  for (const row of placed) {
     if (row.depth > deepest) deepest = row.depth
   }
   return Math.min(deepest, SETTINGS_CONSTANTS.maxGroupDepth)
@@ -66,9 +80,11 @@ const FIT_SOLVE_STEPS = 6
 // Why: a width closer than half a pixel to the room draws the same picture.
 const FIT_WIDTH_TOLERANCE_PX = 0.5
 
+// Why: no width or height of the run reads the view place, so only the last run is set in the view.
 interface FitRun {
   readonly zoomX: number
   readonly run: LayoutInView
+  readonly laid: DocumentLayout
 }
 
 // Spec: FR-055, LF-16, IMPS-808
@@ -84,11 +100,12 @@ function fitsTaskGroupLanes(run: LayoutInView, regions: ScreenRegions): boolean 
 /** @purity pure */
 function deepestFittingDepth(
   deepest: number,
+  mayFitAtCap: (cap: number) => boolean,
   runAtCap: (cap: number) => LayoutInView,
   fits: (run: LayoutInView) => boolean,
 ): number {
-  for (let candidate = deepest; candidate >= 1; candidate--) {
-    if (fits(runAtCap(candidate))) return candidate
+  for (let candidate = deepest; candidate > 1; candidate--) {
+    if (mayFitAtCap(candidate) && fits(runAtCap(candidate))) return candidate
   }
   return 1
 }
@@ -114,18 +131,23 @@ function isWidthSettled(run: LayoutInView, room: number): boolean {
 // Why: the widest run that fits; when none does (the labels alone are wider), the narrowest one.
 /** @purity pure */
 function widthFittedRun(
-  runAtX: (zoomX: number) => LayoutInView,
+  laidAtX: (zoomX: number) => DocumentLayout,
   from: number,
   room: number,
   zoom: NotStoredZoom,
 ): FitRun {
-  const tried: FitRun[] = [{ zoomX: from, run: runAtX(from) }]
+  /** @purity pure */
+  const fitRunAt = (zoomX: number): FitRun => {
+    const laid = laidAtX(zoomX)
+    return { zoomX, run: laid.laidOut, laid }
+  }
+  const tried: FitRun[] = [fitRunAt(from)]
   for (let step = 1; step < FIT_SOLVE_STEPS; step++) {
     const last = tried[tried.length - 1]!
     if (isWidthSettled(last.run, room)) break
     const next = clampedZoom(nextFitZoomX(last, tried[tried.length - 2], room), zoom)
     if (!(next > 0) || tried.some((one) => one.zoomX === next)) break
-    tried.push({ zoomX: next, run: runAtX(next) })
+    tried.push(fitRunAt(next))
   }
   const fitting = tried.filter((one) => one.run.contentWidth <= room)
   const pool = fitting.length > 0 ? fitting : tried
@@ -175,11 +197,11 @@ function fitOfEmpty(stored: StoredViewPlace, deepest: number, floorZoomY: number
 /** @purity pure */
 function fitOfReached(
   reached: { readonly zoomY: number; readonly depth: number; readonly fitted: FitRun },
+  chosen: LayoutInView,
   margin: number,
   stored: StoredViewPlace,
   floorZoomY: number,
 ): FitToScreen {
-  const chosen = reached.fitted.run
   const left = fittedLeftEdge(chosen, margin)
   const topEdgeTaskGroupId =
     chosen.taskGroups.find((taskGroup) => taskGroup.isPinned !== true)?.taskGroupId ?? stored.topEdgeTaskGroupId
@@ -208,18 +230,19 @@ export function fitZoom(
   zoom: NotStoredZoom,
   taskGroupControlsHeightPx?: number,
   shownTaskUids: ReadonlySet<number> | null = null,
-  percentOf: ((task: Task) => number) | null = null,
+  percentOf: Parameters<typeof documentLayoutOf>[6] = null,
 ): FitToScreen {
   const drawn = drawnSettingsOf(settings)
   const floorZoomY = zoomYAtPlanHeightFloor(drawn)
-  const deepest = deepestPlacedDepth(schedule, settings, shownTaskUids)
-  const runAt = (zoomX: number, zoomY: number, cap: number): LayoutInView =>
-    layoutFromSchedule(
-      schedule, withVerticalZoomRatio(withDayWidthPx(settings, zoomX * UNIT_DAY_WIDTH_PX), zoomY), regions, cap,
-      taskGroupControlsHeightPx, shownTaskUids, percentOf,
-    )
+  const pinnedIds = new Set(pinnedTaskGroupIdsOf(settings))
+  const placed = placedTaskGroupsOf(schedule, shownTaskUids, pinnedIds)
+  const deepest = deepestPlacedDepth(placed)
+  const settingsAt = (zoomX: number, zoomY: number): DocumentSettings =>
+    withVerticalZoomRatio(withDayWidthPx(settings, zoomX * UNIT_DAY_WIDTH_PX), zoomY)
+  const laidAt = (zoomX: number, zoomY: number, cap: number): DocumentLayout =>
+    documentLayoutOf(schedule, settingsAt(zoomX, zoomY), regions, cap, taskGroupControlsHeightPx, shownTaskUids, percentOf)
 
-  const atUnity = runAt(1, floorZoomY, deepest)
+  const atUnity = laidAt(1, floorZoomY, deepest).laidOut
   const stored = storedViewPlaceOf(settings)
   if (atUnity.taskGroups.length === 0 && atUnity.stackSafetyCapReached === null) {
     return fitOfEmpty(stored, deepest, floorZoomY)
@@ -229,12 +252,19 @@ export function fitZoom(
   const from = atUnity.contentWidth <= 0 ? 1 : clampedZoom(room / atUnity.contentWidth, zoom)
   const fits = (run: LayoutInView): boolean => fitsTaskGroupLanes(run, regions)
   const reached = reachedFit(
-    deepestFittingDepth(deepest, (cap) => runAt(from, floorZoomY, cap), fits),
+    deepestFittingDepth(
+      deepest,
+      (cap) => leastHeightAtCap(placed, pinnedIds, cap, drawnSettingsOf(settingsAt(from, floorZoomY))) <= regions.taskGroupLanes.height,
+      (cap) => laidAt(from, floorZoomY, cap).laidOut,
+      fits,
+    ),
     (depth, zoomY) =>
-      widthFittedRun((zoomX) => runAt(zoomX, Math.max(zoomY, floorZoomY), depth), from, room, zoom),
+      widthFittedRun((zoomX) => laidAt(zoomX, Math.max(zoomY, floorZoomY), depth), from, room, zoom),
     fits,
   )
-  return fitOfReached(reached, margin, stored, floorZoomY)
+  const { fitted, zoomY } = reached
+  const chosen = layoutInView(fitted.laid, settingsAt(fitted.zoomX, Math.max(zoomY, floorZoomY)), regions)
+  return fitOfReached(reached, chosen, margin, stored, floorZoomY)
 }
 
 // <generated -- do not edit by hand>

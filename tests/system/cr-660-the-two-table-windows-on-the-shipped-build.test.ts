@@ -16,11 +16,13 @@ const SV_7_CLOSE = 'フィルターが開いている間、開いているフィ
 const SV_7_OUTSIDE = 'フィルターの箱の外を押してフィルターを閉じたとき、`GRS` は、押下を押した先（`Task Group Lanes` のタスク・ほかの窓・`App Header`・フィルターを開いた窓のほかの所）にも渡すこと'
 const SV_7_DROPDOWN = '`GRS` は、フィルターを、押した列の見出しのセルの下に、表の上に重ねるドロップダウンとして開くこと'
 const SV_6_FIXED = '`GRS` は、横の向きで、タスクの表では `SQ-1` まで（表 T-331 の並びで 表示・進捗ステータス・予実期間比・タスク種別・タスク の 5 列）、コメントボックスの表では `SQ-7` までを左に固定すること'
-const RW_10_FIXED = '横は `DT-8`・`DT-1`・`DT-3`・`DT-9`・`DT-4`（表示・ステータス・予実期間比・タスク種別・タスク —— 表 T-347 の並びで左の 5 列）を左に固定し'
+const RW_10_FIXED = '横は `DT-8`・`DT-1`・`DT-11`・`DT-3`・`DT-9`・`DT-4`（表示・診断結果・進捗ステータス・予実期間比・タスク種別・タスク —— 表 T-347 の並びで左の 6 列）を左に固定し'
+const RW_10_UNFIXED =
+  '表の列を出せる幅（縦のスクロールバーを除く）から左の 6 列の幅の和を引いた残りが `_assets/tbl-settings.md` の 表 T-206 の `S-476` より狭い間、`GRS` は、横の固定を外し、すべての列を横に送ること。'
 const SV_18_MEASURED =
   '`GRS` は、中身の字の幅が決まる列（進捗ステータス・予実期間比・タスク種別・日付 —— `SQ-5`・`SQ-11`・`SQ-14`・`SQ-3`・`SQ-4`・`SQ-12`・`SQ-13`・`SQ-9`）の既定の幅を、幅を測るときの言語（`FR-038`）と字の段（`SV-16`）で、見出し（語と `IC-122`）も値も省略記号で切らない最小の幅にすること'
 const SV_18_WIDTH_ROWS = '`SQ-1` 〜 `SQ-9` は `S-466` 〜 `S-474`、`SQ-11` 〜 `SQ-13` は `S-500` 〜 `S-502`（どちらも並べた順）、`SQ-14` は `S-595`'
-const RW_9_MEASURED = '`GRS` は、中身の字の幅が決まる列（`DT-1`・`DT-3`・`DT-9`・`DT-5`・`DT-6`・`DT-10`）の既定の幅を、`SV-18` と同じ規則で測ること'
+const RW_9_MEASURED = '`GRS` は、中身の字の幅が決まる列（`DT-1`・`DT-11`・`DT-3`・`DT-9`・`DT-5`・`DT-6`・`DT-10`）の既定の幅を、`SV-18` と同じ規則で測ること'
 const RW_9_WIDTH_ROWS = '`GRS` は、列の既定の幅を `_assets/tbl-settings.md` の 表 T-206 の `S-475` 〜 `S-481`（`DT-1` 〜 `DT-7` の順）と `S-596`（`DT-9`）とすること'
 const SV_18_FOLLOW = '境目を握っている間、`GRS` は、列の幅をポインターに追従させること'
 const SV_18_OTHERS = '見出し行の列の右の境目（表 T-023d の `GR-28`）を握って左右へ引いたとき、`GRS` は、境目の左の列の幅だけを変えること（ほかの列の幅は変えない）。見出し行の列の右の境目を握って左右へ引いたとき、`GRS` は、境目より右の列を、変えた幅の分だけ動かすこと。'
@@ -29,9 +31,9 @@ const SQ_5_DRAW = '先頭に、`Task Group Lanes` の進捗ステータスマー
 const SQ_5_GLYPHS = '未着手は `PM-1a`、進行中は `PM-1`、完了は `PM-2`、中断の 2 つは `PM-3`、遅れは `PM-4`、信用できない・要修正は `DG-1`、ボトルネックは `DG-2` の炎、ボトルネック経路は `DG-3`。'
 const SQ_5_WORDS = '語は 表 T-019a の状態の語と、表 T-315 の `DG-1` 〜 `DG-4` の語（`FR-134` の 表 T-347 の `DT-1` と同じ語 —— `PM-4` は `DG-4` の語）'
 const SQ_5_DIAGNOSIS_ONLY = '`GRS` は、`SQ-5` に `DG-1` 〜 `DG-3` を、遅延診断を出している間だけ出すこと。遅延診断を閉じたとき、`GRS` は、`SQ-5` の値を診断の無いときの値へ戻すこと。'
-const DT_1_GLYPHS = '先頭にマークの絵（`FR-133` と同じ色と形 —— `DG-1` は `?`、`DG-2` は炎、`DG-3` は `!!`、`DG-4` は 表 T-021 の `PM-4` の `!`）'
-const DT_1_NO_GLYPH = '疑義と記載漏れと確定はマークを持たないので絵を描かず、絵の幅だけ空けて語の頭をそろえる。'
-const RW_4_GLYPHS = '`DT-1` の窓の絵と同じ —— 疑義と記載漏れと確定は絵の幅だけ空け'
+const DT_1_GLYPHS = '先頭に 表 T-774 の印を表の字の大きさ（1 字ぶんの正方形）で描き、続けて語を書く。'
+const DT_1_COLORS = '印の色は、`DG-1` 〜 `DG-4` は `FR-133` と同じ色、疑義と記載漏れは語の字と同じ色'
+const RW_4_GLYPHS = '診断結果ごとに印（`DT-1` の窓の印と同じ —— 表 T-774）'
 const SQ_1_LINK = '`GRS` は、`SQ-1` の字を `_assets/tbl-settings.md` の 表 T-236 の `S-503` の色で描くこと。`GRS` は、`SQ-1` の字に下線を引くこと'
 const DT_4_LINK = '`SQ-1` と同じ（`S-503` の色と下線を含む）。'
 const U_32_NOT_THE_BOX =
@@ -68,8 +70,11 @@ const WIDTH_ROW: Readonly<Record<string, string>> = {
   'DT-8': 'S-496',
 }
 
-// Spec: RW-9, DT-10, T-206
-const MEASURED_ONLY: ReadonlySet<string> = new Set(['DT-10'])
+// Spec: RW-9, DT-10, DT-11, T-206
+const MEASURED_ONLY: ReadonlySet<string> = new Set(['DT-10', 'DT-11'])
+
+// Why: room for the scroll bar and the window's edges, so the narrowed window stays on the fixed side of RW-10.
+const SCROLL_BAR_AND_EDGES_PX = 40
 
 /** @purity pure */
 function settingPx(column: string): number | null {
@@ -431,12 +436,13 @@ test.describe('CR-660 -- the clauses these cases are driven by', () => {
     }
     expect(cellOf('T-330', 'SV-6', '定め')).toContain(SV_6_FIXED)
     expect(cellOf('T-346', 'RW-10', '定め')).toContain(RW_10_FIXED)
+    expect(cellOf('T-346', 'RW-10', '定め')).toContain(RW_10_UNFIXED)
     for (const clause of [SV_18_MEASURED, SV_18_WIDTH_ROWS, SV_18_FOLLOW, SV_18_OTHERS]) expect(cellOf('T-330', 'SV-18', '定め')).toContain(clause)
     for (const clause of [RW_9_MEASURED, RW_9_WIDTH_ROWS]) expect(cellOf('T-346', 'RW-9', '定め')).toContain(clause)
     expect(REQUIREMENTS).toContain(SV_11_EDGE)
     for (const clause of [SQ_5_DRAW, SQ_5_GLYPHS, SQ_5_WORDS]) expect(cellOf('T-331', 'SQ-5', '書き方')).toContain(clause)
     expect(cellOf('T-331', 'SQ-5', '値')).toContain(SQ_5_DIAGNOSIS_ONLY)
-    for (const clause of [DT_1_GLYPHS, DT_1_NO_GLYPH]) expect(cellOf('T-347', 'DT-1', '書き方')).toContain(clause)
+    for (const clause of [DT_1_GLYPHS, DT_1_COLORS]) expect(cellOf('T-347', 'DT-1', '書き方')).toContain(clause)
     expect(MARKER_ROWS, 'SQ-5: the four T-315 rows').toEqual(['DG-1', 'DG-2', 'DG-3', 'DG-4'])
     expect(cellOf('T-346', 'RW-4', '定め')).toContain(RW_4_GLYPHS)
     expect(cellOf('T-331', 'SQ-1', '書き方')).toContain(SQ_1_LINK)
@@ -472,22 +478,43 @@ test.describe('T-331 / T-347 / SV-6 / RW-10 -- column order and the fixed column
     }
   })
 
-  test('T-347 / RW-10: the report heads its columns in T-347 order, and DT-8, DT-1, DT-3, DT-9, DT-4 stay while the rest scroll', async () => {
+  test('T-347 / RW-10: the report heads its columns in T-347 order, and DT-8, DT-1, DT-11, DT-3, DT-9, DT-4 stay while the rest scroll', async () => {
     const stage = await withReport()
     try {
       const page = stage.page
-      expect((await headingColumns(page, REPORT)).map((one) => one.column)).toEqual(REPORT_COLUMNS)
+      const heads = await headingColumns(page, REPORT)
+      expect(heads.map((one) => one.column)).toEqual(REPORT_COLUMNS)
+      const fixedCount = REPORT_COLUMNS.indexOf('DT-4') + 1
+      // Why: RW-10 keeps the six columns only while the rest of the window still holds S-476, so the window is narrowed to just over that width.
+      const fixedWidth = heads.slice(0, fixedCount).reduce((sum, one) => sum + one.box.width, 0)
+      await narrowWindow(page, REPORT, Math.round(fixedWidth + (settingPx('DT-2') ?? 0) + SCROLL_BAR_AND_EDGES_PX))
+      const start = await headingColumns(page, REPORT)
+      const moved = await scrollTableSideways(page, REPORT, 200)
+      expect(moved, 'premise: the report table scrolls sideways').toBeGreaterThan(50)
+      await settle(page)
+      const after = await headingColumns(page, REPORT)
+      after.forEach((one, at) => {
+        const shift = (start[at]?.box.x ?? 0) - one.box.x
+        if (at < fixedCount) expect(Math.abs(shift), `${one.column} is fixed (RW-10)`).toBeLessThanOrEqual(1)
+        else expect(Math.abs(shift - moved), `${one.column} scrolls under the fixed columns`).toBeLessThanOrEqual(1)
+      })
+    } finally {
+      await stage.close()
+    }
+  })
+
+  test(`RW-10 「${RW_10_UNFIXED}」 -- a 500px report scrolls every column`, async () => {
+    const stage = await withReport()
+    try {
+      const page = stage.page
       await narrowWindow(page, REPORT, 500)
       const start = await headingColumns(page, REPORT)
       const moved = await scrollTableSideways(page, REPORT, 200)
       expect(moved, 'premise: the report table scrolls sideways').toBeGreaterThan(50)
       await settle(page)
       const after = await headingColumns(page, REPORT)
-      const fixedCount = REPORT_COLUMNS.indexOf('DT-4') + 1
       after.forEach((one, at) => {
-        const shift = (start[at]?.box.x ?? 0) - one.box.x
-        if (at < fixedCount) expect(Math.abs(shift), `${one.column} is fixed (RW-10)`).toBeLessThanOrEqual(1)
-        else expect(Math.abs(shift - moved), `${one.column} scrolls under the fixed columns`).toBeLessThanOrEqual(1)
+        expect(Math.abs((start[at]?.box.x ?? 0) - one.box.x - moved), `${one.column} scrolls with the rest`).toBeLessThanOrEqual(1)
       })
     } finally {
       await stage.close()
@@ -686,7 +713,7 @@ test.describe('T-331 SQ-5 / T-347 DT-1 / T-346 RW-4 -- the status glyph (area 4)
     }
   })
 
-  test(`DT-1 「${DT_1_NO_GLYPH}」, and RW-4 「${RW_4_GLYPHS}」`, async () => {
+  test(`DT-1 「${DT_1_GLYPHS}」, and RW-4 「${RW_4_GLYPHS}」`, async () => {
     const stage = await withReport()
     try {
       const page = stage.page
@@ -699,13 +726,13 @@ test.describe('T-331 SQ-5 / T-347 DT-1 / T-346 RW-4 -- the status glyph (area 4)
         const status = REPORT_STATUS.get(cell.word)
         expect(status, `the DT-1 word ${cell.word} is a report status`).toBeDefined()
         byStatus.set(status ?? '', (byStatus.get(status ?? '') ?? new Set()).add(cell.glyph))
-        if (cell.glyph !== null) expect(Math.abs(cell.glyphPx - cell.fontPx), `${cell.word}: one character wide`).toBeLessThanOrEqual(0.5)
+        expect(cell.glyph, `${cell.word} draws its T-774 picture`).not.toBeNull()
+        expect(Math.abs(cell.glyphPx - cell.fontPx), `${cell.word}: one character wide`).toBeLessThanOrEqual(0.5)
       }
       for (const [status, glyphs] of byStatus) {
         expect(glyphs.size, `${status} is drawn one way`).toBe(1)
-        const isMarkerless = status === 'DK-1' || status === 'DK-2' || status === 'DX-9'
-        expect([...glyphs][0] === null, `${status}: no glyph only for suspicion, omission and the settled`).toBe(isMarkerless)
       }
+      expect(new Set([...byStatus.values()].map((one) => [...one][0])).size, 'each diagnosis draws its own picture').toBe(byStatus.size)
       const summary = await page.evaluate((report: string) => {
         let line = document.querySelector(`${report} [data-table-box]`)?.previousElementSibling ?? null
         while (line !== null && line.querySelector('svg') === null) line = line.previousElementSibling

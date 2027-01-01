@@ -441,6 +441,7 @@ const SESSION: ScreenViewReadings = {
   hintTargetDwellMs: 0,
   iconUnderPointer: null,
   commandPaletteAt: { x: 500, y: 300 },
+  isCommandPaletteAtDefaultCorner: true,
   // Why: no case reads the theme; S-73 is read off the drawn document as the shell does (DR-5).
   themePreference: 'light',
   themeHue: themeHueDegreesOf(SETTINGS),
@@ -679,7 +680,6 @@ const NO_DELAY_FOUND: DelayDiagnosisReport = {
 
 // Why: a filter stands open, so IC-123 .. IC-126 stand in its menu (RW-2, SV-7).
 const REPORT_FILTER_OPEN = { ...OPENED_DELAY_DIAGNOSIS_REPORT.panel, filters: { open: 'DT-1' } }
-// Why: IC-157 and IC-158 stand in the footer under the fix proposals only (RW-12), so their frame shows that table.
 const delayReportShown = (shown: 'normal' | 'maximized', table: 'diagnosis' | 'proposals' | 'log' = 'diagnosis'): Frame =>
   frameWith({
     readings: sessionWith({
@@ -1787,10 +1787,23 @@ const OPEN_CHOOSER_WORD: Readonly<Record<string, 'fileWord' | 'documentTitleWord
   cancel: 'cancelWord',
 }
 for (const entry of GENERATED['differenceReview'] ?? []) {
+  const part = keyOf('differenceReview', entry)
+  if (part === 'currentDocumentColumn' || part === 'openedFileColumn') {
+    place({
+      section: 'differenceReview',
+      key: part,
+      field: 'text',
+      unit: 'UF-66',
+      what: `the Difference Review Dialog's ${part} text`,
+      frame: surfaceFrame('Difference Review Dialog'),
+      read: (view) => view.openModal !== null && 'candidates' in view.openModal ? view.openModal[part] : undefined,
+    })
+    continue
+  }
   drop(
     'differenceReview',
-    keyOf('differenceReview', entry),
-    'its place is the separate-task note of the Difference Review Dialog (MG-10, U-61), which needs merge candidates no frame here builds',
+    part,
+    'its place is a line of the Difference Review Dialog (MG-10, MG-3, IMPS-2014), which needs merge candidates or broken spots no frame here builds',
   )
 }
 

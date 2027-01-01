@@ -71,6 +71,7 @@ NOT_STORED_RELAY_CONVERTER_ADDRESS   GoodRelax Scheduler Relay が古い版を�
 NOT_STORED_RELAY_CALL_DEADLINE       取次がページの答えを待つ締め切り（`S-654`、`IMPS-2114`、`CR-922`）
 NOT_STORED_DUAL_CURSOR_SIZES         2 連カーソルと基準日線の線の太さ（`S-194` / `S-333`）
 NOT_STORED_DELAY_MARK_SIZES          遅れの記号 `(!)` の縦棒と点の寸法（`S-328` 〜 `S-331`）
+NOT_STORED_REPORT_MARK_SHAPES        遅延診断レポートの疑義・記載漏れ・遅延確定の印の形（`S-658` / `S-659` / `S-661` / `S-662`、表 T-774、`CR-980`）
 NOT_STORED_BOTTLENECK_THRESHOLD      ボトルネックとする押し出し日数の下限（`S-397`、`CR-561`。`delay-diagnosis.ts` が読む）
 NOT_STORED_DUMMY_ACTUAL_MINUTES      時刻を表示しているときにダミーから置く実績の長さ（`S-585`、`CR-756`。`task-plan-actual.ts` が読む）。写しは 2 つ —— `field-commit.ts` も、未着手のタスクに入れた実績開始日から `actualStop` を求めるときに読む（`PR-4`、`CR-949`）
 NOT_STORED_DUMMY_SIZES               実績のダミーを描く幅の上限と、進捗マーカーの径に対する比と、時刻を表示しているときの長さ（`S-180` / `S-247` / `S-585`）
@@ -100,6 +101,8 @@ NOT_STORED_PROPERTY_FIELD_SIZES      プロパティパネルの欄の寸法（`
 NOT_STORED_REPEAT_TIMES              長押しの待ちと刻み（`S-172` / `S-173`）
 NOT_STORED_HOLIDAY_SETTINGS_LIST_SIZES 休日の設定の一覧の字の係数と罫線の太さ（`S-240` / `S-241`、表 T-257、`CR-722`）
 NOT_STORED_WHEEL_UNITS               ホイールの 1 行の長さと 1 ノッチの画素・行数（`S-514` 〜 `S-516`、表 T-023 の結び、`CR-681`）。写しは 2 つ —— 日程を送る `DomInputSource` と、名簿を送る `DomScreenSurface`
+NOT_STORED_DIFFERENCE_REVIEW_SIZES   差分確認の面の幅の下限と縁のまわりの空き（`S-670` / `S-671`、表 T-640 の `IMPS-2383`、`CR-979`）
+NOT_STORED_DIFFERENCE_REVIEW_ROW_FLOOR 差分確認の一覧だけをスクロールさせるために残す行の数（`S-672`、表 T-640 の `IMPS-2382`、`CR-979`）
 NOT_STORED_EXPORT_CHOOSER_SIZES      保存の面の形式のボタンのあいだの隔たり（`S-517`、`FR-096`、`CR-685`）
 NOT_STORED_DROP_CUE_SIZES            ドロップの案内の縁の線の太さ（`S-553`、`OP-17`、`CR-727`）
 NOT_STORED_JUMP_LANDING_RIPPLE       飛んだ先の波紋の回数・1 回の長さ・広がる幅（`S-557` 〜 `S-559`、表 T-332 の `SJ-10`、`CR-728`）

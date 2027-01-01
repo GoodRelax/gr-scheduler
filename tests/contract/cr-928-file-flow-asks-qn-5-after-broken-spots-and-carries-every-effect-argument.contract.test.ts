@@ -139,6 +139,12 @@ const EFFECT_CASES: readonly EffectCase[] = [
     'documentFileSaved after a write before a fix',
     valuesOf({ kind: 'writingDocumentFile', fixBundle: FIX_BUNDLE }),
     { type: 'documentFileSaved', openedFileName: 'plan.xml' },
+    [],
+  ],
+  [
+    'only diagnosticFixBackupSaved issues the carried bundle',
+    valuesOf({ kind: 'writingDocumentFile', fixBundle: FIX_BUNDLE }),
+    { type: 'diagnosticFixBackupSaved' },
     [{ type: 'issueDelayFixBundle', fixBundle: FIX_BUNDLE }],
   ],
   [
@@ -173,7 +179,7 @@ describe('only a write before a fix carries its bundle into writingDocumentFile'
   const writes = [
     [{ kind: 'save' }, FIX_BUNDLE, null],
     [{ kind: 'export', format: 'MF-1' }, FIX_BUNDLE, null],
-    [{ kind: 'beforeFixOverwrite' }, FIX_BUNDLE, FIX_BUNDLE],
+    [{ kind: 'beforeFixBackup' }, null, null],
     [{ kind: 'beforeFixBackup' }, FIX_BUNDLE, FIX_BUNDLE],
   ] as const
   it.each(writes.map((one) => [one[0].kind, ...one]))('%s', (_kind, writeForm, fixBundle, carried) => {

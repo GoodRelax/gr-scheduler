@@ -6,7 +6,9 @@
 import {
   windowEdgeAt,
   type CommandItem,
+  type OpenModal,
   type ScreenPart,
+  type ScreenView,
   type WindowSizeMode,
 } from '../../adapter/screen-renderer/screen-renderer'
 import type { SearchFilterChange, WindowName } from '../../adapter/screen-renderer/screen-renderer'
@@ -21,6 +23,7 @@ import {
   entranceOuterHeightPx,
   made,
 } from './dom-screen-surface'
+import type { ReportTooltipReaders } from './tooltips-drawing'
 
 export const WINDOW_GRAB_ATTRIBUTE = 'data-window-grab'
 
@@ -157,7 +160,7 @@ type FocusMark = readonly (readonly [string, string | null])[]
 // Why: the window itself holds the focus after an Esc has left its text field (IN-4, CR-874).
 const WINDOW_FOCUS_MARK: FocusMark = [['window', 'true']]
 
-const TEXT_ENTRY_TYPES: ReadonlySet<string> = new Set(['', 'text', 'search'])
+const TEXT_ENTRY_TYPES: ReadonlySet<string> = new Set(['', 'text', 'search', 'date'])
 
 /** @purity semi-pure-mutable */
 function isInside(layer: Element, node: Element | null): boolean {
@@ -190,6 +193,16 @@ function textEntryIn(host: Document, layer: Element): HTMLInputElement | HTMLTex
   return TEXT_ENTRY_TYPES.has((active.getAttribute('type') ?? '').toLowerCase()) ? (active as HTMLInputElement) : null
 }
 
+// Why: a press moves no focus by itself, and a date left focused goes on taking Delete and n from the schedule (IN-6, IN-5a).
+/** @purity non-pure */
+export function leaveDate(host: Document, layer: Element, pressed: Element | null): boolean {
+  const field = textEntryIn(host, layer)
+  if (field === null || field === pressed || field.getAttribute('type') !== 'date') return false
+  if (isInside(layer, pressed)) focusWindowRoot(layer)
+  else field.blur()
+  return true
+}
+
 /** @purity semi-pure-mutable */
 function focusMarkAmong(host: Document, layer: Element, marks: readonly string[]): FocusMark | null {
   const active = (host as Partial<Document>).activeElement ?? null
@@ -198,13 +211,26 @@ function focusMarkAmong(host: Document, layer: Element, marks: readonly string[]
   return marks.map((name) => [name, active.getAttribute(name)] as const)
 }
 
+/** @purity semi-pure-mutable */
+function twinAmong(layer: Element, mark: FocusMark): HTMLElement | undefined {
+  const controls = [...layer.querySelectorAll<HTMLElement>('input, button, select')]
+  return controls.find((node) => mark.every(([name, value]) => node.getAttribute(name) === value))
+}
+
 /** @purity non-pure */
 function focusTwinAmong(layer: Element, mark: FocusMark, wordFieldAttribute: string): void {
   if (mark === WINDOW_FOCUS_MARK) return focusWindowRoot(layer)
-  const controls = [...layer.querySelectorAll<HTMLElement>('input, button, select')]
-  const twin = controls.find((node) => mark.every(([name, value]) => node.getAttribute(name) === value))
-  const target = twin ?? layer.querySelector<HTMLElement>(`[${wordFieldAttribute}]`)
+  const target = twinAmong(layer, mark) ?? layer.querySelector<HTMLElement>(`[${wordFieldAttribute}]`)
   target?.focus({ preventScroll: true })
+}
+
+// Why: rows written again by a scroll take the focused entry with them; a row no longer drawn leaves the focus nowhere.
+/** @purity non-pure */
+function rowsWrittenKeepingFocus(host: Document, box: Element, marks: readonly string[], writeRows: () => void): void {
+  const mark = focusMarkAmong(host, box, marks)
+  writeRows()
+  if (mark === null || isInside(box, host.activeElement)) return
+  twinAmong(box, mark)?.focus({ preventScroll: true })
 }
 
 // Spec: IN-4, SV-14
@@ -226,6 +252,9 @@ export function windowFocusOf(marks: readonly string[], wordFieldAttribute: stri
       if (putBack !== null) return putBack() ? undefined : focusWindowRoot(layer)
       focusTwinIn(layer, mark)
     },
+
+    /** @purity non-pure */
+    rowsKeepingFocus: (host: Document, box: Element, writeRows: () => void): void => rowsWrittenKeepingFocus(host, box, marks, writeRows),
 
     // Spec: IN-4, IF-9, SV-2, SV-7
     // Trap: no focus listener (T-078); the shell asks on every input before the key lands, so the first ask after
@@ -344,7 +373,7 @@ export function atNextPaint(read: PaintRead): void {
 
 type TableWindowTyped = { readonly word: string | null; readonly changes: readonly SearchFilterChange[] }
 
-export interface WindowReaders {
+export interface WindowReaders extends ReportTooltipReaders {
   readonly readFocusedWindow: () => WindowName | null
   readonly isFocusInPropertiesPanel: () => boolean
   readonly takeFilterChanges: () => readonly SearchFilterChange[]
@@ -372,6 +401,7 @@ export function windowReadersOf(
   propertiesPanel: Element,
   painters: {
     readonly search: TableWindowInput; readonly report: TableWindowInput; readonly resourceList: TableWindowInput
+    readonly reportTips: ReportTooltipReaders
     readonly fields: Pick<TableWindowInput, 'takeBackTextEntry'> & { readonly isTextEntryFocused: () => boolean; readonly readPastedRelayAddress: () => string }
   },
 ): WindowReaders {
@@ -402,5 +432,134 @@ export function windowReadersOf(
   return {
     readFocusedWindow, isFocusInPropertiesPanel, takeFilterChanges: painters.search.takeFilterChanges, takeReportInput, takeResourceListInput,
     noteTextEntryFocus, takeBackTextEntry, readPastedRelayAddress: painters.fields.readPastedRelayAddress, atNextPaint,
+    isReportTooltipStanding: painters.reportTips.isReportTooltipStanding, dismissReportTooltip: painters.reportTips.dismissReportTooltip,
   }
 }
+
+type DifferenceReview = Extract<OpenModal, { readonly surface: 'Difference Review Dialog' }>
+
+export const REVIEW_LIST_ATTRIBUTE = 'data-review-list'
+
+export const REVIEW_COLUMN_HEADINGS_ATTRIBUTE = 'data-review-column-headings'
+
+/** @purity pure */
+function differenceReviewIn(modal: OpenModal | null): DifferenceReview | null {
+  return modal !== null && 'candidates' in modal ? modal : null
+}
+
+// Why: the bounds move with the palette, which redraws nothing and places nothing (IMPS-2383).
+/** @purity pure */
+export function openModalContentOf(modal: OpenModal | null): unknown {
+  return differenceReviewIn(modal) === null ? modal : { ...modal, bounds: undefined }
+}
+
+// Spec: IMPS-2383
+/** @purity pure */
+export function differenceReviewSpaceOf(modal: OpenModal | null): readonly number[] | null {
+  const bounds = differenceReviewIn(modal)?.bounds
+  return bounds === undefined ? null : [bounds.windowWidthPx, bounds.windowHeightPx, bounds.propertiesPanelWidthPx]
+}
+
+// Spec: IMPS-2382, S-672
+/** @purity pure */
+function isReviewListRoomEnough(listPx: number, columnHeadingsPx: number, rowPx: number): boolean {
+  return listPx - columnHeadingsPx >= NOT_STORED_DIFFERENCE_REVIEW_ROW_FLOOR['S-672'] * rowPx
+}
+
+// Why: the used value keeps the fraction clientHeight rounds away, and a transformed box adds rounding to its client rect.
+/** @purity semi-pure-mutable */
+function readUsedPx(element: HTMLElement, property: 'height' | 'lineHeight'): number {
+  return Number.parseFloat(element.ownerDocument.defaultView?.getComputedStyle(element)[property] ?? '')
+}
+
+/** @purity non-pure */
+function scrollReviewBy(modal: HTMLElement, list: HTMLElement, columnHeadings: HTMLElement | null, scrolled: 'list' | 'wholeContent'): void {
+  const isListScrolled = scrolled === 'list'
+  modal.style.overflow = isListScrolled ? 'hidden' : 'auto'
+  list.style.overflow = isListScrolled ? 'auto' : 'visible'
+  list.style.flexShrink = isListScrolled ? '1' : '0'
+  if (columnHeadings !== null) columnHeadings.style.position = isListScrolled ? 'sticky' : 'static'
+}
+
+/** @purity semi-pure-mutable */
+function readScrolledPart(list: HTMLElement, columnHeadings: HTMLElement | null): 'nothing' | 'list' | 'wholeContent' {
+  const isOverflowing = list.scrollHeight > list.clientHeight
+  if (!isOverflowing) return 'nothing'
+  const columnHeadingsPx = columnHeadings === null ? 0 : readUsedPx(columnHeadings, 'height')
+  return isReviewListRoomEnough(readUsedPx(list, 'height'), columnHeadingsPx, readUsedPx(list, 'lineHeight')) ? 'list' : 'wholeContent'
+}
+
+// Spec: IMPS-2382
+/** @purity non-pure */
+function fitReviewList(modal: HTMLElement): void {
+  const list = modal.querySelector<HTMLElement>(`[${REVIEW_LIST_ATTRIBUTE}]`)
+  if (list === null) return
+  const columnHeadings = list.querySelector<HTMLElement>(`[${REVIEW_COLUMN_HEADINGS_ATTRIBUTE}]`)
+  scrollReviewBy(modal, list, columnHeadings, 'list')
+  const scrolledPart = readScrolledPart(list, columnHeadings)
+  if (scrolledPart === 'wholeContent') scrollReviewBy(modal, list, columnHeadings, 'wholeContent')
+  if (scrolledPart === 'list') list.setAttribute('tabindex', '0')
+  else list.removeAttribute('tabindex')
+}
+
+// Spec: IMPS-2383
+/** @purity non-pure */
+function placeDifferenceReview(modal: HTMLElement, bounds: DifferenceReview['bounds']): void {
+  const { windowWidthPx, minWidthPx, maxWidthPx, maxHeightPx, minLeftPx, maxRightPx } = bounds
+  modal.style.width = 'max-content'
+  modal.style.height = 'auto'
+  modal.style.minWidth = `${minWidthPx}px`
+  modal.style.maxWidth = `${maxWidthPx}px`
+  modal.style.maxHeight = `${maxHeightPx}px`
+  fitReviewList(modal)
+  const widthPx = modal.getBoundingClientRect().width
+  modal.style.left = `${Math.max(minLeftPx, Math.min((windowWidthPx - widthPx) / 2, maxRightPx - widthPx))}px`
+}
+
+// Spec: IMPS-2383
+// Why: a redraw (a language change) replaces the element; the box stays as it was decided.
+/** @purity non-pure */
+export function takeOverReviewBox(before: Element | null, redrawn: HTMLElement): void {
+  if (before === null) return
+  const { left, width, height } = before.getBoundingClientRect()
+  redrawn.style.left = `${left}px`
+  redrawn.style.width = `${width}px`
+  redrawn.style.height = `${height}px`
+  redrawn.style.maxWidth = 'none'
+  redrawn.style.maxHeight = 'none'
+}
+
+/** @purity non-pure */
+export function placeOpenModal(modalLayer: Element, view: ScreenView, changed: (name: string) => boolean): void {
+  const modal = modalLayer.firstElementChild as HTMLElement | null
+  if (modal === null) return
+  const review = differenceReviewIn(view.openModal)
+  if (review !== null) {
+    if (changed('differenceReviewSpace')) placeDifferenceReview(modal, review.bounds)
+    else if (changed('openModal')) fitReviewList(modal)
+    return
+  }
+  const at = view.openModalAt ?? null
+  if (!(changed('openModal') || changed('openModalAt')) || at === null) return
+  modal.style.left = `${at.x}px`
+  modal.style.top = `${at.y}px`
+  modal.style.transform = 'none'
+}
+
+// Spec: TV-11, U-32
+/** @purity pure */
+export function tableWindowCanvasOf(view: ScreenView): ScreenRect | undefined {
+  return (view.searchWindow ?? view.delayDiagnosisReport ?? view.resourceList)?.canvas
+}
+
+// <generated -- do not edit by hand>
+// Single source of truth:
+//   docs/spec/_source/settings.json (table T-206)
+// Rebuild: npm run gen   ||   npm run gen:check fails on drift.
+// Spec: T-206
+const NOT_STORED_DIFFERENCE_REVIEW_ROW_FLOOR: {
+  readonly 'S-672': number
+} = {
+  'S-672': 3,
+}
+// </generated>

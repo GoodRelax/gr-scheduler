@@ -53,6 +53,8 @@ const NT_7_NAMES = '消えるもの・解かれるものがあるとき、`GRS` 
 const NT_8_DISMISS = '`GRS` は、告げた通知を人がその場で消す入口を、その通知に置くこと'
 const NT_8_NOT_ON_NT_7 = '`GRS` は、`NT-7` の確認に、通知を消す入口を置かないこと'
 const NT_9_ONE_LINE = '`GRS` は、通知が示すものと `NT-8` の入口を、1 行に並べること。'
+const NT_9_NUMBERED_STEPS =
+  '次の手段が番号の付いた手順のとき（`RS-65`・`RS-100`）、`GRS` は、通知が示すものの下に、手順を 1 つ 1 行で並べること'
 const NT_9_NO_CAP = '`GRS` は、通知ボックスの幅を中身に合わせて変えること —— 固定の幅や、画面に対する割合で頭打ちにすると'
 
 const NOTIFICATION_AREA = englishName('U-57')
@@ -147,6 +149,7 @@ describe('CR-439 notifications and confirmation -- the clauses still stand', () 
     expect(rowText('T-037', 'NT-8')).toContain(NT_8_NOT_ON_NT_7)
     expect(rowText('T-037', 'NT-9')).toContain(NT_9_ONE_LINE)
     expect(rowText('T-037', 'NT-9')).toContain(NT_9_NO_CAP)
+    expect(rowText('T-037', 'NT-9')).toContain(NT_9_NUMBERED_STEPS)
   })
 })
 
@@ -189,6 +192,22 @@ describe('notifications (U-57)', () => {
     }
     const button = buttonsIn(box)[0] as FakeElement
     expect(button.parentNode).toBe(box)
+  })
+
+  it(`NT-9 ${NT_9_NUMBERED_STEPS} -- numbered steps take a line of their own under the text and OK`, () => {
+    const { built } = drawn([
+      notification({ nextSteps: ['1. Give the AI the prompt.\n2. Save the JSON.'], affectedCount: 2 }),
+      notification({ dismissKey: 'notification-2', nextSteps: ['Move the finish after the start'] }),
+    ])
+    const [numbered, plain] = notificationBoxes(built) as [FakeElement, FakeElement]
+    expect(numbered.children.map((one) => one.textContent)).toEqual([
+      '\u26d4The finish is before the start', '2', 'OK', '1. Give the AI the prompt.\n2. Save the JSON.',
+    ])
+    expect(styleMap(numbered).get('display')).toBe('grid')
+    expect(styleMap(numbered.children[3] as FakeElement).get('grid-column')).toBe('1/-1')
+    expect(styleMap(numbered.children[3] as FakeElement).get('white-space')).toBe('pre-line')
+    expect(styleMap(plain).get('display')).toBe('flex')
+    expect(plain.children.map((one) => one.textContent).slice(-2)).toEqual(['Move the finish after the start', 'OK'])
   })
 
   // Why: CR-915 (DFC-750) -- each notification carries the head mark the adapter gives its reason (table T-747), not a hand-set one.

@@ -104,9 +104,9 @@ export interface Stage {
 // Why: a driven browser cannot answer the host's file pickers; stand-ins with the same shape hand
 // over the next document to open and keep every body the save wrote (as measured-sweep does).
 /** @purity non-pure */
-export async function openStage(browser: Browser): Promise<Stage> {
+export async function openStage(browser: Browser, locale?: string): Promise<Stage> {
   if (!existsSync(SHIPPED_BUILD)) throw new Error('run `npm run build` first (dist/index.html)')
-  const context = await browser.newContext({ viewport: BASE_SCREEN })
+  const context = await browser.newContext({ viewport: BASE_SCREEN, ...(locale === undefined ? {} : { locale }) })
   await context.addInitScript(() => {
     const held = { next: { name: '', text: '' }, written: [] as string[] }
     ;(window as unknown as Record<string, unknown>)['grsCr570'] = held

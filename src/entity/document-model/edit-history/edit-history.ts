@@ -93,18 +93,11 @@ export function nextStep<TStep>(
 
 // Spec: RW-16
 // Why: a bundle stands while its own step is done: undone it leaves the log, a replacement drops it (RW-16).
+// A step that neither an undo nor a redo can reach is gone: it never stands again, so what is held for it can go.
 /** @purity pure */
-export function isFixBundleStanding<TStep, TValue>(
-  history: EditHistory<TStep>,
-  now: TValue,
-  applied: { readonly before: TValue; readonly after: TValue },
-  valueOf: (step: TStep) => TValue,
-): boolean {
-  const done = history.done
-  return done.some(/** @purity pure */ (one, at) => {
-    const next = done[at + 1]
-    return valueOf(one.step) === applied.before && ((next === undefined ? undefined : valueOf(next.step)) ?? now) === applied.after
-  })
+export function stepStandingOf<TStep>(history: EditHistory<TStep>, isOwn: (step: TStep) => boolean): 'done' | 'undone' | 'gone' {
+  if (history.done.some((one) => isOwn(one.step))) return 'done'
+  return history.undone.some((one) => isOwn(one.step)) ? 'undone' : 'gone'
 }
 
 // <generated -- do not edit by hand>

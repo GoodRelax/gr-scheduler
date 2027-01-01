@@ -38,6 +38,8 @@ export const SEARCH_FILTER_BOUND_ATTRIBUTE = 'data-search-filter-bound'
 
 export const SEARCH_FILTER_SEARCH_ATTRIBUTE = 'data-search-filter-search'
 
+export const VISIBILITY_KEY_ATTRIBUTE = 'data-visibility-key'
+
 const FILTER_LABEL_ATTRIBUTE = 'data-search-filter-label'
 
 const FILTER_LIST_ATTRIBUTE = 'data-search-filter-list'
@@ -107,6 +109,7 @@ function filterDateFields(host: Document, menu: Extract<SearchFilterMenuView, { 
       const field = filterControl(host, 'date', fontPx)
       field.style.minWidth = `${dateEntryWidthOf(false)}em`
       field.setAttribute(SEARCH_FILTER_BOUND_ATTRIBUTE, bound)
+      for (const [end, edge] of Object.entries(menu.dateBounds ?? {})) field.setAttribute(end, edge)
       field.value = day ?? ''
       line.replaceChildren(label, field)
       return line

@@ -34,10 +34,10 @@ const DT_10_ROW =
   '| DT-10 | 終了見込み | 表 T-314 の `DQ-1`（表 T-313 の `BD-1`）。<br>解析が終了見込みを置かなかった `Task`（表 T-316 の診断阻害が止めた範囲）は空 | yyyy/mm/dd —— 1 つの日。<br>時刻を表示するときの形は `FR-158` の 表 T-375 の `TX-7` に従う | いつから・いつまで（終了見込みの瞬間で比べる） | FR-134 |'
 const IMPS_639_ROW =
   '| IMPS-639 | 欄の順 | `GRS` は、表 T-347 の欄を表 T-347 の行の順に左から並べること。 | FR-134 |'
-const RW_9_MEASURED = '`GRS` は、中身の字の幅が決まる列（`DT-1`・`DT-3`・`DT-9`・`DT-5`・`DT-6`・`DT-10`）の既定の幅を、`SV-18` と同じ規則で測ること。'
-const RW_9_NO_SETTING = '`GRS` は、`DT-10` に既定の幅の設定値を持たせず、いつも測ること。'
+const RW_9_MEASURED = '`GRS` は、中身の字の幅が決まる列（`DT-1`・`DT-11`・`DT-3`・`DT-9`・`DT-5`・`DT-6`・`DT-10`）の既定の幅を、`SV-18` と同じ規則で測ること。'
+const RW_9_NO_SETTING = '`GRS` は、`DT-10` と `DT-11` に既定の幅の設定値を持たせず、いつも測ること。'
 const RW_10_FIXED =
-  '横は `DT-8`・`DT-1`・`DT-3`・`DT-9`・`DT-4`（表示・ステータス・予実期間比・タスク種別・タスク —— 表 T-347 の並びで左の 5 列）を左に固定し'
+  '横は `DT-8`・`DT-1`・`DT-11`・`DT-3`・`DT-9`・`DT-4`（表示・診断結果・進捗ステータス・予実期間比・タスク種別・タスク —— 表 T-347 の並びで左の 6 列）を左に固定し'
 const DQ_1_ROW = '| DQ-1 | 終了見込み | `estimatedFinish` | 表 T-313 の `BD-1` |'
 const BD_1_STARTED =
   'タスクが着手済みで未完了の間、`GRS` は計算の起点から残りの期間だけプロジェクトカレンダーの稼働時間を進めた瞬間と `finish` の遅い方を終了見込みとすること。'
@@ -49,8 +49,8 @@ const BD_1_NOT_STARTED =
   'タスクが未着手の間、`GRS` は最早開始と基準日の 00:00 の遅い方から計画期間だけ稼働時間を進めた瞬間を終了見込みとすること。'
 
 const REPORT_IDS: readonly string[] = specTable('T-347').rows.map((row) => row.id)
-const FIXED_IDS = ['DT-8', 'DT-1', 'DT-3', 'DT-9', 'DT-4']
-const MEASURED_IDS = ['DT-1', 'DT-3', 'DT-9', 'DT-5', 'DT-6', 'DT-10']
+const FIXED_IDS = ['DT-8', 'DT-1', 'DT-11', 'DT-3', 'DT-9', 'DT-4']
+const MEASURED_IDS = ['DT-1', 'DT-11', 'DT-3', 'DT-9', 'DT-5', 'DT-6', 'DT-10']
 
 const wordOf = (row: string): Words => {
   const found = WORDS.delayReportColumns.find((one) => one.specTableRowId === row)
@@ -69,7 +69,7 @@ describe('CR-856 C -- the manuscript these cases read', () => {
     expect(REQUIREMENTS).toContain(DQ_1_ROW)
   })
 
-  it('RW-9 measures DT-10 and gives it no default width setting; RW-10 still fixes the left five columns', () => {
+  it('RW-9 measures DT-10 and gives it no default width setting; RW-10 still fixes the left six columns', () => {
     expect(cellOf('T-346', 'RW-9', '定め')).toContain(RW_9_MEASURED)
     expect(cellOf('T-346', 'RW-9', '定め')).toContain(RW_9_NO_SETTING)
     expect(cellOf('T-346', 'RW-10', '定め')).toContain(RW_10_FIXED)
@@ -81,7 +81,7 @@ describe('CR-856 C -- the manuscript these cases read', () => {
   })
 
   it('table T-347 lists DT-10 between DT-6 and DT-7', () => {
-    expect(REPORT_IDS).toEqual(['DT-8', 'DT-1', 'DT-3', 'DT-9', 'DT-4', 'DT-2', 'DT-5', 'DT-6', 'DT-10', 'DT-7'])
+    expect(REPORT_IDS).toEqual(['DT-8', 'DT-1', 'DT-11', 'DT-3', 'DT-9', 'DT-4', 'DT-2', 'DT-5', 'DT-6', 'DT-10', 'DT-7'])
   })
 
   it('the dictionary words of DT-10 are 終了見込み / Estimated Finish, written after DT-6', () => {
@@ -136,11 +136,11 @@ describe('IMPS-639 / RW-10 / RW-9 -- the opened report window', () => {
     expect(reportColumns().find((one) => one.column === 'DT-10')?.heading).toBe('終了見込み')
   })
 
-  it('the left five columns stay the fixed ones and DT-10 is not fixed', () => {
+  it('the left six columns stay the fixed ones and DT-10 is not fixed', () => {
     expect(reportColumns().filter((one) => one.isFixed).map((one) => one.column)).toEqual(FIXED_IDS)
   })
 
-  it('DT-10 is measured like DT-5 and DT-6: the measured columns are DT-1, DT-3, DT-9, DT-5, DT-6, DT-10', () => {
+  it('DT-10 is measured like DT-5 and DT-6: the measured columns are DT-1, DT-11, DT-3, DT-9, DT-5, DT-6, DT-10', () => {
     expect(reportColumns().filter((one) => one.widthSamples !== null).map((one) => one.column)).toEqual(MEASURED_IDS)
   })
 })

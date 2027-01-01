@@ -151,6 +151,7 @@ function readExportPictureReadings(parts: FrameLoopParts, regions: ScreenRegions
     iconUnderPointer: null,
     hintHolderUnderPointer: null,
     commandPaletteAt: paletteCornerOf(null, regions, parts.readEnvironment()),
+    isCommandPaletteAtDefaultCorner: true,
     taskGroupGrabbedAt: null,
     isRecordingInteractions: false,
     selectedTaskGroupIds: [],

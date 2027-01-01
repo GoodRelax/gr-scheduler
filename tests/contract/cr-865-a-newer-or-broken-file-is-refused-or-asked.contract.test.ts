@@ -282,7 +282,7 @@ describe('FR-382 -- opening a same-version file with broken spots asks first, on
     expect(names, 'IMPS-2014: the broken task and its child are named, never only counted').toEqual(
       expect.arrayContaining([parent['name'], child['name']]),
     )
-    expect((modal?.commands ?? []).map((one) => one.icon), 'IMPS-2020: two entries').toEqual(['IC-97', 'IC-170'])
+    expect((modal?.commands ?? []).map((one) => one.icon), 'IMPS-2381: open then cancel').toEqual(['IC-170', 'IC-97'])
     expect(modal?.separateNote, 'IMPS-2020: no MG-10 note').toBe('')
     expect(titleOf(built)).toBe('Here')
   })

@@ -31,7 +31,7 @@ const fixedOnce = async (language: Language): Promise<WindowStage> => {
   const stage = await proposalsOpened(ONE_PARENT(), language)
   stage.browser.toSave.push(stage.file('chosen.json', new Uint8Array(0)))
   await stage.press('IC-157')
-  expect(stage.written, 'premise: the file was written, so the bundle went out').toEqual(['chosen.json'])
+  expect(stage.written).toEqual([])
   return stage
 }
 
@@ -96,7 +96,7 @@ describe.each(LANGUAGES)('RW-11 / RW-12 / RW-14 / RW-17 / T-374 -- the words the
 
   it('after a fix the band reads fixedTelling with the number of rows the bundle mended', async () => {
     const stage = await fixedOnce(language)
-    expect(footerOf(stage).textContent).toContain(filled(fixWord('fixedTelling', language), { n: 1 }))
+    expect(footerOf(stage).textContent).toContain(filled(fixWord('fixedTelling', language), { n: 1, saveKey: 'Ctrl+S' }))
   })
 
   it.todo('a refused bundle reads refusedTelling: no document in reach has a bundle a command refuses (DFC-730 -- GP-1 is not enforced on the write path)')
