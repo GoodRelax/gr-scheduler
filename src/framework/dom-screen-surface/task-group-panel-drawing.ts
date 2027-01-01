@@ -3,6 +3,7 @@
 // @component DomScreenSurface, layer Framework (table T-062)
 // @purity    non-pure
 
+import { isControlOrCommandPressed } from '../../adapter/input-command-translator/input-command-translator'
 import type {
   IconId,
   RulerAbbreviation,
@@ -496,7 +497,7 @@ function watchTaskGroupLinkRelease(host: Document): void {
 /** @purity non-pure */
 function pressTaskGroupLink(host: Document, taskGroupId: string, address: string, event: Event): void {
   const pointer = event as PointerEvent
-  if (pointer.button !== MAIN_BUTTON || pointer.ctrlKey || pointer.metaKey) return
+  if (pointer.button !== MAIN_BUTTON || isControlOrCommandPressed(pointer.ctrlKey, pointer.metaKey)) return
   watchTaskGroupLinkRelease(host)
   const held = pendingTaskGroupLink
   if (held !== null && held.taskGroupId === taskGroupId && held.timer !== null) {
@@ -529,7 +530,7 @@ function taskGroupLabelElement(host: Document, title: TaskGroupTitle): HTMLEleme
   label.addEventListener('pointerdown', (event: Event) => pressTaskGroupLink(host, title.taskGroupId, link.address, event))
   label.addEventListener('click', /** @purity non-pure */ (event: Event) => {
     const pointer = event as MouseEvent
-    if (!pointer.ctrlKey && !pointer.metaKey) event.preventDefault()
+    if (!isControlOrCommandPressed(pointer.ctrlKey, pointer.metaKey)) event.preventDefault()
   })
   return label
 }

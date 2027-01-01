@@ -141,7 +141,7 @@ const SCHEDULE = {
 const NO_VIEW: TableView = { ...NO_ROW_CHECKED, columnFilters: [] }
 
 const viewIn = (language: Language) =>
-  delayDiagnosisReportFromWindow(sessionIn(language), OPENED_DELAY_DIAGNOSIS_REPORT, NO_VIEW, REPORT, SCHEDULE, {
+  delayDiagnosisReportFromWindow(sessionIn(language), 'Control', OPENED_DELAY_DIAGNOSIS_REPORT, NO_VIEW, REPORT, SCHEDULE, {
     canvas: { x: 0, y: 40, width: 1000, height: 600 },
     textSizeStep: 1,
   })

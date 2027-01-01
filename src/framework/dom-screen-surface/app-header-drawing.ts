@@ -3,6 +3,7 @@
 // @component DomScreenSurface, layer Framework (table T-062)
 // @purity    non-pure
 
+import { isControlOrCommandPressed } from '../../adapter/input-command-translator/input-command-translator'
 import type { AppHeaderItems, DisplayLanguage } from '../../adapter/screen-renderer/screen-renderer'
 import {
   NOT_STORED_DOCUMENT_TITLE_SIZES,
@@ -223,9 +224,10 @@ export function markSurfaceStanding(header: HTMLElement, isStanding: boolean): v
 // Spec: IMPS-2087, IMPS-2088, IMPS-2093, IMPS-2002, MK-1, MK-5, IMPS-1515
 /** @purity non-pure */
 export function turnHeaderCommands(commands: HTMLElement, wheel: WheelEvent): void {
-  const isPlain = !wheel.ctrlKey && !wheel.shiftKey
-  const isCtrlShift = wheel.ctrlKey && wheel.shiftKey
-  if (wheel.altKey || wheel.metaKey || !(isPlain || isCtrlShift)) return
+  const isPrimaryPressed = isControlOrCommandPressed(wheel.ctrlKey, wheel.metaKey)
+  const isPlain = !isPrimaryPressed && !wheel.shiftKey
+  const isPrimaryShift = isPrimaryPressed && wheel.shiftKey
+  if (wheel.altKey || !(isPlain || isPrimaryShift)) return
   const range = commandsScrollRangePx(commands)
   if (range === 0 || (commands.parentNode as Partial<Element> | null)?.hasAttribute?.(SURFACE_STANDING_MARK) === true) return
   wheel.preventDefault()

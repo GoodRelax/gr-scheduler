@@ -5324,8 +5324,8 @@
   {
    "specTableRowId": "QN-11",
    "text": {
-    "ja": "GRS をリセットしますか？ GRS がこのブラウザーに覚えた値（例: 画面の言語）を消して、ページを読み直します。保存していない編集があれば、保存していない編集も失われます\n※ リセットしても不具合が直らない場合、以下をお試しください。\nCtrl+F5: 再読み込み\nF12（開発者ツール）→ Application（Firefox では「ストレージ」）→ GRS のローカルストレージをクリア",
-    "en": "Reset GRS? What GRS keeps in the browser (for example, the display language) is cleared and the page is reloaded. Unsaved edits, if any, are lost too.\n* If resetting does not fix the problem, try the following.\nCtrl+F5: Reload\nF12 (developer tools) → Application (Storage in Firefox) → clear GRS's local storage"
+    "ja": "GRS をリセットしますか？ GRS がこのブラウザーに覚えた値（例: 画面の言語）を消して、ページを読み直します。保存していない編集があれば、保存していない編集も失われます\n※ リセットしても不具合が直らない場合、以下をお試しください。\n{reloadKeys}: 再読み込み\nF12（開発者ツール）→ Application（Firefox では「ストレージ」）→ GRS のローカルストレージをクリア",
+    "en": "Reset GRS? What GRS keeps in the browser (for example, the display language) is cleared and the page is reloaded. Unsaved edits, if any, are lost too.\n* If resetting does not fix the problem, try the following.\n{reloadKeys}: Reload\nF12 (developer tools) → Application (Storage in Firefox) → clear GRS's local storage"
    }
   },
   {
@@ -5926,8 +5926,8 @@
     "en": "Zoom both axes, centered on the pointer"
    },
    "press": {
-    "ja": "Ctrl+{IC-102}",
-    "en": "Ctrl+{IC-102}"
+    "ja": "{primaryModifier}+{IC-102}",
+    "en": "{primaryModifier}+{IC-102}"
    }
   },
   {
@@ -5948,8 +5948,8 @@
     "en": "Zoom the vertical axis only"
    },
    "press": {
-    "ja": "Alt+{IC-102}",
-    "en": "Alt+{IC-102}"
+    "ja": "{alternateModifier}+{IC-102}",
+    "en": "{alternateModifier}+{IC-102}"
    }
   },
   {
@@ -5959,8 +5959,8 @@
     "en": "Scroll horizontally"
    },
    "press": {
-    "ja": "Ctrl+Shift+{IC-102}",
-    "en": "Ctrl+Shift+{IC-102}"
+    "ja": "{primaryModifier}+Shift+{IC-102}",
+    "en": "{primaryModifier}+Shift+{IC-102}"
    }
   },
   {
@@ -5981,8 +5981,8 @@
     "en": "Pan the view"
    },
    "press": {
-    "ja": "Ctrl+ドラッグ ／ 中ボタンドラッグ",
-    "en": "Ctrl+drag or middle-button drag"
+    "ja": "{primaryModifier}+ドラッグ ／ 中ボタンドラッグ",
+    "en": "{primaryModifier}+drag or middle-button drag"
    }
   },
   {
@@ -6069,8 +6069,8 @@
     "en": "Copy the selection and put the copy where you release; hold Shift too to keep the dates"
    },
    "press": {
-    "ja": "選んでいるものの上で Ctrl+ドラッグ",
-    "en": "Ctrl+drag on the selection"
+    "ja": "選んでいるものの上で {primaryModifier}+ドラッグ",
+    "en": "{primaryModifier}+drag on the selection"
    }
   },
   {
@@ -7588,6 +7588,48 @@
    "text": {
     "ja": "[+]",
     "en": "[+]"
+   }
+  },
+  {
+   "part": "controlKey",
+   "text": {
+    "ja": "Ctrl",
+    "en": "Ctrl"
+   }
+  },
+  {
+   "part": "commandKey",
+   "text": {
+    "ja": "Cmd",
+    "en": "Cmd"
+   }
+  },
+  {
+   "part": "altKey",
+   "text": {
+    "ja": "Alt",
+    "en": "Alt"
+   }
+  },
+  {
+   "part": "optionKey",
+   "text": {
+    "ja": "Option",
+    "en": "Option"
+   }
+  },
+  {
+   "part": "controlReloadKeys",
+   "text": {
+    "ja": "Ctrl+F5",
+    "en": "Ctrl+F5"
+   }
+  },
+  {
+   "part": "commandReloadKeys",
+   "text": {
+    "ja": "Cmd+Shift+R",
+    "en": "Cmd+Shift+R"
    }
   }
  ],

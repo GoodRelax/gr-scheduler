@@ -355,7 +355,7 @@ describe('RW-20 / RW-7 / T-352 -- the name the chooser proposes', () => {
 
 
 const footerEntriesOf = (table: 'diagnosis' | 'proposals' | 'log', fixTables = FIX_TABLES): readonly string[] => {
-  const view = delayDiagnosisReportFromWindow(sessionIn('ja'), windowOn(table), NO_VIEW, REPORT, SCHEDULE, LAYOUT, fixTables)
+  const view = delayDiagnosisReportFromWindow(sessionIn('ja'), 'Control', windowOn(table), NO_VIEW, REPORT, SCHEDULE, LAYOUT, fixTables)
   expect(view, 'the report view is built').not.toBeNull()
   return (view!.fixFooter?.entries ?? []).map((one) => one.icon as string)
 }
@@ -383,7 +383,7 @@ describe('RW-20 / RW-12 -- the footer under the Fix Log holds IC-169, and no oth
     })
     expect(step, 'IC-156 acts when the log holds rows').not.toBeNull()
     const view = delayDiagnosisReportFromWindow(
-      sessionIn('ja'),
+      sessionIn('ja'), 'Control',
       step!.window as DelayDiagnosisReportWindow,
       step!.view,
       REPORT,

@@ -115,7 +115,7 @@ interface Turn {
 
 const turnOf = (
   delta: { readonly x?: number; readonly y?: number },
-  keys: { readonly ctrlKey?: boolean; readonly shiftKey?: boolean; readonly altKey?: boolean } = {},
+  keys: { readonly ctrlKey?: boolean; readonly metaKey?: boolean; readonly shiftKey?: boolean; readonly altKey?: boolean } = {},
 ): Turn => {
   const stops = { prevented: false, stopped: false }
   const wheel = {
@@ -128,7 +128,7 @@ const turnOf = (
     ctrlKey: keys.ctrlKey ?? false,
     shiftKey: keys.shiftKey ?? false,
     altKey: keys.altKey ?? false,
-    metaKey: false,
+    metaKey: keys.metaKey ?? false,
     preventDefault: () => void (stops.prevented = true),
     stopPropagation: () => void (stops.stopped = true),
   } as unknown as WheelEvent
@@ -147,6 +147,15 @@ describe('CR-904 / IMPS-2088, IMPS-2093 -- the wheel sends the overflowing row a
     turnHeaderCommands(row, wheel)
     expect(row.scrollLeft).toBe(100)
     expect(stops).toEqual({ prevented: true, stopped: true })
+  })
+
+  // Spec: IMPS-2424, MK-5
+  it.each([true, false])('IMPS-2424: a Command turn over the overflowing header sends the row only with Shift (%s)', (shiftKey) => {
+    const row = rowOf(0, 600, 256)
+    const { wheel, stops } = turnOf({ y: 30 }, { metaKey: true, shiftKey })
+    turnHeaderCommands(row, wheel)
+    expect(row.scrollLeft).toBe(shiftKey ? 30 : 0)
+    expect(stops).toEqual({ prevented: shiftKey, stopped: shiftKey })
   })
 
   // Spec: IMPS-2093, MK-5
@@ -546,10 +555,35 @@ const KEYS = {
 const wheelAt = (x: number, y: number, modifiers: (typeof KEYS)[keyof typeof KEYS], notches = -1) =>
   ({ kind: 'wheel' as const, x, y, modifiers, notches, scrollPx: { x: 0, y: notches * -100 } })
 
+// Spec: IMPS-2424, SK-4, SK-5, SK-6, SK-7, SK-11
+it.each([
+  ['S', false, 'saveDocumentFile'],
+  ['Z', false, 'undoEdit'],
+  ['Z', true, 'redoEdit'],
+  ['C', false, 'copySelection'],
+  ['V', false, 'pasteClipboard'],
+] as const)('IMPS-2424: Command and Control give the same action with %s and Shift %s', (key, isShiftPressed, action) => {
+  for (const isMetaPressed of [true, false]) {
+    const modifiers = { ...KEYS.plain, isCtrlPressed: !isMetaPressed, isMetaPressed, isShiftPressed }
+    const answer = commandFromInput({ kind: 'key', key, modifiers }, CONTEXT)
+    expect(answer).toEqual({ action: { kind: action }, isBrowserDefaultStopped: true })
+  }
+})
+
 describe('CR-904 / IMPS-2093, IMPS-1589 -- the wheel over the App Header keeps MK-1 .. MK-4', () => {
   const header = { x: REGIONS.appHeader.x + 40, y: REGIONS.appHeader.y + 10 }
   const lanes = REGIONS.taskGroupLanes
   const lanesCentre = { x: lanes.x + lanes.width / 2, y: lanes.y + lanes.height / 2 }
+
+  // Spec: IMPS-2424, MK-2
+  it('IMPS-2424: a Command turn in the lanes zooms both axes as a Control turn does', () => {
+    const command = wheelAt(lanesCentre.x, lanesCentre.y, { ...KEYS.plain, isMetaPressed: true })
+    const control = wheelAt(lanesCentre.x, lanesCentre.y, KEYS.ctrl)
+    expect(isWheelBrowserDefaultStopped(command, CONTEXT)).toBe(true)
+    const answer = wheelZoomNotchesAnswer([command], CONTEXT).translated
+    expect(answer.action?.kind).toBe('changeDocument')
+    expect(answer).toEqual(wheelZoomNotchesAnswer([control], CONTEXT).translated)
+  })
 
   // Spec: IMPS-2093, MK-2, MK-3, MK-4, MK-10, SCN-141
   it('SCN-141: Ctrl, Shift and Alt turns over the App Header zoom, and the browser default is stopped', () => {

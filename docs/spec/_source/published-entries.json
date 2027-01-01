@@ -4886,11 +4886,19 @@
      }
     },
     {
+     "name": "isControlOrCommandPressed",
+     "note": {
+      "ja": [
+       "入力の Control と Meta の少なくとも一方が押されているかを答える（`IMPS-2424`）。"
+      ]
+     }
+    },
+    {
      "name": "isCombo",
      "note": {
       "ja": [
        "修飾キーの組が求める組と一致するかを答える。",
-       "`Meta` は `Ctrl` と同じに扱う —— 表 T-023。",
+       "`Meta` は `Ctrl` と同じに扱う（`IMPS-2424`）。",
        "⭐ 殻が確定の `Enter` を同じ 1 本で判じるために公開した"
       ]
      }
@@ -6688,6 +6696,16 @@
        "型。",
        "目盛の時計の段 1 つの略称と、それを右寄せで刷る箱と基線（`FR-017`、`TaskGroupPanel.rulerAbbreviations`）。",
        "`DomScreenSurface` と `ImageExporter` が刷る"
+      ]
+     }
+    },
+    {
+     "name": "PrimaryModifier",
+     "note": {
+      "ja": [
+       "型。",
+       "主の修飾キー（`Control` か `Command`）。",
+       "`SingleHtmlShell` がページを開いたときに決め、`ScreenViewReadings` で渡す（`IMPS-2420`）"
       ]
      }
     },

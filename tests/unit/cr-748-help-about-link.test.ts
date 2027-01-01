@@ -73,7 +73,7 @@ function sessionWith(helpLanguage: DisplayLanguage, screenLanguage: DisplayLangu
 }
 
 function helpWindow(helpLanguage: DisplayLanguage, screenLanguage: DisplayLanguage = helpLanguage): HelpWindow {
-  const modal = helpWindowFromSession(sessionWith(helpLanguage, screenLanguage), AREA)
+  const modal = helpWindowFromSession(sessionWith(helpLanguage, screenLanguage), 'Control', AREA)
   if (modal === null) throw new Error('the help is open but nothing describes it')
   return modal
 }

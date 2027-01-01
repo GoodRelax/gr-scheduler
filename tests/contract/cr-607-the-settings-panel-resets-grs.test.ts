@@ -118,7 +118,8 @@ const labelOf = (language: DisplayLanguage): string => {
 const sentenceOf = (language: DisplayLanguage): string => {
   const held = WORDS.questions.find((one) => one.specTableRowId === QN_11)?.text?.[language]
   if (held === undefined) throw new Error(`FR-038's dictionary holds no sentence for ${QN_11}`)
-  return held
+  // Spec: IMPS-2422
+  return held.replace('{reloadKeys}', 'Ctrl+F5')
 }
 
 const answerKeyOf = (spelled: string): string => {

@@ -3,6 +3,7 @@
 // @component DomScreenSurface, layer Framework (table T-062)
 // @purity    non-pure
 
+import { isControlOrCommandPressed } from '../../adapter/input-command-translator/input-command-translator'
 import {
   HOLIDAY_SETTINGS_SURFACE,
   windowBoxOf,
@@ -397,13 +398,13 @@ function wheelPxOf(wheel: WheelEvent, list: HTMLElement): number {
 // Spec: RR-3, MK-5, T-023
 // Why: stopped here, before the window hears it, so the schedule behind never moves (RR-3); the only wheel a surface keeps.
 /** @purity non-pure */
-function scrollSidewaysOnTheList(list: HTMLElement): void {
+export function scrollSidewaysOnTheList(list: HTMLElement): void {
   if (typeof list.addEventListener !== 'function') return
   list.addEventListener(
     'wheel',
     /** @purity non-pure */ (event: Event) => {
       const wheel = event as WheelEvent
-      if (!wheel.ctrlKey || !wheel.shiftKey || wheel.altKey || wheel.metaKey) return
+      if (!isControlOrCommandPressed(wheel.ctrlKey, wheel.metaKey) || !wheel.shiftKey || wheel.altKey) return
       wheel.preventDefault()
       wheel.stopPropagation()
       list.scrollLeft += wheelPxOf(wheel, list)

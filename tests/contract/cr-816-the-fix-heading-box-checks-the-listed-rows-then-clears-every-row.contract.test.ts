@@ -78,7 +78,7 @@ const tablesOf = (window: DelayDiagnosisReportWindow): DelayFixTables => ({
 const withWord = (window: DelayDiagnosisReportWindow, word: string): DelayDiagnosisReportWindow => ({ ...window, panel: { ...window.panel, word } })
 
 const viewOf = (window: DelayDiagnosisReportWindow) =>
-  delayDiagnosisReportFromWindow(SESSION, window, NO_VIEW, REPORT, SCHEDULE, LAYOUT, tablesOf(window))!
+  delayDiagnosisReportFromWindow(SESSION, 'Control', window, NO_VIEW, REPORT, SCHEDULE, LAYOUT, tablesOf(window))!
 
 const listedKeysOf = (window: DelayDiagnosisReportWindow): string[] =>
   viewOf(window).rows.flatMap((row) => ('fix' in row && row.fix !== null ? [row.fix.key] : []))
@@ -138,7 +138,7 @@ describe('T-374 FM-1 -- the heading state follows whether any proposal row is ch
   })
 
   it('reads empty on a table with no proposal row at all', () => {
-    const view = delayDiagnosisReportFromWindow(SESSION, OPENED, NO_VIEW, REPORT, SCHEDULE, LAYOUT, { proposals: [], log: [] })!
+    const view = delayDiagnosisReportFromWindow(SESSION, 'Control', OPENED, NO_VIEW, REPORT, SCHEDULE, LAYOUT, { proposals: [], log: [] })!
     expect(view.showHeading).toBe('empty')
   })
 

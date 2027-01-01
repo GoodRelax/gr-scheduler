@@ -3,7 +3,7 @@
 // @component SingleHtmlShell, layer Framework (table T-062)
 // @purity    non-pure
 
-import type { DisplayLanguage } from '../../adapter/screen-renderer/screen-renderer'
+import type { DisplayLanguage, PrimaryModifier } from '../../adapter/screen-renderer/screen-renderer'
 
 const WEB_STORAGE_KEY_PREFIX = 'grs.'
 
@@ -75,6 +75,15 @@ export function startupDisplayLanguage(): DisplayLanguage {
   const stored = readBrowserStored('S-99')
   if (stored !== null && isDisplayLanguage(stored)) return stored
   return globalThis.navigator?.language?.toLowerCase().startsWith('ja') === true ? 'ja' : 'en'
+}
+
+// Spec: FR-038, IMPS-2420
+// Why: the one place that reads the kind of computer; only the modifier key leaves it.
+/** @purity semi-pure-mutable */
+export function startupPrimaryModifier(): PrimaryModifier {
+  const host = globalThis.navigator as (Navigator & { readonly userAgentData?: { readonly platform?: string } }) | undefined
+  const platform = host?.userAgentData?.platform || host?.platform
+  return /^mac/i.test(platform ?? '') ? 'Command' : 'Control'
 }
 
 // Spec: FR-039, S-72, IMPS-1205, IMPS-1206, IMPS-1208

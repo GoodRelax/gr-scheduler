@@ -91,7 +91,8 @@ const settingSlotValue = (slot: string, name: string): string => {
 const sentenceFor = (question: string): string => {
   const held = QUESTION_WORDS.find((one) => one.specTableRowId === question)
   if (held === undefined) throw new Error(`the dictionary holds no row of table T-234 for ${question}`)
-  return (held.text[LANGUAGE] ?? '').replace(/\{(\w+)\}/g, settingSlotValue)
+  // Spec: IMPS-2422
+  return (held.text[LANGUAGE] ?? '').replace('{reloadKeys}', 'Ctrl+F5').replace(/\{(\w+)\}/g, settingSlotValue)
 }
 
 // Why: not written out: T-109's surface column holds T-103's settled names, so the

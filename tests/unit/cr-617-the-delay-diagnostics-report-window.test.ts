@@ -90,7 +90,7 @@ const CANVAS = { x: 0, y: 40, width: 1000, height: 600 }
 const NO_VIEW: TableView = NO_ROW_CHECKED
 
 const viewOf = (window: DelayDiagnosisReportWindow, view: TableView = NO_VIEW) =>
-  delayDiagnosisReportFromWindow(SESSION, window, view, REPORT, SCHEDULE, { canvas: CANVAS, textSizeStep: 1 })
+  delayDiagnosisReportFromWindow(SESSION, 'Control', window, view, REPORT, SCHEDULE, { canvas: CANVAS, textSizeStep: 1 })
 
 const withWord = (word: string): DelayDiagnosisReportWindow => ({
   ...OPENED_DELAY_DIAGNOSIS_REPORT,
@@ -185,7 +185,7 @@ describe('T-346 -- the report window (RW-2, RW-3, RW-4, RW-9)', () => {
   })
 
   it('draws nothing while no window or no report is held (RW-1)', () => {
-    expect(delayDiagnosisReportFromWindow(SESSION, null, NO_VIEW, REPORT, SCHEDULE, { canvas: CANVAS, textSizeStep: 1 })).toBeNull()
+    expect(delayDiagnosisReportFromWindow(SESSION, 'Control', null, NO_VIEW, REPORT, SCHEDULE, { canvas: CANVAS, textSizeStep: 1 })).toBeNull()
   })
 })
 

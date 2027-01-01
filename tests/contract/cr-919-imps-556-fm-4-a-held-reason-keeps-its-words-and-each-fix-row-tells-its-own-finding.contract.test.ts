@@ -99,7 +99,7 @@ describe('FM-4 -- a fix row tells the finding it mends when its task holds two o
 
   function viewOf(document: Document, table: 'proposals' | 'log', tables: DelayFixTables) {
     const window = { ...OPENED_DELAY_DIAGNOSIS_REPORT, fixes: { ...NO_DELAY_FIX_VALUES, table } }
-    return delayDiagnosisReportFromWindow(session, window, { ...NO_ROW_CHECKED }, diagnosed(document), document.scheduleData, LAYOUT, tables)
+    return delayDiagnosisReportFromWindow(session, 'Control', window, { ...NO_ROW_CHECKED }, diagnosed(document), document.scheduleData, LAYOUT, tables)
   }
 
   const textsOf = (view: ReturnType<typeof viewOf>): readonly string[] => (view?.rows ?? []).map((row) => row.cells.join(' | '))

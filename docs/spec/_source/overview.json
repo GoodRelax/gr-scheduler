@@ -413,7 +413,7 @@
    "target": "adapter",
    "arrow": "dependency",
    "label": "drives / implements",
-   "description": "backed by 15 component edge(s): SingleHtmlShell -> AgentApiEndpoint; DomSvgSurface -> SvgRenderer; DomInputSource -> InputCommandTranslator; FileSystemAccessFileStore -> FileGateway; BrowserClipboard -> ClipboardGateway; CanvasRasterizer -> ImageExporter; SingleHtmlShell -> DocumentCodec; SingleHtmlShell -> SvgRenderer; SingleHtmlShell -> InputCommandTranslator; SingleHtmlShell -> FileGateway; SingleHtmlShell -> ImageExporter; SingleHtmlShell -> ClipboardGateway; SingleHtmlShell -> ScreenRenderer; DomScreenSurface -> ScreenRenderer; McpRelayServer -> McpToolTranslator"
+   "description": "backed by 16 component edge(s): SingleHtmlShell -> AgentApiEndpoint; DomSvgSurface -> SvgRenderer; DomInputSource -> InputCommandTranslator; FileSystemAccessFileStore -> FileGateway; BrowserClipboard -> ClipboardGateway; CanvasRasterizer -> ImageExporter; SingleHtmlShell -> DocumentCodec; SingleHtmlShell -> SvgRenderer; SingleHtmlShell -> InputCommandTranslator; SingleHtmlShell -> FileGateway; SingleHtmlShell -> ImageExporter; SingleHtmlShell -> ClipboardGateway; SingleHtmlShell -> ScreenRenderer; DomScreenSurface -> ScreenRenderer; DomScreenSurface -> InputCommandTranslator; McpRelayServer -> McpToolTranslator"
   },
   {
    "source": "framework",

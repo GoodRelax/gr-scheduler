@@ -91,3 +91,28 @@ describe('T-735 -- where the words go', () => {
     expect(run.said).toContain(UNKNOWN_QN)
   }, 120_000)
 })
+
+// Spec: IMPS-2423
+describe('IMPS-2423 -- a key name that changes with the primary modifier is written in keyNotation alone', () => {
+  it.each([
+    ['a hint that spells Ctrl', 'icons', 'hint', ' (Ctrl+P)'],
+    ['a hint that spells Cmd', 'icons', 'hint', ' (Cmd+P)'],
+    ['a hint that spells Alt', 'icons', 'hint', ' (Alt+P)'],
+    ['a hint that holds a mark no reader replaces', 'icons', 'hint', ' ({primaryModifier}+P)'],
+    ['a mouse press that spells Ctrl', 'assignments', 'press', ' Ctrl+P'],
+    ['a question that spells the reload keys', 'questions', 'text', ' Ctrl+F5'],
+  ])('IMPS-2423: %s stops the generator, which names the section and the row', (_case, section, field, added) => {
+    const words = tree().read(WORDS_SOURCE)
+    const parsed = JSON.parse(words) as Record<string, Record<string, unknown>[]>
+    const entry = (parsed[section] ?? []).find((one) => one[field] !== undefined)
+    if (entry === undefined) throw new Error(`premise: ${section} holds a ${field}`)
+    const held = entry[field] as { readonly ja: string; readonly en: string }
+    entry[field] = { ...held, en: `${held.en}${added}` }
+    tree().write(WORDS_SOURCE, JSON.stringify(parsed, null, 1))
+    const run = tree().check(WORDS_GENERATOR)
+    tree().write(WORDS_SOURCE, words)
+    expect(run.status).not.toBe(0)
+    expect(run.said).toContain(`${section}/${String(entry['specTableRowId'])}/${field}`)
+    expect(run.said).toContain('IMPS-2423')
+  }, 120_000)
+})

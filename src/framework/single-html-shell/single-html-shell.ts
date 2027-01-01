@@ -48,6 +48,7 @@ import {
   frameLoop,
   startedDocumentOf,
   startupDisplayLanguage,
+  startupPrimaryModifier,
   startupThemePreference,
   FOCUS_ON_DOCUMENT_BODY,
   type FrameEnvironment,
@@ -739,7 +740,7 @@ function boot(): void {
     nowEnvironment(),
     {
       surface: painting,
-      language: screenLanguage(),
+      language: screenLanguage(), primaryModifier: startupPrimaryModifier(),
       themePreference: startupTheme,
       // Trap: both members are optional on both sides, so a dropped line fails silently (FR-020's watermark never hides).
       /** @purity non-pure */

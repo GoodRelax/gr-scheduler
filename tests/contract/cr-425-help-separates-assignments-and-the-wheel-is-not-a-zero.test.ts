@@ -48,7 +48,10 @@ const FULL_WIDTH_PLUS = '＋'
 const assignmentsIn = (cell: string): readonly (readonly string[])[] =>
   cell
     .split(SLASH)
-    .map((one) => [...one.matchAll(/`([^`]+)`/g)].map((span) => span[1] ?? ''))
+    .map((one) => [...one.matchAll(/`([^`]+)`/g)].map((span) => {
+      const key = span[1] ?? ''
+      return key === 'Ctrl' ? '{primaryModifier}' : key === 'Alt' ? '{alternateModifier}' : key
+    }))
     .filter((keys) => keys.length > 0)
 
 interface RosterEntry {
@@ -121,7 +124,7 @@ describe(`FR-036 (MUST) -- the screen spells a chord Ctrl+A and joins with the d
 
   it.each(['ja', 'en'] as const)(`joins the two assignments of SK-7 on IC-6 with the %s word: ${FR_036_THE_SEPARATOR}`, (language) => {
     expect(IC_6, 'premise: the roster lists IC-6').toBeDefined()
-    expect(keysWords(IC_6!.keys, language), FR_036_THE_SEPARATOR).toBe(
+    expect(keysWords(IC_6!.keys, language, 'Control'), FR_036_THE_SEPARATOR).toBe(
       `Ctrl+Y${notation('alternative')[language]}Ctrl+Shift+Z`,
     )
   })
@@ -134,7 +137,7 @@ describe(`FR-036 (MUST) -- the screen spells a chord Ctrl+A and joins with the d
   it.each(['ja', 'en'] as const)(`writes the plus key with the %s word: ${FR_036_THE_PLUS_KEY}`, (language) => {
     const plus = ROSTER.entries.find((found) => found.kind === 'item' && (found.keys ?? []).some((chord) => chord.includes('+')))
     expect(plus, 'premise: a roster item holds the plus key').toBeDefined()
-    const written = keysWords(plus!.keys, language) ?? ''
+    const written = keysWords(plus!.keys, language, 'Control') ?? ''
     expect(written, FR_036_THE_PLUS_KEY).toContain(`+${notation('plusKey')[language]}`)
     expect(written, FR_036_THE_PLUS_KEY).not.toMatch(/\+\+/)
   })

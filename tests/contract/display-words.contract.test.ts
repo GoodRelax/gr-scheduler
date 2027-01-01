@@ -39,6 +39,7 @@ import {
   type ScreenViewReadings,
   type ScreenView,
 } from '../../src/adapter/screen-renderer/screen-renderer'
+import before from '../unit/cr-987-before.json'
 import { OPENED_DELAY_DIAGNOSIS_REPORT } from '../../src/adapter/screen-renderer/delay-diagnosis-report'
 import { NO_DELAY_FIX_VALUES } from '../../src/adapter/screen-renderer/delay-fix-tables'
 import { OPENED_RESOURCE_LIST } from '../../src/adapter/screen-renderer/resource-list'
@@ -1442,13 +1443,25 @@ for (const entry of GENERATED['shortcuts'] ?? []) {
 }
 
 // Spec: FR-036
-// Why: the two words stand between keys, so each is read back by cutting the keys of one item off its entry.
+// Why: the words stand between keys, so each is read back by cutting the keys of one item off its entry.
 const KEY_NOTATION_READS: Readonly<Record<string, { readonly row: string; readonly before: string; readonly after: string }>> = {
-  alternative: { row: 'IC-6', before: 'Ctrl+Y', after: 'Ctrl+Shift+Z' },
+  alternative: { row: 'IC-6', before: '', after: '' },
   plusKey: { row: 'IC-13', before: 'Shift+', after: '' },
+  controlKey: { row: 'SK-11', before: '', after: '+S' },
+  commandKey: { row: 'SK-11', before: '', after: '+S' },
+  altKey: { row: 'IC-14', before: '', after: '+-' },
+  optionKey: { row: 'IC-14', before: '', after: '+-' },
 }
+const COMMAND_KEY_PARTS: ReadonlySet<string> = new Set(['commandKey', 'optionKey', 'commandReloadKeys'])
+const RELOAD_KEY_PARTS: ReadonlySet<string> = new Set(['controlReloadKeys', 'commandReloadKeys'])
 for (const entry of GENERATED['keyNotation'] ?? []) {
   const part = keyOf('keyNotation', entry)
+  const primaryModifier = COMMAND_KEY_PARTS.has(part) ? 'Command' : 'Control'
+  // Spec: IMPS-2422, QN-11
+  if (RELOAD_KEY_PARTS.has(part)) {
+    drop('keyNotation', part, 'the question QN-11 holds it in a {reloadKeys} slot, and a question filled with its own word has no slot left; the two cases that read the manuscript as written hold it')
+    continue
+  }
   const cut = KEY_NOTATION_READS[part]
   if (cut === undefined) {
     drop('keyNotation', part, 'FR-036 names no item this file can read this part from')
@@ -1460,10 +1473,12 @@ for (const entry of GENERATED['keyNotation'] ?? []) {
     field: 'text',
     unit: 'UF-66',
     what: `the ${part} word of the keys on the help item ${cut.row}`,
-    frame: HELP_SHOWN,
+    frame: { ...HELP_SHOWN, readings: sessionWith({ primaryModifier }) },
     read: (view) => {
       const keys = view.helpWindow?.entries.find((one) => one.kind === 'item' && one.row === cut.row)?.keys
-      if (keys === undefined || keys === null || !keys.startsWith(cut.before) || !keys.endsWith(cut.after)) return undefined
+      if (keys === undefined || keys === null) return undefined
+      if (part === 'alternative') return /^(.+?)\+Y(.*?)\1\+Shift\+Z$/.exec(keys)?.[2]
+      if (!keys.startsWith(cut.before) || !keys.endsWith(cut.after)) return undefined
       return keys.slice(cut.before.length, keys.length - cut.after.length)
     },
   })
@@ -2616,6 +2631,7 @@ const FRAMES: readonly { readonly what: string; readonly frame: Frame }[] = (() 
       what: `the question ${entry.row} of table T-234 raises`,
       frame: ASKING(entry.row, entry.namesWhatGoes),
     })),
+    { what: 'the Command reset question', frame: { ...BASE, readings: { ...ASKING('QN-11', false).readings, primaryModifier: 'Command' as const } } },
     ...T233.map((entry) => ({
       what: `the telling ${entry.row} of table T-233 raises, in the manner of ${entry.manner}`,
       frame: TELLING(entry.manner, entry.row),
@@ -2740,11 +2756,13 @@ const keyNotationFramesShowing = (
   word: string,
   language: string,
 ): readonly { readonly what: string; readonly frame: Frame }[] =>
-  FRAMES.filter((one) =>
-    (viewOf(screenViewFromRegions, one.frame, language).helpWindow?.entries ?? []).some(
-      (entry) => entry.keys !== null && entry.keys.includes(word),
-    ),
-  )
+  FRAMES.filter((one) => {
+    const view = viewOf(screenViewFromRegions, one.frame, language)
+    return (
+      (view.helpWindow?.entries ?? []).some((entry) => entry.keys !== null && entry.keys.includes(word)) ||
+      (view.confirmation?.text ?? '').split('\n').some((line) => line.startsWith(`${word}: `))
+    )
+  })
 
 // Spec: FR-038
 // Why: `current` carries a `{px}` slot filled with the real height, so a
@@ -3171,7 +3189,8 @@ describe('CR-194 section 5 / PND-160 -- fill one word of the manuscript and it r
     for (const cell of owed) {
       const at = `${cell.section}.${cell.key}.${cell.field}`
 
-      const printed = withSettingValues(withConverterAddress(withDownloadAddress(cell.word)))
+      const template = cell.word.replaceAll('{primaryModifier}', 'Ctrl').replaceAll('{alternateModifier}', 'Alt').replaceAll('{reloadKeys}', 'Ctrl+F5')
+      const printed = withSettingValues(withConverterAddress(withDownloadAddress(template)))
       const on =
         cell.section === 'helpLegal' && VERSION_VALUE_OF[cell.key] !== undefined
           ? framesShowing(cell.word.split('{version}').join(VERSION_VALUE_OF[cell.key] ?? ''), cell.language)
@@ -3265,3 +3284,33 @@ function fillEveryWord(dictionary: Dictionary): Record<string, unknown> {
   }
   return out
 }
+
+// Spec: IMPS-2421, IMPS-2422, IMPS-1179, EZ-2, RW-17, QN-11
+describe.each(['ja', 'en'] as const)('IMPS-2421, IMPS-2422 -- the key names in %s', (language) => {
+  it.each(['Control', 'Command'] as const)('IMPS-2421: every place that names a key prints the words recorded before CR-987, with only the key names changed for %s', (primaryModifier) => {
+    const expected = before[language]
+    const label = (text: string) => primaryModifier === 'Control' ? text : text.replaceAll('Ctrl', 'Cmd').replaceAll('Alt', 'Option')
+    const rendered = (frame: Frame) => freshViewOf(screenViewFromRegions, {
+      ...frame, readings: { ...frame.readings, primaryModifier },
+    }, language)
+    const entries = rendered(HELP_SHOWN).helpWindow?.entries ?? []
+    for (const [row, assignment] of Object.entries(expected.assignments)) {
+      expect(entries.find((entry) => entry.row === row)?.assignment, row).toBe(label(assignment))
+      if (row.startsWith('IC-')) {
+        const frame = iconFrames.get(row)
+        if (frame === undefined) throw new Error(row)
+        const tip = rendered(frame).tooltips.find((one) => one.anchor.kind === 'icon' && one.anchor.icon === row)
+        expect(tip?.assignment, row).toBe(label(assignment))
+      }
+    }
+    const reset = primaryModifier === 'Control' ? expected.reset : expected.reset.replace('Ctrl+F5', 'Cmd+Shift+R')
+    expect(rendered(ASKING('QN-11', false)).confirmation?.text).toBe(reset)
+    const proposals = delayReportShown('normal', 'proposals').readings.delayDiagnosisReport!
+    const report = rendered(frameWith({ readings: sessionWith({
+      delayDiagnosisReport: {
+        ...proposals, fixTables: { ...ONE_FIX_LOGGED, telling: { kind: 'fixed', count: 1 } },
+      },
+    }) }))
+    expect(report.delayDiagnosisReport?.fixFooter?.telling).toBe(label(expected.fixed))
+  })
+})

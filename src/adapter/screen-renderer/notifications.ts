@@ -8,12 +8,14 @@ import type {
   ConfirmationAnswer,
   ConfirmationItem,
   DisplayLanguage,
+  PrimaryModifier,
   LinkedWords,
   Notification,
   RaisedNotification,
   ScreenViewReadings,
   ParentTaskChoice,
 } from './screen-renderer'
+import { primaryModifierOf, withKeyNames } from './tooltips'
 import { displayLanguageOf } from './screen-renderer'
 import {
   NOTIFICATION_MANNER_OF_REASON,
@@ -558,18 +560,18 @@ function unfilledReasonWord(reason: string, cell: ReasonCell, language: DisplayL
 }
 
 /** @purity pure */
-export function questionCell(row: string, language: DisplayLanguage): string | undefined {
+export function questionCell(row: string, language: DisplayLanguage, primaryModifier: PrimaryModifier): string | undefined {
   const word = QUESTIONS_BY_ROW.get(row)?.text[language]
   if (word === undefined) return undefined
-  return word === '' ? undefined : word
+  return word === '' ? undefined : withKeyNames(word, language, primaryModifier)
 }
 
 // Spec: IMPS-1136
 /** @purity pure */
-function questionText(question: string, language: DisplayLanguage): string {
-  const word = questionCell(question, language)
+function questionText(question: string, language: DisplayLanguage, primaryModifier: PrimaryModifier): string {
+  const word = questionCell(question, language, primaryModifier)
   if (word !== undefined) return settingsFilledWord(word)
-  const unlisted = questionCell(UNLISTED_QUESTION_ROW, language)
+  const unlisted = questionCell(UNLISTED_QUESTION_ROW, language, primaryModifier)
   if (unlisted !== undefined) return unlisted
   return NO_WORDS
 }
@@ -788,7 +790,7 @@ export function notificationsFromSession(session: ScreenSession, readings: Scree
 
 // Spec: QN-12, PTL-13
 /** @purity pure */
-function parentTaskChoiceOf(choice: ParentTaskChoice, language: DisplayLanguage): Confirmation {
+function parentTaskChoiceOf(choice: ParentTaskChoice, language: DisplayLanguage, primaryModifier: PrimaryModifier): Confirmation {
   const parts = [choice.isArmed ? 'childTasks' : 'tasks', PARENT_TASK_CHOICE_LINKS]
   return {
     manner: PARENT_TASK_CHOICE_QUESTION,
@@ -796,7 +798,7 @@ function parentTaskChoiceOf(choice: ParentTaskChoice, language: DisplayLanguage)
     items: [],
     mannerText: NO_WORDS,
     ...questionHeadMark(language),
-    text: questionText(PARENT_TASK_CHOICE_QUESTION, language),
+    text: questionText(PARENT_TASK_CHOICE_QUESTION, language, primaryModifier),
     answers: parts.map((part) => ({ answer: part, text: CHOICES_BY_PART.get(part)?.text[language] ?? NO_WORDS, isKeyAnswered: false })),
     shownOnAnotherTaskGroupMark: NO_WORDS,
     at: choice.at,
@@ -862,13 +864,13 @@ export function confirmationFromSession(
   const raised = readings.confirmation
   const language = displayLanguageOf(session)
   const choice = readings.parentTaskChoice ?? null
-  if (raised === null) return choice === null ? null : parentTaskChoiceOf(choice, language)
+  if (raised === null) return choice === null ? null : parentTaskChoiceOf(choice, language, primaryModifierOf(readings))
   return {
     ...raised,
     items: raised.items.map(/** @purity pure */ (item) => (item.reference === undefined ? item : { ...item, name: referenceLineOf(item, item.reference, language) })),
     mannerText: mannerText(raised.manner, language),
     ...questionHeadMark(language),
-    text: questionText(raised.question, language),
+    text: questionText(raised.question, language, primaryModifierOf(readings)),
     answers: confirmationAnswers(language, true),
     shownOnAnotherTaskGroupMark: shownOnAnotherTaskGroupMark(language),
   }

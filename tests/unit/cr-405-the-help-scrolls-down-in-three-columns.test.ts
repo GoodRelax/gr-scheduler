@@ -98,7 +98,7 @@ const combosOf = (cell: string): readonly string[] => assignmentsIn(cell).map((k
 
 // Spec: FR-036, T-255
 // Why: the screen spells a chord Ctrl+A and joins two with the en word of keyNotation; the help here is en.
-const spelledOnScreen = (cell: string): string | null => keysWords(assignmentsIn(cell), 'en')
+const spelledOnScreen = (cell: string): string | null => keysWords(assignmentsIn(cell), 'en', 'Control')
 
 const T_036_COMBOS = new Set(T_036.rows.flatMap((row) => combosOf(row.by[H_KEYS] ?? '')))
 
@@ -262,7 +262,7 @@ function helpWindow(language: DisplayLanguage): HelpWindow {
     ...root,
     screen: { ...root.screen, currentHelpDisplayState: { kind: 'shown', child: { kind: 'normal' } } },
   } as unknown as ScreenSession
-  const modal = helpWindowFromSession(opened, { belowAppHeader: { x: 0, y: 37, width: 1280, height: 763 } })
+  const modal = helpWindowFromSession(opened, 'Control', { belowAppHeader: { x: 0, y: 37, width: 1280, height: 763 } })
   if (modal === null) throw new Error('the help is open but nothing describes it')
   return modal
 }

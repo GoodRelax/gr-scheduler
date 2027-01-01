@@ -137,7 +137,7 @@ const OPENED: Pane = { window: OPENED_DELAY_DIAGNOSIS_REPORT, view: NO_VIEW }
 
 const viewOf = (pane: Pane): DelayDiagnosisReportView =>
   found(
-    delayDiagnosisReportFromWindow({ screen: { screenLanguage: 'ja' } } as unknown as ScreenSession, pane.window, pane.view, REPORT, SCHEDULE, {
+    delayDiagnosisReportFromWindow({ screen: { screenLanguage: 'ja' } } as unknown as ScreenSession, 'Control', pane.window, pane.view, REPORT, SCHEDULE, {
       canvas: CANVAS,
       textSizeStep: 1,
     }),

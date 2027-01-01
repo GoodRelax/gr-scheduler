@@ -38,7 +38,7 @@ import {
 import dependencyKinds from './dependency-kinds.json'
 import displayWords from './display-words.json'
 import exportFormats from './export-formats.json'
-import type { CommandItem, DisplayLanguage, IconId } from './screen-renderer'
+import type { CommandItem, DisplayLanguage, IconId, PrimaryModifier } from './screen-renderer'
 import { displayLanguageOf } from './screen-renderer'
 import {
   FIX_CHECK_COLUMN,
@@ -692,6 +692,7 @@ function summaryLineOf(summary: readonly DelayReportLine[], language: DisplayLan
 /** @purity pure */
 export function delayDiagnosisReportFromWindow(
   session: ScreenSession,
+  primaryModifier: PrimaryModifier,
   window: DelayDiagnosisReportWindow | null,
   view: TableView,
   report: DelayDiagnosisReport | null,
@@ -706,7 +707,7 @@ export function delayDiagnosisReportFromWindow(
   const diagnosis = diagnosisReportViewOf(session, window, view, report, schedule, layout, times)
   const words = fixWordsOf(schedule, displayLanguageOf(session), report, times)
   const values = delayFixValuesOf(window)
-  const fixView = delayFixViewOf(values, fixTables, words)
+  const fixView = delayFixViewOf(values, fixTables, words, primaryModifier)
   if (values.table === 'diagnosis') return { ...diagnosis, ...fixView }
   const table = fixTableViewOf(window, values.table, fixTables, words)
   const showAt = values.table === 'proposals' ? PROPOSAL_COLUMNS.indexOf(FIX_CHECK_COLUMN) : null

@@ -22,8 +22,7 @@ import { appHeaderItemsFromDocument, displayScaleMessageText } from './app-heade
 import { commandPaletteFromSession } from './command-palette'
 import { confirmationFromSession, dismissKeyOf, notificationsFromSession, type HeadMarked, type ImportReferenceReadings, type InsertedValues, type NotificationSlotValues } from './notifications'
 export { converterAddress, downloadPageAddress, raisedNotificationsOf, shiftAmountText, timeShiftQuestionItems, wholeScheduleShiftQuestionItems } from './notifications'
-export type { TimeShiftPreview, WholeScheduleShiftPreview } from './notifications'
-export type { DatePlace, DatePlaceEntity, InsertedValues, OffsetDateValueTold, ProfileItemsTold } from './notifications'
+export type { DatePlace, DatePlaceEntity, InsertedValues, OffsetDateValueTold, ProfileItemsTold, TimeShiftPreview, WholeScheduleShiftPreview } from './notifications'
 import { holidaySettingsOf, type HolidaySettings, type HolidaySettingsFieldColumn, type HolidaySettingsWindowState } from './holiday-settings'
 export type {
   HolidayExceptionLine,
@@ -143,7 +142,8 @@ import { screenFrameFromRegions } from './screen-frame'
 export { horizontalScrollExtentOf, scrollExtentOf, verticalScrollExtentOf } from './screen-frame'
 export type { HorizontalScrollExtent, VerticalScrollExtent } from './screen-frame'
 export { achromatic, colorOf, isScheduleColorRow } from '../svg-renderer/svg-renderer'
-import { dualCursorReadoutOf, guideCursorLabelOf, tooltipsFromScreenView } from './tooltips'
+import { dualCursorReadoutOf, guideCursorLabelOf, primaryModifierOf, tooltipsFromScreenView, type KeyNameReadings } from './tooltips'
+export type { PrimaryModifier } from './tooltips'
 export { DELAY_DIAGNOSIS_REPORT_SURFACE, DISPLAYED_WINDOWS, DISPLAY_OF, PROPERTIES_PANEL_SURFACE, RESOURCE_LIST_SURFACE, SEARCH_WINDOW_SURFACE, displayEventsBetween, grabbedShown, grabbedWindowBox,
  placeOf, placesOf, rememberedOf, shownOf, windowPlacesAfterClosing, windowPlacesAfterColumnDrag, windowPlacesAfterEscape, windowPlacesAfterGrab, windowPlacesAtPress, windowsNow,
  withFrontTableWindowSettled, withHolidaySettings, withTableWindowRaised, withTableWindows } from './tool-window-arrangement'
@@ -729,7 +729,7 @@ export interface GuideCursorLabel {
 // Spec: FR-382, IMPS-2014
 export type OverLongTextReading = Extract<ScreenSession['fileFlow']['currentFileOperationState'], { kind: 'awaitingBrokenSpotsAnswer' }>['cutTexts'][number]
 
-export interface ScreenViewReadings extends ImportReferenceReadings {
+export interface ScreenViewReadings extends ImportReferenceReadings, KeyNameReadings {
   readonly openedFileName: string | null
   // Why: the page's build version (grs-built-at, null on a page that was not built) and the newest GRS JSON shape the GRS knows.
   readonly pageVersions?: { readonly builtAt: string | null; readonly newestKnownGrsJsonVersion: string | null }
@@ -857,7 +857,7 @@ function delayDiagnosisReportOf(session: ScreenSession, readings: ScreenViewRead
   const view = tableViewOf(source.settings, 'delayDiagnosisReportWindow')
   const layout = { canvas: source.canvas, textSizeStep }
   return delayDiagnosisReportFromWindow(
-    session, held?.window ?? null, view, held?.report ?? null, source.schedule, layout, held?.fixTables,
+    session, primaryModifierOf(readings), held?.window ?? null, view, held?.report ?? null, source.schedule, layout, held?.fixTables,
     source.settings.isTimeOfDayVisible, source.settings.viewTimeZone,
   )
 }
@@ -954,7 +954,7 @@ export function screenViewFromRegions(
   readings: ScreenViewReadings,
 ): ScreenView {
   const language = displayLanguageOf(session)
-  const help = helpWindowFromSession(session, helpWindowAreaOf(regions), readings.pageVersions)
+  const help = helpWindowFromSession(session, primaryModifierOf(readings), helpWindowAreaOf(regions), readings.pageVersions)
   const shown: Omit<ScreenView, 'tooltips'> = {
     language,
     frame: screenFrameFromRegions(regions, settings, session, readings),

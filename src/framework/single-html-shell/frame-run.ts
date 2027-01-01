@@ -301,6 +301,7 @@ export interface ScreenViewReadingsTaken extends Pick<
   readonly isParentTaskLinksShown?: boolean
   readonly parentTaskChoice?: NonNullable<ScreenViewReadings['parentTaskChoice']> | null
   readonly jumpRipple?: ScreenViewReadings['jumpRipple']
+  readonly primaryModifier?: ScreenViewReadings['primaryModifier']
   readonly pageVersions?: NonNullable<ScreenViewReadings['pageVersions']>
 }
 
@@ -536,6 +537,7 @@ function readScreenViewReadingsTaken(parts: FrameLoopParts, values: FrameValues,
     ...parts.parentTasks.readings(parts.readSession(), parts.delayDiagnosis.isShown()),
     isDelayDiagnosisReportOpen: isDelayDiagnosisReportOpen(parts.delayDiagnosis.isShown(), parts.windows.report()),
     jumpRipple: parts.owedJump.rippleOf(parts.readSession().screen, layout, geometry, regions),
+    primaryModifier: parts.screen?.primaryModifier,
     pageVersions: { builtAt: pageBuiltAt(), newestKnownGrsJsonVersion: GREATEST_KNOWN_SCHEMA_VERSION },
   }
 }

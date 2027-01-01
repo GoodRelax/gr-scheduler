@@ -263,7 +263,7 @@ const summaryWord = (part: string): Word => {
 
 const windowSummaryOf = (report: DelayDiagnosisReport, language: 'ja' | 'en'): readonly string[] => {
   const session = { screen: { screenLanguage: language } } as unknown as ScreenSession
-  const view = delayDiagnosisReportFromWindow(session, OPENED_DELAY_DIAGNOSIS_REPORT, NO_ROW_CHECKED, report, NO_TASKS, {
+  const view = delayDiagnosisReportFromWindow(session, 'Control', OPENED_DELAY_DIAGNOSIS_REPORT, NO_ROW_CHECKED, report, NO_TASKS, {
     canvas: { x: 0, y: 40, width: 1000, height: 600 },
     textSizeStep: 0,
   })
