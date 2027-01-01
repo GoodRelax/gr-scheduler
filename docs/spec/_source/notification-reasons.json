@@ -302,6 +302,13 @@
    "display": "show"
   },
   {
+   "id": "RS-146",
+   "scene": {"ja": "合流の後の `highestIssuedUid` が `uid` の上限（2147483647）を超えるので、`GRS` が合流を断った（表 T-032 の `MG-19`、BGQA170 の問 1 の答え a）"},
+   "manner": "NT-6",
+   "source": {"ja": "表 T-032 の `MG-19`"},
+   "display": "show"
+  },
+  {
    "id": "RS-96",
    "scene": {
     "ja": "読んだ MSPDI XML が `MSPDI` のスキーマに合わない —— XML として閉じていないか、根の要素が `Project` でない（`FR-023` の 表 T-646 の `IMPS-2022`）"

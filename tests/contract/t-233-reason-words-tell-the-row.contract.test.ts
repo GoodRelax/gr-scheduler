@@ -228,6 +228,8 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   'RS-144': '8fdf053816eca719',
   // Why: CR-958 (owner answer of 2026-12-31) -- read together: RS-58 tells a task whose finish is before its start, and RS-145 keeps the former words for the fit range (FX-1).
   'RS-145': 'f4058888b5925c61',
+  // Why: CR-984 (BGQA170 Q1 = a) -- read together: the scene is a merge refused past the uid limit (MG-19), the words tell it and the next step.
+  'RS-146': 'e89b3dc8f91fb169',
 }
 
 const fingerprintOf = (specTableRowId: string): string => {

@@ -247,6 +247,7 @@ export type ReasonRow =
   | 'RS-140'
   | 'RS-122'
   | 'RS-123'
+  | 'RS-146'
   | 'RS-96'
   | 'RS-109'
   | 'RS-112'
@@ -427,6 +428,7 @@ export const NOTIFICATION_MANNER_OF_REASON: Readonly<Record<NotificationReason, 
   'RS-140': 'NT-1',
   'RS-122': 'NT-1',
   'RS-123': 'NT-1',
+  'RS-146': 'NT-6',
   'RS-96': 'NT-1',
   'RS-109': 'NT-1',
   'RS-112': 'NT-5',
@@ -569,6 +571,7 @@ export const NOTIFICATION_DISPLAY_OF_REASON: Readonly<Record<NotificationReason,
   'RS-140': 'show',
   'RS-122': 'show',
   'RS-123': 'show',
+  'RS-146': 'show',
   'RS-96': 'show',
   'RS-109': 'show',
   'RS-112': 'report',
@@ -711,6 +714,7 @@ export const NOTIFICATION_WORDS_ROW_OF_REASON: Readonly<Record<NotificationReaso
   'RS-140': 'RS-140',
   'RS-122': 'RS-122',
   'RS-123': 'RS-123',
+  'RS-146': 'RS-146',
   'RS-96': 'RS-96',
   'RS-109': 'RS-109',
   'RS-112': 'RS-112',

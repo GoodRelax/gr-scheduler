@@ -249,10 +249,11 @@ describe(`T-233 display column -- ${FR_076_THE_COLUMN_HOLDS_IT}`, () => {
     // Why: CR-958 (BGQA148 question 7) added RS-144 and RS-145 (autoDismiss): -> 114, autoDismiss 28.
     // Why: CR-980 (BGQA166 question 1) added RS-123 (show, NT-1), the opened file chosen for a backup: -> 115, show 56.
     // Why: CR-986 (BGQA169 question 1) keeps RS-65 until dismissed: show 57, autoDismiss 27.
-  it('the manuscript holds 115 reasons: show 57 (5 riding), autoDismiss 27, hide 17, report 14', () => {
+    // Why: CR-984 (BGQA170 Q1) added RS-146 (show), a merge past the uid limit (MG-19): -> 116, show 58.
+  it('the manuscript holds 116 reasons: show 58 (5 riding), autoDismiss 27, hide 17, report 14', () => {
     const count = (display: ReasonDisplay): number => ROSTER.reasons.filter((one) => one.display === display).length
-    expect(ROSTER.reasons).toHaveLength(115)
-    expect(count('show')).toBe(57)
+    expect(ROSTER.reasons).toHaveLength(116)
+    expect(count('show')).toBe(58)
     expect(count('autoDismiss')).toBe(27)
     expect(count('hide')).toBe(17)
     expect(count('report')).toBe(14)
@@ -391,12 +392,13 @@ describe(`the dictionary follows the riding -- ${FR_076_A_RIDING_ROW_HAS_NONE}`,
     // Why: CR-951 (BGQA146, BGQA147) added RS-143 with words of its own: -> 107.
     // Why: CR-958 added RS-144 and RS-145 with words of their own: -> 109.
     // Why: CR-980 added RS-123 with words of its own: -> 110.
-  it('a riding row has no entry in reasons, and every other row of T-233 has one (110)', () => {
+    // Why: CR-984 (BGQA170 Q1) added RS-146 with words of its own: -> 111.
+  it('a riding row has no entry in reasons, and every other row of T-233 has one (111)', () => {
     const entries = WORDS.reasons.map((one) => one.specTableRowId)
     for (const rider of Object.keys(RIDING)) expect(entries, `${rider} rides and has no words of its own`).not.toContain(rider)
     const owners = ROSTER.reasons.filter((one) => one.wordsOf === undefined).map((one) => one.id)
     expect([...entries].sort()).toEqual([...owners].sort())
-    expect(entries).toHaveLength(110)
+    expect(entries).toHaveLength(111)
   })
 
   it('a hidden row keeps its words (JDG-1759)', () => {

@@ -97,11 +97,14 @@ export function reasonOfWriteRefusal(refusal: ChangeRefusal | ReplacementRefusal
 type ImportRefusal = Extract<ReplacementRefusal, { readonly reason: 'importRefused' }>['refusal']
 
 const IMPORT_CANCELED_RULE: ImportRefusal['rule'] = 'MG-6'
+const UID_LIMIT_RULE: ImportRefusal['rule'] = 'MG-19'
+const UID_LIMIT_REASON: NotificationReason = 'RS-146'
 
-// Spec: OP-20, MG-6, RS-15, IMPS-1134
+// Spec: OP-20, MG-6, MG-19, RS-15, RS-146, IMPS-1134
 /** @purity pure */
 export function reasonOfImportRefusal(refusal: ImportRefusal): NotificationReason | null {
   if (refusal.rule === IMPORT_CANCELED_RULE) return null
+  if (refusal.rule === UID_LIMIT_RULE) return UID_LIMIT_REASON
   return Object.hasOwn(NOTIFICATION_DISPLAY_OF_REASON, refusal.rule) ? (refusal.rule as NotificationReason) : UNLISTED_IMPORT_REFUSAL_ROW
 }
 

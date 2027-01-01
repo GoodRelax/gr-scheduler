@@ -1,6 +1,6 @@
 # CR-984 —— 足したタスクが、保存したファイルから黙って消えないようにする
 
-> 状態　合流の道と、書き戻す割り当ての仕様と場面を足した（1.4 節・4.2 節）。コードと試験も PR 378 で直した。画面の文の案 1 つがオーナーの裁定を待つ（5 節）。
+> 状態　合流の道と、書き戻す割り当ての仕様と場面を足した（1.4 節・4.2 節）。コードと試験も PR 378 で直した（4.1 節）。合流を断ったときの画面の文は、BGQA170 の問 1 の裁定で決まった（5 節）。
 >
 > 根拠　PR 370 の確かめの席が画面で再現した不具合（2027-01-01）。`highestIssuedUid` が実際の uid の最大より小さい GRS JSON を GRS は断らずに開き、足したタスクを保存したファイルに書かない。
 >
@@ -28,7 +28,7 @@
 - 決定 4 —— 使用済みの `uid` を持つ行を足す操作を、`IV-1` の理由で断る。理由の名 `duplicateKey` と `RS-57` の文は、今ある物を使う。新しい外の名前と画面の言葉は足さない。
 - 決定 5 —— 書き出しは行を省かない。主キーの同じ行が 2 つあれば 2 つとも書く。
 - 決定 6 —— 新しく始めた空の文書は、`highestIssuedUid` が 0 のままで始まる。最初に足すタスクの `uid` は、今と同じ 1 である。
-- 決定 7 —— 合流の後の `highestIssuedUid` が上限を超えるとき、合流を断る（`MG-19`）。理由の名 `uidLimitReached` と `RS-15` の文は、今ある物を使う。
+- 決定 7 —— 合流の後の `highestIssuedUid` が上限を超えるとき、合流を断る（`MG-19`）。理由の名 `uidLimitReached` は今ある物を使い、画面の文は `RS-146` で出す（BGQA170 の問 1）。
 - 決定 8 —— 合流で足す行は、MSPDI へ書き戻す行の `UID`、書き戻す割り当てが指す `TaskUID`・`ResourceUID`、前回予定の `uid` とも重ならない `uid` を持つ（`MG-20`）。ただし、名前の同じタスクの前回予定は重なりと数えない。数えると、消したタスクを前に保存したファイルの合流で取り戻したときに、`uid` が変わり、前回予定も付かない。
 - 決定 9 —— `uid` の最大は、1〜2147483647 の整数として読める値だけで数える。書き戻す行の値が並びのときは、並びの値を全部数える。
 
@@ -184,7 +184,7 @@ MSPDI の書き出しでも、タスクの数は同じだけ減った。
 | 3 | `schedule-invariants.ts` の `rowsInTreeOrder` | 子の一覧を親の主キーごとに 1 回だけ開く。行は省かない |
 | 4 | `action-carry-out.ts` の `startedDocumentOf` | 空の文書の `highestIssuedUid` を 0 にする |
 | 5 | `merged-objects.ts` の `heldUidsOf` と `mergedTaskUids` | 合流で足す行の `uid` を、書き戻す行の `uid` と、名前の違う前回予定の `uid` に重ねない（`MG-20`） |
-| 6 | `merged-objects.ts` の `builtMerge` | 合流の後の `highestIssuedUid` が上限を超えたら `uidLimitReached`・`MG-19` で断る。人への文は `reasonOfImportRefusal` の 1 か所が選ぶので、オーナーが新しい文を決めたら、表 T-233 の行と、この関数だけを直せばよい |
+| 6 | `merged-objects.ts` の `builtMerge` | 合流の後の `highestIssuedUid` が上限を超えたら `uidLimitReached`・`MG-19` で断る。人への文は `reasonOfImportRefusal` が `RS-146` を選ぶ |
 | 7 | `mspdi-codec.ts` の `splicedRows` | 書き戻す行を 1 回だけ書く（`EX-61`） |
 | 試験 | `tests/contract/cr-984-an-added-task-stays-in-the-saved-file.contract.test.ts` と `tests/unit/cr-984-rows-in-tree-order.test.ts` | `SCN-810`〜`SCN-819`・`SCN-844`〜`SCN-850` と、`IMPS-2391` の重ね |
 
@@ -192,7 +192,7 @@ MSPDI の書き出しでも、タスクの数は同じだけ減った。
 
 1. `mspdi-codec.ts` の `highestUidRead`・`uidOfCarried` —— 1〜2147483647 の整数として読める値だけを数える。4 つの配列と前回予定も同じ範囲で見る。`passthroughAssignments` の `TaskUID`・`ResourceUID` も数える。値が文字列の並びなら 1 つずつ数える（`IMPS-2391`）。
 2. `merged-objects.ts` の `heldCalendarUids`・`heldResourceUids`・`heldUids`・`heldAssignmentUids` —— `MG-20` の ② から ⑤ を足す。⑤ は名前の違う前回予定の行だけを数えるので、タスクごとに見る。名前の比べは `import-document.ts` の `isNamedAlike` と同じ決まりである。
-3. `merged-objects.ts` の `builtMerge` —— `tally.highWater` が上限を超えたら、文書を返さずに断る。`ImportRefusal` に `{ reason: 'uidLimitReached', rule: 'MG-19', what }` を足す（外の名前は増えない）。`reasonOfImportRefusal` は表 T-233 に無い理由を `RS-15` に落とすので、直さなくてよい。
+3. `merged-objects.ts` の `builtMerge` —— `tally.highWater` が上限を超えたら、文書を返さずに断る。`ImportRefusal` に `{ reason: 'uidLimitReached', rule: 'MG-19', what }` を足す（外の名前は増えない）。`reasonOfImportRefusal` は、この時点では表 T-233 に無い理由を `RS-15` に落とした。後で `RS-146` を足した（5 節）。
 4. `import-document.ts` の `highWaterOf` —— 両方の文書を 1 と同じ決まりで数える。数える関数は今 2 つあり、数える相手が違う。層の向き（UseCase は Adapter を読まない）を守って 1 つにするなら、置き場は Entity である。
 5. `json-codec.ts` の `isUidLimitReached` —— **消す。** 読んだときの値が上限かどうかだけでは、合流で要る `uid` の数を見ないので、`MG-19` の確かめに使えない。読む製品のコードも無い。`cr-984` の試験の期待からも外す。
 6. `mspdi-codec.ts` の `splicedRows` —— `precedingUid` の同じ行が 2 つ以上あっても、書き戻す行を最初の行の後に 1 回だけ書く（`EX-61`）。
@@ -204,10 +204,11 @@ MSPDI の書き出しでも、タスクの数は同じだけ減った。
 
 - ✅ 刊行するスキーマの `highestIssuedUid` の英語の説明（2027-01-01 の裁定、BGQA168 の問 3、答え a）。2 文目を「When the key is absent or lower than the highest uid in the file, GRS takes the highest uid in the file on opening.」に変えた。キーの名・型・値の範囲は変えていない。
 
-- ❓ 合流が上限を超えたときに画面に出す文。今は `RS-15`「操作を終えられませんでした」「もう一度行ってください。続くときは、直前の操作を控えてください」を出す。うそは無いが、もう一度行っても同じ結果になり、訳も伝わらない。表 T-233 に行を 1 つ足す案を出す。オーナーが決めるまで、本書は文を足さない。
-  - 理由　ja「タスクなどに付ける番号が上限に達するので、ファイルを合流していません。文書は変わっていません」 ／ en "GRS did not merge the file, because the merge needs more ID numbers than GRS has left. The document is unchanged."
-  - 次の一手　ja「番号を 1 から付け直したファイルを用意してから、もう一度合流してください」 ／ en "Renumber the IDs from 1 in the file with the large numbers, then merge again."
-  - 命令で足す操作が上限で断られたとき（`TC-2`、今は `RS-10`）にも、同じ理由の文を使える。
+- ✅ 合流が上限を超えたときに画面に出す文（2027-01-01 の裁定、BGQA170 の問 1、答え a）。表 T-233 に `RS-146` を足し、票の「後」の文を 1 字も変えずに入れた。前は `RS-15`「操作を終えられませんでした」を出していた。
+  - 理由　ja「UID が上限を超えるので、ファイルを合流していません。文書は変わっていません」 ／ en "GRS did not merge the file, because the merge needs a UID above the limit. The document is unchanged."
+  - 次の一手　ja「UID の大きいファイルの UID を 1 から付け直してから、もう一度合流させてください」 ／ en "Renumber the UIDs from 1 in the file with the large UIDs, then merge the file again."
+  - 作法は `NT-6`（上限に達したとき）、表示は `show` にした。開くファイルの件数の上限を告げる `RS-79` と同じである。
+  - 命令で足す操作が上限で断られたとき（`TC-2`、今は `RS-10`）の文は、裁定の外なので変えていない。
 
 台帳に載せるかを統合役に任せる物（どれも本書の前からある）:
 

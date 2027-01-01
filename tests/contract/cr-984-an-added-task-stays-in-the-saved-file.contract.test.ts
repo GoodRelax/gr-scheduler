@@ -10,7 +10,7 @@ import { editDocument, withTaskSubtreesDropped, type DocumentCommand } from '../
 import { importDocument, type ImportOutcome } from '../../src/use-case/import-document/import-document'
 import { validateImportedDocument } from '../../src/use-case/validate-imported-document/validate-imported-document'
 import { commandsOf } from './cr-606-stage'
-import { closeImportReport, keyOfRow, OPEN_CHOOSER, partName, replaceWith, shellStage, surfaceOfEntrance } from './cr-610-file-flow-stage'
+import { closeImportReport, keyOfRow, OPEN_CHOOSER, partName, reasonWords, replaceWith, shellStage, surfaceOfEntrance } from './cr-610-file-flow-stage'
 import { commentRow, documentWith, highlightRow, LIMITS } from './cr-777-stage'
 import { answerOf, apply, fileText, makeFolder, removeFolders } from './cr-954-gr-scheduler-cli-fixtures'
 import { exportStage, restoreAnimationFrames, templateDocument } from './w3-t3-frame-stage'
@@ -469,6 +469,16 @@ function acceptedMerge(current: Document, incoming: Document): Document {
   return result.document
 }
 
+const UID_LIMIT_WORDS = {
+  text: {
+    ja: 'UID が上限を超えるので、ファイルを合流していません。文書は変わっていません',
+    en: 'GRS did not merge the file, because the merge needs a UID above the limit. The document is unchanged.',
+  },
+  nextStep: {
+    ja: 'UID の大きいファイルの UID を 1 から付け直してから、もう一度合流させてください',
+    en: 'Renumber the UIDs from 1 in the file with the large UIDs, then merge the file again.',
+  },
+}
 const FILE_TO_MERGE = fileOf({ ...scheduleOf(5, 'B'), highestIssuedUid: 5 })
 
 // Spec: FR-056, FR-001, MG-19
@@ -478,8 +488,8 @@ it('SCN-844 should refuse a merge that needs five uids when four are left', () =
   expect(mergedWith(current, opened(FILE_TO_MERGE))).toEqual({ ok: false, refusal: { reason: 'uidLimitReached', rule: 'MG-19', what } })
 })
 
-// Spec: FR-056, FR-001, MG-19, OP-20, RS-15
-it.each([0, 1])('SCN-844 should tell RS-15 once and keep the document, stamp, history and save target after %s edits', async (edits) => {
+// Spec: FR-056, FR-001, MG-19, OP-20, RS-146, NT-6
+it.each([0, 1])('SCN-844 should tell RS-146 once and keep the document, stamp, history and save target after %s edits', async (edits) => {
   const built = await shellStage()
   const plan = built.file('plan.json', new TextEncoder().encode(fileOf({ ...scheduleOf(5, 'A'), highestIssuedUid: MAX_UID - 4 })))
   await replaceWith(built, plan)
@@ -499,7 +509,10 @@ it.each([0, 1])('SCN-844 should tell RS-15 once and keep the document, stamp, hi
   await built.press(partName('U-61'), 'IC-96')
   await closeImportReport(built)
 
-  expect(built.last().notifications.flatMap((one) => one.raisedNotifications.map(({ reason }) => reason))).toEqual(['RS-15'])
+  expect(built.last().notifications.flatMap((one) => one.raisedNotifications.map(({ reason }) => reason))).toEqual(['RS-146'])
+  expect(reasonWords('RS-146')).toMatchObject(UID_LIMIT_WORDS)
+  expect(JSON.stringify(built.last().notifications)).toContain(UID_LIMIT_WORDS.text.ja)
+  expect(JSON.stringify(built.last().notifications)).toContain(UID_LIMIT_WORDS.nextStep.ja)
   expect(built.loop.document()).toEqual(before)
   expect(built.loop.document().scheduleData.highestIssuedUid).toBe(MAX_UID - 4)
   expect(api.readStamp()).toEqual(stamp)
