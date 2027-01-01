@@ -38,7 +38,7 @@ const SV_18_FLOOR = '`GRS` は、列の幅の下限を `S-425` —— 見出し�
 const SV_18_RAISE = '段を変えて下限が列の幅を超えたとき、`GRS` は、列を下限まで広げること。'
 const SV_18_NOT_BY_STEP = '`GRS` は、列の幅を、字の段（`S-429`）と表示の倍率（`S-234`）で変えない画面の px で持つこと。'
 const SV_18_VISIBILITY = '`GRS` は、[表示] の列（`SQ-10`）の幅を、既定の幅の例外として `S-496` の固定の値にすること。`GRS` は、[表示] の列に右の境目（`GR-28`）を置かないこと。'
-const RW_9_MEASURED = '`GRS` は、中身の字の幅が決まる列（`DT-1`・`DT-3`・`DT-9`・`DT-5`・`DT-6`・`DT-10`）の既定の幅を、`SV-18` と同じ規則で測ること。'
+const RW_9_MEASURED = '`GRS` は、中身の字の幅が決まる列（`DT-1`・`DT-11`・`DT-3`・`DT-9`・`DT-5`・`DT-6`・`DT-10`）の既定の幅を、`SV-18` と同じ規則で測ること。'
 // Why: CR-737 added the IC-122 clearance (S-465, T-330 SV-7) to the floor; the old clause without it is retired.
 const S_425_FLOOR =
   '⭐ 見出しのセルに `IC-122` の箱と、セルの左右の詰め（0.25em ずつ）と、`IC-122` を列の境目の掴み代の外に立てる離れ（`S-465`、表 T-330 の `SV-7`）と、罫 1px が入る幅を、そのときの字の段（`S-429`）で測る'

@@ -20,7 +20,7 @@ const TV_8_VALUES_STAY = '日程抽出を解除したとき、`GRS` は、表示
 const TV_2_WORDS_KEEP = '`GRS` は、語・列のフィルター・並べ替え・表の切り替えで、表示の列の値を変えないこと（一覧に出ていない行の値も残す）。'
 const DT_8_VALUE = 'この表でのそのタスクの行の値（`FR-151` の 表 T-353 の `TV-2`）'
 // Spec: RW-10
-const RW_10_FIXED = '`GRS` は、横は `DT-8`・`DT-1`・`DT-3`・`DT-9`・`DT-4`（表示・ステータス・予実期間比・タスク種別・タスク —— 表 T-347 の並びで左の 5 列）を左に固定し、残りの列を固定した列の下に送ること（`SV-6` の形）。'
+const RW_10_FIXED = '`GRS` は、横は `DT-8`・`DT-1`・`DT-11`・`DT-3`・`DT-9`・`DT-4`（表示・診断結果・進捗ステータス・予実期間比・タスク種別・タスク —— 表 T-347 の並びで左の 6 列）を左に固定し、残りの列を固定した列の下に送ること（`SV-6` の形）。'
 
 describe('CR-722 the manuscript these cases are driven by', () => {
   it('T-353, T-347 and T-346 still say it, word for word', () => {

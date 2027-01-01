@@ -161,7 +161,7 @@ describe('T-331 SQ-14 / T-347 DT-9 / T-374 FM-9 -- the manuscript these cases re
     expect(REQUIREMENTS).toContain(T_347_ORDER)
     expect(cellOf('T-347', 'DT-9', '値')).toBe(DT_9_VALUE)
     expect(cellOf('T-374', 'FM-9', '値')).toBe(FM_9_VALUE)
-    expect(specTable('T-347').rows.map((one) => one.id).slice(0, 5)).toEqual(['DT-8', 'DT-1', 'DT-3', 'DT-9', 'DT-4'])
+    expect(specTable('T-347').rows.map((one) => one.id).slice(0, 6)).toEqual(['DT-8', 'DT-1', 'DT-11', 'DT-3', 'DT-9', 'DT-4'])
     const fm = specTable('T-374').rows.map((one) => one.id)
     expect(fm.indexOf('FM-9') + 1).toBe(fm.indexOf('FM-5'))
     expect(cellOf('T-330', 'SV-6', '定め')).toContain(SV_6_FIXED)

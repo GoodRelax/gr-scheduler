@@ -1051,7 +1051,7 @@
   {
    "from": "docs/spec/_source/glossary.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 129
+   "count": 130
   },
   {
    "from": "docs/spec/_source/glossary.json",
@@ -1226,7 +1226,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 1002
+   "count": 1003
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1276,7 +1276,7 @@
   {
    "from": "docs/spec/_source/row-id-prefixes.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 204
+   "count": 207
   },
   {
    "from": "docs/spec/_source/row-id-prefixes.json",
@@ -1341,12 +1341,12 @@
   {
    "from": "docs/spec/_source/settings.json",
    "to": "docs/spec UIDs",
-   "count": 511
+   "count": 512
   },
   {
    "from": "docs/spec/_source/settings.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 958
+   "count": 968
   },
   {
    "from": "docs/spec/_source/settings.json",
@@ -1788,7 +1788,7 @@
    "DQ": 4,
    "DR": 5,
    "DS": 10,
-   "DT": 10,
+   "DT": 11,
    "DU": 2,
    "DW": 3,
    "DX": 12,
@@ -1861,12 +1861,13 @@
    "PV": 5,
    "RC": 7,
    "RF": 2,
+   "RM": 12,
    "RN": 8,
    "RO": 10,
    "RQ": 5,
    "RR": 6,
    "RT": 7,
-   "RW": 20,
+   "RW": 21,
    "SC": 6,
    "SE": 5,
    "SG": 4,
@@ -1993,7 +1994,7 @@
    "PI": 62
   },
   "docs/spec/_source/settings.json": {
-   "S": 542
+   "S": 548
   },
   "docs/spec/_source/state-machines.json": {
    "RG": 16

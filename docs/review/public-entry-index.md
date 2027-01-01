@@ -77,7 +77,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `defaultMinutesOf` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#defaultMinutesOf` | PI-1 | 文書の既定の開始時刻と既定の終了時刻を、その日の 0 時からの分で表した組（`FR-057` の 表 T-641 の `IMPS-909`）。 |
 | `defaultStartTimeOf` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#defaultStartTimeOf` | PI-1 | 文書の既定の開始時刻。 |
 | `DELAY_FIX_KINDS` | entry | const | `src/entity/document-model/schedule/delay-fixes.ts#DELAY_FIX_KINDS` | PI-1 | 表 T-373 の修正方法を、表 T-374 の既定の並びの順に並べたもの |
-| `DELAY_REPORT_STATUSES` | entry | const | `src/entity/document-model/schedule/delay-diagnosis-report-table.ts#DELAY_REPORT_STATUSES` | PI-1 | 表 T-347 の `DT-1` のステータスを、表の順に並べたもの。 |
+| `DELAY_REPORT_STATUSES` | entry | const | `src/entity/document-model/schedule/delay-diagnosis-report-table.ts#DELAY_REPORT_STATUSES` | PI-1 | 表 T-347 の `DT-1` の診断結果を、表の順に並べたもの。 |
 | `DelayContribution` | entry | interface | `src/entity/document-model/schedule/delay-diagnosis.ts#DelayContribution` | PI-1 | 型。 |
 | `DelayDiagnosisReport` | entry | interface | `src/entity/document-model/schedule/delay-diagnosis.ts#DelayDiagnosisReport` | PI-1 | 型。 |
 | `delayDiagnosisReportMarkdown` | entry | function | `src/entity/document-model/schedule/delay-diagnosis-report-table.ts#delayDiagnosisReportMarkdown` | PI-1 | 遅延診断レポートを Markdown の文字列 1 つにする（表 T-346 の `RW-6`）。 |
@@ -111,7 +111,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `DelayReportFilter` | entry | interface | `src/entity/document-model/schedule/delay-diagnosis-report-table.ts#DelayReportFilter` | -- | interface DelayReportFilter |
 | `DelayReportReason` | entry | type | `src/entity/document-model/schedule/delay-diagnosis-report-table.ts#DelayReportReason` | PI-1 | 表 T-347 の `DT-7`（理由）に入れる値の型 |
 | `DelayReportRow` | entry | interface | `src/entity/document-model/schedule/delay-diagnosis-report-table.ts#DelayReportRow` | PI-1 | 表 T-347 の行ごとの値の型 |
-| `DelayReportStatus` | entry | type | `src/entity/document-model/schedule/delay-diagnosis-report-table.ts#DelayReportStatus` | PI-1 | 表 T-347 の `DT-1` のステータスの型 —— 表 T-315 の `DG-1` 〜 `DG-4`、指摘、確定 |
+| `DelayReportStatus` | entry | type | `src/entity/document-model/schedule/delay-diagnosis-report-table.ts#DelayReportStatus` | PI-1 | 表 T-347 の `DT-1` の診断結果の型 —— 表 T-315 の `DG-1` 〜 `DG-4`、指摘、確定 |
 | `DelayReportTextRow` | entry | interface | `src/entity/document-model/schedule/delay-diagnosis-report-table.ts#DelayReportTextRow` | -- | interface DelayReportTextRow |
 | `DelayReportWords` | entry | interface | `src/entity/document-model/schedule/delay-diagnosis-report-table.ts#DelayReportWords` | PI-1 | `delayDiagnosisReportMarkdown` に渡す語の型（表 T-346 の `RW-6`） |
 | `delayStart` | entry | function | `src/entity/document-model/schedule/task-delay.ts#delayStart` | -- | function delayStart(task: Task): { readonly progressStatus: DelayedProgressStatus; readonly from: string \| undefined; readonly side: DateTimeSide } \| null |
@@ -2457,7 +2457,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `settingDefaultOf` | entry | function | `src/adapter/screen-renderer/screen-renderer.ts#settingDefaultOf` | -- | function settingDefaultOf<TValue>(dottedKey: string): TValue |
 | `shiftAmountText` | entry | function | `src/adapter/screen-renderer/notifications.ts#shiftAmountText` | -- | function shiftAmountText(minutes: number): string |
 | `shownOf` | entry | function | `src/adapter/screen-renderer/tool-window-arrangement.ts#shownOf` | PI-37 | 表示のステートマシンから窓の表示（通常・最小化・最大化）を読む。 |
-| `statusGlyphSvg` | entry | function | `src/adapter/screen-renderer/table-window.ts#statusGlyphSvg` | PI-37 | 表のステータスの値の頭に描く絵（`SQ-5`・`DT-1`・`RW-4`）。 |
+| `statusGlyphSvg` | entry | function | `src/adapter/screen-renderer/table-window.ts#statusGlyphSvg` | PI-37 | 表の進捗ステータスと診断結果の値の頭に描く絵（`SQ-5`・`DT-1`・`DT-11`・`RW-4`）。 |
 | `storedColumnOf` | entry | function | `src/adapter/screen-renderer/search-table-filters.ts#storedColumnOf` | PI-37 | 表の列の行 ID から、`GRS JSON` が列を保存する名（列のフィルターの `column`）を返す。 |
 | `tableAfterVisibilityChange` | entry | function | `src/adapter/screen-renderer/table-window.ts#tableAfterVisibilityChange` | PI-37 | 表示の列の印の入れ外しを、表の値の「表示」の行へ当てる（`FR-151` の 表 T-353 の `TV-2`）。 |
 | `TableRowCells` | entry | interface | `src/adapter/screen-renderer/search-table-filters.ts#TableRowCells` | -- | interface TableRowCells |

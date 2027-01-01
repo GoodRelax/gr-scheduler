@@ -3946,8 +3946,8 @@
     "ja": "疑義"
    },
    "definition": {
-    "en": "Suspicion: a task that holds a set of values that fit together but look unlikely against the dependencies, the parent-child links or the status date. GRS stops short of calling this set an error. The Unreliable finding handles contradictions between values. Suspicion is also one status of the Delay Diagnosis Report table, apart from Omission.",
-    "ja": "疑義: 両立はするが、依存・親子・基準日と照らすとありそうにない値の組を持つタスク。GRS は、これを誤りと断定しない。値どうしの矛盾は「信用できない」が扱う。疑義は、遅延診断レポートの表のステータスの 1 つでもあり、記載漏れとは別のステータスである。"
+    "en": "Suspicion: a task that holds a set of values that fit together but look unlikely against the dependencies, the parent-child links or the status date. GRS stops short of calling this set an error. The Unreliable finding handles contradictions between values. Suspicion is also one diagnosis result of the Delay Diagnosis Report table, apart from Omission.",
+    "ja": "疑義: 両立はするが、依存・親子・基準日と照らすとありそうにない値の組を持つタスク。GRS は、これを誤りと断定しない。値どうしの矛盾は「信用できない」が扱う。疑義は、遅延診断レポートの表の診断結果の 1 つでもあり、記載漏れとは別の診断結果である。"
    },
    "xGroup": "scheduleConcepts",
    "xParent": "delayDiagnosis",
@@ -3969,8 +3969,8 @@
     "ja": "記載漏れ"
    },
    "definition": {
-    "en": "Omission: a task that leaves empty an actual date-time or a parent that it should have. One example is a task whose actual start is empty, although all the dependency ends that gate its start have occurred and its planned start comes before the status date. Omission is also one status of the Delay Diagnosis Report table, apart from Suspicion.",
-    "ja": "記載漏れ: 書くべき実績の日時、または親が空のままのタスク。たとえば、着手を縛る依存の端がすべて起きていて、予定の開始が基準日より前なのに、実績の開始が空のタスク。記載漏れは、遅延診断レポートの表のステータスの 1 つでもあり、疑義とは別のステータスである。"
+    "en": "Omission: a task that leaves empty an actual date-time or a parent that it should have. One example is a task whose actual start is empty, although all the dependency ends that gate its start have occurred and its planned start comes before the status date. Omission is also one diagnosis result of the Delay Diagnosis Report table, apart from Suspicion.",
+    "ja": "記載漏れ: 書くべき実績の日時、または親が空のままのタスク。たとえば、着手を縛る依存の端がすべて起きていて、予定の開始が基準日より前なのに、実績の開始が空のタスク。記載漏れは、遅延診断レポートの表の診断結果の 1 つでもあり、疑義とは別の診断結果である。"
    },
    "xGroup": "scheduleConcepts",
    "xParent": "delayDiagnosis",
@@ -3992,8 +3992,8 @@
     "ja": "完了済みの遅延寄与"
    },
    "definition": {
-    "en": "Finished Delay Contribution: the Delay Contribution that an already finished task produced. The time for action has passed, so GRS excludes this contribution from the bottlenecks and shows it only in the list.",
-    "ja": "完了済みの遅延寄与: もう完了したタスクが生んだ遅延寄与。手を打つ時期が過ぎたので、GRS はこの遅延寄与をボトルネックから外し、一覧にだけ載せる。"
+    "en": "Finished Delay Contribution: the Delay Contribution that an already finished task produced. The time for action has passed, so GRS excludes this contribution from the bottlenecks and shows it only in the list. The Delay Diagnosis Report table shows the diagnosis result of the finished task as Confirmed delay.",
+    "ja": "完了済みの遅延寄与: もう完了したタスクが生んだ遅延寄与。手を打つ時期が過ぎたので、GRS はこの遅延寄与をボトルネックから外し、一覧にだけ載せる。遅延診断レポートの表は、完了したタスクの診断結果を「遅延確定」と出す。"
    },
    "xGroup": "scheduleConcepts",
    "xParent": "delayDiagnosis",
@@ -20659,15 +20659,40 @@
    ]
   },
   {
-   "key": "overwriteAndFixIcon",
+   "key": "applyFixesIcon",
    "label": {
-    "en": "Overwrite and Fix",
-    "ja": "上書きして修正"
+    "en": "Apply Fixes",
+    "ja": "修正を反映"
    },
    "definition": {
-    "en": "Save over the current file, then fix the checked rows",
-    "ja": "今のファイルに上書きして保存してから、チェックした行を修正する"
+    "en": "Apply the fixes of the checked rows to the schedule on the screen. GRS does not write the file.",
+    "ja": "チェックした行の修正を、画面のスケジュールに反映する。GRS はファイルに書かない。"
    },
+   "renames": [
+    {
+     "from": "overwriteAndFixIcon",
+     "version": "CR-980",
+     "reason": {
+      "en": "The owner made the button apply the fixes to the schedule on the screen only, so the name no longer says Overwrite.",
+      "ja": "持ち主が、画面のスケジュールだけを直すボタンに変えたので、名から「上書き」を外した。"
+     },
+     "basis": [
+      "JDG-2154"
+     ]
+    },
+    {
+     "from": "Overwrite and Fix",
+     "version": "CR-980",
+     "reason": {
+      "en": "The owner made the button apply the fixes to the schedule on the screen only, so the name no longer says Overwrite.",
+      "ja": "持ち主が、画面のスケジュールだけを直すボタンに変えたので、名から「上書き」を外した。"
+     },
+     "basis": [
+      "JDG-2154"
+     ],
+     "xLanguage": "en"
+    }
+   ],
    "xGroup": "icons",
    "checkedBasis": [
     "JDG-1948",
@@ -23720,14 +23745,14 @@
    ]
   },
   {
-   "key": "delayDiagnosisReportWindowStatusColumn",
+   "key": "delayDiagnosisReportWindowDiagnosisColumn",
    "label": {
-    "en": "Status",
-    "ja": "ステータス"
+    "en": "Diagnosis",
+    "ja": "診断結果"
    },
    "definition": {
-    "en": "The column Status of the table of the Delay Diagnosis Report Window.",
-    "ja": "遅延診断レポートウィンドウの表の「ステータス」の列。"
+    "en": "The column Diagnosis of the table of the Delay Diagnosis Report Window.",
+    "ja": "遅延診断レポートウィンドウの表の「診断結果」の列。"
    },
    "renames": [
     {
@@ -23741,10 +23766,33 @@
       "JDG-3512",
       "JDG-3698"
      ]
+    },
+    {
+     "from": "delayDiagnosisReportWindowStatusColumn",
+     "version": "CR-980",
+     "reason": {
+      "en": "The owner split the column Status into Diagnosis and Progress Status, so the column takes the name of the value the column shows.",
+      "ja": "持ち主が「ステータス」の列を「診断結果」と「進捗ステータス」に分けたので、列が出す値の名にそろえる。"
+     },
+     "basis": [
+      "JDG-3726"
+     ]
+    },
+    {
+     "from": "Status",
+     "version": "CR-980",
+     "reason": {
+      "en": "The owner split the column Status into Diagnosis and Progress Status, so the column takes the name of the value the column shows.",
+      "ja": "持ち主が「ステータス」の列を「診断結果」と「進捗ステータス」に分けたので、列が出す値の名にそろえる。"
+     },
+     "basis": [
+      "JDG-3726"
+     ],
+     "xLanguage": "en"
     }
    ],
    "xGroup": "tableColumns",
-   "xIdentifier": "statusColumn",
+   "xIdentifier": "diagnosisColumn",
    "xOwner": "delayDiagnosisReportWindow",
    "checkedBasis": [
     "JDG-1227",
@@ -46484,6 +46532,29 @@
    "xGroup": "agentApiHead",
    "xParent": "agentApi",
    "xUses": [
+    "spec"
+   ]
+  },
+  {
+   "key": "delayDiagnosisReportWindowProgressStatusColumn",
+   "label": {
+    "en": "Progress Status",
+    "ja": "進捗ステータス"
+   },
+   "definition": {
+    "en": "The column Progress Status of the table of the Delay Diagnosis Report Window.",
+    "ja": "遅延診断レポートウィンドウの表の「進捗ステータス」の列。"
+   },
+   "xGroup": "tableColumns",
+   "xIdentifier": "progressStatusColumn",
+   "xOwner": "delayDiagnosisReportWindow",
+   "checkedBasis": [
+    "JDG-3726",
+    "JDG-3839"
+   ],
+   "xSpecTableRowId": "DT-11",
+   "xUses": [
+    "screen",
     "spec"
    ]
   }

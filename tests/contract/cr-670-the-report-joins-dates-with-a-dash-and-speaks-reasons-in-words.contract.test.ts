@@ -41,7 +41,7 @@ const DT_7_WALL = '表 T-316 の診断阻害の語（辞書の、行ごとに 1 
 const DT_7_LATE = '`DG-4` は遅れの日数（`DX-10`）'
 const DX_6_UIDS = '止まった範囲の件数と、範囲の `Task` の `uid` の列（原因を含む）'
 const DX_10_DAYS = '表 T-021 の `PM-4` が成立する `Task` 1 件ごとに: `uid` と、表 T-021b の行と日数（稼働日）'
-const RW_4_BLANK = '疑義と記載漏れと確定は絵の幅だけ空け'
+const RW_4_BLANK = '診断結果ごとに印（`DT-1` の窓の印と同じ —— 表 T-774）'
 
 describe('CR-670 -- the cells these cases are driven by', () => {
   it('DT-5, DT-6, DT-7, DX-6, DX-10 and RW-4 still read this way', () => {
