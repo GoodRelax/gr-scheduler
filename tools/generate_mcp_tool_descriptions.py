@@ -61,7 +61,7 @@ BANNER = (
     'docs/spec/_source/document-commands.json (table T-108), by %s. Rebuild: npm run gen -- npm run '
     'gen:check fails on drift. One entry per row in the table\'s order: the '
     'confirmed name, its description lines joined by newlines, and its input '
-    'shape (AG-12 (4) (5), design-mcp-relay.md 3.1). instructions is the text the '
+    'shape (AG-12 (4) (5), design-mcp-relay.md 3.1). annotations holds the MCP marks of table T-775 (AG-18, CR-1002). instructions is the text the '
     'relay answers MCP initialize with, the mcpInstructions lines joined by newlines '
     '(AG-12 (8)). relayRefusals holds the what of each refusal the relay gives itself, '
     'one line per sentence joined by spaces; the relay fills each name in braces (CR-799). '
@@ -185,17 +185,32 @@ def relay_questions(doc):
     }
 
 
+def tool_annotations(doc):
+    """toolEffect -> the MCP annotations of table T-775 (AG-18), destructiveHint only where readOnlyHint is false.
+
+    @purity pure
+    """
+    return {row['toolEffect']: {one: row[one] for one in ('readOnlyHint', 'destructiveHint') if one in row}
+            for row in doc['toolEffects']['rows']}
+
+
 def build():
     """@purity semi-pure-mutable"""
     doc = generate_agent_api.load()
     tools = []
+    annotations = tool_annotations(doc)
     for member in doc['members']['rows']:
         # CR-796: printed from the English of "what it carries" (design-mcp-relay.md 3.1).
         description = generate_agent_api.english(
             member['carries'], '%s of table %s' % (member['id'], MEMBER_TABLE))
+        # CR-1002: a member without a mark stops the gen, so no tool reaches the AI app unmarked (AG-18).
+        effect = member.get('toolEffect')
+        if effect not in annotations:
+            stop('%s has no toolEffect that table %s holds' % (member['id'], doc['toolEffects']['table']['id']))
         tools.append({
             'name': member['name'],
             'description': description,
+            'annotations': annotations[effect],
             'inputSchema': generate_document_commands.with_command_shapes(
                 generate_document_commands.with_named_string_unions(
                     generate_agent_api.mcp_input_schema(member, doc), member), member, doc),
