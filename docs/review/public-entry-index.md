@@ -2457,7 +2457,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `settingDefaultOf` | entry | function | `src/adapter/screen-renderer/screen-renderer.ts#settingDefaultOf` | -- | function settingDefaultOf<TValue>(dottedKey: string): TValue |
 | `shiftAmountText` | entry | function | `src/adapter/screen-renderer/notifications.ts#shiftAmountText` | -- | function shiftAmountText(minutes: number): string |
 | `shownOf` | entry | function | `src/adapter/screen-renderer/tool-window-arrangement.ts#shownOf` | PI-37 | 表示のステートマシンから窓の表示（通常・最小化・最大化）を読む。 |
-| `statusGlyphSvg` | entry | function | `src/adapter/screen-renderer/table-window.ts#statusGlyphSvg` | PI-37 | 表の進捗ステータスと診断結果の値の頭に描く絵（`SQ-5`・`DT-1`・`DT-11`・`RW-4`）。 |
+| `statusGlyphSvg` | entry | function | `src/adapter/screen-renderer/table-window.ts#statusGlyphSvg` | PI-37 | 表の進捗ステータスと診断結果の値の頭に描く絵（`SQ-15`・`SQ-5`・`DT-1`・`DT-11`・`RW-4`）。 |
 | `storedColumnOf` | entry | function | `src/adapter/screen-renderer/search-table-filters.ts#storedColumnOf` | PI-37 | 表の列の行 ID から、`GRS JSON` が列を保存する名（列のフィルターの `column`）を返す。 |
 | `tableAfterVisibilityChange` | entry | function | `src/adapter/screen-renderer/table-window.ts#tableAfterVisibilityChange` | PI-37 | 表示の列の印の入れ外しを、表の値の「表示」の行へ当てる（`FR-151` の 表 T-353 の `TV-2`）。 |
 | `TableRowCells` | entry | interface | `src/adapter/screen-renderer/search-table-filters.ts#TableRowCells` | -- | interface TableRowCells |

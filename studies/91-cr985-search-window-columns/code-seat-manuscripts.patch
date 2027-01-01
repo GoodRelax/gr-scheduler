@@ -1,0 +1,82 @@
+diff --git a/docs/spec/_source/agent-api-members.json b/docs/spec/_source/agent-api-members.json
+index dd74ac5da..bfe120e14 100644
+--- a/docs/spec/_source/agent-api-members.json
++++ b/docs/spec/_source/agent-api-members.json
+@@ -616,7 +616,7 @@
+       "AI が列のフィルターと並べ替えを変えるのは `applyCommands` の `editTableWindow`（表 T-108 の `CM-112`）であり、人の画面の表も同じに変わる。",
+       "タスクの行は `offset` から `limit` まで返す —— 上限 100 は、空の語の 1 行が約 445 字（1,000 行で 418,200 字を測った）なので約 4.5 万字に収める値である。",
+       "答えはタスクの表の列の一覧（列の鍵 `columnKey`・画面の名・値の種類）と全部の行数と次の `offset` を持つ（`AV-16`）。",
+-      "⭐ ステータスの列（`SQ-5`）は、遅延診断を出していないときの値（行の `progressStatus` と `progressStatusMark` —— `AV-40`）で返す —— 診断の値（表 T-315 の `DG-1` 〜 `DG-3`）は `AM-19` の 表 T-317 の `DX-8` が返す（`FR-134` の、AI へ渡す道は 1 つ）。",
++      "⭐ 進捗ステータスの列（`SQ-5`）は行の `progressStatus` で、遅れは行の `progressStatusMark`（`AV-40`）で返す。列の一覧は診断結果の列（`SQ-15`、`diagnosisStatus`）を持つが、行は `diagnosisStatus` を持たない —— 診断の値（表 T-315 の `DG-1` 〜 `DG-3`）は `AM-19` の 表 T-317 の `DX-8` が返す（`FR-134` の、AI へ渡す道は 1 つ）。",
+       "⚠️ 遅延診断はしない —— ステータスの遅れは、予定の日が基準日を過ぎたタスク・マイルストーン（表 T-021b）を返すだけであり、信用できない・要修正 (?)・ボトルネック・ボトルネック経路 (!!) は入らない。",
+       "`taskRowCount` は語と列のフィルターが残したタスクの行の数であり、マイルストーンも親タスクも 1 行に数える（マイルストーンの行は `milestone` が真）。",
+       "`readSearchRows` は予定を `start`・`finish`（`SQ-3`・`SQ-4`）、予実期間比を `actualToPlannedDurationPercent`（`SQ-11`）、実績の開始と終了を `actualStart`・`actualFinish`（`SQ-12`・`SQ-13`）で返す。",
+@@ -630,7 +630,7 @@
+       "Up to limit task rows (at most 100) are returned from offset. The answer lists the task table's columns (columnKey, on-screen names, value type), the total task row count (taskRowCount) and the next offset. taskRowCount counts every task row the word and the filters keep, milestones and parent tasks included; a milestone row has milestone true.",
+       "Each task row gives the plan in start and finish, Actual to Planned Duration in actualToPlannedDurationPercent and the actual dates in actualStart and actualFinish. A milestone has the same start and finish. The task table uses actualToPlannedDurationPercent for filtering and sorting.",
+       "GRS calculates `actualToPlannedDurationPercent` as round(actual duration in minutes / planned duration in minutes * 100). An unstarted task has a value of 0. When planned duration is zero, a finished task has a value of 100 and an unfinished task has a value of 0. A finished task can have a value below or above 100. A task reaches completion only when `actualStart` and `actualFinish` have values. `actualStop` marks the last instant of actual work on an unfinished task. Only a suspended task has `isSuspended` set to true.",
+-      "The status column only compares dates with the status date; for the exact delay analysis call readDelayDiagnosis."
++      "A progressStatusMark of delay only compares dates with the status date. The column list holds diagnosisStatus, but the rows do not hold diagnosisStatus. For the diagnosis of each task, call readDelayDiagnosis."
+      ]
+     },
+     "source": {
+diff --git a/docs/spec/_source/display-words.json b/docs/spec/_source/display-words.json
+index cfc6c07e3..5d03017d0 100644
+--- a/docs/spec/_source/display-words.json
++++ b/docs/spec/_source/display-words.json
+@@ -6870,6 +6870,13 @@
+     "en": "Visibility"
+    }
+   },
++  {
++   "specTableRowId": "SQ-15",
++   "text": {
++    "ja": "診断結果",
++    "en": "Diagnosis"
++   }
++  },
+   {
+    "specTableRowId": "SQ-5",
+    "text": {
+diff --git a/docs/spec/_source/settings.json b/docs/spec/_source/settings.json
+index 2a1d44280..de3f9610e 100644
+--- a/docs/spec/_source/settings.json
++++ b/docs/spec/_source/settings.json
+@@ -2921,6 +2921,7 @@
+            "properties": {
+             "column": {
+              "enum": [
++              "diagnosisStatus",
+               "progressStatus",
+               "actualToPlannedDurationPercent",
+               "taskType",
+@@ -2943,6 +2944,7 @@
+           "properties": {
+            "column": {
+             "enum": [
++             "diagnosisStatus",
+              "progressStatus",
+              "actualToPlannedDurationPercent",
+              "taskType",
+@@ -3215,7 +3217,7 @@
+       "ja": "値の一覧で印を外した値の語（表 T-330 の `SV-7`）。担当名の列では担当の名前、空のセルの項目（「（空白）」）は空の文字列。⚠️ 担当を改名すると、外した名前は何にも当たらなくなる —— 読み替えない"
+      },
+      "schemaNote": {
+-      "en": "Only when type is \"values\". The values whose rows the filter hides: the status key listed below for a status column, and the cell text as the table shows the text for any other column. \"progressStatus\": \"notStarted\", \"inProgress\", \"suspendedWithResumeDate\", \"suspendedWithoutResumeDate\", \"finished\", \"delay\", and, while GRS shows Delay Diagnosis results, the diagnosis marks \"unreliable\", \"bottleneck\", \"bottleneckPath\"; in delayDiagnosisReportWindow, \"progressStatus\" holds only \"notStarted\", \"inProgress\", \"suspendedWithResumeDate\", \"suspendedWithoutResumeDate\" and \"finished\"; \"diagnosisStatus\": \"unreliable\", \"suspicion\", \"omission\", \"bottleneck\", \"bottleneckPath\", \"delay\", \"finishedDelayContribution\"; \"taskType\": \"task\", \"milestone\"; \"resourceSelectionStatus\": \"selected\", \"notSelected\"."
++      "en": "Only when type is \"values\". The values whose rows the filter hides: the status key listed below for a status column, and the cell text as the table shows the text for any other column. \"progressStatus\": \"notStarted\", \"inProgress\", \"suspendedWithResumeDate\", \"suspendedWithoutResumeDate\", \"finished\"; \"diagnosisStatus\": \"unreliable\", \"suspicion\", \"omission\", \"bottleneck\", \"bottleneckPath\", \"delay\", \"finishedDelayContribution\"; in searchWindow, while GRS shows no Delay Diagnosis results, the Diagnosis column holds only \"delay\" or an empty cell; \"taskType\": \"task\", \"milestone\"; \"resourceSelectionStatus\": \"selected\", \"notSelected\"."
+      },
+      "required": false,
+      "schema": {
+diff --git a/tools/grs-json-converter/spec/grs-json-converter-spec-ja.md b/tools/grs-json-converter/spec/grs-json-converter-spec-ja.md
+index 48297efb5..34757e2ac 100644
+--- a/tools/grs-json-converter/spec/grs-json-converter-spec-ja.md
++++ b/tools/grs-json-converter/spec/grs-json-converter-spec-ja.md
+@@ -133,7 +133,7 @@ GRS（GoodRelax Scheduler）は、自分が作られた版の GRS JSON だけを
+   - 根拠: `JCA-1`〜`JCA-5`・`JCA-7`・`JCA-9` の値と、マイルストーンの `JCA-6` の値は、GRS 本体の仕様の 表 T-762 の `MR-5`〜`MR-7`（MSPDI の読み込みの補い。BGQA135 の問 4-14-5）と同じである。ただし、マイルストーンの実績開始日が実績終了日より前の日にあるとき、`MR-6` は実績開始日を実績終了日に置き換え、`JCA-1` は実績開始日を書き換えない —— 変換は、ファイルに既にある実績の日付を書き換えない（`IMPS-2290`）。時刻が 0:00 のタスクの補いも `MR-7` と同じ値にする —— 長さが 0 分の実績を画面でどう見せるかは、GRS 本体の仕様が決める。
+   - 表 T-762 の `MR-14` が除くタスクを、変換は残す（`CR-955` の決定 2。BGQA144 の問 1 の a、`JDG-5045`）。残す形は 4 つある: `start` が実績の終わりより後のタスク（`JCA-6`・`JCA-8`）、完了率だけのマイルストーン（`JCA-10`）、実績終了日の無い着手済みのマイルストーン（`JCA-2`・`JCA-4`・`JCA-8`）、`actualFinish` か `stop` が `actualStart` より前のタスク（`JCA-1`・`JCA-2`）。
+ - `JCR-38` 完了率からの実績最終日 —— 段 `JCS-3` は、`JCA-3`・`JCA-9` の `actualStop` を、表 7 で決めた実績開始日から `round(予定の期間（分） × percentComplete ÷ 100)` 分の稼働時間を進めた瞬間とすること（GRS 本体の仕様の `MR-7`。`round` は小数第 1 位を四捨五入する、`IMPS-473`）。<br>段 `JCS-3` は、予定の期間を、`start` から `finish` までの稼働時間とすること。端の日が非稼働日なら、段 `JCS-3` は、端の日を稼働日の時間帯で稼働したものとして数え、間の非稼働日を数えないこと（`IMPS-460`・`IMPS-413`）。<br>段 `JCS-3` は、稼働時間を、GRS 本体の仕様の `IMPS-762` が選ぶ 1 つのプロジェクトカレンダー（`Project.calendarUid` が指すカレンダー。指す先が無ければ `isBaseCalendar` が `true` で `ordinal` が最小のカレンダー。どちらも無ければ 表 T-209 の既定）で数えること。<br>同じ稼働時間に当たる瞬間が複数あるとき、段 `JCS-3` は、最も早い瞬間を使うこと（`IMPS-421`）。<br>段 `JCS-3` は、計算した瞬間を `YYYY-MM-DDTHH:MM:SS` で書くこと。<br>もし次のどれかである場合、段 `JCS-3` は、`JCA-3`・`JCA-9` の `actualStop` に、書く実績開始日と同じ瞬間を書くこと: 計算した分が 0 である。`start`・`finish`・実績開始日のどれかを `JCR-41` で読めない。カレンダーに稼働時間が無い。計算した瞬間が GRS 本体の仕様の 表 T-214 の範囲を外れる（`JCR-43` が書き換える `2150-01-01T00:00:00` を除く）。<br>段 `JCS-3` は、GRS が `IMPS-412` に従って実績開始日と書いた `actualStop` から数える実績の長さが、進めた分と等しくなる `actualStop` を書くこと。
+-- `JCR-39` 設定と列の名 —— 段 `JCS-3` は、`documentSettings.scheduleCanvasElements` の `isPercentCompleteLabelVisible` を、同じ位置のキー `isActualToPlannedDurationLabelVisible` に替え、値を変えないこと（GRS 本体の仕様の `IMPS-2291`）。<br>段 `JCS-3` は、`documentSettings.tableWindows` のすべての窓の `columnFilters[].column` と `columnSort.column` の値 `percentComplete` を、`actualToPlannedDurationPercent` に替えること。
++- `JCR-39` 設定と列の名 —— 段 `JCS-3` は、`documentSettings.scheduleCanvasElements` の `isPercentCompleteLabelVisible` を、同じ位置のキー `isActualToPlannedDurationLabelVisible` に替え、値を変えないこと（GRS 本体の仕様の `IMPS-2291`）。<br>段 `JCS-3` は、`documentSettings.tableWindows` のすべての窓の `columnFilters[].column` と `columnSort.column` の値 `percentComplete` を、`actualToPlannedDurationPercent` に替えること。<br>段 `JCS-3` は、`documentSettings.tableWindows.searchWindow` の `progressStatus` のフィルターを、`diagnosisStatus` と `progressStatus` の 2 つの列に分けること（分け方は GRS 本体の仕様の `IMPS-2291` と `IMPS-2390`）。<br>段 `JCS-3` は、`progressStatus` の並べ替えを変えないこと。
+ - `JCR-40` 実績の換算の注 —— 段 `JCS-3` は、次のときに変換の注を出し、当たったタスクの uid を添えること（uid の添え方は `JCS-1` の注と同じ。1 つの注に当たったタスクは 1 行にまとめる）。段 `JCS-3` は、変換の注を、`JCR-33` と `JCR-35` の注の後に、下の表の行の順で並べること。<br>段 `JCS-3` は、キーの名だけを換えたとき、`JCR-39` の換算をしたとき、`resumeValid` を外したとき、変換した後の予実期間比と同じ `percentComplete` を外したとき、未着手のタスクの `percentComplete` の値 `0` を外したとき、対象の換算についての注を出さないこと。<br>進捗の値が変わるとき、段 `JCS-3` は、N3 か N6 を必ず出すこと —— `1.x` の `GRS` も、開くときに完了率を日付から数え直し、値が変わったタスクの件数を知らせていた。
+ 
+   | 注 | 出すとき | 文 |

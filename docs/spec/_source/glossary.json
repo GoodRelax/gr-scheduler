@@ -23315,6 +23315,29 @@
    ]
   },
   {
+   "key": "searchWindowDiagnosisColumn",
+   "label": {
+    "en": "Diagnosis",
+    "ja": "診断結果"
+   },
+   "definition": {
+    "en": "The column Diagnosis of the task table of the Search Window.",
+    "ja": "検索ウィンドウのタスクの表の「診断結果」の列。"
+   },
+   "xGroup": "tableColumns",
+   "xIdentifier": "diagnosisColumn",
+   "xOwner": "searchWindow",
+   "checkedBasis": [
+    "JDG-3726",
+    "JDG-3839"
+   ],
+   "xSpecTableRowId": "SQ-15",
+   "xUses": [
+    "screen",
+    "spec"
+   ]
+  },
+  {
    "key": "searchWindowStatusColumn",
    "label": {
     "en": "Progress Status",

@@ -1051,7 +1051,7 @@
   {
    "from": "docs/spec/_source/glossary.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 130
+   "count": 131
   },
   {
    "from": "docs/spec/_source/glossary.json",
@@ -1226,7 +1226,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 1003
+   "count": 1005
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1877,9 +1877,9 @@
    "SL": 10,
    "SO": 18,
    "SP": 4,
-   "SQ": 14,
+   "SQ": 15,
    "ST": 10,
-   "SV": 18,
+   "SV": 19,
    "SX": 3,
    "TC": 12,
    "TD": 8,
