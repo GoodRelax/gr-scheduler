@@ -314,10 +314,11 @@ export const STYLE = {
   reviewButtons: 'display:flex;flex-wrap:wrap;gap:0.5em;margin:0.75em 0;',
   reviewButton: 'flex:none;white-space:nowrap;gap:0.5em;',
   reviewList: 'flex:0 1 auto;min-height:0;overflow:auto;line-height:1.6;line-height:round(up,1.6em,1px);',
-  reviewColumns: 'display:grid;grid-template-columns:auto auto auto;column-gap:0.5em;align-content:start;',
+  // Trap: `max-content` here takes the whole width of a note that spans the three columns, and pushes the names off the list.
+  reviewColumns: 'display:grid;grid-template-columns:min-content auto auto;column-gap:0.5em;align-content:start;',
   reviewRow: 'display:grid;grid-column:1/-1;grid-template-columns:subgrid;',
   reviewHeadings: `position:sticky;top:0;background:${PAINT.ground};font-weight:bold;`,
-  reviewUid: `color:${PAINT.quiet};`,
+  reviewUid: `color:${PAINT.quiet};white-space:nowrap;`,
   surfaceHeader: 'display:flex;align-items:center;gap:0.75em;margin-bottom:0.5em;',
   helpEntry: 'display:flex;flex-wrap:wrap;align-items:baseline;break-inside:avoid;line-height:1.35;',
   helpText: 'min-width:0;',

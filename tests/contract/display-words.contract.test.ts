@@ -441,6 +441,7 @@ const SESSION: ScreenViewReadings = {
   hintTargetDwellMs: 0,
   iconUnderPointer: null,
   commandPaletteAt: { x: 500, y: 300 },
+  isCommandPaletteAtDefaultCorner: true,
   // Why: no case reads the theme; S-73 is read off the drawn document as the shell does (DR-5).
   themePreference: 'light',
   themeHue: themeHueDegreesOf(SETTINGS),

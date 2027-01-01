@@ -688,7 +688,7 @@ export function differenceReviewBoundsOf(regions: ScreenRegions, readings: Scree
   const { 'S-670': leastWidthPx, 'S-671': gapPx } = NOT_STORED_DIFFERENCE_REVIEW_SIZES
   const windowWidthPx = regions.appHeader.width
   const windowHeightPx = regions.scheduleCanvas.y + regions.scheduleCanvas.height
-  const isPaletteInTheWay = isPaletteShown && readings.isCommandPaletteAtDefaultCorner !== false
+  const isPaletteInTheWay = isPaletteShown && readings.isCommandPaletteAtDefaultCorner
   const roomEndPx = isPaletteInTheWay ? readings.commandPaletteAt.x : windowWidthPx
   const minWidthPx = Math.min(leastWidthPx, windowWidthPx)
   return {
