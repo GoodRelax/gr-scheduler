@@ -1940,6 +1940,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `DOCUMENT_EDIT_APPLIED` | file only | const | `src/framework/single-html-shell/document-write-gate.ts#DOCUMENT_EDIT_APPLIED` | -- | const DOCUMENT_EDIT_APPLIED: SessionEvent = { type: 'documentEditApplied', isBackToSavedDocument: false } |
 | `documentHolderOf` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#documentHolderOf` | -- | function documentHolderOf(first: Document, partsOf: () => FrameLoopParts, stampWatermark: () => void): DocumentHolder |
 | `EDITED_BY_SCREEN` | file only | const | `src/framework/single-html-shell/document-write-gate.ts#EDITED_BY_SCREEN` | -- | const EDITED_BY_SCREEN = 'user' |
+| `forgetReplacedDocument` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#forgetReplacedDocument` | -- | function forgetReplacedDocument(hands: Pick<FrameLoopHands, 'readSession' \| 'sendToSession'>): void |
 | `HISTORY_LIMITS` | file only | const | `src/framework/single-html-shell/document-write-gate.ts#HISTORY_LIMITS` | -- | const HISTORY_LIMITS: HistoryLimits = |
 | `historyStepsOf` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#historyStepsOf` | -- | function historyStepsOf( replaceAt: (call: ReplacementCall, expectedStamp: Document['documentStamp']) => ReplaceOutcome, ): NonNullable<AgentApiWiring['histo... |
 | `placeWithTop` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#placeWithTop` | -- | function placeWithTop(stored: DocumentSettings, top: Pick<ScrollPlace, 'topEdgeTaskGroupId' \| 'topEdgeTaskGroupOffsetPercent'>): ScrollPlace |
@@ -2062,6 +2063,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `SEARCH_WORD_ROW` | file only | const | `src/framework/single-html-shell/input-context-collection.ts#SEARCH_WORD_ROW` | -- | const SEARCH_WORD_ROW = 'SV-2' |
 | `applyHeldZoomNotches` | file only | function | `src/framework/single-html-shell/input-reception.ts#applyHeldZoomNotches` | -- | function applyHeldZoomNotches(parts: FrameLoopParts, frame: FrameValues): LentDocumentLayout \| null |
 | `isBrowserDefaultStopped` | file only | function | `src/framework/single-html-shell/input-reception.ts#isBrowserDefaultStopped` | -- | function isBrowserDefaultStopped(parts: FrameLoopParts, input: HumanInput): boolean |
+| `LANDING_MARK_CLEAR_ASKED` | file only | const | `src/framework/single-html-shell/input-reception.ts#LANDING_MARK_CLEAR_ASKED` | -- | const LANDING_MARK_CLEAR_ASKED: ScreenValuesEvent = { type: 'landingMarkClearAsked' } |
 | `receiveInput` | file only | function | `src/framework/single-html-shell/input-reception.ts#receiveInput` | -- | function receiveInput(parts: FrameLoopParts, input: HumanInput): void |
 | `zoomNotchHoldOf` | file only | function | `src/framework/single-html-shell/input-reception.ts#zoomNotchHoldOf` | -- | function zoomNotchHoldOf() |
 | `InteractionRecorder` | file only | interface | `src/framework/single-html-shell/interaction-record.ts#InteractionRecorder` | -- | interface InteractionRecorder |
@@ -3738,4 +3740,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1578 name(s) leave through a public entry (1023 of them published by table T-064), 1835 more are exported by a file and not by its entry.
+Totals: 1578 name(s) leave through a public entry (1023 of them published by table T-064), 1837 more are exported by a file and not by its entry.

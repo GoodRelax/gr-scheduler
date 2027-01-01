@@ -71,7 +71,7 @@ import {
 import type { FrameLoopParts, FrameValues } from './frame-loop'
 import { downloadPageAddress } from '../../adapter/screen-renderer/screen-renderer'
 import { relayPageAddressOf } from './agent-api-relay-link'
-import { EDITED_BY_SCREEN, undoneStepCount } from './document-write-gate'
+import { EDITED_BY_SCREEN, forgetReplacedDocument, undoneStepCount } from './document-write-gate'
 
 const TIME_SHIFT_APPLIED: SessionEvent = { type: 'timeShiftApplied' }
 const WHOLE_SCHEDULE_SHIFT_APPLIED: SessionEvent = { type: 'wholeScheduleShiftApplied' }
@@ -206,7 +206,7 @@ function openRelayPage(parts: FrameLoopParts): void {
 export function carryOutOwedAction(parts: FrameLoopParts, owedAction: FileFlowOwedAction, frame: FrameValues | null): void {
   if (owedAction.kind === 'startNewDocument') {
     // Trap: not RD-6, whose history cell differs.
-    if (parts.emptyDocument !== undefined) parts.replaceHeldDocument(startingAfreshCall(parts.emptyDocument))
+    if (parts.emptyDocument !== undefined) parts.replaceHeldDocument(startingAfreshCall(parts.emptyDocument), /** @purity non-pure */ () => forgetReplacedDocument(parts))
     return
   }
   if (owedAction.kind === 'resetGrs') return resetGrs(parts.pageReload)
