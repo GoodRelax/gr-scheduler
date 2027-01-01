@@ -384,8 +384,7 @@ interface SettingsReading {
 }
 
 // Spec: OP-6, T-220, IMPS-1314, IMPS-1315, IMPS-1004, IX-3, IMPS-1230, IMPS-738
-// Why: a nested key has one default only, so any fault inside it sets the whole top key back;
-// a missing top key is left for restoredSettings, which fills it on replace and not on merge.
+// Why: a nested key has one default only, so any fault inside it sets the whole top key back; restoredSettings fills a missing one, on replace only.
 /** @purity pure */
 function readSettingsFaults(parsed: unknown, faults: readonly JsonFault[]): SettingsReading {
   const prefix = `/${SETTINGS_GROUP}/`
@@ -695,32 +694,14 @@ function settledReading(
   }
 }
 
-/** @purity pure */
-function byKey<Key extends number | string>(keyOf: (row: never) => Key): (a: unknown, b: unknown) => number {
-  return /** @purity pure */ (a, b) => {
-    const left = keyOf(a as never)
-    const right = keyOf(b as never)
-    return left < right ? -1 : left > right ? 1 : 0
-  }
-}
-
-/** @purity pure */
-function sortedBy<Row>(rows: readonly Row[] | undefined, order: (a: unknown, b: unknown) => number): Row[] | undefined {
-  return rows === undefined ? undefined : [...rows].sort(order)
-}
-
-// Spec: FR-024, AS-13, CD-7, IMPS-834
+// Spec: FR-024, AS-13, CD-7, IMPS-834, IMPS-762, RO-4, BL-5
 /** @purity pure */
 function scheduleDataInWritingOrder(scheduleData: ScheduleData): ScheduleData {
-  const byUid = byKey((row: { readonly uid: number }) => row.uid)
   const ordered: Record<string, unknown> = {
     tasks: scheduleData.tasks === undefined ? undefined : tasksInTreeOrder(scheduleData.tasks),
     taskGroups: scheduleData.taskGroups === undefined ? undefined : rowsInTreeOrder(
       scheduleData.taskGroups, (group) => group.id, (group) => group.parentTaskGroupId, (group) => group.siblingIndex,
     ),
-    calendars: sortedBy(scheduleData.calendars, byUid),
-    resources: sortedBy(scheduleData.resources, byUid),
-    baselineTasks: sortedBy(scheduleData.baselineTasks, byUid),
   }
   const present = Object.entries(ordered).filter(([key, rows]) => rows !== undefined && Object.hasOwn(scheduleData, key))
   return { ...scheduleData, ...Object.fromEntries(present) }
