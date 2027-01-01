@@ -951,7 +951,7 @@
   {
    "from": "docs/spec/_source/erd.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 51
+   "count": 50
   },
   {
    "from": "docs/spec/_source/erd.json",
@@ -991,12 +991,12 @@
   {
    "from": "docs/spec/_source/glossary-tables.json",
    "to": "docs/spec UIDs",
-   "count": 58
+   "count": 59
   },
   {
    "from": "docs/spec/_source/glossary-tables.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 113
+   "count": 114
   },
   {
    "from": "docs/spec/_source/glossary-tables.json",
@@ -1021,7 +1021,7 @@
   {
    "from": "docs/spec/_source/glossary-tables.json",
    "to": "docs/spec/_source/glossary.json",
-   "count": 64
+   "count": 66
   },
   {
    "from": "docs/spec/_source/glossary-tables.json",
@@ -1226,7 +1226,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 1010
+   "count": 1018
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1246,7 +1246,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/_source/erd.json",
-   "count": 96
+   "count": 98
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1341,12 +1341,12 @@
   {
    "from": "docs/spec/_source/settings.json",
    "to": "docs/spec UIDs",
-   "count": 512
+   "count": 515
   },
   {
    "from": "docs/spec/_source/settings.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 970
+   "count": 973
   },
   {
    "from": "docs/spec/_source/settings.json",
@@ -1366,7 +1366,7 @@
   {
    "from": "docs/spec/_source/settings.json",
    "to": "docs/spec/_source/glossary.json",
-   "count": 33
+   "count": 36
   },
   {
    "from": "docs/spec/_source/settings.json",
@@ -1796,7 +1796,7 @@
    "EL": 21,
    "EN": 9,
    "EP": 25,
-   "EX": 47,
+   "EX": 48,
    "EZ": 12,
    "FA": 26,
    "FD": 9,
@@ -1832,7 +1832,7 @@
    "LM": 26,
    "LP": 8,
    "MC": 14,
-   "MG": 19,
+   "MG": 21,
    "MH": 5,
    "MK": 17,
    "MM": 4,
@@ -1994,7 +1994,7 @@
    "PI": 62
   },
   "docs/spec/_source/settings.json": {
-   "S": 548
+   "S": 551
   },
   "docs/spec/_source/state-machines.json": {
    "RG": 16

@@ -1493,8 +1493,8 @@
     "en": "Use Opened File"
    },
    "hint": {
-    "ja": "重複しているタスクを、開いたファイルの値でインポートする",
-    "en": "Take the duplicated tasks from the file that was opened"
+    "ja": "重複しているタスクを、開いたファイルのタスクで上書きする",
+    "en": "Overwrite the duplicated tasks with the tasks of the opened file"
    }
   },
   {
@@ -1504,8 +1504,8 @@
     "en": "Keep Both"
    },
    "hint": {
-    "ja": "重複しているタスクを、別のものとして両方とも残す。追加した側はインポート元へ戻せなくなる",
-    "en": "Keep both copies of each duplicated task as separate tasks; the added copies can no longer be written back to the master"
+    "ja": "現在のタスクを変えずに、重複しているタスクを別のタスクとして追加する",
+    "en": "Keep the current tasks and add the duplicated tasks as separate tasks"
    }
   },
   {
@@ -1515,8 +1515,8 @@
     "en": "Cancel Import"
    },
    "hint": {
-    "ja": "インポートをやめ、インポート前と同じ状態へ戻す",
-    "en": "Stop the import and put the document back exactly as it was"
+    "ja": "何も変えずに、差分確認を閉じる",
+    "en": "Change nothing and close Difference Review"
    }
   },
   {
@@ -3875,8 +3875,8 @@
     "en": "The file is not in a format GRS can read (GRS JSON, MSPDI XML, or a GRS .html)."
    },
    "nextStep": {
-    "ja": "形式とファイルが壊れていないかを確かめてください",
-    "en": "Check the format, and whether the file is intact."
+    "ja": "形式とファイルが壊れていないかを確かめてください。AI の返事を保存したファイルは、最初の { から最後の } までの JSON だけを残し、名前の終わりを .json にしてください",
+    "en": "Check the format, and whether the file is intact. If the file holds the answer of an AI, keep only the JSON, from the first { to the last }, and end the file name with .json."
    }
   },
   {
@@ -4121,8 +4121,8 @@
     "en": "The contents of the file that was read do not match the schema of the running version of GRS."
    },
    "nextStep": {
-    "ja": "GRS で保存したファイルを、保存したときのまま開いてください",
-    "en": "Open a file that GRS saved, as GRS saved the file."
+    "ja": "GRS で保存したファイルは、保存したときのまま開いてください。AI が作ったファイルは、AI に「grs-document.schema.json に合うように JSON を直して」と頼み、直した JSON を保存して開いてください",
+    "en": "If GRS saved the file, open the file as GRS saved the file. If an AI made the file, ask the AI \"Correct the JSON to match grs-document.schema.json\", then save and open the corrected JSON."
    }
   },
   {
@@ -4706,12 +4706,12 @@
   {
    "specTableRowId": "RS-65",
    "text": {
-    "ja": "クリップボードのプロンプトを、ダウンロードしたスキーマのファイル grs-document.schema.json と一緒にAIに渡してください。",
-    "en": "Paste the prompt from the clipboard into an AI, together with the downloaded schema file grs-document.schema.json."
+    "ja": "プロンプトをクリップボードにコピーし、スキーマのファイル grs-document.schema.json をダウンロードしました。",
+    "en": "GRS copied the prompt to the clipboard and downloaded the schema file grs-document.schema.json."
    },
    "nextStep": {
-    "ja": "冒頭部分は適宜編集してください。",
-    "en": "Edit the opening part of the prompt as needed."
+    "ja": "1. プロンプト、grs-document.schema.json、スケジュールの画像の 3 つを AI に渡してください。プロンプトの冒頭部分は適宜編集してください。\n2. AI の返事のうち、最初の { から最後の } までの JSON だけを、名前の終わりが .json のファイルに保存してください。\n3. 保存したファイルをスケジュールキャンバスにドロップしてください。",
+    "en": "1. Give the AI the prompt, grs-document.schema.json, and the image of the schedule. Edit the opening part of the prompt as needed.\n2. From the answer of the AI, save only the JSON, from the first { to the last }, as a file whose name ends with .json.\n3. Drop the saved file onto the schedule."
    }
   },
   {
@@ -5716,8 +5716,8 @@
   {
    "part": "separateNote",
    "text": {
-    "ja": "別のものとしてインポートすると、このタスクは元の WBS の台帳とつながらなくなり、相手側へ戻せなくなります",
-    "en": "Taken in as a separate task, the task loses the link to the original WBS ledger and cannot be written back to the other side"
+    "ja": "「両方とも残す」で追加したタスクは、元の WBS の台帳へ書き戻せません",
+    "en": "GRS cannot write the tasks added by Keep Both back to the original WBS ledger"
    }
   },
   {
@@ -5725,6 +5725,20 @@
    "text": {
     "ja": "前回「{name}」からインポートしたタスクです",
     "en": "Imported from \"{name}\" last time"
+   }
+  },
+  {
+   "part": "currentDocumentColumn",
+   "text": {
+    "ja": "現在の文書",
+    "en": "Current Document"
+   }
+  },
+  {
+   "part": "openedFileColumn",
+   "text": {
+    "ja": "開いたファイル",
+    "en": "Opened File"
    }
   },
   {

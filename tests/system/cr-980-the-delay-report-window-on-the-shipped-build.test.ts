@@ -290,11 +290,12 @@ async function readFixEntries(page: Page): Promise<readonly Item[]> {
 test.describe('CR-980 SCN-779: the fix entries stand right of IC-155 and wrap only when they do not fit', () => {
   const WRAPPED: Readonly<Record<Language, readonly (readonly [number, readonly string[]])[]>> = {
     ja: [[960, []], [640, []], [360, ['IC-157', 'IC-158']]],
-    en: [[960, []], [640, ['IC-158']], [360, ['IC-157', 'IC-158']]],
+    // Why: 600 px lies between the widths the Windows and the Linux faces need, so both wrap the same entry.
+    en: [[960, []], [600, ['IC-158']], [360, ['IC-157', 'IC-158']]],
   }
 
   for (const language of ['ja', 'en'] as const) {
-    test(`${language}: 960, 640 and 360 px`, async () => {
+    test(`${language}: ${WRAPPED[language].map(([widthPx]) => widthPx).join(', ')} px`, async () => {
       await onReport(language, true, async (page) => {
         for (const [widthPx, wrapped] of WRAPPED[language]) {
           await resizeWindowTo(page, widthPx)
@@ -410,18 +411,18 @@ test.describe('CR-980: the full text of a clipped cell', () => {
 
   // Why: 960 px keeps the fixed columns, 500 px lets them go; on both, the headings before the rows scroll the table sideways.
   for (const widthPx of [960, 500]) {
-    test(`SCN-778 / SCN-792: ${widthPx} px, every row Tab enters shows its reason while the table scrolls, and Tab out hides it`, async () => {
+    test(`SCN-778 / SCN-792: ${widthPx} px, every row Tab enters shows its clipped reason while the table scrolls, and Tab out hides it`, async () => {
       test.setTimeout(120_000)
       await onReport('en', false, async (page) => {
         await resizeWindowTo(page, widthPx)
         await pointAt(page, TABLE_BOX)
         await page.locator(`${REPORT} [data-search-word]`).focus()
-        const seen: { row: string | null; isShown: boolean; top: number }[] = []
-        const look = (): Promise<{ row: string | null; isShown: boolean; top: number }> =>
+        const seen: { row: string | null; isShown: boolean; isClipped: boolean; top: number }[] = []
+        const look = (): Promise<{ row: string | null; isShown: boolean; isClipped: boolean; top: number }> =>
           page.evaluate(([report, table, tooltip]: readonly string[]) => {
             const row = document.activeElement?.closest('[data-row-at]')?.getAttribute('data-row-at') ?? null
-            const reason = document.querySelector(`${report} tr[data-row-at="${row}"] [data-table-cell="DT-7"]`)?.textContent
-            return { row, isShown: document.querySelector(tooltip ?? '')?.textContent === reason, top: document.querySelector(table ?? '')?.scrollTop ?? 0 }
+            const cell = document.querySelector(`${report} tr[data-row-at="${row}"] [data-table-cell="DT-7"]`)
+            return { row, isShown: document.querySelector(tooltip ?? '')?.textContent === cell?.textContent, isClipped: cell !== null && cell.scrollWidth > cell.clientWidth, top: document.querySelector(table ?? '')?.scrollTop ?? 0 }
           }, [REPORT, TABLE_BOX, CELL_TOOLTIP])
         const press = async (key: string): Promise<void> => {
           await page.keyboard.press(key)
@@ -436,7 +437,8 @@ test.describe('CR-980: the full text of a clipped cell', () => {
         expect(seen.length, 'premise: Tab walks down the rows').toBeGreaterThan(80)
         expect(new Set(seen.map((one) => one.top)).size, 'premise: the focus scrolls the table down more than once').toBeGreaterThan(3)
         expect(seen.map((one) => Number(one.row)), 'Tab enters each row in turn').toEqual(seen.map((_one, at) => at))
-        expect(seen.filter((one) => !one.isShown).map((one) => one.row), 'rows whose reason is not shown').toEqual([])
+        expect(seen.filter((one) => one.isClipped).length, 'premise: most rows clip their reason').toBeGreaterThan(50)
+        expect(seen.filter((one) => one.isShown !== one.isClipped).map((one) => one.row), 'rows whose clipped reason is not shown, or whose whole reason is').toEqual([])
         await page.mouse.wheel(0, 30)
         await expect(page.locator(CELL_TOOLTIP), 'the wheel hides the text').toHaveCount(0)
         await page.locator(`${REPORT} [data-search-word]`).focus()

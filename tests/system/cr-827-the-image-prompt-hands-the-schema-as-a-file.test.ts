@@ -19,7 +19,7 @@ const FR_068_DOWNLOAD =
 // Spec: IMPS-1080
 const FR_068_NAME = '`GRS` は、ダウンロードに渡すスキーマのファイルの名を `grs-document.schema.json` に固定すること。`GRS` は、ファイルの中身を、スキーマを空白を除いた 1 行の JSON にしたものとすること。'
 const FR_068_TELL =
-  '`GRS` がプロンプトをコピーできたとき、`GRS` は、コピーしたことと次に行うこと（プロンプトとダウンロードしたスキーマのファイルを AI に渡す）を告げること（運ぶ理由は 表 T-233 の `RS-65`）。'
+  '`GRS` がプロンプトをコピーし、スキーマのファイル（表 T-024 の `IO-10`）をダウンロードに渡したとき、`GRS` は、2 つを済ませたことと次に行う 3 つの手順（プロンプト・スキーマのファイル・スケジュールの画像を AI に渡す、AI の返事の JSON だけをファイルに保存する、保存したファイルをスケジュールキャンバスにドロップする）を通知で告げ（運ぶ理由は 表 T-233 の `RS-65`）、作成者が 表 T-037 の `NT-8` で消すまで通知を残すこと。'
 
 const SCHEMA_FILE_NAME = 'grs-document.schema.json'
 const SCHEMA = JSON.parse(readRepoFile(join(ROOT, 'docs', 'spec', '_source', SCHEMA_FILE_NAME), 'utf8')) as unknown

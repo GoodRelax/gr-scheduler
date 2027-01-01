@@ -863,8 +863,9 @@ export function taskGroupsAtZoomY(
   context: InputContext,
   measuredWith: DocumentSettings,
   zoomY: number,
+  onlyHeightsAtLeastPx?: number,
 ): readonly TaskGroupPlacement[] {
-  return taskGroupPlacesAtZoomY(scheduleDataOf(context), measuredWith, context.regions, zoomY, context.taskGroupControlsHeightPx)
+  return taskGroupPlacesAtZoomY(scheduleDataOf(context), measuredWith, context.regions, zoomY, context.taskGroupControlsHeightPx, onlyHeightsAtLeastPx)
 }
 
 // <generated -- do not edit by hand>

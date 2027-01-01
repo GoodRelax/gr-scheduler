@@ -5,6 +5,7 @@
 
 import type { Document } from '../../entity/document-model/document/document'
 import {
+  UID_CEILING,
   blankTaskStyle,
   nextIssuedUid,
   type Task,
@@ -12,7 +13,7 @@ import {
   type TaskStyle,
   type WorkingCalendar,
 } from '../../entity/document-model/schedule/schedule'
-import type { EditResult } from './edit-document'
+import type { EditResult, Refusal } from './edit-document'
 import { acceptedEdit, listsOf, refusedEdit, reject, withScheduleData } from './edit-document'
 import { zeroLengthPlanRefusals, planDateRefusals, type TaskCommandOf } from './edit-task'
 import { planDatesEdited } from './task-plan-actual'
@@ -78,4 +79,33 @@ export function createTask(
       taskGroups: taskGroupsWith(lists.taskGroups, command.taskGroupId, uid),
     }),
   )
+}
+
+// Spec: AT-20, TC-2, IMPS-2392, IV-1
+/** @purity pure */
+export function issuedUidRefusalOf(before: Document, after: Document, command: string): Refusal | null {
+  const highestBefore = before.scheduleData.highestIssuedUid ?? 0
+  const highestAfter = after.scheduleData.highestIssuedUid ?? 0
+  if (highestAfter <= highestBefore) return null
+  if (highestAfter > UID_CEILING) {
+    const needed = highestAfter - highestBefore
+    const left = Math.max(0, UID_CEILING - highestBefore)
+    const what = `the new rows need ${needed} uid(s), but the document has ${left} uid(s) left, because the last uid is ${UID_CEILING}`
+    return reject(command, 'AT-20', what, 'uidLimitReached')
+  }
+
+  const listsBefore = listsOf(before.scheduleData)
+  const listsAfter = listsOf(after.scheduleData)
+  for (const listName of ['tasks', 'resources', 'assignments', 'calendars'] as const) {
+    const hasNewRow = listsAfter[listName].length > listsBefore[listName].length
+    if (!hasNewRow) continue
+    const seenUids = new Set<number>()
+    for (const { uid } of listsAfter[listName]) {
+      const isInIssuedRange = uid > highestBefore && uid <= highestAfter
+      if (!isInIssuedRange) continue
+      if (seenUids.has(uid)) return reject(command, 'IV-1', `the uid ${uid} is already in use in ${listName}`)
+      seenUids.add(uid)
+    }
+  }
+  return null
 }

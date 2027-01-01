@@ -14,7 +14,7 @@ import type {
 } from '../../adapter/screen-renderer/screen-renderer'
 import { UI_PART_NAMES, type WindowName } from '../../adapter/screen-renderer/screen-renderer'
 export { TABBED_BUTTON_HANDS } from './assignee-choice-drawing'
-import { WINDOW_GRAB_ATTRIBUTE, drawnKeepingTabbedButton, tableWindowCanvasOf, windowReadersOf, type PointAsked, type WindowReaders } from './window-frame-drawing'
+import { WINDOW_GRAB_ATTRIBUTE, differenceReviewSpaceOf, drawnKeepingTabbedButton, openModalContentOf, placeOpenModal, tableWindowCanvasOf, takeOverReviewBox, windowReadersOf, type PointAsked, type WindowReaders } from './window-frame-drawing'
 export type { WindowReaders } from './window-frame-drawing'
 import type { ScreenRect } from '../../entity/layout-engine/screen-regions/screen-regions'
 import iconGlyphs from './icon-glyphs.json'
@@ -260,16 +260,6 @@ function closeOnlyTitledGrabOf(modalLayer: Element, first: Element | null, walke
   const range = { x: view.x, y: view.y, width: view.width, height: view.height - band.getBoundingClientRect().height + height }
   const windowBox = { x, y, width, height }
   return { ...walked, windowGrab: { window: 'closeOnlyTitledSurface', region: 'titleBand', windowBox, range, floor: { width, height } } }
-}
-
-/** @purity non-pure */
-function placeOpenModal(modalLayer: Element, view: ScreenView, changed: (name: string) => boolean): void {
-  const modal = modalLayer.firstElementChild as HTMLElement | null
-  const at = view.openModalAt ?? null
-  if (!(changed('openModal') || changed('openModalAt')) || at === null || modal === null) return
-  modal.style.left = `${at.x}px`
-  modal.style.top = `${at.y}px`
-  modal.style.transform = 'none'
 }
 
 /** @purity pure */
@@ -658,7 +648,8 @@ function screenViewKeysOf(
     taskGroupGrabCues: described(taskGroupGrabCuesOf(view.taskGroupPanel)),
     propertiesPanel,
     commandPalette: described(view.commandPalette),
-    openModal: described(surfaceModal),
+    openModal: described(openModalContentOf(surfaceModal)),
+    differenceReviewSpace: described(differenceReviewSpaceOf(surfaceModal)),
     openModalAt: described(view.openModalAt),
     ...helpKeysOf(helpWindow),
     notifications: described(view.notifications),
@@ -739,12 +730,11 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
 
   const help = helpWindowPainter(host, helpLayer)
 
-  const searchWindow = searchWindowPainter(host, searchWindowLayer, () => wiring.onSearchWordTyped?.(), undefined, () => wiring.onTableRowsMoved?.())
+  const isEnterTaken = (): boolean => fieldEditing.isEnterTakenByNotification()
+  const searchWindow = searchWindowPainter(host, searchWindowLayer, () => wiring.onSearchWordTyped?.(), undefined, () => wiring.onTableRowsMoved?.(), isEnterTaken)
   const cellTips = tableCellTooltips({ host, windows: [reportLayer, searchWindowLayer], layer: layers.cellTooltipLayer }, wiring.iconHintDelayMs)
-  const report = searchWindowPainter(host, reportLayer, () => wiring.onSearchWordTyped?.(), REPORT_IDENTITY, () => wiring.onTableRowsMoved?.())
-
-  const resourceList = searchWindowPainter(host, resourceListLayer, () => wiring.onSearchWordTyped?.(), RESOURCE_LIST_IDENTITY, () => wiring.onTableRowsMoved?.())
-
+  const report = searchWindowPainter(host, reportLayer, () => wiring.onSearchWordTyped?.(), REPORT_IDENTITY, () => wiring.onTableRowsMoved?.(), isEnterTaken)
+  const resourceList = searchWindowPainter(host, resourceListLayer, () => wiring.onSearchWordTyped?.(), RESOURCE_LIST_IDENTITY, () => wiring.onTableRowsMoved?.(), isEnterTaken)
   // Why: read through closures, since fieldEditing is made after the painters.
   const holidaySettings = holidaySettingsWindowPainter(host, holidaySettingsLayer, {
     marks: fieldMarks,
@@ -776,8 +766,9 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
   }
 
   /** @purity non-pure */
-  function redrawOpenModal(surfaceModal: ScreenView['openModal']): void {
+  function redrawOpenModal(surfaceModal: ScreenView['openModal'], isReviewSpaceKept: boolean): void {
     const drawnModal = surfaceModal === null ? null : modalElement(host, surfaceModal, anchorsOf('openModal'))
+    if (isReviewSpaceKept && drawnModal !== null) takeOverReviewBox(modalLayer.firstElementChild, drawnModal.element)
     modalLayer.replaceChildren(...(drawnModal === null ? [] : [drawnModal.element]))
     fieldEditing.holdWatermarkUnlock(drawnModal)
   }
@@ -859,7 +850,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
       const anchors = anchorsOf('commandPalette')
       rewatchPaletteBand(fillCommandPalette(host, paletteLayer, view.commandPalette, anchors), anchors, view.commandPalette?.isMinimized)
     }
-    if (changed('openModal')) redrawOpenModal(surfaceModal)
+    if (changed('openModal')) redrawOpenModal(surfaceModal, differenceReviewSpaceOf(surfaceModal) !== null && !changed('differenceReviewSpace'))
     placeOpenModal(modalLayer, view, changed)
     if (changed('helpWindow') || changed('helpPlace')) drawHelp(helpWindow, changed('helpWindow'))
     drawTableWindows(view, changed, drawnKeys)
@@ -891,7 +882,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
     root.setAttribute('style', STYLE.rootShown + typefaceStyle() + themeStyle(readTheme()))
   }
 
-  const fieldEditing = fieldEditingOf(host, propertiesPanel, fieldMarks, wiring.textLimits)
+  const fieldEditing = fieldEditingOf(host, propertiesPanel, fieldMarks, wiring.textLimits, (event) => [searchWindow, report, resourceList].forEach((one) => one.settleOnPressOutside(event)))
 
   // Spec: IF-9, GR-20, GR-21, IMPS-1750
   /** @purity semi-pure-mutable */

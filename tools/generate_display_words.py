@@ -550,7 +550,8 @@ RELAY_DIALOG_PARTS = ('title', 'addressLabel', 'addressHint',
 # task also reaches by origin (MG-3); {name} is that task's name.
 # CR-865: the two lines and the two headings the same surface shows when it
 # asks about the broken spots of a same-version document (FR-382, IMPS-2014).
-DIFFERENCE_REVIEW_PARTS = ('separateNote', 'originMatchNote', 'brokenSpotsText', 'brokenSpotsNextStep',
+DIFFERENCE_REVIEW_PARTS = ('separateNote', 'originMatchNote', 'currentDocumentColumn', 'openedFileColumn',
+                           'brokenSpotsText', 'brokenSpotsNextStep',
                            'leftOutColumnsHeading', 'leftOutTasksHeading',
                            # CR-951: the over-long text IMPS-2014 lists, and the
                            # holder each line names (the kinds come from datePlaces).

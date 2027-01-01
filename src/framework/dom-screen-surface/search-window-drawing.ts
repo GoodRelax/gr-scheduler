@@ -49,6 +49,7 @@ import {
   panelPlacedOf,
   tableKeyOf,
   redrawInPlace,
+  drawnUnlessHeld,
   drawnWithRowRevealed,
   tableWindowPartAt,
 } from './table-window-reading'
@@ -670,16 +671,16 @@ function drawnAnew(host: Document, layer: HTMLElement, panel: TableWindowView, p
 // Spec: FR-151, SV-5, SV-9, SV-16, SV-18, IF-9
 // Trap: the table alone when nothing else moved; a rebuilt word field loses the caret and the typed word.
 /** @purity non-pure */
-export function searchWindowPainter(host: Document, layer: HTMLElement, onWordTyped: () => void, identity = SEARCH_WINDOW_IDENTITY, onRowsMoved: () => void = () => undefined) {
+export function searchWindowPainter(host: Document, layer: HTMLElement, onWordTyped: () => void, identity = SEARCH_WINDOW_IDENTITY, onRowsMoved: () => void = () => undefined, isEnterTaken = (): boolean => false) {
   let frameDrawn = ''
   let tableDrawn = ''
   let placed: PlacedWindow | null = null
   const rows = tableRowsKeeper(host, onRowsMoved)
   const filterLines = filterLinesKeeper(host, (list, writeLines) => WINDOW_FOCUS.rowsKeepingFocus(host, list, writeLines))
   const typedWord = typedWordWatch(layer, onWordTyped)
-  const filterChanges = filterChangeWatch(layer, onWordTyped, identity.visibilityColumn, () => rows.listed())
   const keepFilterSearch = filterSearchKeeper(layer, filterLines.narrow)
   const textEntry = WINDOW_FOCUS.textEntryKeeper(host, layer)
+  const filterChanges = filterChangeWatch(layer, onWordTyped, identity.visibilityColumn, () => rows.listed(), { host, isEnterTaken })
   const sizes = tableSizingKeeper(host, layer)
 
   /** @purity non-pure */
@@ -711,13 +712,13 @@ export function searchWindowPainter(host: Document, layer: HTMLElement, onWordTy
   }
 
   return {
-    draw: drawnWithRowRevealed(draw, rows.reveal),
+    draw: drawnWithRowRevealed(drawnUnlessHeld(draw, filterChanges.isDrawHeld, filterChanges.closeDate), rows.reveal),
     takeWord: typedWord.takeTypedWord,
-    takeFilterChanges: filterChanges.takeFilterChanges,
+    ...filterChanges,
     answerAt: (asked: PointAsked): ScreenPart | null =>
       withPressedWindowFilter(tableWindowPartAt(layer.firstElementChild, placed, asked, identity.role, sizes.floorDrawn()), asked.first, layer, filterLines.listed),
     focusWord: (): boolean => focusSearchWordIn(layer),
     noteTextEntryFocus: textEntry.noteTextEntryFocus,
-    takeBackTextEntry: textEntry.takeBackTextEntry,
+    takeBackTextEntry: (): boolean => filterChanges.takeBackDate() || textEntry.takeBackTextEntry(),
   }
 }

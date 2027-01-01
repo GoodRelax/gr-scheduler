@@ -2255,6 +2255,33 @@
        "MSPDI の読み書きと合流の上書きが同じ数で照らすために公開した"
       ]
      }
+    },
+    {
+     "name": "UID_CEILING",
+     "note": {
+      "ja": [
+       "`uid` の上限（表 T-058 の `AT-24` の型の欄、表 T-239 の `TC-2`、表 T-032 の `MG-19`）。",
+       "`DocumentCodec`・`EditDocument`・`ImportDocument` が同じ数で照らすために公開した"
+      ]
+     }
+    },
+    {
+     "name": "carriedUidsOf",
+     "note": {
+      "ja": [
+       "書き戻す行の `mspdiElement` が持つ `UID`・`TaskUID`・`ResourceUID` を数として読む（表 T-239 の `IMPS-2391` の ③ と ④）。",
+       "MSPDI の書き出しと合流（表 T-032 の `MG-20`）が同じ決まりで読むために公開した"
+      ]
+     }
+    },
+    {
+     "name": "highestUidIn",
+     "note": {
+      "ja": [
+       "文書の `highestIssuedUid` と、文書の中の `uid` の、最も大きい値（表 T-239 の `IMPS-2391`）。",
+       "GRS JSON の読み込み・MSPDI の読み込み・合流が同じ決まりで数えるために公開した"
+      ]
+     }
     }
    ]
   },

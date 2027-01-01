@@ -180,8 +180,9 @@ const rigOf = (options: RigOptions = {}): Rig => {
       isEscapeSpentByToolWindows: () => false,
       letToolWindowsTakeEscape: vi.fn(),
       report: () => null,
+      takeTypedInput: () => null,
     },
-    shownTasks: { jumpViewWrites: () => [] },
+    shownTasks: { jumpViewWrites: () => [], writeViews: vi.fn() },
     owedJump: { owe: vi.fn() },
     underPointer: underPointerHoldOf(),
     // Why: S-484 is a machine of T-280 since DFC-3742 S4; the hold moves it through this link.

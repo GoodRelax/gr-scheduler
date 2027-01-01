@@ -37,6 +37,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `calendarDaysBetween` | entry | function | `src/entity/document-model/schedule/calendar-day.ts#calendarDaysBetween` | PI-1 | 2 つの日付のあいだの**暦日**数。 |
 | `CalendarSpan` | entry | interface | `src/entity/document-model/schedule/calendar-day.ts#CalendarSpan` | -- | interface CalendarSpan |
 | `calendarSpanOf` | entry | function | `src/entity/document-model/schedule/calendar-day.ts#calendarSpanOf` | PI-1 | 2 つの日のあいだの年・月・日と暦日数。 |
+| `carriedUidsOf` | entry | function | `src/entity/document-model/schedule/schedule.ts#carriedUidsOf` | PI-1 | 書き戻す行の `mspdiElement` が持つ `UID`・`TaskUID`・`ResourceUID` を数として読む（表 T-239 の `IMPS-2391` の ③ と ④）。 |
 | `Color` | entry | type | `src/entity/document-model/schedule/schedule-entities.ts#Color` | PI-1 | 型。 |
 | `ColorSide` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#ColorSide` | -- | interface ColorSide |
 | `COLUMN_DEFAULTS` | entry | const | `src/entity/document-model/schedule/schedule-entities.ts#COLUMN_DEFAULTS` | PI-1 | 列の既定値（表 T-058）。 |
@@ -136,6 +137,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `FixLogWriter` | entry | interface | `src/entity/document-model/schedule/delay-fixes.ts#FixLogWriter` | PI-1 | 型。 |
 | `FixProposalRow` | entry | interface | `src/entity/document-model/schedule/delay-fixes.ts#FixProposalRow` | PI-1 | 型。 |
 | `ForeignKeyColumn` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#ForeignKeyColumn` | -- | interface ForeignKeyColumn |
+| `highestUidIn` | entry | function | `src/entity/document-model/schedule/schedule.ts#highestUidIn` | PI-1 | 文書の `highestIssuedUid` と、文書の中の `uid` の、最も大きい値（表 T-239 の `IMPS-2391`）。 |
 | `HighlightBox` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#HighlightBox` | PI-1 | 型。 |
 | `HighlightBoxStyle` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#HighlightBoxStyle` | PI-1 | 型。 |
 | `hslOf` | entry | function | `src/entity/document-model/schedule/stored-color.ts#hslOf` | PI-1 | `#rrggbb` を HSL で読む。 |
@@ -261,6 +263,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `TimeZoneRow` | entry | interface | `src/entity/document-model/schedule/time-zone.ts#TimeZoneRow` | -- | interface TimeZoneRow |
 | `timeZoneRowOf` | entry | function | `src/entity/document-model/schedule/time-zone.ts#timeZoneRowOf` | PI-1 | 鍵の 表 T-376 の行。 |
 | `Uid` | entry | type | `src/entity/document-model/schedule/schedule-entities.ts#Uid` | -- | type Uid = number |
+| `UID_CEILING` | entry | const | `src/entity/document-model/schedule/schedule.ts#UID_CEILING` | PI-1 | `uid` の上限（表 T-058 の `AT-24` の型の欄、表 T-239 の `TC-2`、表 T-032 の `MG-19`）。 |
 | `UtcInstant` | entry | type | `src/entity/document-model/schedule/schedule-entities.ts#UtcInstant` | -- | type UtcInstant = string |
 | `utcOffsetOfKey` | entry | function | `src/entity/document-model/schedule/time-zone.ts#utcOffsetOfKey` | PI-1 | 表 T-376 の標準時の行の鍵から UTC の差を引く。 |
 | `Uuid` | entry | type | `src/entity/document-model/schedule/schedule-entities.ts#Uuid` | -- | type Uuid = string |
@@ -922,6 +925,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `editTaskStyle` | file only | function | `src/use-case/edit-document/task-appearance.ts#editTaskStyle` | -- | function editTaskStyle(document: Document, command: TaskCommandOf<'editTaskStyle'>, task: Task): EditResult |
 | `slopeRefusals` | file only | function | `src/use-case/edit-document/task-appearance.ts#slopeRefusals` | -- | function slopeRefusals(row: string, task: Task, within: WorkingCalendar): readonly Refusal[] |
 | `createTask` | file only | function | `src/use-case/edit-document/task-create.ts#createTask` | -- | function createTask( document: Document, command: TaskCommandOf<'createTask'>, within: WorkingCalendar, ): EditResult |
+| `issuedUidRefusalOf` | file only | function | `src/use-case/edit-document/task-create.ts#issuedUidRefusalOf` | -- | function issuedUidRefusalOf(before: Document, after: Document, command: string): Refusal \| null |
 | `setTaskGroupShowMode` | file only | function | `src/use-case/edit-document/task-group-folding.ts#setTaskGroupShowMode` | -- | function setTaskGroupShowMode( document: Document, command: TaskGroupCommandOf<'setTaskGroupShowMode'>, byId: ReadonlyMap<string, TaskGroup>, ): EditResult |
 | `setTaskGroupShowModesToAutomaticExceptHidden` | file only | function | `src/use-case/edit-document/task-group-folding.ts#setTaskGroupShowModesToAutomaticExceptHidden` | -- | function setTaskGroupShowModesToAutomaticExceptHidden(document: Document): EditResult |
 | `showModeButtonPressed` | file only | function | `src/use-case/edit-document/task-group-folding.ts#showModeButtonPressed` | -- | function showModeButtonPressed( document: Document, command: ShowModeButtonCommand, byId: ReadonlyMap<string, TaskGroup>, ): EditResult |
@@ -963,7 +967,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `DroppedReference` | entry | interface | `src/use-case/import-document/import-document.ts#DroppedReference` | -- | interface DroppedReference |
 | `hasMspdiBaseline` | entry | function | `src/use-case/import-document/import-document.ts#hasMspdiBaseline` | PI-10 | GRS は、MSPDI から読んだ文書が前回予定を持つかを答える（表 T-762 の `MR-16`）。 |
 | `heldValue` | entry | function | `src/use-case/import-document/import-document.ts#heldValue` | -- | function heldValue<T>(value: T \| undefined): T \| undefined |
-| `highWaterOf` | entry | function | `src/use-case/import-document/import-document.ts#highWaterOf` | -- | function highWaterOf(current: ScheduleData, incoming: ScheduleData): number |
 | `importDocument` | entry | function | `src/use-case/import-document/import-document.ts#importDocument` | PI-10 | 合流の選択肢は 表 T-032a |
 | `ImportFormat` | entry | type | `src/use-case/import-document/import-document.ts#ImportFormat` | -- | type ImportFormat = 'grsJson' \| 'mspdi' |
 | `ImportOutcome` | entry | type | `src/use-case/import-document/import-document.ts#ImportOutcome` | -- | type ImportOutcome = \| { readonly ok: false; readonly refusal: ImportRefusal } \| { readonly ok: true; readonly document: Document; readonly report: ImportRep... |
@@ -972,6 +975,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ImportRequest` | entry | interface | `src/use-case/import-document/import-document.ts#ImportRequest` | PI-10 | 型。 |
 | `IncomingPlan` | entry | type | `src/use-case/import-document/import-document.ts#IncomingPlan` | -- | type IncomingPlan = \| { readonly kind: 'carried'; readonly currentTaskUid: number } \| { readonly kind: 'candidate'; readonly currentTaskUid: number } \| { rea... |
 | `indexBy` | entry | function | `src/use-case/import-document/import-document.ts#indexBy` | -- | function indexBy<T, K>(rows: readonly T[], keyOf: (row: T) => K): Map<K, T> |
+| `isNamedAlike` | entry | function | `src/use-case/import-document/import-document.ts#isNamedAlike` | -- | function isNamedAlike(one: Pick<Task, 'name'>, other: Pick<Task, 'name'>): boolean |
 | `MergeCandidate` | entry | interface | `src/use-case/import-document/import-document.ts#MergeCandidate` | -- | interface MergeCandidate |
 | `MergeChoices` | entry | interface | `src/use-case/import-document/import-document.ts#MergeChoices` | -- | interface MergeChoices |
 | `MergeLists` | entry | interface | `src/use-case/import-document/import-document.ts#MergeLists` | -- | interface MergeLists |
@@ -982,6 +986,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `OpenChoice` | entry | type | `src/use-case/import-document/import-document.ts#OpenChoice` | PI-10 | 型。 |
 | `OriginMatch` | entry | interface | `src/use-case/import-document/import-document.ts#OriginMatch` | -- | interface OriginMatch |
 | `PROFILE_COLUMNS` | entry | const | `src/use-case/import-document/import-document.ts#PROFILE_COLUMNS` | -- | const PROFILE_COLUMNS: readonly { readonly row: string; readonly key: keyof Project; readonly isTold: boolean }[] = [ |
+| `refuse` | entry | function | `src/use-case/import-document/import-document.ts#refuse` | -- | function refuse(refusal: ImportRefusal): ImportOutcome |
 | `SkippedPredecessorLink` | entry | interface | `src/use-case/import-document/import-document.ts#SkippedPredecessorLink` | -- | interface SkippedPredecessorLink |
 | `SourceJudgment` | entry | type | `src/use-case/import-document/import-document.ts#SourceJudgment` | -- | type SourceJudgment = 'sameMaster' \| 'differentMaster' \| 'undecidable' \| 'notJudged' |
 | `TaskMapping` | entry | type | `src/use-case/import-document/import-document.ts#TaskMapping` | -- | type TaskMapping = 'same' \| 'different' |
@@ -1300,7 +1305,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `taskGroupDepthOfGroup` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#taskGroupDepthOfGroup` | -- | function taskGroupDepthOfGroup(context: InputContext, taskGroupId: string): number |
 | `TaskGroupGrabPlacement` | entry | interface | `src/adapter/input-command-translator/input-command-translator.ts#TaskGroupGrabPlacement` | -- | interface TaskGroupGrabPlacement |
 | `TaskGroupGrabScroll` | entry | type | `src/adapter/input-command-translator/input-command-translator.ts#TaskGroupGrabScroll` | -- | type TaskGroupGrabScroll = Pick<ScrollAnchor, 'scrollTaskGroupId' \| 'scrollTaskGroupFraction'> |
-| `taskGroupsAtZoomY` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#taskGroupsAtZoomY` | -- | function taskGroupsAtZoomY( context: InputContext, measuredWith: DocumentSettings, zoomY: number, ): readonly TaskGroupPlacement[] |
+| `taskGroupsAtZoomY` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#taskGroupsAtZoomY` | -- | function taskGroupsAtZoomY( context: InputContext, measuredWith: DocumentSettings, zoomY: number, onlyHeightsAtLeastPx?: number, ): readonly TaskGroupPlaceme... |
 | `taskGroupsById` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#taskGroupsById` | -- | function taskGroupsById(taskGroups: readonly TaskGroup[]): ReadonlyMap<string, TaskGroup> |
 | `TaskMilestoneGlyph` | entry | type | `src/adapter/input-command-translator/input-command-translator.ts#TaskMilestoneGlyph` | -- | type TaskMilestoneGlyph = NonNullable<TaskStyle['milestoneShape']> |
 | `TaskShapeKind` | entry | type | `src/adapter/input-command-translator/input-command-translator.ts#TaskShapeKind` | -- | type TaskShapeKind = NonNullable<TaskStyle['taskShape']> |
@@ -1655,7 +1660,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `TASKS_ELEMENT` | file only | const | `src/adapter/document-codec/mspdi-codec.ts#TASKS_ELEMENT` | -- | const TASKS_ELEMENT = 'Tasks' |
 | `TaskStructureFault` | file only | interface | `src/adapter/document-codec/mspdi-codec.ts#TaskStructureFault` | -- | interface TaskStructureFault |
 | `textColumn` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#textColumn` | -- | function textColumn(element: XmlElement, name: string): string \| null |
-| `uidOfCarried` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#uidOfCarried` | -- | function uidOfCarried(row: { readonly mspdiElement: MspdiElement }): number |
 | `WEEKDAY_COLUMNS` | file only | const | `src/adapter/document-codec/mspdi-codec.ts#WEEKDAY_COLUMNS` | -- | const WEEKDAY_COLUMNS: ColumnPairs = [['dayType', 'DayType'], ['dayWorking', 'DayWorking']] |
 | `wholeNumberOf` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#wholeNumberOf` | -- | function wholeNumberOf(raw: string \| null \| undefined): number \| null |
 | `withoutLeadingByteOrderMark` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#withoutLeadingByteOrderMark` | -- | function withoutLeadingByteOrderMark(text: string): string |
@@ -2075,6 +2079,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `isBrowserDefaultStopped` | file only | function | `src/framework/single-html-shell/input-reception.ts#isBrowserDefaultStopped` | -- | function isBrowserDefaultStopped(parts: FrameLoopParts, input: HumanInput): boolean |
 | `LANDING_MARK_CLEAR_ASKED` | file only | const | `src/framework/single-html-shell/input-reception.ts#LANDING_MARK_CLEAR_ASKED` | -- | const LANDING_MARK_CLEAR_ASKED: ScreenValuesEvent = { type: 'landingMarkClearAsked' } |
 | `receiveInput` | file only | function | `src/framework/single-html-shell/input-reception.ts#receiveInput` | -- | function receiveInput(parts: FrameLoopParts, input: HumanInput): void |
+| `takeTypedWindowInput` | file only | function | `src/framework/single-html-shell/input-reception.ts#takeTypedWindowInput` | -- | function takeTypedWindowInput(parts: FrameLoopParts): void |
 | `zoomNotchHoldOf` | file only | function | `src/framework/single-html-shell/input-reception.ts#zoomNotchHoldOf` | -- | function zoomNotchHoldOf() |
 | `InteractionRecorder` | file only | interface | `src/framework/single-html-shell/interaction-record.ts#InteractionRecorder` | -- | interface InteractionRecorder |
 | `interactionRecorderOf` | file only | function | `src/framework/single-html-shell/interaction-record.ts#interactionRecorderOf` | -- | function interactionRecorderOf(hands: InteractionRecordHands): InteractionRecorder |
@@ -2631,10 +2636,13 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `wholeScheduleShiftFieldWord` | file only | function | `src/adapter/screen-renderer/notifications.ts#wholeScheduleShiftFieldWord` | -- | function wholeScheduleShiftFieldWord(part: string, language: DisplayLanguage): string |
 | `zoneOffsetTextOf` | file only | function | `src/adapter/screen-renderer/notifications.ts#zoneOffsetTextOf` | -- | function zoneOffsetTextOf(offsetMinutes: number): string |
 | `BrokenSpotsWords` | file only | interface | `src/adapter/screen-renderer/open-modals.ts#BrokenSpotsWords` | -- | interface BrokenSpotsWords |
+| `DifferenceReviewBounds` | file only | interface | `src/adapter/screen-renderer/open-modals.ts#DifferenceReviewBounds` | -- | interface DifferenceReviewBounds |
+| `differenceReviewBoundsOf` | file only | function | `src/adapter/screen-renderer/open-modals.ts#differenceReviewBoundsOf` | -- | function differenceReviewBoundsOf(regions: ScreenRegions, readings: ScreenViewReadings, isPaletteShown: boolean): DifferenceReviewBounds |
+| `DifferenceReviewModal` | file only | interface | `src/adapter/screen-renderer/open-modals.ts#DifferenceReviewModal` | -- | interface DifferenceReviewModal extends OpenSurface |
 | `exportNameBodyOf` | file only | function | `src/adapter/screen-renderer/open-modals.ts#exportNameBodyOf` | -- | function exportNameBodyOf(documentName: string): string |
 | `helpWindowFromSession` | file only | function | `src/adapter/screen-renderer/open-modals.ts#helpWindowFromSession` | -- | function helpWindowFromSession( session: ScreenSession, area: HelpWindowArea, versions: HelpVersions = NO_VERSIONS, |
 | `LimitationsModal` | file only | interface | `src/adapter/screen-renderer/open-modals.ts#LimitationsModal` | -- | interface LimitationsModal extends OpenSurface |
-| `openModalFromSession` | file only | function | `src/adapter/screen-renderer/open-modals.ts#openModalFromSession` | -- | function openModalFromSession( session: ScreenSession, readings: ScreenViewReadings, settings: DocumentSettings, ): OpenModal \| null |
+| `openModalFromSession` | file only | function | `src/adapter/screen-renderer/open-modals.ts#openModalFromSession` | -- | function openModalFromSession( session: ScreenSession, readings: ScreenViewReadings, settings: DocumentSettings, ): OpenModal \| Omit<DifferenceReviewModal, '... |
 | `RelayDialogModal` | file only | interface | `src/adapter/screen-renderer/open-modals.ts#RelayDialogModal` | -- | interface RelayDialogModal extends OpenSurface |
 | `WatermarkUnlockModal` | file only | interface | `src/adapter/screen-renderer/open-modals.ts#WatermarkUnlockModal` | -- | interface WatermarkUnlockModal extends OpenSurface, HeadMarked |
 | `ACTUAL_LENGTH_ITEM` | file only | const | `src/adapter/screen-renderer/properties-panel.ts#ACTUAL_LENGTH_ITEM` | -- | const ACTUAL_LENGTH_ITEM = 'actualDuration' |
@@ -2751,7 +2759,9 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `taskTypeWordOf` | file only | function | `src/adapter/screen-renderer/search-window.ts#taskTypeWordOf` | -- | function taskTypeWordOf(taskType: string, language: DisplayLanguage): string |
 | `taskTypeWordsIn` | file only | function | `src/adapter/screen-renderer/search-window.ts#taskTypeWordsIn` | -- | function taskTypeWordsIn(language: DisplayLanguage): readonly string[] |
 | `windowTitleEntriesOf` | file only | function | `src/adapter/screen-renderer/table-window.ts#windowTitleEntriesOf` | -- | function windowTitleEntriesOf(shown: WindowSizeMode, language: DisplayLanguage): readonly CommandItem[] |
+| `ACCEPTED_DATE_BOUNDS` | file only | const | `src/adapter/screen-renderer/table-window.ts#ACCEPTED_DATE_BOUNDS` | -- | const ACCEPTED_DATE_BOUNDS: DateBounds = { min: SETTINGS_CONSTANTS.importMinDate, max: SETTINGS_CONSTANTS.importMaxDate } |
 | `clearEntryOf` | file only | function | `src/adapter/screen-renderer/table-window.ts#clearEntryOf` | -- | function clearEntryOf(view: TableView, language: DisplayLanguage): CommandItem |
+| `DateBounds` | file only | interface | `src/adapter/screen-renderer/table-window.ts#DateBounds` | -- | interface DateBounds |
 | `DATES_ONLY` | file only | const | `src/adapter/screen-renderer/table-window.ts#DATES_ONLY` | -- | const DATES_ONLY: ShownDateTimes = { isTimeOfDayVisible: false, instantOf: () => null, startSideOf: () => 'start' } |
 | `dateText` | file only | function | `src/adapter/screen-renderer/table-window.ts#dateText` | -- | function dateText(stored: string \| null \| undefined): string |
 | `dateTimeText` | file only | function | `src/adapter/screen-renderer/table-window.ts#dateTimeText` | -- | function dateTimeText(stored: string \| null \| undefined, times: ShownDateTimes, side: DateTimeSide): string |
@@ -2945,13 +2955,18 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `CHOSEN_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/field-editing.ts#CHOSEN_ATTRIBUTE` | -- | const CHOSEN_ATTRIBUTE = 'data-color-chosen' |
 | `commitOnPress` | file only | function | `src/framework/dom-screen-surface/field-editing.ts#commitOnPress` | -- | function commitOnPress(entry: HTMLElement, beforeCommit: () => void): void |
 | `FIELD_ROW_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/field-editing.ts#FIELD_ROW_ATTRIBUTE` | -- | const FIELD_ROW_ATTRIBUTE = 'data-field-row' |
-| `fieldEditingOf` | file only | function | `src/framework/dom-screen-surface/field-editing.ts#fieldEditingOf` | -- | function fieldEditingOf(host: Document, propertiesPanel: HTMLElement, marks: FieldMarks, textLimits?: TextLimitHands) |
+| `fieldEditingOf` | file only | function | `src/framework/dom-screen-surface/field-editing.ts#fieldEditingOf` | -- | function fieldEditingOf(host: Document, propertiesPanel: HTMLElement, marks: FieldMarks, textLimits?: TextLimitHands, settleTableWindows?: (event: Event) => ... |
 | `fieldIdentityOf` | file only | function | `src/framework/dom-screen-surface/field-editing.ts#fieldIdentityOf` | -- | function fieldIdentityOf(row: string, control: PropertyControl): string |
 | `FieldMarks` | file only | interface | `src/framework/dom-screen-surface/field-editing.ts#FieldMarks` | -- | interface FieldMarks |
 | `fieldMarksOf` | file only | function | `src/framework/dom-screen-surface/field-editing.ts#fieldMarksOf` | -- | function fieldMarksOf(): FieldMarks |
 | `HOST_CHANGE` | file only | const | `src/framework/dom-screen-surface/field-editing.ts#HOST_CHANGE` | -- | const HOST_CHANGE = 'change' |
 | `HOST_CLICK` | file only | const | `src/framework/dom-screen-surface/field-editing.ts#HOST_CLICK` | -- | const HOST_CLICK = 'click' |
+| `HOST_ESCAPE_KEY` | file only | const | `src/framework/dom-screen-surface/field-editing.ts#HOST_ESCAPE_KEY` | -- | const HOST_ESCAPE_KEY = 'Escape' |
+| `HOST_TAB_KEY` | file only | const | `src/framework/dom-screen-surface/field-editing.ts#HOST_TAB_KEY` | -- | const HOST_TAB_KEY = 'Tab' |
+| `isChorded` | file only | function | `src/framework/dom-screen-surface/field-editing.ts#isChorded` | -- | function isChorded(key: Partial<KeyboardEvent>): boolean |
+| `isDateEntry` | file only | function | `src/framework/dom-screen-surface/field-editing.ts#isDateEntry` | -- | function isDateEntry(control: unknown): boolean |
 | `isEnterTyped` | file only | function | `src/framework/dom-screen-surface/field-editing.ts#isEnterTyped` | -- | function isEnterTyped(event: Event): boolean |
+| `isPlainEnter` | file only | function | `src/framework/dom-screen-surface/field-editing.ts#isPlainEnter` | -- | function isPlainEnter(event: Event): boolean |
 | `letGoOnChange` | file only | function | `src/framework/dom-screen-surface/field-editing.ts#letGoOnChange` | -- | function letGoOnChange(entry: HTMLElement): void |
 | `markChosen` | file only | function | `src/framework/dom-screen-surface/field-editing.ts#markChosen` | -- | function markChosen(entry: HTMLElement, isChosen: boolean): void |
 | `PRESSED_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/field-editing.ts#PRESSED_ATTRIBUTE` | -- | const PRESSED_ATTRIBUTE = 'aria-pressed' |
@@ -2971,7 +2986,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `LINK_RELATION` | file only | const | `src/framework/dom-screen-surface/notifications-drawing.ts#LINK_RELATION` | -- | const LINK_RELATION = 'noopener noreferrer' |
 | `LINK_TARGET` | file only | const | `src/framework/dom-screen-surface/notifications-drawing.ts#LINK_TARGET` | -- | const LINK_TARGET = '_blank' |
 | `linkElement` | file only | function | `src/framework/dom-screen-surface/notifications-drawing.ts#linkElement` | -- | function linkElement( host: Document, address: string, words: string = address, |
-| `nextStepElement` | file only | function | `src/framework/dom-screen-surface/notifications-drawing.ts#nextStepElement` | -- | function nextStepElement(host: Document, text: string, link?: LinkedWords \| null): HTMLElement |
+| `nextStepElement` | file only | function | `src/framework/dom-screen-surface/notifications-drawing.ts#nextStepElement` | -- | function nextStepElement(host: Document, text: string, link?: LinkedWords \| null, placeStyle = ''): HTMLElement |
 | `notificationElement` | file only | function | `src/framework/dom-screen-surface/notifications-drawing.ts#notificationElement` | -- | function notificationElement(host: Document, notification: Notification): HTMLElement |
 | `helpWindowPainter` | file only | function | `src/framework/dom-screen-surface/open-modals-drawing.ts#helpWindowPainter` | -- | function helpWindowPainter(host: Document, helpLayer: HTMLElement) |
 | `modalElement` | file only | function | `src/framework/dom-screen-surface/open-modals-drawing.ts#modalElement` | -- | function modalElement( host: Document, modal: OpenModal, anchors: Map<string, HTMLElement>, ): DrawnModal |
@@ -3098,6 +3113,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `rowsRewritten` | file only | function | `src/framework/dom-screen-surface/table-window-grid-drawing.ts#rowsRewritten` | -- | function rowsRewritten(host: Document, box: Element, view: DrawnTable, sizing: ColumnSizing, shown: RowsShown): void |
 | `visibilityKeyOfRow` | file only | function | `src/framework/dom-screen-surface/table-window-grid-drawing.ts#visibilityKeyOfRow` | -- | function visibilityKeyOfRow(row: DrawnRow): VisibilityKey \| null |
 | `widthOf` | file only | function | `src/framework/dom-screen-surface/table-window-grid-drawing.ts#widthOf` | -- | function widthOf(widths: readonly number[]): number |
+| `drawnUnlessHeld` | file only | function | `src/framework/dom-screen-surface/table-window-reading.ts#drawnUnlessHeld` | -- | function drawnUnlessHeld(draw: PanelDraw, isDrawHeld: () => boolean, onClosing: () => void = () => undefined): PanelDraw |
 | `drawnWithRowRevealed` | file only | function | `src/framework/dom-screen-surface/table-window-reading.ts#drawnWithRowRevealed` | -- | function drawnWithRowRevealed(draw: PanelDraw, reveal: (at: number) => void): PanelDraw |
 | `HeldTable` | file only | interface | `src/framework/dom-screen-surface/table-window-reading.ts#HeldTable` | -- | interface HeldTable |
 | `ListedRows` | file only | interface | `src/framework/dom-screen-surface/table-window-reading.ts#ListedRows` | -- | interface ListedRows |
@@ -3163,14 +3179,21 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `LINES_PER_CHOICE` | file only | const | `src/framework/dom-screen-surface/two-line-choice-drawing.ts#LINES_PER_CHOICE` | -- | const LINES_PER_CHOICE = 2 |
 | `twoLineChoiceElement` | file only | function | `src/framework/dom-screen-surface/two-line-choice-drawing.ts#twoLineChoiceElement` | -- | function twoLineChoiceElement(host: Document, drawnFor: TwoLineChoiceOf, choiceLines: ChoiceLines): HTMLElement |
 | `atNextPaint` | file only | function | `src/framework/dom-screen-surface/window-frame-drawing.ts#atNextPaint` | -- | function atNextPaint(read: PaintRead): void |
+| `differenceReviewSpaceOf` | file only | function | `src/framework/dom-screen-surface/window-frame-drawing.ts#differenceReviewSpaceOf` | -- | function differenceReviewSpaceOf(modal: OpenModal \| null): readonly number[] \| null |
 | `drawnKeepingTabbedButton` | file only | function | `src/framework/dom-screen-surface/window-frame-drawing.ts#drawnKeepingTabbedButton` | -- | function drawnKeepingTabbedButton(root: Element, drawIt: () => void): void |
 | `isTabbedButton` | file only | function | `src/framework/dom-screen-surface/window-frame-drawing.ts#isTabbedButton` | -- | function isTabbedButton(node: unknown): boolean |
+| `leaveDate` | file only | function | `src/framework/dom-screen-surface/window-frame-drawing.ts#leaveDate` | -- | function leaveDate(host: Document, layer: Element, pressed: Element \| null): boolean |
 | `noteTabbed` | file only | function | `src/framework/dom-screen-surface/window-frame-drawing.ts#noteTabbed` | -- | function noteTabbed(isTabbed: boolean): void |
+| `openModalContentOf` | file only | function | `src/framework/dom-screen-surface/window-frame-drawing.ts#openModalContentOf` | -- | function openModalContentOf(modal: OpenModal \| null): unknown |
 | `PaintRead` | file only | type | `src/framework/dom-screen-surface/window-frame-drawing.ts#PaintRead` | -- | type PaintRead = () => (() => void) \| void |
 | `PlacedWindow` | file only | interface | `src/framework/dom-screen-surface/window-frame-drawing.ts#PlacedWindow` | -- | interface PlacedWindow |
 | `placedWindowBoxStyle` | file only | function | `src/framework/dom-screen-surface/window-frame-drawing.ts#placedWindowBoxStyle` | -- | function placedWindowBoxStyle(placed: PlacedWindow): string |
+| `placeOpenModal` | file only | function | `src/framework/dom-screen-surface/window-frame-drawing.ts#placeOpenModal` | -- | function placeOpenModal(modalLayer: Element, view: ScreenView, changed: (name: string) => boolean): void |
 | `PointAsked` | file only | interface | `src/framework/dom-screen-surface/window-frame-drawing.ts#PointAsked` | -- | interface PointAsked |
+| `REVIEW_COLUMN_HEADINGS_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/window-frame-drawing.ts#REVIEW_COLUMN_HEADINGS_ATTRIBUTE` | -- | const REVIEW_COLUMN_HEADINGS_ATTRIBUTE = 'data-review-column-headings' |
+| `REVIEW_LIST_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/window-frame-drawing.ts#REVIEW_LIST_ATTRIBUTE` | -- | const REVIEW_LIST_ATTRIBUTE = 'data-review-list' |
 | `tableWindowCanvasOf` | file only | function | `src/framework/dom-screen-surface/window-frame-drawing.ts#tableWindowCanvasOf` | -- | function tableWindowCanvasOf(view: ScreenView): ScreenRect \| undefined |
+| `takeOverReviewBox` | file only | function | `src/framework/dom-screen-surface/window-frame-drawing.ts#takeOverReviewBox` | -- | function takeOverReviewBox(before: Element \| null, redrawn: HTMLElement): void |
 | `WINDOW_GRAB_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/window-frame-drawing.ts#WINDOW_GRAB_ATTRIBUTE` | -- | const WINDOW_GRAB_ATTRIBUTE = 'data-window-grab' |
 | `windowFocusOf` | file only | function | `src/framework/dom-screen-surface/window-frame-drawing.ts#windowFocusOf` | -- | function windowFocusOf(marks: readonly string[], wordFieldAttribute: string) |
 | `windowPartAt` | file only | function | `src/framework/dom-screen-surface/window-frame-drawing.ts#windowPartAt` | -- | function windowPartAt( window: Element \| null, placed: PlacedWindow \| null, asked: PointAsked, partOfWindow: ScreenPart, ): ScreenPart \| null |
@@ -3769,4 +3792,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1585 name(s) leave through a public entry (1031 of them published by table T-064), 1859 more are exported by a file and not by its entry.
+Totals: 1589 name(s) leave through a public entry (1034 of them published by table T-064), 1878 more are exported by a file and not by its entry.

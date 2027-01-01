@@ -9,7 +9,6 @@
 import { TEXT_COLUMN_LENGTHS, codePointCountOf, type Document, type TextColumn } from '../../entity/document-model/document/document'
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
 import {
-  COLUMN_SHAPES,
   convertedDateTimeOf,
   dayOf,
   instantOf,
@@ -78,6 +77,7 @@ export {
 } from './edit-document-settings'
 
 import { EDIT_TASK_CLEARS, editTask, type TaskCommand } from './edit-task'
+import { issuedUidRefusalOf } from './task-create'
 import { actualOrderRefusalOf } from './task-plan-actual'
 import { editTaskGroup, type TaskGroupCommand } from './edit-task-group'
 import { acceptedTaskGroupClears } from './task-group-look'
@@ -964,7 +964,8 @@ export function editDocument(
   const inDocumentZone = commandInDocumentTimeZone(document, command)
   const result = run(document, inDocumentZone, limits, defaultTaskGroupName, drawnTips, authorship, isDelayFix)
   const unheld = result.ok ? { ...result, document: withWrittenColumnsUnheld(result.document, inDocumentZone) } : result
-  return withCarriedPositionsKept(document, withinUidCeiling(inDocumentZone, withinActualOrder(document, inDocumentZone, unheld)))
+  const ordered = withinActualOrder(document, inDocumentZone, unheld)
+  return withCarriedPositionsKept(document, withinIssuableUids(document, inDocumentZone, ordered))
 }
 
 // Spec: CD-7, AT-183, AT-187, AT-191, AT-195
@@ -1055,16 +1056,13 @@ function withinActualOrder(document: Document, command: DocumentCommand, result:
   return refusal === null ? result : refusedEdit([refusal])
 }
 
-// Trap: the uid column's own bound (2147483647, JDG-3564); the fallback is never reached while that column holds a max.
-const UID_CEILING = COLUMN_SHAPES.Task['uid']?.max ?? Number.MAX_SAFE_INTEGER
-
-// Spec: AT-20, TC-2
-// Why: JDG-3803: a document whose uid reached the ceiling takes no new row; one check covers every command that issues a uid.
+// Spec: AT-20, TC-2, IMPS-2392
+// Why: one check after every command covers every command that issues a uid.
 /** @purity pure */
-function withinUidCeiling(command: DocumentCommand, result: EditResult): EditResult {
-  if (!result.ok || (result.document.scheduleData.highestIssuedUid ?? 0) <= UID_CEILING) return result
-  const what = `the document has issued uid ${UID_CEILING}, the last one, so nothing new can be added`
-  return refusedEdit([reject(command.type, 'AT-20', what, 'uidLimitReached')])
+function withinIssuableUids(document: Document, command: DocumentCommand, result: EditResult): EditResult {
+  if (!result.ok) return result
+  const refusal = issuedUidRefusalOf(document, result.document, command.type)
+  return refusal === null ? result : refusedEdit([refusal])
 }
 
 // <generated -- do not edit by hand>

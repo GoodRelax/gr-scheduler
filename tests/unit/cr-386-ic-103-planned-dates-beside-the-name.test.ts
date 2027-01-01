@@ -336,6 +336,7 @@ describe('T-109 IC-103 -- placed at the head of its group, left of IC-44', () =>
       pointerRestedMs: 0,
       hintTargetDwellMs: 0,
       commandPaletteAt: { x: 0, y: 0 },
+      isCommandPaletteAtDefaultCorner: true,
       iconUnderPointer: null,
       themePreference: 'light',
       themeHue: 214,

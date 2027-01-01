@@ -96,7 +96,7 @@
 | en | 9px | 611 | 745 | 215 | 固定を外す |
 | en | 12px | 704 | 882 | 78（固定を外す） | 固定を外す |
 
-- Windows の書体（`S-246` の 1 番目の Yu Gothic UI）では測っていない。コードの席は、手元の PC で `SCN-779`・`SCN-781` を測る。英語の診断結果の列は、「Confirmed delay」で今より広がることは無い（最も長い語は「Unreliable, fix needed」のまま）。
+- Windows の書体（`S-246` の 1 番目の Yu Gothic UI）では測っていない。統合役が 2027-01-02 に手元の PC（Windows、Edge、字の段 9px、記録なし）で測った: 英語の並びは 627px で、窓 640 では 1 行、窓 600 では 4 つ目だけ次の行になる。Linux と Windows の両方で同じになるよう、`SCN-779` の英語の 640 を 600 に替えた。英語の診断結果の列は、「Confirmed delay」で今より広がることは無い（最も長い語は「Unreliable, fix needed」のまま）。
 
 ### 1.2 数の見込み
 

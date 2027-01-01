@@ -714,7 +714,7 @@
      "default": 0
     },
     "highestIssuedUid": {
-     "description": "The highest uid that GRS has issued, one counter for tasks, resources, assignments and calendars. When the key is absent, GRS takes the highest uid of the four lists on opening.",
+     "description": "The highest uid that GRS has issued, one counter for tasks, resources, assignments and calendars. When the key is absent or lower than the highest uid in the file, GRS takes the highest uid in the file on opening.",
      "type": "integer",
      "minimum": 0,
      "maximum": 2147483647
@@ -1011,7 +1011,7 @@
      "maxLength": 512
     },
     "isBaseCalendar": {
-     "description": "Whether the calendar is a base calendar in MSPDI, not the calendar of one resource. When project.calendarUid names no calendar, GRS uses the first base calendar.",
+     "description": "Whether the calendar is a base calendar in MSPDI, not the calendar of one resource. When the project.calendarUid key is absent, GRS uses the first base calendar.",
      "type": "boolean",
      "default": false
     },

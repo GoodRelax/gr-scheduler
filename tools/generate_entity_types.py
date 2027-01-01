@@ -2229,6 +2229,12 @@ NOT_STORED_TARGETS = {
     # unit that builds the help's values, open-modals.ts, as S-350 stands in
     # notifications.ts.
     'NOT_STORED_ABOUT_ADDRESS': (['S-583'], READ_WHERE_IT_STANDS),
+    # CR-979: the least width of the Difference Review Dialog and the room kept
+    # around it (IMPS-2383), which the unit that derives its bounds reads.
+    'NOT_STORED_DIFFERENCE_REVIEW_SIZES': (['S-670', 'S-671'], READ_WHERE_IT_STANDS),
+    # CR-979: how many rows the list keeps before it scrolls alone (IMPS-2382).
+    # Only the unit that measures the drawn list can count them.
+    'NOT_STORED_DIFFERENCE_REVIEW_ROW_FLOOR': (['S-672'], READ_WHERE_IT_STANDS),
     # CR-699 (JDG-1693): the address of the latest published GRS JSON schema.
     # DR-4 makes the writer put it as the first key of every written document,
     # so it stands in the one unit that writes GRS JSON text (json-codec.ts).
@@ -4160,7 +4166,12 @@ TARGETS = [
     # CR-748: the about page's address stands in the unit that builds the
     # help's values and adds the help's language to it (FR-036).
     (os.path.join(ADAPTER, 'screen-renderer', 'open-modals.ts'),
-     lambda _erd: not_stored_block('NOT_STORED_ABOUT_ADDRESS'),
+     lambda _erd: not_stored_block('NOT_STORED_ABOUT_ADDRESS') + NEWLINE * 2
+     + not_stored_block('NOT_STORED_DIFFERENCE_REVIEW_SIZES'),
+     ['docs/spec/_source/settings.json (table T-206)']),
+    # CR-979: the list's row floor stands in the unit that places the windows.
+    (os.path.join(FRAMEWORK, 'dom-screen-surface', 'window-frame-drawing.ts'),
+     lambda _erd: not_stored_block('NOT_STORED_DIFFERENCE_REVIEW_ROW_FLOOR'),
      ['docs/spec/_source/settings.json (table T-206)']),
     # CR-699: the schema's address stands in the unit that writes GRS JSON (DR-4).
     (os.path.join(ADAPTER, 'document-codec', 'json-codec.ts'),

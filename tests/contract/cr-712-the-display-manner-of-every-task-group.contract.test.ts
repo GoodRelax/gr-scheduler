@@ -150,7 +150,7 @@ const HIDDEN = [
   'RS-40', 'RS-44', 'RS-46', 'RS-49', 'RS-53', 'RS-55', 'RS-62', 'RS-74',
 ] as const
 const TIMED = [
-  'RS-23', 'RS-33', 'RS-54', 'RS-56', 'RS-58', 'RS-59', 'RS-61', 'RS-63', 'RS-65', 'RS-66', 'RS-68',
+  'RS-23', 'RS-33', 'RS-54', 'RS-56', 'RS-58', 'RS-59', 'RS-61', 'RS-63', 'RS-66', 'RS-68',
   'RS-70', 'RS-69',
   'RS-84', 'RS-85', 'RS-86', 'RS-87', 'RS-88', 'RS-92', 'RS-95', 'RS-98',
   'RS-108', 'RS-110', 'RS-116',
@@ -248,11 +248,12 @@ describe(`T-233 display column -- ${FR_076_THE_COLUMN_HOLDS_IT}`, () => {
     // Why: CR-951 (BGQA146, BGQA147) added RS-143 (show), hyperlink URLs an MSPDI export left out (EX-60): -> 112, show 55.
     // Why: CR-958 (BGQA148 question 7) added RS-144 and RS-145 (autoDismiss): -> 114, autoDismiss 28.
     // Why: CR-980 (BGQA166 question 1) added RS-123 (show, NT-1), the opened file chosen for a backup: -> 115, show 56.
-  it('the manuscript holds 115 reasons: show 56 (5 riding), autoDismiss 28, hide 17, report 14', () => {
+    // Why: CR-986 (BGQA169 question 1) keeps RS-65 until dismissed: show 57, autoDismiss 27.
+  it('the manuscript holds 115 reasons: show 57 (5 riding), autoDismiss 27, hide 17, report 14', () => {
     const count = (display: ReasonDisplay): number => ROSTER.reasons.filter((one) => one.display === display).length
     expect(ROSTER.reasons).toHaveLength(115)
-    expect(count('show')).toBe(56)
-    expect(count('autoDismiss')).toBe(28)
+    expect(count('show')).toBe(57)
+    expect(count('autoDismiss')).toBe(27)
     expect(count('hide')).toBe(17)
     expect(count('report')).toBe(14)
     expect(ROSTER.reasons.filter((one) => one.wordsOf !== undefined)).toHaveLength(5)

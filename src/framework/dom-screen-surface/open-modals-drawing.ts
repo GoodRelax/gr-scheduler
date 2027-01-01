@@ -43,6 +43,8 @@ import {
   linkElement,
 } from './notifications-drawing'
 import {
+  REVIEW_COLUMN_HEADINGS_ATTRIBUTE,
+  REVIEW_LIST_ATTRIBUTE,
   placedWindowBoxStyle,
   windowPartAt,
   windowPartOf,
@@ -405,6 +407,7 @@ function modalTitleRow(
   const heading = made(host, 'h2', STYLE.heading)
   heading.textContent = modal.heading
   header.append(heading)
+  if ('candidates' in modal) return header
   const isCloseAtTheRightEnd = 'resources' in modal
   for (const item of headingRowCommands(modal)) {
     const entry = anchoredEntry(host, item, anchors)
@@ -449,6 +452,7 @@ export function modalElement(
   drawn.setAttribute('aria-modal', 'true')
 
   const header = modalTitleRow(host, modal, anchors)
+  if ('candidates' in modal) return differenceReviewDrawn(host, modal, drawn, header, anchors)
   const body: HTMLElement[] = []
   let watermarkUnlockEntry: TextEntryControl | null = null
   let relayAddressEntry: TextEntryControl | null = null
@@ -462,8 +466,6 @@ export function modalElement(
   }
 
   if ('formats' in modal) body.push(...exportChooserBodyElements(host, modal))
-  if ('candidates' in modal) body.push(...mergeCandidateElements(host, modal))
-  if ('unreadColumns' in modal) body.push(...unreadColumnElements(host, modal))
   if ('droppedTaskNames' in modal) body.push(...importReportElements(host, modal))
   if ('choices' in modal) body.push(...openChooserRows(host, modal, anchors))
   if ('limitations' in modal) body.push(...limitationsElements(host, modal))
@@ -486,31 +488,72 @@ export function modalElement(
 
 type DifferenceReview = Extract<OpenModal, { readonly surface: 'Difference Review Dialog' }>
 
+// Spec: IMPS-2381
+/** @purity non-pure */
+function differenceReviewDrawn(
+  host: Document,
+  modal: DifferenceReview,
+  drawn: HTMLElement,
+  header: HTMLElement,
+  anchors: Map<string, HTMLElement>,
+): DrawnModal {
+  const buttons = made(host, 'div', STYLE.reviewButtons)
+  for (const item of modal.commands) {
+    const entry = anchoredEntry(host, item, anchors)
+    entry.setAttribute('style', entry.getAttribute('style') + STYLE.reviewButton)
+    const label = made(host, 'span', '')
+    label.textContent = item.label
+    entry.append(label)
+    buttons.append(entry)
+  }
+  const broken = modal.brokenSpots
+  const introduction = made(host, 'div', STYLE.reviewIntroduction)
+  const notes = broken === null
+    ? separateNoteElements(host, modal.separateNote)
+    : reasonLines(host, broken.text, broken.nextStep, [])
+  if (broken && broken.cutNextStep !== '') notes.push(...reasonLines(host, '', broken.cutNextStep, []).slice(1))
+  introduction.append(header, ...notes, buttons)
+  const list = made(host, 'div', STYLE.reviewList + (broken === null ? STYLE.reviewColumns : ''))
+  list.setAttribute(REVIEW_LIST_ATTRIBUTE, 'true')
+  list.setAttribute('aria-label', modal.heading)
+  list.setAttribute('role', 'region')
+  if (broken === null) list.append(...mergeCandidateElements(host, modal))
+  list.append(...unreadColumnElements(host, modal))
+  drawn.append(introduction, list)
+  return { element: drawn, watermarkUnlockEntry: null, relayAddressEntry: null, helpColumns: null }
+}
+
 // Spec: IMPS-901
 /** @purity non-pure */
 function mergeCandidateElements(host: Document, modal: DifferenceReview): HTMLElement[] {
-  const lines: HTMLElement[] = []
+  const headings = made(host, 'div', STYLE.reviewRow + STYLE.reviewHeadings)
+  headings.setAttribute(REVIEW_COLUMN_HEADINGS_ATTRIBUTE, 'true')
+  const currentHeading = made(host, 'span', '')
+  currentHeading.textContent = modal.currentDocumentColumn
+  const incomingHeading = made(host, 'span', '')
+  incomingHeading.textContent = modal.openedFileColumn
+  headings.append(made(host, 'span', ''), currentHeading, incomingHeading)
+  const lines: HTMLElement[] = [headings]
   for (const candidate of modal.candidates) {
-    const line = made(host, 'div', STYLE.field)
+    const line = made(host, 'div', STYLE.reviewRow)
     line.setAttribute('data-uid', String(candidate.currentUid))
     line.setAttribute('data-incoming-uid', String(candidate.incomingUid))
-    const uid = made(host, 'span', STYLE.fieldName)
+    const uid = made(host, 'span', STYLE.reviewUid)
     uid.textContent =
       candidate.currentUid === candidate.incomingUid
         ? String(candidate.currentUid)
         : `${candidate.currentUid} / ${candidate.incomingUid}`
-    const current = made(host, 'span', 'margin-right:0.5em;')
+    const current = made(host, 'span', '')
     current.setAttribute('data-side', 'current')
     current.setAttribute('data-unnamed', String(candidate.currentName === null))
     current.textContent = candidate.currentName ?? ''
-    const incoming = made(host, 'span', 'margin-right:0.5em;')
+    const incoming = made(host, 'span', '')
     incoming.setAttribute('data-side', 'incoming')
     incoming.setAttribute('data-unnamed', String(candidate.incomingName === null))
     incoming.textContent = candidate.incomingName ?? ''
     line.append(uid, current, incoming)
     lines.push(line, ...originMatchNoteElements(host, candidate.originMatchNote ?? ''))
   }
-  lines.push(...separateNoteElements(host, modal.separateNote))
   return lines
 }
 
@@ -520,8 +563,7 @@ function mergeCandidateElements(host: Document, modal: DifferenceReview): HTMLEl
 function unreadColumnElements(host: Document, modal: DifferenceReview): HTMLElement[] {
   const broken = modal.brokenSpots
   if (broken === null) return columnLines(host, modal.unreadColumns)
-  const lines = reasonLines(host, broken.text, broken.nextStep, [])
-  if (broken.cutNextStep !== '') lines.push(...reasonLines(host, '', broken.cutNextStep, []).slice(1))
+  const lines: HTMLElement[] = []
   if (modal.unreadColumns.length > 0) lines.push(headingLine(host, broken.columnsHeading), ...columnLines(host, modal.unreadColumns))
   if (broken.leftOutTaskNames.length > 0) {
     lines.push(headingLine(host, broken.tasksHeading), ...reasonLines(host, '', '', broken.leftOutTaskNames).slice(1))
@@ -547,7 +589,7 @@ function headingLine(host: Document, text: string): HTMLElement {
 function columnLines(host: Document, columns: readonly string[]): HTMLElement[] {
   const lines: HTMLElement[] = []
   for (const column of columns) {
-    const line = made(host, 'div', STYLE.field)
+    const line = made(host, 'div', '')
     line.setAttribute('data-unread-column', column)
     const name = made(host, 'span', STYLE.fieldName)
     name.textContent = column
@@ -627,6 +669,7 @@ function confirmationAnswersElement(host: Document, answers: Extract<OpenModal, 
 
 /** @purity pure */
 function modalFrameStyle(modal: OpenModal): string {
+  if ('candidates' in modal) return STYLE.differenceReview
   if ('entries' in modal) return helpWindowStyle(helpPlacedOf(modal))
   return isCloseOnlyTitled(modal) ? closeOnlyTitledFrameStyle(modal) : STYLE.modal
 }
@@ -805,7 +848,7 @@ function reasonLines(
 /** @purity non-pure */
 function originMatchNoteElements(host: Document, note: string): HTMLElement[] {
   if (note === '') return []
-  const said = made(host, 'div', STYLE.reportNextStep)
+  const said = made(host, 'div', STYLE.reportNextStep + 'grid-column:1/-1;')
   said.setAttribute(ORIGIN_MATCH_NOTE_ATTRIBUTE, 'true')
   said.textContent = note
   return [said]
