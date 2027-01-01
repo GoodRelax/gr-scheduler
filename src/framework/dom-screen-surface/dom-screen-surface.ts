@@ -14,7 +14,7 @@ import type {
 } from '../../adapter/screen-renderer/screen-renderer'
 import { UI_PART_NAMES, type WindowName } from '../../adapter/screen-renderer/screen-renderer'
 export { TABBED_BUTTON_HANDS } from './assignee-choice-drawing'
-import { drawnKeepingTabbedButton, windowReadersOf, type WindowReaders } from './window-frame-drawing'
+import { WINDOW_GRAB_ATTRIBUTE, drawnKeepingTabbedButton, windowReadersOf, type PointAsked, type WindowReaders } from './window-frame-drawing'
 export type { WindowReaders } from './window-frame-drawing'
 import type { ScreenRect } from '../../entity/layout-engine/screen-regions/screen-regions'
 import iconGlyphs from './icon-glyphs.json'
@@ -67,7 +67,6 @@ import {
 import { ROW_ENTRY_ATTRIBUTE, helpWindowPainter, modalElement } from './open-modals-drawing'
 import { HOLIDAY_SETTINGS_TARGET_ATTRIBUTE, holidaySettingsWindowPainter } from './holiday-settings-drawing'
 import { SEARCH_WORD_ROW, searchWindowPainter, type TableWindowIdentity, type TableWindowView } from './search-window-drawing'
-import { WINDOW_GRAB_ATTRIBUTE, type PointAsked } from './window-frame-drawing'
 import {
   glyphStyle,
   entryStyle,
