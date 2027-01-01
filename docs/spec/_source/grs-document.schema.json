@@ -1007,7 +1007,7 @@
      "maxLength": 512
     },
     "isBaseCalendar": {
-     "description": "Whether the calendar is a base calendar in MSPDI, not the calendar of one resource. When project.calendarUid names no calendar, GRS uses the first base calendar.",
+     "description": "Whether the calendar is a base calendar in MSPDI, not the calendar of one resource. When the project.calendarUid key is absent, GRS uses the first base calendar.",
      "type": "boolean",
      "default": false
     },

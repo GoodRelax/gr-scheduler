@@ -436,7 +436,7 @@ erDiagram
 | AT-22 | `Project` | `grs.passthrough` | `Passthrough` | 否 | — | Carry | — | 持ち越した MSPDI の値（MSPDI の構造と名のまま） |
 | AT-63 | `Calendar` | `uid` | 整数（`Uid`） | 否 | PK | Own | `Calendars/Calendar/UID` | カレンダーの識別子 |
 | AT-64 | `Calendar` | `name` | 文字列（512 字以下） | 可 | — | Own | `Calendars/Calendar/Name` | カレンダーの名前 |
-| AT-65 | `Calendar` | `isBaseCalendar` | 真偽 | 可 | — | Own | `Calendars/Calendar/IsBaseCalendar` | 基準のカレンダーか。**既定は `false`** |
+| AT-65 | `Calendar` | `isBaseCalendar` | 真偽 | 可 | — | Own | `Calendars/Calendar/IsBaseCalendar` | 基準のカレンダーか。project.calendarUid のキーが無いとき、GRS は isBaseCalendar が true の最初のカレンダーを使う。**既定は `false`** |
 | AT-66 | `Calendar` | `baseCalendarUid` | 整数（`Uid`） | 可 | FK | Consume | `Calendars/Calendar/BaseCalendarUID` | 受け継ぐ元のカレンダー。GRS はこの値を書き戻すが、受け継がない。GRS は、このカレンダーが並べる日だけを数える |
 | AT-202 | `Calendar` | `grs` | オブジェクト | 可 | — | GRS | — | GRS の値 |
 | AT-68 | `Calendar` | `grs.passthrough` | `Passthrough` | 否 | — | Carry | — | 持ち越した MSPDI の値 |
