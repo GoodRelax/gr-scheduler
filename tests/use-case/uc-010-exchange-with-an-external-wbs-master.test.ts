@@ -88,11 +88,29 @@ const exportMspdiByUi = async (page: Page): Promise<string> => {
   return (await savedFiles(page))[before]!.text
 }
 
+// Spec: EX-41
+// Why: GRS leaves out the assignment of a material or a cost resource on a zero-length task, so the comparison takes the same ones out of the imported file.
+const withoutTheAssignmentsNotWritten = (mspdi: string): string => {
+  const uidsOf = (element: string, isLeftOut: (block: string) => boolean): Set<string> =>
+    new Set([...mspdi.matchAll(new RegExp(`<${element}>[\\s\\S]*?</${element}>`, 'g'))].filter((one) => isLeftOut(one[0])).map((one) => /<UID>(\d+)<\/UID>/.exec(one[0])![1]!))
+  const costOrMaterial = uidsOf('Resource', (block) => !block.includes('<Type>1</Type>') || block.includes('<IsCostResource>1</IsCostResource>'))
+  const zeroLength = uidsOf('Task', (block) => block.includes('<Duration>PT0H0M0S</Duration>'))
+  let leftOut = 0
+  const kept = mspdi.replace(/\s*<Assignment>[\s\S]*?<\/Assignment>/g, (one) => {
+    const isLeftOut = costOrMaterial.has(/<ResourceUID>(-?\d+)</.exec(one)![1]!) && zeroLength.has(/<TaskUID>(-?\d+)</.exec(one)![1]!)
+    if (isLeftOut) leftOut += 1
+    return isLeftOut ? '' : one
+  })
+  expect(leftOut, 'premise: the sample holds one cost assignment on a milestone').toBe(1)
+  return kept
+}
+
 test('SCN-37 SCN-38 UC-010 exchange with an external WBS master (FR-087 OP-3 OP-5, FR-023, FR-021 T-228, T-053) @UC-010.OK @UC-010.RJ1', async ({ page }) => {
   test.setTimeout(120000)
   await launch(page)
   await enableAgentApi(page)
   const original = readSample(ERP)
+  const comparable = withoutTheAssignmentsNotWritten(original)
   let unedited: string[] = []
 
   await test.step('SCN-38 UC-010.RJ1: a broken file is not taken in and the place it failed is told (FR-023, OP-5)', async () => {
@@ -137,9 +155,9 @@ test('SCN-37 SCN-38 UC-010 exchange with an external WBS master (FR-087 OP-3 OP-
 
   await test.step('SCN-37 UC-010.OK (no edit): writing back without an edit gives the carried items back after normalization (FR-021, IMPS-878, T-228)', async () => {
     const written = await exportMspdiByUi(page)
-    unedited = await mspdiDifferences(page, original, written, true)
+    unedited = await mspdiDifferences(page, comparable, written, true)
     expect.soft(carriedOnly(unedited)).toEqual([])
-    expect.soft(carriedOnly(await mspdiDifferences(page, original, written))).toEqual([])
+    expect.soft(carriedOnly(await mspdiDifferences(page, comparable, written))).toEqual([])
   })
 
   await test.step('SCN-37 UC-010.OK: the author edits the schedule (MK-13, PR-1)', async () => {
@@ -156,7 +174,7 @@ test('SCN-37 SCN-38 UC-010 exchange with an external WBS master (FR-087 OP-3 OP-
 
   await test.step('SCN-37 UC-010.OK: the author writes MSPDI and the held items come back around the edit (FR-021, FR-057)', async () => {
     const written = await exportMspdiByUi(page)
-    const differences = (await mspdiDifferences(page, original, written, true)).filter((line) => !unedited.includes(line))
+    const differences = (await mspdiDifferences(page, comparable, written, true)).filter((line) => !unedited.includes(line))
     expect(differences).toHaveLength(1)
     expect(differences[0]).toMatch(/\/Name\[0\] = .* \| Renamed in GRS$/)
   })
@@ -190,6 +208,7 @@ test('SCN-90 UC-023 the author writes back an imported schedule after a finish e
   await launch(page)
   await enableAgentApi(page)
   const original = readSample(ERP)
+  const comparable = withoutTheAssignmentsNotWritten(original)
   const edited = taskIndexOf(original, FINISH_EDITED_UID)
   expect(edited, 'premise: the sample holds the task to edit').toBeGreaterThan(0)
   expect([...original.matchAll(/<Task>[\s\S]*?<\/Task>/g)][edited]?.[0] ?? '', 'premise: the task to edit has not started').not.toContain('<ActualStart>')
@@ -197,7 +216,7 @@ test('SCN-90 UC-023 the author writes back an imported schedule after a finish e
   const held: GrsDocument = await page.evaluate(() => (window as any).grSchedulerAgentApi.readDocument(true))
   expect(held.scheduleData.tasks.some((t) => Object.keys(t.grs.passthrough ?? {}).length > 0), 'premise: items GRS does not use are held').toBe(true)
   expect(Object.keys(held.scheduleData.tasks.find((t) => t.uid === FINISH_EDITED_UID)!), 'IMPS-469: reading MSPDI takes no percent complete in').not.toContain('percentComplete')
-  const unedited = await mspdiDifferences(page, original, await exportMspdiByUi(page), true)
+  const unedited = await mspdiDifferences(page, comparable, await exportMspdiByUi(page), true)
 
   await test.step('SCN-90 UC-023.OK: the author changes the finish of the task to 2027-01-11 in the Properties Panel (PR-47)', async () => {
     await press(page, 'IC-7')
@@ -213,11 +232,11 @@ test('SCN-90 UC-023 the author writes back an imported schedule after a finish e
 
   await test.step('SCN-90 UC-023.OK: the written MSPDI differs from the imported file only in the values of the edited task, and its finish is 2027-01-11', async () => {
     const written = await exportMspdiByUi(page)
-    const differences = (await mspdiDifferences(page, original, written, true)).filter((line) => !unedited.includes(line))
+    const differences = (await mspdiDifferences(page, comparable, written, true)).filter((line) => !unedited.includes(line))
     const inTheTask = '/Tasks[0]/Task[' + String(edited) + ']/'
     // Spec: EX-14, EX-39
     // Why: the assignments of the edited task follow its dates, and their work is the task's working time split equally.
-    const inItsAssignments = assignmentIndicesOf(original, FINISH_EDITED_UID).map((index) => '/Assignments[0]/Assignment[' + String(index) + ']/')
+    const inItsAssignments = assignmentIndicesOf(comparable, FINISH_EDITED_UID).map((index) => '/Assignments[0]/Assignment[' + String(index) + ']/')
     const outside = differences.filter((line) => !line.startsWith(inTheTask) && !inItsAssignments.some((prefix) => line.startsWith(prefix)))
     expect(outside, 'FR-021: everything outside the edited task and its assignments comes back as it was read').toEqual([])
     expect(
