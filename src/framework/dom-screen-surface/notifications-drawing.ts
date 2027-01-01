@@ -47,7 +47,7 @@ export function keepFromInput(element: HTMLElement): void {
   })
 }
 
-// Spec: FR-073, FR-069, CN-6, IMPS-1010, IMPS-1011, IMPS-1089, IMPS-1090
+// Spec: FR-073, FR-069, CN-6, IMPS-1010, IMPS-1011, IMPS-1089, IMPS-1090, IMPS-2380
 // Why: the help passes its own look (FR-036, S-503); the header branding and the notifications keep STYLE.notificationLink.
 /** @purity non-pure */
 export function linkElement(
