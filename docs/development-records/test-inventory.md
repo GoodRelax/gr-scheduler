@@ -15,10 +15,10 @@ what this reading does not see.
 | `contract` | TS-5 | VT-2 | 709 | 9088 | 8 | 0 | 13 | 7 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
-| `system` | TS-3 | - | 236 | 1558 | 2 | 0 | 0 | 0 |
-| `unit` | TS-6 | - | 357 | 5872 | 0 | 1 | 2 | 5 |
+| `system` | TS-3 | - | 237 | 1560 | 2 | 0 | 0 | 0 |
+| `unit` | TS-6 | - | 358 | 5875 | 0 | 1 | 2 | 5 |
 | `use-case` | TS-1 | VT-1 | 24 | 47 | 0 | 0 | 0 | 0 |
-| **all** | | | 1332 | 16658 | 10 | 1 | 15 | 12 |
+| **all** | | | 1334 | 16663 | 10 | 1 | 15 | 12 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -79,17 +79,18 @@ named either way: 6 of 10.
 | `tests/system/every-shown-control-is-pressable-in-every-state-moving-the-view.test.ts` | (title computed at run time) | none |
 | `tests/system/every-shown-control-is-pressable-in-every-state.test.ts` | (title computed at run time) | none |
 
-## 6. The unit files kept for now (357) -- listing only
+## 6. The unit files kept for now (358) -- listing only
 
 Re-sorting them waits for the change-request organization (handoff 2026-09-26). "Imports"
 are the callables the file imports by name from `src/`, each with the `@purity` tag above
 its declaration. "UO-1 would omit" marks a file whose every such import is tagged `pure` /
-`semi-pure-immutable` (rule 04 table UO, row UO-1): 78 of 357.
+`semi-pure-immutable` (rule 04 table UO, row UO-1): 78 of 358.
 
 | file | imports from src/ (tag) | UO-1 would omit | ties |
 | --- | --- | --- | --- |
 | `tests/unit/at-171-a-written-file-carries-the-build-version.test.ts` | documentFromJson (pure), jsonFromDocument (pure), readPageBuiltAt (semi-pure-mutable) | - | 2 rows |
 | `tests/unit/at-55-task-groups-without-a-sibling-index-stand-last.test.ts` | bySiblingIndex (pure), commandFromRowGrab (pure), firstRowIdOf (pure), taskGroupGrabPlacementAt (pure), taskGroupRankById (pure) | yes | 7 rows |
+| `tests/unit/cr-1000-a-held-column-border-rebuilds-no-row.test.ts` | tableRowsKeeper (non-pure) | - | 2 rows |
 | `tests/unit/cr-376-exchange-carries-the-last-day.test.ts` | blankTaskStyle (pure), documentFromMspdi (pure), mspdiFromDocument (pure) | yes | FR-011, FR-054, T-058, T-350 |
 | `tests/unit/cr-376-go-3-a-rest-day-release-stays.test.ts` | blankTaskStyle (pure), dateAtX (pure), dayOf (pure), frameLoop (non-pure), isWorkingDay (pure), textOfDay (pure), workingCalendarOf (pure) | - | T-245 |
 | `tests/unit/cr-378-an-import-is-an-edge-and-json-sits-with-its-owner.test.ts` | - | - | T-006a, T-024, T-060, T-061, T-062, T-064, T-074, T-247, T-248 |
@@ -1165,6 +1166,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/nfr/nfr-001-010-011-013-the-rest-of-chapter-7.test.ts` | 7 | FR-018, FR-065, NFR-001, NFR-002, NFR-003, NFR-004, NFR-010, NFR-011, NFR-013 | VT-3 | T-025, T-043 | AM-8, CN-1, MC-4, MC-5, MC-6, MC-7, MC-8, MC-9, MK-8, PG-1, PG-4, PG-5, PG-6, PG-7, PG-8, PG-9, PG-10, PG-11, PG-12, PG-14 | - | - | - | - |
 | `tests/nfr/nfr-002-003-frame-time-is-the-interval.test.ts` | 5 | FR-021, FR-022, FR-025, FR-029, FR-067, FR-076, FR-104, NFR-002, NFR-003, NFR-004, NFR-010, SWS-6 | VT-3 | T-024, T-025, T-034, T-036, T-043, T-103, T-107, T-204, T-206, T-226, T-228, T-233, T-266, T-741 | AM-8, AM-15, BT-1, CN-1, GR-28, MC-4, MC-5, MC-7, MC-8, MC-10, MK-1, MK-2, MK-6, MK-7, MK-8, NR-1, NR-2, NR-3, NR-4, NR-5, NT-1, OP-12, PG-2, PG-3, PTD-1, PTD-3, PTD-5, RS-40, S-425, SK-24, SV-18, TG-2, TG-3, TP-6, U-61 | - | - | - | - |
 | `tests/nfr/nfr-004-single-file.test.ts` | 5 | FR-069, FR-073, NFR-004, NFR-011 | - | - | AG-12, AG-14, BR-4, CN-1, CN-6, CN-8, DR-4, LM-14, PO-7, RS-99, S-350, S-459, S-540, S-583, S-638 | - | - | - | - |
+| `tests/system/cr-1000-sv-20-a-held-column-border-rebuilds-no-row.test.ts` | 2 | - | - | T-330 | GR-28, SV-20 | - | - | - | - |
 | `tests/system/cr-381-task-group-names-drawn-at-their-own-size.test.ts` | 2 | FR-039, FR-065, FR-085, FR-094 | - | T-025, T-051, T-107, T-109, T-201, T-202, T-252 | DS-1, HF-5, PI-37, S-36, S-38, S-234 | - | - | - | - |
 | `tests/system/cr-389-full-screen-is-asked-of-the-browser.test.ts` | 5 | FR-038, FR-071 | - | T-025 | IC-11, RS-59 | - | - | - | - |
 | `tests/system/cr-430-labels-and-hidden-things-sweep.test.ts` | 6 | FR-018, FR-104, FR-108, FR-109 | - | T-266 | NG-1, NG-2, NG-4, NG-5, NG-9, S-1, S-49, S-54 | - | - | - | - |
@@ -1403,6 +1405,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/system/w3-t5-header-palette-chooser-and-open-rules.test.ts` | 9 | FR-053, FR-055, FR-095, FR-096 | - | T-109, T-203 | HF-10, IC-10, OP-10, OP-19, S-75, S-77, S-78, U-56 | - | - | - | - |
 | `tests/unit/at-171-a-written-file-carries-the-build-version.test.ts` | 8 | - | - | - | AT-171, DR-4 | - | - | - | - |
 | `tests/unit/at-55-task-groups-without-a-sibling-index-stand-last.test.ts` | 15 | - | - | - | AT-55, CM-73, HF-15, IV-19, LC-9, OP-10, PI-1 | - | - | - | - |
+| `tests/unit/cr-1000-a-held-column-border-rebuilds-no-row.test.ts` | 3 | - | - | - | SV-18, SV-20 | - | - | - | - |
 | `tests/unit/cr-376-exchange-carries-the-last-day.test.ts` | 7 | FR-011, FR-054 | - | T-058, T-350 | AT-141, DV-11, EX-32, LM-22, S-106, S-128, S-580 | - | - | - | - |
 | `tests/unit/cr-376-go-3-a-rest-day-release-stays.test.ts` | 4 | - | - | T-245 | GA-4, GO-3 | - | - | - | - |
 | `tests/unit/cr-378-an-import-is-an-edge-and-json-sits-with-its-owner.test.ts` | 10 | - | - | T-006a, T-024, T-060, T-061, T-062, T-064, T-074, T-247, T-248 | EG-1, EG-2, EG-3, EG-4, EG-8, HF-14, JF-1, JF-3, JF-4, LR-1, LR-2, LR-3, LR-4, PI-9, PI-37, SU-1, W-11 | - | - | - | - |
