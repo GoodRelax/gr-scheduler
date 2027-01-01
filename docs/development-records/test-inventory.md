@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 701 | 8990 | 8 | 0 | 13 | 7 |
+| `contract` | TS-5 | VT-2 | 701 | 8991 | 8 | 0 | 13 | 7 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 235 | 1555 | 2 | 0 | 0 | 0 |
 | `unit` | TS-6 | - | 356 | 5833 | 0 | 1 | 2 | 5 |
-| `use-case` | TS-1 | VT-1 | 24 | 46 | 0 | 0 | 0 | 0 |
-| **all** | | | 1322 | 16517 | 10 | 1 | 15 | 12 |
+| `use-case` | TS-1 | VT-1 | 24 | 47 | 0 | 0 | 0 | 0 |
+| **all** | | | 1322 | 16519 | 10 | 1 | 15 | 12 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -884,7 +884,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-983-a-zoom-a-scroll-and-a-drag-lay-out-only-what-the-answer-reads.contract.test.ts` | 8 | FR-016, FR-055, FR-098 | - | - | BC-2, IC-14, IC-15, IV-1, IV-21, PI-5, PTD-7, S-629, S-631, ST-7 | - | - | - | - |
 | `tests/contract/cr-984-an-added-task-stays-in-the-saved-file.contract.test.ts` | 30 | FR-001, FR-008, FR-015, FR-022, FR-023, FR-024, FR-028, FR-033, FR-056, FR-057, FR-064, FR-088, FR-095, FR-397 | - | - | BK-4, EX-61, IV-1, MG-19, MG-20, NT-6, OP-20, RS-146, TC-2 | - | - | - | - |
 | `tests/contract/cr-986-image-import-guidance.contract.test.ts` | 8 | FR-068, FR-367, FR-368, FR-382, FR-392 | - | - | NT-8, OP-12, RS-15, RS-25 | - | - | - | - |
-| `tests/contract/cr-993-a-merge-asks-about-the-task-it-overwrites.contract.test.ts` | 1 | FR-022, FR-056, UC-014 | - | - | MG-3, MG-15 | - | - | - | - |
+| `tests/contract/cr-993-a-merge-asks-about-the-task-it-overwrites.contract.test.ts` | 2 | FR-022, FR-056, UC-014 | - | - | MG-3, MG-15, OP-4, QN-22 | - | - | - | - |
 | `tests/contract/cr-993-a-merge-without-a-project-uid.contract.test.ts` | 23 | FR-022, FR-056, UC-014 | - | - | MG-1, MG-3 | - | - | 2: DFC-4186, DFC-4186 | - |
 | `tests/contract/dfc-1000-hf-10-the-open-all-stance-counts-every-placed-task-group.test.ts` | 10 | - | - | T-051, T-109 | HF-2, HF-10, IC-58, IC-74, RS-31 | - | - | - | - |
 | `tests/contract/dfc-1013-tl-12-the-delay-days-are-told-only-in-the-ez-6-tip.test.ts` | 8 | FR-047 | - | T-038, T-348 | DG-4, DX-10, EZ-6, OC-8, TL-12 | - | - | - | - |
@@ -1766,7 +1766,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/use-case/uc-012-let-an-ai-agent-edit.test.ts` | 2 | FR-028, FR-064, FR-065, UC-012 | VT-1 | T-035, T-334 | AG-1, AG-2, AG-3, AG-4, AG-9a, AM-1, AM-3, AM-4, AM-7, AV-3, IC-20, VT-1 | - | - | - | - |
 | `tests/use-case/uc-013-fix-the-schedule-with-an-ai.test.ts` | 1 | FR-031, UC-013 | VT-1 | T-334 | AM-3, AM-7, AT-132, DR-4, IC-5, IC-20, VT-1 | - | - | - | - |
 | `tests/use-case/uc-014-merge-schedules-into-one-scenarios.test.ts` | 1 | FR-056, UC-014 | VT-1 | T-334 | VT-1 | - | - | - | - |
-| `tests/use-case/uc-014-merge-schedules-into-one.test.ts` | 1 | FR-022, FR-056, UC-010, UC-014 | VT-1 | T-032, T-032a, T-334 | IC-1, IC-72, IC-95, IC-96, IC-97, MG-2, MG-3, MG-4, MG-9, MM-1, MM-2, MM-4, NT-8, OP-3, OP-4, OP-19, QN-22, U-61, UZ-4, VT-1 | - | - | - | - |
+| `tests/use-case/uc-014-merge-schedules-into-one.test.ts` | 2 | FR-022, FR-056, UC-010, UC-014 | VT-1 | T-032, T-032a, T-334 | IC-1, IC-72, IC-95, IC-96, IC-97, MG-2, MG-3, MG-4, MG-9, MM-1, MM-2, MM-4, NT-8, OP-3, OP-4, OP-19, QN-22, U-61, UZ-4, VT-1 | - | - | - | - |
 | `tests/use-case/uc-015-find-the-source-of-delays.test.ts` | 6 | FR-130, FR-131, FR-132, FR-133, FR-134, FR-155, UC-015 | VT-1 | T-334 | AM-19, BD-1, BD-4, RW-4, VC-1, VT-1 | - | - | - | - |
 | `tests/use-case/uc-016-arrange-the-look-and-format-scenarios.test.ts` | 1 | FR-007, FR-039, FR-041, FR-049, UC-016 | VT-1 | T-334 | IC-16, PR-12, S-72, VT-1 | - | - | - | - |
 | `tests/use-case/uc-021-find-a-task-scenarios.test.ts` | 1 | FR-151, UC-021 | VT-1 | T-334 | SJ-1, SJ-5, SK-24, SQ-1, SV-2, SV-5, U-32, U-64, VT-1 | - | - | - | - |

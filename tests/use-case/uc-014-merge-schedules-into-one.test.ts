@@ -1,10 +1,11 @@
 // File: uc-014-merge-schedules-into-one.test: Use-case test for UC-014 (merge several schedules into one), table T-334 row VT-1.
 import { expect, test, type Page } from '@playwright/test'
-import { VIEWPORT, enableAgentApi, figureBox, icon, launch, openByDrop, openThroughIc1, press, proceedThroughQuestions, readDocument, readSample, settle } from './uc-harness'
+import { VIEWPORT, answerConfirmation, enableAgentApi, figureBox, icon, launch, openByDrop, openThroughIc1, press, proceedThroughQuestions, readDocument, readSample, settle } from './uc-harness'
 
 test.use({ viewport: VIEWPORT, locale: 'en-US' })
 
 const ERP = 'sample-large-erp-program.ja.xml'
+const MEDIUM = 'sample-medium-sfa-webapp.en.xml'
 const EDITED_UID = 2
 const REVIEW = '[data-role="Difference Review Dialog"]'
 
@@ -94,4 +95,28 @@ test('SCN-39 SCN-53 SCN-55 SCN-56 UC-014 merge several schedules into one (FR-02
     if (await page.locator(REVIEW).count()) await answerReview(page, 'IC-95')
     expect((await readDocument(page)).scheduleData.tasks.length).toBe(apart)
   })
+})
+
+// Spec: MG-3, OP-4, QN-22
+// Why: a No takes the baseline out of the file after the review, and the merge must still overwrite the tasks the review showed.
+test('SCN-55 UC-014 a file kept apart is merged again and again while the author declines or takes its baseline (OP-4, QN-22) @UC-014.OK', async ({ page }) => {
+  test.setTimeout(120000)
+  await launch(page)
+  await enableAgentApi(page)
+  await openByDrop(page, MEDIUM, readSample(MEDIUM))
+  const opened = (await readDocument(page)).scheduleData.tasks.length
+  for (const [round, answer] of (['cancel', 'cancel', 'cancel', 'proceed', 'cancel'] as const).entries()) {
+    await test.step(`merge ${round + 1}, QN-22 answered ${answer}`, async () => {
+      await clearNotifications(page)
+      await openThroughIc1(page, MEDIUM, readSample(MEDIUM), 'IC-72')
+      await expect(page.locator(REVIEW)).toHaveCount(1)
+      await page.click(icon(round === 0 ? 'IC-96' : 'IC-95', REVIEW))
+      await settle(page)
+      await answerConfirmation(page, answer)
+      await settle(page)
+      const { scheduleData } = await readDocument(page)
+      expect(scheduleData.documentMergeCount).toBe(round + 1)
+      expect(scheduleData.tasks.length).toBe(opened * 2)
+    })
+  }
 })
