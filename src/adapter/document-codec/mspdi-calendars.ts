@@ -40,7 +40,7 @@ import {
   rowsFromRoot,
   type RowsReading,
   splicedRows,
-  uidOfCarried,
+  uidsOfCarried,
   WEEKDAY_COLUMNS,
   WORKING_TIME_COLUMNS,
   writtenColumns,
@@ -399,7 +399,7 @@ export function scheduleWithExportCalendar(scheduleData: ScheduleData): Schedule
   }
   const usedUids = new Set([
     ...calendars.map((calendar) => calendar.uid),
-    ...(scheduleData.passthroughCalendars ?? []).map(uidOfCarried),
+    ...(scheduleData.passthroughCalendars ?? []).flatMap(uidsOfCarried),
   ])
   let calendarUid = 1
   while (usedUids.has(calendarUid)) calendarUid += 1

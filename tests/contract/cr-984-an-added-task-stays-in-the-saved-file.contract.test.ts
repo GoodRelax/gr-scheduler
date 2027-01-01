@@ -6,11 +6,11 @@ import { installAgentApi } from '../../src/adapter/agent-api-endpoint/agent-api-
 import { documentFromJson, jsonFromDocument, mspdiFromDocument } from '../../src/adapter/document-codec/document-codec'
 import type { Document } from '../../src/entity/document-model/document/document'
 import type { ScheduleData } from '../../src/entity/document-model/schedule/schedule'
-import { startedDocumentOf } from '../../src/framework/single-html-shell/action-carry-out'
-import emptyDocument from '../../src/framework/single-html-shell/empty-document.json'
-import { editDocument, type DocumentCommand } from '../../src/use-case/edit-document/edit-document'
+import { editDocument, withTaskSubtreesDropped, type DocumentCommand } from '../../src/use-case/edit-document/edit-document'
 import { importDocument } from '../../src/use-case/import-document/import-document'
 import { validateImportedDocument } from '../../src/use-case/validate-imported-document/validate-imported-document'
+import { commandsOf } from './cr-606-stage'
+import { replaceWith, shellStage, surfaceOfEntrance } from './cr-610-file-flow-stage'
 import { commentRow, documentWith, highlightRow, LIMITS } from './cr-777-stage'
 import { answerOf, apply, fileText, makeFolder, removeFolders } from './cr-954-gr-scheduler-cli-fixtures'
 import { exportStage, restoreAnimationFrames, templateDocument } from './w3-t3-frame-stage'
@@ -93,7 +93,7 @@ it.each([
     ...passthrough === undefined ? {} : { passthroughTasks: [carried(String(passthrough))] },
   })
   expect(documentFromJson(text)).toMatchObject({
-    ok: true, clampedCount: 0, isUidLimitReached: expected === MAX_UID, document: { scheduleData: { highestIssuedUid: expected } },
+    ok: true, clampedCount: 0, document: { scheduleData: { highestIssuedUid: expected } },
   })
   expect(opened(text).scheduleData.highestIssuedUid).toBe(expected)
 })
@@ -105,6 +105,27 @@ it.each(['passthroughTasks', 'passthroughResources', 'passthroughAssignments', '
     expect(opened(fileOf({ ...scheduleOf(5), [key]: rows })).scheduleData.highestIssuedUid).toBe(12)
   },
 )
+
+// Spec: IMPS-2391
+it.each(['passthroughTasks', 'passthroughResources', 'passthroughAssignments', 'passthroughCalendars'])(
+  'should count every UID of a list of values carried in %s', (key) => {
+    const rows = [{ mspdiElement: { UID: ['6', ['11', '7']], ID: '0', IsNull: '1' } }]
+    expect(opened(fileOf({ ...scheduleOf(5), highestIssuedUid: 1, [key]: rows })).scheduleData.highestIssuedUid).toBe(11)
+  },
+)
+
+// Spec: IMPS-2391, IMPS-2015
+it('should leave out a task whose uid is above the ceiling, then add a task and open the saved file', () => {
+  const { tasks, ...schedule } = scheduleOf(5)
+  const broken = { ...tasks![0]!, uid: MAX_UID + 1, name: 'Broken', siblingIndex: 5 }
+  const read = documentFromJson(fileOf({ ...schedule, tasks: [...tasks!, broken], highestIssuedUid: 5 }), TEMPLATE.grsJsonVersion)
+  if (read.ok || read.repair === undefined || !read.repair.reading.ok) throw new Error('the file offers no repair')
+  const seeds = new Set(read.repair.brokenTaskUids)
+  const { document } = withTaskSubtreesDropped(read.repair.reading.document, seeds, LIMITS, 'Group')
+  const saved = opened(jsonFromDocument(edited(document, DRAW))).scheduleData
+  expect(saved.tasks!.map((task) => task.uid).sort()).toEqual([1, 2, 3, 4, 5, 6])
+  expect(saved.highestIssuedUid).toBe(6)
+})
 
 // Spec: IMPS-2391, EX-61
 it('should keep a carried task and a newly drawn task separate in MSPDI', () => {
@@ -168,6 +189,12 @@ function groupCopy(sourceTaskGroupId: string): DocumentCommand {
   return { type: 'pasteTaskGroupSubtree', sourceTaskGroupId, newTaskGroupIdBySourceTaskGroupId: { [sourceTaskGroupId]: COPY_ID } }
 }
 
+/** @purity pure */
+function newAssigneeCommands(document: Document): readonly DocumentCommand[] {
+  const key = { holder: 'assignment', taskUid: 3, resourceUid: null, column: 'resourceUid' } as const
+  return commandsOf(document, { row: 'PR-16', key, text: 'Tanaka', pick: 'add' })
+}
+
 const SMALL = fiveRowsPerList()
 const LOW = { ...SCHEDULE, highestIssuedUid: 1 }
 const NUMBERED = numberedLists()
@@ -180,7 +207,7 @@ const ADDITIONS: readonly [
   ['draw', SMALL, [DRAW], { tasks: 1 }],
   ['paste', SMALL, [{ type: 'pasteTasks', sourceTaskUids: [1] }], { tasks: 1, assignments: 1 }],
   ['group', SMALL, [groupCopy(DESIGN.id)], { tasks: 3, taskGroups: 1 }],
-  ['new assignee', SMALL, [ADD_RESOURCE, { ...ASSIGN, resourceUid: 6 }], { resources: 1, assignments: 1 }],
+  ['new assignee', SMALL, newAssigneeCommands(opened(fileOf(SMALL))), { resources: 1, assignments: 1 }],
   ['assignment', SMALL, [ASSIGN], { assignments: 1 }],
   ['calendar', SMALL, [CHANGE_DAYS], { calendars: 1 }],
   ['template draw', LOW, [DRAW], { tasks: 1 }],
@@ -227,18 +254,18 @@ it.each([[SMALL, 6, 6], [LOW, 1961, 1001]] as const)(
 )
 
 /** @purity non-pure */
-function applyAsAgent(highestIssuedUid: number, command: DocumentCommand, schedule = SCHEDULE) {
+function applyAsAgent(highestIssuedUid: number, commands: readonly DocumentCommand[], schedule = SCHEDULE) {
   const { loop } = exportStage({ ...TEMPLATE, scheduleData: { ...schedule, highestIssuedUid } })
   const api = installAgentApi({ ...loop.agentApiSeams(), writerName: 'Agent', schemaVersion: TEMPLATE.grsJsonVersion })
   const before = structuredClone(loop.document())
   const expectedStamp = api.readStamp()
-  const outcome = api.applyCommands({ commands: [command], expectedStamp })
+  const outcome = api.applyCommands({ commands, expectedStamp })
   return { before, expectedStamp, outcome, after: loop.document(), stamp: api.readStamp() }
 }
 
 // Spec: FR-028, FR-064, FR-001
 it('SCN-817 should accept a task and assignment that use the last two uids', () => {
-  const { outcome, after } = applyAsAgent(MAX_UID - 2, PASTE)
+  const { outcome, after } = applyAsAgent(MAX_UID - 2, [PASTE])
   expect(outcome).toMatchObject({ isAccepted: true })
   expect(after.scheduleData.highestIssuedUid).toBe(MAX_UID)
   expect(after.scheduleData.tasks).toHaveLength(1001)
@@ -248,16 +275,29 @@ it('SCN-817 should accept a task and assignment that use the last two uids', () 
 })
 
 // Spec: FR-028, FR-064, FR-001
-it.each([MAX_UID - 1, MAX_UID])('SCN-813 should refuse a two-uid paste at %i without changing the document or stamp', (uid) => {
-  const { before, expectedStamp, outcome, after, stamp } = applyAsAgent(uid, PASTE)
-  expect(outcome).toMatchObject({ isAccepted: false, refusal: { commandRefusals: [{ reason: 'uidLimitReached' }] } })
+it.each([
+  [MAX_UID - 1, 'the document has 1 uid(s) left'],
+  [MAX_UID, 'the document has 0 uid(s) left'],
+])('SCN-813 should refuse a two-uid paste at %i without changing the document or stamp', (uid, left) => {
+  const { before, expectedStamp, outcome, after, stamp } = applyAsAgent(uid, [PASTE])
+  const message = expect.stringContaining(left)
+  expect(outcome).toMatchObject({ isAccepted: false, refusal: { commandRefusals: [{ reason: 'uidLimitReached', message }] } })
   expect(after).toEqual(before)
   expect(stamp).toEqual(expectedStamp)
 })
 
+// Spec: FR-008, TC-2
+it('should add neither the assignee nor the assignment when one uid is left', () => {
+  const commands = newAssigneeCommands({ ...TEMPLATE, scheduleData: { ...SCHEDULE, highestIssuedUid: MAX_UID - 1 } })
+  const { before, outcome, after } = applyAsAgent(MAX_UID - 1, commands)
+  expect(commands.map((command) => command.type)).toEqual(['createResource', 'createAssignment'])
+  expect(outcome).toMatchObject({ isAccepted: false, refusal: { commandRefusals: [{ commandIndex: 1, reason: 'uidLimitReached' }] } })
+  expect(after).toEqual(before)
+})
+
 // Spec: FR-028, FR-064, FR-001, IMPS-2392
 it.each([scheduleOf(5), SCHEDULE])('SCN-814 should refuse a duplicate task key and keep the document and stamp (case %#)', (schedule) => {
-  const { before, expectedStamp, outcome, after, stamp } = applyAsAgent(1, DRAW, schedule)
+  const { before, expectedStamp, outcome, after, stamp } = applyAsAgent(1, [DRAW], schedule)
   expect(outcome).toMatchObject({ isAccepted: false, refusal: { commandRefusals: [{ reason: 'duplicateKey' }] } })
   expect(after).toEqual(before)
   expect(stamp).toEqual(expectedStamp)
@@ -273,26 +313,46 @@ it.each([
 })
 
 /** @purity pure */
-function threeCopies<Row>(row: Row): readonly Row[] {
-  return [row, structuredClone(row), row]
+function threeRows<Row extends object>(row: Row, second: Partial<Row>, third: Partial<Row>): readonly Row[] {
+  return [row, { ...row, ...second }, { ...row, ...third }]
+}
+
+/** @purity pure */
+function carriedRowsSharing(UID: string) {
+  return ['First', 'Second', 'Third'].map((Name) => ({ mspdiElement: { UID, ID: '0', IsNull: '1', Name } }))
+}
+
+/** @purity pure */
+function rowsSharingEveryKey(): ScheduleData {
+  const boxes = documentWith([commentRow()], [highlightRow()]).scheduleData
+  return {
+    ...SCHEDULE,
+    tasks: threeRows(SCHEDULE.tasks![0]!, { name: 'Second' }, { name: 'Third' }),
+    taskGroups: threeRows(GROUP, { name: 'Second' }, { name: 'Third' }),
+    resources: threeRows(SCHEDULE.resources![0]!, { name: 'Second' }, { name: 'Third' }),
+    assignments: threeRows(SCHEDULE.assignments![0]!, { taskUid: 2 }, { taskUid: 3 }),
+    calendars: threeRows(SCHEDULE.calendars![0]!, { name: 'Second' }, { name: 'Third' }),
+    baselineTasks: threeRows({ uid: 1, ...PLAN }, { finish: '2027-05-15T17:00:00' }, { finish: '2027-05-16T17:00:00' }),
+    highlightBoxes: threeRows(boxes.highlightBoxes![0]!, { lastDay: '2027-05-15' }, { lastDay: '2027-05-16' }),
+    commentBoxes: threeRows(boxes.commentBoxes![0]!, { text: 'Second' }, { text: 'Third' }),
+    passthroughTasks: carriedRowsSharing('5'), passthroughResources: carriedRowsSharing('6'),
+    passthroughAssignments: carriedRowsSharing('7'), passthroughCalendars: carriedRowsSharing('8'),
+  }
 }
 
 // Spec: FR-024, IMPS-2390
-it('SCN-815 should write all three rows in each of the twelve schedule arrays unchanged', () => {
-  const boxes = documentWith([commentRow()], [highlightRow()]).scheduleData
-  const rows = {
-    tasks: threeCopies(SCHEDULE.tasks![0]!), taskGroups: threeCopies(GROUP),
-    resources: threeCopies(SCHEDULE.resources![0]!), assignments: threeCopies(SCHEDULE.assignments![0]!),
-    calendars: threeCopies(SCHEDULE.calendars![0]!), baselineTasks: threeCopies({ uid: 1, ...PLAN }),
-    highlightBoxes: threeCopies(boxes.highlightBoxes![0]!), commentBoxes: threeCopies(boxes.commentBoxes![0]!),
-    passthroughTasks: threeCopies(carried('5')), passthroughResources: threeCopies(carried('6')),
-    passthroughAssignments: threeCopies(carried('7')), passthroughCalendars: threeCopies(carried('8')),
-  }
-  const scheduleData: ScheduleData = { ...SCHEDULE, ...rows }
+it('SCN-815 should write three different rows that share a key in each of the twelve schedule arrays unchanged', () => {
+  const scheduleData = rowsSharingEveryKey()
   const text = jsonFromDocument({ ...TEMPLATE, scheduleData })
-  const saved = JSON.parse(text)
-  expect(saved.scheduleData).toEqual(scheduleData)
+  expect(JSON.parse(text).scheduleData).toEqual(scheduleData)
   expect(() => opened(text)).toThrow('IV-1')
+})
+
+// Spec: FR-024, IMPS-2390
+it('should write one row object held three times three times', () => {
+  const tasks = [SCHEDULE.tasks![0]!, SCHEDULE.tasks![0]!, SCHEDULE.tasks![0]!]
+  const saved = JSON.parse(jsonFromDocument({ ...TEMPLATE, scheduleData: { ...SCHEDULE, tasks } }))
+  expect(saved.scheduleData.tasks).toEqual(tasks)
 })
 
 // Spec: FR-057, EX-61
@@ -303,6 +363,13 @@ it('SCN-818 should export both names once for two tasks with the same uid', () =
     .filter((task) => task.includes('<UID>2</UID>'))
     .map((task) => task.match(/<Name>([^<]+)<\/Name>/)?.[1])
   expect(names).toEqual(['Design', 'Additional work'])
+})
+
+// Spec: EX-61
+it('should write a carried row once, after the first of two tasks that share the uid it follows', () => {
+  const tasks = ['Design', 'Additional work'].map((name) => ({ ...SCHEDULE.tasks![0]!, name, uid: 2 }))
+  const passthroughTasks = [{ precedingTaskUid: 2, ...carried('9') }, { precedingTaskUid: 2, ...carried('10') }]
+  expect(taskUidsInXml({ ...TEMPLATE, scheduleData: { ...scheduleOf(5), tasks, passthroughTasks } })).toEqual([2, 9, 10, 2])
 })
 
 // Spec: FR-001, FR-056, IMPS-2391
@@ -339,10 +406,24 @@ it('should keep the current counter when a file with a higher uid is overlaid as
 })
 
 // Spec: FR-001, FR-095, BK-4
-it('SCN-819 should issue uid 1 for the first task in a newly started document', () => {
-  const bundled = documentFromJson(JSON.stringify(emptyDocument))
-  if (!bundled.ok) throw new Error(JSON.stringify(bundled.faults))
-  const fresh = startedDocumentOf(bundled.document, PLAN.start, 'UTC+00:00')
-  expect(fresh.scheduleData.highestIssuedUid).toBe(0)
-  expect(edited(fresh, DRAW).scheduleData.tasks).toMatchObject([{ uid: 1 }])
+it('SCN-819 should issue uid 1 for the first task after the author starts anew', async () => {
+  const built = await shellStage()
+  await built.press(surfaceOfEntrance('IC-98'), 'IC-98')
+  const fresh = built.loop.document()
+  expect(fresh.scheduleData).toMatchObject({ highestIssuedUid: 0 })
+  expect(fresh.scheduleData.tasks ?? []).toEqual([])
+  const api = installAgentApi({ ...built.loop.agentApiSeams(), writerName: 'Agent', schemaVersion: TEMPLATE.grsJsonVersion })
+  const taskGroupId = fresh.scheduleData.taskGroups![0]!.id
+  expect(api.applyCommands({ commands: [{ ...DRAW, taskGroupId }], expectedStamp: api.readStamp() })).toMatchObject({ isAccepted: true, createdUids: [1] })
+  expect(built.loop.document().scheduleData.tasks).toMatchObject([{ uid: 1 }])
+})
+
+// Spec: IMPS-2391
+it.each([undefined, 1])('SCN-810 should tell nothing on the screen when it raises the counter %s', async (counter) => {
+  const built = await shellStage()
+  const schedule = { ...scheduleOf(5), ...counter === undefined ? {} : { highestIssuedUid: counter } }
+  await replaceWith(built, built.file('plan.json', new TextEncoder().encode(fileOf(schedule))))
+  expect(built.loop.document().scheduleData).toMatchObject({ highestIssuedUid: 5 })
+  expect(built.last().notifications).toEqual([])
+  expect(built.last().confirmation).toBeNull()
 })

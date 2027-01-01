@@ -26,7 +26,7 @@ import {
   jsonFault,
   type JsonFault,
 } from './grs-json-schema'
-import { GREATEST_UID, highestUidRead, isObject, withoutLeadingByteOrderMark } from './mspdi-codec'
+import { highestUidRead, isObject, withoutLeadingByteOrderMark } from './mspdi-codec'
 import { rowsInTreeOrder, tasksInTreeOrder } from '../../entity/document-model/schedule/schedule'
 import { PROGRESS_COLUMN_SETS, type ProgressColumn } from './mspdi-progress-reading'
 
@@ -66,7 +66,6 @@ export type JsonDecoding =
       readonly formatVersion: FormatVersionReading
       // Why: the codec only tells the absence; the caller picks the depth as Zoom to Fit does.
       readonly isAutomaticallyShownDepthAbsent: boolean
-      readonly isUidLimitReached: boolean
     }
   | {
       readonly ok: false
@@ -693,7 +692,6 @@ function settledReading(
     clampedCount: settling.clampedCount,
     formatVersion,
     isAutomaticallyShownDepthAbsent: document.documentSettings?.verticalZoom?.automaticallyShownDepth === undefined,
-    isUidLimitReached: (document.scheduleData.highestIssuedUid ?? 0) >= GREATEST_UID,
   }
 }
 

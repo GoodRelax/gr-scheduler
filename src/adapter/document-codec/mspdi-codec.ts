@@ -7,6 +7,7 @@ import type { Document } from '../../entity/document-model/document/document'
 import type {
   Assignment,
   MspdiElement,
+  MspdiValue,
   Passthrough,
   Project,
   Resource,
@@ -569,12 +570,26 @@ function withoutUndefined<Row extends object>(row: Row): Partial<Row> {
   return Object.fromEntries(Object.entries(row).filter(([, value]) => value !== undefined)) as Partial<Row>
 }
 
-export const GREATEST_UID = 2147483647
+const GREATEST_UID = 2147483647
 
 /** @purity pure */
-export function uidOfCarried(row: { readonly mspdiElement: MspdiElement }): number {
-  const uid = wholeNumberOf(typeof row.mspdiElement['UID'] === 'string' ? row.mspdiElement['UID'] : null)
-  return uid === null || uid < 1 || uid > GREATEST_UID ? 0 : uid
+function isUidInRange(uid: number): boolean {
+  return uid >= 1 && uid <= GREATEST_UID
+}
+
+/** @purity pure */
+function textsOfValue(value: MspdiValue | undefined): readonly string[] {
+  if (typeof value === 'string') return [value]
+  return Array.isArray(value) ? value.flatMap(textsOfValue) : []
+}
+
+// Why: a held list of values is written as one UID element each, so every value of the list is a uid in the file.
+/** @purity pure */
+export function uidsOfCarried(row: { readonly mspdiElement: MspdiElement }): readonly number[] {
+  return textsOfValue(row.mspdiElement['UID'])
+    .map(wholeNumberOf)
+    .filter((uid) => uid !== null)
+    .filter(isUidInRange)
 }
 
 // Spec: AT-20, IMPS-2391
@@ -591,10 +606,10 @@ export function highestUidRead(scheduleData: ScheduleData, held: number): number
   ]
   let highest = held
   for (const rows of lists) {
-    for (const row of rows ?? []) highest = Math.max(highest, row.uid)
+    for (const row of rows ?? []) if (isUidInRange(row.uid)) highest = Math.max(highest, row.uid)
   }
   for (const rows of carriedLists) {
-    for (const row of rows ?? []) highest = Math.max(highest, uidOfCarried(row))
+    for (const row of rows ?? []) highest = Math.max(highest, ...uidsOfCarried(row))
   }
   return highest
 }
@@ -886,18 +901,22 @@ export function splicedRows(
 ): WrittenElements {
   const name = path.slice(path.lastIndexOf('/') + 1)
   const written = (one: CarriedRow): XmlElement => writtenMspdiElement(name, one.mspdiElement, path)
-  const known = new Set(rows.map((row) => row.uid))
   const isFirst = (one: CarriedRow): boolean =>
     isSummaryElement(one.mspdiElement) || one.precedingUid === undefined
-  const lost = carried.filter((one) => !isFirst(one) && !known.has(one.precedingUid ?? 0))
-  const elements = [
-    ...carried.filter(isFirst).map(written),
-    ...rows.flatMap((row) => [
-      row.element,
-      ...carried.filter((one) => !isFirst(one) && one.precedingUid === row.uid).map(written),
-    ]),
-    ...lost.map(written),
-  ]
+  const followersByUid = new Map<number | undefined, CarriedRow[]>()
+  for (const one of carried) {
+    if (isFirst(one)) continue
+    const followers = followersByUid.get(one.precedingUid)
+    if (followers === undefined) followersByUid.set(one.precedingUid, [one])
+    else followers.push(one)
+  }
+  const elements = carried.filter(isFirst).map(written)
+  for (const row of rows) {
+    elements.push(row.element, ...(followersByUid.get(row.uid) ?? []).map(written))
+    followersByUid.delete(row.uid)
+  }
+  const lost = carried.filter((one) => followersByUid.has(one.precedingUid))
+  elements.push(...lost.map(written))
   const notices = lost.map((one) => notice(`/${path}[preceding uid=${one.precedingUid}]`,
     'follows a row the document no longer holds, so it is written last'))
   return { elements, notices }

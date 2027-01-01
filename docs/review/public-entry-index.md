@@ -915,7 +915,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `editTaskStyle` | file only | function | `src/use-case/edit-document/task-appearance.ts#editTaskStyle` | -- | function editTaskStyle(document: Document, command: TaskCommandOf<'editTaskStyle'>, task: Task): EditResult |
 | `slopeRefusals` | file only | function | `src/use-case/edit-document/task-appearance.ts#slopeRefusals` | -- | function slopeRefusals(row: string, task: Task, within: WorkingCalendar): readonly Refusal[] |
 | `createTask` | file only | function | `src/use-case/edit-document/task-create.ts#createTask` | -- | function createTask( document: Document, command: TaskCommandOf<'createTask'>, within: WorkingCalendar, ): EditResult |
-| `reusedUidRefusalOf` | file only | function | `src/use-case/edit-document/task-create.ts#reusedUidRefusalOf` | -- | function reusedUidRefusalOf(before: Document, after: Document, command: string): Refusal \| null |
+| `issuedUidRefusalOf` | file only | function | `src/use-case/edit-document/task-create.ts#issuedUidRefusalOf` | -- | function issuedUidRefusalOf(before: Document, after: Document, command: string): Refusal \| null |
 | `setTaskGroupShowMode` | file only | function | `src/use-case/edit-document/task-group-folding.ts#setTaskGroupShowMode` | -- | function setTaskGroupShowMode( document: Document, command: TaskGroupCommandOf<'setTaskGroupShowMode'>, byId: ReadonlyMap<string, TaskGroup>, ): EditResult |
 | `setTaskGroupShowModesToAutomaticExceptHidden` | file only | function | `src/use-case/edit-document/task-group-folding.ts#setTaskGroupShowModesToAutomaticExceptHidden` | -- | function setTaskGroupShowModesToAutomaticExceptHidden(document: Document): EditResult |
 | `showModeButtonPressed` | file only | function | `src/use-case/edit-document/task-group-folding.ts#showModeButtonPressed` | -- | function showModeButtonPressed( document: Document, command: ShowModeButtonCommand, byId: ReadonlyMap<string, TaskGroup>, ): EditResult |
@@ -1614,7 +1614,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ColumnsReading` | file only | interface | `src/adapter/document-codec/mspdi-codec.ts#ColumnsReading` | -- | interface ColumnsReading |
 | `ENDS_BY_FINISH_DATE` | file only | const | `src/adapter/document-codec/mspdi-codec.ts#ENDS_BY_FINISH_DATE` | -- | const ENDS_BY_FINISH_DATE = 0 |
 | `EXCEPTION_COLUMNS` | file only | const | `src/adapter/document-codec/mspdi-codec.ts#EXCEPTION_COLUMNS` | -- | const EXCEPTION_COLUMNS: ColumnPairs = [ |
-| `GREATEST_UID` | file only | const | `src/adapter/document-codec/mspdi-codec.ts#GREATEST_UID` | -- | const GREATEST_UID = 2147483647 |
 | `grsOfPassthrough` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#grsOfPassthrough` | -- | function grsOfPassthrough(passthrough: Passthrough \| undefined): { readonly grs?: { readonly passthrough: Passthrough } } |
 | `highestUidRead` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#highestUidRead` | -- | function highestUidRead(scheduleData: ScheduleData, held: number): number |
 | `integerColumn` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#integerColumn` | -- | function integerColumn(element: XmlElement, name: string): number \| null |
@@ -1650,7 +1649,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `TASKS_ELEMENT` | file only | const | `src/adapter/document-codec/mspdi-codec.ts#TASKS_ELEMENT` | -- | const TASKS_ELEMENT = 'Tasks' |
 | `TaskStructureFault` | file only | interface | `src/adapter/document-codec/mspdi-codec.ts#TaskStructureFault` | -- | interface TaskStructureFault |
 | `textColumn` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#textColumn` | -- | function textColumn(element: XmlElement, name: string): string \| null |
-| `uidOfCarried` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#uidOfCarried` | -- | function uidOfCarried(row: { readonly mspdiElement: MspdiElement }): number |
+| `uidsOfCarried` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#uidsOfCarried` | -- | function uidsOfCarried(row: { readonly mspdiElement: MspdiElement }): readonly number[] |
 | `WEEKDAY_COLUMNS` | file only | const | `src/adapter/document-codec/mspdi-codec.ts#WEEKDAY_COLUMNS` | -- | const WEEKDAY_COLUMNS: ColumnPairs = [['dayType', 'DayType'], ['dayWorking', 'DayWorking']] |
 | `wholeNumberOf` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#wholeNumberOf` | -- | function wholeNumberOf(raw: string \| null \| undefined): number \| null |
 | `withoutLeadingByteOrderMark` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#withoutLeadingByteOrderMark` | -- | function withoutLeadingByteOrderMark(text: string): string |
@@ -3743,4 +3742,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1578 name(s) leave through a public entry (1023 of them published by table T-064), 1840 more are exported by a file and not by its entry.
+Totals: 1578 name(s) leave through a public entry (1023 of them published by table T-064), 1839 more are exported by a file and not by its entry.

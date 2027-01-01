@@ -5,6 +5,7 @@
 
 import type { Document } from '../../entity/document-model/document/document'
 import {
+  COLUMN_SHAPES,
   blankTaskStyle,
   nextIssuedUid,
   type Task,
@@ -80,12 +81,21 @@ export function createTask(
   )
 }
 
-// Spec: IMPS-2392, IV-1
+// Trap: the uid column's own bound (2147483647, JDG-3564); the fallback is never reached while that column holds a max.
+const UID_CEILING = COLUMN_SHAPES.Task['uid']?.max ?? Number.MAX_SAFE_INTEGER
+
+// Spec: AT-20, TC-2, IMPS-2392, IV-1
 /** @purity pure */
-export function reusedUidRefusalOf(before: Document, after: Document, command: string): Refusal | null {
+export function issuedUidRefusalOf(before: Document, after: Document, command: string): Refusal | null {
   const highestBefore = before.scheduleData.highestIssuedUid ?? 0
   const highestAfter = after.scheduleData.highestIssuedUid ?? 0
   if (highestAfter <= highestBefore) return null
+  if (highestAfter > UID_CEILING) {
+    const needed = highestAfter - highestBefore
+    const left = Math.max(0, UID_CEILING - highestBefore)
+    const what = `the new rows need ${needed} uid(s), but the document has ${left} uid(s) left, because the last uid is ${UID_CEILING}`
+    return reject(command, 'AT-20', what, 'uidLimitReached')
+  }
 
   const listsBefore = listsOf(before.scheduleData)
   const listsAfter = listsOf(after.scheduleData)
