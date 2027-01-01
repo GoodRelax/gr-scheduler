@@ -716,7 +716,7 @@ var READ_SCHEMA$1 = "readSchema";
 var KEY_PRESENTED = "relayKeyPresented";
 var PUBLIC_PAGE_ORIGIN = "https://goodrelax.github.io";
 var FILE_PAGE_ORIGIN = "null";
-var RELAY_BUILT_AT = "2027-01-01T22:27:38Z";
+var RELAY_BUILT_AT = "2027-01-01T22:41:41Z";
 var CLOSE_REFUSED_FOR_RELAY_VERSION = 4e3;
 var CLOSE_REFUSED_FOR_PAGE_VERSION = 4001;
 var FIRST_ADMISSION_MEMORY = {
@@ -1093,7 +1093,7 @@ function schemaResourceOf(resource, options) {
 		size: Buffer.byteLength(options[resource.text], "utf8")
 	};
 }
-var RELAY_VERSION = "2027.101.222738";
+var RELAY_VERSION = "2027.101.224141";
 var RELAY_NAME = "gr-scheduler-relay";
 var NEW_REQUEST_FORM_VERSION = "2026-07-28";
 var DEFAULT_PROTOCOL_VERSION = "2025-06-18";
