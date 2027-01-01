@@ -559,32 +559,84 @@ function isWithoutOtherName(incoming: MergeLists, held: TasksBySourceUid): boole
   })
 }
 
-// Spec: MG-3
+interface ReturnedPair {
+  readonly task: Task
+  readonly held: Task
+}
+
 /** @purity pure */
-function rivalOf(task: Task, held: Task | undefined, index: CurrentIndex): Task | undefined {
-  const own = index.taskByUid.get(task.uid)
-  return own !== undefined && held !== undefined && own.uid !== held.uid && isNamedAlike(task, own) ? own : undefined
+function resourceNamesByTaskUid({ assignments, resources }: MergeLists): ReadonlyMap<number, ReadonlySet<string>> {
+  const nameOf = new Map(resources.map(/** @purity pure */ ({ uid, name }) => [uid, name ?? `#${uid}`]))
+  const names = new Map<number, Set<string>>()
+  for (const { taskUid, resourceUid } of assignments) {
+    if (taskUid === undefined || resourceUid === undefined) continue
+    names.set(taskUid, (names.get(taskUid) ?? new Set()).add(nameOf.get(resourceUid) ?? `#${resourceUid}`))
+  }
+  return names
+}
+
+// Spec: MG-3, MG-8
+// Why: an MSPDI merge keeps the look, the task group and the AI usage note of the task it overwrites, so they are no difference there.
+/** @purity pure */
+function overwrittenContentOf(
+  task: Task, format: ImportFormat, names: ReadonlySet<string> | undefined, uidInFileOf: (uid: number) => number | undefined,
+): string {
+  const { uid: _uid, name, parentTaskUid, predecessorLinks, grs, ...columns } = task
+  const { importOrigin: _origin, style, taskGroupId, aiUsageNote, ...others } = grs
+  const links = (predecessorLinks ?? NO_ROWS).map(/** @purity pure */ (link) => canonicalText({ ...link, predecessorUid: uidInFileOf(link.predecessorUid) }))
+  const parent = parentTaskUid === undefined ? null : uidInFileOf(parentTaskUid)
+  const look = format === 'grsJson' ? [style, taskGroupId, aiUsageNote] : NO_ROWS
+  return canonicalText([columns, heldValue(name), others, look, parent, links.sort(), [...names ?? NO_ROWS].sort()])
+}
+
+// Spec: MG-3, MR-16
+// Why: only an MSPDI merge takes the baseline of the file.
+/** @purity pure */
+function isBaselineKept({ task, held }: ReturnedPair, inFile: ReadonlyMap<number, BaselineTask>, inDocument: ReadonlyMap<number, BaselineTask>): boolean {
+  const row = inFile.get(task.uid)
+  return row === undefined || canonicalText({ ...row, uid: held.uid }) === canonicalText(inDocument.get(held.uid))
+}
+
+// Spec: MG-3
+// Why: with every contested task equal to the file in all a merge overwrites, overwriting it changes nothing, and adding the file would copy it again.
+/** @purity pure */
+function isReturnedUnchanged(contested: readonly ReturnedPair[], incoming: MergeLists, current: MergeLists, request: ImportRequest): boolean {
+  if (!contested.every(/** @purity pure */ ({ task, held }) => hasSameDays(task, held))) return false
+  const { format } = request
+  const fileUidOfHeld = new Map(contested.map(/** @purity pure */ ({ task, held }) => [held.uid, task.uid]))
+  const [namesInFile, namesHeld] = [resourceNamesByTaskUid(incoming), resourceNamesByTaskUid(current)]
+  const baselineInFile = indexBy((format === 'mspdi' ? request.incoming.scheduleData.baselineTasks : undefined) ?? NO_ROWS, (row) => row.uid)
+  const baselineHeld = indexBy(request.current.scheduleData.baselineTasks ?? NO_ROWS, (row) => row.uid)
+  return contested.every(/** @purity pure */ (pair) =>
+    overwrittenContentOf(pair.task, format, namesInFile.get(pair.task.uid), (uid) => uid) ===
+      overwrittenContentOf(pair.held, format, namesHeld.get(pair.held.uid), (uid) => fileUidOfHeld.get(uid)) &&
+    isBaselineKept(pair, baselineInFile, baselineHeld))
 }
 
 // Spec: MG-3, IMPS-903
 // Why: a file without a Project UID is matched to the tasks of its previous version; a task that version lacks is
 // new, and pairing it by uid alone would let "same" overwrite an unrelated task.
-// Why: a file equal to both rivals all through is the one kept by "different", come back unchanged; any other tie adds the rows, easier to put right than an overwrite.
+// Why: in a tie nothing tells which of two tasks the file means, and an added row is easier to put right than an overwritten one.
 /** @purity pure */
-function plansByPreviousVersion(incoming: MergeLists, index: CurrentIndex, imports: readonly TasksBySourceUid[]): Map<number, IncomingPlan> | null {
+function plansByPreviousVersion(
+  incoming: MergeLists, current: MergeLists, index: CurrentIndex, request: ImportRequest,
+): Map<number, IncomingPlan> | null {
+  const imports = earlierImportsNewestFirst(current.tasks)
   const previous = previousVersionOf(incoming, index, imports)
   if (previous === undefined) return null
   const mayHoldReturned = imports.filter((one) => isWithoutOtherName(incoming, one))
   const pairs = incoming.tasks.map(/** @purity pure */ (task) => {
     const held = previous.tasks.get(task.uid) ?? mayHoldReturned.find((one) => isSameNumberAndName(task, one))?.get(task.uid)
-    return { task, held, rival: rivalOf(task, held, index) }
+    return { task, held }
   })
-  const isUndecided = previous.isTiedWithCurrent && pairs.some(/** @purity pure */ ({ task, held, rival }) =>
-    held !== undefined && rival !== undefined && !(hasSameDays(task, held) && hasSameDays(task, rival)))
-  return new Map(pairs.map(/** @purity pure */ ({ task, held, rival }) => {
-    const isFresh = held === undefined || (isUndecided && rival !== undefined)
-    return [task.uid, isFresh ? { kind: 'fresh' } : { kind: 'candidate', currentTaskUid: held.uid }]
-  }))
+  const contested = pairs.flatMap(/** @purity pure */ ({ task, held }) => {
+    const own = index.taskByUid.get(task.uid)
+    return held !== undefined && own !== undefined && own.uid !== held.uid && isNamedAlike(task, own) ? [{ task, held }] : []
+  })
+  const isUndecided = previous.isTiedWithCurrent && !isReturnedUnchanged(contested, incoming, current, request)
+  const addedUids = new Set(isUndecided ? contested.map(/** @purity pure */ ({ task }) => task.uid) : [])
+  return new Map(pairs.map(/** @purity pure */ ({ task, held }) =>
+    [task.uid, held === undefined || addedUids.has(task.uid) ? { kind: 'fresh' } : { kind: 'candidate', currentTaskUid: held.uid }]))
 }
 
 // Spec: MG-3, FR-022, MG-2, IMPS-902, IMPS-903
@@ -595,9 +647,10 @@ function plannedIncomingTasks(
   incoming: MergeLists,
   index: CurrentIndex,
   source: SourceJudgment,
-  currentTasks: readonly Task[],
+  current: MergeLists,
+  request: ImportRequest,
 ): Map<number, IncomingPlan> {
-  const byPrevious = source === 'undecidable' ? plansByPreviousVersion(incoming, index, earlierImportsNewestFirst(currentTasks)) : null
+  const byPrevious = source === 'undecidable' ? plansByPreviousVersion(incoming, current, index, request) : null
   if (byPrevious !== null) return byPrevious
   const plans = new Map<number, IncomingPlan>()
   for (const task of incoming.tasks) {
@@ -784,7 +837,7 @@ function mergedDocument(request: ImportRequest): ImportOutcome {
 
   const index = currentIndexOf(current)
   const source = judgedSource(incoming.project, index)
-  const plans = plannedIncomingTasks(incoming, index, source, current.tasks)
+  const plans = plannedIncomingTasks(incoming, index, source, current, request)
   const candidates = mergeCandidatesOf(incoming, plans, index)
 
   const mapping = mappingAnswersOrRefusalOf(answers.mapping, candidates)

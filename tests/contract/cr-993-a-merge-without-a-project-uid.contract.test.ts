@@ -40,7 +40,7 @@ function candidateUidsOf(current: Document, incoming: Document, format: Format):
 }
 
 /** @purity pure */
-function withSecondTask(document: Document, parts: { readonly name?: string; readonly finish?: string } = {}): Document {
+function withSecondTask(document: Document, parts: Partial<ReturnType<typeof tasksOf>[number]> = {}): Document {
   const { name: _name, ...task } = tasksOf(DESIGN)[0]!
   const tasks = [...tasksOf(document), { ...task, uid: 2, siblingIndex: 1, ...parts }]
   return { ...document, scheduleData: { ...document.scheduleData, tasks } }
@@ -50,6 +50,18 @@ function withSecondTask(document: Document, parts: { readonly name?: string; rea
 function withDesign(document: Document, parts: Partial<ReturnType<typeof tasksOf>[number]>): Document {
   const tasks = tasksOf(document).map((task) => task.uid === 1 ? { ...task, ...parts } : task)
   return { ...document, scheduleData: { ...document.scheduleData, tasks } }
+}
+
+/** @purity pure */
+function withAssignee(document: Document, name: string): Document {
+  const lists = { resources: [{ uid: 51, name }], assignments: [{ uid: 71, taskUid: 1, resourceUid: 51 }] }
+  return { ...document, scheduleData: { ...document.scheduleData, ...lists } }
+}
+
+/** @purity pure */
+function withBaseline(document: Document, finish: string): Document {
+  const baselineTasks = [{ uid: 1, name: 'Design', start: '2027-01-04T08:00:00', finish }]
+  return { ...document, scheduleData: { ...document.scheduleData, baselineTasks } }
 }
 
 // Why: an MSPDI export writes the actual days of a started task as Start and Finish, so the copy comes back with other planned days.
@@ -146,6 +158,43 @@ describe.each(FORMATS)('Merging %s without a project UID', (format) => {
     const { document, report } = accepted(merge(copies, original, format, ALL_SAME))
     expect(report.addedTaskUids).toEqual([])
     expect(tasksOf(document)[0]).toEqual(tasksOf(copies)[0])
+  })
+
+  // Why: an MSPDI export of a plan drawn in GRS comes back with carried columns the drawn task lacks.
+  it('SCN-55 Given a plan drawn in GRS, when its export is kept apart and returns, then the kept plan is proposed and nothing is added', () => {
+    const copies = accepted(merge(DESIGN, original, format, ALL_DIFFERENT)).document
+    expect(candidateUidsOf(copies, original, format)).toEqual([tasksOf(copies)[1]!.uid])
+    expect(accepted(merge(copies, original, format, ALL_SAME)).document.scheduleData.tasks).toHaveLength(2)
+  })
+
+  it('Given a parent and its child kept apart from their equals, when the same file returns, then nothing is added', () => {
+    const family = withSecondTask(DESIGN, { name: 'Build', parentTaskUid: 1, predecessorLinks: [{ predecessorUid: 1, type: 1, linkLag: 0, lagFormat: 7 }], siblingIndex: 0 })
+    const file = exportedCopyOf(family, format)
+    const copies = accepted(merge(file, file, format, ALL_DIFFERENT)).document
+    expect(accepted(merge(copies, file, format, ALL_SAME)).report.addedTaskUids).toEqual([])
+  })
+
+  it.each([
+    ['progress', (plan: Document) => withDesign(plan, { actualStart: '2027-01-04T08:00:00', actualStop: '2027-01-06T17:00:00' })],
+    ['notes', (plan: Document) => withDesign(plan, { notes: 'Ask the client' })],
+    ['assignee', (plan: Document) => withAssignee(plan, 'Ann')],
+  ])('Given two plans of equal days that differ in %s, when the original returns, then both survive and its tasks are added', (_column, changed) => {
+    const added = exportedCopyOf(changed(DESIGN), format)
+    const plans = accepted(merge(original, added, format, ALL_DIFFERENT)).document
+    const { document, report } = accepted(merge(plans, original, format, ALL_SAME))
+    expect(report.addedTaskUids).toHaveLength(1)
+    expect(tasksOf(document).slice(0, 2)).toEqual(tasksOf(plans))
+    expect(document.scheduleData.assignments ?? []).toEqual(plans.scheduleData.assignments ?? [])
+    expect(candidateUidsOf(plans, added, format)).toEqual([tasksOf(plans)[1]!.uid])
+  })
+
+  // Why: only an MSPDI merge takes the baseline of the file, so a GRS JSON one has nothing to overwrite there.
+  it('Given two plans that differ only in their baseline, when the original returns, then the baseline of the added plan stays', () => {
+    const [early, late] = ['2027-01-08T17:00:00', LATER].map((finish) => exportedCopyOf(withBaseline(DESIGN, finish), format))
+    const plans = accepted(merge(early!, late!, format, ALL_DIFFERENT)).document
+    const { document } = accepted(merge(plans, early!, format, ALL_SAME))
+    expect(document.scheduleData.baselineTasks).toEqual(expect.arrayContaining([...plans.scheduleData.baselineTasks!]))
+    expect(tasksOf(document)).toHaveLength(format === 'mspdi' ? 3 : 2)
   })
 
   it('Given a plan kept apart from its equal, when the file returns with another finish, then both survive and the new plan is added', () => {
