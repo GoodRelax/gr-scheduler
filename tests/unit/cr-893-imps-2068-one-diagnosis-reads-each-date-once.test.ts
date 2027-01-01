@@ -7,7 +7,7 @@ import { measuringDocument, measuringDocumentTimesTen } from '../fixtures/delay-
 
 const reads = vi.hoisted(() => ({ isCounting: false, byText: new Map<string, number>() }))
 
-// Why: every reading of a date text from outside calendar-day goes through these four, so their calls count the readings.
+// Why: every reading of a date text from outside calendar-day goes through these five, so their calls count the readings.
 vi.mock('../../src/entity/document-model/schedule/calendar-day', async (importOriginal) => {
   const original = await importOriginal<typeof import('../../src/entity/document-model/schedule/calendar-day')>()
   const counted = <T extends (text: never, held: never) => unknown>(read: T): T => ((text: never, held: never) => {
@@ -19,13 +19,14 @@ vi.mock('../../src/entity/document-model/schedule/calendar-day', async (importOr
     dayOf: counted(original.dayOf),
     finishSideDayOf: counted(original.finishSideDayOf),
     instantOf: counted(original.instantOf),
+    instantOrDayInstantOf: counted(original.instantOrDayInstantOf),
     isDateWithoutTime: counted(original.isDateWithoutTime),
   }
 })
 
-// Why: the day on the start side (1), the day on the finish side (1), and the instant on each side (2 each: whether the
-// text holds a time, then the reading) are the most one text costs.
-const MOST_READINGS_OF_ONE_TEXT = 6
+// Why: the day on the start side (1), the day on the finish side (1), and the instant on each side (1 each) are the
+// most one text costs.
+const MOST_READINGS_OF_ONE_TEXT = 4
 
 const readingsOf = (document: ReturnType<typeof measuringDocument>): ReadonlyMap<string, number> => {
   const calendar = workingCalendarOf(document.scheduleData)

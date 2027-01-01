@@ -291,8 +291,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `markerStatesOf` | file only | function | `src/entity/document-model/schedule/bottleneck-detection.ts#markerStatesOf` | -- | function markerStatesOf(facts: Facts, unreliable: ReadonlySet<number>, bottlenecks: readonly Bottleneck[]): readonly TaskDiagnosisMark[] |
 | `pushOutsOf` | file only | function | `src/entity/document-model/schedule/bottleneck-detection.ts#pushOutsOf` | -- | function pushOutsOf(facts: Facts, flows: ReadonlyMap<number, Flow>, undiagnosable: ReadonlySet<number>): PushOuts |
 | `wallsOf` | file only | function | `src/entity/document-model/schedule/bottleneck-detection.ts#wallsOf` | -- | function wallsOf(facts: Facts, contradictions: readonly DelayFinding[]): Walls |
-| `dayWithoutTimeOf` | file only | function | `src/entity/document-model/schedule/calendar-day.ts#dayWithoutTimeOf` | -- | function dayWithoutTimeOf(text: StoredText): CalendarDay \| null |
 | `DefaultMinutes` | file only | interface | `src/entity/document-model/schedule/calendar-day.ts#DefaultMinutes` | -- | interface DefaultMinutes |
+| `instantOrDayInstantOf` | file only | function | `src/entity/document-model/schedule/calendar-day.ts#instantOrDayInstantOf` | -- | function instantOrDayInstantOf(text: StoredText, instantOfDay: (day: CalendarDay) => number): number \| null |
 | `isDateWithoutTime` | file only | function | `src/entity/document-model/schedule/calendar-day.ts#isDateWithoutTime` | -- | function isDateWithoutTime(text: string): boolean |
 | `markInstantOf` | file only | function | `src/entity/document-model/schedule/calendar-day.ts#markInstantOf` | -- | function markInstantOf(instant: number, defaults: DefaultMinutes): number |
 | `minuteOfClockText` | file only | function | `src/entity/document-model/schedule/calendar-day.ts#minuteOfClockText` | -- | function minuteOfClockText(text: string): number \| null |
