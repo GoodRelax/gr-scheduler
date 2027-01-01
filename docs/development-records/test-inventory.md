@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 694 | 8888 | 9 | 0 | 13 | 7 |
+| `contract` | TS-5 | VT-2 | 695 | 8904 | 9 | 0 | 13 | 7 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 230 | 1516 | 2 | 0 | 0 | 0 |
-| `unit` | TS-6 | - | 350 | 5740 | 0 | 1 | 2 | 5 |
+| `unit` | TS-6 | - | 351 | 5742 | 0 | 1 | 2 | 5 |
 | `use-case` | TS-1 | VT-1 | 23 | 41 | 0 | 0 | 0 | 0 |
-| **all** | | | 1303 | 16278 | 11 | 1 | 15 | 12 |
+| **all** | | | 1305 | 16296 | 11 | 1 | 15 | 12 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -80,12 +80,12 @@ named either way: 8 of 11.
 | `tests/system/every-shown-control-is-pressable-in-every-state-moving-the-view.test.ts` | (title computed at run time) | none |
 | `tests/system/every-shown-control-is-pressable-in-every-state.test.ts` | (title computed at run time) | none |
 
-## 6. The unit files kept for now (350) -- listing only
+## 6. The unit files kept for now (351) -- listing only
 
 Re-sorting them waits for the change-request organization (handoff 2026-09-26). "Imports"
 are the callables the file imports by name from `src/`, each with the `@purity` tag above
 its declaration. "UO-1 would omit" marks a file whose every such import is tagged `pure` /
-`semi-pure-immutable` (rule 04 table UO, row UO-1): 77 of 350.
+`semi-pure-immutable` (rule 04 table UO, row UO-1): 78 of 351.
 
 | file | imports from src/ (tag) | UO-1 would omit | ties |
 | --- | --- | --- | --- |
@@ -230,6 +230,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/cr-973-a-redraw-keeps-the-focus-on-the-tabbed-button.test.ts` | drawnKeepingTabbedButton (non-pure), isTabbedButton (semi-pure-mutable), noteTabbed (non-pure) | - | - |
 | `tests/unit/cr-976-forget-replaced-document.test.ts` | advanceScreenSession (pure), emptySelection (pure), forgetReplacedDocument (non-pure), pasteWhatWasCopied (non-pure), selectedObjectsIn (pure), selectionWith (pure) | - | FR-085, FR-099 |
 | `tests/unit/cr-978-the-palette-band-settles-under-rounding.test.ts` | anchorKey (pure), paletteBandWatch (non-pure) | - | 1 rows |
+| `tests/unit/cr-984-rows-in-tree-order.test.ts` | rowsInTreeOrder (pure) | yes | 1 rows |
 | `tests/unit/dfc-1620-an-fs-chain-that-starts-the-next-morning-carries-the-whole-delay.test.ts` | documentFromJson (pure) | yes | T-313, T-314 |
 | `tests/unit/dfc-1991-sl-4-a-shift-drag-keeps-the-selection.test.ts` | commandFromInput (pure), grabSizesOf (pure), itemAtPointer (untagged), pressedRowOf (pure), selectionFromInput (pure), selectionOfAll (pure) | - | T-206, T-270 |
 | `tests/unit/dfc-2571-the-actual-floor-while-time-is-shown.test.ts` | editTask (pure), instantOf (pure), xOfInstant (pure) | yes | FR-011, T-378 |
@@ -874,6 +875,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-976-another-document-takes-no-selection-over.contract.test.ts` | 12 | FR-095 | - | - | AM-8, OP-3, OP-13, OP-19, OP-22, QN-5, SK-4, SK-5, SK-21 | - | - | - | - |
 | `tests/contract/cr-977-the-converter-link-opens-a-new-tab.contract.test.ts` | 1 | - | - | - | RS-91, S-638 | - | - | - | - |
 | `tests/contract/cr-981-a-press-that-writes-many-task-groups-reads-each-task-once.contract.test.ts` | 6 | - | - | - | AV-22, HF-10, IC-74, IV-14, WS-3 | - | - | - | - |
+| `tests/contract/cr-984-an-added-task-stays-in-the-saved-file.contract.test.ts` | 16 | FR-001, FR-008, FR-023, FR-024, FR-028, FR-033, FR-056, FR-057, FR-064, FR-088, FR-095, FR-397 | - | - | BK-4, EX-61, IV-1, TC-2 | - | - | - | - |
 | `tests/contract/dfc-1000-hf-10-the-open-all-stance-counts-every-placed-task-group.test.ts` | 10 | - | - | T-051, T-109 | HF-2, HF-10, IC-58, IC-74, RS-31 | - | - | - | - |
 | `tests/contract/dfc-1013-tl-12-the-delay-days-are-told-only-in-the-ez-6-tip.test.ts` | 8 | FR-047 | - | T-038, T-348 | DG-4, DX-10, EZ-6, OC-8, TL-12 | - | - | - | - |
 | `tests/contract/dfc-1015-fr-019-a-hidden-end-task-group-shrinks-the-frame.test.ts` | 5 | FR-019, UC-008 | - | - | - | - | - | - | - |
@@ -1515,6 +1517,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/cr-973-a-redraw-keeps-the-focus-on-the-tabbed-button.test.ts` | 11 | - | - | - | - | - | - | - | - |
 | `tests/unit/cr-976-forget-replaced-document.test.ts` | 10 | FR-085, FR-099 | - | - | EL-17, RS-27, SL-1, UF-239 | - | - | - | - |
 | `tests/unit/cr-978-the-palette-band-settles-under-rounding.test.ts` | 2 | - | - | - | S-535 | - | - | - | - |
+| `tests/unit/cr-984-rows-in-tree-order.test.ts` | 2 | - | - | - | EX-61 | - | - | - | - |
 | `tests/unit/dfc-1620-an-fs-chain-that-starts-the-next-morning-carries-the-whole-delay.test.ts` | 4 | - | - | T-313, T-314 | BD-2, BD-4, S-128 | - | - | - | - |
 | `tests/unit/dfc-1991-sl-4-a-shift-drag-keeps-the-selection.test.ts` | 8 | - | - | T-206, T-270 | PE-1, S-208, SL-4, SL-7a, TC-5 | - | - | - | - |
 | `tests/unit/dfc-2571-the-actual-floor-while-time-is-shown.test.ts` | 13 | FR-011 | - | T-378 | GO-3, GO-5, IV-21, SG-1, SG-2 | - | - | - | - |

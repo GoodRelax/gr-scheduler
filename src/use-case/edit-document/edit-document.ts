@@ -78,6 +78,7 @@ export {
 } from './edit-document-settings'
 
 import { EDIT_TASK_CLEARS, editTask, type TaskCommand } from './edit-task'
+import { reusedUidRefusalOf } from './task-paste'
 import { actualOrderRefusalOf } from './task-plan-actual'
 import { editTaskGroup, type TaskGroupCommand } from './edit-task-group'
 import { acceptedTaskGroupClears } from './task-group-look'
@@ -1069,28 +1070,12 @@ function withinUidCeiling(command: DocumentCommand, result: EditResult): EditRes
   return refusedEdit([reject(command.type, 'AT-20', what, 'uidLimitReached')])
 }
 
-// Spec: IMPS-2392, IV-1
+// Spec: IMPS-2392
 /** @purity pure */
-function withReusedUidRefused(before: Document, command: DocumentCommand, result: EditResult): EditResult {
+function withReusedUidRefused(document: Document, command: DocumentCommand, result: EditResult): EditResult {
   if (!result.ok) return result
-  const highestBefore = before.scheduleData.highestIssuedUid ?? 0
-  const highestAfter = result.document.scheduleData.highestIssuedUid ?? 0
-  if (highestAfter <= highestBefore) return result
-
-  const listsBefore = listsOf(before.scheduleData)
-  const listsAfter = listsOf(result.document.scheduleData)
-  for (const listName of ['tasks', 'resources', 'assignments', 'calendars'] as const) {
-    const hasNewRow = listsAfter[listName].length > listsBefore[listName].length
-    if (!hasNewRow) continue
-    const seenUids = new Set<number>()
-    for (const { uid } of listsAfter[listName]) {
-      const isInIssuedRange = uid > highestBefore && uid <= highestAfter
-      if (!isInIssuedRange) continue
-      if (seenUids.has(uid)) return refusedEdit([reject(command.type, 'IV-1', `the uid ${uid} is already in use in ${listName}`)])
-      seenUids.add(uid)
-    }
-  }
-  return result
+  const refusal = reusedUidRefusalOf(document, result.document, command.type)
+  return refusal === null ? result : refusedEdit([refusal])
 }
 
 // <generated -- do not edit by hand>

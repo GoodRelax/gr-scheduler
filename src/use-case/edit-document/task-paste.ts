@@ -11,7 +11,7 @@ import {
   textOfInstant,
   withPredecessorLinks,
 } from '../../entity/document-model/schedule/schedule'
-import type { EditResult } from './edit-document'
+import type { EditResult, Refusal } from './edit-document'
 import { acceptedEdit, listsOf, refusedEdit, reject, withOptional, withScheduleData } from './edit-document'
 import type { PastePlacement, TaskCommandOf } from './edit-task'
 import { wbsSubtreesOf } from './edit-task-group'
@@ -27,6 +27,29 @@ export function newlyIssuedUidsOf(data: ScheduleData, uids: readonly number[]):
   const uidOf = new Map<number, number>()
   for (const uid of uids) uidOf.set(uid, ++mark)
   return { uidOf, mark }
+}
+
+// Spec: IMPS-2392, IV-1
+/** @purity pure */
+export function reusedUidRefusalOf(before: Document, after: Document, command: string): Refusal | null {
+  const highestBefore = before.scheduleData.highestIssuedUid ?? 0
+  const highestAfter = after.scheduleData.highestIssuedUid ?? 0
+  if (highestAfter <= highestBefore) return null
+
+  const listsBefore = listsOf(before.scheduleData)
+  const listsAfter = listsOf(after.scheduleData)
+  for (const listName of ['tasks', 'resources', 'assignments', 'calendars'] as const) {
+    const hasNewRow = listsAfter[listName].length > listsBefore[listName].length
+    if (!hasNewRow) continue
+    const seenUids = new Set<number>()
+    for (const { uid } of listsAfter[listName]) {
+      const isInIssuedRange = uid > highestBefore && uid <= highestAfter
+      if (!isInIssuedRange) continue
+      if (seenUids.has(uid)) return reject(command, 'IV-1', `the uid ${uid} is already in use in ${listName}`)
+      seenUids.add(uid)
+    }
+  }
+  return null
 }
 
 // Spec: CM-8, FR-033, DU-1, IMPS-295
