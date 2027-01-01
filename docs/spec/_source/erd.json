@@ -842,15 +842,15 @@
      "seat": 181,
      "name": "calendars",
      "type": "`Calendar[]`",
-     "required": false,
+     "required": true,
      "key": "",
      "origin": "GRS",
      "exchange": "",
      "meaning": {
-      "ja": "カレンダー。GRS は、project.calendarUid が指すカレンダーのほかのカレンダーを、MSPDI へ書き戻すためだけに持つ"
+      "ja": "カレンダーを 1 つ以上書く。GRS が稼働日を数えるカレンダーは、dayWorking が true の weekDays の項目を 1 つ以上持たなければならない。どちらかの決まりを破る GRS JSON ファイルを、GRS は開かない。カレンダー。GRS は、project.calendarUid が指すカレンダーのほかのカレンダーを、MSPDI へ書き戻すためだけに持つ"
      },
      "schemaNote": {
-      "en": "GRS keeps the calendars other than the one that project.calendarUid names only to write the other calendars back to MSPDI."
+      "en": "Write at least one calendar. The calendar with which GRS counts working days must have at least one weekDays item with dayWorking true. GRS refuses to open a GRS JSON file that breaks either rule. GRS keeps the calendars other than the one that project.calendarUid names only to write the other calendars back to MSPDI."
      },
      "schema": {
       "type": "array",
@@ -927,10 +927,10 @@
      "origin": "GRS",
      "exchange": "",
      "meaning": {
-      "ja": "タスク。スケジュールのタスク。各項目は 1 つのタスクか 1 つのマイルストーンである。WBS の中の位置は、この配列の順ではなく、parentTaskUid と siblingIndex が決める"
+      "ja": "タスク。スケジュールのタスク。各項目は 1 つのタスクか 1 つのマイルストーンである。WBS の中の位置は、この配列の順ではなく、parentTaskUid と siblingIndex が決める。GRS は、GRS JSON ファイルを開くとき、どのタスクの start と finish も書かれたとおりに保つ。GRS は、親タスクの日付を子タスクから計算せず、predecessorLinks に合わせてタスクを動かさない"
      },
      "schemaNote": {
-      "en": "The tasks of the schedule: each item is one task or one milestone. The place of a task in the WBS comes from parentTaskUid and siblingIndex, not from the order of the tasks list."
+      "en": "The tasks of the schedule: each item is one task or one milestone. The place of a task in the WBS comes from parentTaskUid and siblingIndex, not from the order of the tasks list. When GRS opens a GRS JSON file, GRS keeps the start and the finish of every task as written: GRS does not calculate the dates of a parent task from the child tasks, and does not move a task to satisfy predecessorLinks."
      },
      "schema": {
       "type": "array",
@@ -1162,15 +1162,15 @@
      "seat": 197,
      "name": "taskGroups",
      "type": "`TaskGroup[]`",
-     "required": false,
+     "required": true,
      "key": "",
      "origin": "GRS",
      "exchange": "",
      "meaning": {
-      "ja": "タスクグループ。タスクグループはチャートの 1 行（タスクグループレーン）で、GRS は grs.taskGroupId でそのタスクグループを指すタスクを、すべてその行に描く。タスクグループは、WBS のタスクの親子とは別の、自分の木を作る。この配列は深さ優先で並べる"
+      "ja": "タスクグループ。タスクグループはチャートの 1 行（タスクグループレーン）で、GRS は grs.taskGroupId でそのタスクグループを指すタスクを、すべてその行に描く。タスクグループは、WBS のタスクの親子とは別の、自分の木を作る。この配列は深さ優先で並べる。タスクグループを 1 つ以上書く。タスクグループの入れ子は深さ 5 までで、一番上のタスクグループを深さ 1 と数える。タスクグループが無いか、深さ 5 より深いタスクグループを持つ GRS JSON ファイルを、GRS は開かない"
      },
      "schemaNote": {
-      "en": "The task groups. A task group is one row of the Schedule Canvas, a Task Group Lane, where GRS draws every task that names the task group in grs.taskGroupId. Task groups nest in a separate tree, apart from the parent and child tasks of the WBS; the taskGroups list holds the task groups depth first."
+      "en": "The task groups. A task group is one row of the Schedule Canvas, a Task Group Lane, where GRS draws every task that names the task group in grs.taskGroupId. Task groups nest in a separate tree, apart from the parent and child tasks of the WBS; the taskGroups list holds the task groups depth first. Write at least one task group. Task groups nest to depth 5 at most, where a top-level task group has depth 1. GRS refuses to open a GRS JSON file that has no task group or a task group deeper than depth 5."
      },
      "schema": {
       "type": "array",
@@ -1467,10 +1467,10 @@
      "origin": "Consume",
      "exchange": "Project/CalendarUID",
      "meaning": {
-      "ja": "稼働日を数えるカレンダー。このキーが無いか、calendars[] のどの uid にも当たらないとき、GRS は isBaseCalendar が true の最初のカレンダーを使い、それも無ければ組み込みの月曜〜金曜のカレンダーを使う"
+      "ja": "稼働日を数えるカレンダー。このキーが無いか、calendars[] のどの uid にも当たらないとき、GRS は isBaseCalendar が true の最初のカレンダーを使い、それも無ければ組み込みの月曜〜金曜のカレンダーを使う。組み込みのカレンダーは、calendars が無い事を補わない。GRS は、カレンダーの無い GRS JSON ファイルを開かない"
      },
      "schemaNote": {
-      "en": "When the key is absent or matches no uid in calendars[], GRS uses the first calendar with isBaseCalendar true, or else a built-in Monday-to-Friday calendar."
+      "en": "When the key is absent or matches no uid in calendars[], GRS uses the first calendar with isBaseCalendar true, or else a built-in Monday-to-Friday calendar. The built-in calendar does not make up for a missing calendars list: GRS refuses to open a GRS JSON file without a calendar."
      },
      "schema": {
       "$ref": "#/$defs/Uid"
@@ -3272,10 +3272,10 @@
      "origin": "GRS",
      "exchange": "",
      "meaning": {
-      "ja": "親のタスクグループ（最上位では書かない）。キーが無いとき、そのタスクグループは最上位のタスクグループ（深さ 1）である"
+      "ja": "親のタスクグループ（最上位では書かない）。キーが無いとき、そのタスクグループは最上位のタスクグループ（深さ 1）である。深さの上限は 5 である"
      },
      "schemaNote": {
-      "en": "When the key is absent, the task group is a top-level task group (depth 1)."
+      "en": "When the key is absent, the task group is a top-level task group (depth 1). The depth limit is 5."
      },
      "schema": {
       "$ref": "#/$defs/Uuid"
@@ -5120,7 +5120,19 @@
    "carry": false,
    "schema": {
     "type": "object",
-    "additionalProperties": false
+    "additionalProperties": false,
+    "anyOf": [
+     {
+      "required": [
+       "fill"
+      ]
+     },
+     {
+      "required": [
+       "stroke"
+      ]
+     }
+    ]
    },
    "traces": [
     "FR-007",
@@ -5195,10 +5207,10 @@
      "origin": "GRS",
      "exchange": "",
      "meaning": {
-      "ja": "塗り。予定バー（マイルストーンではマイルストーンマーク）の塗り。キーが無いと塗りは無い"
+      "ja": "塗り。予定バー（マイルストーンではマイルストーンマーク）の塗り。キーが無いと塗りは無い。fill か stroke か、両方を書く。fill も stroke も無いタスクを持つ GRS JSON ファイルを、GRS は開かない"
      },
      "schemaNote": {
-      "en": "The fill of the Plan Bar, or of the Milestone Mark for a milestone. No key means no fill."
+      "en": "The fill of the Plan Bar, or of the Milestone Mark for a milestone. No key means no fill. Write fill, stroke or both: GRS refuses to open a GRS JSON file in which a task has neither fill nor stroke."
      },
      "schema": {
       "$ref": "#/$defs/ShapeStyle/properties/fill"

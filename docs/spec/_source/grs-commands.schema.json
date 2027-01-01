@@ -920,7 +920,7 @@
         "color"
        ],
        "additionalProperties": false,
-       "description": "The fill of the Plan Bar, or of the Milestone Mark for a milestone. No key means no fill."
+       "description": "The fill of the Plan Bar, or of the Milestone Mark for a milestone. No key means no fill. Write fill, stroke or both: GRS refuses to open a GRS JSON file in which a task has neither fill nor stroke."
       },
       "stroke": {
        "type": "object",
@@ -1120,7 +1120,7 @@
      "type": "string",
      "format": "uuid",
      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
-     "description": "When the key is absent, the task group is a top-level task group (depth 1)."
+     "description": "When the key is absent, the task group is a top-level task group (depth 1). The depth limit is 5."
     },
     "name": {
      "type": "string",
@@ -1192,7 +1192,7 @@
      "type": "string",
      "format": "uuid",
      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
-     "description": "When the key is absent, the task group is a top-level task group (depth 1)."
+     "description": "When the key is absent, the task group is a top-level task group (depth 1). The depth limit is 5."
     },
     "newTaskGroupIdBySourceTaskGroupId": {
      "type": "object",
@@ -1461,7 +1461,7 @@
      "type": "string",
      "format": "uuid",
      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
-     "description": "When the key is absent, the task group is a top-level task group (depth 1)."
+     "description": "When the key is absent, the task group is a top-level task group (depth 1). The depth limit is 5."
     },
     "orderedTaskGroupIds": {
      "type": "array",
@@ -1729,7 +1729,7 @@
      "type": "string",
      "format": "uuid",
      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
-     "description": "When the key is absent, the task group is a top-level task group (depth 1)."
+     "description": "When the key is absent, the task group is a top-level task group (depth 1). The depth limit is 5."
     },
     "siblingIndex": {
      "type": "integer",

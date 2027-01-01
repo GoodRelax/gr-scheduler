@@ -190,7 +190,8 @@ def self_test(schema, skeleton):
                 '"00000000-0000-4000-8000-000000000002"}], "tasks": [{"uid": 1, '
                 '"start": "2026-04-06T08:00:00", "finish": "2026-04-06T17:00:00", '
                 '"grs": {"taskGroupId": "00000000-0000-4000-8000-000000000002", '
-                '"style": {"taskShape": "rectangle"}}}]}\n```\n'
+                '"style": {"taskShape": "rectangle", "fill": {"color": '
+                '{"type": "palette", "name": "orange"}}}}}]}\n```\n'
                 % (prose, extra_prose))
 
     bad = prompt('"lineWeight": 1').replace(' grs style', ' style')
