@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 697 | 8933 | 9 | 0 | 13 | 7 |
+| `contract` | TS-5 | VT-2 | 697 | 8937 | 11 | 0 | 13 | 7 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 230 | 1516 | 2 | 0 | 0 | 0 |
 | `unit` | TS-6 | - | 351 | 5742 | 0 | 1 | 2 | 5 |
 | `use-case` | TS-1 | VT-1 | 23 | 41 | 0 | 0 | 0 | 0 |
-| **all** | | | 1307 | 16325 | 11 | 1 | 15 | 12 |
+| **all** | | | 1307 | 16329 | 13 | 1 | 15 | 12 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -59,12 +59,12 @@ Nodes with the prefixes `FR`, `NFR`, `UC`, `SWS`. A node named only in a test of
 | `tests/unit/gr-scheduler-cli/file-publication.test.ts` | - |
 | `tests/unit/grs-json-converter/semver-1-to-2.test.ts` | - |
 
-## 5. Expected-to-fail cases (11)
+## 5. Expected-to-fail cases (13)
 
 `it.fails` / `test.fail` / `specMismatch(...)`. The ledger row is a `DFC-` ID on the mark's
 line, the three lines above it, or its title; failing that, the `known-red.txt` lines of the
 file whose case text the title contains ("via known-red"). "none" means no ledger row is
-named either way: 8 of 11.
+named either way: 8 of 13.
 
 | file | case or reason | ledger row |
 | --- | --- | --- |
@@ -73,6 +73,8 @@ named either way: 8 of 11.
 | `tests/contract/cr-757-fo-17-the-settings-row-asks-then-moves.test.ts` | UN-13 / FR-159: ${FR_159_ONE_UNDO} -- S-77 scrollDate is back too | none |
 | `tests/contract/cr-757-qn-15-wh-11-what-the-question-shows.test.ts` | a dateless milestone (read as 17:00, the end of the last span) is not counted outside a... | none |
 | `tests/contract/cr-757-qn-15-wh-11-what-the-question-shows.test.ts` | a milestone written at 17:00 (its WT-5 default time) is not counted outside after the move | none |
+| `tests/contract/cr-993-a-merge-without-a-project-uid.contract.test.ts` | Given one task of the original renamed in the document, when the original returns, then... | DFC-4186 |
+| `tests/contract/cr-993-a-merge-without-a-project-uid.contract.test.ts` | Given a new task whose uid an added task holds, when the original returns, then the add... | DFC-4186 |
 | `tests/contract/document-invariants.contract.test.ts` | $row is reported for $member too | none |
 | `tests/contract/e24-paste-refused-while-several-task-groups-are-chosen.test.ts` | ${EDIT_PERMISSION_FOLLOWS_THE_CHOSEN_TASK_GROUP} -- one Task from an editPermission tas... | DFC-730 |
 | `tests/contract/state-machine-gesture.contract.test.ts` | %s (DFC-687) | DFC-687 |
@@ -877,7 +879,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-981-a-press-that-writes-many-task-groups-reads-each-task-once.contract.test.ts` | 6 | - | - | - | AV-22, HF-10, IC-74, IV-14, WS-3 | - | - | - | - |
 | `tests/contract/cr-984-an-added-task-stays-in-the-saved-file.contract.test.ts` | 30 | FR-001, FR-008, FR-015, FR-022, FR-023, FR-024, FR-028, FR-033, FR-056, FR-057, FR-064, FR-088, FR-095, FR-397 | - | - | BK-4, EX-61, IV-1, MG-19, MG-20, NT-6, OP-20, RS-146, TC-2 | - | - | - | - |
 | `tests/contract/cr-993-a-merge-asks-about-the-task-it-overwrites.contract.test.ts` | 1 | FR-022, FR-056, UC-014 | - | - | MG-3, MG-15 | - | - | - | - |
-| `tests/contract/cr-993-a-merge-without-a-project-uid.contract.test.ts` | 14 | FR-022, FR-056, UC-014 | - | - | MG-1, MG-3 | - | - | - | - |
+| `tests/contract/cr-993-a-merge-without-a-project-uid.contract.test.ts` | 18 | FR-022, FR-056, UC-014 | - | - | MG-1, MG-3 | - | - | 2: DFC-4186, DFC-4186 | - |
 | `tests/contract/dfc-1000-hf-10-the-open-all-stance-counts-every-placed-task-group.test.ts` | 10 | - | - | T-051, T-109 | HF-2, HF-10, IC-58, IC-74, RS-31 | - | - | - | - |
 | `tests/contract/dfc-1013-tl-12-the-delay-days-are-told-only-in-the-ez-6-tip.test.ts` | 8 | FR-047 | - | T-038, T-348 | DG-4, DX-10, EZ-6, OC-8, TL-12 | - | - | - | - |
 | `tests/contract/dfc-1015-fr-019-a-hidden-end-task-group-shrinks-the-frame.test.ts` | 5 | FR-019, UC-008 | - | - | - | - | - | - | - |

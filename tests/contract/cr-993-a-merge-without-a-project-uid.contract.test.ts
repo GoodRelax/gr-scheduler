@@ -46,6 +46,12 @@ function withSecondTask(document: Document, parts: { readonly name?: string; rea
   return { ...document, scheduleData: { ...document.scheduleData, tasks } }
 }
 
+/** @purity pure */
+function withDesign(document: Document, parts: Partial<ReturnType<typeof tasksOf>[number]>): Document {
+  const tasks = tasksOf(document).map((task) => task.uid === 1 ? { ...task, ...parts } : task)
+  return { ...document, scheduleData: { ...document.scheduleData, tasks } }
+}
+
 // Why: an MSPDI export writes the actual days of a started task as Start and Finish, so the copy comes back with other planned days.
 /** @purity pure */
 function withDesignStartedLate(document: Document): Document {
@@ -118,6 +124,16 @@ describe.each(FORMATS)('Merging %s without a project UID', (format) => {
     expect(tasksOf(accepted(merge(current, copy, format, ALL_SAME)).document)[1]).toEqual(tasksOf(current)[1])
   })
 
+  it.each([
+    ['actualStop', '2027-01-06T17:00:00', '2027-01-07T17:00:00'],
+    ['actualFinish', '2027-01-12T17:00:00', '2027-01-13T17:00:00'],
+  ] as const)('Given two started plans whose %s alone tells them apart, when the export of one returns, then that one is proposed', (column, mine, theirs) => {
+    const own = withDesign(original, { actualStart: '2027-01-05T08:00:00', [column]: mine })
+    const added = withDesign(other, { actualStart: '2027-01-05T08:00:00', [column]: theirs })
+    const current = accepted(merge(own, exportedCopyOf(added, format), format, ALL_DIFFERENT)).document
+    expect(candidateUidsOf(current, exportedCopyOf(own, format), format)).toEqual([1])
+  })
+
   it('Given the days of one plan written without a time, when the file returns, then the same plan is proposed', () => {
     const tasks = tasksOf(original).map((task) => ({ ...task, start: '2027-01-04', finish: '2027-01-08' }))
     const file = { ...original, scheduleData: { ...original.scheduleData, tasks } }
@@ -175,6 +191,36 @@ describe.each(FORMATS)('Merging %s without a project UID', (format) => {
     const file = exportedCopyOf(withUnnamedTasks(format, 2), format)
     expect(candidateUidsOf(current, file, format)).toEqual([1])
     expect(accepted(merge(current, file, format, ALL_SAME)).report.addedTaskUids).toHaveLength(1)
+  })
+})
+
+// Spec: UC-014, FR-056, FR-022, MG-3
+// Why: both files hold the same uids and names, and the finish alone differs; the merges are made out here, so a broken premise stops the file.
+describe.each(FORMATS)('Merging %s into a plan changed since the last merge', (format) => {
+  const original = exportedCopyOf(withSecondTask(DESIGN, { name: 'Test' }), format)
+  const other = exportedCopyOf(withSecondTask(OTHER_DESIGN, { name: 'Test', finish: LATER }), format)
+  const both = accepted(merge(original, other, format, ALL_DIFFERENT)).document
+  const renamed = withDesign(both, { name: 'Design review' })
+  const addedUid = tasksOf(both)[2]!.uid
+  const training = { ...tasksOf(original)[0]!, uid: addedUid, siblingIndex: 2, name: 'Training' }
+  const grown = exportedCopyOf({ ...original, scheduleData: { ...original.scheduleData, tasks: [...tasksOf(original), training] } }, format)
+  const afterRename = accepted(merge(renamed, original, format, ALL_SAME)).document
+  const afterGrowth = accepted(merge(both, grown, format, ALL_SAME)).document
+
+  it('Given the two plans kept separate, when nothing returns yet, then the added plan holds its own two tasks', () => {
+    expect(tasksOf(both).map((task) => [task.name, task.finish])).toEqual([
+      ['Design', '2027-01-08T17:00:00'], ['Test', '2027-01-08T17:00:00'], ['Design', LATER], ['Test', LATER],
+    ])
+  })
+
+  // Temporary: MG-3 compares the count of names before the count of days, so one renamed task hands the merge to the other file (DFC-4186). Until: DFC-4186 is fixed.
+  it.fails('Given one task of the original renamed in the document, when the original returns, then the added plan stays unchanged (DFC-4186)', () => {
+    expect(tasksOf(afterRename).slice(2, 4)).toEqual(tasksOf(both).slice(2, 4))
+  })
+
+  // Temporary: without a previous version IMPS-903 pairs by uid alone, so a new task takes the place of a task of the other file (DFC-4186). Until: DFC-4186 is fixed.
+  it.fails('Given a new task whose uid an added task holds, when the original returns, then the added plan stays unchanged (DFC-4186)', () => {
+    expect(tasksOf(afterGrowth).slice(2, 4)).toEqual(tasksOf(both).slice(2, 4))
   })
 })
 
