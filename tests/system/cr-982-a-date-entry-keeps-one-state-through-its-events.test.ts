@@ -1,4 +1,4 @@
-// File: cr-982-a-date-entry-keeps-one-state-through-its-events.test: CR-982 on the shipped build: SCN-797 to SCN-800 -- a date of a table window emptied, taken back, undone, closed under, and typed in the Japanese order (IN-4, IN-6, FM-8, SV-7).
+// File: cr-982-a-date-entry-keeps-one-state-through-its-events.test: CR-982 on the shipped build: SCN-877 to SCN-880 -- a date of a table window emptied, taken back, undone, closed under, and typed in the Japanese order (IN-4, IN-6, FM-8, SV-7).
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { pressEntrance, settle } from './cr-570-tree-state-stage'
@@ -39,7 +39,7 @@ async function inStage(language: string, rows: number, steps: (page: Page) => Pr
 // Spec: IN-6, IMPS-664
 for (const [language, digits] of ORDERS) {
   for (const isTicked of [false, true]) {
-    test(`SCN-797 UC-015: a fix date emptied and typed anew puts the new day into the schedule (${language}, ${isTicked ? 'ticked' : 'unticked'})`, async () => {
+    test(`SCN-877 UC-015: a fix date emptied and typed anew puts the new day into the schedule (${language}, ${isTicked ? 'ticked' : 'unticked'})`, async () => {
       await inStage(language, 1, async (page) => {
         await openFixDate(page)
         if (isTicked) {
@@ -58,7 +58,7 @@ for (const [language, digits] of ORDERS) {
   }
 
   // Spec: SV-7, S-119, S-120
-  test(`SCN-800 UC-015: eight digits typed straight on are the day of a bound, and take the place of the day that stood (${language})`, async () => {
+  test(`SCN-880 UC-015: eight digits typed straight on are the day of a bound, and take the place of the day that stood (${language})`, async () => {
     await inStage(language, TASKS, async (page) => {
       await openBound(page)
       for (const typed of [digits, digits.replace('2027', '2026')]) {
@@ -73,7 +73,7 @@ for (const [language, digits] of ORDERS) {
 
 // Spec: IN-4, UN-20
 for (const [name, between, isStanding] of [['taken by Enter stays', null, true], ['undone stays undone', 'Control+z', false]] as const) {
-  test(`SCN-798 UC-015: Esc after a bound: the day ${name}`, async () => {
+  test(`SCN-878 UC-015: Esc after a bound: the day ${name}`, async () => {
     await inStage('en', TASKS, async (page) => {
       const before = await page.locator(ROWS).count()
       await openBound(page)
@@ -101,7 +101,7 @@ async function framesAskedByMoves(page: Page): Promise<number> {
 }
 
 // Spec: IN-6, NFR-010
-test('SCN-799 UC-015: the report closed right after a day is typed leaves nothing that asks for a frame', async () => {
+test('SCN-879 UC-015: the report closed right after a day is typed leaves nothing that asks for a frame', async () => {
   await inStage('en', 1, async (page) => {
     await openFixDate(page)
     await typeWhole(page)

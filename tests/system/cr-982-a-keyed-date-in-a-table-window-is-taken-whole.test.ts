@@ -1,4 +1,4 @@
-// File: cr-982-a-keyed-date-in-a-table-window-is-taken-whole.test: CR-982 on the shipped build: SCN-790 / SCN-791 -- a day typed digit by digit into a fix proposal or a date filter of a table window is the day that is used (IN-6, FM-8, SV-7).
+// File: cr-982-a-keyed-date-in-a-table-window-is-taken-whole.test: CR-982 on the shipped build: SCN-870 / SCN-871 -- a day typed digit by digit into a fix proposal or a date filter of a table window is the day that is used (IN-6, FM-8, SV-7).
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { pressEntrance, settle } from './cr-570-tree-state-stage'
@@ -30,7 +30,7 @@ async function typeDay(page: Page, selector: string): Promise<void> {
   }
 }
 
-test('SCN-790 UC-015: a day typed into a fix proposal and then Overwrite and Fix put that very day into the schedule @UC-015.OK', async () => {
+test('SCN-870 UC-015: a day typed into a fix proposal and then Overwrite and Fix put that very day into the schedule @UC-015.OK', async () => {
   const { page, close } = await reportOpened(browser)
   try {
     await pressEntrance(page, SHOW_PROPOSALS)
@@ -43,7 +43,7 @@ test('SCN-790 UC-015: a day typed into a fix proposal and then Overwrite and Fix
   }
 })
 
-test('SCN-790 UC-015: Esc takes a typed day back and leaves the window open', async () => {
+test('SCN-870 UC-015: Esc takes a typed day back and leaves the window open', async () => {
   const { page, close } = await reportOpened(browser)
   try {
     await pressEntrance(page, SHOW_PROPOSALS)
@@ -58,7 +58,7 @@ test('SCN-790 UC-015: Esc takes a typed day back and leaves the window open', as
   }
 })
 
-test('SCN-791 UC-015: a day typed into a bound of a date filter stays as typed', async () => {
+test('SCN-871 UC-015: a day typed into a bound of a date filter stays as typed', async () => {
   const { page, close } = await reportOpened(browser)
   try {
     await page.locator(START_FILTER).first().click()
@@ -80,7 +80,7 @@ test('SCN-791 UC-015: a day typed into a bound of a date filter stays as typed',
   }
 })
 
-test('SCN-791 UC-015: a day typed into a bound stays when the press that leaves it closes the filter', async () => {
+test('SCN-871 UC-015: a day typed into a bound stays when the press that leaves it closes the filter', async () => {
   const { page, close } = await reportOpened(browser)
   try {
     await page.locator(START_FILTER).first().click()
@@ -97,7 +97,7 @@ test('SCN-791 UC-015: a day typed into a bound stays when the press that leaves 
   }
 })
 
-test('SCN-792 UC-015: Delete in the date of a fix proposal deletes no selected task', async () => {
+test('SCN-872 UC-015: Delete in the date of a fix proposal deletes no selected task', async () => {
   const { page, close } = await reportOpened(browser)
   try {
     const count = async (): Promise<number> => (await readDocumentOf(page)).scheduleData.tasks.length
@@ -185,7 +185,7 @@ for (const [name, open] of [['the date of a fix proposal', openFixDate], ['a bou
     ['after a day is typed and a task is pressed', async (page) => (await typeWhole(page), await pressTask(page, 2)), TAKEN_BY_THE_SCHEDULE],
   ]
   for (const [place, go, answered] of rows) {
-    test(`SCN-793 UC-015: ${name}: the keys ${place}`, async () => {
+    test(`SCN-873 UC-015: ${name}: the keys ${place}`, async () => {
       const { page, close } = await reportOpened(browser, TASKS)
       try {
         await pressTask(page, 3)
@@ -199,7 +199,7 @@ for (const [name, open] of [['the date of a fix proposal', openFixDate], ['a bou
   }
 }
 
-test('SCN-794 UC-015: a bound emptied part by part is taken as empty by the key that clears the last part', async () => {
+test('SCN-874 UC-015: a bound emptied part by part is taken as empty by the key that clears the last part', async () => {
   const { page, close } = await reportOpened(browser, TASKS)
   try {
     const rows = page.locator('[data-role="Delay Diagnosis Report"] tbody tr')
@@ -218,7 +218,7 @@ test('SCN-794 UC-015: a bound emptied part by part is taken as empty by the key 
   }
 })
 
-test('SCN-795 UC-015: a fix date emptied after Enter shows the proposed day, unticked, and fixes nothing', async () => {
+test('SCN-875 UC-015: a fix date emptied after Enter shows the proposed day, unticked, and fixes nothing', async () => {
   const { page, close } = await reportOpened(browser)
   try {
     const tick = page.locator(`${PROPOSALS} input[data-delay-fix-part="check"]`).first()
@@ -239,7 +239,7 @@ test('SCN-795 UC-015: a fix date emptied after Enter shows the proposed day, unt
   }
 })
 
-test('SCN-796 UC-015: the window follows the pointer that drags its title bar right after a day is typed (WB-8)', async () => {
+test('SCN-876 UC-015: the window follows the pointer that drags its title bar right after a day is typed (WB-8)', async () => {
   const { page, close } = await reportOpened(browser)
   try {
     await openFixDate(page)

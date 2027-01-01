@@ -126,7 +126,7 @@ function keyedWhole(): Bench {
 }
 
 // Spec: IN-6, FM-8
-describe('SCN-790 a day typed into the After Fix date of a proposal is taken whole', () => {
+describe('SCN-870 a day typed into the After Fix date of a proposal is taken whole', () => {
   it('no digit on the way hands out a value or asks for a frame', () => {
     const at = keyedWhole()
     expect(at.changes()).toEqual([])
@@ -458,7 +458,7 @@ describe('the After Fix date refuses a day outside the range a date may have', (
 })
 
 // Spec: IN-6, SV-7
-describe('SCN-791 a day typed into a bound of a date filter is taken whole', () => {
+describe('SCN-871 a day typed into a bound of a date filter is taken whole', () => {
   it('the bound moves once, when the focus leaves the field', () => {
     const at = bench()
     for (const [pressed, value] of KEYED) at.key(at.since, pressed, value)
