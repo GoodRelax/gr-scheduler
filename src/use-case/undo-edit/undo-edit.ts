@@ -12,6 +12,7 @@ export interface ChangeStep {
   readonly commands: readonly string[]
   // Why: optional so a step built before AM-9 still reads; a step naming no writer is nobody's own (AM-9, AM-10).
   readonly editedBy?: string
+  readonly writerKind?: 'user' | 'agent'
 }
 
 export interface HeldDocument {

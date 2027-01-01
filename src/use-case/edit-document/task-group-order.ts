@@ -204,6 +204,19 @@ function parentTaskAfterTheMove(
   return { parentTaskUid: nearestDerivedTaskUid(data, byId, parent) }
 }
 
+// Spec: GP-1, HM-1
+// Why: the task a move takes to another parent task while the task sits on a task group other than the moved one; null when none.
+/** @purity pure */
+export function taskReparentedFromOutside(data: ScheduleData, command: TaskGroupCommandOf<'moveTaskGroup'>): Task | null {
+  const byId = new Map(listsOf(data).taskGroups.map((one) => [one.id, one]))
+  const moved = byId.get(command.taskGroupId)
+  const parent = command.parentTaskGroupId === undefined ? null : (byId.get(command.parentTaskGroupId) ?? null)
+  const reached = moved === undefined ? null : parentTaskAfterTheMove(data, byId, moved, parent)
+  const task = moved?.representativeTaskUid === undefined ? null : taskByUid(data, moved.representativeTaskUid)
+  if (reached === null || task === null || task.grs.taskGroupId === command.taskGroupId) return null
+  return task.parentTaskUid === reached.parentTaskUid ? null : task
+}
+
 // Spec: HM-12, DU-1
 // Why: undefined is the root; a copy's walk passes the task groups of its own WBS descendants (DU-1), so no loop forms.
 /** @purity pure */

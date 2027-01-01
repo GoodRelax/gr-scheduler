@@ -202,6 +202,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `propertyRowOf` | entry | function | `src/entity/document-model/schedule/delay-fix-methods.ts#propertyRowOf` | PI-1 | 修正案のプロパティの名（`AV-34` の `propertyField`）から 表 T-016 の行を返す。 |
 | `proposeDelayFixes` | entry | function | `src/entity/document-model/schedule/delay-fixes.ts#proposeDelayFixes` | PI-1 | 遅延診断の指摘（表 T-317 の `DX-3`）ごとに、表 T-373 の修正方法で修正案の行を作る（`FR-155`）。 |
 | `ReadInstantOnSide` | entry | type | `src/entity/document-model/schedule/working-calendar.ts#ReadInstantOnSide` | PI-1 | 型。 |
+| `readOnlyTaskGroupIdsOf` | entry | function | `src/entity/document-model/schedule/schedule.ts#readOnlyTaskGroupIdsOf` | PI-1 | 自分で編集グループを名乗るタスクグループの ID の集合 |
 | `Resource` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#Resource` | PI-1 | 型。 |
 | `reversedActualMinutesOf` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#reversedActualMinutesOf` | PI-1 | 終わりが始まりより前の実績の長さ（分、`FR-011` の数え方）。 |
 | `ringMembersOf` | entry | function | `src/entity/document-model/schedule/delay-diagnosis.ts#ringMembersOf` | PI-1 | 依存の向きにたどって互いに行き来できる、2 件以上のタスクの組に属する `uid` の集合。 |
@@ -783,7 +784,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ChangeLogCommand` | entry | type | `src/use-case/edit-document/edit-change-log.ts#ChangeLogCommand` | PI-9 | 型。 |
 | `CommandRefusal` | entry | interface | `src/use-case/edit-document/edit-document.ts#CommandRefusal` | PI-9 | 型。 |
 | `commandRefusalOf` | entry | function | `src/use-case/edit-document/edit-document.ts#commandRefusalOf` | PI-9 | 編集の断り 1 つを `AV-22` の形に直す。 |
-| `CommandRefusalReason` | entry | type | `src/use-case/edit-document/edit-document.ts#CommandRefusalReason` | -- | type CommandRefusalReason = \| 'commandRefused' \| 'malformedRequest' \| 'notDrawnYet' \| 'documentInvalid' \| 'duplicateKey' \| 'danglingReference' \| 'taskParentC... |
+| `CommandRefusalReason` | entry | type | `src/use-case/edit-document/edit-document.ts#CommandRefusalReason` | -- | type CommandRefusalReason = \| 'commandRefused' \| EditorGroupRefusalReason \| 'malformedRequest' \| 'notDrawnYet' \| 'documentInvalid' \| 'duplicateKey' \| 'dangli... |
 | `confirmationOwedBy` | entry | function | `src/use-case/edit-document/deletion-confirmations.ts#confirmationOwedBy` | PI-9 | 削除の書き込みのバッチが 表 T-234 の問い（`QN-1`・`QN-2`・`QN-10`）を負うかを決め、負うなら消える `Task` の名を挙げた問いを返す —— 連鎖は 表 T-050 の `CD-1`・`CD-2`・`CD-6` |
 | `CycledPlanActual` | entry | interface | `src/use-case/edit-document/task-plan-actual.ts#CycledPlanActual` | -- | interface CycledPlanActual |
 | `CycleSurroundings` | entry | interface | `src/use-case/edit-document/task-plan-actual.ts#CycleSurroundings` | -- | interface CycleSurroundings |
@@ -801,6 +802,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `edited` | entry | function | `src/use-case/edit-document/edit-document.ts#acceptedEdit` | -- | function acceptedEdit(document: Document, report: EditReport = NOTHING_TO_TELL): EditResult |
 | `EditedRecord` | entry | type | `src/use-case/edit-document/edit-document.ts#EditedRecord` | -- | type EditedRecord<T> = \| { readonly ok: true; readonly record: T; readonly setPointers: readonly string[] } \| { readonly ok: false; readonly pointer: string;... |
 | `editedRecord` | entry | function | `src/use-case/edit-document/edit-document.ts#editedRecord` | -- | function editedRecord<T extends object, S extends object, C extends string>( held: T, edit: SetAndClear<S, C>, groups: readonly string[], clears: readonly C[... |
+| `EDITOR_GROUP_REFUSAL_REASONS` | entry | const | `src/use-case/edit-document/edit-task-group.ts#EDITOR_GROUP_REFUSAL_REASONS` | PI-9 | 編集グループの規則（表 T-275）で断る理由の名前 2 つ（表 T-400 の `AV-4`）。 |
 | `editProject` | entry | function | `src/use-case/edit-document/edit-project.ts#editProject` | -- | function editProject(document: Document, command: ProjectCommand, writtenAt?: string): EditResult |
 | `EditReport` | entry | interface | `src/use-case/edit-document/edit-document.ts#EditReport` | PI-9 | 型。 |
 | `editResource` | entry | function | `src/use-case/edit-document/edit-resource.ts#editResource` | -- | function editResource(document: Document, command: ResourceCommand): EditResult |
@@ -826,6 +828,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ProgressStatusPlacement` | entry | type | `src/use-case/edit-document/edit-task.ts#ProgressStatusPlacement` | -- | type ProgressStatusPlacement = Omit<TaskCommandOf<'setTaskProgressStatus'>, 'type' \| 'taskUid'> |
 | `ProjectCommand` | entry | type | `src/use-case/edit-document/edit-project.ts#ProjectCommand` | -- | type ProjectCommand = \| |
 | `ProjectProfileFields` | entry | type | `src/use-case/edit-document/edit-project.ts#ProjectProfileFields` | -- | type ProjectProfileFields = EditProjectSet |
+| `READ_ONLY_TASK_GROUP_REFUSAL` | entry | const | `src/use-case/edit-document/edit-task-group.ts#READ_ONLY_TASK_GROUP_REFUSAL` | PI-9 | 読み取り専用のタスクグループに書き込む命令と修正案を断る理由の名前と、AI に返す英語の文 |
 | `reasonOfInvariant` | entry | function | `src/use-case/edit-document/edit-document.ts#reasonOfInvariant` | PI-9 | 文書の不変条件の行（`IV-`）を `AV-22` の理由へ写す |
 | `Refusal` | entry | type | `src/use-case/edit-document/edit-document.ts#Refusal` | PI-9 | 型。 |
 | `refused` | entry | function | `src/use-case/edit-document/edit-document.ts#refusedEdit` | -- | function refusedEdit(refusals: readonly Refusal[]): EditResult |
@@ -859,6 +862,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `wbsSubtreesOf` | entry | function | `src/use-case/edit-document/edit-task-group.ts#wbsSubtreesOf` | PI-9 | `Task` の集合に、`WBS` の配下をすべて足した集合 —— `CD-1`。 |
 | `WholeScheduleShiftCommand` | entry | type | `src/use-case/edit-document/whole-schedule-shift.ts#WholeScheduleShiftCommand` | -- | type WholeScheduleShiftCommand = \| { readonly type: 'shiftScheduleToStartDay'; readonly newStartDay: string } // </generated> const COMMAND_ROW = 'CM-99' |
 | `wholeScheduleShiftPreviewOf` | entry | function | `src/use-case/edit-document/whole-schedule-shift.ts#wholeScheduleShiftPreviewOf` | PI-9 | 全体日程シフトの確認（`QN-15`）に出すもの（表 T-379 の `WH-11`）を、書き込む前に数える。 |
+| `withCarriedPositionsKept` | entry | function | `src/use-case/edit-document/edit-document.ts#withCarriedPositionsKept` | -- | function withCarriedPositionsKept(before: Document, result: EditResult): EditResult |
 | `withLostLeaderLinesRemoved` | entry | function | `src/use-case/edit-document/edit-annotation.ts#withLostLeaderLinesRemoved` | PI-9 | 開いた `GRS JSON` のコメントボックスのうち、線先が同じ文書に無いものの引出し線を外し、外した後の文書と外した本数を答える（`FR-023` の 表 T-646 の `IMPS-2109`）。 |
 | `withOptional` | entry | function | `src/use-case/edit-document/edit-document.ts#withOptional` | PI-9 | 任意の鍵を書く —— 値が無ければ鍵を除く |
 | `withRowReplaced` | entry | function | `src/use-case/edit-document/edit-document.ts#withRowReplaced` | -- | function withRowReplaced<T>(rows: readonly T[], held: T, record: T): readonly T[] |
@@ -897,6 +901,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `EditResourceClear` | file only | type | `src/use-case/edit-document/edit-resource.ts#EditResourceClear` | -- | type EditResourceClear = '/name' |
 | `EditResourceSet` | file only | interface | `src/use-case/edit-document/edit-resource.ts#EditResourceSet` | -- | interface EditResourceSet |
 | `EDIT_TASK_GROUP_CLEARS` | file only | const | `src/use-case/edit-document/edit-task-group.ts#EDIT_TASK_GROUP_CLEARS` | -- | const EDIT_TASK_GROUP_CLEARS: readonly EditTaskGroupClear[] = [ |
+| `editorGroupRefusalOf` | file only | function | `src/use-case/edit-document/edit-task-group.ts#editorGroupRefusalOf` | -- | function editorGroupRefusalOf(schedule: ScheduleData, command: DocumentCommand, isAgent: boolean): Refusal \| null |
+| `EditorGroupRefusalReason` | file only | type | `src/use-case/edit-document/edit-task-group.ts#EditorGroupRefusalReason` | -- | type EditorGroupRefusalReason = (typeof EDITOR_GROUP_REFUSAL_REASONS)[keyof typeof EDITOR_GROUP_REFUSAL_REASONS] |
 | `EditTaskGroupClear` | file only | type | `src/use-case/edit-document/edit-task-group.ts#EditTaskGroupClear` | -- | type EditTaskGroupClear = \| '/name' \| '/style' \| '/minHeightPx' \| '/allowedEditorGroupName' \| '/hyperlinkAddress' \| '/hyperlink' export const EDIT_TASK_GROUP... |
 | `EditTaskGroupSet` | file only | interface | `src/use-case/edit-document/edit-task-group.ts#EditTaskGroupSet` | -- | interface EditTaskGroupSet |
 | `PressedTarget` | file only | type | `src/use-case/edit-document/edit-task-group.ts#PressedTarget` | -- | type PressedTarget = \| { readonly type: 'root' } \| { readonly type: 'taskGroup'; readonly taskGroupId: NonNullable<TaskGroup['id']> } // Spec: T-108, CM-107 ... |
@@ -937,10 +943,12 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ShowModeTransition` | file only | interface | `src/use-case/edit-document/task-group-folding.ts#ShowModeTransition` | -- | interface ShowModeTransition |
 | `acceptedTaskGroupClears` | file only | function | `src/use-case/edit-document/task-group-look.ts#acceptedTaskGroupClears` | -- | function acceptedTaskGroupClears(): readonly string[] |
 | `editTaskGroupFields` | file only | function | `src/use-case/edit-document/task-group-look.ts#editTaskGroupFields` | -- | function editTaskGroupFields( document: Document, command: TaskGroupCommandOf<'editTaskGroup'>, byId: ReadonlyMap<string, TaskGroup>, ): EditResult |
+| `isAllowedEditorGroupNameTouched` | file only | function | `src/use-case/edit-document/task-group-look.ts#isAllowedEditorGroupNameTouched` | -- | function isAllowedEditorGroupNameTouched(command: TaskGroupCommandOf<'editTaskGroup'>): boolean |
 | `createTaskGroup` | file only | function | `src/use-case/edit-document/task-group-naming.ts#createTaskGroup` | -- | function createTaskGroup( document: Document, command: TaskGroupCommandOf<'createTaskGroup'>, byId: ReadonlyMap<string, TaskGroup>, ): EditResult |
 | `moveTaskGroup` | file only | function | `src/use-case/edit-document/task-group-order.ts#moveTaskGroup` | -- | function moveTaskGroup( document: Document, command: TaskGroupCommandOf<'moveTaskGroup'>, byId: ReadonlyMap<string, TaskGroup>, ): EditResult |
 | `nearestDerivedTaskUid` | file only | function | `src/use-case/edit-document/task-group-order.ts#nearestDerivedTaskUid` | -- | function nearestDerivedTaskUid( data: ScheduleData, byId: ReadonlyMap<string, TaskGroup>, targetTaskGroup: TaskGroup \| null, passes: (uid: number) => boolean... |
 | `reorderTaskGroupSiblings` | file only | function | `src/use-case/edit-document/task-group-order.ts#reorderTaskGroupSiblings` | -- | function reorderTaskGroupSiblings( document: Document, command: TaskGroupCommandOf<'reorderTaskGroupSiblings'>, byId: ReadonlyMap<string, TaskGroup>, ): Edit... |
+| `taskReparentedFromOutside` | file only | function | `src/use-case/edit-document/task-group-order.ts#taskReparentedFromOutside` | -- | function taskReparentedFromOutside(data: ScheduleData, command: TaskGroupCommandOf<'moveTaskGroup'>): Task \| null |
 | `withCopiesAfterSource` | file only | function | `src/use-case/edit-document/task-group-order.ts#withCopiesAfterSource` | -- | function withCopiesAfterSource( groups: readonly TaskGroup[], copies: readonly TaskGroup[], source: TaskGroup, copiedRootId: string, ): readonly TaskGroup[] |
 | `copiedTask` | file only | function | `src/use-case/edit-document/task-paste.ts#copiedTask` | -- | function copiedTask(task: Task, chosen: ReadonlySet<number>, uidOf: ReadonlyMap<number, number>): Task |
 | `newlyIssuedUidsOf` | file only | function | `src/use-case/edit-document/task-paste.ts#newlyIssuedUidsOf` | -- | function newlyIssuedUidsOf(data: ScheduleData, uids: readonly number[]): { readonly uidOf: ReadonlyMap<number, number>; readonly mark: number } |
@@ -1107,7 +1115,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `isAgentTable` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#isAgentTable` | -- | function isAgentTable(table: unknown): table is AgentTable |
 | `isMemberName` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#isMemberName` | -- | function isMemberName(api: AgentApi, member: unknown): member is keyof AgentApi |
 | `isParameterized` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#isParameterized` | -- | function isParameterized<TTable extends object>(table: TTable, member: PropertyKey): member is keyof TTable |
-| `issuedFixRowsOf` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#issuedFixRowsOf` | -- | function issuedFixRowsOf(document: Document, fixKeys: readonly string[]): { rows: readonly FixProposalRow[]; unknown: readonly string[] } |
+| `issuedFixRowsOf` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#issuedFixRowsOf` | -- | function issuedFixRowsOf(document: Document, fixKeys: readonly string[]) |
 | `malformedWriteRequestWhat` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#malformedWriteRequestWhat` | -- | function malformedWriteRequestWhat(request: WriteRequest): string \| null |
 | `messageOf` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#messageOf` | -- | function messageOf(thrown: unknown): string |
 | `mspdiOfSnapshot` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#mspdiOfSnapshot` | -- | function mspdiOfSnapshot(snapshot: AgentSnapshot): string |
@@ -2328,7 +2336,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `CommandPalette` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#CommandPalette` | PI-37 | 型。 |
 | `Confirmation` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#Confirmation` | PI-37 | 型。 |
 | `ConfirmationAnswer` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#ConfirmationAnswer` | -- | interface ConfirmationAnswer |
-| `ConfirmationItem` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#ConfirmationItem` | -- | interface ConfirmationItem |
+| `ConfirmationItem` | entry | type | `src/adapter/screen-renderer/screen-renderer.ts#ConfirmationItem` | -- | type ConfirmationItem = FileFlowQuestion['items'][number] |
 | `converterAddress` | entry | function | `src/adapter/screen-renderer/notifications.ts#converterAddress` | PI-37 | alpha の文書を beta へ変える変換のページの宛先 |
 | `dateEntryWidthOf` | entry | function | `src/adapter/screen-renderer/properties-panel.ts#dateEntryWidthOf` | PI-37 | 日付の欄（引数が偽）と、日付と時刻の欄（真）が要る幅を、字の大きさに対する倍率で答える（`FR-006`、`_assets/tbl-settings.md` の 表 T-206 の `S-589`・`S-590`）。 |
 | `DatePlace` | entry | interface | `src/adapter/screen-renderer/notifications.ts#DatePlace` | PI-37 | 型。 |
@@ -3806,4 +3814,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1591 name(s) leave through a public entry (1036 of them published by table T-064), 1890 more are exported by a file and not by its entry.
+Totals: 1595 name(s) leave through a public entry (1039 of them published by table T-064), 1894 more are exported by a file and not by its entry.

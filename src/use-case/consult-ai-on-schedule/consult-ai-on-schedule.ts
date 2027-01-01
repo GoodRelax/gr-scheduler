@@ -17,6 +17,7 @@ export interface AgentChangeUnderReview {
 // Why: only what a step of the undo history says about its writer; the whole step type stays UndoEdit's.
 interface WrittenStep {
   readonly editedBy?: string
+  readonly writerKind?: 'user' | 'agent'
   readonly commands: readonly string[]
 }
 
@@ -26,6 +27,7 @@ interface WrittenStep {
 /** @purity pure */
 export function agentChangeUnderReviewOf(history: EditHistory<WrittenStep>): AgentChangeUnderReview | null {
   const newest = history.done[history.done.length - 1]?.step
-  if (newest === undefined || newest.editedBy === undefined || newest.editedBy === PERSON_WRITER) return null
+  if (newest?.editedBy === undefined) return null
+  if (newest.writerKind === 'user' || (newest.writerKind === undefined && newest.editedBy === PERSON_WRITER)) return null
   return { editedBy: newest.editedBy, commands: newest.commands }
 }

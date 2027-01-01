@@ -3239,6 +3239,11 @@
    "nextStep": {"ja": "UID の大きいファイルの UID を 1 から付け直してから、もう一度合流させてください", "en": "Renumber the UIDs from 1 in the file with the large UIDs, then merge the file again."}
   },
   {
+   "specTableRowId": "RS-147",
+   "text": {"ja": "読み取り専用のタスクグループに書き込むことになるので、ファイルを合流していません。文書は変わっていません", "en": "GRS did not merge the file, because the merge would write to a read-only task group. The document is unchanged."},
+   "nextStep": {"ja": "合流するファイルのコピーから、読み取り専用のタスクグループに書き込むことになるタスクを削除して、もう一度合流させてください", "en": "In a copy of the file, delete the tasks that the merge would write to the read-only task group, then merge the copy."}
+  },
+  {
    "specTableRowId": "RS-96",
    "text": {
     "ja": "読み込んだファイルは MSPDI のスキーマに準拠していないので、開けません",

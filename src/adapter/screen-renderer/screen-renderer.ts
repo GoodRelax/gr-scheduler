@@ -14,6 +14,7 @@ import type { TaskGroupPlacement } from '../../entity/layout-engine/schedule-lay
 import {
   emptySearchWindowSession,
   tableViewOf,
+  type FileFlowQuestion,
   type ScreenSession,
   type SearchWindowSession,
   type VisibilityTable,
@@ -636,11 +637,7 @@ export interface ParentTaskChoice {
   readonly isArmed: boolean
 }
 
-export interface ConfirmationItem {
-  readonly name: string | null
-  readonly isShownOnAnotherTaskGroup: boolean
-  readonly reference?: { readonly kind: 'predecessor' | 'parent'; readonly uid: number | null }
-}
+export type ConfirmationItem = FileFlowQuestion['items'][number]
 
 export interface ConfirmationAnswer {
   readonly answer: string

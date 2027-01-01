@@ -25,7 +25,7 @@ export function acceptedTaskGroupClears(): readonly string[] {
 // Spec: CM-107, FR-111
 // Why: GRS alone holds no group of people, so the key is not written or cleared by a command yet.
 /** @purity pure */
-function isAllowedEditorGroupNameTouched(command: TaskGroupCommandOf<'editTaskGroup'>): boolean {
+export function isAllowedEditorGroupNameTouched(command: TaskGroupCommandOf<'editTaskGroup'>): boolean {
   return command.set?.allowedEditorGroupName !== undefined || (command.clear ?? []).includes(NOT_IMPLEMENTED_POINTER)
 }
 

@@ -175,7 +175,9 @@ export function confirmationElement(host: Document, confirmation: Confirmation):
     line.textContent = item.name
     if (item.isShownOnAnotherTaskGroup) {
       const mark = made(host, 'span', STYLE.confirmationMark)
-      mark.textContent = confirmation.shownOnAnotherTaskGroupMark
+      mark.textContent = item.taskGroupName
+        ? `${confirmation.shownOnAnotherTaskGroupMark} ${item.taskGroupName}`
+        : confirmation.shownOnAnotherTaskGroupMark
       line.append(mark)
     }
     return line

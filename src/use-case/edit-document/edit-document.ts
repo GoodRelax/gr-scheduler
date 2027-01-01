@@ -39,7 +39,7 @@ export type {
 export { switchTaskToNextProgressStatus, withTaskSubtreesDropped } from './edit-task'
 export { actualToPlannedDurationPercent, actualToPlannedDurationPercentCounterOf } from './actual-to-planned-duration-percent'
 export type { TaskGroupCommand } from './edit-task-group'
-export { wbsSubtreesOf } from './edit-task-group'
+export { EDITOR_GROUP_REFUSAL_REASONS, READ_ONLY_TASK_GROUP_REFUSAL, wbsSubtreesOf } from './edit-task-group'
 export { pastedUidsOf } from './task-paste'
 export { showModeWritesFor } from './task-group-folding'
 export type { ShowModeEvent } from './task-group-folding'
@@ -79,7 +79,7 @@ export {
 import { EDIT_TASK_CLEARS, editTask, type TaskCommand } from './edit-task'
 import { issuedUidRefusalOf } from './task-create'
 import { actualOrderRefusalOf } from './task-plan-actual'
-import { editTaskGroup, type TaskGroupCommand } from './edit-task-group'
+import { editorGroupRefusalOf, editTaskGroup, type EditorGroupRefusalReason, type TaskGroupCommand } from './edit-task-group'
 import { acceptedTaskGroupClears } from './task-group-look'
 import { editDependency, type DependencyCommand } from './edit-dependency'
 import { commentBoxClears, editAnnotation, NO_DRAWN_TIPS, type AnnotationCommand, type DrawnTipLanePercents } from './edit-annotation'
@@ -115,6 +115,7 @@ export interface RuleRefusal {
   readonly rule: string
   readonly reasonCategory?:
     | 'bothEndsAreOneTask'
+    | EditorGroupRefusalReason
     | 'fieldSetAndCleared'
     | 'malformedRequest'
     | 'notImplemented'
@@ -177,6 +178,7 @@ export function reject(
 // Why: the AV-4 reasons a refused command or a document fault names: one namespace with the other refusals (JDG-3778).
 export type CommandRefusalReason =
   | 'commandRefused'
+  | EditorGroupRefusalReason
   | 'malformedRequest'
   | 'notDrawnYet'
   | 'documentInvalid'
@@ -961,6 +963,8 @@ export function editDocument(
   }
   const overLong = overLongTextRefusals(command)
   if (overLong.length > 0) return refusedEdit(overLong)
+  const refusal = editorGroupRefusalOf(document.scheduleData, command, authorship?.changedBy.editorType === 'agent')
+  if (refusal !== null) return refusedEdit([refusal])
   const inDocumentZone = commandInDocumentTimeZone(document, command)
   const result = run(document, inDocumentZone, limits, defaultTaskGroupName, drawnTips, authorship, isDelayFix)
   const unheld = result.ok ? { ...result, document: withWrittenColumnsUnheld(result.document, inDocumentZone) } : result
@@ -983,7 +987,7 @@ type CarriedElement = Readonly<Record<string, unknown>>
 // Why: one place after every command, so each way a row goes (a cascade, a whole subtree, a bundle) is covered, and
 // the undo step holds the keys as they were. A moved row keeps its uid, so its key is never rewritten.
 /** @purity pure */
-function withCarriedPositionsKept(before: Document, result: EditResult): EditResult {
+export function withCarriedPositionsKept(before: Document, result: EditResult): EditResult {
   if (!result.ok || result.document.scheduleData === before.scheduleData) return result
   const parts: Record<string, readonly CarriedElement[]> = {}
   for (const position of CARRIED_POSITIONS) {

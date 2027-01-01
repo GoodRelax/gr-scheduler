@@ -405,7 +405,16 @@ WBS は外部 WBS マスタと共有する構造であり、`TaskGroup` は `GRS
 **Type**: FUNC_REQ
 **UID**: FR-111
 
-**STATEMENT**: タスクグループが編集グループを名乗っているとき、`GRS` は、**表 T-275 の規則**に従うこと。
+**STATEMENT**: タスクグループが編集グループを名乗っている間、`GRS` は、**表 T-275 の規則**に従うこと。
+
+`GP-1` のタスクの編集は、作成、変更、単独の削除、移動、貼り付け先への追加、担当の割当と解除、後続のタスクが持つ依存の変更を含む。
+画面、キー、`Agent API`、MCP、遅延診断の修正、日程全体の移動のいずれでも、書き込み先は命令の直前の文書で決まる。
+移動では移動元と移動先が書き込み先であり、コピーでは複製先だけが書き込み先である。
+`Agent API` が返す拒否理由の名前は、表 T-400 の `AV-4` に従う（未決: OPQ-96）。
+合流の書き込みは、表 T-032 の `MG-21` が持つ。
+もし AI が `applyFixProposals` で明示した修正案に読み取り専用のタスクを書く案が含まれる場合、`GRS` は修正案の束全体を断ること（未決: OPQ-98）。
+もし `Agent API` の `moveTaskGroup` が、移すタスクグループに載っていない読み取り専用のタスクの親（`parentTaskUid`）を変える場合、`GRS` は `moveTaskGroup` を断ること。
+もし `Agent API` が `copyPlanToBaselineTasks`（`FR-385`）で、読み取り専用のタスクの行を前回予定に書こうとした場合、`GRS` は `copyPlanToBaselineTasks` を断ること（未決: OPQ-99）。
 
 **表 T-275 — 編集グループの規則**
 
@@ -420,9 +429,9 @@ WBS は外部 WBS マスタと共有する構造であり、`TaskGroup` は `GRS
 | GP-7 | `GRS` は、タスクグループ（`TaskGroup`）そのものの削除を、編集グループを名乗るタスクグループでも受け付けること。<br>`GRS` は、タスクグループを消すとき一緒に消えるものを 表 T-050 の `CD-2` に従わせること。<br>`GRS` は、配下のタスクグループが別の `allowedEditorGroupName` を名乗っていても消すこと。<br>消す連鎖（表 T-050 の `CD-1` の配下のタスク）が、編集グループを名乗る別のタスクグループに載る `Task` に届くときも、`GRS` は、届いた `Task` を消すこと（画面から `Task` を消すときも同じ）。<br>消す連鎖が別のタスクグループに載る `Task` に届くとき、`GRS` は、確認で、届いた `Task` と、載っているタスクグループ名を挙げること（挙げ方は `FR-032` の 表 T-389 の `IMPS-258` 〜 `IMPS-261` が持つ）。<br>消す連鎖が別のタスクグループに載る `Task` に届くとき、`GRS` は、削除を止めないこと。<br>もし `Agent API` からの削除で消すものが、編集グループを名乗るタスクグループか、編集グループを名乗るタスクグループに載る `Task` に届く場合、`GRS` は、`Agent API` からの削除を断ること。<br>もし `GRS` が `Agent API` からの削除を断った場合、`GRS` は、バッチごと断ること（表 T-035 の `AG-3`）。<br>もし `GRS` が `Agent API` からの削除を断った場合、`GRS` は、理由を 表 T-233 の `RS-61` とすること。<br>`GRS` は、編集グループを名乗るタスクグループを消すことを、人の操作とすること。 | FR-111 |
 | IMPS-1992 | `GRS` は、名乗りを `TaskGroup` の `allowedEditorGroupName` に持たせること。<br>`GRS` は、`allowedEditorGroupName` の無いタスクグループを「誰でも編集できる」と読むこと。 | FR-111 |
 | IMPS-1993 | もし `GRS` が表 T-275 か表 T-015a の `HM-11` の規則で断った場合、`GRS` は、表 T-037 の `NT-1` の作法で断ること。 | FR-111 |
-| IMPS-1994 | もし `GRS` が表 T-275 か表 T-015a の `HM-11` の規則で断った場合、`GRS` は、運ぶ理由を 表 T-233 の `RS-61` とすること（`GP-1` の `allowedEditorGroupName` の書き換えを断るときの `RS-62` を除く）。 | FR-111 |
+| IMPS-1994 | もし `GRS` が表 T-275 か表 T-015a の `HM-11` の規則で断った場合、`GRS` は、運ぶ理由を 表 T-233 の `RS-61` とすること（`GP-1` の `allowedEditorGroupName` の書き換えを断るときの `RS-62` と、表 T-032 の `MG-21` で合流を断るときの `RS-147` を除く）。 | FR-111 |
 
-**ORIGIN**: UC-002.OK
+**ORIGIN**: UC-001.RJ2 / UC-002.OK / UC-003.RJ1 / UC-012.RJ1 / UC-014.RJ2 / UC-015.RJ2
 
 **RATIONALE**: 複数人で 1 つのスケジュールを編集するとき、誰がどのタスクグループを書き換えてよいかを決める場所が要る。  
 ⭐ **`FR-111` は単体で動く `GRS` だけで完結する** —— タスクグループが名乗れば読み取り専用になる。  
@@ -452,6 +461,21 @@ WBS は外部 WBS マスタと共有する構造であり、`TaskGroup` は `GRS
 **Relations**:
 
 - **Type**: `Parent`
+  **ID**: `UC-001`
+  **Role**: `Satisfies`
+- **Type**: `Parent`
   **ID**: `UC-002`
+  **Role**: `Satisfies`
+- **Type**: `Parent`
+  **ID**: `UC-003`
+  **Role**: `Satisfies`
+- **Type**: `Parent`
+  **ID**: `UC-012`
+  **Role**: `Satisfies`
+- **Type**: `Parent`
+  **ID**: `UC-014`
+  **Role**: `Satisfies`
+- **Type**: `Parent`
+  **ID**: `UC-015`
   **Role**: `Satisfies`
 

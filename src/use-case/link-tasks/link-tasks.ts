@@ -87,6 +87,8 @@ export function tentativeDependencyLine(
     scheduleData: {
       ...schedule,
       tasks: [withoutPredecessorLinks(fromTask), withoutPredecessorLinks(successor.task)],
+      // Why: GP-1 is judged at the release, so the line follows the pointer over a read-only task group too.
+      taskGroups: [],
     },
   }
   const made = editDocument(
@@ -104,7 +106,7 @@ export function tentativeDependencyLine(
   if (!made.ok) return null
   // Why: FR-009 asks for the line with no exception for IC-81's toggle, so the copy draws it whatever the toggle says.
   const drawn = geometryFromLayout(
-    { ...made.document.scheduleData, highlightBoxes: [], commentBoxes: [] },
+    { ...made.document.scheduleData, taskGroups: schedule.taskGroups ?? [], highlightBoxes: [], commentBoxes: [] },
     { ...settings, scheduleCanvasElements: { ...settings.scheduleCanvasElements, isDependencyLineVisible: true } },
     { ...layout, placements: [fromPlaced, successor.placed] },
     regions,

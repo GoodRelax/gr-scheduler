@@ -44,6 +44,7 @@ import {
   type ReplacementCall,
 } from '../../use-case/apply-document-change/apply-document-change'
 import {
+  READ_ONLY_TASK_GROUP_REFUSAL,
   settingsOf,
   tableWindowOf,
   type CommandRefusal,
@@ -238,6 +239,8 @@ export type RefusalReason =
   | 'questionInProgress'
   | 'noticeDeliveryInProgress'
   | 'commandRefused'
+  | 'taskGroupReadOnly'
+  | 'allowedEditorGroupNameUserOnly'
   | 'notFound'
   | 'notDrawnYet'
   | 'imageTooTall'
@@ -300,7 +303,6 @@ export type RefusalReason =
   | 'selfDependency'
   | 'alreadyStarted'
   | 'unknownCommand'
-  | 'notImplemented'
   | 'fieldSetAndCleared'
 
 // Spec: AV-5
@@ -885,6 +887,7 @@ function planAndApply(
       defaultTaskGroupName: snapshot.defaultTaskGroupName,
       newTaskGroupId: wiring.readNewTaskGroupId(),
       editedBy: wiring.writerName,
+      isAgentWrite: true,
       updatedAt: snapshot.readAt,
       ...drawnTipsOf(snapshot),
       isDelayFix,
@@ -1080,9 +1083,13 @@ function applyFixProposalsThrough(wiring: AgentApiWiring, expectedStamp: Documen
   if (isStampStale(wiring, snapshot, expectedStamp)) {
     return { isAccepted: false, refusal: agentRefusal('applyFixProposals', 'staleStamp', snapshot, changeRefusalMessage({ step: 'WS-1', reason: 'staleStamp' }), []) }
   }
-  const { rows, unknown } = issuedFixRowsOf(snapshot.document, fixProposalKeys as readonly string[])
+  const { rows, unknown, hasReadOnlyProposal } = issuedFixRowsOf(snapshot.document, fixProposalKeys as readonly string[])
   if (unknown.length > 0) {
     return { isAccepted: false, refusal: agentRefusal('applyFixProposals', 'malformedRequest', snapshot, `no fix proposal has these keys: ${unknown.join(', ')}`, []) }
+  }
+  if (hasReadOnlyProposal) {
+    const { reason, what } = READ_ONLY_TASK_GROUP_REFUSAL
+    return { isAccepted: false, refusal: agentRefusal('applyFixProposals', reason, snapshot, what, []) }
   }
   if (rows.length === 0) {
     return { isAccepted: false, refusal: agentRefusal('applyFixProposals', 'fixProposalsEmpty', snapshot, 'there is no fix proposal to apply', []) }

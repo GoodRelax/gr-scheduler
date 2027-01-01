@@ -25,6 +25,7 @@ import {
   type TaskGroup,
   type TaskStyle,
   UID_CEILING,
+  readOnlyTaskGroupIdsOf,
   withPredecessorLinks,
 } from '../../entity/document-model/schedule/schedule'
 import { mergeReportOf } from './import-report'
@@ -104,6 +105,13 @@ function uidLimitRefusalOf(request: ImportRequest, highestAfter: number): Import
   const left = Math.max(0, UID_CEILING - highestBefore)
   const what = `the merge needs ${highestAfter - highestBefore} uid(s), but ${left} uid(s) are left, because the last uid is ${UID_CEILING}`
   return refuse({ reason: 'uidLimitReached', rule: 'MG-19', what })
+}
+
+// Spec: MG-21, GP-1
+/** @purity pure */
+function readOnlyRefusalOf(taskGroupId: string): ImportOutcome {
+  const what = `the merge would write to the read-only task group ${taskGroupId}`
+  return refuse({ reason: 'mergeIntoReadOnlyTaskGroup', rule: 'MG-21', what })
 }
 
 // Spec: T-032, MG-5, MG-20, FR-021
@@ -328,6 +336,28 @@ function mergedTaskOf(task: Task, uid: number, context: MergeContext, tally: Mer
     grs: mergedGrsOf(task, uid, context),
   }
   return withPredecessorLinks(merged, mergedPredecessorLinks(task, uid, mergedUidOf, tally))
+}
+
+// Spec: MG-8, MG-8a, MG-21
+// Why: an overwrite may move a task, so the task group the task leaves is written too.
+/** @purity pure */
+function mergedTasks(
+  current: MergeLists,
+  incoming: MergeLists,
+  context: MergeContext,
+  tally: MergeTally,
+): { readonly tasks: ReadonlyMap<number, Task>; readonly writtenTaskGroupIds: ReadonlySet<string> } {
+  const tasks = indexBy(current.tasks, (task) => task.uid)
+  const writtenTaskGroupIds = new Set<string>()
+  for (const task of incoming.tasks) {
+    const uid = context.uids.mergedUidOf.get(task.uid)
+    if (uid === undefined) continue
+    const held = tasks.get(uid)
+    const merged = mergedTaskOf(task, uid, context, tally)
+    for (const one of held === undefined ? [merged] : [held, merged]) writtenTaskGroupIds.add(one.grs.taskGroupId)
+    tasks.set(uid, merged)
+  }
+  return { tasks, writtenTaskGroupIds }
 }
 
 // Spec: T-032, MG-5, MG-20
@@ -575,7 +605,7 @@ function mergedDocumentSettingsOf(input: MergeInput): DocumentSettings {
   return input.request.current.documentSettings ?? NO_SETTINGS
 }
 
-// Spec: T-032, MG-5, MG-8, MG-13, MG-8a, MG-18, MG-19, IMPS-902
+// Spec: T-032, MG-5, MG-8, MG-13, MG-8a, MG-18, MG-19, MG-21, IMPS-902
 /** @purity pure */
 export function builtMerge(input: MergeInput): ImportOutcome {
   const { request } = input
@@ -593,11 +623,9 @@ export function builtMerge(input: MergeInput): ImportOutcome {
   const taskGroupIds = taskGroupIdsOf(taskGroups)
 
   const context: MergeContext = { input, incomingProject: incoming.project, documentMergeCount, uids, taskGroupIdOf }
-  const tasks = indexBy(current.tasks, (task) => task.uid)
-  for (const task of incoming.tasks) {
-    const uid = uids.mergedUidOf.get(task.uid)
-    if (uid !== undefined) tasks.set(uid, mergedTaskOf(task, uid, context, tally))
-  }
+  const { tasks, writtenTaskGroupIds } = mergedTasks(current, incoming, context, tally)
+  const readOnlyId = [...readOnlyTaskGroupIdsOf(request.current.scheduleData)].find((id) => writtenTaskGroupIds.has(id))
+  if (readOnlyId !== undefined) return readOnlyRefusalOf(readOnlyId)
 
   const assignments = mergedAssignments(current, incoming, input, { task: uids.mergedUidOf, resource: resourceUidOf }, tally)
   if (tally.highWater > UID_CEILING) return uidLimitRefusalOf(request, tally.highWater)

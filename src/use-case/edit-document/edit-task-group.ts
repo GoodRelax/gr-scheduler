@@ -6,15 +6,15 @@
 import type { Document } from '../../entity/document-model/document/document'
 import { SETTINGS_CONSTANTS } from '../../entity/document-model/document-settings/document-settings'
 import type { Assignment, CommentBox, ScheduleData, Task, TaskGroup } from '../../entity/document-model/schedule/schedule'
-import { taskGroupDepthOf, withPredecessorLinks, workingCalendarOf } from '../../entity/document-model/schedule/schedule'
-import type { EditResult, Refusal, ScheduleDataParts } from './edit-document'
+import { readOnlyTaskGroupIdsOf, taskGroupDepthOf, withPredecessorLinks, workingCalendarOf } from '../../entity/document-model/schedule/schedule'
+import type { DocumentCommand, EditResult, Refusal, ScheduleDataParts } from './edit-document'
 import { edited, listsOf, refused, reject, settingsOf, withOptional, withScheduleData } from './edit-document'
 import { commentBoxesReleasedFrom, NO_DRAWN_TIPS, type DrawnTipLanePercents } from './edit-annotation'
 import { documentWithTableWindowsKept } from './edit-document-settings'
 import { createTaskGroup } from './task-group-naming'
-import { editTaskGroupFields } from './task-group-look'
+import { editTaskGroupFields, isAllowedEditorGroupNameTouched } from './task-group-look'
 import { setTaskGroupShowMode, setTaskGroupShowModesToAutomaticExceptHidden, showModeButtonPressed } from './task-group-folding'
-import { moveTaskGroup, reorderTaskGroupSiblings, withCopiesAfterSource } from './task-group-order'
+import { moveTaskGroup, reorderTaskGroupSiblings, taskReparentedFromOutside, withCopiesAfterSource } from './task-group-order'
 import { pastedCopyOf } from './task-plan-actual'
 import { copiedTask, newlyIssuedUidsOf, withInferredCopyParents } from './task-paste'
 
@@ -112,6 +112,106 @@ export function withTaskGroup(document: Document, taskGroup: TaskGroup): Documen
   return withScheduleData(document, {
     taskGroups: taskGroups.map((one) => (one.id === taskGroup.id ? taskGroup : one)),
   })
+}
+
+type EditLists = ReturnType<typeof listsOf>
+type Deletion = Extract<DocumentCommand, { type: 'deleteTask' | 'deleteTaskGroup' }>
+
+/** @purity pure */
+function doomedRowsOf(schedule: ScheduleData, taskGroupId: string): DoomedRows | null {
+  const subtree = subtreeOf(schedule.taskGroups ?? [], taskGroupId)
+  if (subtree === null) return null
+  const taskGroupIds = new Set(subtree.taskGroups.map((group) => group.id))
+  const tasks = schedule.tasks ?? []
+  const seeds = tasks.filter((task) => taskGroupIds.has(task.grs.taskGroupId)).map((task) => task.uid)
+  return { taskGroupIds, taskUids: wbsSubtreesOf(tasks, seeds) }
+}
+
+// Spec: GP-7, CD-1, CD-2
+/** @purity pure */
+function hasReadOnlyDeletion(schedule: ScheduleData, command: Deletion, readOnlyIds: ReadonlySet<string>): boolean {
+  const tasks = schedule.tasks ?? []
+  const doomed = command.type === 'deleteTaskGroup'
+    ? doomedRowsOf(schedule, command.taskGroupId)
+    : { taskGroupIds: new Set<string>(), taskUids: wbsSubtreesOf(tasks, [command.taskUid]) }
+  if (doomed === null) return false
+  for (const id of doomed.taskGroupIds) if (readOnlyIds.has(id)) return true
+  return tasks.some((task) => doomed.taskUids.has(task.uid) && readOnlyIds.has(task.grs.taskGroupId))
+}
+
+// Spec: GP-1, GP-5, GP-6
+/** @purity pure */
+function writtenTaskUidsOf({ tasks, assignments }: EditLists, command: DocumentCommand): readonly number[] {
+  if ('successorUid' in command) return [command.successorUid]
+  if ('taskUid' in command) return [command.taskUid]
+  if (command.type === 'shiftScheduleByMinutes' || command.type === 'shiftScheduleToStartDay') return tasks.map((task) => task.uid)
+  if (command.type !== 'deleteResources') return []
+  const removed = new Set<number | undefined>(command.resourceUids)
+  return assignments.flatMap(({ taskUid, resourceUid }) => (taskUid !== undefined && removed.has(resourceUid) ? [taskUid] : []))
+}
+
+// Spec: GP-1, HM-11, IMPS-286, IMPS-287
+/** @purity pure */
+function landingTaskGroupIdsOf({ tasks }: EditLists, command: DocumentCommand): readonly string[] {
+  if (command.type === 'createTask' || command.type === 'moveTaskToTaskGroup') return [command.taskGroupId]
+  if (command.type !== 'pasteTasks') return []
+  const sources = new Set(command.sourceTaskUids)
+  return tasks.filter((task) => sources.has(task.uid))
+    .map((task) => command.placement?.taskGroupIdBySourceTaskUid[task.uid] ?? task.grs.taskGroupId)
+}
+
+// Why: only an agent is refused these two (FR-111, OPQ-99): another parent task through a foreign task group, and a new baseline.
+/** @purity pure */
+function taskUidsWrittenAroundTheTask(schedule: ScheduleData, command: DocumentCommand): readonly number[] {
+  if (command.type === 'copyPlanToBaselineTasks') return command.taskUids ?? listsOf(schedule).tasks.map((task) => task.uid)
+  if (command.type !== 'moveTaskGroup') return []
+  const task = taskReparentedFromOutside(schedule, command)
+  return task === null ? [] : [task.uid]
+}
+
+// Why: the height stays free (GP-1), and RS-62 judges the editor group name.
+/** @purity pure */
+function isGuardedLookTouched(command: TaskGroupCommandOf<'editTaskGroup'>): boolean {
+  const touched = [...Object.keys(command.set ?? {}).map((key) => `/${key}`), ...(command.clear ?? [])]
+  return touched.some((pointer) => pointer !== '/minHeightPx' && pointer !== '/allowedEditorGroupName')
+}
+
+/** @purity pure */
+function hasReadOnlyTarget(schedule: ScheduleData, command: DocumentCommand, isAgent: boolean): boolean {
+  const readOnlyIds = readOnlyTaskGroupIdsOf(schedule)
+  if (readOnlyIds.size === 0) return false
+  if (command.type === 'editTaskGroup') return readOnlyIds.has(command.taskGroupId) && isGuardedLookTouched(command)
+  if (command.type === 'deleteTaskGroup' || (command.type === 'deleteTask' && isAgent)) {
+    return isAgent && hasReadOnlyDeletion(schedule, command, readOnlyIds)
+  }
+  const lists = listsOf(schedule)
+  if (landingTaskGroupIdsOf(lists, command).some((id) => readOnlyIds.has(id))) return true
+  const written = new Set([...writtenTaskUidsOf(lists, command), ...(isAgent ? taskUidsWrittenAroundTheTask(schedule, command) : [])])
+  return written.size > 0 && lists.tasks.some((task) => written.has(task.uid) && readOnlyIds.has(task.grs.taskGroupId))
+}
+
+// Spec: AV-4, GP-1, OPQ-96
+// Why: the one place of the two names in the code; the manuscript of AV-4 prints the same two.
+export const EDITOR_GROUP_REFUSAL_REASONS = {
+  readOnly: 'taskGroupReadOnly',
+  userOnly: 'allowedEditorGroupNameUserOnly',
+} as const
+export type EditorGroupRefusalReason = (typeof EDITOR_GROUP_REFUSAL_REASONS)[keyof typeof EDITOR_GROUP_REFUSAL_REASONS]
+
+export const READ_ONLY_TASK_GROUP_REFUSAL = {
+  reason: EDITOR_GROUP_REFUSAL_REASONS.readOnly,
+  what: 'The task group is read-only (the task group has an allowed editor group).',
+} as const
+
+// Spec: GP-1, GP-7, IMPS-1994, RS-62
+/** @purity pure */
+export function editorGroupRefusalOf(schedule: ScheduleData, command: DocumentCommand, isAgent: boolean): Refusal | null {
+  if (isAgent && command.type === 'editTaskGroup' && isAllowedEditorGroupNameTouched(command)) {
+    return reject('CM-107', 'GP-1', 'Only a person can change the allowed editor group.', EDITOR_GROUP_REFUSAL_REASONS.userOnly)
+  }
+  if (!hasReadOnlyTarget(schedule, command, isAgent)) return null
+  const rule = isAgent && (command.type === 'deleteTask' || command.type === 'deleteTaskGroup') ? 'GP-7' : 'GP-1'
+  return reject(command.type, rule, READ_ONLY_TASK_GROUP_REFUSAL.what, READ_ONLY_TASK_GROUP_REFUSAL.reason)
 }
 
 export interface Subtree {
@@ -374,16 +474,12 @@ function withSettingsReleasedFrom(document: Document, doomed: ReadonlySet<string
 // so a batch that deletes the last task group and makes another leaves no Untitled one beside it.
 /** @purity pure */
 function deleteTaskGroup(document: Document, command: TaskGroupCommandOf<'deleteTaskGroup'>, drawnTips: DrawnTipLanePercents): EditResult {
-  const lists = listsOf(document.scheduleData)
-  const subtree = subtreeOf(lists.taskGroups, command.taskGroupId)
-  if (subtree === null) {
+  const doomed = doomedRowsOf(document.scheduleData, command.taskGroupId)
+  if (doomed === null) {
     return refused([reject('CM-27', 'FR-032', `no such task group: ${command.taskGroupId}`)])
   }
-  const taskGroupIds = new Set(subtree.taskGroups.map((one) => one.id))
-  const seeds = lists.tasks.filter((task) => taskGroupIds.has(task.grs.taskGroupId)).map((task) => task.uid)
-  const doomed: DoomedRows = { taskGroupIds, taskUids: wbsSubtreesOf(lists.tasks, seeds) }
   const released = withScheduleData(document, scheduleDataPartsAfterDeletion(document.scheduleData, doomed, drawnTips))
-  return edited(documentWithTableWindowsKept(withSettingsReleasedFrom(released, taskGroupIds)))
+  return edited(documentWithTableWindowsKept(withSettingsReleasedFrom(released, doomed.taskGroupIds)))
 }
 
 // Spec: CM-26, CM-27, CM-28, CM-107, CM-35, CM-85, CM-113, CM-114, CM-115, CM-116, CM-72, CM-73, IMPS-233, IMPS-242, IMPS-243, IMPS-245, IMPS-266

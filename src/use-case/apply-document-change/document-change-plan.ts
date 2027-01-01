@@ -62,6 +62,7 @@ export interface PlanInput {
   readonly defaultTaskGroupName: string
   readonly newTaskGroupId: string
   readonly editedBy: string
+  readonly isAgentWrite?: boolean
   readonly updatedAt: string
   // Spec: IMPS-833, FA-11, IMPS-2363
   // Why: optional: only the screen draws the tips (without them a snapped tip goes free at the lane middle); only the fix entrances set isDelayFix.
@@ -205,15 +206,15 @@ export function changedViewValuesOf(current: Document, saved: Document): Changed
 
 // Spec: AT-128, AT-224, AT-225
 /** @purity pure */
-function editorOf(editedBy: string): Exclude<Editor, { readonly type: 'template' }> {
-  return editedBy === 'user' ? { type: 'user' } : { type: 'agent', name: editedBy }
+function editorOf(editedBy: string, isAgentWrite = editedBy !== 'user'): Exclude<Editor, { readonly type: 'template' }> {
+  return isAgentWrite ? { type: 'agent', name: editedBy } : { type: 'user' }
 }
 
 // Spec: IMPS-2126, IMPS-2127
 // Why: the change log names the editor kind by editorType, where the stamp names it by type.
 /** @purity pure */
-function authorshipOf(editedBy: string, updatedAt: string): ChangeLogAuthorship {
-  const { type, ...named } = editorOf(editedBy)
+function authorshipOf(editedBy: string, updatedAt: string, isAgentWrite?: boolean): ChangeLogAuthorship {
+  const { type, ...named } = editorOf(editedBy, isAgentWrite)
   return { changedAt: updatedAt, changedBy: { editorType: type, ...named } }
 }
 
@@ -303,7 +304,7 @@ function refusalOfMoment(moment: WriteReadiness, commands: readonly DocumentComm
 /** @purity pure */
 function editedInTurn(input: PlanInput): { readonly held: Document; readonly refusals: readonly BatchRefusal[]; readonly recountedTaskUids: ReadonlySet<number> } {
   let held = input.document
-  const authorship = authorshipOf(input.editedBy, input.updatedAt)
+  const authorship = authorshipOf(input.editedBy, input.updatedAt, input.isAgentWrite)
   const refusals: BatchRefusal[] = []
   const recountedTaskUids = new Set<number>()
   let lastWriteIndex: number | null = null
@@ -483,12 +484,13 @@ export function planDocumentChange(input: PlanInput): ChangePlan {
 
   // Trap: identity means nothing moved only while every edit-document arm returns the document it got.
   const recorded = input.commands.filter(isUndoable)
+  const editor = editorOf(input.editedBy, input.isAgentWrite)
   const history =
     recorded.length === 0 || settled === input.document
       ? input.history
       : historyWithStep(
           input.history,
-          { document: input.document, commands: recorded.map((one) => one.type), editedBy: input.editedBy },
+          { document: input.document, commands: recorded.map((one) => one.type), editedBy: input.editedBy, writerKind: editor.type },
           stepSizeBytes(input.document),
           input.historyLimits,
         )
@@ -499,7 +501,7 @@ export function planDocumentChange(input: PlanInput): ChangePlan {
       ? settled
       : {
           ...settled,
-          documentStamp: advancedStamp(stampOf(settled), editorOf(input.editedBy), input.updatedAt, {
+          documentStamp: advancedStamp(stampOf(settled), editor, input.updatedAt, {
             isScheduleDataUpdated,
           }),
         }
@@ -610,7 +612,8 @@ function refusalOfStepOwner(held: HeldDocument, call: ReplacementCall): StepOwne
   if ((call.row !== 'RD-1' && call.row !== 'RD-2') || call.writer === undefined) return null
   const moved = call.row === 'RD-1' ? held.history.done[held.history.done.length - 1] : held.history.undone[0]
   if (moved === undefined) return { step: 'WS-3', reason: 'noStepToMove' }
-  return moved.step.editedBy === call.writer ? null : { step: 'WS-3', reason: 'notOwnStep' }
+  if (moved.step.writerKind === 'agent' && moved.step.editedBy === call.writer) return null
+  return { step: 'WS-3', reason: 'notOwnStep' }
 }
 
 /** @purity pure */
@@ -648,11 +651,12 @@ function importStepPlanOf(
     const refusals = newScheduleRefusalsOf(held.document.scheduleData, outcome.document.scheduleData)
     if (refusals.length > 0) return { ok: false, refusal: { step: 'WS-3', reason: 'refused', refusals } }
   }
+  const editor = editorOf(call.editedBy)
   const history =
     outcome.report.undo === 'oneStep'
       ? historyWithStep(
           held.history,
-          { document: held.document, commands: [], editedBy: call.editedBy },
+          { document: held.document, commands: [], editedBy: call.editedBy, writerKind: editor.type },
           stepSizeBytes(held.document),
           call.historyLimits,
         )
@@ -661,7 +665,7 @@ function importStepPlanOf(
     ...outcome.document,
     documentStamp: advancedStamp(
       stampOf(outcome.document),
-      editorOf(call.editedBy),
+      editor,
       call.updatedAt,
       { isScheduleDataUpdated: !isSameValue(held.document.scheduleData, outcome.document.scheduleData) },
     ),

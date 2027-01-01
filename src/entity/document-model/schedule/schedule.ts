@@ -322,6 +322,12 @@ export function highestUidIn(schedule: ScheduleData): number {
   return highest
 }
 
+// Spec: GP-2, IMPS-1992
+/** @purity pure */
+export function readOnlyTaskGroupIdsOf(schedule: ScheduleData): ReadonlySet<string> {
+  return new Set((schedule.taskGroups ?? []).filter((group) => group.allowedEditorGroupName !== undefined).map((group) => group.id))
+}
+
 /** @purity pure */
 export function taskByUid(schedule: ScheduleData, uid: number): Task | null {
   return (schedule.tasks ?? []).find((task) => task.uid === uid) ?? null

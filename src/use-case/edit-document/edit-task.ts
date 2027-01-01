@@ -24,7 +24,6 @@ import {
 import type { EditResult, Refusal } from './edit-document'
 import {
   acceptedEdit,
-  editDocument,
   editedRecord,
   hyperlinkRefusals,
   isCommandDateTime,
@@ -35,6 +34,7 @@ import {
   reject,
   unwrittenEditRefusal,
   setGroupsOf,
+  withCarriedPositionsKept,
   withScheduleData,
 } from './edit-document'
 import { commentBoxesReleasedFrom, NO_DRAWN_TIPS, type DrawnTipLanePercents } from './edit-annotation'
@@ -467,13 +467,13 @@ const TABLE_T108_ROWS: Readonly<Record<TaskCommandType, string>> = {
   editTaskStyle: 'CM-106',
 }
 
-// Spec: CD-1, IMPS-936, IMPS-2015
+// Why: the tasks leave a file before it opens, so GP-1, which guards the open document, does not judge them (CD-1, IMPS-936, IMPS-2015).
 /** @purity pure */
 export function withTaskSubtreesDropped(
   incoming: Document,
   droppedSeeds: ReadonlySet<number>,
-  limits: SettingsLimits,
-  defaultTaskGroupName: string,
+  _limits: SettingsLimits,
+  _defaultTaskGroupName: string,
 ): { readonly document: Document; readonly droppedNames: readonly (string | null)[] } {
   const tasks = listsOf(incoming.scheduleData).tasks
   const lost = wbsSubtreesOf(tasks, droppedSeeds)
@@ -481,7 +481,7 @@ export function withTaskSubtreesDropped(
   let document = incoming
   for (const uid of droppedSeeds) {
     if (!listsOf(document.scheduleData).tasks.some((one) => one.uid === uid)) continue
-    const result = editDocument(document, { type: 'deleteTask', taskUid: uid }, limits, defaultTaskGroupName)
+    const result = withCarriedPositionsKept(document, deleteTask(document, uid, NO_DRAWN_TIPS))
     if (result.ok) document = result.document
   }
   return { document, droppedNames }

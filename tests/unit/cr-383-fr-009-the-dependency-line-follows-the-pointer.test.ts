@@ -197,7 +197,7 @@ interface Stage {
   svg(): string
 }
 
-function stage(): Stage {
+function stage(document = fixtureDocument()): Stage {
   const waiting: ((time: number) => void)[] = []
   ;(globalThis as any).requestAnimationFrame = (callback: (time: number) => void): number => {
     waiting.push(callback)
@@ -227,7 +227,7 @@ function stage(): Stage {
   }
   const loop = frameLoop(
     { showBeneathPicture: shownAsSvg((svg: string) => void pictures.push(svg)) } as any,
-    fixtureDocument(),
+    document,
     SCREEN,
     { surface, language: 'en' },
   )
@@ -314,6 +314,26 @@ const near = (a: Point | undefined, b: Point): boolean =>
 
 const dependenciesHeld = (loop: FrameLoop): string =>
   JSON.stringify((loop.document().scheduleData.tasks ?? []).map((one) => one.predecessorLinks))
+
+// Spec: IMPS-330, IMPS-331, GP-1
+it.each([TASK_GROUP_A, TASK_GROUP_B])('IMPS-330: the line follows the pointer and release checks only the successor with %s protected', (protectedId) => {
+  const document = fixtureDocument()
+  const taskGroups = document.scheduleData.taskGroups!.map((group) =>
+    group.id === protectedId ? { ...group, allowedEditorGroupName: 'Design' } : group)
+  const built = stage({ ...document, scheduleData: { ...document.scheduleData, taskGroups } })
+  arm(built)
+  const at = emptyPlace(built.loop)
+  const into = halfProbe(planBox(built.loop, UID_B), 'start')
+  built.send(pointer('down', halfProbe(planBox(built.loop, UID_A), 'finish')))
+  built.send(pointer('move', at))
+  const line = onlyArrowedLine(built.svg(), 'over empty space')
+  expect(near(line[line.length - 1], at)).toBe(true)
+  built.send(pointer('move', into))
+  onlyArrowedLine(built.svg(), 'over the successor')
+  expect(built.loop.current()!.geometry.dependencies).toHaveLength(0)
+  built.send(pointer('up', into))
+  expect(built.loop.current()!.geometry.dependencies).toHaveLength(protectedId === TASK_GROUP_A ? 1 : 0)
+})
 
 describe('the bench -- a released line is drawn where the frame says, before any draft is asked for', () => {
   it('creates a dependency by press-drag-release, and the picture draws it on the frame geometry', () => {

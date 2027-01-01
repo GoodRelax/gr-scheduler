@@ -4,6 +4,7 @@
 // @purity    pure
 
 import type { Document } from '../../entity/document-model/document/document'
+import type { ScheduleData } from '../../entity/document-model/schedule/schedule'
 import type { DocumentCommand } from './edit-document'
 import { listsOf } from './edit-document'
 import { subtreeOf, wbsSubtreesOf } from './edit-task-group'
@@ -11,7 +12,11 @@ import { subtreeOf, wbsSubtreesOf } from './edit-task-group'
 // Why: the question and the names only; the shell that raises it adds the manner (NT-7).
 export interface DeletionQuestion {
   readonly question: 'QN-1' | 'QN-2' | 'QN-3' | 'QN-10' | 'QN-16'
-  readonly items: readonly { readonly name: string | null; readonly isShownOnAnotherTaskGroup: boolean }[]
+  readonly items: readonly {
+    readonly name: string | null
+    readonly isShownOnAnotherTaskGroup: boolean
+    readonly taskGroupName?: string
+  }[]
 }
 
 const DEPTH_CAP_QUESTION: DeletionQuestion['question'] = 'QN-16'
@@ -28,7 +33,22 @@ export function confirmationOwedBy(
   return deletionOwedBy(held, commands, asked)
 }
 
-// Spec: IMPS-235, IMPS-236, IMPS-244, IMPS-258, IMPS-260, IMPS-262, T-234
+// Spec: GP-7, IMPS-258, IMPS-260, IMPS-261, IMPS-262
+/** @purity pure */
+function lostItemsOf(
+  schedule: ScheduleData,
+  lostTasks: ReadonlySet<number>,
+  viewedTaskGroups: ReadonlySet<string>,
+): DeletionQuestion['items'] {
+  const { taskGroups, tasks } = listsOf(schedule)
+  const nameOf = new Map(taskGroups.map((group) => [group.id, group.name]))
+  return tasks.filter((task) => lostTasks.has(task.uid)).map(/** @purity pure */ ({ name = null, grs: { taskGroupId } }) => {
+    if (viewedTaskGroups.has(taskGroupId)) return { name, isShownOnAnotherTaskGroup: false }
+    return { name, isShownOnAnotherTaskGroup: true, taskGroupName: nameOf.get(taskGroupId) ?? '' }
+  })
+}
+
+// Spec: IMPS-235, IMPS-236, IMPS-244, IMPS-258, IMPS-260, IMPS-261, IMPS-262, T-234
 /** @purity pure */
 function deletionOwedBy(
   held: Document,
@@ -64,14 +84,7 @@ function deletionOwedBy(
     if (lostTaskGroups.has(task.grs.taskGroupId)) seeds.add(task.uid)
   }
   const lostTasks = wbsSubtreesOf(lists.tasks, seeds)
-  const items: DeletionQuestion['items'][number][] = []
-  for (const task of lists.tasks) {
-    if (!lostTasks.has(task.uid)) continue
-    items.push({
-      name: task.name ?? null,
-      isShownOnAnotherTaskGroup: !viewedTaskGroups.has(task.grs.taskGroupId),
-    })
-  }
+  const items = lostItemsOf(held.scheduleData, lostTasks, viewedTaskGroups)
   const question: DeletionQuestion['question'] = asked ?? (lostTaskGroups.size > 0 ? 'QN-1' : 'QN-2')
   return { question, items }
 }

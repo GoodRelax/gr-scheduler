@@ -205,8 +205,8 @@ describe('controls -- one task group or no task group chosen, the Task paste goe
 // Why: the control of the editPermission refusal case above; it reads the FR-033 exception, not
 // E-24, so hoisting the E-24 refusal alone does not turn it green.
 describe('FR-033 editPermission exception -- one task group chosen, the copy lands on it', () => {
-  // Temporary: spec says a copy from an editPermission task group lands on the chosen task group (FR-033); here it lands on its source task group (DFC-730). Until: DFC-730 is fixed.
-  it.fails(`${EDIT_PERMISSION_FOLLOWS_THE_CHOSEN_TASK_GROUP} -- one Task from an editPermission task group, ONE task group chosen`, () => {
+  // Spec: IMPS-287
+  it('IMPS-287: a task copied from a read-only group lands in the chosen group', () => {
     const stage = stageOf(threeTaskGroups(true), 'isCtrlPressed')
     copyTasks(stage, [1])
     stage.pickTaskGroup('task-group-2', false)
