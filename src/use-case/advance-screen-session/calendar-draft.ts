@@ -394,21 +394,27 @@ export function calendarCommandOf(draft: CalendarDraft, schedule: ScheduleData):
 
 const CARRIED_WORKING_TIMES = 'WorkingTimes'
 
-// Spec: IMPS-2117
-// Why: only the draft knows a row's past, so a row the person switched from off to working drops the working times it
-// carried here; an added row, or one switched and back, is no switch.
+// Spec: IMPS-731, IMPS-2117
+// Why: only the draft knows a row's past. A row it added that works takes the shown set; a row switched from off to
+// working drops the working times it carried; one switched and back is no switch.
 /** @purity pure */
 function exceptionsAsApplied(draft: CalendarDraft): readonly Exception[] {
-  const remembered = draft.dayWorkingWhenOpened ?? []
-  const isSwitched = /** @purity pure */ (one: Exception, place: number): boolean => remembered[place] === false && one.dayWorking === true
-    && one.grs !== undefined && Object.hasOwn(one.grs.passthrough, CARRIED_WORKING_TIMES)
-  if (!draft.exceptions.some(isSwitched)) return draft.exceptions
+  const remembered = draft.dayWorkingWhenOpened
+  if (remembered === undefined) return draft.exceptions
+  const workingTimes = readWorkingTimesOf(draft)
   return draft.exceptions.map(/** @purity pure */ (one, place) => {
-    if (!isSwitched(one, place)) return one
-    const { [CARRIED_WORKING_TIMES]: _dropped, ...kept } = one.grs?.passthrough ?? {}
-    const { grs: _held, ...rest } = one
-    return Object.keys(kept).length === 0 ? rest : { ...rest, grs: { ...one.grs, passthrough: kept } }
+    const wasWorking = remembered[place]
+    if (one.dayWorking !== true || wasWorking === true) return one
+    return wasWorking === undefined ? { ...one, workingTimes } : withCarriedWorkingTimesDropped(one)
   })
+}
+
+/** @purity pure */
+function withCarriedWorkingTimesDropped(exception: Exception): Exception {
+  const { grs, ...rest } = exception
+  if (grs === undefined || !Object.hasOwn(grs.passthrough, CARRIED_WORKING_TIMES)) return exception
+  const { [CARRIED_WORKING_TIMES]: _dropped, ...kept } = grs.passthrough
+  return Object.keys(kept).length === 0 ? rest : { ...rest, grs: { ...grs, passthrough: kept } }
 }
 
 type CalendarRulesCommand = Extract<DocumentCommand, { readonly type: 'replaceCalendarRules' }>

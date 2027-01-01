@@ -7,9 +7,11 @@ import {
   type Calendar,
   carriedUidsOf,
   DAILY_RECURRENCE_KIND,
+  DEFAULT_CALENDAR_VALUES,
   type Exception,
   instantOf,
   isNonRecurringException,
+  type MspdiValue,
   type Passthrough,
   type ScheduleData,
   type WeekDay,
@@ -346,7 +348,7 @@ function isCountedExceptionDay(row: XmlElement): boolean {
 
 /** @purity pure */
 function writtenWeekDay(weekDay: WeekDay): XmlElement {
-  const named = [...writtenColumns(weekDay, WEEKDAY_COLUMNS), ...writtenWorkingTimes(PATHS.weekDayWorkingTime, weekDay.workingTimes)]
+  const named = [...writtenColumns(weekDay, WEEKDAY_COLUMNS), ...writtenWorkingTimes(PATHS.weekDayWorkingTime, weekDay)]
   return { name: 'WeekDay', text: '', children: writtenChildren(PATHS.weekDay, named, weekDay.grs?.passthrough) }
 }
 
@@ -361,7 +363,7 @@ function writtenException(exception: Exception): XmlElement {
     : held
   const named: PlacedChild[] = [
     ...writtenColumns(exception, EXCEPTION_COLUMNS),
-    ...writtenWorkingTimes(PATHS.exceptionWorkingTime, exception.workingTimes),
+    ...writtenWorkingTimes(PATHS.exceptionWorkingTime, exception),
   ]
   if (exception.type === DAILY_RECURRENCE_KIND && isNonRecurringException(exception)) {
     named.push(
@@ -376,10 +378,26 @@ function writtenException(exception: Exception): XmlElement {
   return { name: 'Exception', text: '', children: writtenChildren(PATHS.exception, named, carried) }
 }
 
-// Spec: IMPS-759
 /** @purity pure */
-function writtenWorkingTimes(path: ParentPath, workingTimes: readonly WorkingTime[] | undefined): PlacedChild[] {
-  if (workingTimes === undefined || workingTimes.length === 0) return []
+function isEmptyValue(value: MspdiValue | undefined): boolean {
+  return typeof value === 'string' ? value.trim() === '' : Object.keys(value ?? {}).length === 0
+}
+
+// Spec: EX-4, IMPS-759, IMPS-2117
+// Why: MS Project reads a working day without WorkingTimes as a day off, so the spans GRS counts are written out.
+/** @purity pure */
+function workingTimesForExport(day: WeekDay | Exception): readonly WorkingTime[] {
+  const times = day.workingTimes ?? []
+  if (times.length > 0 || day.dayWorking !== true) return times
+  if (!('dayType' in day) && !isNonRecurringException(day)) return []
+  if (!isEmptyValue(day.grs?.passthrough[WORKING_TIMES])) return []
+  return DEFAULT_CALENDAR_VALUES['S-580'].map(([fromTime, toTime]) => ({ fromTime, toTime }))
+}
+
+/** @purity pure */
+function writtenWorkingTimes(path: ParentPath, day: WeekDay | Exception): PlacedChild[] {
+  const workingTimes = workingTimesForExport(day)
+  if (workingTimes.length === 0) return []
   const rows = workingTimes.map((one): XmlElement => ({
     name: 'WorkingTime',
     text: '',
