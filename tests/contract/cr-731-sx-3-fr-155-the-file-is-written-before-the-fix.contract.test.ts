@@ -407,6 +407,34 @@ describe('CR-980 the log and the reminder follow the step, not the view', () => 
   })
 })
 
+// Spec: RW-11, RW-12, RW-17, RW-20, IC-169
+describe('SCN-793 the fix entries stand only while the proposals are shown', () => {
+  const ACTIONS = ['separator', 'count', 'IC-166', 'IC-157', 'IC-158']
+
+  // Why: what stands right of the last table entry, in the order it is drawn.
+  const rightOfTheTabs = (built: Bench): readonly string[] => {
+    const tabs = entryIn(built, 'IC-156')
+    const line = tabs?.parentNode?.children ?? []
+    return line.slice(line.findIndex((one) => one === tabs) + 1).map((one) => one.getAttribute('data-icon') ?? (one.getAttribute('aria-hidden') === 'true' ? 'separator' : 'count'))
+  }
+
+  it.each([
+    ['the diagnosis', 'IC-154', []],
+    ['the fix log', 'IC-156', ['separator', 'IC-169']],
+  ] as const)('%s (%s) takes the entries and the message away; the proposals bring them back', async (_table, icon, left) => {
+    const { built } = await fixedReport()
+    expect(rightOfTheTabs(built)).toEqual(ACTIONS)
+    await pressEntry(built, icon)
+    expect(rightOfTheTabs(built)).toEqual(left)
+    for (const action of ['IC-157', 'IC-158', 'IC-166']) expect(entryIn(built, action)).toBeNull()
+    expect(containerIn(built, tellingRole)).toBeNull()
+    await pressEntry(built, 'IC-155')
+    expect(rightOfTheTabs(built)).toEqual(ACTIONS)
+    expect(entryIn(built, 'IC-169')).toBeNull()
+    expect(needContainer(built, tellingRole).textContent).toContain('Ctrl+S')
+  })
+})
+
 // Spec: RW-17, UN-21
 describe('SCN-786 the save reminder follows the applied bundle', () => {
   it('keeps the reminder across tabs until a save succeeds on another tab', async () => {
