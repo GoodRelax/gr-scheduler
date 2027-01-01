@@ -128,7 +128,7 @@ export const STATE_GLYPHS: { readonly [S in SearchTaskState]: MarkGlyph } = {
   'DG-3': 'DG-3',
 }
 
-// Spec: T-774, DT-11
+// Spec: T-774, DT-11, RM-8, RM-9, RM-10, RM-11, RM-12
 const STATE_SYMBOLS: Readonly<Record<ProgressStatus, string>> = {
   notStarted: '\u{1F518}',
   inProgress: '\u27A1\uFE0F',

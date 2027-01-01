@@ -205,7 +205,7 @@ export const DELAY_DIAGNOSIS_REPORT_EXTENSION = exportFormats.files.find((one) =
 // Why: a filter change reads the columns and their kinds only; no word it would print is shown.
 export const COLUMNS_ONLY_LANGUAGE: DisplayLanguage = 'en'
 
-// Spec: T-774
+// Spec: T-774, RM-1, RM-2, RM-3, RM-4, RM-5, RM-6, RM-7
 const STATUS_MARKS: Readonly<Record<DelayReportStatus, { readonly symbol: string; readonly glyph: MarkGlyph }>> = {
   'DG-1': { symbol: '\u{1F7E3}', glyph: 'DG-1' },
   suspicion: { symbol: '\u{1F50D}', glyph: 'suspicion' },
