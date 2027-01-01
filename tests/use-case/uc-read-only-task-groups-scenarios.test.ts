@@ -10,6 +10,7 @@ import { NAME, scenarioDocument, type ScenarioTask } from './uc-scenario-documen
 test.use({ viewport: VIEWPORT, locale: 'en-US' })
 
 const READ_ONLY = 'GRS refused the edit. The current version of GRS cannot check whether the person using GRS is allowed to edit, so in a task group with restricted editing, the current version of GRS treats everyone as having no permission to edit.'
+const READ_ONLY_FOR_AGENTS = 'GRS refused the edit: the task group has allowedEditorIds, and the current version of GRS cannot check who is using GRS.'
 const MERGE_REFUSED = 'GRS did not merge the file. The document is unchanged. The current version of GRS cannot check whether the person using GRS is allowed to edit'
 const NOTICES = '[data-role="Notification Area"]'
 const REVIEW = '[data-role="Difference Review Dialog"]'
@@ -87,7 +88,7 @@ test('SCN-922 UC-012 a protected descendant blocks the whole batch @UC-012.RJ1',
   }, parent.uid)
   expect(result).toMatchObject({ isAccepted: false, refusal: {
     reason: 'commandRefused', commandRefusals: [
-      { commandIndex: 1, commandType: 'deleteTask', reason: 'userNotConfirmedAsAllowedEditor', message: READ_ONLY },
+      { commandIndex: 1, commandType: 'deleteTask', reason: 'userNotConfirmedAsAllowedEditor', message: READ_ONLY_FOR_AGENTS },
     ],
   } })
   expect(await readDocument(page)).toEqual(before)

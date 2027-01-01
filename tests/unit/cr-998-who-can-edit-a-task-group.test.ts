@@ -3,12 +3,14 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { installAgentApi } from '../../src/adapter/agent-api-endpoint/agent-api-endpoint'
 import { documentFromJson, jsonFromDocument } from '../../src/adapter/document-codec/json-codec'
 import type { Document } from '../../src/entity/document-model/document/document'
+import { notificationElement } from '../../src/framework/dom-screen-surface/notifications-drawing'
 import { editDocument, type DocumentCommand } from '../../src/use-case/edit-document/edit-document'
 import { importDocument } from '../../src/use-case/import-document/import-document'
 import { convertSemver1ToSemver2 } from '../../tools/grs-json-converter/semver-1-to-2.mjs'
 import { GROUP_ID, documentOf, panelOf, taskOf } from '../contract/cr-606-stage'
 import { OPEN_CHOOSER, closeImportReport, here, jsonBytes, partName, reasonWords, replaceWith, shellStage } from '../contract/cr-610-file-flow-stage'
 import { exportStage, restoreAnimationFrames } from '../contract/w3-t3-frame-stage'
+import { stage as browserStage, styleMap, type FakeElement } from '../fixtures/fake-browser'
 import { betaOpenRefusals } from './grs-json-converter/beta-opens'
 
 afterEach(restoreAnimationFrames)
@@ -110,6 +112,11 @@ it('SCN-959: RS-147 lists every restricted task group that the merge would write
   expect(told.flatMap((one) => one.raisedNotifications.map(({ reason }) => reason))).toEqual(['RS-147'])
   expect(told[0]!.text).toBe(reasonWords('RS-147').text.ja)
   expect(told[0]!.nextSteps.slice(0, -1)).toEqual(['\u30fbSystem design', '\u30fbOperations design'])
+  // Spec: NT-9
+  const box = notificationElement(browserStage().host as never, told[0]!) as unknown as FakeElement
+  expect(styleMap(box).get('display')).toBe('grid')
+  const below = box.children.filter((one) => styleMap(one).get('grid-column') === '1/-1')
+  expect(below.map((one) => one.textContent)).toEqual(told[0]!.nextSteps)
   expect(built.loop.document()).toEqual(before)
 })
 
