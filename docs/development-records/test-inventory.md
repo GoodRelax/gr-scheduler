@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 695 | 8896 | 9 | 0 | 13 | 7 |
+| `contract` | TS-5 | VT-2 | 696 | 8903 | 9 | 0 | 13 | 7 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
-| `system` | TS-3 | - | 230 | 1516 | 2 | 0 | 0 | 0 |
-| `unit` | TS-6 | - | 350 | 5740 | 0 | 1 | 2 | 5 |
+| `system` | TS-3 | - | 231 | 1529 | 2 | 0 | 0 | 0 |
+| `unit` | TS-6 | - | 351 | 5745 | 0 | 1 | 2 | 5 |
 | `use-case` | TS-1 | VT-1 | 23 | 41 | 0 | 0 | 0 | 0 |
-| **all** | | | 1304 | 16286 | 11 | 1 | 15 | 12 |
+| **all** | | | 1307 | 16311 | 11 | 1 | 15 | 12 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -80,12 +80,12 @@ named either way: 8 of 11.
 | `tests/system/every-shown-control-is-pressable-in-every-state-moving-the-view.test.ts` | (title computed at run time) | none |
 | `tests/system/every-shown-control-is-pressable-in-every-state.test.ts` | (title computed at run time) | none |
 
-## 6. The unit files kept for now (350) -- listing only
+## 6. The unit files kept for now (351) -- listing only
 
 Re-sorting them waits for the change-request organization (handoff 2026-09-26). "Imports"
 are the callables the file imports by name from `src/`, each with the `@purity` tag above
 its declaration. "UO-1 would omit" marks a file whose every such import is tagged `pure` /
-`semi-pure-immutable` (rule 04 table UO, row UO-1): 77 of 350.
+`semi-pure-immutable` (rule 04 table UO, row UO-1): 77 of 351.
 
 | file | imports from src/ (tag) | UO-1 would omit | ties |
 | --- | --- | --- | --- |
@@ -230,6 +230,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/cr-973-a-redraw-keeps-the-focus-on-the-tabbed-button.test.ts` | drawnKeepingTabbedButton (non-pure), isTabbedButton (semi-pure-mutable), noteTabbed (non-pure) | - | - |
 | `tests/unit/cr-976-forget-replaced-document.test.ts` | advanceScreenSession (pure), emptySelection (pure), forgetReplacedDocument (non-pure), pasteWhatWasCopied (non-pure), selectedObjectsIn (pure), selectionWith (pure) | - | FR-085, FR-099 |
 | `tests/unit/cr-978-the-palette-band-settles-under-rounding.test.ts` | anchorKey (pure), paletteBandWatch (non-pure) | - | 1 rows |
+| `tests/unit/cr-979-the-difference-review-box.test.ts` | commandPalettePlaceOf (non-pure), placeOpenModal (non-pure), takeOverReviewBox (non-pure) | - | 2 rows |
 | `tests/unit/dfc-1620-an-fs-chain-that-starts-the-next-morning-carries-the-whole-delay.test.ts` | documentFromJson (pure) | yes | T-313, T-314 |
 | `tests/unit/dfc-1991-sl-4-a-shift-drag-keeps-the-selection.test.ts` | commandFromInput (pure), grabSizesOf (pure), itemAtPointer (untagged), pressedRowOf (pure), selectionFromInput (pure), selectionOfAll (pure) | - | T-206, T-270 |
 | `tests/unit/dfc-2571-the-actual-floor-while-time-is-shown.test.ts` | editTask (pure), instantOf (pure), xOfInstant (pure) | yes | FR-011, T-378 |
@@ -873,6 +874,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-974-the-schema-finds-a-file-that-grs-cannot-open.contract.test.ts` | 8 | FR-024, FR-095 | - | - | AT-52, AT-102, AT-103, AT-181, AT-197, CM-106, IV-5, IV-7, IV-9, IV-20, RS-25, S-125 | - | - | - | - |
 | `tests/contract/cr-976-another-document-takes-no-selection-over.contract.test.ts` | 12 | FR-095 | - | - | AM-8, OP-3, OP-13, OP-19, OP-22, QN-5, SK-4, SK-5, SK-21 | - | - | - | - |
 | `tests/contract/cr-977-the-converter-link-opens-a-new-tab.contract.test.ts` | 1 | - | - | - | RS-91, S-638 | - | - | - | - |
+| `tests/contract/cr-979-difference-review.contract.test.ts` | 7 | - | - | - | EZ-2, MG-3, MG-10, MM-1, MM-2, MM-4, S-535 | - | - | - | - |
 | `tests/contract/cr-981-a-press-that-writes-many-task-groups-reads-each-task-once.contract.test.ts` | 6 | - | - | - | AV-22, HF-10, IC-74, IV-14, WS-3 | - | - | - | - |
 | `tests/contract/cr-983-a-zoom-a-scroll-and-a-drag-lay-out-only-what-the-answer-reads.contract.test.ts` | 8 | FR-016, FR-055, FR-098 | - | - | BC-2, IC-14, IC-15, IV-1, IV-21, PI-5, PTD-7, S-629, S-631, ST-7 | - | - | - | - |
 | `tests/contract/dfc-1000-hf-10-the-open-all-stance-counts-every-placed-task-group.test.ts` | 10 | - | - | T-051, T-109 | HF-2, HF-10, IC-58, IC-74, RS-31 | - | - | - | - |
@@ -1231,6 +1233,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/system/cr-976-delete-after-another-document-takes-nothing.test.ts` | 2 | FR-107, UC-018 | - | - | OP-3, OP-19, WS-2 | - | - | - | - |
 | `tests/system/cr-977-the-converter-link-opens-a-new-tab.test.ts` | 1 | - | - | T-025, T-109 | CN-6, RS-91, S-638 | - | - | - | - |
 | `tests/system/cr-978-the-palette-stands-still-under-a-resting-pointer.test.ts` | 1 | UC-007 | - | - | - | - | - | - | - |
+| `tests/system/cr-979-difference-review.test.ts` | 13 | - | - | - | EZ-2, GR-19, MG-3, MG-10, MM-1, MM-2, MM-4, S-535, S-670, S-672 | - | - | - | - |
 | `tests/system/dfc-2178-a-plain-wheel-leaves-a-focused-number-alone.test.ts` | 3 | - | - | T-025, T-103 | MC-6, MH-4, MK-1, S-197 | - | - | - | - |
 | `tests/system/dfc-2309-a-refused-open-tells-rs-25-and-leaves-the-document.test.ts` | 3 | FR-023, FR-076, UC-010, UC-018 | - | T-233 | IC-1, NT-1, RS-11, RS-25, RS-91 | - | - | - | - |
 | `tests/system/dfc-2980-the-marker-pull-writes-the-actual-in-the-shipped-build.test.ts` | 1 | FR-095, FR-107 | - | T-245, T-267, T-270 | GA-5, GO-9, PE-8, QN-5 | - | - | - | - |
@@ -1516,6 +1519,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/cr-973-a-redraw-keeps-the-focus-on-the-tabbed-button.test.ts` | 11 | - | - | - | - | - | - | - | - |
 | `tests/unit/cr-976-forget-replaced-document.test.ts` | 10 | FR-085, FR-099 | - | - | EL-17, RS-27, SL-1, UF-239 | - | - | - | - |
 | `tests/unit/cr-978-the-palette-band-settles-under-rounding.test.ts` | 2 | - | - | - | S-535 | - | - | - | - |
+| `tests/unit/cr-979-the-difference-review-box.test.ts` | 5 | - | - | - | S-535, WB-10 | - | - | - | - |
 | `tests/unit/dfc-1620-an-fs-chain-that-starts-the-next-morning-carries-the-whole-delay.test.ts` | 4 | - | - | T-313, T-314 | BD-2, BD-4, S-128 | - | - | - | - |
 | `tests/unit/dfc-1991-sl-4-a-shift-drag-keeps-the-selection.test.ts` | 8 | - | - | T-206, T-270 | PE-1, S-208, SL-4, SL-7a, TC-5 | - | - | - | - |
 | `tests/unit/dfc-2571-the-actual-floor-while-time-is-shown.test.ts` | 13 | FR-011 | - | T-378 | GO-3, GO-5, IV-21, SG-1, SG-2 | - | - | - | - |

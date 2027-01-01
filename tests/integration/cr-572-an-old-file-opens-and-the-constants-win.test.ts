@@ -123,6 +123,7 @@ function restingOnTheIcon(restedMs: number): ScreenViewReadings {
     // Spec: EZ-2
     hintTargetDwellMs: restedMs,
     commandPaletteAt: { x: 0, y: 0 },
+    isCommandPaletteAtDefaultCorner: true,
     iconUnderPointer: ICON,
     themePreference: 'light',
     themeHue: 214,

@@ -100,6 +100,8 @@ NOT_STORED_PROPERTY_FIELD_SIZES      プロパティパネルの欄の寸法（`
 NOT_STORED_REPEAT_TIMES              長押しの待ちと刻み（`S-172` / `S-173`）
 NOT_STORED_HOLIDAY_SETTINGS_LIST_SIZES 休日の設定の一覧の字の係数と罫線の太さ（`S-240` / `S-241`、表 T-257、`CR-722`）
 NOT_STORED_WHEEL_UNITS               ホイールの 1 行の長さと 1 ノッチの画素・行数（`S-514` 〜 `S-516`、表 T-023 の結び、`CR-681`）。写しは 2 つ —— 日程を送る `DomInputSource` と、名簿を送る `DomScreenSurface`
+NOT_STORED_DIFFERENCE_REVIEW_SIZES   差分確認の面の幅の下限と縁のまわりの空き（`S-670` / `S-671`、表 T-640 の `IMPS-2383`、`CR-979`）
+NOT_STORED_DIFFERENCE_REVIEW_ROW_FLOOR 差分確認の一覧だけをスクロールさせるために残す行の数（`S-672`、表 T-640 の `IMPS-2382`、`CR-979`）
 NOT_STORED_EXPORT_CHOOSER_SIZES      保存の面の形式のボタンのあいだの隔たり（`S-517`、`FR-096`、`CR-685`）
 NOT_STORED_DROP_CUE_SIZES            ドロップの案内の縁の線の太さ（`S-553`、`OP-17`、`CR-727`）
 NOT_STORED_JUMP_LANDING_RIPPLE       飛んだ先の波紋の回数・1 回の長さ・広がる幅（`S-557` 〜 `S-559`、表 T-332 の `SJ-10`、`CR-728`）

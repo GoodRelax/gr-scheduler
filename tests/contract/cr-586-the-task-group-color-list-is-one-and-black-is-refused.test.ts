@@ -297,6 +297,7 @@ const READINGS = (taskGroupIds: readonly string[]): ScreenViewReadings => ({
   pointerRestedMs: 0,
   hintTargetDwellMs: 0,
   commandPaletteAt: { x: 0, y: 0 },
+  isCommandPaletteAtDefaultCorner: true,
   iconUnderPointer: null,
   themePreference: 'light',
   themeHue: themeHueDegreesOf(SETTINGS),
