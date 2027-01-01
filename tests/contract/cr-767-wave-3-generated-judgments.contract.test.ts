@@ -300,7 +300,7 @@ const armEvent = (armKind: string, shapeKind: string | null, glyph: string | nul
 // Spec: NT-3, NT-8, T-233
 const OLDEST = { reason: 'RS-41', affectedCount: 3 }
 const NEWEST = { reason: 'RS-2', affectedCount: null }
-const TIMED = { reason: 'RS-65', affectedCount: null }
+const TIMED = { reason: 'RS-68', affectedCount: null }
 const WORDS_OWNER = { reason: 'RS-6', affectedCount: null }
 const shown = (...standing: readonly Loose[]): Loose => ({ currentNotificationDisplayState: { kind: 'shown', standing } })
 const standingLength = (values: Loose): number => {
@@ -514,8 +514,8 @@ const GUARD_CASES: readonly GuardCase[] = [
   { region: 'notifications', guard: 'isOnlyOneStanding', machine: 'notificationDisplayStateMachine', state: 'shown', scenes: [
     sc('1 standing', shown(OLDEST), { type: 'newestNotificationDismissAsked' }),
     sc('2 standing', shown(OLDEST, NEWEST), { type: 'newestNotificationDismissAsked' }, (b, a) => expect(standingLength(a)).toBe(standingLength(b) - 1)),
-    sc('1 timed card, elapsed', shown(TIMED), { type: 'notificationTimeElapsed', reason: 'RS-65' }),
-    sc('2 standing, the timed card elapsed', shown(OLDEST, TIMED), { type: 'notificationTimeElapsed', reason: 'RS-65' }),
+    sc('1 timed card, elapsed', shown(TIMED), { type: 'notificationTimeElapsed', reason: 'RS-68' }),
+    sc('2 standing, the timed card elapsed', shown(OLDEST, TIMED), { type: 'notificationTimeElapsed', reason: 'RS-68' }),
   ] },
   { region: 'notifications', guard: 'isSameReasonStanding', machine: 'notificationDisplayStateMachine', state: 'shown', scenes: [
     sc('the same reason again', shown(OLDEST), { type: 'notificationRaised', reason: 'RS-41', affectedCount: 2, callerName: null, fieldName: null, characterLimit: null }, bundledOrAppended),
@@ -523,9 +523,9 @@ const GUARD_CASES: readonly GuardCase[] = [
     sc('another reason', shown(OLDEST), { type: 'notificationRaised', reason: 'RS-2', affectedCount: null, callerName: null, fieldName: null, characterLimit: null }, bundledOrAppended),
   ] },
   { region: 'notifications', guard: 'isTimedCard', machine: 'notificationDisplayStateMachine', state: 'shown', scenes: [
-    sc('the timed RS-65 elapsed', shown(TIMED), { type: 'notificationTimeElapsed', reason: 'RS-65' }),
+    sc('the timed RS-68 elapsed', shown(TIMED), { type: 'notificationTimeElapsed', reason: 'RS-68' }),
     sc('RS-41 (show) elapsed', shown(OLDEST), { type: 'notificationTimeElapsed', reason: 'RS-41' }),
-    sc('RS-65 elapsed but not standing', shown(OLDEST), { type: 'notificationTimeElapsed', reason: 'RS-65' }),
+    sc('RS-68 elapsed but not standing', shown(OLDEST), { type: 'notificationTimeElapsed', reason: 'RS-68' }),
   ] },
 
   { region: 'gesture', guard: 'isDocumentChangingPress', machine: 'pointerPressStateMachine', state: 'notPressed', scenes: [

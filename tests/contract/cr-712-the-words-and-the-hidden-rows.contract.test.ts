@@ -62,7 +62,8 @@ const WL_9_CARRIES_RS_55 = '`GRS` は、表 T-233 の `RS-55`（Chapter 6.1 の 
 const REASON_WORDS: readonly (readonly [string, string, string, string | null, string | null])[] = [
   ['RS-6', 'いまは変更を受け付けられなかったので、行っていません', 'GRS could not accept the change just now, so GRS did not make the change.', 'もう一度行ってください', 'Try again.'],
   ['RS-8', 'いまは変更を受け付けられなかったので、行っていません', 'GRS could not accept the change just now, so GRS did not make the change.', '先に [Enter] で編集を確定するか、[Esc] で取りやめてください', 'First press Enter to commit the edit, or press Esc to cancel the edit.'],
-  ['RS-11', 'このファイルは GRS が読める形式（GRS JSON・MSPDI XML・GRS の .html）ではありません', 'The file is not in a format GRS can read (GRS JSON, MSPDI XML, or a GRS .html).', '形式とファイルが壊れていないかを確かめてください', 'Check the format, and whether the file is intact.'],
+  // Spec: RS-11, IMPS-2414
+  ['RS-11', 'このファイルは GRS が読める形式（GRS JSON・MSPDI XML・GRS の .html）ではありません', 'The file is not in a format GRS can read (GRS JSON, MSPDI XML, or a GRS .html).', '形式とファイルが壊れていないかを確かめてください。AI の返事を保存したファイルは、最初の { から最後の } までの JSON だけを残し、名前の終わりを .json にしてください', 'Check the format, and whether the file is intact. If the file holds the answer of an AI, keep only the JSON, from the first { to the last }, and end the file name with .json.'],
   ['RS-69', 'マイルストーンは期間を持たないので、親タスクにはできません', 'A milestone has no span, so a milestone cannot be a parent task.', null, null],
   // Spec: RS-120, IMPS-388
   ['RS-120', '実績と中断の組み合わせが合わないタスクがあるので、このファイルは開けません', 'A task has actual dates and suspension fields that do not match, so GRS cannot open the file.', '元のファイルで、タスクの進捗の状態に合うように実績と中断を直してから開いてください', 'Correct the actual dates and suspension fields in the source file to match the progress status of the task, then open the file.'],

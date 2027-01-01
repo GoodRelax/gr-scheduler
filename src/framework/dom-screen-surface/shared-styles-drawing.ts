@@ -331,9 +331,11 @@ export const STYLE = {
     `box-sizing:border-box;margin:0.25em 0;padding:0.5em 0.75em;background:${PAINT.notificationGround};` +
     `color:${PAINT.ink};border:1px solid ${PAINT.notificationRule};pointer-events:auto;` +
     'display:flex;flex-wrap:wrap;align-items:center;gap:0.5em;overflow-wrap:anywhere;',
+  notificationWithNumberedSteps: 'display:grid;grid-template-columns:auto auto 1fr;justify-items:start;',
   notificationDismiss: 'flex:none;',
-  // Why: a next step may hold numbered steps on their own lines (RS-100); pre-line draws the line breaks.
+  // Why: numbered steps stand on their own lines under the words (RS-65, RS-100); a wrapping row would make the box as wide as both together.
   notificationNextStep: `color:${PAINT.notificationQuiet};white-space:pre-line;`,
+  notificationNextStepBelow: 'grid-column:1/-1;',
   // Why: Import Report Dialog and Difference Review Dialog are not notification boxes, so NT-10 leaves their text on S-148.
   reportNextStep: `color:${PAINT.quiet};`,
   notificationLink: `color:${PAINT.ink};text-decoration:underline;`,
