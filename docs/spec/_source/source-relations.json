@@ -137,7 +137,7 @@
    "to": "docs/spec/01-04-requirements.md",
    "family": "rows",
    "fields": {
-    "specTableRowId": 189
+    "specTableRowId": 190
    },
    "prefixes": [
     "AR",
@@ -164,7 +164,7 @@
     "VS",
     "ZN"
    ],
-   "count": 189
+   "count": 190
   },
   {
    "from": "docs/spec/_source/display-words.json",
@@ -766,12 +766,12 @@
   {
    "from": "docs/spec/_source/agent-api-members.json",
    "to": "docs/spec UIDs",
-   "count": 82
+   "count": 87
   },
   {
    "from": "docs/spec/_source/agent-api-members.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 365
+   "count": 355
   },
   {
    "from": "docs/spec/_source/agent-api-members.json",
@@ -946,7 +946,7 @@
   {
    "from": "docs/spec/_source/erd.json",
    "to": "docs/spec UIDs",
-   "count": 90
+   "count": 94
   },
   {
    "from": "docs/spec/_source/erd.json",
@@ -1226,7 +1226,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 1006
+   "count": 1010
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1236,7 +1236,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/_source/agent-api-members.json",
-   "count": 81
+   "count": 85
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1963,7 +1963,7 @@
   },
   "docs/spec/_source/agent-api-members.json": {
    "AM": 34,
-   "AV": 50
+   "AV": 51
   },
   "docs/spec/_source/document-commands.json": {
    "CM": 57
@@ -1971,7 +1971,7 @@
   "docs/spec/_source/erd.json": {
    "AT": 205,
    "DV": 24,
-   "ET": 40,
+   "ET": 42,
    "RL": 32
   },
   "docs/spec/_source/glossary.json": {

@@ -808,6 +808,7 @@ export interface ScreenViewReadings extends ImportReferenceReadings {
     readonly report: DelayDiagnosisReport
     readonly fixTables?: DelayFixTables
   } | null
+  readonly lastDiagnosis?: Parameters<typeof searchWindowFromSession>[5]
   readonly diagnosedMarkers?: ReadonlyMap<number, 'DG-1' | 'DG-2' | 'DG-3'>
   readonly resourceList?: TableWindowState | null
   readonly holidaySettings?: HolidaySettingsWindowState | null
@@ -879,9 +880,8 @@ function tableWindowsOf(
   const panel = readings.searchWindow ?? emptySearchWindowSession
   const view = tableViewOf(source.settings, 'searchWindow')
   return {
-    searchWindow: searchWindowFromSession(
-      session, panel, view, source.schedule, source.canvas, readings.diagnosedMarkers, shownDateTimesOf(source.schedule, source.settings),
-    ),
+    searchWindow: searchWindowFromSession(session, panel, view, source.schedule, source.canvas,
+                                          readings.lastDiagnosis, shownDateTimesOf(source.schedule, source.settings)),
     delayDiagnosisReport: delayDiagnosisReportOf(session, readings, source),
     resourceList: resourceListOf(session, readings, source),
     scheduleFilterBar: scheduleFilterBarIn(source.schedule, source.settings, readings.drawnTaskUids ?? null, displayLanguageOf(session)),

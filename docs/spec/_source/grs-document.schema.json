@@ -19,7 +19,7 @@
   },
   {
    "grsJsonVersion": "2.0.0",
-   "description": "Replaced Task.grs.startSlopeCalendarDays with startSlopeElapsedMinutes. Replaced Task.grs.finishSlopeCalendarDays with finishSlopeElapsedMinutes. Renamed Task.stop to actualStop. Renamed Task.resume to plannedResume. Replaced Task.resumeValid with isSuspended. Removed Task.percentComplete. Renamed documentSettings.scheduleCanvasElements.isPercentCompleteLabelVisible to isActualToPlannedDurationLabelVisible. Renamed the column percentComplete in documentSettings.tableWindows to actualToPlannedDurationPercent. Removed Task.calendarUid. Removed scheduleData.lastMspdiImport. Renamed scheduleData.mspdiImportCount to documentMergeCount. Renamed Task.grs.importOrigin.mspdiImportCountWhenLastIncluded to documentMergeCountWhenLastIncluded. Removed Task.grs.passthrough.#StopCountedFrom. Removed the passthrough values that GRS never writes back to MSPDI. Added Task.grs.aiUsageNote."
+   "description": "Replaced Task.grs.startSlopeCalendarDays with startSlopeElapsedMinutes. Replaced Task.grs.finishSlopeCalendarDays with finishSlopeElapsedMinutes. Renamed Task.stop to actualStop. Renamed Task.resume to plannedResume. Replaced Task.resumeValid with isSuspended. Removed Task.percentComplete. Renamed documentSettings.scheduleCanvasElements.isPercentCompleteLabelVisible to isActualToPlannedDurationLabelVisible. Renamed the column percentComplete in documentSettings.tableWindows to actualToPlannedDurationPercent. Added the column diagnosisStatus to searchWindow. progressStatus now holds only ProgressStatus values in every table window. Removed Task.calendarUid. Removed scheduleData.lastMspdiImport. Renamed scheduleData.mspdiImportCount to documentMergeCount. Renamed Task.grs.importOrigin.mspdiImportCountWhenLastIncluded to documentMergeCountWhenLastIncluded. Removed Task.grs.passthrough.#StopCountedFrom. Removed the passthrough values that GRS never writes back to MSPDI. Added Task.grs.aiUsageNote."
   }
  ],
  "type": "object",
@@ -538,6 +538,7 @@
             "properties": {
              "column": {
               "enum": [
+               "diagnosisStatus",
                "progressStatus",
                "actualToPlannedDurationPercent",
                "taskType",
@@ -560,6 +561,7 @@
            "properties": {
             "column": {
              "enum": [
+              "diagnosisStatus",
               "progressStatus",
               "actualToPlannedDurationPercent",
               "taskType",
@@ -2097,6 +2099,30 @@
     "+13:00"
    ]
   },
+  "ProgressStatus": {
+   "description": "The five Progress Status values, in ascending sort order.",
+   "type": "string",
+   "enum": [
+    "notStarted",
+    "inProgress",
+    "finished",
+    "suspendedWithResumeDate",
+    "suspendedWithoutResumeDate"
+   ]
+  },
+  "DiagnosisStatus": {
+   "description": "The seven Diagnosis values, in ascending sort order.",
+   "type": "string",
+   "enum": [
+    "unreliable",
+    "suspicion",
+    "omission",
+    "bottleneck",
+    "bottleneckPath",
+    "delay",
+    "finishedDelayContribution"
+   ]
+  },
   "MspdiValue": {
    "description": "One MSPDI value: a string that keeps the MSPDI text as written for a text-only element (a boolean stays \"0\" or \"1\", a number stays as spelled), an array for a repeatable element (even with one item), or an object keyed by child element names.",
    "anyOf": [
@@ -2493,7 +2519,7 @@
      ]
     },
     "hiddenValues": {
-     "description": "Only when type is \"values\". The values whose rows the filter hides: the status key listed below for a status column, and the cell text as the table shows the text for any other column. \"progressStatus\": \"notStarted\", \"inProgress\", \"suspendedWithResumeDate\", \"suspendedWithoutResumeDate\", \"finished\", \"delay\", and, while GRS shows Delay Diagnosis results, the diagnosis marks \"unreliable\", \"bottleneck\", \"bottleneckPath\"; in delayDiagnosisReportWindow, \"progressStatus\" holds only \"notStarted\", \"inProgress\", \"suspendedWithResumeDate\", \"suspendedWithoutResumeDate\" and \"finished\"; \"diagnosisStatus\": \"unreliable\", \"suspicion\", \"omission\", \"bottleneck\", \"bottleneckPath\", \"delay\", \"finishedDelayContribution\"; \"taskType\": \"task\", \"milestone\"; \"resourceSelectionStatus\": \"selected\", \"notSelected\".",
+     "description": "Only when type is \"values\". The values whose rows the filter hides. For column \"progressStatus\": values of ProgressStatus. For column \"diagnosisStatus\": values of DiagnosisStatus. For column \"taskType\": \"task\", \"milestone\". For column \"resourceSelectionStatus\": \"selected\", \"notSelected\". For any other column: the cell text as the table shows the text. isBlankHidden covers the empty cells.",
      "type": "array",
      "minItems": 1,
      "items": {
@@ -2551,6 +2577,42 @@
       "properties": {
        "hiddenValues": false,
        "isBlankHidden": false
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "column": {
+        "const": "progressStatus"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "hiddenValues": {
+        "items": {
+         "$ref": "#/$defs/ProgressStatus"
+        }
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "column": {
+        "const": "diagnosisStatus"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "hiddenValues": {
+        "items": {
+         "$ref": "#/$defs/DiagnosisStatus"
+        }
+       }
       }
      }
     }

@@ -45,6 +45,8 @@ BLOCKER_ROW_OF_CAUSE                 遅延診断の壁の名ごとの行（表 
 COLOR_NAME_VALUES                   パレット色の名ごとの描く値（表 T-294。`SvgRenderer` が塗る）
 COLUMN_DEFAULTS                      列の既定値（表 T-058 が刷る）
 COLUMN_SHAPES                        列の入力の形・選択肢・下限上限（`erd.json`）
+DIAGNOSIS_STATUSES                   診断結果の値と昇順（`erd.json` の `DiagnosisStatus`。`IMPS-2400`）
+PROGRESS_STATUSES                    進捗ステータスの値と昇順（`erd.json` の `ProgressStatus`。`IMPS-2400`）
 DATE_COLUMNS                         日付列の全数（表 T-058）
 DEFAULT_CALENDAR_VALUES              既定の暦（表 T-209）
 EDITED_BY_SCREEN                     画面を操作する人が `lastEditedBy` に書く語（表 T-229 の `ED-1`。`CR-768`）

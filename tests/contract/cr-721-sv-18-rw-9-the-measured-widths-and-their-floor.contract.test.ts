@@ -30,8 +30,8 @@ const lastCellOf = (table: string, id: string): string => {
 }
 
 const SV_18_MEASURED =
-  '`GRS` は、中身の字の幅が決まる列（進捗ステータス・予実期間比・タスク種別・日付 —— `SQ-5`・`SQ-11`・`SQ-14`・`SQ-3`・`SQ-4`・`SQ-12`・`SQ-13`・`SQ-9`）の既定の幅を、幅を測るときの言語（`FR-038`）と字の段（`SV-16`）で、見出し（語と `IC-122`）も値も省略記号で切らない最小の幅にすること。'
-const SV_18_WHAT_IS_MEASURED = '`GRS` は、中身の字の幅が決まる列の既定の幅を、見出しと、表がいま持つすべての行の値（一覧に出ていない行を含む）で測ること。`GRS` は、状態の列（`SQ-5`）の幅を、表 T-019a の語と 表 T-315 の `DG-1` 〜 `DG-4` の語のすべてで測ること。`GRS` は、タスク種別の列（`SQ-14`）の幅を、タスク種別の 2 つの値の語で測ること。'
+  '`GRS` は、中身の字の幅が決まる列（診断結果・進捗ステータス・予実期間比・タスク種別・日付 —— `SQ-15`・`SQ-5`・`SQ-11`・`SQ-14`・`SQ-3`・`SQ-4`・`SQ-12`・`SQ-13`・`SQ-9`）の既定の幅を、幅を測るときの言語（`FR-038`）と字の段（`SV-16`）で、見出し（語と `IC-122`）も値も省略記号で切らない最小の幅にすること。'
+const SV_18_WHAT_IS_MEASURED = '`GRS` は、中身の字の幅が決まる列の既定の幅を、見出しと、表がいま持つすべての行の値（一覧に出ていない行を含む）で測ること。`GRS` は、診断結果の列（`SQ-15`）の幅を、表 T-347 の `DT-1` の 7 つの値の語のすべてで測ること。`GRS` は、進捗ステータスの列（`SQ-5`）の幅を、表 T-019a の 5 つの状態の語のすべてで測ること。`GRS` は、タスク種別の列（`SQ-14`）の幅を、タスク種別の 2 つの値の語で測ること。'
 const SV_18_WHEN = '`GRS` は、中身の字の幅が決まる列の既定の幅を、窓を開いたとき・`IC-127` で段を変えたとき・表示の言語を変えたときだけ測ること（ほかの時には測り直さない）。'
 const SV_18_DRAGGED = '`GRS` は、引いて変えた列の幅を、測り直さずに保つこと。'
 const SV_18_FLOOR = '`GRS` は、列の幅の下限を `S-425` —— 見出しのセルに `IC-122` の箱と、セルの左右の詰めと罫が入る幅を、測るときの段で測った値 —— にすること。'
@@ -61,7 +61,7 @@ describe('CR-721 the manuscript these cases are driven by', () => {
 const withPanel = (patch: Partial<SearchWindowSession>): Pane => ({ ...TASK_PANEL, panel: { ...TASK_PANEL.panel, ...patch } })
 const withWidth = (column: string, width: number): Pane => ({ ...TASK_PANEL, panel: searchWindowWithColumnWidth(TASK_PANEL.panel, column, width) })
 
-const MEASURED_TASK_COLUMNS = ['SQ-5', 'SQ-11', 'SQ-14', 'SQ-3', 'SQ-4', 'SQ-12', 'SQ-13']
+const MEASURED_TASK_COLUMNS = ['SQ-15', 'SQ-5', 'SQ-11', 'SQ-14', 'SQ-3', 'SQ-4', 'SQ-12', 'SQ-13']
 const MEASURED_REPORT_COLUMNS = ['DT-1', 'DT-11', 'DT-3', 'DT-9', 'DT-5', 'DT-6', 'DT-10']
 
 // Spec: FR-151, T-330, SV-18, RW-9, DT-1, DT-11, DT-3, DT-9, DT-5, DT-6, DT-10
@@ -92,13 +92,15 @@ describe('FR-151 T-330 SV-18 -- 測る相手は、見出しと、その表がい
     expect(all).toEqual(expect.arrayContaining(['2026/04/01', '2026/04/02', '2026/04/03']))
   })
 
-  it.each(['ja', 'en'] as const)('SQ-5 hands over every state word of T-019a and the words of DG-1 to DG-4 in %s', (language) => {
+  it.each(['ja', 'en'] as const)('SCN-840 both columns measure every word in %s', (language) => {
     const samples = columnOf(viewOf(TASK_PANEL, language), 'SQ-5').widthSamples ?? []
     const states = WORDS.progressStatuses.map((one) => one.text[language])
-    const markers = ['DG-1', 'DG-2', 'DG-3', 'DG-4'].map((row) => WORDS.delayReportStatuses.find((one) => one.specTableRowId === row)?.text[language])
+    const markers = ['DG-1', 'DG-2', 'DG-3', 'DG-4', 'DK-1', 'DK-2', 'DX-9'].map((row) => WORDS.delayReportStatuses.find((one) => one.specTableRowId === row)?.text[language])
     expect(states.length, 'premise: the dictionary holds the five states').toBe(5)
     expect(markers.every((one) => one !== undefined), 'premise: the dictionary holds the DG-1 to DG-4 words').toBe(true)
-    for (const word of [...states, ...markers.map((one) => one ?? '')]) expect(samples, word).toContain(word)
+    expect([...samples].sort()).toEqual([...states].sort())
+    const diagnoses = columnOf(viewOf(TASK_PANEL, language), 'SQ-15').widthSamples ?? []
+    expect([...diagnoses].sort()).toEqual([...markers].sort())
   })
 
   it('a filter on another column does not shrink the samples', () => {

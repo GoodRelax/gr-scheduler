@@ -106,6 +106,7 @@ TS_UNION_WIDTH = 96
 # Any other rule it cannot read stops the run, so no rule leaves the types in
 # silence (the same safety generate_json_schema_validator.py keeps).
 RULES_LEFT_TO_THE_VALIDATOR = {
+    'ColumnFilter': {'progressStatus': 'ProgressStatus', 'diagnosisStatus': 'DiagnosisStatus'},
     'Task': 'the milestone rule reaches into grs.style; the type keeps '
             'taskShape and milestoneShape both optional',
     'TaskStyle': 'a file holds fill, stroke or both, which IV-9 of table T-220 '
@@ -247,6 +248,7 @@ def ts_members(properties, required, pad, notes=()):
     return '\n'.join(lines)
 
 
+# @purity pure
 def ts_object(node, pad):
     properties = node.get('properties')
     if properties is None:
@@ -263,7 +265,7 @@ def ts_object(node, pad):
     notes = []
     if 'allOf' in node or 'anyOf' in node:
         reason = RULES_LEFT_TO_THE_VALIDATOR.get(node.get('_name'))
-        if reason is None:
+        if not isinstance(reason, str):
             raise SystemExit(
                 'generate_entity_types: %s holds a rule the printer neither turns '
                 'into a union nor lists in RULES_LEFT_TO_THE_VALIDATOR: %s'
@@ -273,6 +275,7 @@ def ts_object(node, pad):
     return ts_members(properties, node.get('required', ()), pad, notes)
 
 
+# @purity pure
 def discriminated_rules(node):
     """(column, [(constant, then)]) when every rule is "if column is X then",
     else None: the variant form TypeScript can hold as a union."""
@@ -283,6 +286,11 @@ def discriminated_rules(node):
         if set(rule) != {'if', 'then'} or set(test) != {'properties'} or len(named) != 1:
             return None
         (key, pin), = named.items()
+        if node.get('_name') == 'ColumnFilter' and key == 'column' and set(pin) == {'const'}:
+            name = RULES_LEFT_TO_THE_VALIDATOR['ColumnFilter'].get(pin['const'])
+            if name is None or rule['then'] != {'properties': {'hiddenValues': {'items': {'$ref': '#/$defs/' + name}}}}:
+                return None
+            continue
         if set(pin) != {'const'} or column not in (None, key):
             return None
         column = key
@@ -890,10 +898,15 @@ def column_defaults_block(erd):
 
 
 # Spec: DR-2
+# @purity semi-pure-mutable
 def schedule_block(erd):
     """The schedule data, its row entities and the shared types (DR-2)."""
     by_name = entities_of(erd)
     out = [entity_block(by_name[name]) for name in schedule_names(erd)]
+    for name, constant in [('ProgressStatus', 'PROGRESS_STATUSES'), ('DiagnosisStatus', 'DIAGNOSIS_STATUSES')]:
+        choices = by_name[name]['schema']['enum']
+        out.append('export const %s: readonly %s[] = Object.freeze([%s])'
+                   % (constant, name, ', '.join(ts_value_literal(one) for one in choices)))
     out.append(date_columns_block(erd))
     out.append(column_shapes_block(erd))
     out.append(entity_rows_block(erd))
@@ -1013,6 +1026,7 @@ def defs_named_in(node, found):
     return found
 
 
+# @purity non-pure
 def settings_types_block(erd, node):
     """The presentation group and the shapes of table T-372 it points at (CR-723).
 
@@ -1026,7 +1040,7 @@ def settings_types_block(erd, node):
             + ts_of(node, '')]
     shapes = [name for name in defs_named_in(node, []) if name not in owned]
     for name in shapes:
-        body.append('// Spec: T-372\n' + named_type_block(name, shape_definitions()[name], None))
+        body.append('// Spec: T-372\n' + named_type_block(name, dict(shape_definitions()[name], _name=name), None))
     return local_scalar_aliases(erd, '\n\n'.join(body), shapes, ())
 
 
@@ -3161,11 +3175,9 @@ def progress_statuses_in_table_order():
     return [key for _number, key in rows]
 
 
+# @purity pure
 def progress_status_type_block():
-    """The type of the five progress status values, in the Schedule unit."""
-    out = ['// Spec: T-019a, JDG-3735', 'export type ProgressStatus =']
-    out.extend("  | '%s'" % key for key in progress_statuses_in_table_order())
-    return '\n'.join(out)
+    return "import type { ProgressStatus } from './schedule-entities'\nexport type { ProgressStatus }"
 
 
 # CR-949: the progress columns and the sets of them a task may hold together
@@ -4010,7 +4022,7 @@ TARGETS = [
     # units, so neither restates the five names by hand (check 69).
     (os.path.join(MODEL, 'schedule', 'progress-status.ts'),
      lambda _erd: progress_status_type_block(),
-     ['docs/spec/_source/glossary.json (the terms under progressStatus, table T-019a)']),
+     ['docs/spec/_source/erd.json (ProgressStatus)']),
     # CR-949: the progress columns and the sets of them table T-019 allows, in
     # the DocumentCodec unit both codecs read, so no name crosses a folder.
     (os.path.join(ADAPTER, 'document-codec', 'mspdi-progress-reading.ts'),
@@ -4603,6 +4615,8 @@ PUBLISHED_READ_BY_SRC = {
         'PROGRESS_COLUMN_SETS',
     ),
     'src/entity/document-model/schedule/schedule-entities.ts': (
+        'DIAGNOSIS_STATUSES',
+        'PROGRESS_STATUSES',
         'COLUMN_DEFAULTS',
         'COLUMN_SHAPES',
         'DATE_COLUMNS',

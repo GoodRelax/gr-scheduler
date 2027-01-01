@@ -319,7 +319,7 @@ describe('CR-980 report filter and sort names in GRS JSON', () => {
     await replaceWith(built, built.file('plan.json', new TextEncoder().encode(saved)))
     await closeImportReport(built)
     await pressEntry(built, 'IC-107')
-    return bodyRowsOf(windowOf(built)!).map((row) => row.children.find((one) => one.getAttribute('data-report-cell') === 'DT-4')?.textContent.trim() ?? '')
+    return bodyRowsOf(windowOf(built)!).map((row) => row.children.find((one) => one.getAttribute('data-table-cell') === 'DT-4')?.textContent.trim() ?? '')
   }
 
   // Why: Delta and Echo are an omission not started, Bravo and Charlie a bottleneck in progress and suspended, Alpha a settled delay finished.

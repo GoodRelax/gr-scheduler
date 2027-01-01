@@ -217,7 +217,8 @@ const valueOfType = (value: ManuscriptValue): unknown => {
     if (value.valuesOf !== undefined) return settingKey(value.valuesOf[0] ?? '')
     return UNSYNTHESIZABLE
   }
-  if (EXTERNAL_TYPES.has(type)) return value.null === true ? null : UNSYNTHESIZABLE
+  // Why: an external type the document schema defines (ProgressStatus, IMPS-2400) takes that definition's value.
+  if (EXTERNAL_TYPES.has(type)) return value.null === true ? null : valueOfSchema(DOCUMENT_SCHEMA.$defs?.[type])
   const shape = shapeNamed(type)
   if (shape !== undefined) return objectOfShape(shape)
   return UNSYNTHESIZABLE
@@ -413,9 +414,11 @@ describe('PI-20 commandShapeFaults, T-108 row by row', () => {
   it('CM-13: the command accepts each progress status named in T-019', () => {
     const row = ROWS.find((one) => one.id === 'CM-13')
     const status = row?.values?.find((value) => value.name === 'progressStatus')
-    if (row === undefined || status?.values === undefined) throw new Error('CM-13 or its progressStatus is gone')
-    expect(status.values).toEqual(['notStarted', 'inProgress', 'suspendedWithResumeDate', 'suspendedWithoutResumeDate', 'finished'])
-    for (const progressStatus of status.values) {
+    if (row === undefined || status === undefined) throw new Error('CM-13 or its progressStatus is gone')
+    expect(status.type).toBe('ProgressStatus')
+    const names = DOCUMENT_SCHEMA.$defs.ProgressStatus.enum as readonly string[]
+    expect([...names].sort()).toEqual(['finished', 'inProgress', 'notStarted', 'suspendedWithResumeDate', 'suspendedWithoutResumeDate'])
+    for (const progressStatus of names) {
       expect(commandShapeFaults({ ...minimalCommand(row), progressStatus }), progressStatus).toEqual([])
     }
   })

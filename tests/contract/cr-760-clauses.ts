@@ -3,18 +3,16 @@
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
-export const SQ_5_VALUE =
-  '行のタスクの進捗ステータスマークの値（`FR-013` の 表 T-021、遅延診断を出しているあいだ（表 T-206 の `S-445`）は `FR-133` の 表 T-315 の優先順で勝つもの）'
-export const SQ_5_DG_WINS = '値が 表 T-315 の `DG-1` 〜 `DG-3` か 表 T-021 の `PM-4` なら値の行'
-export const SQ_5_LATE_ALWAYS = '⭐ 遅れ（`PM-4`、表 T-021b）は予定の日と基準日だけで決まるので、診断を出していなくても出す。'
-export const SQ_5_WHILE_SHOWN = '`GRS` は、`SQ-5` に `DG-1` 〜 `DG-3` を、遅延診断を出している間だけ出すこと。'
-export const SQ_5_NOT_BY_DRAWING = '`GRS` は、`SQ-5` の値を、進捗ステータスマークを描くかどうか（`S-63`・`IC-40`）によらずに決めること。'
-export const SQ_5_GLYPHS =
-  '未着手は `PM-1a`、進行中は `PM-1`、完了は `PM-2`、中断の 2 つは `PM-3`、遅れは `PM-4`、信用できない・要修正は `DG-1`、ボトルネックは `DG-2` の炎、ボトルネック経路は `DG-3`。'
-export const SQ_5_WORDS = '表 T-315 の `DG-1` 〜 `DG-4` の語（`FR-134` の 表 T-347 の `DT-1` と同じ語 —— `PM-4` は `DG-4` の語）'
+export const SQ_5_VALUE = '表 T-347 の `DT-11` と同じ —— 表 T-019a の `PS-1` 〜 `PS-5` だけを出し、遅れ（`PM-4`）と診断の状態（表 T-315）は `SQ-15` が出す。'
+export const SQ_15_VALUE = '`GRS` は、`SQ-15` に、最後の遅延診断の結果（`FR-130` の `IMPS-2401`）から、`Task` ごとに 表 T-347 の `DT-1` の値を出すこと。'
+export const SQ_15_EMPTY = '最後の遅延診断の結果が無い間、`GRS` は、すべての `Task` の `SQ-15` を空にすること。'
+export const SQ_15_HELD = '`GRS` は、`SQ-15` の値を、遅延診断を出しているか（`_assets/tbl-settings.md` の 表 T-206 の `S-445`）と、レポートの窓が開いているか（`S-451`）と、レポートの語と列のフィルターが行を隠しているかによらずに決めること。'
+export const SQ_15_NOT_BY_DRAWING = '`GRS` は、`SQ-15` の値を、進捗ステータスマークを描くかどうか（`S-63`・`IC-40`）と、`FR-133` の `IMPS-615` が印を描かないことによらずに決めること。'
+export const SQ_5_GLYPHS = '表 T-347 の `DT-11` の窓の書き方と同じ（表 T-774 の `RM-8` 〜 `RM-12` の印と語）'
+export const SQ_15_GLYPHS = '表 T-347 の `DT-1` の窓の書き方と同じ（表 T-774 の `RM-1` 〜 `RM-7` の印と語）'
 
 export const SV_8_STATES =
-  '状態の列（`SQ-5`）で昇順に並べ替えたとき、`GRS` は、行を 信用できない・要修正 → ボトルネック → ボトルネック経路 → 遅れ → 未着手 → 進行中 → 完了 → 中断・再開予定あり → 中断・再開日未定 の順に並べること。'
+  '診断結果の列（`SQ-15`）で昇順に並べ替えたとき、`GRS` は、行を 表 T-347 の `DT-1` の順（信用できない・要修正 → 疑義 → 記載漏れ → ボトルネック → ボトルネック経路 → 遅れ → 遅延確定）に並べること。進捗ステータスの列（`SQ-5`）で昇順に並べ替えたとき、`GRS` は、行を 未着手 → 進行中 → 完了 → 中断・再開予定あり → 中断・再開日未定 の順に並べること。'
 export const SV_8_TIES = '`GRS` は、値が同じ行の既定の並びを保つこと。'
 export const SV_8_TASK_TYPE =
   'タスク種別の列（`SQ-14`・`FR-134` の 表 T-347 の `DT-9`・`FR-155` の 表 T-374 の `FM-9`）で昇順に並べ替えたとき、`GRS` は、表示の言語によらず、行を タスク → マイルストーン の順に並べること。タスク種別の列（`SQ-14`・`DT-9`・`FM-9`）で降順に並べ替えたとき、`GRS` は、表示の言語によらず、行を マイルストーン → タスク の順に並べること —— 字の順で比べると言語ごとに逆になり、言語を替えると行が跳ねる。'
@@ -31,7 +29,7 @@ export const FM_9_VALUE = '行の `Task`（`FM-5`）の、表 T-331 の `SQ-14` 
 export const T_374_FIXED =
   '`GRS` は、横は、修正案の表では 修正・修正方法・指摘・タスク種別・タスク を、修正の記録の表では 日時・修正者・指摘・タスク種別・タスク を左に固定すること（`RW-10` と同じ理由）。'
 export const SV_6_FIXED =
-  '`GRS` は、横の向きで、タスクの表では `SQ-1` まで（表 T-331 の並びで 表示・進捗ステータス・予実期間比・タスク種別・タスク の 5 列）、コメントボックスの表では `SQ-7` までを左に固定すること（表 T-257 の `RR-4` と同じ形）。'
+  '`GRS` は、横の向きで、タスクの表では `SQ-1` まで（表 T-331 の並びで 表示・診断結果・進捗ステータス・予実期間比・タスク種別・タスク の 6 列）、コメントボックスの表では `SQ-7` までを左に固定すること（表 T-257 の `RR-4` と同じ形）。'
 export const RW_10_FIXED =
   '横は `DT-8`・`DT-1`・`DT-11`・`DT-3`・`DT-9`・`DT-4`（表示・診断結果・進捗ステータス・予実期間比・タスク種別・タスク —— 表 T-347 の並びで左の 6 列）を左に固定し'
 export const RW_6_ORDER = '`GRS` は、中身の表に、エクスポートする時の並べ替えとフィルターを済ませた行を、表 T-347 の欄の順で書くこと。'
@@ -49,12 +47,12 @@ export const T_021B_ALL = '`GRS` は、表 T-021 の `PM-4`（遅れ）を、表
 export const T_315_PRIORITY = '優先順の小さいほうが勝つ。'
 
 export const AM_25_STATUS =
-  '⭐ ステータスの列（`SQ-5`）は、遅延診断を出していないときの値（行の `progressStatus` と `progressStatusMark` —— `AV-40`）で返す —— 診断の値（表 T-315 の `DG-1` 〜 `DG-3`）は `AM-19` の 表 T-317 の `DX-8` が返す（`FR-134` の、AI へ渡す道は 1 つ）。'
+  '⭐ 進捗ステータスの列（`SQ-5`）は行の `progressStatus`、診断結果の列（`SQ-15`）は行の `diagnosisStatus` で返す —— `diagnosisStatus` は、画面と同じく、最後の遅延診断の結果（`FR-130` の `IMPS-2401`）の値である。'
 export const AM_25_NO_DIAGNOSIS =
-  '⚠️ 遅延診断はしない —— ステータスの遅れは、予定の日が基準日を過ぎたタスク・マイルストーン（表 T-021b）を返すだけであり、信用できない・要修正 (?)・ボトルネック・ボトルネック経路 (!!) は入らない。'
-export const AM_25_POINTS_TO = '正確な遅延の解析には遅延診断（`readDelayDiagnosis`、`AM-19`）が要る'
+  '⚠\ufe0f 遅延診断はしない —— 最後の遅延診断の結果が無いか、古いかを、答えの `lastDiagnosisState`（`AV-16`）で返す。'
+export const AM_25_POINTS_TO = '今のスケジュールの診断結果は、遅延診断（`readDelayDiagnosis`、`AM-19`）が返す'
 export const AM_19_EXACT = '正確な遅延の解析（信用できない値・ボトルネック・ボトルネック経路）はこの命令が返す。'
-export const AM_19_SEARCH_ONLY = '`readSearchRows`（`AM-25`）の遅れは基準日との比べだけである'
+export const AM_19_SEARCH_ONLY = '`readSearchRows`（`AM-25`）の診断結果は、開いている文書の最後の遅延診断の結果である'
 
 export const PI_1_CALL =
   '呼び方: `Task`、基準日（`CalendarDay`、無いこともある）、遅延診断を出しているあいだのそのタスクの 表 T-315 の行（`DG-1` 〜 `DG-3`、無いこともある）の順に渡し、答えは 表 T-021 か 表 T-315 の行 ID（`PM-1a`・`PM-1`・`PM-2`・`PM-3`・`PM-4`・`DG-1`・`DG-2`・`DG-3`）の 1 つ'

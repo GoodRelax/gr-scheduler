@@ -1,4 +1,4 @@
-// File: t-425-the-diagnosis-marks-a-folded-ancestor-and-the-search-reads-the-drawn-mark.test: Spec-only cases of table T-425 on the shipped build: a folded ancestor keeps the bottleneck path mark, and the search status reads the drawn mark.
+// File: t-425-the-diagnosis-marks-a-folded-ancestor-and-the-search-reads-the-drawn-mark.test: Spec-only cases of table T-425 on the shipped build: a folded ancestor keeps the bottleneck path mark, and the search diagnosis does not follow the drawn mark.
 
 import { join } from 'node:path'
 
@@ -15,24 +15,24 @@ import { groupIdFor, lightColorOf, markerFills, scenarioDocument } from '../use-
 const SEARCH_WINDOW = `[data-role="${bare(rowOf(specTable('T-103'), 'U-64').cells[0] ?? '')}"]`
 const OPEN_SEARCH = 'IC-117'
 
-// Spec: SQ-5, T-315
+// Spec: SQ-5, SQ-15, T-315
 // Why: the screen speaks the browser's language, so a status word is looked up in both languages.
 const WORDS = JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8')) as {
   readonly progressStatuses: readonly { readonly specTableRowId: string; readonly text: { readonly ja: string; readonly en: string } }[]
   readonly delayReportStatuses: readonly { readonly specTableRowId: string; readonly text: { readonly ja: string; readonly en: string } }[]
 }
-const SQ_5_ROW_OF_WORD = new Map(
+const ROW_OF_WORD = new Map(
   [...WORDS.progressStatuses, ...WORDS.delayReportStatuses].flatMap((one) => [[one.text.ja, one.specTableRowId] as const, [one.text.en, one.specTableRowId] as const]),
 )
 
-// Why: the SQ-5 cell of the Search Window row whose SQ-1 cell names the task, as the screen draws it.
+// Why: the cell of the Search Window row whose SQ-1 cell names the task, as the screen draws it.
 /** @purity semi-pure-mutable */
-async function searchStatusWordOf(page: Page, taskName: string): Promise<string | null> {
+async function searchWordOf(page: Page, taskName: string, column: 'SQ-5' | 'SQ-15'): Promise<string | null> {
   return page.evaluate(
-    (asked: { window: string; taskName: string }) => {
+    (asked: { window: string; taskName: string; column: string }) => {
       const heads = Array.from(document.querySelectorAll(`${asked.window} thead th`))
       const nameAt = heads.findIndex((one) => one.getAttribute('data-column') === 'SQ-1')
-      const statusAt = heads.findIndex((one) => one.getAttribute('data-column') === 'SQ-5')
+      const statusAt = heads.findIndex((one) => one.getAttribute('data-column') === asked.column)
       if (nameAt < 0 || statusAt < 0) return null
       const lines = Array.from(document.querySelectorAll(`${asked.window} tbody tr`))
       const rows = [...new Set(lines.map((one) => one.getAttribute('data-row-at')))].map((rowAt) =>
@@ -43,7 +43,7 @@ async function searchStatusWordOf(page: Page, taskName: string): Promise<string 
       const text = Array.from(cell.childNodes).find((one) => one.nodeType === Node.TEXT_NODE)
       return (text?.textContent ?? '').trim()
     },
-    { window: SEARCH_WINDOW, taskName },
+    { window: SEARCH_WINDOW, taskName, column },
   )
 }
 
@@ -82,8 +82,8 @@ test.describe('T-425 -- the marks of the delay diagnosis on the shipped build', 
     expect(await markerFills(page, 1)).toContain(lightColorOf('S-385'))
   })
 
-  // Spec: IMPS-622
-  test('IMPS-622: the search status of a not-yet-due task downstream of a contradiction reads its drawn not-started mark, not DG-1', async ({ page }) => {
+  // Spec: IMPS-622, SQ-15, SQ-5
+  test('SCN-823 IMPS-622: a not-yet-due task downstream of a contradiction is DG-1 in the diagnosis column, whatever its lane draws', async ({ page }) => {
     // Why: A is a milestone whose start differs from its finish (VC-4, DW-1), so its FS successor B is DG-1 in the diagnosis; B starts after the status date.
     // Why: VC-6 (a finish with no actual start) left with CR-949, as T-019 no longer lets such a task into the document.
     const json = scenarioDocument({
@@ -107,11 +107,11 @@ test.describe('T-425 -- the marks of the delay diagnosis on the shipped build', 
     const report = await page.evaluate(() => JSON.stringify((window as any).grSchedulerAgentApi.readTableRows('delayDiagnosisReport', '', false, 0, 50)))
     expect(report, 'premise: the report counts B as unreliable (IMPS-621)').toContain('Integration test')
     expect(await markerFills(page, 2), 'premise: B is not drawn with the DG-1 ground (IMPS-615)').not.toContain(lightColorOf('S-389'))
-    // Why: readSearchRows answers without the delay diagnosis, so the status the screen draws is read from the Search Window's SQ-5 cell.
     await press(page, OPEN_SEARCH)
     await expect(page.locator(`${SEARCH_WINDOW} tbody tr`).first()).toBeVisible()
-    const word = await searchStatusWordOf(page, 'Integration test')
-    expect(word, 'premise: the Search Window lists B with an SQ-5 word').not.toBeNull()
-    expect(SQ_5_ROW_OF_WORD.get(word ?? ''), `SQ-5 of B reads "${word}"`).toBe('PS-1')
+    for (const [column, row] of [['SQ-15', 'DG-1'], ['SQ-5', 'PS-1']] as const) {
+      const word = await searchWordOf(page, 'Integration test', column)
+      expect(ROW_OF_WORD.get(word ?? ''), `${column} of B reads "${word}"`).toBe(row)
+    }
   })
 })

@@ -261,7 +261,7 @@
 | --- | --- | --- | --- |
 | `ColumnFilter` | `type` | `'values'` / `'dateRange'` | 判別子。<br>firstDay か lastDay が無いと、その端は限らない。 |
 | `ColumnFilter` | `column` | `'progressStatus'` / `'actualToPlannedDurationPercent'` / `'taskType'` / `'taskName'` / `'resourceNames'` / `'start'` / `'finish'` / `'actualStart'` / `'actualFinish'` / `'taskGroupPath'` / `'text'` / `'taskGroupName'` / `'leaderTargetDay'` / `'diagnosisStatus'` / `'planDates'` / `'actualDates'` / `'estimatedFinish'` / `'diagnosisReason'` / `'resourceSelectionStatus'` / `'resourceName'` / `'assignedTaskCount'` / `'assignedTaskNames'` | GRS は列名で表 T-331・T-347・T-371 の列を識別する。<br>検索の表の `SQ-11` と遅延診断レポートの `DT-3` は `actualToPlannedDurationPercent` を使う。<br>GRS は表示の列（`SQ-10`・`DT-8`・`RQ-1`）を絞り込みと並べ替えの対象から外す（`SV-7`・`SV-8`）。 |
-| `ColumnFilter` | `hiddenValues` | 文字列の配列 | 値の一覧で印を外した値の語（表 T-330 の `SV-7`）。<br>担当名の列では担当の名前、空のセルの項目（「（空白）」）は空の文字列。<br>⚠️ 担当を改名すると、外した名前は何にも当たらなくなる —— 読み替えない |
+| `ColumnFilter` | `hiddenValues` | 文字列の配列 | 値の一覧で印を外した値（表 T-330 の `SV-7`）。<br>診断結果の列（`diagnosisStatus`）は `DiagnosisStatus` の値、進捗ステータスの列（`progressStatus`）は `ProgressStatus` の値、担当名の列は担当の名前を持つ。<br>空のセルの項目（「（空白）」）は `hiddenValues` に入れず、`isBlankHidden` が持つ。<br>⚠️ 担当を改名すると、外した名前は何にも当たらなくなる —— 読み替えない |
 | `ColumnFilter` | `isBlankHidden` | 真偽 | 空の行を隠すか（values）。 |
 | `ColumnFilter` | `firstDay` | 日付 | 最初の日（dateRange）。<br>type が "dateRange" のときだけ書く。<br>scheduleData.scheduleDataTimeZone のタイムゾーンでの、フィルターが残す最初の日。 |
 | `ColumnFilter` | `lastDay` | 日付 | 最後の日（dateRange）。 |

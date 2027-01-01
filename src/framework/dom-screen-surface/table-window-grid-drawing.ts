@@ -47,10 +47,12 @@ import {
   TABLE_BOX_ATTRIBUTE,
   TABLE_PANES,
   type TablePane,
+  UNPINNED_TABLE_ATTRIBUTE,
   tablePaneStyle,
   TABLE_PANE_ATTRIBUTE,
   isReportColumn,
 } from './search-window-drawing'
+import { type HeldTable } from './table-window-reading'
 
 // Spec: S-425, SV-18, IC-122, SV-7, S-465, IMPS-690
 /** @purity pure */
@@ -118,7 +120,7 @@ export function measureDefaultColumnWidths(host: Document, layer: Element, table
   const sheets = measured.map(
     /** @purity non-pure */
     ({ column, at }) => {
-      const sheet = measureTableElement(host, column, at === table.glyphAt || column.column === 'DT-11', fontPx)
+      const sheet = measureTableElement(host, column, at === table.glyphAt || column.column === 'DT-11' || column.column === 'SQ-5', fontPx)
       if (column.column !== 'FM-8' || !table.dateWidthSample) return sheet
       const control = fixControlOf(host, table.dateWidthSample, column.column)
       if (control) sheet.append(sampleLineElement(host, control))
@@ -210,7 +212,13 @@ function markJumpCell(cell: HTMLElement, target: Extract<NonNullable<DrawnRow['t
   if (typeof target.propertyRowToOpen === 'string') cell.setAttribute(SEARCH_JUMP_PROPERTY_ROW_ATTRIBUTE, target.propertyRowToOpen)
 }
 
-// Spec: SJ-1, SV-17, SQ-1, SQ-5, DT-1, DT-4, IMPS-2059, IMPS-2060
+// Spec: SV-19, RW-21
+/** @purity non-pure */
+function markTooltipCell(cell: HTMLElement, column: string | undefined): void {
+  if (column !== undefined && (isReportColumn(column) || column.startsWith('SQ-'))) cell.setAttribute('data-table-cell', column)
+}
+
+// Spec: SJ-1, SV-17, SQ-1, SQ-5, SQ-15, DT-1, DT-4, IMPS-2059, IMPS-2060
 // Why: a row is two lines, one per pane; once read, both take the taller one's height, so they stand level.
 /** @purity non-pure */
 function bodyRowElement(host: Document, row: DrawnRow, places: DrawnPlaces, line: RowLine): HTMLElement {
@@ -225,8 +233,7 @@ function bodyRowElement(host: Document, row: DrawnRow, places: DrawnPlaces, line
     const text = row.cells[at] ?? ''
     const isJump = at === places.jumpAt && row.target !== undefined
     const cell = made(host, 'td', cellStyle() + (isJump ? jumpCellStyle() : '') + (isCurrent ? currentRowFrameOf(at, line.columns.length) : ''))
-    const column = line.columns[at]?.column
-    if (column !== undefined && isReportColumn(column)) cell.setAttribute('data-report-cell', column)
+    markTooltipCell(cell, line.columns[at]?.column)
     fillBodyCell(host, cell, { row, text, at, key, column: line.columns[at]?.column }, places)
     if (line.columns[at]?.isFixed === true) cell.setAttribute(FIXED_COLUMN_ATTRIBUTE, 'true')
     if (isJump && row.target?.kind === 'task') markJumpCell(cell, row.target)
@@ -263,8 +270,8 @@ function fillBodyCell(
 ): void {
   const { row, text, key } = at
   const fixControl = fixControlOf(host, row.fix, at.column)
-  if (at.at === places.glyphAt) cell.replaceChildren(glyphElement(host, row.glyph ?? null), text)
-  else if (at.column === 'DT-11') cell.replaceChildren(glyphElement(host, row.progressGlyph ?? null), text)
+  if (at.at === places.glyphAt && row.glyph != null) cell.replaceChildren(glyphElement(host, row.glyph ?? null), text)
+  else if (at.column === 'DT-11' || at.column === 'SQ-5') cell.replaceChildren(glyphElement(host, row.progressGlyph ?? null), text)
   else if (at.at === places.showAt && key !== null && (row.fix ?? null) === null) cell.replaceChildren(shownRowBox(host, key, row.isShown === true))
   else if (at.at === places.chosenAt) cell.replaceChildren(...chosenEntryOf(host, row.chosenEntry))
   else if (fixControl !== null) cell.replaceChildren(fixControl)
@@ -292,17 +299,24 @@ function chosenEntryOf(host: Document, entry: CommandItem | null | undefined): r
 
 interface TableShape {
   readonly widths: readonly number[]
-  readonly fixedCount: number
+  readonly pinnedCount: number
   readonly places: DrawnPlaces
 }
 
-// Spec: SV-6, RO-7, RW-10, SV-18
+// Spec: SV-6, SV-20, RO-7, RW-10
 /** @purity pure */
-function tableShapeOf(view: DrawnTable, sizing: ColumnSizing): TableShape {
-  const widths = view.columns.map((column) => columnWidthPx(column, sizing))
+function pinnedCountOf(view: DrawnTable, isPinned: boolean): number {
+  if (!isPinned) return view.showAt === 0 ? 1 : 0
   const fixedCount = view.columns.findIndex((column) => !column.isFixed)
+  return fixedCount < 0 ? view.columns.length : fixedCount
+}
+
+// Spec: SV-6, SV-20, RO-7, RW-10, SV-18
+/** @purity pure */
+function tableShapeOf(view: DrawnTable, sizing: ColumnSizing, isPinned: boolean): TableShape {
+  const widths = view.columns.map((column) => columnWidthPx(column, sizing))
   const places = { jumpAt: view.jumpAt ?? 0, glyphAt: view.glyphAt ?? null, showAt: view.showAt ?? null, chosenAt: view.chosenAt ?? null }
-  return { widths, fixedCount: fixedCount < 0 ? view.columns.length : fixedCount, places }
+  return { widths, pinnedCount: pinnedCountOf(view, isPinned), places }
 }
 
 /** @purity pure */
@@ -314,8 +328,8 @@ export function widthOf(widths: readonly number[]): number {
 /** @purity pure */
 function paneSpansOf(shape: TableShape, count: number): readonly { readonly isFixed: boolean; readonly from: number; readonly to: number }[] {
   return [
-    { isFixed: true, from: 0, to: shape.fixedCount },
-    { isFixed: false, from: shape.fixedCount, to: count },
+    { isFixed: true, from: 0, to: shape.pinnedCount },
+    { isFixed: false, from: shape.pinnedCount, to: count },
   ].filter((one) => one.to > one.from)
 }
 
@@ -354,10 +368,27 @@ export function searchTableElement(
   fontPx: number,
   sizing: ColumnSizing = unmeasuredSizing(fontPx),
   shown: RowsShown = rowsShownAtOpen(view.rows.length, Number.POSITIVE_INFINITY, rowPxGuessOf(fontPx)),
+  isPinned = true,
 ): HTMLElement {
   const box = view.fixTable === undefined || view.fixTable === null ? made(host, 'div', TABLE_BOX_STYLE) : part(host, 'div', FIX_TABLE_ROLES[view.fixTable], TABLE_BOX_STYLE)
   box.setAttribute(TABLE_BOX_ATTRIBUTE, 'true')
-  const shape = tableShapeOf(view, sizing)
+  panesWritten(host, box, { table: view, fontPx, sizing, shown }, isPinned)
+  return box
+}
+
+// Spec: SV-20
+/** @purity semi-pure-mutable */
+export function isTablePinned(box: Element): boolean {
+  return !box.hasAttribute(UNPINNED_TABLE_ATTRIBUTE)
+}
+
+// Spec: SV-6, SV-20, IMPS-2059, IMPS-2060
+/** @purity non-pure */
+export function panesWritten(host: Document, box: Element, held: HeldTable, isPinned: boolean): void {
+  const { table: view, fontPx, sizing, shown } = held
+  if (isPinned) box.removeAttribute(UNPINNED_TABLE_ATTRIBUTE)
+  else box.setAttribute(UNPINNED_TABLE_ATTRIBUTE, 'true')
+  const shape = tableShapeOf(view, sizing, isPinned)
   const spans = paneSpansOf(shape, view.columns.length)
   const heading = tablePane(host, TABLE_PANES.heading, 0, 0)
   heading.replaceChildren(...spans.map(/** @purity non-pure */ (span) => {
@@ -385,7 +416,6 @@ export function searchTableElement(
     return pane
   }))
   box.replaceChildren(heading, rows)
-  return box
 }
 
 /** @purity non-pure */
@@ -398,7 +428,7 @@ function tablePane(host: Document, pane: TablePane, widthPx: number, heightPx: n
 // Spec: IMPS-2059, IMPS-2060
 /** @purity non-pure */
 export function rowsRewritten(host: Document, box: Element, view: DrawnTable, sizing: ColumnSizing, shown: RowsShown): void {
-  const shape = tableShapeOf(view, sizing)
+  const shape = tableShapeOf(view, sizing, isTablePinned(box))
   const rows = rowsPanePlaced(box, shown)
   for (const span of rows === null ? [] : paneSpansOf(shape, view.columns.length)) {
     const pane = rows?.querySelector(`[${TABLE_PANE_ATTRIBUTE}="${span.isFixed ? TABLE_PANES.fixedRows : TABLE_PANES.restRows}"]`)

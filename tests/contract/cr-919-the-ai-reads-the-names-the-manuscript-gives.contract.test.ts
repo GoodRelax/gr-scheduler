@@ -104,14 +104,14 @@ describe('table T-749 names the key of every column GRS JSON never stores, and t
 
 // Spec: AV-16, AV-17, AV-40, AV-41
 describe('readSearchRows answers in the names of AV-16, AV-40 and AV-41', () => {
-  it('the page and every task row carry exactly the manuscript fields, and no row id is a value of progressStatusMark', () => {
+  it('the page and every task row carry exactly the manuscript fields, and no row id is a value of diagnosisStatus', () => {
     const page = staged().api.readSearchRows('', false, 0, 100) as unknown as Loose
     expect(keysOf(page)).toEqual(fieldsOf('AV-16'))
     const rows = page['taskRows'] as readonly Loose[]
     expect(rows.length, 'premise: the template has tasks').toBeGreaterThan(0)
     for (const row of rows) {
       expect(keysOf(row)).toEqual(fieldsOf('AV-40'))
-      expect(String(row['progressStatusMark'])).not.toMatch(/^[A-Z]{2,3}-\d+[a-z]?$/)
+      expect(String(row['diagnosisStatus'])).not.toMatch(/^[A-Z]{2,3}-\d+[a-z]?$/)
     }
   })
 

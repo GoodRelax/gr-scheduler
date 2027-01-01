@@ -5,6 +5,11 @@
 
 import {
   progressStatus,
+  delayReportStatusOf,
+  DELAY_REPORT_STATUSES,
+  PROGRESS_STATUSES,
+  type DelayReportStatus,
+  type LastDiagnosis,
   coveredDayReaderOf,
   progressMarkerOf,
   searchRowsOf,
@@ -39,10 +44,10 @@ import {
   searchSortIn,
   percentText,
   searchBodyTextOf,
-  searchTaskStateOf,
+  taskMarkStateOf,
   taskTypeOf,
   TASK_TYPES_ASCENDING,
-  type SearchTaskState,
+  type TaskMarkState,
 } from './search-table-filters'
 import {
   clearEntryOf,
@@ -95,13 +100,15 @@ type SearchColumn = (typeof displayWords.searchColumns)[number]['specTableRowId'
 
 type ProgressStatus = TaskSearchRow['progressStatus']
 
+const DIAGNOSIS_COLUMN = 'SQ-15'
+
 const STATUS_COLUMN: SearchColumn = 'SQ-5'
 
 const VISIBILITY_COLUMN: SearchColumn = 'SQ-10'
 
 const TASK_TYPE_COLUMN: SearchColumn = 'SQ-14'
 
-const MEASURED_COLUMNS: ReadonlySet<SearchColumn> = new Set(['SQ-5', 'SQ-11', 'SQ-14', 'SQ-3', 'SQ-4', 'SQ-12', 'SQ-13', 'SQ-9'])
+const MEASURED_COLUMNS: ReadonlySet<SearchColumn> = new Set([DIAGNOSIS_COLUMN, 'SQ-5', 'SQ-11', 'SQ-14', 'SQ-3', 'SQ-4', 'SQ-12', 'SQ-13', 'SQ-9'])
 
 const NOTHING_FOUND: SearchRows = { taskRows: [], commentBoxRows: [] }
 
@@ -116,16 +123,33 @@ const JUMP_COLUMN: { readonly [T in SearchTable]: SearchColumn } = {
   commentBoxes: 'SQ-7',
 }
 
-export const STATE_GLYPHS: { readonly [S in SearchTaskState]: MarkGlyph } = {
+// Spec: T-774, RM-1, RM-2, RM-3, RM-4, RM-5, RM-6, RM-7
+export const DIAGNOSIS_STATUS_MARKS: Readonly<Record<DelayReportStatus, { readonly symbol: string; readonly glyph: MarkGlyph }>> = {
+  'DG-1': { symbol: '\u{1F7E3}', glyph: 'DG-1' },
+  suspicion: { symbol: '\u{1F50D}', glyph: 'suspicion' },
+  omission: { symbol: '\u{1F4DD}', glyph: 'omission' },
+  'DG-2': { symbol: '\u{1F525}', glyph: 'DG-2' },
+  'DG-3': { symbol: '\u203C\uFE0F', glyph: 'DG-3' },
+  'DG-4': { symbol: '\u2757', glyph: 'PM-4' },
+  settled: { symbol: '\u{1F622}', glyph: 'settled' },
+}
+
+// Spec: DK-1, DK-2, DX-9
+const WORD_ROW_OF_DIAGNOSIS_STATUS: Readonly<Partial<Record<DelayReportStatus, string>>> = { suspicion: 'DK-1', omission: 'DK-2', settled: 'DX-9' }
+
+// Spec: DT-1, SQ-15
+/** @purity pure */
+export function diagnosisStatusWordOf(status: DelayReportStatus, language: DisplayLanguage): string {
+  const row = WORD_ROW_OF_DIAGNOSIS_STATUS[status] ?? status
+  return wordOf(displayWords.delayReportStatuses.find((entry) => entry.specTableRowId === row)?.text, language)
+}
+
+export const STATE_GLYPHS: { readonly [S in ProgressStatus]: MarkGlyph } = {
   notStarted: 'PM-1a',
   inProgress: 'PM-1',
   finished: 'PM-2',
   suspendedWithResumeDate: 'PM-3',
   suspendedWithoutResumeDate: 'PM-3',
-  'PM-4': 'PM-4',
-  'DG-1': 'DG-1',
-  'DG-2': 'DG-2',
-  'DG-3': 'DG-3',
 }
 
 // Spec: T-774, DT-11, RM-8, RM-9, RM-10, RM-11, RM-12
@@ -137,9 +161,7 @@ const STATE_SYMBOLS: Readonly<Record<ProgressStatus, string>> = {
   suspendedWithoutResumeDate: '\u{1F4A4}',
 }
 
-export const PROGRESS_STATES = Object.keys(STATE_SYMBOLS) as readonly ProgressStatus[]
-
-const MARKER_WORD_ROWS: { readonly [S in SearchTaskState]?: string } = { 'DG-1': 'DG-1', 'DG-2': 'DG-2', 'DG-3': 'DG-3', 'PM-4': 'DG-4' }
+const MARKER_WORD_ROWS: { readonly [S in TaskMarkState]?: string } = { 'DG-1': 'DG-1', 'DG-2': 'DG-2', 'DG-3': 'DG-3', 'PM-4': 'DG-4' }
 
 // Trap: the PS rows top down, which is the order of their words; a state out of that order shows another's words.
 // <generated -- do not edit by hand>
@@ -156,10 +178,8 @@ const STATES_IN_TABLE_ORDER: readonly ProgressStatus[] = [
 ]
 // </generated>
 
-const SEARCH_TASK_STATES = Object.keys(STATE_GLYPHS) as readonly SearchTaskState[]
-
 const COLUMN_WORDS = new Map(displayWords.searchColumns.map((entry) => [entry.specTableRowId, entry]))
-const STATE_WORDS = new Map<SearchTaskState | undefined, (typeof displayWords.progressStatuses)[number]>(
+const STATE_WORDS = new Map<TaskMarkState | undefined, (typeof displayWords.progressStatuses)[number]>(
   displayWords.progressStatuses.map((entry, at) => [STATES_IN_TABLE_ORDER[at], entry]),
 )
 const TASK_TYPE_WORDS = new Map(displayWords.taskTypes.map((entry) => [entry.part, entry.text]))
@@ -184,6 +204,7 @@ export interface SearchRowView {
 }
 
 export interface SearchWindowView {
+  readonly diagnosisNotice?: string
   readonly heading: string
   readonly shown: SearchWindowShown
   readonly canvas: ScreenRect
@@ -206,7 +227,7 @@ export interface SearchWindowView {
 
 // Spec: SQ-5, T-019a, T-315
 /** @purity pure */
-export function stateWordOf(state: SearchTaskState, language: DisplayLanguage): string {
+export function stateWordOf(state: TaskMarkState, language: DisplayLanguage): string {
   const markerRow = MARKER_WORD_ROWS[state]
   if (markerRow !== undefined) return wordOf(displayWords.delayReportStatuses.find((entry) => entry.specTableRowId === markerRow)?.text, language)
   return wordOf(STATE_WORDS.get(state)?.text, language)
@@ -223,8 +244,7 @@ export function markedStateWordOf(state: ProgressStatus, language: DisplayLangua
   return `${STATE_SYMBOLS[state]} ${stateWordOf(state, language)}`
 }
 
-// Spec: TL-8, SQ-5, IMPS-622
-// Why: the task tooltip's progress line names the state in the Status column's words, so the two never differ on one task.
+// Spec: TL-8, IMPS-622
 /** @purity pure */
 export function taskStateWordOf(
   task: Task,
@@ -234,7 +254,7 @@ export function taskStateWordOf(
   dayAt: ReturnType<typeof coveredDayReaderOf>,
 ): string {
   const progressMarker = progressMarkerOf(task, statusDate, diagnosed, dayAt)
-  return stateWordOf(searchTaskStateOf({ progressMarker, progressStatus: progressStatus(task) }), language)
+  return stateWordOf(taskMarkStateOf({ progressMarker, progressStatus: progressStatus(task) }), language)
 }
 
 // Spec: SQ-14, DT-9, FM-9
@@ -255,7 +275,8 @@ function taskCells(row: TaskSearchRow, language: DisplayLanguage, times: ShownDa
   const name = row.name === '' ? wordOf(PANEL_WORDS.get('noName')?.text, language) : row.name
   const startSide = times.startSideOf(row.taskUid)
   const cells: { readonly [column: SearchColumn]: string } = {
-    'SQ-5': stateWordOf(searchTaskStateOf(row), language),
+    'SQ-15': row.diagnosisStatus === null ? '' : diagnosisStatusWordOf(delayReportStatusOf(row.diagnosisStatus), language),
+    'SQ-5': stateWordOf(row.progressStatus, language),
     'SQ-11': percentText(row.actualToPlannedDurationPercent),
     'SQ-14': taskTypeWordOf(taskTypeOf(row.milestone), language),
     'SQ-1': name,
@@ -283,7 +304,8 @@ function rowsOf(found: SearchRows, panel: SearchWindowSession, view: TableView, 
     const checked = shownTasksOf(view)
     return found.taskRows.map((row) => ({
       cells: taskCells(row, language, times),
-      glyph: STATE_GLYPHS[searchTaskStateOf(row)],
+      glyph: row.diagnosisStatus === null ? null : DIAGNOSIS_STATUS_MARKS[delayReportStatusOf(row.diagnosisStatus)].glyph,
+      progressGlyph: STATE_GLYPHS[row.progressStatus],
       isShown: checked.has(row.taskUid),
       target: { kind: 'task', taskUid: row.taskUid },
     }))
@@ -307,8 +329,9 @@ function valueLabelOf(column: SearchColumn, value: string, language: DisplayLang
   if (value === BLANK_SEARCH_VALUE) return wordOf(PANEL_WORDS.get('blank')?.text, language)
   if (column === VISIBILITY_COLUMN) return visibilityLabelOf(value, language) ?? value
   if (column === TASK_TYPE_COLUMN) return taskTypeWordOf(value, language)
+  if (column === DIAGNOSIS_COLUMN) return diagnosisStatusWordOf(value as DelayReportStatus, language)
   if (column !== STATUS_COLUMN) return value
-  return stateWordOf(value as SearchTaskState, language)
+  return stateWordOf(value as TaskMarkState, language)
 }
 
 // Spec: SV-18, SQ-5
@@ -321,7 +344,8 @@ function widthSamplesIn(all: SearchRows, panel: SearchWindowSession, language: D
   const columns = TABLE_COLUMNS[panel.table]
   return /** @purity semi-pure-immutable */ (column) => {
     if (!MEASURED_COLUMNS.has(column)) return null
-    if (column === STATUS_COLUMN) return SEARCH_TASK_STATES.map((state) => stateWordOf(state, language))
+    if (column === DIAGNOSIS_COLUMN) return DELAY_REPORT_STATUSES.map((status) => diagnosisStatusWordOf(status, language))
+    if (column === STATUS_COLUMN) return PROGRESS_STATUSES.map((state) => stateWordOf(state, language))
     if (column === TASK_TYPE_COLUMN) return taskTypeWordsIn(language)
     const at = columns.indexOf(column)
     return [...new Set(cells.map((line) => line[at] ?? ''))]
@@ -370,6 +394,14 @@ function taskUidSetOf(schedule: ScheduleData): ReadonlySet<number> {
   return new Set((schedule.tasks ?? []).map((task) => task.uid))
 }
 
+// Spec: SV-21
+/** @purity pure */
+function diagnosisNoticeOf(table: SearchTable, shown: SearchWindowShown, language: DisplayLanguage, diagnosis?: LastDiagnosis | null) {
+  if (table !== 'tasks' || shown === 'minimized' || diagnosis?.lastDiagnosisState === 'current') return {}
+  const part = diagnosis == null ? 'notDiagnosed' : 'diagnosisOutdated'
+  return { diagnosisNotice: wordOf(PANEL_WORDS.get(part)?.text, language) }
+}
+
 // Spec: FR-151, T-330, S-442, SQ-5, S-635, TX-4, IMPS-1857, IMPS-1868, IMPS-1869, IMPS-1861
 // Why: view is the search table's view the document holds (tableViewOf), the panel the screen-only values.
 /** @purity pure */
@@ -379,14 +411,15 @@ export function searchWindowFromSession(
   view: TableView,
   schedule: ScheduleData,
   canvas: ScreenRect,
-  diagnosed?: ReadonlyMap<number, 'DG-1' | 'DG-2' | 'DG-3'>,
+  lastDiagnosis?: LastDiagnosis | null,
   times = DATES_ONLY,
 ): SearchWindowView | null {
   const shown = shownIn(session)
   if (shown === null) return null
   const language = displayLanguageOf(session)
-  const found = shown === 'minimized' ? null : searchRowsOf(schedule, panel.word, diagnosed, undefined, actualToPlannedDurationPercentCounterOf(schedule))
-  const all = found === null || panel.word === '' ? found : searchRowsOf(schedule, '', diagnosed, undefined, actualToPlannedDurationPercentCounterOf(schedule))
+  const diagnosed = lastDiagnosis?.diagnosisStatuses
+  const found = shown === 'minimized' ? null : searchRowsOf(schedule, panel.word, diagnosed, actualToPlannedDurationPercentCounterOf(schedule))
+  const all = found === null || panel.word === '' ? found : searchRowsOf(schedule, '', diagnosed, actualToPlannedDurationPercentCounterOf(schedule))
   const table = searchTableOf(session, panel, view, () => found ?? NOTHING_FOUND, all ?? undefined, times)
   const open = openFilterIn(panel, shown, table)
   const kept = found === null ? null : filteredSearchRows(found, view)
@@ -394,6 +427,7 @@ export function searchWindowFromSession(
   const readiness = searchFilterReadinessOf(view, schedule)
   const scheduleFilter = scheduleFilterEntryOf(view, readiness, language)
   return {
+    ...diagnosisNoticeOf(panel.table, shown, language, lastDiagnosis),
     heading: wordOf(PANEL_HEADING, language),
     shown,
     canvas,
@@ -412,7 +446,7 @@ export function searchWindowFromSession(
     filterMenu: open === null || found === null ? null : tableFilterMenuOf(view, open, table, language),
     rows,
     jumpAt: TABLE_COLUMNS[panel.table].indexOf(JUMP_COLUMN[panel.table]),
-    glyphAt: panel.table === 'tasks' ? TABLE_COLUMNS.tasks.indexOf(STATUS_COLUMN) : null,
+    glyphAt: panel.table === 'tasks' ? TABLE_COLUMNS.tasks.indexOf(DIAGNOSIS_COLUMN) : null,
     showAt: panel.table === 'tasks' ? TABLE_COLUMNS.tasks.indexOf(VISIBILITY_COLUMN) : null,
     showHeading: visibilityHeadingOf(readiness),
     entryRefusals: panel.table === 'tasks' ? scheduleFilterRefusalsOf(scheduleFilter, readiness, language) : [],
@@ -441,12 +475,12 @@ export function searchWindowAfterFilterEntry(
   view: TableView,
   entry: IconId,
   schedule: ScheduleData,
-  diagnosed?: ReadonlyMap<number, 'DG-1' | 'DG-2' | 'DG-3'>,
+  diagnosed?: LastDiagnosis['diagnosisStatuses'],
   listed?: readonly string[] | null,
 ): TableView | null {
   const filtered = tableWithScheduleFilterPressed(view, entry, () => searchFilterReadinessOf(view, schedule))
   if (filtered !== null) return filtered
-  const table = searchTableOf(session, panel, view, () => searchRowsOf(schedule, panel.word, diagnosed, undefined, actualToPlannedDurationPercentCounterOf(schedule)))
+  const table = searchTableOf(session, panel, view, () => searchRowsOf(schedule, panel.word, diagnosed, actualToPlannedDurationPercentCounterOf(schedule)))
   return tableAfterFilterEntry(panel, view, shownIn(session), entry, table, listed)
 }
 

@@ -239,6 +239,62 @@
      }
     },
     {
+     "name": "ProgressStatus",
+     "note": {
+      "ja": [
+       "進捗ステータスの型（表 T-400 の `AV-52`）"
+      ]
+     }
+    },
+    {
+     "name": "DiagnosisStatus",
+     "note": {
+      "ja": [
+       "診断結果の型（表 T-400 の `AV-53`）"
+      ]
+     }
+    },
+    {
+     "name": "PROGRESS_STATUSES",
+     "note": {
+      "ja": [
+       "進捗ステータスをスキーマの順に並べたもの（`IMPS-2400`）"
+      ]
+     }
+    },
+    {
+     "name": "DIAGNOSIS_STATUSES",
+     "note": {
+      "ja": [
+       "診断結果をスキーマの順に並べたもの（`IMPS-2400`）"
+      ]
+     }
+    },
+    {
+     "name": "diagnosisStatusesOf",
+     "note": {
+      "ja": [
+       "レポートの表の診断結果をタスクの番号で引く（表 T-347 の `DT-1`）"
+      ]
+     }
+    },
+    {
+     "name": "delayReportStatusOf",
+     "note": {
+      "ja": [
+       "診断結果に当たるレポートの表の印と語のキー（表 T-347 の `DT-1`）"
+      ]
+     }
+    },
+    {
+     "name": "LastDiagnosis",
+     "note": {
+      "ja": [
+       "最後の遅延診断の結果と、その結果が古いかを表す型（`IMPS-2402`）"
+      ]
+     }
+    },
+    {
      "name": "delayDiagnosisReportRows",
      "note": {
       "ja": [
@@ -506,11 +562,11 @@
      }
     },
     {
-     "name": "TaskDiagnosisMark",
+     "name": "TaskDiagnosisStatus",
      "note": {
       "ja": [
        "型。",
-       "タスクの診断マーク（表 T-400 の `AV-31` の形） —— `Agent API` の `readDelayDiagnosis` と `applyFixProposals` の答えが読む（CR-919）"
+       "タスクの診断結果（表 T-400 の `AV-31` の形） —— `Agent API` の `readDelayDiagnosis` と `applyFixProposals` の答えが読む（CR-919）"
       ]
      }
     },
@@ -9964,6 +10020,14 @@
    "layer": "UseCase",
    "component": "DiagnoseDelay",
    "members": [
+    {
+     "name": "lastDiagnosisOf",
+     "note": {
+      "ja": [
+       "診断時と今の文書の値で最後の遅延診断の結果が古いかを判じる（`IMPS-2402`）"
+      ]
+     }
+    },
     {
      "name": "delayDiagnosisOf",
      "note": {

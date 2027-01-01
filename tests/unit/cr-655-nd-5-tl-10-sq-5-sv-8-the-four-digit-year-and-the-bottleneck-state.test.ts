@@ -135,10 +135,9 @@ describe('CR-655 TL-10 (table T-348) -- the tooltip day follows ND-5', () => {
 })
 
 const SV_8_ORDER =
-  '状態の列（`SQ-5`）で昇順に並べ替えたとき、`GRS` は、行を 信用できない・要修正 → ボトルネック → ボトルネック経路 → 遅れ → 未着手 → 進行中 → 完了 → 中断・再開予定あり → 中断・再開日未定 の順に並べること。'
-// Why: CR-760 retired the two SQ-5 clauses this file was cut from; these are the clauses that replaced them.
-const SQ_5_WHILE_SHOWN = '`GRS` は、`SQ-5` に `DG-1` 〜 `DG-3` を、遅延診断を出している間だけ出すこと。'
-const SQ_5_LATE_ALWAYS = '遅延診断を出していない間も、`GRS` は、`SQ-5` に遅れ（`PM-4`、表 T-021b）を出すこと。'
+  '診断結果の列（`SQ-15`）で昇順に並べ替えたとき、`GRS` は、行を 表 T-347 の `DT-1` の順（信用できない・要修正 → 疑義 → 記載漏れ → ボトルネック → ボトルネック経路 → 遅れ → 遅延確定）に並べること。進捗ステータスの列（`SQ-5`）で昇順に並べ替えたとき、`GRS` は、行を 未着手 → 進行中 → 完了 → 中断・再開予定あり → 中断・再開日未定 の順に並べること。'
+const SQ_15_HELD = '`GRS` は、`SQ-15` の値を、遅延診断を出しているか（`_assets/tbl-settings.md` の 表 T-206 の `S-445`）と、レポートの窓が開いているか（`S-451`）と、レポートの語と列のフィルターが行を隠しているかによらずに決めること。'
+const SQ_15_EMPTY = '最後の遅延診断の結果が無い間、`GRS` は、すべての `Task` の `SQ-15` を空にすること。'
 
 const FF = 0
 const day2027 = (month: number, date: number, hour: number): string =>
@@ -178,13 +177,15 @@ const DOCUMENT = diagnosedDocument()
 const SCHEDULE = DOCUMENT.scheduleData
 const REPORT = scheduleEntry.diagnoseDelay(DOCUMENT, scheduleEntry.workingCalendarOf(SCHEDULE))
 // Spec: SQ-5, DG-2, T-315, DG-1, DG-3
-const BOTTLENECKS: ReadonlyMap<number, 'DG-1' | 'DG-2' | 'DG-3'> = new Map(REPORT.bottlenecks.map((one) => [one.taskUid, 'DG-2' as const]))
+const BOTTLENECKS = new Map(REPORT.bottlenecks.map((one) => [one.taskUid, 'bottleneck' as const]))
+const statuses = scheduleEntry.diagnosisStatusesOf(REPORT)
+const current = { lastDiagnosisState: 'current', diagnosisStatuses: statuses } as const
+const diagnosisAt = TASK_SEARCH_COLUMNS.indexOf('SQ-15')
 
 const WORDS = JSON.parse(
   readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8'),
 ) as { readonly delayReportStatuses: readonly { readonly specTableRowId: string; readonly text: Record<DisplayLanguage, string> }[] }
 const DG_2_WORD = WORDS.delayReportStatuses.find((one) => one.specTableRowId === 'DG-2')?.text
-// Why: SQ-5 writes a late task with the word of the T-315 row DG-4.
 const DG_4_WORD = WORDS.delayReportStatuses.find((one) => one.specTableRowId === 'DG-4')?.text
 
 const CANVAS: ScreenRect = { x: 0, y: 56, width: 1000, height: 600 }
@@ -198,62 +199,61 @@ const TASK_PANEL: SearchWindowSession = { ...emptySearchWindowSession, table: 't
 // Why: the table's view is handed in beside the panel; none is set here.
 const NO_VIEW: TableView = NO_ROW_CHECKED
 
-function viewOf(language: DisplayLanguage, bottleneckUids?: ReadonlyMap<number, 'DG-1' | 'DG-2' | 'DG-3'>): SearchWindowView {
-  const view = searchWindowFromSession(sessionIn(language), TASK_PANEL, NO_VIEW, SCHEDULE, CANVAS, bottleneckUids)
+function viewOf(language: DisplayLanguage, diagnosis?: typeof current): SearchWindowView {
+  const view = searchWindowFromSession(sessionIn(language), TASK_PANEL, NO_VIEW, SCHEDULE, CANVAS, diagnosis)
   if (view === null) throw new Error('premise: a shown panel has a view')
   return view
 }
 
-const stateCellOf = (view: SearchWindowView, uid: number): string | undefined =>
-  view.rows.find((row) => row.target.kind === 'task' && row.target.taskUid === uid)?.cells[STATE_AT]
+const stateCellOf = (view: SearchWindowView, uid: number, at = STATE_AT): string | undefined =>
+  view.rows.find((row) => row.target.kind === 'task' && row.target.taskUid === uid)?.cells[at]
 
 const uidsOf = (rows: readonly scheduleEntry.TaskSearchRow[]): readonly number[] => rows.map((row) => row.taskUid)
 
 describe('CR-655 SQ-5 / SV-8 (tables T-331, T-330) -- the bottleneck in the search table', () => {
-  it('SV-8 and SQ-5 say: 信用できない・要修正 → ボトルネック → … / DG-1 〜 DG-3 は診断を出しているあいだだけ', () => {
+  it('SV-8 and SQ-15 specify the last diagnosis independently of progress', () => {
     expect(cellOf('T-330', 'SV-8', '定め')).toContain(SV_8_ORDER)
-    const sq5 = firstCellOf('T-331', 'SQ-5')
-    expect(sq5).toContain(SQ_5_WHILE_SHOWN)
-    expect(sq5).toContain(SQ_5_LATE_ALWAYS)
-    expect(sq5).toContain('表 T-315 の `DG-1` 〜 `DG-4` の語')
+    const diagnosis = firstCellOf('T-331', 'SQ-15')
+    expect(diagnosis).toContain(SQ_15_HELD)
+    expect(diagnosis).toContain(SQ_15_EMPTY)
+    expect(diagnosis).toContain('表 T-347 の `DT-1` の窓の書き方と同じ（表 T-774 の `RM-1` 〜 `RM-7` の印と語）')
   })
 
   it('premise: the diagnosis names Lead, and only Lead, a bottleneck (T-315 DG-2)', () => {
     expect([...BOTTLENECKS.keys()]).toEqual([LEAD])
   })
 
-  it('SQ-5: with the diagnosis shown, the DG-2 task reads the T-315 DG-2 word in both languages', () => {
+  it('SQ-15 shows the bottleneck and delay in both languages', () => {
     expect(DG_2_WORD?.ja).toBe('ボトルネック')
-    expect(stateCellOf(viewOf('ja', BOTTLENECKS), LEAD)).toBe(DG_2_WORD?.ja)
-    expect(stateCellOf(viewOf('en', BOTTLENECKS), LEAD)).toBe(DG_2_WORD?.en)
+    expect(stateCellOf(viewOf('ja', current), LEAD, diagnosisAt)).toBe(DG_2_WORD?.ja)
+    expect(stateCellOf(viewOf('en', current), LEAD, diagnosisAt)).toBe(DG_2_WORD?.en)
+    expect(stateCellOf(viewOf('ja', current), TRAIL, diagnosisAt)).toBe(DG_4_WORD?.ja)
     // Spec: T-021b, DL-1
-    expect(stateCellOf(viewOf('ja', BOTTLENECKS), LATER), 'SQ-5: a task outside DG-2 keeps its T-019a state').toBe('未着手')
+    expect(stateCellOf(viewOf('en', current), LATER)).toBe('Not started')
   })
 
-  it('SQ-5: with the diagnosis not shown, nothing reads ボトルネック and Lead reads its value without the diagnosis (late, PM-4)', () => {
-    expect(stateCellOf(viewOf('ja'), LEAD), SQ_5_LATE_ALWAYS).toBe(DG_4_WORD?.ja)
+  it('SQ-15 is empty before diagnosis while SQ-5 holds the progress value', () => {
+    expect(stateCellOf(viewOf('en'), LEAD, diagnosisAt)).toBe('')
+    expect(stateCellOf(viewOf('en'), LEAD)).toBe('In progress')
     expect(viewOf('ja').rows.map((row) => row.cells[STATE_AT])).not.toContain(DG_2_WORD?.ja)
   })
 
-  it('SV-8: ascending puts the bottleneck first, descending puts it last', () => {
-    const rows = scheduleEntry.searchRowsOf(SCHEDULE, '', BOTTLENECKS)
-    // Why: the stored look names SQ-5 by its stored column progressStatus (T-372, STORED_COLUMN_OF_ROW).
-    const up = filteredSearchRows(rows, { ...NO_VIEW, columnSort: { column: 'progressStatus', direction: 'ascending' } })
-    // Why: Trail is late (T-021b DL-1), and SV-8 puts the late before the not started.
-    expect(uidsOf(up.taskRows)).toEqual([LEAD, TRAIL, LATER, DONE])
-    const down = filteredSearchRows(rows, { ...NO_VIEW, columnSort: { column: 'progressStatus', direction: 'descending' } })
-    expect(uidsOf(down.taskRows)).toEqual([DONE, LATER, TRAIL, LEAD])
+  it('SV-8 keeps blanks last in either direction', () => {
+    const rows = scheduleEntry.searchRowsOf(SCHEDULE, '', statuses)
+    const up = filteredSearchRows(rows, { ...NO_VIEW, columnSort: { column: 'diagnosisStatus', direction: 'ascending' } })
+    expect(uidsOf(up.taskRows)).toEqual([LEAD, TRAIL, DONE, LATER])
+    const down = filteredSearchRows(rows, { ...NO_VIEW, columnSort: { column: 'diagnosisStatus', direction: 'descending' } })
+    expect(uidsOf(down.taskRows)).toEqual([TRAIL, LEAD, DONE, LATER])
   })
 
   it('SV-7 / SV-8: the state filter lists the bottleneck first, and IC-126 hides it with the rest', () => {
-    const rows = scheduleEntry.searchRowsOf(SCHEDULE, '', BOTTLENECKS)
-    // Why: SQ-5's value is the T-315 row itself when one of DG-1 .. DG-3 wins.
-    expect(columnValuesOf(rows, 'SQ-5')[0]).toBe('DG-2')
-    const opened = searchWindowWithFilterOpened(sessionIn('ja'), TASK_PANEL, NO_VIEW, 'SQ-5')
-    if (opened === null) throw new Error('premise: the SQ-5 filter opens')
-    const hidden = searchWindowAfterFilterEntry(sessionIn('ja'), opened, NO_VIEW, 'IC-126', SCHEDULE, BOTTLENECKS)
+    const rows = scheduleEntry.searchRowsOf(SCHEDULE, '', statuses)
+    expect(columnValuesOf(rows, 'SQ-15')[0]).toBe('DG-2')
+    const opened = searchWindowWithFilterOpened(sessionIn('ja'), TASK_PANEL, NO_VIEW, 'SQ-15')
+    if (opened === null) throw new Error('premise: the SQ-15 filter opens')
+    const hidden = searchWindowAfterFilterEntry(sessionIn('ja'), opened, NO_VIEW, 'IC-126', SCHEDULE, statuses)
     if (hidden === null) throw new Error('premise: IC-126 answers on an open values filter')
-    const view = searchWindowFromSession(sessionIn('ja'), opened, hidden, SCHEDULE, CANVAS, BOTTLENECKS)
+    const view = searchWindowFromSession(sessionIn('ja'), opened, hidden, SCHEDULE, CANVAS, current)
     expect(view?.rows ?? null).toEqual([])
   })
 })

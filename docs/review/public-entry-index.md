@@ -112,6 +112,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `DelayReportReason` | entry | type | `src/entity/document-model/schedule/delay-diagnosis-report-table.ts#DelayReportReason` | PI-1 | 表 T-347 の `DT-7`（理由）に入れる値の型 |
 | `DelayReportRow` | entry | interface | `src/entity/document-model/schedule/delay-diagnosis-report-table.ts#DelayReportRow` | PI-1 | 表 T-347 の行ごとの値の型 |
 | `DelayReportStatus` | entry | type | `src/entity/document-model/schedule/delay-diagnosis-report-table.ts#DelayReportStatus` | PI-1 | 表 T-347 の `DT-1` の診断結果の型 —— 表 T-315 の `DG-1` 〜 `DG-4`、疑義、記載漏れ、遅延確定 |
+| `delayReportStatusOf` | entry | function | `src/entity/document-model/schedule/delay-diagnosis-report-table.ts#delayReportStatusOf` | PI-1 | 診断結果に当たるレポートの表の印と語のキー（表 T-347 の `DT-1`） |
 | `DelayReportTextRow` | entry | interface | `src/entity/document-model/schedule/delay-diagnosis-report-table.ts#DelayReportTextRow` | -- | interface DelayReportTextRow |
 | `DelayReportWords` | entry | interface | `src/entity/document-model/schedule/delay-diagnosis-report-table.ts#DelayReportWords` | PI-1 | `delayDiagnosisReportMarkdown` に渡す語の型（表 T-346 の `RW-6`） |
 | `delayStart` | entry | function | `src/entity/document-model/schedule/task-delay.ts#delayStart` | -- | function delayStart(task: Task): { readonly progressStatus: DelayedProgressStatus; readonly from: string \| undefined; readonly side: DateTimeSide } \| null |
@@ -119,7 +120,10 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `DerivedParentTask` | entry | interface | `src/entity/document-model/schedule/delay-diagnosis.ts#DerivedParentTask` | PI-1 | 型。 |
 | `diagnoseDelay` | entry | function | `src/entity/document-model/schedule/delay-diagnosis.ts#diagnoseDelay` | PI-1 | 遅延診断のレポート（表 T-317）を作る。 |
 | `diagnosedMarkerRowsOf` | entry | function | `src/entity/document-model/schedule/bottleneck-detection.ts#diagnosedMarkerRowsOf` | PI-1 | 遅延診断を出しているあいだタスクグループレーンズに描く 表 T-315 の行（`DG-1` 〜 `DG-3`）を、`Task.uid` ごとに求める（`FR-133`）。 |
+| `DIAGNOSIS_STATUSES` | entry | const | `src/entity/document-model/schedule/schedule-entities.ts#DIAGNOSIS_STATUSES` | PI-1 | 診断結果をスキーマの順に並べたもの（`IMPS-2400`） |
 | `DiagnosisBlocker` | entry | interface | `src/entity/document-model/schedule/delay-diagnosis.ts#DiagnosisBlocker` | PI-1 | 型。 |
+| `DiagnosisStatus` | entry | type | `src/entity/document-model/schedule/schedule-entities.ts#DiagnosisStatus` | PI-1 | 診断結果の型（表 T-400 の `AV-53`） |
+| `diagnosisStatusesOf` | entry | function | `src/entity/document-model/schedule/delay-diagnosis-report-table.ts#diagnosisStatusesOf` | PI-1 | レポートの表の診断結果をタスクの番号で引く（表 T-347 の `DT-1`） |
 | `earliestPlanStartDayOf` | entry | function | `src/entity/document-model/schedule/calendar-day.ts#earliestPlanStartDayOf` | PI-1 | 全体日程シフトの最初のタスクの開始日（表 T-379 の `WH-1`）—— `Task` の予定の開始の日のうち、いちばん早い日。 |
 | `edgeInstantOf` | entry | function | `src/entity/document-model/schedule/calendar-day.ts#edgeInstantOf` | PI-1 | タスクグループレーンズに描く端（予定バー・実績バーの左右の端、マイルストーンの菱形の中心、期限、変更前の予定の輪郭の左右の端）が時間軸に立つ瞬間（分）。 |
 | `EndTaskDelay` | entry | interface | `src/entity/document-model/schedule/delay-diagnosis.ts#EndTaskDelay` | PI-1 | 型。 |
@@ -160,6 +164,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `lagOfWorkingDays` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#lagOfWorkingDays` | PI-1 | 稼働日のラグを、保存する 0.1 分にする（`FR-009`・`AT-47`） |
 | `lagWorkingDaysOf` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#lagWorkingDaysOf` | PI-1 | ラグを稼働日で読む。 |
 | `lastDayForLength` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#lastDayForLength` | PI-1 | GRS は `actualStart` と実績の期間から実績最終日を求める。 |
+| `LastDiagnosis` | entry | interface | `src/entity/document-model/schedule/schedule-search.ts#LastDiagnosis` | PI-1 | 最後の遅延診断の結果と、その結果が古いかを表す型（`IMPS-2402`） |
 | `LeaderTarget` | entry | type | `src/entity/document-model/schedule/schedule-entities.ts#LeaderTarget` | PI-1 | 型。 |
 | `leaderTaskGroupIdOf` | entry | function | `src/entity/document-model/schedule/schedule-search.ts#leaderTaskGroupIdOf` | -- | function leaderTaskGroupIdOf(schedule: ScheduleData, box: CommentBox): string \| null |
 | `ManualEditTarget` | entry | interface | `src/entity/document-model/schedule/delay-fix-methods.ts#ManualEditTarget` | PI-1 | 型。 |
@@ -184,10 +189,11 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `plannedLengthMinutesOf` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#plannedLengthMinutesOf` | PI-1 | 予定の期間（分）。 |
 | `PredecessorLink` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#PredecessorLink` | PI-1 | 型。 |
 | `PRINTED_TIME_ZONE` | entry | const | `src/entity/document-model/schedule/time-zone.ts#PRINTED_TIME_ZONE` | PI-1 | 刷った空の文書が持つスケジュールデータのタイムゾーン（表 T-342 の `BK-4`、表 T-376 の `ZN-47`） |
+| `PROGRESS_STATUSES` | entry | const | `src/entity/document-model/schedule/schedule-entities.ts#PROGRESS_STATUSES` | PI-1 | 進捗ステータスをスキーマの順に並べたもの（`IMPS-2400`） |
 | `ProgressMarker` | entry | type | `src/entity/document-model/schedule/task-delay.ts#ProgressMarker` | -- | type ProgressMarker = 'PM-1a' \| 'PM-1' \| 'PM-2' \| 'PM-3' \| 'PM-4' \| 'DG-1' \| 'DG-2' \| 'DG-3' |
 | `progressMarkerOf` | entry | function | `src/entity/document-model/schedule/task-delay.ts#progressMarkerOf` | PI-1 | 進捗ステータスマークの値を 1 つ求める（`FR-013` の 表 T-021、遅延診断の行を受ければ `FR-133` の 表 T-315 の優先順）。 |
 | `progressPointDayOf` | entry | function | `src/entity/document-model/schedule/progress-status.ts#progressPointDayOf` | PI-1 | 表 T-022 の頂点を打つ日。 |
-| `ProgressStatus` | entry | type | `src/entity/document-model/schedule/progress-status.ts#ProgressStatus` | -- | type ProgressStatus = \| 'notStarted' \| 'finished' \| 'suspendedWithoutResumeDate' \| 'suspendedWithResumeDate' \| 'inProgress' // </generated> // Spec: FR-012, ... |
+| `ProgressStatus` | entry | type | `src/entity/document-model/schedule/schedule-entities.ts#ProgressStatus` | PI-1 | 進捗ステータスの型（表 T-400 の `AV-52`） |
 | `progressStatus` | entry | function | `src/entity/document-model/schedule/progress-status.ts#progressStatus` | PI-1 | 表 T-019a の判別 |
 | `Project` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#Project` | PI-1 | 型。 |
 | `projectOf` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#projectOf` | PI-1 | スケジュールデータの `project` を読む |
@@ -224,7 +230,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `Task` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#Task` | PI-1 | 型。 |
 | `taskByUid` | entry | function | `src/entity/document-model/schedule/schedule.ts#taskByUid` | PI-1 | `uid` で引く。 |
 | `TaskDelay` | entry | interface | `src/entity/document-model/schedule/delay-diagnosis.ts#TaskDelay` | PI-1 | 型。 |
-| `TaskDiagnosisMark` | entry | interface | `src/entity/document-model/schedule/delay-diagnosis.ts#TaskDiagnosisMark` | PI-1 | 型。 |
+| `TaskDiagnosisStatus` | entry | interface | `src/entity/document-model/schedule/delay-diagnosis-report-table.ts#TaskDiagnosisStatus` | PI-1 | 型。 |
 | `TaskGroup` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#TaskGroup` | PI-1 | 型。 |
 | `TaskGroupColor` | entry | type | `src/entity/document-model/schedule/schedule-entities.ts#TaskGroupColor` | -- | type TaskGroupColor = Color |
 | `taskGroupDepthOf` | entry | function | `src/entity/document-model/schedule/schedule.ts#taskGroupDepthOf` | PI-1 | タスクグループの深さ（最上位が 1）。 |
@@ -287,7 +293,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ZoneClock` | entry | interface | `src/entity/document-model/schedule/time-zone.ts#ZoneClock` | -- | interface ZoneClock |
 | `zoneClockOf` | entry | function | `src/entity/document-model/schedule/time-zone.ts#zoneClockOf` | PI-1 | 表 T-376 の行の固定の UTC の差で読む時計（壁時計の分と UTC の分の換算）。 |
 | `flowsOf` | file only | function | `src/entity/document-model/schedule/bottleneck-detection.ts#flowsOf` | -- | function flowsOf(facts: Facts, cut: ReadonlySet<number>): ReadonlyMap<number, Flow> |
-| `markerRowOf` | file only | function | `src/entity/document-model/schedule/bottleneck-detection.ts#markerRowOf` | -- | function markerRowOf(mark: DiagnosisMark): DelayMarkerRow |
 | `markerStatesOf` | file only | function | `src/entity/document-model/schedule/bottleneck-detection.ts#markerStatesOf` | -- | function markerStatesOf(facts: Facts, unreliable: ReadonlySet<number>, bottlenecks: readonly Bottleneck[]): readonly TaskDiagnosisMark[] |
 | `pushOutsOf` | file only | function | `src/entity/document-model/schedule/bottleneck-detection.ts#pushOutsOf` | -- | function pushOutsOf(facts: Facts, flows: ReadonlyMap<number, Flow>, undiagnosable: ReadonlySet<number>): PushOuts |
 | `wallsOf` | file only | function | `src/entity/document-model/schedule/bottleneck-detection.ts#wallsOf` | -- | function wallsOf(facts: Facts, contradictions: readonly DelayFinding[]): Walls |
@@ -303,9 +308,9 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `bindsPredecessorFinish` | file only | function | `src/entity/document-model/schedule/delay-diagnosis.ts#bindsPredecessorFinish` | -- | function bindsPredecessorFinish(linkType: number): boolean |
 | `bindsSuccessorStart` | file only | function | `src/entity/document-model/schedule/delay-diagnosis.ts#bindsSuccessorStart` | -- | function bindsSuccessorStart(linkType: number): boolean |
 | `columnsOf` | file only | function | `src/entity/document-model/schedule/delay-diagnosis.ts#columnsOf` | -- | function columnsOf(task: Task, names: readonly ScalarColumn[]): Record<string, FindingValue> |
-| `DelayMarkerRow` | file only | type | `src/entity/document-model/schedule/delay-diagnosis.ts#DelayMarkerRow` | -- | type DelayMarkerRow = 'DG-1' \| 'DG-2' \| 'DG-3' \| 'DG-4' |
+| `DelayMarkerRow` | file only | type | `src/entity/document-model/schedule/task-delay.ts#DelayMarkerRow` | -- | type DelayMarkerRow = 'DG-1' \| 'DG-2' \| 'DG-3' \| 'DG-4' |
 | `DiagnosisBlockerCause` | file only | type | `src/entity/document-model/schedule/delay-diagnosis.ts#DiagnosisBlockerCause` | -- | type DiagnosisBlockerCause = keyof typeof BLOCKER_ROW_OF_CAUSE |
-| `DiagnosisMark` | file only | type | `src/entity/document-model/schedule/delay-diagnosis.ts#DiagnosisMark` | -- | type DiagnosisMark = 'unreliable' \| 'bottleneck' \| 'bottleneckPath' \| 'delay' |
+| `DiagnosisMark` | file only | type | `src/entity/document-model/schedule/task-delay.ts#DiagnosisMark` | -- | type DiagnosisMark = keyof typeof MARKER_ROW_OF_MARK |
 | `EndsReader` | file only | interface | `src/entity/document-model/schedule/delay-diagnosis.ts#EndsReader` | -- | interface EndsReader |
 | `endsReaderOf` | file only | function | `src/entity/document-model/schedule/delay-diagnosis.ts#endsReaderOf` | -- | function endsReaderOf(day: EndsReader['day']): EndsReader |
 | `EstimatedDelayDiagnosisReport` | file only | interface | `src/entity/document-model/schedule/delay-diagnosis.ts#EstimatedDelayDiagnosisReport` | -- | interface EstimatedDelayDiagnosisReport extends DelayDiagnosisReport |
@@ -331,6 +336,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `lagMinutesOf` | file only | function | `src/entity/document-model/schedule/delay-diagnosis.ts#lagMinutesOf` | -- | function lagMinutesOf(dependency: PredecessorLink): number \| null |
 | `Link` | file only | interface | `src/entity/document-model/schedule/delay-diagnosis.ts#Link` | -- | interface Link |
 | `linkHolds` | file only | function | `src/entity/document-model/schedule/delay-diagnosis.ts#linkHolds` | -- | function linkHolds(facts: Facts, dependency: PredecessorLink, predecessor: Instants, successor: Instants): boolean \| null |
+| `markerRowOf` | file only | function | `src/entity/document-model/schedule/task-delay.ts#markerRowOf` | -- | function markerRowOf(mark: DiagnosisMark): DelayMarkerRow |
 | `NO_ROWS` | file only | const | `src/entity/document-model/schedule/delay-diagnosis.ts#NO_ROWS` | -- | const NO_ROWS: readonly never[] = [] |
 | `parentTaskProgressToleranceOf` | file only | function | `src/entity/document-model/schedule/delay-diagnosis.ts#parentTaskProgressToleranceOf` | -- | function parentTaskProgressToleranceOf(settings: Pick<DocumentSettings, 'delayDiagnosisSettings'> \| undefined): number |
 | `plannedInstants` | file only | function | `src/entity/document-model/schedule/delay-diagnosis.ts#plannedInstants` | -- | function plannedInstants(facts: Facts, task: Task): Instants |
@@ -339,6 +345,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `START_TO_FINISH` | file only | const | `src/entity/document-model/schedule/delay-diagnosis.ts#START_TO_FINISH` | -- | const START_TO_FINISH = 2 |
 | `START_TO_START` | file only | const | `src/entity/document-model/schedule/delay-diagnosis.ts#START_TO_START` | -- | const START_TO_START = 3 |
 | `successorMapOf` | file only | function | `src/entity/document-model/schedule/delay-diagnosis.ts#successorMapOf` | -- | function successorMapOf(edges: readonly { readonly from: number; readonly to: number }[]): ReadonlyMap<number, readonly number[]> |
+| `TaskDiagnosisMark` | file only | interface | `src/entity/document-model/schedule/delay-diagnosis.ts#TaskDiagnosisMark` | -- | interface TaskDiagnosisMark |
 | `Walls` | file only | interface | `src/entity/document-model/schedule/delay-diagnosis.ts#Walls` | -- | interface Walls |
 | `WorkingTimeWalk` | file only | type | `src/entity/document-model/schedule/delay-diagnosis.ts#WorkingTimeWalk` | -- | type WorkingTimeWalk = (from: number, minutes: number) => number |
 | `workingTimeWalkOf` | file only | function | `src/entity/document-model/schedule/delay-diagnosis.ts#workingTimeWalkOf` | -- | function workingTimeWalkOf(calendar: WorkingCalendar, spansOf: (atSerial: number) => readonly MinuteSpan[] = workingSpansReader(calendar)): WorkingTimeWalk |
@@ -1103,7 +1110,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `notImplemented` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#notImplemented` | -- | function notImplemented(member: keyof AgentApi, snapshot: AgentSnapshot, missing: string): Refusal |
 | `pageBoundsOf` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#pageBoundsOf` | -- | function pageBoundsOf(offset: unknown, limit: unknown): { readonly start: number; readonly end: number } |
 | `pictureBusyRefusalOf` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#pictureBusyRefusalOf` | -- | function pictureBusyRefusalOf(member: keyof AgentApi, snapshot: AgentSnapshot): Refusal \| null |
-| `searchPageOf` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#searchPageOf` | -- | function searchPageOf(document: Document, word: string, followsScreenFiltersAndSort: unknown, offset: unknown, limit: unknown): SearchWindowPage |
+| `searchPageOf` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#searchPageOf` | -- | function searchPageOf(document: Document, word: string, followsScreenFiltersAndSort: unknown, offset: unknown, limit: unknown, lastDiagnosis?: LastDiagnosis ... |
 | `searchTableWindowWrite` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#searchTableWindowWrite` | -- | function searchTableWindowWrite(held: SearchTableWindow, checkedTaskUids: readonly number[], isScheduleFilteredByChecks: boolean): DocumentCommand |
 | `shownTasksRefusalOf` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#shownTasksRefusalOf` | -- | function shownTasksRefusalOf(snapshot: AgentSnapshot, taskUids: unknown): Refusal \| null |
 | `stampHandedOut` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#stampHandedOut` | -- | function stampHandedOut(stamp: DocumentStamp, snapshot: AgentSnapshot): DocumentStamp |
@@ -1119,9 +1126,10 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `agentApiMembers` | file only | function | `src/adapter/agent-api-endpoint/agent-api-members.ts#agentApiMembers` | -- | function agentApiMembers(wiring: AgentApiWiring): AgentApi |
 | `AskedSurface` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#AskedSurface` | -- | type AskedSurface = 'openAsQuestion' |
 | `CheckKind` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#CheckKind` | -- | type CheckKind = \| 'schemaViolation' \| 'documentInvalid' \| 'actualFinishBeforeActualStart' \| 'actualFinishWithoutActualStart' \| 'actualDateAfterNow' \| 'plann... |
-| `DelayDiagnosisPartName` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#DelayDiagnosisPartName` | -- | type DelayDiagnosisPartName = \| 'findings' \| 'bottlenecks' \| 'endTaskDelays' \| 'diagnosisBlockers' \| 'diagnosisMarks' \| 'finishedDelayContributions' \| 'deriv... |
+| `DelayDiagnosisPartName` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#DelayDiagnosisPartName` | -- | type DelayDiagnosisPartName = \| 'findings' \| 'bottlenecks' \| 'endTaskDelays' \| 'diagnosisBlockers' \| 'diagnosisStatuses' \| 'finishedDelayContributions' \| 'de... |
 | `DelayDiagnosisReport` | file only | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#DelayDiagnosisReport` | -- | interface DelayDiagnosisReport |
 | `DelayFixLogSource` | file only | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#DelayFixLogSource` | -- | interface DelayFixLogSource |
+| `DiagnosisStatus` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#DiagnosisStatus` | -- | type DiagnosisStatus = import('../../entity/document-model/schedule/schedule').DiagnosisStatus |
 | `DocumentCheck` | file only | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#DocumentCheck` | -- | interface DocumentCheck |
 | `DocumentPartName` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#DocumentPartName` | -- | type DocumentPartName = \| 'documentSettings' \| 'changeLogEntries' \| 'sourceFormat' \| 'importedTopTaskOutlineLevel' \| 'documentMergeCount' \| 'highestIssuedUid... |
 | `HistoryStepper` | file only | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#HistoryStepper` | -- | interface HistoryStepper |
@@ -1129,10 +1137,10 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ImportOutcome` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#ImportOutcome` | -- | type ImportOutcome = \| |
 | `PageConnection` | file only | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#PageConnection` | -- | interface PageConnection |
 | `PageOpeningOutcome` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#PageOpeningOutcome` | -- | type PageOpeningOutcome = \| |
+| `ProgressStatus` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#ProgressStatus` | -- | type ProgressStatus = import('../../entity/document-model/schedule/schedule').ProgressStatus |
 | `ReadTask` | file only | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#ReadTask` | -- | interface ReadTask |
 | `ReadTaskColumnKey` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#ReadTaskColumnKey` | -- | type ReadTaskColumnKey = \| 'taskName' \| 'resourceNames' \| 'start' \| 'finish' \| 'actualToPlannedDurationPercent' \| 'actualStart' \| 'actualFinish' \| 'progressS... |
 | `ReadTaskPlanRange` | file only | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#ReadTaskPlanRange` | -- | interface ReadTaskPlanRange |
-| `ReadTaskProgressStatus` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#ReadTaskProgressStatus` | -- | type ReadTaskProgressStatus = \| 'notStarted' \| 'inProgress' \| 'finished' \| 'suspendedWithoutResumeDate' \| 'suspendedWithResumeDate' // Spec: T-107 export int... |
 | `ReadTasksAnswer` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#ReadTasksAnswer` | -- | type ReadTasksAnswer = \| |
 | `ReopenApplied` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#ReopenApplied` | -- | type ReopenApplied = \| { readonly isReplaced: true; readonly openedFileName: string } \| |
 | `ReopenFault` | file only | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#ReopenFault` | -- | interface ReopenFault |
@@ -1851,6 +1859,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `isDelayDiagnosisReportOpen` | file only | function | `src/framework/single-html-shell/delay-diagnosis-hold.ts#isDelayDiagnosisReportOpen` | -- | function isDelayDiagnosisReportOpen(isDelayDiagnosisShown: boolean, report: DelayDiagnosisReportWindow \| null): boolean |
 | `proposalsNotIssuedSinceRun` | file only | function | `src/framework/single-html-shell/delay-diagnosis-hold.ts#proposalsNotIssuedSinceRun` | -- | function proposalsNotIssuedSinceRun<R extends DelayFixSubjectKey>(proposals: readonly R[], log: readonly FixLogRow[], logAtRun: ReadonlySet<FixLogRow>): read... |
 | `reportHeldNow` | file only | function | `src/framework/single-html-shell/delay-diagnosis-hold.ts#reportHeldNow` | -- | function reportHeldNow( parts: DiagnosticsParts & Pick<FrameLoopParts, 'readSession'>, window: DelayDiagnosisReportWindow \| null, fixTablesOf: () => DelayFix... |
+| `resetDelayDiagnosisForReplacedDocument` | file only | function | `src/framework/single-html-shell/delay-diagnosis-hold.ts#resetDelayDiagnosisForReplacedDocument` | -- | function resetDelayDiagnosisForReplacedDocument(parts: DiagnosticsParts): void |
 | `showDelayDiagnosis` | file only | function | `src/framework/single-html-shell/delay-diagnosis-hold.ts#showDelayDiagnosis` | -- | function showDelayDiagnosis(parts: DiagnosticsParts, isShown: boolean): void |
 | `showDiagnosisRow` | file only | function | `src/framework/single-html-shell/delay-diagnosis-hold.ts#showDiagnosisRow` | -- | function showDiagnosisRow(parts: DiagnosticsParts & Pick<FrameLoopParts, 'readSession' \| 'shownTasks'>, taskUid: number): void |
 | `answerDelayDiagnosisReportEntry` | file only | function | `src/framework/single-html-shell/delay-diagnosis-report-window.ts#answerDelayDiagnosisReportEntry` | -- | function answerDelayDiagnosisReportEntry( entry: IconId, filterColumn: string \| null, held: ReportHeld \| null, outlets: ReportOutlets, listed?: readonly stri... |
@@ -2450,7 +2459,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `SearchFilterChange` | entry | type | `src/adapter/screen-renderer/table-window.ts#SearchFilterChange` | PI-37 | 型。 |
 | `searchWindowAfterFilterChange` | entry | function | `src/adapter/screen-renderer/search-window.ts#searchWindowAfterFilterChange` | PI-37 | 開いているフィルターの値ごとの印の入れ外しと、日付の「いつから」「いつまで」の選びを、検索ウィンドウの覚えているフィルターへ当てる（`FR-151` の 表 T-330 の `SV-7`）。 |
 | `searchWindowAfterFilterEntry` | entry | function | `src/adapter/screen-renderer/search-window.ts#searchWindowAfterFilterEntry` | PI-37 | 開いている列のフィルターの入口（`IC-123` 〜 `IC-126`）の押下を、検索ウィンドウの覚えているフィルターと並べ替えへ当てる（`FR-151` の 表 T-330 の `SV-7`・`SV-8`）。 |
-| `searchWindowFromSession` | entry | function | `src/adapter/screen-renderer/search-window.ts#searchWindowFromSession` | -- | function searchWindowFromSession( session: ScreenSession, panel: SearchWindowSession, view: TableView, schedule: ScheduleData, canvas: ScreenRect, diagnosed?... |
+| `searchWindowFromSession` | entry | function | `src/adapter/screen-renderer/search-window.ts#searchWindowFromSession` | -- | function searchWindowFromSession( session: ScreenSession, panel: SearchWindowSession, view: TableView, schedule: ScheduleData, canvas: ScreenRect, lastDiagno... |
 | `SearchWindowShown` | entry | type | `src/adapter/screen-renderer/search-window.ts#SearchWindowShown` | -- | type SearchWindowShown = WindowSizeMode |
 | `SearchWindowView` | entry | interface | `src/adapter/screen-renderer/search-window.ts#SearchWindowView` | PI-37 | 型。 |
 | `searchWindowWithColumnWidth` | entry | function | `src/adapter/screen-renderer/search-window.ts#searchWindowWithColumnWidth` | PI-37 | 列の境目（表 T-023d の `GR-28`）を引いた後の列の幅を、検索ウィンドウの覚えている列の幅へ当てる（`FR-151` の 表 T-330 の `SV-18`）。 |
@@ -2707,8 +2716,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `searchBodyTextOf` | file only | function | `src/adapter/screen-renderer/search-table-filters.ts#searchBodyTextOf` | -- | function searchBodyTextOf(text: string): string |
 | `SearchColumn` | file only | type | `src/adapter/screen-renderer/search-table-filters.ts#SearchColumn` | -- | type SearchColumn = string |
 | `searchSortIn` | file only | function | `src/adapter/screen-renderer/search-table-filters.ts#searchSortIn` | -- | function searchSortIn(look: StoredLook): ColumnSort \| null |
-| `SearchTaskState` | file only | type | `src/adapter/screen-renderer/search-table-filters.ts#SearchTaskState` | -- | type SearchTaskState = TaskSearchRow['progressStatus'] \| 'DG-1' \| 'DG-2' \| 'DG-3' \| 'PM-4' |
-| `searchTaskStateOf` | file only | function | `src/adapter/screen-renderer/search-table-filters.ts#searchTaskStateOf` | -- | function searchTaskStateOf(row: Pick<TaskSearchRow, 'progressMarker' \| 'progressStatus'>): SearchTaskState |
 | `SHOW_VALUE` | file only | const | `src/adapter/screen-renderer/search-table-filters.ts#SHOW_VALUE` | -- | const SHOW_VALUE = 'show' |
 | `shownFiltersOf` | file only | function | `src/adapter/screen-renderer/search-table-filters.ts#shownFiltersOf` | -- | function shownFiltersOf(stored: StoredLook['columnFilters'], columns: readonly SearchColumn[]): readonly ColumnFilter[] |
 | `shownSortIn` | file only | function | `src/adapter/screen-renderer/search-table-filters.ts#shownSortIn` | -- | function shownSortIn<Row>(look: StoredLook, table: TableColumns<Row>): ColumnSort \| null |
@@ -2725,18 +2732,21 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `TASK_GROUP_PATH_SEPARATOR` | file only | const | `src/adapter/screen-renderer/search-table-filters.ts#TASK_GROUP_PATH_SEPARATOR` | -- | const TASK_GROUP_PATH_SEPARATOR = ' \u2192 ' |
 | `TASK_SEARCH_COLUMNS` | file only | const | `src/adapter/screen-renderer/search-table-filters.ts#TASK_SEARCH_COLUMNS` | -- | const TASK_SEARCH_COLUMNS: readonly SearchColumn[] = displayWords.searchColumns |
 | `TASK_TYPES_ASCENDING` | file only | const | `src/adapter/screen-renderer/search-table-filters.ts#TASK_TYPES_ASCENDING` | -- | const TASK_TYPES_ASCENDING: readonly TaskType[] = ['task', 'milestone'] |
+| `TaskMarkState` | file only | type | `src/adapter/screen-renderer/search-table-filters.ts#TaskMarkState` | -- | type TaskMarkState = TaskSearchRow['progressStatus'] \| 'DG-1' \| 'DG-2' \| 'DG-3' \| 'PM-4' |
+| `taskMarkStateOf` | file only | function | `src/adapter/screen-renderer/search-table-filters.ts#taskMarkStateOf` | -- | function taskMarkStateOf(row: Pick<TaskSearchRow, 'progressStatus'> & { readonly progressMarker: ReturnType<typeof progressMarkerOf> }): TaskMarkState |
 | `TaskType` | file only | type | `src/adapter/screen-renderer/search-table-filters.ts#TaskType` | -- | type TaskType = 'task' \| 'milestone' |
 | `taskTypeOf` | file only | function | `src/adapter/screen-renderer/search-table-filters.ts#taskTypeOf` | -- | function taskTypeOf(isMilestone: boolean): TaskType |
+| `DIAGNOSIS_STATUS_MARKS` | file only | const | `src/adapter/screen-renderer/search-window.ts#DIAGNOSIS_STATUS_MARKS` | -- | const DIAGNOSIS_STATUS_MARKS: Readonly<Record<DelayReportStatus, { readonly symbol: string; readonly glyph: MarkGlyph }>> = |
+| `diagnosisStatusWordOf` | file only | function | `src/adapter/screen-renderer/search-window.ts#diagnosisStatusWordOf` | -- | function diagnosisStatusWordOf(status: DelayReportStatus, language: DisplayLanguage): string |
 | `EntryRefusal` | file only | interface | `src/adapter/screen-renderer/table-window.ts#EntryRefusal` | -- | interface EntryRefusal |
 | `isProgressState` | file only | function | `src/adapter/screen-renderer/search-window.ts#isProgressState` | -- | function isProgressState(value: string): value is ProgressStatus |
 | `markedStateWordOf` | file only | function | `src/adapter/screen-renderer/search-window.ts#markedStateWordOf` | -- | function markedStateWordOf(state: ProgressStatus, language: DisplayLanguage): string |
-| `PROGRESS_STATES` | file only | const | `src/adapter/screen-renderer/search-window.ts#PROGRESS_STATES` | -- | const PROGRESS_STATES = Object.keys(STATE_SYMBOLS) as readonly ProgressStatus[] |
 | `SearchColumnView` | file only | interface | `src/adapter/screen-renderer/table-window.ts#SearchColumnView` | -- | interface SearchColumnView |
 | `SearchFilterMenuView` | file only | type | `src/adapter/screen-renderer/table-window.ts#SearchFilterMenuView` | -- | type SearchFilterMenuView = \| |
 | `SearchFilterValueView` | file only | interface | `src/adapter/screen-renderer/table-window.ts#SearchFilterValueView` | -- | interface SearchFilterValueView |
 | `SearchRowView` | file only | interface | `src/adapter/screen-renderer/search-window.ts#SearchRowView` | -- | interface SearchRowView |
-| `STATE_GLYPHS` | file only | const | `src/adapter/screen-renderer/search-window.ts#STATE_GLYPHS` | -- | const STATE_GLYPHS: { readonly [S in SearchTaskState]: MarkGlyph } = |
-| `stateWordOf` | file only | function | `src/adapter/screen-renderer/search-window.ts#stateWordOf` | -- | function stateWordOf(state: SearchTaskState, language: DisplayLanguage): string |
+| `STATE_GLYPHS` | file only | const | `src/adapter/screen-renderer/search-window.ts#STATE_GLYPHS` | -- | const STATE_GLYPHS: { readonly [S in ProgressStatus]: MarkGlyph } = |
+| `stateWordOf` | file only | function | `src/adapter/screen-renderer/search-window.ts#stateWordOf` | -- | function stateWordOf(state: TaskMarkState, language: DisplayLanguage): string |
 | `taskStateWordOf` | file only | function | `src/adapter/screen-renderer/search-window.ts#taskStateWordOf` | -- | function taskStateWordOf( task: Task, statusDate: CalendarDay \| null, diagnosed: 'DG-1' \| 'DG-2' \| 'DG-3' \| undefined, language: DisplayLanguage, dayAt: Retu... |
 | `taskTypeWordOf` | file only | function | `src/adapter/screen-renderer/search-window.ts#taskTypeWordOf` | -- | function taskTypeWordOf(taskType: string, language: DisplayLanguage): string |
 | `taskTypeWordsIn` | file only | function | `src/adapter/screen-renderer/search-window.ts#taskTypeWordsIn` | -- | function taskTypeWordsIn(language: DisplayLanguage): readonly string[] |
@@ -2890,7 +2900,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `themeStyle` | entry | function | `src/framework/dom-screen-surface/shared-styles-drawing.ts#themeStyle` | -- | function themeStyle(theme: ScreenTheme): string |
 | `typefaceStyle` | entry | function | `src/framework/dom-screen-surface/dom-screen-surface.ts#typefaceStyle` | -- | function typefaceStyle(): string |
 | `UNIT_ROW` | entry | const | `src/framework/dom-screen-surface/dom-screen-surface.ts#UNIT_ROW` | -- | const UNIT_ROW = 'UF-71' |
-| `WindowReaders` | entry | interface | `src/framework/dom-screen-surface/window-frame-drawing.ts#WindowReaders` | -- | interface WindowReaders extends ReportTooltipReaders |
+| `WindowReaders` | entry | interface | `src/framework/dom-screen-surface/window-frame-drawing.ts#WindowReaders` | -- | interface WindowReaders extends CellTooltipReaders |
 | `appHeaderStyle` | file only | function | `src/framework/dom-screen-surface/app-header-drawing.ts#appHeaderStyle` | -- | function appHeaderStyle(): string |
 | `drawLanguageReading` | file only | function | `src/framework/dom-screen-surface/app-header-drawing.ts#drawLanguageReading` | -- | function drawLanguageReading(host: Document, entry: HTMLElement, language: DisplayLanguage): void |
 | `fillAppHeader` | file only | function | `src/framework/dom-screen-surface/app-header-drawing.ts#fillAppHeader` | -- | function fillAppHeader( host: Document, header: HTMLElement, items: AppHeaderItems, anchors: Map<string, HTMLElement>, ): HTMLElement |
@@ -2989,7 +2999,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `STARTUP_APP_HEADER_ITEMS` | file only | const | `src/framework/dom-screen-surface/screen-frame-drawing.ts#STARTUP_APP_HEADER_ITEMS` | -- | const STARTUP_APP_HEADER_ITEMS: AppHeaderItems = |
 | `startupAppHeaderHeightPx` | file only | function | `src/framework/dom-screen-surface/screen-frame-drawing.ts#startupAppHeaderHeightPx` | -- | function startupAppHeaderHeightPx(host: Document, header: HTMLElement, maxHeightPx: number \| undefined): number |
 | `watchAppHeaderHeight` | file only | function | `src/framework/dom-screen-surface/screen-frame-drawing.ts#watchAppHeaderHeight` | -- | function watchAppHeaderHeight(header: HTMLElement, onHeight: (heightPx: number) => void): void |
-| `canPinReportColumns` | file only | function | `src/framework/dom-screen-surface/search-window-drawing.ts#canPinReportColumns` | -- | function canPinReportColumns(clientWidthPx: number, fixedWidthPx: number): boolean |
+| `canPinFixedColumns` | file only | function | `src/framework/dom-screen-surface/search-window-drawing.ts#canPinFixedColumns` | -- | function canPinFixedColumns(clientWidthPx: number, fixedWidthPx: number, minRestWidthPx: number): boolean |
 | `CELL_PADDING_EM` | file only | const | `src/framework/dom-screen-surface/search-window-drawing.ts#CELL_PADDING_EM` | -- | const CELL_PADDING_EM = 0.25 |
 | `cellStyle` | file only | function | `src/framework/dom-screen-surface/search-window-drawing.ts#cellStyle` | -- | function cellStyle(): string |
 | `COLUMN_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/search-window-drawing.ts#COLUMN_ATTRIBUTE` | -- | const COLUMN_ATTRIBUTE = 'data-column' |
@@ -3011,6 +3021,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `isReportColumn` | file only | function | `src/framework/dom-screen-surface/search-window-drawing.ts#isReportColumn` | -- | function isReportColumn(column: string): boolean |
 | `jumpCellStyle` | file only | function | `src/framework/dom-screen-surface/search-window-drawing.ts#jumpCellStyle` | -- | function jumpCellStyle(): string |
 | `measuredWidthFloor` | file only | function | `src/framework/dom-screen-surface/table-window-grid-drawing.ts#measuredWidthFloor` | -- | function measuredWidthFloor(fontPx: number): number |
+| `minRestWidthPxOf` | file only | function | `src/framework/dom-screen-surface/search-window-drawing.ts#minRestWidthPxOf` | -- | function minRestWidthPxOf(columns: readonly { readonly column: string }[]): number \| null |
 | `NO_BORDER_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/search-window-drawing.ts#NO_BORDER_ATTRIBUTE` | -- | const NO_BORDER_ATTRIBUTE = 'data-no-border' |
 | `PanelDraw` | file only | type | `src/framework/dom-screen-surface/search-window-drawing.ts#PanelDraw` | -- | type PanelDraw = (panel: TableWindowView \| null \| undefined, isChanged: boolean, anchorsOf: () => Map<string, HTMLElement>) => void |
 | `ROW_AT_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/search-window-drawing.ts#ROW_AT_ATTRIBUTE` | -- | const ROW_AT_ATTRIBUTE = 'data-row-at' |
@@ -3044,6 +3055,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `typedWordWatch` | file only | function | `src/framework/dom-screen-surface/table-window-reading.ts#typedWordWatch` | -- | function typedWordWatch(layer: HTMLElement, onWordTyped: () => void): { readonly takeTypedWord: () => string \| null } |
 | `UID_JOIN` | file only | const | `src/framework/dom-screen-surface/search-window-drawing.ts#UID_JOIN` | -- | const UID_JOIN = ',' |
 | `unmeasuredSizing` | file only | function | `src/framework/dom-screen-surface/table-window-grid-drawing.ts#unmeasuredSizing` | -- | function unmeasuredSizing(fontPx: number): ColumnSizing |
+| `UNPINNED_TABLE_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/search-window-drawing.ts#UNPINNED_TABLE_ATTRIBUTE` | -- | const UNPINNED_TABLE_ATTRIBUTE = 'data-table-unpinned' |
 | `VISIBILITY_COLUMNS` | file only | const | `src/framework/dom-screen-surface/search-window-drawing.ts#VISIBILITY_COLUMNS` | -- | const VISIBILITY_COLUMNS: readonly string[] = ['SQ-10', 'DT-8', 'RQ-1'] |
 | `windowStyle` | file only | function | `src/framework/dom-screen-surface/search-window-drawing.ts#windowStyle` | -- | function windowStyle(): string |
 | `wordFieldElement` | file only | function | `src/framework/dom-screen-surface/search-window-drawing.ts#wordFieldElement` | -- | function wordFieldElement(host: Document, word: string, fontPx: number): HTMLElement |
@@ -3058,7 +3070,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `FILTER_ENTRY` | file only | const | `src/framework/dom-screen-surface/table-filter-menu-drawing.ts#FILTER_ENTRY` | -- | const FILTER_ENTRY = 'IC-122' |
 | `FILTER_MENU_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/table-filter-menu-drawing.ts#FILTER_MENU_ATTRIBUTE` | -- | const FILTER_MENU_ATTRIBUTE = 'data-search-filter-menu' |
 | `filterColumnAbove` | file only | function | `src/framework/dom-screen-surface/table-filter-menu-drawing.ts#filterColumnAbove` | -- | function filterColumnAbove(start: Element \| null, layer: Element, isEntryWanted: boolean): string \| null |
-| `filterLinesKeeper` | file only | function | `src/framework/dom-screen-surface/table-filter-menu-drawing.ts#filterLinesKeeper` | -- | function filterLinesKeeper(host: Document) |
+| `filterLinesKeeper` | file only | function | `src/framework/dom-screen-surface/table-filter-menu-drawing.ts#filterLinesKeeper` | -- | function filterLinesKeeper(host: Document, writeKeepingFocus: (list: Element, writeLines: () => void) => void) |
 | `FilterMenuPlace` | file only | interface | `src/framework/dom-screen-surface/table-filter-menu-drawing.ts#FilterMenuPlace` | -- | interface FilterMenuPlace |
 | `filterMenuPlacedAfterDraw` | file only | function | `src/framework/dom-screen-surface/table-filter-menu-drawing.ts#filterMenuPlacedAfterDraw` | -- | function filterMenuPlacedAfterDraw( drawn: HTMLElement, menu: SearchWindowView['filterMenu'], menuPlace: FilterMenuPlace \| null, placeIn: FilterMenuPlaceRead... |
 | `FilterMenuPlaceReader` | file only | type | `src/framework/dom-screen-surface/table-filter-menu-drawing.ts#FilterMenuPlaceReader` | -- | type FilterMenuPlaceReader = (window: Element \| null, column: string) => FilterMenuPlace \| null |
@@ -3079,7 +3091,9 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `rowsShownOf` | file only | function | `src/framework/dom-screen-surface/table-row-window.ts#rowsShownOf` | -- | function rowsShownOf(heights: RowHeights, first: number, last: number): RowsShown |
 | `rowWindowOf` | file only | function | `src/framework/dom-screen-surface/table-row-window.ts#rowWindowOf` | -- | function rowWindowOf(ways: RowWindowWays) |
 | `unreadRowsOf` | file only | function | `src/framework/dom-screen-surface/table-row-window.ts#unreadRowsOf` | -- | function unreadRowsOf(count: number, guessPx: number): RowHeights |
+| `isTablePinned` | file only | function | `src/framework/dom-screen-surface/table-window-grid-drawing.ts#isTablePinned` | -- | function isTablePinned(box: Element): boolean |
 | `measureDefaultColumnWidths` | file only | function | `src/framework/dom-screen-surface/table-window-grid-drawing.ts#measureDefaultColumnWidths` | -- | function measureDefaultColumnWidths(host: Document, layer: Element, table: DrawnTable, fontPx: number): ReadonlyMap<string, number> |
+| `panesWritten` | file only | function | `src/framework/dom-screen-surface/table-window-grid-drawing.ts#panesWritten` | -- | function panesWritten(host: Document, box: Element, held: HeldTable, isPinned: boolean): void |
 | `rowsPlaced` | file only | function | `src/framework/dom-screen-surface/table-window-grid-drawing.ts#rowsPlaced` | -- | function rowsPlaced(box: Element, shown: RowsShown): void |
 | `rowsRewritten` | file only | function | `src/framework/dom-screen-surface/table-window-grid-drawing.ts#rowsRewritten` | -- | function rowsRewritten(host: Document, box: Element, view: DrawnTable, sizing: ColumnSizing, shown: RowsShown): void |
 | `visibilityKeyOfRow` | file only | function | `src/framework/dom-screen-surface/table-window-grid-drawing.ts#visibilityKeyOfRow` | -- | function visibilityKeyOfRow(row: DrawnRow): VisibilityKey \| null |
@@ -3127,14 +3141,14 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `titleWithinLimit` | file only | function | `src/framework/dom-screen-surface/text-limit-guard.ts#titleWithinLimit` | -- | function titleWithinLimit(guard: TextLimitGuard \| null, titleControl: HTMLInputElement, title: string): string |
 | `tookUnsettledWrite` | file only | function | `src/framework/dom-screen-surface/text-limit-guard.ts#tookUnsettledWrite` | -- | function tookUnsettledWrite(guard: TextLimitGuard \| null, control: object): boolean |
 | `belowReadoutPlace` | file only | function | `src/framework/dom-screen-surface/tooltips-drawing.ts#belowReadoutPlace` | -- | function belowReadoutPlace(readout: Box, size: Size, room: Size): { readonly left: number; readonly top: number } |
+| `cellTooltipPlace` | file only | function | `src/framework/dom-screen-surface/tooltips-drawing.ts#cellTooltipPlace` | -- | function cellTooltipPlace(cell: Box, size: Size, room: Size): { readonly left: number; readonly top: number } |
+| `CellTooltipReaders` | file only | interface | `src/framework/dom-screen-surface/tooltips-drawing.ts#CellTooltipReaders` | -- | interface CellTooltipReaders |
+| `cellTooltipStateMachine` | file only | const | `src/framework/dom-screen-surface/tooltips-drawing.ts#cellTooltipStateMachine` | -- | const cellTooltipStateMachine: Readonly<Record<CellTooltipEvent, CellTooltipTransitions>> = |
 | `hyperlinkMarkPartOf` | file only | function | `src/framework/dom-screen-surface/tooltips-drawing.ts#hyperlinkMarkPartOf` | -- | function hyperlinkMarkPartOf(first: Element \| null): ScreenPart \| null |
 | `keepTooltipsInside` | file only | function | `src/framework/dom-screen-surface/tooltips-drawing.ts#keepTooltipsInside` | -- | function keepTooltipsInside(layer: HTMLElement, marks: TooltipMarks): void |
 | `pointTipPlace` | file only | function | `src/framework/dom-screen-surface/tooltips-drawing.ts#pointTipPlace` | -- | function pointTipPlace(point: Point, size: Size, room: Size): { readonly left: number; readonly top: number } |
-| `reportCellTooltips` | file only | function | `src/framework/dom-screen-surface/tooltips-drawing.ts#reportCellTooltips` | -- | function reportCellTooltips(host: Document, report: HTMLElement, layer: HTMLElement, delayMs: number \| undefined): ReportTooltipReaders & { readonly clear: (... |
-| `reportTooltipPlace` | file only | function | `src/framework/dom-screen-surface/tooltips-drawing.ts#reportTooltipPlace` | -- | function reportTooltipPlace(cell: Box, size: Size, room: Size): { readonly left: number; readonly top: number } |
-| `ReportTooltipReaders` | file only | interface | `src/framework/dom-screen-surface/tooltips-drawing.ts#ReportTooltipReaders` | -- | interface ReportTooltipReaders |
-| `reportTooltipStateMachine` | file only | const | `src/framework/dom-screen-surface/tooltips-drawing.ts#reportTooltipStateMachine` | -- | const reportTooltipStateMachine: Readonly<Record<ReportTooltipEvent, ReportTooltipTransitions>> = |
 | `showPointTip` | file only | function | `src/framework/dom-screen-surface/tooltips-drawing.ts#showPointTip` | -- | function showPointTip( host: Document, layer: HTMLElement, tip: { readonly lines: readonly string[]; readonly at: Point } \| undefined, marks: TooltipMarks, t... |
+| `tableCellTooltips` | file only | function | `src/framework/dom-screen-surface/tooltips-drawing.ts#tableCellTooltips` | -- | function tableCellTooltips(place: CellTooltipPlace, delayMs: number \| undefined): CellTooltipReaders & { readonly clear: () => void } |
 | `tooltipAnchorTable` | file only | function | `src/framework/dom-screen-surface/tooltips-drawing.ts#tooltipAnchorTable` | -- | function tooltipAnchorTable(root: HTMLElement) |
 | `tooltipElement` | file only | function | `src/framework/dom-screen-surface/tooltips-drawing.ts#tooltipElement` | -- | function tooltipElement( host: Document, tip: Tooltip, anchorFor: (key: string, anchor: TooltipAnchor) => HTMLElement \| undefined, marks: TooltipMarks, ): HT... |
 | `TooltipMarks` | file only | interface | `src/framework/dom-screen-surface/tooltips-drawing.ts#TooltipMarks` | -- | interface TooltipMarks |
@@ -3664,6 +3678,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | name | reach | kind | declared in | T-064 | what it is for / its declaration |
 | --- | --- | --- | --- | --- | --- |
 | `delayDiagnosisOf` | entry | function | `src/use-case/diagnose-delay/diagnose-delay.ts#delayDiagnosisOf` | PI-55 | 文書の暦で求めた遅延診断（`FR-130`） |
+| `lastDiagnosisOf` | entry | function | `src/use-case/diagnose-delay/held-delay-diagnosis.ts#lastDiagnosisOf` | PI-55 | 診断時と今の文書の値で最後の遅延診断の結果が古いかを判じる（`IMPS-2402`） |
 
 ## ConsultAiOnSchedule (PI-56, `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts`)
 
@@ -3754,4 +3769,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1578 name(s) leave through a public entry (1023 of them published by table T-064), 1851 more are exported by a file and not by its entry.
+Totals: 1585 name(s) leave through a public entry (1031 of them published by table T-064), 1859 more are exported by a file and not by its entry.

@@ -198,8 +198,8 @@
 
 | 文 | 使う用語 | 結果 |
 | --- | --- | --- |
-| 遅延診断をしていないので、診断結果は空です / Diagnosis is empty because no Delay Diagnosis has run | 遅延診断 / Delay Diagnosis、診断結果 / Diagnosis | 英語の「delay diagnosis」を「Delay Diagnosis」に直した（票の文と大文字だけが違う） |
-| 最後の遅延診断の後に、スケジュールが変わりました / The schedule has changed since the last Delay Diagnosis | 遅延診断 / Delay Diagnosis、スケジュール / Schedule | 同じく大文字だけを直した |
+| 遅延診断の結果が無いので、診断結果は空です / Diagnosis is empty because GRS holds no Delay Diagnosis result | 遅延診断 / Delay Diagnosis、診断結果 / Diagnosis | 一致。BGQA170 の問 2 の a の「後」の文（下の ③） |
+| 最後の遅延診断の後に、スケジュールか遅延診断の設定が変わりました / The schedule or the Delay Diagnosis settings have changed since the last Delay Diagnosis | 遅延診断 / Delay Diagnosis、スケジュール / Schedule | 一致。BGQA170 の問 2 の a の「後」の文（下の ④） |
 
 **説明の文（10）**
 
@@ -228,8 +228,8 @@
 | --- | --- | --- |
 | ① `finishedDelayContribution` の 2 つの言葉 | 本物。残した | 両方とも持ち主が決めた言葉である（上の ⚠️） |
 | ② `diagnosisStatus` が `null` を持つ場合 | 本物 | 用語集の `diagnosisStatus`・`readSearchRows` と `AM-25` に、検索ウィンドウのセルが空のとき `null` であることを書いた。スキーマの 7 つの値は変えない |
-| ③ 画面の文「遅延診断をしていないので、診断結果は空です」 | 本物。残した | 基準日を消して結果を捨てた後（`SCN-835`）は、診断したことがあるので事実と違う。持ち主が BGQA168 の票で見た文なので、直さずに知らせる。案: 「遅延診断の結果が無いので、診断結果は空です / Diagnosis is empty because GRS holds no Delay Diagnosis result」 |
-| ④ 遅延診断の設定だけが変わった場合 | 本物。説明は直し、画面の文は残した | 用語集の `lastDiagnosisState`・`readSearchRows`、`AM-25`、`AV-16` に、遅延診断の設定と、値が元に戻った場合を書いた。画面の文「最後の遅延診断の後に、スケジュールが変わりました」は、持ち主が票で見た文なので、直さずに知らせる。案: 「最後の遅延診断の後に、スケジュールか遅延診断の設定が変わりました / The schedule or the Delay Diagnosis settings have changed since the last Delay Diagnosis」 |
+| ③ 画面の文「遅延診断をしていないので、診断結果は空です」 | 本物。BGQA170 の問 2 の a で直した | 基準日を消して結果を捨てた後（`SCN-835`）は、診断したことがあるので事実と違う。持ち主が BGQA168 の票で見た文なので BGQA170 の問 2 で尋ね、答え a の文に替えた: 「遅延診断の結果が無いので、診断結果は空です / Diagnosis is empty because GRS holds no Delay Diagnosis result」 |
+| ④ 遅延診断の設定だけが変わった場合 | 本物。説明を直し、画面の文も BGQA170 の問 2 の a で直した | 用語集の `lastDiagnosisState`・`readSearchRows`、`AM-25`、`AV-16` に、遅延診断の設定と、値が元に戻った場合を書いた。画面の文「最後の遅延診断の後に、スケジュールが変わりました」は、持ち主が票で見た文なので BGQA170 の問 2 で尋ね、答え a の文に替えた: 「最後の遅延診断の後に、スケジュールか遅延診断の設定が変わりました / The schedule or the Delay Diagnosis settings have changed since the last Delay Diagnosis」 |
 | ⑤ 用語集の `bottleneckPath` に優先の順が無い | 本物 | 先に当たる 4 つの診断結果が無いときだけ `bottleneckPath` を付けることを書いた |
 | ⑥ `hiddenValues` の注に空の文字列の説明が残る | 本物 | 古い注を、`isBlankHidden` が空のセルを持つ文に替えた。型の欄を「文字列の配列」に戻した。8 節の F-28 の直し漏れである |
 | ⑦ 用語集の `readDelayDiagnosis` の「the status」 | 本物 | 「the Diagnosis, the Progress Status」に直した |
@@ -293,6 +293,70 @@ Codex が数えた、コードと生成物に残る前の名（11 ファイル�
 - `defects.md`（前からの 2 件。Codex の 1 回目のレビューで見つかった。番号は統合役が振る）
   - F-18: `tooltipDisplayStateMachine` は `allowed` と `dismissed` だけを持ち、`S-124` の待ちの開始・取消し・期限の到来を表に持たない。`EZ-2`・`RW-21`・`SV-19` が同じ待ちを使う。
   - F-20: 要求の親が `UC-nnn` を指し、正常に終わる道の ID（`UC-nnn.OK`）を指さない。`FR-151` だけでなく、仕様の親の 155 行がすべて同じ形である（`grep -h '\*\*ID\*\*: `UC-' docs/spec/*.md` で数えた）。
+
+### 6.1 実装
+
+- `changelog.md` への追記案。検索ウィンドウで診断結果と進捗ステータスを別々に絞り込める。診断後に日程か診断設定を変えても前回の結果は残り、古い間だけ知らせが出る。元に戻して診断時と同じ値になれば知らせは消える。保存するのは表の見え方で、診断結果は保存しない。
+- `rulings.md` への追記案。BGQA170 の問 2 の a（検索ウィンドウの 1 行 2 つの文を「後」の文にする）。`SV-21` は辞書の部品の名 `notDiagnosed`・`diagnosisOutdated` だけを指すので、仕様の文は変わらず、`_source/display-words.json` の語だけが変わる。
+- `defects.md` への追記案（前からの 3 件。番号は統合役が振る）
+  - 直した: 列のフィルターで値を押すと、値の一覧の描き直しで焦点がページの外枠へ外れ、次の Esc が窓を読めなかった（`IN-4`）。一覧の描き直しの後に、押した値へ焦点を返すようにした。`press-c2-search-window` の `DFC-1362` が、列が右へずれて見つけた。
+  - 直した: 窓を描き直すと、横に送った表が左端へ戻った（`SCN-843`）。同じ表なら送った位置を保つ。
+  - 残る: 見出しの `IC-122` がタスクグループレーンズの上に重なる位置にあると、押しても `IC-122` に焦点が移らない。タスクグループの見出しの上に重なる位置なら移る。develop にもある（`input-reception.ts` の `startsNoTextSelection` が、前に立つ窓を見ずに位置だけで判じる）。
+- `AM-19` の `diagnosisStatuses` は、`DT-1` と同じ優先順位でタスクごとに決める。`applyFixProposals` はこの診断から修正案を得る。戻り値は原稿の `WriteOutcome` のままとする。キャンバスの印とタスクの説明に使う値は変えない。
+
+#### 最後の診断と表示の関係（`IMPS-2401`・`IMPS-2402`）
+
+`lastDiagnosisState` は読み出す時に求める。診断の表示状態とは独立しており、文書にも履歴にも状態の値を書かない。次の表を正とし、`ignore` は保持値を変更しないこと、`error` は異常を表す。異常に当たる交点はない。
+
+| 出来事 | `notDiagnosed` | `current` | `outdated` |
+| --- | --- | --- | --- |
+| 診断が完了した（開いた時の自動診断も含む） | `current` | `current` | `current` |
+| 基準日がなく診断できなかった | `notDiagnosed` | `notDiagnosed` | `notDiagnosed` |
+| 文書を置き換えた（自動診断より先） | `notDiagnosed` | `notDiagnosed` | `notDiagnosed` |
+| 編集・取り消し・やり直し後、診断時の入力と一致した | ignore | `current` | `current` |
+| 編集・取り消し・やり直し後、診断時の入力と異なる | ignore | `outdated` | `outdated` |
+| 表の絞り込み・並べ替え・窓の開閉・診断表示の終了・AI による読み取り | ignore | ignore | ignore |
+
+```mermaid
+stateDiagram-v2
+    [*] --> notDiagnosed
+    notDiagnosed --> current : 診断完了
+    current --> current : 診断完了・入力一致
+    current --> outdated : 入力不一致
+    outdated --> current : 診断完了・入力一致
+    outdated --> outdated : 入力不一致
+    current --> notDiagnosed : 文書置換・基準日なしで診断
+    outdated --> notDiagnosed : 文書置換・基準日なしで診断
+    notDiagnosed --> notDiagnosed : 文書置換・基準日なしで診断
+```
+
+`SCN-820`〜`SCN-843` の契約試験は `tests/contract/cr-985-search-window-columns.contract.test.ts` と既存の検索・診断・説明の試験に分けた。横の固定と全文表示は `tests/unit/cr-980-report-tooltips.test.ts` と `tests/system/` の `cr-660`・`cr-980` で扱う。台帳の採番と試験一覧の再生成は統合時に行う。
+
+### 6.2 検査の記録（2027-01-01、クラウドの Linux、ブラウザは Chromium）
+
+| 検査 | 命令 | 結果 |
+| --- | --- | --- |
+| 型検査 | `npm run typecheck` | 終了コード 0、出力なし |
+| 単体試験の全体 | `npx vitest run` | `Test Files 1035 passed (1035)`、`Tests 90009 passed / 28 expected fail / 27 skipped / 10 todo (90074)` |
+| 出荷ビルドの試験 | `npx playwright test` に `cr-980`・`cr-660`・`cr-721`・`cr-597`・`t-425`・`t-441`・`cr-661`・`uc-015` を渡した | `108 passed` |
+| 押す試験 | `playwright.press.config.ts` の `press-c2-search-window`・`press-b5-agent-api-in-page`・`press-b5-relay` | `27 passed`・`34 passed`（`press-b5` は列の固定を小さな関数に分ける前の形で走らせた） |
+| 生成物の照合 | `npm run gen:check` の全部を 1 本ずつ | 赤は `machines:check` の 1 本（`fig-sm-fileOperationStateMachine.svg` の描き直し。PR 374 と PR 377 を合わせた土台でも赤。draw.io が要る） |
+| 仕様の検査 | `check.sh` | 下の赤だけが残る |
+
+`check.sh` に残る赤は、この変更のせいではないか、統合役の仕事に当たる。
+
+| 赤 | 理由 |
+| --- | --- |
+| 27 | 上の図と同じ |
+| 37 | 表 T-109 の `IC-157`・`IC-158` の指紋。`CR-980` から来る。基準線は統合役が書く |
+| 66 | `CR-980` のコミットが性能の測定を待つ一覧に無い。統合役が書く |
+| 85 | 配布物の版。統合役が `dist/` を組み直すときに上げる |
+
+`check.sh` の全体は直しの前に 1 回走らせた。そのとき赤だった 45・55・60・65・97 は直し、1 本ずつ走らせ直して緑を確かめた。走らせていないもの: 出荷ビルドの試験の全体、性能の測定、`msedge` での試験。
+
+目で見た画面: 日本語と英語、明るい画面と暗い画面、窓の幅 1280 と 640、キーだけの操作（`Tab`・`Enter`・`Space`・`Esc`）。
+
+Codex の下書きから直した主な所: 固定の区画を `IMPS-2060` の 4 つに戻した。文書を置き換えるときの捨て方と開いたときの診断を 1 つの関数にまとめた（`OP-18`）。クラウドの席に Codex の道具が無いので、下書きの後の直しは Claude が直に行った。
 
 ## 7. 仕様だけを当てたときに落ちる試験
 

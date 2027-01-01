@@ -221,8 +221,8 @@ test.describe('B5 in-page Agent API on the template document', () => {
     const report = (await call(page, 'readTableRows', 'delayDiagnosisReport', '', true, 0, 1)) as { columns: Array<Record<string, string>> }
     const resources = (await call(page, 'readTableRows', 'resourceList', '', true, 0, 1)) as { columns: Array<Record<string, string>> }
     const storedNames = {
-      search: ['taskName', 'resourceNames', 'start', 'finish', 'progressStatus', 'taskGroupPath', 'isChecked', 'actualToPlannedDurationPercent', 'actualStart', 'actualFinish', 'taskType'],
-      report: ['diagnosisStatus', 'resourceNames', 'actualToPlannedDurationPercent', 'taskName', 'planDates', 'actualDates', 'diagnosisReason', 'isChecked', 'taskType', 'estimatedFinish'],
+      search: ['taskName', 'resourceNames', 'start', 'finish', 'progressStatus', 'taskGroupPath', 'isChecked', 'actualToPlannedDurationPercent', 'actualStart', 'actualFinish', 'taskType', 'diagnosisStatus'],
+      report: ['diagnosisStatus', 'progressStatus', 'resourceNames', 'actualToPlannedDurationPercent', 'taskName', 'planDates', 'actualDates', 'diagnosisReason', 'isChecked', 'taskType', 'estimatedFinish'],
       resources: ['isChecked', 'resourceName', 'resourceSelectionStatus', 'assignedTaskCount', 'assignedTaskNames'],
     }
     for (const [table, columns] of [['search', search.columns], ['report', report.columns], ['resources', resources.columns]] as const) {

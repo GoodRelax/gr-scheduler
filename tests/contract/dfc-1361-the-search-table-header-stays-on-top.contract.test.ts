@@ -32,7 +32,7 @@ const cellOf = (table: string, id: string, heading: string): string => unbroken(
 
 const SV_6_HEADING = '`GRS` は、見出し行を縦に固定すること。'
 // Spec: SV-6
-const SV_6_FIXED = '`GRS` は、横の向きで、タスクの表では `SQ-1` まで（表 T-331 の並びで 表示・進捗ステータス・予実期間比・タスク種別・タスク の 5 列）、コメントボックスの表では `SQ-7` までを左に固定すること（表 T-257 の `RR-4` と同じ形）。'
+const SV_6_FIXED = '`GRS` は、横の向きで、タスクの表では `SQ-1` まで（表 T-331 の並びで 表示・診断結果・進捗ステータス・予実期間比・タスク種別・タスク の 6 列）、コメントボックスの表では `SQ-7` までを左に固定すること（表 T-257 の `RR-4` と同じ形）。'
 const SV_6_UNDER = '`GRS` は、残りの列を、左に固定した列の下で横に送ること。'
 const RR_4_UNDER = '⭐ ほかの欄はその下を通って送られる'
 const S_146_ROLE = '地'

@@ -120,8 +120,8 @@ const VERSION_FINGERPRINTS: readonly { readonly version: string; readonly finger
   // Why: CR-915 adds the # note keys of grs.passthrough (EX-17 .. EX-19); no T-058 column moves, so the shape is the same.
   { version: '1.1.0', fingerprint: '188b5782f37d77ec2940b23a384d096fb8836a807d77ef50de9bda13443198a4' },
   // Why: the version published on main is 1.1.0, so all changes after it are one step, 2.0.0 (10-versions.md section 1).
-  // This pair also holds CR-965 (the development version 2.1.0) and CR-974 (calendars, taskGroups, and a fill or a stroke are required).
-  { version: '2.0.0', fingerprint: '8a43e3f24d44ff97f6c8a0b1bf839cd8a35f7caebc6aa389e71f8077e19f6379' },
+  // This pair also holds CR-965 (the development version 2.1.0) and CR-974 (calendars, taskGroups, and a fill or a stroke are required) and CR-985 (ET-42, ET-43).
+  { version: '2.0.0', fingerprint: '71fc3c4d095e2950c190fdb1773634f4810d199627cdc51627f4dcf9eb28cba5' },
 ]
 
 const NEWEST = VERSION_FINGERPRINTS[VERSION_FINGERPRINTS.length - 1]!

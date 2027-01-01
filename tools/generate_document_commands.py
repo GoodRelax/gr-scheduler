@@ -863,7 +863,7 @@ def own_schema(value, doc, columns, schema):
     shape = manuscript.shapes_by_name(doc).get(kind)
     if shape is not None:
         return shape_schema(shape, doc, columns, schema)
-    return cleaned(schema['$defs'][kind], schema)
+    return cleaned({'$ref': '#/$defs/' + kind}, schema)
 
 
 def value_schema(value, doc, columns, schema):

@@ -59,6 +59,8 @@ import {
   searchTableElement,
   unmeasuredSizing,
   rowsPlaced,
+  isTablePinned,
+  panesWritten,
   rowsRewritten,
   measureDefaultColumnWidths,
   measuredWidthFloor,
@@ -198,6 +200,8 @@ export function headerCellStyle(isBordered: boolean): string {
 
 export const TABLE_PANE_ATTRIBUTE = 'data-table-pane'
 
+export const UNPINNED_TABLE_ATTRIBUTE = 'data-table-unpinned'
+
 export const ROW_AT_ATTRIBUTE = 'data-row-at'
 
 // Spec: IMPS-2060
@@ -219,7 +223,7 @@ export type TablePane = (typeof TABLE_PANES)[keyof typeof TABLE_PANES]
 export function tablePaneStyle(pane: TablePane, widthPx: number, heightPx: number): string {
   switch (pane) {
     case 'heading':
-      return `position:sticky;top:0;z-index:2;display:flex;width:max-content;background:${PAINT.panel};`
+      return `position:sticky;top:0;z-index:3;display:flex;width:max-content;background:${PAINT.panel};`
     case 'corner':
       return `position:sticky;left:0;z-index:1;flex:none;width:${widthPx}px;background:${PAINT.panel};`
     case 'headingRest':
@@ -312,6 +316,11 @@ function aboveTableElements(host: Document, view: TableWindowView, fontPx: numbe
   const line = made(host, 'div', TOOL_LINE_STYLE)
   line.replaceChildren(...tools, word, ...walkElements(host, view, anchors, role))
   const tabs = fixTabsElements(host, view, { fontPx, anchors, role })
+  if (view.diagnosisNotice !== undefined) {
+    const notice = made(host, 'div', SUMMARY_LINE_STYLE + `font-size:${fontPx}px;white-space:nowrap;overflow:hidden;`)
+    notice.textContent = view.diagnosisNotice
+    return [tools.length === 0 ? word : line, notice]
+  }
   if (view.summary === undefined || view.summary.length === 0) return [tools.length === 0 ? word : line, ...tabs]
   const summary = made(host, 'div', SUMMARY_LINE_STYLE + `font-size:${fontPx}px;`)
   summary.replaceChildren(...view.summary.map((one) => summaryItemElement(host, one)))
@@ -379,7 +388,7 @@ function walkElements(host: Document, view: TableWindowView, anchors: Map<string
 export function searchWindowElement(
   host: Document,
   view: TableWindowView,
-  placed: { readonly box: ScreenRect; readonly fontPx: number; readonly sizing?: ColumnSizing; readonly rows?: RowsShown },
+  placed: { readonly box: ScreenRect; readonly fontPx: number; readonly sizing?: ColumnSizing; readonly rows?: RowsShown; readonly isPinned?: boolean },
   anchors: Map<string, HTMLElement>,
   role: string = SEARCH_WINDOW_ROLE,
 ): HTMLElement {
@@ -392,7 +401,7 @@ export function searchWindowElement(
   }
   const menu = view.filterMenu === null ? [] : [searchFilterMenuElement(host, view.filterMenu, placed.fontPx, anchors, placed.box.height)]
   const rows = placed.rows ?? rowsShownAtOpen(view.rows.length, placed.box.height, rowPxGuessOf(placed.fontPx))
-  const table = searchTableElement(host, view, placed.fontPx, placed.sizing ?? unmeasuredSizing(placed.fontPx), rows)
+  const table = searchTableElement(host, view, placed.fontPx, placed.sizing ?? unmeasuredSizing(placed.fontPx), rows, placed.isPinned)
   panel.replaceChildren(title, ...aboveTableElements(host, view, placed.fontPx, anchors, role), ...menu, table)
   return panel
 }
@@ -403,8 +412,8 @@ export function tableBoxIn(window: Element): Element | null {
 }
 
 // Spec: SV-7, IMPS-2061
-// Why: read off the drawn window before the redraw writes; the new table box opens scrolled to its start, so a cell
-// that scrolls with the rest stands where it stood plus how far the old box was scrolled.
+// Why: read off the drawn window before the redraw writes; the new table box opens where the old one was sent (SV-20),
+// so the heading cell stands where it stood.
 /** @purity semi-pure-mutable */
 export function filterMenuPlaceIn(window: Element | null, column: string): FilterMenuPlace | null {
   const tableBox = window === null ? null : tableBoxIn(window)
@@ -413,15 +422,13 @@ export function filterMenuPlaceIn(window: Element | null, column: string): Filte
   const frame = window.getBoundingClientRect()
   const shown = tableBox.getBoundingClientRect()
   const heading = cell.getBoundingClientRect()
-  const isFixed = cell.hasAttribute(FIXED_COLUMN_ATTRIBUTE) && !tableBox.hasAttribute('data-report-unpinned')
-  const scrolled = isFixed ? 0 : ((tableBox as Partial<HTMLElement>).scrollLeft ?? 0)
   return {
     frameLeft: frame.left,
     frameTop: frame.top,
     shownLeft: shown.left,
     shownRight: shown.right,
     shownBottom: shown.bottom,
-    headingLeft: heading.left + scrolled,
+    headingLeft: heading.left,
     headingBottom: heading.bottom,
     headingWidth: heading.width,
   }
@@ -457,46 +464,42 @@ export function isReportColumn(column: string): boolean {
   return column.startsWith('DT-') || column.startsWith('FM-')
 }
 
-// Spec: RW-10, IMPS-691
+// Spec: SV-20, RW-10, IMPS-691
 /** @purity pure */
-export function canPinReportColumns(clientWidthPx: number, fixedWidthPx: number): boolean {
-  return clientWidthPx - fixedWidthPx >= NOT_STORED_SEARCH_WINDOW_SIZES['S-476']
+export function canPinFixedColumns(clientWidthPx: number, fixedWidthPx: number, minRestWidthPx: number): boolean {
+  return clientWidthPx - fixedWidthPx >= minRestWidthPx
 }
 
-// Spec: RW-10, IMPS-691
-/** @purity non-pure */
-function setReportPinning({ box, table, sizing }: PinnedTable, clientWidthPx: number): void {
-  if (!clientWidthPx) return
-  const fixedWidths = table.columns.filter((column) => column.isFixed).map((column) => columnWidthPx(column, sizing))
-  const canPin = canPinReportColumns(clientWidthPx, widthOf(fixedWidths))
-  const isPinned = !box.hasAttribute('data-report-unpinned')
-  if (canPin === isPinned) return
-  if (canPin) box.removeAttribute('data-report-unpinned')
-  else box.setAttribute('data-report-unpinned', 'true')
-  for (const name of [TABLE_PANES.corner, TABLE_PANES.fixedRows]) {
-    const pane = box.querySelector<HTMLElement>(`[${TABLE_PANE_ATTRIBUTE}="${name}"]`)
-    if (pane) pane.style.position = canPin ? 'sticky' : 'relative'
-  }
+// Spec: SV-20
+// Why: null is a table whose pinned columns never let go (the comment boxes, the resources).
+/** @purity pure */
+export function minRestWidthPxOf(columns: readonly { readonly column: string }[]): number | null {
+  if (columns.some((one) => one.column === 'SQ-10')) return NOT_STORED_SEARCH_WINDOW_SIZES['S-467']
+  return columns.some((one) => isReportColumn(one.column)) ? NOT_STORED_SEARCH_WINDOW_SIZES['S-476'] : null
 }
 
-interface PinnedTable {
-  readonly box: HTMLElement
-  readonly table: DrawnTable
-  readonly sizing: ColumnSizing
-}
+type PinnedTable = Pick<HeldTable, 'table' | 'sizing'> & { readonly box: HTMLElement }
 
-// Spec: RW-10, IMPS-691, IMPS-2061
+// Spec: SV-20, RW-10, IMPS-691, IMPS-2061
 // Why: a resize of the window redraws no table, so the drawn box itself is watched; its width is read only in the observer's
 // call, when the layout is settled, and is kept for a column width. A host with no observer reads it on drawing.
 /** @purity non-pure */
-function reportPinningWatch() {
+function tablePinningWatch(onPinned: (isPinned: boolean) => void) {
   let pinned: PinnedTable | null = null
   let clientWidthPx = 0
+  /** @purity non-pure */
+  const decide = (): void => {
+    const minRestWidthPx = pinned === null ? null : minRestWidthPxOf(pinned.table.columns)
+    if (pinned === null || minRestWidthPx === null || !clientWidthPx) return
+    const { table, sizing } = pinned
+    const fixedWidths = table.columns.filter((column) => column.isFixed).map((column) => columnWidthPx(column, sizing))
+    onPinned(canPinFixedColumns(clientWidthPx, widthOf(fixedWidths), minRestWidthPx))
+  }
   /** @purity non-pure */
   const measure = (): void => {
     if (pinned === null) return
     clientWidthPx = pinned.box.clientWidth
-    setReportPinning(pinned, clientWidthPx)
+    decide()
   }
   const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure)
   /** @purity non-pure */
@@ -510,7 +513,7 @@ function reportPinningWatch() {
     /** @purity non-pure */
     watch(next: PinnedTable): void {
       forget()
-      if (!next.table.columns.some((column) => isReportColumn(column.column))) return
+      if (minRestWidthPxOf(next.table.columns) === null) return
       pinned = next
       if (observer === null) measure()
       else observer.observe(next.box)
@@ -519,25 +522,53 @@ function reportPinningWatch() {
     keepWidths(table: DrawnTable, sizing: ColumnSizing): void {
       if (pinned === null) return
       pinned = { ...pinned, table, sizing }
-      setReportPinning(pinned, clientWidthPx)
+      decide()
     },
   }
 }
 
-// Spec: IMPS-2059, IMPS-2055, RW-19
+interface KeptPlace {
+  readonly isPinned: boolean
+  readonly leftPx: number
+}
+
+// Spec: SV-20
+// Why: a redraw makes a new box; the same table keeps its pinning and the place the person sent it to, another starts at its left.
+/** @purity semi-pure-mutable */
+function keptPlaceOf(box: HTMLElement | null, held: HeldTable | null, table: DrawnTable): KeptPlace {
+  const isSameTable = held !== null && held.table.fixTable === table.fixTable
+    && held.table.columns.map((one) => one.column).join() === table.columns.map((one) => one.column).join()
+  return box !== null && isSameTable ? { isPinned: isTablePinned(box), leftPx: box.scrollLeft || 0 } : { isPinned: true, leftPx: 0 }
+}
+
+// Spec: IMPS-2059, IMPS-2060
+/** @purity non-pure */
+function heldRowsWritten(host: Document, box: HTMLElement | null, held: HeldTable | null, isKept: boolean): void {
+  if (box === null) return
+  if (isKept && held !== null) rowsPlaced(box, held.shown)
+  else if (held !== null) WINDOW_FOCUS.rowsKeepingFocus(host, box, () => rowsRewritten(host, box, held.table, held.sizing, held.shown))
+}
+
+// Spec: SV-20, IMPS-2060
+/** @purity non-pure */
+function heldPanesPinned(host: Document, box: HTMLElement | null, held: HeldTable | null, isPinned: boolean): void {
+  if (box === null || held === null || isPinned === isTablePinned(box)) return
+  WINDOW_FOCUS.rowsKeepingFocus(host, box, () => panesWritten(host, box, held, isPinned))
+}
+
+// Spec: IMPS-2059, IMPS-2055, RW-19, SV-20
 // Why: a scroll tells the shell, so the part under a still pointer is read again at the next paint.
 /** @purity non-pure */
 export function tableRowsKeeper(host: Document, onRowsMoved: () => void) {
   let rowPxFor = ''
   let box: HTMLElement | null = null
   let held: HeldTable | null = null
-  const pinning = reportPinningWatch()
+  const pinning = tablePinningWatch((isPinned) => heldPanesPinned(host, box, held, isPinned))
   const lines = rowWindowOf({
     /** @purity non-pure */
     write: (shown, isKept) => {
-      const [drawnBox, drawn] = [box, held]
-      if (drawnBox !== null && isKept) rowsPlaced(drawnBox, shown)
-      else if (drawnBox !== null && drawn !== null) WINDOW_FOCUS.rowsKeepingFocus(host, drawnBox, () => rowsRewritten(host, drawnBox, drawn.table, drawn.sizing, shown))
+      if (held !== null) held = { ...held, shown }
+      heldRowsWritten(host, box, held, isKept)
     },
     keepsRows: true,
     rowsReadIn: tableRowsReadIn,
@@ -546,6 +577,7 @@ export function tableRowsKeeper(host: Document, onRowsMoved: () => void) {
     unreadViewPx: null,
     onMoved: onRowsMoved,
   })
+
   return {
     // Spec: IMPS-2059
     // Why: a new box opens at its top; until the first read, the window's box stands for the view.
@@ -556,10 +588,13 @@ export function tableRowsKeeper(host: Document, onRowsMoved: () => void) {
       rowPxFor = key
       return lines.openShown(table.rows.length, boxHeightPx, guessPx)
     },
+    /** @purity semi-pure-mutable */
+    keptFor: (table: DrawnTable): KeptPlace => keptPlaceOf(box, held, table),
     /** @purity non-pure */
-    hold(drawnBox: HTMLElement, table: HeldTable): void {
+    hold(drawnBox: HTMLElement, table: HeldTable, leftPx = 0): void {
       box = drawnBox
       held = table
+      if (leftPx > 0) drawnBox.scrollLeft = leftPx
       pinning.watch({ box: drawnBox, table: table.table, sizing: table.sizing })
       lines.hold(drawnBox, table.table.rows.length, table.shown)
     },
@@ -623,12 +658,13 @@ interface PanelKeepers {
 function drawnAnew(host: Document, layer: HTMLElement, panel: TableWindowView, placed: { readonly box: ScreenRect; readonly fontPx: number; readonly sizing: ColumnSizing }, keepers: PanelKeepers): void {
   const menuPlace = panel.filterMenu === null ? null : filterMenuPlaceIn(layer.firstElementChild as HTMLElement | null, panel.filterMenu.column)
   const shown = keepers.rows.shownFor(panel, placed.fontPx, placed.box.height)
-  const drawn = searchWindowElement(host, panel, { ...placed, rows: shown }, keepers.anchors, keepers.role)
+  const kept = keepers.rows.keptFor(panel)
+  const drawn = searchWindowElement(host, panel, { ...placed, rows: shown, isPinned: kept.isPinned }, keepers.anchors, keepers.role)
   keepers.filterLines.hold(drawn, panel.filterMenu, placed.fontPx)
   placeDrawnPanel(layer, drawn, panel, keepers.keepFilterSearch, menuPlace)
   const tableBox = panel.shown === 'minimized' ? null : drawn.querySelector<HTMLElement>(`[${TABLE_BOX_ATTRIBUTE}]`)
-  if (tableBox === null) keepers.rows.forget()
-  else keepers.rows.hold(tableBox, { table: panel, fontPx: placed.fontPx, sizing: placed.sizing, shown })
+  if (tableBox === null) return keepers.rows.forget()
+  keepers.rows.hold(tableBox, { table: panel, fontPx: placed.fontPx, sizing: placed.sizing, shown }, kept.leftPx)
 }
 
 // Spec: FR-151, SV-5, SV-9, SV-16, SV-18, IF-9
@@ -639,7 +675,7 @@ export function searchWindowPainter(host: Document, layer: HTMLElement, onWordTy
   let tableDrawn = ''
   let placed: PlacedWindow | null = null
   const rows = tableRowsKeeper(host, onRowsMoved)
-  const filterLines = filterLinesKeeper(host)
+  const filterLines = filterLinesKeeper(host, (list, writeLines) => WINDOW_FOCUS.rowsKeepingFocus(host, list, writeLines))
   const typedWord = typedWordWatch(layer, onWordTyped)
   const filterChanges = filterChangeWatch(layer, onWordTyped, identity.visibilityColumn, () => rows.listed())
   const keepFilterSearch = filterSearchKeeper(layer, filterLines.narrow)

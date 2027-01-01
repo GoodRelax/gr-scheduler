@@ -2,9 +2,9 @@
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
-import { canPinReportColumns, isReportColumn, tableRowsKeeper } from '../../src/framework/dom-screen-surface/search-window-drawing'
-import { reportCellTooltips, reportTooltipPlace, reportTooltipStateMachine } from '../../src/framework/dom-screen-surface/tooltips-drawing'
-import { stage, type FakeElement } from '../fixtures/fake-browser'
+import { canPinFixedColumns, isReportColumn, minRestWidthPxOf, tableRowsKeeper } from '../../src/framework/dom-screen-surface/search-window-drawing'
+import { tableCellTooltips, cellTooltipPlace, cellTooltipStateMachine } from '../../src/framework/dom-screen-surface/tooltips-drawing'
+import { selfAndDescendants, stage, type FakeElement } from '../fixtures/fake-browser'
 import { stubResizeObserver } from '../fixtures/fake-resize-observer'
 
 function clippedReport(column = 'DT-7') {
@@ -19,9 +19,9 @@ function clippedReport(column = 'DT-7') {
   const check = host.createElement('td')
   const entry = host.createElement('input')
   const other = host.createElement('td')
-  check.setAttribute('data-report-cell', column === 'DT-7' ? 'DT-8' : 'FM-1')
-  cell.setAttribute('data-report-cell', column)
-  other.setAttribute('data-report-cell', 'DT-4')
+  check.setAttribute('data-table-cell', column.startsWith('SQ-') ? 'SQ-10' : column === 'DT-7' ? 'DT-8' : 'FM-1')
+  cell.setAttribute('data-table-cell', column)
+  other.setAttribute('data-table-cell', 'DT-4')
   cell.textContent = 'Reason <example>'
   other.textContent = 'A task name'
   for (const element of [cell, other]) Object.assign(element, { scrollWidth: 101, clientWidth: 100 })
@@ -32,7 +32,8 @@ function clippedReport(column = 'DT-7') {
   const button = host.createElement('button')
   button.setAttribute('data-icon', 'IC-154')
   report.append(line, oppositePane, blank, button)
-  const tips = reportCellTooltips(host, report, layer, SETTINGS_CONSTANTS.iconHintDelayMs)
+  const windows = column.startsWith('SQ-') ? [host.createElement('div'), report] : [report]
+  const tips = tableCellTooltips({ host, windows, layer }, SETTINGS_CONSTANTS.iconHintDelayMs)
   const send = (type: string, target: HTMLElement, relatedTarget: HTMLElement | null = null, at: { clientX?: number; clientY?: number } = {}) => {
     const node = report as unknown as FakeElement
     const listener = world.registrations.find((one) => one.node === node && one.type === type)!.listener
@@ -49,7 +50,7 @@ afterEach(() => {
 // Spec: RW-21, IN-4
 describe('report cell text', () => {
   const delayMs = SETTINGS_CONSTANTS.iconHintDelayMs
-  it.each(['DT-7', 'FM-4', 'FM-7', 'FM-8'])('SCN-775 SCN-777 waits once for clipped %s', (column) => {
+  it.each(['DT-7', 'FM-4', 'FM-7', 'FM-8', 'SQ-1', 'SQ-6', 'SQ-7', 'SQ-15'])('SCN-831 SCN-775 SCN-777 waits once for clipped %s', (column) => {
     const { layer, cell, send, world } = clippedReport(column)
     send('pointerover', cell)
     vi.advanceTimersByTime(delayMs - 1)
@@ -61,15 +62,23 @@ describe('report cell text', () => {
     expect(layer.textContent).toBe('')
   })
 
-  it('SCN-776 a cell that fits never schedules a tooltip', () => {
-    const { layer, cell, send } = clippedReport()
+  it.each(['DT-7', 'SQ-1', 'SQ-7'])('SCN-776 SCN-841 a cell that fits never schedules a tooltip for %s', (column) => {
+    const { layer, cell, send } = clippedReport(column)
     Object.assign(cell, { scrollWidth: cell.clientWidth })
     send('pointerover', cell)
     expect(vi.getTimerCount()).toBe(0)
     expect(layer.textContent).toBe('')
   })
 
-  it.each(['DT-7', 'FM-4'])('SCN-778 SCN-792 focus reads %s in the other pane immediately', (column) => {
+  it('SCN-841 focus on a row whose task name fits leaves the tooltip hidden', () => {
+    const { layer, cell, send, entry } = clippedReport('SQ-1')
+    Object.assign(cell, { scrollWidth: cell.clientWidth })
+    send('focusin', entry)
+    expect(layer.textContent).toBe('')
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
+  it.each(['DT-7', 'FM-4', 'SQ-1'])('SCN-832 SCN-778 SCN-792 focus reads %s in the other pane immediately', (column) => {
     const { layer, cell, other, send, entry } = clippedReport(column)
     send('pointerover', other)
     send('focusin', entry)
@@ -84,12 +93,12 @@ describe('report cell text', () => {
     const { layer, cell, other, tips, send } = clippedReport()
     send('pointerover', cell)
     vi.advanceTimersByTime(delayMs)
-    expect(tips.isReportTooltipStanding()).toBe(true)
-    tips.dismissReportTooltip()
+    expect(tips.isCellTooltipStanding()).toBe(true)
+    tips.dismissCellTooltip()
     send('pointerout', cell)
     send('pointerover', cell)
     vi.advanceTimersByTime(delayMs)
-    expect(tips.isReportTooltipStanding()).toBe(false)
+    expect(tips.isCellTooltipStanding()).toBe(false)
     send('pointerover', other)
     vi.advanceTimersByTime(delayMs)
     expect(layer.textContent).toBe(other.textContent)
@@ -101,7 +110,7 @@ describe('report cell text', () => {
     const { layer, cell, blank, button, tips, send } = clippedReport()
     send('pointerover', cell)
     vi.advanceTimersByTime(delayMs)
-    tips.dismissReportTooltip()
+    tips.dismissCellTooltip()
     send('pointerout', cell, blank)
     send('pointerover', blank, cell)
     send('scroll', cell)
@@ -168,7 +177,7 @@ describe('report cell text', () => {
   it('SCN-791 uses the space below, above or from the top in order', () => {
     const room = { width: 640, height: 300 }
     const cell = { left: 500, right: 600, top: 210, bottom: 240 }
-    const place = (height: number) => reportTooltipPlace(cell, { width: 240, height }, room)
+    const place = (height: number) => cellTooltipPlace(cell, { width: 240, height }, room)
     expect(place(60)).toEqual({ left: 360, top: 240 })
     expect(place(61)).toEqual({ left: 360, top: 149 })
     expect(place(211)).toEqual({ left: 360, top: 0 })
@@ -195,7 +204,7 @@ const REACH: Readonly<Record<State, (at: ReportStage) => void>> = {
   dismissed: ({ send, cell, tips }) => {
     send('pointerover', cell)
     vi.advanceTimersByTime(DELAY_MS)
-    tips.dismissReportTooltip()
+    tips.dismissCellTooltip()
   },
 }
 
@@ -224,7 +233,7 @@ const HAPPENINGS: Readonly<Record<string, readonly [(at: ReportStage) => void, r
   'the pointer leaves the cell': [({ send, cell }) => send('pointerout', cell), ['hidden', 'hidden', 'hidden', 'focused', 'dismissed']],
   'the focus leaves the row': [({ send, entry }) => send('focusout', entry), ['hidden', 'waiting', 'hovered', 'hidden', 'dismissed']],
   'the delay elapses': [() => vi.advanceTimersByTime(DELAY_MS), ['hidden', 'hovered', 'hovered', 'focused', 'dismissed']],
-  'Esc is pressed': [({ tips }) => tips.dismissReportTooltip(), ['hidden', 'waiting', 'dismissed', 'dismissed', 'dismissed']],
+  'Esc is pressed': [({ tips }) => tips.dismissCellTooltip(), ['hidden', 'waiting', 'dismissed', 'dismissed', 'dismissed']],
   'the wheel scrolls the table': [({ send, cell }) => { send('wheel', cell); send('scroll', cell) }, ['hidden', 'hidden', 'hidden', 'hidden', 'dismissed']],
   'a key scrolls the table': [({ send, entry }) => { send('keydown', entry); send('scroll', entry) }, ['hidden', 'hidden', 'hidden', 'hidden', 'dismissed']],
   'the focus scrolls its entry into view': [({ send, cell }) => send('scroll', cell), ['hidden', 'hidden', 'hidden', 'focused', 'dismissed']],
@@ -242,14 +251,19 @@ describe('each state of the cell tooltip answers each happening', () => {
   })
 
   it('names a target for every state under every event', () => {
-    for (const targets of Object.values(reportTooltipStateMachine)) expect(Object.keys(targets).sort()).toEqual([...STATES].sort())
+    for (const targets of Object.values(cellTooltipStateMachine)) expect(Object.keys(targets).sort()).toEqual([...STATES].sort())
   })
 })
 
 // Spec: RW-10
 it.each([[189, false], [190, true], [191, true]] as const)('SCN-781 with %i px left for scrolling', (remainingPx, expected) => {
   const fixedWidthPx = 642
-  expect(canPinReportColumns(fixedWidthPx + remainingPx, fixedWidthPx)).toBe(expected)
+  for (const column of ['SQ-10', 'DT-8', 'FM-1']) {
+    const minRestWidthPx = minRestWidthPxOf([{ column }])
+    expect(minRestWidthPx, column).not.toBeNull()
+    expect(canPinFixedColumns(fixedWidthPx + remainingPx, fixedWidthPx, minRestWidthPx!), column).toBe(expected)
+  }
+  expect(minRestWidthPxOf([{ column: 'SQ-7' }])).toBeNull()
 })
 
 // Spec: RW-10, IMPS-691
@@ -261,9 +275,11 @@ it.each([['DT-4', true], ['FM-5', true], ['SQ-1', false], ['RQ-2', false]] as co
 describe('SCN-781 the pinning follows the width as it is drawn now', () => {
   const S_476 = 190
   const SIZING = { floor: 0, measured: new Map<string, number>() }
+  const filterEntry = { icon: 'IC-122', isEnabled: true, isPressed: false, isArmed: false, isChosen: false, label: 'Filter' }
+  const columnOf = (column: string, isFixed: boolean, width: number) => ({ column, heading: column, isFixed, width, filterEntry, isFiltered: false })
   const tableOf = (fixedPx: number) =>
-    ({ rows: [], columns: [{ column: 'DT-4', isFixed: true, width: fixedPx }, { column: 'DT-7', isFixed: false, width: 380 }] }) as never
-  const SHOWN = { first: 0, count: 0, topPx: 0, wholePx: 0, heights: [] } as never
+    ({ rows: [], columns: [columnOf('DT-4', true, fixedPx), columnOf('DT-7', false, 380)] }) as never
+  const SHOWN = { first: 0, last: 0, topPx: 0, wholePx: 0, heights: [] } as never
 
   /** @purity non-pure */
   function heldTable(fixedPx: number, clientWidthPx: number) {
@@ -273,7 +289,7 @@ describe('SCN-781 the pinning follows the width as it is drawn now', () => {
     Object.defineProperty(box, 'clientWidth', { get: () => { reads += 1; return clientWidthPx } })
     const rows = tableRowsKeeper(box.ownerDocument ?? stage().host, () => undefined)
     rows.hold(box, { table: tableOf(fixedPx), fontPx: 10, sizing: SIZING, shown: SHOWN })
-    return { rows, box, readsOnHold: reads, settle: () => observers.notifyContentWidth(box, clientWidthPx), isPinned: () => !box.hasAttribute('data-report-unpinned') }
+    return { rows, box, readsOnHold: reads, settle: () => observers.notifyContentWidth(box, clientWidthPx), isPinned: () => !box.hasAttribute('data-table-unpinned') }
   }
 
   it('reads no width while the table is being written, only when the observer tells the settled one', () => {
@@ -290,5 +306,39 @@ describe('SCN-781 the pinning follows the width as it is drawn now', () => {
     expect(held.isPinned()).toBe(before)
     held.rows.keepWidths(tableOf(to), SIZING)
     expect(held.isPinned()).toBe(after)
+  })
+
+  // Spec: SV-20, IMPS-2060
+  it.each([
+    ['the search window', 'SQ-10', ['SQ-15', 'SQ-1'], 'SQ-2', ['SQ-10']],
+    ['the diagnosis', 'DT-8', ['DT-1', 'DT-4'], 'DT-7', ['DT-8']],
+    ['the proposals', 'FM-1', ['FM-3', 'FM-5'], 'FM-6', ['FM-1']],
+    ['the fix log', null, ['FM-3', 'FM-5'], 'FM-6', []],
+  ] as const)('SCN-781 SCN-830 a narrow %s keeps only its checkbox column in the corner, and has all its columns back when wide', (_name, check, fixed, rest, kept) => {
+    const observers = stubResizeObserver()
+    const box = stage().host.createElement('div')
+    let clientWidthPx = 400 + S_476 - 1
+    Object.defineProperty(box, 'clientWidth', { get: () => clientWidthPx })
+    const pinned = [...(check === null ? [] : [check]), ...fixed]
+    const table = { rows: [], showAt: check === null ? null : 0, columns: [...pinned.map((column) => columnOf(column, true, 400 / pinned.length)), columnOf(rest, false, 380)] } as never
+    const rows = tableRowsKeeper(box.ownerDocument ?? stage().host, () => undefined)
+    rows.hold(box, { table, fontPx: 10, sizing: SIZING, shown: SHOWN })
+    const headingsIn = (pane: string) => selfAndDescendants(box as unknown as FakeElement)
+      .filter((one) => one.getAttribute('data-table-pane') === pane)
+      .flatMap((one) => selfAndDescendants(one).filter((cell) => cell.tagName === 'TH').map((cell) => cell.getAttribute('data-column')))
+    observers.notifyContentWidth(box, clientWidthPx)
+    expect([headingsIn('corner'), headingsIn('headingRest')]).toEqual([kept, [...pinned.filter((column) => column !== check), rest]])
+    clientWidthPx += 1
+    observers.notifyContentWidth(box, clientWidthPx)
+    expect([headingsIn('corner'), headingsIn('headingRest')]).toEqual([pinned, [rest]])
+  })
+
+  // Spec: SV-20
+  it('SCN-843 a redraw of the same table keeps its pinning and where it was sent to; another table starts at its left', () => {
+    const held = heldTable(300, 300 + S_476 - 1)
+    held.settle()
+    held.box.scrollLeft = 120
+    expect(held.rows.keptFor(tableOf(300))).toEqual({ isPinned: false, leftPx: 120 })
+    expect(held.rows.keptFor({ rows: [], columns: [columnOf('DT-4', true, 300)] } as never)).toEqual({ isPinned: true, leftPx: 0 })
   })
 })

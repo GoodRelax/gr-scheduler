@@ -46,7 +46,7 @@ import { documentStampedAt } from '../../use-case/save-document/save-document'
 import { DEFAULT_TASK_GROUP_NAME } from '../../adapter/screen-renderer/screen-renderer'
 import { drainFieldEditPhaseChanges, noteChoiceMoved } from './field-entry'
 import { readInstantOfWrite } from './clock-readers'
-import { showDelayDiagnosis } from './delay-diagnosis-hold'
+import { resetDelayDiagnosisForReplacedDocument, showDelayDiagnosis } from './delay-diagnosis-hold'
 import { LANDING_MARK_CLEAR_ASKED } from './input-reception'
 import { PANEL_CLOSE_ASKED } from './shell-answers-on-entry-release'
 import { scrollPlaceOf, zoomStepAndBounds, type ScrollPlace } from './view-place'
@@ -369,6 +369,7 @@ export function replaceHeldDocumentAt(
   if (call.row === 'RD-4' || call.row === 'RD-6' || call.row === 'RD-7') {
     parts.heldViewPlace.forgetFitForNoPlace()
     parts.shownTasks.noteDocumentReplaced(() => showDelayDiagnosis(parts, false))
+    resetDelayDiagnosisForReplacedDocument(parts)
   }
   if (parts.isSizeSettled()) parts.ask()
   return outcome

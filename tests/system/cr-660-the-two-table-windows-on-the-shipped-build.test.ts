@@ -15,22 +15,22 @@ const SV_7_HEADING_WORD = '見出しのセルのうち、列の境目の掴み�
 const SV_7_CLOSE = 'フィルターが開いている間、開いているフィルターの列の `IC-122` をもう一度押したとき・`Esc`（`SV-14`）を押したとき・フィルターの箱の外を押したとき、`GRS` は、フィルターを閉じること。'
 const SV_7_OUTSIDE = 'フィルターの箱の外を押してフィルターを閉じたとき、`GRS` は、押下を押した先（`Task Group Lanes` のタスク・ほかの窓・`App Header`・フィルターを開いた窓のほかの所）にも渡すこと'
 const SV_7_DROPDOWN = '`GRS` は、フィルターを、押した列の見出しのセルの下に、表の上に重ねるドロップダウンとして開くこと'
-const SV_6_FIXED = '`GRS` は、横の向きで、タスクの表では `SQ-1` まで（表 T-331 の並びで 表示・進捗ステータス・予実期間比・タスク種別・タスク の 5 列）、コメントボックスの表では `SQ-7` までを左に固定すること'
+const SV_6_FIXED = '`GRS` は、横の向きで、タスクの表では `SQ-1` まで（表 T-331 の並びで 表示・診断結果・進捗ステータス・予実期間比・タスク種別・タスク の 6 列）、コメントボックスの表では `SQ-7` までを左に固定すること（表 T-257 の `RR-4` と同じ形）。'
 const RW_10_FIXED = '横は `DT-8`・`DT-1`・`DT-11`・`DT-3`・`DT-9`・`DT-4`（表示・診断結果・進捗ステータス・予実期間比・タスク種別・タスク —— 表 T-347 の並びで左の 6 列）を左に固定し'
 const RW_10_UNFIXED =
-  '表の列を出せる幅（縦のスクロールバーを除く）から左の 6 列の幅の和を引いた残りが `_assets/tbl-settings.md` の 表 T-206 の `S-476` より狭い間、`GRS` は、横の固定を外し、すべての列を横に送ること。'
+  '`GRS` は、狭い窓での横の固定を、`FR-151` の 表 T-330 の `SV-20` に従わせること。'
 const SV_18_MEASURED =
-  '`GRS` は、中身の字の幅が決まる列（進捗ステータス・予実期間比・タスク種別・日付 —— `SQ-5`・`SQ-11`・`SQ-14`・`SQ-3`・`SQ-4`・`SQ-12`・`SQ-13`・`SQ-9`）の既定の幅を、幅を測るときの言語（`FR-038`）と字の段（`SV-16`）で、見出し（語と `IC-122`）も値も省略記号で切らない最小の幅にすること'
+  '`GRS` は、中身の字の幅が決まる列（診断結果・進捗ステータス・予実期間比・タスク種別・日付 —— `SQ-15`・`SQ-5`・`SQ-11`・`SQ-14`・`SQ-3`・`SQ-4`・`SQ-12`・`SQ-13`・`SQ-9`）の既定の幅を、幅を測るときの言語（`FR-038`）と字の段（`SV-16`）で、見出し（語と `IC-122`）も値も省略記号で切らない最小の幅にすること。'
 const SV_18_WIDTH_ROWS = '`SQ-1` 〜 `SQ-9` は `S-466` 〜 `S-474`、`SQ-11` 〜 `SQ-13` は `S-500` 〜 `S-502`（どちらも並べた順）、`SQ-14` は `S-595`'
 const RW_9_MEASURED = '`GRS` は、中身の字の幅が決まる列（`DT-1`・`DT-11`・`DT-3`・`DT-9`・`DT-5`・`DT-6`・`DT-10`）の既定の幅を、`SV-18` と同じ規則で測ること'
 const RW_9_WIDTH_ROWS = '`GRS` は、列の既定の幅を `_assets/tbl-settings.md` の 表 T-206 の `S-475` 〜 `S-481`（`DT-1` 〜 `DT-7` の順）と `S-596`（`DT-9`）とすること'
 const SV_18_FOLLOW = '境目を握っている間、`GRS` は、列の幅をポインターに追従させること'
 const SV_18_OTHERS = '見出し行の列の右の境目（表 T-023d の `GR-28`）を握って左右へ引いたとき、`GRS` は、境目の左の列の幅だけを変えること（ほかの列の幅は変えない）。見出し行の列の右の境目を握って左右へ引いたとき、`GRS` は、境目より右の列を、変えた幅の分だけ動かすこと。'
 const SV_11_EDGE = '利用者が縁と角（表 T-023d の `GR-25`）のどれかを握っている間、`GRS` は、ウィンドウの大きさをポインターに追従させること'
-const SQ_5_DRAW = '先頭に、`Task Group Lanes` の進捗ステータスマークと同じ絵（`FR-133`、表 T-021・表 T-315 の色と形）を表の字の大きさ（1 字ぶんの正方形）で描き、続けて語を書く'
-const SQ_5_GLYPHS = '未着手は `PM-1a`、進行中は `PM-1`、完了は `PM-2`、中断の 2 つは `PM-3`、遅れは `PM-4`、信用できない・要修正は `DG-1`、ボトルネックは `DG-2` の炎、ボトルネック経路は `DG-3`。'
-const SQ_5_WORDS = '語は 表 T-019a の状態の語と、表 T-315 の `DG-1` 〜 `DG-4` の語（`FR-134` の 表 T-347 の `DT-1` と同じ語 —— `PM-4` は `DG-4` の語）'
-const SQ_5_DIAGNOSIS_ONLY = '`GRS` は、`SQ-5` に `DG-1` 〜 `DG-3` を、遅延診断を出している間だけ出すこと。遅延診断を閉じたとき、`GRS` は、`SQ-5` の値を診断の無いときの値へ戻すこと。'
+const SQ_5_DRAW = '表 T-347 の `DT-11` の窓の書き方と同じ（表 T-774 の `RM-8` 〜 `RM-12` の印と語）'
+const SQ_5_GLYPHS = '表 T-774 の `RM-8` 〜 `RM-12` の印と語'
+const SQ_5_WORDS = '表 T-347 の `DT-11` の窓の書き方と同じ'
+const SQ_5_DIAGNOSIS_ONLY = '表 T-347 の `DT-11` と同じ —— 表 T-019a の `PS-1` 〜 `PS-5` だけを出し、遅れ（`PM-4`）と診断の状態（表 T-315）は `SQ-15` が出す。'
 const DT_1_GLYPHS = '先頭に 表 T-774 の印を表の字の大きさ（1 字ぶんの正方形）で描き、続けて語を書く。'
 const DT_1_COLORS = '印の色は、`DG-1` 〜 `DG-4` は `FR-133` と同じ色、疑義と記載漏れは語の字と同じ色'
 const RW_4_GLYPHS = '診断結果ごとに印（`DT-1` の窓の印と同じ —— 表 T-774）'
@@ -70,8 +70,8 @@ const WIDTH_ROW: Readonly<Record<string, string>> = {
   'DT-8': 'S-496',
 }
 
-// Spec: RW-9, DT-10, DT-11, T-206
-const MEASURED_ONLY: ReadonlySet<string> = new Set(['DT-10', 'DT-11'])
+// Spec: RW-9, SV-18, SQ-15, DT-10, DT-11, T-206
+const MEASURED_ONLY: ReadonlySet<string> = new Set(['DT-10', 'DT-11', 'SQ-15'])
 
 // Why: room for the scroll bar and the window's edges, so the narrowed window stays on the fixed side of RW-10.
 const SCROLL_BAR_AND_EDGES_PX = 40
@@ -107,7 +107,7 @@ const REPORT_STATUS = new Map(WORDS.delayReportStatuses.flatMap((one) => [[one.t
 // Spec: SQ-5, T-019a, T-315
 const MARKER_ROWS = specTable('T-315').rows.map((row) => row.id)
 const MARKER_WORD = new Map([...REPORT_STATUS].filter(([, row]) => MARKER_ROWS.includes(row)))
-const sq5ValueOf = (word: string): string | undefined => STATE_WORD.get(word) ?? MARKER_WORD.get(word)
+const sq5ValueOf = (word: string): string | undefined => STATE_WORD.get(word)
 
 // Spec: SQ-5, T-019a, T-315, T-021
 const GLYPH_ROW_OF: Readonly<Record<string, string>> = {
@@ -116,13 +116,9 @@ const GLYPH_ROW_OF: Readonly<Record<string, string>> = {
   'PS-2': 'PM-2',
   'PS-3': 'PM-3',
   'PS-4': 'PM-3',
-  'DG-4': 'PM-4',
-  'DG-1': 'DG-1',
-  'DG-2': 'DG-2',
-  'DG-3': 'DG-3',
 }
 // Spec: SQ-5
-const DIAGNOSIS_ONLY = ['DG-1', 'DG-2', 'DG-3']
+const DIAGNOSIS_ONLY = [...REPORT_STATUS.values()]
 
 interface Box {
   readonly x: number
@@ -455,7 +451,7 @@ test.describe('CR-660 -- the clauses these cases are driven by', () => {
 test.describe('T-331 / T-347 / SV-6 / RW-10 -- column order and the fixed columns (area 1)', () => {
   test.setTimeout(150_000)
 
-  test('T-331 / SV-6: the tasks table heads its columns in T-331 order, and the columns up to SQ-1 stay while the rest scroll', async () => {
+  test('SCN-830 a narrow search table pins only the checkbox', async () => {
     const stage = await withSearch()
     try {
       const page = stage.page
@@ -467,7 +463,7 @@ test.describe('T-331 / T-347 / SV-6 / RW-10 -- column order and the fixed column
       expect(moved, 'premise: the table is wider than the panel and scrolls sideways').toBeGreaterThan(50)
       await settle(page)
       const after = await headingColumns(page, PANEL)
-      const fixedCount = TASK_COLUMNS.indexOf('SQ-1') + 1
+      const fixedCount = TASK_COLUMNS.indexOf('SQ-10') + 1
       after.forEach((one, at) => {
         const shift = (start[at]?.box.x ?? 0) - one.box.x
         if (at < fixedCount) expect(Math.abs(shift), `${one.column} is fixed (SV-6)`).toBeLessThanOrEqual(1)
@@ -503,7 +499,7 @@ test.describe('T-331 / T-347 / SV-6 / RW-10 -- column order and the fixed column
     }
   })
 
-  test(`RW-10 「${RW_10_UNFIXED}」 -- a 500px report scrolls every column`, async () => {
+  test('SCN-781 a 500px report pins only the checkbox', async () => {
     const stage = await withReport()
     try {
       const page = stage.page
@@ -514,7 +510,8 @@ test.describe('T-331 / T-347 / SV-6 / RW-10 -- column order and the fixed column
       await settle(page)
       const after = await headingColumns(page, REPORT)
       after.forEach((one, at) => {
-        expect(Math.abs((start[at]?.box.x ?? 0) - one.box.x - moved), `${one.column} scrolls with the rest`).toBeLessThanOrEqual(1)
+        const travel = one.column === 'DT-8' ? 0 : moved
+        expect(Math.abs((start[at]?.box.x ?? 0) - one.box.x - travel), one.column).toBeLessThanOrEqual(1)
       })
     } finally {
       await stage.close()
@@ -532,7 +529,10 @@ test.describe('T-330 SV-7 -- the search field of a value filter (area 2)', () =>
       const before = await narrowedByWord(page)
       const narrowed = await marksOf(page, PANEL)
       // Why: CR-892 (IMPS-2064) draws only the listed values; a value the word does not list is drawn again when the word is gone.
-      expect(narrowed.map((one) => [one.value, one.checked]), `SV-7 / SV-4: the values that hold ${NARROWING_WORD} are listed`).toEqual(before.filter(isHit).map((one) => [one.value, one.checked]))
+      // Why: the list draws only the values in its view, which the notice line (SV-21) shortens; narrowing brings up values not drawn before.
+      const drawnBefore = new Set(before.map((one) => one.value))
+      expect(narrowed.every((one) => isHit(one) && one.checked), `SV-7 / SV-4: only values that hold ${NARROWING_WORD} are listed, each still checked`).toBe(true)
+      expect(narrowed.filter((one) => drawnBefore.has(one.value)).map((one) => one.value), `SV-7 / SV-4: the values that hold ${NARROWING_WORD} are listed`).toEqual(before.filter(isHit).map((one) => one.value))
       await clearFilterWord(page, PANEL)
       const cleared = await marksOf(page, PANEL)
       expect(cleared.map((one) => [one.value, one.checked]), SV_7_MARKS_KEPT).toEqual(before.map((one) => [one.value, one.checked]))
@@ -697,7 +697,7 @@ test.describe('T-331 SQ-5 / T-347 DT-1 / T-346 RW-4 -- the status glyph (area 4)
       const byGlyphRow = new Map<string, Set<string>>()
       for (const cell of cells) {
         const value = sq5ValueOf(cell.word)
-        expect(value, `the SQ-5 word ${cell.word} is a T-019a state word or a T-315 row's word`).toBeDefined()
+        expect(value, `the SQ-5 word ${cell.word} is a T-019a progress word`).toBeDefined()
         expect(DIAGNOSIS_ONLY, `${cell.word}: ${SQ_5_DIAGNOSIS_ONLY}`).not.toContain(value)
         expect(cell.glyph, `${cell.word} draws a glyph`).not.toBeNull()
         expect(Math.abs(cell.glyphPx - cell.fontPx), `${cell.word}: the glyph is one character wide`).toBeLessThanOrEqual(0.5)
@@ -753,7 +753,7 @@ test.describe('T-331 SQ-5 / T-347 DT-1 / T-346 RW-4 -- the status glyph (area 4)
     }
   })
 
-  test(`SQ-5 「${SQ_5_GLYPHS}」 -- while the diagnosis is shown each T-315 value draws the report's DT-1 glyph of the same row 「${DT_1_GLYPHS}」`, async () => {
+  test('SCN-820 SQ-15 and DT-1 draw the same diagnosis marks', async () => {
     const stage = await withReport()
     try {
       const page = stage.page
@@ -766,7 +766,7 @@ test.describe('T-331 SQ-5 / T-347 DT-1 / T-346 RW-4 -- the status glyph (area 4)
       expect(reportGlyph.get('DG-2'), 'premise: the sample has a bottleneck').toBeDefined()
       await page.keyboard.press(OPEN_SEARCH)
       await settle(page)
-      const search = await glyphCells(page, PANEL, 'SQ-5')
+      const search = await glyphCells(page, PANEL, 'SQ-15')
       const marked = search.filter((one) => MARKER_WORD.has(one.word))
       expect(marked.length, 'premise: the search table names a T-315 value').toBeGreaterThan(0)
       const compared = new Set<string>()

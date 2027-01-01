@@ -240,12 +240,14 @@ function heldFilterLinesIn(window: Element, menu: SearchWindowView['filterMenu']
 // Spec: SV-7, IMPS-2064, IC-125, IC-126
 // Why: the filter's values as rows of their own; the typed word narrows the values held here.
 /** @purity non-pure */
-export function filterLinesKeeper(host: Document) {
+export function filterLinesKeeper(host: Document, writeKeepingFocus: (list: Element, writeLines: () => void) => void) {
   let held: HeldFilterLines | null = null
   const lines = rowWindowOf({
+    // Why: the value just pressed holds the focus; lost here, the next Esc no longer reads the window (IN-4).
     /** @purity non-pure */
     write: (shown) => {
-      if (held !== null) held.lines.replaceChildren(...filterLinesElements(host, held.listed, held.fontPx, shown, held.widest))
+      const drawn = held
+      if (drawn !== null) writeKeepingFocus(drawn.list, () => drawn.lines.replaceChildren(...filterLinesElements(host, drawn.listed, drawn.fontPx, shown, drawn.widest)))
     },
     keepsRows: false,
     /** @purity non-pure */

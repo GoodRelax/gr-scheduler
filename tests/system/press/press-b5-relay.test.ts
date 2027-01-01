@@ -269,15 +269,22 @@ test.describe('B5 the GoodRelax Scheduler Relay and the page it serves', () => {
     expect(await nameOf()).toBe('Undo me')
   })
 
-  // Spec: AM-25, AM-19, AM-31, SQ-5
-  test('DFC-2025: readSearchRows answers the same rows with the diagnosis shown, and its description points to readDelayDiagnosis', async () => {
+  // Spec: AM-25, AM-19, AM-31, SQ-5, SQ-15, IMPS-2401
+  test('DFC-2025: readSearchRows answers the last diagnosis and runs none, and its description points to readDelayDiagnosis', async () => {
     const before = await relay.tool('readSearchRows', { word: '', limit: 100 })
+    const statusesOf = (rows: readonly { readonly diagnosisStatus: unknown }[]): readonly unknown[] => rows.map((one) => one.diagnosisStatus)
+    const restOf = (rows: readonly object[]): readonly object[] => rows.map((one) => ({ ...one, diagnosisStatus: undefined }))
+    expect([before.lastDiagnosisState, ...new Set(statusesOf(before.taskRows))]).toEqual(['notDiagnosed', null])
     const run = await relay.tool('runDelayDiagnosis')
     expect(run.isAccepted, JSON.stringify(run.refusal ?? null)).toBe(true)
     await settle(page)
     const after = await relay.tool('readSearchRows', { word: '', limit: 100 })
-    expect(after.taskRows).toEqual(before.taskRows)
-    expect(JSON.stringify(after.taskRows)).not.toMatch(/bottleneck|unreliable/i)
+    expect(restOf(after.taskRows), 'the diagnosis changes no other value of a row').toEqual(restOf(before.taskRows))
+    expect(after.lastDiagnosisState).toBe('current')
+    const report = await relay.tool('readDelayDiagnosis')
+    const reported = new Map<number, string>(report.diagnosisStatuses.map((one: { taskUid: number; diagnosisStatus: string }) => [one.taskUid, one.diagnosisStatus]))
+    expect(reported.size, 'premise: the diagnosis gives some tasks a value').toBeGreaterThan(0)
+    expect(statusesOf(after.taskRows), 'the rows and the report give one task the same value').toEqual(after.taskRows.map((one: { taskUid: number }) => reported.get(one.taskUid) ?? null))
     expect(tools.find((one) => one.name === 'readSearchRows')?.description).toContain('readDelayDiagnosis')
   })
 

@@ -42,7 +42,6 @@ import { answerTableWindowEntry } from './resource-list-window'
 import { GRS_RESET_ENTRY } from './outcome-notifications-and-questions'
 import {
   answerDelayDiagnosisEntry,
-  delayDiagnosisNow,
   isDelayDiagnosisReportOpen,
   showDelayDiagnosis,
 } from './delay-diagnosis-hold'
@@ -94,7 +93,7 @@ function searchWindowAfterEntry(
   session: ScreenSession,
   schedule: Document['scheduleData'],
   filterColumn: string | null,
-  diagnosed: ReadonlyMap<number, 'DG-1' | 'DG-2' | 'DG-3'> | undefined,
+  diagnosed: Parameters<typeof searchWindowAfterFilterEntry>[5],
   listed?: readonly string[] | null,
 ): { readonly panel: SearchWindowSession; readonly view: TableView } | null {
   if (entry === SEARCH_FILTER_ENTRY) {
@@ -236,11 +235,14 @@ export function answerSettledEntry(parts: FrameLoopParts, entry: IconId, surface
   const diagnosisAnswer = answerDelayDiagnosisEntry(entry, surface, { isReportOpen, show: (isShown) => showDelayDiagnosis(parts, isShown), closeReport: () => answerReportEntry(parts, CLOSE_SURFACE_ENTRY, null) })
   if (diagnosisAnswer !== null) return diagnosisAnswer
   if (surface === DELAY_DIAGNOSIS_REPORT_SURFACE && answerReportEntry(parts, entry, filterColumn, listed)) return true
-  const rows = { schedule: parts.readHeld().document.scheduleData, language: displayLanguageOf(parts.readSession()), chosenResourceUids: parts.readSession().selection.chosenResources, hands: parts, frame }
+  const document = parts.readHeld().document
+  const session = parts.readSession()
+  const rows = { schedule: document.scheduleData, language: displayLanguageOf(session), chosenResourceUids: session.selection.chosenResources, hands: parts, frame }
   const tableWindowAnswer = answerToolWindowEntry({ entry, surface, filterColumn, listed }, parts.windows, parts.shownTasks, rows)
   if (tableWindowAnswer !== null) return tableWindowAnswer
   const searchStep = searchWindowAfterEntry(
-    parts.windows.searchWindow(), parts.shownTasks.views().searchWindow, entry, parts.readSession(), parts.readHeld().document.scheduleData, filterColumn, delayDiagnosisNow(parts)?.drawing.symbolByUid, listed,
+    parts.windows.searchWindow(), parts.shownTasks.views().searchWindow, entry, session, document.scheduleData, filterColumn,
+    parts.delayDiagnosis.readLastDiagnosis(document)?.diagnosisStatuses, listed,
   )
   if (searchStep !== null) {
     parts.shownTasks.holdSearchStep(searchStep, frame)

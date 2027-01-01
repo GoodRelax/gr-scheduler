@@ -25,7 +25,7 @@ const callApi = <T>(page: Page, body: string): Promise<T> =>
 
 interface Report {
   readonly findings: readonly { findingReason: string; taskUid: number }[]
-  readonly diagnosisMarks: readonly { taskUid: number; diagnosisMark: string }[]
+  readonly diagnosisStatuses: readonly { taskUid: number; diagnosisStatus: string }[]
   readonly unreliableTaskCount: number
 }
 
@@ -54,8 +54,8 @@ test('SCN-58 SCN-60 SCN-63 DX-8 / T-315 DG-1: on the shipped build every VS-6 pa
     expect(uid, `uid ${uid}`).toBeGreaterThanOrEqual(RANGE_FIRST)
     expect(uid, `uid ${uid}`).toBeLessThanOrEqual(RANGE_LAST)
   }
-  const marked = (uid: number): string | undefined => report.diagnosisMarks.find((one) => one.taskUid === uid)?.diagnosisMark
+  const marked = (uid: number): string | undefined => report.diagnosisStatuses.find((one) => one.taskUid === uid)?.diagnosisStatus
   for (const uid of parents) expect(marked(uid), `uid ${uid}`).toBe('unreliable')
-  expect(report.unreliableTaskCount).toBe(report.diagnosisMarks.filter((one) => one.diagnosisMark === 'unreliable').length)
+  expect(report.unreliableTaskCount).toBe(report.diagnosisStatuses.filter((one) => one.diagnosisStatus === 'unreliable').length)
   expect(report.unreliableTaskCount).toBeGreaterThanOrEqual(parents.length)
 })

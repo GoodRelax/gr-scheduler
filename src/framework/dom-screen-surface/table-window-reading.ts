@@ -52,7 +52,6 @@ import {
   type ColumnSizing,
   windowStyle,
   tableRowsKeeper,
-  FIXED_COLUMN_ATTRIBUTE,
   TABLE_PANE_ATTRIBUTE,
   TABLE_PANES,
   filterMenuPlaceIn,
@@ -188,9 +187,10 @@ export function redrawInPlace(
     return
   }
   const shown = table.rows.shownFor(panel, table.fontPx, box.height)
-  const redrawn = searchTableElement(host, panel, table.fontPx, table.sizing, shown)
+  const kept = table.rows.keptFor(panel)
+  const redrawn = searchTableElement(host, panel, table.fontPx, table.sizing, shown, kept.isPinned)
   drawnTable.replaceWith(redrawn)
-  table.rows.hold(redrawn, { table: panel, fontPx: table.fontPx, sizing: table.sizing, shown })
+  table.rows.hold(redrawn, { table: panel, fontPx: table.fontPx, sizing: table.sizing, shown }, kept.leftPx)
 }
 
 // Spec: SV-18, SV-6, MC-8, IMPS-2060
@@ -201,12 +201,12 @@ function columnWidthsRewrittenInPlace(tableBox: Element, widths: readonly number
   const changed = widths.flatMap((width, at) => (Number(headings[at]?.getAttribute('data-width')) === width ? [] : [at]))
   if (changed.length === 0 || headings.length !== widths.length) return
   for (const at of changed) headings[at]?.setAttribute('data-width', String(widths[at]))
-  const fixedCount = headings.filter((cell) => cell.hasAttribute(FIXED_COLUMN_ATTRIBUTE)).length
+  const pinnedCount = tableBox.querySelectorAll(`[${TABLE_PANE_ATTRIBUTE}="${TABLE_PANES.corner}"] thead th`).length
   for (const pane of tableBox.querySelectorAll<HTMLElement>(`[${TABLE_PANE_ATTRIBUTE}]`)) {
     const name = pane.getAttribute(TABLE_PANE_ATTRIBUTE)
     if (name === TABLE_PANES.heading || name === TABLE_PANES.rows) continue
     const isFixed = name === TABLE_PANES.corner || name === TABLE_PANES.fixedRows
-    const own = isFixed ? widths.slice(0, fixedCount) : widths.slice(fixedCount)
+    const own = isFixed ? widths.slice(0, pinnedCount) : widths.slice(pinnedCount)
     const table = pane.querySelector<HTMLElement>('table')
     pane.style.width = `${widthOf(own)}px`
     if (table === null) continue

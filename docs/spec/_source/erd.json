@@ -4608,6 +4608,58 @@
    ]
   },
   {
+   "seat": 42,
+   "name": "ProgressStatus",
+   "kind": "type",
+   "description": {
+    "ja": "進捗ステータスの 5 つの値。並びは、昇順の並べ替えの順である",
+    "en": "The five Progress Status values, in ascending sort order."
+   },
+   "export": false,
+   "carry": false,
+   "schema": {
+    "type": "string",
+    "enum": [
+     "notStarted",
+     "inProgress",
+     "finished",
+     "suspendedWithResumeDate",
+     "suspendedWithoutResumeDate"
+    ]
+   },
+   "traces": [
+    "FR-010",
+    "FR-151"
+   ]
+  },
+  {
+   "seat": 43,
+   "name": "DiagnosisStatus",
+   "kind": "type",
+   "description": {
+    "ja": "診断結果の 7 つの値。並びは、昇順の並べ替えの順である",
+    "en": "The seven Diagnosis values, in ascending sort order."
+   },
+   "export": false,
+   "carry": false,
+   "schema": {
+    "type": "string",
+    "enum": [
+     "unreliable",
+     "suspicion",
+     "omission",
+     "bottleneck",
+     "bottleneckPath",
+     "delay",
+     "finishedDelayContribution"
+    ]
+   },
+   "traces": [
+    "FR-134",
+    "FR-151"
+   ]
+  },
+  {
    "seat": 31,
    "name": "MspdiValue",
    "kind": "type",

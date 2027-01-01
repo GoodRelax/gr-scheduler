@@ -22,7 +22,6 @@ import {
   type DelayContribution,
   type DelayDiagnosisReport,
   type DelayFinding,
-  type DelayMarkerRow,
   type DiagnosisBlocker,
   type DiagnosisMark,
   type EndTaskDelay,
@@ -36,7 +35,7 @@ import {
 } from './delay-diagnosis'
 import { progressStatus } from './progress-status'
 import { taskMapOf, type ScheduleData, type Task } from './schedule'
-import { isDelayed } from './task-delay'
+import { isDelayed, markerRowOf } from './task-delay'
 import { dayOnSideReader, startSideOf } from './working-calendar'
 
 // Spec: DW-1
@@ -296,20 +295,6 @@ export function markerStatesOf(facts: Facts, unreliable: ReadonlySet<number>, bo
           : isDelayed(task, facts.statusDate, facts.ends.day) ? 'delay' : null
     return mark === null ? [] : [{ taskUid: task.uid, diagnosisMark: mark }]
   })
-}
-
-const MARKER_ROW_OF_MARK: Readonly<Record<DiagnosisMark, DelayMarkerRow>> = {
-  unreliable: 'DG-1',
-  bottleneck: 'DG-2',
-  bottleneckPath: 'DG-3',
-  delay: 'DG-4',
-}
-
-// Spec: T-315, DG-1, DG-2, DG-3, DG-4, AV-31
-// Why: the screen draws and words a mark by its row of table T-315; the Agent API answers with the name (JDG-4398).
-/** @purity pure */
-export function markerRowOf(mark: DiagnosisMark): DelayMarkerRow {
-  return MARKER_ROW_OF_MARK[mark]
 }
 
 // Spec: FR-133, VO-1, IMPS-615, IMPS-617, IMPS-618, IMPS-619

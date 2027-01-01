@@ -34,7 +34,7 @@ import type { TextLimitHands } from './text-limit-guard'
 import {
   hyperlinkMarkPartOf,
   keepTooltipsInside,
-  reportCellTooltips,
+  tableCellTooltips,
   tooltipAnchorTable,
   tooltipElement,
   tooltipMarksOf,
@@ -474,12 +474,12 @@ function screenLayersOf(host: Document) {
     helpLayer: made(host, 'div', STYLE.layer),
     notificationLayer: part(host, 'div', ROLE.notifications, STYLE.layer),
     confirmationLayer: made(host, 'div', STYLE.layer),
-    reportTooltipLayer: made(host, 'div', STYLE.layer),
+    cellTooltipLayer: made(host, 'div', STYLE.layer),
     tooltipLayer: part(host, 'div', ROLE.tooltips, STYLE.layer),
   }
   const rows: readonly (readonly [HTMLElement, string])[] = [
     [layers.tooltipLayer, 'UZ-2'],
-    [layers.reportTooltipLayer, 'UZ-2'],
+    [layers.cellTooltipLayer, 'UZ-2'],
     [layers.confirmationLayer, 'UZ-3'],
     [layers.notificationLayer, 'UZ-4'],
     [layers.paletteLayer, 'UZ-5'],
@@ -740,7 +740,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
   const help = helpWindowPainter(host, helpLayer)
 
   const searchWindow = searchWindowPainter(host, searchWindowLayer, () => wiring.onSearchWordTyped?.(), undefined, () => wiring.onTableRowsMoved?.())
-  const reportTips = reportCellTooltips(host, reportLayer, layers.reportTooltipLayer, wiring.iconHintDelayMs)
+  const cellTips = tableCellTooltips({ host, windows: [reportLayer, searchWindowLayer], layer: layers.cellTooltipLayer }, wiring.iconHintDelayMs)
   const report = searchWindowPainter(host, reportLayer, () => wiring.onSearchWordTyped?.(), REPORT_IDENTITY, () => wiring.onTableRowsMoved?.())
 
   const resourceList = searchWindowPainter(host, resourceListLayer, () => wiring.onSearchWordTyped?.(), RESOURCE_LIST_IDENTITY, () => wiring.onTableRowsMoved?.())
@@ -763,10 +763,10 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
   // Why: a window that declines to redraw for a held field keeps its last key (drawnKeys), so it is drawn next frame.
   /** @purity non-pure */
   function drawTableWindows(view: ScreenView, changed: (name: string) => boolean, drawnKeys: Record<string, string>): void {
-    const searchAnchors = (): Map<string, HTMLElement> => anchorsOf('searchWindow')
-    drawnKeyedBySurface(searchAnchors, SEARCH_WINDOW_SURFACE, (anchors) => searchWindow.draw(view.searchWindow, changed('searchWindow'), anchors))
+    const isSearchChanged = changed('searchWindow')
+    drawnKeyedBySurface(() => anchorsOf('searchWindow'), SEARCH_WINDOW_SURFACE, (anchors) => searchWindow.draw(view.searchWindow, isSearchChanged, anchors))
     const isReportChanged = changed('delayDiagnosisReport')
-    if (isReportChanged) reportTips.clear()
+    if (isReportChanged || isSearchChanged) cellTips.clear()
     report.draw(view.delayDiagnosisReport, isReportChanged, () => anchorsOf('delayDiagnosisReport'))
     resourceList.draw(resourceListDrawnOf(view.resourceList ?? null), changed('resourceList'), () => anchorsOf('resourceList'))
     const isHolidayDrawn = holidaySettings.draw(view.holidaySettings ?? null, changed('holidaySettings'), () => anchorsOf('holidaySettings'))
@@ -941,7 +941,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
     searchWindow: searchWindowLayer, delayDiagnosisReport: reportLayer, resourceList: resourceListLayer,
     holidaySettings: holidaySettingsLayer, helpWindow: helpLayer,
   }
-  wiring.holdWindowReaders?.(windowReadersOf(host, windowLayers, propertiesPanel, { search: searchWindow, report, resourceList, fields: fieldEditing, reportTips }))
+  wiring.holdWindowReaders?.(windowReadersOf(host, windowLayers, propertiesPanel, { search: searchWindow, report, resourceList, fields: fieldEditing, cellTips }))
 
   // Why: focusPropertyField travels on the wiring: the IF-9 cell of table T-065 names exactly these.
   return {

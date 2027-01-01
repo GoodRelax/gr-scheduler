@@ -546,7 +546,7 @@ describe('AM-28 / AM-25 -- the Search Window is read by readSearchRows, one tabl
 
   it('the printed AM-28 row says the Search Window table is read by readSearchRows (AM-25)', () => {
     expect(rowLine.length).toBeGreaterThan(0)
-    expect(rowLine).toContain('検索パネルの表は `readSearchRows`（`AM-25`）が読む')
+    expect(rowLine).toContain('検索ウィンドウの表は `readSearchRows`（`AM-25`）が読む')
   })
 
   it('readSearchRows still reads the Search Window: tasks as rows with a taskUid', () => {

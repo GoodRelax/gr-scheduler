@@ -9,6 +9,7 @@ import {
   isRecommendedDelayFix,
   proposeDelayFixes,
   searchRowsOf,
+  type LastDiagnosis,
   type FixLogWriter,
   type FixProposalRow,
   type ScheduleData,
@@ -176,8 +177,8 @@ export function pageBoundsOf(offset: unknown, limit: unknown): { readonly start:
 }
 
 /** @purity pure */
-export function searchPageOf(document: Document, word: string, followsScreenFiltersAndSort: unknown, offset: unknown, limit: unknown): SearchWindowPage {
-  const heldRows = searchRowsOf(document.scheduleData, typeof word === 'string' ? word : '', undefined, undefined,
+export function searchPageOf(document: Document, word: string, followsScreenFiltersAndSort: unknown, offset: unknown, limit: unknown, lastDiagnosis?: LastDiagnosis | null): SearchWindowPage {
+  const heldRows = searchRowsOf(document.scheduleData, typeof word === 'string' ? word : '', lastDiagnosis?.diagnosisStatuses,
                                 actualToPlannedDurationPercentCounterOf(document.scheduleData))
   const held = document.documentSettings?.tableWindows?.searchWindow
   const isAsShown = followsScreenFiltersAndSort !== false && held !== undefined
@@ -185,6 +186,7 @@ export function searchPageOf(document: Document, word: string, followsScreenFilt
   const rows = isAsShown ? searchAnswerOf(filteredSearchRows(heldRows, held)) : found
   const { start, end } = pageBoundsOf(offset, limit)
   return {
+    lastDiagnosisState: lastDiagnosis?.lastDiagnosisState ?? 'notDiagnosed',
     taskRows: rows.taskRows.slice(start, end),
     commentBoxRows: found.commentBoxRows,
     columns: SEARCH_TABLE_COLUMNS,

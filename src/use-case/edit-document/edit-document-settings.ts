@@ -17,6 +17,8 @@ import {
   type TaskTableWindow,
 } from '../../entity/document-model/document-settings/document-settings'
 import {
+  DIAGNOSIS_STATUSES,
+  PROGRESS_STATUSES,
   compareDays,
   dayOf,
   isNonDaylightTimeZoneKey,
@@ -354,6 +356,7 @@ function isAcceptedDay(value: unknown): value is string {
 
 const SORT_DIRECTIONS: Readonly<Record<NonNullable<TaskTableWindow['columnSort']>['direction'], true>> = { ascending: true, descending: true }
 
+// Spec: IMPS-2400, OP-6, ET-42, ET-43
 /** @purity pure */
 function isColumnFilter(value: unknown): boolean {
   if (typeof fieldOf(value, 'column') !== 'string') return false
@@ -361,7 +364,10 @@ function isColumnFilter(value: unknown): boolean {
     const isText = /** @purity pure */ (one: unknown): boolean => typeof one === 'string'
     return isAbsentOr(fieldOf(value, 'firstDay'), isText) && isAbsentOr(fieldOf(value, 'lastDay'), isText)
   }
-  const isHiddenList = isAbsentOr(fieldOf(value, 'hiddenValues'), (one) => isListOf(one, (text) => typeof text === 'string'))
+  const column = fieldOf(value, 'column')
+  const choices: readonly string[] | null = column === 'diagnosisStatus' ? DIAGNOSIS_STATUSES : column === 'progressStatus' ? PROGRESS_STATUSES : null
+  const isHiddenList = isAbsentOr(fieldOf(value, 'hiddenValues'), (one) =>
+    isListOf(one, (text) => typeof text === 'string' && (choices === null || choices.includes(text))))
   return fieldOf(value, 'type') === 'values' && isHiddenList && typeof fieldOf(value, 'isBlankHidden') === 'boolean'
 }
 

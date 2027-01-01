@@ -44,7 +44,7 @@ const SQ_10_HEADING_ADD = '`SQ-10` の見出しのチェックボックスが空
 const SQ_10_HEADING_CLEAR = '`SQ-10` の見出しのチェックボックスが入っている間、見出しのチェックボックスを押したとき、`GRS` は、表のすべての行（語や列のフィルターで一覧に出ていない行を含む）のチェックを外すこと。'
 const SQ_10_NO_VALUES = '持たない（表 T-330 の `SV-7`）'
 // Spec: SV-6
-const SV_6_FIRST_COLUMN_NOTE = '`GRS` は、横の向きで、タスクの表では `SQ-1` まで（表 T-331 の並びで 表示・進捗ステータス・予実期間比・タスク種別・タスク の 5 列）、コメントボックスの表では `SQ-7` までを左に固定すること（表 T-257 の `RR-4` と同じ形）。'
+const SV_6_FIRST_COLUMN_NOTE = '`GRS` は、横の向きで、タスクの表では `SQ-1` まで（表 T-331 の並びで 表示・診断結果・進捗ステータス・予実期間比・タスク種別・タスク の 6 列）、コメントボックスの表では `SQ-7` までを左に固定すること（表 T-257 の `RR-4` と同じ形）。'
 
 describe('CR-721 the manuscript these cases are driven by', () => {
   it('T-330 SV-7 and SV-8 and T-331 SQ-10 still say it, word for word', () => {
@@ -214,10 +214,10 @@ describe('FR-151 T-331 SQ-10, T-330 SV-8 -- the Visibility column words and valu
     expect(checkedOf(changed(all, { kind: 'shown', column: 'SQ-10', keys: [2], isShown: false }))).toEqual([1, 3])
   })
 
-  it('SQ-10 stands first and the first five columns are fixed (SV-6)', () => {
+  it('SQ-10 stands first and the first six columns are fixed (SV-6)', () => {
     const columns = viewOf(TASK_PANEL).columns
-    expect(columns.map((one) => one.column).slice(0, 5)).toEqual(['SQ-10', 'SQ-5', 'SQ-11', 'SQ-14', 'SQ-1'])
-    expect(columns.slice(0, 5).every((one) => one.isFixed)).toBe(true)
+    expect(columns.map((one) => one.column).slice(0, 6)).toEqual(['SQ-10', 'SQ-15', 'SQ-5', 'SQ-11', 'SQ-14', 'SQ-1'])
+    expect(columns.slice(0, 6).every((one) => one.isFixed)).toBe(true)
   })
 
   // Spec: IMPS-1871

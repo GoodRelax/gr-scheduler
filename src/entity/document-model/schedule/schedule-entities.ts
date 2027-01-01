@@ -503,6 +503,24 @@ export type StandardUtcOffset =
   | '+12:00'
   | '+13:00'
 
+/** ET-42 of table T-056. */
+export type ProgressStatus =
+  | 'notStarted'
+  | 'inProgress'
+  | 'finished'
+  | 'suspendedWithResumeDate'
+  | 'suspendedWithoutResumeDate'
+
+/** ET-43 of table T-056. */
+export type DiagnosisStatus =
+  | 'unreliable'
+  | 'suspicion'
+  | 'omission'
+  | 'bottleneck'
+  | 'bottleneckPath'
+  | 'delay'
+  | 'finishedDelayContribution'
+
 /** ET-31 of table T-056. */
 export type MspdiValue = string | readonly MspdiValue[] | { readonly [key: string]: MspdiValue }
 
@@ -640,6 +658,10 @@ export interface CommentBoxStyle {
     readonly sizePx: number
   }
 }
+
+export const PROGRESS_STATUSES: readonly ProgressStatus[] = Object.freeze(['notStarted', 'inProgress', 'finished', 'suspendedWithResumeDate', 'suspendedWithoutResumeDate'])
+
+export const DIAGNOSIS_STATUSES: readonly DiagnosisStatus[] = Object.freeze(['unreliable', 'suspicion', 'omission', 'bottleneck', 'bottleneckPath', 'delay', 'finishedDelayContribution'])
 
 type ColumnOf<T> = T extends unknown ? keyof T & string : never
 

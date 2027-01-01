@@ -28,8 +28,9 @@ import {
 } from './implied-parent-derivation'
 import { contradictionsOf, omissionsOf, suspicionsOf } from './progress-validity-checks'
 import { flowsOf, markerStatesOf, pushOutsOf, wallsOf } from './bottleneck-detection'
-export { diagnosedMarkerRowsOf, markerRowOf } from './bottleneck-detection'
-import { delayStart, delayWorkingDays, isDelayed, type DelayedProgressStatus } from './task-delay'
+export { markerRowOf, type DelayMarkerRow, type DiagnosisMark } from './task-delay'
+export { diagnosedMarkerRowsOf } from './bottleneck-detection'
+import { delayStart, delayWorkingDays, isDelayed, type DiagnosisMark, type DelayedProgressStatus } from './task-delay'
 import {
   NoWorkingDayReached,
   TENTHS_OF_A_MINUTE,
@@ -46,9 +47,6 @@ import {
   type WorkingCalendarReader,
 } from './working-calendar'
 
-export type DelayMarkerRow = 'DG-1' | 'DG-2' | 'DG-3' | 'DG-4'
-// Spec: AV-31, DG-1, DG-2, DG-3, DG-4
-export type DiagnosisMark = 'unreliable' | 'bottleneck' | 'bottleneckPath' | 'delay'
 export type FindingKind = 'contradiction' | 'suspicion' | 'omission'
 
 // Spec: AV-25, AV-30, JDG-3285

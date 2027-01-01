@@ -71,7 +71,7 @@ const EXPECTED_TYPES = [
   ['AV-28', 'EndTaskDelay'],
   ['AV-29', 'DelayContribution'],
   ['AV-30', 'DiagnosisBlocker'],
-  ['AV-31', 'TaskDiagnosisMark'],
+  ['AV-31', 'TaskDiagnosisStatus'],
   ['AV-32', 'DerivedParentTask'],
   ['AV-33', 'TaskDelay'],
   ['AV-34', 'FixProposalRow'],
@@ -91,7 +91,8 @@ const EXPECTED_TYPES = [
   ['AV-49', 'DocumentCheck'],
   ['AV-50', 'ValidationOutcome'],
   ['AV-51', 'ReadTaskPlanRange'],
-  ['AV-52', 'ReadTaskProgressStatus'],
+  ['AV-52', 'ProgressStatus'],
+  ['AV-53', 'DiagnosisStatus'],
 ] as const
 
 // Spec: T-400
@@ -147,7 +148,7 @@ const EXPECTED_FIELDS: Readonly<Record<string, readonly (readonly string[])[]>> 
       'endTaskDelays',
       'diagnosisBlockers',
       'unreliableTaskCount',
-      'diagnosisMarks',
+      'diagnosisStatuses',
       'finishedDelayContributions',
       'derivedParentTasks',
       'delays',
@@ -166,7 +167,7 @@ const EXPECTED_FIELDS: Readonly<Record<string, readonly (readonly string[])[]>> 
     ['isAccepted', 'refusal'],
   ],
   // Spec: AV-16, AV-17
-  'AV-16': [['taskRows', 'commentBoxRows', 'columns', 'taskRowCount', 'offset', 'nextOffset']],
+  'AV-16': [['taskRows', 'commentBoxRows', 'columns', 'taskRowCount', 'offset', 'nextOffset', 'lastDiagnosisState']],
   'AV-17': [['columnKey', 'ja', 'en', 'valueType']],
   // Spec: AV-18, AV-19, AV-20
   'AV-18': [
@@ -193,7 +194,7 @@ const EXPECTED_FIELDS: Readonly<Record<string, readonly (readonly string[])[]>> 
   'AV-28': [['taskUid', 'taskName', 'endTaskDelayMinutes', 'delayContributions']],
   'AV-29': [['taskUid', 'delayContributionMinutes']],
   'AV-30': [['causeType', 'causeTaskUid', 'stoppedTaskCount', 'stoppedTaskUids']],
-  'AV-31': [['taskUid', 'diagnosisMark']],
+  'AV-31': [['taskUid', 'diagnosisStatus']],
   'AV-32': [['taskUid', 'parentTaskUid']],
   'AV-33': [['taskUid', 'progressStatus', 'delayWorkingDays']],
   'AV-34': [
@@ -238,7 +239,7 @@ const EXPECTED_FIELDS: Readonly<Record<string, readonly (readonly string[])[]>> 
       'actualStart',
       'actualFinish',
       'progressStatus',
-      'progressStatusMark',
+      'diagnosisStatus',
       'milestone',
       'taskGroupPath',
       'taskGroupId',
@@ -261,6 +262,7 @@ const EXPECTED_FIELDS: Readonly<Record<string, readonly (readonly string[])[]>> 
   'AV-50': [['isAccepted', 'checks'], ['isAccepted', 'refusal']],
   'AV-51': [['start', 'finish']],
   'AV-52': [],
+  'AV-53': [],
 }
 
 // Spec: AV-4
@@ -363,23 +365,23 @@ const inClosure = (): Set<string> => {
   return seen
 }
 
-describe('T-400 is printed beside T-107 with fifty rows, AV-1 to AV-11 and AV-14 to AV-52 (CR-796, CR-846, CR-880, CR-919, CR-947)', () => {
+describe('T-400 is printed beside T-107 with 51 rows, AV-1 to AV-11 and AV-14 to AV-53 (CR-796, CR-846, CR-880, CR-919, CR-947)', () => {
   it('the shared table reader finds it in tbl-agent-api-members.md; the columns are row id, type name, fields, source', () => {
     expect(specTable('T-400').file).toBe(join('_assets', 'tbl-agent-api-members.md'))
     expect(headings).toEqual([...T_400_HEADINGS])
     expect(caption).toContain('表 T-400 — `Agent API` が受け渡す値の型')
   })
 
-  it('the rows are AV-1 to AV-11 and AV-14 to AV-52 in order, each a distinct type name', () => {
+  it('the rows are AV-1 to AV-11 and AV-14 to AV-53 in order, each a distinct type name', () => {
     expect(values.map((one) => [one.id, one.bareName])).toEqual(EXPECTED_TYPES.map((one) => [...one]))
-    expect(new Set(values.map((one) => one.bareName)).size).toBe(50)
+    expect(new Set(values.map((one) => one.bareName)).size).toBe(51)
     expect(valueRow('AV-5').typeName).toBe('ExportOutcome<TValue>')
   })
 
-  it('the prefix AV is registered for table T-400 with its 50 rows', () => {
+  it('the prefix AV is registered for table T-400 with its 51 rows', () => {
     const registered = PREFIXES.split('\n').find((line) => line.startsWith('| `AV` |')) ?? ''
     expect(registered).toContain('`T-400`')
-    expect(registered.trim().endsWith('| 50 |')).toBe(true)
+    expect(registered.trim().endsWith('| 51 |')).toBe(true)
   })
 
   it('AV-14 is declared by another component and printed here with the field names of this table', () => {
@@ -396,7 +398,7 @@ describe('T-400 fields, row by row', () => {
 
 describe('every row of T-400 is used by a member, and every type a member names is a row of T-400', () => {
   // Why: AV-21 is the one value no member's type names; only the relay answers it (see AV-21)
-  it('the rows a member reaches, directly or through the rows it points at, are all fifty but AV-21, which only the relay answers', () => {
+  it('the rows a member reaches, directly or through the rows it points at, are all 51 except AV-21, which only the relay answers', () => {
     expect([...inClosure()].sort((a, b) => Number(a.slice(3)) - Number(b.slice(3)))).toEqual(
       values
         .map((one) => one.id)

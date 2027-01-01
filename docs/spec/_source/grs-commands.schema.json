@@ -672,12 +672,13 @@
      "maximum": 2147483647
     },
     "progressStatus": {
+     "type": "string",
      "enum": [
       "notStarted",
       "inProgress",
+      "finished",
       "suspendedWithResumeDate",
-      "suspendedWithoutResumeDate",
-      "finished"
+      "suspendedWithoutResumeDate"
      ]
     },
     "actualStart": {
@@ -4160,6 +4161,58 @@
                 "isBlankHidden": false
                }
               }
+             },
+             {
+              "if": {
+               "properties": {
+                "column": {
+                 "const": "progressStatus"
+                }
+               }
+              },
+              "then": {
+               "properties": {
+                "hiddenValues": {
+                 "items": {
+                  "type": "string",
+                  "enum": [
+                   "notStarted",
+                   "inProgress",
+                   "finished",
+                   "suspendedWithResumeDate",
+                   "suspendedWithoutResumeDate"
+                  ]
+                 }
+                }
+               }
+              }
+             },
+             {
+              "if": {
+               "properties": {
+                "column": {
+                 "const": "diagnosisStatus"
+                }
+               }
+              },
+              "then": {
+               "properties": {
+                "hiddenValues": {
+                 "items": {
+                  "type": "string",
+                  "enum": [
+                   "unreliable",
+                   "suspicion",
+                   "omission",
+                   "bottleneck",
+                   "bottleneckPath",
+                   "delay",
+                   "finishedDelayContribution"
+                  ]
+                 }
+                }
+               }
+              }
              }
             ]
            }
@@ -4169,6 +4222,7 @@
             "properties": {
              "column": {
               "enum": [
+               "diagnosisStatus",
                "progressStatus",
                "actualToPlannedDurationPercent",
                "taskType",
@@ -4239,6 +4293,7 @@
            "properties": {
             "column": {
              "enum": [
+              "diagnosisStatus",
               "progressStatus",
               "actualToPlannedDurationPercent",
               "taskType",
@@ -4416,6 +4471,58 @@
                "properties": {
                 "hiddenValues": false,
                 "isBlankHidden": false
+               }
+              }
+             },
+             {
+              "if": {
+               "properties": {
+                "column": {
+                 "const": "progressStatus"
+                }
+               }
+              },
+              "then": {
+               "properties": {
+                "hiddenValues": {
+                 "items": {
+                  "type": "string",
+                  "enum": [
+                   "notStarted",
+                   "inProgress",
+                   "finished",
+                   "suspendedWithResumeDate",
+                   "suspendedWithoutResumeDate"
+                  ]
+                 }
+                }
+               }
+              }
+             },
+             {
+              "if": {
+               "properties": {
+                "column": {
+                 "const": "diagnosisStatus"
+                }
+               }
+              },
+              "then": {
+               "properties": {
+                "hiddenValues": {
+                 "items": {
+                  "type": "string",
+                  "enum": [
+                   "unreliable",
+                   "suspicion",
+                   "omission",
+                   "bottleneck",
+                   "bottleneckPath",
+                   "delay",
+                   "finishedDelayContribution"
+                  ]
+                 }
+                }
                }
               }
              }
@@ -4672,6 +4779,58 @@
                "properties": {
                 "hiddenValues": false,
                 "isBlankHidden": false
+               }
+              }
+             },
+             {
+              "if": {
+               "properties": {
+                "column": {
+                 "const": "progressStatus"
+                }
+               }
+              },
+              "then": {
+               "properties": {
+                "hiddenValues": {
+                 "items": {
+                  "type": "string",
+                  "enum": [
+                   "notStarted",
+                   "inProgress",
+                   "finished",
+                   "suspendedWithResumeDate",
+                   "suspendedWithoutResumeDate"
+                  ]
+                 }
+                }
+               }
+              }
+             },
+             {
+              "if": {
+               "properties": {
+                "column": {
+                 "const": "diagnosisStatus"
+                }
+               }
+              },
+              "then": {
+               "properties": {
+                "hiddenValues": {
+                 "items": {
+                  "type": "string",
+                  "enum": [
+                   "unreliable",
+                   "suspicion",
+                   "omission",
+                   "bottleneck",
+                   "bottleneckPath",
+                   "delay",
+                   "finishedDelayContribution"
+                  ]
+                 }
+                }
                }
               }
              }

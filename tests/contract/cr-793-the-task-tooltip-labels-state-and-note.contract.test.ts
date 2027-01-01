@@ -129,6 +129,7 @@ const readingsOn = (
   }) as unknown as ScreenViewReadings
 
 interface Wish {
+  readonly isProgressStatusMarkVisible?: boolean
   readonly task?: Readonly<Record<string, unknown>>
   readonly assignees?: readonly string[]
   readonly statusDate?: string | null
@@ -163,7 +164,10 @@ const tipOf = (wish: Wish, language: Language): Tooltip => {
   const shown = { frame: { scrollbars: [] } } as unknown as Omit<ScreenView, 'tooltips'>
   const tip = tooltipsFromScreenView(
     shown,
-    SETTINGS,
+    wish.isProgressStatusMarkVisible === undefined ? SETTINGS : {
+      ...SETTINGS,
+      scheduleCanvasElements: { ...SETTINGS.scheduleCanvasElements, isProgressStatusMarkVisible: wish.isProgressStatusMarkVisible },
+    },
     sessionIn(language),
     readingsOn(THE_UID, wish.diagnosed),
     scheduleFor(wish),
@@ -266,9 +270,9 @@ describe('CR-793 TL-8 -- the progress line ends with the SQ-5 state word in pare
       expect(STATE_WORD('PS-2', language)).toBe(taskStateWordOf(task, null, undefined, language, coveredDayReaderOf()))
     })
 
-    it(`TL-8 「${TL_8_MARK_WORD}」: a late task (PM-4) tells the DG-4 word, with no diagnostics shown (${language})`, () => {
+    it.each([true, false])(`SCN-842 TL-8 with visibility %s: a late task (PM-4) tells the DG-4 word, with no diagnostics shown (${language})`, (isProgressStatusMarkVisible) => {
       const late = { start: day(2), finish: day(3), actualStart: day(2), actualStop: day(2) }
-      const wish: Wish = { task: late, statusDate: STATUS_DATE }
+      const wish: Wish = { task: late, statusDate: STATUS_DATE, isProgressStatusMarkVisible }
       expect(lateDaysOf(wish), 'premise: the task is late').toBeGreaterThan(0)
       const task = taskOf({ ...BASE_TASK, ...late })
       const statusDay = { year: 2026, month: 3, day: 10 }

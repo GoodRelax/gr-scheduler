@@ -978,6 +978,14 @@ const SCHEMA_DEFS: Readonly<Record<string, SchemaNode>> = {
     type: ['string'],
     enum: ['-12:00', '-11:00', '-10:00', '-09:00', '-08:00', '-07:00', '-06:00', '-05:00', '-04:00', '-03:00', '-02:00', '-01:00', '+00:00', '+01:00', '+02:00', '+03:00', '+04:00', '+05:00', '+05:30', '+06:00', '+07:00', '+08:00', '+09:00', '+10:00', '+11:00', '+12:00', '+13:00'],
   },
+  ProgressStatus: {
+    type: ['string'],
+    enum: ['notStarted', 'inProgress', 'finished', 'suspendedWithResumeDate', 'suspendedWithoutResumeDate'],
+  },
+  DiagnosisStatus: {
+    type: ['string'],
+    enum: ['unreliable', 'suspicion', 'omission', 'bottleneck', 'bottleneckPath', 'delay', 'finishedDelayContribution'],
+  },
   MspdiValue: {
     alternatives: [
       {
@@ -1326,6 +1334,42 @@ const SCHEMA_DEFS: Readonly<Record<string, SchemaNode>> = {
           },
         },
       },
+      {
+        if: {
+          properties: {
+            column: {
+              enum: ['progressStatus'],
+            },
+          },
+        },
+        then: {
+          properties: {
+            hiddenValues: {
+              items: {
+                ref: 'ProgressStatus',
+              },
+            },
+          },
+        },
+      },
+      {
+        if: {
+          properties: {
+            column: {
+              enum: ['diagnosisStatus'],
+            },
+          },
+        },
+        then: {
+          properties: {
+            hiddenValues: {
+              items: {
+                ref: 'DiagnosisStatus',
+              },
+            },
+          },
+        },
+      },
     ],
   },
   ColumnSort: {
@@ -1472,6 +1516,42 @@ const SCHEMA_DEFS: Readonly<Record<string, SchemaNode>> = {
             },
             isBlankHidden: {
               refused: true,
+            },
+          },
+        },
+      },
+      {
+        if: {
+          properties: {
+            column: {
+              enum: ['progressStatus'],
+            },
+          },
+        },
+        then: {
+          properties: {
+            hiddenValues: {
+              items: {
+                ref: 'ProgressStatus',
+              },
+            },
+          },
+        },
+      },
+      {
+        if: {
+          properties: {
+            column: {
+              enum: ['diagnosisStatus'],
+            },
+          },
+        },
+        then: {
+          properties: {
+            hiddenValues: {
+              items: {
+                ref: 'DiagnosisStatus',
+              },
             },
           },
         },
@@ -1873,7 +1953,7 @@ const GRS_DOCUMENT_SCHEMA: SchemaNode = {
                       items: {
                         properties: {
                           column: {
-                            enum: ['progressStatus', 'actualToPlannedDurationPercent', 'taskType', 'taskName', 'resourceNames', 'start', 'finish', 'actualStart', 'actualFinish', 'taskGroupPath', 'text', 'taskGroupName', 'leaderTargetDay'],
+                            enum: ['diagnosisStatus', 'progressStatus', 'actualToPlannedDurationPercent', 'taskType', 'taskName', 'resourceNames', 'start', 'finish', 'actualStart', 'actualFinish', 'taskGroupPath', 'text', 'taskGroupName', 'leaderTargetDay'],
                           },
                         },
                       },
@@ -1881,7 +1961,7 @@ const GRS_DOCUMENT_SCHEMA: SchemaNode = {
                     columnSort: {
                       properties: {
                         column: {
-                          enum: ['progressStatus', 'actualToPlannedDurationPercent', 'taskType', 'taskName', 'resourceNames', 'start', 'finish', 'actualStart', 'actualFinish', 'taskGroupPath', 'text', 'taskGroupName', 'leaderTargetDay'],
+                          enum: ['diagnosisStatus', 'progressStatus', 'actualToPlannedDurationPercent', 'taskType', 'taskName', 'resourceNames', 'start', 'finish', 'actualStart', 'actualFinish', 'taskGroupPath', 'text', 'taskGroupName', 'leaderTargetDay'],
                         },
                       },
                     },
@@ -2432,7 +2512,8 @@ const SHAPE_OF_COMMAND_KIND: Readonly<Record<string, SchemaNode>> = {
         type: ['integer'],
       },
       progressStatus: {
-        enum: ['notStarted', 'inProgress', 'suspendedWithResumeDate', 'suspendedWithoutResumeDate', 'finished'],
+        type: ['string'],
+        enum: ['notStarted', 'inProgress', 'finished', 'suspendedWithResumeDate', 'suspendedWithoutResumeDate'],
       },
       actualStart: {
         type: ['string'],
