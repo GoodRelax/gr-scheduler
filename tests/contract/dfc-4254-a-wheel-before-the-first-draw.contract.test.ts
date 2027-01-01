@@ -134,8 +134,8 @@ describe('a wheel turn before the first frame of a replaced document', () => {
     { road: 'reading the same file again', writes: 'fixed', turned: wheel(CTRL), prepare: openLongThenZoom, change: reopen },
     { road: 'opening another file', writes: 'fixed', turned: ZOOM_IN_ACROSS, prepare: nothing, change: openLong },
     // Why: undo and redo stay the same document and keep its fit; the report a merge leaves open, and an empty document, take no turn.
-    { road: 'undo', writes: 'fixed', turned: wheel(NO_MODS), first: longTopPlan, prepare: deleteLongTop, change: undo },
-    { road: 'redo', writes: 'fixed', turned: wheel(NO_MODS), first: longTopPlan, prepare: deleteLongTopThenUndo, change: redo },
+    { road: 'undo (turned down)', writes: 'fixed', turned: wheel(NO_MODS), first: longTopPlan, prepare: deleteLongTop, change: undo },
+    { road: 'redo (turned down)', writes: 'fixed', turned: wheel(NO_MODS), first: longTopPlan, prepare: deleteLongTopThenUndo, change: redo },
     { road: 'a merge', writes: 'automatic', turned: wheel(NO_MODS), prepare: nothing, change: merge },
     { road: 'starting a new document', writes: 'automatic', turned: wheel(NO_MODS), prepare: nothing, change: startAfresh },
   ])('SCN-948: after $road a $turned.kind before the frame writes what the same one after it writes (Ctrl $turned.modifiers.isCtrlPressed)', async ({ turned, writes, first = shortPlan, prepare, change }) => {
