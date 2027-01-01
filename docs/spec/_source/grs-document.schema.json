@@ -2118,7 +2118,7 @@
    ]
   },
   "Passthrough": {
-   "description": "GRS keeps MSPDI child elements by name to write the elements back to MSPDI. When GRS reads an MSPDI file, GRS drops the elements that GRS never writes back, such as Work, Cost, StandardRate and the CalendarUID of a task. GRS omits keys starting with # from MSPDI. People and AI agents must preserve such keys and values. In project.grs.passthrough, the keys Calendars, Tasks, Resources and Assignments hold only the child elements other than Calendar, Task, Resource and Assignment. GRS keeps the Calendar, Task, Resource and Assignment elements in the lists of scheduleData. GRS uses #ImportedOutlineNumber to detect changes of parent or level and rebuilds WBS and WBSLevel for affected tasks, descendants and duplicate codes.",
+   "description": "GRS keeps MSPDI child elements by name to write the elements back to MSPDI. When GRS reads an MSPDI file, GRS drops the elements that GRS never writes back, such as Work, Cost, StandardRate and the CalendarUID of a task. However, GRS keeps the Units and Work of material and cost assignments. In a material assignment, Work holds the amount used, not working time. GRS omits keys starting with # from MSPDI. People and AI agents must preserve such keys and values. In project.grs.passthrough, the keys Calendars, Tasks, Resources and Assignments hold only the child elements other than Calendar, Task, Resource and Assignment. GRS keeps the Calendar, Task, Resource and Assignment elements in the lists of scheduleData. GRS uses #ImportedOutlineNumber to detect changes of parent or level and rebuilds WBS and WBSLevel for affected tasks, descendants and duplicate codes.",
    "type": "object",
    "minProperties": 1,
    "additionalProperties": {

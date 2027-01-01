@@ -1141,7 +1141,7 @@
   {
    "from": "docs/spec/_source/mspdi-read-omissions.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 1
+   "count": 2
   },
   {
    "from": "docs/spec/_source/notification-reasons.json",
@@ -1796,7 +1796,7 @@
    "EL": 21,
    "EN": 9,
    "EP": 25,
-   "EX": 48,
+   "EX": 49,
    "EZ": 12,
    "FA": 26,
    "FD": 9,

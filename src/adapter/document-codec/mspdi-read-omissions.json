@@ -394,7 +394,8 @@
     {
       "entity": "Assignment",
       "elementPath": "Work",
-      "rowScope": "everyRow"
+      "rowScope": "everyRow",
+      "isKeptForNonWorkResource": true
     },
     {
       "entity": "Assignment",
@@ -490,7 +491,8 @@
     {
       "entity": "Assignment",
       "elementPath": "Units",
-      "rowScope": "heldRow"
+      "rowScope": "heldRow",
+      "isKeptForNonWorkResource": true
     },
     {
       "entity": "Assignment",

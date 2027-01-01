@@ -844,7 +844,7 @@
      "id": "U-73",
      "name": "`MSPDI Export Limitations Dialog`",
      "japanese": {
-      "ja": "MSPDI エクスポート制限事項ダイアログ。<br>`GRS` は、`MSPDI XML` へエクスポートするとき（`FR-096` の `IMPS-1033`）だけ、ファイルを書く前に `MSPDI Export Limitations Dialog` を立てる。<br>`GRS` は、決まった 9 項目の制限事項を `FR-038` の辞書の `mspdiExportLimitations` から示す。<br>見出しの語は、ほかの面と同じく辞書の `surfaces` が持つ —— 字は `mspdiExportLimitations` の見出しと同じ「MSPDI にエクスポートするとき（β 版）」である。<br>ボタンは `U-72` と同じく、`NT-8` の `OK` とキャンセルの 2 つである（BGQA136 の問 2）。<br>⚠️ `MSPDI Export Limitations Dialog` は Yes / No の問いではない。<br>⭐ 面の名は持ち主の裁定による（BGQA137 の問 3 の a）"
+      "ja": "MSPDI エクスポート制限事項ダイアログ。<br>`GRS` は、`MSPDI XML` へエクスポートするとき（`FR-096` の `IMPS-1033`）だけ、ファイルを書く前に `MSPDI Export Limitations Dialog` を立てる。<br>`GRS` は、決まった 11 項目の制限事項を `FR-038` の辞書の `mspdiExportLimitations` から示す。<br>見出しの語は、ほかの面と同じく辞書の `surfaces` が持つ —— 字は `mspdiExportLimitations` の見出しと同じ「MSPDI にエクスポートするとき（β 版）」である。<br>ボタンは `U-72` と同じく、`NT-8` の `OK` とキャンセルの 2 つである（BGQA136 の問 2）。<br>⚠️ `MSPDI Export Limitations Dialog` は Yes / No の問いではない。<br>⭐ 面の名は持ち主の裁定による（BGQA137 の問 3 の a）"
      }
     },
     {

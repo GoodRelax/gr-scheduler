@@ -22,9 +22,12 @@ import {
   workingMinutesBetween,
   workingSpansReader,
   type DateTimeSide,
+  type MspdiValue,
+  type Passthrough,
   type Task,
   type WorkingCalendar,
 } from '../../entity/document-model/schedule/schedule'
+import { booleanOf, minutesOfDuration } from './mspdi-codec'
 
 type ProgressStatus = ReturnType<typeof progressStatus>
 
@@ -54,6 +57,7 @@ const FULL_COMPLETION_PERCENT = 100
 export const FULL_ASSIGNMENT_PERCENT = 100
 const MINUTES_PER_HOUR = 60
 const SECONDS_PER_MINUTE = 60
+const MILLISECONDS_PER_SECOND = 1000
 const MAX_UNFINISHED_PERCENT = 99
 const DATE_ONLY_LENGTH = 'YYYY-MM-DD'.length
 
@@ -196,4 +200,142 @@ export function workTextOf(durationMinutes: number, unitsPercent: number): strin
   const wholeMinutes = Math.floor(hundredthsOfMinute / FULL_ASSIGNMENT_PERCENT)
   const seconds = (hundredthsOfMinute % FULL_ASSIGNMENT_PERCENT) * SECONDS_PER_MINUTE / FULL_ASSIGNMENT_PERCENT
   return `PT${Math.floor(wholeMinutes / MINUTES_PER_HOUR)}H${wholeMinutes % MINUTES_PER_HOUR}M${seconds}S`
+}
+
+/** @purity pure */
+function wholeMillisecondsOf(seconds: number): number {
+  return Math.round(seconds * MILLISECONDS_PER_SECOND) / MILLISECONDS_PER_SECOND
+}
+
+/** @purity pure */
+function textOfSeconds(seconds: number): string {
+  const minutes = Math.floor(seconds / SECONDS_PER_MINUTE)
+  return `PT${Math.floor(minutes / MINUTES_PER_HOUR)}H${minutes % MINUTES_PER_HOUR}M${wholeMillisecondsOf(seconds % SECONDS_PER_MINUTE)}S`
+}
+
+// Spec: EX-38
+// Why: the two parts add up to the amount, so the remaining part is what the used part leaves.
+/** @purity pure */
+function amountTextsOf(amountSeconds: number, durations: MspdiDurations): NonWorkValue[] {
+  const isFinished = durations.mspdiCompletionPercent === FULL_COMPLETION_PERCENT
+  const usedRatio = isFinished ? 1 : durations.durationMinutes === 0 ? 0 : durations.mspdiActualDurationMinutes / durations.durationMinutes
+  const usedSeconds = isFinished ? amountSeconds : Math.min(amountSeconds, Math.round(amountSeconds * usedRatio))
+  return [['ActualWork', textOfSeconds(usedSeconds)], ['RemainingWork', textOfSeconds(wholeMillisecondsOf(amountSeconds - usedSeconds))]]
+}
+
+// Spec: EX-39
+/** @purity pure */
+function nextWorkInstantOf(actualStop: string, within: WorkingCalendar): string {
+  const stopMinutes = instantOf(actualStop)
+  if (stopMinutes === null) return actualStop
+  const spansOf = workingSpansReader(within)
+  const stopDay = dayOfInstant(stopMinutes)
+  const dayStartMinutes = daySerialOf(stopDay) * MINUTES_PER_CALENDAR_DAY
+  const span = spansOf(daySerialOf(stopDay)).find(({ to }) => dayStartMinutes + to > stopMinutes)
+  if (span !== undefined) return stopMinutes < dayStartMinutes + span.from ? textOfInstant(dayStartMinutes + span.from) : actualStop
+  if (dateTextOf(stopDay) >= SETTINGS_CONSTANTS.importMaxDate) return actualStop
+  try {
+    const workingDay = nextWorkingDay(within, stopDay)
+    if (dateTextOf(workingDay) > SETTINGS_CONSTANTS.importMaxDate) return actualStop
+    const serial = daySerialOf(workingDay)
+    return textOfInstant(serial * MINUTES_PER_CALENDAR_DAY + (spansOf(serial)[0]?.from ?? 0))
+  } catch (error) {
+    if (error instanceof NoWorkingDayReached) return actualStop
+    throw error
+  }
+}
+
+// Spec: EX-39
+/** @purity pure */
+function stopAndResumeOf(dates: MspdiTaskDates, within: WorkingCalendar): NonWorkValue[] {
+  if (dates.actualFinish !== undefined) return [['Stop', dates.actualFinish], ['Resume', dates.actualFinish]]
+  if (dates.actualStop === undefined) return []
+  return [['Stop', dates.actualStop], ['Resume', nextWorkInstantOf(dates.actualStop, within)]]
+}
+
+export interface NonWorkAssignment {
+  readonly isCost: boolean
+  readonly isCostAlone: boolean
+}
+
+type NonWorkValue = readonly [name: string, text: string]
+
+const DEFAULT_UNITS = '1'
+const NO_YEARS_OR_MONTHS = /^(\s*P)(?:0+Y)?(?:0+M)?/
+
+// Spec: EX-41
+// Why: Microsoft Project gave a milestone a duration or lost the amount, and lost the progress of a cost alone (2027-01-01).
+/** @purity pure */
+function isLeftOut({ isCostAlone }: NonWorkAssignment, { dates, durations }: MspdiProgress): boolean {
+  return durations?.durationMinutes === 0 || (isCostAlone && dates.actualStart !== undefined)
+}
+
+// Spec: EX-53
+// Why: Microsoft Project shortened a finished task of a material alone unless its type was fixed duration (2027-01-01).
+/** @purity pure */
+export function isWrittenAsFixedDuration(hasMaterialWithoutWorker: boolean, { dates, durations }: MspdiProgress): boolean {
+  return hasMaterialWithoutWorker && dates.actualFinish !== undefined && durations !== undefined && durations.durationMinutes > 0
+}
+
+// Why: a converted document can hold an array for a name that came twice; the first one counts, as in a file (MR-3).
+/** @purity pure */
+function heldTextOf(value: MspdiValue | undefined): string | undefined {
+  const first: unknown = Array.isArray(value) ? value[0] : value
+  return typeof first === 'string' && first.trim() !== '' ? first : undefined
+}
+
+// Spec: EX-14
+/** @purity pure */
+function unitsTextOf(passthrough: Passthrough): string {
+  return heldTextOf(passthrough['Units']) ?? DEFAULT_UNITS
+}
+
+/** @purity pure */
+function secondsOfUnits(units: string, unitMinutes: number): number | null {
+  const seconds = Math.round(Number(units) * unitMinutes * SECONDS_PER_MINUTE)
+  return Number.isSafeInteger(seconds) && seconds >= 0 ? seconds : null
+}
+
+/** @purity pure */
+function secondsOfWork(work: string): number | null {
+  const minutes = minutesOfDuration(work.replace(NO_YEARS_OR_MONTHS, '$1'))
+  return minutes === null || minutes < 0 ? null : wholeMillisecondsOf(minutes * SECONDS_PER_MINUTE)
+}
+
+/** @purity pure */
+function isGivenPerDuration(isCost: boolean, passthrough: Passthrough): boolean {
+  if (isCost || heldTextOf(passthrough['Units']) === undefined) return false
+  return booleanOf(heldTextOf(passthrough['HasFixedRateUnits']) ?? '') === false
+}
+
+// Spec: EX-38
+/** @purity pure */
+function workValuesOf(isCost: boolean, passthrough: Passthrough, durations: MspdiDurations | undefined): readonly NonWorkValue[] {
+  const heldWork = heldTextOf(passthrough['Work'])
+  const units = unitsTextOf(passthrough)
+  const isPerDuration = isGivenPerDuration(isCost, passthrough)
+  const followingSeconds = isPerDuration && durations !== undefined ? secondsOfUnits(units, durations.durationMinutes) : null
+  const isGivenByUnits = !isCost && !isPerDuration && heldWork === undefined
+  const fixedSeconds = isGivenByUnits ? secondsOfUnits(units, MINUTES_PER_HOUR) : secondsOfWork(heldWork ?? '')
+  const amountSeconds = followingSeconds ?? fixedSeconds
+  if (amountSeconds === null) return heldWork === undefined ? [] : [['Work', heldWork]]
+  const work = followingSeconds === null && heldWork !== undefined ? heldWork : textOfSeconds(amountSeconds)
+  return [...(durations === undefined ? [] : amountTextsOf(amountSeconds, durations)), ['Work', work]]
+}
+
+// Spec: EX-14, EX-38, EX-39, EX-41
+/** @purity pure */
+export function nonWorkValuesOf(
+  assignment: NonWorkAssignment,
+  progress: MspdiProgress,
+  passthrough: Passthrough,
+  within: WorkingCalendar,
+): readonly NonWorkValue[] | undefined {
+  if (isLeftOut(assignment, progress)) return undefined
+  const { dates, durations } = progress
+  return [
+    ['Units', unitsTextOf(passthrough)],
+    ...stopAndResumeOf(dates, within),
+    ...workValuesOf(assignment.isCost, passthrough, durations),
+  ]
 }

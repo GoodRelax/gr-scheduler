@@ -5886,6 +5886,20 @@
    }
   },
   {
+   "part": "materialsAndCosts",
+   "text": {
+    "ja": "稼働時間が 0 のタスク（マイルストーンや、休日だけのタスク）では、材料と費用の割り当てを出力しません。費用だけを割り当てたタスクに実績開始日がある場合は、費用の割り当てを出力しません。どちらの割り当ても、GRS の文書には残ります。",
+    "en": "Material and cost assignments are not exported for a task with no working time, such as a milestone or a task only on non-working days. For a task with only costs assigned and an Actual Start, the cost assignments are not exported. The GRS document keeps the omitted assignments."
+   }
+  },
+  {
+   "part": "taskType",
+   "text": {
+    "ja": "材料があり、人を割り当てていない完了したタスク（稼働時間が 0 のタスクを除く）は、タスクの種類を「期間固定」に変更して出力します。",
+    "en": "For a finished task (except a task with no working time) with materials and no person assigned, the task type is exported as Fixed Duration."
+   }
+  },
+  {
    "part": "assignees",
    "text": {
     "ja": "担当は、今の担当だけを出力します。いつ変えたかは出力できません。",
@@ -5916,8 +5930,8 @@
   {
    "part": "workingHours",
    "text": {
-    "ja": "休日や勤務時間の外に始まる、または終わるタスクの日付は、他のソフトの自動スケジュール機能で、勤務時間の中に移動する場合があります。",
-    "en": "Automatic scheduling in other software may move task dates that fall on non-working days or outside working hours into working hours."
+    "ja": "休日や勤務時間の外に始まる、または終わるタスクの日付は、他のソフトの自動スケジュール機能で、勤務時間の中に移動する場合があります。休日に働くタスクは、「休日設定」で働く日を稼働日にしてから出力してください。休日のままだと、他のソフトで、終了日が早まる場合や、作業が残っているタスクが完了になる場合があります。",
+    "en": "Automatic scheduling in other software may move task dates that fall on non-working days or outside working hours into working hours. If a task includes work on non-working days, set the days with work as working days in Working Time before you export. Otherwise, other software may move the finish date earlier or show a task with remaining work as complete."
    }
   }
  ],

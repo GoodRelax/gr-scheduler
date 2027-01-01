@@ -1607,6 +1607,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `writtenLists` | file only | function | `src/adapter/document-codec/mspdi-child-placement.ts#writtenLists` | -- | function writtenLists( lists: readonly (readonly [string, readonly XmlElement[]])[], carried: Passthrough \| undefined, ): WrittenLists |
 | `writtenMspdiElement` | file only | function | `src/adapter/document-codec/mspdi-child-placement.ts#writtenMspdiElement` | -- | function writtenMspdiElement(name: string, element: MspdiElement, path: string): XmlElement |
 | `absentLeaf` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#absentLeaf` | -- | function absentLeaf(passthrough: Passthrough \| undefined, name: string, text: string): PlacedChild[] |
+| `booleanOf` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#booleanOf` | -- | function booleanOf(raw: string): boolean \| null |
 | `BYTE_ORDER_MARK` | file only | const | `src/adapter/document-codec/mspdi-codec.ts#BYTE_ORDER_MARK` | -- | const BYTE_ORDER_MARK = '\uFEFF' |
 | `CALENDAR_COLUMNS` | file only | const | `src/adapter/document-codec/mspdi-codec.ts#CALENDAR_COLUMNS` | -- | const CALENDAR_COLUMNS: ColumnPairs = [ |
 | `carriedIntegerOf` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#carriedIntegerOf` | -- | function carriedIntegerOf(element: MspdiElement, name: string): number \| null |
@@ -1673,12 +1674,15 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ProgressInputs` | file only | interface | `src/adapter/document-codec/mspdi-progress-reading.ts#ProgressInputs` | -- | interface ProgressInputs |
 | `taskProgressOf` | file only | function | `src/adapter/document-codec/mspdi-progress-reading.ts#taskProgressOf` | -- | function taskProgressOf(given: ProgressInputs, calendar: MspdiCalendar): ImportedProgress \| undefined |
 | `FULL_ASSIGNMENT_PERCENT` | file only | const | `src/adapter/document-codec/mspdi-progress-writing.ts#FULL_ASSIGNMENT_PERCENT` | -- | const FULL_ASSIGNMENT_PERCENT = 100 |
+| `isWrittenAsFixedDuration` | file only | function | `src/adapter/document-codec/mspdi-progress-writing.ts#isWrittenAsFixedDuration` | -- | function isWrittenAsFixedDuration(hasMaterialWithoutWorker: boolean, { dates, durations }: MspdiProgress): boolean |
 | `latestTaskFinish` | file only | function | `src/adapter/document-codec/mspdi-progress-writing.ts#latestTaskFinish` | -- | function latestTaskFinish(progressByUid: ReadonlyMap<number, MspdiProgress>): string \| null |
 | `mspdiDateTimeOf` | file only | function | `src/adapter/document-codec/mspdi-progress-writing.ts#mspdiDateTimeOf` | -- | function mspdiDateTimeOf(text: string, within: WorkingCalendar, side: DateTimeSide): string |
 | `MspdiDurations` | file only | interface | `src/adapter/document-codec/mspdi-progress-writing.ts#MspdiDurations` | -- | interface MspdiDurations |
 | `MspdiProgress` | file only | interface | `src/adapter/document-codec/mspdi-progress-writing.ts#MspdiProgress` | -- | interface MspdiProgress |
 | `mspdiProgressOf` | file only | function | `src/adapter/document-codec/mspdi-progress-writing.ts#mspdiProgressOf` | -- | function mspdiProgressOf(task: Task, within: WorkingCalendar): MspdiProgress |
 | `MspdiTaskDates` | file only | interface | `src/adapter/document-codec/mspdi-progress-writing.ts#MspdiTaskDates` | -- | interface MspdiTaskDates |
+| `NonWorkAssignment` | file only | interface | `src/adapter/document-codec/mspdi-progress-writing.ts#NonWorkAssignment` | -- | interface NonWorkAssignment |
+| `nonWorkValuesOf` | file only | function | `src/adapter/document-codec/mspdi-progress-writing.ts#nonWorkValuesOf` | -- | function nonWorkValuesOf( assignment: NonWorkAssignment, progress: MspdiProgress, passthrough: Passthrough, within: WorkingCalendar, ): readonly NonWorkValue... |
 | `workTextOf` | file only | function | `src/adapter/document-codec/mspdi-progress-writing.ts#workTextOf` | -- | function workTextOf(durationMinutes: number, unitsPercent: number): string |
 | `ClaimedFrame` | file only | interface | `src/adapter/document-codec/mspdi-slope-frames.ts#ClaimedFrame` | -- | interface ClaimedFrame |
 | `claimedFrames` | file only | function | `src/adapter/document-codec/mspdi-slope-frames.ts#claimedFrames` | -- | function claimedFrames(scheduleData: ScheduleData): FramesClaiming |
@@ -1693,8 +1697,10 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `WrittenSlopeValues` | file only | interface | `src/adapter/document-codec/mspdi-slope-frames.ts#WrittenSlopeValues` | -- | interface WrittenSlopeValues |
 | `writtenSlopeValues` | file only | function | `src/adapter/document-codec/mspdi-slope-frames.ts#writtenSlopeValues` | -- | function writtenSlopeValues(task: Task, frames: readonly ClaimedFrame[]): WrittenSlopeValues |
 | `contactOf` | file only | function | `src/adapter/document-codec/mspdi-tasks.ts#contactOf` | -- | function contactOf(names: readonly string[]): string \| undefined |
+| `isNonWorkResource` | file only | function | `src/adapter/document-codec/mspdi-tasks.ts#isNonWorkResource` | -- | function isNonWorkResource(resource: Resource \| undefined): boolean |
 | `MspdiAssignees` | file only | interface | `src/adapter/document-codec/mspdi-tasks.ts#MspdiAssignees` | -- | interface MspdiAssignees |
 | `mspdiAssigneesOf` | file only | function | `src/adapter/document-codec/mspdi-tasks.ts#mspdiAssigneesOf` | -- | function mspdiAssigneesOf(scheduleData: ScheduleData): MspdiAssignees |
+| `rebuiltAssignmentColumns` | file only | function | `src/adapter/document-codec/mspdi-tasks.ts#rebuiltAssignmentColumns` | -- | function rebuiltAssignmentColumns( assignment: Assignment, assignees: MspdiAssignees, progress: MspdiProgress, within: WorkingCalendar, ): readonly PlacedChi... |
 | `RemovedParentReference` | file only | interface | `src/adapter/document-codec/mspdi-tasks.ts#RemovedParentReference` | -- | interface RemovedParentReference |
 | `SkippedBaseline` | file only | interface | `src/entity/document-model/schedule/schedule.ts#SkippedBaseline` | -- | interface SkippedBaseline |
 | `SkippedPredecessorLink` | file only | interface | `src/adapter/document-codec/mspdi-tasks.ts#SkippedPredecessorLink` | -- | interface SkippedPredecessorLink |
@@ -1718,7 +1724,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `CostFieldTests` | file only | interface | `src/adapter/document-codec/read-omissions.ts#CostFieldTests` | -- | interface CostFieldTests |
 | `isOmittedRow` | file only | function | `src/adapter/document-codec/read-omissions.ts#isOmittedRow` | -- | function isOmittedRow(entity: string, integerOf: (elementName: string) => number \| null): boolean |
 | `withoutCostFieldValues` | file only | function | `src/adapter/document-codec/read-omissions.ts#withoutCostFieldValues` | -- | function withoutCostFieldValues(elements: readonly XmlElement[]): readonly XmlElement[] |
-| `withoutOmittedElements` | file only | function | `src/adapter/document-codec/read-omissions.ts#withoutOmittedElements` | -- | function withoutOmittedElements( element: XmlElement, isHeldRow: boolean, costFields: CostFieldTests, ): XmlElement |
+| `withoutOmittedElements` | file only | function | `src/adapter/document-codec/read-omissions.ts#withoutOmittedElements` | -- | function withoutOmittedElements( element: XmlElement, isHeldRow: boolean, costFields: CostFieldTests, isNonWorkResource = false, |
 
 ## ImageExporter (PI-21, `src/adapter/image-exporter/image-exporter.ts`)
 
@@ -3777,4 +3783,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1582 name(s) leave through a public entry (1026 of them published by table T-064), 1870 more are exported by a file and not by its entry.
+Totals: 1582 name(s) leave through a public entry (1026 of them published by table T-064), 1876 more are exported by a file and not by its entry.

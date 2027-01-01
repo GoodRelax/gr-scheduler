@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-h3DF4bMdubEIwXxQHuLebb46MPbZ2j98xddZKceIVs8='; script-src 'sha256-xHdLBJsiZACBk89vJrTS7f+NTNViOow1RqRLSpYReD4='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-h3DF4bMdubEIwXxQHuLebb46MPbZ2j98xddZKceIVs8='; script-src 'sha256-C+UWLQ+4U+xF1iMWS9Z/zGcGBGs4CPij9ooQvwVtvdw='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>GRS JSON Version Converter</title>
 <style>
@@ -657,7 +657,8 @@ const OMITTED_ELEMENTS = [
   {
     "entity": "Assignment",
     "elementPath": "Work",
-    "rowScope": "everyRow"
+    "rowScope": "everyRow",
+    "isKeptForNonWorkResource": true
   },
   {
     "entity": "Assignment",
@@ -753,7 +754,8 @@ const OMITTED_ELEMENTS = [
   {
     "entity": "Assignment",
     "elementPath": "Units",
-    "rowScope": "heldRow"
+    "rowScope": "heldRow",
+    "isKeptForNonWorkResource": true
   },
   {
     "entity": "Assignment",
@@ -842,6 +844,7 @@ var RETIRED_NOTE_KEYS = module_mspdi_read_omissions.RETIRED_NOTE_KEYS;
 /** @typedef {Record<string, unknown>} Fields */
 
 const COST_FIELD_KIND = 0
+const MATERIAL_RESOURCE = 0
 // Why: the MSPDI reader keeps an element that the drop empties, as the text of an empty element.
 const EMPTY_ELEMENT = ''
 const ROW_LISTS = /** @type {const} */ ([
@@ -873,11 +876,11 @@ const OMITTED_TASK_COLUMNS = Object.freeze(omissionsByEntity.Task
 const retiredTaskKeys = Object.freeze(RETIRED_NOTE_KEYS.filter(({ entity }) => entity === 'Task').map(({ key }) => key))
 const projectCostRule = omissionsByEntity.Project.find(({ rowScope }) => rowScope === 'costFieldOnly')
 
-/** @param {keyof typeof omissionsByEntity} entity @param {string} name @param {boolean} isHeldRow */
+/** @param {keyof typeof omissionsByEntity} entity @param {string} name @param {boolean} isHeldRow @param {boolean} isNonWorkResource */
 /** @purity pure */
-function isWholeMspdiElementOmitted(entity, name, isHeldRow) {
-  return omissionsByEntity[entity].some(({ elementPath, rowScope }) =>
-    elementPath === name && (rowScope === 'everyRow' || (rowScope === 'heldRow' && isHeldRow)))
+function isWholeMspdiElementOmitted(entity, name, isHeldRow, isNonWorkResource = false) {
+  return omissionsByEntity[entity].some(({ elementPath, rowScope, ...rule }) =>
+    elementPath === name && !(isNonWorkResource && 'isKeptForNonWorkResource' in rule) && (rowScope === 'everyRow' || (rowScope === 'heldRow' && isHeldRow)))
 }
 
 /** @param {string} name */
@@ -970,11 +973,13 @@ function withElementOmitted(value, path, keptValueOf) {
  * @param {keyof typeof omissionsByEntity} entity
  * @param {boolean} isHeldRow
  * @param {ReadonlySet<unknown>} costFieldIds
+ * @param {boolean} isNonWorkResource
  */
 /** @purity pure */
-function passthroughWithOmissions(passthrough, entity, isHeldRow, costFieldIds) {
+function passthroughWithOmissions(passthrough, entity, isHeldRow, costFieldIds, isNonWorkResource = false) {
   let kept = passthrough
-  for (const { path, rowScope } of omissionsByEntity[entity]) {
+  for (const { path, rowScope, ...rule } of omissionsByEntity[entity]) {
+    if (isNonWorkResource && 'isKeptForNonWorkResource' in rule) continue
     if (rowScope === 'everyRow' || (rowScope === 'heldRow' && isHeldRow)) {
       kept = withElementOmitted(kept, path, () => undefined)
     }
@@ -1012,6 +1017,13 @@ function passthroughWithNamespaceNote(passthrough) {
   if (!isFields(passthrough) || !Object.hasOwn(passthrough, 'xmlns')) return passthrough
   const { xmlns, ...kept } = passthrough
   return Object.hasOwn(kept, '#xmlns') ? kept : { ...kept, '#xmlns': xmlns }
+}
+
+// Spec: IMPS-878, AT-87, AT-88
+/** @param {unknown} resource @returns {resource is Fields} */
+/** @purity pure */
+function isNonWorkResource(resource) {
+  return isFields(resource) && (resource.type === MATERIAL_RESOURCE || resource.isCostResource === true)
 }
 
 // Why: the export can send every other assignment back as it came, so such a row keeps its own dates and units.
@@ -1055,6 +1067,7 @@ function scheduleWithMspdiOmissions(schedule) {
       .filter((id) => typeof id === 'string' && id.trim().length > 0))
 
   const heldAssignments = heldAssignmentsOf(schedule)
+  const nonWorkResourceUids = new Set(itemsOf(schedule.resources).filter(isNonWorkResource).map(({ uid }) => uid))
   for (const [entity, heldListKey, carriedListKey] of ROW_LISTS) {
     let count = 0
     for (const listKey of [heldListKey, carriedListKey]) {
@@ -1073,7 +1086,8 @@ function scheduleWithMspdiOmissions(schedule) {
         }
         const passthrough = isCarriedList ? row.mspdiElement : isFields(row.grs) ? row.grs.passthrough : undefined
         const isHeldRow = !isCarriedList && (entity !== 'Assignment' || heldAssignments.has(row))
-        const retained = passthroughWithOmissions(passthrough, entity, isHeldRow, costFieldIds)
+        const isNonWork = entity === 'Assignment' && isHeldRow && nonWorkResourceUids.has(row.resourceUid)
+        const retained = passthroughWithOmissions(passthrough, entity, isHeldRow, costFieldIds, isNonWork)
         if (isCarriedList && retained === undefined) {
           retainedRows.push(row)
           continue
@@ -2540,6 +2554,9 @@ function convertScheduleData(schedule, groups, sessionIdOf, notes) {
   put(out, 'passthroughResources', passthroughList(writtenResources, carriedOf('Resource'), 'precedingResourceUid'))
 
   // Assignments.
+  // Why: an assignment of a material or cost resource keeps its amount (IMPS-878).
+  const nonWorkResourceUids = new Set(arrayOf(schedule.resources)
+    .filter((row) => row.resourceKind === 0 || row.isCostResource === true).map((row) => row.uid))
   /** @type {({ uid: number } | { element: Obj })[]} */
   const writtenAssignments = []
   /** @type {Obj[]} */
@@ -2552,7 +2569,7 @@ function convertScheduleData(schedule, groups, sessionIdOf, notes) {
       put(assignment, 'taskUid', row.taskUid)
       put(assignment, 'resourceUid', row.resourceUid)
       put(assignment, 'grs', grsOf(passthroughOf(row, notes, `assignment ${row.uid}`, undefined, [],
-        (name) => isWholeMspdiElementOmitted('Assignment', name, false))))
+        (name) => isWholeMspdiElementOmitted('Assignment', name, false, nonWorkResourceUids.has(row.resourceUid)))))
       assignments.push(assignment)
       writtenAssignments.push({ uid: row.uid })
     } else {

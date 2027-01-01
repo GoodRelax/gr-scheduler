@@ -41,9 +41,9 @@ import {
 } from './mspdi-child-placement'
 import { claimedFrames, withSlopesReadToFit, writtenSlopeDefinitions } from './mspdi-slope-frames'
 import { firstUnusableScheduleValue, mspdiFault, parentsInFileOrder, readXml, writtenXml, type MspdiFault, type MspdiRefusalReason, type UnusableMspdiValue, type XmlElement } from './mspdi-xml'
-import { type MspdiAssignees, mspdiAssigneesOf, type RemovedParentReference, type SkippedBaseline, type SkippedPredecessorLink, type TasksReading, tasksFromRoot, writtenTasks } from './mspdi-tasks'
+import { isNonWorkResource, type MspdiAssignees, mspdiAssigneesOf, rebuiltAssignmentColumns, type RemovedParentReference, type SkippedBaseline, type SkippedPredecessorLink, type TasksReading, tasksFromRoot, writtenTasks } from './mspdi-tasks'
 import { mspdiCalendarOf } from './mspdi-progress-reading'
-import { FULL_ASSIGNMENT_PERCENT, latestTaskFinish, mspdiDateTimeOf, type MspdiProgress, workTextOf } from './mspdi-progress-writing'
+import { latestTaskFinish, mspdiDateTimeOf, type MspdiProgress } from './mspdi-progress-writing'
 import { calendarsFromRoot, exceptionDaysWithUnreadTimes, type ExceptionDayWithUnreadTimes, scheduleWithExportCalendar, writtenCalendars } from './mspdi-calendars'
 import { costDefinitionsFromRoot, costFieldsOf, type CostFieldTests, isOmittedRow, withoutCostFieldValues, withoutOmittedElements } from './read-omissions'
 
@@ -155,7 +155,7 @@ export function wholeNumberOf(raw: string | null | undefined): number | null {
 }
 
 /** @purity pure */
-function booleanOf(raw: string): boolean | null {
+export function booleanOf(raw: string): boolean | null {
   const trimmed = raw.trim()
   if (trimmed === '1' || trimmed === 'true') return true
   if (trimmed === '0' || trimmed === 'false') return false
@@ -505,12 +505,12 @@ function assignmentsFromRoot(
     return taskUid === null || !tasks.excludedTaskUids.has(taskUid)
   })
   const taskUids = new Set(tasks.rows.map(({ uid }) => uid))
-  const resourceUids = new Set(resources.rows.map(({ uid }) => uid))
+  const resourceByUid = new Map(resources.rows.map((resource) => [resource.uid, resource]))
   // Why: the export can send every other row back as it came, so such a row keeps its own dates and units.
   const rows = assignments.rows.map(/** @purity pure */ ({ row, element, consumed }): Assignment => {
-    const isAssignee = row.taskUid !== undefined && taskUids.has(row.taskUid)
-      && row.resourceUid !== undefined && resourceUids.has(row.resourceUid)
-    const kept = withoutOmittedElements(element, isAssignee, costFields)
+    const resource = row.resourceUid === undefined ? undefined : resourceByUid.get(row.resourceUid)
+    const isAssignee = row.taskUid !== undefined && taskUids.has(row.taskUid) && resource !== undefined
+    const kept = withoutOmittedElements(element, isAssignee, costFields, isAssignee && isNonWorkResource(resource))
     return { ...row, ...grsOfPassthrough(passthroughOf(kept, PATHS.assignment, consumed)) }
   })
   return { rows, carried, notices: assignments.notices }
@@ -831,7 +831,7 @@ function writtenProjectChildren(scheduleData: ScheduleData, lastSaved: string): 
     ['Calendars', writtenCalendars(schedule)],
     ['Tasks', tasks],
     ['Resources', writtenResources(schedule)],
-    ['Assignments', writtenAssignments(schedule, assignees, tasks.progressByUid)],
+    ['Assignments', writtenAssignments(schedule, assignees, tasks.progressByUid, within)],
   ] as const
   const listed = writtenLists(lists.map(([name, written]) => [name, written.elements] as const), carried)
   const elements = writtenChildren(PATHS.project, [...named, ...listed.collections], listed.rest)
@@ -906,30 +906,9 @@ function writtenResources(scheduleData: ScheduleData): WrittenElements {
   return splicedRows(rows, carriedRowsOf(scheduleData.passthroughResources, 'precedingResourceUid'), PATHS.resource)
 }
 
-const ASSIGNMENT_DATE_COLUMNS: ColumnPairs = [
-  ['start', 'Start'], ['finish', 'Finish'], ['actualStart', 'ActualStart'], ['actualFinish', 'ActualFinish'],
-]
-
 const EXCLUDED_ASSIGNMENT_PASSTHROUGH_CHILDREN: ReadonlySet<string> = new Set([
   'Units', 'Start', 'Finish', 'ActualStart', 'ActualFinish', 'Stop', 'Resume', 'ResumeValid', 'PercentWorkComplete',
 ])
-
-// Spec: EX-38, EX-39, DV-22, DV-23, DV-24
-/** @purity pure */
-function writtenAssignmentColumns(progress: MspdiProgress, unitsPercent: number): PlacedChild[] {
-  const named = [
-    leaf('Units', String(unitsPercent / FULL_ASSIGNMENT_PERCENT)),
-    ...writtenColumns(progress.dates, ASSIGNMENT_DATE_COLUMNS),
-  ]
-  const durations = progress.durations
-  if (durations === undefined) return named
-  return [
-    ...named,
-    leaf('ActualWork', workTextOf(durations.mspdiActualDurationMinutes, unitsPercent)),
-    leaf('RemainingWork', workTextOf(durations.remainingDurationMinutes, unitsPercent)),
-    leaf('Work', workTextOf(durations.durationMinutes, unitsPercent)),
-  ]
-}
 
 // Spec: EX-5, EX-14, EX-38, EX-39, EX-41, DF-3, IMPS-878
 /** @purity pure */
@@ -937,6 +916,7 @@ function writtenAssignments(
   scheduleData: ScheduleData,
   assignees: MspdiAssignees,
   progressByUid: ReadonlyMap<number, MspdiProgress>,
+  within: WorkingCalendar,
 ): WrittenElements {
   const rows: WrittenRow[] = []
   const resourceUids = new Set((scheduleData.resources ?? []).map(/** @purity pure */ (one) => one.uid))
@@ -950,10 +930,10 @@ function writtenAssignments(
       const asCame = writtenChildren(PATHS.assignment, writtenColumns(assignment, ASSIGNMENT_COLUMNS), assignment.grs?.passthrough ?? {})
       rows.push({ uid: assignment.uid, element: { name: 'Assignment', text: '', children: asCame } })
     }
-    if (assignment.taskUid === undefined || unitsPercent === undefined) continue
-    const progress = progressByUid.get(assignment.taskUid)
-    if (progress === undefined) continue
-    const named = [...writtenColumns(assignment, ASSIGNMENT_COLUMNS), ...writtenAssignmentColumns(progress, unitsPercent)]
+    const progress = assignment.taskUid === undefined ? undefined : progressByUid.get(assignment.taskUid)
+    const rebuilt = progress === undefined ? undefined : rebuiltAssignmentColumns(assignment, assignees, progress, within)
+    if (rebuilt === undefined) continue
+    const named = [...writtenColumns(assignment, ASSIGNMENT_COLUMNS), ...rebuilt]
     const children = writtenChildren(PATHS.assignment, named, carried)
     rows.push({ uid: assignment.uid, element: { name: 'Assignment', text: '', children } })
   }
