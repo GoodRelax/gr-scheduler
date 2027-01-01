@@ -1676,7 +1676,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `mspdiProgressOf` | file only | function | `src/adapter/document-codec/mspdi-progress-writing.ts#mspdiProgressOf` | -- | function mspdiProgressOf(task: Task, within: WorkingCalendar): MspdiProgress |
 | `MspdiTaskDates` | file only | interface | `src/adapter/document-codec/mspdi-progress-writing.ts#MspdiTaskDates` | -- | interface MspdiTaskDates |
 | `NonWorkAssignment` | file only | interface | `src/adapter/document-codec/mspdi-progress-writing.ts#NonWorkAssignment` | -- | interface NonWorkAssignment |
-| `nonWorkValuesOf` | file only | function | `src/adapter/document-codec/mspdi-progress-writing.ts#nonWorkValuesOf` | -- | function nonWorkValuesOf( assignment: NonWorkAssignment, { dates, durations }: MspdiProgress, passthrough: Passthrough, within: WorkingCalendar, ): readonly ... |
+| `nonWorkValuesOf` | file only | function | `src/adapter/document-codec/mspdi-progress-writing.ts#nonWorkValuesOf` | -- | function nonWorkValuesOf( assignment: NonWorkAssignment, progress: MspdiProgress, passthrough: Passthrough, within: WorkingCalendar, ): readonly NonWorkValue... |
 | `workTextOf` | file only | function | `src/adapter/document-codec/mspdi-progress-writing.ts#workTextOf` | -- | function workTextOf(durationMinutes: number, unitsPercent: number): string |
 | `ClaimedFrame` | file only | interface | `src/adapter/document-codec/mspdi-slope-frames.ts#ClaimedFrame` | -- | interface ClaimedFrame |
 | `claimedFrames` | file only | function | `src/adapter/document-codec/mspdi-slope-frames.ts#claimedFrames` | -- | function claimedFrames(scheduleData: ScheduleData): FramesClaiming |

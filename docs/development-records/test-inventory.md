@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 686 | 8851 | 9 | 0 | 13 | 6 |
+| `contract` | TS-5 | VT-2 | 686 | 8852 | 9 | 0 | 13 | 6 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 225 | 1491 | 2 | 0 | 0 | 0 |
 | `unit` | TS-6 | - | 346 | 5700 | 0 | 1 | 2 | 4 |
 | `use-case` | TS-1 | VT-1 | 23 | 41 | 0 | 0 | 0 | 0 |
-| **all** | | | 1286 | 16176 | 11 | 1 | 15 | 10 |
+| **all** | | | 1286 | 16177 | 11 | 1 | 15 | 10 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -860,7 +860,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-963-a-merge-again-finds-the-tasks-it-added-before.contract.test.ts` | 17 | FR-022, FR-058, UC-014 | - | - | MG-1, MG-3, MG-18 | - | - | - | - |
 | `tests/contract/cr-964-an-assignment-to-no-resource-is-not-written-back.contract.test.ts` | 8 | - | - | - | EX-5, EX-41, MR-4 | - | - | - | - |
 | `tests/contract/cr-965-gr-scheduler-cli-raises-a-minor-version.contract.test.ts` | 2 | FR-397 | - | - | - | - | - | - | - |
-| `tests/contract/cr-971-material-and-cost-assignments-keep-their-amount.contract.test.ts` | 12 | - | - | - | EX-14, EX-38, EX-39, EX-41 | - | - | - | - |
+| `tests/contract/cr-971-material-and-cost-assignments-keep-their-amount.contract.test.ts` | 13 | - | - | - | EX-14, EX-38, EX-39, EX-41 | - | - | - | - |
 | `tests/contract/dfc-1000-hf-10-the-open-all-stance-counts-every-placed-task-group.test.ts` | 10 | - | - | T-051, T-109 | HF-2, HF-10, IC-58, IC-74, RS-31 | - | - | - | - |
 | `tests/contract/dfc-1013-tl-12-the-delay-days-are-told-only-in-the-ez-6-tip.test.ts` | 8 | FR-047 | - | T-038, T-348 | DG-4, DX-10, EZ-6, OC-8, TL-12 | - | - | - | - |
 | `tests/contract/dfc-1015-fr-019-a-hidden-end-task-group-shrinks-the-frame.test.ts` | 5 | FR-019, UC-008 | - | - | - | - | - | - | - |

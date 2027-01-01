@@ -613,7 +613,7 @@ erDiagram
 | DV-19 | `Task` | `remainingDurationMinutes` | `Task/RemainingDuration` | GRS は全タスクの残りの期間を分で求めて `EX-9` の形式で書く（`EX-33`）。GRS は着手直後に `actualStop` から出力する `Finish` までの稼働時間の全部、完了時に 0 分を書く。 |
 | DV-20 | `Task` | `isResourceCalendarIgnored` | `Task/IgnoreResourceCalendar` | GRS は全タスクで担当のカレンダーを無視する指定を 1 と書く（`FR-057`）。 |
 | DV-21 | `Task` | `contact` | `Task/Contact` | GRS は `EX-50` に従って子を持つ親タスクの担当名を 255 文字まで書く。 |
-| DV-22 | `Assignment` | `actualWorkMinutes` | `Assignment/ActualWork` | GRS は実績の期間（分）に `DV-15` の値を掛ける（`EX-38`）。材料資源と費用資源の担当では、GRS は Work の原値に、タスクの期間に対する実績の期間の比を掛ける。 |
-| DV-23 | `Assignment` | `remainingWorkMinutes` | `Assignment/RemainingWork` | GRS は残りの期間（分）に `DV-15` の値を掛ける（`EX-38`）。材料資源と費用資源の担当では、GRS は Work の原値から `DV-22` の値を引く。 |
-| DV-24 | `Assignment` | `workMinutes` | `Assignment/Work` | GRS は `DV-22` と `DV-23` の和を `EX-9` の形式で書く（`EX-38`）。材料資源と費用資源の担当では、GRS は Work の原値を書く。原値が無い材料資源の担当では、GRS は Units の数を時間の数に置いた値を Work の原値の代わりに使う。 |
+| DV-22 | `Assignment` | `actualWorkMinutes` | `Assignment/ActualWork` | GRS は実績の期間（分）に `DV-15` の値を掛ける（`EX-38`）。材料資源と費用資源の担当では、GRS は `DV-24` の値に、タスクの期間に対する実績の期間の比を掛ける。 |
+| DV-23 | `Assignment` | `remainingWorkMinutes` | `Assignment/RemainingWork` | GRS は残りの期間（分）に `DV-15` の値を掛ける（`EX-38`）。材料資源と費用資源の担当では、GRS は `DV-24` の値から `DV-22` の値を引く。 |
+| DV-24 | `Assignment` | `workMinutes` | `Assignment/Work` | GRS は `DV-22` と `DV-23` の和を `EX-9` の形式で書く（`EX-38`）。材料資源と費用資源の担当では、GRS は Work の原値を書く。原値が無い材料資源の担当では、GRS は Units の数を時間の数に置いた値を Work の原値の代わりに使う。量が期間に比例する材料資源の担当では、GRS は Work の原値の代わりに、タスクの期間と Units の積を使う。 |
 | DV-25 | `Task` | `projectCalendarUid` | `Task/CalendarUID` | GRS は `EX-48` に従って出力するプロジェクトカレンダーの `UID` を使う。 |

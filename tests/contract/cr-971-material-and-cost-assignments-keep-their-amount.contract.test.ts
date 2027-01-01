@@ -1,4 +1,4 @@
-// File: cr-971-material-and-cost-assignments-keep-their-amount.contract.test: CR-971: MSPDI export writes the amount of a material or cost resource back and shares 100 % among the work resources alone (EX-14, EX-38, EX-39, EX-41, SCN-706, SCN-707, SCN-709, SCN-710, SCN-711).
+// File: cr-971-material-and-cost-assignments-keep-their-amount.contract.test: CR-971: MSPDI export writes the amount of a material or cost resource back and shares 100 % among the work resources alone (EX-14, EX-38, EX-39, EX-41, SCN-706, SCN-707, SCN-709, SCN-710, SCN-711, SCN-714, SCN-715).
 
 import { describe, expect, it } from 'vitest'
 
@@ -85,6 +85,12 @@ function finished(document: Document): Document {
 }
 
 /** @purity pure */
+function milestone(document: Document): Document {
+  const tasks = (document.scheduleData.tasks ?? []).map((task) => ({ ...task, milestone: true, finish: task.start }))
+  return { ...document, scheduleData: { ...document.scheduleData, tasks } }
+}
+
+/** @purity pure */
 function taskTexts(document: Document, name: string): readonly string[] {
   return elementTexts(taskElementOf(mspdiFromDocument(document, LAST_SAVED).text, TASK_UID), name)
 }
@@ -131,9 +137,20 @@ describe('CR-971: a material or cost assignment keeps its amount', () => {
     expect(document.scheduleData.assignments).toMatchObject([{ resourceUid: CONCRETE, grs: { passthrough: { Units: '10', Work: 'PT10H0M0S' } } }])
   })
 
-  it('EX-41 a finished task writes a material whose amount follows the duration', () => {
+  it('SCN-714 a material whose amount follows the duration goes out with the amount of the new duration', () => {
     const perDay = assignmentText(11, CONCRETE, '1.25', 'PT50H0M0S', '<HasFixedRateUnits>0</HasFixedRateUnits>')
-    expect(writtenOf(finished(imported([perDay])), CONCRETE)).toMatchObject({ Units: ['1.25'], ActualWork: ['PT50H0M0S'] })
+    expect(writtenOf(imported([perDay]), CONCRETE)).toMatchObject({ Units: ['1.25'], Work: ['PT50H0M0S'] })
+    const document = finished(imported([perDay]))
+    expect(taskTexts(document, 'Duration')).toEqual(['PT32H0M0S'])
+    expect(writtenOf(document, CONCRETE)).toEqual({ Units: ['1.25'], Work: ['PT40H0M0S'], ActualWork: ['PT40H0M0S'], RemainingWork: ['PT0H0M0S'] })
+  })
+
+  it('SCN-715 a milestone not started of a material alone goes out without the assignment, and the document keeps it', () => {
+    const document = milestone(imported([CONCRETE_10]))
+    expect(taskTexts(document, 'Duration')).toEqual(['PT0H0M0S'])
+    expect(writtenOf(document, CONCRETE)).toEqual(NO_ROW)
+    expect(document.scheduleData.assignments).toMatchObject([{ resourceUid: CONCRETE, grs: { passthrough: { Work: 'PT10H0M0S' } } }])
+    expect(writtenOf(milestone(imported([CONCRETE_10, SATO_ROW])), CONCRETE)).toMatchObject({ Units: ['10'], Work: ['PT10H0M0S'] })
   })
 
   it('SCN-710 a started task of a cost alone goes out without the assignment, and the document keeps it', () => {

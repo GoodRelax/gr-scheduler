@@ -256,35 +256,39 @@ const DEFAULT_UNITS = '1'
 const VARIABLE_RATE = '0'
 
 // Spec: EX-41
-// Why: Microsoft Project shortened a finished task of a material alone and lost the progress of a task of a cost alone (2027-01-01).
+// Why: Microsoft Project took the duration from a material alone when the task was finished or had none, and lost the progress of a cost alone (2027-01-01).
 /** @purity pure */
-function isLeftOut({ isCost, hasWorker }: NonWorkAssignment, dates: MspdiTaskDates, passthrough: Passthrough): boolean {
+function isLeftOut({ isCost, hasWorker }: NonWorkAssignment, { dates, durations }: MspdiProgress, followsDuration: boolean): boolean {
   if (hasWorker) return false
   if (isCost) return dates.actualStart !== undefined
-  return dates.actualFinish !== undefined && passthrough['HasFixedRateUnits'] !== VARIABLE_RATE
+  return !followsDuration && (dates.actualFinish !== undefined || durations?.durationMinutes === 0)
 }
 
 // Spec: EX-38
 /** @purity pure */
-function amountMinutesOf(isCost: boolean, units: string, work: unknown): number | null {
+function amountMinutesOf(isCost: boolean, units: string, work: unknown, unitMinutes: number): number | null {
   if (typeof work === 'string') return minutesOfDuration(work)
   const count = Number(units)
-  return isCost || !Number.isFinite(count) || count < 0 ? null : count * MINUTES_PER_HOUR
+  return isCost || !Number.isFinite(count) || count < 0 ? null : count * unitMinutes
 }
 
 // Spec: EX-14, EX-38, EX-39, EX-41
 /** @purity pure */
 export function nonWorkValuesOf(
   assignment: NonWorkAssignment,
-  { dates, durations }: MspdiProgress,
+  progress: MspdiProgress,
   passthrough: Passthrough,
   within: WorkingCalendar,
 ): readonly NonWorkValue[] | undefined {
-  if (isLeftOut(assignment, dates, passthrough)) return undefined
-  const { Units: heldUnits, Work: heldWork } = passthrough
+  const followsDuration = !assignment.isCost && passthrough['HasFixedRateUnits'] === VARIABLE_RATE
+  if (isLeftOut(assignment, progress, followsDuration)) return undefined
+  const { dates, durations } = progress
+  const { Units: heldUnits, Work } = passthrough
+  const heldWork = followsDuration ? undefined : Work
   const units = typeof heldUnits === 'string' ? heldUnits : DEFAULT_UNITS
   const named: readonly NonWorkValue[] = [['Units', units], ...stopAndResumeOf(dates, within)]
-  const amountMinutes = amountMinutesOf(assignment.isCost, units, heldWork)
+  const unitMinutes = followsDuration ? durations?.durationMinutes ?? 0 : MINUTES_PER_HOUR
+  const amountMinutes = amountMinutesOf(assignment.isCost, units, heldWork, unitMinutes)
   if (amountMinutes === null || durations === undefined) return named
   const work = typeof heldWork === 'string' ? heldWork : textOfSeconds(Math.round(amountMinutes * SECONDS_PER_MINUTE))
   return [...named, ...amountTextsOf(amountMinutes, durations), ['Work', work]]
