@@ -150,7 +150,7 @@ function step(session: ScreenSession, event: Loose): ReturnType<typeof advanceSc
 const OLDEST: Notification = { reason: 'RS-41', affectedCount: 3 }
 const NEWEST: Notification = { reason: 'RS-35', affectedCount: null }
 const ABSENT_REASON = 'RS-9'
-const TIMED: Notification = { reason: 'RS-65', affectedCount: null }
+const TIMED: Notification = { reason: 'RS-68', affectedCount: null }
 const HIDDEN_REASON = 'RS-27'
 
 const ON_SCREEN_VARIANTS: Record<string, readonly { label: string; value: Loose }[]> = {
@@ -158,8 +158,8 @@ const ON_SCREEN_VARIANTS: Record<string, readonly { label: string; value: Loose 
   shown: [
     { label: 'shown[RS-41]', value: { kind: 'shown', standing: [OLDEST] } },
     { label: 'shown[RS-41, RS-35]', value: { kind: 'shown', standing: [OLDEST, NEWEST] } },
-    { label: 'shown[RS-65]', value: { kind: 'shown', standing: [TIMED] } },
-    { label: 'shown[RS-41, RS-65]', value: { kind: 'shown', standing: [OLDEST, TIMED] } },
+    { label: 'shown[RS-68]', value: { kind: 'shown', standing: [TIMED] } },
+    { label: 'shown[RS-41, RS-68]', value: { kind: 'shown', standing: [OLDEST, TIMED] } },
   ],
 }
 

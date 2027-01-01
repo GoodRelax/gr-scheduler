@@ -2976,7 +2976,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `LINK_RELATION` | file only | const | `src/framework/dom-screen-surface/notifications-drawing.ts#LINK_RELATION` | -- | const LINK_RELATION = 'noopener noreferrer' |
 | `LINK_TARGET` | file only | const | `src/framework/dom-screen-surface/notifications-drawing.ts#LINK_TARGET` | -- | const LINK_TARGET = '_blank' |
 | `linkElement` | file only | function | `src/framework/dom-screen-surface/notifications-drawing.ts#linkElement` | -- | function linkElement( host: Document, address: string, words: string = address, |
-| `nextStepElement` | file only | function | `src/framework/dom-screen-surface/notifications-drawing.ts#nextStepElement` | -- | function nextStepElement(host: Document, text: string, link?: LinkedWords \| null): HTMLElement |
+| `nextStepElement` | file only | function | `src/framework/dom-screen-surface/notifications-drawing.ts#nextStepElement` | -- | function nextStepElement(host: Document, text: string, link?: LinkedWords \| null, placeStyle = ''): HTMLElement |
 | `notificationElement` | file only | function | `src/framework/dom-screen-surface/notifications-drawing.ts#notificationElement` | -- | function notificationElement(host: Document, notification: Notification): HTMLElement |
 | `helpWindowPainter` | file only | function | `src/framework/dom-screen-surface/open-modals-drawing.ts#helpWindowPainter` | -- | function helpWindowPainter(host: Document, helpLayer: HTMLElement) |
 | `modalElement` | file only | function | `src/framework/dom-screen-surface/open-modals-drawing.ts#modalElement` | -- | function modalElement( host: Document, modal: OpenModal, anchors: Map<string, HTMLElement>, ): DrawnModal |

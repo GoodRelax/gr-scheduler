@@ -10,9 +10,9 @@ You are an expert at reading and converting schedules. Read the attached schedul
 - Base year: [the year to use when the original does not show one, e.g. 2026]
 - Days off: [e.g. Saturdays and Sundays; if left blank, keep the base document's project calendar (Monday to Friday are working days)]
 - How to split task groups: [e.g. one task group per heading at the left edge / one task group per person; if blank, follow the original's layout]
-- Color mode: [palette / free; if blank, palette]
+- Color mode: [free / palette; if blank, free]
   - palette: a color is {"type": "palette", "name": N}, where N is the closest of these 10 names: "white" "black" "dimGray" (dark gray) "lightGray" (light gray) "red" "blue" "yellow" "green" "orange" "purple". The colors can be chosen again inside GRS later
-  - free: besides the palette colors, a color may be {"type": "custom", "light": {"hexColor": "#rrggbb"} } (lowercase hex, the light-theme color only; GRS calculates the dark side). Closer to the original, but the color is not one of GRS's choices
+  - free: write each color of the original as {"type": "custom", "light": {"hexColor": "#rrggbb"} } (lowercase hex, the light-theme color only; GRS calculates the dark side). Closer to the original, but the color is not one of GRS's choices
 
 # How to build it
 1. Copy the base document whole and change only the following. Leave every other value (calendars, grsJsonVersion and so on) unchanged.
@@ -21,6 +21,8 @@ You are an expert at reading and converting schedules. Read the attached schedul
    - scheduleData.tasks / taskGroups
    - scheduleData.resources / assignments, only when people can be read from the original
    - documentSettings.themeHue
+   - documentSettings.taskPlacementDirection: set "topToBottom"
+   - documentSettings.scheduleCanvasElements.isAssigneeLabelVisible: set true only when people are readable
    - documentStamp.lastEditedBy (leaving {"type": "agent", "name": "ai-conversion"} is fine)
 2. Schema rules
    - Every object has all of the schema's required keys and no key the schema does not list (additionalProperties is false).
@@ -36,7 +38,7 @@ You are an expert at reading and converting schedules. Read the attached schedul
    - style is {"color": the color of the original's task group band (background), chosen by the color mode}, except that a task group cannot be "black". Leave out style when the band has no color of its own.
    - Always have at least one task group.
 4. Keep horizontal lines (important)
-   - Within one task group, GRS stacks tasks automatically, earliest start first, into the first lane where they do not overlap, counted from the bottom (documentSettings.taskPlacementDirection "bottomToTop"; with "topToBottom", counted from the top). So items that sat in one horizontal line in the original can be pushed into different lanes by other items in the same task group. To keep such a line in one lane:
+   - Within one task group, GRS stacks tasks automatically, earliest start first, into the first lane where they do not overlap, counted from the top (documentSettings.taskPlacementDirection "topToBottom"; with "bottomToTop", counted from the bottom). So items that sat in one horizontal line in the original can be pushed into different lanes by other items in the same task group. To keep such a line in one lane:
    - Inside a heading row of the original, when two or more tasks or milestones sit in one horizontal line at the same height, treat them as one line. Their shapes may differ (a bar and a ◇ at the same height form one line together).
    - For each line, create a child task group one level below the heading task group (a task group whose parentTaskGroupId is the heading task group's id), and put every item of the line in that child task group. Put only that line's items in the child task group.
    - Give the child task groups siblingIndex 0, 1, 2 … from the line that is highest in the original.
@@ -78,13 +80,13 @@ You are an expert at reading and converting schedules. Read the attached schedul
    - Match color gradients to the original:
      - A gradient that fades into the background or transparency: use the strong end's color as the fill, and express the fading part as a slope from step 6.
      - A gradient between two colors: use the color covering more of the bar as the fill (the middle color if it is half and half), and list it under "Could not match".
-   - For the bar color used most in the original, write {"type": "theme"} instead of a palette color, and set documentSettings.themeHue to the closest of these 10 hue names: "blue" "blueGreen" "green" "yellowGreen" "yellow" "orange" "red" "redPurple" "purple" "indigo". A theme color is drawn in the theme hue, and actual bars and marks follow it. If the original is nearly colorless, leave themeHue at "blue".
+   - Set documentSettings.themeHue to the hue name closest to the bar color used most in the original. In palette color mode, write {"type": "theme"} instead of a palette color for the bar color used most. In free color mode, write {"type": "theme"} only when the original has no bar colors. The 10 hue names are "blue" "blueGreen" "green" "yellowGreen" "yellow" "orange" "red" "redPurple" "purple" "indigo". A theme color is drawn in the theme hue, and actual bars and marks follow it. If the original is nearly colorless, leave themeHue at "blue".
    - widthPx is the outline thickness compared within the original, as an integer from 1 to 10 (px). When you see three weights, thin / medium / thick, write 1 / 2 / 3. 1 when no difference is visible.
    - Shape of one style: {"taskShape": value above, "fill": {"color": color}, "stroke": {"color": color, "widthPx": weight} } (a milestone: milestoneShape in place of taskShape)
 9. People (only when readable)
    - scheduleData.resources gets {"uid": integer, "name": person's name, "type": 1, "isCostResource": false}, and scheduleData.assignments gets {"uid": integer, "taskUid": uid, "resourceUid": the person's uid}. These uids may be counted from 1 separately from tasks.
 10. project
-   - scheduleData.project: name and title are the schedule's title, startDate is the earliest planned start, statusDate is the day of the original's "today" line (left out if none).
+   - scheduleData.project: name and title are the schedule's title, startDate is the earliest planned start, statusDate is the day of the original's "today" line or status date (left out if none). When the original has no actual dates at all, the AI leaves statusDate out and reports the day of the "today" line under "Could not match". With a statusDate, GRS puts a delay mark on every task that has passed the planned start without an actual start.
    - documentSettings.themeHue as in step 8.
 
 # Rules for reading images
