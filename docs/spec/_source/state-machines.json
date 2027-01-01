@@ -654,6 +654,14 @@
        "ja": "画面は `CM-15` の結果で `rememberedActuals` を更新し、`writes` だけを文書に反映する。"
       }
      },
+     "documentReplacedByAnother": {
+      "evidence": [
+       "FR-107"
+      ],
+      "note": {
+       "ja": "`rememberedActuals` を空にする（`IMPS-2379`）"
+      }
+     },
      "themePreferenceChosen": {
       "effect": "storeThemePreference",
       "evidence": [
@@ -1792,6 +1800,20 @@
       ],
       "note": {
        "ja": "文書を置き換えて開いた（`RD-4`）か、新しく始めた（`RD-7`）差し替えが受け入れられた。「元に戻す」・やり直し・合流と重ね・画面と `Agent API` の書き込みでは送らない —— 領域 `notifications` の同じ鍵（書き込みの毎巡）とは別の出来事である"
+      }
+     },
+     "carries": []
+    },
+    {
+     "key": "documentReplacedByAnother",
+     "source": {
+      "kind": "effectResult",
+      "rows": [
+       "FR-081",
+       "FR-107"
+      ],
+      "note": {
+       "ja": "別の文書への置き換え（`IMPS-2376`）を文書に反映した。読み直しでは送らない（`IMPS-2379`）"
       }
      },
      "carries": []
