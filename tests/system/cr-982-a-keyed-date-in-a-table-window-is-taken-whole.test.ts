@@ -12,7 +12,8 @@ import { readDocumentOf } from './w3-t1-stage'
 let browser: Browser | null = null
 
 test.beforeAll(async () => {
-  browser = await launchReferenceBrowser()
+  // Why: TYPED is month first, and without a language the browser takes the one of the machine.
+  browser = await launchReferenceBrowser('en')
 })
 
 test.afterAll(async () => {

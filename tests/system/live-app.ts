@@ -32,9 +32,9 @@ export const CLEARING_UP_MS = 300_000
 /** @purity non-pure */
 export async function launchReferenceBrowser(language?: 'en' | 'en-GB' | 'ja'): Promise<Browser> {
   // Why: the order of the parts of a date entry follows the browser's own language: the flag on Windows, LANG on Linux.
-  const place = language === 'ja' ? 'ja_JP' : language === 'en-GB' ? 'en_GB' : null
+  const place = language === 'ja' ? 'ja_JP' : language === 'en-GB' ? 'en_GB' : language === 'en' ? 'en_US' : null
   const env = { ...process.env, LANG: `${place ?? ''}.UTF-8`, LANGUAGE: place ?? '', LC_ALL: `${place ?? ''}.UTF-8` } as Record<string, string>
-  const spoken = place === null ? {} : { args: [`--lang=${language ?? ''}`], env }
+  const spoken = place === null ? {} : { args: [`--lang=${place.replace('_', '-')}`], env }
   try {
     return await chromium.launch({ channel: REFERENCE_CHANNEL, ...spoken })
   } catch (cause) {
