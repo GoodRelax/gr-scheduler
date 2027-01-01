@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 694 | 8909 | 9 | 0 | 13 | 7 |
+| `contract` | TS-5 | VT-2 | 694 | 8912 | 9 | 0 | 13 | 7 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 232 | 1525 | 2 | 0 | 0 | 0 |
 | `unit` | TS-6 | - | 353 | 5774 | 0 | 1 | 2 | 5 |
 | `use-case` | TS-1 | VT-1 | 23 | 41 | 0 | 0 | 0 | 0 |
-| **all** | | | 1308 | 16342 | 11 | 1 | 15 | 12 |
+| **all** | | | 1308 | 16345 | 11 | 1 | 15 | 12 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -1111,7 +1111,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/t-671-the-legal-row-rule.contract.test.ts` | 2 | - | - | T-206, T-236, T-671 | S-149, S-437 | - | - | - | - |
 | `tests/contract/t-683-the-help-roster-blocks.contract.test.ts` | 3 | FR-036 | - | T-023, T-036, T-109, T-206, T-683 | AR-3, HF-1, HF-4, HF-10, IC-50, IC-60, IC-82, IC-91, S-216 | - | - | - | - |
 | `tests/contract/t-726-the-milestone-shapes-follow-the-glyphs.contract.test.ts` | 1 | FR-078 | - | T-726 | LF-10, LF-18 | - | - | - | - |
-| `tests/contract/t-735-the-word-manuscript-and-its-generator.contract.test.ts` | 4 | FR-038 | - | T-109, T-735 | - | - | - | - | - |
+| `tests/contract/t-735-the-word-manuscript-and-its-generator.contract.test.ts` | 7 | FR-038 | - | T-109, T-735 | - | - | - | - | - |
 | `tests/contract/t-737-the-raised-schema.contract.test.ts` | 4 | FR-024, FR-073 | - | T-372, T-736, T-737, T-738 | - | - | - | - | - |
 | `tests/contract/tree-state-machine.contract.test.ts` | 10 | FR-018, FR-031 | VT-2 | T-250, T-328, T-329, T-332 | AT-153, HF-8, IC-14, SD-3, SJ-2, SK-16c, ZE-2 | - | - | - | - |
 | `tests/contract/units.contract.test.ts` | 5 | - | - | T-062, T-074, T-075 | SU-1, SU-3 | - | - | - | - |

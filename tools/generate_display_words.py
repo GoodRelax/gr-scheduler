@@ -1308,7 +1308,12 @@ def word_problems(where, word):
 # keyNotation alone; every other word points at it with one of these marks, and
 # only in the fields whose reader puts the name in.
 KEY_NAME_MARK = re.compile(r'\{(?:primaryModifier|alternateModifier|reloadKeys)\}')
-BARE_KEY_NAME = re.compile(r'\b(?:Ctrl|Cmd|Alt)\b|\b(?:Control|Command|Option)\s*\+|[\u2303\u2318\u2325]')
+# A letter of Japanese is a word character to \b, so the edges are spelled out:
+# a key name that touches Japanese is found too. Control and Command count only
+# before a plus, for `Command Palette` is a screen word. Check 98
+# (check-screen-words-in-code.mjs) holds src/ to the same expression.
+BARE_KEY_NAME = re.compile(
+    r'(?<![A-Za-z0-9_])(?:(?:Ctrl|Cmd|Alt|Option)(?![A-Za-z0-9_])|(?:Control|Command)\s*\+)|[\u2303\u2318\u2325]')
 KEY_NAME_MARK_FIELDS = {'assignments': ('press',), 'questions': ('text',)}
 
 
