@@ -1,8 +1,8 @@
 # CR-985 —— 検索ウィンドウも、診断結果と進捗ステータスを別の列で示す
 
-> 状態　仕様だけを直した。コードは、`CR-980` のコードが入った後に別の席が直す。画面の言葉と保存の形の原稿（5 節）は、コードと同じ PR に入れる。持ち主への問い 2 つ（9 節）の答えが出るまで、`develop` に入れない。先に入れるなら、付録 A.3 に `OPQ` の行を足す。
+> 状態　仕様だけを直した。コードは、`CR-980` のコードが入った後に別の席が直す。画面の言葉と保存の形の原稿（5 節）は、コードと同じ PR に入れる。BGQA168 の 2 回目の答えが出るまで、`develop` に入れない。先に入れるなら、付録 A.3 に `OPQ` の行を足す。
 >
-> 根拠　持ち主の答え（2027-01-01、BGQA166 の問 4）: 「β版に間に合えばb  間に合わなければ、一旦a  あとでb.」。b は「検索ウィンドウも 2 列に分ける」である。
+> 根拠　持ち主の答え（2027-01-01、BGQA166 の問 4）: 「β版に間に合えばb  間に合わなければ、一旦a  あとでb.」。b は「検索ウィンドウも 2 列に分ける」である。BGQA168 の答え（2027-01-01）: 問 1「過去のことは気にせず、技術負債の無い、きれいな形で提案しろ。」、問 2「検索側も遅延診断と同じ構成にすべき。GRS JSONスキーマのキーや定義も同じにできるだろ？ タスク検索のときは、遅延診断結果は最後にやった遅延診断の結果ってことにすればよくない？」。
 >
 > 土台　PR 368 の枝の `d02da3a6b`（`CR-980` の仕様）。
 >
@@ -20,26 +20,29 @@
 ### ② レビュー観点のどの条項を当て、何が出たか
 
 - NDD の OKPN（1 つの名前に 1 種類の値）—— 保存の列の名 `progressStatus` は、検索ウィンドウでだけ、進捗ステータスのほかに遅れと診断の状態も持っていた。2 列に分けると、`progressStatus` はどの窓でも 5 つの進捗ステータスだけを持つ。
-- NDD の OMPV（1 つの値に 1 つの意味）—— 保存の値 `delay` は、列 `progressStatus` の中で「進捗の 1 つ」と「遅れの印」の 2 つの意味を載せていた。直した後の `delay` は、列 `diagnosisStatus` の「遅れ」だけを表す。診断結果の空は「どの診断結果にも当たらない」だけを表す。診断を出していない間も空は同じ字になるので、診断を出しているかは `IC-107` の見た目で読む。
+- NDD の OMPV（1 つの値に 1 つの意味）—— 保存の値 `delay` は、列 `progressStatus` の中で「進捗の 1 つ」と「遅れの印」の 2 つの意味を載せていた。直した後の `delay` は、列 `diagnosisStatus` の「遅れ」だけを表す。空の診断結果は「最後の遅延診断で、どの診断結果にも当たらない」を表す。診断していないことは、知らせの行（`SV-21`）が言う。
 - R1b（食い違い）—— `TL-8`（タスクの説明の状態の語）は `SQ-5` の判定順を借りていた。`SQ-5` が進捗だけになると `TL-8` の語が変わってしまうので、`TL-8` に判定の順を直に書いた。タスクの説明に出る語は変わらない。
 - R1a（要求の完全さ）—— 左に固定する列が窓より広いときの決まりが、検索ウィンドウには無かった（決定 5）。
-- R2 の互換性 —— 1 列の時に保存したフィルターを値ごとに分けるだけでは、「遅れだけを見る」フィルターが全部の行を隠す。`IMPS-2390` の ③ で防いだ。
+- R4（同じ物の写しを持たない）—— 2 つの列の値は、スキーマの説明の文、命令のスキーマ、`Agent API` の 3 つの型に別々に書いてあった。スキーマの定義 `DiagnosisStatus` と `ProgressStatus` の 2 つにまとめた（決定 8）。
 
 ### ③ 持ち主に**問わずに決めた**こと（**覆してよい**）
 
 - 決定 1 —— 診断結果の列（`SQ-15`）は、遅延診断レポートの `DT-1` と同じ 7 つの値を出す。今の検索ウィンドウは `Task Group Lanes` に描いた印に従うので、疑義・記載漏れ・遅延確定を出さず、予定の開始が基準日より後のタスクの診断も出さない。描いた印に合わせたままだと、2 つの窓の同じ見出しの列に違う値が出て、持ち主が b を選んだ訳に合わない。
-- 決定 2 —— 診断を出していない間も列を置き、遅れだけを出す。ほかの行は空にする。
+- 決定 2 —— 診断結果の列は、最後に行った遅延診断の結果だけを出す（`IMPS-2391`）。まだ診断していない間は、遅れも出さずに空にする。診断の前だけ今の遅れを出すと、診断の後の「遅れ」（診断した時の遅れ）と意味が変わる。
 - 決定 3 —— 遅れは診断結果の列だけに出す。進捗ステータスの列は 5 つの進捗ステータスだけを出す。
 - 決定 4 —— 列の順は、表示・診断結果・進捗ステータス・予実期間比・タスク種別・タスク。レポートの左の 6 列と同じである。
 - 決定 5 —— 左の 6 列を固定する。残りの幅が担当名の列の既定の幅（`S-467`、190px）より狭い間は、表示の列だけを固定する（決定 13）。コメントボックスの表は変えない。
 - 決定 6 —— 診断結果の列の幅は、設定値を持たせず、7 つの値の語で測る。窓を開いたまま診断を始めても、語が切れない。
 - 決定 7 —— 切れた文字の全文を、レポートと同じツールチップで出す（`SV-19`）。コメントボックスの表にも当てる。
-- 決定 8 —— 1 列の時の並べ替えは、進捗ステータスの列に残す。`2.0.0` のファイルでは、1 列の時の並べ替えと 2 列の並べ替えが同じ字になり、見分けられない。並べ替えは行を隠さないので、失う行は無い。
-- 決定 10 —— 1 列の時のフィルターが「遅れだけを見る」かどうかを、遅れでないタスクの進捗ステータスがすべて外れているかで見分ける（`IMPS-2390` の ③）。文書のすべてのタスクの進捗ステータスで見分けると、遅れのタスクだけが未着手の文書で、ほかの遅れの行が黙って消える。タスクの無い文書では見分けず、値を進捗ステータスの列に残す。
-- 決定 11 —— 変換のページは、`1.x` の画面が出していた進捗ステータスと遅れで見分ける（`IMPS-2291`）。換算で実績開始日を補うと進捗ステータスが変わるので、換算の後の値では見落とす。
-- 決定 12 —— 1 列の時に外した「ボトルネック」を、疑義か記載漏れのあるボトルネックにまで広げない。診断結果は `DT-1` の順で 1 つの値を選ぶので、外した行が「疑義」として一覧に出る場合がある。余分に出るだけで、3 つの新しい値が原因で隠れる行は無い。
+- 決定 8 —— 列の名（`diagnosisStatus`・`progressStatus`）、値、並べ替えの順を、スキーマの `$defs` の `DiagnosisStatus`（7 つ）と `ProgressStatus`（5 つ）の 1 か所に置く。値の並びが昇順の並べ替えの順である。列のフィルターの `hiddenValues` は、列の名で 2 つの定義を参照する（`IMPS-2390`）。
+- 決定 10 —— 前の形のフィルターを移す仕組みを持たない。`2.0.0` は公開前なので、定義に無い値を持つ見え方は、`OP-6` の今の決まりで既定値に戻り、文書は開く。新しい例外は要らない。
+- 決定 11 —— 変換のページは、`1.x` の検索ウィンドウの `progressStatus` のフィルターを外す（`IMPS-2291`）。並べ替え・ほかの列のフィルター・チェックは残す。
+- 決定 12 —— 結果が古いかは、診断が読む値（`scheduleData` と `delayDiagnosisSettings`）が診断した時と違うかで判じる（`IMPS-2392`）。フィルターを掛けただけで「古い」と言わない。「元に戻す」で値が戻れば、古くない。
 - 決定 13 —— 狭い窓の横の固定を、検索ウィンドウのタスクの表・診断結果の表・修正案の表・修正の記録の表で 1 つの決まり（`SV-20`）にまとめた。残りの幅が境より狭い間も、チェックボックスの列（`SQ-10`・`DT-8`・`FM-1`）だけは左に残す。`CR-980` の決まりでは、修正案の表は開いたときの幅（960px）で固定が全部外れ、右へ送ると「修正」のチェックが見えなくなる（PR 377 の実装者の報告）。修正の記録の表はチェックボックスの列を持たないので、前のとおり全部を送る。
-- 決定 9 —— `readSearchRows` の行に `diagnosisStatus` を足さない。診断の値を AI へ渡す道は `readDelayDiagnosis` の 1 つのままにする（`FR-134`）。問いの 2 つ目に出した。
+- 決定 9 —— AI の答えも同じキーと値にする。`readSearchRows` の行は `diagnosisStatus` を持ち、診断と進捗を混ぜていた `progressStatusMark` をやめる。`readDelayDiagnosis` の `diagnosisMarks`（`diagnosisMark`、4 つの値）を `diagnosisStatuses`（`diagnosisStatus`、7 つの値）に替える。`JDG-4398` で決めた名を替えるので、BGQA168 の 2 回目で聞く。
+- 決定 14 —— 診断の表示を終えても（`IC-40`）、診断結果を残す。別の文書を開くと捨てる。ファイルには保存しない（`IMPS-2391`）。
+- 決定 15 —— 診断結果の列にフィルターか並べ替えを掛けて保存した文書は、開くときに 1 回診断する（`OP-18`）。診断しないと、フィルターが全部の行を隠す。診断の印とレポートの窓は出さない。
+- 決定 16 —— スケジュールキャンバスのマークは、1 つのタスクに 1 つの絵のままにする（持ち主の答え）。タスクの説明の括弧の語（`TL-8`）は、マークの説明なので、マークと同じ 1 つの語のままにする（`JDG-2704`）。
 
 ### 扱わないこと
 
@@ -56,11 +59,12 @@
 | 2 列に分ける | 表 T-331 の `SQ-15`（新しい行）・`SQ-5`、`IMPS-622`、表 T-774 の前書き |
 | 固定・並べ替え・幅・全文 | `SV-6`・`SV-8`・`SV-18`・`SV-19`（新しい行） |
 | 狭い窓の横の固定 | `SV-20`（新しい行）。`SV-6`・`RW-10`・`IMPS-691` は `SV-20` を指す |
-| 前の形のファイル | `IMPS-2390`（新しい行）、`IMPS-2291`。変換の仕様の `JCR-39` は 5 節の原稿に入れた |
-| 開くときの順 | `OP-18` |
+| 1 つの定義 | `IMPS-2390`（新しい行）。スキーマと `Agent API` の原稿は 5 節 |
+| 最後の遅延診断の結果 | `IMPS-2391`・`IMPS-2392`（新しい行）、`SQ-15`、`SV-21`（新しい行）、`OP-18`、`delayDiagnosisEnded` の説明、`UF-233` |
+| 変換のページ | `IMPS-2291`。変換の仕様の `JCR-39` は 5 節の原稿に入れた |
 | タスクの説明の語を変えない | `TL-8`・`IMPS-622` |
 
-ほかに直した所: `_source/published-entries.json` の説明 4 つ、`_source/settings.json` の `S-470` の説明、`_source/glossary.json` の `searchWindowDiagnosisColumn`（新しい項目）と `searchWindowStatusColumn` の定義、`08-10-test.md` の `SCN-820`〜`SCN-843` と、列の数か古い列の名を書いていた `SCN-121`・`SCN-72` と、固定の決まりが変わる `SCN-781`。
+ほかに直した所: `_source/published-entries.json` の説明 3 つ、`_source/settings.json` の `S-470` の説明、`_source/glossary.json` の `searchWindowDiagnosisColumn`（新しい項目）と `searchWindowStatusColumn` の定義、`08-10-test.md` の `SCN-820`〜`SCN-843` と、列の数か古い列の名を書いていた `SCN-121`・`SCN-72` と、固定の決まりが変わる `SCN-781`。
 
 ### 1.1 測った数（2027-01-01、develop の `dist/index.html`、Chromium、書体は IPAGothic、字の段は 9px）
 
@@ -73,45 +77,56 @@
 
 ### 1.2 数の見込み
 
-要求 0、表 0、図 0、表の行 4（`SQ-15`・`SV-19`・`SV-20`・`IMPS-2390`。検査の `rows` は `IMPS` の行を数えないので 3 増える: 4037 → 4040）、場面 24。命令 0。`Agent API` の道具 0。この PR は `src/` を変えない。
+要求 0、表 0、図 0、表の行 7（`SQ-15`・`SV-19`・`SV-20`・`SV-21`・`IMPS-2390`・`IMPS-2391`・`IMPS-2392`。検査の `rows` は `IMPS` の行を数えないので 4 増える）、場面 24。命令 0。`Agent API` の道具 0。この PR は `src/` を変えない。
 
 ### 1.3 新しい ID が空いていること（2027-01-01、`d02da3a6b`、開いている PR 362・366・372・373）
 
-- `SQ-15`・`SV-19`・`SV-20` —— 今の最大は `SQ-14`・`SV-18`。
-- `IMPS-2390` —— 今の最大は `IMPS-2374`。PR 366 は `IMPS-2383` まで使う。
+- `SQ-15`・`SV-19`〜`SV-21` —— 今の最大は `SQ-14`・`SV-18`。
+- `IMPS-2390`〜`IMPS-2392` —— 今の最大は `IMPS-2374`。PR 366 は `IMPS-2383` まで使う。
 - `SCN-820`〜`SCN-843` —— 統括の席が `SCN-820` からと指定した。PR 372 は `SCN-819` まで、ほかの開いている PR（366・369・370・371・373・375）は `SCN-766` まで使う。PR 377 は 368 と同じ `SCN-800` まで使う。
 
 ## 2. 影響（`impact.py`・`induced.py`、2027-01-01）
 
 - `impact.py` —— `SQ-5` は要求 3 件・11 箇所、`SV-6` は 4 件・6 箇所、`SV-8` は 4 件・20 箇所。
 - `induced.py`（20 対象）—— 閉路は 1 つ、13 対象（`DT-1`・`DT-11`・`FR-133`・`FR-134`・`FR-151`・`RW-10`・`RW-21`・`SQ-10`・`SQ-5`・`SV-17`・`SV-18`・`SV-6`・`SV-8`）。同じ回で書いた。
-- GRS JSON —— 新しい名は無い。`searchWindow` の列の名が受け取る値に、レポートが前から使う `diagnosisStatus` を足す。形を広げるので、持ち主の答えを待つ（9 節）。
+- GRS JSON —— スキーマの定義の名 `DiagnosisStatus`・`ProgressStatus` が増える。`searchWindow` の列の名が受け取る値に、レポートが前から使う `diagnosisStatus` を足す。
 
 ### 2.1 保存済みのファイル
 
 | ファイル | 扱い |
 | --- | --- |
-| α 版、先行 β 版、`1.x`（公開中の `docs/grs-beta.html` は `1.1.0` を書く） | 変換のページを必ず通る。1 列の時の形だと分かっているので、フィルターを漏れなく分ける |
-| `2.0.0`（main に出していない develop の版） | 診断結果の 4 つの値を 1 つでも持つフィルターは、`GRS` が開くときに分ける |
-| `2.0.0` で、進捗ステータスの値だけを外したフィルター | 2 列の形と見分けられない。⚠️ 診断を出さずに「遅れだけ」を見ていたファイルは、開くと一覧が空になる。見出しは緑になり、`IC-153` で戻る。当たるのは develop の版で保存したファイルだけである |
-
-`IMPS-2390` の ③ に当たるフィルターは、診断を出していない間、1 列の時と同じ行を出す。④ に当たるフィルターは、遅れの行を失う場合がある。
-
-フィルターを 2 つの列に分けると、進捗ステータスの一部だけを外していたとき（例: 未着手だけ）、診断結果を持つ同じ進捗の行も一覧から消える。1 列の時は、遅れた未着手の行は「遅れ」として残っていた。2 列のフィルターは「両方を満たす行」だけを残すので、同じ一覧は作れない。
+| α 版、先行 β 版、`1.x`（公開中の `docs/grs-beta.html` は `1.1.0` を書く） | 変換のページが、検索ウィンドウの `progressStatus` の列のフィルターを外す |
+| `2.0.0`（main に出していない develop の版） | 特別に扱わない。`progressStatus` のフィルターが遅れか診断の値を持つと、`OP-6` により表の見え方が既定値に戻る。文書は開く |
 
 ### 2.2 Agent API・MCP・GRS Relay
 
-- `readSearchRows` —— 列の一覧に `diagnosisStatus` が 1 つ増える。行の形は変わらない。人の画面のフィルターと並べ替えに従うとき、`GRS` は診断結果の列を、診断を出していないときの値（遅れか空）で判じる。画面が診断を出している間に行がずれることは、前からの動きである。
-- `editTableWindow` —— 検索の表で `diagnosisStatus` を受け付けるようになる。命令のスキーマは原稿から作る。
-- `readTasks`・`showOnlyTasks`・`readDelayDiagnosis` —— 変わらない。
-- GRS Relay・GoodRelax Scheduler Command Line Interface —— 道具も引数も増えない。説明の文とスキーマが変わるので、コードの PR の後に組み直す。
+- `readSearchRows` —— 行の `progressStatusMark` が無くなり、`diagnosisStatus` が入る。答えに `lastDiagnosisState`（`notDiagnosed`・`current`・`outdated`）が増える。フィルターと並べ替えも最後の遅延診断の結果で判じるので、画面と AI の答えが同じ行になる（前からの食い違い F-14 も無くなる）。
+- `readDelayDiagnosis` —— `diagnosisMarks` が `diagnosisStatuses` に替わる。`applyFixProposals` の答えも同じ型を使う。毎回今のスケジュールを診断し、人の画面を替えないことは変わらない。
+- `readTasks` —— 値は変わらない。型の名 `ReadTaskProgressStatus` を `ProgressStatus` に替える。
+- `editTableWindow` —— 検索の表で `diagnosisStatus` を受け付け、2 つの列の値を定義で確かめる。
+- GRS Relay・GoodRelax Scheduler Command Line Interface —— 同じ答えを通すだけで、道具も引数も増えない。コードの PR の後に組み直す。
+
+### 2.2a 診断と進捗を 1 つの欄に混ぜている所（全部を見た結果）
+
+| 所 | 混ぜているか | 決めた形 |
+| --- | --- | --- |
+| 検索ウィンドウの列 `SQ-5` | 混ぜていた | 2 列に分けた |
+| GRS JSON の `searchWindow` の `progressStatus` の値 | 混ぜていた | 2 つの列に分け、定義を 1 つにする |
+| `readSearchRows` の `progressStatusMark` | 混ぜていた | やめて、`diagnosisStatus` を入れる |
+| `readDelayDiagnosis` の `diagnosisMarks` | 混ぜていないが、診断結果を 4 つの別の値で言う | `diagnosisStatuses` に替え、7 つの値にそろえる |
+| 遅延診断レポートの窓・コピー・エクスポート・`readTableRows` | `CR-980` で分けてある | 変えない。引数の説明の「status column」だけを直す |
+| `readDelayDiagnosis` の `delays`、`readTasks`、`setTaskProgressStatus` | 混ぜていない（進捗の値だけ） | 値の定義を `ProgressStatus` に寄せる |
+| GRS Relay・CLI | 自分の欄を持たない | 変えない |
+| スケジュールキャンバスのマーク | 1 つの絵に重ねている | 残す（持ち主の答え） |
+| タスクの説明の括弧の語（`TL-8`） | マークと同じ 1 語 | 残す（決定 16） |
+| 担当リストの状態の列 | 別の意味の列 | 対象にしない |
 
 ### 2.3 この PR で赤のままになる検査（コードの PR で緑に戻る）
 
 土台の赤は 5-10・27・58・97 である（土台の枝で走らせて確かめた）。この PR の後も同じ 4 つだけが赤で、増えた中身は次の 2 つである。
 
 - 検査 27 の `words` —— 辞書に `SQ-15` の語が無い。辞書の原稿は `src/` の生成物になるので、コードと同じ PR に入れる（規則 02 の 3.5）。
-- 検査 97 の `below-unbuilt` —— 401 から 405 に増える。足した 4 行にコードが無い。基準線は上げない。
+- 検査 97 の `below-unbuilt` —— 401 から 408 に増える。足した行にコードが無い。基準線は上げない。
 
 ## 3. 名の対応（NDD）
 
@@ -120,16 +135,22 @@
 | 検索ウィンドウの列 `SQ-15` | （無い） | 診断結果 / Diagnosis | 持ち主が `CR-980` で承認した `DT-1` の見出しと同じ語 |
 | 検索ウィンドウの列 `SQ-5` | 進捗ステータス / Progress Status | 変えない | `DT-11` と同じ語 |
 | 保存の列の名（`searchWindow`） | `progressStatus` | `diagnosisStatus` と `progressStatus` | レポートの窓と同じ名 |
+| スキーマの定義 | （無い。説明の文が値を並べていた） | `DiagnosisStatus`・`ProgressStatus` | `Agent API` の型と同じ名 |
+| `readSearchRows` の行 | `progressStatusMark` | `diagnosisStatus` | 保存の列の名と同じ |
+| `readSearchRows` の答え | （無い） | `lastDiagnosisState` | 新しい名。BGQA168 の 2 回目で聞く |
+| `readDelayDiagnosis` の答え | `diagnosisMarks` の `diagnosisMark` | `diagnosisStatuses` の `diagnosisStatus` | 保存の列の名と同じ。BGQA168 の 2 回目で聞く |
+| 画面の言葉 `searchWindow` | （無い） | `notDiagnosed`・`diagnosisOutdated` | 新しい文。BGQA168 の 2 回目で聞く |
 | 用語集の中の名 | （無い） | `searchWindowDiagnosisColumn` | 外に出ない名 |
 
 ## 4. 場面と試験
 
 | 場面 | 要る試験 |
 | --- | --- |
-| `SCN-820`〜`SCN-824`・`SCN-837`・`SCN-838` | contract: 7 つの診断結果と空、5 つの進捗、並べ替えの向き（ja と en）、診断の開始・やり直し・終わり、レポートの窓の操作 |
-| `SCN-825`・`SCN-826`・`SCN-828`・`SCN-833`・`SCN-834` | contract: 見え方を持つ 2.0.0 の GRS JSON を開き、フィルター・並べ替え・未保存・「元に戻す」を見る |
-| `SCN-827` | contract: 分けた後に保存した値 |
-| `SCN-829`・`SCN-835`・`SCN-836` | contract: 変換のページの 1.x から 2.0.0 と、変換した文書を開いた一覧 |
+| `SCN-820`〜`SCN-824`・`SCN-835`・`SCN-837`・`SCN-838` | contract: 7 つの診断結果と空、5 つの進捗、並べ替えの向き（ja と en）、診断の前・やり直し・終わり、古い結果の知らせ、基準日の無い診断、レポートの窓の操作 |
+| `SCN-825`・`SCN-828`・`SCN-833`・`SCN-834` | contract: 別の文書・保存した見え方・定義に無い値を持つ 2.0.0 の GRS JSON を開く |
+| `SCN-827` | contract: 診断した後に保存した値 |
+| `SCN-826`・`SCN-836` | contract: `readSearchRows` の行と `lastDiagnosisState`、AI の診断が人の画面を替えないこと |
+| `SCN-829` | contract: 変換のページの 1.x から 2.0.0 |
 | `SCN-842` | contract: `S-63` の真と偽でのタスクの説明 |
 | `SCN-781`・`SCN-843` | system: レポートの窓の 3 つの表の境目の前後と、修正案の表を右へ送った後のチェック |
 | `SCN-830`〜`SCN-832`・`SCN-839`〜`SCN-841` | system: 境目の前後と幅を変えた後の固定、既定の幅、ツールチップ、`Tab` |
@@ -138,11 +159,15 @@
 
 `studies/91-cr985-search-window-columns/code-seat-manuscripts.patch`。`CR-980` の `code-seat-manuscripts.patch` の後に `git apply` で当てる。写しの木で 2 つを順に当て、設定値・スキーマ・Agent API の生成器が通ることを確かめた。
 
-1. `_source/display-words.json` の `searchColumns` —— `SQ-5` の前に `SQ-15`（診断結果 / Diagnosis）を足す。
-2. `_source/settings.json` の `S-635` —— `columnFilters` と `columnSort` の `column` の `enum` に `"diagnosisStatus"` を足す（2 箇所）。
-3. 同じファイルの `hiddenValues` の `schemaNote` —— `progressStatus` の値を 5 つだけにし、検索ウィンドウで診断を出していない間の診断結果の値を 1 文足す。外に出る説明なので、確かめの席が見る。
-4. `_source/agent-api-members.json` の `readSearchRows` の説明。外に出る説明なので、確かめの席が見る。
-5. `tools/grs-json-converter/spec/grs-json-converter-spec-ja.md` の `JCR-39`。`tools/grs-json-converter` は GRS Relay の版の入力なので、この PR に入れると検査 85 が赤になる。版は統合役が上げるので、変換のコードと同じ PR に入れる。
+1. `_source/erd.json` —— スキーマの定義 `ProgressStatus` と `DiagnosisStatus`。
+2. `_source/settings.json` —— `S-635` の列の名に `diagnosisStatus`（2 箇所）、`ColumnFilter` の条件（列の名で `hiddenValues` の定義を選ぶ）、`hiddenValues` の説明。空のセルの書き方の食い違い（F-28）も直した。
+3. `_source/agent-api-members.json` —— `AM-19`・`AM-25`・`AM-28` の説明、`AV-9`・`AV-16`・`AV-31`・`AV-40`・`AV-43`・`AV-52`・`AV-53`（新しい行）。
+4. `_source/display-words.json` —— `SQ-15` と、`searchWindow` の `notDiagnosed`・`diagnosisOutdated`。`tools/generate_display_words.py` の部品の名の並びも直した。
+5. `_source/glossary.json`・`_source/published-entries.json` —— 上の名。
+6. `_source/grs-json-changes.json` —— `2.0.0` の `tableWindows` の行の `summary`。
+7. `tools/grs-json-converter/spec/grs-json-converter-spec-ja.md` の `JCR-39`。`tools/grs-json-converter` は GRS Relay の版の入力なので、この PR に入れると検査 85 が赤になる。
+
+写しの木で `CR-980` の原稿の後に当て、スキーマ・設定値・命令・`Agent API`・MCP の説明・画面の言葉・照合の生成器が通ることを確かめた。作ったスキーマの `ColumnFilter` は、`progressStatus` の `delay` と `diagnosisStatus` の `notStarted` を断り、`progressStatus` の `finished` と `diagnosisStatus` の `suspicion` を受けた（ajv）。外に出る説明と名を含むので、確かめの席が見る。
 
 ### 5.1 コードの所
 
@@ -150,22 +175,23 @@
 - `src/entity/document-model/schedule/schedule-search.ts` —— 検索の行に診断結果を持たせる。
 - `src/adapter/screen-renderer/search-table-filters.ts` —— 列、2 つの並べ替えの順、保存の名の対応。
 - `src/adapter/screen-renderer/search-window.ts` —— セル、印、幅を測る語、固定。`taskStateWordOf` は進捗ステータスマークの値を読むまま残す（`TL-8`）。
-- `src/adapter/screen-renderer/table-window.ts` —— `COLUMNS_OF_TABLE.searchWindow` と、`IMPS-2390` の分け方。分け方は、知らない列を捨てる `tableViewsOnTheirColumns` より先に当てる（`OP-18`）。
-- `src/framework/single-html-shell/tool-windows-hold.ts` —— 検索ウィンドウへ、印の表だけでなく診断の結果を渡す。
+- `src/adapter/screen-renderer/table-window.ts` —— `COLUMNS_OF_TABLE.searchWindow`。
+- `src/framework/single-html-shell/delay-diagnosis-hold.ts`・`src/use-case/diagnose-delay/held-delay-diagnosis.ts` —— `delayDiagnosisEnded` で診断の結果を捨てず、文書を置き換えたときに捨てる（`IMPS-2391`）。古いかを判じる（`IMPS-2392`）。
+- `src/framework/single-html-shell/tool-windows-hold.ts` —— 検索ウィンドウへ、印の表だけでなく最後の診断の結果と、古いかを渡す。
 - `src/framework/dom-screen-surface/table-window-grid-drawing.ts`・`search-window-drawing.ts`・`tooltips-drawing.ts` —— `CR-980` が作る 2 つの印の列・固定を外す判定・セルのツールチップを、検索ウィンドウにも使う。
 - `src/framework/dom-screen-surface/search-window-drawing.ts` の `setReportPinning`（PR 377 が足した）—— 固定を全部外す今の形を、チェックボックスの列だけを残す形に変え、検索ウィンドウの表にも使う（`SV-20`）。
-- `src/adapter/agent-api-endpoint/search-answer.ts` —— 列の一覧だけが増える。
-- `tools/grs-json-converter/semver-1-to-2.mjs` —— `IMPS-2291` の分け方。`withNewProgressKeys` がタスクを書き換える前の値で、進捗ステータスと遅れを求める。
+- `src/adapter/agent-api-endpoint/search-answer.ts` —— 行の `diagnosisStatus` と `lastDiagnosisState`。最後の遅延診断の結果をシェルから受ける。
+- `src/adapter/agent-api-endpoint/agent-api-members.ts` と、`readDelayDiagnosis`・`applyFixProposals` の答え —— `diagnosisStatuses`。レポートの表と同じ関数で値を求める。
+- `tools/generate_document_commands.py` と `_source/document-commands.json` の `CM-13` —— `progressStatus` の値を、写しではなくスキーマの `ProgressStatus` から起こす。
+- `tools/grs-json-converter/semver-1-to-2.mjs` —— `searchWindow` の `progressStatus` のフィルターを外す。
 
 ## 6. 統合役に書いてほしい台帳の文
 
-- `changelog.md` —— 検索ウィンドウのタスクの表に「診断結果」の列（`SQ-15`）を足し、「進捗ステータス」の列（`SQ-5`）を 5 つの進捗ステータスだけにした。1 列の時に保存したフィルターを、開くときと変換のページで 2 つの列に分ける（`IMPS-2390`・`IMPS-2291`）。狭い窓では、2 つの窓の表で、チェックボックスの列だけを横に固定し（`SV-20`）、切れた文字の全文をツールチップで出す（`SV-19`）。場面は `SCN-820`〜`SCN-843`、変えた場面は `SCN-781`（`CR-985`）。
+- `changelog.md` —— 検索ウィンドウのタスクの表に「診断結果」の列（`SQ-15`）を足し、「進捗ステータス」の列（`SQ-5`）を 5 つの進捗ステータスだけにした。診断結果は、最後に行った遅延診断の結果である（`IMPS-2391`・`IMPS-2392`・`SV-21`）。2 つの窓・GRS JSON・Agent API は、`DiagnosisStatus` と `ProgressStatus` の 1 つの定義を使う（`IMPS-2390`）。変換のページは 1.x の検索ウィンドウの `progressStatus` のフィルターを外す（`IMPS-2291`）。狭い窓では、2 つの窓の表で、チェックボックスの列だけを横に固定し（`SV-20`）、切れた文字の全文をツールチップで出す（`SV-19`）。場面は `SCN-820`〜`SCN-843`、変えた場面は `SCN-781`（`CR-985`）。
 - `rulings.md` —— BGQA166 の問 4 の持ち主の答え（上の根拠）。番号が付いたら、用語集の `searchWindowDiagnosisColumn` の `checkedBasis` に番号を書く（今は番号が無いので、キーを置いていない）。
-- `defects.md`（前からの 4 件。Codex の 1 回目のレビューで見つかった。番号は統合役が振る）
-  - F-14: `readSearchRows`（`AM-25`）の説明は「人が見ている表と同じ行が同じ順で返る」と言うが、遅延診断を出している間、GRS は診断の値を使わずに行を選ぶ。人の画面と AI の答えで行が違う場合がある。
+- `defects.md`（前からの 2 件。Codex の 1 回目のレビューで見つかった。番号は統合役が振る）
   - F-18: `tooltipDisplayStateMachine` は `allowed` と `dismissed` だけを持ち、`S-124` の待ちの開始・取消し・期限の到来を表に持たない。`EZ-2`・`RW-21`・`SV-19` が同じ待ちを使う。
   - F-20: 要求の親が `UC-nnn` を指し、正常に終わる道の ID（`UC-nnn.OK`）を指さない。`FR-151` だけでなく、仕様の親の 155 行がすべて同じ形である（`grep -h '\*\*ID\*\*: `UC-' docs/spec/*.md` で数えた）。
-  - F-28: 設定の原稿の `ColumnSort.column` の注は「値の全体が `null` のときは並べ替えていない」と言い、`hiddenValues` の注は「空のセルの項目は空の文字列」と言う。スキーマは `null` も空の文字列も受け付けず、並べ替えの省略と `isBlankHidden` で表す。
 
 ## 7. 仕様だけを当てたときに落ちる試験
 
@@ -173,7 +199,7 @@
 
 87 件のうち 1 件（`cr-793`、`TL-8` の文の引用）は、動きが変わらないので、この PR で引用を直して緑にした（`58 passed`）。残る 86 件のうち 25 件は `CR-980` の仕様だけで前から落ちる。61 件が、この CR で増えた分である。
 
-Codex のレビューを当てた後に、変えた行を引く試験 93 ファイルを走らせた。落ちる試験は上と同じで、増えた件は無い（`cr-793` の引用は新しい文に合わせた）。試験の全体は走らせ直していない。
+BGQA168 の答えを当てた後に、変えた行を引く試験 125 ファイルを走らせた: `Test Files 15 failed | 110 passed (125)`、`Tests 69 failed | 68140 passed | 18 expected fail | 4 skipped | 1 todo (68232)`。落ちたファイルと件数は下の表と同じで、増えた件は無い。試験の全体は走らせ直していない。
 
 | ファイル | 件数 | うち `CR-980` から |
 | --- | --- | --- |
@@ -205,44 +231,44 @@ Codex のレビューを当てた後に、変えた行を引く試験 93 ファ�
 
 ## 8. Codex の 1 回目のレビュー（30 件、2027-01-01）
 
-本物 23 件、違う 3 件、台帳 4 件。
+返事の時の判定は、本物 23 件、違う 3 件、台帳 4 件。BGQA168 の答えで、前のフィルターを移す仕組みをやめたので、F-2・F-3・F-4・F-5・F-6・F-11・F-12・F-19・F-22 の直しは対象の文ごと無くなった。F-14 と F-28 は、新しい形で直るので、台帳に載せない。
 
 | 指摘 | 判定 | 直した所か、訳 |
 | --- | --- | --- |
 | F-1 | 違う | 問いは BGQA168 に出してあり、答えの前に `develop` へ入れない。付録 A.3 は、決まらないまま本文に入れる点の一覧である。入れない条件を頭の「状態」に書いた |
-| F-2 | 本物 | `IMPS-2390` の ③ にタスクが 1 件以上ある条件を足した。`SCN-825` |
-| F-3 | 本物 | ① を、フィルターが持つ値だけを移す文にした。`SCN-825` |
-| F-4 | 本物 | 値が残らない枝を ② に分けた。`SCN-825`・`SCN-827` |
-| F-5 | 本物 | 前からある診断結果のフィルターとの足し方と `isBlankHidden` を書いた。`SCN-833` |
-| F-6 | 本物 | 動きは変えず、行が余分に出る場合を根拠と決定 12 に書いた。`SCN-838` |
+| F-2 | 本物 | 直した文を、移す仕組みと一緒に外した |
+| F-3 | 本物 | 直した文を、移す仕組みと一緒に外した |
+| F-4 | 本物 | 直した文を、移す仕組みと一緒に外した |
+| F-5 | 本物 | 直した文を、移す仕組みと一緒に外した |
+| F-6 | 本物 | 直した文を、移す仕組みと一緒に外した |
 | F-7 | 本物 | `published-entries.json` の 3 つの説明から、診断結果の列がレーンの印を読む記述を外した |
 | F-8 | 本物 | `TL-8` と `IMPS-622` を、印を描くかどうかによらない値で決める文にした。`SCN-842` |
 | F-9 | 本物 | `IMPS-622` は値の決まりを `SQ-15` に任せた |
 | F-10 | 本物 | `SQ-15` に、レポートの窓とフィルターによらないことを書いた。`SCN-837` |
-| F-11 | 本物 | `OP-18` に、分けてから捨てる順を書いた。`IMPS-2390` に `IMPS-1864`・`IMPS-1865` の例外と書いた。`SCN-834` |
-| F-12 | 本物 | `IMPS-2291` に、換算の前の値で判じることと求め方を書いた。`SCN-835` |
+| F-11 | 本物 | 直した文を、移す仕組みと一緒に外した |
+| F-12 | 本物 | 直した文を、移す仕組みと一緒に外した |
 | F-13 | 違う | 保存の形の原稿は `src/` の生成物になるので、規則 02 の 3.5 によりコードと同じ PR に入れる。5 節の原稿が両方の列挙と説明を持つ |
-| F-14 | 台帳 | 前からの食い違いである。6 節 |
+| F-14 | 台帳 → 直った | `readSearchRows` も画面も最後の遅延診断の結果で行を選ぶ（`IMPS-2391`）。`SCN-826` |
 | F-15 | 本物 | 根拠にならない 2 つの裁定を外した。正しい裁定の番号は 6 節で頼んだ |
 | F-16 | 違う | F-13 と同じ。辞書の行は 5 節の原稿が持つ |
 | F-17 | 本物 | `SV-18` の「いつも測る」を、ほかの列と同じ測り方に従う文にした。`SCN-840` |
 | F-18 | 台帳 | 前からの不足で、3 つの窓とアイコンの説明に当たる。6 節 |
-| F-19 | 本物 | `IMPS-2390` の正常な分岐を「〜とき」に直し、応答を枝ごとに分けた。1 つの行に文を並べる形は、表の行の今の書き方なので変えない |
+| F-19 | 本物 | 直した文を、移す仕組みと一緒に外した。1 つの行に文を並べる形は、表の行の今の書き方なので変えない |
 | F-20 | 台帳 | 仕様の全部の要求が同じ形である。6 節 |
-| F-21 | 本物 | 開く場面を `UC-018.OK`、保存の場面を `UC-011.OK` に移した。`SCN-836` を分けた |
-| F-22 | 本物 | `SCN-827` から、開く操作を確かめる `SCN-834` を分けた。`IMPS` のタグを足した |
-| F-23 | 本物 | `SCN-822` を開始・やり直し・終わりに分けた。`SCN-837`・`SCN-842` を足した |
+| F-21 | 本物 | 開く場面を `UC-018.OK`、保存の場面を `UC-011.OK` に置いた |
+| F-22 | 本物 | 直した文を、移す仕組みと一緒に外した |
+| F-23 | 本物 | `SCN-822` を診断の前・やり直し・終わりに分けた。`SCN-837`・`SCN-842` を足した |
 | F-24 | 本物 | `SCN-839`・`SCN-840` を足した |
 | F-25 | 本物 | `SCN-832` に待たないことを書き、`SCN-841` を足した。`Esc` と表を送る操作は、同じツールチップの `SCN-790` が持つ |
 | F-26 | 本物 | 前からだが小さいので直した。用語集の `searchWindowStatusColumn` の定義と `SCN-72` |
 | F-27 | 本物 | 前からだが小さいので直した。`SV-8` の根拠を 2 列に分け、`SQ-15` の根拠の遅れを 表 T-021b に従わせた |
-| F-28 | 台帳 | 前からの食い違いである。6 節 |
+| F-28 | 台帳 → 直った | `hiddenValues` の説明を、空のセルは `isBlankHidden` が持つ文に直した（5 節の原稿） |
 | F-29 | 本物 | 主語の無い文を直した |
-| F-30 | 本物 | `SV-19` と `IMPS-2390` の根拠に、訳と `CR-985` を書いた |
+| F-30 | 本物 | `SV-19` の根拠に、訳と `CR-985` を書いた |
 
 レビューに無かった直しが 1 つある: `SCN-121` は固定する列を「5 列」と書いていたので、数を書かない文にした。
 
 ## 9. 記録
 
 - 調べと下書きは Claude が直に行った —— クラウドの席に Codex の道具が無い。
-- ❓ 持ち主への問い 2 つ（`searchWindow` の列の名に `diagnosisStatus` を足すことと前のフィルターの移し方、`readSearchRows` の行）。文は共有フォルダの `b-bgqa168/q-search-columns.md` にある。仕様は推奨の案で書いた。
+- BGQA168 の 1 回目の答えで、3 つの問いに答えが出た: 問 1 はきれいな形の提案、問 2 は b と意見、問 3 は a。2 回目の票で、決めた形と新しい名の承認を聞く。仕様は推奨の案で先に直した。

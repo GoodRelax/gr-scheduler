@@ -1221,12 +1221,12 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec UIDs",
-   "count": 261
+   "count": 260
   },
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 1008
+   "count": 1006
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1386,7 +1386,7 @@
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec UIDs",
-   "count": 27
+   "count": 28
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -1879,7 +1879,7 @@
    "SP": 4,
    "SQ": 15,
    "ST": 10,
-   "SV": 20,
+   "SV": 21,
    "SX": 3,
    "TC": 12,
    "TD": 8,

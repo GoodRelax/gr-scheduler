@@ -7938,7 +7938,7 @@
       "OP-18"
      ],
      "xNote": {
-      "ja": "シェルが持っている診断と、実行のときに読んだ修正の記録を捨てる。窓は `delayDiagnosisReportWindowClosed` で閉じる"
+      "ja": "シェルは、実行のときに読んだ修正の記録を捨て、診断の結果を最後の遅延診断の結果として持ち続ける（`FR-130` の `IMPS-2391`）。窓は `delayDiagnosisReportWindowClosed` で閉じる"
      }
     }
    ],

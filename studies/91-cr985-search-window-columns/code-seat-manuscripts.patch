@@ -1,27 +1,292 @@
 diff --git a/docs/spec/_source/agent-api-members.json b/docs/spec/_source/agent-api-members.json
-index dd74ac5da..bfe120e14 100644
+index dd74ac5da..21f626af6 100644
 --- a/docs/spec/_source/agent-api-members.json
 +++ b/docs/spec/_source/agent-api-members.json
-@@ -616,7 +616,7 @@
+@@ -616,12 +616,12 @@
        "AI が列のフィルターと並べ替えを変えるのは `applyCommands` の `editTableWindow`（表 T-108 の `CM-112`）であり、人の画面の表も同じに変わる。",
        "タスクの行は `offset` から `limit` まで返す —— 上限 100 は、空の語の 1 行が約 445 字（1,000 行で 418,200 字を測った）なので約 4.5 万字に収める値である。",
        "答えはタスクの表の列の一覧（列の鍵 `columnKey`・画面の名・値の種類）と全部の行数と次の `offset` を持つ（`AV-16`）。",
 -      "⭐ ステータスの列（`SQ-5`）は、遅延診断を出していないときの値（行の `progressStatus` と `progressStatusMark` —— `AV-40`）で返す —— 診断の値（表 T-315 の `DG-1` 〜 `DG-3`）は `AM-19` の 表 T-317 の `DX-8` が返す（`FR-134` の、AI へ渡す道は 1 つ）。",
-+      "⭐ 進捗ステータスの列（`SQ-5`）は行の `progressStatus` で、遅れは行の `progressStatusMark`（`AV-40`）で返す。列の一覧は診断結果の列（`SQ-15`、`diagnosisStatus`）を持つが、行は `diagnosisStatus` を持たない —— 診断の値（表 T-315 の `DG-1` 〜 `DG-3`）は `AM-19` の 表 T-317 の `DX-8` が返す（`FR-134` の、AI へ渡す道は 1 つ）。",
-       "⚠️ 遅延診断はしない —— ステータスの遅れは、予定の日が基準日を過ぎたタスク・マイルストーン（表 T-021b）を返すだけであり、信用できない・要修正 (?)・ボトルネック・ボトルネック経路 (!!) は入らない。",
+-      "⚠️ 遅延診断はしない —— ステータスの遅れは、予定の日が基準日を過ぎたタスク・マイルストーン（表 T-021b）を返すだけであり、信用できない・要修正 (?)・ボトルネック・ボトルネック経路 (!!) は入らない。",
++      "⭐ 進捗ステータスの列（`SQ-5`）は行の `progressStatus`、診断結果の列（`SQ-15`）は行の `diagnosisStatus` で返す —— `diagnosisStatus` は、画面と同じく、最後の遅延診断の結果（`FR-130` の `IMPS-2391`）の値である。",
++      "⚠️ 遅延診断はしない —— 最後の遅延診断の結果が無いか、古いかを、答えの `lastDiagnosisState`（`AV-16`）で返す。",
        "`taskRowCount` は語と列のフィルターが残したタスクの行の数であり、マイルストーンも親タスクも 1 行に数える（マイルストーンの行は `milestone` が真）。",
        "`readSearchRows` は予定を `start`・`finish`（`SQ-3`・`SQ-4`）、予実期間比を `actualToPlannedDurationPercent`（`SQ-11`）、実績の開始と終了を `actualStart`・`actualFinish`（`SQ-12`・`SQ-13`）で返す。",
-@@ -630,7 +630,7 @@
+       "マイルストーンの `finish` は `start` と同じ値を持つ。",
+-      "正確な遅延の解析には遅延診断（`readDelayDiagnosis`、`AM-19`）が要る"
++      "今のスケジュールの診断結果は、遅延診断（`readDelayDiagnosis`、`AM-19`）が返す"
+      ],
+      "en": [
+       "Takes one word and returns the rows of the Search Window: the task table, one page at a time, and the comment-box table.",
+@@ -630,7 +630,8 @@
        "Up to limit task rows (at most 100) are returned from offset. The answer lists the task table's columns (columnKey, on-screen names, value type), the total task row count (taskRowCount) and the next offset. taskRowCount counts every task row the word and the filters keep, milestones and parent tasks included; a milestone row has milestone true.",
        "Each task row gives the plan in start and finish, Actual to Planned Duration in actualToPlannedDurationPercent and the actual dates in actualStart and actualFinish. A milestone has the same start and finish. The task table uses actualToPlannedDurationPercent for filtering and sorting.",
        "GRS calculates `actualToPlannedDurationPercent` as round(actual duration in minutes / planned duration in minutes * 100). An unstarted task has a value of 0. When planned duration is zero, a finished task has a value of 100 and an unfinished task has a value of 0. A finished task can have a value below or above 100. A task reaches completion only when `actualStart` and `actualFinish` have values. `actualStop` marks the last instant of actual work on an unfinished task. Only a suspended task has `isSuspended` set to true.",
 -      "The status column only compares dates with the status date; for the exact delay analysis call readDelayDiagnosis."
-+      "A progressStatusMark of delay only compares dates with the status date. The column list holds diagnosisStatus, but the rows do not hold diagnosisStatus. For the diagnosis of each task, call readDelayDiagnosis."
++      "Each task row gives the Progress Status in progressStatus and the Diagnosis in diagnosisStatus. diagnosisStatus holds the result of the last delay diagnosis of the open document, as the Search Window shows the result; diagnosisStatus is null when the last diagnosis found nothing for the task or when no diagnosis has run.",
++      "readSearchRows runs no delay diagnosis. lastDiagnosisState tells whether diagnosisStatus is usable: notDiagnosed (no result), current (the schedule is the same as at the last diagnosis) or outdated (the schedule has changed since the last diagnosis). For the diagnosis of the schedule as the schedule is now, call readDelayDiagnosis."
       ]
      },
      "source": {
+@@ -656,7 +657,7 @@
+      },
+      {
+       "name": "progressStatuses",
+-      "type": "readonly ReadTaskProgressStatus[]",
++      "type": "readonly ProgressStatus[]",
+       "meaning": {
+        "ja": "残す状態 —— 空なら絞らない",
+        "en": "The progress statuses to keep; an empty list narrows nothing"
+@@ -787,8 +788,8 @@
+       "name": "word",
+       "type": "string",
+       "meaning": {
+-       "ja": "表の入力欄と同じ読み方で行を絞る語 —— 空なら絞らない —— 状態の列（信頼できない など）で絞るには、その列のフィルターを `editTableWindow` で掛けて `followsScreenFiltersAndSort` を真で読む（CR-803）",
+-       "en": "Narrows the rows the way the table's search field does; an empty word narrows nothing. To narrow by a status column (for example Unreliable), set the status column's filter with editTableWindow through applyCommands, then read with followsScreenFiltersAndSort true"
++       "ja": "表の入力欄と同じ読み方で行を絞る語 —— 空なら絞らない —— 診断結果か進捗ステータスの列で絞るには、列のフィルターを `editTableWindow` で掛けて `followsScreenFiltersAndSort` を真で読む（CR-803）",
++       "en": "Narrows the rows the way the table's search field does; an empty word narrows nothing. To narrow by the Diagnosis column or the Progress Status column, set the column's filter with editTableWindow through applyCommands, then read with followsScreenFiltersAndSort true"
+       }
+      },
+      {
+@@ -882,8 +883,8 @@
+       "name": "parts",
+       "type": "readonly DelayDiagnosisPartName[]",
+       "meaning": {
+-       "ja": "残す部分の名（`findings`・`bottlenecks`・`endTaskDelays`・`diagnosisBlockers`・`diagnosisMarks`・`finishedDelayContributions`・`derivedParentTasks`・`delays`・`fixProposals`・`fixLogEntries`）—— 空なら全部、`isDiagnosed`・`statusDate`・`unreliableTaskCount` はいつも残す（CR-803）",
+-       "en": "Names of the parts to keep (findings, bottlenecks, endTaskDelays, diagnosisBlockers, diagnosisMarks, finishedDelayContributions, derivedParentTasks, delays, fixProposals, fixLogEntries); an empty list keeps everything. isDiagnosed, statusDate and unreliableTaskCount are always kept; a name outside the list is refused as malformedRequest"
++       "ja": "残す部分の名（`findings`・`bottlenecks`・`endTaskDelays`・`diagnosisBlockers`・`diagnosisStatuses`・`finishedDelayContributions`・`derivedParentTasks`・`delays`・`fixProposals`・`fixLogEntries`）—— 空なら全部、`isDiagnosed`・`statusDate`・`unreliableTaskCount` はいつも残す（CR-803）",
++       "en": "Names of the parts to keep (findings, bottlenecks, endTaskDelays, diagnosisBlockers, diagnosisStatuses, finishedDelayContributions, derivedParentTasks, delays, fixProposals, fixLogEntries); an empty list keeps everything. isDiagnosed, statusDate and unreliableTaskCount are always kept; a name outside the list is refused as malformedRequest"
+       }
+      },
+      {
+@@ -901,7 +902,7 @@
+       "遅延診断のレポート（`FR-134` の 表 T-317）を凍結した値で返す。",
+       "画面の値も文書も書かない。",
+       "正確な遅延の解析（信用できない値・ボトルネック・ボトルネック経路）はこの命令が返す。",
+-      "`readSearchRows`（`AM-25`）の遅れは基準日との比べだけである",
++      "`readSearchRows`（`AM-25`）の診断結果は、最後に画面で行った遅延診断の値である",
+       "量はすべて稼働の分である —— `dependencyDelayMinutes` は先行タスクに押された開始の遅れ、`internalDelayMinutes` は開始に予定の長さを足した時より見込みの終了が遅れる分（親タスクは 0）、`delayContributionMinutes` は各タスクが末端のタスク（マイルストーンと後続の無いタスク）の遅れに占める分を、届く `reachedEndTaskCount` 個の末端について足したもの（表 T-314 の `DQ-2` 〜 `DQ-4`）。",
+       "`endTaskDelays` は末端のタスクごとに、`endTaskDelayMinutes`（見込みの終了が予定の終了より遅れる分）と `delayContributions`（`endTaskDelayMinutes` の遅れを生んだタスクと、タスクごとの分）を持つ。",
+       "日に直すには文書の `Project.minutesPerDay`（空なら既定の値 —— 文書のスキーマの説明が持つ）で割る —— 画面は遅延寄与を切り上げた日で出す。",
+@@ -910,9 +911,9 @@
+       "タスクグループの先頭のマイルストーン（同じタスクグループに、マイルストーンの日より前に始まるタスクが無いもの）は日程の起点であり、先行が無くても診断阻害にしない（表 T-316 の `DW-3`、CR-817）。",
+       "`delays` は基準日に対して遅れた `Task` を 1 つに 1 つ並べる —— `taskUid`、`delayWorkingDays`（遅れの稼働日）、`progressStatus`（`inProgress` 進行中のまま予定の終了を過ぎた、`notStarted` 未着手のまま予定の開始を過ぎた、`suspendedWithResumeDate` 中断のまま再開予定を過ぎた —— 表 T-021b の `DL-1` 〜 `DL-3`）。",
+       "遅れの日数 `DX-10` は、予定の日から数えた量で、画面のイナズマ線の凹みとは別である —— `delayWorkingDays` は、`progressStatus` が指す予定の日（予定の終了・予定の開始・再開予定）から基準日までの稼働日であり、`delayWorkingDays` が最も大きいタスクと、イナズマ線が基準日より左へ最も深く凹む行のタスク（`FR-014` の 表 T-022 の頂点）は、違うことがある（`FR-047` の ⚠️）。",
+-      "`diagnosisMarks` は `Task` ごとの診断の印であり、`taskUid` と `diagnosisMark`（`unreliable` 信用できない・要修正、`bottleneck` ボトルネック、`bottleneckPath` ボトルネック経路、`delay` 遅れ —— 表 T-315 の `DG-1` 〜 `DG-4`）を持つ。",
++      "`diagnosisStatuses` は `Task` ごとの診断結果であり、`taskUid` と `diagnosisStatus`（`DiagnosisStatus`、`AV-53`）を持つ —— 遅延診断レポートの表の診断結果の列（`FR-134` の 表 T-347 の `DT-1`）と同じ値で、表に載る `Task` だけを並べる。",
+       "`findings` の `findingType` は矛盾・疑義・記載漏れを言い、`findingReason` は観点の名である（JDG-3285 —— 値に行 ID を出さない）。",
+-      "`delays`・`diagnosisMarks`・`diagnosisBlockers`・`delayContributions`・`bottleneckAncestorTaskUids` は `Task` を `uid` だけで指す —— 人に `Task` を見せるときは、`readTableRows`（`AM-28`）で遅延診断レポートの表を読む（行がタスクの名・診断結果・進捗ステータス・理由を人が見る語で持つ —— 遅れた `Task` を全部並べるときは、人が掛けた列のフィルターが行を隠すので `followsScreenFiltersAndSort` を偽にする）か、`readDocument`（`AM-3`）の `taskUids` で名を読み、`uid` だけを見せない（CR-879）。",
++      "`delays`・`diagnosisStatuses`・`diagnosisBlockers`・`delayContributions`・`bottleneckAncestorTaskUids` は `Task` を `uid` だけで指す —— 人に `Task` を見せるときは、`readTableRows`（`AM-28`）で遅延診断レポートの表を読む（行がタスクの名・診断結果・進捗ステータス・理由を人が見る語で持つ —— 遅れた `Task` を全部並べるときは、人が掛けた列のフィルターが行を隠すので `followsScreenFiltersAndSort` を偽にする）か、`readDocument`（`AM-3`）の `taskUids` で名を読み、`uid` だけを見せない（CR-879）。",
+       "長い並びの一部だけを人に見せるときは、並びの全部の件数を言う（CR-879）"
+      ],
+      "en": [
+@@ -927,9 +928,9 @@
+       "Two diagnosis blockers of the same causeType differ by causeTaskUid; the stoppedTaskUids of the two diagnosis blockers can be the same list, as for tasks whose dependencies form a loop.",
+       "delays lists every task that is Delayed against the status date, one entry per task: taskUid, delayWorkingDays (the working days of the delay) and progressStatus (inProgress: In progress past the planned finish; notStarted: Not started past the planned start; suspendedWithResumeDate: suspended past the planned resume date).",
+       "delayWorkingDays counts the working days from the planned date that progressStatus names (the planned finish, the planned start or the planned resume date) to the status date. The Progress Line on the screen shows a different amount: the task with the most delayWorkingDays can differ from the task where the Progress Line bends furthest to the left of the status date.",
+-      "diagnosisMarks gives the diagnosis mark of each task: taskUid and diagnosisMark (unreliable: Unreliable, fix needed; bottleneck: Bottleneck; bottleneckPath: Bottleneck path; delay: Delayed).",
++      "diagnosisStatuses gives the Diagnosis of each task that the Delay Diagnosis Report table lists: taskUid and diagnosisStatus (unreliable: Unreliable, fix needed; suspicion: Suspicion; omission: Omission; bottleneck: Bottleneck; bottleneckPath: Bottleneck path; delay: Delayed; finishedDelayContribution: Confirmed delay). A task has one diagnosisStatus: the first of the seven values, in the order above, that applies to the task.",
+       "In findings, findingType says contradiction, suspicion or omission, and findingReason names the viewpoint.",
+-      "delays, diagnosisMarks, diagnosisBlockers, delayContributions and bottleneckAncestorTaskUids name a task by uid alone. To show tasks to the person, for example the Delayed tasks, read readTableRows with table delayDiagnosisReport: each row of the Delay Diagnosis Report table carries the task name, the diagnosis, the progress status and the reason in the words the person sees. To list every Delayed task, pass followsScreenFiltersAndSort false, because the column filters the person set can hide rows. Otherwise read the task names with readDocument and taskUids. Show the person task names, never a uid alone.",
++      "delays, diagnosisStatuses, diagnosisBlockers, delayContributions and bottleneckAncestorTaskUids name a task by uid alone. To show tasks to the person, for example the Delayed tasks, read readTableRows with table delayDiagnosisReport: each row of the Delay Diagnosis Report table carries the task name, the diagnosis, the progress status and the reason in the words the person sees. To list every Delayed task, pass followsScreenFiltersAndSort false, because the column filters the person set can hide rows. Otherwise read the task names with readDocument and taskUids. Show the person task names, never a uid alone.",
+       "When you show only part of a long list, say how many entries the whole list holds."
+      ]
+     },
+@@ -2685,10 +2686,10 @@
+       }
+      },
+      {
+-      "name": "diagnosisMarks",
+-      "type": "readonly TaskDiagnosisMark[]",
++      "name": "diagnosisStatuses",
++      "type": "readonly TaskDiagnosisStatus[]",
+       "meaning": {
+-       "ja": "タスクごとの診断の印（`AV-31`、JDG-4398）"
++       "ja": "タスクごとの診断結果（`AV-31`）"
+       }
+      },
+      {
+@@ -2995,6 +2996,13 @@
+       "meaning": {
+        "ja": "続きの最初の位置 —— 続きが無ければ `null`"
+       }
++     },
++     {
++      "name": "lastDiagnosisState",
++      "type": "'notDiagnosed' | 'current' | 'outdated'",
++      "meaning": {
++       "ja": "最後の遅延診断の結果の状態（`FR-130` の `IMPS-2391`・`IMPS-2392`） —— `notDiagnosed` 結果が無い、`current` 診断した時と今でスケジュールが同じ、`outdated` 診断した後にスケジュールが変わった"
++      }
+      }
+     ],
+     "source": {
+@@ -3680,7 +3688,7 @@
+    },
+    {
+     "id": "AV-31",
+-    "name": "TaskDiagnosisMark",
++    "name": "TaskDiagnosisStatus",
+     "shape": "interface",
+     "declaredElsewhere": true,
+     "fields": [
+@@ -3692,15 +3700,15 @@
+       }
+      },
+      {
+-      "name": "diagnosisMark",
+-      "type": "'unreliable' | 'bottleneck' | 'bottleneckPath' | 'delay'",
++      "name": "diagnosisStatus",
++      "type": "DiagnosisStatus",
+       "meaning": {
+-       "ja": "信用できない・要修正、ボトルネック、ボトルネック経路、遅れ（表 T-315 の `DG-1`〜`DG-4`、JDG-4398）"
++       "ja": "診断結果（`AV-53`）"
+       }
+      }
+     ],
+     "source": {
+-     "ja": "`AV-9` ／ 表 T-315"
++     "ja": "`AV-9` ／ `FR-134` の 表 T-347 の `DT-1`"
+     }
+    },
+    {
+@@ -4219,16 +4227,16 @@
+      },
+      {
+       "name": "progressStatus",
+-      "type": "string",
++      "type": "ProgressStatus",
+       "meaning": {
+-       "ja": "進捗ステータス（`SQ-5`）—— `notStarted`・`inProgress`・`finished`・`suspendedWithoutResumeDate`・`suspendedWithResumeDate`（`setTaskProgressStatus` と同じ値、表 T-019a）"
++       "ja": "進捗ステータス（`SQ-5`、`AV-52`）"
+       }
+      },
+      {
+-      "name": "progressStatusMark",
+-      "type": "string",
++      "name": "diagnosisStatus",
++      "type": "DiagnosisStatus | null",
+       "meaning": {
+-       "ja": "進捗ステータスマーク —— `notStarted`・`inProgress`・`finished`・`suspended`・`delay`（表 T-021 の `PM-1a`・`PM-1`・`PM-2`・`PM-3`・`PM-4`、BGQA97 の問 1） —— `Agent API` の答えは遅延診断を出していないときの値で返すので、この 5 つだけを持つ（`AM-25`） —— 遅延診断の値 `unreliable`・`bottleneck`・`bottleneckPath`（JDG-3742・JDG-4398）は、画面の検索パネルが診断を受けたときだけ使い、`AM-19` が返す"
++       "ja": "診断結果（`SQ-15`、`AV-53`） —— 最後の遅延診断の結果の値であり、画面の列が空のとき `null`"
+       }
+      },
+      {
+@@ -4457,9 +4465,9 @@
+       }
+      },
+      {
+-      "type": "'diagnosisMarks'",
++      "type": "'diagnosisStatuses'",
+       "meaning": {
+-       "ja": "`AV-9` の `diagnosisMarks`"
++       "ja": "`AV-9` の `diagnosisStatuses`"
+       }
+      },
+      {
+@@ -4567,7 +4575,7 @@
+      },
+      {
+       "name": "progressStatus",
+-      "type": "ReadTaskProgressStatus",
++      "type": "ProgressStatus",
+       "meaning": {
+        "ja": "進み具合の状態 —— 選ばなかった列は持たない"
+       },
+@@ -4960,10 +4968,10 @@
+    },
+    {
+     "id": "AV-52",
+-    "name": "ReadTaskProgressStatus",
++    "name": "ProgressStatus",
+     "shape": "union",
+     "lead": {
+-     "ja": "`AM-39` の `progressStatuses` が名指せる進捗ステータスの名（表 T-019a）—— 次のどれか 1 つ"
++     "ja": "進捗ステータスの名（表 T-019a） —— `GRS JSON` のスキーマの `ProgressStatus` と同じ値 —— 次のどれか 1 つ"
+     },
+     "variants": [
+      {
+@@ -4984,21 +4992,76 @@
+        "ja": "完了"
+       }
+      },
++     {
++      "type": "'suspendedWithResumeDate'",
++      "meaning": {
++       "ja": "再開の予定日のある中断"
++      }
++     },
+      {
+       "type": "'suspendedWithoutResumeDate'",
+       "meaning": {
+        "ja": "再開の予定日の無い中断"
+       }
++     }
++    ],
++    "source": {
++     "ja": "`AM-25` ／ `AM-39` ／ `FR-010` の 表 T-019a"
++    }
++   },
++   {
++    "id": "AV-53",
++    "name": "DiagnosisStatus",
++    "shape": "union",
++    "lead": {
++     "ja": "診断結果の名（`FR-134` の 表 T-347 の `DT-1`） —— `GRS JSON` のスキーマの `DiagnosisStatus` と同じ値 —— 次のどれか 1 つ"
++    },
++    "variants": [
++     {
++      "type": "'unreliable'",
++      "meaning": {
++       "ja": "信用できない・要修正"
++      }
+      },
+      {
+-      "type": "'suspendedWithResumeDate'",
++      "type": "'suspicion'",
+       "meaning": {
+-       "ja": "再開の予定日のある中断"
++       "ja": "疑義"
++      }
++     },
++     {
++      "type": "'omission'",
++      "meaning": {
++       "ja": "記載漏れ"
++      }
++     },
++     {
++      "type": "'bottleneck'",
++      "meaning": {
++       "ja": "ボトルネック"
++      }
++     },
++     {
++      "type": "'bottleneckPath'",
++      "meaning": {
++       "ja": "ボトルネック経路"
++      }
++     },
++     {
++      "type": "'delay'",
++      "meaning": {
++       "ja": "遅れ"
++      }
++     },
++     {
++      "type": "'finishedDelayContribution'",
++      "meaning": {
++       "ja": "遅延確定"
+       }
+      }
+     ],
+     "source": {
+-     "ja": "`AM-39` ／ `FR-010` の 表 T-019a"
++     "ja": "`AM-19` ／ `AM-25` ／ `FR-134` の 表 T-347 の `DT-1`"
+     }
+    }
+   ]
 diff --git a/docs/spec/_source/display-words.json b/docs/spec/_source/display-words.json
-index cfc6c07e3..5d03017d0 100644
+index cfc6c07e3..57dca6348 100644
 --- a/docs/spec/_source/display-words.json
 +++ b/docs/spec/_source/display-words.json
 @@ -6870,6 +6870,13 @@
@@ -38,8 +303,278 @@ index cfc6c07e3..5d03017d0 100644
    {
     "specTableRowId": "SQ-5",
     "text": {
+@@ -7056,6 +7063,20 @@
+     "en": "No row in the table is checked, so the Schedule Filter would leave the schedule empty"
+    }
+   },
++  {
++   "part": "notDiagnosed",
++   "text": {
++    "ja": "遅延診断をしていないので、診断結果は空です",
++    "en": "Diagnosis is empty because no delay diagnosis has run"
++   }
++  },
++  {
++   "part": "diagnosisOutdated",
++   "text": {
++    "ja": "最後の遅延診断の後に、スケジュールが変わりました",
++    "en": "The schedule has changed since the last delay diagnosis"
++   }
++  },
+   {
+    "part": "scheduleFilterBar",
+    "text": {
+diff --git a/docs/spec/_source/erd.json b/docs/spec/_source/erd.json
+index dfd400ef2..1d7009190 100644
+--- a/docs/spec/_source/erd.json
++++ b/docs/spec/_source/erd.json
+@@ -4607,6 +4607,58 @@
+     "FR-156"
+    ]
+   },
++  {
++   "seat": 42,
++   "name": "ProgressStatus",
++   "kind": "type",
++   "description": {
++    "ja": "進捗ステータスの 5 つの値。並びは、昇順の並べ替えの順である",
++    "en": "The five Progress Status values, in ascending sort order."
++   },
++   "export": false,
++   "carry": false,
++   "schema": {
++    "type": "string",
++    "enum": [
++     "notStarted",
++     "inProgress",
++     "finished",
++     "suspendedWithResumeDate",
++     "suspendedWithoutResumeDate"
++    ]
++   },
++   "traces": [
++    "FR-010",
++    "FR-151"
++   ]
++  },
++  {
++   "seat": 43,
++   "name": "DiagnosisStatus",
++   "kind": "type",
++   "description": {
++    "ja": "診断結果の 7 つの値。並びは、昇順の並べ替えの順である",
++    "en": "The seven Diagnosis values, in ascending sort order."
++   },
++   "export": false,
++   "carry": false,
++   "schema": {
++    "type": "string",
++    "enum": [
++     "unreliable",
++     "suspicion",
++     "omission",
++     "bottleneck",
++     "bottleneckPath",
++     "delay",
++     "finishedDelayContribution"
++    ]
++   },
++   "traces": [
++    "FR-134",
++    "FR-151"
++   ]
++  },
+   {
+    "seat": 31,
+    "name": "MspdiValue",
+diff --git a/docs/spec/_source/glossary.json b/docs/spec/_source/glossary.json
+index 6d7a32422..a9d1f7f50 100644
+--- a/docs/spec/_source/glossary.json
++++ b/docs/spec/_source/glossary.json
+@@ -3900,8 +3900,8 @@
+     "ja": "ボトルネック経路"
+    },
+    "definition": {
+-    "en": "Bottleneck path: the ancestor tasks of a bottleneck, from the top of the WBS down to the bottleneck. readDelayDiagnosis marks the tasks of a bottleneck path with the diagnosis mark bottleneckPath in diagnosisMarks. The list bottleneckAncestorTaskUids of a bottleneck is a separate list: the ancestor tasks from the parent of the bottleneck up to the top.",
+-    "ja": "ボトルネック経路: WBS の上からボトルネックまでの、ボトルネックの祖先のタスク。readDelayDiagnosis は、ボトルネック経路のタスクに diagnosisMarks の診断の印 bottleneckPath を付ける。ボトルネックの bottleneckAncestorTaskUids は別の並びで、ボトルネックの親から最上位までの祖先のタスクを持つ。"
++    "en": "Bottleneck path: the ancestor tasks of a bottleneck, from the top of the WBS down to the bottleneck. readDelayDiagnosis marks the tasks of a bottleneck path with the diagnosisStatus bottleneckPath in diagnosisStatuses. The list bottleneckAncestorTaskUids of a bottleneck is a separate list: the ancestor tasks from the parent of the bottleneck up to the top.",
++    "ja": "ボトルネック経路: WBS の上からボトルネックまでの、ボトルネックの祖先のタスク。readDelayDiagnosis は、ボトルネック経路のタスクに diagnosisStatuses の診断結果 bottleneckPath を付ける。ボトルネックの bottleneckAncestorTaskUids は別の並びで、ボトルネックの親から最上位までの祖先のタスクを持つ。"
+    },
+    "xGroup": "scheduleConcepts",
+    "xParent": "delayDiagnosis",
+@@ -32129,21 +32129,17 @@
+    ]
+   },
+   {
+-   "key": "diagnosisMarks",
++   "key": "diagnosisStatuses",
+    "label": {
+-    "en": "diagnosisMarks",
+-    "ja": "diagnosisMarks"
++    "en": "diagnosisStatuses",
++    "ja": "diagnosisStatuses"
+    },
+    "definition": {
+-    "en": "The diagnosis mark of each task, as the Schedule Canvas draws the mark.",
+-    "ja": "タスクごとの診断マーク。スケジュールキャンバスが描くとおり。"
++    "en": "The Diagnosis of each task that the Delay Diagnosis Report table lists.",
++    "ja": "遅延診断レポートの表に載るタスクごとの診断結果。"
+    },
+    "xGroup": "valueTypes",
+    "xOwner": "DelayDiagnosisReport",
+-   "checkedBasis": [
+-    "JDG-4398",
+-    "JDG-4780"
+-   ],
+    "xSince": "2.0.0",
+    "xUses": [
+     "agentApi",
+@@ -32618,20 +32614,16 @@
+    ]
+   },
+   {
+-   "key": "taskDiagnosisMark",
++   "key": "taskDiagnosisStatus",
+    "label": {
+-    "en": "TaskDiagnosisMark",
+-    "ja": "TaskDiagnosisMark"
++    "en": "TaskDiagnosisStatus",
++    "ja": "TaskDiagnosisStatus"
+    },
+    "definition": {
+-    "en": "One task and the diagnosis mark that the Schedule Canvas draws on the task.",
+-    "ja": "タスク 1 つと、スケジュールキャンバスがそのタスクに描く診断マーク。"
++    "en": "One task and the Diagnosis of the task.",
++    "ja": "タスク 1 つと、タスクの診断結果。"
+    },
+    "xGroup": "valueTypes",
+-   "checkedBasis": [
+-    "JDG-4398",
+-    "JDG-4780"
+-   ],
+    "xSince": "2.0.0",
+    "xUses": [
+     "agentApi",
+@@ -32640,20 +32632,16 @@
+    ]
+   },
+   {
+-   "key": "diagnosisMark",
++   "key": "diagnosisStatus",
+    "label": {
+-    "en": "diagnosisMark",
+-    "ja": "diagnosisMark"
++    "en": "diagnosisStatus",
++    "ja": "diagnosisStatus"
+    },
+    "definition": {
+-    "en": "The diagnosis mark: unreliable, bottleneck, bottleneckPath or delay.",
+-    "ja": "診断マーク。unreliable・bottleneck・bottleneckPath・delay のどれか。"
++    "en": "The Diagnosis of a task: unreliable, suspicion, omission, bottleneck, bottleneckPath, delay or finishedDelayContribution. The same key and the same values name the Diagnosis column in the Search Window, the Delay Diagnosis Report and the answers of the Agent API.",
++    "ja": "タスクの診断結果。unreliable・suspicion・omission・bottleneck・bottleneckPath・delay・finishedDelayContribution のどれか。検索ウィンドウと遅延診断レポートの診断結果の列も、Agent API の答えも、同じキーと同じ値で表す。"
+    },
+    "xGroup": "valueTypes",
+-   "checkedBasis": [
+-    "JDG-4398",
+-    "JDG-4780"
+-   ],
+    "xSince": "2.0.0",
+    "xUses": [
+     "agentApi",
+@@ -33301,21 +33289,17 @@
+    ]
+   },
+   {
+-   "key": "progressStatusMark",
++   "key": "lastDiagnosisState",
+    "label": {
+-    "en": "progressStatusMark",
+-    "ja": "progressStatusMark"
++    "en": "lastDiagnosisState",
++    "ja": "lastDiagnosisState"
+    },
+    "definition": {
+-    "en": "The Progress Status Mark that the screen shows for the task: notStarted, inProgress, finished, suspended or delay.",
+-    "ja": "画面がタスクに出す進捗ステータスマーク。notStarted・inProgress・finished・suspended・delay のどれか。"
++    "en": "Whether GRS holds a result of the last delay diagnosis, and whether the schedule has changed since: notDiagnosed, current or outdated.",
++    "ja": "最後の遅延診断の結果があるかと、診断した後にスケジュールが変わったか。notDiagnosed・current・outdated のどれか。"
+    },
+    "xGroup": "valueTypes",
+-   "checkedBasis": [
+-    "JDG-3742",
+-    "JDG-4780",
+-    "JDG-4838"
+-   ],
++   "xOwner": "SearchWindowPage",
+    "xSince": "2.0.0",
+    "xUses": [
+     "agentApi",
+@@ -37550,8 +37534,8 @@
+     "ja": "readSearchRows"
+    },
+    "definition": {
+-    "en": "GRS returns one page of task rows and the comment box rows for the search word. An empty word matches all rows. GRS keeps the search field intact and applies the screen filters and sort by default. The caller can change the screen settings through editTableWindow. GRS returns up to limit tasks (maximum 100) from offset, column descriptions, taskRowCount including milestones and parent tasks, and the next offset. Each task row gives start, finish, actualStart, actualFinish and actualToPlannedDurationPercent. A milestone has matching start and finish. The status column compares dates with the status date. readDelayDiagnosis provides the full analysis.",
+-    "ja": "GRS は検索語に合うタスク一ページ分とコメントボックスの行を返す。空の語は全行に合う。GRS は検索欄を保ち、既定で画面の絞り込みと並べ替えを使う。呼び手は editTableWindow で画面の設定を変えられる。GRS は offset から limit 件まで（最大 100 件）のタスク、列の説明、マイルストーンと親を含む taskRowCount、次の offset を返す。各タスク行は start、finish、actualStart、actualFinish と予実期間比 actualToPlannedDurationPercent を持つ。マイルストーンの start と finish は一致する。状態の列は日付を基準日と比べる。readDelayDiagnosis は遅延診断の結果を返す。"
++    "en": "GRS returns one page of task rows and the comment box rows for the search word. An empty word matches all rows. GRS keeps the search field intact and applies the screen filters and sort by default. The caller can change the screen settings through editTableWindow. GRS returns up to limit tasks (maximum 100) from offset, column descriptions, taskRowCount including milestones and parent tasks, and the next offset. Each task row gives start, finish, actualStart, actualFinish and actualToPlannedDurationPercent. A milestone has matching start and finish. progressStatus gives the Progress Status, and diagnosisStatus gives the result of the last delay diagnosis of the open document. lastDiagnosisState tells whether GRS holds a result and whether the schedule has changed since. readDelayDiagnosis diagnoses the schedule as the schedule is now.",
++    "ja": "GRS は検索語に合うタスク一ページ分とコメントボックスの行を返す。空の語は全行に合う。GRS は検索欄を保ち、既定で画面の絞り込みと並べ替えを使う。呼び手は editTableWindow で画面の設定を変えられる。GRS は offset から limit 件まで（最大 100 件）のタスク、列の説明、マイルストーンと親を含む taskRowCount、次の offset を返す。各タスク行は start、finish、actualStart、actualFinish と予実期間比 actualToPlannedDurationPercent を持つ。マイルストーンの start と finish は一致する。progressStatus は進捗ステータスを、diagnosisStatus は開いている文書で最後に行った遅延診断の結果を持つ。lastDiagnosisState は、結果があるかと、診断した後にスケジュールが変わったかを言う。readDelayDiagnosis は今のスケジュールを診断する。"
+    },
+    "xGroup": "members",
+    "checkedBasis": [
+@@ -37910,8 +37894,8 @@
+     "ja": "readDelayDiagnosis"
+    },
+    "definition": {
+-    "en": "The delay diagnosis report as a frozen value: findings, unreliable values, bottlenecks and bottleneck paths, with the proposed fixes and the fix log; each fix log row says who made the fix (fixedBy: the person, or the AI and the name the AI gave when the AI connected). Changes neither the screen nor the document. readDelayDiagnosis is the only exact delay analysis. All amounts are working minutes. dependencyDelayMinutes is how far predecessors push the task's start; internalDelayMinutes is how far the task's projected finish runs past the task's start plus the task's planned length (0 for a parent task); delayContributionMinutes is the part of the delay of end tasks (milestones and tasks with no successor) the task causes, summed over the reachedEndTaskCount end tasks the task reaches. endTaskDelays holds, for each end task, endTaskDelayMinutes (the end task's projected finish past the end task's planned finish) and delayContributions (the tasks that caused the delay, with the minutes of each task). To turn minutes into days, divide by the document's project.minutesPerDay (when project.minutesPerDay is null, the value the description of project.minutesPerDay in the document schema gives); the screen shows a delay contribution rounded up to whole days. diagnosisBlockers lists where the diagnosis stopped, one entry per cause task: causeType tells why (contradiction: a task whose own values contradict each other; derivedParentUndetermined: a task whose parent cannot be inferred; milestoneWithoutPredecessor: a milestone with no predecessor); causeTaskUid is the cause task; stoppedTaskUids are the tasks left undiagnosed, the cause first. A milestone that heads the milestone's own task group (no task of the task group starts on an earlier day) is the schedule's origin: the milestone needs no predecessor and is no diagnosis blocker. Two diagnosis blockers of the same causeType differ by causeTaskUid; the stoppedTaskUids of the two diagnosis blockers can be the same list, as for tasks whose dependencies form a loop. delays lists every task that is Delayed against the status date, one entry per task: taskUid, delayWorkingDays (the working days of the delay) and progressStatus (inProgress: In progress past the planned finish; notStarted: Not started past the planned start; suspendedWithResumeDate: suspended past the planned resume date). diagnosisMarks gives the diagnosis mark of each task: taskUid and diagnosisMark (unreliable: Unreliable, fix needed; bottleneck: Bottleneck; bottleneckPath: Bottleneck path; delay: Delayed). In findings, findingType says contradiction, suspicion or omission, and findingReason names the viewpoint. delays, diagnosisMarks, diagnosisBlockers, delayContributions and bottleneckAncestorTaskUids name a task by uid alone. To show tasks to the person, for example the Delayed tasks, read readTableRows with table delayDiagnosisReport: each row of the Delay Diagnosis Report table carries the task name, the status and the reason in the words the person sees. To list every Delayed task, pass followsScreenFiltersAndSort false, because the column filters the person set can hide rows. Otherwise read the task names with readDocument and taskUids. Show the person task names, never a uid alone. When you show only part of a long list, say how many entries the whole list holds.",
+-    "ja": "遅延診断のレポートを凍結した値で返す。指摘・信用できない値・ボトルネック・ボトルネック経路と、修正案と修正の記録を含み、修正の記録の行は直した書き手（fixedBy）を持つ。画面も文書も変えない。正確な遅延の解析は readDelayDiagnosis だけが返す。量はすべて稼働の分である。dependencyDelayMinutes は先行タスクに押された開始の遅れ、internalDelayMinutes は開始に予定の長さを足した時より見込みの終了が遅れる分（親タスクは 0）、delayContributionMinutes は各タスクが末端のタスク（マイルストーンと後続の無いタスク）の遅れに占める分を、届く reachedEndTaskCount 個の末端について足したもの。endTaskDelays は末端のタスクごとに endTaskDelayMinutes と delayContributions を持つ。diagnosisBlockers は診断が止まった所の並びで、causeType（止まった訳）・causeTaskUid（原因のタスク）・stoppedTaskUids（診断しなかったタスク）を持つ。delays は基準日に対して遅れたタスクを並べ、diagnosisMarks はタスクごとの診断の印を持つ。findings の findingType は矛盾・疑義・記載漏れを言い、findingReason は観点の名である。uid だけで指すタスクを人に見せるときは、readTableRows か readDocument で名を読む。"
++    "en": "The delay diagnosis report as a frozen value: findings, unreliable values, bottlenecks and bottleneck paths, with the proposed fixes and the fix log; each fix log row says who made the fix (fixedBy: the person, or the AI and the name the AI gave when the AI connected). Changes neither the screen nor the document. readDelayDiagnosis is the only exact delay analysis. All amounts are working minutes. dependencyDelayMinutes is how far predecessors push the task's start; internalDelayMinutes is how far the task's projected finish runs past the task's start plus the task's planned length (0 for a parent task); delayContributionMinutes is the part of the delay of end tasks (milestones and tasks with no successor) the task causes, summed over the reachedEndTaskCount end tasks the task reaches. endTaskDelays holds, for each end task, endTaskDelayMinutes (the end task's projected finish past the end task's planned finish) and delayContributions (the tasks that caused the delay, with the minutes of each task). To turn minutes into days, divide by the document's project.minutesPerDay (when project.minutesPerDay is null, the value the description of project.minutesPerDay in the document schema gives); the screen shows a delay contribution rounded up to whole days. diagnosisBlockers lists where the diagnosis stopped, one entry per cause task: causeType tells why (contradiction: a task whose own values contradict each other; derivedParentUndetermined: a task whose parent cannot be inferred; milestoneWithoutPredecessor: a milestone with no predecessor); causeTaskUid is the cause task; stoppedTaskUids are the tasks left undiagnosed, the cause first. A milestone that heads the milestone's own task group (no task of the task group starts on an earlier day) is the schedule's origin: the milestone needs no predecessor and is no diagnosis blocker. Two diagnosis blockers of the same causeType differ by causeTaskUid; the stoppedTaskUids of the two diagnosis blockers can be the same list, as for tasks whose dependencies form a loop. delays lists every task that is Delayed against the status date, one entry per task: taskUid, delayWorkingDays (the working days of the delay) and progressStatus (inProgress: In progress past the planned finish; notStarted: Not started past the planned start; suspendedWithResumeDate: suspended past the planned resume date). diagnosisStatuses gives the Diagnosis of each task that the Delay Diagnosis Report table lists: taskUid and diagnosisStatus (unreliable: Unreliable, fix needed; suspicion: Suspicion; omission: Omission; bottleneck: Bottleneck; bottleneckPath: Bottleneck path; delay: Delayed; finishedDelayContribution: Confirmed delay). A task has one diagnosisStatus: the first of the seven values, in the order above, that applies to the task. In findings, findingType says contradiction, suspicion or omission, and findingReason names the viewpoint. delays, diagnosisStatuses, diagnosisBlockers, delayContributions and bottleneckAncestorTaskUids name a task by uid alone. To show tasks to the person, for example the Delayed tasks, read readTableRows with table delayDiagnosisReport: each row of the Delay Diagnosis Report table carries the task name, the status and the reason in the words the person sees. To list every Delayed task, pass followsScreenFiltersAndSort false, because the column filters the person set can hide rows. Otherwise read the task names with readDocument and taskUids. Show the person task names, never a uid alone. When you show only part of a long list, say how many entries the whole list holds.",
++    "ja": "遅延診断のレポートを凍結した値で返す。指摘・信用できない値・ボトルネック・ボトルネック経路と、修正案と修正の記録を含み、修正の記録の行は直した書き手（fixedBy）を持つ。画面も文書も変えない。正確な遅延の解析は readDelayDiagnosis だけが返す。量はすべて稼働の分である。dependencyDelayMinutes は先行タスクに押された開始の遅れ、internalDelayMinutes は開始に予定の長さを足した時より見込みの終了が遅れる分（親タスクは 0）、delayContributionMinutes は各タスクが末端のタスク（マイルストーンと後続の無いタスク）の遅れに占める分を、届く reachedEndTaskCount 個の末端について足したもの。endTaskDelays は末端のタスクごとに endTaskDelayMinutes と delayContributions を持つ。diagnosisBlockers は診断が止まった所の並びで、causeType（止まった訳）・causeTaskUid（原因のタスク）・stoppedTaskUids（診断しなかったタスク）を持つ。delays は基準日に対して遅れたタスクを並べ、diagnosisStatuses は、診断結果の表に載るタスクごとの診断結果を持つ。findings の findingType は矛盾・疑義・記載漏れを言い、findingReason は観点の名である。uid だけで指すタスクを人に見せるときは、readTableRows か readDocument で名を読む。"
+    },
+    "renames": [
+     {
+@@ -37950,8 +37934,8 @@
+     "ja": "parts"
+    },
+    "definition": {
+-    "en": "Names of the parts to keep (findings, bottlenecks, endTaskDelays, diagnosisBlockers, diagnosisMarks, finishedDelayContributions, derivedParentTasks, delays, fixProposals, fixLogEntries); an empty list keeps everything. isDiagnosed, statusDate and unreliableTaskCount are always kept",
+-    "ja": "残す部分の名前（findings、bottlenecks、endTaskDelays、diagnosisBlockers、diagnosisMarks、finishedDelayContributions、derivedParentTasks、delays、fixProposals、fixLogEntries）。空ならすべて残す。isDiagnosed、statusDate、unreliableTaskCount はいつも残す。"
++    "en": "Names of the parts to keep (findings, bottlenecks, endTaskDelays, diagnosisBlockers, diagnosisStatuses, finishedDelayContributions, derivedParentTasks, delays, fixProposals, fixLogEntries); an empty list keeps everything. isDiagnosed, statusDate and unreliableTaskCount are always kept",
++    "ja": "残す部分の名前（findings、bottlenecks、endTaskDelays、diagnosisBlockers、diagnosisStatuses、finishedDelayContributions、derivedParentTasks、delays、fixProposals、fixLogEntries）。空ならすべて残す。isDiagnosed、statusDate、unreliableTaskCount はいつも残す。"
+    },
+    "xGroup": "members",
+    "xParent": "readDelayDiagnosis",
+diff --git a/docs/spec/_source/grs-json-changes.json b/docs/spec/_source/grs-json-changes.json
+index d5107e93e..9c53736fb 100644
+--- a/docs/spec/_source/grs-json-changes.json
++++ b/docs/spec/_source/grs-json-changes.json
+@@ -102,7 +102,7 @@
+    "entity": "documentSettings",
+    "column": "tableWindows",
+    "rule": "IMPS-2291",
+-   "summary": "Renamed the column percentComplete in documentSettings.tableWindows to actualToPlannedDurationPercent."
++   "summary": "Renamed the column percentComplete in documentSettings.tableWindows to actualToPlannedDurationPercent. Added the column diagnosisStatus to searchWindow. progressStatus now holds only ProgressStatus values in every table window."
+   },
+   {
+    "grsJsonVersion": "2.0.0",
+diff --git a/docs/spec/_source/published-entries.json b/docs/spec/_source/published-entries.json
+index cc9de8872..58e463e66 100644
+--- a/docs/spec/_source/published-entries.json
++++ b/docs/spec/_source/published-entries.json
+@@ -506,11 +506,11 @@
+      }
+     },
+     {
+-     "name": "TaskDiagnosisMark",
++     "name": "TaskDiagnosisStatus",
+      "note": {
+       "ja": [
+        "型。",
+-       "タスクの診断マーク（表 T-400 の `AV-31` の形） —— `Agent API` の `readDelayDiagnosis` と `applyFixProposals` の答えが読む（CR-919）"
++       "タスクの診断結果（表 T-400 の `AV-31` の形） —— `Agent API` の `readDelayDiagnosis` と `applyFixProposals` の答えが読む（CR-919）"
+       ]
+      }
+     },
 diff --git a/docs/spec/_source/settings.json b/docs/spec/_source/settings.json
-index 2a1d44280..de3f9610e 100644
+index 2a1d44280..7059a0783 100644
 --- a/docs/spec/_source/settings.json
 +++ b/docs/spec/_source/settings.json
 @@ -2921,6 +2921,7 @@
@@ -58,17 +593,80 @@ index 2a1d44280..de3f9610e 100644
               "progressStatus",
               "actualToPlannedDurationPercent",
               "taskType",
-@@ -3215,7 +3217,7 @@
+@@ -3209,13 +3211,13 @@
+      "shape": "`ColumnFilter`",
+      "name": "`hiddenValues`",
+      "type": {
+-      "ja": "文字列の配列"
++      "ja": "値の一覧で印を外した値（表 T-330 の `SV-7`）。診断結果の列（`diagnosisStatus`）は `DiagnosisStatus` の値、進捗ステータスの列（`progressStatus`）は `ProgressStatus` の値、担当名の列は担当の名前を持つ。空のセルの項目（「（空白）」）は `hiddenValues` に入れず、`isBlankHidden` が持つ。⚠️ 担当を改名すると、外した名前は何にも当たらなくなる —— 読み替えない"
+      },
+      "note": {
        "ja": "値の一覧で印を外した値の語（表 T-330 の `SV-7`）。担当名の列では担当の名前、空のセルの項目（「（空白）」）は空の文字列。⚠️ 担当を改名すると、外した名前は何にも当たらなくなる —— 読み替えない"
       },
       "schemaNote": {
 -      "en": "Only when type is \"values\". The values whose rows the filter hides: the status key listed below for a status column, and the cell text as the table shows the text for any other column. \"progressStatus\": \"notStarted\", \"inProgress\", \"suspendedWithResumeDate\", \"suspendedWithoutResumeDate\", \"finished\", \"delay\", and, while GRS shows Delay Diagnosis results, the diagnosis marks \"unreliable\", \"bottleneck\", \"bottleneckPath\"; in delayDiagnosisReportWindow, \"progressStatus\" holds only \"notStarted\", \"inProgress\", \"suspendedWithResumeDate\", \"suspendedWithoutResumeDate\" and \"finished\"; \"diagnosisStatus\": \"unreliable\", \"suspicion\", \"omission\", \"bottleneck\", \"bottleneckPath\", \"delay\", \"finishedDelayContribution\"; \"taskType\": \"task\", \"milestone\"; \"resourceSelectionStatus\": \"selected\", \"notSelected\"."
-+      "en": "Only when type is \"values\". The values whose rows the filter hides: the status key listed below for a status column, and the cell text as the table shows the text for any other column. \"progressStatus\": \"notStarted\", \"inProgress\", \"suspendedWithResumeDate\", \"suspendedWithoutResumeDate\", \"finished\"; \"diagnosisStatus\": \"unreliable\", \"suspicion\", \"omission\", \"bottleneck\", \"bottleneckPath\", \"delay\", \"finishedDelayContribution\"; in searchWindow, while GRS shows no Delay Diagnosis results, the Diagnosis column holds only \"delay\" or an empty cell; \"taskType\": \"task\", \"milestone\"; \"resourceSelectionStatus\": \"selected\", \"notSelected\"."
++      "en": "Only when type is \"values\". The values whose rows the filter hides. For column \"progressStatus\": values of ProgressStatus. For column \"diagnosisStatus\": values of DiagnosisStatus. For column \"taskType\": \"task\", \"milestone\". For column \"resourceSelectionStatus\": \"selected\", \"notSelected\". For any other column: the cell text as the table shows the text. isBlankHidden covers the empty cells."
       },
       "required": false,
       "schema": {
+@@ -3516,6 +3518,42 @@
+           "isBlankHidden": false
+          }
+         }
++       },
++       {
++        "if": {
++         "properties": {
++          "column": {
++           "const": "progressStatus"
++          }
++         }
++        },
++        "then": {
++         "properties": {
++          "hiddenValues": {
++           "items": {
++            "$ref": "#/$defs/ProgressStatus"
++           }
++          }
++         }
++        }
++       },
++       {
++        "if": {
++         "properties": {
++          "column": {
++           "const": "diagnosisStatus"
++          }
++         }
++        },
++        "then": {
++         "properties": {
++          "hiddenValues": {
++           "items": {
++            "$ref": "#/$defs/DiagnosisStatus"
++           }
++          }
++         }
++        }
+        }
+       ]
+      }
+diff --git a/tools/generate_display_words.py b/tools/generate_display_words.py
+index 21d2c3c98..1305dee09 100644
+--- a/tools/generate_display_words.py
++++ b/tools/generate_display_words.py
+@@ -496,7 +496,7 @@ SEARCH_COLUMN_TABLE = 'T-331'
+ PROGRESS_STATUS_ROW = re.compile(r'^\| (PS-\d+[a-z]?) \|')
+ PROGRESS_STATUS_TABLE = 'T-019a'
+ SEARCH_WINDOW_PARTS = ('blank', 'noName', 'filterSearch', 'dateFrom', 'dateTo', 'showValue',
+-                      'hideValue', 'nothingChecked', 'scheduleFilterBar', 'scheduleFilterOff',
++                      'hideValue', 'nothingChecked', 'notDiagnosed', 'diagnosisOutdated', 'scheduleFilterBar', 'scheduleFilterOff',
+                       'tableNameSeparator')
+ # CR-760: the two values of the Task Type column (SQ-14 of table T-331, DT-9 of
+ # table T-347, FM-9 of table T-374): a task or a milestone (AT-30). The three
 diff --git a/tools/grs-json-converter/spec/grs-json-converter-spec-ja.md b/tools/grs-json-converter/spec/grs-json-converter-spec-ja.md
-index 48297efb5..34757e2ac 100644
+index 48297efb5..2f3028f64 100644
 --- a/tools/grs-json-converter/spec/grs-json-converter-spec-ja.md
 +++ b/tools/grs-json-converter/spec/grs-json-converter-spec-ja.md
 @@ -133,7 +133,7 @@ GRS（GoodRelax Scheduler）は、自分が作られた版の GRS JSON だけを
@@ -76,7 +674,7 @@ index 48297efb5..34757e2ac 100644
    - 表 T-762 の `MR-14` が除くタスクを、変換は残す（`CR-955` の決定 2。BGQA144 の問 1 の a、`JDG-5045`）。残す形は 4 つある: `start` が実績の終わりより後のタスク（`JCA-6`・`JCA-8`）、完了率だけのマイルストーン（`JCA-10`）、実績終了日の無い着手済みのマイルストーン（`JCA-2`・`JCA-4`・`JCA-8`）、`actualFinish` か `stop` が `actualStart` より前のタスク（`JCA-1`・`JCA-2`）。
  - `JCR-38` 完了率からの実績最終日 —— 段 `JCS-3` は、`JCA-3`・`JCA-9` の `actualStop` を、表 7 で決めた実績開始日から `round(予定の期間（分） × percentComplete ÷ 100)` 分の稼働時間を進めた瞬間とすること（GRS 本体の仕様の `MR-7`。`round` は小数第 1 位を四捨五入する、`IMPS-473`）。<br>段 `JCS-3` は、予定の期間を、`start` から `finish` までの稼働時間とすること。端の日が非稼働日なら、段 `JCS-3` は、端の日を稼働日の時間帯で稼働したものとして数え、間の非稼働日を数えないこと（`IMPS-460`・`IMPS-413`）。<br>段 `JCS-3` は、稼働時間を、GRS 本体の仕様の `IMPS-762` が選ぶ 1 つのプロジェクトカレンダー（`Project.calendarUid` が指すカレンダー。指す先が無ければ `isBaseCalendar` が `true` で `ordinal` が最小のカレンダー。どちらも無ければ 表 T-209 の既定）で数えること。<br>同じ稼働時間に当たる瞬間が複数あるとき、段 `JCS-3` は、最も早い瞬間を使うこと（`IMPS-421`）。<br>段 `JCS-3` は、計算した瞬間を `YYYY-MM-DDTHH:MM:SS` で書くこと。<br>もし次のどれかである場合、段 `JCS-3` は、`JCA-3`・`JCA-9` の `actualStop` に、書く実績開始日と同じ瞬間を書くこと: 計算した分が 0 である。`start`・`finish`・実績開始日のどれかを `JCR-41` で読めない。カレンダーに稼働時間が無い。計算した瞬間が GRS 本体の仕様の 表 T-214 の範囲を外れる（`JCR-43` が書き換える `2150-01-01T00:00:00` を除く）。<br>段 `JCS-3` は、GRS が `IMPS-412` に従って実績開始日と書いた `actualStop` から数える実績の長さが、進めた分と等しくなる `actualStop` を書くこと。
 -- `JCR-39` 設定と列の名 —— 段 `JCS-3` は、`documentSettings.scheduleCanvasElements` の `isPercentCompleteLabelVisible` を、同じ位置のキー `isActualToPlannedDurationLabelVisible` に替え、値を変えないこと（GRS 本体の仕様の `IMPS-2291`）。<br>段 `JCS-3` は、`documentSettings.tableWindows` のすべての窓の `columnFilters[].column` と `columnSort.column` の値 `percentComplete` を、`actualToPlannedDurationPercent` に替えること。
-+- `JCR-39` 設定と列の名 —— 段 `JCS-3` は、`documentSettings.scheduleCanvasElements` の `isPercentCompleteLabelVisible` を、同じ位置のキー `isActualToPlannedDurationLabelVisible` に替え、値を変えないこと（GRS 本体の仕様の `IMPS-2291`）。<br>段 `JCS-3` は、`documentSettings.tableWindows` のすべての窓の `columnFilters[].column` と `columnSort.column` の値 `percentComplete` を、`actualToPlannedDurationPercent` に替えること。<br>段 `JCS-3` は、`documentSettings.tableWindows.searchWindow` の `progressStatus` のフィルターを、`diagnosisStatus` と `progressStatus` の 2 つの列に分けること（分け方は GRS 本体の仕様の `IMPS-2291` と `IMPS-2390`）。<br>段 `JCS-3` は、`progressStatus` の並べ替えを変えないこと。
++- `JCR-39` 設定と列の名 —— 段 `JCS-3` は、`documentSettings.scheduleCanvasElements` の `isPercentCompleteLabelVisible` を、同じ位置のキー `isActualToPlannedDurationLabelVisible` に替え、値を変えないこと（GRS 本体の仕様の `IMPS-2291`）。<br>段 `JCS-3` は、`documentSettings.tableWindows` のすべての窓の `columnFilters[].column` と `columnSort.column` の値 `percentComplete` を、`actualToPlannedDurationPercent` に替えること。<br>段 `JCS-3` は、`documentSettings.tableWindows.searchWindow` の `columnFilters` から、`column` が `progressStatus` のフィルターを外すこと。
  - `JCR-40` 実績の換算の注 —— 段 `JCS-3` は、次のときに変換の注を出し、当たったタスクの uid を添えること（uid の添え方は `JCS-1` の注と同じ。1 つの注に当たったタスクは 1 行にまとめる）。段 `JCS-3` は、変換の注を、`JCR-33` と `JCR-35` の注の後に、下の表の行の順で並べること。<br>段 `JCS-3` は、キーの名だけを換えたとき、`JCR-39` の換算をしたとき、`resumeValid` を外したとき、変換した後の予実期間比と同じ `percentComplete` を外したとき、未着手のタスクの `percentComplete` の値 `0` を外したとき、対象の換算についての注を出さないこと。<br>進捗の値が変わるとき、段 `JCS-3` は、N3 か N6 を必ず出すこと —— `1.x` の `GRS` も、開くときに完了率を日付から数え直し、値が変わったタスクの件数を知らせていた。
  
    | 注 | 出すとき | 文 |

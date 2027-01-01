@@ -597,7 +597,7 @@
 | 出来事 | `hidden` | `shown` |
 | --- | --- | --- |
 | `screen/delayDiagnosisRunAsked` | → `shown` | → 自己（診断をやり直す。シェルが持っている診断を捨て、いまの文書で作り直す） |
-| `screen/delayDiagnosisEnded` | — | → `hidden`（シェルが持っている診断と、実行のときに読んだ修正の記録を捨てる。窓は `delayDiagnosisReportWindowClosed` で閉じる） |
+| `screen/delayDiagnosisEnded` | — | → `hidden`（シェルは、実行のときに読んだ修正の記録を捨て、診断の結果を最後の遅延診断の結果として持ち続ける（`FR-130` の `IMPS-2391`）。窓は `delayDiagnosisReportWindowClosed` で閉じる） |
 
 - `delayDiagnosisDisplayStateMachine.hidden` —— 初期。根拠 `S-445` ・ `FR-130`
 - `delayDiagnosisDisplayStateMachine.shown` —— 根拠 `S-445` ・ `FR-133`
