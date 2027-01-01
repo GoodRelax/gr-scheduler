@@ -1702,10 +1702,10 @@
      "origin": "Own",
      "exchange": "Calendars/Calendar/IsBaseCalendar",
      "meaning": {
-      "ja": "基準のカレンダーか"
+      "ja": "基準のカレンダーか。project.calendarUid のキーが無いとき、GRS は isBaseCalendar が true の最初のカレンダーを使う"
      },
      "schemaNote": {
-      "en": "Whether the calendar is a base calendar in MSPDI, not the calendar of one resource. When project.calendarUid names no calendar, GRS uses the first base calendar."
+      "en": "Whether the calendar is a base calendar in MSPDI, not the calendar of one resource. When the project.calendarUid key is absent, GRS uses the first base calendar."
      },
      "schema": {
       "type": "boolean",

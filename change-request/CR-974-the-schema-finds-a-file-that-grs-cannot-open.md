@@ -56,7 +56,7 @@
 
 ### 1.1 数の見込み
 
-要求 0、表 0、図 0、表の行 0、場面 3。GRS JSON のスキーマの説明の変更は 8、条件の追加は 3。画面の言葉・設定値・コマンド・`Agent API`・GRS JSON のキーの変更は 0。
+要求 0、表 0、図 0、表の行 0、場面 3。GRS JSON のスキーマの説明の変更は 9、条件の追加は 3。画面の言葉・設定値・コマンド・`Agent API`・GRS JSON のキーの変更は 0。
 
 ### 1.2 新しい ID が空いていること（2027-01-01、develop `22a6e157a` と、番号 300 以上の開いた PR で測った）
 
@@ -118,6 +118,7 @@ GRS の見本を 34 通りに壊して、両方の判定を比べた。
 | `documentStamp` | 説明を足す。最後に直した者、2 つの時刻、`fileSavedAt` を AI がどう書くかを言う（BGQA163 の問 6） | 「初見AIレビューが通っていたら、文言は上記でOK。2.0.0に入れろ」 |
 | `writerBuiltAt` | 説明の後ろに、AI は値を変えず、新しいファイルには書かない事を足す（BGQA163 の問 6） | 同上 |
 | `project.calendarUid` | 誤った説明を直す。前の文は、どの `uid` にも当たらない値なら別のカレンダーを使うと書いていた。GRS は、そのファイルを `IV-2` で断る。用語集の `projectCalendarUid` の同じ誤りも直す | 「上記説明を直せ。 その後、初見AIレビューさせろ」 |
+| `Calendar.isBaseCalendar`（PR 360 の取り込みの後） | 「When project.calendarUid names no calendar」を「When the project.calendarUid key is absent」に直す。前の文は、無い `uid` を書いたときとも読めた。初見の AI の試しはしていない | 「isBaseCalendar の説明を 1 か所、直してよい」 |
 
 ### 4.1 初見の AI の試し
 
