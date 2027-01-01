@@ -102,3 +102,37 @@ test('SCN-791 UC-015: a day typed into a bound of a date filter stays as typed',
     await close()
   }
 })
+
+test('SCN-791 UC-015: a day typed into a bound stays when the press that leaves it closes the filter', async () => {
+  const { page, close } = await reportOpened()
+  try {
+    await page.locator(START_FILTER).first().click()
+    await settle(page)
+    await typeDay(page, SINCE)
+    await page.locator('[data-role="Delay Diagnosis Report"] [data-search-word]').first().click()
+    await settle(page)
+    expect(await page.locator(SINCE).count(), 'the press outside closed the filter').toBe(0)
+    await page.locator(START_FILTER).first().click()
+    await settle(page)
+    expect(await page.locator(SINCE).first().inputValue()).toBe(TYPED_DAY)
+  } finally {
+    await close()
+  }
+})
+
+test('SCN-792 UC-015: Delete in the date of a fix proposal deletes no selected task', async () => {
+  const { page, close } = await reportOpened()
+  try {
+    const count = async (): Promise<number> => (await readDocumentOf(page)).scheduleData.tasks.length
+    const before = await count()
+    await page.keyboard.press('Control+a')
+    await pressEntrance(page, SHOW_PROPOSALS)
+    await page.locator(FIX_DATE).first().click({ position: { x: 12, y: 8 } })
+    await page.keyboard.press('Delete')
+    await settle(page)
+    expect(await page.locator('[data-confirmation-answer]').count(), 'nothing asks about a deletion').toBe(0)
+    expect(await count()).toBe(before)
+  } finally {
+    await close()
+  }
+})

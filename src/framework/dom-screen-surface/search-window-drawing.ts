@@ -49,6 +49,7 @@ import {
   panelPlacedOf,
   tableKeyOf,
   redrawInPlace,
+  drawnUnlessHeld,
   drawnWithRowRevealed,
   tableWindowPartAt,
 } from './table-window-reading'
@@ -562,7 +563,7 @@ function drawnAnew(host: Document, layer: HTMLElement, panel: TableWindowView, p
 // Spec: FR-151, SV-5, SV-9, SV-16, SV-18, IF-9
 // Trap: the table alone when nothing else moved; a rebuilt word field loses the caret and the typed word.
 /** @purity non-pure */
-export function searchWindowPainter(host: Document, layer: HTMLElement, onWordTyped: () => void, identity = SEARCH_WINDOW_IDENTITY, onRowsMoved: () => void = () => undefined) {
+export function searchWindowPainter(host: Document, layer: HTMLElement, onWordTyped: () => void, identity = SEARCH_WINDOW_IDENTITY, onRowsMoved: () => void = () => undefined, isEnterTaken = (): boolean => false) {
   let frameDrawn = ''
   let tableDrawn = ''
   let placed: PlacedWindow | null = null
@@ -572,7 +573,7 @@ export function searchWindowPainter(host: Document, layer: HTMLElement, onWordTy
   const keepFilterSearch = filterSearchKeeper(layer, filterLines.narrow)
   const textEntry = WINDOW_FOCUS.textEntryKeeper(host, layer)
   // Why: a settled day is no longer an unsettled edit, so Esc takes the field back to it, not past it (IN-4).
-  const filterChanges = filterChangeWatch(layer, () => (textEntry.forgetTextEntry(), onWordTyped()), identity.visibilityColumn, () => rows.listed())
+  const filterChanges = filterChangeWatch(layer, () => (textEntry.forgetTextEntry(), onWordTyped()), identity.visibilityColumn, () => rows.listed(), { host, isEnterTaken })
   const sizes = tableSizingKeeper(host, layer)
 
   /** @purity non-pure */
@@ -604,7 +605,7 @@ export function searchWindowPainter(host: Document, layer: HTMLElement, onWordTy
   }
 
   return {
-    draw: drawnWithRowRevealed(draw, rows.reveal),
+    draw: drawnWithRowRevealed(drawnUnlessHeld(draw, filterChanges.isDrawHeld), rows.reveal),
     takeWord: typedWord.takeTypedWord,
     ...filterChanges,
     answerAt: (asked: PointAsked): ScreenPart | null =>

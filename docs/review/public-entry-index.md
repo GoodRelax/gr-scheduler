@@ -2935,9 +2935,10 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `HOST_CLICK` | file only | const | `src/framework/dom-screen-surface/field-editing.ts#HOST_CLICK` | -- | const HOST_CLICK = 'click' |
 | `HOST_ESCAPE_KEY` | file only | const | `src/framework/dom-screen-surface/field-editing.ts#HOST_ESCAPE_KEY` | -- | const HOST_ESCAPE_KEY = 'Escape' |
 | `HOST_TAB_KEY` | file only | const | `src/framework/dom-screen-surface/field-editing.ts#HOST_TAB_KEY` | -- | const HOST_TAB_KEY = 'Tab' |
+| `isChorded` | file only | function | `src/framework/dom-screen-surface/field-editing.ts#isChorded` | -- | function isChorded(key: Partial<KeyboardEvent>): boolean |
 | `isDateEntry` | file only | function | `src/framework/dom-screen-surface/field-editing.ts#isDateEntry` | -- | function isDateEntry(control: unknown): boolean |
 | `isEnterTyped` | file only | function | `src/framework/dom-screen-surface/field-editing.ts#isEnterTyped` | -- | function isEnterTyped(event: Event): boolean |
-| `isUnchordedDeleteKey` | file only | function | `src/framework/dom-screen-surface/field-editing.ts#isUnchordedDeleteKey` | -- | function isUnchordedDeleteKey(key: Partial<KeyboardEvent>): boolean |
+| `isPlainEnter` | file only | function | `src/framework/dom-screen-surface/field-editing.ts#isPlainEnter` | -- | function isPlainEnter(event: Event): boolean |
 | `letGoOnChange` | file only | function | `src/framework/dom-screen-surface/field-editing.ts#letGoOnChange` | -- | function letGoOnChange(entry: HTMLElement): void |
 | `markChosen` | file only | function | `src/framework/dom-screen-surface/field-editing.ts#markChosen` | -- | function markChosen(entry: HTMLElement, isChosen: boolean): void |
 | `PRESSED_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/field-editing.ts#PRESSED_ATTRIBUTE` | -- | const PRESSED_ATTRIBUTE = 'aria-pressed' |
@@ -3078,6 +3079,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `rowsRewritten` | file only | function | `src/framework/dom-screen-surface/table-window-grid-drawing.ts#rowsRewritten` | -- | function rowsRewritten(host: Document, box: Element, view: DrawnTable, sizing: ColumnSizing, shown: RowsShown): void |
 | `visibilityKeyOfRow` | file only | function | `src/framework/dom-screen-surface/table-window-grid-drawing.ts#visibilityKeyOfRow` | -- | function visibilityKeyOfRow(row: DrawnRow): VisibilityKey \| null |
 | `widthOf` | file only | function | `src/framework/dom-screen-surface/table-window-grid-drawing.ts#widthOf` | -- | function widthOf(widths: readonly number[]): number |
+| `drawnUnlessHeld` | file only | function | `src/framework/dom-screen-surface/table-window-reading.ts#drawnUnlessHeld` | -- | function drawnUnlessHeld(draw: PanelDraw, isDrawHeld: () => boolean): PanelDraw |
 | `drawnWithRowRevealed` | file only | function | `src/framework/dom-screen-surface/table-window-reading.ts#drawnWithRowRevealed` | -- | function drawnWithRowRevealed(draw: PanelDraw, reveal: (at: number) => void): PanelDraw |
 | `HeldTable` | file only | interface | `src/framework/dom-screen-surface/table-window-reading.ts#HeldTable` | -- | interface HeldTable |
 | `ListedRows` | file only | interface | `src/framework/dom-screen-surface/table-window-reading.ts#ListedRows` | -- | interface ListedRows |
@@ -3743,4 +3745,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1578 name(s) leave through a public entry (1023 of them published by table T-064), 1840 more are exported by a file and not by its entry.
+Totals: 1578 name(s) leave through a public entry (1023 of them published by table T-064), 1842 more are exported by a file and not by its entry.

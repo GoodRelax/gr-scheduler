@@ -107,7 +107,7 @@ function textEntryControlOf(marks: FieldMarks, target: unknown): TextEntryContro
 }
 
 /** @purity pure */
-function isChorded(key: Partial<KeyboardEvent>): boolean {
+export function isChorded(key: Partial<KeyboardEvent>): boolean {
   return key.ctrlKey === true || key.altKey === true || key.metaKey === true
 }
 
@@ -118,13 +118,13 @@ export function isEnterTyped(event: Event): boolean {
 }
 
 /** @purity pure */
-function isPlainEnter(event: Event): boolean {
+export function isPlainEnter(event: Event): boolean {
   const key = event as Partial<KeyboardEvent>
   return isEnterTyped(event) && !isChorded(key) && key.shiftKey !== true
 }
 
 /** @purity pure */
-export function isUnchordedDeleteKey(key: Partial<KeyboardEvent>): boolean {
+function isUnchordedDeleteKey(key: Partial<KeyboardEvent>): boolean {
   return HOST_DELETE_KEYS.has(key.key) && !isChorded(key)
 }
 
@@ -968,10 +968,7 @@ export function fieldEditingOf(host: Document, propertiesPanel: HTMLElement, mar
   // Why: on the host, not the root or readScreenPartAt: the schedule is outside this tree,
   // and readScreenPartAt is also asked on hover, which would end an edit.
   if (typeof host.addEventListener === 'function') {
-    host.addEventListener('pointerdown', /** @purity non-pure */ (event: Event) => {
-      settleFieldsOnPressOutside(unlock, documentTitle, panel, event)
-      settleTableWindows?.(event)
-    })
+    host.addEventListener('pointerdown', (event: Event) => (settleFieldsOnPressOutside(unlock, documentTitle, panel, event), settleTableWindows?.(event)))
   }
 
   return {
@@ -983,6 +980,7 @@ export function fieldEditingOf(host: Document, propertiesPanel: HTMLElement, mar
     holdDocumentTitle: (box: HTMLElement, shown: string, limit?: TextLimit): void => holdDocumentTitle(documentTitle, box, shown, limit),
     holdWatermarkUnlock: (drawnModal: DrawnWatermarkUnlockModal | null): void => holdWatermarkUnlock(unlock, drawnModal),
     holdNotificationShowing: shared.holdNotificationShowing,
+    isEnterTakenByNotification: (): boolean => shared.hands.isPressTakenByStandingNotification(HOST_ENTER),
     focusPropertyField: (row: string): boolean => focusPropertyField(panel, documentTitle, row),
     watchSurfaceFields: watchAlso,
     readWatermarkUnlockAnswer: (): string => readWatermarkUnlockAnswer(unlock),

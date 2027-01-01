@@ -192,7 +192,8 @@ export type DelayFixPickChange = Extract<SearchFilterChange, { readonly kind: 'f
 function pickAfterChange(held: DelayFixCheck | undefined, change: DelayFixPickChange): DelayFixCheck {
   const pick = held ?? { key: change.key, checked: null, choice: null, date: null }
   if (change.part === 'check') return { ...pick, checked: change.value === CHECK_MARK }
-  if (change.part === 'date') return { ...pick, date: change.value === '' ? null : change.value, checked: true }
+  // Why: an emptied date leaves the proposed day, which a person ticks by hand (IMPS-664).
+  if (change.part === 'date') return change.value === '' ? { ...pick, date: null } : { ...pick, date: change.value, checked: true }
   const choice = change.value === '' ? null : change.value
   return { ...pick, choice, checked: choice !== null }
 }

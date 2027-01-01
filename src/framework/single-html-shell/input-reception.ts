@@ -401,22 +401,13 @@ export function takeTypedWindowInput(parts: FrameLoopParts): void {
   parts.shownTasks.writeViews(parts.windows.takeTypedInput(parts.readSession(), parts.screen, () => parts.windows.fixTablesNow(delayDiagnosisNow(parts), parts.documentFileFlow)), parts.readValues())
 }
 
-// Spec: IN-6, RW-12
-// Why: the press that settles a keyed date is answered with that date: IC-157 would still stand for the day before it.
-/** @purity non-pure */
-function drawSettledFixDateBeforePress(parts: FrameLoopParts, input: HumanInput): void {
-  if (input.kind !== 'pointer' || input.phase !== 'down') return
-  const before = parts.windows.report()
-  takeTypedWindowInput(parts)
-  if (parts.windows.report() !== before) parts.runFrame()
-}
-
 /** @purity non-pure */
 function receiveArrival(parts: FrameLoopParts, input: HumanInput): FrameValues | null {
   recordHappening(parts, parts.interactionRecorder, input)
   tryWantedFieldBeforeInput(parts, parts.fieldFocusRetries, input)
   drainFieldEditPhaseChanges(parts, parts.readValues())
-  drawSettledFixDateBeforePress(parts, input)
+  // Why: a press settles a keyed date (IN-6), and what the press asks for reads that date; the filter it closes takes it first.
+  if (input.kind === 'pointer' && input.phase === 'down') takeTypedWindowInput(parts)
   const frame = parts.readValues()
   if (frame === null) recordLine(parts, parts.interactionRecorder, 'dropped', 'reason=noFrameHasRunYet')
   return frame

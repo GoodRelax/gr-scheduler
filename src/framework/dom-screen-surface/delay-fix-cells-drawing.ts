@@ -58,6 +58,7 @@ function fixAfterElement(host: Document, fix: FixCell): HTMLElement | null {
   if (fix.date === null) return null
   const field = fixInput(host, 'input', fix, 'date')
   field.setAttribute('type', 'date')
+  field.setAttribute('data-field-row', FIX_AFTER_COLUMN)
   for (const [bound, day] of Object.entries(fix.dateBounds ?? {})) field.setAttribute(bound, day)
   field.style.minWidth = `${dateEntryWidthOf(false)}em`
   field.value = fix.date.slice(0, 10)

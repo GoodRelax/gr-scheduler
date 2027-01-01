@@ -1178,6 +1178,10 @@ describe('表 T-078 / NFR-010 (MUST NOT) -- nothing in this unit wakes a frame',
       (one) => one.getAttribute('data-uz') === 'UZ-6',
     )
 
+    // Why: the Holiday Settings window shares UZ-6 but hears no typed word, so it gets no leave to hear keys here.
+    const tableLayers = searchLayers.filter((layer) => built.world.registrations.some((one) => one.node === layer && one.type === 'compositionstart'))
+    expect(tableLayers).toHaveLength(3)
+
     expect(built.world.registrations.length).toBeGreaterThan(0)
 
     // Why: the IN-6 outside-press listener sits on the host, not a node: the schedule
@@ -1202,7 +1206,7 @@ describe('表 T-078 / NFR-010 (MUST NOT) -- nothing in this unit wakes a frame',
           isHeaderCommandsScroll ||
           isFullTextGuard ||
           (TEXT_ENTRY_EVENTS.includes(one.type) && searchLayers.some((layer) => layer.contains(one.node))) ||
-          (KEYED_DATE_EVENTS.includes(one.type) && searchLayers.some((layer) => layer === one.node)),
+          (KEYED_DATE_EVENTS.includes(one.type) && tableLayers.includes(one.node)),
         `${one.type} on [data-role="${one.node.getAttribute('data-role') ?? ''}"]` +
           `[data-field-row="${one.node.getAttribute('data-field-row') ?? ''}"]`,
       ).toBe(true)

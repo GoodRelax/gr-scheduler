@@ -13,7 +13,7 @@ import {
 import type { ScreenRect } from '../../entity/layout-engine/screen-regions/screen-regions'
 import { NOT_STORED_SEARCH_WINDOW_SIZES, boxStyle } from './dom-screen-surface'
 import { windowFocusOf, windowPartAt, windowPartOf, type PlacedWindow, type PointAsked } from './window-frame-drawing'
-import { HOST_ESCAPE_KEY, HOST_TAB_KEY, isDateEntry, isUnchordedDeleteKey } from './field-editing'
+import { HOST_ESCAPE_KEY, HOST_TAB_KEY, isChorded, isDateEntry, isPlainEnter } from './field-editing'
 import type { RowsShown } from './table-row-window'
 import {
   ENTRY_ICON_ATTRIBUTE,
@@ -271,49 +271,106 @@ export function listedRowsOf(table: DrawnTable): ListedRows {
 }
 
 const HOST_ENTER_KEY = 'Enter'
-const PRESSED_CONTROL_TAGS: ReadonlySet<string> = new Set(['INPUT', 'SELECT'])
+const HOST_CALENDAR_KEYS: ReadonlySet<string> = new Set([' ', 'F4'])
+const HOST_PRESS_ENDS: ReadonlySet<string> = new Set(['pointerup', 'pointercancel'])
+const HOST_AFTER_PRESS: readonly string[] = [...HOST_PRESS_ENDS, 'pointermove', 'keyup']
 
-// Spec: IN-6, SV-7, FM-8
-// Why: as keyedDateOf does in the panel: a keyed date changes at every digit, and a redraw for one takes the digits after it.
+// Why: isTyping tells a digit from a day picked in the calendar, which opens by a press or by one of its own keys.
+type KeyedDateState = { readonly kind: 'idle' } | { readonly kind: 'keyed'; readonly control: HTMLInputElement; readonly valueAtStart: string; readonly isTyping: boolean }
+
+type HeldDrawState = { readonly kind: 'free' } | { readonly kind: 'pressing' | 'released'; readonly control: Element }
+
+/** @purity semi-pure-mutable */
+function isListOrCalendarOpen(control: Element): boolean {
+  try {
+    return control.isConnected && control.matches(':open')
+  } catch {
+    return false
+  }
+}
+
+// Spec: IN-6, IN-1, IMPS-2055
+// Why: a redraw under a press takes the pressed box, list or button away, so the drawing waits; the settled day does not.
 /** @purity non-pure */
-function keyedDateHoldOf(layer: HTMLElement, settled: (control: HTMLInputElement) => void) {
-  let keyed: { readonly control: HTMLInputElement; readonly valueAtStart: string } | null = null
-  let isControlPressed = false
+function heldDrawOf(host: Document | undefined, ask: () => void) {
+  let state: HeldDrawState = { kind: 'free' }
+  /** @purity non-pure */
+  const follow = (event: Event): void => {
+    if (state.kind === 'pressing' && HOST_PRESS_ENDS.has(event.type)) state = { kind: 'released', control: state.control }
+    if (state.kind === 'released' && !isListOrCalendarOpen(state.control)) ask()
+  }
+  return {
+    /** @purity non-pure */
+    begin: (control: Element): void => {
+      if (state.kind === 'free') HOST_AFTER_PRESS.forEach((type) => host?.addEventListener?.(type, follow, true))
+      state = { kind: 'pressing', control }
+    },
+    /** @purity non-pure */
+    isHeld: (): boolean => {
+      if (state.kind === 'free') return false
+      if (state.kind === 'pressing' || isListOrCalendarOpen(state.control)) return true
+      state = { kind: 'free' }
+      HOST_AFTER_PRESS.forEach((type) => host?.removeEventListener?.(type, follow, true))
+      return false
+    },
+  }
+}
+
+// Spec: IN-6, IN-5a, SV-7, FM-8
+// Why: the one place that settles a keyed day or puts it back; each digit changes the host's value (year 2 is 0002).
+/** @purity non-pure */
+function keyedDateHoldOf(layer: HTMLElement, settled: (control: HTMLInputElement) => void, isEnterTaken: () => boolean) {
+  let state: KeyedDateState = { kind: 'idle' }
   /** @purity non-pure */
   const settle = (): void => {
-    const held = keyed
-    keyed = null
-    if (held === null) return
+    const held = state
+    state = { kind: 'idle' }
+    if (held.kind === 'idle') return
     if (held.control.validity?.valid === false) held.control.value = held.valueAtStart
     else if (held.control.value !== held.valueAtStart) settled(held.control)
   }
   layer.addEventListener('keydown', /** @purity non-pure */ (event: KeyboardEvent) => {
     const control = event.target as HTMLInputElement | null
-    if (control === null || !isDateEntry(control) || event.key === HOST_TAB_KEY || event.key === HOST_ESCAPE_KEY) return
-    if (event.key === HOST_ENTER_KEY) return settle()
-    if (isUnchordedDeleteKey(event)) {
-      event.preventDefault()
-      keyed = null
-      control.value = ''
-      return settled(control)
+    if (control === null || !isDateEntry(control)) return
+    if (isPlainEnter(event)) return isEnterTaken() ? undefined : settle()
+    const isTyping = ![HOST_TAB_KEY, HOST_ESCAPE_KEY, HOST_ENTER_KEY].includes(event.key) && !HOST_CALENDAR_KEYS.has(event.key) && !isChorded(event)
+    if (state.kind === 'keyed' && state.control === control) state = { ...state, isTyping }
+    else if (isTyping) {
+      settle()
+      state = { kind: 'keyed', control, valueAtStart: control.value, isTyping }
     }
-    if (keyed?.control === control) return
-    settle()
-    keyed = { control, valueAtStart: control.value }
   })
-  // Why: a redraw between the press and the click takes the pressed check box or list away, so its own input settles the date.
-  layer.addEventListener('focusout', /** @purity non-pure */ () => {
-    if (!isControlPressed) settle()
-    isControlPressed = false
-  })
-  /** @purity non-pure */
-  const settleOnPressOutside = (event: Event): void => {
-    const pressed = event.target as HTMLInputElement | null
-    if (keyed === null || pressed === keyed.control) return
-    isControlPressed = pressed !== null && layer.contains(pressed) && PRESSED_CONTROL_TAGS.has(pressed.tagName) && !pressed.disabled
-    if (!isControlPressed) settle()
+  layer.addEventListener('focusout', settle)
+  return {
+    settle,
+    isKeyed: (): boolean => state.kind === 'keyed',
+    /** @purity non-pure */
+    isAnswered: (control: HTMLInputElement | null): boolean => {
+      if (state.kind === 'idle' || control !== state.control) return false
+      if (!state.isTyping || (control.value === '' && control.validity?.badInput !== true)) settle()
+      return true
+    },
+    /** @purity non-pure */
+    isPressOutside: (pressed: Element | null): boolean => {
+      if (state.kind === 'idle') return false
+      if (pressed !== state.control) return true
+      state = { ...state, isTyping: false }
+      return false
+    },
   }
-  return { holds: (target: EventTarget | null): boolean => keyed !== null && target === keyed.control, settle, settleOnPressOutside }
+}
+
+// Spec: IN-6
+// Why: a declined drawing is owed, so the next frame draws it; a window that closes is never kept on the screen.
+/** @purity non-pure */
+export function drawnUnlessHeld(draw: PanelDraw, isDrawHeld: () => boolean): PanelDraw {
+  let isOwed = false
+  return /** @purity non-pure */ (panel, isChanged, anchorsOf) => {
+    isOwed = isOwed || isChanged
+    if (!isOwed || (isDrawHeld() && panel !== null && panel !== undefined)) return
+    isOwed = false
+    draw(panel, true, anchorsOf)
+  }
 }
 
 // Why: input, the one event T-078 lets this layer hear; a check mark or a whole date is settled (IF-9, SV-7).
@@ -323,7 +380,8 @@ export function filterChangeWatch(
   onChanged: () => void,
   visibilityColumn: string,
   listedOf: () => ListedRows | null = () => null,
-): { readonly takeFilterChanges: () => readonly SearchFilterChange[]; readonly settleOnPressOutside: (event: Event) => void } {
+  hands: { readonly host?: Document; readonly isEnterTaken?: () => boolean } = {},
+): { readonly takeFilterChanges: () => readonly SearchFilterChange[]; readonly settleOnPressOutside: (event: Event) => void; readonly isDrawHeld: () => boolean } {
   let changes: readonly SearchFilterChange[] = []
   /** @purity non-pure */
   const noteChange = (control: HTMLInputElement | null): void => {
@@ -332,21 +390,29 @@ export function filterChangeWatch(
     changes = [...changes, change]
     onChanged()
   }
-  const keyedDate = keyedDateHoldOf(layer, noteChange)
+  const keyedDate = keyedDateHoldOf(layer, noteChange, hands.isEnterTaken ?? (() => false))
+  const heldDraw = heldDrawOf(hands.host, onChanged)
   layer.addEventListener('input', /** @purity non-pure */ (event: Event) => {
-    if (keyedDate.holds(event.target)) return
-    keyedDate.settle()
-    const unchosen = unchosenListOfTick(event.target as HTMLInputElement | null, layer)
+    const control = event.target as HTMLInputElement | null
+    if (keyedDate.isAnswered(control)) return
+    const unchosen = unchosenListOfTick(control, layer)
     if (unchosen !== null) return refuseTick(event.target as HTMLInputElement, unchosen)
-    noteChange(event.target as HTMLInputElement | null)
+    noteChange(control)
   })
+  /** @purity non-pure */
+  const settleOnPressOutside = (event: Event): void => {
+    const pressed = event.target as Element | null
+    if (!keyedDate.isPressOutside(pressed)) return
+    if (pressed !== null && layer.contains(pressed)) heldDraw.begin(pressed)
+    keyedDate.settle()
+  }
   /** @purity non-pure */
   const takeFilterChanges = (): readonly SearchFilterChange[] => {
     const taken = changes
     changes = []
     return taken
   }
-  return { takeFilterChanges, settleOnPressOutside: keyedDate.settleOnPressOutside }
+  return { takeFilterChanges, settleOnPressOutside, isDrawHeld: () => keyedDate.isKeyed() || heldDraw.isHeld() }
 }
 
 const FOCUS_MARKS: readonly string[] = [

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import { isDateEntry } from '../../src/framework/dom-screen-surface/field-editing'
 import { fixControlOf, type FixCell } from '../../src/framework/dom-screen-surface/delay-fix-cells-drawing'
-import { filterChangeWatch } from '../../src/framework/dom-screen-surface/table-window-reading'
+import { drawnUnlessHeld, filterChangeWatch } from '../../src/framework/dom-screen-surface/table-window-reading'
 import { stage, type FakeElement, type FakeEvent, type Stage } from '../fixtures/fake-browser'
 
 const KEY = 'data-delay-fix-key'
@@ -13,14 +13,18 @@ const BOUND = 'data-search-filter-bound'
 const COLUMN = 'data-search-filter-column'
 const MENU = 'data-search-filter-menu'
 
-type Entry = FakeElement & { checked?: boolean; validity?: { badInput: boolean; valid: boolean } }
+type Entry = FakeElement & { checked?: boolean; validity?: { badInput: boolean; valid: boolean }; isOpen?: boolean }
 
 interface Bench {
   readonly date: Entry
   readonly check: Entry
   readonly since: Entry
   readonly outside: FakeElement
+  readonly until: Entry
+  readonly list: Entry
   readonly asked: () => number
+  readonly isDrawHeld: () => boolean
+  readonly noteStands: (isStanding: boolean) => void
   readonly changes: () => readonly unknown[]
   readonly fire: (target: FakeElement, type: string, key?: string) => { readonly isStopped: boolean }
   readonly key: (control: Entry, pressed: string, value: string) => void
@@ -32,6 +36,8 @@ function controlOf(built: Stage, attributes: Readonly<Record<string, string>>): 
   // Why: a browser mirrors the type attribute and the parent as properties; the shared fake keeps neither.
   Object.defineProperty(control, 'type', { get: () => control.getAttribute('type') ?? '' })
   Object.defineProperty(control, 'parentElement', { get: () => control.parentNode })
+  Object.defineProperty(control, 'isConnected', { get: () => true })
+  Object.defineProperty(control, 'matches', { value: (selector: string) => selector === ':open' && control.isOpen === true })
   return control
 }
 
@@ -45,12 +51,16 @@ function bench(): Bench {
   const date = controlOf(built, { type: 'date', [KEY]: 'row-1', [PART]: 'date' })
   const check = controlOf(built, { type: 'checkbox', [KEY]: 'row-2', [PART]: 'check' })
   const since = controlOf(built, { type: 'date', [BOUND]: 'since' })
+  const until = controlOf(built, { type: 'date', [BOUND]: 'until' })
+  const list = controlOf(built, { [KEY]: 'row-3', [PART]: 'choice' })
   date.value = '2026-11-30'
+  until.value = ''
   since.value = ''
-  menu.replaceChildren(since)
-  layer.replaceChildren(date, check, menu)
+  menu.replaceChildren(since, until)
+  layer.replaceChildren(date, check, list, menu)
   let asked = 0
-  const watch = filterChangeWatch(layer as unknown as HTMLElement, () => (asked += 1), 'SQ-10')
+  let isNoteStanding = false
+  const watch = filterChangeWatch(layer as unknown as HTMLElement, () => (asked += 1), 'SQ-10', undefined, { host: built.host as unknown as Document, isEnterTaken: () => isNoteStanding })
   const fire = (target: FakeElement, type: string, key = ''): { readonly isStopped: boolean } => {
     let isStopped = false
     const event = { type, key, target, relatedTarget: null, ctrlKey: false, metaKey: false, altKey: false, shiftKey: false, preventDefault: () => (isStopped = true) } as unknown as FakeEvent
@@ -59,10 +69,13 @@ function bench(): Bench {
     }
     // Why: the surface hears one press on the host and hands it on (T-078).
     if (type === 'pointerdown') watch.settleOnPressOutside(event as unknown as Event)
+    for (const one of [...(built.hostListeners ?? [])]) if (one.type === type) one.listener(event)
     return { isStopped }
   }
   return {
-    date, check, since, outside, fire,
+    date, check, since, until, list, outside, fire,
+    isDrawHeld: () => watch.isDrawHeld(),
+    noteStands: (isStanding) => void (isNoteStanding = isStanding),
     asked: () => asked,
     changes: () => watch.takeFilterChanges(),
     key: (control, pressed, value) => {
@@ -117,15 +130,16 @@ describe('SCN-790 a day typed into the After Fix date of a proposal is taken who
     expect(at.changes()).toEqual([])
   })
 
-  it('a press on a check box is answered by that box after the day is taken', () => {
+  it('a press on a check box takes the day at once, and the box answers after it', () => {
     const at = keyedWhole()
     at.fire(at.check, 'pointerdown')
     at.fire(at.date, 'focusout')
-    expect(at.changes(), 'a redraw here would take the box from under the press').toEqual([])
+    expect(at.isDrawHeld(), 'a redraw here would take the box from under the press').toBe(true)
     at.check.checked = true
-    at.fire(at.check, 'click')
+    at.fire(at.check, 'pointerup')
     at.fire(at.check, 'input')
     expect(at.changes()).toEqual([picked('2026-12-02'), { kind: 'fixPick', column: 'FM-1', key: 'row-2', part: 'check', value: '\u2713' }])
+    expect(at.isDrawHeld()).toBe(false)
   })
 
   it('a day picked in the calendar is taken at once', () => {
@@ -143,20 +157,132 @@ describe('SCN-790 a day typed into the After Fix date of a proposal is taken who
     expect(at.changes()).toEqual([])
   })
 
-  it('a day left half typed goes back to the day it started with', () => {
+  it('a day left half typed, or outside the range of a date, goes back to the day it started with', () => {
+    for (const validity of [{ badInput: true, valid: false }, { badInput: false, valid: false }]) {
+      const at = bench()
+      at.fire(at.date, 'keydown', '2')
+      at.date.value = validity.badInput ? '' : '0026-12-02'
+      at.date.validity = validity
+      at.fire(at.date, 'input')
+      at.fire(at.date, 'focusout')
+      expect(at.date.value).toBe('2026-11-30')
+      expect(at.changes()).toEqual([])
+    }
+  })
+
+  it.each(['Delete', 'Backspace'])('%s is left to the browser, and a field it emptied is taken at once (IN-5a, IN-6)', (pressed) => {
     const at = bench()
-    at.key(at.date, '2', '')
-    at.date.validity = { badInput: true, valid: false }
+    expect(at.fire(at.date, 'keydown', pressed).isStopped).toBe(false)
+    at.date.value = ''
+    at.fire(at.date, 'input')
+    expect(at.changes()).toEqual([picked('')])
+    at.fire(at.date, 'keydown', pressed)
     at.fire(at.date, 'focusout')
-    expect(at.date.value).toBe('2026-11-30')
+    expect(at.changes(), 'an empty field emptied again is no change').toEqual([])
+  })
+
+  it('a part deleted while the others stand is half typed, not emptied', () => {
+    const at = bench()
+    at.fire(at.date, 'keydown', 'Delete')
+    at.date.value = ''
+    at.date.validity = { badInput: true, valid: false }
+    at.fire(at.date, 'input')
     expect(at.changes()).toEqual([])
   })
 
-  it.each(['Delete', 'Backspace'])('%s empties the whole field at once', (pressed) => {
+  it('Enter goes to a notification that stands, and the next Enter takes the day (NT-8)', () => {
+    const at = keyedWhole()
+    at.noteStands(true)
+    at.fire(at.date, 'keydown', 'Enter')
+    expect(at.changes()).toEqual([])
+    at.noteStands(false)
+    at.fire(at.date, 'keydown', 'Enter')
+    expect(at.changes()).toEqual([picked('2026-12-02')])
+  })
+})
+
+const TAKEN = [picked('2026-12-02')]
+
+// Why: each row is one way out of a keyed day; none waits for a later event, and none hands the day out twice.
+// Spec: IN-6, R4
+describe('every event after a day is keyed: taken at once, or still keyed', () => {
+  it.each<readonly [string, (at: Bench) => void, readonly unknown[]]>([
+    ['Enter', (at) => void at.fire(at.date, 'keydown', 'Enter'), TAKEN],
+    ['the focus leaves', (at) => void at.fire(at.date, 'focusout'), TAKEN],
+    ['a press outside the window', (at) => void at.fire(at.outside, 'pointerdown'), TAKEN],
+    ['a press on a check box that is let go elsewhere', (at) => (at.fire(at.check, 'pointerdown'), void at.fire(at.outside, 'pointerup')), TAKEN],
+    ['a press on a list closed without a choice', (at) => (at.fire(at.list, 'pointerdown'), void at.fire(at.list, 'pointerup')), TAKEN],
+    ['a key into another date', (at) => void at.fire(at.until, 'keydown', 'Delete'), TAKEN],
+    ['Tab', (at) => void at.fire(at.date, 'keydown', 'Tab'), []],
+    ['an arrow key', (at) => void at.fire(at.date, 'keydown', 'ArrowRight'), []],
+    ['a press inside the field', (at) => void at.fire(at.date, 'pointerdown'), []],
+  ])('%s', (_name, leave, taken) => {
+    const at = keyedWhole()
+    leave(at)
+    expect(at.changes()).toEqual(taken)
+    at.fire(at.date, 'focusout')
+    at.fire(at.check, 'pointerdown')
+    expect([...taken, ...at.changes()], 'the day is handed out once').toEqual(TAKEN)
+  })
+
+  it.each([['a press on the field', 'pointerdown', ''], ['F4', 'keydown', 'F4'], ['Space', 'keydown', ' ']])('a day picked in the calendar opened by %s is taken at once, keys before it or not', (_name, type, key) => {
     const at = bench()
-    expect(at.fire(at.date, 'keydown', pressed).isStopped).toBe(true)
-    expect(at.date.value).toBe('')
-    expect(at.changes()).toEqual([picked('')])
+    at.key(at.date, '1', '2026-01-30')
+    at.fire(at.date, type, key)
+    at.date.value = '2026-12-15'
+    at.fire(at.date, 'input')
+    expect(at.changes()).toEqual([picked('2026-12-15')])
+  })
+
+  it('a day keyed into since stays when until is emptied next', () => {
+    const at = bench()
+    for (const [pressed, value] of KEYED) at.key(at.since, pressed, value)
+    at.fire(at.until, 'pointerdown')
+    at.fire(at.since, 'focusout')
+    at.fire(at.until, 'keydown', 'Delete')
+    expect(at.changes()).toEqual([{ kind: 'bound', column: 'SQ-3', bound: 'since', day: '2026-12-02' }])
+  })
+})
+
+// Spec: IN-6, IN-1, IMPS-2055
+describe('the drawing waits while a day is keyed and while the press that took it lasts', () => {
+  it('waits from the first key to the release, and for a list or a calendar the press opened', () => {
+    const at = keyedWhole()
+    expect(at.isDrawHeld()).toBe(true)
+    at.fire(at.list, 'pointerdown')
+    expect(at.isDrawHeld()).toBe(true)
+    at.list.isOpen = true
+    at.fire(at.list, 'pointerup')
+    expect(at.isDrawHeld()).toBe(true)
+    at.list.isOpen = false
+    const before = at.asked()
+    at.fire(at.outside, 'pointermove')
+    expect(at.asked(), 'the closed list asks for the drawing that waited').toBe(before + 1)
+    expect(at.isDrawHeld()).toBe(false)
+    at.fire(at.outside, 'pointermove')
+    expect(at.asked(), 'nothing is asked once it is drawn').toBe(before + 1)
+  })
+
+  it('a press outside the window holds no drawing', () => {
+    const at = keyedWhole()
+    at.fire(at.outside, 'pointerdown')
+    expect(at.isDrawHeld()).toBe(false)
+  })
+
+  it('a drawing that waited is drawn by the next frame, and a closing window does not wait', () => {
+    let isHeld = true
+    const drawn: unknown[] = []
+    const draw = drawnUnlessHeld((panel) => void drawn.push(panel), () => isHeld)
+    const panel = { title: 'x' } as never
+    draw(panel, true, () => new Map())
+    expect(drawn).toEqual([])
+    draw(null, true, () => new Map())
+    expect(drawn).toEqual([null])
+    draw(panel, true, () => new Map())
+    isHeld = false
+    draw(panel, false, () => new Map())
+    draw(panel, false, () => new Map())
+    expect(drawn).toEqual([null, panel])
   })
 })
 
@@ -176,10 +302,10 @@ describe('the After Fix date refuses a day outside the range a date may have', (
   it('the drawn field carries the first and the last day', () => {
     const fix: FixCell = {
       key: 'row-1', check: 'off', choices: null, blankChoice: '-', date: '2026-11-30', dateNote: null, isCurrent: false,
-      dateBounds: { min: '1984-01-01', max: '2049-12-31' },
+      dateBounds: { min: '1984-01-01', max: '2149-12-31' },
     }
     const field = fixControlOf(stage().host as unknown as Document, fix, 'FM-8')
-    expect([field?.getAttribute('min'), field?.getAttribute('max')]).toEqual(['1984-01-01', '2049-12-31'])
+    expect([field?.getAttribute('min'), field?.getAttribute('max')]).toEqual(['1984-01-01', '2149-12-31'])
   })
 })
 

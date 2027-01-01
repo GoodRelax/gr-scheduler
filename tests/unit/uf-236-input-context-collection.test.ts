@@ -290,6 +290,10 @@ describe('UF-236 the field and search-field focus', () => {
     expect(contextOf({}, { screen: screenWith({ readFocusPosition: () => 'SV-7' }) }).isSearchWordFocused).toBe(true)
   })
 
+  it('FM-8: isSearchWordFocused is true while the focus is on the date of a fix proposal (CR-982)', () => {
+    expect(contextOf({}, { screen: screenWith({ readFocusPosition: () => 'FM-8' }) }).isSearchWordFocused).toBe(true)
+  })
+
   it('IN-5a: isSearchWordFocused is false while the focus is elsewhere or the screen reads no focus', () => {
     expect(contextOf({}, { screen: screenWith({ readFocusPosition: () => 'PR-1' }) }).isSearchWordFocused).toBe(false)
     expect(contextOf({}, { screen: screenWith({}) }).isSearchWordFocused).toBe(false)
