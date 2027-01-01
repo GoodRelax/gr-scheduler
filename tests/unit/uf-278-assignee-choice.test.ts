@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { AssigneeCandidate, AssigneeCombo, PropertyControl } from '../../src/adapter/screen-renderer/screen-renderer'
-import { assigneeDropdownElements } from '../../src/framework/dom-screen-surface/assignee-choice-drawing'
+import { assigneeDropdownElements, pressHeldButton } from '../../src/framework/dom-screen-surface/assignee-choice-drawing'
 import { fieldMarksOf, type FieldMarks } from '../../src/framework/dom-screen-surface/field-editing'
 import { selfAndDescendants, stage, styleMap, type FakeElement, type FakeEvent, type Stage } from '../fixtures/fake-browser'
 
@@ -104,6 +104,21 @@ describe('assigneeDropdownElements', () => {
     expect(selfAndDescendants(one.field).filter((node) => node.getAttribute('data-assignee-filter') === ROW)).toHaveLength(1)
     fire(one.built, shownOf(one), 'click')
     expect(listOf(one)).toBeUndefined()
+  })
+
+  it('IMPS-2370: a click alone writes nothing, and the press the input source hands over writes once', () => {
+    const one = drawn([])
+    fire(one.built, shownOf(one), 'click')
+    const raised: string[] = []
+    Object.defineProperty(one.field.children[1] as FakeElement, 'dispatchEvent', { value: (event: Event): boolean => raised.push(event.type) > 0 })
+    Object.defineProperty(one.typed.get(ROW) as FakeElement, 'ownerDocument', { get: () => ({ activeElement: null }) })
+    const item = itemsOf(one)[1] as FakeElement
+    fire(one.built, item, 'click')
+    expect(raised).toEqual([])
+    expect(pressHeldButton(item as unknown as HTMLElement)).toBe(true)
+    expect(raised).toEqual(['change'])
+    expect(pressHeldButton(shownOf(one) as unknown as HTMLElement)).toBe(false)
+    fire(one.built, shownOf(one), 'click')
   })
 
   it('AS-1: the row\'s typed entry is the filter, and focusing it opens the list first', () => {

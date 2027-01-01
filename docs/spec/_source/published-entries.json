@@ -8328,6 +8328,16 @@
        "`FR-106` —— 表のウィンドウは `Schedule Canvas` の中に無いので、形を選ぶ `SingleHtmlShell` が UI パーツの上にも出すために公開した"
       ]
      }
+    },
+    {
+     "name": "TABBED_BUTTON_HANDS",
+     "note": {
+      "ja": [
+       "`Tab` で移ったボタンの 2 つの手。",
+       "`noteTabbed` は焦点が `Tab` で移ったものかを受け、`pressHeldButton` は自分の `pointerdown` で動くボタン（担当の欄の一覧の `IC-123`〜`IC-126`）を 1 回押して、そのボタンだったかを返す。",
+       "`IMPS-2370`・`IMPS-2374` —— 焦点が `Tab` で移ったものかどうかは `DomInputSource` だけが知るので、`SingleHtmlShell` が `DomInputSource` へ渡すために公開した"
+      ]
+     }
     }
    ]
   },

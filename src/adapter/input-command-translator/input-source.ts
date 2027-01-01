@@ -38,6 +38,8 @@ export interface KeyInput {
   readonly kind: 'key'
   readonly key: string
   readonly modifiers: InputModifiers
+  // Spec: IMPS-2370
+  readonly isOnTabbedButton?: true
 }
 
 export type HumanInput = PointerInput | WheelInput | KeyInput
