@@ -1059,11 +1059,17 @@ function isStampStale(wiring: AgentApiWiring, snapshot: AgentSnapshot, expectedS
   return !outcome.ok && outcome.refusal.reason === 'staleStamp'
 }
 
-// Spec: AM-32, FR-155, UN-21, AG-10, IMPS-651, IMPS-659, IMPS-660, FM-10
+// Spec: AG-2, AV-4
+const FIX_WITHOUT_STAMP_MESSAGE = 'Pass the document stamp you last read as expectedStamp.'
+
+// Spec: AM-32, AG-2, FR-155, UN-21, AG-10, IMPS-651, IMPS-659, IMPS-660, FM-10
 // Why: no save first, unlike the screen's Fix (CR-803): the step is the caller's, so the caller can undo it.
 /** @purity non-pure */
-function applyFixProposalsThrough(wiring: AgentApiWiring, expectedStamp: DocumentStamp, fixProposalKeys: unknown): WriteOutcome {
+function applyFixProposalsThrough(wiring: AgentApiWiring, expectedStamp: DocumentStamp | null | undefined, fixProposalKeys: unknown): WriteOutcome {
   const snapshot = wiring.source.readSnapshot()
+  if (expectedStamp === null || typeof expectedStamp !== 'object' || Array.isArray(expectedStamp)) {
+    return { isAccepted: false, refusal: agentRefusal('applyFixProposals', 'malformedRequest', snapshot, FIX_WITHOUT_STAMP_MESSAGE, []) }
+  }
   if (!Array.isArray(fixProposalKeys) || fixProposalKeys.some((key) => typeof key !== 'string')) {
     return { isAccepted: false, refusal: agentRefusal('applyFixProposals', 'malformedRequest', snapshot, 'fixProposalKeys is not a list of strings', []) }
   }

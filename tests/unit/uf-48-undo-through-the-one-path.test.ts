@@ -190,6 +190,7 @@ const pointer = (
 const THE_ONE_EDIT: HumanInput = key('D', { isCtrlPressed: true, isShiftPressed: true })
 const UNDO: HumanInput = key('Z', { isCtrlPressed: true })
 const REDO: HumanInput = key('Y', { isCtrlPressed: true })
+const REDO_BY_SHIFT: HumanInput = key('Z', { isCtrlPressed: true, isShiftPressed: true })
 
 // Spec: FR-046, UN-8
 // Why: showing the status line slides the view to center it, and undo leaves the view where it is;
@@ -280,7 +281,11 @@ describe('表 T-230 RD-1 / RD-2 -- 刻印: 入ってきたまま', () => {
     expect(projectOf(loop.document()).statusDate).toBeUndefined()
   })
 
-  it('an undone edit -> Ctrl+Y -> the redone document carries the stamp that document was written with', () => {
+  // Spec: SK-7, RD-2
+  it.each([
+    ['Ctrl+Y', REDO],
+    ['Ctrl+Shift+Z', REDO_BY_SHIFT],
+  ] as const)('an undone edit -> %s -> the redone document carries the stamp that document was written with', (_chord, redo) => {
     // Why: the stamp coming back is the one the edit wrote, ED-1's word at the write's instant, not one signed at the redo.
     const pane = frozenHost()
     const loop = frameLoop(pane.surface, twoTaskGroupDocument(), SCREEN)
@@ -288,7 +293,8 @@ describe('表 T-230 RD-1 / RD-2 -- 刻印: 入ってきたまま', () => {
     loop.receiveInput(THE_ONE_EDIT)
     const written = structuredClone(stampOf(loop.document()))
     loop.receiveInput(UNDO)
-    loop.receiveInput(REDO)
+    expect(projectOf(loop.document()).statusDate, 'premise: the edit was undone').toBeUndefined()
+    loop.receiveInput(redo)
 
     expect(stampOf(loop.document())).toEqual(written)
     expect(stampOf(loop.document()).lastEditedBy).toEqual({ type: ED_1_WORD })
@@ -460,6 +466,7 @@ describe('the specification still says what these cases copy', () => {
   it('表 T-036 still spells the two keys these cases press', () => {
     expect(sameSpelling(rowOf('T-036', 'SK-6').by['割当'] ?? '')).toContain('Ctrl+Z')
     expect(sameSpelling(rowOf('T-036', 'SK-7').by['割当'] ?? '')).toContain('Ctrl+Y')
+    expect(sameSpelling(rowOf('T-036', 'SK-7').by['割当'] ?? '')).toContain('Ctrl+Shift+Z')
     expect(sameSpelling(rowOf('T-036', 'SK-20').by['割当'] ?? '')).toContain('Ctrl+Shift+D')
   })
 

@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { bare } from './spec-table'
 import { keyOfRow, oneTaskGroupDocument } from './cr-610-file-flow-stage'
 import { firstTask, REQUIREMENTS, rowOf, settleLoop, templateDocument, wordsOf } from './cr-719-stage'
-import { keyOf, shell, type ShellBench } from '../unit/cr-541-stage'
+import { shell, type ShellBench } from '../unit/cr-541-stage'
 
 // Spec: IMPS-1130
 const FR_076_A_T_220_REFUSAL_CARRIES_ITS_ROW =
@@ -91,8 +91,7 @@ afterEach(() => {
 
 const COPY = keyOfRow('SK-4')
 const PASTE = keyOfRow('SK-5')
-// Why: the SK-3 cell lists Delete and Backspace joined by a full-width slash, which keyOfRow does not split.
-const DELETE = keyOf('Delete')
+const DELETE = keyOfRow('SK-3')
 
 // Why: one Task on one task group; the paste has nothing to infer a parent from.
 const TASK_GROUP = '11111111-0000-4000-8000-000000000001'

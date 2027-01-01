@@ -6,7 +6,7 @@ import { mspdiText } from './codex-uat-codec-stage'
 import type { KeyInput } from '../../src/adapter/input-command-translator/input-command-translator'
 import type * as DocumentWriteGateModule from '../../src/framework/single-html-shell/document-write-gate'
 import { benchWithOpenedPlan, planBytes, renameTask, reopen, textOf, UTF8, type ReopenBench } from './cr-947-stage'
-import { keyOfRow, mergeSomething, OPEN_CHOOSER, replaceWith, settle, surfaceOfEntrance } from './cr-610-file-flow-stage'
+import { closeImportReport, keyOfRow, mergeSomething, OPEN_CHOOSER, reasonWords, replaceWith, settle, surfaceOfEntrance } from './cr-610-file-flow-stage'
 import { NO_MODS } from '../unit/cr-541-stage'
 
 // Why: the remembered actuals have no reading outside the session, so the calls that forget them are counted (IMPS-2379).
@@ -81,6 +81,94 @@ const ROADS: readonly Road[] = [
   ['a fresh start (FR-095)', startAnew, false],
 ]
 
+/** @purity non-pure */
+async function benchWithCopiedTask(): Promise<ReopenBench> {
+  const bench = await benchWithSelectedTask()
+  await bench.built.key(keyOfRow('SK-4'))
+  return bench
+}
+
+type ReopenRoute = 'SK-21' | 'reopenFile'
+type FileContent = readonly [content: string, projectChanges: { readonly uid?: string | undefined; readonly name?: string | undefined } | null]
+
+const FILE_CONTENTS: readonly FileContent[] = [
+  ['the same content', null],
+  ['another project UID', { uid: '948' }],
+  ['another project name', { name: 'Other plan' }],
+  ['a newer version of the same project', {}],
+  ['no project UID', { uid: undefined }],
+  ['no project name', { name: undefined }],
+]
+
+/** @purity non-pure */
+async function expectReopenToClearSelectionAndCopy(route: ReopenRoute, projectChanges: FileContent[1]): Promise<void> {
+  const bench = await benchWithCopiedTask()
+  const { built, api, plan } = bench
+  const opened = built.loop.document()
+  if (projectChanges !== null) {
+    const incoming = JSON.parse(textOf(PLAN_B()))
+    Object.assign(incoming.scheduleData.project, projectChanges)
+    plan.set(UTF8.encode(JSON.stringify(incoming)))
+  }
+  const selectionsWhenTold: unknown[] = []
+  api.watchChanges(() => void selectionsWhenTold.push(selectedIn(bench)))
+  if (route === 'SK-21') await built.key(keyOfRow(route))
+  else expect((await reopen(bench))['isAccepted']).toBe(true)
+  await settle()
+  expect(built.loop.document(), 'premise: the file was read again').not.toBe(opened)
+  expect(taskNameOf(bench)).toBe(projectChanges === null ? 'Task 1' : 'Another Task 1')
+  expect(taskUidsOf(bench)).toEqual([1])
+  expect(selectedIn(bench)).toEqual([])
+  if (projectChanges !== null) expect(selectionsWhenTold).toEqual([[]])
+  expect(forgetting.times).toBe(1)
+  await closeImportReport(built)
+  await built.key(keyOfRow('SK-3'))
+  expect(taskUidsOf(bench)).toEqual([1])
+  await built.key(keyOfRow('SK-5'))
+  expect(taskUidsOf(bench)).toEqual([1])
+}
+
+// Spec: UC-018, FR-081, FR-087, OP-13, IMPS-2375, IMPS-2376, IMPS-2378
+it.each(FILE_CONTENTS)('SCN-860: Ctrl+R on a file with %s clears the selection and the copy @UC-018.OK', (_content, projectChanges) =>
+  expectReopenToClearSelectionAndCopy('SK-21', projectChanges))
+
+// Spec: UC-012, FR-081, FR-087, OP-22, IMPS-2375, IMPS-2376, IMPS-2378
+it.each(FILE_CONTENTS)('SCN-863: reopenFile on a file with %s clears the selection and the copy @UC-012.OK', (_content, projectChanges) =>
+  expectReopenToClearSelectionAndCopy('reopenFile', projectChanges))
+
+/** @purity non-pure */
+async function expectSelectionAndPaste(bench: ReopenBench): Promise<void> {
+  expect(selectedIn(bench)).toEqual(PLAN_TASK)
+  expect(forgetting.times).toBe(0)
+  const copiedName = taskNameOf(bench)
+  await bench.built.key(keyOfRow('SK-5'))
+  expect(bench.built.loop.document().scheduleData.tasks?.map((task) => task.name)).toEqual([copiedName, copiedName])
+}
+
+// Spec: UC-018, FR-081, FR-087, OP-13, IMPS-2375, RS-25
+it('SCN-861: Ctrl+R reports invalid JSON and keeps the selection and copy @UC-018.RJ1', async () => {
+  const bench = await benchWithCopiedTask()
+  const before = bench.built.loop.document()
+  bench.plan.set(UTF8.encode('{'))
+  const refusal = reasonWords('RS-25').text.ja
+  expect(bench.built.last().notifications).not.toContainEqual(expect.objectContaining({ text: refusal }))
+  await bench.built.key(keyOfRow('SK-21'))
+  expect(bench.built.last().notifications).toContainEqual(expect.objectContaining({ text: refusal }))
+  expect(bench.built.loop.document()).toBe(before)
+  await expectSelectionAndPaste(bench)
+})
+
+// Spec: UC-012, FR-081, FR-087, OP-22, IMPS-2375
+it('SCN-862: reopenFile reports an unreadable file and keeps the selection and copy @UC-012.RJ1', async () => {
+  const bench = await benchWithCopiedTask()
+  const before = bench.built.loop.document()
+  const stamp = bench.api.readStamp()
+  bench.plan.set(UTF8.encode('{'))
+  expect(await reopen(bench)).toMatchObject({ isAccepted: false, refusal: { reason: 'openedFileUnreadable', stamp } })
+  expect(bench.built.loop.document()).toBe(before)
+  await expectSelectionAndPaste(bench)
+})
+
 // Spec: IMPS-2375, IMPS-2376, OP-3, OP-19, AM-8, FR-095
 describe('SCN-743: another document takes no selection over', () => {
   describe.each(DELETE_INPUTS)('SK-3: $key', (deleteInput) => {
@@ -137,32 +225,23 @@ describe('SCN-747: another document takes no copy over', () => {
   })
 })
 
-// Spec: IMPS-2376, IMPS-2379, IMPS-2000, IMPS-1958, OP-13, OP-22
+// Spec: IMPS-2376, IMPS-2379, IMPS-2000, IMPS-1958
 describe('SCN-748: what is no replacing with another document keeps the selection', () => {
   const expectKept = (bench: ReopenBench): void => {
     expect(selectedIn(bench)).toEqual(PLAN_TASK)
     expect(forgetting.times).toBe(0)
   }
 
-  it('OP-13: reading the opened file again with SK-21 keeps the selected task', async () => {
+  // Spec: UC-018, IMPS-2375, OP-13, OP-4
+  it('SCN-748: canceling Ctrl+R keeps the edit, selection and copy @UC-018.OK', async () => {
     const bench = await benchWithSelectedTask()
-    bench.plan.set(PLAN_B())
-    await bench.built.key(keyOfRow('SK-21'))
-    if (bench.built.last().openModal?.surface === OPEN_CHOOSER()) await bench.built.press(OPEN_CHOOSER(), 'IC-71')
-    expect(taskNameOf(bench), 'premise: the file was read again').toBe('Another Task 1')
-    expectKept(bench)
-  })
-
-  it('OP-22: reopenFile of the Agent API keeps the selected task and the copy', async () => {
-    const bench = await benchWithSelectedTask()
+    await renameTask(bench, 'Edited here')
     await bench.built.key(keyOfRow('SK-4'))
-    bench.plan.set(PLAN_B())
-    await reopen(bench)
-    await settle()
-    expect(taskNameOf(bench), 'premise: the file was read again').toBe('Another Task 1')
-    expectKept(bench)
-    await bench.built.key(keyOfRow('SK-5'))
-    expect(taskCountOf(bench)).toBe(2)
+    await bench.built.key(keyOfRow('SK-21'))
+    expect(bench.built.last().confirmation).not.toBeNull()
+    await bench.built.answer('cancel')
+    expect(taskNameOf(bench)).toBe('Edited here')
+    await expectSelectionAndPaste(bench)
   })
 
   it('OP-3: a canceled Open As Dialog keeps the selected task', async () => {
