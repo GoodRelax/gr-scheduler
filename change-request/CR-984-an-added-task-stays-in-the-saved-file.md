@@ -1,6 +1,6 @@
 # CR-984 —— 足したタスクが、保存したファイルから黙って消えないようにする
 
-> 状態　仕様・場面・コード・試験を直した（4.1 節）。オーナーへの問いが 1 つある（5 節）。
+> 状態　仕様・場面・コード・試験を直した（4.1 節）。オーナーへの問いは残っていない（5 節）。
 >
 > 根拠　PR 370 の確かめの席が画面で再現した不具合（2027-01-01）。`highestIssuedUid` が実際の uid の最大より小さい GRS JSON を GRS は断らずに開き、足したタスクを保存したファイルに書かない。
 >
@@ -114,7 +114,7 @@ MSPDI の書き出しでも、タスクの数は同じだけ減った。
 | `_source/erd.json` の `AT-20` の日本語の説明（`fig-erd-detail.md` は生成物） | `IMPS-2391` を指す |
 | `08-10-test.md` | `UC-018` の `SCN-810`・`SCN-819`、`UC-011` の `SCN-811`・`SCN-815`、`UC-012` の `SCN-813`・`SCN-814`・`SCN-817`、`UC-013` の `SCN-812`、`UC-014` の `SCN-816`、`UC-023` の `SCN-818` |
 
-要求 0、表 0、図 0、表の行 4、場面 10。画面の言葉・設定値・コマンド・Agent API・GRS JSON のスキーマの変更は 0。
+要求 0、表 0、図 0、表の行 4、場面 10。画面の言葉・設定値・コマンド・Agent API の変更は 0。GRS JSON のスキーマは、`highestIssuedUid` の説明の 1 文だけを変えた（5 節）。
 
 ### 3.1 ほかの PR と重なる所
 
@@ -157,9 +157,9 @@ MSPDI の書き出しでも、タスクの数は同じだけ減った。
 
 ---
 
-## 5. 残る問いと、直していない物
+## 5. 答えの出た問いと、直していない物
 
-- ❓ 刊行するスキーマの `highestIssuedUid` の英語の説明。今の文は、キーの無いときだけを言う。推奨は「When the key is absent or lower than the highest uid in the file, GRS takes the highest uid in the file on opening.」への変更である。スキーマの説明は外に出る文なので、本書では変えていない。コードの直しは、答えを待たずに進められる。
+- ✅ 刊行するスキーマの `highestIssuedUid` の英語の説明（2027-01-01 の裁定、BGQA168 の問 3、答え a）。2 文目を「When the key is absent or lower than the highest uid in the file, GRS takes the highest uid in the file on opening.」に変えた。キーの名・型・値の範囲は変えていない。
 
 台帳に載せるかを統合役に任せる物（どれも本書の前からある）:
 
