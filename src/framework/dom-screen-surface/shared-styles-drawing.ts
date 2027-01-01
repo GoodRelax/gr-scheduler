@@ -14,6 +14,7 @@ import { headerCommandsCss } from './app-header-drawing'
 import {
   chromeScaledPx,
   NOT_STORED_ICON_SIZES,
+  NOT_STORED_SEARCH_WINDOW_SIZES,
   made,
   fillEntry,
   SCREEN_COLORS,
@@ -411,6 +412,7 @@ export function themeStyle(theme: ScreenTheme): string {
     const chosen = theme.preference === 'dark' ? row.dark : row.light
     written += `--gr-${name}:${hued(specTableRowId, chosen, row.isFollowingHue, theme)};`
   }
+  written += `--report-mark-stroke:${NOT_STORED_SEARCH_WINDOW_SIZES['S-660']};`
   for (const specTableRowId of MARK_COLOR_ROWS) {
     const row = SCREEN_COLORS[specTableRowId]
     if (row === undefined) continue

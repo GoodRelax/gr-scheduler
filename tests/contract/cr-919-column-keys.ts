@@ -28,6 +28,7 @@ export const COLUMN_KEY_OF_ROW: Readonly<Record<string, string>> = {
   'DT-8': 'isChecked',
   'DT-9': 'taskType',
   'DT-10': 'estimatedFinish',
+  'DT-11': 'progressStatus',
   'RQ-1': 'isChecked',
   'RQ-2': 'resourceName',
   'RQ-3': 'resourceSelectionStatus',

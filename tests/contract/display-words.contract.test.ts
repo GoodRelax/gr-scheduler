@@ -680,7 +680,6 @@ const NO_DELAY_FOUND: DelayDiagnosisReport = {
 
 // Why: a filter stands open, so IC-123 .. IC-126 stand in its menu (RW-2, SV-7).
 const REPORT_FILTER_OPEN = { ...OPENED_DELAY_DIAGNOSIS_REPORT.panel, filters: { open: 'DT-1' } }
-// Why: IC-157 and IC-158 stand in the footer under the fix proposals only (RW-12), so their frame shows that table.
 const delayReportShown = (shown: 'normal' | 'maximized', table: 'diagnosis' | 'proposals' | 'log' = 'diagnosis'): Frame =>
   frameWith({
     readings: sessionWith({

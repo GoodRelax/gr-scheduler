@@ -13,7 +13,7 @@ const HINTS: Readonly<Record<string, Words>> = {
   'IC-154': { ja: '診断の結果の表を出す', en: 'Show the diagnosis table' },
   'IC-155': { ja: '修正案の表を出す（修正前と修正後）', en: 'Show the fix proposals (before and after)' },
   'IC-156': { ja: '修正の記録の表を出す', en: 'Show the log of fixes' },
-  'IC-157': { ja: '今のファイルに上書きして保存してから、チェックした行を修正する', en: 'Save over the current file, then fix the checked rows' },
+  'IC-157': { ja: '\u30c1\u30a7\u30c3\u30af\u3057\u305f\u884c\u306e\u4fee\u6b63\u3092\u3001\u753b\u9762\u306e\u30b9\u30b1\u30b8\u30e5\u30fc\u30eb\u306b\u53cd\u6620\u3059\u308b\u3002GRS \u306f\u30d5\u30a1\u30a4\u30eb\u306b\u66f8\u304b\u306a\u3044\u3002', en: 'Apply the fixes of the checked rows to the schedule on the screen. GRS does not write the file.' },
   'IC-158': { ja: '修正する前のスケジュールを別名で保存してから、チェックした行を修正する', en: 'Save a backup under another name, then fix the checked rows' },
   'IC-159': { ja: '人が修正する 1 つ前の指摘へ移る', en: 'Go to the previous finding to fix by hand' },
   'IC-160': { ja: '人が修正する次の指摘へ移る', en: 'Go to the next finding to fix by hand' },

@@ -110,10 +110,10 @@ export const NO_NAME_WORD = displayWords.searchWindow.find((entry) => entry.part
 const DATE_FROM_WORD = displayWords.searchWindow.find((entry) => entry.part === 'dateFrom')?.text
 const DATE_TO_WORD = displayWords.searchWindow.find((entry) => entry.part === 'dateTo')?.text
 
-export type MarkGlyph = Parameters<typeof markerGlyphSvg>[0]
+export type MarkGlyph = Parameters<typeof markerGlyphSvg>[0] | 'suspicion' | 'omission' | 'settled'
 
 export const MARK_COLOR_ROWS: readonly string[] = [
-  'S-161', 'S-162', 'S-326', 'S-327', 'S-385', 'S-386', 'S-387', 'S-388', 'S-389', 'S-390',
+  'S-161', 'S-162', 'S-326', 'S-327', 'S-663', 'S-385', 'S-386', 'S-387', 'S-388', 'S-389', 'S-390',
 ]
 
 /** @purity pure */
@@ -121,9 +121,28 @@ export function markColorVariableOf(specTableRowId: string): string {
   return `--gr-mark-${specTableRowId}`
 }
 
-// Spec: SQ-5, DT-1, RW-4, FR-133
+// Spec: T-774, S-326, S-327, S-661, S-662, S-663
+/** @purity pure */
+function settledFaceSvg(): string {
+  const { face, eyes, eyeRadius, mouth, mouthWidth } = NOT_STORED_REPORT_MARK_SHAPES['S-661']
+  const { tear, edgeWidth } = NOT_STORED_REPORT_MARK_SHAPES['S-662']
+  const ink = `var(${markColorVariableOf('S-327')})`
+  return '<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true">' +
+    `<circle cx="${face.x}" cy="${face.y}" r="${face.radius}" fill="var(${markColorVariableOf('S-326')})"/><g fill="${ink}">` +
+    eyes.map((eye) => `<circle cx="${eye.x}" cy="${eye.y}" r="${eyeRadius}"/>`).join('') + '</g>' +
+    `<path d="${mouth}" fill="none" stroke="${ink}" stroke-width="${mouthWidth}" stroke-linecap="round"/>` +
+    `<path d="${tear}" fill="var(${markColorVariableOf('S-663')})" stroke="var(--gr-ground)" stroke-width="${edgeWidth}"/></svg>`
+}
+
+// Spec: SQ-5, DT-1, DT-11, RW-4, T-774
 /** @purity pure */
 export function statusGlyphSvg(symbol: MarkGlyph): string {
+  if (symbol === 'settled') return settledFaceSvg()
+  if (symbol === 'suspicion' || symbol === 'omission') {
+    return '<svg viewBox="0 0 1 1" width="1em" height="1em" aria-hidden="true">' +
+      `<path d="${NOT_STORED_REPORT_MARK_SHAPES[symbol === 'suspicion' ? 'S-658' : 'S-659']}" fill="none" stroke="currentColor" ` +
+      'stroke-width="var(--report-mark-stroke)" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  }
   return markerGlyphSvg(symbol, (specTableRowId) => `var(${markColorVariableOf(specTableRowId)})`)
 }
 
@@ -337,7 +356,7 @@ const COLUMNS_OF_TABLE: { readonly [T in HeldWindowName]: ReadonlySet<string> } 
     'actualStart', 'actualFinish', 'taskGroupPath', 'text', 'taskGroupName', 'leaderTargetDay',
   ]),
   delayDiagnosisReportWindow: new Set([
-    'diagnosisStatus', 'resourceNames', 'actualToPlannedDurationPercent', 'taskName', 'planDates', 'actualDates', 'estimatedFinish', 'diagnosisReason', 'taskType',
+    'diagnosisStatus', 'progressStatus', 'resourceNames', 'actualToPlannedDurationPercent', 'taskName', 'planDates', 'actualDates', 'estimatedFinish', 'diagnosisReason', 'taskType',
   ]),
   resourceListWindow: new Set(['resourceName', 'resourceSelectionStatus', 'assignedTaskCount', 'assignedTaskNames']),
 }
@@ -763,3 +782,22 @@ function windowAfterFilterEntry(
   const panel = filterColumn === null ? null : tableWithFilterOpened(window.panel, window.shown, filterColumn, table)
   return panel === null ? null : { window: { ...window, panel }, view }
 }
+
+// <generated -- do not edit by hand>
+// Single source of truth:
+//   docs/spec/_source/settings.json (table T-206)
+// Rebuild: npm run gen   ||   npm run gen:check fails on drift.
+// Spec: T-206, T-774
+const NOT_STORED_REPORT_MARK_SHAPES = {
+  'S-658': 'M0.72 0.42 A0.3 0.3 0 1 1 0.12 0.42 A0.3 0.3 0 1 1 0.72 0.42 Z M0.64 0.64 L0.92 0.92',
+  'S-659': 'M0.5 0.12 H0.12 V0.92 H0.78 V0.64 M0.8 0.07 L0.95 0.22 L0.54 0.63 L0.35 0.67 L0.39 0.48 Z',
+  'S-661': {
+    face: { x: 12, y: 12, radius: 11.3 },
+    eyes: [{ x: 8, y: 9.6 }, { x: 16, y: 9.6 }],
+    eyeRadius: 1.7,
+    mouth: 'M7.6 18.2 Q11 13.9 14.2 16.6',
+    mouthWidth: 2,
+  },
+  'S-662': { tear: 'M18 11.8 C20 15 21.6 16.6 21.6 18.8 A3.6 3.6 0 0 1 14.4 18.8 C14.4 16.6 16 15 18 11.8 Z', edgeWidth: 1.3 },
+} as const
+// </generated>

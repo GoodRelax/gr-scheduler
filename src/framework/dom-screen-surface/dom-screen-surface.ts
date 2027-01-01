@@ -14,7 +14,7 @@ import type {
 } from '../../adapter/screen-renderer/screen-renderer'
 import { UI_PART_NAMES, type WindowName } from '../../adapter/screen-renderer/screen-renderer'
 export { TABBED_BUTTON_HANDS } from './assignee-choice-drawing'
-import { WINDOW_GRAB_ATTRIBUTE, differenceReviewSpaceOf, drawnKeepingTabbedButton, openModalContentOf, placeOpenModal, takeOverReviewBox, windowReadersOf, type PointAsked, type WindowReaders } from './window-frame-drawing'
+import { WINDOW_GRAB_ATTRIBUTE, differenceReviewSpaceOf, drawnKeepingTabbedButton, openModalContentOf, placeOpenModal, tableWindowCanvasOf, takeOverReviewBox, windowReadersOf, type PointAsked, type WindowReaders } from './window-frame-drawing'
 export type { WindowReaders } from './window-frame-drawing'
 import type { ScreenRect } from '../../entity/layout-engine/screen-regions/screen-regions'
 import iconGlyphs from './icon-glyphs.json'
@@ -34,6 +34,7 @@ import type { TextLimitHands } from './text-limit-guard'
 import {
   hyperlinkMarkPartOf,
   keepTooltipsInside,
+  reportCellTooltips,
   tooltipAnchorTable,
   tooltipElement,
   tooltipMarksOf,
@@ -419,6 +420,8 @@ export interface ScreenSurfaceWiring {
   readonly mount: Element
   readonly onAppHeaderHeightMeasured: (heightPx: number) => void
   readonly appHeaderMaxHeightPx?: number
+  // Spec: RW-21, S-124
+  readonly iconHintDelayMs?: number
   readonly onTaskGroupControlsHeightMeasured?: (heightPx: number) => void
   readonly onCommandPaletteBandMeasured?: (bandPx: { readonly width: number; readonly height: number }) => void
   readonly judgePaletteOpening?: PaletteOpeningJudge
@@ -461,10 +464,12 @@ function screenLayersOf(host: Document) {
     helpLayer: made(host, 'div', STYLE.layer),
     notificationLayer: part(host, 'div', ROLE.notifications, STYLE.layer),
     confirmationLayer: made(host, 'div', STYLE.layer),
+    reportTooltipLayer: made(host, 'div', STYLE.layer),
     tooltipLayer: part(host, 'div', ROLE.tooltips, STYLE.layer),
   }
   const rows: readonly (readonly [HTMLElement, string])[] = [
     [layers.tooltipLayer, 'UZ-2'],
+    [layers.reportTooltipLayer, 'UZ-2'],
     [layers.confirmationLayer, 'UZ-3'],
     [layers.notificationLayer, 'UZ-4'],
     [layers.paletteLayer, 'UZ-5'],
@@ -490,14 +495,6 @@ function screenLayersOf(host: Document) {
 export const SCHEDULE_FILTER_BAR_ROLE = 'Filtered by Checks Bar'
 
 const SCHEDULE_FILTER_ENTRY = 'IC-143'
-
-// Spec: TV-11, U-32
-// Why: the Schedule Canvas range the regions laid out, read off the table windows that carry it; undefined while
-// no table window is out, and then no filter stands either.
-/** @purity pure */
-function tableWindowCanvasOf(view: ScreenView): ScreenRect | undefined {
-  return (view.searchWindow ?? view.delayDiagnosisReport ?? view.resourceList)?.canvas
-}
 
 // Spec: TV-11, U-32, U-67
 // Why: under the band, the Schedule Canvas starts at the band's lower edge, so the panels start there too;
@@ -735,6 +732,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
 
   const isEnterTaken = (): boolean => fieldEditing.isEnterTakenByNotification()
   const searchWindow = searchWindowPainter(host, searchWindowLayer, () => wiring.onSearchWordTyped?.(), undefined, () => wiring.onTableRowsMoved?.(), isEnterTaken)
+  const reportTips = reportCellTooltips(host, reportLayer, layers.reportTooltipLayer, wiring.iconHintDelayMs)
   const report = searchWindowPainter(host, reportLayer, () => wiring.onSearchWordTyped?.(), REPORT_IDENTITY, () => wiring.onTableRowsMoved?.(), isEnterTaken)
   const resourceList = searchWindowPainter(host, resourceListLayer, () => wiring.onSearchWordTyped?.(), RESOURCE_LIST_IDENTITY, () => wiring.onTableRowsMoved?.(), isEnterTaken)
   // Why: read through closures, since fieldEditing is made after the painters.
@@ -757,7 +755,9 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
   function drawTableWindows(view: ScreenView, changed: (name: string) => boolean, drawnKeys: Record<string, string>): void {
     const searchAnchors = (): Map<string, HTMLElement> => anchorsOf('searchWindow')
     drawnKeyedBySurface(searchAnchors, SEARCH_WINDOW_SURFACE, (anchors) => searchWindow.draw(view.searchWindow, changed('searchWindow'), anchors))
-    report.draw(view.delayDiagnosisReport, changed('delayDiagnosisReport'), () => anchorsOf('delayDiagnosisReport'))
+    const isReportChanged = changed('delayDiagnosisReport')
+    if (isReportChanged) reportTips.clear()
+    report.draw(view.delayDiagnosisReport, isReportChanged, () => anchorsOf('delayDiagnosisReport'))
     resourceList.draw(resourceListDrawnOf(view.resourceList ?? null), changed('resourceList'), () => anchorsOf('resourceList'))
     const isHolidayDrawn = holidaySettings.draw(view.holidaySettings ?? null, changed('holidaySettings'), () => anchorsOf('holidaySettings'))
     if (!isHolidayDrawn) drawnKeys.holidaySettings = lastKeys.holidaySettings ?? ''
@@ -932,7 +932,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
     searchWindow: searchWindowLayer, delayDiagnosisReport: reportLayer, resourceList: resourceListLayer,
     holidaySettings: holidaySettingsLayer, helpWindow: helpLayer,
   }
-  wiring.holdWindowReaders?.(windowReadersOf(host, windowLayers, propertiesPanel, { search: searchWindow, report, resourceList, fields: fieldEditing }))
+  wiring.holdWindowReaders?.(windowReadersOf(host, windowLayers, propertiesPanel, { search: searchWindow, report, resourceList, fields: fieldEditing, reportTips }))
 
   // Why: focusPropertyField travels on the wiring: the IF-9 cell of table T-065 names exactly these.
   return {
@@ -1161,6 +1161,7 @@ export const NOT_STORED_SEARCH_WINDOW_SIZES: {
   readonly 'S-481': number
   readonly 'S-549': number
   readonly 'S-552': number
+  readonly 'S-660': number
 } = {
   'S-421': 0.5,
   'S-422': 0.5,
@@ -1176,6 +1177,7 @@ export const NOT_STORED_SEARCH_WINDOW_SIZES: {
   'S-481': 380,
   'S-549': 190,
   'S-552': 380,
+  'S-660': 0.10,
 }
 
 // Spec: T-206
@@ -1356,6 +1358,7 @@ export const SCREEN_COLORS: {
   'S-162': { light: '#ffffff', dark: 'hsl(H 12% 9%)', isFollowingHue: true },
   'S-326': { light: '#ffd400', dark: '#e6c229', isFollowingHue: false },
   'S-327': { light: '#16181d', dark: '#16181d', isFollowingHue: false },
+  'S-663': { light: '#1f6fe0', dark: '#1f6fe0', isFollowingHue: false },
   'S-385': { light: '#feda76', dark: '#e6d947', isFollowingHue: false },
   'S-386': { light: '#16181d', dark: '#16181d', isFollowingHue: false },
   'S-387': { light: '#ff8f8f', dark: '#f34949', isFollowingHue: false },

@@ -18,6 +18,7 @@ import type { RowsShown } from './table-row-window'
 import {
   ENTRY_ICON_ATTRIBUTE,
   FILTER_ENTRY,
+  VISIBILITY_KEY_ATTRIBUTE,
   SEARCH_FILTER_BOUND_ATTRIBUTE,
   SEARCH_FILTER_COLUMN_ATTRIBUTE,
   SEARCH_FILTER_SEARCH_ATTRIBUTE,
@@ -43,7 +44,6 @@ import {
   NO_BORDER_ATTRIBUTE,
   COLUMN_ATTRIBUTE,
   SHOWN_ALL_ATTRIBUTE,
-  VISIBILITY_KEY_ATTRIBUTE,
   SEARCH_JUMP_TASK_ATTRIBUTE,
   SEARCH_JUMP_COMMENT_BOX_ATTRIBUTE,
   SEARCH_JUMP_RELATED_ATTRIBUTE,
@@ -185,7 +185,7 @@ export function redrawInPlace(
   if (drawnTable === null) return
   if (table.isKept) {
     columnWidthsRewrittenInPlace(drawnTable, panel.columns.map((column) => columnWidthPx(column, table.sizing)))
-    table.rows.keepSizing(table.sizing)
+    table.rows.keepWidths(panel, table.sizing)
     return
   }
   const shown = table.rows.shownFor(panel, table.fontPx, box.height)
@@ -496,6 +496,7 @@ const FOCUS_MARKS: readonly string[] = [
   SEARCH_FILTER_COLUMN_ATTRIBUTE,
   DELAY_FIX_KEY_ATTRIBUTE,
   DELAY_FIX_PART_ATTRIBUTE,
+  VISIBILITY_KEY_ATTRIBUTE,
 ]
 
 export const WINDOW_FOCUS = windowFocusOf(FOCUS_MARKS, SEARCH_WORD_FIELD_ATTRIBUTE)

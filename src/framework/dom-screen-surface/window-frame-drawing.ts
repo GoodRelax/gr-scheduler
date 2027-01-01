@@ -23,6 +23,7 @@ import {
   entranceOuterHeightPx,
   made,
 } from './dom-screen-surface'
+import type { ReportTooltipReaders } from './tooltips-drawing'
 
 export const WINDOW_GRAB_ATTRIBUTE = 'data-window-grab'
 
@@ -210,13 +211,26 @@ function focusMarkAmong(host: Document, layer: Element, marks: readonly string[]
   return marks.map((name) => [name, active.getAttribute(name)] as const)
 }
 
+/** @purity semi-pure-mutable */
+function twinAmong(layer: Element, mark: FocusMark): HTMLElement | undefined {
+  const controls = [...layer.querySelectorAll<HTMLElement>('input, button, select')]
+  return controls.find((node) => mark.every(([name, value]) => node.getAttribute(name) === value))
+}
+
 /** @purity non-pure */
 function focusTwinAmong(layer: Element, mark: FocusMark, wordFieldAttribute: string): void {
   if (mark === WINDOW_FOCUS_MARK) return focusWindowRoot(layer)
-  const controls = [...layer.querySelectorAll<HTMLElement>('input, button, select')]
-  const twin = controls.find((node) => mark.every(([name, value]) => node.getAttribute(name) === value))
-  const target = twin ?? layer.querySelector<HTMLElement>(`[${wordFieldAttribute}]`)
+  const target = twinAmong(layer, mark) ?? layer.querySelector<HTMLElement>(`[${wordFieldAttribute}]`)
   target?.focus({ preventScroll: true })
+}
+
+// Why: rows written again by a scroll take the focused entry with them; a row no longer drawn leaves the focus nowhere.
+/** @purity non-pure */
+function rowsWrittenKeepingFocus(host: Document, box: Element, marks: readonly string[], writeRows: () => void): void {
+  const mark = focusMarkAmong(host, box, marks)
+  writeRows()
+  if (mark === null || isInside(box, host.activeElement)) return
+  twinAmong(box, mark)?.focus({ preventScroll: true })
 }
 
 // Spec: IN-4, SV-14
@@ -238,6 +252,9 @@ export function windowFocusOf(marks: readonly string[], wordFieldAttribute: stri
       if (putBack !== null) return putBack() ? undefined : focusWindowRoot(layer)
       focusTwinIn(layer, mark)
     },
+
+    /** @purity non-pure */
+    rowsKeepingFocus: (host: Document, box: Element, writeRows: () => void): void => rowsWrittenKeepingFocus(host, box, marks, writeRows),
 
     // Spec: IN-4, IF-9, SV-2, SV-7
     // Trap: no focus listener (T-078); the shell asks on every input before the key lands, so the first ask after
@@ -356,7 +373,7 @@ export function atNextPaint(read: PaintRead): void {
 
 type TableWindowTyped = { readonly word: string | null; readonly changes: readonly SearchFilterChange[] }
 
-export interface WindowReaders {
+export interface WindowReaders extends ReportTooltipReaders {
   readonly readFocusedWindow: () => WindowName | null
   readonly isFocusInPropertiesPanel: () => boolean
   readonly takeFilterChanges: () => readonly SearchFilterChange[]
@@ -384,6 +401,7 @@ export function windowReadersOf(
   propertiesPanel: Element,
   painters: {
     readonly search: TableWindowInput; readonly report: TableWindowInput; readonly resourceList: TableWindowInput
+    readonly reportTips: ReportTooltipReaders
     readonly fields: Pick<TableWindowInput, 'takeBackTextEntry'> & { readonly isTextEntryFocused: () => boolean; readonly readPastedRelayAddress: () => string }
   },
 ): WindowReaders {
@@ -414,6 +432,7 @@ export function windowReadersOf(
   return {
     readFocusedWindow, isFocusInPropertiesPanel, takeFilterChanges: painters.search.takeFilterChanges, takeReportInput, takeResourceListInput,
     noteTextEntryFocus, takeBackTextEntry, readPastedRelayAddress: painters.fields.readPastedRelayAddress, atNextPaint,
+    isReportTooltipStanding: painters.reportTips.isReportTooltipStanding, dismissReportTooltip: painters.reportTips.dismissReportTooltip,
   }
 }
 
@@ -525,6 +544,12 @@ export function placeOpenModal(modalLayer: Element, view: ScreenView, changed: (
   modal.style.left = `${at.x}px`
   modal.style.top = `${at.y}px`
   modal.style.transform = 'none'
+}
+
+// Spec: TV-11, U-32
+/** @purity pure */
+export function tableWindowCanvasOf(view: ScreenView): ScreenRect | undefined {
+  return (view.searchWindow ?? view.delayDiagnosisReport ?? view.resourceList)?.canvas
 }
 
 // <generated -- do not edit by hand>

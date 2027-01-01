@@ -21,7 +21,7 @@ import {
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { descendants, stage, styleMap, type FakeElement } from '../fixtures/fake-browser'
 import { taskGroupDocument, taskOf } from '../unit/cr-541-stage'
-import { bare, specTable, unbroken } from './spec-table'
+import { specTable, unbroken } from './spec-table'
 import { findingReasonsInRowOrder, findingReasonRowOf } from '../../src/entity/document-model/schedule/delay-diagnosis'
 
 const rowOf = (table: string, id: string) => {
@@ -41,7 +41,7 @@ const DT_7_WALL = '表 T-316 の診断阻害の語（辞書の、行ごとに 1 
 const DT_7_LATE = '`DG-4` は遅れの日数（`DX-10`）'
 const DX_6_UIDS = '止まった範囲の件数と、範囲の `Task` の `uid` の列（原因を含む）'
 const DX_10_DAYS = '表 T-021 の `PM-4` が成立する `Task` 1 件ごとに: `uid` と、表 T-021b の行と日数（稼働日）'
-const RW_4_BLANK = '疑義と記載漏れと確定は絵の幅だけ空け'
+const RW_4_BLANK = '診断結果ごとに印（`DT-1` の窓の印と同じ —— 表 T-774）'
 
 describe('CR-670 -- the cells these cases are driven by', () => {
   it('DT-5, DT-6, DT-7, DX-6, DX-10 and RW-4 still read this way', () => {
@@ -319,7 +319,7 @@ describe(`CR-670 RW-4 "${RW_4_BLANK}"`, () => {
   const tasks = [plainTask(1, 'One')]
   const report: DelayDiagnosisReport = { ...EMPTY_REPORT, diagnosisMarks: [{ taskUid: 1, diagnosisMark: 'delay' }] }
 
-  it('the status items carry a picture slot (blank for suspicion, omission and the settled); the base date and not-analyzed items carry none', () => {
+  it('the status items carry a picture slot; the base date and not-analyzed items carry none', () => {
     const summary = viewOf(report, scheduleOf(tasks), 'ja').summary
     const first = summary[0]
     const last = summary[summary.length - 1]
@@ -331,12 +331,12 @@ describe(`CR-670 RW-4 "${RW_4_BLANK}"`, () => {
     // Why: RW-4 counts suspicion and omission apart (CR-919), so DT-1 has seven statuses.
     expect(statuses.length).toBe(7)
     for (const one of statuses) {
-      if (one.status === 'suspicion' || one.status === 'omission' || one.status === 'settled') expect(one.glyph, `${one.status}`).toBeNull()
+      if (one.status === 'suspicion' || one.status === 'omission' || one.status === 'settled') expect(one.glyph, `${one.status}`).toBe(one.status)
       else expect(one.glyph ?? null, `${String(one.status)}`).not.toBeNull()
     }
   })
 
-  it('drawn: every status item leads with a 1em box (empty for suspicion, omission and the settled); the two other items are text only', () => {
+  it('drawn: every status item leads with a 1em box; the two other items are text only', () => {
     const view = viewOf(report, scheduleOf(tasks), 'ja')
     const built = stage()
     const box = searchWindowBoxOf(view as never, { width: 0.5, height: 0.5 })
@@ -353,8 +353,7 @@ describe(`CR-670 RW-4 "${RW_4_BLANK}"`, () => {
       expect(lead, `"${item.text}" leads with a picture slot`).toBeDefined()
       expect(styleMap(lead as FakeElement).get('width')).toBe('1em')
       if (item.status === 'suspicion' || item.status === 'omission' || item.status === 'settled') {
-        expect(lead?.children.length ?? 0, `${item.status}: the slot is empty`).toBe(0)
-        expect(bare(lead?.textContent ?? ''), `${item.status}: the slot is empty`).toBe('')
+        expect(built.world.markupWrites.find((write) => write.node === lead)?.value).toContain('<svg')
       }
     }
   })

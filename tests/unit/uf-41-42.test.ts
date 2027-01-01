@@ -85,6 +85,7 @@ const EVERY_STORE_REASON: Readonly<Record<FileStoreFaultReason, true>> = {
   readBroke: true,
   writeBroke: true,
   restoreFailed: true,
+  openedFileChosen: true,
 }
 
 const EVERY_GATEWAY_REASON: Readonly<Record<DocumentFileFaultReason, true>> = {
@@ -266,13 +267,13 @@ describe('the rosters these cases walk are the ones the tables state', () => {
     expect(T_024_ROWS_THAT_ARE_NOT_FILES).toHaveLength(2)
   })
 
-  it('carries the two routes of OP-2, the third of OP-13, the fourth of OP-15, and the seven reasons IF-3 tells apart (restoreFailed added by CR-947)', () => {
+  it('carries the two routes of OP-2, the third of OP-13, the fourth of OP-15, and the eight reasons IF-3 tells apart (restoreFailed added by CR-947, openedFileChosen by CR-980)', () => {
     expect(T_024A_OP2_ROUTES).toHaveLength(2)
     expect(Object.keys(EVERY_OPEN_ROUTE).sort()).toEqual(
       [...T_024A_OP2_ROUTES, T_024A_OP13_ROUTE, T_024A_OP15_ROUTE].sort(),
     )
-    expect(storeReasons).toHaveLength(7)
-    expect(Object.keys(EVERY_GATEWAY_REASON)).toHaveLength(9)
+    expect(storeReasons).toHaveLength(8)
+    expect(Object.keys(EVERY_GATEWAY_REASON)).toHaveLength(10)
     expect(IF_3_OPENED_STATES).toHaveLength(3)
   })
 

@@ -71,6 +71,7 @@ NOT_STORED_RELAY_CONVERTER_ADDRESS   GoodRelax Scheduler Relay が古い版を�
 NOT_STORED_RELAY_CALL_DEADLINE       取次がページの答えを待つ締め切り（`S-654`、`IMPS-2114`、`CR-922`）
 NOT_STORED_DUAL_CURSOR_SIZES         2 連カーソルと基準日線の線の太さ（`S-194` / `S-333`）
 NOT_STORED_DELAY_MARK_SIZES          遅れの記号 `(!)` の縦棒と点の寸法（`S-328` 〜 `S-331`）
+NOT_STORED_REPORT_MARK_SHAPES        遅延診断レポートの疑義・記載漏れ・遅延確定の印の形（`S-658` / `S-659` / `S-661` / `S-662`、表 T-774、`CR-980`）
 NOT_STORED_BOTTLENECK_THRESHOLD      ボトルネックとする押し出し日数の下限（`S-397`、`CR-561`。`delay-diagnosis.ts` が読む）
 NOT_STORED_DUMMY_ACTUAL_MINUTES      時刻を表示しているときにダミーから置く実績の長さ（`S-585`、`CR-756`。`task-plan-actual.ts` が読む）。写しは 2 つ —— `field-commit.ts` も、未着手のタスクに入れた実績開始日から `actualStop` を求めるときに読む（`PR-4`、`CR-949`）
 NOT_STORED_DUMMY_SIZES               実績のダミーを描く幅の上限と、進捗マーカーの径に対する比と、時刻を表示しているときの長さ（`S-180` / `S-247` / `S-585`）

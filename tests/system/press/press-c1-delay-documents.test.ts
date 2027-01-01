@@ -334,7 +334,7 @@ const linksOf = async (uid: number): Promise<Record<string, unknown>[]> => {
 }
 
 // Spec: FR-155, IMPS-646, IMPS-647, IC-157
-const overwriteAndFix = async (): Promise<void> => {
+const applyFixes = async (): Promise<void> => {
   await pressSelector(`${REPORT} [data-icon="IC-157"]`)
   const proceed = page.locator('[data-role="Confirmation Message"] [data-confirmation-answer="proceed"]')
   if ((await proceed.count()) > 0) {
@@ -754,7 +754,7 @@ test('DFC-2418: FA-3 keeps one of two equal lines by itself, undo brings both ba
   await diagnose()
   await showTable('IC-155')
   const same = (await fixRows()).filter((one) => one.finding.includes(aspectJa('VC-3')))
-  await overwriteAndFix()
+  await applyFixes()
   const afterFix = (await linksOf(2)).length
   await diagnose()
   const vc3After = (await reportRows()).filter((one) => one.reason.includes(aspectJa('VC-3'))).length
@@ -801,7 +801,7 @@ test('DFC-2425: lines both ways between two tasks are a loop (VC-1, no VC-3); a 
   await showTable('IC-155')
   const fixes = (await fixRows()).filter((one) => one.finding.includes(aspectJa('VC-3')))
   if (fixes[0] !== undefined && !fixes[0].checked) await pressSelector(await fixBoxSelector(aspectJa('VC-3'), fixes[0].task))
-  await overwriteAndFix()
+  await applyFixes()
   const aToB = (await linksOf(2)).filter((one) => one['predecessorUid'] === 1).length
   const bToA = (await linksOf(1)).filter((one) => one['predecessorUid'] === 2).length
   const vc3 = (rows: readonly ShownRow[]): string[] => rows.filter((one) => one.reason.includes(aspectJa('VC-3'))).map((one) => one.uid)
@@ -898,6 +898,9 @@ test('DFC-3365: the Fix heading box checks every checkable listed row, and a sec
   }
   await showTable('IC-155')
   const head = `${REPORT} thead th[data-column="FM-1"] input[type="checkbox"]`
+  // Why: at the window's opening width IMPS-691 pins no column, so the choice list focused before this has scrolled the boxes out of sight.
+  await page.evaluate((report: string) => document.querySelector(`${report} [data-table-box]`)?.scrollTo({ left: 0 }), REPORT)
+  await settle(page)
   const headChecked = (): Promise<boolean> => page.evaluate((selector: string) => (document.querySelector(selector) as HTMLInputElement | null)?.checked === true, head)
   const first = { head: await headChecked(), count: await fixCount() }
   if (first.head) await pressSelector(head)

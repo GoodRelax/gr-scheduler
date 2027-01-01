@@ -5,11 +5,14 @@ import { describe, expect, it } from 'vitest'
 import { documentFromJson, mspdiFromDocument } from '../../src/adapter/document-codec/document-codec'
 import { documentAsOpened } from '../../src/framework/single-html-shell/document-open-flow'
 import { validateDocument } from '../fixtures/grs-document'
+import { closeImportReport, replaceWith, shellStage } from './cr-610-file-flow-stage'
+import { bodyRowsOf, pressEntry, windowOf } from './cr-731-shell'
 import {
   NONE_CHECKED,
   ALPHA,
   BRAVO,
   BUILT_VERSION,
+  CHARLIE,
   DEFAULT_VIEW,
   IDLE,
   RESOURCE_VIEW,
@@ -272,5 +275,63 @@ describe('TV-9 -- MSPDI does not carry the views; a document without views is th
   it('a document that carries no view reads every table at the none-checked default (TV-9)', () => {
     const document = openedFrom(documentText())
     for (const table of TABLES) expect(tableViewOf(document.documentSettings, table).visibility).toEqual(NONE_CHECKED)
+  })
+})
+
+// Spec: IMPS-636, DT-1, DT-11
+describe('CR-980 report filter and sort names in GRS JSON', () => {
+  it.each([
+    ['diagnosisStatus', 'finishedDelayContribution'],
+    ['progressStatus', 'suspendedWithoutResumeDate'],
+  ] as const)('SCN-772 SCN-788 SCN-789 preserve %s through two opens', (column, value) => {
+    const delayDiagnosisReportWindow = {
+      isScheduleFilteredByChecks: false,
+      columnFilters: [{ type: 'values', column, hiddenValues: [value], isBlankHidden: false }],
+      columnSort: { column, direction: 'descending' },
+    }
+    const source = documentText({ tableWindows: { delayDiagnosisReportWindow } })
+    expect(JSON.parse(source).grsJsonVersion).toBe('2.0.0')
+    const opened = openedFrom(source)
+    const saved = savedObjectOf(opened)
+    expect(tableViewsIn(saved)['delayDiagnosisReportWindow']).toEqual(delayDiagnosisReportWindow)
+    const reopened = openedFrom(JSON.stringify(saved))
+    for (const document of [opened, reopened]) {
+      const report = tableViewOf(document.documentSettings, 'delayDiagnosisReportWindow')
+      expect(report.columnFilters).toEqual(delayDiagnosisReportWindow.columnFilters)
+      expect(report.columnSort).toEqual(delayDiagnosisReportWindow.columnSort)
+    }
+  })
+
+  const ACTUALS: Readonly<Record<number, Loose>> = {
+    [ALPHA]: { actualStart: '2026-01-05T00:00:00', actualFinish: '2026-01-13T00:00:00' },
+    [BRAVO]: { actualStart: '2026-01-06T00:00:00', actualStop: '2026-01-07T00:00:00' },
+    [CHARLIE]: { actualStart: '2026-01-12T00:00:00', actualStop: '2026-01-13T00:00:00', isSuspended: true },
+  }
+
+  // Why: the tasks the person sees in the report after opening the file, from the top.
+  /** @purity non-pure */
+  async function reportAfterOpening(delayDiagnosisReportWindow: Loose | null): Promise<string[]> {
+    const source = JSON.parse(documentText(delayDiagnosisReportWindow === null ? {} : { tableWindows: { delayDiagnosisReportWindow } })) as Loose
+    const tasks = (source['scheduleData'] as Loose)['tasks'] as Loose[]
+    for (const task of tasks) Object.assign(task, ACTUALS[task['uid'] as number] ?? {})
+    const saved = savedTextOf(openedFrom(JSON.stringify(source)))
+    const built = await shellStage({ dom: true })
+    await replaceWith(built, built.file('plan.json', new TextEncoder().encode(saved)))
+    await closeImportReport(built)
+    await pressEntry(built, 'IC-107')
+    return bodyRowsOf(windowOf(built)!).map((row) => row.children.find((one) => one.getAttribute('data-report-cell') === 'DT-4')?.textContent.trim() ?? '')
+  }
+
+  // Why: Delta and Echo are an omission not started, Bravo and Charlie a bottleneck in progress and suspended, Alpha a settled delay finished.
+  it.each([
+    ['SCN-772', 'diagnosisStatus', 'finishedDelayContribution', ['Bravo', 'Charlie', 'Delta', 'Echo']],
+    ['SCN-789', 'progressStatus', 'suspendedWithoutResumeDate', ['Alpha', 'Bravo', 'Delta', 'Echo']],
+  ] as const)('%s the reopened report is listed by the saved %s sort, without %s', async (_scene, column, hidden, listed) => {
+    expect(await reportAfterOpening(null)).toEqual(['Delta', 'Echo', 'Bravo', 'Charlie', 'Alpha'])
+    expect(await reportAfterOpening({
+      isScheduleFilteredByChecks: false,
+      columnFilters: [{ type: 'values', column, hiddenValues: [hidden], isBlankHidden: false }],
+      columnSort: { column, direction: 'descending' },
+    })).toEqual(listed)
   })
 })

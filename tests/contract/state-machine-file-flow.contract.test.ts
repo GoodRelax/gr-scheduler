@@ -192,7 +192,7 @@ const EVENT_VARIANTS: Readonly<Record<string, readonly Loose[]>> = {
     { writeForm: { kind: 'export', format: 'MF-1' }, fixBundle: null },
     // Spec: IMPS-1033
     { writeForm: { kind: 'export', format: 'IO-1' }, fixBundle: null },
-    { writeForm: { kind: 'beforeFixOverwrite' }, fixBundle: FIX_BUNDLE },
+    { writeForm: { kind: 'save' }, fixBundle: FIX_BUNDLE },
     { writeForm: { kind: 'beforeFixBackup' }, fixBundle: FIX_BUNDLE },
   ],
   openChoiceAnswered: ['replace', 'merge', 'baseline'].map((openChoice) => ({ openChoice, question: question('QN-5') })),
@@ -349,7 +349,7 @@ function expectedCarried(target: string, before: Loose, event: Loose): Loose {
   if (target === 'writingDocumentFile' && type === 'limitationsAccepted') return { fixBundle: null }
   if (target === 'writingDocumentFile') {
     const kind = (event['writeForm'] as Loose)['kind']
-    return { fixBundle: kind === 'beforeFixOverwrite' || kind === 'beforeFixBackup' ? event['fixBundle'] : null }
+    return { fixBundle: kind === 'beforeFixBackup' ? event['fixBundle'] : null }
   }
   if (target !== 'questionAsked') return {}
   if (type === 'changeQuestionRaised') return { question: event['question'], owedAction: event['owedAction'] }

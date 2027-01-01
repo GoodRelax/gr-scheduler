@@ -4,16 +4,23 @@
 // @purity    non-pure
 
 import type { Document } from '../../entity/document-model/document/document'
+import { stepStandingOf, type EditHistory } from '../../entity/document-model/edit-history/edit-history'
 import {
+  delayFixCommands,
+  delayFixLogRowsOf,
   delayFixProposalRows,
   proposeDelayFixes,
   type DelayDiagnosisReport,
+  type DelayFixCheck,
   type FixLogRow,
   type FixProposalRow,
   type ScheduleData,
 } from '../../entity/document-model/schedule/schedule'
 import { writeClipboard, type Clipboard } from '../../adapter/clipboard-gateway/clipboard-gateway'
-import { type FileFlowWriteForm, type TableView, COPY_REFUSED_REASON } from '../../use-case/advance-screen-session/advance-screen-session'
+import { type FileFlowWriteForm, type SessionEffect, type TableView, COPY_REFUSED_REASON, notificationReasonOfRefusals } from '../../use-case/advance-screen-session/advance-screen-session'
+import type { BatchRefusal } from '../../use-case/apply-document-change/apply-document-change'
+import { delayDiagnosisOf } from '../../use-case/diagnose-delay/diagnose-delay'
+import { isSameValue } from '../../use-case/edit-document/edit-document'
 import {
   DELAY_FIX_LOG_EXTENSION,
   delayDiagnosisReportAfterEntry,
@@ -25,9 +32,10 @@ import {
   type DisplayLanguage,
   type IconId,
 } from '../../adapter/screen-renderer/screen-renderer'
+import { readLocalMoment } from './clock-readers'
 import { delayDiagnosisNow, reportHeldNow } from './delay-diagnosis-hold'
 import { jumpToSearchHit } from './search-hit-jump'
-import type { FrameLoopHands, FrameLoopParts } from './frame-loop'
+import type { FrameLoopHands, FrameLoopParts, FrameValues } from './frame-loop'
 
 export { DELAY_DIAGNOSIS_REPORT_SURFACE } from '../../adapter/screen-renderer/screen-renderer'
 
@@ -59,6 +67,7 @@ export interface ReportOutlets {
   readonly raiseCopyRefused: () => void
   readonly holdWindow: (window: DelayDiagnosisReportWindow | null) => void
   readonly writeView: (view: TableView) => void
+  readonly applyFixes?: (fixBundle: readonly FixProposalRow[]) => void
   readonly askFixWrite?: (writeForm: DelayFixWriteForm, fixBundle: readonly FixProposalRow[]) => void
   readonly jumpToFix?: (target: FixJumpCell) => void
 }
@@ -132,6 +141,7 @@ export function answerDelayDiagnosisReportEntry(
 function handOn(answer: NonNullable<ReturnType<typeof delayDiagnosisReportAfterEntry>>, outlets: ReportOutlets): true {
   outlets.writeView(answer.view)
   outlets.holdWindow(answer.window)
+  if (answer.asked?.kind === 'applyFixes') outlets.applyFixes?.(answer.asked.fixBundle)
   if (answer.asked?.kind === 'fixWrite') outlets.askFixWrite?.(answer.asked.writeForm, answer.asked.fixBundle)
   if (answer.asked?.kind === 'fixJump') outlets.jumpToFix?.(answer.asked.target)
   return true
@@ -173,6 +183,15 @@ export function answerReportEntry(parts: ReportEntryParts, entry: IconId, filter
     clipboard: parts.clipboard, holdWindow: windows.holdReport,
     askFileWrite: (writeForm) => parts.sendToSession({ type: 'documentFileWriteAsked', writeForm, fixBundle: null }, parts.readValues()),
     raiseCopyRefused: () => parts.raiseNotification(COPY_REFUSED_REASON, null),
+    /** @purity non-pure */
+    applyFixes: (fixBundle) => {
+      const session = parts.readSession()
+      const frame = parts.readValues()
+      if (session.fileFlow.currentFileOperationState.kind !== 'idle') return void parts.raiseNotification('RS-27', null)
+      if (frame === null) return
+      const checks = Object.values(windows.report()?.fixes?.picks ?? NO_PICKS)
+      documentFileFlow.applyCheckedFixes({ rows: fixBundle, checks, madeOf: delayDiagnosisNow(parts)?.of ?? null }, frame)
+    },
     askFixWrite: (writeForm, fixBundle) => parts.sendToSession({ type: 'documentFileWriteAsked', writeForm: { kind: writeForm }, fixBundle }, parts.readValues()),
     /** @purity non-pure */
     jumpToFix: (cell) => {
@@ -191,5 +210,151 @@ export function reportBeforeJumpOf(parts: ReportEntryParts) {
     jumpViewWrites: parts.shownTasks.jumpViewWrites,
     oweLanding: parts.owedJump.owe,
     openPropertyRow: parts.openPropertyRow,
+  }
+}
+
+// Trap: the session carries the rows opaquely; they are the very FixProposalRow values the report window handed in.
+type CheckedFixRows = readonly FixProposalRow[]
+
+export type CarriedFixBundle = Extract<SessionEffect, { readonly type: 'issueDelayFixBundle' }>['fixBundle']
+
+// Spec: FM-10
+// Why: derived from delayFixLogRowsOf, so the writer's shape has one source (delay-fixes.ts FixLogWriter).
+type FixLogWriter = NonNullable<Parameters<typeof delayFixLogRowsOf>[2]>
+
+type FixHoldHands = Pick<FrameLoopHands, 'readHeld' | 'writeDocument'>
+
+// Trap: a step is known by its own list of command names; every view change outside the history replaces its document (UN-8).
+interface AppliedFixBundle {
+  readonly logRows: readonly FixLogRow[]
+  readonly stepCommands: readonly string[]
+}
+
+// Spec: RW-16
+/** @purity pure */
+function bundleStandingOf(history: EditHistory<{ readonly commands: readonly string[] }>, bundle: AppliedFixBundle) {
+  return stepStandingOf(history, (step) => step.commands === bundle.stepCommands)
+}
+
+// Spec: IMPS-647
+interface AskedFixes {
+  readonly rows: CheckedFixRows
+  readonly checks: readonly DelayFixCheck[]
+  readonly madeOf: Document | null
+}
+
+type RefusedFixTelling = Extract<DelayFixTelling, { readonly kind: 'refused' }>
+
+// Spec: IMPS-650
+// Why: a refusal names the place of its command in the bundle, and the commands stand in the order the rows apply.
+/** @purity pure */
+function refusedFixOf(rows: CheckedFixRows, refusals: readonly BatchRefusal[]): RefusedFixTelling | null {
+  const rowOfCommand = [...rows].sort((a, b) => a.applyIndex - b.applyIndex).flatMap((row) => delayFixCommands([row]).map(() => row))
+  const first = refusals[0]
+  const row = first === undefined ? undefined : rowOfCommand[first.commandIndex]
+  if (first === undefined || row === undefined) return null
+  return { kind: 'refused', row, reason: notificationReasonOfRefusals(refusals.filter((one) => one.commandIndex === first.commandIndex)) }
+}
+
+// Spec: IMPS-646, IMPS-647
+// Why: only the rows asked for are applied in the making, or a fix found since would put its value into their commands.
+/** @purity pure */
+function matchingFixesOf(document: Document, asked: AskedFixes): { readonly kind: 'matched'; readonly rows: CheckedFixRows } | RefusedFixTelling {
+  if (asked.madeOf === document) return { kind: 'matched', rows: asked.rows }
+  const dates = new Map(asked.checks.map((one) => [one.key, one.date]))
+  const checks = asked.rows.map((row) => ({ key: row.key, checked: true, choice: row.chosenChoiceKey, date: dates.get(row.key) ?? null }))
+  const byKey = new Map(proposeDelayFixes(document, delayDiagnosisOf(document), checks, true).map((row) => [row.key, row]))
+  const matches: FixProposalRow[] = []
+  for (const row of asked.rows) {
+    const current = byKey.get(row.key)
+    if (!current?.isChecked || !current.isCheckable || !isSameValue(row.before, current.before) || !isSameValue(row.after, current.after)) {
+      return { kind: 'refused', row, reason: 'RS-10' }
+    }
+    matches.push(current)
+  }
+  return { kind: 'matched', rows: matches }
+}
+
+// Spec: IMPS-646, IMPS-649, IMPS-650, IMPS-651, IMPS-652, RW-17
+/** @purity non-pure */
+function appliedFixHoldOf(hands: FixHoldHands, screenWriter: FixLogWriter['type']) {
+  let applied: readonly AppliedFixBundle[] = []
+  let telling: DelayFixTelling | null = null
+  /** @purity non-pure */
+  function noteApplied(rows: CheckedFixRows, fixedBy: FixLogWriter): void {
+    const { history } = hands.readHeld()
+    const step = history.done.at(-1)?.step
+    if (step === undefined) return
+    const kept = applied.filter((one) => bundleStandingOf(history, one) !== 'gone')
+    applied = [...kept, { logRows: delayFixLogRowsOf(rows, readLocalMoment(), fixedBy), stepCommands: step.commands }]
+    telling = { kind: 'fixed', count: rows.length }
+  }
+  return {
+    /** @purity non-pure */
+    applyCheckedFixes(asked: AskedFixes, frame: FrameValues): void {
+      const before = hands.readHeld().document
+      const made = matchingFixesOf(before, asked)
+      telling = made.kind === 'refused' ? made : null
+      if (made.kind === 'refused') return
+      telling = refusedFixOf(made.rows, hands.writeDocument(delayFixCommands(made.rows), frame, false, true) ?? [])
+      if (hands.readHeld().document !== before) noteApplied(made.rows, { type: screenWriter })
+    },
+    // Why: the Agent API writes the bundle itself (its own step, no save first); the log kept here names the Agent API's writer (FM-10).
+    /** @purity non-pure */
+    applyDelayFixes(rows: CheckedFixRows, before: Document, after: Document, fixedBy: FixLogWriter): void {
+      if (rows.length > 0 && after !== before) noteApplied(rows, fixedBy)
+    },
+    // Why: asked when a save begins, so the message of a fix applied while the file is written stays.
+    /** @purity semi-pure-mutable */
+    fixTellingForgetterOnSave(): () => void {
+      const begun = telling
+      return /** @purity non-pure */ () => {
+        if (telling?.kind === 'fixed' && telling === begun) telling = null
+      }
+    },
+    /** @purity non-pure */
+    forgetUndoneFixTelling(): void {
+      const latest = applied.at(-1)
+      if (telling?.kind === 'fixed' && latest && bundleStandingOf(hands.readHeld().history, latest) !== 'done') telling = null
+    },
+    /** @purity semi-pure-mutable */
+    readDelayFixLog(): readonly FixLogRow[] {
+      const { history } = hands.readHeld()
+      return applied.filter((one) => bundleStandingOf(history, one) === 'done').flatMap((one) => one.logRows)
+    },
+    /** @purity semi-pure-mutable */
+    readDelayFixTelling: (): DelayFixTelling | null => telling,
+    /** @purity non-pure */
+    forgetAppliedFixes(): void {
+      applied = []
+      telling = null
+    },
+  }
+}
+
+// Spec: FR-155, IMPS-647, FM-10, RW-12
+// Why: the screen's fix entrance writes as the person, so the caller hands in the stamp's own screen writer (lastEditedBy).
+/** @purity non-pure */
+export function delayFixBundleHoldOf(hands: FixHoldHands, screenWriter: FixLogWriter['type']) {
+  const fixes = appliedFixHoldOf(hands, screenWriter)
+  let backupChecks: readonly DelayFixCheck[] | null = null
+  return {
+    ...fixes,
+    /** @purity non-pure */
+    holdBackupChecks(checks: readonly DelayFixCheck[]): void {
+      backupChecks = checks
+    },
+    /** @purity non-pure */
+    issueDelayFixBundle(carried: CarriedFixBundle, frame: FrameValues | null): void {
+      const checks = backupChecks
+      backupChecks = null
+      if (frame === null || checks === null || !carried?.length) return
+      fixes.applyCheckedFixes({ rows: carried as CheckedFixRows, checks, madeOf: null }, frame)
+    },
+    /** @purity non-pure */
+    forgetDelayFixLog(): void {
+      backupChecks = null
+      fixes.forgetAppliedFixes()
+    },
   }
 }
