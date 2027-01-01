@@ -210,6 +210,10 @@ export interface InputContext {
   readonly zoomMin: number
   readonly zoomMax: number
   readonly isPictureAtStoredZoom?: boolean
+  readonly unstoredZoom?: {
+    readonly dayWidthPx: number
+    readonly verticalZoom: { readonly ratio: number }
+  }
   readonly shownDepth?: number
   readonly taskGroupControlsHeightPx?: number
   // Trap: the caller's remembered taskGroupBandCeilingOf(context, upTo, enough) at drawnZoomX, asked again

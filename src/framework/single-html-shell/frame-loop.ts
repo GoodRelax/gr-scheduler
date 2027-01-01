@@ -235,10 +235,7 @@ export interface FrameEnvironment {
 
 // Spec: OP-10, FR-055
 // Why: the zoom the picture draws away from the stored one, as the editDocumentSettings set that keeps it.
-export interface UnstoredZoom {
-  readonly dayWidthPx: number
-  readonly verticalZoom: { readonly ratio: number }
-}
+export type UnstoredZoom = NonNullable<InputContext['unstoredZoom']>
 
 export interface FrameValues {
   readonly regions: ScreenRegions

@@ -103,9 +103,14 @@ export function settingsAtDepth(settings: DocumentSettings, depth: number): Docu
 // Why: only a vertical zoom step and the fit write the depth (JDG-3675); every other zoom write keeps the stored one.
 /** @purity pure */
 export function zoomSetOf(zoomX: number, zoomY: number): readonly DocumentCommand[] {
+  return zoomWritesAtDayWidth(zoomX * DAY_WIDTH_AT_ZOOM_ONE, zoomY)
+}
+
+/** @purity pure */
+function zoomWritesAtDayWidth(dayWidthPx: number, ratio: number): readonly DocumentCommand[] {
   return [
-    { type: 'editDocumentSettings', set: { dayWidthPx: zoomX * DAY_WIDTH_AT_ZOOM_ONE } },
-    { type: 'editVerticalZoom', set: { verticalZoom: { ratio: zoomY } } },
+    { type: 'editDocumentSettings', set: { dayWidthPx } },
+    { type: 'editVerticalZoom', set: { verticalZoom: { ratio } } },
   ]
 }
 
@@ -810,6 +815,7 @@ export function zoomOnScreen(context: InputContext): ZoomOnScreen {
   const atStoredZoom =
     context.isPictureAtStoredZoom ?? isPlaceNamed(scheduleDataOf(context), held.scrollDate, held.scrollTaskGroupId)
   if (atStoredZoom) return { ...storedZoomOf(settings), depth: shownDepthIn(context) }
+  if (context.unstoredZoom !== undefined) return { ...storedZoomOf(context.unstoredZoom), depth: shownDepthIn(context) }
   const fitted = fittedAsDrawn(context)
   const depth = shownDepthIn(context, fitted.automaticallyShownDepth)
   return { x: fitted.dayWidthPx / DAY_WIDTH_AT_ZOOM_ONE, y: fitted.verticalZoomRatio, depth }
@@ -845,7 +851,10 @@ export function statusLineWrites(context: InputContext): readonly DocumentComman
 // Why: a picture drawn at the fit stores no zoom; a place written alone moves the next picture to the stored zoom (DFC-2410).
 /** @purity pure */
 export function unstoredZoomWrites(context: InputContext): readonly DocumentCommand[] {
-  return (context.isPictureAtStoredZoom ?? isPlaceSeatedIn(context)) ? [] : zoomCommands(context, null, null)
+  if (context.isPictureAtStoredZoom ?? isPlaceSeatedIn(context)) return []
+  const drawn = context.unstoredZoom
+  if (drawn !== undefined) return zoomWritesAtDayWidth(drawn.dayWidthPx, drawn.verticalZoom.ratio)
+  return zoomCommands(context, null, null)
 }
 
 /** @purity pure */

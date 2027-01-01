@@ -113,6 +113,38 @@ describe('CE-1 / SCN-117 -- a frame that only scrolls keeps the laid-out documen
     expect(zoomed.documentLayout).not.toBe(first.documentLayout)
   })
 
+  // Spec: SCN-927, UC-007, FR-016, FR-018, NFR-002, CE-1, TD-4
+  it('CE-1: a deeper limit reveals automatic task groups and rebuilds the layout and shapes', () => {
+    const drawnPictureAt = drawnPictureHoldOf()
+    const first = drawnPictureAt(inputsAt({ ...HERE, verticalZoom: { ratio: 1, automaticallyShownDepth: 1 } }))
+    const deeper = drawnPictureAt(inputsAt({ ...SCROLLED, verticalZoom: { ratio: 1, automaticallyShownDepth: 2 } }))
+    expect(deeper.layout.taskGroups.length).toBeGreaterThan(first.layout.taskGroups.length)
+    expect(deeper.documentLayout).not.toBe(first.documentLayout)
+    expect(deeper.scheduleGeometry).not.toBe(first.scheduleGeometry)
+  })
+
+  // Spec: SCN-925, UC-007, FR-004, FR-016, FR-018, FR-055, NFR-002, NFR-003, CE-1, TD-6, IMPS-2051
+  it('CE-1: only a change between explicit depths can leave the expanded layout and shapes intact', () => {
+    const schedule = { ...SCHEDULE, taskGroups: SCHEDULE.taskGroups!.map(group => ({ ...group, showMode: 'shown' as const })) }
+    const firstInputs = { ...inputsAt({ ...HERE, verticalZoom: { ratio: 1, automaticallyShownDepth: 1 } }), schedule }
+    const moved = { ...SCROLLED, verticalZoom: { ratio: 1, automaticallyShownDepth: 2 } }
+    const drawnPictureAt = drawnPictureHoldOf()
+    const first = drawnPictureAt(firstInputs)
+    const deeper = drawnPictureAt({ ...inputsAt(moved), schedule })
+    expect(deeper.documentLayout).toBe(first.documentLayout)
+    expect(deeper.scheduleGeometry).toBe(first.scheduleGeometry)
+    expect(deeper.layout.taskGroups).toEqual(layoutFromSchedule(schedule, moved, REGIONS).taskGroups)
+    const taller = { ...HERE, verticalZoom: { ratio: 2, automaticallyShownDepth: 1 } }
+    const wider = { ...firstInputs.settings, dayWidthPx: moved.dayWidthPx! * 2 }
+    const withoutDepth = { ...SCROLLED, verticalZoom: { ratio: 1 } }
+    for (const settings of [taller, wider, withoutDepth]) {
+      const before = drawnPictureAt({ ...inputsAt(moved), schedule })
+      const changed = drawnPictureAt({ ...inputsAt(settings), schedule })
+      expect(changed.documentLayout).not.toBe(before.documentLayout)
+      expect(changed.scheduleGeometry).not.toBe(before.scheduleGeometry)
+    }
+  })
+
   // Spec: IMPS-2073, CE-1, CA-4
   it('a scroll and a pan keep the ScheduleGeometry too; a day width remakes it with the document layout', () => {
     const drawnPictureAt = drawnPictureHoldOf()

@@ -22,6 +22,7 @@ import {
 } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import type { ScreenRegions } from '../../entity/layout-engine/screen-regions/screen-regions'
 import { screenPulledGeometryOf } from '../../adapter/svg-renderer/svg-renderer'
+import { settingsAtDepth } from '../../adapter/input-command-translator/input-command-translator'
 import type { DelayDiagnosisDrawing } from './delay-diagnosis-hold'
 
 type GeometryArguments = Parameters<typeof scheduleGeometryOf>
@@ -106,6 +107,17 @@ function isSameScheduleApartFromStatusDate(a: Document['scheduleData'], b: Docum
       : Object.is(x, y))
 }
 
+// Spec: CE-1, TD-6
+/** @purity pure */
+function isSameLayoutSettings(previous: DocumentLayoutInputs, current: DocumentLayoutInputs): boolean {
+  if (isSameSettingsApartFrom(previous.settings, current.settings)) return true
+  const depth = previous.settings.verticalZoom?.automaticallyShownDepth
+  const nextDepth = current.settings.verticalZoom?.automaticallyShownDepth
+  if (depth === undefined || nextDepth === undefined || depth === nextDepth) return false
+  return isSameSettingsApartFrom(previous.settings, settingsAtDepth(current.settings, depth)) &&
+    previous.schedule.taskGroups?.every(group => group.showMode === 'shown') === true
+}
+
 // Spec: LC-3, CE-1, CA-2, IMPS-2051
 // Why: the view place (S-77, S-78) is not read by the layout; a scroll or a pan alone keeps the laid-out document.
 /** @purity pure */
@@ -114,7 +126,7 @@ export function isSameDocumentLayoutInputs(a: DocumentLayoutInputs, b: DocumentL
     a.shownTaskUids === b.shownTaskUids &&
     a.taskGroupControlsHeightPx === b.taskGroupControlsHeightPx &&
     isSameScheduleApartFromStatusDate(a.schedule, b.schedule) &&
-    isSameSettingsApartFrom(a.settings, b.settings) &&
+    isSameLayoutSettings(a, b) &&
     isSameScreenRegions(a.regions, b.regions)
   )
 }
