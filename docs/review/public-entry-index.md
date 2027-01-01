@@ -1669,6 +1669,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ProgressInputs` | file only | interface | `src/adapter/document-codec/mspdi-progress-reading.ts#ProgressInputs` | -- | interface ProgressInputs |
 | `taskProgressOf` | file only | function | `src/adapter/document-codec/mspdi-progress-reading.ts#taskProgressOf` | -- | function taskProgressOf(given: ProgressInputs, calendar: MspdiCalendar): ImportedProgress \| undefined |
 | `FULL_ASSIGNMENT_PERCENT` | file only | const | `src/adapter/document-codec/mspdi-progress-writing.ts#FULL_ASSIGNMENT_PERCENT` | -- | const FULL_ASSIGNMENT_PERCENT = 100 |
+| `isWrittenAsFixedDuration` | file only | function | `src/adapter/document-codec/mspdi-progress-writing.ts#isWrittenAsFixedDuration` | -- | function isWrittenAsFixedDuration(hasMaterialWithoutWorker: boolean, { dates, durations }: MspdiProgress): boolean |
 | `latestTaskFinish` | file only | function | `src/adapter/document-codec/mspdi-progress-writing.ts#latestTaskFinish` | -- | function latestTaskFinish(progressByUid: ReadonlyMap<number, MspdiProgress>): string \| null |
 | `mspdiDateTimeOf` | file only | function | `src/adapter/document-codec/mspdi-progress-writing.ts#mspdiDateTimeOf` | -- | function mspdiDateTimeOf(text: string, within: WorkingCalendar, side: DateTimeSide): string |
 | `MspdiDurations` | file only | interface | `src/adapter/document-codec/mspdi-progress-writing.ts#MspdiDurations` | -- | interface MspdiDurations |
@@ -3735,4 +3736,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1577 name(s) leave through a public entry (1022 of them published by table T-064), 1833 more are exported by a file and not by its entry.
+Totals: 1577 name(s) leave through a public entry (1022 of them published by table T-064), 1834 more are exported by a file and not by its entry.

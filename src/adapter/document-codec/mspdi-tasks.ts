@@ -43,7 +43,7 @@ import { taskGroupsFromTasks, wbsRebuiltUids } from './mspdi-imported-task-group
 import { mspdiFault, type XmlElement } from './mspdi-xml'
 import { type CostFieldTests, isOmittedRow, withoutOmittedElements } from './read-omissions'
 import { baselineDatesOf, taskProgressOf, type MspdiCalendar } from './mspdi-progress-reading'
-import { FULL_ASSIGNMENT_PERCENT, mspdiDateTimeOf, mspdiProgressOf, type MspdiProgress, type NonWorkAssignment, nonWorkValuesOf, workTextOf } from './mspdi-progress-writing'
+import { FULL_ASSIGNMENT_PERCENT, isWrittenAsFixedDuration, mspdiDateTimeOf, mspdiProgressOf, type MspdiProgress, type NonWorkAssignment, nonWorkValuesOf, workTextOf } from './mspdi-progress-writing'
 import {
   carriedIntegerOf,
   carriedReading,
@@ -661,7 +661,9 @@ function writtenBaselines(task: Task, baseline: BaselineTask | undefined, within
   return baselines
 }
 
-// Spec: DV-25, EX-9, EX-12, EX-26, EX-27, EX-28, EX-31, EX-32, EX-33, EX-48, EX-49, IMPS-410, IMPS-422
+const FIXED_DURATION = '1'
+
+// Spec: DV-25, EX-9, EX-12, EX-26, EX-27, EX-28, EX-31, EX-32, EX-33, EX-48, EX-49, EX-53, IMPS-410, IMPS-422
 /** @purity pure */
 function writtenTaskColumns(task: Task, progress: MspdiProgress, writing: TaskWriting): PlacedChild[] {
   const { dates, durations } = progress
@@ -678,6 +680,7 @@ function writtenTaskColumns(task: Task, progress: MspdiProgress, writing: TaskWr
     ...optionalLeaf('ActualFinish', dates.actualFinish),
     ...optionalLeaf('Stop', dates.actualStop),
     leaf('IgnoreResourceCalendar', '1'),
+    ...(isWrittenAsFixedDuration(writing.assignees.workerlessMaterialTaskUids.has(task.uid), progress) ? [leaf('Type', FIXED_DURATION)] : []),
     ...writtenBaselines(task, writing.baselinesByUid.get(task.uid), writing.within),
     ...(durations === undefined ? [] : [
       leaf('ActualDuration', isoDurationTextOfMinutes(durations.mspdiActualDurationMinutes)),
@@ -840,6 +843,7 @@ export interface MspdiAssignees {
   readonly contactsByTaskUid: ReadonlyMap<number, string | undefined>
   readonly unitsPercentByAssignmentUid: ReadonlyMap<number, number>
   readonly nonWorkAssignments: ReadonlyMap<number, NonWorkAssignment>
+  readonly workerlessMaterialTaskUids: ReadonlySet<number>
   readonly summaryContact: SummaryContact
 }
 
@@ -893,6 +897,7 @@ export function mspdiAssigneesOf(scheduleData: ScheduleData): MspdiAssignees {
   const unitsPercentByAssignmentUid = new Map<number, number>()
   const nonWorkResources = new Map((scheduleData.resources ?? []).filter(isNonWorkResource).map((resource) => [resource.uid, resource] as const))
   const nonWorkAssignments = new Map<number, NonWorkAssignment>()
+  const workerlessMaterialTaskUids = new Set<number>()
   for (const [taskUid, assignments] of assignmentsByTaskUidOf(scheduleData, resourceNames)) {
     if (parentUids.has(taskUid)) {
       const names = [...assignments.keys()].flatMap((resourceUid) => resourceNames.get(resourceUid) ?? [])
@@ -900,9 +905,11 @@ export function mspdiAssigneesOf(scheduleData: ScheduleData): MspdiAssignees {
       continue
     }
     const workers = [...assignments].flatMap(([resourceUid, assignment]) => nonWorkResources.has(resourceUid) ? [] : [assignment])
+    const hasMaterial = [...assignments.keys()].some((resourceUid) => nonWorkResources.has(resourceUid) && nonWorkResources.get(resourceUid)?.isCostResource !== true)
+    if (hasMaterial && workers.length === 0) workerlessMaterialTaskUids.add(taskUid)
     for (const [resourceUid, { uid }] of assignments) {
       const resource = nonWorkResources.get(resourceUid)
-      if (resource !== undefined) nonWorkAssignments.set(uid, { isCost: resource.isCostResource === true, hasWorker: workers.length > 0 })
+      if (resource !== undefined) nonWorkAssignments.set(uid, { isCost: resource.isCostResource === true, isCostAlone: !hasMaterial && workers.length === 0 })
     }
     const sharePercent = Math.floor(FULL_ASSIGNMENT_PERCENT / workers.length)
     const remainderPercent = FULL_ASSIGNMENT_PERCENT - sharePercent * workers.length
@@ -911,7 +918,7 @@ export function mspdiAssigneesOf(scheduleData: ScheduleData): MspdiAssignees {
       unitsPercentByAssignmentUid.set(assignment.uid, sharePercent + (assignment === primary ? remainderPercent : 0))
     }
   }
-  return { parentUids, contactsByTaskUid, unitsPercentByAssignmentUid, nonWorkAssignments, summaryContact: summaryContactOf(scheduleData, resourceNames) }
+  return { parentUids, contactsByTaskUid, unitsPercentByAssignmentUid, nonWorkAssignments, workerlessMaterialTaskUids, summaryContact: summaryContactOf(scheduleData, resourceNames) }
 }
 
 const ASSIGNMENT_DATE_COLUMNS: ColumnPairs = [

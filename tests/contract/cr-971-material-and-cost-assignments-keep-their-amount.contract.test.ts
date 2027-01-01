@@ -1,4 +1,4 @@
-// File: cr-971-material-and-cost-assignments-keep-their-amount.contract.test: CR-971: MSPDI export writes the amount of a material or cost resource back and shares 100 % among the work resources alone (EX-14, EX-38, EX-39, EX-41, SCN-706, SCN-707, SCN-709, SCN-710, SCN-711, SCN-714, SCN-715).
+// File: cr-971-material-and-cost-assignments-keep-their-amount.contract.test: CR-971: MSPDI export writes the amount of a material or cost resource back and shares 100 % among the work resources alone (EX-14, EX-38, EX-39, EX-41, EX-53, SCN-706, SCN-707, SCN-709, SCN-710, SCN-711, SCN-714, SCN-715, SCN-716).
 
 import { describe, expect, it } from 'vitest'
 
@@ -91,6 +91,12 @@ function milestone(document: Document): Document {
 }
 
 /** @purity pure */
+function finishedMilestone(document: Document): Document {
+  const tasks = (milestone(document).scheduleData.tasks ?? []).map((task) => ({ ...task, actualStart: task.start, actualFinish: task.start }))
+  return { ...document, scheduleData: { ...document.scheduleData, tasks } }
+}
+
+/** @purity pure */
 function taskTexts(document: Document, name: string): readonly string[] {
   return elementTexts(taskElementOf(mspdiFromDocument(document, LAST_SAVED).text, TASK_UID), name)
 }
@@ -101,7 +107,7 @@ const TRAVEL_ROW = assignmentText(13, TRAVEL, '1', 'PT5H0M0S')
 const NO_ROW = { Units: [], Work: [], ActualWork: [], RemainingWork: [] }
 const CONCRETE_10 = assignmentText(11, CONCRETE, '10', 'PT10H0M0S')
 
-// Spec: EX-14, EX-38, IMPS-878
+// Spec: EX-14, EX-38, EX-41, EX-53, IMPS-878
 describe('CR-971: a material or cost assignment keeps its amount', () => {
   it('SCN-706 a progress of half the duration splits the amount of the material and changes neither Units nor Work', () => {
     const document = imported([CONCRETE_10])
@@ -130,11 +136,29 @@ describe('CR-971: a material or cost assignment keeps its amount', () => {
     expect(datesOf(document, CONCRETE)).toEqual([['2027-01-07T17:00:00'], ['2027-01-07T17:00:00']])
   })
 
-  it('SCN-709 a finished task of a material alone goes out without the assignment, and the document keeps it', () => {
-    const document = finished(imported([CONCRETE_10]))
-    expect(writtenOf(document, CONCRETE)).toEqual(NO_ROW)
-    expect([taskTexts(document, 'PercentComplete'), taskTexts(document, 'Finish')]).toEqual([['100'], ['2027-01-07T17:00:00']])
-    expect(document.scheduleData.assignments).toMatchObject([{ resourceUid: CONCRETE, grs: { passthrough: { Units: '10', Work: 'PT10H0M0S' } } }])
+  it('SCN-709 a finished task of a material alone goes out as fixed duration with the amount', () => {
+    const document = imported([CONCRETE_10])
+    expect(taskTexts(document, 'Type')).toEqual([])
+    const done = finished(document)
+    expect(writtenOf(done, CONCRETE)).toEqual({ Units: ['10'], Work: ['PT10H0M0S'], ActualWork: ['PT10H0M0S'], RemainingWork: ['PT0H0M0S'] })
+    expect(['PercentComplete', 'Finish', 'Type'].map((name) => taskTexts(done, name))).toEqual([['100'], ['2027-01-07T17:00:00'], ['1']])
+  })
+
+  it.each([
+    ['a finished task of a material and a cost', finished, [CONCRETE_10, TRAVEL_ROW], ['1']],
+    ['a finished task of a person and a material', finished, [CONCRETE_10, SATO_ROW], ['0']],
+    ['a finished task of a cost alone', finished, [TRAVEL_ROW], ['0']],
+    ['a started task of a material alone', (document: Document) => progressed(document, HALF), [CONCRETE_10], ['0']],
+    ['a finished milestone of a material alone', (document: Document) => finishedMilestone(document), [CONCRETE_10], ['0']],
+  ])('EX-53 %s keeps or changes the original type', (_label, change, rows, type) => {
+    const document = imported(rows)
+    const tasks = (document.scheduleData.tasks ?? []).map((task) => ({ ...task, grs: { ...task.grs, passthrough: { ...task.grs.passthrough, Type: '0' } } }))
+    expect(taskTexts(change({ ...document, scheduleData: { ...document.scheduleData, tasks } }), 'Type')).toEqual(type)
+  })
+
+  it('EX-41 a started task of a material and a cost writes both', () => {
+    const half = progressed(imported([CONCRETE_10, TRAVEL_ROW]), HALF)
+    expect([writtenOf(half, CONCRETE)['Work'], writtenOf(half, TRAVEL)['Work']]).toEqual([['PT10H0M0S'], ['PT5H0M0S']])
   })
 
   it('SCN-714 a material whose amount follows the duration goes out with the amount of the new duration', () => {
@@ -150,7 +174,14 @@ describe('CR-971: a material or cost assignment keeps its amount', () => {
     expect(taskTexts(document, 'Duration')).toEqual(['PT0H0M0S'])
     expect(writtenOf(document, CONCRETE)).toEqual(NO_ROW)
     expect(document.scheduleData.assignments).toMatchObject([{ resourceUid: CONCRETE, grs: { passthrough: { Work: 'PT10H0M0S' } } }])
-    expect(writtenOf(milestone(imported([CONCRETE_10, SATO_ROW])), CONCRETE)).toMatchObject({ Units: ['10'], Work: ['PT10H0M0S'] })
+    expect(writtenOf(finishedMilestone(imported([CONCRETE_10])), CONCRETE)).toEqual(NO_ROW)
+    expect(writtenOf(milestone(imported([TRAVEL_ROW])), TRAVEL)).toEqual(NO_ROW)
+  })
+
+  it('SCN-716 a milestone of a person and a material goes out with the person alone', () => {
+    const document = milestone(imported([CONCRETE_10, SATO_ROW]))
+    expect(writtenOf(document, SATO)).toMatchObject({ Units: ['1'], Work: ['PT0H0M0S'] })
+    expect(writtenOf(document, CONCRETE)).toEqual(NO_ROW)
   })
 
   it('SCN-710 a started task of a cost alone goes out without the assignment, and the document keeps it', () => {

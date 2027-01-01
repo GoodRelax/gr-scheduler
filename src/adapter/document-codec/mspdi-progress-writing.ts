@@ -247,7 +247,7 @@ function stopAndResumeOf(dates: MspdiTaskDates, within: WorkingCalendar): NonWor
 
 export interface NonWorkAssignment {
   readonly isCost: boolean
-  readonly hasWorker: boolean
+  readonly isCostAlone: boolean
 }
 
 type NonWorkValue = readonly [name: string, text: string]
@@ -256,12 +256,17 @@ const DEFAULT_UNITS = '1'
 const VARIABLE_RATE = '0'
 
 // Spec: EX-41
-// Why: Microsoft Project took the duration from a material alone when the task was finished or had none, and lost the progress of a cost alone (2027-01-01).
+// Why: Microsoft Project gave a milestone a duration or lost the amount, and lost the progress of a cost alone (2027-01-01).
 /** @purity pure */
-function isLeftOut({ isCost, hasWorker }: NonWorkAssignment, { dates, durations }: MspdiProgress, followsDuration: boolean): boolean {
-  if (hasWorker) return false
-  if (isCost) return dates.actualStart !== undefined
-  return !followsDuration && (dates.actualFinish !== undefined || durations?.durationMinutes === 0)
+function isLeftOut({ isCostAlone }: NonWorkAssignment, { dates, durations }: MspdiProgress): boolean {
+  return durations?.durationMinutes === 0 || (isCostAlone && dates.actualStart !== undefined)
+}
+
+// Spec: EX-53
+// Why: Microsoft Project shortened a finished task of a material alone unless its type was fixed duration (2027-01-01).
+/** @purity pure */
+export function isWrittenAsFixedDuration(hasMaterialWithoutWorker: boolean, { dates, durations }: MspdiProgress): boolean {
+  return hasMaterialWithoutWorker && dates.actualFinish !== undefined && durations !== undefined && durations.durationMinutes > 0
 }
 
 // Spec: EX-38
@@ -280,8 +285,8 @@ export function nonWorkValuesOf(
   passthrough: Passthrough,
   within: WorkingCalendar,
 ): readonly NonWorkValue[] | undefined {
+  if (isLeftOut(assignment, progress)) return undefined
   const followsDuration = !assignment.isCost && passthrough['HasFixedRateUnits'] === VARIABLE_RATE
-  if (isLeftOut(assignment, progress, followsDuration)) return undefined
   const { dates, durations } = progress
   const { Units: heldUnits, Work } = passthrough
   const heldWork = followsDuration ? undefined : Work
