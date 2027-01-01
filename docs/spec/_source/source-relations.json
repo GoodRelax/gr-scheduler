@@ -1221,12 +1221,12 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec UIDs",
-   "count": 260
+   "count": 261
   },
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 1005
+   "count": 1008
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1879,7 +1879,7 @@
    "SP": 4,
    "SQ": 15,
    "ST": 10,
-   "SV": 19,
+   "SV": 20,
    "SX": 3,
    "TC": 12,
    "TD": 8,

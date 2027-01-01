@@ -28,8 +28,8 @@ const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '
 
 // Spec: TL-8, SQ-5, DT-3
 const TL_8_FORM = 'タスクが `actualStart` を持つ間、`GRS` は、予実期間比の語、`:`、半角空白 1 つ、予実期間比の整数、`%`、半角空白 1 つ、`(`、状態の語、`)` の順に書くこと。'
-const TL_8_MARK_WORD = '`Task Group Lanes` に描いた印（`FR-133` の `IMPS-622`）が 表 T-315 の `DG-1` 〜 `DG-4` のどれかの間、`GRS` は、状態の語を 表 T-347 の `DT-1` の同じ値の語とすること（`予実期間比: 120% (ボトルネック)` / `Actual to Planned Duration: 120% (Bottleneck)`）。'
-const TL_8_STATUS_WORD = '描いた印が `DG-1` 〜 `DG-4` のどれでもない間、`GRS` は、状態の語を 表 T-019a の状態の語とすること。'
+const TL_8_MARK_WORD = '進捗ステータスマークの値（`FR-133` の `IMPS-622`）が 表 T-315 の `DG-1` 〜 `DG-4` のどれかの間、`GRS` は、状態の語を 表 T-347 の `DT-1` の同じ値の語とすること（`予実期間比: 120% (ボトルネック)` / `Actual to Planned Duration: 120% (Bottleneck)`）。'
+const TL_8_STATUS_WORD = '進捗ステータスマークの値が `DG-1` 〜 `DG-4` のどれでもない間、`GRS` は、状態の語を 表 T-019a の状態の語とすること。'
 const TL_8_NO_NEW_WORD = '`GRS` は、`FR-038` の辞書の `delayReportColumns` の `DT-3` から予実期間比の語を取ること。'
 const TL_9_FORM = '`GRS` は、期限の語、`:`、半角空白 1 つ、`deadline` の日（`TL-10`）の順に書くこと'
 const TL_12_FORM = '遅れの語、`:`、半角空白 1 つ、日数、半角空白 1 つ、稼働日の語 の順に、1 行で書くこと'

@@ -23327,10 +23327,6 @@
    "xGroup": "tableColumns",
    "xIdentifier": "diagnosisColumn",
    "xOwner": "searchWindow",
-   "checkedBasis": [
-    "JDG-3726",
-    "JDG-3839"
-   ],
    "xSpecTableRowId": "SQ-15",
    "xUses": [
     "screen",
@@ -23344,8 +23340,8 @@
     "ja": "進捗ステータス"
    },
    "definition": {
-    "en": "The column Progress Status of the task or Comment Box tables of the Search Window.",
-    "ja": "検索ウィンドウのタスクかコメントボックスの表の「進捗ステータス」の列。"
+    "en": "The column Progress Status of the task table of the Search Window.",
+    "ja": "検索ウィンドウのタスクの表の「進捗ステータス」の列。"
    },
    "renames": [
     {
