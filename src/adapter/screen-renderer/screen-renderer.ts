@@ -54,7 +54,7 @@ export const FIT_SPAN_COPY_TEXT = 'copyCurrent'
 export const DISPLAY_TIME_ZONE_SLOT_SEPARATOR = '|'
 
 export const ASSIGNEE_LIST_SEPARATOR = ','
-import { helpWindowFromSession, openModalFromSession, type BrokenSpotsWords, type LimitationsModal, type RelayDialogModal, type WatermarkUnlockModal } from './open-modals'
+import { differenceReviewBoundsOf, helpWindowFromSession, openModalFromSession, type DifferenceReviewModal, type LimitationsModal, type RelayDialogModal, type WatermarkUnlockModal } from './open-modals'
 import { propertiesPanelFromSelection } from './properties-panel'
 import { panelWithTextLimits, type TextLimit } from './text-limits'
 export { dateEntryWidthOf, panelFaceOf } from './properties-panel'
@@ -557,13 +557,7 @@ export type OpenModal =
   | OpenChooser
   | WatermarkUnlockModal
   | RelayDialogModal | LimitationsModal
-  | (OpenSurface & {
-      readonly surface: 'Difference Review Dialog'
-      readonly candidates: readonly DifferenceReviewLine[]
-      readonly unreadColumns: readonly string[]
-      readonly brokenSpots: BrokenSpotsWords | null
-      readonly separateNote: string
-    })
+  | DifferenceReviewModal
   | (OpenSurface & HeadMarked & {
       readonly surface: 'Import Report Dialog'
       readonly droppedTaskNames: readonly (string | null)[]
@@ -748,6 +742,7 @@ export interface ScreenViewReadings extends ImportReferenceReadings {
   readonly hintHolderUnderPointer?: Extract<TooltipAnchor, { readonly taskUid: number }> | null
   readonly iconRowUnderPointer?: string | null
   readonly commandPaletteAt: { readonly x: number; readonly y: number }
+  readonly isCommandPaletteAtDefaultCorner: boolean
   readonly themePreference: 'light' | 'dark'
   readonly themeHue: number
   readonly isRecordingInteractions?: boolean
@@ -915,14 +910,19 @@ function pointerWordsOf(
   }
 }
 
-// Spec: WB-10
+// Spec: WB-10, IMPS-2383
 /** @purity pure */
 function openModalPlaced(
   session: ScreenSession,
   readings: ScreenViewReadings,
   settings: DocumentSettings,
+  regions: ScreenRegions,
 ): Pick<ScreenView, 'openModal' | 'openModalAt'> {
   const openModal = openModalFromSession(session, readings, settings)
+  if (openModal !== null && 'candidates' in openModal) {
+    const isPaletteShown = session.screen.currentPaletteDisplayState.kind !== 'hidden'
+    return { openModal: { ...openModal, bounds: differenceReviewBoundsOf(regions, readings, isPaletteShown) } }
+  }
   return { openModal, openModalAt: readings.windowPlaces?.closeOnlyTitledSurface ?? null }
 }
 
@@ -969,7 +969,7 @@ export function screenViewFromRegions(
       // Trap: never omit schedule, or the palette counts tasks no task group draws.
       schedule,
     ),
-    ...openModalPlaced(session, readings, settings),
+    ...openModalPlaced(session, readings, settings, regions),
     helpWindow: help === null ? null : { ...help, place: readings.windowPlaces?.helpWindow ?? DEFAULT_WINDOW_PLACE },
     holidaySettings: holidaySettingsOf(session, schedule, readings.holidaySettings ?? null, regions.scheduleCanvas),
     notifications: notificationsFromSession(session, readings),

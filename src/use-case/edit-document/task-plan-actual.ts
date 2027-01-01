@@ -413,6 +413,14 @@ function isActualEndsSame(before: ActualEnds, after: ActualEnds): boolean {
     && before.actualStop === after.actualStop
 }
 
+/** @purity pure */
+function lastTaskByUid(tasks: readonly Task[], uid: number): Task | undefined {
+  for (let index = tasks.length - 1; index >= 0; index -= 1) {
+    if (tasks[index]!.uid === uid) return tasks[index]
+  }
+  return undefined
+}
+
 // Spec: IMPS-403, IV-21, RS-88
 // Why: one judge after every command, so no entrance (drag, panel, fix proposals, Agent API) is missed.
 /** @purity pure */
@@ -423,10 +431,14 @@ export function actualOrderRefusalOf(before: Document, after: Document, command:
   let wasByUid: ReadonlyMap<number, Task> | null = null
   let withinBefore: WorkingCalendar | null = null
   let withinAfter: WorkingCalendar | null = null
-  for (const [index, task] of now.entries()) {
+  let isFirstWritten = true
+  for (let index = 0; index < now.length; index += 1) {
+    const task = now[index]!
     if (was[index] === task) continue
-    wasByUid ??= new Map(was.map((one) => [one.uid, one]))
-    const held = wasByUid.get(task.uid)
+    // Why: most commands write one Task; a map per command was most of a drag of many (CR-983).
+    if (!isFirstWritten) wasByUid ??= new Map(was.map((one) => [one.uid, one]))
+    isFirstWritten = false
+    const held = wasByUid === null ? lastTaskByUid(was, task.uid) : wasByUid.get(task.uid)
     if (held !== undefined && isActualEndsSame(held, task)) continue
     withinAfter ??= workingCalendarOf(after.scheduleData)
     const span = actualSpanMinutesOf(withinAfter, task)

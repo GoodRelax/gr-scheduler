@@ -30,9 +30,9 @@
 - 基準の年: ［原本に年が書かれていないときの年。例 2026］
 - 休日: ［土日休み など。書かなければ grs-skeleton.json のプロジェクトカレンダー（月〜金が稼働）のまま］
 - タスクグループの分け方の希望: ［例 原本の左端の見出しをタスクグループにする／担当ごとにタスクグループにする。無ければ原本の見た目どおり］
-- 色の合わせ方: ［パレット／自由。書かなければパレット］
+- 色の合わせ方: ［自由／パレット。書かなければ自由］
   - パレット: 色は {"type": "palette", "name": 名} とし、名は "white" "black" "dimGray"（濃い灰色）"lightGray"（薄い灰色）"red" "blue" "yellow" "green" "orange" "purple" の 10 語から、原本に最も近いものを選ぶ。GRS の中で後から色を選び直せる
-  - 自由: パレットの色に加えて {"type": "custom", "light": {"hexColor": "#rrggbb"} } の形の色も使ってよい（16 進は小文字。明るいテーマの色だけを書く。暗いテーマの色は GRS が計算する）。原本に近くなるが、GRS の色の選び肢には無い色になる
+  - 自由: 原本の色を {"type": "custom", "light": {"hexColor": "#rrggbb"} } の形で書く（16 進は小文字。明るいテーマの色だけを書く。暗いテーマの色は GRS が計算する）。原本に近くなるが、GRS の色の選び肢には無い色になる
 
 # 作り方
 1. grs-skeleton.json を丸ごとコピーし、次の所だけを書き換える。それ以外の値（"$schema"・calendars・grsJsonVersion など）は変えず、"$schema" を GRS が書く先頭の鍵のまま残す。
@@ -41,6 +41,8 @@
    - scheduleData.tasks / taskGroups
    - 担当が読み取れたときだけ scheduleData.resources / assignments
    - documentSettings.themeHue
+   - documentSettings.taskPlacementDirection: "topToBottom" にする
+   - documentSettings.scheduleCanvasElements.isAssigneeLabelVisible: 担当が読み取れたときだけ true にする
    - documentStamp の lastEditedBy（{"type": "agent", "name": "ai-conversion"} のままでよい）
 2. スキーマの決まり
    - どのオブジェクトも、スキーマの required の鍵をすべて持ち、スキーマに無い鍵を持たない（additionalProperties は false）。
@@ -56,7 +58,7 @@
    - style は {"color": 原本のタスクグループの帯（背景）の色。「色の合わせ方」に従って選ぶ}。ただしタスクグループの色に "black" は使えない。帯に自分の色が無ければ style を書かない。
    - タスクグループは必ず 1 つ以上置く。
 4. 横並びを保つ（重要）
-   - GRS は 1 つのタスクグループの中のタスクを、開始日の早い順に、重ならない段のうち下から数えて最初の段へ自動で積む（documentSettings.taskPlacementDirection が "bottomToTop" のとき。"topToBottom" なら上から数える）。そのため原本で横一列に並んでいた物が、同じタスクグループの別の物に押されて段が崩れることがある。段の崩れを防ぐため、次のようにする。
+   - GRS は 1 つのタスクグループの中のタスクを、開始日の早い順に、重ならない段のうち上から数えて最初の段へ自動で積む（documentSettings.taskPlacementDirection が "topToBottom" のとき。"bottomToTop" なら下から数える）。そのため原本で横一列に並んでいた物が、同じタスクグループの別の物に押されて段が崩れることがある。段の崩れを防ぐため、次のようにする。
    - 原本の見出しの行の中で、タスクまたはマイルストーンが 2 つ以上、同じ高さに横一列に並んでいたら、それを 1 本の並びとする。形状が違ってもよい（バーと ◇ が同じ高さに並んでいれば、まとめて 1 本の並び）。
    - 並び 1 本ごとに、見出しのタスクグループの 1 段下に子のタスクグループ（parentTaskGroupId が見出しのタスクグループの id のタスクグループ）を作り、並びの物をすべてその子のタスクグループに載せる。子のタスクグループには、その並びの物だけを載せる。
    - 子のタスクグループの siblingIndex は、原本で上にある並びから 0, 1, 2 … と振る。
@@ -98,13 +100,13 @@
    - 色のグラデーションは元のスケジュールに合わせる:
      - 背景の色や透明へ薄れていくグラデーションは、濃い側の色を塗りにし、薄れる部分を 6. のスロープで表す。
      - 2 つの色のあいだのグラデーションは、バーの面積の広いほうの色（半々なら中央の色）を塗りにし、「合わせきれなかったこと」に書く。
-   - 原本で最も多く使われているバーの色は、パレットの色の代わりに {"type": "theme"} にし、documentSettings.themeHue をその色に最も近い色相の名にする。名は "blue" "blueGreen" "green" "yellowGreen" "yellow" "orange" "red" "redPurple" "purple" "indigo" の 10 語。テーマの色はテーマの色相で描かれ、実績のバーや印の色もそれに揃う。原本がほぼ無彩色なら themeHue は "blue" のままにする。
+   - documentSettings.themeHue を、原本で最も多く使われているバーの色に最も近い色相の名にする。「色の合わせ方」がパレットのときは、最も多く使われているバーの色を、パレットの色の代わりに {"type": "theme"} にする。「色の合わせ方」が自由のときは、{"type": "theme"} を、原本にバーの色が無いときだけ使う。名は "blue" "blueGreen" "green" "yellowGreen" "yellow" "orange" "red" "redPurple" "purple" "indigo" の 10 語。テーマの色はテーマの色相で描かれ、実績のバーや印の色もそれに揃う。原本がほぼ無彩色なら themeHue は "blue" のままにする。
    - widthPx は輪郭の太さを、原本の中で比べて 1 〜 10 の整数（px）で選ぶ。細い・中くらい・太いの 3 つに見えるなら 1 ・ 2 ・ 3。違いが見えなければ 1。
    - 1 件の形: {"taskShape": 上の値, "fill": {"color": 色}, "stroke": {"color": 色, "widthPx": 太さ} }（マイルストーンは taskShape の代わりに milestoneShape）
 9. 担当（読み取れたときだけ）
    - scheduleData.resources に {"uid": 整数, "name": 担当名, "type": 1, "isCostResource": false}、scheduleData.assignments に {"uid": 整数, "taskUid": uid, "resourceUid": 担当の uid}。uid はタスクと別に 1 から振ってよい。
 10. project
-   - scheduleData.project の name と title に元のスケジュールの題名、startDate に最も早い予定の開始日、statusDate に原本の「今日」の線の日（無ければ書かない）を入れる。
+   - scheduleData.project の name と title に元のスケジュールの題名、startDate に最も早い予定の開始日、statusDate に原本の「今日」の線の日か基準日（無ければ書かない）を入れる。ただし、原本に実績が 1 つも無いとき、AI は statusDate を書かず、「今日」の線の日を「合わせきれなかったこと」に書く。statusDate があると、GRS は、予定の開始日を過ぎても実績の無いタスクに遅れの印を付ける。
    - documentSettings.themeHue は 8. のとおり。
 
 # 画像を読むときの決まり

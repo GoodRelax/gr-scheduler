@@ -37,7 +37,12 @@ import { emptyScreenSession } from '../../src/use-case/advance-screen-session/ad
 const HEADER_COMMANDS_SCROLL_EVENTS = ['wheel', 'focusin', 'scroll']
 const LINK_GUARDS: readonly string[] = ['pointerdown', 'pointerup', 'keydown']
 // Why: the search word field hears composition, so a word still being converted is not sent.
+// Spec: RW-21
+const REPORT_CELL_TEXT_EVENTS: readonly string[] = ['pointerover', 'pointerout', 'focusin', 'focusout', 'scroll', 'pointerdown', 'pointermove', 'wheel', 'keydown']
 const TEXT_ENTRY_EVENTS: readonly string[] = ['input', 'compositionstart', 'compositionend']
+// Why: IN-6 (CR-982): a date keyed in a table window is held until Enter or until the focus leaves, so its layer hears both;
+// the key going up tells that the last part was deleted, for which the browser raises no input.
+const KEYED_DATE_EVENTS: readonly string[] = ['keydown', 'keyup', 'focusout']
 
 // Why: U-30, U-34 and U-35 spell two names in one cell, so the copy is a list of
 // names, not of rows; readsFromTable checks it against the .md.
@@ -1176,6 +1181,10 @@ describe('表 T-078 / NFR-010 (MUST NOT) -- nothing in this unit wakes a frame',
       (one) => one.getAttribute('data-uz') === 'UZ-6',
     )
 
+    // Why: the Holiday Settings window shares UZ-6 but hears no typed word, so it gets no leave to hear keys here.
+    const tableLayers = searchLayers.filter((layer) => built.world.registrations.some((one) => one.node === layer && one.type === 'compositionstart'))
+    expect(tableLayers).toHaveLength(3)
+
     expect(built.world.registrations.length).toBeGreaterThan(0)
 
     // Why: the IN-6 outside-press listener sits on the host, not a node: the schedule
@@ -1194,12 +1203,17 @@ describe('表 T-078 / NFR-010 (MUST NOT) -- nothing in this unit wakes a frame',
       // marks its hidden sides; the three move the row's own scroll and marks only, tell the shell nothing and raise no frame (T-078).
       const isHeaderCommandsScroll =
         one.node.getAttribute('data-role') === 'Header Commands' && HEADER_COMMANDS_SCROLL_EVENTS.includes(one.type)
+      // Why: RW-21 (CR-980): the layer of the delay diagnosis report shows the whole text of a clipped cell; the listeners
+      // read that layer's own cells and draw the text only, tell the shell nothing and raise no frame (T-078).
+      const isReportCellText = searchLayers.includes(one.node) && one.node.getAttribute('data-role') === null && REPORT_CELL_TEXT_EVENTS.includes(one.type)
       expect(
         noticing.some((part) => part.contains(one.node)) ||
+          isReportCellText ||
           isLinkGuard ||
           isHeaderCommandsScroll ||
           isFullTextGuard ||
-          (TEXT_ENTRY_EVENTS.includes(one.type) && searchLayers.some((layer) => layer.contains(one.node))),
+          (TEXT_ENTRY_EVENTS.includes(one.type) && searchLayers.some((layer) => layer.contains(one.node))) ||
+          (KEYED_DATE_EVENTS.includes(one.type) && tableLayers.includes(one.node)),
         `${one.type} on [data-role="${one.node.getAttribute('data-role') ?? ''}"]` +
           `[data-field-row="${one.node.getAttribute('data-field-row') ?? ''}"]`,
       ).toBe(true)

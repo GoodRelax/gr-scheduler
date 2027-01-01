@@ -147,8 +147,9 @@ const rigOf = (on: Standing = {}, options: RigOptions = {}): Rig => {
       isEscapeSpentByToolWindows,
       letToolWindowsTakeEscape,
       report: () => null,
+      takeTypedInput: () => null,
     },
-    shownTasks: { jumpViewWrites: () => [] },
+    shownTasks: { jumpViewWrites: () => [], writeViews: vi.fn() },
     owedJump: { owe: vi.fn() },
     underPointer: underPointerHoldOf(),
     parentTasks: parentTaskHoldOf(screenLinkOf()),
@@ -315,6 +316,16 @@ describe('receiveInput: Enter and the answer keys follow the same table order (S
     expect(rig.sent.some((event) => event.type === 'objectsPicked')).toBe(false)
     expect(rig.carryOutAction).not.toHaveBeenCalled()
     expect(rig.ask).toHaveBeenCalledTimes(1)
+  })
+
+  // Spec: IN-6, SK-11, UN-20
+  it('CR-982: a key takes the date that Enter settled before it asks for a save', () => {
+    const rig = rigOf({})
+    const writeViews = vi.mocked(rig.parts.shownTasks.writeViews)
+    receiveInput(rig.parts, { kind: 'key', key: 's', modifiers: { ...MODS, isCtrlPressed: true } })
+    expect(writeViews).toHaveBeenCalledTimes(1)
+    expect(rig.carryOutAction).toHaveBeenCalledTimes(1)
+    expect(writeViews.mock.invocationCallOrder[0]).toBeLessThan(rig.carryOutAction.mock.invocationCallOrder[0] ?? 0)
   })
 
   // Spec: IMPS-2370, SK-19

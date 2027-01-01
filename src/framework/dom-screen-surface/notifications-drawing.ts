@@ -26,6 +26,8 @@ export const HEAD_MARK_ATTRIBUTE = 'data-head-mark'
 
 const HEAD_MARK_STYLE = 'flex:none;'
 
+const NUMBERED_STEPS = /^1\. .*\n2\. /
+
 const HEAD_MARKED_LINE_STYLE = 'display:flex;align-items:baseline;gap:0.5em;'
 
 type LinkedWords = Exclude<NonNullable<Notification['nextStepLinks']>[number], null>
@@ -67,8 +69,8 @@ export function linkElement(
 
 // Spec: FR-073
 /** @purity non-pure */
-export function nextStepElement(host: Document, text: string, link?: LinkedWords | null): HTMLElement {
-  const line = made(host, 'div', STYLE.notificationNextStep)
+export function nextStepElement(host: Document, text: string, link?: LinkedWords | null, placeStyle = ''): HTMLElement {
+  const line = made(host, 'div', STYLE.notificationNextStep + placeStyle)
   if (link === undefined || link === null) {
     line.textContent = text
     return line
@@ -116,7 +118,8 @@ export function headMarkedLineElement(host: Document, marked: HeadMarked, text: 
 // Spec: NT-1, NT-3a, NT-8, NT-5, NT-6, NT-9, IMPS-2104
 /** @purity non-pure */
 export function notificationElement(host: Document, notification: Notification): HTMLElement {
-  const drawn = made(host, 'div', STYLE.notification)
+  const hasNumberedSteps = notification.nextSteps.some((step) => NUMBERED_STEPS.test(step))
+  const drawn = made(host, 'div', STYLE.notification + (hasNumberedSteps ? STYLE.notificationWithNumberedSteps : ''))
   drawn.setAttribute('data-manner', notification.manner)
   drawn.setAttribute('role', 'status')
   drawn.setAttribute(NOTIFICATION_BOX_ATTRIBUTE, notification.raisedNotifications.map((one) => one.reason).join(NOTIFICATION_BOX_REASON_SEPARATOR))
@@ -127,10 +130,10 @@ export function notificationElement(host: Document, notification: Notification):
     drawn.append(count)
     drawn.setAttribute('data-affected-count', String(notification.affectedCount))
   }
-  notification.nextSteps.forEach(/** @purity non-pure */ (step, index) => {
-    drawn.append(nextStepElement(host, step, notification.nextStepLinks?.[index]))
-  })
-  drawn.append(dismissButtonElement(host, notification.dismissText, NOTIFICATION_DISMISS_KEY_ATTRIBUTE, notification.dismissKey))
+  const nextSteps = notification.nextSteps.map(/** @purity non-pure */ (step, index) =>
+    nextStepElement(host, step, notification.nextStepLinks?.[index], hasNumberedSteps ? STYLE.notificationNextStepBelow : ''))
+  const dismiss = dismissButtonElement(host, notification.dismissText, NOTIFICATION_DISMISS_KEY_ATTRIBUTE, notification.dismissKey)
+  drawn.append(...(hasNumberedSteps ? [dismiss, ...nextSteps] : [...nextSteps, dismiss]))
   return drawn
 }
 

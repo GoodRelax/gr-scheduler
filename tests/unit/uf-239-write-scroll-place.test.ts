@@ -26,7 +26,7 @@ interface Written {
 function writtenAt(unstoredZoom: unknown, place: ScrollPlace = PLACE): { readonly calls: Written[]; readonly frame: FrameValues } {
   const calls: Written[] = []
   const frame = { unstoredZoom } as unknown as FrameValues
-  writeScrollPlace({ writeDocument: (commands, given) => void calls.push({ commands, frame: given }) }, place, frame)
+  writeScrollPlace({ writeDocument: (commands, given) => { calls.push({ commands, frame: given }); return null } }, place, frame)
   return { calls, frame }
 }
 

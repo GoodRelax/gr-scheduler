@@ -19,6 +19,7 @@ import {
   type ChangeAudience,
   type DocumentCommand,
   type DocumentHolder,
+  type BatchRefusal,
   type HeldDocument,
   type ChangeRefusal,
   type ReplacementCall,
@@ -279,7 +280,8 @@ function collectWriteReadiness(hands: Pick<FrameLoopHands, 'readSession' | 'read
   }
 }
 
-// Spec: IMPS-465
+// Spec: IMPS-465, RW-17
+// Why: a refused fix bundle is told in its own window, never in a notification (RW-17), so its refusals go back to the caller.
 /** @purity non-pure */
 export function writeDocument(
   parts: FrameLoopParts,
@@ -287,7 +289,7 @@ export function writeDocument(
   frame: FrameValues,
   isSettlingFieldCommit = false,
   isDelayFix = false,
-): void {
+): readonly BatchRefusal[] | null {
   const settingsLimits = settingsLimitsOf(frame)
   const documentBefore = parts.readHeld().document
   const outcome = applyDocumentChange(
@@ -313,9 +315,11 @@ export function writeDocument(
     parts.shownTasks.holdCreatedTasks(documentBefore.scheduleData, parts.readHeld().document.scheduleData)
     const recounted = outcome.report.recountedTaskUids.length
     if (recounted > 0) parts.raiseNotification(ACTUAL_TO_PLANNED_DURATION_CHANGED_REASON, recounted)
-    return
+    return null
   }
+  if (isDelayFix && outcome.refusal.reason === 'refused') return outcome.refusal.refusals
   raiseWriteRefusal(parts, outcome.refusal)
+  return null
 }
 
 /** @purity non-pure */
@@ -356,6 +360,7 @@ export function replaceHeldDocumentAt(
   if (!outcome.ok) return outcome
   // Trap: roads outside a happening reach here, and nothing else clears the preview for them.
   parts.pointerPress.forgetPreview()
+  if (call.row === 'RD-1') parts.documentFileFlow.forgetUndoneFixTelling()
   const appliedEvent = appliedEventOfReplacement(call.row, parts.readHeld().document === parts.readSavedDocument())
   if (appliedEvent !== null) parts.sendToSession(appliedEvent, parts.readValues())
   if (OPEN_OR_NEW_ROWS.has(call.row)) parts.heldViewPlace.leaveStartupTemplate()

@@ -295,6 +295,13 @@
    "display": "show"
   },
   {
+   "id": "RS-123",
+   "scene": {"ja": "もし作成者が直す前のバックアップ（表 T-340 の `SX-3`）の保存先に開いているファイルを選んだ場合、`GRS` は、ファイルにも画面の文書にも手を付けず、別の名を選ぶよう知らせること（BGQA166 の問 1 の a、CR-980）。"},
+   "manner": "NT-1",
+   "source": {"ja": "表 T-340 の `SX-3`"},
+   "display": "show"
+  },
+  {
    "id": "RS-146",
    "scene": {"ja": "合流の後の `highestIssuedUid` が `uid` の上限（2147483647）を超えるので、`GRS` が合流を断った（表 T-032 の `MG-19`、BGQA170 の問 1 の答え a）"},
    "manner": "NT-6",
@@ -1022,7 +1029,7 @@
    "source": {
     "ja": "`FR-068`"
    },
-   "display": "autoDismiss"
+   "display": "show"
   },
   {
    "id": "RS-67",

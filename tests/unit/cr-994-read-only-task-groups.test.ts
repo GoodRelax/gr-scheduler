@@ -323,7 +323,7 @@ const MOVE_ALIAS = { type: 'moveTaskGroup', taskGroupId: ALIAS_ID, parentTaskGro
 const parentUidOf = (document: Document) => document.scheduleData.tasks!.find((one) => one.uid === TASK_UID)!.parentTaskUid
 
 // Spec: GP-1, HM-1, FR-111
-it('SCN-940 GP-1: an agent cannot move a read-only task to another parent through a new group, and a person can', () => {
+it('SCN-945 GP-1: an agent cannot move a read-only task to another parent through a new group, and a person can', () => {
   const { api, stage } = apiOf({ ...aliasedDocument, scheduleData: {
     ...aliasedDocument.scheduleData, taskGroups: aliasedDocument.scheduleData.taskGroups!.filter((one) => one.id !== ALIAS_ID),
   } }, 'user')
@@ -360,7 +360,7 @@ it('GP-1: an agent may move a group that changes the parent of no read-only task
 })
 
 // Spec: FR-111, FR-385, OPQ-99
-it('SCN-941 OPQ-99: an agent cannot copy the plan of a read-only task to the baseline, and a person can', () => {
+it('SCN-946 OPQ-99: an agent cannot copy the plan of a read-only task to the baseline, and a person can', () => {
   const { api, stage } = apiOf(aliasedDocument)
   const before = structuredClone(stage.loop.document())
   const sent = (command: DocumentCommand) => api.applyCommands({ expectedStamp: api.readStamp(), commands: [command] })

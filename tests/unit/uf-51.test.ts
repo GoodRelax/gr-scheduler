@@ -100,6 +100,7 @@ const IF_3_REASONS: readonly FileStoreFaultReason[] = [
   'readBroke',
   'writeBroke',
   'restoreFailed',
+  'openedFileChosen',
 ]
 
 // Why: the ceiling is not this unit's -- FR-023 rules on the size the
@@ -1442,6 +1443,20 @@ describe('FR-028 / NT-3a -- the seven reasons, each reachable and told apart', (
       store.adoptFileReadToOpen()
       const writing = await store.writeChosenFile({
         bytes: MSPDI_BYTES, suggestedFileName: 'plan.json', extension: '.json', isBecomingOpenedFile: true,
+        askToWriteOver: () => Promise.resolve(true), askToWriteOverChange: NO_OUTSIDE_CHANGE_ASKED,
+      })
+      return writing.ok ? { reason: 'isAccepted', what: '' } : writing.fault
+    },
+    // Spec: SX-3, RS-123
+    openedFileChosen: async () => {
+      const openedFile = fileHandle({ name: 'plan.json' })
+      const store = fileSystemAccessFileStore(
+        browser({ opens: { handles: [openedFile.handle] }, saves: { handle: openedFile.handle } }).environment,
+      )
+      await store.readFileToOpen('chooser')
+      store.adoptFileReadToOpen()
+      const writing = await store.writeChosenFile({
+        bytes: MSPDI_BYTES, suggestedFileName: 'plan.json', extension: '.json', isBecomingOpenedFile: false, isOpenedFileRefused: true,
         askToWriteOver: () => Promise.resolve(true), askToWriteOverChange: NO_OUTSIDE_CHANGE_ASKED,
       })
       return writing.ok ? { reason: 'isAccepted', what: '' } : writing.fault

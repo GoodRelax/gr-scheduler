@@ -1989,7 +1989,7 @@ NOT_STORED_TARGETS = {
                                        'S-466', 'S-467',
                                        'S-471', 'S-472', 'S-473',
                                        'S-496', 'S-476', 'S-478',
-                                       'S-481', 'S-549', 'S-552'],
+                                       'S-481', 'S-549', 'S-552', 'S-660'],
                                       DRAWN_WITH_WHERE_IT_STANDS),
     # CR-558: S-372 is the side of the square a selected highlight box's grab
     # points are drawn as. They are drawn in ZO-10 beside the selection frame,
@@ -2215,6 +2215,12 @@ NOT_STORED_TARGETS = {
     # unit that builds the help's values, open-modals.ts, as S-350 stands in
     # notifications.ts.
     'NOT_STORED_ABOUT_ADDRESS': (['S-583'], READ_WHERE_IT_STANDS),
+    # CR-979: the least width of the Difference Review Dialog and the room kept
+    # around it (IMPS-2383), which the unit that derives its bounds reads.
+    'NOT_STORED_DIFFERENCE_REVIEW_SIZES': (['S-670', 'S-671'], READ_WHERE_IT_STANDS),
+    # CR-979: how many rows the list keeps before it scrolls alone (IMPS-2382).
+    # Only the unit that measures the drawn list can count them.
+    'NOT_STORED_DIFFERENCE_REVIEW_ROW_FLOOR': (['S-672'], READ_WHERE_IT_STANDS),
     # CR-699 (JDG-1693): the address of the latest published GRS JSON schema.
     # DR-4 makes the writer put it as the first key of every written document,
     # so it stands in the one unit that writes GRS JSON text (json-codec.ts).
@@ -2526,7 +2532,7 @@ COLOR_TARGETS = {
     'SCREEN_COLORS': ['S-146', 'S-147', 'S-148', 'S-149', 'S-150', 'S-231',
                        'S-151', 'S-152', 'S-183', 'S-153', 'S-154', 'S-170',
                        'S-336', 'S-337', 'S-464', 'S-493', 'S-165',
-                       'S-503', 'S-161', 'S-162', 'S-326', 'S-327',
+                       'S-503', 'S-161', 'S-162', 'S-326', 'S-327', 'S-663',
                        'S-385', 'S-386', 'S-387', 'S-388', 'S-389',
                        'S-390', 'S-543', 'S-544',
                        # CR-731: the related-task ring's color (RW-13), the same
@@ -2810,6 +2816,46 @@ def not_stored_block(name):
         out.append("  '%s': %s," % (row_id, literal))
     out.append('}')
     return '\n'.join(out)
+
+
+# ---- table T-206's four report marks: shapes stated in words and paths ----
+#
+# CR-980: S-658 / S-659 are one path each, which not_stored_cell reads. S-661
+# states a face, two eyes and a mouth, and S-662 a path and its edge, in one
+# cell each, so their numbers are read out of the sentence here. A cell whose
+# wording no longer fits stops the run; nothing is guessed.
+REPORT_MARK_FACE = re.compile(
+    r'^顔: 中心 \(([\d.]+), ([\d.]+)\)・半径 ([\d.]+) の円。'
+    r'目: 中心 \(([\d.]+), ([\d.]+)\) と \(([\d.]+), ([\d.]+)\)・半径 ([\d.]+) の円。'
+    r"口: `([^`'\\]+)`（太さ ([\d.]+)、端は丸）$")
+REPORT_MARK_TEAR = re.compile(r"^`([^`'\\]+)`（縁の太さ ([\d.]+)）$")
+
+
+def report_mark_shapes_block():
+    """The shapes of the report's own marks (RM-2, RM-3 and RM-7 of table T-774)."""
+    doc = json.load(io.open(SETTINGS, encoding='utf-8'))
+    rows = {r['id']: r for b in doc['blocks'] if b.get('id') == 'T-206' for r in b['rows']}
+    face = REPORT_MARK_FACE.match(rows['S-661']['default']['ja'])
+    tear = REPORT_MARK_TEAR.match(rows['S-662']['default']['ja'])
+    if face is None or tear is None:
+        raise SystemExit('table T-206 rows S-661 / S-662 no longer state the face and '
+                         'the tear the way report_mark_shapes_block reads them')
+    x, y, radius, lx, ly, rx, ry, eye, mouth, width = face.groups()
+    return NEWLINE.join([
+        '// Spec: T-206, T-774',
+        'export const NOT_STORED_REPORT_MARK_SHAPES = {',
+        "  'S-658': '%s'," % not_stored_string('S-658'),
+        "  'S-659': '%s'," % not_stored_string('S-659'),
+        "  'S-661': {",
+        '    face: { x: %s, y: %s, radius: %s },' % (x, y, radius),
+        '    eyes: [{ x: %s, y: %s }, { x: %s, y: %s }],' % (lx, ly, rx, ry),
+        '    eyeRadius: %s,' % eye,
+        "    mouth: '%s'," % mouth,
+        '    mouthWidth: %s,' % width,
+        '  },',
+        "  'S-662': { tear: '%s', edgeWidth: %s }," % tear.groups(),
+        '} as const',
+    ])
 
 
 # ---- table T-217's one row: a HighlightBox's own default, not a setting ----
@@ -3980,6 +4026,10 @@ TARGETS = [
     (os.path.join(ADAPTER, 'screen-renderer', 'search-window.ts'),
      lambda _erd: progress_status_order_block(),
      ['docs/spec/_source/glossary.json (the terms under progressStatus, table T-019a)']),
+    # CR-980: the shapes of the report's own marks, in the unit that draws them.
+    (os.path.join(ADAPTER, 'screen-renderer', 'table-window.ts'),
+     lambda _erd: report_mark_shapes_block(),
+     ['docs/spec/_source/settings.json (table T-206)']),
     (os.path.join(MODEL, 'screen-state', 'screen-state.ts'),
      lambda _erd: search_window_font_sizes_block(),
      ['docs/spec/_source/settings.json (table T-333)']),
@@ -4104,7 +4154,12 @@ TARGETS = [
     # CR-748: the about page's address stands in the unit that builds the
     # help's values and adds the help's language to it (FR-036).
     (os.path.join(ADAPTER, 'screen-renderer', 'open-modals.ts'),
-     lambda _erd: not_stored_block('NOT_STORED_ABOUT_ADDRESS'),
+     lambda _erd: not_stored_block('NOT_STORED_ABOUT_ADDRESS') + NEWLINE * 2
+     + not_stored_block('NOT_STORED_DIFFERENCE_REVIEW_SIZES'),
+     ['docs/spec/_source/settings.json (table T-206)']),
+    # CR-979: the list's row floor stands in the unit that places the windows.
+    (os.path.join(FRAMEWORK, 'dom-screen-surface', 'window-frame-drawing.ts'),
+     lambda _erd: not_stored_block('NOT_STORED_DIFFERENCE_REVIEW_ROW_FLOOR'),
      ['docs/spec/_source/settings.json (table T-206)']),
     # CR-699: the schema's address stands in the unit that writes GRS JSON (DR-4).
     (os.path.join(ADAPTER, 'document-codec', 'json-codec.ts'),

@@ -142,7 +142,7 @@ const rigOf = (options: RigOptions = {}): Rig => {
     documentFileFlow: { readFileSaved: () => ({ fileSavedAt: null, fileSavedByteLength: null }), readUnusableMspdiValue: () => null, readLoopTaskNames: () => null },
     parentTasks: { familiesFor: () => null, readings: () => ({}) },
     owedJump: { land: () => false, rippleOf: () => null },
-    palettePlace: { corner: () => null },
+    palettePlace: { corner: () => null, isAtDefaultCorner: () => true },
     watermark: { shownIn: () => null },
     interactionRecorder: { appendRecordedLine: vi.fn() },
     fieldFocusRetries: { focusWantedField: vi.fn() },
