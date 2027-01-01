@@ -74,7 +74,7 @@ import {
 import { storedNamesAPlace } from '../../adapter/input-command-translator/input-command-translator'
 import { delayFixBundleHoldOf } from './delay-diagnosis-report-window'
 import { isSizeSettled } from './frame-run'
-import { DOCUMENT_EDIT_APPLIED } from './document-write-gate'
+import { DOCUMENT_EDIT_APPLIED, EDITED_BY_SCREEN } from './document-write-gate'
 import { readInstantOfWrite, readLocalMoment } from './clock-readers'
 import { absentReferencesOf, baselineQuestionAskerOf, NOTIFICATION_REASON_OF_RASTER_FAULT, overwriteQuestionAskersOf } from './outcome-notifications-and-questions'
 import { openDocumentIntoHold, reopenDocumentIntoHold, unusableMspdiValueHoldOf } from './document-open-flow'
@@ -369,7 +369,7 @@ export function documentFileFlowOf(
     ...fileSavedReadingOf(hands),
     ...unusableMspdiValueHoldOf(),
     ...unsavedEditsRefusalHoldOf(),
-    ...delayFixBundleHoldOf(hands),
+    ...delayFixBundleHoldOf(hands, EDITED_BY_SCREEN),
   }
   return flow
 }

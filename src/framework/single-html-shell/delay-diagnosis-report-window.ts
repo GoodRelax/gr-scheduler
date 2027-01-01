@@ -34,7 +34,6 @@ import {
 } from '../../adapter/screen-renderer/screen-renderer'
 import { readLocalMoment } from './clock-readers'
 import { delayDiagnosisNow, reportHeldNow } from './delay-diagnosis-hold'
-import { EDITED_BY_SCREEN } from './document-write-gate'
 import { jumpToSearchHit } from './search-hit-jump'
 import type { FrameLoopHands, FrameLoopParts, FrameValues } from './frame-loop'
 
@@ -223,14 +222,6 @@ type FixLogWriter = NonNullable<Parameters<typeof delayFixLogRowsOf>[2]>
 
 type FixHoldHands = Pick<FrameLoopHands, 'readHeld' | 'writeDocument' | 'settingsLimitsOf'>
 
-// Spec: FM-10, RW-12
-// Why: the screen's fix entrance writes as the person, the stamp's own screen writer (lastEditedBy).
-// Trap: built when called, not at load: document-write-gate.ts shares an import cycle with this file, so EDITED_BY_SCREEN may not yet be set at load.
-/** @purity pure */
-function screenFixWriter(): FixLogWriter {
-  return { type: EDITED_BY_SCREEN }
-}
-
 // Why: the log rows carry the minute they were fixed and the bundle's writer, so the window, the Markdown and AM-19 read one log.
 interface AppliedFixBundle {
   readonly logRows: readonly FixLogRow[]
@@ -281,7 +272,7 @@ function isStandingIn(hands: FixHoldHands, bundle: AppliedFixBundle): boolean {
 
 // Spec: IMPS-646, IMPS-649, IMPS-650, IMPS-651, IMPS-652, RW-17
 /** @purity non-pure */
-function appliedFixHoldOf(hands: FixHoldHands) {
+function appliedFixHoldOf(hands: FixHoldHands, screenWriter: FixLogWriter['type']) {
   let applied: readonly AppliedFixBundle[] = []
   let telling: DelayFixTelling | null = null
   return {
@@ -293,7 +284,7 @@ function appliedFixHoldOf(hands: FixHoldHands) {
       hands.writeDocument(delayFixCommands(fixBundle), frame, false, true)
       const after = hands.readHeld().document
       if (after === before) return
-      applied = [...applied, { logRows: delayFixLogRowsOf(fixBundle, readLocalMoment(), screenFixWriter()), before, after }]
+      applied = [...applied, { logRows: delayFixLogRowsOf(fixBundle, readLocalMoment(), { type: screenWriter }), before, after }]
       telling = { kind: 'fixed', count: fixBundle.length }
     },
     // Why: the Agent API writes the bundle itself (its own step, no save first); the log kept here names the Agent API's writer (FM-10).
@@ -332,10 +323,11 @@ function appliedFixHoldOf(hands: FixHoldHands) {
   }
 }
 
-// Spec: FR-155, IMPS-647
+// Spec: FR-155, IMPS-647, FM-10, RW-12
+// Why: the screen's fix entrance writes as the person, so the caller hands in the stamp's own screen writer (lastEditedBy).
 /** @purity non-pure */
-export function delayFixBundleHoldOf(hands: FixHoldHands) {
-  const fixes = appliedFixHoldOf(hands)
+export function delayFixBundleHoldOf(hands: FixHoldHands, screenWriter: FixLogWriter['type']) {
+  const fixes = appliedFixHoldOf(hands, screenWriter)
   let backupChecks: readonly DelayFixCheck[] | null = null
   return {
     ...fixes,
