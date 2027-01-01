@@ -287,6 +287,7 @@ export const STYLE = {
     'pointer-events:auto;',
   heading: 'font-weight:normal;margin:0 0 0.5em 0;',
   field: 'display:flex;gap:0.5em;line-height:1.6;',
+  pressableRow: 'cursor:pointer;user-select:none;',
   fieldName: `color:${PAINT.quiet};min-width:9em;`,
   // Why: the band stays clamped in command-palette-place.ts (paletteCornerInWindow); a palette wider or
   // taller than the window is otherwise left alone, since content decides its size (S-135a note).

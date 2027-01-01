@@ -49,6 +49,8 @@ export interface ScreenPart {
   readonly notificationDismissKey: string | null
   readonly confirmationAnswer?: string
   readonly isImportReportDismiss?: boolean
+  // Why: on the row of the entry but off its figure (OP-16): a press means the entry, and EZ-2 shows no hint.
+  readonly isBesideEntry?: boolean
   // Why: the reasons of the notification box under the pointer, whose timed waits stand still while it is there.
   readonly notificationBoxReasons?: readonly string[]
   readonly scrollbarAxis?: Scrollbar['axis']

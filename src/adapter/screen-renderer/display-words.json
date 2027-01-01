@@ -4761,12 +4761,12 @@
   {
    "specTableRowId": "RS-72",
    "text": {
-    "ja": "インポートしたファイルに無かったタスクは、消さずに残しました",
-    "en": "Tasks the file did not carry were kept, not deleted."
+    "ja": "開いている文書だけにあるタスクは、変えずに残しました",
+    "en": "GRS kept the tasks found only in the open document unchanged."
    },
    "nextStep": {
-    "ja": "要らないものは、選んで削除してください",
-    "en": "Select and delete any you no longer need."
+    "ja": "",
+    "en": ""
    }
   },
   {
