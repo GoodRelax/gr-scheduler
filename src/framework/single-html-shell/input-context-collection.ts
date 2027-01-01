@@ -29,7 +29,8 @@ import type { FrameLoopParts, FrameValues, ScreenWiring } from './frame-loop'
 
 export const SEARCH_WORD_ROW = 'SV-2'
 
-const SEARCH_FIELD_ROWS: ReadonlySet<string> = new Set([SEARCH_WORD_ROW, 'SV-7'])
+// Why: FM-8 too: Delete keyed into a fix's date deleted the selected tasks (IN-5a judges by where the key goes).
+const TABLE_WINDOW_FIELD_ROWS: ReadonlySet<string> = new Set([SEARCH_WORD_ROW, 'SV-7', 'FM-8'])
 
 const NO_MARKED_TASKS: ReadonlySet<number> = new Set()
 
@@ -92,7 +93,7 @@ export function collectInputContext(
     pressed: parts.pointerPress.pressed(),
     isTextEntryUnsettled: isEditingFieldIn(parts.readSession()),
     isTextFieldFocusWanted: isFieldFocusWanted(parts),
-    isSearchWordFocused: SEARCH_FIELD_ROWS.has(parts.screen?.readFocusPosition?.() ?? ''),
+    isSearchWordFocused: TABLE_WINDOW_FIELD_ROWS.has(parts.screen?.readFocusPosition?.() ?? ''),
     isTextEntryFocused: parts.screen?.noteTextEntryFocus?.() === true,
     ...windowFocusContextOf(parts.screen, parts.readSession(), {
       report: parts.windows.report(), resourceList: parts.windows.resourceList(), holidaySettings: parts.windows.holidaySettings(),

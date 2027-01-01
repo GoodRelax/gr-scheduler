@@ -395,12 +395,13 @@ function tallestBandAtZoomY(
 ): (zoomY: number) => boolean {
   const measuredWith = settingsAtDepth(settingsAtZoom(settingsOf(context.document), drawnZoomX, null), shownDepthIn(context))
   const asked = new Map<string, number>()
+  // Why: only whether a band reaches the height is asked, so a band that cannot is not laid out.
   /** @purity non-pure */
   const tallestAt = (zoomY: number): number => {
     const key = bandZoomKeyOf(measuredWith, zoomY)
     const known = asked.get(key)
     if (known !== undefined) return known
-    const tallest = tallestBandOf(taskGroupsAtZoomY(context, measuredWith, zoomY))
+    const tallest = tallestBandOf(taskGroupsAtZoomY(context, measuredWith, zoomY, height))
     asked.set(key, tallest)
     return tallest
   }

@@ -12,11 +12,13 @@ import {
 } from '../../adapter/screen-renderer/screen-renderer'
 import type { ScreenRect } from '../../entity/layout-engine/screen-regions/screen-regions'
 import { NOT_STORED_SEARCH_WINDOW_SIZES, boxStyle } from './dom-screen-surface'
-import { windowFocusOf, windowPartAt, windowPartOf, type PlacedWindow, type PointAsked } from './window-frame-drawing'
+import { leaveDate, windowFocusOf, windowPartAt, windowPartOf, type PlacedWindow, type PointAsked } from './window-frame-drawing'
+import { HOST_ESCAPE_KEY, HOST_TAB_KEY, isChorded, isDateEntry, isPlainEnter } from './field-editing'
 import type { RowsShown } from './table-row-window'
 import {
   ENTRY_ICON_ATTRIBUTE,
   FILTER_ENTRY,
+  VISIBILITY_KEY_ATTRIBUTE,
   SEARCH_FILTER_BOUND_ATTRIBUTE,
   SEARCH_FILTER_COLUMN_ATTRIBUTE,
   SEARCH_FILTER_SEARCH_ATTRIBUTE,
@@ -42,7 +44,6 @@ import {
   NO_BORDER_ATTRIBUTE,
   COLUMN_ATTRIBUTE,
   SHOWN_ALL_ATTRIBUTE,
-  VISIBILITY_KEY_ATTRIBUTE,
   SEARCH_JUMP_TASK_ATTRIBUTE,
   SEARCH_JUMP_COMMENT_BOX_ATTRIBUTE,
   SEARCH_JUMP_RELATED_ATTRIBUTE,
@@ -184,7 +185,7 @@ export function redrawInPlace(
   if (drawnTable === null) return
   if (table.isKept) {
     columnWidthsRewrittenInPlace(drawnTable, panel.columns.map((column) => columnWidthPx(column, table.sizing)))
-    table.rows.keepSizing(table.sizing)
+    table.rows.keepWidths(panel, table.sizing)
     return
   }
   const shown = table.rows.shownFor(panel, table.fontPx, box.height)
@@ -269,6 +270,187 @@ export function listedRowsOf(table: DrawnTable): ListedRows {
   return { keys, fixKeys }
 }
 
+const HOST_ENTER_KEY = 'Enter'
+const HOST_CALENDAR_KEYS: ReadonlySet<string> = new Set([' ', 'F4'])
+const HOST_STILL_KEYS: ReadonlySet<string> = new Set(['ArrowLeft', 'ArrowRight', 'Shift', 'Control', 'Alt', 'Meta', HOST_ENTER_KEY])
+const HOST_DELETING_KEYS: ReadonlySet<string> = new Set(['Delete', 'Backspace'])
+const HOST_PRESS_ENDS: ReadonlySet<string> = new Set(['pointerup', 'pointercancel', 'lostpointercapture'])
+const HOST_AFTER_PRESS: readonly string[] = [...HOST_PRESS_ENDS, 'pointermove', 'keyup']
+
+// Why: isTyping tells a digit from a day picked in the calendar, which opens by a press or by one of its own keys.
+type KeyedDateState = { readonly kind: 'idle' } | { readonly kind: 'keyed'; readonly control: HTMLInputElement; readonly valueAtStart: string; readonly isTyping: boolean }
+
+type DrawWaitState = { readonly kind: 'free' } | { readonly kind: 'pressing' | 'choosing'; readonly control: Element; readonly pointerId: number | undefined }
+
+/** @purity semi-pure-mutable */
+function isListOrCalendarOpen(control: Element): boolean {
+  try {
+    return control.isConnected && control.matches(':open')
+  } catch {
+    return false
+  }
+}
+
+// Spec: IN-6, IN-1, IMPS-2055, NFR-010
+// Why: a redraw under a press takes the pressed box, list or button away, so the drawing waits; the settled day does not.
+// The page is listened to only while the press, or the list or calendar it opened, lasts.
+/** @purity non-pure */
+function drawWaitOf(host: Document | undefined, ask: () => void) {
+  let state: DrawWaitState = { kind: 'free' }
+  /** @purity non-pure */
+  const end = (): void => {
+    if (state.kind === 'free') return
+    state = { kind: 'free' }
+    HOST_AFTER_PRESS.forEach((type) => host?.removeEventListener?.(type, follow, true))
+  }
+  /** @purity non-pure */
+  function follow(event: Event): void {
+    if (state.kind === 'free') return
+    if (state.kind === 'pressing') {
+      if (!HOST_PRESS_ENDS.has(event.type) || (event as Partial<PointerEvent>).pointerId !== state.pointerId) return
+      state = { ...state, kind: 'choosing' }
+    }
+    if (isListOrCalendarOpen(state.control)) return
+    end()
+    ask()
+  }
+  return {
+    end,
+    /** @purity non-pure */
+    begin: (control: Element, pointerId: number | undefined): void => {
+      end()
+      state = { kind: 'pressing', control, pointerId }
+      HOST_AFTER_PRESS.forEach((type) => host?.addEventListener?.(type, follow, true))
+    },
+    /** @purity semi-pure-mutable */
+    isWaiting: (): boolean => state.kind === 'pressing' || (state.kind === 'choosing' && isListOrCalendarOpen(state.control)),
+  }
+}
+
+// Trap: the host answers that an entry holding only a typed 0 is empty too, so only a deleting key empties one.
+/** @purity semi-pure-mutable */
+function isEmptiedBy(event: KeyboardEvent, control: HTMLInputElement): boolean {
+  return HOST_DELETING_KEYS.has(event.key) && control.value === '' && control.validity?.badInput !== true
+}
+
+// Spec: IN-6
+// Why: null leaves the state as it stands: a key that only moves among the parts types nothing.
+/** @purity pure */
+function isTypingAfterKey(event: KeyboardEvent): boolean | null {
+  if (HOST_STILL_KEYS.has(event.key) || event.key === HOST_ESCAPE_KEY) return null
+  return event.key !== HOST_TAB_KEY && !HOST_CALENDAR_KEYS.has(event.key) && !isChorded(event)
+}
+
+// Why: the host keeps the caret on the last part cleared, where a day typed anew would write only that part.
+/** @purity non-pure */
+function startAtFirstPart(field: HTMLElement): void {
+  field.blur()
+  field.focus({ preventScroll: true })
+}
+
+interface DateEntryHands {
+  readonly host: Document | undefined
+  readonly isEnterTaken: () => boolean
+  readonly give: (control: HTMLInputElement) => void
+  readonly ask: () => void
+}
+
+// Spec: IN-4, IN-6, IN-5a, SV-7, FM-8, CR-982
+// Why: the one owner of a date being keyed: its start value, its typing and the drawing that waits for it. Every event
+// ends it through end(), so a taken, undone or closed day leaves nothing that a later Esc or move could bring back.
+// Trap: settleOnPress notes the press before it ends the entry; the focus leaving the field ends it too, and the drawing would not wait.
+/** @purity non-pure */
+function dateEntryOf(layer: HTMLElement, hands: DateEntryHands) {
+  let state: KeyedDateState = { kind: 'idle' }
+  const drawWait = drawWaitOf(hands.host, hands.ask)
+  /** @purity non-pure */
+  const end = (as: 'settled' | 'takenBack'): void => {
+    const ended = state
+    state = { kind: 'idle' }
+    if (ended.kind === 'idle') return
+    if (as === 'takenBack' || ended.control.validity?.valid === false) ended.control.value = ended.valueAtStart
+    else if (ended.control.value !== ended.valueAtStart) hands.give(ended.control)
+  }
+  layer.addEventListener('keydown', /** @purity non-pure */ (event: KeyboardEvent) => {
+    const control = event.target as HTMLInputElement | null
+    if (control === null || !isDateEntry(control)) return
+    if (isPlainEnter(event)) return hands.isEnterTaken() ? undefined : end('settled')
+    const isTyping = isTypingAfterKey(event)
+    if (isTyping === null) return
+    if (state.kind === 'keyed' && state.control === control) state = { ...state, isTyping }
+    else if (isTyping) {
+      end('settled')
+      state = { kind: 'keyed', control, valueAtStart: control.value, isTyping }
+    }
+  })
+  // Why: the host raises input for the first part deleted only, so a deleting key going up tells that the last part is gone (IN-6).
+  layer.addEventListener('keyup', /** @purity non-pure */ (event: KeyboardEvent) => {
+    if (state.kind !== 'keyed' || !state.isTyping || !isEmptiedBy(event, state.control)) return
+    const { control } = state
+    end('settled')
+    startAtFirstPart(control)
+  })
+  layer.addEventListener('focusout', () => end('settled'))
+  return {
+    isDrawWaiting: (): boolean => state.kind === 'keyed' || drawWait.isWaiting(),
+    /** @purity non-pure */
+    takeInput: (control: HTMLInputElement | null): boolean => {
+      if (state.kind === 'idle' || control !== state.control) return false
+      if (!state.isTyping) end('settled')
+      return true
+    },
+    /** @purity non-pure */
+    settleOnPress: (event: Event): void => {
+      const pressed = event.target as Element | null
+      if (state.kind === 'keyed' && pressed === state.control) state = { ...state, isTyping: false }
+      else if (state.kind === 'keyed') {
+        if (pressed !== null && layer.contains(pressed)) drawWait.begin(pressed, (event as Partial<PointerEvent>).pointerId)
+        end('settled')
+      }
+      if (hands.host !== undefined) leaveDate(hands.host, layer, pressed)
+    },
+    takeBack: (): boolean => (end('takenBack'), hands.host !== undefined && leaveDate(hands.host, layer, layer)),
+    close: (): void => (end('takenBack'), drawWait.end()),
+  }
+}
+
+// Spec: WB-8, WB-9, GR-28
+/** @purity pure */
+function drawnPanelAtPlaceOf(drawn: TableWindowView, asked: TableWindowView): TableWindowView {
+  const widths = new Map(asked.columns.map((column) => [column.column, column.width]))
+  const columns = drawn.columns.map((column) => ({ ...column, width: widths.get(column.column) ?? column.width }))
+  return { ...drawn, at: asked.at, size: asked.size, canvas: asked.canvas, columns }
+}
+
+// Spec: IN-6, WB-8
+// Why: a declined drawing is owed, so the next frame draws it; a window that closes is never kept on the screen.
+// Meanwhile the drawn window still follows the pointer that moves it: its place and widths rebuild no control.
+/** @purity non-pure */
+export function drawnUnlessHeld(draw: PanelDraw, isDrawHeld: () => boolean, onClosing: () => void = () => undefined): PanelDraw {
+  let isOwed = false
+  let drawn: TableWindowView | null = null
+  return /** @purity non-pure */ (panel, isChanged, anchorsOf) => {
+    isOwed = isOwed || isChanged
+    if (!isOwed) return
+    if (panel !== null && panel !== undefined && isDrawHeld()) {
+      if (isChanged && drawn !== null) draw(drawnPanelAtPlaceOf(drawn, panel), true, anchorsOf)
+      return
+    }
+    isOwed = false
+    drawn = panel ?? null
+    if (drawn === null) onClosing()
+    draw(panel, true, anchorsOf)
+  }
+}
+
+interface FilterChangeWatch {
+  readonly takeFilterChanges: () => readonly SearchFilterChange[]
+  readonly settleOnPressOutside: (event: Event) => void
+  readonly takeBackDate: () => boolean
+  readonly isDrawHeld: () => boolean
+  readonly closeDate: () => void
+}
+
 // Why: input, the one event T-078 lets this layer hear; a check mark or a whole date is settled (IF-9, SV-7).
 /** @purity non-pure */
 export function filterChangeWatch(
@@ -276,15 +458,25 @@ export function filterChangeWatch(
   onChanged: () => void,
   visibilityColumn: string,
   listedOf: () => ListedRows | null = () => null,
-): { readonly takeFilterChanges: () => readonly SearchFilterChange[] } {
+  hands: { readonly host?: Document; readonly isEnterTaken?: () => boolean } = {},
+): FilterChangeWatch {
   let changes: readonly SearchFilterChange[] = []
-  layer.addEventListener('input', /** @purity non-pure */ (event: Event) => {
-    const unchosen = unchosenListOfTick(event.target as HTMLInputElement | null, layer)
-    if (unchosen !== null) return refuseTick(event.target as HTMLInputElement, unchosen)
-    const change = filterChangeOf(event.target as HTMLInputElement | null, layer, visibilityColumn, listedOf)
+  /** @purity non-pure */
+  const noteChange = (control: HTMLInputElement | null): void => {
+    const change = filterChangeOf(control, layer, visibilityColumn, listedOf)
     if (change === null) return
     changes = [...changes, change]
+    // Why: an emptied fix date means the proposed day again (IMPS-664); with no tick to take off, no redraw puts it back.
+    if (control !== null && change.kind === 'fixPick' && change.part === 'date' && change.value === '') control.value = control.getAttribute('value') ?? ''
     onChanged()
+  }
+  const dateEntry = dateEntryOf(layer, { host: hands.host, isEnterTaken: hands.isEnterTaken ?? (() => false), give: noteChange, ask: onChanged })
+  layer.addEventListener('input', /** @purity non-pure */ (event: Event) => {
+    const control = event.target as HTMLInputElement | null
+    if (dateEntry.takeInput(control)) return
+    const unchosen = unchosenListOfTick(control, layer)
+    if (unchosen !== null) return refuseTick(event.target as HTMLInputElement, unchosen)
+    noteChange(control)
   })
   /** @purity non-pure */
   const takeFilterChanges = (): readonly SearchFilterChange[] => {
@@ -292,7 +484,7 @@ export function filterChangeWatch(
     changes = []
     return taken
   }
-  return { takeFilterChanges }
+  return { takeFilterChanges, settleOnPressOutside: dateEntry.settleOnPress, takeBackDate: dateEntry.takeBack, isDrawHeld: dateEntry.isDrawWaiting, closeDate: dateEntry.close }
 }
 
 const FOCUS_MARKS: readonly string[] = [
@@ -304,6 +496,7 @@ const FOCUS_MARKS: readonly string[] = [
   SEARCH_FILTER_COLUMN_ATTRIBUTE,
   DELAY_FIX_KEY_ATTRIBUTE,
   DELAY_FIX_PART_ATTRIBUTE,
+  VISIBILITY_KEY_ATTRIBUTE,
 ]
 
 export const WINDOW_FOCUS = windowFocusOf(FOCUS_MARKS, SEARCH_WORD_FIELD_ATTRIBUTE)

@@ -48,7 +48,7 @@ const SV_7_KEPT = '`GRS` は、ほかの列のフィルターで表から外れ�
 const SV_7_BLANK_ITEM = '`GRS` は、空のセルを、値の一覧の「（空白）」の 1 項目にまとめること。'
 const SV_8_STATUS = '状態の列（`SQ-5`）で昇順に並べ替えたとき、`GRS` は、行を 信用できない・要修正 → ボトルネック → ボトルネック経路 → 遅れ → 未着手 → 進行中 → 完了 → 中断・再開予定あり → 中断・再開日未定 の順に並べること。'
 const SV_8_VISIBILITY = '`GRS` は、表示の列（`SQ-10`）では並べ替えないこと。'
-const T_347_STATUS = '`GRS` は、ステータスの欄の昇順を `DT-1` の順、降順を `DT-1` の逆の順とすること。'
+const T_347_STATUS = '`GRS` は、診断結果の欄の昇順を `DT-1` の順、降順を `DT-1` の逆の順とすること。'
 const T_374_SAME = '`GRS` は、表 T-374 の表の並べ替え・列のフィルター・列の幅の変え方・見出し行の縦の固定を、表 T-346 の `RW-9` ・ `RW-10` と同じ作りとすること。'
 const HIDDEN_VALUES_BLANK = '空のセルの項目（「（空白）」）は空の文字列。'
 
@@ -558,7 +558,7 @@ describe('SV-7 order -- Delay Diagnosis Report, the diagnosis table (T-346 prefa
 })
 
 describe('SV-7 source -- Delay Diagnosis Report, the diagnosis table', () => {
-  it.each(['DT-1', 'DT-3', 'DT-4', 'DT-2'])('%s: the first value unchecked drops its rows, stays listed unchecked, and checks back', (column) => {
+  it.each(['DT-1', 'DT-11', 'DT-3', 'DT-4', 'DT-2'])('%s: the first value unchecked drops its rows, stays listed unchecked, and checks back', (column) => {
     const before = reportItems(column)
     const first = found(before[0], `the first value of ${column}`).label
     const off = reportValue(column, first, false, OPENED_REPORT)

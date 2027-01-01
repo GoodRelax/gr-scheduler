@@ -2903,7 +2903,6 @@
        "SK-12",
        "FR-096",
        "U-54",
-       "IC-157",
        "IC-158",
        "FR-155",
        "IC-140",
@@ -2911,7 +2910,7 @@
        "IC-169"
       ],
       "note": {
-       "ja": "`Ctrl` ＋ `S`、エクスポートフォーマットを選んだ、遅延診断の修正案の `IC-157` ・ `IC-158` を押した、遅延診断レポートの `IC-140`（`.md`）・`IC-169`（`.tsv`）を押した"
+       "ja": "`Ctrl` ＋ `S`、エクスポートフォーマットを選んだ、遅延診断の修正案の `IC-158` を押した、遅延診断レポートの `IC-140`（`.md`）・`IC-169`（`.tsv`）を押した"
       }
      },
      "carries": [
@@ -2926,7 +2925,7 @@
         "RW-20"
        ],
        "note": {
-        "ja": "保存（`Ctrl` ＋ `S`）か、`U-54` で選んだエクスポートフォーマットか、直す前の保存。形は `kind`（`save`・`export`・`beforeFixOverwrite`・`beforeFixBackup`・`delayReportExport`・`delayFixRecordExport`）を持つ組であり、`export` は選んだ形式の行 ID（表 T-024 の `IO-n`）を `format` に持つ —— `beforeFixOverwrite`（`IC-157`。`SK-11` と同じ道で `GRS JSON` を書く）／ `beforeFixBackup`（`IC-158`。`RW-15` の選択面でバックアップを書く —— `SX-3`）／ `delayReportExport`（`IC-140`。遅延診断レポートを 表 T-024 の `IO-8` で書く —— 表 T-346 の `RW-7`）／ `delayFixRecordExport`（`IC-169`。修正の記録の表を `IO-9` で書く —— `RW-20`）。⭐ どの形も同じ書き込みの状態を通るので、上書きの問い（`QN-4`）への答えが書き込みに届き、答えの後に次の保存を受ける。⭐ `delayReportExport`・`delayFixRecordExport` が書く中身（レポートと修正の記録の表）は、入口を押した時点の窓の中身で取る —— 保存（`CS-4`）が押した時点の文書を書くのと同じであり、上書きの問いに答えるまでの間に窓が数え直しても、書く中身は変わらない"
+        "ja": "保存（`Ctrl` ＋ `S`）か、`U-54` で選んだエクスポートフォーマットか、直す前のバックアップか、レポートか、修正の記録の表。形は `kind`（`save`・`export`・`beforeFixBackup`・`delayReportExport`・`delayFixRecordExport`）を持つ組であり、`export` は選んだ形式の行 ID（表 T-024 の `IO-n`）を `format` に持つ —— `beforeFixBackup`（`IC-158`。`RW-15` の選択面でバックアップを書く —— `SX-3`）／ `delayReportExport`（`IC-140`。遅延診断レポートを 表 T-024 の `IO-8` で書く —— 表 T-346 の `RW-7`）／ `delayFixRecordExport`（`IC-169`。修正の記録の表を `IO-9` で書く —— `RW-20`）。⭐ どの形も同じ書き込みの状態を通るので、上書きの問い（`QN-4`）への答えが書き込みに届き、答えの後に次の保存を受ける。⭐ `delayReportExport`・`delayFixRecordExport` が書く中身（レポートと修正の記録の表）は、入口を押した時点の窓の中身で取る —— 保存（`CS-4`）が押した時点の文書を書くのと同じであり、上書きの問いに答えるまでの間に窓が数え直しても、書く中身は変わらない"
        }
       },
       {
@@ -2936,7 +2935,7 @@
         "UN-21"
        ],
        "note": {
-        "ja": "`writeForm` が `beforeFixOverwrite` ／ `beforeFixBackup` のときだけ持つ —— チェックの入った行の直し（表 T-373 の命令の列）。ほかでは `null`"
+        "ja": "`writeForm` が `beforeFixBackup` のときだけ持つ —— チェックの入った行の直し（表 T-373 の命令の列）。ほかでは `null`"
        }
       }
      ]
@@ -9614,7 +9613,7 @@
       {
        "name": "fixBundle",
        "note": {
-        "ja": "書けたら 1 つのバッチとして発行する直し（`FR-155`）。直す前の保存でなければ `null`"
+        "ja": "書けたら 1 つのバッチとして発行する直し（`FR-155`）。直す前のバックアップでなければ `null`"
        }
       }
      ],
@@ -10242,15 +10241,10 @@
      "source": "writingDocumentFile",
      "target": "idle",
      "trigger": "documentFileSaved",
-     "effect": "issueDelayFixBundle",
      "xEvidence": [
       "FR-060",
-      "FR-155",
-      "UN-21"
-     ],
-     "xNote": {
-      "ja": "運んだ `fixBundle` があれば 1 つのバッチとして発行する（`writeForm` が `beforeFixOverwrite` のとき）。バッチのどれかを命令が断ったら何も当てず、断った行と理由を告げる"
-     }
+      "FR-155"
+     ]
     },
     {
      "source": "writingDocumentFile",
@@ -10263,7 +10257,7 @@
       "UN-21"
      ],
      "xNote": {
-      "ja": "運んだ `fixBundle` を 1 つのバッチとして発行する。`unsavedEditsStateMachine` とヘッダーのファイルの状態は動かさない（`SX-3`）"
+      "ja": "今の文書で作り直した修正案と運んだ `fixBundle` を照らし、どの行も押した時と同じなら 1 つのバッチとして発行する（`FR-155` の `IMPS-647`）。1 行でも変わっていたら当てず、合わなかった行を告げる。バッチのどれかを命令が断ったら何も当てず、断った行と理由を告げる。`unsavedEditsStateMachine` とヘッダーのファイルの状態は動かさない（`SX-3`）"
      }
     },
     {

@@ -32,7 +32,7 @@ const EZ_6_WAIT =
 const EZ_6_TWO_VALUES = '`GRS` は、待ち時間を、`EZ-2` の待ち（`S-124`）とは別の値の `S-439` として持つこと'
 const EZ_6_FROM_THE_STOP = '⚠️ 待ちを数え始めるのは、`EZ-2` と違い、ポインターが止まった時である'
 const S_439_APART = '⚠️ **`S-124` とは別の値である** —— 片方を選び直しても、もう片方は動かない（`EZ-6`）。'
-const S_124_ICON_ONLY = '⚠️ **アイコンの説明だけの待ちである** —— タスクの説明（`EZ-6`）の待ちは `S-439` が持つ。'
+const S_124_ICON_ONLY = '⚠️ **アイコンの説明と、遅延診断レポートの窓のセルの全文（表 T-346 の `RW-21`）だけの待ちである** —— タスクの説明（`EZ-6`）の待ちは `S-439` が持つ。'
 const IN_3_CAN_BE_PUT_AWAY = '`GRS` は、ツールチップを、ポインターもフォーカスも動かさずに消せるようにすること（**消せること**）。'
 const MACHINE_ROW_ESCAPE = "| `screen/escapePressed` | → `dismissed` [`isRungTooltip`（`event.rung == 'tooltip'`）]それ以外 → — | — |"
 const MACHINE_ROW_TARGET = '| `screen/hintTargetChanged` | — | → `allowed` |'
@@ -169,6 +169,7 @@ const READINGS: ScreenViewReadings = {
   pointerRestedMs: 0,
   hintTargetDwellMs: 0,
   commandPaletteAt: { x: 0, y: 0 },
+  isCommandPaletteAtDefaultCorner: true,
   iconUnderPointer: null,
   themePreference: 'light',
   themeHue: 214,
