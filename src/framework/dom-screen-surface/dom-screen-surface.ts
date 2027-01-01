@@ -13,7 +13,7 @@ import type {
   TooltipAnchor,
 } from '../../adapter/screen-renderer/screen-renderer'
 import { UI_PART_NAMES, type WindowName } from '../../adapter/screen-renderer/screen-renderer'
-import { windowReadersOf, type WindowReaders } from './window-frame-drawing'
+import { drawnKeepingTabbedButton, windowReadersOf, type WindowReaders } from './window-frame-drawing'
 export type { WindowReaders } from './window-frame-drawing'
 import type { ScreenRect } from '../../entity/layout-engine/screen-regions/screen-regions'
 import iconGlyphs from './icon-glyphs.json'
@@ -943,7 +943,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
 
   // Why: focusPropertyField travels on the wiring: the IF-9 cell of table T-065 names exactly these.
   return {
-    showScreenView,
+    showScreenView: /** @purity non-pure */ (view) => drawnKeepingTabbedButton(root, () => showScreenView(view)),
     readFieldCommit: fieldEditing.readFieldCommit,
     readScreenPartAt,
     readFieldEditPhaseChanges: fieldEditing.readFieldEditPhaseChanges,

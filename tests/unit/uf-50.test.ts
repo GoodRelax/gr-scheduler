@@ -223,7 +223,6 @@ const NOT_LISTENED_FOR = [
   { type: 'pointerover', why: 'IN-1 -- entering is not a happening either' },
   { type: 'mouseleave', why: 'IN-1 -- leaving is not an interruption (MUST NOT)' },
   { type: 'mousedown', why: 'IN-1a needs the pointer identity a mouse event lacks' },
-  { type: 'click', why: 'IN-1 -- down and up are separate happenings' },
   { type: 'dblclick', why: 'MK-13 is counted here, not taken from the host' },
   { type: 'keyup', why: '表 T-036 assigns nothing to a release' },
   { type: 'keypress', why: '表 T-036 assigns nothing to it' },
@@ -237,6 +236,8 @@ const LISTENED_FOR = [
   'lostpointercapture',
   'wheel',
   'keydown',
+  // Why: only the click the browser makes of a key on a tabbed button is read (IMPS-2370); a mouse click is not (IN-1).
+  'click',
 ] as const
 
 // Why: a passive listener cannot stop the browser, and a window's wheel is
@@ -1286,5 +1287,110 @@ describe('the happenings that arrive out of order', () => {
     run.watch()
     run.source.unwatchInput()
     expect(() => run.source.unwatchInput()).not.toThrow()
+  })
+})
+
+// Spec: IMPS-2370, IMPS-2371, IMPS-2372, IMPS-2373, SK-19, IN-1
+describe('CR-973 the button the Tab key moved the focus to', () => {
+  const CENTER = { x: 60, y: 25 }
+
+  const buttonOf = (cover: unknown = null) => {
+    const button = {
+      tagName: 'BUTTON',
+      getBoundingClientRect: () => ({ left: 50, top: 20, width: 20, height: 10 }),
+      contains: (one: unknown) => one === button,
+      ownerDocument: { elementFromPoint: () => cover ?? button },
+    }
+    return button
+  }
+  const keyOn = (target: object, key: string, over: object = {}) =>
+    hostKey({ key, code: key === ' ' ? 'Space' : key, target, ...over } as never)
+  const clickOn = (target: object) => ({ target, detail: 0, ctrlKey: false, shiftKey: false, altKey: false, metaKey: false })
+  const pressesIn = (heard: readonly HumanInput[]) =>
+    heard.flatMap((one) => (one.kind === 'pointer' ? [[one.phase, one.x, one.y, one.clickCount]] : []))
+  const PRESS = [['down', CENTER.x, CENTER.y, 1], ['up', CENTER.x, CENTER.y, 1]]
+
+  const tabbed = () => {
+    const run = harness()
+    run.watch()
+    run.fake.send('keydown', hostKey({ key: 'Tab', code: 'Tab' }))
+    return run
+  }
+
+  it.each(['Enter', ' '])('IMPS-2370: the click the browser makes of %j is one press at the middle of the button', (key) => {
+    const run = tabbed()
+    const button = buttonOf()
+    run.fake.send('keydown', keyOn(button, key))
+    expect(run.heard.at(-1)).toMatchObject({ kind: 'key', isOnTabbedButton: true })
+    run.fake.send('click', clickOn(button))
+    run.fake.send('click', clickOn(button))
+    expect(pressesIn(run.heard)).toEqual(PRESS)
+  })
+
+  it('SK-19: a key an earlier rung takes is stopped, and no press follows', () => {
+    const run = tabbed()
+    const button = buttonOf()
+    run.answer(true)
+    const event = keyOn(button, 'Enter')
+    run.fake.send('keydown', event)
+    expect(event.preventedCount()).toBe(1)
+    run.fake.send('click', clickOn(button))
+    expect(pressesIn(run.heard)).toEqual([])
+  })
+
+  it('IMPS-2372: a held key reports nothing more, and a held Enter is stopped before it clicks again', () => {
+    const run = tabbed()
+    const button = buttonOf()
+    run.fake.send('keydown', keyOn(button, 'Enter'))
+    run.fake.send('click', clickOn(button))
+    const count = run.heard.length
+    const repeated = keyOn(button, 'Enter', { repeat: true })
+    run.fake.send('keydown', repeated)
+    expect(repeated.preventedCount()).toBe(1)
+    expect(run.heard).toHaveLength(count)
+  })
+
+  it('IMPS-2370: after a pointer press, and before any Tab, the keys are reported as they were', () => {
+    const run = harness()
+    run.watch()
+    const button = buttonOf()
+    const pressAll = (): void => {
+      run.fake.send('keydown', keyOn(button, 'Enter'))
+      run.fake.send('click', clickOn(button))
+    }
+    pressAll()
+    run.fake.send('keydown', hostKey({ key: 'Tab', code: 'Tab' }))
+    pressAndRelease(run, { timeStamp: 1000 })
+    const before = pressesIn(run.heard).length
+    pressAll()
+    expect(pressesIn(run.heard)).toHaveLength(before)
+    expect(run.heard.filter((one) => one.kind === 'key' && one.isOnTabbedButton === true)).toEqual([])
+  })
+
+  it('IMPS-2371: a key in a field, a key of a conversion and a key with a modifier press nothing', () => {
+    const run = tabbed()
+    const button = buttonOf()
+    run.fake.send('keydown', keyOn({ tagName: 'INPUT' }, ' '))
+    run.fake.send('keydown', keyOn(button, 'Enter', { isComposing: true }))
+    run.fake.send('keydown', keyOn(button, 'Enter', { ctrlKey: true }))
+    run.fake.send('click', clickOn(button))
+    expect(pressesIn(run.heard)).toEqual([])
+  })
+
+  it('IMPS-2373: a button whose middle another surface covers takes no press', () => {
+    const run = tabbed()
+    const button = buttonOf({ tagName: 'DIV' })
+    run.fake.send('keydown', keyOn(button, 'Enter'))
+    run.fake.send('click', clickOn(button))
+    expect(pressesIn(run.heard)).toEqual([])
+  })
+
+  it('the pointer is told back to where the mouse stands, so no hint opens over the pressed button', () => {
+    const run = tabbed()
+    const button = buttonOf()
+    run.fake.send('pointermove', hostPointer({ clientX: 7, clientY: 9 }))
+    run.fake.send('keydown', keyOn(button, 'Enter'))
+    run.fake.send('click', clickOn(button))
+    expect(pressesIn(run.heard).at(-1)).toEqual(['move', 7, 9, 0])
   })
 })

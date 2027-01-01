@@ -316,6 +316,26 @@ describe('receiveInput: Enter and the answer keys follow the same table order (S
     expect(rig.ask).toHaveBeenCalledTimes(1)
   })
 
+  // Spec: IMPS-2370, SK-19
+  it.each(['Enter', ' '])('IMPS-2370: %j on a tabbed button is left to the browser and spends no rung below the notification', (key) => {
+    const rig = rigOf({ selection: true, propertiesPanel: true, question: true })
+    const input: HumanInput = { kind: 'key', key, modifiers: MODS, isOnTabbedButton: true }
+    expect(isBrowserDefaultStopped(rig.parts, input)).toBe(false)
+    receiveInput(rig.parts, input)
+    expect(rungEventsOf(rig)).toEqual([])
+    expect(rig.carryOutAction).not.toHaveBeenCalled()
+  })
+
+  // Spec: IMPS-2370, NT-8
+  it('IMPS-2370: with a notification standing, Enter on a tabbed button dismisses it and is kept from the button; Space is not', () => {
+    const rig = rigOf({ notification: true, selection: true })
+    const enter: HumanInput = { kind: 'key', key: 'Enter', modifiers: MODS, isOnTabbedButton: true }
+    expect(isBrowserDefaultStopped(rig.parts, enter)).toBe(true)
+    receiveInput(rig.parts, enter)
+    expect(rungEventsOf(rig)).toEqual([{ type: 'newestNotificationDismissAsked' }])
+    expect(isBrowserDefaultStopped(rig.parts, { ...enter, key: ' ' })).toBe(false)
+  })
+
   it('RG-13: with no question asked, Y answers nothing and goes on to the translator', () => {
     const rig = rigOf()
     receiveInput(rig.parts, keyOf('Y'))

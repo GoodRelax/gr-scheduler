@@ -258,6 +258,31 @@ export function windowFocusOf(marks: readonly string[], wordFieldAttribute: stri
   }
 }
 
+/** @purity semi-pure-mutable */
+function buttonNameOf(button: Element): string {
+  const taskGroup = button.closest('[data-group-id]')?.getAttribute('data-group-id') ?? ''
+  return [button.getAttribute('data-icon'), button.getAttribute('aria-label') ?? button.textContent, taskGroup].join('|')
+}
+
+/** @purity semi-pure-mutable */
+function buttonsNamed(layer: Element, name: string): readonly HTMLElement[] {
+  return [...layer.querySelectorAll<HTMLElement>('button')].filter((one) => buttonNameOf(one) === name)
+}
+
+// Spec: IMPS-2374, NFR-008
+// Why: a redraw drops the pressed button, and the next Enter would then fall to the later rungs of SK-19.
+/** @purity non-pure */
+export function drawnKeepingTabbedButton(root: Element, drawIt: () => void): void {
+  const tabbed = root.querySelector<HTMLElement>('button:focus-visible')
+  const layer = tabbed === null ? undefined : [...root.children].find((one) => one.contains(tabbed))
+  if (tabbed === null || layer === undefined) return drawIt()
+  const name = buttonNameOf(tabbed)
+  const at = buttonsNamed(layer, name).indexOf(tabbed)
+  drawIt()
+  if (tabbed.isConnected || root.querySelector(':focus') !== null) return
+  buttonsNamed(layer, name)[at]?.focus({ preventScroll: true, focusVisible: true } as FocusOptions)
+}
+
 export type PaintRead = () => (() => void) | void
 
 // Why: module-wide (RVF-51): one batch per frame clock, which every surface shares; a paint runs the reads, then their writes.

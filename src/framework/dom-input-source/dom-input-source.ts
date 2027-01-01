@@ -97,7 +97,7 @@ function pointerInputOf(
   phase: PointerInput['phase'],
   button: PointerButton,
   clickCount: number,
-  pointer: PointerEvent,
+  pointer: Pick<MouseEvent, 'clientX' | 'clientY' | 'ctrlKey' | 'shiftKey' | 'altKey' | 'metaKey'>,
 ): PointerInput {
   const modifiers = modifiersOf(pointer)
   return { kind: 'pointer', phase, button, x: pointer.clientX, y: pointer.clientY, modifiers, clickCount }
@@ -135,6 +135,29 @@ function isEscapeWhileComposing(event: { readonly key: string; readonly isCompos
   return event.key === HOST_ESCAPE && event.isComposing === true
 }
 
+const HOST_TAB = 'Tab'
+
+const BUTTON_PRESS_KEYS: ReadonlySet<string> = new Set(['Enter', ' '])
+
+// Spec: IMPS-2370, IMPS-2371
+/** @purity semi-pure-mutable */
+function buttonPressedBy(event: KeyboardEvent): HTMLElement | null {
+  const isPlain = !event.ctrlKey && !event.shiftKey && !event.altKey && !event.metaKey
+  if (!isPlain || event.isComposing || !BUTTON_PRESS_KEYS.has(event.key)) return null
+  const target = event.target as Partial<HTMLElement> | null
+  return target?.tagName === 'BUTTON' ? (target as HTMLElement) : null
+}
+
+// Spec: IMPS-2373
+// Why: a mouse press at a covered spot reaches the cover, so a covered button takes no press here either.
+/** @purity semi-pure-mutable */
+function pressPointOf(button: HTMLElement): { readonly clientX: number; readonly clientY: number } | null {
+  const box = button.getBoundingClientRect()
+  const point = { clientX: box.left + box.width / 2, clientY: box.top + box.height / 2 }
+  const top = button.ownerDocument.elementFromPoint(point.clientX, point.clientY)
+  return top !== null && button.contains(top) ? point : null
+}
+
 // Spec: IMPS-1517, IMPS-1518, IMPS-1519
 /** @purity pure */
 function pixelsPerUnit(deltaMode: number, pageSize: number): number {
@@ -165,6 +188,19 @@ function wheelTurn(
       x: event.deltaX * pixelsPerUnit(event.deltaMode, pageWidth),
       y: event.deltaY * pixelsPerUnit(event.deltaMode, pageHeight),
     },
+  }
+}
+
+/** @purity pure */
+function wheelInputOf(wheel: WheelEvent, pageWidth: number, pageHeight: number): HumanInput {
+  const turn = wheelTurn(wheel, pageWidth, pageHeight)
+  return {
+    kind: 'wheel',
+    x: wheel.clientX,
+    y: wheel.clientY,
+    modifiers: modifiersOf(wheel),
+    notches: turn.notches,
+    scrollPx: turn.scrollPx,
   }
 }
 
@@ -314,6 +350,61 @@ function forgetPointerTrackingOnUnwatch(state: PointerTracking): void {
   if (held !== null && held.isHeld) releasePointer(state.hands.pointerCaptureHolder, held.pointerId)
 }
 
+// Why: the browser clicks a focused button by itself; that click, not the key, is the one press (IMPS-2372).
+interface TabbedButtonTracking {
+  readonly hands: Pick<PointerTrackingHands, 'isWatching' | 'isBrowserDefaultStopped' | 'report'>
+  // Why: a pointer press leaves the focus on a button, and the keys then mean what they meant before Tab.
+  hasTabbed: boolean
+  pressed: HTMLElement | null
+  pointerAt: { readonly clientX: number; readonly clientY: number } | null
+}
+
+/** @purity non-pure */
+function forgetTabbedButton(state: TabbedButtonTracking): void {
+  state.hasTabbed = false
+  state.pressed = null
+}
+
+/** @purity non-pure */
+function notePointerPlace(state: TabbedButtonTracking, event: Event): void {
+  const { clientX, clientY } = event as PointerEvent
+  state.pointerAt = { clientX, clientY }
+}
+
+// Spec: IMPS-2370, IMPS-2372, SK-19
+/** @purity non-pure */
+function spendKeyOnTabbedButton(state: TabbedButtonTracking, key: KeyboardEvent): boolean {
+  if (key.key === HOST_TAB) state.hasTabbed = true
+  const button = state.hasTabbed ? buttonPressedBy(key) : null
+  if (button === null) return false
+  if (key.repeat) {
+    key.preventDefault()
+    return true
+  }
+  const input: HumanInput = { kind: 'key', key: keyOf(key), modifiers: modifiersOf(key), isOnTabbedButton: true }
+  const isStopped = state.hands.isBrowserDefaultStopped(input)
+  if (isStopped) key.preventDefault()
+  state.pressed = isStopped ? null : button
+  state.hands.report(input)
+  return true
+}
+
+// Spec: IMPS-2370, IMPS-2372, IMPS-2373
+/** @purity non-pure */
+function pressTabbedButton(state: TabbedButtonTracking, event: Event): void {
+  const button = state.pressed
+  if (!state.hands.isWatching() || button === null || event.target !== button) return
+  state.pressed = null
+  const point = pressPointOf(button)
+  if (point === null) return
+  const modifiers = event as MouseEvent
+  const at = { ctrlKey: modifiers.ctrlKey, shiftKey: modifiers.shiftKey, altKey: modifiers.altKey, metaKey: modifiers.metaKey }
+  state.hands.report(pointerInputOf('down', 'left', 1, { ...at, ...point }))
+  state.hands.report(pointerInputOf('up', 'left', 1, { ...at, ...point }))
+  // Why: the pointer never went to the button; its true place answers the hint and the cursors again.
+  if (state.pointerAt !== null) state.hands.report(pointerInputOf('move', HOVER_BUTTON, HOVER_CLICK_COUNT, { ...at, ...state.pointerAt }))
+}
+
 // Spec: IF-2, PI-27
 /** @purity non-pure */
 export function domInputSource(
@@ -343,23 +434,13 @@ export function domInputSource(
     gesture: null,
     previousPress: null,
   }
+  const tabbedButton: TabbedButtonTracking = { hands: pointerTracking.hands, hasTabbed: false, pressed: null, pointerAt: null }
 
   /** @purity non-pure */
   function onWheel(event: Event): void {
     if (watcher === null) return
     const wheel = event as WheelEvent
-    const turn = wheelTurn(wheel, host.innerWidth, host.innerHeight)
-    deliver(
-      {
-        kind: 'wheel',
-        x: wheel.clientX,
-        y: wheel.clientY,
-        modifiers: modifiersOf(wheel),
-        notches: turn.notches,
-        scrollPx: turn.scrollPx,
-      },
-      wheel,
-    )
+    deliver(wheelInputOf(wheel, host.innerWidth, host.innerHeight), wheel)
   }
 
   /** @purity non-pure */
@@ -367,6 +448,7 @@ export function domInputSource(
     if (watcher === null) return
     const key = event as KeyboardEvent
     if (isHeldEscapeRepeat(key) || isHeldAnswerRepeat(key) || isEscapeWhileComposing(key)) return
+    if (spendKeyOnTabbedButton(tabbedButton, key)) return
     deliver({ kind: 'key', key: keyOf(key), modifiers: modifiersOf(key) }, key)
   }
 
@@ -375,13 +457,20 @@ export function domInputSource(
     (event: Event) => void,
     AddEventListenerOptions,
   ])[] = [
-    ['pointerdown', /** @purity non-pure */ (event) => onPointerDown(pointerTracking, event), MAY_STOP_DEFAULT],
-    ['pointermove', /** @purity non-pure */ (event) => onPointerMove(pointerTracking, event), MAY_STOP_DEFAULT],
+    ['pointerdown', /** @purity non-pure */ (event) => {
+      forgetTabbedButton(tabbedButton)
+      onPointerDown(pointerTracking, event)
+    }, MAY_STOP_DEFAULT],
+    ['pointermove', /** @purity non-pure */ (event) => {
+      notePointerPlace(tabbedButton, event)
+      onPointerMove(pointerTracking, event)
+    }, MAY_STOP_DEFAULT],
     ['pointerup', /** @purity non-pure */ (event) => onPointerUp(pointerTracking, event), MAY_STOP_DEFAULT],
     ['pointercancel', /** @purity non-pure */ (event) => onPointerLost(pointerTracking, event), NOTHING_TO_STOP],
     ['lostpointercapture', /** @purity non-pure */ (event) => onPointerLost(pointerTracking, event), NOTHING_TO_STOP],
     ['wheel', onWheel, MAY_STOP_DEFAULT],
     ['keydown', onKeyDown, MAY_STOP_DEFAULT],
+    ['click', /** @purity non-pure */ (event) => pressTabbedButton(tabbedButton, event), NOTHING_TO_STOP],
   ]
 
   return {
@@ -403,6 +492,7 @@ export function domInputSource(
         host.removeEventListener(type, listener, options)
       }
       forgetPointerTrackingOnUnwatch(pointerTracking)
+      forgetTabbedButton(tabbedButton)
     },
   }
 }
