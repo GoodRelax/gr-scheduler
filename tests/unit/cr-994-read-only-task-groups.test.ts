@@ -149,13 +149,13 @@ it('AG-10: an agent named user can undo and redo its own edit', () => {
 })
 
 // Spec: UC-012, FR-111, FR-028, FR-150
-it('SCN-922 GP-7: the batch is refused when deletion reaches a protected child, and MCP carries the same refusal', () => {
+it('SCN-922 GP-1: the batch is refused when an agent deletes one protected task by name, and MCP carries the same refusal', () => {
   const { api, stage } = apiOf(mixedDocument)
   const before = structuredClone(stage.loop.document())
   const expectedStamp = api.readStamp()
   const result = api.applyCommands({ expectedStamp, commands: [
     { type: 'editTask', taskUid: PARENT_UID, set: { name: 'Changed' } },
-    { type: 'deleteTask', taskUid: PARENT_UID },
+    { type: 'deleteTask', taskUid: TASK_UID },
   ] })
   expect(result).toMatchObject({ isAccepted: false, refusal: {
     reason: 'commandRefused', commandRefusals: [{
@@ -220,14 +220,22 @@ it.each<DocumentCommand>([
   { type: 'deleteTaskGroup', taskGroupId: group.id },
   { type: 'deleteTask', taskUid: PARENT_UID },
   { type: 'deleteTaskGroup', taskGroupId: openGroup.id },
-])('GP-7: a person may remove the protected task through $type but an agent is refused', (command) => {
+])('GP-7: a person and an agent may remove the protected task through $type, and both can take it back', async (command) => {
   const outcome = resultOf(command, mixedDocument)
   expect(outcome.ok).toBe(true)
   if (outcome.ok) expect(outcome.document.scheduleData.tasks ?? []).not.toContainEqual(expect.objectContaining({ uid: TASK_UID }))
-  const { api } = apiOf(mixedDocument, 'user')
-  expect(api.applyCommands({ expectedStamp: api.readStamp(), commands: [command] })).toMatchObject({
-    isAccepted: false, refusal: { commandRefusals: [{ reason: 'userNotConfirmedAsAllowedEditor' }] },
-  })
+  const { api, stage } = apiOf(mixedDocument, 'user')
+  const before = structuredClone(stage.loop.document().scheduleData)
+  const expectDeleted = () =>
+    expect(stage.loop.document().scheduleData.tasks ?? []).not.toContainEqual(expect.objectContaining({ uid: TASK_UID }))
+  expect(api.applyCommands({ expectedStamp: api.readStamp(), commands: [command] })).toMatchObject({ isAccepted: true })
+  expectDeleted()
+  expect(api.undoEdit(api.readStamp())).toMatchObject({ isAccepted: true })
+  expect(stage.loop.document().scheduleData).toEqual(before)
+  expect(api.redoEdit(api.readStamp())).toMatchObject({ isAccepted: true })
+  expectDeleted()
+  await stage.press(keyOf('Z', { isCtrlPressed: true }))
+  expect(stage.loop.document().scheduleData).toEqual(before)
 })
 
 // Spec: GP-1, GP-2
@@ -271,13 +279,14 @@ it.each(['grsJson', 'mspdi'] as const)('GP-1: a %s overwrite is refused even whe
 })
 
 // Spec: GP-7
-it('GP-7: an agent cannot delete a parent group with an empty protected subgroup', () => {
+it('GP-7: an agent can delete a parent group with an empty protected subgroup', () => {
   const empty = documentOf({ tasks: [] })
   const child = { ...openGroup, parentTaskGroupId: group.id, allowedEditorIds: ['taro@example.com'] }
   const document = { ...empty, scheduleData: { ...empty.scheduleData, taskGroups: [group, child] } }
-  const { api } = apiOf(document)
+  const { api, stage } = apiOf(document)
   expect(api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ type: 'deleteTaskGroup', taskGroupId: group.id }] }))
-    .toMatchObject({ isAccepted: false, refusal: { commandRefusals: [{ reason: 'userNotConfirmedAsAllowedEditor' }] } })
+    .toMatchObject({ isAccepted: true })
+  expect((stage.loop.document().scheduleData.taskGroups ?? []).map((one) => one.id)).not.toContain(child.id)
 })
 
 // Spec: GP-1, IMPS-286, IMPS-287

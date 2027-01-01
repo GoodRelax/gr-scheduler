@@ -71,26 +71,70 @@ test('SCN-921 UC-001 Delete keeps the protected leaf without asking for confirma
   expect((await readDocument(page)).scheduleData.tasks).toMatchObject([{ uid: DESIGN.uid, name: NAME.design }])
 })
 
-// Spec: GP-7, AG-3
+// Spec: GP-1, AG-3
 // Why: Playwright cannot load the JSON the MCP translator reads; tests/unit/cr-994-read-only-task-groups.test.ts holds the MCP step of SCN-922.
-test('SCN-922 UC-012 a protected descendant blocks the whole batch @UC-012.RJ1', async ({ page }) => {
+test('SCN-922 UC-012 deleting one protected task by name blocks the whole batch @UC-012.RJ1', async ({ page }) => {
   const parent = { ...DESIGN, group: NAME.test, name: NAME.basicDesign }
   const child = { ...DESIGN, uid: 2, parent: parent.uid }
   await openSchedule(page, protectedSchedule([parent, child]))
   const before = await readDocument(page)
-  const result = await page.evaluate((taskUid) => {
+  const result = await page.evaluate(([parentUid, childUid]) => {
     const api = (window as any).grSchedulerAgentApi
     return api.applyCommands({ expectedStamp: api.readStamp(), commands: [
-      { type: 'editTask', taskUid, set: { name: 'Changed' } },
-      { type: 'deleteTask', taskUid },
+      { type: 'editTask', taskUid: parentUid, set: { name: 'Changed' } },
+      { type: 'deleteTask', taskUid: childUid },
     ] })
-  }, parent.uid)
+  }, [parent.uid, child.uid])
   expect(result).toMatchObject({ isAccepted: false, refusal: {
     reason: 'commandRefused', commandRefusals: [
       { commandIndex: 1, commandType: 'deleteTask', reason: 'userNotConfirmedAsAllowedEditor', message: READ_ONLY },
     ],
   } })
   expect(await readDocument(page)).toEqual(before)
+})
+
+async function askAgent(page: Page, command: object | null): Promise<void> {
+  const outcome = await page.evaluate((one) => {
+    const api = (window as any).grSchedulerAgentApi
+    const stamp = api.readStamp()
+    return one === null ? api.undoEdit(stamp) : api.applyCommands({ expectedStamp: stamp, commands: [one] })
+  }, command)
+  expect(outcome).toMatchObject({ isAccepted: true })
+}
+
+async function scheduleOf(page: Page): Promise<any> {
+  return (await readDocument(page)).scheduleData
+}
+
+// Spec: GP-7, FR-032, AG-10
+test('SCN-970 UC-012 an agent deletes a protected task group, and the agent and the person can both undo it @UC-012.OK', async ({ page }) => {
+  await openSchedule(page, protectedSchedule([DESIGN]))
+  const before = await scheduleOf(page)
+  const command = { type: 'deleteTaskGroup', taskGroupId: before.taskGroups[0].id }
+  await askAgent(page, command)
+  const after = await scheduleOf(page)
+  expect(after.taskGroups.map((one: any) => one.name)).toEqual([NAME.test])
+  expect(after.tasks ?? []).toEqual([])
+  await askAgent(page, null)
+  expect(await scheduleOf(page)).toEqual(before)
+  await askAgent(page, command)
+  await page.keyboard.press('Control+z')
+  await settle(page)
+  expect(await scheduleOf(page)).toEqual(before)
+})
+
+// Spec: GP-7, CD-1, FR-032
+test('SCN-971 UC-012 an agent deletes a parent with its protected child, and the person can undo it @UC-012.OK', async ({ page }) => {
+  const parent = { ...DESIGN, group: NAME.test, name: NAME.basicDesign }
+  await openSchedule(page, protectedSchedule([parent, { ...DESIGN, uid: 2, parent: parent.uid }]))
+  const before = await scheduleOf(page)
+  await askAgent(page, { type: 'deleteTask', taskUid: parent.uid })
+  const after = await scheduleOf(page)
+  expect(after.tasks ?? []).toEqual([])
+  expect(after.taskGroups).toHaveLength(2)
+  await page.keyboard.press('Control+z')
+  await settle(page)
+  expect(await scheduleOf(page)).toEqual(before)
 })
 
 // Spec: FR-056, MG-21, RS-147

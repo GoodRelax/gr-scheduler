@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 708 | 9081 | 8 | 0 | 13 | 7 |
+| `contract` | TS-5 | VT-2 | 709 | 9085 | 8 | 0 | 13 | 7 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 236 | 1558 | 2 | 0 | 0 | 0 |
 | `unit` | TS-6 | - | 358 | 5873 | 0 | 1 | 2 | 5 |
-| `use-case` | TS-1 | VT-1 | 24 | 47 | 0 | 0 | 0 | 0 |
-| **all** | | | 1332 | 16652 | 10 | 1 | 15 | 12 |
+| `use-case` | TS-1 | VT-1 | 24 | 49 | 0 | 0 | 0 | 0 |
+| **all** | | | 1333 | 16658 | 10 | 1 | 15 | 12 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -457,6 +457,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/codex-uat-c-timestamps-are-converted-before-derived-values.contract.test.ts` | 4 | - | - | - | EX-6, IV-12, UF-75 | - | - | - | - |
 | `tests/contract/codex-uat-d-save-target-after-new-or-handed-replace.contract.test.ts` | 5 | FR-060 | - | - | AT-172, OP-3, WS-1 | - | - | - | - |
 | `tests/contract/codex-uat-e-mspdi-replace-keeps-nothing-of-the-replaced.contract.test.ts` | 2 | - | - | - | AT-175, HS-6, IV-3, OP-3 | - | - | - | - |
+| `tests/contract/cr-1002-the-ai-app-reads-a-mark-on-every-tool.contract.test.ts` | 4 | UC-012 | - | T-775 | AG-16, AG-17, AG-18, CM-7, CM-27 | - | - | - | - |
 | `tests/contract/cr-425-help-separates-assignments-and-the-wheel-is-not-a-zero.test.ts` | 14 | FR-036 | - | T-026, T-036, T-255 | EZ-2, IC-6, IC-102, RC-13, SK-7 | - | - | - | - |
 | `tests/contract/cr-429-ex-1-dv-2-a-document-grs-made.test.ts` | 5 | - | - | T-033 | DV-2, EX-1 | - | - | - | yes |
 | `tests/contract/cr-429-ex-11-ex-12-a-dated-task-is-pinned.test.ts` | 24 | FR-033 | - | T-033, T-764 | DV-8, EX-1, EX-2, EX-4, EX-9, EX-11, EX-12, EX-32, EX-33, EX-48, SO-10 | - | - | - | yes |
@@ -1782,4 +1783,4 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/use-case/uc-015-find-the-source-of-delays.test.ts` | 6 | FR-130, FR-131, FR-132, FR-133, FR-134, FR-155, UC-015 | VT-1 | T-334 | AM-19, BD-1, BD-4, DT-1, RW-4, VC-1, VT-1 | - | - | - | - |
 | `tests/use-case/uc-016-arrange-the-look-and-format-scenarios.test.ts` | 1 | FR-007, FR-039, FR-041, FR-049, UC-016 | VT-1 | T-334 | IC-16, PR-12, S-72, VT-1 | - | - | - | - |
 | `tests/use-case/uc-021-find-a-task-scenarios.test.ts` | 1 | FR-151, UC-021 | VT-1 | T-334 | SJ-1, SJ-5, SK-24, SQ-1, SV-2, SV-5, U-32, U-64, VT-1 | - | - | - | - |
-| `tests/use-case/uc-read-only-task-groups-scenarios.test.ts` | 5 | FR-056, UC-001, UC-003, UC-012, UC-014, UC-015 | VT-1 | - | AG-3, GP-1, GP-7, MG-21, RS-147, UN-21 | - | - | - | - |
+| `tests/use-case/uc-read-only-task-groups-scenarios.test.ts` | 7 | FR-032, FR-056, UC-001, UC-003, UC-012, UC-014, UC-015 | VT-1 | - | AG-3, AG-10, CD-1, GP-1, GP-7, MG-21, RS-147, UN-21 | - | - | - | - |
