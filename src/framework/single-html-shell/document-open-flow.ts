@@ -419,11 +419,10 @@ export function documentAsOpened(document: Document): Document {
   return kept === held ? document : { ...document, documentSettings: { ...settings, tableWindows: kept } }
 }
 
-// Spec: IMPS-2375, IMPS-2376, OP-13
-// Why: a reopen reads the same document again, so its UIDs still name the same objects.
-/** @purity pure */
-function forgettingUnlessReopened(hands: DocumentFileFlowHands, route: OpenRoute): (() => void) | undefined {
-  return route === OPEN_ROUTE_REOPEN ? undefined : /** @purity non-pure */ () => forgetReplacedDocument(hands)
+// Spec: IMPS-2375, IMPS-2376, OP-13, OP-22
+/** @purity non-pure */
+function replaceOpenedDocument(hands: DocumentFileFlowHands, call: Extract<ReplacementCall, { readonly row: 'RD-4' }>): boolean {
+  return hands.replaceHeldDocument(call, /** @purity non-pure */ () => forgetReplacedDocument(hands))
 }
 
 // Spec: OP-2, OP-5, OP-12, OP-18, T-230, IMPS-2414
@@ -511,7 +510,7 @@ export async function openDocumentIntoHold(
   const telling = { raiseNotification: hands.raiseNotification, insertValues: reading.insertValues }
   if (choice === 'replace') {
     const converted = convertedForApplying(telling, incoming, { current, choice, format: readIn.format })
-    const replaced = hands.replaceHeldDocument({ row: 'RD-4', importing: { ...importing, incoming: documentAsOpened(converted), choice }, ...readTime }, forgettingUnlessReopened(hands, route))
+    const replaced = replaceOpenedDocument(hands, { row: 'RD-4', importing: { ...importing, incoming: documentAsOpened(converted), choice }, ...readTime })
     if (replaced) applyReplacedDocument(reading, flow, store, droppedNames, newer, readIn, converted)
     if (replaced) tellOpenedCalendar(hands, converted)
     return replaced
@@ -942,7 +941,7 @@ function replacedByReading(road: ReopenRoad, store: FileStore, read: ReadForReop
     importSessionId: crypto.randomUUID(),
     choice: 'replace' as const,
   }
-  if (!hands.replaceHeldDocument({ row: 'RD-4', importing, ...read.readTime })) return reopenRefused('importNotApplied', REOPEN_BROKE_MESSAGE)
+  if (!replaceOpenedDocument(hands, { row: 'RD-4', importing, ...read.readTime })) return reopenRefused('importNotApplied', REOPEN_BROKE_MESSAGE)
   waiting.release()
   applyReplacedDocument({ ...tally, hands: { ...tally.hands, raiseNotification: hands.raiseNotification } }, flow, store, [], applyingReadingOf(read.intake), read.readIn, converted)
   tellOpenedCalendar(hands, converted)

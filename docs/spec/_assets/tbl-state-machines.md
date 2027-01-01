@@ -170,7 +170,7 @@
 | `screen/calendarApplyEntryPressed` | 入力: `IC-138` ・ `WC-7` | — | `calendarDraftStateMachine` |
 | `screen/holidaySettingsWindowClosed` | 入力（休日設定ウィンドウを閉じた —— タイトルバーの `IC-52` か、`Esc` が `IN-4` の開いているウィンドウの段（`RG-16`）で休日設定ウィンドウを閉じた）: `IC-52` ・ `IN-4` | — | `calendarDraftStateMachine` ・ `holidaySettingsWindowDisplayStateMachine` |
 | `screen/documentReplacedByOpenOrNew` | 副作用の結果（文書を置き換えて開いた（`RD-4`）か、新しく始めた（`RD-7`）差し替えが受け入れられた。「元に戻す」・やり直し・合流と重ね・画面と `Agent API` の書き込みでは送らない —— 領域 `notifications` の同じ鍵（書き込みの毎巡）とは別の出来事である）: `RD-4` ・ `RD-7` | — | `scheduleDataTimeZoneDraftStateMachine` ・ `timeShiftDraftStateMachine` ・ `wholeScheduleShiftDraftStateMachine` ・ `calendarDraftStateMachine` |
-| `screen/documentReplacedByAnother` | 副作用の結果（別の文書への置き換え（`IMPS-2376`）を文書に反映した。読み直しでは送らない（`IMPS-2379`））: `FR-081` ・ `FR-107` | — | 根 |
+| `screen/documentReplacedByAnother` | 副作用の結果（別の文書への置き換え（`IMPS-2376`）を文書に反映した。読み直しを反映したときも送る（`IMPS-2379`））: `FR-081` ・ `FR-107` | — | 根 |
 | `screen/delayDiagnosisRunAsked` | 入力（診断を始める、またはやり直す —— 窓が閉じているときの `IC-107`、窓の `IC-168`、AI の `AM-31`、遅延診断レポートの表で日程抽出している文書が開いたとき（`OP-18`）。シェルが送る）: `IC-107` ・ `IC-168` ・ `AM-31` ・ `OP-18` | — | `delayDiagnosisDisplayStateMachine` |
 | `screen/delayDiagnosisEnded` | 入力（診断の表示を終える —— 診断を出している間の `IC-40`と、遅延診断レポートの表で日程抽出していない文書に差し替えたとき（`OP-18`）。シェルが送る）: `IC-40` ・ `OP-18` | — | `delayDiagnosisDisplayStateMachine` |
 | `screen/delayDiagnosisReportWindowOpened` | 入力（遅延診断レポートの窓を開く —— 診断を始めた・やり直したとき、出している診断のマークを押して行へ送ったとき（`RW-19`）。シェルが送る）: `IC-107` ・ `IC-168` ・ `RW-19` ・ `AM-31` ・ `OP-18` | — | `delayDiagnosisReportWindowDisplayStateMachine` |

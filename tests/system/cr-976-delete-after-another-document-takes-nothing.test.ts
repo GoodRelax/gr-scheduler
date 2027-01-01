@@ -1,4 +1,4 @@
-// File: cr-976-delete-after-another-document-takes-nothing.test: CR-976 on the dev server: with a task selected, opening another document that holds the same UID leaves nothing selected, and Delete takes no task (SCN-743); an actual taken off in the old document does not come back in the new one (SCN-750).
+// File: cr-976-delete-after-another-document-takes-nothing.test: CR-976 on the dev server: with a task selected, opening another document that holds the same UID leaves nothing selected, and Delete takes no task (SCN-743), and so after the opened file is read again (CR-991, SCN-860, SCN-863); an actual taken off in the old document does not come back in the new one (SCN-750).
 import { expect, test, type Page } from '@playwright/test'
 import { HOST_STUB, VIEWPORT, enableAgentApi, figureBox, openByDrop, openThroughIc1, readDocument, settle, waitPastDoubleClick } from '../use-case/uc-harness'
 import { barPointOf } from './live-app'
@@ -15,9 +15,43 @@ const selectedIn = (page: Page): Promise<unknown> => page.evaluate(() => (window
 /** @purity semi-pure-mutable */
 const taskUidsOf = async (page: Page): Promise<number[]> => (await readDocument(page)).scheduleData.tasks.map((one) => one.uid)
 
-// Spec: IMPS-2375, IMPS-2376, IMPS-2377, OP-3, OP-19
-for (const road of ['IC-71 on a chosen file', 'a dropped file'] as const) {
-  test(`SCN-743 UC-018: after ${road} the task of the same UID is not selected, and Delete takes nothing @UC-018.OK`, async ({ page }) => {
+// Why: another program writes the opened file, as HOST_STUB keeps one text per file name.
+/** @purity non-pure */
+const writeOpenedFile = (page: Page, text: string): Promise<void> =>
+  page.evaluate(async (written: string) => {
+    const stream = await (window as any).__grsFileHandle('plan-a.json', '').createWritable()
+    await stream.write(written)
+    await stream.close()
+  }, text)
+
+/** @purity non-pure */
+async function readAgainWithCtrlR(page: Page, text: string): Promise<void> {
+  await writeOpenedFile(page, text)
+  await page.keyboard.press('Control+r')
+  await expect.poll(async () => (await taskUidsOf(page)).length, { message: 'SK-21 read the file again' }).toBe(5)
+  await settle(page)
+}
+
+/** @purity non-pure */
+async function readAgainWithReopenFile(page: Page, text: string): Promise<void> {
+  await writeOpenedFile(page, text)
+  const outcome = await page.evaluate(() => (window as any).grSchedulerAgentApi.reopenFile(false, null, false, false))
+  expect(outcome, 'premise: reopenFile is accepted').toMatchObject({ isAccepted: true })
+  await settle(page)
+}
+
+type Road = { readonly name: string; readonly scenario: string; readonly path: string; readonly openPlanB: (page: Page, text: string) => Promise<unknown> }
+
+const ROADS: readonly Road[] = [
+  { name: 'IC-71 on a chosen file', scenario: 'SCN-743 UC-018', path: '@UC-018.OK', openPlanB: (page, text) => openThroughIc1(page, 'plan-b.json', text, 'IC-71') },
+  { name: 'a dropped file', scenario: 'SCN-743 UC-018', path: '@UC-018.OK', openPlanB: (page, text) => openByDrop(page, 'plan-b.json', text) },
+  { name: 'Ctrl+R on a file another program changed', scenario: 'SCN-860 UC-018', path: '@UC-018.OK', openPlanB: readAgainWithCtrlR },
+  { name: 'reopenFile on a file another program changed', scenario: 'SCN-863 UC-012', path: '@UC-012.OK', openPlanB: readAgainWithReopenFile },
+]
+
+// Spec: IMPS-2375, IMPS-2376, IMPS-2377, OP-3, OP-13, OP-19, OP-22
+for (const road of ROADS) {
+  test(`${road.scenario}: after ${road.name} the task of the same UID is not selected, and Delete takes nothing ${road.path}`, async ({ page }) => {
     await page.addInitScript(HOST_STUB)
     await page.goto('/')
     await page.waitForSelector(CANVAS)
@@ -35,8 +69,7 @@ for (const road of ['IC-71 on a chosen file', 'a dropped file'] as const) {
     await expect(page.locator(PANEL), 'premise: the panel shows the task').toBeVisible()
 
     const planB = taskGroupsDocument({ rows: 5, settings: { dayWidthPx: 24 } })
-    if (road === 'a dropped file') await openByDrop(page, 'plan-b.json', planB)
-    else await openThroughIc1(page, 'plan-b.json', planB, 'IC-71')
+    await road.openPlanB(page, planB)
     const uids = await taskUidsOf(page)
     expect(uids, 'premise: plan B is open').toHaveLength(5)
     expect(uids, 'premise: plan B holds the same UID').toContain(bar.uid)

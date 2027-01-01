@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 699 | 8964 | 9 | 0 | 13 | 7 |
+| `contract` | TS-5 | VT-2 | 699 | 8970 | 9 | 0 | 13 | 7 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 235 | 1555 | 2 | 0 | 0 | 0 |
 | `unit` | TS-6 | - | 355 | 5806 | 0 | 1 | 2 | 5 |
 | `use-case` | TS-1 | VT-1 | 23 | 41 | 0 | 0 | 0 | 0 |
-| **all** | | | 1318 | 16459 | 11 | 1 | 15 | 12 |
+| **all** | | | 1318 | 16465 | 11 | 1 | 15 | 12 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -712,7 +712,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-800-the-heading-box-checks-the-listed-rows-then-clears-every-row.contract.test.ts` | 53 | FR-092, FR-099, FR-151 | - | T-027, T-330, T-331, T-347, T-353, T-371 | DT-8, FM-1, IC-122, IC-125, IC-126, IC-143, RQ-1, SQ-1, SQ-10, SV-7, TV-5, TV-6, UN-20 | - | - | - | - |
 | `tests/contract/cr-801-the-heading-box-is-checked-while-any-row-is-checked.contract.test.ts` | 42 | FR-099, FR-151 | - | T-331, T-347, T-353, T-371 | DT-8, RQ-1, SQ-10, TV-2, TV-5, TV-6, UN-20 | - | - | - | - |
 | `tests/contract/cr-802-readschema-hands-the-schema-in-parts.contract.test.ts` | 25 | - | - | - | AG-12, AM-30, S-638 | - | - | - | - |
-| `tests/contract/cr-803-the-agent-runs-and-fixes-the-delay-diagnostics.contract.test.ts` | 23 | - | - | - | AG-2, AM-3, AM-19, AM-31, AM-32, AM-33, AM-35, AV-2, TC-2 | - | - | - | - |
+| `tests/contract/cr-803-the-agent-runs-and-fixes-the-delay-diagnostics.contract.test.ts` | 26 | FR-064, UC-012 | - | - | AG-2, AM-3, AM-19, AM-31, AM-32, AM-33, AM-35, AV-2, TC-2, WS-1 | - | - | - | - |
 | `tests/contract/cr-806-m-the-commands-schema-has-defs-and-the-page-counts-the-fit.contract.test.ts` | 16 | FR-031, FR-055 | - | T-108 | AM-7, AM-30, CM-14, CM-15, CM-102, CM-111, CM-120, IC-10, TP-9, UN-8 | - | - | - | - |
 | `tests/contract/cr-806-s-the-commands-say-milestone-fs-and-empty-working-times.contract.test.ts` | 11 | FR-009 | - | T-018 | CM-36, CM-39, DP-1, DP-4, IV-24, S-580, S-582 | - | - | - | - |
 | `tests/contract/cr-807-looking-around-moves-no-stamp.contract.test.ts` | 11 | FR-063 | - | T-027, T-108 | AG-2, AT-224, CM-105, CM-111, CM-120, ED-2, UN-3, UN-7, UN-8, UN-13, UN-16, WS-1, WS-4, WS-5 | - | - | - | - |
@@ -876,7 +876,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-970-the-published-pages-name-the-japanese-typefaces.contract.test.ts` | 3 | - | - | T-206 | S-246 | - | - | - | - |
 | `tests/contract/cr-972-the-task-group-panel-buttons-carry-their-words.contract.test.ts` | 3 | FR-038 | - | T-109 | HF-4, HF-10 | - | - | - | - |
 | `tests/contract/cr-974-the-schema-finds-a-file-that-grs-cannot-open.contract.test.ts` | 8 | FR-024, FR-095 | - | - | AT-52, AT-102, AT-103, AT-181, AT-197, CM-106, IV-5, IV-7, IV-9, IV-20, RS-25, S-125 | - | - | - | - |
-| `tests/contract/cr-976-another-document-takes-no-selection-over.contract.test.ts` | 12 | FR-095 | - | - | AM-8, OP-3, OP-13, OP-19, OP-22, QN-5, SK-4, SK-5, SK-21 | - | - | - | - |
+| `tests/contract/cr-976-another-document-takes-no-selection-over.contract.test.ts` | 15 | FR-081, FR-087, FR-095, UC-012, UC-018 | - | - | AM-8, OP-3, OP-4, OP-13, OP-19, OP-22, QN-5, RS-25, SK-4, SK-5 | - | - | - | - |
 | `tests/contract/cr-977-the-converter-link-opens-a-new-tab.contract.test.ts` | 1 | - | - | - | RS-91, S-638 | - | - | - | - |
 | `tests/contract/cr-979-difference-review.contract.test.ts` | 7 | - | - | - | EZ-2, MG-3, MG-10, MM-1, MM-2, MM-4, S-535 | - | - | - | - |
 | `tests/contract/cr-981-a-press-that-writes-many-task-groups-reads-each-task-once.contract.test.ts` | 6 | - | - | - | AV-22, HF-10, IC-74, IV-14, WS-3 | - | - | - | - |
@@ -1237,7 +1237,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/system/cr-951-the-shown-text-is-the-document-text.test.ts` | 7 | FR-035 | - | T-103 | CM-105, EX-60, IN-4, IN-6, IO-2, OP-19, PR-1, PR-2, PR-51, PR-52, PR-58 | - | - | - | - |
 | `tests/system/cr-966-the-rows-of-the-open-as-dialog-answer-a-press.test.ts` | 4 | FR-029, UC-014, UC-018 | - | T-212 | EZ-2, IC-52, MG-14, OP-3, OP-16, RS-72, S-124, U-62 | - | - | - | - |
 | `tests/system/cr-973-enter-and-space-press-a-tabbed-button.test.ts` | 17 | - | - | - | CV-9, IC-21, IC-125, IC-126, IF-9, IN-5a, NT-8, SK-19 | - | - | - | - |
-| `tests/system/cr-976-delete-after-another-document-takes-nothing.test.ts` | 2 | FR-107, UC-018 | - | - | OP-3, OP-19, WS-2 | - | - | - | - |
+| `tests/system/cr-976-delete-after-another-document-takes-nothing.test.ts` | 2 | FR-107, UC-018 | - | - | OP-3, OP-13, OP-19, OP-22, WS-2 | - | - | - | - |
 | `tests/system/cr-977-the-converter-link-opens-a-new-tab.test.ts` | 1 | - | - | T-025, T-109 | CN-6, RS-91, S-638 | - | - | - | - |
 | `tests/system/cr-978-the-palette-stands-still-under-a-resting-pointer.test.ts` | 1 | UC-007 | - | - | - | - | - | - | - |
 | `tests/system/cr-979-difference-review.test.ts` | 13 | - | - | - | EZ-2, GR-19, MG-3, MG-10, MM-1, MM-2, MM-4, S-535, S-670, S-672 | - | - | - | - |

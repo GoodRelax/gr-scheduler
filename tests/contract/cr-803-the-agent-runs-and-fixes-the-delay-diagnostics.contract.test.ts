@@ -285,6 +285,70 @@ describe('AM-32 issueDelayFixes -- the proposals land as one bundle, one undo st
     expect(state.document).toBe(held)
   })
 
+  // Spec: UC-012, FR-064, AM-32, AG-2
+  it('SCN-866: a null stamp leaves the replacement and its history intact even with a matching proposal key @UC-012.RJ1', () => {
+    const state = stateOf(ONE_PARENT())
+    const applyDelayFixes = vi.fn()
+    const api = apiOf(state, {}, { applyDelayFixes })
+    const proposals = api.readDelayDiagnosis(['fixProposals'], 0)['fixProposals'] as readonly Loose[]
+    const key = proposals[0]?.['key']
+    expect(key).toBeTypeOf('string')
+    const previous = api.readStamp()
+    state.document = ONE_PARENT()
+    for (const name of ['Replacement task', 'Later edit']) {
+      const commands = [{ type: 'editTask', taskUid: TASK_UID, set: { name } }]
+      expect(api.applyCommands({ expectedStamp: api.readStamp(), commands }).isAccepted).toBe(true)
+    }
+    expect(api.undoEdit(api.readStamp()).isAccepted).toBe(true)
+    expect(state.history.done).toHaveLength(1)
+    expect(state.history.undone).toHaveLength(1)
+    const replacement = state.document
+    const before = structuredClone(state)
+    const currentStamp = api.readStamp()
+    expect(currentStamp).not.toEqual(previous)
+    expect(api.readDelayDiagnosis(['fixProposals'], 0)['fixProposals']).toContainEqual(expect.objectContaining({ key }))
+    const refusal = refusalOf(api.applyFixProposals(null, [key]))
+    expect(refusal['reason']).toBe('malformedRequest')
+    expect(refusal['stamp']).toEqual(currentStamp)
+    expect(state.document).toBe(replacement)
+    expect(state.document).toEqual(before.document)
+    expect(state.history).toEqual(before.history)
+    expect(applyDelayFixes).not.toHaveBeenCalled()
+  })
+
+  // Spec: UC-012, FR-064, AM-32, AG-2, WS-1
+  it('SCN-865: the stamp read before the finish of the task changed is staleStamp, though the proposal key still stands @UC-012.RJ1', () => {
+    const state = stateOf(ONE_PARENT())
+    const applyDelayFixes = vi.fn()
+    const api = apiOf(state, {}, { applyDelayFixes })
+    const keysNow = (): readonly unknown[] => (api.readDelayDiagnosis(['fixProposals'], 0)['fixProposals'] as readonly Loose[]).map((one) => one['key'])
+    const readStamp = api.readStamp()
+    const key = keysNow()[0]
+    const commands = [{ type: 'editTask', taskUid: TASK_UID, set: { finish: '2027-05-20T17:00:00' } }]
+    expect(api.applyCommands({ expectedStamp: readStamp, commands }).isAccepted).toBe(true)
+    expect(keysNow(), 'premise: the key still names a proposal').toContain(key)
+    const held = state.document
+    const history = structuredClone(state.history)
+    const refusal = refusalOf(api.applyFixProposals(readStamp, [key]))
+    expect(refusal['reason']).toBe('staleStamp')
+    expect(refusal['stamp']).toEqual(api.readStamp())
+    expect(state.document).toBe(held)
+    expect(state.history).toEqual(history)
+    expect(applyDelayFixes).not.toHaveBeenCalled()
+  })
+
+  // Spec: UC-012, FR-064, AM-32, AG-2
+  it.each([[undefined], ['old'], [[]]])('SCN-864: the stamp %j returns malformedRequest and the current stamp @UC-012.RJ1', (stamp) => {
+    const state = stateOf(ONE_PARENT())
+    const api = apiOf(state)
+    const proposals = api.readDelayDiagnosis(['fixProposals'], 0)['fixProposals'] as readonly Loose[]
+    const held = state.document
+    const refusal = refusalOf(api.applyFixProposals(stamp, [proposals[0]?.['key']]))
+    expect(refusal['reason']).toBe('malformedRequest')
+    expect(refusal['stamp']).toEqual(api.readStamp())
+    expect(state.document).toBe(held)
+  })
+
   it('a stale expectedStamp is staleStamp and the document is not changed', () => {
     const state = stateOf(ONE_PARENT())
     const api = apiOf(state)
