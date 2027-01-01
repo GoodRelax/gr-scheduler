@@ -117,3 +117,14 @@ describe('the depth limit the schema tells is the depth limit GRS keeps (CR-974)
     expect(SCHEMA['$defs']['TaskGroup']['properties']['parentTaskGroupId']['description']).toContain(`The depth limit is ${limit}.`)
   })
 })
+
+describe('the rule of a whole file is told by the document schema alone (CR-974)', () => {
+  // Spec: IMPS-1368, AT-102, CM-106
+  it('the fill of TaskStyle asks for a fill or a stroke, and the fill of editTaskStyle does not', () => {
+    const commands = JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'grs-commands.schema.json'), 'utf8')) as Loose
+    const ofFile = SCHEMA['$defs']['TaskStyle']['properties']['fill']['description'] as string
+    const ofCommand = commands['$defs']['editTaskStyle']['properties']['set']['properties']['fill']['description'] as string
+    expect(ofFile.startsWith(`${ofCommand} Write fill, stroke or both: `), ofFile).toBe(true)
+    expect(ofCommand).toMatch(/No key means no fill\.$/)
+  })
+})

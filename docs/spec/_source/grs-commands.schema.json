@@ -920,7 +920,7 @@
         "color"
        ],
        "additionalProperties": false,
-       "description": "The fill of the Plan Bar, or of the Milestone Mark for a milestone. No key means no fill. Write fill, stroke or both: GRS refuses to open a GRS JSON file in which a task has neither fill nor stroke."
+       "description": "The fill of the Plan Bar, or of the Milestone Mark for a milestone. No key means no fill."
       },
       "stroke": {
        "type": "object",

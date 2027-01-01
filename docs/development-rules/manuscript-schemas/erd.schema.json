@@ -474,6 +474,11 @@
       "en": {
        "type": "string",
        "minLength": 1
+      },
+      "fileRule": {
+       "type": "string",
+       "minLength": 1,
+       "description": "Optional. A sentence printed after en in the GRS JSON schema only. The command schema leaves the sentence out, because the sentence speaks of a whole file and a command writes only what changes."
       }
      },
      "description": "Optional. The column's description in the generated GRS JSON schema, written for one who has only that schema and writes a document with it: a summary and the reason, never what the name and the structure already say, and no specification ID, which that reader cannot look up (Chapter 6.2). English only, because the schema belongs to no language. Not \"meaning\": that one is printed for a reader of the specification. Absent on most columns, on purpose -- a column whose name and type say enough gets no description."

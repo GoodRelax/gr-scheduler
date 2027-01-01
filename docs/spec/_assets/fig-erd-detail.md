@@ -393,7 +393,7 @@ erDiagram
 | AT-21 | `ScheduleData` | `documentMergeCount` | 整数（0 以上） | 可 | — | GRS | — | GRS は GRS JSON または MSPDI のファイルをスケジュール文書に合流させた回数を記録する。GRS は、ファイルを開いてスケジュール文書を置き換えた回数を数えない。**既定は `0`** |
 | AT-20 | `ScheduleData` | `highestIssuedUid` | 整数（0〜2147483647） | 可 | — | GRS | — | 発番済みの `uid` の最大値。**複製（`FR-033`）の採番はここに従う**。キーが無い文書を開くとき、`GRS` は 4 つの配列の `uid` の最大をこの値にする（表 T-239 の `TC-2`） |
 | AT-180 | `ScheduleData` | `project` | `Project` | 可 | — | GRS | — | プロジェクト（1 件）。scheduleData.project は、プロジェクト全体の値だけを持つ。MSPDI のリスト（calendars, tasks, resources, assignments）は、MSPDI のように project の中に入らず、scheduleData の中で project と並ぶ |
-| AT-181 | `ScheduleData` | `calendars` | `Calendar[]` | 否 | — | GRS | — | カレンダーを 1 つ以上書く。GRS が稼働日を数えるカレンダーは、dayWorking が true の weekDays の項目を 1 つ以上持たなければならない。どちらかの決まりを破る GRS JSON ファイルを、GRS は開かない。カレンダー。GRS は、project.calendarUid が指すカレンダーのほかのカレンダーを、MSPDI へ書き戻すためだけに持つ |
+| AT-181 | `ScheduleData` | `calendars` | `Calendar[]` | 否 | — | GRS | — | カレンダーを 1 つ以上書く。GRS が稼働日を数えるカレンダーは、dayWorking が true の weekDays の項目を 1 つ以上持たなければならない。どちらかの決まりを破る GRS JSON ファイルを、GRS は開かない。GRS は、project.calendarUid が指すカレンダーのほかのカレンダーを、MSPDI へ書き戻すためだけに持つ |
 | AT-182 | `ScheduleData` | `passthroughCalendars` | オブジェクトの配列 | 可 | — | Carry | — | GRS がカレンダーにしない MSPDI の要素 |
 | AT-183 | `ScheduleData` | `passthroughCalendars.precedingCalendarUid` | 整数（`Uid`） | 可 | FK | Carry | — | 前にある、いちばん近いカレンダーの uid（先頭では書かない）。MSPDI でこの要素より前にある、calendars[] の中のいちばん近いカレンダーの uid。キーが無いと、その要素は先頭に来る。値が等しいときは、配列の順を保つ |
 | AT-184 | `ScheduleData` | `passthroughCalendars.mspdiElement` | `MspdiElement` | 否 | — | Carry | — | MSPDI の要素（構造と名のまま） |

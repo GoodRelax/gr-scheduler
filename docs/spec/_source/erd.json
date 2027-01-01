@@ -847,7 +847,7 @@
      "origin": "GRS",
      "exchange": "",
      "meaning": {
-      "ja": "カレンダーを 1 つ以上書く。GRS が稼働日を数えるカレンダーは、dayWorking が true の weekDays の項目を 1 つ以上持たなければならない。どちらかの決まりを破る GRS JSON ファイルを、GRS は開かない。カレンダー。GRS は、project.calendarUid が指すカレンダーのほかのカレンダーを、MSPDI へ書き戻すためだけに持つ"
+      "ja": "カレンダーを 1 つ以上書く。GRS が稼働日を数えるカレンダーは、dayWorking が true の weekDays の項目を 1 つ以上持たなければならない。どちらかの決まりを破る GRS JSON ファイルを、GRS は開かない。GRS は、project.calendarUid が指すカレンダーのほかのカレンダーを、MSPDI へ書き戻すためだけに持つ"
      },
      "schemaNote": {
       "en": "Write at least one calendar. The calendar with which GRS counts working days must have at least one weekDays item with dayWorking true. GRS refuses to open a GRS JSON file that breaks either rule. GRS keeps the calendars other than the one that project.calendarUid names only to write the other calendars back to MSPDI."
@@ -5210,7 +5210,8 @@
       "ja": "塗り。予定バー（マイルストーンではマイルストーンマーク）の塗り。キーが無いと塗りは無い。fill か stroke か、両方を書く。fill も stroke も無いタスクを持つ GRS JSON ファイルを、GRS は開かない"
      },
      "schemaNote": {
-      "en": "The fill of the Plan Bar, or of the Milestone Mark for a milestone. No key means no fill. Write fill, stroke or both: GRS refuses to open a GRS JSON file in which a task has neither fill nor stroke."
+      "en": "The fill of the Plan Bar, or of the Milestone Mark for a milestone. No key means no fill.",
+      "fileRule": "Write fill, stroke or both: GRS refuses to open a GRS JSON file in which a task has neither fill nor stroke."
      },
      "schema": {
       "$ref": "#/$defs/ShapeStyle/properties/fill"
