@@ -21506,8 +21506,8 @@
     "ja": "開いたファイルを使う"
    },
    "definition": {
-    "en": "Overwrite the current tasks with the tasks of the opened file",
-    "ja": "現在のタスクを、開いたファイルのタスクで上書きする"
+    "en": "Overwrite the duplicated tasks with the tasks of the opened file",
+    "ja": "重複しているタスクを、開いたファイルのタスクで上書きする"
    },
    "xGroup": "icons",
    "xSpecTableRowId": "IC-95",
@@ -21540,8 +21540,8 @@
     "ja": "両方とも残す"
    },
    "definition": {
-    "en": "Keep the current tasks and add the tasks of the opened file as separate tasks",
-    "ja": "現在のタスクを変えずに、開いたファイルのタスクを別のタスクとして追加する"
+    "en": "Keep the current tasks and add the duplicated tasks as separate tasks",
+    "ja": "現在のタスクを変えずに、重複しているタスクを別のタスクとして追加する"
    },
    "xGroup": "icons",
    "xSpecTableRowId": "IC-96",

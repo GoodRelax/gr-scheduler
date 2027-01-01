@@ -778,8 +778,8 @@ order	key	section	group	parent	identifier	owner	labelEn	labelJa	expansion	basis	
 777	collapseAllOneLevelIcon	checked	icons				Collapse All One Level	すべて 1 階層折りたたみ		JDG-4867	screen spec	IC-173		Collapse every task group one level shallower than shown now: each branch hides its deepest level shown	すべてのタスクグループを、いま見えている所から 1 階層ずつ折りたたむ。枝ごとに、いま見えているいちばん深い段を隠す
 778	addTopTaskGroupIcon	checked	icons				Add Top Task Group	最も浅い段に追加		JDG-1157	screen spec	IC-93		Add one task group at the shallowest level, and type the name of the new task group in place	最も浅い段にタスクグループを 1 つ追加する。名前は追加した所で打つ
 779	interactionLogIcon	checked	icons				Interaction Log	操作ログ		JDG-4284	screen spec	IC-76		Start or stop recording pointer input and drawing; stopping puts the record on the clipboard	マウス操作と画面描画の記録を始める。もう一度押すと止まり、記録をクリップボードへ入れる
-780	useOpenedFileIcon	checked	icons				Use Opened File	開いたファイルを使う		JDG-4284	screen spec	IC-95		Overwrite the current tasks with the tasks of the opened file	現在のタスクを、開いたファイルのタスクで上書きする
-781	keepBothIcon	checked	icons				Keep Both	両方とも残す		JDG-4280	screen spec	IC-96		Keep the current tasks and add the tasks of the opened file as separate tasks	現在のタスクを変えずに、開いたファイルのタスクを別のタスクとして追加する
+780	useOpenedFileIcon	checked	icons				Use Opened File	開いたファイルを使う		JDG-4284	screen spec	IC-95		Overwrite the duplicated tasks with the tasks of the opened file	重複しているタスクを、開いたファイルのタスクで上書きする
+781	keepBothIcon	checked	icons				Keep Both	両方とも残す		JDG-4280	screen spec	IC-96		Keep the current tasks and add the duplicated tasks as separate tasks	現在のタスクを変えずに、重複しているタスクを別のタスクとして追加する
 782	cancelImportIcon	checked	icons				Cancel Import	インポートをやめる		JDG-1863 JDG-2251 JDG-4283 JDG-4519	screen spec	IC-97		Change nothing and close Difference Review	何も変えずに、差分確認を閉じる
 783	openAnywayIcon	checked	icons				Open Anyway	続けて開く		JDG-4514	screen spec	IC-170		Leave out the broken parts and open the rest	壊れた所を捨てて、残りを開く
 784	openHyperlinkIcon	checked	icons				Open Hyperlink	ハイパーリンクを開く		JDG-4569	screen spec	IC-171		Open the hyperlink in a new tab	ハイパーリンクを新しいタブで開く
