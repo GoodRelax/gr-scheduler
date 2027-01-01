@@ -64,10 +64,10 @@ import {
   type InsertedValues,
   type OffsetDateValueTold,
 } from '../../adapter/screen-renderer/screen-renderer'
-import type { FrameValues, HandedImport, MergeChoices, ReopenApplied, ReopenPermission } from './frame-loop'
+import type { FrameValues, HandedImport, ReopenApplied, ReopenPermission } from './frame-loop'
 import { EDITED_BY_SCREEN, forgetReplacedDocument, HISTORY_LIMITS } from './document-write-gate'
 import { readInstantOfWrite, readSystemStandardTimeZone } from './clock-readers'
-import { areReferencesRemoved, keptForOpening, mergeCandidateLineOf, reportedReferencesOf, withBaselineAnswer, withReferences } from './outcome-notifications-and-questions'
+import { areReferencesRemoved, askedMergeAnswers, keptForOpening, reportedReferencesOf, withBaselineAnswer, withReferences } from './outcome-notifications-and-questions'
 import { writePageLog } from './page-log'
 import {
   AGENT_DOCUMENT_HANDED,
@@ -516,7 +516,7 @@ export async function openDocumentIntoHold(
     if (replaced) tellOpenedCalendar(hands, converted)
     return replaced
   }
-  const mergeAnswers = choice === 'merge' ? await askedMergeAnswers(flow, { ...importing, choice, current: hands.readHeld().document }) : null
+  const mergeAnswers = choice === 'merge' ? await askedMergeAnswers(flow, requestAsApplied(hands, { ...importing, choice, current: hands.readHeld().document }, readIn.byteLength)) : null
   if (mergeAnswers === false) return false
   if (choice === 'merge' && !(await isBaselineChosen())) return false
 
@@ -525,15 +525,14 @@ export async function openDocumentIntoHold(
   return applyMergedDocument(outer, reading, { request, byteLength: readIn.byteLength, droppedNames, newer })
 }
 
-// Spec: MG-4, MG-12
-// Why: false is a canceled mapping question; null is a merge that needed no mapping.
+// Spec: MG-3, MG-15
+// Why: the merge compares days, so a question asked with the unconverted days could show another task than the merge overwrites.
 /** @purity non-pure */
-async function askedMergeAnswers(flow: Pick<OpeningFlow, 'askWhichFileToTakeFrom'>, request: ImportRequest): Promise<MergeChoices | null | false> {
-  const asked = importDocument(request)
-  if (asked.ok || asked.refusal.reason !== 'mappingNotChosen') return null
-  const mapping = await flow.askWhichFileToTakeFrom(asked.refusal.candidates.map(mergeCandidateLineOf))
-  if (mapping === null || mapping.kind === 'cancelImport') return false
-  return { mapping }
+function requestAsApplied(hands: DocumentFileFlowHands, request: ImportRequest, byteLength: number): ImportRequest {
+  const { current, choice, format, incoming } = request
+  const applying = { current, choice, format, byteLength }
+  if (convertedForApplying(UNTOLD, incoming, applying) === incoming) return request
+  return { ...request, incoming: convertedWithinRange(hands, UNTOLD, incoming, applying).document }
 }
 
 // Spec: FR-015, FR-022, IMPS-764, FR-341

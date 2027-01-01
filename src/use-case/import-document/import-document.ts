@@ -8,6 +8,7 @@ import type { Document } from '../../entity/document-model/document/document'
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
 import {
   baselineTaskOf,
+  isSameDay,
   type Assignment,
   type BaselineTask,
   type Calendar,
@@ -489,19 +490,63 @@ export function isNamedAlike(one: Pick<Task, 'name'>, other: Pick<Task, 'name'>)
   return heldValue(one.name) === heldValue(other.name)
 }
 
-// Spec: MG-3
-// Why: an equal score goes to the import, since "different" answered before outweighs an own task of the same name;
-// more tasks matching by their present uid mean the open document itself came back from an export.
+interface VersionMatches {
+  readonly sameNumberAndNameCount: number
+  readonly sameNumberNameAndDaysCount: number
+}
+
+const NO_MATCHES: VersionMatches = { sameNumberAndNameCount: 0, sameNumberNameAndDaysCount: 0 }
+
+// Spec: MG-3, T-764
+// Why: an MSPDI export writes the actual days of a started task as its Start and Finish, so an exported copy agrees by the actual days alone.
 /** @purity pure */
-function previousVersionOf(incoming: MergeLists, index: CurrentIndex, imports: readonly TasksBySourceUid[]): TasksBySourceUid | undefined {
-  const scoreOf = /** @purity pure */ (held: TasksBySourceUid): number => incoming.tasks.filter((task) => isSameNumberAndName(task, held)).length
+function hasSameDays(one: Task, other: Task): boolean {
+  if (isSameDay(one.start, other.start) && isSameDay(one.finish, other.finish)) return true
+  if (one.actualStart === undefined || other.actualStart === undefined) return false
+  return isSameDay(one.actualStart, other.actualStart) &&
+    isSameDay(one.actualStop, other.actualStop) && isSameDay(one.actualFinish, other.actualFinish)
+}
+
+/** @purity pure */
+function isCopyOfCurrent(tasks: readonly Task[], current: ReadonlyMap<number, Task>): boolean {
+  return tasks.length === current.size && tasks.every(/** @purity pure */ (task) => {
+    const other = current.get(task.uid)
+    return other !== undefined && isNamedAlike(task, other) && hasSameDays(task, other)
+  })
+}
+
+/** @purity pure */
+function versionMatchesOf(tasks: readonly Task[], held: TasksBySourceUid): VersionMatches {
+  const named = tasks.filter(/** @purity pure */ (task) => isSameNumberAndName(task, held))
+  const sameDays = named.filter(/** @purity pure */ (task) => hasSameDays(task, held.get(task.uid) as Task))
+  return { sameNumberAndNameCount: named.length, sameNumberNameAndDaysCount: sameDays.length }
+}
+
+/** @purity pure */
+function isBetterMatch(one: VersionMatches, other: VersionMatches): boolean {
+  if (one.sameNumberAndNameCount !== other.sameNumberAndNameCount) return one.sameNumberAndNameCount > other.sameNumberAndNameCount
+  return one.sameNumberNameAndDaysCount > other.sameNumberNameAndDaysCount
+}
+
+interface PreviousVersion {
+  readonly tasks: TasksBySourceUid
+  readonly isTiedWithCurrent: boolean
+}
+
+// Spec: MG-3
+// Why: a file whose tasks all equal the open ones, or sit closer to their present uids, came back from an export and has no previous version.
+/** @purity pure */
+function previousVersionOf(incoming: MergeLists, index: CurrentIndex, imports: readonly TasksBySourceUid[]): PreviousVersion | undefined {
+  if (isCopyOfCurrent(incoming.tasks, index.taskByUid)) return undefined
   let best: TasksBySourceUid | undefined
-  let most = 0
+  let most = NO_MATCHES
   for (const held of imports) {
-    const score = scoreOf(held)
-    if (score > most) [best, most] = [held, score]
+    const matches = versionMatchesOf(incoming.tasks, held)
+    if (isBetterMatch(matches, most)) [best, most] = [held, matches]
   }
-  return scoreOf(index.taskByUid) > most ? undefined : best
+  const current = versionMatchesOf(incoming.tasks, index.taskByUid)
+  if (best === undefined || isBetterMatch(current, most)) return undefined
+  return { tasks: best, isTiedWithCurrent: !isBetterMatch(most, current) }
 }
 
 // Spec: MG-3
@@ -514,6 +559,14 @@ function isWithoutOtherName(incoming: MergeLists, held: TasksBySourceUid): boole
   })
 }
 
+// Spec: MG-3
+// Why: nothing tells which of the two tasks the file means; an added row is easier to put right than an overwritten one.
+/** @purity pure */
+function isContested(task: Task, held: Task, index: CurrentIndex): boolean {
+  const own = index.taskByUid.get(task.uid)
+  return own !== undefined && own.uid !== held.uid && isNamedAlike(task, own)
+}
+
 // Spec: MG-3, IMPS-903
 // Why: a file without a Project UID is matched to the tasks of its previous version; a task that version lacks is
 // new, and pairing it by uid alone would let "same" overwrite an unrelated task.
@@ -523,7 +576,8 @@ function plansByPreviousVersion(incoming: MergeLists, index: CurrentIndex, impor
   if (previous === undefined) return null
   const mayHoldReturned = imports.filter((one) => isWithoutOtherName(incoming, one))
   return new Map(incoming.tasks.map(/** @purity pure */ (task) => {
-    const held = previous.get(task.uid) ?? mayHoldReturned.find((one) => isSameNumberAndName(task, one))?.get(task.uid)
+    const held = previous.tasks.get(task.uid) ?? mayHoldReturned.find((one) => isSameNumberAndName(task, one))?.get(task.uid)
+    if (previous.isTiedWithCurrent && held !== undefined && isContested(task, held, index)) return [task.uid, { kind: 'fresh' }]
     return [task.uid, held === undefined ? { kind: 'fresh' } : { kind: 'candidate', currentTaskUid: held.uid }]
   }))
 }

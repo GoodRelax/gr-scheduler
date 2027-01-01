@@ -18,9 +18,9 @@ import type { validateImportedDocument } from '../../use-case/validate-imported-
 import type { ChosenWriteDestination, DocumentFileFaultReason } from '../../adapter/file-gateway/file-gateway'
 import type { RasterFaultReason } from '../../adapter/image-exporter/image-exporter'
 import { DEFAULT_TASK_GROUP_NAME, type IconId } from '../../adapter/screen-renderer/screen-renderer'
-import type { importDocument } from '../../use-case/import-document/import-document'
+import { importDocument, type ImportRequest } from '../../use-case/import-document/import-document'
 import type { DocumentFileFlowHands } from './document-file-flow'
-import type { MergeCandidateLine } from './frame-loop'
+import type { MergeCandidateLine, MergeChoices, MergeMapping } from './frame-loop'
 
 export const BROWSER_STORAGE_REFUSED_REASON: NotificationReason = 'RS-92'
 
@@ -69,9 +69,8 @@ export const NOTIFICATION_REASON_OF_RASTER_FAULT: Readonly<Record<RasterFaultRea
 
 type MappingRefusal = Extract<Extract<ReturnType<typeof importDocument>, { readonly ok: false }>['refusal'], { readonly reason: 'mappingNotChosen' }>
 
-// Spec: IMPS-900
 /** @purity pure */
-export function mergeCandidateLineOf(candidate: MappingRefusal['candidates'][number]): MergeCandidateLine {
+function mergeCandidateLineOf(candidate: MappingRefusal['candidates'][number]): MergeCandidateLine {
   return {
     currentUid: candidate.currentTaskUid,
     incomingUid: candidate.incomingTaskUid,
@@ -257,6 +256,20 @@ export function reportedReferencesOf(reading: Partial<ReportedReferences>): Repo
 export function withBaselineAnswer<R extends Partial<ReportedReferences>>(reading: R, before: Document, chosen: Document): R {
   const isRefused = (before.scheduleData.baselineTasks?.length ?? 0) > 0 && (chosen.scheduleData.baselineTasks?.length ?? 0) === 0
   return isRefused ? { ...reading, skippedBaselines: [] } : reading
+}
+
+// Spec: MG-4, MG-12, IMPS-900
+// Why: false is a canceled mapping question; null is a merge that needed no mapping.
+/** @purity non-pure */
+export async function askedMergeAnswers(
+  flow: { readonly askWhichFileToTakeFrom: (candidates: readonly MergeCandidateLine[]) => Promise<MergeMapping | null> },
+  request: ImportRequest,
+): Promise<MergeChoices | null | false> {
+  const asked = importDocument(request)
+  if (asked.ok || asked.refusal.reason !== 'mappingNotChosen') return null
+  const mapping = await flow.askWhichFileToTakeFrom(asked.refusal.candidates.map(mergeCandidateLineOf))
+  if (mapping === null || mapping.kind === 'cancelImport') return false
+  return { mapping }
 }
 
 // Spec: IMPS-2320, QN-30
