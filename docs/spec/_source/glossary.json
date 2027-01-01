@@ -21506,8 +21506,8 @@
     "ja": "開いたファイルを使う"
    },
    "definition": {
-    "en": "Take the duplicated tasks from the file that was opened",
-    "ja": "重複しているタスクを、開いたファイルの値でインポートする"
+    "en": "Overwrite the current tasks with the tasks of the opened file",
+    "ja": "現在のタスクを、開いたファイルのタスクで上書きする"
    },
    "xGroup": "icons",
    "xSpecTableRowId": "IC-95",
@@ -21540,8 +21540,8 @@
     "ja": "両方とも残す"
    },
    "definition": {
-    "en": "Keep both copies of each duplicated task as separate tasks; the added copies can no longer be written back to the master",
-    "ja": "重複しているタスクを、別のものとして両方とも残す。追加した側はインポート元へ戻せなくなる"
+    "en": "Keep the current tasks and add the tasks of the opened file as separate tasks",
+    "ja": "現在のタスクを変えずに、開いたファイルのタスクを別のタスクとして追加する"
    },
    "xGroup": "icons",
    "xSpecTableRowId": "IC-96",
@@ -21560,8 +21560,8 @@
     "ja": "インポートをやめる"
    },
    "definition": {
-    "en": "Stop the import and put the document back exactly as it was",
-    "ja": "インポートをやめ、インポート前と同じ状態へ戻す"
+    "en": "Change nothing and close Difference Review",
+    "ja": "何も変えずに、差分確認を閉じる"
    },
    "xGroup": "icons",
    "checkedBasis": [
