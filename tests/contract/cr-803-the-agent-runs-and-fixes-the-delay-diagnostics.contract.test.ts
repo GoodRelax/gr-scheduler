@@ -122,6 +122,7 @@ const twoTasksCreated = [
 ]
 
 const TASK_UID = 1
+const FIX_WITHOUT_STAMP_MESSAGE = 'Pass the document stamp you last read as expectedStamp.'
 const OLD_FINISH_DAY = '2027-05-21'
 const NEW_FINISH_DAY = '2027-05-26'
 
@@ -309,6 +310,7 @@ describe('AM-32 issueDelayFixes -- the proposals land as one bundle, one undo st
     expect(api.readDelayDiagnosis(['fixProposals'], 0)['fixProposals']).toContainEqual(expect.objectContaining({ key }))
     const refusal = refusalOf(api.applyFixProposals(null, [key]))
     expect(refusal['reason']).toBe('malformedRequest')
+    expect(refusal['message']).toBe(FIX_WITHOUT_STAMP_MESSAGE)
     expect(refusal['stamp']).toEqual(currentStamp)
     expect(state.document).toBe(replacement)
     expect(state.document).toEqual(before.document)
@@ -345,6 +347,7 @@ describe('AM-32 issueDelayFixes -- the proposals land as one bundle, one undo st
     const held = state.document
     const refusal = refusalOf(api.applyFixProposals(stamp, [proposals[0]?.['key']]))
     expect(refusal['reason']).toBe('malformedRequest')
+    expect(refusal['message']).toBe(FIX_WITHOUT_STAMP_MESSAGE)
     expect(refusal['stamp']).toEqual(api.readStamp())
     expect(state.document).toBe(held)
   })

@@ -67,7 +67,7 @@ export function cellOf(table: SpecTable, id: string, at: number): string {
 
 // Spec: T-036
 export function keyOfRow(id: string): KeyInput {
-  const parts = (cellOf(specTable('T-036'), id, 1).split('/')[0] ?? '')
+  const parts = (cellOf(specTable('T-036'), id, 1).split(/[/／]/)[0] ?? '')
     .replace(/`/g, '')
     .replace(/＋/g, '+')
     .split('+')

@@ -577,7 +577,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-718-a-paste-onto-two-task-groups-carries-rs-27.test.ts` | 5 | FR-033, FR-076 | VT-2 | T-290 | RS-27 | - | - | - | - |
 | `tests/contract/cr-718-an-import-refusal-names-its-t-220-task-group.contract.test.ts` | 8 | FR-012, FR-023, FR-054, FR-076 | - | T-214, T-220, T-233 | AG-9a, IV-7, IV-10, IV-14, RS-81, S-119 | - | - | - | - |
 | `tests/contract/cr-718-the-requirement-text-defers-to-the-display-column.contract.test.ts` | 6 | FR-001, FR-008, FR-033, FR-054, FR-076 | - | T-220, T-233, T-239 | IV-10, IV-14, RS-27, RS-49, RS-53, TC-8 | - | - | - | - |
-| `tests/contract/cr-719-a-refused-write-is-told-the-row-whose-source-names-its-rule.test.ts` | 9 | FR-033, FR-076 | - | T-233 | IV-2, IV-9, IV-12, IV-21, NT-1, RS-10, RS-82, RS-84, RS-86, RS-88, SK-3 | - | - | - | - |
+| `tests/contract/cr-719-a-refused-write-is-told-the-row-whose-source-names-its-rule.test.ts` | 9 | FR-033, FR-076 | - | T-233 | IV-2, IV-9, IV-12, IV-21, NT-1, RS-10, RS-82, RS-84, RS-86, RS-88 | - | - | - | - |
 | `tests/contract/cr-719-an-over-limit-file-tells-its-limit-with-the-value-filled-in.test.ts` | 5 | FR-023, FR-076 | - | T-211, T-214 | RS-78, RS-80, RS-87, S-119, S-120 | - | - | - | - |
 | `tests/contract/cr-719-rs-78-to-rs-83-are-shown-and-rs-84-to-rs-88-leave-by-themselves.contract.test.ts` | 6 | FR-076 | - | T-233 | NT-2, RS-78, RS-83, RS-84, RS-88, S-542 | - | - | - | - |
 | `tests/contract/cr-719-the-import-refusals-name-their-t-233-row.contract.test.ts` | 13 | FR-012, FR-023, FR-076 | - | T-211, T-220, T-233 | AG-9a, NT-6, RS-78, RS-79, RS-80, RS-81 | - | - | - | - |

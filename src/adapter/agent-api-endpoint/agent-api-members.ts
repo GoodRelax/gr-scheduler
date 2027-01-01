@@ -848,18 +848,12 @@ function historyStepsOnHolder(wiring: AgentApiWiring): HistoryStepper {
   }
 }
 
-// Spec: AG-2, AV-4
-/** @purity pure */
-function missingStampMessageOf(member: 'undoEdit' | 'redoEdit' | 'applyFixProposals'): string {
-  return `${member} takes expectedStamp; it is missing or not its shape`
-}
-
 // Why: WS-1 gets the caller's stamp, and an undo answers the stamp it restored (T-230 keeps it as it came in).
 /** @purity non-pure */
 function historyStepThrough(wiring: AgentApiWiring, snapshot: AgentSnapshot, row: 'RD-1' | 'RD-2', expectedStamp: DocumentStamp): WriteOutcome {
   const member = row === 'RD-1' ? 'undoEdit' : 'redoEdit'
   if ((expectedStamp as unknown) === null || typeof expectedStamp !== 'object') {
-    return { isAccepted: false, refusal: agentRefusal(member, 'malformedRequest', snapshot, missingStampMessageOf(member), []) }
+    return { isAccepted: false, refusal: agentRefusal(member, 'malformedRequest', snapshot, `${member} takes expectedStamp; it is missing or not its shape`, []) }
   }
   const steps = wiring.historySteps ?? historyStepsOnHolder(wiring)
   const outcome = row === 'RD-1' ? steps.undoStep(expectedStamp, wiring.writerName) : steps.redoStep(expectedStamp, wiring.writerName)
@@ -1065,13 +1059,16 @@ function isStampStale(wiring: AgentApiWiring, snapshot: AgentSnapshot, expectedS
   return !outcome.ok && outcome.refusal.reason === 'staleStamp'
 }
 
+// Spec: AG-2, AV-4
+const FIX_WITHOUT_STAMP_MESSAGE = 'Pass the document stamp you last read as expectedStamp.'
+
 // Spec: AM-32, AG-2, FR-155, UN-21, AG-10, IMPS-651, IMPS-659, IMPS-660, FM-10
 // Why: no save first, unlike the screen's Fix (CR-803): the step is the caller's, so the caller can undo it.
 /** @purity non-pure */
 function applyFixProposalsThrough(wiring: AgentApiWiring, expectedStamp: DocumentStamp | null | undefined, fixProposalKeys: unknown): WriteOutcome {
   const snapshot = wiring.source.readSnapshot()
   if (expectedStamp === null || typeof expectedStamp !== 'object' || Array.isArray(expectedStamp)) {
-    return { isAccepted: false, refusal: agentRefusal('applyFixProposals', 'malformedRequest', snapshot, missingStampMessageOf('applyFixProposals'), []) }
+    return { isAccepted: false, refusal: agentRefusal('applyFixProposals', 'malformedRequest', snapshot, FIX_WITHOUT_STAMP_MESSAGE, []) }
   }
   if (!Array.isArray(fixProposalKeys) || fixProposalKeys.some((key) => typeof key !== 'string')) {
     return { isAccepted: false, refusal: agentRefusal('applyFixProposals', 'malformedRequest', snapshot, 'fixProposalKeys is not a list of strings', []) }
