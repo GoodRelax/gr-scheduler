@@ -648,13 +648,13 @@ describe('T-762 references and task values', () => {
     const assignments = [
       '<Assignments>',
       '<Assignment><UID>21</UID><TaskUID>1</TaskUID></Assignment>',
-      '<Assignment><UID>22</UID><TaskUID>2</TaskUID><ResourceUID>-65535</ResourceUID></Assignment>',
+      '<Assignment><UID>22</UID><TaskUID>2</TaskUID><ResourceUID>-1</ResourceUID></Assignment>',
       '<Assignment><UID>23</UID><TaskUID>2</TaskUID></Assignment>',
       '<Assignment><UID>24</UID><TaskUID>3</TaskUID></Assignment>',
       '<Assignment><UID>25</UID><TaskUID>4</TaskUID></Assignment>',
       '<Assignment><UID>26</UID><TaskUID>5</TaskUID></Assignment>',
-      '<Assignment><UID>27</UID><TaskUID>3</TaskUID><ResourceUID>-65535</ResourceUID></Assignment>',
-      '<Assignment><UID>28</UID><TaskUID>5</TaskUID><ResourceUID>-65535</ResourceUID></Assignment>',
+      '<Assignment><UID>27</UID><TaskUID>3</TaskUID><ResourceUID>-1</ResourceUID></Assignment>',
+      '<Assignment><UID>28</UID><TaskUID>5</TaskUID><ResourceUID>-1</ResourceUID></Assignment>',
       '</Assignments>',
     ].join('')
     const xml = mspdiText({ tasks }).replace('</Project>', `${assignments}</Project>`)
@@ -668,8 +668,8 @@ describe('T-762 references and task values', () => {
       { precedingTaskUid: 3, mspdiElement: { UID: '12', IsNull: '1' } },
     ])
     expect(schedule.passthroughAssignments).toStrictEqual([
-      { mspdiElement: { UID: '22', TaskUID: '2', ResourceUID: '-65535' } },
-      { precedingAssignmentUid: 24, mspdiElement: { UID: '27', TaskUID: '3', ResourceUID: '-65535' } },
+      { mspdiElement: { UID: '22', TaskUID: '2', ResourceUID: '-1' } },
+      { precedingAssignmentUid: 24, mspdiElement: { UID: '27', TaskUID: '3', ResourceUID: '-1' } },
     ])
   })
 

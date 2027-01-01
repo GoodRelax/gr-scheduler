@@ -7,6 +7,7 @@
 import {
   OMITTED_TASK_COLUMNS,
   fieldOmissionOf,
+  isOmittedMspdiRow,
   isWholeMspdiElementOmitted,
   isWholeTaskPassthroughKeyOmitted,
   scheduleWithMspdiOmissions,
@@ -1426,8 +1427,11 @@ function convertScheduleData(schedule, groups, sessionIdOf, notes) {
       assignments.push(assignment)
       writtenAssignments.push({ uid: row.uid })
     } else {
-      notes.add('An assignment whose uid, taskUid or resourceUid is outside 1..2147483647 (MSPDI -65535 = no resource) is kept whole in passthroughAssignments', row.uid)
-      writtenAssignments.push({ element: mspdiElementOf([['UID', row.uid], ['TaskUID', row.taskUid], ['ResourceUID', row.resourceUid]], row) })
+      const element = mspdiElementOf([['UID', row.uid], ['TaskUID', row.taskUid], ['ResourceUID', row.resourceUid]], row)
+      if (!isOmittedMspdiRow('Assignment', element)) {
+        notes.add('An assignment whose uid, taskUid or resourceUid is outside 1..2147483647 is kept whole in passthroughAssignments', row.uid)
+      }
+      writtenAssignments.push({ element })
     }
   }
   put(out, 'assignments', assignments)

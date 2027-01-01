@@ -436,13 +436,22 @@ describe('passthrough (JDG-3606, JDG-3613, JDG-3748, JDG-3750, JDG-3802)', () =>
     ]
     doc.schedule.assignments = [
       { uid: 1, taskUid: 1, resourceUid: 1, carry: {}, carryElements: [] },
-      { uid: 2, taskUid: 1, resourceUid: -65535, carry: { Units: '1' }, carryElements: [] },
+      { uid: 2, taskUid: 1, resourceUid: -1, carry: { Units: '1' }, carryElements: [] },
     ]
     const data = convert(doc).beta.scheduleData
     expect(data.resources).toEqual([{ uid: 1, name: 'Analyst A', type: 1 }])
     expect(data.passthroughResources).toEqual([{ mspdiElement: { UID: '0', Name: 'Unassigned', Type: '1', IsCostResource: '0', IsNull: '0' } }])
     expect(data.assignments).toEqual([{ uid: 1, taskUid: 1, resourceUid: 1 }])
-    expect(data.passthroughAssignments).toEqual([{ precedingAssignmentUid: 1, mspdiElement: { UID: '2', TaskUID: '1', ResourceUID: '-65535', Units: '1' } }])
+    expect(data.passthroughAssignments).toEqual([{ precedingAssignmentUid: 1, mspdiElement: { UID: '2', TaskUID: '1', ResourceUID: '-1', Units: '1' } }])
+  })
+  // Spec: JCR-32, IMPS-878, SCN-705
+  it('an assignment to no resource is dropped with a loss note and is not told as kept', () => {
+    const doc = baseDocument()
+    doc.schedule.assignments = [{ uid: 2, taskUid: 1, resourceUid: -65535, carry: { Units: '1' }, carryElements: [] }]
+    const { beta, notes } = convert(doc)
+    expect(beta.scheduleData).not.toHaveProperty('passthroughAssignments')
+    expect(notes).toContain('DATA LOSS: The converter dropped Assignment MSPDI passthrough values (1 row)')
+    expect(notes.join('\n')).not.toContain('kept whole in passthroughAssignments')
   })
 })
 

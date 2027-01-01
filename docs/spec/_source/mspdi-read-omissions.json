@@ -2,7 +2,9 @@
  "$schema": "../../development-rules/manuscript-schemas/mspdi-read-omissions.schema.json",
  "$comment": [
   "SINGLE SOURCE OF TRUTH -- EDIT THIS FILE.",
-  "IMPS-878 applies omittedElements by entity, elementPath and rowScope. The converters use both lists for older GRS JSON (JCR-32).",
+  "IMPS-878 applies omittedElements by entity, elementPath and rowScope.",
+  "IMPS-878 drops a whole row that omittedRows names: the row whose element at elementPath holds the integer value. EX-41 writes no such row back.",
+  "The converters use the three lists for older GRS JSON (JCR-32).",
   "tools/generate_mspdi_read_omissions.py writes src/adapter/document-codec/mspdi-read-omissions.json and tools/grs-json-converter/mspdi-read-omissions.mjs."
  ],
  "omittedElements": [
@@ -116,6 +118,9 @@
   { "entity": "Assignment", "elementPath": "ExtendedAttribute", "rowScope": "costFieldOnly" },
   { "entity": "Project", "elementPath": "ExtendedAttributes/ExtendedAttribute/ValueList", "rowScope": "costFieldOnly" },
   { "entity": "Project", "elementPath": "FinishDate", "rowScope": "heldRow" }
+ ],
+ "omittedRows": [
+  { "entity": "Assignment", "elementPath": "ResourceUID", "value": -65535 }
  ],
  "retiredNoteKeys": [
   {
