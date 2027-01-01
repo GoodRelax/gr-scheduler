@@ -135,6 +135,7 @@ const rigOf = (on: Standing = {}, options: RigOptions = {}, first: Document = DO
       leaveStartupTemplate: () => { order.push('leaveStartupTemplate') },
       forgetFitForNoPlace: () => { order.push('forgetFitForNoPlace') },
     },
+    frameValues: { noteDocumentReplaced: () => { order.push('frameValues.noteDocumentReplaced') } },
     documentFileFlow: {
       forgetOpenedFile: () => { order.push('forgetOpenedFile') },
       forgetUndoneFixTelling: () => { order.push('forgetUndoneFixTelling') },
@@ -426,6 +427,7 @@ describe('replaceHeldDocumentAt: a replacement lands in order and fits the scree
     expect(typesOf(rig)).not.toContain('documentReplacedByOpenOrNew')
     expect(rig.order).toContain('forgetPreview')
     expect(rig.order).toContain('forgetFitForNoPlace')
+    expect(rig.order).toContain('frameValues.noteDocumentReplaced')
     expect(rig.order).toContain('noteDocumentReplaced')
     expect(rig.order.at(-1)).toBe('ask')
   })
@@ -474,6 +476,7 @@ describe('replaceHeldDocumentAt: a replacement lands in order and fits the scree
     replaceHeldDocumentAt(rig.parts, { row: 'RD-1' }, rig.holder.read().document.documentStamp)
     expect(rig.sent).toContainEqual({ type: 'documentEditApplied', isBackToSavedDocument: false })
     expect(rig.order).not.toContain('forgetFitForNoPlace')
+    expect(rig.order).not.toContain('frameValues.noteDocumentReplaced')
   })
 
   it('UF-239: before the size is settled, a replacement asks for no frame', () => {

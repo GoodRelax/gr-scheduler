@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 // Trap: frame-loop.ts is evaluated before input-reception.ts; the other order leaves cycle constants undefined.
 import '../../src/framework/single-html-shell/frame-loop'
 import type { FrameLoopParts, FrameValues, ScreenLink } from '../../src/framework/single-html-shell/frame-loop'
-import { isBrowserDefaultStopped, receiveInput } from '../../src/framework/single-html-shell/input-reception'
+import { isBrowserDefaultStopped, isUnpressedMove, receiveInput } from '../../src/framework/single-html-shell/input-reception'
 import { underPointerHoldOf } from '../../src/framework/single-html-shell/under-pointer-hold'
 import { parentTaskHoldOf } from '../../src/framework/single-html-shell/parent-task-hold'
 import type { HumanInput, PointerPress } from '../../src/adapter/input-command-translator/input-command-translator'
@@ -458,5 +458,21 @@ describe('isBrowserDefaultStopped: the browser keeps an Esc only when no rung co
 
   it('IN-4a: before the first frame has run, nothing is consumed and the browser keeps the press', () => {
     expect(isBrowserDefaultStopped(rigOf({ fullScreen: true }, { frame: null }).parts, ESC)).toBe(false)
+  })
+})
+
+// Spec: IMPS-2080, FR-104
+describe('isUnpressedMove: only a pointer move with nothing pressed reads the drawn picture alone', () => {
+  const partsWith = (press: unknown): FrameLoopParts => ({ pointerPress: { pressed: () => press } }) as unknown as FrameLoopParts
+  const inputOf = (input: Loose): HumanInput => input as unknown as HumanInput
+
+  it('FR-104: a pointer move is unpressed while nothing is pressed, and not during a press', () => {
+    expect(isUnpressedMove(partsWith(null), inputOf({ kind: 'pointer', phase: 'move' }))).toBe(true)
+    expect(isUnpressedMove(partsWith({}), inputOf({ kind: 'pointer', phase: 'move' }))).toBe(false)
+  })
+
+  it('IMPS-2080: a pointer down and a wheel turn are no unpressed move', () => {
+    expect(isUnpressedMove(partsWith(null), inputOf({ kind: 'pointer', phase: 'down' }))).toBe(false)
+    expect(isUnpressedMove(partsWith(null), inputOf({ kind: 'wheel' }))).toBe(false)
   })
 })

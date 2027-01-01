@@ -369,6 +369,7 @@ export function replaceHeldDocumentAt(
   // Trap: the rows that make it another document, or an arriving document is drawn at the fit the one before it was given.
   if (call.row === 'RD-4' || call.row === 'RD-6' || call.row === 'RD-7') {
     parts.heldViewPlace.forgetFitForNoPlace()
+    parts.frameValues.noteDocumentReplaced()
     parts.shownTasks.noteDocumentReplaced(() => showDelayDiagnosis(parts, false))
     resetDelayDiagnosisForReplacedDocument(parts)
   }

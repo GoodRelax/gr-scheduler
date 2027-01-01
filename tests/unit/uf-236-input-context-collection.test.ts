@@ -28,6 +28,8 @@ const FRAME = {
   unstoredZoom: null,
 } as unknown as FrameValues
 
+const AT_THE_FIT: FrameValues = { ...FRAME, isPictureAtStoredZoom: false, unstoredZoom: { dayWidthPx: 3, verticalZoom: { ratio: 1 } } }
+
 const ALPHA = 11
 const BETA = 12
 
@@ -88,6 +90,7 @@ interface RigOptions {
   readonly diagnosedMarks?: ReadonlySet<number> | null
   readonly propertiesPanel?: boolean
   readonly scrolledDocument?: Document
+  readonly held?: Document
 }
 
 interface Rig {
@@ -107,7 +110,7 @@ const rigOf = (on: Standing = {}, options: RigOptions = {}): Rig => {
     readSession: () => session,
     readValues: () => FRAME,
     readEnvironment: () => options.environment ?? {},
-    readHeld: () => ({ document: DOCUMENT }),
+    readHeld: () => ({ document: options.held ?? DOCUMENT }),
     sendToSession: (event: SessionEvent, frame: FrameValues | null) => { sent.push({ event, frame }) },
     screen: options.screen,
     pointerPress: { pressed: () => options.pressed ?? null },
@@ -163,9 +166,17 @@ describe('UF-236 the frame values and the held document', () => {
     expect(context.document).toBe(scrolledDocument)
   })
 
-  it('PI-18: isPictureAtStoredZoom follows the frame values', () => {
-    expect(contextOf().isPictureAtStoredZoom).toBe(true)
-    expect(contextOf({}, { frame: { ...FRAME, isPictureAtStoredZoom: false } }).isPictureAtStoredZoom).toBe(false)
+  it('PI-18: isPictureAtStoredZoom follows the frame values while the held document names no place', () => {
+    const held = { ...DOCUMENT, documentSettings: { ...DOCUMENT.documentSettings, scrollPosition: { type: 'automatic' } } } as Document
+    expect(contextOf({}, { held }).isPictureAtStoredZoom).toBe(true)
+    expect(contextOf({}, { held, frame: AT_THE_FIT }).isPictureAtStoredZoom).toBe(false)
+    expect(contextOf({}, { held, frame: AT_THE_FIT }).unstoredZoom).toEqual(AT_THE_FIT.unstoredZoom)
+  })
+
+  it('OP-10: once the held document names a place, its own zoom stands in place of the zoom the frame drew', () => {
+    const context = contextOf({}, { frame: AT_THE_FIT })
+    expect(context.isPictureAtStoredZoom).toBe(true)
+    expect('unstoredZoom' in context).toBe(false)
   })
 
   it('PI-18: shownDepth is left out while the frame values hold no shown depth', () => {
