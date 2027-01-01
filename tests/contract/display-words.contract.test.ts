@@ -1787,10 +1787,23 @@ const OPEN_CHOOSER_WORD: Readonly<Record<string, 'fileWord' | 'documentTitleWord
   cancel: 'cancelWord',
 }
 for (const entry of GENERATED['differenceReview'] ?? []) {
+  const part = keyOf('differenceReview', entry)
+  if (part === 'currentDocumentColumn' || part === 'openedFileColumn') {
+    place({
+      section: 'differenceReview',
+      key: part,
+      field: 'text',
+      unit: 'UF-66',
+      what: `the Difference Review Dialog's ${part} text`,
+      frame: surfaceFrame('Difference Review Dialog'),
+      read: (view) => view.openModal !== null && 'candidates' in view.openModal ? view.openModal[part] : undefined,
+    })
+    continue
+  }
   drop(
     'differenceReview',
-    keyOf('differenceReview', entry),
-    'its place is the separate-task note of the Difference Review Dialog (MG-10, U-61), which needs merge candidates no frame here builds',
+    part,
+    'its place is a line of the Difference Review Dialog (MG-10, MG-3, IMPS-2014), which needs merge candidates or broken spots no frame here builds',
   )
 }
 

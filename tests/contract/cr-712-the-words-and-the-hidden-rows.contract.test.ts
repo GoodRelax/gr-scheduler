@@ -124,6 +124,8 @@ describe('E-08 -- the words of the reasons the review rewrote', () => {
     expect(DICTIONARY.differenceReview?.map((one) => one.part)).toEqual([
       'separateNote',
       'originMatchNote',
+      'currentDocumentColumn',
+      'openedFileColumn',
       'brokenSpotsText',
       'brokenSpotsNextStep',
       'leftOutColumnsHeading',

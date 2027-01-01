@@ -2619,10 +2619,13 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `wholeScheduleShiftFieldWord` | file only | function | `src/adapter/screen-renderer/notifications.ts#wholeScheduleShiftFieldWord` | -- | function wholeScheduleShiftFieldWord(part: string, language: DisplayLanguage): string |
 | `zoneOffsetTextOf` | file only | function | `src/adapter/screen-renderer/notifications.ts#zoneOffsetTextOf` | -- | function zoneOffsetTextOf(offsetMinutes: number): string |
 | `BrokenSpotsWords` | file only | interface | `src/adapter/screen-renderer/open-modals.ts#BrokenSpotsWords` | -- | interface BrokenSpotsWords |
+| `DifferenceReviewBounds` | file only | interface | `src/adapter/screen-renderer/open-modals.ts#DifferenceReviewBounds` | -- | interface DifferenceReviewBounds |
+| `differenceReviewBoundsOf` | file only | function | `src/adapter/screen-renderer/open-modals.ts#differenceReviewBoundsOf` | -- | function differenceReviewBoundsOf(regions: ScreenRegions, readings: ScreenViewReadings, isPaletteShown: boolean): DifferenceReviewBounds |
+| `DifferenceReviewModal` | file only | interface | `src/adapter/screen-renderer/open-modals.ts#DifferenceReviewModal` | -- | interface DifferenceReviewModal extends OpenSurface |
 | `exportNameBodyOf` | file only | function | `src/adapter/screen-renderer/open-modals.ts#exportNameBodyOf` | -- | function exportNameBodyOf(documentName: string): string |
 | `helpWindowFromSession` | file only | function | `src/adapter/screen-renderer/open-modals.ts#helpWindowFromSession` | -- | function helpWindowFromSession( session: ScreenSession, area: HelpWindowArea, versions: HelpVersions = NO_VERSIONS, |
 | `LimitationsModal` | file only | interface | `src/adapter/screen-renderer/open-modals.ts#LimitationsModal` | -- | interface LimitationsModal extends OpenSurface |
-| `openModalFromSession` | file only | function | `src/adapter/screen-renderer/open-modals.ts#openModalFromSession` | -- | function openModalFromSession( session: ScreenSession, readings: ScreenViewReadings, settings: DocumentSettings, ): OpenModal \| null |
+| `openModalFromSession` | file only | function | `src/adapter/screen-renderer/open-modals.ts#openModalFromSession` | -- | function openModalFromSession( session: ScreenSession, readings: ScreenViewReadings, settings: DocumentSettings, ): OpenModal \| Omit<DifferenceReviewModal, '... |
 | `RelayDialogModal` | file only | interface | `src/adapter/screen-renderer/open-modals.ts#RelayDialogModal` | -- | interface RelayDialogModal extends OpenSurface |
 | `WatermarkUnlockModal` | file only | interface | `src/adapter/screen-renderer/open-modals.ts#WatermarkUnlockModal` | -- | interface WatermarkUnlockModal extends OpenSurface, HeadMarked |
 | `ACTUAL_LENGTH_ITEM` | file only | const | `src/adapter/screen-renderer/properties-panel.ts#ACTUAL_LENGTH_ITEM` | -- | const ACTUAL_LENGTH_ITEM = 'actualDuration' |
@@ -3134,13 +3137,19 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `LINES_PER_CHOICE` | file only | const | `src/framework/dom-screen-surface/two-line-choice-drawing.ts#LINES_PER_CHOICE` | -- | const LINES_PER_CHOICE = 2 |
 | `twoLineChoiceElement` | file only | function | `src/framework/dom-screen-surface/two-line-choice-drawing.ts#twoLineChoiceElement` | -- | function twoLineChoiceElement(host: Document, drawnFor: TwoLineChoiceOf, choiceLines: ChoiceLines): HTMLElement |
 | `atNextPaint` | file only | function | `src/framework/dom-screen-surface/window-frame-drawing.ts#atNextPaint` | -- | function atNextPaint(read: PaintRead): void |
+| `differenceReviewSpaceOf` | file only | function | `src/framework/dom-screen-surface/window-frame-drawing.ts#differenceReviewSpaceOf` | -- | function differenceReviewSpaceOf(modal: OpenModal \| null): readonly number[] \| null |
 | `drawnKeepingTabbedButton` | file only | function | `src/framework/dom-screen-surface/window-frame-drawing.ts#drawnKeepingTabbedButton` | -- | function drawnKeepingTabbedButton(root: Element, drawIt: () => void): void |
 | `isTabbedButton` | file only | function | `src/framework/dom-screen-surface/window-frame-drawing.ts#isTabbedButton` | -- | function isTabbedButton(node: unknown): boolean |
 | `noteTabbed` | file only | function | `src/framework/dom-screen-surface/window-frame-drawing.ts#noteTabbed` | -- | function noteTabbed(isTabbed: boolean): void |
+| `openModalContentOf` | file only | function | `src/framework/dom-screen-surface/window-frame-drawing.ts#openModalContentOf` | -- | function openModalContentOf(modal: OpenModal \| null): unknown |
 | `PaintRead` | file only | type | `src/framework/dom-screen-surface/window-frame-drawing.ts#PaintRead` | -- | type PaintRead = () => (() => void) \| void |
 | `PlacedWindow` | file only | interface | `src/framework/dom-screen-surface/window-frame-drawing.ts#PlacedWindow` | -- | interface PlacedWindow |
 | `placedWindowBoxStyle` | file only | function | `src/framework/dom-screen-surface/window-frame-drawing.ts#placedWindowBoxStyle` | -- | function placedWindowBoxStyle(placed: PlacedWindow): string |
+| `placeOpenModal` | file only | function | `src/framework/dom-screen-surface/window-frame-drawing.ts#placeOpenModal` | -- | function placeOpenModal(modalLayer: Element, view: ScreenView, changed: (name: string) => boolean): void |
 | `PointAsked` | file only | interface | `src/framework/dom-screen-surface/window-frame-drawing.ts#PointAsked` | -- | interface PointAsked |
+| `REVIEW_COLUMN_HEADINGS_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/window-frame-drawing.ts#REVIEW_COLUMN_HEADINGS_ATTRIBUTE` | -- | const REVIEW_COLUMN_HEADINGS_ATTRIBUTE = 'data-review-column-headings' |
+| `REVIEW_LIST_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/window-frame-drawing.ts#REVIEW_LIST_ATTRIBUTE` | -- | const REVIEW_LIST_ATTRIBUTE = 'data-review-list' |
+| `takeOverReviewBox` | file only | function | `src/framework/dom-screen-surface/window-frame-drawing.ts#takeOverReviewBox` | -- | function takeOverReviewBox(before: Element \| null, redrawn: HTMLElement): void |
 | `WINDOW_GRAB_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/window-frame-drawing.ts#WINDOW_GRAB_ATTRIBUTE` | -- | const WINDOW_GRAB_ATTRIBUTE = 'data-window-grab' |
 | `windowFocusOf` | file only | function | `src/framework/dom-screen-surface/window-frame-drawing.ts#windowFocusOf` | -- | function windowFocusOf(marks: readonly string[], wordFieldAttribute: string) |
 | `windowPartAt` | file only | function | `src/framework/dom-screen-surface/window-frame-drawing.ts#windowPartAt` | -- | function windowPartAt( window: Element \| null, placed: PlacedWindow \| null, asked: PointAsked, partOfWindow: ScreenPart, ): ScreenPart \| null |
@@ -3738,4 +3747,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1578 name(s) leave through a public entry (1023 of them published by table T-064), 1835 more are exported by a file and not by its entry.
+Totals: 1578 name(s) leave through a public entry (1023 of them published by table T-064), 1844 more are exported by a file and not by its entry.

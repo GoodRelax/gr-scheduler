@@ -4,6 +4,7 @@
 // @purity    pure
 
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
+import type { ScreenRegions } from '../../entity/layout-engine/screen-regions/screen-regions'
 import { codePointCountOf, firstCharactersWithin } from '../../entity/document-model/document/document'
 import {
   NOTIFICATION_DISPLAY_OF_REASON,
@@ -475,9 +476,33 @@ function helpBlockNotes(language: DisplayLanguage): HelpWindow['blockNotes'] {
   return HELP_BLOCK_NOTES.map((entry) => ({ block: entry.block, text: entry.text[language] }))
 }
 
-const MERGE_ONLY_ENTRIES: ReadonlySet<string> = new Set(['IC-95', 'IC-96'])
+const MERGE_REVIEW_ENTRIES: readonly IconId[] = ['IC-96', 'IC-95', 'IC-97']
 
-const OPEN_ANYWAY_ENTRY = 'IC-170'
+const BROKEN_SPOTS_ENTRIES: readonly IconId[] = ['IC-170', 'IC-97']
+
+// Spec: U-61, IMPS-901
+export interface DifferenceReviewModal extends OpenSurface {
+  readonly surface: 'Difference Review Dialog'
+  readonly candidates: readonly DifferenceReviewLine[]
+  readonly currentDocumentColumn: string
+  readonly openedFileColumn: string
+  readonly unreadColumns: readonly string[]
+  readonly brokenSpots: BrokenSpotsWords | null
+  readonly separateNote: string
+  readonly bounds: DifferenceReviewBounds
+}
+
+// Spec: IMPS-2383
+export interface DifferenceReviewBounds {
+  readonly windowWidthPx: number
+  readonly windowHeightPx: number
+  readonly propertiesPanelWidthPx: number
+  readonly minWidthPx: number
+  readonly maxWidthPx: number
+  readonly maxHeightPx: number
+  readonly minLeftPx: number
+  readonly maxRightPx: number
+}
 
 // Spec: FR-020, U-60
 export interface WatermarkUnlockModal extends OpenSurface, HeadMarked {
@@ -649,12 +674,33 @@ function ordinalSuffixOf(number: number): string {
 
 const ORDINAL_SUFFIXES: Readonly<Record<number, string>> = { 1: 'st', 2: 'nd', 3: 'rd' }
 
-// Spec: IMPS-2020, FR-022
+// Spec: IMPS-2381, IMPS-2020, IMPS-906
 // Why: one surface, two uses: the broken-spots question offers IC-170 and IC-97, a merge every entry but IC-170.
 /** @purity pure */
 function differenceReviewCommands(commands: readonly CommandItem[], isBrokenSpots: boolean): readonly CommandItem[] {
-  return commands.filter(/** @purity pure */ (item) =>
-    isBrokenSpots ? !MERGE_ONLY_ENTRIES.has(item.icon) : item.icon !== OPEN_ANYWAY_ENTRY)
+  const entries = isBrokenSpots ? BROKEN_SPOTS_ENTRIES : MERGE_REVIEW_ENTRIES
+  return entries.flatMap((icon) => commands.filter((item) => item.icon === icon))
+}
+
+// Spec: IMPS-2383, S-670, S-671
+/** @purity pure */
+export function differenceReviewBoundsOf(regions: ScreenRegions, readings: ScreenViewReadings, isPaletteShown: boolean): DifferenceReviewBounds {
+  const { 'S-670': leastWidthPx, 'S-671': gapPx } = NOT_STORED_DIFFERENCE_REVIEW_SIZES
+  const windowWidthPx = regions.appHeader.width
+  const windowHeightPx = regions.scheduleCanvas.y + regions.scheduleCanvas.height
+  const isPaletteInTheWay = isPaletteShown && readings.isCommandPaletteAtDefaultCorner !== false
+  const roomEndPx = isPaletteInTheWay ? readings.commandPaletteAt.x : windowWidthPx
+  const minWidthPx = Math.min(leastWidthPx, windowWidthPx)
+  return {
+    windowWidthPx,
+    windowHeightPx,
+    propertiesPanelWidthPx: regions.propertiesPanel.width,
+    minWidthPx,
+    maxWidthPx: Math.max(minWidthPx, roomEndPx - 2 * gapPx),
+    maxHeightPx: Math.max(0, windowHeightPx - 2 * gapPx),
+    minLeftPx: Math.max(0, Math.min(gapPx, windowWidthPx - minWidthPx - gapPx)),
+    maxRightPx: roomEndPx - gapPx,
+  }
 }
 
 // Spec: MG-10, U-61
@@ -798,7 +844,7 @@ export function openModalFromSession(
   session: ScreenSession,
   readings: ScreenViewReadings,
   settings: DocumentSettings,
-): OpenModal | null {
+): OpenModal | Omit<DifferenceReviewModal, 'bounds'> | null {
   const surface = openSurfaceNameOf(session)
   if (surface === null) return null
   const language = displayLanguageOf(session)
@@ -821,6 +867,8 @@ export function openModalFromSession(
       heading,
       commands: differenceReviewCommands(commands, brokenSpots !== null),
       candidates: differenceReviewLinesOf(readings, language),
+      currentDocumentColumn: differenceReviewWord('currentDocumentColumn', language),
+      openedFileColumn: differenceReviewWord('openedFileColumn', language),
       unreadColumns: readings.unreadColumns ?? [],
       brokenSpots,
       separateNote: separateNoteOf(readings, language),
@@ -848,5 +896,14 @@ const NOT_STORED_ABOUT_ADDRESS: {
   readonly 'S-583': string
 } = {
   'S-583': 'https://goodrelax.github.io/gr-scheduler/about/',
+}
+
+// Spec: T-206
+const NOT_STORED_DIFFERENCE_REVIEW_SIZES: {
+  readonly 'S-670': number
+  readonly 'S-671': number
+} = {
+  'S-670': 240,
+  'S-671': 8,
 }
 // </generated>

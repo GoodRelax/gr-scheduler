@@ -5717,6 +5717,20 @@
    }
   },
   {
+   "part": "currentDocumentColumn",
+   "text": {
+    "ja": "現在の文書",
+    "en": "Current Document"
+   }
+  },
+  {
+   "part": "openedFileColumn",
+   "text": {
+    "ja": "開いたファイル",
+    "en": "Opened File"
+   }
+  },
+  {
    "part": "brokenSpotsText",
    "text": {
     "ja": "開いたファイルに、このバージョンのスキーマに合わない所があります",

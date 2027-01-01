@@ -271,6 +271,7 @@ export interface ScreenViewReadingsTaken extends Pick<
   readonly hintHolderUnderPointer: HintHolder | null
   readonly iconRowUnderPointer?: string | null
   readonly commandPaletteAt: ScreenViewReadings['commandPaletteAt']
+  readonly isCommandPaletteAtDefaultCorner: boolean
   readonly taskGroupGrabbedAt: Pick<Extract<InputAction, { readonly kind: 'followTaskGroupGrab' }>, 'taskGroupId' | 'placement'> | null
   readonly isRecordingInteractions: boolean
   readonly selectedTaskGroupIds: readonly string[]
@@ -521,6 +522,7 @@ function readScreenViewReadingsTaken(parts: FrameLoopParts, values: FrameValues,
     hintHolderUnderPointer: underPointer.hintHolder(),
     iconRowUnderPointer: underPointer.iconRow(),
     commandPaletteAt: parts.palettePlace.corner(regions, parts.readEnvironment()),
+    isCommandPaletteAtDefaultCorner: parts.palettePlace.isAtDefaultCorner(regions, parts.readEnvironment()),
     taskGroupGrabbedAt: parts.grabCarry.readingAt(values, underPointer.pointerAt()),
     isRecordingInteractions: isRecordingInteractionsIn(parts.readSession()),
     selectedTaskGroupIds: parts.readSession().selection.chosenTaskGroups,
