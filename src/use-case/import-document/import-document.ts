@@ -560,25 +560,30 @@ function isWithoutOtherName(incoming: MergeLists, held: TasksBySourceUid): boole
 }
 
 // Spec: MG-3
-// Why: nothing tells which of the two tasks the file means; an added row is easier to put right than an overwritten one.
 /** @purity pure */
-function isContested(task: Task, held: Task, index: CurrentIndex): boolean {
+function rivalOf(task: Task, held: Task | undefined, index: CurrentIndex): Task | undefined {
   const own = index.taskByUid.get(task.uid)
-  return own !== undefined && own.uid !== held.uid && isNamedAlike(task, own)
+  return own !== undefined && held !== undefined && own.uid !== held.uid && isNamedAlike(task, own) ? own : undefined
 }
 
 // Spec: MG-3, IMPS-903
 // Why: a file without a Project UID is matched to the tasks of its previous version; a task that version lacks is
 // new, and pairing it by uid alone would let "same" overwrite an unrelated task.
+// Why: a file equal to both rivals all through is the one kept by "different", come back unchanged; any other tie adds the rows, easier to put right than an overwrite.
 /** @purity pure */
 function plansByPreviousVersion(incoming: MergeLists, index: CurrentIndex, imports: readonly TasksBySourceUid[]): Map<number, IncomingPlan> | null {
   const previous = previousVersionOf(incoming, index, imports)
   if (previous === undefined) return null
   const mayHoldReturned = imports.filter((one) => isWithoutOtherName(incoming, one))
-  return new Map(incoming.tasks.map(/** @purity pure */ (task) => {
+  const pairs = incoming.tasks.map(/** @purity pure */ (task) => {
     const held = previous.tasks.get(task.uid) ?? mayHoldReturned.find((one) => isSameNumberAndName(task, one))?.get(task.uid)
-    if (previous.isTiedWithCurrent && held !== undefined && isContested(task, held, index)) return [task.uid, { kind: 'fresh' }]
-    return [task.uid, held === undefined ? { kind: 'fresh' } : { kind: 'candidate', currentTaskUid: held.uid }]
+    return { task, held, rival: rivalOf(task, held, index) }
+  })
+  const isUndecided = previous.isTiedWithCurrent && pairs.some(/** @purity pure */ ({ task, held, rival }) =>
+    held !== undefined && rival !== undefined && !(hasSameDays(task, held) && hasSameDays(task, rival)))
+  return new Map(pairs.map(/** @purity pure */ ({ task, held, rival }) => {
+    const isFresh = held === undefined || (isUndecided && rival !== undefined)
+    return [task.uid, isFresh ? { kind: 'fresh' } : { kind: 'candidate', currentTaskUid: held.uid }]
   }))
 }
 

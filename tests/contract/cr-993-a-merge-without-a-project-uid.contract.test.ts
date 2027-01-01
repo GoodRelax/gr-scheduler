@@ -140,11 +140,19 @@ describe.each(FORMATS)('Merging %s without a project UID', (format) => {
     expect(candidateUidsOf(both, file, format)).toEqual([first!.uid])
   })
 
-  it('Given two identical plans kept separate, when both dates match, then neither task is overwritten', () => {
+  it('SCN-55 Given a plan kept apart from its equal, when the same file returns, then the kept plan is proposed and nothing is added @UC-014.OK', () => {
     const copies = accepted(merge(original, original, format, ALL_DIFFERENT)).document
-    const { document, report } = accepted(merge(copies, original, format, null))
+    expect(candidateUidsOf(copies, original, format)).toEqual([tasksOf(copies)[1]!.uid])
+    const { document, report } = accepted(merge(copies, original, format, ALL_SAME))
+    expect(report.addedTaskUids).toEqual([])
+    expect(tasksOf(document)[0]).toEqual(tasksOf(copies)[0])
+  })
+
+  it('Given a plan kept apart from its equal, when the file returns with another finish, then both survive and the new plan is added', () => {
+    const copies = accepted(merge(original, original, format, ALL_DIFFERENT)).document
+    const { document, report } = accepted(merge(copies, other, format, ALL_SAME))
     expect(report.addedTaskUids).toHaveLength(1)
-    expect(tasksOf(document)).toEqual([...tasksOf(copies), expect.objectContaining({ name: 'Design' })])
+    expect(tasksOf(document).slice(0, 2)).toEqual(tasksOf(copies))
   })
 
   it('SCN-914 Given an unnamed task drawn after a merge, when the export returns, then the same task is proposed @UC-014.OK', () => {
