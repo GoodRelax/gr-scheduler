@@ -291,10 +291,10 @@ describe('Schedule (PI-1) -- one calendar for the document (FR-054)', () => {
     expect(held.calendar.uid).toBe(3)
   })
 
-  it('falls to the lowest-ordinal base calendar when the project names none', () => {
-    // Why: second has the lower uid of the two bases but the higher ordinal, so a uid order would pick it.
-    const held = workingCalendarOf(scheduleWith({ calendarUid: null }, [calendar, third, second]))
-    expect(held.calendar.uid).toBe(1)
+  it('falls to the first base calendar in the document order when the project names none', () => {
+    // Why: the first row is no base, and the second base has the lower uid, so a uid order would pick another one.
+    const held = workingCalendarOf(scheduleWith({ calendarUid: null }, [third, second, calendar]))
+    expect(held.calendar.uid).toBe(2)
   })
 
   it('falls to the same place when the project names a calendar that is not there', () => {
