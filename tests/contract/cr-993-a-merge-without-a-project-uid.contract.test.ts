@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import { documentFromJson, documentFromMspdi, jsonFromDocument, mspdiFromDocument } from '../../src/adapter/document-codec/document-codec'
 import type { Document } from '../../src/entity/document-model/document/document'
+import { withoutBaseline } from '../../src/use-case/import-document/import-document'
 import { taskGroupDocument, taskOf } from '../unit/cr-541-stage'
 import {
   accepted, ALL_DIFFERENT, ALL_SAME, FORMATS, LATER, merge, tasksOf,
@@ -188,13 +189,15 @@ describe.each(FORMATS)('Merging %s without a project UID', (format) => {
     expect(candidateUidsOf(plans, added, format)).toEqual([tasksOf(plans)[1]!.uid])
   })
 
-  // Why: only an MSPDI merge takes the baseline of the file, so a GRS JSON one has nothing to overwrite there.
-  it('Given two plans that differ only in their baseline, when the original returns, then the baseline of the added plan stays', () => {
+  // Why: the author answers about the baseline of the file after the review, so the baseline may not decide the candidates.
+  it('Given two plans that differ only in their baseline, when the original returns with and without it, then the same plan is proposed and a No keeps every baseline', () => {
     const [early, late] = ['2027-01-08T17:00:00', LATER].map((finish) => exportedCopyOf(withBaseline(DESIGN, finish), format))
     const plans = accepted(merge(early!, late!, format, ALL_DIFFERENT)).document
-    const { document } = accepted(merge(plans, early!, format, ALL_SAME))
-    expect(document.scheduleData.baselineTasks).toEqual(expect.arrayContaining([...plans.scheduleData.baselineTasks!]))
-    expect(tasksOf(document)).toHaveLength(format === 'mspdi' ? 3 : 2)
+    const declined = withoutBaseline(early!)
+    expect(candidateUidsOf(plans, declined, format)).toEqual([tasksOf(plans)[1]!.uid])
+    expect(candidateUidsOf(plans, early!, format)).toEqual(candidateUidsOf(plans, declined, format))
+    const { document } = accepted(merge(plans, declined, format, ALL_SAME))
+    expect(document.scheduleData.baselineTasks).toEqual(plans.scheduleData.baselineTasks)
   })
 
   it('Given a plan kept apart from its equal, when the file returns with another finish, then both survive and the new plan is added', () => {
