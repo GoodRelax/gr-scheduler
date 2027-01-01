@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from 'vitest'
 
-import { ONE_PARENT } from './cr-731-documents'
+import { FS_SUCCESSOR_STARTED, ONE_PARENT } from './cr-731-documents'
 import { REQUIREMENTS } from './cr-731-stage'
 import type { WindowStage } from './cr-731-window-stage'
 import { RW_12_LEFT_PACKED_ORDER, RW_12_TELLING_LINE, RW_17_ONE_LINE_TALLER, RW_17_UNDER_AT_THE_LEFT } from './cr-759-clauses'
@@ -42,7 +42,8 @@ const fixedOnce = async (): Promise<WindowStage> => {
   const stage = await proposalsOpened(ONE_PARENT())
   stage.browser.toSave.push(stage.file('chosen.json', new Uint8Array(0)))
   await stage.press('IC-157')
-  expect(stage.written, 'premise: the file was written, so the bundle went out').toEqual(['chosen.json'])
+  expect(stage.written).toEqual([])
+  expect(stage.loop.hasUnsavedEdits()).toBe(true)
   return stage
 }
 
@@ -86,6 +87,12 @@ describe('T-346 RW-12 -- the items of the band, from the left', () => {
     const line = commonAncestor(items)!
     expect(isFlex(line) && styleOf(line, 'flex-direction') !== 'column', 'the items share one row').toBe(true)
     let rest = footerOf(stage).textContent
+    for (const icon of ['IC-154', 'IC-155']) {
+      const tab = footerEntry(stage, icon)!
+      expect(documentOrder(footerOf(stage), tab)).toBeLessThan(documentOrder(footerOf(stage), items[0]!))
+      rest = rest.replace(tab.textContent, '')
+    }
+    expect(styleOf(line, 'flex-wrap')).toBe('wrap')
     for (const one of items) rest = rest.replace(one.textContent, '')
     expect(rest.trim()).toBe('')
   })
@@ -97,7 +104,7 @@ describe('T-346 RW-17 -- the telling after a fix takes a line of its own under t
     const stage = await fixedOnce()
     const telling = tellingOf(stage)
     expect(telling, 'the band holds the telling under data-role="Delay Fix Telling"').not.toBeNull()
-    expect(telling!.textContent.trim()).toBe(filled(fixWord('fixedTelling'), { n: 1 }))
+    expect(telling!.textContent.trim()).toBe(filled(fixWord('fixedTelling'), { n: 1, saveKey: 'Ctrl+S' }))
   })
 
   it('is not part of the count or of the entries, and the count reads the count alone', async () => {
@@ -134,4 +141,12 @@ describe('T-346 RW-17 -- the telling after a fix takes a line of its own under t
     expect(NOT_LEFT, 'text-align of the telling').not.toContain(styleOf(telling, 'text-align'))
     expect(styleOf(telling, 'margin-left')).not.toBe('auto')
   })
+})
+
+// Spec: FM-8
+it('SCN-782 puts only the suggestion word after the date input', async () => {
+  const stage = await proposalsOpened(FS_SUCCESSOR_STARTED())
+  const field = stage.window()!.querySelector('[data-delay-fix-part="date"]')!
+  expect(field.value).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+  expect(field.parentNode!.textContent.trim()).toBe(fixWord('suggested'))
 })

@@ -282,6 +282,7 @@ const NOTHING_ON: Required<Pick<EscapeContext, Flag>> = {
   isDualCursorMode: false,
   isConfirmationStanding: false,
   isPropertiesPanelOpen: false,
+  isReportTooltipStanding: false,
   isTooltipStanding: false,
   isFullScreen: false,
 }
@@ -295,6 +296,7 @@ const LADDER: readonly (readonly [string, EscapeTarget, Flag])[] = [
   ['RG-3', 'confirmation', 'isConfirmationStanding'],
   ['RG-3', 'surface', 'isSurfaceOpen'],
   ['RG-4', 'gesture', 'isDragInProgress'],
+  ['RG-16', 'reportTooltip', 'isReportTooltipStanding'],
   ['RG-16', 'searchWindow', 'isSearchWindowStanding'],
   ['RG-16', 'delayDiagnosisReport', 'isDelayDiagnosisReportStanding'],
   ['RG-16', 'resourceList', 'isResourceListStanding'],
@@ -324,6 +326,7 @@ const EVERY_WORD: Record<EscapeTarget, true> = {
   armed: true,
   selection: true,
   dualCursorMode: true,
+  reportTooltip: true,
   tooltip: true,
   fullScreen: true,
 }

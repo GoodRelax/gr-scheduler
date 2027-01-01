@@ -226,9 +226,9 @@ describe('CR-648 RW-4 / RW-6 / RW-10 -- the summary line, no legend, the flame, 
     expect(viewIn('ja')).not.toHaveProperty('legend')
   })
 
-  it('RW-10: DT-8, DT-1, DT-3, DT-9 and DT-4 are fixed and DT-2, DT-5, DT-6, DT-10 and DT-7 scroll under them (CR-722, CR-760, CR-856)', () => {
+  it('RW-10: DT-8, DT-1, DT-11, DT-3, DT-9 and DT-4 are fixed and DT-2, DT-5, DT-6, DT-10 and DT-7 scroll under them (CR-722, CR-760, CR-856)', () => {
     const columns = viewIn('ja')?.columns ?? []
-    expect(columns.filter((one) => one.isFixed).map((one) => one.column)).toEqual(['DT-8', 'DT-1', 'DT-3', 'DT-9', 'DT-4'])
+    expect(columns.filter((one) => one.isFixed).map((one) => one.column)).toEqual(['DT-8', 'DT-1', 'DT-11', 'DT-3', 'DT-9', 'DT-4'])
     expect(columns.filter((one) => !one.isFixed).map((one) => one.column)).toEqual(['DT-2', 'DT-5', 'DT-6', 'DT-10', 'DT-7'])
   })
 })
@@ -264,5 +264,93 @@ describe('CR-648 T-352 / FR-096 / RW-7 -- one rule shapes every suggested name',
       'Sample_Project_-_Press_N_to_start_a_new_one_delay-diagnostics_2027-06-04.md',
     )
     expect(delayDiagnosisReportFileNameOf('新製品の日程', REPORT.statusDate)).toBe('delay-diagnostics_2027-06-04.md')
+  })
+})
+
+const actualStart = '2026-01-02T08:00:00'
+const suspended = { actualStart, isSuspended: true }
+const progressSchedule = {
+  ...SCHEDULE,
+  tasks: [
+    task(1, 'Alpha', '2026-01-01', { actualStart }),
+    task(2, 'Bravo', '2026-01-01', suspended),
+    task(3, 'Milestone', '2026-01-01'),
+    task(4, 'Delta', '2026-01-01', { ...suspended, plannedResume: '2027-05-03T08:00:00' }),
+    task(5, 'Echo', '2026-01-01', { actualStart, actualFinish: '2026-01-03T17:00:00' }),
+    task(6, 'Foxtrot', '2026-01-01', { actualStart }),
+    task(7, 'Golf', '2026-01-01'),
+  ],
+} as unknown as Schedule
+
+const allStatusesReport: DelayDiagnosisReport = {
+  ...REPORT,
+  diagnosisMarks: [
+    { taskUid: 1, diagnosisMark: 'bottleneck' },
+    { taskUid: 4, diagnosisMark: 'delay' },
+    { taskUid: 6, diagnosisMark: 'bottleneckPath' },
+    { taskUid: 7, diagnosisMark: 'unreliable' },
+  ],
+  finishedDelayContributions: [{ taskUid: 5, taskName: 'Echo', ...QUANTITIES }],
+}
+
+const progressView = (language: 'ja' | 'en', view = NO_VIEW, word = '') =>
+  delayDiagnosisReportFromWindow(sessionIn(language), {
+    ...OPENED_DELAY_DIAGNOSIS_REPORT, panel: { ...emptySearchWindowSession, word },
+  }, view, allStatusesReport, progressSchedule, { canvas: { x: 0, y: 0, width: 960, height: 600 }, textSizeStep: 0 })!
+
+const progressMarks = [
+  ['PM-1a', 'PS-1', '\u{1F518}'],
+  ['PM-1', 'PS-5', '\u27A1\uFE0F'],
+  ['PM-2', 'PS-2', '\u2705'],
+  ['PM-3', 'PS-4', '\u23F8\uFE0F'],
+  ['PM-3', 'PS-3', '\u{1F4A4}'],
+] as const
+
+const diagnosisMarks = [
+  ['DG-1', 'DG-1', '\u{1F7E3}'],
+  ['suspicion', 'DK-1', '\u{1F50D}'],
+  ['omission', 'DK-2', '\u{1F4DD}'],
+  ['DG-2', 'DG-2', '\u{1F525}'],
+  ['DG-3', 'DG-3', '\u203C\uFE0F'],
+  ['PM-4', 'DG-4', '\u2757'],
+  ['settled', 'DX-9', '\u{1F622}'],
+] as const
+
+// Spec: DT-1, DT-11, RW-3, RW-6, IMPS-642, T-774, RM-1, RM-2, RM-3, RM-4, RM-5, RM-6, RM-7, RM-8, RM-9, RM-10, RM-11, RM-12
+describe.each(['en', 'ja'] as const)('CR-980 report in %s', (language) => {
+  const progressWords = progressMarks.map(([, id]) => wordIn('progressStatuses', 'specTableRowId', id)[language])
+  it('SCN-770 and SCN-774 keep ordinary progress marks alongside diagnosis marks', () => {
+    const view = progressView(language)
+    expect(view.columns.slice(0, 4).map((one) => one.column)).toEqual(['DT-8', 'DT-1', 'DT-11', 'DT-3'])
+    expect(view.columns[2]?.widthSamples?.slice().sort()).toEqual([...progressWords].sort())
+    expect(view.rows.map((row) => row.glyph)).toEqual(diagnosisMarks.map(([glyph]) => glyph))
+    expect(view.rows.map((row) => row.progressGlyph)).toEqual(['PM-1a', 'PM-3', 'PM-1a', 'PM-1', 'PM-1', 'PM-3', 'PM-2'])
+    expect(view.summary.filter((one) => one.status !== null).map((one) => one.glyph)).toEqual(diagnosisMarks.map(([glyph]) => glyph))
+    expect(progressView(language, NO_VIEW, progressWords[4]).rows.map((row) => row.cells[5])).toEqual(['Bravo'])
+  })
+
+  it.each(['ascending', 'descending'] as const)('SCN-771 sorts by ordinary progress %s', (direction) => {
+    const view = progressView(language, { ...NO_VIEW, columnSort: { column: 'progressStatus', direction } })
+    const unique = [...new Set(view.rows.map((row) => row.cells[2]))]
+    expect(unique).toEqual(direction === 'ascending' ? progressWords : [...progressWords].reverse())
+  })
+
+  it('SCN-773 and SCN-798 use the twelve exact emoji and words in the shared Markdown', () => {
+    const markdown = delayDiagnosisReportMarkdownOf(OPENED_DELAY_DIAGNOSIS_REPORT, NO_VIEW, allStatusesReport, progressSchedule, language, STAMP)
+    for (const [, id, emoji] of diagnosisMarks) {
+      const text = emoji + ' ' + wordIn('delayReportStatuses', 'specTableRowId', id)[language]
+      expect(markdown.split(text)).toHaveLength(3)
+      expect(markdown).toContain('| ' + text + ' |')
+    }
+    for (const [, id, emoji] of progressMarks) {
+      expect(markdown).toContain('| ' + emoji + ' ' + wordIn('progressStatuses', 'specTableRowId', id)[language] + ' |')
+    }
+  })
+
+  it('IMPS-636 keeps diagnostic values in progress filters from hiding any row', () => {
+    const view = progressView(language, {
+      ...NO_VIEW, columnFilters: [{ type: 'values', column: 'progressStatus', hiddenValues: ['bottleneck', 'delay', 'finished'], isBlankHidden: false }],
+    })
+    expect(view.rows.map((row) => row.glyph)).toEqual(diagnosisMarks.slice(0, -1).map(([glyph]) => glyph))
   })
 })

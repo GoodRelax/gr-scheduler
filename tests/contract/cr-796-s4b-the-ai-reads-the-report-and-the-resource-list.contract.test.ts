@@ -337,8 +337,8 @@ describe('AM-28 readTableRows(delayDiagnosisReport) -- the Delay Diagnosis Repor
   const page = (): TablePage => readerOf(stateOf(delayedDocument())).readTableRows('delayDiagnosisReport', '')
   const rowOf = (uid: number): TableRow => page().rows.find((row) => row.rowKey === uid)!
 
-  it('premise: table T-347 has DT-1 .. DT-10', () => {
-    expect([...REPORT_IDS].sort()).toEqual(['DT-1', 'DT-10', 'DT-2', 'DT-3', 'DT-4', 'DT-5', 'DT-6', 'DT-7', 'DT-8', 'DT-9'])
+  it('premise: table T-347 has DT-1 .. DT-11', () => {
+    expect([...REPORT_IDS].sort()).toEqual(['DT-1', 'DT-10', 'DT-11', 'DT-2', 'DT-3', 'DT-4', 'DT-5', 'DT-6', 'DT-7', 'DT-8', 'DT-9'])
   })
 
   it('AV-18: the answer is named delayDiagnosisReport and holds the seven keys', () => {
@@ -433,6 +433,13 @@ describe('AM-28 readTableRows(table, word, followsScreenFiltersAndSort) -- true 
     expect(before(listKeys(descending, true), 301, 302)).toBe(true)
     expect(before(listKeys(ascending, true), 301, 302)).toBe(false)
     expect(listKeys(descending, false)).toEqual(listKeys(ascending, false))
+  })
+
+  it('DT-11 filters by ordinary progress even when the diagnosis marks a delay', () => {
+    const document = withView(delayedDocument(), 'delayDiagnosisReport', { columnFilters: [columnFilter('progressStatus', ['inProgress'])] })
+    expect(reportKeys(document, false)).toEqual(expect.arrayContaining([701, 702]))
+    expect(reportKeys(document, true)).not.toContain(701)
+    expect(reportKeys(document, true)).not.toContain(702)
   })
 
   it('T-372: a sort on DT-5 (planDates) orders the report by the start day, under true only', () => {

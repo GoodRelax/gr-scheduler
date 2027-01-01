@@ -28,6 +28,7 @@ export type EscapeTarget =
   | 'armed'
   | 'selection'
   | 'dualCursorMode'
+  | 'reportTooltip'
   | 'tooltip'
   | 'fullScreen'
 
@@ -59,6 +60,7 @@ export interface EscapeContext extends WindowStanding {
   readonly isDualCursorMode: boolean
   readonly isConfirmationStanding?: boolean
   readonly isPropertiesPanelOpen?: boolean
+  readonly isReportTooltipStanding?: boolean
   readonly isTooltipStanding?: boolean
   readonly isFullScreen?: boolean
 }
@@ -111,6 +113,7 @@ export function escapeTarget(context: EscapeContext): EscapeTarget | null {
   if (context.isConfirmationStanding === true) return 'confirmation'
   if (context.isSurfaceOpen) return 'surface'
   if (context.isDragInProgress) return 'gesture'
+  if (context.isReportTooltipStanding) return 'reportTooltip'
   // Why: a focused panel field is nearer to the person than any window, so its rung answers the Esc first (IN-4).
   const window = context.isFocusInPropertiesPanel === true ? null : windowClosedByEscape(context)
   if (window !== null) return window

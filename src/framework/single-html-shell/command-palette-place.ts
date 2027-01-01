@@ -11,6 +11,8 @@ type PaletteCorner = { readonly x: number; readonly y: number }
 
 export const PALETTE_GRAB_BAND_ENTRY: IconId = 'IC-53'
 
+const SAME_CORNER_TOLERANCE_PX = 0.5
+
 // Spec: IMPS-1818, IMPS-1819
 /** @purity pure */
 export function paletteCornerOf(
@@ -22,6 +24,13 @@ export function paletteCornerOf(
   const band = bandSizeOf(env)
   const corner = { x: regions.taskGroupLanes.x + regions.taskGroupLanes.width - band.width, y: regions.taskGroupLanes.y }
   return paletteCornerInWindow(corner, band, windowSizeOf(env))
+}
+
+// Spec: S-535
+// Why: a palette dragged back stands at the default corner again; a sum of travels misses the exact value by rounding only.
+/** @purity pure */
+function isSameCorner(a: PaletteCorner, b: PaletteCorner): boolean {
+  return Math.abs(a.x - b.x) < SAME_CORNER_TOLERANCE_PX && Math.abs(a.y - b.y) < SAME_CORNER_TOLERANCE_PX
 }
 
 // Spec: FR-053, GR-19
@@ -62,6 +71,10 @@ export function commandPalettePlaceOf() {
   return {
     /** @purity semi-pure-mutable */
     corner: (regions: ScreenRegions, env: FrameEnvironment): PaletteCorner => paletteCornerOf(commandPaletteDraggedTo, regions, env),
+    // Spec: S-535
+    /** @purity semi-pure-mutable */
+    isAtDefaultCorner: (regions: ScreenRegions, env: FrameEnvironment): boolean =>
+      isSameCorner(paletteCornerOf(commandPaletteDraggedTo, regions, env), paletteCornerOf(null, regions, env)),
     /** @purity non-pure */
     holdCornerAtPress(on: ScreenPart | null, regions: ScreenRegions, env: FrameEnvironment): void {
       commandPaletteCornerAtPress = on?.entry === PALETTE_GRAB_BAND_ENTRY ? paletteCornerOf(commandPaletteDraggedTo, regions, env) : null

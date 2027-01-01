@@ -176,14 +176,23 @@ describe('a hidden reason stands no card (the T-233 display column, FR-076)', ()
 })
 
 describe(`a timed card leaves on its deadline -- ${NT_2_GONE_AFTER_S_542}`, () => {
-  it('the only standing card, RS-65, goes when its time has elapsed', () => {
-    const after = stepped(emptyScreenSession, [raised('RS-65'), elapsed('RS-65')])
+  it('the only standing card, RS-68, goes when its time has elapsed', () => {
+    const after = stepped(emptyScreenSession, [raised('RS-68'), elapsed('RS-68')])
     expect(after.notifications.currentNotificationDisplayState.kind).toBe('hidden')
   })
 
   it('with another card standing, only the timed one goes', () => {
-    const after = stepped(emptyScreenSession, [raised('RS-1'), raised('RS-65'), elapsed('RS-65')])
+    const after = stepped(emptyScreenSession, [raised('RS-1'), raised('RS-68'), elapsed('RS-68')])
     expect(standingReasons(after)).toEqual(['RS-1'])
+  })
+
+  // Spec: SCN-882, NT-2, FR-368
+  it('should keep the prompt when time elapses and clear only the picture', () => {
+    const shown = stepped(emptyScreenSession, [raised('RS-65'), raised('RS-68')])
+    expect(standingReasons(shown)).toEqual(['RS-65', 'RS-68'])
+    const after = stepped(shown, [elapsed('RS-65'), elapsed('RS-68')])
+    expect(standingReasons(after)).toEqual(['RS-65'])
+    expect(standingReasons(stepped(after, [elapsed('RS-65')]))).toEqual(['RS-65'])
   })
 
   // Why: the timed row this case used left with CR-949; RS-116, a timed row of the MSPDI import, stands for a later one.

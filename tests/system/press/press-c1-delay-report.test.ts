@@ -517,8 +517,8 @@ test('DFC-1940: the reason column tells the aspects and walls in words, never by
   expect(unwordedOmissions.map((one) => one.reason)).toEqual([])
 })
 
-// Spec: DT-1, RW-4, FR-133, T-315
-test('DFC-1941: the status cells and the summary draw the marker pictures in their grounds; suspicion, omission and the settled keep a blank picture width', async () => {
+// Spec: DT-1, RW-4, FR-133, T-315, T-774
+test('DFC-1941: the status cells and the summary draw the T-774 pictures, and the DG pictures keep their grounds', async () => {
   await showTable('IC-154')
   const at = await columnIndexes()
   const cells = await page.evaluate(
@@ -553,20 +553,15 @@ test('DFC-1941: the status cells and the summary draw the marker pictures in the
   }, REPORT)
   measured(`statuses ${[...byStatus.entries()].map(([id, one]) => `${id}:${one.glyph ? 'glyph' : 'none'}`).join(',')}; word lefts ${[...lefts].join('/')}; summary ${summary.map((one) => `${one.text.slice(0, 14)}:${one.glyph ? 'glyph' : `lead ${Math.round(one.lead)}px`}`).join(', ')}`)
   for (const [id, one] of byStatus) {
-    if (id === 'DK-1' || id === 'DK-2' || id === 'DX-9') expect(one.glyph, `${id} draws no picture`).toBe(false)
-    else {
-      expect(one.glyph, `${id} draws its picture`).toBe(true)
-      expect(one.fills, `${id} picture ground`).toContain(lightColorOf(GROUND[id] ?? ''))
-    }
+    expect(one.glyph, `${id} draws its picture`).toBe(true)
+    const ground = GROUND[id]
+    if (ground !== undefined) expect(one.fills, `${id} picture ground`).toContain(lightColorOf(ground))
   }
   expect(lefts.size, 'every status word starts at the same place').toBe(1)
-  for (const id of ['DG-1', 'DG-2', 'DG-3', 'DG-4']) {
+  for (const id of STATUS_IDS) {
     const item = summary.find((one) => one.text.startsWith(wordOf('delayReportStatuses', id).ja))
     if (byStatus.has(id)) expect(item?.glyph, `summary ${id} carries the picture`).toBe(true)
-  }
-  for (const id of ['DK-1', 'DK-2', 'DX-9']) {
-    const item = summary.find((one) => one.text.startsWith(wordOf('delayReportStatuses', id).ja))
-    if (item !== undefined) expect(Math.abs(item.lead - item.font), `summary ${id} keeps one picture width`).toBeLessThanOrEqual(1)
+    if (item !== undefined) expect(Math.abs(item.lead - item.font), `summary ${id} holds one picture width`).toBeLessThanOrEqual(1)
   }
 })
 
@@ -839,7 +834,7 @@ test('DFC-2602: the Fix column shows its whole name and its border resizes it', 
 })
 
 // Spec: RW-12, IC-166, IC-157, IC-158
-test('DFC-2604: the strip under the proposals packs left: the count, Check All Recommended, Overwrite and Fix, Back Up and Fix', async () => {
+test('DFC-2604: the fix entries pack left, right of the table switches: the count, Check All Recommended, Apply Fixes, Back Up and Fix', async () => {
   await showTable('IC-155')
   const items = await page.evaluate(({ footer }: { footer: string }) => {
     const strip = document.querySelector(footer)
@@ -854,17 +849,16 @@ test('DFC-2604: the strip under the proposals packs left: the count, Check All R
     const range = document.createRange()
     if (textNode !== null) range.selectNodeContents(textNode)
     const t = textNode === null ? undefined : range.getBoundingClientRect()
-    return { strip: stripBox === undefined ? null : { left: stripBox.left, right: stripBox.right }, count: t === undefined ? null : { left: t.left, right: t.right }, check: box('[data-icon="IC-166"]'), overwrite: box('[data-icon="IC-157"]'), backup: box('[data-icon="IC-158"]') }
+    return { strip: stripBox === undefined ? null : { left: stripBox.left, right: stripBox.right }, count: t === undefined ? null : { left: t.left, right: t.right }, lastSwitch: box('[data-icon="IC-156"]') ?? box('[data-icon="IC-155"]'), check: box('[data-icon="IC-166"]'), overwrite: box('[data-icon="IC-157"]'), backup: box('[data-icon="IC-158"]') }
   }, { footer: FOOTER })
-  const order = [items.count, items.check, items.overwrite, items.backup]
+  const order = [items.lastSwitch, items.count, items.check, items.overwrite, items.backup]
   const gaps = order.slice(1).map((one, at) => Math.round((one?.left ?? 0) - (order[at]?.right ?? 0)))
-  measured(`strip ${JSON.stringify(items.strip)}; count ${JSON.stringify(items.count)}, IC-166 ${JSON.stringify(items.check)}, IC-157 ${JSON.stringify(items.overwrite)}, IC-158 ${JSON.stringify(items.backup)}; gaps ${gaps.join(',')}`)
+  measured(`strip ${JSON.stringify(items.strip)}; last switch ${JSON.stringify(items.lastSwitch)}, count ${JSON.stringify(items.count)}, IC-166 ${JSON.stringify(items.check)}, IC-157 ${JSON.stringify(items.overwrite)}, IC-158 ${JSON.stringify(items.backup)}; gaps ${gaps.join(',')}`)
   expect(order.every((one) => one !== null)).toBe(true)
   for (const gap of gaps) {
     expect(gap, 'left to right in this order').toBeGreaterThanOrEqual(0)
     expect(gap, 'packed, not spread').toBeLessThanOrEqual(32)
   }
-  expect((items.count?.left ?? 0) - (items.strip?.left ?? 0), 'starting at the left').toBeLessThanOrEqual(32)
 })
 
 // Spec: SV-8, SV-7, FM-7

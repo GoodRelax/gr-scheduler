@@ -85,9 +85,9 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   'RS-8': '24e3f17a00453319',
   'RS-9': 'a8895bd89737d0cf',
   'RS-10': '8092ff23e1a0c66a',
-  'RS-11': '724b0b92b5992d61',
-  'RS-12': 'b81db5bea635856f',
-  'RS-13': '9d89b3646c9d8f6b',
+  'RS-11': 'b25d87257528aea3',
+  'RS-12': '0c084c870cc1dd2a',
+  'RS-13': 'a3a6d4617798fbc7',
   'RS-14': 'cf268c722d841409',
   'RS-16': 'f4991e71c2c6b706',
   'RS-19': '7f9ea53ffca4dfe3',
@@ -99,7 +99,7 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   'RS-23': 'b9fa9d67de247443',
   'RS-24': '83f2b05f0b1cb967',
   // Why: CR-930 (BGQA116 Q6 = a) -- the next step names a file that GRS saved, read again with the scene (2026-12-27).
-  'RS-25': 'a5fb832677771260',
+  'RS-25': '403eaee83efd71f7',
   'RS-26': 'f8f13fa97c1a8428',
   'RS-27': '7a4807635a3c5108',
   'RS-28': '410c36cdf0ddf0de',
@@ -135,7 +135,7 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   'RS-60': 'ff78eec8a946a712',
   'RS-61': '8dcf97f03687cba4',
   'RS-62': '7f577bba03b1b8dc',
-  'RS-65': '48c3fb8355edca5d',
+  'RS-65': '9082350bf4f03db5',
   'RS-66': 'd9e8487ac0fcf751',
   'RS-67': '1db866a6ad764aa2',
   'RS-68': '56d07975aaa281d3',
@@ -211,6 +211,7 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   'RS-120': 'd9bf2d5401a0b109',
   'RS-121': '75e94ff522a3c0e8',
   'RS-122': 'a3f8d7519a2f30e5',
+  'RS-123': '6663aa58bd85d04b',
   // Why: CR-951 (BGQA138 Q1 = a) -- read together: the scenes are a field that refused characters over the column limit
   // (IMPS-2222 one character, IMPS-2223 the rest of a longer entry, IMPS-2224 a URL kept out whole), the words tell that limit.
   // Why: read again after the PR 318 check: RS-130 and RS-131 replace a standing notice instead of adding to it.

@@ -14,6 +14,7 @@ import { headerCommandsCss } from './app-header-drawing'
 import {
   chromeScaledPx,
   NOT_STORED_ICON_SIZES,
+  NOT_STORED_SEARCH_WINDOW_SIZES,
   made,
   fillEntry,
   SCREEN_COLORS,
@@ -307,6 +308,18 @@ export const STYLE = {
   paletteCommands: 'display:grid;justify-content:start;gap:0.25em;',
   armedText: `color:${PAINT.ink};`,
   modal: STOPPING_BOX,
+  differenceReview: STOPPING_BOX +
+    'width:max-content;transform:translateY(-50%);overflow-wrap:anywhere;' +
+    'display:flex;flex-direction:column;overflow:hidden;',
+  reviewIntroduction: 'flex:none;',
+  reviewButtons: 'display:flex;flex-wrap:wrap;gap:0.5em;margin:0.75em 0;',
+  reviewButton: 'flex:none;white-space:nowrap;gap:0.5em;',
+  reviewList: 'flex:0 1 auto;min-height:0;overflow:auto;line-height:1.6;line-height:round(up,1.6em,1px);',
+  // Trap: `max-content` here takes the whole width of a note that spans the three columns, and pushes the names off the list.
+  reviewColumns: 'display:grid;grid-template-columns:min-content auto auto;column-gap:0.5em;align-content:start;',
+  reviewRow: 'display:grid;grid-column:1/-1;grid-template-columns:subgrid;',
+  reviewHeadings: `position:sticky;top:0;background:${PAINT.ground};font-weight:bold;`,
+  reviewUid: `color:${PAINT.quiet};white-space:nowrap;`,
   surfaceHeader: 'display:flex;align-items:center;gap:0.75em;margin-bottom:0.5em;',
   helpEntry: 'display:flex;flex-wrap:wrap;align-items:baseline;break-inside:avoid;line-height:1.35;',
   helpText: 'min-width:0;',
@@ -331,9 +344,11 @@ export const STYLE = {
     `box-sizing:border-box;margin:0.25em 0;padding:0.5em 0.75em;background:${PAINT.notificationGround};` +
     `color:${PAINT.ink};border:1px solid ${PAINT.notificationRule};pointer-events:auto;` +
     'display:flex;flex-wrap:wrap;align-items:center;gap:0.5em;overflow-wrap:anywhere;',
+  notificationWithNumberedSteps: 'display:grid;grid-template-columns:auto auto 1fr;justify-items:start;',
   notificationDismiss: 'flex:none;',
-  // Why: a next step may hold numbered steps on their own lines (RS-100); pre-line draws the line breaks.
+  // Why: numbered steps stand on their own lines under the words (RS-65, RS-100); a wrapping row would make the box as wide as both together.
   notificationNextStep: `color:${PAINT.notificationQuiet};white-space:pre-line;`,
+  notificationNextStepBelow: 'grid-column:1/-1;',
   // Why: Import Report Dialog and Difference Review Dialog are not notification boxes, so NT-10 leaves their text on S-148.
   reportNextStep: `color:${PAINT.quiet};`,
   notificationLink: `color:${PAINT.ink};text-decoration:underline;`,
@@ -399,6 +414,7 @@ export function themeStyle(theme: ScreenTheme): string {
     const chosen = theme.preference === 'dark' ? row.dark : row.light
     written += `--gr-${name}:${hued(specTableRowId, chosen, row.isFollowingHue, theme)};`
   }
+  written += `--report-mark-stroke:${NOT_STORED_SEARCH_WINDOW_SIZES['S-660']};`
   for (const specTableRowId of MARK_COLOR_ROWS) {
     const row = SCREEN_COLORS[specTableRowId]
     if (row === undefined) continue
@@ -482,10 +498,17 @@ function entranceHoverGroundCss(): string {
   )
 }
 
+// Spec: IMPS-1269
+/** @purity pure */
+function reviewFocusCss(): string {
+  return `[data-unit="${UNIT_ROW}"] [data-review-list]:focus-visible{outline:medium solid ${PAINT.ink};}`
+}
+
 // Spec: IMPS-1804, IMPS-1847
 /** @purity pure */
 export function hoverCss(): string {
-  return TASK_GROUP_CONTROL_SHOWN_CSS + PALETTE_FAINT_CSS + entranceHoverGroundCss() + POINTER_SHAPE_CSS + headerCommandsCss(ROLE.headerCommands)
+  return TASK_GROUP_CONTROL_SHOWN_CSS + PALETTE_FAINT_CSS + entranceHoverGroundCss() +
+    reviewFocusCss() + POINTER_SHAPE_CSS + headerCommandsCss(ROLE.headerCommands)
 }
 
 /** @purity non-pure */

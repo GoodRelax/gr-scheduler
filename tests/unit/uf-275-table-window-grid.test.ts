@@ -12,6 +12,7 @@ import {
 } from '../../src/framework/dom-screen-surface/search-window-drawing'
 import { measureDefaultColumnWidths, rowsPlaced, rowsRewritten } from '../../src/framework/dom-screen-surface/table-window-grid-drawing'
 import type { RowsShown } from '../../src/framework/dom-screen-surface/table-row-window'
+import { specTable } from '../contract/spec-table'
 import { selfAndDescendants, stage, styleMap, type FakeElement, type Stage } from '../fixtures/fake-browser'
 
 const FONT_PX = 16
@@ -136,6 +137,35 @@ describe('rowsRewritten', () => {
 })
 
 describe('glyphElement', () => {
+  // Spec: T-774
+  it('uses separate report marks and the theme colors for the face and tear', () => {
+    for (const glyph of ['suspicion', 'omission'] as const) {
+      expect(statusGlyphSvg(glyph)).toContain('fill="none" stroke="currentColor" stroke-width="var(--report-mark-stroke)"')
+    }
+    const face = statusGlyphSvg('settled')
+    expect(face).toContain('fill="var(--gr-mark-S-663)" stroke="var(--gr-ground)"')
+    expect(face).toContain('fill="var(--gr-mark-S-326)"')
+    expect(face).toContain('stroke="var(--gr-mark-S-327)"')
+  })
+
+  // Spec: T-774, S-658, S-659, S-661, S-662
+  it('draws the shapes table T-206 states, so a changed row alone turns this red', () => {
+    const said = (id: string) => specTable('T-206').rows.find((row) => row.id === id)?.by['既定'] ?? ''
+    const pathsIn = (text: string, around: RegExp) => [...text.matchAll(around)].map((one) => one[1])
+    const drawn = (glyph: 'suspicion' | 'omission' | 'settled') => pathsIn(statusGlyphSvg(glyph), /<path d="([^"]+)"/g)
+    const stated = (id: string) => pathsIn(said(id), /`([^`]+)`/g)
+    expect(stated('S-658')).toHaveLength(1)
+    expect(drawn('suspicion')).toEqual(stated('S-658'))
+    expect(drawn('omission')).toEqual(stated('S-659'))
+    expect(drawn('settled')).toEqual([...stated('S-661'), ...stated('S-662')])
+    const numbersIn = (text: string) => (text.replace(/`[^`]*`/g, '').match(/\d+(\.\d+)?/g) ?? []).map(Number)
+    const face = statusGlyphSvg('settled')
+    const circles = [...face.matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)"/g)].map((one) => one.slice(1).map(Number))
+    const [x, y, radius, leftX, leftY, rightX, rightY, eyeRadius, mouthWidth] = numbersIn(said('S-661'))
+    expect(circles).toEqual([[x, y, radius], [leftX, leftY, eyeRadius], [rightX, rightY, eyeRadius]])
+    expect([...face.matchAll(/stroke-width="([\d.]+)"/g)].map((one) => Number(one[1]))).toEqual([mouthWidth, ...numbersIn(said('S-662'))])
+  })
+
   it('SQ-5: holds the status glyph of the row, hidden from assistive reading', () => {
     const built = stage()
     const box = glyphElement(built.host, 'PM-2') as unknown as FakeElement

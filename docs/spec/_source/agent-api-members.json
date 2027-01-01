@@ -912,7 +912,7 @@
       "遅れの日数 `DX-10` は、予定の日から数えた量で、画面のイナズマ線の凹みとは別である —— `delayWorkingDays` は、`progressStatus` が指す予定の日（予定の終了・予定の開始・再開予定）から基準日までの稼働日であり、`delayWorkingDays` が最も大きいタスクと、イナズマ線が基準日より左へ最も深く凹む行のタスク（`FR-014` の 表 T-022 の頂点）は、違うことがある（`FR-047` の ⚠️）。",
       "`diagnosisMarks` は `Task` ごとの診断の印であり、`taskUid` と `diagnosisMark`（`unreliable` 信用できない・要修正、`bottleneck` ボトルネック、`bottleneckPath` ボトルネック経路、`delay` 遅れ —— 表 T-315 の `DG-1` 〜 `DG-4`）を持つ。",
       "`findings` の `findingType` は矛盾・疑義・記載漏れを言い、`findingReason` は観点の名である（JDG-3285 —— 値に行 ID を出さない）。",
-      "`delays`・`diagnosisMarks`・`diagnosisBlockers`・`delayContributions`・`bottleneckAncestorTaskUids` は `Task` を `uid` だけで指す —— 人に `Task` を見せるときは、`readTableRows`（`AM-28`）で遅延診断レポートの表を読む（行がタスクの名・ステータス・理由を人が見る語で持つ —— 遅れた `Task` を全部並べるときは、人が掛けた列のフィルターが行を隠すので `followsScreenFiltersAndSort` を偽にする）か、`readDocument`（`AM-3`）の `taskUids` で名を読み、`uid` だけを見せない（CR-879）。",
+      "`delays`・`diagnosisMarks`・`diagnosisBlockers`・`delayContributions`・`bottleneckAncestorTaskUids` は `Task` を `uid` だけで指す —— 人に `Task` を見せるときは、`readTableRows`（`AM-28`）で遅延診断レポートの表を読む（行がタスクの名・診断結果・進捗ステータス・理由を人が見る語で持つ —— 遅れた `Task` を全部並べるときは、人が掛けた列のフィルターが行を隠すので `followsScreenFiltersAndSort` を偽にする）か、`readDocument`（`AM-3`）の `taskUids` で名を読み、`uid` だけを見せない（CR-879）。",
       "長い並びの一部だけを人に見せるときは、並びの全部の件数を言う（CR-879）"
      ],
      "en": [
@@ -929,7 +929,7 @@
       "delayWorkingDays counts the working days from the planned date that progressStatus names (the planned finish, the planned start or the planned resume date) to the status date. The Progress Line on the screen shows a different amount: the task with the most delayWorkingDays can differ from the task where the Progress Line bends furthest to the left of the status date.",
       "diagnosisMarks gives the diagnosis mark of each task: taskUid and diagnosisMark (unreliable: Unreliable, fix needed; bottleneck: Bottleneck; bottleneckPath: Bottleneck path; delay: Delayed).",
       "In findings, findingType says contradiction, suspicion or omission, and findingReason names the viewpoint.",
-      "delays, diagnosisMarks, diagnosisBlockers, delayContributions and bottleneckAncestorTaskUids name a task by uid alone. To show tasks to the person, for example the Delayed tasks, read readTableRows with table delayDiagnosisReport: each row of the Delay Diagnosis Report table carries the task name, the status and the reason in the words the person sees. To list every Delayed task, pass followsScreenFiltersAndSort false, because the column filters the person set can hide rows. Otherwise read the task names with readDocument and taskUids. Show the person task names, never a uid alone.",
+      "delays, diagnosisMarks, diagnosisBlockers, delayContributions and bottleneckAncestorTaskUids name a task by uid alone. To show tasks to the person, for example the Delayed tasks, read readTableRows with table delayDiagnosisReport: each row of the Delay Diagnosis Report table carries the task name, the diagnosis, the progress status and the reason in the words the person sees. To list every Delayed task, pass followsScreenFiltersAndSort false, because the column filters the person set can hide rows. Otherwise read the task names with readDocument and taskUids. Show the person task names, never a uid alone.",
       "When you show only part of a long list, say how many entries the whole list holds."
      ]
     },
@@ -1160,13 +1160,13 @@
      "ja": [
       "遅延診断の修正案を、画面の修正（`FR-155`）と同じく 1 つのバッチとして当てる —— バッチは 1 つの「元に戻す」の段（`UN-21`）であり、1 つでも断られれば何も当てない。",
       "当てた行は修正ログ（`DX-12`）に残り、修正案の表から外れる。",
-      "⚠️ 画面と違い、先に保存しない（利用者の裁定、CR-803） —— 段は呼んだ書き手のものなので `undoEdit` で戻せ、保存はエクスポートの道具の `fileName` でする。",
+      "⭐ 画面の［修正を反映］（`IC-157`）と同じく、ファイルに書かない（利用者の裁定、CR-803） —— 段は呼んだ書き手のものなので `undoEdit` で戻せ、保存はエクスポートの道具の `fileName` でする。",
       "当てても診断は作り直さない —— 作り直すのは `runDelayDiagnosis`"
      ],
      "en": [
-      "Issues fix proposals of the Delay Diagnosis as one batch, as the screen's Fix does: the batch is one undo step, and if any row is refused nothing is applied.",
+      "Issues fix proposals of the Delay Diagnosis as one batch, as the button Apply Fixes does: the batch is one undo step, and if any row is refused nothing is applied.",
       "Issued rows are recorded in the fix log (fixLogEntries of readDelayDiagnosis) and leave the proposals table.",
-      "Unlike the screen, applyFixProposals does not save first: the step is yours, so undoEdit takes the step back; save with an export tool's fileName.",
+      "Like the button Apply Fixes, applyFixProposals writes no file: the step is yours, so undoEdit takes the step back; save with an export tool's fileName.",
       "Issuing does not run the diagnosis again; call runDelayDiagnosis to run the diagnosis again."
      ]
     },

@@ -1011,6 +1011,7 @@ const readingsAsking = (raised: RaisedConfirmation | null): ScreenViewReadings =
   hintTargetDwellMs: 0,
   iconUnderPointer: null,
   commandPaletteAt: { x: 0, y: 0 },
+  isCommandPaletteAtDefaultCorner: true,
   // Why: no case reads the theme or the milestone glyph list (S-72, S-142), so
   // both take the manuscript's default.
   themePreference: THEME.preference,

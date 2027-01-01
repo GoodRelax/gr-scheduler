@@ -116,7 +116,7 @@ const JUMP_COLUMN: { readonly [T in SearchTable]: SearchColumn } = {
   commentBoxes: 'SQ-7',
 }
 
-const STATE_GLYPHS: { readonly [S in SearchTaskState]: MarkGlyph } = {
+export const STATE_GLYPHS: { readonly [S in SearchTaskState]: MarkGlyph } = {
   notStarted: 'PM-1a',
   inProgress: 'PM-1',
   finished: 'PM-2',
@@ -127,6 +127,17 @@ const STATE_GLYPHS: { readonly [S in SearchTaskState]: MarkGlyph } = {
   'DG-2': 'DG-2',
   'DG-3': 'DG-3',
 }
+
+// Spec: T-774, DT-11, RM-8, RM-9, RM-10, RM-11, RM-12
+const STATE_SYMBOLS: Readonly<Record<ProgressStatus, string>> = {
+  notStarted: '\u{1F518}',
+  inProgress: '\u27A1\uFE0F',
+  finished: '\u2705',
+  suspendedWithResumeDate: '\u23F8\uFE0F',
+  suspendedWithoutResumeDate: '\u{1F4A4}',
+}
+
+export const PROGRESS_STATES = Object.keys(STATE_SYMBOLS) as readonly ProgressStatus[]
 
 const MARKER_WORD_ROWS: { readonly [S in SearchTaskState]?: string } = { 'DG-1': 'DG-1', 'DG-2': 'DG-2', 'DG-3': 'DG-3', 'PM-4': 'DG-4' }
 
@@ -159,6 +170,7 @@ export type SearchWindowShown = WindowSizeMode
 
 export interface SearchRowView {
   readonly cells: readonly string[]
+  readonly progressGlyph?: MarkGlyph
   readonly glyph: MarkGlyph | null
   readonly isShown?: boolean
   readonly target:
@@ -194,10 +206,21 @@ export interface SearchWindowView {
 
 // Spec: SQ-5, T-019a, T-315
 /** @purity pure */
-function stateWordOf(state: SearchTaskState, language: DisplayLanguage): string {
+export function stateWordOf(state: SearchTaskState, language: DisplayLanguage): string {
   const markerRow = MARKER_WORD_ROWS[state]
   if (markerRow !== undefined) return wordOf(displayWords.delayReportStatuses.find((entry) => entry.specTableRowId === markerRow)?.text, language)
   return wordOf(STATE_WORDS.get(state)?.text, language)
+}
+
+/** @purity pure */
+export function isProgressState(value: string): value is ProgressStatus {
+  return Object.hasOwn(STATE_SYMBOLS, value)
+}
+
+// Spec: T-774, DT-11, RW-6
+/** @purity pure */
+export function markedStateWordOf(state: ProgressStatus, language: DisplayLanguage): string {
+  return `${STATE_SYMBOLS[state]} ${stateWordOf(state, language)}`
 }
 
 // Spec: TL-8, SQ-5, IMPS-622

@@ -46,7 +46,7 @@ import { TABLE_WINDOW_OF_SURFACE } from './tool-windows-hold'
 import { actionWithJumpViews, jumpToSearchHit, searchJumpOnRelease } from './search-hit-jump'
 import { POINTER_RELEASED, PRESS_INTERRUPTED, collectPress, isPressedAskingUnanswerable, pressedOnOf } from './pointer-press-hold'
 import { answersAtPointerOf, isSameGrab, isSameScreenPart, noteHintTarget } from './under-pointer-hold'
-import { showDiagnosisRow } from './delay-diagnosis-hold'
+import { delayDiagnosisNow, showDiagnosisRow } from './delay-diagnosis-hold'
 import {
   HOLIDAY_SETTINGS_WINDOW_CLOSED,
   answerSettledOnRelease,
@@ -107,6 +107,7 @@ const ESCAPE_RUNG_EVENTS: { readonly [R in EscapeTarget]: ScreenValuesEvent | nu
   armed: ESCAPE_ARMED,
   selection: null,
   dualCursorMode: ESCAPE_DUAL_CURSOR,
+  reportTooltip: null,
   tooltip: ESCAPE_TOOLTIP,
   fullScreen: ESCAPE_FULL_SCREEN,
 }
@@ -231,18 +232,19 @@ function escapeLevelOf(
   isConfirmationStanding: boolean,
   isPropertiesPanelOpen: boolean,
   isTooltipStanding: boolean,
+  isReportTooltipStanding: boolean,
 ): EscapeTarget | null {
   if (input.kind !== 'key' || input.key !== KEY.escape) return null
-  return escapeTarget({ ...escapeContextOf(context), isConfirmationStanding, isPropertiesPanelOpen, isTooltipStanding })
+  return escapeTarget({ ...escapeContextOf(context), isConfirmationStanding, isPropertiesPanelOpen, isTooltipStanding, isReportTooltipStanding })
 }
 
 /** @purity semi-pure-mutable */
 function escapeLevelNow(
-  parts: Pick<FrameLoopParts, 'readSession' | 'isPropertiesPanelOnScreen' | 'isTooltipStanding'>,
+  parts: Pick<FrameLoopParts, 'readSession' | 'isPropertiesPanelOnScreen' | 'isTooltipStanding' | 'screen'>,
   input: HumanInput,
   context: InputContext,
 ): EscapeTarget | null {
-  return escapeLevelOf(input, context, isQuestionAskedIn(parts.readSession()), parts.isPropertiesPanelOnScreen(), parts.isTooltipStanding())
+  return escapeLevelOf(input, context, isQuestionAskedIn(parts.readSession()), parts.isPropertiesPanelOnScreen(), parts.isTooltipStanding(), parts.screen?.isReportTooltipStanding?.() === true)
 }
 
 // Spec: PTL-13, PTL-14, QN-12
@@ -364,6 +366,7 @@ function owesFrame(
 // Trap: asked before the windows take the rung; asked after, it reads the windows that rung already moved.
 /** @purity non-pure */
 function spendEscapeRung(parts: Pick<FrameLoopParts, 'windows' | 'readSession' | 'sendToSession' | 'screen'>, level: EscapeTarget | null, frame: FrameValues): void {
+  if (level === 'reportTooltip') return parts.screen?.dismissReportTooltip?.()
   // Why: the rung, not the surface, takes the field back and moves the focus to its holder (IF-9, CR-874).
   if (level === 'textEntry' && parts.screen?.takeBackTextEntry?.() === true) return
   const isSpentByToolWindows = parts.windows.isEscapeSpentByToolWindows(parts.readSession(), level)
@@ -397,10 +400,17 @@ interface InputOutcome {
 }
 
 /** @purity non-pure */
+export function takeTypedWindowInput(parts: FrameLoopParts): void {
+  parts.shownTasks.writeViews(parts.windows.takeTypedInput(parts.readSession(), parts.screen, () => parts.windows.fixTablesNow(delayDiagnosisNow(parts), parts.documentFileFlow)), parts.readValues())
+}
+
+/** @purity non-pure */
 function receiveArrival(parts: FrameLoopParts, input: HumanInput): FrameValues | null {
   recordHappening(parts, parts.interactionRecorder, input)
   tryWantedFieldBeforeInput(parts, parts.fieldFocusRetries, input)
   drainFieldEditPhaseChanges(parts, parts.readValues())
+  // Why: a press or Enter settles a keyed date (IN-6), and what this input or the next asks for (a save, an undo) reads that date.
+  if (input.kind === 'key' || (input.kind === 'pointer' && input.phase === 'down')) takeTypedWindowInput(parts)
   const frame = parts.readValues()
   if (frame === null) recordLine(parts, parts.interactionRecorder, 'dropped', 'reason=noFrameHasRunYet')
   return frame
@@ -676,7 +686,7 @@ export function isBrowserDefaultStopped(parts: FrameLoopParts, input: HumanInput
   // Trap: answers first the presses receiveInput spends before commandFromInput sees them;
   // otherwise an Esc spent there also leaves full screen (IN-4a, FR-071).
   const level = escapeLevelNow(parts, input, context)
-  if (level === 'confirmation' || level === 'propertiesPanel' || level === 'tooltip') return true
+  if (level === 'confirmation' || level === 'propertiesPanel' || level === 'tooltip' || level === 'reportTooltip') return true
   if (parts.parentTasks.isChoiceStanding() && input.kind === 'key') return true
   if (confirmationKeyIn(parts.readSession(), input) !== null) return true
   if (isFloatingFieldPress(input, parts.screen?.surface)) return false
