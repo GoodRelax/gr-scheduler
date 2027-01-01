@@ -62,9 +62,9 @@ const S_245 = Number(/\d+/.exec(cellOf('T-206', 'S-245', '既定'))?.[0] ?? Numb
 const S_246 = familyOf(cellOf('T-206', 'S-246', '既定'))
 
 describe('table T-206 -- the two rows CR-419 added', () => {
-  it('holds S-245 at 600 and S-246 as the Yu Gothic, BIZ UDPGothic, sans-serif list', () => {
+  it('holds S-245 at 600 and S-246 as the Yu Gothic list with the Japanese faces before sans-serif (CR-970)', () => {
     expect(S_245).toBe(600)
-    expect(S_246).toBe('"Yu Gothic UI", "Yu Gothic", YuGothic, "BIZ UDPGothic", sans-serif')
+    expect(S_246).toBe('"Yu Gothic UI", "Yu Gothic", YuGothic, "BIZ UDPGothic", "Hiragino Sans", "Noto Sans JP", "Noto Sans CJK JP", "IPAexGothic", "IPAGothic", sans-serif')
   })
 
   it.each([FR_039_ONE_TYPEFACE_LIST, FR_039_NOT_PER_SURFACE, FR_039_NAMES_ARE_HEAVIER, FR_039_NOTHING_ELSE_IS_HEAVIER])(

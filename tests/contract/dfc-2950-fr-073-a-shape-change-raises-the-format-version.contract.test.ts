@@ -120,8 +120,8 @@ const VERSION_FINGERPRINTS: readonly { readonly version: string; readonly finger
   // Why: CR-915 adds the # note keys of grs.passthrough (EX-17 .. EX-19); no T-058 column moves, so the shape is the same.
   { version: '1.1.0', fingerprint: '188b5782f37d77ec2940b23a384d096fb8836a807d77ef50de9bda13443198a4' },
   // Why: the version published on main is 1.1.0, so all changes after it are one step, 2.0.0 (10-versions.md section 1).
-  // CR-965 folded the development version 2.1.0, which main never held, into this pair.
-  { version: '2.0.0', fingerprint: '35d15e25486664848b4b25dbedb4716dd8820c3dbddc70efd4a69d25a8cc73ff' },
+  // This pair also holds CR-965 (the development version 2.1.0) and CR-974 (calendars, taskGroups, and a fill or a stroke are required).
+  { version: '2.0.0', fingerprint: '8a43e3f24d44ff97f6c8a0b1bf839cd8a35f7caebc6aa389e71f8077e19f6379' },
 ]
 
 const NEWEST = VERSION_FINGERPRINTS[VERSION_FINGERPRINTS.length - 1]!
@@ -131,6 +131,14 @@ const RAISE_MESSAGE =
   'format version. Add a ledger row in docs/spec/_source/grs-json-changes.json whose grsJsonVersion raises one part ' +
   '(IMPS-1014), regenerate (npm run gen), and add one ' +
   '{ version, fingerprint } pair at the end of VERSION_FINGERPRINTS in this file.'
+
+// Why: BK-2 of table T-342 gives the empty document its one task group, with a new id, only when GRS starts it afresh.
+function withStartedTaskGroup(parts: readonly string[], document: Record<string, any>): Record<string, any> {
+  if (parts[parts.length - 1] !== 'empty-document.json') return document
+  expect(document['scheduleData'], 'the empty document holds no task group of its own').not.toHaveProperty('taskGroups')
+  const taskGroups = [{ id: '00000000-0000-4000-8000-000000000001' }]
+  return { ...document, scheduleData: { ...document['scheduleData'], taskGroups } }
+}
 
 const CURRENT_DOCUMENTS: readonly (readonly string[])[] = [
   ['src', 'framework', 'single-html-shell', 'startup-template.json'],
@@ -195,7 +203,7 @@ describe(`FR-073 -- ${IMPS_1012_FORM}`, () => {
     (_name, parts) => {
       const document = JSON.parse(READ(...parts)) as Record<string, unknown>
       expect(document['grsJsonVersion']).toBe(SCHEMA_VERSION)
-      const result = validateDocument(document)
+      const result = validateDocument(withStartedTaskGroup(parts, document))
       expect(result.errors).toEqual([])
       expect(result.valid).toBe(true)
     },

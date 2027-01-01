@@ -108,7 +108,15 @@ TS_UNION_WIDTH = 96
 RULES_LEFT_TO_THE_VALIDATOR = {
     'Task': 'the milestone rule reaches into grs.style; the type keeps '
             'taskShape and milestoneShape both optional',
+    'TaskStyle': 'a file holds fill, stroke or both, which IV-9 of table T-220 '
+                 'judges; the type keeps both optional',
 }
+
+# Keys the published schema requires of a file while the type keeps them optional
+# (CR-974): the reading path leaves their absence to IV-7 and IV-20 of table T-220
+# (IMPS-1317), so a document in memory can still lack them when those rows judge
+# it. Each name must be a required column, or this generator stops.
+REQUIRED_OF_A_FILE_ONLY = {'ScheduleData': ('calendars', 'taskGroups')}
 
 
 def ts_key(key):
@@ -259,8 +267,9 @@ def ts_object(node, pad):
             raise SystemExit(
                 'generate_entity_types: %s holds a rule the printer neither turns '
                 'into a union nor lists in RULES_LEFT_TO_THE_VALIDATOR: %s'
-                % (node.get('_name', 'an object'), json.dumps(node.get('allOf'))[:200]))
-        notes.append('Trap: ' + reason + ' -- the validator judges the rule.')
+                % (node.get('_name', 'an object'), json.dumps(node.get('allOf', node.get('anyOf')))[:200]))
+        notes.append('Trap: ' + reason + ('.' if 'T-220' in reason else
+                                          ' -- the validator judges the rule.'))
     return ts_members(properties, node.get('required', ()), pad, notes)
 
 
@@ -357,7 +366,12 @@ def entity_node(entity):
     if columns:
         node['properties'] = collections.OrderedDict(
             (column['name'], column_node(column)) for column in columns)
+        file_only = REQUIRED_OF_A_FILE_ONLY.get(entity['name'], ())
         wanted = [column['name'] for column in columns if column['required']]
+        if not set(file_only) <= set(wanted):
+            raise SystemExit('generate_entity_types: %s no longer requires %s'
+                             % (entity['name'], ', '.join(file_only)))
+        wanted = [name for name in wanted if name not in file_only]
         if wanted:
             node['required'] = wanted
     return node
@@ -2405,8 +2419,7 @@ def not_stored_cell(cell):
         return ("'%s'" % cell['lit'], "'%s'" % cell['lit'])
     # ⭐ A CELL PRINTED AS ONE CODE SPAN AND NOTHING ELSE STATES ITS VALUE IN
     # THAT SPAN. S-246 (CR-419) is the first such row: its value is the CSS
-    # `font-family` list `"Yu Gothic UI", "Yu Gothic", YuGothic, "BIZ UDPGothic",
-    # sans-serif`, printed in backticks and carrying no `lit`. The span is the
+    # `font-family` list `"Yu Gothic UI", "Yu Gothic", ..., sans-serif`, printed in backticks and carrying no `lit`. The span is the
     # same in every edition, so reading it is reading the value, not a guess.
     # ⛔ Only a WHOLE-cell span: a cell with prose around a span (e.g. "same as
     # `S-53`") is not a value, and a span holding a single quote or a backslash

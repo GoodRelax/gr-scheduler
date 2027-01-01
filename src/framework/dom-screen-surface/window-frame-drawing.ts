@@ -215,12 +215,15 @@ export function windowFocusOf(marks: readonly string[], wordFieldAttribute: stri
   /** @purity non-pure */
   const focusTwinIn = (layer: Element, mark: FocusMark): void => focusTwinAmong(layer, mark, wordFieldAttribute)
   return {
-    // Why: a redraw drops the focused control; focus goes back inside, so IN-4 still reads the panel (JDG-633).
+    // Why: a redraw drops the focused control; focus goes back inside, so IN-4 still reads the panel (JDG-633); with a tabbed button gone, on the window itself (IMPS-2374).
     /** @purity non-pure */
     drawnKeepingFocus(host: Document, layer: Element, drawIt: () => void): void {
       const mark = (layer.firstElementChild ?? null) === null ? null : focusMarkIn(host, layer)
+      const active = mark === null ? null : host.activeElement
+      const putBack = isTabbedButton(active) ? tabbedButtonPutBack(layer, active as HTMLElement) : null
       drawIt()
       if (mark === null || isInside(layer, (host as Partial<Document>).activeElement ?? null)) return
+      if (putBack !== null) return putBack() ? undefined : focusWindowRoot(layer)
       focusTwinIn(layer, mark)
     },
 
@@ -256,6 +259,67 @@ export function windowFocusOf(marks: readonly string[], wordFieldAttribute: stri
       }
     },
   }
+}
+
+// Why: (IMPS-2374) a press turns one icon or word into another on the same button (IC-130, IC-67, IC-21), so words count only with no mark.
+const TURNED_ICONS: Readonly<Record<string, string>> = { 'IC-131': 'IC-130', 'IC-68': 'IC-67' }
+
+const BUTTON_MARKS: readonly string[] = [
+  'data-field-row', 'data-color-choice', 'data-color-theme-entry', 'data-color-custom-entry', 'data-format',
+  'data-confirmation-answer', 'data-notification', 'data-search-filter-column',
+]
+
+/** @purity semi-pure-mutable */
+function buttonKeyOf(button: Element): string {
+  const icon = button.getAttribute('data-icon')
+  const marks = [icon === null ? null : (TURNED_ICONS[icon] ?? icon), ...BUTTON_MARKS.map((one) => button.getAttribute(one))]
+  const words = marks.every((one) => one === null) ? (button.getAttribute('aria-label') ?? button.textContent) : null
+  const holders = ['data-role', 'data-group-id', 'data-uid'].map((one) => button.closest(`[${one}]`)?.getAttribute(one) ?? null)
+  return JSON.stringify([marks, words, holders])
+}
+
+/** @purity semi-pure-mutable */
+function buttonsKeyed(layer: Element, key: string): readonly HTMLElement[] {
+  return [...layer.querySelectorAll<HTMLElement>('button')].filter((one) => buttonKeyOf(one) === key)
+}
+
+let hasTabbed = false
+
+// Why: (IMPS-2374) told by the input source; the browser draws its focus ring on a button the mouse pressed too, once a key goes down.
+/** @purity non-pure */
+export function noteTabbed(isTabbed: boolean): void {
+  hasTabbed = isTabbed
+}
+
+/** @purity semi-pure-mutable */
+export function isTabbedButton(node: unknown): boolean {
+  const button = node as Partial<Element> | null
+  return hasTabbed && button?.tagName === 'BUTTON' && typeof button.matches === 'function' && button.matches(':focus-visible')
+}
+
+/** @purity semi-pure-mutable */
+function tabbedButtonPutBack(layer: Element, tabbed: HTMLElement): () => boolean {
+  const key = buttonKeyOf(tabbed)
+  const before = buttonsKeyed(layer, key)
+  return /** @purity non-pure */ () => {
+    const after = buttonsKeyed(layer, key)
+    // Trap: rows of a list read alike; with one row gone, the same place holds the next row's button.
+    const same = after.length === before.length ? after[before.indexOf(tabbed)] : undefined
+    same?.focus({ preventScroll: true, focusVisible: true } as FocusOptions)
+    return same !== undefined
+  }
+}
+
+// Spec: IMPS-2374, NFR-008
+// Why: a redraw drops the pressed button, and the next Enter would then fall to the later rungs of SK-19.
+/** @purity non-pure */
+export function drawnKeepingTabbedButton(root: Element, drawIt: () => void): void {
+  const tabbed = hasTabbed ? root.querySelector<HTMLElement>('button:focus-visible') : null
+  const layer = tabbed === null ? undefined : [...root.children].find((one) => one.contains(tabbed))
+  if (tabbed === null || layer === undefined) return drawIt()
+  const putBack = tabbedButtonPutBack(layer, tabbed)
+  drawIt()
+  if (!tabbed.isConnected && root.querySelector(':focus') === null) putBack()
 }
 
 export type PaintRead = () => (() => void) | void

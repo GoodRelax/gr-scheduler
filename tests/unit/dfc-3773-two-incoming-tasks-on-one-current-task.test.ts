@@ -1,4 +1,4 @@
-// File: dfc-3773-two-incoming-tasks-on-one-current-task.test: DFC-3773: two incoming tasks that land on one current task, one by origin and one by UID (MG-3, JDG-4156).
+// File: dfc-3773-two-incoming-tasks-on-one-current-task.test: DFC-3773: two incoming tasks that land on one current task, one by origin and one by UID and name (MG-3, JDG-4156, BGQA160).
 
 import { describe, expect, it } from 'vitest'
 
@@ -37,20 +37,22 @@ const currentDocument = (): Document => {
   return document as unknown as Document
 }
 
-const incomingDocument = (): Document => {
+const LATER = '2027-03-05T17:00:00'
+
+const incomingDocument = (byUidName: string): Document => {
   const document = taskGroupDocument(ROWS, {}, {
     tasks: [
       taskOf(BY_ORIGIN_UID, { name: 'By origin', grs: { taskGroupId: 'row' } }),
-      taskOf(SHARED_UID, { name: 'By uid', grs: { taskGroupId: 'row' } }),
+      taskOf(SHARED_UID, { name: byUidName, finish: LATER, grs: { taskGroupId: 'row' } }),
     ],
   })
   document['scheduleData'].project.uid = MASTER
   return document as unknown as Document
 }
 
-const requestOf = (merge: ImportRequest['merge']): ImportRequest => ({
+const requestOf = (merge: ImportRequest['merge'], byUidName = 'Held'): ImportRequest => ({
   current: currentDocument(),
-  incoming: incomingDocument(),
+  incoming: incomingDocument(byUidName),
   format: 'grsJson',
   choice: 'merge',
   isValidationPassed: true,
@@ -83,7 +85,7 @@ describe('DFC-3773 -- two incoming tasks on one current task stop the merge and 
     expect(outcome.refusal.candidates).toEqual([
       {
         incomingTaskUid: SHARED_UID,
-        incomingTaskName: 'By uid',
+        incomingTaskName: 'Held',
         currentTaskUid: SHARED_UID,
         currentTaskName: 'Held',
         alsoMatchedByOrigin: { incomingTaskUid: BY_ORIGIN_UID, incomingTaskName: 'By origin' },
@@ -95,8 +97,8 @@ describe('DFC-3773 -- two incoming tasks on one current task stop the merge and 
     const outcome = importDocument(requestOf(answered('allSame')))
     if (!outcome.ok) throw new Error(outcome.refusal.reason)
     const shared = outcome.document.scheduleData.tasks?.find((task) => task.uid === SHARED_UID)
-    expect(shared?.name).toBe('By uid')
-    expect(namesOf(outcome.document)).toEqual(['By origin', 'By uid'])
+    expect(shared).toMatchObject({ name: 'Held', finish: LATER })
+    expect(namesOf(outcome.document)).toEqual(['By origin', 'Held'])
     expect(outcome.report.overwrittenTaskUids).toEqual([SHARED_UID])
     expect(outcome.report.addedAsDifferent.map((one) => one.incomingTaskUid)).toEqual([BY_ORIGIN_UID])
   })
@@ -106,8 +108,16 @@ describe('DFC-3773 -- two incoming tasks on one current task stop the merge and 
     if (!outcome.ok) throw new Error(outcome.refusal.reason)
     const shared = outcome.document.scheduleData.tasks?.find((task) => task.uid === SHARED_UID)
     expect(shared?.name).toBe('By origin')
-    expect(namesOf(outcome.document)).toEqual(['By origin', 'By uid'])
+    expect(namesOf(outcome.document)).toEqual(['By origin', 'Held'])
     expect(outcome.report.overwrittenTaskUids).toEqual([SHARED_UID])
     expect(outcome.report.addedAsDifferent.map((one) => one.incomingTaskUid)).toEqual([SHARED_UID])
+  })
+
+  it('asks nothing and keeps both when the task the UID reaches has another name', () => {
+    const outcome = importDocument(requestOf(null, 'By uid'))
+    if (!outcome.ok) throw new Error(outcome.refusal.reason)
+    expect(outcome.document.scheduleData.tasks?.find((task) => task.uid === SHARED_UID)?.name).toBe('By origin')
+    expect(namesOf(outcome.document)).toEqual(['By origin', 'By uid'])
+    expect(outcome.report.overwrittenTaskUids).toEqual([SHARED_UID])
   })
 })

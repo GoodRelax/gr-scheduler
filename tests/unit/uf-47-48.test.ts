@@ -749,7 +749,8 @@ describe('SC-4 of table T-031 -- both scrollbars, always', () => {
   it('GIVEN a document with no task groups and no tasks THEN both scrollbars are still drawn (the empty case)', () => {
     // Why: the empty case is the one SC-4 was written for: nothing fits more completely than nothing.
     const document = emptyDocument()
-    expect(validateDocument(document).valid).toBe(true)
+    // Why: a file must hold a task group (CR-974, IV-20); the missing task groups are the one way this document departs from a file.
+    expect(validateDocument(document).errors).toEqual(["/scheduleData must have required property 'taskGroups'"])
 
     const pane = host()
     const screen = screenPane()

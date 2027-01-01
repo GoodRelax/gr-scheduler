@@ -129,8 +129,8 @@ const readGlyphs = (page: Page): Promise<string[]> =>
 
 const switchOf = (page: Page, lang: Lang) => page.getByRole('button', { name: SWITCH_NAME[lang], exact: true })
 
-async function openIn(page: Page, lang: Lang): Promise<void> {
-  await page.goto(PAGE_URL)
+async function openIn(page: Page, lang: Lang, address = PAGE_URL): Promise<void> {
+  await page.goto(address)
   if (lang !== 'en') await switchOf(page, lang).click()
 }
 
@@ -259,15 +259,20 @@ test('design 6: the two switches stand side by side at the top right, English fi
   }
 })
 
+// Why: at file:// Chromium itself drops, now and then, what a page stored before its reload (a one-line page shows it too),
+// so this case opens the page at its published address, answered from the file with no network.
+const PUBLISHED_URL = 'https://goodrelax.github.io/gr-scheduler/download/'
+
 async function chooseAndReload(browser: Browser, lang: Lang): Promise<void> {
   const context = await browser.newContext()
+  await context.route(PUBLISHED_URL, (route) => route.fulfill({ path: PAGE_FILE, contentType: 'text/html; charset=utf-8' }))
   const page = await context.newPage()
-  await openIn(page, lang)
+  await openIn(page, lang, PUBLISHED_URL)
   await expectShown(page, lang)
   await page.reload()
   await expectShown(page, lang)
   const again = await context.newPage()
-  await again.goto(PAGE_URL)
+  await again.goto(PUBLISHED_URL)
   await expectShown(again, lang)
   await context.close()
 }

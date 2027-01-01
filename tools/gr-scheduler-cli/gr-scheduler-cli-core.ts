@@ -933,9 +933,9 @@ function isOlderMajor(versionName: string): boolean {
 function upgradeLineOf(givenName: string, before: string): string {
   const line = `GoodRelax Scheduler Command Line Interface saves ${givenName} as GRS JSON ${GREATEST_KNOWN}`
   if (!isOlderMajor(before)) return `${line}.`
-  const major = MAJOR_VERSION.exec(before)?.[1]
-  const olderFormat = major === undefined ? `the ${before} format` : `GRS JSON ${major}.x`
-  return `${line}; a GRS that knows only ${olderFormat} cannot open the file.`
+  // Why: a file from before GRS JSON 1.0.0 holds no version number, so one sentence covers every older format.
+  const previousMajor = Number(MAJOR_VERSION.exec(GREATEST_KNOWN)?.[1]) - 1
+  return `${line}; a GRS that knows only GRS JSON ${previousMajor}.x or an older format cannot open the file.`
 }
 
 // Spec: FR-101, IMPS-2247, IMPS-2248, IMPS-2249, IMPS-2251

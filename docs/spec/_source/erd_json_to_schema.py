@@ -202,7 +202,11 @@ def described(description, body, where):
 
 # Spec: IMPS-1368
 def note_of(item):
-    return item['schemaNote']['en'] if 'schemaNote' in item else None
+    if 'schemaNote' not in item:
+        return None
+    note = item['schemaNote']
+    # Why: fileRule speaks of a whole file, so generate_document_commands.py leaves it out of the commands (CR-974).
+    return ' '.join(note[key] for key in ('en', 'fileRule') if key in note)
 
 
 def prose_en(description):

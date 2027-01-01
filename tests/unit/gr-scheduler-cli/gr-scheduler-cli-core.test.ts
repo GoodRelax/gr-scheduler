@@ -1405,7 +1405,7 @@ describe('file versions and codec refusals',
       /** @purity non-pure */
       async () => {
         const schedule = oldSchedule()
-        const upgrade = `GoodRelax Scheduler Command Line Interface saves ${PLAN} as GRS JSON ${VERSION}; a GRS that knows only GRS JSON 1.x cannot open the file.`
+        const upgrade = `GoodRelax Scheduler Command Line Interface saves ${PLAN} as GRS JSON ${VERSION}; a GRS that knows only GRS JSON 1.x or an older format cannot open the file.`
         const write = fixture({ schedule })
         const dry = fixture({ schedule })
         expect(await write.run(APPLY)).toBe(0)
@@ -2239,7 +2239,7 @@ describe('Node.js atomic writes',
           })
           const stderr = io.writeStderr.mock.calls.flat()
           expect(stderr.filter((line) => /^(warning:|refused:|GoodRelax Scheduler Command Line Interface saves)/.test(line))).toEqual([
-            `GoodRelax Scheduler Command Line Interface saves ${PLAN} as GRS JSON ${VERSION}; a GRS that knows only GRS JSON 1.x cannot open the file.`,
+            `GoodRelax Scheduler Command Line Interface saves ${PLAN} as GRS JSON ${VERSION}; a GRS that knows only GRS JSON 1.x or an older format cannot open the file.`,
             `warning: ${keptNames[0]} was left in place`,
           ])
           expect(io.writeStderr.mock.invocationCallOrder[io.writeStderr.mock.calls.findIndex(([line]) => line.startsWith('GoodRelax Scheduler Command Line Interface saves'))])

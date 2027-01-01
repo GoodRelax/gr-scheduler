@@ -291,8 +291,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `markerStatesOf` | file only | function | `src/entity/document-model/schedule/bottleneck-detection.ts#markerStatesOf` | -- | function markerStatesOf(facts: Facts, unreliable: ReadonlySet<number>, bottlenecks: readonly Bottleneck[]): readonly TaskDiagnosisMark[] |
 | `pushOutsOf` | file only | function | `src/entity/document-model/schedule/bottleneck-detection.ts#pushOutsOf` | -- | function pushOutsOf(facts: Facts, flows: ReadonlyMap<number, Flow>, undiagnosable: ReadonlySet<number>): PushOuts |
 | `wallsOf` | file only | function | `src/entity/document-model/schedule/bottleneck-detection.ts#wallsOf` | -- | function wallsOf(facts: Facts, contradictions: readonly DelayFinding[]): Walls |
-| `dayWithoutTimeOf` | file only | function | `src/entity/document-model/schedule/calendar-day.ts#dayWithoutTimeOf` | -- | function dayWithoutTimeOf(text: StoredText): CalendarDay \| null |
 | `DefaultMinutes` | file only | interface | `src/entity/document-model/schedule/calendar-day.ts#DefaultMinutes` | -- | interface DefaultMinutes |
+| `instantOrDayInstantOf` | file only | function | `src/entity/document-model/schedule/calendar-day.ts#instantOrDayInstantOf` | -- | function instantOrDayInstantOf(text: StoredText, instantOfDay: (day: CalendarDay) => number): number \| null |
 | `isDateWithoutTime` | file only | function | `src/entity/document-model/schedule/calendar-day.ts#isDateWithoutTime` | -- | function isDateWithoutTime(text: string): boolean |
 | `markInstantOf` | file only | function | `src/entity/document-model/schedule/calendar-day.ts#markInstantOf` | -- | function markInstantOf(instant: number, defaults: DefaultMinutes): number |
 | `minuteOfClockText` | file only | function | `src/entity/document-model/schedule/calendar-day.ts#minuteOfClockText` | -- | function minuteOfClockText(text: string): number \| null |
@@ -2784,7 +2784,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `shownValueOf` | file only | function | `src/adapter/screen-renderer/task-fields.ts#shownValueOf` | -- | function shownValueOf(entity: PanelEntity, column: string, value: unknown): unknown |
 | `taskFields` | file only | function | `src/adapter/screen-renderer/task-fields.ts#taskFields` | -- | function taskFields( schedule: ScheduleData, task: Task, halfWidthCharWidthOfFont: number, language: DisplayLanguage, inTime: ReadInstantOnSide \| null, ): re... |
 | `rulerAbbreviationsOf` | file only | function | `src/adapter/screen-renderer/task-group-panel.ts#rulerAbbreviationsOf` | -- | function rulerAbbreviationsOf( regions: ScreenRegions, schedule: ScheduleData, storedSettings: DocumentSettings, language: DisplayLanguage, ): readonly Ruler... |
-| `taskGroupPanelFromSchedule` | file only | function | `src/adapter/screen-renderer/task-group-panel.ts#taskGroupPanelFromSchedule` | -- | function taskGroupPanelFromSchedule( schedule: ScheduleData, storedSettings: DocumentSettings, _selection: Selection, _session: ScreenSession, readings: Scre... |
+| `TaskGroupPanelEntryNames` | file only | interface | `src/adapter/screen-renderer/task-group-panel.ts#TaskGroupPanelEntryNames` | -- | interface TaskGroupPanelEntryNames |
+| `taskGroupPanelFromSchedule` | file only | function | `src/adapter/screen-renderer/task-group-panel.ts#taskGroupPanelFromSchedule` | -- | function taskGroupPanelFromSchedule( schedule: ScheduleData, storedSettings: DocumentSettings, _selection: Selection, session: ScreenSession, readings: Scree... |
 | `panelWithTextLimits` | file only | function | `src/adapter/screen-renderer/text-limits.ts#panelWithTextLimits` | -- | function panelWithTextLimits(panel: PropertiesPanel \| null): PropertiesPanel \| null |
 | `TextLimit` | file only | interface | `src/adapter/screen-renderer/text-limits.ts#TextLimit` | -- | interface TextLimit |
 | `textLimitOf` | file only | function | `src/adapter/screen-renderer/text-limits.ts#textLimitOf` | -- | function textLimitOf(key: PropertyFieldKey, fieldName: string, isMultiLine = false): TextLimit \| undefined |
@@ -2878,6 +2879,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `STATE_FILLED_ATTRIBUTE` | entry | const | `src/framework/dom-screen-surface/shared-styles-drawing.ts#STATE_FILLED_ATTRIBUTE` | -- | const STATE_FILLED_ATTRIBUTE = 'data-state-filled' |
 | `stateGround` | entry | function | `src/framework/dom-screen-surface/dom-screen-surface.ts#stateGround` | -- | function stateGround(paint: string, depthTaskGroup: 'S-214' \| 'S-215'): string |
 | `STYLE` | entry | const | `src/framework/dom-screen-surface/shared-styles-drawing.ts#STYLE` | -- | const STYLE = |
+| `TABBED_BUTTON_HANDS` | entry | const | `src/framework/dom-screen-surface/assignee-choice-drawing.ts#TABBED_BUTTON_HANDS` | PI-38 | `Tab` で移ったボタンの 2 つの手。 |
 | `TASK_GROUP_CARRIED_MARK` | entry | const | `src/framework/dom-screen-surface/dom-screen-surface.ts#TASK_GROUP_CARRIED_MARK` | -- | const TASK_GROUP_CARRIED_MARK = 'data-task-group-carried' |
 | `TASK_GROUP_CONTROL_SHOWN_CSS` | entry | const | `src/framework/dom-screen-surface/dom-screen-surface.ts#TASK_GROUP_CONTROL_SHOWN_CSS` | -- | const TASK_GROUP_CONTROL_SHOWN_CSS = `[data-unit="${UNIT_ROW}"] [data-role="${ROLE.taskGroupButtons}"],` + `[data-unit="${UNIT_ROW}"] [data-role="${ROLE.pinB... |
 | `TASK_GROUP_GRAB_STRIP_MARK` | entry | const | `src/framework/dom-screen-surface/shared-styles-drawing.ts#TASK_GROUP_GRAB_STRIP_MARK` | -- | const TASK_GROUP_GRAB_STRIP_MARK = 'data-task-group-grab' |
@@ -2900,6 +2902,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `turnHeaderCommands` | file only | function | `src/framework/dom-screen-surface/app-header-drawing.ts#turnHeaderCommands` | -- | function turnHeaderCommands(commands: HTMLElement, wheel: WheelEvent): void |
 | `WIDEST_ENTRANCE_VAR` | file only | const | `src/framework/dom-screen-surface/app-header-drawing.ts#WIDEST_ENTRANCE_VAR` | -- | const WIDEST_ENTRANCE_VAR = '--grs-widest-entrance' |
 | `assigneeDropdownElements` | file only | function | `src/framework/dom-screen-surface/assignee-choice-drawing.ts#assigneeDropdownElements` | -- | function assigneeDropdownElements( host: Document, row: string, control: PropertyControl, combo: AssigneeComboOf, typedByRow: Map<string, TextEntryControl> \|... |
+| `pressHeldButton` | file only | function | `src/framework/dom-screen-surface/assignee-choice-drawing.ts#pressHeldButton` | -- | function pressHeldButton(button: HTMLElement): boolean |
 | `colorFieldElements` | file only | function | `src/framework/dom-screen-surface/color-field-drawing.ts#colorFieldElements` | -- | function colorFieldElements( host: Document, row: string, control: PropertyControl, focusByRow: Map<string, TextEntryControl> \| null, marks: FieldMarks, ): r... |
 | `colorRowNameBasis` | file only | function | `src/framework/dom-screen-surface/color-field-drawing.ts#colorRowNameBasis` | -- | function colorRowNameBasis(): string |
 | `forgetClosedCustomColor` | file only | function | `src/framework/dom-screen-surface/color-field-drawing.ts#forgetClosedCustomColor` | -- | function forgetClosedCustomColor(description: PropertiesPanel): void |
@@ -2958,6 +2961,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `notificationElement` | file only | function | `src/framework/dom-screen-surface/notifications-drawing.ts#notificationElement` | -- | function notificationElement(host: Document, notification: Notification): HTMLElement |
 | `helpWindowPainter` | file only | function | `src/framework/dom-screen-surface/open-modals-drawing.ts#helpWindowPainter` | -- | function helpWindowPainter(host: Document, helpLayer: HTMLElement) |
 | `modalElement` | file only | function | `src/framework/dom-screen-surface/open-modals-drawing.ts#modalElement` | -- | function modalElement( host: Document, modal: OpenModal, anchors: Map<string, HTMLElement>, ): DrawnModal |
+| `ROW_ENTRY_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/open-modals-drawing.ts#ROW_ENTRY_ATTRIBUTE` | -- | const ROW_ENTRY_ATTRIBUTE = 'data-row-entry' |
 | `ChoiceLines` | file only | type | `src/framework/dom-screen-surface/properties-panel-drawing.ts#ChoiceLines` | -- | type ChoiceLines = NonNullable<PropertyControl['choiceLines']> |
 | `FIELD_LINE_HEIGHT` | file only | const | `src/framework/dom-screen-surface/properties-panel-drawing.ts#FIELD_LINE_HEIGHT` | -- | const FIELD_LINE_HEIGHT = 1.6 |
 | `fieldElement` | file only | function | `src/framework/dom-screen-surface/properties-panel-drawing.ts#fieldElement` | -- | function fieldElement( host: Document, field: PropertyField, typedByRow: Map<string, TextEntryControl> \| null, marks: FieldMarks, ): HTMLElement |
@@ -3135,6 +3139,9 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `LINES_PER_CHOICE` | file only | const | `src/framework/dom-screen-surface/two-line-choice-drawing.ts#LINES_PER_CHOICE` | -- | const LINES_PER_CHOICE = 2 |
 | `twoLineChoiceElement` | file only | function | `src/framework/dom-screen-surface/two-line-choice-drawing.ts#twoLineChoiceElement` | -- | function twoLineChoiceElement(host: Document, drawnFor: TwoLineChoiceOf, choiceLines: ChoiceLines): HTMLElement |
 | `atNextPaint` | file only | function | `src/framework/dom-screen-surface/window-frame-drawing.ts#atNextPaint` | -- | function atNextPaint(read: PaintRead): void |
+| `drawnKeepingTabbedButton` | file only | function | `src/framework/dom-screen-surface/window-frame-drawing.ts#drawnKeepingTabbedButton` | -- | function drawnKeepingTabbedButton(root: Element, drawIt: () => void): void |
+| `isTabbedButton` | file only | function | `src/framework/dom-screen-surface/window-frame-drawing.ts#isTabbedButton` | -- | function isTabbedButton(node: unknown): boolean |
+| `noteTabbed` | file only | function | `src/framework/dom-screen-surface/window-frame-drawing.ts#noteTabbed` | -- | function noteTabbed(isTabbed: boolean): void |
 | `PaintRead` | file only | type | `src/framework/dom-screen-surface/window-frame-drawing.ts#PaintRead` | -- | type PaintRead = () => (() => void) \| void |
 | `PlacedWindow` | file only | interface | `src/framework/dom-screen-surface/window-frame-drawing.ts#PlacedWindow` | -- | interface PlacedWindow |
 | `placedWindowBoxStyle` | file only | function | `src/framework/dom-screen-surface/window-frame-drawing.ts#placedWindowBoxStyle` | -- | function placedWindowBoxStyle(placed: PlacedWindow): string |
@@ -3736,4 +3743,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1577 name(s) leave through a public entry (1022 of them published by table T-064), 1834 more are exported by a file and not by its entry.
+Totals: 1578 name(s) leave through a public entry (1023 of them published by table T-064), 1840 more are exported by a file and not by its entry.

@@ -38,13 +38,15 @@ import { GROUP_GRID_LINE_WIDTH_PX, rulerClockRowsOf } from '../svg-renderer/svg-
 import { timeZoneAbbreviationOf } from './notifications'
 import type {
   DisplayLanguage,
+  IconId,
   RulerAbbreviation,
   TaskGroupButtons,
   TaskGroupTitle,
   TaskGroupPanel,
   ScreenViewReadings,
 } from './screen-renderer'
-import { isCanvasElementShown, settingDefaultOf } from './screen-renderer'
+import { displayLanguageOf, isCanvasElementShown, settingDefaultOf } from './screen-renderer'
+import { iconLabel } from './tooltips'
 
 interface PanelIndex extends OpenArming {
   readonly groupsById: ReadonlyMap<string, TaskGroup>
@@ -71,6 +73,21 @@ export interface TaskGroupGrabCopy {
   readonly x: number
   readonly y: number
   readonly name: string
+}
+
+// Trap: optional so literals compile; an entry left out is named by its row ID.
+export interface TaskGroupPanelEntryNames {
+  readonly entryNames?: Readonly<Partial<Record<IconId, string>>>
+}
+
+const HEAD_ENTRIES: readonly IconId[] = ['IC-78', 'IC-92', 'IC-74', 'IC-173', 'IC-172', 'IC-93', 'IC-106']
+
+const TASK_GROUP_ENTRIES: readonly IconId[] = ['IC-58', 'IC-59', 'IC-77', 'IC-90', 'IC-82', 'IC-91', 'IC-60']
+
+// Spec: FR-038, T-109, HF-4, HF-10
+/** @purity pure */
+function entryNamesOf(language: DisplayLanguage): NonNullable<TaskGroupPanelEntryNames['entryNames']> {
+  return Object.fromEntries([...HEAD_ENTRIES, ...TASK_GROUP_ENTRIES].map((icon) => [icon, iconLabel(icon, language)]))
 }
 
 interface OpenArming {
@@ -517,7 +534,7 @@ export function taskGroupPanelFromSchedule(
   schedule: ScheduleData,
   storedSettings: DocumentSettings,
   _selection: Selection,
-  _session: ScreenSession,
+  session: ScreenSession,
   readings: ScreenViewReadings, panelWidthPx?: number,
 ): TaskGroupPanel {
   const settings = drawnSettingsOf(storedSettings)
@@ -545,14 +562,14 @@ export function taskGroupPanelFromSchedule(
     titles.push(taskGroupTitleOf(group, placed.box, false, index, settings, chosenTaskGroupIds, heldIds.has(group.id)))
   }
 
+  const drawn = { pinnedTitles, titles, entryNames: entryNamesOf(displayLanguageOf(session)) }
   // Why: a head Collapse Below leaves every top-level task group folded and none drawn; the head still answers.
   if (pinnedTitles.length === 0 && titles.length === 0 && !index.rootGroups.some(isFoldedChild)) {
-    return { pinnedTitles, titles }
+    return drawn
   }
 
   return {
-    pinnedTitles,
-    titles,
+    ...drawn,
     groupGridLines: groupGridLinesOf([...pinnedTitles, ...titles], index, settings),
     canOpenEveryTaskGroup: index.hasACollapsedTaskGroup,
     canCloseEveryTaskGroup: canCloseEveryTaskGroupIn(index),

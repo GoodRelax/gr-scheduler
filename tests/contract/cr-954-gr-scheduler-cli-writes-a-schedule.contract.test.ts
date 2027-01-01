@@ -61,7 +61,7 @@ const NEW_NAME = 'Acceptance'
 const DATED = '\u8a08\u753b-auto-bak-20261230-235100.json'
 const DATED_NEXT = '\u8a08\u753b-auto-bak-20261230-235101.json'
 const BOM = '\uFEFF'
-const OPEN_WARNING = /(cannot|can't|can not|unable to) open/i
+const OPEN_WARNING = `GoodRelax Scheduler Command Line Interface saves ${PLAN} as GRS JSON ${CURRENT_VERSION}; a GRS that knows only GRS JSON 1.x or an older format cannot open the file.`
 const CURRENT = textOf(documentOf())
 const VERSION_1 = textOf({ ...documentOf(), grsJsonVersion: '1.0.0' })
 const EARLY_BETA_STAMP = '2026-11-29T06:07:34Z'
@@ -195,7 +195,7 @@ describe('GoodRelax Scheduler Command Line Interface converts an older file and 
     expect(readFileSync(join(folder, DATED), 'utf8')).toBe(text)
     expect(readFileSync(join(folder, bakOf(PLAN)), 'utf8')).toBe(firstWritten)
     expect(first.stderr).toContain(DATED)
-    expect(first.stderr).toMatch(OPEN_WARNING)
+    expect(first.stderr.split('\n')).toContain(OPEN_WARNING)
     expect(answerOf(first)['grsJsonVersion'].after).toBe(CURRENT_VERSION)
     if (version !== undefined) expect(answerOf(first)['grsJsonVersion'].before).toBe(version)
   })

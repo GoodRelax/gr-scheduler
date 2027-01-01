@@ -22,9 +22,7 @@ export function dayOf(text: StoredText): CalendarDay | null {
   const hit = DATE_HEAD.exec(text.trim())
   if (hit === null) return null
   const [year, month, day] = [Number(hit[1]), Number(hit[2]), Number(hit[3])]
-  if (month < 1 || month > 12 || day < 1 || day > 31) return null
-  const round = new Date(utcMillisecondsOf(year, month - 1, day))
-  if (round.getUTCMonth() !== month - 1 || round.getUTCDate() !== day) return null
+  if (month < 1 || month > 12 || day < 1 || day > lastDayOfMonth(year, month)) return null
   return { year, month, day }
 }
 
@@ -54,8 +52,19 @@ function minuteOfTimeText(text: string, tail: RegExp): number | null {
 // Spec: FR-054, IV-14, IMPS-764, IMPS-766
 /** @purity pure */
 export function instantOf(text: StoredText): number | null {
+  return instantOrDayInstantOf(text, midnightOf)
+}
+
+/** @purity pure */
+function midnightOf(day: CalendarDay): number {
+  return daySerialOf(day) * MINUTES_PER_CALENDAR_DAY
+}
+
+/** @purity pure */
+export function instantOrDayInstantOf(text: StoredText, instantOfDay: (day: CalendarDay) => number): number | null {
   const read = dayWithTimeOf(dayOf(text), text)
-  return read === null ? null : daySerialOf(read.day) * MINUTES_PER_CALENDAR_DAY + (read.minute ?? 0)
+  if (read === null) return null
+  return read.minute === undefined ? instantOfDay(read.day) : midnightOf(read.day) + read.minute
 }
 
 interface DayWithTime {
@@ -339,9 +348,13 @@ export function dayFromSerial(value: number): CalendarDay {
   return { year: at.getUTCFullYear(), month: at.getUTCMonth() + 1, day: at.getUTCDate() }
 }
 
+const DAYS_PER_WEEK = 7
+const WEEKDAY_INDEX_OF_SERIAL_0 = 4
+
+// Why: the working-time walk asks once per walked day of every Task on every frame, so no Date is made here, and instantOrDayInstantOf reads a text once (DFC-4189).
 /** @purity pure */
 export function utcWeekdayIndexOfSerial(value: number): number {
-  return new Date(Date.UTC(1970, 0, 1 + value)).getUTCDay()
+  return (((value + WEEKDAY_INDEX_OF_SERIAL_0) % DAYS_PER_WEEK) + DAYS_PER_WEEK) % DAYS_PER_WEEK
 }
 
 // Spec: FR-159, WH-1, IMPS-766
@@ -357,7 +370,7 @@ export function earliestPlanStartDayOf(tasks: readonly { readonly start?: Stored
 }
 
 /** @purity pure */
-export function dayWithoutTimeOf(text: StoredText): CalendarDay | null {
+function dayWithoutTimeOf(text: StoredText): CalendarDay | null {
   return typeof text === 'string' && isDateWithoutTime(text) ? dayOf(text) : null
 }
 

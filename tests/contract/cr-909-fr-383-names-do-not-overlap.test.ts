@@ -22,7 +22,14 @@ import {
   type SweepScene as Scene,
 } from './cr-909-name-overlap-stage'
 
-const crossingsIn = (view: (scene: Scene) => Readonly<Record<string, unknown>>, zooms: readonly number[]): readonly string[] => {
+type View = (scene: Scene) => Readonly<Record<string, unknown>>
+
+const swept: { readonly view: View; readonly zooms: readonly number[]; readonly found: readonly string[] }[] = []
+
+// Why: laying out every scene takes seconds, and two cases read the same views; only the same view at the same zooms is read again.
+const crossingsIn = (view: View, zooms: readonly number[]): readonly string[] => {
+  const held = swept.find((one) => one.view === view && one.zooms === zooms)
+  if (held !== undefined) return held.found
   const found: string[] = []
   for (const scene of scenes) {
     for (const dayWidthPx of zooms) {
@@ -31,6 +38,7 @@ const crossingsIn = (view: (scene: Scene) => Readonly<Record<string, unknown>>, 
       found.push(...crossingsOf(drawn.geometry).map(told))
     }
   }
+  swept.push({ view, zooms, found })
   return found
 }
 

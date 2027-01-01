@@ -22,6 +22,12 @@ describe('RVF-61 the day serial lives in one place', () => {
     expect(utcWeekdayIndexOfSerial(0)).toBe(4)
   })
 
+  it('FR-054: the weekday index of a serial is the one the platform gives, before and after 1970', () => {
+    const wrong = Array.from({ length: 40_000 }, (_unused, at) => at - 20_000)
+      .filter((serial) => !Object.is(utcWeekdayIndexOfSerial(serial), new Date(serial * 86_400_000).getUTCDay()))
+    expect(wrong).toEqual([])
+  })
+
   it.each(DAYS)('dayFromSerial(daySerialOf(day)) gives the day back: %o', (day) => {
     expect(dayFromSerial(daySerialOf(day))).toEqual(day)
   })

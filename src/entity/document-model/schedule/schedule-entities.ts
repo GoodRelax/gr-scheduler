@@ -583,6 +583,8 @@ export interface ShapeStyle {
 
 /** ET-11 of table T-056. */
 export interface TaskStyle {
+  // Trap: a file holds fill, stroke or both, which IV-9 of table T-220 judges; the type keeps both
+  //   optional.
   /** AT-100 */
   readonly taskShape?: 'rectangle' | 'chevron' | 'arrow' | 'dumbbell'
   /** AT-101 */

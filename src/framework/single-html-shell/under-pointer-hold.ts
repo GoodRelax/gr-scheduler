@@ -24,9 +24,14 @@ type PointerPoint = { readonly x: number; readonly y: number }
 const HINT_TARGET_CHANGED: ScreenValuesEvent = { type: 'hintTargetChanged' }
 
 /** @purity pure */
+function hintedEntryOf(part: ScreenPart | null): IconId | null {
+  return part === null || part.isBesideEntry === true ? null : part.entry
+}
+
+/** @purity pure */
 export function isSameScreenPart(a: ScreenPart | null, b: ScreenPart | null): boolean {
   if (a === null || b === null) return a === b
-  return a.part === b.part && a.entry === b.entry && a.notificationBoxReasons?.join() === b.notificationBoxReasons?.join()
+  return a.part === b.part && a.entry === b.entry && a.isBesideEntry === b.isBesideEntry && a.notificationBoxReasons?.join() === b.notificationBoxReasons?.join()
 }
 
 /** @purity pure */
@@ -100,7 +105,7 @@ function iconRowOf(partUnderPointer: ScreenPart | null): string | null {
 /** @purity pure */
 function hintTargetOf(partUnderPointer: ScreenPart | null, hint: HintHolder | null): HintTarget {
   return {
-    icon: partUnderPointer?.entry ?? null,
+    icon: hintedEntryOf(partUnderPointer),
     iconRow: iconRowOf(partUnderPointer),
     hint,
     scrollbarAxis: partUnderPointer?.scrollbarAxis ?? null,
@@ -157,7 +162,7 @@ export function underPointerHoldOf() {
     /** @purity semi-pure-mutable */
     hintTarget: (): HintTarget => hintTarget,
     /** @purity semi-pure-mutable */
-    iconUnderPointer: (): IconId | null => hintEntryOf(partUnderPointer?.entry ?? null, hintReleasedEntry),
+    iconUnderPointer: (): IconId | null => hintEntryOf(hintedEntryOf(partUnderPointer), hintReleasedEntry),
     /** @purity semi-pure-mutable */
     iconRow: (): string | null => iconRowOf(partUnderPointer),
     // Trap: judged on the point; hosts report moves that never leave the pixel, which would hold the rest open.
@@ -170,14 +175,14 @@ export function underPointerHoldOf() {
     /** @purity non-pure */
     holdPart(part: ScreenPart | null, input: PointerInput, isHeld: boolean): void {
       partUnderPointer = part
-      const entryUnder = partUnderPointer?.entry ?? null
+      const entryUnder = hintedEntryOf(partUnderPointer)
       hintReleasedEntry = hintReleasedEntryAfter(hintReleasedEntry, input, isHeld, entryUnder)
     },
     /** @purity non-pure */
     holdPartStill(part: ScreenPart | null): boolean {
       if (isSameScreenPart(part, partUnderPointer)) return false
       partUnderPointer = part
-      const entryUnder = partUnderPointer?.entry ?? null
+      const entryUnder = hintedEntryOf(partUnderPointer)
       hintReleasedEntry = entryUnder === hintReleasedEntry ? hintReleasedEntry : null
       return true
     },

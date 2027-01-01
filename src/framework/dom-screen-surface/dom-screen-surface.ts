@@ -13,7 +13,8 @@ import type {
   TooltipAnchor,
 } from '../../adapter/screen-renderer/screen-renderer'
 import { UI_PART_NAMES, type WindowName } from '../../adapter/screen-renderer/screen-renderer'
-import { windowReadersOf, type WindowReaders } from './window-frame-drawing'
+export { TABBED_BUTTON_HANDS } from './assignee-choice-drawing'
+import { WINDOW_GRAB_ATTRIBUTE, drawnKeepingTabbedButton, windowReadersOf, type PointAsked, type WindowReaders } from './window-frame-drawing'
 export type { WindowReaders } from './window-frame-drawing'
 import type { ScreenRect } from '../../entity/layout-engine/screen-regions/screen-regions'
 import iconGlyphs from './icon-glyphs.json'
@@ -63,10 +64,9 @@ import {
   taskGroupRowsOf,
   taskGroupsTopPx,
 } from './task-group-panel-drawing'
-import { helpWindowPainter, modalElement } from './open-modals-drawing'
+import { ROW_ENTRY_ATTRIBUTE, helpWindowPainter, modalElement } from './open-modals-drawing'
 import { HOLIDAY_SETTINGS_TARGET_ATTRIBUTE, holidaySettingsWindowPainter } from './holiday-settings-drawing'
 import { SEARCH_WORD_ROW, searchWindowPainter, type TableWindowIdentity, type TableWindowView } from './search-window-drawing'
-import { WINDOW_GRAB_ATTRIBUTE, type PointAsked } from './window-frame-drawing'
 import {
   glyphStyle,
   entryStyle,
@@ -631,9 +631,10 @@ function readScreenPartAttributes(first: Element | null, root: Element) {
   let entry: string | null = null, format: string | null = null, group: string | null = null
   let uid: string | null = null, panel: string | null = null, part: string | null = null
   let dismissKey: string | null = null, answer: string | null = null, axis: string | null = null
-  let onImportReportDismiss = false, onGrabStrip = false
+  let onImportReportDismiss = false, onGrabStrip = false, isBesideEntry = false
   while (node !== null && node !== root) {
     entry = entry ?? node.getAttribute('data-icon')
+    if (entry === null && node.getAttribute(ROW_ENTRY_ATTRIBUTE) !== null) [entry, isBesideEntry] = [node.getAttribute(ROW_ENTRY_ATTRIBUTE), true]
     format = format ?? node.getAttribute('data-format')
     group = group ?? node.getAttribute('data-group-id')
     uid = uid ?? node.getAttribute('data-uid')
@@ -646,7 +647,7 @@ function readScreenPartAttributes(first: Element | null, root: Element) {
     part = outerPartOf(part, node.getAttribute('data-role'))
     node = node.parentElement
   }
-  return { isRootReached: node === root, part, entry, format, group, uid, panel, dismissKey, answer, onGrabStrip, axis, onImportReportDismiss }
+  return { isRootReached: node === root, part, entry, format, group, uid, panel, dismissKey, answer, onGrabStrip, axis, onImportReportDismiss, isBesideEntry }
 }
 
 /** @purity pure */
@@ -899,7 +900,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
     if (typeof ask !== 'function') return null
 
     const first: Element | null = ask.call(host, x, y)
-    const { isRootReached, part, entry, format, group, uid, panel, dismissKey, answer, onGrabStrip, axis, onImportReportDismiss } =
+    const { isRootReached, part, entry, format, group, uid, panel, dismissKey, answer, onGrabStrip, axis, onImportReportDismiss, isBesideEntry } =
       readScreenPartAttributes(first, root)
     if (!isRootReached || part === null) return windowsAnswerAt({ x, y, first, walked: hyperlinkMarkPartOf(first) })
     return windowsAnswerAt({ x, y, first, walked: closeOnlyTitledGrabOf(modalLayer, first, {
@@ -914,6 +915,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
       notificationDismissKey: dismissKey,
       ...(answer === null ? {} : { confirmationAnswer: answer }),
       ...(onImportReportDismiss ? { isImportReportDismiss: true } : {}),
+      ...(isBesideEntry ? { isBesideEntry: true } : {}),
       ...notificationBoxOf(first), ...holidaySettingsTargetOf(first),
     }) })
   }
@@ -943,7 +945,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
 
   // Why: focusPropertyField travels on the wiring: the IF-9 cell of table T-065 names exactly these.
   return {
-    showScreenView,
+    showScreenView: /** @purity non-pure */ (view) => drawnKeepingTabbedButton(root, () => showScreenView(view)),
     readFieldCommit: fieldEditing.readFieldCommit,
     readScreenPartAt,
     readFieldEditPhaseChanges: fieldEditing.readFieldEditPhaseChanges,
@@ -1330,7 +1332,7 @@ const NOT_STORED_CHROME_SCALE: {
 const NOT_STORED_TYPEFACES: {
   readonly 'S-246': string
 } = {
-  'S-246': '"Yu Gothic UI", "Yu Gothic", YuGothic, "BIZ UDPGothic", sans-serif',
+  'S-246': '"Yu Gothic UI", "Yu Gothic", YuGothic, "BIZ UDPGothic", "Hiragino Sans", "Noto Sans JP", "Noto Sans CJK JP", "IPAexGothic", "IPAGothic", sans-serif',
 }
 
 // Spec: T-236, S-73

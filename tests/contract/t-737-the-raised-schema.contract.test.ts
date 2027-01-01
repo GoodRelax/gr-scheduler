@@ -68,13 +68,15 @@ describe('T-737 -- the raised schema belongs to no language', () => {
   })
 
   // Spec: IMPS-1368
-  it('IMPS-1368: a column description is the en of its schemaNote in erd.json, a documentSettings key description the en of its settings row', () => {
+  it('IMPS-1368: a column description is the en of its schemaNote in erd.json and its fileRule, a documentSettings key description the en of its settings row', () => {
     let compared = 0
     for (const entity of ERD.entities as any[]) {
       const home = entity.name === 'ScheduleDocument' ? SCHEMA : SCHEMA.$defs[entity.name]
       for (const column of (entity.columns ?? []) as any[]) {
         if (column.schemaNote?.en === undefined || home?.properties?.[column.name] === undefined) continue
-        expect(home.properties[column.name].description, `${entity.name}.${column.name}`).toMatch(printedFrom(column.schemaNote.en))
+        // Why: the document schema prints a fileRule after the en (CR-974).
+        const told = [column.schemaNote.en, column.schemaNote.fileRule].filter((one) => one !== undefined).join(' ')
+        expect(home.properties[column.name].description, `${entity.name}.${column.name}`).toMatch(printedFrom(told))
         compared += 1
       }
     }

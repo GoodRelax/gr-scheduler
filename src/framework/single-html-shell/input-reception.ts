@@ -8,6 +8,7 @@ import type { Selection } from '../../entity/document-model/selection/selection'
 import { regionAtPointer, type ScreenRegions } from '../../entity/layout-engine/screen-regions/screen-regions'
 import {
   dualCursorFollowingIn,
+  isEditingFieldIn,
   isQuestionAskedIn,
   standingNotificationsIn,
   type ScreenSession,
@@ -627,6 +628,14 @@ function applyHeldZoomNotchesBefore(parts: FrameLoopParts, input: HumanInput, fr
   return false
 }
 
+// Spec: IMPS-2370, SK-19, NT-8
+// Why: the browser then clicks the button, and the press arrives as the pointer input of that click.
+/** @purity pure */
+function isKeyLeftToTabbedButton(input: HumanInput, session: ScreenSession, isNotificationStanding: boolean): boolean {
+  if (input.kind !== 'key' || input.isOnTabbedButton !== true) return false
+  return input.key !== KEY.enter || (!isNotificationStanding && !isEditingFieldIn(session))
+}
+
 /** @purity non-pure */
 export function receiveInput(parts: FrameLoopParts, input: HumanInput): void {
   const frame = receiveArrival(parts, input)
@@ -634,6 +643,11 @@ export function receiveInput(parts: FrameLoopParts, input: HumanInput): void {
   const notificationsBefore = parts.readSession().notifications
   const isNotificationStandingOnArrival = spendNotificationRungFirst(parts, input, frame)
   const hasSettledFieldEntry = spendFieldCommit(parts, frame)
+  if (isKeyLeftToTabbedButton(input, parts.readSession(), isNotificationStandingOnArrival)) {
+    if (hasSettledFieldEntry) parts.ask()
+    recordLine(parts, parts.interactionRecorder, 'done', `spent=tabbedButton frame=${hasSettledFieldEntry}`)
+    return
+  }
   if (leaveWheelToHost(parts, input) || spendParentTaskChoice(parts, input, frame)) return
   const partBefore = parts.underPointer.part()
   const grabBefore = parts.underPointer.grab()
@@ -653,6 +667,11 @@ export function receiveInput(parts: FrameLoopParts, input: HumanInput): void {
 export function isBrowserDefaultStopped(parts: FrameLoopParts, input: HumanInput): boolean {
   const frame = parts.readValues()
   if (frame === null) return false
+  if (input.kind === 'key' && input.isOnTabbedButton === true) {
+    // Trap: the Tab that left a field ended its edit unread; read late, the first Enter is spent on no one.
+    drainFieldEditPhaseChanges(parts, frame)
+    return !isKeyLeftToTabbedButton(input, parts.readSession(), standingNotificationsIn(parts.readSession()).length > 0)
+  }
   const context = parts.collectInputContext(frame)
   // Trap: answers first the presses receiveInput spends before commandFromInput sees them;
   // otherwise an Esc spent there also leaves full screen (IN-4a, FR-071).
