@@ -199,13 +199,26 @@ function focusMarkAmong(host: Document, layer: Element, marks: readonly string[]
   return marks.map((name) => [name, active.getAttribute(name)] as const)
 }
 
+/** @purity semi-pure-mutable */
+function twinAmong(layer: Element, mark: FocusMark): HTMLElement | undefined {
+  const controls = [...layer.querySelectorAll<HTMLElement>('input, button, select')]
+  return controls.find((node) => mark.every(([name, value]) => node.getAttribute(name) === value))
+}
+
 /** @purity non-pure */
 function focusTwinAmong(layer: Element, mark: FocusMark, wordFieldAttribute: string): void {
   if (mark === WINDOW_FOCUS_MARK) return focusWindowRoot(layer)
-  const controls = [...layer.querySelectorAll<HTMLElement>('input, button, select')]
-  const twin = controls.find((node) => mark.every(([name, value]) => node.getAttribute(name) === value))
-  const target = twin ?? layer.querySelector<HTMLElement>(`[${wordFieldAttribute}]`)
+  const target = twinAmong(layer, mark) ?? layer.querySelector<HTMLElement>(`[${wordFieldAttribute}]`)
   target?.focus({ preventScroll: true })
+}
+
+// Why: rows written again by a scroll take the focused entry with them; a row no longer drawn leaves the focus nowhere.
+/** @purity non-pure */
+function rowsWrittenKeepingFocus(host: Document, box: Element, marks: readonly string[], writeRows: () => void): void {
+  const mark = focusMarkAmong(host, box, marks)
+  writeRows()
+  if (mark === null || isInside(box, host.activeElement)) return
+  twinAmong(box, mark)?.focus({ preventScroll: true })
 }
 
 // Spec: IN-4, SV-14
@@ -227,6 +240,9 @@ export function windowFocusOf(marks: readonly string[], wordFieldAttribute: stri
       if (putBack !== null) return putBack() ? undefined : focusWindowRoot(layer)
       focusTwinIn(layer, mark)
     },
+
+    /** @purity non-pure */
+    rowsKeepingFocus: (host: Document, box: Element, writeRows: () => void): void => rowsWrittenKeepingFocus(host, box, marks, writeRows),
 
     // Spec: IN-4, IF-9, SV-2, SV-7
     // Trap: no focus listener (T-078); the shell asks on every input before the key lands, so the first ask after

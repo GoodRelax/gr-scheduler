@@ -3045,7 +3045,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `UID_JOIN` | file only | const | `src/framework/dom-screen-surface/search-window-drawing.ts#UID_JOIN` | -- | const UID_JOIN = ',' |
 | `unmeasuredSizing` | file only | function | `src/framework/dom-screen-surface/table-window-grid-drawing.ts#unmeasuredSizing` | -- | function unmeasuredSizing(fontPx: number): ColumnSizing |
 | `VISIBILITY_COLUMNS` | file only | const | `src/framework/dom-screen-surface/search-window-drawing.ts#VISIBILITY_COLUMNS` | -- | const VISIBILITY_COLUMNS: readonly string[] = ['SQ-10', 'DT-8', 'RQ-1'] |
-| `VISIBILITY_KEY_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/search-window-drawing.ts#VISIBILITY_KEY_ATTRIBUTE` | -- | const VISIBILITY_KEY_ATTRIBUTE = 'data-visibility-key' |
 | `windowStyle` | file only | function | `src/framework/dom-screen-surface/search-window-drawing.ts#windowStyle` | -- | function windowStyle(): string |
 | `wordFieldElement` | file only | function | `src/framework/dom-screen-surface/search-window-drawing.ts#wordFieldElement` | -- | function wordFieldElement(host: Document, word: string, fontPx: number): HTMLElement |
 | `DROP_CUE_WORDS_STYLE` | file only | const | `src/framework/dom-screen-surface/shared-styles-drawing.ts#DROP_CUE_WORDS_STYLE` | -- | const DROP_CUE_WORDS_STYLE = `padding:0.5em 0.75em;background:${PAINT.ground};color:${PAINT.ink};` + `border:1px solid ${PAINT.rule};pointer-events:none;` //... |
@@ -3071,6 +3070,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `SEARCH_FILTER_VALUE_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/table-filter-menu-drawing.ts#SEARCH_FILTER_VALUE_ATTRIBUTE` | -- | const SEARCH_FILTER_VALUE_ATTRIBUTE = 'data-search-filter-value' |
 | `SearchFilterMenuView` | file only | type | `src/framework/dom-screen-surface/table-filter-menu-drawing.ts#SearchFilterMenuView` | -- | type SearchFilterMenuView = NonNullable<SearchWindowView['filterMenu']> |
 | `SearchFilterValueView` | file only | type | `src/framework/dom-screen-surface/table-filter-menu-drawing.ts#SearchFilterValueView` | -- | type SearchFilterValueView = Extract<SearchFilterMenuView, { kind: 'values' }>['values'][number] |
+| `VISIBILITY_KEY_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/table-filter-menu-drawing.ts#VISIBILITY_KEY_ATTRIBUTE` | -- | const VISIBILITY_KEY_ATTRIBUTE = 'data-visibility-key' |
 | `withPressedWindowFilter` | file only | function | `src/framework/dom-screen-surface/table-filter-menu-drawing.ts#withPressedWindowFilter` | -- | function withPressedWindowFilter(answer: ScreenPart \| null, first: Element \| null, layer: Element, listedValues: () => readonly string[] \| null): ScreenPart ... |
 | `CELL_RULE_PX` | file only | const | `src/framework/dom-screen-surface/table-row-window.ts#CELL_RULE_PX` | -- | const CELL_RULE_PX = 1 |
 | `rowPxGuessOf` | file only | function | `src/framework/dom-screen-surface/table-row-window.ts#rowPxGuessOf` | -- | function rowPxGuessOf(fontPx: number): number |

@@ -33,10 +33,10 @@ function clippedReport(column = 'DT-7') {
   button.setAttribute('data-icon', 'IC-154')
   report.append(line, oppositePane, blank, button)
   const tips = reportCellTooltips(host, report, layer, SETTINGS_CONSTANTS.iconHintDelayMs)
-  const send = (type: string, target: HTMLElement, relatedTarget: HTMLElement | null = null) => {
+  const send = (type: string, target: HTMLElement, relatedTarget: HTMLElement | null = null, at: { clientX?: number; clientY?: number } = {}) => {
     const node = report as unknown as FakeElement
     const listener = world.registrations.find((one) => one.node === node && one.type === type)!.listener
-    listener({ type, target: target as unknown as FakeElement, relatedTarget, currentTarget: node, defaultPrevented: false } as never)
+    listener({ type, target: target as unknown as FakeElement, relatedTarget, currentTarget: node, defaultPrevented: false, ...at } as never)
   }
   return { layer, entry, cell, other, blank, button, tips, send, world }
 }
@@ -127,6 +127,44 @@ describe('report cell text', () => {
     expect(layer.textContent).toBe(cell.textContent)
   })
 
+  it('SCN-778 the scroll of the focus itself moves the text to where its cell now stands', () => {
+    const { layer, cell, send, entry } = clippedReport()
+    const standAt = (left: number, top: number) => Object.assign(cell, { getBoundingClientRect: () => ({ left, right: left + 100, top, bottom: top + 20, width: 100, height: 20 }) })
+    const placeSeen = () => { const { left, top } = (layer.children[0] as HTMLElement).style; return [left, top] }
+    Object.assign(layer, { getBoundingClientRect: () => ({ left: 0, right: 1000, top: 0, bottom: 1000, width: 1000, height: 1000 }) })
+    standAt(700, 300)
+    send('focusin', entry)
+    expect(placeSeen()).toEqual(['700px', '320px'])
+    standAt(200, 60)
+    send('scroll', entry)
+    expect(layer.textContent).toBe(cell.textContent)
+    expect(placeSeen()).toEqual(['200px', '80px'])
+  })
+
+  it('SCN-778 a cell scrolled under a still pointer leaves the focused text; a moved pointer takes it', () => {
+    const { layer, cell, other, send, entry } = clippedReport()
+    send('pointermove', other, null, { clientX: 5, clientY: 5 })
+    send('focusin', entry)
+    send('pointerover', other, null, { clientX: 5, clientY: 5 })
+    vi.advanceTimersByTime(delayMs)
+    expect(layer.textContent).toBe(cell.textContent)
+    send('pointerover', other, null, { clientX: 5, clientY: 9 })
+    vi.advanceTimersByTime(delayMs)
+    expect(layer.textContent).toBe(other.textContent)
+  })
+
+  it.each(['wheel', 'pointerdown'])('rows written again after a %s focus the same box without raising its text', (hand) => {
+    const { layer, cell, blank, send, entry } = clippedReport()
+    send('focusin', entry)
+    send(hand, blank)
+    send('scroll', blank)
+    send('focusin', entry)
+    expect(layer.textContent).toBe('')
+    send('keydown', entry)
+    send('focusin', entry)
+    expect(layer.textContent).toBe(cell.textContent)
+  })
+
   it('SCN-791 uses the space below, above or from the top in order', () => {
     const room = { width: 640, height: 300 }
     const cell = { left: 500, right: 600, top: 210, bottom: 240 }
@@ -166,8 +204,11 @@ const REACH: Readonly<Record<State, (at: ReportStage) => void>> = {
 function stateSeen({ layer, cell, entry, send }: ReportStage, isRaisedByFocus: boolean): State {
   if (layer.textContent === '') {
     if (vi.getTimerCount() > 0) return 'waiting'
-    if (isRaisedByFocus) send('focusin', entry)
-    else send('pointerover', cell)
+    // Why: a key was pressed before the focus moved; without one the focus is a redraw's.
+    if (isRaisedByFocus) {
+      send('keydown', entry)
+      send('focusin', entry)
+    } else send('pointerover', cell)
     return vi.getTimerCount() > 0 || layer.textContent !== '' ? 'hidden' : 'dismissed'
   }
   send('pointerout', cell)
@@ -184,7 +225,9 @@ const HAPPENINGS: Readonly<Record<string, readonly [(at: ReportStage) => void, r
   'the focus leaves the row': [({ send, entry }) => send('focusout', entry), ['hidden', 'waiting', 'hovered', 'hidden', 'dismissed']],
   'the delay elapses': [() => vi.advanceTimersByTime(DELAY_MS), ['hidden', 'hovered', 'hovered', 'focused', 'dismissed']],
   'Esc is pressed': [({ tips }) => tips.dismissReportTooltip(), ['hidden', 'waiting', 'dismissed', 'dismissed', 'dismissed']],
-  'the table scrolls': [({ send, cell }) => send('scroll', cell), ['hidden', 'hidden', 'hidden', 'hidden', 'dismissed']],
+  'the wheel scrolls the table': [({ send, cell }) => { send('wheel', cell); send('scroll', cell) }, ['hidden', 'hidden', 'hidden', 'hidden', 'dismissed']],
+  'a key scrolls the table': [({ send, entry }) => { send('keydown', entry); send('scroll', entry) }, ['hidden', 'hidden', 'hidden', 'hidden', 'dismissed']],
+  'the focus scrolls its entry into view': [({ send, cell }) => send('scroll', cell), ['hidden', 'hidden', 'hidden', 'focused', 'dismissed']],
   'the report is drawn again': [({ tips }) => tips.clear(), ['hidden', 'hidden', 'hidden', 'hidden', 'dismissed']],
 }
 

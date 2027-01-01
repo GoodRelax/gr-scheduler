@@ -14,7 +14,7 @@ import {
   part,
 } from './dom-screen-surface'
 import { CELL_RULE_PX, rowPxGuessOf, rowsShownAtOpen, type RowsShown } from './table-row-window'
-import { SEARCH_FILTER_COLUMN_ATTRIBUTE } from './table-filter-menu-drawing'
+import { SEARCH_FILTER_COLUMN_ATTRIBUTE, VISIBILITY_KEY_ATTRIBUTE } from './table-filter-menu-drawing'
 import { fixControlOf } from './delay-fix-cells-drawing'
 import {
   CELL_PADDING_EM,
@@ -33,7 +33,6 @@ import {
   NO_BORDER_ATTRIBUTE,
   HEADING_WORD_STYLE,
   SHOWN_ALL_ATTRIBUTE,
-  VISIBILITY_KEY_ATTRIBUTE,
   type DrawnRow,
   SEARCH_JUMP_TASK_ATTRIBUTE,
   SEARCH_JUMP_RELATED_ATTRIBUTE,

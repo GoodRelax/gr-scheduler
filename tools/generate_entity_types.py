@@ -2812,6 +2812,46 @@ def not_stored_block(name):
     return '\n'.join(out)
 
 
+# ---- table T-206's four report marks: shapes stated in words and paths ----
+#
+# CR-980: S-658 / S-659 are one path each, which not_stored_cell reads. S-661
+# states a face, two eyes and a mouth, and S-662 a path and its edge, in one
+# cell each, so their numbers are read out of the sentence here. A cell whose
+# wording no longer fits stops the run; nothing is guessed.
+REPORT_MARK_FACE = re.compile(
+    r'^顔: 中心 \(([\d.]+), ([\d.]+)\)・半径 ([\d.]+) の円。'
+    r'目: 中心 \(([\d.]+), ([\d.]+)\) と \(([\d.]+), ([\d.]+)\)・半径 ([\d.]+) の円。'
+    r"口: `([^`'\\]+)`（太さ ([\d.]+)、端は丸）$")
+REPORT_MARK_TEAR = re.compile(r"^`([^`'\\]+)`（縁の太さ ([\d.]+)）$")
+
+
+def report_mark_shapes_block():
+    """The shapes of the report's own marks (RM-2, RM-3 and RM-7 of table T-774)."""
+    doc = json.load(io.open(SETTINGS, encoding='utf-8'))
+    rows = {r['id']: r for b in doc['blocks'] if b.get('id') == 'T-206' for r in b['rows']}
+    face = REPORT_MARK_FACE.match(rows['S-661']['default']['ja'])
+    tear = REPORT_MARK_TEAR.match(rows['S-662']['default']['ja'])
+    if face is None or tear is None:
+        raise SystemExit('table T-206 rows S-661 / S-662 no longer state the face and '
+                         'the tear the way report_mark_shapes_block reads them')
+    x, y, radius, lx, ly, rx, ry, eye, mouth, width = face.groups()
+    return NEWLINE.join([
+        '// Spec: T-206, T-774',
+        'export const NOT_STORED_REPORT_MARK_SHAPES = {',
+        "  'S-658': '%s'," % not_stored_string('S-658'),
+        "  'S-659': '%s'," % not_stored_string('S-659'),
+        "  'S-661': {",
+        '    face: { x: %s, y: %s, radius: %s },' % (x, y, radius),
+        '    eyes: [{ x: %s, y: %s }, { x: %s, y: %s }],' % (lx, ly, rx, ry),
+        '    eyeRadius: %s,' % eye,
+        "    mouth: '%s'," % mouth,
+        '    mouthWidth: %s,' % width,
+        '  },',
+        "  'S-662': { tear: '%s', edgeWidth: %s }," % tear.groups(),
+        '} as const',
+    ])
+
+
 # ---- table T-217's one row: a HighlightBox's own default, not a setting ----
 #
 # ⛔ NOT `not_stored_block`, AND NOT BECAUSE OF A DIFFERENT REASON THAN THE
@@ -3980,6 +4020,10 @@ TARGETS = [
     (os.path.join(ADAPTER, 'screen-renderer', 'search-window.ts'),
      lambda _erd: progress_status_order_block(),
      ['docs/spec/_source/glossary.json (the terms under progressStatus, table T-019a)']),
+    # CR-980: the shapes of the report's own marks, in the unit that draws them.
+    (os.path.join(ADAPTER, 'screen-renderer', 'table-window.ts'),
+     lambda _erd: report_mark_shapes_block(),
+     ['docs/spec/_source/settings.json (table T-206)']),
     (os.path.join(MODEL, 'screen-state', 'screen-state.ts'),
      lambda _erd: search_window_font_sizes_block(),
      ['docs/spec/_source/settings.json (table T-333)']),
