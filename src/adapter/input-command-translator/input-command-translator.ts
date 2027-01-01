@@ -405,9 +405,10 @@ export function browserKept(answer: TranslatedInput): TranslatedInput {
   return { action: answer.action, isBrowserDefaultStopped: false }
 }
 
+// Spec: IMPS-2424
 /** @purity pure */
-function isCtrlHeld(modifiers: InputModifiers): boolean {
-  return modifiers.isCtrlPressed || modifiers.isMetaPressed
+export function isControlOrCommandPressed(isControlPressed: boolean, isMetaPressed: boolean): boolean {
+  return isControlPressed || isMetaPressed
 }
 
 /** @purity pure */
@@ -417,7 +418,11 @@ export function isCombo(
   isShiftWanted: boolean,
   isAltWanted: boolean,
 ): boolean {
-  return isCtrlHeld(modifiers) === isCtrlWanted && modifiers.isShiftPressed === isShiftWanted && modifiers.isAltPressed === isAltWanted
+  return (
+    isControlOrCommandPressed(modifiers.isCtrlPressed, modifiers.isMetaPressed) === isCtrlWanted &&
+    modifiers.isShiftPressed === isShiftWanted &&
+    modifiers.isAltPressed === isAltWanted
+  )
 }
 
 /** @purity pure */

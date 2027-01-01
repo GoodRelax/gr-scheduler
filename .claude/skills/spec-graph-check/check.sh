@@ -1431,7 +1431,9 @@ section "98  src/ looks a screen word up by its row ID, never by a glossary key 
 # Rule 03 section 1 (JDG-3836, JDG-3837): renaming a screen word is a data
 # change only. Hand-written src/ may not read glossary.json (its key changes
 # on every rename), and may not spell a label of display-words.json as a
-# string literal. A bare literal equal to a glossary key is not counted: 1563
+# string literal, nor spell a key name that changes with the primary modifier
+# (IMPS-2423: Ctrl, Cmd, Alt, Option) anywhere in one -- that count is zero,
+# with no baseline line. A bare literal equal to a glossary key is not counted: 1563
 # of them in src/ are field names and identifiers. Labels shaped like an
 # identifier (the settings rows) or holding no letter (+) are not words.
 # Literals an outside standard or platform names (MSPDI elements, DOM key
@@ -1440,7 +1442,8 @@ section "98  src/ looks a screen word up by its row ID, never by a glossary key 
 # glossary-lookup 0, word-literal 7 ("Resource List" x5, "Command Palette"
 # x2), held as a ratchet in screen-words-in-code-baseline.txt. MEASURED by
 # breaking it (--self-test): an English label, a Japanese label written as an
-# escape, and a glossary import with an index each go red; an
+# escape, a glossary import with an index, and a key name in a sentence, in a
+# template or touching Japanese each go red; a key name mark, an
 # identifier-shaped label, "+" and a generated region stay green.
 node "$HERE/check-screen-words-in-code.mjs" --self-test >/dev/null || { echo "FAIL the self-test of check-screen-words-in-code.mjs"; failed; }
 node "$HERE/check-screen-words-in-code.mjs" || failed

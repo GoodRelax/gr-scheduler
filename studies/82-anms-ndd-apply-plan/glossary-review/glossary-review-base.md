@@ -11,9 +11,9 @@
 | 画面に出る語 | 0 |
 | MCP の説明だけに出る語 | 0 |
 | 外との約束の群にあり、凍結した契約で突き合わなかった語 | 2 |
-| 仕様とコードの中だけの語 | 457 |
+| 仕様とコードの中だけの語 | 459 |
 | 確かめ済み（拠り所あり） | 1333 |
-| 計 | 1792 |
+| 計 | 1794 |
 
 ## 画面に出る語（0 語）
 
@@ -32,7 +32,7 @@
 | 1 | `reasonSaveFolderNotAllowed` | saveFolderNotAllowed | saveFolderNotAllowed | reason | 断りと理由 | The person did not allow GoodRelax Scheduler Relay to save files in the folder of the full path, or the AI app cannot ask the person. |
 | 2 | `reasonZeroLengthTask` | zeroLengthTask | zeroLengthTask | reason | 断りと理由 | The command would make a task of zero length that is not a milestone: finish is the same instant as start. |
 
-## 仕様とコードの中だけの語（457 語）
+## 仕様とコードの中だけの語（459 語）
 
 | # | キー | 英語の名 | 日本語の名 | 持ち主 | 群 | 意味（英語） |
 | ---: | --- | --- | --- | --- | --- | --- |
@@ -461,38 +461,40 @@
 | 423 | `rasterizer` | Rasterizer | Rasterizer |  | adapter の層 | The interface that turns an SVG picture into a PNG image; the framework layer implements it. |
 | 424 | `imageExporterExportSvg` | exportSvg | exportSvg | ImageExporter | adapter の層 | Builds the SVG picture that is exported. |
 | 425 | `inputCommandTranslator` | InputCommandTranslator | InputCommandTranslator |  | adapter の層 | Turns pointer and keyboard input into one operation. Declares InputSource. (src/adapter/input-command-translator) |
-| 426 | `humanInput` | HumanInput | HumanInput |  | adapter の層 | One input from a person: a pointer, wheel or key input. |
-| 427 | `pointerInput` | PointerInput | PointerInput |  | adapter の層 | One pointer input: its phase, button, position, modifier keys and click count. |
-| 428 | `mcpToolTranslator` | McpToolTranslator | McpToolTranslator |  | adapter の層 | Maps MCP tool calls and answers to and from the Agent API members; runs in the relay process, not in the page. (src/adapter/mcp-tool-translator) |
-| 429 | `screenRenderer` | ScreenRenderer | ScreenRenderer |  | adapter の層 | Builds the description of the UI parts outside the schedule. Declares ScreenSurface. (src/adapter/screen-renderer) |
-| 430 | `appHeaderItems` | AppHeaderItems | AppHeaderItems |  | adapter の層 | What the App Header shows: the branding, the Project Title, the opened file name, when it was saved, and the header icons. |
-| 431 | `displayLanguage` | DisplayLanguage | DisplayLanguage |  | adapter の層 | The language the screen is shown in: ja or en. |
-| 432 | `fieldCommit` | FieldCommit | FieldCommit |  | adapter の層 | A value a person confirmed in a field: the row of the field, which field, and the text. |
-| 433 | `fieldEditPhaseChange` | FieldEditPhaseChange | FieldEditPhaseChange |  | adapter の層 | A notification that the editing of a field began or ended. |
-| 434 | `horizontalScrollExtent` | HorizontalScrollExtent | HorizontalScrollExtent |  | adapter の層 | The horizontal extent of the content and the view together, used by the scrollbars. |
-| 435 | `screenPart` | ScreenPart | ScreenPart |  | adapter の層 | Which part of the screen something is: the part name and, where it applies, its icon, export format, task group, resource or panel. |
-| 436 | `screenSurface` | ScreenSurface | ScreenSurface |  | adapter の層 | The interface that puts the screen view on the page and reads back the field edits; the framework layer implements it. |
-| 437 | `screenView` | ScreenView | ScreenView |  | adapter の層 | The description of every UI part outside the schedule drawing, in the screen language. |
-| 438 | `searchFilterChange` | SearchFilterChange | SearchFilterChange |  | adapter の層 | A change to a column filter of the Search Window; it names its column. |
-| 439 | `taskGroupTitle` | TaskGroupTitle | TaskGroupTitle |  | adapter の層 | One task group title as laid out in the Task Group Panel: its box, indent, font size and label. |
-| 440 | `verticalScrollExtent` | VerticalScrollExtent | VerticalScrollExtent |  | adapter の層 | The vertical extent of the content and the view together, used by the scrollbars. |
-| 441 | `windowSizeMode` | WindowSizeMode | WindowSizeMode |  | adapter の層 | How a Tool Window is shown: normal, minimized or maximized. |
-| 442 | `taskGroupTitleFontPxOf` | taskGroupTitleFontPxOf | taskGroupTitleFontPxOf |  | adapter の層 | The font size in pixels of a task group title at a given depth. |
-| 443 | `svgRenderer` | SvgRenderer | SvgRenderer |  | adapter の層 | Builds the SVG string from geometry, then hands it over. Declares SvgSurface. (src/adapter/svg-renderer) |
-| 444 | `svgSurface` | SvgSurface | SvgSurface |  | adapter の層 | The interface that puts the SVG picture on the page; the framework layer implements it. |
-| 445 | `viewerValues` | ViewerValues | ViewerValues |  | adapter の層 | The screen values the picture reads, such as the theme and the guide cursor. |
-| 446 | `colorOf` | colorOf | colorOf |  | adapter の層 | The color drawn for a color row of the settings, for a theme hue, light or dark, and monochrome or not. |
-| 447 | `svgFromSchedule` | svgFromSchedule | svgFromSchedule |  | adapter の層 | Builds the SVG picture of the schedule from the Schedule Data, the settings, the layout, the geometry and the selection. |
-| 448 | `browserClipboard` | BrowserClipboard | BrowserClipboard |  | framework の層 | Writes to the clipboard. (src/framework/browser-clipboard) |
-| 449 | `canvasRasterizer` | CanvasRasterizer | CanvasRasterizer |  | framework の層 | Turns SVG into a raster image. (src/framework/canvas-rasterizer) |
-| 450 | `domInputSource` | DomInputSource | DomInputSource |  | framework の層 | Delivers pointer and keyboard events. (src/framework/dom-input-source) |
-| 451 | `domScreenSurface` | DomScreenSurface | DomScreenSurface |  | framework の層 | Puts that description on the page. (src/framework/dom-screen-surface) |
-| 452 | `domSvgSurface` | DomSvgSurface | DomSvgSurface |  | framework の層 | Puts the SVG string on screen. (src/framework/dom-svg-surface) |
-| 453 | `fileSystemAccessFileStore` | FileSystemAccessFileStore | FileSystemAccessFileStore |  | framework の層 | Reads and writes files and keeps the handle. (src/framework/file-system-access-file-store) |
-| 454 | `mcpRelayServer` | McpRelayServer | McpRelayServer |  | framework の層 | Carries an MCP client's calls to the page it served on 127.0.0.1 and holds the key, the connected page, the pending calls and the queued notices. (src/framework/mcp-relay-server) |
-| 455 | `singleHtmlShell` | SingleHtmlShell | SingleHtmlShell |  | framework の層 | Boots the page, wires every part together, holds the slot of the embedded document and installs the point where the Agent API is exposed. (src/framework/single-html-shell) |
-| 456 | `aiAgent` | AI Agent | AI エージェント |  | Agent API そのもの | AI Agent: a program, driven by an AI model, that calls the Agent API of GRS to read and edit the open document for a person. It is the caller; GRS holds no AI. |
-| 457 | `aiApp` | AI App | AI のアプリ |  | Agent API そのもの | AI App: the application in which a person talks with an AI, outside GRS. A person may hand it a picture of a schedule, and it may host an AI agent that calls the Agent API. GRS does not talk to it except through that agent. |
+| 426 | `isControlOrCommandPressed` | Control or Command pressed | Control か Command を押している |  | adapter の層 | True when Control, Command or both are pressed with the key, pointer or wheel input. The same answer is used on every kind of computer. |
+| 427 | `humanInput` | HumanInput | HumanInput |  | adapter の層 | One input from a person: a pointer, wheel or key input. |
+| 428 | `pointerInput` | PointerInput | PointerInput |  | adapter の層 | One pointer input: its phase, button, position, modifier keys and click count. |
+| 429 | `mcpToolTranslator` | McpToolTranslator | McpToolTranslator |  | adapter の層 | Maps MCP tool calls and answers to and from the Agent API members; runs in the relay process, not in the page. (src/adapter/mcp-tool-translator) |
+| 430 | `screenRenderer` | ScreenRenderer | ScreenRenderer |  | adapter の層 | Builds the description of the UI parts outside the schedule. Declares ScreenSurface. (src/adapter/screen-renderer) |
+| 431 | `appHeaderItems` | AppHeaderItems | AppHeaderItems |  | adapter の層 | What the App Header shows: the branding, the Project Title, the opened file name, when it was saved, and the header icons. |
+| 432 | `displayLanguage` | DisplayLanguage | DisplayLanguage |  | adapter の層 | The language the screen is shown in: ja or en. |
+| 433 | `primaryModifier` | Primary Modifier | 主の修飾キー |  | adapter の層 | The modifier key that the screen names where tables T-023 and T-036 write Ctrl: Control or Command. Decided once, when the page opens. |
+| 434 | `fieldCommit` | FieldCommit | FieldCommit |  | adapter の層 | A value a person confirmed in a field: the row of the field, which field, and the text. |
+| 435 | `fieldEditPhaseChange` | FieldEditPhaseChange | FieldEditPhaseChange |  | adapter の層 | A notification that the editing of a field began or ended. |
+| 436 | `horizontalScrollExtent` | HorizontalScrollExtent | HorizontalScrollExtent |  | adapter の層 | The horizontal extent of the content and the view together, used by the scrollbars. |
+| 437 | `screenPart` | ScreenPart | ScreenPart |  | adapter の層 | Which part of the screen something is: the part name and, where it applies, its icon, export format, task group, resource or panel. |
+| 438 | `screenSurface` | ScreenSurface | ScreenSurface |  | adapter の層 | The interface that puts the screen view on the page and reads back the field edits; the framework layer implements it. |
+| 439 | `screenView` | ScreenView | ScreenView |  | adapter の層 | The description of every UI part outside the schedule drawing, in the screen language. |
+| 440 | `searchFilterChange` | SearchFilterChange | SearchFilterChange |  | adapter の層 | A change to a column filter of the Search Window; it names its column. |
+| 441 | `taskGroupTitle` | TaskGroupTitle | TaskGroupTitle |  | adapter の層 | One task group title as laid out in the Task Group Panel: its box, indent, font size and label. |
+| 442 | `verticalScrollExtent` | VerticalScrollExtent | VerticalScrollExtent |  | adapter の層 | The vertical extent of the content and the view together, used by the scrollbars. |
+| 443 | `windowSizeMode` | WindowSizeMode | WindowSizeMode |  | adapter の層 | How a Tool Window is shown: normal, minimized or maximized. |
+| 444 | `taskGroupTitleFontPxOf` | taskGroupTitleFontPxOf | taskGroupTitleFontPxOf |  | adapter の層 | The font size in pixels of a task group title at a given depth. |
+| 445 | `svgRenderer` | SvgRenderer | SvgRenderer |  | adapter の層 | Builds the SVG string from geometry, then hands it over. Declares SvgSurface. (src/adapter/svg-renderer) |
+| 446 | `svgSurface` | SvgSurface | SvgSurface |  | adapter の層 | The interface that puts the SVG picture on the page; the framework layer implements it. |
+| 447 | `viewerValues` | ViewerValues | ViewerValues |  | adapter の層 | The screen values the picture reads, such as the theme and the guide cursor. |
+| 448 | `colorOf` | colorOf | colorOf |  | adapter の層 | The color drawn for a color row of the settings, for a theme hue, light or dark, and monochrome or not. |
+| 449 | `svgFromSchedule` | svgFromSchedule | svgFromSchedule |  | adapter の層 | Builds the SVG picture of the schedule from the Schedule Data, the settings, the layout, the geometry and the selection. |
+| 450 | `browserClipboard` | BrowserClipboard | BrowserClipboard |  | framework の層 | Writes to the clipboard. (src/framework/browser-clipboard) |
+| 451 | `canvasRasterizer` | CanvasRasterizer | CanvasRasterizer |  | framework の層 | Turns SVG into a raster image. (src/framework/canvas-rasterizer) |
+| 452 | `domInputSource` | DomInputSource | DomInputSource |  | framework の層 | Delivers pointer and keyboard events. (src/framework/dom-input-source) |
+| 453 | `domScreenSurface` | DomScreenSurface | DomScreenSurface |  | framework の層 | Puts that description on the page. (src/framework/dom-screen-surface) |
+| 454 | `domSvgSurface` | DomSvgSurface | DomSvgSurface |  | framework の層 | Puts the SVG string on screen. (src/framework/dom-svg-surface) |
+| 455 | `fileSystemAccessFileStore` | FileSystemAccessFileStore | FileSystemAccessFileStore |  | framework の層 | Reads and writes files and keeps the handle. (src/framework/file-system-access-file-store) |
+| 456 | `mcpRelayServer` | McpRelayServer | McpRelayServer |  | framework の層 | Carries an MCP client's calls to the page it served on 127.0.0.1 and holds the key, the connected page, the pending calls and the queued notices. (src/framework/mcp-relay-server) |
+| 457 | `singleHtmlShell` | SingleHtmlShell | SingleHtmlShell |  | framework の層 | Boots the page, wires every part together, holds the slot of the embedded document and installs the point where the Agent API is exposed. (src/framework/single-html-shell) |
+| 458 | `aiAgent` | AI Agent | AI エージェント |  | Agent API そのもの | AI Agent: a program, driven by an AI model, that calls the Agent API of GRS to read and edit the open document for a person. It is the caller; GRS holds no AI. |
+| 459 | `aiApp` | AI App | AI のアプリ |  | Agent API そのもの | AI App: the application in which a person talks with an AI, outside GRS. A person may hand it a picture of a schedule, and it may host an AI agent that calls the Agent API. GRS does not talk to it except through that agent. |
 
 ## 仕様の表（`tbl-glossary.md`）と辞書で名が違う語（21 語）
 

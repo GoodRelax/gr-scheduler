@@ -336,7 +336,8 @@ SCALE_ECHO_ENDS = ('max', 'min')
 # itself, which a chord spelled `Ctrl+Shift+...` cannot print as a bare plus.
 # HELD HERE, the same move as SCALE_ECHO_ENDS: FR-036 states the two in prose.
 # ⚠️ These are KEYS, not words.
-KEY_NOTATION_PARTS = ('alternative', 'plusKey')
+KEY_NOTATION_PARTS = ('alternative', 'plusKey', 'controlKey', 'commandKey', 'altKey', 'optionKey',
+                      'controlReloadKeys', 'commandReloadKeys')
 
 # The lines DC-3 of table T-029a (MUST) shows beside the pointer while the
 # Dual Cursor mode is on: the earlier date (left), the later date (right), and
@@ -1305,6 +1306,30 @@ def word_problems(where, word):
     return found
 
 
+# IMPS-2423 (MUST): a key name that changes with the primary modifier stands in
+# keyNotation alone; every other word points at it with one of these marks, and
+# only in the fields whose reader puts the name in.
+KEY_NAME_MARK = re.compile(r'\{(?:primaryModifier|alternateModifier|reloadKeys)\}')
+# A letter of Japanese is a word character to \b, so the edges are spelled out:
+# a key name that touches Japanese is found too. Control and Command count only
+# before a plus, for `Command Palette` is a screen word. Check 98
+# (check-screen-words-in-code.mjs) holds src/ to the same expression.
+BARE_KEY_NAME = re.compile(
+    r'(?<![A-Za-z0-9_])(?:(?:Ctrl|Cmd|Alt|Option)(?![A-Za-z0-9_])|(?:Control|Command)\s*\+)|[\u2303\u2318\u2325]')
+KEY_NAME_MARK_FIELDS = {'assignments': ('press',), 'questions': ('text',)}
+
+
+def key_name_problems(where, section, field, word):
+    """The key names a word spells out itself, and the marks nobody replaces."""
+    texts = [text for text in word.values() if isinstance(text, str)] if isinstance(word, dict) else []
+    found = []
+    if section != 'keyNotation' and any(BARE_KEY_NAME.search(text) for text in texts):
+        found.append('%s: spells a key name out; use a mark (IMPS-2423)' % where)
+    if field not in KEY_NAME_MARK_FIELDS.get(section, ()) and any(KEY_NAME_MARK.search(text) for text in texts):
+        found.append('%s: holds a key name mark that no reader replaces (IMPS-2423)' % where)
+    return found
+
+
 def problems(doc, wanted):
     """Everything that must hold before a single byte is written."""
     found = []
@@ -1330,6 +1355,8 @@ def problems(doc, wanted):
                 found.append('%s: an entry is not an object' % section)
                 continue
             where = '%s/%s' % (section, entry.get(key_field))
+            for field, word in entry.items():
+                found.extend(key_name_problems('%s/%s' % (where, field), section, field, word))
             for field in word_fields:
                 if field not in entry:
                     found.append('%s: no %s' % (where, field))

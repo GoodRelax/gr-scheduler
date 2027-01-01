@@ -238,7 +238,8 @@ def keys_of(row, table):
 def assignments_of(keys):
     """The keys of one cell as the roster carries them: one list per assignment,
     each holding its keys in order -- `Ctrl` ＋ `Y` ／ `Ctrl` ＋ `Shift` ＋ `Z`
-    becomes [["Ctrl", "Y"], ["Ctrl", "Shift", "Z"]].
+    becomes [["{primaryModifier}", "Y"], ["{primaryModifier}", "Shift", "Z"]]
+    (IMPS-2423).
 
     FR-036 (MUST, CR-770): the screen spells a chord `Ctrl+Y` in every language
     and joins two assignments with a word of the dictionary, so the roster
@@ -248,7 +249,8 @@ def assignments_of(keys):
     """
     if keys is None:
         return None
-    return [[key.strip() for key in chord.split(FULL_WIDTH_PLUS)]
+    marks = {'Ctrl': '{primaryModifier}', 'Alt': '{alternateModifier}'}
+    return [[marks.get(key.strip(), key.strip()) for key in chord.split(FULL_WIDTH_PLUS)]
             for chord in keys.split(ASSIGNMENT_SEPARATOR)]
 
 

@@ -221,7 +221,7 @@ function drawnHelp(
   preference: 'light' | 'dark' = 'light',
 ): Drawn {
   const session = sessionWith(screenLanguage, helpLanguage, true)
-  const modal = helpWindowFromSession(session, AREA)
+  const modal = helpWindowFromSession(session, 'Control', AREA)
   if (modal === null) throw new Error('the help is open but nothing describes it')
   const theme: ScreenTheme = { preference, hue: 214 }
   const built = wire(theme, { 'App Header': 37 })

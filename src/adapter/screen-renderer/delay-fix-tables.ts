@@ -36,7 +36,7 @@ import displayWords from './display-words.json'
 import exportFormats from './export-formats.json'
 import helpRoster from './help-roster.json'
 import propertyItems from './property-items.json'
-import type { CommandItem, DisplayLanguage, IconId } from './screen-renderer'
+import type { CommandItem, DisplayLanguage, IconId, PrimaryModifier } from './screen-renderer'
 import {
   ASPECT_WORDS,
   BLANK_WORD,
@@ -88,7 +88,7 @@ import {
   type WindowTable,
 } from './table-window'
 
-// Why: the key name of every word comes from keysWords, so a key name per system changes in that one place.
+// Why: the key name of every word comes from keysWords, so the primary modifier (IMPS-2421) changes it in that one place.
 const SAVE_KEYS = helpRoster.entries.find((entry) => entry.table === 'T-036' && entry.row === 'SK-11')?.keys ?? null
 
 export const CHECK_MARK = '\u2713'
@@ -574,23 +574,23 @@ const REASON_ROW_WORDS: ReadonlyMap<string, LanguageWord> = new Map(displayWords
 
 // Spec: RW-17, FR-155, NT-1, T-233, IMPS-650
 /** @purity pure */
-function delayFixTellingText(telling: DelayFixTelling, words: FixWords): string {
+function delayFixTellingText(telling: DelayFixTelling, words: FixWords, primaryModifier: PrimaryModifier): string {
   const language = words.language
-  if (telling.kind === 'fixed') return filled(fixWordOf('fixedTelling', language), { n: telling.count, saveKey: keysWords(SAVE_KEYS, language) ?? '' })
+  if (telling.kind === 'fixed') return filled(fixWordOf('fixedTelling', language), { n: telling.count, saveKey: keysWords(SAVE_KEYS, language, primaryModifier) ?? '' })
   const row = `${words.cells.findingOf(telling.row)} / ${words.cells.taskNameOf(telling.row.taskUid)}`
   return filled(fixWordOf('refusedTelling', language), { row, reason: rowWordOf(REASON_ROW_WORDS, telling.reason, language) })
 }
 
 // Spec: RW-12, RW-17, RW-18, RW-20, IC-166, IC-157, IC-158, IC-169, FR-092
 /** @purity pure */
-function delayFixFooterOf(values: DelayFixWindowValues, tables: DelayFixTables, words: FixWords): DelayFixFooterView | null {
+function delayFixFooterOf(values: DelayFixWindowValues, tables: DelayFixTables, words: FixWords, primaryModifier: PrimaryModifier): DelayFixFooterView | null {
   const language = words.language
   if (values.table === 'log') return { count: '', entries: [entryOf(FIX_LOG_TSV_ENTRY, language)], telling: null }
   if (values.table !== 'proposals') return null
   const count = delayFixBundleOf(tables.proposals).length
   const adoptAll = { ...entryOf(ADOPT_ALL_ENTRY, language), isEnabled: tables.proposals.some(isAdoptable) }
   const fixEntries = [APPLY_FIXES_ENTRY, BACKUP_FIX_ENTRY].map((icon) => ({ ...entryOf(icon, language), isEnabled: count > 0 }))
-  const telling = tables.telling === undefined || tables.telling === null ? null : delayFixTellingText(tables.telling, words)
+  const telling = tables.telling === undefined || tables.telling === null ? null : delayFixTellingText(tables.telling, words, primaryModifier)
   return { count: filled(fixWordOf('fixCount', language), { n: count }), entries: [adoptAll, ...fixEntries], telling }
 }
 
@@ -634,7 +634,7 @@ export interface DelayFixView {
 }
 
 /** @purity pure */
-export function delayFixViewOf(values: DelayFixWindowValues, tables: DelayFixTables, words: FixWords): DelayFixView {
+export function delayFixViewOf(values: DelayFixWindowValues, tables: DelayFixTables, words: FixWords, primaryModifier: PrimaryModifier): DelayFixView {
   const language = words.language
   const walk = delayFixWalkOf(values, tables, words)
   const dated = values.table === 'proposals'
@@ -646,7 +646,7 @@ export function delayFixViewOf(values: DelayFixWindowValues, tables: DelayFixTab
     tabCounts: { [PROPOSALS_ENTRY]: tables.proposals.length, [LOG_ENTRY]: tables.log.length },
     walkEntries: walk.entries,
     walkCounter: walk.counter,
-    fixFooter: delayFixFooterOf(values, tables, words),
+    fixFooter: delayFixFooterOf(values, tables, words, primaryModifier),
     fixTable: values.table === 'diagnosis' ? null : values.table,
   }
 }

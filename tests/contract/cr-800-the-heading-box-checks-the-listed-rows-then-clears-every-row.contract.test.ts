@@ -254,7 +254,7 @@ const searchViewOf = (visibility: Visibility, word: string): SearchWindowView =>
 const reportWindowOf = (word: string): DelayDiagnosisReportWindow => ({ ...OPENED_DELAY_DIAGNOSIS_REPORT, panel: { ...OPENED_DELAY_DIAGNOSIS_REPORT.panel, word } })
 const reportViewOf = (visibility: Visibility, word: string): DelayDiagnosisReportView =>
   found(
-    delayDiagnosisReportFromWindow({ screen: { screenLanguage: 'ja' } } as unknown as ScreenSession, reportWindowOf(word), viewWith(startOf('delayDiagnosisReportWindow'), visibility), REPORT, REPORT_SCHEDULE, LAYOUT),
+    delayDiagnosisReportFromWindow({ screen: { screenLanguage: 'ja' } } as unknown as ScreenSession, 'Control', reportWindowOf(word), viewWith(startOf('delayDiagnosisReportWindow'), visibility), REPORT, REPORT_SCHEDULE, LAYOUT),
     'a view of the report window',
   )
 
@@ -546,7 +546,7 @@ describe('FR-151 T-330 SV-7 / T-331 SQ-10 -- 見出しに IC-122 を置かない
     if (after === null) return
     const window = (after.window ?? reportWindowOf('')) as DelayDiagnosisReportWindow
     const view = found(
-      delayDiagnosisReportFromWindow({ screen: { screenLanguage: 'ja' } } as unknown as ScreenSession, window, after.view, REPORT, REPORT_SCHEDULE, LAYOUT),
+      delayDiagnosisReportFromWindow({ screen: { screenLanguage: 'ja' } } as unknown as ScreenSession, 'Control', window, after.view, REPORT, REPORT_SCHEDULE, LAYOUT),
       'a view of the report window',
     )
     expect(view.filterMenu).toBeNull()

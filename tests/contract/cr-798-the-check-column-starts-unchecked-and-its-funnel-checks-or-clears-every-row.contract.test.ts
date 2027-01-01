@@ -235,7 +235,7 @@ const reportPane = (view: Visibility = startOf('delayDiagnosisReportWindow'), wo
 
 const reportViewOf = (pane: ReportPane): DelayDiagnosisReportView =>
   found(
-    delayDiagnosisReportFromWindow({ screen: { screenLanguage: 'ja' } } as unknown as ScreenSession, pane.window, pane.view, REPORT, REPORT_SCHEDULE, LAYOUT),
+    delayDiagnosisReportFromWindow({ screen: { screenLanguage: 'ja' } } as unknown as ScreenSession, 'Control', pane.window, pane.view, REPORT, REPORT_SCHEDULE, LAYOUT),
     'a view of the report window',
   )
 

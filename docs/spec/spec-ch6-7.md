@@ -553,6 +553,7 @@ GRS は、中断中のタスクも進行中の形で出力し、`Task/Resume` �
 | IMPS-1351 | 画面に刷る語の原稿 | 画面に刷る語の原稿は、`_source/display-words.json` とすること。 | FR-038 |
 | IMPS-1352 | 語の名簿 | `_source/display-words.json` は、語だけを持つこと。<br>`_source/display-words.json` は、どの語が要るかの名簿を持たないこと。<br>生成器は、名簿を要求の側から毎回起こして、`_source/display-words.json` と突き合わせること。<br>名簿の表を、`_source/display-words.json` にも 6.2 Data Schema にも並べ直さないこと。 | FR-038 |
 | IMPS-1353 | 仕様書の表 | 語を仕様書の表へ刷らないこと。 | FR-038 |
+| IMPS-2423 | 語の中の修飾キーの名 | `_source/display-words.json` は、主の修飾キー（`FR-038` の 表 T-685 の `IMPS-2420`）で変わるキーの名を、`keyNotation` の区画だけに持つこと。<br>ほかの区画の語は、`keyNotation` の区画のキーの名を、印で指すこと —— 印は、`{primaryModifier}`（`Ctrl` ／ `Cmd`）・`{alternateModifier}`（`Alt` ／ `Option`）・`{reloadKeys}`（`Ctrl+F5` ／ `Cmd+Shift+R`）の 3 つである。<br>もし `keyNotation` のほかの区画の語が、主の修飾キーで変わるキーの名を直に持つ場合、生成器は、区画と行 ID を挙げて止まり、生成物を書かないこと。<br>もし画面が印を名に替えない欄の語が印を持つ場合、生成器は、区画と行 ID を挙げて止まり、生成物を書かないこと。 | FR-038 |
 | IMPS-1354 | 語が届く先 | `_source/display-words.json` の語が届く先は、`src/` の生成物 1 本とすること。<br>語の生成物の素性は、`IMPS-1366`（道標）に従うこと。 | FR-038 |
 | IMPS-1355 | 知らせの名簿の原稿 | 知らせの名簿の原稿は、`_source/notification-reasons.json` とすること。<br>`_assets/tbl-notification-reasons.md` の 表 T-233・表 T-234 は、`_source/notification-reasons.json` から起こす生成物とすること。<br>`_assets/tbl-notification-reasons.md` を手で直さないこと。<br>`_source/notification-reasons.json` は、理由と問いの行 ID・場面・作法・出典・表示の仕方を持つこと。<br>`_source/notification-reasons.json` は、語を持たないこと。 | FR-076, FR-038 |
 | IMPS-1356 | 理由と問いの名簿の突き合わせ | 辞書の生成器は、理由と問いの名簿を `_source/notification-reasons.json` から起こして、辞書と突き合わせること。 | FR-038 |

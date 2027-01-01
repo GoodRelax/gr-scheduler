@@ -1228,6 +1228,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `isAssignedPointerCombo` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isAssignedPointerCombo` | -- | function isAssignedPointerCombo(modifiers: InputModifiers): boolean |
 | `isAtOrAboveInTreeOrder` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isAtOrAboveInTreeOrder` | -- | function isAtOrAboveInTreeOrder(context: InputContext, taskGroupId: string, otherTaskGroupId: string): boolean |
 | `isCombo` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isCombo` | PI-18 | 修飾キーの組が求める組と一致するかを答える。 |
+| `isControlOrCommandPressed` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isControlOrCommandPressed` | PI-18 | 入力の Control と Meta の少なくとも一方が押されているかを答える（`IMPS-2424`）。 |
 | `isDateKeepingDrag` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isDateKeepingDrag` | -- | function isDateKeepingDrag(press: Pick<PointerPress, 'at'>): boolean |
 | `isElementVisible` | entry | function | `src/adapter/input-command-translator/scroll-anchors.ts#isElementVisible` | -- | function isElementVisible(settings: DocumentSettings, element: VisibleElement): boolean |
 | `isLandingMarkKeptBy` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isLandingMarkKeptBy` | PI-18 | ジャンプ先の印が出ているとき、その入力が印を残すものか（表 T-303 の `EL-17` ・ `EL-18`）。 |
@@ -1833,6 +1834,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `isStartupAgentApiEnabled` | file only | function | `src/framework/single-html-shell/browser-stored-values.ts#isStartupAgentApiEnabled` | -- | function isStartupAgentApiEnabled(): boolean |
 | `readBrowserStored` | file only | function | `src/framework/single-html-shell/browser-stored-values.ts#readBrowserStored` | -- | function readBrowserStored(row: BrowserStoredRow): string \| null |
 | `startupDisplayLanguage` | file only | function | `src/framework/single-html-shell/browser-stored-values.ts#startupDisplayLanguage` | -- | function startupDisplayLanguage(): DisplayLanguage |
+| `startupPrimaryModifier` | file only | function | `src/framework/single-html-shell/browser-stored-values.ts#startupPrimaryModifier` | -- | function startupPrimaryModifier(): PrimaryModifier |
 | `startupThemePreference` | file only | function | `src/framework/single-html-shell/browser-stored-values.ts#startupThemePreference` | -- | function startupThemePreference(): 'light' \| 'dark' |
 | `writeBrowserStored` | file only | function | `src/framework/single-html-shell/browser-stored-values.ts#writeBrowserStored` | -- | function writeBrowserStored(row: BrowserStoredRow, value: string, tellRefusal: () => void): void |
 | `readInstantOfWrite` | file only | function | `src/framework/single-html-shell/clock-readers.ts#readInstantOfWrite` | -- | function readInstantOfWrite(): string |
@@ -2417,6 +2419,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ParentTaskChoice` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#ParentTaskChoice` | -- | interface ParentTaskChoice |
 | `placeOf` | entry | function | `src/adapter/screen-renderer/tool-window-arrangement.ts#placeOf` | PI-37 | 窓から表示を除いた置き場 ⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した） |
 | `placesOf` | entry | function | `src/adapter/screen-renderer/tool-window-arrangement.ts#placesOf` | PI-37 | 次の窓の置き場から、保つ置き場を作る。 |
+| `PrimaryModifier` | entry | type | `src/adapter/screen-renderer/tooltips.ts#PrimaryModifier` | PI-37 | 型。 |
 | `ProfileItemsTold` | entry | interface | `src/adapter/screen-renderer/notifications.ts#ProfileItemsTold` | -- | interface ProfileItemsTold |
 | `PROPERTIES_PANEL_SURFACE` | entry | const | `src/adapter/screen-renderer/tool-window-arrangement.ts#PROPERTIES_PANEL_SURFACE` | PI-37 | プロパティパネルの面の名 ⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した） |
 | `PropertiesPanel` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#PropertiesPanel` | PI-37 | 型。 |
@@ -2531,7 +2534,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `BLANK_WORD` | file only | const | `src/adapter/screen-renderer/delay-diagnosis-report.ts#BLANK_WORD` | -- | const BLANK_WORD = displayWords.searchWindow.find((entry) => entry.part === 'blank')?.text |
 | `COLUMNS_ONLY_LANGUAGE` | file only | const | `src/adapter/screen-renderer/delay-diagnosis-report.ts#COLUMNS_ONLY_LANGUAGE` | -- | const COLUMNS_ONLY_LANGUAGE: DisplayLanguage = 'en' |
 | `DELAY_REPORT_COLUMNS` | file only | const | `src/adapter/screen-renderer/delay-diagnosis-report.ts#DELAY_REPORT_COLUMNS` | -- | const DELAY_REPORT_COLUMNS: readonly string[] = displayWords.delayReportColumns.map((entry) => entry.specTableRowId) |
-| `delayDiagnosisReportFromWindow` | file only | function | `src/adapter/screen-renderer/delay-diagnosis-report.ts#delayDiagnosisReportFromWindow` | -- | function delayDiagnosisReportFromWindow( session: ScreenSession, window: DelayDiagnosisReportWindow \| null, view: TableView, report: DelayDiagnosisReport \| n... |
+| `delayDiagnosisReportFromWindow` | file only | function | `src/adapter/screen-renderer/delay-diagnosis-report.ts#delayDiagnosisReportFromWindow` | -- | function delayDiagnosisReportFromWindow( session: ScreenSession, primaryModifier: PrimaryModifier, window: DelayDiagnosisReportWindow \| null, view: TableView... |
 | `delayFixBundleOf` | file only | function | `src/adapter/screen-renderer/delay-fix-tables.ts#delayFixBundleOf` | -- | function delayFixBundleOf(rows: readonly FixProposalRow[]): readonly FixProposalRow[] |
 | `DelayFixView` | file only | interface | `src/adapter/screen-renderer/delay-fix-tables.ts#DelayFixView` | -- | interface DelayFixView |
 | `DelayReportLine` | file only | interface | `src/adapter/screen-renderer/delay-diagnosis-report.ts#DelayReportLine` | -- | interface DelayReportLine |
@@ -2560,7 +2563,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `delayFixStepAfterEntry` | file only | function | `src/adapter/screen-renderer/delay-fix-tables.ts#delayFixStepAfterEntry` | -- | function delayFixStepAfterEntry( window: DelayDiagnosisReportWindow, view: TableView, entry: IconId, tables: DelayFixTables, words: FixWords, ): DelayReportS... |
 | `DelayFixTables` | file only | interface | `src/adapter/screen-renderer/delay-fix-tables.ts#DelayFixTables` | -- | interface DelayFixTables |
 | `delayFixValuesOf` | file only | function | `src/adapter/screen-renderer/delay-fix-tables.ts#delayFixValuesOf` | -- | function delayFixValuesOf(window: DelayFixHoldingWindow): DelayFixWindowValues |
-| `delayFixViewOf` | file only | function | `src/adapter/screen-renderer/delay-fix-tables.ts#delayFixViewOf` | -- | function delayFixViewOf(values: DelayFixWindowValues, tables: DelayFixTables, words: FixWords): DelayFixView |
+| `delayFixViewOf` | file only | function | `src/adapter/screen-renderer/delay-fix-tables.ts#delayFixViewOf` | -- | function delayFixViewOf(values: DelayFixWindowValues, tables: DelayFixTables, words: FixWords, primaryModifier: PrimaryModifier): DelayFixView |
 | `DelayFixWindowValues` | file only | interface | `src/adapter/screen-renderer/delay-fix-tables.ts#DelayFixWindowValues` | -- | interface DelayFixWindowValues |
 | `DelayFixWriteForm` | file only | type | `src/adapter/screen-renderer/delay-fix-tables.ts#DelayFixWriteForm` | -- | type DelayFixWriteForm = 'beforeFixBackup' |
 | `DelayReportAsk` | file only | type | `src/adapter/screen-renderer/delay-fix-tables.ts#DelayReportAsk` | -- | type DelayReportAsk = \| { readonly kind: 'applyFixes'; readonly fixBundle: readonly FixProposalRow[] } \| { readonly kind: 'fixWrite'; readonly writeForm: Del... |
@@ -2616,7 +2619,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `notificationsFromSession` | file only | function | `src/adapter/screen-renderer/notifications.ts#notificationsFromSession` | -- | function notificationsFromSession(session: ScreenSession, readings: ScreenViewReadings): readonly Notification[] |
 | `NotificationSlotValues` | file only | interface | `src/adapter/screen-renderer/notifications.ts#NotificationSlotValues` | -- | interface NotificationSlotValues |
 | `offsetDateLineNamed` | file only | function | `src/adapter/screen-renderer/notifications.ts#offsetDateLineNamed` | -- | function offsetDateLineNamed<T extends ReportLineShape>( line: T, told: OffsetDateValueTold \| null \| undefined, language: DisplayLanguage, ): T |
-| `questionCell` | file only | function | `src/adapter/screen-renderer/notifications.ts#questionCell` | -- | function questionCell(row: string, language: DisplayLanguage): string \| undefined |
+| `questionCell` | file only | function | `src/adapter/screen-renderer/notifications.ts#questionCell` | -- | function questionCell(row: string, language: DisplayLanguage, primaryModifier: PrimaryModifier): string \| undefined |
 | `questionHeadMark` | file only | function | `src/adapter/screen-renderer/notifications.ts#questionHeadMark` | -- | function questionHeadMark(language: DisplayLanguage): HeadMarked |
 | `reasonHeadMark` | file only | function | `src/adapter/screen-renderer/notifications.ts#reasonHeadMark` | -- | function reasonHeadMark(reason: string, language: DisplayLanguage): HeadMarked |
 | `reasonNextStepLink` | file only | function | `src/adapter/screen-renderer/notifications.ts#reasonNextStepLink` | -- | function reasonNextStepLink(reason: string, language: DisplayLanguage, relayPageAddress: string \| null = null): LinkedWords \| null |
@@ -2637,7 +2640,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `differenceReviewBoundsOf` | file only | function | `src/adapter/screen-renderer/open-modals.ts#differenceReviewBoundsOf` | -- | function differenceReviewBoundsOf(regions: ScreenRegions, readings: ScreenViewReadings, isPaletteShown: boolean): DifferenceReviewBounds |
 | `DifferenceReviewModal` | file only | interface | `src/adapter/screen-renderer/open-modals.ts#DifferenceReviewModal` | -- | interface DifferenceReviewModal extends OpenSurface |
 | `exportNameBodyOf` | file only | function | `src/adapter/screen-renderer/open-modals.ts#exportNameBodyOf` | -- | function exportNameBodyOf(documentName: string): string |
-| `helpWindowFromSession` | file only | function | `src/adapter/screen-renderer/open-modals.ts#helpWindowFromSession` | -- | function helpWindowFromSession( session: ScreenSession, area: HelpWindowArea, versions: HelpVersions = NO_VERSIONS, |
+| `helpWindowFromSession` | file only | function | `src/adapter/screen-renderer/open-modals.ts#helpWindowFromSession` | -- | function helpWindowFromSession( session: ScreenSession, primaryModifier: PrimaryModifier, area: HelpWindowArea, versions: HelpVersions = NO_VERSIONS, |
 | `LimitationsModal` | file only | interface | `src/adapter/screen-renderer/open-modals.ts#LimitationsModal` | -- | interface LimitationsModal extends OpenSurface |
 | `openModalFromSession` | file only | function | `src/adapter/screen-renderer/open-modals.ts#openModalFromSession` | -- | function openModalFromSession( session: ScreenSession, readings: ScreenViewReadings, settings: DocumentSettings, ): OpenModal \| Omit<DifferenceReviewModal, '... |
 | `RelayDialogModal` | file only | interface | `src/adapter/screen-renderer/open-modals.ts#RelayDialogModal` | -- | interface RelayDialogModal extends OpenSurface |
@@ -2821,8 +2824,12 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `guideCursorLabelOf` | file only | function | `src/adapter/screen-renderer/tooltips.ts#guideCursorLabelOf` | -- | function guideCursorLabelOf( regions: ScreenRegions, settings: DocumentSettings, session: ScreenSession, readings: ScreenViewReadings, tooltips: readonly Too... |
 | `iconHint` | file only | function | `src/adapter/screen-renderer/tooltips.ts#iconHint` | -- | function iconHint(icon: IconId, language: DisplayLanguage): string |
 | `iconLabel` | file only | function | `src/adapter/screen-renderer/tooltips.ts#iconLabel` | -- | function iconLabel(icon: IconId, language: DisplayLanguage): string |
-| `keysWords` | file only | function | `src/adapter/screen-renderer/tooltips.ts#keysWords` | -- | function keysWords(keys: readonly (readonly string[])[] \| null, language: DisplayLanguage): string \| null |
+| `KeyNameReadings` | file only | interface | `src/adapter/screen-renderer/tooltips.ts#KeyNameReadings` | -- | interface KeyNameReadings |
+| `keysWords` | file only | function | `src/adapter/screen-renderer/tooltips.ts#keysWords` | -- | function keysWords(keys: readonly (readonly string[])[] \| null, language: DisplayLanguage, primaryModifier: PrimaryModifier): string \| null |
+| `pressWords` | file only | function | `src/adapter/screen-renderer/tooltips.ts#pressWords` | -- | function pressWords(row: string \| null, language: DisplayLanguage, primaryModifier: PrimaryModifier): string \| null |
+| `primaryModifierOf` | file only | function | `src/adapter/screen-renderer/tooltips.ts#primaryModifierOf` | -- | function primaryModifierOf(readings: KeyNameReadings): PrimaryModifier |
 | `tooltipsFromScreenView` | file only | function | `src/adapter/screen-renderer/tooltips.ts#tooltipsFromScreenView` | -- | function tooltipsFromScreenView( shown: Omit<ScreenView, 'tooltips'>, settings: DocumentSettings, session: ScreenSession, readings: ScreenViewReadings, sched... |
+| `withKeyNames` | file only | function | `src/adapter/screen-renderer/tooltips.ts#withKeyNames` | -- | function withKeyNames(word: string, language: DisplayLanguage, primaryModifier: PrimaryModifier): string |
 | `WindowEdge` | file only | type | `src/adapter/screen-renderer/window-box.ts#WindowEdge` | -- | type WindowEdge = 'top' \| 'bottom' \| 'left' \| 'right' \| 'topLeft' \| 'topRight' \| 'bottomLeft' \| 'bottomRight' |
 | `WindowFloor` | file only | interface | `src/adapter/screen-renderer/window-box.ts#WindowFloor` | -- | interface WindowFloor |
 | `WindowGrabRegion` | file only | type | `src/adapter/screen-renderer/window-box.ts#WindowGrabRegion` | -- | type WindowGrabRegion = 'titleBand' \| WindowEdge |
@@ -2971,6 +2978,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `TextEntryControl` | file only | interface | `src/framework/dom-screen-surface/field-editing.ts#TextEntryControl` | -- | interface TextEntryControl |
 | `HOLIDAY_SETTINGS_TARGET_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/holiday-settings-drawing.ts#HOLIDAY_SETTINGS_TARGET_ATTRIBUTE` | -- | const HOLIDAY_SETTINGS_TARGET_ATTRIBUTE = 'data-holiday-target' |
 | `holidaySettingsWindowPainter` | file only | function | `src/framework/dom-screen-surface/holiday-settings-drawing.ts#holidaySettingsWindowPainter` | -- | function holidaySettingsWindowPainter(host: Document, layer: HTMLElement, fields: HeldSurfaceField) |
+| `scrollSidewaysOnTheList` | file only | function | `src/framework/dom-screen-surface/holiday-settings-drawing.ts#scrollSidewaysOnTheList` | -- | function scrollSidewaysOnTheList(list: HTMLElement): void |
 | `confirmationAnswerElement` | file only | function | `src/framework/dom-screen-surface/notifications-drawing.ts#confirmationAnswerElement` | -- | function confirmationAnswerElement( host: Document, answer: Confirmation['answers'][number], ): HTMLElement |
 | `confirmationElement` | file only | function | `src/framework/dom-screen-surface/notifications-drawing.ts#confirmationElement` | -- | function confirmationElement(host: Document, confirmation: Confirmation): HTMLElement |
 | `dismissButtonElement` | file only | function | `src/framework/dom-screen-surface/notifications-drawing.ts#dismissButtonElement` | -- | function dismissButtonElement(host: Document, text: string, keyAttribute: string, key: string): HTMLElement |
@@ -3783,4 +3791,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1582 name(s) leave through a public entry (1026 of them published by table T-064), 1876 more are exported by a file and not by its entry.
+Totals: 1584 name(s) leave through a public entry (1028 of them published by table T-064), 1882 more are exported by a file and not by its entry.

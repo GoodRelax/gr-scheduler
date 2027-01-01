@@ -92,7 +92,7 @@ const NO_VIEW: TableView = NO_ROW_CHECKED
 const sessionIn = (language: Language) => ({ screen: { screenLanguage: language } }) as unknown as ScreenSession
 
 const viewOf = (report: DelayDiagnosisReport, schedule: ScheduleData, language: Language) => {
-  const view = delayDiagnosisReportFromWindow(sessionIn(language), OPENED_DELAY_DIAGNOSIS_REPORT, NO_VIEW, report, schedule, {
+  const view = delayDiagnosisReportFromWindow(sessionIn(language), 'Control', OPENED_DELAY_DIAGNOSIS_REPORT, NO_VIEW, report, schedule, {
     canvas: { x: 0, y: 40, width: 1000, height: 600 },
     textSizeStep: 0,
   })

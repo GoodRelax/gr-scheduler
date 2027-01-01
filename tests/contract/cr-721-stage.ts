@@ -243,7 +243,7 @@ export const OPENED_REPORT: ReportPane = { window: OPENED_DELAY_DIAGNOSIS_REPORT
 
 export const reportViewOf = (pane: ReportPane): DelayDiagnosisReportView =>
   found(
-    delayDiagnosisReportFromWindow(REPORT_SESSION, pane.window, pane.view, REPORT, REPORT_SCHEDULE, { canvas: CANVAS, textSizeStep: 1 }),
+    delayDiagnosisReportFromWindow(REPORT_SESSION, 'Control', pane.window, pane.view, REPORT, REPORT_SCHEDULE, { canvas: CANVAS, textSizeStep: 1 }),
     'a view of the report window',
   )
 

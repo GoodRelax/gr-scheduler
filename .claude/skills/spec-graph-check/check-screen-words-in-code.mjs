@@ -2,7 +2,7 @@
 //
 // Why: rule 03 section 1 (JDG-3836, JDG-3837) makes renaming a screen word a data change only. The
 // words live in docs/spec/_source/display-words.json under GRS row IDs, and src/ reads the
-// generated copy by row ID. Two ways break that, and this check counts both in hand-written src/
+// generated copy by row ID. Three ways break that, and this check counts them in hand-written src/
 // (*.ts, generated regions left out):
 //
 //   (a) glossary-lookup  src/ reads docs/spec/_source/glossary.json or a copy of it: an import or
@@ -11,6 +11,12 @@
 //                        on every rename, so code that indexes by it changes with every rename.
 //   (b) word-literal     a string literal (or a piece of a template literal) whose whole value is
 //                        a label of display-words.json, in Japanese or English.
+//   (c) key-name-literal a string literal (or a piece of a template literal) that spells, anywhere in
+//                        it, a key name that changes with the primary modifier (IMPS-2421, IMPS-2423):
+//                        Ctrl, Cmd, Alt, Option, `Control +`, `Command +` or the three key symbols. The
+//                        names stand in keyNotation of display-words.json alone. Zero is the rule, not a
+//                        ratchet, so no baseline line holds it. tools/generate_display_words.py
+//                        (BARE_KEY_NAME) holds the manuscript to the same expression.
 //
 // FALSE POSITIVES, AND WHAT IS DONE WITH THEM (measured 2026-11-25 on 64fc2c14f + develop e03453a1f)
 //   - A bare string equal to a glossary key is NOT counted under (a). 1,563 literals of src/ equal a
@@ -19,12 +25,12 @@
 //   - Under (b), a label shaped like an identifier (`^[a-z][A-Za-z0-9]*$`: the settings rows label
 //     a setting by its key) and a label with no letter (`+`) are not words a person reads as prose
 //     and are not counted.
-//   - A literal that names something an outside standard or platform defines, and only happens to
+//   - Under (b) and (c), a literal that names something an outside standard or platform defines, and only happens to
 //     be spelled like a screen word (an MSPDI element `Tasks`, a DOM key name `Delete`), is exempt
 //     BY NAME in screen-words-in-code-exempt.txt, one `path<TAB>literal<TAB>reason` line each (a
 //     path ending in `/` covers a folder). Every exemption is printed on every run, and one that
 //     no longer matches anything is red, so the list cannot outlive its reason.
-//   - Exact equality only: a label inside a longer sentence is not counted. src/ strings are ASCII
+//   - Exact equality only under (b): a label inside a longer sentence is not counted. src/ strings are ASCII
 //     (rule 03), so a Japanese label could only appear as an escape, which the parser decodes.
 //
 // THE NUMBERS HELD (screen-words-in-code-baseline.txt): `glossary-lookup n` and `word-literal n`.
@@ -49,6 +55,8 @@ const BASELINE = join(HERE, 'screen-words-in-code-baseline.txt')
 const EXEMPT = join(HERE, 'screen-words-in-code-exempt.txt')
 const REL_BASELINE = '.claude/skills/spec-graph-check/screen-words-in-code-baseline.txt'
 const TERMS = ['glossary-lookup', 'word-literal']
+const KEY_NAME_TERM = 'key-name-literal'
+const BARE_KEY_NAME = /(?<![A-Za-z0-9_])(?:(?:Ctrl|Cmd|Alt|Option)(?![A-Za-z0-9_])|(?:Control|Command)\s*\+)|[\u2303\u2318\u2325]/
 const IDENTIFIER_SHAPED = /^[a-z][A-Za-z0-9]*$/
 const HAS_LETTER = /\p{L}/u
 const GLOSSARY_PATH = /(^|[/\\])glossary\.json$/
@@ -127,6 +135,7 @@ export function findingsOf(rel, rawText, labels) {
     if (parent?.type === 'ImportDeclaration' || parent?.type === 'ExportAllDeclaration' ||
         parent?.type === 'ExportNamedDeclaration') return
     if (labels.has(value)) findings.push({ ...at, term: 'word-literal', detail: `the label ${labels.get(value)}` })
+    if (BARE_KEY_NAME.test(value)) findings.push({ ...at, term: KEY_NAME_TERM, detail: 'spells a key name out (IMPS-2423)' })
   })
   return findings
 }
@@ -171,13 +180,18 @@ function selfTest() {
     ['an English label', "const title = 'Command Palette'\n", { 'word-literal': 1 }],
     ['a Japanese label as an escape', "const title = '\\u30b3\\u30de\\u30f3\\u30c9\\u30d1\\u30ec\\u30c3\\u30c8'\n", { 'word-literal': 1 }],
     ['a glossary import and its index', "import glossary from './glossary.json'\nconst w = glossary['childTask']\n", { 'glossary-lookup': 2 }],
+    ['a key name in a sentence', "const t = 'Press Ctrl+P to print'\n", { 'key-name-literal': 1 }],
+    ['a key name that touches Japanese', "const t = 'Option\\u3092\\u62bc\\u3059'\n", { 'key-name-literal': 1 }],
+    ['a key name in a template', 'const t = `Ctrl+${key}`\n', { 'key-name-literal': 1 }],
+    ['a key name mark', "const t = '{primaryModifier}+P'\nconst isCtrlPressed = 'isCtrlPressed'\n", {}],
     ['a label in a generated region', `// ${GENERATED_OPEN}\nconst t = 'Command Palette'\n// ${GENERATED_CLOSE}\n`, {}],
   ]
   let bad = 0
   for (const [label, text, want] of cases) {
     const found = findingsOf('src/self-test.ts', text, labels)
-    const got = Object.fromEntries(TERMS.map((term) => [term, found.filter((f) => f.term === term).length]))
-    const ok = TERMS.every((term) => got[term] === (want[term] ?? 0))
+    const terms = [...TERMS, KEY_NAME_TERM]
+    const got = Object.fromEntries(terms.map((term) => [term, found.filter((f) => f.term === term).length]))
+    const ok = terms.every((term) => got[term] === (want[term] ?? 0))
     console.log(`${ok ? 'OK  ' : 'FAIL'} self-test: ${label} -> ${JSON.stringify(got)}`)
     if (!ok) bad += 1
   }
@@ -194,7 +208,7 @@ function main(argv) {
   const counted = []
   for (const rel of files) {
     for (const finding of findingsOf(rel, readFileSync(join(ROOT, rel), 'utf8'), labels)) {
-      const exempt = finding.term === 'word-literal' ? exemptionOf(finding, exemptions) : undefined
+      const exempt = finding.term !== 'glossary-lookup' ? exemptionOf(finding, exemptions) : undefined
       if (exempt) exempt.used += 1
       else counted.push(finding)
     }
@@ -208,6 +222,10 @@ function main(argv) {
       console.log(`EXEMPT ${one.path} ${JSON.stringify(one.literal)} x${one.used} -- ${one.reason}`)
     }
   }
+  const keyNames = counted.filter((f) => f.term === KEY_NAME_TERM)
+  if (keyNames.length > 0) red = true
+  console.log(`${keyNames.length > 0 ? 'FAIL' : 'OK  '} ${KEY_NAME_TERM}: ${keyNames.length} (none allowed) -- name a key through keyNotation (IMPS-2423)`)
+  for (const one of keyNames) console.log(`       ${one.file}:${one.line} ${JSON.stringify(one.literal)} -- ${one.detail}`)
   const held = readBaseline()
   for (const term of TERMS) {
     const sites = counted.filter((f) => f.term === term)

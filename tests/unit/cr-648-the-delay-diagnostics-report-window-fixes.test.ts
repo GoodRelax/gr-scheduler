@@ -91,7 +91,7 @@ const NO_VIEW: TableView = NO_ROW_CHECKED
 const sessionIn = (language: 'ja' | 'en') => ({ screen: { screenLanguage: language } }) as unknown as ScreenSession
 
 const viewIn = (language: 'ja' | 'en') =>
-  delayDiagnosisReportFromWindow(sessionIn(language), OPENED_DELAY_DIAGNOSIS_REPORT, NO_VIEW, REPORT, SCHEDULE, {
+  delayDiagnosisReportFromWindow(sessionIn(language), 'Control', OPENED_DELAY_DIAGNOSIS_REPORT, NO_VIEW, REPORT, SCHEDULE, {
     canvas: { x: 0, y: 40, width: 1000, height: 600 },
     textSizeStep: 0,
   })
@@ -182,7 +182,7 @@ describe('CR-648 FR-038 -- the report prints the dictionary words, in ja and en'
     }
     const slots = { parent: '2027/05/03', leftmost: '2027/05/10', rightmost: '2027/05/12', days: '5', tolerance: '1' }
     for (const language of ['ja', 'en'] as const) {
-      const view = delayDiagnosisReportFromWindow(sessionIn(language), OPENED_DELAY_DIAGNOSIS_REPORT, NO_VIEW, report, SCHEDULE, {
+      const view = delayDiagnosisReportFromWindow(sessionIn(language), 'Control', OPENED_DELAY_DIAGNOSIS_REPORT, NO_VIEW, report, SCHEDULE, {
         canvas: { x: 0, y: 40, width: 1000, height: 600 },
         textSizeStep: 0,
       })
@@ -294,7 +294,7 @@ const allStatusesReport: DelayDiagnosisReport = {
 }
 
 const progressView = (language: 'ja' | 'en', view = NO_VIEW, word = '') =>
-  delayDiagnosisReportFromWindow(sessionIn(language), {
+  delayDiagnosisReportFromWindow(sessionIn(language), 'Control', {
     ...OPENED_DELAY_DIAGNOSIS_REPORT, panel: { ...emptySearchWindowSession, word },
   }, view, allStatusesReport, progressSchedule, { canvas: { x: 0, y: 0, width: 960, height: 600 }, textSizeStep: 0 })!
 

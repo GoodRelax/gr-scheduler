@@ -170,7 +170,7 @@ const searchViewOf = (visibility: Visibility, word: string): SearchWindowView =>
 const reportWindowOf = (word: string): DelayDiagnosisReportWindow => ({ ...OPENED_DELAY_DIAGNOSIS_REPORT, panel: { ...OPENED_DELAY_DIAGNOSIS_REPORT.panel, word } })
 const reportViewOf = (visibility: Visibility, word: string): DelayDiagnosisReportView =>
   found(
-    delayDiagnosisReportFromWindow({ screen: { screenLanguage: 'ja' } } as unknown as ScreenSession, reportWindowOf(word), { ...startOf('delayDiagnosisReportWindow'), ...visibility }, REPORT, REPORT_SCHEDULE, LAYOUT),
+    delayDiagnosisReportFromWindow({ screen: { screenLanguage: 'ja' } } as unknown as ScreenSession, 'Control', reportWindowOf(word), { ...startOf('delayDiagnosisReportWindow'), ...visibility }, REPORT, REPORT_SCHEDULE, LAYOUT),
     'a view of the report window',
   )
 

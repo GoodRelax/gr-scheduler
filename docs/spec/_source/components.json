@@ -1063,6 +1063,13 @@
   },
   {
    "source": "DomScreenSurface",
+   "target": "InputCommandTranslator",
+   "arrow": "dependency",
+   "label": "modifier keys",
+   "description": "asks whether Control or Command is pressed on a wheel or a link press"
+  },
+  {
+   "source": "DomScreenSurface",
    "target": "ScreenRegions",
    "arrow": "dependency",
    "label": "rectangle type",

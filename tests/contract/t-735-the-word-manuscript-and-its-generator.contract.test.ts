@@ -2,6 +2,7 @@
 
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
+import { pathToFileURL } from 'node:url'
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
@@ -13,9 +14,14 @@ const UNKNOWN_QN = ['QN', '999'].join('-')
 const WORDS_SOURCE = join('docs', 'spec', '_source', 'display-words.json')
 const NOTIFICATION_SOURCE = join('docs', 'spec', '_source', 'notification-reasons.json')
 const GLOSSARY_TABLES = join('docs', 'spec', '_assets', 'tbl-glossary.md')
+const CODE_CHECK = join('.claude', 'skills', 'spec-graph-check', 'check-screen-words-in-code.mjs')
 const WORDS_GENERATOR = join('tools', 'generate_display_words.py')
 
 const MANUSCRIPT = JSON.parse(readFileSync(join(process.cwd(), WORDS_SOURCE), 'utf8')) as Record<string, unknown>
+
+interface CodeCheck {
+  findingsOf(file: string, text: string, labels: ReadonlyMap<string, string>): readonly { readonly term: string }[]
+}
 
 let copy: TreeCopy | null = null
 beforeAll(() => {
@@ -90,4 +96,64 @@ describe('T-735 -- where the words go', () => {
     expect(run.status).not.toBe(0)
     expect(run.said).toContain(UNKNOWN_QN)
   }, 120_000)
+})
+
+// Spec: IMPS-2423
+// Why: Japanese prose touches the key name, as escapes: "Ctrl wo osu", "sentaku-chuu no Ctrl", "Option wo osu".
+const KEY_NAMES_IN_PROSE: readonly (readonly [string, string])[] = [
+  ['Ctrl followed by Japanese', 'Ctrl\u3092\u62bc\u3059'],
+  ['Ctrl between Japanese', '\u9078\u629e\u4e2d\u306eCtrl\u30ad\u30fc'],
+  ['Cmd between Japanese', '\u9078\u629e\u4e2d\u306eCmd\u30ad\u30fc'],
+  ['Alt followed by Japanese', 'Alt\u3092\u62bc\u3059'],
+  ['Option followed by Japanese', 'Option\u3092\u62bc\u3059'],
+  ['Option alone', 'Hold Option and drag'],
+  ['Control before a plus, after Japanese', '\u9078\u629e\u4e2d\u306eControl+P'],
+  ['Ctrl in an English sentence', 'Press Ctrl+P to print'],
+]
+
+/** @purity non-pure */
+function expectTheGeneratorStops(section: string, field: string, language: 'ja' | 'en', added: string): void {
+  const words = tree().read(WORDS_SOURCE)
+  const parsed = JSON.parse(words) as Record<string, Record<string, unknown>[]>
+  const entry = (parsed[section] ?? []).find((one) => one[field] !== undefined)
+  if (entry === undefined) throw new Error(`premise: ${section} holds a ${field}`)
+  const held = entry[field] as Readonly<Record<'ja' | 'en', string>>
+  entry[field] = { ...held, [language]: `${held[language]}${added}` }
+  tree().write(WORDS_SOURCE, JSON.stringify(parsed, null, 1))
+  const run = tree().check(WORDS_GENERATOR)
+  tree().write(WORDS_SOURCE, words)
+  expect(run.status).not.toBe(0)
+  expect(run.said).toContain(`${section}/${String(entry['specTableRowId'])}/${field}`)
+  expect(run.said).toContain('IMPS-2423')
+}
+
+describe('IMPS-2423 -- a key name that changes with the primary modifier is written in keyNotation alone', () => {
+  it.each([
+    ['a hint that spells Ctrl', 'icons', 'hint', ' (Ctrl+P)'],
+    ['a hint that spells Cmd', 'icons', 'hint', ' (Cmd+P)'],
+    ['a hint that spells Alt', 'icons', 'hint', ' (Alt+P)'],
+    ['a hint that holds a mark no reader replaces', 'icons', 'hint', ' ({primaryModifier}+P)'],
+    ['a mouse press that spells Ctrl', 'assignments', 'press', ' Ctrl+P'],
+    ['a question that spells the reload keys', 'questions', 'text', ' Ctrl+F5'],
+  ])('IMPS-2423: %s stops the generator, which names the section and the row', (_case, section, field, added) => {
+    expectTheGeneratorStops(section, field, 'en', added)
+  }, 120_000)
+
+  it.each(KEY_NAMES_IN_PROSE)('IMPS-2423: %s in a Japanese hint stops the generator', (_case, added) => {
+    expectTheGeneratorStops('icons', 'hint', 'ja', added)
+  }, 120_000)
+
+  it.each(KEY_NAMES_IN_PROSE)('IMPS-2423: %s in a string or a template of src/ is a finding of check 98', async (_case, spelled) => {
+    const check = (await import(pathToFileURL(join(process.cwd(), CODE_CHECK)).href)) as CodeCheck
+    for (const literal of [JSON.stringify(spelled), `\`${spelled} \${1}\``]) {
+      const found = check.findingsOf('src/one.ts', `export const text = ${literal}\n`, new Map())
+      expect(found.map((one) => one.term), literal).toEqual(['key-name-literal'])
+    }
+  })
+
+  it('IMPS-2423: check 98 leaves the marks, the word Command Palette and longer words alone', async () => {
+    const check = (await import(pathToFileURL(join(process.cwd(), CODE_CHECK)).href)) as CodeCheck
+    const text = "export const texts = ['{primaryModifier}+P', 'Command Palette', 'Alternative', 'Options', 'isCtrlPressed']\n"
+    expect(check.findingsOf('src/one.ts', text, new Map())).toEqual([])
+  })
 })

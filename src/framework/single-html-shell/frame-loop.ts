@@ -67,6 +67,7 @@ import {
 import {
   DEFAULT_TASK_GROUP_NAME,
   type DisplayLanguage,
+  type PrimaryModifier,
   type IconId,
   type OffsetDateValueTold,
   type ScreenSurface,
@@ -173,7 +174,7 @@ import {
 } from './frame-run'
 import { exportScene, type ExportSceneWithCapStop } from './export-scene'
 
-export { isStartupAgentApiEnabled, startupDisplayLanguage, startupThemePreference } from './browser-stored-values'
+export { isStartupAgentApiEnabled, startupDisplayLanguage, startupPrimaryModifier, startupThemePreference } from './browser-stored-values'
 export { pointerImageOf, pointerRowOf } from './pointer-shape'
 export type { PointerFacing, PointerRow, PointerShape, ShowPointerShape } from './pointer-shape'
 export { WATERMARK_UNLOCK_DIGEST } from './watermark-unlock'
@@ -352,6 +353,8 @@ export interface FullScreenHost {
 export interface ScreenWiring {
   readonly surface: ScreenSurface
   readonly language: DisplayLanguage
+  // Trap: optional, so a host that omits it writes Ctrl on a Mac (IMPS-2420).
+  readonly primaryModifier?: PrimaryModifier
   readonly themePreference?: ScreenValues['themePreference']
   // Trap: optional, so a host that omits it leaves MK-13 half done with nothing to say so.
   // Why: only false (the focus did not enter) asks again; a host that cannot tell answers otherwise.

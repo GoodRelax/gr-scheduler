@@ -304,7 +304,7 @@ describe(`T-346 RW-3 / T-330 SV-4 -- the word is not matched against the Task Ty
   const report = () => diagnosed(typeDocument())
   const reportRowsFor = (word: string): readonly number[] => {
     const window = { ...OPENED_DELAY_DIAGNOSIS_REPORT, panel: { ...OPENED_DELAY_DIAGNOSIS_REPORT.panel, word } }
-    const view = delayDiagnosisReportFromWindow(SCREEN_LANGUAGE('ja'), window, NO_VIEW, report(), typeDocument().scheduleData, {
+    const view = delayDiagnosisReportFromWindow(SCREEN_LANGUAGE('ja'), 'Control', window, NO_VIEW, report(), typeDocument().scheduleData, {
       canvas: CANVAS,
       textSizeStep: 1,
     })

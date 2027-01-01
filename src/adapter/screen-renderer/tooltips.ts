@@ -84,18 +84,44 @@ const PRESS_BY_ROW = new Map(
 
 const KEY_NOTATION_WORDS = new Map(displayWords.keyNotation.map((entry) => [entry.part, entry.text]))
 
+export type PrimaryModifier = 'Control' | 'Command'
+
+export interface KeyNameReadings {
+  readonly primaryModifier?: PrimaryModifier | undefined
+}
+
+// Spec: IMPS-2420
+/** @purity pure */
+export function primaryModifierOf(readings: KeyNameReadings): PrimaryModifier {
+  return readings.primaryModifier ?? 'Control'
+}
+
+const KEY_NAME_PARTS = {
+  Control: { primaryModifier: 'controlKey', alternateModifier: 'altKey', reloadKeys: 'controlReloadKeys' },
+  Command: { primaryModifier: 'commandKey', alternateModifier: 'optionKey', reloadKeys: 'commandReloadKeys' },
+} as const
+
+// Spec: IMPS-2421, IMPS-2422, IMPS-2423
+/** @purity pure */
+export function withKeyNames(word: string, language: DisplayLanguage, primaryModifier: PrimaryModifier): string {
+  const parts = KEY_NAME_PARTS[primaryModifier]
+  return word.replace(/\{(primaryModifier|alternateModifier|reloadKeys)\}/g, (mark, name: keyof typeof parts) =>
+    KEY_NOTATION_WORDS.get(parts[name])?.[language] ?? mark)
+}
+
 const CHORD_JOIN = '+'
 
 const PLUS_KEY = '+'
 
 // Spec: FR-036, IMPS-1174, IMPS-1179
 /** @purity pure */
-export function keysWords(keys: readonly (readonly string[])[] | null, language: DisplayLanguage): string | null {
+export function keysWords(keys: readonly (readonly string[])[] | null, language: DisplayLanguage, primaryModifier: PrimaryModifier): string | null {
   if (keys === null || keys.length === 0) return null
   const plusKey = KEY_NOTATION_WORDS.get('plusKey')?.[language] ?? PLUS_KEY
-  return keys
+  const written = keys
     .map((chord) => chord.map((key) => (key === PLUS_KEY ? plusKey : key)).join(CHORD_JOIN))
     .join(KEY_NOTATION_WORDS.get('alternative')?.[language] ?? '')
+  return withKeyNames(written, language, primaryModifier)
 }
 
 // Spec: EZ-2, FR-036, IMPS-1173, IMPS-1174
@@ -107,14 +133,20 @@ export function assignmentWords(keys: string | null, press: string | null, langu
   return written === '' ? null : written
 }
 
+// Spec: IMPS-2421, EZ-2
+/** @purity pure */
+export function pressWords(row: string | null, language: DisplayLanguage, primaryModifier: PrimaryModifier): string | null {
+  const word = row === null ? undefined : PRESS_BY_ROW.get(row)?.press[language]
+  return word === undefined || word === '' ? null : withKeyNames(word, language, primaryModifier)
+}
+
 // Spec: EZ-2, FR-036
 /** @purity pure */
-function entryAssignment(icon: IconId, language: DisplayLanguage): string | null {
+function entryAssignment(icon: IconId, language: DisplayLanguage, primaryModifier: PrimaryModifier): string | null {
   const found = HELP_ITEM_BY_ICON.get(icon)
   if (found === undefined) return null
-  const word = found.press === null ? undefined : PRESS_BY_ROW.get(found.press)?.press[language]
-  const press = word === undefined || word === '' ? null : word
-  return assignmentWords(keysWords(found.keys, language), press, language)
+  const press = pressWords(found.press, language, primaryModifier)
+  return assignmentWords(keysWords(found.keys, language, primaryModifier), press, language)
 }
 
 /** @purity pure */
@@ -501,7 +533,7 @@ function iconTooltipOf(
   const row = readings.iconRowUnderPointer ?? null
   const refusal = entryRefusalUnderPointer(shown, readings, icon)
   const hint = iconHint(icon, hintLanguage)
-  const assignment = entryAssignment(icon, hintLanguage)
+  const assignment = entryAssignment(icon, hintLanguage, primaryModifierOf(readings))
   if (icon === HYPERLINK_ICON && row !== null) {
     const lines = hyperlinkLinesOf(schedule, row)
     const text = [hint, ...lines].join(LINE_BREAK)

@@ -4,6 +4,7 @@
 // @purity    non-pure
 // @publishes table T-064 row PI-27
 
+import { isControlOrCommandPressed } from '../../adapter/input-command-translator/input-command-translator'
 import type {
   HumanInput,
   InputModifiers,
@@ -287,7 +288,7 @@ function isPressLeftToTheBrowser(pointer: PointerEvent): boolean {
   const link = typeof target?.closest === 'function' ? target.closest(`[${HYPERLINK_ATTRIBUTE}]`) : null
   if (link === null || link === undefined) return false
   if (link.getAttribute(HYPERLINK_ATTRIBUTE) === HYPERLINK_ICON) return true
-  return pointer.ctrlKey || pointer.metaKey || pointer.button === WHEEL_BUTTON
+  return isControlOrCommandPressed(pointer.ctrlKey, pointer.metaKey) || pointer.button === WHEEL_BUTTON
 }
 
 /** @purity non-pure */

@@ -45838,6 +45838,36 @@
    ]
   },
   {
+   "key": "isControlOrCommandPressed",
+   "label": {
+    "en": "Control or Command pressed",
+    "ja": "Control か Command を押している"
+   },
+   "definition": {
+    "en": "True when Control, Command or both are pressed with the key, pointer or wheel input. The same answer is used on every kind of computer.",
+    "ja": "キー・ポインター・ホイールの入力と一緒に、Control と Command のどちらか、または両方を押しているときに真になる。どのコンピューターでも同じ判定を使う。"
+   },
+   "xGroup": "adapterComponents",
+   "xParent": "inputCommandTranslator",
+   "xUses": [
+    "src",
+    "spec"
+   ],
+   "renames": [
+    {
+     "from": "isCtrlHeld",
+     "version": "CR-987",
+     "reason": {
+      "en": "The answer is true for Command as well as for Control.",
+      "ja": "Control だけでなく Command でも真を返すため。"
+     },
+     "basis": [
+      "JDG-4294"
+     ]
+    }
+   ]
+  },
+  {
    "key": "humanInput",
    "label": {
     "en": "HumanInput",
@@ -45935,6 +45965,23 @@
    "definition": {
     "en": "The language the screen is shown in: ja or en.",
     "ja": "画面を出す言語。ja か en。"
+   },
+   "xGroup": "adapterComponents",
+   "xParent": "screenRenderer",
+   "xUses": [
+    "src",
+    "spec"
+   ]
+  },
+  {
+   "key": "primaryModifier",
+   "label": {
+    "en": "Primary Modifier",
+    "ja": "主の修飾キー"
+   },
+   "definition": {
+    "en": "The modifier key that the screen names where tables T-023 and T-036 write Ctrl: Control or Command. Decided once, when the page opens.",
+    "ja": "表 T-023 と 表 T-036 が Ctrl と書くキーとして、画面で案内する修飾キー。Control か Command。ページを開いたときに 1 回だけ決める。"
    },
    "xGroup": "adapterComponents",
    "xParent": "screenRenderer",

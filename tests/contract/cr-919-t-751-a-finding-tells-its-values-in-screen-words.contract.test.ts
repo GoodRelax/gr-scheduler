@@ -205,7 +205,7 @@ const reportOf = (one: Pick<Told, 'findingReason' | 'values'>): DelayDiagnosisRe
 
 function reasonsOf(language: Language, report: DelayDiagnosisReport, schedule: ScheduleData, isTimeOfDayVisible = false): readonly string[] {
   const view = delayDiagnosisReportFromWindow(
-    sessionIn(language), OPENED_DELAY_DIAGNOSIS_REPORT, NO_VIEW, report, schedule, LAYOUT, undefined, isTimeOfDayVisible,
+    sessionIn(language), 'Control', OPENED_DELAY_DIAGNOSIS_REPORT, NO_VIEW, report, schedule, LAYOUT, undefined, isTimeOfDayVisible,
   )
   return (view?.rows ?? []).map((row) => row.cells[REASON_AT] ?? '')
 }
@@ -385,7 +385,7 @@ describe('T-751 -- the four places read the same sentence', () => {
     const sentence = SENTENCE[language]
     const windowOn = (table: 'proposals' | 'log') => ({ ...OPENED_DELAY_DIAGNOSIS_REPORT, fixes: { ...NO_DELAY_FIX_VALUES, table } })
     const viewOn = (table: 'proposals' | 'log') =>
-      delayDiagnosisReportFromWindow(sessionIn(language), windowOn(table), NO_VIEW, report, schedule, LAYOUT, tables)
+      delayDiagnosisReportFromWindow(sessionIn(language), 'Control', windowOn(table), NO_VIEW, report, schedule, LAYOUT, tables)
 
     expect(reasonsOf(language, report, schedule).some((cell) => cell.includes(sentence)), 'the reason').toBe(true)
     expect(viewOn('proposals')?.rows.some((one) => one.cells.includes(sentence)), 'the fix proposal').toBe(true)

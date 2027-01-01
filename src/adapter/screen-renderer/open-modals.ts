@@ -14,6 +14,7 @@ import type {
   CommandItem,
   DifferenceReviewLine,
   DisplayLanguage,
+  PrimaryModifier,
   ExportChooser,
   HelpEntry,
   HelpLink,
@@ -31,7 +32,7 @@ import type {
 } from './screen-renderer'
 import { displayLanguageOf } from './screen-renderer'
 import { characterCountText, confirmationAnswers, datePlaceWord, downloadPageAddress, filledOnce, questionCell, questionHeadMark, reasonHeadMark, reasonSurfaceWords, removedParentLine, reportLineNamed, skippedBaselineLine, skippedLinkLine, type HeadMarked, type InsertedValues } from './notifications'
-import { assignmentWords, iconHint, iconLabel, keysWords } from './tooltips'
+import { assignmentWords, iconHint, iconLabel, keysWords, pressWords, primaryModifierOf } from './tooltips'
 import { dateText } from './table-window'
 import { defaultWorkingTimesText } from './holiday-settings'
 import { fixedFitSpanOf } from '../../entity/layout-engine/schedule-layout/schedule-layout'
@@ -377,21 +378,14 @@ function helpText(entry: HelpRosterEntry, language: DisplayLanguage): string {
 }
 
 /** @purity pure */
-function helpPress(entry: HelpRosterEntry, language: DisplayLanguage): string | null {
-  if (entry.press === null) return null
-  const word = MOUSE_PRESS_BY_ROW.get(entry.press)?.press[language]
-  return word === undefined || word === '' ? null : word
+function helpEntries(language: DisplayLanguage, primaryModifier: PrimaryModifier): readonly HelpEntry[] {
+  return helpRoster.entries.map((entry) => helpEntry(entry, language, primaryModifier))
 }
 
 /** @purity pure */
-function helpEntries(language: DisplayLanguage): readonly HelpEntry[] {
-  return helpRoster.entries.map((entry) => helpEntry(entry, language))
-}
-
-/** @purity pure */
-function helpEntry(entry: HelpRosterEntry, language: DisplayLanguage): HelpEntry {
-  const press = helpPress(entry, language)
-  const keys = keysWords(entry.keys, language)
+function helpEntry(entry: HelpRosterEntry, language: DisplayLanguage, primaryModifier: PrimaryModifier): HelpEntry {
+  const press = pressWords(entry.press, language, primaryModifier)
+  const keys = keysWords(entry.keys, language, primaryModifier)
   return {
     table: entry.table,
     row: entry.row,
@@ -410,8 +404,8 @@ function helpEntry(entry: HelpRosterEntry, language: DisplayLanguage): HelpEntry
 }
 
 /** @purity pure */
-function questionTextOf(row: string, language: DisplayLanguage): string {
-  return questionCell(row, language) ?? NO_WORDS
+function questionTextOf(row: string, language: DisplayLanguage, primaryModifier: PrimaryModifier): string {
+  return questionCell(row, language, primaryModifier) ?? NO_WORDS
 }
 
 /** @purity pure */
@@ -798,6 +792,7 @@ function openSurfaceNameOf(session: ScreenSession): string | null {
 /** @purity pure */
 export function helpWindowFromSession(
   session: ScreenSession,
+  primaryModifier: PrimaryModifier,
   area: HelpWindowArea,
   versions: HelpVersions = NO_VERSIONS,
 ): HelpWindow | null {
@@ -812,7 +807,7 @@ export function helpWindowFromSession(
     commands: commandsOnSurface(HELP_WINDOW, helpLanguage).filter((item) => item.icon !== absent),
     helpLanguage,
     windowState,
-    entries: helpEntries(helpLanguage),
+    entries: helpEntries(helpLanguage, primaryModifier),
     legend: helpRoster.legend,
     licenseText: license.licenseText,
     copyrightNotice: license.copyrightNotice,
@@ -827,13 +822,13 @@ export function helpWindowFromSession(
 
 // Spec: WM-7, U-60, IMPS-2104
 /** @purity pure */
-function watermarkUnlockOf(heading: string, commands: readonly CommandItem[], language: DisplayLanguage): WatermarkUnlockModal {
+function watermarkUnlockOf(heading: string, commands: readonly CommandItem[], language: DisplayLanguage, primaryModifier: PrimaryModifier): WatermarkUnlockModal {
   return {
     surface: WATERMARK_UNLOCK,
     heading,
     commands,
     ...questionHeadMark(language),
-    question: questionTextOf(WATERMARK_UNLOCK_QUESTION, language),
+    question: questionTextOf(WATERMARK_UNLOCK_QUESTION, language, primaryModifier),
     answers: confirmationAnswers(language, false),
   }
 }
@@ -856,7 +851,7 @@ export function openModalFromSession(
   if (surface === OPEN_CHOOSER) return openChooserOf(session, heading, commands, language)
   if (surface === RELAY_DIALOG) return relayDialogModalOf(commands, language, readings.relayAddressHeld ?? '')
 
-  if (surface === WATERMARK_UNLOCK) return watermarkUnlockOf(heading, commands, language)
+  if (surface === WATERMARK_UNLOCK) return watermarkUnlockOf(heading, commands, language, primaryModifierOf(readings))
 
   if (surface === MSPDI_IMPORT_LIMITATIONS || surface === MSPDI_EXPORT_LIMITATIONS) return limitationsModalOf(surface, commands, language)
 

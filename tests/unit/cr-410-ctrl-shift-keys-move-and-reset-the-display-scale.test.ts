@@ -301,13 +301,13 @@ describe('FR-036 / T-255 -- the help lists both browser functions and the Ctrl +
     ['IC-104', '-'],
   ])('carries Ctrl + Shift + the sign on %s', (row, sign) => {
     const keys = (entryOf(row).keys ?? []).flat()
-    expect(keys).toContain('Ctrl')
+    expect(keys).toContain('{primaryModifier}')
     expect(keys).toContain('Shift')
     expect(keys).toContain(sign)
   })
 
   it('carries Ctrl + Shift + 0 on no entry, now that JDG-301 retired that key', () => {
     const spelled = ROSTER.entries.flatMap((one) => (one.keys ?? []).map((chord) => chord.join('+')))
-    expect(spelled.filter((keys) => /Ctrl.*Shift.*[^0-9]0$/.test(keys))).toEqual([])
+    expect(spelled.filter((keys) => /\{primaryModifier\}.*Shift.*[^0-9]0$/.test(keys))).toEqual([])
   })
 })
