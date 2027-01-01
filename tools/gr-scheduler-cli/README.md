@@ -56,7 +56,7 @@ A saved schedule keeps the original indentation, line endings, final line ending
 
 An edit of an older file saves the newest GRS JSON version. A GRS that knows only an older major version cannot open the saved file. The write and dry-run answers report `grsJsonVersion: { before, after }` for an older file. The write also prints the following line on stderr.
 
-    GoodRelax Scheduler Command Line Interface saves <given name> as GRS JSON <newest>; a GRS that knows only GRS JSON <old major>.x cannot open the file.
+    GoodRelax Scheduler Command Line Interface saves <given name> as GRS JSON <newest>; a GRS that knows only GRS JSON <previous major>.x or an older format cannot open the file.
 
 When only the minor version rises, the line ends after `<newest>`.
 
