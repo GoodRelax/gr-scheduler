@@ -95,7 +95,7 @@ const T_107 = [
 
 const SURFACE_LACKS: readonly string[] = ['AM-30', 'AM-36', 'AM-37', 'AM-42']
 const PROPERTY = 'プロパティ'
-const AM_25_RETURNS = '語を 1 つ受け、検索パネルの 2 つの表と同じ行を返す。'
+const AM_25_RETURNS = '語を 1 つ受け、検索ウィンドウの 2 つの表と同じ行を返す。'
 
 const T_035_UNWIRED = ['AM-8', 'AM-9', 'AM-10', 'AM-14', 'AM-15'] as const
 

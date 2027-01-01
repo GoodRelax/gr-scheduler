@@ -6945,6 +6945,13 @@
    }
   },
   {
+   "specTableRowId": "SQ-15",
+   "text": {
+    "ja": "診断結果",
+    "en": "Diagnosis"
+   }
+  },
+  {
    "specTableRowId": "SQ-5",
    "text": {
     "ja": "進捗ステータス",
@@ -7128,6 +7135,20 @@
    "text": {
     "ja": "この表にチェックの入った行が無いので、日程抽出するとタスクグループレーンズが空になります",
     "en": "No row in the table is checked, so the Schedule Filter would leave the schedule empty"
+   }
+  },
+  {
+   "part": "notDiagnosed",
+   "text": {
+    "ja": "遅延診断の結果が無いので、診断結果は空です",
+    "en": "Diagnosis is empty because GRS holds no Delay Diagnosis result"
+   }
+  },
+  {
+   "part": "diagnosisOutdated",
+   "text": {
+    "ja": "最後の遅延診断の後に、スケジュールか遅延診断の設定が変わりました",
+    "en": "The schedule or the Delay Diagnosis settings have changed since the last Delay Diagnosis"
    }
   },
   {

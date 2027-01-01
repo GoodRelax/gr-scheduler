@@ -8,29 +8,36 @@
 
 | 区分 | 語の数 |
 | --- | ---: |
-| 画面に出る語 | 0 |
+| 画面に出る語 | 1 |
 | MCP の説明だけに出る語 | 0 |
-| 外との約束の群にあり、凍結した契約で突き合わなかった語 | 2 |
+| 外との約束の群にあり、凍結した契約で突き合わなかった語 | 8 |
 | 仕様とコードの中だけの語 | 459 |
-| 確かめ済み（拠り所あり） | 1333 |
-| 計 | 1794 |
+| 確かめ済み（拠り所あり） | 1329 |
+| 計 | 1797 |
 
-## 画面に出る語（0 語）
+## 画面に出る語（1 語）
 
 | # | キー | 英語の名 | 日本語の名 | 持ち主 | 群 | 意味（英語） |
 | ---: | --- | --- | --- | --- | --- | --- |
+| 1 | `searchWindowDiagnosisColumn` | Diagnosis | 診断結果 | searchWindow | 表の列 | The column Diagnosis of the task table of the Search Window. |
 
 ## MCP の説明だけに出る語（0 語）
 
 | # | キー | 英語の名 | 日本語の名 | 持ち主 | 群 | 意味（英語） |
 | ---: | --- | --- | --- | --- | --- | --- |
 
-## 外との約束の群にあり、凍結した契約で突き合わなかった語（2 語）
+## 外との約束の群にあり、凍結した契約で突き合わなかった語（8 語）
 
 | # | キー | 英語の名 | 日本語の名 | 持ち主 | 群 | 意味（英語） |
 | ---: | --- | --- | --- | --- | --- | --- |
-| 1 | `reasonSaveFolderNotAllowed` | saveFolderNotAllowed | saveFolderNotAllowed | reason | 断りと理由 | The person did not allow GoodRelax Scheduler Relay to save files in the folder of the full path, or the AI app cannot ask the person. |
-| 2 | `reasonZeroLengthTask` | zeroLengthTask | zeroLengthTask | reason | 断りと理由 | The command would make a task of zero length that is not a milestone: finish is the same instant as start. |
+| 1 | `progressStatusValue` | ProgressStatus | ProgressStatus |  | 共通の型とキー | The five Progress Status values, in ascending sort order: notStarted, inProgress, finished, suspendedWithResumeDate and suspendedWithoutResumeDate. |
+| 2 | `diagnosisStatusValue` | DiagnosisStatus | DiagnosisStatus |  | 共通の型とキー | The seven Diagnosis values, in ascending sort order: unreliable, suspicion, omission, bottleneck, bottleneckPath, delay and finishedDelayContribution. |
+| 3 | `diagnosisStatuses` | diagnosisStatuses | diagnosisStatuses | DelayDiagnosisReport | 受け渡す値の型 | The Diagnosis of each task that the Delay Diagnosis Report table lists. |
+| 4 | `taskDiagnosisStatus` | TaskDiagnosisStatus | TaskDiagnosisStatus |  | 受け渡す値の型 | One task and the Diagnosis of the task. |
+| 5 | `diagnosisStatus` | diagnosisStatus | diagnosisStatus |  | 受け渡す値の型 | The Diagnosis of a task: unreliable, suspicion, omission, bottleneck, bottleneckPath, delay or finishedDelayContribution. The same key and the same values name the Diagnosis column in the Search Window, the Delay Diagnosis Report and the answers of the Agent API. In a task row of readSearchRows, diagnosisStatus is null when the Diagnosis cell of the Search Window is empty. |
+| 6 | `lastDiagnosisState` | lastDiagnosisState | lastDiagnosisState | SearchWindowPage | 受け渡す値の型 | Whether GRS holds a result of the last Delay Diagnosis, and whether the result is up to date: notDiagnosed (GRS holds no result), current (the schedule and the Delay Diagnosis settings are the same as at the last Delay Diagnosis) or outdated (the schedule or the Delay Diagnosis settings differ from those at the last Delay Diagnosis). |
+| 7 | `reasonSaveFolderNotAllowed` | saveFolderNotAllowed | saveFolderNotAllowed | reason | 断りと理由 | The person did not allow GoodRelax Scheduler Relay to save files in the folder of the full path, or the AI app cannot ask the person. |
+| 8 | `reasonZeroLengthTask` | zeroLengthTask | zeroLengthTask | reason | 断りと理由 | The command would make a task of zero length that is not a milestone: finish is the same instant as start. |
 
 ## 仕様とコードの中だけの語（459 語）
 

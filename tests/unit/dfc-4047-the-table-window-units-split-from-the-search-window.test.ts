@@ -240,14 +240,15 @@ describe('filterMenuPlaceIn', () => {
     return new Node({}, rect(100, 20, 420, 340)).add(tableBox)
   }
 
-  it('reads the frame, the shown table box and the pressed heading, with the scroll of a column that scrolls', () => {
+  // Why: the redrawn table keeps the place it was sent to (SV-20), so a scrolled heading stands where it is read.
+  it('reads the frame, the shown table box and the pressed heading where they stand, scrolled or not', () => {
     expect(filterMenuPlaceIn(asElement(window(false)), 'SQ-3')).toEqual({
       frameLeft: 100,
       frameTop: 20,
       shownLeft: 110,
       shownRight: 510,
       shownBottom: 350,
-      headingLeft: 175,
+      headingLeft: 140,
       headingBottom: 80,
       headingWidth: 90,
     })

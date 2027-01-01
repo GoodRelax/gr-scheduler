@@ -8,15 +8,10 @@ import type { Task } from './schedule-entities'
 
 // <generated -- do not edit by hand>
 // Single source of truth:
-//   docs/spec/_source/glossary.json (the terms under progressStatus, table T-019a)
+//   docs/spec/_source/erd.json (ProgressStatus)
 // Rebuild: npm run gen   ||   npm run gen:check fails on drift.
-// Spec: T-019a, JDG-3735
-export type ProgressStatus =
-  | 'notStarted'
-  | 'finished'
-  | 'suspendedWithoutResumeDate'
-  | 'suspendedWithResumeDate'
-  | 'inProgress'
+import type { ProgressStatus } from './schedule-entities'
+export type { ProgressStatus }
 // </generated>
 
 // Spec: FR-012, IMPS-476

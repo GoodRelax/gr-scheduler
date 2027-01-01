@@ -67,7 +67,7 @@ type Report = {
   isDiagnosed: boolean
   statusDate: string | null
   unreliableTaskCount: number
-  diagnosisMarks: Array<{ taskUid: number; diagnosisMark: string }>
+  diagnosisStatuses: Array<{ taskUid: number; diagnosisStatus: string }>
   bottlenecks: Array<{ taskUid: number; delayContributionMinutes: number }>
   diagnosisBlockers: Array<{ causeType: string; stoppedTaskUids: number[] }>
 }
@@ -192,8 +192,10 @@ test('SCN-63 UC-015 an AI reads the report as a value without the screen steps @
   const report = await readReport(page)
   expect(report.isDiagnosed).toBe(true)
   expect(report.statusDate?.slice(0, 10)).toBe(STATUS_DATE)
-  const stateOf = (uid: number): string | undefined => report.diagnosisMarks.find((one) => one.taskUid === uid)?.diagnosisMark
-  expect([stateOf(BASIC), stateOf(INTEGRATION_TEST), stateOf(TEST_PARENT)]).toEqual(['unreliable', 'bottleneck', 'bottleneckPath'])
+  const stateOf = (uid: number): string | undefined => report.diagnosisStatuses.find((one) => one.taskUid === uid)?.diagnosisStatus
+  // Why: both tests are past their start without an actual start, and DT-1 puts an omission before a bottleneck.
+  expect([stateOf(BASIC), stateOf(INTEGRATION_TEST), stateOf(TEST_PARENT)]).toEqual(['unreliable', 'omission', 'omission'])
+  expect(report.bottlenecks.map((one) => one.taskUid), 'the bottleneck itself stays in its own list').toContain(INTEGRATION_TEST)
   await expect(page.locator(REPORT)).toHaveCount(0)
   await expect(page.locator('[data-icon="IC-107"]').first()).not.toHaveAttribute('data-pressed', 'true')
   const drawn = await allMarkerFills(page)

@@ -49,7 +49,7 @@ const SV_11_EDGE = '利用者が縁と角（表 T-023d の `GR-25`）のどれ�
 const GR_24_WHERE = 'タイトルバーの、入口の載っていない所（検索ウィンドウでは 表 T-330 の `SV-1` のタイトルバー）。'
 const GR_25_WHERE = '縁の内側と外側に、同じ `_assets/tbl-settings.md` の `S-426` の幅ずつ敷く'
 const RG_16_ROW = '| RG-16 | `Esc` | 開いているウィンドウ |'
-const AM_25_SAME_ROWS = '語を 1 つ受け、検索パネルの 2 つの表と同じ行を返す。'
+const AM_25_SAME_ROWS = '語を 1 つ受け、検索ウィンドウの 2 つの表と同じ行を返す。'
 const IN_1_ESC = '`GRS` は、ポインター操作を中断する手段を `Esc` とすること。'
 const U_32_NOT_THE_BOX =
   '⛔ `Schedule Canvas` の範囲を、`data-role` に `Schedule Canvas` を持つ要素の箱から読んではならない（MUST NOT）'

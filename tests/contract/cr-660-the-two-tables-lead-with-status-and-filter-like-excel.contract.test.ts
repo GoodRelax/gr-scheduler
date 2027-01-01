@@ -52,7 +52,7 @@ const T_331_ORDER = '`GRS` は、検索ウィンドウの表ごとに、表 T-33
 // Spec: IMPS-639
 const T_347_ORDER = '`GRS` は、表 T-347 の欄を表 T-347 の行の順に左から並べること。'
 // Spec: SV-6
-const SV_6_FIXED = '`GRS` は、横の向きで、タスクの表では `SQ-1` まで（表 T-331 の並びで 表示・進捗ステータス・予実期間比・タスク種別・タスク の 5 列）、コメントボックスの表では `SQ-7` までを左に固定すること（表 T-257 の `RR-4` と同じ形）。'
+const SV_6_FIXED = '`GRS` は、横の向きで、タスクの表では `SQ-1` まで（表 T-331 の並びで 表示・診断結果・進捗ステータス・予実期間比・タスク種別・タスク の 6 列）、コメントボックスの表では `SQ-7` までを左に固定すること（表 T-257 の `RR-4` と同じ形）。'
 // Spec: RW-10
 const RW_10_FIXED = '`GRS` は、横は `DT-8`・`DT-1`・`DT-11`・`DT-3`・`DT-9`・`DT-4`（表示・診断結果・進捗ステータス・予実期間比・タスク種別・タスク —— 表 T-347 の並びで左の 6 列）を左に固定し、残りの列を固定した列の下に送ること（`SV-6` の形）。'
 const FR_134_COLUMNS = '`GRS` は、窓の表の欄を 表 T-347 に従わせること。'
@@ -71,9 +71,8 @@ const SV_7_CLOSE = 'フィルターが開いている間、開いているフィ
 const SV_18_ROWS =
   '`GRS` は、列ごとの既定の幅を、`_assets/tbl-settings.md` の 表 T-206 の行に従わせること —— `SQ-1` 〜 `SQ-9` は `S-466` 〜 `S-474`、`SQ-11` 〜 `SQ-13` は `S-500` 〜 `S-502`（どちらも並べた順）、`SQ-14` は `S-595`。'
 const RW_9_ROWS = '`GRS` は、列の既定の幅を `_assets/tbl-settings.md` の 表 T-206 の `S-475` 〜 `S-481`（`DT-1` 〜 `DT-7` の順）と `S-596`（`DT-9`）とすること。'
-const SQ_5_GLYPHS =
-  '未着手は `PM-1a`、進行中は `PM-1`、完了は `PM-2`、中断の 2 つは `PM-3`、遅れは `PM-4`、信用できない・要修正は `DG-1`、ボトルネックは `DG-2` の炎、ボトルネック経路は `DG-3`。'
-const SQ_5_DG_WINS = '値が 表 T-315 の `DG-1` 〜 `DG-3` か 表 T-021 の `PM-4` なら値の行'
+const SQ_5_GLYPHS = '表 T-347 の `DT-11` の窓の書き方と同じ（表 T-774 の `RM-8` 〜 `RM-12` の印と語）'
+const SQ_15_GLYPHS = '表 T-347 の `DT-1` の窓の書き方と同じ（表 T-774 の `RM-1` 〜 `RM-7` の印と語）'
 const DT_1_GLYPHS = '窓では、先頭に 表 T-774 の印を表の字の大きさ（1 字ぶんの正方形）で描き、続けて語を書く。'
 const DT_1_INK = '印の色は、`DG-1` 〜 `DG-4` は `FR-133` と同じ色、疑義と記載漏れは語の字と同じ色、遅延確定は `_assets/tbl-settings.md` の `S-661`・`S-662` が指す色とする。'
 const RW_4_GLYPHS = '診断結果ごとに印（`DT-1` の窓の印と同じ —— 表 T-774）'
@@ -121,7 +120,7 @@ const WIDTH_ROW: Readonly<Record<string, string>> = {
 }
 
 // Why: RW-9 gives DT-10 no default width setting and always measures it, so unmeasured it reads the S-425 floor.
-const MEASURED_WITHOUT_ROW: ReadonlySet<string> = new Set(['DT-10', 'DT-11'])
+const MEASURED_WITHOUT_ROW: ReadonlySet<string> = new Set(['SQ-15', 'DT-10', 'DT-11'])
 
 const FONT_PX = 16
 
@@ -226,7 +225,7 @@ const viewOf = (pane: Pane, bottlenecks?: ReadonlySet<number>): SearchWindowView
       pane.view,
       SCHEDULE,
       CANVAS,
-      bottlenecks === undefined ? undefined : new Map([...bottlenecks].map((uid) => [uid, 'DG-2' as const])),
+      bottlenecks === undefined ? undefined : { lastDiagnosisState: 'current', diagnosisStatuses: new Map([...bottlenecks].map((uid) => [uid, 'bottleneck'])) },
     ),
     'a view of a shown panel',
   )
@@ -383,7 +382,7 @@ describe('CR-660 -- the clauses this file is driven by', () => {
     expect(cellOf('T-330', 'SV-18', '定め')).toContain(SV_18_ROWS)
     expect(cellOf('T-346', 'RW-9', '定め')).toContain(RW_9_ROWS)
     expect(cellOf('T-331', 'SQ-5', '書き方')).toContain(SQ_5_GLYPHS)
-    expect(cellOf('T-331', 'SQ-5', '値')).toContain(SQ_5_DG_WINS)
+    expect(cellOf('T-331', 'SQ-15', '書き方')).toContain(SQ_15_GLYPHS)
     expect(cellOf('T-347', 'DT-1', '書き方')).toContain(DT_1_GLYPHS)
     expect(cellOf('T-347', 'DT-1', '書き方')).toContain(DT_1_INK)
     expect(cellOf('T-346', 'RW-4', '定め')).toContain(RW_4_GLYPHS)
@@ -394,7 +393,7 @@ describe('CR-660 -- the clauses this file is driven by', () => {
   })
 
   it('premise: the two tables hold the rows the CR-660 cases walk', () => {
-    expect(TASK_COLUMNS).toEqual(['SQ-10', 'SQ-5', 'SQ-11', 'SQ-14', 'SQ-1', 'SQ-2', 'SQ-3', 'SQ-4', 'SQ-12', 'SQ-13', 'SQ-6'])
+    expect(TASK_COLUMNS).toEqual(['SQ-10', 'SQ-15', 'SQ-5', 'SQ-11', 'SQ-14', 'SQ-1', 'SQ-2', 'SQ-3', 'SQ-4', 'SQ-12', 'SQ-13', 'SQ-6'])
     expect(COMMENT_COLUMNS).toEqual(['SQ-7', 'SQ-8', 'SQ-9'])
     expect(REPORT_COLUMNS).toEqual(['DT-8', 'DT-1', 'DT-11', 'DT-3', 'DT-9', 'DT-4', 'DT-2', 'DT-5', 'DT-6', 'DT-10', 'DT-7'])
   })
@@ -429,7 +428,7 @@ describe('T-331 / T-347 -- the row order of each table is its column order (area
   it('SV-6: the tasks table fixes its columns up to SQ-1 (status, progress, task type, task) and no other', () => {
     const fixed = viewOf(TASK_PANEL).columns.filter((one) => one.isFixed).map((one) => one.column)
     expect(fixed).toEqual(TASK_COLUMNS.slice(0, TASK_COLUMNS.indexOf('SQ-1') + 1))
-    expect(fixed).toEqual(['SQ-10', 'SQ-5', 'SQ-11', 'SQ-14', 'SQ-1'])
+    expect(fixed).toEqual(['SQ-10', 'SQ-15', 'SQ-5', 'SQ-11', 'SQ-14', 'SQ-1'])
   })
 
   it('SV-6: the comment box table still fixes SQ-7 only', () => {
@@ -557,19 +556,19 @@ describe('T-330 SV-7 -- the open filter closes on its own entrance pressed again
 describe('T-331 SQ-5 / T-347 DT-1 / T-346 RW-4 -- the leading glyph of a status (area 4)', () => {
   it(`SQ-5 「${SQ_5_GLYPHS}」`, () => {
     const view = viewOf(TASK_PANEL)
-    expect(view.glyphAt).toBe(TASK_COLUMNS.indexOf('SQ-5'))
+    expect(view.glyphAt).toBe(TASK_COLUMNS.indexOf('SQ-15'))
     for (const task of TASKS) {
       const row = found(view.rows.find((one) => one.target.kind === 'task' && one.target.taskUid === task.uid), `row ${task.uid}`)
-      expect(row.glyph, `${task.name} (${task.state})`).toBe(STATE_GLYPH[task.state])
+      expect(row.progressGlyph, `${task.name} (${task.state})`).toBe(STATE_GLYPH[task.state])
     }
   })
 
-  it(`SQ-5 「${SQ_5_DG_WINS}」: while the diagnosis is shown a bottleneck draws the DG-2 flame, the other rows their own marker`, () => {
+  it('SQ-15 draws a flame for the bottleneck and SQ-5 keeps its own mark', () => {
     const view = viewOf(TASK_PANEL, new Set([2]))
     expect(view.rows.find((one) => one.target.kind === 'task' && one.target.taskUid === 2)?.glyph).toBe('DG-2')
     for (const task of TASKS.filter((one) => one.uid !== 2)) {
       const row = found(view.rows.find((one) => one.target.kind === 'task' && one.target.taskUid === task.uid), `row ${task.uid}`)
-      expect(row.glyph, `${task.name} (${task.state})`).toBe(STATE_GLYPH[task.state])
+      expect(row.progressGlyph, `${task.name} (${task.state})`).toBe(STATE_GLYPH[task.state])
     }
   })
 
@@ -612,7 +611,7 @@ describe('T-330 SV-18 / T-346 RW-9 -- the default width of a column is its T-206
   it('SV-18: each tasks and comment box column starts at its T-206 width; a measured one unmeasured reads the S-425 floor', () => {
     for (const panel of [TASK_PANEL, COMMENT_PANEL]) {
       for (const column of viewOf(panel).columns) {
-        expect(columnWidthPx(column, SIZING), `${column.column} -> ${WIDTH_ROW[column.column]}`).toBe(settingPx(found(WIDTH_ROW[column.column], column.column)))
+        expect(columnWidthPx(column, SIZING), `${column.column} -> ${WIDTH_ROW[column.column]}`).toBe(MEASURED_WITHOUT_ROW.has(column.column) ? SIZING.floor : settingPx(found(WIDTH_ROW[column.column], column.column)))
       }
     }
   })
@@ -627,7 +626,7 @@ describe('T-330 SV-18 / T-346 RW-9 -- the default width of a column is its T-206
   // Spec: SV-18, IMPS-2060
   it('SV-18: the drawn tasks table gives each column its T-206 width, in the heading and in the rows, and each pane the sum of its own', () => {
     const all = selfAndDescendants(drawnPanel(TASK_PANEL))
-    const widths = TASK_COLUMNS.map((column) => settingPx(found(WIDTH_ROW[column], column)))
+    const widths = TASK_COLUMNS.map((column) => MEASURED_WITHOUT_ROW.has(column) ? SIZING.floor : settingPx(found(WIDTH_ROW[column], column)))
     const fixedCount = all.filter((one) => one.tagName === 'TH' && one.getAttribute('data-fixed-column') === 'true').length
     const sum = (some: readonly number[]): number => some.reduce((total, one) => total + one, 0)
     const panes = ['corner', 'headingRest', 'fixedRows', 'restRows']

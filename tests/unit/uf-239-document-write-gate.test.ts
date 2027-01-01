@@ -139,6 +139,8 @@ const rigOf = (on: Standing = {}, options: RigOptions = {}, first: Document = DO
       forgetOpenedFile: () => { order.push('forgetOpenedFile') },
       forgetUndoneFixTelling: () => { order.push('forgetUndoneFixTelling') },
     },
+    // Spec: OP-18, IMPS-2401
+    delayDiagnosis: { forgetDiagnosis: () => { order.push('forgetDiagnosis') } },
     changeAudience: {
       deliver: (document: Document, isScheduleDataUpdated: boolean) => {
         order.push(`deliver(held ${heldIsNew()})`)

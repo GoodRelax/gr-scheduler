@@ -1,13 +1,14 @@
 // File: cr-980-the-delay-report-window-on-the-shipped-build.test: CR-980 on the shipped build: where the fixed columns let go, where the fix entries wrap, and the tooltips of clipped cells (RW-10, RW-12, T-347, T-374).
 
-import { expect, test, type Browser, type Page } from '@playwright/test'
+import { expect, test, type Browser, type Locator, type Page } from '@playwright/test'
 import { CLEARING_UP_MS, launchReferenceBrowser, nextPaint } from './live-app'
-import { openDocument, openStage, pressEntrance, settle, type Stage } from './cr-570-tree-state-stage'
+import { keyOf, openDocument, openStage, pressEntrance, settle, type Stage } from './cr-570-tree-state-stage'
 import { bare, specTable } from '../contract/spec-table'
 import { rowOf } from './sws-case'
 import { taskGroupsDocument } from './w3-t1-stage'
 
 const REPORT = `[data-role="${bare(rowOf(specTable('T-103'), 'U-66').cells[0] ?? '')}"]`
+const SEARCH = `[data-role="${bare(rowOf(specTable('T-103'), 'U-64').cells[0] ?? '')}"]`
 const TABLE_BOX = `${REPORT} [data-table-box]`
 // Why: an icon's tooltip names its icon in data-anchor; the tooltip of a report cell names none.
 const CELL_TOOLTIP = '[role="tooltip"]:not([data-anchor])'
@@ -96,8 +97,8 @@ async function drag(page: Page, from: { x: number; y: number }, byX: number): Pr
 }
 
 /** @purity non-pure */
-async function resizeWindowTo(page: Page, widthPx: number): Promise<void> {
-  const box = await boxOf(page, REPORT)
+async function resizeWindowTo(page: Page, widthPx: number, surface = REPORT): Promise<void> {
+  const box = await boxOf(page, surface)
   await drag(page, { x: box.right - 1, y: (box.y + box.bottom) / 2 }, widthPx - (box.right - box.x))
 }
 
@@ -115,7 +116,7 @@ interface TableView {
 }
 
 /** @purity semi-pure-mutable */
-async function readTable(page: Page): Promise<TableView> {
+async function readTable(page: Page, surface = REPORT): Promise<TableView> {
   return page.evaluate(
     ([report, asked]: readonly string[]) => {
       const box = document.querySelector<HTMLElement>(asked ?? '')
@@ -126,7 +127,7 @@ async function readTable(page: Page): Promise<TableView> {
       })
       return { clientWidth: box.clientWidth, right: box.getBoundingClientRect().x + box.clientLeft + box.clientWidth, columns }
     },
-    [REPORT, TABLE_BOX],
+    [surface, surface + ' [data-table-box]'],
   )
 }
 
@@ -136,66 +137,119 @@ function roomOf(table: TableView): number {
 }
 
 /** @purity non-pure */
-async function resizeToRoom(page: Page, roomPx: number): Promise<void> {
-  const box = await boxOf(page, REPORT)
-  await resizeWindowTo(page, box.right - box.x + roomPx - roomOf(await readTable(page)))
-  expect(roomOf(await readTable(page)), 'premise: the room right of the fixed columns').toBe(roomPx)
+async function resizeToRoom(page: Page, roomPx: number, surface = REPORT): Promise<void> {
+  const box = await boxOf(page, surface)
+  await resizeWindowTo(page, box.right - box.x + roomPx - roomOf(await readTable(page, surface)), surface)
+  expect(roomOf(await readTable(page, surface)), 'premise: the room right of the fixed columns').toBe(roomPx)
 }
 
 /** @purity non-pure */
-async function sendToRightEnd(page: Page): Promise<{ readonly moved: readonly string[]; readonly scrolled: number; readonly pastRightPx: number }> {
+async function sendToRightEnd(page: Page, surface = REPORT): Promise<{ readonly moved: readonly string[]; readonly scrolled: number; readonly pastRightPx: number }> {
   const scrollTo = (left: number): Promise<number> =>
     page.evaluate(([asked, at]: readonly [string, number]) => {
       const box = document.querySelector<HTMLElement>(asked)
       if (box === null) throw new Error('the report shows no table')
       box.scrollLeft = at
       return box.scrollLeft
-    }, [TABLE_BOX, left] as const)
+    }, [surface + ' [data-table-box]', left] as const)
   await scrollTo(0)
   await settle(page)
-  const before = await readTable(page)
+  const before = await readTable(page, surface)
   const scrolled = await scrollTo(1e6)
   await settle(page)
-  const after = await readTable(page)
+  const after = await readTable(page, surface)
   await scrollTo(0)
   await settle(page)
   const moved = after.columns.filter((one, at) => one.isFixed && Math.abs(one.x - (before.columns[at]?.x ?? 0)) > 1).map((one) => one.column)
   return { moved, scrolled, pastRightPx: (after.columns.at(-1)?.right ?? 0) - after.right }
 }
 
-test.describe('CR-980 SCN-781: the fixed columns let go only while less than S-476 is left', () => {
-  for (const isOnProposals of [false, true]) {
-    const name = isOnProposals ? 'the proposals' : 'the diagnosis'
-    const last = isOnProposals ? 'FM-5' : 'DT-4'
+/** @purity non-pure */
+async function widenColumn(page: Page, surface: string, column: string, byX: number): Promise<void> {
+  const heading = await boxOf(page, `${surface} thead th[data-column="${column}"]`)
+  await drag(page, { x: heading.right - 1, y: (heading.y + heading.bottom) / 2 }, byX)
+}
 
+const CLEAR_OF_EDGE_PX = 6
+
+// Why: the panes of the table each draw a part of a row, so the row's place joins its fix type and its check.
+/** @purity semi-pure-mutable */
+async function readFixCheck(page: Page): Promise<Locator> {
+  const fixType = page.locator(`${TABLE_BOX} [data-table-cell="FM-3"]`, { hasText: /^(Suggested Date|日付の候補)$/ }).first()
+  const row = await fixType.evaluate((cell) => cell.closest('[data-row-at]')?.getAttribute('data-row-at'))
+  return page.locator(`${TABLE_BOX} [data-row-at="${row}"] [data-table-cell="FM-1"] input[type="checkbox"]`)
+}
+
+// Spec: FM-10, IC-157, IC-156
+/** @purity non-pure */
+async function fixOneAndShowLog(page: Page): Promise<void> {
+  await (await readFixCheck(page)).click()
+  await settle(page)
+  expect(await pressEntrance(page, 'IC-157'), 'IC-157 applies the checked fix').toBe(true)
+  expect(await pressEntrance(page, 'IC-156'), 'IC-156 shows the fix log').toBe(true)
+}
+
+test.describe('SCN-781 SCN-830 SCN-839 fixed columns at the width threshold', () => {
+  for (const [name, surface, last, checkbox] of [
+    ['search', SEARCH, 'SQ-1', 'SQ-10'],
+    ['diagnosis', REPORT, 'DT-4', 'DT-8'],
+    ['proposals', REPORT, 'FM-5', 'FM-1'],
+    ['log', REPORT, 'FM-5', null],
+  ] as const) {
     test(`${name}: by the window's edge, and by the border of ${last}`, async () => {
-      await onReport('ja', isOnProposals, async (page) => {
-        const fixed = (await readTable(page)).columns.filter((one) => one.isFixed).map((one) => one.column)
+      await onReport('ja', name === 'proposals' || name === 'log', async (page) => {
+        if (name === 'log') await fixOneAndShowLog(page)
+        if (surface === SEARCH) {
+          await page.keyboard.press(keyOf('SK-24'))
+          await settle(page)
+        }
+        // Why: the log has one column past the fixed ones, as wide as the threshold, so it scrolls only once that column is wider.
+        if (name === 'log') {
+          await resizeToRoom(page, KEPT_ROOM_PX, surface)
+          await widenColumn(page, surface, 'FM-6', 100)
+        }
+        const fixed = (await readTable(page, surface)).columns.filter((one) => one.isFixed).map((one) => one.column)
+        const released = fixed.filter((column) => column !== checkbox)
+        expect(fixed[0] === checkbox).toBe(checkbox !== null)
         expect(fixed.at(-1)).toBe(last)
         const expectEnd = async (moved: readonly string[], how: string): Promise<void> => {
-          const end = await sendToRightEnd(page)
+          const end = await sendToRightEnd(page, surface)
           expect(end.scrolled, 'premise: the table is wider than the window').toBeGreaterThan(50)
           expect(end.moved, how).toEqual(moved)
           expect(end.pastRightPx, `${how}: the right end of the last column is inside`).toBeLessThanOrEqual(1)
         }
-        await resizeToRoom(page, KEPT_ROOM_PX - 1)
-        await expectEnd(fixed, 'the window leaves 189 px')
-        await resizeToRoom(page, KEPT_ROOM_PX)
+        await resizeToRoom(page, KEPT_ROOM_PX - 1, surface)
+        await expectEnd(released, 'the window leaves 189 px')
+        await resizeToRoom(page, KEPT_ROOM_PX, surface)
         await expectEnd([], 'the window leaves 190 px')
-        const widenLast = async (byX: number): Promise<void> => {
-          const border = (await readTable(page)).columns.find((one) => one.column === last)?.right ?? 0
-          const heading = await boxOf(page, `${REPORT} thead th[data-column="${last}"]`)
-          await drag(page, { x: border - 1, y: (heading.y + heading.bottom) / 2 }, byX)
-        }
-        await widenLast(1)
-        expect(roomOf(await readTable(page)), 'premise: the border took one pixel').toBe(KEPT_ROOM_PX - 1)
-        await expectEnd(fixed, 'the border leaves 189 px')
-        await widenLast(-1)
-        expect(roomOf(await readTable(page)), 'premise: the border gave the pixel back').toBe(KEPT_ROOM_PX)
+        await widenColumn(page, surface, last, 1)
+        expect(roomOf(await readTable(page, surface)), 'premise: the border took one pixel').toBe(KEPT_ROOM_PX - 1)
+        await expectEnd(released, 'the border leaves 189 px')
+        await widenColumn(page, surface, last, -1)
+        expect(roomOf(await readTable(page, surface)), 'premise: the border gave the pixel back').toBe(KEPT_ROOM_PX)
         await expectEnd([], 'the border leaves 190 px')
       })
     })
   }
+})
+
+// Spec: SV-20
+// Why: a row that still asks for a choice takes no check (FM-1), so the row with a suggested date is pressed.
+test('SCN-843 the fix checkbox stays usable after scrolling right', async () => {
+  await onReport('en', true, async (page) => {
+    const box = page.locator(TABLE_BOX)
+    const check = await readFixCheck(page)
+    const wasChecked = await check.isChecked()
+    const left = await box.evaluate((node) => {
+      node.scrollLeft = node.scrollWidth
+      return node.scrollLeft
+    })
+    expect(left).toBeGreaterThan(0)
+    await settle(page)
+    await check.click()
+    await expect(check).toBeChecked({ checked: !wasChecked })
+    expect(await box.evaluate((node) => node.scrollLeft)).toBe(left)
+  })
 })
 
 // Spec: RW-12
@@ -259,7 +313,7 @@ test.describe('CR-980 SCN-779: the fix entries stand right of IC-155 and wrap on
   }
 })
 
-const cellOf = (row: string, column: string): string => `${REPORT} tr[data-row-at="${row}"] [data-report-cell="${column}"]`
+const cellOf = (row: string, column: string): string => `${REPORT} tr[data-row-at="${row}"] [data-table-cell="${column}"]`
 
 /** @purity non-pure */
 async function rowWith(page: Page, inner: string): Promise<string> {
@@ -278,6 +332,62 @@ async function pointAt(page: Page, selector: string): Promise<void> {
   const box = await boxOf(page, selector)
   await page.mouse.move((box.x + box.right) / 2, (box.y + box.bottom) / 2)
 }
+
+// Spec: SV-19
+test('SCN-831 SCN-832 SCN-841 clipped task, group and comment text in the search window', async () => {
+  if (browser === null) throw new Error('no browser')
+  const stage = await openStage(browser, 'en-US')
+  const { page } = stage
+  try {
+    const plan = JSON.parse(taskGroupsDocument({ rows: 2, milestoneUids: [1] }))
+    const longName = 'Acceptance tests for the integrated release of the planning and reporting screens'
+    const groupName = 'Product development and integration testing for the regional planning offices and their suppliers'
+    const comment = 'Review the schedule and confirm availability with each regional planning office before submission'
+    const schedule = plan.scheduleData
+    schedule.tasks[0].name = longName
+    schedule.tasks[1].name = 'Short'
+    schedule.taskGroups[0].name = groupName
+    schedule.commentBoxes = [{
+      id: '98500000-0000-4000-8000-000000000001',
+      text: comment,
+      leaderTarget: { type: 'freePoint', taskGroupId: schedule.taskGroups[0].id, dateTime: schedule.tasks[0].start, taskGroupTopOffsetPercent: 50 },
+      bodyOffsetPx: { dx: 20, dy: 10 },
+      style: { fill: { color: { type: 'theme' }, opacityPercent: 100 }, font: { color: { type: 'theme' }, sizePx: 12 } },
+    }]
+    await openDocument(page, 'search.json', JSON.stringify(plan))
+    await page.keyboard.press(keyOf('SK-24'))
+    await settle(page)
+    await resizeToRoom(page, KEPT_ROOM_PX, SEARCH)
+    const tooltip = page.locator(CELL_TOOLTIP)
+    const cells = (column: string) => page.locator(SEARCH + ' tbody [data-table-cell="' + column + '"]')
+    await cells('SQ-1').nth(1).hover()
+    await page.waitForTimeout(600)
+    await expect(tooltip).toHaveCount(0)
+    await cells('SQ-1').first().hover()
+    await expect(tooltip).toHaveText(longName)
+    await page.mouse.move(0, 0)
+    await page.locator(SEARCH + ' [data-search-word]').focus()
+    const firstCheck = cells('SQ-10').first().locator('input')
+    for (let count = 0; count < 40 && !await firstCheck.evaluate((node) => document.activeElement === node); count += 1) {
+      await page.keyboard.press('Tab')
+      await nextPaint(page)
+    }
+    await expect(firstCheck).toBeFocused()
+    await expect(tooltip).toHaveText(longName)
+    await page.keyboard.press('Shift+Tab')
+    await page.locator(SEARCH + ' [data-table-box]').evaluate((box) => { box.scrollLeft = box.scrollWidth })
+    await settle(page)
+    const groupCell = cells('SQ-6').first()
+    // Why: the pinned columns cover the left part of the cell, so the pointer goes to its right end.
+    await groupCell.hover({ position: { x: ((await groupCell.boundingBox())?.width ?? 0) - CLEAR_OF_EDGE_PX, y: CLEAR_OF_EDGE_PX } })
+    await expect(tooltip).toHaveText(groupName)
+    expect(await pressEntrance(page, 'IC-119')).toBe(true)
+    await cells('SQ-7').first().hover()
+    await expect(tooltip).toHaveText(comment)
+  } finally {
+    await stage.close()
+  }
+})
 
 test.describe('CR-980: the full text of a clipped cell', () => {
   test('SCN-775 / SCN-790: the pointer shows the reason, and Esc hides it until the pointer enters another cell', async () => {
@@ -311,7 +421,7 @@ test.describe('CR-980: the full text of a clipped cell', () => {
         const look = (): Promise<{ row: string | null; isShown: boolean; isClipped: boolean; top: number }> =>
           page.evaluate(([report, table, tooltip]: readonly string[]) => {
             const row = document.activeElement?.closest('[data-row-at]')?.getAttribute('data-row-at') ?? null
-            const cell = document.querySelector(`${report} tr[data-row-at="${row}"] [data-report-cell="DT-7"]`)
+            const cell = document.querySelector(`${report} tr[data-row-at="${row}"] [data-table-cell="DT-7"]`)
             return { row, isShown: document.querySelector(tooltip ?? '')?.textContent === cell?.textContent, isClipped: cell !== null && cell.scrollWidth > cell.clientWidth, top: document.querySelector(table ?? '')?.scrollTop ?? 0 }
           }, [REPORT, TABLE_BOX, CELL_TOOLTIP])
         const press = async (key: string): Promise<void> => {

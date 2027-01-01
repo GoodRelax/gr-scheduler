@@ -417,7 +417,11 @@ describe('Scenario: A finish held as next-day 00:00:00 is shown as its literal d
 
   it('the delay search reads the status date as 2027-01-08: "Kickoff", which starts on 2027-01-08, is not late', () => {
     const kickoff = searchRowsOf(heldMidnightDocument().scheduleData, '').taskRows.find((one) => one.taskUid === KICKOFF)
-    expect(kickoff?.progressMarker).toBe('PM-1a')
+    const document = heldMidnightDocument()
+    const report = diagnoseDelay(document, workingCalendarOf(document.scheduleData))
+    expect(report.delays.some((task) => task.taskUid === KICKOFF)).toBe(false)
+    expect(kickoff?.progressStatus).toBe('notStarted')
+    expect(kickoff?.diagnosisStatus).toBeNull()
   })
 
   it('IV-12 measures the elapsed minutes of "Design": 6300 from 08:00 to 17:00, 7200 from 00:00 to the next 00:00', () => {

@@ -10,7 +10,7 @@ import {
   unmeasuredSizing,
   type DrawnTable,
 } from '../../src/framework/dom-screen-surface/search-window-drawing'
-import { measureDefaultColumnWidths, rowsPlaced, rowsRewritten } from '../../src/framework/dom-screen-surface/table-window-grid-drawing'
+import { measureDefaultColumnWidths, panesWritten, rowsPlaced, rowsRewritten } from '../../src/framework/dom-screen-surface/table-window-grid-drawing'
 import type { RowsShown } from '../../src/framework/dom-screen-surface/table-row-window'
 import { specTable } from '../contract/spec-table'
 import { selfAndDescendants, stage, styleMap, type FakeElement, type Stage } from '../fixtures/fake-browser'
@@ -133,6 +133,25 @@ describe('rowsRewritten', () => {
     expect(bodyLines(box).map((line) => styleMap(line).get('height') ?? null)).toEqual(['24px', null, '24px', null])
     const rows = pane(box, 'rows')
     expect(rows === undefined ? null : styleMap(rows).get('height')).toBe('70px')
+  })
+})
+
+describe('panesWritten', () => {
+  // Spec: SV-20, IMPS-2060
+  it('SV-20: splits the drawn box again into the same four panes, the corner holding the checkbox column alone', () => {
+    const built = stage()
+    const table = tableOf({ columns: [column('SQ-10', '', true, 30, null), ...COLUMNS], rows: [], showAt: 0 } as unknown as Partial<DrawnTable>)
+    const held = { table, fontPx: FONT_PX, sizing: unmeasuredSizing(FONT_PX), shown: shownOf(0, 2, [0, 0], 0, 60) }
+    const box = searchTableElement(built.host, table, FONT_PX, held.sizing, held.shown) as unknown as FakeElement
+    const headingsIn = (name: string) => {
+      const part = pane(box, name)
+      return part === undefined ? null : selfAndDescendants(part).filter((one) => one.tagName === 'TH').map((one) => one.getAttribute('data-column'))
+    }
+    panesWritten(built.host, asElement(box), held, false)
+    expect([headingsIn('corner'), headingsIn('headingRest')]).toEqual([['SQ-10'], ['SQ-1', 'SQ-3']])
+    panesWritten(built.host, asElement(box), held, true)
+    expect([headingsIn('corner'), headingsIn('headingRest')]).toEqual([['SQ-10', 'SQ-1'], ['SQ-3']])
+    expect(['corner', 'headingRest', 'fixedRows', 'restRows'].map((name) => selfAndDescendants(box).filter((one) => one.getAttribute('data-table-pane') === name).length)).toEqual([1, 1, 1, 1])
   })
 })
 

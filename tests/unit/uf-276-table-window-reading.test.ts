@@ -111,7 +111,7 @@ describe('tableWindowPartAt', () => {
 interface Keeper {
   readonly rows: TableRowsKeeper
   readonly kept: { readonly table: DrawnTable; readonly sizing: ColumnSizing }[]
-  readonly held: { readonly box: FakeElement; readonly table: DrawnTable }[]
+  readonly held: { readonly box: FakeElement; readonly table: DrawnTable; readonly leftPx: number }[]
 }
 
 function keeperOf(): Keeper {
@@ -119,11 +119,12 @@ function keeperOf(): Keeper {
   const held: Keeper['held'][number][] = []
   const rows = {
     shownFor: (): RowsShown => SHOWN,
+    keptFor: () => ({ isPinned: true, leftPx: 35 }),
     keepWidths: (table: DrawnTable, sizing: ColumnSizing): void => {
       kept.push({ table, sizing })
     },
-    hold: (box: FakeElement, table: { readonly table: DrawnTable }): void => {
-      held.push({ box, table: table.table })
+    hold: (box: FakeElement, table: { readonly table: DrawnTable }, leftPx: number): void => {
+      held.push({ box, table: table.table, leftPx })
     },
   } as unknown as TableRowsKeeper
   return { rows, kept, held }
@@ -160,7 +161,7 @@ describe('redrawInPlace', () => {
     expect(window.children).toHaveLength(1)
     expect(after).not.toBe(before)
     expect(cellsOf(window, 'TD').map((cell) => cell.textContent)).toEqual(['z', 'Zeta'])
-    expect(keeper.held.map((one) => [one.box, one.table])).toEqual([[after, others]])
+    expect(keeper.held.map((one) => [one.box, one.table, one.leftPx]), 'SV-20: at the place the person sent the table to').toEqual([[after, others, 35]])
   })
 
   it('SV-10: places the window at its box', () => {

@@ -6,14 +6,16 @@
 import type { Document } from '../../entity/document-model/document/document'
 import {
   delayDiagnosisReportRows,
+  diagnosisStatusesOf,
   diagnosedMarkerRowsOf,
   type DelayDiagnosisReport,
+  type LastDiagnosis,
   type FixLogRow,
 } from '../../entity/document-model/schedule/schedule'
 import type { geometryFromLayout } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
-import { settingsOf } from '../../use-case/edit-document/edit-document'
+import { isSameValue, settingsOf } from '../../use-case/edit-document/edit-document'
 import { tableViewOf, type ScreenValuesEvent } from '../../use-case/advance-screen-session/advance-screen-session'
-import { delayDiagnosisOf } from '../../use-case/diagnose-delay/diagnose-delay'
+import { delayDiagnosisOf, lastDiagnosisOf } from '../../use-case/diagnose-delay/diagnose-delay'
 import {
   DELAY_DIAGNOSIS_REPORT_SURFACE,
   delayDiagnosisReportShowingRow,
@@ -38,6 +40,7 @@ export interface HeldDelayDiagnosis {
   readonly report: DelayDiagnosisReport
   readonly toldReport: Parameters<typeof delayDiagnosisReportRows>[0]
   readonly drawing: DelayDiagnosisDrawing
+  readonly diagnosisStatuses: LastDiagnosis['diagnosisStatuses']
   readonly reportTaskUids: ReadonlySet<number>
   readonly markedTaskUids: ReadonlySet<number>
   readonly fixLogAtRun: ReadonlySet<FixLogRow>
@@ -50,8 +53,9 @@ function heldDelayDiagnosisOf(document: Document, fixLogAtRun: ReadonlySet<FixLo
   const report = delayDiagnosisOf(document)
   const toldReport = { ...report, diagnosedSchedule: document.scheduleData }
   const symbolByUid = new Map(diagnosedMarkerRowsOf(report, document.scheduleData))
-  const reportTaskUids = new Set(delayDiagnosisReportRows(report, document.scheduleData).map((row) => row.taskUid))
-  return { of: document, report, toldReport, drawing: { isShown: true, symbolByUid }, reportTaskUids, markedTaskUids: new Set(symbolByUid.keys()), fixLogAtRun }
+  const diagnosisStatuses = diagnosisStatusesOf(report)
+  const reportTaskUids = new Set(diagnosisStatuses.keys())
+  return { of: document, diagnosisStatuses, report, toldReport, drawing: { isShown: true, symbolByUid }, reportTaskUids, markedTaskUids: new Set(symbolByUid.keys()), fixLogAtRun }
 }
 
 // Spec: IMPS-560
@@ -129,6 +133,9 @@ export function delayDiagnosisHoldOf(screen: ScreenLink) {
   let delayDiagnosisHeld: HeldDelayDiagnosis | null = null
   return {
     /** @purity semi-pure-mutable */
+    readLastDiagnosis: (document: Document): LastDiagnosis | null =>
+      lastDiagnosisOf(document, delayDiagnosisHeld?.report.isDiagnosed ? delayDiagnosisHeld : null, isSameValue),
+    /** @purity semi-pure-mutable */
     isShown: (): boolean => screen.read().currentDelayDiagnosisDisplayState.kind === 'shown',
     /** @purity non-pure */
     heldOrDiagnosed: (diagnose: () => HeldDelayDiagnosis): HeldDelayDiagnosis => (delayDiagnosisHeld ??= diagnose()),
@@ -160,13 +167,27 @@ export function delayDiagnosisNow(parts: DiagnosticsParts): HeldDelayDiagnosis |
     : null
 }
 
+// Spec: OP-18, IMPS-2401
+/** @purity non-pure */
+export function resetDelayDiagnosisForReplacedDocument(parts: DiagnosticsParts): void {
+  const { document } = parts.readHeld()
+  const search = document.documentSettings?.tableWindows?.searchWindow
+  parts.delayDiagnosis.forgetDiagnosis()
+  const isDiagnosisColumnUsed = search?.columnSort?.column === 'diagnosisStatus'
+    || search?.columnFilters?.some((filter) => filter.column === 'diagnosisStatus') === true
+  if (isDiagnosisColumnUsed) parts.delayDiagnosis.heldOrDiagnosed(() => heldDelayDiagnosisOf(document, new Set()))
+}
+
 // Spec: RW-1, S-451, FR-130, IMPS-612, IMPS-552, IMPS-554, IMPS-555, IMPS-557, IMPS-558, IMPS-559
 /** @purity non-pure */
 export function showDelayDiagnosis(parts: DiagnosticsParts, isShown: boolean): void {
   const { delayDiagnosis, windows } = parts
   const isRunAgain = isShown && delayDiagnosis.isShown()
   delayDiagnosis.holdShown(isShown)
-  if (!isShown || isRunAgain) delayDiagnosis.forgetDiagnosis()
+  if (isShown) {
+    delayDiagnosis.forgetDiagnosis()
+    delayDiagnosisNow(parts)
+  }
   if (!isShown) parts.documentFileFlow.forgetDelayFixLog()
   windows.holdReport(isRunAgain ? windows.shownReport() : isShown ? windows.reopenedReport() : null)
 }

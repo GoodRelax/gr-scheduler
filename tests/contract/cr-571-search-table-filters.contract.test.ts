@@ -43,7 +43,7 @@ const SV_7_BLANK_DATES = '日付の列に「いつから」か「いつまで」
 const SV_8 = cellOf('T-330', 'SV-8', '定め')
 const SV_8_ONE = '`GRS` は、並べ替える列を 1 つにすること。'
 const SV_8_STATES =
-  '状態の列（`SQ-5`）で昇順に並べ替えたとき、`GRS` は、行を 信用できない・要修正 → ボトルネック → ボトルネック経路 → 遅れ → 未着手 → 進行中 → 完了 → 中断・再開予定あり → 中断・再開日未定 の順に並べること。'
+  '診断結果の列（`SQ-15`）で昇順に並べ替えたとき、`GRS` は、行を 表 T-347 の `DT-1` の順（信用できない・要修正 → 疑義 → 記載漏れ → ボトルネック → ボトルネック経路 → 遅れ → 遅延確定）に並べること。進捗ステータスの列（`SQ-5`）で昇順に並べ替えたとき、`GRS` は、行を 未着手 → 進行中 → 完了 → 中断・再開予定あり → 中断・再開日未定 の順に並べること。'
 const SV_8_TIES = '`GRS` は、値が同じ行の既定の並びを保つこと。'
 const SV_8_DEFAULT =
   '`GRS` は、既定の並びを、タスクグループの木の上からの並び → `SQ-3`（コメントボックスは `SQ-9`）→ `Task.uid`（コメントボックスは `id`）の順で決めること。'
@@ -52,15 +52,6 @@ const SQ_6_JOIN = '最上位から順に「 → 」で繋ぐ'
 
 // Spec: T-019a
 // Why: the fixture spells a state as ProgressStatus does; the first case pins each spelling to its row's word.
-// Spec: T-021, SQ-5
-// Why: CR-760 gives a row the marker of its state (no row of this fixture is late or diagnosed).
-const MARKER_OF: Readonly<Record<ProgressStatus, string>> = {
-  notStarted: 'PM-1a',
-  inProgress: 'PM-1',
-  finished: 'PM-2',
-  suspendedWithResumeDate: 'PM-3',
-  suspendedWithoutResumeDate: 'PM-3',
-}
 const STATE_WORDS: Readonly<Record<string, readonly [ProgressStatus, string]>> = {
   'PS-1': ['notStarted', '未着手'],
   'PS-2': ['finished', '完了'],
@@ -89,7 +80,7 @@ const task = (
     actualFinish: null,
     actualToPlannedDurationPercent: null,
     progressStatus,
-    progressMarker: MARKER_OF[progressStatus],
+    diagnosisStatus: null,
     milestone: false,
     isBottleneck: false,
     rowPath,

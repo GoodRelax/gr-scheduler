@@ -189,7 +189,7 @@ describe(`T-331 -- ${T_331_TYPE_LEFT_OF_TASK}`, () => {
     const read = searchRead(stage)
     expect(read.columns.indexOf('SQ-14') + 1).toBe(read.columns.indexOf('SQ-1'))
     expect(read.fixed).toEqual(read.columns.slice(0, read.columns.indexOf('SQ-1') + 1))
-    expect(read.fixed).toHaveLength(5)
+    expect(read.fixed).toHaveLength(6)
     const heading = headingsIn(searchWindowElement(stage)).find((one) => one.getAttribute('data-column') === 'SQ-14')
     expect(heading?.textContent.trim()).toBe(searchHeading('SQ-14', language))
   })

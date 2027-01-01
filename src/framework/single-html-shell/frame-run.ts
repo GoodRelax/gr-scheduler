@@ -293,6 +293,7 @@ export interface ScreenViewReadingsTaken extends Pick<
   readonly canUndo?: boolean
   readonly canRedo?: boolean
   readonly zoomEntranceEnds?: ZoomEntranceEnds
+  readonly lastDiagnosis?: ScreenViewReadings['lastDiagnosis']
   readonly searchWindow?: SearchWindowSession
   readonly resourceList?: ResourceListWindow | null
   readonly drawnTaskUids?: ReadonlySet<number> | null
@@ -535,7 +536,8 @@ function readScreenViewReadingsTaken(parts: FrameLoopParts, values: FrameValues,
     canUndo: stepCount(parts.readHeld().history) > 0,
     canRedo: undoneStepCount(parts.readHeld().history) > 0,
     zoomEntranceEnds: parts.zoomEntranceEndsAt(values, parts.readHeld().document, parts.readEnvironment().taskGroupControlsHeightPx, parts.collectInputContext),
-    ...parts.windows.readings(parts.readSession(), delayDiagnosisNow(parts), shownTasks.shownSet(), parts.documentFileFlow),
+    ...parts.windows.readings(parts.readSession(), delayDiagnosisNow(parts), shownTasks.shownSet(), parts.documentFileFlow,
+                             () => parts.delayDiagnosis.readLastDiagnosis(parts.readHeld().document)),
     ...parts.parentTasks.readings(parts.readSession(), parts.delayDiagnosis.isShown()),
     isDelayDiagnosisReportOpen: isDelayDiagnosisReportOpen(parts.delayDiagnosis.isShown(), parts.windows.report()),
     jumpRipple: parts.owedJump.rippleOf(parts.readSession().screen, layout, geometry, regions),

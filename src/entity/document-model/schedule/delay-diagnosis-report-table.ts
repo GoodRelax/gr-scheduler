@@ -3,10 +3,10 @@
 // @component Schedule, layer documentModel (table T-062)
 // @purity    pure
 
+import { markerRowOf } from './task-delay'
 import { dayOf, isSameDay } from './calendar-day'
 import {
   estimatedFinishesOf,
-  markerRowOf,
   type DiagnosisBlocker,
   type DelayDiagnosisReport,
   type DelayFinding,
@@ -16,14 +16,33 @@ import {
 } from './delay-diagnosis'
 import { DELAY_FIX_KINDS, type FixLogRow, type FixLogWriter, type FixProposalRow } from './delay-fixes'
 import { propertyRowOf, type DelayFixChoice, type DelayFixKind, type DelayFixLink, type DelayFixValue } from './delay-fix-methods'
-import type { ScheduleData, Task } from './schedule-entities'
+import { DIAGNOSIS_STATUSES, type DiagnosisStatus, type ScheduleData, type Task } from './schedule-entities'
 import { progressStatus, type ProgressStatus, type ActualToPlannedDurationPercentOf } from './progress-status'
 import { assigneeNamesByTaskUid, compareInstants, plannedFinishOf, plannedStartInstantsOf } from './schedule-search'
 
 // Spec: DT-1, DK-1, DK-2, DX-9
 export type DelayReportStatus = DelayMarkerRow | 'suspicion' | 'omission' | 'settled'
 
-export const DELAY_REPORT_STATUSES: readonly DelayReportStatus[] = ['DG-1', 'suspicion', 'omission', 'DG-2', 'DG-3', 'DG-4', 'settled']
+// Spec: DT-1, IMPS-2400, ET-43
+/** @purity pure */
+export function delayReportStatusOf(status: DiagnosisStatus): DelayReportStatus {
+  switch (status) {
+    case 'suspicion':
+    case 'omission':
+      return status
+    case 'finishedDelayContribution':
+      return 'settled'
+    default:
+      return markerRowOf(status)
+  }
+}
+
+export const DELAY_REPORT_STATUSES = Object.freeze(DIAGNOSIS_STATUSES.map(delayReportStatusOf))
+
+export interface TaskDiagnosisStatus {
+  readonly taskUid: number
+  readonly diagnosisStatus: DiagnosisStatus
+}
 
 export interface DelayReportWall {
   readonly row: DiagnosisBlocker['causeType']
@@ -95,20 +114,22 @@ function statusRank(status: DelayReportStatus): number {
   return STATUS_RANKS.get(status) ?? DELAY_REPORT_STATUSES.length
 }
 
+// Spec: DT-1, DK-1, DK-2, DX-8, DX-9, IMPS-631, IMPS-638, IMPS-2400
 /** @purity pure */
-function earlierStatus(held: DelayReportStatus | undefined, status: DelayReportStatus): DelayReportStatus {
-  return held === undefined || statusRank(status) < statusRank(held) ? status : held
-}
-
-// Spec: DT-1, DK-1, DK-2, DX-8, DX-9, IMPS-631, IMPS-638
-// Why: a T-310 finding counts with the T-311 ones (DK-1); its Task also holds DG-1, which ranks first.
-/** @purity pure */
-function delayReportStatusesOf(report: DelayDiagnosisReport): ReadonlyMap<number, DelayReportStatus> {
-  const statuses = new Map<number, DelayReportStatus>()
-  const note = (uid: number, status: DelayReportStatus): void => void statuses.set(uid, earlierStatus(statuses.get(uid), status))
-  for (const one of report.diagnosisMarks) note(one.taskUid, markerRowOf(one.diagnosisMark))
-  for (const one of report.findings) note(one.taskUid, one.findingType === 'omission' ? 'omission' : 'suspicion')
-  for (const one of report.finishedDelayContributions) note(one.taskUid, 'settled')
+export function diagnosisStatusesOf(report: DelayDiagnosisReport): ReadonlyMap<number, DiagnosisStatus> {
+  const candidates: TaskDiagnosisStatus[] = []
+  for (const { taskUid, diagnosisMark } of report.diagnosisMarks) candidates.push({ taskUid, diagnosisStatus: diagnosisMark })
+  for (const { taskUid, findingType } of report.findings) {
+    candidates.push({ taskUid, diagnosisStatus: findingType === 'omission' ? 'omission' : 'suspicion' })
+  }
+  for (const { taskUid } of report.finishedDelayContributions) candidates.push({ taskUid, diagnosisStatus: 'finishedDelayContribution' })
+  const statuses = new Map<number, DiagnosisStatus>()
+  for (const { taskUid, diagnosisStatus } of candidates) {
+    const held = statuses.get(taskUid)
+    if (held === undefined || DIAGNOSIS_STATUSES.indexOf(diagnosisStatus) < DIAGNOSIS_STATUSES.indexOf(held)) {
+      statuses.set(taskUid, diagnosisStatus)
+    }
+  }
   return statuses
 }
 
@@ -173,13 +194,13 @@ interface ReportAsHeld extends DelayDiagnosisReport {
 /** @purity pure */
 export function delayDiagnosisReportRows(report: ReportAsHeld, schedule: ScheduleData,
                                          percentOf: ActualToPlannedDurationPercentOf | null = null): readonly DelayReportRow[] {
-  const statuses = delayReportStatusesOf(report)
+  const statuses = diagnosisStatusesOf(report)
   const assignees = assigneeNamesByTaskUid(schedule)
   const tasks = new Map(((report.diagnosedSchedule ?? schedule).tasks ?? []).map((task) => [task.uid, task.name ?? '']))
   const estimatedFinishes = estimatedFinishesOf(report)
   const rows = (schedule.tasks ?? []).flatMap(/** @purity pure */ (task) => {
     const status = statuses.get(task.uid)
-    return status === undefined ? [] : [rowOf(task, status, report, { percentOf, assignees: assignees.get(task.uid) ?? [], tasks, estimatedFinishes })]
+    return status === undefined ? [] : [rowOf(task, delayReportStatusOf(status), report, { percentOf, assignees: assignees.get(task.uid) ?? [], tasks, estimatedFinishes })]
   })
   const startAt = plannedStartInstantsOf(schedule)
   const startOf = (row: DelayReportRow): number | null => startAt.get(row.taskUid) ?? null

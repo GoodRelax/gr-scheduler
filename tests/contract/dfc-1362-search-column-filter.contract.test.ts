@@ -67,7 +67,7 @@ const SV_7_ONE_OPEN = '`GRS` は、開いているフィルターを一度に 1 
 
 const SV_8_ONE = '`GRS` は、並べ替える列を 1 つにすること。'
 const SV_8_STATES =
-  '状態の列（`SQ-5`）で昇順に並べ替えたとき、`GRS` は、行を 信用できない・要修正 → ボトルネック → ボトルネック経路 → 遅れ → 未着手 → 進行中 → 完了 → 中断・再開予定あり → 中断・再開日未定 の順に並べること。'
+  '診断結果の列（`SQ-15`）で昇順に並べ替えたとき、`GRS` は、行を 表 T-347 の `DT-1` の順（信用できない・要修正 → 疑義 → 記載漏れ → ボトルネック → ボトルネック経路 → 遅れ → 遅延確定）に並べること。進捗ステータスの列（`SQ-5`）で昇順に並べ替えたとき、`GRS` は、行を 未着手 → 進行中 → 完了 → 中断・再開予定あり → 中断・再開日未定 の順に並べること。'
 const SV_8_TIES = '`GRS` は、値が同じ行の既定の並びを保つこと。'
 const SV_8_DEFAULT =
   '`GRS` は、既定の並びを、タスクグループの木の上からの並び → `SQ-3`（コメントボックスは `SQ-9`）→ `Task.uid`（コメントボックスは `id`）の順で決めること。'
@@ -411,7 +411,7 @@ describe('FR-151 / T-330 / T-331 / T-109 / T-028 -- the clauses this file is dri
     ]) {
       expect(say('SV-7')).toContain(clause)
     }
-    for (const clause of [SV_8_ONE, SV_8_STATES, '状態の列（`SQ-5`）で降順に並べ替えたとき、`GRS` は、行を昇順の逆の順に並べること。', SV_8_TIES, '`GRS` は、空の値の行を、向きによらず末尾に置くこと。', SV_8_DEFAULT]) expect(say('SV-8')).toContain(clause)
+    for (const clause of [SV_8_ONE, SV_8_STATES, '診断結果の列（`SQ-15`）か進捗ステータスの列（`SQ-5`）で降順に並べ替えたとき、`GRS` は、値を持つ行を昇順の逆の順に並べること。', SV_8_TIES, '`GRS` は、空の値の行を、向きによらず末尾に置くこと。', SV_8_DEFAULT]) expect(say('SV-8')).toContain(clause)
     expect(say('SV-3')).toContain(SV_3_ONE)
     expect(say('SV-12')).toContain(SV_12_ONLY_TITLE)
     expect(say('SV-14')).toContain(SV_14_ESC)
@@ -431,7 +431,7 @@ describe('FR-151 / T-330 / T-331 / T-109 / T-028 -- the clauses this file is dri
     for (const [icon, words] of Object.entries(IC_WORDS)) expect(cellOf('T-109', icon, '何の入口か'), icon).toBe(words)
     expect(BLANK_JA).toBe('（空白）')
     expect(cellOf('T-331', 'SQ-10', 'フィルター')).toBe('持たない（表 T-330 の `SV-7`）')
-    expect(TASK_COLUMNS).toEqual(['SQ-10', 'SQ-5', 'SQ-11', 'SQ-14', 'SQ-1', 'SQ-2', 'SQ-3', 'SQ-4', 'SQ-12', 'SQ-13', 'SQ-6'])
+    expect(TASK_COLUMNS).toEqual(['SQ-10', 'SQ-15', 'SQ-5', 'SQ-11', 'SQ-14', 'SQ-1', 'SQ-2', 'SQ-3', 'SQ-4', 'SQ-12', 'SQ-13', 'SQ-6'])
     expect(COMMENT_COLUMNS).toEqual(['SQ-7', 'SQ-8', 'SQ-9'])
   })
 })

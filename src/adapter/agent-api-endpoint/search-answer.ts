@@ -19,8 +19,8 @@ export type TaskSearchRow = Pick<HeldTaskRow, 'taskUid' | 'actualStart' | 'actua
   readonly resourceNames: readonly string[]
   readonly start: string | null
   readonly finish: string | null
-  readonly progressStatus: string
-  readonly progressStatusMark: string
+  readonly progressStatus: HeldTaskRow['progressStatus']
+  readonly diagnosisStatus: HeldTaskRow['diagnosisStatus']
   readonly taskGroupPath: readonly string[]
 }
 
@@ -32,26 +32,6 @@ export type CommentBoxSearchRow = HeldCommentBoxRow
 export interface SearchRows {
   readonly taskRows: readonly TaskSearchRow[]
   readonly commentBoxRows: readonly CommentBoxSearchRow[]
-}
-
-// Spec: AV-40, T-019a
-// Why: the values setTaskProgressStatus takes (JDG-3285): the two suspended states carry their resume date in the name.
-/** @purity pure */
-function progressStatusOf(state: HeldTaskRow['progressStatus']): string {
-  if (state === 'suspendedWithoutResumeDate') return 'suspendedWithoutResumeDate'
-  return state === 'suspendedWithResumeDate' ? 'suspendedWithResumeDate' : state
-}
-
-// Spec: AV-40, T-021, PM-1a, PM-1, PM-2, PM-3, PM-4, JDG-3742, JDG-4398
-const PROGRESS_STATUS_MARK_OF: Readonly<Record<HeldTaskRow['progressMarker'], string>> = {
-  'PM-1a': 'notStarted',
-  'PM-1': 'inProgress',
-  'PM-2': 'finished',
-  'PM-3': 'suspended',
-  'PM-4': 'delay',
-  'DG-1': 'unreliable',
-  'DG-2': 'bottleneck',
-  'DG-3': 'bottleneckPath',
 }
 
 // Spec: AV-40
@@ -67,8 +47,8 @@ function taskSearchRowOf(row: HeldTaskRow): TaskSearchRow {
     actualToPlannedDurationPercent: row.actualToPlannedDurationPercent ?? 0,
     actualStart: row.actualStart,
     actualFinish: row.actualFinish,
-    progressStatus: progressStatusOf(row.progressStatus),
-    progressStatusMark: PROGRESS_STATUS_MARK_OF[row.progressMarker],
+    progressStatus: row.progressStatus,
+    diagnosisStatus: row.diagnosisStatus,
     milestone: row.milestone,
     taskGroupPath: row.rowPath,
     taskGroupId: row.taskGroupId,

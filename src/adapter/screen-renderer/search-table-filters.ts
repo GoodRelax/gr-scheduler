@@ -5,6 +5,11 @@
 
 import {
   compareDays,
+  DELAY_REPORT_STATUSES,
+  DIAGNOSIS_STATUSES,
+  type progressMarkerOf,
+  PROGRESS_STATUSES,
+  delayReportStatusOf,
   dayOf,
   type CommentBoxSearchRow,
   type SearchRows,
@@ -51,12 +56,10 @@ const LINE_BREAKS = /\r\n|\r|\n/g
 
 const LINE_BREAK_SPACE = ' '
 
-const STATUS_COLUMN: SearchColumn = 'SQ-5'
-
-export type SearchTaskState = TaskSearchRow['progressStatus'] | 'DG-1' | 'DG-2' | 'DG-3' | 'PM-4'
+export type TaskMarkState = TaskSearchRow['progressStatus'] | 'DG-1' | 'DG-2' | 'DG-3' | 'PM-4'
 
 /** @purity pure */
-export function searchTaskStateOf(row: Pick<TaskSearchRow, 'progressMarker' | 'progressStatus'>): SearchTaskState {
+export function taskMarkStateOf(row: Pick<TaskSearchRow, 'progressStatus'> & { readonly progressMarker: ReturnType<typeof progressMarkerOf> }): TaskMarkState {
   switch (row.progressMarker) {
     case 'DG-1':
     case 'DG-2':
@@ -67,18 +70,6 @@ export function searchTaskStateOf(row: Pick<TaskSearchRow, 'progressMarker' | 'p
       return row.progressStatus
   }
 }
-
-const STATES_ASCENDING: readonly SearchTaskState[] = [
-  'DG-1',
-  'DG-2',
-  'DG-3',
-  'PM-4',
-  'notStarted',
-  'inProgress',
-  'finished',
-  'suspendedWithResumeDate',
-  'suspendedWithoutResumeDate',
-]
 
 export type TaskType = 'task' | 'milestone'
 
@@ -124,7 +115,8 @@ const TASK_TABLE: TableColumns<TaskSearchRow> = {
   values: {
     'SQ-1': (row) => [row.name],
     'SQ-2': (row) => (row.assigneeNames.length === 0 ? [BLANK_SEARCH_VALUE] : row.assigneeNames),
-    'SQ-5': (row) => [searchTaskStateOf(row)],
+    'SQ-15': (row) => [row.diagnosisStatus === null ? BLANK_SEARCH_VALUE : delayReportStatusOf(row.diagnosisStatus)],
+    'SQ-5': (row) => [row.progressStatus],
     'SQ-14': (row) => [taskTypeOf(row.milestone)],
     'SQ-11': (row) => [percentText(row.actualToPlannedDurationPercent)],
     'SQ-6': (row) => [row.rowPath.join(TASK_GROUP_PATH_SEPARATOR)],
@@ -136,6 +128,8 @@ const TASK_TABLE: TableColumns<TaskSearchRow> = {
     'SQ-13': (row) => row.actualFinish,
   },
   orders: {
+    'SQ-15': compareDiagnoses,
+    'SQ-5': compareStates,
     'SQ-11': comparePercentTexts,
     'SQ-14': compareTaskTypes,
   },
@@ -171,16 +165,21 @@ function compareTexts(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0
 }
 
-const STATE_RANKS: ReadonlyMap<string, number> = new Map(STATES_ASCENDING.map((state, rank) => [state, rank]))
+/** @purity pure */
+function compareDiagnoses(a: string, b: string): number {
+  const order: readonly string[] = DELAY_REPORT_STATUSES
+  return order.indexOf(a) - order.indexOf(b)
+}
 
 /** @purity pure */
 export function compareStates(a: string, b: string): number {
-  return (STATE_RANKS.get(a) ?? STATES_ASCENDING.length) - (STATE_RANKS.get(b) ?? STATES_ASCENDING.length)
+  const order: readonly string[] = PROGRESS_STATUSES
+  return order.indexOf(a) - order.indexOf(b)
 }
 
 /** @purity pure */
 function valueOrderOf<Row>(table: TableColumns<Row>, column: SearchColumn): (a: string, b: string) => number {
-  return table.orders?.[column] ?? (column === STATUS_COLUMN ? compareStates : compareTexts)
+  return table.orders?.[column] ?? compareTexts
 }
 
 interface ColumnOrder<Row> {
@@ -284,7 +283,7 @@ export interface TableRowCells {
 
 // Why: the same pairs as tools/grs-json-converter/alpha-to-beta.mjs COLUMNS.
 export const STORED_COLUMN_OF_ROW: Readonly<Record<SearchColumn, StoredColumn>> = {
-  'SQ-1': 'taskName', 'SQ-2': 'resourceNames', 'SQ-3': 'start', 'SQ-4': 'finish', 'SQ-5': 'progressStatus',
+  'SQ-15': 'diagnosisStatus', 'SQ-1': 'taskName', 'SQ-2': 'resourceNames', 'SQ-3': 'start', 'SQ-4': 'finish', 'SQ-5': 'progressStatus',
   'SQ-6': 'taskGroupPath', 'SQ-7': 'text', 'SQ-8': 'taskGroupName', 'SQ-9': 'leaderTargetDay',
   'SQ-11': 'actualToPlannedDurationPercent', 'SQ-12': 'actualStart', 'SQ-13': 'actualFinish', 'SQ-14': 'taskType',
   'DT-1': 'diagnosisStatus', 'DT-11': 'progressStatus', 'DT-2': 'resourceNames', 'DT-3': 'actualToPlannedDurationPercent', 'DT-4': 'taskName',
@@ -300,16 +299,7 @@ export function storedColumnOf(column: SearchColumn): StoredColumn {
 
 // Spec: T-372, T-315
 const STORED_VALUE_OF_SHOWN: Readonly<Partial<Record<StoredColumn, Readonly<Record<string, string>>>>> = {
-  progressStatus: {
-    'DG-1': 'unreliable', 'DG-2': 'bottleneck', 'DG-3': 'bottleneckPath', 'PM-4': 'delay',
-    notStarted: 'notStarted', inProgress: 'inProgress', finished: 'finished',
-    suspendedWithResumeDate: 'suspendedWithResumeDate', suspendedWithoutResumeDate: 'suspendedWithoutResumeDate',
-  },
-  diagnosisStatus: {
-    'DG-1': 'unreliable', suspicion: 'suspicion', omission: 'omission', 'DG-2': 'bottleneck', 'DG-3': 'bottleneckPath',
-    'DG-4': 'delay',
-    settled: 'finishedDelayContribution',
-  },
+  diagnosisStatus: Object.fromEntries(DIAGNOSIS_STATUSES.map((status) => [delayReportStatusOf(status), status])),
   resourceSelectionStatus: { chosen: 'selected', unchosen: 'notSelected' },
 }
 

@@ -227,11 +227,13 @@ describe('a shape a command carries is a closed object of the fields table T-108
     expect(node['required']).toEqual(value.fields.filter((one) => !one.optional).map((one) => one.name))
   })
 
-  it('setTaskProgressStatus (CM-13) takes progressStatus as one name per T-019 row the table prints, in order, the dates beside it', () => {
+  // Spec: IMPS-2400
+  it('setTaskProgressStatus (CM-13) takes progressStatus as one name per T-019 row, the names of the schema definition the table prints, the dates beside it', () => {
     const printed = commands.find((command) => command.id === 'CM-13')
     const status = printed?.values.find((value) => value.name === 'progressStatus')
     const alternative = alternativesOf('setTaskProgressStatus')[0] ?? {}
-    const names = [...(status?.head ?? '').matchAll(/`'([^']+)'`/g)].map((one) => one[1])
+    expect(status?.head).toContain('`ProgressStatus`')
+    const names = (DOCUMENT_SCHEMA.$defs['ProgressStatus']?.['enum'] ?? []) as string[]
     expect(names).toHaveLength(specTable('T-019').rows.length)
     expect(propertiesOf(alternative)['progressStatus']?.['enum']).toEqual(names)
     expect(alternative['additionalProperties']).toBe(false)

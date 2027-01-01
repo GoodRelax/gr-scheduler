@@ -680,7 +680,9 @@ function withColumnsRenamed(tableWindow) {
 function withPercentNamesRenamed(document) {
   const labelRenamed = changedAt(document, ['documentSettings', 'scheduleCanvasElements'], (elements) =>
     (isFields(elements) ? mapped(elements, (key, value) => [key === OLD_LABEL_SETTING ? NEW_LABEL_SETTING : key, value]) : elements))
-  return changedAt(labelRenamed, ['documentSettings', 'tableWindows'], (windows) =>
+  const search = changedAt(labelRenamed, ['documentSettings', 'tableWindows', 'searchWindow', 'columnFilters'], (filters) =>
+    Array.isArray(filters) ? filters.filter((filter) => !isFields(filter) || filter['column'] !== 'progressStatus') : filters)
+  return changedAt(search, ['documentSettings', 'tableWindows'], (windows) =>
     (isFields(windows) ? mapped(windows, (key, value) => [key, withColumnsRenamed(value)]) : windows))
 }
 

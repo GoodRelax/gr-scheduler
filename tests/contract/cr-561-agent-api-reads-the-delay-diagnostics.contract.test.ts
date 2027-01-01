@@ -186,14 +186,18 @@ function readDelayDiagnosisOf(api: AgentApi): unknown {
   return member.call(api)
 }
 
+// Spec: AM-19, DT-1
 /** @purity pure */
-// Why: the report carries the DT-10 estimates beside its type for the report table only; AM-19 answers without them
-// (CR-856 decision 7).
 function diagnosed(document: Document): unknown {
   const seam = (scheduleEntry as unknown as { diagnoseDelay?: (d: Document, c: unknown) => unknown }).diagnoseDelay
   if (typeof seam !== 'function') throw new Error('S-1: the Schedule entry (schedule.ts) publishes no diagnoseDelay')
-  const { estimatedFinishes: _estimates, ...answered } = seam(document, scheduleEntry.workingCalendarOf(document.scheduleData)) as Record<string, unknown>
-  return answered
+  const { estimatedFinishes: _estimates, diagnosisMarks: _marks, ...answered } = seam(document, scheduleEntry.workingCalendarOf(document.scheduleData)) as Record<string, unknown>
+  const diagnosisStatuses = document.scheduleData.project?.statusDate === undefined ? [] : [
+    { taskUid: 100, diagnosisStatus: 'suspicion' },
+    { taskUid: 101, diagnosisStatus: 'suspicion' },
+    { taskUid: 102, diagnosisStatus: 'delay' },
+  ]
+  return { ...answered, diagnosisStatuses }
 }
 
 // Spec: DX-11, DX-12

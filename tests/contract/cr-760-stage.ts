@@ -50,7 +50,7 @@ function sectionWord(section: string, field: 'specTableRowId' | 'part', key: str
 }
 
 export const stateWord = (state: State, language: Language): string => sectionWord('progressStatuses', 'specTableRowId', state, language)
-export const statusWord = (row: Diagnosed | 'DG-4', language: Language): string =>
+export const statusWord = (row: Diagnosed | 'DG-4' | 'DK-1' | 'DK-2' | 'DX-9', language: Language): string =>
   sectionWord('delayReportStatuses', 'specTableRowId', row, language)
 export const taskTypeWord = (part: 'task' | 'milestone', language: Language): string => sectionWord('taskTypes', 'part', part, language)
 export const searchHeading = (row: string, language: Language): string => sectionWord('searchColumns', 'specTableRowId', row, language)
@@ -140,10 +140,7 @@ export interface DiagnosisRows {
   readonly every: readonly { readonly uid: number; readonly row: string }[]
 }
 
-// Why: byUid is the mark drawn on the chart that SQ-5 follows (FR-133 drops DG-1 / DG-2 from a task not begun after
-// the status date), read from the published diagnosedMarkerRowsOf (PI-1); every stays the report's DX-8.
 // Spec: DX-8, T-315
-// Why: AV-31 names the mark (JDG-3285); the stage keeps the T-315 row that SQ-5 and the words follow.
 const ROW_OF_MARK: Readonly<Record<string, string>> = { unreliable: 'DG-1', bottleneck: 'DG-2', bottleneckPath: 'DG-3', delay: 'DG-4' }
 
 export function diagnosisRowsOf(document: Document): DiagnosisRows {
@@ -165,10 +162,8 @@ export function wordOfMarker(task: MarkerTask, marker: Marker, language: Languag
 }
 
 // Spec: SV-8
-export function rankOf(task: MarkerTask, marker: Marker): number {
-  const order: readonly string[] = ['DG-1', 'DG-2', 'DG-3', 'PM-4', 'PS-1', 'PS-5', 'PS-2', 'PS-4', 'PS-3']
-  const key = marker === 'PM-4' || marker.startsWith('DG-') ? marker : task.state
-  return order.indexOf(key)
+export function rankOf(task: MarkerTask): number {
+  return ['PS-1', 'PS-5', 'PS-2', 'PS-4', 'PS-3'].indexOf(task.state)
 }
 
 export const TYPE_NAMED = 'タスク表'
@@ -239,6 +234,7 @@ export const searchWindowElement = (stage: WindowStage): FakeElement => {
 
 export interface ViewRow {
   readonly uid: number
+  readonly progressGlyph: string | null
   readonly glyph: string | null
   readonly cells: readonly string[]
 }
@@ -252,7 +248,7 @@ export interface TableRead {
 const tableReadOf = (view: unknown, what: string): TableRead => {
   const table = view as {
     columns: readonly { column: string; isFixed?: boolean }[]
-    rows: readonly { glyph?: string | null; cells: readonly string[]; target: { kind: string; taskUid?: number } }[]
+    rows: readonly { progressGlyph?: string; glyph?: string | null; cells: readonly string[]; target: { kind: string; taskUid?: number } }[]
   } | null
   if (table === null || table === undefined) throw new Error(`${what} has no view`)
   return {
@@ -260,7 +256,7 @@ const tableReadOf = (view: unknown, what: string): TableRead => {
     fixed: table.columns.filter((one) => one.isFixed === true).map((one) => one.column),
     rows: table.rows
       .filter((one) => one.target.kind === 'task')
-      .map((one) => ({ uid: Number(one.target.taskUid), glyph: one.glyph ?? null, cells: one.cells })),
+      .map((one) => ({ uid: Number(one.target.taskUid), progressGlyph: one.progressGlyph ?? null, glyph: one.glyph ?? null, cells: one.cells })),
   }
 }
 

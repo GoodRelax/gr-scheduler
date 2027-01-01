@@ -14,6 +14,7 @@ import {
   delayDiagnosisHoldOf,
   delayDiagnosisNow,
   proposalsNotIssuedSinceRun,
+  resetDelayDiagnosisForReplacedDocument,
   showDelayDiagnosis,
   showDiagnosisRow,
   type HeldDelayDiagnosis,
@@ -173,9 +174,9 @@ describe('delayDiagnosisNow: the diagnosis held while S-445 is true (FR-130, S-4
 
   it('IMPS-545: once shown, the diagnosis is of the held document, with a report row and a marker for the late task only', () => {
     const rig = rigOf()
-    showDelayDiagnosis(rig.parts, true)
     const document = documentAt(10)
     rig.setDocument(document)
+    showDelayDiagnosis(rig.parts, true)
     const held = delayDiagnosisNow(rig.parts)
     expect(held?.of).toBe(document)
     expect(held?.report).toEqual(delayDiagnosisOf(document))
@@ -234,6 +235,25 @@ describe('delayDiagnosisNow: the diagnosis held while S-445 is true (FR-130, S-4
     const rig = rigOf({ withLog: false })
     showDelayDiagnosis(rig.parts, true)
     expect(delayDiagnosisNow(rig.parts)?.fixLogAtRun.size).toBe(0)
+  })
+})
+
+// Spec: OP-18, IMPS-2401
+describe('resetDelayDiagnosisForReplacedDocument: the last result when another document takes the place (OP-18)', () => {
+  const withSearchView = (view: Loose): Document =>
+    ({ ...documentAt(10), documentSettings: { ...BASE.documentSettings, tableWindows: { searchWindow: view } } }) as unknown as Document
+
+  it.each([
+    ['sorts on the diagnosis', { columnSort: { column: 'diagnosisStatus', direction: 'ascending' } }, true],
+    ['filters on the diagnosis', { columnFilters: [{ column: 'diagnosisStatus', type: 'values', hiddenValues: ['delay'], isBlankHidden: false }] }, true],
+    ['uses the progress status alone', { columnSort: { column: 'progressStatus', direction: 'ascending' } }, false],
+  ] as const)('OP-18: a document whose search window %s is diagnosed on the spot only for the diagnosis column', (_name, view, isDiagnosed) => {
+    const rig = rigOf()
+    showDelayDiagnosis(rig.parts, true)
+    const opened = withSearchView(view)
+    rig.setDocument(opened)
+    resetDelayDiagnosisForReplacedDocument(rig.parts)
+    expect(rig.parts.delayDiagnosis.readLastDiagnosis(opened) !== null).toBe(isDiagnosed)
   })
 })
 

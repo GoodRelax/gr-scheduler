@@ -170,6 +170,9 @@ def check_part_names(doc):
     """
     document_schema = json.load(io.open(path_of(REL_DOCUMENT_SCHEMA), encoding='utf-8'))
     unions = literal_unions(doc)
+    for name in ('DiagnosisStatus', 'ProgressStatus'):
+        if list(unions[name]) != document_schema['$defs'][name]['enum']:
+            stop('%s differs from the document schema' % name)
     for member in doc['members']['rows']:
         listed = part_names_of(member, unions)
         if listed is None:
@@ -396,6 +399,9 @@ def value_declaration(row):
     params = row.get('typeParameters')
     name = row['name'] + ('<%s>' % ', '.join(params) if params else '')
     out = ['// Spec: %s' % row['id']]
+    if name in ('ProgressStatus', 'DiagnosisStatus'):
+        out.append("export type %s = import('../../entity/document-model/schedule/schedule').%s" % (name, name))
+        return out
     if row['shape'] == 'interface':
         base = (' extends %s' % row['extends']) if 'extends' in row else ''
         out.append('export interface %s%s {' % (name, base))

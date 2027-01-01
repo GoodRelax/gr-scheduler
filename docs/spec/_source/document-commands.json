@@ -244,7 +244,11 @@
    ]
   }
  ],
- "externalTypes": {},
+ "externalTypes": {
+  "ProgressStatus": {
+   "ja": "`GRS JSON` のスキーマの定義 `ProgressStatus` の値 1 つ、`IMPS-2400`"
+  }
+ },
  "retired": [
   "CM-1",
   "CM-2",
@@ -746,14 +750,7 @@
     },
     {
      "name": "progressStatus",
-     "type": "enum",
-     "values": [
-      "notStarted",
-      "inProgress",
-      "suspendedWithResumeDate",
-      "suspendedWithoutResumeDate",
-      "finished"
-     ],
+     "type": "ProgressStatus",
      "meaning": {
       "ja": "呼び出し元は表 T-019 の変更先を指定する。"
      }

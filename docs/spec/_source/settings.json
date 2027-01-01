@@ -2921,6 +2921,7 @@
            "properties": {
             "column": {
              "enum": [
+              "diagnosisStatus",
               "progressStatus",
               "actualToPlannedDurationPercent",
               "taskType",
@@ -2943,6 +2944,7 @@
           "properties": {
            "column": {
             "enum": [
+             "diagnosisStatus",
              "progressStatus",
              "actualToPlannedDurationPercent",
              "taskType",
@@ -3212,10 +3214,10 @@
       "ja": "文字列の配列"
      },
      "note": {
-      "ja": "値の一覧で印を外した値の語（表 T-330 の `SV-7`）。担当名の列では担当の名前、空のセルの項目（「（空白）」）は空の文字列。⚠️ 担当を改名すると、外した名前は何にも当たらなくなる —— 読み替えない"
+      "ja": "値の一覧で印を外した値（表 T-330 の `SV-7`）。診断結果の列（`diagnosisStatus`）は `DiagnosisStatus` の値、進捗ステータスの列（`progressStatus`）は `ProgressStatus` の値、担当名の列は担当の名前を持つ。空のセルの項目（「（空白）」）は `hiddenValues` に入れず、`isBlankHidden` が持つ。⚠️ 担当を改名すると、外した名前は何にも当たらなくなる —— 読み替えない"
      },
      "schemaNote": {
-      "en": "Only when type is \"values\". The values whose rows the filter hides: the status key listed below for a status column, and the cell text as the table shows the text for any other column. \"progressStatus\": \"notStarted\", \"inProgress\", \"suspendedWithResumeDate\", \"suspendedWithoutResumeDate\", \"finished\", \"delay\", and, while GRS shows Delay Diagnosis results, the diagnosis marks \"unreliable\", \"bottleneck\", \"bottleneckPath\"; in delayDiagnosisReportWindow, \"progressStatus\" holds only \"notStarted\", \"inProgress\", \"suspendedWithResumeDate\", \"suspendedWithoutResumeDate\" and \"finished\"; \"diagnosisStatus\": \"unreliable\", \"suspicion\", \"omission\", \"bottleneck\", \"bottleneckPath\", \"delay\", \"finishedDelayContribution\"; \"taskType\": \"task\", \"milestone\"; \"resourceSelectionStatus\": \"selected\", \"notSelected\"."
+      "en": "Only when type is \"values\". The values whose rows the filter hides. For column \"progressStatus\": values of ProgressStatus. For column \"diagnosisStatus\": values of DiagnosisStatus. For column \"taskType\": \"task\", \"milestone\". For column \"resourceSelectionStatus\": \"selected\", \"notSelected\". For any other column: the cell text as the table shows the text. isBlankHidden covers the empty cells."
      },
      "required": false,
      "schema": {
@@ -3514,6 +3516,42 @@
          "properties": {
           "hiddenValues": false,
           "isBlankHidden": false
+         }
+        }
+       },
+       {
+        "if": {
+         "properties": {
+          "column": {
+           "const": "progressStatus"
+          }
+         }
+        },
+        "then": {
+         "properties": {
+          "hiddenValues": {
+           "items": {
+            "$ref": "#/$defs/ProgressStatus"
+           }
+          }
+         }
+        }
+       },
+       {
+        "if": {
+         "properties": {
+          "column": {
+           "const": "diagnosisStatus"
+          }
+         }
+        },
+        "then": {
+         "properties": {
+          "hiddenValues": {
+           "items": {
+            "$ref": "#/$defs/DiagnosisStatus"
+           }
+          }
          }
         }
        }
@@ -7345,7 +7383,7 @@
     {
      "id": "S-470",
      "value": {
-      "ja": "同 —— `SQ-5`（ステータス）"
+      "ja": "同 —— `SQ-5`（進捗ステータス）"
      },
      "default": {
       "ja": "測る（`SV-18`）"
@@ -9966,7 +10004,7 @@
       "num": "10000"
      },
      "note": {
-      "ja": "**アイコンの説明を出すまでの待ち時間** （`FR-092` の `EZ-2`）。⚠️ **300 は、利用者が実物で選んだ値である** —— 500 は遅く感じられた。短いと、通りすがりに説明が出て邪魔になり、長いと、知りたいときに出ない。⭐ **細かく選び直す値である** —— 1 ms 単位で選べる。範囲は選び直す帯より十分に広く取ってある。⚠️ **アイコンの説明と、遅延診断レポートの窓のセルの全文（表 T-346 の `RW-21`）だけの待ちである** —— タスクの説明（`EZ-6`）の待ちは `S-439` が持つ。⚠️ **待ちは、ポインターがアイコンに入った時から数える**（`EZ-2`）"
+      "ja": "**アイコンの説明を出すまでの待ち時間** （`FR-092` の `EZ-2`）。⚠️ **300 は、利用者が実物で選んだ値である** —— 500 は遅く感じられた。短いと、通りすがりに説明が出て邪魔になり、長いと、知りたいときに出ない。⭐ **細かく選び直す値である** —— 1 ms 単位で選べる。範囲は選び直す帯より十分に広く取ってある。⚠️ **アイコンの説明と、遅延診断レポートの窓のセルの全文（表 T-346 の `RW-21`）と、検索ウィンドウのセルの全文（表 T-330 の `SV-19`）だけの待ちである** —— タスクの説明（`EZ-6`）の待ちは `S-439` が持つ。⚠️ **待ちは、ポインターがアイコンに入った時から数える**（`EZ-2`）"
      }
     },
     {

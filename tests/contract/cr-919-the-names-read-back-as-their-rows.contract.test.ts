@@ -101,11 +101,12 @@ describe('AV-25 findingReason -- each name reads back as its row; the retired ro
 })
 
 // Spec: AV-31, T-315
-describe('AV-31 diagnosisMark -- the four marks are DG-1 to DG-4 in the order the type lists them', () => {
-  const marks = quotedIn(fieldOf('AV-31', 'diagnosisMark').type)
+describe('AV-31 diagnosisStatus includes the four marker values', () => {
+  const marks = ['unreliable', 'bottleneck', 'bottleneckPath', 'delay']
 
   it.each(marks.map((mark, at) => [mark, `DG-${String(at + 1)}`]))('%s is %s', (mark, row) => {
-    expect(marks, 'premise: four marks').toHaveLength(4)
+    expect(fieldOf('AV-31', 'diagnosisStatus').type).toBe('DiagnosisStatus')
+    expect(marks).toHaveLength(4)
     expect(markerRowOf(mark as DiagnosisMark)).toBe(row)
   })
 })

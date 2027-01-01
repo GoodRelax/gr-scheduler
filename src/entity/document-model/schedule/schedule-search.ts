@@ -9,17 +9,18 @@ import {
   MINUTES_PER_CALENDAR_DAY,
   textOfDayStart,
   textOfInstant,
-  type CalendarDay,
-  coveredDayReaderOf,
-  finishSideDayOf,
 } from './calendar-day'
-import { instantOnSideReader, projectOf, startSideOf } from './working-calendar'
+import { instantOnSideReader, startSideOf } from './working-calendar'
 import { progressStatus } from './progress-status'
 import type { ActualToPlannedDurationPercentOf, ProgressStatus } from './progress-status'
 import { taskGroupNameOf, taskGroupPathReaderOf } from './task-group-names'
-import type { CommentBox, HighlightBox, ScheduleData, Task } from './schedule-entities'
+import type { CommentBox, DiagnosisStatus, HighlightBox, ScheduleData, Task } from './schedule-entities'
 import { taskGroupRankById } from './schedule-invariants'
-import { progressMarkerOf, type ProgressMarker } from './task-delay'
+
+export interface LastDiagnosis {
+  readonly lastDiagnosisState: 'current' | 'outdated'
+  readonly diagnosisStatuses: ReadonlyMap<number, DiagnosisStatus>
+}
 
 export type TaskSearchRow = {
   readonly taskUid: number
@@ -32,7 +33,7 @@ export type TaskSearchRow = {
   readonly actualStart: string | null
   readonly actualFinish: string | null
   readonly progressStatus: ProgressStatus
-  readonly progressMarker: ProgressMarker
+  readonly diagnosisStatus: DiagnosisStatus | null
   readonly milestone: boolean
   readonly rowPath: readonly string[]
   readonly taskGroupId: string | null
@@ -136,11 +137,11 @@ export function plannedFinishOf(task: Task): string {
   return task.milestone === true ? task.start : task.finish
 }
 
-const NOTHING_DIAGNOSED: ReadonlyMap<number, 'DG-1' | 'DG-2' | 'DG-3'> = new Map()
+const NOTHING_DIAGNOSED: ReadonlyMap<number, DiagnosisStatus> = new Map()
 
 /** @purity pure */
 function taskSearchRowOf(task: Task, assigneeNames: readonly string[],
-                         place: Pick<TaskSearchRow, 'rowPath' | 'taskGroupId'>, progressMarker: ProgressMarker,
+                         place: Pick<TaskSearchRow, 'rowPath' | 'taskGroupId'>, diagnosisStatus: DiagnosisStatus | null,
                          percentOf: ActualToPlannedDurationPercentOf | null): TaskSearchRow {
   return {
     taskUid: task.uid,
@@ -150,16 +151,10 @@ function taskSearchRowOf(task: Task, assigneeNames: readonly string[],
     plannedFinish: plannedFinishOf(task),
     ...progressOf(task, percentOf),
     progressStatus: progressStatus(task),
-    progressMarker,
+    diagnosisStatus,
     milestone: task.milestone === true,
     ...place,
   }
-}
-
-// Trap: read through ?.: a schedule built from a part of a document may carry no project, and then no row is late.
-/** @purity pure */
-function statusDayOf(schedule: ScheduleData): CalendarDay | null {
-  return finishSideDayOf(schedule.project?.statusDate ?? null, projectOf(schedule))
 }
 
 // Spec: AT-218, AT-114, AT-61, AT-119
@@ -182,8 +177,7 @@ export function leaderTaskGroupIdOf(schedule: ScheduleData, box: CommentBox): st
 export function searchRowsOf(
   schedule: ScheduleData,
   word: string,
-  diagnosed: ReadonlyMap<number, 'DG-1' | 'DG-2' | 'DG-3'> = NOTHING_DIAGNOSED,
-  statusDate: CalendarDay | null = statusDayOf(schedule),
+  diagnosed: ReadonlyMap<number, DiagnosisStatus> = NOTHING_DIAGNOSED,
   percentOf: ActualToPlannedDurationPercentOf | null = null,
 ): SearchRows {
   const rankById = taskGroupRankById(schedule.taskGroups ?? NO_ROWS)
@@ -209,8 +203,7 @@ export function searchRowsOf(
     const names = assigneeNames.get(task.uid) ?? []
     if (!isSearchWordFound(name, word) && !names.some((one) => isSearchWordFound(one, word))) continue
     const taskGroupId = heldTaskGroup(task.grs.taskGroupId)
-    const marker = progressMarkerOf(task, statusDate, diagnosed.get(task.uid), coveredDayReaderOf(schedule.project))
-    const row = taskSearchRowOf(task, names, { rowPath: pathOf(taskGroupId), taskGroupId }, marker, percentOf)
+    const row = taskSearchRowOf(task, names, { rowPath: pathOf(taskGroupId), taskGroupId }, diagnosed.get(task.uid) ?? null, percentOf)
     taskRows.push({ row, rank: rankOf(taskGroupId), at: startAt.get(task.uid) ?? null, key: task.uid })
   }
 

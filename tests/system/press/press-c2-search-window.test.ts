@@ -38,9 +38,10 @@ const wordOf = (group: string, key: string): Words => {
   return words
 }
 
-const STATUS_ASCENDING = ['DG-1', 'DG-2', 'DG-3', 'DG-4', 'PS-1', 'PS-5', 'PS-2', 'PS-4', 'PS-3']
-const statusWord = (id: string): string => (id.startsWith('PS-') ? wordOf('progressStatuses', id).ja : wordOf('delayReportStatuses', id).ja)
-const STATUS_RANK = new Map(STATUS_ASCENDING.map((id, at) => [statusWord(id), at]))
+const PROGRESS_ASCENDING = ['PS-1', 'PS-5', 'PS-2', 'PS-4', 'PS-3']
+const STATUS_RANK = new Map(PROGRESS_ASCENDING.map((id, at) => [wordOf('progressStatuses', id).ja, at]))
+const DIAGNOSIS_ASCENDING = ['DG-1', 'DK-1', 'DK-2', 'DG-2', 'DG-3', 'DG-4', 'DX-9']
+const DIAGNOSIS_RANK = new Map(DIAGNOSIS_ASCENDING.map((id, at) => [wordOf('delayReportStatuses', id).ja, at]))
 
 interface Box {
   readonly x: number
@@ -763,50 +764,54 @@ test('DFC-2607: a Task Type column stands just left of the task column in the se
   expect([...words].sort()).toEqual([wordOf('taskTypes', 'task').ja, wordOf('taskTypes', 'milestone').ja].sort())
 })
 
-// Spec: SQ-5, SV-8
-test('DFC-1870: while the diagnosis is shown the status column offers Bottleneck and sorts ascending in the SV-8 order', async () => {
-  await openFilter('SQ-5')
+// Spec: SQ-15, SV-8
+// Why: the tasks with no diagnosis result have empty cells, which SV-8 puts last.
+test('DFC-1870: after a diagnosis the Diagnosis column offers Bottleneck and sorts ascending in the SV-8 order', async () => {
+  await openFilter('SQ-15')
   const values = (await filterMarks()).map((one) => one.label)
   await pressSelector(`${P} [data-search-filter-menu] [data-icon="IC-123"]`)
   await closeFilterByEsc()
   const runs: string[] = []
-  for (const one of await columnWords('SQ-5')) if (runs[runs.length - 1] !== one) runs.push(one)
+  for (const one of await everyColumnWord('SQ-15')) if (runs[runs.length - 1] !== one) runs.push(one)
   await clearViews()
   test.info().annotations.push({ type: 'measured', description: `values ${values.join(' > ')}; ascending runs ${runs.join(' > ')}` })
   expect(values).toContain(wordOf('delayReportStatuses', 'DG-2').ja)
   expect(runs).toContain(wordOf('delayReportStatuses', 'DG-2').ja)
-  expect(runs.map((one) => STATUS_RANK.get(one) ?? -1)).toEqual([...new Set(runs)].map((one) => STATUS_RANK.get(one) ?? -1).sort((a, b) => a - b))
+  const ranks = runs.map((one) => (one === '' ? DIAGNOSIS_RANK.size : DIAGNOSIS_RANK.get(one) ?? -1))
+  expect(ranks).not.toContain(-1)
+  expect(ranks).toEqual([...ranks].sort((a, b) => a - b))
   expect(runs.length, 'every value forms one run').toBe(new Set(runs).size)
 })
 
-// Spec: SQ-5, RW-1
-test('DFC-2606: the status column shows Delayed with its glyph without the diagnosis, and DG values only while it is shown', async () => {
-  const delayed = wordOf('delayReportStatuses', 'DG-4').ja
-  const diagnosisOnly = ['DG-1', 'DG-2', 'DG-3'].map((id) => wordOf('delayReportStatuses', id).ja)
-  const during = new Set(await columnWords('SQ-5'))
+// Spec: SQ-5, SQ-15, RW-1, IMPS-2401
+test('DFC-2606: the Diagnosis column keeps the last diagnosis after the diagnosis ends, and the Progress Status column never shows one', async () => {
+  const diagnosed = await everyColumnWord('SQ-15')
+  const leading = diagnosed.find((one) => one !== '') ?? ''
+  const progressDuring = new Set(await everyColumnWord('SQ-5'))
   await pressSelector('[data-icon="IC-40"]')
-  const after = new Set(await columnWords('SQ-5'))
+  const kept = await everyColumnWord('SQ-15')
+  const progressAfter = new Set(await everyColumnWord('SQ-5'))
   await pressSelector('[data-icon="IC-40"]')
   const glyph = await page.evaluate(
     (asked: { window: string; word: string }) => {
       const heads = Array.from(document.querySelectorAll(`${asked.window} thead th`))
-      const at = heads.findIndex((one) => one.getAttribute('data-column') === 'SQ-5')
+      const at = heads.findIndex((one) => one.getAttribute('data-column') === 'SQ-15')
       const lines = Array.from(document.querySelectorAll(`${asked.window} tbody tr`))
       const rows = [...new Set(lines.map((one) => one.getAttribute('data-row-at')))].map((rowAt) =>
         lines.filter((one) => one.getAttribute('data-row-at') === rowAt).flatMap((one) => Array.from(one.children)))
       const cell = rows.map((row) => row[at]).find((one) => (one?.textContent ?? '').trim() === asked.word)
       return cell?.querySelector('svg') !== null && cell !== undefined
     },
-    { window: P, word: delayed },
+    { window: P, word: leading },
   )
   test.info().annotations.push({
     type: 'measured',
-    description: `during diagnosis: ${[...during].join(', ')}; after IC-40 ended it (RW-1): ${[...after].join(', ')}; Delayed cell has a glyph ${String(glyph)}`,
+    description: `Diagnosis while shown: ${[...new Set(diagnosed)].join(', ')}; after IC-40 ended it (RW-1): ${[...new Set(kept)].join(', ')}; "${leading}" has a glyph ${String(glyph)}`,
   })
-  expect([...during].some((one) => diagnosisOnly.includes(one)), 'DG values while the diagnosis is shown').toBe(true)
-  expect(after.has(delayed), 'Delayed without the diagnosis').toBe(true)
-  expect([...after].filter((one) => diagnosisOnly.includes(one)), 'no DG-1..DG-3 without the diagnosis').toEqual([])
-  expect(glyph).toBe(true)
+  expect(leading, 'premise: the last diagnosis gave a task a value').not.toBe('')
+  expect(kept, 'IMPS-2401: ending the diagnosis keeps its result').toEqual(diagnosed)
+  for (const words of [progressDuring, progressAfter]) expect([...words].filter((one) => !STATUS_RANK.has(one)), 'SQ-5 holds the five progress statuses alone').toEqual([])
+  expect(glyph, 'the value leads with its glyph').toBe(true)
 })
 
 // Spec: SV-7
@@ -917,6 +922,14 @@ test.describe('the column borders and the window frame', () => {
 
   // Spec: SV-18
   test('DFC-2600: while the border is held the column width follows each pointer move before the release', async () => {
+    // Why: the columns left of SQ-2 reach past the window's right edge, so the table is sent sideways until the border has room to move.
+    const sendTableTo = (leftPx: number): Promise<void> =>
+      page.evaluate((asked: { window: string; leftPx: number }) => {
+        const box = document.querySelector(`${asked.window} [data-table-box]`)
+        if (box !== null) box.scrollLeft = asked.leftPx
+      }, { window: P, leftPx })
+    await sendTableTo(Math.max(0, (await headingOf('SQ-2')).right - ((await boxOf(P))?.right ?? 0) + 80))
+    await settle(page)
     const start = await headingOf('SQ-2')
     const y = start.y + start.height / 2
     await page.mouse.move(start.right - 1, y)
@@ -933,6 +946,8 @@ test.describe('the column borders and the window frame', () => {
     await page.mouse.up()
     await settle(page)
     const after = await headingOf('SQ-2')
+    await sendTableTo(0)
+    await settle(page)
     lags.sort((a, b) => a - b)
     test.info().annotations.push({
       type: 'measured',

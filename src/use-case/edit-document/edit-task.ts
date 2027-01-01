@@ -16,6 +16,7 @@ import {
   withPredecessorLinks,
   workingCalendarOf,
   type CalendarDay,
+  type ProgressStatus,
   type Task,
   type TaskStyle,
   type WorkingCalendar,
@@ -161,7 +162,7 @@ export type TaskCommand =
   | {
       readonly type: 'setTaskProgressStatus'
       readonly taskUid: NonNullable<Task['uid']>
-      readonly progressStatus: 'notStarted' | 'inProgress' | 'suspendedWithResumeDate' | 'suspendedWithoutResumeDate' | 'finished'
+      readonly progressStatus: ProgressStatus
       readonly actualStart?: NonNullable<Task['actualStart']>
       readonly actualStop?: NonNullable<Task['actualStop']>
       readonly plannedResume?: NonNullable<Task['plannedResume']>

@@ -4,6 +4,7 @@
 // @purity    pure
 
 import type { Document } from '../../entity/document-model/document/document'
+import { PROGRESS_STATUSES } from '../../entity/document-model/schedule/schedule'
 import { isTimeOfDayVisibleOf } from '../../entity/document-model/document-settings/document-settings'
 import {
   coveredDayReaderOf,
@@ -29,14 +30,14 @@ import type {
   ReadTask,
   ReadTaskColumnKey,
   ReadTaskPlanRange,
-  ReadTaskProgressStatus,
+  ProgressStatus,
   ReadTasksAnswer,
 } from './agent-api-members'
 import { searchAnswerOf, type TaskSearchRow } from './search-answer'
 
 export interface ReadTasksConditions {
   readonly taskUids?: readonly number[] | undefined
-  readonly progressStatuses?: readonly ReadTaskProgressStatus[] | undefined
+  readonly progressStatuses?: readonly ProgressStatus[] | undefined
   readonly overlapsRange?: ReadTaskPlanRange | undefined
   readonly isDelayedOnly?: boolean | undefined
   readonly columnKeys?: readonly ReadTaskColumnKey[] | undefined
@@ -60,14 +61,6 @@ const COLUMN_KEYS: Readonly<Record<ReadTaskColumnKey, true>> = {
   taskGroupId: true,
   notes: true,
   aiUsageNote: true,
-}
-
-const PROGRESS_STATUSES: Readonly<Record<ReadTaskProgressStatus, true>> = {
-  notStarted: true,
-  inProgress: true,
-  finished: true,
-  suspendedWithoutResumeDate: true,
-  suspendedWithResumeDate: true,
 }
 
 const ALL_COLUMNS = Object.keys(COLUMN_KEYS) as readonly ReadTaskColumnKey[]
@@ -114,7 +107,7 @@ function delayWhat(document: Document, isDelayedOnly: unknown): string | null {
 export function checkedConditionsOf(document: Document, conditions: ReadTasksConditions): CheckedReadTasksConditions {
   const faults: readonly (readonly [keyof ReadTasksConditions, string | null])[] = [
     ['taskUids', listWhat(conditions.taskUids, Number.isInteger)],
-    ['progressStatuses', listWhat(conditions.progressStatuses, isNameOf(PROGRESS_STATUSES))],
+    ['progressStatuses', listWhat(conditions.progressStatuses, (one) => PROGRESS_STATUSES.includes(one as ProgressStatus))],
     ['overlapsRange', rangeWhat(conditions.overlapsRange)],
     ['isDelayedOnly', delayWhat(document, conditions.isDelayedOnly)],
     ['columnKeys', listWhat(conditions.columnKeys, isNameOf(COLUMN_KEYS))],
@@ -150,7 +143,7 @@ export function matchingTasksPageOf(document: Document, conditions: ReadTasksCon
   const keptStatuses: ReadonlySet<string> = new Set(progressStatuses)
   const dayAt = coveredDayReaderOf(scheduleData.project)
   const statusDay = dayAt(scheduleData.project?.statusDate ?? null, 'finish')
-  const matchingRows = searchAnswerOf(searchRowsOf(scheduleData, '', undefined, undefined, actualToPlannedDurationPercentCounterOf(scheduleData))).taskRows.filter(/** @purity pure */ (row) => {
+  const matchingRows = searchAnswerOf(searchRowsOf(scheduleData, '', undefined, actualToPlannedDurationPercentCounterOf(scheduleData))).taskRows.filter(/** @purity pure */ (row) => {
     const task = taskByUid.get(row.taskUid)
     return (namedUids.size === 0 || namedUids.has(row.taskUid))
       && (keptStatuses.size === 0 || keptStatuses.has(row.progressStatus))

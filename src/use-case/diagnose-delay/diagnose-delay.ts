@@ -16,3 +16,5 @@ import {
 export function delayDiagnosisOf(document: Document): DelayDiagnosisReport {
   return diagnoseDelay(document, workingCalendarOf(document.scheduleData))
 }
+
+export { lastDiagnosisOf } from './held-delay-diagnosis'

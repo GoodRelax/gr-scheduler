@@ -364,8 +364,8 @@ export interface ScreenWiring {
   readonly openInNewTab?: (address: string) => void
   // Trap: answers a row ID or FOCUS_ON_DOCUMENT_BODY, never the field's contents (FR-102 MUST NOT).
   readonly readFocusPosition?: () => string
-  readonly isReportTooltipStanding?: () => boolean
-  readonly dismissReportTooltip?: () => void
+  readonly isCellTooltipStanding?: () => boolean
+  readonly dismissCellTooltip?: () => void
   readonly readFocusedWindow?: () => WindowName | null
   readonly isFocusInPropertiesPanel?: () => boolean
   // Spec: IN-4, IF-9
@@ -594,6 +594,8 @@ function agentApiSeamsOf(parts: FrameLoopParts, snapshotSource: AgentApiSeams['s
       sendToSession(AGENT_OPEN_FILE_ASKED, null)
       ask(parts)
     },
+    /** @purity semi-pure-mutable */
+    readLastDiagnosis: (document) => parts.delayDiagnosis.readLastDiagnosis(document),
     /** @purity non-pure */
     runDelayDiagnosis: () => {
       showDelayDiagnosis(parts, true)

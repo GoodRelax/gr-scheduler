@@ -6,10 +6,26 @@
 import { compareDays, coveredDayReaderOf, type CalendarDay, type StoredText } from './calendar-day'
 import { progressStatus } from './progress-status'
 import type { Task } from './schedule-entities'
+import { startSideOf, workingDaysBetween, type DateTimeSide, type WorkingCalendar } from './working-calendar'
+
+export type DelayMarkerRow = 'DG-1' | 'DG-2' | 'DG-3' | 'DG-4'
+export type DiagnosisMark = keyof typeof MARKER_ROW_OF_MARK
+
+const MARKER_ROW_OF_MARK = {
+  unreliable: 'DG-1',
+  bottleneck: 'DG-2',
+  bottleneckPath: 'DG-3',
+  delay: 'DG-4',
+} as const satisfies Readonly<Record<string, DelayMarkerRow>>
+
+// Spec: T-315, DG-1, DG-2, DG-3, DG-4
+/** @purity pure */
+export function markerRowOf(mark: DiagnosisMark): DelayMarkerRow {
+  return MARKER_ROW_OF_MARK[mark]
+}
 
 // Spec: AV-33, DL-1, DL-2, DL-3
 export type DelayedProgressStatus = 'inProgress' | 'notStarted' | 'suspendedWithResumeDate'
-import { startSideOf, workingDaysBetween, type DateTimeSide, type WorkingCalendar } from './working-calendar'
 
 // Spec: T-021b, DL-1, DL-2, DL-3, AV-33, IMPS-540, IMPS-513
 // Why: progressStatus names the case of table T-021b as the Agent API answers it (DL-1 inProgress, DL-2 notStarted,

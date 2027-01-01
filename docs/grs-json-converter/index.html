@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-h3DF4bMdubEIwXxQHuLebb46MPbZ2j98xddZKceIVs8='; script-src 'sha256-C+UWLQ+4U+xF1iMWS9Z/zGcGBGs4CPij9ooQvwVtvdw='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-h3DF4bMdubEIwXxQHuLebb46MPbZ2j98xddZKceIVs8='; script-src 'sha256-vbKSxRIDUBhJT/DfPsedRn0H2zW6Yd/jrjultEjNO40='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>GRS JSON Version Converter</title>
 <style>
@@ -4305,7 +4305,9 @@ function withColumnsRenamed(tableWindow) {
 function withPercentNamesRenamed(document) {
   const labelRenamed = changedAt(document, ['documentSettings', 'scheduleCanvasElements'], (elements) =>
     (isFields(elements) ? mapped(elements, (key, value) => [key === OLD_LABEL_SETTING ? NEW_LABEL_SETTING : key, value]) : elements))
-  return changedAt(labelRenamed, ['documentSettings', 'tableWindows'], (windows) =>
+  const search = changedAt(labelRenamed, ['documentSettings', 'tableWindows', 'searchWindow', 'columnFilters'], (filters) =>
+    Array.isArray(filters) ? filters.filter((filter) => !isFields(filter) || filter['column'] !== 'progressStatus') : filters)
+  return changedAt(search, ['documentSettings', 'tableWindows'], (windows) =>
     (isFields(windows) ? mapped(windows, (key, value) => [key, withColumnsRenamed(value)]) : windows))
 }
 

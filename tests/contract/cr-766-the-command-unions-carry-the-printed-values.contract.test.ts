@@ -21,6 +21,7 @@ import type {
   TaskStyle,
   WeekDay,
 } from '../../src/entity/document-model/schedule/schedule-entities'
+import { PROGRESS_STATUSES } from '../../src/entity/document-model/schedule/schedule-entities'
 import type { RememberedActual } from '../../src/entity/document-model/screen-state/screen-state'
 import type { AnnotationAnchor, HighlightRange } from '../../src/use-case/edit-document/edit-annotation'
 import type { Lag } from '../../src/use-case/edit-document/edit-dependency'
@@ -323,9 +324,11 @@ describe('DocumentCommand is the union of the 57 commands of table T-108', () =>
     ])
   })
 
-  it('setTaskProgressStatus names the T-019 rows its row prints, and carries the dates beside the name', () => {
+  // Spec: IMPS-2400
+  it('setTaskProgressStatus takes the ProgressStatus its row prints, and carries the dates beside the name', () => {
     const status = commands.find((command) => command.id === 'CM-13')?.values.find((value) => value.name === 'progressStatus')
-    expect([...(status?.head ?? '').matchAll(/`'([^']+)'`/g)].map((one) => one[1])).toEqual(['notStarted', 'inProgress', 'suspendedWithResumeDate', 'suspendedWithoutResumeDate', 'finished'])
+    expect(status?.head).toContain('`ProgressStatus`')
+    expect(PROGRESS_STATUSES).toEqual(['notStarted', 'inProgress', 'finished', 'suspendedWithResumeDate', 'suspendedWithoutResumeDate'])
     expectTypeOf<ProgressStatusPlacement['progressStatus']>().toEqualTypeOf<
       'notStarted' | 'inProgress' | 'suspendedWithResumeDate' | 'suspendedWithoutResumeDate' | 'finished'
     >()

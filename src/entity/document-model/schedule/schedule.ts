@@ -12,6 +12,8 @@ export {
   COLUMN_SHAPES,
   DATE_COLUMNS,
   DEFAULT_CALENDAR_VALUES,
+  DIAGNOSIS_STATUSES,
+  PROGRESS_STATUSES,
 } from './schedule-entities'
 export type {
   Assignment,
@@ -24,6 +26,7 @@ export type {
   CommentBoxStyle,
   DateTime,
   Day,
+  DiagnosisStatus,
   EntityRows,
   Exception,
   ForeignKeyColumn,
@@ -197,7 +200,6 @@ export type {
   EndTaskDelay,
   FindingReason,
   TaskDelay,
-  TaskDiagnosisMark,
 } from './delay-diagnosis'
 export type { ParentTaskResolution } from './implied-parent-derivation'
 export {
@@ -205,6 +207,8 @@ export {
   compareDelayFixRows,
   delayDiagnosisReportMarkdown,
   delayDiagnosisReportRows,
+  diagnosisStatusesOf,
+  delayReportStatusOf,
   delayFixColumnsOf,
   delayFixLogCells,
   delayFixLogRowsInOrder,
@@ -237,6 +241,7 @@ export type {
   DelayReportReason,
   DelayReportRow,
   DelayReportStatus,
+  TaskDiagnosisStatus,
   DelayReportTextRow,
   DelayReportWords,
 } from './delay-diagnosis-report-table'
@@ -246,7 +251,7 @@ export { bySiblingIndex, rowsInTreeOrder, scheduleViolations, taskGroupRankById,
 export type { InvariantKind, ScheduleViolation } from './schedule-invariants'
 export { taskGroupNameOf } from './task-group-names'
 export { commentBoxShownDateOf, isSearchWordFound, leaderTaskGroupIdOf, searchRowsOf } from './schedule-search'
-export type { CommentBoxSearchRow, SearchRows, TaskSearchRow } from './schedule-search'
+export type { CommentBoxSearchRow, LastDiagnosis, SearchRows, TaskSearchRow } from './schedule-search'
 export {
   tasksFinishedBeforeStarted,
   tasksFinishedWithoutStart,

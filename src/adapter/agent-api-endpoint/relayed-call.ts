@@ -15,7 +15,7 @@ import type {
   ImportSource,
   ReadTaskColumnKey,
   ReadTaskPlanRange,
-  ReadTaskProgressStatus,
+  ProgressStatus,
   WriteRequest,
 } from './agent-api-members'
 
@@ -31,7 +31,7 @@ export interface RelayedParams {
   readStamp: {}
   readSelection: {}
   readSearchRows: { word: string; followsScreenFiltersAndSort: boolean; offset: number; limit: number }
-  readTasks: { taskUids: readonly number[]; progressStatuses: readonly ReadTaskProgressStatus[]; overlapsRange: ReadTaskPlanRange; isDelayedOnly: boolean; columnKeys: readonly ReadTaskColumnKey[]; offset: number; limit: number }
+  readTasks: { taskUids: readonly number[]; progressStatuses: readonly ProgressStatus[]; overlapsRange: ReadTaskPlanRange; isDelayedOnly: boolean; columnKeys: readonly ReadTaskColumnKey[]; offset: number; limit: number }
   validateDocument: { checkKinds: readonly CheckKind[] }
   readTableRows: { table: 'delayDiagnosisReport' | 'resourceList' | 'fixProposals' | 'fixLog'; word: string; followsScreenFiltersAndSort: boolean; offset: number; limit: number }
   readDrawnTasks: {}

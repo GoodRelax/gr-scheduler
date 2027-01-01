@@ -497,7 +497,7 @@ SEARCH_COLUMN_TABLE = 'T-331'
 PROGRESS_STATUS_ROW = re.compile(r'^\| (PS-\d+[a-z]?) \|')
 PROGRESS_STATUS_TABLE = 'T-019a'
 SEARCH_WINDOW_PARTS = ('blank', 'noName', 'filterSearch', 'dateFrom', 'dateTo', 'showValue',
-                      'hideValue', 'nothingChecked', 'scheduleFilterBar', 'scheduleFilterOff',
+                      'hideValue', 'nothingChecked', 'notDiagnosed', 'diagnosisOutdated', 'scheduleFilterBar', 'scheduleFilterOff',
                       'tableNameSeparator')
 # CR-760: the two values of the Task Type column (SQ-14 of table T-331, DT-9 of
 # table T-347, FM-9 of table T-374): a task or a milestone (AT-30). The three

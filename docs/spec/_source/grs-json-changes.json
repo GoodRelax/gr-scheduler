@@ -102,7 +102,7 @@
    "entity": "documentSettings",
    "column": "tableWindows",
    "rule": "IMPS-2291",
-   "summary": "Renamed the column percentComplete in documentSettings.tableWindows to actualToPlannedDurationPercent."
+   "summary": "Renamed the column percentComplete in documentSettings.tableWindows to actualToPlannedDurationPercent. Added the column diagnosisStatus to searchWindow and the column progressStatus to delayDiagnosisReportWindow. progressStatus now holds only ProgressStatus values in every table window."
   },
   {
    "grsJsonVersion": "2.0.0",

@@ -216,7 +216,7 @@ const filter = (column: string, hiddenValues: string[], fromDate: string | null 
       }
 // Spec: AM-3, AG-2, AV-17
 const SEARCH_COLUMN_KEY_OF_ROW: Readonly<Record<string, string>> = {
-  'SQ-1': 'taskName', 'SQ-2': 'resourceNames', 'SQ-3': 'start', 'SQ-4': 'finish', 'SQ-5': 'progressStatus',
+  'SQ-15': 'diagnosisStatus', 'SQ-1': 'taskName', 'SQ-2': 'resourceNames', 'SQ-3': 'start', 'SQ-4': 'finish', 'SQ-5': 'progressStatus',
   'SQ-6': 'taskGroupPath', 'SQ-10': 'isChecked', 'SQ-11': 'actualToPlannedDurationPercent', 'SQ-12': 'actualStart',
   'SQ-13': 'actualFinish', 'SQ-14': 'taskType',
 }
@@ -333,7 +333,7 @@ describe('AM-25 readSearchRows -- the answer is SearchWindowPage and the task ro
 
   it('AV-16: the answer holds taskRows, commentBoxRows, columns, taskRowCount, offset and nextOffset', () => {
     const page = readerOf(searchState()).readSearchRows('')
-    expect(Object.keys(page).sort()).toEqual(['columns', 'commentBoxRows', 'nextOffset', 'offset', 'taskRowCount', 'taskRows'])
+    expect(Object.keys(page).sort()).toEqual(['columns', 'commentBoxRows', 'lastDiagnosisState', 'nextOffset', 'offset', 'taskRowCount', 'taskRows'])
   })
 
   it('a short list: every row, offset 0, nextOffset null, taskRowCount the row count', () => {
@@ -349,7 +349,7 @@ describe('AM-25 readSearchRows -- the answer is SearchWindowPage and the task ro
     const page = readerOf(state).readSearchRows('', false)
     // Spec: AV-40, AV-41
     const schedule = state.document.scheduleData
-    const expected = searchAnswerOf(searchRowsOf(schedule, '', undefined, undefined, actualToPlannedDurationPercentCounterOf(schedule)))
+    const expected = searchAnswerOf(searchRowsOf(schedule, '', undefined, actualToPlannedDurationPercentCounterOf(schedule)))
     expect(page.taskRows).toEqual(expected.taskRows)
     expect(page.commentBoxRows).toEqual(expected.commentBoxRows)
     expect(page.commentBoxRows).toHaveLength(1)

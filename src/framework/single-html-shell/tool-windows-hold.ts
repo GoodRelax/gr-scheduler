@@ -3,6 +3,7 @@
 // @component SingleHtmlShell, layer Framework (table T-062)
 // @purity    non-pure
 
+import type { LastDiagnosis } from '../../entity/document-model/schedule/schedule'
 import type { EscapeTarget } from '../../entity/document-model/screen-state/screen-state'
 import {
   emptySearchWindowSession,
@@ -234,11 +235,13 @@ export function heldWindowsOf(shownTasks: () => Pick<ShownTasksHold, 'views'>, s
       return typed.views
     },
     /** @purity non-pure */
-    readings(session: ScreenSession, diagnostics: Pick<HeldDelayDiagnosis, 'of' | 'report' | 'toldReport' | 'drawing' | 'fixLogAtRun'> | null, drawn: ReadonlySet<number> | null, fixLog: FixLogSource = {}) {
+    readings(session: ScreenSession, diagnostics: Pick<HeldDelayDiagnosis, 'of' | 'report' | 'toldReport' | 'drawing' | 'fixLogAtRun'> | null, drawn: ReadonlySet<number> | null,
+             fixLog: FixLogSource = {}, readLastDiagnosis?: () => LastDiagnosis | null) {
       const isSearchWindowShown = session.screen.currentSearchWindowDisplayState.kind !== 'hidden'
+      const lastDiagnosis = isSearchWindowShown ? readLastDiagnosis?.() ?? null : null
       write(withFrontTableWindowSettled(read(), isSearchWindowShownBefore, isSearchWindowShown))
       isSearchWindowShownBefore = isSearchWindowShown
-      return windowReadingsOf(read(), diagnostics, drawn, () => windowsHeld.fixTablesNow(diagnostics, fixLog))
+      return { ...windowReadingsOf(read(), diagnostics, drawn, () => windowsHeld.fixTablesNow(diagnostics, fixLog)), lastDiagnosis }
     },
     /** @purity non-pure */
     notePress(session: ScreenSession, on: ScreenPart | null): void {

@@ -88,6 +88,7 @@ const rigOf = (on: Standing = {}, options: RigOptions = {}): Rig => {
       heldOrDiagnosed: () => null,
       holdShown,
       forgetDiagnosis: vi.fn(),
+      readLastDiagnosis: () => null,
     },
     documentFileFlow: { forgetDelayFixLog: vi.fn(), readDelayFixLog: () => [] },
     windows: {

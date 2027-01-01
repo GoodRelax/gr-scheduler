@@ -35,12 +35,12 @@ const CALL_SHAPES_ARE_GENERATED =
   '呼び方（引数の名・型・意味と戻り値）は本表と 表 T-400 が持つ** —— コードの `AgentApi` の型と、MCP の道具の入力の形は本表の原稿から生成し、手で書かない'
 
 // Spec: AM-25, AV-40
-const AM_25_STATUS = 'ステータスの列（`SQ-5`）は、遅延診断を出していないときの値（行の `progressStatus` と `progressStatusMark` —— `AV-40`）で返す'
-const AM_25_DIAGNOSIS_ELSEWHERE = '診断の値（表 T-315 の `DG-1` 〜 `DG-3`）は `AM-19` の 表 T-317 の `DX-8` が返す'
+const AM_25_STATUS = '⭐ 進捗ステータスの列（`SQ-5`）は行の `progressStatus`、診断結果の列（`SQ-15`）は行の `diagnosisStatus` で返す'
+const AM_25_DIAGNOSIS_ELSEWHERE = '`diagnosisStatus` は、画面と同じく、最後の遅延診断の結果（`FR-130` の `IMPS-2401`）の値である。'
 const AM_25_NO_DIAGNOSIS = '遅延診断はしない'
-const AM_25_POINTS_AT_19 = '正確な遅延の解析には遅延診断（`readDelayDiagnosis`、`AM-19`）が要る'
+const AM_25_POINTS_AT_19 = '今のスケジュールの診断結果は、遅延診断（`readDelayDiagnosis`、`AM-19`）が返す'
 const AM_19_RETURNS_ANALYSIS = '正確な遅延の解析（信用できない値・ボトルネック・ボトルネック経路）はこの命令が返す。'
-const AM_19_POINTS_AT_25 = '`readSearchRows`（`AM-25`）の遅れは基準日との比べだけである'
+const AM_19_POINTS_AT_25 = '`readSearchRows`（`AM-25`）の診断結果は、開いている文書の最後の遅延診断の結果である'
 
 // Spec: T-107
 const EXPECTED_ROWS: readonly (readonly [string, string, readonly string[], string])[] = [
@@ -59,7 +59,7 @@ const EXPECTED_ROWS: readonly (readonly [string, string, readonly string[], stri
     'readTasks',
     [
       'taskUids: readonly number[]',
-      'progressStatuses: readonly ReadTaskProgressStatus[]',
+      'progressStatuses: readonly ProgressStatus[]',
       'overlapsRange: ReadTaskPlanRange',
       'isDelayedOnly: boolean',
       'columnKeys: readonly ReadTaskColumnKey[]',
@@ -263,7 +263,7 @@ describe('AM-25 and AM-19 divide the delay analysis between them, and say so in 
     }
   })
 
-  it('AM-19 returns the exact analysis and points back at AM-25 for the lateness by base date only', () => {
+  it('AM-19 distinguishes fresh analysis from the last diagnosis returned by AM-25', () => {
     const diagnostics = memberNamed('readDelayDiagnosis')
     expect(diagnostics.id).toBe('AM-19')
     for (const sentence of [AM_19_RETURNS_ANALYSIS, AM_19_POINTS_AT_25]) {

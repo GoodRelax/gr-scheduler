@@ -352,7 +352,7 @@ type HeldTableWindow = NonNullable<HeldTableViews[HeldWindowName]>
 
 const COLUMNS_OF_TABLE: { readonly [T in HeldWindowName]: ReadonlySet<string> } = {
   searchWindow: new Set([
-    'progressStatus', 'actualToPlannedDurationPercent', 'taskType', 'taskName', 'resourceNames', 'start', 'finish',
+    'diagnosisStatus', 'progressStatus', 'actualToPlannedDurationPercent', 'taskType', 'taskName', 'resourceNames', 'start', 'finish',
     'actualStart', 'actualFinish', 'taskGroupPath', 'text', 'taskGroupName', 'leaderTargetDay',
   ]),
   delayDiagnosisReportWindow: new Set([

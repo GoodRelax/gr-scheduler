@@ -26,7 +26,9 @@ import {
   type FixProposalRow,
   type ManualEditTarget,
   type TaskDelay,
-  type TaskDiagnosisMark,
+  diagnosisStatusesOf,
+  type LastDiagnosis,
+  type TaskDiagnosisStatus,
 } from '../../entity/document-model/schedule/schedule'
 import { selectionAnswerOf, type Selection } from './selection-answer'
 import { checkedConditionsOf, checkKindsWhat, documentChecksOf, matchingTasksPageOf, type ReadTasksConditions } from './task-rows-answer'
@@ -337,7 +339,7 @@ export interface DelayDiagnosisReport {
   readonly endTaskDelays: readonly EndTaskDelay[]
   readonly diagnosisBlockers: readonly DiagnosisBlocker[]
   readonly unreliableTaskCount: number
-  readonly diagnosisMarks: readonly TaskDiagnosisMark[]
+  readonly diagnosisStatuses: readonly TaskDiagnosisStatus[]
   readonly finishedDelayContributions: readonly DelayQuantities[]
   readonly derivedParentTasks: readonly DerivedParentTask[]
   readonly delays: readonly TaskDelay[]
@@ -378,6 +380,7 @@ export interface SearchWindowPage {
   readonly taskRowCount: number
   readonly offset: number
   readonly nextOffset: number | null
+  readonly lastDiagnosisState: 'notDiagnosed' | 'current' | 'outdated'
 }
 
 // Spec: AV-17
@@ -469,7 +472,7 @@ export type DelayDiagnosisPartName =
   | 'bottlenecks'
   | 'endTaskDelays'
   | 'diagnosisBlockers'
-  | 'diagnosisMarks'
+  | 'diagnosisStatuses'
   | 'finishedDelayContributions'
   | 'derivedParentTasks'
   | 'delays'
@@ -486,7 +489,7 @@ export interface ReadTask {
   readonly actualToPlannedDurationPercent?: number
   readonly actualStart?: string | null
   readonly actualFinish?: string | null
-  readonly progressStatus?: ReadTaskProgressStatus
+  readonly progressStatus?: ProgressStatus
   readonly milestone?: boolean
   readonly taskGroupPath?: readonly string[]
   readonly taskGroupId?: string | null
@@ -552,12 +555,10 @@ export interface ReadTaskPlanRange {
 }
 
 // Spec: AV-52
-export type ReadTaskProgressStatus =
-  | 'notStarted'
-  | 'inProgress'
-  | 'finished'
-  | 'suspendedWithoutResumeDate'
-  | 'suspendedWithResumeDate'
+export type ProgressStatus = import('../../entity/document-model/schedule/schedule').ProgressStatus
+
+// Spec: AV-53
+export type DiagnosisStatus = import('../../entity/document-model/schedule/schedule').DiagnosisStatus
 
 // Spec: T-107
 export interface AgentApi {
@@ -573,7 +574,7 @@ export interface AgentApi {
   /** @purity semi-pure-mutable */
   readSearchRows(word: string, followsScreenFiltersAndSort: boolean, offset: number, limit: number): SearchWindowPage
   /** @purity semi-pure-mutable */
-  readTasks(taskUids: readonly number[], progressStatuses: readonly ReadTaskProgressStatus[], overlapsRange: ReadTaskPlanRange, isDelayedOnly: boolean, columnKeys: readonly ReadTaskColumnKey[], offset: number, limit: number): ReadTasksAnswer
+  readTasks(taskUids: readonly number[], progressStatuses: readonly ProgressStatus[], overlapsRange: ReadTaskPlanRange, isDelayedOnly: boolean, columnKeys: readonly ReadTaskColumnKey[], offset: number, limit: number): ReadTasksAnswer
   /** @purity semi-pure-mutable */
   validateDocument(checkKinds: readonly CheckKind[]): ValidationOutcome
   /** @purity semi-pure-mutable */
@@ -641,7 +642,7 @@ const ELSEWHERE_DECLARED_FIELDS_MATCH: [
   SameFieldNames<EndTaskDelay, 'taskUid' | 'taskName' | 'endTaskDelayMinutes' | 'delayContributions'>,
   SameFieldNames<DelayContribution, 'taskUid' | 'delayContributionMinutes'>,
   SameFieldNames<DiagnosisBlocker, 'causeType' | 'causeTaskUid' | 'stoppedTaskCount' | 'stoppedTaskUids'>,
-  SameFieldNames<TaskDiagnosisMark, 'taskUid' | 'diagnosisMark'>,
+  SameFieldNames<TaskDiagnosisStatus, 'taskUid' | 'diagnosisStatus'>,
   SameFieldNames<DerivedParentTask, 'taskUid' | 'parentTaskUid'>,
   SameFieldNames<TaskDelay, 'taskUid' | 'progressStatus' | 'delayWorkingDays'>,
   SameFieldNames<FixProposalRow, 'key' | 'findingReason' | 'taskUid' | 'taskName' | 'propertyField' | 'before' | 'after' | 'fixType' | 'choices' | 'chosenChoiceKey' | 'suggestedDay' | 'isChecked' | 'isCheckable' | 'causedBy' | 'refusalReason' | 'manualEditTarget' | 'relatedTaskUids' | 'fixStageIndex' | 'parentTaskDepth' | 'applyIndex' | 'commands'>,
@@ -650,7 +651,7 @@ const ELSEWHERE_DECLARED_FIELDS_MATCH: [
   SameFieldNames<DelayFixChoice, 'key' | 'action' | 'predecessorUid' | 'successorUid' | 'dateTime' | 'taskGroupName' | 'after' | 'commands'>,
   SameFieldNames<DelayFixLink, 'predecessorUid' | 'successorUid' | 'type' | 'linkLag'>,
   SameFieldNames<Selection, 'selectedItems' | 'isInSelectionOrder'>,
-  SameFieldNames<TaskSearchRow, 'taskUid' | 'taskName' | 'resourceNames' | 'start' | 'finish' | 'actualToPlannedDurationPercent' | 'actualStart' | 'actualFinish' | 'progressStatus' | 'progressStatusMark' | 'milestone' | 'taskGroupPath' | 'taskGroupId'>,
+  SameFieldNames<TaskSearchRow, 'taskUid' | 'taskName' | 'resourceNames' | 'start' | 'finish' | 'actualToPlannedDurationPercent' | 'actualStart' | 'actualFinish' | 'progressStatus' | 'diagnosisStatus' | 'milestone' | 'taskGroupPath' | 'taskGroupId'>,
   SameFieldNames<CommentBoxSearchRow, 'commentBoxId' | 'text' | 'taskGroupName' | 'leaderTargetDay' | 'taskGroupId'>,
 ] = [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]
 void ELSEWHERE_DECLARED_FIELDS_MATCH
@@ -682,6 +683,7 @@ export interface AgentApiWiring {
   readonly pageFitWrites?: PageExpansions['pageFitWrites']
   readonly pageVerticalZoomWrites?: PageExpansions['pageVerticalZoomWrites']
   readonly pageDrawnViewWrites?: PageExpansions['pageDrawnViewWrites']
+  readonly readLastDiagnosis?: (document: Document) => LastDiagnosis | null
   readonly runDelayDiagnosis?: (() => void) | undefined
   // Spec: AM-33, AM-35
   readonly closeWindow?: ((tableWindow: 'delayDiagnosisReportWindow') => void) | undefined
@@ -729,7 +731,9 @@ const NO_SHOWN_TASKS: DrawnTasks = { filteringTableWindows: [] }
 function delayDiagnosisWithFixes(document: Document, log: DelayFixLogSource | undefined): DelayDiagnosisReport {
   const report = delayDiagnosisOf(document)
   const fixProposals = delayFixProposalRows(proposeDelayFixes(document, report, []), document.scheduleData)
-  return { ...report, fixProposals, fixLogEntries: log?.readDelayFixLog() ?? [] }
+  const { diagnosisMarks: _marks, ...diagnosis } = report
+  const diagnosisStatuses = Array.from(diagnosisStatusesOf(report), ([taskUid, diagnosisStatus]) => ({ taskUid, diagnosisStatus }))
+  return { ...diagnosis, diagnosisStatuses, fixProposals, fixLogEntries: log?.readDelayFixLog() ?? [] }
 }
 
 // Spec: AM-27, TV-5, TV-6, TV-8, UN-20, FR-100
@@ -1231,15 +1235,16 @@ function readingMembersOf(wiring: AgentApiWiring, source: SnapshotSource): Pick<
     /** @purity semi-pure-mutable */
     readSelection: (): Selection => frozenCopy(selectionAnswerOf(source.readSnapshot().selection)),
     // Spec: AM-25, AM-19
-    // Why: no delay diagnosis here, so late is only a planned day past the status date (T-021b) and
-    // (?), the bottleneck and (!!) never show; the precise analysis is readDelayDiagnosis'.
     /** @purity semi-pure-mutable */
-    readSearchRows: (word: string, followsScreenFiltersAndSort: boolean, offset: number, limit: number): SearchWindowPage =>
-      frozenCopy(searchPageOf(source.readSnapshot().document, word, followsScreenFiltersAndSort, offset, limit)),
+    readSearchRows: (word: string, followsScreenFiltersAndSort: boolean, offset: number, limit: number): SearchWindowPage => {
+      const { document } = source.readSnapshot()
+      const lastDiagnosis = wiring.readLastDiagnosis?.(document)
+      return frozenCopy(searchPageOf(document, word, followsScreenFiltersAndSort, offset, limit, lastDiagnosis))
+    },
     /** @purity semi-pure-mutable */
     readTasks: (
       taskUids: readonly number[],
-      progressStatuses: readonly ReadTaskProgressStatus[],
+      progressStatuses: readonly ProgressStatus[],
       overlapsRange: ReadTaskPlanRange,
       isDelayedOnly: boolean,
       columnKeys: readonly ReadTaskColumnKey[],
