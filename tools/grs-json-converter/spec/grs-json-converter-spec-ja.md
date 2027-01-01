@@ -1,8 +1,8 @@
 # GRS JSON バージョンコンバーター —— 仕様書
 
-- 版: 0.5（2027-01-01。0.4 は 2026-12-31、0.3 は 2026-12-28、0.2 は 2026-12-20、0.1 は 2026-12-04）
+- 版: 0.6（2027-01-02。0.5 は 2027-01-01、0.4 は 2026-12-31、0.3 は 2026-12-28、0.2 は 2026-12-20、0.1 は 2026-12-04）
 - 書き手: GRS JSON バージョンコンバーターの見本と仕様の子セッション（計画 C3）
-- 拠り所: オーナーの指示（2026-12-03）と BGQA18 の答え（2026-12-04、`docs/development-records/rulings.md` の `JDG-4330`〜`JDG-4336`）。0.2 は `CR-906`（`change-request/CR-906-the-converter-takes-alpha-and-pre-release-beta-files-and-writes-grs-json-1-0-0.md`）と BGQA76 の答え（2026-12-20、`docs/development-records/owner-qa/goodrelax-qa-b76-converter-version-names.md`）。0.3 は `CR-943`（`GRS JSON` の `2.0.0`、スロープを夜も休日も含めた分で持つ、`JDG-4929`）。0.4 は `CR-955`（実績と中断の鍵の換算と補い、BGQA135 の問 4-14-5）。見本は `studies/85-grs-json-converter-page/sample.html`。0.5 は `CR-989`（コマンドが入力と前の出力を守る、BGQA170 の問 3）
+- 拠り所: オーナーの指示（2026-12-03）と BGQA18 の答え（2026-12-04、`docs/development-records/rulings.md` の `JDG-4330`〜`JDG-4336`）。0.2 は `CR-906`（`change-request/CR-906-the-converter-takes-alpha-and-pre-release-beta-files-and-writes-grs-json-1-0-0.md`）と BGQA76 の答え（2026-12-20、`docs/development-records/owner-qa/goodrelax-qa-b76-converter-version-names.md`）。0.3 は `CR-943`（`GRS JSON` の `2.0.0`、スロープを夜も休日も含めた分で持つ、`JDG-4929`）。0.4 は `CR-955`（実績と中断の鍵の換算と補い、BGQA135 の問 4-14-5）。見本は `studies/85-grs-json-converter-page/sample.html`。0.5 は `CR-989`（コマンドが入力と前の出力を守る、BGQA170 の問 3）。0.6 は `CR-1001`（出力を置き換えられないときの文、BGQA171 の問 2・問 7）
 - 読む人: 実装の子セッション（計画 C4）と試験の子セッション（計画 C5）。**この 2 つの子セッションは本書だけを読んで作り、試す。** 見本は構成の参考で、本書と食い違うときは本書が勝つ
 
 ⭐ 本書は GRS 本体の仕様書（`docs/spec/`）と分けてある（オーナーの指示「変換スクリプトの仕様書はGRS本体の仕様書と分ける」）。GRS 本体の検査も行 ID の登録簿も本書を読まない。本書の行 ID は本書の中だけで意味を持つ。
@@ -265,7 +265,7 @@ node tools/grs-json-converter/grs-json-convert.mjs --help
 
 - `JCR-24` 使い方の誤り（`--out` が無い、入力が無い、知らないオプション、`--to` の名が表 1 に無い、`--to` の名が表 1 にあるが変換先でない版の名（`alpha`・`beta`・`1.0.0`）、入力の道が無い）は、どのファイルも書く前に見つけ、理由と使い方を標準エラーに出して終了コード 2 で終わる。
 - `JCR-31` もし `--to` の名が表 1 にあり、変換先でない版の名である場合、コマンドは、どのファイルも書かずに、標準エラーに `--to {名}: the converter only reads {画面の名（英語）} files and writes no {画面の名（英語）} files. Use --to {最新の版の名}.` と使い方を出し、終了コード 2 で終わること（例 `--to 1.0.0: the converter only reads GRS JSON 1.x files and writes no GRS JSON 1.x files. Use --to 2.0.0.`）。
-- `JCR-25` 入力ごとに、版を判じ（`JCR-4`）、`JCR-6`・`JCR-7` で変換し、`--out` の中に `JCR-8` の名・`JCR-9` の中身で書く。次のときはその入力を `failed` にして書かず、次の入力へ進む: JSON でない・読めない・GRS JSON でない・知らない版・先の版より新しい版（古い版へは変換しない）・段が断った・出力の名が既にあり `--overwrite` が無い・同じ実行の中で別の入力が同じ出力の名を使った・出力の名のファイルが入力のどれかと同じファイル（`JCR-44`）・書けない（`JCR-46`・`JCR-49`・`JCR-50`）。
+- `JCR-25` 入力ごとに、版を判じ（`JCR-4`）、`JCR-6`・`JCR-7` で変換し、`--out` の中に `JCR-8` の名・`JCR-9` の中身で書く。次のときはその入力を `failed` にして書かず、次の入力へ進む: JSON でない・読めない・GRS JSON でない・知らない版・先の版より新しい版（古い版へは変換しない）・段が断った・出力の名が既にあり `--overwrite` が無い・同じ実行の中で別の入力が同じ出力の名を使った・出力の名のファイルが入力のどれかと同じファイル（`JCR-44`）・書けない（`JCR-46`・`JCR-49`・`JCR-50`。理由の文は `JCR-51`〜`JCR-53`）。
 - `JCR-44` 入力を守る —— もし出力の名のファイルが、コマンドに渡した入力のどれかと同じファイルである場合、コマンドは、変換中の入力を `failed` にすること。<br>もし出力の名のファイルが、コマンドに渡した入力のどれかと同じファイルである場合、コマンドは、出力の名のファイルを元のまま残すこと。<br>コマンドは、次のどちらかに当たる 2 つを同じファイルと見る: 2 つの道が同じ。リンクをたどった先の 2 つのファイルの、デバイス番号とファイル番号の組が同じ（ファイル番号が 0 のファイルでは、リンクをたどった先の道が同じ）。<br>コマンドは、処理を終えた入力と、まだ処理していない入力の両方と照らす。<br>`--overwrite` がある場合、出力の名のファイルが、入力と無関係なファイルを指すリンクであるとき、コマンドは、リンクを新しい出力に置き換えること（リンクの先のファイルは変わらない。リンクの先がフォルダのときは `JCR-50`）。
 - `JCR-45` 全体を書いてから置き換える —— `--overwrite` がある場合、変換した文書を書くとき、コマンドは、出力と同じフォルダの一時ファイルに文書の全体を書くこと。<br>一時ファイルに文書の全体を書き終えたとき、コマンドは、一時ファイルの名を出力の名に替えること。
 - `JCR-46` 前の出力を残す —— `--overwrite` がある場合、もし一時ファイルを作るか、書くか、閉じるか、一時ファイルの名を替えるところで失敗した場合、コマンドは、前の出力を元のまま残すこと。<br>`--overwrite` がある場合、もし一時ファイルを作るか、書くか、閉じるか、一時ファイルの名を替えるところで失敗した場合、コマンドは、変換中の入力を `failed` にすること。<br>失敗は、ディスクの容量が足りないときと、Windows でほかのプログラムが前の出力を開いているときを含む。
@@ -273,6 +273,9 @@ node tools/grs-json-converter/grs-json-convert.mjs --help
 - `JCR-48` 所有者と権限を引き継ぐ —— `--overwrite` がある場合、前の出力を置き換えるとき、コマンドは、前の出力の所有者・グループ・権限（読み・書き・実行の 9 ビット）を新しい出力に付けること。<br>所有者かグループを付けられないときは、`JCR-46` の失敗として扱う。Windows では、新しい出力はフォルダのアクセス権に従う。
 - `JCR-49` 読み取り専用の出力 —— `--overwrite` がある場合、もしコマンドを動かす人が前の出力に書き込めない場合、コマンドは、前の出力を元のまま残すこと。<br>`--overwrite` がある場合、もしコマンドを動かす人が前の出力に書き込めない場合、コマンドは、変換中の入力を `failed` にすること。
 - `JCR-50` 出力の名のフォルダ —— `--overwrite` がある場合、もし出力の名にフォルダか、フォルダを指すリンクがある場合、コマンドは、フォルダとリンクを元のまま残すこと。<br>`--overwrite` がある場合、もし出力の名にフォルダか、フォルダを指すリンクがある場合、コマンドは、変換中の入力を `failed` にすること。
+- `JCR-51` ほかのプログラムが開いている出力の理由 —— `--overwrite` がある場合、もし Windows で、一時ファイルの名を前の出力の名に替えるところで `EPERM`・`EACCES`・`EBUSY` の失敗が起きた場合、コマンドは、`failed` の行の理由に `the output {出力の道} could not be replaced; another program may have the file open. Close the file and run the command again. The previous output is unchanged. ({OS が返した訳})` を書くこと。
+- `JCR-52` ほかの利用者が所有する出力の理由 —— `--overwrite` がある場合、もし前の出力の所有者が別の利用者で、新しい出力に前の出力の所有者を付けるところで `EPERM` の失敗が起きた場合、コマンドは、`failed` の行の理由に `the output {出力の道} could not be replaced; another user owns the file. Choose another folder with --out, or delete the file, then run the command again. The previous output is unchanged. ({OS が返した訳})` を書くこと。
+- `JCR-53` ほかの訳の理由 —— もし出力を書けない訳が `JCR-51` と `JCR-52` のどちらにも当たらない場合、コマンドは、`failed` の行の理由に `the output {出力の道} could not be written: {OS が返した訳}` を書くこと。
 
   ```gherkin
   Feature: バッチのコマンドは入力と前の出力を守る（CR-989）
@@ -348,6 +351,31 @@ node tools/grs-json-converter/grs-json-convert.mjs --help
       When 人は `--overwrite` を付けてコマンドを動かす
       Then コマンドは plan.json を `failed` にし、リンクはフォルダを指したままである
       And コマンドは later.json を変換する
+
+    @JCR-51
+    Scenario: SCN-953 Windows でほかのプログラムが前の出力を開いているときは、閉じてやり直すように伝える
+      Given コマンドは Windows で動く
+      And plan.json の前の出力を、ほかのプログラムが開いていて、名を替えられない
+      When 人は `--overwrite` を付けてコマンドを動かす
+      Then plan.json の `failed` の行は、ほかのプログラムがファイルを開いているかもしれないことと、閉じてやり直すことと、前の出力が変わっていないことを伝える
+      And 前の出力の中身は変わらない
+
+    @JCR-52
+    Scenario: SCN-954 ほかの利用者が前の出力の持ち主であるときは、別のフォルダか削除を伝える
+      Given コマンドは Linux で動く
+      And plan.json の前の出力は別の人が所有し、人は新しい出力に別の人を所有者として付けられない
+      When 人は `--overwrite` を付けてコマンドを動かす
+      Then plan.json の `failed` の行は、ほかの利用者がファイルの持ち主であることと、`--out` で別のフォルダを選ぶかファイルを削除することと、前の出力が変わっていないことを伝える
+      And 前の出力の中身は変わらない
+
+    @JCR-53
+    Scenario: SCN-955 ほかの訳で書けないときは、OS の訳を書けなかった文で伝える
+      Given コマンドは Windows で動く
+      And plan.json の前の出力がある
+      And ディスクの容量は、plan.json の出力を 1 バイト書いたところで尽きる
+      When 人は `--overwrite` を付けてコマンドを動かす
+      Then plan.json の `failed` の行は `the output {出力の道} could not be written:` と OS の訳を持つ
+      And 前の出力の中身は変わらない
   ```
 
 - `JCR-26` 入力が既に先の版なら、書かずに `skipped` にする。
