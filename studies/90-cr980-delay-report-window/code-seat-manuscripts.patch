@@ -116,7 +116,7 @@ index 5e2b680..cfc6c07 100644
    },
    {
 diff --git a/docs/spec/_source/glossary.json b/docs/spec/_source/glossary.json
-index a3d6052..09fc995 100644
+index 2c7e768..d9a9583 100644
 --- a/docs/spec/_source/glossary.json
 +++ b/docs/spec/_source/glossary.json
 @@ -38103,8 +38103,8 @@
@@ -153,7 +153,7 @@ index 6484ed2..7e55dbe 100644
     "authority": {
      "ja": "表 T-346 の `RW-15` ・ 表 T-340 の `SX-3`"
 diff --git a/docs/spec/_source/settings.json b/docs/spec/_source/settings.json
-index ea57031..afbcdcc 100644
+index 57d3eaf..d0657c3 100644
 --- a/docs/spec/_source/settings.json
 +++ b/docs/spec/_source/settings.json
 @@ -2993,6 +2993,7 @@
@@ -177,12 +177,12 @@ index ea57031..afbcdcc 100644
       },
       "schemaNote": {
 -      "en": "Only when type is \"values\". The values whose rows the filter hides: the status key listed below for a status column, and the cell text as the table shows the text for any other column. \"progressStatus\": \"notStarted\", \"inProgress\", \"suspendedWithResumeDate\", \"suspendedWithoutResumeDate\", \"finished\", \"delay\", and, while GRS shows Delay Diagnosis results, the diagnosis marks \"unreliable\", \"bottleneck\", \"bottleneckPath\"; \"diagnosisStatus\": \"unreliable\", \"suspicion\", \"omission\", \"bottleneck\", \"bottleneckPath\", \"delay\", \"finishedDelayContribution\"; \"taskType\": \"task\", \"milestone\"; \"resourceSelectionStatus\": \"selected\", \"notSelected\"."
-+      "en": "Only when type is \"values\". The values whose rows the filter hides: the status key listed below for a status column, and the cell text as the table shows the text for any other column. \"progressStatus\": \"notStarted\", \"inProgress\", \"suspendedWithResumeDate\", \"suspendedWithoutResumeDate\", \"finished\", \"delay\", and, while GRS shows Delay Diagnosis results, the diagnosis marks \"unreliable\", \"bottleneck\", \"bottleneckPath\"; in delayDiagnosisReportWindow, \"progressStatus\" holds only the first five of these values; \"diagnosisStatus\": \"unreliable\", \"suspicion\", \"omission\", \"bottleneck\", \"bottleneckPath\", \"delay\", \"finishedDelayContribution\"; \"taskType\": \"task\", \"milestone\"; \"resourceSelectionStatus\": \"selected\", \"notSelected\"."
++      "en": "Only when type is \"values\". The values whose rows the filter hides: the status key listed below for a status column, and the cell text as the table shows the text for any other column. \"progressStatus\": \"notStarted\", \"inProgress\", \"suspendedWithResumeDate\", \"suspendedWithoutResumeDate\", \"finished\", \"delay\", and, while GRS shows Delay Diagnosis results, the diagnosis marks \"unreliable\", \"bottleneck\", \"bottleneckPath\"; in delayDiagnosisReportWindow, \"progressStatus\" holds only \"notStarted\", \"inProgress\", \"suspendedWithResumeDate\", \"suspendedWithoutResumeDate\" and \"finished\"; \"diagnosisStatus\": \"unreliable\", \"suspicion\", \"omission\", \"bottleneck\", \"bottleneckPath\", \"delay\", \"finishedDelayContribution\"; \"taskType\": \"task\", \"milestone\"; \"resourceSelectionStatus\": \"selected\", \"notSelected\"."
       },
       "required": false,
       "schema": {
 diff --git a/docs/spec/_source/state-machines.json b/docs/spec/_source/state-machines.json
-index d5566c6..f3ee88b 100644
+index d5566c6..5b3dd41 100644
 --- a/docs/spec/_source/state-machines.json
 +++ b/docs/spec/_source/state-machines.json
 @@ -2878,7 +2878,6 @@
@@ -252,7 +252,7 @@ index d5566c6..f3ee88b 100644
       ],
       "xNote": {
 -      "ja": "運んだ `fixBundle` を 1 つのバッチとして発行する。`unsavedEditsStateMachine` とヘッダーのファイルの状態は動かさない（`SX-3`）"
-+      "ja": "運んだ `fixBundle` を 1 つのバッチとして発行する。バッチのどれかを命令が断ったら何も当てず、断った行と理由を告げる。`unsavedEditsStateMachine` とヘッダーのファイルの状態は動かさない（`SX-3`）"
++      "ja": "今の文書で作り直した修正案と運んだ `fixBundle` を照らし、どの行も押した時と同じなら 1 つのバッチとして発行する（`FR-155` の `IMPS-647`）。1 行でも変わっていたら当てず、合わなかった行を告げる。バッチのどれかを命令が断ったら何も当てず、断った行と理由を告げる。`unsavedEditsStateMachine` とヘッダーのファイルの状態は動かさない（`SX-3`）"
       }
      },
      {

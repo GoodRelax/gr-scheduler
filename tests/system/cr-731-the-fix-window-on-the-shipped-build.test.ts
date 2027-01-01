@@ -13,7 +13,7 @@ const SHOW_PROPOSALS = 'IC-155'
 const OVERWRITE_AND_FIX = 'IC-157'
 const PROPOSALS = '[data-role="Delay Fix Proposals"]'
 const FOOTER = '[data-role="Delay Fix Footer"]'
-const RW_12_COUNT = '「修正件数 : n 件」（チェックの入った行の数 —— 見出しのチェックボックス（表 T-374 の `FM-1`）で入れ外しした行を含む、辞書の `delayFixes` の `fixCount`）'
+const RW_12_COUNT = '「修正件数 : n 件」（チェックが入り、自分の直しを持つ行の数 —— 見出しのチェックボックス（表 T-374 の `FM-1`）で入れ外しした行を含む、辞書の `delayFixes` の `fixCount`）'
 
 const FIX_COUNT = (
   JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8')) as {

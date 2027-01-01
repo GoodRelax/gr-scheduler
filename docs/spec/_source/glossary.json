@@ -3992,8 +3992,8 @@
     "ja": "完了済みの遅延寄与"
    },
    "definition": {
-    "en": "Finished Delay Contribution: the Delay Contribution that an already finished task produced. The time for action has passed, so GRS excludes this contribution from the bottlenecks and shows it only in the list. The Delay Diagnosis Report table shows the diagnosis result of the finished task as Confirmed delay.",
-    "ja": "完了済みの遅延寄与: もう完了したタスクが生んだ遅延寄与。手を打つ時期が過ぎたので、GRS はこの遅延寄与をボトルネックから外し、一覧にだけ載せる。遅延診断レポートの表は、完了したタスクの診断結果を「遅延確定」と出す。"
+    "en": "Finished Delay Contribution: the Delay Contribution that an already finished task produced. The time for action has passed, so GRS excludes this contribution from the bottlenecks and shows it only in the list. The Delay Diagnosis Report table shows Confirmed delay as the diagnosis result of a task with the Finished Delay Contribution, unless the task has a finding that comes first.",
+    "ja": "完了済みの遅延寄与: もう完了したタスクが生んだ遅延寄与。手を打つ時期が過ぎたので、GRS はこの遅延寄与をボトルネックから外し、一覧にだけ載せる。遅延診断レポートの表は、完了済みの遅延寄与を持つタスクの診断結果を「遅延確定」と出す。ただし、先に当たる指摘があれば、指摘の診断結果を出す。"
    },
    "xGroup": "scheduleConcepts",
    "xParent": "delayDiagnosis",

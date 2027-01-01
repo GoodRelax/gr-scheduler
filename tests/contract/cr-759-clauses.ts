@@ -1,13 +1,13 @@
 // File: cr-759-clauses: CR-759 spec-only clauses: the sentences of T-346, T-373 and T-374 these cases are driven by, copied byte for byte from docs/spec
 
 export const RW_12_LEFT_PACKED_ORDER =
-  '`GRS` は、修正の入口の並びを、左から「修正件数 : n 件」（チェックの入った行の数 —— 見出しのチェックボックス（表 T-374 の `FM-1`）で入れ外しした行を含む、辞書の `delayFixes` の `fixCount`）・`IC-166`（推奨案をすべてチェック —— `RW-18`）・`IC-157`（修正を反映）・`IC-158`（スケジュールを別名でバックアップして修正）とすること（利用者が定めた）。'
+  '`GRS` は、修正の入口の並びを、左から「修正件数 : n 件」（チェックが入り、自分の直しを持つ行の数 —— 見出しのチェックボックス（表 T-374 の `FM-1`）で入れ外しした行を含む、辞書の `delayFixes` の `fixCount`）・`IC-166`（推奨案をすべてチェック —— `RW-18`）・`IC-157`（修正を反映）・`IC-158`（スケジュールを別名でバックアップして修正）とすること（利用者が定めた）。'
 
 export const RW_12_TELLING_LINE =
-  'もし知らせが窓の幅に入らない場合、`GRS` は、知らせを折り返すこと。'
+  '知らせが窓の幅に入らない間、`GRS` は、知らせを折り返すこと。'
 
 export const RW_17_UNDER_AT_THE_LEFT =
-  'バッチを発行した後（`FR-155`）、バッチを当てたとき、`GRS` は、修正の入口の並び（`RW-12`）のすぐ下、表の上に 1 行を足し、足した行の左端から、辞書の `delayFixes` の `fixedTelling`（n は当てたバッチの行の数）を出すこと。'
+  'バッチを発行した後（`FR-155`）、バッチを当てたとき、`GRS` は、修正の入口の並び（`RW-12`）のすぐ下、表の上に足した 1 行の左端から、辞書の `delayFixes` の `fixedTelling`（n は当てたバッチの行の数）を出すこと。'
 
 export const RW_17_ONE_LINE_TALLER =
   '`GRS` は、知らせの 1 行を、修正案の表を出していて知らせがある間だけ置くこと。'
