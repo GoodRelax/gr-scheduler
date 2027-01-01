@@ -668,6 +668,8 @@ export function isBrowserDefaultStopped(parts: FrameLoopParts, input: HumanInput
   const frame = parts.readValues()
   if (frame === null) return false
   if (input.kind === 'key' && input.isOnTabbedButton === true) {
+    // Trap: the Tab that left a field ended its edit unread; read late, the first Enter is spent on no one.
+    drainFieldEditPhaseChanges(parts, frame)
     return !isKeyLeftToTabbedButton(input, parts.readSession(), standingNotificationsIn(parts.readSession()).length > 0)
   }
   const context = parts.collectInputContext(frame)

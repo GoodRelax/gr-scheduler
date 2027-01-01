@@ -47,7 +47,7 @@
 | `08-10-test.md` の `UC-018` | `SCN-730`〜`SCN-736` を足す |
 | `input-source.ts` | キーの入力に `isOnTabbedButton` を足す |
 | `dom-input-source.ts` | `Tab` で移ったボタンのキーを見分け、閲覧環境がそのボタンに起こす `click` を、ボタンの中央の 1 回の押しとして渡す |
-| `input-reception.ts` | そのキーを、通知と編集の確定の後で閲覧環境に渡す |
+| `input-reception.ts` | そのキーを、通知と編集の確定の後で閲覧環境に渡す。入力欄から `Tab` で出た直後は、編集が終わった知らせを先に読む |
 | `window-frame-drawing.ts`・`dom-screen-surface.ts` | 描き直しの後に、同じボタンへ焦点を戻す。同じボタンかどうかは、画面の言葉ではなく、ボタンと行が持つ印で見分ける |
 | `field-editing.ts` | `Tab` で移ったボタンは、プロパティパネルの描き直しを止めず、押した後も焦点を持つ |
 | `assignee-choice-drawing.ts` | 担当の欄の一覧のボタン（`IC-123`〜`IC-126`）を、`Enter` と `Space` でも押せるようにする |

@@ -80,6 +80,22 @@ for (const key of ['Enter', 'Space'] as const) {
   })
 }
 
+// Spec: SCN-730, IMPS-2370, IF-9
+test('Scenario: SCN-730 the first Enter after Tab leaves a text field for a button presses the button', async ({ page }) => {
+  await startPlan(page)
+  await openTaskPanel(page)
+  await page.evaluate(() => {
+    document.addEventListener('click', (event) => document.body.setAttribute('data-clicked', String((event.target as Element).tagName)), true)
+  })
+  await page.locator(`${PANEL} textarea:visible, ${PANEL} input[type="text"]:visible`).last().focus()
+  await settle(page)
+  for (let at = 0; at < TAB_LIMIT && !(await focusedIcon(page)).startsWith('BUTTON'); at++) await page.keyboard.press('Tab')
+  await page.keyboard.press('Enter')
+  await settle(page)
+  await expect(page.locator('body')).toHaveAttribute('data-clicked', 'BUTTON')
+  await expect(page.locator(PANEL)).toBeVisible()
+})
+
 // Spec: SCN-731, IMPS-2370, SK-19
 test('Scenario: SCN-731 after a mouse press, Space presses no button and Enter closes the Properties Panel as before', async ({ page }) => {
   await start(page)

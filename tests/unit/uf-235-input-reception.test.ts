@@ -14,6 +14,7 @@ import { emptySelection, selectionWith, type Selection } from '../../src/entity/
 import {
   advanceScreenSession,
   emptyScreenSession,
+  isEditingFieldIn,
   type ScreenSession,
   type SessionEvent,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
@@ -334,6 +335,22 @@ describe('receiveInput: Enter and the answer keys follow the same table order (S
     receiveInput(rig.parts, enter)
     expect(rungEventsOf(rig)).toEqual([{ type: 'newestNotificationDismissAsked' }])
     expect(isBrowserDefaultStopped(rig.parts, { ...enter, key: ' ' })).toBe(false)
+  })
+
+  // Spec: IMPS-2370, IF-9
+  it('IMPS-2370: the first Enter after Tab leaves a text field is the button\'s, though the end of the edit is still unread', () => {
+    let session = advanceScreenSession(emptyScreenSession, { type: 'fieldEditBegan', fieldRow: 'PR-1' }).state
+    const unread = [{ kind: 'ended', row: 'PR-1' }]
+    const rig = rigOf({}, { partAt: null })
+    const parts = {
+      ...rig.parts,
+      readSession: () => session,
+      sendToSession: (event: SessionEvent) => void (session = advanceScreenSession(session, event).state),
+      screen: { surface: { readScreenPartAt: () => null, readFieldCommit: () => null, readFieldEditPhaseChanges: () => unread.splice(0) }, language: 'en' },
+    } as unknown as FrameLoopParts
+    const enter: HumanInput = { kind: 'key', key: 'Enter', modifiers: MODS, isOnTabbedButton: true }
+    expect(isEditingFieldIn(session), 'premise').toBe(true)
+    expect(isBrowserDefaultStopped(parts, enter)).toBe(false)
   })
 
   it('RG-13: with no question asked, Y answers nothing and goes on to the translator', () => {
