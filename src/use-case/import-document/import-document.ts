@@ -8,16 +8,20 @@ import type { Document } from '../../entity/document-model/document/document'
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
 import {
   baselineTaskOf,
+  DEFAULT_CALENDAR_VALUES,
+  isNonRecurringException,
   type Assignment,
   type BaselineTask,
   type Calendar,
   type CommentBox,
+  type Exception,
   type HighlightBox,
   type Project,
   type Resource,
   type ScheduleData,
   type Task,
   type TaskGroup,
+  type WeekDay,
 } from '../../entity/document-model/schedule/schedule'
 import { emptyReport, isFitToScreenRequired } from './import-report'
 import { builtMerge, mergedAnnotations, mergedTaskGroups, type MergeTally } from './merged-objects'
@@ -233,12 +237,24 @@ export function assignmentKey(taskUid: number | undefined, resourceUid: number |
   return `${taskUid ?? ''} ${resourceUid ?? ''}`
 }
 
+// Spec: MG-5, EX-4
+/** @purity pure */
+function comparedDay(day: WeekDay | Exception): unknown {
+  const { workingTimes = [], grs, ...rest } = day
+  const isFilledOnExport = day.dayWorking === true && ('dayType' in day || isNonRecurringException(day))
+  const spans = canonicalText(workingTimes.map((one) => [one.fromTime, one.toTime]))
+  if (!isFilledOnExport || (workingTimes.length > 0 && spans !== canonicalText(DEFAULT_CALENDAR_VALUES['S-580']))) return day
+  const { WorkingTimes: carried = '', ...others } = grs?.passthrough ?? {}
+  return [rest, others, typeof carried === 'string' ? carried.trim() : carried]
+}
+
 // Spec: MG-5, IMPS-2116
 // Why: the pass-through is compared too (FR-021), all but the DayType 0 rows, which copy the exception days.
 /** @purity pure */
 export function calendarContentKey(calendar: Calendar): string {
   const { uid: _uid, grs: { passthrough: { WeekDays: weekDays, ...others } } = { passthrough: {} }, ...content } = calendar
-  return canonicalText([content, others, Object.values(Object(weekDays)).flat().map(canonicalText).filter((row) => !/"DayType":"\s*[+-]?0+\s*"/.test(row))])
+  const compared = { ...content, weekDays: content.weekDays?.map(comparedDay), exceptions: content.exceptions?.map(comparedDay) }
+  return canonicalText([compared, others, Object.values(Object(weekDays)).flat().map(canonicalText).filter((row) => !/"DayType":"\s*[+-]?0+\s*"/.test(row))])
 }
 
 // Spec: MG-4, IV-2

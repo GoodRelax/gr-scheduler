@@ -2,14 +2,18 @@
 
 import { describe, expect, it } from 'vitest'
 
-import { documentFromMspdi, mspdiFromDocument } from '../../src/adapter/document-codec/document-codec'
+import { documentFromJson, documentFromMspdi, mspdiFromDocument } from '../../src/adapter/document-codec/document-codec'
 import type { Document } from '../../src/entity/document-model/document/document'
-import { dayOf, type Exception, instantOf, workingCalendarOf, workingMinutesBetween } from '../../src/entity/document-model/schedule/schedule'
+import {
+  dayOf, type Exception, instantOf, workingCalendarOf, workingMinutesBetween, type WorkingTime,
+} from '../../src/entity/document-model/schedule/schedule'
 import {
   type CalendarDraft, calendarCommandOf, calendarDraftOf, withExceptionAdded, withExceptionDayTyped, withExceptionKindToggled,
   withExceptionNameTyped, withRangeTimeTyped,
 } from '../../src/use-case/advance-screen-session/calendar-draft'
 import { type CalendarCommand, editCalendar } from '../../src/use-case/edit-document/edit-calendar'
+import { importDocument } from '../../src/use-case/import-document/import-document'
+import { readRepoFile } from '../spec-files'
 import { asDocument, mspdiTask, mspdiText, taskElementOf } from '../unit/cr-646-stage'
 
 const SATURDAY = '2027-02-27'
@@ -98,7 +102,7 @@ function minutesOfDays(document: Document, from: string, before: string): number
 
 /** @purity pure */
 function elementsOf(xml: string, name: string): readonly string[] {
-  return xml.match(new RegExp(`<${name}>.*?</${name}>`, 'g')) ?? []
+  return xml.match(new RegExp(`<${name}/>|<${name}>.*?</${name}>`, 'g')) ?? []
 }
 
 /** @purity pure */
@@ -107,11 +111,16 @@ function weekDayOf(xml: string, dayType: number): string {
 }
 
 /** @purity pure */
+function columnTimesOf(times: string): readonly WorkingTime[] {
+  return [...times.matchAll(/<FromTime>(.*?)<\/FromTime><ToTime>(.*?)<\/ToTime>/g)].map(([, fromTime = '', toTime = '']) => ({ fromTime, toTime }))
+}
+
+/** @purity pure */
 function exceptionsOf(document: Document): readonly Exception[] {
   return workingCalendarOf(document.scheduleData).exceptions
 }
 
-// Spec: IMPS-731, EX-4, AT-159
+// Spec: FR-088, IMPS-731, FR-057, EX-4, EX-12, AT-159
 describe('Holiday Settings gives an added working exception day the hours it shows', () => {
   it.each([
     ['08:00-12:00 and 13:00-17:00', DEFAULT_TIMES, 480],
@@ -120,6 +129,7 @@ describe('Holiday Settings gives an added working exception day the hours it sho
   ])('SCN-905 working days of %s', (_shown, times, minutes) => {
     const document = read(projectWith(times))
     const applied = appliedInSettings(document, withWorkingDaysAdded(document, SATURDAY))
+    expect(exceptionsOf(applied).map((one) => one.workingTimes)).toEqual([columnTimesOf(times)])
     expect(minutesOfDays(applied, SATURDAY, SUNDAY)).toBe(minutes)
     const rows = elementsOf(written(applied), 'Exception')
     expect(rows).toHaveLength(1)
@@ -161,7 +171,16 @@ describe('Holiday Settings gives an added working exception day the hours it sho
   })
 })
 
-// Spec: EX-4, AT-158, AT-159, CM-39
+// Spec: IMPS-2117, IMPS-759, EX-4
+it('a day off that stood before and is switched to working counts and writes the default hours, not the hours shown', () => {
+  const document = read(projectWith(SHORT_TIMES, weekendException(CLOSED, '')))
+  const switched = appliedInSettings(document, (draft) => withExceptionKindToggled(draft, FIRST))
+  expect(exceptionsOf(switched).map((one) => [one.dayWorking, one.workingTimes])).toEqual([[true, undefined]])
+  expect(minutesOfDays(switched, SATURDAY, SUNDAY)).toBe(480)
+  expect(elementsOf(written(switched), 'Exception')[0]).toContain(`${WORKING}${DEFAULT_TIMES}`)
+})
+
+// Spec: FR-057, FR-054, EX-4, AT-158, AT-159, CM-39
 it('SCN-907 a weekday and an exception day opened by command without hours are written with the default hours', () => {
   const document = edited(read(projectWith(SHORT_TIMES)), {
     type: 'replaceCalendarRules',
@@ -177,7 +196,7 @@ it('SCN-907 a weekday and an exception day opened by command without hours are w
   expect([saturday?.workingTimes, exceptionsOf(document)[0]?.workingTimes]).toEqual([undefined, undefined])
 })
 
-// Spec: EX-4, EX-48
+// Spec: FR-057, EX-4, EX-48
 it('SCN-908 a working exception day of a calendar that is not the project calendar is written with hours', () => {
   const second = `<Calendar><UID>2</UID><Name>Weekend</Name><IsBaseCalendar>1</IsBaseCalendar>${weekendException(WORKING, '')}</Calendar>`
   const xml = written(read(projectWith(DEFAULT_TIMES).replace('</Calendars>', `${second}</Calendars>`)))
@@ -189,8 +208,10 @@ it('SCN-908 a working exception day of a calendar that is not the project calend
 })
 
 const WEEKLY = 6
+// Why: a daily exception gains Occurrences on export (EX-13), which already makes it another calendar.
+const NO_RECURRENCE = 9
 
-// Spec: EX-4, IMPS-758, IMPS-2117
+// Spec: FR-057, FR-054, EX-4, IMPS-758, IMPS-2117
 describe('SCN-909 the hours of an imported exception day are the same in two exports', () => {
   it.each([
     ['a working day of split hours', WORKING, SPLIT_TIMES, 1, SPLIT_TIMES],
@@ -215,9 +236,47 @@ describe('SCN-909 the hours of an imported exception day are the same in two exp
   })
 })
 
-// Spec: EX-4, AT-158
+// Spec: FR-057, EX-4, AT-158
 it.each([['no element', ''], ['an empty element', '<WorkingTimes/>']])('an imported working weekday with %s is written with the default hours', (_kind, times) => {
   const xml = written(read(projectWith(times)))
   for (const dayType of [2, 3, 4, 5, 6]) expect(weekDayOf(xml, dayType)).toContain(`${WORKING}${DEFAULT_TIMES}`)
   for (const dayType of [1, 7]) expect(elementsOf(weekDayOf(xml, dayType), 'WorkingTimes')).toEqual([])
+})
+
+/** @purity pure */
+function emptyDocument(): Document {
+  const reading = documentFromJson(readRepoFile('src/framework/single-html-shell/empty-document.json', 'utf8'))
+  if (!reading.ok) throw new Error('premise: the empty document reads')
+  return reading.document
+}
+
+/** @purity pure */
+function calendarCountAfterMerge(current: Document, incoming: Document): number {
+  const outcome = importDocument({
+    current, incoming, format: 'mspdi', choice: 'merge', merge: { mapping: { kind: 'allSame' } }, defaultSettings: current.documentSettings ?? {},
+    isValidationPassed: true, isAnotherOpenInProgress: false, isUnsavedEditsDiscardConfirmed: true, importSessionId: 'cr-992',
+  })
+  if (!outcome.ok) throw new Error(`the merge was refused: ${JSON.stringify(outcome)}`)
+  return outcome.document.scheduleData.calendars?.length ?? 0
+}
+
+// Spec: FR-056, MG-5, EX-4
+describe('MG-5 merging the exported file back adds no second calendar', () => {
+  it.each([
+    ['the empty document', emptyDocument],
+    ['weekdays without hours', () => read(projectWith(''))],
+    ['weekdays with an empty element', () => read(projectWith('<WorkingTimes/>'))],
+    ['an exception day without hours', () => read(projectWith(SHORT_TIMES, weekendException(WORKING, '', NO_RECURRENCE)))],
+  ])('%s', (_kind, open) => {
+    const document = open()
+    expect(calendarCountAfterMerge(document, read(written(document)))).toBe(1)
+  })
+
+  it.each([
+    ['other weekday hours', projectWith(''), projectWith(SHORT_TIMES)],
+    ['other exception hours', projectWith('', weekendException(WORKING, '')), projectWith('', weekendException(WORKING, SHORT_TIMES))],
+    ['hours on a weekly repeated day', projectWith('', weekendException(WORKING, '', WEEKLY)), projectWith('', weekendException(WORKING, DEFAULT_TIMES, WEEKLY))],
+  ])('a calendar with %s is still another calendar', (_kind, current, incoming) => {
+    expect(calendarCountAfterMerge(read(current), read(incoming))).toBe(2)
+  })
 })
