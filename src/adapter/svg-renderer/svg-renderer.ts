@@ -1127,7 +1127,7 @@ const NOT_STORED_THEME_SOLVE: {
 const NOT_STORED_TYPEFACES: {
   readonly 'S-246': string
 } = {
-  'S-246': '"Yu Gothic UI", "Yu Gothic", YuGothic, "BIZ UDPGothic", sans-serif',
+  'S-246': '"Yu Gothic UI", "Yu Gothic", YuGothic, "BIZ UDPGothic", "Hiragino Sans", "Noto Sans JP", "Noto Sans CJK JP", "IPAexGothic", "IPAGothic", sans-serif',
 }
 
 // Spec: T-206
