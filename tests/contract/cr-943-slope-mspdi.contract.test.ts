@@ -116,12 +116,19 @@ describe('SCN-200 -- slope minutes through MSPDI', () => {
     ['no slope frames', mspdiText({ tasks: '' })],
     ['minute frames', dayFile(0, 0, minuteDefinitions).replace(/<Tasks>.*<\/Tasks>/, '<Tasks></Tasks>')],
     ['day frames', dayFile(0, 0).replace(/<Tasks>.*<\/Tasks>/, '<Tasks></Tasks>')],
-  ])('SCN-200: a file without tasks and with %s holds no tasks key, and its GRS JSON fits the schema', (_frames, text) => {
+  ])('SCN-200: a file without tasks and with %s holds no tasks key, and its GRS JSON fits the schema', async (_frames, text) => {
     expect(text).toContain('<Tasks></Tasks>')
     const found = read(text)
     expect(found.document.scheduleData).not.toHaveProperty('tasks')
     expect(found.shortenedSlopeTasks).toBe(0)
-    expect(validateDocument(JSON.parse(jsonFromDocument(found.document))).errors).toEqual([])
+    // Why: GRS gives a file without tasks its one task group when GRS opens the file (T-050), and the schema asks for one (CR-974).
+    const built = await shellStage()
+    await built.open(built.file('empty.xml', UTF8.encode(text)))
+    await built.press(OPEN_CHOOSER(), 'IC-71')
+    if (built.last().confirmation !== null) await built.answer('proceed')
+    const opened = built.loop.document()
+    expect(opened.scheduleData.tasks ?? [], 'premise: the MSPDI file opened').toHaveLength(0)
+    expect(validateDocument(JSON.parse(jsonFromDocument(opened))).errors).toEqual([])
   })
 
   it.each([

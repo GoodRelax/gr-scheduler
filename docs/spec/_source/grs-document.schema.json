@@ -42,11 +42,12 @@
    ]
   },
   "writerBuiltAt": {
-   "description": "The UTC time, to the second, of the build of the GRS that wrote the file. The value serves debugging only; grsJsonVersion tells whether GRS can read the file.",
+   "description": "The UTC time, to the second, of the build of the GRS that wrote the file. The value serves debugging only; grsJsonVersion tells whether GRS can read the file. An AI that edits the file without GRS leaves writerBuiltAt as written. An AI that writes a new file leaves the key out.",
    "title": "Build time of the GRS that wrote the file",
    "$ref": "#/$defs/UtcInstant"
   },
   "documentStamp": {
+   "description": "An AI that edits the file without GRS writes type \"agent\" and the name of the AI in lastEditedBy. An AI that can read a clock writes the current UTC time in documentUpdatedAt, and also in scheduleDataUpdatedAt when the AI changes scheduleData. An AI without a clock leaves both times as written. GRS writes fileSavedAt when GRS saves the file, so an AI leaves fileSavedAt as written.",
    "title": "Last change, last save and last editor",
    "$ref": "#/$defs/DocumentStamp"
   },
@@ -719,7 +720,7 @@
      "$ref": "#/$defs/Project"
     },
     "calendars": {
-     "description": "GRS keeps the calendars other than the one that project.calendarUid names only to write the other calendars back to MSPDI.",
+     "description": "Write at least one calendar. The calendar with which GRS counts working days must have at least one weekDays item with dayWorking true. GRS refuses to open a GRS JSON file that breaks either rule. GRS keeps the calendars other than the one that project.calendarUid names only to write the other calendars back to MSPDI.",
      "type": "array",
      "minItems": 1,
      "items": {
@@ -748,7 +749,7 @@
      }
     },
     "tasks": {
-     "description": "The tasks of the schedule: each item is one task or one milestone. The place of a task in the WBS comes from parentTaskUid and siblingIndex, not from the order of the tasks list.",
+     "description": "The tasks of the schedule: each item is one task or one milestone. The place of a task in the WBS comes from parentTaskUid and siblingIndex, not from the order of the tasks list. When GRS opens a GRS JSON file, GRS keeps the start and the finish of every task as written: GRS does not calculate the dates of a parent task from the child tasks, and does not move a task to satisfy predecessorLinks.",
      "type": "array",
      "minItems": 1,
      "items": {
@@ -835,7 +836,7 @@
      }
     },
     "taskGroups": {
-     "description": "The task groups. A task group is one row of the Schedule Canvas, a Task Group Lane, where GRS draws every task that names the task group in grs.taskGroupId. Task groups nest in a separate tree, apart from the parent and child tasks of the WBS; the taskGroups list holds the task groups depth first.",
+     "description": "The task groups. A task group is one row of the Schedule Canvas, a Task Group Lane, where GRS draws every task that names the task group in grs.taskGroupId. Task groups nest in a separate tree, apart from the parent and child tasks of the WBS; the taskGroups list holds the task groups depth first. Write at least one task group. Task groups nest to depth 5 at most, where a top-level task group has depth 1. GRS refuses to open a GRS JSON file that has no task group or a task group deeper than depth 5.",
      "type": "array",
      "minItems": 1,
      "items": {
@@ -868,7 +869,9 @@
     }
    },
    "required": [
-    "scheduleDataTimeZone"
+    "scheduleDataTimeZone",
+    "calendars",
+    "taskGroups"
    ],
    "additionalProperties": false
   },
@@ -939,7 +942,7 @@
      "$ref": "#/$defs/DateTime"
     },
     "calendarUid": {
-     "description": "When the key is absent or matches no uid in calendars[], GRS uses the first calendar with isBaseCalendar true, or else a built-in Monday-to-Friday calendar.",
+     "description": "When the key is absent, GRS uses the first calendar with isBaseCalendar true, or else a built-in Monday-to-Friday calendar. In calendarUid, write the uid of a calendar in calendars[]: GRS refuses to open a GRS JSON file in which calendarUid matches no uid in calendars[]. The built-in calendar does not make up for a missing calendars list: GRS refuses to open a GRS JSON file without a calendar.",
      "$ref": "#/$defs/Uid"
     },
     "defaultStartTime": {
@@ -1583,7 +1586,7 @@
      "maxLength": 512
     },
     "parentTaskGroupId": {
-     "description": "When the key is absent, the task group is a top-level task group (depth 1).",
+     "description": "When the key is absent, the task group is a top-level task group (depth 1). The depth limit is 5.",
      "$ref": "#/$defs/Uuid"
     },
     "siblingIndex": {
@@ -2357,7 +2360,7 @@
      ]
     },
     "fill": {
-     "description": "The fill of the Plan Bar, or of the Milestone Mark for a milestone. No key means no fill.",
+     "description": "The fill of the Plan Bar, or of the Milestone Mark for a milestone. No key means no fill. Write fill, stroke or both: GRS refuses to open a GRS JSON file in which a task has neither fill nor stroke.",
      "$ref": "#/$defs/ShapeStyle/properties/fill"
     },
     "stroke": {
@@ -2365,7 +2368,19 @@
      "$ref": "#/$defs/ShapeStyle/properties/stroke"
     }
    },
-   "additionalProperties": false
+   "additionalProperties": false,
+   "anyOf": [
+    {
+     "required": [
+      "fill"
+     ]
+    },
+    {
+     "required": [
+      "stroke"
+     ]
+    }
+   ]
   },
   "TaskGroupStyle": {
    "type": "object",

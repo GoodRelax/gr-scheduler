@@ -4949,9 +4949,11 @@ def empty_document():
            % ', '.join(str(group.get('id')) for group in groups))
     insist(not document['scheduleData'].get('taskGroupMembers'),
            'the converter put a task in the stand-in task group')
+    # CR-974: the schema requires a task group, and the empty document gets one only on
+    # landing (BK-2), so the schema judges the document while the stand-in is in place.
+    check_schema(document)
     # T-342: no task group, which the beta writes by leaving the key out.
     del document['scheduleData']['taskGroups']
-    check_schema(document)
     return document
 
 

@@ -906,7 +906,22 @@ describe('the ordinary case -- one MSPDI in', () => {
     expect(document.scheduleData.taskGroups ?? []).toEqual([])
     // Why: a membership is the grs.taskGroupId of its Task now.
     expect((document.scheduleData.tasks ?? []).map((each) => each.grs.taskGroupId)).toEqual([])
-    expect(validateDocument(JSON.parse(jsonFromDocument(document))).errors).toEqual([])
+    // Why: the reading invents neither; GRS refuses a file without a calendar (IV-7) and adds the one task group on opening (T-050).
+    expect(validateDocument(JSON.parse(jsonFromDocument(document))).errors).toEqual([
+      "/scheduleData must have required property 'calendars'",
+      "/scheduleData must have required property 'taskGroups'",
+    ])
+  })
+
+  it('reads a file whose Tasks list is empty into a document that fits the schema once GRS adds the task group', () => {
+    const document = accepted(
+      mspdi(`  <SaveVersion>12</SaveVersion>\n  <CurrencyCode>USD</CurrencyCode>\n${calendarXml(1)}\n  <Tasks></Tasks>`),
+    )
+    expect(document.scheduleData.tasks ?? []).toEqual([])
+    const written = JSON.parse(jsonFromDocument(document)) as { scheduleData: Record<string, unknown> }
+    expect(written.scheduleData, 'the reading adds no task group').not.toHaveProperty('taskGroups')
+    written.scheduleData['taskGroups'] = [{ id: '00000000-0000-4000-8000-000000000001' }]
+    expect(validateDocument(written).errors).toEqual([])
   })
 
   it('carries the uid high-water mark past every uid it read (AT-20)', () => {

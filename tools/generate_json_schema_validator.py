@@ -23,9 +23,10 @@ schema speaks only the keywords EXPRESSED below (twenty-two since the beta
 shape, CR-851), and this generator REFUSES to run when it grows another, so the
 walker can never be handed a rule it would silently ignore.
 
-Four departures from the manuscript, all required rather than chosen (the
+Five departures from the manuscript, all required rather than chosen (the
 third is DATE_TIME_DEF below: the date-time `pattern` is dropped, CR-643; the
-fourth is `maxItems`, see DROPPED):
+fourth is `maxItems`, see DROPPED; the fifth is TOLD_BY_TABLE_T_220 below, the
+conditions a row of table T-220 refuses in its own words, CR-974):
 
 ⛔ The `documentSettings` group loses every bound -- the numeric bounds, the
 length bounds, the count bounds and `pattern` (RELAXED_OFF) -- through its whole
@@ -123,6 +124,18 @@ DROPPED = {
 # like RELAXED_ROOT, so that a rename stops this generator instead of quietly
 # arming the pattern.
 DATE_TIME_DEF = '/$defs/DateTime'
+
+# The conditions the published schema states for the writer and table T-220
+# judges on the reading path (IMPS-1317, CR-974): IV-7, IV-20 and IV-9 tell the
+# person what the file lacks, while a schema fault tells RS-25 alone. Named by
+# pointer, and each one must be met on the way, so a rename in the manuscript
+# stops this generator instead of quietly arming the condition.
+SCHEDULE_DATA = '/scheduleData'
+TASK_STYLE_DEF = '/$defs/TaskStyle'
+TOLD_BY_TABLE_T_220 = {
+    SCHEDULE_DATA: ('required', ('calendars', 'taskGroups')),
+    TASK_STYLE_DEF: ('anyOf', ({'required': ['fill']}, {'required': ['stroke']})),
+}
 
 # The path under which the strictness keywords must not be applied.
 # ⛔ Stated as the pointer rather than as the word, so that a rename of the
@@ -250,6 +263,25 @@ def keeps_keyword(keyword, at, relaxed):
     return not (at == DATE_TIME_DEF and keyword == 'pattern')
 
 
+# Spec: IMPS-1317
+def without_told_by_table(node, at):
+    """The node without the conditions a row of table T-220 tells by name."""
+    if at not in TOLD_BY_TABLE_T_220:
+        return node
+    keyword, told = TOLD_BY_TABLE_T_220[at]
+    held = node.get(keyword, [])
+    missing = [one for one in told if one not in held]
+    if missing:
+        raise SystemExit('generate_json_schema_validator: %r no longer states %s in '
+                         '%r, which TOLD_BY_TABLE_T_220 leaves to table T-220'
+                         % (at, missing, keyword))
+    out = collections.OrderedDict(node)
+    out[keyword] = [one for one in held if one not in told]
+    if not out[keyword]:
+        del out[keyword]
+    return out
+
+
 def reduce_object_keywords(node, at, run, relaxed, out):
     if 'required' in node:
         out['required'] = list(node['required'])
@@ -301,6 +333,7 @@ def reduce_node(node, at, run, relaxed=False):
     if not isinstance(node, dict):
         raise SystemExit('generate_json_schema_validator: %r is not a schema '
                          'node' % (at,))
+    node = without_told_by_table(node, at)
     for keyword in node:
         if keyword in DROPPED:
             if keyword == 'format':

@@ -379,11 +379,9 @@ describe('OP-10 -- a document that holds no `Task`', () => {
     })
 
   it('is a `GRS JSON` document, so the cases below are about the row and not the shape', () => {
-    for (const document of [emptyOfTasks(), nothingDrawn()]) {
-      const report = validateDocument(document)
-      expect(report.errors).toEqual([])
-      expect(report.valid).toBe(true)
-    }
+    expect(validateDocument(emptyOfTasks())).toMatchObject({ valid: true, errors: [] })
+    // Why: a file must hold a task group (CR-974, IV-20); the missing task groups are the one way this document departs from a file.
+    expect(validateDocument(nothingDrawn()).errors).toEqual(["/scheduleData must have required property 'taskGroups'"])
   })
 
   it('still boots and still draws a frame', () => {

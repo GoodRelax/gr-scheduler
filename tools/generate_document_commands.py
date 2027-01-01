@@ -99,6 +99,7 @@ from generate_agent_api import english  # noqa: E402
 REL_SOURCE = 'docs/spec/_source/document-commands.json'
 REL_SELF = 'tools/generate_document_commands.py'
 REL_DOCUMENT_SCHEMA = 'docs/spec/_source/grs-document.schema.json'
+REL_ERD = 'docs/spec/_source/erd.json'
 UNIT_DIR = 'src/use-case/edit-document/'
 
 OPEN = '// <generated -- do not edit by hand>'
@@ -717,9 +718,40 @@ def rewritten(rel, text, what, lines):
 
 # ---------------------------------------------------------------- MCP input shape
 
+def file_rules(node):
+    """Every schemaNote.fileRule of erd.json: a rule of a whole file, which no command repeats.
+
+    @purity pure
+    """
+    if isinstance(node, list):
+        return [rule for one in node for rule in file_rules(one)]
+    if not isinstance(node, dict):
+        return []
+    own = [node['schemaNote']['fileRule']] if 'fileRule' in node.get('schemaNote', {}) else []
+    return own + [rule for one in node.values() for rule in file_rules(one)]
+
+
+def without_file_rules(node, rules):
+    """The schema with each file rule cut from the end of the description that holds it (CR-974).
+
+    @purity pure
+    """
+    if isinstance(node, list):
+        return [without_file_rules(one, rules) for one in node]
+    if not isinstance(node, dict):
+        return node
+    out = collections.OrderedDict((key, without_file_rules(one, rules)) for key, one in node.items())
+    for rule in rules:
+        if isinstance(out.get('description'), str) and out['description'].endswith(' ' + rule):
+            out['description'] = out['description'][:-len(rule) - 1]
+    return out
+
+
 def document_schema():
     """@purity semi-pure-mutable"""
-    return json.load(io.open(path_of(REL_DOCUMENT_SCHEMA), encoding='utf-8'))
+    schema = json.load(io.open(path_of(REL_DOCUMENT_SCHEMA), encoding='utf-8'))
+    rules = file_rules(json.load(io.open(path_of(REL_ERD), encoding='utf-8')))
+    return without_file_rules(schema, rules)
 
 
 def resolve_ref(ref, schema):
