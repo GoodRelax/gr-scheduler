@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 694 | 8888 | 9 | 0 | 13 | 7 |
+| `contract` | TS-5 | VT-2 | 695 | 8896 | 9 | 0 | 13 | 7 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 230 | 1516 | 2 | 0 | 0 | 0 |
 | `unit` | TS-6 | - | 350 | 5740 | 0 | 1 | 2 | 5 |
 | `use-case` | TS-1 | VT-1 | 23 | 41 | 0 | 0 | 0 | 0 |
-| **all** | | | 1303 | 16278 | 11 | 1 | 15 | 12 |
+| **all** | | | 1304 | 16286 | 11 | 1 | 15 | 12 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -874,6 +874,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-976-another-document-takes-no-selection-over.contract.test.ts` | 12 | FR-095 | - | - | AM-8, OP-3, OP-13, OP-19, OP-22, QN-5, SK-4, SK-5, SK-21 | - | - | - | - |
 | `tests/contract/cr-977-the-converter-link-opens-a-new-tab.contract.test.ts` | 1 | - | - | - | RS-91, S-638 | - | - | - | - |
 | `tests/contract/cr-981-a-press-that-writes-many-task-groups-reads-each-task-once.contract.test.ts` | 6 | - | - | - | AV-22, HF-10, IC-74, IV-14, WS-3 | - | - | - | - |
+| `tests/contract/cr-992-working-days-have-times-in-mspdi.contract.test.ts` | 8 | - | - | - | AT-158, AT-159, CM-39, EX-4, EX-48, S-580 | - | - | - | - |
 | `tests/contract/dfc-1000-hf-10-the-open-all-stance-counts-every-placed-task-group.test.ts` | 10 | - | - | T-051, T-109 | HF-2, HF-10, IC-58, IC-74, RS-31 | - | - | - | - |
 | `tests/contract/dfc-1013-tl-12-the-delay-days-are-told-only-in-the-ez-6-tip.test.ts` | 8 | FR-047 | - | T-038, T-348 | DG-4, DX-10, EZ-6, OC-8, TL-12 | - | - | - | - |
 | `tests/contract/dfc-1015-fr-019-a-hidden-end-task-group-shrinks-the-frame.test.ts` | 5 | FR-019, UC-008 | - | - | - | - | - | - | - |
