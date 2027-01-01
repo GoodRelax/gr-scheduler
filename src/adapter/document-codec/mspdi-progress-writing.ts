@@ -22,9 +22,11 @@ import {
   workingMinutesBetween,
   workingSpansReader,
   type DateTimeSide,
+  type Passthrough,
   type Task,
   type WorkingCalendar,
 } from '../../entity/document-model/schedule/schedule'
+import { minutesOfDuration } from './mspdi-codec'
 
 type ProgressStatus = ReturnType<typeof progressStatus>
 
@@ -207,13 +209,83 @@ function textOfSeconds(seconds: number): string {
 // Spec: EX-38
 // Why: the two parts add up to the amount, so the remaining part is what the used part leaves.
 /** @purity pure */
-export function amountTextsOf(
-  amountMinutes: number,
-  durations: MspdiDurations,
-): { readonly actualWork: string; readonly remainingWork: string } {
+function amountTextsOf(amountMinutes: number, durations: MspdiDurations): NonWorkValue[] {
   const amountSeconds = Math.round(amountMinutes * SECONDS_PER_MINUTE)
   const isFinished = durations.mspdiCompletionPercent === FULL_COMPLETION_PERCENT
   const usedRatio = isFinished ? 1 : durations.durationMinutes === 0 ? 0 : durations.mspdiActualDurationMinutes / durations.durationMinutes
   const usedSeconds = Math.round(amountSeconds * usedRatio)
-  return { actualWork: textOfSeconds(usedSeconds), remainingWork: textOfSeconds(amountSeconds - usedSeconds) }
+  return [['ActualWork', textOfSeconds(usedSeconds)], ['RemainingWork', textOfSeconds(amountSeconds - usedSeconds)]]
+}
+
+// Spec: EX-39
+/** @purity pure */
+function nextWorkInstantOf(actualStop: string, within: WorkingCalendar): string {
+  const stopMinutes = instantOf(actualStop)
+  if (stopMinutes === null) return actualStop
+  const spansOf = workingSpansReader(within)
+  const stopDay = dayOfInstant(stopMinutes)
+  const dayStartMinutes = daySerialOf(stopDay) * MINUTES_PER_CALENDAR_DAY
+  const span = spansOf(daySerialOf(stopDay)).find(({ to }) => dayStartMinutes + to > stopMinutes)
+  if (span !== undefined) return textOfInstant(Math.max(stopMinutes, dayStartMinutes + span.from))
+  if (dateTextOf(stopDay) >= SETTINGS_CONSTANTS.importMaxDate) return actualStop
+  try {
+    const serial = daySerialOf(nextWorkingDay(within, stopDay))
+    return textOfInstant(serial * MINUTES_PER_CALENDAR_DAY + (spansOf(serial)[0]?.from ?? 0))
+  } catch (error) {
+    if (error instanceof NoWorkingDayReached) return actualStop
+    throw error
+  }
+}
+
+// Spec: EX-39
+/** @purity pure */
+function stopAndResumeOf(dates: MspdiTaskDates, within: WorkingCalendar): NonWorkValue[] {
+  if (dates.actualFinish !== undefined) return [['Stop', dates.actualFinish], ['Resume', dates.actualFinish]]
+  if (dates.actualStop === undefined) return []
+  return [['Stop', dates.actualStop], ['Resume', nextWorkInstantOf(dates.actualStop, within)]]
+}
+
+export interface NonWorkAssignment {
+  readonly isCost: boolean
+  readonly hasWorker: boolean
+}
+
+type NonWorkValue = readonly [name: string, text: string]
+
+const DEFAULT_UNITS = '1'
+const VARIABLE_RATE = '0'
+
+// Spec: EX-41
+// Why: Microsoft Project shortened a finished task of a material alone and lost the progress of a task of a cost alone (2027-01-01).
+/** @purity pure */
+function isLeftOut({ isCost, hasWorker }: NonWorkAssignment, dates: MspdiTaskDates, passthrough: Passthrough): boolean {
+  if (hasWorker) return false
+  if (isCost) return dates.actualStart !== undefined
+  return dates.actualFinish !== undefined && passthrough['HasFixedRateUnits'] !== VARIABLE_RATE
+}
+
+// Spec: EX-38
+/** @purity pure */
+function amountMinutesOf(isCost: boolean, units: string, work: unknown): number | null {
+  if (typeof work === 'string') return minutesOfDuration(work)
+  const count = Number(units)
+  return isCost || !Number.isFinite(count) || count < 0 ? null : count * MINUTES_PER_HOUR
+}
+
+// Spec: EX-14, EX-38, EX-39, EX-41
+/** @purity pure */
+export function nonWorkValuesOf(
+  assignment: NonWorkAssignment,
+  { dates, durations }: MspdiProgress,
+  passthrough: Passthrough,
+  within: WorkingCalendar,
+): readonly NonWorkValue[] | undefined {
+  if (isLeftOut(assignment, dates, passthrough)) return undefined
+  const { Units: heldUnits, Work: heldWork } = passthrough
+  const units = typeof heldUnits === 'string' ? heldUnits : DEFAULT_UNITS
+  const named: readonly NonWorkValue[] = [['Units', units], ...stopAndResumeOf(dates, within)]
+  const amountMinutes = amountMinutesOf(assignment.isCost, units, heldWork)
+  if (amountMinutes === null || durations === undefined) return named
+  const work = typeof heldWork === 'string' ? heldWork : textOfSeconds(Math.round(amountMinutes * SECONDS_PER_MINUTE))
+  return [...named, ...amountTextsOf(amountMinutes, durations), ['Work', work]]
 }

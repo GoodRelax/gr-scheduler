@@ -1668,7 +1668,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ProgressColumnSet` | file only | type | `src/adapter/document-codec/mspdi-progress-reading.ts#ProgressColumnSet` | -- | type ProgressColumnSet = \| readonly [] \| readonly ['actualStop', 'actualStart'] \| readonly ['actualStart', 'actualFinish'] \| readonly ['actualStop', 'isSuspe... |
 | `ProgressInputs` | file only | interface | `src/adapter/document-codec/mspdi-progress-reading.ts#ProgressInputs` | -- | interface ProgressInputs |
 | `taskProgressOf` | file only | function | `src/adapter/document-codec/mspdi-progress-reading.ts#taskProgressOf` | -- | function taskProgressOf(given: ProgressInputs, calendar: MspdiCalendar): ImportedProgress \| undefined |
-| `amountTextsOf` | file only | function | `src/adapter/document-codec/mspdi-progress-writing.ts#amountTextsOf` | -- | function amountTextsOf( amountMinutes: number, durations: MspdiDurations, ): { readonly actualWork: string; readonly remainingWork: string } |
 | `FULL_ASSIGNMENT_PERCENT` | file only | const | `src/adapter/document-codec/mspdi-progress-writing.ts#FULL_ASSIGNMENT_PERCENT` | -- | const FULL_ASSIGNMENT_PERCENT = 100 |
 | `latestTaskFinish` | file only | function | `src/adapter/document-codec/mspdi-progress-writing.ts#latestTaskFinish` | -- | function latestTaskFinish(progressByUid: ReadonlyMap<number, MspdiProgress>): string \| null |
 | `mspdiDateTimeOf` | file only | function | `src/adapter/document-codec/mspdi-progress-writing.ts#mspdiDateTimeOf` | -- | function mspdiDateTimeOf(text: string, within: WorkingCalendar, side: DateTimeSide): string |
@@ -1676,6 +1675,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `MspdiProgress` | file only | interface | `src/adapter/document-codec/mspdi-progress-writing.ts#MspdiProgress` | -- | interface MspdiProgress |
 | `mspdiProgressOf` | file only | function | `src/adapter/document-codec/mspdi-progress-writing.ts#mspdiProgressOf` | -- | function mspdiProgressOf(task: Task, within: WorkingCalendar): MspdiProgress |
 | `MspdiTaskDates` | file only | interface | `src/adapter/document-codec/mspdi-progress-writing.ts#MspdiTaskDates` | -- | interface MspdiTaskDates |
+| `NonWorkAssignment` | file only | interface | `src/adapter/document-codec/mspdi-progress-writing.ts#NonWorkAssignment` | -- | interface NonWorkAssignment |
+| `nonWorkValuesOf` | file only | function | `src/adapter/document-codec/mspdi-progress-writing.ts#nonWorkValuesOf` | -- | function nonWorkValuesOf( assignment: NonWorkAssignment, { dates, durations }: MspdiProgress, passthrough: Passthrough, within: WorkingCalendar, ): readonly ... |
 | `workTextOf` | file only | function | `src/adapter/document-codec/mspdi-progress-writing.ts#workTextOf` | -- | function workTextOf(durationMinutes: number, unitsPercent: number): string |
 | `ClaimedFrame` | file only | interface | `src/adapter/document-codec/mspdi-slope-frames.ts#ClaimedFrame` | -- | interface ClaimedFrame |
 | `claimedFrames` | file only | function | `src/adapter/document-codec/mspdi-slope-frames.ts#claimedFrames` | -- | function claimedFrames(scheduleData: ScheduleData): FramesClaiming |
@@ -1693,7 +1694,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `isNonWorkResource` | file only | function | `src/adapter/document-codec/mspdi-tasks.ts#isNonWorkResource` | -- | function isNonWorkResource(resource: Resource \| undefined): boolean |
 | `MspdiAssignees` | file only | interface | `src/adapter/document-codec/mspdi-tasks.ts#MspdiAssignees` | -- | interface MspdiAssignees |
 | `mspdiAssigneesOf` | file only | function | `src/adapter/document-codec/mspdi-tasks.ts#mspdiAssigneesOf` | -- | function mspdiAssigneesOf(scheduleData: ScheduleData): MspdiAssignees |
-| `rebuiltAssignmentColumns` | file only | function | `src/adapter/document-codec/mspdi-tasks.ts#rebuiltAssignmentColumns` | -- | function rebuiltAssignmentColumns( assignment: Assignment, assignees: MspdiAssignees, progress: MspdiProgress, ): readonly PlacedChild[] \| undefined |
+| `rebuiltAssignmentColumns` | file only | function | `src/adapter/document-codec/mspdi-tasks.ts#rebuiltAssignmentColumns` | -- | function rebuiltAssignmentColumns( assignment: Assignment, assignees: MspdiAssignees, progress: MspdiProgress, within: WorkingCalendar, ): readonly PlacedChi... |
 | `RemovedParentReference` | file only | interface | `src/adapter/document-codec/mspdi-tasks.ts#RemovedParentReference` | -- | interface RemovedParentReference |
 | `SkippedBaseline` | file only | interface | `src/entity/document-model/schedule/schedule.ts#SkippedBaseline` | -- | interface SkippedBaseline |
 | `SkippedPredecessorLink` | file only | interface | `src/adapter/document-codec/mspdi-tasks.ts#SkippedPredecessorLink` | -- | interface SkippedPredecessorLink |
@@ -3734,4 +3735,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1577 name(s) leave through a public entry (1022 of them published by table T-064), 1832 more are exported by a file and not by its entry.
+Totals: 1577 name(s) leave through a public entry (1022 of them published by table T-064), 1833 more are exported by a file and not by its entry.

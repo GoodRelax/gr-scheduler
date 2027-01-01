@@ -43,7 +43,7 @@ import { taskGroupsFromTasks, wbsRebuiltUids } from './mspdi-imported-task-group
 import { mspdiFault, type XmlElement } from './mspdi-xml'
 import { type CostFieldTests, isOmittedRow, withoutOmittedElements } from './read-omissions'
 import { baselineDatesOf, taskProgressOf, type MspdiCalendar } from './mspdi-progress-reading'
-import { amountTextsOf, FULL_ASSIGNMENT_PERCENT, mspdiDateTimeOf, mspdiProgressOf, type MspdiProgress, workTextOf } from './mspdi-progress-writing'
+import { FULL_ASSIGNMENT_PERCENT, mspdiDateTimeOf, mspdiProgressOf, type MspdiProgress, type NonWorkAssignment, nonWorkValuesOf, workTextOf } from './mspdi-progress-writing'
 import {
   carriedIntegerOf,
   carriedReading,
@@ -839,7 +839,7 @@ export interface MspdiAssignees {
   // Why: an assigned parent whose assignees have no name holds undefined, so its carried Contact is left out too (EX-50).
   readonly contactsByTaskUid: ReadonlyMap<number, string | undefined>
   readonly unitsPercentByAssignmentUid: ReadonlyMap<number, number>
-  readonly nonWorkAssignmentUids: ReadonlySet<number>
+  readonly nonWorkAssignments: ReadonlyMap<number, NonWorkAssignment>
   readonly summaryContact: SummaryContact
 }
 
@@ -891,16 +891,19 @@ export function mspdiAssigneesOf(scheduleData: ScheduleData): MspdiAssignees {
   const resourceNames = resourceNamesOf(scheduleData)
   const contactsByTaskUid = new Map<number, string | undefined>()
   const unitsPercentByAssignmentUid = new Map<number, number>()
-  const nonWorkResourceUids = new Set((scheduleData.resources ?? []).filter(isNonWorkResource).map(({ uid }) => uid))
-  const nonWorkAssignmentUids = new Set<number>()
+  const nonWorkResources = new Map((scheduleData.resources ?? []).filter(isNonWorkResource).map((resource) => [resource.uid, resource] as const))
+  const nonWorkAssignments = new Map<number, NonWorkAssignment>()
   for (const [taskUid, assignments] of assignmentsByTaskUidOf(scheduleData, resourceNames)) {
     if (parentUids.has(taskUid)) {
       const names = [...assignments.keys()].flatMap((resourceUid) => resourceNames.get(resourceUid) ?? [])
       contactsByTaskUid.set(taskUid, contactOf(names))
       continue
     }
-    const workers = [...assignments].flatMap(([resourceUid, assignment]) => nonWorkResourceUids.has(resourceUid) ? [] : [assignment])
-    for (const [resourceUid, { uid }] of assignments) if (nonWorkResourceUids.has(resourceUid)) nonWorkAssignmentUids.add(uid)
+    const workers = [...assignments].flatMap(([resourceUid, assignment]) => nonWorkResources.has(resourceUid) ? [] : [assignment])
+    for (const [resourceUid, { uid }] of assignments) {
+      const resource = nonWorkResources.get(resourceUid)
+      if (resource !== undefined) nonWorkAssignments.set(uid, { isCost: resource.isCostResource === true, hasWorker: workers.length > 0 })
+    }
     const sharePercent = Math.floor(FULL_ASSIGNMENT_PERCENT / workers.length)
     const remainderPercent = FULL_ASSIGNMENT_PERCENT - sharePercent * workers.length
     const [primary] = workers
@@ -908,7 +911,7 @@ export function mspdiAssigneesOf(scheduleData: ScheduleData): MspdiAssignees {
       unitsPercentByAssignmentUid.set(assignment.uid, sharePercent + (assignment === primary ? remainderPercent : 0))
     }
   }
-  return { parentUids, contactsByTaskUid, unitsPercentByAssignmentUid, nonWorkAssignmentUids, summaryContact: summaryContactOf(scheduleData, resourceNames) }
+  return { parentUids, contactsByTaskUid, unitsPercentByAssignmentUid, nonWorkAssignments, summaryContact: summaryContactOf(scheduleData, resourceNames) }
 }
 
 const ASSIGNMENT_DATE_COLUMNS: ColumnPairs = [
@@ -932,29 +935,19 @@ function writtenAssignmentColumns(progress: MspdiProgress, unitsPercent: number)
   ]
 }
 
-// Spec: EX-14, EX-38, EX-39
-// Why: the Work of a material is its amount, which the dates of the task do not change.
-/** @purity pure */
-function writtenNonWorkColumns(progress: MspdiProgress, passthrough: Passthrough): PlacedChild[] {
-  const { Units: units, Work: work } = passthrough
-  const named = [
-    leaf('Units', typeof units === 'string' ? units : '1'),
-    ...writtenColumns(progress.dates, ASSIGNMENT_DATE_COLUMNS),
-  ]
-  const amountMinutes = typeof work === 'string' ? minutesOfDuration(work) : null
-  if (typeof work !== 'string' || amountMinutes === null || progress.durations === undefined) return named
-  const { actualWork, remainingWork } = amountTextsOf(amountMinutes, progress.durations)
-  return [...named, leaf('ActualWork', actualWork), leaf('RemainingWork', remainingWork), leaf('Work', work)]
-}
-
 // Spec: EX-14, EX-38, EX-41
 /** @purity pure */
 export function rebuiltAssignmentColumns(
   assignment: Assignment,
   assignees: MspdiAssignees,
   progress: MspdiProgress,
+  within: WorkingCalendar,
 ): readonly PlacedChild[] | undefined {
-  if (assignees.nonWorkAssignmentUids.has(assignment.uid)) return writtenNonWorkColumns(progress, assignment.grs?.passthrough ?? {})
+  const nonWork = assignees.nonWorkAssignments.get(assignment.uid)
+  if (nonWork !== undefined) {
+    const values = nonWorkValuesOf(nonWork, progress, assignment.grs?.passthrough ?? {}, within)
+    return values === undefined ? undefined : [...writtenColumns(progress.dates, ASSIGNMENT_DATE_COLUMNS), ...values.map(([name, text]) => leaf(name, text))]
+  }
   const unitsPercent = assignees.unitsPercentByAssignmentUid.get(assignment.uid)
   return unitsPercent === undefined ? undefined : writtenAssignmentColumns(progress, unitsPercent)
 }

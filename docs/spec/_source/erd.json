@@ -5929,7 +5929,7 @@
    "name": "workMinutes",
    "exchange": "Assignment/Work",
    "source": {
-    "ja": "GRS は `DV-22` と `DV-23` の和を `EX-9` の形式で書く（`EX-38`）。材料資源と費用資源の担当では、GRS は Work の原値を書く。"
+    "ja": "GRS は `DV-22` と `DV-23` の和を `EX-9` の形式で書く（`EX-38`）。材料資源と費用資源の担当では、GRS は Work の原値を書く。原値が無い材料資源の担当では、GRS は Units の数を時間の数に置いた値を Work の原値の代わりに使う。"
    }
   },
   {

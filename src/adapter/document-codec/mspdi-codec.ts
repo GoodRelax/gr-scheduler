@@ -852,7 +852,7 @@ function writtenProjectChildren(scheduleData: ScheduleData, lastSaved: string): 
     ['Calendars', writtenCalendars(schedule)],
     ['Tasks', tasks],
     ['Resources', writtenResources(schedule)],
-    ['Assignments', writtenAssignments(schedule, assignees, tasks.progressByUid)],
+    ['Assignments', writtenAssignments(schedule, assignees, tasks.progressByUid, within)],
   ] as const
   const listed = writtenLists(lists.map(([name, written]) => [name, written.elements] as const), carried)
   const elements = writtenChildren(PATHS.project, [...named, ...listed.collections], listed.rest)
@@ -933,6 +933,7 @@ function writtenAssignments(
   scheduleData: ScheduleData,
   assignees: MspdiAssignees,
   progressByUid: ReadonlyMap<number, MspdiProgress>,
+  within: WorkingCalendar,
 ): WrittenElements {
   const rows: WrittenRow[] = []
   const resourceUids = new Set((scheduleData.resources ?? []).map(/** @purity pure */ (one) => one.uid))
@@ -947,7 +948,7 @@ function writtenAssignments(
       rows.push({ uid: assignment.uid, element: { name: 'Assignment', text: '', children: asCame } })
     }
     const progress = assignment.taskUid === undefined ? undefined : progressByUid.get(assignment.taskUid)
-    const rebuilt = progress === undefined ? undefined : rebuiltAssignmentColumns(assignment, assignees, progress)
+    const rebuilt = progress === undefined ? undefined : rebuiltAssignmentColumns(assignment, assignees, progress, within)
     if (rebuilt === undefined) continue
     const named = [...writtenColumns(assignment, ASSIGNMENT_COLUMNS), ...rebuilt]
     const children = writtenChildren(PATHS.assignment, named, carried)

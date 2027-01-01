@@ -25,7 +25,9 @@
 - 決定 1 —— 作業資源でない担当は、`Resource.type` が 0 の担当と、`isCostResource` が真の担当とする。`type` の無い担当は、今までどおり人に数える。
 - 決定 2 —— タスクの期間を変えても、材料の量は変えない。MS Project には、期間に比例する量（1 日に 10 など）もある。GRS は 2 つを見分けず、元の量を書く。
 - 決定 3 —— 実績の量は、量に、期間に対する実績の期間の比を掛ける。
-- 決定 4 —— `Units` と `Work` の原値が無い材料の割当（GRS で材料を付けた場合と、CR-961 の後の版が保存した GRS JSON）は、`Units` に 1 を書き、作業時間を書かない。
+- 決定 4 —— `Units` と `Work` の原値が無い材料の割当（GRS で材料を付けた場合と、CR-961 の後の版が保存した GRS JSON）は、`Units` に 1、`Work` に `PT1H0M0S` を書く。費用の割当は作業時間を書かない。
+- 決定 5 —— 材料と費用の割当に `Stop` と `Resume` を書く。
+- 決定 6 —— 作業資源の担当を持たないタスクでは、完了した時の材料（期間に比例する量を除く）と、進捗のある時の費用の割当を書かない。文書には残す。
 
 ### 持ち主に問うこと（BGQA164）
 
@@ -34,7 +36,18 @@
 ### 残る限界
 
 - 費用の金額と単価は、`BGQA156` のとおり書き戻さない。費用資源の割当は残るが、金額は残らない。
-- MS Project が材料の量をどう書くかは、MS Project が書いたファイルではまだ確かめていない。
+- 決定 6 の割当は、MS Project に渡らない。MS Project で保存した MSPDI を GRS で読み直すと、割当は無い。GRS JSON で保存した文書には残る。
+- 利用者に知らせる文（`IMPS-1033` の制限事項の画面）は変えていない。新しい文の案は、オーナーの裁定を待つ。
+
+### MS Project で確かめた結果（2027-01-01）
+
+| 時刻 | 確かめた事 |
+| --- | --- |
+| 08:57 | MS Project は、材料 10 個を `Units` 10・`Work` `PT10H0M0S` と書く |
+| 08:59 | 下書きの 1 版目: 量と、人の割合と作業時間は残る。材料だけの 50% が 1% になる。材料だけの完了が 480 分に縮む。量の無い材料が 40 個になる |
+| 09:43〜09:46 | 見本 36 本: `Stop` と `Resume` を足すと、材料だけの 50%・30%、人と材料、人と費用、1 日に 10 個の材料は全部残る。材料だけの完了と、費用だけで進捗のあるタスクは、試したどの書き方でも崩れ、割当を書かなければ残る |
+
+決定 4〜6 を 1 つのファイルに混ぜた書き出しは、まだ MS Project で確かめていない。
 
 ---
 
@@ -42,10 +55,10 @@
 
 | 所 | 変えたこと |
 | --- | --- |
-| `spec-ch4-13.md` の `EX-14`・`EX-38`・`EX-52`・`IMPS-878` | 上の決定を書く |
-| `spec-ch5-01.md` の `UF-273`、`erd.json` の `DV-15`・`DV-22`〜`DV-24` | 同じ決定を写す |
+| `spec-ch4-13.md` の `EX-14`・`EX-38`・`EX-39`・`EX-41`・`EX-52`・`IMPS-878` | 上の決定を書く |
+| `spec-ch5-01.md` の `UF-273`・`UF-322`、`erd.json` の `DV-15`・`DV-22`〜`DV-24` | 同じ決定を写す |
 | `_source/mspdi-read-omissions.json` とスキーマ | `Assignment` の `Units` と `Work` に `isKeptForNonWorkResource` を付ける |
-| `08-10-test.md` | `SCN-706`〜`SCN-708` を足す |
+| `08-10-test.md` | `SCN-706`〜`SCN-711` を足す |
 | `mspdi-codec.ts`・`mspdi-tasks.ts`・`mspdi-progress-writing.ts`・`read-omissions.ts` | 読み込みと書き出し。`writtenAssignmentColumns` は `mspdi-tasks.ts` に移した（`mspdi-codec.ts` が 1,000 行を越えるため） |
 | `tools/grs-json-converter/` と変換ページ | 古い文書の材料と費用の割当に `Units` と `Work` を残す |
 
@@ -56,11 +69,11 @@
 
 ### 1.2 数の見込み
 
-要求 0、表 0、図 0、表の行 0、場面 3。画面の言葉・設定値・命令・`Agent API`・GRS JSON のキーと説明の変更は 0。
+要求 0、表 0、図 0、表の行 0、場面 6。画面の言葉・設定値・命令・`Agent API`・GRS JSON のキーと説明の変更は 0。
 
 ### 1.3 新しい ID が空いていること（2027-01-01、新しい順に 40 本の枝で測った）
 
-- `CR-971`・`DFC-4190`・`SCN-706`〜`SCN-708` —— 0 件。番号の `CR-971`・`DFC-4190`・`BGQA164` は BOSS-Coordinator が渡した。
+- `CR-971`・`DFC-4190`・`SCN-706`〜`SCN-711` —— 0 件（`SCN-709`〜`SCN-711` は、2027-01-01 に新しい順に 60 本の枝で測った）。番号の `CR-971`・`DFC-4190`・`BGQA164` は BOSS-Coordinator が渡した。
 
 ## 2. 名の対応（NDD）
 
@@ -70,7 +83,7 @@
 
 | 場面 | 試験 |
 | --- | --- |
-| `SCN-706`・`SCN-707` | `tests/contract/cr-971-material-and-cost-assignments-keep-their-amount.contract.test.ts` |
+| `SCN-706`・`SCN-707`・`SCN-709`〜`SCN-711` | `tests/contract/cr-971-material-and-cost-assignments-keep-their-amount.contract.test.ts` |
 | `SCN-708` | `tests/unit/grs-json-converter/mspdi-omissions.test.ts`・`alpha-to-beta.test.ts` |
 
 仕様の文を引く試験 `tests/unit/cr-654-at-82-fr-054-ex-13-ex-14-the-one-off-exception-and-assignment-units.test.ts` は、`EX-14` と `DV-15` の新しい文に合わせた。見る事は減らしていない。
