@@ -59,6 +59,11 @@ function onPressHeld(element: HTMLElement, act: () => void): void {
     event.stopPropagation()
     act()
   })
+  // Spec: IMPS-2370
+  // Why: a key presses a tabbed button with no pointer; that click alone counts no press (detail 0).
+  element.addEventListener(HOST_CLICK, /** @purity non-pure */ (event: Event) => {
+    if ((event as MouseEvent).detail === 0) act()
+  })
 }
 
 // Spec: AS-5, AS-7, IC-125, IC-126

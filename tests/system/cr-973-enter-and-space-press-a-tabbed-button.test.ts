@@ -3,6 +3,7 @@
 import { expect, test, type Page } from '@playwright/test'
 
 import { icon, launch, openByDrop, openThroughIc1, press, settle } from '../use-case/uc-harness'
+import { scenarioDocument } from '../use-case/uc-scenario-document'
 import { taskGroupsDocument } from './w3-t1-stage'
 
 const OPEN_AS = '[data-role="Open As Dialog"]'
@@ -139,4 +140,139 @@ test('Scenario: SCN-734 Space typed into a field stays a character, and Enter th
   await settle(page)
   expect(await page.evaluate(() => (document.activeElement as HTMLInputElement).value)).toBe('a b')
   expect(await isPressed(page, DATE_GRID_LINES)).toBe(before)
+})
+
+const HOLIDAYS = '[data-role="Holiday Settings"]'
+const RESOURCES = '[data-role="Resource List"]'
+const PLAN = scenarioDocument({
+  groups: ['A'],
+  leftEdgeDay: '2026-11-30',
+  dayWidthPx: 20,
+  tasks: [{ uid: 1, name: 'Design', group: 'A', start: '2026-12-07', finish: '2026-12-11' }],
+  extra: (scheduleData) => {
+    scheduleData['resources'] = ['Ann', 'Bob', 'Cid'].map((name, at) => ({ uid: at + 1, name, type: 1 }))
+    const calendars = scheduleData['calendars'] as { exceptions: unknown[] }[]
+    calendars[0]!.exceptions = [4, 5, 6, 7].map((day) => ({
+      name: `Off ${day}`, fromDate: `2027-01-0${day}T00:00:00`, toDate: `2027-01-0${day}T23:59:00`, dayWorking: false, type: 1,
+    }))
+  },
+})
+const startPlan = async (page: Page): Promise<void> => {
+  await page.setViewportSize({ width: 1920, height: 1080 })
+  await launch(page)
+  await openByDrop(page, 'plan.json', PLAN)
+}
+const pressKey = async (page: Page, key: string): Promise<void> => {
+  await page.keyboard.press(key)
+  await settle(page)
+}
+// Why: Tab first, so the button under the focus is one the Tab key reached; the place in the list is then chosen.
+const tabOnto = async (page: Page, selector: string, at = 0): Promise<void> => {
+  await page.keyboard.press('Tab')
+  await page.locator(selector).nth(at).evaluate((one) => (one as HTMLElement).focus())
+  await settle(page)
+}
+const openTaskPanel = async (page: Page): Promise<void> => {
+  const bar = (await page.locator('[data-figure="task-1-plan"]').first().boundingBox())!
+  await page.mouse.dblclick(bar.x + bar.width / 2, bar.y + bar.height / 2)
+  await settle(page)
+  await expect(page.locator(PANEL)).toBeVisible()
+}
+const focusedIcon = (page: Page): Promise<string> =>
+  page.evaluate(() => `${document.activeElement?.tagName} ${document.activeElement?.getAttribute('data-icon') ?? ''}`)
+
+// Spec: SCN-735, IMPS-2374
+for (const key of ['Enter', 'Space'] as const) {
+  test(`Scenario: SCN-735 ${key} twice on a holiday's delete button takes that holiday alone`, async ({ page }) => {
+    await startPlan(page)
+    await press(page, 'IC-132')
+    const names = (): Promise<string[]> =>
+      page.locator(`${HOLIDAYS} input, ${HOLIDAYS} textarea`).evaluateAll((all) => all.map((one) => (one as HTMLInputElement).value).filter((one) => one.startsWith('Off')))
+    expect(await names()).toEqual(['Off 4', 'Off 5', 'Off 6', 'Off 7'])
+    await tabOnto(page, icon('IC-136', HOLIDAYS), 1)
+    await pressKey(page, key)
+    expect(await names()).toEqual(['Off 4', 'Off 6', 'Off 7'])
+    expect(await focusedIcon(page)).toBe('BODY ')
+    await pressKey(page, key)
+    expect(await names()).toEqual(['Off 4', 'Off 6', 'Off 7'])
+  })
+}
+
+// Spec: SCN-735, IMPS-2374, NT-8
+test('Scenario: SCN-735 Space twice on the OK of one of two notifications leaves the other', async ({ page }) => {
+  await startPlan(page)
+  await openByDrop(page, 'broken.json', '{ not json').catch(() => undefined)
+  await openByDrop(page, 'unknown.xyz', 'x').catch(() => undefined)
+  await expect(page.locator(NOTICE)).toHaveCount(2)
+  await tabOnto(page, NOTICE)
+  await pressKey(page, 'Space')
+  await expect(page.locator(NOTICE)).toHaveCount(1)
+  expect(await focusedIcon(page)).toBe('BODY ')
+  await pressKey(page, 'Space')
+  await expect(page.locator(NOTICE)).toHaveCount(1)
+})
+
+// Spec: SCN-736, IMPS-2374
+test('Scenario: SCN-736 Enter twice on IC-21 turns the language over and back, and the panel stays', async ({ page }) => {
+  await startPlan(page)
+  await press(page, 'IC-17')
+  const language = (): Promise<string | null> => page.locator('[data-unit="UF-71"]').getAttribute('lang')
+  const before = await language()
+  await tabOnto(page, icon('IC-21'))
+  await pressKey(page, 'Enter')
+  expect(await language()).not.toBe(before)
+  expect(await focusedIcon(page)).toBe('BUTTON IC-21')
+  await pressKey(page, 'Enter')
+  expect(await language()).toBe(before)
+  await expect(page.locator(PANEL)).toBeVisible()
+})
+
+// Spec: SCN-736, IMPS-2374, CV-9
+test('Scenario: SCN-736 a color button of the Properties Panel keeps the focus, and the panel shows the color at once', async ({ page }) => {
+  await startPlan(page)
+  await openTaskPanel(page)
+  const at = 3
+  const colors = page.locator(`${PANEL} [data-color-choice]`)
+  await tabOnto(page, `${PANEL} [data-color-choice]`, at)
+  for (const press of ['first', 'second']) {
+    await pressKey(page, 'Enter')
+    await expect(page.locator(PANEL), press).toBeVisible()
+    await expect(colors.nth(at), press).toHaveAttribute('data-color-chosen', 'true')
+    await expect(colors.nth(at), press).toBeFocused()
+  }
+})
+
+// Spec: SCN-736, IMPS-2374
+test('Scenario: SCN-736 a row of the Resource List and the maximize button turn over and back under one focus', async ({ page }) => {
+  await startPlan(page)
+  await press(page, 'IC-62')
+  const chosen = (): Promise<string[]> =>
+    page.locator(`${RESOURCES} tbody button`).evaluateAll((all) => all.map((one) => one.getAttribute('data-icon') ?? ''))
+  await tabOnto(page, `${RESOURCES} tbody button`, 1)
+  await pressKey(page, 'Enter')
+  expect(await chosen()).toEqual(['IC-68', 'IC-67', 'IC-68'])
+  await pressKey(page, 'Enter')
+  expect(await chosen()).toEqual(['IC-68', 'IC-68', 'IC-68'])
+  await expect(page.locator(`${RESOURCES} tbody button`).nth(1)).toBeFocused()
+  await tabOnto(page, icon('IC-130', RESOURCES))
+  await pressKey(page, 'Enter')
+  expect(await focusedIcon(page)).toBe('BUTTON IC-131')
+  await pressKey(page, 'Enter')
+  expect(await focusedIcon(page)).toBe('BUTTON IC-130')
+})
+
+// Spec: SCN-736, IMPS-2370, IMPS-2372, IC-125
+test('Scenario: SCN-736 Enter on IC-125 of the assignee list checks everyone once, and one undo takes it back', async ({ page }) => {
+  await startPlan(page)
+  await openTaskPanel(page)
+  await page.locator(`${PANEL} [data-assignee-field] button:visible`).first().click()
+  const checks = (): Promise<boolean[]> =>
+    page.locator(`${PANEL} [data-assignee-list] input[type="checkbox"]`).evaluateAll((all) => all.map((one) => (one as HTMLInputElement).checked))
+  const before = await checks()
+  await tabOnto(page, icon('IC-125', PANEL))
+  await pressKey(page, 'Enter')
+  expect((await checks()).filter(Boolean)).toHaveLength(3)
+  expect(await focusedIcon(page)).toBe('BUTTON IC-125')
+  await pressKey(page, 'Control+z')
+  expect(await checks()).toEqual(before)
 })

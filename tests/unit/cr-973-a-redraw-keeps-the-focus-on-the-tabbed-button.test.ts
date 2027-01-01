@@ -2,11 +2,13 @@
 
 import { describe, expect, it } from 'vitest'
 
-import { drawnKeepingTabbedButton } from '../../src/framework/dom-screen-surface/window-frame-drawing'
+import { drawnKeepingTabbedButton, isTabbedButton } from '../../src/framework/dom-screen-surface/window-frame-drawing'
+
+type Marks = Readonly<Record<string, string>>
 
 interface FakeButton {
-  readonly icon: string
-  readonly taskGroup: string
+  readonly marks: Marks
+  readonly holders: Marks
   isConnected: boolean
 }
 
@@ -16,14 +18,19 @@ interface FakePage {
   isFocusVisible: boolean
 }
 
-const buttonOf = (icon: string, taskGroup = ''): FakeButton => ({ icon, taskGroup, isConnected: true })
+const buttonOf = (icon: string, taskGroup = ''): FakeButton =>
+  markedButton({ 'data-icon': icon }, taskGroup === '' ? {} : { 'data-group-id': taskGroup })
+
+const markedButton = (marks: Marks, holders: Marks = {}): FakeButton => ({ marks, holders, isConnected: true })
 
 function elementOf(page: FakePage, button: FakeButton): HTMLElement {
   return {
-    fake: button,
     textContent: '',
-    getAttribute: (name: string) => (name === 'data-icon' ? button.icon : null),
-    closest: () => (button.taskGroup === '' ? null : { getAttribute: () => button.taskGroup }),
+    getAttribute: (name: string) => button.marks[name] ?? null,
+    closest: (selector: string) => {
+      const value = button.holders[selector.slice(1, -1)]
+      return value === undefined ? null : { getAttribute: () => value }
+    },
     get isConnected() {
       return button.isConnected
     },
@@ -79,6 +86,37 @@ describe('IMPS-2374 -- the focus after a redraw', () => {
     expect(page.focused).toBe(next[1])
   })
 
+  it('goes nowhere when a row of a list that reads alike is gone', () => {
+    const page = pageOn([buttonOf('IC-136'), buttonOf('IC-136'), buttonOf('IC-136')], 1)
+    drawnKeepingTabbedButton(rootOf(page), () => redraw(page, [buttonOf('IC-136'), buttonOf('IC-136')]))
+    expect(page.focused).toBeNull()
+  })
+
+  it('goes nowhere when one notification gives its place to another', () => {
+    const page = pageOn([markedButton({ 'data-notification': 'RS-1' })], 0)
+    drawnKeepingTabbedButton(rootOf(page), () => redraw(page, [markedButton({ 'data-notification': 'RS-2' })]))
+    expect(page.focused).toBeNull()
+  })
+
+  it.each([
+    ['its name', { 'data-icon': 'IC-21', 'aria-label': 'Screen Language' }, { 'data-icon': 'IC-21', 'aria-label': 'Other' }],
+    ['maximize to restore', { 'data-icon': 'IC-130' }, { 'data-icon': 'IC-131' }],
+    ['not chosen to chosen', { 'data-icon': 'IC-68' }, { 'data-icon': 'IC-67' }],
+  ])('goes to the button whose press changed %s', (_, before, after) => {
+    const page = pageOn([markedButton(before)], 0)
+    const next = [markedButton(after)]
+    drawnKeepingTabbedButton(rootOf(page), () => redraw(page, next))
+    expect(page.focused).toBe(next[0])
+  })
+
+  it('goes to the row of the same person, not to the first row that reads alike', () => {
+    const rowOf = (icon: string, uid: string): FakeButton => markedButton({ 'data-icon': icon }, { 'data-uid': uid })
+    const page = pageOn([rowOf('IC-68', '1'), rowOf('IC-68', '2')], 1)
+    const next = [rowOf('IC-68', '1'), rowOf('IC-67', '2')]
+    drawnKeepingTabbedButton(rootOf(page), () => redraw(page, next))
+    expect(page.focused).toBe(next[1])
+  })
+
   it('goes nowhere when the same button is not on the screen', () => {
     const page = pageOn([buttonOf('IC-1')], 0)
     drawnKeepingTabbedButton(rootOf(page), () => redraw(page, [buttonOf('IC-2')]))
@@ -99,5 +137,18 @@ describe('IMPS-2374 -- the focus after a redraw', () => {
     const page = pageOn([buttonOf('IC-1')], 0, false)
     drawnKeepingTabbedButton(rootOf(page), () => redraw(page, [buttonOf('IC-1')]))
     expect(page.focused).toBeNull()
+  })
+})
+
+describe('IMPS-2374 -- which focused element is a tabbed button', () => {
+  const elementWith = (tagName: string, isFocusVisible: boolean) => ({ tagName, matches: () => isFocusVisible })
+
+  it.each([
+    ['a button under a shown focus', elementWith('BUTTON', true), true],
+    ['a button pressed with the mouse', elementWith('BUTTON', false), false],
+    ['a text field', elementWith('INPUT', true), false],
+    ['nothing', null, false],
+  ])('%s', (_, node, expected) => {
+    expect(isTabbedButton(node)).toBe(expected)
   })
 })

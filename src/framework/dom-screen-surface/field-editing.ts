@@ -17,6 +17,7 @@ import {
   type TextLimitGuard,
   type TextLimitHands,
 } from './text-limit-guard'
+import { isTabbedButton } from './window-frame-drawing'
 
 
 const HOST_ESCAPE_KEY = 'Escape'
@@ -85,7 +86,7 @@ export function letGoOnChange(entry: HTMLElement): void {
 }
 
 // Spec: CV-9, IF-9
-// Why: a press reaches the panel's change listener as a list choice did, then lets the focus go, else the panel stays held and stale.
+// Why: a press reaches the panel's change listener as a list choice did, then lets the focus go, else the panel stays held and stale; a tabbed button holds nothing and keeps it.
 /** @purity non-pure */
 export function commitOnPress(entry: HTMLElement, beforeCommit: () => void): void {
   if (typeof entry.addEventListener !== 'function') return
@@ -94,7 +95,7 @@ export function commitOnPress(entry: HTMLElement, beforeCommit: () => void): voi
     if (typeof entry.dispatchEvent === 'function') {
       entry.dispatchEvent(new Event(HOST_CHANGE, { bubbles: true }))
     }
-    if (typeof entry.blur === 'function') entry.blur()
+    if (!isTabbedButton(entry) && typeof entry.blur === 'function') entry.blur()
   })
 }
 
@@ -505,8 +506,8 @@ function settleHeldCommit(panel: PanelFieldHold, held: SurfaceHeldText, commit: 
 function holdPanelFieldOnFocus(panel: PanelFieldHold, event: Event): void {
   panel.takenBack = null
   panel.jointRow.enter(event.target)
-  // Why: the holder itself takes the focus after the IN-4 field rung; it holds no control.
-  if (event.target === panel.hands.propertiesPanel || panel.hands.holdersOfFields.has(event.target as object)) {
+  // Why: the holder itself takes the focus after the IN-4 field rung; it holds no control, nor does a tabbed button (IMPS-2374).
+  if (event.target === panel.hands.propertiesPanel || panel.hands.holdersOfFields.has(event.target as object) || isTabbedButton(event.target)) {
     movePanelFieldHold(panel, surfacePanelFieldHoldStateMachine.initial)
     return
   }

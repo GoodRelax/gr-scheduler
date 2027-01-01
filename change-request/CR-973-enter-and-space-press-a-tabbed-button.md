@@ -27,6 +27,8 @@
 - 決定 2 —— 中央がほかの面に隠れているボタンは押さない（`IMPS-2373`）。マウスと同じである。
 - 決定 3 —— `Space` は、通知が出ている間もボタンを押す。`Space` は通知を消す鍵ではないからである。
 
+- 決定 4 —— 行が並ぶ一覧で、押した行が消えたとき、焦点を次の行へ移さない（`IMPS-2374`）。移すと、2 度目の `Enter` が次の行も消す。表のウィンドウ（`U-64`・`U-66`・`U-49`）では、ウィンドウそのものが焦点を持つ。欄へ移すと、次の `Space` が字になるためである。
+
 ### 扱わないこと
 
 - 開いた面に焦点を入れて閉じ込めること。
@@ -42,22 +44,24 @@
 | `spec-ch4-11.md` 表 T-451 | `IMPS-2370`〜`IMPS-2374` を足す |
 | `spec-ch4-11.md` 表 T-036 の `SK-19` | 通知と編集の確定の後、パネルを閉じる段の前に、ボタンの押しを置く |
 | `_source/state-machines.json` の `RG-11`・`RG-12` | 段が立つ条件に、`Tab` で移ったボタンに焦点が無いことを足す |
-| `08-10-test.md` の `UC-018` | `SCN-730`〜`SCN-734` を足す |
+| `08-10-test.md` の `UC-018` | `SCN-730`〜`SCN-736` を足す |
 | `input-source.ts` | キーの入力に `isOnTabbedButton` を足す |
 | `dom-input-source.ts` | `Tab` で移ったボタンのキーを見分け、閲覧環境がそのボタンに起こす `click` を、ボタンの中央の 1 回の押しとして渡す |
 | `input-reception.ts` | そのキーを、通知と編集の確定の後で閲覧環境に渡す |
-| `window-frame-drawing.ts`・`dom-screen-surface.ts` | 描き直しの後に、同じボタンへ焦点を戻す |
+| `window-frame-drawing.ts`・`dom-screen-surface.ts` | 描き直しの後に、同じボタンへ焦点を戻す。同じボタンかどうかは、画面の言葉ではなく、ボタンと行が持つ印で見分ける |
+| `field-editing.ts` | `Tab` で移ったボタンは、プロパティパネルの描き直しを止めず、押した後も焦点を持つ |
+| `assignee-choice-drawing.ts` | 担当の欄の一覧のボタン（`IC-123`〜`IC-126`）を、`Enter` と `Space` でも押せるようにする |
 
 ボタンの押しは、マウスの押しと同じ道（押す・離す）を通る。ボタンごとの動きは 1 か所にだけある。
 
 ### 1.1 数の見込み
 
-要求 0、表 0、図 0、表の行 5、場面 5。設定値・命令・`Agent API`・GRS JSON・画面の言葉の変更は 0。
+要求 0、表 0、図 0、表の行 5、場面 7。設定値・命令・`Agent API`・GRS JSON・画面の言葉の変更は 0。
 
 ### 1.2 新しい ID が空いていること（2026-12-31）
 
 - `IMPS-2370`〜`IMPS-2374` —— develop と取り寄せた枝の最大は `IMPS-2364`。同じ日に動く席と重ならないように、間を空けた。
-- `SCN-730`〜`SCN-734` —— 統括の席が渡した番号。
+- `SCN-730`〜`SCN-736` —— 統括の席が `SCN-730` からと渡した番号。
 
 ## 2. 影響（`impact.py SK-19`、2026-12-31）
 
@@ -71,7 +75,7 @@
 
 | 場面・行 | 試験 |
 | --- | --- |
-| `SCN-730`〜`SCN-734`・`IMPS-2374` | `tests/system/cr-973-enter-and-space-press-a-tabbed-button.test.ts`（`dist/index.html` を押す。統合役が dist を組み直すまで、`SCN-730`・`SCN-732`・`SCN-733` は赤である） |
+| `SCN-730`〜`SCN-736`・`IMPS-2374` | `tests/system/cr-973-enter-and-space-press-a-tabbed-button.test.ts`（`dist/index.html` を押す。統合役が dist を組み直すまで、`SCN-731` と `SCN-734` のほかは赤である） |
 | `IMPS-2370`〜`IMPS-2373` | `tests/unit/uf-50.test.ts` |
 | `IMPS-2374` | `tests/unit/cr-973-a-redraw-keeps-the-focus-on-the-tabbed-button.test.ts` |
 | `IMPS-2370`・`SK-19`・`NT-8` | `tests/unit/uf-235-input-reception.test.ts` |
@@ -83,6 +87,6 @@
 ## 5. 統合役に書いてほしい台帳の文
 
 - `rulings.md` —— 「a」。`Tab` で移ったボタンを `Enter` と `Space` で押せるようにし、β の前に入れる。マウスで押した後の `Enter` の動きは変えない。着地: 表 T-451 の `IMPS-2370`〜`IMPS-2374`、表 T-036 の `SK-19`（`CR-973`）。
-- `changelog.md` —— `Tab` で移ったボタンを `Enter` と `Space` で押せる（表 T-451 の `IMPS-2370`〜`IMPS-2374`、表 T-036 の `SK-19`）。場面は `SCN-730`〜`SCN-734`（`CR-973`）。
-- `perf-pending.md` —— `CR-973`。1 回の描画ごとに、`Tab` で移ったボタンがあるかの読み取りが 1 つ増えた（クラウドの Chromium で、起動の画面は 0.006 ms、要素を 2 万足すと 0.11 ms）。焦点を戻す探しは、`Tab` で移ったボタンを描き直したときだけ動く。
+- `changelog.md` —— `Tab` で移ったボタンを `Enter` と `Space` で押せる（表 T-451 の `IMPS-2370`〜`IMPS-2374`、表 T-036 の `SK-19`）。場面は `SCN-730`〜`SCN-736`（`CR-973`）。
+- `perf-pending.md` —— `CR-973`。1 回の描画ごとに、`Tab` で移ったボタンがあるかの読み取りが 1 つ増えた（クラウドの Chromium で、起動の画面は 0.006 ms、要素を 2 万足すと 0.11 ms）。`Tab` で移ったボタンに焦点がある間だけ、同じ面のボタンの印を読む（ボタン 315 個で 0.36 ms）。
 - 検査 37 の基準線 —— `SK-19` の行と辞書の言葉「その場の編集を確定する」（`Commit the edit in place`）を並べて読んだ。足した文はボタンの既定の押しを段に数えないので、言葉は変えない。基準線の書き直しを頼む。
