@@ -319,7 +319,7 @@ const dependenciesHeld = (loop: FrameLoop): string =>
 it.each([TASK_GROUP_A, TASK_GROUP_B])('IMPS-330: the line follows the pointer and release checks only the successor with %s protected', (protectedId) => {
   const document = fixtureDocument()
   const taskGroups = document.scheduleData.taskGroups!.map((group) =>
-    group.id === protectedId ? { ...group, allowedEditorGroupName: 'Design' } : group)
+    group.id === protectedId ? { ...group, allowedEditorIds: ['taro@example.com'] } : group)
   const built = stage({ ...document, scheduleData: { ...document.scheduleData, taskGroups } })
   arm(built)
   const at = emptyPlace(built.loop)

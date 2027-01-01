@@ -10,6 +10,7 @@ import type { Document } from '../../src/entity/document-model/document/document
 import { confirmationElement } from '../../src/framework/dom-screen-surface/notifications-drawing'
 import { stage as browserStage } from '../fixtures/fake-browser'
 import { notificationReasonOfRefusals, reasonOfImportRefusal } from '../../src/use-case/advance-screen-session/advance-screen-session'
+import { READ_ONLY_TASK_GROUP_REFUSAL } from '../../src/use-case/edit-document/edit-task-group'
 import { editDocument, withTaskSubtreesDropped, type DocumentCommand } from '../../src/use-case/edit-document/edit-document'
 import { importDocument } from '../../src/use-case/import-document/import-document'
 import { commentRow, highlightRow } from '../contract/cr-777-stage'
@@ -28,7 +29,7 @@ const group = source.scheduleData.taskGroups![0]!
 const openGroup = { ...group, id: 'open', name: 'Planning', siblingIndex: 1 }
 const protectedDocument: Document = {
   ...source,
-  scheduleData: { ...source.scheduleData, taskGroups: [{ ...group, name: 'Engineering', allowedEditorGroupName: 'Design' }] },
+  scheduleData: { ...source.scheduleData, taskGroups: [{ ...group, name: 'Engineering', allowedEditorIds: ['taro@example.com'] }] },
 }
 const parent = taskOf(PARENT_UID, { grs: { taskGroupId: openGroup.id }, finish: '2026-06-26T17:00:00' })
 const family = documentOf({
@@ -50,7 +51,7 @@ it.each<DocumentCommand>([
   { type: 'deleteTask', taskUid: TASK_UID },
 ])('GP-1: $type is refused only when the task group has an allowed editor group', (command) => {
   expect(resultOf(command, source).ok).toBe(true)
-  expect(resultOf(command)).toMatchObject({ ok: false, refusals: [{ rule: 'GP-1', reasonCategory: 'taskGroupReadOnly' }] })
+  expect(resultOf(command)).toMatchObject({ ok: false, refusals: [{ rule: 'GP-1', reasonCategory: 'userNotConfirmedAsAllowedEditor' }] })
 })
 
 async function selectedTask(clicks: number) {
@@ -158,7 +159,7 @@ it('SCN-922 GP-7: the batch is refused when deletion reaches a protected child, 
   ] })
   expect(result).toMatchObject({ isAccepted: false, refusal: {
     reason: 'commandRefused', commandRefusals: [{
-      commandIndex: 1, commandType: 'deleteTask', reason: 'taskGroupReadOnly', message: reasonSurfaceWords('RS-61', 'en').text,
+      commandIndex: 1, commandType: 'deleteTask', reason: 'userNotConfirmedAsAllowedEditor', message: READ_ONLY_TASK_GROUP_REFUSAL.what,
     }],
   } })
   expect(mcpToolResultOf('applyCommands', { result }).structuredContent).toEqual(result)
@@ -225,7 +226,7 @@ it.each<DocumentCommand>([
   if (outcome.ok) expect(outcome.document.scheduleData.tasks ?? []).not.toContainEqual(expect.objectContaining({ uid: TASK_UID }))
   const { api } = apiOf(mixedDocument, 'user')
   expect(api.applyCommands({ expectedStamp: api.readStamp(), commands: [command] })).toMatchObject({
-    isAccepted: false, refusal: { commandRefusals: [{ reason: 'taskGroupReadOnly' }] },
+    isAccepted: false, refusal: { commandRefusals: [{ reason: 'userNotConfirmedAsAllowedEditor' }] },
   })
 })
 
@@ -235,15 +236,6 @@ it('GP-2: group height and edits in a child group without its own claim are allo
   const nested = { ...mixedDocument, scheduleData: { ...mixedDocument.scheduleData, taskGroups: [...protectedDocument.scheduleData.taskGroups!, child] } }
   expect(resultOf({ type: 'editTaskGroup', taskGroupId: group.id, set: { minHeightPx: 80 } }, nested).ok).toBe(true)
   expect(resultOf({ type: 'editTask', taskUid: PARENT_UID, set: { name: 'Changed' } }, nested).ok).toBe(true)
-})
-
-// Spec: GP-1, RS-62
-it('RS-62: an agent cannot set the group name even on an open group', () => {
-  const { api } = apiOf(source)
-  const command = { type: 'editTaskGroup', taskGroupId: group.id, set: { allowedEditorGroupName: 'Design' } } as const
-  expect(api.applyCommands({ expectedStamp: api.readStamp(), commands: [command] })).toMatchObject({
-    isAccepted: false, refusal: { commandRefusals: [{ reason: 'allowedEditorGroupNameUserOnly', message: reasonSurfaceWords('RS-62', 'en').text }] },
-  })
 })
 
 // Spec: GP-5
@@ -281,11 +273,11 @@ it.each(['grsJson', 'mspdi'] as const)('GP-1: a %s overwrite is refused even whe
 // Spec: GP-7
 it('GP-7: an agent cannot delete a parent group with an empty protected subgroup', () => {
   const empty = documentOf({ tasks: [] })
-  const child = { ...openGroup, parentTaskGroupId: group.id, allowedEditorGroupName: 'Design' }
+  const child = { ...openGroup, parentTaskGroupId: group.id, allowedEditorIds: ['taro@example.com'] }
   const document = { ...empty, scheduleData: { ...empty.scheduleData, taskGroups: [group, child] } }
   const { api } = apiOf(document)
   expect(api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ type: 'deleteTaskGroup', taskGroupId: group.id }] }))
-    .toMatchObject({ isAccepted: false, refusal: { commandRefusals: [{ reason: 'taskGroupReadOnly' }] } })
+    .toMatchObject({ isAccepted: false, refusal: { commandRefusals: [{ reason: 'userNotConfirmedAsAllowedEditor' }] } })
 })
 
 // Spec: GP-1, IMPS-286, IMPS-287
@@ -294,7 +286,7 @@ it.each<[string, DocumentCommand]>([
   ['onto a read-only group named as the place', { type: 'pasteTasks', sourceTaskUids: [PARENT_UID],
     placement: { taskGroupIdBySourceTaskUid: { [PARENT_UID]: group.id }, shiftMinutes: 0 } }],
 ])('GP-1: a paste %s is refused and adds no task', (_place, command) => {
-  expect(resultOf(command, mixedDocument)).toMatchObject({ ok: false, refusals: [{ rule: 'GP-1', reasonCategory: 'taskGroupReadOnly' }] })
+  expect(resultOf(command, mixedDocument)).toMatchObject({ ok: false, refusals: [{ rule: 'GP-1', reasonCategory: 'userNotConfirmedAsAllowedEditor' }] })
 })
 
 // Spec: GP-1, IMPS-287
@@ -332,7 +324,7 @@ it('SCN-945 GP-1: an agent cannot move a read-only task to another parent throug
     { type: 'createTaskGroup', id: ALIAS_ID, representativeTaskUid: TASK_UID, siblingIndex: 3 },
     MOVE_ALIAS,
   ] })).toMatchObject({ isAccepted: false, refusal: {
-    reason: 'commandRefused', commandRefusals: [{ commandIndex: 1, commandType: 'moveTaskGroup', reason: 'taskGroupReadOnly' }],
+    reason: 'commandRefused', commandRefusals: [{ commandIndex: 1, commandType: 'moveTaskGroup', reason: 'userNotConfirmedAsAllowedEditor' }],
   } })
   expect(stage.loop.document()).toEqual(before)
   const byPerson = resultOf(MOVE_ALIAS, aliasedDocument)
@@ -345,7 +337,7 @@ it('GP-1: wrapping the read-only group in the new group opens no second road for
   expect(api.applyCommands({ expectedStamp: api.readStamp(), commands: [
     { type: 'moveTaskGroup', taskGroupId: group.id, parentTaskGroupId: ALIAS_ID, siblingIndex: 0 },
     MOVE_ALIAS,
-  ] })).toMatchObject({ isAccepted: false, refusal: { commandRefusals: [{ commandIndex: 1, reason: 'taskGroupReadOnly' }] } })
+  ] })).toMatchObject({ isAccepted: false, refusal: { commandRefusals: [{ commandIndex: 1, reason: 'userNotConfirmedAsAllowedEditor' }] } })
   expect(parentUidOf(stage.loop.document())).toBe(PARENT_UID)
 })
 
@@ -359,17 +351,18 @@ it('GP-1: an agent may move a group that changes the parent of no read-only task
   expect(parentUidOf(stage.loop.document())).toBe(PARENT_UID)
 })
 
-// Spec: FR-111, FR-385, OPQ-99
-it('SCN-946 OPQ-99: an agent cannot copy the plan of a read-only task to the baseline, and a person can', () => {
+// Spec: FR-111, FR-385
+it.each<[string, DocumentCommand]>([
+  ['every task', { type: 'copyPlanToBaselineTasks' }],
+  ['the named task', { type: 'copyPlanToBaselineTasks', taskUids: [TASK_UID] }],
+])('SCN-946: an agent copies the plan of %s in a restricted task group to the baseline, as a person can', (_which, command) => {
   const { api, stage } = apiOf(aliasedDocument)
-  const before = structuredClone(stage.loop.document())
-  const sent = (command: DocumentCommand) => api.applyCommands({ expectedStamp: api.readStamp(), commands: [command] })
-  const refused = { isAccepted: false, refusal: { commandRefusals: [{ commandType: 'copyPlanToBaselineTasks', reason: 'taskGroupReadOnly' }] } }
-  expect(sent({ type: 'copyPlanToBaselineTasks' })).toMatchObject(refused)
-  expect(sent({ type: 'copyPlanToBaselineTasks', taskUids: [PARENT_UID, TASK_UID] })).toMatchObject(refused)
-  expect(stage.loop.document()).toEqual(before)
-  expect(sent({ type: 'copyPlanToBaselineTasks', taskUids: [PARENT_UID] }).isAccepted).toBe(true)
-  expect(stage.loop.document().scheduleData.baselineTasks!.map((one) => one.uid)).toEqual([PARENT_UID])
+  const taskIn = (document: Document) => document.scheduleData.tasks!.find((one) => one.uid === TASK_UID)!
+  const before = structuredClone(taskIn(stage.loop.document()))
+  expect(api.applyCommands({ expectedStamp: api.readStamp(), commands: [command] }).isAccepted).toBe(true)
+  const after = stage.loop.document()
+  expect(taskIn(after)).toEqual(before)
+  expect(after.scheduleData.baselineTasks!.find((one) => one.uid === TASK_UID)).toMatchObject({ start: before.start, finish: before.finish })
   const byPerson = resultOf({ type: 'copyPlanToBaselineTasks' }, aliasedDocument)
   expect(byPerson.ok && byPerson.document.scheduleData.baselineTasks!.map((one) => one.uid)).toContain(TASK_UID)
 })
@@ -381,7 +374,7 @@ const GUARDED_COMMANDS: readonly DocumentCommand['type'][] = [
   'createAssignment', 'deleteAssignment', 'deleteResources', 'shiftScheduleByMinutes', 'shiftScheduleToStartDay',
   'editTaskGroup', 'deleteTask', 'deleteTaskGroup',
 ]
-const GUARDED_ONLY_FROM_AGENTS: readonly DocumentCommand['type'][] = ['moveTaskGroup', 'copyPlanToBaselineTasks']
+const GUARDED_ONLY_FROM_AGENTS: readonly DocumentCommand['type'][] = ['moveTaskGroup']
 const COMMENT_ID = 'a9940000-0000-4000-8000-000000000001'
 const HIGHLIGHT_ID = 'a9940000-0000-4000-8000-000000000002'
 const NEW_ID = 'a9940000-0000-4000-8000-000000000003'
@@ -449,9 +442,9 @@ it.each(UNGUARDED_WRITES)('GP-1: $type by $writer is not refused as read-only an
   } } as unknown as Document
   const held = (document: Document) => {
     const { tasks, assignments, taskGroups } = document.scheduleData
-    const { name, style, hyperlinkAddress, hyperlink, allowedEditorGroupName } = taskGroups!.find((one) => one.id === group.id)!
+    const { name, style, hyperlinkAddress, hyperlink, allowedEditorIds } = taskGroups!.find((one) => one.id === group.id)!
     return [tasks!.find((one) => one.uid === TASK_UID), assignments!.filter((one) => one.taskUid === TASK_UID),
-      { name, style, hyperlinkAddress, hyperlink, allowedEditorGroupName }]
+      { name, style, hyperlinkAddress, hyperlink, allowedEditorIds }]
   }
   const result = editDocument(noted, command, LIMITS, 'Task group', undefined, by)
   const isZoomBeforeDrawing = !result.ok && result.refusals.every((one) => one.what.startsWith('the page has not drawn its screen yet'))

@@ -13,7 +13,7 @@ import { EDIT_TASK_GROUP_CLEARS, withTaskGroup } from './edit-task-group'
 // Spec: T-108, CM-107
 const GROUPS = setGroupsOf<EditTaskGroupSet>()()
 
-const NOT_IMPLEMENTED_POINTER = '/allowedEditorGroupName'
+const NOT_IMPLEMENTED_POINTER = '/allowedEditorIds'
 
 // Spec: IMPS-2225, FR-111
 // Why: an empty-text refusal names only a clear the command takes; this pointer's clear is refused too.
@@ -23,10 +23,10 @@ export function acceptedTaskGroupClears(): readonly string[] {
 }
 
 // Spec: CM-107, FR-111
-// Why: GRS alone holds no group of people, so the key is not written or cleared by a command yet.
+// Why: GRS alone cannot check who is using GRS, so no command writes or clears the IDs yet.
 /** @purity pure */
-export function isAllowedEditorGroupNameTouched(command: TaskGroupCommandOf<'editTaskGroup'>): boolean {
-  return command.set?.allowedEditorGroupName !== undefined || (command.clear ?? []).includes(NOT_IMPLEMENTED_POINTER)
+function isAllowedEditorIdsTouched(command: TaskGroupCommandOf<'editTaskGroup'>): boolean {
+  return command.set?.allowedEditorIds !== undefined || (command.clear ?? []).includes(NOT_IMPLEMENTED_POINTER)
 }
 
 // Spec: CM-107, CV-9, AT-242, AT-59, AV-4
@@ -57,8 +57,8 @@ export function editTaskGroupFields(
   if (taskGroup === undefined) {
     return refused([reject('CM-107', 'FR-035', `no such task group: ${command.taskGroupId}`)])
   }
-  if (isAllowedEditorGroupNameTouched(command)) {
-    return refused([reject('CM-107', 'FR-111', 'allowedEditorGroupName is not implemented yet', 'notImplemented')])
+  if (isAllowedEditorIdsTouched(command)) {
+    return refused([reject('CM-107', 'FR-111', 'writing or clearing allowedEditorIds is not implemented yet', 'notImplemented')])
   }
   const result = editedRecord(taskGroup, command, GROUPS, EDIT_TASK_GROUP_CLEARS)
   if (!result.ok) return refused([unwrittenEditRefusal('CM-107', result)])

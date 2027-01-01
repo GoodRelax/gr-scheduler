@@ -337,21 +337,21 @@ describe('DocumentCommand is the union of the 57 commands of table T-108', () =>
 })
 
 // Spec: CM-107, T-108
-describe('CM-107: the table marks allowedEditorGroupName as not implemented, and a write of it is refused', () => {
+describe('CM-107: the table marks allowedEditorIds as not implemented, and a write of it is refused', () => {
   const GROUP = 'aaaaaaaa-0000-4000-8000-000000000001'
   const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupLanesWidthWithoutTaskGroupPanel: 982 }
 
-  it('CM-107 editTaskGroup is the one row the table marks as not implemented, on allowedEditorGroupName', () => {
+  it('CM-107 editTaskGroup is the one row the table marks as not implemented, on allowedEditorIds', () => {
     expect(commands.filter(isUnimplemented).map((command) => command.name)).toEqual(['editTaskGroup'])
-    expect(commands.find((command) => command.id === 'CM-107')?.carriesCell).toMatch(/`allowedEditorGroupName` はまだ実装していない/)
+    expect(commands.find((command) => command.id === 'CM-107')?.carriesCell).toMatch(/`allowedEditorIds` はまだ実装していない/)
   })
 
   it('editing the document with it refuses under table T-108 and leaves the document as it was', () => {
     const document = taskGroupDocument([{ id: GROUP, parentId: null }]) as unknown as Document
-    const command: DocumentCommand = { type: 'editTaskGroup', taskGroupId: GROUP, set: { allowedEditorGroupName: 'editors' } }
+    const command: DocumentCommand = { type: 'editTaskGroup', taskGroupId: GROUP, set: { allowedEditorIds: ['taro@example.com'] } }
     const result = editDocument(document, command, LIMITS, 'row')
     expect(JSON.stringify(result)).toContain('CM-107')
     expect(JSON.stringify(result)).toContain('notImplemented')
-    expect(document.scheduleData.taskGroups?.[0]?.allowedEditorGroupName).toBeUndefined()
+    expect(document.scheduleData.taskGroups?.[0]?.allowedEditorIds).toBeUndefined()
   })
 })

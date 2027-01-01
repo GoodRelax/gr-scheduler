@@ -352,7 +352,7 @@ export interface TaskGroup {
   /** AT-153 */
   readonly showMode?: 'shown' | 'hidden' | 'automatic' | 'hiddenUntilZoomIn'
   /** AT-144 */
-  readonly allowedEditorGroupName?: string
+  readonly allowedEditorIds?: readonly string[]
 }
 
 /** ET-18 of table T-056. */
@@ -774,7 +774,7 @@ export const COLUMN_SHAPES: {
     hyperlinkAddress: { kind: 'string', choices: null, min: null, max: null, isRequired: false },
     hyperlink: { kind: 'string', choices: null, min: null, max: null, isRequired: false },
     showMode: { kind: 'string', choices: ['shown', 'hidden', 'automatic', 'hiddenUntilZoomIn'], min: null, max: null, isRequired: false },
-    allowedEditorGroupName: { kind: 'string', choices: null, min: null, max: null, isRequired: false },
+    allowedEditorIds: { kind: 'array', choices: null, min: null, max: null, isRequired: false },
   },
   PredecessorLink: {
     predecessorUid: { kind: 'integer', choices: null, min: 1, max: 2147483647, isRequired: true },

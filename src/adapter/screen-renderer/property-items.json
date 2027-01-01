@@ -381,19 +381,6 @@
    "oneInput": false
   },
   {
-   "specTableRowId": "PR-33",
-   "columns": [
-    "allowedEditorGroupName"
-   ],
-   "inputKinds": [
-    "文字"
-   ],
-   "isReadOnly": false,
-   "appliesTo": "TaskGroup",
-   "shownFor": null,
-   "oneInput": false
-  },
-  {
    "specTableRowId": "PR-55",
    "columns": [
     "hyperlinkAddress"

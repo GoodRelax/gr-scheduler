@@ -94,7 +94,7 @@ export interface MergeCandidate {
 export type SourceJudgment = 'sameMaster' | 'differentMaster' | 'undecidable' | 'notJudged'
 
 export type ImportRefusal =
-  | { readonly reason: 'mergeIntoReadOnlyTaskGroup'; readonly rule: 'MG-21'; readonly what: string }
+  | { readonly reason: 'mergeIntoReadOnlyTaskGroup'; readonly rule: 'MG-21'; readonly what: string; readonly taskGroupNames: readonly (string | null)[] }
   | { readonly reason: 'openInProgress'; readonly rule: 'OP-8'; readonly what: string }
   | { readonly reason: 'notValidated'; readonly rule: 'OP-5'; readonly what: string }
   | { readonly reason: 'unsavedEditsNotConfirmed'; readonly rule: 'OP-4'; readonly what: string }

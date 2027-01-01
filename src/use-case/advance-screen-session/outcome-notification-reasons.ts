@@ -4,7 +4,7 @@
 // @purity    pure
 
 import type { ChangeRefusal, ReplacementRefusal } from '../apply-document-change/apply-document-change'
-import { EDITOR_GROUP_REFUSAL_REASONS, type Refusal } from '../edit-document/edit-document'
+import { READ_ONLY_TASK_GROUP_REFUSAL, type Refusal } from '../edit-document/edit-document'
 import type { ScreenSession, SessionEvent } from './advance-screen-session'
 import type { FileFlowQuestion } from './file-flow-values'
 import { NOTIFICATION_DISPLAY_OF_REASON, type NotificationReason } from './notification-values'
@@ -47,9 +47,8 @@ interface RefusalSituation {
 }
 
 const REFUSAL_SITUATIONS: readonly RefusalSituation[] = [
-  { reason: 'RS-61', command: null, rule: 'GP-1', reasonCategory: EDITOR_GROUP_REFUSAL_REASONS.readOnly },
-  { reason: 'RS-61', command: null, rule: 'GP-7', reasonCategory: EDITOR_GROUP_REFUSAL_REASONS.readOnly },
-  { reason: 'RS-62', command: 'CM-107', rule: 'GP-1', reasonCategory: EDITOR_GROUP_REFUSAL_REASONS.userOnly },
+  { reason: 'RS-61', command: null, rule: 'GP-1', reasonCategory: READ_ONLY_TASK_GROUP_REFUSAL.reason },
+  { reason: 'RS-61', command: null, rule: 'GP-7', reasonCategory: READ_ONLY_TASK_GROUP_REFUSAL.reason },
   { reason: 'RS-54', command: 'CM-106', rule: 'FR-083' },
   { reason: 'RS-55', command: null, rule: 'HM-4' },
   { reason: 'RS-56', command: 'CM-36', rule: 'FR-009', reasonCategory: 'bothEndsAreOneTask' },

@@ -1773,13 +1773,6 @@
    }
   },
   {
-   "specTableRowId": "PR-33",
-   "label": {
-    "ja": "編集できるグループ",
-    "en": "Allowed Editor Group"
-   }
-  },
-  {
    "specTableRowId": "PR-55",
    "label": {
     "ja": "ハイパーリンク URL",
@@ -3996,12 +3989,16 @@
   {
    "specTableRowId": "RS-147",
    "text": {
-    "ja": "読み取り専用のタスクグループに書き込むことになるので、ファイルを合流していません。文書は変わっていません",
-    "en": "GRS did not merge the file, because the merge would write to a read-only task group. The document is unchanged."
+    "ja": "ファイルを合流していません。文書は変わっていません。現在の版の GRS は、使っている人が編集を許された人かどうかを確かめられないので、編集できる人を限ったタスクグループでは、だれが使っていても「編集権限が無い」として扱います。編集権限が無いため、次のタスクグループには、タスクの追加も上書きもできません",
+    "en": "GRS did not merge the file. The document is unchanged. The current version of GRS cannot check whether the person using GRS is allowed to edit, so in a task group with restricted editing, the current version of GRS treats everyone as having no permission to edit. As a result, GRS cannot add or overwrite tasks in the following task groups."
    },
    "nextStep": {
-    "ja": "合流するファイルのコピーから、読み取り専用のタスクグループに書き込むことになるタスクを削除して、もう一度合流させてください",
-    "en": "In a copy of the file, delete the tasks that the merge would write to the read-only task group, then merge the copy."
+    "ja": "合流させるファイルのコピーを作り、コピーから上のタスクグループを削除してください。次に、現在の文書を開いたままコピーを選び、「合流させる」を押してください",
+    "en": "Make a copy of the file to merge, and delete the task groups above from the copy. Then, with the current document open, select the copy and press Merge."
+   },
+   "line": {
+    "ja": "・{taskGroupName}",
+    "en": "• {taskGroupName}"
    }
   },
   {
@@ -4695,23 +4692,12 @@
   {
    "specTableRowId": "RS-61",
    "text": {
-    "ja": "このタスクグループは読み取り専用です（編集できるグループが設定されています）",
-    "en": "The task group is read-only (the task group has an allowed editor group)."
+    "ja": "編集を断りました。現在の版の GRS は、使っている人が編集を許された人かどうかを確かめられないので、編集できる人を限ったタスクグループでは、だれが使っていても「編集権限が無い」として扱います",
+    "en": "GRS refused the edit. The current version of GRS cannot check whether the person using GRS is allowed to edit, so in a task group with restricted editing, the current version of GRS treats everyone as having no permission to edit."
    },
    "nextStep": {
-    "ja": "編集できるグループの無いタスクグループへコピーしてから編集してください",
-    "en": "Copy the task group into a task group with no allowed editor group, then edit the copy."
-   }
-  },
-  {
-   "specTableRowId": "RS-62",
-   "text": {
-    "ja": "編集できるグループは人だけが変えられます",
-    "en": "Only a person can change the allowed editor group."
-   },
-   "nextStep": {
-    "ja": "プロパティパネルで、人に入れてもらってください",
-    "en": "Ask a person to set the allowed editor group in the Properties Panel."
+    "ja": "タスクを編集するときは、タスクだけをコピーし、編集できる人を限っていないタスクグループを選んで貼り付け、貼り付けたタスクを編集してください",
+    "en": "To edit the tasks, copy only the tasks, select a task group without restricted editing, paste the tasks, then edit the pasted tasks."
    }
   },
   {
@@ -8990,8 +8976,8 @@
   {
    "part": "readOnlyReason",
    "text": {
-    "ja": "修正できない: 読み取り専用のタスクグループ",
-    "en": "Cannot fix: read-only task group"
+    "ja": "修正できない: 編集権限が無い（現在の版の GRS は、使っている人がだれかを確かめられない）",
+    "en": "Cannot fix: no permission to edit (the current version of GRS cannot check who is using GRS)"
    }
   },
   {

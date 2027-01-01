@@ -699,8 +699,15 @@ function loopTaskLines(reason: string, names: ScreenViewReadings['loopTaskNames'
   return names.map(/** @purity pure */ (name) => filledOnce(lineWordOf(reason, 'line', language), { taskName: shownNameOf(name, language) }))
 }
 
+// Spec: MG-21, RS-147
 /** @purity pure */
-function toldNotification(raised: RaisedNotification, language: DisplayLanguage, readings: Pick<ScreenViewReadings, 'relayPageAddress' | 'unusableMspdiValue' | 'refusedSlopeLimit' | 'loopTaskNames'>): Notification {
+function mergeTaskGroupLines(reason: string, names: ScreenViewReadings['refusedMergeTaskGroupNames'], language: DisplayLanguage): readonly string[] {
+  if (reason !== 'RS-147' || names == null) return []
+  return names.map(/** @purity pure */ (name) => filledOnce(lineWordOf(reason, 'line', language), { taskGroupName: shownNameOf(name, language) }))
+}
+
+/** @purity pure */
+function toldNotification(raised: RaisedNotification, language: DisplayLanguage, readings: Pick<ScreenViewReadings, 'relayPageAddress' | 'unusableMspdiValue' | 'refusedSlopeLimit' | 'refusedMergeTaskGroupNames' | 'loopTaskNames'>): Notification {
   const relayPageAddress = readings.relayPageAddress ?? null
   const nextStep = reasonWord(raised.reason, 'nextStep', language, relayPageAddress)
   const link = reasonNextStepLink(raised.reason, language, relayPageAddress)
@@ -714,6 +721,7 @@ function toldNotification(raised: RaisedNotification, language: DisplayLanguage,
     text: fieldLimitText(mspdiValueNamedText(counted.text, readings.unusableMspdiValue), raised),
     nextSteps: [
       ...loopTaskLines(raised.reason, readings.loopTaskNames, language),
+      ...mergeTaskGroupLines(raised.reason, readings.refusedMergeTaskGroupNames, language),
       ...slopeLimitLines(raised.reason, readings.refusedSlopeLimit, language),
       ...(nextStep === NO_WORDS ? NO_NEXT_STEPS : [nextStep]),
     ],

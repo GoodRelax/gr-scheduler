@@ -732,6 +732,7 @@ export interface ScreenViewReadings extends ImportReferenceReadings, KeyNameRead
   readonly relayPageAddress?: string | null
   readonly unusableMspdiValue?: { readonly element: string; readonly value: string } | null | undefined
   readonly refusedSlopeLimit?: string | null | undefined
+  readonly refusedMergeTaskGroupNames?: readonly (string | null)[] | null | undefined
   readonly pointer: { readonly x: number; readonly y: number } | null
   readonly pointerRestedMs: number
   readonly hintTargetDwellMs: number

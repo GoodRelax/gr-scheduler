@@ -164,7 +164,7 @@ describe('a hidden reason stands no card (the T-233 display column, FR-076)', ()
     expect(after.notifications.currentNotificationDisplayState.kind).toBe('hidden')
   })
 
-  it.each(['RS-44', 'RS-46', 'RS-55', 'RS-62', 'RS-74'])('%s raised over a standing card changes nothing', (reason) => {
+  it.each(['RS-44', 'RS-46', 'RS-55', 'RS-74'])('%s raised over a standing card changes nothing', (reason) => {
     const before = stepped(emptyScreenSession, [raised('RS-1')])
     const after = stepped(before, [raised(reason)])
     expect(standingReasons(after)).toEqual(['RS-1'])

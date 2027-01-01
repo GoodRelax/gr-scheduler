@@ -242,7 +242,7 @@ describe('AM-32 issueDelayFixes -- the proposals land as one bundle, one undo st
     expect(proposals.length).toBeGreaterThan(1)
     const keys = proposals.map((row) => String(row['key']))
     const outcome = api.applyFixProposals(api.readStamp(), keys)
-    expect(outcome).toMatchObject({ isAccepted: false, refusal: { reason: 'taskGroupReadOnly' } })
+    expect(outcome).toMatchObject({ isAccepted: false, refusal: { reason: 'userNotConfirmedAsAllowedEditor' } })
     expect(state).toEqual(before)
   })
 

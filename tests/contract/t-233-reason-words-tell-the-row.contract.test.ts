@@ -133,8 +133,8 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   'RS-58': 'dd75b2719ebd631c',
   'RS-59': '0edcb42a6e93cf12',
   'RS-60': 'ff78eec8a946a712',
-  'RS-61': '8dcf97f03687cba4',
-  'RS-62': '7f577bba03b1b8dc',
+  // Why: CR-998 (BGQA177 Q4) -- read together: GRS cannot confirm the user as an allowed editor, so the edit is refused; the words tell why and the next step.
+  'RS-61': '6120a823d12dc6e5',
   'RS-65': '9082350bf4f03db5',
   'RS-66': 'd9e8487ac0fcf751',
   'RS-67': '1db866a6ad764aa2',
@@ -230,8 +230,8 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   'RS-145': 'f4058888b5925c61',
   // Why: CR-984 (BGQA170 Q1 = a) -- read together: the scene is a merge refused past the uid limit (MG-19), the words tell it and the next step.
   'RS-146': 'e89b3dc8f91fb169',
-  // Why: CR-994 (BGQA171 Q6, form a) -- read together: the scene is a merge refused for a read-only task group (MG-21), the words tell it and the next step.
-  'RS-147': '7cf25a4a5972b489',
+  // Why: CR-998 (BGQA177 Q4) -- read together: the scene is a merge refused for a task group with restricted editing (MG-21), the words tell it, its lines name the task groups, and the next step.
+  'RS-147': '12072c88a6a8b43f',
 }
 
 const fingerprintOf = (specTableRowId: string): string => {

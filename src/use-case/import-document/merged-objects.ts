@@ -109,9 +109,12 @@ function uidLimitRefusalOf(request: ImportRequest, highestAfter: number): Import
 
 // Spec: MG-21, GP-1
 /** @purity pure */
-function readOnlyRefusalOf(taskGroupId: string): ImportOutcome {
-  const what = `the merge would write to the read-only task group ${taskGroupId}`
-  return refuse({ reason: 'mergeIntoReadOnlyTaskGroup', rule: 'MG-21', what })
+function readOnlyRefusalOf(schedule: ScheduleData, writtenTaskGroupIds: ReadonlySet<string>): ImportOutcome | null {
+  const readOnlyIds = readOnlyTaskGroupIdsOf(schedule)
+  const hit = (schedule.taskGroups ?? []).filter((group) => readOnlyIds.has(group.id) && writtenTaskGroupIds.has(group.id))
+  if (hit.length === 0) return null
+  const what = `the merge would write to task groups that have allowedEditorIds: ${hit.map((group) => group.id).join(', ')}`
+  return refuse({ reason: 'mergeIntoReadOnlyTaskGroup', rule: 'MG-21', what, taskGroupNames: hit.map((group) => group.name ?? null) })
 }
 
 // Spec: T-032, MG-5, MG-20, FR-021
@@ -624,8 +627,8 @@ export function builtMerge(input: MergeInput): ImportOutcome {
 
   const context: MergeContext = { input, incomingProject: incoming.project, documentMergeCount, uids, taskGroupIdOf }
   const { tasks, writtenTaskGroupIds } = mergedTasks(current, incoming, context, tally)
-  const readOnlyId = [...readOnlyTaskGroupIdsOf(request.current.scheduleData)].find((id) => writtenTaskGroupIds.has(id))
-  if (readOnlyId !== undefined) return readOnlyRefusalOf(readOnlyId)
+  const readOnlyRefusal = readOnlyRefusalOf(request.current.scheduleData, writtenTaskGroupIds)
+  if (readOnlyRefusal !== null) return readOnlyRefusal
 
   const assignments = mergedAssignments(current, incoming, input, { task: uids.mergedUidOf, resource: resourceUidOf }, tally)
   if (tally.highWater > UID_CEILING) return uidLimitRefusalOf(request, tally.highWater)

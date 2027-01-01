@@ -2605,7 +2605,7 @@ const TELLING = (manner: string, reason: string): Frame =>
 // Why: the line words of a reason are forms with slots, so this frame fills every slot with an ASCII stand-in and
 // the case fills the form with the same stand-ins before it looks; {items} is the joined pieces, read as any text.
 const REPORT_LINE_SLOTS: Readonly<Record<string, string>> = {
-  successorName: 'a task', predecessorUid: '99', childName: 'a task', parentUid: '7', taskName: 'a task', value: '2027-02-30T08:00:00',
+  successorName: 'a task', predecessorUid: '99', childName: 'a task', parentUid: '7', taskName: 'a task', value: '2027-02-30T08:00:00', taskGroupName: 'a task group',
 }
 const IMPORT_REPORT_LINES = frameWith({
   root: rootWithSurface('Import Report Dialog'),
@@ -2623,7 +2623,11 @@ const PREDECESSOR_LOOP_TELLING = frameWith({
 const PARENT_LOOP_TELLING = frameWith({
   readings: sessionWith({ notifications: [{ manner: 'NT-1', reason: 'IV-4', affectedCount: null }], loopTaskNames: ['a task'] }),
 })
-const LINE_FRAMES: ReadonlySet<Frame> = new Set([IMPORT_REPORT_LINES, PREDECESSOR_LOOP_TELLING, PARENT_LOOP_TELLING])
+// Spec: RS-147, MG-21
+const REFUSED_MERGE_TELLING = frameWith({
+  readings: sessionWith({ notifications: [{ manner: 'NT-1', reason: 'RS-147', affectedCount: null }], refusedMergeTaskGroupNames: ['a task group'] }),
+})
+const LINE_FRAMES: ReadonlySet<Frame> = new Set([IMPORT_REPORT_LINES, PREDECESSOR_LOOP_TELLING, PARENT_LOOP_TELLING, REFUSED_MERGE_TELLING])
 const isReportLineField = (cell: { readonly section: string; readonly field: string }): boolean =>
   (cell.section === 'reasons' || cell.section === 'invariants') && /^line/.test(cell.field)
 const reportLineFramesShowing = (field: string, word: string, language: string): readonly { readonly what: string; readonly frame: Frame }[] => {
@@ -2657,6 +2661,7 @@ const FRAMES: readonly { readonly what: string; readonly frame: Frame }[] = (() 
     { what: 'the Import Report Dialog listing one line of each form (MR-18)', frame: IMPORT_REPORT_LINES },
     { what: 'the RS-140 refusal naming a task on the ring (MR-10)', frame: PREDECESSOR_LOOP_TELLING },
     { what: 'the IV-4 refusal naming a task on the parent loop (IMPS-933)', frame: PARENT_LOOP_TELLING },
+    { what: 'the RS-147 refusal naming a task group with restricted editing (MG-21)', frame: REFUSED_MERGE_TELLING },
     { what: 'a picked task group that is placed (MH-3 of table T-338)', frame: TASK_GROUP_PLACED },
     { what: 'the QN-12 chooser while parent tasks are armed', frame: PARENT_TASK_CHOICE(true) },
     { what: 'the QN-12 chooser while nothing is armed', frame: PARENT_TASK_CHOICE(false) },

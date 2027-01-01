@@ -132,7 +132,7 @@
           "isUrl": false
         },
         {
-          "place": "/scheduleData/taskGroups/*/allowedEditorGroupName",
+          "place": "/scheduleData/taskGroups/*/allowedEditorIds/*",
           "maxLength": 512,
           "isUrl": false
         },

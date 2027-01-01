@@ -1,4 +1,4 @@
-// File: t-275-the-editor-group-is-read-from-the-task-group-itself.contract.test: T-275 GP-2, IMPS-1992: a task group claims an editor group only by its own allowedEditorGroupName; no claim is open to all.
+// File: t-275-the-editor-group-is-read-from-the-task-group-itself.contract.test: T-275 GP-2, IMPS-1992: a task group limits the editing only by its own allowedEditorIds; without allowedEditorIds everyone can edit.
 
 import { describe, expect, it } from 'vitest'
 
@@ -24,19 +24,19 @@ const refusalsOn = (document: ReturnType<typeof familyUnder>): readonly (string 
     .filter((one) => one.taskUid === PARENT)
     .map((one) => (one as unknown as { refusal: string | null }).refusal ?? null)
 
-describe('T-275 -- the claim of an editor group', () => {
+describe('T-275 -- who can edit a task group', () => {
   // Spec: IMPS-1992
-  it('a task group that names an editor group makes its task read-only; one with no name leaves it open', () => {
+  it('a task group with allowedEditorIds refuses the edit of its task; one without allowedEditorIds leaves it open', () => {
     const claimed = refusalsOn(familyUnder({ readOnly: true }))
     expect(claimed.length, 'premise: the parent task is proposed a fix').toBeGreaterThan(0)
-    expect(claimed.every((one) => one === 'readOnly')).toBe(true)
+    expect(claimed.every((one) => one === 'userNotConfirmedAsAllowedEditor')).toBe(true)
     const open = refusalsOn(familyUnder({}))
     expect(open.length, 'premise: the parent task is proposed a fix').toBeGreaterThan(0)
     expect(open).toEqual(open.map(() => null))
   })
 
   // Spec: GP-2
-  it('a task group without a name of its own, nested under a claiming task group, is not read through it', () => {
+  it('a task group without allowedEditorIds of its own, nested under a task group with allowedEditorIds, stays open', () => {
     const nested = refusalsOn(familyUnder({ derivedUnder: 9 }, [span(9, '06-07', '06-11', { readOnly: true })]))
     expect(nested.length, 'premise: the parent task is proposed a fix').toBeGreaterThan(0)
     expect(nested).toEqual(nested.map(() => null))

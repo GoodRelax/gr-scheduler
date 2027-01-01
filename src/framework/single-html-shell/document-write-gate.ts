@@ -210,6 +210,24 @@ export function refusedSlopeLimitHoldOf() {
   }
 }
 
+// Spec: MG-21, RS-147
+/** @purity non-pure */
+export function refusedMergeTaskGroupsHoldOf() {
+  let names: readonly (string | null)[] | null = null
+  return {
+    /** @purity semi-pure-mutable */
+    read: (): readonly (string | null)[] | null => names,
+    /** @purity non-pure */
+    note: (taskGroupNames: readonly (string | null)[]): void => void (names = taskGroupNames),
+  }
+}
+
+/** @purity pure */
+function mergeTaskGroupNamesOf(refusal: ChangeRefusal | ReplacementRefusal): readonly (string | null)[] | null {
+  if (refusal.step !== 'WS-3' || refusal.reason !== 'importRefused') return null
+  return refusal.refusal.reason === 'mergeIntoReadOnlyTaskGroup' ? refusal.refusal.taskGroupNames : null
+}
+
 // Spec: IMPS-2122
 /** @purity pure */
 function slopeLimitOf(refusal: ChangeRefusal | ReplacementRefusal): number | null {
@@ -218,14 +236,16 @@ function slopeLimitOf(refusal: ChangeRefusal | ReplacementRefusal): number | nul
   return limits.length === 0 ? null : Math.min(...limits)
 }
 
-// Spec: IMPS-2122
+// Spec: IMPS-2122, MG-21
 /** @purity non-pure */
-function raiseWriteRefusal(hands: Pick<FrameLoopParts, 'raiseNotification' | 'refusedSlopeLimit' | 'readSession'>, refusal: ChangeRefusal | ReplacementRefusal): void {
+function raiseWriteRefusal(hands: Pick<FrameLoopParts, 'raiseNotification' | 'refusedSlopeLimit' | 'refusedMergeTaskGroups' | 'readSession'>, refusal: ChangeRefusal | ReplacementRefusal): void {
   const reason = reasonOfWriteRefusal(refusal)
   if (reason === null) return
   const limit = slopeLimitOf(refusal)
   const isLimitStanding = standingNotificationsIn(hands.readSession()).some((one) => one.reason === 'RS-86')
   if (limit !== null || !isLimitStanding) hands.refusedSlopeLimit.note(limit)
+  const taskGroupNames = mergeTaskGroupNamesOf(refusal)
+  if (taskGroupNames !== null) hands.refusedMergeTaskGroups.note(taskGroupNames)
   hands.raiseNotification(reason, null)
 }
 
