@@ -67,6 +67,8 @@ export interface OutsideFile extends StandInFile {
   gateNextRead(): () => void
   // Why: the next write waits until the returned release is called.
   gateNextWrite(): () => void
+  // Why: only the next read fails, so the copy of IMPS-2144 is missing while later reads succeed.
+  failNextRead(): void
   // Why: the save chooser empties the file it hands back, as a browser may.
   emptyOnChoose: boolean
   // Why: the write attempts that fail at close, counted from the next attempt (0 is the next); a failed write may leave the file empty.
@@ -80,6 +82,7 @@ export interface OutsideFile extends StandInFile {
 export function outsideFile(name: string, initial: Uint8Array, entry: object = {}): OutsideFile {
   let content: Uint8Array | null = initial
   let isHeld = false
+  let isNextReadFailing = false
   let readGate: Promise<void> | null = null
   let writeGate: Promise<void> | null = null
   const writes: Uint8Array[] = []
@@ -108,6 +111,7 @@ export function outsideFile(name: string, initial: Uint8Array, entry: object = {
       readGate = new Promise<void>((resolve) => (release = resolve))
       return release
     },
+    failNextRead: () => void (isNextReadFailing = true),
     gateNextWrite: () => {
       let release = (): void => undefined
       writeGate = new Promise<void>((resolve) => (release = resolve))
@@ -122,6 +126,10 @@ export function outsideFile(name: string, initial: Uint8Array, entry: object = {
       readGate = null
       if (gate !== null) await gate
       if (content === null) throw notFound()
+      if (isNextReadFailing) {
+        isNextReadFailing = false
+        throw new DOMException('The file is held by another program.', 'NotReadableError')
+      }
       if (isHeld) throw new DOMException('The file is held by another program.', 'NotReadableError')
       return readable()
     },

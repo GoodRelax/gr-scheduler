@@ -309,7 +309,7 @@ describe('item 16 -- FR-155: nothing of the fix window is written to the documen
     const settings = structuredClone(stage.loop.document().documentSettings)
     stage.browser.toSave.push(stage.file('chosen.json', new Uint8Array(0)))
     await stage.press('IC-157')
-    expect(stage.written).toEqual(['chosen.json'])
+    expect(stage.written).toEqual([])
     expect(stage.loop.document().documentSettings).toEqual(settings)
   })
 

@@ -49,8 +49,8 @@ const BD_1_NOT_STARTED =
   'タスクが未着手の間、`GRS` は最早開始と基準日の 00:00 の遅い方から計画期間だけ稼働時間を進めた瞬間を終了見込みとすること。'
 
 const REPORT_IDS: readonly string[] = specTable('T-347').rows.map((row) => row.id)
-const FIXED_IDS = ['DT-8', 'DT-1', 'DT-3', 'DT-9', 'DT-4']
-const MEASURED_IDS = ['DT-1', 'DT-3', 'DT-9', 'DT-5', 'DT-6', 'DT-10']
+const FIXED_IDS = ['DT-8', 'DT-1', 'DT-11', 'DT-3', 'DT-9', 'DT-4']
+const MEASURED_IDS = ['DT-1', 'DT-11', 'DT-3', 'DT-9', 'DT-5', 'DT-6', 'DT-10']
 
 const wordOf = (row: string): Words => {
   const found = WORDS.delayReportColumns.find((one) => one.specTableRowId === row)
@@ -69,7 +69,7 @@ describe('CR-856 C -- the manuscript these cases read', () => {
     expect(REQUIREMENTS).toContain(DQ_1_ROW)
   })
 
-  it('RW-9 measures DT-10 and gives it no default width setting; RW-10 still fixes the left five columns', () => {
+  it('RW-9 measures DT-10 and gives it no default width setting; RW-10 still fixes the left six columns', () => {
     expect(cellOf('T-346', 'RW-9', '定め')).toContain(RW_9_MEASURED)
     expect(cellOf('T-346', 'RW-9', '定め')).toContain(RW_9_NO_SETTING)
     expect(cellOf('T-346', 'RW-10', '定め')).toContain(RW_10_FIXED)
@@ -136,11 +136,11 @@ describe('IMPS-639 / RW-10 / RW-9 -- the opened report window', () => {
     expect(reportColumns().find((one) => one.column === 'DT-10')?.heading).toBe('終了見込み')
   })
 
-  it('the left five columns stay the fixed ones and DT-10 is not fixed', () => {
+  it('the left six columns stay the fixed ones and DT-10 is not fixed', () => {
     expect(reportColumns().filter((one) => one.isFixed).map((one) => one.column)).toEqual(FIXED_IDS)
   })
 
-  it('DT-10 is measured like DT-5 and DT-6: the measured columns are DT-1, DT-3, DT-9, DT-5, DT-6, DT-10', () => {
+  it('DT-10 is measured like DT-5 and DT-6: the measured columns are DT-1, DT-11, DT-3, DT-9, DT-5, DT-6, DT-10', () => {
     expect(reportColumns().filter((one) => one.widthSamples !== null).map((one) => one.column)).toEqual(MEASURED_IDS)
   })
 })

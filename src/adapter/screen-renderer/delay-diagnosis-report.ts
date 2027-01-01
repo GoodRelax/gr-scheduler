@@ -72,13 +72,14 @@ export {
 export type { DelayFixView } from './delay-fix-tables'
 import { exportNameBodyOf } from './open-modals'
 import { lagText } from './dependency-fields'
-import { taskTypeWordOf, taskTypeWordsIn, type SearchWindowView, type SearchRowView } from './search-window'
+import { STATE_GLYPHS, stateWordOf, taskTypeWordOf, taskTypeWordsIn, type SearchWindowView, type SearchRowView } from './search-window'
 import {
   ASSIGNEE_SEPARATOR,
   BLANK_SEARCH_VALUE,
   HIDE_VALUE,
   SHOW_VALUE,
   columnHeadingsOf,
+  compareStates,
   compareTaskTypes,
   comparePercentTexts,
   filteredRowsIn,
@@ -160,6 +161,7 @@ export const LINK_TYPE_ABBREVIATIONS: ReadonlyMap<number, string> = new Map(
 export const DELAY_REPORT_COLUMNS: readonly string[] = displayWords.delayReportColumns.map((entry) => entry.specTableRowId)
 
 const STATUS_COLUMN = 'DT-1'
+const PROGRESS_COLUMN = 'DT-11'
 
 const VISIBILITY_COLUMN = 'DT-8'
 
@@ -178,7 +180,7 @@ const ESTIMATED_FINISH_COLUMN = 'DT-10'
 const UNSEARCHED_COLUMNS: readonly string[] = ['DT-6', ESTIMATED_FINISH_COLUMN, 'DT-7', TASK_TYPE_COLUMN]
 
 // Spec: RW-9
-const MEASURED_COLUMNS: readonly string[] = ['DT-1', 'DT-3', TASK_TYPE_COLUMN, 'DT-5', 'DT-6', ESTIMATED_FINISH_COLUMN]
+const MEASURED_COLUMNS: readonly string[] = [STATUS_COLUMN, PROGRESS_COLUMN, 'DT-3', TASK_TYPE_COLUMN, 'DT-5', 'DT-6', ESTIMATED_FINISH_COLUMN]
 
 const WORD_COLUMNS_AT: readonly number[] = DELAY_REPORT_COLUMNS.flatMap((column, at) => (UNSEARCHED_COLUMNS.includes(column) ? [] : [at]))
 
@@ -204,26 +206,38 @@ export const DELAY_DIAGNOSIS_REPORT_EXTENSION = exportFormats.files.find((one) =
 export const COLUMNS_ONLY_LANGUAGE: DisplayLanguage = 'en'
 
 const STATUS_SYMBOLS: Readonly<Record<DelayReportStatus, string>> = {
-  'DG-1': '?',
-  suspicion: '',
-  omission: '',
+  'DG-1': '\u{1F7E3}',
+  suspicion: '\u{1F50D}',
+  omission: '\u{1F4DD}',
   'DG-2': '\u{1F525}',
-  'DG-3': '!!',
-  'DG-4': '!',
-  settled: '',
+  'DG-3': '\u203C\uFE0F',
+  'DG-4': '\u2757',
+  settled: '\u{1F622}',
 }
+
+type ProgressStatus = DelayReportRow['progressStatus']
+
+const PROGRESS_SYMBOLS: Readonly<Record<ProgressStatus, string>> = {
+  notStarted: '\u{1F518}',
+  inProgress: '\u27A1\uFE0F',
+  finished: '\u2705',
+  suspendedWithResumeDate: '\u23F8\uFE0F',
+  suspendedWithoutResumeDate: '\u{1F4A4}',
+}
+
+const PROGRESS_STATUSES = Object.keys(PROGRESS_SYMBOLS) as readonly ProgressStatus[]
 
 // Spec: DK-1, DK-2, DX-9
 const STATUS_ROW_OF_WORD: Readonly<Partial<Record<DelayReportStatus, string>>> = { suspicion: 'DK-1', omission: 'DK-2', settled: 'DX-9' }
 
-const STATUS_GLYPHS: Readonly<Record<DelayReportStatus, MarkGlyph | null>> = {
+const STATUS_GLYPHS: Readonly<Record<DelayReportStatus, MarkGlyph>> = {
   'DG-1': 'DG-1',
-  suspicion: null,
-  omission: null,
+  suspicion: 'suspicion',
+  omission: 'omission',
   'DG-2': 'DG-2',
   'DG-3': 'DG-3',
   'DG-4': 'PM-4',
-  settled: null,
+  settled: 'settled',
 }
 
 // Why: held by the shell and never saved (FR-134, FR-155 MUST NOT); the text size is the search panel's (CR-617 decision 3).
@@ -245,10 +259,9 @@ export interface DelayReportRowView extends SearchRowView {
   readonly isCurrent?: boolean
 }
 
-// Why: glyph null keeps a blank of the picture's width (a status with no picture); absent means no picture place.
 export interface DelayReportLine {
   readonly status: DelayReportStatus | null
-  readonly glyph?: MarkGlyph | null
+  readonly glyph?: MarkGlyph
   readonly text: string
 }
 
@@ -301,7 +314,7 @@ function statusWordOf(status: DelayReportStatus, language: DisplayLanguage): str
 /** @purity pure */
 function statusText(status: DelayReportStatus, language: DisplayLanguage): string {
   const symbol = STATUS_SYMBOLS[status]
-  return symbol === '' ? statusWordOf(status, language) : `${symbol} ${statusWordOf(status, language)}`
+  return `${symbol} ${statusWordOf(status, language)}`
 }
 
 // Spec: DT-1, RW-4, RW-6
@@ -537,6 +550,7 @@ function cellsOf(row: DelayReportRow, language: DisplayLanguage, times: ShownTim
   const isFinished = row.actualFinish !== null
   const startSide = times.dates.startSideOf(row.taskUid)
   const cells: Readonly<Record<string, string>> = {
+    [PROGRESS_COLUMN]: stateWordOf(row.progressStatus, language),
     'DT-1': statusWordOf(row.status, language),
     'DT-2': row.assigneeNames.join(ASSIGNEE_SEPARATOR),
     'DT-3': percentText(row.actualToPlannedDurationPercent),
@@ -559,6 +573,7 @@ function cellOf(shown: ShownTaskGroup, column: string): string {
 
 const REPORT_TABLE: TableColumns<ShownTaskGroup> = {
   values: {
+    [PROGRESS_COLUMN]: (shown) => [shown.row.progressStatus],
     'DT-1': (shown) => [shown.row.status],
     'DT-2': (shown) => (shown.row.assigneeNames.length === 0 ? [BLANK_SEARCH_VALUE] : shown.row.assigneeNames),
     'DT-3': (shown) => [cellOf(shown, 'DT-3')],
@@ -572,6 +587,7 @@ const REPORT_TABLE: TableColumns<ShownTaskGroup> = {
     [ESTIMATED_FINISH_COLUMN]: (shown) => shown.row.estimatedFinish,
   },
   orders: {
+    [PROGRESS_COLUMN]: compareStates,
     'DT-1': (a, b) => DELAY_REPORT_STATUSES.indexOf(a as DelayReportStatus) - DELAY_REPORT_STATUSES.indexOf(b as DelayReportStatus),
     'DT-3': comparePercentTexts,
     'DT-9': compareTaskTypes,
@@ -612,6 +628,7 @@ function shownTaskGroupsFrom(look: TableLook, all: readonly ShownTaskGroup[]): r
 function reportWidthSamplesIn(all: readonly ShownTaskGroup[], language: DisplayLanguage): (column: string) => readonly string[] | null {
   return /** @purity semi-pure-immutable */ (column) => {
     if (!MEASURED_COLUMNS.includes(column)) return null
+    if (column === PROGRESS_COLUMN) return PROGRESS_STATUSES.map((state) => stateWordOf(state, language))
     if (column === STATUS_COLUMN) return DELAY_REPORT_STATUSES.map((status) => statusWordOf(status, language))
     if (column === TASK_TYPE_COLUMN) return taskTypeWordsIn(language)
     return [...new Set(all.map((shown) => cellOf(shown, column)))]
@@ -619,16 +636,25 @@ function reportWidthSamplesIn(all: readonly ShownTaskGroup[], language: DisplayL
 }
 
 /** @purity pure */
+function isProgressStatus(value: string): value is ProgressStatus {
+  return Object.hasOwn(PROGRESS_SYMBOLS, value)
+}
+
+/** @purity pure */
 function reportLabelOf(column: string, value: string, language: DisplayLanguage): string {
   if (column === VISIBILITY_COLUMN) return visibilityLabelOf(value, language) ?? value
   if (column === TASK_TYPE_COLUMN) return taskTypeWordOf(value, language)
   if (value === BLANK_SEARCH_VALUE) return wordOf(BLANK_WORD, language)
+  if (column === PROGRESS_COLUMN && isProgressStatus(value)) return stateWordOf(value, language)
   return column === STATUS_COLUMN ? statusWordOf(value as DelayReportStatus, language) : value
 }
 
 // Spec: RW-6, DT-1, DT-9
 /** @purity pure */
 function markdownLabelOf(column: string, value: string, language: DisplayLanguage): string {
+  if (column === PROGRESS_COLUMN && isProgressStatus(value)) {
+    return `${PROGRESS_SYMBOLS[value]} ${reportLabelOf(column, value, language)}`
+  }
   return column === STATUS_COLUMN ? statusText(value as DelayReportStatus, language) : reportLabelOf(column, value, language)
 }
 
@@ -776,6 +802,7 @@ function reportRowViewsOf(view: TableView, found: readonly ShownTaskGroup[], mar
   return found.map((shown) => ({
     cells: shown.cells,
     glyph: STATUS_GLYPHS[shown.row.status],
+    progressGlyph: STATE_GLYPHS[shown.row.progressStatus],
     status: shown.row.status,
     isShown: checked.has(shown.row.taskUid),
     target: { kind: 'task', taskUid: shown.row.taskUid },
@@ -926,8 +953,10 @@ function markdownViewOf(view: TableView): TableView {
 }
 
 /** @purity pure */
-function markdownCellsOf(cells: readonly string[]): readonly string[] {
-  return cells.filter((_, at) => DELAY_REPORT_COLUMNS[at] !== VISIBILITY_COLUMN)
+function markdownCellsOf(shown: ShownTaskGroup): readonly string[] {
+  return MARKDOWN_COLUMNS.map((column) => column === PROGRESS_COLUMN
+    ? `${PROGRESS_SYMBOLS[shown.row.progressStatus]} ${cellOf(shown, column)}`
+    : cellOf(shown, column))
 }
 
 // Spec: RW-6, T-315
@@ -972,7 +1001,7 @@ export function delayDiagnosisReportMarkdownOf(
   const printed = markdownViewOf(view)
   const look = { word: window.panel.word, view: printed }
   const times = shownTimesOf(report, schedule, isTimeOfDayVisible, viewTimeZone)
-  const rows = shownTaskGroupsOf(look, all, language, times).map((shown) => ({ status: shown.row.status, cells: markdownCellsOf(shown.cells) }))
+  const rows = shownTaskGroupsOf(look, all, language, times).map((shown) => ({ status: shown.row.status, cells: markdownCellsOf(shown) }))
   const columns = shownFiltersOf(printed.columnFilters, DELAY_REPORT_COLUMNS).map((one) => ({
     heading: partWordOf(COLUMN_WORDS, one.column, language),
     condition: filterConditionText(one, (value) => markdownLabelOf(one.column, value, language)),

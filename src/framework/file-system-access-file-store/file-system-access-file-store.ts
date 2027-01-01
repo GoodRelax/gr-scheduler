@@ -338,6 +338,8 @@ async function copyWithinPress(handle: FileHandle): Promise<Uint8Array | null> {
 
 const MISSING_OPENED_FILE = 'the opened file is missing or cannot be read now, so it is not written (IMPS-2142)'
 
+const REFUSED_OPENED_FILE = 'the opened file was chosen for a backup, so it is not written (RS-123)'
+
 type ChangeCheck = { readonly ok: true; readonly compared: Uint8Array } | { readonly ok: false; readonly fault: FileStoreFault }
 
 // Spec: IMPS-2140, IMPS-2142, QN-21
@@ -461,15 +463,17 @@ function restoreFailed(writing: OpenedFileWriting, fileName: string, bytes: Uint
   return { ok: false, fault: fault('restoreFailed', `${fileName}: the content could not be written back, so it went to a download`) }
 }
 
-// Spec: IMPS-2141, IMPS-2143, IMPS-2144, IMPS-2145, IMPS-2140, DI-5, DI-6
+// Spec: IMPS-2141, IMPS-2143, IMPS-2144, IMPS-2145, IMPS-2140, DI-5, DI-6, RS-123
 /** @purity non-pure */
 async function writeChosenOpenedFile(writing: OpenedFileWriting, handle: FileHandle, write: ChosenFileWrite, copy: Uint8Array | null, openedName: string): Promise<FileWriting> {
   let current = await readBytesOf(handle)
-  if (current === null) return { ok: false, fault: fault('writeBroke', `${handle.name}: ${MISSING_OPENED_FILE}`) }
-  if (current.byteLength === 0 && copy !== null && copy.byteLength > 0) {
+  if (current?.byteLength === 0 && copy !== null && copy.byteLength > 0) {
     if ((await writeBytesToFile(handle, copy)) !== null) return restoreFailed(writing, openedName, copy)
     current = copy
   }
+  // Trap: refused only after the restores, or the file the chooser emptied stays empty (IMPS-2144).
+  if (write.isOpenedFileRefused === true) return await refusedOpenedFile(writing, handle, current, copy, openedName)
+  if (current === null) return { ok: false, fault: fault('writeBroke', `${handle.name}: ${MISSING_OPENED_FILE}`) }
   const base = writing.base
   const isChanged = base !== null && !isSameBytes(current, base) && !(copy === null && current.byteLength === 0)
   let compared = current
@@ -482,6 +486,17 @@ async function writeChosenOpenedFile(writing: OpenedFileWriting, handle: FileHan
   const written = await writing.saveToFile(handle, write.bytes, write.isBecomingOpenedFile, true)
   if (written.ok) return written
   return await restoredAfterFailedWrite(writing, handle, compared, openedName, written)
+}
+
+// Spec: IMPS-2144, IMPS-647, RS-123
+// Why: with no copy read, the content the document on the screen came from is the only content left to put back.
+/** @purity non-pure */
+async function refusedOpenedFile(writing: OpenedFileWriting, handle: FileHandle, current: Uint8Array | null, copy: Uint8Array | null, openedName: string): Promise<FileWriting> {
+  const base = writing.base
+  if (copy === null && current?.byteLength === 0 && base !== null && base.byteLength > 0) {
+    if ((await writeBytesToFile(handle, base)) !== null) return restoreFailed(writing, openedName, base)
+  }
+  return { ok: false, fault: fault('openedFileChosen', `${handle.name}: ${REFUSED_OPENED_FILE}`) }
 }
 
 // Spec: IMPS-2144

@@ -62,9 +62,9 @@ const withPanel = (patch: Partial<SearchWindowSession>): Pane => ({ ...TASK_PANE
 const withWidth = (column: string, width: number): Pane => ({ ...TASK_PANEL, panel: searchWindowWithColumnWidth(TASK_PANEL.panel, column, width) })
 
 const MEASURED_TASK_COLUMNS = ['SQ-5', 'SQ-11', 'SQ-14', 'SQ-3', 'SQ-4', 'SQ-12', 'SQ-13']
-const MEASURED_REPORT_COLUMNS = ['DT-1', 'DT-3', 'DT-9', 'DT-5', 'DT-6', 'DT-10']
+const MEASURED_REPORT_COLUMNS = ['DT-1', 'DT-11', 'DT-3', 'DT-9', 'DT-5', 'DT-6', 'DT-10']
 
-// Spec: FR-151, T-330, SV-18, RW-9, DT-1, DT-3, DT-9, DT-5, DT-6, DT-10
+// Spec: FR-151, T-330, SV-18, RW-9, DT-1, DT-11, DT-3, DT-9, DT-5, DT-6, DT-10
 describe('FR-151 T-330 SV-18 -- 見出しも値も省略記号で切られない最小の幅: only the columns whose text decides their width are measured', () => {
   it('the tasks table measures status, progress, task type and the date columns and no other', () => {
     const measured = viewOf(TASK_PANEL).columns.filter((one) => one.widthSamples !== null).map((one) => one.column)
@@ -76,7 +76,7 @@ describe('FR-151 T-330 SV-18 -- 見出しも値も省略記号で切られない
     expect(measured).toEqual(['SQ-9'])
   })
 
-  it('RW-9: the report measures DT-1, DT-3, DT-9, DT-5, DT-6 and DT-10 and no other', () => {
+  it('RW-9: the report measures DT-1, DT-11, DT-3, DT-9, DT-5, DT-6 and DT-10 and no other', () => {
     const measured = reportViewOf(OPENED_REPORT).columns.filter((one) => one.widthSamples !== null).map((one) => one.column)
     expect(measured).toEqual(MEASURED_REPORT_COLUMNS)
   })

@@ -2993,6 +2993,7 @@
               "taskName",
               "resourceNames",
               "diagnosisStatus",
+              "progressStatus",
               "planDates",
               "actualDates",
               "estimatedFinish",
@@ -3011,6 +3012,7 @@
              "taskName",
              "resourceNames",
              "diagnosisStatus",
+             "progressStatus",
              "planDates",
              "actualDates",
              "estimatedFinish",
@@ -3213,7 +3215,7 @@
       "ja": "値の一覧で印を外した値の語（表 T-330 の `SV-7`）。担当名の列では担当の名前、空のセルの項目（「（空白）」）は空の文字列。⚠️ 担当を改名すると、外した名前は何にも当たらなくなる —— 読み替えない"
      },
      "schemaNote": {
-      "en": "Only when type is \"values\". The values whose rows the filter hides: the status key listed below for a status column, and the cell text as the table shows the text for any other column. \"progressStatus\": \"notStarted\", \"inProgress\", \"suspendedWithResumeDate\", \"suspendedWithoutResumeDate\", \"finished\", \"delay\", and, while GRS shows Delay Diagnosis results, the diagnosis marks \"unreliable\", \"bottleneck\", \"bottleneckPath\"; \"diagnosisStatus\": \"unreliable\", \"suspicion\", \"omission\", \"bottleneck\", \"bottleneckPath\", \"delay\", \"finishedDelayContribution\"; \"taskType\": \"task\", \"milestone\"; \"resourceSelectionStatus\": \"selected\", \"notSelected\"."
+      "en": "Only when type is \"values\". The values whose rows the filter hides: the status key listed below for a status column, and the cell text as the table shows the text for any other column. \"progressStatus\": \"notStarted\", \"inProgress\", \"suspendedWithResumeDate\", \"suspendedWithoutResumeDate\", \"finished\", \"delay\", and, while GRS shows Delay Diagnosis results, the diagnosis marks \"unreliable\", \"bottleneck\", \"bottleneckPath\"; in delayDiagnosisReportWindow, \"progressStatus\" holds only \"notStarted\", \"inProgress\", \"suspendedWithResumeDate\", \"suspendedWithoutResumeDate\" and \"finished\"; \"diagnosisStatus\": \"unreliable\", \"suspicion\", \"omission\", \"bottleneck\", \"bottleneckPath\", \"delay\", \"finishedDelayContribution\"; \"taskType\": \"task\", \"milestone\"; \"resourceSelectionStatus\": \"selected\", \"notSelected\"."
      },
      "required": false,
      "schema": {

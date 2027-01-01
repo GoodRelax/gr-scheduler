@@ -345,6 +345,8 @@ export function atNextPaint(read: PaintRead): void {
 type TableWindowTyped = { readonly word: string | null; readonly changes: readonly SearchFilterChange[] }
 
 export interface WindowReaders {
+  readonly isReportTooltipStanding?: () => boolean
+  readonly dismissReportTooltip?: () => void
   readonly readFocusedWindow: () => WindowName | null
   readonly isFocusInPropertiesPanel: () => boolean
   readonly takeFilterChanges: () => readonly SearchFilterChange[]

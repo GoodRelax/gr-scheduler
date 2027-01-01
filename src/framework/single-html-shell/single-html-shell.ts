@@ -110,6 +110,10 @@ function windowReadersOf(read: () => WindowReaders | null) {
     /** @purity non-pure */
     takeResourceListInput: () => read()?.takeResourceListInput() ?? { word: null, changes: [] },
     /** @purity non-pure */
+    dismissReportTooltip: (): void => read()?.dismissReportTooltip?.(),
+    /** @purity semi-pure-mutable */
+    isReportTooltipStanding: (): boolean => read()?.isReportTooltipStanding?.() === true,
+    /** @purity non-pure */
     noteTextEntryFocus: (): boolean => read()?.noteTextEntryFocus() === true,
     /** @purity non-pure */
     takeBackTextEntry: (): boolean => read()?.takeBackTextEntry() === true,

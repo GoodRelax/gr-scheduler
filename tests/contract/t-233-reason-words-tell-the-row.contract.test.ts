@@ -211,6 +211,7 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   'RS-120': 'd9bf2d5401a0b109',
   'RS-121': '75e94ff522a3c0e8',
   'RS-122': 'a3f8d7519a2f30e5',
+  'RS-123': '6663aa58bd85d04b',
   // Why: CR-951 (BGQA138 Q1 = a) -- read together: the scenes are a field that refused characters over the column limit
   // (IMPS-2222 one character, IMPS-2223 the rest of a longer entry, IMPS-2224 a URL kept out whole), the words tell that limit.
   // Why: read again after the PR 318 check: RS-130 and RS-131 replace a standing notice instead of adding to it.

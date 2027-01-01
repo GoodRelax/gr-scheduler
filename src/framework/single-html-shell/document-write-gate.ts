@@ -340,6 +340,7 @@ export function replaceHeldDocumentAt(
   if (!outcome.ok) return outcome
   // Trap: roads outside a happening reach here, and nothing else clears the preview for them.
   parts.pointerPress.forgetPreview()
+  if (call.row === 'RD-1') parts.documentFileFlow.forgetUndoneFixTelling()
   const appliedEvent = appliedEventOfReplacement(call.row, parts.readHeld().document === parts.readSavedDocument())
   if (appliedEvent !== null) parts.sendToSession(appliedEvent, parts.readValues())
   if (OPEN_OR_NEW_ROWS.has(call.row)) parts.heldViewPlace.leaveStartupTemplate()

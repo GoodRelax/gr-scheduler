@@ -435,6 +435,13 @@ describe('AM-28 readTableRows(table, word, followsScreenFiltersAndSort) -- true 
     expect(listKeys(descending, false)).toEqual(listKeys(ascending, false))
   })
 
+  it('DT-11 filters by ordinary progress even when the diagnosis marks a delay', () => {
+    const document = withView(delayedDocument(), 'delayDiagnosisReport', { columnFilters: [columnFilter('progressStatus', ['inProgress'])] })
+    expect(reportKeys(document, false)).toEqual(expect.arrayContaining([701, 702]))
+    expect(reportKeys(document, true)).not.toContain(701)
+    expect(reportKeys(document, true)).not.toContain(702)
+  })
+
   it('T-372: a sort on DT-5 (planDates) orders the report by the start day, under true only', () => {
     const ascending = withView(delayedDocument(), 'delayDiagnosisReport', { columnSort: { column: 'planDates', direction: 'ascending' } })
     const descending = withView(delayedDocument(), 'delayDiagnosisReport', { columnSort: { column: 'planDates', direction: 'descending' } })

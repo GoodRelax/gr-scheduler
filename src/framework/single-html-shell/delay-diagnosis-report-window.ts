@@ -59,6 +59,7 @@ export interface ReportOutlets {
   readonly raiseCopyRefused: () => void
   readonly holdWindow: (window: DelayDiagnosisReportWindow | null) => void
   readonly writeView: (view: TableView) => void
+  readonly applyFixes?: (fixBundle: readonly FixProposalRow[]) => void
   readonly askFixWrite?: (writeForm: DelayFixWriteForm, fixBundle: readonly FixProposalRow[]) => void
   readonly jumpToFix?: (target: FixJumpCell) => void
 }
@@ -132,6 +133,7 @@ export function answerDelayDiagnosisReportEntry(
 function handOn(answer: NonNullable<ReturnType<typeof delayDiagnosisReportAfterEntry>>, outlets: ReportOutlets): true {
   outlets.writeView(answer.view)
   outlets.holdWindow(answer.window)
+  if (answer.asked?.kind === 'applyFixes') outlets.applyFixes?.(answer.asked.fixBundle)
   if (answer.asked?.kind === 'fixWrite') outlets.askFixWrite?.(answer.asked.writeForm, answer.asked.fixBundle)
   if (answer.asked?.kind === 'fixJump') outlets.jumpToFix?.(answer.asked.target)
   return true
@@ -173,6 +175,13 @@ export function answerReportEntry(parts: ReportEntryParts, entry: IconId, filter
     clipboard: parts.clipboard, holdWindow: windows.holdReport,
     askFileWrite: (writeForm) => parts.sendToSession({ type: 'documentFileWriteAsked', writeForm, fixBundle: null }, parts.readValues()),
     raiseCopyRefused: () => parts.raiseNotification(COPY_REFUSED_REASON, null),
+    /** @purity non-pure */
+    applyFixes: (fixBundle) => {
+      const session = parts.readSession()
+      const frame = parts.readValues()
+      if (session.fileFlow.currentFileOperationState.kind !== 'idle') return void parts.raiseNotification('RS-27', null)
+      if (frame !== null) documentFileFlow.applyCheckedFixes(fixBundle, frame)
+    },
     askFixWrite: (writeForm, fixBundle) => parts.sendToSession({ type: 'documentFileWriteAsked', writeForm: { kind: writeForm }, fixBundle }, parts.readValues()),
     /** @purity non-pure */
     jumpToFix: (cell) => {

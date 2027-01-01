@@ -203,7 +203,7 @@ describe(`T-331 -- ${T_331_TYPE_LEFT_OF_TASK}`, () => {
     const read = reportRead(stage)
     expect(read.columns.indexOf('DT-9') + 1).toBe(read.columns.indexOf('DT-4'))
     expect(read.fixed).toEqual(read.columns.slice(0, read.columns.indexOf('DT-4') + 1))
-    expect(read.fixed).toHaveLength(5)
+    expect(read.fixed).toHaveLength(6)
     const heading = headingsIn(stage.window() as FakeElement).find((one) => one.getAttribute('data-column') === 'DT-9')
     expect(heading?.textContent.trim()).toBe(reportHeading('DT-9', language))
     expectTypeCells(read, 'DT-9', language)

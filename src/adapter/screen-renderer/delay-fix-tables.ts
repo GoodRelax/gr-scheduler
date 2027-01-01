@@ -12,6 +12,7 @@ import {
   delayFixProposalCells,
   delayFixRowsInOrder,
   findingReasonRowOf,
+  isSameDay,
   isRecommendedDelayFix,
   isSearchWordFound,
   propertyRowOf,
@@ -33,6 +34,7 @@ import type { DocumentSettings } from '../../entity/document-model/document-sett
 import type { TableView } from '../../use-case/advance-screen-session/advance-screen-session'
 import displayWords from './display-words.json'
 import exportFormats from './export-formats.json'
+import helpRoster from './help-roster.json'
 import propertyItems from './property-items.json'
 import type { CommandItem, DisplayLanguage, IconId } from './screen-renderer'
 import {
@@ -68,6 +70,7 @@ import {
   type TableColumns,
   type TableRowCells,
 } from './search-table-filters'
+import { keysWords } from './tooltips'
 import {
   clearEntryOf,
   dateText,
@@ -83,6 +86,9 @@ import {
   type WindowTable,
 } from './table-window'
 
+// Why: the key name of every word comes from keysWords, so a key name per system changes in that one place.
+const SAVE_KEYS = helpRoster.entries.find((entry) => entry.table === 'T-036' && entry.row === 'SK-11')?.keys ?? null
+
 export const CHECK_MARK = '\u2713'
 
 export const FIX_CHECK_COLUMN = 'FM-1'
@@ -91,7 +97,7 @@ export type DelayReportTable = 'diagnosis' | 'proposals' | 'log'
 
 export type FixTable = Exclude<DelayReportTable, 'diagnosis'>
 
-export type DelayFixWriteForm = 'beforeFixOverwrite' | 'beforeFixBackup'
+export type DelayFixWriteForm = 'beforeFixBackup'
 
 // Why: never saved (FR-155 MUST NOT); each fix table keeps its own view, and picks are proposeDelayFixes' checks by row key.
 export interface DelayFixWindowValues {
@@ -123,7 +129,6 @@ export const NO_DELAY_FIX_VALUES: DelayFixWindowValues = {
   at: null,
 }
 
-// Why: a choice answers by its key, never by its place; dateNote is the cell's text drawn after the date field (FM-8).
 export interface DelayFixCellView {
   readonly key: string
   readonly check: 'on' | 'off' | 'held' | 'disabled' | 'none'
@@ -147,6 +152,7 @@ export interface DelayFixFooterView {
 
 // Why: a step that asks the shell for more than a window and a view: a save before a fix bundle, or a jump.
 export type DelayReportAsk =
+  | { readonly kind: 'applyFixes'; readonly fixBundle: readonly FixProposalRow[] }
   | { readonly kind: 'fixWrite'; readonly writeForm: DelayFixWriteForm; readonly fixBundle: readonly FixProposalRow[] }
   | { readonly kind: 'fixJump'; readonly target: SearchRowView['target'] }
 
@@ -233,7 +239,7 @@ export function delayDiagnosisReportWithFixHeading<W extends DelayFixHoldingWind
 const DIAGNOSIS_ENTRY: IconId = 'IC-154'
 const PROPOSALS_ENTRY: IconId = 'IC-155'
 const LOG_ENTRY: IconId = 'IC-156'
-const OVERWRITE_FIX_ENTRY: IconId = 'IC-157'
+const APPLY_FIXES_ENTRY: IconId = 'IC-157'
 const BACKUP_FIX_ENTRY: IconId = 'IC-158'
 const ADOPT_ALL_ENTRY: IconId = 'IC-166'
 const FIX_LOG_TSV_ENTRY: IconId = 'IC-169'
@@ -244,11 +250,6 @@ const TABLE_OF_ENTRY: { readonly [entry: IconId]: DelayReportTable } = {
   [DIAGNOSIS_ENTRY]: 'diagnosis',
   [PROPOSALS_ENTRY]: 'proposals',
   [LOG_ENTRY]: 'log',
-}
-
-const WRITE_FORM_OF_ENTRY: { readonly [entry: IconId]: DelayFixWriteForm } = {
-  [OVERWRITE_FIX_ENTRY]: 'beforeFixOverwrite',
-  [BACKUP_FIX_ENTRY]: 'beforeFixBackup',
 }
 
 const STEP_OF_ENTRY: { readonly [entry: IconId]: number } = { [PREVIOUS_FIX_ENTRY]: -1, [NEXT_FIX_ENTRY]: 1 }
@@ -270,8 +271,6 @@ const FIX_JUMP_COLUMN = 'FM-5'
 const FIX_TASK_TYPE_COLUMN = 'FM-9'
 
 const FIX_DATE_COLUMN = 'FM-2'
-
-const FIX_AFTER_COLUMN = 'FM-8'
 
 const FIX_WORD_COLUMNS: readonly string[] = ['FM-4', 'FM-5', 'FM-6']
 
@@ -528,7 +527,7 @@ function fixTargetOf(shown: ShownFixRow): SearchRowView['target'] {
 
 // Spec: FM-1, FM-8, T-373
 /** @purity pure */
-function fixCellViewOf(shown: ShownFixRow, row: FixProposalRow, values: DelayFixWindowValues, words: FixWords): DelayFixCellView {
+function fixCellViewOf(row: FixProposalRow, values: DelayFixWindowValues, words: FixWords): DelayFixCellView {
   const isOpen = row.refusalReason === null
   const isDated = isOpen && row.fixType === 'suggestedDate'
   return {
@@ -539,7 +538,7 @@ function fixCellViewOf(shown: ShownFixRow, row: FixProposalRow, values: DelayFix
       : null,
     blankChoice: words.cells.choosePlaceholder,
     date: isDated ? (row.after?.type === 'dateTime' ? row.after.dateTime : row.suggestedDay) : null,
-    dateNote: isDated ? fixCellOf(shown, FIX_AFTER_COLUMN) : null,
+    dateNote: isDated && row.after?.type === 'dateTime' && isSameDay(row.after.dateTime, row.suggestedDay) ? words.cells.suggested : null,
     isCurrent: values.at === row.key,
   }
 }
@@ -553,7 +552,7 @@ function fixRowViewsOf(found: readonly ShownFixRow[], values: DelayFixWindowValu
       glyph: null,
       status: null,
       target: fixTargetOf(shown),
-      fix: row === null ? null : fixCellViewOf(shown, row, values, words),
+      fix: row === null ? null : fixCellViewOf(row, values, words),
     }
   })
 }
@@ -571,7 +570,7 @@ const REASON_ROW_WORDS: ReadonlyMap<string, LanguageWord> = new Map(displayWords
 /** @purity pure */
 function delayFixTellingText(telling: DelayFixTelling, words: FixWords): string {
   const language = words.language
-  if (telling.kind === 'fixed') return filled(fixWordOf('fixedTelling', language), { n: telling.count })
+  if (telling.kind === 'fixed') return filled(fixWordOf('fixedTelling', language), { n: telling.count, saveKey: keysWords(SAVE_KEYS, language) ?? '' })
   const row = `${words.cells.findingOf(telling.row)} / ${words.cells.taskNameOf(telling.row.taskUid)}`
   return filled(fixWordOf('refusedTelling', language), { row, reason: rowWordOf(REASON_ROW_WORDS, telling.reason, language) })
 }
@@ -584,9 +583,9 @@ function delayFixFooterOf(values: DelayFixWindowValues, tables: DelayFixTables, 
   if (values.table !== 'proposals') return null
   const count = delayFixBundleOf(tables.proposals).length
   const adoptAll = { ...entryOf(ADOPT_ALL_ENTRY, language), isEnabled: tables.proposals.some(isAdoptable) }
-  const writes = [OVERWRITE_FIX_ENTRY, BACKUP_FIX_ENTRY].map((icon) => ({ ...entryOf(icon, language), isEnabled: count > 0 }))
+  const fixEntries = [APPLY_FIXES_ENTRY, BACKUP_FIX_ENTRY].map((icon) => ({ ...entryOf(icon, language), isEnabled: count > 0 }))
   const telling = tables.telling === undefined || tables.telling === null ? null : delayFixTellingText(tables.telling, words)
-  return { count: filled(fixWordOf('fixCount', language), { n: count }), entries: [adoptAll, ...writes], telling }
+  return { count: filled(fixWordOf('fixCount', language), { n: count }), entries: [adoptAll, ...fixEntries], telling }
 }
 
 // Spec: RW-14
@@ -625,13 +624,18 @@ export interface DelayFixView {
   readonly walkCounter: string
   readonly fixFooter: DelayFixFooterView | null
   readonly fixTable: FixTable | null
+  readonly dateWidthSample?: DelayFixCellView
 }
 
 /** @purity pure */
 export function delayFixViewOf(values: DelayFixWindowValues, tables: DelayFixTables, words: FixWords): DelayFixView {
   const language = words.language
   const walk = delayFixWalkOf(values, tables, words)
+  const dated = values.table === 'proposals'
+    ? tables.proposals.find((row) => row.fixType === 'suggestedDate' && row.refusalReason === null)
+    : undefined
   return {
+    ...(dated && { dateWidthSample: { ...fixCellViewOf(dated, values, words), dateNote: words.cells.suggested } }),
     tabEntries: delayReportTabEntriesOf(values, tables, language),
     tabCounts: { [PROPOSALS_ENTRY]: tables.proposals.length, [LOG_ENTRY]: tables.log.length },
     walkEntries: walk.entries,
@@ -766,15 +770,6 @@ function stepAfterWalk(window: DelayDiagnosisReportWindow, view: TableView, step
   return { window: moved, view, asked: { kind: 'fixJump', target: fixTargetOf({ row, cells: [], columns: [], blankWord: '' }) } }
 }
 
-// Spec: RW-12, FR-155, T-290
-/** @purity pure */
-function stepAfterFixWrite(window: DelayDiagnosisReportWindow, view: TableView, writeForm: DelayFixWriteForm, tables: DelayFixTables): DelayReportStep | null {
-  const values = delayFixValuesOf(window)
-  const fixBundle = delayFixBundleOf(tables.proposals)
-  if (values.table !== 'proposals' || fixBundle.length === 0) return null
-  return { window, view, asked: { kind: 'fixWrite', writeForm, fixBundle } }
-}
-
 // Why: RW-18 writes no document, so no undo step (FR-155); inert with nothing to tick (FR-092); remade once (RW-16).
 /** @purity pure */
 function stepAfterAdoptAll(window: DelayDiagnosisReportWindow, view: TableView, tables: DelayFixTables): DelayReportStep | null {
@@ -795,8 +790,13 @@ export function delayFixStepAfterEntry(
   const table = TABLE_OF_ENTRY[entry]
   if (table !== undefined) return table === 'log' && tables.log.length === 0 ? null : { window: windowOnTable(window, table), view }
   if (entry === ADOPT_ALL_ENTRY) return stepAfterAdoptAll(window, view, tables)
-  const writeForm = WRITE_FORM_OF_ENTRY[entry]
-  if (writeForm !== undefined) return stepAfterFixWrite(window, view, writeForm, tables)
+  if (entry === APPLY_FIXES_ENTRY || entry === BACKUP_FIX_ENTRY) {
+    const fixBundle = delayFixBundleOf(tables.proposals)
+    if (delayFixValuesOf(window).table !== 'proposals' || fixBundle.length === 0) return null
+    return entry === APPLY_FIXES_ENTRY
+      ? { window, view, asked: { kind: 'applyFixes', fixBundle } }
+      : { window, view, asked: { kind: 'fixWrite', writeForm: 'beforeFixBackup', fixBundle } }
+  }
   const step = STEP_OF_ENTRY[entry]
   return step === undefined ? null : stepAfterWalk(window, view, step, tables, words)
 }

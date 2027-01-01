@@ -148,8 +148,8 @@ describe('SCN-244 and SCN-249 -- a file GRS cannot read now, or that is gone, is
 })
 
 // Spec: IMPS-2140, IC-157, FR-155
-describe('SCN-245 -- the save before a fix asks about the outside change too', () => {
-  it('asks QN-21 on IC-157; No writes nothing and fixes nothing', async () => {
+describe('SCN-245 -- the save after applying fixes asks about the outside change', () => {
+  it('SCN-787 declining QN-21 on save leaves the applied fixes unsaved', async () => {
     const built = await shellStage({ document: ONE_PARENT(), dom: true })
     const plan = outsideFile('plan.json', new Uint8Array(0))
     built.browser.toSave.push(plan)
@@ -162,10 +162,62 @@ describe('SCN-245 -- the save before a fix asks about the outside change too', (
     plan.set(outside)
     const scheduleBefore = JSON.stringify(built.loop.document().scheduleData)
     await pressEntry(built, 'IC-157')
+    expect(questionOf(bench)).toBeNull()
+    expect(plan.bytes()).toEqual(outside)
+    const fixed = JSON.stringify(built.loop.document().scheduleData)
+    expect(fixed).not.toBe(scheduleBefore)
+    await built.save()
     expect(questionOf(bench)).toBe(QN_21)
     await built.answer('cancel')
     expect(plan.bytes()).toEqual(outside)
+    expect(JSON.stringify(built.loop.document().scheduleData)).toBe(fixed)
+    expect(built.loop.hasUnsavedEdits()).toBe(true)
+  })
+})
+
+// Spec: SX-3, RW-15, IMPS-647, IMPS-648, IMPS-2144, RS-123
+describe('SCN-799 and SCN-800 -- a backup is never written into the opened file', () => {
+  it.each([false, true])('the opened file is refused with RS-123 and keeps its content (the chooser empties it: %s)', async (isEmptied) => {
+    const built = await shellStage({ document: ONE_PARENT(), dom: true })
+    const plan = outsideFile('plan.json', new Uint8Array(0))
+    built.browser.toSave.push(plan)
+    await built.save()
+    const bench = { built, plan } as unknown as ReopenBench
+    await diagnosisStarted({ built, target: null })
+    await pressEntry(built, 'IC-155')
+    const held = new Uint8Array(plan.bytes())
+    const scheduleBefore = JSON.stringify(built.loop.document().scheduleData)
+    plan.emptyOnChoose = isEmptied
+    built.browser.toSave.push(chosenOnSave(plan))
+    await pressEntry(built, 'IC-158')
+    expect(questionOf(bench)).toBeNull()
+    expect(isShownIn(bench, 'RS-123')).toBe(true)
+    expect(plan.bytes()).toEqual(held)
     expect(JSON.stringify(built.loop.document().scheduleData)).toBe(scheduleBefore)
+    expect(built.loop.hasUnsavedEdits()).toBe(false)
+    const copy = outsideFile('backup.json', new Uint8Array(0))
+    built.browser.toSave.push(copy)
+    await pressEntry(built, 'IC-158')
+    expect(copy.writes, 'the checks were kept, so the next press writes the backup').toHaveLength(1)
+    expect(JSON.stringify(built.loop.document().scheduleData)).not.toBe(scheduleBefore)
+    expect(plan.bytes()).toEqual(held)
+  })
+
+  it('IMPS-2144: a file the chooser emptied, with no copy read, gets the opened content back before RS-123', async () => {
+    const built = await shellStage({ document: ONE_PARENT(), dom: true })
+    const plan = outsideFile('plan.json', new Uint8Array(0))
+    built.browser.toSave.push(plan)
+    await built.save()
+    const bench = { built, plan } as unknown as ReopenBench
+    await diagnosisStarted({ built, target: null })
+    await pressEntry(built, 'IC-155')
+    const opened = new Uint8Array(plan.bytes())
+    plan.emptyOnChoose = true
+    plan.failNextRead()
+    built.browser.toSave.push(chosenOnSave(plan))
+    await pressEntry(built, 'IC-158')
+    expect(isShownIn(bench, 'RS-123')).toBe(true)
+    expect(plan.bytes()).toEqual(opened)
   })
 })
 

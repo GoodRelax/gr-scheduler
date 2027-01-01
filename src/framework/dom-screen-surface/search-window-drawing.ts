@@ -54,6 +54,8 @@ import {
 } from './table-window-reading'
 export { SEARCH_WORD_FIELD_ATTRIBUTE, filterChangeWatch, typedWordWatch, tableKeyOf } from './table-window-reading'
 import {
+  columnWidthPx,
+  widthOf,
   searchTableElement,
   unmeasuredSizing,
   rowsPlaced,
@@ -71,6 +73,7 @@ type SearchRowView = SearchWindowView['rows'][number]
 
 export interface DrawnRow {
   readonly cells: readonly string[]
+  readonly progressGlyph?: SearchRowView['glyph']
   readonly glyph?: SearchRowView['glyph']
   readonly isShown?: boolean
   readonly target?: SearchRowView['target']
@@ -98,6 +101,7 @@ export type TableWindowView = Omit<SearchWindowView, 'table' | 'rows'> & {
   readonly walkEntries?: readonly CommandItem[]
   readonly walkCounter?: string
   readonly fixFooter?: FixFooter | null
+  readonly dateWidthSample?: FixCell
   readonly fixTable?: 'proposals' | 'log' | null
   readonly rowRevealed?: { readonly at: number; readonly count: number } | null
 }
@@ -108,7 +112,7 @@ export interface TableWindowIdentity {
   readonly visibilityColumn: string
 }
 
-export type DrawnTable = Pick<TableWindowView, 'columns' | 'rows' | 'jumpAt' | 'glyphAt' | 'showAt' | 'showHeading' | 'chosenAt' | 'fixTable'>
+export type DrawnTable = Pick<TableWindowView, 'columns' | 'rows' | 'jumpAt' | 'glyphAt' | 'showAt' | 'showHeading' | 'chosenAt' | 'fixTable' | 'dateWidthSample'>
 
 const SEARCH_WINDOW_ROLE = 'Search Window'
 
@@ -138,12 +142,7 @@ const DELAY_FIX_FOOTER_ROLE = 'Delay Fix Footer'
 
 const DELAY_FIX_TELLING_ROLE = 'Delay Fix Telling'
 
-// Why: the entries line wraps between items as RW-4's summary does; the RW-17 telling takes its own line under it (RW-12).
-const FIX_FOOTER_STYLE = 'flex:none;display:flex;flex-direction:column;row-gap:0.25em;padding:0.25em 0.5em;'
-
-const FIX_FOOTER_LINE_STYLE = 'display:flex;flex-wrap:wrap;align-items:center;column-gap:0.5em;row-gap:0.25em;'
-
-const FIX_LINE_STYLE = 'flex:none;display:flex;align-items:center;column-gap:0.5em;padding:0.25em 0.5em;'
+const FIX_LINE_STYLE = 'flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:0.25em 0.5em;padding:0.25em 0.5em;'
 
 export const UID_JOIN = ','
 
@@ -327,7 +326,7 @@ function aboveTableElements(host: Document, view: TableWindowView, fontPx: numbe
 function wordedEntry(host: Document, item: CommandItem, anchors: Map<string, HTMLElement>, role: string, count?: number): HTMLElement {
   const entry = anchoredEntry(host, item, anchors, role)
   entry.append(count === undefined ? item.label : `${item.label} (${count})`)
-  entry.setAttribute('style', (entry.getAttribute('style') ?? '') + 'width:auto;padding:0 0.5em;white-space:nowrap;justify-content:flex-start;')
+  entry.setAttribute('style', (entry.getAttribute('style') ?? '') + 'width:auto;flex:none;padding:0 0.5em;white-space:nowrap;justify-content:flex-start;')
   return entry
 }
 
@@ -341,13 +340,31 @@ function toolEntry(host: Document, item: CommandItem, at: EntryPlace): HTMLEleme
   return entry
 }
 
-// Spec: RW-11
+// Spec: RW-11, RW-12, RW-17, RW-20
 /** @purity non-pure */
 function fixTabsElements(host: Document, view: TableWindowView, at: EntryPlace): readonly HTMLElement[] {
   if (view.tabEntries === undefined) return []
   const tabs = made(host, 'div', FIX_LINE_STYLE + `font-size:${at.fontPx}px;`)
   tabs.replaceChildren(...view.tabEntries.map((item) => wordedEntry(host, item, at.anchors, at.role, view.tabCounts?.[item.icon])))
-  return [tabs]
+  const actions = view.fixFooter
+  if (!actions) return [tabs]
+  const band = part(host, 'div', DELAY_FIX_FOOTER_ROLE, `flex:none;display:flex;flex-direction:column;font-size:${at.fontPx}px;`)
+  const divider = made(host, 'span', 'height:1em;border-left:1px solid currentColor;flex:none;')
+  divider.setAttribute('aria-hidden', 'true')
+  tabs.append(divider)
+  if (actions.count !== '') {
+    const count = made(host, 'span', 'white-space:nowrap;flex:none;')
+    count.textContent = actions.count
+    tabs.append(count)
+  }
+  for (const item of actions.entries) tabs.append(wordedEntry(host, item, at.anchors, at.role))
+  band.append(tabs)
+  if (actions.telling !== null) {
+    const telling = part(host, 'div', DELAY_FIX_TELLING_ROLE, 'white-space:normal;overflow-wrap:anywhere;padding:0 0.5em;')
+    telling.textContent = actions.telling
+    band.append(telling)
+  }
+  return [band]
 }
 
 // Spec: RW-14, IC-159, IC-160
@@ -357,25 +374,6 @@ function walkElements(host: Document, view: TableWindowView, anchors: Map<string
   const counter = made(host, 'span', 'flex:none;white-space:nowrap;padding:0 0.5em;')
   counter.textContent = view.walkCounter ?? ''
   return [...view.walkEntries.map((item) => anchoredEntry(host, item, anchors, role)), counter]
-}
-
-// Spec: RW-12, RW-17, IC-166, IC-157, IC-158
-/** @purity non-pure */
-function fixFooterElements(host: Document, footer: FixFooter | null | undefined, at: EntryPlace): readonly HTMLElement[] {
-  if (footer === undefined || footer === null) return []
-  const band = part(host, 'div', DELAY_FIX_FOOTER_ROLE, FIX_FOOTER_STYLE + `font-size:${at.fontPx}px;`)
-  const count = made(host, 'span', 'white-space:nowrap;')
-  count.textContent = footer.count
-  const line = made(host, 'div', FIX_FOOTER_LINE_STYLE)
-  line.replaceChildren(count, ...footer.entries.map((item) => wordedEntry(host, item, at.anchors, at.role)))
-  if (footer.telling === null) {
-    band.replaceChildren(line)
-    return [band]
-  }
-  const telling = part(host, 'div', DELAY_FIX_TELLING_ROLE, '')
-  telling.textContent = footer.telling
-  band.replaceChildren(line, telling)
-  return [band]
 }
 
 // Spec: U-64, U-66, FR-134, FR-151, T-330, T-346
@@ -395,15 +393,12 @@ export function searchWindowElement(
     return panel
   }
   const menu = view.filterMenu === null ? [] : [searchFilterMenuElement(host, view.filterMenu, placed.fontPx, anchors, placed.box.height)]
-  // Trap: redrawInPlace finds the table by its data-table-box mark; the fix footer (RW-12) stands under it.
   const rows = placed.rows ?? rowsShownAtOpen(view.rows.length, placed.box.height, rowPxGuessOf(placed.fontPx))
   const table = searchTableElement(host, view, placed.fontPx, placed.sizing ?? unmeasuredSizing(placed.fontPx), rows)
-  const footer = fixFooterElements(host, view.fixFooter, { fontPx: placed.fontPx, anchors, role })
-  panel.replaceChildren(title, ...aboveTableElements(host, view, placed.fontPx, anchors, role), ...menu, table, ...footer)
+  panel.replaceChildren(title, ...aboveTableElements(host, view, placed.fontPx, anchors, role), ...menu, table)
   return panel
 }
 
-// Spec: RW-12
 /** @purity semi-pure-mutable */
 export function tableBoxIn(window: Element): Element | null {
   return window.querySelector(`[${TABLE_BOX_ATTRIBUTE}]`) ?? window.lastElementChild
@@ -420,7 +415,8 @@ export function filterMenuPlaceIn(window: Element | null, column: string): Filte
   const frame = window.getBoundingClientRect()
   const shown = tableBox.getBoundingClientRect()
   const heading = cell.getBoundingClientRect()
-  const scrolled = cell.hasAttribute(FIXED_COLUMN_ATTRIBUTE) ? 0 : ((tableBox as Partial<HTMLElement>).scrollLeft ?? 0)
+  const isFixed = cell.hasAttribute(FIXED_COLUMN_ATTRIBUTE) && !tableBox.hasAttribute('data-report-unpinned')
+  const scrolled = isFixed ? 0 : ((tableBox as Partial<HTMLElement>).scrollLeft ?? 0)
   return {
     frameLeft: frame.left,
     frameTop: frame.top,
@@ -457,6 +453,36 @@ function tableRowsReadIn(drawnBox: HTMLElement): ReadonlyMap<number, number> {
   return read
 }
 
+// Why: the three tables of the report window, and no other window's, are the DT and FM columns (T-347, T-374).
+/** @purity pure */
+export function isReportColumn(column: string): boolean {
+  return column.startsWith('DT-') || column.startsWith('FM-')
+}
+
+// Spec: RW-10, IMPS-691
+/** @purity pure */
+export function canPinReportColumns(clientWidthPx: number, fixedWidthPx: number): boolean {
+  return clientWidthPx - fixedWidthPx >= NOT_STORED_SEARCH_WINDOW_SIZES['S-476']
+}
+
+// Spec: RW-10, IMPS-691
+/** @purity non-pure */
+function setReportPinning(box: HTMLElement, table: DrawnTable, sizing: ColumnSizing): void {
+  if (!table.columns.some((column) => isReportColumn(column.column))) return
+  const fixedWidths = table.columns.filter((column) => column.isFixed).map((column) => columnWidthPx(column, sizing))
+  const clientWidthPx = box.clientWidth
+  if (!clientWidthPx) return
+  const canPin = canPinReportColumns(clientWidthPx, widthOf(fixedWidths))
+  const isPinned = !box.hasAttribute('data-report-unpinned')
+  if (canPin === isPinned) return
+  if (canPin) box.removeAttribute('data-report-unpinned')
+  else box.setAttribute('data-report-unpinned', 'true')
+  for (const name of [TABLE_PANES.corner, TABLE_PANES.fixedRows]) {
+    const pane = box.querySelector<HTMLElement>(`[${TABLE_PANE_ATTRIBUTE}="${name}"]`)
+    if (pane) pane.style.position = canPin ? 'sticky' : 'relative'
+  }
+}
+
 // Spec: IMPS-2059, IMPS-2055, RW-19
 // Why: a scroll tells the shell, so the part under a still pointer is read again at the next paint.
 /** @purity non-pure */
@@ -464,6 +490,12 @@ export function tableRowsKeeper(host: Document, onRowsMoved: () => void) {
   let rowPxFor = ''
   let box: HTMLElement | null = null
   let held: HeldTable | null = null
+  const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(
+    /** @purity non-pure */
+    () => {
+      if (box && held) setReportPinning(box, held.table, held.sizing)
+    },
+  )
   const lines = rowWindowOf({
     /** @purity non-pure */
     write: (shown, isKept) => {
@@ -491,17 +523,24 @@ export function tableRowsKeeper(host: Document, onRowsMoved: () => void) {
     hold(drawnBox: HTMLElement, table: HeldTable): void {
       box = drawnBox
       held = table
+      observer?.disconnect()
+      if (table.table.columns.some((column) => isReportColumn(column.column))) {
+        setReportPinning(box, table.table, table.sizing)
+        observer?.observe(box)
+      }
       lines.hold(drawnBox, table.table.rows.length, table.shown)
     },
     /** @purity non-pure */
     keepSizing(sizing: ColumnSizing): void {
       if (held !== null) held = { ...held, sizing }
+      if (box && held) setReportPinning(box, held.table, sizing)
     },
     reveal: lines.reveal,
     /** @purity semi-pure-mutable */
     listed: (): ListedRows | null => (held === null ? null : listedRowsOf(held.table)),
     /** @purity non-pure */
     forget(): void {
+      observer?.disconnect()
       box = null
       held = null
       rowPxFor = ''
@@ -520,7 +559,7 @@ function tableSizingKeeper(host: Document, layer: Element) {
   return {
     /** @purity non-pure */
     sizingOf(panel: TableWindowView, fontPx: number): ColumnSizing {
-      const key = JSON.stringify([fontPx, panel.columns.map((column) => [column.column, column.heading])])
+      const key = JSON.stringify([fontPx, panel.dateWidthSample?.dateNote, panel.columns.map((column) => [column.column, column.heading])])
       if (panel.shown !== 'minimized' && (measured === null || key !== measuredFor)) {
         measuredFor = key
         measured = measureDefaultColumnWidths(host, layer, panel, fontPx)

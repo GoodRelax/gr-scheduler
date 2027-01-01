@@ -6,6 +6,8 @@
 import type { Document } from '../../entity/document-model/document/document'
 import { isFixBundleStanding } from '../../entity/document-model/edit-history/edit-history'
 import {
+  proposeDelayFixes,
+  type DelayFixCheck,
   delayFixCommands,
   delayFixLogRowsOf,
   type FixLogRow,
@@ -13,6 +15,7 @@ import {
   type Project,
 } from '../../entity/document-model/schedule/schedule'
 import { editDocument, isSameValue, settingsOf } from '../../use-case/edit-document/edit-document'
+import { delayDiagnosisOf } from '../../use-case/diagnose-delay/diagnose-delay'
 import { documentStampedAt } from '../../use-case/save-document/save-document'
 import { hasMspdiBaseline, withoutBaseline, type OpenChoice } from '../../use-case/import-document/import-document'
 import {
@@ -300,25 +303,67 @@ function firstRefusedFixRow(
   return null
 }
 
-// Why: issued as one write, so the bundle lands whole as one undo step (UN-21) or not at all.
+// Spec: IMPS-647
+/** @purity pure */
+function matchingFixesOf(document: Document, requested: CheckedFixRows, checks: readonly DelayFixCheck[]) {
+  const proposals = proposeDelayFixes(document, delayDiagnosisOf(document), checks)
+  const byKey = new Map(proposals.map((row) => [row.key, row]))
+  const matches: FixProposalRow[] = []
+  for (const row of requested) {
+    const current = byKey.get(row.key)
+    if (!current?.isChecked || !current.isCheckable || !isSameValue(row.before, current.before) || !isSameValue(row.after, current.after)) {
+      return { kind: 'refused', row, reason: 'RS-10' } as const
+    }
+    matches.push(current)
+  }
+  return { kind: 'matched', rows: matches } as const
+}
+
 /** @purity non-pure */
 function delayFixBundleHoldOf(hands: DocumentFileFlowHands) {
   let applied: readonly AppliedFixBundle[] = []
   let telling: DelayFixTelling | null = null
+  let backupChecks: readonly DelayFixCheck[] | null = null
+
+  // Spec: IMPS-646, IMPS-649, IMPS-651
+  /** @purity non-pure */
+  function applyCheckedFixes(fixBundle: CheckedFixRows, frame: FrameValues): void {
+    const before = hands.readHeld().document
+    telling = firstRefusedFixRow(before, fixBundle, hands.settingsLimitsOf(frame))
+    if (telling !== null) return
+    hands.writeDocument(delayFixCommands(fixBundle), frame, false, true)
+    const after = hands.readHeld().document
+    if (after === before) return
+    applied = [...applied, { logRows: delayFixLogRowsOf(fixBundle, readLocalMoment(), screenFixWriter()), before, after }]
+    telling = { kind: 'fixed', count: fixBundle.length }
+  }
+
   return {
-    // Spec: IMPS-647, IMPS-649, IMPS-651, IMPS-652, FM-10
+    applyCheckedFixes,
+    /** @purity non-pure */
+    holdBackupChecks(checks: readonly DelayFixCheck[]): void {
+      backupChecks = checks
+    },
+    // Spec: IMPS-647
     /** @purity non-pure */
     issueDelayFixBundle(carried: CarriedFixBundle, frame: FrameValues | null): void {
-      const fixBundle = carried as CheckedFixRows | null
-      if (frame === null || fixBundle === null || fixBundle.length === 0) return
-      const before = hands.readHeld().document
-      telling = firstRefusedFixRow(before, fixBundle, hands.settingsLimitsOf(frame))
-      if (telling !== null) return
-      hands.writeDocument(delayFixCommands(fixBundle), frame, false, true)
-      const after = hands.readHeld().document
-      if (after === before) return
-      applied = [...applied, { logRows: delayFixLogRowsOf(fixBundle, readLocalMoment(), screenFixWriter()), before, after }]
-      telling = { kind: 'fixed', count: fixBundle.length }
+      const checks = backupChecks
+      backupChecks = null
+      if (frame === null || checks === null || !carried?.length) return
+      const result = matchingFixesOf(hands.readHeld().document, carried as CheckedFixRows, checks)
+      if (result.kind === 'refused') telling = result
+      else applyCheckedFixes(result.rows, frame)
+    },
+    // Spec: RW-17
+    /** @purity non-pure */
+    forgetSavedFixTelling(saved: DelayFixTelling | null): void {
+      if (telling?.kind === 'fixed' && telling === saved) telling = null
+    },
+    /** @purity non-pure */
+    forgetUndoneFixTelling(): void {
+      const held = hands.readHeld()
+      const latest = applied.at(-1)
+      if (telling?.kind === 'fixed' && latest && !isFixBundleStanding(held.history, held.document, latest, (step) => step.document)) telling = null
     },
     /** @purity semi-pure-mutable */
     readDelayFixLog(): readonly FixLogRow[] {
@@ -330,6 +375,7 @@ function delayFixBundleHoldOf(hands: DocumentFileFlowHands) {
     /** @purity non-pure */
     forgetDelayFixLog(): void {
       applied = []
+      backupChecks = null
       telling = null
     },
     // Why: the Agent API writes the bundle itself (its own step, no save first); the log kept here names the Agent API's writer (FM-10).
@@ -418,6 +464,7 @@ function brokenSpotsAskerOf(hands: Pick<DocumentFileFlowHands, 'sendFromFlow'>) 
 export function documentFileFlowOf(
   hands: DocumentFileFlowHands,
   viewPlace: Pick<HeldViewPlace, 'documentToWrite'>,
+  readFixChecks: () => readonly DelayFixCheck[] = () => [],
 ) {
   /** @purity non-pure */
   function beginReadingDocumentFile(openRoute: FileFlowOpenRoute): void {
@@ -441,11 +488,15 @@ export function documentFileFlowOf(
     if (store === undefined) return hands.endFileOperation(DOCUMENT_FILE_WRITE_ENDED)
     // Why: taken here and passed in, so no await inside can swap the document asked for (CS-4).
     // Trap: OP-10 and JDG-3669 can make the written copy another object; the held one is left saved (IMPS-979).
+    if (writeForm.kind === 'beforeFixBackup') flow.holdBackupChecks(readFixChecks())
     const began = hands.readHeld().document
+    const savedTelling = flow.readDelayFixTelling()
+    /** @purity non-pure */
+    const onSaved = () => flow.forgetSavedFixTelling(savedTelling)
     const documentGeneration = flow.documentGeneration()
     const isForCurrentDocument = () => documentGeneration === flow.documentGeneration()
     const asked = viewPlace.documentToWrite(began)
-    void documentFileWriting(hands, flow, store, { asked, began, isForCurrentDocument }, writeForm)
+    void documentFileWriting(hands, flow, store, { asked, began, isForCurrentDocument, onSaved }, writeForm)
       .catch(/** @purity non-pure */ (error: unknown) => {
         writePageLog('error', 'writing a document file broke', error)
         hands.raiseNotification(WRITING_BROKE_REASON, null)
@@ -485,13 +536,14 @@ async function writeGrsJson(
   hands: DocumentFileFlowHands,
   flow: Pick<DocumentFileFlow, 'noteFileSaved' | 'forgetOpenedFile'>,
   { store, request }: { readonly store: FileStore; readonly request: SaveRequest },
-  written: Pick<AskedWrite, 'began' | 'isForCurrentDocument'> & { readonly text: string; readonly savedAt: string },
+  written: Pick<AskedWrite, 'began' | 'isForCurrentDocument' | 'onSaved'> & { readonly text: string; readonly savedAt: string },
 ): Promise<void> {
   const saving: DocumentFileSaving = await saveDocumentFile(store, request)
   if (!saving.ok) return hands.raiseFileFault(saving.fault)
   // Why: restoring the target here gave the document now shown a file it never came from.
   if (!written.isForCurrentDocument()) return flow.forgetOpenedFile()
   const openedFileName = saving.openedFile.kind === 'none' ? null : saving.openedFile.fileName
+  written.onSaved()
   hands.sendFromFlow({ type: 'documentFileSaved', openedFileName }, written.began)
   flow.noteFileSaved(new TextEncoder().encode(written.text).length, written.savedAt)
   if (hands.readHeld().document !== written.began) hands.sendFromFlow(DOCUMENT_EDIT_APPLIED)
@@ -503,7 +555,7 @@ async function saveHeldDocumentToFile(
   hands: DocumentFileFlowHands,
   flow: Pick<DocumentFileFlow, 'askToWriteOverDestination' | 'noteFileSaved' | 'forgetOpenedFile' | 'isOpenedFileSaved' | 'askToWriteOverChangedFile'>,
   store: FileStore,
-  { asked: saved, began, isForCurrentDocument }: AskedWrite,
+  { asked: saved, began, isForCurrentDocument, onSaved }: AskedWrite,
 ): Promise<void> {
   const savedAt = readInstantOfWrite()
   const text = savedDocumentText(documentStampedAt(saved, savedAt), pageWrittenVersions())
@@ -511,17 +563,17 @@ async function saveHeldDocumentToFile(
   const request: SaveRequest = !isOverwritableOpenedFile(openedFile, flow.isOpenedFileSaved())
     ? chosenFileSave(flow, { text }, saved.scheduleData.project ?? {}, SAVE_FORM)
     : { destination: 'openedFile', content: { text }, form: SAVE_FORM, confirmChangedOverwrite: flow.askToWriteOverChangedFile }
-  return writeGrsJson(hands, flow, { store, request }, { began, isForCurrentDocument, text, savedAt })
+  return writeGrsJson(hands, flow, { store, request }, { began, isForCurrentDocument, onSaved, text, savedAt })
 }
 
-// Spec: SX-3, RW-15, FR-155
+// Spec: SX-3, RW-15, FR-155, RS-123
 // Trap: never through saveDocumentFile, where a GRS JSON becomes the file the next SK-11 writes over (SX-1).
 /** @purity non-pure */
 async function backupHeldDocumentToFile(
   hands: DocumentFileFlowHands,
   flow: Pick<DocumentFileFlow, 'askToWriteOverOtherFile' | 'askToWriteOverChangedFile'>,
   store: FileStore,
-  saved: Document,
+  { asked: saved, isForCurrentDocument }: AskedWrite,
 ): Promise<void> {
   const extension = extensionOfForm(SAVE_FORM)
   const writing = await store.writeChosenFile({
@@ -529,11 +581,12 @@ async function backupHeldDocumentToFile(
     suggestedFileName: delayFixBackupFileNameOf(saved.scheduleData.project?.title ?? '', readLocalMoment(), extension),
     extension,
     isBecomingOpenedFile: false,
+    isOpenedFileRefused: true,
     askToWriteOver: flow.askToWriteOverOtherFile,
     askToWriteOverChange: flow.askToWriteOverChangedFile,
   })
-  if (writing.ok) return hands.sendFromFlow(DIAGNOSTIC_FIX_BACKUP_SAVED)
-  hands.raiseFileFault(writing.fault)
+  if (!writing.ok) return hands.raiseFileFault(writing.fault)
+  if (isForCurrentDocument()) hands.sendFromFlow(DIAGNOSTIC_FIX_BACKUP_SAVED)
 }
 
 type DelayFileWriteForm = Extract<FileFlowWriteForm, { readonly kind: 'delayReportExport' | 'delayFixRecordExport' }>
@@ -564,10 +617,10 @@ interface AskedWrite {
   readonly asked: Document
   readonly began: Document
   readonly isForCurrentDocument: () => boolean
+  readonly onSaved: () => void
 }
 
-// Spec: IMPS-646
-// Why: the overwrite before a fix is the very save of SK-11; only the backup takes its own road.
+// Spec: SX-1, SX-3
 /** @purity non-pure */
 function documentFileWriting(
   hands: DocumentFileFlowHands,
@@ -578,10 +631,9 @@ function documentFileWriting(
 ): Promise<void> {
   switch (writeForm.kind) {
     case 'save':
-    case 'beforeFixOverwrite':
       return saveHeldDocumentToFile(hands, flow, store, write)
     case 'beforeFixBackup':
-      return backupHeldDocumentToFile(hands, flow, store, write.asked)
+      return backupHeldDocumentToFile(hands, flow, store, write)
     case 'export':
       return exportHeldDocumentToFile(hands, flow, store, write, writeForm.format as ExportFormatId)
     case 'delayReportExport':
@@ -596,7 +648,7 @@ async function exportHeldDocumentToFile(
   hands: DocumentFileFlowHands,
   flow: Pick<DocumentFileFlow, 'askToWriteOverDestination' | 'noteFileSaved' | 'forgetOpenedFile' | 'readFileSaved' | 'askToWriteOverChangedFile'>,
   store: FileStore,
-  { asked: written, began, isForCurrentDocument }: AskedWrite,
+  { asked: written, began, isForCurrentDocument, onSaved }: AskedWrite,
   format: ExportFormatId,
 ): Promise<void> {
   const form = saveFormOfExportFormat(format)
@@ -607,7 +659,7 @@ async function exportHeldDocumentToFile(
   const project = written.scheduleData.project ?? {}
   if (form === SAVE_FORM && text !== null) {
     const request = chosenFileSave(flow, { text }, project, form)
-    return writeGrsJson(hands, flow, { store, request }, { began, isForCurrentDocument, text, savedAt })
+    return writeGrsJson(hands, flow, { store, request }, { began, isForCurrentDocument, onSaved, text, savedAt })
   }
   // Why: a form that builds no picture owes no cap stop (CR-440 decision 9); the value rides with the content.
   const picture =

@@ -21,7 +21,7 @@ import {
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { descendants, stage, styleMap, type FakeElement } from '../fixtures/fake-browser'
 import { taskGroupDocument, taskOf } from '../unit/cr-541-stage'
-import { bare, specTable, unbroken } from './spec-table'
+import { specTable, unbroken } from './spec-table'
 import { findingReasonsInRowOrder, findingReasonRowOf } from '../../src/entity/document-model/schedule/delay-diagnosis'
 
 const rowOf = (table: string, id: string) => {
@@ -319,7 +319,7 @@ describe(`CR-670 RW-4 "${RW_4_BLANK}"`, () => {
   const tasks = [plainTask(1, 'One')]
   const report: DelayDiagnosisReport = { ...EMPTY_REPORT, diagnosisMarks: [{ taskUid: 1, diagnosisMark: 'delay' }] }
 
-  it('the status items carry a picture slot (blank for suspicion, omission and the settled); the base date and not-analyzed items carry none', () => {
+  it('the status items carry a picture slot; the base date and not-analyzed items carry none', () => {
     const summary = viewOf(report, scheduleOf(tasks), 'ja').summary
     const first = summary[0]
     const last = summary[summary.length - 1]
@@ -331,12 +331,12 @@ describe(`CR-670 RW-4 "${RW_4_BLANK}"`, () => {
     // Why: RW-4 counts suspicion and omission apart (CR-919), so DT-1 has seven statuses.
     expect(statuses.length).toBe(7)
     for (const one of statuses) {
-      if (one.status === 'suspicion' || one.status === 'omission' || one.status === 'settled') expect(one.glyph, `${one.status}`).toBeNull()
+      if (one.status === 'suspicion' || one.status === 'omission' || one.status === 'settled') expect(one.glyph, `${one.status}`).toBe(one.status)
       else expect(one.glyph ?? null, `${String(one.status)}`).not.toBeNull()
     }
   })
 
-  it('drawn: every status item leads with a 1em box (empty for suspicion, omission and the settled); the two other items are text only', () => {
+  it('drawn: every status item leads with a 1em box; the two other items are text only', () => {
     const view = viewOf(report, scheduleOf(tasks), 'ja')
     const built = stage()
     const box = searchWindowBoxOf(view as never, { width: 0.5, height: 0.5 })
@@ -353,8 +353,7 @@ describe(`CR-670 RW-4 "${RW_4_BLANK}"`, () => {
       expect(lead, `"${item.text}" leads with a picture slot`).toBeDefined()
       expect(styleMap(lead as FakeElement).get('width')).toBe('1em')
       if (item.status === 'suspicion' || item.status === 'omission' || item.status === 'settled') {
-        expect(lead?.children.length ?? 0, `${item.status}: the slot is empty`).toBe(0)
-        expect(bare(lead?.textContent ?? ''), `${item.status}: the slot is empty`).toBe('')
+        expect(built.world.markupWrites.find((write) => write.node === lead)?.value).toContain('<svg')
       }
     }
   })

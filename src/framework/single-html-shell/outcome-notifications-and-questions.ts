@@ -57,6 +57,8 @@ export const NOTIFICATION_REASON_OF_FILE_FAULT: Readonly<
   writeBroke: 'RS-76',
   // Spec: IMPS-2144, RS-117
   restoreFailed: 'RS-117',
+  // Spec: SX-3, RS-123
+  openedFileChosen: 'RS-123',
   notUtf8: 'RS-4',
   notAnOverwriteTarget: 'RS-5',
 }

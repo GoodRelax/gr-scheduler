@@ -364,6 +364,8 @@ export interface ScreenWiring {
   readonly openInNewTab?: (address: string) => void
   // Trap: answers a row ID or FOCUS_ON_DOCUMENT_BODY, never the field's contents (FR-102 MUST NOT).
   readonly readFocusPosition?: () => string
+  readonly isReportTooltipStanding?: () => boolean
+  readonly dismissReportTooltip?: () => void
   readonly readFocusedWindow?: () => WindowName | null
   readonly isFocusInPropertiesPanel?: () => boolean
   // Spec: IN-4, IF-9
@@ -699,7 +701,7 @@ export function frameLoop(
   const interactionRecorder = interactionRecorderOf(hands)
   const fieldFocusRetries = fieldFocusRetriesOf(hands)
   const { wantFieldFocused } = fieldFocusRetries
-  const documentFileFlow = documentFileFlowOf(hands, heldViewPlace)
+  const documentFileFlow = documentFileFlowOf(hands, heldViewPlace, () => Object.values(windows.report()?.fixes?.picks ?? {}))
   const parts: FrameLoopParts = {
     ...hands, pointerPress, palettePlace, delayDiagnosis, windows, shownTasks, documentFileFlow, refusedSlopeLimit: refusedSlopeLimitHoldOf(), owedJump, underPointer, beginHintTargetDwell,
     parentTasks, grabCarry, bandCeilingFor, zoomNotches, interactionRecorder, fieldFocusRetries, showPointerShape, pointerShapeAt, beginPointerRest, endEntryRepeat,

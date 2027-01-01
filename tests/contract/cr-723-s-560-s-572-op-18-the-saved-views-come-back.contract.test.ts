@@ -274,3 +274,28 @@ describe('TV-9 -- MSPDI does not carry the views; a document without views is th
     for (const table of TABLES) expect(tableViewOf(document.documentSettings, table).visibility).toEqual(NONE_CHECKED)
   })
 })
+
+// Spec: IMPS-636
+describe('CR-980 report filter and sort names in GRS JSON', () => {
+  it.each([
+    ['diagnosisStatus', 'finishedDelayContribution'],
+    ['progressStatus', 'suspendedWithoutResumeDate'],
+  ] as const)('SCN-772 SCN-788 SCN-789 preserve %s through two opens', (column, value) => {
+    const delayDiagnosisReportWindow = {
+      isScheduleFilteredByChecks: false,
+      columnFilters: [{ type: 'values', column, hiddenValues: [value], isBlankHidden: false }],
+      columnSort: { column, direction: 'descending' },
+    }
+    const source = documentText({ tableWindows: { delayDiagnosisReportWindow } })
+    expect(JSON.parse(source).grsJsonVersion).toBe('2.0.0')
+    const opened = openedFrom(source)
+    const saved = savedObjectOf(opened)
+    expect(tableViewsIn(saved)['delayDiagnosisReportWindow']).toEqual(delayDiagnosisReportWindow)
+    const reopened = openedFrom(JSON.stringify(saved))
+    for (const document of [opened, reopened]) {
+      const report = tableViewOf(document.documentSettings, 'delayDiagnosisReportWindow')
+      expect(report.columnFilters).toEqual(delayDiagnosisReportWindow.columnFilters)
+      expect(report.columnSort).toEqual(delayDiagnosisReportWindow.columnSort)
+    }
+  })
+})

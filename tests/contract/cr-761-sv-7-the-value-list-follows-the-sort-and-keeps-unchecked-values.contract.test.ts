@@ -558,7 +558,7 @@ describe('SV-7 order -- Delay Diagnosis Report, the diagnosis table (T-346 prefa
 })
 
 describe('SV-7 source -- Delay Diagnosis Report, the diagnosis table', () => {
-  it.each(['DT-1', 'DT-3', 'DT-4', 'DT-2'])('%s: the first value unchecked drops its rows, stays listed unchecked, and checks back', (column) => {
+  it.each(['DT-1', 'DT-11', 'DT-3', 'DT-4', 'DT-2'])('%s: the first value unchecked drops its rows, stays listed unchecked, and checks back', (column) => {
     const before = reportItems(column)
     const first = found(before[0], `the first value of ${column}`).label
     const off = reportValue(column, first, false, OPENED_REPORT)

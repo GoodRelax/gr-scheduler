@@ -116,7 +116,7 @@ const JUMP_COLUMN: { readonly [T in SearchTable]: SearchColumn } = {
   commentBoxes: 'SQ-7',
 }
 
-const STATE_GLYPHS: { readonly [S in SearchTaskState]: MarkGlyph } = {
+export const STATE_GLYPHS: { readonly [S in SearchTaskState]: MarkGlyph } = {
   notStarted: 'PM-1a',
   inProgress: 'PM-1',
   finished: 'PM-2',
@@ -159,6 +159,7 @@ export type SearchWindowShown = WindowSizeMode
 
 export interface SearchRowView {
   readonly cells: readonly string[]
+  readonly progressGlyph?: MarkGlyph
   readonly glyph: MarkGlyph | null
   readonly isShown?: boolean
   readonly target:
@@ -194,7 +195,7 @@ export interface SearchWindowView {
 
 // Spec: SQ-5, T-019a, T-315
 /** @purity pure */
-function stateWordOf(state: SearchTaskState, language: DisplayLanguage): string {
+export function stateWordOf(state: SearchTaskState, language: DisplayLanguage): string {
   const markerRow = MARKER_WORD_ROWS[state]
   if (markerRow !== undefined) return wordOf(displayWords.delayReportStatuses.find((entry) => entry.specTableRowId === markerRow)?.text, language)
   return wordOf(STATE_WORDS.get(state)?.text, language)

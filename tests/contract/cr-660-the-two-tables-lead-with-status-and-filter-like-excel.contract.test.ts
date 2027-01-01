@@ -121,7 +121,7 @@ const WIDTH_ROW: Readonly<Record<string, string>> = {
 }
 
 // Why: RW-9 gives DT-10 no default width setting and always measures it, so unmeasured it reads the S-425 floor.
-const MEASURED_WITHOUT_ROW: ReadonlySet<string> = new Set(['DT-10'])
+const MEASURED_WITHOUT_ROW: ReadonlySet<string> = new Set(['DT-10', 'DT-11'])
 
 const FONT_PX = 16
 
@@ -313,7 +313,7 @@ const REPORT: DelayDiagnosisReport = {
 } as unknown as DelayDiagnosisReport
 
 // Spec: DT-1
-const REPORT_GLYPH: Readonly<Record<number, string | null>> = { 1: 'DG-1', 6: null, 2: 'DG-2', 3: 'DG-3', 4: 'PM-4', 5: null }
+const REPORT_GLYPH: Readonly<Record<number, string | null>> = { 1: 'DG-1', 6: 'suspicion', 2: 'DG-2', 3: 'DG-3', 4: 'PM-4', 5: 'settled' }
 
 const REPORT_SESSION = { screen: { screenLanguage: 'ja' } } as unknown as ScreenSession
 
@@ -436,10 +436,10 @@ describe('T-331 / T-347 -- the row order of each table is its column order (area
     expect(viewOf(COMMENT_PANEL).columns.filter((one) => one.isFixed).map((one) => one.column)).toEqual(['SQ-7'])
   })
 
-  it('RW-10: the report fixes DT-8, DT-1, DT-3, DT-9 and DT-4 (the left five of T-347) and no other', () => {
+  it('RW-10: the report fixes DT-8, DT-1, DT-11, DT-3, DT-9 and DT-4 (the left six of T-347) and no other', () => {
     const fixed = reportViewOf(OPENED_REPORT).columns.filter((one) => one.isFixed).map((one) => one.column)
     expect(fixed).toEqual(REPORT_COLUMNS.slice(0, REPORT_COLUMNS.indexOf('DT-4') + 1))
-    expect(fixed).toEqual(['DT-8', 'DT-1', 'DT-3', 'DT-9', 'DT-4'])
+    expect(fixed).toEqual(['DT-8', 'DT-1', 'DT-11', 'DT-3', 'DT-9', 'DT-4'])
   })
 
   it('SV-6: the drawn tasks table marks the headings of the fixed columns, ending at the task column', () => {
@@ -577,7 +577,7 @@ describe('T-331 SQ-5 / T-347 DT-1 / T-346 RW-4 -- the leading glyph of a status 
     expect(viewOf(COMMENT_PANEL).glyphAt ?? null).toBeNull()
   })
 
-  it(`DT-1 「${DT_1_GLYPHS}」, and none for suspicion, omission and the settled`, () => {
+  it(`DT-1 ${DT_1_GLYPHS}, including suspicion and confirmed delay`, () => {
     const view = reportViewOf(OPENED_REPORT)
     expect(view.glyphAt).toBe(REPORT_COLUMNS.indexOf('DT-1'))
     expect(view.rows.length, 'premise: the report holds one row per status').toBe(6)

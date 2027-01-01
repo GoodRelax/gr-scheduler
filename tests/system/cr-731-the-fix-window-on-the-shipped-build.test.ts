@@ -10,7 +10,7 @@ import { readDocumentOf, taskGroupsDocument } from './w3-t1-stage'
 
 const DIAGNOSE = 'IC-107'
 const SHOW_PROPOSALS = 'IC-155'
-const OVERWRITE_AND_FIX = 'IC-157'
+const APPLY_FIXES = 'IC-157'
 const PROPOSALS = '[data-role="Delay Fix Proposals"]'
 const FOOTER = '[data-role="Delay Fix Footer"]'
 const RW_12_COUNT = '「修正件数 : n 件」（チェックが入り、自分の直しを持つ行の数 —— 見出しのチェックボックス（表 T-374 の `FM-1`）で入れ外しした行を含む、辞書の `delayFixes` の `fixCount`）'
@@ -201,9 +201,9 @@ test.describe('item 4 -- FA-1: a loop of three lines waits for a choice, and the
       expect((await checkedCount(page)).filter((one) => one.checked), 'the chosen row is checked').toHaveLength(1)
       const before = await dependencyCount(page)
       const written = await writtenCount(page)
-      expect(await pressEntrance(page, OVERWRITE_AND_FIX)).toBe(true)
+      expect(await pressEntrance(page, APPLY_FIXES)).toBe(true)
       await settle(page)
-      expect(await writtenCount(page), 'the file is written first').toBe(written + 1)
+      expect(await writtenCount(page), 'UN-21: IC-157 writes no file').toBe(written)
       expect(await dependencyCount(page), 'one line is gone').toBe(before - 1)
     } finally {
       await close()
@@ -221,7 +221,7 @@ test.describe('item 5 -- FA-24: a suggested date waits for the box, and one undo
       expect((await checkedCount(page)).some((one) => one.checked), 'no suggested date is checked at first').toBe(false)
       await boxes.first().click()
       await settle(page)
-      expect(await pressEntrance(page, OVERWRITE_AND_FIX)).toBe(true)
+      expect(await pressEntrance(page, APPLY_FIXES)).toBe(true)
       await settle(page)
       const mended = await readDocumentOf(page)
       const task = (mended.scheduleData.tasks as { uid: number; actualFinish?: string }[]).find((one) => one.uid === 1)

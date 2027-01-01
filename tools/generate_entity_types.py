@@ -1989,7 +1989,7 @@ NOT_STORED_TARGETS = {
                                        'S-466', 'S-467',
                                        'S-471', 'S-472', 'S-473',
                                        'S-496', 'S-476', 'S-478',
-                                       'S-481', 'S-549', 'S-552'],
+                                       'S-481', 'S-549', 'S-552', 'S-660'],
                                       DRAWN_WITH_WHERE_IT_STANDS),
     # CR-558: S-372 is the side of the square a selected highlight box's grab
     # points are drawn as. They are drawn in ZO-10 beside the selection frame,
@@ -2526,7 +2526,7 @@ COLOR_TARGETS = {
     'SCREEN_COLORS': ['S-146', 'S-147', 'S-148', 'S-149', 'S-150', 'S-231',
                        'S-151', 'S-152', 'S-183', 'S-153', 'S-154', 'S-170',
                        'S-336', 'S-337', 'S-464', 'S-493', 'S-165',
-                       'S-503', 'S-161', 'S-162', 'S-326', 'S-327',
+                       'S-503', 'S-161', 'S-162', 'S-326', 'S-327', 'S-663',
                        'S-385', 'S-386', 'S-387', 'S-388', 'S-389',
                        'S-390', 'S-543', 'S-544',
                        # CR-731: the related-task ring's color (RW-13), the same
