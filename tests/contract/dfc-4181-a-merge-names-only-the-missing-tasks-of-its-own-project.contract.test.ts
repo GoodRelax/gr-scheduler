@@ -178,13 +178,14 @@ describe.each(['mspdi', 'grsJson'] as const)('MG-1 -- a %s file whose Project UI
     expect(missingNamesAfterEach([empty(MASTER_A), without(unidentified(MASTER_A), 3)], format)).toEqual([[], ['A test']])
   })
 
-  it('SCN-680 Given one was merged, When another with an equal task number is merged, Then GRS asks before it overwrites @UC-014.OK', () => {
+  it('SCN-680 Given one was merged, When another shares only a task number, Then its task is added without a review and the first stays @UC-014.OK', () => {
     const first = importDocument(requestOf(START, empty(MASTER_A), format, ALL_SAME))
     if (!first.ok) throw new Error('premise: the first merge is accepted')
     const other: GivenFile = { projectUid: '', tasks: { 1: 'C design' } }
     const second = importDocument(requestOf(first.document, other, format, null))
-    expect(second.ok, 'the merge waits for an answer').toBe(false)
-    if (second.ok) return
-    expect(second.refusal.reason).toBe('mappingNotChosen')
+    if (!second.ok) throw new Error(`the merge asks or refuses: ${second.refusal.reason}`)
+    const held = first.document.scheduleData.tasks ?? []
+    expect(second.report.unidentifiedTaskCount).toBe(1)
+    expect(second.document.scheduleData.tasks).toEqual([...held, expect.objectContaining({ name: 'C design', uid: second.report.addedTaskUids[0] })])
   })
 })

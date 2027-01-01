@@ -4,7 +4,7 @@
 // @purity    pure
 
 import type { Document } from '../../entity/document-model/document/document'
-import type { ImportReport, OpenChoice } from './import-document'
+import type { ImportReport, IncomingPlan, OpenChoice } from './import-document'
 
 const NO_TASK_GROUPS: readonly never[] = []
 
@@ -30,6 +30,7 @@ export function emptyReport(choice: OpenChoice, documentMergeCount: number): Imp
     candidates: [],
     overwrittenTaskUids: [],
     addedTaskUids: [],
+    unidentifiedTaskCount: 0,
     addedAsDifferent: [],
     taskUidsOnlyInCurrent: [],
     taskUidsMissingSinceLastImport: [],
@@ -40,10 +41,10 @@ export function emptyReport(choice: OpenChoice, documentMergeCount: number): Imp
   }
 }
 
-// Spec: MG-7, MG-11, AT-108, MG-4
+// Spec: MG-7, MG-11, AT-108, MG-4, MG-14
 /** @purity pure */
 export function mergeReportOf(
-  judged: Pick<ImportReport, 'source' | 'candidates' | 'keptProfileRows'>,
+  judged: Pick<ImportReport, 'source' | 'candidates' | 'keptProfileRows'> & { readonly plans: ReadonlyMap<number, IncomingPlan> },
   document: Document,
   documentMergeCount: number,
   uids: {
@@ -63,6 +64,7 @@ export function mergeReportOf(
     candidates: judged.candidates,
     overwrittenTaskUids: uids.overwritten,
     addedTaskUids: uids.added,
+    unidentifiedTaskCount: [...judged.plans.values()].filter((plan) => plan.kind === 'fresh' && plan.isUnidentified).length,
     addedAsDifferent: uids.addedAsDifferent,
     taskUidsOnlyInCurrent: untouched.onlyInCurrent,
     taskUidsMissingSinceLastImport: untouched.missingSinceLastImport,

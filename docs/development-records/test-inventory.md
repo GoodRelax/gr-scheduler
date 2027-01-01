@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 708 | 9081 | 8 | 0 | 13 | 7 |
+| `contract` | TS-5 | VT-2 | 708 | 9090 | 6 | 0 | 13 | 7 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 236 | 1558 | 2 | 0 | 0 | 0 |
 | `unit` | TS-6 | - | 357 | 5864 | 0 | 1 | 2 | 5 |
 | `use-case` | TS-1 | VT-1 | 24 | 47 | 0 | 0 | 0 | 0 |
-| **all** | | | 1331 | 16643 | 10 | 1 | 15 | 12 |
+| **all** | | | 1331 | 16652 | 8 | 1 | 15 | 12 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -59,20 +59,18 @@ Nodes with the prefixes `FR`, `NFR`, `UC`, `SWS`. A node named only in a test of
 | `tests/unit/gr-scheduler-cli/file-publication.test.ts` | - |
 | `tests/unit/grs-json-converter/semver-1-to-2.test.ts` | - |
 
-## 5. Expected-to-fail cases (10)
+## 5. Expected-to-fail cases (8)
 
 `it.fails` / `test.fail` / `specMismatch(...)`. The ledger row is a `DFC-` ID on the mark's
 line, the three lines above it, or its title; failing that, the `known-red.txt` lines of the
 file whose case text the title contains ("via known-red"). "none" means no ledger row is
-named either way: 6 of 10.
+named either way: 6 of 8.
 
 | file | case or reason | ledger row |
 | --- | --- | --- |
 | `tests/contract/cr-757-fo-17-the-settings-row-asks-then-moves.test.ts` | UN-13 / FR-159: ${FR_159_ONE_UNDO} -- S-77 scrollDate is back too | none |
 | `tests/contract/cr-757-qn-15-wh-11-what-the-question-shows.test.ts` | a dateless milestone (read as 17:00, the end of the last span) is not counted outside a... | none |
 | `tests/contract/cr-757-qn-15-wh-11-what-the-question-shows.test.ts` | a milestone written at 17:00 (its WT-5 default time) is not counted outside after the move | none |
-| `tests/contract/cr-993-a-merge-without-a-project-uid.contract.test.ts` | Given one task of the original renamed in the document, when the original returns, then... | DFC-4186 |
-| `tests/contract/cr-993-a-merge-without-a-project-uid.contract.test.ts` | Given a new task whose uid an added task holds, when the original returns, then the add... | DFC-4186 |
 | `tests/contract/document-invariants.contract.test.ts` | $row is reported for $member too | none |
 | `tests/contract/state-machine-gesture.contract.test.ts` | %s (DFC-687) | DFC-687 |
 | `tests/contract/state-machine-gesture.contract.test.ts` | pointerPressed on entry %s (DFC-687) | DFC-687 |
@@ -566,7 +564,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-712-nt-2-a-timed-notice-leaves-by-itself.contract.test.ts` | 16 | FR-076, FR-368 | VT-2 | T-037, T-078, T-206, T-233, T-286 | MG-10, NT-2, NT-3, NT-5, RS-27, RS-68, RS-116, S-542 | - | - | - | - |
 | `tests/contract/cr-712-qn-5-asks-only-with-unsaved-edits.contract.test.ts` | 8 | FR-095 | VT-2 | T-234, T-290 | IC-1, OP-3, OP-4, OP-13, OP-19, QN-5, U-56 | - | - | - | - |
 | `tests/contract/cr-712-report-rows-reach-the-import-report.contract.test.ts` | 11 | FR-076 | VT-2 | T-290 | EP-22, IC-1, MG-14, OP-19, RS-51, RS-71, RS-72, U-56, U-62 | - | - | - | - |
-| `tests/contract/cr-712-the-display-manner-of-every-task-group.contract.test.ts` | 18 | FR-076, FR-360 | VT-2 | T-033, T-220, T-233, T-234, T-290 | EX-3, EX-6, EX-60, FX-1, IV-17, MG-4, MG-19, MG-21, NT-1, NT-3a, NT-5, OP-11, PI-39, QN-5, QN-22, QN-23, QN-30, RS-14, RS-21, RS-52, RS-58, RS-65, RS-69, RS-90, RS-92, RS-95, RS-96, RS-97, RS-98, RS-99, RS-100, RS-102, RS-103, RS-104, RS-105, RS-106, RS-107, RS-108, RS-109, RS-110, RS-112, RS-113, RS-114, RS-115, RS-116, RS-117, RS-120, RS-121, RS-122, RS-123, RS-130, RS-131, RS-132, RS-140, RS-141, RS-142, RS-143, RS-144, RS-145, RS-146, RS-147, S-580 | - | - | - | - |
+| `tests/contract/cr-712-the-display-manner-of-every-task-group.contract.test.ts` | 18 | FR-076, FR-360 | VT-2 | T-033, T-220, T-233, T-234, T-290 | EX-3, EX-6, EX-60, FX-1, IV-17, MG-4, MG-14, MG-19, MG-21, NT-1, NT-3a, NT-5, OP-11, PI-39, QN-5, QN-22, QN-23, QN-30, RS-14, RS-21, RS-52, RS-58, RS-65, RS-69, RS-90, RS-92, RS-95, RS-96, RS-97, RS-98, RS-99, RS-100, RS-102, RS-103, RS-104, RS-105, RS-106, RS-107, RS-108, RS-109, RS-110, RS-112, RS-113, RS-114, RS-115, RS-116, RS-117, RS-120, RS-121, RS-122, RS-123, RS-130, RS-131, RS-132, RS-140, RS-141, RS-142, RS-143, RS-144, RS-145, RS-146, RS-147, RS-148, S-580 | - | - | - | - |
 | `tests/contract/cr-712-the-notice-roster-is-printed-from-its-manuscript.contract.test.ts` | 6 | FR-076 | - | T-220, T-233, T-234 | - | - | - | - | - |
 | `tests/contract/cr-712-the-words-and-the-hidden-rows.contract.test.ts` | 13 | FR-016, FR-019, FR-029, FR-382 | - | T-032, T-220, T-233 | HB-3, HF-14, IV-11, IV-12, IV-17, MG-3, MG-10, NT-7, PTL-9, RS-11, RS-21, RS-27, RS-44, RS-46, RS-55, RS-120 | - | - | - | - |
 | `tests/contract/cr-714-a-copy-carries-no-parent-links.test.ts` | 11 | FR-058 | - | T-223 | DU-1, DU-2 | - | - | - | - |
@@ -869,7 +867,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-961-mspdi-reading-drops-what-is-never-written-back.contract.test.ts` | 8 | - | - | - | AT-143, DF-3, EX-1, EX-41, EX-52, MR-16 | - | - | - | - |
 | `tests/contract/cr-961-the-mspdi-import-record-leaves-grs-json.contract.test.ts` | 5 | FR-021, FR-056, FR-073 | - | - | RS-25 | - | - | - | - |
 | `tests/contract/cr-961-the-task-calendar-uid-leaves-grs-json.contract.test.ts` | 9 | FR-073 | - | - | AT-18, AT-89, DF-3, EX-17, EX-48, MG-5 | - | - | - | yes |
-| `tests/contract/cr-963-a-merge-again-finds-the-tasks-it-added-before.contract.test.ts` | 17 | FR-022, FR-058, UC-014 | - | - | MG-1, MG-3, MG-18 | - | - | - | - |
+| `tests/contract/cr-963-a-merge-again-finds-the-tasks-it-added-before.contract.test.ts` | 18 | FR-022, FR-058, UC-014 | - | - | MG-1, MG-3, MG-18 | - | - | - | - |
 | `tests/contract/cr-964-an-assignment-to-no-resource-is-not-written-back.contract.test.ts` | 8 | - | - | - | EX-5, EX-41, MR-4 | - | - | - | - |
 | `tests/contract/cr-965-gr-scheduler-cli-raises-a-minor-version.contract.test.ts` | 2 | FR-397 | - | - | - | - | - | - | - |
 | `tests/contract/cr-966-the-rows-of-the-open-as-dialog-answer-a-press.contract.test.ts` | 5 | - | - | T-024a, T-032 | IC-52, IF-9, MG-14, OP-3, OP-16, RS-72, U-62 | - | - | - | - |
@@ -889,8 +887,8 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-986-image-import-guidance.contract.test.ts` | 8 | FR-068, FR-367, FR-368, FR-382, FR-392 | - | - | NT-8, OP-12, RS-15, RS-25 | - | - | - | - |
 | `tests/contract/cr-990-saving-keeps-the-primary-assignee.contract.test.ts` | 8 | FR-024, FR-056, FR-057, FR-064 | - | - | AG-7, AS-13, EX-41, MG-5 | - | - | - | - |
 | `tests/contract/cr-992-working-days-have-times-in-mspdi.contract.test.ts` | 11 | FR-054, FR-056, FR-057, FR-088 | - | - | AT-158, AT-159, CM-39, EX-4, EX-12, EX-13, EX-48, MG-5, S-580 | - | - | - | - |
-| `tests/contract/cr-993-a-merge-asks-about-the-task-it-overwrites.contract.test.ts` | 2 | FR-022, FR-056, UC-014 | - | - | MG-3, MG-15, OP-4, QN-22 | - | - | - | - |
-| `tests/contract/cr-993-a-merge-without-a-project-uid.contract.test.ts` | 23 | FR-022, FR-056, UC-014 | - | - | MG-1, MG-3 | - | - | 2: DFC-4186, DFC-4186 | - |
+| `tests/contract/cr-993-a-merge-asks-about-the-task-it-overwrites.contract.test.ts` | 4 | FR-022, FR-031, FR-056, FR-076, UC-014 | - | - | MG-3, MG-14, MG-15, OP-4, QN-22, RS-148, U-62 | - | - | - | - |
+| `tests/contract/cr-993-a-merge-without-a-project-uid.contract.test.ts` | 29 | FR-022, FR-056, UC-014 | - | - | MG-1, MG-3, MG-14 | - | - | - | - |
 | `tests/contract/cr-995-saving-keeps-the-stacking-order-of-boxes.contract.test.ts` | 5 | FR-019, FR-024, FR-056, UC-011 | - | - | CM-100, CM-101 | - | - | - | - |
 | `tests/contract/cr-997-saving-keeps-what-the-order-of-the-rows-decides.contract.test.ts` | 9 | FR-015, FR-024, FR-054, FR-056, FR-057, FR-099, FR-390, UC-011, UC-014 | - | - | BL-5, CD-7, EX-48, GR-27, RO-4, TL-3 | - | - | - | - |
 | `tests/contract/dfc-1000-hf-10-the-open-all-stance-counts-every-placed-task-group.test.ts` | 10 | - | - | T-051, T-109 | HF-2, HF-10, IC-58, IC-74, RS-31 | - | - | - | - |
@@ -1086,7 +1084,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/t-032-import-sequence-and-one-by-one.test.ts` | 3 | FR-022, FR-056 | - | T-032, T-032a | MG-13, MM-3 | - | - | - | - |
 | `tests/contract/t-056-color-entities-and-t-062-edit-document.contract.test.ts` | 6 | - | - | T-056, T-062 | CP-9, ET-34, ET-35 | - | - | - | - |
 | `tests/contract/t-233-an-empty-next-step-adds-no-words.contract.test.ts` | 3 | - | - | T-233 | RS-15, RS-68 | - | - | - | - |
-| `tests/contract/t-233-reason-words-tell-the-row.contract.test.ts` | 7 | FR-038 | - | T-037, T-233 | EX-60, FX-1, MG-4, MG-19, MG-21, NT-1, NT-3a, PF-7, PF-9, RS-21, RS-25, RS-52, RS-58, RS-63, RS-64, RS-68, RS-85, RS-86, RS-89, RS-90, RS-91, RS-92, RS-99, RS-100, RS-102, RS-103, RS-104, RS-109, RS-110, RS-112, RS-113, RS-115, RS-130, RS-131, RS-143, RS-144, RS-145 | - | - | - | - |
+| `tests/contract/t-233-reason-words-tell-the-row.contract.test.ts` | 7 | FR-038 | - | T-037, T-233 | EX-60, FX-1, MG-4, MG-14, MG-19, MG-21, NT-1, NT-3a, PF-7, PF-9, RS-21, RS-25, RS-52, RS-58, RS-63, RS-64, RS-68, RS-85, RS-86, RS-89, RS-90, RS-91, RS-92, RS-99, RS-100, RS-102, RS-103, RS-104, RS-109, RS-110, RS-112, RS-113, RS-115, RS-130, RS-131, RS-143, RS-144, RS-145 | - | - | - | - |
 | `tests/contract/t-239-shapes-and-name-label-rows.test.ts` | 9 | FR-001, FR-078 | - | T-012, T-058, T-239, T-273, T-454 | AT-101, BL-2, DS-3, LP-5, RS-144, S-32, S-196, SH-1, SH-2, SH-3, SH-4, SH-5, TC-4, TC-11, TC-12 | - | - | - | - |
 | `tests/contract/t-243-t-038-hidden-and-resume-occupancy.test.ts` | 13 | FR-003, FR-049, FR-383 | - | T-038, T-243, T-266, T-632 | GA-3, GA-4, LP-7, OC-1, OC-2, OC-4, OC-5, S-32, S-63, S-227, S-228, S-651, ST-9 | - | - | - | - |
 | `tests/contract/t-271-the-mid-line-and-the-line-resume-icon.test.ts` | 2 | FR-109 | - | T-271 | XS-6, XS-7, XS-12 | - | - | - | - |

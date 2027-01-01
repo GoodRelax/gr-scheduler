@@ -2,10 +2,12 @@
 
 import { expect, it } from 'vitest'
 
+import { installAgentApi } from '../../src/adapter/agent-api-endpoint/agent-api-endpoint'
 import { documentFromMspdi } from '../../src/adapter/document-codec/document-codec'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { blankTaskStyle, type Task } from '../../src/entity/document-model/schedule/schedule'
-import { HERE_TASK_GROUP, OPEN_CHOOSER, UTF8, closeImportReport, here, jsonBytes, oneTaskGroupDocument, shellStage } from './cr-610-file-flow-stage'
+import displayWords from '../../docs/spec/_source/display-words.json'
+import { HERE_TASK_GROUP, OPEN_CHOOSER, UTF8, closeImportReport, here, jsonBytes, keyOfRow, oneTaskGroupDocument, shellStage } from './cr-610-file-flow-stage'
 import { mspdiTask, mspdiText } from '../unit/cr-646-stage'
 
 const REVIEW = 'Difference Review Dialog'
@@ -64,4 +66,51 @@ it.each(THREE_ANSWERS)('SCN-55 Given an MSPDI with a baseline kept apart, when i
     expect(schedule().tasks?.slice(0, 2)).toEqual(ownTasks)
     await closeImportReport(built)
   }
+})
+
+// Spec: UC-014, FR-056, FR-022, FR-076, FR-031, MG-14, RS-148, U-62
+it.each(['ja', 'en'] as const)('SCN-939 Given two plans a day apart, when a third date returns, then the %s report tells why the task was added and one undo takes it back @UC-014.OK', async (language) => {
+  const [own, added, returned] = ['2027-01-15', '2027-01-16', '2027-01-17'].map((day) => designIn('+09:00', '2027-01-12T09:00:00', `${day}T18:00:00`))
+  const built = await shellStage({ document: own!, language })
+  const tasks = (): readonly Task[] => built.loop.document().scheduleData.tasks ?? []
+  const linesTold = () => {
+    const modal = built.last().openModal
+    return modal && 'reportLines' in modal ? modal.reportLines.filter((line) => line.reason === 'RS-148') : []
+  }
+  await built.open(built.file('added.json', jsonBytes(added!)))
+  await built.press(OPEN_CHOOSER(), 'IC-72')
+  await built.press(REVIEW, 'IC-96')
+  expect(linesTold()).toEqual([])
+  await closeImportReport(built)
+  const before = tasks()
+  await built.open(built.file('returned.json', jsonBytes(returned!)))
+  await built.press(OPEN_CHOOSER(), 'IC-72')
+  const words = displayWords.reasons.find((row) => row.specTableRowId === 'RS-148')!
+  expect(linesTold()).toMatchObject([{ count: null, text: words.text[language], nextStep: words.nextStep![language] }])
+  expect(tasks()).toHaveLength(before.length + 1)
+  expect(tasks().slice(0, before.length)).toEqual(before)
+  await closeImportReport(built)
+  await built.key(keyOfRow('SK-6'))
+  expect(tasks()).toEqual(before)
+})
+
+// Spec: UC-014, FR-056, MG-3
+it('Given a plan kept apart from its equal, when an agent changes its note while the review is open, then the answer adds nothing and keeps the note', async () => {
+  const plan = designIn('+09:00', '2027-01-12T09:00:00', '2027-01-15T18:00:00')
+  const built = await shellStage({ document: plan })
+  const tasks = (): readonly Task[] => built.loop.document().scheduleData.tasks ?? []
+  for (const answer of ['IC-96', 'IC-95'] as const) {
+    await built.open(built.file('same.json', jsonBytes(plan)))
+    await built.press(OPEN_CHOOSER(), 'IC-72')
+    expect(built.last().openModal?.surface).toBe(REVIEW)
+    if (answer === 'IC-95') {
+      const api = installAgentApi({ ...built.loop.agentApiSeams(), writerName: 'tester', schemaVersion: plan.grsJsonVersion } as never)
+      const commands = [{ type: 'editTask', taskUid: tasks()[1]!.uid, set: { notes: 'Changed by an agent' } }] as never
+      expect(api.applyCommands({ expectedStamp: api.readStamp(), commands }).isAccepted).toBe(true)
+    }
+    await built.press(REVIEW, answer)
+    await closeImportReport(built)
+  }
+  expect(tasks()).toHaveLength(2)
+  expect(tasks()[1]?.notes).toBe('Changed by an agent')
 })

@@ -78,6 +78,16 @@ describe.each(FORMATS)('DFC-4183 -- a %s file without a Project UID that comes a
     expect(namesOf(document).filter((name) => name === 'Site mail')).toHaveLength(1)
   })
 
+  // Spec: MG-3
+  // Why: the shorter file may have dropped the task, or a third file may hold its own task of that number and name.
+  it('adds the task a shorter file had left behind when that task returns changed, and keeps the older one', () => {
+    const shorter = mergedInTurn(added, [[without(SITE, 4), ALL_SAME]], format)
+    const changed = withTasks(SITE, { 4: { name: 'Site mail', parent: 1, finish: LATER } })
+    const { document, report } = accepted(merge(shorter, changed, format, ALL_SAME))
+    expect(finishesOf(document, 'Site mail')).toEqual(['2027-01-08T17:00:00', LATER])
+    expect(report.unidentifiedTaskCount).toBe(1)
+  })
+
   it('meets the copies of the last merge when the same file was added twice', () => {
     const twice = mergedInTurn(added, [[SITE, ALL_DIFFERENT]], format)
     const outcome = merge(twice, SITE, format, null)
