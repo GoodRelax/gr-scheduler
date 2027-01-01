@@ -2735,7 +2735,9 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `taskTypeWordOf` | file only | function | `src/adapter/screen-renderer/search-window.ts#taskTypeWordOf` | -- | function taskTypeWordOf(taskType: string, language: DisplayLanguage): string |
 | `taskTypeWordsIn` | file only | function | `src/adapter/screen-renderer/search-window.ts#taskTypeWordsIn` | -- | function taskTypeWordsIn(language: DisplayLanguage): readonly string[] |
 | `windowTitleEntriesOf` | file only | function | `src/adapter/screen-renderer/table-window.ts#windowTitleEntriesOf` | -- | function windowTitleEntriesOf(shown: WindowSizeMode, language: DisplayLanguage): readonly CommandItem[] |
+| `ACCEPTED_DATE_BOUNDS` | file only | const | `src/adapter/screen-renderer/table-window.ts#ACCEPTED_DATE_BOUNDS` | -- | const ACCEPTED_DATE_BOUNDS: DateBounds = { min: SETTINGS_CONSTANTS.importMinDate, max: SETTINGS_CONSTANTS.importMaxDate } |
 | `clearEntryOf` | file only | function | `src/adapter/screen-renderer/table-window.ts#clearEntryOf` | -- | function clearEntryOf(view: TableView, language: DisplayLanguage): CommandItem |
+| `DateBounds` | file only | interface | `src/adapter/screen-renderer/table-window.ts#DateBounds` | -- | interface DateBounds |
 | `DATES_ONLY` | file only | const | `src/adapter/screen-renderer/table-window.ts#DATES_ONLY` | -- | const DATES_ONLY: ShownDateTimes = { isTimeOfDayVisible: false, instantOf: () => null, startSideOf: () => 'start' } |
 | `dateText` | file only | function | `src/adapter/screen-renderer/table-window.ts#dateText` | -- | function dateText(stored: string \| null \| undefined): string |
 | `dateTimeText` | file only | function | `src/adapter/screen-renderer/table-window.ts#dateTimeText` | -- | function dateTimeText(stored: string \| null \| undefined, times: ShownDateTimes, side: DateTimeSide): string |
@@ -3081,7 +3083,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `rowsRewritten` | file only | function | `src/framework/dom-screen-surface/table-window-grid-drawing.ts#rowsRewritten` | -- | function rowsRewritten(host: Document, box: Element, view: DrawnTable, sizing: ColumnSizing, shown: RowsShown): void |
 | `visibilityKeyOfRow` | file only | function | `src/framework/dom-screen-surface/table-window-grid-drawing.ts#visibilityKeyOfRow` | -- | function visibilityKeyOfRow(row: DrawnRow): VisibilityKey \| null |
 | `widthOf` | file only | function | `src/framework/dom-screen-surface/table-window-grid-drawing.ts#widthOf` | -- | function widthOf(widths: readonly number[]): number |
-| `drawnUnlessHeld` | file only | function | `src/framework/dom-screen-surface/table-window-reading.ts#drawnUnlessHeld` | -- | function drawnUnlessHeld(draw: PanelDraw, isDrawHeld: () => boolean): PanelDraw |
+| `drawnUnlessHeld` | file only | function | `src/framework/dom-screen-surface/table-window-reading.ts#drawnUnlessHeld` | -- | function drawnUnlessHeld(draw: PanelDraw, isDrawHeld: () => boolean, onClosing: () => void = () => undefined): PanelDraw |
 | `drawnWithRowRevealed` | file only | function | `src/framework/dom-screen-surface/table-window-reading.ts#drawnWithRowRevealed` | -- | function drawnWithRowRevealed(draw: PanelDraw, reveal: (at: number) => void): PanelDraw |
 | `HeldTable` | file only | interface | `src/framework/dom-screen-surface/table-window-reading.ts#HeldTable` | -- | interface HeldTable |
 | `ListedRows` | file only | interface | `src/framework/dom-screen-surface/table-window-reading.ts#ListedRows` | -- | interface ListedRows |
@@ -3145,7 +3147,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `atNextPaint` | file only | function | `src/framework/dom-screen-surface/window-frame-drawing.ts#atNextPaint` | -- | function atNextPaint(read: PaintRead): void |
 | `drawnKeepingTabbedButton` | file only | function | `src/framework/dom-screen-surface/window-frame-drawing.ts#drawnKeepingTabbedButton` | -- | function drawnKeepingTabbedButton(root: Element, drawIt: () => void): void |
 | `isTabbedButton` | file only | function | `src/framework/dom-screen-surface/window-frame-drawing.ts#isTabbedButton` | -- | function isTabbedButton(node: unknown): boolean |
-| `leaveDateOnPressOutside` | file only | function | `src/framework/dom-screen-surface/window-frame-drawing.ts#leaveDateOnPressOutside` | -- | function leaveDateOnPressOutside(host: Document, layer: Element, pressed: Element \| null): void |
+| `leaveDate` | file only | function | `src/framework/dom-screen-surface/window-frame-drawing.ts#leaveDate` | -- | function leaveDate(host: Document, layer: Element, pressed: Element \| null): boolean |
 | `noteTabbed` | file only | function | `src/framework/dom-screen-surface/window-frame-drawing.ts#noteTabbed` | -- | function noteTabbed(isTabbed: boolean): void |
 | `PaintRead` | file only | type | `src/framework/dom-screen-surface/window-frame-drawing.ts#PaintRead` | -- | type PaintRead = () => (() => void) \| void |
 | `PlacedWindow` | file only | interface | `src/framework/dom-screen-surface/window-frame-drawing.ts#PlacedWindow` | -- | interface PlacedWindow |
@@ -3748,4 +3750,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1578 name(s) leave through a public entry (1023 of them published by table T-064), 1845 more are exported by a file and not by its entry.
+Totals: 1578 name(s) leave through a public entry (1023 of them published by table T-064), 1847 more are exported by a file and not by its entry.

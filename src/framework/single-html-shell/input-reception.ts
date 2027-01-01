@@ -406,8 +406,8 @@ function receiveArrival(parts: FrameLoopParts, input: HumanInput): FrameValues |
   recordHappening(parts, parts.interactionRecorder, input)
   tryWantedFieldBeforeInput(parts, parts.fieldFocusRetries, input)
   drainFieldEditPhaseChanges(parts, parts.readValues())
-  // Why: a press settles a keyed date (IN-6), and what the press asks for reads that date; the filter it closes takes it first.
-  if (input.kind === 'pointer' && input.phase === 'down') takeTypedWindowInput(parts)
+  // Why: a press or Enter settles a keyed date (IN-6), and what this input or the next asks for (a save, an undo) reads that date.
+  if (input.kind === 'key' || (input.kind === 'pointer' && input.phase === 'down')) takeTypedWindowInput(parts)
   const frame = parts.readValues()
   if (frame === null) recordLine(parts, parts.interactionRecorder, 'dropped', 'reason=noFrameHasRunYet')
   return frame

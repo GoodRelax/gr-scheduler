@@ -107,6 +107,7 @@ function filterDateFields(host: Document, menu: Extract<SearchFilterMenuView, { 
       const field = filterControl(host, 'date', fontPx)
       field.style.minWidth = `${dateEntryWidthOf(false)}em`
       field.setAttribute(SEARCH_FILTER_BOUND_ATTRIBUTE, bound)
+      for (const [end, edge] of Object.entries(menu.dateBounds ?? {})) field.setAttribute(end, edge)
       field.value = day ?? ''
       line.replaceChildren(label, field)
       return line

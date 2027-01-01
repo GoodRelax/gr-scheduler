@@ -192,11 +192,12 @@ function textEntryIn(host: Document, layer: Element): HTMLInputElement | HTMLTex
 
 // Why: a press moves no focus by itself, and a date left focused goes on taking Delete and n from the schedule (IN-6, IN-5a).
 /** @purity non-pure */
-export function leaveDateOnPressOutside(host: Document, layer: Element, pressed: Element | null): void {
+export function leaveDate(host: Document, layer: Element, pressed: Element | null): boolean {
   const field = textEntryIn(host, layer)
-  if (field === null || field === pressed || field.getAttribute('type') !== 'date') return
+  if (field === null || field === pressed || field.getAttribute('type') !== 'date') return false
   if (isInside(layer, pressed)) focusWindowRoot(layer)
   else field.blur()
+  return true
 }
 
 /** @purity semi-pure-mutable */
@@ -250,10 +251,6 @@ export function windowFocusOf(marks: readonly string[], wordFieldAttribute: stri
           if (field === null || mark === null) held = null
           else if (held === null || !isSameFocusMark(held.mark, mark)) held = { mark, value: field.value }
           return field !== null
-        },
-        /** @purity non-pure */
-        forgetTextEntry(): void {
-          held = null
         },
         /** @purity non-pure */
         takeBackTextEntry(): boolean {

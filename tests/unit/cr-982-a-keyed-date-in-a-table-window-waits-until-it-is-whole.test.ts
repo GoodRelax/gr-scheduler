@@ -6,7 +6,7 @@ import { delayDiagnosisReportWithPick, type DelayFixHoldingWindow } from '../../
 import { isDateEntry } from '../../src/framework/dom-screen-surface/field-editing'
 import { fixControlOf, type FixCell } from '../../src/framework/dom-screen-surface/delay-fix-cells-drawing'
 import { drawnUnlessHeld, filterChangeWatch } from '../../src/framework/dom-screen-surface/table-window-reading'
-import { leaveDateOnPressOutside } from '../../src/framework/dom-screen-surface/window-frame-drawing'
+import { leaveDate } from '../../src/framework/dom-screen-surface/window-frame-drawing'
 import { stage, type FakeElement, type FakeEvent, type Stage } from '../fixtures/fake-browser'
 
 const KEY = 'data-delay-fix-key'
@@ -29,7 +29,10 @@ interface Bench {
   readonly isDrawHeld: () => boolean
   readonly noteStands: (isStanding: boolean) => void
   readonly changes: () => readonly unknown[]
-  readonly fire: (target: FakeElement, type: string, key?: string) => { readonly isStopped: boolean }
+  readonly takeBack: () => void
+  readonly close: () => void
+  readonly starts: () => readonly string[]
+  readonly fire: (target: FakeElement, type: string, key?: string, pointerId?: number) => { readonly isStopped: boolean }
   readonly key: (control: Entry, pressed: string, value: string) => void
 }
 
@@ -63,11 +66,13 @@ function bench(): Bench {
   menu.replaceChildren(since, until)
   layer.replaceChildren(date, check, list, menu)
   let asked = 0
+  const started: string[] = []
+  for (const [name, control] of [['date', date], ['since', since]] as const) Object.assign(control, { blur: () => undefined, focus: () => started.push(name) })
   let isNoteStanding = false
   const watch = filterChangeWatch(layer as unknown as HTMLElement, () => (asked += 1), 'SQ-10', undefined, { host: built.host as unknown as Document, isEnterTaken: () => isNoteStanding })
-  const fire = (target: FakeElement, type: string, key = ''): { readonly isStopped: boolean } => {
+  const fire = (target: FakeElement, type: string, key = '', pointerId = 1): { readonly isStopped: boolean } => {
     let isStopped = false
-    const event = { type, key, target, relatedTarget: null, ctrlKey: false, metaKey: false, altKey: false, shiftKey: false, preventDefault: () => (isStopped = true) } as unknown as FakeEvent
+    const event = { type, key, target, pointerId, relatedTarget: null, ctrlKey: false, metaKey: false, altKey: false, shiftKey: false, preventDefault: () => (isStopped = true) } as unknown as FakeEvent
     for (let at: FakeElement | null = target; at !== null; at = at.parentNode) {
       for (const one of [...built.world.registrations]) if (one.node === at && one.type === type) one.listener(event)
     }
@@ -83,6 +88,9 @@ function bench(): Bench {
     asked: () => asked,
     hostListenerCount: () => (built.hostListeners ?? []).length,
     changes: () => watch.takeFilterChanges(),
+    takeBack: () => void watch.takeBackDate(),
+    close: () => watch.closeDate(),
+    starts: () => started,
     key: (control, pressed, value) => {
       fire(control, 'keydown', pressed)
       if (control.value === value) return
@@ -193,6 +201,7 @@ describe('SCN-790 a day typed into the After Fix date of a proposal is taken who
     emptied(at, at.date, pressed)
     expect(at.changes()).toEqual([picked('')])
     expect(at.date.value, 'the proposed day stands again (IMPS-664)').toBe('2026-11-30')
+    expect(at.starts(), 'a day typed anew starts at its first part').toEqual(['date'])
     at.fire(at.date, 'focusout')
     expect(at.changes()).toEqual([])
   })
@@ -315,6 +324,65 @@ describe('the drawing waits while a day is keyed and while the press that took i
   })
 })
 
+const LAST_KEY = ['6', '2026-12-02'] as const
+
+// Why: whichever event ends an entry, no later one finds a value to bring back, a drawing that waits or a page listener.
+// Spec: IN-4, IN-6, NFR-010, R4
+describe('every way an entry ends leaves nothing behind', () => {
+  it.each<readonly [string, (at: Bench) => void, readonly unknown[], string]>([
+    ['Enter settles it', (at) => void at.fire(at.date, 'keydown', 'Enter'), TAKEN, '2026-12-02'],
+    ['the focus leaves it', (at) => void at.fire(at.date, 'focusout'), TAKEN, '2026-12-02'],
+    ['a press in the window settles it', (at) => (at.fire(at.check, 'pointerdown'), void at.fire(at.check, 'pointerup')), TAKEN, '2026-12-02'],
+    ['a press in the window loses its pointer', (at) => (at.fire(at.check, 'pointerdown'), void at.fire(at.check, 'lostpointercapture')), TAKEN, '2026-12-02'],
+    ['Esc takes it back', (at) => at.takeBack(), [], '2026-11-30'],
+    ['the window closes', (at) => at.close(), [], '2026-11-30'],
+    ['a press closes the window under it', (at) => (at.fire(at.check, 'pointerdown'), at.close()), TAKEN, '2026-12-02'],
+    ['the window closes under an open list', (at) => (at.fire(at.list, 'pointerdown'), (at.list.isOpen = true), at.fire(at.list, 'pointerup'), at.close()), TAKEN, '2026-12-02'],
+  ])('%s', (_name, finish, taken, shown) => {
+    const at = keyedWhole()
+    finish(at)
+    expect([at.changes(), at.date.value]).toEqual([taken, shown])
+    expect([at.isDrawHeld(), at.hostListenerCount()]).toEqual([false, 0])
+    const asked = at.asked()
+    at.takeBack()
+    at.fire(at.outside, 'pointermove')
+    at.fire(at.date, 'focusout')
+    expect([at.changes(), at.date.value, at.asked()]).toEqual([[], shown, asked])
+  })
+
+  it.each(['ArrowLeft', 'ArrowRight', 'Shift', 'Control', 'Tab', 'Escape'])('%s alone types nothing, so the drawing does not wait', (pressed) => {
+    const at = bench()
+    at.fire(at.date, 'keydown', pressed)
+    at.fire(at.date, 'keyup', pressed)
+    expect(at.isDrawHeld()).toBe(false)
+  })
+
+  it('an arrow among the parts of a day being typed keeps the day keyed', () => {
+    const at = bench()
+    at.key(at.date, '1', '2026-01-30')
+    at.fire(at.date, 'keydown', 'ArrowRight')
+    at.key(at.date, ...LAST_KEY)
+    expect([at.isDrawHeld(), at.changes()]).toEqual([true, []])
+  })
+
+  it('another pointer let go does not end the press that the drawing waits for', () => {
+    const at = keyedWhole()
+    at.fire(at.check, 'pointerdown', '', 1)
+    at.fire(at.outside, 'pointerup', '', 2)
+    expect(at.isDrawHeld()).toBe(true)
+    at.fire(at.check, 'pointerup', '', 1)
+    expect(at.isDrawHeld()).toBe(false)
+  })
+
+  it('a window drawn away tells its closing once', () => {
+    let closed = 0
+    const draw = drawnUnlessHeld(() => undefined, () => true, () => (closed += 1))
+    draw(null, true, () => new Map())
+    draw(null, false, () => new Map())
+    expect(closed).toBe(1)
+  })
+})
+
 // Spec: WB-8, WB-9, GR-28
 describe('a window whose drawing waits still follows the pointer that moves it', () => {
   it('draws the held content at the asked place, size and column widths, then the content that waited', () => {
@@ -351,7 +419,7 @@ describe('a press outside a date lets go of it, so the next key is not keyed int
     layer.replaceChildren(root)
     const host = { activeElement: date } as unknown as Document
     const pressed = isInside === null ? date : isInside ? cell : schedule
-    leaveDateOnPressOutside(host, layer as unknown as HTMLElement, pressed as unknown as Element)
+    expect(leaveDate(host, layer as unknown as HTMLElement, pressed as unknown as Element)).toBe(focusedAfter !== 'date')
     expect(focused).toBe(focusedAfter)
   })
 })

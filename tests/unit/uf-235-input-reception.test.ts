@@ -318,6 +318,16 @@ describe('receiveInput: Enter and the answer keys follow the same table order (S
     expect(rig.ask).toHaveBeenCalledTimes(1)
   })
 
+  // Spec: IN-6, SK-11, UN-20
+  it('CR-982: a key takes the date that Enter settled before it asks for a save', () => {
+    const rig = rigOf({})
+    const writeViews = vi.mocked(rig.parts.shownTasks.writeViews)
+    receiveInput(rig.parts, { kind: 'key', key: 's', modifiers: { ...MODS, isCtrlPressed: true } })
+    expect(writeViews).toHaveBeenCalledTimes(1)
+    expect(rig.carryOutAction).toHaveBeenCalledTimes(1)
+    expect(writeViews.mock.invocationCallOrder[0]).toBeLessThan(rig.carryOutAction.mock.invocationCallOrder[0] ?? 0)
+  })
+
   // Spec: IMPS-2370, SK-19
   it.each(['Enter', ' '])('IMPS-2370: %j on a tabbed button is left to the browser and spends no rung below the notification', (key) => {
     const rig = rigOf({ selection: true, propertiesPanel: true, question: true })
