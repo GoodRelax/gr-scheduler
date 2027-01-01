@@ -1139,6 +1139,11 @@
    "count": 4
   },
   {
+   "from": "docs/spec/_source/mspdi-read-omissions.json",
+   "to": "docs/spec/01-04-requirements.md",
+   "count": 1
+  },
+  {
    "from": "docs/spec/_source/notification-reasons.json",
    "to": "docs/spec UIDs",
    "count": 90
