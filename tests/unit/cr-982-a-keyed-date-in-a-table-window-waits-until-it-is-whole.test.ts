@@ -5,7 +5,8 @@ import { describe, expect, it } from 'vitest'
 import { delayDiagnosisReportWithPick, type DelayFixHoldingWindow } from '../../src/adapter/screen-renderer/delay-fix-tables'
 import { isDateEntry } from '../../src/framework/dom-screen-surface/field-editing'
 import { fixControlOf, type FixCell } from '../../src/framework/dom-screen-surface/delay-fix-cells-drawing'
-import { WINDOW_FOCUS, drawnUnlessHeld, filterChangeWatch } from '../../src/framework/dom-screen-surface/table-window-reading'
+import { drawnUnlessHeld, filterChangeWatch } from '../../src/framework/dom-screen-surface/table-window-reading'
+import { leaveDateOnPressOutside } from '../../src/framework/dom-screen-surface/window-frame-drawing'
 import { stage, type FakeElement, type FakeEvent, type Stage } from '../fixtures/fake-browser'
 
 const KEY = 'data-delay-fix-key'
@@ -186,7 +187,7 @@ describe('SCN-790 a day typed into the After Fix date of a proposal is taken who
     }
   })
 
-  // Why: as Chromium sends it: input for the first part deleted only, since the value is empty from then on (PR 371, A-2).
+  // Why: as Chromium sends it: input for the first part deleted only, since the value is empty from then on.
   it.each(['Delete', 'Backspace'])('%s is left to the browser, and the press that clears the last part takes the empty field at once (IN-5a, IN-6)', (pressed) => {
     const at = bench()
     emptied(at, at.date, pressed)
@@ -350,7 +351,7 @@ describe('a press outside a date lets go of it, so the next key is not keyed int
     layer.replaceChildren(root)
     const host = { activeElement: date } as unknown as Document
     const pressed = isInside === null ? date : isInside ? cell : schedule
-    WINDOW_FOCUS.textEntryKeeper(host, layer as unknown as HTMLElement).leaveDateOnPressOutside(pressed as unknown as Element)
+    leaveDateOnPressOutside(host, layer as unknown as HTMLElement, pressed as unknown as Element)
     expect(focused).toBe(focusedAfter)
   })
 })

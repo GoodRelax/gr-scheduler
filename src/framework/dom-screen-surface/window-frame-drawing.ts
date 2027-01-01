@@ -190,6 +190,15 @@ function textEntryIn(host: Document, layer: Element): HTMLInputElement | HTMLTex
   return TEXT_ENTRY_TYPES.has((active.getAttribute('type') ?? '').toLowerCase()) ? (active as HTMLInputElement) : null
 }
 
+// Why: a press moves no focus by itself, and a date left focused goes on taking Delete and n from the schedule (IN-6, IN-5a).
+/** @purity non-pure */
+export function leaveDateOnPressOutside(host: Document, layer: Element, pressed: Element | null): void {
+  const field = textEntryIn(host, layer)
+  if (field === null || field === pressed || field.getAttribute('type') !== 'date') return
+  if (isInside(layer, pressed)) focusWindowRoot(layer)
+  else field.blur()
+}
+
 /** @purity semi-pure-mutable */
 function focusMarkAmong(host: Document, layer: Element, marks: readonly string[]): FocusMark | null {
   const active = (host as Partial<Document>).activeElement ?? null
@@ -245,15 +254,6 @@ export function windowFocusOf(marks: readonly string[], wordFieldAttribute: stri
         /** @purity non-pure */
         forgetTextEntry(): void {
           held = null
-        },
-        // Why: a press moves no focus by itself, and a date left focused goes on taking Delete and n from the schedule (IN-6, IN-5a).
-        /** @purity non-pure */
-        leaveDateOnPressOutside(pressed: Element | null): void {
-          const field = textEntryIn(host, layer)
-          if (field === null || field === pressed || field.getAttribute('type') !== 'date') return
-          held = null
-          if (isInside(layer, pressed)) focusWindowRoot(layer)
-          else field.blur()
         },
         /** @purity non-pure */
         takeBackTextEntry(): boolean {

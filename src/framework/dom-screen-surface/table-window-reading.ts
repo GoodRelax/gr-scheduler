@@ -12,7 +12,7 @@ import {
 } from '../../adapter/screen-renderer/screen-renderer'
 import type { ScreenRect } from '../../entity/layout-engine/screen-regions/screen-regions'
 import { NOT_STORED_SEARCH_WINDOW_SIZES, boxStyle } from './dom-screen-surface'
-import { windowFocusOf, windowPartAt, windowPartOf, type PlacedWindow, type PointAsked } from './window-frame-drawing'
+import { leaveDateOnPressOutside, windowFocusOf, windowPartAt, windowPartOf, type PlacedWindow, type PointAsked } from './window-frame-drawing'
 import { HOST_ESCAPE_KEY, HOST_TAB_KEY, isChorded, isDateEntry, isPlainEnter } from './field-editing'
 import type { RowsShown } from './table-row-window'
 import {
@@ -424,9 +424,12 @@ export function filterChangeWatch(
   /** @purity non-pure */
   const settleOnPressOutside = (event: Event): void => {
     const pressed = event.target as Element | null
-    if (!keyedDate.isPressOutside(pressed)) return
-    if (pressed !== null && layer.contains(pressed)) heldDraw.begin(pressed)
-    keyedDate.settle()
+    // Trap: note the press first; the focus leaving the field settles the day too, and the drawing would not wait.
+    if (keyedDate.isPressOutside(pressed)) {
+      if (pressed !== null && layer.contains(pressed)) heldDraw.begin(pressed)
+      keyedDate.settle()
+    }
+    if (hands.host !== undefined) leaveDateOnPressOutside(hands.host, layer, pressed)
   }
   /** @purity non-pure */
   const takeFilterChanges = (): readonly SearchFilterChange[] => {
