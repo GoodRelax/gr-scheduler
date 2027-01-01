@@ -652,11 +652,10 @@ fs.statSync = (path, options) => stat(require('node:path').resolve(path) === ${J
     expectOnlyLaterConverted(two, r, 'is one of the inputs')
   })
 
+  const NO_FILE_NUMBERS = 'const stat = fs.statSync\nfs.statSync = (path, options) => { const found = stat(path, options); return found && Object.assign(found, { ino: 0n }) }'
+
   // Spec: JCR-10, JCR-44
-  it.each([
-    ['with', ''],
-    ['without', 'const stat = fs.statSync\nfs.statSync = (path, options) => { const found = stat(path, options); return found && Object.assign(found, { ino: 0n }) }'],
-  ])('SCN-901: should refuse an output that a later input names by another path, %s file numbers', (_numbers, body) => {
+  it.each([['with', ''], ['without', NO_FILE_NUMBERS]])('JCR-44: should refuse an output that a later input names by another path, %s file numbers', (_numbers, body) => {
     const cwd = freshFolder()
     write(join(cwd, 'plan.json'), ALPHA_TEXT)
     const original = write(join(cwd, 'out', outName('plan.json')), `${NEWEST_TEXT}\n`)
@@ -672,6 +671,16 @@ fs.statSync = (path, options) => stat(require('node:path').resolve(path) === ${J
     const p = parse(r.lines)
     expect(p.failed).toEqual([{ input: 'plan.json', reason: expect.stringContaining('is one of the inputs') }])
     expect(p.summary).toEqual({ converted: 0, skipped: 1, failed: 1 })
+  })
+
+  // Spec: JCR-44
+  it('JCR-44: should replace an unrelated previous output where the file system gives no file numbers', () => {
+    const two = twoInputs()
+    write(two.output, 'the previous output\n')
+    const r = overwriteBoth(two, fault(two.cwd, NO_FILE_NUMBERS))
+    expect(r.status).toBe(0)
+    expect(parse(r.lines).summary).toEqual({ converted: 2, skipped: 0, failed: 0 })
+    expect(readFileSync(two.output, 'utf8')).toBe(NEWEST_TEXT)
   })
 
   // Spec: JCB-4, JCR-44
@@ -696,7 +705,7 @@ fs.statSync = (path, options) => stat(require('node:path').resolve(path) === ${J
   })
 })
 
-describe('JCR-45 to JCR-49 replacing a previous output', () => {
+describe('JCR-45 to JCR-50 replacing a previous output', () => {
   const PARTIAL_WRITE = `const writeFile = fs.writeFileSync
 let isFirst = true
 fs.writeFileSync = (file, text, options) => {
@@ -725,7 +734,7 @@ fs.renameSync = (source, target) => {
   })
 
   // Spec: JCR-47
-  it('JCR-47: should leave no half-written output when the disk fills up without --overwrite', () => {
+  it('SCN-930: should leave no half-written output when the disk fills up without --overwrite', () => {
     const two = twoInputs()
     const r = run(['--out', 'out', 'plan.json', 'later.json'], two.cwd, COMMAND, fault(two.cwd, PARTIAL_WRITE))
     expectOnlyLaterConverted(two, r, 'could not be written: ENOSPC')
@@ -739,6 +748,43 @@ fs.renameSync = (source, target) => {
     const r = overwriteBoth(two, fault(two.cwd, renameRefused(two.output)))
     expectOnlyLaterConverted(two, r, 'could not be written: EBUSY')
     expect(readFileSync(two.output, 'utf8')).toBe('the previous output\n')
+    expect(filesIn(two.out)).toEqual([outName('later.json'), outName('plan.json')])
+  })
+
+  // Spec: JCR-46, JCR-47
+  it('JCR-46: should keep the previous output and remove the temporary file when closing that file fails', () => {
+    const two = twoInputs()
+    write(two.output, 'the previous output\n')
+    const r = overwriteBoth(two, fault(two.cwd, `const open = fs.openSync
+const close = fs.closeSync
+let temporary
+fs.openSync = (path, ...rest) => {
+  const descriptor = open(path, ...rest)
+  if (temporary === undefined && String(path).endsWith('.tmp')) temporary = descriptor
+  return descriptor
+}
+fs.closeSync = (descriptor) => {
+  close(descriptor)
+  if (descriptor !== temporary) return
+  temporary = -1
+  refuse('EIO')
+}`))
+    expectOnlyLaterConverted(two, r, 'could not be written: EIO')
+    expect(readFileSync(two.output, 'utf8')).toBe('the previous output\n')
+    expect(filesIn(two.out)).toEqual([outName('later.json'), outName('plan.json')])
+  })
+
+  // Spec: JCR-50
+  it('SCN-933: should refuse an output name that is a link to a folder and keep the link', () => {
+    const two = twoInputs()
+    const folder = join(two.cwd, 'folder')
+    write(join(folder, 'later.json'), SEMVER_TEXT)
+    symlinkSync(folder, two.output, 'junction')
+    const later = join(two.output, 'later.json')
+    const r = run(['--out', 'out', '--overwrite', 'plan.json', later], two.cwd)
+    expectOnlyLaterConverted(two, r, 'could not be written: EISDIR')
+    expect(lstatSync(two.output).isSymbolicLink()).toBe(true)
+    expect(filesIn(folder)).toEqual(['later.json'])
     expect(filesIn(two.out)).toEqual([outName('later.json'), outName('plan.json')])
   })
 
@@ -785,7 +831,7 @@ fs.renameSync = (source, target) => {
   })
 
   // Spec: JCR-46, JCR-48
-  it('JCR-48: should keep the previous output when its owner cannot be given to the new one', () => {
+  it('SCN-931: should keep the previous output when its owner cannot be given to the new one', () => {
     const two = twoInputs()
     write(two.output, 'the previous output\n')
     const r = overwriteBoth(two, fault(two.cwd, `const fstat = fs.fstatSync
@@ -798,7 +844,7 @@ fs.fchownSync = () => refuse('EPERM')`))
   })
 
   // Spec: JCR-49
-  it.skipIf(IS_ROOT)('JCR-49: should refuse to replace a read-only previous output', () => {
+  it.skipIf(IS_ROOT)('SCN-932: should refuse to replace a read-only previous output', () => {
     const two = twoInputs()
     write(two.output, 'the previous output\n')
     chmodSync(two.output, 0o444)

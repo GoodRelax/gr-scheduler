@@ -2,7 +2,7 @@
 // @ts-check
 // The batch command of the GRS JSON Version Converter: converts many GRS JSON files at once.
 // Spec: tools/grs-json-converter/spec/grs-json-converter-spec-ja.md section 5 (JCB-1 to JCB-8,
-// JCR-22 to JCR-27, JCR-44 to JCR-49). Node.js 20 or later, standard modules only, no network. It
+// JCR-22 to JCR-27, JCR-44 to JCR-50). Node.js 20 or later, standard modules only, no network. It
 // reads the contents of only the files of this folder and its inputs, so the folder works on its own.
 
 import { randomUUID } from 'node:crypto'
@@ -32,7 +32,7 @@ const OWNER_ONLY_MODE = 0o600
 
 /** @typedef {import('./grs-json-versions.mjs').VersionTable} VersionTable */
 /** @typedef {{ to: string | undefined, out: string, overwrite: boolean, inputs: string[] }} Options */
-/** @typedef {{ identity: string, uid: number, gid: number, mode: number }} FileEntry */
+/** @typedef {{ identity: string, uid: number, gid: number, mode: number, isFolder: boolean }} FileEntry */
 
 class UsageError extends Error {}
 
@@ -118,7 +118,13 @@ function readFileEntry(path) {
   if (stat === undefined) return undefined
   // Why: a file system without file numbers reports 0 for every file.
   const identity = stat.ino === 0n ? samePathKey(realpathSync.native(path)) : `${stat.dev}:${stat.ino}`
-  return { identity, uid: Number(stat.uid), gid: Number(stat.gid), mode: Number(stat.mode) & PERMISSION_BITS }
+  return {
+    identity,
+    uid: Number(stat.uid),
+    gid: Number(stat.gid),
+    mode: Number(stat.mode) & PERMISSION_BITS,
+    isFolder: stat.isDirectory(),
+  }
 }
 
 /**
@@ -205,10 +211,13 @@ function removeUnfinishedFile(path, writeError) {
  * @param {boolean} overwrite
  * @purity non-pure
  */
-// Spec: JCR-45, JCR-46, JCR-47, JCR-48, JCR-49
+// Spec: JCR-45, JCR-46, JCR-47, JCR-48, JCR-49, JCR-50
 function writeOutput(outPath, text, previous, overwrite) {
-  // Why: a rename replaces a read-only file on POSIX, so the write permission is asked for here.
-  if (overwrite && previous !== undefined) accessSync(outPath, constants.W_OK)
+  if (overwrite && previous !== undefined) {
+    // Why: a rename replaces a link to a folder and a read-only file on POSIX, where opening either of them for writing fails.
+    if (previous.isFolder) throw new Error(`EISDIR: illegal operation on a directory, open '${outPath}'`)
+    accessSync(outPath, constants.W_OK)
+  }
   const writtenPath = overwrite ? join(dirname(outPath), `.grs-${randomUUID()}.tmp`) : outPath
   const descriptor = openSync(writtenPath, 'wx', previous === undefined ? NEW_FILE_MODE : OWNER_ONLY_MODE)
   try {
