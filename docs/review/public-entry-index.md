@@ -864,7 +864,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `withCarriedPositionsKept` | entry | function | `src/use-case/edit-document/edit-document.ts#withCarriedPositionsKept` | -- | function withCarriedPositionsKept(before: Document, result: EditResult): EditResult |
 | `withLostLeaderLinesRemoved` | entry | function | `src/use-case/edit-document/edit-annotation.ts#withLostLeaderLinesRemoved` | PI-9 | 開いた `GRS JSON` のコメントボックスのうち、線先が同じ文書に無いものの引出し線を外し、外した後の文書と外した本数を答える（`FR-023` の 表 T-646 の `IMPS-2109`）。 |
 | `withOptional` | entry | function | `src/use-case/edit-document/edit-document.ts#withOptional` | PI-9 | 任意の鍵を書く —— 値が無ければ鍵を除く |
-| `withoutPassthroughLeaves` | entry | function | `src/use-case/edit-document/edit-document.ts#withoutPassthroughLeaves` | -- | function withoutPassthroughLeaves<T extends PassthroughHolder>(row: T, leaves: readonly string[]): T |
 | `withRowReplaced` | entry | function | `src/use-case/edit-document/edit-document.ts#withRowReplaced` | -- | function withRowReplaced<T>(rows: readonly T[], held: T, record: T): readonly T[] |
 | `withScheduleData` | entry | function | `src/use-case/edit-document/edit-document.ts#withScheduleData` | PI-9 | 文書のスケジュールデータの並びを差し替えた文書 |
 | `withTaskSubtreesDropped` | entry | function | `src/use-case/edit-document/edit-task.ts#withTaskSubtreesDropped` | PI-9 | `pure`。 |
@@ -1966,6 +1965,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `STARTUP_TEMPLATE_ELEMENT_ID` | file only | const | `src/framework/single-html-shell/document-file-flow.ts#STARTUP_TEMPLATE_ELEMENT_ID` | -- | const STARTUP_TEMPLATE_ELEMENT_ID: string = startupTemplateManifest.containerElementId |
 | `tellUnlisted` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#tellUnlisted` | -- | function tellUnlisted(hands: Pick<DocumentFileFlowHands, 'raiseNotification'>, count: number): void |
 | `UNLISTED_REASON` | file only | const | `src/framework/single-html-shell/document-file-flow.ts#UNLISTED_REASON` | -- | const UNLISTED_REASON: NotificationReason = 'RS-15' |
+| `withNewTaskGroupIds` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#withNewTaskGroupIds` | -- | function withNewTaskGroupIds<Decoded extends DecodedIntake \| RefusedIntake \| UnreadableFile \| BrokenIntake>(decoded: Decoded): Decoded |
 | `answerOpenChoice` | file only | function | `src/framework/single-html-shell/document-open-flow.ts#answerOpenChoice` | -- | function answerOpenChoice(hands: DocumentFileFlowHands, openChoice: OpenChoice, frame: FrameValues \| null): void |
 | `AppliedPlaces` | file only | type | `src/framework/single-html-shell/document-open-flow.ts#AppliedPlaces` | -- | type AppliedPlaces = (place: DatePlace, converted: ScheduleData) => boolean |
 | `appliedPlacesOf` | file only | function | `src/framework/single-html-shell/document-open-flow.ts#appliedPlacesOf` | -- | function appliedPlacesOf(current: ScheduleData, choice: ApplyChoice, format: ImportRequest['format'] = 'grsJson'): AppliedPlaces |
@@ -3852,4 +3852,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1599 name(s) leave through a public entry (1040 of them published by table T-064), 1928 more are exported by a file and not by its entry.
+Totals: 1598 name(s) leave through a public entry (1040 of them published by table T-064), 1929 more are exported by a file and not by its entry.

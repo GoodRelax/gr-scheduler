@@ -54,7 +54,6 @@ import {
   type RefusedIntake,
   type UnreadableFile,
 } from '../../adapter/document-codec/document-codec'
-import { documentWithIdsRenewed } from '../../use-case/open-document/open-document'
 import { openDocumentFile, type FileStore, type OpenRoute } from '../../adapter/file-gateway/file-gateway'
 import {
   DEFAULT_TASK_GROUP_NAME,
@@ -92,6 +91,7 @@ import {
   askingOpeningFlow,
   baselineChoiceRefusalOf,
   incomingWithBaselineChoice,
+  withNewTaskGroupIds,
   OPEN_AS_QUESTION,
   type DocumentFileFlow,
   type DocumentFileFlowHands,
@@ -597,16 +597,6 @@ export async function reopenDocumentIntoHold(
 function withSystemTimeZone(document: Document): Document {
   const utcOffset = utcOffsetOfKey(readSystemStandardTimeZone()) ?? document.scheduleData.scheduleDataTimeZone.utcOffset
   return { ...document, scheduleData: { ...document.scheduleData, scheduleDataTimeZone: { utcOffset } } }
-}
-
-// Spec: IMPS-2450, MG-18
-// Why: the codec is pure and names a task group by the UID of its task, which another file uses too, so the ids are made here.
-/** @purity semi-pure-mutable */
-function withNewTaskGroupIds(decoded: ReturnType<typeof decodedDocument>): ReturnType<typeof decodedDocument> {
-  if (!('document' in decoded)) return decoded
-  const taskGroups = decoded.document.scheduleData.taskGroups ?? []
-  const newIdByOldId = new Map(taskGroups.map((taskGroup) => [taskGroup.id, crypto.randomUUID()] as const))
-  return { ...decoded, document: documentWithIdsRenewed(decoded.document, newIdByOldId) }
 }
 
 // Spec: OP-12, IMPS-764, IMPS-2450

@@ -4,7 +4,6 @@
 // @purity    pure
 
 import type { ScheduleData } from '../../entity/document-model/schedule/schedule'
-import { withoutPassthroughLeaves } from '../../use-case/edit-document/edit-document'
 import readOmissions from './mspdi-read-omissions.json'
 import { integerColumn, TASKS_ELEMENT, textColumn } from './mspdi-codec'
 import type { XmlElement } from './mspdi-xml'
@@ -122,7 +121,9 @@ export function costFieldsOf(definitions: readonly XmlElement[]): CostFieldTests
 
 const MS_PROJECT_GUID = 'GUID'
 
-type HeldRow = Parameters<typeof withoutPassthroughLeaves>[0]
+interface HeldRow {
+  readonly grs?: { readonly passthrough?: Readonly<Record<string, unknown>> }
+}
 type CarriedRow = NonNullable<ScheduleData['passthroughTasks']>[number]
 
 const HELD_ROW_LISTS: ReadonlySet<string> = new Set(['calendars', 'tasks', 'resources', 'assignments'])
@@ -130,9 +131,15 @@ const CARRIED_ROW_LISTS: ReadonlySet<string> = new Set(
   ['passthroughCalendars', 'passthroughTasks', 'passthroughResources', 'passthroughAssignments'],
 )
 
+// Why: the schema keeps no empty passthrough and no empty grs, so each goes once the GUID was all it held.
 /** @purity pure */
 function heldWithoutGuid(row: HeldRow): HeldRow {
-  return withoutPassthroughLeaves(row, [MS_PROJECT_GUID])
+  const { grs, ...columns } = row
+  if (grs?.passthrough === undefined || !Object.hasOwn(grs.passthrough, MS_PROJECT_GUID)) return row
+  const { passthrough, ...settings } = grs
+  const { [MS_PROJECT_GUID]: _dropped, ...kept } = passthrough
+  const held = Object.keys(kept).length === 0 ? settings : { ...settings, passthrough: kept }
+  return Object.keys(held).length === 0 ? columns : { ...columns, grs: held }
 }
 
 // Why: GRS JSON holds no carried row without a child, so a row that held the GUID alone goes with the GUID.

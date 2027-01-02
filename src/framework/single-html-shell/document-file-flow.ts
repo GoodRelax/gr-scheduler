@@ -6,6 +6,7 @@
 import type { Document } from '../../entity/document-model/document/document'
 import type { DelayFixCheck, Project } from '../../entity/document-model/schedule/schedule'
 import { isSameValue, settingsOf } from '../../use-case/edit-document/edit-document'
+import { documentWithIdsRenewed } from '../../use-case/open-document/open-document'
 import { documentStampedAt } from '../../use-case/save-document/save-document'
 import { hasMspdiBaseline, withoutBaseline, type OpenChoice } from '../../use-case/import-document/import-document'
 import {
@@ -819,6 +820,16 @@ const TASK_FAULT_MESSAGE = 'GRS did not reopen the file: two tasks share a UID, 
 
 // Spec: IV-5, IV-26, IV-27, IV-28
 const TASK_GROUP_FAULT_MESSAGE = 'GRS did not reopen the file: taskGroupTree or taskGroupDisplaySettings does not match taskGroups, or taskGroupTree is too deep. documentFaults lists the places.'
+
+// Spec: IMPS-2450, MG-18
+// Why: the codec is pure and names a task group by the UID of its task, which another file uses too, so the ids are made here.
+/** @purity semi-pure-mutable */
+export function withNewTaskGroupIds<Decoded extends DecodedIntake | RefusedIntake | UnreadableFile | BrokenIntake>(decoded: Decoded): Decoded {
+  if (!('document' in decoded)) return decoded
+  const taskGroups = decoded.document.scheduleData.taskGroups ?? []
+  const newIdByOldId = new Map(taskGroups.map((taskGroup) => [taskGroup.id, crypto.randomUUID()] as const))
+  return { ...decoded, document: documentWithIdsRenewed(decoded.document, newIdByOldId) }
+}
 
 // Spec: OP-22, FR-382, MR-4, AV-3
 // Why: no FR-382 question and no notification: the person answers broken spots on a Ctrl+R of their own (OP-22).

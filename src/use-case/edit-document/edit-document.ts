@@ -863,7 +863,7 @@ interface PassthroughHolder {
 
 // Why: the schema keeps no empty passthrough (minProperties 1), and a grs holding nothing else goes with it.
 /** @purity pure */
-export function withoutPassthroughLeaves<T extends PassthroughHolder>(row: T, leaves: readonly string[]): T {
+function withoutPassthroughLeaves<T extends PassthroughHolder>(row: T, leaves: readonly string[]): T {
   const held = row.grs?.passthrough
   if (held === undefined || !leaves.some((leaf) => Object.hasOwn(held, leaf))) return row
   const kept = Object.entries(held).filter(([leaf]) => !leaves.includes(leaf))
