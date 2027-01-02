@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { bare, specTable } from '../../contract/spec-table'
 import { rowOf } from '../sws-case'
 import { VIEWPORT, enableAgentApi, launch, nextPaint, openByDrop, readDocument, settle, type GrsDocument } from '../../use-case/uc-harness'
+import { grsJsonFileOf } from '../../fixtures/grs-json-file-document'
 
 test.describe.configure({ mode: 'serial' })
 
@@ -103,12 +104,12 @@ let template: GrsDocument
 const documentWith = (taskGroups: Record<string, unknown>[], tasks: Record<string, unknown>[], settings: Record<string, unknown> = {}): string => {
   const { resources: _r, assignments: _a, ...scheduleData } = template.scheduleData
   const { scrollPosition: _s, ...documentSettings } = template.documentSettings as Record<string, unknown>
-  return JSON.stringify({
+  return JSON.stringify(grsJsonFileOf({
     grsJsonVersion: (template as unknown as { grsJsonVersion: string }).grsJsonVersion,
     documentStamp: template.documentStamp,
     documentSettings: { ...documentSettings, ...settings },
     scheduleData: { ...scheduleData, highestIssuedUid: 5000, tasks, taskGroups },
-  })
+  }))
 }
 const STYLE = (): Record<string, unknown> => (template.scheduleData.tasks[0]?.['grs'] as { style: Record<string, unknown> }).style
 const groupId = (n: number): string => `5c7a7000-0000-4000-8000-${String(n).padStart(12, '0')}`

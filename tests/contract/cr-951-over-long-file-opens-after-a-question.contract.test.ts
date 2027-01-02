@@ -19,8 +19,8 @@ function longRoot(): Group {
   const first = data['tasks'][0] as Group
   data['tasks'] = [
     first,
-    { ...structuredClone(first), uid: 12, name: LONG_NAME, siblingIndex: 1 },
-    { ...structuredClone(first), uid: 13, name: 'Short', hyperlinkAddress: LONG_URL, siblingIndex: 2 },
+    { ...structuredClone(first), uid: 12, name: LONG_NAME },
+    { ...structuredClone(first), uid: 13, name: 'Short', hyperlinkAddress: LONG_URL },
   ]
   data['taskGroups'][0]['hyperlink'] = LONG_GROUP_LINK
   return root
@@ -143,7 +143,7 @@ describe('IMPS-2014 -- a holder with no name is told by its place', () => {
     const root = longRoot()
     const data = root['scheduleData'] as Group
     const { name: _name, ...unnamed } = structuredClone(data['tasks'][0]) as Group
-    data['tasks'] = [data['tasks'][0], { ...unnamed, uid: 14, notes: 'n'.repeat(65536), siblingIndex: 1 }]
+    data['tasks'] = [data['tasks'][0], { ...unnamed, uid: 14, notes: 'n'.repeat(65536) }]
     data['taskGroups'][0]['hyperlink'] = 'ok'
     const built = await shellStage()
     await built.open(built.file('unnamed.json', UTF8.encode(JSON.stringify(root))))

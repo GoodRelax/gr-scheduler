@@ -4,6 +4,7 @@ import { bare, specTable } from '../../contract/spec-table'
 import { VIEWPORT, launch, openByDrop, openThroughIc1, press, readSample, settle } from '../../use-case/uc-harness'
 import { rowOf } from '../sws-case'
 import { cancelRelayDialog } from '../relay-dialog'
+import { grsJsonFileOf, heldDocumentOf } from '../../fixtures/grs-json-file-document'
 
 test.describe.configure({ mode: 'serial', timeout: 180_000 })
 
@@ -120,7 +121,7 @@ test('DFC-1223: with the plan bars hidden the outlines stay, each over the heigh
 
 // Spec: BL-2, RV-1, RV-6, FR-158
 test('DFC-2765: in a document with times shown, a 4-hour baseline outline stands where its 4-hour plan bar stands', async () => {
-  const d = JSON.parse(readSample('Three-Year Product Plan.json')) as { scheduleData: Record<string, any>; documentSettings: Record<string, any> }
+  const d = heldDocumentOf(JSON.parse(readSample('Three-Year Product Plan.json'))) as { scheduleData: Record<string, any>; documentSettings: Record<string, any> }
   const group = d.scheduleData['taskGroups'][0]
   d.scheduleData['taskGroups'] = [{ id: group.id, name: group.name, siblingIndex: 0, style: { color: { type: 'theme' } } }]
   d.scheduleData['tasks'] = [
@@ -131,7 +132,7 @@ test('DFC-2765: in a document with times shown, a 4-hour baseline outline stands
   delete d.scheduleData['assignments']
   d.scheduleData['highestIssuedUid'] = 10
   d.documentSettings = { ...d.documentSettings, isTimeOfDayVisible: true, dayWidthPx: 240, scrollPosition: { type: 'fixed', leftEdgeDay: '2026-04-06', leftEdgeDayOffsetPercent: 0, topEdgeTaskGroupId: group.id, topEdgeTaskGroupOffsetPercent: 0 } }
-  const text = JSON.stringify(d)
+  const text = JSON.stringify(grsJsonFileOf(d))
   await openByDrop(page, 'press-a2-timed.json', text)
   await openThroughIc1(page, 'press-a2-timed-baseline.json', text, 'IC-73')
   if ((await page.locator(OUTLINES).count()) === 0) await press(page, 'IC-4')

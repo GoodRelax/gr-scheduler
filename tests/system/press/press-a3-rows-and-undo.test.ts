@@ -1,6 +1,7 @@
 // File: press-a3-rows-and-undo.test: Press (prebeta 2026-12): A3 ledger rows on row copy and paste, the row selection and undo, pressed on the shipped build. Spec-only.
 import { expect, test, type Page } from '@playwright/test'
 import { VIEWPORT, answerConfirmation, enableAgentApi, figureBox, launch, openByDrop, press, readDocument, settle, type GrsDocument } from '../../use-case/uc-harness'
+import { grsJsonFileOf } from '../../fixtures/grs-json-file-document'
 
 test.describe.configure({ mode: 'default' })
 
@@ -12,12 +13,12 @@ let template: GrsDocument
 const documentWith = (taskGroups: Record<string, unknown>[], tasks: Record<string, unknown>[]): string => {
   const { resources: _r, assignments: _a, ...scheduleData } = template.scheduleData
   const { scrollPosition: _s, ...documentSettings } = template.documentSettings as Record<string, unknown>
-  return JSON.stringify({
+  return JSON.stringify(grsJsonFileOf({
     grsJsonVersion: (template as unknown as { grsJsonVersion: string }).grsJsonVersion,
     documentStamp: template.documentStamp,
     documentSettings,
     scheduleData: { ...scheduleData, highestIssuedUid: 5000, tasks, taskGroups },
-  })
+  }))
 }
 const STYLE = (): Record<string, unknown> => (template.scheduleData.tasks[0]?.['grs'] as { style: Record<string, unknown> }).style
 const groupId = (n: number): string => `a3a30000-0000-4000-8000-${String(n).padStart(12, '0')}`

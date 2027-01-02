@@ -28,6 +28,7 @@ import {
   type FrameLoop,
   type ScreenWiring,
 } from '../../src/framework/single-html-shell/frame-loop'
+import { heldDocumentOf } from '../fixtures/grs-json-file-document'
 
 const T_036 = specTable('T-036')
 const T_036_ASSIGNMENT = 1
@@ -66,12 +67,12 @@ const SK_6 = keyOf('SK-6')
 const SK_7 = keyOf('SK-7')
 const SK_11 = keyOf('SK-11')
 
-const TEMPLATE = JSON.parse(
+const TEMPLATE = heldDocumentOf(JSON.parse(
   readRepoFile(
     join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'),
     'utf8',
   ),
-) as Record<string, unknown>
+)) as Record<string, unknown>
 
 const templateDocument = (): Document => structuredClone(TEMPLATE) as unknown as Document
 

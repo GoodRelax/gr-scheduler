@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 714 | 9159 | 8 | 0 | 13 | 7 |
+| `contract` | TS-5 | VT-2 | 714 | 9160 | 8 | 0 | 13 | 7 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 237 | 1562 | 2 | 0 | 0 | 0 |
 | `unit` | TS-6 | - | 360 | 5937 | 0 | 1 | 2 | 6 |
 | `use-case` | TS-1 | VT-1 | 24 | 49 | 0 | 0 | 0 | 0 |
-| **all** | | | 1341 | 16800 | 10 | 1 | 15 | 13 |
+| **all** | | | 1341 | 16801 | 10 | 1 | 15 | 13 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -462,7 +462,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/codex-uat-e-mspdi-replace-keeps-nothing-of-the-replaced.contract.test.ts` | 2 | - | - | - | AT-175, HS-6, IV-3, OP-3 | - | - | - | - |
 | `tests/contract/cr-1002-gr-scheduler-cli-keeps-what-a-deletion-removes.contract.test.ts` | 5 | UC-013 | - | - | AG-17, CD-1, CM-7 | - | - | - | - |
 | `tests/contract/cr-1002-the-ai-app-reads-a-mark-on-every-tool.contract.test.ts` | 4 | UC-012 | - | T-775 | AG-16, AG-17, AG-18, CM-7, CM-27 | - | - | - | - |
-| `tests/contract/cr-1003-a-grs-json-file-holds-the-tree-and-the-row-settings.contract.test.ts` | 34 | FR-095, FR-382 | - | T-342 | AM-8, AT-52, AT-55, AV-3, IV-1, IV-5, IV-20, IV-26, IV-27, IV-28, IV-29, OP-6, S-125 | - | - | - | - |
+| `tests/contract/cr-1003-a-grs-json-file-holds-the-tree-and-the-row-settings.contract.test.ts` | 35 | FR-095, FR-382 | - | T-342 | AM-8, AT-52, AT-55, AV-3, IV-1, IV-5, IV-20, IV-26, IV-27, IV-28, IV-29, OP-6, S-125 | - | - | - | - |
 | `tests/contract/cr-1003-the-cli-converts-the-older-2-0-0-shape.contract.test.ts` | 12 | FR-397 | - | - | - | - | - | - | - |
 | `tests/contract/cr-1003-the-delay-diagnosis-settings-stand-in-schedule-data.contract.test.ts` | 15 | - | - | T-202 | AT-127, CM-111, IO-7, MG-12, OP-3, S-487 | - | - | - | - |
 | `tests/contract/cr-425-help-separates-assignments-and-the-wheel-is-not-a-zero.test.ts` | 14 | FR-036 | - | T-026, T-036, T-255 | EZ-2, IC-6, IC-102, RC-13, SK-7 | - | - | - | - |
@@ -1486,7 +1486,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/cr-646-side-time-writers.test.ts` | 18 | - | - | T-064, T-209, T-350 | AT-154, AT-155, EX-7, K-1, PI-1, S-482, S-483, WT-1, WT-2, WT-3, WT-4, WT-5, WT-6, WT-7, WT-8, WT-10, X-1, X-2 | - | - | - | - |
 | `tests/unit/cr-648-the-delay-diagnostics-report-window-fixes.test.ts` | 24 | FR-038, FR-096 | - | T-311, T-312, T-314, T-315, T-333, T-347, T-352, T-774 | DG-1, DG-2, DG-3, DG-4, DK-1, DK-2, DQ-2, DQ-3, DQ-4, DT-1, DT-2, DT-3, DT-4, DT-5, DT-6, DT-7, DT-8, DT-9, DT-10, DT-11, FN-1, FN-4, FN-5, IC-108, IC-155, IC-156, RM-1, RM-2, RM-3, RM-4, RM-5, RM-6, RM-7, RM-8, RM-9, RM-10, RM-11, RM-12, RW-3, RW-4, RW-6, RW-7, RW-10, S-128, S-429, S-430, TX-8, VO-5, VS-6 | - | - | - | - |
 | `tests/unit/cr-649-exception-times-duration-and-the-open-chooser-words.test.ts` | 21 | FR-038, FR-057 | - | T-033, T-059, T-108, T-350, T-764 | CM-39, DV-8, EX-9, EX-11, EX-12, EX-32, EX-33, IC-71, IC-72, IC-73, S-128, U-56, WT-6, WT-7, WT-10 | - | - | - | - |
-| `tests/unit/cr-651-a-parent-whose-progress-point-leaves-its-work.test.ts` | 37 | FR-011, FR-014, FR-054, FR-073, FR-131, FR-135 | - | T-022, T-108, T-311, T-315 | CM-111, DG-1, PL-1, PL-2, PL-3, PL-4, PL-5, PS-3, S-128, S-487, UN-13, VS-6 | - | - | - | - |
+| `tests/unit/cr-651-a-parent-whose-progress-point-leaves-its-work.test.ts` | 37 | FR-011, FR-014, FR-054, FR-073, FR-131, FR-135 | - | T-022, T-108, T-311, T-315 | CM-111, DG-1, PL-1, PL-2, PL-3, PL-4, PL-5, PS-3, RS-25, S-128, S-487, UN-13, VS-6 | - | - | - | - |
 | `tests/unit/cr-652-palette-rows-and-armed-label.test.ts` | 17 | FR-053 | - | T-109, T-201, T-206 | IC-54, S-8, S-143, S-216, S-234, S-235, S-488, S-489 | - | - | - | - |
 | `tests/unit/cr-654-at-82-fr-054-ex-13-ex-14-the-one-off-exception-and-assignment-units.test.ts` | 16 | FR-054 | - | T-033, T-058, T-344 | AS-13, AT-82, EX-13, EX-14, EX-41, WC-6 | - | - | - | - |
 | `tests/unit/cr-655-nd-5-tl-10-sq-5-sv-8-the-four-digit-year-and-the-bottleneck-state.test.ts` | 11 | - | - | T-021b, T-251, T-315, T-330, T-331, T-348 | DG-1, DG-2, DG-3, DL-1, IC-126, ND-4, ND-5, SQ-5, SQ-15, SV-7, SV-8, TL-10 | - | - | - | - |

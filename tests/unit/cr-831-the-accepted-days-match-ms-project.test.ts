@@ -19,6 +19,7 @@ import { editDocument, type DocumentCommand, type EditResult } from '../../src/u
 import type { SettingsLimits } from '../../src/use-case/edit-document/edit-document-settings'
 import { validateImportedDocument, type ImportVerdict } from '../../src/use-case/validate-imported-document/validate-imported-document'
 import { specTable } from '../contract/spec-table'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 import {
   DESIGN,
   KNOWN_VERSION,
@@ -102,7 +103,7 @@ const iv14Of = (verdict: ImportVerdict): readonly { at: string; what: string }[]
   verdict.ok ? [] : verdict.refusals.filter((one) => one.rule === 'IV-14')
 
 const jsonText = (parts: DocumentParts): string =>
-  JSON.stringify({ $schema: TEMPLATE['$schema'], ...documentObject(parts) })
+  JSON.stringify(grsJsonFileOf({ $schema: TEMPLATE['$schema'], ...documentObject(parts) }))
 
 const openedJson = (parts: DocumentParts): Document => {
   const read = documentFromJson(jsonText(parts), KNOWN_VERSION)

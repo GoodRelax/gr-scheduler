@@ -32,6 +32,7 @@ import {
 } from '../../src/framework/single-html-shell/frame-loop'
 import { specTable, unbroken } from '../contract/spec-table'
 import { validateDocument } from '../fixtures/grs-document'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- the cases read document fields no public type names */
@@ -386,7 +387,7 @@ describe('the manuscript still says what these cases read', () => {
 describe('the fixture, and the one door these cases select through', () => {
   it('is a valid GRS JSON document carrying one of every SL-1 kind', () => {
     const made = richDocument()
-    const report = validateDocument(made)
+    const report = validateDocument(grsJsonFileOf(made))
     expect(report.errors).toEqual([])
     expect(report.valid).toBe(true)
     const schedule = (made as any).scheduleData
@@ -408,7 +409,7 @@ describe('the fixture, and the one door these cases select through', () => {
 
   it('every document these cases replace with is lawful too', () => {
     for (const one of SL_1_KINDS) {
-      const report = validateDocument(documentWithout(one.kind))
+      const report = validateDocument(grsJsonFileOf(documentWithout(one.kind)))
       expect(report.errors, `the document without the ${one.kind}`).toEqual([])
     }
   })

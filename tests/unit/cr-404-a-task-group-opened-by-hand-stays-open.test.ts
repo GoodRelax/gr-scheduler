@@ -18,6 +18,7 @@ import { emptyScreenSession } from '../../src/use-case/advance-screen-session/ad
 import { editTaskGroup } from '../../src/use-case/edit-document/edit-task-group'
 import { bare, bareAll, specTable, unbroken } from '../contract/spec-table'
 import { validateDocument, validateEntity } from '../fixtures/grs-document'
+import { grsJsonFileOf, heldDocumentOf } from '../fixtures/grs-json-file-document'
 import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
 
 const LAST_SAVED_AT = '2026-10-03T09:00:00'
@@ -97,12 +98,12 @@ const S_53 = numberIn(rowOf('T-201', 'S-53').by['既定値'] ?? '')
 const S_76_FLOOR = numberIn(rowOf('T-203', 'S-76').by['下限'] ?? '')
 const S_629_FLOOR = numberIn(rowOf('T-203', 'S-629').by['下限'] ?? '')
 
-const TEMPLATE = JSON.parse(
+const TEMPLATE = heldDocumentOf(JSON.parse(
   readRepoFile(
     join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'),
     'utf8',
   ),
-) as Record<string, any>
+)) as Record<string, any>
 
 // Spec: AT-153
 const SHOW_MODES = ['shown', 'hidden', 'automatic', 'hiddenUntilZoomIn'] as const
@@ -156,7 +157,7 @@ describe('CR-404 / CR-570 -- the manuscript these cases are driven by', () => {
     expect(new Set([OPEN_ONE_LEVEL, OPEN_ALL_BELOW, HEAD_OPEN_EVERY_TASK_GROUP, HIDE, FOLD_BELOW, HEAD_FOLD_EVERY_TASK_GROUP, HEAD_OPEN_ONE_LEVEL]).size).toBe(7)
   })
 
-  it('AT-153 is TaskGroup.showMode: four values, optional, default automatic; no level zero value is stored', () => {
+  it('AT-153 is TaskGroup.showMode: a file writes the three values that are not automatic, and only in taskGroupDisplaySettings (IMPS-2436); no level zero value is stored', () => {
     const erd = JSON.parse(
       readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'erd.json'), 'utf8'),
     )
@@ -164,9 +165,10 @@ describe('CR-404 / CR-570 -- the manuscript these cases are driven by', () => {
     const schema = JSON.parse(
       readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'grs-document.schema.json'), 'utf8'),
     )
-    const taskGroup = schema.$defs.TaskGroup
-    expect(taskGroup.required).not.toContain('showMode')
-    expect(taskGroup.properties.showMode).toMatchObject({ enum: [...SHOW_MODES], default: 'automatic' })
+    const settings = schema.$defs.TaskGroupDisplaySettings
+    expect(settings.required).not.toContain('showMode')
+    expect(settings.properties.showMode).toMatchObject({ enum: SHOW_MODES.filter((one) => one !== 'automatic') })
+    expect(schema.$defs.TaskGroup.properties).not.toHaveProperty('showMode')
     expect(JSON.stringify(schema)).not.toContain('"levelZeroTreeState"')
   })
 
@@ -384,7 +386,7 @@ function layoutOf(doc: Record<string, any>, env = SCREEN): string[] {
 
 describe('CR-404 -- premises of the fixture', () => {
   it('the small fixture is a valid GRS JSON document under the schema in docs/spec', () => {
-    const report = validateDocument(smallDocument({ depth: 5, shown: [C1, C2, G1], hiddenUntilZoomIn: [B2a], hidden: [S1] }))
+    const report = validateDocument(grsJsonFileOf(smallDocument({ depth: 5, shown: [C1, C2, G1], hiddenUntilZoomIn: [B2a], hidden: [S1] })))
     expect(report.errors).toEqual([])
   })
 
@@ -859,14 +861,18 @@ describe(`FR-018 -- ${FR_018_ONLY_T_328}`, () => {
 })
 
 describe('AT-153 -- saved in the document, optional in the schema, not exported', () => {
-  it('the schema takes a TaskGroup with each show mode or none, and rejects a null one, an unknown value and a column it does not define', () => {
-    const taskGroup = smallDocument({ depth: 5 }).scheduleData.taskGroups[0]
+  it('the schema takes the display settings of a task group with each show mode but automatic, and rejects automatic, a null one, an unknown value and a column it does not define', () => {
+    const taskGroup = grsJsonFileOf(smallDocument({ depth: 5 }))['scheduleData'].taskGroups[0]
     expect(validateEntity('TaskGroup', taskGroup).valid).toBe(true)
-    for (const value of SHOW_MODES) expect(validateEntity('TaskGroup', { ...taskGroup, showMode: value }).valid, value).toBe(true)
-    expect(validateEntity('TaskGroup', withoutShowMode(taskGroup)).valid).toBe(true)
-    expect(validateEntity('TaskGroup', { ...taskGroup, showMode: null }).valid).toBe(false)
-    expect(validateEntity('TaskGroup', { ...taskGroup, showMode: 'open' }).valid).toBe(false)
+    expect(validateEntity('TaskGroup', { ...taskGroup, showMode: 'shown' }).valid).toBe(false)
     expect(validateEntity('TaskGroup', { ...taskGroup, keptOpen: true }).valid).toBe(false)
+    const settings = { taskGroupId: taskGroup.id, minHeightPx: 40 }
+    const isTaken = (more: object): boolean => validateEntity('TaskGroupDisplaySettings', { ...settings, ...more }).valid
+    expect(isTaken({})).toBe(true)
+    for (const value of SHOW_MODES) expect(isTaken({ showMode: value }), value).toBe(value !== 'automatic')
+    expect(isTaken({ showMode: null })).toBe(false)
+    expect(isTaken({ showMode: 'open' })).toBe(false)
+    expect(isTaken({ keptOpen: true })).toBe(false)
   })
 
   it('a JSON round trip keeps every value, and no level zero value is written (JDG-3664)', () => {

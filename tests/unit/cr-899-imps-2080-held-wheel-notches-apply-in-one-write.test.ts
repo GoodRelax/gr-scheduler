@@ -24,8 +24,9 @@ import { regionsFromScreen } from '../../src/entity/layout-engine/screen-regions
 import { NOT_STORED_ZOOM_BOUNDS, editDocument, settingsOf, type DocumentCommand, type SettingsLimits } from '../../src/use-case/edit-document/edit-document'
 import { emptyScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { isSameDocumentLayoutInputs } from '../../src/framework/single-html-shell/drawn-picture-hold'
+import { heldDocumentOf } from '../fixtures/grs-json-file-document'
 
-const MEASURING = JSON.parse(readFileSync('tests/fixtures/measuring-document.json', 'utf8')) as Document
+const MEASURING = heldDocumentOf(JSON.parse(readFileSync('tests/fixtures/measuring-document.json', 'utf8'))) as Document
 const FULL_HD = { width: 1920, height: 1080, appHeaderHeight: 56, scrollbarThickness: 17, propertiesPanelWidthPx: 0 }
 const SPEC = readFileSync('docs/spec/spec-ch4-17.md', 'utf8')
 const LIMITS: SettingsLimits = { zoomMin: NOT_STORED_ZOOM_BOUNDS['S-97'], zoomMax: NOT_STORED_ZOOM_BOUNDS['S-98'], taskGroupLanesWidthWithoutTaskGroupPanel: 982 }

@@ -24,6 +24,7 @@ import { isSameFileOwner } from '../../../tools/gr-scheduler-cli/cli-io'
 import convertedVersions from '../../../tools/grs-json-converter/grs-json-versions.json'
 import { createNodeIo, hasWriteModeBits } from '../../../tools/gr-scheduler-cli/node-io'
 import { TOOL_NAME, TOOL_TITLE } from '../../../tools/gr-scheduler-cli/tool-identity'
+import { grsJsonFileOf } from '../../fixtures/grs-json-file-document'
 
 vi.mock('node:fs',
   /** @purity non-pure */
@@ -282,13 +283,13 @@ function delaySchedule(): string {
     id: delayTaskGroupIdOf(span.uid), name: span.name, siblingIndex,
     ...(span.parentTaskUid === undefined ? {} : { parentTaskGroupId: delayTaskGroupIdOf(span.parentTaskUid), showMode: 'shown' }),
   }))
-  return JSON.stringify({
+  return JSON.stringify(grsJsonFileOf({
     ...SAMPLE_DOCUMENT,
     scheduleData: {
       scheduleDataTimeZone, highestIssuedUid, calendars, tasks, taskGroups,
       project: { ...project, statusDate: '2027-05-01T00:00:00' },
     },
-  })
+  }))
 }
 
 /** @purity pure */

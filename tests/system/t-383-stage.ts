@@ -3,6 +3,7 @@
 import { expect, type Browser, type Page } from '@playwright/test'
 import { bare, specTable } from '../contract/spec-table'
 import { validateDocument } from '../fixtures/grs-document'
+import { grsJsonFileOf, heldDocumentOf } from '../fixtures/grs-json-file-document'
 import { BASE_SCREEN, SHIPPED_BUILD, openDocument, openStage, pressEntrance, settle, type Stage } from './cr-570-tree-state-stage'
 import { pathToFileURL } from 'node:url'
 import { readSettledDrawnSvg, taskBodyPoint } from './live-app'
@@ -17,10 +18,10 @@ export const OPEN_SETTINGS = rowOf(specTable('T-109'), 'IC-17').id
 // Why: every case edits the W3 fixture in place and the result must still be a document the schema takes.
 /** @purity pure */
 export function documentOf(rows: number, edit: (doc: any) => void, settings?: Readonly<Record<string, unknown>>): string {
-  const doc = JSON.parse(taskGroupsDocument({ rows, ...(settings === undefined ? {} : { settings }) }))
+  const doc = heldDocumentOf(JSON.parse(taskGroupsDocument({ rows, ...(settings === undefined ? {} : { settings }) })))
   edit(doc)
-  expect(validateDocument(doc).errors, 'the fixture is a document the schema accepts').toEqual([])
-  return JSON.stringify(doc)
+  expect(validateDocument(grsJsonFileOf(doc)).errors, 'the fixture is a document the schema accepts').toEqual([])
+  return JSON.stringify(grsJsonFileOf(doc))
 }
 
 /** @purity non-pure */

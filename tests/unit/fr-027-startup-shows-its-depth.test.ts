@@ -34,6 +34,7 @@ import { frameLoop } from '../../src/framework/single-html-shell/frame-loop'
 import { emptyScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { settingNumber } from '../fixtures/setting-number'
 import { shownAsSvg } from '../beneath-picture-svg'
+import { heldDocumentOf } from '../fixtures/grs-json-file-document'
 
 const TEMPLATE_PATH = join(
   process.cwd(),
@@ -47,7 +48,7 @@ type Loose = Record<string, unknown>
 
 // Spec: FR-027, BT-4
 const template = (): Document =>
-  JSON.parse(readRepoFile(TEMPLATE_PATH, 'utf8')) as unknown as Document
+  heldDocumentOf(JSON.parse(readRepoFile(TEMPLATE_PATH, 'utf8'))) as unknown as Document
 
 const TEMPLATE = template()
 const SETTINGS = TEMPLATE.documentSettings as DocumentSettings

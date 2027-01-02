@@ -13,6 +13,7 @@ import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-set
 import { blankTaskStyle, type Project, type Task } from '../../src/entity/document-model/schedule/schedule'
 import { frameLoop, type FrameEnvironment, type ScreenWiring } from '../../src/framework/single-html-shell/frame-loop'
 import { validateImportedDocument, type ImportVerdict } from '../../src/use-case/validate-imported-document/validate-imported-document'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 import { specTable, unbroken, type SpecRow } from './spec-table'
 
 export const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
@@ -137,7 +138,7 @@ export function grsJsonOf(count: number, shape: (task: Record<string, unknown>, 
       taskGroups: [{ id: GROUP, name: 'row 1', siblingIndex: 0, showMode: 'automatic' }],
     },
   }
-  return JSON.stringify(draft)
+  return JSON.stringify(grsJsonFileOf(draft))
 }
 
 export function assertReadable(text: string): void {

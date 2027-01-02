@@ -8,6 +8,7 @@ import { workingCalendarOf, workingTimeCounterOf } from '../../src/entity/docume
 import { actualToPlannedDurationPercent } from '../../src/use-case/edit-document/actual-to-planned-duration-percent'
 import { asOpenedForTheCheck } from '../../src/framework/single-html-shell/document-open-flow'
 import { convertSemver1ToSemver2 } from '../../tools/grs-json-converter/semver-1-to-2.mjs'
+import { relocateSettingsInSemver2 } from '../../tools/grs-json-converter/relocate-settings-in-2.mjs'
 import { checkOpen, mspdiText, readJson, readMspdi, taskOf, VERSION, withTask } from './codex-uat-codec-stage'
 
 // Spec: IMPS-420, IMPS-764
@@ -69,7 +70,9 @@ it('UAT saveload F9: a Z-suffixed actual start yields 50 percent on both opens',
 function convertSemver(source: unknown): Record<string, unknown> {
   const converted = convertSemver1ToSemver2(source, VERSION)
   if (!converted.ok) throw new Error(converted.message)
-  return converted.doc
+  const relocated = relocateSettingsInSemver2(converted.doc)
+  if (!relocated.ok) throw new Error(relocated.message)
+  return relocated.doc
 }
 
 // Spec: IMPS-460, IMPS-462, IMPS-764

@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest'
 
 import { documentFromJson, jsonFromDocument } from '../../src/adapter/document-codec/document-codec'
 import { validateDocument } from '../fixtures/grs-document'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 import { ERD_DETAIL, REQUIREMENTS, documentObject } from '../unit/cr-646-stage'
 import { BAR_UID, COMMENT_ID, HIGHLIGHT_ID, OTHER_COMMENT_ID, commentRow, highlightRow, tasksOf } from './cr-777-stage'
 
@@ -59,7 +60,7 @@ const savedText = (version: string): string => {
     ],
     highlightBoxes: [highlightRow()],
   })
-  return JSON.stringify({ $schema: SCHEMA['$id'], ...root, grsJsonVersion: version })
+  return JSON.stringify(grsJsonFileOf({ $schema: SCHEMA['$id'], ...root, grsJsonVersion: version }))
 }
 
 const opened = (version: string) => {

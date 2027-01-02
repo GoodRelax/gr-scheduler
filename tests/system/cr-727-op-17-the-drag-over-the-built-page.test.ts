@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { readRepoFile } from '../spec-files'
 import { resolve } from 'node:path'
 import { VIEWPORT, launch, openThroughIc1, settle } from '../use-case/uc-harness'
+import { grsJsonFileOf, heldDocumentOf } from '../fixtures/grs-json-file-document'
 
 test.use({ viewport: VIEWPORT, locale: 'en-US' })
 
@@ -21,11 +22,11 @@ const CUE = '[data-role="Drop Cue"]'
 // Why: a drop of something the app cannot read raises a notification and no chooser, so the dragged file is a real GRS JSON document.
 // Why: the open path judges every row of table T-220 (FR-023); IV-20 asks for a task group the bare empty document lacks.
 const DOCUMENT_TEXT = ((): string => {
-  const root = JSON.parse(readRepoFile(resolve('src', 'framework', 'single-html-shell', 'empty-document.json'), 'utf8')) as {
+  const root = heldDocumentOf(JSON.parse(readRepoFile(resolve('src', 'framework', 'single-html-shell', 'empty-document.json'), 'utf8'))) as {
     scheduleData: Record<string, unknown>
   }
   root.scheduleData['taskGroups'] = [{ id: '00000000-0000-4000-8000-000000000727', siblingIndex: 0 }]
-  return JSON.stringify(root)
+  return JSON.stringify(grsJsonFileOf(root))
 })()
 
 test('the clauses these cases drive are still in the manuscript', () => {

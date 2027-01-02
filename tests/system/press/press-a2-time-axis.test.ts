@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { bare, specTable } from '../../contract/spec-table'
 import { VIEWPORT, dayAxis, dayNumber, launch, openByDrop, readSample, settle } from '../../use-case/uc-harness'
 import { rowOf } from '../sws-case'
+import { grsJsonFileOf, heldDocumentOf } from '../../fixtures/grs-json-file-document'
 
 test.describe.configure({ mode: 'serial', timeout: 240_000 })
 
@@ -22,7 +23,7 @@ const GROUP = 'a2000000-0000-4000-8000-000000000001'
 const GROUP_B = 'a2000000-0000-4000-8000-000000000002'
 type Task = { uid: number; name: string; start: string; finish: string; actualStart?: string; actualFinish?: string; percentComplete?: number; milestone?: boolean; group?: string }
 const STYLE = { taskShape: 'rectangle', fill: { color: { type: 'theme' }, opacityPercent: 100 }, stroke: { color: { type: 'theme' }, opacityPercent: 100, widthPx: 1 } }
-const SAMPLE = JSON.parse(readSample('Three-Year Product Plan.json')) as { scheduleData: Record<string, any>; documentSettings: Record<string, any> }
+const SAMPLE = heldDocumentOf(JSON.parse(readSample('Three-Year Product Plan.json'))) as { scheduleData: Record<string, any>; documentSettings: Record<string, any> }
 
 const documentOf = (tasks: Task[], settings: Record<string, unknown>, leftEdgeDay: string, calendars?: unknown): string => {
   const d = JSON.parse(JSON.stringify(SAMPLE)) as typeof SAMPLE
@@ -44,7 +45,7 @@ const documentOf = (tasks: Task[], settings: Record<string, unknown>, leftEdgeDa
     ...settings,
     scrollPosition: { type: 'fixed', leftEdgeDay, leftEdgeDayOffsetPercent: 0, topEdgeTaskGroupId: GROUP, topEdgeTaskGroupOffsetPercent: 0 },
   }
-  return JSON.stringify(d)
+  return JSON.stringify(grsJsonFileOf(d))
 }
 
 let page: Page
@@ -355,7 +356,7 @@ test('DFC-2113: a document with folded rows and no view place, drawn fitted, tak
       { uid: 1, name: 'Shown', start: '2026-04-06T08:00:00', finish: '2026-04-30T17:00:00' },
       { uid: 2, name: 'Under a fold', start: '2026-07-20T08:00:00', finish: '2026-07-24T17:00:00', group: 'a2000000-0000-4000-8000-000000000003' },
     ]
-    const d = JSON.parse(documentOf(tasks, { isTimeOfDayVisible: false }, '2026-04-06')) as typeof SAMPLE
+    const d = heldDocumentOf(JSON.parse(documentOf(tasks, { isTimeOfDayVisible: false }, '2026-04-06'))) as typeof SAMPLE
     delete d.documentSettings['scrollPosition']
     delete d.documentSettings['verticalZoom']
     d.scheduleData['taskGroups'] = [
@@ -364,7 +365,7 @@ test('DFC-2113: a document with folded rows and no view place, drawn fitted, tak
       { id: 'a2000000-0000-4000-8000-000000000003', name: 'Row C', siblingIndex: 0, parentTaskGroupId: GROUP_B, style: { color: { type: 'theme' } } },
     ]
     opened += 1
-    await openByDrop(page, `press-a2-fit-${opened}.json`, JSON.stringify(d))
+    await openByDrop(page, `press-a2-fit-${opened}.json`, JSON.stringify(grsJsonFileOf(d)))
     const width = async (): Promise<number> => {
       const axis = await dayAxis(page)
       return axis.xOf(1) - axis.xOf(0)

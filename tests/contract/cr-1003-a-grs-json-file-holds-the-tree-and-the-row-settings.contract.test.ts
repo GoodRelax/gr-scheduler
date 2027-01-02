@@ -296,6 +296,12 @@ describe('SCN-996: a show mode set back to automatic is not written', () => {
     expect(JSON.stringify(file['scheduleData'])).not.toContain('showMode')
   })
 
+  // Why: the commands clear the held value before the writer sees it, so only a document handed over as is reaches this rule.
+  it('leaves out a show mode that GRS holds as automatic, and keeps the height of that row', () => {
+    const file = fileOf(heldWith({ [DESIGN]: { showMode: 'automatic' }, [TEST]: { showMode: 'automatic', minHeightPx: 80 } }))
+    expect(file['documentSettings'].taskGroupDisplaySettings).toEqual([{ taskGroupId: TEST, minHeightPx: 80 }])
+  })
+
   it('writes no taskGroupDisplaySettings when no row has a setting', () => {
     expect(fileOf()['documentSettings']).not.toHaveProperty('taskGroupDisplaySettings')
   })

@@ -24,13 +24,14 @@ import {
   type ScreenWiring,
 } from '../../src/framework/single-html-shell/frame-loop'
 import { bare, specTable, type SpecRow, type SpecTable } from '../contract/spec-table'
+import { grsJsonFileOf, heldDocumentOf } from '../fixtures/grs-json-file-document'
 
 const LAST_SAVED_AT = '2026-10-03T09:00:00'
 
 
-const TEMPLATE = JSON.parse(
+const TEMPLATE = heldDocumentOf(JSON.parse(
   readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as Record<string, any>
+)) as Record<string, any>
 
 function rowOf(table: SpecTable, id: string): SpecRow {
   const found = table.rows.find((one) => one.id === id)
@@ -96,7 +97,7 @@ const RUNNING_60 = taskRow(5, {
   actualStop: storedEnd(7),
 })
 
-const datesOnlyText = (): string => JSON.stringify(documentObject([UNSTARTED, RUNNING_33, POINT_FINISHED, RUNNING_60]))
+const datesOnlyText = (): string => JSON.stringify(grsJsonFileOf(documentObject([UNSTARTED, RUNNING_33, POINT_FINISHED, RUNNING_60])))
 
 const taskOf = (document: Document, uid: number): Task => {
   const found = (document.scheduleData.tasks ?? []).find((one) => one.uid === uid)
@@ -358,7 +359,7 @@ async function openedByReplacing(text: string, fileName: string): Promise<Opened
 describe('IMPS-468: opening a GRS JSON counts the percent and tells no RS-52 (CR-949)', () => {
   // Spec: IMPS-468, SCN-280
   it('SCN-280 GRS は日付から予実期間比を示す @UC-018.OK', async () => {
-    const text = JSON.stringify(documentObject([RUNNING_60, UNSTARTED]))
+    const text = JSON.stringify(grsJsonFileOf(documentObject([RUNNING_60, UNSTARTED])))
     const { loop, notifications, reportLines } = await openedByReplacing(text, 'incoming.json')
     expect(percentOf(loop.document(), 5)).toBe(60)
     expect(percentOf(loop.document(), 1)).toBe(0)

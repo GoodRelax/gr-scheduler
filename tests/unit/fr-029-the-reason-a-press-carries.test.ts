@@ -28,6 +28,7 @@ import {
 } from '../../src/framework/single-html-shell/frame-loop'
 import { bare, specTable, unbroken } from '../contract/spec-table'
 import { validateDocument } from '../fixtures/grs-document'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- the fakes cast host and screen parts loosely */
 
@@ -454,7 +455,7 @@ describe('the manuscript still says what these cases read', () => {
   it('the documents these cases drive are valid GRS JSON documents', () => {
     for (const one of SPENT) {
       const made = documentWith(one.fixture)
-      const report = validateDocument(made)
+      const report = validateDocument(grsJsonFileOf(made))
       expect(report.errors, one.icon).toEqual([])
       expect(report.valid, one.icon).toBe(true)
     }

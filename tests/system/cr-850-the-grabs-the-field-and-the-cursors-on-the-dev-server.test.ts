@@ -5,6 +5,7 @@ import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { specTable, unbroken } from '../contract/spec-table'
 import { validateDocument } from '../fixtures/grs-document'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 import { BASE_SCREEN, openDocument, pressEntrance } from './cr-570-tree-state-stage'
 import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg } from './live-app'
 import { rowOf } from './sws-case'
@@ -74,7 +75,7 @@ async function openAtHourTier(): Promise<Opened> {
     taskGroupsDocument({ rows: 2, settings: { dayWidthPx: HOUR_TIER_ZOOM * 3.75, scrollPosition: { type: 'fixed', leftEdgeDay: '2026-03-04', leftEdgeDayOffsetPercent: 0, topEdgeTaskGroupId: rowIdOf(0), topEdgeTaskGroupOffsetPercent: 0 }, isTimeOfDayVisible: true } }),
   )
   built.scheduleData.project.statusDate = STATUS_AT
-  expect(validateDocument(built).errors, 'the fixture is a document the schema accepts').toEqual([])
+  expect(validateDocument(grsJsonFileOf(built)).errors, 'the fixture is a document the schema accepts').toEqual([])
   await openDocument(page, 'cr-850-grabs.json', JSON.stringify(built))
   return { page, close: async () => context.close() }
 }
@@ -249,7 +250,8 @@ test.describe('CR-850 at the hour tier, on the dev server', () => {
       const page = opened.page
       const axis = await axisOf(page)
       const plan = await boxOf(page, PLAN_OF_TASK_1)
-      const source = (await readSchedule(page)).tasks[0]
+      const before = (await readSchedule(page)).tasks
+      const source = before[0]
       // Why: the bar runs off the left edge and the status line crosses it at 12:00, so the press sits at 15:00, clear of both.
       const from = { x: axis.xOf(minuteOf(String(source.finish)) - 120), y: plan.y + plan.h / 2 }
       // Step: select the bar (FR-033 copies the Selection), then Ctrl-drag the body by 66 minutes.
@@ -258,7 +260,8 @@ test.describe('CR-850 at the hour tier, on the dev server', () => {
       await pull(page, from, { x: from.x + axis.xOf(66) - axis.xOf(0), y: from.y }, 'Control')
       const tasks = (await readSchedule(page)).tasks
       expect(tasks.length, 'one copy was made').toBe(3)
-      const copy = tasks[tasks.length - 1]
+      // Why: a file lists siblings in their order and the copy follows its source (IMPS-2435), so the copy is found by its new uid.
+      const copy = tasks.find((one: { uid: number }) => before.every((held: { uid: number }) => held.uid !== one.uid))
       expect(minuteOf(String(copy.start)) - minuteOf(String(source.start)), 'shifted by the snapped minutes').toBe(60)
       expect(minuteOf(String(copy.finish)) - minuteOf(String(copy.start)), 'the copy keeps its length').toBe(minuteOf(String(source.finish)) - minuteOf(String(source.start)))
     } finally {

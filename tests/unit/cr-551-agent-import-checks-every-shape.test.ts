@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { documentFromJson } from '../../src/adapter/document-codec/json-codec'
 import { installAgentApi, type AgentApi } from '../../src/adapter/agent-api-endpoint/agent-api-endpoint'
 import { unbroken } from '../contract/spec-table'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 import { taskGroupDocument, shell, taskOf, TEMPLATE, type ShellBench } from './cr-541-stage'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
@@ -73,15 +74,15 @@ describe('AM-8 -- importDocument checks the document whatever shape it comes in'
 
   it('premise: the codec refuses the document carrying a drawn color value, and accepts the same document with a palette name', () => {
     // Spec: CV-1, RS-25
-    const refused = documentFromJson(JSON.stringify(documentOf(FORBIDDEN_COLOR)))
+    const refused = documentFromJson(JSON.stringify(grsJsonFileOf(documentOf(FORBIDDEN_COLOR))))
     expect(refused.ok).toBe(false)
-    expect(documentFromJson(JSON.stringify(documentOf('red'))).ok).toBe(true)
+    expect(documentFromJson(JSON.stringify(grsJsonFileOf(documentOf('red')))).ok).toBe(true)
   })
 
-  for (const [shape, source] of shapesOf(documentOf(FORBIDDEN_COLOR))) {
+  for (const [shape, source] of shapesOf(grsJsonFileOf(documentOf(FORBIDDEN_COLOR)))) {
     it(`AM-8 / AG-9a: a document with ${FORBIDDEN_COLOR} handed as ${shape} is refused with the codec's reason, and nothing lands`, async () => {
       // Spec: AM-8, AG-9a, RS-25, CV-1
-      const codec = documentFromJson(JSON.stringify(documentOf(FORBIDDEN_COLOR)))
+      const codec = documentFromJson(JSON.stringify(grsJsonFileOf(documentOf(FORBIDDEN_COLOR))))
       const codecReason = codec.ok ? '' : (AGENT_REASON_OF_CODEC_REASON[codec.reason] ?? codec.reason)
       const { api, bench } = apiOn()
       const before = JSON.stringify(bench.loop.document().scheduleData)
