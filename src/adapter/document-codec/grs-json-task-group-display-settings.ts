@@ -5,6 +5,7 @@
 
 import type { TaskGroup } from '../../entity/document-model/schedule/schedule'
 import type { FileRuleFault, TaskGroupDisplaySettings } from './grs-json-file-shape'
+import { isObject } from './mspdi-codec'
 
 const DISPLAY_SETTINGS_KEY = 'taskGroupDisplaySettings'
 
@@ -22,17 +23,30 @@ export function isSettingOfOneRow(segments: readonly string[]): boolean {
   return segments.length === 4 && segments[1] === DISPLAY_SETTINGS_KEY && SETTING_KEYS.has(segments[3] ?? '')
 }
 
+// Spec: IMPS-2436, IV-28
+// Why: such a fault waits for the other rows of table T-220 and refuses the file; a reset of the whole key would show every hidden row without a word.
 /** @purity pure */
-function displaySettingsFaultsOf(settings: readonly TaskGroupDisplaySettings[], heldIds: ReadonlySet<string>): readonly FileRuleFault[] {
+export function isNameOfOneRow(segments: readonly string[]): boolean {
+  return segments[1] === DISPLAY_SETTINGS_KEY && (segments.length === 3 || (segments.length === 4 && segments[3] === 'taskGroupId'))
+}
+
+// Spec: IV-28, IMPS-2440
+// Why: the items come as the file wrote them, so one can hold no taskGroupId, or a value of another type.
+/** @purity pure */
+function displaySettingsFaultsOf(settings: readonly unknown[], heldIds: ReadonlySet<string>): readonly FileRuleFault[] {
   const seen = new Set<string>()
-  return settings.flatMap(/** @purity pure */ ({ taskGroupId }, index): readonly FileRuleFault[] => {
+  return settings.flatMap(/** @purity pure */ (item, index): readonly FileRuleFault[] => {
+    const written = isObject(item) ? item['taskGroupId'] : undefined
+    const place = { rule: 'IV-28' as const, at: `${DISPLAY_SETTINGS_AT}/${index}` }
+    if (written === undefined) return [{ ...place, what: `the item ${index + 1} of ${DISPLAY_SETTINGS_KEY} holds no taskGroupId`, taskGroupId: `#${index + 1}` }]
+    const taskGroupId = typeof written === 'string' ? written : JSON.stringify(written)
     const isRepeated = seen.has(taskGroupId)
     seen.add(taskGroupId)
     if (!isRepeated && heldIds.has(taskGroupId)) return []
     const what = isRepeated
       ? `${DISPLAY_SETTINGS_KEY} names the task group ${taskGroupId} twice`
       : `no task group in taskGroups has the id ${taskGroupId}`
-    return [{ rule: 'IV-28', at: `${DISPLAY_SETTINGS_AT}/${index}`, what, taskGroupId }]
+    return [{ ...place, what, taskGroupId }]
   })
 }
 
@@ -43,13 +57,15 @@ export function taskGroupsWithDisplaySettings(
   settings: readonly TaskGroupDisplaySettings[] | undefined,
 ): { readonly taskGroups: readonly TaskGroup[]; readonly faults: readonly FileRuleFault[]; readonly clampedCount: number } {
   if (settings === undefined) return { taskGroups, faults: [], clampedCount: 0 }
+  const faults = displaySettingsFaultsOf(settings, new Set(taskGroups.map((group) => group.id)))
+  if (faults.length > 0) return { taskGroups, faults, clampedCount: 0 }
   const settingsById = new Map(settings.map(/** @purity pure */ ({ taskGroupId, showMode, minHeightPx }) => [taskGroupId, {
     ...(showMode === undefined ? {} : { showMode }),
     ...(minHeightPx === undefined ? {} : { minHeightPx: Math.max(LEAST_MIN_HEIGHT_PX, minHeightPx) }),
   }]))
   return {
     taskGroups: taskGroups.map((group) => ({ ...group, ...settingsById.get(group.id) })),
-    faults: displaySettingsFaultsOf(settings, new Set(taskGroups.map((group) => group.id))),
+    faults,
     clampedCount: settings.filter(({ minHeightPx }) => minHeightPx !== undefined && minHeightPx < LEAST_MIN_HEIGHT_PX).length,
   }
 }

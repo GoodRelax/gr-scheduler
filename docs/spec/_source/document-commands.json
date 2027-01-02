@@ -2218,13 +2218,14 @@
    "carries": {
     "ja": [
      "文書の見せ方（表示倍率・字の大きさ・色・時差・横のズーム・全体表示期間・表示位置・描く要素・遅延診断の設定ほか）を直す。",
+    "遅延診断の設定（`delayDiagnosisSettings`）は、`GRS JSON` のファイルと `readDocument` の答えでは `scheduleData` にある（`IMPS-2439`）。",
      "`set` は並べたプロパティを書き、`clear` は並べた任意のプロパティを消す（どちらも編集する物の中の JSON Pointer）。",
      "両方に書いたプロパティは断る。",
      "どちらにも無いプロパティは触らない。",
      "ピン止めは `pinTaskGroup` ／ `unpinTaskGroup`、表の見え方は `editTableWindow`、縦のズームは `verticalZoomIn`・`verticalZoomOut`・`verticalZoomTo` が書く。"
     ],
     "en": [
-     "Edits the document settings, which say how the schedule is shown.",
+     "Edits the document settings, which say how the schedule is shown, and delayDiagnosisSettings, which says how Delay Diagnosis judges the schedule. A GRS JSON file and the answer of readDocument hold delayDiagnosisSettings in scheduleData.",
      "`set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay unchanged.",
      "The pinned task groups are written by `pinTaskGroup` and `unpinTaskGroup`, and how a table looks by `editTableWindow`."
     ]

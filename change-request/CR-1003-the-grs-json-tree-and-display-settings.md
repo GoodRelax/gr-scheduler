@@ -34,6 +34,10 @@
 
 決定 8。ファイルの形と `GRS` の中の形の違いは、原稿の印 `onlyIn`（`file`・`memory`）だけで表す。同じ設定を 2 つの原稿に書かない（`ADR-007`）。
 
+決定 9。`taskGroupDisplaySettings` の要素の `taskGroupId` が無いか UUID の形でないとき、`OP-6` で全部の指定を捨てずに、`IV-28` で断る。
+
+決定 10。`taskGroupTree` の無い `2.0.0` の文書は、続けて開くかを問わずに `IV-26` で断り、変換のページを案内する。`GRS` の中では換えない（決定 5）。
+
 ## 1. 触ってよいファイルと編集計画
 
 触ってよいファイル: `docs/spec` の 2 章〜8 章と付録、`docs/spec/_source` の原稿と生成器、`docs/spec/_assets`（生成）、`docs/development-rules/manuscript-schemas/`、`docs/guides/schedule-to-grs-json/`、`docs/review/`（生成）、`tools/grs-json-converter/spec/`、`tools/generate_entity_types.py`・`tools/generate_document_commands.py`・`tools/generate_json_schema_validator.py`（印 `onlyIn` を読むため）、`.claude/skills/spec-graph-check/` の `source-references-exempt.txt` と `check-language-dictionary.py` の件数、`studies/82-anms-ndd-apply-plan/glossary-review/`（生成）、`docs/development-records/test-inventory.md`（生成）、本書。`src/`・`tests/`・`dist/`・変換器のコード・ほかの台帳・検査の基準線は読むだけにする。
@@ -104,7 +108,17 @@
 | `moveTaskGroup` の書き方 | 4 / 4 | `siblingIndex` を、動かす物を抜いた並びで数えることを書いた | 4 / 4 |
 | ファイルに無い `showMode` と命令の `automatic` の対応 | 2 / 4（2 人は推測と断った） | `readDocument` の説明に対応を書いた | 4 / 4 |
 
-2 回目の後に直した説明は、もう 1 度見せていない。直したのは、`siblingIndex` の数え方、`orderedTaskGroupIds` に兄弟を全部挙げること、行が無いとき `taskGroupDisplaySettings` を書かないこと、許す日数の 1 文目の言い方の 4 つである。
+2 回目の後に、`siblingIndex` の数え方、`orderedTaskGroupIds` に兄弟を全部挙げること、行が無いとき `taskGroupDisplaySettings` を書かないこと、許す日数の言い方、遅延診断の設定を読む所と書く命令の対応を直した。3 回目は、直した説明だけを別の 4 人（Sonnet 2、Haiku 2）に見せた。
+
+| 問い | 3 回目 | 直した所 |
+| --- | --- | --- |
+| 兄弟の欠けた並べ直しを断ること | 4 / 4 | — |
+| 最後の行を消した後の `documentSettings` | 4 / 4 | — |
+| 遅延診断の許す日数を変える命令と、読む所 | 4 / 4 | — |
+| 許す日数で比べる相手が、子を持たない配下のタスクだけであること | 4 / 4（3 人は推測と断った） | 「どの深さでも」と書いた |
+| `siblingIndex` の数え方 | 4 / 4（問いの「below」を 3 人が「子」、1 人が「兄弟の後」と読み、どちらの読みでも正しい番号を書いた） | — |
+
+3 回目の問いの答えは、PR を読む席が採点し直せるように `/mnt/project-files/b-cr1003-first-look/` に置いた。3 回目の後に直した「どの深さでも」の 1 句は、もう 1 度見せていない。
 
 ## 4. 確かめ
 
