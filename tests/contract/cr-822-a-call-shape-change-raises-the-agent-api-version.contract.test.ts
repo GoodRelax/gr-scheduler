@@ -40,8 +40,8 @@ const isOneStep = (before: string, after: string): boolean => {
 }
 
 // Why: only what a caller depends on is fingerprinted -- names, kinds, arguments, return and value types.
-// Row IDs, groups, purity, every prose cell and the xProvisional mark of an unsettled name (JDG-3789) are left out.
-const NOT_CALL_SHAPE_KEYS: readonly string[] = ['id', 'group', 'purity', 'carries', 'source', 'meaning', 'label', 'xProvisional']
+// Row IDs, groups, purity, the MCP mark toolEffect (AG-18), every prose cell and the xProvisional mark of an unsettled name (JDG-3789) are left out.
+const NOT_CALL_SHAPE_KEYS: readonly string[] = ['id', 'group', 'purity', 'toolEffect', 'carries', 'source', 'meaning', 'label', 'xProvisional']
 
 function callShapeOf(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(callShapeOf)
