@@ -163,5 +163,5 @@ Codex はクラウドに無いので（`which codex` は空）、仕様の下書
 - `dictionary-table-pairing.txt`: `IV-5`・`IV-18`・`IV-26`〜`IV-29` の基準線。表の行と辞書の文は読み合わせた。
 - 用語集の `checkedBasis`: 新しい語 `taskGroupTree`・`taskGroupTreeNode`・`children`・`taskGroupDisplaySettings` に、BGQA185 の裁定の番号を入れる。
 - `changelog.md`: 許す量を日と分で持つこと、命令 `shiftScheduleByElapsedMinutes`・`pasteTasks` の `shiftElapsedMinutes` への改名（前の α 版の名前で書いた命令を断る）。
-- `dictionary-table-pairing.txt`: `K-140` の基準線。用語集の `toleranceWorkingDays`・`toleranceMinutes` の `checkedBasis` に、BGQA193 の裁定の番号を入れる。`cr-822` の試験に、`2.0.0` の新しい指紋を入れる。
+- `dictionary-table-pairing.txt`: `K-140` の基準線。用語集の `toleranceWorkingDays`・`toleranceMinutes` の `checkedBasis` に、BGQA193 の裁定の番号を入れる。`renames` の `basis` にも、BGQA193 の裁定の番号を足す（`shiftScheduleByElapsedMinutes`・`elapsedMinutes`・`shiftElapsedMinutes`・`parentChildTaskProgressGapTolerance` の 4 語。番号がまだ無いので、いまは `JDG-4938` と `JDG-5179` を書いた）。欄の名「許す日数」を「許す量」に改めた記録は、オーナーの答えの後に足す。`cr-822` の試験に、`2.0.0` の新しい指紋を入れる。
 - 版の bump: `grSchedulerRelay` と `serverSyncDemo`。

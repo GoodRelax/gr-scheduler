@@ -12263,6 +12263,19 @@
     "en": "How far the progress point of a parent task may lie outside the progress points of the work below the parent task, before Delay Diagnosis asks whether an update is missing: workingDays working days plus minutes working minutes. A new Schedule Document starts with 1 working day.",
     "ja": "親タスクのタスク進捗点が、配下のタスクのタスク進捗点の外にどれだけはみ出してよいか。量は、稼働日の数と稼働時間の分を足した長さである。それを超えると、遅延診断が更新の漏れを疑う。新しいスケジュール文書は 1 稼働日で始まる。"
    },
+   "renames": [
+    {
+     "from": "parentTaskProgressToleranceWorkingDays",
+     "version": "GRS JSON 2.0.0",
+     "reason": {
+      "en": "The owner ruled that the tolerance is held as working days and minutes, and that the name says what the gap lies between (BGQA188 question 2, BGQA193 question 1; CR-1003).",
+      "ja": "許す量を稼働日と分で持ち、名で何と何の差かを言うと、持ち主が裁定した（BGQA188 の問 2、BGQA193 の問 1。CR-1003）。"
+     },
+     "basis": [
+      "JDG-5179"
+     ]
+    }
+   ],
    "xGroup": "documentSettings",
    "checkedBasis": [
     "JDG-3496",
@@ -39040,6 +39053,17 @@
      "basis": [
       "JDG-3781"
      ]
+    },
+    {
+     "from": "shiftScheduleByMinutes",
+     "version": "2.0.0",
+     "reason": {
+      "en": "The owner ruled that the name of a value that counts nights and holidays says elapsed (BGQA193 question 2; CR-1003).",
+      "ja": "夜も休日も入れて数える値の名は elapsed を言うと、持ち主が裁定した（BGQA193 の問 2。CR-1003）。"
+     },
+     "basis": [
+      "JDG-4938"
+     ]
     }
    ],
    "xGroup": "projectCommands",
@@ -39069,6 +39093,19 @@
     "en": "How far to move every schedule date-time, in minutes that count nights, weekends and holidays: positive is later, negative is earlier.",
     "ja": "スケジュールの日時をずらす量（夜・週末・休日も入れて数えた分）。正は後へ、負は前へ。"
    },
+   "renames": [
+    {
+     "from": "minutes",
+     "version": "2.0.0",
+     "reason": {
+      "en": "The owner ruled that the name of a value that counts nights and holidays says elapsed (BGQA193 question 2; CR-1003).",
+      "ja": "夜も休日も入れて数える値の名は elapsed を言うと、持ち主が裁定した（BGQA193 の問 2。CR-1003）。"
+     },
+     "basis": [
+      "JDG-4938"
+     ]
+    }
+   ],
    "xGroup": "projectCommands",
    "xParent": "shiftScheduleByElapsedMinutes",
    "xOwner": "shiftScheduleByElapsedMinutes",
@@ -39570,6 +39607,19 @@
     "en": "How far the copies are moved, in minutes that count nights, weekends and holidays, signed, in the same step as the drag.",
     "ja": "写しをずらす量（夜・週末・休日も入れて数えた分、符号付き）。ドラッグと同じ刻み。"
    },
+   "renames": [
+    {
+     "from": "shiftMinutes",
+     "version": "2.0.0",
+     "reason": {
+      "en": "The owner ruled that the name of a value that counts nights and holidays says elapsed (BGQA193 question 2; CR-1003).",
+      "ja": "夜も休日も入れて数える値の名は elapsed を言うと、持ち主が裁定した（BGQA193 の問 2。CR-1003）。"
+     },
+     "basis": [
+      "JDG-4938"
+     ]
+    }
+   ],
    "xGroup": "taskCommands",
    "xParent": "placement",
    "checkedBasis": [
