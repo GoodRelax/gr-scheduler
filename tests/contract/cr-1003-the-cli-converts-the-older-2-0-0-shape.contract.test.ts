@@ -104,7 +104,7 @@ describe('GoodRelax Scheduler Command Line Interface and a 2.0.0 file without ta
     const written = await apply(folder, [renameOf(2, NEW_NAME)])
     for (const ran of [read, written]) {
       expect(ran.code).toBe(0)
-      expect(ran.stderr).toContain(HEIGHT_NOTE)
+      expect(ran.stderr).toContain(`converted 2.0.0 without taskGroupTree -> 2.0.0: ${HEIGHT_NOTE}`)
       expect(ran.stdout).not.toContain('DATA LOSS')
     }
   })
