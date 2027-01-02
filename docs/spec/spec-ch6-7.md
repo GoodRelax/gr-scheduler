@@ -79,7 +79,7 @@
 | IMPS-1314 | 読む路と `documentSettings` の群の鍵 | `GRS JSON` を読むとき、`GRS` は、`documentSettings` の群の鍵を理由に文書を拒まないこと。 | FR-023, FR-024 |
 | IMPS-1315 | 読む路が `documentSettings` の群の値について見るもの | `GRS JSON` を読むとき、`GRS` は、`documentSettings` の群の値について、鍵ごとの型と、原稿が値を綴った列挙だけを見ること。<br>`GRS` は、`documentSettings` の群の値に、下限・上限に反することを拒む条件を当てないこと。 | FR-023 |
 | IMPS-1316 | スケジュールデータの群 | `GRS` は、`IMPS-1314`・`IMPS-1315` の寛さをスケジュールデータの群に当てないこと。<br>もしスケジュールデータの群がスキーマに合わない場合、`GRS` は文書ごと拒むこと（配列の本数の上限（`IMPS-1304`）と、照合に載せないもの（`IMPS-1317`）と、バージョンが同じ文書の壊れた所（`IMPS-1319`）を除く）。 | FR-023 |
-| IMPS-1317 | 照合に載せないもの | `GRS` は、刊行するスキーマが日時の列に言う `pattern` を、`GRS JSON` を読む路の照合に載せないこと。<br>`GRS` は、文書の形式のバージョン（`grsJsonVersion`）の新旧も照合で判じないこと —— 書式と新旧は `FR-073` が、照合の前に判じる（表 T-660 の `IMPS-2094`〜`IMPS-2096`）。<br>`GRS` は、刊行するスキーマが `scheduleData` の `calendars` と `taskGroups` を必須とする条件と、`TaskStyle` に `fill` か `stroke` の少なくとも片方を求める条件を、`GRS JSON` を読む路の照合に載せないこと（CR-974）。<br>もし `GRS JSON` のファイルが `calendars` か `taskGroups` を持たない場合、または `fill` も `stroke` も持たない `Task` を持つ場合、`GRS` は、表 T-220 の `IV-7`・`IV-20`・`IV-9` の理由で文書ごと拒むこと。 | FR-023, FR-073 |
+| IMPS-1317 | 照合に載せないもの | `GRS` は、刊行するスキーマが日時の列に言う `pattern` を、`GRS JSON` を読む路の照合に載せないこと。<br>`GRS` は、文書の形式のバージョン（`grsJsonVersion`）の新旧も照合で判じないこと —— 書式と新旧は `FR-073` が、照合の前に判じる（表 T-660 の `IMPS-2094`〜`IMPS-2096`）。<br>`GRS` は、刊行するスキーマが `scheduleData` の `calendars` と `taskGroupTree` と `taskGroups` を必須とする条件と、`TaskStyle` に `fill` か `stroke` の少なくとも片方を求める条件を、`GRS JSON` を読む路の照合に載せないこと（CR-974）。<br>もし `GRS JSON` のファイルが `calendars` か `taskGroupTree` か `taskGroups` を持たない場合、または `fill` も `stroke` も持たない `Task` を持つ場合、`GRS` は、表 T-220 の `IV-7`・`IV-26`・`IV-20`・`IV-9` の理由で文書ごと拒むこと。 | FR-023, FR-073 |
 | IMPS-1318 | 時刻の列の形 | `GRS` は、時刻の列（`_assets/fig-erd-detail.md` の `AT-154` ・ `AT-155`）の形（`xsd:time` の字面の `pattern`）を照合に載せること。<br>もし時刻の列が形に合わない場合、`GRS` は文書ごと拒むこと。 | FR-023 |
 | IMPS-1319 | バージョンの違う文書と、バージョンが同じ文書の壊れた所 | もし形式のバージョンがこの造りの知る最大のバージョンより新しい文書が知らない列を持つ場合、`GRS` は文書ごと拒むこと（`01-04-requirements.md` の `FR-360`）。<br>もしタスクの実績と中断のキーの組み合わせが表 T-019 のどの行にも合わない場合、`GRS` は復旧を提案せずに文書全体の読み込みを断ること（`IMPS-388`）。<br>`GRS` が実績と中断のキーの組み合わせで文書を断ったとき、`GRS` は現在の文書を変えないこと。<br>`GRS` が実績と中断のキーの組み合わせで文書を断ったとき、`GRS` は理由を `RS-120`（知る最大のバージョンより新しい文書では `RS-64`）で知らせること。<br>もしバージョンが同じ文書のスケジュールデータの群が壊れた所（`01-04-requirements.md` の 表 T-660 の `IMPS-2012`）だけを持ち、全タスクが表 T-019 に従う場合、`GRS` は、文書ごと拒まずに、壊れた所を並べて続けて開くかを問うこと（同書の `FR-382`）。<br>`GRS` は、続けたときに、知らない列を捨て、型の合わない値を持つ `Task` を配下のタスクごと捨て、文字の列の上限を超えた文の後ろを切り、上限を超えたハイパーリンクの URL を除くこと（`01-04-requirements.md` の 表 T-660 の `IMPS-2015`）。 | FR-073, FR-360, FR-382, FR-010, FR-396 |
 | IMPS-1320 | `MSPDI` の路 | `GRS` は、`GRS JSON` を読む路のスキーマの照合を、`MSPDI` の路に当てないこと。 | FR-021, FR-023 |
@@ -95,9 +95,27 @@
 刊行するスキーマは、その形を書き手への約束として言う（`FR-024`）。  
 形式のバージョンは照合の前に `FR-073` が判じる。  
 `calendars`・`taskGroups` と、`fill` か `stroke` を求める条件は、ファイルを書く者がスキーマの検査だけで誤りに気づくためにある（BGQA163 の問 5）。  
-読む路の照合に載せると、`GRS` は「スキーマに合いません」（`RS-25`）とだけ告げ、足りない物の名を告げる `IV-7`・`IV-20`・`IV-9` の文が出なくなる。  
+読む路の照合に載せると、`GRS` は「スキーマに合いません」（`RS-25`）とだけ告げ、足りない物の名を告げる `IV-7`・`IV-26`・`IV-20`・`IV-9` の文が出なくなる。  
 `IMPS-1318` —— 時刻の列は文書に 1 つしか無い `Project` の列なので、日時のように行ごと落とす道が無い。  
 `IMPS-1320` —— `MSPDI` の路は文書を自分で組み立てるので、**当てても自作物の自己点検にしかならない。**
+
+**表 T-776 — `GRS JSON` のファイルと、`GRS` の中で持つ文書の対応**
+
+| 行 ID | 何についてか | 実装仕様 | traces |
+| --- | --- | --- | --- |
+| IMPS-2435 | タスクグループの木と、タスクの順番 | `GRS JSON` を読むとき、`GRS` は、`taskGroupTree` の入れ子から `TaskGroup.parentTaskGroupId`（`_assets/fig-erd-detail.md` の `AT-52`）を、同じ並びの中の位置（0 から）から `TaskGroup.siblingIndex`（`AT-55`）を作ること。<br>`GRS JSON` を読むとき、`GRS` は、親タスクが同じ `Task` の間で `tasks` に書いた順の位置（0 から）から `Task.siblingIndex`（`AT-26`）を作ること。<br>`GRS JSON` を書くとき、`GRS` は、`parentTaskGroupId` と `siblingIndex` から `taskGroupTree` を作り、子の無いタスクグループに `children` を書かないこと。<br>`GRS JSON` を書くとき、`GRS` は、`tasks` を、WBS の木を上からたどる順（親タスクのすぐ後ろに子タスク、兄弟は `siblingIndex` の小さい順）に並べること。<br>`GRS JSON` を書くとき、`GRS` は、`parentTaskGroupId` と 2 つの `siblingIndex` を書かないこと。<br>もし `GRS JSON` のファイルが `parentTaskGroupId`・`siblingIndex` を `taskGroups` か `tasks` に持つ場合、`GRS` は、知らない列と同じに扱うこと（表 T-723 の `IMPS-1316`・`IMPS-1319`）。 | FR-024, FR-004 |
+| IMPS-2436 | 行ごとの見え方 | `GRS JSON` を読むとき、`GRS` は、`documentSettings.taskGroupDisplaySettings`（`_assets/tbl-settings.md` の `S-673`）の要素の `showMode` と `minHeightPx` を、`taskGroupId` が指すタスクグループの `showMode`（`AT-153`）と `minHeightPx`（`AT-59`）に移すこと。<br>もし要素の `showMode` が列挙の 3 つのどれでもないか、`minHeightPx` が整数でない場合、`GRS` は、合わない指定だけを無いものとして読むこと。<br>もし要素の `minHeightPx` が 1 より小さい整数である場合、`GRS` は 1 に収めること（表 T-024a の `OP-6`）。<br>`GRS JSON` を書くとき、`GRS` は、`automatic` でない `showMode` と `minHeightPx` を持つタスクグループだけを、`taskGroupTree` の上からの順に `taskGroupDisplaySettings` へ書くこと。<br>要素が 1 つも無いとき、`GRS` は、`taskGroupDisplaySettings` を書かないこと。<br>`GRS` は、命令（`_assets/tbl-document-commands.md` の 表 T-108）の `showMode` の `automatic` を、タスクグループの表示の方法の指定を消すこととして扱うこと。<br>タスクグループを消す・写す・ひな形から作るとき、`GRS` は、タスクグループの `showMode` と `minHeightPx` を、タスクグループのほかの列と同じに消す・写す・新しい `id` のタスクグループに付けること（`DU-2` が写しの根の `showMode` に定める例外を除く）。 | FR-024, FR-018, FR-042 |
+| IMPS-2437 | 行の見え方と刻印 | 書き込みがタスクグループの `showMode`・`minHeightPx`・ピン止め（`S-126`）のほかにスケジュールデータの群を変えないとき、`GRS` は、`documentStamp.scheduleDataUpdatedAt`（`AT-127`）を進めないこと。<br>`GRS` は、本行の書き込みで `documentStamp.documentUpdatedAt` を進めること。 | FR-063, FR-024 |
+| IMPS-2438 | `Agent API` が渡し、受け取る文書の形 | `GRS` は、`readDocument`（`_assets/tbl-agent-api-members.md` の `AM-3`）の答えを、刊行するスキーマ（`_source/grs-document.schema.json`）の形で返すこと。<br>`GRS` は、`importDocument`（`AM-8`）が受け取る文書を、ファイルの `GRS JSON` と同じ形として読むこと。<br>`GRS` は、命令（表 T-108）の引数の `parentTaskGroupId`・`siblingIndex`・`showMode`・`/minHeightPx` を、名も意味も変えずに受け取ること。 | FR-024, FR-065 |
+
+`IMPS-2435` —— ファイルは、上下と順番を、書いた順と入れ子だけで持つ（BGQA185 の問 1）。  
+番号と並びの両方を持つと、2 つが食い違うファイルを書ける。  
+`GRS` の中では、1 つのタスクグループを動かす書き込みが、ほかのタスクグループの行に触れずに済むので、親の `id` と番号で持つ。  
+`IMPS-2436` —— 指定が無いことを、値の無いキーだけで表す（規則 07 の Null Trap）。  
+命令は「指定を消す」を値で言う必要があるので、`automatic` を残す。  
+`IMPS-2437` —— 折りたたみ・高さ・ピン止めは見せ方であり、日程は変わらない。  
+`scheduleDataUpdatedAt` を進めると、監視（表 T-035 の `AG-6`）が、日程の変更として AI に告げる。  
+`IMPS-2438` —— AI が読むスキーマ（`AM-30`）と、AI が読む文書の形が違うと、AI は読んだ文書を直して渡せない。
 
 **表 T-220 — 文書の不変条件**
 
@@ -107,7 +125,7 @@
 | IV-2 | 外部キーが非 `null` のとき、それが指す先の行が同じ文書にあること。<br>⚠️ 置き換えか合流で開くファイルの `Task.parentTaskUid` と `predecessorUid` の欠けは、`GRS` が `01-04-requirements.md` の `IMPS-2320` で作成者に問い、参照を除いてから本行を当てる | 表 T-058 の鍵の欄が `FK` または `PK,FK` とする列と、表 T-057 が定めるその指し先 | 参照 | FR-023 |
 | IV-3 | ピン止めしたタスクグループが、実在する `TaskGroup` を指すこと。<br>⚠️ **表示位置は対象外** —— 指す先が無いときの扱いは表 T-024a の `OP-10` が持ち、2 本の違いは 5.4 が持つ | `_assets/tbl-settings.md` の `S-126` と、`TaskGroup` の主キーの集合 | 参照 | FR-023 |
 | IV-4 | `Task.parentTaskUid` がたどる親タスクと子タスクの関係が循環しないこと | `Task` の主キーと `parentTaskUid` | 構造 | FR-023 |
-| IV-5 | `TaskGroup.parentTaskGroupId` がたどる入れ子の深さが、タスクグループの深さの上限を超えないこと。<br>⚠️ **WBS の深さは対象外** —— 上限を持たない | `TaskGroup` の主キーと `parentTaskGroupId`、`_assets/tbl-settings.md` の `S-125` | 構造 | FR-023 |
+| IV-5 | `TaskGroup.parentTaskGroupId` がたどる入れ子の深さが、タスクグループの深さの上限を超えないこと。<br>`GRS JSON` を読むとき、`GRS` は、`taskGroupTree` の入れ子の深さ（一番上の要素が深さ 1）で本行を判ずること。<br>⚠️ **WBS の深さは対象外** —— 上限を持たない | `TaskGroup` の主キーと `parentTaskGroupId`、`_assets/tbl-settings.md` の `S-125` | 構造 | FR-023 |
 | IV-6 | どの `Task` も、`grs.taskGroupId` に、載せるタスクグループをちょうど 1 つ持つこと | `Task.grs.taskGroupId` | 構造 | FR-023 |
 | IV-23 | どの `Task` も、`grs.style` にちょうど 1 つの `TaskStyle` を入れ子で持つこと。<br>⭐ `TaskStyle` は、形と、`fill` か `stroke` の少なくとも片方を必ず持つ（`_assets/fig-erd-detail.md` の `AT-100`・`AT-101`、`IV-9`） | `Task.grs.style`（`TaskStyle`） | 構造 | FR-023 |
 | IV-7 | カレンダーが 1 つ以上あること | `Calendar` の並び | 構造 | FR-023 |
@@ -120,12 +138,16 @@
 | IV-15 | タスクが最後に含まれた合流の通し番号（`Task.grs.importOrigin.documentMergeCountWhenLastIncluded`）は、文書の合流回数（`ScheduleData.documentMergeCount`）以下であること | その 2 列 | 範囲 | FR-023 |
 | IV-16 | 下限または上限の欄が別の設定値を名指している設定値が、その欄の式を満たすこと。<br>⚠️ **欄が画面の寸法を指すものは対象外** —— 静止した文書だけでは判定できない | `_assets/tbl-settings.md` の下限・上限の欄 | 範囲 | FR-023 |
 | IV-19 | ハイライトボックスの `firstDay` が `lastDay` より後でないこと、および `firstTaskGroupId` が `lastTaskGroupId` より下でないこと。<br>⭐ `IV-10` が `Task` の 2 列について定めるものを、注記の 4 列について定める。<br>⚠️ **ドラッグから来た値は本行の対象ではない** —— `FR-019` が離した時点で正規化すると定めており、正規化された値は本行を必ず満たす。<br>⛔ **正規化が描かれた `y` で上下を決めると、この一文は偽になる** —— ピン留めしたタスクグループから木の上のタスクグループへ引くと満たさない（木の順位 7 から 0 へ引くと、`firstTaskGroupId` ＝ 7 ／ `lastTaskGroupId` ＝ 0 が入る）。<br>⭐ `FR-019` の正規化はタスクグループの木の順位で判ずるので、この一文は真である。<br>⛔ **打ち込みとインポートから来た値には効かせること（MUST）** —— そちらに向きが無いとは言えない | その 4 列 | 組合せ | FR-023 |
-| IV-18 | `TaskGroup.parentTaskGroupId` がたどる親子が循環しないこと。<br>⚠️ **`IV-4` は `Task.parentTaskUid` だけを見る** —— 表 T-015a の `HM-4` が禁じるのは画面の上での移動、`FR-023` が見るのはインポートの WBS であり、この循環はどちらにも掛からない | `TaskGroup` の主キーと `parentTaskGroupId` | 構造 | FR-023 |
+| IV-18 | `TaskGroup.parentTaskGroupId` がたどる親子が循環しないこと。<br>`GRS JSON` の `taskGroupTree` は入れ子なので循環を書けず、本行に当たるのは、`GRS` の中の文書だけである。<br>⚠️ **`IV-4` は `Task.parentTaskUid` だけを見る** —— 表 T-015a の `HM-4` が禁じるのは画面の上での移動、`FR-023` が見るのはインポートの WBS であり、この循環はどちらにも掛からない | `TaskGroup` の主キーと `parentTaskGroupId` | 構造 | FR-023 |
 | IV-20 | 文書が `TaskGroup` を 1 つ以上持つこと。<br>⭐ 原本は 表 T-050 の直下の「文書は、`TaskGroup` を必ず 1 つ以上持つこと（MUST）」である | `TaskGroup` の並び | 構造 | FR-023 |
 | IV-21 | `Task.actualStart` と実績の終わりがあるとき、`GRS` は、`FR-011` の `IMPS-412` に従って求めた実績の長さが 0 分以上であることを確かめること。<br>`GRS` は、完了したタスクでは `Task.actualFinish` を、進行中か中断中のタスクでは `Task.actualStop` を実績の終わりとすること。<br>MSPDI をインポートするとき、`GRS` は、表 T-762 に従って日付を補った後に、予定と実績の開始日時と終了日時を別々に比べること。<br>もし予定か実績の終了日時が開始日時より前の場合、`GRS` は、稼働時間が 0 分でも該当タスクを除いて一覧に出すこと。<br>実績の端を編集するとき、`GRS` は `IMPS-403` に従って日時の逆転を判定すること。<br>実績の長さの下限（`S-129`）は `FR-011` が定める。 | `Task.start`・`Task.finish`・`Task.actualStart`・`Task.actualStop`・`Task.actualFinish` とプロジェクトカレンダー（`FR-054`） | 組合せ | FR-023, FR-011, FR-021 |
 | IV-22 | `Task.milestone` が真のタスクの `grs.style`（`TaskStyle`）は、`taskShape` を持たないこと。<br>`Task.milestone` が真でないタスクの `grs.style` は、`milestoneShape` を持たないこと。<br>⭐ マイルストーンかどうかの正は `Task.milestone` だけであり、形は描き方だけを持つ（`01-04-requirements.md` の 表 T-005 の `G-1`） —— 食い違う文書では、描いた形と、名称ラベルに添える予定日（同書の 表 T-251）と依存の種別（同書の `FR-009`）が別のことを言う。<br>⚠️ **形のキーを持たない `TaskStyle` は対象外** —— マイルストーンのタスクは `milestoneShape` を、マイルストーンでないタスクは `taskShape` を必ず持ち（`_assets/fig-erd-detail.md` の `AT-100`・`AT-101`、`Task` の `allOf`）、持たない文書は本行より前に照合が扱う（表 T-723 の `IMPS-1316`・`IMPS-1319`）。<br>⚠️ 画面の上の編集は食い違いを作らない —— 作るときは同書の 表 T-239 の `TC-1` が形から真偽値を決め、置いた後は同書の `FR-083` が期間を持つ形とマイルストーンの乗り換えを禁じる。<br>MSPDI の上書きで `Task.milestone` だけが変わるときは、本行で拒まず、同書の 表 T-032 の `MG-8` が形を揃える —— インポート元での変更であって、壊れたファイルではない | `Task.milestone` と、`Task.grs.style` の `taskShape`・`milestoneShape` | 組合せ | FR-023 |
 | IV-24 | 1 つの曜日・例外日の時間帯は 0 本（稼働でない日）か 1 〜 `_assets/tbl-settings.md` の 表 T-211 の `S-582` 本で、どれも始まりが終わりより前（終わりの `00:00:00` は 24:00）であり、互いに重ならないこと。<br>⭐ 数えられないカレンダーを作らない —— `IV-17` と同じ筋である。<br>⚠️ 接する時間帯（12:00 に終わり 12:00 に始まる）は重ならない | `WeekDay` と `Exception` の時間帯（`_assets/fig-erd-detail.md` の `AT-158` ／ `AT-159`）と、その `WorkingTime` の 2 列（`AT-161` ／ `AT-162`） | 組合せ | FR-023 |
 | IV-25 | `hyperlinkAddress` が、閲覧環境と同じ読み方（前後の空白と制御文字を除き、途中のタブと改行を除き、大文字と小文字を区別しない）で `javascript:`・`vbscript:`・`data:` のどれかで始まらないこと。<br>⭐ 押すとページの中でスクリプトが動く形であり、文書を渡された人が押すだけでスクリプトが動く —— 命令が同じ形を断る（`_assets/tbl-agent-api-members.md` の 表 T-400 の `AV-4` の `hyperlinkSchemeNotAllowed`）のと同じ読み方である | `Task`・`TaskGroup`・`CommentBox` の `hyperlinkAddress`（`_assets/fig-erd-detail.md` の `AT-207`・`AT-214`・`AT-221`） | 範囲 | FR-023 |
+| IV-26 | `GRS JSON` を読むとき、`taskGroupTree` が、`taskGroups` のどの `id` も持つこと。<br>`taskGroupTree` の無い文書は、本行に反する | `taskGroupTree` の `taskGroupId` と、`TaskGroup` の主キーの集合 | 参照 | FR-023 |
+| IV-27 | `GRS JSON` を読むとき、`taskGroupTree` が、同じ `id` を 2 度持たず、`taskGroups` に無い `id` を持たないこと | `taskGroupTree` の `taskGroupId` と、`TaskGroup` の主キーの集合 | 参照 | FR-023 |
+| IV-28 | `GRS JSON` を読むとき、`taskGroupDisplaySettings` が、同じ `taskGroupId` の要素を 2 つ持たず、`taskGroups` に無い `id` を持たないこと | `_assets/tbl-settings.md` の `S-673` と、`TaskGroup` の主キーの集合 | 参照 | FR-023 |
+| IV-29 | ピン止めしたタスクグループの並びが、同じ `id` を 2 度持たないこと | `_assets/tbl-settings.md` の `S-126` | 一意 | FR-023 |
 
 `IV-14` が `uuid` の形の列を確かめるかは、未決である（未決: OPQ-3）。
 

@@ -219,10 +219,24 @@ def prose_en(description):
 # ------------------------------------------------------------- erd entities
 
 
+# Spec: IMPS-2435, IMPS-2436
+# The two places that hold a document. The GRS JSON file is the one this unit
+# writes; MEMORY is the shape GRS and the commands hold, which the generators of
+# tools/ read through build(MEMORY).
+FILE = 'file'
+MEMORY = 'memory'
+
+
+def is_held(item, place):
+    """Whether `place` holds the key, entity or shape (its onlyIn mark)."""
+    return item.get('onlyIn', place) == place
+
+
 class Builder(object):
-    def __init__(self, erd, settings):
+    def __init__(self, erd, settings, place):
         self.erd = erd
         self.settings = settings
+        self.place = place
         self.by_name = OD((e['name'], e) for e in erd['entities'])
 
     def entity_node(self, entity):
@@ -238,6 +252,7 @@ class Builder(object):
 
     def object_node(self, body, columns, where, description=None):
         """An object: its own keywords, then the columns as its properties."""
+        columns = [c for c in columns if is_held(c, self.place)]
         out = OD()
         if 'title' in body:
             out['title'] = body['title']
@@ -259,7 +274,7 @@ class Builder(object):
 
     def column_node(self, column, where):
         if column.get('settings'):
-            return document_settings(self.settings, where)
+            return document_settings(self.settings, where, self.place)
         if column.get('object'):
             target = self.by_name.get(column['object'])
             if target is None or not target.get('inline'):
@@ -373,7 +388,7 @@ def agree(node, keyword, value, where):
 
 
 # Spec: IMPS-1376
-def document_settings(settings, where):
+def document_settings(settings, where, place=FILE):
     """The documentSettings object: the rows settings.json lists, in its order."""
     section = settings.get('documentSettings')
     if not isinstance(section, dict) or 'keys' not in section:
@@ -384,6 +399,7 @@ def document_settings(settings, where):
     if missing or len(set(listed)) != len(listed):
         raise SystemExit('documentSettings lists rows settings.json does not hold, '
                          'or one twice: %s' % ', '.join(missing))
+    listed = [r for r in listed if is_held(rows[r], place)]
     keys = OD((row_id, row_key(rows[row_id])) for row_id in listed)
     stored = set(k.split('.')[0] for k in keys.values())
     direct = constants(stored | set(keys.values()))
@@ -435,7 +451,7 @@ def document_settings(settings, where):
 
 
 # Spec: IMPS-1363
-def shape_defs(settings, taken):
+def shape_defs(settings, taken, place=FILE):
     """CR-723: one $defs entry per shape of settings.json's shape tables."""
     defs = OD()
     for block in settings['blocks']:
@@ -446,6 +462,8 @@ def shape_defs(settings, taken):
         for field in block['fields']:
             grouped.setdefault(field['shape'].strip('`'), []).append(field)
         for shape, fields in grouped.items():
+            if not is_held(own.get(shape, {}), place):
+                continue
             if shape in taken:
                 raise SystemExit('%s %s: the shape name is already a definition'
                                  % (block['id'], shape))
@@ -497,10 +515,10 @@ def check_refs(schema):
 
 
 # Spec: IMPS-1383, IMPS-1385, IMPS-1393, IMPS-1367, IMPS-1375, IMPS-1381, IMPS-1344, IMPS-1345
-def build():
+def build(place=FILE):
     erd = load(ERD)
     settings = load(SETTINGS)
-    builder = Builder(erd, settings)
+    builder = Builder(erd, settings, place)
 
     roots = [e for e in erd['entities'] if e.get('root')]
     if len(roots) != 1:
@@ -509,10 +527,10 @@ def build():
 
     defs = OD()
     for entity in erd['entities']:
-        if entity.get('root') or entity.get('inline'):
+        if entity.get('root') or entity.get('inline') or not is_held(entity, place):
             continue
         defs[entity['name']] = builder.entity_node(entity)
-    defs.update(shape_defs(settings, set(defs)))
+    defs.update(shape_defs(settings, set(defs), place))
 
     top = builder.entity_node(root)
     schema = OD()

@@ -345,6 +345,13 @@
      "minimum": 1,
      "$comment": "The row id in the printed table. A SEAT, not a position: it never moves once given, so a reference to it cannot go quietly stale when a row is added above."
     },
+    "onlyIn": {
+     "enum": [
+      "memory",
+      "file"
+     ],
+     "description": "Written only when GRS and the GRS JSON file hold the value in different shapes (CR-1003). memory: GRS and the commands hold the key, and the file does not, so the GRS JSON schema leaves the key out. file: the file holds the key, and GRS does not, so the types of GRS leave the key out. No onlyIn: both hold the key."
+    },
     "name": {
      "type": "string",
      "pattern": "^[A-Za-z][A-Za-z0-9]*$",
@@ -422,6 +429,13 @@
      "type": "integer",
      "minimum": 1,
      "$comment": "The row id in the printed table. A SEAT, not a position: it never moves once given, so a reference to it cannot go quietly stale when a row is added above."
+    },
+    "onlyIn": {
+     "enum": [
+      "memory",
+      "file"
+     ],
+     "description": "Written only when GRS and the GRS JSON file hold the value in different shapes (CR-1003). memory: GRS and the commands hold the key, and the file does not, so the GRS JSON schema leaves the key out. file: the file holds the key, and GRS does not, so the types of GRS leave the key out. No onlyIn: both hold the key."
     },
     "name": {
      "type": "string",
