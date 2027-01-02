@@ -767,7 +767,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 
 | name | reach | kind | declared in | T-064 | what it is for / its declaration |
 | --- | --- | --- | --- | --- | --- |
-| `acceptedEdit` | entry | function | `src/use-case/edit-document/edit-document.ts#acceptedEdit` | -- | function acceptedEdit(document: Document, report: EditReport = NOTHING_TO_TELL): EditResult |
+| `acceptedEdit` | entry | function | `src/use-case/edit-document/edit-document.ts#acceptedEdit` | -- | function acceptedEdit(document: Document, report: Partial<EditReport> = NOTHING_TO_TELL): EditResult |
 | `ActualGrabHold` | entry | type | `src/use-case/edit-document/edit-task.ts#ActualGrabHold` | -- | type ActualGrabHold = TaskCommandOf<'beginTaskActual'>['grabbedPoint'] |
 | `actualToPlannedDurationPercent` | entry | function | `src/use-case/edit-document/actual-to-planned-duration-percent.ts#actualToPlannedDurationPercent` | PI-9 | GRS はタスクの日付とプロジェクトカレンダーから予実期間比（%）を求める（`FR-012`）。 |
 | `actualToPlannedDurationPercentCounterOf` | entry | function | `src/use-case/edit-document/actual-to-planned-duration-percent.ts#actualToPlannedDurationPercentCounterOf` | PI-9 | GRS は、1 つの文書について予実期間比（%）を数える数え手を 1 つ作り、暦の索引を全タスクで共有する（`FR-012`）。 |
@@ -799,7 +799,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `editDependency` | entry | function | `src/use-case/edit-document/edit-dependency.ts#editDependency` | -- | function editDependency(document: Document, command: DependencyCommand): EditResult |
 | `editDocument` | entry | function | `src/use-case/edit-document/edit-document.ts#editDocument` | PI-9 | 表 T-108 の命令を集約へ振り分ける。 |
 | `editDocumentSettings` | entry | function | `src/use-case/edit-document/edit-document-settings.ts#editDocumentSettings` | -- | function editDocumentSettings(document: Document, command: DocumentSettingsCommand, limits: SettingsLimits): EditResult |
-| `edited` | entry | function | `src/use-case/edit-document/edit-document.ts#acceptedEdit` | -- | function acceptedEdit(document: Document, report: EditReport = NOTHING_TO_TELL): EditResult |
+| `edited` | entry | function | `src/use-case/edit-document/edit-document.ts#acceptedEdit` | -- | function acceptedEdit(document: Document, report: Partial<EditReport> = NOTHING_TO_TELL): EditResult |
 | `EditedRecord` | entry | type | `src/use-case/edit-document/edit-document.ts#EditedRecord` | -- | type EditedRecord<T> = \| { readonly ok: true; readonly record: T; readonly setPointers: readonly string[] } \| { readonly ok: false; readonly pointer: string;... |
 | `editedRecord` | entry | function | `src/use-case/edit-document/edit-document.ts#editedRecord` | -- | function editedRecord<T extends object, S extends object, C extends string>( held: T, edit: SetAndClear<S, C>, groups: readonly string[], clears: readonly C[... |
 | `editProject` | entry | function | `src/use-case/edit-document/edit-project.ts#editProject` | -- | function editProject(document: Document, command: ProjectCommand, writtenAt?: string): EditResult |
@@ -1998,6 +1998,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `forgetReplacedDocument` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#forgetReplacedDocument` | -- | function forgetReplacedDocument(hands: Pick<FrameLoopHands, 'readSession' \| 'sendToSession'>): void |
 | `HISTORY_LIMITS` | file only | const | `src/framework/single-html-shell/document-write-gate.ts#HISTORY_LIMITS` | -- | const HISTORY_LIMITS: HistoryLimits = |
 | `historyStepsOf` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#historyStepsOf` | -- | function historyStepsOf( replaceAt: (call: ReplacementCall, expectedStamp: Document['documentStamp']) => ReplaceOutcome, ): NonNullable<AgentApiWiring['histo... |
+| `keptParentTasksHoldOf` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#keptParentTasksHoldOf` | -- | function keptParentTasksHoldOf() |
 | `placeWithTop` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#placeWithTop` | -- | function placeWithTop(drawnFrom: ScrollPlace, top: Pick<ScrollPlace, 'topEdgeTaskGroupId' \| 'topEdgeTaskGroupOffsetPercent'>): ScrollPlace |
 | `pruneChoiceTo` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#pruneChoiceTo` | -- | function pruneChoiceTo(hands: Pick<FrameLoopHands, 'readSession' \| 'sendToSession'>, remainingObjects: Selection, chosenTaskGroups = hands.readSession().sele... |
 | `refusedMergeItemsHoldOf` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#refusedMergeItemsHoldOf` | -- | function refusedMergeItemsHoldOf() |
@@ -2006,6 +2007,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `replaceHeldDocumentAt` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#replaceHeldDocumentAt` | -- | function replaceHeldDocumentAt( parts: FrameLoopParts, call: ReplacementCall, expectedStamp: Document['documentStamp'], onReplaced?: () => void, ): ReplaceOu... |
 | `scrollPlaceWrites` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#scrollPlaceWrites` | -- | function scrollPlaceWrites(place: ScrollPlace, zoom: FrameValues['unstoredZoom']): readonly DocumentCommand[] |
 | `settingsLimitsOf` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#settingsLimitsOf` | -- | function settingsLimitsOf(frame: FrameValues \| null): SettingsLimits |
+| `tellKeptParentTasks` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#tellKeptParentTasks` | -- | function tellKeptParentTasks( hands: Pick<FrameLoopParts, 'raiseNotification' \| 'keptParentTasks' \| 'readSession'>, moves: KeptParentTaskMoves, schedule: Doc... |
 | `tooDeepTaskGroupHoldOf` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#tooDeepTaskGroupHoldOf` | -- | function tooDeepTaskGroupHoldOf() |
 | `undoneStepCount` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#undoneStepCount` | -- | function undoneStepCount<TStep>(history: EditHistory<TStep>): number |
 | `writeDocument` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#writeDocument` | -- | function writeDocument( parts: FrameLoopParts, commands: readonly DocumentCommand[], frame: FrameValues, isSettlingFieldCommit = false, |
@@ -2663,6 +2665,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `filledOnce` | file only | function | `src/adapter/screen-renderer/notifications.ts#filledOnce` | -- | function filledOnce(word: string, slots: Slots): string |
 | `HeadMarked` | file only | interface | `src/adapter/screen-renderer/notifications.ts#HeadMarked` | -- | interface HeadMarked |
 | `ImportReferenceReadings` | file only | interface | `src/adapter/screen-renderer/notifications.ts#ImportReferenceReadings` | -- | interface ImportReferenceReadings |
+| `KeptParentTaskReadings` | file only | interface | `src/adapter/screen-renderer/notifications.ts#KeptParentTaskReadings` | -- | interface KeptParentTaskReadings |
 | `linkedWordsOf` | file only | function | `src/adapter/screen-renderer/notifications.ts#linkedWordsOf` | -- | function linkedWordsOf(word: string, relayPageAddress: string \| null = null): LinkedWords \| null |
 | `notificationsFromSession` | file only | function | `src/adapter/screen-renderer/notifications.ts#notificationsFromSession` | -- | function notificationsFromSession(session: ScreenSession, readings: ScreenViewReadings): readonly Notification[] |
 | `NotificationSlotValues` | file only | interface | `src/adapter/screen-renderer/notifications.ts#NotificationSlotValues` | -- | interface NotificationSlotValues |
@@ -3847,4 +3850,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1598 name(s) leave through a public entry (1040 of them published by table T-064), 1924 more are exported by a file and not by its entry.
+Totals: 1598 name(s) leave through a public entry (1040 of them published by table T-064), 1927 more are exported by a file and not by its entry.

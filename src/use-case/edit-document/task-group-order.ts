@@ -181,9 +181,13 @@ function movedWithTheWbs(
 ): EditResult {
   const tasks = listsOf(document.scheduleData).tasks
   const reached = parentTaskAfterTheMove(document.scheduleData, byId, moved, parent)
-  const taskUid = moved.representativeTaskUid
-  if (reached === null || taskUid === undefined) return edited(withWbsOrderFollowingTheTaskGroups(document, taskGroups))
-  const parentTaskUid = reached.parentTaskUid
+  if (reached === null) return edited(withWbsOrderFollowingTheTaskGroups(document, taskGroups))
+  const { task, parentTaskUid } = reached
+  const taskUid = task.uid
+  if (reached.isParentKept) {
+    const move = { taskGroupId: moved.id, taskUid, isOtherParentReached: parentTaskUid !== task.parentTaskUid }
+    return edited(withWbsOrderFollowingTheTaskGroups(document, taskGroups), { keptParentTaskMoves: [move] })
+  }
   if (parentTaskUid !== undefined && wbsSubtreesOf(tasks, [taskUid]).has(parentTaskUid)) {
     return refused([reject('CM-73', 'HM-4', `Task ${parentTaskUid} sits inside the WBS subtree of Task ${taskUid}`, 'taskParentCycle')])
   }
@@ -191,19 +195,19 @@ function movedWithTheWbs(
   return edited(withWbsOrderFollowingTheTaskGroups(withScheduleData(document, { tasks: reparented }), taskGroups))
 }
 
-// Spec: HM-1, HM-7, HM-12, GP-8
-// Why: null when the move changes no parent task (no representative task, a task on a read-only task group, or a reorder); an absent parentTaskUid is the root.
+// Spec: HM-1, HM-7, HM-12, HM-13, GP-8
+// Why: null when the place decides no parent task (no representative task, or a reorder); an absent parentTaskUid is the root.
 /** @purity pure */
 function parentTaskAfterTheMove(
   data: ScheduleData,
   byId: ReadonlyMap<string, TaskGroup>,
   moved: TaskGroup,
   parent: TaskGroup | null,
-): { readonly parentTaskUid: number | undefined } | null {
+): { readonly task: Task; readonly parentTaskUid: number | undefined; readonly isParentKept: boolean } | null {
   const task = moved.representativeTaskUid === undefined ? null : taskByUid(data, moved.representativeTaskUid)
-  if (task === null || readOnlyTaskGroupIdsOf(data).has(task.grs.taskGroupId)) return null
-  if (parent?.id === moved.parentTaskGroupId) return null
-  return { parentTaskUid: nearestDerivedTaskUid(data, byId, parent) }
+  if (task === null || parent?.id === moved.parentTaskGroupId) return null
+  const isParentKept = readOnlyTaskGroupIdsOf(data).has(task.grs.taskGroupId)
+  return { task, parentTaskUid: nearestDerivedTaskUid(data, byId, parent), isParentKept }
 }
 
 // Spec: HM-12, DU-1

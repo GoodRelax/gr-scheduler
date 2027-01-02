@@ -4,6 +4,7 @@
 // @purity    non-pure
 
 import type { Document } from '../../entity/document-model/document/document'
+import { taskByUid, taskGroupNameOf } from '../../entity/document-model/schedule/schedule'
 import { emptySelection, selectionWithinSchedule, type Selection } from '../../entity/document-model/selection/selection'
 import {
   emptyHistory,
@@ -39,6 +40,7 @@ import {
   type SessionEvent,
   ACTUAL_TO_PLANNED_DURATION_CHANGED_REASON,
   reasonOfWriteRefusal,
+  type NotificationReason,
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import { notifyChangeWatchers } from '../../use-case/notify-change-watchers/notify-change-watchers'
 import { documentStampedAt } from '../../use-case/save-document/save-document'
@@ -241,6 +243,67 @@ function tooDeepTaskGroupOf(refusal: ChangeRefusal | ReplacementRefusal): TooDee
   return refusal.refusal.reason === 'taskGroupTreeTooDeep' ? { name: refusal.refusal.taskGroupName } : null
 }
 
+const KEPT_PARENT_TASK_REASON: NotificationReason = 'RS-150'
+
+type KeptParentTaskMoves = Parameters<NonNullable<AgentApiWiring['tellKeptParentTasks']>>[0]
+
+type KeptParentTasks = NonNullable<ScreenViewReadings['keptParentTasks']>
+
+// Spec: HM-13, RS-150
+// Why: a raised notification carries a reason and a count only, so the tasks it tells stand here for the words to read.
+/** @purity non-pure */
+export function keptParentTasksHoldOf() {
+  let tasks: KeptParentTasks = []
+  let isOfReplacedDocument = false
+  return {
+    /** @purity semi-pure-mutable */
+    read: (): KeptParentTasks => tasks,
+    // Why: a card that outlives its document keeps its words, and the next document counts from none (its uids are others).
+    /** @purity semi-pure-mutable */
+    readOfHeldDocument: (): KeptParentTasks => (isOfReplacedDocument ? [] : tasks),
+    /** @purity non-pure */
+    note: (told: KeptParentTasks): void => {
+      tasks = told
+      isOfReplacedDocument = false
+    },
+    /** @purity non-pure */
+    noteDocumentReplaced: (): void => void (isOfReplacedDocument = true),
+  }
+}
+
+/** @purity pure */
+function keptParentTasksOf(moves: KeptParentTaskMoves, schedule: Document['scheduleData']): KeptParentTasks {
+  return moves.flatMap(/** @purity pure */ ({ taskUid, taskGroupId }) => {
+    const task = taskByUid(schedule, taskUid)
+    // Why: a later command of the same batch can have deleted the task.
+    if (task === null) return []
+    const parent = task.parentTaskUid === undefined ? null : taskByUid(schedule, task.parentTaskUid)
+    return [{
+      taskUid,
+      taskName: task.name ?? null,
+      taskGroupName: taskGroupNameOf(schedule, taskGroupId),
+      parentTask: parent === null ? null : { name: parent.name ?? null },
+    }]
+  })
+}
+
+// Spec: HM-13, RS-150, NT-3
+/** @purity non-pure */
+export function tellKeptParentTasks(
+  hands: Pick<FrameLoopParts, 'raiseNotification' | 'keptParentTasks' | 'readSession'>,
+  moves: KeptParentTaskMoves,
+  schedule: Document['scheduleData'],
+): void {
+  const moved = keptParentTasksOf(moves, schedule)
+  if (moved.length === 0) return
+  const movedUids = new Set(moved.map((one) => one.taskUid))
+  const isStanding = standingNotificationsIn(hands.readSession()).some((one) => one.reason === KEPT_PARENT_TASK_REASON)
+  const earlier = isStanding ? hands.keptParentTasks.readOfHeldDocument().filter((one) => !movedUids.has(one.taskUid)) : []
+  const told = [...earlier, ...moved]
+  hands.keptParentTasks.note(told)
+  hands.raiseNotification(KEPT_PARENT_TASK_REASON, told.length)
+}
+
 /** @purity pure */
 function mergeItemsToDeleteOf(refusal: ChangeRefusal | ReplacementRefusal): RefusedMergeItems | null {
   if (refusal.step !== 'WS-3' || refusal.reason !== 'importRefused') return null
@@ -365,6 +428,7 @@ export function writeDocument(
     parts.shownTasks.holdCreatedTasks(documentBefore.scheduleData, parts.readHeld().document.scheduleData)
     const recounted = outcome.report.recountedTaskUids.length
     if (recounted > 0) parts.raiseNotification(ACTUAL_TO_PLANNED_DURATION_CHANGED_REASON, recounted)
+    tellKeptParentTasks(parts, outcome.report.keptParentTaskMoves, outcome.document.scheduleData)
     return null
   }
   if (isDelayFix && outcome.refusal.reason === 'refused') return outcome.refusal.refusals
@@ -419,6 +483,7 @@ export function replaceHeldDocumentAt(
   // Trap: the rows that make it another document, or an arriving document is drawn at the fit the one before it was given.
   if (call.row === 'RD-4' || call.row === 'RD-6' || call.row === 'RD-7') {
     parts.heldViewPlace.forgetFitForNoPlace()
+    parts.keptParentTasks.noteDocumentReplaced()
     parts.frameValues.noteDocumentReplaced()
     parts.shownTasks.noteDocumentReplaced(() => showDelayDiagnosis(parts, false))
     resetDelayDiagnosisForReplacedDocument(parts)

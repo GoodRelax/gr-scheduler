@@ -666,6 +666,8 @@ void ELSEWHERE_DECLARED_FIELDS_MATCH
 const AGENT_API_VERSION = '2.0.0'
 // </generated>
 
+type AppliedChange = Extract<ReturnType<typeof applyDocumentChange>, { readonly ok: true }>
+
 export interface AgentApiWiring {
   readonly source: SnapshotSource
   readonly holder: DocumentHolder
@@ -694,6 +696,10 @@ export interface AgentApiWiring {
   // Spec: AM-33, AM-35
   readonly closeWindow?: ((tableWindow: 'delayDiagnosisReportWindow') => void) | undefined
   readonly closePropertiesPanel?: (() => void) | undefined
+  // Spec: HM-13
+  // Why: told to the person on the screen only; the answer to the agent carries no item for it.
+  /** @purity non-pure */
+  readonly tellKeptParentTasks?: ((moves: AppliedChange['report']['keptParentTaskMoves'], schedule: Document['scheduleData']) => void) | undefined
   // Trap: must differ from the person's writer name, or AG-6 takes the person's edits for this API's own.
   readonly writerName: string
   readonly schemaVersion: string
@@ -881,7 +887,7 @@ function planAndApply(
   commands: readonly DocumentCommand[],
   isDelayFix = false,
 ): ReturnType<typeof applyDocumentChange> {
-  return applyDocumentChange(
+  const outcome = applyDocumentChange(
     {
       expectedStamp,
       commands,
@@ -899,6 +905,8 @@ function planAndApply(
     wiring.holder,
     wiring.audience,
   )
+  if (outcome.ok) wiring.tellKeptParentTasks?.(outcome.report.keptParentTaskMoves, outcome.document.scheduleData)
+  return outcome
 }
 
 // Spec: AV-4, OP-20
