@@ -2098,9 +2098,20 @@ const GRS_DOCUMENT_SCHEMA: SchemaNode = {
           type: ['object'],
           closed: true,
           properties: {
-            parentTaskProgressToleranceWorkingDays: {
-              type: ['integer'],
-              minimum: 0,
+            parentChildTaskProgressGapTolerance: {
+              type: ['object'],
+              required: ['workingDays', 'minutes'],
+              closed: true,
+              properties: {
+                workingDays: {
+                  type: ['integer'],
+                  minimum: 0,
+                },
+                minutes: {
+                  type: ['integer'],
+                  minimum: 0,
+                },
+              },
             },
           },
         },
@@ -4151,8 +4162,18 @@ const SHAPE_OF_COMMAND_KIND: Readonly<Record<string, SchemaNode>> = {
             type: ['object'],
             closed: true,
             properties: {
-              parentTaskProgressToleranceWorkingDays: {
-                type: ['integer'],
+              parentChildTaskProgressGapTolerance: {
+                type: ['object'],
+                required: ['workingDays', 'minutes'],
+                closed: true,
+                properties: {
+                  workingDays: {
+                    type: ['integer'],
+                  },
+                  minutes: {
+                    type: ['integer'],
+                  },
+                },
               },
             },
           },

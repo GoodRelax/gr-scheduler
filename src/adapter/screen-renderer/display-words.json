@@ -3335,10 +3335,10 @@
   {
    "specTableRowId": "K-140",
    "keys": [
-    "parentTaskProgressToleranceWorkingDays"
+    "parentChildTaskProgressGapTolerance"
    ],
    "label": {
-    "ja": "遅延診断時に親タスクの進捗の疑義を許す日数",
+    "ja": "遅延診断時に親タスクの進捗の疑義を許す量",
     "en": "Parent Task Progress Tolerance"
    },
    "labelBreakSegments": {
@@ -3348,7 +3348,7 @@
      "進捗の",
      "疑義を",
      "許す",
-     "日数"
+     "量"
     ]
    }
   },
@@ -8598,15 +8598,15 @@
   {
    "part": "parentProgressOutside",
    "text": {
-    "ja": "親の進み具合（{parent}）が、配下の作業の進み具合（{leftmost} - {rightmost}）から {days} 稼働日外れている。進捗の更新漏れ、子タスクに分けきれていない作業、親の期間の空白のどれかかもしれない。許す日数（いまは {tolerance} 稼働日）はプロパティパネルの文書設定で変えられる",
-    "en": "The progress of the parent ({parent}) lies {days} working days outside the progress of the work under the parent ({leftmost} - {rightmost}). An update may be missing, work may not be split into child tasks, or the parent's span may have empty gaps. The allowed days (now {tolerance}) can be changed in the document settings of the Properties Panel."
+    "ja": "親の進み具合（{parent}）が、配下の作業の進み具合（{leftmost} - {rightmost}）から {days} 稼働日外れている。進捗の更新漏れ、子タスクに分けきれていない作業、親の期間の空白のどれかかもしれない。許す量（いまは {tolerance}）はプロパティパネルの文書設定で変えられる",
+    "en": "The progress of the parent ({parent}) lies {days} working days outside the progress of the work under the parent ({leftmost} - {rightmost}). An update may be missing, work may not be split into child tasks, or the parent's span may have empty gaps. The tolerance (now {tolerance}) can be changed in the document settings of the Properties Panel."
    }
   },
   {
    "part": "parentProgressOutsideWhenTimeShown",
    "text": {
-    "ja": "親の進み具合（{parent}）が、配下の作業の進み具合（{leftmost} - {rightmost}）から {amount} 外れている。進捗の更新漏れ、子タスクに分けきれていない作業、親の期間の空白のどれかかもしれない。許す日数（いまは {tolerance} 稼働日）はプロパティパネルの文書設定で変えられる",
-    "en": "The progress of the parent ({parent}) lies {amount} outside the progress of the work under the parent ({leftmost} - {rightmost}). An update may be missing, work may not be split into child tasks, or the parent's span may have empty gaps. The allowed days (now {tolerance}) can be changed in the document settings of the Properties Panel."
+    "ja": "親の進み具合（{parent}）が、配下の作業の進み具合（{leftmost} - {rightmost}）から {amount} 外れている。進捗の更新漏れ、子タスクに分けきれていない作業、親の期間の空白のどれかかもしれない。許す量（いまは {tolerance}）はプロパティパネルの文書設定で変えられる",
+    "en": "The progress of the parent ({parent}) lies {amount} outside the progress of the work under the parent ({leftmost} - {rightmost}). An update may be missing, work may not be split into child tasks, or the parent's span may have empty gaps. The tolerance (now {tolerance}) can be changed in the document settings of the Properties Panel."
    }
   },
   {

@@ -129,7 +129,10 @@ export interface DocumentSettings {
     readonly isTaskGroupGridLinesVisible?: boolean
   }
   readonly delayDiagnosisSettings?: {
-    readonly parentTaskProgressToleranceWorkingDays?: number
+    readonly parentChildTaskProgressGapTolerance?: {
+      readonly workingDays: number
+      readonly minutes: number
+    }
   }
   readonly tableWindows?: {
     readonly searchWindow?: TaskTableWindow
@@ -263,7 +266,8 @@ type Uuid = string
 
 export const SETTINGS_DEFAULTS: Readonly<Record<string, unknown>> = {
   'dayWidthPx': 3.75,
-  'delayDiagnosisSettings.parentTaskProgressToleranceWorkingDays': 1,
+  'delayDiagnosisSettings.parentChildTaskProgressGapTolerance.minutes': 0,
+  'delayDiagnosisSettings.parentChildTaskProgressGapTolerance.workingDays': 1,
   'displayScaleRatio': 1,
   'fontSizePreset': 'medium',
   'isTaskGroupPanelWidthFixed': false,
@@ -328,7 +332,8 @@ export const SETTINGS_BOUNDS: Readonly<Record<string, SettingsBound>> = {
   'pinnedTaskGroupIds': { maxExpression: [{ num: 5 }] },
   'scrollPosition.leftEdgeDayOffsetPercent': { min: 0, exclusiveMax: 100 },
   'scrollPosition.topEdgeTaskGroupOffsetPercent': { min: 0, exclusiveMax: 100 },
-  'delayDiagnosisSettings.parentTaskProgressToleranceWorkingDays': { min: 0 },
+  'delayDiagnosisSettings.parentChildTaskProgressGapTolerance.workingDays': { min: 0 },
+  'delayDiagnosisSettings.parentChildTaskProgressGapTolerance.minutes': { min: 0 },
 }
 
 // Spec: FR-039

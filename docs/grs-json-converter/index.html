@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-h3DF4bMdubEIwXxQHuLebb46MPbZ2j98xddZKceIVs8='; script-src 'sha256-B5Xl6WOTy7UcSjwseWGVhRhVSnG/4jBHZYwXWsSC+Wo='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-h3DF4bMdubEIwXxQHuLebb46MPbZ2j98xddZKceIVs8='; script-src 'sha256-CmVH4LcvSPeTeK0tY3Emf9Pur1w43jjvbYot0uIQNqE='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>GRS JSON Version Converter</title>
 <style>
@@ -4533,7 +4533,8 @@ const KEYS_AFTER_DELAY_DIAGNOSIS = [
   'passthroughAssignments', 'taskGroupTree', 'taskGroups', 'baselineTasks', 'highlightBoxes', 'commentBoxes',
 ]
 const KEYS_AFTER_DISPLAY_SETTINGS = ['taskPlacementDirection', 'scrollPosition', 'scheduleCanvasElements', 'tableWindows']
-const TOLERANCE_KEY = 'parentTaskProgressToleranceWorkingDays'
+const OLD_TOLERANCE_KEY = 'parentTaskProgressToleranceWorkingDays'
+const TOLERANCE_KEY = 'parentChildTaskProgressGapTolerance'
 
 /**
  * @typedef {Record<string, unknown>} Fields
@@ -4762,8 +4763,9 @@ function relocatedSettings(settings, movedRows) {
 /** @param {unknown} settings @returns {Fields | undefined} undefined where GRS read the default @purity pure */
 function delayDiagnosisSettingsOf(settings) {
   const held = isFields(settings) ? settings['delayDiagnosisSettings'] : undefined
-  if (!isFields(held) || !Number.isInteger(held[TOLERANCE_KEY])) return undefined
-  return Number(held[TOLERANCE_KEY]) < 0 ? { ...held, [TOLERANCE_KEY]: 0 } : held
+  if (!isFields(held) || !Number.isInteger(held[OLD_TOLERANCE_KEY])) return undefined
+  const tolerance = { workingDays: Math.max(0, Number(held[OLD_TOLERANCE_KEY])), minutes: 0 }
+  return Object.fromEntries(Object.entries(held).map(([key, value]) => (key === OLD_TOLERANCE_KEY ? [TOLERANCE_KEY, tolerance] : [key, value])))
 }
 
 // Spec: JCR-54

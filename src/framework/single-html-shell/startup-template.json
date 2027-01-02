@@ -45,7 +45,10 @@
   "documentMergeCount": 0,
   "highestIssuedUid": 1960,
   "delayDiagnosisSettings": {
-   "parentTaskProgressToleranceWorkingDays": 1
+   "parentChildTaskProgressGapTolerance": {
+    "workingDays": 1,
+    "minutes": 0
+   }
   },
   "project": {
    "name": "Product Development Program",

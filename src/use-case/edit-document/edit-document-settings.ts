@@ -90,7 +90,7 @@ export interface EditDocumentSettingsSet {
     readonly isTaskGroupGridLinesVisible?: NonNullable<NonNullable<DocumentSettings['scheduleCanvasElements']>['isTaskGroupGridLinesVisible']>
   }
   readonly delayDiagnosisSettings?: {
-    readonly parentTaskProgressToleranceWorkingDays?: NonNullable<NonNullable<DocumentSettings['delayDiagnosisSettings']>['parentTaskProgressToleranceWorkingDays']>
+    readonly parentChildTaskProgressGapTolerance?: NonNullable<NonNullable<DocumentSettings['delayDiagnosisSettings']>['parentChildTaskProgressGapTolerance']>
   }
 }
 export type EditDocumentSettingsClear = '/additionalTimeZones' | '/fitDayRange'
