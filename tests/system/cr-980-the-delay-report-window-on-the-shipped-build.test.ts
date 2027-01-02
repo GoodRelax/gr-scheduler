@@ -233,22 +233,46 @@ test.describe('SCN-781 SCN-830 SCN-839 fixed columns at the width threshold', ()
   }
 })
 
+// Why: a check draws the table again, so a handle taken before it reads a table off the screen, where every offset is 0;
+// the table on the screen is looked up at each look, before and after each paint.
+/** @purity non-pure */
+async function watchScrollLeft(page: Page): Promise<() => Promise<readonly number[]>> {
+  await page.evaluate((selector: string) => {
+    const watched = window as unknown as { __scrollLefts: number[] }
+    watched.__scrollLefts = []
+    const look = (): void => void watched.__scrollLefts.push(document.querySelector(selector)?.scrollLeft ?? -1)
+    const eachFrame = (): void => {
+      look()
+      setTimeout(look)
+      requestAnimationFrame(eachFrame)
+    }
+    eachFrame()
+  }, TABLE_BOX)
+  return () => page.evaluate(() => (window as unknown as { __scrollLefts: number[] }).__scrollLefts)
+}
+
 // Spec: SV-20
 // Why: a row that still asks for a choice takes no check (FM-1), so the row with a suggested date is pressed.
 test('SCN-843 the fix checkbox stays usable after scrolling right', async () => {
   await onReport('en', true, async (page) => {
-    const box = page.locator(TABLE_BOX)
     const check = await readFixCheck(page)
     const wasChecked = await check.isChecked()
-    const left = await box.evaluate((node) => {
+    const left = await page.locator(TABLE_BOX).evaluate((node) => {
       node.scrollLeft = node.scrollWidth
       return node.scrollLeft
     })
     expect(left).toBeGreaterThan(0)
     await settle(page)
+    const tabs = page.locator('[data-icon="IC-155"]').locator('..')
+    const countBefore = await tabs.innerText()
+    const scrollLefts = await watchScrollLeft(page)
     await check.click()
+    await expect(tabs, 'premise: the check is counted, so the window is drawn again').not.toHaveText(countBefore, { useInnerText: true })
+    await settle(page)
     await expect(check).toBeChecked({ checked: !wasChecked })
-    expect(await box.evaluate((node) => node.scrollLeft)).toBe(left)
+    const seen = await scrollLefts()
+    expect(seen.length, 'premise: the table was watched').toBeGreaterThan(2)
+    expect([...new Set(seen)], 'the table on the screen never moves sideways').toEqual([left])
   })
 })
 

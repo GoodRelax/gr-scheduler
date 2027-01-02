@@ -62,7 +62,7 @@
 
 1. 仕様: `docs/spec/spec-ch4-10.md`（`SV-20` に 1 文、理由に 1 行）、`docs/spec/08-10-test.md`（`SCN-950`〜`SCN-952`）。
 2. コード: `src/framework/dom-screen-surface/search-window-drawing.ts`・`src/framework/dom-screen-surface/dom-screen-surface.ts`・`src/framework/single-html-shell/frame-loop.ts`・`src/framework/single-html-shell/single-html-shell.ts`。
-3. 試験: `tests/unit/cr-1000-a-held-column-border-rebuilds-no-row.test.ts`・`tests/system/cr-1000-sv-20-a-held-column-border-rebuilds-no-row.test.ts`。
+3. 試験: `tests/system/cr-980-the-delay-report-window-on-the-shipped-build.test.ts`（`SCN-843` の読み方。第 4 節）、`tests/unit/cr-1000-a-held-column-border-rebuilds-no-row.test.ts`・`tests/system/cr-1000-sv-20-a-held-column-border-rebuilds-no-row.test.ts`。
 
 `SV-20` を引く `SV-6`・`RW-10`・`IMPS-691` は、`SV-20` に従うとだけ書くので、直す文は無い。遅延診断レポートの 3 つの表にも同じ決まりが効く。`CE-19` は「鍵が同じなら、列の幅だけを書き換える」と書いており、直した後のコードは `CE-19` にも合う。
 
@@ -109,6 +109,29 @@ python .claude/skills/spec-graph-check/induced.py T-330 FR-151 UC-021 NFR-002
 - `check.sh`: 赤は検査 85 の 1 つ。製品の入力が変わったのに版を上げていないという赤で、版の bump は統合役が行う。
 
 クラウドには基準の Edge が無いので、画面の試験は Chromium で流した。
+
+### `SCN-843` の赤は、試験の読み方のせいだった
+
+束 26a の全体の試験で、`SCN-843`（`tests/system/cr-980-the-delay-report-window-on-the-shipped-build.test.ts`）がときどき赤になった。表の横の位置が、送った位置でなく 0 と読まれた。手元の PC では、40 回のうち develop（`9bfe7d220`）が 10 回、束 26a が 14 回だった。
+
+修正のチェックを押すと、GRS は次の描きで表を作り直し、横の位置を戻す。試験は、表の要素を見つける手順と、位置を読む手順の 2 段で読んでいた。2 段の間に作り直しが入ると、試験は画面から外れた古い表を読む。外れた要素の位置はいつも 0 である。
+
+遅延診断レポートを開いたままチェックを押し続けて、クラウドで数えた（6 本同時）。
+
+| 版 | 押した回数 | 試験が 0 を読んだ回数 | そのうち古い表を読んだ回数 | 画面の表を見た回数 | 画面の表が動いた回数 |
+| --- | --: | --: | --: | --: | --: |
+| develop `9bfe7d220` | 859 | 429 | 429 | 28,948 | 0 |
+| PR 397 の `aa3b57c77` | 868 | 445 | 445 | 28,984 | 0 |
+| PR 396 と PR 397 を合わせた写し | 846 | 343 | 343 | 28,932 | 0 |
+
+画面の表は一度も左端へ戻っていない。GRS のコードは変えず、試験を直した。直した試験は、押す前から作り直しの後まで、画面の表の横の位置を描きごとに描く前と後で読む。1 度でもずれたら赤になる。作り直しが起きたことは、チェックの数の表示が変わったことで確かめる。
+
+| 版 | 同時 8 本で 40 回 | 1 本ずつ 40 回 |
+| --- | --- | --- |
+| develop `9bfe7d220` | 赤 0 | — |
+| PR 397 の `aa3b57c77` | 赤 0 | 赤 0 |
+| PR 396 と PR 397 を合わせた写し | 赤 0 | — |
+| 横の位置を戻す行をわざと外した写し | 赤 40 | — |
 
 ## 5. 手元の PC での測り方（統合役に頼む）
 
