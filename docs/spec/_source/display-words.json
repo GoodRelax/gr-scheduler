@@ -4646,7 +4646,7 @@
     "en": "taskGroupTree names the task group {taskGroupId} twice, or names an id that is not in taskGroups, so GRS cannot open the file."
    },
    "nextStep": {
-    "ja": "元のファイルの taskGroupTree で、taskGroups の全部の id を 1 度ずつだけ書いてから開いてください",
+    "ja": "元のファイルの taskGroupTree で、taskGroups の全部の id を 1 度ずつ書き、taskGroups に無い ID を消してから開いてください",
     "en": "Write every id of taskGroups once, and no other id, in taskGroupTree of the original file, then open the file."
    }
   },
@@ -4657,8 +4657,8 @@
     "en": "taskGroupDisplaySettings names the task group {taskGroupId} twice, or names an id that is not in taskGroups, so GRS cannot open the file."
    },
    "nextStep": {
-    "ja": "元のファイルの taskGroupDisplaySettings を、1 つのタスクグループにつき 1 つの要素に直してから開いてください",
-    "en": "Keep one item for each task group in taskGroupDisplaySettings of the original file, then open the file."
+    "ja": "元のファイルの taskGroupDisplaySettings を、1 つのタスクグループにつき 1 つの要素に直し、taskGroups に無い ID の要素を消してから開いてください",
+    "en": "In taskGroupDisplaySettings of the original file, keep at most one item for each task group and remove every item with an id that is not in taskGroups, then open the file."
    }
   },
   {
