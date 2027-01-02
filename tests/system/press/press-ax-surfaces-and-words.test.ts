@@ -205,7 +205,7 @@ test('DFC-541: after a resource is deleted from the Resource List, a second IC-6
   const highest = Math.max(Number(sd['highestIssuedUid'] ?? 0), ...original.scheduleData.tasks.map((one) => Number(one['uid'])), ...(original.scheduleData.resources ?? []).map((one) => Number(one['uid'])))
   const spare = { uid: highest + 1, name: 'Press AX Spare', type: 1, isCostResource: false }
   const edited = { ...original, scheduleData: { ...original.scheduleData, highestIssuedUid: highest + 1, resources: [...(original.scheduleData.resources ?? []), spare] } }
-  await openByDrop(page, 'press-ax-spare.json', JSON.stringify(edited))
+  await openByDrop(page, 'press-ax-spare.json', JSON.stringify(grsJsonFileOf(edited)))
   await enableAgentApi(page)
   if ((await page.locator(`${ROSTER} tbody tr`).count()) === 0) await pressSelector(`${PALETTE} [data-icon="IC-62"]`)
   await expect(page.locator(`${ROSTER} tbody tr`).first()).toBeVisible()
