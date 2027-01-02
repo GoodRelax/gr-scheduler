@@ -2823,7 +2823,7 @@
   {
    "specTableRowId": "K-140",
    "label": {
-    "ja": "遅延診断時に|親タスクの|進捗の|疑義を|許す|日数",
+    "ja": "遅延診断時に|親タスクの|進捗の|疑義を|許す|量",
     "en": "Parent Task Progress Tolerance"
    }
   },
