@@ -107,6 +107,7 @@
 | IMPS-2436 | 行ごとの見え方 | `GRS JSON` を読むとき、`GRS` は、`documentSettings.taskGroupDisplaySettings`（`_assets/tbl-settings.md` の `S-673`）の要素の `showMode` と `minHeightPx` を、`taskGroupId` が指すタスクグループの `showMode`（`AT-153`）と `minHeightPx`（`AT-59`）に移すこと。<br>もし要素の `showMode` が列挙の 3 つのどれでもないか、`minHeightPx` が整数でない場合、`GRS` は、合わない指定だけを無いものとして読むこと。<br>もし要素の `minHeightPx` が 1 より小さい整数である場合、`GRS` は 1 に収めること（表 T-024a の `OP-6`）。<br>`GRS JSON` を書くとき、`GRS` は、`automatic` でない `showMode` と `minHeightPx` を持つタスクグループだけを、`taskGroupTree` の上からの順に `taskGroupDisplaySettings` へ書くこと。<br>要素が 1 つも無いとき、`GRS` は、`taskGroupDisplaySettings` を書かないこと。<br>`GRS` は、命令（`_assets/tbl-document-commands.md` の 表 T-108）の `showMode` の `automatic` を、タスクグループの表示の方法の指定を消すこととして扱うこと。<br>タスクグループを消す・写す・ひな形から作るとき、`GRS` は、タスクグループの `showMode` と `minHeightPx` を、タスクグループのほかの列と同じに消す・写す・新しい `id` のタスクグループに付けること（`DU-2` が写しの根の `showMode` に定める例外を除く）。 | FR-024, FR-018, FR-042 |
 | IMPS-2437 | 行の見え方と刻印 | 書き込みがタスクグループの `showMode`・`minHeightPx`・ピン止め（`S-126`）のほかにスケジュールデータの群を変えないとき、`GRS` は、`documentStamp.scheduleDataUpdatedAt`（`AT-127`）を進めないこと。<br>`GRS` は、本行の書き込みで `documentStamp.documentUpdatedAt` を進めること。 | FR-063, FR-024 |
 | IMPS-2438 | `Agent API` が渡し、受け取る文書の形 | `GRS` は、`readDocument`（`_assets/tbl-agent-api-members.md` の `AM-3`）の答えを、刊行するスキーマ（`_source/grs-document.schema.json`）の形で返すこと。<br>`GRS` は、`importDocument`（`AM-8`）が受け取る文書を、ファイルの `GRS JSON` と同じ形として読むこと。<br>`GRS` は、命令（表 T-108）の引数の `parentTaskGroupId`・`siblingIndex`・`showMode`・`/minHeightPx` を、名も意味も変えずに受け取ること。 | FR-024, FR-065 |
+| IMPS-2439 | 遅延診断の設定の置き場 | `GRS JSON` を読むとき、`GRS` は、`scheduleData.delayDiagnosisSettings`（`AT-246`）を、`GRS` の中の文書設定の `delayDiagnosisSettings`（`_assets/tbl-settings.md` の `S-633`）に移すこと。<br>`GRS JSON` を書くとき、`GRS` は、文書設定の `delayDiagnosisSettings` を `scheduleData.delayDiagnosisSettings` に書き、`documentSettings` に書かないこと。<br>もしファイルに `scheduleData.delayDiagnosisSettings` が無い場合、`GRS` は、既定値（`S-487`）で読むこと。<br>もし `parentTaskProgressToleranceWorkingDays` が 0 以上の整数でない場合、`GRS` は、スケジュールデータの群がスキーマに合わない文書として扱うこと（表 T-723 の `IMPS-1316`）。<br>もし `documentSettings` が `delayDiagnosisSettings` を持つ場合、`GRS` は、知らないキーと同じに捨てること（表 T-024a の `OP-6`）。<br>許す日数を変える書き込みで、`GRS` は、`documentStamp.scheduleDataUpdatedAt` を進めること。<br>`GRS` は、`CM-111` の `/delayDiagnosisSettings/parentTaskProgressToleranceWorkingDays` を、名も意味も変えずに受け取ること。 | FR-024, FR-131 |
 
 `IMPS-2435` —— ファイルは、上下と順番を、書いた順と入れ子だけで持つ（BGQA185 の問 1）。  
 番号と並びの両方を持つと、2 つが食い違うファイルを書ける。  
@@ -115,6 +116,8 @@
 命令は「指定を消す」を値で言う必要があるので、`automatic` を残す。  
 `IMPS-2437` —— 折りたたみ・高さ・ピン止めは見せ方であり、日程は変わらない。  
 `scheduleDataUpdatedAt` を進めると、監視（表 T-035 の `AG-6`）が、日程の変更として AI に告げる。  
+`IMPS-2439` —— 許す日数は診断の結果を変えるので、日程のデータと同じ群に置く（BGQA185 の問 2）。  
+見せ方の群に置くと、見せ方を捨てる合流と、見せ方だけを比べる判定が、診断の結果を変える値を見落とす。  
 `IMPS-2438` —— AI が読むスキーマ（`AM-30`）と、AI が読む文書の形が違うと、AI は読んだ文書を直して渡せない。
 
 **表 T-220 — 文書の不変条件**

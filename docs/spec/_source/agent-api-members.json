@@ -4450,6 +4450,12 @@
       }
      },
      {
+      "type": "'delayDiagnosisSettings'",
+      "meaning": {
+       "ja": "`GRS JSON` の `scheduleData` の `delayDiagnosisSettings`"
+      }
+     },
+     {
       "type": "'calendars'",
       "meaning": {
        "ja": "`GRS JSON` の `scheduleData` の `calendars`"

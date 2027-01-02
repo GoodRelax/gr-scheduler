@@ -513,6 +513,11 @@
      "const": true,
      "description": "The value is the documentSettings object settings.json describes (its documentSettings section). Only the root column documentSettings says this."
     },
+    "settingsRow": {
+     "type": "string",
+     "pattern": "^S-[0-9]+$",
+     "description": "The value is the object this row of settings.json describes, with the rows of its dotted keys. Used for a settings group that the file writes outside documentSettings (CR-1003), so that the default and the bounds are stated in settings.json alone."
+    },
     "object": {
      "type": "string",
      "pattern": "^[A-Z][A-Za-z0-9]*$",
@@ -528,6 +533,11 @@
     {
      "required": [
       "settings"
+     ]
+    },
+    {
+     "required": [
+      "settingsRow"
      ]
     },
     {

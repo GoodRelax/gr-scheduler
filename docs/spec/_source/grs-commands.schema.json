@@ -3990,7 +3990,7 @@
         "parentTaskProgressToleranceWorkingDays": {
          "type": "integer",
          "minimum": 0,
-         "description": "The working days by which a parent's progress point may stray beyond the progress points below before Delay Diagnosis marks the parent doubtful."
+         "description": "The number of working days by which the progress of a parent task may differ from the progress of the child tasks. Beyond the number, Delay Diagnosis marks the progress of the parent task as doubtful."
         }
        },
        "additionalProperties": false

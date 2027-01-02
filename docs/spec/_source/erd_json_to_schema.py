@@ -275,6 +275,12 @@ class Builder(object):
     def column_node(self, column, where):
         if column.get('settings'):
             return document_settings(self.settings, where, self.place)
+        if 'settingsRow' in column:
+            # The rows are marked memory, because the file writes them here and not
+            # in documentSettings; so they are read from the shape GRS holds.
+            rows = settings_rows(self.settings)
+            held = document_settings(self.settings, where, MEMORY)['properties']
+            return held[row_key(rows[column['settingsRow']])]
         if column.get('object'):
             target = self.by_name.get(column['object'])
             if target is None or not target.get('inline'):

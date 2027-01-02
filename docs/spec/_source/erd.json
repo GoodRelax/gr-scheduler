@@ -525,7 +525,7 @@
      "documentStamp     Last change, last save and last editor",
      "documentSettings  How GRS shows the schedule on opening",
      "scheduleData      Schedule data",
-     "  +- head values: scheduleDataTimeZone, sourceFormat, importedTopTaskOutlineLevel, documentMergeCount, highestIssuedUid",
+     "  +- head values: scheduleDataTimeZone, sourceFormat, importedTopTaskOutlineLevel, documentMergeCount, highestIssuedUid, delayDiagnosisSettings",
      "  +- same as MSPDI: project, calendars, tasks, resources, assignments",
      "  +- passthrough lists: passthroughCalendars, passthroughTasks, passthroughResources, passthroughAssignments",
      "  +- GRS only: taskGroupTree, taskGroups, baselineTasks, highlightBoxes, commentBoxes",
@@ -822,6 +822,20 @@
       "minimum": 0,
       "maximum": 2147483647
      }
+    },
+    {
+     "seat": 246,
+     "name": "delayDiagnosisSettings",
+     "onlyIn": "file",
+     "type": "オブジェクト",
+     "required": false,
+     "key": "",
+     "origin": "GRS",
+     "exchange": "",
+     "meaning": {
+      "ja": "遅延診断の設定（`_assets/tbl-settings.md` の `S-633`・`S-487`）。診断の結果を決める値なので、見せ方の群ではなくスケジュールデータの群に書く。GRS の中では文書設定が同じ値を持つ（`IMPS-2439`）"
+     },
+     "settingsRow": "S-633"
     },
     {
      "seat": 180,
@@ -1174,7 +1188,7 @@
       "ja": "タスクグループの木。1 つの要素が 1 つのタスクグループで、taskGroupId でタスクグループを指し、children に子のタスクグループを入れ子で持つ。書いた順が、スケジュールキャンバスの上からの順である。taskGroups の全部の id を、木のどこかに 1 度ずつ書く。入れ子は深さ 5 までで、一番上の要素を深さ 1 と数える。どれかの決まりを破る GRS JSON ファイルを、GRS は開かない。GRS の中では `TaskGroup.parentTaskGroupId` と `TaskGroup.siblingIndex` が同じ意味を持つ（`IMPS-2435`）"
      },
      "schemaNote": {
-      "en": "The nesting and the order of the task groups. Each item names one task group by taskGroupId and holds the child task groups in children. The order written is the order from top to bottom on the Schedule Canvas. Write every id of taskGroups exactly once, anywhere in the tree. Nest to depth 5 at most, where an item of the taskGroupTree list has depth 1. GRS refuses to open a GRS JSON file that breaks one of these rules. To move a task group together with every task group below, move the whole item."
+      "en": "The nesting and the order of the task groups. Each item names one task group by taskGroupId and holds the child task groups in children. The order written is the order from top to bottom on the Schedule Canvas. Write every id of taskGroups exactly once, anywhere in the tree. Nest to depth 5 at most, where an item of the taskGroupTree list has depth 1. GRS refuses to open a GRS JSON file that breaks a rule of taskGroupTree. To move a task group together with every task group below, move the whole item."
      },
      "schema": {
       "type": "array",

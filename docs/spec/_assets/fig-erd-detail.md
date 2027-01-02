@@ -28,6 +28,7 @@ erDiagram
         整数 importedTopTaskOutlineLevel "Consume・0 以上"
         整数 documentMergeCount "GRS・0 以上"
         整数 highestIssuedUid "GRS・0〜2147483647"
+        オブジェクト delayDiagnosisSettings "GRS"
         Project project "GRS"
         Calendar[] calendars "GRS"
         オブジェクトの配列 passthroughCalendars "Carry"
@@ -402,6 +403,7 @@ erDiagram
 | AT-139 | `ScheduleData` | `importedTopTaskOutlineLevel` | 整数（0 以上） | 可 | — | Consume | — | インポートしたファイルのタスクが`OutlineLevel` を数え始める数（`FR-021`。プロジェクトの要約タスクは数えない —— 表 T-265 の `MR-4`）。エクスポートはこの数から書く。**既定は `1`** |
 | AT-21 | `ScheduleData` | `documentMergeCount` | 整数（0 以上） | 可 | — | GRS | — | GRS は GRS JSON または MSPDI のファイルをスケジュール文書に合流させた回数を記録する。GRS は、ファイルを開いてスケジュール文書を置き換えた回数を数えない。**既定は `0`** |
 | AT-20 | `ScheduleData` | `highestIssuedUid` | 整数（0〜2147483647） | 可 | — | GRS | — | 発番済みの `uid` の最大値。`GRS` は、複製（`FR-033`）の `uid` も `highestIssuedUid` に従って採る。ファイルにキーが無いときと、値がファイルの `uid` の最大より小さいときの読み方は、表 T-239 の `IMPS-2391` が持つ |
+| AT-246 | `ScheduleData` | `delayDiagnosisSettings` | オブジェクト | 可 | — | GRS | — | 遅延診断の設定（`_assets/tbl-settings.md` の `S-633`・`S-487`）。診断の結果を決める値なので、見せ方の群ではなくスケジュールデータの群に書く。GRS の中では文書設定が同じ値を持つ（`IMPS-2439`） |
 | AT-180 | `ScheduleData` | `project` | `Project` | 可 | — | GRS | — | プロジェクト（1 件）。scheduleData.project は、プロジェクト全体の値だけを持つ。MSPDI のリスト（calendars, tasks, resources, assignments）は、MSPDI のように project の中に入らず、scheduleData の中で project と並ぶ |
 | AT-181 | `ScheduleData` | `calendars` | `Calendar[]` | 否 | — | GRS | — | カレンダーを 1 つ以上書く。GRS が稼働日を数えるカレンダーは、dayWorking が true の weekDays の項目を 1 つ以上持たなければならない。どちらかの決まりを破る GRS JSON ファイルを、GRS は開かない。GRS は、project.calendarUid が指すカレンダーのほかのカレンダーを、MSPDI へ書き戻すためだけに持つ |
 | AT-182 | `ScheduleData` | `passthroughCalendars` | オブジェクトの配列 | 可 | — | Carry | — | GRS がカレンダーにしない MSPDI の要素 |

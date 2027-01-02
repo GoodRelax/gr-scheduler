@@ -2394,6 +2394,7 @@
     },
     {
      "id": "S-633",
+     "onlyIn": "memory",
      "key": "`delayDiagnosisSettings`",
      "type": {
       "ja": "オブジェクト"
@@ -2402,7 +2403,10 @@
      "min": "—",
      "max": "—",
      "note": {
-      "ja": "遅延診断の設定。"
+      "ja": "遅延診断の設定。GRS の中では文書設定に持ち、`GRS JSON` のファイルでは `scheduleData` に書く（`spec-ch6-7.md` の 表 T-776 の `IMPS-2439`）"
+     },
+     "schemaNote": {
+      "en": "How Delay Diagnosis judges the schedule. Everyone who opens the GRS JSON file gets the same result of Delay Diagnosis."
      },
      "required": false,
      "schema": {
@@ -2412,6 +2416,7 @@
     },
     {
      "id": "S-487",
+     "onlyIn": "memory",
      "key": "`delayDiagnosisSettings.parentTaskProgressToleranceWorkingDays`",
      "type": {
       "ja": "整数"
@@ -2425,10 +2430,10 @@
      },
      "max": "—",
      "note": {
-      "ja": "親タスクの進捗の疑義（`FR-131` の 表 T-311 の `VS-6`）が許す日数。欄と命令は `FR-131`。値は稼働日の数であり、当てるときは × `Project.minutesPerDay`（空なら `S-128`）分とする（利用者の判断）。⭐ 1 は、日の単位の点が分の実績を日へ丸める差である。上限は置かない —— 大きい値は疑義を黙らせるだけで、図も文書も壊さない。⭐ 文書に保存する —— 進捗の刈り取り方はプロジェクトの属性である（表 T-052 の `DR-5` と同じ理由）"
+      "ja": "親タスクの進捗の疑義（`FR-131` の 表 T-311 の `VS-6`）が許す日数。欄と命令は `FR-131`。値は稼働日の数であり、当てるときは × `Project.minutesPerDay`（空なら `S-128`）分とする（利用者の判断）。⭐ 1 は、日の単位の点が分の実績を日へ丸める差である。上限は置かない —— 大きい値は疑義を黙らせるだけで、図も文書も壊さない。⭐ 文書に保存する —— 進捗の刈り取り方はプロジェクトの属性であり、見せ方ではない。`GRS JSON` のファイルでは `scheduleData.delayDiagnosisSettings` に書く"
      },
      "schemaNote": {
-      "en": "The working days by which a parent's progress point may stray beyond the progress points below before Delay Diagnosis marks the parent doubtful."
+      "en": "The number of working days by which the progress of a parent task may differ from the progress of the child tasks. Beyond the number, Delay Diagnosis marks the progress of the parent task as doubtful."
      },
      "required": false,
      "schema": {
@@ -2866,7 +2871,7 @@
       "ja": "タスクグループの行ごとの見え方（人が選んだ指定だけ）。1 つの要素が 1 つのタスクグループの指定を持つ（形は表 T-372）。要素の無いタスクグループは初めの見え方である —— GRS は、`verticalZoom.automaticallyShownDepth`（`S-629`）とピン止め（`S-126`）から、行を出すかを決め、高さの下限を当てない。GRS は、指定の無いタスクグループの要素を書かない。要素の順に意味は無い。無い id と、同じ id の 2 つ目の要素は、表 T-220 の `IV-28` が断る。⭐ GRS の中では、タスクグループの列 `showMode`（`AT-153`）と `minHeightPx`（`AT-59`）が同じ値を持つ（`IMPS-2436`）"
      },
      "schemaNote": {
-      "en": "How GRS shows single rows of the Schedule Canvas: one item for each task group that has a setting of its own. A task group without an item has the initial look: GRS decides from verticalZoom.automaticallyShownDepth and pinnedTaskGroupIds whether to draw the task group, and no minimum height applies. To give a task group the initial look again, remove the item. The order of the items has no meaning. GRS refuses to open a GRS JSON file with two items for the same task group, or with an item for a task group outside taskGroups."
+      "en": "How GRS shows single rows of the Schedule Canvas: one item for each task group for which a person has chosen a setting. A task group without an item has the initial look: GRS decides from verticalZoom.automaticallyShownDepth and pinnedTaskGroupIds whether to draw the task group, and no minimum height applies. To give a task group the initial look again, remove the item. The order of the items has no meaning. GRS refuses to open a GRS JSON file with two items for the same task group, or with an item for a task group outside taskGroups."
      },
      "required": false,
      "schema": {
