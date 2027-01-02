@@ -3,4 +3,3 @@
 # the date the row was written. At most 60 days between the two dates. An expired row is red; a row that matches nothing is red.
 kind	subject	reason	expires	written
 undeclared-cr	JDG-5154	CR-996 applies it; its document is on PR 399, which bundle 26b merges. An open row in the CR states file needs the document in the tree. Bundle 26b deletes this waiver and lists CR-996.	2027-01-09	2027-01-01
-no-applier	JDG-5174	CR-1003 applied three of the names. The names of the merge record wait for the owner (BGQA194) and for the change request that BOSS-Coordinator then numbers. Name that CR in the row, list it in the CR states file, and delete this waiver.	2027-01-09	2027-01-02
