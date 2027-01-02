@@ -212,14 +212,26 @@ describe('JCR-56 the order of tasks', () => {
     expect(notes).toEqual([])
   })
 
-  it('JCR-56: orphans, cycles and their descendants follow the reachable tasks in the original order with parentTaskUid kept', () => {
+  it('JCR-56: a task whose parentTaskUid names no task stands among the top-level tasks by siblingIndex, children after it', () => {
     const tasks = [
-      task(1, { parentTaskUid: 99, siblingIndex: 9 }), task(2, { parentTaskUid: 1 }), task(3, { parentTaskUid: 4 }),
-      task(4, { parentTaskUid: 3 }), task(5, { parentTaskUid: 3, siblingIndex: 0 }), task(6, { siblingIndex: 1 }), task(7, { siblingIndex: 0 }),
+      task(1, { siblingIndex: 2 }), task(2, { parentTaskUid: 99, siblingIndex: 1 }), task(3, { parentTaskUid: 2 }),
+      task(4, { siblingIndex: 0 }), task(5, { parentTaskUid: 98 }), task(6), task(7, { parentTaskUid: 97, siblingIndex: 2 }),
+    ]
+    const { doc, notes } = relocated(documentOf({ tasks, taskGroups: [group('g')] }))
+    expect(uidsOf(doc)).toEqual([4, 2, 3, 1, 7, 5, 6])
+    expect(doc.scheduleData.tasks.map((one: Obj) => one.parentTaskUid)).toEqual([undefined, 99, 2, undefined, 97, 98, undefined])
+    expect(notes).toEqual([])
+  })
+
+  it('JCR-56: tasks on a ring and their descendants go to the end in the original order with parentTaskUid kept', () => {
+    const tasks = [
+      task(1, { parentTaskUid: 2, siblingIndex: 5 }), task(2, { parentTaskUid: 1, siblingIndex: 0 }),
+      task(3, { parentTaskUid: 1, siblingIndex: 0 }), task(4, { siblingIndex: 1 }), task(5, { parentTaskUid: 5 }),
+      task(6, { parentTaskUid: 99, siblingIndex: 0 }), task(7, { parentTaskUid: 6 }),
     ]
     const { doc } = relocated(documentOf({ tasks, taskGroups: [group('g')] }))
-    expect(uidsOf(doc)).toEqual([7, 6, 1, 2, 3, 4, 5])
-    expect(doc.scheduleData.tasks.slice(2).map((one: Obj) => one.parentTaskUid)).toEqual([99, 1, 4, 3, 3])
+    expect(uidsOf(doc)).toEqual([6, 7, 4, 1, 2, 3, 5])
+    expect(doc.scheduleData.tasks.map((one: Obj) => one.parentTaskUid)).toEqual([99, 6, undefined, 2, 1, 1, 5])
   })
 
   it('JCR-56: a very deep chain of tasks listed bottom up is reordered', () => {
