@@ -115,12 +115,13 @@ export function tellOpenedReading(hands: Pick<DocumentFileFlowHands, 'raiseNotif
   if (removed > 0) hands.raiseNotification('RS-110', removed)
 }
 
-// Spec: IMPS-2108, RS-109, RS-140
-// Why: a raised notification carries a reason and a count only, so the value and the ring's names stand here for the words to read.
+// Spec: IMPS-2108, RS-109, RS-140, IV-26, IV-27, IV-28, IV-29
+// Why: a raised notification carries a reason and a count only, so the value, the ring's names and the task group ids stand here for the words to read.
 /** @purity non-pure */
 export function unusableMspdiValueHoldOf() {
   let told: UnusableMspdiValue | null = null
   let ring: readonly (string | null)[] | null = null
+  let taskGroupIds: ReadonlyMap<string, string> = new Map()
   return {
     /** @purity semi-pure-mutable */
     readUnusableMspdiValue: (): UnusableMspdiValue | null => told,
@@ -130,6 +131,10 @@ export function unusableMspdiValueHoldOf() {
     readLoopTaskNames: (): readonly (string | null)[] | null => ring,
     /** @purity non-pure */
     noteLoopTaskNames: (names: readonly (string | null)[]): void => void (ring = names),
+    /** @purity semi-pure-mutable */
+    readRefusedTaskGroupIds: (): ReadonlyMap<string, string> => taskGroupIds,
+    /** @purity non-pure */
+    noteRefusedTaskGroupIds: (idByRule: ReadonlyMap<string, string>): void => void (taskGroupIds = idByRule),
   }
 }
 
@@ -273,12 +278,12 @@ function importedFormatOf(format: ExchangeFormat): ImportedFormat {
 /** @purity non-pure */
 function acceptedIntake(
   hands: Pick<DocumentFileFlowHands, 'raiseNotification'>,
-  flow: Pick<OpeningFlow, 'noteUnusableMspdiValue' | 'noteLoopTaskNames'>,
+  flow: Pick<OpeningFlow, 'noteUnusableMspdiValue' | 'noteLoopTaskNames' | 'noteRefusedTaskGroupIds'>,
   decoded: DecodedIntake | RefusedIntake | UnreadableFile | BrokenIntake,
 ): DecodedIntake | BrokenIntake | null {
   if ('unlistedFaultCount' in decoded) {
     if (decoded.loopTaskNames !== undefined) flow.noteLoopTaskNames(decoded.loopTaskNames)
-    tellImportRefusals(hands, decoded.structureRefusals)
+    tellImportRefusals(hands, decoded.structureRefusals, flow)
     tellUnlisted(hands, decoded.unlistedFaultCount)
     return null
   }
@@ -288,7 +293,7 @@ function acceptedIntake(
   return null
 }
 
-type OpeningFlow = Pick<DocumentFileFlow, 'askHowToOpen' | 'askWhichFileToTakeFrom' | 'askWhetherToLeaveOutBrokenSpots' | 'askWhetherToTakeMspdiBaseline' | 'askWhetherToRemoveMissingReferences' | 'noteFileOpened' | 'forgetOpenedFile' | 'noteUnusableMspdiValue' | 'noteLoopTaskNames'>
+type OpeningFlow = Pick<DocumentFileFlow, 'askHowToOpen' | 'askWhichFileToTakeFrom' | 'askWhetherToLeaveOutBrokenSpots' | 'askWhetherToTakeMspdiBaseline' | 'askWhetherToRemoveMissingReferences' | 'noteFileOpened' | 'forgetOpenedFile' | 'noteUnusableMspdiValue' | 'noteLoopTaskNames' | 'noteRefusedTaskGroupIds'>
 
 const DOCUMENT_FORMAT_OF: { readonly [F in ImportedFormat]: FileFlowDocumentFormat } = { grsJson: 'IO-2', mspdi: 'IO-1' }
 
@@ -327,16 +332,24 @@ function applyingReadingOf(decoded: DecodedIntake): ApplyingReading {
   return { isNewerFormat, removedLeaderLines, exceptionDaysWithUnreadTimes, skippedPredecessorLinks, removedParentReferences, skippedBaselines }
 }
 
+// Why: one notification tells a rule, and its words name one task group, so the first place found is the one named.
+/** @purity pure */
+function firstTaskGroupIdByRule(refusals: readonly { readonly rule: string; readonly taskGroupId?: string }[]): ReadonlyMap<string, string> {
+  const named = refusals.flatMap(({ rule, taskGroupId }) => (taskGroupId === undefined ? [] : [[rule, taskGroupId] as const]))
+  return new Map(named.reverse())
+}
+
 // Spec: FR-076, T-220, NT-3, NT-1, IMPS-1134, IMPS-1135
 // Why: a rule that is no row of table T-220 has no words of its own, so it falls to RS-15.
 /** @purity non-pure */
 function tellImportRefusals(
   hands: Pick<DocumentFileFlowHands, 'raiseNotification'>,
-  refusals: readonly { readonly rule: string; readonly loopTaskNames?: readonly (string | null)[] }[],
-  flow?: Pick<OpeningFlow, 'noteLoopTaskNames'>,
+  refusals: readonly { readonly rule: string; readonly loopTaskNames?: readonly (string | null)[]; readonly taskGroupId?: string }[],
+  flow?: Pick<OpeningFlow, 'noteLoopTaskNames' | 'noteRefusedTaskGroupIds'>,
 ): void {
   const ring = refusals.flatMap(/** @purity pure */ (one) => one.loopTaskNames ?? [])
   if (flow !== undefined && ring.length > 0) flow.noteLoopTaskNames(ring)
+  flow?.noteRefusedTaskGroupIds(firstTaskGroupIdByRule(refusals))
   for (const [row, count] of notificationCountsOfImportRefusals(refusals)) hands.raiseNotification(row, count > 1 ? count : null)
 }
 

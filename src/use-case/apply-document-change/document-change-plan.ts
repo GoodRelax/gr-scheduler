@@ -263,10 +263,36 @@ function documentHoldingOneTaskGroup(
   return withScheduleData(document, { taskGroups: [taskGroup] })
 }
 
-// Spec: IMPS-1062, IMPS-947, IMPS-2128
+// Spec: IMPS-2437
+// Why: folding and row height are how the rows look, so they move no schedule; each row stays the object it was otherwise.
+/** @purity pure */
+function withoutRowSettings({ showMode: _showMode, minHeightPx: _minHeightPx, ...kept }: TaskGroup): Omit<TaskGroup, 'showMode' | 'minHeightPx'> {
+  return kept
+}
+
+/** @purity pure */
+function scheduleWithoutRowSettings(schedule: ScheduleData): object {
+  const { taskGroups, ...kept } = schedule
+  return { ...kept, taskGroups: taskGroups?.map(withoutRowSettings) }
+}
+
+/** @purity pure */
+function isHoldingSameValues(before: object, after: object): boolean {
+  const [held, next] = [before, after] as readonly Readonly<Record<string, unknown>>[]
+  return [...new Set([...Object.keys(before), ...Object.keys(after)])].every((key) => held?.[key] === next?.[key])
+}
+
+// Spec: IMPS-1062, IMPS-947, IMPS-2128, IMPS-2437, IMPS-2439
+// Why: the days a delay is allowed decide the diagnosis, so changing them updates the schedule data though GRS holds them in the settings.
 /** @purity pure */
 function hasUpdatedScheduleGroup(before: Document, after: Document): boolean {
-  return before.scheduleData !== after.scheduleData
+  if (!isSameValue(before.documentSettings?.delayDiagnosisSettings, after.documentSettings?.delayDiagnosisSettings)) return true
+  if (before.scheduleData === after.scheduleData) return false
+  const { taskGroups: held = [], ...heldRest } = before.scheduleData
+  const { taskGroups: next = [], ...nextRest } = after.scheduleData
+  return !isHoldingSameValues(heldRest, nextRest)
+    || held.length !== next.length
+    || held.some((group, index) => group !== next[index] && !isHoldingSameValues(withoutRowSettings(group), withoutRowSettings(next[index] as TaskGroup)))
 }
 
 // Spec: AG-2, T-230
@@ -667,7 +693,7 @@ function importStepPlanOf(
       stampOf(outcome.document),
       editor,
       call.updatedAt,
-      { isScheduleDataUpdated: !isSameValue(held.document.scheduleData, outcome.document.scheduleData) },
+      { isScheduleDataUpdated: !isSameValue(scheduleWithoutRowSettings(held.document.scheduleData), scheduleWithoutRowSettings(outcome.document.scheduleData)) },
     ),
   }
   return replacementSettled(held, { document, history }, input)
