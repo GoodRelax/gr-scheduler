@@ -38,11 +38,13 @@
 
 決定 10。`taskGroupTree` の無い `2.0.0` の文書は、続けて開くかを問わずに `IV-26` で断り、変換のページへのリンクを付けて案内する（`IMPS-2380`）。`GRS` の中では換えない（決定 5）。
 
-決定 11。編集できる人を限ったタスクグループを移しても、載っている `Task` の親タスクを変えない（`HM-12`・`GP-8`、BGQA188 の問 1 の案1a）。人の操作と AI の命令に同じに当てるので、AI の移動だけを断る決まりを無くし、`SCN-945` を「受け付けて、親を変えない」に直した。移した人に告げるワーニングは、BGQA190 の答えの後に足す。
+決定 11。編集できる人を限ったタスクグループを移しても、載っている `Task` の親タスクを変えない（`HM-12`・`GP-8`、BGQA188 の問 1 の案1a）。人の操作と AI の命令に同じに当てるので、AI の移動だけを断る決まりを無くし、`SCN-945` を「受け付けて、親を変えない」に直した。移した人に告げるワーニングは、決定 12 が持つ。
+
+決定 12。編集できる人を限ったタスクグループに載る `Task` の親タスクが、決まりが無ければ変わっていた移動の後に、ワーニングを 1 枚出す（`HM-13`・`RS-150`、BGQA190 の問 1 の案1a と文1）。出す場合と出さない場合は、BGQA190 の 3 節の表のとおりである。BGQA190 の表の場合 5 の「上限の 10 段」は誤りで、上限は 5 段（`S-125`）である。英語の文は、ほかが 1 件のとき「1 more task」、2 件以上のとき「more tasks」と書くので、辞書の鍵を `textOneMore` と `textMore` に分けた。初見 AI レビューは BGQA190 の 6 節が持つ（文1 は 4 人中 4 人、2 件以上の形と親タスクの無い形は 2 人中 2 人が、起きた事とすればよい事を答えた）。
 
 ## 1. 触ってよいファイルと編集計画
 
-触ってよいファイル: `docs/spec` の 2 章〜8 章と付録、`docs/spec/_source` の原稿と生成器、`docs/spec/_assets`（生成）、`docs/development-rules/manuscript-schemas/`、`docs/guides/schedule-to-grs-json/`、`docs/review/`（生成）、`tools/grs-json-converter/spec/`、`tools/generate_entity_types.py`・`tools/generate_document_commands.py`・`tools/generate_json_schema_validator.py`（印 `onlyIn` を読むため）、`.claude/skills/spec-graph-check/` の `source-references-exempt.txt` と `check-language-dictionary.py` の件数、`studies/82-anms-ndd-apply-plan/glossary-review/`（生成）、`docs/development-records/test-inventory.md`（生成）、本書。`src/`・`tests/`・`dist/`・変換器のコード・ほかの台帳・検査の基準線は読むだけにする。
+触ってよいファイル: `docs/spec` の 2 章〜8 章と付録、`docs/spec/_source` の原稿と生成器、`docs/spec/_assets`（生成）、`docs/development-rules/manuscript-schemas/`、`docs/guides/schedule-to-grs-json/`、`docs/review/`（生成）、`tools/grs-json-converter/spec/`、`tools/generate_entity_types.py`・`tools/generate_document_commands.py`・`tools/generate_json_schema_validator.py`（印 `onlyIn` を読むため）、`tools/generate_display_words.py`（`RS-150` の語の鍵を 1 行足すため）、`.claude/skills/spec-graph-check/` の `source-references-exempt.txt` と `check-language-dictionary.py` の件数、`studies/82-anms-ndd-apply-plan/glossary-review/`（生成）、`docs/development-records/test-inventory.md`（生成）、本書。`src/`・`tests/`・`dist/`・変換器のコード・ほかの台帳・検査の基準線は読むだけにする。
 
 切れ目は 4 つである。実装の席は、切れ目ごとに始められる。
 
@@ -50,7 +52,7 @@
 | --- | --- | --- |
 | A 合流の不具合 | 表 T-032 の `MG-12`・`MG-22`〜`MG-24`、`RS-149`、`SCN-985`〜`SCN-988` | 合流のユースケースと断りの文 |
 | B 古いファイルの変換 | `IMPS-2434`、変換の仕様の `JCS-4`・`JCR-54`〜`JCR-58`、`IMPS-2244`、`SCN-989`〜`SCN-993`、`SCN-1006`、`SCN-1007` | `tools/grs-json-converter/` |
-| C 木と行の見え方 | `erd.json`、`settings.json`、読み書きの決まり、`showMode` の `automatic` をファイルに書かない直し、`HM-12`・`GP-8`（`SCN-945`・`SCN-1008`〜`SCN-1010`） | GRS JSON の読み書き、スキーマ、型 |
+| C 木と行の見え方 | `erd.json`、`settings.json`、読み書きの決まり、`showMode` の `automatic` をファイルに書かない直し、`HM-12`・`GP-8`（`SCN-945`・`SCN-1008`〜`SCN-1010`）、`HM-13` のワーニング（`RS-150`、`SCN-1011`〜`SCN-1014`） | GRS JSON の読み書き、スキーマ、型 |
 | D 遅延診断の設定の移動 | `settings.json`、`erd.json`、遅延診断の決まり | GRS JSON の読み書きの 1 つの群 |
 
 ## 2. 影響と閉路
@@ -135,7 +137,7 @@ Codex はクラウドに無いので（`which codex` は空）、仕様の下書
 
 ## 5. 統合役に書いてほしい文
 
-- `rulings.md`: BGQA185 の答え。問 1 は案B（「推奨通りB案。これがデータ構造として綺麗。」と、名前・説明の初見 AI レビューの条件）。問 2 は案J。問 6 は U。BGQA188 の問 1 の答え（案1a。`JDG-1617` に、編集できる人を限ったタスクグループの例外を足す。ワーニングを出す条件が付く）。
+- `rulings.md`: BGQA185 の答え。問 1 は案B（「推奨通りB案。これがデータ構造として綺麗。」と、名前・説明の初見 AI レビューの条件）。問 2 は案J。問 6 は U。BGQA188 の問 1 の答え（案1a。`JDG-1617` に、編集できる人を限ったタスクグループの例外を足す。ワーニングを出す条件が付く）。BGQA190 の問 1 の答え（「推奨通りでOK。」。案1a と文1、上限は 5 段）。
 - `defects.md`: 合流の不具合 2 つ（別の計画の同じ `id` のタスクグループにタスクが混ざる。合流の後の木が 5 段を超えると、保存したファイルを開けない）。`MG-22` の穴 2 つは、BGQA186 の答えの後に書く。
 - `changelog.md`: この CR の行と、表 T-075 の `DocumentCodec` のユニットの数（17 を 21 に。検査 33 が読む）。
 - `dictionary-table-pairing.txt`: `IV-5`・`IV-18`・`IV-26`〜`IV-29` の基準線。表の行と辞書の文は読み合わせた。

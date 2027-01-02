@@ -316,6 +316,13 @@
    "display": "show"
   },
   {
+   "id": "RS-150",
+   "scene": {"ja": "移したタスクグループが代表に指す `Task` が、編集できる人を限ったタスクグループに載るので、`GRS` が `Task` の親タスクを変えなかった（表 T-015a の `HM-13`）。<br>⭐ 同じ理由の通知が既に立っているとき、`GRS` は、新しい 1 枚を積まず、立っている 1 枚を、最後に移した `Task` の名前と、告げる `Task` の件数で書き直すこと。<br>`GRS` は、同じ `Task` を 2 度移したとき、1 件と数えること。<br>件数が 1 のとき、`GRS` は、親タスクのある `Task` を辞書の `text` と `nextStep` で、親タスクの無い `Task` を `textWithoutParent` と `nextStepWithoutParent` で告げること。<br>件数が 2 のとき、`GRS` は、`textOneMore` と `nextStepMore` で告げること。<br>件数が 3 以上のとき、`GRS` は、`textMore` と `nextStepMore` で告げ、`{count}` に、件数から 1 を引いた数を入れること。<br>名前の空の `Task` とタスクグループは、表 T-331 の `SQ-1` の「（名前なし）」で書くこと"},
+   "manner": "NT-5",
+   "source": {"ja": "表 T-015a の `HM-13`"},
+   "display": "show"
+  },
+  {
    "id": "RS-147",
    "scene": {"ja": "合流が、編集できる人を限ったタスクグループに書き込むことになるので、`GRS` が合流の全体を断った（表 T-032 の `MG-21`）。<br>文の後に、ファイルのコピーから削除するタスクグループとタスクの名前を、辞書の `line` と `lineTask` の形で 1 行に 1 つ並べる"},
    "manner": "NT-6",
