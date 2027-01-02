@@ -17,6 +17,7 @@ import {
 } from '../../entity/document-model/document-settings/document-settings'
 import { convertedDateTimeOf, highestUidIn, type ScheduleData, type TaskGroup } from '../../entity/document-model/schedule/schedule'
 import { additionalTimeZonesKeptIn, tableWindowsKeptIn } from '../../use-case/edit-document/edit-document'
+import { delayDiagnosisOfSettings, settingsWithDelayDiagnosis } from './grs-json-delay-diagnosis-settings'
 import {
   MEMORY_ONLY_KEYS,
   withoutKeys,
@@ -726,20 +727,21 @@ interface MemoryShape {
   readonly clampedCount: number
 }
 
-// Spec: T-776, IMPS-2435, IMPS-2436, IV-20
+// Spec: T-776, IMPS-2435, IMPS-2436, IMPS-2439, IV-20
 // Why: run on a file that fits the schema, so each converter reads its keys without judging their types again.
 // Why: a file without taskGroups is told by IV-20 alone; the empty document GRS ships holds none until it opens.
 /** @purity pure */
 function memoryShapeOf(file: GrsJsonDocument): MemoryShape {
-  const { taskGroupTree, taskGroups, tasks, ...scheduleData } = file.scheduleData
+  const { taskGroupTree, taskGroups, tasks, delayDiagnosisSettings, ...scheduleData } = file.scheduleData
   const { documentSettings, scheduleData: _scheduleData, ...root } = file
-  const { taskGroupDisplaySettings, ...settings } = documentSettings ?? {}
+  const { taskGroupDisplaySettings, ...ownSettings } = documentSettings ?? {}
+  const settings = settingsWithDelayDiagnosis(documentSettings === undefined ? undefined : ownSettings, delayDiagnosisSettings)
   const placed = taskGroupsPlacedByTree(taskGroups ?? [], taskGroupTree)
   const shown = taskGroupsWithDisplaySettings(placed.taskGroups, taskGroupDisplaySettings)
   return {
     document: {
       ...root,
-      ...(documentSettings === undefined ? {} : { documentSettings: settings }),
+      ...(settings === undefined ? {} : { documentSettings: settings }),
       scheduleData: {
         ...scheduleData,
         ...(tasks === undefined ? {} : { tasks: tasksPlacedByOrder(tasks) }),
@@ -773,12 +775,17 @@ function settledReading(
   }
 }
 
-// Spec: T-776, IMPS-2435, FR-024, AS-13, CD-7, IMPS-834, IMPS-762, RO-4, BL-5
+// Spec: T-776, IMPS-2435, IMPS-2439, FR-024, AS-13, CD-7, IMPS-834, IMPS-762, RO-4, BL-5
 /** @purity pure */
-function fileScheduleDataOf({ tasks, taskGroups, ...scheduleData }: ScheduleData, inTreeOrder: readonly TaskGroup[]): FileScheduleData {
+function fileScheduleDataOf(
+  { tasks, taskGroups, ...scheduleData }: ScheduleData,
+  settings: DocumentSettings | undefined,
+  inTreeOrder: readonly TaskGroup[],
+): FileScheduleData {
   const taskGroupTree = treeOfTaskGroups(inTreeOrder)
   return {
     ...scheduleData,
+    ...delayDiagnosisOfSettings(settings),
     ...(tasks === undefined ? {} : { tasks: tasksWritten(tasks) }),
     ...(taskGroups === undefined ? {} : { taskGroups: inTreeOrder.map((group) => withoutKeys(group, MEMORY_ONLY_KEYS.TaskGroup)) }),
     ...(taskGroupTree.length === 0 ? {} : { taskGroupTree }),
@@ -803,7 +810,7 @@ export function grsJsonDocumentOf(document: Document): GrsJsonDocument {
   return inSchemaOrder({
     ...root,
     ...(settings === undefined ? {} : { documentSettings: settings }),
-    scheduleData: fileScheduleDataOf(scheduleData, inTreeOrder),
+    scheduleData: fileScheduleDataOf(scheduleData, documentSettings, inTreeOrder),
   }) as GrsJsonDocument
 }
 
