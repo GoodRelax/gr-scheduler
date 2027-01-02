@@ -1,10 +1,11 @@
-// File: cr-1004-an-mspdi-task-group-takes-a-random-id.contract.test: CR-1004 cut B: every task group GRS makes from an MSPDI takes a new random id, and the merge finds its task group by the representative task (IMPS-2450, MG-18, SCN-1030, SCN-1031).
+// File: cr-1004-an-mspdi-task-group-takes-a-random-id.contract.test: CR-1004 cut B: every task group GRS makes from an MSPDI takes a new random id, and the merge finds its task group by the representative task (IMPS-2450, MG-18, OP-23, SCN-1030, SCN-1031).
 import { describe, expect, it } from 'vitest'
 
 import { MSPDI_NAMESPACE } from '../../src/adapter/document-codec/mspdi-codec'
 import type { Document } from '../../src/entity/document-model/document/document'
 import type { TaskGroup } from '../../src/entity/document-model/schedule/schedule'
 import { UTF8, closeImportReport, here, jsonBytes, OPEN_CHOOSER, partName, replaceWith, shellStage, type ShellStage } from './cr-610-file-flow-stage'
+import { benchWithOpenedPlan, reopen } from './cr-947-stage'
 
 const RANDOM_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
 const DAY = '<WorkingTimes><WorkingTime><FromTime>08:00:00</FromTime><ToTime>17:00:00</ToTime></WorkingTime></WorkingTimes>'
@@ -100,5 +101,36 @@ describe('SCN-1031: merging the same MSPDI again adds no task group', () => {
     for (const { id } of groupsOf(once)) expect(id).toMatch(RANDOM_UUID)
     await merge(built, 'shibuya.xml', mspdiBytes(SHIBUYA.map((row) => ({ ...row, uid: row.uid + 20 }))), 'IC-95')
     expect(groupsOf(built.loop.document())).toEqual(groupsOf(once))
+  })
+})
+
+// Spec: OP-23, OP-10, IMPS-2450
+describe('OP-23: the place the person chose stays when GRS reads an MSPDI file again, although every task group takes a new id', () => {
+  /** @purity non-pure */
+  async function placeAfterReadingAgain(rows: readonly Row[]) {
+    const bench = await benchWithOpenedPlan(mspdiBytes(SHIBUYA), 'plan.xml')
+    const held = () => bench.built.loop.document()
+    const design = held().scheduleData.taskGroups?.find((group) => group.representativeTaskUid === 4)
+    const seen = { type: 'fixed', leftEdgeDay: '2027-01-10', leftEdgeDayOffsetPercent: 0, topEdgeTaskGroupId: design?.id, topEdgeTaskGroupOffsetPercent: 0 }
+    const commands = [{ type: 'editDocumentSettings', set: { dayWidthPx: 31, scrollPosition: seen } }]
+    expect(bench.api.applyCommands({ expectedStamp: bench.api.readStamp(), commands } as never)).toMatchObject({ isAccepted: true })
+    await bench.built.repaint()
+    bench.plan.set(mspdiBytes(rows))
+    expect(await reopen(bench)).toMatchObject({ isAccepted: true })
+    return { seen, document: held() }
+  }
+
+  it('keeps the top edge on the task group of the same task, after a row came in above', async () => {
+    const { seen, document } = await placeAfterReadingAgain([{ uid: 20, name: 'Permit', level: 1 }, ...SHIBUYA])
+    const design = document.scheduleData.taskGroups?.find((group) => group.representativeTaskUid === 4)
+    expect(design?.id).toMatch(RANDOM_UUID)
+    expect(design?.id).not.toBe(seen.topEdgeTaskGroupId)
+    expect(document.documentSettings?.scrollPosition).toEqual({ ...seen, topEdgeTaskGroupId: design?.id })
+    expect(document.documentSettings?.dayWidthPx).toBe(31)
+  })
+
+  it('goes back to the fitted place when the file no longer holds the task', async () => {
+    const { document } = await placeAfterReadingAgain(SHIBUYA.filter(({ uid }) => uid === 8))
+    expect(document.documentSettings?.scrollPosition?.type ?? 'automatic').toBe('automatic')
   })
 })

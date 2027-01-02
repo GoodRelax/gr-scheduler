@@ -40,6 +40,8 @@
 | `Guid`・`FieldGUID` | `Project/OutlineCodes/OutlineCode` の子と、その `Values/Value` の子 | 残す（決定 3） |
 | `ValueGUID` | `Task`・`Resource`・`Assignment` の `ExtendedAttribute` と、`Task`・`Resource` の `OutlineCode` の子 | 残す（決定 3） |
 
+決定 7。MSPDI のファイルを `reopenFile` で読み直したとき、人が選んだ表示位置の上端を、代表のタスクの `uid` で新しい `id` のタスクグループに移す（`OP-23`）。`id` が読むたびに変わるので、移さないと、読み直すたびに表示位置が全体表示に戻る。
+
 ## 1. 触ってよいファイルと編集計画
 
 触ってよいファイル: `docs/spec`、`docs/spec/_source`（`mspdi-read-omissions.json` と生成物の数）、`tools/grs-json-converter/spec/`、本書。`src/`・`tests/`・`dist/`・変換器のコード・台帳・検査の基準線は読むだけにする。

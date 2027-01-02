@@ -847,6 +847,18 @@ export function refusalOfDecoding(decoded: DecodedIntake | RefusedIntake | Unrea
   return decoded.faults === undefined ? refused : { ...refused, readingFaults: decoded.faults }
 }
 
+// Spec: OP-23, IMPS-2450
+// Why: an MSPDI file read again gives every task group a new id, so the top edge follows the representative task.
+/** @purity pure */
+export function viewsOnNewTaskGroupIds(changed: ChangedViewValues, seen: Document, read: Document): ChangedViewValues {
+  const place = changed.settings.scrollPosition
+  if (place?.type !== 'fixed') return changed
+  const taskUid = seen.scheduleData.taskGroups?.find(({ id }) => id === place.topEdgeTaskGroupId)?.representativeTaskUid
+  const top = read.scheduleData.taskGroups?.find(({ representativeTaskUid }) => taskUid !== undefined && representativeTaskUid === taskUid)
+  if (top === undefined) return changed
+  return { ...changed, settings: { ...changed.settings, scrollPosition: { ...place, topEdgeTaskGroupId: top.id } } }
+}
+
 // Spec: OP-23, OP-10, UN-7, UN-8, UN-16
 // Why: written as the person's own view writes, after the replace, so the saved document stays the document read and the unsaved mark stands.
 /** @purity non-pure */

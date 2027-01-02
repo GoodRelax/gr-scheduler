@@ -92,6 +92,7 @@ import {
   baselineChoiceRefusalOf,
   incomingWithBaselineChoice,
   withNewTaskGroupIds,
+  viewsOnNewTaskGroupIds,
   OPEN_AS_QUESTION,
   type DocumentFileFlow,
   type DocumentFileFlowHands,
@@ -940,7 +941,7 @@ function replacedByReading(road: ReopenRoad, store: FileStore, read: ReadForReop
   waiting.release()
   applyReplacedDocument({ ...tally, hands: { ...tally.hands, raiseNotification: hands.raiseNotification } }, flow, store, [], applyingReadingOf(read.intake), read.readIn, converted)
   tellOpenedCalendar(hands, converted)
-  keepViewValues(hands, changedViews)
+  keepViewValues(hands, read.readIn.format === 'mspdi' ? viewsOnNewTaskGroupIds(changedViews, before, converted) : changedViews)
   return { isReplaced: true, openedFileName: read.readIn.fileName }
 }
 
