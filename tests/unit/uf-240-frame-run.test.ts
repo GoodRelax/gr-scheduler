@@ -47,7 +47,7 @@ import {
   runFrame,
   shownTooltipAndNotificationsHoldOf,
 } from '../../src/framework/single-html-shell/frame-run'
-import { refusedMergeItemsHoldOf, refusedSlopeLimitHoldOf } from '../../src/framework/single-html-shell/document-write-gate'
+import { keptParentTasksHoldOf, refusedMergeItemsHoldOf, refusedSlopeLimitHoldOf } from '../../src/framework/single-html-shell/document-write-gate'
 import { drawnPictureHoldOf, type DrawnPicture, type PictureInputs } from '../../src/framework/single-html-shell/drawn-picture-hold'
 import { SEARCH_WORD_ROW } from '../../src/framework/single-html-shell/input-context-collection'
 import type { ScreenSurface, ScreenViewReadings } from '../../src/adapter/screen-renderer/screen-renderer'
@@ -134,6 +134,7 @@ const rigOf = (options: RigOptions = {}): Rig => {
     raiseNotification: vi.fn(),
     refusedSlopeLimit: refusedSlopeLimitHoldOf(),
     refusedMergeItems: refusedMergeItemsHoldOf(),
+    keptParentTasks: keptParentTasksHoldOf(),
     writeDocument,
     collectInputContext: vi.fn(),
     frameValues,
@@ -146,11 +147,11 @@ const rigOf = (options: RigOptions = {}): Rig => {
       hintHolder: () => null, grab: () => null, pointerAt: () => null, iconUnderPointer: () => null, part: () => null, iconRow: () => null,
     },
     shownTasks: { followFrame: vi.fn(), appliedTables: () => [], shownSet: () => null, writeViews: vi.fn() },
-    grabCarry: { scrolled: (held: Document) => held, readingAt: () => null },
+    grabCarry: { scrolledView: (view: unknown) => view, readingAt: () => null },
     heldViewPlace: { viewSettingsOnce: (_held: Document, stored: unknown) => ({ settings: stored, isAtStoredZoom: true }) },
     delayDiagnosis: { isShown: () => false },
     windows: { readings: () => ({}), report: () => null, takeTypedInput: () => null, fixTablesNow: vi.fn() },
-    documentFileFlow: { readFileSaved: () => ({ fileSavedAt: null, fileSavedByteLength: null }), readUnusableMspdiValue: () => null, readLoopTaskNames: () => null },
+    documentFileFlow: { readFileSaved: () => ({ fileSavedAt: null, fileSavedByteLength: null }), readUnusableMspdiValue: () => null, readLoopTaskNames: () => null, readRefusedTaskGroupIds: () => new Map() },
     parentTasks: { familiesFor: () => null, readings: () => ({}) },
     owedJump: { land: () => false, rippleOf: () => null },
     palettePlace: { corner: () => null, isAtDefaultCorner: () => true },

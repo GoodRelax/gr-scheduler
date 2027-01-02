@@ -21,7 +21,7 @@ import {
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import { appHeaderItemsFromDocument, displayScaleMessageText } from './app-header-items'
 import { commandPaletteFromSession } from './command-palette'
-import { confirmationFromSession, dismissKeyOf, notificationsFromSession, type HeadMarked, type ImportReferenceReadings, type InsertedValues, type NotificationSlotValues } from './notifications'
+import { confirmationFromSession, dismissKeyOf, notificationsFromSession, type HeadMarked, type ImportReferenceReadings, type InsertedValues, type KeptParentTaskReadings, type NotificationSlotValues } from './notifications'
 export { converterAddress, downloadPageAddress, raisedNotificationsOf, shiftAmountText, timeShiftQuestionItems, wholeScheduleShiftQuestionItems } from './notifications'
 export type { DatePlace, DatePlaceEntity, InsertedValues, OffsetDateValueTold, ProfileItemsTold, TimeShiftPreview, WholeScheduleShiftPreview } from './notifications'
 import { holidaySettingsOf, type HolidaySettings, type HolidaySettingsFieldColumn, type HolidaySettingsWindowState } from './holiday-settings'
@@ -720,7 +720,7 @@ export interface GuideCursorLabel {
 // Spec: FR-382, IMPS-2014
 export type OverLongTextReading = Extract<ScreenSession['fileFlow']['currentFileOperationState'], { kind: 'awaitingBrokenSpotsAnswer' }>['cutTexts'][number]
 
-export interface ScreenViewReadings extends ImportReferenceReadings, KeyNameReadings {
+export interface ScreenViewReadings extends ImportReferenceReadings, KeptParentTaskReadings, KeyNameReadings {
   readonly openedFileName: string | null
   // Why: the page's build version (grs-built-at, null on a page that was not built) and the newest GRS JSON shape the GRS knows.
   readonly pageVersions?: { readonly builtAt: string | null; readonly newestKnownGrsJsonVersion: string | null }
@@ -731,6 +731,8 @@ export interface ScreenViewReadings extends ImportReferenceReadings, KeyNameRead
   readonly relayAddressHeld?: string
   readonly relayPageAddress?: string | null
   readonly unusableMspdiValue?: { readonly element: string; readonly value: string } | null | undefined
+  // Why: keyed by the row of table T-220 the notification tells.
+  readonly refusedTaskGroupIds?: ReadonlyMap<string, string> | undefined
   readonly refusedSlopeLimit?: string | null | undefined
   readonly refusedMergeItems?: readonly { readonly kind: 'taskGroup' | 'task'; readonly taskName?: string | null; readonly taskGroupName: string | null }[] | null | undefined
   readonly pointer: { readonly x: number; readonly y: number } | null

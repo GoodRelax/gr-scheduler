@@ -30,6 +30,7 @@ import type {
 } from '../../src/adapter/agent-api-endpoint/agent-api-members'
 import type { RelayedParams } from '../../src/adapter/agent-api-endpoint/relayed-call'
 import type { Document } from '../../src/entity/document-model/document/document'
+import type { GrsJsonDocument } from '../../src/adapter/document-codec/document-codec'
 import type { Selection } from '../../src/adapter/agent-api-endpoint/selection-answer'
 import type { DelayDiagnosisPartName, DocumentPartName } from '../../src/adapter/agent-api-endpoint/agent-api-members'
 import { printedMembers } from './cr-765-printed-tables'
@@ -130,7 +131,8 @@ describe('the AgentApi type, member by member (T-107)', () => {
   })
 
   it('the readers return what the return column names', () => {
-    expectTypeOf<ReturnType<AgentApi['readDocument']>>().toEqualTypeOf<Document>()
+    // Spec: IMPS-2438
+    expectTypeOf<ReturnType<AgentApi['readDocument']>>().toEqualTypeOf<GrsJsonDocument>()
     expectTypeOf<ReturnType<AgentApi['readStamp']>>().toEqualTypeOf<Stamp>()
     expectTypeOf<ReturnType<AgentApi['readSelection']>>().toEqualTypeOf<Selection>()
     expectTypeOf<ReturnType<AgentApi['readSearchRows']>>().toEqualTypeOf<SearchWindowPage>()

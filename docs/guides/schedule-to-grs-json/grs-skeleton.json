@@ -45,9 +45,6 @@
             "isDateGridLinesVisible": false,
             "isTaskGroupGridLinesVisible": true
         },
-        "delayDiagnosisSettings": {
-            "parentTaskProgressToleranceWorkingDays": 1
-        },
         "tableWindows": {
             "searchWindow": {
                 "isScheduleFilteredByChecks": false
@@ -69,6 +66,9 @@
         "importedTopTaskOutlineLevel": 1,
         "documentMergeCount": 0,
         "highestIssuedUid": 0,
+        "delayDiagnosisSettings": {
+            "parentTaskProgressToleranceWorkingDays": 1
+        },
         "project": {
             "calendarUid": 1,
             "weekStartDay": 1
@@ -161,11 +161,15 @@
                 ]
             }
         ],
+        "taskGroupTree": [
+            {
+                "taskGroupId": "00000000-0000-4000-8000-000000000001"
+            }
+        ],
         "taskGroups": [
             {
                 "id": "00000000-0000-4000-8000-000000000001",
                 "name": "Task Group 1",
-                "siblingIndex": 0,
                 "style": {
                     "color": {
                         "type": "theme"

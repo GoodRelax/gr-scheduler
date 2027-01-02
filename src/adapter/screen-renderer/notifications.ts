@@ -673,9 +673,17 @@ function mspdiValueNamedText(word: string, unusable: ScreenViewReadings['unusabl
   return word.split('{element}').join(unusable.element).split('{value}').join(unusable.value)
 }
 
+const TASK_GROUP_ID_SLOT = '{taskGroupId}'
+
+/** @purity pure */
+function taskGroupIdNamedText(word: string, taskGroupId: string | undefined): string {
+  return taskGroupId === undefined ? word : word.split(TASK_GROUP_ID_SLOT).join(taskGroupId)
+}
+
 // Spec: NT-3, IMPS-2033, RS-98, JDG-4568
 /** @purity pure */
 function countedText(word: string, affectedCount: number | null): Pick<Notification, 'text' | 'affectedCount'> {
+  if (word.includes(TASK_GROUP_ID_SLOT)) return { text: word, affectedCount: null }
   if (affectedCount === null || !word.includes(COUNT_SLOT)) return { text: word, affectedCount }
   return { text: word.split(COUNT_SLOT).join(String(affectedCount)), affectedCount: null }
 }
@@ -716,8 +724,45 @@ function mergeItemLines(reason: string, items: ScreenViewReadings['refusedMergeI
   return more === 0 ? lines : [...lines, filledOnce(lineWordOf(reason, 'lineMore', language), { count: String(more) })]
 }
 
+const KEPT_PARENT_TASK_REASON = 'RS-150'
+
+// Spec: HM-13, RS-150
+// Why: the names as they stood at the move; the last one is the task moved last, and a null parentTask is a task without a parent.
+interface KeptParentTaskTold {
+  readonly taskUid: number
+  readonly taskName: string | null
+  readonly taskGroupName: string | null
+  readonly parentTask: { readonly name: string | null } | null
+}
+
+export interface KeptParentTaskReadings {
+  readonly keptParentTasks?: readonly KeptParentTaskTold[] | undefined
+}
+
+// Spec: HM-13, RS-150, SQ-1
 /** @purity pure */
-function toldNotification(raised: RaisedNotification, language: DisplayLanguage, readings: Pick<ScreenViewReadings, 'relayPageAddress' | 'unusableMspdiValue' | 'refusedSlopeLimit' | 'refusedMergeItems' | 'loopTaskNames'>): Notification {
+function keptParentTaskWords(reason: string, tasks: KeptParentTaskReadings['keptParentTasks'], language: DisplayLanguage): Pick<Notification, 'text' | 'nextSteps' | 'affectedCount'> | null {
+  const last = tasks?.[tasks.length - 1]
+  if (reason !== KEPT_PARENT_TASK_REASON || tasks === undefined || last === undefined) return null
+  const slots = {
+    taskGroupName: shownNameOf(last.taskGroupName, language),
+    taskName: shownNameOf(last.taskName, language),
+    parentTaskName: shownNameOf(last.parentTask?.name, language),
+    count: String(tasks.length - 1),
+  }
+  /** @purity pure */
+  const told = (text: string, nextStep: string) => ({
+    text: filledOnce(lineWordOf(reason, text, language), slots),
+    nextSteps: [filledOnce(lineWordOf(reason, nextStep, language), slots)],
+    affectedCount: null,
+  })
+  if (tasks.length > 2) return told('textMore', 'nextStepMore')
+  if (tasks.length === 2) return told('textOneMore', 'nextStepMore')
+  return last.parentTask === null ? told('textWithoutParent', 'nextStepWithoutParent') : told('text', 'nextStep')
+}
+
+/** @purity pure */
+function toldNotification(raised: RaisedNotification, language: DisplayLanguage, readings: Pick<ScreenViewReadings, 'keptParentTasks' | 'relayPageAddress' | 'unusableMspdiValue' | 'refusedSlopeLimit' | 'refusedMergeItems' | 'loopTaskNames' | 'refusedTaskGroupIds'>): Notification {
   const relayPageAddress = readings.relayPageAddress ?? null
   const nextStep = reasonWord(raised.reason, 'nextStep', language, relayPageAddress)
   const link = reasonNextStepLink(raised.reason, language, relayPageAddress)
@@ -728,13 +773,14 @@ function toldNotification(raised: RaisedNotification, language: DisplayLanguage,
     mannerText: mannerText(raised.manner, language),
     ...reasonsHeadMark([raised], language),
     ...counted,
-    text: fieldLimitText(mspdiValueNamedText(counted.text, readings.unusableMspdiValue), raised),
+    text: fieldLimitText(mspdiValueNamedText(taskGroupIdNamedText(counted.text, readings.refusedTaskGroupIds?.get(raised.reason)), readings.unusableMspdiValue), raised),
     nextSteps: [
       ...loopTaskLines(raised.reason, readings.loopTaskNames, language),
       ...mergeItemLines(raised.reason, readings.refusedMergeItems, language),
       ...slopeLimitLines(raised.reason, readings.refusedSlopeLimit, language),
       ...(nextStep === NO_WORDS ? NO_NEXT_STEPS : [nextStep]),
     ],
+    ...keptParentTaskWords(raised.reason, readings.keptParentTasks, language),
     ...(link === null ? {} : { nextStepLinks: [link] }),
     dismissText: dismissText(language),
     dismissKey: dismissKeyOf(raised),

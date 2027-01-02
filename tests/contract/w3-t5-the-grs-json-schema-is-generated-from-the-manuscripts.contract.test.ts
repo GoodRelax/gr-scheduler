@@ -18,7 +18,7 @@ interface ErdEntity {
   readonly name: string
   readonly root?: boolean
   readonly inline?: boolean
-  readonly columns?: readonly { readonly name: string; readonly object?: string }[]
+  readonly columns?: readonly { readonly name: string; readonly object?: string; readonly onlyIn?: string }[]
 }
 
 interface SchemaObject {
@@ -63,12 +63,13 @@ describe(`05-07 "${SCHEMA_IS_GENERATED}"`, () => {
 
   // Spec: IMPS-1361, IMPS-1393, IMPS-1345
   it.each(ERD.entities.map((entity) => [entity.name, entity] as const))(
-    'the schema holds %s with exactly the columns erd.json gives it, and no column of its own',
+    'the schema holds %s with exactly the columns erd.json gives its file, and no column of its own',
     (name, entity) => {
       const definition = definitionOf(entity)
       expect(definition, `the schema has no definition for ${name}`).toBeDefined()
       expect(new Set(Object.keys(definition?.properties ?? {})), TWO_MANUSCRIPTS).toEqual(
-        new Set((entity.columns ?? []).map((one) => one.name)),
+        // Why: IMPS-2435, IMPS-2436; a column whose onlyIn is memory stands in no file, so the schema leaves it out.
+        new Set((entity.columns ?? []).filter((one) => one.onlyIn !== 'memory').map((one) => one.name)),
       )
     },
   )
