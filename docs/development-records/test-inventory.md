@@ -16,9 +16,9 @@ what this reading does not see.
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 237 | 1560 | 2 | 0 | 0 | 0 |
-| `unit` | TS-6 | - | 359 | 5897 | 0 | 1 | 2 | 5 |
+| `unit` | TS-6 | - | 359 | 5901 | 0 | 1 | 2 | 5 |
 | `use-case` | TS-1 | VT-1 | 24 | 49 | 0 | 0 | 0 | 0 |
-| **all** | | | 1338 | 16731 | 10 | 1 | 15 | 12 |
+| **all** | | | 1338 | 16735 | 10 | 1 | 15 | 12 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -236,7 +236,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/cr-982-a-keyed-date-in-a-table-window-waits-until-it-is-whole.test.ts` | delayDiagnosisReportWithPick (pure), drawnUnlessHeld (non-pure), filterChangeWatch (non-pure), fixControlOf (non-pure), isDateEntry (semi-pure-mutable), leaveDate (non-pure) | - | NFR-010, T-078 |
 | `tests/unit/cr-984-rows-in-tree-order.test.ts` | rowsInTreeOrder (pure) | yes | 1 rows |
 | `tests/unit/cr-987-modifier-keys.test.ts` | isControlOrCommandPressed (pure), scrollSidewaysOnTheList (non-pure), startupPrimaryModifier (semi-pure-mutable), withKeyNames (pure) | - | 2 rows |
-| `tests/unit/cr-994-read-only-task-groups.test.ts` | confirmationElement (non-pure), editDocument (pure), importDocument (pure), installAgentApi (non-pure), mcpToolResultOf (pure), notificationReasonOfRefusals (pure), reasonOfImportRefusal (pure), reasonSurfaceWords (pure), withTaskSubtreesDropped (pure) | - | FR-028, FR-032, FR-056, FR-111, FR-150, FR-385, UC-001, UC-003, UC-012, UC-014, T-108 |
+| `tests/unit/cr-994-read-only-task-groups.test.ts` | confirmationElement (non-pure), editDocument (pure), grsJsonDocumentOf (pure), importDocument (pure), installAgentApi (non-pure), mcpToolResultOf (pure), notificationReasonOfRefusals (pure), reasonOfImportRefusal (pure), reasonSurfaceWords (pure), withTaskSubtreesDropped (pure) | - | FR-024, FR-028, FR-032, FR-056, FR-111, FR-150, FR-385, UC-001, UC-003, UC-012, UC-014, T-108 |
 | `tests/unit/cr-998-who-can-edit-a-task-group.test.ts` | documentFromJson (pure), editDocument (pure), importDocument (pure), installAgentApi (non-pure), jsonFromDocument (pure), notificationElement (non-pure) | - | FR-006, FR-073, FR-111 |
 | `tests/unit/dfc-1620-an-fs-chain-that-starts-the-next-morning-carries-the-whole-delay.test.ts` | documentFromJson (pure) | yes | T-313, T-314 |
 | `tests/unit/dfc-1991-sl-4-a-shift-drag-keeps-the-selection.test.ts` | commandFromInput (pure), grabSizesOf (pure), itemAtPointer (untagged), pressedRowOf (pure), selectionFromInput (pure), selectionOfAll (pure) | - | T-206, T-270 |
@@ -1555,7 +1555,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/cr-982-a-keyed-date-in-a-table-window-waits-until-it-is-whole.test.ts` | 30 | NFR-010 | - | T-078 | FM-8, GR-28, IN-1, IN-4, IN-5a, IN-6, NT-8, RW-16, S-119, S-120, SV-7, WB-8, WB-9 | - | - | - | - |
 | `tests/unit/cr-984-rows-in-tree-order.test.ts` | 2 | - | - | - | EX-61 | - | - | - | - |
 | `tests/unit/cr-987-modifier-keys.test.ts` | 5 | - | - | - | MK-5, RR-3 | - | - | - | - |
-| `tests/unit/cr-994-read-only-task-groups.test.ts` | 24 | FR-028, FR-032, FR-056, FR-111, FR-150, FR-385, UC-001, UC-003, UC-012, UC-014 | - | T-108 | AG-10, AM-9, AM-10, CD-1, GP-1, GP-2, GP-5, GP-6, GP-7, HM-1, HM-11, MG-2 | - | - | - | - |
+| `tests/unit/cr-994-read-only-task-groups.test.ts` | 28 | FR-024, FR-028, FR-032, FR-056, FR-111, FR-150, FR-385, UC-001, UC-003, UC-012, UC-014 | - | T-108 | AG-10, AM-9, AM-10, AT-153, CD-1, GP-1, GP-2, GP-5, GP-6, GP-7, GP-8, HM-1, HM-4, HM-11, HM-12, MG-2 | - | - | - | - |
 | `tests/unit/cr-998-who-can-edit-a-task-group.test.ts` | 18 | FR-006, FR-073, FR-111 | - | - | AV-4, GP-1, GP-7, MG-8, MG-21, NT-9, RS-61, RS-147 | - | - | - | - |
 | `tests/unit/dfc-1620-an-fs-chain-that-starts-the-next-morning-carries-the-whole-delay.test.ts` | 4 | - | - | T-313, T-314 | BD-2, BD-4, S-128 | - | - | - | - |
 | `tests/unit/dfc-1991-sl-4-a-shift-drag-keeps-the-selection.test.ts` | 8 | - | - | T-206, T-270 | PE-1, S-208, SL-4, SL-7a, TC-5 | - | - | - | - |
