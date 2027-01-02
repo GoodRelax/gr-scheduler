@@ -223,6 +223,18 @@ describe('IMPS-2439, IMPS-2438: an AI reads, writes, undoes and hands over the d
     expectOnlyUnderScheduleData(told(), 3)
   })
 
+  // Spec: SCN-999, AT-127, IMPS-1062
+  it('SCN-999: changing the days from 1 to 3 moves scheduleDataUpdatedAt, undo brings it back, and the saved file holds 3', () => {
+    const { api, held } = benchOf(documentOf(fileOfDays(1)))
+    const before = held().documentStamp?.scheduleDataUpdatedAt
+    const written = api.applyCommands({ expectedStamp: api.readStamp(), commands: [allowDays(3)] })
+    expect(written).toMatchObject({ isAccepted: true, isScheduleDataUpdated: true })
+    expect(Date.parse(held().documentStamp?.scheduleDataUpdatedAt ?? '')).toBeGreaterThan(Date.parse(before ?? ''))
+    expectOnlyUnderScheduleData(JSON.parse(savedDocumentText(held(), { grsJsonVersion: VERSION })) as Loose, 3)
+    expect(api.undoEdit(api.readStamp()).isAccepted).toBe(true)
+    expect(held().documentStamp?.scheduleDataUpdatedAt).toBe(before)
+  })
+
   it('importDocument takes the document readDocument answered, with its days', async () => {
     const { api, taken } = benchOf(documentOf(fileOfDays(3)))
     const answer = await api.importDocument({ document: api.readDocument(true, [], []) })
