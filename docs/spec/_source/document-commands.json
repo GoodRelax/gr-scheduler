@@ -443,11 +443,12 @@
    ],
    "carries": {
     "ja": [
+     "ずらす量は、夜・週末・休日も入れて数える。",
      "日程の日時を一斉にずらす（書き換える列と書き換えない列は `01-04-requirements.md` の 表 T-377 —— 1 回の書き込みとする）。",
      "`Agent API` から受けたときは確認の面を経ない（`FR-076` の作法）"
     ],
     "en": [
-     "Shifts all schedule date-times at once by `elapsedMinutes` (positive moves later, negative moves earlier). To move the schedule by working days, use `shiftScheduleToStartDay`. The shift is one write; the specification fixes which properties the shift rewrites and which properties the shift leaves untouched.",
+     "Shifts all schedule date-times at once by `elapsedMinutes` (positive moves later, negative moves earlier). `elapsedMinutes` counts nights, weekends and holidays. To move the schedule by working days, use `shiftScheduleToStartDay`. The shift is one write; the specification fixes which properties the shift rewrites and which properties the shift leaves untouched.",
      "When `shiftScheduleByElapsedMinutes` arrives from the Agent API, GRS applies the command without asking the person for confirmation."
     ]
    },
