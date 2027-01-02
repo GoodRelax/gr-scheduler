@@ -837,6 +837,15 @@ function parentTaskChoiceOf(choice: ParentTaskChoice, language: DisplayLanguage,
   }
 }
 
+export interface RefusalReadings {
+  readonly unusableMspdiValue?: { readonly element: string; readonly value: string } | null | undefined
+  // Why: keyed by the row of table T-220 the notification tells.
+  readonly refusedTaskGroupIds?: ReadonlyMap<string, string> | undefined
+  readonly refusedSlopeLimit?: string | null | undefined
+  readonly refusedMergeItems?: readonly { readonly kind: 'taskGroup' | 'task'; readonly taskName?: string | null; readonly taskGroupName: string | null }[] | null | undefined
+  readonly tooDeepTaskGroup?: { readonly name: string | null } | null | undefined
+}
+
 // Spec: QN-30, IMPS-2320
 export interface ImportReferenceReadings {
   readonly skippedPredecessorLinks?: readonly { readonly successorName: string | null; readonly predecessorUid: number }[]

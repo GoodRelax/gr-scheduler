@@ -13210,6 +13210,9 @@
     "ja": "GRS JSON でのタスクグループの入れ子と順。1 つの要素が taskGroupId で 1 つのタスクグループを指し、children に子のタスクグループを持つ。書いた順がスケジュールキャンバスの上からの順である。GRS の中と命令では、parentTaskGroupId と siblingIndex が同じことを言う。"
    },
    "xGroup": "documentRoot",
+   "checkedBasis": [
+    "JDG-5174"
+   ],
    "xSince": "2.0.0",
    "xUses": [
     "grsJsonSchema",
@@ -13245,6 +13248,9 @@
     "ja": "taskGroupTree で、タスクグループのすぐ下にある子のタスクグループ。書いた順が上からの順である。子の無いタスクグループは children を持たない。"
    },
    "xGroup": "taskGroup",
+   "checkedBasis": [
+    "JDG-5174"
+   ],
    "xSince": "2.0.0",
    "xUses": [
     "grsJsonSchema",
@@ -13262,6 +13268,9 @@
     "ja": "GRS JSON での、スケジュールキャンバスの行ごとの見え方。人が表示の方法か高さの下限を選んだタスクグループにつき 1 つの要素を持つ。要素の無いタスクグループは初めの見え方である。"
    },
    "xGroup": "documentSettings",
+   "checkedBasis": [
+    "JDG-5174"
+   ],
    "xSince": "2.0.0",
    "xUses": [
     "grsJsonSchema",

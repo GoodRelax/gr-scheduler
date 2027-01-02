@@ -10,9 +10,9 @@
 | --- | ---: |
 | 画面に出る語 | 0 |
 | MCP の説明だけに出る語 | 0 |
-| 外との約束の群にあり、凍結した契約で突き合わなかった語 | 8 |
+| 外との約束の群にあり、凍結した契約で突き合わなかった語 | 5 |
 | 仕様とコードの中だけの語 | 459 |
-| 確かめ済み（拠り所あり） | 1334 |
+| 確かめ済み（拠り所あり） | 1337 |
 | 計 | 1801 |
 
 ## 画面に出る語（0 語）
@@ -25,18 +25,15 @@
 | # | キー | 英語の名 | 日本語の名 | 持ち主 | 群 | 意味（英語） |
 | ---: | --- | --- | --- | --- | --- | --- |
 
-## 外との約束の群にあり、凍結した契約で突き合わなかった語（8 語）
+## 外との約束の群にあり、凍結した契約で突き合わなかった語（5 語）
 
 | # | キー | 英語の名 | 日本語の名 | 持ち主 | 群 | 意味（英語） |
 | ---: | --- | --- | --- | --- | --- | --- |
 | 1 | `allowedEditorIds` | allowedEditorIds | allowedEditorIds |  | タスクグループ | IDs of the users and groups that are allowed to edit the task group, for example email addresses. A user can edit the task group, the tasks in the task group, and `allowedEditorIds` only when the user, or a group that the user belongs to, is in `allowedEditorIds`. Without `allowedEditorIds`, everyone can edit the task group. The current version of GRS cannot check who is using GRS, so while a task group has `allowedEditorIds`, the current version of GRS refuses the edits from every user and every AI agent, even from a user in `allowedEditorIds`. As an exception, everyone can move the task group to another place, and change how GRS shows the row of the task group: the show mode, the minimum height and the pin. |
-| 2 | `taskGroupTree` | taskGroupTree | taskGroupTree |  | スケジュールデータと文書の根 | The nesting and the order of the task groups in GRS JSON. Each item names one task group by taskGroupId and holds the child task groups in children. The order written is the order from top to bottom on the Schedule Canvas. In GRS and in the commands, parentTaskGroupId and siblingIndex say the same. |
-| 3 | `taskGroupTreeNode` | TaskGroupTreeNode | TaskGroupTreeNode |  | タスクグループ | One item of taskGroupTree: one task group and the child task groups. |
-| 4 | `children` | children | children |  | タスクグループ | The task groups directly below a task group in taskGroupTree, in the order from top to bottom. A task group without child task groups has no children key. |
-| 5 | `taskGroupDisplaySettings` | taskGroupDisplaySettings | taskGroupDisplaySettings |  | 文書設定 | How GRS shows single rows of the Schedule Canvas, in GRS JSON: one item for each task group for which a person has chosen a show mode or a minimum height. A task group without an item has the initial look. |
-| 6 | `reasonSaveFolderNotAllowed` | saveFolderNotAllowed | saveFolderNotAllowed | reason | 断りと理由 | The person did not allow GoodRelax Scheduler Relay to save files in the folder of the full path, or the AI app cannot ask the person. |
-| 7 | `reasonZeroLengthTask` | zeroLengthTask | zeroLengthTask | reason | 断りと理由 | The command would make a task of zero length that is not a milestone: finish is the same instant as start. |
-| 8 | `reasonUserNotConfirmedAsAllowedEditor` | userNotConfirmedAsAllowedEditor | userNotConfirmedAsAllowedEditor | reason | 断りと理由 | GRS cannot confirm that the user is in `allowedEditorIds` of the task group, so GRS refused the edit. The current version of GRS cannot check who is using GRS, so GRS refuses the edit from every user. |
+| 2 | `taskGroupTreeNode` | TaskGroupTreeNode | TaskGroupTreeNode |  | タスクグループ | One item of taskGroupTree: one task group and the child task groups. |
+| 3 | `reasonSaveFolderNotAllowed` | saveFolderNotAllowed | saveFolderNotAllowed | reason | 断りと理由 | The person did not allow GoodRelax Scheduler Relay to save files in the folder of the full path, or the AI app cannot ask the person. |
+| 4 | `reasonZeroLengthTask` | zeroLengthTask | zeroLengthTask | reason | 断りと理由 | The command would make a task of zero length that is not a milestone: finish is the same instant as start. |
+| 5 | `reasonUserNotConfirmedAsAllowedEditor` | userNotConfirmedAsAllowedEditor | userNotConfirmedAsAllowedEditor | reason | 断りと理由 | GRS cannot confirm that the user is in `allowedEditorIds` of the task group, so GRS refused the edit. The current version of GRS cannot check who is using GRS, so GRS refuses the edit from every user. |
 
 ## 仕様とコードの中だけの語（459 語）
 
