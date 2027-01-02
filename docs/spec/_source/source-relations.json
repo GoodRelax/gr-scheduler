@@ -906,7 +906,7 @@
   {
    "from": "docs/spec/_source/document-commands.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 88
+   "count": 90
   },
   {
    "from": "docs/spec/_source/document-commands.json",
@@ -1833,7 +1833,7 @@
    "GD": 7,
    "GK": 2,
    "GO": 11,
-   "GP": 7,
+   "GP": 8,
    "GR": 14,
    "HB": 12,
    "HC": 4,
