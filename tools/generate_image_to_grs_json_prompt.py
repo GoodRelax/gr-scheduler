@@ -13,7 +13,7 @@ per language) and forbids (MUST NOT) copying the schema or the base document
 into them: this generator carries both. The shell joins the pieces at the press
 (CR-562 section 5):
 
-    <prompt[lang]> "\\n\\n" "schemaVersion: " <schemaVersion>
+    <prompt[lang]> "\\n\\n" "grsJsonVersion: " <grsJsonVersion>
     "\\n\\n```json\\n" <emptyDocument> "\\n```\\n"
 
 and downloads <schema> as grs-document.schema.json.
@@ -28,13 +28,17 @@ THE PIECES ARE READ, NEVER RETYPED.
                  not part of the prompt -- 05-07-design.md 6.2); a value of
                  table T-209 it names as `{{S-128}}` is printed from
                  settings.json (CR-644)
+  agentParts     docs/spec/_source/image-to-grs-json-prompt.agent-parts.en.md,
+                 split at its part markers for FR-392
   schemaVersion  the startup template's version (FR-027), taken from
                  tools/generate_startup_template.py, which prints that template
   schema         docs/spec/_source/grs-document.schema.json, whitespace removed;
                  the content of the downloaded file, never copied (CR-827)
-  emptyDocument  a GRS JSON with no task, built from the same pieces the
-                 startup template is built from (version, documentSettings,
-                 calendar, project defaults) and refused unless the startup
+  emptyDocument  a beta GRS JSON with no task, built from the same pieces
+                 the startup template is built from (version, documentSettings,
+                 calendar, project defaults), turned into the beta shape by
+                 the startup generator's `beta_of` (the alpha-to-beta
+                 converter, CR-851) and refused unless the startup
                  generator's own schema check passes it (FR-068, DFC-921)
 
 Run with PYTHONIOENCODING=utf-8.
@@ -42,6 +46,7 @@ Run with PYTHONIOENCODING=utf-8.
 import io
 import json
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -54,10 +59,13 @@ import generate_startup_template as startup  # noqa: E402
 SOURCE = os.path.join(ROOT, 'docs', 'spec', '_source')
 MANUSCRIPT_NAME = 'image-to-grs-json-prompt.%s.md'
 LANGUAGES = ('ja', 'en')
+AGENT_PARTS_MANUSCRIPT_NAME = 'image-to-grs-json-prompt.agent-parts.en.md'
+AGENT_PART_NAMES = ('before', 'cli', 'relay')
+AGENT_PART_MARKER = re.compile(r'^<!-- part: ([^>\n]+) -->$', re.MULTILINE)
 SCHEMA = os.path.join(SOURCE, 'grs-document.schema.json')
-OUT = os.path.join(ROOT, 'src', 'adapter', 'screen-renderer',
+OUT = os.path.join(ROOT, 'src', 'use-case', 'import-schedule-from-image',
                    'image-to-grs-json-prompt.json')
-REL_OUT = 'src/adapter/screen-renderer/image-to-grs-json-prompt.json'
+REL_OUT = 'src/use-case/import-schedule-from-image/image-to-grs-json-prompt.json'
 REL_SELF = 'tools/generate_image_to_grs_json_prompt.py'
 
 # The role declaration check 21 looks for on the manuscript's first line.
@@ -88,10 +96,11 @@ BANNER = (
     'npm run gen:check fails on drift. Generated from '
     'docs/spec/_source/image-to-grs-json-prompt.ja.md, '
     'docs/spec/_source/image-to-grs-json-prompt.en.md (each from its second '
-    'line), docs/spec/_source/grs-document.schema.json (minified) and '
-    'tools/generate_startup_template.py (schemaVersion, and the pieces of the '
+    'line), docs/spec/_source/image-to-grs-json-prompt.agent-parts.en.md '
+    '(agent parts), docs/spec/_source/grs-document.schema.json (minified) and '
+    'tools/generate_startup_template.py (grsJsonVersion, and the pieces of the '
     'base document). FR-068: the copied string is prompt[lang] + blank line + '
-    '"schemaVersion: " + schemaVersion + blank line + a json fence holding '
+    '"grsJsonVersion: " + grsJsonVersion + blank line + a json fence holding '
     'emptyDocument; the join is not stored (CR-562 section 5). schema is the '
     'content of the file IO-10 the same press downloads (CR-827).' % REL_SELF
 )
@@ -103,10 +112,11 @@ def say(message):
     sys.stdout.write(message.encode(enc, 'replace').decode(enc) + '\n')
 
 
+# Spec: IMPS-1357, IMPS-1358, IMPS-1359
 def prompt_of(language):
     """One manuscript from its second line, with LF line ends.
 
-    @purity semi-pure-b
+    @purity semi-pure-mutable
     """
     name = MANUSCRIPT_NAME % language
     text = io.open(os.path.join(SOURCE, name), encoding='utf-8').read()
@@ -128,6 +138,22 @@ def prompt_of(language):
     return settings_reader.with_calendar_rows_printed(body, name)
 
 
+# @purity semi-pure-mutable
+def read_agent_prompt_parts():
+    with io.open(os.path.join(SOURCE, AGENT_PARTS_MANUSCRIPT_NAME), encoding='utf-8') as manuscript:
+        role = manuscript.readline()
+        sections = AGENT_PART_MARKER.split(manuscript.read())
+
+    if ROLE_MARK not in role or sections[0].strip() or tuple(sections[1::2]) != AGENT_PART_NAMES:
+        sys.exit('%s must declare its role and name these parts in order: %s'
+                 % (AGENT_PARTS_MANUSCRIPT_NAME, ', '.join(AGENT_PART_NAMES)))
+
+    parts = {name: body.strip('\n') for name, body in zip(AGENT_PART_NAMES, sections[2::2])}
+    if any(not body.strip() or FENCE in body for body in parts.values()):
+        sys.exit('%s must hold non-empty agent parts without fenced blocks' % AGENT_PARTS_MANUSCRIPT_NAME)
+    return parts
+
+
 def minified(value):
     """One line of JSON with no whitespace between tokens."""
     return json.dumps(value, ensure_ascii=False, separators=(',', ':'))
@@ -136,10 +162,10 @@ def minified(value):
 def empty_project():
     """The startup template's project with the plan's own values blanked.
 
-    @purity semi-pure-b
+    @purity semi-pure-mutable
     """
     built = startup.Builder(startup.settings_defaults())
-    project = built.project(0, startup.manuscript_number('S-73'))
+    project = built.project(0, startup.generate_theme_hue_roster.default_hue_angle())
     for column in BLANKED_PROJECT_COLUMNS:
         project[column] = None
     project['uidHighWaterMark'] = 0
@@ -152,23 +178,24 @@ def empty_calendar():
     S-107 keeps the default calendar free of exceptions, since holding them
     would presume a region; the template's shutdowns belong to its own plan.
 
-    @purity semi-pure-b
+    @purity semi-pure-mutable
     """
     calendar = startup.Builder(startup.settings_defaults()).calendar()
     calendar['exceptions'] = []
     return calendar
 
 
+# Spec: IMPS-1082
 def empty_document():
     """A GRS JSON with no task, at the startup template's version (FR-068).
 
-    @purity semi-pure-b
+    @purity semi-pure-mutable
     """
-    settings = startup.settings_defaults()
-    startup.assert_settings_complete(settings)
-    document = {
+    settings = startup.with_template_depth(startup.settings_defaults())
+    # CR-851: assembled in the alpha shape the startup generator builds in,
+    # then turned into beta GRS JSON by the same converter it uses.
+    alpha = {
         '$schema': startup.SCHEMA_ADDRESS,
-        'schemaVersion': startup.SCHEMA_VERSION,
         'schedule': {
             'project': empty_project(),
             'calendars': [empty_calendar()],
@@ -193,7 +220,8 @@ def empty_document():
             'taskOrigins': [],
             'baselineTasks': [],
         },
-        'documentSettings': settings,
+        # CR-851: the beta settings are set by beta_of, not converted.
+        'documentSettings': {},
         'documentStamp': {
             'scheduleUpdatedAt': startup.STAMPED_AT,
             'lastEditedBy': BASE_AUTHOR,
@@ -202,14 +230,15 @@ def empty_document():
         },
         'changeLog': [],
     }
+    document = startup.beta_of(alpha, settings)
     startup.check_schema(document)
     return document
 
 
 def build():
-    """The artifact: the parts of the copied string, each once.
+    """The shared prompt, schema, base document and agent parts.
 
-    @purity semi-pure-b
+    @purity semi-pure-mutable
     """
     schema = json.load(io.open(SCHEMA, encoding='utf-8'))
     built = {'$comment': BANNER}
@@ -220,6 +249,7 @@ def build():
     # FR-068 fixes the downloaded file's name as the schema manuscript's own (IO-10).
     built['schemaFileName'] = os.path.basename(SCHEMA)
     built['emptyDocument'] = minified(empty_document())
+    built['agentParts'] = read_agent_prompt_parts()
     return built
 
 
@@ -229,7 +259,7 @@ def joined(built, language):
     Used here only to report its size; the shell does the same join. The
     schema is not in it: it goes out as the downloaded file (CR-827).
     """
-    return (built[language] + '\n\nschemaVersion: ' + built['schemaVersion']
+    return (built[language] + '\n\ngrsJsonVersion: ' + built['schemaVersion']
             + '\n\n' + FENCE + 'json\n' + built['emptyDocument'] + '\n'
             + FENCE + '\n')
 
@@ -244,6 +274,7 @@ def sizes(built):
                          count(joined(built, 'ja')), count(joined(built, 'en'))))
 
 
+# Spec: IMPS-1360
 def main():
     """Write the artifact, or say whether the one on disk still matches.
 

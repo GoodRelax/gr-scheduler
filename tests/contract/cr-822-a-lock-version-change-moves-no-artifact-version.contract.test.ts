@@ -1,4 +1,4 @@
-// CR-822 / JDG-2986: a package-lock.json change of its own version alone is no input change (check 85).
+// File: cr-822-a-lock-version-change-moves-no-artifact-version.contract.test: CR-822 / JDG-2986: a package-lock.json change of its own version alone is no input change (check 85).
 
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
@@ -7,7 +7,7 @@ import { dirname, join } from 'node:path'
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-// WHY: each test runs git and the tools in a copy outside the tree; under the GT-2 load one took over 5 s (JDG-3144).
+// Why: each test runs git and the tools in a copy outside the tree; under the GT-2 load one took over 5 s (JDG-3144).
 const TOOL_RUN_TIMEOUT_MS = 20_000
 vi.setConfig({ testTimeout: TOOL_RUN_TIMEOUT_MS })
 
@@ -50,20 +50,21 @@ function lockText(version: string, dependency: string): string {
   return `${JSON.stringify(lock, null, 2)}\n`
 }
 
-// WHY: a repository whose relay version was written with its last input change, so check 85 starts green.
+// Why: a repository whose relay version was written with its last input change, so check 85 starts green.
 function greenRoot(): string {
   const root = mkdtempSync(join(tmpdir(), 'grs-cr822-'))
   roots.push(root)
   git(root, ['init', '-q'], '2026-01-01T00:00:00Z')
   put(root, 'src/a.ts', 'export const a = 1\n')
   put(root, 'package-lock.json', lockText('0.0.0', '1.0.0'))
-  const versions = { grsRelayBuiltAt: '2026-01-01T00:00:00Z', grsRelayInputs: ['src', 'package-lock.json'], serverSyncDemoBuiltAt: '2026-01-01T00:00:00Z', serverSyncDemoInputs: ['demo'] }
+  const versions = { grSchedulerRelayBuiltAt: '2026-01-01T00:00:00Z', grSchedulerRelayInputs: ['src', 'package-lock.json'], serverSyncDemoBuiltAt: '2026-01-01T00:00:00Z', serverSyncDemoInputs: ['demo'] }
   put(root, 'tools/artifact-versions.json', `${JSON.stringify(versions, null, 1)}\n`)
   put(root, 'demo/b.txt', 'b\n')
   commitAll(root, '2026-01-01T00:00:00Z')
   return root
 }
 
+// Spec: FR-150, AG-12
 describe('CR-822 check 85 and the version of package-lock.json', () => {
   it('starts green', () => {
     expect(check(greenRoot()).status).toBe(0)
@@ -89,6 +90,6 @@ describe('CR-822 check 85 and the version of package-lock.json', () => {
     commitAll(root, '2026-01-02T00:00:00Z')
     const after = check(root)
     expect(after.status).toBe(1)
-    expect(after.output).toContain('grsRelay')
+    expect(after.output).toContain('grSchedulerRelay')
   })
 })

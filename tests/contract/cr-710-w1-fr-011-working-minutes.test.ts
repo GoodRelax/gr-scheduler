@@ -1,6 +1,6 @@
-// CR-710 wave 1 (spec-only): FR-011 and FR-012 count working minutes between instants; DV-8 counts them without the edge rule.
+// File: cr-710-w1-fr-011-working-minutes.test: CR-710 wave 1 (spec-only): FR-011 and FR-012 count working minutes between instants; DV-8 counts them without the edge rule.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -37,21 +37,30 @@ import {
   type CalendarParts,
 } from './cr-710-w1-stage'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
-// see FR-011
+// Spec: IMPS-395, IMPS-412, IMPS-413, IMPS-414
 const FR_011_CLAUSES = [
-  '実績の長さは、`actualStart` から実績の終わり（完了なら `actualFinish`、それ以外は `stop`）の瞬間までの、文書の暦（`FR-054`）の稼働時間の合計（分）とすること（MUST）。',
-  '間にある非稼働日を数えてはならない（MUST NOT）',
-  '例: 月〜金が稼働日で時間帯が 08:00〜12:00・13:00〜17:00 の暦で、金 08:00 〜 土 17:00 は 960 分（2d）、土 08:00 〜 土 17:00 は 480 分（1d）、同じ日の 10:00 〜 12:00 は 120 分（2h）、同じ日の 08:00 〜 17:00 は 480 分（1d）である。',
-  '終わりが `actualStart` より前のときの長さは、終わりから `actualStart` までの稼働時間の合計に負の符号を付けたものとする。',
-  '`actualStart` から `ActualDuration` の分だけ稼働時間を進めた瞬間を `stop` に置くこと（MUST） —— 0 なら `actualStart`、負なら `actualStart` から同じ分だけ戻った瞬間である',
+  '`GRS` は、実績バーの左端を `actualStart` にすること。',
+  'タスクが進行中か中断中の間、`GRS` は実績の最後の日に `actualStop` を使うこと。',
+  'タスクが完了している間、`GRS` は実績の最後の日に `actualFinish` を使うこと。',
+  '`GRS` は、タスクの実績を `actualStart` から `IMPS-395` が定める実績の終わりまでの 1 区間として扱うこと。',
+  '`GRS` は、中断していた日も含めて、区間内のプロジェクトカレンダー（`FR-054`）の稼働時間の合計を分で求めること（`IMPS-413`・`IMPS-414`）。',
+  '`GRS` は、間にある非稼働日を、実績の長さに数えないこと。',
+  '例: 月〜金が稼働日で時間帯が 08:00〜12:00・13:00〜17:00 のカレンダーで、金 08:00 〜 土 17:00 は 960 分（2d）、土 08:00 〜 土 17:00 は 480 分（1d）、同じ日の 10:00 〜 12:00 は 120 分（2h）、同じ日の 08:00 〜 17:00 は 480 分（1d）である。',
+  '`GRS` は、終わりが `actualStart` より前のときの長さを、終わりから `actualStart` までの稼働時間の合計に負の符号を付けたものにすること。',
+  // Spec: IMPS-420, IMPS-421, MR-7
+  '`GRS` が `Stop` のないタスクの実績最終日を補うとき、`GRS` は表 T-762 の `MR-7` に従って `actualStop` を求めること。',
+  '着手済みで未完了のタスクが `Stop` を欠くとき、`GRS` は、実績開始日から実績最終日までの稼働時間を 0 分でない `ActualDuration`、有効な完了率から求める `round(予定の期間（分） × 完了率 ÷ 100)`（`IMPS-460`・`IMPS-461`・`IMPS-473`）、0 分の順で最初に得た値とすること。',
+  '`GRS` は、`ActualDuration` の秒を切り捨てて分まで読み、切り捨てた値で 0 分かを判じること（`FR-054` の `IMPS-756`・`IMPS-765`）。',
+  '`GRS` が実績最終日を補うとき、`GRS` は実績開始日を起点にプロジェクトカレンダーの稼働時間で実績最終日を求めること（正の値は `IMPS-421`、0 分は開始と同じ瞬間、負の値は開始から過去へ逆算）。',
+  '`GRS` が `IMPS-420` で正の稼働時間を進めた先に同じ稼働時間に当たる瞬間が複数あるとき、`GRS` は最も早い瞬間を `actualStop` とすること。',
 ]
 
-// see FR-012
+// Spec: FR-012
 const FR_012_CLAUSES = [
-  '予定の期間は、`start` から `finish` までを、`FR-011` が実績の長さを数える規則で数えた稼働時間（分）とすること（MUST）',
-  'マイルストーンの予定の期間は 0 とする',
+  '`GRS` は、予定の期間を、`start` から `finish` までを `FR-011` が実績の長さを数える規則で数えた稼働時間（分）とすること。',
+  '`GRS` は、マイルストーンの予定の期間を 0 とすること',
 ]
 
 describe('the clauses these cases are built from still read as quoted', () => {
@@ -92,6 +101,7 @@ describe.each(STANDARD)('FR-011: actualMinutesOf over Monday to Friday, 08:00-12
     expect(actualMinutesOf(within, at(from), at(to))).toBe(minutes)
   })
 
+  // Spec: IMPS-415
   it('counts a finish earlier than the start as the negative of the count from the finish to the start', () => {
     const start = at(jan(JAN_SATURDAY, '17:00'))
     const end = at(jan(JAN_FRIDAY, '08:00'))
@@ -122,6 +132,7 @@ describe('FR-011: other spans of a day, and exception days', () => {
     expect(actualMinutesOf(within, at(jan(JAN_MONDAY, '20:00')), at(jan(JAN_TUESDAY, '00:00')))).toBe(120)
   })
 
+  // Spec: IMPS-414
   it('does not count a holiday between the ends, but counts it when it holds an end', () => {
     const within = workingCalendarOver({ working: MONDAY_TO_FRIDAY, exceptions: [exceptionOf(1, JAN_THURSDAY, JAN_THURSDAY, false)] })
     expect(actualMinutesOf(within, at(jan(JAN_WEDNESDAY, '08:00')), at(jan(JAN_NEXT_FRIDAY, '17:00')))).toBe(960)

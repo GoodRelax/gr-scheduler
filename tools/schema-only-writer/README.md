@@ -31,7 +31,7 @@ node tools/schema-only-writer/measure.mjs docs/spec/_source/grs-document.schema.
 |---|---|
 | `schemaViolations` | スキーマ違反の数と最初の 20 件。⚠️ `formatsUnchecked` に出た `format`（いまは `date-time`）は、この `jsonschema` では確かめられず素通りする |
 | `refused` | 開かなかった —— ヘッダーの題名・`Agent API` が読み戻した題名（`null` は空と見なす）・読み戻したタスクの `uid` と名の組のどれかが、ファイルと違う。⚠️ 題名だけでは決めない —— 書き手が題名を `null` にすると、開いても題名は空のままである |
-| `notices` | 開いた後に立った知らせ（`data-notice-box` の理由の番号と文言） |
+| `notifications` | 開いた後に立った知らせ（`data-notification-box` の理由の番号と文言） |
 | `consoleErrors` / `pageExceptions` | コンソールのエラーとページの例外 |
 | `recounts` | `readDocument()` で読み戻したタスクごとの `percentComplete`・`start`・`finish`・`actualStart`・`actualFinish`・`stop` が、ファイルと食い違った行。ファイルに無い列は `null` と見なす |
 

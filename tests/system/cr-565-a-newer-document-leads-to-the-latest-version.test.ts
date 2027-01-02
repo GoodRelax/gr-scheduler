@@ -1,11 +1,13 @@
-// CR-565 on the shipped build: a dropped newer document opens, tells RS-63, and leads to S-350 by a link (FR-073).
+// File: cr-565-a-newer-document-leads-to-the-latest-version.test: CR-565 on the shipped build: a dropped newer document opens, tells RS-63, and leads to S-350 by a link (FR-073).
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { bare, specTable } from '../contract/spec-table'
 import { DOWNLOAD_ADDRESS, DOWNLOAD_URL_SEAT } from '../fixtures/download-address'
+import { minorAfter } from '../fixtures/grs-json-version'
 import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
 import { rowOf } from './sws-case'
 
@@ -17,7 +19,7 @@ const OPEN_ENTRANCE = rowOf(specTable('T-109'), 'IC-1').id
 const CONFIRMATION = `[data-role="${bare(rowOf(specTable('T-103'), 'U-55').cells[0] ?? '')}"]`
 const PROCEED_WORD: string = (() => {
   const raw = JSON.parse(
-    readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8'),
+    readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8'),
   ) as { confirmation: { answer: string; text: { en: string } }[] }
   const found = raw.confirmation.find((one) => one.answer === 'proceed')
   if (found === undefined) throw new Error('the dictionary holds no proceed answer')
@@ -36,14 +38,14 @@ async function pressIcon(page: Page, icon: string): Promise<void> {
 }
 
 const TEMPLATE = JSON.parse(
-  readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Record<string, unknown>
 
 const RS_63_WORDS: readonly string[] = (() => {
   const raw = JSON.parse(
-    readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8'),
-  ) as { reasons: { rowId: string; text: { ja: string; en: string } }[] }
-  const found = raw.reasons.find((one) => one.rowId === 'RS-63')
+    readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8'),
+  ) as { reasons: { specTableRowId: string; text: { ja: string; en: string } }[] }
+  const found = raw.reasons.find((one) => one.specTableRowId === 'RS-63')
   if (found === undefined) throw new Error('the dictionary holds no RS-63')
   return [found.text.ja, found.text.en]
 })()
@@ -52,9 +54,9 @@ const HANDED_TITLE = 'Handed over by a drop'
 
 const newerDocument = (): string => {
   const root = structuredClone(TEMPLATE)
-  const known = String(root['schemaVersion'])
-  root['schemaVersion'] = `9${known.slice(1)}`
-  ;((root['schedule'] as Record<string, unknown>)['project'] as Record<string, unknown>)['title'] = HANDED_TITLE
+  const known = String(root['grsJsonVersion'])
+  root['grsJsonVersion'] = minorAfter(known)
+  ;((root['scheduleData'] as Record<string, unknown>)['project'] as Record<string, unknown>)['title'] = HANDED_TITLE
   return JSON.stringify(root)
 }
 
@@ -62,7 +64,7 @@ interface Seen {
   readonly toldRs63: boolean
   readonly links: readonly { readonly text: string; readonly target: string; readonly rel: string }[]
   readonly seatLeft: boolean
-  readonly noticeText: string
+  readonly notificationText: string
   readonly title: string
 }
 
@@ -77,7 +79,7 @@ test.beforeAll(async () => {
   const context = await browser.newContext({ viewport: BASE_SCREEN })
   const page = await context.newPage()
   try {
-    // WHY: a real file chooser cannot be answered from a test; the page is handed
+    // Why: a real file chooser cannot be answered from a test; the page is handed
     // a chooser that answers with the newer document, as a person would pick it.
     await page.addInitScript((text: string) => {
       const file = new File([text], 'newer.json', { type: 'application/json' })
@@ -93,14 +95,28 @@ test.beforeAll(async () => {
     await page.goto(pathToFileURL(SHIPPED_BUILD).href)
     await readSettledDrawnSvg(page)
     await pressIcon(page, OPEN_ENTRANCE)
-    await page.waitForTimeout(1_500)
+    await page.waitForSelector(`[data-icon="${REPLACE_ENTRANCE}"]`, { state: 'visible' })
     await pressIcon(page, REPLACE_ENTRANCE)
-    await page.waitForTimeout(1_000)
-    const proceed = await page.$(`${CONFIRMATION} button:has-text(${JSON.stringify(PROCEED_WORD)})`)
+    const asking = `${CONFIRMATION} button:has-text(${JSON.stringify(PROCEED_WORD)})`
+    // Why: the waits below are for the replace and its notification; what is missing is named by the cases.
+    const replaced = (given: { title: string; words: string[] }): boolean =>
+      (document.querySelector('[data-role="Project Title"]')?.textContent ?? '').includes(given.title) &&
+      given.words.some((said) => (document.body.textContent ?? '').includes(said))
+    const handed = { title: HANDED_TITLE, words: [...RS_63_WORDS] }
+    await page
+      .waitForFunction(
+        (given: { confirmation: string; title: string; words: string[] }) =>
+          document.querySelector(given.confirmation) !== null ||
+          (document.querySelector('[data-role="Project Title"]')?.textContent ?? '').includes(given.title),
+        { confirmation: CONFIRMATION, ...handed },
+        { timeout: 10_000 },
+      )
+      .catch(() => undefined)
+    const proceed = await page.$(asking)
     if (proceed !== null) await proceed.click({ timeout: 3_000 })
-    await page.waitForTimeout(1_500)
+    await page.waitForFunction(replaced, handed, { timeout: 10_000 }).catch(() => undefined)
     seen = await page.evaluate(
-      (given: { address: string; seat: string; words: string[]; notices: string }) => {
+      (given: { address: string; seat: string; words: string[]; notifications: string }) => {
         const onPage = document.body.textContent ?? ''
         return {
           toldRs63: given.words.some((said) => onPage.includes(said)),
@@ -112,13 +128,13 @@ test.beforeAll(async () => {
               rel: link.getAttribute('rel') ?? '',
             })),
           seatLeft: onPage.includes(given.seat),
-          noticeText: Array.from(document.querySelectorAll(`[data-role="${given.notices}"]`))
+          notificationText: Array.from(document.querySelectorAll(`[data-role="${given.notifications}"]`))
             .map((node) => (node.textContent ?? '').trim())
             .join(' | '),
-          title: document.querySelector('[data-role="Document Title"]')?.textContent ?? '',
+          title: document.querySelector('[data-role="Project Title"]')?.textContent ?? '',
         }
       },
-      { address: DOWNLOAD_ADDRESS, seat: DOWNLOAD_URL_SEAT, words: [...RS_63_WORDS], notices: NOTIFICATION_AREA },
+      { address: DOWNLOAD_ADDRESS, seat: DOWNLOAD_URL_SEAT, words: [...RS_63_WORDS], notifications: NOTIFICATION_AREA },
     )
   } catch (thrown) {
     failed = thrown instanceof Error ? thrown : new Error(String(thrown))
@@ -132,11 +148,12 @@ test.afterAll(async () => {
   await browser?.close()
 })
 
+// Spec: IMPS-1010, IMPS-1011
 test('FR-073 -- a newer document with nothing unread tells RS-63, and its link opens S-350 in a new tab with no reference', () => {
   if (failed !== null) throw failed
   if (seen === null) throw new Error('the sweep did not run')
   expect(seen.title, 'the newer document replaced the open one').toContain(HANDED_TITLE)
-  expect(seen.toldRs63, `RS-63 was not told; the ${NOTIFICATION_AREA} said ${JSON.stringify(seen.noticeText)}`).toBe(true)
+  expect(seen.toldRs63, `RS-63 was not told; the ${NOTIFICATION_AREA} said ${JSON.stringify(seen.notificationText)}`).toBe(true)
   expect(seen.links.length, 'FR-073 (MUST): no link on the page has S-350 as its href').toBeGreaterThan(0)
   for (const link of seen.links) {
     expect(link.text, 'FR-073 (MUST): the link reads S-350 itself').toBe(DOWNLOAD_ADDRESS)

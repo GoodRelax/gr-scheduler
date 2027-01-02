@@ -1,4 +1,4 @@
-// CR-789 spec-only cases: while a task group is carried, a pointer move changes only the cues, never the rows; the cue layer is in front and the controls stay away (HF-15, HF-6, UZ-11).
+// File: cr-789-hf-15-a-pointer-move-changes-only-the-cues.contract.test: CR-789 spec-only cases: while a task group is carried, a pointer move changes only the cues, never the rows; the cue layer is in front and the controls stay away (HF-15, HF-6, UZ-11).
 
 import { describe, expect, it } from 'vitest'
 
@@ -14,10 +14,10 @@ import { emptySelection } from '../../src/entity/document-model/selection/select
 import { taskGroupGrabCuesOf, taskGroupRowsOf } from '../../src/framework/dom-screen-surface/task-group-panel-drawing'
 import { emptyScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { byRole, selfAndDescendants, surfaceOf, wire, styleMap, type FakeElement } from '../fixtures/fake-browser'
-import { REQUIREMENTS, boxesOf, documentOf, landingAt, under } from './cr-772-stage'
+import { REQUIREMENTS, boxesOf, documentOf, grabPlacementAt, under } from './cr-772-stage'
 
 const TREE_ROLE = 'Task Group Title Tree'
-const LAYER_ROLE = 'Task Group Grab Cues'
+const LAYER_ROLE = 'Interaction Cues'
 const CARRIED = 'data-task-group-carried'
 
 const readingsAt = (x: number, y: number): ScreenViewReadings =>
@@ -35,26 +35,27 @@ const readingsAt = (x: number, y: number): ScreenViewReadings =>
     themeHue: 214,
     selectedTaskGroupIds: [],
     selectedResourceUids: [],
-    notices: [],
+    notifications: [],
     confirmation: null,
     taskGroupBoxes: boxesOf(),
     scrollExtent: { contentWidth: 0, contentHeight: 0, visibleHeight: 0 },
   }) as unknown as ScreenViewReadings
 
-type Landing = ReturnType<typeof landingAt>
+type Placement = ReturnType<typeof grabPlacementAt>
 
-function panelAt(heldId: string | null, landing: Landing, x: number, y: number): TaskGroupPanel {
+function panelAt(heldId: string | null, placement: Placement, x: number, y: number): TaskGroupPanel {
   const document = documentOf()
   const readings = {
     ...readingsAt(x, y),
-    taskGroupGrabbedAt: heldId === null ? null : { taskGroupId: heldId, landing },
+    taskGroupGrabbedAt: heldId === null ? null : { taskGroupId: heldId, placement },
   } as unknown as ScreenViewReadings
-  return taskGroupPanelFromSchedule(document.schedule, document.documentSettings, emptySelection(), emptyScreenSession, readings)
+  return taskGroupPanelFromSchedule(document.scheduleData, document.documentSettings ?? {}, emptySelection(), emptyScreenSession, readings)
 }
 
+// Spec: HF-15, UZ-11
 describe('CR-789 -- the manuscript these cases are driven by', () => {
   it('HF-15 still says a pointer move redraws the line and the copy only', () => {
-    expect(REQUIREMENTS).toContain('描き直すのは差し込み線と写しだけとする。')
+    expect(REQUIREMENTS).toContain('タスクグループを運んでいる間、`GRS` は、差し込み線とコピーだけを描き直すこと。')
   })
 
   it('UZ-11 still leaves the order inside the panel to each requirement', () => {
@@ -62,10 +63,11 @@ describe('CR-789 -- the manuscript these cases are driven by', () => {
   })
 })
 
+// Spec: HF-15
 describe('HF-15 -- the two keys: the rows and the cues', () => {
-  const landing = landingAt('B', 2, under('A2a'))
-  const here = panelAt('B', landing, 250, 180)
-  const moved = panelAt('B', landing, 262, 197)
+  const placement = grabPlacementAt('B', 2, under('A2a'))
+  const here = panelAt('B', placement, 250, 180)
+  const moved = panelAt('B', placement, 262, 197)
 
   it('reads the rows of two panels that differ only by where the copy is as equal', () => {
     expect(JSON.stringify(taskGroupRowsOf(moved))).toBe(JSON.stringify(taskGroupRowsOf(here)))
@@ -89,8 +91,8 @@ describe('HF-15 -- the two keys: the rows and the cues', () => {
     expect(cues.panelBox).toEqual(here.titles[0]?.box)
   })
 
-  it('reads the cues as different when the landing moves, and still the rows as equal', () => {
-    const other = panelAt('B', landingAt('B', 0, under('A')), 250, 180)
+  it('reads the cues as different when the placement moves, and still the rows as equal', () => {
+    const other = panelAt('B', grabPlacementAt('B', 0, under('A')), 250, 180)
     expect(JSON.stringify(taskGroupGrabCuesOf(other))).not.toBe(JSON.stringify(taskGroupGrabCuesOf(here)))
     expect(JSON.stringify(taskGroupRowsOf(other))).toBe(JSON.stringify(taskGroupRowsOf(here)))
   })
@@ -103,13 +105,13 @@ describe('HF-15 -- the two keys: the rows and the cues', () => {
   })
 })
 
-// WHY: the surface paints from requestAnimationFrame in a browser; the harness has none, so a frame is run by hand when the unit asks for one.
+// Why: the surface paints from requestAnimationFrame in a browser; the harness has none, so a frame is run by hand when the unit asks for one.
 const GLOBAL = globalThis as unknown as Record<string, unknown>
 
 function viewOf(panel: TaskGroupPanel): ScreenView {
   return {
     language: 'en',
-    frame: { isFullScreen: false, dividers: [], scrollbars: [] } as unknown as ScreenFrame,
+    frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] } as unknown as ScreenFrame,
     appHeaderItems: {
       documentTitle: 'Plan',
       openedFileName: null,
@@ -123,7 +125,7 @@ function viewOf(panel: TaskGroupPanel): ScreenView {
     propertiesPanel: null,
     commandPalette: null,
     openModal: null,
-    notices: [],
+    notifications: [],
     confirmation: null,
     tooltips: [],
   }
@@ -152,12 +154,13 @@ const one = (root: FakeElement, role: string): FakeElement => {
   return found[0] as FakeElement
 }
 
+// Spec: HF-15, UZ-11
 describe('HF-15 / UZ-11 -- the cue layer sits in front of the rows', () => {
-  const landing = landingAt('B', 2, under('A2a'))
+  const placement = grabPlacementAt('B', 2, under('A2a'))
 
   it('is a later sibling of the tree, with the same z-index', () => {
     const rig = bench()
-    rig.show(panelAt('B', landing, 250, 180))
+    rig.show(panelAt('B', placement, 250, 180))
     const tree = one(rig.root(), TREE_ROLE)
     const layer = one(rig.root(), LAYER_ROLE)
     const siblings = (tree.parentNode as unknown as FakeElement).children
@@ -170,37 +173,37 @@ describe('HF-15 / UZ-11 -- the cue layer sits in front of the rows', () => {
 
   it('draws the line and the copy in the layer and none of them in the tree', () => {
     const rig = bench()
-    rig.show(panelAt('B', landing, 250, 180))
+    rig.show(panelAt('B', placement, 250, 180))
     const tree = one(rig.root(), TREE_ROLE)
     const layer = one(rig.root(), LAYER_ROLE)
-    expect(byRole(layer, 'Task Group Drop Line')).toHaveLength(1)
-    expect(byRole(layer, 'Task Group Grab Copy')).toHaveLength(1)
-    expect(byRole(tree, 'Task Group Drop Line')).toEqual([])
-    expect(byRole(tree, 'Task Group Grab Copy')).toEqual([])
+    expect(byRole(layer, 'Drop Line')).toHaveLength(1)
+    expect(byRole(layer, 'Drag Copy')).toHaveLength(1)
+    expect(byRole(tree, 'Drop Line')).toEqual([])
+    expect(byRole(tree, 'Drag Copy')).toEqual([])
     expect(tree.getAttribute(CARRIED)).toBe('true')
   })
 
   it('leaves the tree children as they were when only the copy moved, and moves the copy', () => {
     const rig = bench()
-    rig.show(panelAt('B', landing, 250, 180))
+    rig.show(panelAt('B', placement, 250, 180))
     const tree = one(rig.root(), TREE_ROLE)
     const before = [...tree.children]
-    const copyBefore = styleMap(one(one(rig.root(), LAYER_ROLE), 'Task Group Grab Copy')).get('left')
-    rig.show(panelAt('B', landing, 270, 200))
+    const copyBefore = styleMap(one(one(rig.root(), LAYER_ROLE), 'Drag Copy')).get('left')
+    rig.show(panelAt('B', placement, 270, 200))
     expect(tree.children.length).toBe(before.length)
     tree.children.forEach((child, at) => expect(child).toBe(before[at]))
-    const copyAfter = styleMap(one(one(rig.root(), LAYER_ROLE), 'Task Group Grab Copy')).get('left')
+    const copyAfter = styleMap(one(one(rig.root(), LAYER_ROLE), 'Drag Copy')).get('left')
     expect(copyAfter).not.toBe(copyBefore)
   })
 
   it('replaces the tree children once the carry ends, and marks the tree not carried', () => {
     const rig = bench()
-    rig.show(panelAt('B', landing, 250, 180))
+    rig.show(panelAt('B', placement, 250, 180))
     const tree = one(rig.root(), TREE_ROLE)
     const before = [...tree.children]
     rig.show(panelAt(null, null, 250, 180))
     expect(tree.children.some((child, at) => child !== before[at])).toBe(true)
-    expect(byRole(one(rig.root(), LAYER_ROLE), 'Task Group Grab Copy')).toEqual([])
+    expect(byRole(one(rig.root(), LAYER_ROLE), 'Drag Copy')).toEqual([])
     expect(tree.getAttribute(CARRIED)).toBe('false')
   })
 })
@@ -222,6 +225,7 @@ function rulesOf(root: FakeElement): Rule[] {
   return rules
 }
 
+// Spec: HF-15, HF-6
 describe('HF-15 / HF-6 -- the hover rules stand down while a task group is carried', () => {
   const rig = bench()
   rig.show(panelAt(null, null, 250, 180))

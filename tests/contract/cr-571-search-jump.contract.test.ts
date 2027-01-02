@@ -1,4 +1,4 @@
-// Contract test: FR-151 table T-332 (SJ-2, SJ-6 to SJ-8) against searchJumpWrites (PI-9), and the RS-66 row it tells with.
+// File: cr-571-search-jump.contract.test: Contract test: FR-151 table T-332 (SJ-2, SJ-6 to SJ-8) against searchJumpWrites (PI-9), and the RS-66 row it tells with.
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -10,7 +10,7 @@ import {
   searchJumpWrites,
   type SearchJumpPlan,
   type SearchJumpTarget,
-} from '../../src/use-case/edit-document/edit-document'
+} from '../../src/use-case/search-tasks/search-tasks'
 import { specTable, unbroken, type SpecRow } from './spec-table'
 
 function rowOf(table: string, id: string): SpecRow {
@@ -22,44 +22,47 @@ function rowOf(table: string, id: string): SpecRow {
 const cellOf = (table: string, id: string, heading: string): string => unbroken(rowOf(table, id).by[heading] ?? '')
 
 const SJ_2_OPENS =
-  '飛ぶ先のタスクグループ（タスクは `AT-61`、コメントボックスは `AT-114`）と、その祖先のすべての `treeState` を `expanded` にする —— 今の値が `hidden` でも、確かめを問わない。'
-const SJ_2_LEVEL_ZERO = '段 0 が折りたたまれていれば展開する。'
-const SJ_2_NOTHING_CHANGED = '1 つも変わらなければ段を積まない'
-const SJ_6_NO_ZOOM = '倍率を変えない。'
-const SJ_6_NO_DATE = '日付が空なら横は動かさない'
-const SJ_6_WIDE = 'ただし形の幅が `Task Group Area` の幅から `S-428` の 2 つ分を引いた幅より広いときは'
+  '`GRS` は、飛ぶ先のタスクグループ（タスクは `AT-61`、コメントボックスは `AT-114`）の `showMode` を `shown` にすること。`GRS` は、飛ぶ先のタスクグループの祖先のうち `showMode` が `hidden` か `hiddenUntilZoomIn` のものを `automatic` にすること。`GRS` は、祖先の `automatic` と `shown` と、兄弟の `showMode` を書き換えないこと。`GRS` は、今の `showMode` の値が `hidden` でも、確かめを問わずに書き換えること。'
+const SJ_2_NOTHING_CHANGED = '`GRS` は、`SJ-2` の書き込みのうち `showMode` の値を 1 つも変えないものを、「元に戻す」の段に積まないこと。'
+// Spec: SJ-6
+const SJ_6_NO_ZOOM = '`GRS` は、飛ぶときに倍率を保つこと。'
+const SJ_6_NO_DATE = 'もし飛ぶ先の日付が空の場合、`GRS` は、横の位置を保つこと。'
+const SJ_6_WIDE =
+  '飛ぶ先に日付があり、予定の形が `Task Group Lanes` の幅から `S-428` の 2 つ分を引いた幅より広いとき、`GRS` は、横の基準を表示の左端から `S-428` だけ内側に置くこと。' +
+  '`GRS` は、タスクの横の基準を、予定開始日と表 T-038 の占有の左端（担当と予実期間比のラベル `OC-2` を含む）のうち左の位置とすること。' +
+  '`GRS` は、コメントボックスの横の基準を線先の日時とすること。'
 const SJ_7_PINNED =
-  '飛ぶ先のタスクグループがピン止めのタスクグループ（`S-126`）で、ピン止めの帯（`FR-098`）に描かれているなら、`SJ-5` を行わず、`SJ-6` だけを行う'
+  '飛ぶ先のタスクグループがピン止めのタスクグループ（`S-126`）で、ピン止めの帯（`FR-098`）に描いてある間、`GRS` は、`SJ-5` を行わずに `SJ-6` だけを行うこと。'
 const SJ_8_NO_ROOM =
-  '飛ぶ先のタスクグループを画面に出せないときは、`SJ-5` と `SJ-6` を行わず、表 T-233 の `RS-66` を告げる。'
-const SJ_8_STILL = '`SJ-2` と `SJ-4` は行う'
-// see SJ-6
-// WHY: a day is ten pixels wide, and nothing of the task reaches left of its date unless a case says so.
+  'もし飛ぶ先のタスクグループを画面に出せない場合、`GRS` は、`SJ-5` と `SJ-6` を行わないこと。もし飛ぶ先のタスクグループを画面に出せない場合、`GRS` は、表 T-233 の `RS-66` を告げること。'
+const SJ_8_STILL = 'もし飛ぶ先のタスクグループを画面に出せない場合も、`GRS` は、`SJ-2` と `SJ-4` を行うこと。'
+// Spec: SJ-6
+// Why: a day is ten pixels wide, and nothing of the task reaches left of its date unless a case says so.
 // No task group stands in the pinned band unless a case says so (SJ-7), and no picture is read (landing null).
 type SearchJumpReach = Parameters<typeof searchJumpWrites>[3]
 const NO_REACH: SearchJumpReach = {
-  pxPerDay: 10, leftReachPx: 0, drawnTaskGroups: [] as readonly { taskGroupId: string; isPinned?: boolean }[], areaWidth: 800, landing: null,
+  pxPerDay: 10, leftReachPx: 0, placedTaskGroups: [] as readonly { taskGroupId: string; isPinned?: boolean }[], areaWidth: 800, landing: null,
 }
-// see SJ-6
-// WHY: a shape wider than the area less two S-428 insets, so SJ-6 keeps its start in sight instead of centering it.
+// Spec: SJ-6
+// Why: a shape wider than the area less two S-428 insets, so SJ-6 keeps its start in sight instead of centering it.
 const WIDE: SearchJumpReach = {
   ...NO_REACH,
   landing: { shapeFromDatePx: 0, shapeWidthPx: 2000, shapeMiddleY: 300, roomTop: 0, roomHeight: 600, scrollingTaskGroups: [] },
 }
-const IN_BAND = (row: string): typeof NO_REACH => ({ ...NO_REACH, drawnTaskGroups: [{ taskGroupId: row, isPinned: true }] })
-const RS_66_SCENE = '**ピン止めしたタスクグループが多く、検索パネルから飛ぶ先を画面に出せない**'
+const IN_BAND = (row: string): typeof NO_REACH => ({ ...NO_REACH, placedTaskGroups: [{ taskGroupId: row, isPinned: true }] })
+const RS_66_SCENE = '**ピン止めしたタスクグループが多く、検索ウィンドウから飛ぶ先を画面に出せない**'
 
 const TEMPLATE = JSON.parse(
   readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as Record<string, unknown> & { readonly schedule: Record<string, unknown>; readonly documentSettings: Record<string, unknown> }
+) as Record<string, unknown> & { readonly scheduleData: Record<string, unknown>; readonly documentSettings: Record<string, unknown> }
 type Loose = Record<string, unknown>
-const templateTasks = TEMPLATE.schedule['tasks'] as readonly Loose[]
-const templateGroups = TEMPLATE.schedule['taskGroups'] as readonly Loose[]
+const templateTasks = TEMPLATE.scheduleData['tasks'] as readonly Loose[]
+const templateGroups = TEMPLATE.scheduleData['taskGroups'] as readonly Loose[]
 
-const R1 = 'task-group-1'
-const R11 = 'task-group-1-1'
-const R12 = 'task-group-1-2'
-const R2 = 'task-group-2'
+const R1 = '00000000-0000-4000-8000-000000000010'
+const R11 = '00000000-0000-4000-8000-000000000011'
+const R12 = '00000000-0000-4000-8000-000000000012'
+const R2 = '00000000-0000-4000-8000-000000000020'
 const TASK_GROUPS: readonly (readonly [string, string | null, number])[] = [
   [R1, null, 0],
   [R11, R1, 0],
@@ -67,77 +70,92 @@ const TASK_GROUPS: readonly (readonly [string, string | null, number])[] = [
   [R2, null, 1],
 ]
 
-const task = (uid: number, start: string): Loose => ({
-  ...(templateTasks[0] as Loose),
+const {
+  parentTaskUid: _parentTaskUid,
+  actualStart: _actualStart,
+  actualStop: _stop,
+  actualFinish: _actualFinish,
+  plannedResume: _resume,
+  isSuspended: _isSuspended,
+  predecessorLinks: _predecessorLinks,
+  ...TEMPLATE_TASK
+} = templateTasks[0] as Loose
+
+const task = (uid: number, start: string, taskGroupId: string): Loose => ({
+  ...TEMPLATE_TASK,
   uid,
-  parentTaskUid: null,
-  wbsOrder: uid,
+  siblingIndex: uid,
   name: `task ${uid}`,
   start,
   finish: start,
   milestone: false,
-  actualStart: null,
-  stop: null,
-  actualFinish: null,
-  resume: null,
-  resumeValid: null,
-  percentComplete: null,
-  dependencies: [],
+  grs: { ...(TEMPLATE_TASK['grs'] as Loose), taskGroupId },
 })
 
-const commentBox = (id: string, anchorTaskGroupId: string, anchorDate: string | null): Loose => ({
+// Trap: the beta schema requires a freePoint dateTime, so the undated box is not a valid beta box; it is kept
+// (the document is never decoded here) because SJ-6 still speaks of a jump target with no date.
+const BOX_STYLE = {
+  fill: { color: { type: 'theme' }, opacityPercent: 100 },
+  stroke: { color: { type: 'theme' }, widthPx: 1 },
+  font: { color: { type: 'theme' }, sizePx: 10 },
+}
+const commentBox = (id: string, anchorTaskGroupId: string, leaderTargetDay: string | null): Loose => ({
   id,
-  leaderShapeKind: null,
   text: id,
-  anchorDate,
-  anchorTaskGroupId,
-  bodyOffsetPx: null,
-  strokeColor: null,
-  strokeWidthPx: null,
-  fillColor: null,
-  fillTransparencyPercent: null,
-  textColor: null,
+  style: BOX_STYLE,
+  leaderTarget: {
+    type: 'freePoint',
+    ...(leaderTargetDay === null ? {} : { dateTime: leaderTargetDay }),
+    taskGroupId: anchorTaskGroupId,
+    taskGroupTopOffsetPercent: 50,
+  },
+  bodyOffsetPx: { dx: 0, dy: 0 },
 })
 
-// WHY: the view starts somewhere else (R2, both fractions off zero) so a write to it shows.
-const START_SCROLL = { scrollDate: '2026-03-02', scrollTaskGroupId: R2, scrollDateFraction: 0.25, scrollTaskGroupFraction: 0.5 }
+// Why: the view starts somewhere else (R2, both offsets off zero) so a write to it shows.
+const START_SCROLL = {
+  type: 'fixed',
+  leftEdgeDay: '2026-03-02',
+  leftEdgeDayOffsetPercent: 25,
+  topEdgeTaskGroupId: R2,
+  topEdgeTaskGroupOffsetPercent: 50,
+} as const
 
 interface Arranged {
-  readonly treeStates?: Readonly<Record<string, string>>
-  readonly levelZero?: 'auto' | 'collapsed'
+  readonly showModes?: Readonly<Record<string, string>>
   readonly pinned?: readonly string[]
 }
 
 function documentOf(arranged: Arranged = {}): Document {
-  const taskGroups = TASK_GROUPS.map(([id, parentId, order]) => ({
-    ...(templateGroups[0] as Loose),
-    id,
-    parentId,
-    order,
-    name: id,
-    derivedFromTaskUid: null,
-    treeState: arranged.treeStates?.[id] ?? 'auto',
-  }))
-  const schedule = {
-    ...TEMPLATE.schedule,
-    tasks: [task(201, '2026-05-01T00:00:00')],
+  const { showMode: _showMode, ...templateGroup } = templateGroups[0] as Loose
+  const taskGroups = TASK_GROUPS.map(([id, parentId, order]) => {
+    const showMode = arranged.showModes?.[id]
+    return {
+      ...templateGroup,
+      id,
+      ...(parentId === null ? {} : { parentTaskGroupId: parentId }),
+      siblingIndex: order,
+      name: id,
+      ...(showMode === undefined ? {} : { showMode }),
+    }
+  })
+  const scheduleData = {
+    ...TEMPLATE.scheduleData,
+    tasks: [task(201, '2026-05-01T00:00:00', R11)],
     taskGroups,
-    taskGroupMembers: [{ taskUid: 201, taskGroupId: R11 }],
     commentBoxes: [commentBox('c-dated', R12, '2026-04-20T00:00:00'), commentBox('c-undated', R12, null)],
     resources: [],
     assignments: [],
-    taskVisuals: [],
     highlightBoxes: [],
-    taskOrigins: [],
     baselineTasks: [],
   }
+  const { pinnedTaskGroupIds: _pinned, ...settings } = TEMPLATE.documentSettings
   const documentSettings = {
-    ...TEMPLATE.documentSettings,
-    ...START_SCROLL,
-    levelZeroTreeState: arranged.levelZero ?? 'auto',
-    pinnedTaskGroupIds: arranged.pinned ?? [],
+    ...settings,
+    scrollPosition: START_SCROLL,
+    ...(arranged.pinned === undefined ? {} : { pinnedTaskGroupIds: arranged.pinned }),
   }
-  return { ...TEMPLATE, schedule, documentSettings } as unknown as Document
+  return { ...TEMPLATE, scheduleData, documentSettings } as unknown as Document
 }
 
 const TO_TASK: SearchJumpTarget = { kind: 'task', taskUid: 201 }
@@ -148,27 +166,30 @@ type Written = { readonly kind: string; readonly id: string; readonly to: string
 
 /** @purity pure */
 function treeWritesOf(plan: SearchJumpPlan): readonly Written[] {
-  return plan.treeStateWrites
-    .map((command) => {
-      const loose = command as unknown as Loose
-      const kind = String(loose['kind'])
-      if (kind === 'setTaskGroupTreeState') return { kind, id: String(loose['taskGroupId']), to: String(loose['treeState']) }
-      if (kind === 'setLevelZeroTreeState') return { kind, id: 'level 0', to: String(loose['levelZeroTreeState']) }
+  return plan.showModeWrites
+    .map((command: unknown) => {
+      const loose = command as Loose
+      const kind = String(loose['type'])
+      if (kind === 'setTaskGroupShowMode') return { kind, id: String(loose['taskGroupId']), to: String(loose['showMode']) }
       return { kind, id: '?', to: '?' }
     })
-    .sort((a, b) => a.id.localeCompare(b.id))
+    .sort((a: Written, b: Written) => a.id.localeCompare(b.id))
 }
 
 const scrollOf = (plan: SearchJumpPlan): Loose | null => plan.scrollWrite as unknown as Loose | null
 
+// Why: the scroll write is an editDocumentSettings that sets scrollPosition (CM-111).
+const positionOf = (write: Loose): Loose => ((write['set'] as Loose | undefined)?.['scrollPosition'] ?? {}) as Loose
+
 const everyWrite = (plan: SearchJumpPlan): readonly Loose[] =>
-  [...plan.treeStateWrites, ...(plan.scrollWrite === null ? [] : [plan.scrollWrite])] as unknown as readonly Loose[]
+  [...plan.showModeWrites, ...(plan.scrollWrite === null ? [] : [plan.scrollWrite])] as unknown as readonly Loose[]
 
 describe('table T-332 and RS-66 -- the clauses these cases are driven by', () => {
   it('SJ-2, SJ-6 to SJ-8 still read this way', () => {
     expect(cellOf('T-332', 'SJ-2', '定め')).toContain(SJ_2_OPENS)
-    expect(cellOf('T-332', 'SJ-2', '定め')).toContain(SJ_2_LEVEL_ZERO)
+    // Why: retired by JDG-3664 (CR-851): level 0 holds no show value, so SJ-2 lost its level-zero sentence.
     expect(cellOf('T-332', 'SJ-2', '定め')).toContain(SJ_2_NOTHING_CHANGED)
+    expect(cellOf('T-332', 'SJ-6', '定め')).toContain('`GRS` は、飛ぶ先の日付として、タスクでは `AT-28`、コメントボックスでは `SQ-9` の線先の日時を使うこと。')
     expect(cellOf('T-332', 'SJ-6', '定め')).toContain(SJ_6_WIDE)
     expect(cellOf('T-332', 'SJ-6', '定め')).toContain(SJ_6_NO_ZOOM)
     expect(cellOf('T-332', 'SJ-6', '定め')).toContain(SJ_6_NO_DATE)
@@ -185,60 +206,67 @@ describe('table T-332 and RS-66 -- the clauses these cases are driven by', () =>
   })
 })
 
+// Spec: CP-63
 describe(`T-332 SJ-2 -- ${SJ_2_OPENS}`, () => {
+  // Spec: IMPS-1855, IMPS-1859
   it('opens the task\'s task group and its ancestor, a hidden one without asking, and level 0 when it is folded', () => {
     const plan = searchJumpWrites(
-      documentOf({ treeStates: { [R1]: 'collapsed', [R11]: 'hidden', [R2]: 'collapsed' }, levelZero: 'collapsed' }),
+      documentOf({ showModes: { [R1]: 'hiddenUntilZoomIn', [R11]: 'hidden', [R12]: 'hiddenUntilZoomIn', [R2]: 'hiddenUntilZoomIn' } }),
       TO_TASK,
       true, NO_REACH,
     )
     expect(treeWritesOf(plan)).toEqual([
-      { kind: 'setLevelZeroTreeState', id: 'level 0', to: 'auto' },
-      { kind: 'setTaskGroupTreeState', id: R1, to: 'expanded' },
-      { kind: 'setTaskGroupTreeState', id: R11, to: 'expanded' },
+      { kind: 'setTaskGroupShowMode', id: R1, to: 'automatic' },
+      { kind: 'setTaskGroupShowMode', id: R11, to: 'shown' },
     ])
   })
 
   it('opens the AT-114 task group of a comment box and its ancestor', () => {
-    const plan = searchJumpWrites(documentOf({ treeStates: { [R1]: 'temporarilyExpanded', [R12]: 'collapsed' } }), TO_DATED_BOX, true, NO_REACH)
+    const plan = searchJumpWrites(documentOf({ showModes: { [R1]: 'hiddenUntilZoomIn', [R12]: 'hidden' } }), TO_DATED_BOX, true, NO_REACH)
     expect(treeWritesOf(plan)).toEqual([
-      { kind: 'setTaskGroupTreeState', id: R1, to: 'expanded' },
-      { kind: 'setTaskGroupTreeState', id: R12, to: 'expanded' },
+      { kind: 'setTaskGroupShowMode', id: R1, to: 'automatic' },
+      { kind: 'setTaskGroupShowMode', id: R12, to: 'shown' },
     ])
   })
 
   it(`writes nothing to the tree when nothing would change -- ${SJ_2_NOTHING_CHANGED}`, () => {
-    const plan = searchJumpWrites(documentOf({ treeStates: { [R1]: 'expanded', [R11]: 'expanded' } }), TO_TASK, true, NO_REACH)
-    expect(plan.treeStateWrites).toEqual([])
+    const plan = searchJumpWrites(documentOf({ showModes: { [R11]: 'shown', [R12]: 'shown' } }), TO_TASK, true, NO_REACH)
+    expect(plan.showModeWrites).toEqual([])
   })
 })
 
-// WHY: CR-728 retired the SJ-5 case (the task group at the top); the spec-only tests of CR-728 hold the new SJ-5.
+// Why: CR-728 retired the SJ-5 case (the task group at the top); the spec-only tests of CR-728 hold the new SJ-5.
 describe(`T-332 SJ-6 -- ${SJ_6_NO_ZOOM}`, () => {
   it(`SJ-6: ${SJ_6_WIDE} what the task reaches left of its date moves the view left by that much (CR-629)`, () => {
-    const atDate = scrollOf(searchJumpWrites(documentOf(), TO_TASK, true, WIDE)) as Loose
-    const reached = scrollOf(searchJumpWrites(documentOf(), TO_TASK, true, { ...WIDE, leftReachPx: 25 })) as Loose
+    const atDate = positionOf(scrollOf(searchJumpWrites(documentOf(), TO_TASK, true, WIDE)) as Loose)
+    const reached = positionOf(scrollOf(searchJumpWrites(documentOf(), TO_TASK, true, { ...WIDE, leftReachPx: 25 })) as Loose)
     const daysBack =
-      (Date.parse(String(atDate['scrollDate'])) - Date.parse(String(reached['scrollDate']))) / 86_400_000
-      + Number(atDate['scrollDateFraction']) - Number(reached['scrollDateFraction'])
+      (Date.parse(String(atDate['leftEdgeDay'])) - Date.parse(String(reached['leftEdgeDay']))) / 86_400_000
+      + (Number(atDate['leftEdgeDayOffsetPercent']) - Number(reached['leftEdgeDayOffsetPercent'])) / 100
     expect(daysBack).toBeCloseTo(2.5, 9)
   })
 
   it(`a comment box with no date does not move the view sideways -- SJ-6: ${SJ_6_NO_DATE}`, () => {
     const plan = searchJumpWrites(documentOf(), TO_UNDATED_BOX, true, NO_REACH)
     expect(scrollOf(plan)).toMatchObject({
-      kind: 'setScrollPosition',
-      scrollDate: START_SCROLL.scrollDate,
-      scrollDateFraction: START_SCROLL.scrollDateFraction,
+      type: 'editDocumentSettings',
+      set: {
+        scrollPosition: {
+          leftEdgeDay: START_SCROLL.leftEdgeDay,
+          leftEdgeDayOffsetPercent: START_SCROLL.leftEdgeDayOffsetPercent,
+        },
+      },
     })
   })
 
   it(`SJ-6: ${SJ_6_NO_ZOOM} -- no write of the plan touches the zoom`, () => {
     for (const target of [TO_TASK, TO_DATED_BOX, TO_UNDATED_BOX]) {
-      for (const write of everyWrite(searchJumpWrites(documentOf({ levelZero: 'collapsed' }), target, true, NO_REACH))) {
-        expect(['setTaskGroupTreeState', 'setLevelZeroTreeState', 'setScrollPosition'], JSON.stringify(target)).toContain(
-          write['kind'],
-        )
+      const folded = documentOf({ showModes: { [R1]: 'hiddenUntilZoomIn', [R2]: 'hiddenUntilZoomIn' } })
+      for (const write of everyWrite(searchJumpWrites(folded, target, true, NO_REACH))) {
+        expect(['setTaskGroupShowMode', 'editDocumentSettings'], JSON.stringify(target)).toContain(write['type'])
+        if (write['type'] === 'editDocumentSettings') {
+          expect(Object.keys(write['set'] as Loose), JSON.stringify(target)).toEqual(['scrollPosition'])
+        }
       }
     }
   })
@@ -246,36 +274,42 @@ describe(`T-332 SJ-6 -- ${SJ_6_NO_ZOOM}`, () => {
 
 describe(`T-332 SJ-7 -- ${SJ_7_PINNED}`, () => {
   it('leaves the task group anchor where it was when the task\'s task group is pinned and drawn in the band, and still writes the SJ-6 move', () => {
-    // WHY: the view starts two months before the task, so SJ-6 has to write; its date is not
+    // Why: the view starts two months before the task, so SJ-6 has to write; its date is not
     // asserted because S-428 is still undecided.
     const plan = searchJumpWrites(documentOf({ pinned: [R11] }), TO_TASK, true, IN_BAND(R11))
     expect(plan.isBlockedByPinnedTaskGroups).toBe(false)
     expect(scrollOf(plan)).toMatchObject({
-      kind: 'setScrollPosition',
-      scrollTaskGroupId: START_SCROLL.scrollTaskGroupId,
-      scrollTaskGroupFraction: START_SCROLL.scrollTaskGroupFraction,
+      type: 'editDocumentSettings',
+      set: {
+        scrollPosition: {
+          topEdgeTaskGroupId: START_SCROLL.topEdgeTaskGroupId,
+          topEdgeTaskGroupOffsetPercent: START_SCROLL.topEdgeTaskGroupOffsetPercent,
+        },
+      },
     })
   })
 
   it('an undated comment box on a pinned task group moves nothing at all', () => {
     const scroll = scrollOf(searchJumpWrites(documentOf({ pinned: [R12] }), TO_UNDATED_BOX, true, IN_BAND(R12)))
-    if (scroll !== null) expect(scroll).toMatchObject({ kind: 'setScrollPosition', ...START_SCROLL })
+    if (scroll !== null) expect(scroll).toMatchObject({ type: 'editDocumentSettings', set: { scrollPosition: START_SCROLL } })
   })
 })
 
 describe(`T-332 SJ-8 -- ${SJ_8_NO_ROOM}`, () => {
   it(`no room below the pinned task groups: no scroll, the plan says it was blocked, and ${SJ_8_STILL}`, () => {
     const plan = searchJumpWrites(
-      documentOf({ pinned: [R2], treeStates: { [R1]: 'collapsed' }, levelZero: 'collapsed' }),
+      documentOf({
+        pinned: [R2],
+        showModes: { [R1]: 'hiddenUntilZoomIn', [R11]: 'hiddenUntilZoomIn', [R12]: 'hiddenUntilZoomIn', [R2]: 'hiddenUntilZoomIn' },
+      }),
       TO_TASK,
       false, NO_REACH,
     )
     expect(plan.isBlockedByPinnedTaskGroups).toBe(true)
     expect(plan.scrollWrite).toBeNull()
     expect(treeWritesOf(plan)).toEqual([
-      { kind: 'setLevelZeroTreeState', id: 'level 0', to: 'auto' },
-      { kind: 'setTaskGroupTreeState', id: R1, to: 'expanded' },
-      { kind: 'setTaskGroupTreeState', id: R11, to: 'expanded' },
+      { kind: 'setTaskGroupShowMode', id: R1, to: 'automatic' },
+      { kind: 'setTaskGroupShowMode', id: R11, to: 'shown' },
     ])
   })
 

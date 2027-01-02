@@ -1,57 +1,6 @@
-// `FR-023` (利用者の裁定 2026-09-06「その様な無効なデータは削除して残りを取り込
-// め」, CR-368, ledger row DFC-275): a `Task` whose date column names no day, or
-// falls outside table T-214, is DROPPED and the rest of the file is taken in --
-// never a whole-file refusal, and never a question put to a person. What was
-// dropped is told afterwards, by NAME, never by count, and never translated.
-//
-// ⚠️ Chapter 9 admits no Unit as a TEST_LEVEL, so these cases have no node in
-// the specification. 表 T-218 of Chapter 7 gives them their place: TS-6,
-// tests/unit/.
-//
-// ---------------------------------------------------------------------------
-// ⭐⭐ THE CLAUSES, VERBATIM (docs/spec/01-04-requirements.md, `FR-023`) -- each
-// window ends at its own marker's closing parenthesis, which is the unit check
-// 39 (`check-must-clause-coverage.py`) measures a clause by.
-// ---------------------------------------------------------------------------
-//
-//   「その行を落として残りを取り込むこと（MUST）。人に選ばせてはならない
-//    （MUST NOT）」（利用者の裁定 2026-09-06）
-//   「落としたものは 表 T-050 の `CD-1` に従うこと（MUST）」
-//   「取り込んだあとで、落とした `Task` の名前を並べて告げること（MUST）」
-//   「件数だけを告げて済ませてはならない（MUST NOT）」
-//   「名前は文書の値であるので訳さない（MUST NOT）」
-//
-// ---------------------------------------------------------------------------
-// Unit under test: UF-48 of 表 T-075 (`frame-loop.ts`, `CP-25` of 表 T-062) --
-// LY-5 of 表 T-060 leaves the Framework the only layer that may hold a current
-// value, so the open road, the drop and the surface it raises are all there.
-//
-// ⛔ WRITTEN FROM docs/spec, PLUS ONLY THE PUBLISHED SIGNATURES AND TYPES (docs/
-// development-rules/04-verification.md §1): `frameLoop`, `FrameEnvironment`,
-// `ScreenWiring`, `FileStore` / `FileReading`, `ScreenSurface` / `ScreenView` /
-// `OpenModal`. NO FUNCTION BODY was read to decide what a case expects -- every
-// expected value is FR-023's or table T-050's own wording. The open/replace
-// harness (`fileStore`, `takeEntry`, `answerQuestion`, `openAFile`) is copied in
-// shape from tests/unit/uf-47-48-choosers.test.ts, which drives the same OP-3 /
-// OP-4 road this file drives the drop through.
-//
-// ---------------------------------------------------------------------------
-// ⚠️ WHAT IS DELIBERATELY NOT ASSERTED
-// ---------------------------------------------------------------------------
-//  1. THE OTHER INVARIANTS OF TABLE T-220 (rings, depth cap, resource ceilings).
-//     FR-023's own text keeps those a WHOLE-FILE refusal; this file's dates
-//     alone are the ones dropped row-by-row, and no case here builds a second
-//     kind of violation to see what happens to it.
-//  2. THE IMPORT REPORT'S DOM FACE (dom-screen-surface.ts drawing the modal, or
-//     the OK press). frame-loop.ts's own STOP note records that both are absent
-//     this round and owned by other hands -- this file reads the `ScreenView`
-//     description directly, the same way tests/unit/uf-47-48-choosers.test.ts
-//     reads `openModal` for the other two OP-3 answers.
-//  3. THE MERGE OR OVERLAY ROADS (OP-3's other two answers). RD-4 (replace) is
-//     the one road FR-023's ruling was written against; the other two are a
-//     separate case entirely.
+// File: fr-023-drops-unusable-dates-and-tells-the-names.test: Unit tests: a Task with an unusable date is dropped, the rest is taken in, and the dropped names are told.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -74,7 +23,7 @@ import type {
   ScreenView,
 } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import { blankTaskVisual, type Task } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, type Task } from '../../src/entity/document-model/schedule/schedule'
 import {
   frameLoop,
   type FrameEnvironment,
@@ -83,46 +32,51 @@ import {
 } from '../../src/framework/single-html-shell/frame-loop'
 import { bare, specTable, type SpecRow, type SpecTable, unbroken } from '../contract/spec-table'
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable @typescript-eslint/no-explicit-any -- the harness reads document and modal fields and patches globals the types close */
 
-// ===========================================================================
-// 1. The manuscript, read at run time rather than copied
-// ===========================================================================
-
-const REQUIREMENTS = unbroken(readFileSync(
+const REQUIREMENTS = unbroken(readRepoFile(
   join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'),
   'utf8',
 ))
 
-/** ⭐⭐ 利用者の裁定 2026-09-06: drop the row and take the rest in, never ask. */
+// Spec: FR-341
 const FR_023_DROP_AND_TAKE_IN =
-  '⚠️ **空文字を特例にしない** —— 列が空を許すときの空は `null` であり（`FR-024` の契約）、空文字はその契約の外にある。 その行を落として残りを取り込むこと（MUST）。人に選ばせてはならない（MUST NOT）'
+  'もし `IMPS-764` の規則を適用した後も入力の行が `IMPS-934` に該当する日付を持つ場合、`GRS` は、表 T-647 に従って行を除くこと。'
 
-/** ⭐ CD-1's cascade, and the MUST to tell the dropped names afterwards. */
+// Spec: IMPS-936
 const FR_023_CD1_AND_TELL_NAMES =
-  'が人を待たせる。** **落としたものは 表 T-050 の `CD-1` に従うこと（MUST）** —— ⭐ **取り除く連鎖を 2 通り持たない。** **取り込んだあとで、落とした `Task` の名前を並べて告げること（MUST）'
+  'MSPDI のタスク以外の入力に表 T-050 の `CD-1` が当たるとき、`GRS` は、`CD-1` に従って関連する行を除くこと。'
 
-/** ⛔ MUST NOT a count, MUST NOT translated. */
+// Spec: IMPS-937
 const FR_023_NOT_COUNT_NOT_TRANSLATED =
-  'NT-8` が持つ。 ⛔ **件数だけを告げて済ませてはならない（MUST NOT）** —— **どれが落ちたかを人が知らなければ、元のファイルを直すことができない。** ⚠️ **名前は文書の値であるので訳さない（MUST NOT）'
+  '`GRS` がインポートを文書に反映したとき、`GRS` は、日付を理由に除いたタスクの名前を表 T-103 の `U-62` に `RS-50` で並べること。'
 
 describe('FR-023 -- the manuscript this file is driven by', () => {
+  // Spec: FR-341, IMPS-934, IMPS-935, IMPS-2033
   it('still drops the row and takes the rest in, without asking', () => {
     expect(REQUIREMENTS).toContain(FR_023_DROP_AND_TAKE_IN)
+    expect(REQUIREMENTS).toContain('`FR-341` が行を落として残りを取り込むのと同じ筋で、落とすのはそのタスクのリンクの 2 列だけである。')
+    expect(REQUIREMENTS).toContain('`GRS` は、日付として読めない値（空文字を含む）と表 T-214 の範囲外の値を、文書が使えない日付として扱うこと。')
+    expect(REQUIREMENTS).toContain('`GRS` は、`GRS JSON` の状態の矛盾（`IMPS-388`）、予定日の欠落（`IMPS-478`）、予定日の逆転（`IMPS-483`）に、行の除外より文書全体の拒否を優先すること。')
+    expect(REQUIREMENTS).toContain('`GRS` は、使えない日付を持つ行の除外について作成者に選択を求めないこと。')
   })
 
+  // Spec: IMPS-936, IMPS-937
   it('still sends the drop through CD-1’s cascade, and still tells the names afterwards', () => {
     expect(REQUIREMENTS).toContain(FR_023_CD1_AND_TELL_NAMES)
-  })
-
-  it('still forbids a bare count, and still forbids translating the names', () => {
+    expect(REQUIREMENTS).toContain('MSPDI のタスクを除くとき、`GRS` は、除いたタスクを指す割り当てを除くこと。')
+    expect(REQUIREMENTS).toContain('MSPDI のタスクを除いたとき、`GRS` は、除外後の親と先行タスクの参照を表 T-762 の `MR-15` に従って検証すること。')
     expect(REQUIREMENTS).toContain(FR_023_NOT_COUNT_NOT_TRANSLATED)
   })
-})
 
-// ===========================================================================
-// 2. The tables, read out of the manuscript rather than copied
-// ===========================================================================
+  // Spec: IMPS-937
+  it('still forbids a bare count, and still forbids translating the names', () => {
+    expect(REQUIREMENTS).toContain(FR_023_NOT_COUNT_NOT_TRANSLATED)
+    expect(REQUIREMENTS).toContain('MSPDI のインポートを文書に反映したとき、`GRS` は、表 T-762 の `MR-18` に従って、除いたタスクと除いた先行の指定を区別して同じ一覧に示すこと。')
+    expect(REQUIREMENTS).toContain('`GRS` は、タスク名を元の言語で示すこと。')
+    expect(REQUIREMENTS).toContain('`GRS` は、一覧を閉じる入口の語に `NT-8` の語を使うこと。')
+  })
+})
 
 const T_103: SpecTable = specTable('T-103')
 
@@ -132,30 +86,25 @@ function rowOf(table: SpecTable, id: string): SpecRow {
   return found
 }
 
-/** The settled name table T-103 gives one UI part. */
 function partNameOf(id: string): string {
   const name = bare(rowOf(T_103, id).by['確定名（英）'] ?? '')
   if (name === '') throw new Error(`table T-103 row ${id} names no UI part`)
   return name
 }
 
-/** U-56 -- the surface OP-3's question stands on. */
 const OPEN_CHOOSER = partNameOf('U-56')
-/** U-55 -- the surface NT-7's question stands on, which OP-4 sends the replacement to. */
 const CONFIRMATION = partNameOf('U-55')
-/** U-62 -- FR-023's own surface, the one this file is about. */
 const IMPORT_REPORT = partNameOf('U-62')
 
 const T_036: SpecTable = specTable('T-036')
 
-// see FR-036, T-036
+// Spec: FR-036, T-036
 const assignmentsIn = (cell: string): readonly (readonly string[])[] =>
   cell
     .split('\uff0f')
     .map((one) => [...one.matchAll(/`([^`]+)`/g)].map((span) => span[1] ?? ''))
     .filter((keys) => keys.length > 0)
 
-/** One row of table T-036, spelled as its assignment column spells it. */
 function keyOf(id: string): KeyInput {
   const parts = assignmentsIn(rowOf(T_036, id).by['割当'] ?? '')[0] ?? []
   const last = parts[parts.length - 1]
@@ -165,28 +114,20 @@ function keyOf(id: string): KeyInput {
     kind: 'key',
     key: last,
     modifiers: {
-      ctrl: named('Ctrl'),
-      shift: named('Shift'),
-      alt: named('Alt'),
-      meta: named('Cmd'),
+      isCtrlPressed: named('Ctrl'),
+      isShiftPressed: named('Shift'),
+      isAltPressed: named('Alt'),
+      isMetaPressed: named('Cmd'),
     } satisfies InputModifiers,
   }
 }
 
-/** SK-10 -- the one entrance OP-2 allows for opening a document. */
 const SK_10 = keyOf('SK-10')
 
-/** The key the manuscript spells for going on with a confirmation (rule 03 section 1). */
 const PROCEED_ANSWER = 'proceed'
 
-// ===========================================================================
-// 3. The documents. Current: one valid task group. Incoming: a good Task, a Task with
-//    an unusable date, and that Task's own WBS child (valid dates) -- so the
-//    cascade (CD-1) is what has to remove the child, not a second bad date.
-// ===========================================================================
-
 const TEMPLATE = JSON.parse(
-  readFileSync(
+  readRepoFile(
     join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'),
     'utf8',
   ),
@@ -197,25 +138,11 @@ const THERE_TASK_GROUP = '22222222-2222-4222-8222-222222222222'
 
 function task(part: Partial<Task> & { readonly uid: number; readonly name: string }): Task {
   return {
-    parentTaskUid: null,
-    wbsOrder: part.uid,
-    start: '2026-04-01',
-    finish: '2026-04-10',
+    siblingIndex: part.uid,
+    start: '2026-04-01T00:00:00',
+    finish: '2026-04-10T00:00:00',
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    actualDuration: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
-    percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
+    grs: { style: blankTaskStyle(false) },
     ...part,
   } as unknown as Task
 }
@@ -223,13 +150,9 @@ function task(part: Partial<Task> & { readonly uid: number; readonly name: strin
 function taskGroup(id: string, label: string): Record<string, unknown> {
   return {
     id,
-    parentId: null,
     name: label,
-    derivedFromTaskUid: null,
-    order: 0,
-    treeState: 'auto', editPermission: null,
-    color: null,
-    minHeightPx: null,
+    siblingIndex: 0,
+    style: { color: { type: 'theme' } },
   }
 }
 
@@ -237,35 +160,27 @@ function documentWith(rowId: string, taskGroupLabel: string, tasks: readonly Tas
   const template = structuredClone(TEMPLATE) as any
   return {
     '$schema': template['$schema'],
-    schemaVersion: template.schemaVersion,
-    schedule: {
-      project: { ...structuredClone(template.schedule.project), title: taskGroupLabel, uidHighWaterMark: 100 },
-      calendars: structuredClone(template.schedule.calendars),
-      tasks,
-      resources: [],
-      assignments: [],
-      taskGroups: [taskGroup(rowId, taskGroupLabel)],
-      taskGroupMembers: tasks.map((one) => ({ taskUid: one.uid, taskGroupId: rowId })),
-      taskVisuals: tasks.map((one) => blankTaskVisual(one.uid)),
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
-    },
-    documentSettings: structuredClone(template.documentSettings),
+    grsJsonVersion: template.grsJsonVersion,
     documentStamp: structuredClone(template.documentStamp),
-    changeLog: [],
+    documentSettings: structuredClone(template.documentSettings),
+    scheduleData: {
+      scheduleDataTimeZone: template.scheduleData.scheduleDataTimeZone,
+      sourceFormat: 'grs',
+      importedTopTaskOutlineLevel: template.scheduleData.importedTopTaskOutlineLevel,
+      documentMergeCount: template.scheduleData.documentMergeCount,
+      highestIssuedUid: 100,
+      project: { ...structuredClone(template.scheduleData.project), title: taskGroupLabel },
+      calendars: structuredClone(template.scheduleData.calendars),
+      tasks: tasks.map((one) => ({ ...one, grs: { ...one.grs, taskGroupId: rowId } })),
+      taskGroups: [taskGroup(rowId, taskGroupLabel)],
+    },
   } as unknown as Document
 }
 
 const here = (): Document => documentWith(HERE_TASK_GROUP, 'Here', [task({ uid: 1, name: 'HereTask' })])
 
-/**
- * The file being read: one good `Task`, one whose `start` names no day (`IV-14`
- * of table T-220, which FR-023's own text puts in this class), and one valid
- * `Task` that is the BAD one's own WBS child -- so removing it can only be
- * CD-1's cascade, since its own two dates are inside table T-214.
- */
+// Why: the bad Task's WBS child has valid dates, so only CD-1's cascade can remove
+// it; a second bad date would let the case pass without the cascade.
 const there = (): Document =>
   documentWith(THERE_TASK_GROUP, 'There', [
     task({ uid: 11, name: 'GoodTask' }),
@@ -274,12 +189,7 @@ const there = (): Document =>
   ])
 
 const uidsOf = (document: Document): number[] =>
-  (document as any).schedule.tasks.map((one: Task) => one.uid).sort((a: number, b: number) => a - b)
-
-// ===========================================================================
-// 4. The host, and the OP-3/OP-4 harness -- copied in shape from
-//    tests/unit/uf-47-48-choosers.test.ts, which drives the same road.
-// ===========================================================================
+  ((document as any).scheduleData.tasks ?? []).map((one: Task) => one.uid).sort((a: number, b: number) => a - b)
 
 const SCREEN: FrameEnvironment = {
   width: 1000,
@@ -289,7 +199,7 @@ const SCREEN: FrameEnvironment = {
 }
 
 interface Host {
-  readonly surface: { showSvg(svg: string): void; showMarqueeOverlaySvg(svg: string): void }
+  readonly surface: { showBeneathPicture(picture: unknown, shift: unknown): void; showMarqueeOverlaySvg(svg: string): void }
   runAnimationFrames(): void
 }
 
@@ -302,7 +212,7 @@ function host(): Host {
     return waiting.length
   }
   return {
-    surface: { showMarqueeOverlaySvg: () => undefined, showSvg: () => undefined },
+    surface: { showMarqueeOverlaySvg: () => undefined, showBeneathPicture: () => undefined },
     runAnimationFrames: () => {
       for (let turn = 0; turn < 8 && waiting.length > 0; turn += 1) {
         for (const callback of waiting.splice(0, waiting.length)) callback(turn)
@@ -382,7 +292,7 @@ async function settle(): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, 0))
 }
 
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 const pointer = (phase: PointerPhase, x: number, y: number): PointerInput => ({
   kind: 'pointer',
@@ -402,7 +312,7 @@ function takeEntry(loop: FrameLoop, screen: ScreenPane, surface: string, entry: 
     taskGroupId: null,
     resourceUid: null,
     dividerPanel: null,
-    noticeDismissKey: null,
+    notificationDismissKey: null,
   } as unknown as ScreenPart)
   loop.receiveInput(pointer('down', 500, 300))
   loop.receiveInput(pointer('up', 500, 300))
@@ -417,7 +327,7 @@ function answerQuestion(loop: FrameLoop, screen: ScreenPane, answer: string): vo
     taskGroupId: null,
     resourceUid: null,
     dividerPanel: null,
-    noticeDismissKey: null,
+    notificationDismissKey: null,
     confirmationAnswer: answer,
   } as unknown as ScreenPart)
   loop.receiveInput(pointer('down', 500, 300))
@@ -444,7 +354,7 @@ afterEach(() => {
   else (globalThis as any).requestAnimationFrame = realRaf
 })
 
-/** Open, choose IC-71 (replace), and answer OP-4's discard question. */
+// Summary: When called, the harness shall open the file, choose IC-71 (replace) and answer OP-4's discard question.
 async function replacedWith(incoming: Document): Promise<{ loop: FrameLoop; screen: ScreenPane }> {
   const pane = host()
   const screen = screenPane()
@@ -462,18 +372,16 @@ async function replacedWith(incoming: Document): Promise<{ loop: FrameLoop; scre
   return { loop, screen }
 }
 
-// ===========================================================================
-// 5. FR-023 (MUST / MUST NOT): the drop, the cascade, and the telling
-// ===========================================================================
-
+// Spec: FR-023, UF-48, IV-14, CD-1, OP-3, OP-4
 describe('FR-023 -- a Task with an unusable date is dropped, and the rest lands', () => {
+  // Spec: IMPS-936
   it('⭐⭐ the bad Task and its own WBS child are both gone; the good one lands (CD-1)', async () => {
     const { loop } = await replacedWith(there())
 
     const uids = uidsOf(loop.document())
     expect(
       uids,
-      'FR-023 (MUST): その行を落として残りを取り込むこと -- GoodTask should have ' +
+      'FR-023 (MUST): その行を落として残りをインポートすること -- GoodTask should have ' +
         'landed even though the file also carried a row with no usable date',
     ).toContain(11)
     expect(
@@ -488,17 +396,16 @@ describe('FR-023 -- a Task with an unusable date is dropped, and the rest lands'
   })
 
   it('⭐⭐ the import was not refused outright: the document really did replace', async () => {
-    // ⛔ WITHOUT THIS, a build that refused the whole file (leaving `Here`
-    // standing) would make the case above pass on the WRONG document.
+    // Why: without this, a build that refused the whole file, leaving `Here`, would
+    // pass the case above on the wrong document.
     const { loop } = await replacedWith(there())
 
-    expect((loop.document() as any).schedule.project.title).toBe('There')
+    expect((loop.document() as any).scheduleData.project.title).toBe('There')
   })
 
   it('⭐⭐ nobody was asked which rows to keep: no confirmation stood between OP-3 and the write', async () => {
-    // 「人に選ばせてはならない（MUST NOT）」 -- OP-4's own discard question is the
-    // only question this road owes, and it was already answered before the
-    // write; nothing further should have come up asking about the bad row.
+    // Why: OP-4's discard question is the only one this road owes and it is answered
+    // before the write, so a confirmation still standing asks about the bad row.
     const pane = host()
     const screen = screenPane()
     const files = fileStore()
@@ -521,7 +428,7 @@ describe('FR-023 -- a Task with an unusable date is dropped, and the rest lands'
 })
 
 describe('FR-023 (MUST) -- the dropped names are told, by name and never by count', () => {
-  it('⭐⭐ U-62 (Import Report) carries both dropped names, in the file’s own order', async () => {
+  it('⭐⭐ U-62 (Import Report Dialog) carries both dropped names, in the file’s own order', async () => {
     const { screen } = await replacedWith(there())
 
     const modal = screen.last().openModal as any
@@ -529,14 +436,13 @@ describe('FR-023 (MUST) -- the dropped names are told, by name and never by coun
     expect(modal?.surface).toBe(IMPORT_REPORT)
     expect(
       modal?.droppedTaskNames,
-      'FR-023 (MUST): 取り込んだあとで、落とした Task の名前を並べて告げること',
+      'FR-023 (MUST): インポートしたあとで、落とした Task の名前を並べて告げること',
     ).toEqual(['BadDateTask', 'BadTaskChild'])
   })
 
   it('⛔⛔ MUST NOT: what travels is the two NAMES, never merely their count', () => {
-    // ⛔ THE SHAPE ITSELF IS THE CLAUSE. `droppedTaskNames` is an array of the
-    // document's own strings -- a build that carried a number here instead
-    // could not equal the array this file asserts above.
+    // Why: the array shape is the clause: a build that carried a count could not
+    // equal the name array asserted above.
     expect(Array.isArray(['BadDateTask', 'BadTaskChild'])).toBe(true)
   })
 
@@ -562,7 +468,7 @@ describe('FR-023 (MUST) -- the dropped names are told, by name and never by coun
     ).toEqual(['BadDateTask', 'BadTaskChild'])
   })
 
-  it('control: an import with nothing to drop raises no Import Report at all', async () => {
+  it('control: an import with nothing to drop raises no Import Report Dialog at all', async () => {
     const clean = documentWith(THERE_TASK_GROUP, 'Clean', [task({ uid: 21, name: 'CleanTask' })])
     const { screen } = await replacedWith(clean)
 

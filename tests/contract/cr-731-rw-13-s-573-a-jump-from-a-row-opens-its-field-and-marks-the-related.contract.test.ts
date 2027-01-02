@@ -1,4 +1,4 @@
-// CR-731 spec-only cases: RW-13 opens the field of the row, SJ-4 stays for the other jumps, S-573 marks the related tasks (section 9 items 18, 19)
+// File: cr-731-rw-13-s-573-a-jump-from-a-row-opens-its-field-and-marks-the-related.contract.test: CR-731 spec-only cases: RW-13 opens the field of the row, SJ-4 stays for the other jumps, S-573 marks the related tasks (section 9 items 18, 19)
 
 import { describe, expect, it } from 'vitest'
 
@@ -66,8 +66,8 @@ const encloses = (outer: string, inner: string): boolean => {
 
 describe('RW-13 / SJ-4 -- the manuscript these cases read', () => {
   it('SJ-4 keeps its MUST NOT and names RW-13 as its only exception', () => {
-    expect(rowText('T-332', 'SJ-4')).toContain('表 T-346 の `RW-13` だけである')
-    expect(REQUIREMENTS).toContain('飛ぶことを理由に、プロパティパネル（`_assets/tbl-settings.md` の `S-99h`）を出したり閉じたりしてはならない（MUST NOT）')
+    expect(rowText('T-332', 'SJ-4')).toContain('`GRS` は、表 T-346 の `RW-13` のほかでは、飛ぶことを理由に、プロパティパネル（`_assets/tbl-settings.md` の `S-99h`）を出したり閉じたりしないこと（閉じていれば閉じたまま、出ていれば出たままとする）。')
+    expect(REQUIREMENTS).toContain('`GRS` は、表 T-346 の `RW-13` のほかでは、飛ぶことを理由に、プロパティパネル（`_assets/tbl-settings.md` の `S-99h`）を出したり閉じたりしないこと（閉じていれば閉じたまま、出ていれば出たままとする）。')
   })
 
   it('S-573 is a color of its own, neither of the two colors of the landing ring (S-587)', () => {
@@ -102,6 +102,7 @@ describe('item 18 -- a name pressed in the proposals opens the panel on the fiel
     expect(stage.asked).toEqual([])
   })
 
+  // Spec: IMPS-630
   it('SJ-4 regression: a name pressed in the diagnosis table puts no panel up', async () => {
     const stage = await windowStage(NOT_STARTED_AFTER_START())
     await stage.press('IC-107')
@@ -111,11 +112,11 @@ describe('item 18 -- a name pressed in the proposals opens the panel on the fiel
     expect(stage.asked).toEqual([])
   })
 
-  it('SJ-4 regression: a row of the Search Panel puts no panel up either', async () => {
+  it('SJ-4 regression: a row of the Search Window puts no panel up either', async () => {
     const stage = await windowStage(NOT_STARTED_AFTER_START())
     await stage.key(keyOfRow('SK-24'))
-    const panel = selfAndDescendants(stage.built.root()).find((one) => one.getAttribute('data-role') === 'Search Panel')
-    expect(panel, 'premise: the Search Panel is drawn').toBeDefined()
+    const panel = selfAndDescendants(stage.built.root()).find((one) => one.getAttribute('data-role') === 'Search Window')
+    expect(panel, 'premise: the Search Window is drawn').toBeDefined()
     await stage.clickOn(smallestWithText(panel!, 'Task 1')!)
     expect(selectedUids(stage)).toEqual([1])
     expect(stage.last().propertiesPanel).toBeNull()

@@ -1,4 +1,4 @@
-// CR-772 spec-only shell stage: one frame loop over a long list of task groups, a pointer that grabs the strip, and the scroll the carry holds.
+// File: cr-772-shell-stage: CR-772 spec-only shell stage: one frame loop over a long list of task groups, a pointer that grabs the strip, and the scroll the carry holds.
 
 import type {
   HumanInput,
@@ -21,7 +21,7 @@ export const longDocument = (): Document =>
   taskGroupDocument(Array.from({ length: COUNT }, (_one, at) => ({ id: idOf(at), parentId: null }))) as unknown as Document
 
 const U_22_PART = bare(specTable('T-103').rows.find((one) => one.id === 'U-22')?.by['確定名（英）'] ?? '')
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 const pointer = (phase: PointerPhase, x: number, y: number): PointerInput => ({
   kind: 'pointer',
@@ -41,7 +41,7 @@ const stripOf = (taskGroupId: string): ScreenPart =>
     taskGroupId,
     resourceUid: null,
     dividerPanel: null,
-    noticeDismissKey: null,
+    notificationDismissKey: null,
     isTaskGroupGrabStrip: true,
   }) as unknown as ScreenPart
 
@@ -73,7 +73,7 @@ export function shell(document: Document = longDocument(), language: 'ja' | 'en'
     readScreenPartAt: () => drawn,
   } as unknown as ScreenSurface
   const loop = frameLoop(
-    { showSvg: () => undefined, showMarqueeOverlaySvg: () => undefined } as never,
+    { showBeneathPicture: () => undefined, showMarqueeOverlaySvg: () => undefined } as never,
     document,
     SCREEN,
     { surface, language } as unknown as ScreenWiring,
@@ -104,7 +104,7 @@ export function shell(document: Document = longDocument(), language: 'ja' | 'en'
       return view
     },
     stripPoint,
-    area: () => frame().regions.taskGroupArea,
+    area: () => frame().regions.taskGroupLanes,
     press: (taskGroupId) => {
       const at = stripPoint(taskGroupId)
       drawn = stripOf(taskGroupId)

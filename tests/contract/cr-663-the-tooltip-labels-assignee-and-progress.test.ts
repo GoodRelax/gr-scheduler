@@ -1,17 +1,18 @@
-// CR-663 (table T-348 TL-7 / TL-8, S-513, DT-2 / DT-3): the task tooltip's assignee and progress lines.
+// File: cr-663-the-tooltip-labels-assignee-and-progress.test: CR-663 (table T-348 TL-7 / TL-8, S-513, DT-2 / DT-3): the task tooltip's assignee and progress lines.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
 import type { ScreenView, ScreenViewReadings, Tooltip } from '../../src/adapter/screen-renderer/screen-renderer'
 import { tooltipsFromScreenView } from '../../src/adapter/screen-renderer/tooltips'
+import { themeHueDegreesOf } from '../../src/adapter/svg-renderer/svg-renderer'
 import {
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule, Task } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData, Task } from '../../src/entity/document-model/schedule/schedule'
 import {
   emptyScreenSession,
   type ScreenSession,
@@ -22,29 +23,27 @@ import { day, taskOf } from '../unit/cr-430-cross-section-scene'
 type Language = 'ja' | 'en'
 
 const TL_7_ONE_LINE =
-  '担当の語、`:`、半角空白 1 つ、名前の並び の順に、担当が何人でも 1 行で書くこと（MUST）'
+  '`GRS` は、担当の語、`:`、半角空白 1 つ、名前の並び の順に、担当が何人でも 1 行で書くこと'
 const TL_7_THE_WORD =
-  '担当の語は、遅延診断レポートの担当の欄の見出しと同じ語（`FR-038` の辞書の `delayReportColumns` の `DT-2` の語）とすること（MUST）'
-// WHY: CR-788 -- the names follow the assignment order (the primary first, AS-13), not the name order.
+  '`GRS` は、担当の語を、遅延診断レポートの担当の欄の見出しと同じ語（`FR-038` の辞書の `delayReportColumns` の `DT-2` の語）とすること'
+// Spec: AS-13
 const TL_7_THE_ORDER =
   '名前の並びは、担当ラベルが対象にする担当（`FR-059` —— 作業資源で、名前が空でないもの）の名前を、割当の並びの順（主担当が先頭、`FR-008` の 表 T-225 の `AS-13`）に、`,` と半角空白 1 つで繋いだものとする'
 const TL_7_CUT_AT_WHOLE_NAMES =
-  '⭐ 名前の並びが `_assets/tbl-settings.md` の 表 T-206 の `S-513` の字数を超えるときは、先頭から名前を 1 人ずつ丸ごと残し、半角空白 1 つと `…` を続けて止めること（MUST）'
+  '名前の並びが `_assets/tbl-settings.md` の 表 T-206 の `S-513` の字数を超えるとき、`GRS` は、先頭から名前を 1 人ずつ丸ごと残し、半角空白 1 つと `…` を続けて止めること'
 const TL_7_AS_MANY_AS_FIT = '残す名前は、残した並び・半角空白・`…` を合わせて `S-513` を超えない限り多くとる。'
 const TL_7_CUT_INSIDE =
   '先頭の名前 1 つでも収まらないときは、その名前を先頭から `S-513` より 1 少ない字数だけ残し、`…` を続ける。'
 const TL_7_CODE_POINTS = '字数は、文字（Unicode の符号位置）1 つを 1 と数える。'
-const TL_7_NONE = '対象が 1 人もいなければ行を出さない。'
+const TL_7_NONE = '対象が 1 人もいないとき、`GRS` は、担当の行を出さないこと。'
 const TL_7_NO_COUNT_FORM =
-  '⛔ 担当ラベルの `-`（表 T-225 の `AS-2`）も、先頭 1 名と残りの人数の形もコピーしてはならない（MUST NOT）'
-// WHY: CR-793 -- the progress line ends with the state word in parentheses.
+  '`GRS` は、担当の行に、担当ラベルの `-`（表 T-225 の `AS-2`）も、先頭 1 名と残りの人数の形もコピーしないこと'
 const TL_8_LINE =
-  '進捗の語、`:`、半角空白 1 つ、`percentComplete`、半角空白 1 つ、`(`、状態の語、`)` の順に書くこと（MUST）'
-const TL_8_THE_WORD =
-  '進捗の語は、`FR-038` の辞書の `delayReportColumns` の `DT-3` の語とすること（MUST）'
+  'タスクが `actualStart` を持つ間、`GRS` は、予実期間比の語、`:`、半角空白 1 つ、予実期間比の整数、`%`、半角空白 1 つ、`(`、状態の語、`)` の順に書くこと'
+const TL_8_THE_WORD = '`GRS` は、`FR-038` の辞書の `delayReportColumns` の `DT-3` から予実期間比の語を取ること'
 const TL_8_UNROUNDED =
-  '`percentComplete` は、`FR-090` の完了率ラベルと同じく整数と百分率の記号で、丸めずに書くこと（MUST）'
-const TL_8_NO_LINE = '`percentComplete` が空のときと、未着手（`actualStart` が空）のときは行を出さない'
+  '`GRS` は、`FR-090` の `IMPS-921` と同じく、`FR-012` が定める `actualToPlannedDurationPercent` を再び丸めず、0% も 100% を超える値も示すこと'
+const TL_8_NO_LINE = '`actualStart` が空の間、`GRS` は予実期間比の行を出さないこと'
 const FR_059_WORK_ONLY =
   '担当ラベルを描くとき、`GRS` は、**作業資源だけ**を対象とし、材料資源・費用資源・名前が空の資源を出さないこと。'
 
@@ -57,31 +56,33 @@ const cellOf = (table: string, id: string, heading: string): string => {
 const TL_7_CELL = unbroken(cellOf('T-348', 'TL-7', '書き方'))
 const TL_8_CELL = unbroken(cellOf('T-348', 'TL-8', '書き方'))
 
-// see S-513
+// Spec: S-513
 const S_513 = ((): number => {
   const found = /(\d+)/.exec(bare(cellOf('T-206', 'S-513', '既定')))
   if (found === null) throw new Error('table T-206 row S-513 states no number')
   return Number(found[1])
 })()
 
-// see S-439
+// Spec: S-439
 const S_439_MS = ((): number => {
   const found = /(\d+(?:\.\d+)?)/.exec(bare(cellOf('T-212', 'S-439', '値')))
   if (found === null) throw new Error('table T-212 row S-439 states no number')
   return Number(found[1])
 })()
 
-const THEME_HUE = Number(bare(cellOf('T-216', 'S-73', '既定')))
+const THEME_HUE = themeHueDegreesOf({
+  themeHue: bare(cellOf('T-202', 'S-73', '既定')).replace(/['`]/g, '') as NonNullable<DocumentSettings['themeHue']>,
+})
 
-// see DT-2, DT-3
+// Spec: DT-2, DT-3
 const COLUMN_WORDS = (
-  JSON.parse(readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8')) as {
-    delayReportColumns: { rowId: string; text: Readonly<Record<Language, string>> }[]
+  JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8')) as {
+    delayReportColumns: { specTableRowId: string; text: Readonly<Record<Language, string>> }[]
   }
 ).delayReportColumns
 
 const columnWord = (row: string, language: Language): string => {
-  const found = COLUMN_WORDS.find((one) => one.rowId === row)?.text[language]
+  const found = COLUMN_WORDS.find((one) => one.specTableRowId === row)?.text[language]
   if (found === undefined) throw new Error(`the dictionary's delayReportColumns has no ${row}`)
   return found
 }
@@ -89,18 +90,18 @@ const columnWord = (row: string, language: Language): string => {
 const ASSIGNEE = (language: Language): string => `${columnWord('DT-2', language)}: `
 const PROGRESS = (language: Language): string => `${columnWord('DT-3', language)}: `
 
-// see PS-5, SQ-5
+// Spec: PS-5, SQ-5
 const IN_PROGRESS_WORD = (
-  JSON.parse(readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8')) as {
-    planActualStates: { rowId: string; text: Readonly<Record<Language, string>> }[]
+  JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8')) as {
+    progressStatuses: { specTableRowId: string; text: Readonly<Record<Language, string>> }[]
   }
-).planActualStates
+).progressStatuses
 const stateWord = (language: Language): string => {
-  const found = IN_PROGRESS_WORD.find((one) => one.rowId === 'PS-5')?.text[language]
-  if (found === undefined) throw new Error('the dictionary planActualStates has no PS-5')
+  const found = IN_PROGRESS_WORD.find((one) => one.specTableRowId === 'PS-5')?.text[language]
+  if (found === undefined) throw new Error('the dictionary progressStatuses has no PS-5')
   return found
 }
-// WHY: TL-8 -- "<word>: <percent>% (<state word>)"
+// Spec: TL-8
 const PROGRESS_LINE = (language: Language, percent: number): string =>
   `${PROGRESS(language)}${percent}% (${stateWord(language)})`
 
@@ -109,7 +110,7 @@ const codePoints = (text: string): number => Array.from(text).length
 
 const VIEW: Omit<ScreenView, 'tooltips'> = {
   language: 'ja',
-  frame: { isFullScreen: false, dividers: [], scrollbars: [] },
+  frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] },
   appHeaderItems: {
     documentTitle: null,
     openedFileName: null,
@@ -123,7 +124,7 @@ const VIEW: Omit<ScreenView, 'tooltips'> = {
   propertiesPanel: null,
   commandPalette: null,
   openModal: null,
-  notices: [],
+  notifications: [],
   confirmation: null,
 } as unknown as Omit<ScreenView, 'tooltips'>
 
@@ -148,7 +149,7 @@ const restingOn = (task: Task): ScreenViewReadings =>
     themeHue: THEME_HUE,
     selectedTaskGroupIds: [],
     selectedResourceUids: [],
-    notices: [],
+    notifications: [],
     confirmation: null,
     taskGroupBoxes: [],
     scrollExtent: { contentWidth: 0, contentHeight: 0, visibleHeight: 0 },
@@ -172,22 +173,16 @@ const tipOf = (over: Readonly<Record<string, unknown>>, people: readonly Person[
     tasks: [task],
     resources: people.map((one) => ({
       uid: one.uid,
-      name: one.name,
-      resourceKind: one.kind ?? WORK,
+      ...(one.name === null ? {} : { name: one.name }),
+      type: one.kind ?? WORK,
       isCostResource: one.cost ?? false,
-      calendarUid: null,
-      carry: {},
-      carryElements: [],
     })),
     assignments: people.map((one, index) => ({
       uid: 500 + index,
       taskUid: task.uid,
       resourceUid: one.uid,
-      carry: {},
-      carryElements: [],
     })),
-    baselineTasks: [],
-  } as unknown as Schedule
+  } as unknown as ScheduleData
   const tips = tooltipsFromScreenView(
     { ...VIEW, language },
     SETTINGS_DEFAULTS as unknown as DocumentSettings,
@@ -209,10 +204,12 @@ const progressLinesOf = (text: string, language: Language): readonly string[] =>
 
 const namesPart = (line: string, language: Language): string => line.slice(ASSIGNEE(language).length)
 
-// WHY: a name of a given length in code points, built of one wide character so its count is plain.
+// Why: a name of a given length in code points, built of one wide character so its count is plain.
 const nameOf = (head: string, length: number): string => head + '鈴'.repeat(Math.max(0, length - codePoints(head)))
 
-const STARTED = { actualStart: day(2), percentComplete: 50 }
+// Why: the plan runs day 2 to day 8; a stop at the end of 2026-03-04 is half of it (FR-012).
+const HALF_STOP = '2026-03-04T17:00:00'
+const STARTED = { actualStart: day(2), actualStop: HALF_STOP }
 
 describe('CR-663 -- the words the cases below are written against', () => {
   it('TL-7 and TL-8 still say what the cases press', () => {
@@ -343,21 +340,20 @@ for (const language of ['ja', 'en'] as const) {
 
   describe(`CR-663 TL-8 -- the progress line (${language})`, () => {
     it(`TL-8 「${TL_8_LINE}」 / 「${TL_8_THE_WORD}」`, () => {
-      const tip = tipOf({ actualStart: day(2), percentComplete: 50 }, [], language)
+      const tip = tipOf(STARTED, [], language)
       expect(progressLinesOf(tip, language)).toEqual([PROGRESS_LINE(language, 50)])
       expect(linesOf(tip), 'the bare percent line is gone').not.toContain('50%')
     })
 
-    it(`TL-8 「${TL_8_UNROUNDED}」: a started task at 0 writes 0%`, () => {
-      const tip = tipOf({ actualStart: day(2), percentComplete: 0 }, [], language)
-      expect(progressLinesOf(tip, language)).toEqual([PROGRESS_LINE(language, 0)])
+    // Why: a started task holds at least one working day, so the case presses the side past 100%; SCN-306 holds the 0%.
+    it(`TL-8 「${TL_8_UNROUNDED}」: a started task past its plan writes more than 100%`, () => {
+      const tip = tipOf({ actualStart: day(2), actualStop: '2026-03-10T17:00:00' }, [], language)
+      expect(progressLinesOf(tip, language)).toEqual([PROGRESS_LINE(language, 117)])
     })
 
     it(`TL-8 「${TL_8_NO_LINE}」`, () => {
-      const notStarted = tipOf({ actualStart: null, percentComplete: 50 }, [], language)
+      const notStarted = tipOf({}, [], language)
       expect(progressLinesOf(notStarted, language)).toEqual([])
-      const empty = tipOf({ actualStart: day(2), percentComplete: null }, [], language)
-      expect(progressLinesOf(empty, language)).toEqual([])
     })
 
     it('TL-1: the assignee line stands right above the progress line', () => {
@@ -370,9 +366,9 @@ for (const language of ['ja', 'en'] as const) {
 }
 
 describe('CR-663 -- the English words', () => {
-  it('en: "Assignee: " and "Progress: "', () => {
+  it('en: "Assignee: " and "Actual to Planned Duration: "', () => {
     const tip = tipOf(STARTED, [{ uid: 95, name: 'Ada' }], 'en')
     expect(linesOf(tip)).toContain('Assignee: Ada')
-    expect(linesOf(tip)).toContain('Progress: 50% (In progress)')
+    expect(linesOf(tip)).toContain('Actual to Planned Duration: 50% (In progress)')
   })
 })

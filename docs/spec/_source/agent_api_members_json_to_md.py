@@ -50,12 +50,12 @@ import os
 import re
 import sys
 
-from spec_md_printing import say, schema_problems
+from spec_md_printing import say, schema_problems, versions_filled
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.join(os.path.dirname(HERE), '_assets')
 SRC = os.path.join(HERE, 'agent-api-members.json')
-SCHEMA = os.path.join(HERE, 'agent-api-members.schema.json')
+SCHEMA = os.path.join(HERE, '..', '..', 'development-rules', 'manuscript-schemas', 'agent-api-members.schema.json')
 OUT = os.path.join(ASSETS, 'tbl-agent-api-members.md')
 
 LANG = 'ja'
@@ -76,14 +76,21 @@ IDENTIFIER = re.compile(r'[A-Za-z_$][A-Za-z0-9_$]*')
 QUOTED = re.compile(r"'[^']*'")
 
 
+OPTIONAL = u'（省くことがある）'   # (may be left out)
+
+
 def prose(cell):
     return cell.get(LANG, '')
+
+
+OBJECT_KEY = re.compile(r'[A-Za-z_$][A-Za-z0-9_$]*\??\s*:(?!:)')
 
 
 def names_in(type_text):
     """The identifiers a TypeScript type names, in order, string literals left out."""
     seen = []
-    for name in IDENTIFIER.findall(QUOTED.sub('', type_text)):
+    # CR-851: the keys of an inline object type (`{ readonly jsonPointer: string }`) are no type names.
+    for name in IDENTIFIER.findall(OBJECT_KEY.sub('', QUOTED.sub('', type_text))):
         if name not in BUILT_IN and name not in seen:
             seen.append(name)
     return seen
@@ -95,9 +102,9 @@ def alternatives(type_text):
     for at, char in enumerate(type_text):
         if char == "'":
             quoted = not quoted
-        elif not quoted and char in '<([':
+        elif not quoted and char in '<([{':
             depth += 1
-        elif not quoted and char in '>)]':
+        elif not quoted and char in '>)]}':
             depth -= 1
         elif not quoted and depth == 0 and char == '|':
             parts.append(type_text[start:at].strip())
@@ -130,12 +137,14 @@ class Printer(object):
                                    DASH, prose(one['meaning']))
 
     def field_line(self, one, own):
-        name = one['name'] + ('()' if one.get('kind') == 'method' else '')
-        return u'`%s`: %s%s%s' % (name, self.type_cell(one['type'], own), DASH,
-                                  prose(one['meaning']))
+        name = one['name'] + ('()' if one.get('memberType') == 'method' else '')
+        # CR-851: a field that may be absent says so (absent, never null).
+        absent = OPTIONAL if one.get('optional') else u''
+        return u'`%s`: %s%s%s%s' % (name, self.type_cell(one['type'], own), absent, DASH,
+                                    prose(one['meaning']))
 
     def member_row(self, row):
-        kind = prose(self.doc['kinds'][row['kind']])
+        kind = prose(self.doc['memberTypes'][row['memberType']])
         lines = [self.argument_line(one) for one in row['arguments']]
         label = prose(self.doc['mcpOnlyLabel']) + u' '
         lines += [self.argument_line(one, label) for one in row.get('mcpOnlyKeys', [])]
@@ -203,6 +212,10 @@ def every_line(doc):
             yield 'members.after', line
     for line in prose(doc['values']['before']):
         yield 'values.before', line
+    for line in prose(doc['toolEffects']['before']):
+        yield 'toolEffects.before', line
+    for row in doc['toolEffects']['rows']:
+        yield row['id'], prose(row['meaning'])
     for line in prose(doc['mcpInstructions']['lead']):
         yield 'mcpInstructions.lead', line
     for line in doc['mcpInstructions']['text']['en']:
@@ -265,6 +278,20 @@ def type_problems(doc):
     return found
 
 
+def effect_problems(doc):
+    found = []
+    effects = [row['toolEffect'] for row in doc['toolEffects']['rows']]
+    if len(effects) != len(set(effects)):
+        found.append('toolEffects writes a toolEffect twice')
+    for row in doc['toolEffects']['rows']:
+        if row['readOnlyHint'] == ('destructiveHint' in row):
+            found.append('%s: destructiveHint is written exactly when readOnlyHint is false' % row['id'])
+    for row in doc['members']['rows']:
+        if row.get('toolEffect') not in effects:
+            found.append('%s: the toolEffect %r has no row in toolEffects' % (row['id'], row.get('toolEffect')))
+    return found
+
+
 def line_problems(doc):
     found = []
     if u''.join(prose(doc['members']['before'])).count(VERSION) != 1:
@@ -286,7 +313,7 @@ def problems(doc):
     found = schema_problems(doc, SCHEMA)
     if found:
         return found
-    return duplicate_problems(doc) + type_problems(doc) + line_problems(doc)
+    return duplicate_problems(doc) + type_problems(doc) + effect_problems(doc) + line_problems(doc)
 
 
 def paragraph(lines):
@@ -303,6 +330,18 @@ def table_head(table):
     ]
 
 
+def hint(value):
+    return NONE if value is None else u'`%s`' % str(value).lower()
+
+
+def effect_row(row, members):
+    """One row of table T-775; its tools are the members that name its toolEffect."""
+    tools = [u'`%s`' % one['name'] for one in members if one['toolEffect'] == row['toolEffect']]
+    cells = [row['id'], prose(row['meaning']), hint(row['readOnlyHint']), hint(row.get('destructiveHint')),
+             DOT.join(tools), row['origin']]
+    return u'| %s |' % u' | '.join(cells)
+
+
 def build(doc):
     """The document, as it is written out."""
     printer = Printer(doc)
@@ -312,7 +351,8 @@ def build(doc):
     second = values['table']
     before = [line.replace(VERSION, str(doc['version'])) for line in prose(members['before'])]
     out = [
-        u'# %s — 表 %s・表 %s' % (prose(first['caption']), first['id'], second['id']),
+        u'# %s — 表 %s・表 %s・表 %s' % (
+            prose(first['caption']), first['id'], doc['toolEffects']['table']['id'], second['id']),
         '',
         '**UID**: DOC-TBL-AGENT-API-MEMBERS',
         '**Version**: 0.1',
@@ -324,7 +364,8 @@ def build(doc):
         u'> **作り直す**: `npm run gen` ／ **ズレを検出する**: `npm run gen:check`。',
         '',
         u'規則は 表 T-035 と、「正」の列が指す要求が持つ。  ',
-        u'本書は 表 %s と 表 %s の全行を印字する。' % (first['id'], second['id']),
+        u'本書は 表 %s と 表 %s と 表 %s の全行を印字する。' % (
+            first['id'], doc['toolEffects']['table']['id'], second['id']),
         '',
         paragraph(before),
         '',
@@ -333,6 +374,10 @@ def build(doc):
     out += [printer.member_row(row) for row in members['rows']]
     for one in prose(members['after']):
         out += ['', paragraph(one)]
+    effects = doc['toolEffects']
+    out += ['', paragraph(prose(effects['before'])), '']
+    out += table_head(effects['table'])
+    out += [effect_row(row, members['rows']) for row in effects['rows']]
     out += ['', paragraph(prose(values['before'])), '']
     out += table_head(second)
     out += [printer.value_row(row) for row in values['rows']]
@@ -359,7 +404,7 @@ def main():
             say('  %s' % one)
         say('agent-api-members.json is not valid; nothing was written')
         return 1
-    built = build(doc)
+    built = build(versions_filled(doc, doc['version']))
     rel = os.path.relpath(OUT, os.path.dirname(os.path.dirname(HERE))).replace('\\', '/')
     counts = '%d member(s), %d value type(s)' % (len(doc['members']['rows']),
                                                  len(doc['values']['rows']))

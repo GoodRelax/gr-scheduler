@@ -1,4 +1,4 @@
-// CR-646 X-1 / X-2: the side-aware writers table T-064 row PI-1 publishes, pressed against table T-350.
+// File: cr-646-side-time-writers.test: CR-646 X-1 / X-2: the side-aware writers table T-064 row PI-1 publishes, pressed against table T-350.
 
 import { describe, expect, it } from 'vitest'
 
@@ -21,10 +21,17 @@ const STAMPED = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/
 
 /** @purity pure */
 function projectWith(part: Record<string, unknown>): Project {
-  return { ...documentObject().schedule.project, ...part } as unknown as Project
+  return { ...documentObject().scheduleData.project, ...part } as unknown as Project
 }
 
-const EMPTY_DEFAULTS = projectWith({ defaultStartTime: null, defaultFinishTime: null })
+/** @purity pure */
+function projectWithout(keys: readonly string[]): Project {
+  const project: Record<string, unknown> = { ...documentObject().scheduleData.project }
+  for (const key of keys) delete project[key]
+  return project as unknown as Project
+}
+
+const EMPTY_DEFAULTS = projectWithout(['defaultStartTime', 'defaultFinishTime'])
 const OWN_DEFAULTS = projectWith({ defaultStartTime: '09:00:00', defaultFinishTime: '18:30:00' })
 
 /** @purity pure */
@@ -36,12 +43,16 @@ function someDay(text: string): unknown {
 
 const TUESDAY = someDay('2026-04-07T13:45:00')
 
+// Spec: T-350, WT-1, WT-10, EX-7, S-482, S-483, T-209, T-064, PI-1, K-1
 describe('CR-646 the manuscript as these cases read it', () => {
   it('T-350 holds WT-1..WT-10 and EX-7 points at it', () => {
     expect(specTable('T-350').rows.map((one) => one.id)).toEqual([
       'WT-1', 'WT-2', 'WT-3', 'WT-4', 'WT-5', 'WT-6', 'WT-7', 'WT-8', 'WT-9', 'WT-10',
     ])
-    expect(REQUIREMENTS).toContain('**`GRS` が書く日時の時刻は 表 T-350 に従うこと（MUST）**')
+    // Spec: EX-7, IMPS-908
+    expect(REQUIREMENTS).toContain('日から日時を作るとき、`GRS` は、表 T-350 に従って時刻を決めること。')
+    expect(REQUIREMENTS).toContain('終了の側の時刻が深夜 0 時のとき、`GRS` は、終了日（`IMPS-766` の覆う最後の日）の「日の終わり」（`IMPS-909`）、つまり翌日の `00:00:00` を書くこと。')
+    expect(REQUIREMENTS).toContain('`GRS` は、日時を書くときの時刻を 表 T-350 に従って決めること —— `GRS JSON` へ書くときも MSPDI へエクスポートするときも同じである（`FR-024`）。')
   })
 
   it('S-482 / S-483 (T-209): the defaults the settings table holds reach the generated values', () => {
@@ -57,6 +68,7 @@ describe('CR-646 the manuscript as these cases read it', () => {
   })
 })
 
+// Spec: WT-6, WT-7, WT-8
 describe('WT-6 / WT-7 / WT-8: the whole-day writers', () => {
   it('WT-6: DAY_START_TIME is 00:00:00', () => {
     expect(published('DAY_START_TIME')).toBe(DAY_START)
@@ -75,6 +87,7 @@ describe('WT-6 / WT-7 / WT-8: the whole-day writers', () => {
   })
 })
 
+// Spec: WT-1, WT-5, AT-154, AT-155, S-482, S-483, WT-3, WT-2, WT-4, EX-7
 describe('WT-1..WT-5 with AT-154 / AT-155 and the fallback S-482 / S-483', () => {
   it('AT-154 / S-482: defaultStartTimeOf an empty column is S-482', () => {
     expect(published('defaultStartTimeOf')(EMPTY_DEFAULTS)).toBe(S_482)

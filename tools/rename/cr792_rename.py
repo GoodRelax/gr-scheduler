@@ -7,6 +7,8 @@
 Reads docs/review/cr-792-rename-map.tsv (the ruled renames) and
 docs/review/cr-792-related.tsv (the decision for every OTHER identifier that
 contains an old name), and prints the dry-run tables CR-792 carries.
+Another change request passes its own tables with --map <tsv> and
+--related <tsv> (CR-855: docs/review/cr-855-rename-map.tsv).
 
 TWO KINDS OF MAP ROW.
   whole  the old name is specific: every token that IS the old name, on
@@ -140,7 +142,7 @@ def survey():
     where, generated = scan()
     whole = [r for r in rows if r['how'] == 'whole']
     olds = {r['old'] for r in whole}
-    # WHY: after --apply a new name such as setFontSizeStep holds the run less
+    # Why: after --apply a new name such as setFontSizeStep holds the run less
     # its last part of setFontScale; a name the table writes is never related.
     olds |= set(rename_table().values())
     out = []
@@ -215,8 +217,11 @@ def apply():
     for path in live_files():
         full = os.path.join(rc.ROOT, path)
         try:
-            text = io.open(full, 'rb').read().decode('utf-8')
-        except (UnicodeDecodeError, OSError):
+            if rc.is_split_document(path):
+                text = rc.spec_files.read_document(path, rc.ROOT)
+            else:
+                text = io.open(full, 'rb').read().decode('utf-8')
+        except (UnicodeDecodeError, OSError, ValueError):
             continue
         if rc.is_generated(path, text.replace('\r\n', '\n')):
             continue
@@ -231,7 +236,10 @@ def apply():
         new = TOKEN.sub(swap, text)
         if hits:
             assert new.count('\r\n') == text.count('\r\n'), path
-            io.open(full, 'wb').write(new.encode('utf-8'))
+            if rc.is_split_document(path):
+                rc.spec_files.write_document(path, new, rc.ROOT)
+            else:
+                io.open(full, 'wb').write(new.encode('utf-8'))
             files += 1
             counts.update(hits)
     for old in sorted(counts):
@@ -246,7 +254,23 @@ def files_of(name):
         print('%5d %s%s' % (n, path, '  (generated)' if path in generated else ''))
 
 
+def take_tables(argv):
+    """--map <tsv> and --related <tsv> point the tool at another change
+    request's tables (CR-855 reuses this tool for its code names)."""
+    global MAP_TSV, RELATED_TSV
+    for flag in ('--map', '--related'):
+        if flag in argv:
+            i = argv.index(flag)
+            if i + 1 >= len(argv):
+                raise SystemExit('%s needs a repository-relative path' % flag)
+            if flag == '--map':
+                MAP_TSV = argv[i + 1]
+            else:
+                RELATED_TSV = argv[i + 1]
+
+
 def main(argv):
+    take_tables(argv)
     if '--survey' in argv:
         text, undecided = survey()
         sys.stdout.write(text)

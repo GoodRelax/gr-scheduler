@@ -1,4 +1,4 @@
-// DFC-556 spec-only cases: T-028 IN-2 -- with a dependency line armed (AR-4), a place that hits nothing on the Task Group Area gives the drawing signal (crosshair), the same signal a figure arm gives there; it is never the host default.
+// File: dfc-556-in-2-an-armed-dependency-line-gives-the-drawing-signal-on-empty-canvas.test: DFC-556 spec-only cases: T-028 IN-2 -- with a dependency line armed (AR-4), a place that hits nothing on the Task Group Lanes gives the drawing signal (crosshair), the same signal a figure arm gives there; it is never the host default.
 
 import { afterEach, describe, expect, it } from 'vitest'
 
@@ -8,7 +8,7 @@ import { pointerOf, taskGroupDocument, SCREEN } from '../unit/cr-541-stage'
 import { specTable } from './spec-table'
 
 const IN_2_DRAWING_SIGNAL = '構えているときは作図の合図（閲覧環境の `crosshair`）'
-const IN_2_DEPENDENCY_EMPTY = '何にも当たらない場所は作図の合図とすること（MUST）'
+const IN_2_DEPENDENCY_EMPTY = '依存線を構えている間、`GRS` は、何にも当たらない場所のポインターの形を作図の合図とすること'
 const DRAWING_SIGNAL = 'crosshair'
 
 const rowOf = (table: string, id: string) => {
@@ -17,9 +17,9 @@ const rowOf = (table: string, id: string) => {
   return found
 }
 
-// see T-109, T-023b
+// Spec: T-109, T-023b
 const entranceOfArm = (arm: string): string => {
-  const found = specTable('T-109').rows.find((one) => (one.by['構え'] ?? '').includes(arm))
+  const found = specTable('T-109').rows.find((one) => (one.by['構えている図形'] ?? '').includes(arm))
   if (found === undefined) throw new Error(`table T-109 has no entry whose arm is ${arm}`)
   return found.id
 }
@@ -36,7 +36,7 @@ afterEach(() => {
 interface Bench {
   readonly loop: FrameLoop
   arm(entrance: string): void
-  shapeAtEmptyTaskGroupArea(): PointerShape | null
+  shapeAtEmptyTaskGroupLanes(): PointerShape | null
 }
 
 const ROW = 'dddddddd-0000-4000-8000-00000000000d'
@@ -60,7 +60,7 @@ function bench(): Bench {
   } as unknown as ScreenSurface
   const shown: (PointerShape | null)[] = []
   const loop = frameLoop(
-    { showSvg: () => undefined } as never,
+    { showBeneathPicture: () => undefined } as never,
     taskGroupDocument([{ id: ROW, parentId: null }]) as never,
     SCREEN,
     { surface, language: 'ja' },
@@ -84,14 +84,14 @@ function bench(): Bench {
         taskGroupId: null,
         resourceUid: null,
         dividerPanel: null,
-        noticeDismissKey: null,
+        notificationDismissKey: null,
       } as unknown as ScreenPart
       send('down', 80, 120)
       send('up', 80, 120)
       part = null
     },
-    shapeAtEmptyTaskGroupArea: () => {
-      const area = loop.current()?.regions.taskGroupArea
+    shapeAtEmptyTaskGroupLanes: () => {
+      const area = loop.current()?.regions.taskGroupLanes
       if (area === undefined) throw new Error('the loop has run no frame')
       shown.length = 0
       send('move', area.x + area.width - 40, area.y + area.height - 40)
@@ -113,22 +113,22 @@ describe('DFC-556 -- the manuscript these cases are driven by', () => {
   })
 })
 
-describe('DFC-556 -- IN-2 on a place that hits nothing on the Task Group Area', () => {
+describe('DFC-556 -- IN-2 on a place that hits nothing on the Task Group Lanes', () => {
   it('control: with nothing armed the place gives a shape other than the drawing signal (PTD-5 is a range selection)', () => {
     const built = bench()
-    expect(built.shapeAtEmptyTaskGroupArea()).not.toBe(DRAWING_SIGNAL)
+    expect(built.shapeAtEmptyTaskGroupLanes()).not.toBe(DRAWING_SIGNAL)
   })
 
   it('control: with a figure armed (AR-2) the place gives the drawing signal', () => {
     const built = bench()
     built.arm(FIGURE_ARM_ENTRANCE)
-    expect(built.shapeAtEmptyTaskGroupArea()).toBe(DRAWING_SIGNAL)
+    expect(built.shapeAtEmptyTaskGroupLanes()).toBe(DRAWING_SIGNAL)
   })
 
   it('with a dependency line armed (AR-4) the place gives the drawing signal, not the host default', () => {
     const built = bench()
     built.arm(DEPENDENCY_ARM_ENTRANCE)
-    const shape = built.shapeAtEmptyTaskGroupArea()
+    const shape = built.shapeAtEmptyTaskGroupLanes()
     expect(shape, 'IN-2: a null leaves the host default').not.toBeNull()
     expect(shape).toBe(DRAWING_SIGNAL)
   })

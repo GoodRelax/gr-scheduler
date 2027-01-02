@@ -513,8 +513,8 @@ change-request/CR-837-one-table-reads-every-combination-of-the-actual-columns-wi
 change-request/CR-838-the-relay-keeps-one-draft-of-unsaved-edits-and-a-reopened-relay-page-offers-it.md	7
 change-request/CR-850-the-status-line-the-cursors-and-the-grabs-snap-to-fifteen-minutes.md	3
 docs/development-records/changelog.md	18
-docs/development-records/defects.md	42
-docs/development-records/fixed-defects.md	21
+docs/development-records/defects.md	32
+docs/development-records/fixed-defects.md	31
 docs/development-records/handoff.md	1
 docs/development-records/pending-decisions.md	2
 docs/development-records/rulings.md	17
@@ -560,7 +560,7 @@ docs/spec/_assets/tbl-published-entries.md	5
 docs/spec/_source/agent-api-members.json	1
 docs/spec/_source/published-entries.json	5
 docs/spec/_source/state-machines.json	1
-docs/spec/_source/state-machines.schema.json	2
+docs/development-rules/manuscript-schemas/state-machines.schema.json	2
 docs/spec/_source/state_machines_json_to_md.py	5
 src/entity/document-model/schedule/working-calendar.ts	1
 src/entity/layout-engine/schedule-geometry/schedule-geometry.ts	1
@@ -580,7 +580,7 @@ tests/contract/dfc-406-d-411-the-reason-a-refused-write-carries.test.ts	1
 tests/contract/guard-language.ts	1
 tests/contract/if-7-snapshot-source.test.ts	7
 tests/contract/spec-table-reads-the-whole-cell.contract.test.ts	1
-tests/contract/state-machine-notices.contract.test.ts	1
+tests/contract/state-machine-notifications.contract.test.ts	1
 tests/contract/state-machine-screen-values.contract.test.ts	1
 tests/fixtures/fake-browser.ts	1
 tests/integration/schedule-drawing.sws.test.ts	2

@@ -1,0 +1,47 @@
+// AdvanceScreenSession -- the steps of the six window machines (search, help, delay diagnosis, its report, resource list, holiday settings).
+//
+// @unit      UF-299   (docs/spec/05-07-design.md, table T-075)
+// @component AdvanceScreenSession, layer UseCase (table T-062)
+// @purity    pure
+
+import type { EventOf, ScreenFileTools, ScreenValues, ScreenValuesEvent, ScreenValuesTableParts } from './screen-values'
+import type { TablePartsFor } from '../step-by-table/step-by-table'
+
+// Why: the events whose parts this file holds; the type of the parts reads them.
+export const SCREEN_WINDOWS_TABLE_EVENTS = [
+  'searchEntryPressed',
+  'searchWindowMinimizeToggled',
+  'searchWindowMaximizeToggled',
+  'searchWindowClosePressed',
+  'searchHitJumped',
+  'helpEntryPressed',
+  'helpMinimizeToggled',
+  'helpMaximizeToggled',
+  'delayDiagnosisRunAsked',
+  'delayDiagnosisEnded',
+  'delayDiagnosisReportWindowOpened',
+  'delayDiagnosisReportWindowMinimizeToggled',
+  'delayDiagnosisReportWindowMaximizeToggled',
+  'delayDiagnosisReportWindowClosed',
+  'resourceListWindowOpened',
+  'resourceListWindowMinimizeToggled',
+  'resourceListWindowMaximizeToggled',
+  'resourceListWindowClosed',
+  'holidaySettingsWindowOpened',
+  'holidaySettingsWindowMinimizeToggled',
+  'holidaySettingsWindowMaximizeToggled',
+] as const satisfies readonly ScreenValuesEvent['type'][]
+
+export type ScreenWindowsTableEvent = EventOf<(typeof SCREEN_WINDOWS_TABLE_EVENTS)[number]>
+
+// Why: the table says every window cell; only the root cell of helpEntryPressed needs a part, which copies the screen language into the help language (S-434).
+// The parts are built from the tools (the guards), because this file reads no value of screen-values.ts.
+// Spec: T-280, SV-2, SJ-3, FR-036, FR-038, WB-1, IMPS-1189, HN-5, S-434
+/** @purity pure */
+export function screenWindowsPartsOf(_tools: ScreenFileTools): TablePartsFor<ScreenValuesTableParts, ScreenWindowsTableEvent> {
+  return {
+    carried: {},
+    effects: {},
+    root: { helpEntryPressed: (_branch: unknown, before: ScreenValues) => ({ helpLanguage: before.screenLanguage }) },
+  }
+}

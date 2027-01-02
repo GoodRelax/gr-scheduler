@@ -1,6 +1,6 @@
-// CR-430, CR-441: table T-270 (ten rows, PE-0..PE-13) -- what a press and a drag do, and what FR-107 keeps still.
+// File: cr-430-table-pe-press-and-drag-effects.test: CR-430, CR-441: table T-270 (ten rows, PE-0..PE-13) -- what a press and a drag do, and what FR-107 keeps still.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -15,7 +15,7 @@ import {
   ARROW_UID,
   BAR_UID,
   DONE_UID,
-  FADED_UID,
+  SLOPED_UID,
   FRESH_ARROW_UID,
   FRESH_MILESTONE_UID,
   FRESH_UID,
@@ -37,25 +37,25 @@ import {
   type Stage,
 } from '../unit/cr-430-stage'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
 const FR_107_ONLY_THESE =
-  '`GRS` は、日程表の上の直接操作では、実績の日付を、利用者が実績（ダミーを含む）を掴んで意図して動かしたとき、または進捗マーカーを押す・引くとき（表 T-270 の `PE-8` と `PE-10` と同表の「押下の巡り」の段）にだけ変えること（MUST）。'
-const FR_107_NOT_ON_THE_SIDE = 'ほかの操作のついでに変えてはならない（MUST NOT）。'
-const T_270_EVERY_ROAD = '⭐ 実績を直接動かす経路の全数は本表が持つ（MUST）。'
-const T_270_NO_OTHER_ROAD = '⛔ 本表に無い直接操作で実績の日付を変えてはならない（MUST NOT）。'
+  '`GRS` は、`Task Group Lanes` の上の直接操作では、利用者が実績（ダミーを含む）を掴んで意図して動かしたとき、または進捗ステータスマークを押す・引くとき（表 T-270 の `PE-8` と `PE-10` と「押下の巡り」の段）にだけ、実績の日付を変えること。'
+const FR_107_NOT_ON_THE_SIDE = '（表 T-270 の `PE-8` と `PE-10` と「押下の巡り」の段）にだけ、実績の日付を変えること。'
+const T_270_EVERY_ROAD = '`GRS` は、どの操作が何を変えるかを表 T-270 に従わせること。'
+const T_270_NO_OTHER_ROAD = '`GRS` は、表 T-270 に無い直接操作で実績の日付を変えないこと。'
 const T_270_PAUSED_MARKER =
-  '⚠️ 中断のあいだ、進捗マーカーを引いても何もしない（`PE-10`） —— 停止日を動かすのは実績の終了の端（`PE-3`）である。'
+  '⚠️ `PE-10` —— 作成者は、中断中のタスクの実績最終日を、実績の終了の端（`PE-3`）を引いて変更する。'
 const T_270_SELECTS =
-  '⭐ タスクに属する行（`PE-1` ／ `PE-3` ／ `PE-6` ／ `PE-7` ／ `PE-8` ／ `PE-10` ／ `PE-11`）は、押して離せばそのタスクを選ぶこと（MUST）'
+  'タスクに属する行（`PE-1` ／ `PE-3` ／ `PE-6` ／ `PE-7` ／ `PE-8` ／ `PE-10` ／ `PE-11`）を押して離したとき、`GRS` は押したタスクを選ぶこと。'
 const FR_105_NO_TEXT_SELECTION =
-  '`Schedule Canvas`（`Time Ruler` の帯を含む）の上の押下と引く操作で、字の選択を始めてはならない（MUST NOT）。'
+  '`GRS` は、`Schedule Canvas`（`Time Ruler` の帯を含む）の上の押下と引く操作で、字の選択を始めないこと。'
 const FR_105_MODIFIED_TOO =
-  '修飾キーを付けた割当の無い引く操作も同じである —— 表 T-023 の `MK-12` の「ブラウザの既定動作に委ねる」に、この 1 つの例外を置く。'
-const T_270_PE_0_EVERYWHERE = '⚠️ `Schedule Canvas` の上で字の選択を始めない規則は、押下でも引く操作でも同じである —— 表 T-270 の `PE-0` が全数を持つ。'
+  '`GRS` は、修飾キーを付けた割当の無い引く操作でも、字の選択を始めないこと —— 表 T-023 の `MK-12` の「ブラウザーの既定動作に委ねる」に、`IMPS-1623` の 1 つの例外を置く。'
+const T_270_PE_0_EVERYWHERE = '⚠️ `Schedule Canvas` の上で字の選択を始めない規則（`IMPS-1622`）は、押下でも引く操作でも同じである —— 表 T-270 の `PE-0` が全数を持つ。'
 const FR_105_RIGHT_BUTTON_LEFT_ALONE =
-  '⛔ 右ボタンの押下は止めてはならない（MUST NOT） —— 右ボタンは字の選択を始めないので本要求の対象ではなく、' +
-  '表 T-023 は右ボタンに行を与えていないから、既定の文脈メニューは閲覧環境のものである。'
+  '`GRS` は、' +
+  '右ボタンの押下を止めないこと。'
 
 const T_270 = specTable('T-270')
 const GRABBED = '掴んだもの'
@@ -73,12 +73,12 @@ const cellOf = (row: string, heading: string): string => {
 
 afterEach(restoreAnimationFrames)
 
-// see S-63
-const built = (): Stage => stage(benchDocument({ isProgressMarkerVisible: true }))
+// Spec: S-63
+const built = (): Stage => stage(benchDocument({ scheduleCanvasElements: { isProgressStatusMarkVisible: true } }))
 
 const scanOf = (one: Stage, uid: number): GrabScan => {
   const frame = frameOf(one.loop)
-  return scanGrabAreas(frame.geometry, uid, frame.taskGroupArea)
+  return scanGrabAreas(frame.geometry, uid, frame.taskGroupLanes)
 }
 
 const at = (one: Stage, uid: number, grabArea: string): Point => pointAnswering(scanOf(one, uid), grabArea)
@@ -89,20 +89,20 @@ const datesOf = (one: Stage, uid: number): Readonly<Record<string, string | null
     start: dayPart(task.start),
     finish: dayPart(task.finish),
     actualStart: dayPart(task.actualStart),
-    stop: dayPart(task.stop),
+    actualStop: dayPart(task.actualStop),
     actualFinish: dayPart(task.actualFinish),
-    resume: dayPart(task.resume),
+    plannedResume: dayPart(task.plannedResume),
   }
 }
 
 const lastActualDayOf = (one: Stage, uid: number): string | null => {
   const task: Task = taskIn(one.loop, uid)
-  return dayPart(task.actualFinish ?? task.stop)
+  return dayPart(task.actualFinish ?? task.actualStop)
 }
 
 const rowIdOf = (one: Stage, uid: number): string | null => {
-  const found = one.loop.document().schedule.taskGroupMembers.find((member) => member.taskUid === uid)
-  return found === undefined ? null : found.taskGroupId
+  const found = (one.loop.document().scheduleData.tasks ?? []).find((task) => task.uid === uid)
+  return found === undefined ? null : found.grs.taskGroupId
 }
 
 describe('CR-430 -- the manuscript these cases are driven by', () => {
@@ -139,20 +139,20 @@ describe('CR-430 -- the manuscript these cases are driven by', () => {
 
 describe('control -- a quotation this file leans on can go red', () => {
   it('one character off the FR-107 statement is not in the manuscript', () => {
-    expect(REQUIREMENTS).not.toContain(FR_107_ONLY_THESE.replace('だけ変えること', 'だけ変えぬこと'))
+    expect(REQUIREMENTS).not.toContain(FR_107_ONLY_THESE.replace('にだけ、実績の日付を変えること', 'にだけ、実績の日付を変えぬこと'))
   })
 })
 
 describe('PE-0 -- 日程表のどこでも, a press and a drag start no text selection', () => {
   const MODIFIER_TURNS: readonly InputModifiers[] = [
-    { ctrl: false, shift: false, alt: false, meta: false },
-    { ctrl: true, shift: false, alt: false, meta: false },
-    { ctrl: false, shift: true, alt: false, meta: false },
-    { ctrl: false, shift: false, alt: true, meta: false },
-    { ctrl: true, shift: true, alt: false, meta: false },
-    { ctrl: true, shift: false, alt: true, meta: false },
-    { ctrl: false, shift: true, alt: true, meta: false },
-    { ctrl: true, shift: true, alt: true, meta: false },
+    { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false },
+    { isCtrlPressed: true, isShiftPressed: false, isAltPressed: false, isMetaPressed: false },
+    { isCtrlPressed: false, isShiftPressed: true, isAltPressed: false, isMetaPressed: false },
+    { isCtrlPressed: false, isShiftPressed: false, isAltPressed: true, isMetaPressed: false },
+    { isCtrlPressed: true, isShiftPressed: true, isAltPressed: false, isMetaPressed: false },
+    { isCtrlPressed: true, isShiftPressed: false, isAltPressed: true, isMetaPressed: false },
+    { isCtrlPressed: false, isShiftPressed: true, isAltPressed: true, isMetaPressed: false },
+    { isCtrlPressed: true, isShiftPressed: true, isAltPressed: true, isMetaPressed: false },
   ]
 
   const places = (one: Stage): readonly { readonly what: string; readonly at: Point }[] => {
@@ -162,7 +162,7 @@ describe('PE-0 -- 日程表のどこでも, a press and a drag start no text sel
       y: (box.y0 + box.y1) / 2,
     })
     return [
-      { what: 'Task Group Area', at: mid(frame.taskGroupArea) },
+      { what: 'Task Group Lanes', at: mid(frame.taskGroupLanes) },
       { what: 'Time Ruler', at: mid(frame.ruler) },
     ]
   }
@@ -209,6 +209,7 @@ describe('PE-0 -- 日程表のどこでも, a press and a drag start no text sel
 })
 
 describe('PE-1 -- 予定の本体', () => {
+  // Spec: IMPS-1646, IMPS-1678, IMPS-425, IMPS-426
   it(`PE-1 sideways: ${cellOf('PE-1', SIDEWAYS)}`, () => {
     const one = built()
     const before = datesOf(one, BAR_UID)
@@ -217,15 +218,16 @@ describe('PE-1 -- 予定の本体', () => {
     const after = datesOf(one, BAR_UID)
     expect(after['start'], 'the plan moved').not.toBe(before['start'])
     expect(after['actualStart'], cellOf('PE-1', SIDEWAYS)).toBe(before['actualStart'])
-    expect(after['stop'], cellOf('PE-1', SIDEWAYS)).toBe(before['stop'])
+    expect(after['actualStop'], cellOf('PE-1', SIDEWAYS)).toBe(before['actualStop'])
   })
 
+  // Spec: IMPS-427, IMPS-428
   it(`PE-1 downwards: ${cellOf('PE-1', DOWNWARDS)}`, () => {
     const one = built()
     const before = datesOf(one, BAR_UID)
     const beforeTaskGroup = rowIdOf(one, BAR_UID)
     const from = at(one, BAR_UID, 'GA-9')
-    const band = frameOf(one.loop).taskGroupArea
+    const band = frameOf(one.loop).taskGroupLanes
     dragTo(one, from, from.x, from.y + (band.y1 - band.y0) / 8)
     expect(rowIdOf(one, BAR_UID), 'the Task moved to another task group').not.toBe(beforeTaskGroup)
     expect(datesOf(one, BAR_UID), cellOf('PE-1', DOWNWARDS)).toEqual(before)
@@ -241,7 +243,7 @@ describe(`PE-3 -- ${cellOf('PE-3', GRABBED)}`, () => {
     expect(after['finish'], cellOf('PE-3', SIDEWAYS)).toBe('2026-04-20')
     expect(after['start'], cellOf('PE-3', SIDEWAYS)).toBe(before['start'])
     expect(after['actualStart'], FR_107_NOT_ON_THE_SIDE).toBe(before['actualStart'])
-    expect(after['stop'], FR_107_NOT_ON_THE_SIDE).toBe(before['stop'])
+    expect(after['actualStop'], FR_107_NOT_ON_THE_SIDE).toBe(before['actualStop'])
   })
 
   it(`PE-3 sideways on the actual end: ${cellOf('PE-3', SIDEWAYS)}`, () => {
@@ -299,8 +301,8 @@ describe(`PE-7 -- ${cellOf('PE-7', GRABBED)}`, () => {
 })
 
 describe('PE-6 -- ◆ の予定', () => {
-  // WHY: the released day is not asserted: no row says whether a milestone plan
-  // WHY: reads the released position or the dragged amount (reported as a gap).
+  // Why: the released day is not asserted: no row says whether a milestone plan
+  // Why: reads the released position or the dragged amount (reported as a gap).
   it(`PE-6 sideways: ${cellOf('PE-6', SIDEWAYS)}`, () => {
     const one = built()
     const before = datesOf(one, MILESTONE_UID)
@@ -309,7 +311,7 @@ describe('PE-6 -- ◆ の予定', () => {
     expect(after['start'], cellOf('PE-6', SIDEWAYS)).not.toBe(before['start'])
     expect(after['finish'], cellOf('PE-6', SIDEWAYS)).toBe(after['start'])
     expect(after['actualStart'], FR_107_NOT_ON_THE_SIDE).toBe(before['actualStart'])
-    expect(after['stop'], FR_107_NOT_ON_THE_SIDE).toBe(before['stop'])
+    expect(after['actualStop'], FR_107_NOT_ON_THE_SIDE).toBe(before['actualStop'])
   })
 
   it(`PE-6 downwards: ${cellOf('PE-6', DOWNWARDS)}`, () => {
@@ -317,7 +319,7 @@ describe('PE-6 -- ◆ の予定', () => {
     const before = datesOf(one, MILESTONE_UID)
     const beforeTaskGroup = rowIdOf(one, MILESTONE_UID)
     const from = at(one, MILESTONE_UID, 'GA-15')
-    const band = frameOf(one.loop).taskGroupArea
+    const band = frameOf(one.loop).taskGroupLanes
     dragTo(one, from, from.x, from.y + (band.y1 - band.y0) / 8)
     expect(rowIdOf(one, MILESTONE_UID), 'the milestone moved to another task group').not.toBe(beforeTaskGroup)
     expect(datesOf(one, MILESTONE_UID), cellOf('PE-6', DOWNWARDS)).toEqual(before)
@@ -346,7 +348,7 @@ describe(`PE-8 -- ${cellOf('PE-8', GRABBED)}`, () => {
   })
 })
 
-describe('PE-10 -- 進捗マーカー（それ以外）', () => {
+describe('PE-10 -- 進捗ステータスマーク（それ以外）', () => {
   const ELSEWHERE: readonly { readonly what: string; readonly uid: number }[] = [
     { what: '実績の中', uid: WIDE_UID },
     { what: '--->', uid: ARROW_UID },
@@ -361,34 +363,37 @@ describe('PE-10 -- 進捗マーカー（それ以外）', () => {
     expect(datesOf(one, uid), `${what}: ${cellOf('PE-10', SIDEWAYS)}`).toEqual(before)
   })
 
+  // Spec: PE-10, PE-3
   it(`PE-10 during a pause moves nothing: ${T_270_PAUSED_MARKER}`, () => {
+    expect(cellOf('PE-10', GRABBED)).toBe('進捗ステータスマーク（それ以外 —— 実績の中・`--->`・◆・中断のあいだ）')
+    expect(cellOf('PE-10', SIDEWAYS)).toBe('何もしない')
     const one = built()
     const before = datesOf(one, PAUSED_UID)
     const from = at(one, PAUSED_UID, 'GA-18')
     const to = xOfDay(one.loop, april(6))
-    // WHY: a day far to the left -- the marker of this Task stands within a pixel of april(11), and
-    // WHY: a travel under the threshold is a press, which the ring of table T-021a answers instead.
+    // Why: a day far to the left -- the marker of this Task stands within a pixel of april(11), and
+    // Why: a travel under the threshold is a press, which the ring of table T-021a answers instead.
     expect(Math.abs(from.x - to), 'premise: the drag is longer than a press').toBeGreaterThan(8)
     dragTo(one, from, to)
     expect(datesOf(one, PAUSED_UID), T_270_PAUSED_MARKER).toEqual(before)
   })
 })
 
-describe('PE-11 -- フェードの掴み点', () => {
+describe('PE-11 -- スロープハンドル', () => {
   it(`PE-11 sideways: ${cellOf('PE-11', SIDEWAYS)}`, () => {
     const one = built()
-    const body = at(one, FADED_UID, 'GA-9')
+    const body = at(one, SLOPED_UID, 'GA-9')
     pressAndRelease(one, body)
-    const drawn = drawnTask(one.loop, FADED_UID)
-    expect(drawn.fadeHandles.length, 'premise: FR-075 gives the selected Task its points').toBeGreaterThan(0)
-    const before = taskIn(one.loop, FADED_UID)
-    const handle = at(one, FADED_UID, 'GA-7')
+    const drawn = drawnTask(one.loop, SLOPED_UID)
+    expect(drawn.slopeHandles.length, 'premise: FR-075 gives the selected Task its points').toBeGreaterThan(0)
+    const before = taskIn(one.loop, SLOPED_UID)
+    const handle = at(one, SLOPED_UID, 'GA-7')
     dragTo(one, handle, handle.x + frameOf(one.loop).pxPerDay * 3)
-    const after = taskIn(one.loop, FADED_UID)
+    const after = taskIn(one.loop, SLOPED_UID)
     expect(
-      [after.fadeInDays, after.fadeOutDays],
+      [after.grs.startSlopeElapsedMinutes, after.grs.finishSlopeElapsedMinutes],
       cellOf('PE-11', SIDEWAYS),
-    ).not.toEqual([before.fadeInDays, before.fadeOutDays])
+    ).not.toEqual([before.grs.startSlopeElapsedMinutes, before.grs.finishSlopeElapsedMinutes])
   })
 })
 
@@ -399,45 +404,48 @@ describe('PE-12 -- 依存線', () => {
     expect(line, 'premise: the bench draws one dependency').toBeDefined()
     const points = line!.points
     const middle = points[Math.floor(points.length / 2)]!
-    const before = JSON.stringify(one.loop.document().schedule.tasks)
+    const before = JSON.stringify(one.loop.document().scheduleData.tasks)
     dragTo(one, middle, middle.x + 60)
-    expect(JSON.stringify(one.loop.document().schedule.tasks), cellOf('PE-12', SIDEWAYS)).toBe(before)
+    expect(JSON.stringify(one.loop.document().scheduleData.tasks), cellOf('PE-12', SIDEWAYS)).toBe(before)
   })
 })
 
-describe('PE-13 -- 再開アイコン', () => {
+describe('PE-13 -- 再開マーク', () => {
   it(`PE-13 on release: ${cellOf('PE-13', ON_RELEASE)}`, () => {
     const one = built()
-    const before = JSON.stringify(one.loop.document().schedule)
+    const before = JSON.stringify(one.loop.document().scheduleData)
     pressAndRelease(one, at(one, PAUSED_UID, 'GA-20'))
-    expect(JSON.stringify(one.loop.document().schedule), cellOf('PE-13', ON_RELEASE)).toBe(before)
+    expect(JSON.stringify(one.loop.document().scheduleData), cellOf('PE-13', ON_RELEASE)).toBe(before)
   })
 
+  // Spec: IMPS-457
   it(`PE-13 sideways: ${cellOf('PE-13', SIDEWAYS)}`, () => {
     const one = built()
     dragTo(one, at(one, PAUSED_UID, 'GA-20'), xOfDay(one.loop, april(22)))
     const after = taskIn(one.loop, PAUSED_UID)
-    expect(dayPart(after.resume), cellOf('PE-13', SIDEWAYS)).toBe('2026-04-22')
-    expect(after.resumeValid, cellOf('PE-13', SIDEWAYS)).toBe(true)
+    expect(dayPart(after.plannedResume), cellOf('PE-13', SIDEWAYS)).toBe('2026-04-22')
+    expect(after.isSuspended, cellOf('PE-13', SIDEWAYS)).toBe(true)
   })
 })
 
 describe('T-270 closing -- a Task row is selected by a press that does not move', () => {
-  it.each([BAR_UID, FRESH_UID, FADED_UID])(`${T_270_SELECTS}: Task %s`, (uid) => {
+  it.each([BAR_UID, FRESH_UID, SLOPED_UID])(`${T_270_SELECTS}: Task %s`, (uid) => {
     const one = built()
     pressAndRelease(one, at(one, uid, 'GA-9'))
-    expect(drawnTask(one.loop, uid).fadeHandles.length, T_270_SELECTS).toBeGreaterThan(0)
+    expect(drawnTask(one.loop, uid).slopeHandles.length, T_270_SELECTS).toBeGreaterThan(0)
   })
 
+  // Spec: IMPS-1647
   it(`${T_270_SELECTS} -- and the one before it is replaced`, () => {
     const one = built()
-    pressAndRelease(one, at(one, FADED_UID, 'GA-9'))
+    pressAndRelease(one, at(one, SLOPED_UID, 'GA-9'))
     pressAndRelease(one, at(one, BAR_UID, 'GA-9'))
-    expect(drawnTask(one.loop, FADED_UID).fadeHandles.length, T_270_SELECTS).toBe(0)
+    expect(drawnTask(one.loop, SLOPED_UID).slopeHandles.length, T_270_SELECTS).toBe(0)
   })
 })
 
 describe('T-270 closing -- a completed Task keeps its actual when the plan is dragged', () => {
+  // Spec: IMPS-1658
   it(`${T_270_NO_OTHER_ROAD}`, () => {
     const one = built()
     const before = datesOf(one, DONE_UID)

@@ -1,6 +1,6 @@
-// DFC-2980: FR-107 table T-270 rows PE-8 / PE-10 -- a progress marker pulled with many moves.
+// File: dfc-2980-a-marker-pulled-with-many-moves-puts-the-actual.test: DFC-2980: FR-107 table T-270 rows PE-8 / PE-10 -- a progress marker pulled with many moves.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -13,6 +13,7 @@ import {
   BAR_UID,
   FRESH_UID,
   PAUSED_UID,
+  PX_PER_DAY_AT_1X,
   WIDE_UID,
   april,
   benchDocument,
@@ -28,14 +29,14 @@ import {
   type Stage,
 } from './cr-430-stage'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
-const SETTINGS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-settings.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const SETTINGS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-settings.md'), 'utf8'))
 
 const PE_8_ROW_PULLS_THE_END =
-  '| PE-8 | 進捗マーカー（`===` で実績の右に立つ。実績はダミーを含む。中断のあいだを除く）'
-const PE_10_PULLS_NOTHING = '| PE-10 | 進捗マーカー（それ以外 —— 実績の中・`--->`・◆・中断のあいだ）'
-const FOLLOW_PE_8 = '⭐ 進捗マーカーを引いているあいだ（`FR-107` の 表 T-270 の `PE-8`）は、置くことになる実績の終了を描いて示すこと（MUST）。'
-const MARKER_PULLS_AND_PRESSES = '⚠️ 進捗マーカーは押す的と引く的を兼ねるので、引く場面（`PE-8`）では追従する。'
+  '| PE-8 | 進捗ステータスマーク（`===` で実績の右に立つ。実績はダミーを含む。中断のあいだを除く）'
+const PE_10_PULLS_NOTHING = '| PE-10 | 進捗ステータスマーク（それ以外 —— 実績の中・`--->`・◆・中断のあいだ）'
+const FOLLOW_PE_8 = '進捗ステータスマークを引いている間（`FR-107` の 表 T-270 の `PE-8`）、`GRS` は、置くことになる実績の終了を描くこと。'
+const MARKER_PULLS_AND_PRESSES = '⚠️ 進捗ステータスマークは押す的と引く的を兼ねるので、引く場面（`PE-8`）では追従する。'
 const IN_1_RELEASE_COMMITS = '⚠️ **確定は 表 T-028 の `IN-1` に従う**（離した時点）。'
 const THRESHOLD_SPLITS_PRESS_FROM_PULL =
   '押した点から横か縦のどちらかへ `S-208` を超えて離せば引く、どちらも超えなければ押して離すである。'
@@ -44,12 +45,13 @@ const LP_2_MARKER_AT_END_WHEN_IT_DOES_NOT = '| LP-2 | `===` | 出す | 入らな
 const RF_1_REFERENCE_IS_THE_ACTUAL =
   '| RF-1 | する | 実績（ダミーを含む —— まだ始まっていない実績はダミーであり、幅は 表 T-240 の `DM-3`、マイルストーンはダミーの菱形） |'
 
-const GO_9_ROW_START = '| GO-9 | 進捗マーカーを引く（`FR-107` の 表 T-270 の `PE-8`） |'
-const GO_9_ACTUAL_RIGHT = '実績の右に立つときは、実績の最後の日 ＝ 離した所そのもの（`GO-3` と同じ所作）。'
-const GO_9_DUMMY_RIGHT = '未着手のダミーの右に立つときは、`actualStart` ＝ 予定の開始日'
-const GO_9_LEFT_OF_PLAN_START = '⚠️ 予定の開始より左で離したときは、予定の開始に表 T-240 の `DM-2` の長さの実績を置く'
+// Spec: GO-9
+const GO_9_ROW_START = '| GO-9 | 進捗ステータスマークを引く（`FR-107` の表 T-270 の `PE-8`） |'
+const GO_9_ACTUAL_RIGHT = '作成者が `PE-8` の実績バーの右のマークを引いて離したとき、`GRS` は、`GO-3` に従って実績の終了を置くこと。'
+const GO_9_DUMMY_RIGHT = '作成者が未着手のバーのダミーの右のマークを予定の開始以後に離したとき、`GRS` は、`GO-7` に従って実績を置くこと。'
+const GO_9_LEFT_OF_PLAN_START = '作成者が未着手のバーのダミーの右のマークを予定の開始より前に離したとき、`GRS` は、`DM-1` の位置から `GO-6` の長さの実績を置くこと（`DM-2`）。'
 
-// see S-208
+// Spec: S-208
 const DRAG_THRESHOLD_PX = (() => {
   const row = SETTINGS.split('\n').find((line) => line.startsWith('| S-208 |'))
   const found = row === undefined ? null : /\|\s*(\d+)px\b/.exec(row)
@@ -74,12 +76,19 @@ describe('DFC-2980 -- the manuscript these cases are driven by', () => {
     GO_9_ACTUAL_RIGHT,
     GO_9_DUMMY_RIGHT,
     GO_9_LEFT_OF_PLAN_START,
+    // Spec: GO-3, GO-7, GO-6
+    '作成者が実績の終了を離したとき、`GRS` は、離した位置の日時を、完了（`PA-5`）なら `actualFinish` に、進行中または中断中（`PA-2` 〜 `PA-4`）なら `actualStop` に置くこと。',
+    '作成者がダミーの終了を離したとき、`GRS` は、表 T-240 の `DM-1` の位置を `actualStart` に、離した位置を `actualStop` に一度に置くこと（進行中、`PA-2`、`FR-011`）。',
+    '時刻を表示しない間、`GRS` は、予定開始日の既定の開始時刻を `actualStart` とすること。',
+    '時刻を表示する間、`GRS` は、予定の開始の瞬間を `actualStart` とすること。',
+    '時刻を表示しない間、`GRS` は、`actualStop` を `FR-011` の床の日とすること。',
+    '時刻を表示する間、`GRS` は、`actualStart` から表 T-206 の `S-585` の稼働時間を進めた瞬間と `FR-011` の床のうち、遅い方を `actualStop` とすること。',
   ])('still says it, word for word: %s', (clause) => {
     expect(REQUIREMENTS).toContain(clause)
   })
 
   it('control -- a quotation can go red: one character off is not in the manuscript', () => {
-    expect(REQUIREMENTS).not.toContain(GO_9_ACTUAL_RIGHT.replace('離した所そのもの', ' 離した所そのもの'))
+    expect(REQUIREMENTS).not.toContain(GO_9_ACTUAL_RIGHT.replace('引いて離したとき', '引いて 離したとき'))
   })
 
   it('S-208 states the pull distance in pixels', () => {
@@ -87,18 +96,24 @@ describe('DFC-2980 -- the manuscript these cases are driven by', () => {
   })
 })
 
+/** @purity pure */
+const benchCanvasElements = (): Record<string, unknown> => ({ ...(benchDocument().documentSettings?.scheduleCanvasElements ?? {}) })
+
 const SHORT_NAME = 'Q'
 const LONG_NAME = 'Alpha that will not fit inside its own actual'
 
-// WHY: a short name lets the tentative actual grow until the name fits (table T-273 LP-1), which stands the marker inside it.
+// Why: a short name lets the tentative actual grow until the name fits (table T-273 LP-1), which stands the marker inside it.
 /** @purity pure */
 function documentWith(over: { readonly name?: string; readonly planFinish?: string; readonly zoomX?: number }): Document {
-  const base = benchDocument({ isProgressMarkerVisible: true, ...(over.zoomX === undefined ? {} : { zoomX: over.zoomX }) })
+  const base = benchDocument({
+    scheduleCanvasElements: { ...benchCanvasElements(), isProgressStatusMarkVisible: true },
+    ...(over.zoomX === undefined ? {} : { dayWidthPx: PX_PER_DAY_AT_1X * over.zoomX }),
+  })
   return {
     ...base,
-    schedule: {
-      ...base.schedule,
-      tasks: base.schedule.tasks.map((one) =>
+    scheduleData: {
+      ...base.scheduleData,
+      tasks: (base.scheduleData.tasks ?? []).map((one) =>
         one.uid === FRESH_UID || one.uid === BAR_UID
           ? {
               ...one,
@@ -146,11 +161,11 @@ interface Pull {
   readonly planStart: string | null
 }
 
-// WHY: one send() per move, as a real drag does; the bench draws a frame inside each send().
+// Why: one send() per move, as a real drag does; the bench draws a frame inside each send().
 /** @purity non-pure */
 function pull(one: Stage, uid: number, stepPx: number, releaseDay: string): Pull {
   const frame = frameOf(one.loop)
-  const pressedAt = pointAnswering(scanGrabAreas(frame.geometry, uid, frame.taskGroupArea), 'GA-18')
+  const pressedAt = pointAnswering(scanGrabAreas(frame.geometry, uid, frame.taskGroupLanes), 'GA-18')
   const releaseX = xOfDay(one.loop, releaseDay)
   const planStart = dayPart(taskIn(one.loop, uid).start)
   const direction = releaseX >= pressedAt.x ? 1 : -1
@@ -173,7 +188,7 @@ function pull(one: Stage, uid: number, stepPx: number, releaseDay: string): Pull
 /** @purity pure */
 const lastActualDayOf = (one: Stage, uid: number): string | null => {
   const task = taskIn(one.loop, uid)
-  return dayPart(task.actualFinish ?? task.stop)
+  return dayPart(task.actualFinish ?? task.actualStop)
 }
 
 /** @purity pure */
@@ -250,7 +265,7 @@ describe('PE-8 / GO-9 -- the marker right of the actual is pulled with many move
 
 describe('GO-9 -- released left of the plan start the actual is one dummy long on the plan start', () => {
   it('not started, pulled left over many moves: actualStart is the plan start and the actual is S-129 long', () => {
-    expect(SETTINGS_CONSTANTS.actualInitialDuration, 'premise: S-129 is one working day').toBe(1)
+    expect(SETTINGS_CONSTANTS.actualInitialWorkingDays, 'premise: S-129 is one working day').toBe(1)
     const built = stage(named())
     const done = pull(built, FRESH_UID, 3, april(3))
     expect(dayPart(taskIn(built.loop, FRESH_UID).actualStart), GO_9_LEFT_OF_PLAN_START).toBe(done.planStart)
@@ -269,7 +284,7 @@ describe('PE-10 -- a marker anywhere else does nothing when pulled, however many
     const before = structuredClone(taskIn(built.loop, uid))
     const unpressed = structuredClone(drawnTask(built.loop, uid))
     const frame = frameOf(built.loop)
-    const pressedAt = pointAnswering(scanGrabAreas(frame.geometry, uid, frame.taskGroupArea), 'GA-18')
+    const pressedAt = pointAnswering(scanGrabAreas(frame.geometry, uid, frame.taskGroupLanes), 'GA-18')
     const releaseX = xOfDay(built.loop, april(28))
     expect(unpressed.marker, 'premise: the task draws a marker').not.toBeNull()
     built.send(pointer('down', pressedAt.x, pressedAt.y))
@@ -285,8 +300,8 @@ describe('PE-10 -- a marker anywhere else does nothing when pulled, however many
     expect(moved, 'premise: the pull was many moves past S-208').toBeGreaterThan(2)
     const after = taskIn(built.loop, uid)
     expect(
-      [after.actualStart, after.stop, after.actualFinish, after.resume],
+      [after.actualStart, after.actualStop, after.actualFinish, after.plannedResume],
       `${what}: ${PE_10_PULLS_NOTHING}`,
-    ).toEqual([before.actualStart, before.stop, before.actualFinish, before.resume])
+    ).toEqual([before.actualStart, before.actualStop, before.actualFinish, before.plannedResume])
   })
 })

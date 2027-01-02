@@ -1,0 +1,54 @@
+{
+  "ja": {
+    "assignments": {
+      "SK-2": "Ctrl+A",
+      "SK-4": "Ctrl+C",
+      "SK-5": "Ctrl+V",
+      "SK-11": "Ctrl+S",
+      "SK-21": "Ctrl+R",
+      "MK-2": "Ctrl+{IC-102}",
+      "MK-5": "Ctrl+Shift+{IC-102}",
+      "MK-7": "Ctrl+\u30c9\u30e9\u30c3\u30b0 \uff0f \u4e2d\u30dc\u30bf\u30f3\u30c9\u30e9\u30c3\u30b0",
+      "BF-1": "Ctrl+[+] \uff0f Ctrl+-",
+      "BF-2": "Ctrl+0",
+      "IC-1": "Ctrl+O",
+      "IC-2": "Ctrl+Shift+E",
+      "IC-104": "Ctrl+Shift+-",
+      "IC-105": "Ctrl+Shift+[+]",
+      "IC-14": "Alt+- \uff0f Alt+{IC-102}",
+      "IC-15": "Alt+[+] \uff0f Alt+{IC-102}",
+      "IC-5": "Ctrl+Z",
+      "IC-6": "Ctrl+Y \uff0f Ctrl+Shift+Z",
+      "IC-117": "Ctrl+F",
+      "IC-44": "Ctrl+Shift+D"
+    },
+    "reset": "GRS \u3092\u30ea\u30bb\u30c3\u30c8\u3057\u307e\u3059\u304b\uff1f GRS \u304c\u3053\u306e\u30d6\u30e9\u30a6\u30b6\u30fc\u306b\u899a\u3048\u305f\u5024\uff08\u4f8b: \u753b\u9762\u306e\u8a00\u8a9e\uff09\u3092\u6d88\u3057\u3066\u3001\u30da\u30fc\u30b8\u3092\u8aad\u307f\u76f4\u3057\u307e\u3059\u3002\u4fdd\u5b58\u3057\u3066\u3044\u306a\u3044\u7de8\u96c6\u304c\u3042\u308c\u3070\u3001\u4fdd\u5b58\u3057\u3066\u3044\u306a\u3044\u7de8\u96c6\u3082\u5931\u308f\u308c\u307e\u3059\n\u203b \u30ea\u30bb\u30c3\u30c8\u3057\u3066\u3082\u4e0d\u5177\u5408\u304c\u76f4\u3089\u306a\u3044\u5834\u5408\u3001\u4ee5\u4e0b\u3092\u304a\u8a66\u3057\u304f\u3060\u3055\u3044\u3002\nCtrl+F5: \u518d\u8aad\u307f\u8fbc\u307f\nF12\uff08\u958b\u767a\u8005\u30c4\u30fc\u30eb\uff09\u2192 Application\uff08Firefox \u3067\u306f\u300c\u30b9\u30c8\u30ec\u30fc\u30b8\u300d\uff09\u2192 GRS \u306e\u30ed\u30fc\u30ab\u30eb\u30b9\u30c8\u30ec\u30fc\u30b8\u3092\u30af\u30ea\u30a2",
+    "fixed": "1 \u4ef6\u3092\u4fee\u6b63\u3057\u307e\u3057\u305f\u3002\u5143\u306b\u623b\u3059 1 \u56de\u3067\u76f4\u305b\u307e\u3059\u3002\u4fee\u6b63\u7d50\u679c\u3092\u30d5\u30a1\u30a4\u30eb\u306b\u53cd\u6620\u3059\u308b\u306b\u306f Ctrl+S \u3067\u30d5\u30a1\u30a4\u30eb\u3092\u4fdd\u5b58\u3057\u3066\u304f\u3060\u3055\u3044\u3002"
+  },
+  "en": {
+    "assignments": {
+      "SK-2": "Ctrl+A",
+      "SK-4": "Ctrl+C",
+      "SK-5": "Ctrl+V",
+      "SK-11": "Ctrl+S",
+      "SK-21": "Ctrl+R",
+      "MK-2": "Ctrl+{IC-102}",
+      "MK-5": "Ctrl+Shift+{IC-102}",
+      "MK-7": "Ctrl+drag or middle-button drag",
+      "BF-1": "Ctrl+[+] or Ctrl+-",
+      "BF-2": "Ctrl+0",
+      "IC-1": "Ctrl+O",
+      "IC-2": "Ctrl+Shift+E",
+      "IC-104": "Ctrl+Shift+-",
+      "IC-105": "Ctrl+Shift+[+]",
+      "IC-14": "Alt+- or Alt+{IC-102}",
+      "IC-15": "Alt+[+] or Alt+{IC-102}",
+      "IC-5": "Ctrl+Z",
+      "IC-6": "Ctrl+Y or Ctrl+Shift+Z",
+      "IC-117": "Ctrl+F",
+      "IC-44": "Ctrl+Shift+D"
+    },
+    "reset": "Reset GRS? What GRS keeps in the browser (for example, the display language) is cleared and the page is reloaded. Unsaved edits, if any, are lost too.\n* If resetting does not fix the problem, try the following.\nCtrl+F5: Reload\nF12 (developer tools) \u2192 Application (Storage in Firefox) \u2192 clear GRS's local storage",
+    "fixed": "Fixed 1. Undo reverts the fixes in one step. To write the fixes to the file, press Ctrl+S to save the file."
+  }
+}

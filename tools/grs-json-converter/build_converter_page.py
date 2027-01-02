@@ -9,16 +9,20 @@ Spec: tools/grs-json-converter/spec/grs-json-converter-spec-ja.md (JCR-3, JCR-11
 WHAT IS READ.
 - The spec itself. Table 1 (the versions) and table 4 (the words of the page) are read from it,
   so the spec is the one place they are written; the addresses of table 3 are checked against it.
+- tools/grs-json-converter/mspdi-read-omissions.mjs, mspdi-omissions.mjs and schedule-import-omission.mjs:
+  the rules shared by the conversion steps.
 - tools/grs-json-converter/alpha-to-beta.mjs: the value that recognizes an alpha file
   (ALPHA_SCHEMA_VERSION), and the module itself.
-- docs/spec/_source/grs-document.schema.json: the version of its last x-grsChanges row
-  recognizes a beta file. While x-grsChanges is empty the build stops instead of guessing.
+- tools/grs-json-converter/early-beta-to-semver.mjs: step JCS-2, inlined like the alpha module.
+- docs/spec/_source/grs-document.schema.json: the grsJsonVersion of its one x-grsChanges row in the UTC instant form
+  recognizes an early beta file (JCV-2), and the grsJsonVersion of its first row in the semver form recognizes a
+  GRS JSON 1.0.0 file (JCV-3). When the ledger cannot name those values the build stops instead of guessing (JCR-3).
 - tools/grs-json-converter/grs-json-versions.mjs: the shared module (detect, chain, name).
 - tools/grs-json-converter/converter-page-template.html: the page with @@...@@ slots.
 
 WHAT IS WRITTEN.
 - tools/grs-json-converter/grs-json-versions.json: table 1, read by the page and the command.
-- docs/grs-json-converter/index.html: one file, no network. The two modules are linked into one
+- docs/grs-json-converter/index.html: one file, no network. The modules are linked into one
   classic script (each in its own function scope; a local import becomes a variable), so the
   page needs no module loader and works from a double-clicked file. The Content-Security-Policy
   allows only the page's own style and script, by hash.
@@ -40,11 +44,16 @@ ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
 SPEC = os.path.join(HERE, 'spec', 'grs-json-converter-spec-ja.md')
 TEMPLATE = os.path.join(HERE, 'converter-page-template.html')
 ALPHA_MODULE = os.path.join(HERE, 'alpha-to-beta.mjs')
-MODULES = [ALPHA_MODULE, os.path.join(HERE, 'grs-json-versions.mjs')]
+MODULES = [os.path.join(HERE, 'mspdi-read-omissions.mjs'), os.path.join(HERE, 'mspdi-omissions.mjs'),
+           os.path.join(HERE, 'schedule-import-omission.mjs'), ALPHA_MODULE,
+           os.path.join(HERE, 'early-beta-to-semver.mjs'),
+           os.path.join(HERE, 'semver-1-to-2.mjs'), os.path.join(HERE, 'grs-json-versions.mjs')]
 SCHEMA = os.path.join(ROOT, 'docs', 'spec', '_source', 'grs-document.schema.json')
 VERSIONS_OUT = os.path.join(HERE, 'grs-json-versions.json')
 PAGE_OUT = os.path.join(ROOT, 'docs', 'grs-json-converter', 'index.html')
 UTC_INSTANT = re.compile(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$')
+# MAJOR.MINOR.PATCH without leading zeros, pre-release or build marks (IMPS-1012).
+SEMVER = re.compile(r'^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$')
 
 README_URL = 'https://github.com/GoodRelax/gr-scheduler/blob/main/tools/grs-json-converter/README.md'
 FOLDER_URL = 'https://github.com/GoodRelax/gr-scheduler/tree/main/tools/grs-json-converter'
@@ -61,6 +70,7 @@ SLOT_NAMES = {
     u'画面の名（日）': 'label',  # screen name (ja)
     u'判じるキー': 'key',  # recognizing key
     u'判じる値': 'value',  # recognizing value
+    u'ファイルの grsJsonVersion の値': 'value',  # the grsJsonVersion of the file (JCW-18)
     u'キー': 'key',  # key
     u'値': 'value',  # value
     u'ブラウザの英語の理由': 'reason',  # the browser's reason in English
@@ -109,22 +119,55 @@ def alpha_value():
     return match.group(1)
 
 
-def beta_value():
+def ledger_rows():
     changes = json.loads(read(SCHEMA)).get('x-grsChanges') or []
     if not changes:
         raise SystemExit(
-            'docs/spec/_source/grs-document.schema.json has no x-grsChanges row, so the value that recognizes '
-            'a beta file is unknown (JCR-3). Add the row to docs/spec/_source/grs-json-changes.json, run '
-            'npm run gen:schema, then build again.')
-    version = changes[-1].get('version')
-    if not isinstance(version, str) or not UTC_INSTANT.match(version):
-        raise SystemExit('the last x-grsChanges row of grs-document.schema.json has no version YYYY-MM-DDTHH:MM:SSZ: %r'
-                         % (version,))
-    return version
+            'docs/spec/_source/grs-document.schema.json has no x-grsChanges row, so the values that recognize '
+            'an early beta file and a GRS JSON 1.x or 2.x file are unknown (JCR-3). Add the row to '
+            'docs/spec/_source/grs-json-changes.json, run npm run gen:schema, then build again.')
+    return [row.get('grsJsonVersion') for row in changes if isinstance(row.get('grsJsonVersion'), str)]
 
 
-# How the value of each version of table 1 is found: never copied by hand (JCR-3).
-VALUE_SOURCES = {'alpha': alpha_value, 'beta': beta_value}
+def beta_value():
+    """JCV-2: the grsJsonVersion of the one x-grsChanges row in the UTC instant form (the CR-851 row)."""
+    instants = [version for version in ledger_rows() if UTC_INSTANT.match(version)]
+    if len(instants) != 1:
+        raise SystemExit('grs-document.schema.json has %d x-grsChanges rows whose grsJsonVersion is '
+                         'YYYY-MM-DDTHH:MM:SSZ, and the converter needs exactly one (JCR-3): %r'
+                         % (len(instants), instants))
+    return instants[0]
+
+
+def semver_value(name):
+    """JCV-3, JCV-4: the grsJsonVersion of the first x-grsChanges row of the major of the table 1 name
+    (CR-906 0 3-4, CR-943)."""
+    semvers = [version for version in ledger_rows() if SEMVER.match(version)]
+    if not semvers:
+        raise SystemExit('grs-document.schema.json has no x-grsChanges row whose grsJsonVersion is a semver '
+                         'MAJOR.MINOR.PATCH, so the value that recognizes a GRS JSON file is unknown (JCR-3)')
+    named = SEMVER.match(name)
+    if not named:
+        raise SystemExit('table 1 names the grsJsonVersion version %r, which is not MAJOR.MINOR.PATCH' % name)
+    of_major = [version for version in semvers if SEMVER.match(version).group(1) == named.group(1)]
+    if not of_major:
+        raise SystemExit('grs-document.schema.json has no x-grsChanges row of the major version of %s (JCR-3)' % name)
+    return of_major[0]
+
+
+def refuse_unlisted_majors(versions):
+    """Every major of the semver x-grsChanges rows needs its row in table 1 (JCR-3)."""
+    held = set(SEMVER.match(one['value']).group(1) for one in versions if one['key'] == 'grsJsonVersion')
+    for version in ledger_rows():
+        found = SEMVER.match(version)
+        if found and found.group(1) not in held:
+            raise SystemExit('the x-grsChanges row %s is of a major version table 1 does not hold: add the row of the '
+                             'new major version to table 1 and its step to table 2 of the converter spec, then build '
+                             'again (JCR-3)' % version)
+
+
+# How the value of each version of table 1 is found, by its recognizing key: never copied by hand (JCR-3).
+VALUE_SOURCES = {'schemaVersion': alpha_value, 'schemaVersionUtc': beta_value, 'grsJsonVersion': semver_value}
 
 
 def version_table(spec):
@@ -133,23 +176,62 @@ def version_table(spec):
         if len(cells) != 6:
             raise SystemExit('a row of table 1 must have 6 cells: %r' % cells)
         name = unquote(cells[1])
-        if name not in VALUE_SOURCES:
-            raise SystemExit('table 1 names version %r, which build_converter_page.py cannot find the value of' % name)
-        value = VALUE_SOURCES[name]()
-        if name == 'alpha' and unquote(cells[5]) != value:
+        key = unquote(cells[4])
+        if key not in VALUE_SOURCES:
+            raise SystemExit('table 1 gives version %r the key %r, which build_converter_page.py cannot find the value of'
+                             % (name, key))
+        value = semver_value(name) if key == 'grsJsonVersion' else VALUE_SOURCES[key]()
+        if key == 'schemaVersion' and unquote(cells[5]) != value:
             raise SystemExit('table 1 gives alpha the value %r, but alpha-to-beta.mjs holds %r' % (unquote(cells[5]), value))
+        if key == 'grsJsonVersion' and name != value:
+            raise SystemExit('table 1 names the semver version %r, but x-grsChanges gives %r (JCR-3)' % (name, value))
         versions.append({
             'id': unquote(cells[0]),
             'name': name,
             'label': {'en': cells[2], 'ja': cells[3]},
-            'key': unquote(cells[4]),
+            'key': key,
             'value': value,
         })
+    refuse_unlisted_majors(versions)
+    versions[-1]['textColumns'] = text_columns()
     return {
         'comment': 'Generated by tools/grs-json-converter/build_converter_page.py from table 1 of '
                    'spec/grs-json-converter-spec-ja.md. Do not edit by hand.',
         'versions': versions,
     }
+
+
+# JCR-35 (GRS IMPS-2220): the identifier columns are never cut, and a cut URL points to another page.
+IDENTIFIER_PLACES = ('/scheduleData/project/uid', '/scheduleData/tasks/*/grs/importOrigin/sourceProjectUid')
+URL_KEY = 'hyperlinkAddress'
+DEFS_PREFIX = '#/$defs/'
+
+
+def bounded_places(node, at, defs, seen, found):
+    """(place, maxLength) of every bounded text under `node`; `*` stands for each element of an array."""
+    if not isinstance(node, dict):
+        return
+    ref = node.get('$ref', '')
+    if ref.startswith(DEFS_PREFIX) and '/' not in ref[len(DEFS_PREFIX):] and ref not in seen:
+        bounded_places(defs[ref[len(DEFS_PREFIX):]], at, defs, seen | {ref}, found)
+    for key in ('allOf', 'anyOf', 'oneOf'):
+        for one in node.get(key, []):
+            bounded_places(one, at, defs, seen, found)
+    if 'maxLength' in node:
+        found.append((at, node['maxLength']))
+    for key, inner in node.get('properties', {}).items():
+        bounded_places(inner, at + '/' + key, defs, seen, found)
+    if 'items' in node:
+        bounded_places(node['items'], at + '/*', defs, seen, found)
+
+
+def text_columns():
+    """JCR-35: the text columns of scheduleData the newest version bounds, read from the schema (GRS IMPS-2220)."""
+    schema = json.loads(read(SCHEMA))
+    found = []
+    bounded_places(schema['properties']['scheduleData'], '/scheduleData', schema['$defs'], frozenset(), found)
+    return [{'place': at, 'maxLength': most, 'isUrl': at.endswith('/' + URL_KEY)}
+            for at, most in found if at not in IDENTIFIER_PLACES]
 
 
 def page_words(spec):

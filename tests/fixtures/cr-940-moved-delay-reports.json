@@ -1,0 +1,419 @@
+{
+  "recordedFrom": "before: the code without CR-940 (CR-938 head eb32bc1e), whose 200 digests equal seedsBeforeCr940; after: CR-940",
+  "seeds": [
+    { "seed": 893014, "moves": [
+      {"what": "delay T12", "before": "inProgress 5", "after": "inProgress 6", "reason": ["T12.finish 2026-03-28T00:00:00 ends 2026-03-27", "T12.start 2026-03-28T00:00:00 ends 2026-03-27", "T12.actualStart 2026-03-27T00:00:00 ends 2026-03-26"]}
+    ] },
+    { "seed": 893017, "moves": [
+      {"what": "delay T1", "before": "notStarted 2", "after": "notStarted 1", "reason": ["statusDate 2026-03-29T00:00:00 ends 2026-03-28"]},
+      {"what": "delay T4", "before": "suspendedWithResumeDate 1", "after": "-", "reason": ["statusDate 2026-03-29T00:00:00 ends 2026-03-28"]},
+      {"what": "delay T6", "before": "inProgress 7", "after": "inProgress 6", "reason": ["statusDate 2026-03-29T00:00:00 ends 2026-03-28"]},
+      {"what": "delay T9", "before": "inProgress 11", "after": "inProgress 10", "reason": ["statusDate 2026-03-29T00:00:00 ends 2026-03-28", "T9.actualStop 2026-03-11T00:00:00 ends 2026-03-10"]},
+      {"what": "finding T1 parentProgressPointOutsideLeafDescendants", "before": "{\"parentPointDay\":\"2026-03-26T00:00:00\",\"leftmostPointDay\":\"2026-03-29T00:00:00\",\"leftmostTaskUid\":10,\"rightmostPointDay\":\"2026-03-30T00:00:00\",\"rightmostTaskUid\":8,\"outsideMinutes\":960,\"parentTaskProgressToleranceWorkingDays\":1}", "after": "{\"parentPointDay\":\"2026-03-26T00:00:00\",\"leftmostPointDay\":\"2026-03-28T00:00:00\",\"leftmostTaskUid\":10,\"rightmostPointDay\":\"2026-03-29T00:00:00\",\"rightmostTaskUid\":8,\"outsideMinutes\":480,\"parentTaskProgressToleranceWorkingDays\":1}", "reason": ["statusDate 2026-03-29T00:00:00 ends 2026-03-28", "T8.finish 2026-04-13T00:00:00 ends 2026-04-12", "T8.actualStop 2026-03-29T00:00:00 ends 2026-03-28", "T10.finish 2026-05-09T00:00:00 ends 2026-05-08"]},
+      {"what": "finding T4 parentProgressPointOutsideLeafDescendants", "before": "{\"parentPointDay\":\"2026-03-28T00:00:00\",\"leftmostPointDay\":\"2026-03-29T00:00:00\",\"leftmostTaskUid\":10,\"rightmostPointDay\":\"2026-03-30T00:00:00\",\"rightmostTaskUid\":8,\"outsideMinutes\":480,\"parentTaskProgressToleranceWorkingDays\":1}", "after": "-", "reason": ["statusDate 2026-03-29T00:00:00 ends 2026-03-28", "T8.finish 2026-04-13T00:00:00 ends 2026-04-12", "T8.actualStop 2026-03-29T00:00:00 ends 2026-03-28", "T10.finish 2026-05-09T00:00:00 ends 2026-05-08"]}
+    ] },
+    { "seed": 893018, "moves": [
+      {"what": "delay T7", "before": "inProgress 5", "after": "inProgress 6", "reason": ["T7.finish 2026-04-11T00:00:00 ends 2026-04-10"]},
+      {"what": "delay T14", "before": "notStarted 8", "after": "notStarted 9", "reason": ["T14.start 2026-04-08T00:00:00 ends 2026-04-07"]}
+    ] },
+    { "seed": 893021, "moves": [
+      {"what": "delay T3", "before": "suspendedWithResumeDate 1", "after": "suspendedWithResumeDate 0", "reason": ["statusDate 2149-11-04T00:00:00 ends 2149-11-03"]},
+      {"what": "delay T4", "before": "notStarted 33", "after": "notStarted 32", "reason": ["statusDate 2149-11-04T00:00:00 ends 2149-11-03"]},
+      {"what": "delay T5", "before": "notStarted 7", "after": "notStarted 6", "reason": ["statusDate 2149-11-04T00:00:00 ends 2149-11-03"]},
+      {"what": "delay T6", "before": "inProgress 20", "after": "inProgress 19", "reason": ["statusDate 2149-11-04T00:00:00 ends 2149-11-03"]},
+      {"what": "delay T13", "before": "notStarted 4", "after": "notStarted 3", "reason": ["statusDate 2149-11-04T00:00:00 ends 2149-11-03", "T13.finish 2149-10-30T00:00:00 ends 2149-10-29"]},
+      {"what": "delay T17", "before": "notStarted 30", "after": "notStarted 29", "reason": ["statusDate 2149-11-04T00:00:00 ends 2149-11-03"]},
+      {"what": "delay T18", "before": "notStarted 25", "after": "notStarted 24", "reason": ["statusDate 2149-11-04T00:00:00 ends 2149-11-03", "T18.finish 2149-10-01T00:00:00 ends 2149-09-30"]},
+      {"what": "delay T19", "before": "suspendedWithResumeDate 1", "after": "suspendedWithResumeDate 0", "reason": ["statusDate 2149-11-04T00:00:00 ends 2149-11-03"]},
+      {"what": "finding T8 parentProgressPointOutsideLeafDescendants", "before": "-", "after": "{\"parentPointDay\":\"2149-11-04T00:00:00\",\"leftmostPointDay\":\"2149-11-03T00:00:00\",\"leftmostTaskUid\":6,\"rightmostPointDay\":\"2149-11-03T00:00:00\",\"rightmostTaskUid\":6,\"outsideMinutes\":510,\"parentTaskProgressToleranceWorkingDays\":1}", "reason": ["statusDate 2149-11-04T00:00:00 ends 2149-11-03", "T8.actualStop 2149-11-04T00:00:00 ends 2149-11-03"]}
+    ] },
+    { "seed": 893025, "moves": [
+      {"what": "delay T1", "before": "notStarted 9", "after": "notStarted 8", "reason": ["statusDate 2026-04-18T00:00:00 ends 2026-04-17"]},
+      {"what": "delay T2", "before": "notStarted 9", "after": "notStarted 8", "reason": ["statusDate 2026-04-18T00:00:00 ends 2026-04-17"]},
+      {"what": "delay T3", "before": "notStarted 32", "after": "notStarted 31", "reason": ["statusDate 2026-04-18T00:00:00 ends 2026-04-17"]},
+      {"what": "delay T4", "before": "notStarted 8", "after": "notStarted 7", "reason": ["statusDate 2026-04-18T00:00:00 ends 2026-04-17"]},
+      {"what": "delay T5", "before": "notStarted 22", "after": "notStarted 21", "reason": ["statusDate 2026-04-18T00:00:00 ends 2026-04-17", "T5.finish 2026-03-25T00:00:00 ends 2026-03-24"]},
+      {"what": "delay T6", "before": "notStarted 24", "after": "notStarted 23", "reason": ["statusDate 2026-04-18T00:00:00 ends 2026-04-17"]},
+      {"what": "delay T7", "before": "inProgress 5", "after": "inProgress 4", "reason": ["statusDate 2026-04-18T00:00:00 ends 2026-04-17"]},
+      {"what": "delay T8", "before": "inProgress 16", "after": "inProgress 15", "reason": ["statusDate 2026-04-18T00:00:00 ends 2026-04-17"]},
+      {"what": "delay T9", "before": "notStarted 30", "after": "notStarted 29", "reason": ["statusDate 2026-04-18T00:00:00 ends 2026-04-17"]},
+      {"what": "delay T11", "before": "notStarted 9", "after": "notStarted 8", "reason": ["statusDate 2026-04-18T00:00:00 ends 2026-04-17"]},
+      {"what": "delay T12", "before": "inProgress 24", "after": "inProgress 23", "reason": ["statusDate 2026-04-18T00:00:00 ends 2026-04-17"]},
+      {"what": "delay T14", "before": "notStarted 14", "after": "notStarted 13", "reason": ["statusDate 2026-04-18T00:00:00 ends 2026-04-17"]},
+      {"what": "delay T16", "before": "notStarted 4", "after": "notStarted 3", "reason": ["statusDate 2026-04-18T00:00:00 ends 2026-04-17"]},
+      {"what": "delay T17", "before": "inProgress 16", "after": "inProgress 15", "reason": ["statusDate 2026-04-18T00:00:00 ends 2026-04-17"]},
+      {"what": "delay T18", "before": "notStarted 34", "after": "notStarted 33", "reason": ["statusDate 2026-04-18T00:00:00 ends 2026-04-17"]},
+      {"what": "delay T20", "before": "notStarted 9", "after": "notStarted 8", "reason": ["statusDate 2026-04-18T00:00:00 ends 2026-04-17"]},
+      {"what": "estimate T3", "before": "2026-04-29T18:00:00", "after": "2026-04-29T00:00:00", "reason": ["statusDate 2026-04-18T00:00:00 ends 2026-04-17"]}
+    ] },
+    { "seed": 893026, "moves": [
+      {"what": "delay T9", "before": "suspendedWithResumeDate 0", "after": "-", "reason": ["statusDate 2026-04-07T00:00:00 ends 2026-04-06"]},
+      {"what": "estimate T1", "before": "2026-04-07T00:00:00", "after": "2026-04-06T00:00:00", "reason": ["statusDate 2026-04-07T00:00:00 ends 2026-04-06"]}
+    ] },
+    { "seed": 893027, "moves": [
+      {"what": "delay T5", "before": "notStarted 21", "after": "notStarted 20", "reason": ["statusDate 2026-04-14T00:00:00 ends 2026-04-13"]},
+      {"what": "delay T7", "before": "inProgress 24", "after": "inProgress 23", "reason": ["statusDate 2026-04-14T00:00:00 ends 2026-04-13", "T7.actualStop 2026-03-14T00:00:00 ends 2026-03-13"]},
+      {"what": "delay T10", "before": "notStarted 11", "after": "notStarted 10", "reason": ["statusDate 2026-04-14T00:00:00 ends 2026-04-13"]},
+      {"what": "delay T12", "before": "notStarted 16", "after": "notStarted 15", "reason": ["statusDate 2026-04-14T00:00:00 ends 2026-04-13"]},
+      {"what": "delay T13", "before": "notStarted 3", "after": "notStarted 2", "reason": ["statusDate 2026-04-14T00:00:00 ends 2026-04-13"]},
+      {"what": "delay T14", "before": "inProgress 21", "after": "inProgress 20", "reason": ["statusDate 2026-04-14T00:00:00 ends 2026-04-13"]},
+      {"what": "delay T15", "before": "notStarted 13", "after": "notStarted 12", "reason": ["statusDate 2026-04-14T00:00:00 ends 2026-04-13"]},
+      {"what": "estimate T13", "before": "2026-04-21T00:00:00", "after": "2026-04-17T16:00:00", "reason": ["statusDate 2026-04-14T00:00:00 ends 2026-04-13"]}
+    ] },
+    { "seed": 893029, "moves": [
+      {"what": "delay T6", "before": "notStarted 15", "after": "notStarted 14", "reason": ["statusDate 2026-04-03T00:00:00 ends 2026-04-02"]},
+      {"what": "delay T9", "before": "inProgress 19", "after": "inProgress 18", "reason": ["statusDate 2026-04-03T00:00:00 ends 2026-04-02"]},
+      {"what": "delay T10", "before": "inProgress 18", "after": "inProgress 17", "reason": ["statusDate 2026-04-03T00:00:00 ends 2026-04-02"]},
+      {"what": "delay T11", "before": "notStarted 14", "after": "notStarted 13", "reason": ["statusDate 2026-04-03T00:00:00 ends 2026-04-02"]},
+      {"what": "delay T12", "before": "notStarted 14", "after": "notStarted 13", "reason": ["statusDate 2026-04-03T00:00:00 ends 2026-04-02"]},
+      {"what": "delay T14", "before": "notStarted 20", "after": "notStarted 19", "reason": ["statusDate 2026-04-03T00:00:00 ends 2026-04-02", "T14.finish 2026-03-14T00:00:00 ends 2026-03-13"]},
+      {"what": "delay T17", "before": "notStarted 19", "after": "notStarted 18", "reason": ["statusDate 2026-04-03T00:00:00 ends 2026-04-02"]},
+      {"what": "delay T19", "before": "inProgress 12", "after": "inProgress 11", "reason": ["statusDate 2026-04-03T00:00:00 ends 2026-04-02", "T19.actualStop 2026-03-18T00:00:00 ends 2026-03-17"]},
+      {"what": "estimate T6", "before": "2026-04-17T17:00:00", "after": "2026-04-17T00:00:00", "reason": ["statusDate 2026-04-03T00:00:00 ends 2026-04-02"]}
+    ] },
+    { "seed": 893032, "moves": [
+      {"what": "delay T14", "before": "inProgress 17", "after": "inProgress 18", "reason": ["T14.finish 2026-03-24T00:00:00 ends 2026-03-23"]}
+    ] },
+    { "seed": 893033, "moves": [
+      {"what": "delay T3", "before": "inProgress 9", "after": "inProgress 10", "reason": ["statusDate 2026-05-01T00:00:00 ends 2026-04-30", "T3.finish 2026-04-18T00:00:00 ends 2026-04-17"]},
+      {"what": "delay T5", "before": "notStarted 0", "after": "-", "reason": ["statusDate 2026-05-01T00:00:00 ends 2026-04-30"]},
+      {"what": "delay T16", "before": "suspendedWithResumeDate 0", "after": "-", "reason": ["statusDate 2026-05-01T00:00:00 ends 2026-04-30"]},
+      {"what": "finding T16 parentProgressPointOutsideLeafDescendants", "before": "{\"parentPointDay\":\"2026-04-30T00:00:00\",\"leftmostPointDay\":\"2026-03-27T00:00:00\",\"leftmostTaskUid\":9,\"rightmostPointDay\":\"2026-03-27T00:00:00\",\"rightmostTaskUid\":9,\"outsideMinutes\":12150,\"parentTaskProgressToleranceWorkingDays\":1}", "after": "-", "reason": ["statusDate 2026-05-01T00:00:00 ends 2026-04-30"]}
+    ] },
+    { "seed": 893034, "moves": [
+      {"what": "delay T11", "before": "notStarted 25", "after": "notStarted 26", "reason": ["T11.start 2026-03-18T00:00:00 ends 2026-03-17"]}
+    ] },
+    { "seed": 893036, "moves": [
+      {"what": "delay T5", "before": "notStarted 5", "after": "notStarted 4", "reason": ["statusDate 2026-03-17T00:00:00 ends 2026-03-16"]}
+    ] },
+    { "seed": 893038, "moves": [
+      {"what": "delay T1", "before": "inProgress 11", "after": "inProgress 10", "reason": ["statusDate 2149-10-14T00:00:00 ends 2149-10-13"]},
+      {"what": "delay T2", "before": "inProgress 5", "after": "inProgress 4", "reason": ["statusDate 2149-10-14T00:00:00 ends 2149-10-13"]},
+      {"what": "delay T3", "before": "notStarted 13", "after": "notStarted 12", "reason": ["statusDate 2149-10-14T00:00:00 ends 2149-10-13"]},
+      {"what": "delay T5", "before": "notStarted 5", "after": "notStarted 4", "reason": ["statusDate 2149-10-14T00:00:00 ends 2149-10-13"]},
+      {"what": "delay T7", "before": "notStarted 3", "after": "notStarted 2", "reason": ["statusDate 2149-10-14T00:00:00 ends 2149-10-13"]},
+      {"what": "delay T9", "before": "notStarted 1", "after": "notStarted 0", "reason": ["statusDate 2149-10-14T00:00:00 ends 2149-10-13"]},
+      {"what": "finding T12 parentProgressPointOutsideLeafDescendants", "before": "{\"parentPointDay\":\"2149-10-15T00:00:00\",\"leftmostPointDay\":\"2149-10-14T00:00:00\",\"leftmostTaskUid\":15,\"rightmostPointDay\":\"2149-10-14T00:00:00\",\"rightmostTaskUid\":15,\"outsideMinutes\":510,\"parentTaskProgressToleranceWorkingDays\":1}", "after": "{\"parentPointDay\":\"2149-10-14T00:00:00\",\"leftmostPointDay\":\"2149-10-13T00:00:00\",\"leftmostTaskUid\":15,\"rightmostPointDay\":\"2149-10-13T00:00:00\",\"rightmostTaskUid\":15,\"outsideMinutes\":510,\"parentTaskProgressToleranceWorkingDays\":1}", "reason": ["statusDate 2149-10-14T00:00:00 ends 2149-10-13", "T12.actualStop 2149-10-14T00:00:00 ends 2149-10-13"]}
+    ] },
+    { "seed": 893039, "moves": [
+      {"what": "delay T1", "before": "notStarted 9", "after": "notStarted 8", "reason": ["statusDate 2026-05-01T00:00:00 ends 2026-04-30"]},
+      {"what": "delay T2", "before": "notStarted 37", "after": "notStarted 36", "reason": ["statusDate 2026-05-01T00:00:00 ends 2026-04-30"]},
+      {"what": "delay T3", "before": "notStarted 26", "after": "notStarted 25", "reason": ["statusDate 2026-05-01T00:00:00 ends 2026-04-30"]},
+      {"what": "delay T5", "before": "inProgress 43", "after": "inProgress 42", "reason": ["statusDate 2026-05-01T00:00:00 ends 2026-04-30"]},
+      {"what": "delay T6", "before": "notStarted 14", "after": "notStarted 13", "reason": ["statusDate 2026-05-01T00:00:00 ends 2026-04-30", "T6.finish 2026-04-16T00:00:00 ends 2026-04-15"]},
+      {"what": "delay T7", "before": "notStarted 38", "after": "notStarted 37", "reason": ["statusDate 2026-05-01T00:00:00 ends 2026-04-30"]},
+      {"what": "delay T8", "before": "notStarted 1", "after": "-", "reason": ["statusDate 2026-05-01T00:00:00 ends 2026-04-30"]},
+      {"what": "delay T9", "before": "notStarted 19", "after": "notStarted 18", "reason": ["statusDate 2026-05-01T00:00:00 ends 2026-04-30"]},
+      {"what": "delay T10", "before": "notStarted 35", "after": "notStarted 34", "reason": ["statusDate 2026-05-01T00:00:00 ends 2026-04-30"]},
+      {"what": "delay T11", "before": "inProgress 41", "after": "inProgress 40", "reason": ["statusDate 2026-05-01T00:00:00 ends 2026-04-30"]},
+      {"what": "estimate T2", "before": "2026-05-08T17:00:00", "after": "2026-05-07T18:00:00", "reason": ["statusDate 2026-05-01T00:00:00 ends 2026-04-30"]},
+      {"what": "estimate T3", "before": "2026-05-01T10:00:00", "after": "2026-04-30T11:00:00", "reason": ["statusDate 2026-05-01T00:00:00 ends 2026-04-30"]},
+      {"what": "estimate T9", "before": "2026-05-20T08:30:00", "after": "2026-05-15T13:30:00", "reason": ["statusDate 2026-05-01T00:00:00 ends 2026-04-30"]},
+      {"what": "end T9", "before": "7470", "after": "6990", "reason": ["statusDate 2026-05-01T00:00:00 ends 2026-04-30"]},
+      {"what": "bottleneck T3", "before": "9330/7470", "after": "8850/6990", "reason": ["statusDate 2026-05-01T00:00:00 ends 2026-04-30"]}
+    ] },
+    { "seed": 893040, "moves": [
+      {"what": "delay T3", "before": "suspendedWithResumeDate 0", "after": "-", "reason": ["statusDate 2026-03-16T00:00:00 ends 2026-03-15"]},
+      {"what": "finding T19 parentProgressPointOutsideLeafDescendants", "before": "{\"parentPointDay\":\"2026-03-02T00:00:00\",\"leftmostPointDay\":\"2026-03-14T00:00:00\",\"leftmostTaskUid\":16,\"rightmostPointDay\":\"2026-03-17T00:00:00\",\"rightmostTaskUid\":5,\"outsideMinutes\":2700,\"parentTaskProgressToleranceWorkingDays\":0}", "after": "{\"parentPointDay\":\"2026-03-02T00:00:00\",\"leftmostPointDay\":\"2026-03-14T00:00:00\",\"leftmostTaskUid\":16,\"rightmostPointDay\":\"2026-03-16T00:00:00\",\"rightmostTaskUid\":5,\"outsideMinutes\":2700,\"parentTaskProgressToleranceWorkingDays\":0}", "reason": ["statusDate 2026-03-16T00:00:00 ends 2026-03-15", "T5.actualStop 2026-03-16T00:00:00 ends 2026-03-15"]}
+    ] },
+    { "seed": 893045, "moves": [
+      {"what": "delay T3", "before": "notStarted 13", "after": "notStarted 12", "reason": ["statusDate 2026-03-31T00:00:00 ends 2026-03-30"]},
+      {"what": "delay T4", "before": "notStarted 11", "after": "notStarted 10", "reason": ["statusDate 2026-03-31T00:00:00 ends 2026-03-30"]},
+      {"what": "delay T5", "before": "notStarted 14", "after": "notStarted 13", "reason": ["statusDate 2026-03-31T00:00:00 ends 2026-03-30"]},
+      {"what": "delay T6", "before": "inProgress 2", "after": "inProgress 1", "reason": ["statusDate 2026-03-31T00:00:00 ends 2026-03-30"]},
+      {"what": "delay T7", "before": "notStarted 12", "after": "notStarted 11", "reason": ["statusDate 2026-03-31T00:00:00 ends 2026-03-30"]},
+      {"what": "delay T9", "before": "notStarted 23", "after": "notStarted 22", "reason": ["statusDate 2026-03-31T00:00:00 ends 2026-03-30"]},
+      {"what": "finding T3 parentProgressPointOutsideLeafDescendants", "before": "{\"parentPointDay\":\"2026-03-16T00:00:00\",\"leftmostPointDay\":\"2026-03-31T00:00:00\",\"leftmostTaskUid\":2,\"rightmostPointDay\":\"2026-03-31T00:00:00\",\"rightmostTaskUid\":2,\"outsideMinutes\":5580,\"parentTaskProgressToleranceWorkingDays\":4}", "after": "{\"parentPointDay\":\"2026-03-16T00:00:00\",\"leftmostPointDay\":\"2026-03-30T00:00:00\",\"leftmostTaskUid\":2,\"rightmostPointDay\":\"2026-03-30T00:00:00\",\"rightmostTaskUid\":2,\"outsideMinutes\":5100,\"parentTaskProgressToleranceWorkingDays\":4}", "reason": ["statusDate 2026-03-31T00:00:00 ends 2026-03-30"]},
+      {"what": "estimate T4", "before": "2026-04-03T17:00:00", "after": "2026-04-02T16:00:00", "reason": ["statusDate 2026-03-31T00:00:00 ends 2026-03-30"]}
+    ] },
+    { "seed": 893050, "moves": [
+      {"what": "delay T6", "before": "notStarted 14", "after": "notStarted 15", "reason": ["T6.finish 2026-03-13T00:00:00 ends 2026-03-12", "T6.start 2026-03-13T00:00:00 ends 2026-03-12"]}
+    ] },
+    { "seed": 893052, "moves": [
+      {"what": "finding T17 parentProgressPointOutsideLeafDescendants", "before": "{\"parentPointDay\":\"2026-03-05T00:00:00\",\"leftmostPointDay\":\"2026-04-28T00:00:00\",\"leftmostTaskUid\":18,\"rightmostPointDay\":\"2026-04-28T00:00:00\",\"rightmostTaskUid\":18,\"outsideMinutes\":14610,\"parentTaskProgressToleranceWorkingDays\":1}", "after": "{\"parentPointDay\":\"2026-03-05T00:00:00\",\"leftmostPointDay\":\"2026-04-27T00:00:00\",\"leftmostTaskUid\":18,\"rightmostPointDay\":\"2026-04-27T00:00:00\",\"rightmostTaskUid\":18,\"outsideMinutes\":14130,\"parentTaskProgressToleranceWorkingDays\":1}", "reason": ["T18.actualStop 2026-04-27T00:00:00 ends 2026-04-26"]}
+    ] },
+    { "seed": 893053, "moves": [
+      {"what": "delay T1", "before": "notStarted 29", "after": "notStarted 28", "reason": ["statusDate 2026-04-25T00:00:00 ends 2026-04-24"]},
+      {"what": "delay T5", "before": "inProgress 32", "after": "inProgress 31", "reason": ["statusDate 2026-04-25T00:00:00 ends 2026-04-24"]},
+      {"what": "delay T6", "before": "notStarted 35", "after": "notStarted 34", "reason": ["statusDate 2026-04-25T00:00:00 ends 2026-04-24"]},
+      {"what": "delay T7", "before": "notStarted 11", "after": "notStarted 10", "reason": ["statusDate 2026-04-25T00:00:00 ends 2026-04-24"]},
+      {"what": "delay T8", "before": "notStarted 15", "after": "notStarted 14", "reason": ["statusDate 2026-04-25T00:00:00 ends 2026-04-24"]},
+      {"what": "delay T10", "before": "notStarted 6", "after": "notStarted 5", "reason": ["statusDate 2026-04-25T00:00:00 ends 2026-04-24"]},
+      {"what": "estimate T6", "before": "2026-04-25T00:00:00", "after": "2026-04-24T00:00:00", "reason": ["statusDate 2026-04-25T00:00:00 ends 2026-04-24"]}
+    ] },
+    { "seed": 893055, "moves": [
+      {"what": "delay T7", "before": "inProgress 5", "after": "inProgress 4", "reason": ["statusDate 2149-09-27T00:00:00 ends 2149-09-26"]},
+      {"what": "delay T12", "before": "notStarted 6", "after": "notStarted 5", "reason": ["statusDate 2149-09-27T00:00:00 ends 2149-09-26"]},
+      {"what": "delay T17", "before": "notStarted 5", "after": "notStarted 4", "reason": ["statusDate 2149-09-27T00:00:00 ends 2149-09-26"]}
+    ] },
+    { "seed": 893060, "moves": [
+      {"what": "delay T2", "before": "inProgress 24", "after": "inProgress 25", "reason": ["T2.finish 2026-03-13T00:00:00 ends 2026-03-12", "T2.actualStop 2026-03-22T00:00:00 ends 2026-03-21"]},
+      {"what": "delay T7", "before": "inProgress 15", "after": "inProgress 16", "reason": ["T7.finish 2026-03-28T00:00:00 ends 2026-03-27"]},
+      {"what": "finding T1 parentProgressPointOutsideLeafDescendants", "before": "{\"parentPointDay\":\"2026-03-08T00:00:00\",\"leftmostPointDay\":\"2026-03-23T00:00:00\",\"leftmostTaskUid\":2,\"rightmostPointDay\":\"2026-04-24T00:00:00\",\"rightmostTaskUid\":12,\"outsideMinutes\":3180,\"parentTaskProgressToleranceWorkingDays\":1}", "after": "{\"parentPointDay\":\"2026-03-08T00:00:00\",\"leftmostPointDay\":\"2026-03-22T00:00:00\",\"leftmostTaskUid\":2,\"rightmostPointDay\":\"2026-04-24T00:00:00\",\"rightmostTaskUid\":12,\"outsideMinutes\":3180,\"parentTaskProgressToleranceWorkingDays\":1}", "reason": ["T2.finish 2026-03-13T00:00:00 ends 2026-03-12", "T2.actualStop 2026-03-22T00:00:00 ends 2026-03-21"]},
+      {"what": "finding T6 parentProgressPointOutsideLeafDescendants", "before": "{\"parentPointDay\":\"2026-04-25T00:00:00\",\"leftmostPointDay\":\"2026-03-23T00:00:00\",\"leftmostTaskUid\":2,\"rightmostPointDay\":\"2026-03-23T00:00:00\",\"rightmostTaskUid\":2,\"outsideMinutes\":7950,\"parentTaskProgressToleranceWorkingDays\":1}", "after": "{\"parentPointDay\":\"2026-04-25T00:00:00\",\"leftmostPointDay\":\"2026-03-22T00:00:00\",\"leftmostTaskUid\":2,\"rightmostPointDay\":\"2026-03-22T00:00:00\",\"rightmostTaskUid\":2,\"outsideMinutes\":7950,\"parentTaskProgressToleranceWorkingDays\":1}", "reason": ["T2.finish 2026-03-13T00:00:00 ends 2026-03-12", "T2.actualStop 2026-03-22T00:00:00 ends 2026-03-21"]}
+    ] },
+    { "seed": 893063, "moves": [
+      {"what": "delay T1", "before": "inProgress 26", "after": "inProgress 25", "reason": ["statusDate 2026-04-21T00:00:00 ends 2026-04-20"]},
+      {"what": "delay T3", "before": "inProgress 31", "after": "inProgress 30", "reason": ["statusDate 2026-04-21T00:00:00 ends 2026-04-20"]},
+      {"what": "delay T4", "before": "notStarted 18", "after": "notStarted 17", "reason": ["statusDate 2026-04-21T00:00:00 ends 2026-04-20"]},
+      {"what": "delay T9", "before": "notStarted 18", "after": "notStarted 17", "reason": ["statusDate 2026-04-21T00:00:00 ends 2026-04-20"]},
+      {"what": "delay T12", "before": "inProgress 31", "after": "inProgress 30", "reason": ["statusDate 2026-04-21T00:00:00 ends 2026-04-20"]},
+      {"what": "delay T15", "before": "inProgress 21", "after": "inProgress 20", "reason": ["statusDate 2026-04-21T00:00:00 ends 2026-04-20"]},
+      {"what": "delay T16", "before": "notStarted 21", "after": "notStarted 20", "reason": ["statusDate 2026-04-21T00:00:00 ends 2026-04-20"]},
+      {"what": "delay T17", "before": "suspendedWithResumeDate 1", "after": "-", "reason": ["statusDate 2026-04-21T00:00:00 ends 2026-04-20"]},
+      {"what": "delay T18", "before": "inProgress 17", "after": "inProgress 16", "reason": ["statusDate 2026-04-21T00:00:00 ends 2026-04-20"]},
+      {"what": "delay T19", "before": "inProgress 31", "after": "inProgress 30", "reason": ["statusDate 2026-04-21T00:00:00 ends 2026-04-20"]}
+    ] },
+    { "seed": 893066, "moves": [
+      {"what": "delay T1", "before": "inProgress 7", "after": "inProgress 6", "reason": ["statusDate 2026-04-18T00:00:00 ends 2026-04-17"]},
+      {"what": "delay T2", "before": "suspendedWithResumeDate 2", "after": "suspendedWithResumeDate 1", "reason": ["statusDate 2026-04-18T00:00:00 ends 2026-04-17", "T2.finish 2026-03-24T00:00:00 ends 2026-03-23"]},
+      {"what": "delay T3", "before": "inProgress 10", "after": "inProgress 9", "reason": ["statusDate 2026-04-18T00:00:00 ends 2026-04-17"]},
+      {"what": "delay T4", "before": "notStarted 15", "after": "notStarted 14", "reason": ["statusDate 2026-04-18T00:00:00 ends 2026-04-17"]},
+      {"what": "delay T5", "before": "inProgress 17", "after": "inProgress 16", "reason": ["statusDate 2026-04-18T00:00:00 ends 2026-04-17"]},
+      {"what": "delay T8", "before": "inProgress 10", "after": "inProgress 9", "reason": ["statusDate 2026-04-18T00:00:00 ends 2026-04-17"]},
+      {"what": "delay T9", "before": "notStarted 5", "after": "notStarted 4", "reason": ["statusDate 2026-04-18T00:00:00 ends 2026-04-17"]},
+      {"what": "delay T10", "before": "notStarted 12", "after": "notStarted 11", "reason": ["statusDate 2026-04-18T00:00:00 ends 2026-04-17"]}
+    ] },
+    { "seed": 893067, "moves": [
+      {"what": "delay T8", "before": "inProgress 22", "after": "inProgress 23", "reason": ["T8.finish 2026-03-24T00:00:00 ends 2026-03-23", "T8.actualStop 2026-03-30T00:00:00 ends 2026-03-29", "T8.start 2026-03-24T00:00:00 ends 2026-03-23", "T8.actualStart 2026-03-26T00:00:00 ends 2026-03-25"]}
+    ] },
+    { "seed": 893072, "moves": [
+      {"what": "delay T5", "before": "notStarted 24", "after": "notStarted 25", "reason": ["T5.finish 2149-10-12T00:00:00 ends 2149-10-11", "T5.start 2149-10-12T00:00:00 ends 2149-10-11"]}
+    ] },
+    { "seed": 893077, "moves": [
+      {"what": "delay T8", "before": "notStarted 8", "after": "notStarted 7", "reason": ["statusDate 2026-03-21T00:00:00 ends 2026-03-20"]},
+      {"what": "delay T9", "before": "inProgress 6", "after": "inProgress 5", "reason": ["statusDate 2026-03-21T00:00:00 ends 2026-03-20"]},
+      {"what": "delay T10", "before": "notStarted 5", "after": "notStarted 4", "reason": ["statusDate 2026-03-21T00:00:00 ends 2026-03-20"]},
+      {"what": "delay T15", "before": "notStarted 4", "after": "notStarted 3", "reason": ["statusDate 2026-03-21T00:00:00 ends 2026-03-20"]},
+      {"what": "delay T24", "before": "notStarted 5", "after": "notStarted 4", "reason": ["statusDate 2026-03-21T00:00:00 ends 2026-03-20"]}
+    ] },
+    { "seed": 893078, "moves": [
+      {"what": "finding T7 parentProgressPointOutsideLeafDescendants", "before": "{\"parentPointDay\":\"2026-03-30T00:00:00\",\"leftmostPointDay\":\"2026-04-26T00:00:00\",\"leftmostTaskUid\":15,\"rightmostPointDay\":\"2026-04-26T00:00:00\",\"rightmostTaskUid\":15,\"outsideMinutes\":8160,\"parentTaskProgressToleranceWorkingDays\":1}", "after": "{\"parentPointDay\":\"2026-03-30T00:00:00\",\"leftmostPointDay\":\"2026-04-25T00:00:00\",\"leftmostTaskUid\":15,\"rightmostPointDay\":\"2026-04-25T00:00:00\",\"rightmostTaskUid\":15,\"outsideMinutes\":8160,\"parentTaskProgressToleranceWorkingDays\":1}", "reason": ["statusDate 2026-04-26T00:00:00 ends 2026-04-25"]},
+      {"what": "finding T20 parentProgressPointOutsideLeafDescendants", "before": "{\"parentPointDay\":\"2026-03-10T00:00:00\",\"leftmostPointDay\":\"2026-04-26T00:00:00\",\"leftmostTaskUid\":12,\"rightmostPointDay\":\"2026-04-26T00:00:00\",\"rightmostTaskUid\":12,\"outsideMinutes\":13800,\"parentTaskProgressToleranceWorkingDays\":1}", "after": "{\"parentPointDay\":\"2026-03-10T00:00:00\",\"leftmostPointDay\":\"2026-04-25T00:00:00\",\"leftmostTaskUid\":12,\"rightmostPointDay\":\"2026-04-25T00:00:00\",\"rightmostTaskUid\":12,\"outsideMinutes\":13800,\"parentTaskProgressToleranceWorkingDays\":1}", "reason": ["statusDate 2026-04-26T00:00:00 ends 2026-04-25"]}
+    ] },
+    { "seed": 893083, "moves": [
+      {"what": "finding T9 parentProgressPointOutsideLeafDescendants", "before": "{\"parentPointDay\":\"2026-03-04T00:00:00\",\"leftmostPointDay\":\"2026-03-23T00:00:00\",\"leftmostTaskUid\":5,\"rightmostPointDay\":\"2026-03-24T00:00:00\",\"rightmostTaskUid\":15,\"outsideMinutes\":7860,\"parentTaskProgressToleranceWorkingDays\":4}", "after": "{\"parentPointDay\":\"2026-03-04T00:00:00\",\"leftmostPointDay\":\"2026-03-22T00:00:00\",\"leftmostTaskUid\":5,\"rightmostPointDay\":\"2026-03-23T00:00:00\",\"rightmostTaskUid\":15,\"outsideMinutes\":7860,\"parentTaskProgressToleranceWorkingDays\":4}", "reason": ["statusDate 2026-03-23T00:00:00 ends 2026-03-22", "T15.actualStop 2026-03-23T00:00:00 ends 2026-03-22"]}
+    ] },
+    { "seed": 893084, "moves": [
+      {"what": "delay T11", "before": "suspendedWithResumeDate 0", "after": "-", "reason": ["statusDate 2026-03-22T00:00:00 ends 2026-03-21"]},
+      {"what": "delay T20", "before": "notStarted 0", "after": "-", "reason": ["statusDate 2026-03-22T00:00:00 ends 2026-03-21"]},
+      {"what": "finding T16 parentProgressPointOutsideLeafDescendants", "before": "{\"parentPointDay\":\"2026-03-08T00:00:00\",\"leftmostPointDay\":\"2026-03-21T00:00:00\",\"leftmostTaskUid\":20,\"rightmostPointDay\":\"2026-03-22T00:00:00\",\"rightmostTaskUid\":14,\"outsideMinutes\":5760,\"parentTaskProgressToleranceWorkingDays\":1}", "after": "{\"parentPointDay\":\"2026-03-08T00:00:00\",\"leftmostPointDay\":\"2026-03-21T00:00:00\",\"leftmostTaskUid\":20,\"rightmostPointDay\":\"2026-03-21T00:00:00\",\"rightmostTaskUid\":20,\"outsideMinutes\":5760,\"parentTaskProgressToleranceWorkingDays\":1}", "reason": ["statusDate 2026-03-22T00:00:00 ends 2026-03-21", "T14.finish 2026-04-26T00:00:00 ends 2026-04-25", "T14.start 2026-04-26T00:00:00 ends 2026-04-25"]}
+    ] },
+    { "seed": 893087, "moves": [
+      {"what": "delay T7", "before": "notStarted 5", "after": "notStarted 4", "reason": ["statusDate 2026-03-17T00:00:00 ends 2026-03-16", "T7.finish 2026-03-10T00:00:00 ends 2026-03-09"]},
+      {"what": "delay T13", "before": "suspendedWithResumeDate 1", "after": "suspendedWithResumeDate 0", "reason": ["statusDate 2026-03-17T00:00:00 ends 2026-03-16"]},
+      {"what": "delay T14", "before": "notStarted 2", "after": "notStarted 1", "reason": ["statusDate 2026-03-17T00:00:00 ends 2026-03-16"]}
+    ] },
+    { "seed": 893089, "moves": [
+      {"what": "finding T8 parentProgressPointOutsideLeafDescendants", "before": "{\"parentPointDay\":\"2149-09-18T00:00:00\",\"leftmostPointDay\":\"2149-10-19T00:00:00\",\"leftmostTaskUid\":19,\"rightmostPointDay\":\"2149-10-19T00:00:00\",\"rightmostTaskUid\":19,\"outsideMinutes\":9780,\"parentTaskProgressToleranceWorkingDays\":4}", "after": "{\"parentPointDay\":\"2149-09-18T00:00:00\",\"leftmostPointDay\":\"2149-10-18T00:00:00\",\"leftmostTaskUid\":19,\"rightmostPointDay\":\"2149-10-18T00:00:00\",\"rightmostTaskUid\":19,\"outsideMinutes\":9780,\"parentTaskProgressToleranceWorkingDays\":4}", "reason": ["statusDate 2149-10-19T00:00:00 ends 2149-10-18"]}
+    ] },
+    { "seed": 893090, "moves": [
+      {"what": "delay T1", "before": "inProgress 12", "after": "inProgress 13", "reason": ["T1.finish 2026-03-15T00:00:00 ends 2026-03-14", "T1.start 2026-03-15T00:00:00 ends 2026-03-14", "T1.actualStart 2026-03-13T00:00:00 ends 2026-03-12"]},
+      {"what": "delay T21", "before": "inProgress 12", "after": "inProgress 13", "reason": ["T21.finish 2026-03-15T00:00:00 ends 2026-03-14", "T21.start 2026-03-15T00:00:00 ends 2026-03-14", "T21.actualStart 2026-03-13T00:00:00 ends 2026-03-12"]}
+    ] },
+    { "seed": 893091, "moves": [
+      {"what": "delay T1", "before": "notStarted 24", "after": "notStarted 23", "reason": ["statusDate 2026-04-18T00:00:00 ends 2026-04-17"]},
+      {"what": "delay T2", "before": "notStarted 20", "after": "notStarted 19", "reason": ["statusDate 2026-04-18T00:00:00 ends 2026-04-17"]},
+      {"what": "delay T3", "before": "notStarted 22", "after": "notStarted 21", "reason": ["statusDate 2026-04-18T00:00:00 ends 2026-04-17"]},
+      {"what": "delay T6", "before": "notStarted 16", "after": "notStarted 15", "reason": ["statusDate 2026-04-18T00:00:00 ends 2026-04-17"]},
+      {"what": "delay T7", "before": "inProgress 12", "after": "inProgress 11", "reason": ["statusDate 2026-04-18T00:00:00 ends 2026-04-17"]},
+      {"what": "delay T8", "before": "notStarted 22", "after": "notStarted 21", "reason": ["statusDate 2026-04-18T00:00:00 ends 2026-04-17"]}
+    ] },
+    { "seed": 893095, "moves": [
+      {"what": "delay T6", "before": "inProgress 2", "after": "inProgress 1", "reason": ["statusDate 2026-03-27T00:00:00 ends 2026-03-26", "T6.actualStop 2026-03-27T00:00:00 ends 2026-03-26"]},
+      {"what": "delay T7", "before": "notStarted 8", "after": "notStarted 7", "reason": ["statusDate 2026-03-27T00:00:00 ends 2026-03-26"]},
+      {"what": "finding T10 parentProgressPointOutsideLeafDescendants", "before": "{\"parentPointDay\":\"2026-03-28T00:00:00\",\"leftmostPointDay\":\"2026-03-27T00:00:00\",\"leftmostTaskUid\":11,\"rightmostPointDay\":\"2026-03-27T00:00:00\",\"rightmostTaskUid\":11,\"outsideMinutes\":480,\"parentTaskProgressToleranceWorkingDays\":0}", "after": "{\"parentPointDay\":\"2026-03-27T00:00:00\",\"leftmostPointDay\":\"2026-03-26T00:00:00\",\"leftmostTaskUid\":11,\"rightmostPointDay\":\"2026-03-26T00:00:00\",\"rightmostTaskUid\":11,\"outsideMinutes\":120,\"parentTaskProgressToleranceWorkingDays\":0}", "reason": ["statusDate 2026-03-27T00:00:00 ends 2026-03-26", "T10.actualStop 2026-03-27T00:00:00 ends 2026-03-26"]},
+      {"what": "estimate T7", "before": "2026-04-02T23:00:00", "after": "2026-04-01T16:00:00", "reason": ["statusDate 2026-03-27T00:00:00 ends 2026-03-26"]}
+    ] },
+    { "seed": 893099, "moves": [
+      {"what": "delay T13", "before": "notStarted 12", "after": "notStarted 13", "reason": ["T13.finish 2026-04-02T00:00:00 ends 2026-04-01", "T13.start 2026-04-02T00:00:00 ends 2026-04-01"]}
+    ] },
+    { "seed": 893102, "moves": [
+      {"what": "delay T18", "before": "notStarted 18", "after": "notStarted 19", "reason": ["T18.finish 2026-03-20T00:00:00 ends 2026-03-19", "T18.start 2026-03-20T00:00:00 ends 2026-03-19"]}
+    ] },
+    { "seed": 893104, "moves": [
+      {"what": "delay T2", "before": "notStarted 7", "after": "notStarted 6", "reason": ["statusDate 2026-04-01T00:00:00 ends 2026-03-31"]},
+      {"what": "delay T3", "before": "notStarted 7", "after": "notStarted 6", "reason": ["statusDate 2026-04-01T00:00:00 ends 2026-03-31"]},
+      {"what": "delay T5", "before": "notStarted 3", "after": "notStarted 2", "reason": ["statusDate 2026-04-01T00:00:00 ends 2026-03-31"]},
+      {"what": "delay T9", "before": "inProgress 4", "after": "inProgress 3", "reason": ["statusDate 2026-04-01T00:00:00 ends 2026-03-31"]},
+      {"what": "delay T10", "before": "notStarted 12", "after": "notStarted 11", "reason": ["statusDate 2026-04-01T00:00:00 ends 2026-03-31"]},
+      {"what": "delay T16", "before": "notStarted 12", "after": "notStarted 11", "reason": ["statusDate 2026-04-01T00:00:00 ends 2026-03-31"]}
+    ] },
+    { "seed": 893105, "moves": [
+      {"what": "finding T19 parentProgressPointOutsideLeafDescendants", "before": "{\"parentPointDay\":\"2026-03-04T00:00:00\",\"leftmostPointDay\":\"2026-04-10T00:00:00\",\"leftmostTaskUid\":13,\"rightmostPointDay\":\"2026-04-15T00:00:00\",\"rightmostTaskUid\":16,\"outsideMinutes\":13920,\"parentTaskProgressToleranceWorkingDays\":1}", "after": "{\"parentPointDay\":\"2026-03-04T00:00:00\",\"leftmostPointDay\":\"2026-04-10T00:00:00\",\"leftmostTaskUid\":13,\"rightmostPointDay\":\"2026-04-14T00:00:00\",\"rightmostTaskUid\":16,\"outsideMinutes\":13920,\"parentTaskProgressToleranceWorkingDays\":1}", "reason": ["T16.actualStop 2026-04-14T00:00:00 ends 2026-04-13"]}
+    ] },
+    { "seed": 893120, "moves": [
+      {"what": "delay T5", "before": "notStarted 16", "after": "notStarted 15", "reason": ["statusDate 2026-03-28T00:00:00 ends 2026-03-27"]},
+      {"what": "delay T7", "before": "notStarted 4", "after": "notStarted 3", "reason": ["statusDate 2026-03-28T00:00:00 ends 2026-03-27"]},
+      {"what": "delay T9", "before": "inProgress 8", "after": "inProgress 7", "reason": ["statusDate 2026-03-28T00:00:00 ends 2026-03-27"]},
+      {"what": "delay T11", "before": "inProgress 3", "after": "inProgress 2", "reason": ["statusDate 2026-03-28T00:00:00 ends 2026-03-27"]},
+      {"what": "delay T14", "before": "suspendedWithResumeDate 2", "after": "suspendedWithResumeDate 1", "reason": ["statusDate 2026-03-28T00:00:00 ends 2026-03-27", "T14.finish 2026-03-14T00:00:00 ends 2026-03-13"]},
+      {"what": "delay T15", "before": "notStarted 1", "after": "-", "reason": ["statusDate 2026-03-28T00:00:00 ends 2026-03-27"]},
+      {"what": "delay T16", "before": "inProgress 4", "after": "inProgress 3", "reason": ["statusDate 2026-03-28T00:00:00 ends 2026-03-27", "T16.finish 2026-03-23T00:00:00 ends 2026-03-22", "T16.actualStop 2026-03-28T00:00:00 ends 2026-03-27"]},
+      {"what": "delay T19", "before": "inProgress 14", "after": "inProgress 13", "reason": ["statusDate 2026-03-28T00:00:00 ends 2026-03-27"]},
+      {"what": "delay T20", "before": "notStarted 16", "after": "notStarted 15", "reason": ["statusDate 2026-03-28T00:00:00 ends 2026-03-27"]},
+      {"what": "estimate T5", "before": "2026-03-28T00:00:00", "after": "2026-03-27T00:00:00", "reason": ["statusDate 2026-03-28T00:00:00 ends 2026-03-27"]},
+      {"what": "estimate T20", "before": "2026-03-28T00:00:00", "after": "2026-03-27T00:00:00", "reason": ["statusDate 2026-03-28T00:00:00 ends 2026-03-27"]},
+      {"what": "end T5", "before": "7680", "after": "7200", "reason": ["statusDate 2026-03-28T00:00:00 ends 2026-03-27"]},
+      {"what": "end T20", "before": "7680", "after": "7200", "reason": ["statusDate 2026-03-28T00:00:00 ends 2026-03-27"]},
+      {"what": "bottleneck T20", "before": "7680/7680", "after": "7200/7200", "reason": ["statusDate 2026-03-28T00:00:00 ends 2026-03-27"]}
+    ] },
+    { "seed": 893121, "moves": [
+      {"what": "delay T2", "before": "notStarted 17", "after": "notStarted 16", "reason": ["statusDate 2026-04-29T00:00:00 ends 2026-04-28"]},
+      {"what": "delay T3", "before": "notStarted 17", "after": "notStarted 16", "reason": ["statusDate 2026-04-29T00:00:00 ends 2026-04-28"]},
+      {"what": "delay T5", "before": "inProgress 18", "after": "inProgress 17", "reason": ["statusDate 2026-04-29T00:00:00 ends 2026-04-28"]},
+      {"what": "delay T6", "before": "notStarted 21", "after": "notStarted 20", "reason": ["statusDate 2026-04-29T00:00:00 ends 2026-04-28"]},
+      {"what": "delay T9", "before": "notStarted 7", "after": "notStarted 6", "reason": ["statusDate 2026-04-29T00:00:00 ends 2026-04-28"]},
+      {"what": "delay T11", "before": "notStarted 5", "after": "notStarted 4", "reason": ["statusDate 2026-04-29T00:00:00 ends 2026-04-28", "T11.finish 2026-04-27T00:00:00 ends 2026-04-26"]},
+      {"what": "delay T12", "before": "suspendedWithResumeDate 1", "after": "-", "reason": ["statusDate 2026-04-29T00:00:00 ends 2026-04-28"]},
+      {"what": "finding T9 parentProgressPointOutsideLeafDescendants", "before": "{\"parentPointDay\":\"2026-04-18T00:00:00\",\"leftmostPointDay\":\"2026-04-22T00:00:00\",\"leftmostTaskUid\":11,\"rightmostPointDay\":\"2026-04-29T00:00:00\",\"rightmostTaskUid\":10,\"outsideMinutes\":960,\"parentTaskProgressToleranceWorkingDays\":1}", "after": "{\"parentPointDay\":\"2026-04-18T00:00:00\",\"leftmostPointDay\":\"2026-04-22T00:00:00\",\"leftmostTaskUid\":11,\"rightmostPointDay\":\"2026-04-28T00:00:00\",\"rightmostTaskUid\":10,\"outsideMinutes\":960,\"parentTaskProgressToleranceWorkingDays\":1}", "reason": ["statusDate 2026-04-29T00:00:00 ends 2026-04-28", "T10.finish 2026-05-19T00:00:00 ends 2026-05-18", "T11.finish 2026-04-27T00:00:00 ends 2026-04-26"]},
+      {"what": "estimate T6", "before": "2026-04-29T00:00:00", "after": "2026-04-28T00:00:00", "reason": ["statusDate 2026-04-29T00:00:00 ends 2026-04-28"]},
+      {"what": "end T6", "before": "6840", "after": "6360", "reason": ["statusDate 2026-04-29T00:00:00 ends 2026-04-28"]},
+      {"what": "bottleneck T6", "before": "6840/6840", "after": "6360/6360", "reason": ["statusDate 2026-04-29T00:00:00 ends 2026-04-28"]}
+    ] },
+    { "seed": 893123, "moves": [
+      {"what": "delay T1", "before": "suspendedWithResumeDate 1", "after": "-", "reason": ["statusDate 2149-10-02T00:00:00 ends 2149-10-01", "T1.finish 2149-11-07T00:00:00 ends 2149-11-06"]},
+      {"what": "delay T14", "before": "notStarted 10", "after": "notStarted 9", "reason": ["statusDate 2149-10-02T00:00:00 ends 2149-10-01"]}
+    ] },
+    { "seed": 893124, "moves": [
+      {"what": "delay T1", "before": "notStarted 5", "after": "notStarted 4", "reason": ["statusDate 2026-04-30T00:00:00 ends 2026-04-29"]},
+      {"what": "delay T2", "before": "notStarted 34", "after": "notStarted 33", "reason": ["statusDate 2026-04-30T00:00:00 ends 2026-04-29"]},
+      {"what": "delay T7", "before": "notStarted 31", "after": "notStarted 30", "reason": ["statusDate 2026-04-30T00:00:00 ends 2026-04-29"]},
+      {"what": "delay T9", "before": "notStarted 17", "after": "notStarted 16", "reason": ["statusDate 2026-04-30T00:00:00 ends 2026-04-29"]},
+      {"what": "delay T11", "before": "inProgress 19", "after": "inProgress 18", "reason": ["statusDate 2026-04-30T00:00:00 ends 2026-04-29"]},
+      {"what": "delay T12", "before": "inProgress 22", "after": "inProgress 21", "reason": ["statusDate 2026-04-30T00:00:00 ends 2026-04-29", "T12.finish 2026-04-05T00:00:00 ends 2026-04-04"]},
+      {"what": "delay T13", "before": "notStarted 24", "after": "notStarted 23", "reason": ["statusDate 2026-04-30T00:00:00 ends 2026-04-29", "T13.finish 2026-04-08T00:00:00 ends 2026-04-07"]},
+      {"what": "delay T15", "before": "inProgress 40", "after": "inProgress 39", "reason": ["statusDate 2026-04-30T00:00:00 ends 2026-04-29", "T15.actualStop 2026-03-14T00:00:00 ends 2026-03-13"]},
+      {"what": "delay T16", "before": "inProgress 46", "after": "inProgress 45", "reason": ["statusDate 2026-04-30T00:00:00 ends 2026-04-29", "T16.finish 2026-03-08T00:00:00 ends 2026-03-07"]},
+      {"what": "delay T17", "before": "notStarted 40", "after": "notStarted 39", "reason": ["statusDate 2026-04-30T00:00:00 ends 2026-04-29"]},
+      {"what": "delay T18", "before": "notStarted 5", "after": "notStarted 4", "reason": ["statusDate 2026-04-30T00:00:00 ends 2026-04-29"]}
+    ] },
+    { "seed": 893128, "moves": [
+      {"what": "delay T2", "before": "inProgress 3", "after": "inProgress 4", "reason": ["T2.finish 2026-03-12T00:00:00 ends 2026-03-11"]},
+      {"what": "delay T3", "before": "inProgress 8", "after": "inProgress 9", "reason": ["T3.finish 2026-03-05T00:00:00 ends 2026-03-04"]}
+    ] },
+    { "seed": 893131, "moves": [
+      {"what": "delay T3", "before": "notStarted 2", "after": "notStarted 1", "reason": ["statusDate 2026-04-03T00:00:00 ends 2026-04-02"]},
+      {"what": "delay T6", "before": "notStarted 2", "after": "notStarted 1", "reason": ["statusDate 2026-04-03T00:00:00 ends 2026-04-02"]},
+      {"what": "delay T7", "before": "notStarted 18", "after": "notStarted 17", "reason": ["statusDate 2026-04-03T00:00:00 ends 2026-04-02"]},
+      {"what": "delay T9", "before": "notStarted 6", "after": "notStarted 5", "reason": ["statusDate 2026-04-03T00:00:00 ends 2026-04-02"]},
+      {"what": "delay T12", "before": "inProgress 6", "after": "inProgress 5", "reason": ["statusDate 2026-04-03T00:00:00 ends 2026-04-02"]},
+      {"what": "finding T6 parentProgressPointOutsideLeafDescendants", "before": "{\"parentPointDay\":\"2026-04-01T00:00:00\",\"leftmostPointDay\":\"2026-04-03T00:00:00\",\"leftmostTaskUid\":13,\"rightmostPointDay\":\"2026-04-03T00:00:00\",\"rightmostTaskUid\":13,\"outsideMinutes\":960,\"parentTaskProgressToleranceWorkingDays\":1}", "after": "-", "reason": ["statusDate 2026-04-03T00:00:00 ends 2026-04-02"]},
+      {"what": "estimate T9", "before": "2026-04-06T17:00:00", "after": "2026-04-03T17:00:00", "reason": ["statusDate 2026-04-03T00:00:00 ends 2026-04-02"]}
+    ] },
+    { "seed": 893135, "moves": [
+      {"what": "delay T4", "before": "inProgress 24", "after": "inProgress 23", "reason": ["statusDate 2026-04-04T00:00:00 ends 2026-04-03"]},
+      {"what": "delay T8", "before": "notStarted 1", "after": "-", "reason": ["statusDate 2026-04-04T00:00:00 ends 2026-04-03"]},
+      {"what": "delay T10", "before": "notStarted 15", "after": "notStarted 14", "reason": ["statusDate 2026-04-04T00:00:00 ends 2026-04-03"]}
+    ] },
+    { "seed": 893140, "moves": [
+      {"what": "delay T1", "before": "notStarted 28", "after": "notStarted 27", "reason": ["statusDate 2149-11-05T00:00:00 ends 2149-11-04"]},
+      {"what": "delay T3", "before": "inProgress 31", "after": "inProgress 30", "reason": ["statusDate 2149-11-05T00:00:00 ends 2149-11-04"]},
+      {"what": "delay T4", "before": "notStarted 1", "after": "-", "reason": ["statusDate 2149-11-05T00:00:00 ends 2149-11-04"]},
+      {"what": "delay T7", "before": "notStarted 1", "after": "-", "reason": ["statusDate 2149-11-05T00:00:00 ends 2149-11-04"]},
+      {"what": "delay T12", "before": "inProgress 28", "after": "inProgress 27", "reason": ["statusDate 2149-11-05T00:00:00 ends 2149-11-04"]},
+      {"what": "delay T14", "before": "inProgress 21", "after": "inProgress 20", "reason": ["statusDate 2149-11-05T00:00:00 ends 2149-11-04", "T14.start 2149-10-04T00:00:00 ends 2149-10-03", "T14.actualStart 2149-10-10T00:00:00 ends 2149-10-09"]},
+      {"what": "delay T16", "before": "notStarted 19", "after": "notStarted 18", "reason": ["statusDate 2149-11-05T00:00:00 ends 2149-11-04"]},
+      {"what": "delay T18", "before": "notStarted 5", "after": "notStarted 4", "reason": ["statusDate 2149-11-05T00:00:00 ends 2149-11-04", "T18.finish 2149-11-01T00:00:00 ends 2149-10-31"]},
+      {"what": "delay T21", "before": "notStarted 32", "after": "notStarted 31", "reason": ["statusDate 2149-11-05T00:00:00 ends 2149-11-04"]},
+      {"what": "finding T1 parentProgressPointOutsideLeafDescendants", "before": "{\"parentPointDay\":\"2149-09-25T00:00:00\",\"leftmostPointDay\":\"2149-11-05T00:00:00\",\"leftmostTaskUid\":19,\"rightmostPointDay\":\"2149-11-05T00:00:00\",\"rightmostTaskUid\":19,\"outsideMinutes\":9660,\"parentTaskProgressToleranceWorkingDays\":1}", "after": "{\"parentPointDay\":\"2149-09-25T00:00:00\",\"leftmostPointDay\":\"2149-11-04T00:00:00\",\"leftmostTaskUid\":19,\"rightmostPointDay\":\"2149-11-04T00:00:00\",\"rightmostTaskUid\":19,\"outsideMinutes\":9150,\"parentTaskProgressToleranceWorkingDays\":1}", "reason": ["statusDate 2149-11-05T00:00:00 ends 2149-11-04", "T19.finish 2149-09-28T00:00:00 ends 2149-09-27", "T19.start 2149-09-28T00:00:00 ends 2149-09-27", "T19.actualStart 2149-10-03T00:00:00 ends 2149-10-02"]},
+      {"what": "estimate T4", "before": "2149-11-10T09:30:00", "after": "2149-11-07T00:00:00", "reason": ["statusDate 2149-11-05T00:00:00 ends 2149-11-04"]},
+      {"what": "estimate T16", "before": "2149-11-10T18:00:00", "after": "2149-11-07T17:30:00", "reason": ["statusDate 2149-11-05T00:00:00 ends 2149-11-04"]},
+      {"what": "estimate T18", "before": "2149-11-07T18:00:00", "after": "2149-11-06T23:30:00", "reason": ["statusDate 2149-11-05T00:00:00 ends 2149-11-04", "T18.finish 2149-11-01T00:00:00 ends 2149-10-31"]}
+    ] },
+    { "seed": 893144, "moves": [
+      {"what": "delay T1", "before": "notStarted 4", "after": "notStarted 3", "reason": ["statusDate 2026-03-20T00:00:00 ends 2026-03-19", "T1.finish 2026-03-16T00:00:00 ends 2026-03-15", "T1.start 2026-03-16T00:00:00 ends 2026-03-15"]},
+      {"what": "delay T9", "before": "suspendedWithResumeDate 2", "after": "suspendedWithResumeDate 1", "reason": ["statusDate 2026-03-20T00:00:00 ends 2026-03-19"]},
+      {"what": "delay T10", "before": "inProgress 4", "after": "inProgress 3", "reason": ["statusDate 2026-03-20T00:00:00 ends 2026-03-19"]},
+      {"what": "delay T11", "before": "notStarted 9", "after": "notStarted 8", "reason": ["statusDate 2026-03-20T00:00:00 ends 2026-03-19", "T11.finish 2026-03-19T00:00:00 ends 2026-03-18"]},
+      {"what": "delay T16", "before": "notStarted 11", "after": "notStarted 10", "reason": ["statusDate 2026-03-20T00:00:00 ends 2026-03-19"]},
+      {"what": "delay T19", "before": "notStarted 5", "after": "notStarted 4", "reason": ["statusDate 2026-03-20T00:00:00 ends 2026-03-19", "T19.finish 2026-03-13T00:00:00 ends 2026-03-12"]},
+      {"what": "delay T21", "before": "notStarted 2", "after": "notStarted 1", "reason": ["statusDate 2026-03-20T00:00:00 ends 2026-03-19"]}
+    ] },
+    { "seed": 893145, "moves": [
+      {"what": "delay T4", "before": "inProgress 1", "after": "inProgress 2", "reason": ["T4.finish 2026-03-29T00:00:00 ends 2026-03-28"]}
+    ] },
+    { "seed": 893146, "moves": [
+      {"what": "delay T12", "before": "notStarted 36", "after": "notStarted 37", "reason": ["T12.finish 2026-03-11T00:00:00 ends 2026-03-10", "T12.start 2026-03-11T00:00:00 ends 2026-03-10"]},
+      {"what": "delay T16", "before": "inProgress 15", "after": "inProgress 16", "reason": ["T16.finish 2026-04-09T00:00:00 ends 2026-04-08", "T16.actualStop 2026-04-13T00:00:00 ends 2026-04-12", "T16.start 2026-04-09T00:00:00 ends 2026-04-08", "T16.actualStart 2026-04-09T00:00:00 ends 2026-04-08"]}
+    ] },
+    { "seed": 893148, "moves": [
+      {"what": "delay T10", "before": "inProgress 1", "after": "inProgress 2", "reason": ["T10.finish 2026-04-21T00:00:00 ends 2026-04-20"]}
+    ] },
+    { "seed": 893153, "moves": [
+      {"what": "delay T5", "before": "inProgress 15", "after": "inProgress 16", "reason": ["T5.finish 2026-03-10T00:00:00 ends 2026-03-09"]}
+    ] },
+    { "seed": 893156, "moves": [
+      {"what": "delay T1", "before": "notStarted 19", "after": "notStarted 18", "reason": ["statusDate 2026-04-21T00:00:00 ends 2026-04-20", "T1.finish 2026-03-31T00:00:00 ends 2026-03-30"]},
+      {"what": "delay T2", "before": "inProgress 11", "after": "inProgress 10", "reason": ["statusDate 2026-04-21T00:00:00 ends 2026-04-20"]},
+      {"what": "delay T7", "before": "inProgress 6", "after": "inProgress 5", "reason": ["statusDate 2026-04-21T00:00:00 ends 2026-04-20", "T7.finish 2026-04-13T00:00:00 ends 2026-04-12"]},
+      {"what": "delay T8", "before": "inProgress 26", "after": "inProgress 25", "reason": ["statusDate 2026-04-21T00:00:00 ends 2026-04-20"]},
+      {"what": "delay T9", "before": "notStarted 19", "after": "notStarted 18", "reason": ["statusDate 2026-04-21T00:00:00 ends 2026-04-20"]},
+      {"what": "delay T10", "before": "inProgress 9", "after": "inProgress 8", "reason": ["statusDate 2026-04-21T00:00:00 ends 2026-04-20"]},
+      {"what": "delay T12", "before": "inProgress 13", "after": "inProgress 12", "reason": ["statusDate 2026-04-21T00:00:00 ends 2026-04-20"]},
+      {"what": "delay T13", "before": "inProgress 6", "after": "inProgress 5", "reason": ["statusDate 2026-04-21T00:00:00 ends 2026-04-20"]},
+      {"what": "delay T19", "before": "inProgress 7", "after": "inProgress 6", "reason": ["statusDate 2026-04-21T00:00:00 ends 2026-04-20"]},
+      {"what": "delay T20", "before": "notStarted 36", "after": "notStarted 35", "reason": ["statusDate 2026-04-21T00:00:00 ends 2026-04-20", "T20.finish 2026-03-05T00:00:00 ends 2026-03-04"]},
+      {"what": "delay T22", "before": "inProgress 17", "after": "inProgress 16", "reason": ["statusDate 2026-04-21T00:00:00 ends 2026-04-20"]},
+      {"what": "delay T23", "before": "notStarted 19", "after": "notStarted 18", "reason": ["statusDate 2026-04-21T00:00:00 ends 2026-04-20"]},
+      {"what": "finding T13 parentProgressPointOutsideLeafDescendants", "before": "{\"parentPointDay\":\"2026-04-09T00:00:00\",\"leftmostPointDay\":\"2026-04-21T00:00:00\",\"leftmostTaskUid\":4,\"rightmostPointDay\":\"2026-04-21T00:00:00\",\"rightmostTaskUid\":4,\"outsideMinutes\":3900,\"parentTaskProgressToleranceWorkingDays\":4}", "after": "{\"parentPointDay\":\"2026-04-09T00:00:00\",\"leftmostPointDay\":\"2026-04-20T00:00:00\",\"leftmostTaskUid\":4,\"rightmostPointDay\":\"2026-04-20T00:00:00\",\"rightmostTaskUid\":4,\"outsideMinutes\":3390,\"parentTaskProgressToleranceWorkingDays\":4}", "reason": ["statusDate 2026-04-21T00:00:00 ends 2026-04-20"]}
+    ] },
+    { "seed": 893157, "moves": [
+      {"what": "delay T4", "before": "notStarted 3", "after": "notStarted 4", "reason": ["statusDate 2149-10-13T00:00:00 ends 2149-10-12", "T4.finish 2149-10-08T00:00:00 ends 2149-10-07", "T4.start 2149-10-08T00:00:00 ends 2149-10-07"]}
+    ] },
+    { "seed": 893158, "moves": [
+      {"what": "finding T5 parentProgressPointOutsideLeafDescendants", "before": "{\"parentPointDay\":\"2026-03-16T00:00:00\",\"leftmostPointDay\":\"2026-04-19T00:00:00\",\"leftmostTaskUid\":4,\"rightmostPointDay\":\"2026-04-19T00:00:00\",\"rightmostTaskUid\":4,\"outsideMinutes\":9120,\"parentTaskProgressToleranceWorkingDays\":1}", "after": "{\"parentPointDay\":\"2026-03-16T00:00:00\",\"leftmostPointDay\":\"2026-04-18T00:00:00\",\"leftmostTaskUid\":4,\"rightmostPointDay\":\"2026-04-18T00:00:00\",\"rightmostTaskUid\":4,\"outsideMinutes\":9120,\"parentTaskProgressToleranceWorkingDays\":1}", "reason": ["statusDate 2026-04-19T00:00:00 ends 2026-04-18"]}
+    ] },
+    { "seed": 893159, "moves": [
+      {"what": "delay T7", "before": "inProgress 2", "after": "inProgress 1", "reason": ["statusDate 2026-03-18T00:00:00 ends 2026-03-17"]},
+      {"what": "delay T15", "before": "suspendedWithResumeDate 2", "after": "suspendedWithResumeDate 1", "reason": ["statusDate 2026-03-18T00:00:00 ends 2026-03-17"]}
+    ] },
+    { "seed": 893160, "moves": [
+      {"what": "delay T1", "before": "suspendedWithResumeDate 2", "after": "suspendedWithResumeDate 1", "reason": ["statusDate 2026-04-17T00:00:00 ends 2026-04-16"]},
+      {"what": "delay T2", "before": "suspendedWithResumeDate 1", "after": "-", "reason": ["statusDate 2026-04-17T00:00:00 ends 2026-04-16"]},
+      {"what": "delay T3", "before": "notStarted 4", "after": "notStarted 3", "reason": ["statusDate 2026-04-17T00:00:00 ends 2026-04-16", "T3.finish 2026-04-18T00:00:00 ends 2026-04-17"]},
+      {"what": "delay T4", "before": "notStarted 13", "after": "notStarted 12", "reason": ["statusDate 2026-04-17T00:00:00 ends 2026-04-16"]},
+      {"what": "delay T6", "before": "notStarted 11", "after": "notStarted 10", "reason": ["statusDate 2026-04-17T00:00:00 ends 2026-04-16"]},
+      {"what": "delay T8", "before": "inProgress 20", "after": "inProgress 19", "reason": ["statusDate 2026-04-17T00:00:00 ends 2026-04-16"]},
+      {"what": "delay T9", "before": "inProgress 23", "after": "inProgress 22", "reason": ["statusDate 2026-04-17T00:00:00 ends 2026-04-16"]},
+      {"what": "delay T10", "before": "notStarted 10", "after": "notStarted 9", "reason": ["statusDate 2026-04-17T00:00:00 ends 2026-04-16"]}
+    ] },
+    { "seed": 893162, "moves": [
+      {"what": "delay T8", "before": "inProgress 7", "after": "inProgress 8", "reason": ["T8.finish 2026-04-15T00:00:00 ends 2026-04-14", "T8.actualStop 2026-04-15T00:00:00 ends 2026-04-14"]}
+    ] },
+    { "seed": 893167, "moves": [
+      {"what": "estimate T4", "before": "2026-03-29T00:00:00", "after": "2026-03-28T00:00:00", "reason": ["statusDate 2026-03-29T00:00:00 ends 2026-03-28"]}
+    ] },
+    { "seed": 893169, "moves": [
+      {"what": "delay T8", "before": "notStarted 3", "after": "notStarted 4", "reason": ["T8.finish 2026-03-25T00:00:00 ends 2026-03-24", "T8.start 2026-03-25T00:00:00 ends 2026-03-24"]}
+    ] },
+    { "seed": 893186, "moves": [
+      {"what": "delay T1", "before": "inProgress 3", "after": "inProgress 2", "reason": ["statusDate 2026-03-18T00:00:00 ends 2026-03-17"]},
+      {"what": "delay T2", "before": "notStarted 5", "after": "notStarted 4", "reason": ["statusDate 2026-03-18T00:00:00 ends 2026-03-17"]},
+      {"what": "delay T7", "before": "notStarted 10", "after": "notStarted 9", "reason": ["statusDate 2026-03-18T00:00:00 ends 2026-03-17"]},
+      {"what": "delay T14", "before": "notStarted 5", "after": "notStarted 4", "reason": ["statusDate 2026-03-18T00:00:00 ends 2026-03-17"]},
+      {"what": "delay T17", "before": "inProgress 3", "after": "inProgress 2", "reason": ["statusDate 2026-03-18T00:00:00 ends 2026-03-17"]},
+      {"what": "estimate T14", "before": "2026-03-18T00:00:00", "after": "2026-03-17T00:00:00", "reason": ["statusDate 2026-03-18T00:00:00 ends 2026-03-17"]},
+      {"what": "end T14", "before": "1980", "after": "1500", "reason": ["statusDate 2026-03-18T00:00:00 ends 2026-03-17"]},
+      {"what": "bottleneck T14", "before": "1980/1980", "after": "1500/1500", "reason": ["statusDate 2026-03-18T00:00:00 ends 2026-03-17"]}
+    ] },
+    { "seed": 893189, "moves": [
+      {"what": "delay T3", "before": "inProgress 31", "after": "inProgress 30", "reason": ["statusDate 2026-04-21T00:00:00 ends 2026-04-20"]}
+    ] },
+    { "seed": 893195, "moves": [
+      {"what": "delay T7", "before": "inProgress 21", "after": "inProgress 22", "reason": ["T7.finish 2026-03-05T00:00:00 ends 2026-03-04", "T7.start 2026-03-05T00:00:00 ends 2026-03-04", "T7.actualStart 2026-03-08T00:00:00 ends 2026-03-07"]}
+    ] },
+    { "seed": 893198, "moves": [
+      {"what": "delay T10", "before": "notStarted 20", "after": "notStarted 19", "reason": ["statusDate 2026-03-31T00:00:00 ends 2026-03-30"]},
+      {"what": "delay T11", "before": "notStarted 17", "after": "notStarted 16", "reason": ["statusDate 2026-03-31T00:00:00 ends 2026-03-30"]},
+      {"what": "delay T14", "before": "notStarted 1", "after": "-", "reason": ["statusDate 2026-03-31T00:00:00 ends 2026-03-30", "T14.finish 2026-03-30T00:00:00 ends 2026-03-29"]},
+      {"what": "delay T15", "before": "notStarted 3", "after": "notStarted 2", "reason": ["statusDate 2026-03-31T00:00:00 ends 2026-03-30"]},
+      {"what": "delay T17", "before": "inProgress 11", "after": "inProgress 10", "reason": ["statusDate 2026-03-31T00:00:00 ends 2026-03-30"]},
+      {"what": "delay T18", "before": "notStarted 10", "after": "notStarted 9", "reason": ["statusDate 2026-03-31T00:00:00 ends 2026-03-30"]},
+      {"what": "delay T20", "before": "notStarted 6", "after": "notStarted 5", "reason": ["statusDate 2026-03-31T00:00:00 ends 2026-03-30", "T20.finish 2026-03-30T00:00:00 ends 2026-03-29"]},
+      {"what": "delay T21", "before": "suspendedWithResumeDate 1", "after": "suspendedWithResumeDate 0", "reason": ["statusDate 2026-03-31T00:00:00 ends 2026-03-30"]},
+      {"what": "estimate T18", "before": "2026-04-04T08:30:00", "after": "2026-04-01T16:00:00", "reason": ["statusDate 2026-03-31T00:00:00 ends 2026-03-30"]},
+      {"what": "finding T6 parentProgressPointOutsideLeafDescendants", "before": "-", "after": "{\"parentPointDay\":\"2026-03-31T00:00:00\",\"leftmostPointDay\":\"2026-03-30T00:00:00\",\"leftmostTaskUid\":23,\"rightmostPointDay\":\"2026-03-30T00:00:00\",\"rightmostTaskUid\":23,\"outsideMinutes\":510,\"parentTaskProgressToleranceWorkingDays\":1}", "reason": ["statusDate 2026-03-31T00:00:00 ends 2026-03-30", "T6.actualStop 2026-03-31T00:00:00 ends 2026-03-30"]}
+    ] }
+  ]
+}

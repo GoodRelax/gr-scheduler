@@ -1,4 +1,4 @@
-// DFC-3007, DFC-3008: the download page (S-350) and the overview page (S-583) point at each other, read from the committed pages. Step 5 follows the CR-823 wording (new conversation in Claude Code or Claude (chat)).
+// File: dfc-3007-dfc-3008-the-download-and-overview-pages-point-at-each-other.test: DFC-3007, DFC-3008: the download page (S-350) and the overview page (S-583) point at each other, read from the committed pages. Step 5 follows the CR-823 wording (new conversation in Claude Code or Claude (chat)).
 
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -10,6 +10,7 @@ const ABOUT = pathToFileURL(resolve('docs/about/index.html')).href
 const OVERVIEW_ADDRESS = /^https:\/\/goodrelax\.github\.io\/gr-scheduler\/about\//
 const DOWNLOAD_ADDRESS = 'https://goodrelax.github.io/gr-scheduler/download/'
 
+// Spec: S-350, S-583
 test.describe('DFC-3007: the download page wording and the install steps (JDG-2507..2510, JDG-2513, JDG-2517, CR-823)', () => {
   test('the overview button replaces GitHub, Chat or Claude Code, drag and drop only, no coming soon', async ({ page }) => {
     await page.goto(DOWNLOAD)
@@ -20,7 +21,23 @@ test.describe('DFC-3007: the download page wording and the install steps (JDG-25
       expect(found?.href, `① [${word}] opens the overview page`).toMatch(OVERVIEW_ADDRESS)
       expect(found?.target, `① [${word}] opens a new tab`).toBe('_blank')
     }
-    expect(links.some((one) => /github\.com/.test(one.href)), '① the GitHub link is gone').toBe(false)
+    // Why: JDG-2507 replaced the GitHub link beside the download button; the GoodRelax Scheduler Relay check section links the source on purpose.
+    const buttonRows = await page.evaluate(() => [...document.querySelectorAll('.cta a')].map((a) => a.getAttribute('href') ?? ''))
+    expect(buttonRows.length, '① both languages hold the row of buttons').toBe(4)
+    expect(buttonRows.some((href) => /github\.com/.test(href)), '① the GitHub link beside the download button is gone').toBe(false)
+    // Why: the only GitHub links are the source, the build steps and the GitHub CLI of the GoodRelax Scheduler Relay check section, once per language.
+    const gitHubLinks = await page.evaluate(() => [...document.querySelectorAll('a')].map((a) => ({ href: a.getAttribute('href') ?? '', section: a.closest('[data-lang]')?.getAttribute('data-lang') ?? '' })).filter((one) => /github\.com/.test(one.href)))
+    const sourceAddresses = [
+      'https://cli.github.com/',
+      'https://github.com/GoodRelax/gr-scheduler',
+      'https://github.com/GoodRelax/gr-scheduler/blob/main/.github/workflows/pages.yml',
+      'https://github.com/GoodRelax/gr-scheduler/tree/main/src/framework/mcp-relay-server',
+    ]
+    for (const lang of ['en', 'ja']) {
+      const hrefs = gitHubLinks.filter((one) => one.section === lang).map((one) => one.href).sort()
+      expect(hrefs, `① ${lang}: each GitHub link is one the GoodRelax Scheduler Relay check section means, once`).toEqual(sourceAddresses)
+    }
+    expect(gitHubLinks.length, '① no GitHub link stands outside the two languages').toBe(sourceAddresses.length * 2)
     expect(text, '③ ja (JDG-2782)').toContain('Claude のデスクトップアプリの Claude（チャット）か Claude Code で使います。')
     expect(text, '③ en (JDG-2782)').toContain('Use Claude (chat) or Claude Code in the Claude desktop app.')
     expect(text, '④ drag and drop is the only way to install').not.toContain('Install Extension')
@@ -31,7 +48,7 @@ test.describe('DFC-3007: the download page wording and the install steps (JDG-25
     expect(text, '⑥ ja').not.toContain('となる予定')
     expect(text.toLowerCase(), '⑥ en').not.toContain('coming soon')
     const headings = await page.evaluate(() => [...document.querySelectorAll('h2, h3, h4')].map((one) => (one.textContent ?? '').trim()))
-    expect(headings, '⑤ the last section says it is for the command line (JDG-2513)').toEqual(expect.arrayContaining(['コマンドラインの Claude Code から使う', 'Use it from Claude Code on the command line']))
+    expect(headings, '⑤ the last section says it is for the command line (JDG-2513)').toEqual(expect.arrayContaining(['コマンドラインの Claude Code から使う', 'Use GoodRelax Scheduler Relay from Claude Code on the command line']))
   })
 })
 

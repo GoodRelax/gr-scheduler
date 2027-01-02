@@ -1,4 +1,4 @@
-// DFC-1723: WB-10 -- the save face (U-54) and the open face (U-56) look like a window but stay faces: Esc closes them (IN-4), and IC-52 is the one close in the title row.
+// File: dfc-1723-the-save-and-open-faces-still-close-on-esc-and-keep-one-close.test: DFC-1723: WB-10 -- the save face (U-54) and the open face (U-56) look like a window but stay faces: Esc closes them (IN-4), and IC-52 is the one close in the title row.
 
 import { afterEach, describe, expect, it } from 'vitest'
 
@@ -27,7 +27,7 @@ const verticalIn = (table: string, id: string) => {
   return found
 }
 
-// WHY: each clause is cut from the manuscript as check 39 reads it, so the cases cannot drift from the words they test.
+// Why: each clause is cut from the manuscript as check 39 reads it, so the cases cannot drift from the words they test.
 const WB_10_CLOSE_ONLY = '右端に `IC-52` だけを置く —— `IC-129` 〜 `IC-131` を置かない'
 const WB_10_CLOSES_BY_IC_52 = '`IC-52` で閉じる'
 const IN_4_FACE_RUNG = '開いている面'
@@ -44,7 +44,7 @@ describe('DFC-1723 the manuscript these cases are driven by', () => {
   })
 })
 
-const ESC: KeyInput = { kind: 'key', key: 'Esc', modifiers: { ctrl: false, shift: false, alt: false, meta: false } }
+const ESC: KeyInput = { kind: 'key', key: 'Esc', modifiers: { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false } }
 
 interface Face {
   readonly name: string
@@ -91,6 +91,7 @@ describe('WB-10 / IN-4 (MUST): the faces that look like windows still close on E
       expect(byRole(built.domRoot(), face.role())).toHaveLength(0)
     })
 
+    // Spec: IMPS-1044
     it(`${face.name}: its title row holds IC-52 and none of IC-129 to IC-131 (WB-10)`, async () => {
       const built = await shellStage({ dom: true, document: here() })
       await face.open(built)

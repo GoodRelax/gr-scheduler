@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Check 57 -- a decision table covers its conditions and never overlaps.
 
-⛔ WHY THIS EXISTS. The rule is written at the end of section 1.9 (Notation)
+⛔ WHY THIS EXISTS. The rule is written at the end of section 1.12 (Notation)
 of docs/spec/01-04-requirements.md, verbatim:
 
     **条件の列と結論の列で組んだ表（決定表）は、条件の取りうる値をすべて覆い、
@@ -47,10 +47,13 @@ a decision table means adding its columns here in the same change.
 Usage:
     python check-decision-tables.py [repo-root]
 """
-import io
 import os
 import re
 import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                '..', '..', '..', 'tools'))
+import spec_files  # noqa: E402
 
 SOURCE = os.path.join('docs', 'spec', '01-04-requirements.md')
 
@@ -89,15 +92,15 @@ TABLES = [
         'conditions': [
             # 形: THREE notations, not the five `shapeKind` values of 表 T-012.
             # READ FROM 表 T-267's `HT-1`, which groups the five exactly this
-            # way -- 「矩形と矢羽根」 / 「線だけの形と端点スパン」 /
+            # way -- 「矩形と矢羽根」 / 「線だけの形とダンベル」 /
             # 「マイルストーン」 -- and from 表 T-271's closing MUST, which
-            # extends the 線だけの形 rows to 端点スパン (`SH-4`).
+            # extends the 線だけの形 rows to ダンベル (`SH-4`).
             # ⚠️ So `===` stands for SH-1 and SH-2, `--->` for SH-3 and SH-4,
             # and ◆ for SH-5.
             (u'形', [u'`===`', u'`--->`', u'◆']),
-            # マーカー: the progress marker is drawn or it is not.
+            # マーク: the progress mark is drawn or it is not (JDG-3372, CR-918).
             # READ FROM 表 T-273's own column and 表 T-270's `PE-8` and `PE-10`.
-            (u'マーカー', [u'出す', u'出さない']),
+            (u'マーク', [u'出す', u'出さない']),
             # 入る: the predicate 表 T-273's closing defines as a MUST
             # (「入る」とは ... 基準の幅以下であることとすること) -- true or false.
             (u'入る', [u'入る', u'入らない']),
@@ -124,9 +127,9 @@ def say(message):
     sys.stdout.write(message.encode(enc, 'replace').decode(enc) + '\n')
 
 
-def read_lines(path):
+def read_lines(path, root):
     """Normalize on read -- this tree mixes CRLF and LF."""
-    text = io.open(path, 'rb').read().decode('utf-8')
+    text = spec_files.read_spec_file(path, root)
     return text.replace('\r\n', '\n').split('\n')
 
 
@@ -252,11 +255,11 @@ def check_matrix(table, header, rows, condition, faults):
 def main(argv):
     root = argv[1] if len(argv) > 1 else '.'
     path = os.path.join(root, SOURCE)
-    if not os.path.exists(path):
+    if not spec_files.spec_file_exists(path, os.path.abspath(root)):
         say(u'FAIL     %s is missing -- check 57 cannot read its rule.'
             % SOURCE.replace(os.sep, '/'))
         return 1
-    lines = read_lines(path)
+    lines = read_lines(path, os.path.abspath(root))
     rel = SOURCE.replace(os.sep, '/')
 
     rule_at = None
@@ -267,7 +270,7 @@ def main(argv):
     if rule_at is None:
         say(u'FAIL     the rule this check enforces is GONE from %s: no line '
             u'holds 「%s」. ⛔ Either restore it at the end of '
-            u'section 1.9 or delete this check -- a guard that cannot find its '
+            u'section 1.12 or delete this check -- a guard that cannot find its '
             u'rule must not pass.' % (rel, ANCHOR))
         return 1
 

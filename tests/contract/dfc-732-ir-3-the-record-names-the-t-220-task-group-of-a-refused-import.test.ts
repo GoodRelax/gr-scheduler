@@ -1,6 +1,6 @@
-// DFC-732 spec-only cases: T-263 IR-3 -- while a notice told for a refused import stands, every frame line of the record carries the T-220 row that refused it.
+// File: dfc-732-ir-3-the-record-names-the-t-220-task-group-of-a-refused-import.test: Contract tests: while a notification of a refused import stands, every frame line of the record carries the T-220 row that refused it.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -19,16 +19,16 @@ import type { Document } from '../../src/entity/document-model/document/document
 import { frameLoop, type FrameEnvironment, type FrameLoop, type ScreenWiring } from '../../src/framework/single-html-shell/frame-loop'
 import { bare, specTable, unbroken } from './spec-table'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
-// see IR-3
+// Spec: IR-3
 const IR_3_ROW_ID =
-  '出ている通知ごとに、その理由の行 ID（表 T-233 の `RS-` の行、または Chapter 6.1 の 表 T-220 の行）を書くこと（MUST）'
+  '`GRS` は、出ている通知ごとに、通知の理由の行 ID（表 T-233 の `RS-` の行、または Chapter 6.1 の 表 T-220 の行）を書くこと'
 const IR_3_READABLE =
-  '⚠️ 取り込みを拒んだ通知は 表 T-220 の行を運ぶ（`FR-076`、表 T-035 の `AG-9a`）—— 記録からも、検証のどの行で拒んだかが読める'
-// see T-233
+  '⚠️ インポートを拒んだ通知は 表 T-220 の行を運ぶ（`FR-076`、表 T-035 の `AG-9a`）—— 記録からも、検証のどの行で拒んだかが読める'
+// Spec: IMPS-1134
 const T_233_CARRIES_THE_ROW =
-  '⭐ ⇒ 取り込みの検証が拒んだとき、`NT-1` の通知が運ぶ理由は、拒んだ 表 T-220 の行の行 ID とすること（MUST）'
+  '`GRS` が `FR-023` の検証で表 T-220 の違反を理由に文書を断るとき、`GRS` は、`NT-1` の通知と `Agent API` の拒否（表 T-035 の `AG-9a`）に違反した行の ID を使うこと。`GRS` は、表 T-220 の行 ID で `FR-038` の辞書から理由と次の一手を取り、表 T-233 の行に振り替えないこと。'
 
 const rowOf = (table: string, id: string) => {
   const found = specTable(table).rows.find((one) => one.id === id)
@@ -38,7 +38,7 @@ const rowOf = (table: string, id: string) => {
 
 type Json = Record<string, any>
 
-const TEMPLATE_TEXT = readFileSync(
+const TEMPLATE_TEXT = readRepoFile(
   join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'),
   'utf8',
 )
@@ -50,21 +50,22 @@ function decoded(json: Json): Document {
   return read.document
 }
 
-// WHY: IV-23 (T-220) wants exactly one TaskVisual per Task, so a file that draws one Task twice is refused by that row.
-const REFUSING_ROW = 'IV-23'
-function fileRefusedByIv23(): Json {
+const REFUSING_ROW = 'IV-24'
+function fileRefusedByIv24(): Json {
   const json = templateJson()
-  const visuals = json['schedule']['taskVisuals'] as Json[]
-  const first = visuals[0]
-  if (first === undefined) throw new Error('premise: the template holds a task visual')
-  visuals.push(structuredClone(first))
+  const weekDay = (json['scheduleData']['calendars'] as Json[])[0]?.['weekDays']?.[1] as Json | undefined
+  if (weekDay === undefined) throw new Error('premise: the template holds a calendar week day')
+  weekDay['workingTimes'] = [
+    { fromTime: '09:00:00', toTime: '12:00:00' },
+    { fromTime: '11:00:00', toTime: '13:00:00' },
+  ]
   return json
 }
 
 const SCREEN: FrameEnvironment = { width: 1000, height: 700, appHeaderHeight: 56, scrollbarThickness: 8 }
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
-// see SK-10
+// Spec: SK-10
 function openKey(): KeyInput {
   const cell = rowOf('T-036', 'SK-10').by['割当'] ?? ''
   const parts = [...(cell.split('／')[0] ?? '').matchAll(/`([^`]+)`/g)].map((span) => span[1] ?? '')
@@ -74,7 +75,7 @@ function openKey(): KeyInput {
   return {
     kind: 'key',
     key: last,
-    modifiers: { ctrl: named('Ctrl'), shift: named('Shift'), alt: named('Alt'), meta: named('Cmd') },
+    modifiers: { isCtrlPressed: named('Ctrl'), isShiftPressed: named('Shift'), isAltPressed: named('Alt'), isMetaPressed: named('Cmd') },
   }
 }
 
@@ -87,7 +88,7 @@ const recordPart = (): ScreenPart =>
     taskGroupId: null,
     resourceUid: null,
     dividerPanel: null,
-    noticeDismissKey: null,
+    notificationDismissKey: null,
   }) as ScreenPart
 
 const realRaf = (globalThis as { requestAnimationFrame?: unknown }).requestAnimationFrame
@@ -161,7 +162,7 @@ function bench(): Bench {
       return Promise.resolve({ ok: true })
     },
   }
-  const loop = frameLoop({ showSvg: () => undefined } as never, decoded(templateJson()), SCREEN, wiring, store, undefined, clipboard)
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as never, decoded(templateJson()), SCREEN, wiring, store, undefined, clipboard)
   frames()
   return {
     loop,
@@ -177,8 +178,8 @@ function bench(): Bench {
       frames()
     },
     raiseStanding: (reason) => {
-      // WHY: the only public raise seam of the loop; the cast hands it a T-220 row, which its type does not name.
-      loop.raiseStartupNotice(reason as never)
+      // Why: the only public raise seam of the loop; the cast hands it a T-220 row, which its type does not name.
+      loop.raiseStartupNotification(reason as never)
       frames()
     },
     handOver: (text) => {
@@ -211,7 +212,7 @@ describe('DFC-732 premise -- the clauses these cases press still stand', () => {
   })
 })
 
-async function recordedWhileANoticeStands(reason: string): Promise<string> {
+async function recordedWhileANotificationStands(reason: string): Promise<string> {
   const one = bench()
   one.pressRecordEntrance()
   one.frames()
@@ -224,63 +225,63 @@ async function recordedWhileANoticeStands(reason: string): Promise<string> {
 }
 
 describe(`T-263 IR-3 -- ${IR_3_ROW_ID}`, () => {
-  it('a frame line drawn while a notice stands writes the row id that notice carries, a T-220 row included', async () => {
-    const lines = frameLinesOf(await recordedWhileANoticeStands(REFUSING_ROW))
-    const withNotice = lines.filter((line) => Number(valueIn(line, 'notices')) > 0)
-    expect(withNotice.length, 'premise: a frame line was written while the notice stood').toBeGreaterThan(0)
-    for (const line of withNotice) {
-      expect((valueIn(line, 'noticeReasons') ?? '').split(','), IR_3_ROW_ID).toContain(REFUSING_ROW)
+  it('a frame line drawn while a notification stands writes the row id that notification carries, a T-220 row included', async () => {
+    const lines = frameLinesOf(await recordedWhileANotificationStands(REFUSING_ROW))
+    const withNotification = lines.filter((line) => Number(valueIn(line, 'notifications')) > 0)
+    expect(withNotification.length, 'premise: a frame line was written while the notification stood').toBeGreaterThan(0)
+    for (const line of withNotification) {
+      expect((valueIn(line, 'notificationReasons') ?? '').split(','), IR_3_ROW_ID).toContain(REFUSING_ROW)
     }
   })
 
-  it('a frame line carries as many reasons as the notices it counts, and "-" when none stands', async () => {
-    for (const line of frameLinesOf(await recordedWhileANoticeStands(REFUSING_ROW))) {
-      const reasons = valueIn(line, 'noticeReasons')
-      const many = Number(valueIn(line, 'notices'))
+  it('a frame line carries as many reasons as the notifications it counts, and "-" when none stands', async () => {
+    for (const line of frameLinesOf(await recordedWhileANotificationStands(REFUSING_ROW))) {
+      const reasons = valueIn(line, 'notificationReasons')
+      const many = Number(valueIn(line, 'notifications'))
       if (many === 0) expect(reasons, IR_3_ROW_ID).toBe('-')
       else expect((reasons ?? '').split(',').length, IR_3_ROW_ID).toBe(many)
     }
   })
 
-  it('a frame line drawn before the notice names no reason', async () => {
-    const first = frameLinesOf(await recordedWhileANoticeStands(REFUSING_ROW))[0]
+  it('a frame line drawn before the notification names no reason', async () => {
+    const first = frameLinesOf(await recordedWhileANotificationStands(REFUSING_ROW))[0]
     expect(first).toBeDefined()
-    expect(Number(valueIn(first ?? '', 'notices'))).toBe(0)
-    expect(valueIn(first ?? '', 'noticeReasons')).toBe('-')
+    expect(Number(valueIn(first ?? '', 'notifications'))).toBe(0)
+    expect(valueIn(first ?? '', 'notificationReasons')).toBe('-')
   })
 })
 
 describe(`T-233 closing / T-263 IR-3 -- ${IR_3_READABLE}`, () => {
-  it('premise: a file that breaks IV-23 is refused before the open chooser and the document is kept', async () => {
+  it('premise: a file that breaks IV-24 is refused before the open chooser and the document is kept', async () => {
     const one = bench()
     const before = one.loop.document()
     one.loop.receiveInput(openKey())
     one.frames()
     await settle()
-    one.handOver(JSON.stringify(fileRefusedByIv23()))
+    one.handOver(JSON.stringify(fileRefusedByIv24()))
     await settle()
     one.frames()
-    expect(JSON.stringify(one.views[one.views.length - 1]?.openModal ?? null), 'OP-5: FR-023 runs before OP-3').not.toContain('Open Chooser')
+    expect(JSON.stringify(one.views[one.views.length - 1]?.openModal ?? null), 'OP-5: FR-023 runs before OP-3').not.toContain('Open As Dialog')
     expect(one.loop.document()).toBe(before)
   })
 
-  // see DFC-732, T-233
-  it('DFC-732: a refused import leaves an NT-1 notice standing whose reason is the T-220 row, and the record names it', async () => {
+  // Spec: T-233
+  it('DFC-732: a refused import leaves an NT-1 notification standing whose reason is the T-220 row, and the record names it', async () => {
     const one = bench()
     one.pressRecordEntrance()
     one.frames()
     one.loop.receiveInput(openKey())
     one.frames()
     await settle()
-    one.handOver(JSON.stringify(fileRefusedByIv23()))
+    one.handOver(JSON.stringify(fileRefusedByIv24()))
     await settle()
     one.frames()
     one.pressRecordEntrance()
     const record = one.records[one.records.length - 1] ?? ''
-    const withNotice = frameLinesOf(record).filter((line) => Number(valueIn(line, 'notices')) > 0)
-    expect(withNotice.length, T_233_CARRIES_THE_ROW).toBeGreaterThan(0)
-    for (const line of withNotice) {
-      expect((valueIn(line, 'noticeReasons') ?? '').split(','), IR_3_READABLE).toContain(REFUSING_ROW)
+    const withNotification = frameLinesOf(record).filter((line) => Number(valueIn(line, 'notifications')) > 0)
+    expect(withNotification.length, T_233_CARRIES_THE_ROW).toBeGreaterThan(0)
+    for (const line of withNotification) {
+      expect((valueIn(line, 'notificationReasons') ?? '').split(','), IR_3_READABLE).toContain(REFUSING_ROW)
     }
   })
 })

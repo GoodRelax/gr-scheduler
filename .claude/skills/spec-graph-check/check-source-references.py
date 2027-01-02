@@ -120,9 +120,30 @@ def self_test():
         for line in red + notes:
             sys.stdout.write('  %s\n' % line)
         return 1
+    # CR-851: a dotted column path follows a typed column (`Box.style` is
+    # `BoxStyle`, `BoxStyle.fill` points at Paint by $ref) and a nested
+    # object; an array and an unknown leaf do not resolve.
+    entities = [
+        {'name': 'Box', 'columns': [
+            {'name': 'style', 'type': '`BoxStyle`'},
+            {'name': 'links', 'type': '`Paint[]`'}]},
+        {'name': 'BoxStyle', 'columns': [
+            {'name': 'fill', 'type': 'object',
+             'schema': {'$ref': '#/$defs/Paint'}},
+            {'name': 'font', 'type': 'object', 'columns': [
+                {'name': 'sizePx', 'type': 'integer'}]}]},
+        {'name': 'Paint', 'columns': [{'name': 'color', 'type': 'string'}]}]
+    paths = sr.column_paths(entities)['Box']
+    want_in = {'style', 'style.fill.color', 'style.font.sizePx'}
+    want_out = {'style.fill.nope', 'links.color', 'fillColor'}
+    if not want_in <= paths or paths & want_out:
+        sys.stdout.write('FAIL     check 83 self-test: dotted paths %s\n'
+                         % sorted(paths))
+        return 1
     sys.stdout.write('OK       check 83 self-test: each red status, a retired '
                      'id missing from retired.py and a stale exemption red; an '
-                     'exempted reference passes; a retired citation is a note\n')
+                     'exempted reference passes; a retired citation is a note; '
+                     'a dotted column path follows typed and nested columns\n')
     return 0
 
 

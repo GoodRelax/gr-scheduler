@@ -1,7 +1,5 @@
-// Contract test: table T-250 SD-3 -- the fileFlow manuscript (T-290) against advanceScreenSession.
+// File: state-machine-file-flow.contract.test: Contract test: table T-250 SD-3 -- the fileFlow manuscript (T-290) against advanceScreenSession.
 
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
@@ -11,8 +9,9 @@ import {
   type ScreenSession,
   type SessionEvent,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
-import { NO_EFFECTS } from '../../src/use-case/advance-screen-session/session-step'
+import { NO_EFFECTS } from '../../src/use-case/step-by-table/step-by-table'
 import { branchHolds } from './guard-language'
+import { currentStateFieldOf, readStateMachineView } from './state-machine-manuscript'
 
 type Loose = Record<string, unknown>
 type RawGuard = { readonly name?: string; readonly not?: boolean; readonly in?: string }
@@ -45,7 +44,7 @@ type RawRegion = {
 }
 
 const REGIONS = (
-  JSON.parse(readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'state-machines.json'), 'utf8')) as {
+  readStateMachineView() as {
     readonly regions: readonly RawRegion[]
   }
 ).regions
@@ -57,11 +56,11 @@ function regionNamed(name: string): RawRegion {
 }
 
 const FLOW = regionNamed('fileFlow')
-const OTHER_REGIONS = ['screen', 'notices', 'gesture'] as const
+const OTHER_REGIONS = ['screen', 'notifications', 'gesture'] as const
 
-// see T-290
+// Spec: T-290
 function fieldOf(machineName: string): string {
-  return machineName.replace(/Machine$/, '')
+  return currentStateFieldOf(machineName)
 }
 
 function branchesOf(cell: RawCell | undefined): readonly RawBranch[] {
@@ -89,28 +88,36 @@ function withFlow(fields: Loose): ScreenSession {
   return { ...regionsOf(emptyScreenSession), fileFlow: { ...flowOf(emptyScreenSession), ...fields } } as unknown as ScreenSession
 }
 
-// see QN-1, QN-4, QN-5, QN-11, NT-7
+// Spec: QN-1, QN-4, QN-5, QN-11, NT-7
 function question(row: string): Loose {
   return { manner: 'NT-7', question: row, items: [{ name: 'Task A', isShownOnAnotherTaskGroup: false }] }
 }
 
 const CHANGE_WRITES: Loose = { kind: 'changeDocument', writes: [[{ kind: 'CM-35' }]], created: null }
 const START_NEW: Loose = { kind: 'startNewDocument' }
-// see FR-153
+// Spec: FR-153
 const RESET_GRS: Loose = { kind: 'resetGrs' }
 const CANDIDATES = [{ currentUid: 1, currentName: 'Task A', incomingUid: 7, incomingName: 'Task A' }]
-// see FR-155
+// Spec: FR-155
 const FIX_BUNDLE: readonly Loose[] = [{ fixRow: 'FA-11', taskUid: 3 }]
 
 const FILE_OPERATION_VALUES: Readonly<Record<string, readonly Loose[]>> = {
   idle: [{}],
-  // WHY: OP-15 -- the 'baseline' route opens the OP-2 file chooser and reads the chosen file to overlay it (MUST).
+  // Spec: OP-15, OP-2
   readingDocumentFile: ['chooser', 'drop', 'reopen', 'baseline', 'handed'].map((openRoute) => ({ openRoute })),
-  awaitingOpenChoice: [{}],
+  awaitingOpenChoice: [{ incomingFile: { fileName: 'next.json', byteLength: 120, documentTitle: null } }],
   awaitingDiscardAnswer: [{}],
   importingDocument: [{}],
   awaitingMergeMapping: [{ mergeCandidates: CANDIDATES, unreadColumns: ['Cost'] }],
+  // Spec: FR-382, IMPS-2014
+  awaitingBrokenSpotsAnswer: ['chooser', 'drop'].map((openRoute) => ({ openRoute, unreadColumns: ['colour'], leftOutTaskNames: ['Design', null], cutTexts: [{ holderKind: 'Task', holderName: 'Design', holderNumber: 1, column: 'Task.name', characterCount: 600, characterLimit: 512 }], leftOutHyperlinkUrls: [] })),
+  leavingOutBrokenSpots: ['chooser', 'drop', 'reopen', 'baseline'].map((openRoute) => ({ openRoute })),
   writingDocumentFile: [{ fixBundle: null }, { fixBundle: FIX_BUNDLE }],
+  // Spec: OP-24, IMPS-1033
+  awaitingImportLimitationsAcceptance: ['chooser', 'drop', 'reopen', 'baseline'].map((openRoute) => ({
+    openRoute, incomingFile: { fileName: 'next.xml', byteLength: 120, documentTitle: null }, question: question('QN-5'),
+  })),
+  awaitingExportLimitationsAcceptance: [{ writeForm: { kind: 'export', format: 'IO-1' } }],
 }
 
 const CONFIRMATION_VALUES: Readonly<Record<string, readonly Loose[]>> = {
@@ -124,11 +131,12 @@ const CONFIRMATION_VALUES: Readonly<Record<string, readonly Loose[]>> = {
   ],
 }
 
-// see MG-11, MG-14, RS-73
+// Spec: MG-11, MG-14, RS-73
 const ROOT_VALUES: readonly Loose[] = [
-  { openedFileName: null, droppedTaskNames: [], missingTaskNames: [], reportedCounts: [] },
-  { openedFileName: 'plan.xml', droppedTaskNames: ['Task B', null], missingTaskNames: [], reportedCounts: [] },
-  { openedFileName: 'plan.xml', droppedTaskNames: [], missingTaskNames: ['Task M'], reportedCounts: [{ reason: 'RS-14', count: 3 }] },
+  { openedFileName: null, skippedPredecessorLinks: [], droppedTaskNames: [], missingTaskNames: [], exceptionDaysWithUnreadTimes: [], reportedCounts: [] },
+  { openedFileName: 'plan.xml', skippedPredecessorLinks: [], droppedTaskNames: ['Task B', null], missingTaskNames: [], exceptionDaysWithUnreadTimes: [], reportedCounts: [] },
+  { openedFileName: 'plan.xml', skippedPredecessorLinks: [], droppedTaskNames: [], missingTaskNames: ['Task M'], exceptionDaysWithUnreadTimes: [], reportedCounts: [{ reason: 'RS-14', count: 3 }] },
+  { openedFileName: 'plan.xml', skippedPredecessorLinks: [], droppedTaskNames: [], missingTaskNames: [], exceptionDaysWithUnreadTimes: [{ fromDate: '2027-01-11T00:00:00', name: null }], reportedCounts: [] },
 ]
 
 function machine(name: string): RawMachine {
@@ -162,7 +170,7 @@ function crossedSessions(): { name: string; session: ScreenSession }[] {
             const cfValue = { kind: cf.key, ...cfCarried }
             out.push({
               name: `${op.key}${describeValue(opValue)} & ${cf.key}${describeValue(cfValue)} & root${i}`,
-              session: withFlow({ ...root, fileOperationState: opValue, confirmationState: cfValue }),
+              session: withFlow({ ...root, currentFileOperationState: opValue, currentConfirmationState: cfValue }),
             })
           }
         }
@@ -173,14 +181,18 @@ function crossedSessions(): { name: string; session: ScreenSession }[] {
 }
 
 const EVENT_VARIANTS: Readonly<Record<string, readonly Loose[]>> = {
-  // WHY: OP-15 (T-290 openRoute) -- `baseline` is the pre-change-plan entrance when no plan is overlaid.
+  // Why: OP-15 (T-290 openRoute) -- `baseline` is the pre-change-plan entrance when no plan is overlaid.
   documentOpenAsked: ['chooser', 'drop', 'reopen', 'baseline'].map((openRoute) => ({ openRoute })),
   agentDocumentHanded: [{}],
-  // see FR-155, SX-3
+  // Spec: OP-22
+  agentReopenAsked: [{}],
+  // Spec: FR-155, SX-3
   documentFileWriteAsked: [
     { writeForm: { kind: 'save' }, fixBundle: null },
     { writeForm: { kind: 'export', format: 'MF-1' }, fixBundle: null },
-    { writeForm: { kind: 'beforeFixOverwrite' }, fixBundle: FIX_BUNDLE },
+    // Spec: IMPS-1033
+    { writeForm: { kind: 'export', format: 'IO-1' }, fixBundle: null },
+    { writeForm: { kind: 'save' }, fixBundle: FIX_BUNDLE },
     { writeForm: { kind: 'beforeFixBackup' }, fixBundle: FIX_BUNDLE },
   ],
   openChoiceAnswered: ['replace', 'merge', 'baseline'].map((openChoice) => ({ openChoice, question: question('QN-5') })),
@@ -189,24 +201,40 @@ const EVENT_VARIANTS: Readonly<Record<string, readonly Loose[]>> = {
   changeQuestionRaised: [{ question: question('QN-1'), owedAction: CHANGE_WRITES }],
   newDocumentEntryPressed: [{ question: question('QN-5') }],
   grsResetEntryPressed: [{ question: question('QN-11') }],
-  flowSurfaceClosed: ['U-56', 'U-61', 'U-62', 'U-30'].map((surfaceName) => ({ surfaceName })),
-  documentFileRead: [{ question: question('QN-5'), incomingFile: { fileName: 'next.json', byteLength: 120, documentTitle: null } }],
+  flowSurfaceClosed: ['U-56', 'U-61', 'U-62', 'U-72', 'U-73', 'U-30'].map((surfaceName) => ({ surfaceName })),
+  // Why: isReplacePermitted is read on the agentReopen road only (OP-22); both values walk every road.
+  // Spec: OP-24
+  documentFileRead: [false, true].flatMap((isReplacePermitted) => ['IO-2', 'IO-1'].map((documentFormat) => ({
+    question: question('QN-5'), incomingFile: { fileName: 'next.json', byteLength: 120, documentTitle: null }, isReplacePermitted, documentFormat,
+  }))),
+  limitationsAccepted: [{}],
+  // Spec: OP-4, OP-9
+  baselineQuestionRaised: [{ question: question('QN-22') }, { question: question('QN-23') }],
+  missingReferenceQuestionRaised: [{ question: question('QN-30') }],
   documentOpenFailed: [{}],
   mergeMappingAsked: [{ mergeCandidates: CANDIDATES, unreadColumns: ['Notes'] }],
-  documentOpenLanded: [
-    { droppedTaskNames: ['Task C', null], missingTaskNames: [], reportedCounts: [], openedFileName: 'next.xml', openChoice: 'replace' },
-    { droppedTaskNames: ['Task C'], missingTaskNames: ['Task M'], reportedCounts: [], openedFileName: null, openChoice: 'merge' },
-    { droppedTaskNames: [], missingTaskNames: ['Task M', null], reportedCounts: [], openedFileName: null, openChoice: 'merge' },
-    { droppedTaskNames: [], missingTaskNames: [], reportedCounts: [], openedFileName: 'next.xml', openChoice: 'baseline' },
-    { droppedTaskNames: [], missingTaskNames: [], reportedCounts: [], openedFileName: null, openChoice: 'replace' },
-    { droppedTaskNames: [], missingTaskNames: [], reportedCounts: [{ reason: 'RS-51', count: 2 }], openedFileName: null, openChoice: 'merge' },
+  brokenSpotsAsked: [
+    { unreadColumns: ['colour'], leftOutTaskNames: ['Design'], cutTexts: [], leftOutHyperlinkUrls: [] },
+    { unreadColumns: [], leftOutTaskNames: [null], cutTexts: [{ holderKind: 'Task', holderName: 'Design', holderNumber: 1, column: 'Task.name', characterCount: 600, characterLimit: 512 }], leftOutHyperlinkUrls: [{ holderKind: 'Task', holderName: 'Design', holderNumber: 1, column: 'Task.name', characterCount: 600, characterLimit: 512 }] },
+  ],
+  brokenSpotsAccepted: [{}],
+  documentOpenApplied: [
+    { skippedPredecessorLinks: [], removedParentReferences: [], skippedBaselines: [], droppedTaskNames: ['Task C', null], missingTaskNames: [], exceptionDaysWithUnreadTimes: [], reportedCounts: [], openedFileName: 'next.xml', openChoice: 'replace', isHandedDocument: false },
+    { skippedPredecessorLinks: [], removedParentReferences: [], skippedBaselines: [], droppedTaskNames: ['Task C'], missingTaskNames: ['Task M'], exceptionDaysWithUnreadTimes: [], reportedCounts: [], openedFileName: null, openChoice: 'merge', isHandedDocument: true },
+    { skippedPredecessorLinks: [], removedParentReferences: [], skippedBaselines: [], droppedTaskNames: [], missingTaskNames: ['Task M', null], exceptionDaysWithUnreadTimes: [], reportedCounts: [], openedFileName: null, openChoice: 'merge', isHandedDocument: false },
+    { skippedPredecessorLinks: [], removedParentReferences: [], skippedBaselines: [], droppedTaskNames: [], missingTaskNames: [], exceptionDaysWithUnreadTimes: [], reportedCounts: [], openedFileName: 'next.xml', openChoice: 'baseline', isHandedDocument: false },
+    { skippedPredecessorLinks: [], removedParentReferences: [], skippedBaselines: [], droppedTaskNames: [], missingTaskNames: [], exceptionDaysWithUnreadTimes: [], reportedCounts: [], openedFileName: null, openChoice: 'replace', isHandedDocument: true },
+    { skippedPredecessorLinks: [], removedParentReferences: [], skippedBaselines: [], droppedTaskNames: [], missingTaskNames: [], exceptionDaysWithUnreadTimes: [], reportedCounts: [{ reason: 'RS-51', count: 2 }], openedFileName: null, openChoice: 'merge', isHandedDocument: false },
+    { skippedPredecessorLinks: [], removedParentReferences: [], skippedBaselines: [], droppedTaskNames: [], missingTaskNames: [], exceptionDaysWithUnreadTimes: [{ fromDate: '2027-01-11T00:00:00', name: null }], reportedCounts: [], openedFileName: 'next.xml', openChoice: 'replace', isHandedDocument: false },
+    { skippedPredecessorLinks: [], removedParentReferences: [{ childName: 'Basic design', parentUid: 7 }], skippedBaselines: [], droppedTaskNames: [], missingTaskNames: [], exceptionDaysWithUnreadTimes: [], reportedCounts: [], openedFileName: 'next.xml', openChoice: 'replace', isHandedDocument: false },
+    { skippedPredecessorLinks: [], removedParentReferences: [], skippedBaselines: [{ taskName: 'Design', start: '2027-02-30T08:00:00', finish: null }], droppedTaskNames: [], missingTaskNames: [], exceptionDaysWithUnreadTimes: [], reportedCounts: [], openedFileName: 'next.xml', openChoice: 'replace', isHandedDocument: false },
   ],
   overwriteQuestionRaised: [{ question: question('QN-4') }],
   documentFileSaved: [{ openedFileName: 'saved.xml' }, { openedFileName: null }],
   diagnosticFixBackupSaved: [{}],
   documentFileWriteEnded: [{}],
-  documentEditLanded: [{}],
-  newDocumentLanded: [{}],
+  documentEditApplied: [{}],
+  newDocumentApplied: [{}],
   startupDocumentHeld: [{}],
 }
 
@@ -245,27 +273,35 @@ function firing(flow: Loose, event: Loose): { machines: Fired[]; root: RawBranch
   return { machines, root: pick(FLOW.root.transitions[type], flow, event) }
 }
 
-// see T-290, OP-3, FR-022, NT-7
+// Spec: T-290, OP-22
+const openRouteOf = (event: Loose): unknown =>
+  event['type'] === 'agentDocumentHanded' ? 'handed' : event['type'] === 'agentReopenAsked' ? 'agentReopen' : event['openRoute']
+
+// Spec: T-290, OP-3, FR-022, NT-7
 function expectedEffect(branch: StateEffect, flow: Loose, event: Loose): Loose {
-  const confirmation = flow['confirmationState'] as Loose
+  const confirmation = flow['currentConfirmationState'] as Loose
   switch (branch.effect) {
     case 'raiseFlowSurface':
       return { type: 'raiseFlowSurface', surfaceName: branch.effectArgument }
-    case 'raiseNotice':
-      return { type: 'raiseNotice', reason: branch.effectArgument }
+    case 'raiseNotification':
+      return { type: 'raiseNotification', reason: branch.effectArgument }
     case 'readDocumentFile':
-      return { type: 'readDocumentFile', openRoute: event['type'] === 'agentDocumentHanded' ? 'handed' : event['openRoute'] }
+      return { type: 'readDocumentFile', openRoute: openRouteOf(event) }
     case 'writeDocumentFile':
+      // Spec: IMPS-1033
+      if (event['type'] === 'limitationsAccepted') return { type: 'writeDocumentFile', writeForm: (flow['currentFileOperationState'] as Loose)['writeForm'] }
       return { type: 'writeDocumentFile', writeForm: event['writeForm'] }
     case 'importIncomingDocument':
+      // Spec: FR-382, IMPS-2015
+      if (event['type'] === 'brokenSpotsAccepted') return { type: 'importIncomingDocument', answer: { kind: 'brokenSpotsLeftOut' } }
       if (event['type'] === 'mergeMappingAnswered') {
         return { type: 'importIncomingDocument', answer: { kind: 'mergeMapping', mergeMapping: event['mergeMapping'] } }
       }
       if (event['type'] === 'openChoiceAnswered') {
         return { type: 'importIncomingDocument', answer: { kind: 'openChoice', openChoice: event['openChoice'] } }
       }
-      // WHY: OP-15 -- a file read on the baseline route overlays without asking the three choices of OP-3 (MUST).
-      if (event['type'] === 'documentFileRead' && (flow['fileOperationState'] as Loose)['openRoute'] === 'baseline') {
+      // Spec: OP-15, OP-3
+      if (['documentFileRead', 'limitationsAccepted'].includes(String(event['type'])) && (flow['currentFileOperationState'] as Loose)['openRoute'] === 'baseline') {
         return { type: 'importIncomingDocument', answer: { kind: 'openChoice', openChoice: 'baseline' } }
       }
       return { type: 'importIncomingDocument', answer: { kind: 'openChoice', openChoice: 'replace' } }
@@ -273,28 +309,47 @@ function expectedEffect(branch: StateEffect, flow: Loose, event: Loose): Loose {
       return { type: 'discardIncomingDocument' }
     case 'answerOverwriteQuestion':
       return { type: 'answerOverwriteQuestion', isProceeding: event['isProceeding'] }
+    // Spec: OP-4, OP-9
+    case 'answerBaselineQuestion':
+      return { type: 'answerBaselineQuestion', isProceeding: event['isProceeding'] }
     case 'carryOutOwedAction':
       return { type: 'carryOutOwedAction', owedAction: event['type'] === 'newDocumentEntryPressed' ? START_NEW : confirmation['owedAction'] }
-    // see FR-155, UN-21
+    // Spec: FR-155, UN-21
     case 'issueDelayFixBundle':
-      return { type: 'issueDelayFixBundle', fixBundle: (flow['fileOperationState'] as Loose)['fixBundle'] }
+      return { type: 'issueDelayFixBundle', fixBundle: (flow['currentFileOperationState'] as Loose)['fixBundle'] }
     default:
       throw new Error(`effect ${String(branch.effect)} is named by the manuscript but not by this file's oracle`)
   }
 }
 
-// WHY: a refusal (RS-27) leaves the operation as it was, so a self cell of the operation
+// Why: a refusal (RS-27) leaves the operation as it was, so a self cell of the operation
 // machine keeps its carried values; only entering a state takes them from the event.
 function expectedCarried(target: string, before: Loose, event: Loose): Loose {
   const type = event['type']
   if (target === kindOf(before) && target !== 'questionAsked') {
     return Object.fromEntries(Object.entries(before).filter(([k]) => k !== 'kind'))
   }
-  if (target === 'readingDocumentFile') return { openRoute: type === 'agentDocumentHanded' ? 'handed' : event['openRoute'] }
+  if (target === 'leavingOutBrokenSpots') return { openRoute: before['openRoute'] }
+  if (target === 'readingDocumentFile') return { openRoute: openRouteOf(event) }
+  if (target === 'awaitingBrokenSpotsAnswer') {
+    return {
+      openRoute: before['openRoute'],
+      unreadColumns: event['unreadColumns'],
+      leftOutTaskNames: event['leftOutTaskNames'],
+      cutTexts: event['cutTexts'],
+      leftOutHyperlinkUrls: event['leftOutHyperlinkUrls'],
+    }
+  }
   if (target === 'awaitingMergeMapping') return { mergeCandidates: event['mergeCandidates'], unreadColumns: event['unreadColumns'] }
+  // Spec: OP-24, IMPS-1033
+  if (target === 'awaitingImportLimitationsAcceptance') {
+    return { openRoute: before['openRoute'], incomingFile: event['incomingFile'], question: event['question'] }
+  }
+  if (target === 'awaitingExportLimitationsAcceptance') return { writeForm: event['writeForm'] }
+  if (target === 'writingDocumentFile' && type === 'limitationsAccepted') return { fixBundle: null }
   if (target === 'writingDocumentFile') {
     const kind = (event['writeForm'] as Loose)['kind']
-    return { fixBundle: kind === 'beforeFixOverwrite' || kind === 'beforeFixBackup' ? event['fixBundle'] : null }
+    return { fixBundle: kind === 'beforeFixBackup' ? event['fixBundle'] : null }
   }
   if (target !== 'questionAsked') return {}
   if (type === 'changeQuestionRaised') return { question: event['question'], owedAction: event['owedAction'] }
@@ -319,7 +374,7 @@ function ancestry(m: RawMachine, key: string): RawState[] {
   return chain
 }
 
-// see SD-1, SD-3
+// Spec: SD-1, SD-3
 function cellEffects(f: Fired, flow: Loose): StateEffect[] {
   const own: StateEffect[] = f.branch.effect === undefined
     ? []
@@ -341,6 +396,7 @@ function expectedRoot(root: RawBranch | undefined, flow: Loose, event: Loose): L
     openedFileName: flow['openedFileName'],
     droppedTaskNames: flow['droppedTaskNames'],
     missingTaskNames: flow['missingTaskNames'],
+    exceptionDaysWithUnreadTimes: flow['exceptionDaysWithUnreadTimes'],
     reportedCounts: flow['reportedCounts'],
   }
   if (root === undefined) return kept
@@ -349,20 +405,23 @@ function expectedRoot(root: RawBranch | undefined, flow: Loose, event: Loose): L
   switch (event['type']) {
     case 'documentFileSaved':
       return { ...kept, openedFileName: name }
-    case 'documentOpenLanded':
+    case 'documentOpenApplied':
       return root.effect === 'raiseFlowSurface'
-        ? { openedFileName: name, droppedTaskNames: event['droppedTaskNames'], missingTaskNames: event['missingTaskNames'], reportedCounts: event['reportedCounts'] }
+        ? {
+            openedFileName: name, droppedTaskNames: event['droppedTaskNames'], missingTaskNames: event['missingTaskNames'],
+            exceptionDaysWithUnreadTimes: event['exceptionDaysWithUnreadTimes'], reportedCounts: event['reportedCounts'],
+          }
         : { ...kept, openedFileName: name }
     case 'flowSurfaceClosed':
-      return { ...kept, droppedTaskNames: [], missingTaskNames: [], reportedCounts: [] }
-    case 'newDocumentLanded':
+      return { ...kept, skippedPredecessorLinks: [], droppedTaskNames: [], missingTaskNames: [], exceptionDaysWithUnreadTimes: [], reportedCounts: [] }
+    case 'newDocumentApplied':
       return { ...kept, openedFileName: null }
     default:
       throw new Error(`root cell for ${String(event['type'])} has no oracle`)
   }
 }
 
-// see SD-3, SF-3, SS-5
+// Spec: SD-3, SF-3, SS-5
 function expectFlowStep(session: ScreenSession, event: Loose): void {
   const before = flowOf(session)
   const { machines, root } = firing(before, event)
@@ -377,6 +436,7 @@ function expectFlowStep(session: ScreenSession, event: Loose): void {
     rootAfter['openedFileName'] !== before['openedFileName'] ||
     JSON.stringify(rootAfter['droppedTaskNames']) !== JSON.stringify(before['droppedTaskNames']) ||
     JSON.stringify(rootAfter['missingTaskNames']) !== JSON.stringify(before['missingTaskNames']) ||
+    JSON.stringify(rootAfter['exceptionDaysWithUnreadTimes']) !== JSON.stringify(before['exceptionDaysWithUnreadTimes']) ||
     JSON.stringify(rootAfter['reportedCounts']) !== JSON.stringify(before['reportedCounts'])
   const effectful = machines.some((f) => cellEffects(f, before).length > 0) || root?.effect !== undefined
   const moves = machines.some((f) => f.branch.to !== kindOf(before[fieldOf(f.machine.name)]) || f.branch.to === undefined)
@@ -408,6 +468,7 @@ function expectFlowStep(session: ScreenSession, event: Loose): void {
   expect(after['openedFileName'], 'openedFileName').toEqual(rootAfter['openedFileName'])
   expect(after['droppedTaskNames'], 'droppedTaskNames').toEqual(rootAfter['droppedTaskNames'])
   expect(after['missingTaskNames'], 'missingTaskNames').toEqual(rootAfter['missingTaskNames'])
+  expect(after['exceptionDaysWithUnreadTimes'], 'exceptionDaysWithUnreadTimes').toEqual(rootAfter['exceptionDaysWithUnreadTimes'])
   expect(after['reportedCounts'], 'reportedCounts').toEqual(rootAfter['reportedCounts'])
 
   const rootEffects: StateEffect[] = root?.effect === undefined
@@ -428,6 +489,7 @@ describe('T-290 initial kinds: emptyScreenSession holds each fileFlow machine in
     expect(flowOf(emptyScreenSession)['openedFileName']).toBeNull()
     expect(flowOf(emptyScreenSession)['droppedTaskNames']).toEqual([])
     expect(flowOf(emptyScreenSession)['missingTaskNames']).toEqual([])
+    expect(flowOf(emptyScreenSession)['exceptionDaysWithUnreadTimes']).toEqual([])
   })
 })
 
@@ -435,12 +497,13 @@ describe('SD-3 (T-290): every fileFlow state (both machines crossed, root values
   const cases = crossedSessions().flatMap((s) =>
     flowEvents().map((event) => [`${s.name} x ${describeEvent(event)}`, s.session, event] as const),
   )
+  // Spec: MG-9a
   it.each(cases)('%s', (_, session, event) => {
     expectFlowStep(session, event)
   })
 })
 
-describe('SS-5: screen, notices and gesture events leave the fileFlow region at the same reference', () => {
+describe('SS-5: screen, notifications and gesture events leave the fileFlow region at the same reference', () => {
   const sample: Record<string, unknown> = {
     surfaceName: 'U-56',
     target: 'surface',
@@ -464,10 +527,10 @@ describe('SS-5: screen, notices and gesture events leave the fileFlow region at 
   }
   const busy = withFlow({
     openedFileName: 'plan.xml',
-    droppedTaskNames: ['Task B'],
+    skippedPredecessorLinks: [], droppedTaskNames: ['Task B'],
     missingTaskNames: ['Task M'],
-    fileOperationState: { kind: 'awaitingOpenChoice' },
-    confirmationState: { kind: 'questionAsked', question: question('QN-5'), owedAction: null },
+    currentFileOperationState: { kind: 'awaitingOpenChoice', incomingFile: { fileName: 'next.json', byteLength: 120, documentTitle: null } },
+    currentConfirmationState: { kind: 'questionAsked', question: question('QN-5'), owedAction: null },
   })
   const cases = OTHER_REGIONS.flatMap((name) =>
     regionNamed(name).events.map((ev) => {
@@ -478,5 +541,46 @@ describe('SS-5: screen, notices and gesture events leave the fileFlow region at 
   )
   it.each(cases)('%s', (_, event) => {
     expect(flowOf(step(busy, event).state)).toBe(flowOf(busy))
+  })
+})
+
+describe('SF-3 (T-290): the one landing the generated sweep does not reach (the safety net before the hand-written ifs move into a table)', () => {
+  // Spec: T-290, FR-023, MG-14, U-62, RS-114
+  // Why: the row is fileOperationStateMachine / unsavedEditsStateMachine x documentOpenApplied [hasAnythingToReport] -> raiseFlowSurface U-62.
+  // Why: a landing that carries the very lists the region already holds moves no axis and no carried value (SF-3), yet the report surface is still raised.
+  it('FR-023: a landing that reports the lists already held keeps the same fileFlow reference and still raises U-62', () => {
+    const dropped = ['Task A']
+    const skipped: readonly Loose[] = []
+    const missing = ['Task B']
+    const counts = [{ reason: 'IR-1', count: 2 }]
+    // Why: a merge carries exceptionDaysWithUnreadTimes as well, and empty (T-290, RS-114).
+    const exceptionDays: readonly Loose[] = []
+    const session = withFlow({
+      droppedTaskNames: dropped,
+      skippedPredecessorLinks: skipped,
+      removedParentReferences: skipped,
+      skippedBaselines: skipped,
+      missingTaskNames: missing,
+      exceptionDaysWithUnreadTimes: exceptionDays,
+      reportedCounts: counts,
+      currentUnsavedEditsState: { kind: 'editsUnsaved' },
+    })
+    expect(kindOf(flowOf(session)['currentFileOperationState'])).toBe('idle')
+    const event = {
+      type: 'documentOpenApplied',
+      droppedTaskNames: dropped,
+      skippedPredecessorLinks: skipped,
+      removedParentReferences: skipped,
+      skippedBaselines: skipped,
+      missingTaskNames: missing,
+      exceptionDaysWithUnreadTimes: exceptionDays,
+      reportedCounts: counts,
+      openedFileName: null,
+      openChoice: 'merge',
+      isHandedDocument: false,
+    }
+    const result = step(session, event)
+    expect(flowOf(result.state)).toBe(flowOf(session))
+    expect(result.effects).toEqual([{ type: 'raiseFlowSurface', surfaceName: 'U-62' }])
   })
 })

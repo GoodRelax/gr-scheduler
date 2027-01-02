@@ -1,0 +1,77 @@
+row	from	to	basis	path
+CR-851	shiftScheduleTimes	shiftScheduleByMinutes	JDG-3781 JDG-3772	
+CR-851	shiftScheduleToStartDate	shiftScheduleToStartDay	JDG-3781	
+CR-851	setTaskPlanActualState	setTaskProgressStatus	JDG-3781 JDG-3461 JDG-3672	
+CR-851	cycleTaskPlanActualState	cycleTaskProgressStatus	JDG-3781 JDG-3461	
+CR-851	setCalendar	replaceCalendarRules	JDG-3279 JDG-3285	
+CR-851	fitScheduleToScreenOnPage	zoomToFit	JDG-3781 JDG-3661 JDG-3672	
+CR-851	setTaskGroupTreeState	setTaskGroupShowMode	JDG-3672 JDG-3736	
+CR-851	resetTaskGroupTreeStates	setTaskGroupShowModesToAutomaticExceptHidden	JDG-3690 JDG-3736	
+CR-851	newStartDate	newStartDay	JDG-3781	
+CR-851	released	releasedPlace	JDG-3779	
+CR-851	remembered	removedActual	JDG-3781 JDG-3779	
+CR-851	sourceUids	sourceTaskUids	JDG-3781 JDG-2685	
+CR-851	taskGroupIdOf	taskGroupIdBySourceTaskUid	JDG-3781 JDG-3772	
+CR-851	newTaskGroupIds	newTaskGroupIdBySourceTaskGroupId	JDG-3781 JDG-3772	
+CR-851	orderedIds	orderedTaskGroupIds	JDG-3781	
+CR-851	predecessorEdge	predecessorSide	JDG-3781	
+CR-851	successorEdge	successorSide	JDG-3781	
+CR-851	AgentChangeReceiver	ChangeReceiver	JDG-3781	
+CR-851	AgentDelayDiagnostics	DelayDiagnosisReport	JDG-3781 JDG-3512 JDG-3789	
+CR-851	AgentExport	ExportOutcome	JDG-3781	
+CR-851	AgentFocusOutcome	FocusOutcome	JDG-3781	
+CR-851	AgentImportOutcome	ImportOutcome	JDG-3781	
+CR-851	AgentImportSource	ImportSource	JDG-3781	
+CR-851	AgentRefusalReason	RefusalReason	JDG-3789	
+CR-851	AgentSavedFile	SavedFile	JDG-3781	
+CR-851	AgentSearchPage	SearchWindowPage	JDG-3781	
+CR-851	AgentShownTasks	DrawnTasks	JDG-3781 JDG-3789	
+CR-851	AgentTableCell	TableCell	JDG-3781 JDG-3782	
+CR-851	AgentTableColumn	TableColumn	JDG-3781 JDG-3782	
+CR-851	AgentTableRow	TableRow	JDG-3781 JDG-3782	
+CR-851	AgentTableRows	TableRowsOutcome	JDG-3781	
+CR-851	AgentWatch	WatchOutcome	JDG-3781	
+CR-851	AgentWriteOutcome	WriteOutcome	JDG-3781	
+CR-851	AgentWriteRequest	WriteRequest	JDG-3781	
+CR-851	DelayFixLogRow	FixLogRow	JDG-3781 JDG-3466	
+CR-851	DelayFixRow	FixProposalRow	JDG-3781	
+CR-851	VisibilityTable	TableWindowName	JDG-3781 JDG-3512	
+CR-851	Document	ScheduleDocument	JDG-3789	
+CR-851	notOwnStep	notOwnEdit	JDG-3781	
+CR-851	gestureInFlight	dragInProgress	JDG-3781	
+CR-851	editingInPlace	inPlaceEditInProgress	JDG-3781	
+CR-851	questionAsked	questionInProgress	JDG-3789	
+CR-851	deliveringNotices	noticeDeliveryInProgress	JDG-3781	
+CR-851	unknownTask	notFound	JDG-3781 JDG-3778	
+CR-851	tooTall	imageTooTall	JDG-3781	
+CR-851	notAvailable	notImplemented	JDG-3781	
+CR-851	agentApiVersion	agentApiVersionUtc	JDG-3781 JDG-3625	
+CR-851	schemaVersion	schemaVersionUtc	JDG-3781 JDG-3625	
+CR-851	issueDelayFixes	applyFixProposals	JDG-3781	
+CR-851	readDelayDiagnostics	readDelayDiagnosis	JDG-3512	
+CR-851	runDelayDiagnostics	runDelayDiagnosis	JDG-3512	
+CR-851	readShownTasks	readDrawnTasks	JDG-3789	
+CR-851	which	part	JDG-3781	agent-api-members.json:/members/rows[id=AM-30]/arguments[name=which]
+CR-851	full	returnWholeSchema	JDG-3781 JDG-3780	agent-api-members.json:/members/rows[id=AM-30]/arguments[name=full]
+CR-851	includeCarry	includePassthrough	JDG-3781 JDG-3780 JDG-3748	
+CR-851	fixKeys	fixProposalKeys	JDG-3781 JDG-2141	
+CR-851	filters	followScreenFiltersAndSort	JDG-3789	agent-api-members.json:/members/rows[id=AM-25]/arguments[name=filters]
+CR-851	filters	followScreenFiltersAndSort	JDG-3789	agent-api-members.json:/members/rows[id=AM-28]/arguments[name=filters]
+CR-851	delayDiagnosticsReport	delayDiagnosisReport	JDG-3781 JDG-3512	
+CR-851	delayFixProposals	fixProposals	JDG-3781	
+CR-851	delayFixLog	fixLog	JDG-3781	
+CR-851	which	tableWindow	JDG-3789	agent-api-members.json:/members/rows[id=AM-33]/arguments[name=which]
+CR-851	waitMs	waitMilliseconds	JDG-3781	
+CR-851	target	member	JDG-3789	agent-api-members.json:/values/rows[id=AV-3]/fields[name=target]
+CR-851	refusals	commandRefusals	JDG-3781	agent-api-members.json:/values/rows[id=AV-3]/fields[name=refusals]
+CR-851	ok	isAccepted	JDG-3781 JDG-3780	
+CR-851	hasUpdatedSchedule	isScheduleDataUpdated	JDG-3781 JDG-3780	
+CR-851	hasReplacedEarlierWatch	isEarlierWatchReplaced	JDG-3781 JDG-3780	
+CR-851	asked	pendingQuestion	JDG-3781 JDG-3774	agent-api-members.json:/values/rows[id=AV-15]/variants[1]/fields[name=asked]
+CR-851	taskTotal	taskRowCount	JDG-3781	
+CR-851	total	rowCount	JDG-3781	agent-api-members.json:/values/rows[id=AV-18]/variants[0]/fields[name=total]
+CR-851	id	key	JDG-3781 JDG-3514	agent-api-members.json:/values/rows[id=AV-17]/fields[name=id]
+CR-851	kind	valueType	JDG-3789	agent-api-members.json:/values/rows[id=AV-17]/fields[name=kind]
+CR-851	filteringTables	filteringTableWindows	JDG-3781	
+CR-851	savedTo	savedFilePath	JDG-3789	
+CR-851	backedUpTo	backupFilePath	JDG-3789	

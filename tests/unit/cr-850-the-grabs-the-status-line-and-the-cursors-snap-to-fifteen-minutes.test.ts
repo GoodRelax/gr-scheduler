@@ -1,4 +1,4 @@
-// CR-850 (spec-only): table T-378 snaps to 15 minutes at the hour tier; the grabs, the status line and the cursors read it.
+// File: cr-850-the-grabs-the-status-line-and-the-cursors-snap-to-fifteen-minutes.test: CR-850 (spec-only): table T-378 snaps to 15 minutes at the hour tier; the grabs, the status line and the cursors read it.
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
@@ -6,10 +6,11 @@ import { commandFromFieldCommit } from '../../src/adapter/input-command-translat
 import type { FieldCommit, PropertyControl } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { snapMinutesOf, xFromDay } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
+import { drawnSettingsOf, rulerFontSizePxOf } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { editDocument, type DocumentCommand } from '../../src/use-case/edit-document/edit-document'
 import type { SettingsLimits } from '../../src/use-case/edit-document/edit-document-settings'
 import { contextOf as fieldContextOf } from '../contract/cr-606-stage'
-import { RATIO, cellOf, stored } from './cr-430-cross-section-scene'
+import { cellOf, stored } from './cr-430-cross-section-scene'
 import {
   ALT,
   DAY_TIER_SHOWN,
@@ -50,9 +51,9 @@ afterEach(unpinClock)
 const DAY = 1440
 const FIFTEEN = 15
 
-// see S-8, DS-1, FR-017
-// WHY: FR-017 compares pxPerDay with the threshold after dividing by (the ruler font / S-8); the ratio is the display ratio.
-const PX_SCALE = (((settingsOf(HOUR_TIER) as unknown as Record<string, number>)['rulerFontSizePx'] as number) * RATIO) / stored('S-8')
+// Spec: S-8, DS-1, FR-017
+// Why: FR-017 compares pxPerDay with the threshold after dividing by (the ruler font / S-8); the ratio is the display ratio.
+const PX_SCALE = rulerFontSizePxOf(drawnSettingsOf(settingsOf(HOUR_TIER))) / stored('S-8')
 
 const withTime = (shows: boolean): ReturnType<typeof settingsOf> => settingsOf({ ...HOUR_TIER, isTimeOfDayVisible: shows })
 
@@ -86,7 +87,7 @@ describe('T-378: the snap unit', () => {
   })
 })
 
-// WHY: the plan finish is 12:00; a release 113 minutes left is 10:07, 112 minutes left is 10:08.
+// Why: the plan finish is 12:00; a release 113 minutes left is 10:07, 112 minutes left is 10:08.
 const RELEASES = [
   ['10:07 lands at 10:00', 113, '2026-10-14T10:00:00'],
   ['10:08 lands at 10:15', 112, '2026-10-14T10:15:00'],
@@ -104,6 +105,7 @@ describe('FR-103 GO-2: a grabbed plan finish released at the hour tier snaps to 
 
   describe.each(SCENES)('%s', (_tier, scene) => {
     describe.each(KEYS)('%s', (_keys, keys) => {
+      // Spec: IMPS-1600
       it.each(RELEASES)('%s', (_name, minutesLeft, finish) => {
         const built = stage(scene)
         dragBy(built, planFinishGrab(built), -pxOfMinutes(built.loop, minutesLeft), keys, keys)
@@ -126,6 +128,7 @@ describe('FR-103 GO-2: a grabbed plan finish released at the hour tier snaps to 
 })
 
 describe('FR-046: the status line dragged at 15 minutes', () => {
+  // Spec: IMPS-1604
   it.each(RELEASES)('half-hour tier: %s', (_name, minutesLeft, instant) => {
     const built = stage(HALF_HOUR_TIER)
     dragBy(built, statusLineGrab(built), -pxOfMinutes(built.loop, minutesLeft))
@@ -168,18 +171,20 @@ describe('FR-046: the status line position', () => {
     expect(statusLineOf(built.loop).x).toBeCloseTo(columnLeft + pxOfMinutes(built.loop, hour * 60 + minute), 1)
   })
 
-  it('time hidden: the line stands at the left edge of the status day column whatever the time', () => {
+  // Spec: IMPS-522
+  // Why: CR-958 (MS Project): only 00:00 stands on the left line of the day; every later time stands on the right line.
+  it('time hidden: the line stands on the right line of the status day column whatever the time after 00:00', () => {
     for (const statusDate of ['2026-10-14T17:00:00', '2026-10-14T10:37:00']) {
       const built = stage({ ...TIME_HIDDEN, statusDate })
       const columnLeft = xFromDay(frameOf(built.loop).layout, { year: 2026, month: 10, day: 14 })
-      expect(statusLineOf(built.loop).x, statusDate).toBeCloseTo(columnLeft, 1)
+      expect(statusLineOf(built.loop).x, statusDate).toBeCloseTo(columnLeft + pxPerDay(built.loop), 1)
     }
   })
 })
 
-// see FR-046, TX-3, T-108
+// Spec: FR-046, TX-3, T-108
 const STATUS_DATE_ROW = 'IC-44'
-const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 240, taskGroupAreaWidthWithoutPanels: 982 }
+const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 240, taskGroupLanesWidthWithoutTaskGroupPanel: 982 }
 
 const statusControlOf = (document: Document): PropertyControl => {
   const control = oneFieldOf(settingsPanel(document), STATUS_DATE_ROW).controls[0]
@@ -200,7 +205,7 @@ function statusDateAfterTyping(document: Document, text: string): unknown {
     expect(result.ok, JSON.stringify(result)).toBe(true)
     if (result.ok) current = result.document
   }
-  return current.schedule.project.statusDate
+  return current.scheduleData.project?.statusDate
 }
 
 describe('FR-046 FO-8: the status date field follows TX-3', () => {
@@ -213,6 +218,7 @@ describe('FR-046 FO-8: the status date field follows TX-3', () => {
     expect(isDateTime(hidden)).toBe(false)
   })
 
+  // Spec: IMPS-1605
   it('time shown: 10:37 typed is written as typed, not rounded to 15 minutes', () => {
     expect(statusDateAfterTyping(fixtureDocument(HOUR_TIER), '2026-10-16T10:37')).toBe('2026-10-16T10:37:00')
   })
@@ -264,7 +270,7 @@ describe('DC-3: the Dual Cursor line stands at the instant snapped by table T-37
     const click = (minutesAfterNine: number): void => {
       for (const phase of ['move', 'down', 'up'] as const) built.send(pointer(phase, at(minutesAfterNine)))
     }
-    // STEP: enter the mode, click at 10:08 for cursor A, then at 10:07 for cursor B (minutes after the 09:00 bar start).
+    // Step: enter the mode, click at 10:08 for cursor A, then at 10:07 for cursor B (minutes after the 09:00 bar start).
     built.press('IC-45')
     click(68)
     click(67)
@@ -279,6 +285,7 @@ describe('FR-014: a lane with no vertex passes where the status line stands', ()
   const pointsOf = (built: ReturnType<typeof stage>): readonly { x: number; y: number }[] =>
     (frameOf(built.loop).geometry as unknown as { progressLine: readonly { x: number; y: number }[] }).progressLine
 
+  // Spec: IMPS-1443, IMPS-1444
   it.each([
     ['time shown, a status date of 10:15', { ...HOUR_TIER, statusDate: '2026-10-14T10:15:00' }],
     ['time hidden', TIME_HIDDEN],
@@ -293,10 +300,11 @@ describe('FR-014: a lane with no vertex passes where the status line stands', ()
 })
 
 describe('FR-046 / FR-103: a status line pull on the day unit writes the column the release falls in', () => {
-  it('time hidden: pulled 1.5 days right of the 10/14 column edge writes 10/15 at the default finish time', () => {
+  // Spec: IMPS-520, IMPS-522
+  it('time hidden: pulled 1.5 days right of the right line of 10/14 writes 10/16 at the default finish time', () => {
     const built = stage(TIME_HIDDEN)
     dragBy(built, statusLineGrab(built), 1.5 * pxPerDay(built.loop))
-    expect(statusDateOf(built)).toBe(`2026-10-15T${DEFAULT_FINISH_TIME}`)
+    expect(statusDateOf(built)).toBe(`2026-10-16T${DEFAULT_FINISH_TIME}`)
   })
 })
 

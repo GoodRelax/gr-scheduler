@@ -1,14 +1,17 @@
 # -*- coding: utf-8 -*-
 """Write the TypeScript types of the schedule group from erd.json.
 
-The columns of the document already exist in machine-readable form -- the same
-"json" key that check 17 turns into the `GRS JSON` schema. Writing them a
-second time by hand would be 138 chances to drift from it, so they are
-generated into the units that Chapter 5.3 says own them:
+The columns of the document already exist in machine-readable form -- the
+"schema" key (plain JSON Schema) and the "required" flag of each column, which
+check 17 turns into the `GRS JSON` schema. Writing them a second time by hand
+would be one chance per column to drift from it, so they are generated into the
+units that Chapter 5.3 says own them (CR-851: the beta shape, one printer):
 
-  src/entity/document-model/schedule/schedule-entities.ts  the 18 entity types
-                                                           and the Schedule group
+  src/entity/document-model/schedule/schedule-entities.ts  the schedule data, its
+                                                           row entities and the
+                                                           shared types (DR-2)
   src/entity/document-model/document-stamp/…               the stamp and the log
+  src/entity/document-model/document/document.ts          the root (DR-1)
   src/entity/document-model/document-settings/…            the presentation group
 
 The presentation group is read from grs-document.schema.json rather than from
@@ -27,17 +30,21 @@ outside it is left alone, exactly as tools/generate_unit_tree.py does.
 Run with PYTHONIOENCODING=utf-8.
 """
 import collections
+import copy
 import io
+import itertools
 import json
 import os
 import re
 import sys
+import textwrap
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 ERD = os.path.join(ROOT, 'docs', 'spec', '_source', 'erd.json')
 SCHEMA = os.path.join(ROOT, 'docs', 'spec', '_source', 'grs-document.schema.json')
 SETTINGS = os.path.join(ROOT, 'docs', 'spec', '_source', 'settings.json')
+GLOSSARY = os.path.join(ROOT, 'docs', 'spec', '_source', 'glossary.json')
 MODEL = os.path.join(ROOT, 'src', 'entity', 'document-model')
 LAYOUT = os.path.join(ROOT, 'src', 'entity', 'layout-engine')
 # ⚠️ Not every generated region lands in Entity. Table T-206 holds values whose
@@ -65,77 +72,421 @@ CLOSE = '// </generated>'
 # silently appended to. Matching this while OPEN is absent is an error.
 STALE = '// <generated from '
 
-# The stamp and the change log are the document's own record, not part of the
-# schedule group (table T-052 DR-4), so they belong to DocumentStamp.
-STAMP_ENTITIES = ('documentStamp', 'changeLog')
+# The stamp, its editor and the change log are the document's own record, not
+# part of the schedule group (table T-052 DR-4), so they belong to DocumentStamp.
+# The beta manuscript names each entity by its TypeScript name (CR-851), so the
+# old mapping from the collection name to the type name is gone.
+STAMP_ENTITIES = ('DocumentStamp', 'Editor', 'ChangeLogEntry')
 
-# The TypeScript name of each. Written as a MAPPING and not as a conditional:
-# a conditional that names one entity turns every OTHER name into the second
-# type, so a rename in the manuscript emitted the same interface twice and
-# only `tsc` said so (CR-205 renamed `revisionStamp` to `documentStamp`).
-# ⚠️ `changeLog` is a collection in the document and one entry in the type,
-# which is why the two names are not simply capitalized.
-TS_NAME_OF_STAMP_ENTITY = {
-    'documentStamp': 'DocumentStamp',
-    'changeLog': 'ChangeLogEntry',
-}
+# The root of the document (DR-1) belongs to Document (CP-34); every other
+# entity and shared type of erd.json belongs to Schedule (CP-1, DR-2).
+ROOT_ENTITY = 'ScheduleDocument'
 
 say = lambda m: sys.stdout.write(m + '\n')
 
 
-def ts_type(spec, name):
-    """The TypeScript type of one column, from its machine-readable form."""
-    kind = spec['kind']
-    if kind in ('integer', 'number'):
-        base = 'number'
-    elif kind == 'boolean':
-        base = 'boolean'
-    elif kind in ('string', 'color'):
-        # 'color' is stored text (table T-017b of 01-04); the parser is in the entity.
-        base = 'string'
-    elif kind == 'enum':
-        base = (' | '.join("'%s'" % v for v in spec['values'])
-                if 'values' in spec else 'string')
-    elif kind == 'map':
-        base = 'Readonly<Record<string, %s>>' % ts_element(spec['of'])
-    elif kind == 'array':
-        base = 'readonly %s[]' % ts_element(spec['of'])
-    elif kind == 'object':
-        inner = ', '.join('readonly %s: %s' % (f, ts_element(spec['fields'][f]))
-                          for f in sorted(spec['fields']))
-        base = '{ %s }' % inner
-    else:
-        raise SystemExit('unknown kind %r on %s' % (kind, name))
-    return base + (' | null' if spec.get('null') else '')
+# ---- JSON Schema to TypeScript (CR-851) ---------------------------------------
+#
+# The beta manuscript states the value of every column as plain JSON Schema (the
+# `schema` key of erd.json, and of each settings row), so the four units are
+# printed by ONE printer from JSON Schema. Absent means not written (JDG-3309):
+# a key the schema does not require is an optional property, never `| null` --
+# exactOptionalPropertyTypes in tsconfig.json holds the code to exactly that.
+# A rule TypeScript cannot hold is left to the validator (grs-json-schema.ts),
+# and the printer says so in the type rather than dropping it unseen.
+
+DEFS_PREFIX = '#/$defs/'
+TS_SCALAR = {'integer': 'number', 'number': 'number', 'string': 'string',
+             'boolean': 'boolean'}
+IDENTIFIER = re.compile(r'[A-Za-z_$][A-Za-z0-9_$]*\Z')
+# Past this width a union is printed one member to a line.
+TS_UNION_WIDTH = 96
+
+# NOTE: the object rules the printer does not turn into a union, one reason each.
+# Any other rule it cannot read stops the run, so no rule leaves the types in
+# silence (the same safety generate_json_schema_validator.py keeps).
+RULES_LEFT_TO_THE_VALIDATOR = {
+    'ColumnFilter': {'progressStatus': 'ProgressStatus', 'diagnosisStatus': 'DiagnosisStatus'},
+    'Task': 'the milestone rule reaches into grs.style; the type keeps '
+            'taskShape and milestoneShape both optional',
+    'TaskStyle': 'a file holds fill, stroke or both, which IV-9 of table T-220 '
+                 'judges; the type keeps both optional',
+}
+
+# Keys the published schema requires of a file while the type keeps them optional
+# (CR-974): the reading path leaves their absence to IV-7 and IV-20 of table T-220
+# (IMPS-1317), so a document in memory can still lack them when those rows judge
+# it. Each name must be a required column, or this generator stops.
+REQUIRED_OF_A_FILE_ONLY = {'ScheduleData': ('calendars', 'taskGroups')}
 
 
-def ts_element(spec):
-    kind = spec['kind']
-    if kind == 'ref':
-        return spec['entity']
-    return {'integer': 'number', 'number': 'number',
-            'string': 'string', 'boolean': 'boolean'}[kind]
+def ts_key(key):
+    return key if IDENTIFIER.match(key) else "'%s'" % key
 
 
-def entity_block(entity, row_id):
-    """One entity, documented by pointing at its rows rather than copying them.
+def ts_value_literal(value):
+    """A JSON value as a TypeScript literal type."""
+    if isinstance(value, bool):
+        return 'true' if value else 'false'
+    if isinstance(value, str):
+        return "'%s'" % value.replace('\\', '\\\\').replace("'", "\\'")
+    if isinstance(value, (int, float)):
+        return repr(value)
+    raise SystemExit('generate_entity_types: %r is no literal type' % (value,))
 
-    Chapter 1.9 tells the specification not to write out the text it points at.
-    The same reason applies here, and adds two of its own: a row ID cannot fall
-    out of step with the row it names, and the tree stays ASCII.
+
+def ts_union_of(parts, pad):
+    """Members joined by `|`, on one line while it fits, else one to a line."""
+    one = ' | '.join(parts)
+    if '\n' not in one and len(pad) + len(one) <= TS_UNION_WIDTH:
+        return one
+    return ''.join('\n%s  | %s' % (pad, part) for part in parts)
+
+
+def pointed_node(ref):
+    """The node a local `$ref` points at, inside the generated schema."""
+    if not ref.startswith(DEFS_PREFIX):
+        raise SystemExit('generate_entity_types: %r is not a local $defs '
+                         'pointer' % ref)
+    node = shape_definitions()
+    for step in ref[len(DEFS_PREFIX):].split('/'):
+        if step not in node:
+            raise SystemExit('generate_entity_types: %r points at nothing' % ref)
+        node = node[step]
+    return node
+
+
+def ts_reference(ref, pad):
+    """A `$ref`: the named type, or the type of the property it points into.
+
+    A pointer into a required property of a named type reads as that type's
+    member (`ColumnFilter['column']`), which says where the choices live; a
+    pointer into an optional one would carry `undefined` along, so the target
+    is printed instead (`ShapeStyle/properties/fill` is `Paint`).
     """
-    lines = ['/** %s of table T-056. */' % row_id,
-             'export interface %s {' % entity['name']]
-    for column in entity['columns']:
-        lines.append('  /** AT-%d */' % column['seat'])
-        lines.append('  readonly %s: %s' % (column['name'],
-                                            ts_type(column['json'], column['name'])))
-    lines.append('}')
+    pointed_node(ref)
+    steps = ref[len(DEFS_PREFIX):].split('/')
+    if len(steps) == 1:
+        return steps[0]
+    if len(steps) == 3 and steps[1] == 'properties':
+        owner = shape_definitions()[steps[0]]
+        if steps[2] in owner.get('required', ()):
+            return "%s['%s']" % (steps[0], steps[2])
+    return ts_of(pointed_node(ref), pad)
+
+
+def ts_narrowed(node, pad):
+    """allOf of one `$ref` and overlays that only narrow it: the referenced type.
+
+    TaskGroupColor refuses black and each table window narrows its column
+    names; TypeScript keeps the wider type and the validator judges the rest.
+    """
+    first, overlays = node['allOf'][0], node['allOf'][1:]
+    if set(first) != {'$ref'} or any(set(one) - {'properties'} for one in overlays):
+        raise SystemExit('generate_entity_types: an allOf that is not a '
+                         'reference narrowed by properties: %s'
+                         % json.dumps(node)[:160])
+    return ts_reference(first['$ref'], pad)
+
+
+def ts_array(items, pad):
+    inner = ts_of(items, pad)
+    if inner.startswith('\n'):
+        return 'ReadonlyArray<%s\n%s>' % (inner, pad)
+    if '\n' in inner or ' | ' in inner:
+        return 'ReadonlyArray<%s>' % inner
+    return 'readonly %s[]' % inner
+
+
+def ts_of(node, pad):
+    """The TypeScript type of one JSON Schema node.
+
+    `pad` is the indent of the line the type starts on; a type that spans lines
+    indents from it. A key that starts with `_` is this printer's own note.
+    """
+    if node is False:
+        return 'never'
+    if '_ts' in node:
+        return node['_ts']
+    if '$ref' in node:
+        return ts_reference(node['$ref'], pad)
+    if 'allOf' in node and 'properties' not in node:
+        return ts_narrowed(node, pad)
+    if 'anyOf' in node and 'properties' not in node:
+        return ts_union_of([ts_of(one, pad + '  ') for one in node['anyOf']], pad)
+    if 'const' in node:
+        return ts_value_literal(node['const'])
+    if 'enum' in node:
+        return ts_union_of([ts_value_literal(one) for one in node['enum']], pad)
+    kind = node.get('type')
+    if kind == 'object':
+        return ts_object(node, pad)
+    if kind == 'array':
+        return ts_array(node['items'], pad)
+    if kind in TS_SCALAR:
+        return TS_SCALAR[kind]
+    raise SystemExit('generate_entity_types: no TypeScript for %s'
+                     % json.dumps(node)[:160])
+
+
+def ts_members(properties, required, pad, notes=()):
+    """An object type: one member per property, its seat above it."""
+    lines = ['{']
+    for note in notes:
+        lines.extend('%s  // %s' % (pad, piece)
+                     for piece in textwrap.wrap(note, 96 - len(pad), subsequent_indent='  '))
+    for name, child in properties.items():
+        if child is False:
+            continue
+        if '_seat' in child:
+            lines.append('%s  /** AT-%d */' % (pad, child['_seat']))
+        text = ts_of(child, pad + '  ')
+        lines.append('%s  readonly %s%s:%s%s'
+                     % (pad, ts_key(name), '' if name in required else '?',
+                        '' if text.startswith('\n') else ' ', text))
+    lines.append(pad + '}')
     return '\n'.join(lines)
 
 
+# @purity pure
+def ts_object(node, pad):
+    properties = node.get('properties')
+    if properties is None:
+        extra = node.get('additionalProperties')
+        if not isinstance(extra, dict):
+            raise SystemExit('generate_entity_types: an object with neither '
+                             'properties nor a value shape: %s'
+                             % json.dumps(node)[:160])
+        return '{ readonly [key: string]: %s }' % ts_of(extra, pad)
+    variants = object_variants(node)
+    if variants is not None:
+        return ts_union_of([ts_members(props, required, pad + '    ', notes)
+                         for props, required, notes in variants], pad)
+    notes = []
+    if 'allOf' in node or 'anyOf' in node:
+        reason = RULES_LEFT_TO_THE_VALIDATOR.get(node.get('_name'))
+        if not isinstance(reason, str):
+            raise SystemExit(
+                'generate_entity_types: %s holds a rule the printer neither turns '
+                'into a union nor lists in RULES_LEFT_TO_THE_VALIDATOR: %s'
+                % (node.get('_name', 'an object'), json.dumps(node.get('allOf', node.get('anyOf')))[:200]))
+        notes.append('Trap: ' + reason + ('.' if 'T-220' in reason else
+                                          ' -- the validator judges the rule.'))
+    return ts_members(properties, node.get('required', ()), pad, notes)
+
+
+# @purity pure
+def discriminated_rules(node):
+    """(column, [(constant, then)]) when every rule is "if column is X then",
+    else None: the variant form TypeScript can hold as a union."""
+    column, cases = None, []
+    for rule in node.get('allOf', ()):
+        test = rule.get('if', {})
+        named = test.get('properties', {})
+        if set(rule) != {'if', 'then'} or set(test) != {'properties'} or len(named) != 1:
+            return None
+        (key, pin), = named.items()
+        if node.get('_name') == 'ColumnFilter' and key == 'column' and set(pin) == {'const'}:
+            name = RULES_LEFT_TO_THE_VALIDATOR['ColumnFilter'].get(pin['const'])
+            if name is None or rule['then'] != {'properties': {'hiddenValues': {'items': {'$ref': '#/$defs/' + name}}}}:
+                return None
+            continue
+        if set(pin) != {'const'} or column not in (None, key):
+            return None
+        column = key
+        cases.append((pin['const'], rule['then']))
+    return (column, cases) if column is not None else None
+
+
+def object_variants(node):
+    """The variants of an object discriminated on one required enum column."""
+    found = discriminated_rules(node)
+    if found is None:
+        return None
+    column, cases = found
+    choices = node['properties'].get(column, {}).get('enum')
+    if column not in node.get('required', ()) or choices is None:
+        return None
+    then_of = dict((json.dumps(value), then) for value, then in cases)
+    return [one_variant(node, column, value, then_of.get(json.dumps(value), {}))
+            for value in choices]
+
+
+def one_variant(node, column, value, then):
+    """(properties, required, notes) of the variant whose column is `value`."""
+    unknown = set(then) - {'required', 'properties', 'anyOf'}
+    if unknown:
+        raise SystemExit('generate_entity_types: a variant rule uses %s, which '
+                         'the printer does not read' % sorted(unknown))
+    properties = collections.OrderedDict(node['properties'])
+    seat = properties[column].get('_seat')
+    properties[column] = {'const': value} if seat is None else {'const': value, '_seat': seat}
+    required = list(node.get('required', ())) + list(then.get('required', ()))
+    for key, child in then.get('properties', {}).items():
+        if child is False:
+            properties[key] = False
+        elif isinstance(child, dict) and set(child) == {'enum'}:
+            narrowed = dict(child)
+            if '_seat' in properties[key]:
+                narrowed['_seat'] = properties[key]['_seat']
+            properties[key] = narrowed
+        else:
+            raise SystemExit('generate_entity_types: a variant rule gives %s the '
+                             'schema %s, which the printer does not read'
+                             % (key, json.dumps(child)))
+    notes = []
+    if 'anyOf' in then:
+        wanted = [one.get('required') for one in then['anyOf']]
+        if any(not one or set(alt) != {'required'} for one, alt in zip(wanted, then['anyOf'])):
+            raise SystemExit('generate_entity_types: a variant anyOf that is not '
+                             'a choice of required keys')
+        notes.append('Trap: the schema also wants one of %s; the type leaves '
+                     'them optional.' % ', '.join(k for one in wanted for k in one))
+    return properties, required, notes
+
+
+# ---- erd.json read as JSON Schema ---------------------------------------------
+
+def column_node(column):
+    """One column of erd.json as a JSON Schema node carrying its seat."""
+    if column.get('settings'):
+        node = {'_ts': 'DocumentSettings'}
+    elif 'object' in column:
+        node = {'_ts': column['object']}
+    else:
+        node = copy.deepcopy(column['schema'])
+    if 'columns' in column:
+        target = node if node.get('type') == 'object' else node['items']
+        target['properties'] = collections.OrderedDict(
+            (inner['name'], column_node(inner)) for inner in column['columns'])
+        wanted = [inner['name'] for inner in column['columns'] if inner['required']]
+        if wanted:
+            target['required'] = wanted
+    node['_seat'] = column['seat']
+    return node
+
+
+def entity_node(entity):
+    """One entity or shared type of erd.json as a JSON Schema node."""
+    node = copy.deepcopy(entity['schema'])
+    node['_name'] = entity['name']
+    columns = entity.get('columns')
+    if columns:
+        node['properties'] = collections.OrderedDict(
+            (column['name'], column_node(column)) for column in columns)
+        file_only = REQUIRED_OF_A_FILE_ONLY.get(entity['name'], ())
+        wanted = [column['name'] for column in columns if column['required']]
+        if not set(file_only) <= set(wanted):
+            raise SystemExit('generate_entity_types: %s no longer requires %s'
+                             % (entity['name'], ', '.join(file_only)))
+        wanted = [name for name in wanted if name not in file_only]
+        if wanted:
+            node['required'] = wanted
+    return node
+
+
+# Spec: IMPS-80
+def named_type_block(name, node, row_id):
+    """`export interface` for a plain object, `export type` for anything else."""
+    text = ts_of(node, '')
+    head = '/** %s of table T-056. */\n' % row_id if row_id else ''
+    if text.startswith('{') and not text.startswith('{ readonly ['):
+        return '%sexport interface %s %s' % (head, name, text)
+    return '%sexport type %s =%s%s' % (head, name,
+                                        '' if text.startswith('\n') else ' ', text)
+
+
+def entity_block(entity):
+    """One entity of erd.json, documented by pointing at its rows.
+
+    Chapter 1.12 tells the specification not to write out the text it points at.
+    The same reason applies here, and adds two of its own: a row ID cannot fall
+    out of step with the row it names, and the tree stays ASCII.
+    """
+    return named_type_block(entity['name'], entity_node(entity),
+                            'ET-%d' % entity['seat'])
+
+
+TS_NAME = re.compile(r'\b[A-Z][A-Za-z0-9]*\b')
+
+
+def local_scalar_aliases(erd, body, owned, imported):
+    """Scalar shared types a unit names but does not own, printed once more.
+
+    Not imported: Schedule imports DocumentSettings (time-zone.ts), so
+    DocumentSettings may not import Schedule (LR-3), and DocumentStamp imports
+    no component at all. A scalar such as `Uuid` is one $defs row printed into
+    each unit that names it -- the bargain the settings constants already keep.
+    An object type cannot be copied that way and stops the run.
+    """
+    by_name = dict((e['name'], e) for e in erd['entities'])
+    named = sorted(set(TS_NAME.findall(body)) & set(by_name) - set(owned) - set(imported))
+    out = []
+    for name in named:
+        entity = by_name[name]
+        if entity.get('columns') or entity['schema'].get('type') in ('object', 'array'):
+            raise SystemExit('generate_entity_types: a unit names %s, an object '
+                             'type it neither owns nor imports' % name)
+        out.append(named_type_block(name, entity_node(entity),
+                                    'ET-%d' % entity['seat']).replace('export type', 'type', 1))
+    if not out:
+        return body
+    note = ('// Why: the same $defs rows Schedule prints, printed here again;\n'
+            '// a scalar is not imported across components.')
+    return body + '\n\n' + note + '\n' + '\n\n'.join(out)
+
+
+def entities_of(erd):
+    return collections.OrderedDict((e['name'], e) for e in erd['entities'])
+
+
+def schedule_names(erd):
+    """The names Schedule prints: every entity and shared type but the root
+    (Document's) and the stamp group (DocumentStamp's)."""
+    return [e['name'] for e in erd['entities']
+            if e['name'] != ROOT_ENTITY and e['name'] not in STAMP_ENTITIES]
+
+
+def row_entities(erd):
+    """The entities whose values are rows IV-1 and IV-2 judge.
+
+    Not the shared types (`kind: "type"`), not the root, not the schedule
+    data that holds the collections (`inline`), and not the stamp group.
+    """
+    return [e for e in erd['entities']
+            if e.get('kind', 'entity') == 'entity' and not e.get('root')
+            and not e.get('inline') and e['name'] not in STAMP_ENTITIES]
+
+
+def flat_columns(columns, prefix=''):
+    """(dotted name, column) of every column, the nested ones included.
+
+    A nested object (`grs`, `style` ...) is part of its row, so its columns
+    are named by their dotted path -- `grs.taskGroupId` is how relation 5 of
+    table T-057 names its column too. The columns of an array of inline
+    objects (`passthroughTasks`) are named the same way, for each element.
+    """
+    for column in columns:
+        name = prefix + column['name']
+        yield name, column
+        if 'columns' in column:
+            for inner in flat_columns(column['columns'], name + '.'):
+                yield inner
+
+
+def referenced_definition(node):
+    """The $defs name a column's schema is, or holds an array of, else None."""
+    for one in (node, node.get('items', {})):
+        ref = one.get('$ref', '') if isinstance(one, dict) else ''
+        if ref.startswith(DEFS_PREFIX) and '/' not in ref[len(DEFS_PREFIX):]:
+            return ref[len(DEFS_PREFIX):], one is not node
+    return None
+
+
+DATE_DEFINITIONS = ('DateTime', 'Day')
+
 DATE_COLUMNS_NOTE = [
-    '// see T-058, IV-14',
+    '// Spec: T-058, IV-14',
     'export const DATE_COLUMNS: {',
 ]
 
@@ -143,16 +494,29 @@ DATE_COLUMNS_NOTE = [
 def date_columns_block(erd):
     """The date roster, typed per entity so a wrong name fails to compile.
 
-    `keyof Project & string` is what the hand-written lists used; keeping it
-    means the generated roster is checked the same way, not merely trusted.
+    A date column is one whose schema is `DateTime` or `Day`. Only the
+    columns of a row itself: a date nested in an inline object would need a
+    dotted name `keyof` cannot check, so one stops the run instead.
+    `ColumnOf` reaches every variant of a union, which `keyof` alone does not.
     """
-    holders = [(e['name'], [c['name'] for c in e['columns']
-                            if c['json'].get('isDate')])
-               for e in erd['entities']]
-    holders = [(name, cols) for name, cols in holders if cols]
-    out = list(DATE_COLUMNS_NOTE)
+    holders = []
+    for entity in erd['entities']:
+        got = []
+        for name, column in flat_columns(entity.get('columns', [])):
+            found = referenced_definition(column.get('schema', {}))
+            if found is None or found[0] not in DATE_DEFINITIONS or found[1]:
+                continue
+            if '.' in name:
+                raise SystemExit('generate_entity_types: %s.%s is a nested date '
+                                 'column, which DATE_COLUMNS cannot name'
+                                 % (entity['name'], name))
+            got.append(name)
+        if got:
+            holders.append((entity['name'], got))
+    out = ['type ColumnOf<T> = T extends unknown ? keyof T & string : never', '']
+    out.extend(DATE_COLUMNS_NOTE)
     for name, _cols in holders:
-        out.append('  readonly %s: readonly (keyof %s & string)[]' % (name, name))
+        out.append('  readonly %s: readonly ColumnOf<%s>[]' % (name, name))
     out.append('} = {')
     for name, cols in holders:
         out.append('  %s: [%s],' % (name, ', '.join("'%s'" % c for c in cols)))
@@ -160,83 +524,69 @@ def date_columns_block(erd):
     return '\n'.join(out)
 
 
-# ⭐ THE ENTITIES THE PROPERTIES PANEL EDITS, and no others. The paragraph
-# under table T-016 (MUST NOT) forbids the choices, the numeric bounds and the
-# date columns to be written into that table on the ground that
-# grs-document.schema.json and DATE_COLUMNS already hold them -- so the panel
-# has to DERIVE them, and nothing carried the manuscript's enumerations and
-# bounds into src/ at all. ⛔ Six entities and not all eighteen: FR-006's table
-# T-016 is the `Task` roster (with `TaskVisual` for the drawn columns), FR-042
-# adds a task group's color and min height (`TaskGroup`), FR-009 adds the dependency
-# line, PR-21 of table T-016 (対象 `CommentBox`) adds the comment box, and
-# PR-22 (対象 `HighlightBox`, JDG-408) adds a highlight box's outline color. A
-# roster of every entity would state a shape for columns no surface offers.
-#
-# ⚠️ `HighlightBox` CAME IN WITH PR-22, NOT WITH DFC-314. What is broken there
-# is the DEFAULT of S-132 (table T-217), and erd.json states no default, no
-# minimum and no maximum for `HighlightBox.cornerRadiusPx` -- so nothing this
-# constant carries reaches it. That road is the settings one
-# (NOT_STORED_TARGETS), not this one.
-#
-# ⚠️ READ FROM erd.json AND NOT FROM grs-document.schema.json, although the
-# paragraph names the schema. That file is ITSELF generated from erd.json by
-# erd_json_to_schema.py, so erd.json is the manuscript -- and naming a third
-# source in schedule-entities.ts's banner would push its "Rebuild:" line out of
-# the window check 27 reads a banner in.
-SHAPED_ENTITIES = ['Task', 'TaskVisual', 'TaskGroup', 'Dependency', 'CommentBox', 'HighlightBox']
+# THE ENTITIES AND TYPES THE PROPERTIES PANEL EDITS, and no others. The
+# paragraph under table T-016 (MUST NOT) forbids the choices, the numeric bounds
+# and the date columns to be written into that table on the ground that the
+# schema and DATE_COLUMNS already hold them -- so the panel DERIVES them from
+# here. The beta shape (CR-851) moved a task's look into `grs.style`
+# (`TaskStyle`), a box's look into its own style type and every color into
+# `Color`, so those types are rostered beside the rows that hold them. A roster
+# of every entity would state a shape for columns no surface offers.
+SHAPED_ENTITIES = ['Task', 'TaskGroup', 'PredecessorLink', 'CommentBox',
+                   'HighlightBox', 'LeaderTarget', 'TaskStyle', 'TaskGroupStyle',
+                   'HighlightBoxStyle', 'CommentBoxStyle', 'Paint', 'Stroke',
+                   'Color', 'ColorSide']
 
 COLUMN_SHAPES_NOTE = [
-    '// see T-058, T-016',
+    '// Spec: T-058, T-016',
     'export const COLUMN_SHAPES: {',
 ]
 
 
-def column_shape(node):
-    """One column's accepted shape, read off the 型 column of table T-058.
+def resolved_value_node(node):
+    """A column's schema with scalar references followed, for its kind.
 
-    A 'color' column's choices are the palette names of table T-294 (CR-548);
-    a custom color is accepted beside them (CV-2 of table T-017b).
+    The column's own keywords win over the definition's, which is how a
+    column narrows a shared type.
     """
-    values = node.get('values')
-    if node.get('kind') == 'color':
-        # CR-586: a column flagged "band" (AT-58) drops the names whose row
-        # band is a dash in table T-294 (black, S-315; CV-9).
-        refused = bandless_spellings() if node.get('band') else []
-        values = [n for n in palette_spellings()
-                  if (node.get('transparent', True) or n != 'transparent')
-                  and n not in refused]
-    return (node.get('kind'), values, node.get('min'),
-            node.get('max'), bool(node.get('null')))
+    merged = dict((k, v) for k, v in node.items() if k != '$ref')
+    ref = node.get('$ref')
+    while ref is not None:
+        target = pointed_node(ref)
+        if 'allOf' in target and 'properties' not in target:
+            target = target['allOf'][0]
+        for key, value in target.items():
+            if key != '$ref':
+                merged.setdefault(key, value)
+        ref = target.get('$ref')
+    return merged
 
 
-def bandless_spellings():
-    """The stored spellings of table T-294 whose row band is a dash.
-
-    The dash is read by is_palette_dash, the one reading palette_cell uses
-    too. ⚠️ docs/spec/_source/erd_json_to_schema.py's bandless_color_names
-    reads it the same way for the schema; a change to one is a change to both.
-    """
-    doc = json.load(io.open(SETTINGS, encoding='utf-8'))
-    for block in doc['blocks']:
-        if block.get('id') == 'T-294':
-            return [row['key'].strip('`') for row in block['rows']
-                    if any(is_palette_dash(row.get(field))
-                           for field in ('lightBand', 'darkBand'))]
-    raise SystemExit('settings.json holds no table T-294')
+def column_shape(column):
+    """One column's accepted shape, read off its JSON Schema (table T-058)."""
+    node = resolved_value_node(column.get('schema', {}))
+    if 'const' in node:
+        choices = [node['const']]
+    else:
+        choices = node.get('enum')
+    return (node.get('type', 'object'), choices, node.get('minimum'),
+            node.get('maximum'), bool(column['required']))
 
 
-def palette_spellings():
-    """The stored spellings of table T-294, in row order."""
-    doc = json.load(io.open(SETTINGS, encoding='utf-8'))
-    for block in doc['blocks']:
-        if block.get('id') == 'T-294':
-            return [row['key'].strip('`') for row in block['rows']]
-    raise SystemExit('settings.json holds no table T-294')
+def column_shape_line(name, column):
+    kind, choices, low, high, required = column_shape(column)
+    return ("    %s: { kind: '%s', choices: %s, min: %s, max: %s, isRequired: %s },"
+            % (ts_key(name), kind,
+               ('[%s]' % ', '.join(ts_value_literal(c) for c in choices))
+               if choices is not None else 'null',
+               'null' if low is None else low,
+               'null' if high is None else high,
+               'true' if required else 'false'))
 
 
 def column_shapes_block(erd):
-    """The accepted shape of every column of the edited entities."""
-    by_name = dict((e['name'], e) for e in erd['entities'])
+    """The accepted shape of every column of the edited entities and types."""
+    by_name = entities_of(erd)
     out = list(COLUMN_SHAPES_NOTE)
     for name in SHAPED_ENTITIES:
         if name not in by_name:
@@ -247,34 +597,26 @@ def column_shapes_block(erd):
     out.append('} = {')
     for name in SHAPED_ENTITIES:
         out.append('  %s: {' % name)
-        for column in by_name[name]['columns']:
-            kind, choices, low, high, nullable = column_shape(column['json'])
-            out.append(
-                "    %s: { kind: '%s', choices: %s, min: %s, max: %s, isNullable: %s },"
-                % (column['name'], kind,
-                   ('[%s]' % ', '.join("'%s'" % c for c in choices))
-                   if choices is not None else 'null',
-                   'null' if low is None else low,
-                   'null' if high is None else high,
-                   'true' if nullable else 'false'))
+        out.extend(column_shape_line(column_name, column) for column_name, column
+                   in flat_columns(by_name[name]['columns']))
         out.append('  },')
     out.append('}')
     return '\n'.join(COLUMN_SHAPE_TYPE) + '\n\n' + '\n'.join(out)
 
 
 COLUMN_SHAPE_TYPE = [
-    '// see T-058',
+    '// Spec: T-058',
     'export interface ColumnShape {',
     '  readonly kind: string',
-    '  readonly choices: readonly string[] | null',
+    '  readonly choices: readonly (string | number | boolean)[] | null',
     '  readonly min: number | null',
     '  readonly max: number | null',
-    '  readonly isNullable: boolean',
+    '  readonly isRequired: boolean',
     '}',
 ]
 
 
-# The marks the 鍵の欄 of table T-058 puts on a column. ⚠️ Written as a
+# The marks the Key column of table T-058 puts on a column. ⚠️ Written as a
 # MAPPING of every mark this generator understands, so that a mark the
 # manuscript grows raises key_marks() below instead of dropping the column out
 # of both rosters in silence -- which is how IV-1 and IV-2 would quietly stop
@@ -283,7 +625,7 @@ KEY_MARK_IS_PRIMARY = {'': False, 'PK': True, 'FK': False, 'PK/FK': True}
 KEY_MARK_IS_FOREIGN = {'': False, 'PK': False, 'FK': True, 'PK/FK': True}
 
 
-def key_marks(erd):
+def key_marks(entities):
     """Which columns the key column of table T-058 makes a key, by entity.
 
     ⛔ An unknown mark is an error, not a shrug: IV-1 and IV-2 reach their
@@ -291,19 +633,19 @@ def key_marks(erd):
     missing from it.
     """
     primary, foreign = {}, {}
-    for entity in erd['entities']:
+    for entity in entities:
         got_primary, got_foreign = [], []
-        for column in entity['columns']:
+        for name, column in flat_columns(entity.get('columns', [])):
             mark = column.get('key', '')
             if mark not in KEY_MARK_IS_PRIMARY:
                 raise SystemExit(
                     'erd.json marks %s.%s with %r, which this generator does '
                     'not know. Add it to KEY_MARK_IS_PRIMARY and '
-                    'KEY_MARK_IS_FOREIGN.' % (entity['name'], column['name'], mark))
+                    'KEY_MARK_IS_FOREIGN.' % (entity['name'], name, mark))
             if KEY_MARK_IS_PRIMARY[mark]:
-                got_primary.append(column['name'])
+                got_primary.append(name)
             if KEY_MARK_IS_FOREIGN[mark]:
-                got_foreign.append(column['name'])
+                got_foreign.append(name)
         primary[entity['name']] = got_primary
         foreign[entity['name']] = got_foreign
     return primary, foreign
@@ -337,8 +679,8 @@ def reference_targets(erd):
     return out
 
 
-def foreign_key_block_rows(erd, foreign, primary):
-    """One (entity, column, child, toColumn) per foreign key, cross-checked.
+def foreign_key_block_rows(erd, entities, foreign, primary):
+    """One (column, child, toColumn) per foreign key of each row entity.
 
     ⭐ Two independent halves of the manuscript have to agree: the key column
     of table T-058 says WHICH columns hold a reference, and the relations of
@@ -347,10 +689,10 @@ def foreign_key_block_rows(erd, foreign, primary):
     walk never reaches.
     """
     targets = reference_targets(erd)
-    columns = {e['name']: set(c['name'] for c in e['columns'])
-               for e in erd['entities']}
+    columns = dict((e['name'], set(n for n, _c in flat_columns(e.get('columns', []))))
+                   for e in erd['entities'])
     out = {}
-    for entity in erd['entities']:
+    for entity in entities:
         got = []
         for column in foreign[entity['name']]:
             seat = (entity['name'], column)
@@ -364,7 +706,7 @@ def foreign_key_block_rows(erd, foreign, primary):
                 raise SystemExit(
                     'erd.json lands %s.%s on %s.%s, which is not a column of '
                     'that entity' % (entity['name'], column, child, to_column))
-            if to_column not in primary[child]:
+            if to_column not in primary.get(child, ()):
                 raise SystemExit(
                     'erd.json lands %s.%s on %s.%s, which the key column of '
                     'table T-058 does not make a primary key'
@@ -379,24 +721,39 @@ def foreign_key_block_rows(erd, foreign, primary):
     return out
 
 
-def nested_rows(entity):
+def unrelated_marks(erd):
+    """Keys marked on a column of an entity that holds no rows of its own.
+
+    Warning: the schedule data's pass-through lists mark the uid they follow `FK`, and
+    no relation of table T-057 lands it, so IV-2 cannot judge it. Printed as a
+    trap in the roster rather than dropped (CR-851).
+    """
+    rows = set(e['name'] for e in row_entities(erd))
+    others = [e for e in erd['entities'] if e['name'] not in rows]
+    _primary, foreign = key_marks(others)
+    return ['%s.%s' % (name, column) for name, columns in foreign.items()
+            for column in columns]
+
+
+def nested_rows(entity, rows):
     """The columns of one row that hold rows of another entity.
 
-    ⭐ Read off the same "json" key the interfaces above are written from: a
-    column holding an array of a named entity IS where those rows sit. IV-1
+    Read off the same schema the interfaces above are printed from: a column
+    holding one row entity, or an array of them, IS where those rows sit. IV-1
     judges each such array on its own and IV-2 looks a reference up across all
-    of them, and neither can reach a row it cannot walk to.
+    of them, and neither can reach a row it cannot walk to. A nested object
+    (`grs.importOrigin`) is named by its dotted path.
     """
     got = []
-    for column in entity['columns']:
-        spec = column['json']
-        if spec.get('kind') == 'array' and spec.get('of', {}).get('kind') == 'ref':
-            got.append((column['name'], spec['of']['entity']))
+    for name, column in flat_columns(entity.get('columns', [])):
+        found = referenced_definition(column.get('schema', {}))
+        if found is not None and found[0] in rows:
+            got.append((name, found[0], found[1]))
     return got
 
 
 ENTITY_ROWS_NOTE = [
-    '// see IV-1, IV-2',
+    '// Spec: IV-1, IV-2',
 ]
 
 
@@ -405,8 +762,7 @@ def holds_many(shape):
 
     ⚠️ A Japanese literal, and the one exception rule 03 section 5 names: the
     shape column of the container is written in Japanese and something has to
-    read it. It is read HERE and nowhere else, so the word sits in one place --
-    the `Schedule` interface and the roster below both ask this.
+    read it. It is read HERE and nowhere else, so the word sits in one place.
     """
     return shape == '配列'
 
@@ -422,76 +778,107 @@ def ts_array_field(name, members, indent=4):
             + ['%s],' % pad])
 
 
+ENTITY_ROWS_TYPES = [
+    '// Spec: T-057',
+    'export interface ForeignKeyColumn {',
+    '  readonly fromColumn: string',
+    '  readonly child: string',
+    '  readonly toColumn: string',
+    '}',
+    '',
+    'export interface NestedRows {',
+    '  readonly column: string',
+    '  readonly entity: string',
+    '  readonly hasManyRows: boolean',
+    '}',
+    '',
+    '// Spec: T-056, T-058',
+    'export interface EntityRows {',
+    '  readonly entity: string',
+    '  readonly scheduleKey: string | null',
+    '  readonly hasManyRows: boolean',
+    '  readonly primaryKey: readonly string[]',
+    '  readonly foreignKeys: readonly ForeignKeyColumn[]',
+    '  readonly nested: readonly NestedRows[]',
+    '}',
+    '',
+]
+
+
+def entity_rows_entry(entity, seat_of, primary, references, rows):
+    name = entity['name']
+    key, many = seat_of.get(name, (None, False))
+    out = ['  {',
+           "    entity: '%s'," % name,
+           '    scheduleKey: %s,' % (("'%s'" % key) if key else 'null'),
+           '    hasManyRows: %s,' % ('true' if many else 'false'),
+           '    primaryKey: [%s],' % ', '.join("'%s'" % c for c in primary[name])]
+    out.extend(ts_array_field(
+        'foreignKeys',
+        ["{ fromColumn: '%s', child: '%s', toColumn: '%s' }" % one
+         for one in references[name]]))
+    out.extend(ts_array_field(
+        'nested',
+        ["{ column: '%s', entity: '%s', hasManyRows: %s }"
+         % (column, child, 'true' if many_rows else 'false')
+         for column, child, many_rows in nested_rows(entity, rows)]))
+    out.append('  },')
+    return out
+
+
 def entity_rows_block(erd):
     """The roster IV-1 and IV-2 are driven by."""
-    primary, foreign = key_marks(erd)
-    references = foreign_key_block_rows(erd, foreign, primary)
-    box = [b for b in erd['container']['boxes'] if b['id'] == 'schedule'][0]
-    seat_of = {}
-    for shape, key, entity in box['entity_rows']:
-        seat_of[entity] = (key, holds_many(shape))
-
-    out = [
-        '// see T-057',
-        'export interface ForeignKeyColumn {',
-        '  readonly fromColumn: string',
-        '  readonly child: string',
-        '  readonly toColumn: string',
-        '}',
-        '',
-        'export interface NestedRows {',
-        '  readonly column: string',
-        '  readonly entity: string',
-        '}',
-        '',
-        '// see T-056, T-058',
-        'export interface EntityRows {',
-        '  readonly entity: string',
-        '  readonly scheduleKey: string | null',
-        '  readonly hasManyRows: boolean',
-        '  readonly primaryKey: readonly string[]',
-        '  readonly foreignKeys: readonly ForeignKeyColumn[]',
-        '  readonly nested: readonly NestedRows[]',
-        '}',
-        '',
-    ] + list(ENTITY_ROWS_NOTE) + ['export const ENTITY_ROWS: readonly EntityRows[] = [']
-
-    for entity in erd['entities']:
-        name = entity['name']
-        if name in STAMP_ENTITIES:
-            continue
-        key, many = seat_of.get(name, (None, False))
-        out.append('  {')
-        out.append("    entity: '%s'," % name)
-        out.append('    scheduleKey: %s,' % (("'%s'" % key) if key else 'null'))
-        out.append('    hasManyRows: %s,' % ('true' if many else 'false'))
-        out.append('    primaryKey: [%s],'
-                   % ', '.join("'%s'" % c for c in primary[name]))
-        out.extend(ts_array_field(
-            'foreignKeys',
-            ["{ fromColumn: '%s', child: '%s', toColumn: '%s' }" % one
-             for one in references[name]]))
-        out.extend(ts_array_field(
-            'nested',
-            ["{ column: '%s', entity: '%s' }" % one
-             for one in nested_rows(entity)]))
-        out.append('  },')
+    entities = row_entities(erd)
+    rows = set(e['name'] for e in entities)
+    primary, foreign = key_marks(entities)
+    references = foreign_key_block_rows(erd, entities, foreign, primary)
+    box = [b for b in erd['container']['boxes'] if b['id'] == 'scheduleData'][0]
+    seat_of = dict((entity, (key, holds_many(shape)))
+                   for shape, key, entity in box['entity_rows'])
+    out = list(ENTITY_ROWS_TYPES) + list(ENTITY_ROWS_NOTE)
+    unrelated = unrelated_marks(erd)
+    if unrelated:
+        out.append('// Trap: no relation of table T-057 lands these marked keys, so IV-2')
+        out.append('// judges none of them:')
+        out.extend('//   %s' % one for one in unrelated)
+    out.append('export const ENTITY_ROWS: readonly EntityRows[] = [')
+    for entity in entities:
+        out.extend(entity_rows_entry(entity, seat_of, primary, references, rows))
     out.append(']')
     return '\n'.join(out)
 
 
 COLUMN_DEFAULTS_NOTE = [
-    '// see T-058',
+    '// Spec: T-058',
     'export const COLUMN_DEFAULTS: {',
 ]
 
 
+def column_defaults(erd):
+    """(owner, [(column, default)]) of every Schedule type that states one.
+
+    A default on a nested column stops the run: `NonNullable<T['k']>` names
+    one level, and a dotted key would type as nothing.
+    """
+    holders = []
+    for name in schedule_names(erd):
+        entity = entities_of(erd)[name]
+        got = []
+        for column_name, column in flat_columns(entity.get('columns', [])):
+            if 'default' not in column.get('schema', {}):
+                continue
+            if '.' in column_name:
+                raise SystemExit('generate_entity_types: %s.%s states a default '
+                                 'on a nested column' % (name, column_name))
+            got.append((column_name, column['schema']['default']))
+        if got:
+            holders.append((name, got))
+    return holders
+
+
 def column_defaults_block(erd):
     """The decided defaults, typed from the interfaces above."""
-    holders = [(e['name'], [(c['name'], c['json']['default'])
-                            for c in e['columns'] if 'default' in c['json']])
-               for e in erd['entities']]
-    holders = [(name, cols) for name, cols in holders if cols]
+    holders = column_defaults(erd)
     if not holders:
         return ''
     out = list(COLUMN_DEFAULTS_NOTE)
@@ -503,45 +890,23 @@ def column_defaults_block(erd):
         out.append('  }')
     out.append('} = {')
     for name, cols in holders:
-        pairs = ', '.join('%s: %s' % (column, ts_literal(value))
+        pairs = ', '.join('%s: %s' % (column, ts_value_literal(value))
                           for column, value in cols)
         out.append('  %s: { %s },' % (name, pairs))
     out.append('}')
     return '\n'.join(out)
 
 
-def ts_literal(value):
-    if isinstance(value, bool):
-        return 'true' if value else 'false'
-    if isinstance(value, str):
-        return "'%s'" % value
-    return str(value)
-
-
-def numbering(erd):
-    """The ET- row of every entity, as the manuscript seated it.
-
-    ⛔ Not counted from the position any more. A seat is given once and never
-    moves, so a column added above an entity no longer renames every row below
-    it -- the hazard the appendix records twice (0.19 and 0.46).
-    """
-    return {entity['name']: ('ET-%d' % entity['seat'], )
-            for entity in erd['entities']}
-
-
+# Spec: DR-2
+# @purity semi-pure-mutable
 def schedule_block(erd):
-    """The 18 entity types, then the group that holds them (table T-052 DR-2)."""
-    seats = numbering(erd)
-    order = [e for e in erd['entities'] if e['name'] not in STAMP_ENTITIES]
-    out = [entity_block(e, *seats[e['name']]) for e in order]
-
-    box = [b for b in erd['container']['boxes'] if b['id'] == 'schedule'][0]
-    keys = []
-    for shape, key, entity in box['entity_rows']:
-        keys.append('  readonly %s: %s' % (key, ('readonly %s[]' % entity)
-                                           if holds_many(shape) else entity))
-    out.append('// see DR-2\n'
-               'export interface Schedule {\n%s\n}' % '\n'.join(keys))
+    """The schedule data, its row entities and the shared types (DR-2)."""
+    by_name = entities_of(erd)
+    out = [entity_block(by_name[name]) for name in schedule_names(erd)]
+    for name, constant in [('ProgressStatus', 'PROGRESS_STATUSES'), ('DiagnosisStatus', 'DIAGNOSIS_STATUSES')]:
+        choices = by_name[name]['schema']['enum']
+        out.append('export const %s: readonly %s[] = Object.freeze([%s])'
+                   % (constant, name, ', '.join(ts_value_literal(one) for one in choices)))
     out.append(date_columns_block(erd))
     out.append(column_shapes_block(erd))
     out.append(entity_rows_block(erd))
@@ -553,14 +918,91 @@ def schedule_block(erd):
 
 
 def stamp_block(erd):
-    by = {e['name']: e for e in erd['entities']}
-    seats = numbering(erd)
-    blocks = []
-    for name in STAMP_ENTITIES:
-        renamed = dict(by[name])
-        renamed['name'] = TS_NAME_OF_STAMP_ENTITY[name]
-        blocks.append(entity_block(renamed, *seats[name]))
-    return '\n\n'.join(blocks)
+    """The stamp, its editor and the change log entry (DR-4)."""
+    by_name = entities_of(erd)
+    body = '\n\n'.join(entity_block(by_name[name]) for name in STAMP_ENTITIES)
+    return local_scalar_aliases(erd, body, STAMP_ENTITIES, ())
+
+
+# Spec: IMPS-2220
+# Why: an identifier cut short names another thing, so the two identifier
+# columns stay out of the text columns and a document over their limit is
+# refused whole (IMPS-2012).
+IDENTIFIER_TEXT_COLUMNS = ('Project.uid', 'ImportOrigin.sourceProjectUid', 'TaskGroup.allowedEditorIds')
+
+# The root properties the schema writes inline rather than as a $defs row,
+# named by the entity erd.json gives them.
+INLINE_ROOT_OWNERS = {'scheduleData': 'ScheduleData'}
+
+
+def text_column_places(node, at, owner, column, seen, found):
+    """(column key, place, minLength, maxLength) of every text column the
+    schema bounds, walked from `node`; a place spells each array element `*`.
+
+    @purity semi-pure-mutable
+    """
+    if not isinstance(node, dict):
+        return
+    ref = node.get('$ref', '')
+    if ref.startswith(DEFS_PREFIX) and '/' not in ref[len(DEFS_PREFIX):]:
+        name = ref[len(DEFS_PREFIX):]
+        if name not in seen:
+            text_column_places(shape_definitions()[name], at, name, '', seen | {name}, found)
+    for key in ('allOf', 'anyOf', 'oneOf'):
+        for one in node.get(key, []):
+            text_column_places(one, at, owner, column, seen, found)
+    if 'maxLength' in node:
+        found.append(('%s.%s' % (owner, column), at, node.get('minLength', 0), node['maxLength']))
+    for key, inner in node.get('properties', {}).items():
+        inner_owner, inner_column = owner, (column + '.' + key if column else key)
+        if owner is None:
+            inner_owner, inner_column = INLINE_ROOT_OWNERS.get(key), ''
+        if inner_owner is None:
+            text_column_places(inner, at + '/' + key, None, '', seen, found)
+        else:
+            text_column_places(inner, at + '/' + key, inner_owner, inner_column, seen, found)
+    if 'items' in node:
+        text_column_places(node['items'], at + '/*', owner, column, seen, found)
+
+
+def text_column_lengths_block():
+    """Each text column's least and most characters, with the places the
+    document holds the column (IMPS-2220). An array of texts bounds each
+    element (ColumnFilter.hiddenValues).
+
+    @purity semi-pure-mutable
+    """
+    schema = json.load(io.open(SCHEMA, encoding='utf-8'),
+                       object_pairs_hook=collections.OrderedDict)
+    found = []
+    text_column_places(schema, '', None, '', frozenset(), found)
+    columns = collections.OrderedDict()
+    for key, at, least, most in found:
+        if key in IDENTIFIER_TEXT_COLUMNS:
+            continue
+        held = columns.setdefault(key, (least, most, []))
+        if (held[0], held[1]) != (least, most):
+            raise SystemExit('generate_entity_types: %s holds two lengths' % key)
+        held[2].append(at)
+    out = ['// Spec: IMPS-2220',
+           '// Why: the one place the screen, the commands and the reading road take a text column\'s limit from.',
+           'export const TEXT_COLUMN_LENGTHS = {']
+    for key, (least, most, places) in columns.items():
+        out.append("  '%s': { min: %d, max: %d, places: [%s] }," % (
+            key, least, most, ', '.join("'%s'" % at for at in places)))
+    out.append('} as const')
+    return '\n'.join(out)
+
+
+# What document.ts imports by hand for the root interface: the three groups.
+ROOT_IMPORTS = ('ScheduleData', 'DocumentSettings', 'DocumentStamp', 'ChangeLogEntry')
+
+
+def root_block(erd):
+    """The root interface (DR-1), then the root keys in the schema's order."""
+    body = entity_block(entities_of(erd)[ROOT_ENTITY])
+    body = local_scalar_aliases(erd, body, (ROOT_ENTITY,), ROOT_IMPORTS)
+    return body + NEWLINE * 2 + text_column_lengths_block() + NEWLINE * 2 + root_keys_block()
 
 
 def shape_definitions():
@@ -575,103 +1017,31 @@ def shape_definitions():
 SHAPE_DEFINITIONS = collections.OrderedDict()
 
 
-def referenced_type(node):
-    """The TypeScript name of a `$ref` node, with `| null` when its definition admits null."""
-    name = node['$ref'].rsplit('/', 1)[-1]
-    kinds = shape_definitions()[name].get('type')
-    return name + (' | null' if isinstance(kinds, list) and 'null' in kinds else '')
+def defs_named_in(node, found):
+    """Every $defs name a node points at, followed through the named ones."""
+    for ref in re.findall(r'"#/\$defs/(\w+)', json.dumps(node)):
+        if ref not in found:
+            found.append(ref)
+            defs_named_in(shape_definitions()[ref], found)
+    return found
 
 
-def shape_field_type(node):
-    """One field of a table T-372 shape, as a TypeScript type (CR-723)."""
-    if '$ref' in node:
-        target = shape_definitions()[node['$ref'].rsplit('/', 1)[-1]]
-        if 'properties' in target:
-            return referenced_type(node)
-        node = target                         # DateTime: a nullable string
-    if 'enum' in node:
-        return ' | '.join('null' if m is None else "'%s'" % m for m in node['enum'])
-    kinds = node['type'] if isinstance(node['type'], list) else [node['type']]
-    if kinds == ['array']:
-        return 'readonly %s[]' % TS_OF[node['items']['type']]
-    return ' | '.join('null' if k == 'null' else TS_OF[k] for k in kinds)
+# @purity non-pure
+def settings_types_block(erd, node):
+    """The presentation group and the shapes of table T-372 it points at (CR-723).
 
-
-def shape_interfaces_block(node):
-    """An interface per shape the presentation group points at (table T-372, CR-723)."""
-    named = sorted(set(re.findall(r'"#/\$defs/(\w+)"', json.dumps(node))))
-    out = []
-    for name in named:
-        shape = shape_definitions()[name]
-        if 'properties' not in shape:
-            continue                          # DateTime: not a shape of T-372
-        lines = ['// see T-372', 'export interface %s {' % name]
-        lines.extend('  readonly %s: %s' % (field, shape_field_type(child))
-                     for field, child in shape['properties'].items())
-        out.append('\n'.join(lines + ['}']))
-    return out
-
-
-def settings_property(name, node, indent):
-    """One documentSettings key, from the schema the two sources produced."""
-    pad = '  ' * indent
-    if '$ref' in node:
-        return ['%s  readonly %s: %s' % (pad, name, referenced_type(node))]
-    if 'enum' in node:
-        members = [m for m in node['enum'] if m is not None]
-        kind = ' | '.join(("'%s'" % m) if isinstance(m, str) else str(m) for m in members)
-        if any(m is None for m in node['enum']):
-            kind += ' | null'
-        return ['%s  readonly %s: %s' % (pad, name, kind)]
-    if 'oneOf' in node:
-        body = [b for b in node['oneOf'] if b.get('type') != 'null']
-        inner = settings_object(body[0], indent + 1)
-        return ['%s  readonly %s:' % (pad, name)] + inner[:-1] + ['%s  } | null' % pad]
-    kinds = node.get('type')
-    if kinds is None:
-        # A key whose own row does not say what it holds; the schema records
-        # that rather than guessing, and so does the type.
-        return ['%s  /** the source does not say what this holds */' % pad,
-                '%s  readonly %s: unknown' % (pad, name)]
-    # ⛔ THE SHAPE IS READ BEFORE THE TYPE LIST. A node may state its kind as a
-    # list AND still carry `properties`, and then the list is not a union of
-    # names -- it says "this shape, or null". Reading the names alone printed
-    # the bare `object` below and threw the fields away.
-    # ⚠️ S-65 is the one key written that way (its `json` block gives cursorADate and
-    # cursorBDate and sets `null`), and DC-7 is what the `| null` is for: clearing the
-    # two cursors puts the key back to null. ⛔ Losing either half is a defect:
-    # without the fields nothing can read the dates, without the null DC-7
-    # cannot be expressed.
-    names = kinds if isinstance(kinds, list) else [kinds]
-    if 'object' in names and 'properties' in node:
-        out = ['%s  readonly %s: {' % (pad, name)]
-        for key, child in node['properties'].items():
-            out.extend(settings_property(key, child, indent + 1))
-        beside = ['null' if k == 'null' else TS_OF[k]
-                  for k in names if k != 'object']
-        out.append('%s  }%s' % (pad, ''.join(' | ' + k for k in beside)))
-        return out
-    if isinstance(kinds, list):
-        base = ' | '.join('null' if k == 'null' else TS_OF[k] for k in kinds)
-        return ['%s  readonly %s: %s' % (pad, name, base)]
-    if kinds == 'array':
-        items = node['items']
-        element = (referenced_type(items) if '$ref' in items
-                   else TS_OF[items.get('type', 'string')])
-        return ['%s  readonly %s: readonly %s[]' % (pad, name, element)]
-    return ['%s  readonly %s: %s' % (pad, name, TS_OF[kinds])]
-
-
-TS_OF = {'integer': 'number', 'number': 'number', 'string': 'string',
-         'boolean': 'boolean', 'object': 'object'}
-
-
-def settings_object(node, indent):
-    lines = ['{']
-    for name, child in node['properties'].items():
-        lines.extend(settings_property(name, child, indent))
-    lines.append('}')
-    return lines
+    The group is read from grs-document.schema.json, which check 17 keeps in
+    step with settings.json and erd.json. A shape settings.json states (table
+    T-372) is printed here; a scalar of erd.json is printed again by
+    local_scalar_aliases, since Schedule imports this unit.
+    """
+    owned = set(e['name'] for e in erd['entities'])
+    body = ['// Spec: DR-3, FR-063\nexport interface DocumentSettings '
+            + ts_of(node, '')]
+    shapes = [name for name in defs_named_in(node, []) if name not in owned]
+    for name in shapes:
+        body.append('// Spec: T-372\n' + named_type_block(name, dict(shape_definitions()[name], _name=name), None))
+    return local_scalar_aliases(erd, '\n\n'.join(body), shapes, ())
 
 
 def bounds_of(node, prefix, found):
@@ -682,6 +1052,21 @@ def bounds_of(node, prefix, found):
             bounds_of(child, path, found)
         elif 'minimum' in child or 'maximum' in child:
             found.append((path, child.get('minimum'), child.get('maximum')))
+    return found
+
+
+def open_bounds_of(node, prefix, found):
+    """Every open bound the schema states, by dotted key (CR-851).
+
+    S-176 and S-177 state their open maximum in prose the manuscript cell does
+    not carry as a machine value; the schema states it as exclusiveMaximum.
+    """
+    for name, child in node.get('properties', {}).items():
+        path = ('%s.%s' % (prefix, name)) if prefix else name
+        if 'properties' in child:
+            open_bounds_of(child, path, found)
+        elif 'exclusiveMinimum' in child or 'exclusiveMaximum' in child:
+            found[path] = (child.get('exclusiveMinimum'), child.get('exclusiveMaximum'))
     return found
 
 
@@ -889,7 +1274,7 @@ def derived_defaults(manuscript, direct):
     reached, and the caller reports them as unstated rather than guessing.
 
     ⭐ `times` IS READ ON THE `index` BRANCH TOO (CR-418 decision 1). S-3's
-    cell became `index: [fontSizeStepSizes, fontSizeStep], times: 1.5` -- the ruler
+    cell became `index: [fontSizeStepSizesPx, fontSizeStep], times: 1.5` -- the ruler
     font is the font-size step times 1.5 -- and CR-417 section 6.3 names this
     function: before it read `times`, the branch ignored the key and the
     generated default stayed at the bare step (14), which the manuscript no
@@ -1050,7 +1435,7 @@ def default_calendar_block():
                 'table T-209 row %s holds no machine value this generator '
                 'reads' % row_id)
 
-    out = ['// see T-209, FR-054',
+    out = ['// Spec: T-209, FR-054',
            'export const DEFAULT_CALENDAR_VALUES: {']
     for row_id, _literal, ts, note in got:
         out.append('  /** %s, %s */' % (row_id, note))
@@ -1064,8 +1449,8 @@ def default_calendar_block():
 
 # ---- table T-206: the values the document does NOT store ------------------
 #
-# ⛔ These rows have no key column: the 値 column of table T-206 is prose for
-# most of them ("予定の端点の掴み代"), so they cannot be reached the way
+# ⛔ These rows have no key column: the Value column of table T-206 is prose for
+# most of them ("grab margin of a plan endpoint", in Japanese), so they cannot be reached the way
 # settings_manuscript() reaches a named setting. They are reached by ROW ID,
 # which is the specification's own identifier and invents no name -- and the
 # interfaces that consume them already document their fields that way
@@ -1074,7 +1459,7 @@ def default_calendar_block():
 # ⚠️ Which rows land in which unit is decided HERE, not in the manuscript: it
 # is a fact about the code's shape, and the manuscript describes values.
 #
-# ⛔ ONE CONSTANT PER CONSUMING UNIT, never a shared one. S-134 is a 掴み帯 the
+# ⛔ ONE CONSTANT PER CONSUMING UNIT, never a shared one. S-134 is a grip (a grab handle) the
 # same way S-90 to S-92 are, but its consumer is screen-frame.ts in the Adapter
 # layer while NOT_STORED_SIZES is generated into item-hit-area.ts in the Entity
 # layer. Adding the row to that constant would hand one unit a value belonging
@@ -1082,7 +1467,7 @@ def default_calendar_block():
 # Adapter would have to import an Entity unit to read a number the layer rules
 # (table T-061) never meant it to cross for.
 #
-# Each entry is (the rows, the comment lines emitted after `// see T-206`).
+# Each entry is (the rows, the comment lines emitted after `// Spec: T-206`).
 # Ruling 17 (docs/review/comment-rules-src.md) keeps the reasons below out of
 # src/: a seam emits a TRAP where one is needed and nothing otherwise, and the
 # paragraphs that explain each seam stay here, in the generator.
@@ -1098,7 +1483,7 @@ DRAWN_WITH_WHERE_IT_STANDS = []
 # WHERE THE NAME IS CUT, and EP-3 of table T-076 draws the panel into the
 # exported picture. ⇒ The closing sentence of DRAWN_WITH_WHERE_IT_STANDS ("the
 # reader sees the same picture whatever this value is") would be false here, and
-# FR-085 says so itself: 「書き出し専用の幅を設けてはならない」.
+# FR-085 says so itself: "no width reserved for export alone may be set".
 SUBTRACTED_WHERE_IT_STANDS = []
 
 # ⛔ THE SAME THIRD SEAM, WITH A DIFFERENT GROUND. S-180 belongs to the mark
@@ -1111,7 +1496,7 @@ SUBTRACTED_WHERE_IT_STANDS = []
 # reader looks for it, which is the copied-value defect rule 03 section 3 names.
 #
 # ⛔⛔ AND THE DRAWING UNIT IS NOT THE ONLY READER. Table T-023d's closing
-# rule (MUST) sends 「描かれたダミーの印の画素」 to GR-17, which makes the drawn
+# rule (MUST) sends "the pixels of the drawn dummy mark" to GR-17, which makes the drawn
 # rectangle a fact the HIT TEST needs -- so `task-figures.ts` solves
 # DM-3's width (the marker's diameter times S-247, at most S-180, CR-421) once
 # onto `DummyGeometry.ink` and both sides read that. ⭐ The paragraph below claims only why the document does
@@ -1149,7 +1534,7 @@ DRAWN_INTO_THE_EXPORTED_PICTURE = []
 # gap the name label of a line-only shape is lifted by (the label column of table
 # T-012), and it is read by the unit that lays the label out. ⛔ The ground of
 # S-138 and S-180 does NOT fit: both close with some form of "the
-# export does not show this", and EP-5 of table T-076 draws the Task Group Area's
+# export does not show this", and EP-5 of table T-076 draws the Task Group Lanes's
 # contents -- the name label among them -- INTO the exported picture. ⚠️ Nor is
 # S-194's sentence right: that one turns on the document keeping the two DATES,
 # and a label has no such pair. What table T-206 records here is that the
@@ -1159,7 +1544,7 @@ DRAWN_INTO_THE_EXPORTED_PICTURE_FROM_THE_SHAPE = []
 
 # ⛔ AN EIGHTH GROUND, AND THE THIRD WHOSE PICTURE LEAVES THE TOOL -- but the
 # first where the SCREEN AND THE EXPORT READ THE SAME ROW. S-225 is the size
-# the `Document Title` is written at and S-226 is its inset from the band's
+# the `Project Title` is written at and S-226 is its inset from the band's
 # left edge, and EP-1 of table T-076 (MUST) has both sides read one row while
 # forbidding (MUST NOT) an export a constant of its own, because an export
 # with its own constants draws the title at a different size and inset from
@@ -1179,15 +1564,15 @@ DRAWN_ON_THE_SCREEN_AND_IN_THE_EXPORT = []
 # shape would arrive on, and because it records WHY the other six grounds did
 # not fit -- which is the part that would be re-derived otherwise.
 # S-209
-# is the distance between the two lines of CU-3's 縦 2 本, read by the unit
+# is the distance between the two lines of CU-3's "two vertical lines", read by the unit
 # that draws them. ⛔ The ground of S-138 and S-180 does NOT fit: those close
 # on EP-1 / EP-4, which keep an ENTRANCE out of an export, and on EP-14, which
 # keeps the dummy out -- and a cursor is neither. ⚠️ Nor is S-194's sentence
 # right: that one turns on the picture LEAVING the tool, and EP-6 of table
 # T-076 draws the `Status Line` and the `Dual Cursor` while keeping the
 # `Guide Cursor` OUT. ⭐ The reason EP-6 gives is this row's own, and no other
-# row of table T-206 stands on it: 「書き出した時点のポインタの位置に意味が
-# 無い」 -- a line that follows a hand has nowhere to stand in a picture no
+# row of table T-206 stands on it: "the pointer position at the moment of export has no
+# meaning" -- a line that follows a hand has nowhere to stand in a picture no
 # hand is over.
 DRAWN_UNDER_THE_HAND_ALONE = []
 
@@ -1220,8 +1605,8 @@ TIMED_WHERE_IT_STANDS = []
 KEPT_WHERE_IT_STANDS = []
 # ⛔ A SIXTH SEAM: no door AND no caller, because the DECISION is the reading
 # unit's own. S-208 is the distance HF-15 of table T-051 settles a grab's axis
-# at -- 「掴んでから最初に閾値を超えた向きで軸が決まり、離すまで変わらない
-# （MUST）」 -- and the unit that settles it is InputCommandTranslator. ⛔ The
+# at -- "after a grab, the axis is settled by the first direction that crosses the threshold, and does not change until release
+# (MUST)" -- and the unit that settles it is InputCommandTranslator. ⛔ The
 # zoom trio's seam does NOT fit, although both land in that file: S-53 arrives
 # as an argument because the SHELL applies the zoom and has to pass the step
 # it stepped by, and nothing outside this unit applies an axis. ⛔ Nor does any
@@ -1230,14 +1615,14 @@ KEPT_WHERE_IT_STANDS = []
 SETTLED_WHERE_IT_STANDS = []
 # ⛔ AN EIGHTH SEAM: no door AND no caller, because the value is one END of a
 # DERIVATION this unit alone can carry out. FR-016 (MUST) states the ceiling of
-# the day axis as 「`Task Group Area` の幅 ÷（`S-229` × 等倍のときの 1 日の幅）」, and
+# the day axis as "the width of `Task Group Lanes` / (`S-229` x the width of one day at 1:1)", and
 # both of the other two terms are already here and nowhere else: the region is
-# `InputContext.regions.taskGroupArea` and the width of one day at 等倍 is read back
+# `InputContext.regions.taskGroupLanes` and the width of one day at 1:1 is read back
 # off the frame's own layout. ⛔ The row's own note forbids the number itself
-# reaching `src/` by hand -- 「`src/` に 10 を打ち込んではならない」 -- which is
+# reaching `src/` by hand -- "never type 10 into `src/`" -- which is
 # exactly what a generated block is for.
 DERIVED_WHERE_IT_STANDS = []
-# ⭐ Three rows of table T-206 hold no value of their own: their 値 column NAMES
+# ⭐ Three rows of table T-206 hold no value of their own: their Value column NAMES
 # a row of table T-201 instead (S-96 -> S-53, S-97 -> S-54, S-98 -> S-55). The
 # zoom trio is stated once, among the drawing settings, and table T-206 records
 # only that the document does not keep it.
@@ -1256,13 +1641,13 @@ ARRIVES_AS_ARGUMENT_ZOOM = list(ARRIVES_AS_ARGUMENT)
 # ⭐ THE FALLBACK IS THE ROW'S OWN DEFAULT, AND FR-086 IS WHY THAT IS THE RIGHT
 # ONE. That requirement (MUST) has a person enter the name and starts them from
 # this very value; nothing in this build asks yet, so the start is all there is
-# -- and FR-020 (MUST) still lays a name over the Task Group Area meanwhile. ⛔ The
+# -- and FR-020 (MUST) still lays a name over the Task Group Lanes meanwhile. ⛔ The
 # alternative was the shell typing the word in, which rule 03 forbids.
 STORED_WHERE_IT_STANDS = []
 NOT_STORED_TARGETS = {
     # ⭐ THE 41 VALUES OF TABLE T-266, AND NOT THE THREE THAT STOOD HERE
     # (CR-430). S-90 .. S-92 held ONE plan margin, ONE actual margin and ONE
-    # fade square for every shape at once; FR-104 (MUST) now gives each of the
+    # slope square for every shape at once; FR-104 (MUST) now gives each of the
     # 22 grab areas its own row so that widening one target's margin moves no
     # other target's -- so the constant carries the rows table T-266 names,
     # in the order that table states them (GA-1 .. GA-22, outer / inner /
@@ -1324,12 +1709,12 @@ NOT_STORED_TARGETS = {
     'NOT_STORED_PALETTE_ROW_CAP': (['S-488'], DRAWN_INSIDE_THE_COMMAND_PALETTE),
     'NOT_STORED_ARMED_LABEL_SIZES': (['S-489'], DRAWN_INSIDE_THE_COMMAND_PALETTE),
     # CR-787: S-602 .. S-606 are the default widths of the other contents the
-    # panel shows (JDG-2466); `frame-loop.ts` picks one by what is shown.
+    # panel shows (JDG-2466); `frame-run.ts` picks one by what is shown.
     'NOT_STORED_PROPERTIES_PANEL_SIZES': (['S-171', 'S-602', 'S-603', 'S-604', 'S-605', 'S-606'], READ_WHERE_IT_STANDS),
     # NOT FOLDED INTO THE LINE ABOVE. S-248 is the least width FR-052 lets the
     # properties panel be drawn at, and TWO units read it that may not import
     # one another (Chapter 5.3): the translator stops the held boundary there,
-    # and `frame-loop.ts` opens a document whose S-80 is below it at S-171.
+    # and `frame-run.ts` opens a document whose S-80 is below it at S-171.
     # One name printed into both, as NOT_STORED_SCROLLBAR_SIZES is; folding it
     # into the line above would hand the translator S-171, which it never reads.
     'NOT_STORED_PROPERTIES_PANEL_FLOOR': (['S-248'], READ_WHERE_IT_STANDS),
@@ -1342,9 +1727,9 @@ NOT_STORED_TARGETS = {
     # stands on a few entries below: one manuscript row read by two units that
     # may not import one another. `frame-loop.ts` floors the LANE'S THICKNESS
     # with it at BO-1, and `screen-frame.ts` floors the GRIP'S LENGTH with it
-    # for GR-21 of table T-023d -- 「長さの下限を `S-205` とすること（MUST）」,
-    # which that row states is the same number on purpose 「最小のつまみを正方形
-    # にするため」. ⛔ The Adapter may not import the Framework file the block
+    # for GR-21 of table T-023d -- "make `S-205` the lower bound of the length (MUST)",
+    # which that row states is the same number on purpose "so that the smallest grip is a square".
+    # ⛔ The Adapter may not import the Framework file the block
     # already stood in (Chapter 5.3), and ⛔ the lane's own thickness may not be
     # substituted for it: that thickness is at least S-205 and usually more, so
     # flooring at it would make the grip longer than the fraction GR-21 fixes.
@@ -1353,6 +1738,17 @@ NOT_STORED_TARGETS = {
     # the one subject table T-206's row names -- the least a scrollbar is drawn
     # at. Two names for one set would be the invented distinction.
     'NOT_STORED_SCROLLBAR_SIZES': (['S-205'], READ_WHERE_THE_FRAME_STANDS),
+    # CR-929 (DFC-3594): the two lengths the fixed-span picture (IX-12) is laid
+    # out with in place of what the screen measures -- S-655 is the App Header
+    # band's height (instead of IMPS-1759's reading) and S-656 the strip right
+    # of the Task Group Lanes (instead of IMPS-2084's). IX-13 holds the rule.
+    # Read only by `export-scene.ts`, which builds that picture.
+    # ⛔ NOT FOLDED INTO NOT_STORED_SCROLLBAR_SIZES, though S-656 and S-205 are
+    # both 8 today: S-205 is the least a scrollbar is drawn at on the screen and
+    # S-656 is the picture's strip, and table T-206's note on S-656 forbids the
+    # two to share a row -- one constant would hand each subject the other's
+    # value the day one of them is chosen again.
+    'NOT_STORED_SPAN_PICTURE_SIZES': (['S-655', 'S-656'], READ_WHERE_IT_STANDS),
     # CR-661: the band U-67 (TV-11). S-497 is its height, which the shell
     # takes off the top of the Schedule Canvas, and S-498 its text size, which
     # the surface draws with. One name printed into both units, as
@@ -1374,12 +1770,25 @@ NOT_STORED_TARGETS = {
     # SUBJECT, and the subject differs. S-140 is the room the row CONTROLS keep
     # (HF-6 of table T-051 lays them over the name, so it is 0); S-138 and S-218
     # are the room the GRAB STRIP keeps, and HF-15 states outright that the
-    # strip is 「押す入口ではなく、掴める場所を指す印」 -- not a control at all.
+    # strip is "a mark that points at a place to grab, not an entrance to press" -- not a control at all.
     # ⛔ S-218 IS NOT S-141, although both are 4px: S-141 is the gap between a
     # shape and its entrance FRAME (FR-029), and table T-206's own row for S-218
     # refuses that reading in as many words.
     'NOT_STORED_TASK_GROUP_GRAB_ROOM_SIZES': (['S-138', 'S-218'],
                                        SUBTRACTED_WHERE_IT_STANDS),
+    # ⭐ CR-911 (JDG-4743, BGQA80 question 1): S-652 and S-653 are the half-width
+    # and full-width coefficients IMPS-1967 hands FR-093's one formula when it
+    # judges and cuts a task group name in the panel. ⛔ NOT FOLDED INTO
+    # NOT_STORED_LABEL_SIZES, though S-650 is S-653's counterpart there: one
+    # constant per consuming SUBJECT, and that one is the name label's, printed
+    # into schedule-layout.ts -- IMPS-1967 forbids the panel those coefficients.
+    # ⛔ Nor into the two lines above: those are rooms subtracted from the panel
+    # width, and these are what the name's width is estimated with. ⭐ The
+    # ground is the eighth: what they settle is where the name is cut, EP-3 of
+    # table T-076 draws the panel's cut label into the exported picture, and the
+    # screen and the export read the same cut.
+    'NOT_STORED_TASK_GROUP_NAME_SIZES': (['S-652', 'S-653'],
+                                         DRAWN_ON_THE_SCREEN_AND_IN_THE_EXPORT),
     # S-243 joins the three because the one unit that draws every entrance
     # draws the Task Group Panel's too: FR-029 (MUST) gives an entrance on that
     # panel the gap S-243 instead of S-141, and the box and frame line stay.
@@ -1404,31 +1813,20 @@ NOT_STORED_TARGETS = {
     # that the day it read the row instead, the row would join ITS constant
     # rather than this one moving. That day came: `dom-screen-surface.ts` draws
     # the entrance's frame from S-237 x S-235, so the row joined there too.
-    # ⭐ IT STANDS IN `screen-regions.ts` on the ground the S-236 entry below
-    # gives: the floor belongs where the drawn settings are made, and that unit
+    # ⭐ IT STANDS IN `screen-regions.ts`, the bottom of the layout engine:
+    # the floor belongs where the drawn settings are made, and that unit
     # imports `document-settings.ts` alone, so no import cycle is opened.
     # S-243 AND NOT S-141 SINCE CR-414: every entrance this unit composes sits
     # on the Task Group Panel (HF-1's lattice for LF-16's reserve, four task group
     # controls for FR-039's floor), and FR-029 (MUST) gives those the gap S-243.
     'NOT_STORED_ENTRANCE_SIZES': (['S-138', 'S-237', 'S-243'],
                                   READ_WHERE_IT_STANDS),
-    # ⭐ THE PRODUCT'S OWN NOTCH, AND NOT A DOCUMENT'S. S-236 is the ratio the
-    # chart is drawn at when table T-202's S-234 reads 100, and FR-039 (MUST)
-    # builds the drawing ratio out of the two: S-234 / 100 * S-236. The DOCUMENT
-    # keeps S-234 and never this row, because this one is where the product's
-    # scale is set rather than one schedule's.
-    # ⛔ NOT WITH S-235 BELOW, although both read 0.6667 today. Table T-206's own
-    # rows for the pair forbid sharing (「`S-235` と兼ねてはならない」 / 「`S-236`
-    # と兼ねてはならない」): one is the chart's base and the other is the frame
-    # around it, and either may be chosen again on its own. One constant would
-    # be exactly the joined value those two notes refuse.
-    # ⭐ IT STANDS IN `screen-regions.ts`, the bottom of the layout engine, because
-    # every side that draws has to multiply table T-252's rows by it and that unit
-    # is the one they can all reach -- see the paragraph above its own entry below.
-    # ⛔ Each side multiplies the STORED settings once on its way in; none of them
-    # scales an already scaled value (FR-039 MUST NOT: 「導く元と導いた値の両方に
-    # … 掛けてはならない」).
-    'NOT_STORED_DISPLAY_SCALE_BASE': (['S-236'], READ_WHERE_IT_STANDS),
+    # CR-890: the dot IMPS-1068 draws at the top right of IC-20 while the Agent
+    # API is on and the page is not linked to GoodRelax Scheduler Relay. ⛔ NOT FOLDED INTO
+    # NOT_STORED_ICON_SIZES: that constant composes every entrance's box, gap
+    # and frame, while S-647 is a mark one entrance lays over its shape.
+    # Drawn with the entrance, which no export draws (EP-1, EP-4).
+    'NOT_STORED_AGENT_API_DOT_SIZES': (['S-647'], DRAWN_WITH_WHERE_IT_STANDS),
     # ⭐ THE FRAME AROUND THE CHART, FIXED AT TWO THIRDS. S-235 is what FR-051
     # and FR-053 (MUST) draw the `App Header` and the `Command Palette` at, and
     # what FR-029 (MUST) multiplies an entrance's box (S-138) and gap (S-141) by
@@ -1446,6 +1844,12 @@ NOT_STORED_TARGETS = {
     # drawn settings are made. ⛔ That unit may not import the Adapter or the
     # Framework one this row already stands in (Chapter 5.3).
     'NOT_STORED_CHROME_SCALE': (['S-235'], DRAWN_ON_THE_SCREEN_AND_IN_THE_EXPORT),
+    # CR-916 (IMPS-1253): the head run's right gap and the two coefficients that
+    # estimate the folded count's width stand where the drawn settings are made,
+    # so the floor under the drawn Task Group Panel is known before anything is
+    # drawn and is the same for the screen and the export. ⛔ Not measured in a
+    # browser: the floor is needed before the first frame.
+    'NOT_STORED_PANEL_HEAD_RUN_SIZES': (['S-313', 'S-652', 'S-653'], DRAWN_ON_THE_SCREEN_AND_IN_THE_EXPORT),
     # ⭐ THE SAME GAP, ON THE SIDE THAT DRAWS IT. S-218 stands twice because two
     # units read it and neither may import the other (Chapter 5.3): the Adapter
     # SUBTRACTS it before cutting the name and this unit LAYS it between the
@@ -1482,11 +1886,11 @@ NOT_STORED_TARGETS = {
     # ⛔ NOT FOLDED INTO THE LINE ABOVE EITHER, though it lands in the same
     # file: S-213 is a BAND drawn on a task group's edge and these two are how faint a
     # GROUND laid under something is, which is the subject S-214's own row
-    # names (「状態を地で薄く示すときの濃さ」).
+    # names ("how faint a state is shown on the ground").
     # ⭐ AND THE TWO ARE ONE SUBJECT, which is why they share a constant where
     # S-213 could not join them. S-215's own note says it exists to be READ
-    # AGAINST S-214 -- 「`S-214` より濃い値を別に持つ … 同じ濃さでは見分けられ
-    # ない」 -- so the pair is a single scale of state grounds with two steps on
+    # AGAINST S-214 -- "keep a separate value darker than `S-214` ... they cannot be told apart at the same strength"
+    # -- so the pair is a single scale of state grounds with two steps on
     # it, and four rows read it: FR-029 (the entrance under the pointer),
     # FR-098 (the pinned task group) and OP-17 of table T-024a (the Drop Cue,
     # CR-727) take S-214, and HF-15 of table T-051 (the task group a hand is
@@ -1519,7 +1923,7 @@ NOT_STORED_TARGETS = {
     # refuses an unread const and check 30 an exported copy nobody imports.
     # CR-628: S-459, the repository's address, which the help's copyright line
     # (FR-069) and the App Header's Branding (BR-4 of table T-349) both open;
-    # both are drawn on this side. A string, as S-350 is in notices.ts.
+    # both are drawn on this side. A string, as S-350 is in notifications.ts.
     # CR-793: S-621 / S-622, the width and the line cap of the task tooltip's
     # note (TL-14), which tooltips-drawing.ts draws beside S-339.
     'NOT_STORED_HELP_SIZES': (['S-201', 'S-202', 'S-203', 'S-204', 'S-334',
@@ -1541,7 +1945,7 @@ NOT_STORED_TARGETS = {
     # schedule) and the surface (the Holiday Settings list, RR-3). Neither may
     # import the other's, as NOT_STORED_SCHEDULE_FILTER_BAR_SIZES.
     'NOT_STORED_WHEEL_UNITS': (['S-514', 'S-515', 'S-516'], READ_WHERE_IT_STANDS),
-    # CR-685: the gap between two format buttons of the Export Chooser (FR-096).
+    # CR-685: the gap between two format buttons of the Save As Dialog (FR-096).
     'NOT_STORED_EXPORT_CHOOSER_SIZES': (['S-517'], DRAWN_WITH_WHERE_IT_STANDS),
     # CR-727: the rim of the Drop Cue (U-68, OP-17 of table T-024a). Not folded
     # into NOT_STORED_STATE_GROUND_PERCENTS: S-214 is how faint the cue's ground
@@ -1551,24 +1955,23 @@ NOT_STORED_TARGETS = {
     # CR-571: the search panel's default width and height as ratios of the
     # Schedule Canvas (FR-151 SV-9). One constant per consuming SUBJECT, beside
     # the roster's, its sibling floating surface. `dom-screen-surface.ts` reads
-    # it where it places the panel (searchPanelBoxOf).
+    # it where it places the panel (searchWindowBoxOf).
     # CR-629: S-425 (the floor under a column's width, SV-18 / RW-9), S-465
     # (the strip either side of a column boundary, GR-28) and S-466 .. S-474,
     # the default widths of SQ-1 .. SQ-9 of table T-331. S-423 / S-424 / S-426
     # went to NOT_STORED_HELP_SIZES with the rest of table T-335 (CR-621).
     # S-427 still holds no value and S-428 is read by the use case that jumps
-    # (search-jump.ts), so neither is here -- S-428 has its own constant below.
-    # CR-639: S-475 .. S-481, the default widths of the Delay Diagnostics
+    # (search-tasks.ts), so neither is here -- S-428 has its own constant below.
+    # CR-639: S-475 .. S-481, the default widths of the Delay Diagnosis
     # Report's table columns DT-1 .. DT-7 (RW-9 of table T-346, SV-18 as for
     # the search panel). The window is drawn as the search panel's sibling
     # with its view (FR-134), so the rows join this constant, which
     # dom-screen-surface.ts already reads -- a constant of their own would
     # stand unread until the window is drawn, and noUnusedLocals refuses it.
-    # @provisional PND-670 -- the seven values are placeholders until a
-    # touchable sample decides them (JDG-1183).
+    # Provisional: OPQ-14
     # DFC-1770: S-428, the room SJ-6 of table T-332 leaves between the view's
     # left edge and where a jump lands. One constant per consuming SUBJECT:
-    # the jump is decided by search-jump.ts, which reads it where it stands.
+    # the jump is decided by search-tasks.ts, which reads it where it stands.
     'NOT_STORED_SEARCH_JUMP_INSET': (['S-428'], READ_WHERE_IT_STANDS),
     # CR-728: S-554, how far down the room below the pins SJ-5 of table T-332
     # puts the landed shape's middle. Its own constant, not folded into the
@@ -1589,18 +1992,18 @@ NOT_STORED_TARGETS = {
     # both units like S-573.
     'NOT_STORED_JUMP_LANDING_RIPPLE': (['S-557', 'S-558', 'S-559', 'S-588'], DRAWN_WITH_WHERE_IT_STANDS),
     # CR-721: S-425 and the eleven measured columns (S-468 .. S-470, S-474,
-    # S-475, S-477, S-479, S-480, S-500 .. S-502) hold the rule 測る (SV-18)
+    # S-475, S-477, S-479, S-480, S-500 .. S-502) hold the rule "measure" (SV-18)
     # and no number, so they left this constant: the surface measures them.
     # CR-722: S-549 and S-552, the default widths of RQ-2 and RQ-5 of the
     # Resource List's table (RO-9 of table T-370), join for the same reason
     # S-475 .. S-481 did: the window is drawn as the search panel's sibling.
     # S-550 / S-551 hold the rule to measure (SV-18) and stay out. S-496 now names the Visibility
     # column of all three tables (SQ-10, DT-8, RQ-1).
-    'NOT_STORED_SEARCH_PANEL_SIZES': (['S-421', 'S-422', 'S-465',
+    'NOT_STORED_SEARCH_WINDOW_SIZES': (['S-421', 'S-422', 'S-465',
                                        'S-466', 'S-467',
                                        'S-471', 'S-472', 'S-473',
                                        'S-496', 'S-476', 'S-478',
-                                       'S-481', 'S-549', 'S-552'],
+                                       'S-481', 'S-549', 'S-552', 'S-660'],
                                       DRAWN_WITH_WHERE_IT_STANDS),
     # CR-558: S-372 is the side of the square a selected highlight box's grab
     # points are drawn as. They are drawn in ZO-10 beside the selection frame,
@@ -1673,7 +2076,7 @@ NOT_STORED_TARGETS = {
     # group exists yet, and this group is already schedule-task-figures.ts's
     # one constant for the progress marker's glyph, so S-341 lands here rather
     # than founding a new group of its own.
-    # CR-561: the Delay Diagnostics marker glyphs (S-391 .. S-396, table T-315)
+    # CR-561: the Delay Diagnosis marker glyphs (S-391 .. S-396, table T-315)
     # and the parent label's weight S-399 join their sibling rows of table
     # T-206 here. ⛔ S-397 is NOT here: the bottleneck threshold is no glyph
     # and nothing in this adapter reads it -- see NOT_STORED_BOTTLENECK_THRESHOLD.
@@ -1684,14 +2087,14 @@ NOT_STORED_TARGETS = {
                                     DRAWN_INTO_THE_EXPORTED_PICTURE),
     # ⭐ CR-561: S-397, the push-out a bottleneck must reach (FR-132), in the
     # one unit that decides what a bottleneck is -- the Schedule unit
-    # delay-diagnostics.ts. It stood there as a hand copy while the generator
+    # delay-diagnosis.ts. It stood there as a hand copy while the generator
     # printed the row only into svg-renderer.ts, which never read it. The
     # decision is the reading unit's own and no picture shows a threshold, so
     # it rides SETTLED_WHERE_IT_STANDS, like S-208.
     'NOT_STORED_BOTTLENECK_THRESHOLD': (['S-397'], SETTLED_WHERE_IT_STANDS),
     # ⛔ NOT FOLDED INTO THE LINE ABOVE, though both are a cursor's and both
     # land in svg-renderer.ts. FR-048 (MUST) states in as many words that the
-    # two 「縦 2 本」 are different things -- CU-2 measures and the document
+    # two "vertical lines" are different things -- CU-2 measures and the document
     # keeps its two dates, CU-3 follows the hand and keeps none -- and EP-6 of
     # table T-076 puts one in an exported picture and the other out of it. One
     # shared constant would say the two arrive on the same ground, and the
@@ -1719,7 +2122,7 @@ NOT_STORED_TARGETS = {
     'NOT_STORED_THEME_SOLVE': (['S-520', 'S-521', 'S-522', 'S-523', 'S-524',
                                 'S-525', 'S-526'],
                                DRAWN_ON_THE_SCREEN_AND_IN_THE_EXPORT),
-    # ⭐ DFC-276: the two numbers EP-1 writes the `Document Title` with, in the
+    # ⭐ DFC-276: the two numbers EP-1 writes the `Project Title` with, in the
     # unit that assembles an exported picture. ⛔ NOT FOLDED INTO ANY LINE
     # ABOVE -- every one of them is read by a unit that draws the schedule,
     # and these two are read where the CHROME around it is drawn.
@@ -1737,15 +2140,15 @@ NOT_STORED_TARGETS = {
     'NOT_STORED_DOCUMENT_TITLE_SIZES': (['S-225', 'S-226', 'S-461', 'S-462',
                                          'S-463', 'S-490', 'S-491', 'S-492'],
                                         DRAWN_ON_THE_SCREEN_AND_IN_THE_EXPORT),
-    # CR-797: S-623, the weight the Delay Diagnostics Report's Re-diagnose word
+    # CR-797: S-623, the weight the Delay Diagnosis Report's Re-diagnose word
     # (IC-168, RW-3) is drawn at. NOT folded into the title's line above -- its
-    # note forbids sharing S-463, and search-panel-drawing.ts draws the word.
+    # note forbids sharing S-463, and search-window-drawing.ts draws the word.
     'NOT_STORED_RE_DIAGNOSE_WEIGHT': (['S-623'], DRAWN_WITH_WHERE_IT_STANDS),
     # ⭐ The eight lengths FR-006's fields are drawn at, and the two
     # coefficients its typography is drawn at. ⚠️ THE LAST TWO ARE NOT
     # LENGTHS: S-197 is the panel's text size as a fraction of the host's own
     # base, and S-198 is the item name's as a fraction of THAT -- FR-006 (MUST)
-    # states both multiplicands, and neither multiplies fontSizeStepSizes.
+    # states both multiplicands, and neither multiplies fontSizeStepSizesPx.
     # ⛔ NOT folded into
     # NOT_STORED_ICON_SIZES though both land in dom-screen-surface.ts: one
     # constant per consuming SUBJECT, which is the split the note under
@@ -1768,7 +2171,10 @@ NOT_STORED_TARGETS = {
          'S-197', 'S-198', 'S-335', 'S-338', 'S-368', 'S-530', 'S-531',
          # CR-787: S-607, how many choices the two-line list of FO-14 /
          # FO-15 shows before it scrolls, drawn by the same unit.
-         'S-607'],
+         'S-607',
+         # CR-915: S-189a, the color row's share for its name (IMPS-33),
+         # drawn by the same unit beside S-189.
+         'S-189a'],
         DRAWN_WITH_WHERE_IT_STANDS),
     # NOT FOLDED INTO NOT_STORED_PALETTE_GROUP_RULE_SIZES though both are one
     # rule's thickness drawn by dom-screen-surface.ts: one constant per
@@ -1792,22 +2198,43 @@ NOT_STORED_TARGETS = {
     # planned dates at the name's size times S-325 for T-273's fit and OC-1,
     # and this is the unit that measures them; the renderer draws the dates'
     # <tspan> at the same factor and reads it from this unit's public entry.
-    'NOT_STORED_LABEL_SIZES': (['S-196', 'S-233', 'S-325'],
+    # ⭐ CR-909: S-650 (the full-width coefficient of FR-093) and S-651 (the
+    # room OC-1 adds after the name label's right end) ride the same constant.
+    # This is the unit that estimates and places the label, and both rows'
+    # notes give S-233's reason for not being kept (the document holds no
+    # typeface).
+    'NOT_STORED_LABEL_SIZES': (['S-196', 'S-233', 'S-325', 'S-650', 'S-651'],
                                DRAWN_INTO_THE_EXPORTED_PICTURE_FROM_THE_SHAPE),
-    # ⭐ CR-551: FR-055's fit leaves S-332 of the Task Group Area's width free on each
+    # ⭐ CR-551: FR-055's fit leaves S-332 of the Task Group Lanes's width free on each
     # side. ⛔ A NEW CONSTANT: its subject is the fit, which fitZoom in
     # fit-zoom.ts carries out, and no line above is the fit's.
     'NOT_STORED_FIT_MARGIN': (['S-332'], READ_WHERE_IT_STANDS),
     # ⭐ CR-565: the one place the address of the latest version lives.
     # FR-073 (MUST NOT) forbids copying it into a word; the words carry
-    # {downloadUrl} and notices.ts, which fills every reason word, puts this
+    # {downloadUrl} and notifications.ts, which fills every reason word, puts this
     # row there. not_stored_cell reads the whole-cell code span as the value.
-    'NOT_STORED_DOWNLOAD_ADDRESS': (['S-350'], READ_WHERE_IT_STANDS),
+    # CR-851: S-638, the converter's place on that page, fills {converterUrl}
+    # of RS-91 (JDG-3306, JDG-3307) in the same unit for the same reason.
+    'NOT_STORED_DOWNLOAD_ADDRESS': (['S-350', 'S-638'], READ_WHERE_IT_STANDS),
+    # CR-905 (JDG-4703, AV-3): GoodRelax Scheduler Relay's readSchema refuses an older major with
+    # grsJsonVersionTooOld and adds the converter's place, the same value RS-91
+    # fills. The relay bundle imports nothing of the page's units, so the row
+    # stands again in a relay unit, relay-page-admission.ts (CR-921).
+    'NOT_STORED_RELAY_CONVERTER_ADDRESS': (['S-638'], READ_WHERE_IT_STANDS),
+    # CR-922 (IMPS-2114): how long GoodRelax Scheduler Relay waits for the page's answer. Only
+    # the relay waits, and the document does not hold the relay's clocks.
+    'NOT_STORED_RELAY_CALL_DEADLINE': (['S-654'], READ_WHERE_IT_STANDS),
     # CR-748: the address of the about page, which the help's link above the
     # basics block opens with the help's language (FR-036). It stands in the
     # unit that builds the help's values, open-modals.ts, as S-350 stands in
-    # notices.ts.
+    # notifications.ts.
     'NOT_STORED_ABOUT_ADDRESS': (['S-583'], READ_WHERE_IT_STANDS),
+    # CR-979: the least width of the Difference Review Dialog and the room kept
+    # around it (IMPS-2383), which the unit that derives its bounds reads.
+    'NOT_STORED_DIFFERENCE_REVIEW_SIZES': (['S-670', 'S-671'], READ_WHERE_IT_STANDS),
+    # CR-979: how many rows the list keeps before it scrolls alone (IMPS-2382).
+    # Only the unit that measures the drawn list can count them.
+    'NOT_STORED_DIFFERENCE_REVIEW_ROW_FLOOR': (['S-672'], READ_WHERE_IT_STANDS),
     # CR-699 (JDG-1693): the address of the latest published GRS JSON schema.
     # DR-4 makes the writer put it as the first key of every written document,
     # so it stands in the one unit that writes GRS JSON text (json-codec.ts).
@@ -1830,15 +2257,27 @@ NOT_STORED_TARGETS = {
     'NOT_STORED_DUMMY_ACTUAL_MINUTES': (['S-585'], READ_WHERE_IT_STANDS),
     # CR-556: the deadline mark's three ratios to the marker's diameter
     # (DA-2 of table T-304, FR-045) -- the arrowhead's width and height and
-    # the shaft's width. A NEW CONSTANT: one constant per consuming SUBJECT,
+    # the shaft's width. CR-885: the box height's ratio to the diameter
+    # (S-644) and the halo's ratio to the box height (S-645, DA-3); the three
+    # older ratios now multiply the box height, not the diameter. A NEW CONSTANT: one constant per consuming SUBJECT,
     # and none of the others is the deadline mark. EP-5 of table T-076 draws
     # the mark into an exported picture. Printed into schedule-layout.ts (OC-9
     # counts the arrowhead's width) and task-figures.ts (the outline).
     # WARNING: until the code wave reads it there, each copy is an unread
     # const that noUnusedLocals refuses -- the reader lands in the same code
     # wave as the mark (CR-556 section 8).
-    'NOT_STORED_DEADLINE_MARK_SIZES': (['S-365', 'S-366', 'S-367'],
+    'NOT_STORED_DEADLINE_MARK_SIZES': (['S-365', 'S-366', 'S-367', 'S-644', 'S-645'],
                                        DRAWN_INTO_THE_EXPORTED_PICTURE),
+    # CR-888: the width of the mark drawn before a name pulled to the left
+    # edge (IMPS-2043 of table T-444, FR-109), as a ratio to the marker's
+    # diameter. A NEW CONSTANT: one constant per consuming SUBJECT, and the
+    # pulled name's mark is none of the others -- S-366 holds the same 0.5
+    # for the deadline mark's head and is not reused (CR-888 section 0.2).
+    # IMPS-2041 draws the mark into an exported picture. Printed into
+    # task-figures.ts, the one unit that solves the pull's width (IMPS-2034)
+    # and the mark's box; the renderer reads the box, never the ratio.
+    'NOT_STORED_PULLED_NAME_MARK_SIZES': (['S-646'],
+                                          DRAWN_INTO_THE_EXPORTED_PICTURE_FROM_THE_SHAPE),
     # CR-588: the dash pattern of the pre-change plan's outline (BL-3 of table
     # T-339, FR-015) -- a pair, drawn length and gap, not scaled by the zoom.
     # A NEW CONSTANT: one constant per consuming SUBJECT, and none of the
@@ -1855,12 +2294,12 @@ NOT_STORED_TARGETS = {
     # the clock in frame-loop.ts: one constant per consuming SUBJECT, and those
     # two are how long a held entrance waits (CR-411).
     'NOT_STORED_SCALE_MESSAGE_TIMES': (['S-244'], TIMED_WHERE_IT_STANDS),
-    # ⭐ How long NT-2 of table T-037 keeps a notice whose display is
+    # ⭐ How long NT-2 of table T-037 keeps a notification whose display is
     # autoDismiss (table T-233, CR-712). ⚠️ Not folded into
     # NOT_STORED_SCALE_MESSAGE_TIMES though both are counted off the clock in
-    # frame-clock-wakes.ts: SE-5 says the scale message is no notice, so the
+    # frame-clock-wakes.ts: SE-5 says the scale message is no notification, so the
     # two are different SUBJECTS.
-    'NOT_STORED_NOTICE_TIMES': (['S-542'], TIMED_WHERE_IT_STANDS),
+    'NOT_STORED_NOTIFICATION_TIMES': (['S-542'], TIMED_WHERE_IT_STANDS),
     # ⛔ A COUNT OF ENTRIES AND NOT A LENGTH OF TIME. FR-102 (MUST) drops the
     # record from the oldest end once S-207 is reached and writes at its head
     # how many were dropped, so what the row bounds is how many happenings the
@@ -1879,7 +2318,7 @@ NOT_STORED_TARGETS = {
     # ⭐ THE FOUR NEW ROWS JOIN S-249 RATHER THAN OPENING A CONSTANT OF THEIR
     # OWN, because the subject is the one table T-269 names -- the shapes the
     # tool hands the host. S-249 is the side of PK-1 / PK-2 / PK-4, S-294 the
-    # fade triangle PK-3, S-295 the two circle diameters PK-5 / PK-6, S-296 the
+    # slope triangle PK-3, S-295 the two circle diameters PK-5 / PK-6, S-296 the
     # resume arrow PK-9 and S-297 the one border every picture is drawn with.
     # ⛔ The name is kept as it stands: renaming a published constant is a
     # separate decision from carrying rows, and check 30 counts these names
@@ -1903,8 +2342,8 @@ NOT_STORED_TARGETS = {
     # document keeps. S-208 says when carrying starts, S-597 how near the
     # panel's top or bottom edge the panel starts to scroll, and S-598 how fast
     # it scrolls at the edge (CR-772; S-212 left with the axis lock).
-    # ⛔ S-211 IS NOT WITH THEM AND CANNOT BE. That row states a STATE (段 0 が
-    # 折りたたまれているか) whose value cell is 「折りたたまれていない」, not a machine value,
+    # ⛔ S-211 IS NOT WITH THEM AND CANNOT BE. That row states a STATE (is tier 0
+    # folded?) whose value cell is "not folded", not a machine value,
     # so it has no literal to emit; its own note puts it beside S-99g, and the
     # shell holds it the way it holds that one.
     'NOT_STORED_TASK_GROUP_GRAB_SIZES': (['S-208', 'S-597', 'S-598'], SETTLED_WHERE_IT_STANDS),
@@ -1929,8 +2368,9 @@ NOT_STORED_TARGETS = {
     'NOT_STORED_ROW_BAND_CEILING_SEARCH': (['S-238', 'S-239'], DERIVED_WHERE_IT_STANDS),
     # CR-707: S-534 (OP-10's margin at the startup template's left edge) holds
     # no number of its own: its value is S-134 / 2 + S-268 / 2. Both ends of
-    # that derivation stand in view-place.ts, the one unit that seats the
-    # startup place, and the row's note forbids typing the sum into src/.
+    # that derivation stand in view-place-choice.ts, the one unit that seats
+    # the startup place (CR-921 wave 2b moved it out of view-place.ts), and
+    # the row's note forbids typing the sum into src/.
     'NOT_STORED_STARTUP_MARGIN_TERMS': (['S-134', 'S-268'], DERIVED_WHERE_IT_STANDS),
     'NOT_STORED_ZOOM_BOUNDS': (['S-97', 'S-98'], ARRIVES_AS_ARGUMENT_ZOOM),
     # ⭐ THE ONE TYPEFACE LIST EVERY TEXT IS DRAWN IN (CR-419). FR-039 (MUST)
@@ -1964,9 +2404,21 @@ NOT_STORED_TARGETS = {
     # the one unit that draws the two lines. A NEW CONSTANT: one per consuming
     # SUBJECT, and NOT_STORED_DOCUMENT_TITLE_SIZES is the title's.
     'NOT_STORED_FILE_STATUS_SIZES': (['S-210', 'S-449'], DRAWN_FOR_THE_SCREEN_ALONE),
+    # CR-904: the width the App Header keeps for the Project Title and the
+    # file status beside the Header Commands (IMPS-2091), multiplied after
+    # S-235. A NEW CONSTANT: one per consuming SUBJECT -- the width of the
+    # title's strip is neither a text size of the file status nor the title's.
+    'NOT_STORED_TITLE_STRIP_SIZES': (['S-648'], DRAWN_FOR_THE_SCREEN_ALONE),
+    # CR-904: how much of the Task Group Lanes a palette opened expanded may
+    # cover before the page opens it minimized (IMPS-2092). Read by the unit
+    # that draws the palette, which judges it on the first band notification.
+    'NOT_STORED_PALETTE_OPENING_SHARE': (['S-649'], DRAWN_INSIDE_THE_COMMAND_PALETTE),
     # CR-619: the id every file chooser is handed (FR-060). Read where it
     # stands, by the one unit that opens the choosers.
     'NOT_STORED_FILE_CHOOSER_ID': (['S-452'], READ_WHERE_IT_STANDS),
+    # CR-947: how long the unit that opens the save chooser reads the opened
+    # file before the chooser opens (IMPS-2144).
+    'NOT_STORED_OPENED_FILE_READ_DEADLINE': (['S-657'], READ_WHERE_IT_STANDS),
 }
 
 
@@ -1987,11 +2439,10 @@ def not_stored_cell(cell):
         return ("'%s'" % cell['lit'], "'%s'" % cell['lit'])
     # ⭐ A CELL PRINTED AS ONE CODE SPAN AND NOTHING ELSE STATES ITS VALUE IN
     # THAT SPAN. S-246 (CR-419) is the first such row: its value is the CSS
-    # `font-family` list `"Yu Gothic UI", "Yu Gothic", YuGothic, "BIZ UDPGothic",
-    # sans-serif`, printed in backticks and carrying no `lit`. The span is the
+    # `font-family` list `"Yu Gothic UI", "Yu Gothic", ..., sans-serif`, printed in backticks and carrying no `lit`. The span is the
     # same in every edition, so reading it is reading the value, not a guess.
-    # ⛔ Only a WHOLE-cell span: a cell with prose around a span (「`S-53`
-    # と同じ」) is not a value, and a span holding a single quote or a backslash
+    # ⛔ Only a WHOLE-cell span: a cell with prose around a span (e.g. "same as
+    # `S-53`") is not a value, and a span holding a single quote or a backslash
     # could not be carried in the '...' literal written below, so both are
     # refused by returning None and letting the caller stop.
     # ⚠️ Typed `string`, not the literal: a typeface list is not a key anything
@@ -2060,7 +2511,7 @@ NEWLINE = chr(10)
 # ⭐ THE HUE IS A LETTER, NOT A NUMBER, wherever the row follows the theme.
 # S-73 holds themeHue once, and writing 214 into twenty rows is the copied
 # value rule 03 forbids -- so the manuscript writes `H` and the consumer
-# substitutes. A row whose 色相追随 column is not ○ states its own number and
+# substitutes. A row whose hue-following column is not the circle mark states its own number and
 # is left exactly as written (FR-041: the dependency and progress lines do NOT
 # follow the theme).
 COLOR_TARGETS = {
@@ -2070,10 +2521,10 @@ COLOR_TARGETS = {
     # here: this unit draws no bar, so it could never use them.
     # ⭐ S-183 STANDS WHERE TABLE T-236 PRINTS IT -- right after S-152, whose
     # pair it takes. The row's own note says the green is the one the table
-    # already holds for 「いま効いている」, and FR-029's table T-237 has this unit
+    # already holds for "in effect now", and FR-029's table T-237 has this unit
     # FILL the armed entrance with it (EN-1), so it is the chrome's after all.
     # ⭐ S-151 IS THE CHROME'S TOO, by the same
-    # reading: EN-3 of table T-237 fills a PINNED task group's `Task Group Pin` with it and
+    # reading: EN-3 of table T-237 fills a PINNED task group's `Pin Button` with it and
     # HF-6 of table T-051 (MUST) points at that task group. The pin is a task group control
     # this unit draws, not a bar, so the row has a reader on this side as
     # well as on the drawing side (where SL-8's selection frame keeps it).
@@ -2095,14 +2546,17 @@ COLOR_TARGETS = {
     'SCREEN_COLORS': ['S-146', 'S-147', 'S-148', 'S-149', 'S-150', 'S-231',
                        'S-151', 'S-152', 'S-183', 'S-153', 'S-154', 'S-170',
                        'S-336', 'S-337', 'S-464', 'S-493', 'S-165',
-                       'S-503', 'S-161', 'S-162', 'S-326', 'S-327',
+                       'S-503', 'S-161', 'S-162', 'S-326', 'S-327', 'S-663',
                        'S-385', 'S-386', 'S-387', 'S-388', 'S-389',
                        'S-390', 'S-543', 'S-544',
                        # CR-731: the related-task ring's color (RW-13), the same
                        # shape as S-503: one row read by both units.
                        'S-573',
                        # CR-763: the landing ring and ripple's color (SJ-10).
-                       'S-587'],
+                       'S-587',
+                       # CR-876: the notification box's ground, rule and quiet
+                       # text (NT-10); the box is DOM, so it reads them here.
+                       'S-641', 'S-642', 'S-643'],
     # The schedule itself: bars, the two lines, markers, bands -- and the time
     # ruler, which is drawn on this side too (`_source/components.json` gives
     # SvgRenderer the edge labeled "ruler and task groups" and gives ScreenRenderer no
@@ -2122,15 +2576,14 @@ COLOR_TARGETS = {
     # row of its own for it, and the muted neutral is what the table keeps for
     # what is secondary. ⛔ NOT A NEW VALUE -- the row already stands, and the
     # color it lends is deliberately neither S-163's nor S-195's, which is what
-    # FR-048's closing MUST asks of a line that carries no date. @provisional
-    # PND-341
+    # FR-048's closing MUST asks of a line that carries no date.
     'SCHEDULE_COLORS': ['S-146', 'S-147', 'S-148', 'S-149', 'S-150', 'S-151', 'S-155', 'S-156',
                          'S-157', 'S-158', 'S-159', 'S-160', 'S-312', 'S-161', 'S-162',
                          'S-163', 'S-164', 'S-165', 'S-166', 'S-167', 'S-168',
                          'S-169', 'S-195', 'S-223',
                          # CR-551: the delay marker's ground and symbol (PM-4, FR-013).
                          'S-326', 'S-327',
-                         # CR-561: the Delay Diagnostics markers' grounds and symbols
+                         # CR-561: the Delay Diagnosis markers' grounds and symbols
                          # (table T-315) and the parent label's color (FR-135).
                          'S-385', 'S-386', 'S-387', 'S-388', 'S-389', 'S-390', 'S-398',
                          # CR-556: the deadline mark's fill (DA-3 of table T-304, FR-045).
@@ -2142,7 +2595,7 @@ COLOR_TARGETS = {
                          # CR-605: the non-working day shade (OD-5 of table T-343, FR-054).
                          'S-450',
                          # CR-683: the link ink, measured on the ground by CF-5 of table
-                         # T-366, and the fade grab point's face and rim (FR-075).
+                         # T-366, and the slope grab point's face and rim (FR-075).
                          'S-503', 'S-527', 'S-528',
                          # CR-731: the ring on the tasks related to a fix-proposal row
                          # (RW-13): SJ-10's ring in its own color, without the ripple.
@@ -2152,7 +2605,7 @@ COLOR_TARGETS = {
 }
 
 COLOR_NOTE = [
-    '// see T-236, S-73',
+    '// Spec: T-236, S-73',
 ]
 
 
@@ -2165,10 +2618,10 @@ def color_block(name):
     by_id = {r['id']: r for r in block[0]['rows']}
     out = list(COLOR_NOTE) + [
            'export const %s: {' % name,
-           '  readonly [rowId: string]: {',
+           '  readonly [specTableRowId: string]: {',
            '    readonly light: string',
            '    readonly dark: string',
-           '    readonly followsHue: boolean',
+           '    readonly isFollowingHue: boolean',
            '  }',
            '} = {']
     for row_id in COLOR_TARGETS[name]:
@@ -2199,7 +2652,7 @@ def color_block(name):
                     % (row_id, side, name))
             cells[side] = cell['color']
         follows = 'H' in cells['light'] or 'H' in cells['dark']
-        out.append("  '%s': { light: '%s', dark: '%s', followsHue: %s },"
+        out.append("  '%s': { light: '%s', dark: '%s', isFollowingHue: %s },"
                    % (row_id, cells['light'], cells['dark'],
                       'true' if follows else 'false'))
     out.append('}')
@@ -2217,9 +2670,9 @@ def color_sources_block(name):
     doc = json.load(io.open(SETTINGS, encoding='utf-8'))
     block = [b for b in doc['blocks'] if b.get('id') == 'T-236']
     by_id = {r['id']: r for r in block[0]['rows']}
-    out = ['// see T-236, T-366',
+    out = ['// Spec: T-236, T-366',
            'export const %s_SOURCES: {' % name,
-           '  readonly [rowId: string]: { readonly light: string; readonly dark: string }',
+           '  readonly [specTableRowId: string]: { readonly light: string; readonly dark: string }',
            '} = {']
     for row_id in COLOR_TARGETS[name]:
         ends = {}
@@ -2242,7 +2695,7 @@ def color_sources_block(name):
 # ⭐ ONE ROW PER COLOR, EIGHT CELLS: the four drawn forms (fill, outline,
 # actual fill, task group band) in both themes. The document stores the row's KEY
 # (CV-1 of table T-017b); these values are baked into the artifact.
-# A cell is '#rrggbb', null (描かない: not drawn), the row ID a `sameAs`
+# A cell is '#rrggbb', null (do-not-draw: not drawn), the row ID a `sameAs`
 # names -- that row is a row of table T-236 which follows the hue, so the
 # renderer resolves it through its own themed() -- or false for a dash (—):
 # the color offers no value for that form (black's task group band, CV-9), and the
@@ -2269,13 +2722,33 @@ def palette_cell(cell, row_id, field):
                      % (row_id, field))
 
 
+def beta_palette_name_of(spellings):
+    """Each T-294 key's stored name: the frozen schema's Color.name entry.
+
+    ⭐ The beta palette spells dimGray / lightGray where table T-294's key
+    column spells dimgray / lightgray, so the two are matched here, ONCE and
+    case-blind, and the renderer looks the stored name up as it is. ⚠️ A key
+    with no schema name (transparent: the clear entrance, never stored) keeps
+    its own spelling; a schema name with no T-294 row stops the generator.
+    """
+    schema = json.load(io.open(SCHEMA, encoding='utf-8'))
+    names = schema['$defs']['Color']['properties']['name']['enum']
+    by_folded = dict((name.lower(), name) for name in names)
+    unmatched = set(names) - set(by_folded.get(one.lower()) for one in spellings)
+    if unmatched:
+        raise SystemExit('table T-294 has no row for the palette name(s) %s'
+                         % ', '.join(sorted(unmatched)))
+    return dict((one, by_folded.get(one.lower(), one)) for one in spellings)
+
+
 def palette_block():
-    """COLOR_NAME_VALUES: table T-294 keyed by the stored spelling."""
+    """COLOR_NAME_VALUES: table T-294 keyed by the stored (beta) name."""
     doc = json.load(io.open(SETTINGS, encoding='utf-8'))
     block = [b for b in doc['blocks'] if b.get('id') == 'T-294']
     if not block:
         raise SystemExit('settings.json holds no table T-294')
-    out = ['// see T-294, T-017b',
+    stored = beta_palette_name_of([row['key'].strip('`') for row in block[0]['rows']])
+    out = ['// Spec: T-294, T-017b',
            'type PaletteCell = string | null | false | { readonly sameAs: string }',
            'interface PaletteForms {',
            '  readonly fill: PaletteCell',
@@ -2285,15 +2758,15 @@ def palette_block():
            '}',
            'export const COLOR_NAME_VALUES: {',
            '  readonly [spelling: string]: {',
-           '    readonly rowId: string',
+           '    readonly specTableRowId: string',
            '    readonly light: PaletteForms',
            '    readonly dark: PaletteForms',
            '  }',
            '} = {']
     for row in block[0]['rows']:
-        key = row['key'].strip('`')
+        key = stored[row['key'].strip('`')]
         out.append("  %s: {" % key)
-        out.append("    rowId: '%s'," % row['id'])
+        out.append("    specTableRowId: '%s'," % row['id'])
         for side in ('light', 'dark'):
             cells = ', '.join(
                 '%s: %s' % (form, palette_cell(row.get(side + form.capitalize()),
@@ -2349,7 +2822,7 @@ def not_stored_block(name):
         # is the row ID, and the row states its unit and what it points at.
         # Ruling 17 (docs/review/comment-rules-src.md) leaves one `// see` line.
         got.append((cell[0], cell[1], row_id))
-    out = ['// see T-206'] + list(seam) + ['export const %s: {' % name]
+    out = ['// Spec: T-206'] + list(seam) + ['export const %s: {' % name]
     for _literal, ts, row_id in got:
         out.append("  readonly '%s': %s" % (row_id, ts))
     out.append('} = {')
@@ -2357,6 +2830,46 @@ def not_stored_block(name):
         out.append("  '%s': %s," % (row_id, literal))
     out.append('}')
     return '\n'.join(out)
+
+
+# ---- table T-206's four report marks: shapes stated in words and paths ----
+#
+# CR-980: S-658 / S-659 are one path each, which not_stored_cell reads. S-661
+# states a face, two eyes and a mouth, and S-662 a path and its edge, in one
+# cell each, so their numbers are read out of the sentence here. A cell whose
+# wording no longer fits stops the run; nothing is guessed.
+REPORT_MARK_FACE = re.compile(
+    r'^顔: 中心 \(([\d.]+), ([\d.]+)\)・半径 ([\d.]+) の円。'
+    r'目: 中心 \(([\d.]+), ([\d.]+)\) と \(([\d.]+), ([\d.]+)\)・半径 ([\d.]+) の円。'
+    r"口: `([^`'\\]+)`（太さ ([\d.]+)、端は丸）$")
+REPORT_MARK_TEAR = re.compile(r"^`([^`'\\]+)`（縁の太さ ([\d.]+)）$")
+
+
+def report_mark_shapes_block():
+    """The shapes of the report's own marks (RM-2, RM-3 and RM-7 of table T-774)."""
+    doc = json.load(io.open(SETTINGS, encoding='utf-8'))
+    rows = {r['id']: r for b in doc['blocks'] if b.get('id') == 'T-206' for r in b['rows']}
+    face = REPORT_MARK_FACE.match(rows['S-661']['default']['ja'])
+    tear = REPORT_MARK_TEAR.match(rows['S-662']['default']['ja'])
+    if face is None or tear is None:
+        raise SystemExit('table T-206 rows S-661 / S-662 no longer state the face and '
+                         'the tear the way report_mark_shapes_block reads them')
+    x, y, radius, lx, ly, rx, ry, eye, mouth, width = face.groups()
+    return NEWLINE.join([
+        '// Spec: T-206, T-774',
+        'export const NOT_STORED_REPORT_MARK_SHAPES = {',
+        "  'S-658': '%s'," % not_stored_string('S-658'),
+        "  'S-659': '%s'," % not_stored_string('S-659'),
+        "  'S-661': {",
+        '    face: { x: %s, y: %s, radius: %s },' % (x, y, radius),
+        '    eyes: [{ x: %s, y: %s }, { x: %s, y: %s }],' % (lx, ly, rx, ry),
+        '    eyeRadius: %s,' % eye,
+        "    mouth: '%s'," % mouth,
+        '    mouthWidth: %s,' % width,
+        '  },',
+        "  'S-662': { tear: '%s', edgeWidth: %s }," % tear.groups(),
+        '} as const',
+    ])
 
 
 # ---- table T-217's one row: a HighlightBox's own default, not a setting ----
@@ -2398,7 +2911,7 @@ def search_column_width_rows_block():
     DT-8, RQ-1) and holds one width for the three, so a row maps EVERY column
     its cell names; a row that names one column maps that one, as before.
     """
-    names = NOT_STORED_TARGETS['NOT_STORED_SEARCH_PANEL_SIZES'][0]
+    names = NOT_STORED_TARGETS['NOT_STORED_SEARCH_WINDOW_SIZES'][0]
     doc = json.load(io.open(SETTINGS, encoding='utf-8'))
     by_id = {}
     for block in doc['blocks']:
@@ -2414,8 +2927,8 @@ def search_column_width_rows_block():
     columns = [column for column, _row in got]
     if len(set(columns)) != len(columns):
         raise SystemExit('two rows of table T-206 name the same column: %s' % columns)
-    out = ['// see SV-18, RW-9, T-206', 'export const SEARCH_COLUMN_WIDTH_ROWS: {',
-           "  readonly [column: string]: keyof typeof NOT_STORED_SEARCH_PANEL_SIZES", '} = {']
+    out = ['// Spec: SV-18, RW-9, T-206', 'export const SEARCH_COLUMN_WIDTH_ROWS: {',
+           "  readonly [column: string]: keyof typeof NOT_STORED_SEARCH_WINDOW_SIZES", '} = {']
     for column, row_id in got:
         out.append("  '%s': '%s'," % (column, row_id))
     out.append('}')
@@ -2427,28 +2940,61 @@ import spec_tables  # noqa: E402  (tools/ is the script's own folder)
 REL_REQUIREMENTS = 'docs/spec/01-04-requirements.md'
 FINDING_LAYER_TABLES = ('T-310', 'T-311')
 FINDING_LAYER_COLUMN = u'層'
+# The first cell of a retired row: "(missing number -- ...)" in Japanese (rule 02 keeps the id; CR-919 retired VC-8).
+RETIRED_ROW_MARK = u'（欠番'
+# CR-919: the name the Agent API answers for each aspect row (AV-25, JDG-3285)
+# and for each wall (AV-30); VC-13 holds two names, one per kind of line.
+FINDING_NAME_TABLES = ('T-310', 'T-311', 'T-312')
+BLOCKER_NAME_TABLE = 'T-316'
+NAME_COLUMN = u'名'
+
+
+def names_in(table, row):
+    """The `code` names of a row's name cell; a retired row holds none."""
+    names = re.findall(r'`([^`]+)`', row.cell(NAME_COLUMN))
+    if not names and not row.cell(NAME_COLUMN).strip().startswith(RETIRED_ROW_MARK):
+        raise SystemExit('table %s row %s holds no name' % (table, row.id))
+    return names
 
 
 def finding_layers_block():
-    """Each aspect row of tables T-310 and T-311 -> its layer (DX-3).
+    """Each aspect row of tables T-310 .. T-312 -> its names, and its layer (DX-3).
 
-    The layer column orders the fixes (1 first). delay-diagnostics.ts held a
+    The layer column orders the fixes (1 first). delay-diagnosis.ts held a
     hand copy of it, which check 69 found once CR-670 generated the same rows
     as the delayReportAspects dictionary keys; a row added to either table now
-    reaches the finding without an edit in src/.
+    reaches the finding without an edit in src/. A retired row has no layer.
+    CR-919 adds the name column: the names the Agent API answers map to the
+    rows the screen words, and the walls of table T-316 the same way, so no
+    hand copy of a name or a row is left for check 69 to find.
 
-    @purity semi-pure-b
+    @purity semi-pure-mutable
     """
     got = []
     for table in FINDING_LAYER_TABLES:
         for row in spec_tables.read(REL_REQUIREMENTS, table):
             layer = row.cell(FINDING_LAYER_COLUMN).strip()
+            if layer.startswith(RETIRED_ROW_MARK):
+                continue
             if not layer.isdigit():
                 raise SystemExit('table %s row %s holds no layer number: %r'
                                  % (table, row.id, layer))
             got.append((row.id, int(layer)))
-    out = ['// see T-310, T-311, DX-3',
-           'const FINDING_LAYERS: Readonly<Record<string, number>> = {']
+    named = [(name, row.id) for table in FINDING_NAME_TABLES
+             for row in spec_tables.read(REL_REQUIREMENTS, table)
+             for name in names_in(table, row)]
+    walls = [(name, row.id) for row in spec_tables.read(REL_REQUIREMENTS, BLOCKER_NAME_TABLE)
+             for name in names_in(BLOCKER_NAME_TABLE, row)]
+    out = ['// Spec: T-310, T-311, T-312, AV-25',
+           'const ROW_OF_FINDING_REASON = {']
+    out += ["  %s: '%s'," % (name, row_id) for name, row_id in named]
+    out += ['} as const', '',
+            '// Spec: T-316, AV-30',
+            'const BLOCKER_ROW_OF_CAUSE = {']
+    out += ["  %s: '%s'," % (name, row_id) for name, row_id in walls]
+    out += ['} as const', '',
+            '// Spec: T-310, T-311, DX-3',
+            'const FINDING_LAYERS: Readonly<Record<string, number>> = {']
     for row_id, layer in got:
         out.append("  '%s': %d," % (row_id, layer))
     out.append('}')
@@ -2492,10 +3038,10 @@ def media_types_block():
     FileSystemAccessFileStore held these six pairs by hand (MEDIA_TYPE_OF_
     EXTENSION, check 69); JDG-2163 put them in the table.
 
-    @purity semi-pure-b
+    @purity semi-pure-mutable
     """
-    out = ['// see T-024, FR-096, RW-7',
-           '// TRAP: .svg, .html and .md carry x- types: a well-known type makes Chromium list every',
+    out = ['// Spec: T-024, FR-096, RW-7',
+           '// Trap: .svg, .html and .md carry x- types: a well-known type makes Chromium list every',
            '// extension it maps to that type (text/html brings .htm and .shtml; DFC-1722, JDG-1165).',
            'const MEDIA_TYPE_OF_EXTENSION: Readonly<Record<string, string>> = {']
     printed = set()
@@ -2503,7 +3049,7 @@ def media_types_block():
         if not PLAIN_EXTENSION.match(extension):
             raise SystemExit('table T-024 row %s writes the extension %r, which '
                              'this region cannot print as a key' % (row_id, extension))
-        # WHY: IO-10 shares `.json` with IO-2 (CR-827); generate_exchange_formats.py
+        # Why: IO-10 shares `.json` with IO-2 (CR-827); generate_exchange_formats.py
         # has already refused two media types on one extension, so the first stands.
         if extension in printed:
             continue
@@ -2522,10 +3068,10 @@ def save_file_form_block():
     publishes two functions of FileGateway and no value, so the list the
     shell walks is printed into the shell (save_file_forms_block).
 
-    @purity semi-pure-b
+    @purity semi-pure-mutable
     """
     return NEWLINE.join([
-        '// see T-024, FR-096',
+        '// Spec: T-024, FR-096',
         ts_union('SaveFileForm', generate_exchange_formats.offered_rows(), exported=True),
     ])
 
@@ -2533,11 +3079,11 @@ def save_file_form_block():
 def save_file_forms_block():
     """The same rows as a list, in the shell that turns a chosen row into a form.
 
-    @purity semi-pure-b
+    @purity semi-pure-mutable
     """
     rows = generate_exchange_formats.offered_rows()
     return NEWLINE.join([
-        '// see T-024, FR-096',
+        '// Spec: T-024, FR-096',
         'const SAVE_FILE_FORMS: readonly SaveFileForm[] = [%s]'
         % ', '.join("'%s'" % one for one in rows),
     ])
@@ -2552,24 +3098,24 @@ def property_item_unions_block():
     tools/generate_property_items.py), so only the keys are printed: the hand
     map is keyed over the union and a row added to the table fails to compile.
 
-    @purity semi-pure-b
+    @purity semi-pure-mutable
     """
     items = generate_property_items.build()['items']
     applies_to = []
     for item in items:
         if item['appliesTo'] not in applies_to:
             applies_to.append(item['appliesTo'])
-    task_rows = [item['rowId'] for item in items
+    task_rows = [item['specTableRowId'] for item in items
                  if item['appliesTo'] == generate_property_items.DEFAULT_APPLIES_TO]
     for word in applies_to:
         if not PLAIN_WORD.match(word):
             raise SystemExit('property-items.json names the selection %r, which '
                              'this region cannot print' % word)
     return NEWLINE.join([
-        '// see T-016, FR-006',
+        '// Spec: T-016, FR-006',
         ts_union('AppliesTo', applies_to),
         '',
-        '// see T-016, FR-006',
+        '// Spec: T-016, FR-006',
         ts_union('TaskPropertyItemRow', task_rows),
     ])
 
@@ -2580,15 +3126,15 @@ def root_keys_block():
     document.ts held them by hand (ROOT_KEYS, check 69); the schema's root
     properties are the manuscript.
 
-    @purity semi-pure-b
+    @purity semi-pure-mutable
     """
     schema = json.load(io.open(SCHEMA, encoding='utf-8'),
                        object_pairs_hook=collections.OrderedDict)
     keys = list(schema['properties'])
     if not keys:
         raise SystemExit('grs-document.schema.json holds no root property')
-    out = ['// see DR-1, DR-4',
-           "// WHY: '$schema' (DR-4) stands in the written text only -- DocumentCodec writes it first and drops it on read.",
+    out = ['// Spec: DR-1, DR-4',
+           "// Why: '$schema' (DR-4) stands in the written text only -- DocumentCodec writes it first and drops it on read.",
            'const ROOT_KEYS = [']
     out.extend("  '%s'," % key for key in keys)
     out.append('] as const')
@@ -2600,7 +3146,7 @@ def edited_by_screen_block():
 
     frame-loop.ts held it by hand with a TRAP saying so (check 70, spec-copy).
 
-    @purity semi-pure-b
+    @purity semi-pure-mutable
     """
     cell = spec_tables.read(REL_REQUIREMENTS, EDITED_BY_TABLE).by_id(
         EDITED_BY_SCREEN_ROW).cell(EDITED_BY_WORD_COLUMN).strip()
@@ -2608,15 +3154,134 @@ def edited_by_screen_block():
     if not PLAIN_WORD.match(word):
         raise SystemExit('table %s row %s writes %r where one back-quoted word '
                          'stands' % (EDITED_BY_TABLE, EDITED_BY_SCREEN_ROW, cell))
-    return NEWLINE.join(['// see T-229, ED-1',
+    return NEWLINE.join(['// Spec: T-229, ED-1',
                          "export const EDITED_BY_SCREEN = '%s'" % word])
 
 
-def search_panel_font_sizes_block():
+def progress_statuses_in_table_order():
+    """The progress status values, in the row order of table T-019a (CR-939).
+
+    The glossary names each value and gives it its PS row (`xParent`
+    `progressStatus`, `xSpecTableRowId` PS-1 .. PS-5, JDG-3735), so the five
+    names and their order come from that one manuscript. The commands carry
+    the same five names in another order (CM-13), which is why the order is
+    read from the PS rows and not from document-commands.json.
+    """
+    doc = json.load(io.open(GLOSSARY, encoding='utf-8'))
+    rows = []
+    for term in doc['terms']:
+        row_id = term.get('xSpecTableRowId') or ''
+        if term.get('xParent') == 'progressStatus' and row_id.startswith('PS-'):
+            rows.append((int(row_id[len('PS-'):]), term['key']))
+    rows.sort()
+    if [number for number, _key in rows] != list(range(1, len(rows) + 1)) or len(rows) < 2:
+        raise SystemExit('glossary.json: the terms under progressStatus do not '
+                         'hold PS-1 .. PS-n once each, so table T-019a cannot '
+                         'be generated')
+    return [key for _number, key in rows]
+
+
+# @purity pure
+def progress_status_type_block():
+    return "import type { ProgressStatus } from './schedule-entities'\nexport type { ProgressStatus }"
+
+
+# CR-949: the progress columns and the sets of them a task may hold together
+# (table T-019), read off the one rule of Task whose every test asks only which
+# keys are present. Printed beside ProgressStatus so the codecs read the sets
+# instead of writing the five names again (check 69).
+PRESENCE_RULE_KEYWORDS = frozenset(['required', 'properties', 'if', 'then', 'else'])
+
+
+def is_presence_rule(rule):
+    """True for a rule whose test is `required` and nothing else."""
+    test = rule.get('if')
+    return isinstance(test, dict) and set(test) == {'required'}
+
+
+def presence_keys(node, found):
+    """Every key a presence rule requires or forbids, into `found`."""
+    unknown = set(node) - PRESENCE_RULE_KEYWORDS
+    if unknown:
+        raise SystemExit('generate_entity_types: the presence rule of Task holds %s, '
+                         'which the progress column sets cannot read' % sorted(unknown))
+    found.update(node.get('required', ()))
+    for key, inner in node.get('properties', {}).items():
+        if inner is not False:
+            raise SystemExit('generate_entity_types: the presence rule of Task gives '
+                             '%s a shape, not false' % key)
+        found.add(key)
+    for part in ('if', 'then', 'else'):
+        if part in node:
+            presence_keys(node[part], found)
+
+
+def presence_admits(node, held):
+    """True when a task holding exactly the keys `held` passes the rule."""
+    if any(key not in held for key in node.get('required', ())):
+        return False
+    if any(key in held for key in node.get('properties', {})):
+        return False
+    if 'if' not in node:
+        return True
+    branch = node.get('then') if presence_admits(node['if'], held) else node.get('else')
+    return branch is None or presence_admits(branch, held)
+
+
+def progress_column_sets(erd):
+    """(columns, sets): the progress columns in erd.json's order, and each set
+    of them the rule admits, smallest first."""
+    schema = json.load(io.open(SCHEMA, encoding='utf-8'))
+    rules = [rule for rule in schema['$defs']['Task'].get('allOf', ()) if is_presence_rule(rule)]
+    if len(rules) != 1:
+        raise SystemExit('generate_entity_types: Task holds %d presence rules, not the '
+                         'one table T-019 is read from' % len(rules))
+    found = set()
+    presence_keys(rules[0], found)
+    task = [entity for entity in erd['entities'] if entity['name'] == 'Task'][0]
+    columns = [name for name, _column in flat_columns(task['columns']) if name in found]
+    if set(columns) != found:
+        raise SystemExit('generate_entity_types: the presence rule of Task names %s, '
+                         'which are no columns of Task' % sorted(found - set(columns)))
+    sets = []
+    for size in range(len(columns) + 1):
+        for held in itertools.combinations(columns, size):
+            if presence_admits(rules[0], set(held)):
+                sets.append(list(held))
+    return columns, sets
+
+
+def progress_column_block(erd):
+    """The progress columns, the sets of them a task may hold, as type and list."""
+    columns, sets = progress_column_sets(erd)
+    out = ['// Spec: T-019, T-220', 'export type ProgressColumn =']
+    out.extend("  | '%s'" % name for name in columns)
+    out.extend(['', '// Spec: T-019', 'export type ProgressColumnSet ='])
+    out.extend('  | readonly [%s]' % ', '.join("'%s'" % name for name in held) for held in sets)
+    out.extend(['', '// Spec: T-019', 'export const PROGRESS_COLUMN_SETS: readonly ProgressColumnSet[] = ['])
+    out.extend('  [%s],' % ', '.join("'%s'" % name for name in held) for held in sets)
+    out.append(']')
+    return NEWLINE.join(out)
+
+
+def progress_status_order_block():
+    """The same values as a list, where the search window pairs them with words.
+
+    The search window lays the words of the PS rows (display-words.json) on
+    the values by their place, so it needs the values in the table's order.
+    """
+    out = ['// Spec: T-019a, JDG-3735',
+           'const STATES_IN_TABLE_ORDER: readonly ProgressStatus[] = [']
+    out.extend("  '%s'," % key for key in progress_statuses_in_table_order())
+    out.append(']')
+    return '\n'.join(out)
+
+
+def search_window_font_sizes_block():
     """Every row of table T-333, by its row ID (CR-571, FR-151 SV-16).
 
     The four text sizes the search panel's step (S-429) chooses among. Their
-    names (`searchPanelFontSizes[0]` ..) are not English keys, so
+    names (`searchWindowFontSizes[0]` ..) are not English keys, so
     SETTINGS_CONSTANTS passes them over; this constant carries them instead.
     Printed into two units: `dom-screen-surface.ts` reads the px it draws,
     `screen-state.ts` hands the rows' order to the use case (a step is a
@@ -2631,10 +3296,10 @@ def search_panel_font_sizes_block():
         cell = not_stored_cell(row.get('value'))
         if cell is None:
             raise SystemExit('table T-333 row %s holds no machine value, so '
-                             'NOT_STORED_SEARCH_PANEL_FONT_SIZES cannot be generated'
+                             'NOT_STORED_SEARCH_WINDOW_FONT_SIZES cannot be generated'
                              % row['id'])
         got.append((cell[0], cell[1], row['id']))
-    out = ['// see T-333, FR-151', 'export const NOT_STORED_SEARCH_PANEL_FONT_SIZES: {']
+    out = ['// Spec: T-333, FR-151', 'export const NOT_STORED_SEARCH_WINDOW_FONT_SIZES: {']
     for _literal, ts, row_id in got:
         out.append("  readonly '%s': %s" % (row_id, ts))
     out.append('} = {')
@@ -2661,7 +3326,7 @@ def annotation_defaults_block():
                              'NOT_STORED_ANNOTATION_SIZES cannot be generated'
                              % row['id'])
         got.append((cell[0], cell[1], row['id']))
-    out = ['// see T-217, FR-019', 'export const NOT_STORED_ANNOTATION_SIZES: {']
+    out = ['// Spec: T-217, FR-019', 'export const NOT_STORED_ANNOTATION_SIZES: {']
     for _literal, ts, row_id in got:
         out.append("  readonly '%s': %s" % (row_id, ts))
     out.append('} = {')
@@ -2705,7 +3370,7 @@ def annotation_bounds_block():
         got.append((row['id'], key, low['num'], high['num'], default['num']))
     if not got:
         raise SystemExit('table T-217 holds no row with bounds')
-    out = ['// see T-217, FR-006, FR-019', 'export const NOT_STORED_ANNOTATION_BOUNDS: {']
+    out = ['// Spec: T-217, FR-006, FR-019', 'export const NOT_STORED_ANNOTATION_BOUNDS: {']
     for row_id, _key, _low, _high, _default in got:
         out.append("  readonly '%s': { readonly key: string; readonly min: number; "
                    "readonly max: number; readonly default: number }" % row_id)
@@ -2721,7 +3386,7 @@ def annotation_bounds_block():
 #
 # ⛔ NOT `not_stored_block`'s TABLE, AND NOT ITS SHAPE. That one reads table
 # T-206, whose rows carry a `default` cell; table T-207 carries a `value` cell
-# and says of itself 「成果物に埋め込む定数。文書には保存しない」. ⭐ So the two
+# and says of itself "constants embedded in the artifact; not stored in the document". ⭐ So the two
 # are generated apart rather than one being widened to admit the other's cell
 # name -- a row of T-206 with no default and a row of T-207 with no value are
 # different faults, and one function could no longer say which it had met.
@@ -2729,12 +3394,12 @@ def annotation_bounds_block():
 # ⛔ ONE ROW OF THE TABLE IS CARRIED, AND THE OTHERS DELIBERATELY ARE NOT.
 # S-100 is the default watermark unlock PASSWORD in the clear, and FR-020
 # (MUST NOT) forbids the raw password to be kept in code, in the model or in
-# what goes out -- that row's own note says 「成果物へ入るのは下の SHA-256 だけ
-# である」.
+# what goes out -- that row's own note says "only the SHA-256 below goes
+# into the artifact".
 #
-# ⭐ S-102 AND THE THREE OF CR-348 REACH THE DRAWING SIDE. ⛔ Do not leave a
+# ⭐ S-102, S-640 AND THE THREE OF CR-348 REACH THE DRAWING SIDE. ⛔ Do not leave a
 # value out on the ground that nothing draws it yet: FR-020 (MUST) has GRS lay
-# the mark over the Task Group Area, and FR-020 (MUST) names S-220 / S-221 / S-222
+# the mark over the Task Group Lanes, and FR-020 (MUST) names S-220 / S-221 / S-222
 # and S-223 as the values it is drawn with and (MUST NOT) forbids them in
 # `src/`, so the values are carried here -- the alternative is the drawing
 # side typing -30.
@@ -2748,9 +3413,10 @@ WATERMARK_TARGETS = {
     # The raw password (S-100) stays out, and FR-020 (MUST NOT) is why; the
     # digest S-99c keeps in `localStorage` replaces this one when it is set.
     'WATERMARK_UNLOCK_DIGEST': (['S-101'], []),
-    # The angle, the size, the spacing and the opacity; the ink is S-223 and
+    # The angle, the size, the spacing and the two opacities (S-102 when the
+    # theme is not dark, S-640 when it is -- WM-14); the ink is S-223 and
     # rides in SCHEDULE_COLORS.
-    'WATERMARK_MARKS': (['S-220', 'S-221', 'S-222', 'S-102'], []),
+    'WATERMARK_MARKS': (['S-220', 'S-221', 'S-222', 'S-102', 'S-640'], []),
 }
 
 
@@ -2780,7 +3446,7 @@ def watermark_block(name):
                 'table T-207 row %s holds no plain value, so %s cannot be '
                 'generated.' % (row_id, name))
         got.append((row_id, raw.strip().strip('`')))
-    out = ['// see T-207, FR-020'] + list(seam) + ['export const %s: {' % name]
+    out = ['// Spec: T-207, FR-020'] + list(seam) + ['export const %s: {' % name]
     for row_id, _value in got:
         out.append("  readonly '%s': string" % row_id)
     out.append('} = {')
@@ -2796,7 +3462,7 @@ DEFAULTS_NOTE = [
 
 
 BOUNDS_NOTE = [
-    '// TRAP: the tokens are in postfix order.',
+    '// Trap: the tokens are in postfix order.',
     'export type SettingsBoundToken =',
     '  | { readonly key: string }',
     '  | { readonly num: number }',
@@ -2811,18 +3477,18 @@ BOUNDS_NOTE = [
     '  readonly maxExpression?: readonly SettingsBoundToken[]',
     '}',
     '',
-    '// see IV-16',
+    '// Spec: IV-16',
     'export const SETTINGS_BOUNDS: Readonly<Record<string, SettingsBound>> = {',
 ]
 
 
 DERIVED_NOTE = [
-    '// see FR-039',
-    '// TRAP: SETTINGS_DEFAULTS holds these keys worked out at the defaults only;',
+    '// Spec: FR-039',
+    '// Trap: SETTINGS_DEFAULTS holds these keys worked out at the defaults only;',
     '// once a key they read is edited, work them out again from this rule.',
-    '// TRAP: the value is from * times + plus + plusFrom * plusTimes, and',
+    '// Trap: the value is from * times + plus + plusFrom * plusTimes, and',
     '// plusFrom is null when the rule names no second key.',
-    '// TRAP: a rule with index instead of from is index[by] * times.',
+    '// Trap: a rule with index instead of from is index[by] * times.',
     'export const SETTINGS_DERIVED = {',
 ]
 
@@ -2834,9 +3500,9 @@ def derived_rules(manuscript):
     generated file never has to know which ones may be left off.
 
     ⭐ AN `index` RULE IS PRINTED TOO, AND CR-418 IS WHY. Until S-3 carried
-    `times: 1.5` the rule was the bare step -- `fontSizeStepSizes[fontSizeStep]` --
+    `times: 1.5` the rule was the bare step -- `fontSizeStepSizesPx[fontSizeStep]` --
     and the use-case that rewrites the ruler font on a font-size change
-    (FR-039: 「目盛の文字と目盛の帯の高さがこれに追随し、その保存値が書き換わる」)
+    (FR-039: 「タイムルーラーの文字サイズと高さがこれに追随し、その保存値が書き換わる」)
     could index the table itself. ⛔ With the factor in the manuscript, that
     use-case would have to type 1.5 a second time, which rule 03 forbids; the
     rule is printed here instead and the use-case reads it, the way it already
@@ -2864,7 +3530,7 @@ def derived_rules(manuscript):
 # ---- SETTINGS_CONSTANTS: the constants baked into the artifact (CR-572) -----
 #
 # Table T-064 row PI-2 publishes SETTINGS_CONSTANTS as the keys and values of
-# every settings table whose caption says 文書には保存しない (not stored in the
+# every settings table whose caption says "not stored in the document" in Japanese (not stored in the
 # document), read by an English name. ⭐ The tables are picked by that caption,
 # not by a list typed here: the caption is what the specification says, and
 # erd_json_to_schema.py keys its own not-stored tables to the same words.
@@ -2874,21 +3540,22 @@ def derived_rules(manuscript):
 # ⛔ A key held by BOTH this group and DocumentSettings stops the build:
 # DrawnSettings is the two joined, and one name with two sources is the
 # split CR-572 exists to remove.
-# Written with code points so this file's code stays ASCII: 文書には保存しない.
+# Written with code points so this file's code stays ASCII: the Japanese caption words "not stored in the document".
 CONSTANT_CAPTION = ''.join(chr(c) for c in (
     0x6587, 0x66F8, 0x306B, 0x306F, 0x4FDD, 0x5B58, 0x3057, 0x306A, 0x3044))
 ENGLISH_KEY = re.compile(r'^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)?$')
 
 CONSTANTS_NOTE = [
     '// see FR-063, table T-064 PI-2',
-    '// TRAP: never read one of these from a document; a file does not carry them.',
+    '// Trap: never read one of these from a document; a file does not carry them.',
 ]
 
 
+# Spec: IMPS-1200
 def constant_rows():
     """Every (row id, key, cell) the not-stored tables state by an English name.
 
-    @purity semi-pure-b
+    @purity semi-pure-mutable
     """
     doc = json.load(io.open(SETTINGS, encoding='utf-8'))
     out, tables = [], []
@@ -3022,30 +3689,28 @@ def constants_block(stored, literals):
             rows.append('  %s: %s,' % (name, values[name]))
     kinds.append('} = {')
     if unstated:
-        rows.append('  // TRAP: these keys state no machine value, so none is generated:')
+        rows.append('  // Trap: these keys state no machine value, so none is generated:')
         for key, row_id in unstated:
             rows.append('  //   %s (%s)' % (key, row_id))
     drawn = ['// see table T-064 PI-2, PI-35',
-             '// TRAP: only drawnSettingsOf builds one; nothing else joins the two.',
+             '// Trap: only drawnSettingsOf builds one; nothing else joins the two.',
              'export type DrawnSettings = DocumentSettings & typeof SETTINGS_CONSTANTS']
     return '\n'.join(CONSTANTS_NOTE + kinds + rows + ['}', ''] + drawn)
 
 
-def settings_block(_erd):
+def settings_block(erd):
     schema = json.load(io.open(SCHEMA, encoding='utf-8'),
                        object_pairs_hook=collections.OrderedDict)
     node = schema['properties']['documentSettings']
 
-    head = '// see DR-3, FR-063'
-    body = [head + '\nexport interface DocumentSettings '
-            + '\n'.join(settings_object(node, 0))]
-    body.extend(shape_interfaces_block(node))
+    body = [settings_types_block(erd, node)]
 
     manuscript = settings_manuscript()
 
     stored = set(flat_keys(node, ''))
     schema_bounds = dict((path, (low, high))
                          for path, low, high in bounds_of(node, '', []))
+    schema_open = open_bounds_of(node, '', {})
     # The defaults, for every stored key the schema names. A key the schema
     # holds but the manuscript cannot state a machine value for is reported
     # rather than guessed -- those are the rows stage 3b promotes.
@@ -3096,8 +3761,10 @@ def settings_block(_erd):
         # disagreement but would attach one row's OPEN bound or expression to
         # another row's key.
         said = manuscript.get(path)
-        for edge, want, closed, opened in (('min', low, 'min', 'exclusiveMin'),
-                                           ('max', high, 'max', 'exclusiveMax')):
+        open_low, open_high = schema_open.get(path, (None, None))
+        for edge, want, closed, opened, stated in (
+                ('min', low, 'min', 'exclusiveMin', open_low),
+                ('max', high, 'max', 'exclusiveMax', open_high)):
             cell = said[edge] if said is not None else None
             open_bound = isinstance(cell, dict) and cell.get('exclusive') is True
             if open_bound and want is not None:
@@ -3107,6 +3774,8 @@ def settings_block(_erd):
                     % (path, said['row'], edge))
             if open_bound:
                 parts.append('%s: %s' % (opened, cell['num']))
+            elif stated is not None:
+                parts.append('%s: %s' % (opened, stated))
             elif want is not None:
                 closed_at[edge] = (len(parts), want)
                 parts.append('%s: %s' % (closed, want))
@@ -3120,7 +3789,7 @@ def settings_block(_erd):
                 # and the prose fields land here.
                 continue
             outside = [one for one in named if one not in stored]
-            # WHY: a key the presentation group does not hold is a constant
+            # Why: a key the presentation group does not hold is a constant
             # of SETTINGS_CONSTANTS (CR-572); its value is fixed by the
             # artifact, so the bound is judged with that value written in.
             folded = dict((one, literals[one]) for one in outside
@@ -3160,7 +3829,7 @@ def settings_block(_erd):
             rows.extend('    %s,' % part for part in parts)
             rows.append('  },')
     if unreachable:
-        rows.append('  // TRAP: IV-16 cannot judge these bounds on a document alone; each')
+        rows.append('  // Trap: IV-16 cannot judge these bounds on a document alone; each')
         rows.append('  // names a key this group does not hold:')
         for path, row_id, edge, outside in unreachable:
             rows.append('  //   %s (%s) %s names %s'
@@ -3188,7 +3857,7 @@ def settings_block(_erd):
             defaults.append("  '%s': null," % parent)
     defaults.sort()
     if unstated:
-        defaults.append('  // TRAP: no default is generated for these keys, since settings.json')
+        defaults.append('  // Trap: no default is generated for these keys, since settings.json')
         defaults.append('  // states none as a machine value; reading one gives undefined:')
         for path in unstated:
             defaults.append('  //   %s' % path)
@@ -3279,7 +3948,7 @@ def entry_switch_block(path, names):
             if value not in values:
                 values.append(value)
         union = ' | '.join("'%s'" % value for value in values)
-        lines = ['// see T-109, %s' % requirement,
+        lines = ['// Spec: T-109, %s' % requirement,
                  'const %s: Readonly<Record<string, %s>> = {' % (name, union)]
         lines.extend("  '%s': '%s'," % pair for pair in pairs)
         lines.append('}')
@@ -3304,7 +3973,7 @@ def visible_element_block():
     for _entry, value in pairs:
         if value not in values:
             values.append(value)
-    lines = ['// see T-109, T-202, %s' % requirement, 'export type VisibleElement =']
+    lines = ['// Spec: T-109, T-202, %s' % requirement, 'export type VisibleElement =']
     lines.extend("  | '%s'" % value for value in values)
     return '\n'.join(lines)
 
@@ -3332,9 +4001,10 @@ TARGETS = [
     (os.path.join(MODEL, 'document-stamp', 'document-stamp.ts'), stamp_block,
      ['docs/spec/_source/erd.json']),
     # CR-768: the root keys DR-1 and DR-4 hold a document to.
-    (os.path.join(MODEL, 'document', 'document.ts'),
-     lambda _erd: root_keys_block(),
-     ['docs/spec/_source/grs-document.schema.json (itself generated from erd.json and settings.json)']),
+    # CR-851: and the root's own type, the entity erd.json marks `root`.
+    (os.path.join(MODEL, 'document', 'document.ts'), root_block,
+     ['docs/spec/_source/erd.json',
+      'docs/spec/_source/grs-document.schema.json (itself generated from erd.json and settings.json)']),
     (os.path.join(MODEL, 'document-settings', 'document-settings.ts'), settings_block,
      ['docs/spec/_source/settings.json',
       'docs/spec/_source/erd.json',
@@ -3351,16 +4021,41 @@ TARGETS = [
     # can reach this unit and not `dom-screen-surface.ts`, which draws the px.
     # ⛔ Not a region of `screen-values.ts`: that unit's one region belongs to
     # tools/generate_state_machine_types.py, and both use the same markers.
+    # CR-939: the progress status values. The glossary gives each value its
+    # PS row of table T-019a; the Schedule unit holds their type, and the
+    # search panel, which lays the PS rows' words on the values by place,
+    # holds them in the table's order. One manuscript, printed into the two
+    # units, so neither restates the five names by hand (check 69).
+    (os.path.join(MODEL, 'schedule', 'progress-status.ts'),
+     lambda _erd: progress_status_type_block(),
+     ['docs/spec/_source/erd.json (ProgressStatus)']),
+    # CR-949: the progress columns and the sets of them table T-019 allows, in
+    # the DocumentCodec unit both codecs read, so no name crosses a folder.
+    (os.path.join(ADAPTER, 'document-codec', 'mspdi-progress-reading.ts'),
+     progress_column_block,
+     ['docs/spec/_source/erd.json (the column order of Task)',
+      'docs/spec/_source/grs-document.schema.json (the presence rule of Task, table T-019)']),
+    (os.path.join(ADAPTER, 'screen-renderer', 'search-window.ts'),
+     lambda _erd: progress_status_order_block(),
+     ['docs/spec/_source/glossary.json (the terms under progressStatus, table T-019a)']),
+    # CR-980: the shapes of the report's own marks, in the unit that draws them.
+    (os.path.join(ADAPTER, 'screen-renderer', 'table-window.ts'),
+     lambda _erd: report_mark_shapes_block(),
+     ['docs/spec/_source/settings.json (table T-206)']),
     (os.path.join(MODEL, 'screen-state', 'screen-state.ts'),
-     lambda _erd: search_panel_font_sizes_block(),
+     lambda _erd: search_window_font_sizes_block(),
      ['docs/spec/_source/settings.json (table T-333)']),
     # The deadline mark's head and shaft (S-366, S-367), drawn here.
     # NOT_STORED_DUMMY_SIZES no longer stands here: the dummy mark's width
     # (DM-3 of table T-240) is solved once, by `dummyInkWidthOf` in
     # schedule-layout.ts, and this unit copies that width onto
     # `DummyGeometry.ink`, which the renderer and the hit test (GR-17) both read.
+    # CR-888: NOT_STORED_PULLED_NAME_MARK_SIZES beside it -- this unit solves
+    # what a pull needs (IMPS-2034) and the mark's box (IMPS-2043) once per
+    # Task, read off no view; the renderer pulls by those numbers.
     (os.path.join(LAYOUT, 'schedule-geometry', 'task-figures.ts'),
-     lambda _erd: not_stored_block('NOT_STORED_DEADLINE_MARK_SIZES'),
+     lambda _erd: not_stored_block('NOT_STORED_DEADLINE_MARK_SIZES') + NEWLINE * 2
+     + not_stored_block('NOT_STORED_PULLED_NAME_MARK_SIZES'),
      ['docs/spec/_source/settings.json (table T-206)']),
     # S-447 STANDS HERE AS WELL AS IN `svg-renderer.ts`, for the same reason
     # (CR-399). Table T-023d's closing rule (MUST) has GR-13 take only the
@@ -3398,7 +4093,7 @@ TARGETS = [
     # ⭐⭐ NOT_STORED_SIZES (the grab margins S-90 .. S-92) STANDS IN THIS
     # COMPONENT'S `label-placement.ts` AS WELL AS IN `item-hit-area.ts`, on the bargain the note above states: table T-038's
     # closing rule (MUST) counts
-    # 「掴みシロを持つものについてはその掴みシロの幅」, and
+    # "for an item that has a grab margin, the width of that grab margin", and
     # this is the unit that measures that order -- but `item-hit-area.ts`
     # imports ScheduleGeometry, which imports this file, so reading the constant
     # from there would be the cycle LR-3 forbids. ⇒ The number is generated
@@ -3407,7 +4102,7 @@ TARGETS = [
     # ⭐ S-180 STANDS HERE AS WELL AS IN `task-figures.ts` AND THE RENDERER,
     # on the same bargain the entry above states: it is one manuscript row
     # printed into each unit that consumes it, not a duplicated value. This unit
-    # needs it because table T-038's order counts 「掴みシロの幅」 and the closing
+    # needs it because table T-038's order counts "the width of the grab margin" and the closing
     # rule of table T-023d made that width the ink's -- DM-3 of table T-240
     # (CR-421) puts it at the marker's diameter times S-247, at most S-180 -- so
     # `dummyReachOf` can no longer read a fixed 30. `task-figures.ts` solves
@@ -3420,22 +4115,13 @@ TARGETS = [
     # label with the same gap and reads it from this unit's public entry -- it
     # imports this file already, so the edge runs the way LR-3 allows. A second
     # printing there is the copy PI-5's MUST NOT forbids.
-    # ⭐ THE DRAWING RATIO STANDS AT THE BOTTOM OF THE LAYOUT ENGINE, and the
-    # reason is the import graph rather than the subject. Every side that draws
-    # has to multiply table T-252's rows by it -- the regions, the layout, the
-    # geometry, the task group panel, the picture and the export -- and
-    # `screen-regions.ts` is the one unit of the engine they can all reach:
-    # it imports `document-settings.ts` alone, while `schedule-layout.ts`
-    # imports IT. ⛔ Putting the row in `schedule-layout.ts` would leave
-    # `regionsFromScreen` unable to scale S-79 and S-2 without the cycle LR-3
-    # forbids.
-    # ⭐ THE ENTRANCE'S THREE ROWS AND THE CHROME'S SCALE STAND HERE TOO, for
+    # ⭐ THE ENTRANCE'S THREE ROWS AND THE CHROME'S SCALE STAND HERE, for
     # FR-039's floor under the drawn Task Group Panel: the floor is composed
     # where the drawn settings are made, so nothing downstream has to know it.
     (os.path.join(LAYOUT, 'screen-regions', 'screen-regions.ts'),
-     lambda _erd: not_stored_block('NOT_STORED_DISPLAY_SCALE_BASE') + NEWLINE * 2
-     + not_stored_block('NOT_STORED_ENTRANCE_SIZES') + NEWLINE * 2
-     + not_stored_block('NOT_STORED_CHROME_SCALE'),
+     lambda _erd: not_stored_block('NOT_STORED_ENTRANCE_SIZES') + NEWLINE * 2
+     + not_stored_block('NOT_STORED_CHROME_SCALE') + NEWLINE * 2
+     + not_stored_block('NOT_STORED_PANEL_HEAD_RUN_SIZES'),
      ['docs/spec/_source/settings.json (table T-206)']),
     # NOT_STORED_TASK_GROUP_CONTROL_OUTER_SIZES used to lead this entry. CR-397 moved
     # the task-group-control floor to `screen-regions.ts`, which composes it from
@@ -3451,13 +4137,14 @@ TARGETS = [
      + not_stored_block('NOT_STORED_DEADLINE_MARK_SIZES'),
      ['docs/spec/_source/settings.json (table T-206)']),
     # The bottleneck threshold stands in the one unit that decides a
-    # bottleneck, delay-diagnostics.ts (CR-561, FR-132), and so does the
-    # layer of each finding (tables T-310 / T-311, DX-3).
-    (os.path.join(MODEL, 'schedule', 'delay-diagnostics.ts'),
+    # bottleneck, delay-diagnosis.ts (CR-561, FR-132), and so do the
+    # layer of each finding (tables T-310 / T-311, DX-3) and the names of
+    # the findings and the walls (tables T-310 .. T-312, T-316; CR-919).
+    (os.path.join(MODEL, 'schedule', 'delay-diagnosis.ts'),
      lambda _erd: not_stored_block('NOT_STORED_BOTTLENECK_THRESHOLD') + NEWLINE * 2
      + finding_layers_block(),
      ['docs/spec/_source/settings.json (table T-206)',
-      'docs/spec/01-04-requirements.md (tables T-310, T-311)']),
+      'docs/spec/01-04-requirements.md (tables T-310, T-311, T-312, T-316)']),
     # The fit's margin stands in the one unit that reads it, fit-zoom.ts
     # (CR-554 15.6.7).
     (os.path.join(LAYOUT, 'schedule-layout', 'fit-zoom.ts'),
@@ -3465,13 +4152,26 @@ TARGETS = [
      ['docs/spec/_source/settings.json (table T-206)']),
     # The address of the latest version stands in the unit that fills the
     # reason words' {downloadUrl} (CR-565, FR-073).
-    (os.path.join(ADAPTER, 'screen-renderer', 'notices.ts'),
+    (os.path.join(ADAPTER, 'screen-renderer', 'notifications.ts'),
      lambda _erd: not_stored_block('NOT_STORED_DOWNLOAD_ADDRESS'),
+     ['docs/spec/_source/settings.json (table T-206)']),
+    # CR-905: the converter's place stands in the relay unit that reads readSchema's requested version.
+    (os.path.join(ADAPTER, 'mcp-tool-translator', 'relay-page-admission.ts'),
+     lambda _erd: not_stored_block('NOT_STORED_RELAY_CONVERTER_ADDRESS'),
+     ['docs/spec/_source/settings.json (table T-206)']),
+    # CR-922: the call deadline stands in the relay unit that waits for the page.
+    (os.path.join(FRAMEWORK, 'mcp-relay-server', 'mcp-relay-server.ts'),
+     lambda _erd: not_stored_block('NOT_STORED_RELAY_CALL_DEADLINE'),
      ['docs/spec/_source/settings.json (table T-206)']),
     # CR-748: the about page's address stands in the unit that builds the
     # help's values and adds the help's language to it (FR-036).
     (os.path.join(ADAPTER, 'screen-renderer', 'open-modals.ts'),
-     lambda _erd: not_stored_block('NOT_STORED_ABOUT_ADDRESS'),
+     lambda _erd: not_stored_block('NOT_STORED_ABOUT_ADDRESS') + NEWLINE * 2
+     + not_stored_block('NOT_STORED_DIFFERENCE_REVIEW_SIZES'),
+     ['docs/spec/_source/settings.json (table T-206)']),
+    # CR-979: the list's row floor stands in the unit that places the windows.
+    (os.path.join(FRAMEWORK, 'dom-screen-surface', 'window-frame-drawing.ts'),
+     lambda _erd: not_stored_block('NOT_STORED_DIFFERENCE_REVIEW_ROW_FLOOR'),
      ['docs/spec/_source/settings.json (table T-206)']),
     # CR-699: the schema's address stands in the unit that writes GRS JSON (DR-4).
     (os.path.join(ADAPTER, 'document-codec', 'json-codec.ts'),
@@ -3484,12 +4184,20 @@ TARGETS = [
     # CR-610: the file status's two text sizes stand in the unit that draws
     # the App Header's contents (HS-7).
     (os.path.join(FRAMEWORK, 'dom-screen-surface', 'app-header-drawing.ts'),
-     lambda _erd: not_stored_block('NOT_STORED_FILE_STATUS_SIZES'),
+     lambda _erd: not_stored_block('NOT_STORED_FILE_STATUS_SIZES') + NEWLINE * 2
+     # CR-904: the width kept for the title and the file status (IMPS-2091).
+     + not_stored_block('NOT_STORED_TITLE_STRIP_SIZES'),
+     ['docs/spec/_source/settings.json (table T-206)']),
+    # CR-904: the share that opens the palette minimized (IMPS-2092).
+    (os.path.join(FRAMEWORK, 'dom-screen-surface', 'command-palette-drawing.ts'),
+     lambda _erd: not_stored_block('NOT_STORED_PALETTE_OPENING_SHARE'),
      ['docs/spec/_source/settings.json (table T-206)']),
     # CR-619: the chooser id stands in the unit that opens every chooser.
     (os.path.join(FRAMEWORK, 'file-system-access-file-store',
                   'file-system-access-file-store.ts'),
      lambda _erd: not_stored_block('NOT_STORED_FILE_CHOOSER_ID') + NEWLINE * 2
+     # CR-947: the longest read before the save chooser opens (IMPS-2144).
+     + not_stored_block('NOT_STORED_OPENED_FILE_READ_DEADLINE') + NEWLINE * 2
      # CR-768 (JDG-2163): the media types FR-096 hands the save chooser.
      + media_types_block(),
      ['docs/spec/_source/settings.json (table T-206)',
@@ -3533,7 +4241,7 @@ TARGETS = [
       'docs/spec/_assets/tbl-glossary.md (table T-109)']),
     # CR-589: the header paints EN-2 for the entries whose settings row it
     # reads, from the map printed here rather than from arms of its own.
-    # DFC-1786: the Branding seat and the Document Title's left end (BR-2)
+    # DFC-1786: the Branding seat and the Project Title's left end (BR-2)
     # are worked out here, once, and carried on AppHeaderItems; the screen
     # and the export read that answer (EP-1) instead of each composing it.
     (os.path.join(ADAPTER, 'screen-renderer', 'app-header-items.ts'),
@@ -3549,14 +4257,15 @@ TARGETS = [
     # own name width, which only this side knows -- `DocumentSettings` does not
     # cross IF-9.
     # ⭐ And GR-20's room beside it, in a constant of its own: FR-085 (MUST)
-    # subtracts 「タスクグループの掴み代（表 T-023d の `GR-20`）に確保した場所（… `S-138`）と
-    # その隔たり（同表の `S-218`）」 from the same panel width, and until CR-336
+    # subtracts "the room kept for the task group's grab margin (`GR-20` of table T-023d) (... `S-138`) and
+    # the gap after it (`S-218` of the same table)" from the same panel width, and until CR-336
     # neither row reached this side at all -- the strip took 20px of the name's
     # box that the arithmetic never took off, so the cut was judged on a width
     # the name never had and the browser's own ellipsis ate the difference.
     (os.path.join(ADAPTER, 'screen-renderer', 'task-group-panel.ts'),
      lambda _erd: not_stored_block('NOT_STORED_TASK_GROUP_CONTROL_SIZES') + NEWLINE * 2
      + not_stored_block('NOT_STORED_TASK_GROUP_GRAB_ROOM_SIZES') + NEWLINE * 2
+     + not_stored_block('NOT_STORED_TASK_GROUP_NAME_SIZES') + NEWLINE * 2
      + not_stored_block('NOT_STORED_CHROME_SCALE'),
      ['docs/spec/_source/settings.json (table T-206)']),
     # ⭐ The only generated region that lands in Framework, for the reason the
@@ -3581,18 +4290,25 @@ TARGETS = [
          ENTRY_SWITCH_NAMES),
      ['docs/spec/_source/settings.json (table T-206, which names table T-201)',
       'docs/spec/_assets/tbl-glossary.md (table T-109)']),
+    # CR-921 wave 1b: the entries' answers moved to icon-entry-commands.ts, which now reads both maps.
+    (os.path.join(ADAPTER, 'input-command-translator', 'icon-entry-commands.ts'),
+     with_entry_switches(
+         os.path.join(ADAPTER, 'input-command-translator', 'icon-entry-commands.ts'),
+         None,
+         ENTRY_SWITCH_NAMES),
+     ['docs/spec/_assets/tbl-glossary.md (table T-109)']),
     # DFC-1289: the command's element union, from table T-109's settings rows.
     (os.path.join(USECASE, 'edit-document', 'edit-document-settings.ts'),
      lambda _erd: visible_element_block(),
      ['docs/spec/_assets/tbl-glossary.md (table T-109)',
       'docs/spec/_source/settings.json (table T-202)']),
     # CR-707: the two terms of S-534 stand in the unit that seats OP-10's
-    # startup place and writes it into a saved copy.
-    (os.path.join(FRAMEWORK, 'single-html-shell', 'view-place.ts'),
+    # startup place and writes it into a saved copy (CR-921 wave 2b: UF-286).
+    (os.path.join(ADAPTER, 'input-command-translator', 'view-place-choice.ts'),
      lambda _erd: not_stored_block('NOT_STORED_STARTUP_MARGIN_TERMS'),
      ['docs/spec/_source/settings.json (table T-206)']),
     # DFC-1770: the jump's inset stands in the unit that places the jump (SJ-6).
-    (os.path.join(USECASE, 'edit-document', 'search-jump.ts'),
+    (os.path.join(USECASE, 'search-tasks', 'search-tasks.ts'),
      lambda _erd: not_stored_block('NOT_STORED_SEARCH_JUMP_INSET') + NEWLINE * 2
      # CR-728: SJ-5's share of the room below the pins.
      + not_stored_block('NOT_STORED_SEARCH_JUMP_HEIGHT_SHARE'),
@@ -3622,13 +4338,14 @@ TARGETS = [
     # tables put them on -- ⛔ a percentage written into a color row, or a
     # color written into a settings row, would be one decision in two places.
     # ⭐⭐ S-225 AND S-226 ARE HANDED TO TWO FILES ON PURPOSE, and that is the
-    # whole of EP-1 of table T-076 (MUST): 「字の大きさと左の余白は、画面と書き
-    # 出しが同じ 1 つの行を読むこと」. `image-exporter.ts` reads the same pair a
+    # whole of EP-1 of table T-076 (MUST): "the font size and the left margin read one and the same row on screen and in
+    # an export". `image-exporter.ts` reads the same pair a
     # few entries below; ⛔ this is NOT a duplicated decision -- the decision is
     # the ROW, and two readers of one row is what the requirement asks for,
     # while a second value would be what it forbids (DFC-276).
     (os.path.join(FRAMEWORK, 'dom-screen-surface', 'dom-screen-surface.ts'),
      lambda _erd: not_stored_block('NOT_STORED_ICON_SIZES') + NEWLINE * 2
+     + not_stored_block('NOT_STORED_AGENT_API_DOT_SIZES') + NEWLINE * 2
      + not_stored_block('NOT_STORED_TASK_GROUP_GRAB_STRIP_SIZES') + NEWLINE * 2
      + not_stored_block('NOT_STORED_TASK_GROUP_BAND_SIZES') + NEWLINE * 2
      + not_stored_block('NOT_STORED_TASK_GROUP_GRAB_COPY_SIZES') + NEWLINE * 2
@@ -3637,7 +4354,7 @@ TARGETS = [
      + not_stored_block('NOT_STORED_STATE_GROUND_PERCENTS') + NEWLINE * 2
      + not_stored_block('NOT_STORED_HELP_SIZES') + NEWLINE * 2
      + not_stored_block('NOT_STORED_HOLIDAY_SETTINGS_LIST_SIZES') + NEWLINE * 2
-     # CR-681 / CR-685: the roster's wheel line and the Export Chooser's gap.
+     # CR-681 / CR-685: the roster's wheel line and the Save As Dialog's gap.
      + not_stored_block('NOT_STORED_WHEEL_UNITS') + NEWLINE * 2
      + not_stored_block('NOT_STORED_EXPORT_CHOOSER_SIZES') + NEWLINE * 2
      # CR-727: the Drop Cue's rim (OP-17).
@@ -3645,12 +4362,12 @@ TARGETS = [
      # CR-728: the jump landing's ripple (SJ-10).
      + not_stored_block('NOT_STORED_JUMP_LANDING_RIPPLE') + NEWLINE * 2
      # CR-571: the search panel's default size and its four text sizes.
-     + not_stored_block('NOT_STORED_SEARCH_PANEL_SIZES') + NEWLINE * 2
+     + not_stored_block('NOT_STORED_SEARCH_WINDOW_SIZES') + NEWLINE * 2
      # CR-797: the Re-diagnose word's weight (IC-168).
      + not_stored_block('NOT_STORED_RE_DIAGNOSE_WEIGHT') + NEWLINE * 2
      # CR-660: which T-206 row holds each column's default width.
      + search_column_width_rows_block() + NEWLINE * 2
-     + search_panel_font_sizes_block() + NEWLINE * 2
+     + search_window_font_sizes_block() + NEWLINE * 2
      + not_stored_block('NOT_STORED_SCHEDULE_FILTER_BAR_SIZES') + NEWLINE * 2
      + not_stored_block('NOT_STORED_PALETTE_GROUP_RULE_SIZES') + NEWLINE * 2
      + not_stored_block('NOT_STORED_PALETTE_ROW_CAP') + NEWLINE * 2
@@ -3704,15 +4421,16 @@ TARGETS = [
      + color_sources_block('SCHEDULE_COLORS') + NEWLINE * 2
      # ⭐ CR-548: the palette colors' drawn values, beside the theme's own.
      + palette_block()
-     # ⭐ FR-020's four, in the unit that lays the mark over the Task Group Area. The
+     # ⭐ FR-020's four, in the unit that lays the mark over the Task Group Lanes. The
      # ink rides in SCHEDULE_COLORS above, because it is a row of table T-236
      # and has a light and a dark rendering; the angle, the size, the spacing
      # and the opacity have one value each and are rows of table T-207.
      # ⛔ Not in the shell beside WATERMARK_UNLOCK_DIGEST -- that one is
      # compared against an answer the shell hashes, and these are drawn.
      + NEWLINE * 2 + watermark_block('WATERMARK_MARKS'),
-     ['docs/spec/_source/settings.json (tables T-206, T-207, T-236 and T-294)']),
-    # ⭐ DFC-276: the two numbers EP-1 writes the `Document Title` with, in the
+     ['docs/spec/_source/settings.json (tables T-206, T-207, T-236 and T-294)',
+      'docs/spec/_source/grs-document.schema.json (Color.name, the stored palette names)']),
+    # ⭐ DFC-276: the two numbers EP-1 writes the `Project Title` with, in the
     # one unit that assembles a picture that goes out. ⛔ Do not derive them
     # here as fractions of the band's own height (PND-52): EP-1 (MUST NOT)
     # forbids an export a constant of its own, because a second value lets
@@ -3730,20 +4448,31 @@ TARGETS = [
     # there, so the open width has to be laid over the settings for the frame
     # that draws the panel and nowhere else. ⛔ It is not a document setting and
     # must not become one -- FR-052's drag is what writes S-80.
-    (os.path.join(FRAMEWORK, 'single-html-shell', 'frame-loop.ts'),
+    # The four rows the frame run reads stand in frame-run.ts (CR-578 W9a moved
+    # them out of frame-loop.ts); S-205 stays with the entry below.
+    (os.path.join(FRAMEWORK, 'single-html-shell', 'frame-run.ts'),
      lambda _erd: not_stored_block('NOT_STORED_PROPERTIES_PANEL_SIZES') + NEWLINE * 2
      + not_stored_block('NOT_STORED_PROPERTIES_PANEL_FLOOR') + NEWLINE * 2
-     + not_stored_block('NOT_STORED_SCROLLBAR_SIZES') + NEWLINE * 2
      + not_stored_block('NOT_STORED_SCHEDULE_FILTER_BAR_SIZES') + NEWLINE * 2
      # ⭐ FR-020's other half, in the one unit that can reach the store S-99a
      # names. ⛔ Not folded into the digest watermark-unlock.ts holds -- that one
      # is a row of table T-207 baked into the artifact, and this is a row of
      # table T-206 the environment may hold a different value for.
-     + not_stored_block('NOT_STORED_WATERMARK_NAME') + NEWLINE * 2
-     # CR-768 X-e: the word the screen writes to lastEditedBy (ED-1).
-     + edited_by_screen_block(),
-     ['docs/spec/_source/settings.json (table T-206)',
-      'docs/spec/01-04-requirements.md (table T-229)']),
+     + not_stored_block('NOT_STORED_WATERMARK_NAME'),
+     ['docs/spec/_source/settings.json (table T-206)']),
+    (os.path.join(FRAMEWORK, 'single-html-shell', 'frame-loop.ts'),
+     lambda _erd: not_stored_block('NOT_STORED_SCROLLBAR_SIZES'),
+     ['docs/spec/_source/settings.json (table T-206)']),
+    # CR-929: the fixed-span picture's band height and right strip (IX-13), in
+    # the one unit that lays that picture out.
+    (os.path.join(FRAMEWORK, 'single-html-shell', 'export-scene.ts'),
+     lambda _erd: not_stored_block('NOT_STORED_SPAN_PICTURE_SIZES'),
+     ['docs/spec/_source/settings.json (table T-206)']),
+    # CR-768 X-e: the word the screen writes to lastEditedBy (ED-1), in the
+    # unit that writes through the gate (CR-578 W8 moved it out of frame-loop.ts).
+    (os.path.join(FRAMEWORK, 'single-html-shell', 'document-write-gate.ts'),
+     lambda _erd: edited_by_screen_block(),
+     ['docs/spec/01-04-requirements.md (table T-229)']),
     # ⭐ The two lengths FR-018 measures a held entrance with, in their own
     # constant rather than beside the panel width in frame-loop.ts: they are
     # times and it is a width, and the seam differs -- S-171 is laid over the
@@ -3755,7 +4484,7 @@ TARGETS = [
     (os.path.join(FRAMEWORK, 'single-html-shell', 'frame-clock-wakes.ts'),
      lambda _erd: not_stored_block('NOT_STORED_REPEAT_TIMES') + NEWLINE * 2
      + not_stored_block('NOT_STORED_SCALE_MESSAGE_TIMES') + NEWLINE * 2
-     + not_stored_block('NOT_STORED_NOTICE_TIMES'),
+     + not_stored_block('NOT_STORED_NOTIFICATION_TIMES'),
      ['docs/spec/_source/settings.json (table T-206)']),
     # The record's cap stands in the one unit that keeps the record,
     # interaction-record.ts (CR-554 15.6.7).
@@ -3775,7 +4504,7 @@ TARGETS = [
     # ⭐ FR-020's digest, in the one unit that compares against it: the answer
     # is read off a field this layer drew and hashed with the browser's own
     # SHA-256, which LR-6 keeps out of every other layer. ⛔ Not folded into
-    # the rows frame-loop.ts holds -- they are rows of table T-206 and this is
+    # the rows frame-run.ts holds -- they are rows of table T-206 and this is
     # a row of table T-207, and the two tables say different things about their
     # rows. It stands in watermark-unlock.ts (CR-554 15.6.7); the entry
     # re-exports it for the tests.
@@ -3784,7 +4513,7 @@ TARGETS = [
      ['docs/spec/_source/settings.json (table T-207)']),
     # ⭐ FR-006's room, resolved on the side that can resolve it. S-199 is a
     # MULTIPLE of the control's own font size rather than a px, so what it is
-    # multiplied by is not known here -- what IS known here is `labelCoef`
+    # multiplied by is not known here -- what IS known here is `halfWidthCharWidthOfFont`
     # (S-30), which FR-093's estimate needs and which does not cross IF-9.
     # CR-558 S-8: the number fields of the two annotation boxes take their
     # min / max from table T-217, which the column shapes do not carry.
@@ -3802,12 +4531,21 @@ TARGETS = [
     (os.path.join(USECASE, 'edit-document', 'edit-annotation.ts'),
      lambda _erd: annotation_defaults_block() + NEWLINE * 2 + annotation_bounds_block(),
      ['docs/spec/_source/settings.json (table T-217)']),
+    # CR-915 (BGQA84 Q4, CV-9): a color chosen on a box fill at opacity 0
+    # writes the opacity field's default (S-371 / S-375) in the same edit.
+    # CR-949 (PR-4): an Actual Start typed into a not-started task takes the
+    # actualStop GO-6 gives, S-585 working minutes on with the time of day shown.
+    (os.path.join(ADAPTER, 'input-command-translator', 'field-commit.ts'),
+     lambda _erd: annotation_defaults_block() + NEWLINE * 2 + not_stored_block('NOT_STORED_DUMMY_ACTUAL_MINUTES'),
+     ['docs/spec/_source/settings.json (table T-217)',
+      'docs/spec/_source/settings.json (table T-206)']),
     # CR-558 S-3 / CR-559 S-3: a `null` look column is drawn with table T-217's
-    # default, and a stored value outside the bounds is drawn clamped (FR-019).
-    # Resolved once here, in the geometry, so the renderer draws numbers only.
+    # default. Resolved once here, in the geometry, so the renderer draws
+    # numbers only. JDG-4120: no bounds here -- a file holding a value outside
+    # them is refused on open (RS-25), so the geometry never clamps.
     (os.path.join(LAYOUT, 'schedule-geometry', 'highlight-box.ts'),
      lambda _erd: not_stored_block('NOT_STORED_HIGHLIGHT_HANDLE_SIZES') + NEWLINE * 2
-     + annotation_defaults_block() + NEWLINE * 2 + annotation_bounds_block(),
+     + annotation_defaults_block(),
      ['docs/spec/_source/settings.json (tables T-206 and T-217)']),
 ]
 
@@ -3874,13 +4612,22 @@ PUBLISHED_READ_BY_SRC = {
         'SETTINGS_DEFAULTS',
         'SETTINGS_DERIVED',
     ),
+    'src/entity/document-model/document/document.ts': (
+        'TEXT_COLUMN_LENGTHS',
+    ),
     'src/entity/document-model/edit-history/edit-history.ts': (
         'NOT_STORED_LIMITS',
     ),
     'src/entity/document-model/screen-state/screen-state.ts': (
-        'NOT_STORED_SEARCH_PANEL_FONT_SIZES',
+        'NOT_STORED_SEARCH_WINDOW_FONT_SIZES',
+    ),
+    # CR-949: json-codec.ts judges a task's progress columns against the sets.
+    'src/adapter/document-codec/mspdi-progress-reading.ts': (
+        'PROGRESS_COLUMN_SETS',
     ),
     'src/entity/document-model/schedule/schedule-entities.ts': (
+        'DIAGNOSIS_STATUSES',
+        'PROGRESS_STATUSES',
         'COLUMN_DEFAULTS',
         'COLUMN_SHAPES',
         'DATE_COLUMNS',
@@ -3909,16 +4656,18 @@ PUBLISHED_READ_BY_SRC = {
         'NOT_STORED_TASK_GROUP_GRAB_COPY_SIZES',
         'NOT_STORED_TASK_GROUP_DROP_RING_SIZES',
         'NOT_STORED_TASK_GROUP_GRAB_STRIP_SIZES',
-        'NOT_STORED_SEARCH_PANEL_FONT_SIZES',
-        'NOT_STORED_SEARCH_PANEL_SIZES',
+        'NOT_STORED_SEARCH_WINDOW_FONT_SIZES',
+        'NOT_STORED_SEARCH_WINDOW_SIZES',
         'NOT_STORED_RE_DIAGNOSE_WEIGHT',
         'SCREEN_COLORS',
         'SEARCH_COLUMN_WIDTH_ROWS',
         'NOT_STORED_WHEEL_UNITS',
     ),
-    'src/framework/single-html-shell/frame-loop.ts': (
+    'src/framework/single-html-shell/document-write-gate.ts': (
         # CR-768: document-file-flow.ts writes the same word (ED-1).
         'EDITED_BY_SCREEN',
+    ),
+    'src/framework/single-html-shell/frame-loop.ts': (
         'NOT_STORED_SCROLLBAR_SIZES',
     ),
     'src/framework/single-html-shell/watermark-unlock.ts': (

@@ -1,4 +1,4 @@
-// CR-430: one document and one frame loop the press-and-drag cases drive.
+// File: cr-430-stage: CR-430: one document and one frame loop the press-and-drag cases drive.
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -12,9 +12,10 @@ import type {
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import type { ScreenPart, ScreenSurface } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import { dayOf, textOfDay, type Task } from '../../src/entity/document-model/schedule/schedule'
-import type { Point, ScheduleGeometry, TaskGeometry } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
-import { dateAtX, type ScheduleLayout } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
+import { blankTaskStyle, dayOf, textOfDay, type Task } from '../../src/entity/document-model/schedule/schedule'
+import { SETTINGS_CONSTANTS, SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
+import type { Point, DrawnGeometry, TaskGeometry } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
+import { dateAtX, type LayoutInView } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
 import {
   frameLoop,
   type FrameEnvironment,
@@ -22,7 +23,6 @@ import {
   type ScreenWiring,
 } from '../../src/framework/single-html-shell/frame-loop'
 import { boxOfBar, midY, type Box } from './cr-430-bench'
-import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
 
 const TEMPLATE = JSON.parse(
   readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
@@ -35,7 +35,7 @@ export const FRESH_MILESTONE_UID = 4
 export const PAUSED_UID = 5
 export const DONE_UID = 6
 export const ARROW_UID = 7
-export const FADED_UID = 8
+export const SLOPED_UID = 8
 export const WIDE_UID = 9
 export const FRESH_ARROW_UID = 10
 
@@ -51,69 +51,55 @@ export function dayPart(value: string | null | undefined): string | null {
   return value === null || value === undefined ? null : value.slice(0, 10)
 }
 
+// Why: a bench task is a root task in its own task group; `over` may name grs keys apart from the task group.
 /** @purity pure */
-function task(over: Partial<Task> & { readonly uid: number }): Task {
+function task(over: Omit<Partial<Task>, 'grs'> & { readonly uid: number; readonly grs?: Partial<Task['grs']> }): Task {
+  const { grs, ...rest } = over
+  const shape = SHAPES[over.uid]
+  const style = shape === undefined ? blankTaskStyle(over.milestone === true) : { ...blankTaskStyle(false), taskShape: shape }
   return {
-    parentTaskUid: null,
-    wbsOrder: over.uid,
-    name: null,
-    start: null,
-    finish: null,
+    siblingIndex: over.uid - 1,
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
-    percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
-    ...over,
-  } as unknown as Task
+    ...rest,
+    grs: { style, taskGroupId: taskGroupIdOf(over.uid), ...grs },
+  } as Task
+}
+
+/** @purity pure */
+function taskGroupIdOf(uid: number): string {
+  return `5a000000-0000-4000-8000-${String(uid).padStart(12, '0')}`
 }
 
 /** @purity pure */
 function group(id: string, order: number): unknown {
   return {
     id,
-    parentId: null,
     name: `task group ${String(order)}`,
-    derivedFromTaskUid: null,
-    order,
-    treeState: 'auto', editPermission: null,
-    color: null,
-    minHeightPx: null,
+    siblingIndex: order,
+    style: { color: { type: 'theme' } },
   }
 }
 
-const SHAPES: Readonly<Record<number, string>> = {
-  [MILESTONE_UID]: 'milestone',
-  [FRESH_MILESTONE_UID]: 'milestone',
+const SHAPES: Readonly<Record<number, 'arrow'>> = {
   [ARROW_UID]: 'arrow',
   [FRESH_ARROW_UID]: 'arrow',
 }
 
 const LONG_NAME = 'Alpha that will not fit inside its own actual'
 
-// see T-019
+// Spec: T-019
 /** @purity pure */
 function benchTasks(): readonly Task[] {
   return [
-    task({ uid: BAR_UID, name: LONG_NAME, start: april(6), finish: april(24), actualStart: april(8), stop: april(10), resumeValid: true, percentComplete: 29 }),
-    task({ uid: MILESTONE_UID, name: 'B', start: april(13), finish: april(13), milestone: true, actualStart: april(17), stop: april(17), resumeValid: true }),
-    task({ uid: FRESH_UID, name: LONG_NAME, start: april(6), finish: april(24), dependencies: [{ predecessorUid: BAR_UID, linkType: 1, linkLag: 0, lagFormat: 7, carry: {}, carryElements: [] }] }),
+    task({ uid: BAR_UID, name: LONG_NAME, start: april(6), finish: april(24), actualStart: april(8), actualStop: april(10) }),
+    task({ uid: MILESTONE_UID, name: 'B', start: april(13), finish: april(13), milestone: true, actualStart: april(17), actualStop: april(17) }),
+    task({ uid: FRESH_UID, name: LONG_NAME, start: april(6), finish: april(24), predecessorLinks: [{ predecessorUid: BAR_UID, type: 1, linkLag: 0, lagFormat: 7 }] }),
     task({ uid: FRESH_MILESTONE_UID, name: 'D', start: april(13), finish: april(13), milestone: true }),
-    task({ uid: PAUSED_UID, name: LONG_NAME, start: april(6), finish: april(24), actualStart: april(8), stop: april(10), resume: april(20), resumeValid: true }),
-    task({ uid: DONE_UID, name: 'F', start: april(6), finish: april(24), actualStart: april(8), actualFinish: april(14), resumeValid: false }),
-    task({ uid: ARROW_UID, name: 'G', start: april(6), finish: april(24), actualStart: april(8), stop: april(14), resumeValid: true }),
-    task({ uid: FADED_UID, name: 'H', start: april(6), finish: april(24), fadeInDays: 3, fadeOutDays: 3 }),
-    task({ uid: WIDE_UID, name: 'I', start: april(2), finish: april(28), actualStart: april(3), stop: april(26), resumeValid: true }),
+    task({ uid: PAUSED_UID, name: LONG_NAME, start: april(6), finish: april(24), actualStart: april(8), actualStop: april(10), plannedResume: april(20), isSuspended: true }),
+    task({ uid: DONE_UID, name: 'F', start: april(6), finish: april(24), actualStart: april(8), actualFinish: april(14) }),
+    task({ uid: ARROW_UID, name: 'G', start: april(6), finish: april(24), actualStart: april(8), actualStop: april(14) }),
+    task({ uid: SLOPED_UID, name: 'H', start: april(6), finish: april(24), grs: { startSlopeElapsedMinutes: 3 * 1440, finishSlopeElapsedMinutes: 3 * 1440 } }),
+    task({ uid: WIDE_UID, name: 'I', start: april(2), finish: april(28), actualStart: april(3), actualStop: april(26) }),
     task({ uid: FRESH_ARROW_UID, name: 'J', start: april(6), finish: april(24) }),
   ]
 }
@@ -122,39 +108,38 @@ function benchTasks(): readonly Task[] {
 export function benchDocument(settings: Record<string, unknown> = {}): Document {
   const template = structuredClone(TEMPLATE) as Record<string, any>
   const tasks = benchTasks()
-  const rows = tasks.map((one) => `5a000000-0000-4000-8000-${String(one.uid).padStart(12, '0')}`)
+  const rows = tasks.map((one) => taskGroupIdOf(one.uid))
   return {
     '$schema': template['$schema'],
-    schemaVersion: template['schemaVersion'],
-    schedule: {
-      project: { ...structuredClone(template['schedule'].project), uidHighWaterMark: 100, statusDate: null },
-      calendars: structuredClone(template['schedule'].calendars),
-      tasks,
-      resources: [],
-      assignments: [],
-      taskGroups: rows.map((id, index) => group(id, index)),
-      taskGroupMembers: tasks.map((one, index) => ({ taskUid: one.uid, taskGroupId: rows[index] })),
-      taskVisuals: tasks.flatMap((one) =>
-        SHAPES[one.uid] === undefined ? [] : [{ taskUid: one.uid, shapeKind: SHAPES[one.uid] }],
-      ),
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
-    },
+    grsJsonVersion: template['grsJsonVersion'],
+    documentStamp: structuredClone(template['documentStamp']),
     documentSettings: {
       ...structuredClone(template['documentSettings']),
-      scrollDate: april(1),
-      scrollTaskGroupId: rows[0],
-      scrollDateFraction: 0,
-      scrollTaskGroupFraction: 0,
+      scrollPosition: {
+        type: 'fixed',
+        leftEdgeDay: dayPart(april(1)),
+        leftEdgeDayOffsetPercent: 0,
+        topEdgeTaskGroupId: rows[0],
+        topEdgeTaskGroupOffsetPercent: 0,
+      },
+      dayWidthPx: (SETTINGS_DEFAULTS['dayWidthPx'] as number) * (PX_PER_DAY_AT_1X / SETTINGS_CONSTANTS.pxPerDayAt1x),
       ...settings,
-      // WHY: S-1 is a constant (CR-572); the stored zoomX (S-75) carries the day width this bench draws at.
-      zoomX: (PX_PER_DAY_AT_1X / SETTINGS_CONSTANTS.pxPerDayAt1x) * ((settings['zoomX'] as number | undefined) ?? 1),
     },
-    documentStamp: structuredClone(template['documentStamp']),
-    changeLog: [],
+    scheduleData: {
+      scheduleDataTimeZone: structuredClone(template['scheduleData'].scheduleDataTimeZone),
+      highestIssuedUid: 100,
+      project: withoutStatusDate(template['scheduleData'].project),
+      calendars: structuredClone(template['scheduleData'].calendars),
+      tasks,
+      taskGroups: rows.map((id, index) => group(id, index)),
+    },
   } as unknown as Document
+}
+
+/** @purity pure */
+function withoutStatusDate(project: Record<string, unknown>): Record<string, unknown> {
+  const { statusDate: _statusDate, ...rest } = structuredClone(project)
+  return rest
 }
 
 const SCREEN: FrameEnvironment = { width: 1400, height: 900, appHeaderHeight: 0, scrollbarThickness: 0 }
@@ -167,7 +152,7 @@ export function restoreAnimationFrames(): void {
   else (globalThis as Record<string, unknown>)['requestAnimationFrame'] = REAL_RAF
 }
 
-export const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+export const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 /** @purity pure */
 export function pointer(
@@ -208,7 +193,7 @@ export function stage(document: Document): Stage {
   }
   const wiring: ScreenWiring = { surface, language: 'en' }
   const loop = frameLoop(
-    { showSvg: () => undefined } as never,
+    { showBeneathPicture: () => undefined } as never,
     document,
     SCREEN,
     wiring,
@@ -227,7 +212,7 @@ export function stage(document: Document): Stage {
 }
 
 /** @purity pure */
-export function frameOf(loop: FrameLoop): { geometry: ScheduleGeometry; pxPerDay: number; taskGroupArea: Box; ruler: Box } {
+export function frameOf(loop: FrameLoop): { geometry: DrawnGeometry; pxPerDay: number; taskGroupLanes: Box; ruler: Box } {
   const values = loop.current()
   if (values === null) throw new Error('the loop has run no frame')
   const boxOf = (rect: { x: number; y: number; width: number; height: number }): Box => ({
@@ -239,14 +224,14 @@ export function frameOf(loop: FrameLoop): { geometry: ScheduleGeometry; pxPerDay
   return {
     geometry: values.geometry,
     pxPerDay: values.layout.pxPerDay,
-    taskGroupArea: boxOf(values.regions.taskGroupArea),
+    taskGroupLanes: boxOf(values.regions.taskGroupLanes),
     ruler: boxOf(values.regions.timeRuler),
   }
 }
 
 /** @purity pure */
 export function taskIn(loop: FrameLoop, uid: number): Task {
-  const found = loop.document().schedule.tasks.find((one) => one.uid === uid)
+  const found = (loop.document().scheduleData.tasks ?? []).find((one) => one.uid === uid)
   if (found === undefined) throw new Error(`the document has no Task ${String(uid)}`)
   return found
 }
@@ -269,7 +254,7 @@ export function actualBox(loop: FrameLoop, uid: number): Box {
 }
 
 /** @purity pure */
-function layoutOf(loop: FrameLoop): ScheduleLayout {
+function layoutOf(loop: FrameLoop): LayoutInView {
   const values = loop.current()
   if (values === null) throw new Error('the loop has run no frame')
   return values.layout
@@ -284,17 +269,17 @@ export function dayUnder(loop: FrameLoop, x: number): string {
   return text
 }
 
-// WHY: the middle of the day column, so a released point cannot fall into the
-// WHY: next day when the column edge moves with the zoom.
+// Why: the middle of the day column, so a released point cannot fall into the
+// Why: next day when the column edge moves with the zoom.
 /** @purity pure */
 export function xOfDay(loop: FrameLoop, isoDay: string): number {
   if (dayOf(isoDay) === null) throw new Error(`${isoDay} is not a day`)
   const wanted = isoDay.slice(0, 10)
-  const { taskGroupArea, pxPerDay } = frameOf(loop)
+  const { taskGroupLanes, pxPerDay } = frameOf(loop)
   const step = Math.max(pxPerDay / 16, 0.25)
   let first: number | null = null
   let last: number | null = null
-  for (let x = taskGroupArea.x0 + step; x <= taskGroupArea.x1; x += step) {
+  for (let x = taskGroupLanes.x0 + step; x <= taskGroupLanes.x1; x += step) {
     if (dayUnder(loop, x) !== wanted) continue
     if (first === null) first = x
     last = x
@@ -309,7 +294,7 @@ export function pressAndRelease(built: Stage, at: Point): void {
   built.send(pointer('up', at.x, at.y))
 }
 
-// see IN-1
+// Spec: IN-1
 /** @purity non-pure */
 export function dragTo(built: Stage, at: Point, toX: number, toY: number = at.y): void {
   built.send(pointer('down', at.x, at.y))

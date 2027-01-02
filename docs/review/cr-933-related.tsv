@@ -1,0 +1,25 @@
+identifier	decision	new	reason
+ACTUAL_INITIAL_DURATION	add	ACTUAL_INITIAL_WORKING_DAYS	test constant read from the key actualInitialDuration
+MILESTONE_ACTUAL_DURATION	add	MILESTONE_ACTUAL_WORKING_DAYS	test constant read from the key milestoneActualDuration
+DEFAULT_TASK_GROUP_TITLE_FONT	add	DEFAULT_TASK_GROUP_TITLE_FONT_PX	fixture constant read from SETTINGS_CONSTANTS.taskGroupTitleFont
+FONT_MIN	add	FONT_MIN_PX	test constants read from fontMin (px)
+LABEL_PAD	add	LABEL_PAD_PX	test scene constant of labelPad (px)
+MIN_SHAPE_WIDTH	add	MIN_SHAPE_WIDTH_PX	test constant of minShapeWidth (px)
+MarkerStroke	add	MarkerStrokePx	Pick<DrawnSettings, markerStroke>, renamed with its key
+TASK_GROUP_TITLE_INDENT	add	TASK_GROUP_TITLE_INDENT_PX	test constants read from taskGroupTitleIndent (px)
+data-search-open-field	add	data-search-property-row-to-open	DFC-4085: the attribute value of SEARCH_JUMP_PROPERTY_ROW_ATTRIBUTE
+BELOW_FONT_MIN	keep		a test sentence constant; the key inside its text is renamed, the constant names the case
+CANVAS_PADDING	keep		a test-local stub value (4), not the T-201 constant
+CANVAS_PADDING_PX	keep		already carries the unit
+LABEL_GAP	keep		the one-space separator of tooltip labels in tooltips.ts and tooltips-drawing.ts, another thing
+CR-772-one-drag-sets-a-task-group-gap-and-depth	keep		a change request file name (history)
+DRAWN_ON_THE_SCREEN_AND_IN_THE_EXPORT	keep		generate_entity_types.py: the parts painted on the screen and in the export (drawn = painted, the sense CR-933 keeps)
+drawnGroupsOf	keep		test helper (t-051-shown-only-draws); test-local drawn names are the stage-2 list of CR-933 section 5.4
+drawnOnTheGrid	keep		test helper: a stored value as drawn on the pixel grid (drawn = as painted)
+drawnTaskGroupsAndPanel	keep		test helper (measured-sweep); stage-2 list of CR-933 section 5.4
+drawnTaskGroupsAt	keep		test helper (cr-577); stage-2 list of CR-933 section 5.4
+marker-size	keep		a word in a comment of generate_entity_types.py
+markerStrokeWidths	keep		test helper that reads stroke widths out of the painted SVG
+schedule-layout	keep		folder and file stem of the component ScheduleLayout, which keeps its name (BGQA122 Q2 a)
+scheduleLayout	keep		the glossary key of the component and a module namespace import of the component
+taskGroupTitleFontPxOf	keep		already carries the unit

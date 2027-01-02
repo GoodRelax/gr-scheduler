@@ -32,10 +32,29 @@ const aEdit = await import(`${A}/use-case/edit-document/edit-document.ts`)
 const bCodec = await import(`${B}/adapter/document-codec/json-codec.ts`)
 const bVal = await import(`${B}/use-case/validate-imported-document/validate-imported-document.ts`)
 const bEdit = await import(`${B}/use-case/edit-document/edit-document.ts`)
-const bWbs = await import(`${B}/use-case/exchange-with-wbs-master/exchange-with-wbs-master.ts`)
+const bWbs = await import(`${B}/use-case/import-from-wbs-master/import-from-wbs-master.ts`)
 const conv = await import(`${BETA_ROOT}/tools/grs-json-converter/alpha-to-beta.mjs`)
+const step2 = await import(`${BETA_ROOT}/tools/grs-json-converter/early-beta-to-semver.mjs`)
+const step3 = await import(`${BETA_ROOT}/tools/grs-json-converter/semver-1-to-2.mjs`)
 const manifest = JSON.parse(readFileSync(`${B}/framework/single-html-shell/startup-template-manifest.json`, 'utf8'))
-const V = manifest.schemaVersion
+const V: string = manifest.grsJsonVersion
+// CR-906: the converter chains JCS-1 (alpha -> early beta, whose version is the one ledger row in the UTC instant
+// form, JCV-2), JCS-2 (early beta -> GRS JSON 1.0.0, the first ledger row in the semver form, JCV-3) and JCS-3
+// (GRS JSON 1.x -> 2.0.0, the first ledger row of major 2, JCV-4; CR-943). The beta GRS opens the JCS-3 output.
+const INSTANT_FORM = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/
+const SEMVER_FORM = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/
+const ledger = JSON.parse(readFileSync(`${BETA_ROOT}/docs/spec/_source/grs-json-changes.json`, 'utf8'))
+const instantRows = ledger.changes.filter((one: any) => INSTANT_FORM.test(String(one.grsJsonVersion)))
+const semverRow = ledger.changes.find((one: any) => SEMVER_FORM.test(String(one.grsJsonVersion)))
+const semver2Row = ledger.changes.find((one: any) => /^2\.\d+\.\d+$/.test(String(one.grsJsonVersion)))
+if (instantRows.length !== 1 || semverRow === undefined || semver2Row === undefined) {
+  console.error(`the ledger needs exactly one row whose grsJsonVersion is a UTC instant one in the semver form and one of major 2 (JCR-3, JCR-32); found ${instantRows.length}, ${semverRow === undefined ? 0 : 'some'} and ${semver2Row === undefined ? 0 : 'some'}`)
+  process.exit(2)
+}
+const CONVERSION_VERSION: string = instantRows[0].grsJsonVersion
+const SEMVER_VERSION: string = semverRow.grsJsonVersion
+const SEMVER_2_VERSION: string = semver2Row.grsJsonVersion
+const SEMVER_2_TEXT_COLUMNS = JSON.parse(readFileSync(`${BETA_ROOT}/tools/grs-json-converter/grs-json-versions.json`, 'utf8')).versions.find((one: any) => one.name.startsWith('2.')).textColumns ?? []
 
 export function alphaOpens(text: string): { ok: boolean; why?: string } {
   try { return alphaOpensInner(text) } catch (e: any) { return { ok: false, why: 'alpha threw ' + e?.message } }
@@ -65,7 +84,7 @@ function alphaOpensInner(text: string): { ok: boolean; why?: string } {
 }
 // Why: deleteTask reads no zoom or panel limit; the open flow passed the limits of no frame.
 const ALPHA_LIMITS = { zoomMin: 0.01, zoomMax: 100, taskGroupAreaWidthWithoutPanels: 1000 }
-const BETA_LIMITS = { zoomMin: 0.01, zoomMax: 100, taskGroupAreaWidthWithoutTaskGroupPanel: 1000 }
+const BETA_LIMITS = { zoomMin: 0.01, zoomMax: 100, taskGroupLanesWidthWithoutTaskGroupPanel: 1000 }
 export function betaOpens(text: string): { ok: boolean; rules: string[]; why?: string } {
   const d = bCodec.documentFromJson(text, V)
   if (!d.ok) return { ok: false, rules: (d.faults ?? []).map((f: any) => 'schema ' + String(f.at ?? f.path ?? '').replace(/\/\d+/g, '/#') + ' ' + String(f.what ?? f.message ?? '').replace(/\d+/g, 'N').slice(0, 60)), why: JSON.stringify(d.faults).slice(0, 300) }
@@ -114,10 +133,14 @@ function check(label: string, doc: any) {
   if (!alphaOpens(text).ok) return
   alphaOk++
   let r: any
-  try { r = conv.convertAlphaToBeta(doc, V) } catch (e: any) { record('THROW ' + String(e?.message).slice(0, 80), label); return }
+  try { r = conv.convertAlphaToBeta(doc, CONVERSION_VERSION) } catch (e: any) { record('THROW ' + String(e?.message).slice(0, 80), label); return }
   if (!r.ok) { record('REFUSED ' + r.reason + ' ' + String(r.message).replace(/\d+/g, 'N').slice(0, 90), label); return }
+  const done = step2.convertEarlyBetaToSemver(r.beta, CONVERSION_VERSION, SEMVER_VERSION)
+  if (!done.ok) { record('JCS-2 REFUSED ' + String(done.message).slice(0, 90), label); return }
+  const last = step3.convertSemver1ToSemver2(done.doc, SEMVER_2_VERSION, SEMVER_2_TEXT_COLUMNS)
+  if (!last.ok) { record('JCS-3 REFUSED ' + String(last.message).slice(0, 90), label); return }
   let b: any
-  try { b = betaOpens(JSON.stringify(r.beta)) } catch (e: any) { record('BETA THREW ' + String(e?.message).replace(/\d+/g, 'N').slice(0, 80), label); return }
+  try { b = betaOpens(JSON.stringify(last.doc)) } catch (e: any) { record('BETA THREW ' + String(e?.message).replace(/\d+/g, 'N').slice(0, 80), label); return }
   if (!b.ok) for (const rule of new Set(b.rules)) record(rule, `${label} :: ${b.why}`)
 }
 for (const c of corpus) check(`${c.name} as is`, c.doc)
@@ -158,7 +181,11 @@ for (const c of corpus) {
   { const doc = clone(c.doc); const t = doc.schedule.tasks; if (t.length >= 1) { t[0].parentTaskUid = t[0].uid; check(`${c.name} task self parent`, doc) } }
   { const doc = clone(c.doc); const g = doc.schedule.taskGroups; if (g.length >= 2) { g[0].parentId = g[1].id; g[1].parentId = g[0].id; check(`${c.name} group parent cycle`, doc) } }
   { const doc = clone(c.doc); const g = doc.schedule.taskGroups; if (g.length >= 1) { g[0].parentId = g[0].id; check(`${c.name} group self parent`, doc) } }
-  { const doc = clone(c.doc); doc.schedule.tasks.forEach((t: any) => { t.calendarUid = -1 }); check(`${c.name} task calendarUid -1`, doc) }
+  for (const calendarUid of new Set([-1, c.doc.schedule.project.calendarUid, null])) {
+    const doc = clone(c.doc)
+    for (const task of doc.schedule.tasks) task.calendarUid = calendarUid
+    check(`${c.name} task calendarUid ${calendarUid}`, doc)
+  }
   { const doc = clone(c.doc); doc.schedule.project.calendarUid = -1; check(`${c.name} project calendarUid -1`, doc) }
   { const doc = clone(c.doc); doc.schedule.project.calendarUid = null; check(`${c.name} project calendarUid null`, doc) }
   { const doc = clone(c.doc); (doc.schedule.resources ?? []).forEach((r: any) => { r.calendarUid = -1 }); check(`${c.name} resource calendarUid -1`, doc) }
@@ -217,6 +244,20 @@ for (let i = 0; i < N; i++) {
   labels.push(`${path.join('/')} = ${JSON.stringify(value)?.slice(0, 40)}`)
   }
   check(`${c.name} ${labels.join(' & ')}`, doc)
+}
+// ---- targeted: every pair of dates around a midnight, on each pair of columns, for a task and a milestone
+const midnightDates = ['2026-12-03', '2026-12-03T00:00:00', '2026-12-03T08:00:00', '2026-12-03T18:00:00', '2026-12-04', '2026-12-04T00:00:00']
+const smallest = [...corpus].filter((c) => c.doc.schedule.tasks.length > 0).sort((a, b) => JSON.stringify(a.doc).length - JSON.stringify(b.doc).length)[0]!
+for (const milestone of [false, true]) for (const defaultFinishTime of [null, '00:00:00']) for (const clock of [false, true]) for (const from of midnightDates) for (const to of midnightDates) {
+  for (const [start, end] of [['start', 'finish'], ['actualStart', 'stop'], ['actualStart', 'actualFinish']] as const) {
+    const doc = clone(smallest.doc)
+    const task = doc.schedule.tasks[0]
+    Object.assign(task, { milestone, start: '2026-12-01', finish: milestone ? '2026-12-01' : '2026-12-10', actualStart: null, stop: null, actualFinish: null, resume: null, resumeValid: null, fadeInDays: null, fadeOutDays: null, [start]: from, [end]: to })
+    doc.schedule.taskVisuals.find((v: any) => v.taskUid === task.uid).shapeKind = null
+    doc.schedule.project.defaultFinishTime = defaultFinishTime
+    if (clock) for (const day of doc.schedule.calendars.flatMap((c: any) => c.weekDays)) Object.assign(day, { dayWorking: true, workingTimes: [{ ordinal: 0, fromTime: '00:00:00', toTime: '00:00:00' }] })
+    check(`${start} ${from} ${end} ${to}, milestone ${milestone}, finish time ${defaultFinishTime}, around the clock ${clock}`, doc)
+  }
 }
 // ---- targeted: each table T-220 row broken once (a probe the alpha GRS refuses is fine: it is not converted)
 const U = (n: number) => `${String(n).padStart(8, '0')}-0000-4000-8000-000000000000`

@@ -85,7 +85,7 @@
     <path class="body" d="M-0.8 0.935 V0.235 A0.8 0.6 0 0 1 0.8 0.235 V0.935 Z"/>
     <circle class="body" cx="0" cy="-0.515" r="0.42"/>
   </g>
-  <text class="lbl" x="180" y="252">person</text>
+  <text class="lbl" x="180" y="252">meetingPeople</text>
   <rect class="guide" x="226" y="186" width="52" height="52"/>
   <g transform="translate(252 212) scale(26)">
     <circle class="body" cx="0" cy="0" r="1"/>
@@ -93,7 +93,7 @@
     <circle class="dot" cx="0.34" cy="-0.26" r="0.11"/>
     <path class="inner" d="M-0.5 0.28 Q0 0.72 0.5 0.28"/>
   </g>
-  <text class="lbl" x="252" y="252">smile</text>
+  <text class="lbl" x="252" y="252">smilingFace</text>
   <rect class="guide" x="298" y="186" width="52" height="52"/>
   <g transform="translate(324 212) scale(26)">
     <path class="body" d="M0.18 -0.4 H0.82 V0.42 H0.18 Z M0.18 -0.24 H0.64 V0.26 H0.18 Z" fill-rule="evenodd"/>

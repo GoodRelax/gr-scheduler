@@ -1,0 +1,36 @@
+# Check 107 reads this file. One row per change request that a ruling of rulings.md waits on (指示, or 適用済 with what is left).
+# Every CR here has a file change-request/CR-<n>-*.md, and is listed once.
+# state: open (date = the day the row was written, not after today; due = at most 60 days after it)
+#      | landed | withdrawn (both need the date and the evidence: a commit, a PR, or the plan row).
+# A CR that a 指示 row names and this file does not list is red (undeclared-cr): somebody has to say whether it is still open.
+# Seeded 2026-12-26 from develop e2f13ed7: a CR is landed here only when every plan task naming it is at 100 and develop holds its merge.
+cr	state	date	evidence	due
+CR-578	landed	2026-12-03	bdcde8d3 (CR-578 seats done); plan tasks at 100	
+CR-846	landed	2026-12-09	95e8614f (PR 57); plan task at 100	
+CR-848	landed	2026-12-07	90cfde24 (PR 40); plan tasks at 100	
+CR-851	landed	2026-11-29	0eeb4031c (Land CR-851), df5e13ace (Merge CR-851), b1b3f819 (Record CR-851 landed)	
+CR-856	landed	2026-12-03	8535bac0 (Record CR-856 section 11); plan tasks at 100	
+CR-857	landed	2026-11-27	c30fb82d (Merge CR-857 names 3); plan tasks at 100 by 2026-11-28	
+CR-861	landed	2026-11-27	e7614edf (Merge CR-861); plan task at 100	
+CR-863	landed	2026-11-29	a8d1cff6 (Merge CR-863); plan tasks at 100	
+CR-877	landed	2026-12-09	07a75a26 (versions and dist for CR-877); plan task at 100	
+CR-911	landed	2026-12-25	6dff0a6a (GT-2 passed for CR-910, CR-911); plan tasks at 100	
+CR-918	open	2026-12-26	PR 186, 189, 191, 192, 193, 196, 199 (fourth batch)	2027-01-10
+CR-919	open	2026-12-26	PR 195, 201, 203, 208 (fourth batch)	2027-01-10
+CR-920	open	2026-12-26	PR 197, 200, 209, 211, 212 (fourth batch)	2027-01-10
+CR-921	open	2026-12-26	PR 198, 204, 205, 206, 210 (fourth batch); JDG-4861 sets the pre-beta scope	2027-01-10
+CR-922	open	2026-12-26	PR 210, 213 (fourth batch)	2027-01-10
+CR-923	open	2026-12-27	fifth batch and after (BGQA109 to BGQA122 rulings)	2027-01-10
+CR-924	open	2026-12-27	fifth batch and after (BGQA109 to BGQA122 rulings)	2027-01-10
+CR-925	open	2026-12-27	fifth batch and after (BGQA109 to BGQA122 rulings)	2027-01-10
+CR-926	open	2026-12-27	fifth batch and after (BGQA109 to BGQA122 rulings)	2027-01-10
+CR-927	open	2026-12-27	fifth batch and after (BGQA109 to BGQA122 rulings)	2027-01-10
+CR-928	open	2026-12-27	fifth batch and after (BGQA109 to BGQA122 rulings)	2027-01-10
+CR-929	open	2026-12-27	sixth bundle (PR 266)	2027-01-10
+CR-930	open	2026-12-27	sixth bundle (PR 266)	2027-01-10
+CR-931	open	2026-12-27	sixth bundle (PR 266)	2027-01-10
+CR-932	open	2026-12-27	sixth bundle (PR 264, PR 270, PR 271)	2027-01-10
+CR-933	open	2026-12-27	sixth bundle (PR 265, PR 269)	2027-01-10
+CR-938	open	2026-12-27	eighth bundle (PR 285)	2027-01-10
+CR-941	open	2026-12-27	eighth bundle (PR 287); the label text of JDG-4925	2027-01-10
+CR-1001	open	2027-01-01	bundle 26a (PR 398); the release note text of JDG-5151 is left	2027-01-16

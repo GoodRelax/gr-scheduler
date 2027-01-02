@@ -1,4 +1,4 @@
-// WP-P1 bench: the real shell with the file store stood in and the watermark answer given, pressed from outside.
+// File: wp-p1-palette-stage: WP-P1 bench: the real shell with the file store stood in and the watermark answer given, pressed from outside.
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -32,7 +32,7 @@ const EMPTY_DOCUMENT_TEXT = readFileSync(
   'utf8',
 )
 
-// see S-100, T-207
+// Spec: S-100, T-207
 const unlockPassword = (): string => {
   const row = specTable('T-207').rows.find((one) => one.id === 'S-100')
   return (row?.by['値'] ?? '').replace(/[`*]/g, '').trim()
@@ -80,7 +80,7 @@ export async function paletteStage(options: PaletteStageOptions = {}): Promise<P
   const emptied = documentFromJson(EMPTY_DOCUMENT_TEXT)
   if (!emptied.ok) throw new Error('the bundled empty document is not GRS JSON')
   const loop = frameLoop(
-    { showSvg: () => undefined } as never,
+    { showBeneathPicture: () => undefined } as never,
     options.document ?? here(),
     SCREEN,
     { surface, language: 'ja', readWatermarkUnlockAnswer: unlockPassword },
@@ -112,7 +112,7 @@ export async function paletteStage(options: PaletteStageOptions = {}): Promise<P
       taskGroupId: null,
       resourceUid: null,
       dividerPanel: null,
-      noticeDismissKey: null,
+      notificationDismissKey: null,
       ...extra,
     } as unknown as ScreenPart
     loop.receiveInput(pointerOf('down', 500, 300))

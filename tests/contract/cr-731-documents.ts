@@ -1,4 +1,4 @@
-// CR-731 spec-only documents: one small document per viewpoint of T-310 to T-312 that the cases of section 9 need
+// File: cr-731-documents: CR-731 spec-only documents: one small document per viewpoint of T-310 to T-312 that the cases of section 9 need
 
 import type { Document } from '../../src/entity/document-model/document/document'
 import { BEFORE_ALL, FINISH_OF, FS, START_OF, documentOf, type TaskSpec } from './cr-731-stage'
@@ -60,8 +60,6 @@ export const RESUME_AFTER_FINISH = (): Document =>
       span(1, '05-10', '05-14', {
         actualStart: START_OF('2027-05-10'),
         actualFinish: FINISH_OF('2027-05-14'),
-        percentComplete: 100,
-        resumeValid: true,
       }),
     ],
     { statusDate: AFTER_MAY },
@@ -75,13 +73,11 @@ export const FINISHED_CHILDREN = (): Document =>
         parent: 1,
         actualStart: START_OF('2027-05-11'),
         actualFinish: FINISH_OF('2027-05-14'),
-        percentComplete: 100,
       }),
       span(3, '05-17', '05-21', {
         parent: 1,
         actualStart: START_OF('2027-05-17'),
         actualFinish: FINISH_OF('2027-05-20'),
-        percentComplete: 100,
       }),
     ],
     { statusDate: AFTER_MAY },
@@ -90,8 +86,8 @@ export const FINISHED_CHILDREN = (): Document =>
 export const FS_SUCCESSOR_STARTED = (): Document =>
   documentOf(
     [
-      span(1, '05-10', '05-14', { actualStart: START_OF('2027-05-10'), percentComplete: 50 }),
-      span(2, '05-17', '05-21', { actualStart: START_OF('2027-05-28'), percentComplete: 30, after: [[1, FS]] }),
+      span(1, '05-10', '05-14', { actualStart: START_OF('2027-05-10'), actualStop: FINISH_OF('2027-05-12') }),
+      span(2, '05-17', '05-21', { actualStart: START_OF('2027-05-28'), actualStop: FINISH_OF('2027-05-28'), after: [[1, FS]] }),
     ],
     { statusDate: '2027-05-31T17:00:00' },
   )
@@ -102,7 +98,6 @@ export const MILESTONE_DUE = (): Document =>
       span(1, '05-10', '05-14', {
         actualStart: START_OF('2027-05-10'),
         actualFinish: FINISH_OF('2027-05-14'),
-        percentComplete: 100,
       }),
       span(2, '05-17', '05-17', { milestone: true }),
     ],
@@ -131,10 +126,13 @@ export const MIXED = (): Document =>
       span(1, '05-10', '05-21'),
       span(2, '05-10', '05-14', { parent: 1 }),
       span(3, '05-17', '05-26', { parent: 1 }),
-      span(5, '04-05', '04-09', { actualStart: START_OF('2027-04-05'), percentComplete: 50 }),
-      span(6, '04-12', '04-16', { actualStart: START_OF('2027-04-14'), percentComplete: 30, after: [[5, FS]] }),
+      span(5, '04-05', '04-09', { actualStart: START_OF('2027-04-05'), actualStop: FINISH_OF('2027-04-07') }),
+      span(6, '04-08', '04-16', { actualStart: START_OF('2027-04-14'), actualStop: FINISH_OF('2027-05-04'), after: [[5, FS]] }),
     ],
-    { statusDate: '2027-05-01T00:00:00' },
+    // Spec: VO-3, VC-15, VS-5, VC-11
+    // Why: the percent findings are retired (CR-949); the rows for a person are a date candidate on 5 and two choices on 6.
+    // Why: the status date is a finish-side column (WT-2, CR-940); 00:00:00 would close 04-30, so it closes 05-01.
+    { statusDate: '2027-05-01T17:00:00' },
   )
 
 export const ACTUAL_AGAINST_LINK = (): Document =>
@@ -143,12 +141,10 @@ export const ACTUAL_AGAINST_LINK = (): Document =>
       span(1, '05-03', '05-07', {
         actualStart: START_OF('2027-05-03'),
         actualFinish: FINISH_OF('2027-05-20'),
-        percentComplete: 100,
       }),
       span(2, '05-10', '05-14', {
         actualStart: START_OF('2027-05-12'),
         actualFinish: FINISH_OF('2027-05-14'),
-        percentComplete: 100,
         after: [[1, FS]],
       }),
     ],
@@ -170,14 +166,13 @@ export const PARENT_DONE_CHILD_OPEN = (): Document =>
       span(1, '05-10', '05-21', {
         actualStart: START_OF('2027-05-10'),
         actualFinish: FINISH_OF('2027-05-21'),
-        percentComplete: 100,
       }),
-      span(2, '05-10', '05-14', { parent: 1, actualStart: START_OF('2027-05-10'), percentComplete: 40 }),
+      span(2, '05-10', '05-14', { parent: 1, actualStart: START_OF('2027-05-10') }),
     ],
     { statusDate: AFTER_MAY },
   )
 
 export const ACTUAL_AFTER_STATUS_DATE = (): Document =>
-  documentOf([span(1, '05-10', '05-14', { actualStart: START_OF('2027-06-05'), percentComplete: 10 })], {
+  documentOf([span(1, '05-10', '05-14', { actualStart: START_OF('2027-06-05') })], {
     statusDate: '2027-05-31T17:00:00',
   })

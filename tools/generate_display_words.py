@@ -71,7 +71,7 @@ def path_of(rel):
 # table fails loudly instead of being read as the wrong one. Same guard as
 # tools/generate_icon_roster.py.
 ICON_ROW = re.compile(r'^\| (IC-\d+[a-z]?) \|')
-NOTICE_ROW = re.compile(r'^\| (NT-\d+[a-z]?) \|')
+NOTIFICATION_ROW = re.compile(r'^\| (NT-\d+[a-z]?) \|')
 ASSIGNMENT_ROW = re.compile(r'^\| (MK-\d+[a-z]?) \|')
 ARM_ROW = re.compile(r'^\| (AR-\d+[a-z]?) \|')
 THEME_HUE_ROW = re.compile(r'^\| (TH-\d+[a-z]?) \|')
@@ -82,9 +82,9 @@ INVARIANT_ROW = re.compile(r'^\| (IV-\d+[a-z]?) \|')
 CODE_SPAN = re.compile(r'`([^`]+)`')
 
 ICON_TABLE = 'T-109'
-NOTICE_TABLE = 'T-037'
+NOTIFICATION_TABLE = 'T-037'
 ASSIGNMENT_TABLE = 'T-023'
-# The first cell of a retired row: 「（欠番 —— ...）」 (rule 02 keeps the id).
+# The first cell of a retired row: "(missing number -- ...)" (in Japanese) (rule 02 keeps the id).
 RETIRED_ROW_MARK = '（欠番'
 # ⛔ What the pointer is armed with. Table T-023b is the whole count of the
 # arms FR-053's palette can put the pointer in, so an arm with no row here
@@ -96,7 +96,7 @@ ARM_TABLE = 'T-023b'
 # this dictionary. ⛔ Do not let the panel draw the column name itself --
 # that is how `strokeColor` and `fadeInDays` reach the screen (DFC-81,
 # DFC-84).
-# ⚠️ ONE WORD PER ROW, NOT PER COLUMN. PR-14 carries two columns and its
+# ⚠️ ONE WORD PER ROW, NOT PER COLUMN. PR-35 carries two columns and its
 # word has to fit on one line over both, so the word is the row's and is
 # never built by joining the columns'.
 PROPERTY_TABLE = 'T-016'
@@ -145,9 +145,13 @@ HELP_BLOCK_NOTES = ('browser',)
 # CR-622: the two words of the license lines below the help's columns
 # (FR-069): the line naming the license, and the word that opens the folded
 # full text. No table holds them as rows, so they are HELD HERE, the same move
-# as SEARCH_PANEL_PARTS. The copyright line is not a word: it is NOTICE's own
+# as SEARCH_WINDOW_PARTS. The copyright line is not a word: it is NOTICE's own
 # spelling, carried by generate_license.py. These are KEYS, not words.
-HELP_LEGAL_PARTS = ('licensedUnder', 'fullText')
+# DFC-3737: buildVersion is the line naming the build the page was made from;
+# {version} is the page's grs-built-at (10-versions.md section 2).
+# CR-884: schemaVersion is the second value of the same line, the newest GRS
+# JSON shape this GRS knows (newestKnownGrsJsonVersion, IMPS-2011).
+HELP_LEGAL_PARTS = ('licensedUnder', 'fullText', 'buildVersion', 'schemaVersion')
 # CR-748, CR-785: the links the help body carries (FR-036). Above the basics
 # block, the download page (setting S-350) and then the technical overview
 # (setting S-583); on IC-20's item, the link to the download page again. No
@@ -156,7 +160,7 @@ HELP_LEGAL_PARTS = ('licensedUnder', 'fullText')
 HELP_LINKS = ('download', 'about', 'agentApi')
 # CR-785: a link that stands on an item of table T-109 names that row beside
 # its key (FR-036: the agentApi link is IC-20's). A link absent here carries no
-# rowId. This is a join to the table, not a word.
+# specTableRowId. This is a join to the table, not a word.
 HELP_LINK_ROWS = {'agentApi': 'IC-20'}
 # The browser's own functions FR-036 lists on the help (table T-255, CR-405).
 # Every row takes a word, including one the help does not show today: whether
@@ -186,18 +190,18 @@ INVARIANT_TABLE = 'T-220'
 # the column existed.
 # ⭐ The reasons a telling can carry (table T-233) and the sentences a question
 # shows (table T-234: the whole count of the places NT-7 lets GRS ask, so a
-# question with no row there cannot be raised) are read from the notice
+# question with no row there cannot be raised) are read from the notification
 # roster's manuscript, not from a printed table (CR-712, JDG-1751). The two
 # tables are printed from that manuscript, so the rows and their order are the
 # same; reading the manuscript keeps this generator independent of the order
 # `npm run gen` prints them in.
-REL_NOTICE_REASONS = 'docs/spec/_source/notice-reasons.json'
+REL_NOTIFICATION_REASONS = 'docs/spec/_source/notification-reasons.json'
 # The theme hues the document settings surface offers (FR-041, CR-557). The
 # rows hold a hue and no word, so the word is this dictionary's, keyed by the
 # row id exactly as a reason is.
 THEME_HUE_TABLE = 'T-305'
 
-# The surface whose entry closes an open surface. Its 面 column is the roster of
+# The surface whose entry closes an open surface. Its Surface column is the roster of
 # surfaces table T-103 has settled a name for -- CR-191 and CR-193 both added a
 # name to that one cell, which is what makes it the roster rather than a list.
 CLOSE_SURFACE_ROW = 'IC-52'
@@ -205,8 +209,49 @@ CLOSE_SURFACE_ROW = 'IC-52'
 # FR-072 (MUST NOT) puts no heading row at the head of the properties panel, so
 # a word kept for it would be a word no screen prints (CR-711).
 SURFACES_WITHOUT_HEADING = ('Properties Panel',)
+# CR-915 (BGQA83 question 9): a surface no entry of IC-52 closes can still
+# carry a heading. Its row of table T-103 says so by naming this dictionary's
+# `surfaces` as the holder of the word (U-60, U-61, U-62), so the roster reads
+# that cell rather than a list typed here. ⚠️ The name is the row's first code
+# span, the same name IC-52's cell spells.
+SURFACE_TABLE = 'T-103'
+SURFACE_ROW = re.compile(r'^\| (U-\d+[a-z]?) \|')
+SURFACE_HEADING_HOLDER = u'辞書の `surfaces`'
 
-# Table T-109 writes an em dash in the 群 column for a row that belongs to no
+# CR-915 (BGQA83 question 8, IMPS-2104, IMPS-2105): the head marks of a notification,
+# a line of the Import Report Dialog and a question. Table T-747 is the roster and the
+# rule at once: a reason takes the mark of the topmost row that names the
+# reason or the reason's manner (table T-037), and the row on table T-234 marks
+# every question. ⭐ The dictionary holds only the NAME of each mark (the
+# tooltip and the name for assistive technology). The mark itself and what the
+# row covers are joined in from the table every run, the move settings_keys
+# makes, so a row the specification changes reaches src/ without a hand copy.
+REL_NOTIFICATION_MARKS = 'docs/spec/spec-ch4-16.md'
+NOTIFICATION_MARK_ROW = re.compile(r'^\| (NK-\d+) \|')
+NOTIFICATION_MARK_TABLE = 'T-747'
+REASON_ID = re.compile(r'^RS-\d+$')
+MANNER_ID = re.compile(r'^NT-\d+[a-z]?$')
+CODE_POINT = re.compile(r'U\+([0-9A-F]{4,6})')
+QUESTION_TABLE_NEEDLE = u'表 T-234'
+# The columns of table T-747, read by heading so a new column moves nothing.
+MARK_COLUMN = u'印'
+MARK_NAME_COLUMN = u'印の名（ja ／ en）'
+MARK_COVERS_COLUMN = u'印を置くもの'
+MARK_NAME_JOIN = u' ／ '
+# The cell says what the row covers before the em-dash pair and why after it.
+COVERAGE_END = u' —— '
+# The order in which a card gathering reasons of different marks (NT-4) keeps
+# one mark: the clause of IMPS-2104 (table T-681) that names NT-4 and an order.
+# ⭐ Read every run, so the order the specification writes reaches src/ and no
+# hand copy of it stands in the code.
+GATHERED_TABLE = 'T-681'
+GATHERED_ROW = 'IMPS-2104'
+GATHERED_COLUMN = u'実装仕様'
+GATHERED_CLAUSE_BREAK = '<br>'
+GATHERED_CLAUSE_NEEDLES = (u'`NT-4`', u'の順で')
+MARK_ROW_ID = re.compile(r'^NK-\d+$')
+
+# Table T-109 writes an em dash in the Group column for a row that belongs to no
 # group, the same convention tools/generate_icon_roster.py reads.
 EM_DASH = u'—'
 
@@ -225,7 +270,7 @@ CONFIRMATION_ANSWERS = ('proceed', 'cancel')
 # written. ⛔ It is deliberately NOT a row of table T-109: that table is the roster
 # of ENTRANCES DRAWN AS SHAPES (FR-029), and this one is a word, the way NT-7's
 # two answers are.
-NOTICE_DISMISS = ('dismiss',)
+NOTIFICATION_DISMISS = ('dismiss',)
 
 # The caveat FR-032 (MUST) puts on a listed item: a `Task` that goes with the
 # task group being deleted but is DRAWN on another task group, which HM-10 of table T-015a is
@@ -236,7 +281,7 @@ NOTICE_DISMISS = ('dismiss',)
 CONFIRMATION_MARKS = ('shownOnAnotherTaskGroup',)
 
 # What the header shows in place of a time when the document has never been
-# written to a file (FR-101, MUST: 「時刻の代わりにその旨を示すこと」).
+# written to a file (FR-101, MUST: "show that fact in place of a time").
 # ⛔ HELD HERE RATHER THAN READ FROM A TABLE, for the reason above: no table
 # holds it as a row, and Chapter 6.2 forbids a table whose only column would
 # be the word itself. ⚠️ The NAME beside it needs no word -- FR-101 asks for
@@ -264,7 +309,9 @@ BRANDING_PARTS = ('logo',)
 # of "a task group CM-7 settled" -- FR-032's settle and the task group a document with no task groups
 # raises want the same word, and two keys would let them drift apart.
 # ⚠️ These are KEYS, not words.
-DEFAULT_NAMES = ('taskGroup',)
+# `caller` is the name of a caller that gave GoodRelax Scheduler Relay no name, put in for {name} in RS-106 and
+# RS-107 (AG-12 (2), CR-916); the words are the owner's (BGQA84 Q1).
+DEFAULT_NAMES = ('taskGroup', 'caller')
 
 # The seven weekdays the fourth ruler tier prints beside the day number
 # (FR-017, MUST). ⛔ HELD HERE RATHER THAN READ FROM A TABLE, and Chapter 6.2
@@ -289,7 +336,8 @@ SCALE_ECHO_ENDS = ('max', 'min')
 # itself, which a chord spelled `Ctrl+Shift+...` cannot print as a bare plus.
 # HELD HERE, the same move as SCALE_ECHO_ENDS: FR-036 states the two in prose.
 # ⚠️ These are KEYS, not words.
-KEY_NOTATION_PARTS = ('alternative', 'plusKey')
+KEY_NOTATION_PARTS = ('alternative', 'plusKey', 'controlKey', 'commandKey', 'altKey', 'optionKey',
+                      'controlReloadKeys', 'commandReloadKeys')
 
 # The lines DC-3 of table T-029a (MUST) shows beside the pointer while the
 # Dual Cursor mode is on: the earlier date (left), the later date (right), and
@@ -330,8 +378,9 @@ COLOR_FIELD_PARTS = ('custom', 'themeHint', 'noFill', 'noLine', 'defaultColor',
 # (JDG-1654).
 PROPERTY_FIELD_PARTS = ('dependencyEnd', 'addResource', 'derivedParent',
                         'undecidedParent', 'noParent', 'pxUnit', 'daysUnit',
+                        'slopeDayHint', 'slopeLimit',
                         'lagDays', 'linkHintFS', 'linkHintSF', 'linkHintFF',
-                        'linkHintSS', 'resumeValidHint', 'workingDaysUnit')
+                        'linkHintSS', 'isSuspendedHint', 'workingDaysUnit')
 
 # CR-582: the parts of a task group's min height field (table T-338): the unit beside
 # the value (MH-1), the current height with its `{px}` slot (MH-3), the word an
@@ -359,12 +408,14 @@ FIT_SPAN_FIELD_PARTS = ('currentName', 'currentValue', 'copyCurrent')
 # change question, its three answers with their hints and the before / after
 # lines (TX-11), and the two shapes of a zone's name (zoneHead, offsetName).
 # CR-787: zoneHead is the first of the two lines a zone shows; the place is the second.
+# FO-15: numberedName names the four Additional Time Zone rows; ja keeps the K-145 name ({name}), en is singular.
 # The answers are the words FR-156 names; no table holds them as rows, so
 # they are HELD HERE, the same move as FIT_SPAN_FIELD_PARTS. KEYS, not words.
 TIME_ZONE_FIELD_PARTS = ('baseChangeQuestion', 'keepGlobalTime',
                          'keepGlobalTimeHint', 'keepLocalTime',
                          'keepLocalTimeHint', 'cancelBaseChange', 'beforeLine',
                          'afterLine', 'zoneHead', 'offsetName', 'none',
+                         'numberedName',
                          'shiftUnit', 'shiftAmountLine', 'shiftTaskCountLine',
                          'shiftOutsideCountLine', 'shiftExampleLine')
 
@@ -391,11 +442,11 @@ READ_ONLY_SETTINGS_PARTS = ('heading', 'groupShowHide', 'groupLabels',
                             'unassignedRow', 'columnFilters', 'sortOrder',
                             'shown', 'hidden', 'overlaid', 'notOverlaid',
                             'monochrome', 'color', 'filterOn', 'filterOff',
-                            'stackUp', 'stackDown', 'expandedAuto', 'collapsed',
+                            'stackUp', 'stackDown',
                             'notSet', 'notSetFromTop', 'viewLeftEdge',
-                            'viewTopEdge', 'groupFromTop', 'percent',
+                            'viewTopEdge', 'groupFromTop', 'percent', 'pixels',
                             'itemCount', 'columnCount',
-                            'columnCountOne', 'none', 'pixels', 'defaultOrder',
+                            'columnCountOne', 'defaultOrder',
                             'sortAscending', 'sortDescending')
 
 # CR-754 (FR-038, FR-006): a `|` inside a word marks where an item name may
@@ -407,6 +458,8 @@ BREAK_SEGMENTS_FIELD = 'labelBreakSegments'
 # CR-743: the words of Holiday Settings (U-65) no table holds as rows -- the
 # section headings, the column headings, the WC-9 line and the refusals of
 # table T-344's WC-10 (exceptionsOverlap is JDG-1984). KEYS, not words.
+# CR-923 added the two joins RS-114 fills {defaultWorkingTimes} with (the S-580
+# ranges in the form BGQA107 showed the owner).
 HOLIDAY_SETTINGS_PARTS = ('workingWeekdays', 'weekStart', 'workingHours',
                           'rangeFrom', 'rangeTo', 'exceptionDays',
                           'exceptionName', 'exceptionFrom', 'exceptionTo',
@@ -414,7 +467,8 @@ HOLIDAY_SETTINGS_PARTS = ('workingWeekdays', 'weekStart', 'workingHours',
                           'otherHoursWeekdays', 'weekdaySeparator',
                           'timeNotReadable', 'startNotBeforeEnd',
                           'rangesOverlap', 'noWorkingWeekday',
-                          'exceptionFromAfterTo', 'exceptionsOverlap')
+                          'exceptionFromAfterTo', 'exceptionsOverlap',
+                          'defaultRangeJoin', 'defaultRangeSeparator')
 
 # CR-571: the search panel (FR-151). The column headings are READ from table
 # T-331 and the state words from table T-019a, the move `reasons` makes with
@@ -440,28 +494,42 @@ HOLIDAY_SETTINGS_PARTS = ('workingWeekdays', 'weekStart', 'workingHours',
 # (TV-5, JDG-2825).
 SEARCH_COLUMN_ROW = re.compile(r'^\| (SQ-\d+[a-z]?) \|')
 SEARCH_COLUMN_TABLE = 'T-331'
-PLAN_ACTUAL_STATE_ROW = re.compile(r'^\| (PS-\d+[a-z]?) \|')
-PLAN_ACTUAL_STATE_TABLE = 'T-019a'
-SEARCH_PANEL_PARTS = ('blank', 'noName', 'filterSearch', 'dateFrom', 'dateTo', 'showValue',
-                      'hideValue', 'nothingChecked', 'scheduleFilterBar', 'scheduleFilterOff',
+PROGRESS_STATUS_ROW = re.compile(r'^\| (PS-\d+[a-z]?) \|')
+PROGRESS_STATUS_TABLE = 'T-019a'
+SEARCH_WINDOW_PARTS = ('blank', 'noName', 'filterSearch', 'dateFrom', 'dateTo', 'showValue',
+                      'hideValue', 'nothingChecked', 'notDiagnosed', 'diagnosisOutdated', 'scheduleFilterBar', 'scheduleFilterOff',
                       'tableNameSeparator')
 # CR-760: the two values of the Task Type column (SQ-14 of table T-331, DT-9 of
 # table T-347, FM-9 of table T-374): a task or a milestone (AT-30). The three
 # tables share them and no table holds them as rows, so they are HELD HERE,
-# the same move as SEARCH_PANEL_PARTS. KEYS, not words.
+# the same move as SEARCH_WINDOW_PARTS. KEYS, not words.
 TASK_TYPE_PARTS = ('task', 'milestone')
+# CR-920 C1: the place a notification of RS-112 or RS-113 names (IMPS-2110,
+# OPQ-86): the shapes the place is told in, the entity words and the date
+# columns that no field of the properties panel names (the rest are the
+# properties section's words). No table holds them as rows, so they are HELD
+# HERE, the same move as SEARCH_WINDOW_PARTS. KEYS, not words.
+DATE_PLACE_PARTS = ('namedWithUid', 'named', 'unnamed', 'inCalendarNamed',
+                    'inCalendarNumbered', 'calendarOwner', 'overTaskGroups',
+                    'overTaskGroup', 'task', 'project', 'commentBox',
+                    'highlightBox', 'baselineTask', 'calendar', 'exceptionDay',
+                    'taskGroup', 'taskGroups', 'projectStartDate',
+                    'projectStatusDate', 'projectCreationDate',
+                    'leaderTargetDateTime', 'taskStop', 'exceptionFromDate',
+                    'exceptionToDate', 'highlightBoxFirstDay',
+                    'highlightBoxLastDay')
 # CR-722: the Resource List window (FR-099). Its column headings are READ from
 # table T-371, the move `delayReportColumns` makes with table T-347. The
 # name of the row that holds the tasks with no resource (RO-5) and the
 # separator between two task names in one cell (RQ-5) are no table's rows,
-# so they are HELD HERE, the same move as SEARCH_PANEL_PARTS. KEYS, not words.
+# so they are HELD HERE, the same move as SEARCH_WINDOW_PARTS. KEYS, not words.
 RESOURCE_LIST_COLUMN_ROW = re.compile(r'^\| (RQ-\d+[a-z]?) \|')
 RESOURCE_LIST_COLUMN_TABLE = 'T-371'
 RESOURCE_LIST_PARTS = ('unassigned', 'taskSeparator')
-# CR-623: the Open Chooser (U-56, row OP-16 of table T-024a). The labels of
+# CR-623: the Open As Dialog (U-56, row OP-16 of table T-024a). The labels of
 # its file line and document-title line, and the word beside its cancel row,
 # are no table's rows, so they are HELD HERE, the same move as
-# SEARCH_PANEL_PARTS. KEYS, not words.
+# SEARCH_WINDOW_PARTS. KEYS, not words.
 OPEN_CHOOSER_PARTS = ('file', 'documentTitle', 'cancel')
 # CR-727: the one line the Drop Cue (U-68) shows while a file is dragged over
 # the window (OP-17 of table T-024a). No table holds it as a row, so it is
@@ -469,11 +537,41 @@ OPEN_CHOOSER_PARTS = ('file', 'documentTitle', 'cancel')
 # of its own, not a part of openChooser: the line is a sentence, and check 32
 # reads openChooser.text as names in Title Case (JDG-1862).
 DROP_CUE_PARTS = ('dropToOpen',)
-# CR-712: the note the Difference Review (U-61) always shows while it offers
+# CR-882: the GoodRelax Scheduler Relay Dialog (U-69, AG-14 of table T-035) -- its title,
+# the name and the line under its address field, and its two word buttons. No
+# table holds them as rows (AG-14 (2) gives the buttons no row of table T-109,
+# as WM-7 does), so they are HELD HERE, the same move as OPEN_CHOOSER_PARTS.
+# KEYS, not words. A section of its own: the hint is a sentence.
+RELAY_DIALOG_PARTS = ('title', 'addressLabel', 'addressHint',
+                                 'connect', 'cancel')
+# CR-712: the note the Difference Review Dialog (U-61) always shows while it offers
 # "take in as a separate task" (MG-10 of table T-032). No table holds it as a
 # row, so it is HELD HERE, the same move as OPEN_CHOOSER_PARTS. KEYS, not words.
-DIFFERENCE_REVIEW_PARTS = ('separateNote',)
-# CR-677: the one line the Export Chooser (U-54, FR-096) shows under its
+# DFC-3773: originMatchNote is the line under a candidate that another incoming
+# task also reaches by origin (MG-3); {name} is that task's name.
+# CR-865: the two lines and the two headings the same surface shows when it
+# asks about the broken spots of a same-version document (FR-382, IMPS-2014).
+DIFFERENCE_REVIEW_PARTS = ('separateNote', 'originMatchNote', 'currentDocumentColumn', 'openedFileColumn',
+                           'brokenSpotsText', 'brokenSpotsNextStep',
+                           'leftOutColumnsHeading', 'leftOutTasksHeading',
+                           # CR-951: the over-long text IMPS-2014 lists, and the
+                           # holder each line names (the kinds come from datePlaces).
+                           'brokenSpotsCutNextStep', 'cutTextsHeading',
+                           'leftOutHyperlinkUrlsHeading', 'cutTextRow',
+                           'namedHolder', 'numberedHolder', 'resource')
+# CR-949: the heading and the limitation lines of the MSPDI Limitations Dialog
+# (U-72): five lines before an MSPDI import (OP-24) and eleven before an MSPDI
+# export (IMPS-1033), the texts BGQA135 settled (L1 to L9) and the two BGQA164
+# added (CR-971). No table holds them
+# as rows, so they are HELD HERE, the same move as DIFFERENCE_REVIEW_PARTS.
+# KEYS, not words. Two sections: the import and the export screens list
+# different lines.
+MSPDI_IMPORT_LIMITATIONS_PARTS = ('baseline', 'actualStart', 'completion',
+                                  'workAndCost', 'invalidTasks')
+MSPDI_EXPORT_LIMITATIONS_PARTS = ('actualStart', 'actualFinish', 'overrun',
+                                  'workAndCost', 'materialsAndCosts', 'taskType', 'assignees',
+                                  'suspension', 'parentTasks', 'actualStop', 'workingHours')
+# CR-677: the one line the Save As Dialog (U-54, FR-096) shows under its
 # format grid while the document fixes its fit span (S-532, CR-690). No
 # table holds it as a row, so it is HELD HERE, the same move as
 # OPEN_CHOOSER_PARTS. KEYS, not words.
@@ -492,29 +590,34 @@ PARENT_TASK_CHOICE_PARTS = ('childTasks', 'tasks', 'links')
 # weekday reuses `weekdays`, and TL-9 / TL-11 forbid a second word), so a
 # roster of every row would ask for words the specification forbids. The row
 # id IS the key, and `hint_lines` checks each one is still a row of the table.
-# CR-648: the Delay Diagnostics Report window (FR-134, table T-346). The column
+# CR-648: the Delay Diagnosis Report window (FR-134, table T-346). The column
 # headings are READ from table T-347, the move `searchColumns` makes with table
-# T-331. The statuses are DT-1's six in its order, each keyed by the row it is
-# made of -- four rows of table T-315, and the two rows of table T-317 DT-1 names
-# for the doubtful-or-missing finding (DX-3) and the settled push-out (DX-9) --
+# T-331. The statuses are DT-1's seven in its order, each keyed by the row it is
+# made of -- four rows of table T-315, suspicion and omission (DK-1 and DK-2 of
+# table T-750, CR-919) and the settled push-out (DX-9 of table T-317) --
 # so no word of the code's vocabulary enters the manuscript. They are HELD HERE
 # and `delay_report_statuses` checks each still stands in its table. The summary line (RW-4), the Markdown labels
 # (RW-6) and the sentence patterns of DT-7 are no table's rows either: HELD
-# HERE, the same move as SEARCH_PANEL_PARTS. KEYS, not words.
+# HERE, the same move as SEARCH_WINDOW_PARTS. KEYS, not words.
 DELAY_REPORT_COLUMN_ROW = re.compile(r'^\| (DT-\d+[a-z]?) \|')
 DELAY_REPORT_COLUMN_TABLE = 'T-347'
 DELAY_MARKER_ROW = re.compile(r'^\| (DG-\d+[a-z]?) \|')
 DELAY_MARKER_TABLE = 'T-315'
 DELAY_REPORT_ROW = re.compile(r'^\| (DX-\d+[a-z]?) \|')
 DELAY_REPORT_TABLE = 'T-317'
-DELAY_REPORT_STATUSES = ('DG-1', 'DX-3', 'DG-2', 'DG-3', 'DG-4', 'DX-9')
+DELAY_REPORT_KIND_ROW = re.compile(r'^\| (DK-\d+[a-z]?) \|')
+DELAY_REPORT_KIND_TABLE = 'T-750'
+DELAY_REPORT_STATUSES = ('DG-1', 'DK-1', 'DK-2', 'DG-2', 'DG-3', 'DG-4', 'DX-9')
 DELAY_REPORT_SUMMARY_PARTS = ('statusDate', 'afterStatusDate', 'count', 'between',
-                              'unreliable')
+                              'unreliable', 'notDiagnosed')
+# CR-870 (BGQA21 Q2): notDiagnosed is the whole summary when the run did not
+# diagnose for want of a status date (DX-1, RW-4) -- no date, no counts.
 DELAY_REPORT_MARKDOWN_PARTS = ('documentName', 'madeAt', 'filter', 'none')
 DELAY_REPORT_REASON_PARTS = ('bottleneck', 'bottleneckWhenTimeShown',
                              'bottleneckPath', 'late', 'settled',
                              'settledWhenTimeShown',
-                             'finding', 'wall', 'missingActual',
+                             'finding', 'findingItemSeparator',
+                             'findingTaskSeparator', 'diagnosisBlocker',
                              'milestoneAchieved', 'parentProgressOutside',
                              'parentProgressOutsideWhenTimeShown',
                              'proposal')
@@ -522,42 +625,62 @@ DELAY_REPORT_REASON_PARTS = ('bottleneck', 'bottleneckWhenTimeShown',
 # that shows the time of day uses (TX-8): the amount carries its own unit
 # (TX-10), so these words put no unit word after it.
 # CR-670: the aspect word DT-7 prints for a finding (one per row of tables
-# T-310 and T-311) and the wall word it prints for a wall (one per row of table
-# T-316). READ from the tables, the move `delayReportColumns` makes. VS-6 is
-# left out: it speaks in its own told words, `parentProgressOutside` above.
-DELAY_ASPECT_ROW = re.compile(r'^\| (V[CS]-\d+[a-z]?) \|')
-DELAY_ASPECT_TABLES = ('T-310', 'T-311')
-DELAY_ASPECTS_WITH_OWN_WORDS = ('VS-6',)
+# T-310, T-311 and T-312) and the wall word it prints for a wall (one per row
+# of table T-316). READ from the tables, the move `delayReportColumns` makes.
+# VS-6 and VO-5 are left out: they speak in their own told words,
+# `parentProgressOutside` and `milestoneAchieved` above. CR-919 gave each
+# omission of table T-312 its own aspect word (BGQA106).
+DELAY_ASPECT_ROW = re.compile(r'^\| (V[CSO]-\d+[a-z]?) \|')
+DELAY_ASPECT_TABLES = ('T-310', 'T-311', 'T-312')
+DELAY_ASPECTS_WITH_OWN_WORDS = ('VS-6', 'VO-5')
+# CR-919 (BGQA104): the item names a finding's values are told under. Table
+# T-751 is READ for both the keys and the names: a row may name several keys
+# (FV-17, FV-18), so an entry is keyed by the value key and not by the row, and
+# a row that writes no name (FV-8) asks for no word. finding_item_problems
+# holds each word against the table and against the property item it borrows.
+DELAY_FINDING_ITEM_ROW = re.compile(r'^\| (FV-\d+[a-z]?) \|')
+DELAY_FINDING_ITEM_TABLE = 'T-751'
+FINDING_ITEM_NAME = re.compile(u'\uff08([^\uff08\uff09]+?) \uff0f ([^\uff08\uff09]+?)'
+                               u'(?: \u2014\u2014 [^\uff08\uff09]*)?\uff09')
+PROPERTY_ROW_ID = re.compile(r'^PR-\d+[a-z]?$')
 DELAY_WALL_ROW = re.compile(r'^\| (DW-\d+[a-z]?) \|')
 DELAY_WALL_TABLE = 'T-316'
-# CR-731: the fix proposals and the fix log of the Delay Diagnostics Report
+# CR-731: the fix proposals and the fix log of the Delay Diagnosis Report
 # (FR-155). The column headings are READ from table T-374, the move
 # `delayReportColumns` makes with table T-347. The count beside the two
 # fix entrances (RW-12), the counter of RW-14, the four fix types of table
 # T-373, the suggested-date mark, the empty choice, the hint of a by-hand row,
-# the cascade prefix, the read-only reason (FM-8, FM-4) and the two notices
+# the cascade prefix, the read-only reason (FM-8, FM-4) and the two notifications
 # FR-155 tells are no table's rows: HELD HERE, the same move as
 # DELAY_REPORT_REASON_PARTS. KEYS, not words.
 DELAY_FIX_COLUMN_ROW = re.compile(r'^\| (FM-\d+[a-z]?) \|')
 DELAY_FIX_COLUMN_TABLE = 'T-374'
 DELAY_FIX_PARTS = ('fixCount', 'humanCounter', 'automatic', 'choose',
                    'suggestedDate', 'byHand', 'suggested', 'choosePlaceholder',
-                   'openFieldHint', 'cascadePrefix', 'readOnlyReason',
-                   'fixedNotice', 'refusedNotice',
+                   'openPropertyRowHint', 'cascadePrefix', 'readOnlyReason',
+                   'fixedTelling', 'refusedTelling',
                    # The words of the choices of table T-373's choose rows
                    # (JDG-1950), one per distinct choice word: FA-1, FA-3,
-                   # FA-4 (twice, told apart by the date), FA-7, FA-9, FA-14,
-                   # FA-15 and FA-16 (deleteLink), FA-20, FA-23, FA-25 (CR-810).
-                   'deleteLinkBetween', 'keepThisLink', 'setPlannedDate',
-                   'clearPauseValues', 'markAsStarted',
-                   'clearParentActualFinish', 'finishChildrenOnParentFinish',
-                   'clearMilestoneActuals', 'finishPredecessorsOnMilestoneDate',
-                   'moveSuccessorToEarliestDate', 'deleteLink',
-                   'moveStatusDateToActual', 'markAsFinished',
-                   'markAsStillInProgress', 'makeParentTaskFromTaskGroup',
+                   # FA-4 (twice, told apart by the date), FA-9, FA-14,
+                   # FA-15 and FA-16 (deleteDependency), FA-20. FA-25 offers
+                   # none since CR-863; CR-949 retired FA-7 and FA-23 with their
+                   # four choice words.
+                   'deleteDependencyBetween', 'keepDependencyDeleteDuplicates', 'setPlannedDate',
+                   'clearParentActualFinish', 'finishChildrenAtParentActualFinish',
+                   'clearMilestoneActuals', 'finishPredecessorsAtMilestoneActualFinish',
+                   'moveSuccessorToEarliestDate', 'deleteDependency',
+                   'moveStatusDateToActual',
                    # The three headings table T-346's RW-20 puts after the Fix
                    # Log columns in the .tsv (CR-813).
-                   'tsvTaskUid', 'tsvBeforeUid', 'tsvAfterUid')
+                   'tsvTaskUid', 'tsvBeforeUid', 'tsvAfterUid',
+                   # The Fixed By values of table T-374's FM-10 (CR-856).
+                   'fixedByPerson', 'fixedByAgent', 'fixedByNamedAgent')
+
+# CR-856: the heading of the document information group (FR-074's IMPS-2009)
+# and the names of table T-224's items, one per row.
+DOCUMENT_INFO_PARTS = ('heading',)
+DOCUMENT_INFO_ITEM_ROW = re.compile(r'^\| (PF-\d+[a-z]?) \|')
+DOCUMENT_INFO_ITEM_TABLE = 'T-224'
 
 HINT_LINE_ROW = re.compile(r'^\| (TL-\d+[a-z]?) \|')
 HINT_LINE_TABLE = 'T-348'
@@ -628,7 +751,7 @@ def table_rows(rel, row_pattern, table):
     T-023a carries a second block with no row ids at all -- and the pattern
     is what each caller uses to say which rows it means.
 
-    @purity semi-pure-b
+    @purity semi-pure-mutable
     """
     found = [row.cells for row in spec_tables.read(rel, table)
              if row_pattern.match('| %s |' % row.id)]
@@ -639,8 +762,9 @@ def table_rows(rel, row_pattern, table):
     return found
 
 
-def notice_roster(key):
-    """The row ids of one list of the notice roster, in its printed order.
+# Spec: IMPS-1356
+def notification_roster(key):
+    """The row ids of one list of the notification roster, in its printed order.
 
     `reasons` is table T-233 and `questions` is table T-234 (CR-712).
 
@@ -648,22 +772,144 @@ def notice_roster(key):
     entry: the screen prints the row it names, and an entry of its own would
     be a word nothing prints (FR-076).
 
-    @purity semi-pure-b
+    @purity semi-pure-mutable
     """
-    with io.open(path_of(REL_NOTICE_REASONS), encoding='utf-8') as handle:
+    with io.open(path_of(REL_NOTIFICATION_REASONS), encoding='utf-8') as handle:
         found = [one['id'] for one in json.load(handle)[key]
                  if 'wordsOf' not in one]
     if not found:
-        raise SystemExit('%s: the list %s has no rows' % (REL_NOTICE_REASONS, key))
+        raise SystemExit('%s: the list %s has no rows' % (REL_NOTIFICATION_REASONS, key))
     return found
+
+
+# Spec: T-103, U-60, U-61, U-62
+def surfaces_headed_outside_close_row(closed):
+    """The surfaces whose row of table T-103 gives this dictionary the heading.
+
+    ⭐ In the table's order, after the surfaces IC-52 closes, and without a
+    name IC-52 already lists (CR-915).
+
+    @purity semi-pure-mutable
+    """
+    found = []
+    for row in spec_tables.read(REL_GLOSSARY, SURFACE_TABLE):
+        if not SURFACE_ROW.match('| %s |' % row.id):
+            continue
+        if SURFACE_HEADING_HOLDER not in ' '.join(row.cells[2:]):
+            continue
+        names = CODE_SPAN.findall(row.cells[1])
+        if not names:
+            raise SystemExit('%s: row %s of table %s names no surface'
+                             % (REL_GLOSSARY, row.id, SURFACE_TABLE))
+        if names[0] not in closed:
+            found.append(names[0])
+    return found
+
+
+# Spec: T-747, IMPS-2104, IMPS-2105
+def notification_marks():
+    """Table T-747, row by row in its order: the mark and what the row covers.
+
+    ⛔ The mark is checked against the code points the row writes beside it,
+    so a glyph lost to an editor or a font fails here instead of on the screen.
+    ⛔ Every reason and manner a row names must be one the notification roster has,
+    and exactly one row covers the questions.
+
+    @purity semi-pure-mutable
+    """
+    with io.open(path_of(REL_NOTIFICATION_REASONS), encoding='utf-8') as handle:
+        notifications = json.load(handle)
+    known_reasons = set(one['id'] for one in notifications['reasons'])
+    known_manners = set(one['manner'] for one in notifications['reasons'])
+    known_manners.add(notifications['invariantRefusals']['manner'])
+    marks = []
+    for row in spec_tables.read(REL_NOTIFICATION_MARKS, NOTIFICATION_MARK_TABLE):
+        if not NOTIFICATION_MARK_ROW.match('| %s |' % row.id):
+            continue
+        row_id, glyph_cell = row.id, row.cell(MARK_COLUMN)
+        covers = row.cell(MARK_COVERS_COLUMN)
+        names = row.cell(MARK_NAME_COLUMN).split(MARK_NAME_JOIN)
+        if len(names) != len(LANGUAGES):
+            raise SystemExit('%s: row %s of table %s does not name the mark in '
+                             'each language' % (REL_NOTIFICATION_MARKS, row_id,
+                                                NOTIFICATION_MARK_TABLE))
+        glyphs = CODE_SPAN.findall(glyph_cell)
+        points = ''.join(chr(int(point, 16))
+                         for point in CODE_POINT.findall(glyph_cell))
+        if not glyphs or glyphs[0] != points:
+            raise SystemExit('%s: row %s of table %s writes a mark that is not '
+                             'the code points beside it'
+                             % (REL_NOTIFICATION_MARKS, row_id, NOTIFICATION_MARK_TABLE))
+        named = CODE_SPAN.findall(covers.split(COVERAGE_END)[0])
+        reasons = [one for one in named if REASON_ID.match(one)]
+        manners = [one for one in named if MANNER_ID.match(one)]
+        unknown = [one for one in reasons if one not in known_reasons] + \
+                  [one for one in manners if one not in known_manners]
+        if unknown:
+            raise SystemExit('%s: row %s of table %s names %s, which the notification '
+                             'roster %s does not hold'
+                             % (REL_NOTIFICATION_MARKS, row_id, NOTIFICATION_MARK_TABLE,
+                                ', '.join(unknown), REL_NOTIFICATION_REASONS))
+        marks.append({'specTableRowId': row_id, 'mark': glyphs[0],
+                      'reasons': reasons, 'manners': manners,
+                      'questions': QUESTION_TABLE_NEEDLE in covers,
+                      'tableName': dict(zip(LANGUAGES, (one.strip()
+                                                         for one in names)))})
+    asking = [one['specTableRowId'] for one in marks if one['questions']]
+    if len(asking) != 1:
+        raise SystemExit('%s: table %s has %d row(s) that mark the questions, '
+                         'and needs exactly one'
+                         % (REL_NOTIFICATION_MARKS, NOTIFICATION_MARK_TABLE, len(asking)))
+    uncovered = sorted(known_manners - set(manner for one in marks
+                                           for manner in one['manners']))
+    if uncovered:
+        raise SystemExit('%s: table %s gives no mark to a reason of manner %s'
+                         % (REL_NOTIFICATION_MARKS, NOTIFICATION_MARK_TABLE,
+                            ', '.join(uncovered)))
+    order = gathered_mark_order(marks)
+    for one in marks:
+        one['gatheredRank'] = (order.index(one['specTableRowId'])
+                               if one['specTableRowId'] in order else None)
+    return marks
+
+
+# Spec: IMPS-2104, NT-4, T-747
+def gathered_mark_order(marks):
+    """The rows of table T-747 in the order IMPS-2104 keeps one mark by (NT-4).
+
+    ⛔ The clause must be one, must name each row once, and must name every
+    row that marks a reason (all but the row of the questions); a row added to
+    table T-747 and left out of the order fails here instead of ranking last.
+
+    @purity semi-pure-mutable
+    """
+    cell = spec_tables.read(REL_NOTIFICATION_MARKS, GATHERED_TABLE).by_id(
+        GATHERED_ROW).cell(GATHERED_COLUMN)
+    clauses = [one for one in cell.split(GATHERED_CLAUSE_BREAK)
+               if all(needle in one for needle in GATHERED_CLAUSE_NEEDLES)]
+    if len(clauses) != 1:
+        raise SystemExit('%s: row %s of table %s has %d clause(s) that order '
+                         'the marks of a gathered card, and needs exactly one'
+                         % (REL_NOTIFICATION_MARKS, GATHERED_ROW, GATHERED_TABLE,
+                            len(clauses)))
+    order = [one for one in CODE_SPAN.findall(clauses[0].split(COVERAGE_END)[0])
+             if MARK_ROW_ID.match(one)]
+    marking = sorted(one['specTableRowId'] for one in marks
+                     if not one['questions'])
+    if len(set(order)) != len(order) or sorted(order) != marking:
+        raise SystemExit('%s: row %s orders %s, which is not each of the rows '
+                         '%s of table %s once'
+                         % (REL_NOTIFICATION_MARKS, GATHERED_ROW, ', '.join(order),
+                            ', '.join(marking), NOTIFICATION_MARK_TABLE))
+    return order
 
 
 def invariants_sharing_words():
     """The rows of table T-220 whose words are a reason's (CR-712).
 
-    @purity semi-pure-b
+    @purity semi-pure-mutable
     """
-    with io.open(path_of(REL_NOTICE_REASONS), encoding='utf-8') as handle:
+    with io.open(path_of(REL_NOTIFICATION_REASONS), encoding='utf-8') as handle:
         found = json.load(handle)['invariantRefusals'].get('wordsOf', {})
     return set(found)
 
@@ -682,7 +928,7 @@ def settings_keys():
     ⚠️ A row may name several keys (`K-103`, `K-105`), and the order is the
     table's own -- rule 03 section 4, the same reason `roster` gives.
 
-    @purity semi-pure-b
+    @purity semi-pure-mutable
     """
     return dict((row[0], CODE_SPAN.findall(row[2]))
                 for row in table_rows(REL_GLOSSARY, SETTINGS_ROW,
@@ -692,7 +938,7 @@ def settings_keys():
 def color_spellings():
     """The stored spellings of table T-294, in the table's order.
 
-    @purity semi-pure-b
+    @purity semi-pure-mutable
     """
     doc = json.load(io.open(path_of(REL_SETTINGS), encoding='utf-8'))
     for block in doc['blocks']:
@@ -707,7 +953,7 @@ def listed_shortcuts():
     Those are the rows with no entrance and an assignment, and (CR-637) the
     rows the help roster lists because their entrance item is left off.
 
-    @purity semi-pure-b
+    @purity semi-pure-mutable
     """
     roster = json.load(io.open(path_of(REL_HELP_ROSTER), encoding='utf-8'))
     on_help = set(entry['row'] for entry in roster['entries']
@@ -729,7 +975,7 @@ def listed_shortcuts():
 def hint_lines():
     """The rows of table T-348 that own a word, after checking they exist.
 
-    @purity semi-pure-b
+    @purity semi-pure-mutable
     """
     rows = [row[0] for row in
             table_rows(REL_REQUIREMENTS, HINT_LINE_ROW, HINT_LINE_TABLE)]
@@ -741,24 +987,54 @@ def hint_lines():
     return list(HINT_LINES)
 
 
+def delay_finding_items():
+    """Table T-751's named items in its order: key, words, property row or None.
+
+    @purity semi-pure-mutable
+    """
+    found = []
+    for row in table_rows(REL_REQUIREMENTS, DELAY_FINDING_ITEM_ROW,
+                          DELAY_FINDING_ITEM_TABLE):
+        if row[2].startswith(EM_DASH):
+            continue
+        keys = CODE_SPAN.findall(row[1])
+        names = FINDING_ITEM_NAME.findall(row[2])
+        if not keys or len(keys) != len(names):
+            raise SystemExit('%s: row %s of table %s names %d key(s) and %d '
+                             'item name(s)'
+                             % (REL_REQUIREMENTS, row[0],
+                                DELAY_FINDING_ITEM_TABLE, len(keys), len(names)))
+        borrowed = [one for one in CODE_SPAN.findall(row[2])
+                    if PROPERTY_ROW_ID.match(one)]
+        found.extend({'key': key, 'text': dict(zip(LANGUAGES, name)),
+                      'property': borrowed[0] if borrowed else None}
+                     for key, name in zip(keys, names))
+    return found
+
+
 def delay_report_statuses():
     """DT-1's statuses, after checking their rows still stand.
 
-    @purity semi-pure-b
+    @purity semi-pure-mutable
     """
     rows = ([row[0] for row in table_rows(REL_REQUIREMENTS, DELAY_MARKER_ROW,
                                           DELAY_MARKER_TABLE)]
             + [row[0] for row in table_rows(REL_REQUIREMENTS, DELAY_REPORT_ROW,
-                                            DELAY_REPORT_TABLE)])
+                                            DELAY_REPORT_TABLE)]
+            + [row[0] for row in table_rows(REL_REQUIREMENTS,
+                                            DELAY_REPORT_KIND_ROW,
+                                            DELAY_REPORT_KIND_TABLE)])
     missing = [status for status in DELAY_REPORT_STATUSES if status not in rows]
     if missing:
-        raise SystemExit('%s: tables %s and %s have no row %s, so the report '
-                         'statuses cannot be keyed'
+        raise SystemExit('%s: tables %s, %s and %s have no row %s, so the '
+                         'report statuses cannot be keyed'
                          % (REL_REQUIREMENTS, DELAY_MARKER_TABLE,
-                            DELAY_REPORT_TABLE, ', '.join(missing)))
+                            DELAY_REPORT_KIND_TABLE, DELAY_REPORT_TABLE,
+                            ', '.join(missing)))
     return list(DELAY_REPORT_STATUSES)
 
 
+# Spec: IMPS-1352
 def roster():
     """Which words the screen needs, read from the specification every run.
 
@@ -801,7 +1077,7 @@ def roster():
                              table_rows(REL_REQUIREMENTS, BROWSER_FUNCTION_ROW,
                                         BROWSER_FUNCTION_TABLE)],
         # ⛔ The same move for a row of table T-220 that shares the words of a
-        # reason (`invariantRefusals.wordsOf` of the notice roster, CR-712).
+        # reason (`invariantRefusals.wordsOf` of the notification roster, CR-712).
         'invariants': [row[0] for row in
                        table_rows(REL_DESIGN, INVARIANT_ROW, INVARIANT_TABLE)
                        if row[0] not in invariants_sharing_words()],
@@ -813,11 +1089,13 @@ def roster():
         # every run, so the manuscript is told rather than left wrong.
         'paletteGroups': [first for _group, first in groups],
         'surfaces': [name for name in surfaces
-                     if name not in SURFACES_WITHOUT_HEADING],
-        'notices': [row[0] for row in
-                    table_rows(REL_REQUIREMENTS, NOTICE_ROW, NOTICE_TABLE)],
+                     if name not in SURFACES_WITHOUT_HEADING]
+                    + surfaces_headed_outside_close_row(surfaces),
+        'notifications': [row[0] for row in
+                    table_rows(REL_REQUIREMENTS, NOTIFICATION_ROW, NOTIFICATION_TABLE)],
         'confirmation': list(CONFIRMATION_ANSWERS),
-        'noticeDismiss': list(NOTICE_DISMISS),
+        'notificationDismiss': list(NOTIFICATION_DISMISS),
+        'notificationMarks': [one['specTableRowId'] for one in notification_marks()],
         'confirmationMarks': list(CONFIRMATION_MARKS),
         'fileStatus': list(FILE_STATUS),
         'branding': list(BRANDING_PARTS),
@@ -834,11 +1112,12 @@ def roster():
         'searchColumns': [row[0] for row in
                           table_rows(REL_REQUIREMENTS, SEARCH_COLUMN_ROW,
                                      SEARCH_COLUMN_TABLE)],
-        'planActualStates': [row[0] for row in
-                             table_rows(REL_REQUIREMENTS, PLAN_ACTUAL_STATE_ROW,
-                                        PLAN_ACTUAL_STATE_TABLE)],
-        'searchPanel': list(SEARCH_PANEL_PARTS),
+        'progressStatuses': [row[0] for row in
+                             table_rows(REL_REQUIREMENTS, PROGRESS_STATUS_ROW,
+                                        PROGRESS_STATUS_TABLE)],
+        'searchWindow': list(SEARCH_WINDOW_PARTS),
         'taskTypes': list(TASK_TYPE_PARTS),
+        'datePlaces': list(DATE_PLACE_PARTS),
         'resourceListColumns': [row[0] for row in
                                 table_rows(REL_REQUIREMENTS, RESOURCE_LIST_COLUMN_ROW,
                                            RESOURCE_LIST_COLUMN_TABLE)],
@@ -853,7 +1132,11 @@ def roster():
         'delayReportAspects': [row[0] for table in DELAY_ASPECT_TABLES
                                for row in table_rows(REL_REQUIREMENTS,
                                                      DELAY_ASPECT_ROW, table)
-                               if row[0] not in DELAY_ASPECTS_WITH_OWN_WORDS],
+                               # CR-919 retired VC-8 (JDG-4786): its name and
+                               # layer cells hold RETIRED_ROW_MARK, so no word.
+                               if row[0] not in DELAY_ASPECTS_WITH_OWN_WORDS
+                               and not row[1].startswith(RETIRED_ROW_MARK)],
+        'delayReportFindingItems': [one['key'] for one in delay_finding_items()],
         'delayReportWalls': [row[0] for row in
                              table_rows(REL_REQUIREMENTS, DELAY_WALL_ROW,
                                         DELAY_WALL_TABLE)],
@@ -865,11 +1148,18 @@ def roster():
         'timeZoneField': list(TIME_ZONE_FIELD_PARTS),
         'wholeScheduleShiftField': list(WHOLE_SCHEDULE_SHIFT_FIELD_PARTS),
         'readOnlySettings': list(READ_ONLY_SETTINGS_PARTS),
+        'documentInfo': list(DOCUMENT_INFO_PARTS),
+        'documentInfoItems': [row[0] for row in
+                              table_rows(REL_REQUIREMENTS, DOCUMENT_INFO_ITEM_ROW,
+                                         DOCUMENT_INFO_ITEM_TABLE)],
         'holidaySettings': list(HOLIDAY_SETTINGS_PARTS),
         'exportChooser': list(EXPORT_CHOOSER_PARTS),
         'openChooser': list(OPEN_CHOOSER_PARTS),
         'dropCue': list(DROP_CUE_PARTS),
+        'relayDialog': list(RELAY_DIALOG_PARTS),
         'differenceReview': list(DIFFERENCE_REVIEW_PARTS),
+        'mspdiImportLimitations': list(MSPDI_IMPORT_LIMITATIONS_PARTS),
+        'mspdiExportLimitations': list(MSPDI_EXPORT_LIMITATIONS_PARTS),
         'parentTaskChoice': list(PARENT_TASK_CHOICE_PARTS),
         'hintLines': hint_lines(),
         # CR-850: a retired row (MK-17) stays in table T-023 as a gap and
@@ -879,21 +1169,21 @@ def roster():
                                    ASSIGNMENT_TABLE)
                         if not row[1].startswith(RETIRED_ROW_MARK)],
         # ⛔ The same move again, for table T-023b. ⚠️ AR-1 is the arm that is
-        # NO arm -- 「なし（既定）」 -- and it still needs a word, because the
-        # palette shows what is armed and 「nothing」 is one of the answers.
+        # NO arm -- "none (default)" -- and it still needs a word, because the
+        # palette shows what is armed and "nothing" is one of the answers.
         'arms': [row[0] for row in
                  table_rows(REL_REQUIREMENTS, ARM_ROW, ARM_TABLE)],
-        # ⛔ The row id IS the key, the move `Notice.manner` already makes with
+        # ⛔ The row id IS the key, the move `Notification.manner` already makes with
         # table T-037: a reason then points at one line of the specification
-        # (1.9, "the first column is the row id"), and no camelCase vocabulary of
+        # (1.12, "the first column is the row id"), and no camelCase vocabulary of
         # the code's is copied into the manuscript. ⚠️ RS-15 is the row a reason
         # with no row of its own falls to -- without it NT-1 (MUST) and NT-3a
         # (MUST) cannot be kept for a reason nobody has written down yet.
-        'reasons': notice_roster('reasons'),
+        'reasons': notification_roster('reasons'),
         # ⛔ The same move for the question a confirmation shows. ⚠️ No
         # nextStep: what to do next is NT-3a's clause, and a question already
         # offers the two answers table T-037's NT-7 settles.
-        'questions': notice_roster('questions'),
+        'questions': notification_roster('questions'),
         'themeHues': [row[0] for row in
                       table_rows(REL_REQUIREMENTS, THEME_HUE_ROW,
                                  THEME_HUE_TABLE)],
@@ -905,72 +1195,80 @@ def roster():
 
 # section -> (the key each entry is known by, the word fields it holds)
 SHAPE = {
-    'icons': ('rowId', ('label', 'hint')),
-    'properties': ('rowId', ('label',)),
-    'settings': ('rowId', ('label',)),
-    'shortcuts': ('rowId', ('text',)),
+    'icons': ('specTableRowId', ('label', 'hint')),
+    'properties': ('specTableRowId', ('label',)),
+    'settings': ('specTableRowId', ('label',)),
+    'shortcuts': ('specTableRowId', ('text',)),
     'helpHeadings': ('block', ('text',)),
     'helpLegal': ('part', ('text',)),
-    'helpNotes': ('rowId', ('text',)),
+    'helpNotes': ('specTableRowId', ('text',)),
     'helpBlockNotes': ('block', ('text',)),
     'helpLinks': ('link', ('text',)),
-    'browserFunctions': ('rowId', ('text',)),
-    'invariants': ('rowId', ('text', 'nextStep')),
-    'exportFormats': ('rowId', ('name',)),
+    'browserFunctions': ('specTableRowId', ('text',)),
+    'invariants': ('specTableRowId', ('text', 'nextStep')),
+    'exportFormats': ('specTableRowId', ('name',)),
     'paletteGroups': ('firstRow', ('name',)),
     'surfaces': ('name', ('heading',)),
-    'notices': ('rowId', ('manner',)),
+    'notifications': ('specTableRowId', ('manner',)),
     'confirmation': ('answer', ('text',)),
-    'noticeDismiss': ('answer', ('text',)),
+    'notificationDismiss': ('answer', ('text',)),
+    'notificationMarks': ('specTableRowId', ('name',)),
     'confirmationMarks': ('mark', ('text',)),
     'fileStatus': ('state', ('text',)),
     'branding': ('part', ('text',)),
     'defaultNames': ('use', ('text',)),
-    # ⛔ TWO WORDS PER ROW. `text` is the 動作 column's -- what the gesture
+    # ⛔ TWO WORDS PER ROW. `text` is the Action column's -- what the gesture
     # does -- and `press` is the gesture itself, which FR-036 (MUST) puts in
-    # this dictionary because 「ホイール」 needs translating where `Ctrl+S`
+    # this dictionary because "wheel" (in Japanese) needs translating where `Ctrl+S`
     # does not.
-    'assignments': ('rowId', ('text', 'press')),
-    'arms': ('rowId', ('text',)),
-    'reasons': ('rowId', ('text', 'nextStep')),
-    'questions': ('rowId', ('text',)),
+    'assignments': ('specTableRowId', ('text', 'press')),
+    'arms': ('specTableRowId', ('text',)),
+    'reasons': ('specTableRowId', ('text', 'nextStep')),
+    'questions': ('specTableRowId', ('text',)),
     'weekdays': ('weekday', ('text',)),
     'colorNames': ('spelling', ('text',)),
     'colorField': ('part', ('text',)),
     'propertyField': ('part', ('text',)),
     'rowMinHeightField': ('part', ('text',)),
     'taskGroupPanelWidthField': ('part', ('text',)),
-    'themeHues': ('rowId', ('text',)),
-    'timeZones': ('rowId', ('label',)),
+    'themeHues': ('specTableRowId', ('text',)),
+    'timeZones': ('specTableRowId', ('label',)),
     'scaleEcho': ('end', ('text',)),
     'keyNotation': ('part', ('text',)),
     'dualCursorReadout': ('line', ('text',)),
-    'searchColumns': ('rowId', ('text',)),
-    'planActualStates': ('rowId', ('text',)),
-    'searchPanel': ('part', ('text',)),
+    'searchColumns': ('specTableRowId', ('text',)),
+    'progressStatuses': ('specTableRowId', ('text',)),
+    'searchWindow': ('part', ('text',)),
     'taskTypes': ('part', ('text',)),
-    'resourceListColumns': ('rowId', ('text',)),
+    'datePlaces': ('part', ('text',)),
+    'resourceListColumns': ('specTableRowId', ('text',)),
     'resourceList': ('part', ('text',)),
-    'delayReportColumns': ('rowId', ('text',)),
-    'delayReportStatuses': ('rowId', ('text',)),
+    'delayReportColumns': ('specTableRowId', ('text',)),
+    'delayReportStatuses': ('specTableRowId', ('text',)),
     'delayReportSummary': ('part', ('text',)),
     'delayReportMarkdown': ('part', ('text',)),
     'delayReportReasons': ('part', ('text',)),
-    'delayReportAspects': ('rowId', ('text',)),
-    'delayReportWalls': ('rowId', ('text',)),
-    'delayFixColumns': ('rowId', ('text',)),
+    'delayReportAspects': ('specTableRowId', ('text',)),
+    'delayReportFindingItems': ('part', ('text',)),
+    'delayReportWalls': ('specTableRowId', ('text',)),
+    'delayFixColumns': ('specTableRowId', ('text',)),
     'delayFixes': ('part', ('text',)),
     'fitSpanField': ('part', ('text',)),
     'timeZoneField': ('part', ('text',)),
     'wholeScheduleShiftField': ('part', ('text',)),
     'readOnlySettings': ('part', ('text',)),
+    'documentInfo': ('part', ('text',)),
+    'documentInfoItems': ('specTableRowId', ('text',)),
     'holidaySettings': ('part', ('text',)),
     'exportChooser': ('part', ('text',)),
     'openChooser': ('part', ('text',)),
     'dropCue': ('part', ('text',)),
+    'relayDialog': ('part', ('text',)),
     'differenceReview': ('part', ('text',)),
+    'mspdiImportLimitations': ('part', ('text',)),
+    'mspdiExportLimitations': ('part', ('text',)),
     'parentTaskChoice': ('part', ('text',)),
-    'hintLines': ('rowId', ('text',)),
+    'hintLines': ('specTableRowId', ('text',)),
 }
 
 
@@ -978,12 +1276,16 @@ SHAPE = {
 # PR-1 names a milestone's name with its own word (FR-006), under the same row.
 OPTIONAL_WORD_FIELDS = {
     'properties': ('milestoneLabel',),
+    # A reason that lists items in U-62 carries the form of one line (MR-18, BGQA143 Q1).
+    'reasons': ('line', 'lineTask', 'lineMore', 'lineNoParent', 'lineItemStart', 'lineItemFinish', 'lineItemSeparator'),
+    # An IV-4 refusal names the tasks on the parent ring, one line each (IMPS-933, BGQA143 Q7-4).
+    'invariants': ('line',),
 }
 
 # section -> the fields an entry MAY carry that are not words: a join to a row
 # of a table. CR-785: a help link names the T-109 row it stands on.
 OPTIONAL_JOIN_FIELDS = {
-    'helpLinks': ('rowId',),
+    'helpLinks': ('specTableRowId',),
 }
 
 
@@ -1001,6 +1303,30 @@ def word_problems(where, word):
     for lang in LANGUAGES:
         if lang in word and not isinstance(word[lang], str):
             found.append('%s/%s: is not a string' % (where, lang))
+    return found
+
+
+# IMPS-2423 (MUST): a key name that changes with the primary modifier stands in
+# keyNotation alone; every other word points at it with one of these marks, and
+# only in the fields whose reader puts the name in.
+KEY_NAME_MARK = re.compile(r'\{(?:primaryModifier|alternateModifier|reloadKeys)\}')
+# A letter of Japanese is a word character to \b, so the edges are spelled out:
+# a key name that touches Japanese is found too. Control and Command count only
+# before a plus, for `Command Palette` is a screen word. Check 98
+# (check-screen-words-in-code.mjs) holds src/ to the same expression.
+BARE_KEY_NAME = re.compile(
+    r'(?<![A-Za-z0-9_])(?:(?:Ctrl|Cmd|Alt|Option)(?![A-Za-z0-9_])|(?:Control|Command)\s*\+)|[\u2303\u2318\u2325]')
+KEY_NAME_MARK_FIELDS = {'assignments': ('press',), 'questions': ('text',)}
+
+
+def key_name_problems(where, section, field, word):
+    """The key names a word spells out itself, and the marks nobody replaces."""
+    texts = [text for text in word.values() if isinstance(text, str)] if isinstance(word, dict) else []
+    found = []
+    if section != 'keyNotation' and any(BARE_KEY_NAME.search(text) for text in texts):
+        found.append('%s: spells a key name out; use a mark (IMPS-2423)' % where)
+    if field not in KEY_NAME_MARK_FIELDS.get(section, ()) and any(KEY_NAME_MARK.search(text) for text in texts):
+        found.append('%s: holds a key name mark that no reader replaces (IMPS-2423)' % where)
     return found
 
 
@@ -1029,6 +1355,8 @@ def problems(doc, wanted):
                 found.append('%s: an entry is not an object' % section)
                 continue
             where = '%s/%s' % (section, entry.get(key_field))
+            for field, word in entry.items():
+                found.extend(key_name_problems('%s/%s' % (where, field), section, field, word))
             for field in word_fields:
                 if field not in entry:
                     found.append('%s: no %s' % (where, field))
@@ -1057,7 +1385,7 @@ def help_link_row_problems(doc, wanted):
     """Each help link names exactly the T-109 row HELP_LINK_ROWS gives it.
 
     CR-785 (FR-036): the agentApi link stands on IC-20's item. A link that
-    HELP_LINK_ROWS does not name carries no rowId, and a named row must be a
+    HELP_LINK_ROWS does not name carries no specTableRowId, and a named row must be a
     row of table T-109 the icons section asks for.
 
     @purity pure
@@ -1071,68 +1399,128 @@ def help_link_row_problems(doc, wanted):
             continue
         link = entry.get('link')
         expected = HELP_LINK_ROWS.get(link)
-        if entry.get('rowId') != expected:
-            found.append('helpLinks/%s: rowId is %s, the specification asks '
-                         'for %s' % (link, entry.get('rowId'), expected))
+        if entry.get('specTableRowId') != expected:
+            found.append('helpLinks/%s: specTableRowId is %s, the specification asks '
+                         'for %s' % (link, entry.get('specTableRowId'), expected))
         if expected is not None and expected not in wanted['icons']:
             found.append('helpLinks/%s: %s is not a row of table %s'
                          % (link, expected, ICON_TABLE))
     return found
 
 
-def build(doc, keys_by_row):
+# Spec: T-751
+def finding_item_problems(doc, items):
+    """Each item name is table T-751's, and the property item's it borrows.
+
+    @purity pure
+    """
+    found = []
+    words = dict((one['part'], one['text'])
+                 for one in doc['delayReportFindingItems'])
+    labels = dict((one['specTableRowId'], one['label'])
+                  for one in doc['properties'])
+    for item in items:
+        where = 'delayReportFindingItems/%s' % item['key']
+        if words[item['key']] != item['text']:
+            found.append('%s: the word %s is not the name %s that table %s '
+                         'writes' % (where, words[item['key']], item['text'],
+                                     DELAY_FINDING_ITEM_TABLE))
+        if item['property'] is None:
+            continue
+        label = dict((lang, labels[item['property']][lang].replace(BREAK_MARK, ''))
+                     for lang in LANGUAGES)
+        if label != item['text']:
+            found.append('%s: the name %s is not the word %s of %s'
+                         % (where, item['text'], label, item['property']))
+    return found
+
+
+# Spec: IMPS-1354
+def build(doc, keys_by_row, marks_by_row):
     """What reaches src/: the manuscript's own entries, under a banner.
 
     ⭐ Nothing is translated, re-ordered or filled in here. What the generator
     adds is the guarantee that the roster still matches the specification, and a
     signpost back to the manuscript (Chapter 6.2, MUST).
 
-    ⚠️ ONE SECTION LEAVES WITH MORE THAN THE MANUSCRIPT WROTE. A settings entry
+    ⚠️ TWO SECTIONS LEAVE WITH MORE THAN THE MANUSCRIPT WROTE. A settings entry
     carries the KEYS its row of table T-104 names beside its word, for the reason
     `settings_keys` gives: the surface holds a settings key and this dictionary
     is keyed by a row, and that join belongs to the table rather than to either
-    side. ⛔ The WORD is still the manuscript's alone -- nothing here writes one.
+    side. A notification mark entry carries its mark and what its row of table T-747
+    covers beside its name, for the reason `notification_marks` gives (CR-915).
+    ⛔ The WORD is still the manuscript's alone -- nothing here writes one.
     """
     out = {'$comment': BANNER}
     for section in ('icons', 'properties', 'settings', 'paletteGroups',
-                    'surfaces', 'notices',
+                    'surfaces', 'notifications',
                     'shortcuts', 'helpHeadings', 'helpLegal', 'helpNotes',
                     'helpBlockNotes', 'helpLinks',
                     'browserFunctions',
                     'reasons', 'invariants', 'questions', 'confirmation',
-                    'noticeDismiss',
+                    'notificationDismiss', 'notificationMarks',
                     'confirmationMarks', 'fileStatus', 'branding',
                     'defaultNames',
                     'exportFormats', 'fitSpanField', 'exportChooser', 'openChooser',
-                    'dropCue',
+                    'dropCue', 'relayDialog',
                     'differenceReview',
+                    'mspdiImportLimitations', 'mspdiExportLimitations',
                     'assignments', 'arms',
                     'weekdays', 'hintLines',
                     'colorNames', 'colorField', 'propertyField',
                     'rowMinHeightField', 'taskGroupPanelWidthField',
                     'themeHues', 'timeZones', 'timeZoneField',
                     'wholeScheduleShiftField', 'readOnlySettings',
+                    'documentInfo', 'documentInfoItems',
                     'holidaySettings',
                     'scaleEcho', 'keyNotation', 'dualCursorReadout',
                     'searchColumns',
-                    'planActualStates', 'searchPanel', 'taskTypes',
+                    'progressStatuses', 'searchWindow', 'taskTypes',
+                    'datePlaces',
                     'resourceListColumns',
                     'resourceList', 'parentTaskChoice',
                     'delayReportColumns',
                     'delayReportStatuses', 'delayReportSummary',
                     'delayReportMarkdown', 'delayReportReasons',
-                    'delayReportAspects', 'delayReportWalls',
+                    'delayReportAspects', 'delayReportFindingItems',
+                    'delayReportWalls',
                     'delayFixColumns', 'delayFixes'):
         if section == 'settings':
-            out[section] = [unmarked({'rowId': entry['rowId'],
-                                      'keys': keys_by_row[entry['rowId']],
+            out[section] = [unmarked({'specTableRowId': entry['specTableRowId'],
+                                      'keys': keys_by_row[entry['specTableRowId']],
                                       'label': entry['label']}, section)
+                            for entry in doc[section]]
+            continue
+        if section == 'notificationMarks':
+            out[section] = [mark_entry(marks_by_row[entry['specTableRowId']],
+                                       entry['name'])
                             for entry in doc[section]]
             continue
         out[section] = [unmarked(entry, section) for entry in doc[section]]
     return json.dumps(out, ensure_ascii=False, indent=1) + '\n'
 
 
+# Spec: T-747, IMPS-2105
+def mark_entry(mark, name):
+    """One notificationMarks entry for src/: the joins of table T-747 and the name.
+
+    ⛔ The manuscript's name must be the name column of table T-747 letter for
+    letter (the note under the table); a drift is refused, not carried.
+
+    @purity pure
+    """
+    if name != mark['tableName']:
+        raise ValueError('notificationMarks/%s: the name %s is not the name %s that '
+                         'table %s writes' % (mark['specTableRowId'], name,
+                                               mark['tableName'],
+                                               NOTIFICATION_MARK_TABLE))
+    out = dict((key, value) for key, value in mark.items()
+               if key != 'tableName')
+    out['name'] = name
+    return out
+
+
+# Spec: IMPS-1194, FR-381
 def unmarked(entry, section):
     """The entry as src/ reads it: break marks out of its words (CR-754).
 
@@ -1171,25 +1559,26 @@ def unmarked(entry, section):
 def build_dependency_kinds():
     """Table T-018's rows for src/, outside FR-038's dictionary (FR-009 note).
 
-    @purity semi-pure-b
+    @purity semi-pure-mutable
     """
     out = {'$comment': DEPENDENCY_KINDS_BANNER,
            'dependencyKinds': dependency_kinds()}
     return json.dumps(out, ensure_ascii=False, indent=1) + '\n'
 
 
+# Spec: IMPS-319
 def dependency_kinds():
     """Table T-018's rows as the screen needs them: row id, stored number and
     the abbreviation its name column starts with (CR-541).
 
-    @purity semi-pure-b
+    @purity semi-pure-mutable
     """
     kinds = []
     for cells in table_rows(REL_REQUIREMENTS, DEPENDENCY_KIND_ROW,
                             DEPENDENCY_KIND_TABLE):
         name = cells[2].strip()
         cut = name.find(u'\uff08')
-        kinds.append({'rowId': cells[0].strip('`* '),
+        kinds.append({'specTableRowId': cells[0].strip('`* '),
                       'linkType': int(cells[1].strip()),
                       'abbreviation': (name[:cut] if cut >= 0 else name).strip()})
     return kinds
@@ -1213,7 +1602,8 @@ def filled(doc):
 def main():
     wanted = roster()
     doc = json.load(io.open(path_of(REL_SOURCE), encoding='utf-8'))
-    found = problems(doc, wanted)
+    found = (problems(doc, wanted)
+             or finding_item_problems(doc, delay_finding_items()))
     if found:
         for problem in found:
             say('  %s' % problem)
@@ -1222,8 +1612,8 @@ def main():
         return 1
 
     if '--report' in sys.argv:
-        for section in ('icons', 'paletteGroups', 'surfaces', 'notices',
-                        'reasons', 'questions', 'confirmation', 'noticeDismiss',
+        for section in ('icons', 'paletteGroups', 'surfaces', 'notifications',
+                        'reasons', 'questions', 'confirmation', 'notificationDismiss',
                         'confirmationMarks', 'fileStatus', 'defaultNames',
                         'exportFormats', 'assignments', 'arms'):
             say('%-14s %3d entr(ies): %s'
@@ -1233,7 +1623,8 @@ def main():
         return 0
 
     try:
-        built = build(doc, settings_keys())
+        built = build(doc, settings_keys(),
+                      dict((one['specTableRowId'], one) for one in notification_marks()))
     except ValueError as refused:
         say('  %s' % refused)
         say('%s does not match the specification; nothing was written'
@@ -1267,7 +1658,7 @@ def main():
 def written_text(rel):
     """The file as it stands, line ends folded, or None when it is absent.
 
-    @purity semi-pure-b
+    @purity semi-pure-mutable
     """
     if not os.path.exists(path_of(rel)):
         return None

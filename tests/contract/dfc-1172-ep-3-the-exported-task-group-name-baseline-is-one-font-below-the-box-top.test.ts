@@ -1,4 +1,4 @@
-// DFC-1172: the exported task group name stands with its baseline one font size below the top of its task group title box (EP-3).
+// File: dfc-1172-ep-3-the-exported-task-group-name-baseline-is-one-font-below-the-box-top.test: DFC-1172: the exported task group name stands with its baseline one font size below the top of its task group title box (EP-3).
 
 import { describe, expect, it } from 'vitest'
 
@@ -9,29 +9,30 @@ import {
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import type { ScreenRegions } from '../../src/entity/layout-engine/screen-regions/screen-regions'
+import { rulerHeightPxOf, type ScreenRegions } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { RATIO, stored } from '../unit/cr-430-cross-section-scene'
 
 const SETTINGS = SETTINGS_DEFAULTS as unknown as DocumentSettings
 const SCREEN = { width: 1000, height: 800, appHeaderHeight: 56 } as const
-const PANEL_WIDTH = SETTINGS.taskGroupPanelWidthPx
+const PANEL_WIDTH = SETTINGS.taskGroupPanelWidthPx as number
+const RULER_HEIGHT = rulerHeightPxOf(SETTINGS as never)
 const CANVAS_HEIGHT = SCREEN.height - SCREEN.appHeaderHeight
 
 const REGIONS: ScreenRegions = {
   appHeader: { x: 0, y: 0, width: SCREEN.width, height: SCREEN.appHeaderHeight },
   scheduleCanvas: { x: 0, y: SCREEN.appHeaderHeight, width: SCREEN.width, height: CANVAS_HEIGHT },
   taskGroupPanel: { x: 0, y: SCREEN.appHeaderHeight, width: PANEL_WIDTH, height: CANVAS_HEIGHT },
-  timeRuler: { x: PANEL_WIDTH, y: SCREEN.appHeaderHeight, width: SCREEN.width - PANEL_WIDTH, height: SETTINGS.rulerHeightPx },
+  timeRuler: { x: PANEL_WIDTH, y: SCREEN.appHeaderHeight, width: SCREEN.width - PANEL_WIDTH, height: RULER_HEIGHT },
   propertiesPanel: { x: SCREEN.width, y: SCREEN.appHeaderHeight, width: 0, height: CANVAS_HEIGHT },
-  taskGroupArea: {
+  taskGroupLanes: {
     x: PANEL_WIDTH,
-    y: SCREEN.appHeaderHeight + SETTINGS.rulerHeightPx,
+    y: SCREEN.appHeaderHeight + RULER_HEIGHT,
     width: SCREEN.width - PANEL_WIDTH,
-    height: CANVAS_HEIGHT - SETTINGS.rulerHeightPx,
+    height: CANVAS_HEIGHT - RULER_HEIGHT,
   },
 }
 
-const PICTURE_SCALE = SETTINGS_CONSTANTS.exportCanvas.width / SCREEN.width
+const PICTURE_SCALE = SETTINGS_CONSTANTS.exportCanvasSizePx.width / SCREEN.width
 
 interface Placed {
   readonly top: number
@@ -40,14 +41,14 @@ interface Placed {
   readonly name: string
 }
 
-// see T-201, FR-039
-// WHY: EP-3 names the font by the table: S-36, times S-38 at depth 1, times the drawn ratio of FR-039.
+// Spec: T-201, FR-039
+// Why: EP-3 names the font by the table: S-36, times S-38 at depth 1, times the drawn ratio of FR-039.
 const fontOf = (depth: number): number => stored('S-36') * (depth === 1 ? stored('S-38') : 1) * RATIO
 
 const viewOf = (rows: readonly Placed[]): ScreenView =>
   ({
     language: 'ja',
-    frame: { isFullScreen: false, dividers: [], scrollbars: [] },
+    frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] },
     appHeaderItems: {
       documentTitle: 'a document',
       openedFileName: null,
@@ -68,7 +69,7 @@ const viewOf = (rows: readonly Placed[]): ScreenView =>
         label: one.name,
         wholeLabel: one.name,
         isLabelTruncated: false,
-        expander: { canOpen: true, canClose: true, canCloseBelow: false },
+        taskGroupButtons: { canOpen: true, canClose: true, canCloseBelow: false },
         isPinned: false,
         isSelected: false,
       })),
@@ -76,7 +77,7 @@ const viewOf = (rows: readonly Placed[]): ScreenView =>
     propertiesPanel: null,
     commandPalette: null,
     openModal: null,
-    notices: [],
+    notifications: [],
     confirmation: null,
     tooltips: [],
   }) as unknown as ScreenView

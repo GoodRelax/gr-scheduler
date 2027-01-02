@@ -32,7 +32,7 @@ seam tests that side's idea of the seam, which is the thing in question.
 
 ## How a contract test is written
 
-Chapter 1.9 of `docs/spec/01-04-requirements.md` hands its writing rules to
+Chapter 1.12 of `docs/spec/01-04-requirements.md` hands its writing rules to
 `docs/development-rules/08-spec-template/spec-writing-rules.md`, which sets both:
 
 - (MUST) the first column of a table is the row ID

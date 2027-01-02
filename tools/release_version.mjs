@@ -3,7 +3,7 @@
 //
 //     node tools/release_version.mjs <Alpha|Beta|Release>
 //
-// Step 1 of a release: the version is the build version of what is released (grsRelayBuiltAt in
+// Step 1 of a release: the version is the build version of what is released (grSchedulerRelayBuiltAt in
 // tools/artifact-versions.json), written in the compact form into package.json and both places of
 // package-lock.json. Prints the tag, the two release-note files to write and the tag command.
 // Refuses when a release of the same instant exists: nothing was built since.
@@ -32,7 +32,7 @@ export function releaseNoteOf(fileName) {
   return { stage: found[1], compact: found[2], isJapanese: found[3] !== undefined, tag: `${found[1]}-${found[2]}` }
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 export function releaseNotesIn(root = ROOT) {
   return readdirSync(join(root, RELEASE_NOTES)).map((name) => ({ name, note: releaseNoteOf(name) }))
 }
@@ -63,7 +63,7 @@ function main() {
     process.stderr.write(`usage: node tools/release_version.mjs ${STAGES.join('|')}\n`)
     return 2
   }
-  const compact = compactOf(artifactBuiltAt('grsRelayBuiltAt'))
+  const compact = compactOf(artifactBuiltAt('grSchedulerRelayBuiltAt'))
   const same = releaseNotesIn().find((one) => one.note !== null && one.note.compact === compact)
   if (same) {
     process.stderr.write(`release_version: ${same.name} already names ${compact} -- nothing was built since that release\n`)
@@ -71,7 +71,7 @@ function main() {
   }
   const pkg = readFileSync(join(ROOT, 'package.json'), 'utf8')
   const lock = readFileSync(join(ROOT, 'package-lock.json'), 'utf8')
-  // WHY: package.json has one version line at its top; the lock has its own and packages[""]'s, the first two.
+  // Why: package.json has one version line at its top; the lock has its own and packages[""]'s, the first two.
   const nextPkg = withVersion(pkg, compact, 1)
   const nextLock = withVersion(lock, compact, 2)
   const parsedLock = JSON.parse(nextLock)

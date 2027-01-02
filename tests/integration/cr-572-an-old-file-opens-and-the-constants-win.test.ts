@@ -1,6 +1,6 @@
-// CR-572 / DFC-995: a file that still carries constants and screen values opens, drops them, and the constants win.
+// File: cr-572-an-old-file-opens-and-the-constants-win.test: CR-572 / DFC-995: a file that still carries constants and screen values opens, drops them, and the constants win.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -26,17 +26,18 @@ import {
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { bare, specTable, unbroken } from '../contract/spec-table'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
+// Spec: OP-6
 const OP_6_READS_WHAT_IT_KNOWS =
-  '`documentSettings` は、この造りのスキーマ（`05-07-design.md` の Chapter 6.1）が解釈できるものだけを読むこと（MUST）'
-const OP_6_DROPS_THE_UNKNOWN = '知らない鍵（退役した鍵を含む）は捨て'
-const OP_6_NEVER_WRITES_BACK = '捨てた鍵を書き戻してはならない（MUST NOT）'
+  '`GRS` は、`documentSettings` で現行のスキーマが定めるキーだけを読むこと。'
+const OP_6_DROPS_THE_UNKNOWN = '`GRS` は、不明なキーと退役したキーを入れ子の中でも捨てること。'
+const OP_6_NEVER_WRITES_BACK = '`GRS` は、捨てたキーを出力から省くこと（`FR-024`）。'
 const OP_6_TELLS_NOTHING_WHEN_KNOWN =
-  '形式の版がこの造りの知る最大の版を超えない文書では、捨てたことも既定値に戻したことも告げない'
-const EZ_2_WAIT = 'ポインタがアイコンに入ってから `_assets/tbl-settings.md` の `S-124` が経ったら、そのアイコンの説明を出すこと（MUST）'
+  '文書の形式の版が `GRS` の知る最大の版以下のとき、`GRS` は、キーの破棄と既定値への変更の通知を省くこと。'
+const EZ_2_WAIT = 'ポインターがアイコンに入ってから `_assets/tbl-settings.md` の `S-124` が経ったとき、`GRS` は、そのアイコンの説明を出すこと。'
 
-const BUILT_VERSION: string = (startupTemplate as { schemaVersion: string }).schemaVersion
+const BUILT_VERSION: string = (startupTemplate as { grsJsonVersion: string }).grsJsonVersion
 
 /** @purity pure */
 function msOfRow(table: string, id: string): number {
@@ -52,11 +53,11 @@ const STALE_DELAY_MS = 1000
 
 const CARRIED_OVER: Readonly<Record<string, unknown>> = {
   iconHintDelayMs: STALE_DELAY_MS,
-  basePlanHeight: 40,
+  basePlanHeightPx: 40,
   themePreference: 'dark',
   guideCursorMode: 'crosshair',
   dualCursor: { cursorADate: '2026-01-05', cursorBDate: '2026-01-09' },
-  propertyPanelWidth: 500,
+  propertiesPanelWidthPx: 500,
 }
 
 /** @purity pure */
@@ -67,10 +68,11 @@ function oldFileText(): string {
 }
 
 /** @purity pure */
-function opened(): { document: Document; unreadColumns: readonly string[]; formatVersion: string } {
+function opened(): { document: Document; isUnreadTold: boolean; formatVersion: string } {
   const read = documentFromJson(oldFileText(), BUILT_VERSION)
   if (!read.ok) throw new Error(`OP-6 (MUST NOT refuse): refused ${JSON.stringify(read.faults)}`)
-  return { document: read.document, unreadColumns: read.unreadColumns, formatVersion: read.formatVersion }
+  // Why: an opened reading carries no unread list since FR-360, so a key told as unread would show as a field.
+  return { document: read.document, isUnreadTold: 'unreadColumns' in read, formatVersion: read.formatVersion }
 }
 
 const ICON: IconId = 'IC-7'
@@ -86,7 +88,7 @@ const COMMAND: CommandItem = {
 
 const VIEW: Omit<ScreenView, 'tooltips'> = {
   language: 'ja',
-  frame: { isFullScreen: false, dividers: [], scrollbars: [] },
+  frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] },
   appHeaderItems: {
     documentTitle: null,
     openedFileName: null,
@@ -100,7 +102,7 @@ const VIEW: Omit<ScreenView, 'tooltips'> = {
   propertiesPanel: null,
   commandPalette: null,
   openModal: null,
-  notices: [],
+  notifications: [],
   confirmation: null,
 }
 
@@ -118,15 +120,16 @@ function restingOnTheIcon(restedMs: number): ScreenViewReadings {
     isAgentApiEnabled: false,
     pointer: { x: 5, y: 5 },
     pointerRestedMs: restedMs,
-    // WHY: EZ-2 -- the icon wait counts from entering the icon (CR-576)
+    // Spec: EZ-2
     hintTargetDwellMs: restedMs,
     commandPaletteAt: { x: 0, y: 0 },
+    isCommandPaletteAtDefaultCorner: true,
     iconUnderPointer: ICON,
     themePreference: 'light',
     themeHue: 214,
     selectedTaskGroupIds: [],
     selectedResourceUids: [],
-    notices: [],
+    notifications: [],
     confirmation: null,
     taskGroupBoxes: [],
     scrollExtent: { contentWidth: 0, contentHeight: 0, visibleHeight: 0 },
@@ -159,7 +162,7 @@ describe('CR-572 item 3 -- an old file opens and the carried keys are dropped (O
   })
 
   it(`OP-6 「${OP_6_TELLS_NOTHING_WHEN_KNOWN}」: no unread column is reported`, () => {
-    expect(opened().unreadColumns).toEqual([])
+    expect(opened().isUnreadTold).toBe(false)
   })
 
   it(`OP-6 「${OP_6_NEVER_WRITES_BACK}」: the next save writes none of them`, () => {
@@ -170,25 +173,25 @@ describe('CR-572 item 3 -- an old file opens and the carried keys are dropped (O
 
 describe('CR-572 item 3 -- the delay in effect is S-124, not the 1000 the file carried (DFC-995)', () => {
   it(`EZ-2 「${EZ_2_WAIT}」: resting S-124 + 1 ms on an icon of the opened document shows its explanation`, () => {
-    const settings = opened().document.documentSettings
-    expect(tooltipsFromScreenView(VIEW, settings, SESSION, restingOnTheIcon(S_124_MS + 1), opened().document.schedule).length).toBe(1)
+    const settings = opened().document.documentSettings ?? {}
+    expect(tooltipsFromScreenView(VIEW, settings, SESSION, restingOnTheIcon(S_124_MS + 1), opened().document.scheduleData).length).toBe(1)
   })
 
   it('EZ-2: a settings object still carrying the stale 1000 does not delay the explanation either', () => {
     const stale = { ...opened().document.documentSettings, ...CARRIED_OVER } as unknown as DocumentSettings
-    expect(tooltipsFromScreenView(VIEW, stale, SESSION, restingOnTheIcon(S_124_MS + 1), opened().document.schedule).length).toBe(1)
+    expect(tooltipsFromScreenView(VIEW, stale, SESSION, restingOnTheIcon(S_124_MS + 1), opened().document.scheduleData).length).toBe(1)
   })
 
   it('control: resting less than S-124 shows nothing', () => {
-    const settings = opened().document.documentSettings
-    expect(tooltipsFromScreenView(VIEW, settings, SESSION, restingOnTheIcon(S_124_MS - 1), opened().document.schedule)).toEqual([])
+    const settings = opened().document.documentSettings ?? {}
+    expect(tooltipsFromScreenView(VIEW, settings, SESSION, restingOnTheIcon(S_124_MS - 1), opened().document.scheduleData)).toEqual([])
   })
 
-  it('the drawn view carries S-124 and the constant basePlanHeight whatever the stored object carries', () => {
-    const clean = opened().document.documentSettings
+  it('the drawn view carries S-124 and the constant basePlanHeightPx whatever the stored object carries', () => {
+    const clean = opened().document.documentSettings ?? {}
     const stale = { ...clean, ...CARRIED_OVER } as unknown as DocumentSettings
     expect(drawnSettingsOf(stale).iconHintDelayMs).toBe(S_124_MS)
     expect(drawnSettingsOf(clean).iconHintDelayMs).toBe(S_124_MS)
-    expect(drawnSettingsOf(stale).basePlanHeight).toBe(drawnSettingsOf(clean).basePlanHeight)
+    expect(drawnSettingsOf(stale).basePlanHeightPx).toBe(drawnSettingsOf(clean).basePlanHeightPx)
   })
 })

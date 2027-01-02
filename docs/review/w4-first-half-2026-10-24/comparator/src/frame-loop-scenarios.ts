@@ -720,7 +720,7 @@ function fileCases(out: Scenario[]): void {
           await b.key('O', mods('c'))
           await b.flush()
           if (answer === 'Esc') await b.key('Esc')
-          else if (answer !== 'none') await b.entry(answer, 'Open Chooser')
+          else if (answer !== 'none') await b.entry(answer, 'Open As Dialog')
           await b.flush()
           for (const answerId of ['IC-95', 'IC-96']) {
             if (b.lastView?.openModal !== null && b.lastView?.openModal !== undefined) await b.entry(answerId, 'Difference Review')
@@ -738,7 +738,7 @@ function fileCases(out: Scenario[]): void {
         await b.key('Delete')
         b.fileReads.push(fileOf(twoText, 'two.json'))
         await b.entry('IC-1', 'App Header')
-        await b.entry('IC-71', 'Open Chooser')
+        await b.entry('IC-71', 'Open As Dialog')
         if (answer.length === 1) await b.key(answer)
         else await b.click(500, 300, part('Confirmation', { confirmationAnswer: answer }))
         await b.flush()
@@ -802,7 +802,7 @@ function fileCases(out: Scenario[]): void {
       out.push({
         id: `file.export.IO-${io}.${hostId}`, options: { doc: 'rich', ...(options as BenchOptions) }, run: async (b) => {
           await b.entry('IC-2', 'App Header')
-          await b.click(500, 300, part('Export Chooser', { format: `IO-${io}` }))
+          await b.click(500, 300, part('Save As Dialog', { format: `IO-${io}` }))
           await b.flush()
           await b.key('Y')
           await b.flush()
@@ -813,7 +813,7 @@ function fileCases(out: Scenario[]): void {
   out.push({
     id: 'file.export-shortcut', options: { doc: 'rich' }, run: async (b) => {
       await b.key('E', mods('cs'))
-      await b.click(500, 300, part('Export Chooser', { entry: 'IC-52' }))
+      await b.click(500, 300, part('Save As Dialog', { entry: 'IC-52' }))
       await b.key('E', mods('cs'))
       await b.key('Esc')
     },
@@ -853,7 +853,7 @@ function fileCases(out: Scenario[]): void {
         b.fileReads.push(reply)
         b.call('fileDropped', () => b.loop.fileDropped())
         await b.flush()
-        await b.entry('IC-72', 'Open Chooser')
+        await b.entry('IC-72', 'Open As Dialog')
         b.call('fileDragMoved.out', () => b.loop.fileDragMoved(false))
         await b.flush()
       },
@@ -874,7 +874,7 @@ function fileCases(out: Scenario[]): void {
       id: `file.baseline.${baseId}`, options: { doc: 'rich' }, run: async (b) => {
         b.fileReads.push(reply)
         await b.entry('IC-4', 'App Header')
-        await b.entry('IC-73', 'Open Chooser')
+        await b.entry('IC-73', 'Open As Dialog')
         await b.entry('IC-4', 'App Header')
         await b.entry('IC-4', 'App Header')
       },
@@ -968,8 +968,8 @@ function windowCases(out: Scenario[]): void {
     out.push({
       id: `report.${id}`, options: { doc: 'rich' }, run: async (b) => {
         await b.entry('IC-107', 'App Header')
-        await b.entry(id, 'Delay Diagnostics Report')
-        await b.entry(id, 'Delay Diagnostics Report')
+        await b.entry(id, 'Delay Diagnosis Report')
+        await b.entry(id, 'Delay Diagnosis Report')
         await b.key('Y')
         await b.entry('IC-107', 'App Header')
       },
@@ -981,11 +981,11 @@ function windowCases(out: Scenario[]): void {
       const columns = columnsOf(b.lastView, 'delayDiagnosticsReport')
       b.record('columns', columns)
       for (const column of columns.slice(0, 3)) {
-        await b.click(600, 300, part('Delay Diagnostics Report', { entry: 'IC-122', searchFilterColumn: column }))
+        await b.click(600, 300, part('Delay Diagnosis Report', { entry: 'IC-122', searchFilterColumn: column }))
         b.reportInputs.push({ word: 'B', changes: [{ kind: 'shown', column, keys: [], isShown: false }] })
         b.call('pressContinued', () => b.loop.pressContinued())
         await b.flush()
-        await b.click(600, 300, part('Delay Diagnostics Report', { entry: 'IC-123', searchFilterColumn: column }))
+        await b.click(600, 300, part('Delay Diagnosis Report', { entry: 'IC-123', searchFilterColumn: column }))
         await b.key('Esc')
       }
     },
@@ -1006,8 +1006,8 @@ function windowCases(out: Scenario[]): void {
     out.push({
       id: `search.${id}`, options: { doc: 'rich' }, run: async (b) => {
         await b.key('F', mods('c'))
-        await b.entry(id, 'Search Panel')
-        await b.entry(id, 'Search Panel')
+        await b.entry(id, 'Search Window')
+        await b.entry(id, 'Search Window')
         await b.key('Esc')
       },
     })
@@ -1024,8 +1024,8 @@ function windowCases(out: Scenario[]): void {
         const targets = searchTargets(b.lastView)
         b.record('targets', targets)
         for (const target of targets.slice(0, 3)) {
-          await b.click(600, 300, part('Search Panel', { searchJumpTarget: target }))
-          await b.click(600, 300, part('Search Panel', { searchJumpTarget: target }), { clickCount: 2 })
+          await b.click(600, 300, part('Search Window', { searchJumpTarget: target }))
+          await b.click(600, 300, part('Search Window', { searchJumpTarget: target }), { clickCount: 2 })
         }
         b.focusedWindow = null
         await b.key('Esc')
@@ -1039,17 +1039,17 @@ function windowCases(out: Scenario[]): void {
       const columns = columnsOf(b.lastView)
       b.record('columns', columns)
       for (const column of columns.slice(0, 4)) {
-        await b.click(600, 300, part('Search Panel', { entry: 'IC-122', searchFilterColumn: column }))
+        await b.click(600, 300, part('Search Window', { entry: 'IC-122', searchFilterColumn: column }))
         b.filterChanges.push({ kind: 'value', column, value: 'Build', isShown: false })
         b.filterChanges.push({ kind: 'bound', column, bound: 'since', day: '2026-04-15' })
         b.call('pressContinued', () => b.loop.pressContinued())
         await b.flush()
-        await b.click(600, 300, part('Search Panel', { entry: 'IC-125', searchFilterColumn: column, isInFilterMenu: true }))
-        await b.click(600, 300, part('Search Panel', { entry: 'IC-126', searchFilterColumn: column, isInFilterMenu: true }))
+        await b.click(600, 300, part('Search Window', { entry: 'IC-125', searchFilterColumn: column, isInFilterMenu: true }))
+        await b.click(600, 300, part('Search Window', { entry: 'IC-126', searchFilterColumn: column, isInFilterMenu: true }))
         await b.key('Esc')
       }
-      await b.entry('IC-153', 'Search Panel')
-      await b.entry('IC-143', 'Search Panel')
+      await b.entry('IC-153', 'Search Window')
+      await b.entry('IC-143', 'Search Window')
     },
   })
   const resourceEntries = ['IC-63', 'IC-64', 'IC-65', 'IC-66', 'IC-67', 'IC-68', 'IC-153', 'IC-143', 'IC-129', 'IC-130', 'IC-52']
@@ -1086,8 +1086,8 @@ function windowCases(out: Scenario[]): void {
     out.push({
       id: `help.${id}`, options: { doc: 'two' }, run: async (b) => {
         await b.key('F1')
-        await b.entry(id, 'Help Modal')
-        await b.wheel(500, 400, 1, { x: 0, y: 120 }, mods(''), part('Help Modal'))
+        await b.entry(id, 'Help Window')
+        await b.wheel(500, 400, 1, { x: 0, y: 120 }, mods(''), part('Help Window'))
         b.input(pointerInput('move', 520, 410))
         await b.flush(1500)
         await b.key('Esc')
@@ -1095,13 +1095,15 @@ function windowCases(out: Scenario[]): void {
     })
   }
   // Window title bands grabbed and moved, and a column border dragged.
-  for (const [windowId, open, surface] of [['searchPanel', 'IC-117', 'Search Panel'], ['delayDiagnosticsReport', 'IC-107', 'Delay Diagnostics Report'], ['helpModal', 'IC-22', 'Help Modal'], ['resourceList', 'IC-62', 'Resource List']] as const) {
+  // WHY (2026-12-03): the window is named by today's WindowName ('delayDiagnosisReport'); the view still keys
+  // its table as delayDiagnosticsReport. holidaySettings is a grabbable window since 2026-10-24.
+  for (const [windowId, open, surface, viewKey] of [['searchPanel', 'IC-117', 'Search Window', 'searchPanel'], ['delayDiagnosisReport', 'IC-107', 'Delay Diagnosis Report', 'delayDiagnosticsReport'], ['helpModal', 'IC-22', 'Help Window', 'helpModal'], ['resourceList', 'IC-62', 'Resource List', 'resourceList'], ['holidaySettings', 'IC-132', 'Holiday Settings', 'holidaySettings']] as const) {
     for (const region of ['titleBand', 'bottomRight', 'right', 'topLeft', 'columnBorder']) {
       out.push({
         id: `window.grab.${windowId}.${region}`, options: { doc: 'rich' }, run: async (b) => {
-          await b.entry(open, open === 'IC-62' ? 'Command Palette' : 'App Header')
+          await b.entry(open, open === 'IC-62' || open === 'IC-132' ? 'Command Palette' : 'App Header')
           const grab = region === 'columnBorder'
-            ? { window: windowId, region, column: columnsOf(b.lastView, windowId)[0] ?? 'name', widthAtPress: 120, widthFloor: 40, widthCeiling: 400 }
+            ? { window: windowId, region, column: columnsOf(b.lastView, viewKey)[0] ?? 'name', widthAtPress: 120, widthFloor: 40, widthCeiling: 400 }
             : { window: windowId, region, windowBox: { x: 300, y: 150, width: 400, height: 300 }, range: { x: 0, y: 56, width: 1000, height: 644 }, floor: { width: 200, height: 120 } }
           await b.drag({ x: 400, y: 160 }, { x: 250, y: 260 }, { on: part(surface, { windowGrab: grab }) })
           await b.drag({ x: 250, y: 260 }, { x: 2000, y: -500 }, { on: part(surface, { windowGrab: grab }) })
@@ -1156,44 +1158,50 @@ function agentCases(out: Scenario[]): void {
   const callAsync = async (b: Bench, api: Any, name: string, ...args: unknown[]): Promise<unknown> =>
     b.callAsync(`agent.${name}`, async () => api?.[name]?.(...args))
   const stamp = (api: Any): unknown => guarded(() => api.readStamp())
+  // WHY (2026-12-03): Agent API members and command shapes follow today's table (agent-api-members.json,
+  // grs-commands.schema.json): readShownTasks -> readDrawnTasks, readDelayDiagnostics -> readDelayDiagnosis,
+  // runDelayDiagnostics -> runDelayDiagnosis, issueDelayFixes -> applyFixProposals, commands carry `type`
+  // (editTask with `set`). The kit calls `api?.[name]?.()`, so an old name would record nothing.
+  const name = (text: string): Any => ({ name: text })
   const runs: [string, AgentRun][] = [
     ['reads', async (b, api) => {
       call(b, api, 'readDocument', false, [], [])
       call(b, api, 'readDocument', true, [2, 3], ['tasks'])
       call(b, api, 'readStamp')
       call(b, api, 'readSelection')
-      call(b, api, 'readShownTasks')
+      call(b, api, 'readDrawnTasks')
       call(b, api, 'readSearchRows', '', 'asShown', 0, 10)
       call(b, api, 'readSearchRows', 'Bu', 'none', 0, 5)
       call(b, api, 'readSearchRows', '', 'asShown', 3, 2)
+      call(b, api, 'readSchema', 'notes')
     }],
     ['tables', async (b, api) => {
-      for (const table of ['delayDiagnosticsReport', 'resourceList', 'delayFixProposals', 'delayFixLog']) {
+      for (const table of ['delayDiagnosisReport', 'resourceList', 'fixProposals', 'fixLog']) {
         call(b, api, 'readTableRows', table, '', 'asShown', 0, 20)
         call(b, api, 'readTableRows', table, 'B', 'none', 1, 2)
       }
     }],
     ['diagnostics', async (b, api) => {
-      call(b, api, 'readDelayDiagnostics', [], 10)
-      call(b, api, 'readDelayDiagnostics', ['summary', 'rows'], 2)
-      call(b, api, 'runDelayDiagnostics')
+      call(b, api, 'readDelayDiagnosis', [], 10)
+      call(b, api, 'readDelayDiagnosis', ['findings', 'fixProposals'], 2)
+      call(b, api, 'runDelayDiagnosis')
       await b.flush()
-      call(b, api, 'readTableRows', 'delayFixProposals', '', 'asShown', 0, 20)
-      call(b, api, 'issueDelayFixes', stamp(api), [])
-      call(b, api, 'issueDelayFixes', stamp(api), ['nope'])
+      call(b, api, 'readTableRows', 'fixProposals', '', 'asShown', 0, 20)
+      call(b, api, 'applyFixProposals', stamp(api), [])
+      call(b, api, 'applyFixProposals', stamp(api), ['nope'])
       await b.flush()
-      call(b, api, 'closeWindow', 'delayDiagnosticsReport')
-      call(b, api, 'closeWindow', 'propertiesPanel')
+      call(b, api, 'closeWindow', 'delayDiagnosisReportWindow')
+      call(b, api, 'closePropertiesPanel')
       await b.flush()
     }],
     ['apply', async (b, api) => {
-      call(b, api, 'applyCommands', { expectedStamp: stamp(api), commands: [{ kind: 'setTaskName', taskUid: 2, name: 'Renamed' }] })
+      call(b, api, 'applyCommands', { expectedStamp: stamp(api), commands: [{ type: 'editTask', taskUid: 2, set: name('Renamed') }] })
       await b.flush()
-      call(b, api, 'applyCommands', { expectedStamp: stamp(api), commands: [{ kind: 'setTaskPlanDates', taskUid: 3, start: '2026-05-04T08:00:00', finish: '2026-05-20T17:00:00' }] })
+      call(b, api, 'applyCommands', { expectedStamp: stamp(api), commands: [{ type: 'editTask', taskUid: 3, set: { start: '2026-05-04T08:00:00', finish: '2026-05-20T17:00:00' } }] })
       await b.flush()
-      call(b, api, 'applyCommands', { expectedStamp: { scheduleUpdatedAt: 'stale' }, commands: [{ kind: 'setTaskName', taskUid: 2, name: 'Stale' }] })
-      call(b, api, 'applyCommands', { expectedStamp: stamp(api), commands: [{ kind: 'setTaskName', taskUid: 999, name: 'Missing' }] })
-      call(b, api, 'applyCommands', { expectedStamp: stamp(api), commands: [{ kind: 'noSuchCommand' }] })
+      call(b, api, 'applyCommands', { expectedStamp: { scheduleDataUpdatedAt: 'stale' }, commands: [{ type: 'editTask', taskUid: 2, set: name('Stale') }] })
+      call(b, api, 'applyCommands', { expectedStamp: stamp(api), commands: [{ type: 'editTask', taskUid: 999, set: name('Missing') }] })
+      call(b, api, 'applyCommands', { expectedStamp: stamp(api), commands: [{ type: 'noSuchCommand' }] })
       call(b, api, 'applyCommands', { expectedStamp: stamp(api), commands: [] })
       await b.flush()
       call(b, api, 'undoEdit', stamp(api))
@@ -1211,7 +1219,7 @@ function agentCases(out: Scenario[]): void {
         b.input(pointerInput('move', p.x + 30, p.y))
         await b.flush()
       }
-      call(b, api, 'applyCommands', { expectedStamp: stamp(api), commands: [{ kind: 'setTaskName', taskUid: 2, name: 'During' }] })
+      call(b, api, 'applyCommands', { expectedStamp: stamp(api), commands: [{ type: 'editTask', taskUid: 2, set: name('During') }] })
       if (p !== null) b.input(pointerInput('up', p.x + 30, p.y))
       await b.flush()
     }],
@@ -1230,7 +1238,7 @@ function agentCases(out: Scenario[]): void {
       call(b, api, 'focusTask', 999)
       call(b, api, 'showOnlyTasks', [2, 3])
       await b.flush()
-      call(b, api, 'readShownTasks')
+      call(b, api, 'readDrawnTasks')
       call(b, api, 'showOnlyTasks', [])
       await b.flush()
       call(b, api, 'focusTask', 7)
@@ -1239,10 +1247,10 @@ function agentCases(out: Scenario[]): void {
     ['import', async (b, api) => {
       await callAsync(b, api, 'importDocument', { text: JSON.stringify(twoGroupDocument()) })
       await b.flush()
-      await b.entry('IC-72', 'Open Chooser')
+      await b.entry('IC-72', 'Open As Dialog')
       await callAsync(b, api, 'importDocument', { document: twoGroupDocument() })
       await b.flush()
-      await b.entry('IC-71', 'Open Chooser')
+      await b.entry('IC-71', 'Open As Dialog')
       await callAsync(b, api, 'importDocument', { text: 'garbage' })
       await callAsync(b, api, 'importDocument', { text: SMALL_XML.slice(0, 20000) })
       await b.flush()
@@ -1254,7 +1262,7 @@ function agentCases(out: Scenario[]): void {
       await selectTask(b, 2)
       await b.key('Delete')
       await b.key('Z', mods('c'))
-      call(b, api, 'applyCommands', { expectedStamp: stamp(api), commands: [{ kind: 'setTaskName', taskUid: 3, name: 'Watched' }] })
+      call(b, api, 'applyCommands', { expectedStamp: stamp(api), commands: [{ type: 'editTask', taskUid: 3, set: name('Watched') }] })
       await b.flush(1000)
       b.call('watch.stop', () => watch?.stop?.() ?? watch?.unwatch?.())
       await b.key('Z', mods('c'))
@@ -1287,6 +1295,15 @@ function agentCases(out: Scenario[]): void {
       await b.flush()
       b.call('seams.closeWindow.panel', () => seams.closeWindow?.('propertiesPanel'))
       await b.flush()
+      // WHY (2026-12-03): seams added since 2026-10-24: closePropertiesPanel, converterUrl, takeInDocument.
+      await selectTask(b, 2)
+      await b.key('F2')
+      b.call('seams.closePropertiesPanel', () => seams.closePropertiesPanel?.())
+      await b.flush()
+      b.call('seams.closePropertiesPanel.again', () => seams.closePropertiesPanel?.())
+      await b.flush()
+      b.call('seams.converterUrl', () => seams.converterUrl)
+      b.call('seams.keys', () => Object.keys(seams).sort())
       b.call('seams.holder.read', () => seams.holder.read())
       b.call('seams.shownTasks', () => seams.shownTasks?.read?.())
       b.call('seams.delayFixLog', () => typeof seams.delayFixLog)
@@ -1438,7 +1455,7 @@ function escapeCases(out: Scenario[]): void {
     ['filter-menu', async (b) => {
       await b.key('F', mods('c'))
       const column = columnsOf(b.lastView)[0] ?? 'name'
-      await b.click(600, 300, part('Search Panel', { entry: 'IC-122', searchFilterColumn: column }))
+      await b.click(600, 300, part('Search Window', { entry: 'IC-122', searchFilterColumn: column }))
     }],
     ['confirmation', async (b) => {
       await b.entry('IC-106', 'Task Group Panel')
@@ -1496,7 +1513,7 @@ function extraCases(out: Scenario[]): void {
     out.push({
       id: `span.export.IO-${io}`, options: { doc: "span" }, run: async (b) => {
         await b.entry("IC-2", "App Header")
-        await b.click(500, 300, part("Export Chooser", { format: `IO-${io}` }))
+        await b.click(500, 300, part("Save As Dialog", { format: `IO-${io}` }))
         await b.flush(10)
       },
     })
@@ -1575,7 +1592,7 @@ function extraCases(out: Scenario[]): void {
     }
   }
   // A wheel over an open table window, and keys typed into its word.
-  for (const [open, surface] of [["IC-117", "Search Panel"], ["IC-107", "Delay Diagnostics Report"], ["IC-22", "Help Modal"]] as const) {
+  for (const [open, surface] of [["IC-117", "Search Window"], ["IC-107", "Delay Diagnosis Report"], ["IC-22", "Help Window"]] as const) {
     for (const notches of [-2, 2]) {
       out.push({
         id: `table-wheel.${open}.${notches}`, options: { doc: "trimmed" }, run: async (b) => {
@@ -1605,8 +1622,94 @@ function extraCases(out: Scenario[]): void {
   for (const id of ["IC-21", "IC-16", "IC-100", "IC-99", "IC-101", "IC-103", "IC-128"]) {
     out.push({
       id: `look.${id}`, options: { doc: "rich", language: "ja" }, run: async (b) => {
-        for (let i = 0; i < 3; i += 1) await b.entry(id, id === "IC-128" ? "Help Modal" : "App Header")
+        for (let i = 0; i < 3; i += 1) await b.entry(id, id === "IC-128" ? "Help Window" : "App Header")
         b.call("themePreference", () => b.loop.themePreference())
+      },
+    })
+  }
+}
+
+// Cases added 2026-12-03 for seams and branches of today's frame-loop.ts that the 2026-10-24 set did not reach:
+// the close-only titled surface (the Open As Dialog) moved by its title band, minimized and maximized table
+// windows grabbed, Resource List filter changes, pinned task groups under a search jump, and the parent-task
+// choice answered by a click.
+function addedCases(out: Scenario[]): void {
+  const richText = JSON.stringify(richDocument())
+  for (const [dx, dy] of [[-120, 60], [3000, 3000]] as const) {
+    out.push({
+      id: `added.open-dialog-grab.${dx}.${dy}`, options: { doc: 'two' }, run: async (b) => {
+        b.fileReads.push(fileOf(richText, 'rich.json'))
+        await b.key('O', mods('c'))
+        await b.flush()
+        const grab = { window: 'closeOnlyTitledSurface', region: 'titleBand', windowBox: { x: 300, y: 150, width: 400, height: 300 }, range: { x: 0, y: 56, width: 1000, height: 644 }, floor: { width: 200, height: 120 } }
+        await b.drag({ x: 400, y: 160 }, { x: 400 + dx, y: 160 + dy }, { on: part('Open As Dialog', { windowGrab: grab }) })
+        b.call('resize', () => b.loop.resize({ ...SCREEN, width: 800, height: 600 }))
+        await b.flush()
+        await b.entry('IC-72', 'Open As Dialog')
+      },
+    })
+  }
+  for (const [windowId, open, surface] of [['searchPanel', 'IC-117', 'Search Window'], ['delayDiagnosisReport', 'IC-107', 'Delay Diagnosis Report'], ['resourceList', 'IC-62', 'Resource List']] as const) {
+    for (const [state, entry] of [['maximized', 'IC-130'], ['minimized', 'IC-129']] as const) {
+      for (const region of ['titleBand', 'right']) {
+        out.push({
+          id: `added.window-grab-${state}.${windowId}.${region}`, options: { doc: 'rich' }, run: async (b) => {
+            await b.entry(open, open === 'IC-62' ? 'Command Palette' : 'App Header')
+            await b.entry(entry, surface)
+            const grab = { window: windowId, region, windowBox: { x: 300, y: 150, width: 400, height: 300 }, range: { x: 0, y: 56, width: 1000, height: 644 }, floor: { width: 200, height: 120 } }
+            await b.drag({ x: 400, y: 160 }, { x: 330, y: 220 }, { on: part(surface, { windowGrab: grab }) })
+            await b.entry(state === 'maximized' ? 'IC-131' : 'IC-129', surface)
+            await b.drag({ x: 400, y: 160 }, { x: 330, y: 220 }, { on: part(surface, { windowGrab: grab }) })
+            await b.key('Esc')
+          },
+        })
+      }
+    }
+  }
+  out.push({
+    id: 'added.resources-filter', options: { doc: 'rich' }, run: async (b) => {
+      await b.entry('IC-62', 'Command Palette')
+      const columns = columnsOf(b.lastView, 'resourceList')
+      b.record('columns', columns)
+      for (const column of columns.slice(0, 3)) {
+        await b.click(600, 300, part('Resource List', { entry: 'IC-122', searchFilterColumn: column }))
+        b.resourceInputs.push({ word: 'A', changes: [{ kind: 'value', column, value: 'Ann', isShown: false }] })
+        b.call('pressContinued', () => b.loop.pressContinued())
+        await b.flush()
+        b.resourceInputs.push({ word: null, changes: [{ kind: 'shown', column, keys: [], isShown: false }] })
+        b.call('pressContinued', () => b.loop.pressContinued())
+        await b.flush()
+        await b.click(600, 300, part('Resource List', { entry: 'IC-125', searchFilterColumn: column, isInFilterMenu: true, searchFilterListed: ['Ann'] }))
+        await b.key('Esc')
+      }
+    },
+  })
+  for (const doc of ['rich', 'trimmed']) {
+    out.push({
+      id: `added.pinned-search-jump.${doc}`, options: { doc }, run: async (b) => {
+        for (const row of b.rowPoints().slice(0, 6)) {
+          await b.click(row.x, row.y, part('Task Group Panel', { taskGroupId: row.taskGroupId, entry: 'IC-60' }))
+        }
+        await b.key('F', mods('c'))
+        for (const target of searchTargets(b.lastView).slice(-3)) {
+          await b.click(600, 300, part('Search Window', { searchJumpTarget: target }), { clickCount: 2 })
+        }
+        await b.key('Esc')
+        await b.wheel(300, 300, 5, { x: 0, y: 500 })
+      },
+    })
+  }
+  for (const [first, second] of [[3, 2], [6, 5]] as const) {
+    out.push({
+      id: `added.parent-choice.${first}.${second}`, options: { doc: 'rich' }, run: async (b) => {
+        await selectTask(b, first)
+        await b.entry('IC-142', 'Command Palette')
+        const p = pointOf(b, second) ?? pointOf(b, second, 'milestone')
+        if (p !== null) await b.click(p.x, p.y)
+        await b.key('ArrowDown')
+        await b.key('Enter')
+        if (p !== null) await b.click(p.x, p.y)
+        await b.key('Esc')
       },
     })
   }
@@ -1637,6 +1740,7 @@ export function scenarios(found: Found): Scenario[] {
   escapeCases(out)
   hostVariantCases(out)
   extraCases(out)
+  addedCases(out)
   return out
 }
 
@@ -1647,7 +1751,12 @@ export function scenarios(found: Found): Scenario[] {
 function helperCases(deps: Deps, lines: CaseLines): void {
   const e = deps.entry
   const s = deps.session
-  const put = (id: string, run: () => unknown): void => lines.putValue(`helper.${id}`, guarded(run))
+  // WHY: a helper that throws is recorded as a value; with COMPARATOR_MARKS=1 its case id is also printed.
+  const put = (id: string, run: () => unknown): void => {
+    const value = guarded(run)
+    if (process.env['COMPARATOR_MARKS'] === '1' && value !== null && typeof value === 'object' && 'threw' in (value as object)) console.log(`MARK helper-threw helper.${id} ${canon(value)}`)
+    lines.putValue(`helper.${id}`, value)
+  }
   for (const name of Object.keys(e).sort()) {
     if (typeof e[name] !== 'function') lines.putValue(`const.${name}`, e[name])
   }
@@ -1685,7 +1794,7 @@ function helperCases(deps: Deps, lines: CaseLines): void {
   refusalSets.forEach((set, i) => put(`noticeReasonOfRefusals.${i}`, () => e.noticeReasonOfRefusals(set)))
   const docs = [twoGroupDocument(), richDocument()]
   const allOff = twoGroupDocument()
-  allOff.schedule.calendars = allOff.schedule.calendars.map((c: Any) => ({ ...c, weekDays: (c.weekDays ?? []).map((w: Any) => ({ ...w, dayWorking: false })) }))
+  allOff.scheduleData.calendars = allOff.scheduleData.calendars.map((c: Any) => ({ ...c, weekDays: (c.weekDays ?? []).map((w: Any) => ({ ...w, dayWorking: false })) }))
   docs.push(allOff)
   docs.forEach((doc, i) => {
     put(`noWorkingWeekdayReason.${i}`, () => e.noWorkingWeekdayReason(doc))
@@ -1705,16 +1814,35 @@ function helperCases(deps: Deps, lines: CaseLines): void {
   put('startupThemePreference', () => e.startupThemePreference())
   put('isStartupAgentApiEnabled', () => e.isStartupAgentApiEnabled())
   for (let row = 1; row <= 20; row += 1) {
-    for (const facing of ['start', 'finish', 'up', 'down']) {
+    for (const facing of ['start', 'end', 'finish', 'up', 'down']) {
       for (const ink of ['hollow', 'filled']) put(`pointerImageOf.PK-${row}.${facing}.${ink}`, () => e.pointerImageOf(`PK-${row}`, facing, ink))
     }
   }
   put('pointerRowOf.null', () => e.pointerRowOf(null, false))
   put('pointerRowOf.armed', () => e.pointerRowOf({ grab: 'GA-9', item: { kind: 'task', uid: 1 } }, true))
+  // WHY (2026-12-03): grabs today's pointerRowOf names (GR-14 box parts, PTL-10 parent links, a table row id).
+  const grabs: Any[] = [
+    { grab: 'GR-14', item: { kind: 'highlightBox', id: 'h' } },
+    { grab: 'GR-14', item: { kind: 'highlightBox', id: 'h' }, boxPart: { kind: 'body' } },
+    { grab: 'GR-14', item: { kind: 'highlightBox', id: 'h' }, boxPart: { kind: 'corner', horizontal: 'left', vertical: 'top' } },
+    { grab: 'GR-14', item: { kind: 'highlightBox', id: 'h' }, boxPart: { kind: 'corner', horizontal: 'left', vertical: 'bottom' } },
+    { grab: 'GR-14', item: { kind: 'highlightBox', id: 'h' }, boxPart: { kind: 'edge', side: 'left' } },
+    { grab: 'GR-14', item: { kind: 'highlightBox', id: 'h' }, boxPart: { kind: 'edge', side: 'top' } },
+    { grab: 'GR-14', item: { kind: 'commentBox', id: 'c' }, boxPart: { kind: 'anchor' } },
+    { grab: 'GR-14', item: { kind: 'commentBox', id: 'c' } },
+    { grab: 'PTL-10', item: { kind: 'parentTaskLink', isStated: false } },
+    { grab: 'PTL-10', item: { kind: 'parentTaskLink', isStated: true } },
+    { grab: 'GR-1', item: { kind: 'task', uid: 1 } },
+    { grab: 'GR-2', item: { kind: 'task', uid: 1 } },
+    { grab: 'GR-5', item: { kind: 'task', uid: 1 } },
+  ]
+  grabs.forEach((hit, i) => put(`pointerRowOf.grab.${i}`, () => e.pointerRowOf(hit, false)))
   const groupsSets: string[][] = [[], ['a'], ['a', 'b']]
   const selections: Any[] = [
-    { taskUids: [], dependencies: [], commentBoxIds: [], highlightBoxIds: [] },
-    { taskUids: [1, 2], dependencies: [], commentBoxIds: [], highlightBoxIds: [] },
+    // WHY (2026-12-03): today's Selection is { items, isOrdered }; the old shape threw inside taskUidsIn.
+    { items: [], isOrdered: true },
+    { items: [{ kind: 'task', uid: 1 }, { kind: 'task', uid: 2 }], isOrdered: true },
+    { items: [{ kind: 'commentBox', id: 'c' }, { kind: 'task', uid: 3 }], isOrdered: false },
   ]
   groupsSets.forEach((groups, i) => {
     put(`isPasteRefusedFor.${i}`, () => e.isPasteRefusedFor(groups))

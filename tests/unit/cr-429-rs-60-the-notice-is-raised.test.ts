@@ -1,4 +1,4 @@
-// CR-429: opening an MSPDI file with a leaf repeated under one Task raises T-233 RS-60 (MR-3, NT-5).
+// File: cr-429-rs-60-the-notice-is-raised.test: CR-429: opening an MSPDI file with a leaf repeated under one Task raises T-233 RS-60 (MR-3, NT-5).
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -18,7 +18,7 @@ import type {
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import type {
   DisplayLanguage,
-  Notice,
+  Notification,
   ScreenPart,
   ScreenSurface,
   ScreenView,
@@ -49,15 +49,15 @@ function mannerOfRs60(): string {
 }
 
 interface ReasonEntry {
-  readonly rowId: string
+  readonly specTableRowId: string
   readonly text: { readonly ja: string; readonly en: string }
 }
 
-function reasonWordsOf(rowId: string): ReasonEntry {
+function reasonWordsOf(specTableRowId: string): ReasonEntry {
   const path = join(process.cwd(), 'src', 'adapter', 'screen-renderer', 'display-words.json')
   const raw = JSON.parse(readFileSync(path, 'utf8')) as { reasons: ReasonEntry[] }
-  const found = raw.reasons.find((each) => each.rowId === rowId)
-  if (found === undefined) throw new Error(`the dictionary holds no row ${rowId}`)
+  const found = raw.reasons.find((each) => each.specTableRowId === specTableRowId)
+  if (found === undefined) throw new Error(`the dictionary holds no row ${specTableRowId}`)
   return found
 }
 
@@ -105,10 +105,10 @@ function keyOf(id: string): KeyInput {
     kind: 'key',
     key: last,
     modifiers: {
-      ctrl: named('Ctrl'),
-      shift: named('Shift'),
-      alt: named('Alt'),
-      meta: named('Cmd'),
+      isCtrlPressed: named('Ctrl'),
+      isShiftPressed: named('Shift'),
+      isAltPressed: named('Alt'),
+      isMetaPressed: named('Cmd'),
     } satisfies InputModifiers,
   }
 }
@@ -125,7 +125,7 @@ const SCREEN: FrameEnvironment = {
 }
 
 interface Host {
-  readonly surface: { showSvg(svg: string): void; showMarqueeOverlaySvg(svg: string): void }
+  readonly surface: { showBeneathPicture(picture: unknown, shift: unknown): void; showMarqueeOverlaySvg(svg: string): void }
   runAnimationFrames(): void
 }
 
@@ -139,7 +139,7 @@ function host(): Host {
       return waiting.length
     }
   return {
-    surface: { showMarqueeOverlaySvg: () => undefined, showSvg: () => undefined },
+    surface: { showMarqueeOverlaySvg: () => undefined, showBeneathPicture: () => undefined },
     runAnimationFrames: () => {
       for (let turn = 0; turn < 8 && waiting.length > 0; turn += 1) {
         for (const callback of waiting.splice(0, waiting.length)) callback(turn)
@@ -219,7 +219,7 @@ async function settle(): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, 0))
 }
 
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 function pointer(phase: PointerPhase, x: number, y: number): PointerInput {
   return { kind: 'pointer', phase, button: 'left', x, y, modifiers: NO_MODIFIERS, clickCount: 1 }
@@ -233,22 +233,22 @@ function takeEntry(loop: FrameLoop, screen: ScreenPane, surface: string, entry: 
     taskGroupId: null,
     resourceUid: null,
     dividerPanel: null,
-    noticeDismissKey: null,
+    notificationDismissKey: null,
   } as unknown as ScreenPart)
   loop.receiveInput(pointer('down', 500, 300))
   loop.receiveInput(pointer('up', 500, 300))
   screen.drawAt(null)
 }
 
-function answerQuestion(loop: FrameLoop, screen: ScreenPane, answer: string): void {
+function answerQuestion(loop: FrameLoop, screen: ScreenPane, answer: string, part: string = CONFIRMATION): void {
   screen.drawAt({
-    part: CONFIRMATION,
+    part,
     entry: null,
     format: null,
     taskGroupId: null,
     resourceUid: null,
     dividerPanel: null,
-    noticeDismissKey: null,
+    notificationDismissKey: null,
     confirmationAnswer: answer,
   } as unknown as ScreenPart)
   loop.receiveInput(pointer('down', 500, 300))
@@ -280,6 +280,7 @@ afterEach(() => {
 
 const OPEN_CHOOSER = partNameOf('U-56')
 const CONFIRMATION = partNameOf('U-55')
+const IMPORT_LIMITATIONS = partNameOf('U-72')
 
 async function replacedWithMspdi(text: string): Promise<{ loop: FrameLoop; screen: ScreenPane }> {
   const pane = host()
@@ -288,18 +289,27 @@ async function replacedWithMspdi(text: string): Promise<{ loop: FrameLoop; scree
   const loop = frameLoop(pane.surface, currentDocument(), SCREEN, screen.wiring, files.store)
 
   await openAnMspdiFile(loop, pane, files, text)
+  // Why: OP-24 shows U-72 before the chooser of an MSPDI open.
+  if (screen.last().openModal?.surface === IMPORT_LIMITATIONS) {
+    answerQuestion(loop, screen, PROCEED_ANSWER, IMPORT_LIMITATIONS)
+    await settle()
+    pane.runAnimationFrames()
+  }
   takeEntry(loop, screen, OPEN_CHOOSER, 'IC-71')
   await settle()
   pane.runAnimationFrames()
-  answerQuestion(loop, screen, PROCEED_ANSWER)
-  await settle()
-  pane.runAnimationFrames()
+  // Why: a file with Baseline 0 asks QN-22 (OP-4) before the replace question.
+  for (let round = 0; round < 2 && (screen.last().confirmation ?? null) !== null; round += 1) {
+    answerQuestion(loop, screen, PROCEED_ANSWER)
+    await settle()
+    pane.runAnimationFrames()
+  }
 
   return { loop, screen }
 }
 
-function rs60NoticeIn(notices: readonly Notice[]): Notice | undefined {
-  return notices.find((one) => one.text === reasonWordsOf(RS_60).text.ja)
+function rs60NotificationIn(notifications: readonly Notification[]): Notification | undefined {
+  return notifications.find((one) => one.text === reasonWordsOf(RS_60).text.ja)
 }
 
 function rs60LineIn(view: unknown): { readonly count: number | null; readonly text: string } | undefined {
@@ -307,11 +317,12 @@ function rs60LineIn(view: unknown): { readonly count: number | null; readonly te
   return report?.reportLines?.find((one) => one.reason === RS_60)
 }
 
-describe('RS-60 (T-233, MR-3, NT-5): the app raises the notice when an MSPDI import repeats a leaf', () => {
+// Spec: RS-60, T-233, MR-3, NT-5, T-265
+describe('RS-60 (T-233, MR-3, NT-5): the app raises the notification when an MSPDI import repeats a leaf', () => {
   it('MR-3: table T-265 still takes the first of a repeated leaf and tells RS-60', () => {
     const cells = rowOf(T_265, 'MR-3').cells.join(' | ')
     expect(cells).toContain(
-      '値だけを持つ子（葉）が同じ親の下に同じ名前で 2 つ以上あるときは、最初のものを採り、表 T-233 の `RS-60` で告げること（MUST）。',
+      'もし値だけを持つ子（葉）が同じ親の下に同じ名前で 2 つ以上ある場合、`GRS` は、最初の葉を採ること。もし同じ親の下に同じ名前の葉が 2 つ以上ある場合、`GRS` は、表 T-233 の `RS-60` で告げること',
     )
   })
 
@@ -320,27 +331,27 @@ describe('RS-60 (T-233, MR-3, NT-5): the app raises the notice when an MSPDI imp
     expect(rowOf(T_233, RS_60).by['正'] ?? '').toContain('`MR-3`')
   })
 
-  it('RS-60: an MSPDI Task with one repeated Name leaf raises the notice with count 1', async () => {
+  it('RS-60: an MSPDI Task with one repeated Name leaf raises the notification with count 1', async () => {
     const { loop, screen } = await replacedWithMspdi(ONE_REPEAT_TEXT)
 
-    const task = loop.document().schedule.tasks.find((each) => each.uid === 2)
+    const task = (loop.document().scheduleData.tasks ?? []).find((each) => each.uid === 2)
     expect(task?.name).toBe('Piers')
 
-    expect(rs60NoticeIn(screen.last().notices), 'CR-712: RS-60 is an Import Report line').toBeUndefined()
+    expect(rs60NotificationIn(screen.last().notifications), 'CR-712: RS-60 is an Import Report Dialog line').toBeUndefined()
     const line = rs60LineIn(screen.last())
     expect(line?.text).toBe(reasonWordsOf(RS_60).text.ja)
     expect(line?.count).toBe(1)
   })
 
-  it('RS-60: an MSPDI file with no repeated leaf raises no RS-60 notice', async () => {
+  it('RS-60: an MSPDI file with no repeated leaf raises no RS-60 notification', async () => {
     const { screen } = await replacedWithMspdi(CLEAN_TEXT)
 
-    const notice = rs60NoticeIn(screen.last().notices)
-    expect(notice).toBeUndefined()
+    const notification = rs60NotificationIn(screen.last().notifications)
+    expect(notification).toBeUndefined()
     expect(rs60LineIn(screen.last())).toBeUndefined()
   })
 
-  it('RS-60: three copies of one leaf raise the notice with count 2', async () => {
+  it('RS-60: three copies of one leaf raise the notification with count 2', async () => {
     const { screen } = await replacedWithMspdi(TWO_REPEATS_TEXT)
 
     expect(rs60LineIn(screen.last())?.count).toBe(2)

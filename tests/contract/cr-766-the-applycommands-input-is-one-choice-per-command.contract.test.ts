@@ -1,6 +1,6 @@
-// CR-766 / CR-796 spec-only tests: the commands of table T-108 are one closed choice each in the second relay resource, grs-commands.schema.json; the MCP input of applyCommands (AM-7) holds the stamp and, per command, only its kind.
+// File: cr-766-the-applycommands-input-is-one-choice-per-command.contract.test: CR-766 / CR-796 spec-only tests: the commands of table T-108 are one closed choice each in the second relay resource, grs-commands.schema.json; the MCP input of applyCommands (AM-7) holds the stamp and, per command, only its kind.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { Ajv2020 } from 'ajv/dist/2020.js'
@@ -8,63 +8,68 @@ import { describe, expect, it } from 'vitest'
 
 import { printedCommands, type PrintedCommand, type PrintedValue } from './cr-766-printed-commands'
 import { commandEnglish } from './cr-796-manuscript-english'
-import { unbroken } from './spec-table'
+import { specTable, unbroken } from './spec-table'
 
 type Json = Record<string, unknown>
 
 const ROOT = process.cwd()
 const DESCRIPTIONS = JSON.parse(
-  readFileSync(join(ROOT, 'src', 'adapter', 'mcp-tool-translator', 'mcp-tool-descriptions.json'), 'utf8'),
+  readRepoFile(join(ROOT, 'src', 'adapter', 'mcp-tool-translator', 'mcp-tool-descriptions.json'), 'utf8'),
 ) as { tools: { name: string; inputSchema: Json }[] }
-const DOCUMENT_SCHEMA = JSON.parse(readFileSync(join(ROOT, 'docs', 'spec', '_source', 'grs-document.schema.json'), 'utf8')) as {
+const DOCUMENT_SCHEMA = JSON.parse(readRepoFile(join(ROOT, 'docs', 'spec', '_source', 'grs-document.schema.json'), 'utf8')) as {
   $defs: Record<string, Json>
-  properties: { documentSettings: { properties: Record<string, Json> } }
+  properties: { documentSettings: { properties: Record<string, Json> }; scheduleData: Json }
 }
-const RELAY_DESIGN = unbroken(readFileSync(join(ROOT, 'docs', 'spec', '_assets', 'design-mcp-relay.md'), 'utf8'))
+const RELAY_DESIGN = unbroken(readRepoFile(join(ROOT, 'docs', 'spec', '_assets', 'design-mcp-relay.md'), 'utf8'))
 
-const COMMANDS_RESOURCE = JSON.parse(readFileSync(join(ROOT, 'docs', 'spec', '_source', 'grs-commands.schema.json'), 'utf8')) as {
+const COMMANDS_RESOURCE = JSON.parse(readRepoFile(join(ROOT, 'docs', 'spec', '_source', 'grs-commands.schema.json'), 'utf8')) as {
   oneOf: Json[]
   $defs: Record<string, Json>
 }
-// WHY: the resource names each command's definition by $ref (CR-806); the cases read the definitions in that order.
+// Why: the resource names each command's definition by $ref (CR-806); the cases read the definitions in that order.
 const COMMANDS_SCHEMA = {
   oneOf: COMMANDS_RESOURCE.oneOf.map((one) => COMMANDS_RESOURCE.$defs[String(one['$ref']).replace('#/$defs/', '')] as Json),
 }
 
-// see AM-7, AG-12
+// Spec: AM-7, AG-12
 const REQUEST_IS_PRINTED = [
-  '⭐ ただし `applyCommands`（`AM-7`）の `request` は、刻印と命令の束を鍵に持つオブジェクトとし、束の 1 つは鍵 `kind`（`tbl-document-commands.md` の 表 T-108 の確定名を並べた `enum`）を必ず持つオブジェクトとする。',
+  '⭐ ただし `applyCommands`（`AM-7`）の `request` は、刻印と命令のバッチを鍵に持つオブジェクトとし、バッチの 1 つは鍵 `type`（`tbl-document-commands.md` の 表 T-108 の確定名を並べた `enum`）を必ず持つオブジェクトとする。',
   '命令ごとの鍵と型は道具の入力に刷らず、2 つ目の資源（下の「資源」）が持つ。',
   '鍵ごとの説明は引数の欄の意味である。',
 ]
 
-// WHY: the resource holds every row of table T-108 (CM-76 too -- the Agent API refuses it at run time, the resource does not hide it).
+// Why: the resource holds every row of table T-108 (setTaskGroupEditPermission too -- the Agent API refuses it at run time, the resource does not hide it).
 const { commands } = printedCommands()
-const offered = commands
+// Spec: CM-120, JDG-3671, JDG-3691
+// Why: a row the manuscript marks agent: false is a command of the screen only and leaves every shape the AI sees.
+const SCREEN_ONLY = new Set(
+  (JSON.parse(readRepoFile(join(ROOT, 'docs', 'spec', '_source', 'document-commands.json'), 'utf8')) as { rows: { name: string; agent?: boolean }[] }).rows
+    .filter((row) => row.agent === false)
+    .map((row) => row.name),
+)
+const offered = commands.filter((command) => !SCREEN_ONLY.has(command.name))
 
 const tool = DESCRIPTIONS.tools.find((one) => one.name === 'applyCommands')
 const request = ((tool?.inputSchema['properties'] ?? {}) as Record<string, Json>)['request'] ?? {}
 const requestProperties = (request['properties'] ?? {}) as Record<string, Json>
 const items = (requestProperties['commands']?.['items'] ?? {}) as Json
 
-// WHY: a command with a choice of shapes is one branch holding a oneOf of its ways; each way lists `kind` as `true`, so the
-// way is read as an alternative of its own with the branch's kind and words, in the order of the table (AM-7, CM-38).
 const alternatives = COMMANDS_SCHEMA.oneOf.flatMap((branch): Json[] => {
   const ways = branch['oneOf'] as Json[] | undefined
   if (ways === undefined) return [branch]
   return ways.map((way) => ({
     ...way,
     description: branch['description'],
-    properties: { ...(way['properties'] as Json), kind: (branch['properties'] as Json)['kind'] },
+    properties: { ...(way['properties'] as Json), type: (branch['properties'] as Json)['type'] },
   }))
 })
 
 const kindOf = (alternative: Json): string =>
-  String(((alternative['properties'] as Record<string, Json> | undefined)?.['kind'] ?? {})['const'] ?? '')
+  String(((alternative['properties'] as Record<string, Json> | undefined)?.['type'] ?? {})['const'] ?? '')
 const propertiesOf = (node: Json): Record<string, Json> => (node['properties'] ?? {}) as Record<string, Json>
 const alternativesOf = (name: string): Json[] => alternatives.filter((alternative) => kindOf(alternative) === name)
 
-// WHY: the values one alternative carries -- the named values, and for a choice of shapes, one shape's fields.
+// Why: the values one alternative carries -- the named values, and for a choice of shapes, one shape's fields.
 const waysOf = (command: PrintedCommand): PrintedValue[][] =>
   command.choice === null
     ? [[...command.values]]
@@ -81,7 +86,7 @@ const resolved = (node: Json): Json => {
 
 const SHAPE_WORDS = ['type', 'enum', 'const', 'minimum', 'maximum', 'pattern', 'format', 'maxItems'] as const
 
-// WHY: what a schema node admits, without its words for a reader (description, default) and with its references followed.
+// Why: what a schema node admits, without its words for a reader (description, default) and with its references followed.
 function essence(node: Json, withoutNull = false): Json {
   const at = resolved(node)
   const out: Json = {}
@@ -97,10 +102,29 @@ function essence(node: Json, withoutNull = false): Json {
   return out
 }
 
+// Spec: IMPS-764
+// Why: a command reads a date-time and a day the way every entrance does -- a Z or an offset up to 14:00 and fractional seconds,
+// which GRS converts and drops -- so the command schema widens the document's written form and nothing else.
+const DOCUMENT_DATE_TIME = '^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$'
+const DOCUMENT_DAY = '^\\d{4}-\\d{2}-\\d{2}$'
+const OFFSET = '(?:Z|[+-](?:(?:0\\d|1[0-3]):?[0-5]\\d|14:?00))'
+const COMMAND_READS: Readonly<Record<string, string>> = {
+  [DOCUMENT_DATE_TIME]: `^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?${OFFSET}?$`,
+  [DOCUMENT_DAY]: `^\\d{4}-\\d{2}-\\d{2}${OFFSET}?$`,
+}
+
+function asCommandReads(shape: Json): Json {
+  const pattern = shape['pattern']
+  if (typeof pattern !== 'string' || COMMAND_READS[pattern] === undefined) return shape
+  return { ...shape, pattern: COMMAND_READS[pattern] }
+}
+
 function columnSchema(writes: string): Json {
-  const [entity, column] = writes.split('.')
-  if (column === undefined) return SETTING_DEFS[writes] ?? {}
-  return propertiesOf(ENTITY_DEFS[entity ?? ''] ?? {})[column] ?? {}
+  const [entity = '', ...path] = writes.split('.')
+  if (path.length === 0) return SETTING_DEFS[writes] ?? {}
+  let node: Json = entity === 'ScheduleData' ? DOCUMENT_SCHEMA.properties.scheduleData : (ENTITY_DEFS[entity] ?? {})
+  for (const step of path) node = propertiesOf(resolved(node))[step] ?? {}
+  return node
 }
 
 const ajv = new Ajv2020({ allErrors: true, strict: false })
@@ -125,34 +149,37 @@ describe('AM-7: the request is the stamp and the bundle of commands', () => {
     expect(requestProperties['commands']?.['type']).toBe('array')
   })
 
-  it('a bundle item is an object that must carry a kind, and the kinds are the ones the commands resource holds', () => {
+  it('a bundle item is an object that must carry a type, and the types are the ones the commands resource holds', () => {
     expect(items['type']).toBe('object')
-    expect(items['required']).toEqual(['kind'])
+    expect(items['required']).toEqual(['type'])
     expect(items['oneOf']).toBeUndefined()
     expect(items['anyOf']).toBeUndefined()
-    const kind = (propertiesOf(items)['kind'] ?? {}) as Json
+    const kind = (propertiesOf(items)['type'] ?? {}) as Json
     expect(kind['type']).toBe('string')
     expect(kind['enum']).toEqual(COMMANDS_SCHEMA.oneOf.map(kindOf))
     expect(new Set(kind['enum'] as string[])).toEqual(new Set(alternatives.map(kindOf)))
   })
 
-  it('the resource holds 93 alternatives -- one branch per command, setDependencyLag twice once its choice is opened', () => {
-    expect(COMMANDS_SCHEMA.oneOf).toHaveLength(93)
-    expect(alternatives).toHaveLength(94)
+  // Spec: SCN-330
+  it('the resource holds 56 alternatives -- one branch per command the AI takes, editTableWindow three times once its choice is opened', () => {
+    expect([...SCREEN_ONLY]).toEqual(['beginTaskActual', 'switchTaskToNextProgressStatus', 'editVerticalZoom'])
+    expect(COMMANDS_SCHEMA.oneOf).toHaveLength(54)
+    expect(alternatives).toHaveLength(56)
   })
 })
 
 describe('one alternative per command the Agent API takes, in the order of table T-108', () => {
-  it('the kinds are the 93 command names of the table, setDependencyLag holding a choice of its two lag shapes', () => {
+  it('the types are the 54 command names of the table the AI takes, editTableWindow holding a choice of its three windows', () => {
     const expected = offered.flatMap((command) => waysOf(command).map(() => command.name))
     expect(alternatives.map(kindOf)).toEqual(expected)
-    expect(offered).toHaveLength(93)
-    expect(alternativesOf('setDependencyLag')).toHaveLength(2)
+    expect(offered).toHaveLength(54)
+    expect(alternatives.map(kindOf)).not.toContain('editVerticalZoom')
+    expect(alternativesOf('editTableWindow')).toHaveLength(3)
     expect(COMMANDS_SCHEMA.oneOf.map(kindOf)).toEqual(offered.map((command) => command.name))
   })
 
   it.each(offered.map((command) => [command.id, command.name, command] as const))(
-    '%s %s: the kind is a const, the fields are the carried values, the required ones are those not optional, nothing else is taken',
+    '%s %s: the type is a const, the fields are the carried values, the required ones are those not optional, nothing else is taken',
     (_id, name, command) => {
       const ways = waysOf(command)
       const found = alternativesOf(name)
@@ -161,15 +188,15 @@ describe('one alternative per command the Agent API takes, in the order of table
         const alternative = found[at] ?? {}
         expect(alternative['type']).toBe('object')
         expect(alternative['additionalProperties']).toBe(false)
-        expect(propertiesOf(alternative)['kind']).toEqual({ const: name })
-        expect(Object.keys(propertiesOf(alternative))).toEqual(['kind', ...values.map((value) => value.name)])
-        expect(alternative['required']).toEqual(['kind', ...values.filter((value) => !value.optional).map((value) => value.name)])
+        expect(propertiesOf(alternative)['type']).toEqual({ const: name })
+        expect(Object.keys(propertiesOf(alternative))).toEqual(['type', ...values.map((value) => value.name)])
+        expect(alternative['required']).toEqual(['type', ...values.filter((value) => !value.optional).map((value) => value.name)])
       })
     },
   )
 
-  // see AM-7
-  // WHY: the description is printed from the English of the row's "what it carries" cell in the manuscript, not from the Japanese table.
+  // Spec: AM-7
+  // Why: the description is printed from the English of the row's "what it carries" cell in the manuscript, not from the Japanese table.
   it.each(offered.map((command) => [command.id, command.name] as const))(
     '%s %s: the alternative is described by what the row does',
     (_id, name) => {
@@ -186,26 +213,31 @@ describe('a shape a command carries is a closed object of the fields table T-108
       .map((value) => [command.name, value.name, value] as const),
   )
 
-  it('the table prints shapes with fields under seven values', () => {
-    expect(shaped.length).toBeGreaterThanOrEqual(7)
+  // Why: CR-949 took CM-15 and its remembered actual off the AI's commands, so two shaped values are left.
+  it('the table prints shapes with fields under two values the AI sends', () => {
+    expect(shaped.length).toBe(2)
   })
 
   it.each(shaped)('%s.%s', (name, field, value) => {
-    const node = propertiesOf(alternativesOf(name)[0] ?? {})[field] ?? {}
+    const held = propertiesOf(alternativesOf(name)[0] ?? {})[field] ?? {}
+    // Why: a list of shapes holds the object under items.
+    const node = (held['type'] === 'array' ? held['items'] : held) as typeof held
     expect(node['additionalProperties']).toBe(false)
     expect(Object.keys(propertiesOf(node))).toEqual(value.fields.map((one) => one.name))
     expect(node['required']).toEqual(value.fields.filter((one) => !one.optional).map((one) => one.name))
   })
 
-  it('PlanActualPlacement (CM-13) is one alternative per T-019 row the table prints, each closed', () => {
-    const place = commands.find((command) => command.id === 'CM-13')?.values.find((value) => value.name === 'place')
-    const node = propertiesOf(alternativesOf('setTaskPlanActualState')[0] ?? {})['place'] ?? {}
-    const variants = (node['oneOf'] ?? []) as Json[]
-    expect(variants.map((one) => propertiesOf(one)['state'])).toEqual(place?.variants.map((variant) => ({ const: variant.tag })))
-    variants.forEach((one, at) => {
-      expect(one['additionalProperties']).toBe(false)
-      expect(Object.keys(propertiesOf(one))).toEqual(['state', ...(place?.variants[at]?.fields.map((field) => field.name) ?? [])])
-    })
+  // Spec: IMPS-2400
+  it('setTaskProgressStatus (CM-13) takes progressStatus as one name per T-019 row, the names of the schema definition the table prints, the dates beside it', () => {
+    const printed = commands.find((command) => command.id === 'CM-13')
+    const status = printed?.values.find((value) => value.name === 'progressStatus')
+    const alternative = alternativesOf('setTaskProgressStatus')[0] ?? {}
+    expect(status?.head).toContain('`ProgressStatus`')
+    const names = (DOCUMENT_SCHEMA.$defs['ProgressStatus']?.['enum'] ?? []) as string[]
+    expect(names).toHaveLength(specTable('T-019').rows.length)
+    expect(propertiesOf(alternative)['progressStatus']?.['enum']).toEqual(names)
+    expect(alternative['additionalProperties']).toBe(false)
+    expect(Object.keys(propertiesOf(alternative))).toEqual(['type', ...(printed?.values.map((value) => value.name) ?? [])])
   })
 })
 
@@ -222,8 +254,8 @@ describe('a value that writes a document column takes that column\'s shape in th
     ),
   )
 
-  it('more than 80 carried values write a column', () => {
-    expect(pointing.length).toBeGreaterThan(80)
+  it('more than 35 carried values write a column', () => {
+    expect(pointing.length).toBeGreaterThan(35)
   })
 
   it.each(pointing.map(([name, path, value]) => [`${name}.${path.join('.')}`, value.writes, name, path, value] as const))(
@@ -231,45 +263,85 @@ describe('a value that writes a document column takes that column\'s shape in th
     (_label, writes, name, path, value) => {
       let node: Json = alternativesOf(name)[0] ?? {}
       for (const step of path) node = propertiesOf(node)[step] ?? {}
-      expect(essence(node)).toEqual(essence(columnSchema(writes ?? ''), value.nonNull))
+      expect(essence(node)).toEqual(asCommandReads(essence(columnSchema(writes ?? ''), value.nonNull)))
     },
   )
 })
 
-describe('the published input refuses a command whose shape is off (schema level; the runtime refusal is DFC-2856)', () => {
-  const fadeIn = { kind: 'setTaskFadeInDays', taskUid: 12, fadeInDays: 3 }
+// Spec: IMPS-764, IV-14
+describe('a command date-time and day take what the conversion reads and refuse what it cannot read', () => {
+  const dateTime = new RegExp(COMMAND_READS[DOCUMENT_DATE_TIME] ?? '')
+  const day = new RegExp(COMMAND_READS[DOCUMENT_DAY] ?? '')
 
-  it('a well-formed bundle is accepted, by the tool input and by the commands resource', () => {
-    expect(acceptsRequest({ expectedStamp: STAMP, commands: [fadeIn] }), JSON.stringify(acceptsRequest.errors)).toBe(true)
-    expect(acceptsCommand(fadeIn), JSON.stringify(acceptsCommand.errors)).toBe(true)
-  })
-
-  it('the tool input refuses an item without a kind or with a kind table T-108 does not hold', () => {
-    expect(acceptsRequest({ expectedStamp: STAMP, commands: [{ taskUid: 12 }] })).toBe(false)
-    expect(acceptsRequest({ expectedStamp: STAMP, commands: [{ kind: 'setTaskFadeDays' }] })).toBe(false)
+  it.each([
+    '2027-01-04T09:00:00',
+    '2027-01-04T09:00:00Z',
+    '2027-01-04T09:00:00+05:30',
+    '2027-01-04T09:00:00+0545',
+    '2027-01-12T09:00:00-08:00',
+    '2027-01-04T09:00:00.500',
+    '2027-01-04T09:00:00.5+09:00',
+    '2027-01-04T09:00:00+14:00',
+  ])('a date-time %s is taken', (text) => {
+    expect(dateTime.test(text)).toBe(true)
   })
 
   it.each([
-    ['fadeInDays given as a string', { ...fadeIn, fadeInDays: '3' }],
-    ['a misspelt field', { kind: 'setTaskFadeInDays', taskUid: 12, fadeInDay: 3 }],
-    ['a field left out', { kind: 'setTaskFadeInDays', taskUid: 12 }],
-    ['an extra field', { ...fadeIn, days: 3 }],
-    ['a kind table T-108 does not hold', { kind: 'setTaskFadeDays', uid: 12, fadeInDays: 3 }],
-    ['both lag shapes at once', { kind: 'setDependencyLag', predecessorUid: 1, successorUid: 2, lagWorkingDays: 1, lagMinutes: 60, lagUnit: 'h' }],
-    ['a lag unit outside d, h and m', { kind: 'setDependencyLag', predecessorUid: 1, successorUid: 2, lagMinutes: 60, lagUnit: 'w' }],
-    ['a null start where the table says null is not taken', { kind: 'setTaskPlanDates', taskUid: 1, start: null, finish: '2026-04-08T17:00:00' }],
+    '2027-01-04T09:00:00+25:00',
+    '2027-01-04T09:00:00+09:60',
+    '2027-01-04T09:00:00+14:30',
+    '2027-01-04T09:00:00z',
+    '2027-01-04T09:00+09:00',
+    '2027-01-04 09:00:00',
+  ])('a date-time %s is refused', (text) => {
+    expect(dateTime.test(text)).toBe(false)
+  })
+
+  it('a day takes a written day with or without an offset and refuses a time or a broken offset', () => {
+    expect(['2027-01-18', '2027-01-18Z', '2027-01-18-08:00'].every((text) => day.test(text))).toBe(true)
+    expect(['2027-01-18T00:00:00', '2027-01-18+25:00'].some((text) => day.test(text))).toBe(false)
+  })
+
+  it('every command date-time and day in the published schema is one of the two read forms', () => {
+    const patterns = new Set([...JSON.stringify(COMMANDS_SCHEMA).matchAll(/"pattern":"(\^\\\\d\{4\}[^"]*)"/g)].map((one) => JSON.parse(`"${one[1]}"`) as string))
+    expect([...patterns].sort()).toEqual(Object.values(COMMAND_READS).sort())
+  })
+})
+
+describe('the published input refuses a command whose shape is off (schema level; the runtime refusal is DFC-2856)', () => {
+  const startSlope = { type: 'editTask', taskUid: 12, set: { grs: { startSlopeElapsedMinutes: 3 } } }
+
+  it('a well-formed bundle is accepted, by the tool input and by the commands resource', () => {
+    expect(acceptsRequest({ expectedStamp: STAMP, commands: [startSlope] }), JSON.stringify(acceptsRequest.errors)).toBe(true)
+    expect(acceptsCommand(startSlope), JSON.stringify(acceptsCommand.errors)).toBe(true)
+  })
+
+  it('the tool input refuses an item without a type or with a type table T-108 does not hold', () => {
+    expect(acceptsRequest({ expectedStamp: STAMP, commands: [{ taskUid: 12 }] })).toBe(false)
+    expect(acceptsRequest({ expectedStamp: STAMP, commands: [{ type: 'setTaskFadeDays' }] })).toBe(false)
+  })
+
+  it.each([
+    ['startSlopeElapsedMinutes given as a string', { ...startSlope, set: { grs: { startSlopeElapsedMinutes: '3' } } }],
+    ['a misspelt field', { type: 'editTask', taskUid: 12, set: { grs: { startSlopeMinute: 3 } } }],
+    ['a field left out', { type: 'editTask', set: { grs: { startSlopeElapsedMinutes: 3 } } }],
+    ['an extra field', { ...startSlope, days: 3 }],
+    ['a type table T-108 does not hold', { type: 'setTaskFadeDays', uid: 12, fadeInDays: 3 }],
+    ['both lag shapes at once', { type: 'setDependencyLag', predecessorUid: 1, successorUid: 2, lag: { type: 'workingDays', workingDays: 1, minutes: 60, displayUnit: 'hour' } }],
+    ['a lag unit outside day, hour and minute', { type: 'setDependencyLag', predecessorUid: 1, successorUid: 2, lag: { type: 'duration', minutes: 60, displayUnit: 'week' } }],
+    ['a null start where the table says null is not taken', { type: 'editTask', taskUid: 1, set: { start: null, finish: '2026-04-08T17:00:00' } }],
   ])('%s is refused', (_label, command) => {
-    // WHY: the tool input holds no keys of a command (AG-12 (8)); the shape is refused by the resource's schema only.
+    // Why: the tool input holds no keys of a command (AG-12 (8)); the shape is refused by the resource's schema only.
     expect(acceptsCommand(command)).toBe(false)
   })
 
   it('either lag shape alone is accepted', () => {
-    expect(acceptsCommand({ kind: 'setDependencyLag', predecessorUid: 1, successorUid: 2, lagWorkingDays: 1 })).toBe(true)
-    expect(acceptsCommand({ kind: 'setDependencyLag', predecessorUid: 1, successorUid: 2, lagMinutes: 60, lagUnit: 'h' })).toBe(true)
+    expect(acceptsCommand({ type: 'setDependencyLag', predecessorUid: 1, successorUid: 2, lag: { type: 'workingDays', workingDays: 1 } })).toBe(true)
+    expect(acceptsCommand({ type: 'setDependencyLag', predecessorUid: 1, successorUid: 2, lag: { type: 'duration', minutes: 60, displayUnit: 'hour' } })).toBe(true)
   })
 
   it('a request without its stamp, or with commands that are no list, is refused', () => {
-    expect(acceptsRequest({ commands: [fadeIn] })).toBe(false)
-    expect(acceptsRequest({ expectedStamp: STAMP, commands: fadeIn })).toBe(false)
+    expect(acceptsRequest({ commands: [startSlope] })).toBe(false)
+    expect(acceptsRequest({ expectedStamp: STAMP, commands: startSlope })).toBe(false)
   })
 })

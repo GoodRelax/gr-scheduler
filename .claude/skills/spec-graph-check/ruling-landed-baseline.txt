@@ -92,7 +92,7 @@
 # of the provisional dependency line), JDG-78 and JDG-107 stay open.
 #
 # RAISED 17 -> 19 on 2026-09-15, under the same day's approval: JDG-107 (the user parks E,
-# DFC-594, until it can be reproduced) and JDG-108 (the gap is the inter-task-group taskGroupGap S-12, not a
+# DFC-594, until it can be reproduced) and JDG-108 (the gap is the inter-task-group taskGroupGapPx S-12, not a
 # Lv gap, DFC-600) were recorded before the spec wave lands them. Lower it in each landing.
 #
 # RAISED 4 -> 17 on 2026-09-15, with the user's approval (asked in chat: raise and commit).
@@ -202,3 +202,4 @@
 # document can show. ⛔ A held line is a debt, not a permission, and it holds in
 # BOTH directions: a row that stops being a miss turns this file red, so an
 # exemption cannot rot. No row is held.
+HELD JDG-4734 the landing is .github/workflows/converter-differential.yml (commit 068db98f8); a CI workflow is not a path shape this check reads

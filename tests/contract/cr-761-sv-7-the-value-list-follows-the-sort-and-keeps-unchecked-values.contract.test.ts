@@ -1,38 +1,38 @@
-// CR-761 spec-only contract: a column filter's value list follows the sort and is made from the rows the word keeps (SV-7).
+// File: cr-761-sv-7-the-value-list-follows-the-sort-and-keeps-unchecked-values.contract.test: CR-761 spec-only contract: a column filter's value list follows the sort and is made from the rows the word keeps (SV-7).
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import type { DisplayLanguage, SearchPanelView } from '../../src/adapter/screen-renderer/screen-renderer'
+import type { DisplayLanguage, SearchWindowView } from '../../src/adapter/screen-renderer/screen-renderer'
 import {
-  searchPanelAfterFilterChange,
-  searchPanelAfterFilterEntry,
-  searchPanelFromSession,
-  searchPanelWithFilterOpened,
-  searchPanelWithTableViewsCleared,
+  searchWindowAfterFilterChange,
+  searchWindowAfterFilterEntry,
+  searchWindowFromSession,
+  searchWindowWithFilterOpened,
+  searchWindowWithTableViewsCleared,
   type SearchFilterChange,
-} from '../../src/adapter/screen-renderer/search-panel'
+} from '../../src/adapter/screen-renderer/search-window'
 import {
-  OPENED_DELAY_DIAGNOSTICS_REPORT,
-  delayDiagnosticsReportAfterEntry,
-  delayDiagnosticsReportAfterFilterChange,
-  delayDiagnosticsReportFromWindow,
-  type DelayDiagnosticsReportView,
-  type DelayDiagnosticsReportWindow,
-} from '../../src/adapter/screen-renderer/delay-diagnostics-report'
+  OPENED_DELAY_DIAGNOSIS_REPORT,
+  delayDiagnosisReportAfterEntry,
+  delayDiagnosisReportAfterFilterChange,
+  delayDiagnosisReportFromWindow,
+  type DelayDiagnosisReportView,
+  type DelayDiagnosisReportWindow,
+} from '../../src/adapter/screen-renderer/delay-diagnosis-report'
 import {
   OPENED_RESOURCE_LIST,
   resourceListAfterEntry,
   resourceListAfterFilterChange,
   resourceListFromWindow,
 } from '../../src/adapter/screen-renderer/resource-list'
-import type { DelayDiagnosticsReport, Schedule } from '../../src/entity/document-model/schedule/schedule'
+import type { DelayDiagnosisReport, ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import {
-  emptySearchPanelSession,
+  emptySearchWindowSession,
   type ScreenSession,
-  type SearchPanelSession,
+  type SearchWindowSession,
   type TableView,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { FakeElement, selfAndDescendants } from '../fixtures/fake-browser'
@@ -42,32 +42,32 @@ import { windowStage, type WindowStage } from './cr-731-window-stage'
 import { specTable, unbroken } from './spec-table'
 
 const SV_7_ORDER =
-  '⭐ 値の一覧は、その列で並べ替えている（`SV-8`）ときはその向きに、ほかの列で並べ替えているときと並べ替えていないときは昇順に並べ、比べ方は表の行を並べ替えるときと同じ（`SV-8`）、「（空白）」は向きによらず末尾とすること（MUST）'
-const SV_7_SOURCE = '⭐ 値の一覧は、語で残した行（`SV-4`）の値から作り、列のフィルタは当てないこと（MUST）'
-const SV_7_KEPT = '値のチェックを外しても、その値は一覧に残り、いつでもチェックし直せる。ほかの列のフィルタで表から外れた行の値も一覧に残る'
-const SV_7_BLANK_ITEM = '空のセルは「（空白）」の 1 項目。'
-const SV_8_STATUS = '状態の列（`SQ-5`）の昇順は 信用できない・要修正 → ボトルネック → ボトルネック経路 → 遅れ → 未着手 → 進行中 → 完了 → 中断・再開予定あり → 中断・再開日未定、降順はその逆'
-const SV_8_VISIBILITY = '表示の列（`SQ-10`）では並べ替えない —— 見出しに `IC-122` を置かない（`SV-7`）。'
-const T_347_STATUS = 'ステータスの欄の昇順は `DT-1` の順、降順はその逆。'
-const T_374_SAME = '⭐ 並べ替え・列のフィルタ・列の幅の変え方・見出し行の縦の固定は 表 T-346 の `RW-9` ・ `RW-10` と同じ作りとする。'
-const HIDDEN_VALUES_BLANK = '空のセルの項目（「（空白）」）は空の文字列。'
+  'フィルターの列で並べ替えている（`SV-8`）間、`GRS` は、値の一覧を並べ替えの向きに並べること。'
+const SV_7_SOURCE = '`GRS` は、値の一覧を、語で残した行（`SV-4`）の値から作ること。'
+const SV_7_KEPT = '`GRS` は、ほかの列のフィルターで表から外れた行の値も、値の一覧に残すこと。'
+const SV_7_BLANK_ITEM = '`GRS` は、空のセルを、値の一覧の「（空白）」の 1 項目にまとめること。'
+const SV_8_STATUS = '診断結果の列（`SQ-15`）で昇順に並べ替えたとき、`GRS` は、行を 表 T-347 の `DT-1` の順（信用できない・要修正 → 疑義 → 記載漏れ → ボトルネック → ボトルネック経路 → 遅れ → 遅延確定）に並べること。進捗ステータスの列（`SQ-5`）で昇順に並べ替えたとき、`GRS` は、行を 未着手 → 進行中 → 完了 → 中断・再開予定あり → 中断・再開日未定 の順に並べること。'
+const SV_8_VISIBILITY = '`GRS` は、表示の列（`SQ-10`）では並べ替えないこと。'
+const T_347_STATUS = '`GRS` は、診断結果の欄の昇順を `DT-1` の順、降順を `DT-1` の逆の順とすること。'
+const T_374_SAME = '`GRS` は、表 T-374 の表の並べ替え・列のフィルター・列の幅の変え方・見出し行の縦の固定を、表 T-346 の `RW-9` ・ `RW-10` と同じ作りとすること。'
+const HIDDEN_VALUES_BLANK = '空のセルの項目（「（空白）」）は `hiddenValues` に入れず、`isBlankHidden` が持つ。'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
-const SETTINGS_BOOK = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-settings.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const SETTINGS_BOOK = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-settings.md'), 'utf8'))
 
 const cellOf = (table: string, id: string, heading: string): string =>
   unbroken(found(specTable(table).rows.find((one) => one.id === id), `${table} ${id}`).by[heading] ?? '')
 
-// WHY: the dictionary is the spec's own file; a word is read from it, never retyped here.
+// Why: the dictionary is the spec's own file; a word is read from it, never retyped here.
 type Words = Record<DisplayLanguage, string>
-const WORDS = JSON.parse(readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8')) as Record<
+const WORDS = JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8')) as Record<
   string,
-  readonly { readonly part?: string; readonly rowId?: string; readonly text?: Words }[]
+  readonly { readonly part?: string; readonly specTableRowId?: string; readonly text?: Words }[]
 >
 const wordOf = (group: string, key: string, language: DisplayLanguage = 'ja'): string =>
-  found((WORDS[group] ?? []).find((one) => one.part === key || one.rowId === key)?.text, `the word ${group}/${key}`)[language]
+  found((WORDS[group] ?? []).find((one) => one.part === key || one.specTableRowId === key)?.text, `the word ${group}/${key}`)[language]
 
-const BLANK = wordOf('searchPanel', 'blank')
+const BLANK = wordOf('searchWindow', 'blank')
 
 describe('CR-761 -- the clauses this file is driven by', () => {
   it('T-330 SV-7 / SV-8, T-347, T-374 and the ColumnFilter row still read this way', () => {
@@ -81,30 +81,31 @@ describe('CR-761 -- the clauses this file is driven by', () => {
   })
 
   it('the dictionary words the cases read', () => {
-    expect(wordOf('searchPanel', 'blank', 'ja')).toBe('（空白）')
-    expect(wordOf('searchPanel', 'blank', 'en')).toBe('(Blanks)')
+    expect(wordOf('searchWindow', 'blank', 'ja')).toBe('（空白）')
+    expect(wordOf('searchWindow', 'blank', 'en')).toBe('(Blanks)')
   })
 })
 
 type Loose = Record<string, unknown>
 const TEMPLATE = JSON.parse(
-  readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as { readonly schedule: Loose }
-const firstOf = (key: string): Loose => ((TEMPLATE.schedule[key] as readonly Loose[])[0] ?? {}) as Loose
+  readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
+) as { readonly scheduleData: Loose }
+const firstOf = (key: string): Loose => ((TEMPLATE.scheduleData[key] as readonly Loose[])[0] ?? {}) as Loose
 const D = (day: string): string => `${day}T00:00:00`
+const AT = (day: string, time: string): string => `${day}T${time}:00`
 
-type State = 'notStarted' | 'inProgress' | 'finished' | 'resumePlanned' | 'resumeUnknown'
-
-const STATE_FIELDS: Readonly<Record<State, Loose>> = {
-  notStarted: { actualStart: null, stop: null, actualFinish: null, resume: null, resumeValid: null },
-  inProgress: { actualStart: D('2026-03-30'), stop: null, actualFinish: null, resume: null, resumeValid: null },
-  finished: { actualStart: D('2026-03-30'), stop: null, actualFinish: D('2026-04-08'), resume: null, resumeValid: null },
-  resumePlanned: { actualStart: D('2026-03-30'), stop: D('2026-04-02'), actualFinish: null, resume: D('2026-05-01'), resumeValid: true },
-  resumeUnknown: { actualStart: D('2026-03-30'), stop: D('2026-04-02'), actualFinish: null, resume: null, resumeValid: false },
+const THEME = { type: 'theme' }
+const BAR_STYLE: Loose = {
+  taskShape: 'rectangle',
+  fill: { color: THEME, opacityPercent: 100 },
+  stroke: { color: THEME, opacityPercent: 100, widthPx: 1 },
 }
+const named = (name: string): Loose => (name === '' ? {} : { name })
+const groupRow = (id: string, siblingIndex: number, name: string): Loose => ({ id, name, siblingIndex, style: { color: THEME } })
+const resourceRow = (uid: number, name: string): Loose => ({ uid, ...named(name), type: 1, isCostResource: false })
 
-// see T-019a, SV-8
-const STATUS_ASCENDING: readonly string[] = ['PS-1', 'PS-5', 'PS-2', 'PS-4', 'PS-3'].map((row) => wordOf('planActualStates', row))
+// Spec: T-019a, SV-8
+const STATUS_ASCENDING: readonly string[] = ['PS-1', 'PS-5', 'PS-2', 'PS-4', 'PS-3'].map((row) => wordOf('progressStatuses', row))
 
 const ANN = 101
 const BOB = 102
@@ -113,65 +114,60 @@ const CY = 103
 interface TaskSpec {
   readonly uid: number
   readonly name: string
-  readonly state: State
-  readonly percent: number | null
+  readonly actual: Loose
   readonly resources: readonly number[]
 }
 
-// WHY: three values and a blank per list show a reversal with the blank kept last;
-// the progress values sort differently as text and as numbers.
+// Why: three values and a blank per list show a reversal with the blank kept last; the progress values sort
+// differently as text and as numbers.
+// Spec: FR-012, PA-1, PA-2, PA-3, PA-4, PA-5
+// Why: each task stands in one T-019 row; the plans of uid 2 .. 5 hold 64, 56, 56 and 64 working hours.
 const TASKS: readonly TaskSpec[] = [
-  { uid: 1, name: 'Delta', state: 'notStarted', percent: 40, resources: [ANN] },
-  { uid: 2, name: 'Alpha', state: 'inProgress', percent: 7, resources: [BOB, ANN] },
-  { uid: 3, name: 'Charlie', state: 'finished', percent: 100, resources: [CY] },
-  { uid: 4, name: '', state: 'resumePlanned', percent: null, resources: [] },
-  { uid: 5, name: 'Bravo', state: 'resumeUnknown', percent: 25, resources: [BOB] },
+  // Why: not started reads 0% (IMPS-462).
+  { uid: 1, name: 'Delta', actual: {}, resources: [ANN] },
+  // Why: 4.5 of 64 hours is 7%.
+  { uid: 2, name: 'Alpha', actual: { actualStart: AT('2026-04-02', '08:00'), actualStop: AT('2026-04-02', '13:30') }, resources: [BOB, ANN] },
+  // Why: 56 of 56 hours is 100%.
+  { uid: 3, name: 'Charlie', actual: { actualStart: AT('2026-04-03', '08:00'), actualFinish: AT('2026-04-13', '17:00') }, resources: [CY] },
+  // Why: 22.5 of 56 hours is 40%.
+  {
+    uid: 4,
+    name: '',
+    actual: { actualStart: AT('2026-04-06', '08:00'), actualStop: AT('2026-04-08', '15:30'), isSuspended: true, plannedResume: D('2026-05-01') },
+    resources: [],
+  },
+  // Why: 16 of 64 hours is 25%.
+  { uid: 5, name: 'Bravo', actual: { actualStart: AT('2026-04-06', '08:00'), actualStop: AT('2026-04-07', '17:00'), isSuspended: true }, resources: [BOB] },
 ]
 const G_ONE = 'g-one'
 const G_TWO = 'g-two'
 
 const comment = (id: string, text: string, day: string, group: string): Loose => ({
   id,
-  leaderShapeKind: null,
-  text,
-  anchorDate: D(day),
-  anchorTaskGroupId: group,
-  bodyOffsetPx: null,
-  strokeColor: null,
-  strokeWidthPx: null,
-  fillColor: null,
-  fillTransparencyPercent: null,
-  textColor: null,
+  ...(text === '' ? {} : { text }),
+  style: { fill: { color: THEME, opacityPercent: 100 }, stroke: { color: THEME, widthPx: 1 }, font: { color: THEME, sizePx: 10 } },
+  leaderTarget: { type: 'freePoint', dateTime: D(day), taskGroupId: group, taskGroupTopOffsetPercent: 50 },
+  bodyOffsetPx: { dx: 0, dy: 0 },
 })
 
+const { statusDate: _templateStatusDate, ...TEMPLATE_PROJECT } = TEMPLATE.scheduleData['project'] as Loose
+
 const SEARCH_SCHEDULE = {
-  ...TEMPLATE.schedule,
-  // WHY: the template's status date makes these April tasks late (T-021b); without one SQ-5 lists the five T-019a states.
-  project: { ...(TEMPLATE.schedule.project as object), statusDate: null },
+  ...TEMPLATE.scheduleData,
+  // Why: the template's status date makes these April tasks late (T-021b); without one SQ-5 lists the five T-019a states.
+  project: TEMPLATE_PROJECT,
   tasks: TASKS.map((spec) => ({
-    ...firstOf('tasks'),
     uid: spec.uid,
-    parentTaskUid: null,
-    wbsOrder: spec.uid,
-    name: spec.name,
+    ...named(spec.name),
     start: D(`2026-04-0${spec.uid}`),
     finish: D(`2026-04-1${spec.uid}`),
     milestone: false,
-    percentComplete: spec.percent,
-    dependencies: [],
-    notes: null,
-    ...STATE_FIELDS[spec.state],
+    siblingIndex: spec.uid - 1,
+    ...spec.actual,
+    grs: { style: BAR_STYLE, taskGroupId: G_ONE },
   })),
-  taskGroups: [
-    { ...firstOf('taskGroups'), id: G_ONE, parentId: null, order: 0, name: 'Row', derivedFromTaskUid: null, treeState: 'expanded' },
-    { ...firstOf('taskGroups'), id: G_TWO, parentId: null, order: 1, name: 'Area', derivedFromTaskUid: null, treeState: 'expanded' },
-  ],
-  taskGroupMembers: TASKS.map((one) => ({ taskUid: one.uid, taskGroupId: G_ONE })),
-  resources: [
-    { ...firstOf('resources'), uid: ANN, name: 'Ann' },
-    { ...firstOf('resources'), uid: BOB, name: 'Bob' },
-    { ...firstOf('resources'), uid: CY, name: 'Cy' },
-  ],
+  taskGroups: [groupRow(G_ONE, 0, 'Row'), groupRow(G_TWO, 1, 'Area')],
+  resources: [resourceRow(ANN, 'Ann'), resourceRow(BOB, 'Bob'), resourceRow(CY, 'Cy')],
   assignments: TASKS.flatMap((task) => task.resources.map((resourceUid) => ({ taskUid: task.uid, resourceUid }))).map((one, at) => ({
     ...firstOf('assignments'),
     uid: 3000 + at,
@@ -183,40 +179,42 @@ const SEARCH_SCHEDULE = {
     comment('c-3', 'Note C', '2026-04-04', G_ONE),
     comment('c-4', '', '2026-04-05', G_TWO),
   ],
-  taskVisuals: [],
-  highlightBoxes: [],
-  taskOrigins: [],
-  baselineTasks: [],
-} as unknown as Schedule
+} as unknown as ScheduleData
+
+// Spec: IMPS-462
+// Why: the SQ-11 cell never stands empty (a task not started reads 0%), so its list holds no blank item.
+const SEARCH_PROGRESS: readonly string[] = ['0%', '7%', '25%', '40%', '100%']
+
+const STORED_COLUMN: Readonly<Record<string, string>> = { 'SQ-1': 'taskName', 'SQ-2': 'resourceNames', 'SQ-11': 'actualToPlannedDurationPercent' }
 
 interface Pane {
-  readonly panel: SearchPanelSession
+  readonly panel: SearchWindowSession
   readonly view: TableView
 }
 
-const TASK_PANEL: Pane = { panel: { ...emptySearchPanelSession, table: 'tasks' }, view: NO_VIEW }
-const COMMENT_PANEL: Pane = { panel: { ...emptySearchPanelSession, table: 'commentBoxes' }, view: NO_VIEW }
+const TASK_PANEL: Pane = { panel: { ...emptySearchWindowSession, table: 'tasks' }, view: NO_VIEW }
+const COMMENT_PANEL: Pane = { panel: { ...emptySearchWindowSession, table: 'commentBoxes' }, view: NO_VIEW }
 
-const viewOf = (pane: Pane, language: DisplayLanguage = 'ja'): SearchPanelView =>
-  found(searchPanelFromSession(sessionIn(language), pane.panel, pane.view, SEARCH_SCHEDULE, CANVAS), 'a view of a shown panel')
+const viewOf = (pane: Pane, language: DisplayLanguage = 'ja'): SearchWindowView =>
+  found(searchWindowFromSession(sessionIn(language), pane.panel, pane.view, SEARCH_SCHEDULE, CANVAS), 'a view of a shown panel')
 
-// WHY: IC-122 of an open column closes it (SV-7), so a column is opened from a pane with no filter open.
+// Why: IC-122 of an open column closes it (SV-7), so a column is opened from a pane with no filter open.
 const opened = (column: string, pane: Pane = TASK_PANEL): Pane => {
   const shut: Pane = { ...pane, panel: { ...pane.panel, filters: { ...pane.panel.filters, open: null } } }
   return {
-    panel: found(searchPanelWithFilterOpened(sessionIn('ja'), shut.panel, shut.view, column), `the panel after IC-122 on ${column}`),
+    panel: found(searchWindowWithFilterOpened(sessionIn('ja'), shut.panel, shut.view, column), `the panel after IC-122 on ${column}`),
     view: shut.view,
   }
 }
 
 const pressed = (pane: Pane, entry: string): Pane => ({
   panel: pane.panel,
-  view: found(searchPanelAfterFilterEntry(sessionIn('ja'), pane.panel, pane.view, entry as never, SEARCH_SCHEDULE), `the view after ${entry}`),
+  view: found(searchWindowAfterFilterEntry(sessionIn('ja'), pane.panel, pane.view, entry as never, SEARCH_SCHEDULE), `the view after ${entry}`),
 })
 
 const changed = (pane: Pane, change: SearchFilterChange): Pane => ({
   panel: pane.panel,
-  view: found(searchPanelAfterFilterChange(sessionIn('ja'), pane.panel, pane.view, change), `the view after ${JSON.stringify(change)}`),
+  view: found(searchWindowAfterFilterChange(sessionIn('ja'), pane.panel, pane.view, change), `the view after ${JSON.stringify(change)}`),
 })
 
 type MenuItem = { readonly value: string; readonly label: string; readonly isShown: boolean }
@@ -234,10 +232,10 @@ const unchecked = (items: readonly MenuItem[]): readonly string[] => items.filte
 
 const sortedBy = (column: string, direction: 'IC-123' | 'IC-124', pane: Pane = TASK_PANEL): Pane => pressed(opened(column, pane), direction)
 
-const taskUidsOf = (view: SearchPanelView): readonly number[] =>
+const taskUidsOf = (view: SearchWindowView): readonly number[] =>
   view.rows.map((row) => (row.target.kind === 'task' ? row.target.taskUid : -1))
 
-// WHY: the rows of the sorted column in their drawn order, one entry per distinct cell.
+// Why: the rows of the sorted column in their drawn order, one entry per distinct cell.
 function distinctCells(view: { columns: readonly { column: string }[]; rows: readonly { cells: readonly string[] }[] }, column: string): readonly string[] {
   const at = view.columns.findIndex((one) => one.column === column)
   const made: string[] = []
@@ -248,21 +246,21 @@ function distinctCells(view: { columns: readonly { column: string }[]; rows: rea
   return made
 }
 
-describe(`SV-7 「${SV_7_ORDER.slice(2, 60)}…」 -- Search Panel, tasks table`, () => {
+describe(`SV-7 「${SV_7_ORDER.slice(2, 60)}…」 -- Search Window, tasks table`, () => {
   it('with no sort every list is ascending by the SV-8 comparison, the blank last', () => {
     expect(labels(panelItems('SQ-1', TASK_PANEL))).toEqual(['Alpha', 'Bravo', 'Charlie', 'Delta', BLANK])
-    expect(labels(panelItems('SQ-11', TASK_PANEL))).toEqual(['7%', '25%', '40%', '100%', BLANK])
+    expect(labels(panelItems('SQ-11', TASK_PANEL))).toEqual(SEARCH_PROGRESS)
     expect(labels(panelItems('SQ-2', TASK_PANEL))).toEqual(['Ann', 'Bob', 'Cy', BLANK])
     expect(labels(panelItems('SQ-5', TASK_PANEL))).toEqual(STATUS_ASCENDING)
   })
 
   it.each([
     ['SQ-1', ['Delta', 'Charlie', 'Bravo', 'Alpha', BLANK]],
-    ['SQ-11', ['100%', '40%', '25%', '7%', BLANK]],
+    ['SQ-11', [...SEARCH_PROGRESS].reverse()],
     ['SQ-2', ['Cy', 'Bob', 'Ann', BLANK]],
   ] as const)('IC-124 on %s reverses its list and keeps the blank last', (column, expected) => {
     const sorted = sortedBy(column, 'IC-124')
-    expect(sorted.view.sort, 'premise: IC-124 sets a descending sort on the column').toEqual({ column, direction: 'descending' })
+    expect(sorted.view.columnSort, 'premise: IC-124 sets a descending sort on the column').toEqual({ column: STORED_COLUMN[column], direction: 'descending' })
     expect(labels(itemsOf(viewOf(sorted).filterMenu, column))).toEqual(expected)
     expect(labels(panelItems(column, sorted))).toEqual(expected)
   })
@@ -280,7 +278,7 @@ describe(`SV-7 「${SV_7_ORDER.slice(2, 60)}…」 -- Search Panel, tasks table`
     for (const column of ['SQ-1', 'SQ-11', 'SQ-5']) {
       for (const direction of ['IC-123', 'IC-124'] as const) {
         const sorted = sortedBy(column, direction)
-        const rows = distinctCells(viewOf(sorted), column).filter((one) => one !== '' && one !== wordOf('searchPanel', 'noName'))
+        const rows = distinctCells(viewOf(sorted), column).filter((one) => one !== '' && one !== wordOf('searchWindow', 'noName'))
         const list = labels(panelItems(column, sorted)).filter((one) => one !== BLANK)
         expect(list, `${column} ${direction}`).toEqual(rows)
       }
@@ -289,34 +287,34 @@ describe(`SV-7 「${SV_7_ORDER.slice(2, 60)}…」 -- Search Panel, tasks table`
 
   it('while another column is sorted descending, this column lists ascending', () => {
     const byName = sortedBy('SQ-1', 'IC-124')
-    expect(labels(panelItems('SQ-11', byName))).toEqual(['7%', '25%', '40%', '100%', BLANK])
+    expect(labels(panelItems('SQ-11', byName))).toEqual(SEARCH_PROGRESS)
     expect(labels(panelItems('SQ-2', byName))).toEqual(['Ann', 'Bob', 'Cy', BLANK])
     expect(labels(panelItems('SQ-5', byName))).toEqual(STATUS_ASCENDING)
   })
 
   it('a column sorted descending lists ascending again once the sort moves to another column', () => {
     const byProgress = sortedBy('SQ-11', 'IC-124')
-    expect(labels(panelItems('SQ-11', byProgress)), 'premise: reversed while sorted').toEqual(['100%', '40%', '25%', '7%', BLANK])
+    expect(labels(panelItems('SQ-11', byProgress)), 'premise: reversed while sorted').toEqual([...SEARCH_PROGRESS].reverse())
     const moved = sortedBy('SQ-1', 'IC-124', byProgress)
-    expect(moved.view.sort?.column, 'premise: one sorted column (SV-8)').toBe('SQ-1')
-    expect(labels(panelItems('SQ-11', moved))).toEqual(['7%', '25%', '40%', '100%', BLANK])
+    expect(moved.view.columnSort?.column, 'premise: one sorted column (SV-8)').toBe(STORED_COLUMN['SQ-1'])
+    expect(labels(panelItems('SQ-11', moved))).toEqual(SEARCH_PROGRESS)
   })
 
   it('after IC-153 the list is ascending again', () => {
-    const cleared = searchPanelWithTableViewsCleared(sortedBy('SQ-1', 'IC-124').panel, sortedBy('SQ-1', 'IC-124').view)
-    expect(cleared.view.sort, 'premise: IC-153 drops the sort').toBeNull()
+    const cleared = searchWindowWithTableViewsCleared(sortedBy('SQ-1', 'IC-124').panel, sortedBy('SQ-1', 'IC-124').view)
+    expect(cleared.view.columnSort, 'premise: IC-153 drops the sort').toBeUndefined()
     expect(labels(panelItems('SQ-1', cleared))).toEqual(['Alpha', 'Bravo', 'Charlie', 'Delta', BLANK])
   })
 })
 
-describe(`SV-7 「${SV_7_ORDER.slice(2, 60)}…」 -- Search Panel, comment box table`, () => {
+describe(`SV-7 「${SV_7_ORDER.slice(2, 60)}…」 -- Search Window, comment box table`, () => {
   it('IC-124 on the body reverses its list with the blank last; another sort and IC-153 bring it back ascending', () => {
     const ascending = ['Note A', 'Note B', 'Note C', BLANK]
     expect(labels(panelItems('SQ-7', COMMENT_PANEL))).toEqual(ascending)
     const sorted = sortedBy('SQ-7', 'IC-124', COMMENT_PANEL)
     expect(labels(panelItems('SQ-7', sorted))).toEqual(['Note C', 'Note B', 'Note A', BLANK])
     expect(labels(panelItems('SQ-7', sortedBy('SQ-8', 'IC-124', sorted)))).toEqual(ascending)
-    const cleared = searchPanelWithTableViewsCleared(sorted.panel, sorted.view)
+    const cleared = searchWindowWithTableViewsCleared(sorted.panel, sorted.view)
     expect(labels(panelItems('SQ-7', cleared))).toEqual(ascending)
   })
 
@@ -339,7 +337,7 @@ const valueOn = (column: string, label: string, pane: Pane): Pane => {
   return changed(there, { kind: 'value', column: column as never, value: item.value, isShown: true })
 }
 
-describe(`SV-7 「${SV_7_SOURCE.slice(2)}」 -- Search Panel`, () => {
+describe(`SV-7 「${SV_7_SOURCE.slice(2)}」 -- Search Window`, () => {
   it.each(VALUE_COLUMNS_OF_TASKS)('%s: the first value unchecked drops its rows, stays listed unchecked, and checks back', (column) => {
     const before = panelItems(column, TASK_PANEL)
     const first = found(before[0], `the first value of ${column}`).label
@@ -357,7 +355,7 @@ describe(`SV-7 「${SV_7_SOURCE.slice(2)}」 -- Search Panel`, () => {
   it('another column keeps the values whose rows the first filter removed (answer A)', () => {
     const off = valueOff('SQ-1', 'Alpha', TASK_PANEL)
     expect(taskUidsOf(viewOf(off)), 'premise: Alpha (the only 7%) is out of the table').not.toContain(2)
-    expect(labels(panelItems('SQ-11', off))).toEqual(['7%', '25%', '40%', '100%', BLANK])
+    expect(labels(panelItems('SQ-11', off))).toEqual(SEARCH_PROGRESS)
     expect(unchecked(panelItems('SQ-11', off))).toEqual([])
     const both = valueOff('SQ-11', '40%', off)
     expect(labels(panelItems('SQ-1', both))).toEqual(['Alpha', 'Bravo', 'Charlie', 'Delta', BLANK])
@@ -392,7 +390,11 @@ describe(`SV-7 「${SV_7_SOURCE.slice(2)}」 -- Search Panel`, () => {
 
   it(`ColumnFilter.hiddenValues: 「${HIDDEN_VALUES_BLANK}」 -- the blank item unchecked is held as the empty string`, () => {
     const off = valueOff('SQ-2', BLANK, TASK_PANEL)
-    expect(off.view.columnFilters.find((one) => one.column === 'SQ-2')?.hiddenValues).toEqual([''])
+    expect(off.view.columnFilters?.find((one) => one.column === STORED_COLUMN['SQ-2'])).toEqual({
+      type: 'values',
+      column: STORED_COLUMN['SQ-2'],
+      isBlankHidden: true,
+    })
     expect(taskUidsOf(viewOf(off))).not.toContain(4)
     expect(unchecked(panelItems('SQ-2', off))).toEqual([BLANK])
   })
@@ -412,74 +414,71 @@ describe(`SV-7 「${SV_7_SOURCE.slice(2)}」 -- Search Panel`, () => {
 
 const reportTask = (uid: number, name: string, start: string, extra: Loose = {}): Loose => ({
   uid,
-  name,
+  ...named(name),
   start: `${start}T08:00:00`,
   finish: `${start}T17:00:00`,
   milestone: false,
-  actualStart: null,
-  actualFinish: null,
-  percentComplete: 0,
+  grs: { style: BAR_STYLE, taskGroupId: G_ONE },
   ...extra,
 })
 
-// WHY: one row per DT-1 status; only Delta and Bravo carry an assignee, and task 6 has no name.
+// Why: one row per DT-1 status; only Delta and Bravo carry an assignee, and task 6 has no name.
+// Each plan is one 8-hour day, so the stops give 3.2 hours (40%), 2 hours (25%) and 34 minutes (7%) (FR-012, UF-75).
 const REPORT_SCHEDULE = {
   tasks: [
     reportTask(1, 'Alpha', '2026-03-02'),
-    reportTask(2, 'Bravo', '2026-01-05', { percentComplete: 40, actualStart: '2026-01-05T08:00:00' }),
-    reportTask(3, 'Charlie', '2026-02-02', { percentComplete: 25 }),
-    reportTask(4, 'Delta', '2026-01-01', { percentComplete: 7 }),
-    reportTask(5, 'Echo', '2026-01-01', { actualStart: '2026-01-01T08:00:00', actualFinish: '2026-01-09T17:00:00', percentComplete: 100 }),
+    reportTask(2, 'Bravo', '2026-01-05', { actualStart: '2026-01-05T08:00:00', actualStop: '2026-01-05T11:12:00' }),
+    reportTask(3, 'Charlie', '2026-02-02', { actualStart: '2026-02-02T08:00:00', actualStop: '2026-02-02T10:00:00' }),
+    reportTask(4, 'Delta', '2026-01-01', { actualStart: '2026-01-01T08:00:00', actualStop: '2026-01-01T08:34:00' }),
+    reportTask(5, 'Echo', '2026-01-01', { actualStart: '2026-01-01T08:00:00', actualFinish: '2026-01-01T17:00:00' }),
     reportTask(6, '', '2026-04-01'),
   ],
-  project: { minutesPerDay: null },
-  resources: [
-    { ...firstOf('resources'), uid: ANN, name: 'Ann' },
-    { ...firstOf('resources'), uid: BOB, name: 'Bob' },
-  ],
+  project: {},
+  resources: [resourceRow(ANN, 'Ann'), resourceRow(BOB, 'Bob')],
   assignments: [
     { ...firstOf('assignments'), uid: 3001, taskUid: 4, resourceUid: ANN },
     { ...firstOf('assignments'), uid: 3002, taskUid: 2, resourceUid: BOB },
   ],
-} as unknown as Schedule
+} as unknown as ScheduleData
 
-const QUANTITIES = { inheritedDelayMinutes: 480, selfDelayMinutes: 960, pushOutMinutes: 2400, terminalsReached: 2 }
+const QUANTITIES = { dependencyDelayMinutes: 480, internalDelayMinutes: 960, delayContributionMinutes: 2400, reachedEndTaskCount: 2 }
 
-const REPORT: DelayDiagnosticsReport = {
-  outcome: 'diagnosed',
+const REPORT: DelayDiagnosisReport = {
+  isDiagnosed: true,
   statusDate: '2026-01-02T00:00:00',
   findings: [
-    { row: 'VC-3', kind: 'contradiction', layer: 1, uid: 1, name: 'Alpha', values: { start: '2026-03-02' }, proposedActualFinish: null },
-    { row: 'VS-1', kind: 'suspicion', layer: 1, uid: 6, name: '', values: { percentComplete: 0 }, proposedActualFinish: null },
+    { findingReason: 'duplicateDependency', findingType: 'contradiction', fixStageIndex: 0, taskUid: 1, taskName: 'Alpha', values: { start: '2026-03-02' }, suggestedActualFinish: null },
+    { findingReason: 'dependencyBetweenParentAndChild', findingType: 'suspicion', fixStageIndex: 0, taskUid: 6, taskName: '', values: { start: '2026-04-01' }, suggestedActualFinish: null },
   ],
-  bottlenecks: [{ uid: 2, name: 'Bravo', ...QUANTITIES, path: [3, 2] }],
-  terminalPushOuts: [],
-  walls: [],
-  unreliableCount: 1,
-  markerStates: [
-    { uid: 1, row: 'DG-1' },
-    { uid: 2, row: 'DG-2' },
-    { uid: 3, row: 'DG-3' },
-    { uid: 4, row: 'DG-4' },
+  bottlenecks: [{ taskUid: 2, taskName: 'Bravo', ...QUANTITIES, bottleneckAncestorTaskUids: [3, 2] }],
+  endTaskDelays: [],
+  diagnosisBlockers: [],
+  unreliableTaskCount: 1,
+  diagnosisMarks: [
+    { taskUid: 1, diagnosisMark: 'unreliable' },
+    { taskUid: 2, diagnosisMark: 'bottleneck' },
+    { taskUid: 3, diagnosisMark: 'bottleneckPath' },
+    { taskUid: 4, diagnosisMark: 'delay' },
   ],
-  settledPushOuts: [{ uid: 5, name: 'Echo', ...QUANTITIES }],
+  finishedDelayContributions: [{ taskUid: 5, taskName: 'Echo', ...QUANTITIES }],
   derivedParentTasks: [],
-  lateDays: [],
-} as unknown as DelayDiagnosticsReport
+  delays: [],
+} as unknown as DelayDiagnosisReport
 
-// see DT-1
-const REPORT_STATUS_ASCENDING: readonly string[] = ['DG-1', 'DX-3', 'DG-2', 'DG-3', 'DG-4', 'DX-9'].map((row) => wordOf('delayReportStatuses', row))
+// Spec: DT-1
+// Why: the list holds the values the rows hold; no Task of REPORT is an omission (DK-2) alone.
+const REPORT_STATUS_ASCENDING: readonly string[] = ['DG-1', 'DK-1', 'DG-2', 'DG-3', 'DG-4', 'DX-9'].map((row) => wordOf('delayReportStatuses', row))
 
 interface ReportPane {
-  readonly window: DelayDiagnosticsReportWindow
+  readonly window: DelayDiagnosisReportWindow
   readonly view: TableView
 }
 
-const OPENED_REPORT: ReportPane = { window: OPENED_DELAY_DIAGNOSTICS_REPORT, view: NO_VIEW }
+const OPENED_REPORT: ReportPane = { window: OPENED_DELAY_DIAGNOSIS_REPORT, view: NO_VIEW }
 
-const reportViewOf = (pane: ReportPane, language: DisplayLanguage = 'ja'): DelayDiagnosticsReportView =>
+const reportViewOf = (pane: ReportPane, language: DisplayLanguage = 'ja'): DelayDiagnosisReportView =>
   found(
-    delayDiagnosticsReportFromWindow({ screen: { screenLanguage: language } } as unknown as ScreenSession, pane.window, pane.view, REPORT, REPORT_SCHEDULE, {
+    delayDiagnosisReportFromWindow({ screen: { screenLanguage: language } } as unknown as ScreenSession, 'Control', pane.window, pane.view, REPORT, REPORT_SCHEDULE, {
       canvas: CANVAS,
       textSizeStep: 1,
     }),
@@ -488,7 +487,7 @@ const reportViewOf = (pane: ReportPane, language: DisplayLanguage = 'ja'): Delay
 
 function reportAfter(pane: ReportPane, entry: string, column: string | null, language: DisplayLanguage = 'ja'): ReportPane {
   const after = found(
-    delayDiagnosticsReportAfterEntry(pane.window, pane.view, entry as never, column, { report: REPORT, schedule: REPORT_SCHEDULE, language }),
+    delayDiagnosisReportAfterEntry(pane.window, pane.view, entry as never, column, { report: REPORT, schedule: REPORT_SCHEDULE, language }),
     `the report after ${entry}`,
   )
   return { window: found(after.window, `the report window after ${entry}`), view: after.view }
@@ -508,7 +507,7 @@ const reportSorted = (column: string, direction: 'IC-123' | 'IC-124', pane: Repo
 function reportValue(column: string, label: string, isShown: boolean, pane: ReportPane): ReportPane {
   const there = reportOpened(column, pane)
   const item = found(itemsOf(reportViewOf(there).filterMenu, column).find((one) => one.label === label), `${label} in ${column}`)
-  return { window: there.window, view: delayDiagnosticsReportAfterFilterChange(there.window, there.view, { kind: 'value', column, value: item.value, isShown } as never) as TableView }
+  return { window: there.window, view: delayDiagnosisReportAfterFilterChange(there.window, there.view, { kind: 'value', column, value: item.value, isShown } as never) as TableView }
 }
 
 const reportUids = (pane: ReportPane): readonly number[] => reportViewOf(pane).rows.map((row) => (row.target.kind === 'task' ? row.target.taskUid : -1))
@@ -516,7 +515,7 @@ const reportUids = (pane: ReportPane): readonly number[] => reportViewOf(pane).r
 const REPORT_NAMES = ['Alpha', 'Bravo', 'Charlie', 'Delta', 'Echo', BLANK]
 const REPORT_PROGRESS = ['0%', '7%', '25%', '40%', '100%']
 
-describe('SV-7 order -- Delay Diagnostics Report, the diagnosis table (T-346 preface, T-347)', () => {
+describe('SV-7 order -- Delay Diagnosis Report, the diagnosis table (T-346 preface, T-347)', () => {
   it('with no sort the lists are ascending, the blank last, the status in the DT-1 order', () => {
     expect(labels(reportItems('DT-4'))).toEqual(REPORT_NAMES)
     expect(labels(reportItems('DT-3'))).toEqual(REPORT_PROGRESS)
@@ -530,6 +529,7 @@ describe('SV-7 order -- Delay Diagnostics Report, the diagnosis table (T-346 pre
     expect(labels(reportItems('DT-2', reportSorted('DT-2', 'IC-124')))).toEqual(['Bob', 'Ann', BLANK])
   })
 
+  // Spec: IMPS-642
   it(`「${T_347_STATUS}」 -- the status list follows the DT-1 order both ways`, () => {
     expect(labels(reportItems('DT-1', reportSorted('DT-1', 'IC-123')))).toEqual(REPORT_STATUS_ASCENDING)
     expect(labels(reportItems('DT-1', reportSorted('DT-1', 'IC-124')))).toEqual([...REPORT_STATUS_ASCENDING].reverse())
@@ -540,7 +540,7 @@ describe('SV-7 order -- Delay Diagnostics Report, the diagnosis table (T-346 pre
       for (const direction of ['IC-123', 'IC-124'] as const) {
         const sorted = reportSorted(column, direction)
         const view = reportViewOf(sorted) as unknown as Parameters<typeof distinctCells>[0]
-        const rows = distinctCells(view, column).filter((one) => one !== '' && one !== wordOf('searchPanel', 'noName'))
+        const rows = distinctCells(view, column).filter((one) => one !== '' && one !== wordOf('searchWindow', 'noName'))
         expect(labels(reportItems(column, sorted)).filter((one) => one !== BLANK), `${column} ${direction}`).toEqual(rows)
       }
     }
@@ -552,13 +552,13 @@ describe('SV-7 order -- Delay Diagnostics Report, the diagnosis table (T-346 pre
     const moved = reportSorted('DT-3', 'IC-123', byName)
     expect(labels(reportItems('DT-4', moved))).toEqual(REPORT_NAMES)
     const cleared = reportAfter(byName, 'IC-153', null)
-    expect(cleared.view.sort, 'premise: IC-153 drops the sort').toBeNull()
+    expect(cleared.view.columnSort, 'premise: IC-153 drops the sort').toBeUndefined()
     expect(labels(reportItems('DT-4', cleared))).toEqual(REPORT_NAMES)
   })
 })
 
-describe('SV-7 source -- Delay Diagnostics Report, the diagnosis table', () => {
-  it.each(['DT-1', 'DT-3', 'DT-4', 'DT-2'])('%s: the first value unchecked drops its rows, stays listed unchecked, and checks back', (column) => {
+describe('SV-7 source -- Delay Diagnosis Report, the diagnosis table', () => {
+  it.each(['DT-1', 'DT-11', 'DT-3', 'DT-4', 'DT-2'])('%s: the first value unchecked drops its rows, stays listed unchecked, and checks back', (column) => {
     const before = reportItems(column)
     const first = found(before[0], `the first value of ${column}`).label
     const off = reportValue(column, first, false, OPENED_REPORT)
@@ -601,23 +601,23 @@ describe('SV-7 source -- Delay Diagnostics Report, the diagnosis table', () => {
 describe('SV-7 「空のセルは「（空白）」の 1 項目」 -- the report labels its empty values (CR-761 part C)', () => {
   it.each(['ja', 'en'] as const)('DT-2: the row with no assignee is listed under the blank word (%s)', (language) => {
     const items = reportItems('DT-2', OPENED_REPORT, language)
-    expect(labels(items)).toContain(wordOf('searchPanel', 'blank', language))
-    expect(labels(items)[labels(items).length - 1]).toBe(wordOf('searchPanel', 'blank', language))
+    expect(labels(items)).toContain(wordOf('searchWindow', 'blank', language))
+    expect(labels(items)[labels(items).length - 1]).toBe(wordOf('searchWindow', 'blank', language))
     expect(labels(items)).not.toContain('')
   })
 
   it.each(['ja', 'en'] as const)('DT-4: the task with no name is listed under the blank word (%s)', (language) => {
     const items = reportItems('DT-4', OPENED_REPORT, language)
-    expect(labels(items)[labels(items).length - 1]).toBe(wordOf('searchPanel', 'blank', language))
+    expect(labels(items)[labels(items).length - 1]).toBe(wordOf('searchWindow', 'blank', language))
     expect(labels(items)).not.toContain('')
-    expect(labels(items)).not.toContain(wordOf('searchPanel', 'noName', language))
+    expect(labels(items)).not.toContain(wordOf('searchWindow', 'noName', language))
   })
 })
 
 const DEE = 104
 const UNNAMED = 105
 const RESOURCE_TASKS = [1, 2, 3, 4, 5, 6, 7, 8]
-// WHY: the scene of the CR's question Q1, plus one nameless resource for a blank name item.
+// Why: the scene of the CR's question Q1, plus one nameless resource for a blank name item.
 const PAIRS: readonly (readonly [number, number])[] = [
   [1, ANN], [2, ANN], [3, ANN],
   [1, BOB], [2, BOB], [3, BOB], [4, BOB], [5, BOB],
@@ -625,40 +625,20 @@ const PAIRS: readonly (readonly [number, number])[] = [
   [8, UNNAMED],
 ]
 const RESOURCE_SCHEDULE = {
-  ...TEMPLATE.schedule,
+  ...TEMPLATE.scheduleData,
   tasks: RESOURCE_TASKS.map((uid) => ({
-    ...firstOf('tasks'),
     uid,
-    parentTaskUid: null,
-    wbsOrder: uid,
     name: `Task ${String(uid)}`,
     start: D(`2026-04-0${String(uid)}`),
     finish: D(`2026-04-0${String(uid)}`),
     milestone: false,
-    percentComplete: 0,
-    dependencies: [],
-    notes: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
+    siblingIndex: uid - 1,
+    grs: { style: BAR_STYLE, taskGroupId: G_ONE },
   })),
-  resources: [
-    { ...firstOf('resources'), uid: ANN, name: 'Ann' },
-    { ...firstOf('resources'), uid: BOB, name: 'Bob' },
-    { ...firstOf('resources'), uid: DEE, name: 'Dee' },
-    { ...firstOf('resources'), uid: UNNAMED, name: '' },
-  ],
+  resources: [resourceRow(ANN, 'Ann'), resourceRow(BOB, 'Bob'), resourceRow(DEE, 'Dee'), resourceRow(UNNAMED, '')],
   assignments: PAIRS.map(([taskUid, resourceUid], at) => ({ ...firstOf('assignments'), uid: 3000 + at, taskUid, resourceUid })),
-  taskGroups: [{ ...firstOf('taskGroups'), id: G_ONE, parentId: null, order: 0, name: 'Row', derivedFromTaskUid: null, treeState: 'expanded' }],
-  taskGroupMembers: RESOURCE_TASKS.map((uid) => ({ taskUid: uid, taskGroupId: G_ONE })),
-  taskVisuals: [],
-  commentBoxes: [],
-  highlightBoxes: [],
-  taskOrigins: [],
-  baselineTasks: [],
-} as unknown as Schedule
+  taskGroups: [groupRow(G_ONE, 0, 'Row')],
+} as unknown as ScheduleData
 
 const UNASSIGNED = wordOf('resourceList', 'unassigned')
 
@@ -712,7 +692,7 @@ const listNames = (pane: ListPane): readonly string[] => {
 
 const LIST_NAMES_ASCENDING = ['Ann', 'Bob', 'Dee', UNASSIGNED, BLANK]
 
-describe('SV-7 order -- Resource List (FR-099: the Search Panel behaviour, T-370 / T-371)', () => {
+describe('SV-7 order -- Resource List (FR-099: the Search Window behaviour, T-370 / T-371)', () => {
   it('with no sort the lists are ascending, the counts by number (RQ-4), the blank last', () => {
     const names = labels(listItems('RQ-2'))
     expect(names[names.length - 1]).toBe(BLANK)
@@ -730,7 +710,7 @@ describe('SV-7 order -- Resource List (FR-099: the Search Panel behaviour, T-370
     for (const column of ['RQ-2', 'RQ-4']) {
       for (const direction of ['IC-123', 'IC-124'] as const) {
         const sorted = listSorted(column, direction)
-        const rows = distinctCells(listViewOf(sorted), column).filter((one) => one !== '' && one !== wordOf('searchPanel', 'noName'))
+        const rows = distinctCells(listViewOf(sorted), column).filter((one) => one !== '' && one !== wordOf('searchWindow', 'noName'))
         expect(labels(listItems(column, sorted)).filter((one) => one !== BLANK), `${column} ${direction}`).toEqual(rows)
       }
     }
@@ -743,7 +723,7 @@ describe('SV-7 order -- Resource List (FR-099: the Search Panel behaviour, T-370
     const moved = listSorted('RQ-2', 'IC-124', byCount)
     expect(labels(listItems('RQ-4', moved))).toEqual(['1', '2', '3', '5'])
     const cleared = listAfter(byCount, 'IC-153', null)
-    expect(cleared.view.sort, 'premise: IC-153 drops the sort').toBeNull()
+    expect(cleared.view.columnSort, 'premise: IC-153 drops the sort').toBeUndefined()
     expect(labels(listItems('RQ-4', cleared))).toEqual(['1', '2', '3', '5'])
   })
 })
@@ -769,7 +749,7 @@ describe('SV-7 source -- Resource List, the scene of CR-761 Q1 (answer A)', () =
     expect(labels(listItems('RQ-2', worded))).toEqual(['Ann'])
   })
 
-  // WHY: RQ-5 lists one task per item, and a row keeps while any of its tasks stays checked, so no row need drop there.
+  // Why: RQ-5 lists one task per item, and a row keeps while any of its tasks stays checked, so no row need drop there.
   it.each([
     ['RQ-2', true],
     ['RQ-3', true],
@@ -800,12 +780,12 @@ describe('SV-7 source -- Resource List, the scene of CR-761 Q1 (answer A)', () =
   })
 })
 
-// WHY: the fake browser raises no change event on a host check box, so one value is not unchecked here;
+// Why: the fake browser raises no change event on a host check box, so one value is not unchecked here;
 // the drawn IC-126 / IC-125 buttons stand in, and the system test unchecks one value.
 const fixView = (stage: WindowStage): { columns: readonly { column: string }[]; rows: readonly { cells: readonly string[] }[]; filterMenu: unknown } =>
-  found(stage.last().delayDiagnosticsReport, 'the report window view') as never
+  found(stage.last().delayDiagnosisReport, 'the report window view') as never
 
-// WHY: the drawn window swaps a table in place with the DOM's replaceWith, which the fake browser does not carry.
+// Why: the drawn window swaps a table in place with the DOM's replaceWith, which the fake browser does not carry.
 const fakePrototype = FakeElement.prototype as unknown as { replaceWith?: (this: FakeElement, ...nodes: FakeElement[]) => void }
 if (fakePrototype.replaceWith === undefined) {
   fakePrototype.replaceWith = function replaceWith(this: FakeElement, ...nodes: FakeElement[]): void {
@@ -841,7 +821,7 @@ const fixRowsOf = (stage: WindowStage, column: string): readonly string[] => {
   return view.rows.map((row) => row.cells[at] ?? '')
 }
 
-describe('T-374 「⭐ 並べ替え・列のフィルタ…は RW-9・RW-10 と同じ作り」 -- the fix proposals table', () => {
+describe('T-374 「⭐ 並べ替え・列のフィルター…は RW-9・RW-10 と同じ作り」 -- the fix proposals table', () => {
   it('premise: the proposals of the document hold three tasks and a blank before-value', async () => {
     const stage = await proposalsStage()
     expect(fixView(stage).columns.map((one) => one.column)).toContain('FM-5')

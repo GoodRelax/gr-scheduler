@@ -1,6 +1,6 @@
-// CR-752 (spec-only): RW-16 two fix rows on one Task, and the T-064 PI-1 call shapes of four names.
+// File: cr-752-call-shapes-and-two-fix-rows.contract.test: CR-752 (spec-only): RW-16 two fix rows on one Task, and the T-064 PI-1 call shapes of four names.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -9,8 +9,6 @@ import type { Document } from '../../src/entity/document-model/document/document
 import {
   actualInstantsOf,
   actualMinutesOf,
-  dayOf,
-  finishSideDayFrom,
   finishSideDayOf,
   plannedLengthMinutesOf,
   workingCalendarOf,
@@ -26,7 +24,7 @@ import {
   START_OF,
   commandsOf,
   dayTextIn,
-  findingRowsOf,
+  findingReasonRowsOf,
   heldOf,
   machineRows,
   oneRow,
@@ -40,12 +38,14 @@ import {
 } from './cr-731-stage'
 import { unbroken } from './spec-table'
 
-// WHY: the generated table T-064 (from published-entries.json) is read with its line breaks joined, as cr-749 does.
-const PUBLISHED = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-published-entries.md'), 'utf8'))
-const SOURCE = JSON.parse(readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'published-entries.json'), 'utf8')) as unknown
+// Why: the generated table T-064 (from published-entries.json) is read with its line breaks joined, as cr-749 does.
+const PUBLISHED = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-published-entries.md'), 'utf8'))
+const SOURCE = JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'published-entries.json'), 'utf8')) as unknown
 
-// WHY: the two openings the brief names, written as escapes so this file stays ASCII: "yobikata:" (how to call) and "ran:" (fields).
+// Why: the two openings the brief names, written as escapes so this file stays ASCII: "yobikata:" (how to call) and "ran:" (fields).
 const HOW_TO_CALL = '\u547c\u3073\u65b9:'
+// Why: CR-949 wrote the call shape of workingTimeCounterOf as a sentence on its caller, not as a call-shape line.
+const THE_CALLER = '\u547c\u3073\u51fa\u3057\u5143\u306f'
 const FIELDS = '\u6b04:'
 
 interface Member {
@@ -70,7 +70,7 @@ function memberNamed(name: string): Member {
   return found[0] as Member
 }
 
-// WHY: the printed entry of a name runs from its backticked name to the next full-width slash (U+FF0F) that opens a member.
+// Why: the printed entry of a name runs from its backticked name to the next full-width slash (U+FF0F) that opens a member.
 function printedEntryOf(name: string): string {
   const head = `\uff0f \`${name}\``
   const from = PUBLISHED.indexOf(head)
@@ -79,13 +79,13 @@ function printedEntryOf(name: string): string {
   return PUBLISHED.slice(from, next < 0 ? undefined : next)
 }
 
-// see PI-1
+// Spec: PI-1
 describe('T-064 PI-1 -- the generated table holds the call-shape sentences of the four names', () => {
   const CASES: readonly (readonly [string, string, readonly string[]])[] = [
-    ['workingTimeCounterOf', HOW_TO_CALL, ['`WorkingCalendar`', '`workingCalendarOf`']],
+    ['workingTimeCounterOf', THE_CALLER, ['`WorkingCalendar`', '`workingCalendarOf`']],
     ['WorkingTimeCounter', HOW_TO_CALL, ['`plannedLengthMinutes`', '`actualLengthMinutes`', '`Task`']],
-    ['finishSideDayFrom', HOW_TO_CALL, ['`dayOf`', '`finishSideDayOf`']],
-    ['DelayFixCheck', FIELDS, ['`key`', '`checked`', '`choice`', '`date`', '`DelayFixRow`', '`choices`', 'yyyy-mm-dd']],
+    ['finishSideDayOf', HOW_TO_CALL, ['`DefaultFinishHolder`']],
+    ['DelayFixCheck', FIELDS, ['`key`', '`checked`', '`choice`', '`date`', '`FixProposalRow`', '`choices`', 'yyyy-mm-dd']],
   ]
 
   it.each(CASES)('%s: the source has one such sentence, and the printed entry holds it word for word', (name, opening, words) => {
@@ -97,29 +97,29 @@ describe('T-064 PI-1 -- the generated table holds the call-shape sentences of th
   })
 })
 
-// WHY: a calendar the call shape names: the answer of workingCalendarOf for a document (the template calendar).
+// Why: a calendar the call shape names: the answer of workingCalendarOf for a document (the template calendar).
 const CALENDAR_DOCUMENT = documentOf(
   [
     { uid: 1, start: START_OF('2027-05-10'), finish: FINISH_OF('2027-05-14') },
     { uid: 2, start: START_OF('2027-05-17'), finish: FINISH_OF('2027-05-17'), milestone: true },
-    { uid: 3, start: START_OF('2027-05-10'), finish: FINISH_OF('2027-05-21'), actualStart: START_OF('2027-05-10'), stop: FINISH_OF('2027-05-12'), percentComplete: 30 },
-    { uid: 4, start: START_OF('2027-05-10'), finish: FINISH_OF('2027-05-21'), actualStart: START_OF('2027-05-11'), actualFinish: FINISH_OF('2027-05-19'), percentComplete: 100 },
+    { uid: 3, start: START_OF('2027-05-10'), finish: FINISH_OF('2027-05-21'), actualStart: START_OF('2027-05-10'), actualStop: FINISH_OF('2027-05-12') },
+    { uid: 4, start: START_OF('2027-05-10'), finish: FINISH_OF('2027-05-21'), actualStart: START_OF('2027-05-11'), actualFinish: FINISH_OF('2027-05-19') },
     { uid: 5, start: START_OF('2027-05-14'), finish: FINISH_OF('2027-05-18') },
   ],
   { statusDate: BEFORE_ALL },
 )
-const CALENDAR = workingCalendarOf(CALENDAR_DOCUMENT.schedule)
+const CALENDAR = workingCalendarOf(CALENDAR_DOCUMENT.scheduleData)
 const documentTask = (uid: number): Task => taskIn(CALENDAR_DOCUMENT, uid) as unknown as Task
 
-const looseTask = (fields: Partial<Record<'start' | 'finish' | 'actualStart' | 'stop' | 'actualFinish', string | null>>, milestone = false): Task =>
-  ({ start: null, finish: null, actualStart: null, stop: null, actualFinish: null, milestone, ...fields }) as unknown as Task
+const looseTask = (fields: Partial<Record<'start' | 'finish' | 'actualStart' | 'actualStop' | 'actualFinish', string | null>>, milestone = false): Task =>
+  ({ start: null, finish: null, actualStart: null, actualStop: null, actualFinish: null, milestone, ...fields }) as unknown as Task
 
 const actualByParts = (task: Task): number | null => {
   const instants = actualInstantsOf(CALENDAR, task)
   return instants === null ? null : actualMinutesOf(CALENDAR, instants[0], instants[1])
 }
 
-// see PI-1
+// Spec: PI-1
 describe('T-064 PI-1 workingTimeCounterOf -- called with one calendar, the answer of workingCalendarOf', () => {
   it('answers a counter that has the two members WorkingTimeCounter names', () => {
     const counter = workingTimeCounterOf(CALENDAR)
@@ -127,13 +127,13 @@ describe('T-064 PI-1 workingTimeCounterOf -- called with one calendar, the answe
     expect(typeof counter.actualLengthMinutes).toBe('function')
   })
 
-  // see FR-012
+  // Spec: FR-012
   it.each([1, 2, 3, 4, 5])('plannedLengthMinutes(task %i of the document) equals plannedLengthMinutesOf', (uid) => {
     const task = documentTask(uid)
     expect(workingTimeCounterOf(CALENDAR).plannedLengthMinutes(task)).toEqual(plannedLengthMinutesOf(CALENDAR, task))
   })
 
-  // see FR-012
+  // Spec: FR-012
   it('a milestone counts 0, and a five-day span counts more than a one-day span', () => {
     const counter = workingTimeCounterOf(CALENDAR)
     expect(counter.plannedLengthMinutes(documentTask(2))).toBe(0)
@@ -143,13 +143,13 @@ describe('T-064 PI-1 workingTimeCounterOf -- called with one calendar, the answe
     expect(fiveDays).toBe((oneDay as number) * 5)
   })
 
-  // see FR-011
+  // Spec: FR-011
   it.each([1, 3, 4])('actualLengthMinutes(task %i of the document) equals actualMinutesOf over actualInstantsOf', (uid) => {
     const task = documentTask(uid)
     expect(workingTimeCounterOf(CALENDAR).actualLengthMinutes(task)).toEqual(actualByParts(task))
   })
 
-  // see FR-011
+  // Spec: FR-011
   it('a finished task is counted to actualFinish, a started one to stop', () => {
     const counter = workingTimeCounterOf(CALENDAR)
     expect(counter.actualLengthMinutes(documentTask(3))).not.toBeNull()
@@ -167,36 +167,29 @@ describe('T-064 PI-1 workingTimeCounterOf -- called with one calendar, the answe
 
   it.each([
     ['a task not started', documentTask(1)],
-    ['an actual start that cannot be read', looseTask({ actualStart: 'not a date', stop: FINISH_OF('2027-05-12') })],
-    ['a stop that cannot be read', looseTask({ actualStart: START_OF('2027-05-10'), stop: 'not a date' })],
+    ['an actual start that cannot be read', looseTask({ actualStart: 'not a date', actualStop: FINISH_OF('2027-05-12') })],
+    ['a stop that cannot be read', looseTask({ actualStart: START_OF('2027-05-10'), actualStop: 'not a date' })],
     ['a started task with no stop', looseTask({ actualStart: START_OF('2027-05-10') })],
   ])('actualLengthMinutes gives null for %s (the ends of the actual cannot be read)', (_name, task) => {
     expect(workingTimeCounterOf(CALENDAR).actualLengthMinutes(task)).toBeNull()
   })
 })
 
-// see FR-054
-describe('T-064 PI-1 finishSideDayFrom -- called with the day dayOf gave, then the same text; answers what finishSideDayOf answers', () => {
+// Spec: FR-054, IMPS-766, IMPS-767
+// Why: CR-958 folded finishSideDayFrom into finishSideDayOf, called with the text and the holder of the default finish time.
+describe('T-064 PI-1 finishSideDayOf -- called with the text, then what holds the default finish time', () => {
   it.each([
-    START_OF('2027-05-10'),
-    FINISH_OF('2027-05-14'),
-    '2027-05-11T00:00:00',
-    '2027-06-01T00:00:00',
-    '2027-05-12',
-    '2027-05-12T00:00:30',
-    'not a date',
-    '',
-  ])('finishSideDayFrom(dayOf(%j), same text) equals finishSideDayOf of that text', (text) => {
-    expect(finishSideDayFrom(dayOf(text), text)).toEqual(finishSideDayOf(text))
-  })
-
-  it('midnight falls on the day before, a date without a time is the day itself', () => {
-    expect(finishSideDayFrom(dayOf('2027-05-11T00:00:00'), '2027-05-11T00:00:00')).toEqual({ year: 2027, month: 5, day: 10 })
-    expect(finishSideDayFrom(dayOf('2027-05-12'), '2027-05-12')).toEqual({ year: 2027, month: 5, day: 12 })
-  })
-
-  it('the day and the text may each be absent: with neither there is no day', () => {
-    expect(finishSideDayFrom(null, null)).toBeNull()
+    [START_OF('2027-05-10'), { year: 2027, month: 5, day: 10 }],
+    [FINISH_OF('2027-05-14'), { year: 2027, month: 5, day: 14 }],
+    ['2027-05-11T00:00:00', { year: 2027, month: 5, day: 10 }],
+    ['2027-06-01T00:00:00', { year: 2027, month: 5, day: 31 }],
+    ['2027-05-12', { year: 2027, month: 5, day: 12 }],
+    ['2027-05-12T00:00:30', { year: 2027, month: 5, day: 11 }],
+    ['not a date', null],
+    ['', null],
+    [null, null],
+  ])('%j covers up to %j', (text, day) => {
+    expect(finishSideDayOf(text, CALENDAR)).toEqual(day)
   })
 })
 
@@ -204,7 +197,7 @@ const INTEGRATION = 3
 const A = 1
 const B = 2
 
-// WHY: both predecessors finish on Friday 05-14 at 17:00 and the integration test starts on Wednesday 05-12 at 08:00,
+// Why: both predecessors finish on Friday 05-14 at 17:00 and the integration test starts on Wednesday 05-12 at 08:00,
 // so each FS line breaks the VC-15 formula (successor start >= predecessor finish + lag) on its own.
 const TWO_LATE_PREDECESSORS = (): Document =>
   documentOf(
@@ -237,20 +230,20 @@ interface KeyedRow extends FixRow {
 }
 
 const vc15RowsOf = (rows: readonly FixRow[]): readonly KeyedRow[] =>
-  rows.filter((one) => one.findingRow === 'VC-15' && one.taskUid === INTEGRATION) as unknown as readonly KeyedRow[]
+  rows.filter((one) => one.findingReasonRow === 'VC-15' && one.taskUid === INTEGRATION) as unknown as readonly KeyedRow[]
 
 const checkedCommands = (rows: readonly FixRow[]): readonly Loose[] =>
   commandsOf(rows.filter((one) => one.checked === true)) as unknown as readonly Loose[]
 
 const choose = (row: KeyedRow, choice: Choice) => ({ key: row.key, checked: true, choice: choice.key, date: null })
 
-// WHY: FA-15 names two commands, CM-11 for moving the successor and CM-37 for deleting the line; the choice that deletes
+// Why: FA-15 names two commands, setTaskPlanDates for moving the successor and CM-37 for deleting the line; the choice that deletes
 // the line is the one whose bundle holds the CM-37 command (deleteDependency, T-108). Its predecessor names the line.
 function deletingChoiceOf(document: Document, row: KeyedRow): { readonly choice: Choice; readonly predecessorUid: number } {
   const found: { choice: Choice; predecessorUid: number }[] = []
   for (const choice of row.choices ?? []) {
     const commands = checkedCommands(proposed(document, [choose(row, choice)]))
-    const deletions = commands.filter((one) => one['kind'] === 'deleteDependency')
+    const deletions = commands.filter((one) => one['type'] === 'deleteDependency')
     if (deletions.length === 1) found.push({ choice, predecessorUid: deletions[0]?.['predecessorUid'] as number })
   }
   if (found.length !== 1) throw new Error(`FA-15 row ${row.key}: expected one choice that deletes the line, got ${String(found.length)}`)
@@ -258,15 +251,15 @@ function deletingChoiceOf(document: Document, row: KeyedRow): { readonly choice:
 }
 
 const predecessorsOf = (document: Document, uid: number): number[] =>
-  (taskIn(document, uid)['dependencies'] as readonly Loose[]).map((one) => one['predecessorUid'] as number)
+  ((taskIn(document, uid)['predecessorLinks'] ?? []) as readonly Loose[]).map((one) => one['predecessorUid'] as number)
 
-// see VC-15
+// Spec: VC-15
 describe('T-310 VC-15 -- the scene: two late predecessors raise VC-15 twice on the integration test', () => {
   it('diagnoseDelay finds VC-15 twice', () => {
-    expect(findingRowsOf(TWO_LATE_PREDECESSORS()).filter((one) => one === 'VC-15')).toHaveLength(2)
+    expect(findingReasonRowsOf(TWO_LATE_PREDECESSORS()).filter((one) => one === 'VC-15')).toHaveLength(2)
   })
 
-  // see FA-15
+  // Spec: FA-15
   it('proposeDelayFixes gives two FA-15 rows on the integration test, each a choice of two, neither checked', () => {
     const rows = vc15RowsOf(proposed(TWO_LATE_PREDECESSORS()))
     expect(rows).toHaveLength(2)
@@ -279,7 +272,7 @@ describe('T-310 VC-15 -- the scene: two late predecessors raise VC-15 twice on t
   })
 })
 
-// see RW-16
+// Spec: RW-16
 describe('T-346 RW-16 -- a fix row is the observation, the Task, the column and the other Task of the line', () => {
   it('the two rows have different keys', () => {
     const [first, second] = vc15RowsOf(proposed(TWO_LATE_PREDECESSORS()))
@@ -314,7 +307,7 @@ describe('T-346 RW-16 -- a fix row is the observation, the Task, the column and 
 
     const commands = checkedCommands(again)
     expect(commands).toHaveLength(1)
-    expect(commands[0]).toMatchObject({ kind: 'deleteDependency', predecessorUid, successorUid: INTEGRATION })
+    expect(commands[0]).toMatchObject({ type: 'deleteDependency', predecessorUid, successorUid: INTEGRATION })
     const written_ = written(heldOf(document), commands as unknown as readonly DocumentCommand[]).document
     expect(predecessorsOf(written_, INTEGRATION)).toEqual([A, B].filter((one) => one !== predecessorUid))
   })
@@ -327,13 +320,13 @@ describe('T-346 RW-16 -- a fix row is the observation, the Task, the column and 
     const rows = proposed(document, [choose(first, firstDelete), choose(second, secondMove)])
     const commands = checkedCommands(rows)
     expect(commands).toHaveLength(2)
-    expect(commands.filter((one) => one['kind'] === 'deleteDependency')).toHaveLength(1)
-    expect(JSON.stringify(commands.find((one) => one['kind'] !== 'deleteDependency'))).toContain(String(INTEGRATION))
+    expect(commands.filter((one) => one['type'] === 'deleteDependency')).toHaveLength(1)
+    expect(JSON.stringify(commands.find((one) => one['type'] !== 'deleteDependency'))).toContain(String(INTEGRATION))
     expect(vc15RowsOf(rows).map((one) => one.key).sort()).toEqual([first.key, second.key].sort())
   })
 })
 
-// see PI-1
+// Spec: PI-1
 describe('T-064 PI-1 DelayFixCheck -- the fields key, checked, choice, date as the note states them', () => {
   it('a check whose checked, choice and date are null leaves the row as its default', () => {
     const document = TWO_LATE_PREDECESSORS()
@@ -355,7 +348,7 @@ describe('T-064 PI-1 DelayFixCheck -- the fields key, checked, choice, date as t
     expect((oneRow(proposed(document, [{ key: row.key, checked: null, choice: null, date: null }]), 'VC-3', 2) as unknown as KeyedRow).checked).toBe(true)
   })
 
-  // see FA-24
+  // Spec: FA-24
   it('date (yyyy-mm-dd) rewrites the suggested day of a date row (FA-24), and the bundle carries the rewritten day', () => {
     const document = FS_SUCCESSOR_STARTED()
     const row = oneRow(proposed(document), 'VO-3', 1) as unknown as KeyedRow

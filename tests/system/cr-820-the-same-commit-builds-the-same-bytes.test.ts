@@ -1,4 +1,4 @@
-// CR-820 spec-only tests (design-mcp-relay section 6): the same commit builds the same bytes; the demo zip carries serverSyncDemoBuiltAt.
+// File: cr-820-the-same-commit-builds-the-same-bytes.test: CR-820 spec-only tests (design-mcp-relay section 6): the same commit builds the same bytes; the demo zip carries serverSyncDemoBuiltAt.
 
 import { expect, test } from '@playwright/test'
 import { spawnSync } from 'node:child_process'
@@ -10,7 +10,7 @@ import { inflateRawSync } from 'node:zlib'
 
 const PAGE = join(process.cwd(), 'dist', 'index.html')
 const DEMO_ZIP = join(process.cwd(), 'dist-server-sync-demo', 'grs-server-sync-demo.zip')
-const BUNDLE = join(process.cwd(), 'dist-relay', 'grs-relay.mcpb')
+const BUNDLE = join(process.cwd(), 'dist-relay', 'gr-scheduler-relay.mcpb')
 const DEMO_BUILD = join(process.cwd(), 'demo', 'server-sync', 'build-demo.mjs')
 const VERSIONS_FILE = join(process.cwd(), 'tools', 'artifact-versions.json')
 const RELAY_VERSION_TOOL = join(process.cwd(), 'tools', 'relay_version.mjs')
@@ -30,7 +30,7 @@ interface ZipEntry {
   readonly data: Buffer
 }
 
-// WHY: a minimal reader instead of a zip library -- the repository has none; entries stay in central-directory order.
+// Why: a minimal reader instead of a zip library -- the repository has none; entries stay in central-directory order.
 function entriesOf(bytes: Buffer): ZipEntry[] {
   let end = -1
   for (let at = bytes.length - 22; at >= 0; at--) {
@@ -69,7 +69,7 @@ function entriesOf(bytes: Buffer): ZipEntry[] {
   return entries
 }
 
-// WHY: the DOS date and time hold calendar fields with no zone, so decoded as written they are UTC; seconds are kept in 2-second steps.
+// Why: the DOS date and time hold calendar fields with no zone, so decoded as written they are UTC; seconds are kept in 2-second steps.
 function dosToIso(date: number, time: number): string {
   const two = (n: number): string => String(n).padStart(2, '0')
   const year = 1980 + (date >> 9)
@@ -81,7 +81,7 @@ function dosToIso(date: number, time: number): string {
   return `${String(year)}-${two(month)}-${two(day)}T${two(hour)}:${two(minute)}:${two(second)}Z`
 }
 
-// WHY: a DOS time cannot hold an odd second, so the spec's rounding is down to the even second.
+// Why: a DOS time cannot hold an odd second, so the spec's rounding is down to the even second.
 function roundedDownToEven(builtAt: string): string {
   const seconds = Number(builtAt.slice(17, 19))
   return `${builtAt.slice(0, 17)}${String(seconds - (seconds % 2)).padStart(2, '0')}Z`
@@ -102,6 +102,7 @@ function demoBuiltAt(): string {
 
 const NO_PAGE = 'dist/index.html is missing: run `npm run build` first (the demo zip carries the built page)'
 
+// Spec: AG-12, FR-150
 test.describe('CR-820 the same commit builds the same bytes', () => {
   test.skip(!existsSync(PAGE), NO_PAGE)
   test.describe.configure({ mode: 'serial' })
@@ -138,8 +139,8 @@ test.describe('CR-820 the same commit builds the same bytes', () => {
   })
 })
 
-test('design 6 / CR-820: the built grs-relay.mcpb manifest version is buildVersion().semver of tools/artifact-versions.json', async () => {
-  test.skip(!existsSync(BUNDLE), 'dist-relay/grs-relay.mcpb is missing: run `npm run build:relay` first')
+test('design 6 / CR-820: the built gr-scheduler-relay.mcpb manifest version is buildVersion().semver of tools/artifact-versions.json', async () => {
+  test.skip(!existsSync(BUNDLE), 'dist-relay/gr-scheduler-relay.mcpb is missing: run `npm run build:relay` first')
   const tool = (await import(pathToFileURL(RELAY_VERSION_TOOL).href)) as { buildVersion: () => { builtAt: string; semver: string } }
   const wanted = tool.buildVersion()
   const manifestEntry = entriesOf(readFileSync(BUNDLE)).find((entry) => entry.name === 'manifest.json')

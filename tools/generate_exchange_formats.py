@@ -77,7 +77,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 SOURCE = os.path.join(ROOT, 'docs', 'spec', '01-04-requirements.md')
 OUT = os.path.join(ROOT, 'src', 'adapter', 'document-codec', 'exchange-formats.json')
-# The ScreenRenderer's copy. FR-096 (MUST) has the `Export Chooser` propose
+# The ScreenRenderer's copy. FR-096 (MUST) has the `Save As Dialog` propose
 # the document name with the chosen row's extension, RW-7 names the written
 # report with IO-8's, and LR-2 of table T-061 forbids that component reaching
 # into DocumentCodec's folder for either.
@@ -112,8 +112,8 @@ HEAD_MEDIA_TYPE = u'保存の選択面に渡す媒体の型'
 HEAD_OFFERED = u'`IC-2` に出す'
 HEAD_FIRST = u'先頭の非空白 1 文字'
 EM_DASH = u'—'
-INTAKE = u'取り込み'
-OUTWARD = u'書出'
+INTAKE = u'インポート'
+OUTWARD = u'エクスポート'
 OFFERED = u'出す'
 NOT_OFFERED = u'出さない'
 
@@ -248,7 +248,7 @@ def format_of(row):
         # ⛔ The em dash crosses as null and never as an empty string: an empty
         # extension is the tail of every file name, so it would match files
         # rather than none of them.
-        return {'rowId': row_id, 'extension': None, 'firstCharacter': None,
+        return {'specTableRowId': row_id, 'extension': None, 'firstCharacter': None,
                 'mediaType': None, 'offered': offered}
 
     extension = only_code_span(extension, row_id, 'extension')
@@ -264,7 +264,7 @@ def format_of(row):
         # A file format that only goes out. FR-096 (MUST) suggests a name from
         # this extension; OP-12 never judges the row, so it carries no second
         # side to be compared against and null is what says so.
-        return {'rowId': row_id, 'extension': extension, 'firstCharacter': None,
+        return {'specTableRowId': row_id, 'extension': extension, 'firstCharacter': None,
                 'mediaType': media_type, 'offered': offered}
 
     first = only_code_span(first, row_id, 'first non-blank character')
@@ -274,7 +274,7 @@ def format_of(row):
         sys.exit('generate_exchange_formats: %s of table %s writes %d '
                  'character(s) where the column holds one'
                  % (row_id, TABLE, len(first)))
-    return {'rowId': row_id, 'extension': extension, 'firstCharacter': first,
+    return {'specTableRowId': row_id, 'extension': extension, 'firstCharacter': first,
             'mediaType': media_type, 'offered': offered}
 
 
@@ -284,7 +284,7 @@ def read_formats():
     The one parse of the table: build() below, and the regions
     tools/generate_entity_types.py prints, both start from here.
     """
-    # @purity semi-pure-b
+    # @purity semi-pure-mutable
     table = spec_tables.read(REL_SOURCE, TABLE)
     for heading in (HEAD_ROW, HEAD_DIRECTION, HEAD_EXTENSION, HEAD_MEDIA_TYPE,
                     HEAD_OFFERED, HEAD_FIRST):
@@ -344,36 +344,36 @@ def read_formats():
 
 def build():
     """DocumentCodec's roster: the formats, as they are written out."""
-    # @purity semi-pure-b
+    # @purity semi-pure-mutable
     headings, formats = read_formats()
     # ⭐ THE HEADINGS ARE THE TABLE'S OWN, carried so the artifact says which
     # column each key came from.
-    columns = {'rowId': HEAD_ROW, 'extension': HEAD_EXTENSION,
+    columns = {'specTableRowId': HEAD_ROW, 'extension': HEAD_EXTENSION,
                'firstCharacter': HEAD_FIRST}
     for heading in columns.values():
         if heading not in headings:
             sys.exit('generate_exchange_formats: table %s lost a column' % TABLE)
-    carried = [{'rowId': f['rowId'], 'extension': f['extension'],
+    carried = [{'specTableRowId': f['specTableRowId'], 'extension': f['extension'],
                 'firstCharacter': f['firstCharacter']} for f in formats]
     return {'$comment': BANNER, 'columns': columns, 'formats': carried}
 
 
 def file_rows():
     """Every row that comes out as a FILE: (row id, extension, media type, offered)."""
-    # @purity semi-pure-b
+    # @purity semi-pure-mutable
     _headings, formats = read_formats()
-    return [(f['rowId'], f['extension'], f['mediaType'], f['offered'])
+    return [(f['specTableRowId'], f['extension'], f['mediaType'], f['offered'])
             for f in formats if f['extension'] is not None]
 
 
 def offered_rows():
     """The row ids FR-096 offers on IC-2, in the table's order."""
-    # @purity semi-pure-b
+    # @purity semi-pure-mutable
     return [row_id for row_id, _e, _m, offered in file_rows() if offered]
 
 
 def chooser_roster():
-    """What the `Export Chooser` offers, and every row that is a file.
+    """What the `Save As Dialog` offers, and every row that is a file.
 
     ⛔ IO-6 IS NOT AMONG EITHER and neither is IO-5: a row with no extension is
     not a file, so it has no name to propose. FR-096 (MUST NOT) keeps the
@@ -381,11 +381,11 @@ def chooser_roster():
     on IC-3 instead. ⛔ IO-8 is a file and is NOT offered: the offered column
     says so (CR-768), and RW-7 reads its extension from `files`.
     """
-    # @purity semi-pure-b
+    # @purity semi-pure-mutable
     rows = file_rows()
-    offered = [{'rowId': row_id, 'extension': extension}
+    offered = [{'specTableRowId': row_id, 'extension': extension}
                for row_id, extension, _m, is_offered in rows if is_offered]
-    files = [{'rowId': row_id, 'extension': extension}
+    files = [{'specTableRowId': row_id, 'extension': extension}
              for row_id, extension, _m, _o in rows]
     return {'$comment': CHOOSER_BANNER, 'formats': offered, 'files': files}
 

@@ -8,7 +8,7 @@
 // Windows only (the server is Windows PowerShell 5.1).
 
 import { spawn } from 'node:child_process'
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs'
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -23,6 +23,10 @@ const SMALL = 'sample-small-website-renewal.ja.json'
 // A Japanese name, spelled in escapes to keep the source ASCII (JDG-2595).
 const COPY = 'Demo Copy \u65e5\u672c\u8a9e.json'
 const OTHER = 'Three-Year Product Plan.json'
+// A GRS JSON 2.0.0 file whose first task holds slopes in elapsed minutes (1 day is 1440 minutes).
+const SLOPED = 'Sloped Task 2.0.0.json'
+const START_SLOPE = 1440
+const FINISH_SLOPE = 720
 
 const results = []
 function check(name, ok, detail = '') {
@@ -87,8 +91,8 @@ async function openedFileName(page) {
 
 // The answer GRS's own question gets when one shows (replace the unsaved document, or not).
 async function answerConfirmation(page, answer) {
-  const button = page.locator(`[data-role="Confirmation"] [data-confirmation-answer="${answer}"]`)
-  if (await button.count()) await pressCenter(page, `[data-role="Confirmation"] [data-confirmation-answer="${answer}"]`)
+  const button = page.locator(`[data-role="Confirmation Message"] [data-confirmation-answer="${answer}"]`)
+  if (await button.count()) await pressCenter(page, `[data-role="Confirmation Message"] [data-confirmation-answer="${answer}"]`)
 }
 
 async function pullFromServer(page, name) {
@@ -169,6 +173,33 @@ try {
   check('Ctrl+S updates the server file', updated, serverCalls.slice(-3).join(', '))
   check('the written file is JSON', (() => { try { JSON.parse(readFileSync(smallPath, 'utf8')); return true } catch { return false } })())
 
+  // GRS JSON 2.0.0: a file with slopes is served, opened, saved and opened again without losing them.
+  const slopedDoc = JSON.parse(readFileSync(smallPath, 'utf8'))
+  check('the sample on the server is GRS JSON 2.0.0', slopedDoc.grsJsonVersion === '2.0.0', String(slopedDoc.grsJsonVersion))
+  slopedDoc.scheduleData.tasks[0].grs.startSlopeElapsedMinutes = START_SLOPE
+  slopedDoc.scheduleData.tasks[0].grs.finishSlopeElapsedMinutes = FINISH_SLOPE
+  const slopedPath = join(dataDir, SLOPED)
+  writeFileSync(slopedPath, JSON.stringify(slopedDoc, null, 2))
+  const slopedServed = await page.evaluate(async (name) => (await fetch(`/api/files/${encodeURIComponent(name)}`)).text(), SLOPED)
+  check('GET serves the 2.0.0 file as it is on disk', slopedServed === readFileSync(slopedPath, 'utf8'))
+  const slopesOf = (path) => {
+    const grs = JSON.parse(readFileSync(path, 'utf8')).scheduleData.tasks[0].grs
+    return `${grs.startSlopeElapsedMinutes}/${grs.finishSlopeElapsedMinutes}`
+  }
+  await pullFromServer(page, SLOPED)
+  check('the 2.0.0 file opens', await waitFor(async () => (await openedFileName(page)) === SLOPED, 30_000, 'opened file name'), await openedFileName(page))
+  const slopedBefore = readFileSync(slopedPath, 'utf8')
+  await page.keyboard.press('Control+s')
+  check('Ctrl+S saves the 2.0.0 file', await waitFor(async () => readFileSync(slopedPath, 'utf8') !== slopedBefore, 30_000, 'the 2.0.0 file to change'))
+  check('the saved file is GRS JSON 2.0.0', JSON.parse(readFileSync(slopedPath, 'utf8')).grsJsonVersion === '2.0.0')
+  check('the saved file keeps both slopes', slopesOf(slopedPath) === `${START_SLOPE}/${FINISH_SLOPE}`, slopesOf(slopedPath))
+  await pullFromServer(page, SMALL)
+  check('another file opens in between', await waitFor(async () => (await openedFileName(page)) === SMALL, 30_000, 'opened file name'), await openedFileName(page))
+  await pullFromServer(page, SLOPED)
+  check('the saved 2.0.0 file opens again', await waitFor(async () => (await openedFileName(page)) === SLOPED, 30_000, 'opened file name'), await openedFileName(page))
+  await pullFromServer(page, SMALL)
+  await waitFor(async () => (await openedFileName(page)) === SMALL, 30_000, 'opened file name')
+
   // UC-4: Save As -> the red sixth choice -> another name (Japanese allowed, JDG-2595).
   await pressCenter(page, '[data-icon="IC-2"]')
   const sixth = page.locator('[data-grs-demo-server-save]')
@@ -195,7 +226,7 @@ try {
   await openServerSave(page)
   check('the name box holds the opened file name', (await nameBox.inputValue()) === COPY, await nameBox.inputValue())
   await page.locator('[data-grs-demo="confirm"]').click()
-  check('the same name asks before overwriting, as on the PC', await isShown(page.locator('[data-role="Confirmation"]')))
+  check('the same name asks before overwriting, as on the PC', await isShown(page.locator('[data-role="Confirmation Message"]')))
   await answerConfirmation(page, 'proceed')
   check('Save under the same name updates it', await waitFor(async () => statSync(join(dataDir, COPY)).mtimeMs !== copyTime, 30_000, 'mtime'))
 
@@ -204,7 +235,7 @@ try {
   await openServerSave(page)
   await nameBox.fill(OTHER)
   await page.locator('[data-grs-demo="confirm"]').click()
-  const asked = await isShown(page.locator('[data-role="Confirmation"]'))
+  const asked = await isShown(page.locator('[data-role="Confirmation Message"]'))
   check('another document asks before overwriting', asked)
   await answerConfirmation(page, 'cancel')
   await page.waitForTimeout(1_500)

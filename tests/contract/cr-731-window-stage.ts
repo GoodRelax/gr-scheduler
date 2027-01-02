@@ -1,4 +1,4 @@
-// CR-731 spec-only window bench: the shell over the real DOM surface, the drawn picture kept, the focus seam recorded, a click aimed at an element
+// File: cr-731-window-stage: CR-731 spec-only window bench: the shell over the real DOM surface, the drawn picture kept, the focus seam recorded, a click aimed at an element
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -17,6 +17,7 @@ import { FakeElement, byRole, descendants, stage, surfaceOf, wiringOf, type Stag
 import { pointerOf, SCREEN } from '../unit/cr-541-stage'
 import { settle, standInBrowser, standInFile, type StandInBrowser, type StandInFile } from './cr-610-file-flow-stage'
 import { bareAll, specTable } from './spec-table'
+import { shownAsSvg } from '../beneath-picture-svg'
 
 const EMPTY_DOCUMENT_TEXT = readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'empty-document.json'), 'utf8')
 
@@ -39,7 +40,7 @@ afterEach(() => {
   else GLOBAL['requestAnimationFrame'] = realRaf
 })
 
-const WINDOW_SURFACE = 'Delay Diagnostics Report'
+const WINDOW_SURFACE = 'Delay Diagnosis Report'
 
 function surfaceOf731(entry: string): string {
   const row = specTable('T-109').rows.find((one) => one.id === entry)
@@ -65,6 +66,8 @@ export interface WindowStage {
   inside(role: string): FakeElement | null
   need(role: string): FakeElement
   focusedRow(): string | null
+  // Why: DFC-3820 -- the window the DOM says holds the focus, as the shell reads it for the Esc rung (RG-16).
+  focusedWindow(): string | null
 }
 
 export async function windowStage(document: Document): Promise<WindowStage> {
@@ -75,15 +78,17 @@ export async function windowStage(document: Document): Promise<WindowStage> {
   }
   const built = stage({ 'App Header': SCREEN.appHeaderHeight })
   let held: ((row: string) => unknown) | null = null
-  // WHY: the report's word and its fix ticks (RW-3, RW-16) reach the shell only through this reader.
+  // Why: the report's word and its fix ticks (RW-3, RW-16) reach the shell only through this reader.
   let reportInput: (() => { readonly word: string | null; readonly changes: readonly unknown[] }) | null = null
+  let focusedWindow: (() => string | null) | null = null
   built.surface = domScreenSurface({
     ...wiringOf(built, { preference: 'light', hue: 214 }),
     holdFocusPropertyField: (focus) => {
       held = focus
     },
     holdWindowReaders: (readers) => {
-      reportInput = readers.readReportInput
+      reportInput = readers.takeReportInput
+      focusedWindow = readers.readFocusedWindow
     },
   })
   let aimed: FakeElement | null = null
@@ -98,7 +103,7 @@ export async function windowStage(document: Document): Promise<WindowStage> {
       drawn.showScreenView(view)
     },
     readFieldCommit: () => drawn.readFieldCommit(),
-    readFieldEditNotices: () => (drawn as unknown as { readFieldEditNotices?: () => unknown[] }).readFieldEditNotices?.() ?? [],
+    readFieldEditPhaseChanges: () => (drawn as unknown as { readFieldEditPhaseChanges?: () => unknown[] }).readFieldEditPhaseChanges?.() ?? [],
     readScreenPartAt: (x: number, y: number): ScreenPart | null => fakePart ?? drawn.readScreenPartAt(x, y),
   } as unknown as ScreenSurface
   let shown = ''
@@ -108,7 +113,7 @@ export async function windowStage(document: Document): Promise<WindowStage> {
   const emptied = documentFromJson(EMPTY_DOCUMENT_TEXT)
   if (!emptied.ok) throw new Error('the bundled empty document is not GRS JSON')
   const loop = frameLoop(
-    { showSvg: (svg: string) => void (shown = svg) } as never,
+    { showBeneathPicture: shownAsSvg((svg: string) => void (shown = svg)) } as never,
     document,
     SCREEN,
     {
@@ -118,7 +123,7 @@ export async function windowStage(document: Document): Promise<WindowStage> {
         asked.push(row)
         return held === null ? null : (held as (row: string) => unknown)(row)
       },
-      readDelayDiagnosticsReportInput: () => (reportInput === null ? { word: null, changes: [] } : reportInput()),
+      takeDelayDiagnosisReportInput: () => (reportInput === null ? { word: null, changes: [] } : reportInput()),
     } as never,
     fileSystemAccessFileStore(browser.environment),
     undefined,
@@ -162,7 +167,7 @@ export async function windowStage(document: Document): Promise<WindowStage> {
         taskGroupId: null,
         resourceUid: null,
         dividerPanel: null,
-        noticeDismissKey: null,
+        notificationDismissKey: null,
       } as unknown as ScreenPart
       await send(pointerOf('down', 500, 300))
       await send(pointerOf('up', 500, 300))
@@ -186,13 +191,14 @@ export async function windowStage(document: Document): Promise<WindowStage> {
       return view
     },
     svg: () => shown,
-    window: () => byRole(built.root(), 'Delay Diagnostics Report')[0] ?? null,
+    window: () => byRole(built.root(), 'Delay Diagnosis Report')[0] ?? null,
+    focusedWindow: () => focusedWindow?.() ?? null,
     inside: (role) => {
-      const window = byRole(built.root(), 'Delay Diagnostics Report')[0]
+      const window = byRole(built.root(), 'Delay Diagnosis Report')[0]
       return window === undefined ? null : (byRole(window, role)[0] ?? null)
     },
     need: (role) => {
-      const window = byRole(built.root(), 'Delay Diagnostics Report')[0]
+      const window = byRole(built.root(), 'Delay Diagnosis Report')[0]
       const found = window === undefined ? undefined : byRole(window, role)[0]
       if (found === undefined) throw new Error(`the window draws nothing under data-role="${role}"`)
       return found

@@ -1,12 +1,12 @@
-// DFC-3000 stage: the Help and the App Header built through public entries only, shared by DFC-3000 .. DFC-3006.
+// File: dfc-3000-help-stage: DFC-3000 stage: the Help and the App Header built through public entries only, shared by DFC-3000 .. DFC-3006.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import {
   screenViewFromRegions,
   type DisplayLanguage,
-  type HelpModal,
+  type HelpWindow,
   type ScreenView,
   type ScreenViewReadings,
 } from '../../src/adapter/screen-renderer/screen-renderer'
@@ -15,7 +15,7 @@ import {
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import type { ScreenRect, ScreenRegions } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { emptyScreenSession, type ScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
@@ -39,7 +39,7 @@ export const LANGUAGES: readonly DisplayLanguage[] = ['ja', 'en']
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
 
-export const REQUIREMENTS: string = unbroken(readFileSync(join(SPEC, '01-04-requirements.md'), 'utf8').replace(/\r\n/g, '\n'))
+export const REQUIREMENTS: string = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8').replace(/\r\n/g, '\n'))
 
 export function requirementText(uid: string): string {
   const at = REQUIREMENTS.indexOf(`**UID**: ${uid}\n`)
@@ -49,14 +49,14 @@ export function requirementText(uid: string): string {
 }
 
 interface Dictionary {
-  readonly icons: readonly { readonly rowId: string; readonly label: Words; readonly hint: Words }[]
-  readonly helpLinks?: readonly { readonly link: string; readonly rowId?: string; readonly text: Words }[]
+  readonly icons: readonly { readonly specTableRowId: string; readonly label: Words; readonly hint: Words }[]
+  readonly helpLinks?: readonly { readonly link: string; readonly specTableRowId?: string; readonly text: Words }[]
   readonly helpHeadings?: readonly { readonly block: string; readonly text: Words }[]
-  readonly assignments?: readonly { readonly rowId: string; readonly text: Words }[]
+  readonly assignments?: readonly { readonly specTableRowId: string; readonly text: Words }[]
 }
 
-// see FR-038
-export const DICTIONARY = JSON.parse(readFileSync(join(SPEC, '_source', 'display-words.json'), 'utf8')) as Dictionary
+// Spec: FR-038
+export const DICTIONARY = JSON.parse(readRepoFile(join(SPEC, '_source', 'display-words.json'), 'utf8')) as Dictionary
 
 export function linkWords(link: string, language: DisplayLanguage): string {
   const found = (DICTIONARY.helpLinks ?? []).find((one) => one.link === link)?.text[language]
@@ -64,9 +64,9 @@ export function linkWords(link: string, language: DisplayLanguage): string {
   return found
 }
 
-export function iconLabel(rowId: string, language: DisplayLanguage): string {
-  const found = DICTIONARY.icons.find((one) => one.rowId === rowId)?.label[language]
-  if (found === undefined) throw new Error(`the dictionary has no icon label ${rowId} in ${language}`)
+export function iconLabel(specTableRowId: string, language: DisplayLanguage): string {
+  const found = DICTIONARY.icons.find((one) => one.specTableRowId === specTableRowId)?.label[language]
+  if (found === undefined) throw new Error(`the dictionary has no icon label ${specTableRowId} in ${language}`)
   return found
 }
 
@@ -76,7 +76,7 @@ export function headingWords(block: string, language: DisplayLanguage): string {
   return found
 }
 
-// see S-350, S-459, S-583
+// Spec: S-350, S-459, S-583
 const T_206 = specTable('T-206')
 export function addressOf(id: string): string {
   const row = T_206.rows.find((one) => one.id === id)
@@ -87,14 +87,14 @@ export const DOWNLOAD_ADDRESS = addressOf('S-350')
 export const ABOUT_ADDRESS = addressOf('S-583')
 export const REPOSITORY_ADDRESS = addressOf('S-459')
 
-// see S-503
+// Spec: S-503
 const S_503 = specTable('T-236').rows.find((one) => one.id === 'S-503')
 export const LINK_INK = {
   light: bare(S_503?.by['明るいテーマ'] ?? '').toLowerCase(),
   dark: bare(S_503?.by['暗いテーマ'] ?? '').toLowerCase(),
 } as const
 
-// see T-109
+// Spec: T-109
 export interface IconRow {
   readonly id: string
   readonly surfaces: readonly string[]
@@ -117,7 +117,7 @@ const REGIONS: ScreenRegions = (() => {
   const rulerHeightPx = 48
   const titleWidth = 400
   const propertiesWidth = 300
-  const padding = SETTINGS_CONSTANTS.canvasPadding
+  const padding = SETTINGS_CONSTANTS.canvasPaddingPx
   const barThickness = 8
   const canvas = rect(0, headerHeight, width, height - headerHeight)
   const areaWidth = canvas.width - padding - titleWidth - propertiesWidth - barThickness
@@ -128,24 +128,15 @@ const REGIONS: ScreenRegions = (() => {
     taskGroupPanel: rect(canvas.x, canvas.y, titleWidth, canvas.height),
     timeRuler: rect(canvas.x + titleWidth, canvas.y, areaWidth, rulerHeightPx),
     propertiesPanel: rect(canvas.x + canvas.width - propertiesWidth, canvas.y, propertiesWidth, canvas.height),
-    taskGroupArea: rect(canvas.x + titleWidth, canvas.y + rulerHeightPx, areaWidth, areaHeight),
+    taskGroupLanes: rect(canvas.x + titleWidth, canvas.y + rulerHeightPx, areaWidth, areaHeight),
   }
 })()
 
 const SCHEDULE = {
-  project: { title: 'a document', themeHue: 214, uidHighWaterMark: 0, minutesPerDay: null },
-  calendars: [],
-  tasks: [],
-  resources: [],
-  assignments: [],
-  taskGroups: [],
-  taskGroupMembers: [],
-  taskVisuals: [],
-  commentBoxes: [],
-  highlightBoxes: [],
-  taskOrigins: [],
-  baselineTasks: [],
-} as unknown as Schedule
+  scheduleDataTimeZone: { utcOffset: '+00:00' },
+  highestIssuedUid: 0,
+  project: { title: 'a document' },
+} as unknown as ScheduleData
 
 const READINGS: ScreenViewReadings = {
   openedFileName: null,
@@ -157,11 +148,12 @@ const READINGS: ScreenViewReadings = {
   hintTargetDwellMs: 0,
   iconUnderPointer: null,
   commandPaletteAt: { x: 500, y: 300 },
+  isCommandPaletteAtDefaultCorner: true,
   themePreference: 'light',
   themeHue: 214,
   selectedTaskGroupIds: [],
   selectedResourceUids: [],
-  notices: [],
+  notifications: [],
   confirmation: null,
   taskGroupBoxes: [],
   scrollExtent: { contentWidth: 0, contentHeight: 0, visibleHeight: 0 },
@@ -174,11 +166,11 @@ const sessionWith = (screenLanguage: DisplayLanguage, helpLanguage: DisplayLangu
       ...emptyScreenSession.screen,
       screenLanguage,
       helpLanguage,
-      propertiesPanelContentState: {
+      currentPropertiesPanelContentState: {
         kind: 'selectionDisplayed',
         subject: { selection: emptySelection(), taskGroupIds: [] },
       },
-      ...(isHelpShown ? { helpDisplayState: { kind: 'shown', child: { kind: 'normal' } } } : {}),
+      ...(isHelpShown ? { currentHelpDisplayState: { kind: 'shown', child: { kind: 'normal' } } } : {}),
     },
   }) as unknown as ScreenSession
 
@@ -193,8 +185,8 @@ export function viewOf(screenLanguage: DisplayLanguage, helpLanguage: DisplayLan
   )
 }
 
-export function helpOf(helpLanguage: DisplayLanguage, screenLanguage: DisplayLanguage = helpLanguage): HelpModal {
-  const modal = viewOf(screenLanguage, helpLanguage, true).helpModal
+export function helpOf(helpLanguage: DisplayLanguage, screenLanguage: DisplayLanguage = helpLanguage): HelpWindow {
+  const modal = viewOf(screenLanguage, helpLanguage, true).helpWindow
   if (modal === undefined || modal === null) throw new Error('the help is open but the view carries no help')
   return modal
 }
@@ -212,7 +204,7 @@ export function drawnHelp(
   const view = viewOf(screenLanguage, helpLanguage, true)
   const built = wire({ preference, hue: 214 }, { 'App Header': 56 })
   surfaceOf(built).showScreenView(view)
-  return { built, help: oneByRole(built.root(), 'Help Modal') }
+  return { built, help: oneByRole(built.root(), 'Help Window') }
 }
 
 const declared = (element: FakeElement, name: string): string => {
@@ -230,7 +222,7 @@ export const anchorsIn = (root: FakeElement): FakeElement[] => selfAndDescendant
 export const anchorsTo = (root: FakeElement, address: string): FakeElement[] =>
   anchorsIn(root).filter((one) => hrefOf(one) === address)
 
-// WHY: color and text-decoration pass down the tree, so the nearest write at or above the anchor is what the reader sees.
+// Why: color and text-decoration pass down the tree, so the nearest write at or above the anchor is what the reader sees.
 function nearestStyle(element: FakeElement, property: string, stop: FakeElement): string {
   for (let at: FakeElement | null = element; at !== null; at = at.parentNode) {
     const written = styleMap(at).get(property)

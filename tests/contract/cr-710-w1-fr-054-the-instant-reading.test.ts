@@ -1,6 +1,6 @@
-// CR-710 wave 1 (spec-only): FR-054 reads a date-time as an instant, the finish side's 00:00:00 ends the day before, IV-10 compares instants.
+// File: cr-710-w1-fr-054-the-instant-reading.test: Contract tests: a date-time is read as an instant, a finish at 00:00:00 ends the day before, and IV-10 compares instants.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -15,25 +15,31 @@ import {
 import { MONDAY_TO_FRIDAY_WITH_SPANS, workingCalendarOver } from './cr-710-w1-stage'
 import { unbroken } from './spec-table'
 
-// see IV-10, CR-741
+// Spec: IV-10
 const WITHIN = workingCalendarOver({ working: MONDAY_TO_FRIDAY_WITH_SPANS })
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
-const DESIGN = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '05-07-design.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const DESIGN = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '05-07-design.md'), 'utf8'))
 
-// see FR-054
+// Spec: FR-054, IMPS-766, IMPS-767
 const CLAUSES = [
-  '日時は、字面の日付と時刻を、文書の日程データのタイムゾーン（`FR-156`）の現地の時刻として読むこと（MUST）。',
-  '時差を換算してはならない（MUST NOT）',
-  '保存する日時の最小単位は 1 分とすること（MUST）。',
-  '日時どうしが同じか・どちらが先かは、日付と時刻の対（瞬間）で比べること（MUST）。',
-  '取り込んだ終了の側の値が `00:00:00` のときは、字面どおりの瞬間と読むこと（MUST）',
-  '類推で終業の時刻へ補ってはならない（MUST NOT）。',
-  '開始の側はその瞬間の日、終了の側は 1 分前の瞬間の日とすること（MUST）',
-  '丸 1 日の範囲（表 T-350 の `WT-6` 〜 `WT-8`）は日として読み、その終わりの `23:59:00` はその日の終わりと読む。',
+  '`GRS` は、日時の字面の日付と時刻を、文書のスケジュールデータのタイムゾーン（`FR-156`）の現地の時刻として読むこと。',
+  '`GRS` は、時差を持たない日時の字を換算しないこと',
+  '`GRS` は、保存する日時の最小単位を 1 分とすること。',
+  '`GRS` は、日時の一致と前後を、日付と時刻の組が表す瞬間で判定すること。',
+  '要求が日での比較を指定するとき、`GRS` は、比較する日時を「瞬間が落ちる日」に直して日付を比べること。',
+  'インポートした終了の側の値が `00:00:00` のとき、`GRS` は、その値を字面どおりの瞬間と読むこと',
+  '`GRS` は、終了の側の `00:00:00` を類推で終業の時刻へ補わないこと。',
+  '`GRS` は、開始の側（表 T-350 の `WT-1`・`WT-3`）では開始の瞬間の日を使うこと。',
+  '`GRS` は、終了の側（`WT-2`・`WT-4`）で、2 つの日を使い分けること。',
+  '覆う最後の日は、終了の瞬間の 1 分前の日とする',
+  '見せる日は、終了の瞬間の日とする',
+  '`GRS` は、進行中と中断中の `Task.actualStop` と完了時の `Task.actualFinish` を終了の側、中断中の `Task.plannedResume` を開始の側として扱うこと。',
+  '`GRS` は、丸 1 日の範囲（`WT-6`・`WT-7`）と 1 つの日（`WT-8`）を暦の日として読むこと。',
+  '`GRS` は、丸 1 日の範囲の終わりが `23:59:00` でも `00:00:00` でも、終わりの字面の日を範囲に含めること。',
 ]
 
-// see IV-10
+// Spec: IV-10
 const IV_10 = '`start` と `finish` がともに非 `null` の `Task` で、`finish` が `start` より前でないこと'
 
 describe('the clauses these cases are built from still read as quoted', () => {
@@ -73,11 +79,11 @@ describe('FR-054: instantOf reads the written date and the written time as one v
     expect(instantAt('2026-01-07T08:00:00')).not.toBe(instantAt('2026-01-07T08:01:00'))
   })
 
-  it('does not convert a zone: a written offset or Z reads as the same wall clock', () => {
-    const plain = instantAt('2026-01-07T08:00:00')
-    expect(instantAt('2026-01-07T08:00:00Z')).toBe(plain)
-    expect(instantAt('2026-01-07T08:00:00+09:00')).toBe(plain)
-    expect(instantAt('2026-01-07T08:00:00-05:00')).toBe(plain)
+  // Spec: IMPS-764, IV-14
+  it('converts no zone: a GRS JSON date-time that ends in an offset or Z names no instant (IV-14, CR-920)', () => {
+    expect(instantOf('2026-01-07T08:00:00Z')).toBeNull()
+    expect(instantOf('2026-01-07T08:00:00+09:00')).toBeNull()
+    expect(instantOf('2026-01-07T08:00:00-05:00')).toBeNull()
   })
 
   it('reads nothing from null, from a month that does not exist or from an hour that does not exist', () => {
@@ -127,12 +133,12 @@ describe('FR-054: the day an instant falls on is the day itself on the start sid
     ['2028-03-01T00:00:00', day(2028, 2, 29)],
     ['2026-01-01T00:00:00', day(2025, 12, 31)],
   ])('%s finishes on %j', (text, expected) => {
-    expect(finishSideDayOf(text)).toEqual(expected)
+    expect(finishSideDayOf(text, { defaultFinishTime: '17:00:00' })).toEqual(expected)
   })
 
   it('gives no day for null or for a text that is not a date', () => {
-    expect(finishSideDayOf(null)).toBeNull()
-    expect(finishSideDayOf('not a date')).toBeNull()
+    expect(finishSideDayOf(null, { defaultFinishTime: '17:00:00' })).toBeNull()
+    expect(finishSideDayOf('not a date', { defaultFinishTime: '17:00:00' })).toBeNull()
   })
 })
 
@@ -149,9 +155,10 @@ describe('IV-10: a plan is reversed when the finish is earlier than the start as
     expect(isPlanReversed(WITHIN, { start, finish })).toBe(reversed)
   })
 
+  type Ends = Parameters<typeof isPlanReversed>[1]
   it('is not reversed while either end is missing', () => {
-    expect(isPlanReversed(WITHIN, { start: null, finish: '2026-01-07T08:00:00' })).toBe(false)
-    expect(isPlanReversed(WITHIN, { start: '2026-01-07T08:00:00', finish: null })).toBe(false)
-    expect(isPlanReversed(WITHIN, { start: null, finish: null })).toBe(false)
+    expect(isPlanReversed(WITHIN, { finish: '2026-01-07T08:00:00' } as unknown as Ends)).toBe(false)
+    expect(isPlanReversed(WITHIN, { start: '2026-01-07T08:00:00' } as unknown as Ends)).toBe(false)
+    expect(isPlanReversed(WITHIN, {} as unknown as Ends)).toBe(false)
   })
 })

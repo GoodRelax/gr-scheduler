@@ -1,4 +1,4 @@
-// CR-760 spec-only cases: readSearchRows (AM-25) answers the marker without the diagnosis and Task.milestone, and its MCP description sends exact delay analysis to readDelayDiagnostics (AM-19)
+// File: Search rows: reads the last diagnosis without starting a run.
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -14,7 +14,7 @@ import {
   diagnosisRowsOf,
   markerDocument,
   markerTask,
-  markerWithoutDiagnosis,
+  type State,
   readSearchRowsOf,
   searchShown,
   stageIn,
@@ -33,33 +33,41 @@ const descriptionOf = (name: string): string => {
 
 interface Row {
   readonly taskUid: number
-  readonly progressMarker: unknown
+  readonly diagnosisStatus: unknown
+  readonly progressStatus: unknown
   readonly milestone: unknown
+}
+
+const progressOf: Record<State, string> = {
+  'PS-1': 'notStarted', 'PS-2': 'finished', 'PS-3': 'suspendedWithoutResumeDate', 'PS-4': 'suspendedWithResumeDate', 'PS-5': 'inProgress',
 }
 
 const rowsOf = (stage: WindowStage): readonly Row[] =>
   readSearchRowsOf(agentApiOf(stage), '').taskRows.map((one) => ({
     taskUid: Number(one['taskUid']),
-    progressMarker: one['progressMarker'],
+    diagnosisStatus: one['diagnosisStatus'],
+    progressStatus: one['progressStatus'],
     milestone: one['milestone'],
   }))
 
-function expectMarkersWithoutDiagnosis(rows: readonly Row[]): void {
+function expectRows(rows: readonly Row[], statuses: ReadonlyMap<number, string> = new Map()): void {
   expect(rows.map((one) => one.taskUid).sort((a, b) => a - b)).toEqual(MARKER_TASKS.map((one) => one.uid).sort((a, b) => a - b))
   for (const row of rows) {
     const task = markerTask(row.taskUid)
-    expect(row.progressMarker, `${task.name}: the marker without the diagnosis`).toBe(markerWithoutDiagnosis(task))
+    expect(row.progressStatus, task.name).toBe(progressOf[task.state])
+    expect(row.diagnosisStatus, task.name).toBe(statuses.get(task.uid) ?? null)
     expect(row.milestone, `${task.name}: Task.milestone`).toBe(task.spec.milestone === true)
   }
 }
 
+// Spec: T-107, AM-25, AM-19, DG-1, DG-3
 describe('T-107 AM-25 / AM-19 -- the manuscript these cases read', () => {
-  it('AM-25 answers the status without the diagnosis, does no diagnosis, and points to readDelayDiagnostics', () => {
+  it('AM-25 uses the last diagnosis and points to readDelayDiagnosis', () => {
     const does = cellOf('T-107', 'AM-25', '何を担うか')
     for (const clause of [AM_25_STATUS, AM_25_NO_DIAGNOSIS, AM_25_POINTS_TO]) expect(does).toContain(clause)
   })
 
-  it('AM-19 is where the exact delay analysis is read, and says readSearchRows only compares with the status date', () => {
+  it('AM-19 describes the fresh analysis', () => {
     const does = cellOf('T-107', 'AM-19', '何を担うか')
     for (const clause of [AM_19_EXACT, AM_19_SEARCH_ONLY]) expect(does).toContain(clause)
   })
@@ -71,32 +79,36 @@ describe('T-107 AM-25 / AM-19 -- the manuscript these cases read', () => {
   })
 })
 
+// Spec: T-107, AM-25, PM-4, DG-1, DG-2, DG-3
 describe(`T-107 AM-25 readSearchRows -- ${AM_25_STATUS}`, () => {
-  it('without the diagnosis each task row carries progressMarker (PM-4 when late) and milestone', async () => {
-    expectMarkersWithoutDiagnosis(rowsOf(await stageIn(markerDocument(), 'ja')))
+  it('SCN-826 before diagnosis each task carries progress and a null diagnosis', async () => {
+    expectRows(rowsOf(await stageIn(markerDocument(), 'ja')))
   })
 
-  it('while the diagnosis is shown the rows are the same: no DG-1, DG-2 or DG-3 ever', async () => {
+  it('SCN-826 the last diagnosis is available with the Search Window closed', async () => {
     const stage = await stageIn(markerDocument(), 'ja')
     await stage.press('IC-107')
-    expect(stage.last().searchPanel ?? null, 'premise: the Search Panel is not needed for AM-25').toBeNull()
+    expect(stage.last().searchWindow ?? null, 'premise: the Search Window is not needed for AM-25').toBeNull()
     const rows = rowsOf(stage)
-    expect(rows.filter((one) => String(one.progressMarker).startsWith('DG-'))).toEqual([])
-    expectMarkersWithoutDiagnosis(rows)
+    const report = agentApiOf(stage).readDelayDiagnosis([], 100)
+    expect(report.diagnosisStatuses.length).toBeGreaterThan(0)
+    expectRows(rows, new Map(report.diagnosisStatuses.map((one) => [one.taskUid, one.diagnosisStatus])))
   })
 
-  it('with the Search Panel open beside the diagnosis, the panel shows DG rows and readSearchRows still does not', async () => {
+  it('SCN-826 the Search Window and API share the last diagnosis', async () => {
     const stage = await stageIn(markerDocument(), 'ja')
     await stage.press('IC-107')
     await searchShown(stage)
-    const glyphs = (stage.last().searchPanel?.rows ?? []).map((one) => String(one.glyph))
+    const glyphs = (stage.last().searchWindow?.rows ?? []).map((one) => String(one.glyph))
     expect(glyphs.some((one) => one.startsWith('DG-')), 'premise: the panel shows the diagnosis').toBe(true)
-    expectMarkersWithoutDiagnosis(rowsOf(stage))
+    const report = agentApiOf(stage).readDelayDiagnosis([], 100)
+    expectRows(rowsOf(stage), new Map(report.diagnosisStatuses.map((one) => [one.taskUid, one.diagnosisStatus])))
   })
 })
 
-describe('T-107 AM-25 -- the MCP description, printed from the English of the manuscript, sends exact analysis to readDelayDiagnostics', () => {
-  // WHY: design-mcp-relay.md 3.1 prints MCP descriptions from the `en` lines; the Japanese cell stays in the printed table.
+// Spec: T-107, AM-25
+describe('T-107 AM-25 -- the MCP description, printed from the English of the manuscript, sends exact analysis to readDelayDiagnosis', () => {
+  // Why: design-mcp-relay.md 3.1 prints MCP descriptions from the `en` lines; the Japanese cell stays in the printed table.
   it('the description of readSearchRows is the AM-25 English, line for line', () => {
     const description = descriptionOf('readSearchRows')
     const lines = englishLinesOf(manuscriptMember('readSearchRows').carries)
@@ -104,13 +116,14 @@ describe('T-107 AM-25 -- the MCP description, printed from the English of the ma
     for (const line of lines) expect(description).toContain(line)
   })
 
-  it('it says the status only compares dates, and names readDelayDiagnostics for the exact analysis', () => {
+  it('it distinguishes the last diagnosis from a fresh analysis', () => {
     const description = descriptionOf('readSearchRows')
-    expect(description).toContain('only compares dates with the status date')
-    expect(description).toContain('readDelayDiagnostics')
+    expect(description).toContain('readSearchRows runs no Delay Diagnosis')
+    expect(description).toContain('lastDiagnosisState')
+    expect(description).toContain('readDelayDiagnosis')
   })
 
-  it('the description of readDelayDiagnostics says it is the exact analysis', () => {
-    expect(descriptionOf('readDelayDiagnostics')).toContain('the only exact delay analysis')
+  it('the description of readDelayDiagnosis says it is the exact analysis', () => {
+    expect(descriptionOf('readDelayDiagnosis')).toContain('the only exact delay analysis')
   })
 })

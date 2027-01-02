@@ -47,7 +47,7 @@ tbl-glossary.md/T:T-104 K-130 + tbl-glossary.md/T:T-104 K-28 + tbl-glossary.md/T
 tbl-glossary.md/T:T-104 K-128 + tbl-glossary.md/T:T-104 K-19
 tbl-glossary.md/T:T-104 K-126 + tbl-glossary.md/T:T-104 K-127
 01-04-requirements.md/T:T-266 GA-14 + 01-04-requirements.md/T:T-266 GA-9
-01-04-requirements.md/FR-109 + 01-04-requirements.md/FR-110
+01-04-requirements.md/FR-109 + 01-04-requirements.md/FR-110 + 01-04-requirements.md/T:T-746
 01-04-requirements.md/T:T-051 HF-12 + 01-04-requirements.md/T:T-051 HF-20
 tbl-settings.md/T:T-205 S-83 + tbl-settings.md/T:T-205 S-84
 tbl-settings.md/T:T-212 S-124 + tbl-settings.md/T:T-212 S-439
@@ -59,7 +59,7 @@ tbl-settings.md/T:T-206 S-366 + tbl-settings.md/T:T-206 S-367
 tbl-settings.md/T:T-206 S-247 + tbl-settings.md/T:T-206 S-365
 01-04-requirements.md/T:T-023a PTD-4 + 01-04-requirements.md/T:T-023a PTD-7
 tbl-settings.md/T:T-333 S-431 + tbl-settings.md/T:T-333 S-432
-tbl-glossary.md/T:T-109 IC-129 + tbl-glossary.md/T:T-109 IC-130 + tbl-glossary.md/T:T-109 IC-131
+tbl-glossary.md/T:T-109 IC-129 + tbl-glossary.md/T:T-109 IC-130
 tbl-glossary.md/T:T-109 IC-123 + tbl-glossary.md/T:T-109 IC-124
 tbl-glossary.md/T:T-109 IC-125 + tbl-glossary.md/T:T-109 IC-126
 tbl-settings.md/T:T-206 S-242 + tbl-settings.md/T:T-206 S-437
@@ -70,3 +70,12 @@ tbl-settings.md/T:T-236 S-327 + tbl-settings.md/T:T-236 S-386
 01-04-requirements.md/FR-038 + 01-04-requirements.md/FR-066
 tbl-glossary.md/T:T-104 K-143 + tbl-glossary.md/T:T-104 K-71
 tbl-glossary.md/T:T-109 IC-159 + tbl-glossary.md/T:T-109 IC-160
+01-04-requirements.md/T:T-076 EP-19 + tbl-glossary.md/T:T-103 U-56
+01-04-requirements.md/T:T-266 GA-7 + 01-04-requirements.md/T:T-266 GA-8
+01-04-requirements.md/T:T-681 + tbl-glossary.md/T:T-103 U-60 + tbl-glossary.md/T:T-103 U-61 + tbl-glossary.md/T:T-103 U-62
+tbl-glossary.md/T:T-103 U-56 + tbl-glossary.md/T:T-103 U-57
+01-04-requirements.md/T:T-076 EP-17 + tbl-glossary.md/T:T-103 U-55
+tbl-glossary.md/T:T-104 K-94 + tbl-glossary.md/T:T-104 K-95
+tbl-glossary.md/T:T-103 U-72 + tbl-glossary.md/T:T-103 U-73
+01-04-requirements.md/T:T-764 EX-29 + 01-04-requirements.md/T:T-764 EX-30
+01-04-requirements.md/T:T-019a PS-3 + 01-04-requirements.md/T:T-019a PS-4

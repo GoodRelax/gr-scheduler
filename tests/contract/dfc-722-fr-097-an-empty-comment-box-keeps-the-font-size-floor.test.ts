@@ -1,4 +1,4 @@
-// DFC-722: an empty or null comment body gives a box no smaller than its font size in width and height (FR-097).
+// File: dfc-722-fr-097-an-empty-comment-box-keeps-the-font-size-floor.test: DFC-722: an empty or null comment body gives a box no smaller than its font size in width and height (FR-097).
 
 import { describe, expect, it } from 'vitest'
 
@@ -8,13 +8,18 @@ const FONT_SIZE_OF = { S: 'S-121', M: 'S-122', L: 'S-123' } as const
 
 const floorOf = (_scale: keyof typeof FONT_SIZE_OF): number => Number(cellOf('T-217', 'S-624', '既定').replace(/[^\d.]/g, ''))
 
+const PRESET_OF = { S: 'small', M: 'medium', L: 'large' } as const
+
 const box = (text: string | null) => ({
   id: 'c1',
-  leaderShapeKind: 'calloutBox',
-  text,
-  anchorDate: '2026-03-10',
-  anchorTaskGroupId: 'g1',
-  bodyOffsetPx: null,
+  ...(text === null ? {} : { text }),
+  style: {
+    fill: { color: { type: 'theme' }, opacityPercent: 100 },
+    stroke: { color: { type: 'theme' }, widthPx: 1 },
+    font: { color: { type: 'theme' }, sizePx: 10 },
+  },
+  leaderTarget: { type: 'freePoint', dateTime: '2026-03-10', taskGroupId: 'g1', taskGroupTopOffsetPercent: 50 },
+  bodyOffsetPx: { dx: 0, dy: 0 },
 })
 
 interface Body {
@@ -26,7 +31,7 @@ const bodyOf = (text: string | null, fontSizeStep: keyof typeof FONT_SIZE_OF): B
   const scene = sceneOf({
     tasks: [taskOf({ uid: 1, name: 'only', start: day(2), finish: day(8) })],
     commentBoxes: [box(text)],
-    settings: { fontSizeStep },
+    settings: { fontSizePreset: PRESET_OF[fontSizeStep] },
   })
   const found = (scene.geometry as unknown as { commentBoxes: readonly { body: Body }[] }).commentBoxes[0]
   if (found === undefined) throw new Error('the comment box was not drawn')
@@ -36,6 +41,7 @@ const bodyOf = (text: string | null, fontSizeStep: keyof typeof FONT_SIZE_OF): B
 describe('DFC-722: an empty or null body is no smaller than the font size (FR-097, S-624)', () => {
   for (const scale of ['S', 'M', 'L'] as const) {
     for (const [name, text] of [['empty', ''], ['null', null]] as const) {
+      // Spec: IMPS-1029
       it(`FR-097 a ${name} body is at least the S-624 font size wide at fontSizeStep ${scale}`, () => {
         expect(bodyOf(text, scale).width).toBeGreaterThanOrEqual(floorOf(scale))
       })
@@ -47,11 +53,11 @@ describe('DFC-722: an empty or null body is no smaller than the font size (FR-09
   }
 
   for (const coefficient of [0.3, 1]) {
-    it(`FR-097 the floor does not move with S-30 labelCoef ${coefficient} (MUST NOT use a full-width character)`, () => {
+    it(`FR-097 the floor does not move with S-30 halfWidthCharWidthOfFont ${coefficient} (MUST NOT use a full-width character)`, () => {
       const scene = sceneOf({
         tasks: [taskOf({ uid: 1, name: 'only', start: day(2), finish: day(8) })],
         commentBoxes: [box('')],
-        settings: { labelCoef: coefficient },
+        settings: { halfWidthCharWidthOfFont: coefficient },
       })
       const found = (scene.geometry as unknown as { commentBoxes: readonly { body: Body }[] }).commentBoxes[0]
       expect(found?.body.width).toBeGreaterThanOrEqual(floorOf('M'))

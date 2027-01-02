@@ -1,4 +1,4 @@
-// ScreenRenderer: the panel dividers, the scrollbar lanes and the wholes they span (GR-21) of ScreenView's frame.
+// File: ScreenRenderer: the panel dividers, the Scroll Tracks and the wholes they span (GR-21) of ScreenView's frame.
 // @unit      UF-61   (docs/spec/05-07-design.md, table T-075)
 // @component ScreenRenderer, layer Adapter (table T-062)
 // @purity    pure
@@ -8,7 +8,7 @@ import {
   SETTINGS_CONSTANTS,
   type DocumentSettings,
 } from '../../entity/document-model/document-settings/document-settings'
-import type { ScheduleLayout } from '../../entity/layout-engine/schedule-layout/schedule-layout'
+import type { LayoutInView } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import type {
   ScreenRect,
   ScreenRegions,
@@ -69,33 +69,33 @@ function scrollbarIn(
   }
 }
 
-// see FR-052, GR-22, S-99h, WF-4
-// WHY: a put-away panel's boundary is the screen's right edge, the only place to grab the vertical bar;
+// Spec: FR-052, GR-22, S-99h, WF-4, IMPS-1766, IMPS-1798, IMPS-1799
+// Why: a put-away panel's boundary is the screen's right edge, the only place to grab the vertical bar;
 // a fixed task group title width lays no band there, so nothing grabs it and the pointer keeps its shape.
 /** @purity pure */
 function dividersOf(regions: ScreenRegions, settings: DocumentSettings, session: ScreenSession): readonly PanelDivider[] {
   const taskGroupTitle = settings.isTaskGroupPanelWidthFixed
     ? []
     : [dividerAt('taskGroupPanel', regions.taskGroupPanel, regions.taskGroupPanel.x + regions.taskGroupPanel.width)]
-  if (session.screen.propertiesPanelContentState.kind === 'hidden') return taskGroupTitle
+  if (session.screen.currentPropertiesPanelContentState.kind === 'hidden') return taskGroupTitle
   const properties = dividerAt('propertiesPanel', regions.propertiesPanel, regions.propertiesPanel.x)
   return [...taskGroupTitle, properties]
 }
 
-// see FR-051
-// WHY: on the canvas bottom edge, so canvasPadding lies between the task groups and the bar, not under it.
+// Spec: IMPS-1773
+// Why: on the canvas bottom edge, so canvasPaddingPx lies between the task groups and the bar, not under it.
 /** @purity pure */
 function horizontalTrackOf(regions: ScreenRegions, thickness: number): ScreenRect {
   const canvas = regions.scheduleCanvas
   return {
-    x: regions.taskGroupArea.x,
+    x: regions.taskGroupLanes.x,
     y: canvas.y + canvas.height - thickness,
-    width: regions.taskGroupArea.width,
+    width: regions.taskGroupLanes.width,
     height: thickness,
   }
 }
 
-// see FR-051, FR-052, SC-4
+// Spec: FR-051, FR-052, SC-4, IMPS-1767, IMPS-1768, IMPS-1769
 /** @purity pure */
 export function screenFrameFromRegions(
   regions: ScreenRegions,
@@ -103,22 +103,23 @@ export function screenFrameFromRegions(
   session: ScreenSession,
   readings: ScreenViewReadings,
 ): ScreenFrame {
-  const taskGroupArea = regions.taskGroupArea
+  const taskGroupLanes = regions.taskGroupLanes
 
-  const gapRightOfTaskGroupArea = regions.propertiesPanel.x - (taskGroupArea.x + taskGroupArea.width)
-  const scrollbarThickness = Math.max(0, gapRightOfTaskGroupArea - SETTINGS_CONSTANTS.canvasPadding)
+  const gapRightOfTaskGroupLanes = regions.propertiesPanel.x - (taskGroupLanes.x + taskGroupLanes.width)
+  const scrollbarThickness = Math.max(0, gapRightOfTaskGroupLanes - SETTINGS_CONSTANTS.canvasPaddingPx)
 
   const horizontalTrack = horizontalTrackOf(regions, scrollbarThickness)
-  // TRAP: (FR-051) the panel's left edge, not taskGroupArea's right: canvasPadding lies between, a gap.
+  // Trap: (FR-051) the panel's left edge, not taskGroupLanes's right: canvasPaddingPx lies between, a gap.
   const verticalTrack: ScreenRect = {
     x: regions.propertiesPanel.x - scrollbarThickness,
-    y: taskGroupArea.y,
+    y: taskGroupLanes.y,
     width: scrollbarThickness,
-    height: taskGroupArea.height,
+    height: taskGroupLanes.height,
   }
 
   return {
-    isFullScreen: session.screen.fullScreenModeState.kind === 'full',
+    isFullScreen: session.screen.currentFullScreenModeState.kind === 'full',
+    taskGroupPanel: regions.taskGroupPanel,
     dividers: dividersOf(regions, settings, session),
     scrollbars: [
       scrollbarIn(
@@ -139,59 +140,63 @@ export function screenFrameFromRegions(
   }
 }
 
-export interface HorizontalWhole {
+export interface HorizontalScrollExtent {
   readonly fromContentX0: number
   readonly width: number
 }
 
-export interface VerticalWhole {
+export interface VerticalScrollExtent {
   readonly fromContentY0: number
   readonly height: number
 }
 
-// see GR-21, FR-051
-// WHY: the content and the view together: after a fit the view runs past the content by the margin (S-332).
+// Spec: GR-21, FR-051
+// Why: the content and the view together: after a fit the view runs past the content by the margin (S-332).
 /** @purity pure */
-export function horizontalWholeOf(layout: ScheduleLayout, regions: ScreenRegions): HorizontalWhole {
-  const area = regions.taskGroupArea
+export function horizontalScrollExtentOf(layout: LayoutInView, regions: ScreenRegions): HorizontalScrollExtent {
+  const area = regions.taskGroupLanes
   const contentX0 = layout.contentX0 ?? area.x
   const left = Math.min(contentX0, area.x)
   const right = Math.max(contentX0 + layout.contentWidth, area.x + area.width)
   return { fromContentX0: contentX0 - left, width: right - left }
 }
 
-// see GR-21, FR-051
-// WHY: the same union as the horizontal whole: a view scrolled down to the last task group runs past the content.
+// Spec: GR-21, FR-051
+// Why: the same union as the horizontal whole: a view scrolled down to the last task group runs past the content.
 /** @purity pure */
-export function verticalWholeOf(layout: ScheduleLayout, regions: ScreenRegions): VerticalWhole {
-  const scrollTop = layout.scrollAreaY ?? regions.taskGroupArea.y
-  const contentY0 = layout.taskGroups.find((taskGroup) => taskGroup.isPinned !== true)?.y ?? scrollTop
+export function verticalScrollExtentOf(layout: LayoutInView, regions: ScreenRegions): VerticalScrollExtent {
+  const { scrollTop, contentY0 } = scrollAreaAndContentTopsOf(layout, regions)
   const top = Math.min(contentY0, scrollTop)
   const bottom = Math.max(contentY0 + layout.contentHeight, scrollTop + visibleHeightOf(layout, regions))
   return { fromContentY0: contentY0 - top, height: bottom - top }
 }
 
-// TRAP: (FR-098) the scrolling remainder's height; the Task Group Area's would grow the grip as task groups are pinned.
 /** @purity pure */
-function visibleHeightOf(layout: ScheduleLayout, regions: ScreenRegions): number {
-  return Math.max(0, regions.taskGroupArea.y + regions.taskGroupArea.height - (layout.scrollAreaY ?? regions.taskGroupArea.y))
+function scrollAreaAndContentTopsOf(layout: LayoutInView, regions: ScreenRegions): { readonly scrollTop: number; readonly contentY0: number } {
+  const scrollTop = layout.scrollAreaY ?? regions.taskGroupLanes.y
+  return { scrollTop, contentY0: layout.taskGroups.find((taskGroup) => taskGroup.isPinned !== true)?.y ?? scrollTop }
 }
 
-// see SC-1, FR-098
+// Trap: (FR-098) the scrolling remainder's height; the Task Group Lanes's would grow the grip as task groups are pinned.
+/** @purity pure */
+function visibleHeightOf(layout: LayoutInView, regions: ScreenRegions): number {
+  return Math.max(0, regions.taskGroupLanes.y + regions.taskGroupLanes.height - (layout.scrollAreaY ?? regions.taskGroupLanes.y))
+}
+
+// Spec: SC-1, FR-098
 /** @purity pure */
 export function scrollExtentOf(
-  layout: ScheduleLayout,
+  layout: LayoutInView,
   regions: ScreenRegions,
-  whole: { readonly horizontal: HorizontalWhole; readonly vertical: VerticalWhole },
+  whole: { readonly horizontal: HorizontalScrollExtent; readonly vertical: VerticalScrollExtent },
 ): ScreenViewReadings['scrollExtent'] {
-  const contentX0 = layout.contentX0 ?? regions.taskGroupArea.x
-  const scrollTop = layout.scrollAreaY ?? regions.taskGroupArea.y
-  const contentY0 = layout.taskGroups.find((taskGroup) => taskGroup.isPinned !== true)?.y ?? scrollTop
+  const contentX0 = layout.contentX0 ?? regions.taskGroupLanes.x
+  const { scrollTop, contentY0 } = scrollAreaAndContentTopsOf(layout, regions)
   return {
     contentWidth: whole.horizontal.width,
     contentHeight: whole.vertical.height,
     visibleHeight: visibleHeightOf(layout, regions),
-    offsetX: Math.max(0, regions.taskGroupArea.x - (contentX0 - whole.horizontal.fromContentX0)),
+    offsetX: Math.max(0, regions.taskGroupLanes.x - (contentX0 - whole.horizontal.fromContentX0)),
     offsetY: Math.max(0, scrollTop - (contentY0 - whole.vertical.fromContentY0)),
   }
 }
@@ -200,14 +205,14 @@ export function scrollExtentOf(
 // Single source of truth:
 //   docs/spec/_source/settings.json (table T-206)
 // Rebuild: npm run gen   ||   npm run gen:check fails on drift.
-// see T-206
+// Spec: T-206
 const NOT_STORED_PANEL_DIVIDER_SIZES: {
   readonly 'S-134': number
 } = {
   'S-134': 8,
 }
 
-// see T-206
+// Spec: T-206
 const NOT_STORED_SCROLLBAR_SIZES: {
   readonly 'S-205': number
 } = {

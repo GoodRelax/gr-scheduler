@@ -71,6 +71,7 @@ MSPDI_ORDER = 'tools/generate_mspdi_child_order.py'
 MACHINES_MD = 'docs/spec/_source/state_machines_json_to_md.py'
 MACHINES_TYPES = 'tools/generate_state_machine_types.py'
 VERIFICATION_MD = 'docs/spec/_source/verification_json_to_md.py'
+GLOSSARY_MD = 'docs/spec/_source/glossary_json_to_md.py'
 
 GENERATORS = {
     'settings.json': [SETTINGS_MD, ERD_SCHEMA, TYPES, STARTUP],
@@ -80,6 +81,7 @@ GENERATORS = {
     'grs-document.schema.json': [ERD_SCHEMA, VALIDATOR, TYPES, STARTUP],
     'property-items.json': [ITEMS_MD, PROPITEMS],
     'row-id-prefixes.json': [PREFIXES_MD],
+    'row-id-prefixes.schema.json': [PREFIXES_MD],
     'components.json': [COMPONENTS],
     'overview.json': [COMPONENTS],
     'display-words.json': [WORDS],
@@ -89,6 +91,13 @@ GENERATORS = {
     'state-machines.schema.json': [MACHINES_MD, MACHINES_TYPES],
     'verification.json': [VERIFICATION_MD],
     'verification.schema.json': [VERIFICATION_MD],
+    # CR-857 step 2: tbl-glossary.md is printed from the three manuscripts
+    # below, and the icon roster (and, through it, the entry maps
+    # generate_entity_types.py prints) reads them too.
+    'glossary.json': [GLOSSARY_MD, ICONS, TYPES],
+    'glossary-tables.json': [GLOSSARY_MD, ICONS, TYPES],
+    'icons.json': [GLOSSARY_MD, ICONS, TYPES],
+    'glossary_json_to_md.py': [GLOSSARY_MD, ICONS],
     'settings_json_to_md.py': [SETTINGS_MD],
     'erd_json_to_md.py': [ERD_MD],
     'erd_json_to_schema.py': [ERD_SCHEMA],
@@ -196,6 +205,20 @@ def check_generators(root, rel, generators):
                  'or fix the manuscript:' % rel] + report)
 
 
+GQA_TOOL = 'tools/gqa_id_check.py'
+
+
+def check_gqa(root, rel):
+    """An owner GQA keeps BGQA<N> on line 1 while a question waits (owner 2026-12-12)."""
+    if not os.path.exists(os.path.join(root, GQA_TOOL)):
+        return could_not_run('%s is missing' % GQA_TOOL)
+    code, out = run(root, [GQA_TOOL, rel])
+    if code == 0:
+        return 0
+    return tell(['%s was just written and its GQA ID is wrong or missing:' % rel]
+                + out.splitlines()[:SHOWN_LINES])
+
+
 def main():
     try:
         data = json.load(io.TextIOWrapper(sys.stdin.buffer, encoding='utf-8'))
@@ -219,6 +242,8 @@ def main():
         generators = GENERATORS.get(rel.rsplit('/', 1)[1])
         if generators:
             return check_generators(root, rel, generators)
+    if rel.startswith('docs/development-records/owner-qa/goodrelax-qa-') and rel.count('/') == 3:
+        return check_gqa(root, rel)
     if rel in ARTIFACT_GENERATORS:
         return check_generators(root, rel, ARTIFACT_GENERATORS[rel])
     return 0

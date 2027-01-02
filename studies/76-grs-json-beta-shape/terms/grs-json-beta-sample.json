@@ -1,0 +1,573 @@
+{
+  "$schema": "https://goodrelax.github.io/gr-scheduler/spec/_source/grs-document.schema.json",
+  "schemaVersionUtc": "2026-11-17T00:00:00Z",
+  "buildVersionUtc": "2026-11-17T03:00:00Z",
+  "documentStamp": {
+    "scheduleDataUpdatedAt": "2026-12-03T05:10:00Z",
+    "documentUpdatedAt": "2026-12-03T05:12:00Z",
+    "fileSavedAt": "2026-12-03T05:15:00Z",
+    "lastEditedBy": {
+      "type": "agent",
+      "name": "planning-assistant"
+    }
+  },
+  "documentSettings": {
+    "displayScaleRatio": 1,
+    "fontSizePreset": "medium",
+    "isThemeMonochrome": false,
+    "themeHue": "blue",
+    "viewTimeZone": {
+      "type": "fixed",
+      "utcOffset": "+09:00"
+    },
+    "additionalTimeZones": [
+      {
+        "utcOffset": "+00:00",
+        "zoneNameType": "standard"
+      },
+      {
+        "utcOffset": "-04:00",
+        "zoneNameType": "daylight"
+      }
+    ],
+    "isTimeOfDayVisible": false,
+    "dayWidthPx": 24,
+    "fitDayRange": {
+      "type": "fixed",
+      "firstDay": "2026-11-30",
+      "lastDay": "2026-12-11"
+    },
+    "verticalZoom": {
+      "ratio": 1,
+      "automaticallyShownDepth": 2
+    },
+    "taskGroupPanelWidthPx": 160,
+    "isTaskGroupPanelWidthFixed": false,
+    "pinnedTaskGroupIds": [
+      "db19099a-0302-418d-82e1-e95c7a6a093c"
+    ],
+    "taskPlacementDirection": "bottomToTop",
+    "scrollPosition": {
+      "type": "fixed",
+      "leftEdgeDay": "2026-11-30",
+      "leftEdgeDayOffsetPercent": 0,
+      "topEdgeTaskGroupId": "db19099a-0302-418d-82e1-e95c7a6a093c",
+      "topEdgeTaskGroupOffsetPercent": 0
+    },
+    "scheduleCanvasElements": {
+      "isPlanBarVisible": true,
+      "isActualBarVisible": true,
+      "isBaselineOutlineVisible": true,
+      "isAssigneeLabelVisible": true,
+      "isPercentCompleteLabelVisible": true,
+      "isProgressStatusMarkVisible": true,
+      "isPlanDatesVisible": true,
+      "isDependencyLineVisible": true,
+      "isProgressLineVisible": true,
+      "isDateGridLinesVisible": true,
+      "isTaskGroupGridLinesVisible": false
+    },
+    "delayDiagnosisSettings": {
+      "parentTaskProgressToleranceWorkingDays": 1
+    },
+    "tableWindows": {
+      "searchWindow": {
+        "isScheduleFilteredByChecks": true,
+        "checkedTaskUids": [2, 3],
+        "columnFilters": [
+          {
+            "type": "values",
+            "column": "taskName",
+            "hiddenValues": ["Work package A"],
+            "isBlankHidden": true
+          }
+        ],
+        "columnSort": {
+          "column": "start",
+          "direction": "ascending"
+        }
+      },
+      "delayDiagnosisReportWindow": {
+        "isScheduleFilteredByChecks": false,
+        "checkedTaskUids": [2],
+        "columnFilters": [
+          {
+            "type": "dateRange",
+            "column": "planDates",
+            "firstDay": "2026-12-01",
+            "lastDay": "2026-12-31"
+          }
+        ],
+        "columnSort": {
+          "column": "planDates",
+          "direction": "descending"
+        }
+      },
+      "resourceListWindow": {
+        "isScheduleFilteredByChecks": false,
+        "isUnassignedChecked": true,
+        "checkedResourceUids": [1],
+        "columnSort": {
+          "column": "resourceName",
+          "direction": "ascending"
+        }
+      }
+    }
+  },
+  "scheduleData": {
+    "scheduleDataTimeZone": {
+      "utcOffset": "+09:00"
+    },
+    "sourceFormat": "mspdi15",
+    "importedTopTaskOutlineLevel": 1,
+    "mspdiImportCount": 1,
+    "lastMspdiImport": {
+      "importedAt": "2026-12-02T03:00:00Z",
+      "fileName": "plan-v3.xml"
+    },
+    "highestIssuedUid": 4,
+    "project": {
+      "uid": "1",
+      "name": "Sample Schedule",
+      "title": "Sample Schedule",
+      "subject": "A two-level WBS example",
+      "category": "Example",
+      "company": "Example Org",
+      "manager": "Manager A",
+      "author": "Author A",
+      "creationDate": "2026-11-20T09:00:00",
+      "revision": 3,
+      "startDate": "2026-12-01T08:00:00",
+      "calendarUid": 1,
+      "defaultStartTime": "08:00:00",
+      "defaultFinishTime": "17:00:00",
+      "minutesPerDay": 480,
+      "minutesPerWeek": 2400,
+      "daysPerMonth": 20,
+      "weekStartDay": 1,
+      "statusDate": "2026-12-04T17:00:00",
+      "grs": {
+        "passthrough": {
+          "ScheduleFromStart": "1",
+          "CurrencyCode": "USD"
+        }
+      }
+    },
+    "calendars": [
+      {
+        "uid": 1,
+        "name": "Standard",
+        "isBaseCalendar": true,
+        "grs": {
+          "passthrough": {
+            "GUID": "8677e724-9b8c-4b5e-aa02-c53710734eb3",
+            "IsBaselineCalendar": "0"
+          }
+        },
+        "weekDays": [
+          {
+            "dayType": 1,
+            "dayWorking": false,
+            "grs": {
+              "passthrough": {
+                "TimePeriod": {
+                  "FromDate": "2026-01-01T00:00:00",
+                  "ToDate": "2026-12-31T23:59:00"
+                }
+              }
+            }
+          },
+          {
+            "dayType": 2,
+            "dayWorking": true,
+            "workingTimes": [
+              { "fromTime": "08:00:00", "toTime": "12:00:00" },
+              { "fromTime": "13:00:00", "toTime": "17:00:00" }
+            ]
+          },
+          {
+            "dayType": 3,
+            "dayWorking": true,
+            "workingTimes": [
+              { "fromTime": "08:00:00", "toTime": "12:00:00" },
+              { "fromTime": "13:00:00", "toTime": "17:00:00" }
+            ]
+          },
+          {
+            "dayType": 4,
+            "dayWorking": true,
+            "workingTimes": [
+              { "fromTime": "08:00:00", "toTime": "12:00:00" },
+              { "fromTime": "13:00:00", "toTime": "17:00:00" }
+            ]
+          },
+          {
+            "dayType": 5,
+            "dayWorking": true,
+            "workingTimes": [
+              { "fromTime": "08:00:00", "toTime": "12:00:00" },
+              { "fromTime": "13:00:00", "toTime": "17:00:00" }
+            ]
+          },
+          {
+            "dayType": 6,
+            "dayWorking": true,
+            "workingTimes": [
+              { "fromTime": "08:00:00", "toTime": "12:00:00" },
+              { "fromTime": "13:00:00", "toTime": "17:00:00" }
+            ]
+          },
+          {
+            "dayType": 7,
+            "dayWorking": false
+          }
+        ],
+        "exceptions": [
+          {
+            "name": "Make-up working day",
+            "fromDate": "2026-12-05T00:00:00",
+            "toDate": "2026-12-05T23:59:00",
+            "dayWorking": true,
+            "type": 1,
+            "period": 1,
+            "grs": {
+              "passthrough": {
+                "EnteredByOccurrences": "1",
+                "Occurrences": "1"
+              }
+            },
+            "workingTimes": [
+              { "fromTime": "08:00:00", "toTime": "12:00:00" }
+            ]
+          }
+        ]
+      },
+      {
+        "uid": 2,
+        "name": "Worker A",
+        "isBaseCalendar": false,
+        "baseCalendarUid": 1
+      }
+    ],
+    "passthroughCalendars": [
+      {
+        "precedingCalendarUid": 2,
+        "mspdiElement": {
+          "UID": "3",
+          "Name": "Baseline calendar",
+          "IsBaseCalendar": "1",
+          "IsBaselineCalendar": "1",
+          "BaseCalendarUID": "-1"
+        }
+      }
+    ],
+    "tasks": [
+      {
+        "uid": 1,
+        "name": "Work package A",
+        "start": "2026-12-01T08:00:00",
+        "finish": "2026-12-04T17:00:00",
+        "milestone": false,
+        "percentComplete": 0,
+        "calendarUid": 1,
+        "hyperlink": "Work package A page",
+        "hyperlinkAddress": "https://example.com/work-package-a",
+        "notes": "Parent of the two steps below.",
+        "siblingIndex": 0,
+        "grs": {
+          "style": {
+            "taskShape": "dumbbell",
+            "fill": {
+              "color": { "type": "theme" },
+              "opacityPercent": 100
+            }
+          },
+          "taskGroupId": "db19099a-0302-418d-82e1-e95c7a6a093c",
+          "importOrigin": {
+            "sourceProjectUid": "7",
+            "sourceTaskUid": 11,
+            "importSessionId": "618c67bd-8974-481d-848b-eb68aa1fb8ca",
+            "mspdiImportCountWhenLastIncluded": 1
+          }
+        }
+      },
+      {
+        "uid": 2,
+        "name": "Prepare draft",
+        "start": "2026-12-01T08:00:00",
+        "finish": "2026-12-03T17:00:00",
+        "stop": "2026-12-02T12:00:00",
+        "resume": "2026-12-03T08:00:00",
+        "resumeValid": true,
+        "milestone": false,
+        "percentComplete": 50,
+        "actualStart": "2026-12-01T08:00:00",
+        "calendarUid": 1,
+        "deadline": "2026-12-03T17:00:00",
+        "parentTaskUid": 1,
+        "siblingIndex": 0,
+        "grs": {
+          "startSlopeCalendarDays": 2,
+          "finishSlopeCalendarDays": 1,
+          "style": {
+            "taskShape": "chevron",
+            "fill": {
+              "color": { "type": "palette", "name": "blue" },
+              "opacityPercent": 80
+            },
+            "stroke": {
+              "color": { "type": "palette", "name": "black" },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "15e4d36c-dc58-4088-b28d-3530c76a6da5",
+          "importOrigin": {
+            "sourceProjectUid": "7",
+            "sourceTaskUid": 12,
+            "importSessionId": "618c67bd-8974-481d-848b-eb68aa1fb8ca",
+            "mspdiImportCountWhenLastIncluded": 1
+          },
+          "passthrough": {
+            "Priority": "500",
+            "ExtendedAttribute": [
+              { "FieldID": "188743731", "Value": "Alpha" },
+              { "FieldID": "188743734", "Value": "Beta" }
+            ]
+          }
+        }
+      },
+      {
+        "uid": 3,
+        "name": "Draft approved",
+        "start": "2026-12-04T17:00:00",
+        "finish": "2026-12-04T17:00:00",
+        "milestone": true,
+        "percentComplete": 100,
+        "actualStart": "2026-12-04T17:00:00",
+        "actualFinish": "2026-12-04T17:00:00",
+        "deadline": "2026-12-04T17:00:00",
+        "parentTaskUid": 1,
+        "siblingIndex": 1,
+        "grs": {
+          "style": {
+            "milestoneShape": "diamond",
+            "fill": {
+              "color": { "type": "theme" },
+              "opacityPercent": 100
+            }
+          },
+          "taskGroupId": "15e4d36c-dc58-4088-b28d-3530c76a6da5",
+          "importOrigin": {
+            "sourceProjectUid": "7",
+            "sourceTaskUid": 13,
+            "importSessionId": "618c67bd-8974-481d-848b-eb68aa1fb8ca",
+            "mspdiImportCountWhenLastIncluded": 1
+          }
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 2,
+            "type": 1,
+            "linkLag": 4800,
+            "lagFormat": 7,
+            "grs": {
+              "passthrough": {
+                "CrossProject": "0"
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "passthroughTasks": [
+      {
+        "mspdiElement": {
+          "UID": "0",
+          "ID": "0",
+          "Name": "Sample Schedule",
+          "Type": "1",
+          "IsNull": "0",
+          "OutlineNumber": "0",
+          "OutlineLevel": "0",
+          "Summary": "1"
+        }
+      },
+      {
+        "precedingTaskUid": 2,
+        "mspdiElement": {
+          "UID": "4",
+          "ID": "3",
+          "IsNull": "1"
+        }
+      }
+    ],
+    "resources": [
+      {
+        "uid": 1,
+        "name": "Worker A",
+        "type": 1,
+        "isCostResource": false,
+        "calendarUid": 2,
+        "grs": {
+          "passthrough": {
+            "Initials": "WA",
+            "MaxUnits": "1"
+          }
+        }
+      }
+    ],
+    "passthroughResources": [
+      {
+        "mspdiElement": {
+          "UID": "0",
+          "ID": "0",
+          "Type": "1",
+          "IsNull": "0"
+        }
+      },
+      {
+        "precedingResourceUid": 1,
+        "mspdiElement": {
+          "UID": "2",
+          "ID": "2",
+          "IsNull": "1"
+        }
+      }
+    ],
+    "assignments": [
+      {
+        "uid": 1,
+        "taskUid": 2,
+        "resourceUid": 1,
+        "grs": {
+          "passthrough": {
+            "Units": "1",
+            "Work": "PT20H0M0S"
+          }
+        }
+      }
+    ],
+    "passthroughAssignments": [
+      {
+        "precedingAssignmentUid": 1,
+        "mspdiElement": {
+          "UID": "2",
+          "TaskUID": "3",
+          "ResourceUID": "-65535",
+          "Units": "1"
+        }
+      }
+    ],
+    "taskGroups": [
+      {
+        "id": "db19099a-0302-418d-82e1-e95c7a6a093c",
+        "name": "Work package A",
+        "siblingIndex": 0,
+        "style": {
+          "color": { "type": "theme" }
+        },
+        "minHeightPx": 40,
+        "representativeTaskUid": 1,
+        "hyperlinkAddress": "https://example.com/task-groups/work-package-a",
+        "hyperlink": "Task group notes",
+        "showMode": "shown",
+        "allowedEditorGroupName": "Team A"
+      },
+      {
+        "id": "15e4d36c-dc58-4088-b28d-3530c76a6da5",
+        "name": "Steps",
+        "parentTaskGroupId": "db19099a-0302-418d-82e1-e95c7a6a093c",
+        "siblingIndex": 0,
+        "style": {
+          "color": { "type": "palette", "name": "lightGray" }
+        },
+        "showMode": "automatic"
+      }
+    ],
+    "baselineTasks": [
+      {
+        "uid": 2,
+        "name": "Prepare draft",
+        "start": "2026-12-01T08:00:00",
+        "finish": "2026-12-02T17:00:00",
+        "milestone": false
+      }
+    ],
+    "highlightBoxes": [
+      {
+        "id": "8bc08829-d2ac-4cc5-87f8-c2fd9591a23a",
+        "style": {
+          "cornerRadiusPx": 4,
+          "fill": {
+            "color": { "type": "palette", "name": "yellow" },
+            "opacityPercent": 30
+          },
+          "stroke": {
+            "color": { "type": "palette", "name": "yellow" },
+            "opacityPercent": 100,
+            "widthPx": 2
+          }
+        },
+        "firstDay": "2026-12-03",
+        "lastDay": "2026-12-04",
+        "firstTaskGroupId": "15e4d36c-dc58-4088-b28d-3530c76a6da5",
+        "lastTaskGroupId": "15e4d36c-dc58-4088-b28d-3530c76a6da5"
+      }
+    ],
+    "commentBoxes": [
+      {
+        "id": "23739f92-76e5-494f-aec7-3eab514f8f6e",
+        "text": "Paused for half a day; resumes on Dec 3.",
+        "style": {
+          "fill": {
+            "color": { "type": "palette", "name": "white" },
+            "opacityPercent": 90
+          },
+          "stroke": {
+            "color": { "type": "palette", "name": "orange" },
+            "opacityPercent": 100,
+            "widthPx": 1
+          },
+          "font": {
+            "color": {
+              "type": "custom",
+              "light": { "hexColor": "#1f2328" },
+              "dark": { "hexColor": "#e6edf3", "isCalculatedFromOppositeColorScheme": true }
+            },
+            "sizePx": 12
+          }
+        },
+        "leaderTarget": {
+          "type": "task",
+          "taskUid": 2,
+          "snapPart": "planBar",
+          "snapPoint": "topRightCorner"
+        },
+        "bodyOffsetPx": {
+          "dx": 40,
+          "dy": -30
+        },
+        "hyperlinkAddress": "https://example.com/notes/prepare-draft",
+        "hyperlink": "Draft notes"
+      }
+    ]
+  },
+  "changeLogEntries": [
+    {
+      "changedAt": "2026-12-02T03:00:00Z",
+      "changedBy": { "editorType": "user", "name": "Manager A" },
+      "affectedArea": "tasks",
+      "changeDescription": "Imported the plan from the MSPDI file.",
+      "reason": "Start tracking the work package.",
+      "remarks": "First import."
+    },
+    {
+      "changedAt": "2026-12-03T05:10:00Z",
+      "changedBy": { "editorType": "agent", "name": "planning-assistant" },
+      "affectedArea": "Prepare draft",
+      "changeDescription": "Recorded a stop on Dec 2 and a resume on Dec 3.",
+      "reason": "Work paused for half a day."
+    }
+  ]
+}

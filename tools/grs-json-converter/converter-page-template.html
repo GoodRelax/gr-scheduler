@@ -44,7 +44,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+  font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Yu Gothic UI", "Meiryo", "Noto Sans JP", "Noto Sans CJK JP", "IPAexGothic", "IPAGothic", sans-serif;
   font-size: 16px;
   line-height: 1.7;
 }
@@ -271,9 +271,10 @@ footer { margin-top: 40px; }
   var lang = DEFAULT_LANG;
   // state.kind: 'empty' | 'ready' (convertible) | 'newest' (JCW-20) | 'refused' (JCW-21 to JCW-24)
   var state = emptyState();
+  var readCount = 0;
 
   function emptyState() {
-    return { kind: 'empty', name: '', doc: null, sourceIndex: -1, refusal: null, result: null };
+    return { kind: 'empty', name: '', doc: null, sourceIndex: -1, sourceValue: '', refusal: null, result: null };
   }
 
   function byId(id) { return document.getElementById(id); }
@@ -285,8 +286,11 @@ footer { margin-top: 40px; }
     });
   }
 
-  function versionLine(index) {
+  // JCP-5: a version recognized by grsJsonVersion shows JCW-18 with the value given (the file's own value for
+  // the file, the table value for a target); any other version shows JCW-15.
+  function versionLine(index, value) {
     var version = VERSION_TABLE.versions[index];
+    if (isSemverVersion(version)) return word('JCW-18', { value: value === undefined ? version.value : value });
     return word('JCW-15', { label: version.label[lang], key: version.key, value: version.value });
   }
 
@@ -328,7 +332,7 @@ footer { margin-top: 40px; }
     byId('source-name').textContent = state.name;
     byId('source-version-label').hidden = !known;
     byId('source-version').hidden = !known;
-    byId('source-version').textContent = known ? versionLine(state.sourceIndex) : '';
+    byId('source-version').textContent = known ? versionLine(state.sourceIndex, state.sourceValue) : '';
     byId('target-label').hidden = !ready;
     byId('target-cell').hidden = !ready;
     renderTargets(ready);
@@ -361,7 +365,7 @@ footer { margin-top: 40px; }
     byId('step-save').setAttribute('aria-disabled', String(!ready));
     byId('save').disabled = !ready;
     byId('save-name-line').hidden = !ready;
-    byId('save-name').textContent = ready ? outputNameOf(state.name, VERSION_TABLE.versions[Number(byId('target').value)].name) : '';
+    byId('save-name').textContent = ready ? outputNameOf(state.name, VERSION_TABLE.versions[Number(byId('target').value)].name, VERSION_TABLE) : '';
     renderResult();
   }
 
@@ -382,28 +386,33 @@ footer { margin-top: 40px; }
     try {
       doc = JSON.parse(withoutBom(raw));
     } catch (error) {
-      state = { kind: 'refused', name: name, doc: null, sourceIndex: -1, refusal: { kind: 'notJson', reason: error.message }, result: null };
+      state = { kind: 'refused', name: name, doc: null, sourceIndex: -1, sourceValue: '', refusal: { kind: 'notJson', reason: error.message }, result: null };
       showNotes([]);
       render();
       return;
     }
     var found = detectVersion(VERSION_TABLE, doc);
     if (found.kind !== 'version') {
-      state = { kind: 'refused', name: name, doc: null, sourceIndex: -1, refusal: found, result: null };
+      state = { kind: 'refused', name: name, doc: null, sourceIndex: -1, sourceValue: '', refusal: found, result: null };
     } else {
       var newest = found.index === newestIndex(VERSION_TABLE);
-      state = { kind: newest ? 'newest' : 'ready', name: name, doc: newest ? null : doc, sourceIndex: found.index, refusal: null, result: null };
+      state = { kind: newest ? 'newest' : 'ready', name: name, doc: newest ? null : doc, sourceIndex: found.index, sourceValue: found.value, refusal: null, result: null };
     }
     byId('target').value = '';
     showNotes([]);
     render();
   }
 
-  // JCR-14: one file at a time; only the first of several is read.
+  // JCR-14: one file at a time; only the first of several is read. JCR-20: a slow file never takes the place of one chosen after it.
   function readFile(file) {
     if (!file) return;
-    file.text().then(function (raw) { readText(file.name, raw); }, function () {
-      state = { kind: 'refused', name: file.name, doc: null, sourceIndex: -1, refusal: { kind: 'unreadable' }, result: null };
+    readCount += 1;
+    var turn = readCount;
+    file.text().then(function (raw) {
+      if (turn === readCount) readText(file.name, raw);
+    }, function () {
+      if (turn !== readCount) return;
+      state = { kind: 'refused', name: file.name, doc: null, sourceIndex: -1, sourceValue: '', refusal: { kind: 'unreadable' }, result: null };
       showNotes([]);
       render();
     });
@@ -427,7 +436,7 @@ footer { margin-top: 40px; }
     var result = convertBetween(VERSION_TABLE, state.doc, state.sourceIndex, target);
     state.result = result;
     showNotes(result.ok ? result.notes : []);
-    if (result.ok) download(outputNameOf(state.name, VERSION_TABLE.versions[target].name), convertedText(result.doc));
+    if (result.ok) download(outputNameOf(state.name, VERSION_TABLE.versions[target].name, VERSION_TABLE), convertedText(result.doc));
     render();
   }
 

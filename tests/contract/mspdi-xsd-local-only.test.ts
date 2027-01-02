@@ -1,4 +1,4 @@
-// JDG-644: the files that read the local-only MSPDI schema are named, and each is reported as skipped when it is absent.
+// File: mspdi-xsd-local-only.test: JDG-644: the files that read the local-only MSPDI schema are named, and each is reported as skipped when it is absent.
 
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join, relative } from 'node:path'
@@ -28,6 +28,7 @@ const testFilesUnder = (dir: string): string[] =>
 
 const missing = LIST.schemas.filter((path) => !existsSync(join(process.cwd(), path)))
 
+// Spec: T-218, EX-1
 describe('JDG-644 -- a case that reads the MSPDI schema skips, naming why, where the schema is absent', () => {
   it('names every test file that reads the schema, and no other', () => {
     const readers = testFilesUnder(join(process.cwd(), 'tests'))

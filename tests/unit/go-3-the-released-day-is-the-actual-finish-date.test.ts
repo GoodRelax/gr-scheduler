@@ -1,6 +1,6 @@
-// GO-3 of table T-245 (FR-103): the day an actual end is released on is the last actual day, rest days included.
+// File: go-3-the-released-day-is-the-actual-finish-date.test: GO-3 of table T-245 (FR-103): the day an actual end is released on is the last actual day, rest days included.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -18,6 +18,7 @@ import {
   dayOf,
   isWorkingDay,
   textOfDay,
+  blankTaskStyle,
   workingCalendarOf,
   type CalendarDay,
   type Task,
@@ -40,28 +41,32 @@ import { validateDocument } from '../fixtures/grs-document'
 import { DEFAULT_DISPLAY_RATIO } from '../fixtures/display-scale'
 
 const REQUIREMENTS = unbroken(
-  readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'),
 )
 
+// Spec: GO-3, IMPS-396
 const GO_3_LAST_DAY_NOT_RIGHT_EDGE =
-  '離した所は実績の終わりとして置き、時刻を表示しないときは、実績バーの右端の位置として数えないこと（MUST）'
+  '時刻を表示しない間、`GRS` は、実績バーの右端を `IMPS-396` に従って描くこと。'
 
-const GO_3_SAME_GESTURE_AS_GO_2 = '`GO-2` と同じ所作である。'
+// Spec: GO-2
+const GO_3_SAME_GESTURE_AS_GO_2 = '時刻を表示しない間、`GRS` は、離した日を予定バーの右端の位置として数えないこと —— `GO-3` と同じ所作である。'
 
+// Spec: GO-3
 const GO_3_WHICH_COLUMN =
-  '`actualFinish` を持つとき（表 T-019 の `PA-5`）は `actualFinish`、持たないときは `stop` に置く'
+  '作成者が実績の終了を離したとき、`GRS` は、離した位置の日時を、完了（`PA-5`）なら `actualFinish` に、進行中または中断中（`PA-2` 〜 `PA-4`）なら `actualStop` に置くこと。'
 
-const GO_3_REST_DAY = '離した所が非稼働日であっても、その日を最後の日とすること（MUST）'
+const GO_3_REST_DAY = '作成者が非稼働日に実績の終了を置いたときも、`GRS` は、離した日を実績の最後の日とすること。'
 
-// WHY: CR-710 rewrote this clause (FR-054 reads instants and counts working time in minutes).
+// Why: CR-710 rewrote this clause (FR-054 reads instants and counts working time in minutes).
 const FR_011_SAME_DAY_IS_ONE =
-  '⭐ 実績の開始と終わりが同じ日の 08:00 〜 17:00 であるとき、その実績は 480 分（1d）である（下の段の数え方、既定の時間帯の暦）。'
+  '実績の開始と終わりが同じ日の 08:00 〜 17:00 であるとき、`GRS` は、実績を 480 分（1d）とすること（`IMPS-412` の数え方、既定の時間帯のカレンダー）。'
 
 const FR_011_RIGHT_END_IS_A_POSITION =
-  '⭐ **本要求の「実績バーの右端」は位置であって終了日ではない** —— 実績の最後の日の翌暦日の列の左端であり、実績の終了日は最後の日そのものである。'
+  '`GRS` は、実績の終了日を、実績の最後の日そのものにすること（実績バーの右端は位置であって終了日ではなく、`GRS` は右端を終了日と読まない）。'
 
+// Spec: IMPS-400
 const FR_011_FLOOR =
-  '⭐ 着手しているタスクの実績の最後の日を、床の日より前に置かないこと（MUST）'
+  '作成者が実績の端を置くとき、`GRS` は実績の最後の日を床の日より前に置かないこと。'
 
 const T_245 = specTable('T-245')
 
@@ -76,7 +81,7 @@ const cellOf = (row: string, heading: string): string => {
 const PUTS = '置く値'
 
 const TEMPLATE = JSON.parse(
-  readFileSync(
+  readRepoFile(
     join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'),
     'utf8',
   ),
@@ -89,7 +94,7 @@ const RUNNING_UID = 1
 const FINISHED_UID = 2
 
 const day = (d: number): string => `2026-04-${String(d).padStart(2, '0')}T00:00:00`
-// WHY: an end is written at the day's close (WT-2, WT-4); at 00:00 FR-054 reads it as the day before (RV-1, RV-6).
+// Why: an end is written at the day's close (WT-2, WT-4); at 00:00 FR-054 reads it as the day before (RV-1, RV-6).
 const endOfDay = (d: number): string => `2026-04-${String(d).padStart(2, '0')}T17:00:00`
 
 const dayPart = (value: string | null | undefined): string => {
@@ -97,104 +102,77 @@ const dayPart = (value: string | null | undefined): string => {
   return value.slice(0, 10)
 }
 
-const S_129 = SETTINGS_CONSTANTS['actualInitialDuration'] as number
+const S_129 = SETTINGS_CONSTANTS['actualInitialWorkingDays'] as number
 const S_91 = settingNumber('S-257')
 
-function task(over: Partial<Task> & { readonly uid: number }): Task {
+function task(over: Partial<Task> & { readonly uid: number; readonly taskGroupId: string }): Task {
+  const { taskGroupId, ...rest } = over
   return {
-    parentTaskUid: null,
-    wbsOrder: over.uid,
-    name: null,
-    start: null,
-    finish: null,
+    siblingIndex: over.uid,
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
-    percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
-    ...over,
+    ...rest,
+    grs: { style: blankTaskStyle(over.milestone === true), taskGroupId },
   } as unknown as Task
 }
 
 const group = (id: string, order: number, label: string): unknown => ({
   id,
-  parentId: null,
   name: label,
-  derivedFromTaskUid: null,
-  order,
-  treeState: 'auto', editPermission: null,
-  color: null,
-  minHeightPx: null,
+  siblingIndex: order,
+  style: { color: { type: 'theme' } },
 })
 
 function fixtureDocument(): Document {
   const template = structuredClone(TEMPLATE) as any
   return {
     '$schema': template['$schema'],
-    schemaVersion: template.schemaVersion,
-    schedule: {
-      project: { ...structuredClone(template.schedule.project), uidHighWaterMark: 100, statusDate: null },
-      calendars: structuredClone(template.schedule.calendars),
+    grsJsonVersion: template.grsJsonVersion,
+    scheduleData: {
+      scheduleDataTimeZone: template.scheduleData.scheduleDataTimeZone,
+      sourceFormat: 'grs',
+      importedTopTaskOutlineLevel: template.scheduleData.importedTopTaskOutlineLevel,
+      documentMergeCount: template.scheduleData.documentMergeCount,
+      highestIssuedUid: 100,
+      project: (({ statusDate: _statusDate, ...rest }) => rest)(structuredClone(template.scheduleData.project)),
+      calendars: structuredClone(template.scheduleData.calendars),
       tasks: [
         task({
           uid: RUNNING_UID,
+          taskGroupId: TASK_GROUP_A,
           name: 'Running',
           start: day(6),
           finish: endOfDay(24),
           actualStart: day(9),
-          stop: endOfDay(14),
-          resumeValid: true,
-          percentComplete: 29,
+          actualStop: endOfDay(14),
         }),
         task({
           uid: FINISHED_UID,
+          taskGroupId: TASK_GROUP_B,
           name: 'Finished',
           start: day(6),
           finish: endOfDay(24),
           actualStart: day(9),
           actualFinish: endOfDay(14),
-          resumeValid: false,
-          percentComplete: 29,
         }),
       ],
-      resources: [],
-      assignments: [],
       taskGroups: [group(TASK_GROUP_A, 0, 'A'), group(TASK_GROUP_B, 1, 'B')],
-      taskGroupMembers: [
-        { taskUid: RUNNING_UID, taskGroupId: TASK_GROUP_A },
-        { taskUid: FINISHED_UID, taskGroupId: TASK_GROUP_B },
-      ],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
     },
     documentSettings: {
       ...structuredClone(template.documentSettings),
-      // WHY: S-1 is a constant (CR-572); the stored zoomX (S-75) carries the day width this fixture draws at.
-      zoomX: 20 / DEFAULT_DISPLAY_RATIO / SETTINGS_CONSTANTS.pxPerDayAt1x,
-      scrollDate: day(1),
-      scrollTaskGroupId: TASK_GROUP_A,
-      scrollDateFraction: 0,
-      scrollTaskGroupFraction: 0,
+      dayWidthPx: 20 / DEFAULT_DISPLAY_RATIO,
+      scrollPosition: {
+        type: 'fixed',
+        leftEdgeDay: day(1).slice(0, 10),
+        leftEdgeDayOffsetPercent: 0,
+        topEdgeTaskGroupId: TASK_GROUP_A,
+        topEdgeTaskGroupOffsetPercent: 0,
+      },
     },
     documentStamp: structuredClone(template.documentStamp),
-    changeLog: [],
   } as unknown as Document
 }
 
-const CALENDAR = workingCalendarOf(fixtureDocument().schedule)
+const CALENDAR = workingCalendarOf(fixtureDocument().scheduleData)
 
 const dayValue = (text: string): CalendarDay => {
   const value = dayOf(text)
@@ -207,7 +185,7 @@ const nextCalendarDay = (text: string): string => {
   return new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10)
 }
 
-// see FR-011
+// Spec: FR-011
 function lengthFromTo(start: string, last: string): number {
   let count = 0
   for (let at = start; at <= last; at = nextCalendarDay(at)) {
@@ -216,16 +194,19 @@ function lengthFromTo(start: string, last: string): number {
   return count
 }
 
-// see FR-011, T-019
+// Spec: FR-011, T-019
 function lastDayOf(one: Task): string {
-  return dayPart(one.actualFinish ?? one.stop)
+  return dayPart(one.actualFinish ?? one.actualStop)
 }
 
 const SCREEN: FrameEnvironment = { width: 1200, height: 700, appHeaderHeight: 0, scrollbarThickness: 0 }
 
 const realRaf = (globalThis as any).requestAnimationFrame
 
-function host(): { readonly surface: { showSvg(svg: string): void }; runAnimationFrames(): void } {
+function host(): {
+  readonly surface: { showBeneathPicture(picture: unknown, shift: unknown): void; showMarqueeOverlaySvg(svg: string): void }
+  runAnimationFrames(): void
+} {
   const waiting: ((time: number) => void)[] = []
   let handle = 0
   ;(globalThis as any).requestAnimationFrame = (callback: (time: number) => void): number => {
@@ -233,7 +214,7 @@ function host(): { readonly surface: { showSvg(svg: string): void }; runAnimatio
     return ++handle
   }
   return {
-    surface: { showSvg: () => undefined },
+    surface: { showBeneathPicture: () => undefined, showMarqueeOverlaySvg: () => undefined },
     runAnimationFrames: () => {
       for (let turn = 0; turn < 8 && waiting.length > 0; turn += 1) {
         for (const callback of waiting.splice(0, waiting.length)) callback(turn)
@@ -257,7 +238,7 @@ afterEach(() => {
   else (globalThis as any).requestAnimationFrame = realRaf
 })
 
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 const pointer = (phase: PointerPhase, x: number, y: number): PointerInput => ({
   kind: 'pointer',
@@ -292,7 +273,7 @@ const frameOf = (loop: FrameLoop) => {
 }
 
 const taskOf = (loop: FrameLoop, uid: number): Task => {
-  const found = loop.document().schedule.tasks.find((one) => one.uid === uid)
+  const found = (loop.document().scheduleData.tasks ?? []).find((one) => one.uid === uid)
   if (found === undefined) throw new Error(`the document has no Task ${uid}`)
   return found
 }
@@ -338,7 +319,7 @@ interface Released {
   readonly after: Task
 }
 
-// see GA-4
+// Spec: GA-4
 function actualEndReleasedOn(uid: number, target: string): Released {
   const built = stage()
   const before = structuredClone(taskOf(built.loop, uid))
@@ -358,8 +339,10 @@ function actualEndReleasedOn(uid: number, target: string): Released {
 describe('GO-3 -- the manuscript this file is driven by', () => {
   it('GO-3 still says: 離した所は実績の終わりとして置き、時刻を表示しないときは、実績バーの右端の位置として数えないこと（MUST）', () => {
     const go3 = cellOf('GO-3', PUTS)
+    // Spec: GO-3, GO-2, IMPS-396
     expect(go3).toContain(GO_3_LAST_DAY_NOT_RIGHT_EDGE)
-    expect(go3).toContain(GO_3_SAME_GESTURE_AS_GO_2)
+    expect(REQUIREMENTS).toContain('時刻を表示しない（`FR-158`）間、`GRS` は、実績バーの右端を、実績の終わりの日時の印の位置（`FR-054` の 表 T-606 の `IMPS-2360`）にすること。')
+    expect(cellOf('GO-2', PUTS)).toContain(GO_3_SAME_GESTURE_AS_GO_2)
     expect(go3).toContain(GO_3_WHICH_COLUMN)
     expect(go3).toContain(GO_3_REST_DAY)
   })
@@ -412,10 +395,10 @@ describe('GO-3: 離した所は実績の終わりとして置き、時刻を表�
       expect(released, 'premise: released on the intended day').toBe(one.target)
       expect(isWorkingDay(CALENDAR, dayValue(released)), 'premise: a worked day or a rest day').toBe(one.worked)
       expect(after.actualStart, 'GO-3 keeps `actualStart`').toBe(before.actualStart)
-      const held = one.uid === FINISHED_UID ? after.actualFinish : after.stop
-      const other = one.uid === FINISHED_UID ? after.stop : after.actualFinish
+      const held = one.uid === FINISHED_UID ? after.actualFinish : after.actualStop
+      const other = one.uid === FINISHED_UID ? after.actualStop : after.actualFinish
       expect(dayPart(held), GO_3_WHICH_COLUMN).toBe(released)
-      expect(other, GO_3_WHICH_COLUMN).toBeNull()
+      expect(other, GO_3_WHICH_COLUMN).toBeUndefined()
       expect(lastDayOf(after), GO_3_REST_DAY).toBe(released)
     })
   }
@@ -424,13 +407,13 @@ describe('GO-3: 離した所は実績の終わりとして置き、時刻を表�
     const { released, after } = actualEndReleasedOn(FINISHED_UID, '2026-04-20')
     expect(released, 'premise').toBe('2026-04-20')
     expect(dayPart(after.actualFinish), GO_3_WHICH_COLUMN).toBe(released)
-    expect(after.resumeValid).toBe(false)
+    expect(after.isSuspended).toBeUndefined()
   })
 
   it('running, lengthened to Mon 20: `stop` holds the released day and `actualFinish` stays empty', () => {
     const { after, before } = actualEndReleasedOn(RUNNING_UID, '2026-04-20')
-    expect(dayPart(after.stop) > dayPart(before.stop), 'premise: the grab did land').toBe(true)
-    expect(after.actualFinish).toBeNull()
+    expect(dayPart(after.actualStop) > dayPart(before.actualStop), 'premise: the grab did land').toBe(true)
+    expect(after.actualFinish).toBeUndefined()
   })
 
   for (const uid of [RUNNING_UID, FINISHED_UID]) {

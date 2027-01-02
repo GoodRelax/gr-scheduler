@@ -1,0 +1,49 @@
+// AdvanceScreenSession -- the open surface, the watermark and the properties panel: the parts their table steps need.
+//
+// @unit      UF-300   (docs/spec/05-07-design.md, table T-075)
+// @component AdvanceScreenSession, layer UseCase (table T-062)
+// @purity    pure
+
+import type { EventOf, ScreenFileTools, ScreenValues, ScreenValuesEvent, ScreenValuesTableParts } from './screen-values'
+import type { TablePartsFor } from '../step-by-table/step-by-table'
+import { SURFACE_OPENED_BY, TEXT_ENTRY_EVENT_TYPES } from './text-entry-surfaces'
+
+// Spec: SF-12, T-280, IMPS-82, IMPS-83, IMPS-84, IMPS-85, IMPS-86, IMPS-93, IMPS-94, IMPS-95, IMPS-96, IMPS-97, IMPS-1877, IMPS-1910, IMPS-1911, IN-4, RG-16, IMPS-1498, IMPS-1867
+// Why: the events whose parts this file holds; escapePressed is here because its rungs close the surface and the panel first (T-283).
+export const SCREEN_SURFACES_TABLE_EVENTS = [
+  'surfaceEntryPressed', 'surfaceRaisedByFlow', 'flowSurfaceAnswered', 'surfaceCloseAsked', 'escapePressed',
+  'settingsEntryPressed', 'propertiesOfChoiceAsked', 'selectionMoved', 'createdNameSettled', 'settleKeyPressed',
+  ...TEXT_ENTRY_EVENT_TYPES,
+] as const satisfies readonly ScreenValuesEvent['type'][]
+
+export type ScreenSurfacesTableEvent = EventOf<(typeof SCREEN_SURFACES_TABLE_EVENTS)[number]>
+
+// Why: every cell that reads it leaves or stays in `open`, so the closed answer is never used.
+/** @purity pure */
+function surfaceNameBefore(values: ScreenValues): string {
+  const surface = values.currentDialogDisplayState
+  return surface.kind === 'open' ? surface.surfaceName : ''
+}
+
+// Spec: IMPS-1162, SF-15, SF-16
+// Why: a refused entrance over a surface awaiting its answer keeps the open surface (RS-27); an answer on the open surface keeps it too.
+/** @purity pure */
+export function screenSurfacesPartsOf(tools: ScreenFileTools): TablePartsFor<ScreenValuesTableParts, ScreenSurfacesTableEvent> {
+  const { SCREEN_VALUES_GUARDS } = tools
+  return {
+    carried: {
+      /** @purity pure */
+      'dialogDisplayStateMachine.open': (values, event) => {
+        const asked = SURFACE_OPENED_BY[event.type] ?? ('surfaceName' in event ? event.surfaceName : null)
+        // Why: isFlowAwaitingAnswer is the guard of the open -> open rows that raise RS-27 (surfaceEntryPressed, watermarkEntryPressed, relayDialogAsked).
+        const isKept = asked === null || SCREEN_VALUES_GUARDS.isFlowAwaitingAnswer(values)
+        return { surfaceName: isKept ? surfaceNameBefore(values) : asked }
+      },
+    },
+    effects: {
+      /** @purity pure */
+      tellFlowSurfaceClosed: (values) => ({ type: 'tellFlowSurfaceClosed', surfaceName: surfaceNameBefore(values) }),
+    },
+    root: {},
+  }
+}

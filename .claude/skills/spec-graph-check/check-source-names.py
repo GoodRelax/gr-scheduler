@@ -85,8 +85,17 @@ def words(text):
     return out
 
 
+# CR-851: a dotted beta path names its value along the way (style.font.sizePx
+# is the font's size), so every segment counts but the holders that only
+# group values (Task.grs, the style objects).
+HOLDER_SEGMENTS = {'grs', 'style'}
+
+
 def key_words(key):
-    w = words(key.split('.')[-1])
+    w = set()
+    for segment in key.split('.'):
+        if segment not in HOLDER_SEGMENTS:
+            w |= words(segment)
     head = re.match(r'^(is|has)(?=[A-Z])', key.split('.')[-1])
     if head:
         w.discard(head.group(1))
@@ -138,7 +147,9 @@ def pairs(defs):
         if rid.startswith('S-'):
             return settings_key.get(rid, NO_ROW).split('.')[-1]
         row = cells(defs, rid)                      # AT row: entity | column
-        return first_code(row[2]) if row and len(row) > 2 else NO_ROW
+        # CR-851: a nested column prints its dotted path (grs.taskGroupId);
+        # its name is the last segment, as for a dotted settings key above.
+        return first_code(row[2]).split('.')[-1] if row and len(row) > 2 else NO_ROW
 
     def walk(x, where):
         if isinstance(x, dict):
@@ -170,15 +181,15 @@ def pairs(defs):
 
     shown = sr.read_json(sr.SOURCE_DIR + '/display-words.json')
     for e in shown['settings']:
-        row = cells(defs, e['rowId'])
+        row = cells(defs, e['specTableRowId'])
         key = first_code(row[2]) if row and len(row) > 2 else NO_ROW
-        out.append(Pair('screen', e['rowId'], key, e['label']['en'],
+        out.append(Pair('screen', e['specTableRowId'], key, e['label']['en'],
                         'tbl-glossary.md'))
     items = {i['id']: i for i in
              sr.read_json(sr.SOURCE_DIR + '/property-items.json')['items']}
     for e in shown['properties']:
-        for column in items.get(e['rowId'], {}).get('columns', [NO_ROW]):
-            out.append(Pair('screen', e['rowId'], column, e['label']['en'],
+        for column in items.get(e['specTableRowId'], {}).get('columns', [NO_ROW]):
+            out.append(Pair('screen', e['specTableRowId'], column, e['label']['en'],
                             'property-items.json'))
     return out
 
@@ -231,7 +242,10 @@ def self_test():
           Pair('key', 'CM-3', 'successorUid', 'uid', 'AT-24'),
           Pair('screen', 'K-1', 'fontSizeStep', 'Font Size', 'x'),
           Pair('screen', 'K-2', 'fontScale', 'Font Size', 'x'),
-          Pair('screen', 'K-3', 'isDependencyVisible', 'Dependency Lines', 'x')]
+          Pair('screen', 'K-3', 'isDependencyVisible', 'Dependency Lines', 'x'),
+          # CR-851: a dotted path counts its segments but the holders.
+          Pair('screen', 'PR-1', 'style.font.sizePx', 'Font Size', 'x'),
+          Pair('screen', 'PR-2', 'grs.style.stroke.widthPx', 'Stroke Width', 'x')]
     allow = {('screen', 'K-3', 'isDependencyVisible', 'Dependency Lines'): 'r',
              ('screen', 'K-9', 'gone', 'Gone'): 'stale'}
     red = problems(ps, allow)
@@ -244,7 +258,8 @@ def self_test():
             sys.stdout.write('  %s\n' % line)
         return 1
     sys.stdout.write('OK       check 84 self-test: two mismatches and a stale '
-                     'line red, a match and an allowed pair pass\n')
+                     'line red, a match, two dotted matches and an allowed '
+                     'pair pass\n')
     return 0
 
 

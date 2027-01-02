@@ -2,14 +2,19 @@
 //
 //     npm run build && npm run build:relay
 //
-// `npm run build:relay` first builds dist-relay/grs-relay.mjs with vite.relay.config.ts
+// `npm run build:relay` first builds dist-relay/gr-scheduler-relay.mjs with vite.relay.config.ts
 // (the relay in one ESM file, the page bytes inside it), then runs this script,
 // which writes, beside it:
 //
-//   dist-relay/grs-relay.mcpb         a zip: manifest.json and server/grs-relay.mjs,
+//   dist-relay/gr-scheduler-relay.mcpb         a zip: manifest.json and server/gr-scheduler-relay.mjs,
 //                               which carries dist/index.html and the GRS JSON schema
 //                               inside itself (CR-791: no second copy of the page)
-//   dist-relay/grs-relay.mcpb.sha256  its SHA-256, in the `sha256sum` line format
+//   dist-relay/gr-scheduler-relay.mcpb.sha256  its SHA-256, in the `sha256sum` line format
+//
+// dist-relay/gr-scheduler-relay.mcpb is the one file of dist-relay/ that git keeps (.gitignore, the
+// owner's ruling 2026-12-20); the other two stay built, never committed. Only the Integrator
+// commits the bundle, and only bytes a passing GT-2 built: tools/check_reproducible_artifacts.mjs
+// is red while HEAD's copy differs from what this script writes. Never edit the bundle by hand.
 //
 // docs/spec/_assets/design-mcp-relay.md section 6 settles the contents. The
 // bundle is not signed (the user's ruling). Node built-ins only: the zip writer
@@ -24,16 +29,16 @@ import { deflateRawSync } from 'node:zlib'
 import { buildVersion } from './relay_version.mjs'
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)))
-// WHY: not dist/ -- dist/ holds the one .html the app is (CN-1, NFR-004); the relay is a second deliverable.
+// Why: not dist/ -- dist/ holds the one .html the app is (CN-1, NFR-004); the relay is a second deliverable.
 const RELAY_DIST = join(ROOT, 'dist-relay')
 const PAGE_HTML = join(ROOT, 'dist', 'index.html')
-const RELAY_JS = join(RELAY_DIST, 'grs-relay.mjs')
-const BUNDLE = join(RELAY_DIST, 'grs-relay.mcpb')
-const BUNDLE_SHA256 = join(RELAY_DIST, 'grs-relay.mcpb.sha256')
+const RELAY_JS = join(RELAY_DIST, 'gr-scheduler-relay.mjs')
+const BUNDLE = join(RELAY_DIST, 'gr-scheduler-relay.mcpb')
+const BUNDLE_SHA256 = join(RELAY_DIST, 'gr-scheduler-relay.mcpb.sha256')
 const TOOL_DESCRIPTIONS = join(ROOT, 'src', 'adapter', 'mcp-tool-translator', 'mcp-tool-descriptions.json')
 
-const BUNDLE_NAME = 'grs-relay.mcpb'
-const SERVER_ENTRY = 'server/grs-relay.mjs'
+const BUNDLE_NAME = 'gr-scheduler-relay.mcpb'
+const SERVER_ENTRY = 'server/gr-scheduler-relay.mjs'
 const MANIFEST_VERSION = '0.3'
 const OLDEST_NODE = '>=18.0.0'
 
@@ -113,6 +118,7 @@ function zipOf(entries) {
   return Buffer.concat([...parts, centralBytes, end])
 }
 
+// Spec: FR-400, IMPS-2350
 function manifestOf() {
   // CR-820: the UTC time the relay's inputs last changed -- semver in `version` (the same string vite.relay.config.ts
   // gives the relay's serverInfo), the date-time at the head of the description (tools/relay_version.mjs).
@@ -120,12 +126,12 @@ function manifestOf() {
   const { tools } = JSON.parse(readFileSync(TOOL_DESCRIPTIONS, 'utf8'))
   return {
     manifest_version: MANIFEST_VERSION,
-    name: 'grs-relay',
-    display_name: 'GRS Relay',
+    name: 'gr-scheduler-relay',
+    display_name: 'GoodRelax Scheduler Relay',
     version,
     description:
       `Built ${builtAt}. ` +
-      'Lets an AI app call the Agent API of a GoodRelax Scheduler page. The relay serves the ' +
+      'An MCP server that lets an AI app call the Agent API of a GoodRelax Scheduler page. GoodRelax Scheduler Relay serves the ' +
       'page on 127.0.0.1 and carries each tool call to it; the page stays the only copy of the document.',
     author: { name: 'gr-scheduler contributors' },
     server: {
@@ -137,8 +143,8 @@ function manifestOf() {
           `\${__dirname}/${SERVER_ENTRY}`,
           '--saveFolder',
           '${user_config.saveFolder}',
-          '--confirmBeforeOverwrite',
-          '${user_config.confirmBeforeOverwrite}',
+          '--confirmsBeforeOverwrite',
+          '${user_config.confirmsBeforeOverwrite}',
         ],
       },
     },
@@ -149,13 +155,14 @@ function manifestOf() {
         type: 'directory',
         title: 'Save folder',
         description: 'The AI saves files only inside this folder. It is made on the first save.',
-        default: '${DOCUMENTS}/GRS',
+        // Spec: IMPS-2293
+        default: '${HOME}/Documents/GRS',
         required: false,
       },
-      confirmBeforeOverwrite: {
+      confirmsBeforeOverwrite: {
         type: 'boolean',
         title: 'Confirm before overwrite',
-        description: 'Refuse to replace an existing file until the AI has asked you. The old file is kept as .bak either way.',
+        description: 'Refuse to replace an existing file until the AI has asked you. The old file is kept in the same folder with -auto-bak added to the name (for example plan-auto-bak.json) either way.',
         default: true,
         required: false,
       },
@@ -167,7 +174,7 @@ function manifestOf() {
 
 function main() {
   if (!existsSync(PAGE_HTML)) fail('dist/index.html is missing -- run `npm run build` first')
-  if (!existsSync(RELAY_JS)) fail('dist-relay/grs-relay.mjs is missing -- run `npm run build:relay`, not this script alone')
+  if (!existsSync(RELAY_JS)) fail('dist-relay/gr-scheduler-relay.mjs is missing -- run `npm run build:relay`, not this script alone')
   const manifest = `${JSON.stringify(manifestOf(), null, 2)}\n`
   const bundle = zipOf([
     { name: 'manifest.json', bytes: Buffer.from(manifest, 'utf8') },

@@ -1,0 +1,22 @@
+{
+  "$comment": [
+    "THE ONE PLACE FOR THE OUTWARD NAMES OF THE GOODRELAX SCHEDULER PLUGIN. tools/build_relay_plugin.mjs reads this file and writes",
+    "plugins/<pluginName>/ and .claude-plugin/marketplace.json from it; change a name here, then run `npm run build:relay-plugin`.",
+    "pluginName      the plugin's `name` and its folder under plugins/; users type it in `/plugin install <pluginName>@<marketplaceName>`.",
+    "displayName     the plugin's `displayName`, shown in the plugin lists.",
+    "serverName      the key of the MCP server in .mcp.json; Claude Code names the server plugin:<pluginName>:<serverName>.",
+    "marketplaceName the marketplace's `name`; it must not equal the name of another marketplace a user may have (gr-whiteboard's is goodrelax).",
+    "ownerName       the marketplace's owner.name and the plugin's author.name.",
+    "skillName       the name of the GoodRelax Scheduler Command Line Interface skill and its folder under skills/ (BGQA139).",
+    "description     the description of the plugin in plugin.json and marketplace.json (BGQA142, question 5-2).",
+    "marketplaceDescription  the description at the top of marketplace.json."
+  ],
+  "pluginName": "gr-scheduler",
+  "displayName": "GoodRelax Scheduler",
+  "serverName": "gr-scheduler-relay",
+  "marketplaceName": "gr-scheduler",
+  "ownerName": "GoodRelax",
+  "skillName": "gr-scheduler-cli",
+  "description": "Read and edit GoodRelax Scheduler (GRS) schedules with an AI app. GoodRelax Scheduler Relay is an MCP server that carries each tool call to the GRS page that you have open. GoodRelax Scheduler Command Line Interface reads and edits GRS JSON files on your PC when no GRS page has the file open.",
+  "marketplaceDescription": "GoodRelax Scheduler (GRS) for Claude Code: GoodRelax Scheduler Relay and GoodRelax Scheduler Command Line Interface in one plugin."
+}

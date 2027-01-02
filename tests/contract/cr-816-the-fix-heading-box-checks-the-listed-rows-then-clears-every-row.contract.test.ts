@@ -1,26 +1,30 @@
+// File: cr-816-the-fix-heading-box-checks-the-listed-rows-then-clears-every-row.contract.test: Contract tests: the fix heading box checks the listed rows, then clears every row.
+
 import { describe, expect, it } from 'vitest'
 
 import {
+  OPENED_DELAY_DIAGNOSIS_REPORT,
+  delayDiagnosisReportAfterEntry,
+  delayDiagnosisReportFromWindow,
+  type DelayDiagnosisReportWindow,
+} from '../../src/adapter/screen-renderer/delay-diagnosis-report'
+import {
   NO_DELAY_FIX_VALUES,
-  OPENED_DELAY_DIAGNOSTICS_REPORT,
-  delayDiagnosticsReportAfterEntry,
-  delayDiagnosticsReportFromWindow,
-  delayDiagnosticsReportWithFixHeading,
-  delayDiagnosticsReportWithPick,
+  delayDiagnosisReportWithFixHeading,
+  delayDiagnosisReportWithPick,
   delayFixValuesOf,
-  type DelayDiagnosticsReportWindow,
   type DelayFixTables,
-} from '../../src/adapter/screen-renderer/delay-diagnostics-report'
+} from '../../src/adapter/screen-renderer/delay-fix-tables'
 import type { Document } from '../../src/entity/document-model/document/document'
-import { delayFixProposalRows } from '../../src/entity/document-model/schedule/delay-diagnostics-report-table'
-import type { DelayFixRow } from '../../src/entity/document-model/schedule/delay-fixes'
+import { delayFixProposalRows } from '../../src/entity/document-model/schedule/delay-diagnosis-report-table'
+import type { FixProposalRow } from '../../src/entity/document-model/schedule/delay-fixes'
 import { proposeDelayFixes } from '../../src/entity/document-model/schedule/schedule'
 import { NO_ROW_CHECKED, type ScreenSession, type TableView } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { FINISH_OF, FS, START_OF, diagnosed, documentOf, type TaskSpec } from './cr-731-stage'
 
 const STATUS = '2027-05-31T17:00:00'
 const CHECK_MARK = '✓'
-const NO_VIEW: TableView = { visibility: NO_ROW_CHECKED, columnFilters: [], sort: null }
+const NO_VIEW: TableView = { ...NO_ROW_CHECKED }
 const LAYOUT = { canvas: { x: 0, y: 40, width: 1000, height: 600 }, textSizeStep: 0 }
 const SESSION = { screen: { screenLanguage: 'en' } } as unknown as ScreenSession
 
@@ -32,7 +36,7 @@ const span = (uid: number, from: string, to: string, extra: Partial<TaskSpec> = 
   ...extra,
 })
 
-// WHY: one document holding every kind of row T-373 names: automatic with a cascade, one-choice, two-choice, date candidate, by hand, read-only.
+// Why: one document holding every kind of row T-373 names: automatic with a cascade, one-choice, two-choice, date candidate, by hand, read-only.
 const SCENE = (): Document =>
   documentOf(
     [
@@ -41,61 +45,63 @@ const SCENE = (): Document =>
       span(12, '05-10', '05-14', { parent: 11 }),
       span(13, '05-17', '05-26', { parent: 11 }),
       span(14, '05-10', '05-12', { parent: 10 }),
-      span(21, '05-03', '05-07', { actualStart: START_OF('2027-05-03'), actualFinish: FINISH_OF('2027-05-20'), percentComplete: 100 }),
-      span(22, '05-10', '05-14', { actualStart: START_OF('2027-05-12'), actualFinish: FINISH_OF('2027-05-14'), percentComplete: 100, after: [[21, FS]] }),
+      span(21, '05-03', '05-07', { actualStart: START_OF('2027-05-03'), actualFinish: FINISH_OF('2027-05-20') }),
+      span(22, '05-10', '05-14', { actualStart: START_OF('2027-05-12'), actualFinish: FINISH_OF('2027-05-14'), after: [[21, FS]] }),
       span(31, '05-10', '05-21', { readOnly: true }),
       span(32, '05-10', '05-14', { parent: 31 }),
       span(33, '05-17', '05-26', { parent: 31 }),
-      span(41, '05-10', '05-14', { actualStart: START_OF('2027-05-10'), percentComplete: 50 }),
-      span(42, '05-17', '05-21', { actualStart: START_OF('2027-05-28'), percentComplete: 30, after: [[41, FS]] }),
-      span(51, '05-10', '05-14', { actualStart: START_OF('2027-06-05'), percentComplete: 10 }),
+      span(41, '05-10', '05-14', { actualStart: START_OF('2027-05-10') }),
+      span(42, '05-17', '05-21', { actualStart: START_OF('2027-05-28'), after: [[41, FS]] }),
+      span(51, '05-10', '05-14', { actualStart: START_OF('2027-06-05') }),
       span(61, '05-10', '05-11'),
       span(62, '05-12', '05-13', { after: [[61, FS], [61, FS]] }),
+      // Why: the two-choice row; VO-2 left with CR-949, so a milestone whose start differs from its finish draws it (VC-4, FA-4).
+      span(71, '05-10', '05-14', { milestone: true }),
     ],
     { statusDate: STATUS },
   )
 
 const DOCUMENT = SCENE()
 const REPORT = diagnosed(DOCUMENT)
-const SCHEDULE = DOCUMENT.schedule
+const SCHEDULE = DOCUMENT.scheduleData
 
-const OPENED: DelayDiagnosticsReportWindow = {
-  ...OPENED_DELAY_DIAGNOSTICS_REPORT,
+const OPENED: DelayDiagnosisReportWindow = {
+  ...OPENED_DELAY_DIAGNOSIS_REPORT,
   fixes: { ...NO_DELAY_FIX_VALUES, table: 'proposals' },
 }
 
-const tablesOf = (window: DelayDiagnosticsReportWindow): DelayFixTables => ({
+const tablesOf = (window: DelayDiagnosisReportWindow): DelayFixTables => ({
   proposals: delayFixProposalRows(proposeDelayFixes(DOCUMENT, REPORT, Object.values(delayFixValuesOf(window).picks)), SCHEDULE),
   log: [],
 })
 
-const withWord = (window: DelayDiagnosticsReportWindow, word: string): DelayDiagnosticsReportWindow => ({ ...window, panel: { ...window.panel, word } })
+const withWord = (window: DelayDiagnosisReportWindow, word: string): DelayDiagnosisReportWindow => ({ ...window, panel: { ...window.panel, word } })
 
-const viewOf = (window: DelayDiagnosticsReportWindow) =>
-  delayDiagnosticsReportFromWindow(SESSION, window, NO_VIEW, REPORT, SCHEDULE, LAYOUT, tablesOf(window))!
+const viewOf = (window: DelayDiagnosisReportWindow) =>
+  delayDiagnosisReportFromWindow(SESSION, 'Control', window, NO_VIEW, REPORT, SCHEDULE, LAYOUT, tablesOf(window))!
 
-const listedKeysOf = (window: DelayDiagnosticsReportWindow): string[] =>
+const listedKeysOf = (window: DelayDiagnosisReportWindow): string[] =>
   viewOf(window).rows.flatMap((row) => ('fix' in row && row.fix !== null ? [row.fix.key] : []))
 
-const press = (window: DelayDiagnosticsReportWindow, isChecked: boolean, listedKeys = listedKeysOf(window)): DelayDiagnosticsReportWindow =>
-  delayDiagnosticsReportWithFixHeading(window, tablesOf(window), { isChecked, listedKeys })
+const press = (window: DelayDiagnosisReportWindow, isChecked: boolean, listedKeys = listedKeysOf(window)): DelayDiagnosisReportWindow =>
+  delayDiagnosisReportWithFixHeading(window, tablesOf(window), { isChecked, listedKeys })
 
-const checkOf = (window: DelayDiagnosticsReportWindow, key: string): DelayDiagnosticsReportWindow =>
-  delayDiagnosticsReportWithPick(window, { kind: 'fixPick', column: 'FM-1', key, part: 'check', value: CHECK_MARK })
+const checkOf = (window: DelayDiagnosisReportWindow, key: string): DelayDiagnosisReportWindow =>
+  delayDiagnosisReportWithPick(window, { kind: 'fixPick', column: 'FM-1', key, part: 'check', value: CHECK_MARK })
 
 const CLEARED = press(OPENED, false)
 const CHECKED_ALL = press(CLEARED, true)
 
-const rowsIn = (window: DelayDiagnosticsReportWindow): readonly DelayFixRow[] => tablesOf(window).proposals
-const ofKind = (window: DelayDiagnosticsReportWindow, kind: DelayFixRow['fixKind']): DelayFixRow[] => rowsIn(window).filter((row) => row.fixKind === kind)
-const keyOf = (row: DelayFixRow): string => row.key
-const checkedKeysIn = (window: DelayDiagnosticsReportWindow): string[] => rowsIn(window).filter((row) => row.checked).map(keyOf)
-const footerNumberOf = (window: DelayDiagnosticsReportWindow): number => Number(/\d+/.exec(viewOf(window).fixFooter!.count)![0])
-const onCellsIn = (window: DelayDiagnosticsReportWindow): number => viewOf(window).rows.filter((row) => 'fix' in row && row.fix?.check === 'on').length
+const rowsIn = (window: DelayDiagnosisReportWindow): readonly FixProposalRow[] => tablesOf(window).proposals
+const ofKind = (window: DelayDiagnosisReportWindow, kind: FixProposalRow['fixType']): FixProposalRow[] => rowsIn(window).filter((row) => row.fixType === kind)
+const keyOf = (row: FixProposalRow): string => row.key
+const checkedKeysIn = (window: DelayDiagnosisReportWindow): string[] => rowsIn(window).filter((row) => row.isChecked).map(keyOf)
+const footerNumberOf = (window: DelayDiagnosisReportWindow): number => Number(/\d+/.exec(viewOf(window).fixFooter!.count)![0])
+const onCellsIn = (window: DelayDiagnosisReportWindow): number => viewOf(window).rows.filter((row) => 'fix' in row && row.fix?.check === 'on').length
 const taskNamed = (uid: number): string => `Row${String(uid)}x`
 
-const rowOfTask = (window: DelayDiagnosticsReportWindow, uid: number): DelayFixRow => {
-  const found = rowsIn(window).filter((row) => row.taskUid === uid && row.causedBy === null && row.fixKind === 'choose' && row.choices.length === 1)
+const rowOfTask = (window: DelayDiagnosisReportWindow, uid: number): FixProposalRow => {
+  const found = rowsIn(window).filter((row) => row.taskUid === uid && row.causedBy === null && row.fixType === 'choose' && row.choices.length === 1)
   expect(found, `one one-choice row on task ${String(uid)}`).toHaveLength(1)
   return found[0]!
 }
@@ -103,17 +109,17 @@ const rowOfTask = (window: DelayDiagnosticsReportWindow, uid: number): DelayFixR
 describe('the scene holds every kind of row the heading has to tell apart', () => {
   it('has automatic, one-choice, two-choice, date candidate, by-hand, read-only and cascade rows', () => {
     const rows = rowsIn(OPENED)
-    expect(rows.some((row) => row.fixKind === 'automatic' && row.isCheckable)).toBe(true)
-    expect(rows.some((row) => row.fixKind === 'choose' && row.choices.length === 1)).toBe(true)
-    expect(rows.some((row) => row.fixKind === 'choose' && row.choices.length >= 2)).toBe(true)
-    expect(rows.some((row) => row.fixKind === 'suggestedDate')).toBe(true)
-    expect(rows.some((row) => row.fixKind === 'byHand')).toBe(true)
-    expect(rows.some((row) => row.refusal === 'readOnly')).toBe(true)
+    expect(rows.some((row) => row.fixType === 'automatic' && row.isCheckable)).toBe(true)
+    expect(rows.some((row) => row.fixType === 'choose' && row.choices.length === 1)).toBe(true)
+    expect(rows.some((row) => row.fixType === 'choose' && row.choices.length >= 2)).toBe(true)
+    expect(rows.some((row) => row.fixType === 'suggestedDate')).toBe(true)
+    expect(rows.some((row) => row.fixType === 'byHand')).toBe(true)
+    expect(rows.some((row) => row.refusalReason === 'userNotConfirmedAsAllowedEditor')).toBe(true)
     expect(rows.some((row) => row.causedBy !== null)).toBe(true)
   })
 })
 
-// see FM-1, JDG-2920
+// Spec: FM-1
 describe('T-374 FM-1 -- the heading state follows whether any proposal row is checked', () => {
   it('showAt is the place of the FM-1 column on the proposals table', () => {
     const view = viewOf(OPENED)
@@ -132,7 +138,7 @@ describe('T-374 FM-1 -- the heading state follows whether any proposal row is ch
   })
 
   it('reads empty on a table with no proposal row at all', () => {
-    const view = delayDiagnosticsReportFromWindow(SESSION, OPENED, NO_VIEW, REPORT, SCHEDULE, LAYOUT, { proposals: [], log: [] })!
+    const view = delayDiagnosisReportFromWindow(SESSION, 'Control', OPENED, NO_VIEW, REPORT, SCHEDULE, LAYOUT, { proposals: [], log: [] })!
     expect(view.showHeading).toBe('empty')
   })
 
@@ -149,69 +155,71 @@ describe('T-374 FM-1 -- the heading state follows whether any proposal row is ch
   })
 })
 
-// see FM-1, IC-122
+// Spec: FM-1, IC-122
 describe('T-374 FM-1 -- the column opens no filter', () => {
   const rows = { report: REPORT, schedule: SCHEDULE, language: 'en' as const, fixTables: tablesOf(OPENED) }
 
   it('IC-122 on FM-1 leaves no filter open', () => {
-    const step = delayDiagnosticsReportAfterEntry(OPENED, NO_VIEW, 'IC-122', 'FM-1', rows)
+    const step = delayDiagnosisReportAfterEntry(OPENED, NO_VIEW, 'IC-122', 'FM-1', rows)
     expect(step?.window?.panel.filters.open ?? null).not.toBe('FM-1')
   })
 
   it('IC-122 on a filterable column of the same table still opens its filter', () => {
-    const step = delayDiagnosticsReportAfterEntry(OPENED, NO_VIEW, 'IC-122', 'FM-4', rows)
+    const step = delayDiagnosisReportAfterEntry(OPENED, NO_VIEW, 'IC-122', 'FM-4', rows)
     expect(step?.window?.panel.filters.open).toBe('FM-4')
   })
 })
 
-// see FM-1, JDG-2920, JDG-2921
+// Spec: FM-1
 describe('T-374 FM-1 -- pressed while empty, the heading checks every listed row that can take a check', () => {
   it('checks the automatic rows that take a check', () => {
-    const rows = ofKind(CHECKED_ALL, 'automatic').filter((row) => row.causedBy === null && row.refusal === null)
+    const rows = ofKind(CHECKED_ALL, 'automatic').filter((row) => row.causedBy === null && row.refusalReason === null)
     expect(rows.length).toBeGreaterThan(0)
-    for (const row of rows) expect(row.checked, row.key).toBe(true)
+    for (const row of rows) expect(row.isChecked, row.key).toBe(true)
   })
 
   it('checks the choose rows that have one choice, taking that one choice', () => {
     const rows = ofKind(CHECKED_ALL, 'choose').filter((row) => row.choices.length === 1)
     expect(rows.length).toBeGreaterThan(0)
     for (const row of rows) {
-      expect(row.checked, row.key).toBe(true)
-      expect(row.chosen ?? row.choices[0]!.key).toBe(row.choices[0]!.key)
+      expect(row.isChecked, row.key).toBe(true)
+      expect(row.chosenChoiceKey ?? row.choices[0]!.key).toBe(row.choices[0]!.key)
     }
   })
 
   it('checks the date candidate rows too (JDG-2921) and keeps the candidate date they carry', () => {
-    const before = ofKind(CLEARED, 'suggestedDate').filter((row) => row.refusal === null)
-    const after = ofKind(CHECKED_ALL, 'suggestedDate').filter((row) => row.refusal === null)
+    const before = ofKind(CLEARED, 'suggestedDate').filter((row) => row.refusalReason === null)
+    const after = ofKind(CHECKED_ALL, 'suggestedDate').filter((row) => row.refusalReason === null)
     expect(after.length).toBeGreaterThan(0)
-    expect(after.map((row) => row.checked)).toEqual(after.map(() => true))
+    expect(after.map((row) => row.isChecked)).toEqual(after.map(() => true))
     expect(after.map((row) => row.after)).toEqual(before.map((row) => row.after))
   })
 
   it('leaves the by-hand rows without a check', () => {
     const rows = ofKind(CHECKED_ALL, 'byHand')
     expect(rows.length).toBeGreaterThan(0)
-    for (const row of rows) expect(row.checked, row.key).toBe(false)
+    for (const row of rows) expect(row.isChecked, row.key).toBe(false)
   })
 
+  // Spec: IMPS-669
   it('leaves the read-only rows without a check', () => {
-    const rows = rowsIn(CHECKED_ALL).filter((row) => row.refusal === 'readOnly')
+    const rows = rowsIn(CHECKED_ALL).filter((row) => row.refusalReason === 'userNotConfirmedAsAllowedEditor')
     expect(rows.length).toBeGreaterThan(0)
-    for (const row of rows) expect(row.checked, row.key).toBe(false)
+    for (const row of rows) expect(row.isChecked, row.key).toBe(false)
   })
 
+  // Spec: IMPS-663
   it('leaves the choose rows of two or more choices unchecked and unchosen', () => {
     const rows = ofKind(CHECKED_ALL, 'choose').filter((row) => row.choices.length >= 2)
     expect(rows.length).toBeGreaterThan(0)
     for (const row of rows) {
-      expect(row.checked, row.key).toBe(false)
-      expect(row.chosen, row.key).toBeNull()
+      expect(row.isChecked, row.key).toBe(false)
+      expect(row.chosenChoiceKey, row.key).toBeNull()
     }
   })
 
   it('checks only automatic, choose and date candidate origin rows', () => {
-    const kinds = rowsIn(CHECKED_ALL).filter((row) => row.checked && row.causedBy === null).map((row) => row.fixKind)
+    const kinds = rowsIn(CHECKED_ALL).filter((row) => row.isChecked && row.causedBy === null).map((row) => row.fixType)
     expect(new Set(kinds)).toEqual(new Set(['automatic', 'choose', 'suggestedDate']))
   })
 
@@ -222,8 +230,8 @@ describe('T-374 FM-1 -- pressed while empty, the heading checks every listed row
     const after = press(word, true, listed)
     const unlisted = rowsIn(after).filter((row) => !listed.includes(row.key))
     expect(unlisted.length).toBeGreaterThan(0)
-    for (const row of unlisted) expect(row.checked, row.key).toBe(false)
-    expect(rowOfTask(after, 51).checked).toBe(true)
+    for (const row of unlisted) expect(row.isChecked, row.key).toBe(false)
+    expect(rowOfTask(after, 51).isChecked).toBe(true)
   })
 
   it('does not check a cascade row whose origin is unchecked', () => {
@@ -239,10 +247,10 @@ describe('T-374 FM-1 -- pressed while empty, the heading checks every listed row
   })
 })
 
-// see FM-1, JDG-2920
+// Spec: FM-1
 describe('T-374 FM-1 -- pressed while checked, the heading clears every row, listed or not', () => {
   it('clears every row of the scene', () => {
-    expect(rowsIn(CLEARED).filter((row) => row.checked && row.isCheckable)).toEqual([])
+    expect(rowsIn(CLEARED).filter((row) => row.isChecked && row.isCheckable)).toEqual([])
     expect(checkedKeysIn(CLEARED)).toEqual([])
   })
 
@@ -256,7 +264,7 @@ describe('T-374 FM-1 -- pressed while checked, the heading clears every row, lis
   it('clears a row the person checked, a date candidate or a chosen two-choice row alike', () => {
     const [candidate] = ofKind(CLEARED, 'suggestedDate')
     const [pick] = ofKind(CLEARED, 'choose').filter((row) => row.choices.length >= 2)
-    const picked = delayDiagnosticsReportWithPick(checkOf(CLEARED, candidate!.key), {
+    const picked = delayDiagnosisReportWithPick(checkOf(CLEARED, candidate!.key), {
       kind: 'fixPick',
       column: 'FM-8',
       key: pick!.key,
@@ -274,7 +282,7 @@ describe('T-374 FM-1 -- pressed while checked, the heading clears every row, lis
   })
 })
 
-// see RW-12, FM-1
+// Spec: RW-12, FM-1
 describe('T-346 RW-12 -- the n count follows the heading press', () => {
   it('is 0 after the heading clears every row, and IC-157 and IC-158 do not act', () => {
     const view = viewOf(CLEARED)
@@ -300,7 +308,7 @@ describe('T-346 RW-12 -- the n count follows the heading press', () => {
   })
 })
 
-// see FR-155, FM-1
+// Spec: FR-155, FM-1
 describe('FR-155 -- the heading writes nothing to the document', () => {
   it('the reducer answers a window and leaves the document as it was', () => {
     const snapshot = JSON.stringify(DOCUMENT)

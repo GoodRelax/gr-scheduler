@@ -1,4 +1,4 @@
-// CR-654 (DFC-1963, PND-700): the startup template exported as MSPDI is valid, reader-shaped and round-trips.
+// File: cr-654-ex-1-ex-13-ex-14-the-startup-sample-exports-in-the-reader-shape.contract.test: CR-654 (DFC-1963, PND-700): the startup template exported as MSPDI is valid, reader-shaped and round-trips.
 
 import { describe, expect, it } from 'vitest'
 
@@ -27,6 +27,7 @@ function exceptionsOf(root: XmlNode): readonly XmlNode[] {
   })
 }
 
+// Spec: EX-1, EX-13, EX-14, FR-021
 describe('CR-654 the startup template exported as MSPDI', () => {
   it('EX-1: valid against pj12 and against pj15', () => {
     const text = exported()

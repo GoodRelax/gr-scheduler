@@ -1,4 +1,4 @@
-// CR-612 spec-only tests: IO-7 / FR-067 / FR-096 -- an exported single .html opens through the open route of another GRS.
+// File: cr-612-io-7-fr-067-an-exported-html-opens.test: CR-612 spec-only tests: IO-7 / FR-067 / FR-096 -- an exported single .html opens through the open route of another GRS.
 
 import { describe, expect, it } from 'vitest'
 
@@ -22,8 +22,8 @@ import { specTable } from './spec-table'
 
 const RS_67 = reasonWords('RS-67')
 
-const OPENS_ELSEWHERE = '書き出した `.html` は、開く道（`FR-087`）でも読めること（MUST）'
-const HTML_HAS_NO_TARGET = '単一 `.html`（表 T-024 の `IO-7`）から置き換えで開いた文書も同じである'
+const OPENS_ELSEWHERE = '`GRS` は、エクスポートした `.html` を、開く道（`FR-087`）でも読めるようにすること。'
+const HTML_HAS_NO_TARGET = '`GRS HTML`（表 T-024 の `IO-7`）から置き換えで開いた文書も同じである'
 
 const PLAIN_SHELL =
   '<!doctype html><html lang="en"><head><meta charset="utf-8">' +
@@ -37,9 +37,9 @@ async function exported(document: Document): Promise<string> {
 }
 
 const titleOf = (built: ShellStage): unknown =>
-  (built.loop.document() as unknown as { schedule: { project: { title: unknown } } }).schedule.project.title
+  (built.loop.document() as unknown as { scheduleData: { project: { title: unknown } } }).scheduleData.project.title
 
-const told = (built: ShellStage): readonly string[] => built.last().notices.map((one) => one.text)
+const told = (built: ShellStage): readonly string[] => built.last().notifications.map((one) => one.text)
 
 describe('IO-7 / FR-067 / FR-096 / RS-67 -- the manuscript still says it', () => {
   it('FR-067 opens an exported .html through the open route; FR-096 gives it no save target; T-233 holds RS-67', () => {
@@ -58,6 +58,7 @@ describe('FR-067 (MUST) / OP-3 -- an exported .html is opened like any file', ()
     expect(told(built)).not.toContain(RS_67.text.ja)
   })
 
+  // Spec: IMPS-1074
   it('FR-067 / IC-71: a replace takes the embedded document', async () => {
     const built = await shellStage()
     await replaceWith(built, built.file('handed.html', UTF8.encode(await exported(there()))))
@@ -97,6 +98,7 @@ describe('FR-067 (MUST NOT) / RS-67 -- an .html GRS cannot open', () => {
     expect(titleOf(built)).toBe(before)
   })
 
+  // Spec: FR-366
   it('RS-67: an .html with two embedded documents is not opened and RS-67 is told', async () => {
     const built = await shellStage()
     const one = await exported(there())

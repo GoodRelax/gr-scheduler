@@ -34,6 +34,10 @@ import re
 import subprocess
 import sys
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                '..', '..', '..', 'tools'))
+import spec_files  # noqa: E402
+
 PATTERN = re.compile(r'(?<![A-Za-z0-9_-])(?:SM|EV|TN)-[0-9]')
 
 # ---- Excluded TREES -- with the reason each one is out of scope -------------
@@ -53,7 +57,7 @@ FILES = [
      u'and revision rows ARE the history; JDG-286 keeps them and its wave A2 '
      u'section maps them to the names'),
     ('change-request/CR-440-notices-move-into-the-state-machine.md',
-     u'the change request that numbered the notices rows; kept as history, '
+     u'the change request that numbered the notifications rows; kept as history, '
      u'with a revision row pointing at the names'),
     ('.claude/skills/spec-graph-check/check-sm-ev-tn-prefix-gone.py',
      u'this check. Its docstring names the spellings it forbids'),
@@ -68,7 +72,7 @@ def say(message):
 
 def tracked(root):
     out = subprocess.check_output(['git', 'ls-files'], cwd=root)
-    return [p for p in out.decode('utf-8').split('\n') if p.strip()]
+    return spec_files.listed_paths(p for p in out.decode('utf-8').split('\n') if p.strip())
 
 
 def main(argv):
@@ -83,7 +87,10 @@ def main(argv):
             continue
         path = os.path.join(root, rel)
         try:
-            text = io.open(path, 'rb').read().decode('utf-8')
+            if spec_files.is_split_document(rel, root):
+                text = spec_files.read_document(rel, root)
+            else:
+                text = io.open(path, 'rb').read().decode('utf-8')
         except (IOError, OSError, UnicodeDecodeError):
             continue
         scanned += 1

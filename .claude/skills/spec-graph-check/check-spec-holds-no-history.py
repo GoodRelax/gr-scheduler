@@ -15,9 +15,12 @@ so a hit there names the manuscript to fix):
 
   * an ATTRIBUTION WITH A DATE: 利用者の裁定 / 指示 / 指摘 / 申し立て followed,
     within four characters, by YYYY-MM-DD;
-  * an OVERTURNED-HISTORY MARKER: YYYY-MM-DD followed by まで.
+  * an OVERTURNED-HISTORY MARKER: YYYY-MM-DD followed by まで, except the one
+    phrase 「<date> まで続くタスクの finish は」. That phrase tells an AI what
+    finish to write for a task lasting to a day; it is an example of a rule,
+    not what the text said before. Every other wording after まで still counts.
 
-⭐ The number must be 0. There is no baseline and no exclusion list: the
+⭐ The number must be 0. There is no baseline and no file exclusion list: the
 cleaning reached 0 before this check was wired in.
 
 ⚠️ WHAT IT DOES NOT SEE. The undated noun is allowed on purpose -- 「図形の決定は
@@ -34,6 +37,10 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                '..', '..', '..', 'tools'))
+import spec_files  # noqa: E402
+
 SPEC = os.path.join('docs', 'spec')
 SKIP_DIRS = {'output', '__pycache__'}
 SUFFIXES = ('.md', '.json', '.py')
@@ -42,7 +49,7 @@ PATTERNS = [
     (u'attribution with a date',
      re.compile(u'利用者の(?:裁定|指示|指摘|申し立て)[^\\n。]{0,4}\\d{4}-\\d{2}-\\d{2}')),
     (u'overturned-history marker',
-     re.compile(u'\\d{4}-\\d{2}-\\d{2}\\s*まで')),
+     re.compile(u'\\d{4}-\\d{2}-\\d{2}\\s*まで(?!続くタスクの finish は)')),
 ]
 
 
@@ -59,12 +66,15 @@ def main(argv):
     scanned = 0
     for base, dirs, names in os.walk(base_dir):
         dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
-        for name in sorted(names):
+        for name in spec_files.listed_names(base, sorted(names), root):
             if not name.endswith(SUFFIXES):
                 continue
             path = os.path.join(base, name)
             try:
-                text = io.open(path, 'rb').read().decode('utf-8')
+                if spec_files.is_split_document(name, root):
+                    text = spec_files.read_document(name, root)
+                else:
+                    text = io.open(path, 'rb').read().decode('utf-8')
             except (IOError, OSError, UnicodeDecodeError):
                 continue
             scanned += 1

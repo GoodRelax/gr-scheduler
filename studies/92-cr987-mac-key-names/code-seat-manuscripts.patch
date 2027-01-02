@@ -1,0 +1,253 @@
+diff --git a/docs/spec/_source/components.json b/docs/spec/_source/components.json
+index 74ade9c6d..ae1b1faa9 100644
+--- a/docs/spec/_source/components.json
++++ b/docs/spec/_source/components.json
+@@ -1061,6 +1061,13 @@
+    "label": "percent complete",
+    "description": "recounts the percent complete of a GRS JSON it read from the dates (FR-012)"
+   },
++  {
++   "source": "DomScreenSurface",
++   "target": "InputCommandTranslator",
++   "arrow": "dependency",
++   "label": "modifier keys",
++   "description": "asks whether Control or Command is pressed on a wheel or a link press"
++  },
+   {
+    "source": "DomScreenSurface",
+    "target": "ScreenRegions",
+diff --git a/docs/spec/_source/display-words.json b/docs/spec/_source/display-words.json
+index ec752810f..058fcade6 100644
+--- a/docs/spec/_source/display-words.json
++++ b/docs/spec/_source/display-words.json
+@@ -4288,8 +4288,8 @@
+   {
+    "specTableRowId": "QN-11",
+    "text": {
+-    "ja": "GRS をリセットしますか？ GRS がこのブラウザーに覚えた値（例: 画面の言語）を消して、ページを読み直します。保存していない編集があれば、保存していない編集も失われます\n※ リセットしても不具合が直らない場合、以下をお試しください。\nCtrl+F5: 再読み込み\nF12（開発者ツール）→ Application（Firefox では「ストレージ」）→ GRS のローカルストレージをクリア",
+-    "en": "Reset GRS? What GRS keeps in the browser (for example, the display language) is cleared and the page is reloaded. Unsaved edits, if any, are lost too.\n* If resetting does not fix the problem, try the following.\nCtrl+F5: Reload\nF12 (developer tools) → Application (Storage in Firefox) → clear GRS's local storage"
++    "ja": "GRS をリセットしますか？ GRS がこのブラウザーに覚えた値（例: 画面の言語）を消して、ページを読み直します。保存していない編集があれば、保存していない編集も失われます\n※ リセットしても不具合が直らない場合、以下をお試しください。\n{reloadKeys}: 再読み込み\nF12（開発者ツール）→ Application（Firefox では「ストレージ」）→ GRS のローカルストレージをクリア",
++    "en": "Reset GRS? What GRS keeps in the browser (for example, the display language) is cleared and the page is reloaded. Unsaved edits, if any, are lost too.\n* If resetting does not fix the problem, try the following.\n{reloadKeys}: Reload\nF12 (developer tools) → Application (Storage in Firefox) → clear GRS's local storage"
+    }
+   },
+   {
+@@ -5250,8 +5250,8 @@
+     "en": "Zoom both axes, centered on the pointer"
+    },
+    "press": {
+-    "ja": "Ctrl+{IC-102}",
+-    "en": "Ctrl+{IC-102}"
++    "ja": "{primaryModifier}+{IC-102}",
++    "en": "{primaryModifier}+{IC-102}"
+    }
+   },
+   {
+@@ -5272,8 +5272,8 @@
+     "en": "Zoom the vertical axis only"
+    },
+    "press": {
+-    "ja": "Alt+{IC-102}",
+-    "en": "Alt+{IC-102}"
++    "ja": "{alternateModifier}+{IC-102}",
++    "en": "{alternateModifier}+{IC-102}"
+    }
+   },
+   {
+@@ -5283,8 +5283,8 @@
+     "en": "Scroll horizontally"
+    },
+    "press": {
+-    "ja": "Ctrl+Shift+{IC-102}",
+-    "en": "Ctrl+Shift+{IC-102}"
++    "ja": "{primaryModifier}+Shift+{IC-102}",
++    "en": "{primaryModifier}+Shift+{IC-102}"
+    }
+   },
+   {
+@@ -5305,8 +5305,8 @@
+     "en": "Pan the view"
+    },
+    "press": {
+-    "ja": "Ctrl+ドラッグ ／ 中ボタンドラッグ",
+-    "en": "Ctrl+drag or middle-button drag"
++    "ja": "{primaryModifier}+ドラッグ ／ 中ボタンドラッグ",
++    "en": "{primaryModifier}+drag or middle-button drag"
+    }
+   },
+   {
+@@ -5393,8 +5393,8 @@
+     "en": "Copy the selection and put the copy where you release; hold Shift too to keep the dates"
+    },
+    "press": {
+-    "ja": "選んでいるものの上で Ctrl+ドラッグ",
+-    "en": "Ctrl+drag on the selection"
++    "ja": "選んでいるものの上で {primaryModifier}+ドラッグ",
++    "en": "{primaryModifier}+drag on the selection"
+    }
+   },
+   {
+@@ -6834,6 +6834,48 @@
+     "ja": "[+]",
+     "en": "[+]"
+    }
++  },
++  {
++   "part": "controlKey",
++   "text": {
++    "ja": "Ctrl",
++    "en": "Ctrl"
++   }
++  },
++  {
++   "part": "commandKey",
++   "text": {
++    "ja": "Cmd",
++    "en": "Cmd"
++   }
++  },
++  {
++   "part": "altKey",
++   "text": {
++    "ja": "Alt",
++    "en": "Alt"
++   }
++  },
++  {
++   "part": "optionKey",
++   "text": {
++    "ja": "Option",
++    "en": "Option"
++   }
++  },
++  {
++   "part": "controlReloadKeys",
++   "text": {
++    "ja": "Ctrl+F5",
++    "en": "Ctrl+F5"
++   }
++  },
++  {
++   "part": "commandReloadKeys",
++   "text": {
++    "ja": "Cmd+Shift+R",
++    "en": "Cmd+Shift+R"
++   }
+   }
+  ],
+  "dualCursorReadout": [
+diff --git a/docs/spec/_source/published-entries.json b/docs/spec/_source/published-entries.json
+index 25a481723..7e91f55fc 100644
+--- a/docs/spec/_source/published-entries.json
++++ b/docs/spec/_source/published-entries.json
+@@ -4885,12 +4885,20 @@
+       ]
+      }
+     },
++    {
++     "name": "isControlOrCommandPressed",
++     "note": {
++      "ja": [
++       "入力の Control と Meta の少なくとも一方が押されているかを答える（`IMPS-2424`）。"
++      ]
++     }
++    },
+     {
+      "name": "isCombo",
+      "note": {
+       "ja": [
+        "修飾キーの組が求める組と一致するかを答える。",
+-       "`Meta` は `Ctrl` と同じに扱う —— 表 T-023。",
++       "`Meta` は `Ctrl` と同じに扱う（`IMPS-2424`）。",
+        "⭐ 殻が確定の `Enter` を同じ 1 本で判じるために公開した"
+       ]
+      }
+@@ -6691,6 +6699,16 @@
+       ]
+      }
+     },
++    {
++     "name": "PrimaryModifier",
++     "note": {
++      "ja": [
++       "型。",
++       "主の修飾キー（`Control` か `Command`）。",
++       "`SingleHtmlShell` がページを開いたときに決め、`ScreenViewReadings` で渡す（`IMPS-2420`）"
++      ]
++     }
++    },
+     {
+      "name": "ScreenViewReadings",
+      "note": {
+diff --git a/tools/generate_display_words.py b/tools/generate_display_words.py
+index 21d2c3c98..e60e94654 100644
+--- a/tools/generate_display_words.py
++++ b/tools/generate_display_words.py
+@@ -336,7 +336,8 @@ SCALE_ECHO_ENDS = ('max', 'min')
+ # itself, which a chord spelled `Ctrl+Shift+...` cannot print as a bare plus.
+ # HELD HERE, the same move as SCALE_ECHO_ENDS: FR-036 states the two in prose.
+ # ⚠️ These are KEYS, not words.
+-KEY_NOTATION_PARTS = ('alternative', 'plusKey')
++KEY_NOTATION_PARTS = ('alternative', 'plusKey', 'controlKey', 'commandKey', 'altKey', 'optionKey',
++                      'controlReloadKeys', 'commandReloadKeys')
+ 
+ # The lines DC-3 of table T-029a (MUST) shows beside the pointer while the
+ # Dual Cursor mode is on: the earlier date (left), the later date (right), and
+@@ -1303,6 +1304,25 @@ def word_problems(where, word):
+     return found
+ 
+ 
++# IMPS-2423 (MUST): a key name that changes with the primary modifier stands in
++# keyNotation alone; every other word points at it with one of these marks, and
++# only in the fields whose reader puts the name in.
++KEY_NAME_MARK = re.compile(r'\{(?:primaryModifier|alternateModifier|reloadKeys)\}')
++BARE_KEY_NAME = re.compile(r'\b(?:Ctrl|Cmd|Alt)\b|\b(?:Control|Command|Option)\s*\+|[\u2303\u2318\u2325]')
++KEY_NAME_MARK_FIELDS = {'assignments': ('press',), 'questions': ('text',)}
++
++
++def key_name_problems(where, section, field, word):
++    """The key names a word spells out itself, and the marks nobody replaces."""
++    texts = [text for text in word.values() if isinstance(text, str)] if isinstance(word, dict) else []
++    found = []
++    if section != 'keyNotation' and any(BARE_KEY_NAME.search(text) for text in texts):
++        found.append('%s: spells a key name out; use a mark (IMPS-2423)' % where)
++    if field not in KEY_NAME_MARK_FIELDS.get(section, ()) and any(KEY_NAME_MARK.search(text) for text in texts):
++        found.append('%s: holds a key name mark that no reader replaces (IMPS-2423)' % where)
++    return found
++
++
+ def problems(doc, wanted):
+     """Everything that must hold before a single byte is written."""
+     found = []
+@@ -1328,6 +1348,8 @@ def problems(doc, wanted):
+                 found.append('%s: an entry is not an object' % section)
+                 continue
+             where = '%s/%s' % (section, entry.get(key_field))
++            for field, word in entry.items():
++                found.extend(key_name_problems('%s/%s' % (where, field), section, field, word))
+             for field in word_fields:
+                 if field not in entry:
+                     found.append('%s: no %s' % (where, field))
+diff --git a/tools/generate_help_roster.py b/tools/generate_help_roster.py
+index 8dbc87cb0..3653b4a12 100644
+--- a/tools/generate_help_roster.py
++++ b/tools/generate_help_roster.py
+@@ -238,7 +238,8 @@ def keys_of(row, table):
+ def assignments_of(keys):
+     """The keys of one cell as the roster carries them: one list per assignment,
+     each holding its keys in order -- `Ctrl` ＋ `Y` ／ `Ctrl` ＋ `Shift` ＋ `Z`
+-    becomes [["Ctrl", "Y"], ["Ctrl", "Shift", "Z"]].
++    becomes [["{primaryModifier}", "Y"], ["{primaryModifier}", "Shift", "Z"]]
++    (IMPS-2423).
+ 
+     FR-036 (MUST, CR-770): the screen spells a chord `Ctrl+Y` in every language
+     and joins two assignments with a word of the dictionary, so the roster
+@@ -248,7 +249,8 @@ def assignments_of(keys):
+     """
+     if keys is None:
+         return None
+-    return [[key.strip() for key in chord.split(FULL_WIDTH_PLUS)]
++    marks = {'Ctrl': '{primaryModifier}', 'Alt': '{alternateModifier}'}
++    return [[marks.get(key.strip(), key.strip()) for key in chord.split(FULL_WIDTH_PLUS)]
+             for chord in keys.split(ASSIGNMENT_SEPARATOR)]
+ 
+ 

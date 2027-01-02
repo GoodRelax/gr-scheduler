@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "gr-scheduler-relay": {
+      "command": "node",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/server/gr-scheduler-relay.mjs",
+        "--saveFolder",
+        "${user_config.saveFolder}",
+        "--confirmsBeforeOverwrite",
+        "${user_config.confirmsBeforeOverwrite}"
+      ]
+    }
+  }
+}

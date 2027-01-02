@@ -54,14 +54,16 @@ SKILL = os.path.expanduser(os.path.join('~', '.claude', 'skills', 'drawio-uml',
 DRAWIO = os.environ.get('DRAWIO_EXE') or shutil.which('draw.io') \
     or os.path.join(os.environ.get('ProgramFiles', ''), 'draw.io', 'draw.io.exe')
 
-# WHY: the manuscript folder is in backticks: tools/precheck.py reads a backticked
+# WHY: the manuscript folders are in backticks: tools/precheck.py reads a backticked
 # folder as this artifact's manuscript tree, so a regenerated file is not a hand edit.
+# Both folders are named because the row-id prefix counts come from the Markdown of
+# docs/spec as well: a new table row there regenerates this file with no JSON dirty.
 BANNER = [
     'GENERATED -- do not edit by hand. Your change is overwritten by the next '
     'rebuild.',
     'Written by docs/spec/_source/source_relations.py from the references the '
-    'JSON manuscripts of `docs/spec/_source/` hold (read by '
-    '.claude/skills/spec-graph-check/source_refs.py).',
+    'JSON manuscripts of `docs/spec/_source/` and the hand-written Markdown of '
+    '`docs/spec/` hold (read by .claude/skills/spec-graph-check/source_refs.py).',
     'Rebuild: npm run gen:relations',
 ]
 DRAWIO_MARK = ' '.join(BANNER)
@@ -76,7 +78,7 @@ NAME_FAMILY = {
 
 # The order of the files that other files name, left to right.
 TARGET_ORDER = ['components.json', 'agent-api-members.json',
-                'notice-reasons.json', 'property-items.json',
+                'notification-reasons.json', 'property-items.json',
                 'document-commands.json', 'erd.json', 'settings.json']
 # The files named by files of the band above them, given a band of their own:
 # side by side in one band, the edges between them ran straight through the
@@ -148,7 +150,7 @@ def build_edges(root=ROOT):
              'from': [sr.SOURCE_DIR + '/' + f for f in froms]}
             for g, froms in sorted(sr.GENERATED_JSON.items())],
         'schemas': [{'file': k, 'schema': v} for k, v in sorted(schemas.items())],
-        'schemas_read': [sr.SOURCE_DIR + '/' + n for n in sr.schemas(root)],
+        'schemas_read': [sr.SCHEMA_DIR + '/' + n for n in sr.schemas(root)],
         'structured': [
             {'from': s, 'to': t, 'family': fam,
              'fields': dict(sorted(fields.items())),

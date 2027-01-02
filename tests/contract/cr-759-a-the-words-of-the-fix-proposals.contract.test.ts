@@ -1,4 +1,4 @@
-// CR-759 spec-only cases: the words of the fix proposals -- tab words, FM-1 / FM-3 headings, the count, the footer entries, the notices -- in ja and en
+// File: cr-759-a-the-words-of-the-fix-proposals.contract.test: CR-759 spec-only cases: the words of the fix proposals -- tab words, FM-1 / FM-3 headings, the count, the footer entries, the notifications -- in ja and en
 
 import { describe, expect, it } from 'vitest'
 
@@ -31,7 +31,7 @@ const fixedOnce = async (language: Language): Promise<WindowStage> => {
   const stage = await proposalsOpened(ONE_PARENT(), language)
   stage.browser.toSave.push(stage.file('chosen.json', new Uint8Array(0)))
   await stage.press('IC-157')
-  expect(stage.written, 'premise: the file was written, so the bundle went out').toEqual(['chosen.json'])
+  expect(stage.written).toEqual([])
   return stage
 }
 
@@ -78,12 +78,13 @@ describe.each(LANGUAGES)('RW-11 / RW-12 / RW-14 / RW-17 / T-374 -- the words the
     expect(wordsOf(entry!)).toContain(entryLabel(icon, language))
   })
 
+  // Spec: FA-19
   it('the fix type of a machine row and of a row by hand read automatic and byHand, and the hand row says to click the name', async () => {
     const machine = await proposalsOpened(ONE_PARENT(), language)
     expect(machine.need(PROPOSALS_ROLE).textContent).toContain(fixWord('automatic', language))
     const hand = await proposalsOpened(ACTUAL_AGAINST_LINK(), language)
     expect(hand.need(PROPOSALS_ROLE).textContent).toContain(fixWord('byHand', language))
-    expect(hand.need(PROPOSALS_ROLE).textContent).toContain(fixWord('openFieldHint', language))
+    expect(hand.need(PROPOSALS_ROLE).textContent).toContain(fixWord('openPropertyRowHint', language))
   })
 
   it('the counter of the rows for a person reads humanCounter', async () => {
@@ -93,10 +94,10 @@ describe.each(LANGUAGES)('RW-11 / RW-12 / RW-14 / RW-17 / T-374 -- the words the
     expect(stage.window()!.textContent).toContain(filled(fixWord('humanCounter', language), { k: 0, m }))
   })
 
-  it('after a fix the band reads fixedNotice with the number of rows the bundle mended', async () => {
+  it('after a fix the band reads fixedTelling with the number of rows the bundle mended', async () => {
     const stage = await fixedOnce(language)
-    expect(footerOf(stage).textContent).toContain(filled(fixWord('fixedNotice', language), { n: 1 }))
+    expect(footerOf(stage).textContent).toContain(filled(fixWord('fixedTelling', language), { n: 1, saveKey: 'Ctrl+S' }))
   })
 
-  it.todo('a refused bundle reads refusedNotice: no document in reach has a bundle a command refuses (DFC-730 -- GP-1 is not enforced on the write path)')
+  it.todo('a refused bundle reads refusedTelling: no document in reach has a bundle a command refuses (DFC-730 -- GP-1 is not enforced on the write path)')
 })

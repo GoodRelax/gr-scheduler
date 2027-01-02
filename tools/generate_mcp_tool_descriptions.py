@@ -17,6 +17,8 @@ READS   docs/spec/_source/agent-api-members.json, the manuscript of table T-107
 
 The manuscript's relayRefusalTexts (CR-799) also travel: the what of each
 refusal the relay gives itself, so no relay text is written by hand.
+So do its relayNoteTexts (CR-916): the notes the relay adds to a tool answer once.
+So do its relayQuestionTexts (CR-959): the question the AI app shows the person, in Japanese and in English.
 So do its schemaNotes (CR-802), the notes readSchema returns with which
 'notes'. They are checked against docs/spec/_source/grs-document.schema.json
 (the npm run gen output): every schema name they say must still be a key or a
@@ -59,15 +61,27 @@ BANNER = (
     'docs/spec/_source/document-commands.json (table T-108), by %s. Rebuild: npm run gen -- npm run '
     'gen:check fails on drift. One entry per row in the table\'s order: the '
     'confirmed name, its description lines joined by newlines, and its input '
-    'shape (AG-12 (4) (5), design-mcp-relay.md 3.1). instructions is the text the '
+    'shape (AG-12 (4) (5), design-mcp-relay.md 3.1). annotations holds the MCP marks of table T-775 (AG-18, CR-1002). instructions is the text the '
     'relay answers MCP initialize with, the mcpInstructions lines joined by newlines '
     '(AG-12 (8)). relayRefusals holds the what of each refusal the relay gives itself, '
-    'one line per sentence joined by spaces; the relay fills each name in braces (CR-799).'
+    'one line per sentence joined by spaces; the relay fills each name in braces (CR-799). '
+    'relayNotes holds the notes the relay adds once to a tool answer, in the same form (CR-916). '
+    'relayQuestions holds the texts the relay shows the person, in Japanese and in English (CR-959).'
     % (REL_SOURCE, MEMBER_TABLE, REL_SELF)
 )
 
-# CR-799: the refusals the relay gives itself, without a page to ask (AG-12, design-mcp-relay.md 5).
-RELAY_REFUSALS = ('pageNotConnected', 'relayTimedOut')
+# CR-799, CR-880: the refusals the relay gives itself, without a page to ask (AG-12, design-mcp-relay.md 5).
+# CR-922: backupNotRestored is no reason of its own; its sentences follow the message of saveFolderUnavailable (IMPS-2112).
+# CR-959: saveFolderQuestionNotShown is no reason of its own; it is the message of saveFolderNotAllowed when the AI app
+# cannot show the question, and the two saveFolderChangeSteps follow it, one for each way to install (IMPS-2286).
+RELAY_REFUSALS = ('pageNotConnected', 'relayTimedOut', 'backupNotRestored', 'browserNotOpened',
+                  'saveFolderNotAllowed', 'saveFolderQuestionNotShown',
+                  'saveFolderChangeStepsInExtension', 'saveFolderChangeStepsInPlugin')
+# CR-916: the notes the relay adds once to a tool answer (AG-12 (2), design-mcp-relay.md 3.1).
+RELAY_NOTES = ('pageReconnected',)
+# CR-959: the texts the relay shows the person, in the two languages the person may read (IMPS-2282, IMPS-2284).
+QUESTION_LANGUAGES = ('ja', 'en')
+SAVE_FOLDER_QUESTION_TEXTS = ('question', 'answerTitle', 'answerDescription', 'always', 'once', 'no')
 
 
 def say(message):
@@ -109,12 +123,12 @@ def known_names(value, into):
 
 
 def command_kinds(value, into):
-    """Every `kind` const of the commands schema, at any depth.
+    """Every `type` const of the commands schema, at any depth (JDG-3773: `type` names a command).
 
     @purity pure
     """
     if isinstance(value, dict):
-        kind = value.get('properties', {}).get('kind') if isinstance(value.get('properties'), dict) else None
+        kind = value.get('properties', {}).get('type') if isinstance(value.get('properties'), dict) else None
         if isinstance(kind, dict) and isinstance(kind.get('const'), str):
             into.add(kind['const'])
         for one in value.values():
@@ -130,12 +144,12 @@ def check_notes_names(notes, doc):
     say must still be in the generated document schema, or the gen stops, so a
     renamed key cannot leave the notes behind.
 
-    @purity semi-pure-b
+    @purity semi-pure-mutable
     """
     schema = json.load(io.open(DOCUMENT_SCHEMA, encoding='utf-8'))
     names = known_names(schema, set())
     names.update(row['name'] for row in doc['members']['rows'])
-    # CR-814: the notes may name a command kind (each command's `kind` const) and its keys.
+    # CR-814: the notes may name a command (each command's `type` const) and its keys.
     commands = json.load(io.open(COMMANDS_SCHEMA, encoding='utf-8'))
     names.update(command_kinds(commands, set()))
     known_names(commands, names)
@@ -149,19 +163,57 @@ def check_notes_names(notes, doc):
                  % (found, MEMBER_TABLE))
 
 
+def person_text(row, what):
+    """One text of relayQuestionTexts in every language a person may read, or the gen stops.
+
+    @purity pure
+    """
+    missing = [one for one in QUESTION_LANGUAGES if not str(row.get(one, '')).strip()]
+    if missing:
+        stop('relayQuestionTexts.%s holds no text in: %s' % (what, ', '.join(missing)))
+    return {one: row[one] for one in QUESTION_LANGUAGES}
+
+
+def relay_questions(doc):
+    """@purity pure"""
+    texts = doc['relayQuestionTexts']
+    permission = texts['saveFolderPermission']
+    return {
+        'saveFolderPermission': {
+            one: person_text(permission[one], 'saveFolderPermission.%s' % one) for one in SAVE_FOLDER_QUESTION_TEXTS},
+        'allowedFoldersFileHeader': person_text(texts['allowedFoldersFileHeader'], 'allowedFoldersFileHeader'),
+    }
+
+
+def tool_annotations(doc):
+    """toolEffect -> the MCP annotations of table T-775 (AG-18), destructiveHint only where readOnlyHint is false.
+
+    @purity pure
+    """
+    return {row['toolEffect']: {one: row[one] for one in ('readOnlyHint', 'destructiveHint') if one in row}
+            for row in doc['toolEffects']['rows']}
+
+
 def build():
-    """@purity semi-pure-b"""
+    """@purity semi-pure-mutable"""
     doc = generate_agent_api.load()
     tools = []
+    annotations = tool_annotations(doc)
     for member in doc['members']['rows']:
         # CR-796: printed from the English of "what it carries" (design-mcp-relay.md 3.1).
         description = generate_agent_api.english(
             member['carries'], '%s of table %s' % (member['id'], MEMBER_TABLE))
+        # CR-1002: a member without a mark stops the gen, so no tool reaches the AI app unmarked (AG-18).
+        effect = member.get('toolEffect')
+        if effect not in annotations:
+            stop('%s has no toolEffect that table %s holds' % (member['id'], doc['toolEffects']['table']['id']))
         tools.append({
             'name': member['name'],
             'description': description,
+            'annotations': annotations[effect],
             'inputSchema': generate_document_commands.with_command_shapes(
-                generate_agent_api.mcp_input_schema(member), member, doc),
+                generate_document_commands.with_named_string_unions(
+                    generate_agent_api.mcp_input_schema(member, doc), member), member, doc),
         })
     names = [one['name'] for one in tools]
     if len(names) != len(set(names)):
@@ -176,11 +228,15 @@ def build():
         text = generate_agent_api.english(
             doc['relayRefusalTexts'][reason], 'relayRefusalTexts.%s' % reason)
         refusals[reason] = ' '.join(text.splitlines())
+    relay_notes = {}
+    for note in RELAY_NOTES:
+        text = generate_agent_api.english(doc['relayNoteTexts'][note], 'relayNoteTexts.%s' % note)
+        relay_notes[note] = ' '.join(text.splitlines())
     # CR-802: the notes readSchema hands over with which 'notes' (design-mcp-relay.md 3.1).
     notes = generate_agent_api.english(doc['schemaNotes']['text'], 'schemaNotes')
     check_notes_names(notes, doc)
     return {'$comment': BANNER, 'instructions': instructions, 'relayRefusals': refusals,
-            'schemaNotes': notes, 'tools': tools}
+            'relayNotes': relay_notes, 'relayQuestions': relay_questions(doc), 'schemaNotes': notes, 'tools': tools}
 
 
 def main():

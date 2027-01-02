@@ -1,4 +1,4 @@
-// CR-619 spec-only tests: FR-060 / S-452 / IF-3 -- every file chooser opens in the folder last read or written.
+// File: cr-619-fr-060-every-chooser-opens-in-the-last-folder.test: CR-619 spec-only tests: FR-060 / S-452 / IF-3 -- every file chooser opens in the folder last read or written.
 
 import { afterEach, describe, expect, it } from 'vitest'
 
@@ -15,13 +15,19 @@ import {
   type StandInFile,
 } from './cr-610-file-flow-stage'
 
+// Spec: IMPS-2140
+// Why: these files do not change outside the page, so a QN-21 asked here is a failure of the test.
+const NO_OUTSIDE_CHANGE_ASKED = (): Promise<boolean> => Promise.reject(new Error('QN-21 was asked, though nothing changed outside the page'))
+
 const PICKER_ID = String(settingRow('S-452')['default']['lit']).replace(/^'|'$/g, '')
 
-const ONE_FOLDER = 'ファイルを選ばせる面は、目的を問わず、同じ 1 つのフォルダから開くこと（MUST）'
+const ONE_FOLDER = '`GRS` は、ファイルを選ばせる面を、目的を問わず、同じ 1 つのフォルダから開くこと'
+// Spec: IMPS-972
 const LAST_HANDLE =
-  '最後のそのファイルの取っ手を面に渡し、そのファイルのフォルダから開くこと（MUST）'
-const NO_KNOWN_FOLDER = '起動した直後の面に、既知のフォルダ（`documents` など）を `startIn` として渡してはならない（MUST NOT）'
-const CANCEL_KEEPS = '人が面を取り消したときは、渡す取っ手を変えない'
+  '`GRS` は、最後に読むか書いたファイルの取っ手を面に渡すこと。同じ起動のうちに人がファイルを読むか書いたとき、`GRS` は、面を最後に読むか書いたファイルのフォルダから開くこと。'
+// Spec: IMPS-975
+const NO_KNOWN_FOLDER = '`GRS` は、起動した直後の面に、既知のフォルダ（例: `documents`）を `startIn` として渡さないこと。'
+const CANCEL_KEEPS = '人が面を取り消したとき、`GRS` は、渡す取っ手を変えないこと。'
 const TWO_HANDLES = '上書きする先と、選ばせる面に渡す最後に読み書きしたファイルの 2 つであり、どちらも同じ起動のあいだだけ持つ'
 
 const BYTES = UTF8.encode('{"schemaVersion":"x"}')
@@ -45,8 +51,9 @@ function bench(): Bench {
     bytes: BYTES,
     suggestedFileName: file.name,
     extension,
-    shouldBecomeOpenedFile: becomesOpened,
+    isBecomingOpenedFile: becomesOpened,
     askToWriteOver: () => Promise.resolve(true),
+    askToWriteOverChange: NO_OUTSIDE_CHANGE_ASKED,
   })
   const lastOf = (all: Record<string, unknown>[], what: string): Record<string, unknown> => {
     const found = all[all.length - 1]
@@ -104,6 +111,7 @@ describe('FR-060 (MUST) / S-452 -- every chooser is given the one id', () => {
     expect(Object.keys(one.lastSave())).not.toContain('startIn')
   })
 
+  // Spec: IMPS-973
   it('FR-060: open, overlay, save and every export are given the same single id', async () => {
     const one = bench()
     await one.openChosen(one.file('a.json'))
@@ -172,12 +180,13 @@ describe('FR-060 (MUST) -- the chooser opens where the last file was read or wri
     const opened = one.file('a.json')
     await one.openChosen(opened)
     await one.writeChosen(one.file('d.svg'), '.svg', false)
-    const overwrite = await one.store.overwriteOpenedFile(BYTES)
+    const overwrite = await one.store.overwriteOpenedFile(BYTES, NO_OUTSIDE_CHANGE_ASKED)
     expect(overwrite.ok, 'precondition: SK-11 did not write over a.json').toBe(true)
     await one.openChosen('closed')
     expect(one.lastOpen()['startIn'], 'FR-060: the SK-11 overwrite did not move the folder').toBe(opened.handle)
   })
 
+  // Spec: IMPS-976
   it('FR-060: a chooser the person closes leaves the handle as it was', async () => {
     const one = bench()
     const read = one.file('a.json')
@@ -197,6 +206,7 @@ describe('FR-060 (MUST NOT) -- nothing is stored', () => {
     scope['indexedDB'] = held.indexedDB
   })
 
+  // Spec: IMPS-974
   it('FR-060: neither the folder nor the handle reaches localStorage or IndexedDB', async () => {
     const writes: string[] = []
     scope['localStorage'] = {

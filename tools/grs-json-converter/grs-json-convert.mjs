@@ -2,10 +2,14 @@
 // @ts-check
 // The batch command of the GRS JSON Version Converter: converts many GRS JSON files at once.
 // Spec: tools/grs-json-converter/spec/grs-json-converter-spec-ja.md section 5 (JCB-1 to JCB-8,
-// JCR-22 to JCR-27). Node.js 20 or later, standard modules only, no network. It reads only the
-// files of this folder and its inputs, so the folder works on its own.
+// JCR-22 to JCR-27, JCR-44 to JCR-50). Node.js 20 or later, standard modules only, no network. It
+// reads the contents of only the files of this folder and its inputs, so the folder works on its own.
 
-import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { randomUUID } from 'node:crypto'
+import {
+  accessSync, closeSync, constants, fchmodSync, fchownSync, fstatSync, fsyncSync, mkdirSync, openSync,
+  readFileSync, readdirSync, realpathSync, renameSync, statSync, unlinkSync, writeFileSync,
+} from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -14,6 +18,7 @@ import {
   convertBetween,
   convertedText,
   detectVersion,
+  isTargetVersion,
   newestIndex,
   outputNameOf,
   withoutBom,
@@ -21,15 +26,35 @@ import {
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const COMMAND = 'node tools/grs-json-converter/grs-json-convert.mjs'
+const PERMISSION_BITS = 0o777
+const NEW_FILE_MODE = 0o666
+const OWNER_ONLY_MODE = 0o600
+// Why: the codes with which Windows refuses to rename over a file that another program holds open.
+const HELD_OPEN_CODES = new Set(['EPERM', 'EACCES', 'EBUSY'])
+const HELD_OPEN = 'another program may have the file open. Close the file and run the command again.'
+const OTHER_OWNER = 'another user owns the file. Choose another folder with --out, or delete the file, then run the command again.'
 
 /** @typedef {import('./grs-json-versions.mjs').VersionTable} VersionTable */
 /** @typedef {{ to: string | undefined, out: string, overwrite: boolean, inputs: string[] }} Options */
+/** @typedef {{ identity: string, uid: number, gid: number, mode: number, isFolder: boolean }} FileEntry */
 
 class UsageError extends Error {}
 
+/** A previous output that could not be replaced, where the command knows what the user can do next. */
+class NotReplaced extends Error {
+  /**
+   * @param {string} advice
+   * @param {unknown} error
+   */
+  constructor(advice, error) {
+    super(messageOf(error), { cause: error })
+    this.advice = advice
+  }
+}
+
 /** @param {VersionTable} table */
 function usageText(table) {
-  const names = table.versions.map((version) => version.name)
+  const names = table.versions.filter((version) => isTargetVersion(table, version)).map((version) => version.name)
   return [
     'Usage:',
     `  ${COMMAND} [--to <version>] --out <folder> [--overwrite] <input>...`,
@@ -75,8 +100,16 @@ function parseArgs(args, table) {
   }
   if (options.out === undefined) throw new UsageError('--out <folder> is required')
   if (options.inputs.length === 0) throw new UsageError('no input file or folder is given')
-  if (options.to !== undefined && !table.versions.some((version) => version.name === options.to)) {
-    throw new UsageError(`--to ${options.to} is not a known version (${table.versions.map((version) => version.name).join(', ')})`)
+  if (options.to !== undefined) {
+    const named = table.versions.find((version) => version.name === options.to)
+    if (named === undefined) {
+      throw new UsageError(`--to ${options.to} is not a known version (${table.versions.filter((version) => isTargetVersion(table, version)).map((version) => version.name).join(', ')})`)
+    }
+    // JCR-31: a version the converter only reads is no target (JCR-7).
+    if (!isTargetVersion(table, named)) {
+      const newest = table.versions[newestIndex(table)]?.name ?? ''
+      throw new UsageError(`--to ${named.name}: the converter only reads ${named.label.en} files and writes no ${named.label.en} files. Use --to ${newest}.`)
+    }
   }
   return { to: options.to, out: options.out, overwrite: options.overwrite, inputs: options.inputs }
 }
@@ -88,6 +121,26 @@ function parseArgs(args, table) {
 function samePathKey(path) {
   const full = resolve(path)
   return process.platform === 'win32' || process.platform === 'darwin' ? full.toLowerCase() : full
+}
+
+/**
+ * @param {string} path
+ * @returns {FileEntry | undefined} undefined where no file stands
+ * @purity semi-pure-mutable
+ */
+// Spec: JCR-44
+function readFileEntry(path) {
+  const stat = statSync(path, { bigint: true, throwIfNoEntry: false })
+  if (stat === undefined) return undefined
+  // Why: a file system without file numbers reports 0 for every file.
+  const identity = stat.ino === 0n ? samePathKey(realpathSync.native(path)) : `${stat.dev}:${stat.ino}`
+  return {
+    identity,
+    uid: Number(stat.uid),
+    gid: Number(stat.gid),
+    mode: Number(stat.mode) & PERMISSION_BITS,
+    isFolder: stat.isDirectory(),
+  }
 }
 
 /**
@@ -141,11 +194,101 @@ function messageOf(error) {
   return error instanceof Error ? error.message : String(error)
 }
 
+/** @param {unknown} error */
+function codeOf(error) {
+  return /** @type {NodeJS.ErrnoException} */ (error).code
+}
+
+/**
+ * @param {string} writtenPath
+ * @param {string} outPath
+ * @param {FileEntry | undefined} previous
+ * @purity non-pure
+ */
+// Spec: JCR-45, JCR-51
+function renameOver(writtenPath, outPath, previous) {
+  try {
+    renameSync(writtenPath, outPath)
+  } catch (error) {
+    if (process.platform === 'win32' && previous !== undefined && HELD_OPEN_CODES.has(codeOf(error) ?? '')) {
+      throw new NotReplaced(HELD_OPEN, error)
+    }
+    throw error
+  }
+}
+
+/**
+ * @param {number} descriptor
+ * @param {FileEntry} previous
+ * @purity non-pure
+ */
+// Spec: JCR-48, JCR-52
+function keepOwnerAndPermissions(descriptor, previous) {
+  const created = fstatSync(descriptor)
+  if (created.uid !== previous.uid || created.gid !== previous.gid) {
+    try {
+      fchownSync(descriptor, previous.uid, previous.gid)
+    } catch (error) {
+      // Why: a refusal to give only the group leaves the user the owner of the file.
+      if (created.uid !== previous.uid && codeOf(error) === 'EPERM') throw new NotReplaced(OTHER_OWNER, error)
+      throw error
+    }
+  }
+  if ((fstatSync(descriptor).mode & PERMISSION_BITS) !== previous.mode) fchmodSync(descriptor, previous.mode)
+}
+
+/**
+ * @param {string} path
+ * @param {unknown} writeError
+ * @purity non-pure
+ */
+// Spec: JCR-47
+function removeUnfinishedFile(path, writeError) {
+  try {
+    unlinkSync(path)
+  } catch (error) {
+    const both = new Error(`${messageOf(writeError)}; ${messageOf(error)}`, { cause: writeError })
+    throw writeError instanceof NotReplaced ? new NotReplaced(writeError.advice, both) : both
+  }
+}
+
+/**
+ * @param {string} outPath
+ * @param {string} text
+ * @param {FileEntry | undefined} previous
+ * @param {boolean} overwrite
+ * @purity non-pure
+ */
+// Spec: JCR-45, JCR-46, JCR-47, JCR-48, JCR-49, JCR-50, JCR-51, JCR-52
+function writeOutput(outPath, text, previous, overwrite) {
+  if (overwrite && previous !== undefined) {
+    // Why: a rename replaces a link to a folder and a read-only file on POSIX, where opening either of them for writing fails.
+    if (previous.isFolder) throw new Error(`EISDIR: illegal operation on a directory, open '${outPath}'`)
+    accessSync(outPath, constants.W_OK)
+  }
+  const writtenPath = overwrite ? join(dirname(outPath), `.grs-${randomUUID()}.tmp`) : outPath
+  const descriptor = openSync(writtenPath, 'wx', previous === undefined ? NEW_FILE_MODE : OWNER_ONLY_MODE)
+  try {
+    try {
+      writeFileSync(descriptor, text, 'utf8')
+      if (previous !== undefined) keepOwnerAndPermissions(descriptor, previous)
+      fsyncSync(descriptor)
+    } finally {
+      closeSync(descriptor)
+    }
+    if (overwrite) renameOver(writtenPath, outPath, previous)
+  } catch (error) {
+    removeUnfinishedFile(writtenPath, error)
+    throw error
+  }
+}
+
 /**
  * Converts one input (JCR-25, JCR-26). Returns the line kind, the text after it, and the notes.
  * @param {string} file
- * @param {{ table: VersionTable, targetIndex: number, options: Options, inputKeys: Set<string>, claimed: Map<string, string> }} run
+ * @param {{ table: VersionTable, targetIndex: number, options: Options, inputKeys: Set<string>, inputIdentities: Set<string | undefined>, claimed: Map<string, string> }} run
  * @returns {{ kind: 'converted' | 'skipped' | 'failed', text: string, notes?: string[] }}
+ * @purity non-pure
  */
 function convertOne(file, run) {
   const { table, targetIndex, options } = run
@@ -164,29 +307,42 @@ function convertOne(file, run) {
     return failed(`the file is not JSON: ${messageOf(error)}`)
   }
   const found = detectVersion(table, doc)
-  if (found.kind === 'notGrs') return failed('the file is not a GRS JSON file: it has neither schemaVersion nor schemaVersionUtc')
+  if (found.kind === 'notGrs') return failed('the file is not a GRS JSON file: the file has none of grsJsonVersion, schemaVersionUtc, or schemaVersion')
   if (found.kind === 'unknown') {
     return failed(`this converter does not know the version of the file (${found.key} ${found.value}); it may be newer than this converter`)
   }
   const source = table.versions[found.index]
-  if (found.index === targetIndex) return { kind: 'skipped', text: `${file}: already ${target.name}` }
+  // JCR-30: a newer minor or patch of the same major (JCR-28) is reported by its own grsJsonVersion.
+  if (found.index === targetIndex) return { kind: 'skipped', text: `${file}: already ${found.value === target.value ? target.name : found.value}` }
   if (found.index > targetIndex) {
     return failed(`the file is ${source.name}, which is newer than ${target.name}; conversion to an older version is not offered`)
   }
-  const outPath = join(options.out, outputNameOf(basename(file), target.name))
+  const outPath = join(options.out, outputNameOf(basename(file), target.name, table))
   const outKey = samePathKey(outPath)
-  if (run.inputKeys.has(outKey)) return failed(`the output ${outPath} is one of the inputs`)
+  // Spec: JCR-51, JCR-52, JCR-53
+  const notWritten = (/** @type {unknown} */ error) => failed(error instanceof NotReplaced
+    ? `the output ${outPath} could not be replaced; ${error.advice} The previous output is unchanged. (${messageOf(error)})`
+    : `the output ${outPath} could not be written: ${messageOf(error)}`)
+  let previous
+  try {
+    previous = readFileEntry(outPath)
+  } catch (error) {
+    return notWritten(error)
+  }
+  if (run.inputKeys.has(outKey) || (previous !== undefined && run.inputIdentities.has(previous.identity))) {
+    return failed(`the output ${outPath} is one of the inputs`)
+  }
   const earlier = run.claimed.get(outKey)
   if (earlier !== undefined) return failed(`the output ${outPath} was already written for ${earlier} in this run`)
   const result = convertBetween(table, doc, found.index, targetIndex)
   if (!result.ok) return failed(result.message)
   try {
-    writeFileSync(outPath, convertedText(result.doc), { encoding: 'utf8', flag: options.overwrite ? 'w' : 'wx' })
+    writeOutput(outPath, convertedText(result.doc), previous, options.overwrite)
   } catch (error) {
-    if (/** @type {NodeJS.ErrnoException} */ (error).code === 'EEXIST') {
+    if (!options.overwrite && /** @type {NodeJS.ErrnoException} */ (error).code === 'EEXIST') {
       return failed(`the output ${outPath} already exists (use --overwrite to replace it)`)
     }
-    return failed(`the output ${outPath} could not be written: ${messageOf(error)}`)
+    return notWritten(error)
   }
   run.claimed.set(outKey, file)
   return { kind: 'converted', text: `${file} -> ${outPath} (${result.notes.length} notes)`, notes: result.notes }
@@ -196,6 +352,7 @@ function convertOne(file, run) {
  * @param {string[]} args
  * @param {{ out: (line: string) => void, err: (line: string) => void }} io
  * @returns {number} the exit code (table 6)
+ * @purity non-pure
  */
 export function main(args, io) {
   const table = checkVersionTable(JSON.parse(readFileSync(join(HERE, 'grs-json-versions.json'), 'utf8')))
@@ -205,9 +362,11 @@ export function main(args, io) {
   }
   let options
   let files
+  let inputIdentities
   try {
     options = parseArgs(args, table)
     files = inputFiles(options.inputs)
+    inputIdentities = new Set(files.map((file) => readFileEntry(file)?.identity))
     mkdirSync(options.out, { recursive: true })
   } catch (error) {
     if (!(error instanceof UsageError) && /** @type {NodeJS.ErrnoException} */ (error).code === undefined) throw error
@@ -216,7 +375,7 @@ export function main(args, io) {
     return 2
   }
   const targetIndex = options.to === undefined ? newestIndex(table) : table.versions.findIndex((version) => version.name === options.to)
-  const run = { table, targetIndex, options, inputKeys: new Set(files.map(samePathKey)), claimed: new Map() }
+  const run = { table, targetIndex, options, inputKeys: new Set(files.map(samePathKey)), inputIdentities, claimed: new Map() }
   const counts = { converted: 0, skipped: 0, failed: 0 }
   for (const file of files) {
     const line = convertOne(file, run)

@@ -1,4 +1,4 @@
-// ApplyDocumentChange: the one write path to the document.
+// File: ApplyDocumentChange: the one write path to the document.
 // @unit      UF-8   (docs/spec/05-07-design.md, table T-075)
 // @component ApplyDocumentChange, layer UseCase (table T-062)
 // @purity    non-pure
@@ -7,11 +7,16 @@
 import type { Document } from '../../entity/document-model/document/document'
 import type { HeldDocument } from '../undo-edit/undo-edit'
 import {
+  changedViewValuesOf,
+  isSameApartFromViewValues,
+  isUnsavedEditsDiscardAgreed,
   planDocumentChange,
   planDocumentReplacement,
+  updateTimeAfterEarlierOnes,
   type ChangePlan,
   type PlanInput,
-  type PlanRefusal,
+  type ChangeRefusal,
+  type ReplacementCall,
   type ReplacementInput,
   type ReplacementPlan,
   type ReplacementRefusal,
@@ -20,23 +25,26 @@ import {
 export type {
   DocumentCommand,
   EditReport,
-  Refusal,
   SettingsLimits,
 } from '../edit-document/edit-document'
 import type { EditReport } from '../edit-document/edit-document'
 export type { ChangeStep, HeldDocument } from '../undo-edit/undo-edit'
+// Spec: OP-22, OP-23
+export { changedViewValuesOf, isSameApartFromViewValues, isUnsavedEditsDiscardAgreed }
 export type {
+  BatchRefusal,
+  ChangedViewValues,
   ImportCall,
   PlanInput,
-  PlanRefusal,
+  ChangeRefusal,
   ReplacementCall,
   ReplacementInput,
   ReplacementRefusal,
-  WriteMoment,
+  WriteReadiness,
 } from './document-change-plan'
 
 export interface DocumentHolder {
-  /** @purity semi-pure-b */
+  /** @purity semi-pure-mutable */
   read(): HeldDocument
   /** @purity non-pure */
   replace(next: HeldDocument): void
@@ -44,15 +52,15 @@ export interface DocumentHolder {
 
 export interface ChangeAudience {
   /** @purity non-pure */
-  deliver(document: Document, hasUpdatedSchedule: boolean): void
+  deliver(document: Document, isScheduleDataUpdated: boolean): void
 }
 
 export type ApplyOutcome =
-  | { readonly ok: false; readonly refusal: PlanRefusal }
+  | { readonly ok: false; readonly refusal: ChangeRefusal }
   | {
       readonly ok: true
       readonly document: Document
-      readonly hasUpdatedSchedule: boolean
+      readonly isScheduleDataUpdated: boolean
       readonly report: EditReport
     }
 
@@ -61,24 +69,31 @@ export type ReplaceOutcome =
   | {
       readonly ok: true
       readonly document: Document
-      readonly hasUpdatedSchedule: boolean
+      readonly isScheduleDataUpdated: boolean
     }
 
-// see WS-6, WS-7, T-286
-// WHY: the delivery window is the caller's session state (changeDeliveryStateMachine.delivering),
-// handed in on WriteMoment (CR-440).
+// Why: the delivery window is the caller's session state (changeDeliveryStateMachine.delivering),
+// handed in on WriteReadiness (CR-440).
 /** @purity non-pure */
 function replaceThenTell(
   next: HeldDocument,
-  hasUpdatedSchedule: boolean,
+  isScheduleDataUpdated: boolean,
   holder: DocumentHolder,
   audience: ChangeAudience,
 ): void {
   holder.replace(next)
-  audience.deliver(next.document, hasUpdatedSchedule)
+  audience.deliver(next.document, isScheduleDataUpdated)
 }
 
-// see CP-8, T-067
+// Spec: IMPS-2260
+// Why: every time stays, since a clock put back by days leaves the later times uncounted and the earlier ones count again.
+/** @purity pure */
+function heldAfterWrite(held: HeldDocument, next: HeldDocument, writtenAt: string | null): HeldDocument {
+  const times = held.writtenUpdateTimes ?? []
+  return { ...next, writtenUpdateTimes: writtenAt === null ? times : [...times, writtenAt] }
+}
+
+// Spec: CP-8, T-067, IMPS-2260
 /** @purity non-pure */
 export function applyDocumentChange(
   input: Omit<PlanInput, 'document' | 'history'>,
@@ -86,28 +101,39 @@ export function applyDocumentChange(
   audience: ChangeAudience,
 ): ApplyOutcome {
   const held = holder.read()
+  const updatedAt = updateTimeAfterEarlierOnes(input.updatedAt, held)
   const plan: ChangePlan = planDocumentChange({
     ...input,
+    updatedAt,
     document: held.document,
     history: held.history,
   })
-  if (!plan.ok) return { ok: false, refusal: plan.refusal }
+  // Why: a refused plan is already the refused outcome, so it is handed back as it is.
+  if (!plan.ok) return plan
 
+  // Why: a write that only moves the view keeps the stamp, so it writes no update time.
+  const isStamped = plan.document.documentStamp !== held.document.documentStamp
   replaceThenTell(
-    { document: plan.document, history: plan.history },
-    plan.hasUpdatedSchedule,
+    heldAfterWrite(held, { document: plan.document, history: plan.history }, isStamped ? updatedAt : null),
+    plan.isScheduleDataUpdated,
     holder,
     audience,
   )
   return {
     ok: true,
     document: plan.document,
-    hasUpdatedSchedule: plan.hasUpdatedSchedule,
+    isScheduleDataUpdated: plan.isScheduleDataUpdated,
     report: plan.report,
   }
 }
 
-// see T-230
+/** @purity pure */
+function callUpdatedAfter(call: ReplacementCall, held: HeldDocument): ReplacementCall {
+  if (!('updatedAt' in call) || call.updatedAt === undefined) return call
+  return { ...call, updatedAt: updateTimeAfterEarlierOnes(call.updatedAt, held) }
+}
+
+// Spec: T-230, IMPS-2260
 /** @purity non-pure */
 export function replaceDocument(
   input: Omit<ReplacementInput, 'held'>,
@@ -115,12 +141,15 @@ export function replaceDocument(
   audience: ChangeAudience,
 ): ReplaceOutcome {
   const held = holder.read()
+  const call = callUpdatedAfter(input.call, held)
   const plan: ReplacementPlan = planDocumentReplacement({
     ...input,
+    call,
     held,
   })
-  if (!plan.ok) return { ok: false, refusal: plan.refusal }
+  if (!plan.ok) return plan
 
-  replaceThenTell(plan.next, plan.hasUpdatedSchedule, holder, audience)
-  return { ok: true, document: plan.next.document, hasUpdatedSchedule: plan.hasUpdatedSchedule }
+  const next = heldAfterWrite(held, plan.next, 'updatedAt' in call ? call.updatedAt ?? null : null)
+  replaceThenTell(next, plan.isScheduleDataUpdated, holder, audience)
+  return { ok: true, document: plan.next.document, isScheduleDataUpdated: plan.isScheduleDataUpdated }
 }

@@ -7,7 +7,7 @@ export type ConversionRefusalReason = 'notAnObject' | 'notAlphaDocument' | 'inva
 
 export type ConversionResult =
   | { readonly ok: true; readonly beta: Record<string, unknown>; readonly notes: string[] }
-  | { readonly ok: false; readonly reason: ConversionRefusalReason; readonly message: string }
+  | { readonly ok: false; readonly reason: ConversionRefusalReason; readonly message: string; readonly fault: { readonly jsonPointer: string; readonly message: string } }
 
-// betaSchemaVersionUtc: the version of the last x-grsChanges row of docs/spec/_source/grs-document.schema.json.
+// betaSchemaVersionUtc: the JCV-2 value, the one x-grsChanges row in the UTC instant form of docs/spec/_source/grs-document.schema.json.
 export declare function convertAlphaToBeta(alpha: unknown, betaSchemaVersionUtc: string): ConversionResult

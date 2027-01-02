@@ -1,6 +1,6 @@
-// CR-741 (spec-only): FR-054 reads a date without a time as the working day and cuts seconds to the minute; FR-011 puts a stop on the earliest instant.
+// File: cr-741-a-date-without-a-time-reads-as-the-working-day.test: CR-741 (spec-only): FR-054 reads a date without a time as the working day and cuts seconds to the minute; FR-011 puts a stop on the earliest instant.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -40,34 +40,40 @@ import {
 } from './cr-710-w1-stage'
 import { unbroken } from './spec-table'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
-const DESIGN = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '05-07-design.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const DESIGN = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '05-07-design.md'), 'utf8'))
 
-// see FR-054, FR-011, IV-14
-// WHY: the three new MUST sentences are quoted as the specification writes them, so a reworded sentence goes red here.
-const SECONDS_CUT = '⭐ 秒が `00` でない時刻（`2026-01-05T08:00:30`）は、分へ切り捨てて読むこと（MUST）'
-const DATE_ONLY_READ =
-  '⭐ 時刻を書いていない日付の字（`2026-01-05`）は、表 T-350 の開始の側の列（`WT-1`・`WT-3`）ではその日の最初の時間帯の始まり、終了の側の列（`WT-2`・`WT-4`、`WT-5` のマイルストーンの開始の側）ではその日の最後の時間帯の終わりの瞬間と読むこと（MUST）'
+// Spec: IMPS-765, FR-054, IV-14
+const SECONDS_CUT = '入力の時刻が秒を持つとき、`GRS` は、秒を切り捨てて分まで読むこと。'
+const DATE_ONLY_START_READ =
+  '`GRS` は、時刻を書いていない日付の字（`2026-01-05`）を、表 T-350 の開始の側の列（`WT-1`・`WT-3`）ではその日の最初の時間帯の始まりの瞬間と読むこと。'
+const DATE_ONLY_FINISH_READ =
+  '`GRS` は、時刻を書いていない日付の字を、終了の側の列（`WT-2`・`WT-4`、`WT-5` のマイルストーンの開始の側）では、その日に既定の終了時刻（`FR-057` の 表 T-641 の `IMPS-909`）を付けた瞬間と読むこと'
+// Spec: IMPS-421
 const EARLIEST_INSTANT =
-  '⭐ 同じ稼働時間に当たる瞬間が 2 つ以上あるとき（時間帯の終わりと、次の時間帯の始まり）は、最も早い瞬間に置くこと（MUST）'
+  '`GRS` が `IMPS-420` で正の稼働時間を進めた先に同じ稼働時間に当たる瞬間が複数あるとき、`GRS` は最も早い瞬間を `actualStop` とすること。'
 const IV_14_SECONDS =
   '⭐ 秒が `00` でない時刻は分へ切り捨てて読むので、本行に反しない —— 時刻を書いていない日付の字も読める（どちらの読みも `FR-054`）。'
-const NOT_MIDNIGHT = '⚠️ `00:00:00` と読まない —— 終了の側で前の日の終わりになり、日付だけの文書の最後の日が 1 日消える。'
-const NON_WORKING_DAY_SET = 'その日の時間帯は上の段の稼働時間とし、非稼働日では `FR-088` の 表 T-344 の `WC-8` の 1 組とする。'
+// Spec: IMPS-767
+const MIDNIGHT_DOCUMENT = '⭐ 既定の終了時刻が `00:00:00` の文書では、日付だけの終了 `2026-01-08` は 1/8 の `00:00:00` であり、バーは 1/7 の列で終わり、表の終了日は 1/8 になる（`IMPS-766`）。'
+const NON_WORKING_DAY_SET = 'その日の時間帯は `IMPS-759` の稼働時間とし、非稼働日では `FR-088` の 表 T-344 の `WC-8` の 1 組とする。'
 
 describe('the three MUST sentences of CR-741 read as quoted', () => {
   it('FR-054 cuts a time with seconds to the minute', () => {
-    expect(REQUIREMENTS).toContain('⭐ 秒が `00` でない時刻（`2026-01-05T08:00:30`）は、分へ切り捨てて読むこと（MUST）')
+    expect(REQUIREMENTS).toContain(SECONDS_CUT)
+    expect(REQUIREMENTS).toContain('`GRS` は、保存する日時の最小単位を 1 分とすること。')
   })
 
-  it('FR-054 reads a date without a time as the first start and the last end of the day', () => {
-    expect(REQUIREMENTS).toContain(DATE_ONLY_READ)
+  it('FR-054 reads a date without a time as the first start and the default finish time of the day', () => {
+    expect(REQUIREMENTS).toContain(DATE_ONLY_START_READ)
+    expect(REQUIREMENTS).toContain(DATE_ONLY_FINISH_READ)
     expect(REQUIREMENTS).toContain(NON_WORKING_DAY_SET)
-    expect(REQUIREMENTS).toContain(NOT_MIDNIGHT)
+    expect(REQUIREMENTS).toContain(MIDNIGHT_DOCUMENT)
   })
 
   it('FR-011 puts the stop on the earliest of the instants that carry the same working minutes', () => {
-    expect(REQUIREMENTS).toContain('は、最も早い瞬間に置くこと（MUST）')
+    // Spec: IMPS-420, IMPS-421
+    expect(REQUIREMENTS).toContain('`GRS` が `Stop` のないタスクの実績最終日を補うとき、`GRS` は表 T-762 の `MR-7` に従って `actualStop` を求めること。')
     expect(REQUIREMENTS).toContain(EARLIEST_INSTANT)
   })
 
@@ -85,16 +91,16 @@ function at(text: string): number {
 
 const asText = (instant: number | null): string | null => (instant === null ? null : textOfInstant(instant))
 
-// WHY: Monday to Friday with the spans written on each weekday: 08:00-12:00 and 13:00-17:00 (S-580).
+// Why: Monday to Friday with the spans written on each weekday: 08:00-12:00 and 13:00-17:00 (S-580).
 const STANDARD = workingCalendarOver({ working: MONDAY_TO_FRIDAY_WITH_SPANS })
-// WHY: Monday to Friday with no span written reads with the default spans of S-580, which are the same two.
+// Why: Monday to Friday with no span written reads with the default spans of S-580, which are the same two.
 const UNSPANNED = workingCalendarOver({ working: MONDAY_TO_FRIDAY })
 const NINE_TO_SIX = spansOf(['09:00', '18:00'])
 const LONG_DAYS = workingCalendarOver({
   working: { [MONDAY]: NINE_TO_SIX, [TUESDAY]: NINE_TO_SIX, [WEDNESDAY]: NINE_TO_SIX, [THURSDAY]: NINE_TO_SIX, [FRIDAY]: NINE_TO_SIX },
 })
 
-// WHY: January 2026 starts on a Thursday: the 2nd is a Friday, the 9th the Friday after, the 10th a Saturday.
+// Why: January 2026 starts on a Thursday: the 2nd is a Friday, the 9th the Friday after, the 10th a Saturday.
 const JAN_SECOND_FRIDAY = 9
 const JAN_SECOND_SATURDAY = 10
 
@@ -109,7 +115,7 @@ const planOf = (start: string | null, finish: string | null, milestone = false):
   ({ start, finish, milestone }) as unknown as Task
 
 const actualOf = (actualStart: string | null, stop: string | null, actualFinish: string | null = null): Task =>
-  ({ start: null, finish: null, milestone: false, actualStart, stop, actualFinish }) as unknown as Task
+  ({ start: null, finish: null, milestone: false, actualStart, actualStop: stop, actualFinish }) as unknown as Task
 
 describe.each([
   ['spans written on each weekday', STANDARD],
@@ -133,7 +139,7 @@ describe.each([
     expect(plannedLengthMinutesOf(within, planOf(jan(JAN_MONDAY, '10:00'), jan(JAN_WEDNESDAY, '12:00')))).toBe(120 + 240 + 480 + 240)
   })
 
-  it('reads the start side as the first start and the finish side as the last end of the working day', () => {
+  it('reads the start side as the first start of the working day and the finish side at the default finish time', () => {
     expect(asText(instantOnSide(within, ISO_MONDAY, 'start'))).toBe(jan(JAN_MONDAY, '08:00'))
     expect(asText(instantOnSide(within, ISO_MONDAY, 'finish'))).toBe(jan(JAN_MONDAY, '17:00'))
     expect(asText(instantOnSide(within, ISO_FRIDAY, 'start'))).toBe(jan(JAN_SECOND_FRIDAY, '08:00'))
@@ -147,8 +153,8 @@ describe.each([
   })
 
   it('reads a date without a time as the day itself on the finish side (PI-1 finishSideDayOf)', () => {
-    expect(finishSideDayOf(ISO_WEDNESDAY)).toEqual({ year: 2026, month: 1, day: 7 })
-    expect(finishSideDayOf(ISO_MONDAY)).toEqual({ year: 2026, month: 1, day: 5 })
+    expect(finishSideDayOf(ISO_WEDNESDAY, within)).toEqual({ year: 2026, month: 1, day: 7 })
+    expect(finishSideDayOf(ISO_MONDAY, within)).toEqual({ year: 2026, month: 1, day: 5 })
   })
 
   it('leaves a time that is written, even 00:00:00, to instantOf', () => {
@@ -189,31 +195,33 @@ describe.each([
 })
 
 describe('FR-054: the day itself decides the spans a date without a time reads as', () => {
-  it('reads the first start and the last end of a day with other spans', () => {
+  // Why: IMPS-767 (BGQA148 question 2 = a, CR-958): the finish side reads at the default finish time (17:00, S-483), as MS Project does,
+  // also on a day whose last span ends later or earlier.
+  it('reads the first start of a day with other spans, and the default finish time on the finish side', () => {
     expect(asText(instantOnSide(LONG_DAYS, ISO_MONDAY, 'start'))).toBe(jan(JAN_MONDAY, '09:00'))
-    expect(asText(instantOnSide(LONG_DAYS, ISO_MONDAY, 'finish'))).toBe(jan(JAN_MONDAY, '18:00'))
-    expect(plannedLengthMinutesOf(LONG_DAYS, planOf(ISO_MONDAY, ISO_TUESDAY))).toBe(1080)
+    expect(asText(instantOnSide(LONG_DAYS, ISO_MONDAY, 'finish'))).toBe(jan(JAN_MONDAY, '17:00'))
+    expect(plannedLengthMinutesOf(LONG_DAYS, planOf(ISO_MONDAY, ISO_TUESDAY))).toBe(540 + 480)
   })
 
-  it('reads the earliest start and the latest end of five spans', () => {
+  it('reads the earliest start of five spans, and the default finish time on the finish side', () => {
     const five = spansOf(['08:00', '09:00'], ['10:00', '11:00'], ['12:00', '13:00'], ['14:00', '15:00'], ['16:00', '17:30'])
     const within = workingCalendarOver({ working: { [MONDAY]: five } })
     expect(asText(instantOnSide(within, ISO_MONDAY, 'start'))).toBe(jan(JAN_MONDAY, '08:00'))
-    expect(asText(instantOnSide(within, ISO_MONDAY, 'finish'))).toBe(jan(JAN_MONDAY, '17:30'))
+    expect(asText(instantOnSide(within, ISO_MONDAY, 'finish'))).toBe(jan(JAN_MONDAY, '17:00'))
   })
 
-  it('reads the spans an exception day holds', () => {
+  it('reads the first span an exception day holds, and the default finish time on the finish side', () => {
     const within = workingCalendarOver({
       working: MONDAY_TO_FRIDAY_WITH_SPANS,
       exceptions: [exceptionOf(1, JAN_WEDNESDAY, JAN_WEDNESDAY, true, spansOf(['09:00', '12:00']))],
     })
     expect(asText(instantOnSide(within, ISO_WEDNESDAY, 'start'))).toBe(jan(JAN_WEDNESDAY, '09:00'))
-    expect(asText(instantOnSide(within, ISO_WEDNESDAY, 'finish'))).toBe(jan(JAN_WEDNESDAY, '12:00'))
+    expect(asText(instantOnSide(within, ISO_WEDNESDAY, 'finish'))).toBe(jan(JAN_WEDNESDAY, '17:00'))
   })
 
-  it('reads a non-working day with the one set of WC-8 when the working days hold 09:00-18:00', () => {
+  it('reads a non-working day with the first start of WC-8 and the default finish time when the working days hold 09:00-18:00', () => {
     expect(asText(instantOnSide(LONG_DAYS, ISO_SATURDAY, 'start'))).toBe(jan(JAN_SECOND_SATURDAY, '09:00'))
-    expect(asText(instantOnSide(LONG_DAYS, ISO_SATURDAY, 'finish'))).toBe(jan(JAN_SECOND_SATURDAY, '18:00'))
+    expect(asText(instantOnSide(LONG_DAYS, ISO_SATURDAY, 'finish'))).toBe(jan(JAN_SECOND_SATURDAY, '17:00'))
   })
 
   it('reads a holiday written as dates only with the same set', () => {
@@ -250,6 +258,7 @@ describe('FR-011: the actual instants and the length of a reversed actual read d
     expect(asText((instants as readonly [number, number])[1])).toBe(jan(JAN_WEDNESDAY, '17:00'))
   })
 
+  // Spec: IMPS-395
   it('reads actualFinish, not stop, as the end of a finished task', () => {
     const instants = actualInstantsOf(STANDARD, actualOf(ISO_MONDAY, ISO_TUESDAY, ISO_WEDNESDAY))
     expect(asText((instants as readonly [number, number])[1])).toBe(jan(JAN_WEDNESDAY, '17:00'))

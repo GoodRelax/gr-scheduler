@@ -1,4 +1,4 @@
-// Anchor for one ledger row about the LENGTH of GR-21's grip.
+// File: dfc-405-gr-21-the-grip-is-a-fraction-of-its-lane.test: Anchor for one ledger row about the LENGTH of GR-21's grip.
 
 
 import { describe, expect, it } from 'vitest'
@@ -45,7 +45,7 @@ const REGIONS: ScreenRegions = {
   appHeader: rect(0, 0, 1400, 40),
   taskGroupPanel: rect(20, 100, 180, 400),
   timeRuler: rect(200, 60, 800, 40),
-  taskGroupArea: TASK_GROUP_AREA,
+  taskGroupLanes: TASK_GROUP_AREA,
   scheduleCanvas: rect(20, 60, 1180, 440),
   propertiesPanel: rect(
     TASK_GROUP_AREA.x + TASK_GROUP_AREA.width + LANE_THICKNESS + CANVAS_PADDING,
@@ -55,10 +55,10 @@ const REGIONS: ScreenRegions = {
   ),
 }
 
-const SETTINGS = { canvasPadding: CANVAS_PADDING } as unknown as DocumentSettings
+const SETTINGS = { canvasPaddingPx: CANVAS_PADDING } as unknown as DocumentSettings
 const ROOT: ScreenSession = {
   ...emptyScreenSession,
-  screen: { ...emptyScreenSession.screen, fullScreenModeState: { kind: 'normal' } },
+  screen: { ...emptyScreenSession.screen, currentFullScreenModeState: { kind: 'normal' } },
 }
 
 const sessionWith = (extent: {
@@ -76,12 +76,13 @@ const sessionWith = (extent: {
   pointerRestedMs: 0,
   hintTargetDwellMs: 0,
   commandPaletteAt: { x: 0, y: 0 },
+  isCommandPaletteAtDefaultCorner: true,
   iconUnderPointer: null,
   themePreference: 'light',
   themeHue: 214,
   selectedTaskGroupIds: [],
   selectedResourceUids: [],
-  notices: [],
+  notifications: [],
   confirmation: null,
   taskGroupBoxes: [],
   scrollExtent: extent,
@@ -96,6 +97,7 @@ const barOf = (readings: ScreenViewReadings, axis: 'horizontal' | 'vertical') =>
 }
 
 
+// Spec: S-205
 describe('the row this file is driven by is still in the manuscript', () => {
   it('⭐ S-205 reaches the manuscript as a positive number of pixels', () => {
     expect(GRIP_FLOOR_PX).toBeGreaterThan(0)
@@ -108,6 +110,7 @@ describe('the row this file is driven by is still in the manuscript', () => {
 })
 
 
+// Spec: GR-21, S-205
 describe('DFC-405 / GR-21 (MUST): the grip is 見えている範囲 ÷ 全体 of its lane', () => {
   it('⭐⭐ ① an overflowing document gets a grip of exactly that fraction', () => {
     const session = sessionWith({

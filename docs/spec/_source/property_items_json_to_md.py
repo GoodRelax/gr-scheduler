@@ -37,7 +37,7 @@ from spec_md_printing import say, separate_tables, broken_prose, broken, schema_
 HERE = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.join(os.path.dirname(HERE), '_assets')
 SRC = os.path.join(HERE, 'property-items.json')
-SCHEMA = os.path.join(HERE, 'property-items.schema.json')
+SCHEMA = os.path.join(HERE, '..', '..', 'development-rules', 'manuscript-schemas', 'property-items.schema.json')
 OUT = os.path.join(ASSETS, 'tbl-property-items.md')
 
 LANG = 'ja'
@@ -120,7 +120,8 @@ def build(doc):
         '',
         '⛔ **画面に出す名は本表に無い（MUST NOT）** —— `FR-038` が「画面に刷る語は、言語ごとの辞書として 1 か所に持つこと（MUST）」'
         'と定めるので、表示名は `_source/display-words.json` の `properties` 節が同じ行 ID で持つ。'
-        '⚠️ **本表の `列` は GRS JSON の列名であって、画面に出す名ではない。**',
+        '⚠️ **本表の `列` は GRS JSON の列名であって、画面に出す名ではない。**'
+        '`PR-5` の `actualDuration` と `PR-9` の `actualToPlannedDurationPercent` だけは、GRS JSON に書かずに日付から求める値の名である（`FR-011` の `IMPS-417`、`FR-012`）。',
         '',
         '⛔ **画面に出す名は画面の言語に従う（`FR-038`）。**⭐ **交換形式の列名は本表の `列` の欄が持つ** —— **往復の手がかりはそこに在り、画面に出す名が担うものではない。**',
         '',

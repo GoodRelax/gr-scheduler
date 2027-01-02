@@ -1,4 +1,4 @@
-// CR-760 spec-only cases: progressMarkerOf (PI-1) answers one marker -- PM-4 when late (T-021b), a diagnosed DG-1 .. DG-3 first (T-315)
+// File: cr-760-a-progress-marker-of-gives-one-marker.contract.test: CR-760 spec-only cases: progressMarkerOf (PI-1) answers one marker -- PM-4 when late (T-021b), a diagnosed DG-1 .. DG-3 first (T-315)
 
 import { describe, expect, it } from 'vitest'
 
@@ -16,6 +16,7 @@ import {
   DIAGNOSED,
   MARKER_STATUS_DATE,
   MARKER_TASKS,
+  STOPPED_START_SPEC,
   calendarDayOf,
   markerDocument,
   markerTask,
@@ -23,19 +24,26 @@ import {
   progressMarkerSeam,
   type MarkerTask,
 } from './cr-760-stage'
-import { REQUIREMENTS, cellOf } from './cr-731-stage'
+import { REQUIREMENTS, cellOf, documentOf } from './cr-731-stage'
 import { specTable } from './spec-table'
 
 const DOCUMENT = markerDocument()
 const STATUS_DAY = calendarDayOf(MARKER_STATUS_DATE)
 
 const taskOf = (uid: number): Task => {
-  const found = DOCUMENT.schedule.tasks.find((one) => one.uid === uid)
+  const found = DOCUMENT.scheduleData.tasks?.find((one) => one.uid === uid)
   if (found === undefined) throw new Error(`premise: the document holds task ${uid}`)
   return found
 }
 
 const caseName = (task: MarkerTask): string => `${task.name} (${task.state}${task.late === null ? '' : `, late by ${task.late}`})`
+
+// Spec: T-019, IMPS-388, RS-120, VC-7
+describe('T-019 -- an unstarted task holding a resume day no longer reaches the marker', () => {
+  it('the bench refuses the former Stopped start row as a whole', () => {
+    expect(() => documentOf([STOPPED_START_SPEC], { statusDate: MARKER_STATUS_DATE })).toThrow(/matches no progress status/)
+  })
+})
 
 describe('PI-1 progressMarkerOf -- the manuscript these cases read', () => {
   it('PI-1 publishes progressMarkerOf, says how it is called, and forbids a copy of the order', () => {
@@ -61,6 +69,7 @@ describe('PI-1 progressMarkerOf -- the manuscript these cases read', () => {
 })
 
 describe('T-021 / T-021b -- with no diagnosis, PM-4 when late, otherwise the marker of the state', () => {
+  // Spec: IMPS-540, IMPS-508
   it.each(MARKER_TASKS.map((one) => [caseName(one), one] as const))('%s', (_name, task) => {
     const marker = progressMarkerSeam()
     expect(marker(taskOf(task.uid), STATUS_DAY)).toBe(markerWithoutDiagnosis(task))
@@ -81,6 +90,7 @@ describe('T-315 -- a diagnosed DG-1 .. DG-3 wins over PM-4 and over the state', 
   const late = MARKER_TASKS.filter((one) => one.late !== null)
   const onTime = MARKER_TASKS.filter((one) => one.late === null && one.state !== 'PS-2')
 
+  // Spec: IMPS-507
   it.each(DIAGNOSED)('%s wins over PM-4 on every late task', (row) => {
     for (const task of late) expect(progressMarkerSeam()(taskOf(task.uid), STATUS_DAY, row), caseName(task)).toBe(row)
   })

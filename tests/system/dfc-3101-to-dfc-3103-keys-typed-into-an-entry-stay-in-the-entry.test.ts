@@ -1,11 +1,11 @@
-// DFC-3101..3103, IN-5a: a key typed into an entry reaches the entry and runs no shortcut of table T-036, on the shipped build.
+// File: dfc-3101-to-dfc-3103-keys-typed-into-an-entry-stay-in-the-entry.test: DFC-3101..3103, IN-5a: a key typed into an entry reaches the entry and runs no shortcut of table T-036, on the shipped build.
 
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
-import { answerConfirmation, enableAgentApi, launch, press, readDocument, settle, VIEWPORT } from '../use-case/uc-harness'
+import { answerConfirmation, enableAgentApi, launch, nextPaint, passImportLimitations, press, readDocument, settle, VIEWPORT } from '../use-case/uc-harness'
 
 test.use({ viewport: VIEWPORT, locale: 'ja-JP' })
 
@@ -20,9 +20,10 @@ async function openSmallSample(page: Page): Promise<void> {
     ;(window as unknown as { __grsNextOpen: unknown }).__grsNextOpen = { name: 'small.xml', text }
   }, text)
   await press(page, 'IC-1')
+  await passImportLimitations(page)
   for (let i = 0; i < 3; i += 1) {
-    if ((await page.locator('[data-role="Open Chooser"] [data-icon="IC-71"]').count()) > 0) await press(page, 'IC-71', '[data-role="Open Chooser"]')
-    if ((await page.locator('[data-role="Confirmation"] [data-confirmation-answer="proceed"]').count()) > 0) await answerConfirmation(page, 'proceed')
+    if ((await page.locator('[data-role="Open As Dialog"] [data-icon="IC-71"]').count()) > 0) await press(page, 'IC-71', '[data-role="Open As Dialog"]')
+    if ((await page.locator('[data-role="Confirmation Message"] [data-confirmation-answer="proceed"]').count()) > 0) await answerConfirmation(page, 'proceed')
   }
   await expect(page.locator('[data-role="Opened File Name"]'), 'premise: the small sample is open').toHaveText('small.xml')
 }
@@ -30,9 +31,9 @@ async function openSmallSample(page: Page): Promise<void> {
 /** @purity non-pure */
 async function openTaskPanel(page: Page): Promise<void> {
   const uid = await page.evaluate(() => {
-    const schedule = (window as any).grSchedulerAgentApi.readDocument().schedule
+    const schedule = (window as any).grSchedulerAgentApi.readDocument().scheduleData
     const leaf = schedule.tasks.find(
-      (one: any) => !one.milestone && !schedule.tasks.some((child: any) => child.parentTaskUid === one.uid) && schedule.assignments.some((seat: any) => seat.taskUid === one.uid),
+      (one: any) => !one.milestone && !schedule.tasks.some((child: any) => child.parentTaskUid === one.uid) && (schedule.assignments ?? []).some((seat: any) => seat.taskUid === one.uid),
     )
     ;(window as any).grSchedulerAgentApi.focusTask(leaf.uid)
     return leaf.uid as number
@@ -45,10 +46,10 @@ async function openTaskPanel(page: Page): Promise<void> {
 
 /** @purity non-pure */
 async function zoomOf(page: Page): Promise<unknown> {
-  return (await readDocument(page)).documentSettings['zoomX']
+  return (await readDocument(page)).documentSettings['dayWidthPx']
 }
 
-// WHY: '+' and '_' are typed with Shift on a US keyboard -- the same keystrokes as SK-16 and SK-16b.
+// Why: '+' and '_' are typed with Shift on a US keyboard -- the same keystrokes as SK-16 and SK-16b.
 /** @purity non-pure */
 async function typeShiftedSigns(page: Page, entry: Locator): Promise<{ value: string; zoomBefore: unknown; zoomAfter: unknown }> {
   await entry.click()
@@ -61,10 +62,11 @@ async function typeShiftedSigns(page: Page, entry: Locator): Promise<{ value: st
   const zoomBefore = await zoomOf(page)
   await page.keyboard.press('Shift+Equal')
   await page.keyboard.press('Shift+Minus')
-  await page.waitForTimeout(300)
+  await nextPaint(page)
   return { value: await entry.inputValue(), zoomBefore, zoomAfter: await zoomOf(page) }
 }
 
+// Spec: IN-5a, PR-1, SV-2
 test.describe('IN-5a: what already holds on the shipped build', () => {
   test('every letter, digit and sign reaches the task name (PR-1) and the search word (SV-2)', async ({ page }) => {
     await openSmallSample(page)
@@ -79,7 +81,7 @@ test.describe('IN-5a: what already holds on the shipped build', () => {
     await expect(name, 'PR-1 holds every typed key').toHaveValue(typed)
     await page.keyboard.press('Escape')
     await press(page, 'IC-117')
-    const word = page.locator('[data-role="Search Panel"] input[data-field-row="SV-2"]')
+    const word = page.locator('[data-role="Search Window"] input[data-field-row="SV-2"]')
     await word.click()
     await page.keyboard.type(typed, { delay: 30 })
     await expect(word, 'SV-2 holds every typed key').toHaveValue(typed)
@@ -88,6 +90,7 @@ test.describe('IN-5a: what already holds on the shipped build', () => {
   })
 })
 
+// Spec: IN-5a, IN-6, PR-16, SK-16, SK-16b, PR-4
 test.describe('IN-5a, IN-6: the reds this sweep found, now fixed', () => {
   test('DFC-3101: "Tony" typed into the assignee filter (PR-16) does not replace the document', async ({ page }) => {
     await openSmallSample(page)
@@ -98,7 +101,7 @@ test.describe('IN-5a, IN-6: the reds this sweep found, now fixed', () => {
     await filter.click()
     await page.keyboard.type('Tony', { delay: 400 })
     await expect(filter).toHaveValue('Tony')
-    expect((await readDocument(page)).schedule.tasks.length, 'the open document stays').toBe(45)
+    expect((await readDocument(page)).scheduleData.tasks.length, 'the open document stays').toBe(45)
   })
 
   test('DFC-3102: + and _ typed into an entry go into it and the time axis does not zoom (SK-16, SK-16b)', async ({ page }) => {
@@ -113,22 +116,22 @@ test.describe('IN-5a, IN-6: the reds this sweep found, now fixed', () => {
     await page.mouse.click(960, 600)
     await page.keyboard.press('F2')
     await settle(page)
-    const title = await typeShiftedSigns(page, page.locator('[data-role="Document Title"] input'))
+    const title = await typeShiftedSigns(page, page.locator('[data-role="Project Title"] input'))
     seen['U-27'] = `${title.value} zoom ${String(title.zoomBefore === title.zoomAfter)}`
     expect(seen).toEqual({ 'PR-1': 'A+_ zoom true', 'PR-2': 'A+_ zoom true', 'U-27': 'A+_ zoom true' })
   })
 
-  test('DFC-3103: typing a date by keyboard tells no out-of-range notice before the date is complete (PR-4)', async ({ page }) => {
+  test('DFC-3103: typing a date by keyboard tells no out-of-range notification before the date is complete (PR-4)', async ({ page }) => {
     await openSmallSample(page)
     await openTaskPanel(page)
     const start = page.locator(`${PANEL} input[data-field-row="PR-4"]`).first()
     await start.click({ position: { x: 8, y: 8 } })
-    const notices: string[] = []
+    const notifications: string[] = []
     for (const digit of '2027') {
       await page.keyboard.type(digit)
-      await page.waitForTimeout(150)
-      notices.push(await page.locator('[data-role="Notification Area"]').innerText())
+      await nextPaint(page)
+      notifications.push(await page.locator('[data-role="Notification Area"]').innerText())
     }
-    expect(notices.filter((one) => one.trim() !== ''), 'no notice while the year is being typed').toEqual([])
+    expect(notifications.filter((one) => one.trim() !== ''), 'no notification while the year is being typed').toEqual([])
   })
 })

@@ -43,6 +43,7 @@ docs/development-records/
   handoff.md           次の巡への引継ぎ。⛔ 番号を増やさず、毎巡この 1 ファイルを書き換える
   （計画は ../../plan/ へ移った（2026-10-31）: gr-scheduler-plan.json（GRS JSON。GRS で開いて読む）・gr-scheduler-plan.md（読み方。検査 79）・gr-scheduler-plan-previous.json（1 つ前の計画。JDG-2307））
   test-inventory.md    試験の目録（1 試験ファイル 1 行。生成物 —— `npm run gen:tests`、検査 71）
+  msp-and-grs-behavior.md  MS Project と GRS で日程を受け渡すときの動きと、その訳（定めは docs/spec が持つ）。実機の値は msp-and-grs-behavior/measured-values.tsv
   measurements/        性能と被覆の測定の生の出力。索引は measurements/README.md
   history/             終わった計画・報告・波の記録（W4・W5 を含む）と evidence/。索引は history/README.md
 ```

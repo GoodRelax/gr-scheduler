@@ -1,6 +1,6 @@
-// CR-586 spec-only cases: IV-22 (T-220) through scheduleViolations and the GRS JSON open path (FR-076).
+// File: cr-586-iv-22-a-drawn-milestone-that-disagrees-is-refused.test: CR-586 spec-only cases: IV-22 (T-220) through scheduleViolations and the GRS JSON open path (FR-076).
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -14,13 +14,13 @@ import type {
   PointerPhase,
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import type {
-  Notice,
+  Notification,
   ScreenPart,
   ScreenSurface,
   ScreenView,
 } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import { scheduleViolations, type Schedule } from '../../src/entity/document-model/schedule/schedule'
+import { scheduleViolations } from '../../src/entity/document-model/schedule/schedule'
 import {
   frameLoop,
   type FrameEnvironment,
@@ -30,7 +30,7 @@ import {
 import { bare, specTable, unbroken, type SpecRow, type SpecTable } from './spec-table'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
-const REQUIREMENTS = unbroken(readFileSync(join(SPEC, '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8'))
 
 const T_220: SpecTable = specTable('T-220')
 const T_036: SpecTable = specTable('T-036')
@@ -45,38 +45,61 @@ function rowOf(table: SpecTable, id: string): SpecRow {
 
 const IV_22 = rowOf(T_220, 'IV-22')
 
-// see IV-22
+// Spec: IV-22
 const IV_22_RULE =
-  '`TaskVisual.shapeKind` が非 `null` のとき、それが `\'milestone\'` であることと、その `TaskVisual` が指す `Task` の `milestone` が真であることが一致すること。'
-const IV_22_NULL_EXEMPT = '⚠️ **`shapeKind` が `null` の `TaskVisual` は対象外**'
-// see T-233
+  '`Task.milestone` が真のタスクの `grs.style`（`TaskStyle`）は、`taskShape` を持たないこと。'
+const IV_22_RULE_OTHER = '`Task.milestone` が真でないタスクの `grs.style` は、`milestoneShape` を持たないこと。'
+const IV_22_NULL_EXEMPT = '⚠️ **形のキーを持たない `TaskStyle` は対象外**'
+// Spec: IMPS-1134
 const T_233_CLOSING =
-  '⭐ ⇒ 取り込みの検証が拒んだとき、`NT-1` の通知が運ぶ理由は、拒んだ 表 T-220 の行の行 ID とすること（MUST）'
-// see T-251
+  '`GRS` が `FR-023` の検証で表 T-220 の違反を理由に文書を断るとき、`GRS` は、`NT-1` の通知と `Agent API` の拒否（表 T-035 の `AG-9a`）に違反した行の ID を使うこと。'
+// Spec: RS-25
+const RS_25_COLUMN_SHAPE = '読んだ `GRS JSON` の列が、決められた形に合わない'
+// Spec: IMPS-1306, IMPS-1307
+const JSON_SCHEMA_CHECK =
+  '`GRS JSON` を読むとき、`GRS` は、生成したスキーマ（`_source/grs-document.schema.json`）を実際に走らせること。'
+const SCHEMA_CHECK_BEFORE_ASSEMBLY =
+  '`IMPS-1307` —— 列の形が違うものは、文書になる前に落ちるべきだからである。'
+// Spec: IMPS-1316
+const SCHEDULE_SCHEMA_REFUSAL =
+  'もしスケジュールデータの群がスキーマに合わない場合、`GRS` は文書ごと拒むこと（配列の本数の上限（`IMPS-1304`）と、照合に載せないもの（`IMPS-1317`）と、バージョンが同じ文書の壊れた所（`IMPS-1319`）を除く）。'
+// Spec: T-251
 const NO_MISMATCHED_DOCUMENT =
-  '⚠️ 2 つが食い違う文書は作らせない —— `GRS JSON` から来た食い違いは `05-07-design.md` の 表 T-220 の `IV-22` が取り込みで拒み'
-// see OP-5
-const OP_5_BEFORE_OP_3 = '**`OP-3` を問う前に通すこと（MUST）**'
+  '⚠️ 2 つが食い違う文書は作らせない —— `GRS JSON` から来た食い違いは `05-07-design.md` の 表 T-220 の `IV-22` がインポートで拒み'
+// Spec: OP-5
+const OP_5_BEFORE_OP_3 = '`GRS` は、`OP-3` の選択に先立って `FR-023` の検証を行うこと。'
 
-// see T-220
+// Spec: T-220
 const KIND_WORD_COMBINATION = '組合せ'
 
 describe('CR-586 premise -- the clauses these cases are built from', () => {
   it('T-220 IV-22 still reads as quoted, and is a combination row', () => {
     const rule = IV_22.by['不変条件'] ?? ''
     expect(rule).toContain(IV_22_RULE)
+    expect(rule).toContain(IV_22_RULE_OTHER)
     expect(rule).toContain(IV_22_NULL_EXEMPT)
     expect(IV_22.by['種別']).toBe(KIND_WORD_COMBINATION)
   })
 
-  it('T-233 closing paragraph, FR-002 (T-251) and OP-5 still read as quoted', () => {
+  // Spec: IMPS-1134, IV-22, OP-5
+  it('IMPS-1134: an invariant refusal identifies the violated row of T-220', () => {
     expect(REQUIREMENTS).toContain(T_233_CLOSING)
     expect(REQUIREMENTS).toContain(NO_MISMATCHED_DOCUMENT)
     expect(rowOf(T_024A, 'OP-5').by['規則'] ?? '').toContain(OP_5_BEFORE_OP_3)
   })
+
+  // Spec: RS-25, IMPS-1306, IMPS-1307, IMPS-1316
+  it('RS-25: a malformed schedule column is refused before document assembly', () => {
+    const reason = rowOf(specTable('T-233'), 'RS-25')
+    expect(reason.by['場面']).toBe(RS_25_COLUMN_SHAPE)
+    expect(reason.by['作法']).toBe('`NT-1`')
+    expect(rowOf(specTable('T-721'), 'IMPS-1306').by['実装仕様']).toContain(JSON_SCHEMA_CHECK)
+    expect(unbroken(readRepoFile(join(SPEC, '05-07-design.md'), 'utf8'))).toContain(SCHEMA_CHECK_BEFORE_ASSEMBLY)
+    expect(rowOf(specTable('T-723'), 'IMPS-1316').by['実装仕様']).toContain(SCHEDULE_SCHEMA_REFUSAL)
+  })
 })
 
-const TEMPLATE_TEXT = readFileSync(
+const TEMPLATE_TEXT = readRepoFile(
   join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'),
   'utf8',
 )
@@ -97,32 +120,38 @@ interface Picked {
 }
 
 function visualShaped(json: Json, wantMilestone: boolean): Picked {
-  const visuals = json['schedule']['taskVisuals'] as Json[]
-  const index = visuals.findIndex(
-    (one) => one['shapeKind'] !== null && (one['shapeKind'] === 'milestone') === wantMilestone,
+  const tasks = json['scheduleData']['tasks'] as Json[]
+  const index = tasks.findIndex(
+    (one) => (one['grs']['style']['milestoneShape'] !== undefined) === wantMilestone,
   )
   if (index < 0) throw new Error(`premise: the template holds no visual with milestone shape = ${wantMilestone}`)
-  return { taskUid: visuals[index]?.['taskUid'] as number, index }
+  return { taskUid: tasks[index]?.['uid'] as number, index }
 }
 
 function withMilestone(json: Json, taskUid: number, milestone: boolean | null): Json {
-  const tasks = json['schedule']['tasks'] as Json[]
+  const tasks = json['scheduleData']['tasks'] as Json[]
   const task = tasks.find((one) => one['uid'] === taskUid)
   if (task === undefined) throw new Error(`premise: the template holds no task ${taskUid}`)
-  task['milestone'] = milestone
+  if (milestone === null) delete task['milestone']
+  else task['milestone'] = milestone
   return json
 }
+
+const unchecked = (json: Json): Document => json as unknown as Document
+
+// Spec: IV-22
+const styleAt = (index: number): string => `/scheduleData/tasks/${index}/grs/style`
 
 const DRAWN_MILESTONE = visualShaped(templateJson(), true)
 const DRAWN_BAR = visualShaped(templateJson(), false)
 
-// see IV-22
+// Spec: IV-22
 const shapeSaysMilestone = (): Json => withMilestone(templateJson(), DRAWN_MILESTONE.taskUid, false)
-// see IV-22
+// Spec: IV-22
 const taskSaysMilestone = (): Json => withMilestone(templateJson(), DRAWN_BAR.taskUid, true)
 
 const iv22In = (document: Document) =>
-  scheduleViolations(document.schedule as Schedule, document.documentSettings).filter(
+  scheduleViolations(document.scheduleData, document.documentSettings ?? {}).filter(
     (one) => one.row === 'IV-22',
   )
 
@@ -132,32 +161,32 @@ describe('T-220 IV-22 through scheduleViolations (CR-586 seam S-1)', () => {
   })
 
   it(`${IV_22_RULE} -- a visual drawn as 'milestone' over a Task whose milestone is false breaks it`, () => {
-    const found = iv22In(decoded(shapeSaysMilestone()))
+    const found = iv22In(unchecked(shapeSaysMilestone()))
     expect(found.length, JSON.stringify(found)).toBeGreaterThan(0)
     for (const one of found) expect(one.kind).toBe('combination')
-    expect(found.map((one) => one.at)).toContain(`/schedule/taskVisuals/${DRAWN_MILESTONE.index}`)
-    const named = found.find((one) => one.at === `/schedule/taskVisuals/${DRAWN_MILESTONE.index}`)
+    expect(found.map((one) => one.at)).toContain(styleAt(DRAWN_MILESTONE.index))
+    const named = found.find((one) => one.at === styleAt(DRAWN_MILESTONE.index))
     expect(named?.what ?? '').toContain(String(DRAWN_MILESTONE.taskUid))
   })
 
   it(`${IV_22_RULE} -- a visual drawn as a bar over a Task whose milestone is true breaks it`, () => {
-    const found = iv22In(decoded(taskSaysMilestone()))
-    expect(found.map((one) => one.at), JSON.stringify(found)).toContain(`/schedule/taskVisuals/${DRAWN_BAR.index}`)
+    const found = iv22In(unchecked(taskSaysMilestone()))
+    expect(found.map((one) => one.at), JSON.stringify(found)).toContain(styleAt(DRAWN_BAR.index))
     for (const one of found) expect(one.kind).toBe('combination')
   })
 
   it('a Task whose milestone is null counts as not true (IV-22 matches "is true"), so under a milestone shape it breaks', () => {
-    const found = iv22In(decoded(withMilestone(templateJson(), DRAWN_MILESTONE.taskUid, null)))
-    expect(found.map((one) => one.at), JSON.stringify(found)).toContain(
-      `/schedule/taskVisuals/${DRAWN_MILESTONE.index}`,
-    )
+    const found = iv22In(unchecked(withMilestone(templateJson(), DRAWN_MILESTONE.taskUid, null)))
+    expect(found.map((one) => one.at), JSON.stringify(found)).toContain(styleAt(DRAWN_MILESTONE.index))
   })
 
   it(`${IV_22_NULL_EXEMPT} -- a null shape over either milestone value breaks nothing`, () => {
     for (const milestone of [true, false]) {
       const json = withMilestone(templateJson(), DRAWN_MILESTONE.taskUid, milestone)
-      json['schedule']['taskVisuals'][DRAWN_MILESTONE.index]['shapeKind'] = null
-      expect(iv22In(decoded(json)), `milestone ${milestone}`).toEqual([])
+      const style = json['scheduleData']['tasks'][DRAWN_MILESTONE.index]['grs']['style']
+      delete style['milestoneShape']
+      delete style['taskShape']
+      expect(iv22In(unchecked(json)), `milestone ${milestone}`).toEqual([])
     }
   })
 })
@@ -171,21 +200,21 @@ function keyOf(id: string): KeyInput {
   return {
     kind: 'key',
     key: last,
-    modifiers: { ctrl: named('Ctrl'), shift: named('Shift'), alt: named('Alt'), meta: named('Cmd') },
+    modifiers: { isCtrlPressed: named('Ctrl'), isShiftPressed: named('Shift'), isAltPressed: named('Alt'), isMetaPressed: named('Cmd') },
   }
 }
 
-// see SK-10
+// Spec: SK-10
 const SK_10 = keyOf('SK-10')
 const OPEN_CHOOSER = bare(rowOf(T_103, 'U-56').by['確定名（英）'] ?? '')
 const CONFIRMATION = bare(rowOf(T_103, 'U-55').by['確定名（英）'] ?? '')
-// see IC-71, OP-3
+// Spec: IC-71, OP-3
 const REPLACE_ENTRY = 'IC-71'
-// see IO-2
+// Spec: IO-2
 const FILE_NAME = 'incoming.json'
 
 const SCREEN: FrameEnvironment = { width: 1000, height: 700, appHeaderHeight: 56, scrollbarThickness: 8 }
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 const realRaf = (globalThis as { requestAnimationFrame?: unknown }).requestAnimationFrame
 afterEach(() => {
@@ -239,7 +268,7 @@ function bench(): Bench {
       openedFile: { kind: 'writable', fileName: write.suggestedFileName },
     }),
   }
-  const loop = frameLoop({ showSvg: () => undefined } as never, decoded(templateJson()), SCREEN, wiring, store)
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as never, decoded(templateJson()), SCREEN, wiring, store)
   frames()
   return {
     loop,
@@ -283,7 +312,7 @@ function pressPart(one: Bench, part: Record<string, unknown>): void {
     taskGroupId: null,
     resourceUid: null,
     dividerPanel: null,
-    noticeDismissKey: null,
+    notificationDismissKey: null,
     ...part,
   } as unknown as ScreenPart)
   one.loop.receiveInput(pointer('down'))
@@ -299,7 +328,7 @@ interface Opened {
   readonly chooserShown: boolean
 }
 
-// see SK-10, OP-3, OP-4
+// Spec: SK-10, OP-3, OP-4
 async function open(json: Json): Promise<Opened> {
   const one = bench()
   one.loop.receiveInput(SK_10)
@@ -322,61 +351,62 @@ async function open(json: Json): Promise<Opened> {
 }
 
 const milestoneOf = (loop: FrameLoop, taskUid: number): boolean | null =>
-  loop.document().schedule.tasks.find((task) => task.uid === taskUid)?.milestone ?? null
+  loop.document().scheduleData.tasks?.find((task) => task.uid === taskUid)?.milestone ?? null
 
 interface InvariantWords {
-  readonly rowId: string
+  readonly specTableRowId: string
   readonly text: { readonly ja: string; readonly en: string }
 }
 
-const IV_22_WORDS: string = (() => {
-  const words = JSON.parse(readFileSync(join(SPEC, '_source', 'display-words.json'), 'utf8')) as {
-    invariants: InvariantWords[]
+const RS_25_WORDS: string = (() => {
+  const words = JSON.parse(readRepoFile(join(SPEC, '_source', 'display-words.json'), 'utf8')) as {
+    reasons: InvariantWords[]
   }
-  const found = words.invariants.find((one) => one.rowId === 'IV-22')
-  if (found === undefined) throw new Error('premise: the dictionary holds no IV-22 entry (CR-586 E-05)')
+  const found = words.reasons.find((one) => one.specTableRowId === 'RS-25')
+  if (found === undefined) throw new Error('premise: the dictionary holds no RS-25 entry')
   return found.text.ja
 })()
 
-const refusalNoticeIn = (notices: readonly Notice[]): Notice | undefined =>
-  notices.find((one) => one.manner === 'NT-1' && one.text === IV_22_WORDS)
+const refusalNotificationIn = (notifications: readonly Notification[]): Notification | undefined =>
+  notifications.find((one) => one.manner === 'NT-1' && one.text === RS_25_WORDS)
 
-// see CV-9
+// Spec: CV-9
 const CV_9_REFUSED =
-  '⛔ 一覧の外の名（黒）は、`CM-30`（`FR-042`）も、`GRS JSON` の取り込み（`05-07-design.md` の 表 T-220 の前文のスキーマ、拒んだときの理由は 表 T-233 の `RS-25`）も受けてはならない（MUST NOT）'
+  '`GRS` は、タスクグループの色の欄が並べる名の一覧の外の名（黒）を、`CM-107`（`FR-042`）でも、`GRS JSON` のインポート（`05-07-design.md` の 表 T-220 の前文のスキーマ、拒んだときの理由は 表 T-233 の `RS-25`）でも受けないこと。'
 const BLACK = bare(rowOf(specTable('T-294'), 'S-315').by['保存する綴り'] ?? '')
 
-describe('the GRS JSON open path refuses IV-22 and a bandless task group color (CR-586 seam S-5, FR-076, T-233 closing)', () => {
+describe('RS-25: the GRS JSON open path refuses mismatched shapes and a bandless task group color', () => {
   it('control: the same file with the one milestone value agreeing opens, through the chooser, and replaces', async () => {
     const json = withMilestone(templateJson(), DRAWN_MILESTONE.taskUid, true)
-    json['schedule']['tasks'].find((one: Json) => one['uid'] === DRAWN_BAR.taskUid)['name'] = 'control marker'
+    json['scheduleData']['tasks'].find((one: Json) => one['uid'] === DRAWN_BAR.taskUid)['name'] = 'control marker'
     const { one, chooserShown } = await open(json)
     expect(chooserShown, 'OP-3: a file that passes FR-023 is asked about').toBe(true)
-    const marked = one.loop.document().schedule.tasks.find((task) => task.uid === DRAWN_BAR.taskUid)
+    const marked = one.loop.document().scheduleData.tasks?.find((task) => task.uid === DRAWN_BAR.taskUid)
     expect(marked?.name, 'the control file replaced the document').toBe('control marker')
   })
 
+  // Spec: RS-25, IMPS-1306, IMPS-1307, IMPS-1316, OP-5
   it.each([
     ['the shape says milestone and the Task says false', shapeSaysMilestone, DRAWN_MILESTONE.taskUid, true],
     ['the shape says bar and the Task says true', taskSaysMilestone, DRAWN_BAR.taskUid, false],
   ] as const)(
-    `${T_233_CLOSING} -- %s: refused before OP-3, the document is kept, an NT-1 notice carries IV-22`,
+    `RS-25: %s is refused before OP-3 and NT-1 keeps the document intact (${RS_25_COLUMN_SHAPE} ${SCHEMA_CHECK_BEFORE_ASSEMBLY})`,
     async (_label, scene, taskUid, heldValue) => {
       const { one, chooserShown } = await open(scene())
       expect(chooserShown, 'OP-5: FR-023 runs before OP-3, so a refused file never reaches the chooser').toBe(false)
       expect(milestoneOf(one.loop, taskUid), 'the held document is not replaced').toBe(heldValue)
-      const notice = refusalNoticeIn(one.view().notices)
-      expect(notice, JSON.stringify(one.view().notices)).toBeDefined()
+      const notification = refusalNotificationIn(one.view().notifications)
+      expect(notification, JSON.stringify(one.view().notifications)).toBeDefined()
     },
   )
 
   it(`${CV_9_REFUSED} -- a task group colored with the bandless name is refused before OP-3 and the document is kept`, async () => {
     expect(rowOf(specTable('T-017b'), 'CV-9').cells.join(' ')).toContain(CV_9_REFUSED)
     const json = templateJson()
-    const heldColor = json['schedule']['taskGroups'][0]['color'] as string | null
-    json['schedule']['taskGroups'][0]['color'] = BLACK
+    const heldColor = (json['scheduleData']['taskGroups'][0]['style']?.['color'] ?? null) as Json | null
+    json['scheduleData']['taskGroups'][0]['style'] = { color: { type: 'palette', name: BLACK } }
     const { one, chooserShown } = await open(json)
     expect(chooserShown).toBe(false)
-    expect(one.loop.document().schedule.taskGroups[0]?.color ?? null).toBe(heldColor)
+    expect(one.loop.document().scheduleData.taskGroups?.[0]?.style?.color ?? null).toEqual(heldColor)
   })
 })

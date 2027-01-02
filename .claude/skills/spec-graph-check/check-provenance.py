@@ -35,6 +35,15 @@ ARTIFACTS = [
     # hand edit here is worth even less than usual -- half the document is not
     # in the manuscript at all.
     ('docs/spec/_assets/tbl-row-id-prefixes.md', 'row-id-prefixes.json'),
+    # The naming review base of the names dictionary (CR-857, step 1), and
+    # the glossary of the specification, printed from the same dictionary
+    # since step 2 (with the layout glossary-tables.json and the icon rows
+    # icons.json beside it).
+    ('studies/82-anms-ndd-apply-plan/glossary-review/glossary-review-base.md',
+     'glossary.json'),
+    ('docs/spec/_assets/tbl-glossary.md', 'glossary.json'),
+    ('docs/spec/_assets/tbl-glossary.md', 'glossary-tables.json'),
+    ('docs/spec/_assets/tbl-glossary.md', 'icons.json'),
     ('docs/spec/_assets/fig-erd-detail.md', 'erd.json'),
     ('docs/spec/_assets/fig-erd-overview.md', 'erd.json'),
     ('docs/spec/_source/grs-document.schema.json', 'erd.json'),
@@ -55,13 +64,13 @@ ARTIFACTS = [
     ('docs/spec/_assets/tbl-published-entries.md', 'published-entries.json'),
     # Tables T-233 and T-234 of FR-076 (CR-712). The roster used to be typed
     # twice -- the table and the shell's hand copy -- and the second region of
-    # notice-values.ts below is where the hand copy went.
-    ('docs/spec/_assets/tbl-notice-reasons.md', 'notice-reasons.json'),
-    ('src/use-case/advance-screen-session/notice-values.ts',
-     'notice-reasons.json'),
+    # notification-values.ts below is where the hand copy went.
+    ('docs/spec/_assets/tbl-notification-reasons.md', 'notification-reasons.json'),
+    ('src/use-case/advance-screen-session/notification-values.ts',
+     'notification-reasons.json'),
     ('src/use-case/advance-screen-session/screen-values.ts',
      'state-machines.json'),
-    ('src/use-case/advance-screen-session/notice-values.ts',
+    ('src/use-case/advance-screen-session/notification-values.ts',
      'state-machines.json'),
     ('src/use-case/advance-screen-session/gesture-values.ts',
      'state-machines.json'),
@@ -146,13 +155,17 @@ ARTIFACTS = [
     # so this artifact drifts if a table moves and the manuscript does not.
     ('src/adapter/screen-renderer/display-words.json',
      'docs/spec/_source/display-words.json'),
-    # The two MSPDI custom-field frames GRS borrows for the fade day counts
+    # The two MSPDI custom-field frames GRS borrows for the slope minute counts
     # (EX-6 / EX-8 of table T-033). ⚠️ The FieldID numbers are a quotation from
     # Microsoft's PjCustomField enumeration, so the manuscript has to say where
     # they came from as well as what it is -- rule 03 section 1 forbids typing
     # them a second time anywhere.
     ('src/adapter/document-codec/mspdi-custom-fields.json',
      'docs/spec/_source/mspdi-custom-fields.json'),
+    ('src/adapter/document-codec/mspdi-read-omissions.json',
+     'docs/spec/_source/mspdi-read-omissions.json'),
+    ('tools/grs-json-converter/mspdi-read-omissions.mjs',
+     'docs/spec/_source/mspdi-read-omissions.json'),
     # The names and order of children per MSPDI element path (EX-10 of table
     # T-033, the exception of CN-7). ⚠️ Its manuscript is the pj15 XSD, which
     # no clone holds (docs/reference/README.md), so the banner names the local
@@ -179,7 +192,7 @@ def state_machine_figures():
     path = os.path.join(ROOT, 'docs', 'spec', '_source', 'state-machines.json')
     doc = json.load(io.open(path, encoding='utf-8'))
     return [('docs/spec/_assets/fig-sm-%s.svg' % machine['name'], 'state-machines.json')
-            for region in doc['regions'] for machine in region['machines']]
+            for machine in doc['stateMachines']]
 
 
 ARTIFACTS += state_machine_figures()

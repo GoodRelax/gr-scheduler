@@ -1,4 +1,4 @@
-// CR-376 / GO-3: releasing the actual end on a rest day stores that rest day as the last day.
+// File: cr-376-go-3-a-rest-day-release-stays.test: CR-376 / GO-3: releasing the actual end on a rest day stores that rest day as the last day.
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -14,6 +14,7 @@ import type {
 import type { ScreenPart, ScreenSurface } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
 import {
+  blankTaskStyle,
   dayOf,
   isWorkingDay,
   textOfDay,
@@ -31,7 +32,7 @@ import {
   type ScreenWiring,
 } from '../../src/framework/single-html-shell/frame-loop'
 import { specTable } from '../contract/spec-table'
-import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
+import { SETTINGS_CONSTANTS, SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
 
 const TEMPLATE = JSON.parse(
   readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
@@ -48,81 +49,58 @@ const dayPart = (value: string | null | undefined): string | null =>
 
 const S_91 = settingNumber('S-257')
 
-const task = (over: Record<string, unknown> & { readonly uid: number }): Task =>
-  ({
-    parentTaskUid: null,
-    wbsOrder: over.uid,
-    name: null,
+const task = (over: Record<string, unknown> & { readonly uid: number; readonly taskGroupId: string }): Task => {
+  const { taskGroupId, ...rest } = over
+  return {
+    siblingIndex: over.uid - 1,
     start: day(6),
     finish: day(24),
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
-    percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
-    ...over,
-  }) as unknown as Task
+    ...rest,
+    grs: { style: blankTaskStyle(false), taskGroupId },
+  } as unknown as Task
+}
 
 const group = (id: string, order: number, label: string): unknown => ({
   id,
-  parentId: null,
   name: label,
-  derivedFromTaskUid: null,
-  order,
-  treeState: 'auto', color: null,
-  minHeightPx: null,
+  siblingIndex: order,
+  style: { color: { type: 'theme' } },
 })
 
 function fixtureDocument(): Document {
   const template = structuredClone(TEMPLATE)
+  const { statusDate: _statusDate, ...project } = template.scheduleData.project
   return {
     '$schema': template['$schema'],
-    schemaVersion: template.schemaVersion,
-    schedule: {
-      project: { ...template.schedule.project, uidHighWaterMark: 100, statusDate: null },
-      calendars: template.schedule.calendars,
-      tasks: [
-        task({ uid: RUNNING_UID, name: 'Running', actualStart: day(9), stop: day(14), resumeValid: true }),
-        task({ uid: FINISHED_UID, name: 'Finished', actualStart: day(9), actualFinish: day(14), resumeValid: false }),
-      ],
-      resources: [],
-      assignments: [],
-      taskGroups: [group(TASK_GROUP_A, 0, 'A'), group(TASK_GROUP_B, 1, 'B')],
-      taskGroupMembers: [
-        { taskUid: RUNNING_UID, taskGroupId: TASK_GROUP_A },
-        { taskUid: FINISHED_UID, taskGroupId: TASK_GROUP_B },
-      ],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
-    },
+    grsJsonVersion: template.grsJsonVersion,
+    documentStamp: template.documentStamp,
     documentSettings: {
       ...template.documentSettings,
-      // WHY: S-1 is a constant (CR-572); the stored zoomX (S-75) carries the day width this fixture draws at.
-      zoomX: 20 / SETTINGS_CONSTANTS.pxPerDayAt1x,
-      scrollDate: day(1),
-      scrollTaskGroupId: TASK_GROUP_A,
-      scrollDateFraction: 0,
-      scrollTaskGroupFraction: 0,
+      dayWidthPx: (SETTINGS_DEFAULTS['dayWidthPx'] as number) * (20 / SETTINGS_CONSTANTS.pxPerDayAt1x),
+      scrollPosition: {
+        type: 'fixed',
+        leftEdgeDay: day(1).slice(0, 10),
+        leftEdgeDayOffsetPercent: 0,
+        topEdgeTaskGroupId: TASK_GROUP_A,
+        topEdgeTaskGroupOffsetPercent: 0,
+      },
     },
-    documentStamp: template.documentStamp,
-    changeLog: [],
+    scheduleData: {
+      scheduleDataTimeZone: template.scheduleData.scheduleDataTimeZone,
+      highestIssuedUid: 100,
+      project,
+      calendars: template.scheduleData.calendars,
+      tasks: [
+        task({ uid: RUNNING_UID, taskGroupId: TASK_GROUP_A, name: 'Running', actualStart: day(9), actualStop: day(14) }),
+        task({ uid: FINISHED_UID, taskGroupId: TASK_GROUP_B, name: 'Finished', actualStart: day(9), actualFinish: day(14) }),
+      ],
+      taskGroups: [group(TASK_GROUP_A, 0, 'A'), group(TASK_GROUP_B, 1, 'B')],
+    },
   } as unknown as Document
 }
 
-const CALENDAR = workingCalendarOf(fixtureDocument().schedule)
+const CALENDAR = workingCalendarOf(fixtureDocument().scheduleData)
 
 const dayValue = (text: string): CalendarDay => {
   const value = dayOf(text)
@@ -156,7 +134,7 @@ function stage(): { readonly loop: FrameLoop; send(input: HumanInput): void } {
     readScreenPartAt: (): ScreenPart | null => null,
   }
   const wiring: ScreenWiring = { surface, language: 'en' }
-  const loop = frameLoop({ showSvg: () => undefined } as any, fixtureDocument(), SCREEN, wiring)
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as any, fixtureDocument(), SCREEN, wiring)
   run()
   return {
     loop,
@@ -167,7 +145,7 @@ function stage(): { readonly loop: FrameLoop; send(input: HumanInput): void } {
   }
 }
 
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 const pointer = (phase: PointerPhase, x: number, y: number): PointerInput => ({
   kind: 'pointer',
   phase,
@@ -185,7 +163,7 @@ const frameOf = (loop: FrameLoop) => {
 }
 
 const taskIn = (loop: FrameLoop, uid: number): Task => {
-  const found = loop.document().schedule.tasks.find((one) => one.uid === uid)
+  const found = (loop.document().scheduleData.tasks ?? []).find((one) => one.uid === uid)
   if (found === undefined) throw new Error(`the document has no Task ${uid}`)
   return found
 }
@@ -206,7 +184,7 @@ const dayUnder = (loop: FrameLoop, x: number): string => {
   return textOfDay(found).slice(0, 10)
 }
 
-// see GA-4, GO-3
+// Spec: GA-4, GO-3
 function releasedOn(uid: number, target: string): { readonly released: string; readonly before: Task; readonly after: Task } {
   const built = stage()
   const before = structuredClone(taskIn(built.loop, uid))
@@ -223,10 +201,11 @@ function releasedOn(uid: number, target: string): { readonly released: string; r
 }
 
 describe('GO-3 premises', () => {
-  it('GO-3 names stop and actualFinish, and the fixture calendar rests on Saturday 11 and 18', () => {
+  // Spec: GO-3
+  it('GO-3 names actualStop and actualFinish, and the fixture calendar rests on Saturday 11 and 18', () => {
     const cell = specTable('T-245').rows.find((one) => one.id === 'GO-3')?.by['置く値'] ?? ''
-    expect(cell).toContain('`stop`')
-    expect(cell).toContain('`actualFinish`')
+    expect(cell).toContain('作成者が実績の終了を離したとき、`GRS` は、離した位置の日時を、完了（`PA-5`）なら `actualFinish` に、進行中または中断中（`PA-2` 〜 `PA-4`）なら `actualStop` に置くこと。')
+    expect(cell).toContain('作成者が非稼働日に実績の終了を置いたときも、`GRS` は、離した日を実績の最後の日とすること。')
     expect(isWorkingDay(CALENDAR, dayValue('2026-04-10'))).toBe(true)
     expect(isWorkingDay(CALENDAR, dayValue('2026-04-11'))).toBe(false)
     expect(isWorkingDay(CALENDAR, dayValue('2026-04-18'))).toBe(false)
@@ -237,8 +216,8 @@ describe('GO-3: a rest day released as the last day stays that day (JDG-67)', ()
   it('running, released on Saturday 18: stop is Saturday 18, actualStart kept, still not finished', () => {
     const { released, before, after } = releasedOn(RUNNING_UID, '2026-04-18')
     expect(released).toBe('2026-04-18')
-    expect(dayPart(after.stop)).toBe('2026-04-18')
-    expect(after.actualFinish).toBeNull()
+    expect(dayPart(after.actualStop)).toBe('2026-04-18')
+    expect(after.actualFinish).toBeUndefined()
     expect(after.actualStart).toBe(before.actualStart)
   })
 
@@ -246,13 +225,13 @@ describe('GO-3: a rest day released as the last day stays that day (JDG-67)', ()
     const { released, before, after } = releasedOn(FINISHED_UID, '2026-04-11')
     expect(released).toBe('2026-04-11')
     expect(dayPart(after.actualFinish)).toBe('2026-04-11')
-    expect(after.stop).toBeNull()
+    expect(after.actualStop).toBeUndefined()
     expect(after.actualStart).toBe(before.actualStart)
   })
 
   it('running, released on its own start day: stop equals actualStart (one day, not refused)', () => {
     const { after } = releasedOn(RUNNING_UID, '2026-04-09')
-    expect(dayPart(after.stop)).toBe('2026-04-09')
+    expect(dayPart(after.actualStop)).toBe('2026-04-09')
     expect(dayPart(after.actualStart)).toBe('2026-04-09')
   })
 })

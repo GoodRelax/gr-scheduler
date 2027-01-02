@@ -1,4 +1,4 @@
-// DFC-754: the screen colors carry the theme hue in every place a T-236 cell writes the H, none is left standing (FR-041, T-236).
+// File: dfc-754-fr-041-every-hue-placeholder-of-a-cell-is-replaced.test: DFC-754: the screen colors carry the theme hue in every place a T-236 cell writes the H, none is left standing (FR-041, T-236).
 
 import { describe, expect, it } from 'vitest'
 
@@ -10,7 +10,7 @@ const PREFERENCES = ['light', 'dark'] as const
 
 const stand = (written: string): number => (written.match(/\bH\b/g) ?? []).length
 
-// see T-236
+// Spec: T-236
 const HUED_CELLS = specTable('T-236').rows.flatMap((row) =>
   [row.by['明るいテーマ'], row.by['暗いテーマ']].filter((cell): cell is string => cell !== undefined && stand(cell.replace(/`/g, '')) > 0),
 )

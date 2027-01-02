@@ -1,9 +1,10 @@
-// CR-613 / CR-620 spec-only tests: the built page's CSP (T-232 PO-7) and the relay artifacts in dist-relay/ (AG-12 (1), design 6).
+// File: cr-613-cr-620-built-relay.test: CR-613 / CR-620 spec-only tests: the built page's CSP (T-232 PO-7) and the relay artifacts in dist-relay/ (AG-12 (1), design 6).
 
 import { expect, test } from '@playwright/test'
 import { spawn, type ChildProcess } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { request as httpRequest } from 'node:http'
 import { join } from 'node:path'
 import { inflateRawSync } from 'node:zlib'
@@ -11,12 +12,12 @@ import { inflateRawSync } from 'node:zlib'
 const DIST = join(process.cwd(), 'dist')
 const PAGE = join(DIST, 'index.html')
 const DIST_RELAY = join(process.cwd(), 'dist-relay')
-const BUNDLE = join(DIST_RELAY, 'grs-relay.mcpb')
-const BUNDLE_SHA256 = join(DIST_RELAY, 'grs-relay.mcpb.sha256')
-const RELAY_JS = join(DIST_RELAY, 'grs-relay.mjs')
+const BUNDLE = join(DIST_RELAY, 'gr-scheduler-relay.mcpb')
+const BUNDLE_SHA256 = join(DIST_RELAY, 'gr-scheduler-relay.mcpb.sha256')
+const RELAY_JS = join(DIST_RELAY, 'gr-scheduler-relay.mjs')
 
 const SCHEMA_SOURCE = join(process.cwd(), 'docs', 'spec', '_source', 'grs-document.schema.json')
-const SERVER_ENTRY = 'server/grs-relay.mjs'
+const SERVER_ENTRY = 'server/gr-scheduler-relay.mjs'
 const STARTUP_WAIT_MS = 10_000
 
 const END_OF_CENTRAL_DIRECTORY = 0x06054b50
@@ -25,7 +26,7 @@ const LOCAL_ENTRY = 0x04034b50
 const STORED = 0
 const DEFLATED = 8
 
-// WHY: a minimal reader instead of a zip library -- the repository has none,
+// Why: a minimal reader instead of a zip library -- the repository has none,
 // and the three fields asked for need only the central directory.
 function unzip(bytes: Buffer): Map<string, Buffer> {
   let end = -1
@@ -78,30 +79,33 @@ function built(path: string): Buffer {
   if (!existsSync(path)) {
     throw new Error(`the built artifact ${path} is not there; run \`npm run build\` then \`npm run build:relay\` first`)
   }
-  return readFileSync(path)
+  return readRepoFile(path)
 }
 
 const bundled = (): Map<string, Buffer> => unzip(built(BUNDLE))
 
-test('T-232 PO-7: the built page\'s CSP has connect-src \'self\' and no other source', () => {
-  expect(directive(cspOf(built(PAGE).toString('utf8')), 'connect-src')).toEqual(["'self'"])
+// Spec: T-232, PO-7
+// Why: CR-882 adds the loopback WebSocket alone (BGQA43 question 3); no localhost, wss: or http: source.
+test('T-232 PO-7: the built page\'s CSP has connect-src \'self\' ws://127.0.0.1:* and no other source', () => {
+  expect(directive(cspOf(built(PAGE).toString('utf8')), 'connect-src')).toEqual(["'self'", 'ws://127.0.0.1:*'])
 })
 
-test('design 6 / CR-791: grs-relay.mcpb is a zip of exactly two entries, manifest.json and server/grs-relay.mjs', () => {
+test('design 6 / CR-791: gr-scheduler-relay.mcpb is a zip of exactly two entries, manifest.json and server/gr-scheduler-relay.mjs', () => {
   expect([...bundled().keys()].sort()).toEqual(['manifest.json', SERVER_ENTRY])
 })
 
-test('JDG-1052: grs-relay.mcpb.sha256 holds the SHA-256 of grs-relay.mcpb', () => {
+test('JDG-1052: gr-scheduler-relay.mcpb.sha256 holds the SHA-256 of gr-scheduler-relay.mcpb', () => {
   const told = built(BUNDLE_SHA256).toString('utf8').trim().split(/\s+/)[0] ?? ''
   expect(told.toLowerCase()).toBe(createHash('sha256').update(built(BUNDLE)).digest('hex'))
 })
 
+// Spec: NFR-004, CN-1
 test('NFR-004 / CN-1: after the relay build dist/ still holds only index.html', () => {
   built(BUNDLE)
   expect(readdirSync(DIST)).toEqual(['index.html'])
 })
 
-test('design 6 / CR-620: the manifest runs on node, from server/grs-relay.mjs', () => {
+test('design 6 / CR-620: the manifest runs on node, from server/gr-scheduler-relay.mjs', () => {
   const manifest = JSON.parse((bundled().get('manifest.json') ?? Buffer.alloc(0)).toString('utf8')) as {
     server?: { type?: string; entry_point?: string }
   }
@@ -109,30 +113,45 @@ test('design 6 / CR-620: the manifest runs on node, from server/grs-relay.mjs', 
   expect(manifest.server?.entry_point).toBe(SERVER_ENTRY)
 })
 
-test('design 7 / AG-12 (9): the manifest asks for saveFolder and confirmBeforeOverwrite and passes both to the entry', () => {
+// Spec: AG-12
+test('design 7 / AG-12 (9): the manifest asks for saveFolder and confirmsBeforeOverwrite and passes both to the entry', () => {
   const manifest = JSON.parse((bundled().get('manifest.json') ?? Buffer.alloc(0)).toString('utf8')) as {
     server?: { mcp_config?: { args?: string[] } }
     user_config?: Record<string, { type?: string; default?: unknown }>
   }
+  expect(Object.keys(manifest.user_config ?? {})).toEqual(['saveFolder', 'confirmsBeforeOverwrite'])
   expect(manifest.user_config?.['saveFolder']?.type).toBe('directory')
-  expect(manifest.user_config?.['saveFolder']?.default).toBe('${DOCUMENTS}/GRS')
-  expect(manifest.user_config?.['confirmBeforeOverwrite']?.type).toBe('boolean')
-  expect(manifest.user_config?.['confirmBeforeOverwrite']?.default).toBe(true)
+  expect(manifest.user_config?.['saveFolder']?.default).toBe('${HOME}/Documents/GRS')
+  expect(manifest.user_config?.['confirmsBeforeOverwrite']?.type).toBe('boolean')
+  expect(manifest.user_config?.['confirmsBeforeOverwrite']?.default).toBe(true)
   expect(manifest.server?.mcp_config?.args).toEqual([
     '${__dirname}/' + SERVER_ENTRY,
     '--saveFolder',
     '${user_config.saveFolder}',
-    '--confirmBeforeOverwrite',
-    '${user_config.confirmBeforeOverwrite}',
+    '--confirmsBeforeOverwrite',
+    '${user_config.confirmsBeforeOverwrite}',
   ])
 })
 
-// WHY: design 6 (CR-799, CR-820) -- the version is the UTC time held as grsRelayBuiltAt in tools/artifact-versions.json (never asked of git):
+// Spec: AG-12
+test('design 7 / AG-12 (9): every --argument the manifest passes is read by the built entry under the same name', () => {
+  const manifest = JSON.parse((bundled().get('manifest.json') ?? Buffer.alloc(0)).toString('utf8')) as {
+    server?: { mcp_config?: { args?: string[] } }
+  }
+  const passed = (manifest.server?.mcp_config?.args ?? []).filter((one) => one.startsWith('--')).map((one) => one.slice(2))
+  const entry = (bundled().get(SERVER_ENTRY) ?? Buffer.alloc(0)).toString('utf8')
+  const read = [...entry.matchAll(/argumentOf\("([A-Za-z]+)"\)/g)].map((found) => found[1])
+  expect(passed).toEqual(['saveFolder', 'confirmsBeforeOverwrite'])
+  expect([...new Set(read)].sort()).toEqual([...passed].sort())
+  expect(entry).toContain('confirmsBeforeOverwrite: argumentOf("confirmsBeforeOverwrite") !== "false"')
+})
+
+// Why: design 6 (CR-799, CR-820) -- the version is the UTC time held as grSchedulerRelayBuiltAt in tools/artifact-versions.json (never asked of git):
 // builtAt for people, YEAR.MMDD.HHMMSS for semver.
 function expectedBuild(): { builtAt: string; semver: string } {
-  const versions = JSON.parse(readFileSync(join(process.cwd(), 'tools', 'artifact-versions.json'), 'utf8')) as { grsRelayBuiltAt?: string }
-  const builtAt = versions.grsRelayBuiltAt ?? ''
-  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(builtAt)) throw new Error(`grsRelayBuiltAt is missing or malformed: ${builtAt}`)
+  const versions = JSON.parse(readRepoFile(join(process.cwd(), 'tools', 'artifact-versions.json'), 'utf8')) as { grSchedulerRelayBuiltAt?: string }
+  const builtAt = versions.grSchedulerRelayBuiltAt ?? ''
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(builtAt)) throw new Error(`grSchedulerRelayBuiltAt is missing or malformed: ${builtAt}`)
   const [year = '', month = '', day = '', hour = '', minute = '', second = ''] = builtAt.split(/[-T:Z]/)
   return { builtAt, semver: `${Number(year)}.${Number(month + day)}.${Number(hour + minute + second)}` }
 }
@@ -150,11 +169,13 @@ test('design 6 / CR-799: the manifest description starts with "Built <date-time>
   expect(manifest.description?.startsWith(`Built ${expectedBuild().builtAt}.`)).toBe(true)
 })
 
-test('AG-12 (1) / design 6: dist-relay/grs-relay.mjs is the same JavaScript as the bundle\'s server/grs-relay.mjs', () => {
+// Spec: AG-12
+test('AG-12 (1) / design 6: dist-relay/gr-scheduler-relay.mjs is the same JavaScript as the bundle\'s server/gr-scheduler-relay.mjs', () => {
   expect(Buffer.compare(bundled().get(SERVER_ENTRY) ?? Buffer.alloc(0), built(RELAY_JS))).toBe(0)
 })
 
-test('AG-12 (1) / design 3.2: the built relay, run on node, serves dist/index.html at GET / and speaks MCP on stdout', async () => {
+// Spec: SCN-49, AG-12, UC-012
+test('SCN-49 AG-12 (1) / design 3.2: the built relay, run on node, serves dist/index.html at GET / and speaks MCP on stdout @UC-012.OK', async () => {
   test.setTimeout(STARTUP_WAIT_MS * 2)
   built(RELAY_JS)
   const relay: ChildProcess = spawn(process.execPath, [RELAY_JS], { stdio: ['pipe', 'pipe', 'pipe'] })
@@ -164,7 +185,8 @@ test('AG-12 (1) / design 3.2: the built relay, run on node, serves dist/index.ht
       const timer = setTimeout(() => reject(new Error(`no page URL on stderr: ${told}`)), STARTUP_WAIT_MS)
       relay.stderr?.on('data', (chunk: Buffer) => {
         told += chunk.toString('utf8')
-        const found = /http:\/\/127\.0\.0\.1:\d+\/#[A-Za-z0-9_-]+/.exec(told)
+        // Why: design 4 step 1 -- the record holds the address with the key cut; only the port is read here.
+        const found = /http:\/\/127\.0\.0\.1:\d+\/#\.\.\./.exec(told)
         if (found !== null) {
           clearTimeout(timer)
           resolve(found[0])
@@ -203,7 +225,7 @@ test('AG-12 (1) / design 3.2: the built relay, run on node, serves dist/index.ht
       result?: { serverInfo?: { name?: string; version?: string }; capabilities?: unknown }
     }
     expect(answer.id).toBe(1)
-    expect(answer.result?.serverInfo?.name).toBe('grs-relay')
+    expect(answer.result?.serverInfo?.name).toBe('gr-scheduler-relay')
     expect(answer.result?.serverInfo?.version).toBe(expectedVersion())
     expect(answer.result?.capabilities).toEqual({ tools: {}, resources: {} })
 
@@ -220,11 +242,11 @@ test('AG-12 (1) / design 3.2: the built relay, run on node, serves dist/index.ht
       })
     })
     relay.stdin?.write(
-      `${JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'resources/read', params: { uri: 'grs-relay://grs-document.schema.json' } })}\n`,
+      `${JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'resources/read', params: { uri: 'gr-scheduler-relay://grs-document.schema.json' } })}\n`,
     )
     const read = JSON.parse(await schemaLine) as { id?: number; result?: { contents?: { text?: string }[] } }
     expect(read.id).toBe(2)
-    expect(read.result?.contents?.[0]?.text).toBe(readFileSync(SCHEMA_SOURCE, 'utf8'))
+    expect(read.result?.contents?.[0]?.text).toBe(readRepoFile(SCHEMA_SOURCE, 'utf8'))
   } finally {
     relay.kill()
   }

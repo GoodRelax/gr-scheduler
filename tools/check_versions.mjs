@@ -17,6 +17,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { newestRelease, releaseNotesIn } from './release_version.mjs'
+import { listedPaths, readSpecDocument, splitDocuments } from './spec_files.mjs'
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)))
 const TABLE = 'docs/development-rules/10-versions.md'
@@ -84,7 +85,8 @@ export function releaseProblems(notes, versions) {
     if (value !== newest.compact) out.push(`${where} is ${JSON.stringify(value)}, not the newest release ${newest.compact}`)
   }
   const english = `Version \`${newest.compact}\`, tag \`${newest.tag}\``
-  const japanese = `版 \`${newest.compact}\`、タグ \`${newest.tag}\``
+  // Why: README-ja.md writes the word "version" (in Japanese) for a version (JDG-4658); the line is read word for word.
+  const japanese = `バージョン \`${newest.compact}\`、タグ \`${newest.tag}\``
   if (!versions.readme.includes(english)) out.push(`README.md does not say: ${english}`)
   if (!versions.readmeJa.includes(japanese)) out.push(`README-ja.md does not say: ${japanese}`)
   return out
@@ -109,23 +111,27 @@ export function driftProblems(files) {
   return out
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 function trackedTextFiles(root) {
   const names = execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
     .split('\0')
     .filter((name) => TEXT.test(name))
+  // Why: a split document is checked and reported under its old path, at its whole-document lines.
+  const whole = new Set(splitDocuments(root).map((one) => one.path))
+  const listed = listedPaths(root, names).sort((a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b)))
   const files = {}
-  for (const name of names) {
+  for (const name of listed) {
     try {
-      files[name] = readFileSync(join(root, name), 'utf8').replace(/\r\n/g, '\n')
+      const text = whole.has(name) ? readSpecDocument(root, name) : readFileSync(join(root, name), 'utf8')
+      files[name] = text.replace(/\r\n/g, '\n')
     } catch {
-      // WHY: a file deleted in the working tree but still in the index is not there to state anything.
+      // Why: a file deleted in the working tree but still in the index is not there to state anything.
     }
   }
   return files
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 function versionsIn(root) {
   const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
   const lock = JSON.parse(readFileSync(join(root, 'package-lock.json'), 'utf8'))
@@ -145,7 +151,7 @@ function selfTestProblems() {
   const out = []
   const files = Object.fromEntries(POINTERS.map((path) => [path, `see ${TABLE_NAME}`]))
   if (driftProblems(files).length !== 0) out.push('self-test: a clean tree is red')
-  files['docs/elsewhere.md'] = `run node tools/${RULE_MARKS[0]} grsRelay`
+  files['docs/elsewhere.md'] = `run node tools/${RULE_MARKS[0]} grSchedulerRelay`
   if (driftProblems(files).length !== 1) out.push('self-test: a planted rule statement is not found')
   const notes = [
     { name: 'Alpha-20261019T022508Z.md', note: { stage: 'Alpha', compact: '20261019T022508Z', tag: 'Alpha-20261019T022508Z' } },
@@ -154,11 +160,14 @@ function selfTestProblems() {
   const good = {
     numbers: { 'package.json version': '20261019T022508Z' },
     readme: 'Version `20261019T022508Z`, tag `Alpha-20261019T022508Z`',
-    readmeJa: '版 `20261019T022508Z`、タグ `Alpha-20261019T022508Z`',
+    readmeJa: 'バージョン `20261019T022508Z`、タグ `Alpha-20261019T022508Z`',
   }
   if (releaseProblems(notes, good).length !== 0) out.push('self-test: matching release versions are red')
   if (releaseProblems(notes, { ...good, numbers: { 'package.json version': '0.0.0' } }).length !== 1) {
     out.push('self-test: a planted package.json mismatch is not found')
+  }
+  if (releaseProblems(notes, { ...good, readmeJa: '版 `20261019T022508Z`、タグ `Alpha-20261019T022508Z`' }).length !== 1) {
+    out.push('self-test: README-ja.md with the retired word 版 is not found (JDG-4658)')
   }
   return out
 }

@@ -1,0 +1,87 @@
+old	new	how	scope	keep	group	sense	ruling	note
+ScheduleLayout	LayoutInView	whole	src/;tests/;docs/spec/_source/published-entries.json;docs/spec/spec-ch4-17.md;docs/spec/spec-ch5-02.md	File: ScheduleLayout:|@component ScheduleLayout|stay in ScheduleLayout alone|\(ScheduleLayout, ScheduleGeometry|ScheduleLayout entry|"component": "ScheduleLayout"|配置（`ScheduleLayout`）|`ScheduleLayout` が同じ 1 本を問う|\| `ScheduleLayout` \| `FR-0|を求める `ScheduleLayout` も|`ScheduleLayout`（`UF-5`）	N3	type	BGQA122-Q1 BGQA122-Q2	the type layoutInView makes (JDG-4687 ref-5); the component ScheduleLayout keeps its name: lines naming the component are kept by the keep pattern; DocumentLayout.laidOut keeps the same type (the layout at the document origin, no scroll)
+drawnTaskGroupBoxesOf	onScreenTaskGroupBoxesOf	whole			N4	S	BGQA122-Q1 JDG-4295(P8)	clips each placed task group to the Task Group Lanes and drops the ones scrolled out (study 84 P8)
+drawnTaskGroupBoxes	onScreenTaskGroupBoxes	whole			N4	S	BGQA122-Q1 JDG-4295(P8)	InputContext field and its source: the boxes onScreenTaskGroupBoxesOf returns
+drawnTaskGroupIds	onScreenTaskGroupIds	whole			N4	S	BGQA122-Q1 JDG-4295(P8)	InputContext field (study 84 P8) and the command palette local built from the same boxes
+drawnIds	onScreenIds	whole			N4	S	BGQA122-Q1 JDG-4295(P8)	local of chosenOnScreenTaskCount, read from onScreenTaskGroupIds
+chosenDrawnTaskCount	chosenOnScreenTaskCount	whole			N4	S	BGQA122-Q1 JDG-4295(P8)	IMPS-1109: counts the chosen tasks on task groups on the screen now; which sense IMPS-1109 wants is study 84 Q-c, a separate question (no behavior change here)
+drawnTaskUids	onScreenTaskUids	whole	src/adapter/input-command-translator/input-command-translator.ts;src/adapter/screen-renderer/command-palette.ts		N4	S	BGQA122-Q1 JDG-4295(P8)	only in these two files: the tasks on task groups on the screen now; the Agent API field drawnTaskUids (agent-api-members.ts, shown-tasks-hold.ts, the spec, the tests that read the field) and the local in drawn-selection.ts keep the name
+drawnTasks	onScreenTasks	whole	src/adapter/screen-renderer/command-palette.ts		N4	S	BGQA122-Q1 JDG-4295(P8)	only in command-palette.ts: the palette target set built by onScreenTaskUids (study 84 P8)
+drawnTasks	tasksToPlace	whole	src/entity/layout-engine/schedule-layout/schedule-layout.ts		N4	P	BGQA122-Q1 JDG-4295(P8)	only in schedule-layout.ts: the tasks of one task group the layout is about to place
+undrawnTaskGroupDepth	unplacedTaskGroupDepth	whole			N4	P	BGQA122-Q1 JDG-4295(P8)	the depth of a far-end task group the picture does not place (TD-4); the zoom that places it
+drawnGroups	placedTaskGroupsOf	whole			N4	P	BGQA122-Q1 JDG-4295(P8)	UF-138: the task groups the layout places (T-329 TD-1..TD-8), before the scroll
+drawn-task-groups	placed-task-groups	whole			N4	P	BGQA122-Q1 JDG-4295(P8)	file stem of UF-138 (git mv src/entity/layout-engine/schedule-layout/drawn-task-groups.ts placed-task-groups.ts); import paths and the spec file column follow
+drawnTaskGroupsOf	placedTaskGroupsByY	whole			N4	P	BGQA122-Q1 JDG-4295(P8)	layout.taskGroups (every placed task group, scrolled out or not) sorted by y
+drawnTaskGroupsCrossed	placedTaskGroupsCrossed	whole			N4	P	BGQA122-Q1 JDG-4295(P8)	
+drawnTaskGroupIndexOf	placedTaskGroupIndexOf	whole			N4	P	BGQA122-Q1 JDG-4295(P8)	
+nearestDrawnTaskGroupBoundary	nearestPlacedTaskGroupBoundary	whole			N4	P	BGQA122-Q1 JDG-4295(P8)	
+drawnTaskGroups	placedTaskGroups	whole	src/;tests/contract/cr-571-search-jump.contract.test.ts;tests/contract/cr-786-a-snapped-tip-is-searched-where-it-stands.contract.test.ts;tests/contract/cr-862-a-pinned-task-group-is-drawn-even-when-hidden.test.ts;tests/contract/dfc-1282-sj-7-sj-8-a-pinned-task-group-drawn-in-the-band-is-never-told-as-no-room.test.ts;tests/contract/dfc-2968-a-snapped-tip-is-searched-and-jumped-to-where-it-is-drawn.test.ts;tests/contract/cr-577-a-vertical-zoom-in-below-the-floor-always-changes-the-picture.test.ts;tests/unit/cr-423-the-vertical-zoom-stops-where-the-picture-stops-changing.test.ts		N4	P	BGQA122-Q1 JDG-4295(P8)	the local in placedTaskGroupsOf, the SearchJumpReach field filled from layout.taskGroups, and the tests that fill that field or read layout.taskGroups; the other tests with a helper of this name read the panel titles on the screen (stage-2 list)
+drawnTaskGroup	placedTaskGroup	whole	src/entity/layout-engine/schedule-geometry/schedule-geometry.ts;tests/contract/dfc-568-gr-14-corners-anchor-and-body.test.ts		N4	P	BGQA122-Q1 JDG-4295(P8)	only in schedule-geometry.ts and dfc-568 (a helper returning the layout placement): the placement of the task group a task sits on
+drawnTaskGroup	resolvedColorRowId	whole	src/adapter/svg-renderer/svg-renderer.ts		N4	M	BGQA122-Q1 JDG-4295(P8)	only in svg-renderer.ts (colorOf): the T-236 row a color cell resolves to; it was never a task group
+selectionWithinDrawnTaskGroups	selectionWithinPlacedTaskGroups	whole			N4	P	BGQA122-Q1 JDG-4295(P8)	T-023c: drops the chosen items on task groups the layout did not place (pins the band cannot hold, past the stack safety cap)
+isDrawnByTheTree	isPlacedByTheTree	whole			N4	P	BGQA122-Q1 JDG-4295(P8)	IMPS-1979: folds, pins and depth, without the filter and the scroll
+treeDrawnIds	treePlacedIds	whole			N4	P	BGQA122-Q1 JDG-4295(P8)	
+treeDrawnTaskGroupIdsOf	treePlacedTaskGroupIdsOf	whole			N4	P	BGQA122-Q1 JDG-4295(P8)	
+deepestDrawnDepth	deepestPlacedDepth	whole			N4	P	BGQA122-Q1 JDG-4295(P8)	
+DrawnTaskGroupsInTree	PlacedTaskGroupsInTree	whole			N4	P	BGQA122-Q1 JDG-4295(P8)	
+drawnTaskGroupsInTreeOf	placedTaskGroupsInTreeOf	whole			N4	P	BGQA122-Q1 JDG-4295(P8)	
+drawnEndsOf	placedEndsOf	whole			N4	P	BGQA122-Q1 JDG-4295(P8)	the highlight box ends among the placed task groups
+isOnADrawnPin	isOnAPlacedPin	whole			N4	P	BGQA122-Q1 JDG-4295(P8)	reads SearchJumpReach.placedTaskGroups
+drawnTaskUidsOf	shownTaskUidsOf	whole			N4	F	BGQA122-Q1 JDG-4295(P8)	TV-1: the tasks the schedule filter lets through, the same set as LayoutInView.shownTaskUids
+drawnSet	shownSet	whole			N4	F	BGQA122-Q1 JDG-4295(P8)	
+drawnSetOf	shownSetOf	whole			N4	F	BGQA122-Q1 JDG-4295(P8)	
+drawnSetKeeper	shownSetKeeper	whole			N4	F	BGQA122-Q1 JDG-4295(P8)	
+drawnCount	shownTaskCount	whole			N4	F	BGQA122-Q1 JDG-4295(P8)	the Schedule Filter Bar count of the tasks the filter lets through
+drawnOn	tasksOnTaskGroup	whole			N4	M	BGQA122-Q1 JDG-4295(P8)	implied-parent-derivation.ts: task group id -> the tasks on it; nothing is drawn there
+rulerLabelGap	rulerLabelGapPx	whole			N2	unit	BGQA122-Q1 JDG-4521	T-201 S-135, unit px
+rulerLabelPad	rulerLabelPadPx	whole			N2	unit	BGQA122-Q1 JDG-4521	T-201 S-136, unit px
+rulerLabelBottomPad	rulerLabelBottomPadPx	whole			N2	unit	BGQA122-Q1 JDG-4521	T-201 S-179, unit px
+halfHourGridDash	halfHourGridDashPx	whole			N2	unit	BGQA122-Q1 JDG-4521	T-201 S-581, unit px
+basePlanHeight	basePlanHeightPx	whole			N2	unit	BGQA122-Q1 JDG-4521	T-201 S-4, unit px
+actualMin	actualMinPx	whole			N2	unit	BGQA122-Q1 JDG-4521	T-201 S-6, unit px
+fontMin	fontMinPx	whole			N2	unit	BGQA122-Q1 JDG-4521	T-201 S-8, unit px
+actualGap	actualGapPx	whole			N2	unit	BGQA122-Q1 JDG-4521	T-201 S-10, unit px
+stackGap	stackGapPx	whole			N2	unit	BGQA122-Q1 JDG-4521	T-201 S-11, unit px
+taskGroupGap	taskGroupGapPx	whole	!src/framework/dom-screen-surface/properties-panel-drawing.ts		N2	unit	BGQA122-Q1 JDG-4521	T-201 S-12, unit px; fieldSizes().taskGroupGap in properties-panel-drawing.ts is another value (the gap under a field group of the Properties Panel) and keeps its name
+dependencyWidth	dependencyWidthPx	whole			N2	unit	BGQA122-Q1 JDG-4521	T-201 S-18, unit px
+dependencyArrowLength	dependencyArrowLengthPx	whole			N2	unit	BGQA122-Q1 JDG-4521	T-201 S-19, unit px
+dependencyLeadOut	dependencyLeadOutPx	whole			N2	unit	BGQA122-Q1 JDG-4521	T-201 S-298, unit px
+dependencyLeadIn	dependencyLeadInPx	whole			N2	unit	BGQA122-Q1 JDG-4521	T-201 S-299, unit px
+dependencyArrowWidth	dependencyArrowWidthPx	whole			N2	unit	BGQA122-Q1 JDG-4521	T-201 S-300, unit px
+markerSize	markerSizePx	whole			N2	unit	BGQA122-Q1 JDG-4521	T-201 S-22, unit px
+markerStroke	markerStrokePx	whole			N2	unit	BGQA122-Q1 JDG-4521	T-201 S-24, unit px
+resumeDashOn	resumeDashOnPx	whole			N2	unit	BGQA122-Q1 JDG-4521	T-201 S-28, unit px
+resumeDashOff	resumeDashOffPx	whole			N2	unit	BGQA122-Q1 JDG-4521	T-201 S-29, unit px
+resumeDashWidth	resumeDashWidthPx	whole			N2	unit	BGQA122-Q1 JDG-4521	T-201 S-309, unit px
+labelPad	labelPadPx	whole			N2	unit	BGQA122-Q1 JDG-4521	T-201 S-31, unit px
+labelGap	labelGapPx	whole			N2	unit	BGQA122-Q1 JDG-4521	T-201 S-32, unit px
+milestoneNameMarkerGap	milestoneNameMarkerGapPx	whole			N2	unit	BGQA122-Q1 JDG-4521	T-201 S-301, unit px
+assigneeLabelGap	assigneeLabelGapPx	whole			N2	unit	BGQA122-Q1 JDG-4521	T-201 S-302, unit px
+progressMarkerEdgeGap	progressMarkerEdgeGapPx	whole			N2	unit	BGQA122-Q1 JDG-4521	T-201 S-584, unit px
+taskGroupTitleFont	taskGroupTitleFontPx	whole			N2	unit	BGQA122-Q1 JDG-4521	T-201 S-36, unit px
+taskGroupTitleIndent	taskGroupTitleIndentPx	whole			N2	unit	BGQA122-Q1 JDG-4521	T-201 S-37, unit px
+planStroke	planStrokePx	whole			N2	unit	BGQA122-Q1 JDG-4521	T-201 S-39, unit px
+thinStrokeWidth	thinStrokeWidthPx	whole			N2	unit	BGQA122-Q1 JDG-4521	T-201 S-304, unit px
+thinArrowHeadLength	thinArrowHeadLengthPx	whole			N2	unit	BGQA122-Q1 JDG-4521	T-201 S-305, unit px
+thinArrowHeadHeight	thinArrowHeadHeightPx	whole			N2	unit	BGQA122-Q1 JDG-4521	T-201 S-306, unit px
+spanDotSize	spanDotSizePx	whole			N2	unit	BGQA122-Q1 JDG-4521	T-201 S-307, unit px
+minShapeWidth	minShapeWidthPx	whole			N2	unit	BGQA122-Q1 JDG-4521	T-201 S-49, unit px
+progressLineWidth	progressLineWidthPx	whole			N2	unit	BGQA122-Q1 JDG-4521	T-201 S-50, unit px
+progressLineOverhang	progressLineOverhangPx	whole			N2	unit	BGQA122-Q1 JDG-4521	T-201 S-51, unit px
+canvasPadding	canvasPaddingPx	whole			N2	unit	BGQA122-Q1 JDG-4521	T-201 S-56, unit px
+actualInitialDuration	actualInitialWorkingDays	whole			N2	unit	BGQA122-Q1 JDG-4521	T-201 S-129, unit 稼働日
+milestoneActualDuration	milestoneActualWorkingDays	whole			N2	unit	BGQA122-Q1 JDG-4521	T-201 S-130, unit 稼働日
+commentBoxPad	commentBoxPadPx	whole			N2	unit	BGQA122-Q1 JDG-4521	T-201 S-181, unit px
+openField	openPropertyRow	whole			N1	old-word	BGQA122-Q1 JDG-4475	DFC-4083: opens the Properties Panel row of the chosen task; the cell field propertyRowToOpen gives the row
+openFieldHint	openPropertyRowHint	whole			N1	old-word	BGQA122-Q1 JDG-4475	DFC-4083: the part key of a display word (the words printed do not change)
+SEARCH_JUMP_OPEN_FIELD_ATTRIBUTE	SEARCH_JUMP_PROPERTY_ROW_ATTRIBUTE	whole			N1	old-word	BGQA122-Q1 JDG-4475	DFC-4085; the attribute value follows through cr-933-related.tsv
+FINDING_ROW_OF_REASON	ROW_OF_FINDING_REASON	whole			N1	old-word	BGQA122-Q1 JDG-4475	DFC-4084: finding reason -> its row id
+FindingRow	FindingReasonRow	whole			N1	old-word	BGQA122-Q1 JDG-4475	DFC-4084
+findingRowOf	findingReasonRowOf	whole			N1	old-word	BGQA122-Q1 JDG-4475	DFC-4084
+findingRowOfName	findingReasonRowOfName	whole			N1	old-word	BGQA122-Q1 JDG-4475	DFC-4084
+findingRows	findingReasonRows	whole			N1	old-word	BGQA122-Q1 JDG-4475	DFC-4084
+findingRowsOf	findingReasonRowsOf	whole			N1	old-word	BGQA122-Q1 JDG-4475	DFC-4084
+findingRow	findingReasonRow	whole			N1	old-word	BGQA122-Q1 JDG-4475	DFC-4084: test parameters and locals; same thing as the FixRow field findingReasonRow they are compared with
+baseChangeCommandsOf	baseChangeCommandsOfDraft	whole			N1	plural	BGQA122-Q1	DFC-3432: the framework wrapper that builds the commands from the field draft; frees the plural name for the use case
+baseChangeCommandOf	baseChangeCommandsOf	whole			N1	plural	BGQA122-Q1	DFC-3432: returns an array of commands; PI-9 names it (published-entries.json)
+anchorDate	leaderTargetDay	whole	src/;tests/;!tests/unit/grs-json-converter/;!tests/system/cr-783-to-cr-789-the-alpha-checklist-rows-on-the-shipped-build.test.ts		N1	old-word	BGQA122-Q1 JDG-3807	DFC-3861: the search row field of SQ-9; same thing as the column key leaderTargetDay; the Agent API search answer and the column key already say leaderTargetDay (search-answer.ts maps one to the other); the alpha converter keeps anchorDate (an alpha key)

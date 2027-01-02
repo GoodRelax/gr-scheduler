@@ -1,4 +1,4 @@
-// DFC-1655: a tooltip is painted with the ground S-146, the ink S-147 and the rule S-149 of the theme (IN-7, T-236).
+// File: dfc-1655-in-7-the-tooltip-ground-ink-and-rule-follow-s-146-s-147-s-149.test: DFC-1655: a tooltip is painted with the ground S-146, the ink S-147 and the rule S-149 of the theme (IN-7, T-236).
 
 import { describe, expect, it } from 'vitest'
 
@@ -18,7 +18,7 @@ import { specTable } from './spec-table'
 
 const VIEW = {
   language: 'ja',
-  frame: { isFullScreen: false, dividers: [], scrollbars: [] },
+  frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] },
   appHeaderItems: {
     documentTitle: null,
     openedFileName: null,
@@ -32,12 +32,12 @@ const VIEW = {
   propertiesPanel: null,
   commandPalette: null,
   openModal: null,
-  notices: [],
+  notifications: [],
   confirmation: null,
   tooltips: [{ anchor: { kind: 'task', taskUid: 1 }, text: 'first line\nsecond line', assignment: null, at: { x: 40, y: 60 } }],
 } as unknown as ScreenView
 
-// WHY: the table writes a hue-driven color as `hsl(H 14% 87%)`; the drawn hue stands for the H.
+// Why: the table writes a hue-driven color as `hsl(H 14% 87%)`; the drawn hue stands for the H.
 const colorOf = (id: string, theme: 'light' | 'dark', hue: number): string => {
   const row = specTable('T-236').rows.find((one) => one.id === id)
   const cell = row?.by[theme === 'light' ? '明るいテーマ' : '暗いテーマ']
@@ -66,6 +66,7 @@ const THEMES: readonly ScreenTheme[] = [
   { preference: 'dark', hue: 300 },
 ]
 
+// Spec: IN-7, T-236, S-146, S-147, S-149
 describe('DFC-1655: the tooltip colors are the three rows IN-7 names (T-236 S-146, S-147, S-149)', () => {
   for (const theme of THEMES) {
     const name = `${theme.preference} theme, hue ${theme.hue}`

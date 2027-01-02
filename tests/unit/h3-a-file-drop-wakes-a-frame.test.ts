@@ -1,4 +1,4 @@
-// H3 / Q17 / T-078 FT-1: a dropped file wakes one frame and opens through the drop route (OP-2, CS-4).
+// File: h3-a-file-drop-wakes-a-frame.test: H3 / Q17 / T-078 FT-1: a dropped file wakes one frame and opens through the drop route (OP-2, CS-4).
 
 import { afterEach, describe, expect, it } from 'vitest'
 
@@ -22,23 +22,25 @@ import { bare, specTable } from '../contract/spec-table'
 import { validateDocument } from '../fixtures/grs-document'
 import { DESIGN, REQUIREMENTS, taskGroupDocument, SCREEN } from './cr-541-stage'
 
-// see T-078
-const FT_1_DROP = '人の入力（ポインタとキー）と、ファイルのドロップ（01-04 の 表 T-024a の `OP-2`）'
+// Spec: T-078
+const FT_1_DROP = '人の入力（ポインターとキー）と、ファイルのドロップ（01-04 の 表 T-024a の `OP-2`）'
 const FT_1_CONTINUATION = '⭐ **その入力の、待ち（表 T-066 の `CS-4`）をまたいだ続きを含む**'
 const FT_1_SHELL_RAISES = '⚠️ **待ちをまたいだ続きを起こすのはシェル自身である**'
 const T_078_MUST_NOT = '**本表に無い契機でフレームを起こしてはならない（MUST NOT）** —— これが `NFR-010` の具体である。'
-// see T-066
-const CS_4_ROW = '**人の応答を待つ 1 回のファイル操作**（開く・書き出す）'
+// Spec: T-066
+const CS_4_ROW = '**人の応答を待つ 1 回のファイル操作**（開く・エクスポートする）'
 const CS_4_NO_REREAD = '待っているあいだ、現在値を読み直してはならない（MUST NOT）。'
 const CS_4_WAIT_CHANGES_NOTHING = '⛔ **待つことそのものは画面を何も変えない** —— 表 T-078 に契機が無いからである。'
 const CS_4_NO_WAITING_SIGN = '**待っていることを示す表示を出してはならない（MUST NOT）。**'
 const CS_4_QUESTION_FRAME =
   '⭐ 待ちが終わって問いが立つときのフレームは 表 T-078 の `FT-1` である —— その押下の、遅れて来た残りだからである。'
-// see T-024a
-const OP_2_ROUTES = 'ファイル選択、およびドラッグ＆ドロップ（表 T-008 の CHN-1）'
-const OP_2_ONE_ENTRANCE = '入口は本要求の「開く」1 つとし、取り込み（合流）に別の入口を設けてはならない（MUST NOT）'
-const OP_3_ASK = '**読んだ内容をどう扱うかを人に選ばせること（MUST）**'
-const OP_3_NOT_BY_ITSELF = '**どちらになるかを`GRS` が勝手に決めてはならない（MUST NOT）。'
+// Spec: T-024a
+const OP_2_ROUTES = '`GRS` は、開く経路を、ファイル選択とドラッグ＆ドロップ（表 T-008 の CHN-1）とすること。'
+const OP_2_ONE_ENTRANCE = '`GRS` は、インポート（合流）の入口も本要求の「開く」1 つとすること'
+// Spec: OP-3
+const OP_3_ASK = '作成者が `IC-1` でファイルを選んだとき、または `GRS` が `AM-8` で文書を受け取ったとき、`GRS` は、置き換え、合流、重ねの 3 つから取り込み方法を選ぶ入口を示すこと。'
+const OP_3_METHODS = '`GRS` は、置き換えでは現在の文書を入力の文書に替えること。`GRS` は、合流では `FR-022` と `FR-056` に従って入力を現在の文書に加えること。`GRS` は、重ねでは `OP-9` に従って前回予定を重ねること。'
+const OP_3_DEFAULT_METHODS = '`GRS` は、読み直し（`OP-13`）とドロップ（`OP-19`）では置き換え、前回予定が無いときの `IC-4`（`OP-15`）では重ねを、取り込み方法の選択を省いて使うこと。'
 
 const DESIGN_CLAUSES: readonly (readonly [string, string])[] = [
   ['T-078 FT-1 -- a file drop is an input that wakes a frame', FT_1_DROP],
@@ -56,10 +58,13 @@ const REQUIREMENT_CLAUSES: readonly (readonly [string, string])[] = [
   ['T-024a OP-2 -- the chooser and drag and drop are the routes', OP_2_ROUTES],
   ['T-024a OP-2 (MUST NOT) -- one entrance, no second one for a merge', OP_2_ONE_ENTRANCE],
   ['T-024a OP-3 (MUST) -- the person chooses what the read content becomes', OP_3_ASK],
-  ['T-024a OP-3 (MUST NOT) -- GRS does not choose by itself', OP_3_NOT_BY_ITSELF],
+  ['OP-3: replacement, merge and overlay each have a distinct effect', OP_3_METHODS],
+  ['OP-3: a drop uses replacement without asking for an import method', OP_3_DEFAULT_METHODS],
+  // Spec: OP-9
+  ['OP-9: an overlay preserves the current plan and actuals', '作成者が `IC-73` または `OP-15` で重ねを選んだとき、`GRS` は、現在の予定と実績を保つこと。'],
 ]
 
-// see U-56
+// Spec: U-56
 const OPEN_CHOOSER = ((): string => {
   const found = specTable('T-103').rows.find((one) => one.id === 'U-56')
   const name = bare(found?.cells[0] ?? '')
@@ -73,19 +78,16 @@ const THERE_UID = 11
 
 const here = (): Document => {
   const draft = taskGroupDocument([{ id: HERE_TASK_GROUP, parentId: null }])
-  draft.schedule.project.title = 'Here'
+  draft.scheduleData.project.title = 'Here'
   return draft as unknown as Document
 }
 
-// WHY: no uid is shared with here(), so FR-022 has no merge candidate and OP-3
+// Why: no uid is shared with here(), so FR-022 has no merge candidate and OP-3
 // is the only question the drop can raise.
 const there = (): Document => {
   const draft = taskGroupDocument([{ id: THERE_TASK_GROUP, parentId: null }])
-  draft.schedule.project.title = 'There'
-  draft.schedule.tasks[0].uid = THERE_UID
-  draft.schedule.tasks[0].wbsOrder = THERE_UID
-  draft.schedule.taskGroupMembers[0].taskUid = THERE_UID
-  draft.schedule.taskVisuals[0].taskUid = THERE_UID
+  draft.scheduleData.project.title = 'There'
+  draft.scheduleData.tasks[0].uid = THERE_UID
   return draft as unknown as Document
 }
 
@@ -111,7 +113,7 @@ interface Stage {
   pendingReads(): number
 }
 
-// see UF-48, IF-3
+// Spec: UF-48, IF-3
 async function stage(): Promise<Stage> {
   const waiting: ((time: number) => void)[] = []
   let asked = 0
@@ -135,7 +137,7 @@ async function stage(): Promise<Stage> {
   }
   const routes: OpenRoute[] = []
   const answers: ((reading: FileReading) => void)[] = []
-  // TRAP: the read never answers by itself, so a case can stand inside the
+  // Trap: the read never answers by itself, so a case can stand inside the
   // CS-4 wait; the file the drop left in the store is handed over by handOver.
   const store: FileStore = {
     readFileToOpen: (route) => {
@@ -155,7 +157,7 @@ async function stage(): Promise<Stage> {
       openedFile: { kind: 'writable', fileName: write.suggestedFileName },
     }),
   }
-  const loop = frameLoop({ showMarqueeOverlaySvg: () => undefined, showSvg: () => undefined }, here(), SCREEN, { surface, language: 'ja' }, store)
+  const loop = frameLoop({ showMarqueeOverlaySvg: () => undefined, showBeneathPicture: () => undefined }, here(), SCREEN, { surface, language: 'ja' }, store)
   runFrames()
   await settle()
   runFrames()
@@ -229,8 +231,8 @@ describe('T-078 FT-1 -- a file drop wakes a frame', () => {
     expect(run.routes).toEqual([OPEN_ROUTE_FROM_DROP])
   })
 
-  // WHY: a dropped GRS JSON opens as a replace without U-56 (OP-19); nothing is unsaved, so QN-5 stays down.
-  it('OP-19: once the held GRS JSON is handed over, it replaces the document and no Open Chooser stands', async () => {
+  // Why: a dropped GRS JSON opens as a replace without U-56 (OP-19); nothing is unsaved, so QN-5 stays down.
+  it('OP-19: once the held GRS JSON is handed over, it replaces the document and no Open As Dialog stands', async () => {
     const run = await stage()
     const before = JSON.stringify(run.loop.document())
     run.loop.fileDropped()
@@ -239,7 +241,7 @@ describe('T-078 FT-1 -- a file drop wakes a frame', () => {
     run.handOver(there(), 'there.json')
     await settle()
     run.runFrames()
-    expect(run.last().openModal?.surface, 'OP-19 (MUST): the dropped GRS JSON raised the Open Chooser').not.toBe(OPEN_CHOOSER)
+    expect(run.last().openModal?.surface, 'OP-19 (MUST): the dropped GRS JSON raised the Open As Dialog').not.toBe(OPEN_CHOOSER)
     expect(JSON.stringify(run.loop.document()), 'OP-19 (MUST): the dropped GRS JSON did not replace the document').not.toBe(before)
   })
 })
@@ -273,6 +275,6 @@ describe('T-066 CS-4 -- the wait between the drop and the answer', () => {
     await settle()
     expect(run.framesAsked() - before, 'FT-1: the continuation across the wait woke no frame').toBeGreaterThanOrEqual(1)
     run.runFrames()
-    expect(run.last().openModal?.surface, 'OP-19: a dropped GRS JSON skips the Open Chooser').not.toBe(OPEN_CHOOSER)
+    expect(run.last().openModal?.surface, 'OP-19: a dropped GRS JSON skips the Open As Dialog').not.toBe(OPEN_CHOOSER)
   })
 })

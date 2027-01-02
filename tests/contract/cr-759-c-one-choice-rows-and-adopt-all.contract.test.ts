@@ -1,4 +1,4 @@
-// CR-759 spec-only cases: a choose row of one choice is taken by its tick (FM-1, FM-8), and IC-166 ticks every machine and one-choice row (RW-18)
+// File: cr-759-c-one-choice-rows-and-adopt-all.contract.test: CR-759 spec-only cases: a choose row of one choice is taken by its tick (FM-1, FM-8), and IC-166 ticks every machine and one-choice row (RW-18)
 
 import { describe, expect, it } from 'vitest'
 
@@ -32,9 +32,14 @@ import {
   proposalsOpened,
 } from './cr-759-stage'
 import type { Document } from '../../src/entity/document-model/document/document'
+import { dateTextOf, finishSideDayOf } from '../../src/entity/document-model/schedule/schedule'
 
-const statusDayOf = (document: Document): string | null =>
-  dayOf((document.schedule as unknown as { project: { statusDate: unknown } }).project.statusDate)
+// Spec: FR-054, WT-2
+// Why: the status date is a finish-side column, read on the day it ends (CR-940): 2027-05-04T00:00:00 closes 05-03.
+const statusDayOf = (document: Document): string | null => {
+  const day = finishSideDayOf(document.scheduleData.project?.statusDate ?? null, document.scheduleData.project ?? {})
+  return day === null ? null : dateTextOf(day)
+}
 
 const countIs = (stage: WindowStage, n: number): void => {
   expect(footerOf(stage).textContent).toContain(countText(n))
@@ -69,13 +74,13 @@ describe('CR-759 the manuscript these cases read', () => {
   it('the premise: the documents hold the rows the cases name', () => {
     const one = oneRow(proposed(ACTUAL_AFTER_STATUS_DATE()), 'VS-5', 1)
     expect([one.fixRow, one.fixKind, (one.choices ?? []).length]).toEqual(['FA-20', 'choose', 1])
-    const every = proposed(EVERY_KIND()).map((row) => [row.findingRow, row.taskUid, row.fixKind, (row.choices ?? []).length])
+    const every = proposed(EVERY_KIND()).map((row) => [row.findingReasonRow, row.taskUid, row.fixKind, (row.choices ?? []).length])
     expect(every).toEqual(
       expect.arrayContaining([
         ['VC-11', 1, 'automatic', 0],
         ['VC-11', 10, 'automatic', 0],
         ['VS-5', 4, 'choose', 1],
-        ['VO-2', 4, 'choose', 2],
+        ['VC-4', 6, 'choose', 2],
         ['VO-1', 5, 'suggestedDate', 0],
       ]),
     )
@@ -105,12 +110,13 @@ describe('T-374 FM-1 / FM-8 -- a choose row with exactly one choice', () => {
     expect(isTicked(needBox(stage, key()))).toBe(true)
   })
 
+  // Spec: IMPS-666
   it('IC-157 after the tick applies that choice: the status date moves to the day of the actual start', async () => {
     const stage = await proposalsOpened(ACTUAL_AFTER_STATUS_DATE())
     await pressBox(stage, needBox(stage, key()))
     stage.browser.toSave.push(stage.file('chosen.json', new Uint8Array(0)))
     await stage.press('IC-157')
-    expect(stage.written).toEqual(['chosen.json'])
+    expect(stage.written).toEqual([])
     expect(statusDayOf(stage.loop.document())).toBe(dayOf(taskIn(ACTUAL_AFTER_STATUS_DATE(), 1)['actualStart']))
   })
 })
@@ -122,7 +128,7 @@ describe('T-346 RW-18 -- IC-166 ticks every machine row and every one-choice row
       machine: keyOf(document, 'VC-11', 1),
       readOnly: keyOf(document, 'VC-11', 10),
       oneChoice: keyOf(document, 'VS-5', 4),
-      twoChoices: keyOf(document, 'VO-2', 4),
+      twoChoices: keyOf(document, 'VC-4', 6),
       suggested: keyOf(document, 'VO-1', 5),
     }
   }
@@ -172,13 +178,13 @@ describe('T-346 RW-18 -- IC-166 ticks every machine row and every one-choice row
     await stage.press('IC-166')
     stage.browser.toSave.push(stage.file('chosen.json', new Uint8Array(0)))
     await stage.press('IC-157')
-    expect(stage.written).toEqual(['chosen.json'])
+    expect(stage.written).toEqual([])
     const after = stage.loop.document()
     expect(statusDayOf(after), 'VS-5: the status date moved to the actual start of task 4').toBe('2027-05-03')
     expect(dayOf(taskIn(after, 1)['finish']), 'VC-11: the parent ends with its last child').toBe('2027-05-26')
   })
 
-  it.todo('rows out of the list by a column filter or by the word are ticked too: the window stage can neither type the word (a typed word never reached the window, measured) nor press a column filter, and the pure seam needs a DelayDiagnosticsReportWindow whose fields the specification does not name')
+  it.todo('rows out of the list by a column filter or by the word are ticked too: the window stage can neither type the word (a typed word never reached the window, measured) nor press a column filter, and the pure seam needs a DelayDiagnosisReportWindow whose fields the specification does not name')
 })
 
 describe('T-346 RW-18 -- IC-166 is inert while there is nothing to tick (FR-092)', () => {

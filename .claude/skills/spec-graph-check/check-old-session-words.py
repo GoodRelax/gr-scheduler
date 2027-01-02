@@ -19,8 +19,11 @@ red: lowering it is welcome and must not redden another session's work; run
 --update to lower the lines.
 
 NOT COUNTED. Text inside Japanese corner brackets (quotations and the names
-of the words themselves), text inside backticks, and the verbatim records in
-EXEMPT.
+of the words themselves), text inside backticks, the verbatim records in
+EXEMPT, and the IDIOMS below -- set phrases in which the character means
+something else. The proverb "the name shows the substance" (the Japanese
+gloss of NEIM) is one: rule 07, copied from its external master, writes it
+four times, and none of them is a session (2026-11-24, plan B1).
 
 WHAT IT DOES NOT SEE. Whether a counted word really means a session (a
 standalone character can mean something else); files outside SCOPE; English
@@ -36,6 +39,8 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
+sys.path.insert(0, os.path.join(ROOT, 'tools'))
+import spec_files  # noqa: E402
 GLOSSARY = 'docs/development-rules/session-names.md'
 BASELINE = os.path.join(HERE, 'old-session-words-baseline.txt')
 OLD_WORD_HEADER = '\u65e7\u3044\u8a9e'  # "old word", the header of the table in section 2
@@ -51,6 +56,9 @@ EXEMPT = (
     # GT-2 on 9eb28ce44 (28 words against a baseline of 16) for a copy nobody wrote.
     'plan/gr-scheduler-plan-previous.json',
     'docs/development-records/history/',
+    # The owner's Q&A sheets (GQA), questions and answers as they were written
+    # (owner 2026-12-06: moved here from temp/gqa and studies/).
+    'docs/development-records/owner-qa/',
     'docs/development-records/measurements/',
     'docs/review/',
     'docs/spec/',
@@ -61,6 +69,8 @@ EXEMPT = (
 SUFFIXES = ('.md', '.json', '.py', '.mjs', '.sh', '.txt', '.yml', '.bat')
 IDEOGRAPH = '\u4e00-\u9fff\u3005'
 QUOTED = re.compile('\u300c[^\u300d\n]*\u300d|`[^`\n]*`')
+# "the name shows the substance", with either particle (wa / ga)
+IDIOMS = re.compile('\u540d[\u306f\u304c]\u4f53\u3092\u8868\u3059')
 
 
 def old_words(text):
@@ -91,7 +101,7 @@ def patterns(words):
 
 
 def count(text, pats):
-    stripped = QUOTED.sub('', text)
+    stripped = IDIOMS.sub('', QUOTED.sub('', text))
     return sum(len(p.findall(stripped)) for p in pats)
 
 
@@ -101,15 +111,19 @@ def in_scope(path):
 
 def tracked_files():
     out = subprocess.run(['git', 'ls-files'], cwd=ROOT, capture_output=True, text=True, encoding='utf-8')
-    return [p for p in out.stdout.splitlines() if in_scope(p)]
+    return [p for p in spec_files.listed_paths(out.stdout.splitlines()) if in_scope(p)]
 
 
 def counts(pats):
     found = {}
     for path in tracked_files():
         try:
-            with open(os.path.join(ROOT, path), encoding='utf-8') as f:
-                n = count(f.read(), pats)
+            if spec_files.is_split_document(path):
+                text = spec_files.read_document(path)
+            else:
+                with open(os.path.join(ROOT, path), encoding='utf-8') as f:
+                    text = f.read()
+            n = count(text, pats)
         except (OSError, UnicodeDecodeError):
             continue
         if n:
@@ -140,7 +154,10 @@ def self_test():
     pats = patterns(words)
     sample = ('\u5e2d\u3092\u8d77\u3053\u3059 \u5ea7\u5e2d \u300c\u5e2d\u300d `\u5e2d` '
               '\u6307\u4ee4\u5f79\u304c')
+    body = patterns(['\u4f53'])
+    idiom = '\u540d\u306f\u4f53\u3092\u8868\u3059 \u540d\u304c\u4f53\u3092\u8868\u3059 \u4f53\u3092'
     ok = (words == ['\u5e2d', '\u6307\u4ee4\u5f79'] and count(sample, pats) == 2
+          and count(idiom, body) == 1
           and in_scope('docs/development-rules/05-working-method.md')
           and not in_scope('docs/development-records/rulings.md'))
     print('self-test %s' % ('passed' if ok else 'FAILED'))

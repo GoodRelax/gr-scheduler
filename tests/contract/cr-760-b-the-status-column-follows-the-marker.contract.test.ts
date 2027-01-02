@@ -1,38 +1,38 @@
-// CR-760 spec-only cases: the Search Panel's status column (SQ-5) shows the progress marker -- late without the diagnosis, DG-1 .. DG-3 while it is shown -- and sorts by SV-8
+// File: Search Window: compares both columns against progress and the report.
 
 import { describe, expect, it } from 'vitest'
 
 import {
-  SQ_5_DG_WINS,
+  SQ_15_VALUE,
   SQ_5_GLYPHS,
-  SQ_5_LATE_ALWAYS,
-  SQ_5_NOT_BY_DRAWING,
+  SQ_15_EMPTY,
+  SQ_15_NOT_BY_DRAWING,
   SQ_5_VALUE,
-  SQ_5_WHILE_SHOWN,
-  SQ_5_WORDS,
+  SQ_15_HELD,
+  SQ_15_GLYPHS,
   SV_8_STATES,
   SV_8_TIES,
 } from './cr-760-clauses'
 import {
+  MARKER_OF_STATE,
   LANGUAGES,
+  agentApiOf,
   MARKER_TASKS,
   cellOfColumn,
   diagnosisRowsOf,
   markerDocument,
   markerTask,
-  markerWithDiagnosis,
-  markerWithoutDiagnosis,
+  statusWord,
   pressHeadingFilter,
   pressMenuEntry,
   rankOf,
-  searchPanelElement,
+  searchWindowElement,
   searchRead,
   searchShown,
   stageIn,
   wordOfMarker,
   type DiagnosisRows,
   type Language,
-  type Marker,
   type WindowStage,
 } from './cr-760-stage'
 import { cellOf } from './cr-731-stage'
@@ -41,17 +41,30 @@ const STATUS = 'SQ-5'
 const DIAGNOSIS = diagnosisRowsOf(markerDocument())
 const NONE: DiagnosisRows = { byUid: new Map(), bottlenecks: [], every: [] }
 
-const expectedOf = (rows: DiagnosisRows) => (uid: number): Marker =>
-  rows === NONE ? markerWithoutDiagnosis(markerTask(uid)) : markerWithDiagnosis(markerTask(uid), rows)
+const progressMarker = (uid: number) => MARKER_OF_STATE[markerTask(uid).state]
+const diagnosisCells = {
+  unreliable: ['DG-1', 'DG-1'],
+  suspicion: ['suspicion', 'DK-1'],
+  omission: ['omission', 'DK-2'],
+  bottleneck: ['DG-2', 'DG-2'],
+  bottleneckPath: ['DG-3', 'DG-3'],
+  delay: ['PM-4', 'DG-4'],
+  finishedDelayContribution: ['settled', 'DX-9'],
+} as const
 
 function expectRowsShow(stage: WindowStage, rows: DiagnosisRows, language: Language): void {
   const read = searchRead(stage)
-  const expected = expectedOf(rows)
+  const report = rows === NONE ? null : agentApiOf(stage).readDelayDiagnosis([], 100)
+  const statuses = new Map(report?.diagnosisStatuses.map((one) => [one.taskUid, one.diagnosisStatus]))
   expect(read.rows.map((one) => one.uid).sort((a, b) => a - b)).toEqual(MARKER_TASKS.map((one) => one.uid).sort((a, b) => a - b))
   for (const row of read.rows) {
     const task = markerTask(row.uid)
-    const marker = expected(row.uid)
-    expect(row.glyph, `${task.name}: the glyph`).toBe(marker)
+    const marker = progressMarker(row.uid)
+    expect(row.progressGlyph, task.name).toBe(marker)
+    const diagnosis = statuses.get(row.uid)
+    const cell = diagnosis === undefined ? null : diagnosisCells[diagnosis]
+    expect(row.glyph, task.name).toBe(cell?.[0] ?? null)
+    expect(cellOfColumn(read, row.uid, 'SQ-15'), task.name).toBe(cell === null ? '' : statusWord(cell[1], language))
     expect(cellOfColumn(read, row.uid, STATUS), `${task.name}: the word in ${language}`).toBe(wordOfMarker(task, marker, language))
   }
 }
@@ -64,30 +77,32 @@ async function opened(language: Language, diagnosed: boolean): Promise<WindowSta
 }
 
 async function sortedBy(stage: WindowStage, entry: 'IC-123' | 'IC-124'): Promise<readonly number[]> {
-  await pressHeadingFilter(stage, searchPanelElement(stage), STATUS)
+  await pressHeadingFilter(stage, searchWindowElement(stage), STATUS)
   await pressMenuEntry(stage, entry)
   return searchRead(stage).rows.map((one) => one.uid)
 }
 
-function expectSortedAndStable(order: readonly number[], defaultOrder: readonly number[], rows: DiagnosisRows, direction: 1 | -1): void {
-  const expected = expectedOf(rows)
-  const ranks = order.map((uid) => rankOf(markerTask(uid), expected(uid)))
+function expectSortedAndStable(order: readonly number[], defaultOrder: readonly number[], direction: 1 | -1): void {
+  const ranks = order.map((uid) => rankOf(markerTask(uid)))
   expect(ranks, 'SV-8: the ranks run in the order of the direction').toEqual([...ranks].sort((a, b) => direction * (a - b)))
   for (const rank of new Set(ranks)) {
-    const tied = order.filter((uid) => rankOf(markerTask(uid), expected(uid)) === rank)
+    const tied = order.filter((uid) => rankOf(markerTask(uid)) === rank)
     expect(tied, `${SV_8_TIES} (rank ${rank})`).toEqual(defaultOrder.filter((uid) => tied.includes(uid)))
   }
 }
 
 describe('T-331 SQ-5 / T-330 SV-8 -- the manuscript these cases read', () => {
-  it('SQ-5 is the value of the progress marker, PM-4 without the diagnosis and DG-1 .. DG-3 only while it is shown', () => {
+  it('SQ-5 holds progress and SQ-15 holds the last diagnosis', () => {
     const value = cellOf('T-331', 'SQ-5', '値')
-    for (const clause of [SQ_5_VALUE, SQ_5_DG_WINS, SQ_5_LATE_ALWAYS, SQ_5_WHILE_SHOWN, SQ_5_NOT_BY_DRAWING]) expect(value).toContain(clause)
+    expect(value).toContain(SQ_5_VALUE)
+    const diagnosis = cellOf('T-331', 'SQ-15', '値')
+    for (const clause of [SQ_15_VALUE, SQ_15_EMPTY, SQ_15_HELD, SQ_15_NOT_BY_DRAWING]) expect(diagnosis).toContain(clause)
     const written = cellOf('T-331', 'SQ-5', '書き方')
-    for (const clause of [SQ_5_GLYPHS, SQ_5_WORDS]) expect(written).toContain(clause)
+    expect(written).toContain(SQ_5_GLYPHS)
+    expect(cellOf('T-331', 'SQ-15', '書き方')).toContain(SQ_15_GLYPHS)
   })
 
-  it('SV-8 orders the status column from DG-1 to the pause without a date', () => {
+  it('SV-8 gives each column its own order', () => {
     expect(cellOf('T-330', 'SV-8', '定め')).toContain(SV_8_STATES)
     expect(cellOf('T-330', 'SV-8', '定め')).toContain(SV_8_TIES)
   })
@@ -101,8 +116,8 @@ describe('T-331 SQ-5 / T-330 SV-8 -- the manuscript these cases read', () => {
   })
 })
 
-describe(`T-331 SQ-5 -- ${SQ_5_LATE_ALWAYS}`, () => {
-  it.each(LANGUAGES)('%s: without the diagnosis a late task shows the PM-4 glyph and the DG-4 word, the others their state', async (language) => {
+describe('SCN-821 before diagnosis', () => {
+  it.each(LANGUAGES)('%s: even late tasks show their progress', async (language) => {
     expectRowsShow(await opened(language, false), NONE, language)
   })
 
@@ -112,8 +127,8 @@ describe(`T-331 SQ-5 -- ${SQ_5_LATE_ALWAYS}`, () => {
   })
 })
 
-describe(`T-331 SQ-5 -- ${SQ_5_WHILE_SHOWN}`, () => {
-  it.each(LANGUAGES)('%s: with the diagnosis shown, DG-1 .. DG-3 win over PM-4 and over the state', async (language) => {
+describe('SCN-820 diagnosis and progress', () => {
+  it.each(LANGUAGES)('%s: both values agree with the report and progress table', async (language) => {
     expectRowsShow(await opened(language, true), DIAGNOSIS, language)
   })
 
@@ -131,11 +146,11 @@ describe(`T-331 SQ-5 -- ${SQ_5_WHILE_SHOWN}`, () => {
     expect(read.rows.find((one) => one.uid === 12)?.glyph).toBe('DG-3')
   })
 
-  // WHY: CR-781 -- IC-107 again with the report open closes only the window (FR-130); the diagnosis ends with IC-40 (RW-1).
-  it('ending the diagnosis (IC-40) brings back the values without it', async () => {
+  // Spec: IC-107, FR-130, IC-40, RW-1
+  it('SCN-822 ending the display keeps the last diagnosis', async () => {
     const stage = await opened('ja', true)
     await stage.press('IC-40')
-    expectRowsShow(stage, NONE, 'ja')
+    expectRowsShow(stage, DIAGNOSIS, 'ja')
   })
 })
 
@@ -143,19 +158,17 @@ describe(`T-330 SV-8 -- ${SV_8_STATES}`, () => {
   it.each([false, true])('ascending, with the diagnosis shown: %s', async (diagnosed) => {
     const stage = await opened('ja', diagnosed)
     const defaultOrder = searchRead(stage).rows.map((one) => one.uid)
-    expectSortedAndStable(await sortedBy(stage, 'IC-123'), defaultOrder, diagnosed ? DIAGNOSIS : NONE, 1)
+    expectSortedAndStable(await sortedBy(stage, 'IC-123'), defaultOrder, 1)
   })
 
   it.each([false, true])('descending, with the diagnosis shown: %s', async (diagnosed) => {
     const stage = await opened('ja', diagnosed)
     const defaultOrder = searchRead(stage).rows.map((one) => one.uid)
-    expectSortedAndStable(await sortedBy(stage, 'IC-124'), defaultOrder, diagnosed ? DIAGNOSIS : NONE, -1)
+    expectSortedAndStable(await sortedBy(stage, 'IC-124'), defaultOrder, -1)
   })
 
-  it('premise: every rank of SV-8 has a row in one of the two sorts, with the diagnosis and without it', () => {
-    const ranks = new Set(
-      MARKER_TASKS.flatMap((one) => [rankOf(one, markerWithDiagnosis(one, DIAGNOSIS)), rankOf(one, markerWithoutDiagnosis(one))]),
-    )
-    expect([...ranks].sort((a, b) => a - b)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8])
+  it('all five progress ranks occur in the fixture', () => {
+    const ranks = new Set(MARKER_TASKS.map(rankOf))
+    expect([...ranks].sort((a, b) => a - b)).toEqual([0, 1, 2, 3, 4])
   })
 })

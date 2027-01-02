@@ -70,7 +70,7 @@ const GA_FIELDS = [
   ['GA-1', 'planStart', ['out', 'in', 'v']], ['GA-2', 'planEnd', ['out', 'in', 'v']],
   ['GA-3', 'actualStart', ['out', 'in', 'v']], ['GA-4', 'actualEnd', ['out', 'in', 'v']],
   ['GA-5', 'dummyStart', ['out', 'in', 'v']], ['GA-6', 'dummyEnd', ['out', 'in', 'v']],
-  ['GA-7', 'fadeIn', ['w']], ['GA-8', 'fadeOut', ['w']],
+  ['GA-7', 'startSlope', ['w']], ['GA-8', 'finishSlope', ['w']],
   ['GA-10', 'aPlanStart', ['w', 'v']], ['GA-11', 'aPlanEnd', ['w', 'v']],
   ['GA-12', 'aActualStart', ['w', 'v']], ['GA-13', 'aActualEnd', ['w', 'v']],
   ['GA-15', 'msPlan', ['w', 'v']], ['GA-16', 'msActual', ['out', 'v']], ['GA-17', 'msDummy', ['out', 'v']],
@@ -84,9 +84,9 @@ const FIELD_WORDS = {
   w: ['基準点に中央を合わせた幅', '正方形の一辺', '菱形の幅に対する比'],
 }
 
-// Only a row's OWN "value" column names the GA row it belongs to (e.g. S-250's value is "表 T-266 の
-// `GA-1`（矩形の予定の開始）の掴み代 -- 端の外側"); other rows sometimes MENTION a GA id in passing,
-// inside their "note" column, as a cross-reference (S-49 explains minShapeWidth by pointing at GA-1's
+// Only a row's OWN "value" column names the GA row it belongs to (e.g. S-250's value, in Japanese, is "Table T-266,
+// `GA-1` (start of a rectangle plan) grab margin -- outside the edge"); other rows sometimes MENTION a GA id in passing,
+// inside their "note" column, as a cross-reference (S-49 explains minShapeWidthPx by pointing at GA-1's
 // reach without being GA-1's own row). Matching on "value" only, never "note", avoids picking up S-49
 // as if it were GA-1's own outside-reach row.
 function gaSettingsRows(rows) {
@@ -111,8 +111,8 @@ function pickField(candidates, field) {
 // id for a row that might not exist).
 const DIRECT_CHECKS = [
   {
-    id: 'S-22', label: 'markerSize (progress marker diameter)',
-    sampleValue: async (page) => page.evaluate(() => S.markerSize),
+    id: 'S-22', label: 'markerSizePx (progress marker diameter)',
+    sampleValue: async (page) => page.evaluate(() => S.markerSizePx),
   },
   {
     id: 'S-249', label: 'pointer image side (S.cur, box/line arrow pointers)',
@@ -149,7 +149,7 @@ async function checkGaTable(page, rows) {
       let settingsValue = rowDefaultNumber(row && row.row)
       const sampleValue = sampleObj ? sampleObj[field] : undefined
       // GA-15's width is stored as a x100 ratio in settings.json (1.15x) vs a percent in the sample
-      // (115), per CR-430 4.4's own row: "菱形の幅に対する比" / GRAB.msPlan.w. Documented conversion,
+      // (115), per CR-430 4.4's own row: "ratio to the width of the diamond" / GRAB.msPlan.w. Documented conversion,
       // not a guess: S-278's own text says "x", the sample's own comment says "% of the diamond's
       // width" for this one field.
       if (ga === 'GA-15' && field === 'w' && settingsValue !== null) settingsValue = Math.round(settingsValue * 100)
@@ -231,7 +231,7 @@ async function applyBaselineDisplay(page) {
 
 // Task A-F / Milestone A / Assignee A-C, per section 1 item 1 of this task's brief: never ship the
 // sample's own industry-flavored example names into a figure that lands in the specification.
-// The two places the ORIGINAL data reused the same real assignee (task & arrow: '設計担当') map to the
+// The two places the ORIGINAL data reused the same real assignee (task & arrow: 'design owner', Japanese in the data) map to the
 // same neutral label, so the figures still show that two tasks share one assignee.
 const NEUTRAL = {
   task: { name: 'タスク A', assignee: '担当 A' },
@@ -269,7 +269,7 @@ function fontFamilyFromSettings() {
   const row = rows.get('S-246') // "画面と書き出す絵の字の書体の並び" -- named for exactly this use
   const ja = row && row.default && row.default.ja
   if (typeof ja === 'string') return ja.replace(/`/g, '')
-  return '"Yu Gothic UI", "Yu Gothic", YuGothic, "BIZ UDPGothic", sans-serif'
+  return '"Yu Gothic UI", "Yu Gothic", YuGothic, "BIZ UDPGothic", "Hiragino Sans", "Noto Sans JP", "Noto Sans CJK JP", "IPAexGothic", "IPAGothic", sans-serif'
 }
 
 function provenanceComment(figureFile) {
@@ -343,8 +343,8 @@ async function ownerBBox(page, owners, margin = 4) {
   return { x0: box.x0 - margin, x1: box.x1 + margin, y0: box.y0 - margin, y1: box.y1 + margin }
 }
 
-/** Figures 1-3: crop to a full-width horizontal band (a "task group"), per CR-430 4.4 step 5 ("viewBox を行
- *  の帯に絞り"). Only the Y extent is derived from the task group's content; X stays the full 900 canvas. */
+/** Figures 1-3: crop to a full-width horizontal band (a "task group"), per CR-430 4.4 step 5 ("the viewBox is narrowed to the row
+ *  band"). Only the Y extent is derived from the task group's content; X stays the full 900 canvas. */
 async function buildTaskGroupMapFigure(page, { file, title, ariaLabel, owners, note }) {
   const bbox = await ownerBBox(page, owners, 6)
   const y0 = Math.max(0, Math.floor(bbox.y0)), y1 = Math.ceil(bbox.y1)
@@ -358,7 +358,7 @@ async function buildTaskGroupMapFigure(page, { file, title, ariaLabel, owners, n
  *  across the stacked task group, horizontally-adjacent pixels with the SAME resolved answer merged into one
  *  rect, painted with that zone's own grab-area color (z.fill, straight from the sample -- not a
  *  color table this probe maintains separately). Painted on top of the ordinary drawing, same as the
- *  sample's own "掴み代の面" toggle already does (zones is the topmost paint layer), except here every
+ *  sample's own "grab-margin surfaces" toggle already does (zones is the topmost paint layer), except here every
  *  rect is the RESOLVED single winner rather than every raw, possibly-overlapping declared box. */
 async function buildHitStackedFigure(page) {
   const owners = ['k1', 'k2', 'k3', 'note']
@@ -457,7 +457,7 @@ async function buildLabelPlacementFigure(page) {
  *  (same generated markup, width/height scaled -- NOT re-invoked at 4x the px argument, because
  *  several glyph functions hold their rim to a constant PHYSICAL width via rimUnits(px), so a fresh
  *  call at a larger px would change the shape's proportions rather than just magnify it). Rows 7/8
- *  and 10..16 and 18 have no drawn glyph in the sample -- they are the environment's native cursor -- so this
+ *  and 10..16 and 18..19 have no drawn glyph in the sample -- they are the environment's native cursor -- so this
  *  figure says so in words instead of inventing artwork for them. */
 function scaleGlyph(svg, factor) {
   return svg.replace(/width="([\d.]+)" height="([\d.]+)"/, (_, w, h) =>
@@ -468,8 +468,8 @@ async function buildPointerShapesFigure(page) {
   const glyphs = await page.evaluate(() => ({
     'PK-1a': { label: '箱の矢印 白', svg: blockArrowGlyph('left', false, S.cur) },
     'PK-1b': { label: '箱の矢印 黒', svg: blockArrowGlyph('left', true, S.cur) },
-    'PK-3a': { label: '三角 入', svg: fadeGlyph('in', fadeCursorPx()) },
-    'PK-3b': { label: '三角 出', svg: fadeGlyph('out', fadeCursorPx()) },
+    'PK-3a': { label: '三角 入', svg: slopeGlyph('in', slopeCursorPx()) },
+    'PK-3b': { label: '三角 出', svg: slopeGlyph('out', slopeCursorPx()) },
     'PK-4': { label: '線の矢印', svg: lineArrowGlyph(S.cur) },
     'PK-5a': { label: '円 〇', svg: discGlyph(false, S.msCur) },
     'PK-5b': { label: '円 ●', svg: discGlyph(true, S.msActCur) },
@@ -488,6 +488,7 @@ async function buildPointerShapesFigure(page) {
     'PK-15': '右上と左下の隅（環境の nesw-resize）',
     'PK-16': 'コピー（環境の copy）',
     'PK-18': '禁止（環境の not-allowed）',
+    'PK-19': '握った手（環境の grabbing）',
   }
 
   const rowH = 84, labelW = 220, cellW = 140, pad = 8, headerH = 16
@@ -517,7 +518,7 @@ async function buildPointerShapesFigure(page) {
   return {
     file: 'fig-pointer-shapes.svg',
     svg: svgDocument({
-      file: 'fig-pointer-shapes.svg', title: `図 F-025 -- 表 PK（ポインタの形）${kinds} 種、実寸と 4 倍`,
+      file: 'fig-pointer-shapes.svg', title: `図 F-025 -- 表 PK（ポインターの形）${kinds} 種、実寸と 4 倍`,
       width, height, viewBox: `0 0 ${width} ${height}`,
       ariaLabel: `${kinds} pointer kinds (${glyphRows.length} glyphs) at actual size and 4x magnification`,
       body,

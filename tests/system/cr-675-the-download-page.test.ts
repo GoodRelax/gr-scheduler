@@ -1,7 +1,8 @@
-// CR-675 spec-only tests: the download page of S-350 (docs/download/index.html), read as a black box against design-mcp-relay.md section 6.
+// File: cr-675-the-download-page.test: CR-675 spec-only tests: the download page of S-350 (docs/download/index.html), read as a black box against design-mcp-relay.md section 6.
 
 import { createHash } from 'node:crypto'
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { createServer } from 'node:http'
 import { type AddressInfo } from 'node:net'
 import { basename, join, resolve } from 'node:path'
@@ -11,14 +12,14 @@ import { expect, test, type Browser, type Page } from '@playwright/test'
 import { unbroken } from '../contract/spec-table'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
-const DESIGN = unbroken(readFileSync(join(SPEC, '_assets', 'design-mcp-relay.md'), 'utf8'))
-const SETTINGS = unbroken(readFileSync(join(SPEC, '_assets', 'tbl-settings.md'), 'utf8'))
+const DESIGN = unbroken(readRepoFile(join(SPEC, '_assets', 'design-mcp-relay.md'), 'utf8'))
+const SETTINGS = unbroken(readRepoFile(join(SPEC, '_assets', 'tbl-settings.md'), 'utf8'))
 
 const DESIGN_SELF_CONTAINED = '頁は外の資源を読まない —— 頁の中の書式とスクリプトは、頁の Content Security Policy に SHA-256 を書いたものだけが動く。'
 const DESIGN_TOP_BUTTON = '最上部の大きなボタン —— 押すと `GRS.html` をダウンロードする。'
 const DESIGN_NOTHING_ON_OPEN = '⛔ 頁を開いただけでは何もダウンロードしない（理由は `S-350` の注）。'
 const DESIGN_STEPS =
-  'AI 連携を使い始める手順 —— 束をダウンロードする・AI のアプリにインストールする・インストールされて有効であることを確かめる・AI に開く所を尋ねる・その所を開く・文書を開く・`IC-20` を押す・AI に頼む・保存する、の順である。'
+  'AI 連携を使い始める手順 —— バンドルをダウンロードする・AI のアプリにインストールする・インストールされて有効であることを確かめる・AI に開く所を尋ねる・その所を開く・文書を開く・`IC-20` を押す・AI に頼む・保存する、の順である。'
 const DESIGN_WHOLE_ADDRESS = '`#` の後ろの鍵まで丸ごと開く。'
 const DESIGN_ADDRESS_CHANGES = '開く所は、取次を起動するたびに変わること（4 節の 1）。'
 const DESIGN_CAN = 'AI にできること・できないこと'
@@ -27,13 +28,13 @@ const DESIGN_TURN_OFF = '止め方 —— `IC-20` をもう一度押す。'
 const DESIGN_TAKEN_BACK = '⚠️ 既に読まれたものは取り戻せない（`FR-065`）。'
 const DESIGN_TROUBLE = 'うまくいかないときの手当て。'
 const DESIGN_ADVANCED =
-  '進んだ人向けに、コマンドで MCP の相手を起動する客で `grs-relay.mjs` を動かす形と、`grs-relay.mcpb.sha256` でダウンロードしたものを確かめる手。'
+  '進んだ人向けに、コマンドで MCP の相手を起動する客で `gr-scheduler-relay.mjs` を動かす形と、`gr-scheduler-relay.mcpb.sha256` でダウンロードしたものを確かめる手。'
 const DESIGN_SWITCH = '右上に `English` と `日本語` の 2 つ並びのボタンを置いて、選んでいる方を塗りつぶす。'
 const DESIGN_DEFAULT = '既定は英語とする —— 頁は、閲覧者がどの言語を読むかを知る前に開かれる。'
-const DESIGN_REMEMBERED = '選んだ言語は閲覧者のブラウザにだけ覚えさせる'
+const DESIGN_REMEMBERED = '選んだ言語は閲覧者のブラウザーにだけ覚えさせる'
 const DESIGN_LISTEN = '待ち受けるのは `127.0.0.1` だけであり'
 const SETTINGS_NOTHING_ON_OPEN = '⛔ 頁を開いただけでは何も落とさせない'
-const SETTINGS_BUNDLE_LINK = '⭐ この頁には、AI のアプリが入れる MCP の束（`grs-relay.mcpb`、`FR-150`）もリンクで置く（利用者の指示）。'
+const SETTINGS_BUNDLE_LINK = '⭐ この頁には、AI のアプリが入れる MCP バンドル（`gr-scheduler-relay.mcpb`、`FR-150`）もリンクで置く（利用者の指示）。'
 
 const backticked = (clause: string): string[] => [...clause.matchAll(/`([^`]+)`/g)].map((found) => found[1] ?? '')
 const [GRS_HTML = ''] = backticked(DESIGN_TOP_BUTTON)
@@ -47,34 +48,34 @@ type Lang = 'en' | 'ja'
 const LANGS: readonly Lang[] = ['en', 'ja']
 const SWITCH_NAME: Record<Lang, string> = { en: SWITCH_EN, ja: SWITCH_JA }
 
-// WHY: a break test points every case at a damaged scratch copy through this variable; unset, the real page is read.
+// Why: a break test points every case at a damaged scratch copy through this variable; unset, the real page is read.
 const PAGE_FILE = resolve(process.cwd(), process.env['GRS_DOWNLOAD_PAGE'] ?? join('docs', 'download', 'index.html'))
 const PAGE_URL = pathToFileURL(PAGE_FILE).href
-const SOURCE = readFileSync(PAGE_FILE, 'utf8')
+const SOURCE = readRepoFile(PAGE_FILE, 'utf8')
 const QUIET_MS = 2_000
 const WIDE = { width: 1280, height: 800 }
 const NARROW = { width: 375, height: 812 }
 
-type Labeled = { rowId: string; label?: Record<Lang, string> }
-type Glyph = { rowId: string; elements: { tag: string; attributes: { name: string; value: string }[] }[] }
-const WORDS = JSON.parse(readFileSync(join(SPEC, '_source', 'display-words.json'), 'utf8')) as { icons: Labeled[] }
+type Labeled = { specTableRowId: string; label?: Record<Lang, string> }
+type Glyph = { specTableRowId: string; elements: { tag: string; attributes: { name: string; value: string }[] }[] }
+const WORDS = JSON.parse(readRepoFile(join(SPEC, '_source', 'display-words.json'), 'utf8')) as { icons: Labeled[] }
 const GLYPHS = JSON.parse(
-  readFileSync(join(process.cwd(), 'src', 'framework', 'dom-screen-surface', 'icon-glyphs.json'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'src', 'framework', 'dom-screen-surface', 'icon-glyphs.json'), 'utf8'),
 ) as { viewBox: string; glyphs: Glyph[] }
 
-// see IC-1, IC-2, IC-20
-function labelOf(rowId: string, lang: Lang): string {
-  const found = WORDS.icons.find((one) => one.rowId === rowId && one.label !== undefined)?.label?.[lang]
-  if (found === undefined) throw new Error(`display-words.json holds no ${lang} label for ${rowId}`)
+// Spec: IC-1, IC-2, IC-20
+function labelOf(specTableRowId: string, lang: Lang): string {
+  const found = WORDS.icons.find((one) => one.specTableRowId === specTableRowId && one.label !== undefined)?.label?.[lang]
+  if (found === undefined) throw new Error(`display-words.json holds no ${lang} label for ${specTableRowId}`)
   return found
 }
 
 const numbersNormalized = (text: string): string => text.replace(/-?\d*\.?\d+/g, (number) => String(Number(number)))
 
-// see F-019
-function glyphOf(rowId: string): string {
-  const glyph = GLYPHS.glyphs.find((one) => one.rowId === rowId)
-  if (glyph === undefined) throw new Error(`icon-glyphs.json holds no glyph for ${rowId}`)
+// Spec: F-019
+function glyphOf(specTableRowId: string): string {
+  const glyph = GLYPHS.glyphs.find((one) => one.specTableRowId === specTableRowId)
+  if (glyph === undefined) throw new Error(`icon-glyphs.json holds no glyph for ${specTableRowId}`)
   const parts = glyph.elements.map((element) => {
     const geometry = element.attributes.filter((one) => one.name !== 'style').map((one) => `${one.name}=${one.value}`)
     return `${element.tag}(${geometry.sort().join(',')})`
@@ -88,7 +89,7 @@ const CJK = /[぀-ヿ㐀-鿿＀-￯]/g
 type Link = { href: string; download: string | null; top: number; height: number }
 type Shown = { text: string; headings: string[]; steps: string[]; links: Link[]; first: Link | null; firstAt: number }
 
-// WHY: everything is read from what is visible, so a hidden language block can neither pass nor fail a case.
+// Why: everything is read from what is visible, so a hidden language block can neither pass nor fail a case.
 const readShown = (page: Page): Promise<Shown> =>
   page.evaluate((switchNames: string[]) => {
     for (const details of document.querySelectorAll('details')) details.open = true
@@ -128,8 +129,8 @@ const readGlyphs = (page: Page): Promise<string[]> =>
 
 const switchOf = (page: Page, lang: Lang) => page.getByRole('button', { name: SWITCH_NAME[lang], exact: true })
 
-async function openIn(page: Page, lang: Lang): Promise<void> {
-  await page.goto(PAGE_URL)
+async function openIn(page: Page, lang: Lang, address = PAGE_URL): Promise<void> {
+  await page.goto(address)
   if (lang !== 'en') await switchOf(page, lang).click()
 }
 
@@ -154,7 +155,7 @@ async function downloadsWithin(page: Page, act: () => Promise<unknown>): Promise
   return arriving
 }
 
-// WHY: Chromium ignores the download attribute on file://, so the page and stand-ins for the files the build
+// Why: Chromium ignores the download attribute on file://, so the page and stand-ins for the files the build
 // places beside it are served from a gitignored scratch folder over loopback HTTP, one origin as when published.
 async function servedCopy(): Promise<{ url: string; close: () => void }> {
   const root = join(process.cwd(), 'scratch')
@@ -166,7 +167,7 @@ async function servedCopy(): Promise<{ url: string; close: () => void }> {
   const server = createServer((asked, answer) => {
     const name = basename(decodeURIComponent(new URL(asked.url ?? '/', 'http://x').pathname)) || 'index.html'
     try {
-      const body = readFileSync(join(folder, name))
+      const body = readRepoFile(join(folder, name))
       answer.writeHead(200, { 'content-type': name.endsWith('.html') ? 'text/html; charset=utf-8' : 'application/octet-stream' })
       answer.end(body)
     } catch {
@@ -200,7 +201,7 @@ test('design 6 / S-350: opening the page, in either language, downloads nothing'
   }
 })
 
-test('design 6: the top button saves GRS.html and the bundle link saves grs-relay.mcpb', async ({ page }) => {
+test('design 6: the top button saves GRS.html and the bundle link saves gr-scheduler-relay.mcpb', async ({ page }) => {
   const served = await servedCopy()
   try {
     await page.goto(served.url)
@@ -258,15 +259,20 @@ test('design 6: the two switches stand side by side at the top right, English fi
   }
 })
 
+// Why: at file:// Chromium itself drops, now and then, what a page stored before its reload (a one-line page shows it too),
+// so this case opens the page at its published address, answered from the file with no network.
+const PUBLISHED_URL = 'https://goodrelax.github.io/gr-scheduler/download/'
+
 async function chooseAndReload(browser: Browser, lang: Lang): Promise<void> {
   const context = await browser.newContext()
+  await context.route(PUBLISHED_URL, (route) => route.fulfill({ path: PAGE_FILE, contentType: 'text/html; charset=utf-8' }))
   const page = await context.newPage()
-  await openIn(page, lang)
+  await openIn(page, lang, PUBLISHED_URL)
   await expectShown(page, lang)
   await page.reload()
   await expectShown(page, lang)
   const again = await context.newPage()
-  await again.goto(PAGE_URL)
+  await again.goto(PUBLISHED_URL)
   await expectShown(again, lang)
   await context.close()
 }
@@ -311,7 +317,7 @@ for (const lang of LANGS) {
     for (const remark of REMARKS) {
       expect(places[remark.within].some((one) => remark.pattern[lang].test(one)), `${lang}: ${remark.name}`).toBe(true)
     }
-    for (const rowId of ['IC-1', 'IC-2', 'IC-20']) expect(shown.text, `${lang}: the ${rowId} label`).toContain(labelOf(rowId, lang))
+    for (const specTableRowId of ['IC-1', 'IC-2', 'IC-20']) expect(shown.text, `${lang}: the ${specTableRowId} label`).toContain(labelOf(specTableRowId, lang))
     if (lang === 'ja') expect((shown.text.match(CJK) ?? []).length).toBeGreaterThan(shown.text.length / 4)
   })
 
@@ -332,7 +338,7 @@ for (const lang of LANGS) {
   test(`F-019: the ${lang} block draws IC-1, IC-2 and IC-20 with their own glyphs`, async ({ page }) => {
     await openIn(page, lang)
     const drawn = (await readGlyphs(page)).map(numbersNormalized)
-    for (const rowId of ['IC-1', 'IC-2', 'IC-20']) expect(drawn, rowId).toContain(glyphOf(rowId))
+    for (const specTableRowId of ['IC-1', 'IC-2', 'IC-20']) expect(drawn, specTableRowId).toContain(glyphOf(specTableRowId))
   })
 }
 
@@ -351,7 +357,7 @@ function directive(csp: string, name: string): readonly string[] | undefined {
   return undefined
 }
 
-// WHY: the HTML parser turns CR LF into LF before the browser hashes an inline block, so the hash is taken the same way.
+// Why: the HTML parser turns CR LF into LF before the browser hashes an inline block, so the hash is taken the same way.
 const sha256 = (body: string): string => `'sha256-${createHash('sha256').update(body.replace(/\r\n?/g, '\n'), 'utf8').digest('base64')}'`
 
 test('design 6: every inline style and script runs by its SHA-256 in the page CSP, which names no outside source', () => {

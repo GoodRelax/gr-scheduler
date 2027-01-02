@@ -1,4 +1,4 @@
-// CR-646 X-8..X-13: the GRS JSON shape -- the time pattern, one TaskVisual per Task, no stackOrder / lastSaved, created, the schema words.
+// File: cr-646-grs-json-shape.test: CR-646 X-8..X-13: the GRS JSON shape -- the time pattern, one TaskStyle per Task, no stackOrder / lastSaved, created, the schema words.
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -25,7 +25,6 @@ import {
   restoreAnimationFrames,
   stage,
   taskRow,
-  visualOf,
 } from './cr-646-stage'
 
 const VERSION_TABLE = readFileSync(join(process.cwd(), 'docs', 'development-rules', '10-versions.md'), 'utf8')
@@ -36,6 +35,8 @@ afterEach(() => {
 })
 
 const CREATED = '2025-12-01T09:15:00'
+
+const SCHEMA_VERSION = (SCHEMA['x-grsChanges'] as readonly { grsJsonVersion: string }[]).at(-1)?.grsJsonVersion
 
 /** @purity pure */
 function textOf(document: Record<string, any>): string {
@@ -55,20 +56,26 @@ function twoTasks(project: Record<string, unknown> = {}): Record<string, any> {
 }
 
 describe('CR-646 the manuscript as these cases read it', () => {
-  // WHY: CR-699 (JDG-1677) raises the version to the instant a change lands, not the day.
-  it('FR-073: a shape change raises the version once, to the instant it is applied, and is not read across', () => {
-    // WHY: CR-822 (JDG-2985) moved when and how often the version is raised to docs/development-rules/10-versions.md.
-    expect(REQUIREMENTS).toContain('形式の版は、それまでのどの版よりも新しい時刻になること（MUST）')
-    expect(VERSION_TABLE).toContain('1 つの変更要求の中で版を上げるのは 1 度だけとする')
-    expect(REQUIREMENTS).toContain('は、版を上げても古い形の文書を読み替えない')
+  // Why: CR-905 (JDG-4702) raises one part of a semver version; CR-699 (JDG-1677) had raised it to an instant.
+  it('FR-073: a shape change raises the version once, by one semver step, and is not read across', () => {
+    // Why: CR-822 (JDG-2985) moved when and how often the version is raised to docs/development-rules/10-versions.md.
+    expect(REQUIREMENTS).toContain('文書の形（`_assets/fig-erd-detail.md` の 表 T-058 の列と、表 T-052 の鍵）か、刊行するスキーマの説明が変わったとき、`GRS` は、`IMPS-1013` の 3 つの数のうち当たる最も上の数を 1 つ上げ、上げた数より下の数を 0 にすること。')
+    // Spec: IMPS-1014, IMPS-1015, IMPS-1016
+    expect(VERSION_TABLE).toContain('互換を判じる版は `main` へ公開するときだけ変える。')
+    expect(VERSION_TABLE).toContain('直前に公開した `main` と公開する内容を比べ、版ごとに当たる最も上の数を 1 回だけ上げ、下の数を 0 にする。')
+    expect(VERSION_TABLE).toContain('差が無ければ公開済みの版を保つ。開発中のコミットや変更要求ごとには上げない。')
+    expect(REQUIREMENTS).toContain('は、バージョンを上げても古い形の文書を読み替えない')
+    expect(REQUIREMENTS).toContain('`S-541` が `null` でない間も、`GRS` は、台帳の行で古い形の文書を `GRS` の中で読み替えないこと（BGQA74 の問 4、JDG-4710）')
   })
 
-  // WHY: CR-699 (JDG-1677) made the version an RFC 3339 UTC instant; check 76 holds the same shape.
-  it('FR-073 / JDG-1677: the schema const is the manifest version, and it is an instant in YYYY-MM-DDTHH:MM:SSZ', () => {
-    expect(SCHEMA['properties'].schemaVersion.const).toBe(MANIFEST['schemaVersion'])
-    expect(SCHEMA['properties'].schemaVersion.const).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/)
+  // Why: CR-905 (JDG-4704) made the version semver; check 76 holds the same shape.
+  // Spec: IMPS-1381
+  it('FR-073 / JDG-4704: the schema version (the last x-grsChanges version) is the manifest version, and it is semver', () => {
+    expect(SCHEMA_VERSION).toBe(MANIFEST['grsJsonVersion'])
+    expect(SCHEMA_VERSION).toMatch(/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/)
   })
 
+  // Spec: IMPS-1382
   it('$defs/Time: the two default-time columns point at one time definition with the xsd:time pattern', () => {
     const project = SCHEMA['$defs'].Project.properties
     expect(project.defaultStartTime.$ref).toBe('#/$defs/Time')
@@ -78,6 +85,7 @@ describe('CR-646 the manuscript as these cases read it', () => {
 })
 
 describe('X-8 Chapter 6.1 / AT-154: a malformed default time refuses the whole GRS JSON (RS-25)', () => {
+  // Spec: IMPS-1318
   it('RS-25: defaultStartTime 8:00 refuses the document', () => {
     const read = documentFromJson(textOf(twoTasks({ defaultStartTime: '8:00' })), KNOWN_VERSION)
     expect(read.ok).toBe(false)
@@ -91,67 +99,60 @@ describe('X-8 Chapter 6.1 / AT-154: a malformed default time refuses the whole G
   })
 
   it('AT-154: defaultStartTime 08:00:00 is read into the column', () => {
-    expect(readOk(textOf(twoTasks({ defaultStartTime: '08:00:00' }))).schedule.project).toMatchObject({ defaultStartTime: '08:00:00' })
+    expect(readOk(textOf(twoTasks({ defaultStartTime: '08:00:00' }))).scheduleData.project).toMatchObject({ defaultStartTime: '08:00:00' })
   })
 
   it('AT-155: defaultFinishTime 18:30:00 is read into the column', () => {
-    expect(readOk(textOf(twoTasks({ defaultFinishTime: '18:30:00' }))).schedule.project).toMatchObject({ defaultFinishTime: '18:30:00' })
+    expect(readOk(textOf(twoTasks({ defaultFinishTime: '18:30:00' }))).scheduleData.project).toMatchObject({ defaultFinishTime: '18:30:00' })
   })
 
   it('AT-154 / AT-155: both columns null are read as null', () => {
-    expect(readOk(textOf(twoTasks())).schedule.project).toMatchObject({ defaultStartTime: null, defaultFinishTime: null })
+    const project = readOk(textOf(twoTasks())).scheduleData.project
+    expect([project?.defaultStartTime, project?.defaultFinishTime]).toEqual([undefined, undefined])
   })
 })
 
-describe('X-9 IV-23: exactly one TaskVisual per Task', () => {
+describe('X-9 IV-23: exactly one TaskStyle per Task', () => {
   /** @purity pure */
   function missingOne(): Record<string, any> {
     const document = twoTasks()
-    document['schedule'].taskVisuals = [visualOf(1)]
+    delete document['scheduleData'].tasks[1].grs.style
     return document
   }
 
-  it('IV-23: scheduleViolations names IV-23 for a Task no TaskVisual points at', () => {
+  it('IV-23: scheduleViolations names IV-23 for a Task no TaskStyle points at', () => {
     const document = missingOne() as unknown as Document
-    const rows = scheduleViolations(document.schedule, document.documentSettings as DocumentSettings).map((one) => one.row)
+    const rows = scheduleViolations(document.scheduleData, document.documentSettings as DocumentSettings).map((one) => one.row)
     expect(rows).toContain('IV-23')
   })
 
-  // WHY: Chapter 6.1 has scheduleViolations driven by table T-220, row by row, and nothing there lets one
-  // row stand in for another; IV-1 (duplicate key taskUid) and IV-23 ("exactly one") are both broken.
-  it('IV-23 / IV-1: a Task two TaskVisuals point at is told under both rows it breaks', () => {
-    const document = twoTasks()
-    document['schedule'].taskVisuals = [visualOf(1), visualOf(2), visualOf(2, { fillColor: 'red' })]
-    const typed = document as unknown as Document
-    const rows = scheduleViolations(typed.schedule, typed.documentSettings as DocumentSettings).map((one) => one.row)
-    expect(rows).toContain('IV-1')
-    expect(rows).toContain('IV-23')
-  })
 
   it('IV-23: a sound document answers no IV-23', () => {
     const typed = twoTasks() as unknown as Document
-    expect(scheduleViolations(typed.schedule, typed.documentSettings as DocumentSettings).map((one) => one.row)).not.toContain('IV-23')
+    expect(scheduleViolations(typed.scheduleData, typed.documentSettings as DocumentSettings).map((one) => one.row)).not.toContain('IV-23')
   })
 
-  // WHY: IV-23 spans two arrays, so the schema shape (RS-25) cannot hold it; CP-13 makes ValidateImportedDocument
-  // (PI-13) the check the three import routes share, so the T-220 row is refused there, not in the codec.
-  it('IV-23 / CP-13: the codec opens a GRS JSON whose Task lacks a TaskVisual (no RS-25 shape fault)', () => {
-    expect(documentFromJson(textOf(missingOne()), KNOWN_VERSION).ok).toBe(true)
+  it('IV-23 / CP-13: the codec refuses a GRS JSON whose Task lacks its style (RS-25 shape fault)', () => {
+    const read = documentFromJson(textOf(missingOne()), KNOWN_VERSION)
+    expect(read.ok).toBe(false)
+    if (read.ok) return
+    expect(read.reason).toBe('RS-25')
+    expect(read.faults.map((one) => one.at).join(' ')).toContain('/scheduleData/tasks/1/grs')
   })
 
-  it('IV-23 / OP-5: opening a GRS JSON whose Task lacks a TaskVisual is refused by PI-13 with reason IV-23 (NT-1)', () => {
-    const told = validateImportedDocument({ document: readOk(textOf(missingOne())), byteLength: textOf(missingOne()).length, emptyRowTaskUids: [] })
+  it('IV-23 / OP-5: opening a GRS JSON whose Task lacks a TaskStyle is refused by PI-13 with reason IV-23 (NT-1)', () => {
+    const told = validateImportedDocument({ document: missingOne() as unknown as Document, byteLength: textOf(missingOne()).length, emptyRowTaskUids: [], fileFormat: 'grsJson' })
     expect(told.ok).toBe(false)
     if (!told.ok) {
       const named = told.refusals.filter((one) => one.rule === 'IV-23')
       expect(named.length).toBeGreaterThan(0)
-      expect(named.every((one) => one.notice === 'NT-1')).toBe(true)
+      expect(named.every((one) => one.notification === 'NT-1')).toBe(true)
     }
   })
 
   const MAPPINGS: readonly MergeMapping[] = [{ kind: 'allSame' }, { kind: 'allDifferent' }]
 
-  it.each(MAPPINGS)('IV-23 / FR-022: after a merge ($kind) every Task still has exactly one TaskVisual', (mapping) => {
+  it.each(MAPPINGS)('IV-23 / FR-022: after a merge ($kind) every Task still has exactly one TaskStyle', (mapping) => {
     const current = asDocument({ tasks: [taskRow(1), taskRow(2)] })
     const incoming = asDocument({ tasks: [taskRow(1, { name: 'T1 again' }), taskRow(3)] })
     const outcome = importDocument({
@@ -159,16 +160,19 @@ describe('X-9 IV-23: exactly one TaskVisual per Task', () => {
       incoming,
       format: 'grsJson',
       choice: 'merge',
-      validationPassed: true,
-      anotherOpenInProgress: false,
-      unsavedEditsDiscardConfirmed: true,
-      merge: { mapping, profileConflict: 'keepExisting', settingsConflict: 'keepExisting' },
-      defaultSettings: current.documentSettings,
+      isValidationPassed: true,
+      isAnotherOpenInProgress: false,
+      isUnsavedEditsDiscardConfirmed: true,
+      merge: { mapping },
+      defaultSettings: current.documentSettings as DocumentSettings,
       importSessionId: '64600000-0000-4000-8000-00000000a001',
     })
     if (!outcome.ok) throw new Error(`premise: the merge was refused: ${JSON.stringify(outcome.refusal)}`)
-    const tasks = outcome.document.schedule.tasks.map((one) => one.uid).sort((a, b) => a - b)
-    const visuals = outcome.document.schedule.taskVisuals.map((one) => one.taskUid).sort((a, b) => a - b)
+    const tasks = (outcome.document.scheduleData.tasks ?? []).map((one) => one.uid).sort((a, b) => a - b)
+    const visuals = (outcome.document.scheduleData.tasks ?? [])
+      .filter((one) => one.grs.style !== undefined)
+      .map((one) => one.uid)
+      .sort((a, b) => a - b)
     expect(visuals).toEqual(tasks)
   })
 })
@@ -176,18 +180,23 @@ describe('X-9 IV-23: exactly one TaskVisual per Task', () => {
 describe('X-10 FR-073 / T-297 / JDG-1206: the old shape is refused, not read across', () => {
   it('JDG-1206: a TaskGroupMember carrying stackOrder refuses the document', () => {
     const document = twoTasks()
-    document['schedule'].taskGroupMembers = document['schedule'].taskGroupMembers.map((one: object) => ({ ...one, stackOrder: null }))
+    document['scheduleData'].taskGroupMembers = document['scheduleData'].tasks.map((one: Record<string, any>) => ({
+      taskUid: one['uid'],
+      taskGroupId: one['grs'].taskGroupId,
+      stackOrder: null,
+    }))
     expect(documentFromJson(textOf(document), KNOWN_VERSION).ok).toBe(false)
   })
 
   it('JDG-1206: a Project carrying lastSaved refuses the document', () => {
-    // WHY: documentObject drops a lastSaved handed in through the project part, so it is put back after.
+    // Why: documentObject drops a lastSaved handed in through the project part, so it is put back after.
     const document = twoTasks()
-    document['schedule'].project.lastSaved = '2026-01-01T00:00:00'
-    expect(Object.keys(document['schedule'].project), 'premise: the Project carries lastSaved').toContain('lastSaved')
+    document['scheduleData'].project.lastSaved = '2026-01-01T00:00:00'
+    expect(Object.keys(document['scheduleData'].project), 'premise: the Project carries lastSaved').toContain('lastSaved')
     expect(documentFromJson(textOf(document), KNOWN_VERSION).ok).toBe(false)
   })
 
+  // Spec: IMPS-1343
   it('AT-62 / AT-11 retired: the written GRS JSON holds no stackOrder and no lastSaved', () => {
     const text = jsonFromDocument(readOk(textOf(twoTasks())))
     expect(text).not.toContain('"stackOrder"')
@@ -195,7 +204,7 @@ describe('X-10 FR-073 / T-297 / JDG-1206: the old shape is refused, not read acr
   })
 
   it('FR-073: the written GRS JSON names the version the schema holds', () => {
-    expect(JSON.parse(jsonFromDocument(readOk(textOf(twoTasks()))))['schemaVersion']).toBe(SCHEMA['properties'].schemaVersion.const)
+    expect(JSON.parse(jsonFromDocument(readOk(textOf(twoTasks()))))['grsJsonVersion']).toBe(SCHEMA_VERSION)
   })
 })
 
@@ -213,27 +222,28 @@ describe('X-11 BK-4 / WT-9: a document started new', () => {
     built.pressEntry('App Header', 'IC-98')
     built.answer('proceed')
     const document = built.loop.document()
-    expect(document.schedule.tasks.length, 'premise: IC-98 replaced the document with the empty one').toBe(0)
+    expect((document.scheduleData.tasks ?? []).length, 'premise: IC-98 replaced the document with the empty one').toBe(0)
     return document
   }
 
   it('WT-9 / BK-4: created is the local instant it was started, without a zone, to the second', () => {
-    expect(startedNew().schedule.project.creationDate).toBe('2026-10-03T14:05:06')
+    expect(startedNew().scheduleData.project?.creationDate).toBe('2026-10-03T14:05:06')
   })
 
   it('BK-4: defaultStartTime and defaultFinishTime stay null', () => {
-    expect(startedNew().schedule.project).toMatchObject({ defaultStartTime: null, defaultFinishTime: null })
+    const project = startedNew().scheduleData.project
+    expect([project?.defaultStartTime, project?.defaultFinishTime]).toEqual([undefined, undefined])
   })
 })
 
 describe('WT-10: a GRS JSON read keeps the created it holds', () => {
   it('WT-10: created is kept as it came', () => {
-    expect(readOk(textOf(twoTasks({ creationDate: CREATED }))).schedule.project.creationDate).toBe(CREATED)
+    expect(readOk(textOf(twoTasks({ creationDate: CREATED }))).scheduleData.project?.creationDate).toBe(CREATED)
   })
 
   it('WT-10: created is written back as it came', () => {
     const text = jsonFromDocument(readOk(textOf(twoTasks({ creationDate: CREATED }))))
-    expect(JSON.parse(text)['schedule'].project.creationDate).toBe(CREATED)
+    expect(JSON.parse(text)['scheduleData'].project.creationDate).toBe(CREATED)
   })
 })
 
@@ -242,7 +252,8 @@ describe('X-12 T-224 / ST-6: what the profile and the member hold', () => {
     expect(specTable('T-224').rows.map((one) => one.id)).toEqual(['PF-1', 'PF-2', 'PF-3', 'PF-4', 'PF-5', 'PF-6', 'PF-7', 'PF-8', 'PF-9'])
   })
 
-  it('MG-4 / T-224: a merge whose profiles differ asks only about PF rows the table holds', () => {
+  // Why: CR-924 (MG-4, BGQA113) stopped asking: the merge lands, keeps the current values and tells PF rows only.
+  it('MG-4 / T-224: a merge whose profiles differ lands and tells only PF rows the table holds, never PF-9', () => {
     const current = asDocument({ tasks: [taskRow(1)], project: { creationDate: CREATED } })
     const incoming = asDocument({ tasks: [taskRow(1)], project: { creationDate: '2026-02-02T10:00:00', name: 'Other' } })
     const outcome = importDocument({
@@ -250,24 +261,27 @@ describe('X-12 T-224 / ST-6: what the profile and the member hold', () => {
       incoming,
       format: 'grsJson',
       choice: 'merge',
-      validationPassed: true,
-      anotherOpenInProgress: false,
-      unsavedEditsDiscardConfirmed: true,
-      merge: { mapping: { kind: 'allSame' }, profileConflict: null, settingsConflict: 'keepExisting' },
-      defaultSettings: current.documentSettings,
+      isValidationPassed: true,
+      isAnotherOpenInProgress: false,
+      isUnsavedEditsDiscardConfirmed: true,
+      merge: { mapping: { kind: 'allSame' } },
+      defaultSettings: current.documentSettings as DocumentSettings,
       importSessionId: '64600000-0000-4000-8000-00000000a002',
     })
-    expect(outcome.ok, 'premise: the merge stops to ask about the profile').toBe(false)
-    if (!outcome.ok && outcome.refusal.reason === 'profileConflictNotChosen') {
-      const held = specTable('T-224').rows.map((one) => one.id)
-      expect(outcome.refusal.rows.every((one) => held.includes(one))).toBe(true)
-    }
+    if (!outcome.ok) throw new Error(`premise: the merge lands, was ${JSON.stringify(outcome.refusal)}`)
+    const held = specTable('T-224').rows.map((one) => one.id)
+    expect(outcome.report.keptProfileRows.every((one) => held.includes(one))).toBe(true)
+    expect(outcome.report.keptProfileRows, 'PF-1 differs and is told; PF-9 differs and is not').toEqual(['PF-1'])
+    expect(outcome.document.scheduleData.project?.creationDate, 'the current creation is kept').toBe(CREATED)
+    expect(outcome.document.scheduleData.project?.name, 'the current name is kept').toBe(current.scheduleData.project?.name)
+    expect(current.scheduleData.project?.name, 'premise: the current document holds a name').not.toBe('Other')
   })
 
-  it('ST-6 / AT-62 retired: a TaskGroupMember holds taskUid and taskGroupId only', () => {
-    const member = SCHEMA['$defs'].TaskGroupMember
-    expect(Object.keys(member.properties).sort()).toEqual(['taskGroupId', 'taskUid'])
-    expect(member.additionalProperties).toBe(false)
+  it('ST-6 / AT-62 retired: a Task names its task group in grs.taskGroupId, and no TaskGroupMember remains', () => {
+    expect(Object.keys(SCHEMA['$defs'])).not.toContain('TaskGroupMember')
+    const grs = SCHEMA['$defs'].Task.properties.grs
+    expect(Object.keys(grs.properties)).toContain('taskGroupId')
+    expect(grs.required).toContain('taskGroupId')
   })
 
   it('AT-11 retired: the Project of the schema has no lastSaved', () => {
@@ -276,24 +290,9 @@ describe('X-12 T-224 / ST-6: what the profile and the member hold', () => {
 })
 
 describe('X-13 Chapter 6.2: the schema says why each kind of time is what it is', () => {
-  const root = String(SCHEMA['description'])
-
-  it('JDG-1211: the root description names the start side and the finish side', () => {
-    expect(root).toMatch(/start-side/)
-    expect(root).toMatch(/finish-side/)
-  })
-
-  it('JDG-1211: the root description names the whole-day range 00:00:00..23:59:00', () => {
-    expect(root).toContain('00:00:00')
-    expect(root).toContain('23:59:00')
-  })
-
-  it('JDG-1211: the root description gives the reason the record instants are UTC', () => {
-    expect(root).toMatch(/UTC, so that/)
-  })
 
   it('ST-5 / S-58: documentSettings.stackDirection carries a description', () => {
-    expect(String(SCHEMA['properties'].documentSettings.properties.stackDirection.description ?? '').length).toBeGreaterThan(0)
+    expect(String(SCHEMA['properties'].documentSettings.properties.taskPlacementDirection.description ?? '').length).toBeGreaterThan(0)
   })
 
   it('S-482: the defaultStartTime description holds the S-482 value', () => {

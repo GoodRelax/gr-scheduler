@@ -1,218 +1,168 @@
-// SingleHtmlShell frame loop -- decides the view place (OP-10): the stored place, else the fit (FR-055) solved once and held.
+// File: SingleHtmlShell frame loop: holds the view place (OP-10) UF-286 decides: the stored place, else the fit (FR-055) solved once.
 // @unit      UF-161  (docs/spec/05-07-design.md, table T-075)
 // @component SingleHtmlShell, layer Framework (table T-062)
 // @purity    non-pure
 
 import type { Document } from '../../entity/document-model/document/document'
-import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
-import { calendarDaysBetween, dayOf, textOfDayStart } from '../../entity/document-model/schedule/schedule'
-import { dateAtX, fitZoom, timeAxisOf } from '../../entity/layout-engine/schedule-layout/schedule-layout'
+import { automaticallyShownDepthOf, type DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
+import { taskGroupDepthOf } from '../../entity/document-model/schedule/schedule'
 import type { ScreenRegions } from '../../entity/layout-engine/screen-regions/screen-regions'
-import { NOT_STORED_ZOOM_BOUNDS, type DocumentCommand } from '../../use-case/edit-document/edit-document'
-import { NOT_STORED_ZOOM_STEP } from '../../adapter/input-command-translator/input-command-translator'
-import { isSameEnvironment, readToday, type FrameEnvironment, type FrameLoopHands } from './frame-loop'
+import {
+  fitDepthOf,
+  placedSettingsOf,
+  storedNamesAPlace,
+  viewPlaceOf,
+  viewSettings,
+  withDepthUnderStored,
+  withShownDepth,
+  writtenDocumentOf,
+  zoomStepAndBounds,
+  type ViewPlace,
+  type ViewSettings,
+} from '../../adapter/input-command-translator/input-command-translator'
+import type { FrameEnvironment, FrameLoopHands } from './frame-loop'
+import { isSameEnvironment } from './frame-run'
+import { isSameData } from './drawn-picture-hold'
+import { readToday } from './clock-readers'
 
-interface ViewSettings {
-  readonly settings: DocumentSettings
-  readonly isAtStoredZoom: boolean
-}
+export {
+  firstRowIdOf,
+  scrollPlaceOf,
+  zoomStepAndBounds,
+} from '../../adapter/input-command-translator/input-command-translator'
+export type { ScrollPlace } from '../../adapter/input-command-translator/input-command-translator'
 
-type CarriedBy<TKind extends DocumentCommand['kind']> = Omit<Extract<DocumentCommand, { readonly kind: TKind }>, 'kind'>
+const NOT_STORED_ZOOM = zoomStepAndBounds()
 
-type ScrollPlace = CarriedBy<'setScrollPosition'>
+const NOT_STORED_FIT_BOUNDS = { step: NOT_STORED_ZOOM.zoomStep, min: NOT_STORED_ZOOM.zoomMin, max: NOT_STORED_ZOOM.zoomMax }
 
-type ViewPlace = CarriedBy<'setZoom'> & ScrollPlace
-
-// TRAP: input-command-translator.ts names the same half of OP-10's condition in isPlaceNamed; change both together.
-// see OP-10
+// Spec: CE-3, OP-10
+// Why: the values shown last come back as the same object (a new one each frame missed every hold downstream).
 /** @purity pure */
-function storedNamesAPlace(held: Document, stored: ViewPlace): boolean {
-  if (stored.scrollDate === null) return false
-  return held.schedule.taskGroups.some((one) => one.id === stored.scrollTaskGroupId)
-}
-
-// see OP-10
-/** @purity pure */
-function viewPlaceOf(settings: DocumentSettings): ViewPlace {
-  return {
-    zoomX: settings.zoomX,
-    zoomY: settings.zoomY,
-    scrollDate: settings.scrollDate,
-    scrollTaskGroupId: settings.scrollTaskGroupId,
-    scrollDateFraction: settings.scrollDateFraction,
-    scrollTaskGroupFraction: settings.scrollTaskGroupFraction,
-  }
-}
-
-/** @purity pure */
-function firstCoveredDayOf(held: Document): string | null {
-  const covered = held.schedule.tasks
-    .flatMap((one) => [one.start, one.actualStart])
-    .filter((one): one is string => one !== null)
-    .sort()
-  return covered[0] ?? null
-}
-
-/** @purity pure */
-function firstRowIdOf(held: Document): string | null {
-  const firstTaskGroup = [...held.schedule.taskGroups].sort((a, b) => a.order - b.order)[0]
-  return firstTaskGroup === undefined ? null : firstTaskGroup.id
-}
-
-const HALF = 2
-
-// see S-534
-/** @purity pure */
-function startupMarginPx(): number {
-  return (
-    NOT_STORED_STARTUP_MARGIN_TERMS['S-134'] / HALF + NOT_STORED_STARTUP_MARGIN_TERMS['S-268'] / HALF
-  )
-}
-
-// see OP-10, S-534, S-177
-// WHY: the day under the Task Group Area's left edge and the fraction into it, S-534 left of the first day.
-/** @purity pure */
-function dayLeftOfFirstDay(
-  firstDay: string,
-  settings: DocumentSettings,
-  regions: ScreenRegions,
-): Pick<ScrollPlace, 'scrollDate' | 'scrollDateFraction'> {
-  const first = dayOf(firstDay)
-  const axis = timeAxisOf({ ...settings, scrollDate: firstDay, scrollDateFraction: 0 }, regions)
-  const edge = first === null ? null : dateAtX(axis, axis.originX - startupMarginPx())
-  if (first === null || edge === null) return { scrollDate: firstDay, scrollDateFraction: 0 }
-  const offset = calendarDaysBetween(edge, first) - startupMarginPx() / axis.pxPerDay
-  return { scrollDate: textOfDayStart(edge), scrollDateFraction: offset > 0 && offset < 1 ? offset : 0 }
-}
-
-// see OP-10, FR-024
-/** @purity pure */
-function startupTemplatePlaceOf(
-  held: Document,
-  settings: DocumentSettings,
-  regions: ScreenRegions,
-): ScrollPlace | null {
-  const firstDay = firstCoveredDayOf(held)
-  const firstRowId = firstRowIdOf(held)
-  if (firstDay === null || firstRowId === null) return null
-  return { ...dayLeftOfFirstDay(firstDay, settings, regions), scrollTaskGroupId: firstRowId, scrollTaskGroupFraction: 0 }
-}
-
-// WHY: OP-10 puts the place on the written document alone; the open one keeps its null place.
-/** @purity pure */
-function writtenDocumentOf(document: Document, fromTemplate: boolean, regions: ScreenRegions | null): Document {
-  if (!fromTemplate || regions === null) return document
-  if (storedNamesAPlace(document, document.documentSettings)) return document
-  const place = startupTemplatePlaceOf(document, document.documentSettings, regions)
-  return place === null ? document : { ...document, documentSettings: { ...document.documentSettings, ...place } }
-}
-
-// see OP-10, FR-055
-/** @purity pure */
-function viewSettings(
-  held: Document,
+function withViewPlace(
   stored: DocumentSettings,
-  regions: ScreenRegions,
-  fromTemplate: boolean,
-  runDay: string,
-  taskGroupControlsHeightPx: number | undefined,
-): ViewSettings {
-  if (storedNamesAPlace(held, stored)) return { settings: stored, isAtStoredZoom: true }
-
-  const templatePlace = fromTemplate ? startupTemplatePlaceOf(held, stored, regions) : null
-  if (templatePlace !== null) return { settings: { ...stored, ...templatePlace }, isAtStoredZoom: true }
-
-  const pinned: DocumentSettings = {
-    ...stored,
-    // TRAP: never null; dateAtX answers null without an origin day and OP-10 would ask again forever.
-    scrollDate: firstCoveredDayOf(held) ?? stored.scrollDate ?? runDay,
-    scrollTaskGroupId: firstRowIdOf(held) ?? stored.scrollTaskGroupId,
-  }
-
-  const fitted = fitZoom(
-    held.schedule,
-    pinned,
-    regions,
-    {
-      step: NOT_STORED_ZOOM_STEP['S-96'],
-      min: NOT_STORED_ZOOM_BOUNDS['S-97'],
-      max: NOT_STORED_ZOOM_BOUNDS['S-98'],
-    },
-    taskGroupControlsHeightPx,
-  )
-  return {
-    settings: {
-      ...pinned,
-      zoomX: fitted.zoomX,
-      zoomY: fitted.zoomY,
-      scrollDate: fitted.scrollDate,
-      scrollTaskGroupId: fitted.scrollTaskGroupId,
-      scrollDateFraction: fitted.scrollDateFraction,
-      scrollTaskGroupFraction: 0,
-    },
-    isAtStoredZoom: false,
-  }
+  place: ViewPlace,
+  storedDepthAtFit: number | null,
+  previous: DocumentSettings,
+): DocumentSettings {
+  const placed = placedSettingsOf(stored, place, storedDepthAtFit)
+  return isSameData(previous, placed) ? previous : placed
 }
 
 export type ViewPlaceHands = Pick<FrameLoopHands, 'readEnvironment'>
 
+// Spec: CE-3, OP-10
+/** @purity pure */
+function depthAfterFit(document: Document, chosen: number | null, fitted: number): number {
+  if (chosen === null || chosen <= fitted) return fitted
+  const taskGroups = document.scheduleData.taskGroups ?? []
+  const byId = new Map(taskGroups.map(taskGroup => [taskGroup.id, taskGroup]))
+  return taskGroups.some(taskGroup => taskGroupDepthOf(byId, taskGroup) > fitted) ? fitted : chosen
+}
+
+// Why: a document holding no depth draws the one the last fit chose (JDG-3669), so the first scroll moves no row in or out;
+// a deeper earlier one stays while it draws the same rows, for an undo. A GRS JSON written of it carries it.
+/** @purity non-pure */
+function shownDepthHoldOf(hands: ViewPlaceHands) {
+  let chosenDepth: number | null = null
+  let lastShownDepth: number | null = null
+  // Trap: one settings object per unchanged input; a new one each frame misses the layout and beneath holds (CE-3).
+  let deepened: { readonly from: DocumentSettings; readonly depth: number; readonly to: DocumentSettings } | null = null
+  return {
+    /** @purity non-pure */
+    seen(document: Document, regions: ScreenRegions, view: ViewSettings): ViewSettings {
+      lastShownDepth = automaticallyShownDepthOf(view.settings)
+      if (lastShownDepth !== null && !view.isAtStoredZoom && automaticallyShownDepthOf(document.documentSettings ?? {}) === null) {
+        chosenDepth = depthAfterFit(document, chosenDepth, lastShownDepth)
+      }
+      if (lastShownDepth !== null) return view
+      chosenDepth ??= fitDepthOf(document, view.settings, regions, hands.readEnvironment().taskGroupControlsHeightPx, NOT_STORED_FIT_BOUNDS)
+      lastShownDepth = chosenDepth
+      if (deepened?.from !== view.settings || deepened.depth !== chosenDepth) {
+        deepened = { from: view.settings, depth: chosenDepth, to: withDepthUnderStored(view.settings, chosenDepth) }
+      }
+      return { ...view, settings: deepened.to }
+    },
+    /** @purity non-pure */
+    forget(): void {
+      chosenDepth = null
+    },
+    /** @purity non-pure */
+    asShown: (document: Document): Document => withShownDepth(document, lastShownDepth),
+  }
+}
+
+interface HeldFit {
+  readonly environment: FrameEnvironment
+  readonly place: ViewPlace
+  readonly isAtStoredZoom: boolean
+  readonly storedDepth: number | null
+  readonly shown: DocumentSettings
+}
+
+/** @purity pure */
+function heldFitViewOf(taken: HeldFit, document: Document, stored: DocumentSettings, environment: FrameEnvironment): ViewSettings | null {
+  if (!isSameEnvironment(taken.environment, environment) || !storedNamesAPlace(document, taken.place)) return null
+  // Trap: the place alone is laid over; the whole held object would freeze every other
+  // setting the author switches while no place is seated.
+  return { settings: withViewPlace(stored, taken.place, taken.storedDepth, taken.shown), isAtStoredZoom: taken.isAtStoredZoom }
+}
+
+// Spec: OP-10
+/** @purity semi-pure-mutable */
+function freshFitOf(hands: ViewPlaceHands, document: Document, stored: DocumentSettings, regions: ScreenRegions, fromStartupTemplate: boolean): HeldFit {
+  const environment = hands.readEnvironment()
+  const view = viewSettings(
+    document, stored, regions, fromStartupTemplate, readToday(), environment.taskGroupControlsHeightPx, NOT_STORED_FIT_BOUNDS,
+  )
+  return { environment, place: viewPlaceOf(view.settings), isAtStoredZoom: view.isAtStoredZoom, storedDepth: automaticallyShownDepthOf(stored), shown: view.settings }
+}
+
+// Spec: OP-21, OP-10
+/** @purity pure */
+function fitDrawnPlace(taken: HeldFit | null, document: Document): ViewPlace | null {
+  if (taken === null || taken.isAtStoredZoom || storedNamesAPlace(document, document.documentSettings ?? {})) return null
+  return taken.place
+}
+
 /** @purity non-pure */
 export function heldViewPlaceOf(
   hands: ViewPlaceHands,
-  startedFromTemplate: boolean | undefined,
+  isStartedFromTemplate: boolean | undefined,
 ) {
-  // WHY: not read off the template stamp, which the first write turns into user; the view would jump.
-  let fromStartupTemplate = startedFromTemplate === true
+  // Why: not read off the template stamp, which the first write turns into user; the view would jump.
+  let fromStartupTemplate = isStartedFromTemplate === true
   let regionsLastSeated: ScreenRegions | null = null
-  let fitHeldForNoPlace:
-    | {
-        readonly environment: FrameEnvironment
-        readonly place: ViewPlace
-        readonly isAtStoredZoom: boolean
-      }
-    | null = null
+  let fitHeldForNoPlace: HeldFit | null = null
 
-  // see OP-10
+  const shownDepths = shownDepthHoldOf(hands)
+
   /** @purity non-pure */
-  function viewSettingsOnce(
-    document: Document,
-    stored: DocumentSettings,
-    regions: ScreenRegions,
-  ): ViewSettings {
+  function placedViewOf(document: Document, stored: DocumentSettings, regions: ScreenRegions): ViewSettings {
     regionsLastSeated = regions
     if (storedNamesAPlace(document, stored)) {
       fitHeldForNoPlace = null
       return { settings: stored, isAtStoredZoom: true }
     }
     const taken = fitHeldForNoPlace
-    if (
-      taken !== null &&
-      isSameEnvironment(taken.environment, hands.readEnvironment()) &&
-      storedNamesAPlace(document, taken.place)
-    ) {
-      // TRAP: the place alone is laid over; the whole held object would freeze every other
-      // setting the author switches while no place is seated.
-      return { settings: { ...stored, ...taken.place }, isAtStoredZoom: taken.isAtStoredZoom }
+    const heldView = taken === null ? null : heldFitViewOf(taken, document, stored, hands.readEnvironment())
+    if (taken !== null && heldView !== null) {
+      fitHeldForNoPlace = { ...taken, shown: heldView.settings }
+      return heldView
     }
-    const view = viewSettings(
-      document,
-      stored,
-      regions,
-      fromStartupTemplate,
-      readToday(),
-      hands.readEnvironment().taskGroupControlsHeightPx,
-    )
-    fitHeldForNoPlace = {
-      environment: hands.readEnvironment(),
-      place: viewPlaceOf(view.settings),
-      isAtStoredZoom: view.isAtStoredZoom,
-    }
-    return view
+    const fresh = freshFitOf(hands, document, stored, regions, fromStartupTemplate)
+    fitHeldForNoPlace = fresh
+    return { settings: fresh.shown, isAtStoredZoom: fresh.isAtStoredZoom }
   }
+
+  /** @purity non-pure */
+  const viewSettingsOnce = (document: Document, stored: DocumentSettings, regions: ScreenRegions): ViewSettings =>
+    shownDepths.seen(document, regions, placedViewOf(document, stored, regions))
 
   /** @purity non-pure */
   function forgetFitForNoPlace(): void {
     fitHeldForNoPlace = null
+    shownDepths.forget()
   }
 
   /** @purity non-pure */
@@ -220,23 +170,13 @@ export function heldViewPlaceOf(
     fromStartupTemplate = false
   }
 
+  /** @purity semi-pure-mutable */
+  const fitDrawnPlaceOf = (document: Document): ViewPlace | null => fitDrawnPlace(fitHeldForNoPlace, document)
+
   const documentToWrite = (document: Document): Document =>
-    writtenDocumentOf(document, fromStartupTemplate, regionsLastSeated)
-  return { viewSettingsOnce, documentToWrite, forgetFitForNoPlace, leaveStartupTemplate }
+    shownDepths.asShown(writtenDocumentOf(document, fromStartupTemplate, regionsLastSeated))
+  const documentAsShown = shownDepths.asShown
+  return { viewSettingsOnce, documentToWrite, documentAsShown, forgetFitForNoPlace, leaveStartupTemplate, fitDrawnPlaceOf }
 }
 
 export type HeldViewPlace = ReturnType<typeof heldViewPlaceOf>
-
-// <generated -- do not edit by hand>
-// Single source of truth:
-//   docs/spec/_source/settings.json (table T-206)
-// Rebuild: npm run gen   ||   npm run gen:check fails on drift.
-// see T-206
-const NOT_STORED_STARTUP_MARGIN_TERMS: {
-  readonly 'S-134': number
-  readonly 'S-268': number
-} = {
-  'S-134': 8,
-  'S-268': 8,
-}
-// </generated>

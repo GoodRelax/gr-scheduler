@@ -1,4 +1,4 @@
-// Unit tests for UF-45 `clipboard-gateway.ts` (the public entry) and UF-46
+// File: uf-45-46.test: Unit tests for UF-45 `clipboard-gateway.ts` (the public entry) and UF-46
 
 import { describe, expect, it } from 'vitest'
 
@@ -20,10 +20,15 @@ import type { ScreenView } from '../../src/adapter/screen-renderer/screen-render
 import {
   SETTINGS_CONSTANTS,
   SETTINGS_DEFAULTS,
+  taskGroupPanelWidthPxOf,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import type { ScreenRegions } from '../../src/entity/layout-engine/screen-regions/screen-regions'
-import { specTable } from '../contract/spec-table'
+import {
+  drawnSettingsOf,
+  rulerHeightPxOf,
+  type ScreenRegions,
+} from '../../src/entity/layout-engine/screen-regions/screen-regions'
+import { bare, specTable } from '../contract/spec-table'
 import { taskGroupNameFont } from '../fixtures/task-group-name-font'
 
 
@@ -107,7 +112,7 @@ const EVERY_CONTENT: readonly { readonly why: string; readonly content: Clipboar
 const PICTURE: ClipboardContent = { kind: 'picture', pngBytes: Uint8Array.from([0x89, 0x50, 0x4e, 0x47]) }
 const DOCUMENT: ClipboardContent = { kind: 'document', text: 'a document for an AI' }
 
-// WHY: FR-025 puts PNG bytes on the board, so a picture is compared by the bytes it carries.
+// Why: FR-025 puts PNG bytes on the board, so a picture is compared by the bytes it carries.
 const stringOf = (content: ClipboardContent): string =>
   content.kind === 'picture' ? new TextDecoder().decode(content.pngBytes) : content.text
 
@@ -332,7 +337,7 @@ describe('FR-028 -- a refusal is a value, and this entry never throws', () => {
 })
 
 
-describe('table T-037 -- the refusal carries what the notice needs', () => {
+describe('table T-037 -- the refusal carries what the notification needs', () => {
   it('holds every row of the fixed copy (one case walks both)', () => {
     for (const row of T_037_ROWS) {
       expect(row.holds(CLIPBOARD_FAULTS), `${row.id}: ${row.owes}`).toBe(true)
@@ -395,14 +400,17 @@ const nestedFrom = (flat: Readonly<Record<string, unknown>>): Record<string, unk
 
 const EXPORT_SETTINGS = nestedFrom(SETTINGS_DEFAULTS) as unknown as DocumentSettings
 
+const EXPORT_PANEL_WIDTH_PX = taskGroupPanelWidthPxOf(EXPORT_SETTINGS)
+const EXPORT_RULER_HEIGHT_PX = rulerHeightPxOf(drawnSettingsOf(EXPORT_SETTINGS))
+
 const DEFAULT_COLUMN = String.fromCharCode(0x65e2, 0x5b9a)
 
 const THEME_HUE = ((): number => {
-  const row = specTable('T-216').rows.find((one) => one.id === 'S-73')
-  if (row === undefined) throw new Error('table T-216 has no row S-73')
-  const found = /-?\d+(?:\.\d+)?/.exec((row.by[DEFAULT_COLUMN] ?? '').replace(/`/g, ''))
-  const value = Number(found?.[0] ?? '')
-  if (!Number.isFinite(value)) throw new Error('table T-216 row S-73 states no number')
+  const name = bare(specTable('T-202').rows.find((one) => one.id === 'S-73')?.by[DEFAULT_COLUMN] ?? '')
+  const angle = specTable('T-305').rows.find((one) => bare(one.by['\u540d'] ?? '') === name)?.by['\u8272\u76f8']
+  if (angle === undefined) throw new Error(`table T-305 has no hue named ${name}`)
+  const value = Number(bare(angle))
+  if (!Number.isFinite(value)) throw new Error('table T-305 states no number for the S-73 default')
   return value
 })()
 
@@ -410,8 +418,8 @@ const EXPORT_SCREEN = { width: 1000, height: 800, appHeaderHeight: 56 } as const
 
 const EXPORT_REGIONS: ScreenRegions = (() => {
   const canvasHeight = EXPORT_SCREEN.height - EXPORT_SCREEN.appHeaderHeight
-  const taskGroupAreaWidth =
-    EXPORT_SCREEN.width - SETTINGS_CONSTANTS.canvasPadding - EXPORT_SETTINGS.taskGroupPanelWidthPx
+  const taskGroupLanesWidth =
+    EXPORT_SCREEN.width - SETTINGS_CONSTANTS.canvasPaddingPx - EXPORT_PANEL_WIDTH_PX
   return {
     appHeader: { x: 0, y: 0, width: EXPORT_SCREEN.width, height: EXPORT_SCREEN.appHeaderHeight },
     scheduleCanvas: {
@@ -423,14 +431,14 @@ const EXPORT_REGIONS: ScreenRegions = (() => {
     taskGroupPanel: {
       x: 0,
       y: EXPORT_SCREEN.appHeaderHeight,
-      width: EXPORT_SETTINGS.taskGroupPanelWidthPx,
+      width: EXPORT_PANEL_WIDTH_PX,
       height: canvasHeight,
     },
     timeRuler: {
-      x: EXPORT_SETTINGS.taskGroupPanelWidthPx,
+      x: EXPORT_PANEL_WIDTH_PX,
       y: EXPORT_SCREEN.appHeaderHeight,
-      width: taskGroupAreaWidth,
-      height: EXPORT_SETTINGS.rulerHeightPx,
+      width: taskGroupLanesWidth,
+      height: EXPORT_RULER_HEIGHT_PX,
     },
     propertiesPanel: {
       x: EXPORT_SCREEN.width,
@@ -438,18 +446,18 @@ const EXPORT_REGIONS: ScreenRegions = (() => {
       width: 0,
       height: canvasHeight,
     },
-    taskGroupArea: {
-      x: EXPORT_SETTINGS.taskGroupPanelWidthPx,
-      y: EXPORT_SCREEN.appHeaderHeight + EXPORT_SETTINGS.rulerHeightPx,
-      width: taskGroupAreaWidth,
-      height: canvasHeight - EXPORT_SETTINGS.rulerHeightPx - SETTINGS_CONSTANTS.canvasPadding,
+    taskGroupLanes: {
+      x: EXPORT_PANEL_WIDTH_PX,
+      y: EXPORT_SCREEN.appHeaderHeight + EXPORT_RULER_HEIGHT_PX,
+      width: taskGroupLanesWidth,
+      height: canvasHeight - EXPORT_RULER_HEIGHT_PX - SETTINGS_CONSTANTS.canvasPaddingPx,
     },
   }
 })()
 
 const EXPORT_VIEW: ScreenView = {
   language: 'ja',
-  frame: { isFullScreen: false, dividers: [], scrollbars: [] },
+  frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] },
   appHeaderItems: {
     documentTitle: 'a document on its way to the clipboard',
     openedFileName: null,
@@ -466,12 +474,12 @@ const EXPORT_VIEW: ScreenView = {
         taskGroupId: 'g1',
         depth: 1,
         ...taskGroupNameFont(1),
-        indentPx: SETTINGS_CONSTANTS.taskGroupTitleIndent,
-        box: { x: 0, y: 120, width: EXPORT_SETTINGS.taskGroupPanelWidthPx, height: 60 },
+        indentPx: SETTINGS_CONSTANTS.taskGroupTitleIndentPx,
+        box: { x: 0, y: 120, width: EXPORT_PANEL_WIDTH_PX, height: 60 },
         label: 'a task group that reaches the picture',
         wholeLabel: 'a task group that reaches the picture',
         isLabelTruncated: false,
-        expander: { canOpen: true, canClose: true, canCloseBelow: false },
+        taskGroupButtons: { canOpen: true, canClose: true, canCloseBelow: false },
         isPinned: false,
         isSelected: false,
       },
@@ -480,7 +488,7 @@ const EXPORT_VIEW: ScreenView = {
   propertiesPanel: null,
   commandPalette: null,
   openModal: null,
-  notices: [],
+  notifications: [],
   confirmation: null,
   tooltips: [],
 }
@@ -496,7 +504,7 @@ const EXPORT_SCENE: ExportScene = {
 
 const sceneOfScreenHeight = (screenHeight: number): ExportScene => {
   const canvasHeight = screenHeight - EXPORT_SCREEN.appHeaderHeight
-  const withHeight = (rect: ScreenRegions['taskGroupArea']): ScreenRegions['taskGroupArea'] => ({
+  const withHeight = (rect: ScreenRegions['taskGroupLanes']): ScreenRegions['taskGroupLanes'] => ({
     ...rect,
     height: canvasHeight,
   })
@@ -507,9 +515,9 @@ const sceneOfScreenHeight = (screenHeight: number): ExportScene => {
       scheduleCanvas: withHeight(EXPORT_REGIONS.scheduleCanvas),
       taskGroupPanel: withHeight(EXPORT_REGIONS.taskGroupPanel),
       propertiesPanel: withHeight(EXPORT_REGIONS.propertiesPanel),
-      taskGroupArea: {
-        ...EXPORT_REGIONS.taskGroupArea,
-        height: canvasHeight - EXPORT_SETTINGS.rulerHeightPx - SETTINGS_CONSTANTS.canvasPadding,
+      taskGroupLanes: {
+        ...EXPORT_REGIONS.taskGroupLanes,
+        height: canvasHeight - EXPORT_RULER_HEIGHT_PX - SETTINGS_CONSTANTS.canvasPaddingPx,
       },
     },
   }
@@ -531,7 +539,7 @@ interface PaintedSize {
   readonly heightPx: number
 }
 
-// WHY: a stub paints no pixels, so the size IO-6 carries is read from what the painter was asked for.
+// Why: a stub paints no pixels, so the size IO-6 carries is read from what the painter was asked for.
 const sizeRecordingRasterizer = (asked: PaintedSize[]): Rasterizer => ({
   rasterizePng: (_svg, sizePx) => {
     asked.push(sizePx)
@@ -553,6 +561,7 @@ const fitOrThrow = <T extends { readonly ok: boolean }>(result: T): Extract<T, {
 }
 
 describe('IO-6 of table T-024 -- the picture on this route is IO-3\'s own', () => {
+  // Spec: IMPS-963
   it('GIVEN the PNG ImageExporter painted WHEN it leaves by the clipboard THEN the seam is handed those very bytes (IO-6, FR-025)', async () => {
     const pngBytes = pngOrThrow(await exportPng(STILL_RASTERIZER, EXPORT_SCENE))
     const { clipboard, received } = answeringClipboard({ ok: true })
@@ -565,7 +574,7 @@ describe('IO-6 of table T-024 -- the picture on this route is IO-3\'s own', () =
     expect(sent?.kind === 'picture' ? sent.pngBytes : null).toBe(pngBytes)
   })
 
-  it('GIVEN IO-6 payload WHEN its painted size is read THEN it is exportCanvas wide and tall, as IO-3 is (S-81 of table T-204)', async () => {
+  it('GIVEN IO-6 payload WHEN its painted size is read THEN it is exportCanvasSizePx wide and tall, as IO-3 is (S-81 of table T-204)', async () => {
     const asked: PaintedSize[] = []
     const pngBytes = pngOrThrow(await exportPng(sizeRecordingRasterizer(asked), EXPORT_SCENE))
     const { clipboard, received } = answeringClipboard({ ok: true })
@@ -576,9 +585,9 @@ describe('IO-6 of table T-024 -- the picture on this route is IO-3\'s own', () =
     expect(asked).toHaveLength(1)
     const size = { width: asked[0]?.widthPx ?? Number.NaN, height: asked[0]?.heightPx ?? Number.NaN }
     expect(size.width).toBe(rootSizeOf(fitOrThrow(exportSvg(EXPORT_SCENE)).svg).width)
-    expect(size.width).toBe(SETTINGS_CONSTANTS.exportCanvas.width)
-    expect(size.height).toBeGreaterThanOrEqual(SETTINGS_CONSTANTS.exportCanvas.height)
-    expect(size.height).toBeLessThanOrEqual(SETTINGS_CONSTANTS.exportCanvasHeightCap)
+    expect(size.width).toBe(SETTINGS_CONSTANTS.exportCanvasSizePx.width)
+    expect(size.height).toBeGreaterThanOrEqual(SETTINGS_CONSTANTS.exportCanvasSizePx.height)
+    expect(size.height).toBeLessThanOrEqual(SETTINGS_CONSTANTS.exportCanvasHeightCapPx)
   })
 
   it('GIVEN one state WHEN IO-3, IO-4 and IO-6 each take their picture THEN all three carry one drawing (WY-2 of table T-041)', async () => {
@@ -595,10 +604,10 @@ describe('IO-6 of table T-024 -- the picture on this route is IO-3\'s own', () =
   })
 
   it('GIVEN a scene too tall for S-217 WHEN IO-6 is taken THEN nothing reaches the clipboard (FR-025 MUST, CR-337)', async () => {
-    const ratio = SETTINGS_CONSTANTS.exportCanvas.width / EXPORT_SCREEN.width
-    const overCeiling = SETTINGS_CONSTANTS.exportCanvasHeightCap / ratio + 1
+    const ratio = SETTINGS_CONSTANTS.exportCanvasSizePx.width / EXPORT_SCREEN.width
+    const overCeiling = SETTINGS_CONSTANTS.exportCanvasHeightCapPx / ratio + 1
     expect(overCeiling * ratio, 'the fixture is past S-217').toBeGreaterThan(
-      SETTINGS_CONSTANTS.exportCanvasHeightCap,
+      SETTINGS_CONSTANTS.exportCanvasHeightCapPx,
     )
 
     const sentFor = async (screenHeight: number): Promise<readonly ClipboardContent[]> => {

@@ -1,6 +1,7 @@
-// see CR-796, AG-12, design-mcp-relay 3.1 (tool list), T-107, T-108
+// File: cr-796-s3-the-ai-reads-english-without-row-ids.contract.test: contract cases that every MCP tool description is English and holds no row id (design-mcp-relay 3.1, tool list)
 
-import { readFileSync } from 'node:fs'
+import { withVersionsFilled } from './cr-796-manuscript-english'
+import { readRepoFile } from '../spec-files'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -9,11 +10,11 @@ import { describe, expect, it } from 'vitest'
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 
 function readText(relative: string): string {
-  return readFileSync(resolve(ROOT, relative), 'utf8')
+  return readRepoFile(resolve(ROOT, relative), 'utf8')
 }
 
 function readJson(relative: string): any {
-  return JSON.parse(readText(relative))
+  return JSON.parse(withVersionsFilled(readText(relative)))
 }
 
 const SPEC_URL = 'https://goodrelax.github.io/gr-scheduler/spec-html/'
@@ -21,7 +22,7 @@ const ROW_ID = /\b[A-Z]{1,4}-\d+[a-z]?\b/
 const TABLE_ID = /\bT-\d+[a-z]?\b/
 const JAPANESE = /[぀-ヿ一-鿿]/
 
-// WHY: ASCII-only means no CJK, no em dash and no typographic quotes either
+// Why: ASCII-only means no CJK, no em dash and no typographic quotes either
 function isAscii(text: string): boolean {
   return /^[\x00-\x7f]*$/.test(text)
 }
@@ -40,7 +41,7 @@ interface Walked {
   readonly text: string
 }
 
-// WHY: collect every `description` string in the tree, whatever the nesting (properties, items, oneOf)
+// Why: collect every `description` string in the tree, whatever the nesting (properties, items, oneOf)
 function descriptionsIn(node: unknown, path: string, into: Walked[]): void {
   if (Array.isArray(node)) {
     node.forEach((each, index) => descriptionsIn(each, `${path}[${index}]`, into))
@@ -56,7 +57,7 @@ function descriptionsIn(node: unknown, path: string, into: Walked[]): void {
   }
 }
 
-// WHY: collect every string value (and every key) in the tree
+// Why: collect every string value (and every key) in the tree
 function stringsIn(node: unknown, path: string, into: Walked[], skipKey?: string): void {
   if (typeof node === 'string') {
     into.push({ path, text: node })
@@ -84,8 +85,12 @@ const commandsSchema = readJson(COMMANDS_SCHEMA_FILE)
 
 const tools: { name: string; description: string; inputSchema: unknown }[] = descriptions.tools
 const memberRows: { name: string; carries: { en: string[] } }[] = members.members.rows
-const commandRows: { name: string; carries: { en: string[] } }[] = commands.rows
+// Why: a row whose manuscript says agent: false (CM-120) is a screen-only command the AI never sees (CR-919).
+const commandRows: { name: string; carries: { en: string[] } }[] = commands.rows.filter(
+  (row: { agent?: boolean }) => row.agent !== false,
+)
 
+// Spec: T-107, T-108, AG-12
 describe('CR-796 slice 3 -- tool descriptions are English and hold no row id', () => {
   it('every spec member has a tool and every tool has a member (T-107)', () => {
     expect(tools.map((each) => each.name).sort()).toEqual(memberRows.map((each) => each.name).sort())
@@ -143,14 +148,14 @@ describe('CR-796 slice 3 -- the spec address is given once, in the initialize in
 })
 
 describe('CR-796 slice 3 -- grs-commands.schema.json reads English', () => {
-  // WHY: each oneOf entry names its command's definition by $ref (CR-806).
+  // Why: each oneOf entry names its command's definition by $ref (CR-806).
   const branches: any[] = commandsSchema.oneOf.map((one: any) => commandsSchema.$defs[one.$ref.replace('#/$defs/', '')])
 
   function kindOf(branch: any): string {
-    return branch.properties.kind.const
+    return branch.properties.type.const
   }
 
-  it('there is one branch per command row, matched by kind', () => {
+  it('there is one branch per command row, matched by type', () => {
     expect(branches.map(kindOf).sort()).toEqual(commandRows.map((each) => each.name).sort())
   })
 
@@ -193,12 +198,68 @@ describe('CR-796 slice 3 -- grs-commands.schema.json reads English', () => {
   })
 })
 
+// Spec: IMPS-2175
+const TASK_PROGRESS_SENTENCES = [
+  'A task reaches completion only when `actualStart` and `actualFinish` have values.',
+  '`actualStop` marks the last instant of actual work on an unfinished task.',
+  'Only a suspended task has `isSuspended` set to true.',
+]
+const PERCENT_SENTENCES = [
+  ...TASK_PROGRESS_SENTENCES,
+  'GRS calculates `actualToPlannedDurationPercent` as round(actual duration in minutes / planned duration in minutes * 100).',
+  'A finished task can have a value below or above 100.',
+  'When planned duration is zero, a finished task has a value of 100 and an unfinished task has a value of 0.',
+]
+const READ_TASKS_SENTENCES = [
+  ...PERCENT_SENTENCES,
+  'In the answer of `readTasks`, `progressStatus` is `finished` for a finished task.',
+]
+const OLD_PERCENT_COMPLETE_SENTENCE = 'To know whether a task is finished, check the actual finish, not `percentComplete`.'
+const OLD_ZERO_PLANNED_TIME_SENTENCE = 'Without planned working time, the value is 100 after actualFinish, else 0.'
+
+const erd = readJson('docs/spec/_source/erd.json') as {
+  readonly entities: readonly {
+    readonly name: string
+    readonly columns: readonly { readonly name: string; readonly schemaNote?: { readonly en: string } }[]
+  }[]
+}
+const percentCompleteColumn = erd.entities.find((entity) => entity.name === 'Task')
+  ?.columns.find((column) => column.name === 'percentComplete')
+const documentSchema = readJson('docs/spec/_source/grs-document.schema.json')
+
+// Spec: IMPS-2175
+describe('the descriptions of task progress', () => {
+  // Why: CR-949 took percentComplete out of GRS JSON, so the GRS JSON notes carry the percent sentences alone.
+  it('Task holds no percentComplete column in the manuscript or the schema', () => {
+    expect(percentCompleteColumn).toBeUndefined()
+    expect(Object.keys(documentSchema.$defs.Task.properties)).not.toContain('percentComplete')
+  })
+
+  it.each([
+    ['GRS JSON notes manuscript', members.schemaNotes.text.en.join('\n'), PERCENT_SENTENCES],
+    ['Relay GRS JSON notes', descriptions.schemaNotes, PERCENT_SENTENCES],
+    ['readTasks manuscript', memberRows.find((member) => member.name === 'readTasks')?.carries.en.join('\n'), READ_TASKS_SENTENCES],
+    ['Relay readTasks', tools.find((tool) => tool.name === 'readTasks')?.description, READ_TASKS_SENTENCES],
+    ['readSearchRows manuscript', memberRows.find((member) => member.name === 'readSearchRows')?.carries.en.join('\n'), PERCENT_SENTENCES],
+    ['Relay readSearchRows', tools.find((tool) => tool.name === 'readSearchRows')?.description, PERCENT_SENTENCES],
+    ['setTaskProgressStatus manuscript', commandRows.find((row) => row.name === 'setTaskProgressStatus')?.carries.en.join('\n'), TASK_PROGRESS_SENTENCES],
+    ['setTaskProgressStatus schema', commandsSchema.$defs.setTaskProgressStatus.description, TASK_PROGRESS_SENTENCES],
+  ] as const)('%s gives each required sentence exactly once', (_name, description, requiredSentences) => {
+    expect(typeof description).toBe('string')
+    for (const sentence of requiredSentences) {
+      expect(description.split(sentence), sentence).toHaveLength(2)
+    }
+    expect(description).not.toContain(OLD_PERCENT_COMPLETE_SENTENCE)
+    expect(description).not.toContain(OLD_ZERO_PLANNED_TIME_SENTENCE)
+  })
+})
+
 describe('CR-796 slice 3 -- the printed tables stay Japanese', () => {
   it('tbl-agent-api-members.md still holds its Japanese words', () => {
     expect(readText('docs/spec/_assets/tbl-agent-api-members.md')).toContain('一括の書き込み')
   })
 
   it('tbl-document-commands.md still holds its Japanese words', () => {
-    expect(readText('docs/spec/_assets/tbl-document-commands.md')).toContain('文書名を変える')
+    expect(readText('docs/spec/_assets/tbl-document-commands.md')).toContain('文書の基本情報（文書名')
   })
 })

@@ -1,4 +1,4 @@
-// CR-429: children read in any order across names, same-name order kept, written in the order pj15 declares.
+// File: cr-429-mr-1-mr-2-ex-10-child-order.test: CR-429: children read in any order across names, same-name order kept, written in the order pj15 declares.
 
 import { describe, expect, it } from 'vitest'
 
@@ -13,7 +13,7 @@ import {
   mspdiText,
   node,
   nodeAt,
-  normalizedMspdi,
+  normalizedRoundTrip,
   orderedMspdi,
   parseXml,
   reversedByName,
@@ -23,32 +23,34 @@ import {
   type XmlNode,
 } from '../unit/cr-429-mspdi-schema'
 
-const MR_1_ANY_ORDER = '同じ親の下で、名前の違う子の順を問わずに読むこと（MUST）。'
+const MR_1_ANY_ORDER = '`GRS` は、同じ親の下の名前の違う子を、順を問わずに読むこと。'
 
-const MR_1_NOT_REFUSED = '⛔ 順が公式スキーマと違うことを理由に拒んではならない（MUST NOT）'
+const MR_1_NOT_REFUSED = '`GRS` は、子の順が公式スキーマと違うことを理由に MSPDI を拒まないこと'
 
-const MR_2_SAME_NAME = '同じ名前の子が繰り返すときは、その順を保って読むこと（MUST）'
+const MR_2_SAME_NAME = '同じ親の下で同じ名前の子が繰り返すとき、`GRS` は、繰り返す子を、出てきた順を保って読むこと'
 
 const EX_10_SEQUENCE =
-  '書き出す要素の子を、pj15 の `xsd:sequence` の順に並べること（MUST）—— `GRS` が値を書く要素も、持ち回る要素の中も同じである。'
+  '`GRS` は、エクスポートする要素の子を、pj15 の `xsd:sequence` の順に並べること —— `GRS` が値を書く要素も、持ち回る要素の中も同じである。'
 
-const EX_10_ALL = '`xsd:all` の親では順は問われないので、取り込んだ順を保つこと（MUST）。'
+const EX_10_ALL = '`xsd:all` の親の子をエクスポートするとき、`GRS` は、インポートした順を保つこと —— `xsd:all` の親では順は問われない。'
 
-const EX_10_UNKNOWN = 'どちらのスキーマにも無い要素は、取り込んだときに直前にあった要素の直後に置くこと（MUST）。'
+const EX_10_UNKNOWN = '`GRS` は、どちらのスキーマにも無い要素を、インポートしたときに直前にあった要素の直後に置くこと。'
 
 const EX_10_TASK_GROUP_CHILD =
-  '⚠️ 例外 —— `GRS` が自分の列として持つ要素（表 T-058 の `carry` を持つ `Project`・`Task` など）の直下では、' +
-  'どちらのスキーマにも無い子を、どちらかのスキーマにある持ち回る兄弟のうち、取り込んだときに前にあった最後のものの直後に置くこと（MUST）' +
+  '例外として、`GRS` が自分の列として持つ要素（表 T-058 の `passthrough` を持つ `Project`・`Task` など）の直下に子を書くとき、`GRS` は、' +
+  'どちらのスキーマにも無い子を、どちらかのスキーマにある持ち回る兄弟のうち、インポートしたときに前にあった最後のものの直後に置くこと ' +
   '—— 順を見るのは同じ種類の兄弟であり、葉は葉と、子を持つ要素は子を持つ要素と見る。'
 
 const EX_10_TASK_GROUP_CHILD_ENDS =
-  '前に無ければ後にあった最初のものの直前に、前にも後にも無ければ親の末尾に置き、同じ所に置く子どうしは取り込んだ順を保つこと（MUST）。'
+  'インポートしたときに前に持ち回る兄弟が無かったとき、`GRS` は、どちらのスキーマにも無い子を、後にあった最初の持ち回る兄弟の直前に置くこと。' +
+  'インポートしたときに前にも後にも持ち回る兄弟が無かったとき、`GRS` は、どちらのスキーマにも無い子を親の末尾に置くこと。' +
+  '`GRS` は、同じ所に置く子どうしでは、インポートした順を保つこと。'
 
 const PROBE = 'GrsProbeMark'
 
 const SECOND_PROBE = 'GrsProbeSecond'
 
-// WHY: every leaf of such a Task is a column GRS reads (table T-058) or a value it makes on write (table T-059),
+// Why: every leaf of such a Task is a column GRS reads (table T-058) or a value it makes on write (table T-059),
 // so its carry holds no leaf at all.
 const READ_OR_MADE: readonly string[] = ['UID', 'ID', 'Name', 'OutlineNumber', 'OutlineLevel', 'Start', 'Finish', 'Milestone', 'Summary']
 
@@ -107,6 +109,7 @@ function writtenTask2(root: Spec): XmlNode | null {
   return nodeAt(back, 'Tasks')?.children.find((each) => nodeAt(each, 'UID')?.text === '2') ?? null
 }
 
+// Spec: MR-1, MR-2, EX-10, T-265
 describe('the rows these cases answer to', () => {
   it('MR-1, MR-2, EX-10: the clauses are still where the cases found them', () => {
     expect(rowText('T-265', 'MR-1')).toContain(MR_1_ANY_ORDER)
@@ -122,6 +125,7 @@ describe('the rows these cases answer to', () => {
   })
 })
 
+// Spec: MR-1, EX-10, EX-1
 describe('MR-1 and EX-10 -- a file whose children are out of the declared order', () => {
   for (const [label, fixture, version] of [
     ['pj12', (): Spec => pj12Fixture({ outlineCodes: true }), 'pj12'],
@@ -150,11 +154,15 @@ describe('MR-1 and EX-10 -- a file whose children are out of the declared order'
   }
 })
 
+// Spec: MR-2
 describe('MR-2 -- children of one name keep the order they arrived in', () => {
-  it('MR-2: definitions, weekdays, working times, outline values, links and timephased rows come back in their order', () => {
+  // Spec: MR-2, NR-7, EX-52
+  // Why: EX-52 writes no TimephasedData back, so NR-7 leaves the timephased rows out of the comparison.
+  it('MR-2: definitions, weekdays, working times, outline values and links come back in their order', () => {
     const text = mspdiText(withSameNameReversed(pj12Fixture({ outlineCodes: true })))
     expect(text).toContain('<DayType>7</DayType>')
-    expect(normalizedMspdi(roundTrip(text))).toEqual(normalizedMspdi(text))
+    const pair = normalizedRoundTrip(text, roundTrip(text))
+    expect(pair.written).toEqual(pair.source)
   })
 
   it('MR-2: the order is the arrived one and not a sorted one -- the links of task 4 read 3 then 2', () => {
@@ -165,6 +173,7 @@ describe('MR-2 -- children of one name keep the order they arrived in', () => {
   })
 })
 
+// Spec: EX-10
 describe('EX-10 -- an xsd:all parent keeps the order its children arrived in', () => {
   it('EX-10: an outline code value whose children arrive reversed is written reversed', () => {
     const reversed = changedAt(pj12Fixture({ outlineCodes: true }), OUTLINE_VALUE, (children) => [...children].reverse())
@@ -184,6 +193,7 @@ describe('EX-10 -- an xsd:all parent keeps the order its children arrived in', (
   })
 })
 
+// Spec: EX-10
 describe('EX-10 -- an element neither schema declares stays after the element it followed', () => {
   it('EX-10: inside a custom field definition', () => {
     const text = mspdiText(withProbe(pj12Fixture(), DEFINITION, 'FieldName'))
@@ -192,11 +202,14 @@ describe('EX-10 -- an element neither schema declares stays after the element it
     expect(schemaFaults(back, 'pj12', [PROBE])).toEqual([])
   })
 
-  it('EX-10: inside a timephased row a task carries', () => {
-    const text = mspdiText(withProbe(pj12Fixture(), 'Project/Tasks/Task/TimephasedData', 'UID'))
+  // Spec: EX-10, EX-52
+  // Why: EX-52 writes no TimephasedData back, so the carried element of a task is its custom field value.
+  it('EX-10: inside a custom field value a task carries', () => {
+    const text = mspdiText(withProbe(pj12Fixture(), 'Project/Tasks/Task/ExtendedAttribute', 'FieldID'))
     const back = parseXml(roundTrip(text))
     const task = nodeAt(back, 'Tasks')?.children.find((each) => nodeAt(each, 'UID')?.text === '2') ?? null
-    expect(nextAfter(task === null ? null : nodeAt(task, 'TimephasedData'), 'UID')).toBe(PROBE)
+    expect(nextAfter(task === null ? null : nodeAt(task, 'ExtendedAttribute'), 'FieldID')).toBe(PROBE)
+    expect(task === null ? null : nodeAt(task, 'TimephasedData'), 'EX-52').toBeNull()
   })
 
   it('EX-10: inside an outline code', () => {
@@ -207,15 +220,18 @@ describe('EX-10 -- an element neither schema declares stays after the element it
   })
 })
 
+// Spec: EX-10, T-033
 describe('EX-10 -- under a row GRS holds, an undeclared child rides with the carried siblings of its own kind', () => {
   it('EX-10: the exception is still where the cases found it', () => {
     expect(rowText('T-033', 'EX-10')).toContain(EX_10_TASK_GROUP_CHILD)
     expect(rowText('T-033', 'EX-10')).toContain(EX_10_TASK_GROUP_CHILD_ENDS)
   })
 
+  // Spec: EX-10, EX-12
+  // Why: EX-12 writes Duration, so the first carried leaf after Name is DurationFormat.
   it('EX-10: under a Task, after its Name -- no carried leaf came before it, so just before the first after it', () => {
     const task = writtenTask2(withProbe(pj12Fixture(), 'Project/Tasks/Task', 'Name'))
-    expect(nextAfter(task, PROBE)).toBe('Duration')
+    expect(nextAfter(task, PROBE)).toBe('DurationFormat')
   })
 
   it('EX-10: under the Project, after its Title -- just after SaveVersion, the last carried leaf before it', () => {
@@ -246,7 +262,8 @@ describe('EX-10 -- under a row GRS holds, an undeclared child rides with the car
     const one = withProbe(pj12Fixture(), 'Project/Tasks/Task', 'Name')
     const two = changedAt(one, 'Project/Tasks/Task', (children) => insertedAfter(children, PROBE, leaf(SECOND_PROBE, 'kept')))
     const task = writtenTask2(two)
-    expect([nextAfter(task, PROBE), nextAfter(task, SECOND_PROBE)]).toEqual([SECOND_PROBE, 'Duration'])
+    // Why: EX-12 writes Duration, so the first carried leaf after Name is DurationFormat.
+    expect([nextAfter(task, PROBE), nextAfter(task, SECOND_PROBE)]).toEqual([SECOND_PROBE, 'DurationFormat'])
   })
 
   it('EX-10: an element with children, after a Name -- no carried element came before it, so before the first after', () => {

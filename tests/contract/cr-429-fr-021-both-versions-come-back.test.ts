@@ -1,6 +1,6 @@
-// CR-429: a pj12 file and a pj15 file each come back from an unedited round trip, valid and equal.
+// File: cr-429-fr-021-both-versions-come-back.test: CR-429: a pj12 file and a pj15 file each come back from an unedited round trip, valid and equal.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -11,6 +11,7 @@ import {
   holdsPj15OnlyElement,
   mspdiText,
   normalizedMspdi,
+  normalizedRoundTrip,
   parseXml,
   pathsIn,
   pj15OnlyPaths,
@@ -19,12 +20,17 @@ import {
   textAt,
 } from '../unit/cr-429-mspdi-schema'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
-const FR_021_READS_BY_T_265 = '**取り込むときの読み方は表 T-265 に従うこと（MUST）。**'
+// Spec: IMPS-878
+const FR_021_READS_BY_T_265 = '`GRS` は、表 T-265 と表 T-762 に従って MSPDI を読むこと。'
+
+// Spec: IMPS-878, NR-7
+const IMPS_878_REBUILT_ITEMS = '`GRS` は、表 T-762 で除く項目と表 T-033・表 T-764 で作り直すか省く項目を除き、持ち回った項目を元の値で書き戻すこと。'
+const NR_7_REBUILT_OUT = '表 T-762・表 T-764 と `FR-057` が補完、再計算、置き換え、出力の省略を定める項目も、入力と出力の原値の一致判定から外す。'
 
 const EX_1_BOTH_VERSIONS =
-  '書き出したものは、pj15 だけが持つ要素を含まないとき pj12 に、含むとき pj15 に妥当であること（MUST）。'
+  'エクスポートするものが pj15 だけが持つ要素を含まないとき、`GRS` は、エクスポートするものを pj12 に妥当にすること。エクスポートするものが pj15 だけが持つ要素を含むとき、`GRS` は、エクスポートするものを pj15 に妥当にすること。'
 
 const NR_6_NAMES = '名前の違う子どうしの順は比べない。'
 
@@ -43,6 +49,8 @@ function roundTrip(text: string): string {
 describe('the rows these cases answer to', () => {
   it('FR-021, EX-1, NR-6: the clauses are still where the cases found them', () => {
     expect(REQUIREMENTS).toContain(FR_021_READS_BY_T_265)
+    expect(REQUIREMENTS).toContain(IMPS_878_REBUILT_ITEMS)
+    expect(rowText('T-228', 'NR-7')).toContain(NR_7_REBUILT_OUT)
     expect(rowText('T-033', 'EX-1')).toContain(EX_1_BOTH_VERSIONS)
     expect(rowText('T-228', 'NR-6')).toContain(NR_6_NAMES)
     expect(rowText('T-228', 'NR-6')).toContain(NR_6_SAME_NAME)
@@ -71,7 +79,20 @@ describe('FR-021 -- a pj12 file, read and written without an edit', () => {
 
   it('FR-021, NR-6: comes back equal to the file once T-228 has normalized both', () => {
     const text = mspdiText(pj12Fixture())
-    expect(normalizedMspdi(roundTrip(text))).toEqual(normalizedMspdi(text))
+    const pair = normalizedRoundTrip(text, roundTrip(text))
+    expect(pair.written).toEqual(pair.source)
+  })
+
+  // Spec: NR-7, EX-11, EX-50, IMPS-878
+  it('NR-7: a Contact or a constraint lost from an unmoved leaf task is still seen, as only EX-11 targets and parents rebuild them', () => {
+    const text = mspdiText(pj12Fixture()).replace('<Name>Spans</Name>', '<Name>Spans</Name><Contact>Kim</Contact>')
+    const back = roundTrip(text)
+    expect(back, 'premise: the leaf keeps its Contact').toContain('<Contact>Kim</Contact>')
+    expect(back, 'premise: the unmoved task keeps its constraint').toContain('<ConstraintType>4</ConstraintType>')
+    for (const lost of [back.replace('<Contact>Kim</Contact>', ''), back.replace('<ConstraintType>4</ConstraintType>', '<ConstraintType>0</ConstraintType>')]) {
+      const pair = normalizedRoundTrip(text, lost)
+      expect(pair.written).not.toEqual(pair.source)
+    }
   })
 
   it('DV-2: SaveVersion comes back as it arrived', () => {
@@ -86,7 +107,8 @@ describe('FR-021 -- a pj12 file, read and written without an edit', () => {
 
   it('FR-021, NR-6 (DFC-563): the OutlineCode file comes back equal as well', () => {
     const text = mspdiText(pj12Fixture({ outlineCodes: true }))
-    expect(normalizedMspdi(roundTrip(text))).toEqual(normalizedMspdi(text))
+    const pair = normalizedRoundTrip(text, roundTrip(text))
+    expect(pair.written).toEqual(pair.source)
   })
 })
 
@@ -108,7 +130,8 @@ describe('FR-021 -- a pj15 file holding every element pj15 adds, read and writte
 
   it('FR-021, NR-6: comes back equal to the file once T-228 has normalized both', () => {
     const text = mspdiText(pj15Fixture())
-    expect(normalizedMspdi(roundTrip(text))).toEqual(normalizedMspdi(text))
+    const pair = normalizedRoundTrip(text, roundTrip(text))
+    expect(pair.written).toEqual(pair.source)
   })
 
   it('DV-2: SaveVersion 14 comes back as it arrived', () => {

@@ -39,7 +39,7 @@
    "row": "SK-2",
    "keys": [
     [
-     "Ctrl",
+     "{primaryModifier}",
      "A"
     ]
    ],
@@ -75,7 +75,7 @@
    "row": "SK-4",
    "keys": [
     [
-     "Ctrl",
+     "{primaryModifier}",
      "C"
     ]
    ],
@@ -92,7 +92,7 @@
    "row": "SK-5",
    "keys": [
     [
-     "Ctrl",
+     "{primaryModifier}",
      "V"
     ]
    ],
@@ -141,7 +141,7 @@
    "row": "SK-11",
    "keys": [
     [
-     "Ctrl",
+     "{primaryModifier}",
      "S"
     ]
    ],
@@ -158,7 +158,7 @@
    "row": "SK-21",
    "keys": [
     [
-     "Ctrl",
+     "{primaryModifier}",
      "R"
     ]
    ],
@@ -223,11 +223,11 @@
    "row": "BF-1",
    "keys": [
     [
-     "Ctrl",
+     "{primaryModifier}",
      "+"
     ],
     [
-     "Ctrl",
+     "{primaryModifier}",
      "-"
     ]
    ],
@@ -244,7 +244,7 @@
    "row": "BF-2",
    "keys": [
     [
-     "Ctrl",
+     "{primaryModifier}",
      "0"
     ]
    ],
@@ -309,7 +309,7 @@
    "row": "IC-1",
    "keys": [
     [
-     "Ctrl",
+     "{primaryModifier}",
      "O"
     ]
    ],
@@ -328,7 +328,7 @@
    "row": "IC-2",
    "keys": [
     [
-     "Ctrl",
+     "{primaryModifier}",
      "Shift",
      "E"
     ]
@@ -422,7 +422,7 @@
    "row": "IC-104",
    "keys": [
     [
-     "Ctrl",
+     "{primaryModifier}",
      "Shift",
      "-"
     ]
@@ -442,7 +442,7 @@
    "row": "IC-105",
    "keys": [
     [
-     "Ctrl",
+     "{primaryModifier}",
      "Shift",
      "+"
     ]
@@ -518,7 +518,7 @@
    "row": "IC-14",
    "keys": [
     [
-     "Alt",
+     "{alternateModifier}",
      "-"
     ]
    ],
@@ -537,7 +537,7 @@
    "row": "IC-15",
    "keys": [
     [
-     "Alt",
+     "{alternateModifier}",
      "+"
     ]
    ],
@@ -584,7 +584,7 @@
    "row": "IC-5",
    "keys": [
     [
-     "Ctrl",
+     "{primaryModifier}",
      "Z"
     ]
    ],
@@ -603,11 +603,11 @@
    "row": "IC-6",
    "keys": [
     [
-     "Ctrl",
+     "{primaryModifier}",
      "Y"
     ],
     [
-     "Ctrl",
+     "{primaryModifier}",
      "Shift",
      "Z"
     ]
@@ -627,7 +627,7 @@
    "row": "IC-117",
    "keys": [
     [
-     "Ctrl",
+     "{primaryModifier}",
      "F"
     ]
    ],
@@ -776,6 +776,34 @@
    "press": null,
    "glyphs": [
     "IC-74"
+   ],
+   "note": null
+  },
+  {
+   "kind": "item",
+   "column": "HC-4",
+   "block": "Task Group Panel",
+   "segment": null,
+   "table": "T-109",
+   "row": "IC-173",
+   "keys": null,
+   "press": null,
+   "glyphs": [
+    "IC-173"
+   ],
+   "note": null
+  },
+  {
+   "kind": "item",
+   "column": "HC-4",
+   "block": "Task Group Panel",
+   "segment": null,
+   "table": "T-109",
+   "row": "IC-172",
+   "keys": null,
+   "press": null,
+   "glyphs": [
+    "IC-172"
    ],
    "note": null
   },
@@ -1304,7 +1332,7 @@
    "row": "IC-44",
    "keys": [
     [
-     "Ctrl",
+     "{primaryModifier}",
      "Shift",
      "D"
     ]

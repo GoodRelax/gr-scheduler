@@ -1,4 +1,4 @@
-// CR-772 spec-only cases: while a task group is carried, the screen draws the line, the ground and the copy (HF-15, S-213, S-215, S-599).
+// File: cr-772-hf-15-the-drop-is-drawn-while-carrying.contract.test: CR-772 spec-only cases: while a task group is carried, the screen draws the line, the ground and the copy (HF-15, S-213, S-215, S-599).
 
 import { describe, expect, it } from 'vitest'
 
@@ -6,16 +6,16 @@ import { taskGroupPanelFromSchedule } from '../../src/adapter/screen-renderer/ta
 import type { ScreenViewReadings, TaskGroupPanel } from '../../src/adapter/screen-renderer/screen-renderer'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { PAINT } from '../../src/framework/dom-screen-surface/dom-screen-surface'
-import { fillTaskGroupGrabCues, fillTaskGroupTitleTree } from '../../src/framework/dom-screen-surface/task-group-panel-drawing'
+import { fillTaskGroupGrabCues, fillTaskGroupTitleTree, taskGroupTitleTreeHoldsOf } from '../../src/framework/dom-screen-surface/task-group-panel-drawing'
 import { emptyScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { stage, type FakeElement } from '../fixtures/fake-browser'
 import { numberIn, rowOf } from '../unit/cr-541-stage'
 import * as clause from './cr-772-clauses'
-import { REQUIREMENTS, S_213, S_599, boxesOf, documentOf, landingAt, under } from './cr-772-stage'
+import { REQUIREMENTS, S_213, S_599, boxesOf, documentOf, grabPlacementAt, under } from './cr-772-stage'
 
 const S_215 = numberIn(rowOf('T-206', 'S-215').by['既定'] ?? '')
-const DROP_LINE_ROLE = 'Task Group Drop Line'
-const GRAB_COPY_ROLE = 'Task Group Grab Copy'
+const DROP_LINE_ROLE = 'Drop Line'
+const GRAB_COPY_ROLE = 'Drag Copy'
 const POINTER = { x: 250, y: 180 }
 
 describe('CR-772 -- the manuscript these cases are driven by', () => {
@@ -45,21 +45,21 @@ const READINGS = {
   themeHue: 214,
   selectedTaskGroupIds: [],
   selectedResourceUids: [],
-  notices: [],
+  notifications: [],
   confirmation: null,
   taskGroupBoxes: boxesOf(),
   scrollExtent: { contentWidth: 0, contentHeight: 0, visibleHeight: 0 },
 } as unknown as ScreenViewReadings
 
-type Landing = ReturnType<typeof landingAt>
+type Placement = ReturnType<typeof grabPlacementAt>
 
-function panelFor(heldId: string | null, landing: Landing): TaskGroupPanel {
+function panelFor(heldId: string | null, placement: Placement): TaskGroupPanel {
   const document = documentOf()
   const readings = {
     ...READINGS,
-    taskGroupGrabbedAt: heldId === null ? null : { taskGroupId: heldId, landing },
+    taskGroupGrabbedAt: heldId === null ? null : { taskGroupId: heldId, placement },
   } as unknown as ScreenViewReadings
-  return taskGroupPanelFromSchedule(document.schedule, document.documentSettings, emptySelection(), emptyScreenSession, readings)
+  return taskGroupPanelFromSchedule(document.scheduleData, document.documentSettings ?? {}, emptySelection(), emptyScreenSession, readings)
 }
 
 const heldIdsOf = (panel: TaskGroupPanel): readonly string[] =>
@@ -67,24 +67,25 @@ const heldIdsOf = (panel: TaskGroupPanel): readonly string[] =>
 
 const NAME_OF_A2 = 'row 5'
 
+// Spec: HF-15
 describe('HF-15 -- the panel describes the drop while a task group is carried', () => {
-  const landing = landingAt('A2', 1, under('B1'))
+  const placement = grabPlacementAt('A2', 1, under('B1'))
 
   it('marks the held task group and its drawn descendants, and no other row, as held', () => {
-    expect(heldIdsOf(panelFor('A2', landing))).toEqual(['A2', 'A2a'])
-    expect(heldIdsOf(panelFor('B', landing))).toEqual(['B', 'B1'])
+    expect(heldIdsOf(panelFor('A2', placement))).toEqual(['A2', 'A2a'])
+    expect(heldIdsOf(panelFor('B', placement))).toEqual(['B', 'B1'])
   })
 
   it('carries the line at the chosen gap and indent', () => {
-    expect(landing).not.toBeNull()
-    expect(panelFor('A2', landing).dropCue).toEqual({
-      lineY: landing?.gapY,
-      lineIndentPx: landing?.lineIndentPx,
+    expect(placement).not.toBeNull()
+    expect(panelFor('A2', placement).dropCue).toEqual({
+      lineY: placement?.gapY,
+      lineIndentPx: placement?.lineIndentPx,
     })
   })
 
   it('names the copy after the held task group', () => {
-    expect(panelFor('A2', landing).grabCopy?.name).toContain(NAME_OF_A2)
+    expect(panelFor('A2', placement).grabCopy?.name).toContain(NAME_OF_A2)
   })
 
   it('has nothing held, no line and no copy when nothing is carried', () => {
@@ -94,7 +95,7 @@ describe('HF-15 -- the panel describes the drop while a task group is carried', 
     expect(panel.grabCopy ?? null).toBeNull()
   })
 
-  it('has no line, and still a copy, when there is no landing', () => {
+  it('has no line, and still a copy, when there is no placement', () => {
     const panel = panelFor('A', null)
     expect(panel.dropCue ?? null).toBeNull()
     expect(panel.grabCopy).not.toBeNull()
@@ -107,12 +108,12 @@ const px = (style: string, property: string): number => {
   return Number(found[1])
 }
 
-// WHY: the rows and the cue layer side by side, so a case can look for a line or a copy in either.
+// Why: the rows and the cue layer side by side, so a case can look for a line or a copy in either.
 function treeOf(panel: TaskGroupPanel): { readonly children: FakeElement[] } {
   const built = stage()
   const tree = built.host.createElement('div') as unknown as FakeElement
   const cues = built.host.createElement('div') as unknown as FakeElement
-  fillTaskGroupTitleTree(built.host, tree as unknown as HTMLElement, panel, new Map<string, HTMLElement>())
+  fillTaskGroupTitleTree(built.host, tree as unknown as HTMLElement, panel, new Map<string, HTMLElement>(), taskGroupTitleTreeHoldsOf())
   fillTaskGroupGrabCues(built.host, cues as unknown as HTMLElement, tree as unknown as HTMLElement, panel)
   return { children: [...tree.children, ...cues.children] }
 }
@@ -125,9 +126,10 @@ const rowOf2 = (tree: { readonly children: FakeElement[] }, id: string): FakeEle
 }
 const styleOf = (element: FakeElement): string => element.getAttribute('style') ?? ''
 
+// Spec: HF-15, S-213, S-215, S-599
 describe('HF-15 -- the drop is drawn: line, ground, copy', () => {
-  const landing = landingAt('B', 2, under('A2a'))
-  const panel = panelFor('B', landing)
+  const placement = grabPlacementAt('B', 2, under('A2a'))
+  const panel = panelFor('B', placement)
   const tree = treeOf(panel)
   const panelBox = panel.titles[0]?.box
 
@@ -137,8 +139,8 @@ describe('HF-15 -- the drop is drawn: line, ground, copy', () => {
     expect(lines).toHaveLength(1)
     const style = styleOf(lines[0] as FakeElement)
     expect(px(style, 'height')).toBe(S_213)
-    expect(px(style, 'top') + px(style, 'height') / 2).toBeCloseTo(landing?.gapY ?? NaN, 6)
-    expect(px(style, 'left')).toBeCloseTo((panelBox?.x ?? NaN) + (landing?.lineIndentPx ?? NaN), 6)
+    expect(px(style, 'top') + px(style, 'height') / 2).toBeCloseTo(placement?.gapY ?? NaN, 6)
+    expect(px(style, 'left')).toBeCloseTo((panelBox?.x ?? NaN) + (placement?.lineIndentPx ?? NaN), 6)
     expect(px(style, 'left') + px(style, 'width')).toBeCloseTo((panelBox?.x ?? NaN) + (panelBox?.width ?? NaN), 6)
     expect(style).toContain(PAINT.heldTaskGroup)
   })

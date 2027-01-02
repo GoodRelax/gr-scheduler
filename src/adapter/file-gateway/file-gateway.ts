@@ -1,22 +1,33 @@
-// Reads and writes document files through the FileStore seam.
+// File: FileGateway: Reads and writes document files through the FileStore seam.
 // @unit      UF-41   (docs/spec/05-07-design.md, table T-075)
 // @component FileGateway, layer Adapter (table T-062)
-// @purity    semi-pure-b
+// @purity    semi-pure-mutable
 // @publishes table T-064 row PI-22
 
 import type {
+  ChangedFileAsk,
   ChosenFileWrite,
   ChosenWriteDestination,
   FileStore,
-  FileStoreFault,
   FileStoreFaultReason,
-  FileWriting,
-  OpenedFileContent,
   OpenedFileState,
   OpenRoute,
 } from './file-store'
+import {
+  bytesOfContent,
+  destinationIdentity,
+  fault,
+  faultOfStore,
+  isDestinationAlreadyThere,
+  isRoundTripForm,
+  isSameDocument,
+  openedOf,
+  savingOfWriting,
+  textOfBytes,
+} from './file-gateway-results'
 
 export type {
+  ChangedFileAsk,
   ChosenFileWrite,
   ChosenWriteDestination,
   FileReading,
@@ -71,6 +82,8 @@ export type DocumentFileSaveRequest =
       readonly destination: 'openedFile'
       readonly content: SaveFileContent
       readonly form: SaveFileForm
+      // Spec: IMPS-2140, QN-21
+      readonly confirmChangedOverwrite: ChangedFileAsk
     }
   | ChosenFileSaveRequest
 
@@ -83,108 +96,17 @@ export interface ChosenFileSaveRequest {
   readonly identity: DocumentIdentity
   projectIdentityFromText(text: string): ProjectIdentity | null
   confirmOverwrite(): Promise<boolean>
+  // Spec: IMPS-2141, QN-21
+  confirmChangedOverwrite: ChangedFileAsk
 }
 
 export type DocumentFileSaving =
   | { readonly ok: true; readonly openedFile: OpenedFileState }
   | { readonly ok: false; readonly fault: DocumentFileFault }
 
-// see SX-1, SX-2, FR-060, IO-2
-const ROUND_TRIP_FORMS: readonly SaveFileForm[] = ['IO-2']
 
-/** @purity pure */
-function isRoundTripForm(form: SaveFileForm): boolean {
-  return ROUND_TRIP_FORMS.includes(form)
-}
-
-/** @purity pure */
-function bytesOfContent(content: SaveFileContent): Uint8Array {
-  return 'text' in content ? new TextEncoder().encode(content.text) : content.bytes
-}
-
-// TRAP: ignoreBOM keeps a leading BOM for the codecs to drop; change them together.
-/** @purity pure */
-function textOfBytes(
-  bytes: Uint8Array,
-): { readonly ok: true; readonly text: string } | { readonly ok: false; readonly what: string } {
-  const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true })
-  try {
-    return { ok: true, text: decoder.decode(bytes) }
-  } catch (why) {
-    return { ok: false, what: why instanceof Error ? why.message : String(why) }
-  }
-}
-
-/** @purity pure */
-function fault(reason: DocumentFileFaultReason, what: string): DocumentFileFault {
-  return { reason, what }
-}
-
-/** @purity pure */
-function faultOfStore(storeFault: FileStoreFault): DocumentFileFault {
-  return fault(storeFault.reason, storeFault.what)
-}
-
-/** @purity pure */
-function savingOfWriting(writing: FileWriting): DocumentFileSaving {
-  return writing.ok
-    ? { ok: true, openedFile: writing.openedFile }
-    : { ok: false, fault: faultOfStore(writing.fault) }
-}
-
-/** @purity pure */
-function openedOf(file: OpenedFileContent, text: string): OpenedDocumentFile {
-  return { text, byteLength: file.bytes.byteLength, fileName: file.fileName }
-}
-
-// see DI-1, DI-2
-/** @purity pure */
-function isSameDocument(here: DocumentIdentity, there: DocumentIdentity): boolean {
-  const isEitherProjectUnnamed =
-    here.projectName === null ||
-    here.projectId === null ||
-    there.projectName === null ||
-    there.projectId === null
-  if (isEitherProjectUnnamed) return false
-  if (here.fileName === null || there.fileName === null) return false
-
-  return (
-    here.fileName === there.fileName &&
-    here.projectName === there.projectName &&
-    here.projectId === there.projectId
-  )
-}
-
-// see DI-6
-// WHY: judged by byte count, not by arm: a file a chooser just created looks empty.
-/** @purity pure */
-function isDestinationAlreadyThere(destination: ChosenWriteDestination): boolean {
-  return destination.kind === 'occupied' && destination.bytes.byteLength > 0
-}
-
-// see DI-3
-/** @purity pure */
-function destinationIdentity(
-  destination: ChosenWriteDestination,
-  projectIdentityFromText: (text: string) => ProjectIdentity | null,
-): DocumentIdentity | null {
-  if (destination.kind === 'empty') return null
-
-  const decoded = textOfBytes(destination.bytes)
-  if (!decoded.ok) return null
-
-  const project = projectIdentityFromText(decoded.text)
-  if (project === null) return null
-
-  return {
-    fileName: destination.fileName,
-    projectName: project.projectName,
-    projectId: project.projectId,
-  }
-}
-
-// see OP-2, OP-11
-/** @purity semi-pure-b */
+// Spec: OP-2, OP-11
+/** @purity semi-pure-mutable */
 export async function openDocumentFile(
   store: FileStore,
   route: OpenRoute,
@@ -202,7 +124,7 @@ export async function openDocumentFile(
   }
 }
 
-// see T-227
+// Spec: IMPS-1052
 /** @purity non-pure */
 async function askToWriteOver(
   request: ChosenFileSaveRequest,
@@ -216,7 +138,7 @@ async function askToWriteOver(
   return await request.confirmOverwrite()
 }
 
-// see FR-060, FR-096
+// Spec: FR-060, FR-096, IMPS-969, IMPS-2140, IMPS-2141
 /** @purity non-pure */
 export async function saveDocumentFile(
   store: FileStore,
@@ -229,9 +151,10 @@ export async function saveDocumentFile(
       bytes,
       suggestedFileName: request.suggestedFileName,
       extension: request.extension,
-      shouldBecomeOpenedFile: isRoundTripForm(request.form),
-      // WHY: asked by the store once the destination is open, so it is read only once.
+      isBecomingOpenedFile: isRoundTripForm(request.form),
+      // Why: asked by the store once the destination is open, so it is read only once.
       askToWriteOver: (destination) => askToWriteOver(request, destination),
+      askToWriteOverChange: request.confirmChangedOverwrite,
     }
     return savingOfWriting(await store.writeChosenFile(write))
   }
@@ -245,13 +168,13 @@ export async function saveDocumentFile(
       ),
     }
   }
-  return savingOfWriting(await store.overwriteOpenedFile(bytes))
+  return savingOfWriting(await store.overwriteOpenedFile(bytes, request.confirmChangedOverwrite))
 }
 
 // <generated -- do not edit by hand>
 // Single source of truth:
 //   docs/spec/01-04-requirements.md (table T-024)
 // Rebuild: npm run gen   ||   npm run gen:check fails on drift.
-// see T-024, FR-096
+// Spec: T-024, FR-096
 export type SaveFileForm = 'IO-2' | 'IO-1' | 'IO-7' | 'IO-3' | 'IO-4'
 // </generated>

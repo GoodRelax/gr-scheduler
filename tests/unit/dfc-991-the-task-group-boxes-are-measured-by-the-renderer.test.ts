@@ -1,6 +1,6 @@
-// DFC-991: the drawn task group boxes of the Task Group Panel are published by ScreenRenderer (PI-37) and are the boxes the screen draws (SC-1, FR-098).
+// File: dfc-991-the-task-group-boxes-are-measured-by-the-renderer.test: DFC-991: the drawn task group boxes of the Task Group Panel are published by ScreenRenderer (PI-37) and are the boxes the screen draws (SC-1, FR-098).
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -9,7 +9,7 @@ import * as screenRenderer from '../../src/adapter/screen-renderer/screen-render
 import { unbroken } from '../contract/spec-table'
 import { taskGroupDocument, shell, type ShellBench } from './cr-541-stage'
 
-const PUBLISHED = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-published-entries.md'), 'utf8'))
+const PUBLISHED = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-published-entries.md'), 'utf8'))
 
 const benches: ShellBench[] = []
 afterEach(() => {
@@ -18,11 +18,12 @@ afterEach(() => {
 
 const piRow = (id: string): string => PUBLISHED.split('\n').find((line) => line.startsWith(`| ${id} |`)) ?? ''
 
-describe('PI-37 (DFC-991) -- ScreenRenderer publishes drawnTaskGroupBoxesOf', () => {
-  it('table T-064 lists drawnTaskGroupBoxesOf on the ScreenRenderer row, and the component exports it', () => {
+// Spec: PI-37, T-064, SC-1, FR-098
+describe('PI-37 (DFC-991) -- ScreenRenderer publishes onScreenTaskGroupBoxesOf', () => {
+  it('table T-064 lists onScreenTaskGroupBoxesOf on the ScreenRenderer row, and the component exports it', () => {
     expect(piRow('PI-37')).toContain('ScreenRenderer')
-    expect(PUBLISHED).toContain('drawnTaskGroupBoxesOf')
-    expect(typeof (screenRenderer as Record<string, unknown>)['drawnTaskGroupBoxesOf']).toBe('function')
+    expect(PUBLISHED).toContain('onScreenTaskGroupBoxesOf')
+    expect(typeof (screenRenderer as Record<string, unknown>)['onScreenTaskGroupBoxesOf']).toBe('function')
   })
 
   it('SC-1 / FR-098: the boxes it measures are the boxes the Task Group Panel draws for the same frame', () => {
@@ -30,7 +31,7 @@ describe('PI-37 (DFC-991) -- ScreenRenderer publishes drawnTaskGroupBoxesOf', ()
     benches.push(built)
     const frame = built.loop.current()
     expect(frame, 'premise: a frame was drawn').not.toBeNull()
-    const measured = screenRenderer.drawnTaskGroupBoxesOf(frame!.layout, frame!.regions)
+    const measured = screenRenderer.onScreenTaskGroupBoxesOf(frame!.layout, frame!.regions)
     expect(measured.map((one) => one.taskGroupId)).toEqual(['g1', 'g2', 'g3'])
     const drawn = built.last().taskGroupPanel.titles
     for (const one of measured) {

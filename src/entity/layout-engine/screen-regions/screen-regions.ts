@@ -1,4 +1,4 @@
-// ScreenRegions: the rectangles the screen is divided into.
+// File: ScreenRegions: the rectangles the screen is divided into.
 // @unit      UF-58   (docs/spec/05-07-design.md, table T-075)
 // @component ScreenRegions, layer layoutEngine (table T-062)
 // @purity    pure
@@ -6,10 +6,16 @@
 
 import {
   SETTINGS_CONSTANTS,
-  SETTINGS_DEFAULTS,
+  SETTINGS_DERIVED,
+  dayWidthPxOf,
+  displayScaleRatioOf,
+  isTimeOfDayVisibleOf,
+  taskGroupPanelWidthPxOf,
+  type DisplayScaleRatio,
   type DocumentSettings,
   type DrawnSettings,
 } from '../../document-model/document-settings/document-settings'
+import { timeZoneKeyOf } from '../../document-model/schedule/schedule'
 
 export interface ScreenRect {
   readonly x: number
@@ -23,7 +29,7 @@ export interface ScreenEnvironment {
   readonly height: number
   readonly appHeaderHeight: number
   readonly scrollbarThickness: number
-  readonly propertyPanelWidth: number
+  readonly propertiesPanelWidthPx: number
   readonly topBandHeight?: number
 }
 
@@ -33,13 +39,13 @@ export interface ScreenRegions {
   readonly taskGroupPanel: ScreenRect
   readonly timeRuler: ScreenRect
   readonly propertiesPanel: ScreenRect
-  readonly taskGroupArea: ScreenRect
+  readonly taskGroupLanes: ScreenRect
 }
 
 export type RegionName = keyof ScreenRegions | null
 
 const INNER_FIRST = [
-  'taskGroupArea',
+  'taskGroupLanes',
   'timeRuler',
   'taskGroupPanel',
   'propertiesPanel',
@@ -53,44 +59,70 @@ function rect(x: number, y: number, width: number, height: number): ScreenRect {
 }
 
 /** @purity pure */
-function rectHoldsPoint(area: ScreenRect, x: number, y: number): boolean {
+export function rectHoldsPoint(area: ScreenRect, x: number, y: number): boolean {
   return x >= area.x && x < area.x + area.width && y >= area.y && y < area.y + area.height
 }
 
-// see FR-039, T-252
-// TRAP: never answer a non-finite ratio. Callers multiply with it directly, and a NaN
+// Spec: FR-039, T-252, IMPS-1223, IMPS-1228, IMPS-1202
+// Trap: never answer a non-finite ratio. Callers multiply with it directly, and a NaN
 // would travel silently -- as a refused panel drag, or as a shape drawn nowhere.
 /** @purity pure */
-export function displayRatioOf(settings: DocumentSettings): number {
-  return displayScaleFractionOf(settings) * NOT_STORED_DISPLAY_SCALE_BASE['S-236']
+export function displayRatioOf(settings: Pick<DocumentSettings, 'displayScaleRatio'>): number {
+  return displayScaleRatioOf(settings)
 }
 
-// WHY: S-234 alone, never S-236: a DS-13 value is screen px already, as the author typed it.
-/** @purity pure */
-export function displayScaleFractionOf(settings: DocumentSettings): number {
-  const step = settings.displayScale
-  const held =
-    typeof step === 'number' && Number.isFinite(step)
-      ? step
-      : (SETTINGS_DEFAULTS['displayScale'] as number)
-  return held / 100
-}
-
-// TRAP: DS-1, DS-3, DS-4 and DS-9 only; S-56 (DS-5), S-11 (DS-10) and every ratio row keep out.
+// Trap: DS-1, DS-3, DS-4 and DS-9 only; S-56 (DS-5), S-11 (DS-10) and every ratio row keep out.
 const SCALED_BY_THE_DISPLAY: readonly (keyof DrawnSettings)[] = [
-  'pxPerDayAt1x', 'rulerHeightPx', 'rulerFontSizePx', 'rulerLabelGap', 'rulerLabelPad',
-  'rulerLabelBottomPad', 'basePlanHeight', 'actualMin', 'fontMin', 'actualGap',
-  'taskGroupGap', 'dependencyWidth', 'dependencyArrowLength', 'dependencyLeadOut',
-  'dependencyLeadIn', 'dependencyArrowWidth', 'markerSize',
-  'markerStroke', 'resumeDashOn', 'resumeDashOff', 'resumeDashWidth', 'labelPad', 'labelGap',
-  'milestoneNameMarkerGap', 'assigneeLabelGap', 'progressMarkerEdgeGap',
-  'taskGroupTitleFont', 'taskGroupTitleIndent', 'planStroke', 'thinStrokeWidth',
-  'thinArrowHeadLength', 'thinArrowHeadHeight', 'spanDotSize',
-  'minShapeWidth', 'progressLineWidth', 'progressLineOverhang', 'commentBoxPad',
-  'taskGroupPanelWidthPx',
+  'pxPerDayAt1x', 'rulerLabelGapPx', 'rulerLabelPadPx',
+  'rulerLabelBottomPadPx', 'basePlanHeightPx', 'actualMinPx', 'fontMinPx', 'actualGapPx',
+  'taskGroupGapPx', 'dependencyWidthPx', 'dependencyArrowLengthPx', 'dependencyLeadOutPx',
+  'dependencyLeadInPx', 'dependencyArrowWidthPx', 'markerSizePx',
+  'markerStrokePx', 'resumeDashOnPx', 'resumeDashOffPx', 'resumeDashWidthPx', 'labelPadPx', 'labelGapPx',
+  'milestoneNameMarkerGapPx', 'assigneeLabelGapPx', 'progressMarkerEdgeGapPx',
+  'taskGroupTitleFontPx', 'taskGroupTitleIndentPx', 'planStrokePx', 'thinStrokeWidthPx',
+  'thinArrowHeadLengthPx', 'thinArrowHeadHeightPx', 'spanDotSizePx',
+  'minShapeWidthPx', 'progressLineWidthPx', 'progressLineOverhangPx', 'commentBoxPadPx',
 ]
 
-// TRAP: S-243, not S-141: every entrance composed here sits on the Task Group Panel.
+// Spec: FR-017, S-3, S-70, IMPS-1209, IMPS-1210
+const PRESET_STEP: Readonly<Record<NonNullable<DocumentSettings['fontSizePreset']>, keyof typeof SETTINGS_CONSTANTS.fontSizeStepSizesPx>> = {
+  small: 'S',
+  medium: 'M',
+  large: 'L',
+}
+
+const RULER_FONT_KEY = 'rulerFontSizePx'
+const RULER_HEIGHT_KEY = 'rulerHeightPx'
+
+/** @purity pure */
+function storedRulerFontSizePxOf(settings: Pick<DocumentSettings, 'fontSizePreset'>): number {
+  const rule = SETTINGS_DERIVED.rulerFontSizePx
+  return SETTINGS_CONSTANTS.fontSizeStepSizesPx[PRESET_STEP[settings.fontSizePreset ?? 'medium']] * rule.times
+}
+
+/** @purity pure */
+function storedRulerHeightPxOf(settings: Pick<DocumentSettings, 'fontSizePreset'>): number {
+  const rule = SETTINGS_DERIVED.rulerHeightPx
+  return storedRulerFontSizePxOf(settings) * rule.times + rule.plus + SETTINGS_CONSTANTS.rulerLabelPadPx * rule.plusTimes
+}
+
+/** @purity pure */
+function drawnNumberOf(drawn: DrawnSettings, key: string, stored: () => number): number {
+  const held: unknown = Reflect.get(drawn, key)
+  return typeof held === 'number' ? held : stored() * displayRatioOf(drawn)
+}
+
+/** @purity pure */
+export function rulerFontSizePxOf(drawn: DrawnSettings): number {
+  return drawnNumberOf(drawn, RULER_FONT_KEY, () => storedRulerFontSizePxOf(drawn))
+}
+
+/** @purity pure */
+export function rulerHeightPxOf(drawn: DrawnSettings): number {
+  return drawnNumberOf(drawn, RULER_HEIGHT_KEY, () => storedRulerHeightPxOf(drawn))
+}
+
+// Trap: S-243, not S-141: every entrance composed here sits on the Task Group Panel.
 /** @purity pure */
 function entranceOuterHeightPx(): number {
   return NOT_STORED_ENTRANCE_SIZES['S-138'] + NOT_STORED_ENTRANCE_SIZES['S-243'] * 2
@@ -101,36 +133,70 @@ function entranceOuterWidthPx(): number {
   return entranceOuterHeightPx() + NOT_STORED_ENTRANCE_SIZES['S-237'] * 2
 }
 
-// see HF-4
 const ROW_CONTROL_COLUMNS = 4
 
 const TASK_GROUP_CONTROL_LATTICE_RANKS = 2
 
-// see LF-16, HF-19, FR-029
+// Spec: LF-16, HF-19, FR-029
 /** @purity pure */
 export function taskGroupControlLatticeHeightPx(): number {
   return entranceOuterHeightPx() * NOT_STORED_CHROME_SCALE['S-235'] * TASK_GROUP_CONTROL_LATTICE_RANKS
 }
 
-// see FR-039, T-252
 /** @purity pure */
 function drawnTaskGroupPanelWidthPx(settings: DocumentSettings, ratio: number): number {
-  const indents = SETTINGS_CONSTANTS.taskGroupTitleIndent * ratio * SETTINGS_CONSTANTS.maxGroupDepth
+  const indents = SETTINGS_CONSTANTS.taskGroupTitleIndentPx * ratio * SETTINGS_CONSTANTS.maxGroupDepth
   const grabStrip = NOT_STORED_ENTRANCE_SIZES['S-138'] * NOT_STORED_CHROME_SCALE['S-235']
   const taskGroupControls =
     ROW_CONTROL_COLUMNS * entranceOuterWidthPx() * NOT_STORED_CHROME_SCALE['S-235']
-  return Math.max(settings.taskGroupPanelWidthPx * ratio, indents + grabStrip + taskGroupControls)
+  const stored = taskGroupPanelWidthPxOf(settings) * ratio
+  return Math.max(stored, indents + grabStrip + taskGroupControls)
+}
+
+// Spec: HF-10, HF-12, IMPS-1253
+const HEAD_RUN_ENTRANCES = 7
+
+const HEAD_COUNT_FONT_RATIO = 0.75
+
+const FOLD_COUNT_MARK = '\u25be\u0020'
+
+const LATIN_ONE_END = 0x100
+
+/** @purity pure */
+function foldedCountWidthPx(taskGroupCount: number): number {
+  const fontPx = NOT_STORED_ENTRANCE_SIZES['S-138'] * HEAD_COUNT_FONT_RATIO
+  let width = 0
+  for (const character of FOLD_COUNT_MARK + String(taskGroupCount)) {
+    const isHalfWidth = character.charCodeAt(0) < LATIN_ONE_END
+    width += fontPx * NOT_STORED_PANEL_HEAD_RUN_SIZES[isHalfWidth ? 'S-652' : 'S-653']
+  }
+  return width
+}
+
+// Spec: IMPS-1252, IMPS-1253, IMPS-1967, HF-10
+// Trap: drawnSettingsOf holds the width before this floor; the count is estimated, never measured (CR-916).
+/** @purity pure */
+function headRunFloorPx(drawnWidthPx: number, taskGroupCount: number): number {
+  const entrances = HEAD_RUN_ENTRANCES * entranceOuterWidthPx() * NOT_STORED_CHROME_SCALE['S-235']
+  const headRun = entrances + NOT_STORED_PANEL_HEAD_RUN_SIZES['S-313'] + foldedCountWidthPx(taskGroupCount)
+  return Math.max(drawnWidthPx, headRun)
 }
 
 const DRAWN_AT_RATIO = '__drawnAtDisplayRatio'
 
-// TRAP: the stored values are never rewritten (FR-039 MUST NOT). Each drawing side
+/** @purity pure */
+export function drawnTaskGroupPanelWidthOf(settings: DocumentSettings, taskGroupCount: number): number {
+  return headRunFloorPx(taskGroupPanelWidthPxOf(drawnSettingsOf(settings)), taskGroupCount)
+}
+
+// Spec: VG-3, IMPS-802, DS-5, IMPS-1224, IMPS-1225, IMPS-1226, IMPS-1227, IMPS-1252, IMPS-1253
+// Trap: the stored values are never rewritten (FR-039 MUST NOT). Each drawing side
 // multiplies the STORED settings once on its way in; none of them scales a scaled value.
 /** @purity pure */
 export function drawnSettingsOf(settings: DocumentSettings): DrawnSettings {
   if (Object.prototype.hasOwnProperty.call(settings, DRAWN_AT_RATIO)) return settings as DrawnSettings
   const ratio = displayRatioOf(settings)
-  // WHY: constants last, so a same-named key the input carries never outvotes them.
+  // Why: constants last, so a same-named key the input carries never outvotes them.
   const merged: Record<string, unknown> = { ...settings, ...SETTINGS_CONSTANTS }
   if (ratio > 0) {
     if (ratio !== 1) {
@@ -140,43 +206,48 @@ export function drawnSettingsOf(settings: DocumentSettings): DrawnSettings {
       }
     }
     merged['taskGroupPanelWidthPx'] = drawnTaskGroupPanelWidthPx(settings, ratio)
+    merged['dayWidthPx'] = dayWidthPxOf(settings) * ratio
+    merged[RULER_FONT_KEY] = storedRulerFontSizePxOf(settings) * ratio
+    merged[RULER_HEIGHT_KEY] = storedRulerHeightPxOf(settings) * ratio
   }
   Object.defineProperty(merged, DRAWN_AT_RATIO, { value: ratio, enumerable: false })
   return merged as unknown as DrawnSettings
 }
 
-// see FR-017, FR-156, S-2, S-575
 const RULER_BAND_ROWS = 3
 
 /** @purity pure */
-export function rulerZoneRowsOf(settings: Pick<DocumentSettings, 'isTimeOfDayVisible' | 'displayTimeZones'>): readonly string[] {
-  return settings.isTimeOfDayVisible ? settings.displayTimeZones.filter((zone) => zone !== '') : []
+export function rulerZoneRowsOf(settings: Pick<DocumentSettings, 'isTimeOfDayVisible' | 'additionalTimeZones'>): readonly string[] {
+  return isTimeOfDayVisibleOf(settings) ? (settings.additionalTimeZones ?? []).map(timeZoneKeyOf) : []
 }
 
 /** @purity pure */
 export function rulerZoneRowHeightOf(drawn: DrawnSettings): number {
-  return drawn.rulerHeightPx / RULER_BAND_ROWS
+  return rulerHeightPxOf(drawn) / RULER_BAND_ROWS
 }
 
+// Spec: IMPS-716
 /** @purity pure */
 export function rulerBandHeightOf(drawn: DrawnSettings): number {
-  return drawn.rulerHeightPx + rulerZoneRowsOf(drawn).length * rulerZoneRowHeightOf(drawn)
+  return rulerHeightPxOf(drawn) + rulerZoneRowsOf(drawn).length * rulerZoneRowHeightOf(drawn)
 }
 
+// Spec: UZ-11, IMPS-1254, IMPS-1757, IMPS-1758, IMPS-1761, IMPS-1770, IMPS-1774, SC-3, IMPS-1253
 /** @purity pure */
 export function regionsFromScreen(
   env: ScreenEnvironment,
   settings: DocumentSettings,
+  taskGroupCount: number,
 ): ScreenRegions {
   const drawn = drawnSettingsOf(settings)
-  const headerHeight = Math.min(env.appHeaderHeight, drawn.appHeaderMaxHeight)
+  const headerHeight = Math.min(env.appHeaderHeight, drawn.appHeaderMaxHeightPx)
 
   const appHeader = rect(0, 0, env.width, headerHeight)
   const canvasTop = headerHeight + (env.topBandHeight ?? 0)
   const canvas = rect(0, canvasTop, env.width, env.height - canvasTop)
 
-  const titleWidth = drawn.taskGroupPanelWidthPx
-  const propsWidth = env.propertyPanelWidth
+  const titleWidth = drawnTaskGroupPanelWidthOf(settings, taskGroupCount)
+  const propsWidth = env.propertiesPanelWidthPx
   const bandHeight = rulerBandHeightOf(drawn)
   const bar = env.scrollbarThickness
 
@@ -188,27 +259,28 @@ export function regionsFromScreen(
     canvas.height,
   )
 
-  const taskGroupAreaX = canvas.x + titleWidth
-  const taskGroupAreaY = canvas.y + bandHeight
-  const taskGroupAreaWidth = canvas.width - drawn.canvasPadding - titleWidth - propsWidth - bar
-  const taskGroupAreaHeight = canvas.height - bandHeight - drawn.canvasPadding - bar
+  const taskGroupLanesX = canvas.x + titleWidth
+  const taskGroupLanesY = canvas.y + bandHeight
+  const taskGroupLanesWidth = canvas.width - drawn.canvasPaddingPx - titleWidth - propsWidth - bar
+  const taskGroupLanesHeight = canvas.height - bandHeight - drawn.canvasPaddingPx - bar
 
   return {
     appHeader,
     scheduleCanvas: canvas,
     taskGroupPanel,
-    timeRuler: rect(taskGroupAreaX, canvas.y, taskGroupAreaWidth, bandHeight),
+    timeRuler: rect(taskGroupLanesX, canvas.y, taskGroupLanesWidth, bandHeight),
     propertiesPanel,
-    taskGroupArea: rect(taskGroupAreaX, taskGroupAreaY, taskGroupAreaWidth, taskGroupAreaHeight),
+    taskGroupLanes: rect(taskGroupLanesX, taskGroupLanesY, taskGroupLanesWidth, taskGroupLanesHeight),
   }
 }
 
-// see FR-039, T-252, DS-1
+// Spec: FR-039, T-252, DS-1, IMPS-1253
 /** @purity pure */
 export function regionsAtDisplayScale(
   regions: ScreenRegions,
   settings: DocumentSettings,
-  displayScale: DocumentSettings['displayScale'],
+  displayScaleRatio: DisplayScaleRatio,
+  taskGroupCount: number,
 ): ScreenRegions {
   const canvas = regions.scheduleCanvas
   const drawn = drawnSettingsOf(settings)
@@ -217,11 +289,11 @@ export function regionsAtDisplayScale(
     height: canvas.y + canvas.height,
     appHeaderHeight: regions.appHeader.height,
     scrollbarThickness:
-      canvas.height - rulerBandHeightOf(drawn) - drawn.canvasPadding - regions.taskGroupArea.height,
-    propertyPanelWidth: regions.propertiesPanel.width,
+      canvas.height - rulerBandHeightOf(drawn) - drawn.canvasPaddingPx - regions.taskGroupLanes.height,
+    propertiesPanelWidthPx: regions.propertiesPanel.width,
     topBandHeight: canvas.y - regions.appHeader.height,
   }
-  return regionsFromScreen(env, { ...settings, displayScale })
+  return regionsFromScreen(env, { ...settings, displayScaleRatio }, taskGroupCount)
 }
 
 /** @purity pure */
@@ -236,14 +308,7 @@ export function regionAtPointer(regions: ScreenRegions, x: number, y: number): R
 // Single source of truth:
 //   docs/spec/_source/settings.json (table T-206)
 // Rebuild: npm run gen   ||   npm run gen:check fails on drift.
-// see T-206
-const NOT_STORED_DISPLAY_SCALE_BASE: {
-  readonly 'S-236': number
-} = {
-  'S-236': 0.625,
-}
-
-// see T-206
+// Spec: T-206
 const NOT_STORED_ENTRANCE_SIZES: {
   readonly 'S-138': number
   readonly 'S-237': number
@@ -254,10 +319,21 @@ const NOT_STORED_ENTRANCE_SIZES: {
   'S-243': 1,
 }
 
-// see T-206
+// Spec: T-206
 const NOT_STORED_CHROME_SCALE: {
   readonly 'S-235': number
 } = {
   'S-235': 0.6667,
+}
+
+// Spec: T-206
+const NOT_STORED_PANEL_HEAD_RUN_SIZES: {
+  readonly 'S-313': number
+  readonly 'S-652': number
+  readonly 'S-653': number
+} = {
+  'S-313': 4,
+  'S-652': 0.5,
+  'S-653': 1,
 }
 // </generated>

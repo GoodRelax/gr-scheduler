@@ -1,6 +1,6 @@
-// CR-712 wave 2 spec-only cases: QN-5 is asked only while there are unsaved edits (FR-095, T-234, T-290).
+// File: cr-712-qn-5-asks-only-with-unsaved-edits.contract.test: CR-712 wave 2 spec-only cases: QN-5 is asked only while there are unsaved edits (FR-095, T-234, T-290).
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -16,11 +16,11 @@ import {
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
 
-const REQUIREMENTS = unbroken(readFileSync(join(SPEC, '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8'))
 
-const FR_095_ASK_ONLY_WITH_EDITS = '捨てる前に、保存していない編集があるときは、表 T-024a の `OP-4` と同じ確認を求めること（MUST）'
+const FR_095_ASK_ONLY_WITH_EDITS = '保存していない編集がある間、作成者が新しく始めることを選んだとき、`GRS` は、開いている文書を捨てる前に、表 T-024a の `OP-4` と同じ確認を求めること。'
 const FR_095_WHY_NOT_ASKED =
-  '保存していない編集が無いときに問わないのは、そのとき失うのが取り消しの履歴だけであり、利用者がそれを問いの負担より軽いと裁いたからである'
+  '保存していない編集が無いときに問わないのは、そのとき失うのが「元に戻す」の履歴だけであり、利用者がそれを問いの負担より軽いと裁いたからである'
 const FR_095_OLD_STATEMENT = '捨てる前に、未保存の編集の有無によらず、表 T-024a の `OP-4` と同じ確認を求めること（MUST）'
 const QN_5_ONLY_WITH_EDITS = '保存していない編集があるときだけ立つ'
 const QN_5_OLD_SCENE = '未保存の編集の有無によらず立つ'
@@ -29,7 +29,7 @@ const QUESTION = { manner: 'NT-7', question: 'QN-5', items: [] } as const
 
 const INCOMING = { fileName: 'incoming.json', byteLength: 2, documentTitle: null } as const
 
-const EDITED: readonly SessionEvent[] = [{ type: 'documentEditLanded', isBackToSavedDocument: false }]
+const EDITED: readonly SessionEvent[] = [{ type: 'documentEditApplied', isBackToSavedDocument: false }]
 
 /** @purity pure */
 function stepped(session: ScreenSession, events: readonly SessionEvent[]): ScreenSession {
@@ -43,15 +43,15 @@ function effectTypes(effects: readonly SessionEffect[]): readonly string[] {
 
 /** @purity pure */
 function askedQuestion(session: ScreenSession): string | null {
-  const state = session.fileFlow.confirmationState
+  const state = session.fileFlow.currentConfirmationState
   return state.kind === 'questionAsked' ? state.question.question : null
 }
 
-// see T-290
-// WHY: the file dialog; a dropped file skips U-56 (OP-19), so the chooser path opens through IC-1.
+// Spec: T-290
+// Why: the file dialog; a dropped file skips U-56 (OP-19), so the chooser path opens through IC-1.
 const UP_TO_THE_REPLACE: readonly SessionEvent[] = [
   { type: 'documentOpenAsked', openRoute: 'chooser' },
-  { type: 'documentFileRead', question: QUESTION, incomingFile: INCOMING },
+  { type: 'documentFileRead', question: QUESTION, incomingFile: INCOMING, isReplacePermitted: false, documentFormat: 'IO-2' },
 ]
 
 describe('FR-095 and table T-234 read as CR-712 E-07 wrote them', () => {
@@ -89,7 +89,7 @@ describe('replacing through the open chooser (OP-3, OP-4)', () => {
     const before = stepped(emptyScreenSession, UP_TO_THE_REPLACE)
     const step = advanceScreenSession(before, { type: 'openChoiceAnswered', openChoice: 'replace', question: QUESTION })
     expect(askedQuestion(step.state)).toBeNull()
-    expect(step.state.fileFlow.fileOperationState.kind).toBe('importingDocument')
+    expect(step.state.fileFlow.currentFileOperationState.kind).toBe('importingDocument')
     expect(effectTypes(step.effects)).toContain('importIncomingDocument')
   })
 
@@ -97,23 +97,23 @@ describe('replacing through the open chooser (OP-3, OP-4)', () => {
     const before = stepped(emptyScreenSession, [...EDITED, ...UP_TO_THE_REPLACE])
     const step = advanceScreenSession(before, { type: 'openChoiceAnswered', openChoice: 'replace', question: QUESTION })
     expect(askedQuestion(step.state)).toBe('QN-5')
-    expect(step.state.fileFlow.fileOperationState.kind).toBe('awaitingDiscardAnswer')
+    expect(step.state.fileFlow.currentFileOperationState.kind).toBe('awaitingDiscardAnswer')
   })
 })
 
 describe('reading the file again (OP-13)', () => {
   it('with nothing unsaved, the reopened file goes straight to the import', () => {
     const before = stepped(emptyScreenSession, [{ type: 'documentOpenAsked', openRoute: 'reopen' }])
-    const step = advanceScreenSession(before, { type: 'documentFileRead', question: QUESTION, incomingFile: INCOMING })
+    const step = advanceScreenSession(before, { type: 'documentFileRead', question: QUESTION, incomingFile: INCOMING, isReplacePermitted: false, documentFormat: 'IO-2' })
     expect(askedQuestion(step.state)).toBeNull()
-    expect(step.state.fileFlow.fileOperationState.kind).toBe('importingDocument')
+    expect(step.state.fileFlow.currentFileOperationState.kind).toBe('importingDocument')
     expect(effectTypes(step.effects)).toContain('importIncomingDocument')
   })
 
   it('with unsaved edits, QN-5 is asked first', () => {
     const before = stepped(emptyScreenSession, [...EDITED, { type: 'documentOpenAsked', openRoute: 'reopen' }])
-    const step = advanceScreenSession(before, { type: 'documentFileRead', question: QUESTION, incomingFile: INCOMING })
+    const step = advanceScreenSession(before, { type: 'documentFileRead', question: QUESTION, incomingFile: INCOMING, isReplacePermitted: false, documentFormat: 'IO-2' })
     expect(askedQuestion(step.state)).toBe('QN-5')
-    expect(step.state.fileFlow.fileOperationState.kind).toBe('awaitingDiscardAnswer')
+    expect(step.state.fileFlow.currentFileOperationState.kind).toBe('awaitingDiscardAnswer')
   })
 })

@@ -1,4 +1,4 @@
-// Schedule -- the tasks and comment boxes a search word finds, with the values of their columns.
+// File: Schedule: the tasks and comment boxes a search word finds, with the values of their columns.
 // @unit      UF-178  (docs/spec/05-07-design.md, table T-075)
 // @component Schedule, layer documentModel (table T-062)
 // @purity    pure
@@ -9,50 +9,57 @@ import {
   MINUTES_PER_CALENDAR_DAY,
   textOfDayStart,
   textOfInstant,
-  type CalendarDay,
 } from './calendar-day'
 import { instantOnSideReader, startSideOf } from './working-calendar'
-import { planActualState } from './plan-actual-state'
-import type { PlanActualState } from './plan-actual-state'
-import { taskGroupNameOf, taskGroupPathOf } from './task-group-names'
-import type { CommentBox, HighlightBox, Schedule, Task } from './schedule-entities'
+import { progressStatus } from './progress-status'
+import type { ActualToPlannedDurationPercentOf, ProgressStatus } from './progress-status'
+import { taskGroupNameOf, taskGroupPathReaderOf } from './task-group-names'
+import type { CommentBox, DiagnosisStatus, HighlightBox, ScheduleData, Task } from './schedule-entities'
 import { taskGroupRankById } from './schedule-invariants'
-import { progressMarkerOf, type ProgressMarker } from './task-delay'
 
-// see T-331
+export interface LastDiagnosis {
+  readonly lastDiagnosisState: 'current' | 'outdated'
+  readonly diagnosisStatuses: ReadonlyMap<number, DiagnosisStatus>
+}
+
 export type TaskSearchRow = {
   readonly taskUid: number
   readonly name: string
   readonly assigneeNames: readonly string[]
   readonly plannedStart: string | null
   readonly plannedFinish: string | null
-  // see SQ-11, SQ-12, SQ-13
-  readonly percentComplete: number | null
+  // Why: null only when the caller hands no UF-75 reader (a reader-free count of rows); every screen and Agent API row has it.
+  readonly actualToPlannedDurationPercent: number | null
   readonly actualStart: string | null
   readonly actualFinish: string | null
-  readonly planActualState: PlanActualState
-  readonly progressMarker: ProgressMarker
+  readonly progressStatus: ProgressStatus
+  readonly diagnosisStatus: DiagnosisStatus | null
   readonly milestone: boolean
   readonly rowPath: readonly string[]
   readonly taskGroupId: string | null
 }
 
-// see SQ-11, SQ-12, SQ-13
+// Spec: SQ-11, SQ-12, SQ-13, FR-012
 /** @purity pure */
-function progressOf(task: Task): Pick<TaskSearchRow, 'percentComplete' | 'actualStart' | 'actualFinish'> {
-  return { percentComplete: task.percentComplete, actualStart: task.actualStart, actualFinish: task.actualFinish }
+function progressOf(task: Task, percentOf: ActualToPlannedDurationPercentOf | null):
+  Pick<TaskSearchRow, 'actualToPlannedDurationPercent' | 'actualStart' | 'actualFinish'> {
+  return {
+    actualToPlannedDurationPercent: percentOf?.(task) ?? null,
+    actualStart: task.actualStart ?? null,
+    actualFinish: task.actualFinish ?? null,
+  }
 }
 
-// see T-331
+const NO_ROWS: readonly never[] = []
+
 export type CommentBoxSearchRow = {
   readonly commentBoxId: string
   readonly text: string
   readonly taskGroupName: string
-  readonly anchorDate: string | null
+  readonly leaderTargetDay: string | null
   readonly taskGroupId: string | null
 }
 
-// see T-331
 export type SearchRows = {
   readonly taskRows: readonly TaskSearchRow[]
   readonly commentBoxRows: readonly CommentBoxSearchRow[]
@@ -70,7 +77,7 @@ function comparable(text: string): string {
   return text.normalize('NFKC').toLowerCase()
 }
 
-// see SV-4
+// Spec: SV-4
 /** @purity pure */
 export function isSearchWordFound(text: string, word: string): boolean {
   return comparable(text).includes(comparable(word))
@@ -82,20 +89,20 @@ export function compareInstants(a: number | null, b: number | null): number {
   return a === b ? 0 : a === null ? 1 : -1
 }
 
-// TRAP: a date without a time reads as 00:00 here; a Task column is read on its side (plannedStartInstantsOf).
+// Trap: a date without a time reads as 00:00 here; a Task column is read on its side (plannedStartInstantsOf).
 /** @purity pure */
 export function compareDates(left: string | null, right: string | null): number {
   return compareInstants(instantOf(left), instantOf(right))
 }
 
-// see SV-8, SQ-3, FR-054, WT-5
+// Spec: SV-8, SQ-3, FR-054, WT-5
 /** @purity pure */
-export function plannedStartInstantsOf(schedule: Schedule): ReadonlyMap<number, number | null> {
+export function plannedStartInstantsOf(schedule: ScheduleData): ReadonlyMap<number, number | null> {
   const read = instantOnSideReader(schedule)
-  return new Map(schedule.tasks.map((task) => [task.uid, read(task.start, startSideOf(task))]))
+  return new Map((schedule.tasks ?? NO_ROWS).map((task) => [task.uid, read(task.start, startSideOf(task))]))
 }
 
-// see SV-8
+// Spec: SV-8
 /** @purity pure */
 function inDefaultOrder<T>(ranked: readonly Ranked<T>[]): readonly T[] {
   return [...ranked]
@@ -108,15 +115,15 @@ function inDefaultOrder<T>(ranked: readonly Ranked<T>[]): readonly T[] {
     .map((one) => one.row)
 }
 
-// see SQ-2
+// Spec: SQ-2
 /** @purity pure */
-export function assigneeNamesByTaskUid(schedule: Schedule): ReadonlyMap<number, readonly string[]> {
-  const nameByResourceUid = new Map(schedule.resources.map((one) => [one.uid, one.name]))
+export function assigneeNamesByTaskUid(schedule: ScheduleData): ReadonlyMap<number, readonly string[]> {
+  const nameByResourceUid = new Map((schedule.resources ?? NO_ROWS).map((one) => [one.uid, one.name]))
   const names = new Map<number, string[]>()
-  for (const assignment of schedule.assignments) {
-    if (assignment.taskUid === null || assignment.resourceUid === null) continue
+  for (const assignment of schedule.assignments ?? NO_ROWS) {
+    if (assignment.taskUid === undefined || assignment.resourceUid === undefined) continue
     const name = nameByResourceUid.get(assignment.resourceUid)
-    if (name === undefined || name === null) continue
+    if (name === undefined) continue
     const held = names.get(assignment.taskUid)
     if (held === undefined) names.set(assignment.taskUid, [name])
     else held.push(name)
@@ -124,89 +131,99 @@ export function assigneeNamesByTaskUid(schedule: Schedule): ReadonlyMap<number, 
   return names
 }
 
-// see SQ-4
+// Spec: SQ-4
 /** @purity pure */
-export function plannedFinishOf(task: Task): string | null {
+export function plannedFinishOf(task: Task): string {
   return task.milestone === true ? task.start : task.finish
 }
 
-const NOTHING_DIAGNOSED: ReadonlyMap<number, 'DG-1' | 'DG-2' | 'DG-3'> = new Map()
+const NOTHING_DIAGNOSED: ReadonlyMap<number, DiagnosisStatus> = new Map()
 
 /** @purity pure */
 function taskSearchRowOf(task: Task, assigneeNames: readonly string[],
-                         place: Pick<TaskSearchRow, 'rowPath' | 'taskGroupId'>, progressMarker: ProgressMarker): TaskSearchRow {
+                         place: Pick<TaskSearchRow, 'rowPath' | 'taskGroupId'>, diagnosisStatus: DiagnosisStatus | null,
+                         percentOf: ActualToPlannedDurationPercentOf | null): TaskSearchRow {
   return {
     taskUid: task.uid,
     name: task.name ?? '',
     assigneeNames,
     plannedStart: task.start,
     plannedFinish: plannedFinishOf(task),
-    ...progressOf(task),
-    planActualState: planActualState(task),
-    progressMarker,
+    ...progressOf(task, percentOf),
+    progressStatus: progressStatus(task),
+    diagnosisStatus,
     milestone: task.milestone === true,
     ...place,
   }
 }
 
-// TRAP: read through ?.: a schedule built from a part of a document may carry no project, and then no row is late.
+// Spec: AT-218, AT-114, AT-61, AT-119
+// Why: a snapped box stands in its target's task group (a highlight box's first); null when the target is gone.
 /** @purity pure */
-function statusDayOf(schedule: Schedule): CalendarDay | null {
-  return dayOf(schedule.project?.statusDate ?? null)
+export function leaderTaskGroupIdOf(schedule: ScheduleData, box: CommentBox): string | null {
+  const target = box.leaderTarget
+  switch (target.type) {
+    case 'freePoint':
+      return target.taskGroupId
+    case 'task':
+      return (schedule.tasks ?? NO_ROWS).find((one) => one.uid === target.taskUid)?.grs.taskGroupId ?? null
+    case 'highlightBox':
+      return (schedule.highlightBoxes ?? NO_ROWS).find(holdsId(target.highlightBoxId))?.firstTaskGroupId ?? null
+  }
 }
 
-// see SV-4, T-331, SQ-5, SQ-14
+// Spec: SV-4, T-331, SQ-5, SQ-14, IMPS-1858, IMPS-1860
 /** @purity pure */
 export function searchRowsOf(
-  schedule: Schedule,
+  schedule: ScheduleData,
   word: string,
-  diagnosed: ReadonlyMap<number, 'DG-1' | 'DG-2' | 'DG-3'> = NOTHING_DIAGNOSED,
-  statusDate: CalendarDay | null = statusDayOf(schedule),
+  diagnosed: ReadonlyMap<number, DiagnosisStatus> = NOTHING_DIAGNOSED,
+  percentOf: ActualToPlannedDurationPercentOf | null = null,
 ): SearchRows {
-  const rankById = taskGroupRankById(schedule.taskGroups)
+  const rankById = taskGroupRankById(schedule.taskGroups ?? NO_ROWS)
   const rankOf = (taskGroupId: string | null): number =>
     (taskGroupId === null ? undefined : rankById.get(taskGroupId)) ?? rankById.size
   const heldTaskGroup = (taskGroupId: string | null | undefined): string | null =>
     taskGroupId !== null && taskGroupId !== undefined && rankById.has(taskGroupId) ? taskGroupId : null
   const pathByTaskGroupId = new Map<string, readonly string[]>()
+  const pathReader = taskGroupPathReaderOf(schedule)
+  /** @purity pure */
   const pathOf = (taskGroupId: string | null): readonly string[] => {
     if (taskGroupId === null) return []
-    const held = pathByTaskGroupId.get(taskGroupId) ?? taskGroupPathOf(schedule, taskGroupId)
+    const held = pathByTaskGroupId.get(taskGroupId) ?? pathReader(taskGroupId)
     pathByTaskGroupId.set(taskGroupId, held)
     return held
   }
 
-  const taskGroupIdByTaskUid = new Map(schedule.taskGroupMembers.map((one) => [one.taskUid, one.taskGroupId]))
   const assigneeNames = assigneeNamesByTaskUid(schedule)
   const startAt = plannedStartInstantsOf(schedule)
   const taskRows: Ranked<TaskSearchRow>[] = []
-  for (const task of schedule.tasks) {
+  for (const task of schedule.tasks ?? NO_ROWS) {
     const name = task.name ?? ''
     const names = assigneeNames.get(task.uid) ?? []
     if (!isSearchWordFound(name, word) && !names.some((one) => isSearchWordFound(one, word))) continue
-    const taskGroupId = heldTaskGroup(taskGroupIdByTaskUid.get(task.uid))
-    const marker = progressMarkerOf(task, statusDate, diagnosed.get(task.uid))
-    const row = taskSearchRowOf(task, names, { rowPath: pathOf(taskGroupId), taskGroupId }, marker)
+    const taskGroupId = heldTaskGroup(task.grs.taskGroupId)
+    const row = taskSearchRowOf(task, names, { rowPath: pathOf(taskGroupId), taskGroupId }, diagnosed.get(task.uid) ?? null, percentOf)
     taskRows.push({ row, rank: rankOf(taskGroupId), at: startAt.get(task.uid) ?? null, key: task.uid })
   }
 
   const commentBoxRows: Ranked<CommentBoxSearchRow>[] = []
-  for (const box of schedule.commentBoxes) {
+  for (const box of schedule.commentBoxes ?? NO_ROWS) {
     const text = box.text ?? ''
     if (!isSearchWordFound(text, word)) continue
-    commentBoxRows.push(rankedCommentBox(box, text, heldTaskGroup(box.anchorTaskGroupId), schedule, rankOf))
+    commentBoxRows.push(rankedCommentBox(box, text, heldTaskGroup(leaderTaskGroupIdOf(schedule, box)), schedule, rankOf))
   }
 
   return { taskRows: inDefaultOrder(taskRows), commentBoxRows: inDefaultOrder(commentBoxRows) }
 }
 
-// see T-331, SV-8
+// Spec: T-331, SV-8
 /** @purity pure */
 function rankedCommentBox(
   box: CommentBox,
   text: string,
   taskGroupId: string | null,
-  schedule: Schedule,
+  schedule: ScheduleData,
   rankOf: (taskGroupId: string | null) => number,
 ): Ranked<CommentBoxSearchRow> {
   const shown = commentBoxShownDateOf(schedule, box)
@@ -214,21 +231,22 @@ function rankedCommentBox(
     commentBoxId: box.id,
     text,
     taskGroupName: taskGroupId === null ? '' : taskGroupNameOf(schedule, taskGroupId),
-    anchorDate: shown,
+    leaderTargetDay: shown,
     taskGroupId,
   }
   return { row, rank: rankOf(taskGroupId), at: instantOf(shown), key: box.id }
 }
 
-// see FR-019, SQ-9, SJ-6
-// WHY: the one reading of the instant a tip stands at: its target's point if snapped, else the free point.
-// The search row, the jump and the release on a deleted target all read it, so they agree with the drawn box.
+// Spec: FR-019, SQ-9, SJ-6, AT-218, IMPS-835
+// Why: the one reading of the instant a tip stands at, read by the search row, the jump and the release; a snapped
+// box holds no free point (AT-223), so a target that is gone gives no instant.
 /** @purity pure */
-export function commentBoxShownDateOf(schedule: Schedule, box: CommentBox): string | null {
-  const point = box.anchorSnapPoint ?? null
-  if (point === null) return box.anchorDate
+export function commentBoxShownDateOf(schedule: ScheduleData, box: CommentBox): string | null {
+  const target = box.leaderTarget
+  if (target.type === 'freePoint') return target.dateTime
+  const point = target.snapPoint
   const span = snappedSpanOf(schedule, box)
-  if (span === null) return box.anchorDate
+  if (span === null) return null
   const { left, right } = span
   if (point.includes('Left') || point === 'leftMiddle') return textOfInstant(left)
   if (point.includes('Right') || point === 'rightMiddle') return textOfInstant(right)
@@ -237,34 +255,35 @@ export function commentBoxShownDateOf(schedule: Schedule, box: CommentBox): stri
 
 type Span = { readonly left: number; readonly right: number }
 
+/** @purity pure */
 function holdsId(id: string | null): (box: HighlightBox) => boolean {
   return (box) => box.id === id
 }
 
-// see FR-019, LF-15
+// Spec: FR-019, LF-15
 /** @purity pure */
-function snappedSpanOf(schedule: Schedule, box: CommentBox): Span | null {
-  const taskUid = box.anchorTaskUid ?? null
-  return taskUid !== null
-    ? taskSpanOf(schedule, taskUid, box.anchorTaskFigure === 'actualBar')
-    : highlightSpanOf(schedule, box.anchorHighlightBoxId ?? null)
+function snappedSpanOf(schedule: ScheduleData, box: CommentBox): Span | null {
+  const target = box.leaderTarget
+  if (target.type === 'task') return taskSpanOf(schedule, target.taskUid, target.snapPart === 'actualBar')
+  if (target.type === 'highlightBox') return highlightSpanOf(schedule, target.highlightBoxId)
+  return null
 }
 
 /** @purity pure */
-function taskSpanOf(schedule: Schedule, taskUid: number, isActual: boolean): Span | null {
-  const task = schedule.tasks.find((one) => one.uid === taskUid)
+function taskSpanOf(schedule: ScheduleData, taskUid: number, isActual: boolean): Span | null {
+  const task = (schedule.tasks ?? NO_ROWS).find((one) => one.uid === taskUid)
   if (task === undefined) return null
   const left = instantOf(isActual ? (task.actualStart ?? task.start) : task.start)
   const right = task.milestone ? left : instantOf(isActual ? (task.actualFinish ?? task.finish) : task.finish)
   return left === null || right === null ? null : { left, right }
 }
 
-// WHY: a highlight box is drawn from the start of its first day to the end of its last, so its right stands a day on.
+// Why: a highlight box is drawn from the start of its first day to the end of its last, so its right stands a day on.
 /** @purity pure */
-function highlightSpanOf(schedule: Schedule, highlightBoxId: string | null): Span | null {
-  const highlight = schedule.highlightBoxes.find(holdsId(highlightBoxId))
-  const startDay = dayOf(highlight?.start ?? null)
-  const finishDay = dayOf(highlight?.finish ?? null)
+function highlightSpanOf(schedule: ScheduleData, highlightBoxId: string | null): Span | null {
+  const highlight = (schedule.highlightBoxes ?? NO_ROWS).find(holdsId(highlightBoxId))
+  const startDay = dayOf(highlight?.firstDay ?? null)
+  const finishDay = dayOf(highlight?.lastDay ?? null)
   if (startDay === null || finishDay === null) return null
   const left = instantOf(textOfDayStart(startDay))
   const finishStart = instantOf(textOfDayStart(finishDay))

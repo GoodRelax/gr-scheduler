@@ -180,7 +180,7 @@ export async function pointerAway() { await page().mouse.move(4, 1070) }
 /**
  * Every `data-role` on the page, unfiltered.
  *
- * ⛔ DO NOT FILTER THESE WITH A REGEXP. `Export Chooser` matches neither
+ * ⛔ DO NOT FILTER THESE WITH A REGEXP. `Save As Dialog` matches neither
  * "Modal" nor "Dialog", and filtering for those is exactly how two sessions
  * reported a working surface as absent. Take them all, then look.
  */
@@ -237,7 +237,7 @@ export const PANEL = '[data-role="Properties Panel"]'
 
 /**
  * ⛔⛔ `P` IS THE COMMAND PALETTE, NOT THIS PANEL. Table T-036's SK-14 reads
- * 「コマンドパレットの表示を切り替える」 and points at IC-7. ⛔ Do not describe
+ * reads "toggle the display of the command palette" and points at IC-7. ⛔ Do not describe
  * it as "open the panel on whatever is selected": a probe built on that
  * reading concludes a choice has been lost.
  *
@@ -367,7 +367,7 @@ export async function partAt(x, y) {
 }
 
 /**
- * A point inside the `Task Group Area` that the app itself calls empty.
+ * A point inside the `Task Group Lanes` that the app itself calls empty.
  *
  * ⭐⭐ ASK THE APP, DO NOT COMPUTE IT. Two probes of that round picked a point
  * by walking bounding boxes and both landed ON something -- once on the palette
@@ -443,13 +443,13 @@ export async function signatureAt(x, y, radius = 30) {
 }
 
 /**
- * The notices standing on screen (table T-037).
+ * The notifications standing on screen (table T-037).
  *
- * ⛔⛔ THE ROLE IS `Notification Area`, NOT `Notice`. A probe of that round
+ * ⛔⛔ THE ROLE IS `Notification Area`, NOT `Notification`. A probe of that round
  * looked for the latter, found none, and reported a defect as fixed -- it was
  * only caught because the case was broken on purpose and refused to go red.
  */
-export async function notices() {
+export async function notifications() {
   return page().evaluate(() =>
     [...document.querySelectorAll('[data-role]')]
       .filter((marked) =>
@@ -484,7 +484,7 @@ export async function taskGroupBands() {
  * ⭐⭐ THIS IS THE MEASUREMENT THAT FOUND DFC-138. A drag reported in ONE jump
  * hides a quantization; the same drag swept in small steps showed the picture
  * overshoot by exactly the gap between two bands at one boundary and nowhere
- * else. ⛔ Never conclude 等倍 from a single long drag.
+ * else. ⛔ Never conclude 1:1 from a single long drag.
  */
 export async function sweep(from, delta, read, { steps = 40, modifiers = [] } = {}) {
   for (const key of modifiers) await page().keyboard.down(key)
@@ -663,7 +663,7 @@ export async function styleSignature() {
  *
  * ⛔⛔ `rows()` SORTS BY `y`, SO IT CAN NEVER SEE THIS KIND OF FAULT. Measured
  * by pinning three task groups in reverse order: they came out in pin order in the
- * DOM and in natural order on the screen -- FR-098's 「固定した順に上から並べる」
+ * DOM and in natural order on the screen -- FR-098's "stack in pinned order from the top"
  * broken in a way every y-sorted reading calls correct.
  */
 export async function treeOrder(role) {
@@ -684,7 +684,7 @@ export async function treeOrder(role) {
  * told from "one of them contains the other".
  *
  * ⛔ TWO FALSE DEFECT REPORTS IN ONE DAY CAME FROM NOT ASKING THIS. A task group and
- * its own Task Group Pin button share a `y`, and `data-pinned` sits on BOTH the task group
+ * its own Pin Button button share a `y`, and `data-pinned` sits on BOTH the task group
  * and the button -- so one pin reads as two unless the parentage is checked.
  */
 export async function ancestry(selector, nth = 0) {

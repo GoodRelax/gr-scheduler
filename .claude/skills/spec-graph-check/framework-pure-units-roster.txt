@@ -1,0 +1,6 @@
+# Check 105 (check-framework-pure-units.py): Framework units marked pure, held until their rule moves out.
+# One "<file path> <audit number> -- <reason>" per line. The audit number names the finding of the
+# layer and name audit of 2026-12-25 (b-layer-name-audit/layer-name-audit.md) that holds the move.
+# A pure Framework unit not on this roster fails, and so does a line whose unit moved out (remove it in that commit).
+# Each reason ends with when the rule moves out.
+# Never add a line without the owner: the roster only shrinks. Started 2026-12-26 on develop e2f13ed7.

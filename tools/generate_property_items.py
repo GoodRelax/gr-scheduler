@@ -28,7 +28,7 @@ WHAT THIS SCRIPT DOES NOT CARRY, AND WHY:
     erd.json holds it -- and properties-panel.ts keeps its own reading of it.
     ⚠️ The 対象 column carried below is NOT that answer: it says which SELECTION
     a row belongs to, and a row of 対象 `Task` may still be held by `Task`, by
-    `TaskVisual` or (PR-16) by an `Assignment`.
+    `TaskStyle` or (PR-16) by an `Assignment`.
 
 WHAT `appliesTo` IS, AND WHY IT IS WRITTEN OUT FOR EVERY ROW:
 
@@ -52,7 +52,7 @@ REL_OUT = 'src/adapter/screen-renderer/property-items.json'
 REL_SELF = 'tools/generate_property_items.py'
 REL_SRC = 'docs/spec/_source/property-items.json'
 
-# The 対象 a row that names none belongs to. FR-006's own default, which the
+# The Target a row that names none belongs to. FR-006's own default, which the
 # manuscript's schema states in as many words.
 DEFAULT_APPLIES_TO = 'Task'
 
@@ -65,12 +65,12 @@ BANNER = (
 
 
 def build():
-    """The items, as they are written out. @purity semi-pure-b"""
+    """The items, as they are written out. @purity semi-pure-mutable"""
     doc = json.load(io.open(SRC, encoding='utf-8'))
     items = []
     for item in doc['items']:
         one = {
-            'rowId': item['id'],
+            'specTableRowId': item['id'],
             'columns': list(item['columns']),
             'inputKinds': list(item['inputKinds']),
             'isReadOnly': bool(item.get('isReadOnly', False)),

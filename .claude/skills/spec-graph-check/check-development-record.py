@@ -140,6 +140,9 @@ def main():
         # report on the first-time AI that could not give the relay's page
         # address (JDG-3024, CR-823), keyed by root cause rather than by a
         # folder of units.
+        # msp-and-grs-behavior.md is the nineteenth: how MS Project and GRS
+        # act when a schedule is handed over (BGQA166), keyed by question
+        # rather than by a folder of units.
         # ⭐ Since JDG-2972 the finished records -- the report, the three
         # refactor files and the two plans above, and the wave records W4 and
         # W5 -- sit in history/, whose README.md is that folder's index.
@@ -154,7 +157,8 @@ def main():
             'test-inventory.md',
             'cr-plan-2026-09-26.md',
             'backlog-plan-2026-10-04.md',
-            'relay-address-incident-report-2026-10-22.md'
+            'relay-address-incident-report-2026-10-22.md',
+            'msp-and-grs-behavior.md'
         ):
             continue
         body = io.open(path, encoding='utf-8').read()

@@ -1,6 +1,6 @@
-// CR-588 contract: the 'baseline' route opens the OP-2 chooser (OP-15) and never moves the save target FR-060 overwrites (OP-9).
+// File: cr-588-the-baseline-route-keeps-the-save-target.contract.test: CR-588 contract: the 'baseline' route opens the OP-2 chooser (OP-15) and never moves the save target FR-060 overwrites (OP-9).
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -18,22 +18,27 @@ import {
 } from '../../src/framework/file-system-access-file-store/file-system-access-file-store'
 import { unbroken } from './spec-table'
 
-const SPEC = join(process.cwd(), 'docs', 'spec')
-const REQUIREMENTS = unbroken(readFileSync(join(SPEC, '01-04-requirements.md'), 'utf8'))
-const GLOSSARY = unbroken(readFileSync(join(SPEC, '_assets', 'tbl-glossary.md'), 'utf8'))
-const MACHINES = readFileSync(join(SPEC, '_source', 'state-machines.json'), 'utf8')
+// Spec: IMPS-2140
+// Why: these files do not change outside the page, so a QN-21 asked here is a failure of the test.
+const NO_OUTSIDE_CHANGE_ASKED = (): Promise<boolean> => Promise.reject(new Error('QN-21 was asked, though nothing changed outside the page'))
 
-const OP_15_OPENS_THE_CHOOSER = '**`OP-2` のファイル選択と同じ画面を開き、選んだファイルを重ねる用途で開くこと（MUST）**'
-const OP_15_CLOSED_WITHOUT_A_FILE = '⚠️ 選ばずに閉じたときは何も変えない'
-const OP_2_ROUTES = '| OP-2 | 経路 | ファイル選択、およびドラッグ＆ドロップ（表 T-008 の CHN-1）。'
-const OP_9_NEITHER_REPLACES_NOR_MERGES = '**現在の文書を置き換えも合流もしないこと（MUST NOT）。'
+const SPEC = join(process.cwd(), 'docs', 'spec')
+const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8'))
+const GLOSSARY = unbroken(readRepoFile(join(SPEC, '_assets', 'tbl-glossary.md'), 'utf8'))
+const MACHINES = readRepoFile(join(SPEC, '_source', 'state-machines.json'), 'utf8')
+
+const OP_15_OPENS_THE_CHOOSER = '重ねる予定が無い間、`IC-4` が押されたとき、`GRS` は、`OP-2` のファイル選択と同じ画面を開くこと。`GRS` は、選んだファイルを重ねる用途で開くこと'
+const OP_15_CLOSED_WITHOUT_A_FILE = '人がファイルを選ばずに画面を閉じたとき、`GRS` は、何も変えないこと'
+const OP_2_ROUTES = '| OP-2 | 経路 | `GRS` は、開く経路を、ファイル選択とドラッグ＆ドロップ（表 T-008 の CHN-1）とすること。'
+// Spec: OP-9
+const OP_9_NEITHER_REPLACES_NOR_MERGES = '作成者が `IC-73` または `OP-15` で重ねを選んだとき、`GRS` は、現在の予定と実績を保つこと。'
 const FR_060_OVERWRITES_THE_OPENED_FILE =
   '**STATEMENT**: 作成者が開いたファイルを保存するとき、`GRS` は、**同じファイルへ上書きできるようにすること。**'
 const FR_060_OVERLAY_KEEPS_THE_SAVE_TARGET =
-  '合流と重ね（表 T-024a の `OP-3`）で開いた後も、上書きする先はそれまでのままとすること（MUST）'
+  '合流か重ね（表 T-024a の `OP-3`）で開いた後も、`GRS` は、上書きする先をそれまでのままとすること。'
 const FR_060_ONLY_A_REPLACE_ADOPTS = '読んだファイルを上書きする先にするのは置き換えだけである'
-const IC_4_ASKS = '⭐ **重ねる予定が無いときは切り替えず、変更前の予定にするファイルを選ばせる**（表 T-024a の `OP-15`）'
-const FILE_FLOW_BASELINE_ROUTE = '`baseline`（重ねる予定が無いときの変更前の予定の入口。`OP-3` を問わずに重ねる）'
+const IC_4_ASKS = '⭐ **重ねる予定が無いときは切り替えず、前回予定にするファイルを選ばせる**（表 T-024a の `OP-15`）'
+const FILE_FLOW_BASELINE_ROUTE = '`baseline`（重ねる予定が無いときの前回予定の入口。`OP-3` を問わずに重ねる）'
 
 const BASELINE: OpenRoute = 'baseline'
 
@@ -134,7 +139,7 @@ function settled(): Promise<void> {
   })
 }
 
-// WHY: FR-060 lets only a replace adopt the file read, so plan.json is chosen and then adopted (the replace lands),
+// Why: FR-060 lets only a replace adopt the file read, so plan.json is chosen and then adopted (the replace lands),
 // giving FR-060 a target the overlay could steal.
 async function withOpenedFile(): Promise<{ built: Stand; opened: Fake; overlay: Fake }> {
   const built = stand()
@@ -149,6 +154,7 @@ async function withOpenedFile(): Promise<{ built: Stand; opened: Fake; overlay: 
   return { built, opened, overlay }
 }
 
+// Spec: T-024a, OP-15, OP-2, OP-9, FR-060, T-109, IC-4
 describe('CR-588 premises -- the clauses these cases quote still stand', () => {
   it('T-024a OP-15, OP-2 and OP-9 still hold the sentences quoted below', () => {
     for (const clause of [OP_15_OPENS_THE_CHOOSER, OP_15_CLOSED_WITHOUT_A_FILE, OP_2_ROUTES, OP_9_NEITHER_REPLACES_NOR_MERGES]) {
@@ -171,8 +177,9 @@ describe('CR-588 premises -- the clauses these cases quote still stand', () => {
   })
 })
 
+// Spec: OP-15, OP-2
 describe("OP-15 (a) -- readFileToOpen('baseline') opens the OP-2 chooser, not the drop path", () => {
-  it('OP-15 「OP-2 のファイル選択と同じ画面を開き」: the baseline route opens the chooser once, as the chooser route does', async () => {
+  it(`OP-15 ${OP_15_OPENS_THE_CHOOSER}: the baseline route opens the chooser once, as the chooser route does`, async () => {
     const built = stand()
     built.answerNext(fakeFile('before.json', OVERLAY_BYTES))
     await built.store.readFileToOpen(BASELINE)
@@ -185,7 +192,7 @@ describe("OP-15 (a) -- readFileToOpen('baseline') opens the OP-2 chooser, not th
     expect(baselineCalls, 'the same screen OP-2 opens').toEqual(pickerCalls)
   })
 
-  it('OP-15 「選んだファイルを重ねる用途で開くこと（MUST）」: the baseline route hands back the chosen file', async () => {
+  it(`OP-15 ${OP_15_OPENS_THE_CHOOSER}: the baseline route hands back the chosen file`, async () => {
     const built = stand()
     built.answerNext(fakeFile('before.json', OVERLAY_BYTES))
     await expect(built.store.readFileToOpen(BASELINE)).resolves.toEqual({
@@ -194,7 +201,7 @@ describe("OP-15 (a) -- readFileToOpen('baseline') opens the OP-2 chooser, not th
     })
   })
 
-  it('OP-15 「OP-2 のファイル選択と同じ画面を開き」: a waiting drop is not what the baseline route reads', async () => {
+  it(`OP-15 ${OP_15_OPENS_THE_CHOOSER}: a waiting drop is not what the baseline route reads`, async () => {
     const built = stand()
     built.drop(fakeFile('dropped.json', DROPPED_BYTES))
     await settled()
@@ -205,8 +212,9 @@ describe("OP-15 (a) -- readFileToOpen('baseline') opens the OP-2 chooser, not th
   })
 })
 
-describe('OP-9 / FR-060 (b) -- the file chosen for the overlay never becomes the save target', () => {
-  it('OP-9 「現在の文書を置き換えも合流もしないこと（MUST NOT）」: after a baseline read the opened file is still plan.json', async () => {
+// Spec: IMPS-968
+describe('IMPS-968: the file chosen for the overlay never becomes the save target', () => {
+  it(`IMPS-968: after a baseline read the opened file is still plan.json (${FR_060_OVERLAY_KEEPS_THE_SAVE_TARGET})`, async () => {
     const { built, overlay } = await withOpenedFile()
     built.answerNext(overlay)
     const reading = await built.store.readFileToOpen(BASELINE)
@@ -218,19 +226,19 @@ describe('OP-9 / FR-060 (b) -- the file chosen for the overlay never becomes the
     const { built, opened, overlay } = await withOpenedFile()
     built.answerNext(overlay)
     await built.store.readFileToOpen(BASELINE)
-    const writing = await built.store.overwriteOpenedFile(SAVED_BYTES)
+    const writing = await built.store.overwriteOpenedFile(SAVED_BYTES, NO_OUTSIDE_CHANGE_ASKED)
     expect(writing.ok).toBe(true)
     expect(opened.writes, 'the file the author opened').toEqual([SAVED_BYTES])
     expect(overlay.writes, 'the file chosen for the overlay').toEqual([])
   })
 
-  it('OP-9 「置き換えも合流もしないこと（MUST NOT）」: with nothing opened, a baseline read leaves nothing to overwrite', async () => {
+  it(`IMPS-968: with nothing opened, a baseline read leaves nothing to overwrite (${FR_060_OVERLAY_KEEPS_THE_SAVE_TARGET})`, async () => {
     const built = stand()
     const overlay = fakeFile('before.json', OVERLAY_BYTES)
     built.answerNext(overlay)
     await built.store.readFileToOpen(BASELINE)
     await expect(built.store.readOpenedFileState()).resolves.toEqual({ kind: 'none' })
-    const writing = await built.store.overwriteOpenedFile(SAVED_BYTES)
+    const writing = await built.store.overwriteOpenedFile(SAVED_BYTES, NO_OUTSIDE_CHANGE_ASKED)
     expect(writing.ok).toBe(false)
     expect(overlay.writes).toEqual([])
   })
@@ -242,7 +250,7 @@ describe('OP-9 / FR-060 (b) -- the file chosen for the overlay never becomes the
     const reading = await built.store.readFileToOpen('chooser')
     expect(reading.ok, 'premise: the chooser read the other file').toBe(true)
     await expect(built.store.readOpenedFileState()).resolves.toEqual({ kind: 'writable', fileName: 'plan.json' })
-    await built.store.overwriteOpenedFile(SAVED_BYTES)
+    await built.store.overwriteOpenedFile(SAVED_BYTES, NO_OUTSIDE_CHANGE_ASKED)
     expect(opened.writes).toEqual([SAVED_BYTES])
     expect(other.writes).toEqual([])
   })
@@ -254,25 +262,26 @@ describe('OP-9 / FR-060 (b) -- the file chosen for the overlay never becomes the
     await built.store.readFileToOpen('chooser')
     built.store.adoptFileReadToOpen()
     await expect(built.store.readOpenedFileState()).resolves.toEqual({ kind: 'writable', fileName: 'other.json' })
-    await built.store.overwriteOpenedFile(SAVED_BYTES)
+    await built.store.overwriteOpenedFile(SAVED_BYTES, NO_OUTSIDE_CHANGE_ASKED)
     expect(other.writes).toEqual([SAVED_BYTES])
     expect(opened.writes).toEqual([])
   })
 })
 
+// Spec: OP-15
 describe('OP-15 (c) -- closing the chooser on the baseline route changes nothing', () => {
-  it('OP-15 「選ばずに閉じたときは何も変えない」: the read fails and the opened file stays plan.json', async () => {
+  it(`OP-15 ${OP_15_CLOSED_WITHOUT_A_FILE}: the read fails and the opened file stays plan.json`, async () => {
     const { built, opened } = await withOpenedFile()
     built.answerNext('closed')
     const reading = await built.store.readFileToOpen(BASELINE)
     expect(pickerCalls, 'premise: the chooser was opened and closed').toHaveLength(1)
     expect(reading.ok).toBe(false)
     await expect(built.store.readOpenedFileState()).resolves.toEqual({ kind: 'writable', fileName: 'plan.json' })
-    await built.store.overwriteOpenedFile(SAVED_BYTES)
+    await built.store.overwriteOpenedFile(SAVED_BYTES, NO_OUTSIDE_CHANGE_ASKED)
     expect(opened.writes).toEqual([SAVED_BYTES])
   })
 
-  it('OP-15 「選ばずに閉じたときは何も変えない」: with nothing opened, closing leaves nothing opened', async () => {
+  it(`OP-15 ${OP_15_CLOSED_WITHOUT_A_FILE}: with nothing opened, closing leaves nothing opened`, async () => {
     const built = stand()
     built.answerNext('closed')
     await expect(built.store.readFileToOpen(BASELINE)).resolves.toMatchObject({ ok: false })

@@ -1,0 +1,14 @@
+{
+  "name": "gr-scheduler",
+  "owner": {
+    "name": "GoodRelax"
+  },
+  "description": "GoodRelax Scheduler (GRS) for Claude Code: GoodRelax Scheduler Relay and GoodRelax Scheduler Command Line Interface in one plugin.",
+  "plugins": [
+    {
+      "name": "gr-scheduler",
+      "source": "./plugins/gr-scheduler",
+      "description": "Read and edit GoodRelax Scheduler (GRS) schedules with an AI app. GoodRelax Scheduler Relay is an MCP server that carries each tool call to the GRS page that you have open. GoodRelax Scheduler Command Line Interface reads and edits GRS JSON files on your PC when no GRS page has the file open."
+    }
+  ]
+}

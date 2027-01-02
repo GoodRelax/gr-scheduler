@@ -1,4 +1,4 @@
-// Guard cases for DFC-976 and DFC-977: the field-entry state follows the host's focus seam and its edit notices.
+// File: dfc-976-977-field-entry-reads-the-host-it-has.contract.test: Guard cases for DFC-976 and DFC-977: the field-entry state follows the host's focus seam and its edit notifications.
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -12,11 +12,11 @@ import type {
   PointerInput,
   PointerPhase,
 } from '../../src/adapter/input-command-translator/input-command-translator'
-import type { FieldEditNotice, ScreenSurface, ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
+import type { FieldEditPhaseChange, ScreenSurface, ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import type { Task } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, type Task } from '../../src/entity/document-model/schedule/schedule'
+import { SETTINGS_CONSTANTS, SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
 import type { Point } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
-import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
 import {
   frameLoop,
   type FrameEnvironment,
@@ -32,53 +32,47 @@ const TEMPLATE = JSON.parse(
 const TASK_UID = 1
 const ROW_ID = 'g1'
 const PX_PER_DAY = 20
-// see PR-1
+// Spec: PR-1
 const NAME_FIELD_ROW = 'PR-1'
-// see SK-14
+// Spec: SK-14
 const PALETTE_KEY = 'P'
 
-const oneTaskDocument = (): Document =>
-  ({
+const oneTaskDocument = (): Document => {
+  const { statusDate: _statusDate, ...project } = structuredClone(TEMPLATE.scheduleData.project)
+  return {
     '$schema': TEMPLATE['$schema'],
-    schemaVersion: TEMPLATE.schemaVersion,
-    schedule: {
-      project: { ...structuredClone(TEMPLATE.schedule.project), uidHighWaterMark: 100, statusDate: null },
-      calendars: structuredClone(TEMPLATE.schedule.calendars),
-      tasks: [
-        {
-          uid: TASK_UID, parentTaskUid: null, wbsOrder: 1, name: 'named', start: '2026-04-06', finish: '2026-04-14',
-          milestone: false, deadline: null, notes: null, calendarUid: null, actualStart: null, stop: null,
-          actualFinish: null, resume: null, resumeValid: null, percentComplete: 0, fadeInDays: null,
-          fadeOutDays: null, dependencies: [], carry: {}, carryElements: [],
-        } as unknown as Task,
-      ],
-      resources: [],
-      assignments: [],
-      taskGroups: [
-        {
-          id: ROW_ID, parentId: null, name: 'task group', derivedFromTaskUid: null, order: 0,
-          treeState: 'auto', editPermission: null, color: null, minHeightPx: null,
-        },
-      ],
-      taskGroupMembers: [{ taskUid: TASK_UID, taskGroupId: ROW_ID }],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
-    },
+    grsJsonVersion: TEMPLATE.grsJsonVersion,
+    documentStamp: structuredClone(TEMPLATE.documentStamp),
     documentSettings: {
       ...structuredClone(TEMPLATE.documentSettings),
-      scrollDate: '2026-04-01T00:00:00',
-      scrollTaskGroupId: ROW_ID,
-      zoomX: PX_PER_DAY / SETTINGS_CONSTANTS.pxPerDayAt1x,
+      scrollPosition: {
+        type: 'fixed',
+        leftEdgeDay: '2026-04-01',
+        leftEdgeDayOffsetPercent: 0,
+        topEdgeTaskGroupId: ROW_ID,
+        topEdgeTaskGroupOffsetPercent: 0,
+      },
+      dayWidthPx: (PX_PER_DAY / SETTINGS_CONSTANTS.pxPerDayAt1x) * (SETTINGS_DEFAULTS['dayWidthPx'] as number),
     },
-    documentStamp: structuredClone(TEMPLATE.documentStamp),
-    changeLog: [],
-  }) as unknown as Document
+    scheduleData: {
+      scheduleDataTimeZone: structuredClone(TEMPLATE.scheduleData.scheduleDataTimeZone),
+      highestIssuedUid: 100,
+      project,
+      calendars: structuredClone(TEMPLATE.scheduleData.calendars),
+      tasks: [
+        {
+          uid: TASK_UID, name: 'named', start: '2026-04-06T00:00:00', finish: '2026-04-14T00:00:00',
+          milestone: false, siblingIndex: 0,
+          grs: { style: blankTaskStyle(false), taskGroupId: ROW_ID },
+        } as Task,
+      ],
+      taskGroups: [{ id: ROW_ID, name: 'task group', siblingIndex: 0, style: { color: { type: 'theme' } } }],
+    },
+  } as unknown as Document
+}
 
 const SCREEN: FrameEnvironment = { width: 1200, height: 700, appHeaderHeight: 0, scrollbarThickness: 0 }
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 const realRaf = (globalThis as Record<string, unknown>)['requestAnimationFrame']
 
 afterEach(() => {
@@ -93,7 +87,7 @@ const pointer = (phase: PointerPhase, at: Point, clickCount = 1): PointerInput =
 
 interface Bench {
   readonly loop: FrameLoop
-  readonly notices: FieldEditNotice[]
+  readonly notifications: FieldEditPhaseChange[]
   send(input: HumanInput): void
   last(): ScreenView
 }
@@ -108,21 +102,21 @@ const bench = (focusPropertyField?: ScreenWiring['focusPropertyField']): Bench =
     }
   }
   const views: ScreenView[] = []
-  const notices: FieldEditNotice[] = []
+  const notifications: FieldEditPhaseChange[] = []
   const surface: ScreenSurface = {
     showScreenView: (view) => void views.push(view),
     readFieldCommit: () => null,
     readScreenPartAt: () => null,
-    readFieldEditNotices: () => notices.splice(0, notices.length),
+    readFieldEditPhaseChanges: () => notifications.splice(0, notifications.length),
   }
   const wiring: ScreenWiring = focusPropertyField === undefined
     ? { surface, language: 'en' }
     : { surface, language: 'en', focusPropertyField }
-  const loop = frameLoop({ showSvg: () => undefined } as never, oneTaskDocument(), SCREEN, wiring)
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as never, oneTaskDocument(), SCREEN, wiring)
   drain()
   return {
     loop,
-    notices,
+    notifications,
     send: (input) => {
       loop.receiveInput(input)
       drain()
@@ -153,11 +147,11 @@ const doubleClickTheTask = (built: Bench): void => {
 
 const paletteIsUp = (built: Bench): boolean => built.last().commandPalette !== null
 
-// WHY: the seam's own hands, cut to the two it reads: the session's field-entry
+// Why: the seam's own hands, cut to the two it reads: the session's field-entry
 // state and the host's screen wiring.
 const handsWanting = (screen: Partial<ScreenWiring> | undefined): Parameters<typeof isFieldFocusWanted>[0] =>
   ({
-    readSession: () => ({ fieldEntry: { fieldEditState: { kind: 'fieldFocusWanted', fieldRow: NAME_FIELD_ROW } } }),
+    readSession: () => ({ fieldEntry: { currentFieldEditState: { kind: 'fieldFocusWanted', fieldRow: NAME_FIELD_ROW } } }),
     screen,
   }) as never
 
@@ -189,23 +183,23 @@ describe('DFC-976 / IN-5a, IN-5b, MK-13 -- a host with no focus seam never holds
   })
 })
 
-describe('DFC-977 / IF-9, T-292, AG-9 -- the edit notices are read before the edit state is', () => {
-  it('a began notice the surface holds is in the state the next reading answers, with no input between', () => {
+describe('DFC-977 / IF-9, T-292, AG-9 -- the edit notifications are read before the edit state is', () => {
+  it('a began notification the surface holds is in the state the next reading answers, with no input between', () => {
     const built = bench()
     expect(built.loop.agentApiSeams().source.readSnapshot().isEditingInPlace, 'premise: no edit stands').toBe(false)
-    built.notices.push({ kind: 'began', row: NAME_FIELD_ROW })
-    expect(built.loop.agentApiSeams().source.readSnapshot().isEditingInPlace, 'IF-9: the began notice is read first')
+    built.notifications.push({ kind: 'began', row: NAME_FIELD_ROW })
+    expect(built.loop.agentApiSeams().source.readSnapshot().isEditingInPlace, 'IF-9: the began notification is read first')
       .toBe(true)
   })
 
-  it('an ended notice the surface holds is in the state the next reading answers', () => {
+  it('an ended notification the surface holds is in the state the next reading answers', () => {
     const built = bench()
-    built.notices.push({ kind: 'began', row: NAME_FIELD_ROW })
-    // STEP: an input carries the began notice in, then the field ends with no input after it
+    built.notifications.push({ kind: 'began', row: NAME_FIELD_ROW })
+    // Step: an input carries the began notification in, then the field ends with no input after it
     built.send(pointer('move', bodyOfTheBar(built.loop)))
     expect(built.loop.agentApiSeams().source.readSnapshot().isEditingInPlace, 'premise: the edit stands').toBe(true)
-    built.notices.push({ kind: 'ended', row: NAME_FIELD_ROW })
-    expect(built.loop.agentApiSeams().source.readSnapshot().isEditingInPlace, 'IF-9: the ended notice is read first')
+    built.notifications.push({ kind: 'ended', row: NAME_FIELD_ROW })
+    expect(built.loop.agentApiSeams().source.readSnapshot().isEditingInPlace, 'IF-9: the ended notification is read first')
       .toBe(false)
   })
 })

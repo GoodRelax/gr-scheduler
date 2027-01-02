@@ -1,4 +1,4 @@
-// CR-621: every window answers GR-24 (title band) and GR-25 (edges) the same way, and an entrance or a part in front answers alone.
+// File: cr-621-a-window-answers-its-title-band-and-edges.test: CR-621: every window answers GR-24 (title band) and GR-25 (edges) the same way, and an entrance or a part in front answers alone.
 
 import { describe, expect, it } from 'vitest'
 
@@ -36,7 +36,7 @@ const RANGE = { x: 0, y: 0, width: 1000, height: 800 }
 const REACH = NOT_STORED_HELP_SIZES['S-426']
 
 const placedAs = (shown: PlacedWindow['shown']): PlacedWindow => ({
-  window: 'searchPanel',
+  window: 'searchWindow',
   shown,
   place: BOX,
   box: BOX,
@@ -62,9 +62,10 @@ const PART_OF_WINDOW: ScreenPart = windowPartOf('U-64')
 const answerAt = (shown: PlacedWindow['shown'], x: number, y: number, first: FakeNode | null, walked: ScreenPart | null = null) =>
   windowPartAt(asElement(WINDOW), placedAs(shown), { x, y, first: asElement(first), walked }, PART_OF_WINDOW)
 
+// Spec: GR-24, GR-25, WB-8, WB-9, WB-2, S-423, S-424, WB-3, U-64, IC-52, T-337, U-1
 describe('CR-621 one frame for every window (GR-24, GR-25, WB-8, WB-9)', () => {
   it('a press on the title band of a normal window grabs it to move (GR-24)', () => {
-    expect(answerAt('normal', 200, 110, TITLE_WORD)?.windowGrab).toMatchObject({ window: 'searchPanel', region: 'titleBand', windowBox: BOX })
+    expect(answerAt('normal', 200, 110, TITLE_WORD)?.windowGrab).toMatchObject({ window: 'searchWindow', region: 'titleBand', windowBox: BOX })
   })
 
   it('a minimized window still moves by its title band, but has no edge (WB-2, GR-25)', () => {

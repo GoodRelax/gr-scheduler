@@ -1,11 +1,11 @@
-// DFC-1338, DFC-1356: the task tooltip is name, plan, actual, assignees, percent, deadline, one line each, none left empty (EZ-6, T-348 TL-1..TL-11).
+// File: dfc-1338-1356-tl-6-tl-8-the-task-tooltip-lines.test: DFC-1338, DFC-1356: the task tooltip is name, plan, actual, assignees, percent, deadline, one line each, none left empty (EZ-6, T-348 TL-1..TL-11).
 
 import { describe, expect, it } from 'vitest'
 
 import type { ScreenView, ScreenViewReadings } from '../../src/adapter/screen-renderer/screen-renderer'
 import { tooltipsFromScreenView } from '../../src/adapter/screen-renderer/tooltips'
 import { SETTINGS_CONSTANTS, SETTINGS_DEFAULTS, type DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData as Schedule } from '../../src/entity/document-model/schedule/schedule'
 import { emptyScreenSession, type ScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { scheduleOf, taskOf } from '../unit/cr-430-cross-section-scene'
 
@@ -32,7 +32,7 @@ const readingsOn = (taskUid: number): ScreenViewReadings =>
     themeHue: 214,
     selectedTaskGroupIds: [],
     selectedResourceUids: [],
-    notices: [],
+    notifications: [],
     confirmation: null,
     taskGroupBoxes: [],
     scrollExtent: { contentWidth: 0, contentHeight: 0, visibleHeight: 0 },
@@ -43,8 +43,7 @@ const WEEKDAYS: Readonly<Record<'ja' | 'en', readonly string[]>> = {
   en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
 }
 
-// see TL-10, TL-11
-// WHY: CR-794 -- the year is always written and the month and day are padded to two digits.
+// Spec: TL-10, TL-11
 const dayText = (iso: string, language: 'ja' | 'en'): string => {
   const [year, month, day] = iso.slice(0, 10).split('-').map(Number) as [number, number, number]
   const weekday = WEEKDAYS[language][new Date(Date.UTC(year, month - 1, day)).getUTCDay()]
@@ -66,13 +65,10 @@ const linesOf = (wish: Wish, language: 'ja' | 'en' = 'ja'): readonly string[] =>
     resources: names.map((name, index) => ({
       uid: 10 + index,
       name,
-      resourceKind: 1,
+      type: 1,
       isCostResource: false,
-      calendarUid: null,
-      carry: {},
-      carryElements: [],
     })),
-    assignments: names.map((_name, index) => ({ uid: 100 + index, taskUid: 1, resourceUid: 10 + index, carry: {}, carryElements: [] })),
+    assignments: names.map((_name, index) => ({ uid: 100 + index, taskUid: 1, resourceUid: 10 + index })),
   } as unknown as Schedule
   const shown = { frame: { scrollbars: [] } } as unknown as Omit<ScreenView, 'tooltips'>
   const tip = tooltipsFromScreenView(shown, SETTINGS, sessionIn(language), readingsOn(1), schedule).find(
@@ -88,7 +84,7 @@ describe('DFC-1338: a started task tells its actual, its assignees and its perce
     start: '2026-06-01T00:00:00',
     finish: '2026-06-05T00:00:00',
     actualStart: '2026-06-03T00:00:00',
-    percentComplete: 50,
+    actualStop: '2026-06-05T12:00:00',
     deadline: '2026-06-09T00:00:00',
   }
 
@@ -99,7 +95,7 @@ describe('DFC-1338: a started task tells its actual, its assignees and its perce
     expect(lines[1]).toBe(`予定: ${dayText('2026-06-01', 'ja')} - ${dayText('2026-06-05', 'ja')}`)
     expect(lines[2]?.startsWith('実績: ')).toBe(true)
     expect(lines[3]?.startsWith('担当: ')).toBe(true)
-    expect(lines[4]?.startsWith('進捗: ')).toBe(true)
+    expect(lines[4]?.startsWith('予実期間比: ')).toBe(true)
     expect(lines[5]).toBe(`期限: ${dayText('2026-06-09', 'ja')}`)
   })
 
@@ -108,12 +104,13 @@ describe('DFC-1338: a started task tells its actual, its assignees and its perce
   })
 
   it('TL-6 an actual that has finished writes both days', () => {
-    const lines = linesOf({ task: { ...STARTED, actualFinish: '2026-06-04T00:00:00', percentComplete: 100 } })
+    const { actualStop: _actualStop, ...started } = STARTED
+    const lines = linesOf({ task: { ...started, actualFinish: '2026-06-04T00:00:00' } })
     expect(lines[2]).toBe(`実績: ${dayText('2026-06-03', 'ja')} - ${dayText('2026-06-04', 'ja')}`)
   })
 
   it('TL-6 an unfinished task never gets its stop day written as an end day', () => {
-    const lines = linesOf({ task: { ...STARTED, stop: '2026-06-04T00:00:00' } })
+    const lines = linesOf({ task: { ...STARTED, actualStop: '2026-06-04T00:00:00' } })
     expect(lines[2]).not.toContain(dayText('2026-06-04', 'ja'))
   })
 
@@ -128,22 +125,28 @@ describe('DFC-1338: a started task tells its actual, its assignees and its perce
     expect(lines.every((one) => one.trim() !== '')).toBe(true)
   })
 
+  // Spec: TL-8, IMPS-462, PS-5
   it('TL-8 the percent is the whole number and a percent sign, not rounded, then the state word (SQ-5, PS-5)', () => {
-    expect(linesOf({ task: STARTED })).toContain('進捗: 50% (進行中)')
+    expect(linesOf({ task: STARTED })).toContain('予実期間比: 50% (進行中)')
   })
 
   it('TL-8 a started task at 0 percent still tells 0% (CR-793: with the state word)', () => {
-    expect(linesOf({ task: { ...STARTED, percentComplete: 0 } })).toContain('進捗: 0% (進行中)')
+    const actualStart = '2026-06-03T08:00:00'
+    expect(linesOf({ task: { ...STARTED, actualStart, actualStop: actualStart } })).toContain('予実期間比: 0% (進行中)')
   })
 
-  it('TL-8 an empty percent gives no percent line', () => {
-    expect(linesOf({ task: { ...STARTED, percentComplete: null } }).some((one) => one.startsWith('進捗'))).toBe(false)
+  // Spec: TL-8, IMPS-466, UF-75
+  it('TL-8: a started task without a stored percent shows the ratio counted from its dates', () => {
+    expect(STARTED).not.toHaveProperty('percentComplete')
+    expect(STARTED).not.toHaveProperty('actualToPlannedDurationPercent')
+    expect(linesOf({ task: { ...STARTED, actualStop: '2026-06-03T17:00:00' } })).toContain('予実期間比: 20% (進行中)')
   })
 
   it('TL-6 / TL-8 a task not started tells neither actual nor percent', () => {
-    const lines = linesOf({ task: { ...STARTED, actualStart: null, percentComplete: 30 } })
+    const { actualStart: _actualStart, actualStop: _actualStop, ...unstarted } = STARTED
+    const lines = linesOf({ task: unstarted })
     expect(lines.some((one) => one.startsWith('実績'))).toBe(false)
-    expect(lines.some((one) => one.startsWith('進捗'))).toBe(false)
+    expect(lines.some((one) => one.startsWith('予実期間比'))).toBe(false)
   })
 
   it('TL-11 the weekday word follows the screen language', () => {
@@ -168,7 +171,7 @@ describe('DFC-1356: a milestone tells one day for its plan and one for its actua
     start: '2026-06-10T00:00:00',
     finish: '2026-06-10T00:00:00',
     actualStart: '2026-06-10T00:00:00',
-    percentComplete: 100,
+    actualFinish: '2026-06-10T00:00:00',
   }
 
   it('TL-5 the plan of a milestone is its start day alone', () => {
@@ -184,7 +187,8 @@ describe('DFC-1356: a milestone tells one day for its plan and one for its actua
   })
 
   it('TL-6 an unstarted milestone has no actual line', () => {
-    const lines = linesOf({ task: { ...MILESTONE, actualStart: null, percentComplete: null } })
+    const { actualStart: _actualStart, actualFinish: _actualFinish, ...unstarted } = MILESTONE
+    const lines = linesOf({ task: unstarted })
     expect(lines.some((one) => one.startsWith('実績'))).toBe(false)
   })
 })

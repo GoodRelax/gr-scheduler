@@ -1,98 +1,132 @@
-// SingleHtmlShell -- holds the picture beneath while what it reads is the same (table T-071 CA-1, carry-over 3).
+// File: SingleHtmlShell: holds the picture beneath's pieces with their anchor while what they read is the same (table T-071a CE-5, IMPS-2082).
 // @unit      UF-206  (docs/spec/05-07-design.md, table T-075)
 // @component SingleHtmlShell, layer Framework (table T-062)
 // @purity    non-pure
 
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
-import type { Schedule } from '../../entity/document-model/schedule/schedule'
+import type { ScheduleData } from '../../entity/document-model/schedule/schedule'
 import type { Selection } from '../../entity/document-model/selection/selection'
 import type { ScheduleGeometry } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
-import type { ScheduleLayout } from '../../entity/layout-engine/schedule-layout/schedule-layout'
+import type { DocumentLayout } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import type { ScreenRegions } from '../../entity/layout-engine/screen-regions/screen-regions'
 import {
+  beneathPictureFromSchedule,
+  beneathPictureShiftOf,
   beneathPointerReadingOf,
-  svgFromSchedule,
-  type BeneathPointerReading,
+  type BeneathPicture,
+  type PictureShift,
+  type svgFromSchedule,
   type ViewerValues,
 } from '../../adapter/svg-renderer/svg-renderer'
-import { isSameRecord, isSameScreenRegions } from './frame-loop'
+import { isSameData, isSameRecord, isSameScreenRegions, isSameSettingsApartFrom } from './drawn-picture-hold'
 
-type BeneathPictureInputs = Parameters<typeof svgFromSchedule>
+type SvgInputs = Parameters<typeof svgFromSchedule>
 
-// see CA-1
-interface BeneathPictureKey {
-  readonly schedule: Schedule
-  readonly layout: ScheduleLayout
-  readonly geometry: ScheduleGeometry
+// Why: the laid-out document and its shapes, held by CE-1 across a scroll; the pieces read them, not the view's copies.
+export interface HeldShapes {
+  readonly documentLayout: DocumentLayout
+  readonly scheduleGeometry: ScheduleGeometry
+}
+
+// Why: what the still pieces read; the view place, the frame's lines and the pointer's guide are left out (IMPS-2053).
+interface StillKey {
+  readonly schedule: ScheduleData
+  readonly shapes: HeldShapes
   readonly selection: Selection
-  readonly tentativeLink: BeneathPictureInputs[13]
-  readonly viewer: { readonly [Read in 'themePreference' | 'guideCursorMode' | 'landingMarkDisplayState']: ViewerValues[Read] }
-  readonly follow: BeneathPictureInputs[8]
-  readonly watermark: BeneathPictureInputs[12]
-  readonly weekdayWords: BeneathPictureInputs[9]
+  readonly viewer: { readonly [Read in 'themePreference' | 'guideCursorMode' | 'currentLandingMarkDisplayState']: ViewerValues[Read] }
+  readonly watermark: SvgInputs[12]
+  readonly weekdayWords: SvgInputs[9]
   readonly settings: DocumentSettings
   readonly regions: ScreenRegions
-  readonly reading: BeneathPointerReading
+  readonly hovered: { readonly pointerOnDummyTaskUid: number | null; readonly pointerOnMarkerTaskUid: number | null }
+}
+
+interface FrameKey {
+  readonly layout: SvgInputs[2]
+  readonly geometry: SvgInputs[3]
+  readonly tentativeLink: SvgInputs[13]
+  readonly follow: SvgInputs[8]
+  readonly guide: { readonly x: number; readonly y: number } | null
 }
 
 interface HeldBeneathPicture {
-  readonly key: BeneathPictureKey
-  readonly svg: string
+  readonly still: StillKey
+  readonly frame: FrameKey
+  readonly picture: BeneathPicture
+  readonly shift: PictureShift
 }
 
-/** @purity pure */
-function isSameData(x: unknown, y: unknown): boolean {
-  if (Object.is(x, y)) return true
-  if (typeof x !== 'object' || typeof y !== 'object' || x === null || y === null) return false
-  return Array.isArray(x) === Array.isArray(y) && isSameRecord(x, y, isSameData)
+export interface ShownBeneathPicture {
+  readonly picture: BeneathPicture
+  readonly shift: PictureShift
 }
 
-// see CA-1
-// TRAP: no pointer field: the pointer moves every frame of a Range Selection, so a key holding it never hits (CA-1).
+// Trap: no pointer field: the pointer moves every frame of a Range Selection, so a key holding it never hits (CE-5).
 /** @purity pure */
-function beneathPictureKeyOf(inputs: BeneathPictureInputs): BeneathPictureKey {
+function keysOf(shapes: HeldShapes, inputs: SvgInputs): { readonly still: StillKey; readonly frame: FrameKey } {
   const [schedule, settings, layout, geometry, regions, selection, , viewer, follow, weekdayWords, pointer, hovered,
     watermark, tentativeLink] = inputs
-  const { themePreference, guideCursorMode, landingMarkDisplayState } = viewer
+  const { themePreference, guideCursorMode, currentLandingMarkDisplayState } = viewer
+  const reading = beneathPointerReadingOf(regions, viewer, pointer ?? null, hovered ?? null)
   return {
-    schedule, layout, geometry, selection, tentativeLink,
-    viewer: { themePreference, guideCursorMode, landingMarkDisplayState },
-    follow, watermark, weekdayWords, settings, regions,
-    reading: beneathPointerReadingOf(geometry, regions, viewer, pointer ?? null, hovered ?? null),
+    still: {
+      schedule, shapes, selection, watermark, weekdayWords, settings, regions,
+      viewer: { themePreference, guideCursorMode, currentLandingMarkDisplayState },
+      hovered: { pointerOnDummyTaskUid: reading.pointerOnDummyTaskUid, pointerOnMarkerTaskUid: reading.pointerOnMarkerTaskUid },
+    },
+    frame: { layout, geometry, tentativeLink, follow, guide: reading.guideCursorPoint },
   }
 }
 
-// see CA-1
-// WHY: the settings, the regions and the small values are new objects every frame; compared by identity, nothing is ever held.
+const ZOOM_SETTINGS: ReadonlySet<string> = new Set<keyof DocumentSettings>(['dayWidthPx', 'verticalZoom'])
+
+// Why: settings compare as data; a zoom (S-75, S-76) is no read, beneathPictureShiftOf judges it (IMPS-2082, trigger 2).
+// Trap: the view place (S-77, S-78) is no key: the still pieces are moved to it (IMPS-2053).
 /** @purity pure */
-function isSameBeneathPictureKey(held: BeneathPictureKey, now: BeneathPictureKey): boolean {
-  return (
+function stillChangeOf(held: StillKey, now: StillKey): 'none' | 'zoom' | 'reads' {
+  const isSameShapes = held.shapes.documentLayout === now.shapes.documentLayout && held.shapes.scheduleGeometry === now.shapes.scheduleGeometry
+  const isSameZoom = isSameRecord(held.settings, now.settings, (x, y, key) => !ZOOM_SETTINGS.has(key) || isSameData(x, y))
+  const isSameReads = (
     held.schedule === now.schedule &&
-    held.layout === now.layout &&
-    held.geometry === now.geometry &&
     held.selection === now.selection &&
-    held.tentativeLink === now.tentativeLink &&
     isSameRecord(held.viewer, now.viewer, isSameData) &&
-    isSameData(held.follow, now.follow) &&
     isSameData(held.watermark, now.watermark) &&
     isSameData(held.weekdayWords, now.weekdayWords) &&
-    isSameRecord(held.settings, now.settings) &&
+    isSameSettingsApartFrom(held.settings, now.settings, ZOOM_SETTINGS) &&
     isSameScreenRegions(held.regions, now.regions) &&
-    isSameData(held.reading, now.reading)
+    isSameData(held.hovered, now.hovered)
+  )
+  if (!isSameReads) return 'reads'
+  if (isSameZoom && isSameShapes) return 'none'
+  return isSameZoom ? 'reads' : 'zoom'
+}
+
+/** @purity pure */
+function isSameFrameKey(held: FrameKey, now: FrameKey): boolean {
+  return (
+    held.layout === now.layout &&
+    held.geometry === now.geometry &&
+    held.tentativeLink === now.tentativeLink &&
+    isSameData(held.follow, now.follow) &&
+    isSameData(held.guide, now.guide)
   )
 }
 
-// see CA-1, IF-1, FR-080
+// Spec: CE-5, IMPS-2082, IF-1, IMPS-2053, IMPS-2054, FR-080
+// Why: the still key judges trigger 1 (what the picture reads); beneathPictureShiftOf judges trigger 2 (IMPS-2082, PI-19).
 /** @purity non-pure */
-export function beneathPictureHoldOf(): (...inputs: BeneathPictureInputs) => string {
+export function beneathPictureHoldOf(): (shapes: HeldShapes, ...inputs: SvgInputs) => ShownBeneathPicture {
   let held: HeldBeneathPicture | null = null
-  return (...inputs) => {
-    const [, , , , , , picture] = inputs
-    if (picture !== 'screen') return svgFromSchedule(...inputs)
-    const key = beneathPictureKeyOf(inputs)
-    if (held !== null && isSameBeneathPictureKey(held.key, key)) return held.svg
-    const svg = svgFromSchedule(...inputs)
-    held = { key, svg }
-    return svg
+  return /** @purity non-pure */ (shapes, ...inputs) => {
+    const keys = keysOf(shapes, inputs)
+    const change = held === null ? 'reads' : stillChangeOf(held.still, keys.still)
+    if (held !== null && change === 'none' && isSameFrameKey(held.frame, keys.frame)) return held
+    // Trap: a zoom that leaves the scale as it was is held as a read, so the pieces are never moved stale.
+    const isZoomRebuilt = change === 'zoom' && held !== null && beneathPictureShiftOf(held.picture, inputs[2]) === null
+    const kept = held !== null && (change === 'none' || isZoomRebuilt) ? held.picture : null
+    const picture = beneathPictureFromSchedule(inputs, kept)
+    const shift = beneathPictureShiftOf(picture, inputs[2]) ?? { x: 0, y: 0 }
+    held = { ...keys, picture, shift }
+    return held
   }
 }

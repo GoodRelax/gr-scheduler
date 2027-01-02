@@ -709,6 +709,11 @@ CR-196  AM-13 の結線             ✅  **2026-08-23 に閉じた。赤 2 件�
 | UF-28 | `agent-api-members.ts` | 内部 | non-pure |  | 🧪 試験済 |
 | UF-29 | `snapshot-source.ts` | 内部 | n/a |  | 🧪 試験済 |
 | UF-185 | `relayed-call.ts` | 内部 | non-pure |  | 🧪 試験済 |
+| UF-280 | `agent-api-answers.ts` | 内部 | pure |  | 🔧 実装済（`CR-921` の波 3a —— `agent-api-members.ts` と `relayed-call.ts` から割った） |
+| UF-295 | `selection-answer.ts` | 内部 | pure |  | 🧪 試験済 |
+| UF-296 | `search-answer.ts` | 内部 | pure |  | 🧪 試験済 |
+| UF-318 | `task-rows-answer.ts` | 内部 | pure |  | 🧪 試験済 |
+| UF-297 | `planned-batch.ts` | 内部 | semi-pure-mutable |  | 🧪 試験済 |
 
 ### `clipboard-gateway` —— ClipboardGateway（PI-24）
 
@@ -729,8 +734,15 @@ CR-196  AM-13 の結線             ✅  **2026-08-23 に閉じた。赤 2 件�
 | UF-36 | `mspdi-codec.ts` | 内部 | pure |  | ✅ 受入済 |
 | UF-153 | `mspdi-xml.ts` | 内部 | pure |  | 🔧 実装済 |
 | UF-154 | `mspdi-child-placement.ts` | 内部 | pure |  | 🔧 実装済 |
-| UF-155 | `mspdi-fade-frames.ts` | 内部 | pure |  | 🔧 実装済 |
+| UF-325 | `read-omissions.ts` | 内部 | pure |  | 🔧 実装済 |
+| UF-155 | `mspdi-slope-frames.ts` | 内部 | pure |  | 🔧 実装済 |
 | UF-156 | `mspdi-imported-task-groups.ts` | 内部 | pure |  | 🔧 実装済 |
+| UF-274 | `mspdi-calendars.ts` | 内部 | pure |  | 🔧 実装済 |
+| UF-273 | `mspdi-tasks.ts` | 内部 | pure |  | 🔧 実装済 |
+| UF-321 | `mspdi-progress-reading.ts` | 内部 | pure |  | 🔧 実装済（`CR-949` —— ファイルは `CR-949` の実装の枝が書く） |
+| UF-322 | `mspdi-progress-writing.ts` | 内部 | pure |  | 🔧 実装済（`CR-949` —— ファイルは `CR-949` の実装の枝が書く） |
+| UF-293 | `opened-file-decoding.ts` | 内部 | pure |  | 🔧 実装済（`CR-921` の波 2a —— `document-intake.ts` から割った） |
+| UF-289 | `saved-file-encoding.ts` | 内部 | pure |  | 🔧 実装済（`CR-921` の波 2a —— `document-file-flow.ts` から割った） |
 
 ### `file-gateway` —— FileGateway（PI-22）
 
@@ -738,6 +750,7 @@ CR-196  AM-13 の結線             ✅  **2026-08-23 に閉じた。赤 2 件�
 | --- | --- | --- | --- | --- | --- |
 | UF-41 | `file-gateway.ts` | **公開エントリ** | semi-pure-b | PI-22 | ✅ 受入済 |
 | UF-42 | `file-store.ts` | 内部 | n/a |  | ✅ 受入済 |
+| UF-294 | `file-gateway-results.ts` | 内部 | pure |  | 🔧 実装済 |
 
 ### `image-exporter` —— ImageExporter（PI-21）
 
@@ -760,17 +773,25 @@ CR-196  AM-13 の結線             ✅  **2026-08-23 に閉じた。赤 2 件�
 | UF-96 | `task-group-tree-entrances.ts` | 内部 | pure |  | 🔧 実装済 |
 | UF-97 | `task-group-grab.ts` | 内部 | pure |  | 🔧 実装済 |
 | UF-98 | `item-grab.ts` | 内部 | pure |  | 🔧 実装済 |
+| UF-256 | `actual-end-grab.ts` | 内部 | pure |  | 🔧 実装済（`DFC-2571` —— `item-grab.ts` から実績の端の掴みを割った） |
 | UF-99 | `armed-placement.ts` | 内部 | pure |  | 🔧 実装済 |
 | UF-100 | `field-commit.ts` | 内部 | pure |  | 🔧 実装済 |
 | UF-101 | `selection-input.ts` | 内部 | pure |  | 🔧 実装済 |
 | UF-102 | `screen-state-input.ts` | 内部 | pure |  | 🔧 実装済 |
 | UF-31 | `input-source.ts` | 内部 | n/a |  | 🧪 試験済 |
+| UF-282 | `annotation-grab.ts` | 内部 | pure |  | 🔧 実装済 |
+| UF-286 | `view-place-choice.ts` | 内部 | pure |  | 🔧 実装済 |
+| UF-259 | `icon-entry-commands.ts` | 内部 | pure |  | 🔧 実装済 |
+| UF-260 | `pointer-commands.ts` | 内部 | pure |  | 🔧 実装済 |
+| UF-261 | `scroll-anchors.ts` | 内部 | pure |  | 🔧 実装済 |
 
 ### `mcp-tool-translator` —— McpToolTranslator（PI-40）
 
 | ユニット | ファイル | 種別 | 純粋性 | 公開 | 段 |
 | --- | --- | --- | --- | --- | --- |
 | UF-186 | `mcp-tool-translator.ts` | **公開エントリ** | pure | PI-40 | 🧪 試験済 |
+| UF-291 | `mcp-protocol-answers.ts` | 内部 | pure |  | 🔧 実装済（スキーマの資源の表と関数 1 つを `CR-922` の波 1 で、残りを `CR-921` の波 3a で `mcp-relay-server.ts` から割った） |
+| UF-290 | `relay-page-admission.ts` | 内部 | pure |  | 🔧 実装済（`CR-921` の波 3a —— `page-admission.ts` から移した） |
 
 ### `screen-renderer` —— ScreenRenderer（PI-37）
 
@@ -779,20 +800,29 @@ CR-196  AM-13 の結線             ✅  **2026-08-23 に閉じた。赤 2 件�
 | UF-60 | `screen-renderer.ts` | **公開エントリ** | pure | PI-37 | ✅ 受入済 |
 | UF-62 | `app-header-items.ts` | 内部 | pure |  | ✅ 受入済 |
 | UF-65 | `command-palette.ts` | 内部 | pure |  | ✅ 受入済 |
-| UF-67 | `notices.ts` | 内部 | pure |  | ✅ 受入済 |
+| UF-67 | `notifications.ts` | 内部 | pure |  | ✅ 受入済 |
 | UF-66 | `open-modals.ts` | 内部 | pure |  | ✅ 受入済 |
 | UF-64 | `properties-panel.ts` | 内部 | pure |  | ✅ 受入済 |
 | UF-63 | `task-group-panel.ts` | 内部 | pure |  | ✅ 受入済 |
 | UF-61 | `screen-frame.ts` | 内部 | pure |  | ✅ 受入済 |
 | UF-70 | `screen-surface.ts` | 内部 | n/a |  | ✅ 受入済 |
 | UF-69 | `tooltips.ts` | 内部 | pure |  | ✅ 受入済 |
-| UF-180 | `search-panel.ts` | 内部 | pure |  | 🔧 実装済 |
+| UF-180 | `search-window.ts` | 内部 | pure |  | 🔧 実装済 |
 | UF-181 | `search-table-filters.ts` | 内部 | pure |  | 🔧 実装済 |
 | UF-189 | `window-box.ts` | 内部 | pure |  | 🔧 実装済 |
 | UF-193 | `table-window.ts` | 内部 | pure |  | 🔧 実装済 |
-| UF-194 | `delay-diagnostics-report.ts` | 内部 | pure |  | 🔧 実装済 |
+| UF-194 | `delay-diagnosis-report.ts` | 内部 | pure |  | 🔧 実装済 |
 | UF-199 | `resource-list.ts` | 内部 | pure |  | 🔧 実装済（`CR-722` の波 2 の A —— 表 T-370・表 T-371 のウィンドウの中身。`IC-62` で開く入口は `SingleHtmlShell` の `UF-200` が答える） |
 | UF-204 | `holiday-settings.ts` | 内部 | pure |  | 🔧 実装済（`CR-743` の波の体 C —— 休日の設定 `U-65` の中身を下書きか文書の暦から組む。断りの判じ（`WC-10`）は UseCase の下書きの規則が持ち、波を合わせるときに `open-modals.ts` へつなぐ）<br>⭐ 2026-10-14 合わせの体: 下書きは `UF-203` の `CalendarDraft` をそのまま読み、断りは `calendarDraftRefusalsOf`、面の中身の形は描き手（`UF-205`）の名（`HolidaySettingsBody` ほか）にした |
+| UF-267 | `color-fields.ts` | 内部 | pure |  | 🔧 実装済（`CR-921` の波 1c —— `properties-panel.ts` から割った） |
+| UF-258 | `delay-fix-tables.ts` | 内部 | pure |  | 🔧 実装済（`CR-921` の波 3b を `CR-919` の波 A で行った —— `delay-diagnostics-report.ts` から割った） |
+| UF-263 | `dependency-fields.ts` | 内部 | pure |  | 🔧 実装済（`CR-921` の波 1c —— `properties-panel.ts` から割った） |
+| UF-264 | `document-settings-fields.ts` | 内部 | pure |  | 🔧 実装済（`CR-921` の波 1c —— `properties-panel.ts` から割った） |
+| UF-266 | `read-only-settings-fields.ts` | 内部 | pure |  | 🔧 実装済（`CR-921` の波 1c —— `properties-panel.ts` から割った） |
+| UF-262 | `task-fields.ts` | 内部 | pure |  | 🔧 実装済（`CR-921` の波 1c —— `properties-panel.ts` から割った） |
+| UF-265 | `time-zone-fields.ts` | 内部 | pure |  | 🔧 実装済（`CR-921` の波 1c —— `properties-panel.ts` から割った） |
+| UF-285 | `tool-window-arrangement.ts` | 内部 | pure |  | 🔧 実装済（`CR-921` の波 1a —— `tool-windows-hold.ts` から割った） |
+| UF-320 | `text-limits.ts` | 内部 | pure |  | 🔧 実装済（`CR-951` —— `properties-panel.ts` から割った） |
 
 ### `svg-renderer` —— SvgRenderer（PI-19）
 
@@ -803,6 +833,9 @@ CR-196  AM-13 の結線             ✅  **2026-08-23 に閉じた。赤 2 件�
 | UF-81 | `schedule-task-figures.ts` | 内部 | pure |  | 🔧 実装済 |
 | UF-82 | `schedule-grid.ts` | 内部 | pure |  | 🔧 実装済 |
 | UF-83 | `schedule-overlays.ts` | 内部 | pure |  | 🔧 実装済 |
+| UF-248 | `pulled-labels.ts` | 内部 | pure |  | 🔧 実装済（`CR-887`・`CR-888` —— 左の外から始まる形の札を、描くときに左端へ寄せ、印を描く） |
+| UF-254 | `beneath-picture-pieces.ts` | 内部 | pure |  | 🔧 実装済（`CR-897` の波 4 —— 下の絵を鍵の付いた断片で組み、スクロールとパンを平行移動で当てる） |
+| UF-283 | `progress-mark-figures.ts` | 内部 | pure |  | 🔧 実装済 |
 
 ---
 

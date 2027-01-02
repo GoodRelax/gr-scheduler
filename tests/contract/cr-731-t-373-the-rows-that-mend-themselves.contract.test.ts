@@ -1,4 +1,4 @@
-// CR-731 spec-only cases: T-373 machine rows, the chain, the order of mending, a read-only parent and a derived parent (section 9 items 1, 2, 3, 9, 10)
+// File: cr-731-t-373-the-rows-that-mend-themselves.contract.test: CR-731 spec-only cases: T-373 machine rows, the chain, the order of mending, a read-only parent and a derived parent (section 9 items 1, 2, 3, 9, 10)
 
 import { describe, expect, it } from 'vitest'
 
@@ -19,7 +19,7 @@ import {
   commandsOf,
   dayOf,
   dayTextIn,
-  findingRowsOf,
+  findingReasonRowsOf,
   hasSeam,
   lazily,
   heldOf,
@@ -60,12 +60,14 @@ describe('FR-155 / T-373 -- the manuscript these cases read', () => {
     expect([...named].sort()).toEqual([...EVERY_VIEWPOINT].sort())
   })
 
-  it('T-373 gives every row one of the four fix types, FA-3 and FA-25 alone by their content', () => {
-    for (const one of T_373.rows) {
-      const type = (one.by['修正のしかた'] ?? '').trim()
+  it('T-373 gives every row one of the four fix types, FA-3 and FA-7 by their content', () => {
+    // Why: a retired row keeps its id and holds no fix type (CR-919 retired FA-8 with VC-8, JDG-4786).
+    for (const one of T_373.rows.filter((row) => !(row.by['観点'] ?? '').startsWith('（欠番'))) {
+      const type = (one.by['修正方法'] ?? '').trim()
       if (one.id === 'FA-3') expect(type, one.id).toContain('機械')
-      // WHY: CR-810 gave FA-25 a choose row for a task group under a task group with no span bar.
-      else if (one.id === 'FA-25') expect(type, one.id).toMatch(/^手で修正.*選ぶ/)
+      // Spec: FA-7, VC-6
+      // Why: FA-7 is chosen, and by hand while VC-6 stands on the same task (BGQA98 question 1 a).
+      else if (one.id === 'FA-7') expect(type, one.id).toMatch(/VC-6.*選ぶ.*手で修正/)
       else expect(FOUR_WORDS, one.id).toContain(type)
     }
   })
@@ -80,7 +82,7 @@ describe('item 1 -- FA-11: a parent whose finish is short of its children gets t
   const rowsOf = lazily(() => proposed(ONE_PARENT()))
 
   it('the document premise: only VC-11 is found', () => {
-    expect(findingRowsOf(ONE_PARENT())).toEqual(['VC-11'])
+    expect(findingReasonRowsOf(ONE_PARENT())).toEqual(['VC-11'])
   })
 
   it('one row for VC-11, the row FA-11 of T-373, on the parent, made by the machine', () => {
@@ -104,7 +106,7 @@ describe('item 1 -- FA-11: a parent whose finish is short of its children gets t
     const next = mended(ONE_PARENT())
     expect(dayOf(taskIn(next, 1)['finish'])).toBe('2027-05-26')
     expect(dayOf(taskIn(next, 1)['start'])).toBe('2027-05-10')
-    expect(findingRowsOf(next)).toEqual([])
+    expect(findingReasonRowsOf(next)).toEqual([])
   })
 })
 
@@ -112,9 +114,10 @@ describe('item 2 -- the chain: a mend that makes the grandparent wrong brings a 
   const mendsOf = lazily(() => rowsOfFix(proposed(CHAIN()), 'FA-11'))
 
   it('the document premise: only the middle parent is found at first', () => {
-    expect(findingRowsOf(CHAIN())).toEqual(['VC-11'])
+    expect(findingReasonRowsOf(CHAIN())).toEqual(['VC-11'])
   })
 
+  // Spec: IMPS-645
   it('two FA-11 rows: the middle parent, then under it the root that only comes up after the first is applied', () => {
     expect(mendsOf().map((one) => one.taskUid)).toEqual([1, 10])
   })
@@ -126,6 +129,7 @@ describe('item 2 -- the chain: a mend that makes the grandparent wrong brings a 
     expect(chained?.fixKind).toBe('automatic')
   })
 
+  // Spec: IMPS-644
   it('the chain row reads 2027/05/21 before and 2027/05/26 after, as if the first mend were done', () => {
     const chained = mendsOf()[1]
     expect(dayTextIn(chained?.before)).toContain('2027-05-21')
@@ -136,13 +140,15 @@ describe('item 2 -- the chain: a mend that makes the grandparent wrong brings a 
 })
 
 describe('item 3 -- children first: three levels end with no VC-11 on a second look', () => {
+  // Spec: IMPS-672
   it('the middle parent and the root both end at 2027/05/26 and the diagnosis finds none', () => {
     const next = mended(CHAIN())
     expect(dayOf(taskIn(next, 1)['finish'])).toBe('2027-05-26')
     expect(dayOf(taskIn(next, 10)['finish'])).toBe('2027-05-26')
-    expect(findingRowsOf(next)).not.toContain('VC-11')
+    expect(findingReasonRowsOf(next)).not.toContain('VC-11')
   })
 
+  // Spec: IMPS-667, IMPS-679
   it('the starts of the parents stay, and no childless task is touched', () => {
     const before = CHAIN()
     const next = mended(before)
@@ -160,21 +166,26 @@ describe('item 3 -- children first: three levels end with no VC-11 on a second l
   })
 })
 
-describe('the other machine rows -- FA-2, FA-8, FA-10, FA-12, FA-26 mend the finding they stand behind', () => {
+describe('the other machine rows -- FA-2, FA-10, FA-12, FA-26 mend the finding they stand behind', () => {
   const CASES: readonly (readonly [string, string, () => ReturnType<typeof ONE_PARENT>])[] = [
     ['FA-2', 'VC-2', SELF_DEPENDENT],
-    ['FA-8', 'VC-8', RESUME_AFTER_FINISH],
     ['FA-10', 'VC-10', FINISHED_CHILDREN],
     ['FA-12', 'VC-12', FINISHED_CHILDREN],
     ['FA-26', 'VO-5', MILESTONE_DUE],
   ]
 
-  it.each(CASES)('%s: the row for %s is made by the machine and the finding is gone once it is applied', (fixRow, findingRow, make) => {
-    expect(findingRowsOf(make()), 'premise').toContain(findingRow)
-    const row = oneRow(proposed(make()), findingRow)
+  it.each(CASES)('%s: the row for %s is made by the machine and the finding is gone once it is applied', (fixRow, findingReasonRow, make) => {
+    expect(findingReasonRowsOf(make()), 'premise').toContain(findingReasonRow)
+    const row = oneRow(proposed(make()), findingReasonRow)
     expect(row.fixRow).toBe(fixRow)
     expect(row.fixKind).toBe('automatic')
-    expect(findingRowsOf(mended(make()))).not.toContain(findingRow)
+    expect(findingReasonRowsOf(mended(make()))).not.toContain(findingReasonRow)
+  })
+
+  // Spec: JDG-4786
+  it('JDG-4786: VC-8 and FA-8 are struck out, so resumeValid on a finished task raises no finding and no fix row', () => {
+    expect(findingReasonRowsOf(RESUME_AFTER_FINISH())).toEqual([])
+    expect(proposed(RESUME_AFTER_FINISH())).toEqual([])
   })
 
   it('FA-10 and FA-12: the parent takes the earliest start and the latest finish of its finished children', () => {
@@ -192,12 +203,13 @@ describe('the other machine rows -- FA-2, FA-8, FA-10, FA-12, FA-26 mend the fin
   it('FA-2: the self dependency is removed and the task keeps its plan', () => {
     const before = SELF_DEPENDENT()
     const next = mended(before)
-    expect((taskIn(next, 1)['dependencies'] as unknown[]).length).toBe(0)
+    expect(taskIn(next, 1)['predecessorLinks']).toBeUndefined()
     expect(taskIn(next, 1)['start']).toEqual(taskIn(before, 1)['start'])
   })
 })
 
 describe('item 9 -- a read-only parent: the row is shown and cannot be checked', () => {
+  // Spec: IMPS-668
   it('the row for VC-11 on the parent carries a refusal and the checked rows make no command from it', () => {
     const rows = proposed(READ_ONLY_PARENT())
     const row = oneRow(rows, 'VC-11', 1)
@@ -207,9 +219,9 @@ describe('item 9 -- a read-only parent: the row is shown and cannot be checked',
 })
 
 describe('item 10 -- a parent only derived from the task groups is never mended by the machine', () => {
-  it('the document premise: the parent is derived, parentTaskUid stays null', () => {
+  it('the document premise: the parent is derived, parentTaskUid stays absent', () => {
     const document = DERIVED_PARENT()
-    expect(taskIn(document, 2)['parentTaskUid']).toBeNull()
+    expect(taskIn(document, 2)['parentTaskUid']).toBeUndefined()
   })
 
   it('no FA-9 to FA-12 row of the machine, of a choice or of a suggested date stands on the derived pair', () => {

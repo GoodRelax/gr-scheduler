@@ -38,6 +38,16 @@
             "timeout": 15
           }
         ]
+      },
+      {
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit|Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/block-windows-device-names.py\"",
+            "timeout": 15
+          }
+        ]
       }
     ],
     "PostToolUse": [
