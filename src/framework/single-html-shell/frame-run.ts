@@ -280,6 +280,7 @@ export interface ScreenViewReadingsTaken extends Pick<
   readonly refusedTaskGroupIds?: ScreenViewReadings['refusedTaskGroupIds']
   readonly refusedSlopeLimit?: ScreenViewReadings['refusedSlopeLimit']
   readonly refusedMergeItems?: ScreenViewReadings['refusedMergeItems']
+  readonly keptParentTasks?: ScreenViewReadings['keptParentTasks']
   readonly themePreference: ScreenValues['themePreference']
   readonly hintHolderUnderPointer: HintHolder | null
   readonly iconRowUnderPointer?: string | null
@@ -532,6 +533,7 @@ function readScreenViewReadingsTaken(parts: FrameLoopParts, values: FrameValues,
     refusedTaskGroupIds: parts.documentFileFlow.readRefusedTaskGroupIds(),
     refusedSlopeLimit: slopeLimitTextOf(parts),
     refusedMergeItems: parts.refusedMergeItems.read(),
+    keptParentTasks: parts.keptParentTasks.read(),
     themePreference: parts.readSession().screen.themePreference,
     pointer: underPointer.pointerAt(),
     pointerRestedMs,

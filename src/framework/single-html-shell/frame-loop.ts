@@ -150,7 +150,9 @@ import {
   changeAudienceOf,
   documentHolderOf,
   historyStepsOf,
+  keptParentTasksHoldOf,
   refusedMergeItemsHoldOf,
+  tellKeptParentTasks,
   refusedSlopeLimitHoldOf,
   replaceHeldDocument,
   replaceHeldDocumentAt,
@@ -431,6 +433,7 @@ export interface FrameLoopParts extends FrameLoopHands {
   readonly documentFileFlow: DocumentFileFlow
   readonly refusedSlopeLimit: ReturnType<typeof refusedSlopeLimitHoldOf>
   readonly refusedMergeItems: ReturnType<typeof refusedMergeItemsHoldOf>
+  readonly keptParentTasks: ReturnType<typeof keptParentTasksHoldOf>
   readonly owedJump: ReturnType<typeof owedJumpHolder>
   readonly underPointer: UnderPointerHold
   readonly zoomNotches?: ReturnType<typeof zoomNotchHoldOf>
@@ -616,6 +619,8 @@ function agentApiSeamsOf(parts: FrameLoopParts, snapshotSource: AgentApiSeams['s
     closeWindow: () => void (isDelayDiagnosisReportOpen(parts.delayDiagnosis.isShown(), parts.windows.report()) && answerReportEntry(parts, CLOSE_SURFACE_ENTRY, null), ask(parts)),
     /** @purity non-pure */
     closePropertiesPanel: () => void (sendToSession(PANEL_CLOSE_ASKED, null), ask(parts)),
+    /** @purity non-pure */
+    tellKeptParentTasks: (moves, schedule) => tellKeptParentTasks(parts, moves, schedule),
   }
 }
 
@@ -716,7 +721,7 @@ export function frameLoop(
   const { wantFieldFocused } = fieldFocusRetries
   const documentFileFlow = documentFileFlowOf(hands, heldViewPlace, () => Object.values(windows.report()?.fixes?.picks ?? {}))
   const parts: FrameLoopParts = {
-    ...hands, pointerPress, palettePlace, delayDiagnosis, windows, shownTasks, documentFileFlow, refusedSlopeLimit: refusedSlopeLimitHoldOf(), refusedMergeItems: refusedMergeItemsHoldOf(), owedJump, underPointer, beginHintTargetDwell,
+    ...hands, pointerPress, palettePlace, delayDiagnosis, windows, shownTasks, documentFileFlow, refusedSlopeLimit: refusedSlopeLimitHoldOf(), refusedMergeItems: refusedMergeItemsHoldOf(), keptParentTasks: keptParentTasksHoldOf(), owedJump, underPointer, beginHintTargetDwell,
     parentTasks, grabCarry, bandCeilingFor, zoomNotches, interactionRecorder, fieldFocusRetries, showPointerShape, pointerShapeAt, beginPointerRest, endEntryRepeat,
     isTooltipStanding: shownTooltipAndNotifications.isTooltipStanding,
     readShownNotifications: shownTooltipAndNotifications.notifications,

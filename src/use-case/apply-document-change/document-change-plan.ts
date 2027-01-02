@@ -37,6 +37,7 @@ import {
   type EditReport,
   type InvariantRefusal,
   type InvariantRow,
+  type KeptParentTaskMove,
   type Refusal,
   type SettingsLimits,
 } from '../edit-document/edit-document'
@@ -324,15 +325,16 @@ function refusalOfMoment(moment: WriteReadiness, commands: readonly DocumentComm
   return null
 }
 
-// Spec: WS-3, HM-3a, AG-3, AG-5, IMPS-1421, IMPS-2134
+// Spec: WS-3, HM-3a, HM-13, AG-3, AG-5, IMPS-1421, IMPS-2134
 // Why: every command is checked where it lands (JDG-2414), against IV-14 too (JDG-3261); one refusal refuses all.
 // Trap: check only the rows a command wrote; a walk of every Task per command froze IC-74 for 19 s (CR-981).
 /** @purity pure */
-function editedInTurn(input: PlanInput): { readonly held: Document; readonly refusals: readonly BatchRefusal[]; readonly recountedTaskUids: ReadonlySet<number> } {
+function editedInTurn(input: PlanInput): { readonly held: Document; readonly refusals: readonly BatchRefusal[]; readonly report: EditReport } {
   let held = input.document
   const authorship = authorshipOf(input.editedBy, input.updatedAt, input.isAgentWrite)
   const refusals: BatchRefusal[] = []
   const recountedTaskUids = new Set<number>()
+  const keptMoveByTaskUid = new Map<number, KeptParentTaskMove>()
   let lastWriteIndex: number | null = null
   for (const [commandIndex, command] of input.commands.entries()) {
     const result = editDocument(held, command, input.settingsLimits, input.defaultTaskGroupName, input.drawnTipLanePercents, authorship, input.isDelayFix)
@@ -350,12 +352,16 @@ function editedInTurn(input: PlanInput): { readonly held: Document; readonly ref
     }
     held = result.document
     for (const uid of result.report.recountedTaskUids) recountedTaskUids.add(uid)
+    for (const move of result.report.keptParentTaskMoves) {
+      keptMoveByTaskUid.delete(move.taskUid)
+      if (move.isOtherParentReached) keptMoveByTaskUid.set(move.taskUid, move)
+    }
   }
   if (lastWriteIndex !== null) {
     const commandIndex = lastWriteIndex
     refusals.push(...newScheduleRefusalsOf(input.document.scheduleData, held.scheduleData).map((one) => ({ ...one, commandIndex })))
   }
-  return { held, refusals, recountedTaskUids }
+  return { held, refusals, report: { recountedTaskUids: [...recountedTaskUids], keptParentTaskMoves: [...keptMoveByTaskUid.values()] } }
 }
 
 // Spec: IV-10, IV-12, IV-19, MG-4
@@ -500,7 +506,7 @@ export function planDocumentChange(input: PlanInput): ChangePlan {
   const untimely = refusalOfMoment(input.moment, input.commands)
   if (untimely !== null) return { ok: false, refusal: untimely }
 
-  const { held, refusals, recountedTaskUids } = editedInTurn(input)
+  const { held, refusals, report } = editedInTurn(input)
   if (refusals.length > 0) {
     return { ok: false, refusal: { step: 'WS-3', reason: 'refused', refusals } }
   }
@@ -537,7 +543,7 @@ export function planDocumentChange(input: PlanInput): ChangePlan {
     document,
     history,
     isScheduleDataUpdated,
-    report: { recountedTaskUids: [...recountedTaskUids] },
+    report,
   }
 }
 

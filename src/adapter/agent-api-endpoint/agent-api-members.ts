@@ -43,6 +43,7 @@ import {
   type ChangeAudience,
   type DocumentCommand,
   type DocumentHolder,
+  type EditReport,
   type ReplaceOutcome,
   type ReplacementCall,
 } from '../../use-case/apply-document-change/apply-document-change'
@@ -694,6 +695,10 @@ export interface AgentApiWiring {
   // Spec: AM-33, AM-35
   readonly closeWindow?: ((tableWindow: 'delayDiagnosisReportWindow') => void) | undefined
   readonly closePropertiesPanel?: (() => void) | undefined
+  // Spec: HM-13
+  // Why: told to the person on the screen only; the answer to the agent carries no item for it.
+  /** @purity non-pure */
+  readonly tellKeptParentTasks?: ((moves: EditReport['keptParentTaskMoves'], schedule: Document['scheduleData']) => void) | undefined
   // Trap: must differ from the person's writer name, or AG-6 takes the person's edits for this API's own.
   readonly writerName: string
   readonly schemaVersion: string
@@ -881,7 +886,7 @@ function planAndApply(
   commands: readonly DocumentCommand[],
   isDelayFix = false,
 ): ReturnType<typeof applyDocumentChange> {
-  return applyDocumentChange(
+  const outcome = applyDocumentChange(
     {
       expectedStamp,
       commands,
@@ -899,6 +904,8 @@ function planAndApply(
     wiring.holder,
     wiring.audience,
   )
+  if (outcome.ok) wiring.tellKeptParentTasks?.(outcome.report.keptParentTaskMoves, outcome.document.scheduleData)
+  return outcome
 }
 
 // Spec: AV-4, OP-20

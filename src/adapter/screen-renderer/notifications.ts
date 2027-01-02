@@ -9,6 +9,7 @@ import type {
   ConfirmationItem,
   DisplayLanguage,
   PrimaryModifier,
+  KeptParentTaskTold,
   LinkedWords,
   Notification,
   RaisedNotification,
@@ -724,8 +725,32 @@ function mergeItemLines(reason: string, items: ScreenViewReadings['refusedMergeI
   return more === 0 ? lines : [...lines, filledOnce(lineWordOf(reason, 'lineMore', language), { count: String(more) })]
 }
 
+const KEPT_PARENT_TASK_REASON = 'RS-150'
+
+// Spec: HM-13, RS-150, SQ-1
 /** @purity pure */
-function toldNotification(raised: RaisedNotification, language: DisplayLanguage, readings: Pick<ScreenViewReadings, 'relayPageAddress' | 'unusableMspdiValue' | 'refusedSlopeLimit' | 'refusedMergeItems' | 'loopTaskNames' | 'refusedTaskGroupIds'>): Notification {
+function keptParentTaskWords(reason: string, tasks: readonly KeptParentTaskTold[] | undefined, language: DisplayLanguage): Pick<Notification, 'text' | 'nextSteps' | 'affectedCount'> | null {
+  const last = tasks?.[tasks.length - 1]
+  if (reason !== KEPT_PARENT_TASK_REASON || tasks === undefined || last === undefined) return null
+  const slots = {
+    taskGroupName: shownNameOf(last.taskGroupName, language),
+    taskName: shownNameOf(last.taskName, language),
+    parentTaskName: shownNameOf(last.parentTask?.name, language),
+    count: String(tasks.length - 1),
+  }
+  /** @purity pure */
+  const told = (text: string, nextStep: string) => ({
+    text: filledOnce(lineWordOf(reason, text, language), slots),
+    nextSteps: [filledOnce(lineWordOf(reason, nextStep, language), slots)],
+    affectedCount: null,
+  })
+  if (tasks.length > 2) return told('textMore', 'nextStepMore')
+  if (tasks.length === 2) return told('textOneMore', 'nextStepMore')
+  return last.parentTask === null ? told('textWithoutParent', 'nextStepWithoutParent') : told('text', 'nextStep')
+}
+
+/** @purity pure */
+function toldNotification(raised: RaisedNotification, language: DisplayLanguage, readings: Pick<ScreenViewReadings, 'keptParentTasks' | 'relayPageAddress' | 'unusableMspdiValue' | 'refusedSlopeLimit' | 'refusedMergeItems' | 'loopTaskNames' | 'refusedTaskGroupIds'>): Notification {
   const relayPageAddress = readings.relayPageAddress ?? null
   const nextStep = reasonWord(raised.reason, 'nextStep', language, relayPageAddress)
   const link = reasonNextStepLink(raised.reason, language, relayPageAddress)
@@ -743,6 +768,7 @@ function toldNotification(raised: RaisedNotification, language: DisplayLanguage,
       ...slopeLimitLines(raised.reason, readings.refusedSlopeLimit, language),
       ...(nextStep === NO_WORDS ? NO_NEXT_STEPS : [nextStep]),
     ],
+    ...keptParentTaskWords(raised.reason, readings.keptParentTasks, language),
     ...(link === null ? {} : { nextStepLinks: [link] }),
     dismissText: dismissText(language),
     dismissKey: dismissKeyOf(raised),

@@ -148,13 +148,22 @@ export type EditResult =
 
 export interface EditReport {
   readonly recountedTaskUids: readonly number[]
+  readonly keptParentTaskMoves: readonly KeptParentTaskMove[]
 }
 
-const NOTHING_TO_TELL: EditReport = { recountedTaskUids: [] }
+// Spec: HM-12, HM-13
+// Why: a move that reaches the parent the task already has is reported too, and takes back an earlier one of its batch; the last moved stands last (RS-150).
+export interface KeptParentTaskMove {
+  readonly taskGroupId: string
+  readonly taskUid: number
+  readonly isOtherParentReached: boolean
+}
+
+const NOTHING_TO_TELL: EditReport = { recountedTaskUids: [], keptParentTaskMoves: [] }
 
 /** @purity pure */
-export function acceptedEdit(document: Document, report: EditReport = NOTHING_TO_TELL): EditResult {
-  return { ok: true, document, report }
+export function acceptedEdit(document: Document, report: Partial<EditReport> = NOTHING_TO_TELL): EditResult {
+  return { ok: true, document, report: { ...NOTHING_TO_TELL, ...report } }
 }
 
 /** @purity pure */

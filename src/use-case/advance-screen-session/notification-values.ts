@@ -249,6 +249,7 @@ export type ReasonRow =
   | 'RS-123'
   | 'RS-146'
   | 'RS-149'
+  | 'RS-150'
   | 'RS-147'
   | 'RS-96'
   | 'RS-109'
@@ -435,6 +436,7 @@ export const NOTIFICATION_MANNER_OF_REASON: Readonly<Record<NotificationReason, 
   'RS-123': 'NT-1',
   'RS-146': 'NT-6',
   'RS-149': 'NT-6',
+  'RS-150': 'NT-5',
   'RS-147': 'NT-6',
   'RS-96': 'NT-1',
   'RS-109': 'NT-1',
@@ -583,6 +585,7 @@ export const NOTIFICATION_DISPLAY_OF_REASON: Readonly<Record<NotificationReason,
   'RS-123': 'show',
   'RS-146': 'show',
   'RS-149': 'show',
+  'RS-150': 'show',
   'RS-147': 'show',
   'RS-96': 'show',
   'RS-109': 'show',
@@ -731,6 +734,7 @@ export const NOTIFICATION_WORDS_ROW_OF_REASON: Readonly<Record<NotificationReaso
   'RS-123': 'RS-123',
   'RS-146': 'RS-146',
   'RS-149': 'RS-149',
+  'RS-150': 'RS-150',
   'RS-147': 'RS-147',
   'RS-96': 'RS-96',
   'RS-109': 'RS-109',
@@ -854,6 +858,8 @@ export const NOTIFICATION_WORDS_ROW_OF_REASON: Readonly<Record<NotificationReaso
 }
 // </generated>
 
+const KEPT_PARENT_TASK_REASON: NotificationReason = 'RS-150'
+
 type NotificationStep = Step<NotificationValues, NotificationValuesEffect>
 
 export const emptyNotificationValues: NotificationValues = { ...NOTIFICATION_VALUES_INITIAL_AXES }
@@ -920,9 +926,10 @@ function standingAfter(values: NotificationValues, event: Extract<NotificationVa
       const key = standingKey(event.reason, event.callerName)
       const same = standing.find((one) => standingKey(one.reason, one.callerName) === key)
       if (!NOTIFICATION_VALUES_GUARDS.isSameReasonStanding(values, event) || same === undefined) return [...standing, raised]
-      // Why: the gathered notification moves to the end, so newest-first dismissal (NT-8) meets it first; a field notice
-      // tells one edit of one field, so it replaces the count instead of adding to it (IMPS-2222, IMPS-2223).
-      const count = event.fieldName == null ? (same.affectedCount ?? 1) + (event.affectedCount ?? 1) : event.affectedCount
+      // Why: the gathered notification moves to the end, so newest-first dismissal (NT-8) meets it first; a field notice and
+      // RS-150 replace the count: one edit of one field (IMPS-2222, IMPS-2223), and a task moved twice counted once.
+      const isCountAdded = event.fieldName == null && event.reason !== KEPT_PARENT_TASK_REASON
+      const count = isCountAdded ? (same.affectedCount ?? 1) + (event.affectedCount ?? 1) : event.affectedCount
       const gathered = { reason: same.reason, affectedCount: count, ...named }
       return [...standing.filter((one) => one !== same), gathered]
     }
