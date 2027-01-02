@@ -193,7 +193,7 @@ const TIME_SHIFT_QUESTION = 'QN-14'
 // Why: the Time Shift alone asks first (FR-157); the answer carries the one write out as a deletion's does.
 /** @purity non-pure */
 export function askTimeShift(hands: Pick<FieldEntryHands, 'readHeld' | 'readSession' | 'sendToSession'>, frame: FrameValues, minutes: number): void {
-  const shift: DocumentCommand = { type: 'shiftScheduleByMinutes', minutes }
+  const shift: DocumentCommand = { type: 'shiftScheduleByElapsedMinutes', elapsedMinutes: minutes }
   const items = timeShiftQuestionItems(timeShiftPreviewOf(hands.readHeld().document, minutes), hands.readSession())
   hands.sendToSession(
     {
@@ -207,7 +207,7 @@ export function askTimeShift(hands: Pick<FieldEntryHands, 'readHeld' | 'readSess
 
 /** @purity pure */
 export function isTimeShiftWrite(writes: readonly (readonly DocumentCommand[])[]): boolean {
-  return writes.some((bundle) => bundle.some((command) => command.type === 'shiftScheduleByMinutes'))
+  return writes.some((bundle) => bundle.some((command) => command.type === 'shiftScheduleByElapsedMinutes'))
 }
 
 const WHOLE_SCHEDULE_SHIFT_QUESTION = 'QN-15'

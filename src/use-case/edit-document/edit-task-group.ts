@@ -131,7 +131,7 @@ function doomedRowsOf(schedule: ScheduleData, taskGroupId: string): DoomedRows |
 function writtenTaskUidsOf({ tasks, assignments }: EditLists, command: DocumentCommand): readonly number[] {
   if ('successorUid' in command) return [command.successorUid]
   if ('taskUid' in command) return [command.taskUid]
-  if (command.type === 'shiftScheduleByMinutes' || command.type === 'shiftScheduleToStartDay') return tasks.map((task) => task.uid)
+  if (command.type === 'shiftScheduleByElapsedMinutes' || command.type === 'shiftScheduleToStartDay') return tasks.map((task) => task.uid)
   if (command.type !== 'deleteResources') return []
   const removed = new Set<number | undefined>(command.resourceUids)
   return assignments.flatMap(({ taskUid, resourceUid }) => (taskUid !== undefined && removed.has(resourceUid) ? [taskUid] : []))

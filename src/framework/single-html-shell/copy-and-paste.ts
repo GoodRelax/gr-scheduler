@@ -145,7 +145,7 @@ function taskPasteOf(schedule: ScheduleData, uids: readonly number[], targetId: 
   const redirected = sources.filter((task) => readOnlyIds.has(task.grs.taskGroupId))
   if (redirected.length === 0) return command
   const taskGroupIdBySourceTaskUid = Object.fromEntries(redirected.map((task) => [task.uid, targetId]))
-  return { ...command, placement: { shiftMinutes: 0, taskGroupIdBySourceTaskUid } }
+  return { ...command, placement: { shiftElapsedMinutes: 0, taskGroupIdBySourceTaskUid } }
 }
 
 /** @purity non-pure */
