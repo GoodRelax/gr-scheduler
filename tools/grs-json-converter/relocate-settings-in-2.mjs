@@ -42,6 +42,16 @@ function has(value) {
   return value !== undefined && value !== null
 }
 
+/** @param {unknown} value @returns {value is number} @purity pure */
+function isSiblingIndex(value) {
+  return Number.isInteger(value) && Number(value) >= 0
+}
+
+/** @param {unknown} key @param {string} owner @purity pure */
+function droppedNoteOf(key, owner) {
+  return `DATA LOSS: The converter dropped ${key} of the ${owner}, because the value was not valid`
+}
+
 /** @param {Fields} fields @param {readonly string[]} keys @returns {Fields} @purity pure */
 function without(fields, keys) {
   return Object.fromEntries(Object.entries(fields).filter(([key]) => !keys.includes(key)))
@@ -63,7 +73,7 @@ function withKeyBefore(fields, nextKeys, key, value) {
 }
 
 /**
- * The rows with a parent first and its children after it; siblings by siblingIndex, the ones without it last, and equal
+ * The rows with a parent first and its children after it; siblings by siblingIndex, the ones without a valid one last, and equal
  * ones in the order of the array. A row whose parent is not among the rows stands at the top, and a row that no walk
  * from the top reaches is left out.
  * @param {readonly Fields[]} rows
@@ -83,7 +93,7 @@ function walkedFromTop(rows, idKey, parentKey) {
     else siblings.push(row)
   }
   /** @param {Fields} row */
-  const rank = (row) => (typeof row['siblingIndex'] === 'number' ? row['siblingIndex'] : Number.MAX_VALUE)
+  const rank = (row) => (isSiblingIndex(row['siblingIndex']) ? row['siblingIndex'] : Number.MAX_VALUE)
   /** @param {unknown} parent @param {number} depth */
   const nextOf = (parent, depth) => {
     const siblings = childrenOf.get(parent) ?? []
@@ -152,7 +162,7 @@ function treeRefusalOf(taskGroups, groups) {
 
   const ringIds = idsOnRings(groupById)
   const ringed = groups.find((group) => ringIds.has(group['id']))
-  if (ringed !== undefined) return refused(ringed, (name) => `The task group${name} is its own ancestor.`)
+  if (ringed !== undefined) return refused(ringed, (name) => `The parents of the task group${name} lead back to the task group${name}.`)
 
   const firstTooDeep = new Set(walkedFromTop(groups, 'id', 'parentTaskGroupId')
     .filter(({ depth }) => depth === MAX_TASK_GROUP_DEPTH + 1).map(({ row }) => row))
@@ -180,12 +190,16 @@ function treeOf(groupsInTreeOrder) {
 
 // ---- the order of the tasks (JCR-56)
 
-/** @param {readonly unknown[]} tasks @returns {unknown[]} @purity pure */
+/** @param {readonly unknown[]} tasks @returns {{ tasks: unknown[], notes: string[] }} @purity pure */
 function tasksInTreeOrder(tasks) {
   const walked = walkedFromTop(tasks.filter(isFields), 'uid', 'parentTaskUid').map(({ row }) => row)
   const reached = new Set(/** @type {unknown[]} */ (walked))
-  return [...walked, ...tasks.filter((task) => !reached.has(task))]
-    .map((task) => (isFields(task) ? without(task, ['siblingIndex']) : task))
+  const ordered = [...walked, ...tasks.filter((task) => !reached.has(task))]
+  return {
+    tasks: ordered.map((task) => (isFields(task) ? without(task, ['siblingIndex']) : task)),
+    notes: ordered.filter(isFields).filter(({ siblingIndex }) => has(siblingIndex) && !isSiblingIndex(siblingIndex))
+      .map(({ uid }) => droppedNoteOf('siblingIndex', `task ${uid}`)),
+  }
 }
 
 // ---- the row display settings and the pins (JCR-57)
@@ -199,11 +213,12 @@ function displaySettingsOf(groupsInTreeOrder) {
   /** @type {string[]} */
   const notes = []
   const rows = groupsInTreeOrder.flatMap(/** @purity non-pure */ (group) => {
-    const { id, showMode, minHeightPx } = group
+    const { id, siblingIndex, showMode, minHeightPx } = group
     /** @type {Fields} */
     const moved = {}
     /** @param {string} key */
-    const drop = (key) => notes.push(`DATA LOSS: The converter dropped ${key} of the task group ${id}, because the value was not valid`)
+    const drop = (key) => notes.push(droppedNoteOf(key, `task group ${id}`))
+    if (has(siblingIndex) && !isSiblingIndex(siblingIndex)) drop('siblingIndex')
     if (has(showMode) && !SHOW_MODES.includes(/** @type {string} */ (showMode))) drop('showMode')
     else if (has(showMode) && showMode !== DEFAULT_SHOW_MODE) moved['showMode'] = showMode
     if (has(minHeightPx) && !(Number.isInteger(minHeightPx) && Number(minHeightPx) >= 1)) drop('minHeightPx')
@@ -213,12 +228,22 @@ function displaySettingsOf(groupsInTreeOrder) {
   return { rows, notes }
 }
 
-/** @param {Fields} settings @param {readonly Fields[]} rows @returns {Fields} @purity pure */
-function relocatedSettings(settings, rows) {
+/**
+ * The settings with the moved rows after the rows the settings already hold; a row already held wins (JCR-57).
+ * @param {Fields} settings
+ * @param {readonly Fields[]} movedRows
+ * @returns {Fields}
+ * @purity pure
+ */
+function relocatedSettings(settings, movedRows) {
   const kept = without(settings, ['delayDiagnosisSettings'])
   const pins = kept['pinnedTaskGroupIds']
   const pinned = Array.isArray(pins) ? { ...kept, pinnedTaskGroupIds: [...new Set(pins)] } : kept
-  return rows.length === 0 ? pinned : withKeyBefore(pinned, KEYS_AFTER_DISPLAY_SETTINGS, 'taskGroupDisplaySettings', rows)
+  const heldRows = Array.isArray(kept['taskGroupDisplaySettings']) ? kept['taskGroupDisplaySettings'] : []
+  const heldIds = new Set(heldRows.filter(isFields).map((row) => row['taskGroupId']))
+  const addedRows = movedRows.filter((row) => !heldIds.has(row['taskGroupId']))
+  if (addedRows.length === 0) return pinned
+  return withKeyBefore(pinned, KEYS_AFTER_DISPLAY_SETTINGS, 'taskGroupDisplaySettings', [...heldRows, ...addedRows])
 }
 
 // ---- the Delay Diagnosis settings (JCR-58)
@@ -272,14 +297,15 @@ export function relocateSettingsInSemver2(document) {
     const taskGroupsKept = taskGroups.map((group) => (isFields(group) ? without(group, MOVED_TASK_GROUP_KEYS) : group))
     schedule = { ...withKeyBefore(schedule, ['taskGroups'], 'taskGroupTree', treeOf(groupsInTreeOrder)), taskGroups: taskGroupsKept }
   }
-  if (Array.isArray(schedule['tasks'])) schedule = { ...schedule, tasks: tasksInTreeOrder(schedule['tasks']) }
+  const order = Array.isArray(schedule['tasks']) ? tasksInTreeOrder(schedule['tasks']) : undefined
+  if (order !== undefined) schedule = { ...schedule, tasks: order.tasks }
   const delayDiagnosisSettings = delayDiagnosisSettingsOf(settings)
   if (!has(schedule['delayDiagnosisSettings']) && delayDiagnosisSettings !== undefined) {
     schedule = withKeyBefore(schedule, KEYS_AFTER_DELAY_DIAGNOSIS, 'delayDiagnosisSettings', delayDiagnosisSettings)
   }
 
   const relocated = { ...document, scheduleData: schedule }
-  const notes = [...omission.notes, ...display.notes]
+  const notes = [...omission.notes, ...display.notes, ...(order?.notes ?? [])]
   if (isFields(settings)) return { ok: true, doc: { ...relocated, documentSettings: relocatedSettings(settings, display.rows) }, notes }
   if (has(settings) || display.rows.length === 0) return { ok: true, doc: relocated, notes }
   return { ok: true, doc: withKeyBefore(relocated, ['scheduleData'], 'documentSettings', relocatedSettings({}, display.rows)), notes }

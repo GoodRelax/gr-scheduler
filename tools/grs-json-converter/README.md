@@ -4,7 +4,7 @@
 
 Converts a GRS JSON file of GoodRelax Scheduler (GRS) into the format of a newer version.
 
-A GRS opens only a GRS JSON file in a format that the GRS can read. The current GRS does not open a file saved by the alpha GRS, a file saved by the early beta GRS, or a file saved by a beta GRS before GRS JSON 2.0.0 (a GRS JSON 1.x file): convert the file to GRS JSON 2.0.0 on the converter page first, and then open the converted file in the GRS.
+A GRS opens only a GRS JSON file in a format that the GRS can read. The current GRS does not open a file saved by the alpha GRS, a file saved by the early beta GRS, a file saved by a beta GRS before GRS JSON 2.0.0 (a GRS JSON 1.x file), or a GRS JSON 2.0.0 file without `scheduleData.taskGroupTree` (a file saved before the release of GRS JSON 2.0.0): convert the file to GRS JSON 2.0.0 on the converter page first, and then open the converted file in the GRS.
 
 The converter knows four versions. The converter reads all four and writes only GRS JSON 2.0.0.
 
@@ -75,7 +75,7 @@ failed    old-files/other.json: <the reason>
 ## The converted file
 
 - The name is the original name without the final `.json`, then `.` and the version name, then `.json`: `plan.json` becomes `plan.2.0.0.json`. If the original name already ends in a version name before `.json`, the new version name replaces the old version name: `plan.1.0.0.json` (a file that the earlier converter page wrote) becomes `plan.2.0.0.json`.
-- Only conversion to GRS JSON 2.0.0 is offered. For a GRS JSON 2.0.0 file or a newer minor or patch version of the same major (such as 2.1.0), the command reports `skipped` with the file's own `grsJsonVersion`. A GRS built before the release of GRS JSON 2.0.0 wrote 2.0.0 files without `scheduleData.taskGroupTree`: the converter page and the command convert such a file to GRS JSON 2.0.0.
+- Only conversion to GRS JSON 2.0.0 is offered. For a file that has `scheduleData.taskGroupTree` and is a GRS JSON 2.0.0 file or a newer minor or patch version of the same major (such as 2.1.0), the command reports `skipped` with the file's own `grsJsonVersion`. The last GRS before the release of GRS JSON 2.0.0 wrote 2.0.0 files without `scheduleData.taskGroupTree`: the converter page and the command convert such a file to GRS JSON 2.0.0. Earlier test builds of the GRS wrote 2.0.0 files with keys that GRS JSON 2.0.0 no longer has (such as `mspdiImportCount`): the converter keeps those keys, and the GRS does not open the converted file.
 - The converter reports changes in English. For alpha, early beta and GRS JSON 1.x inputs, the converter reports dropped task calendar values and retired task notes. A null alpha task calendar produces no note.
 
 ## What is in this folder
@@ -107,7 +107,7 @@ Open an issue at <https://github.com/GoodRelax/gr-scheduler/issues>. Say which v
 
 GoodRelax Scheduler（GRS）の GRS JSON のファイルを、新しいバージョンの形式に変換します。
 
-GRS は、GRS が読める形式の GRS JSON のファイルだけを開きます。今の GRS は、α 版と先行 β 版の GRS が保存したファイルと、GRS JSON 2.0.0 より前の β 版の GRS が保存したファイル（GRS JSON 1.x）を開けません。変換ページで GRS JSON 2.0.0 に変換してから、変換したファイルを GRS で開いてください。
+GRS は、GRS が読める形式の GRS JSON のファイルだけを開きます。今の GRS は、α 版と先行 β 版の GRS が保存したファイルと、GRS JSON 2.0.0 より前の β 版の GRS が保存したファイル（GRS JSON 1.x）と、`scheduleData.taskGroupTree` の無い GRS JSON 2.0.0 のファイル（GRS JSON 2.0.0 を公開する前に保存したファイル）を開けません。変換ページで GRS JSON 2.0.0 に変換してから、変換したファイルを GRS で開いてください。
 
 コンバーターは 4 つのバージョンを知っています。コンバーターは 4 つのバージョンのすべてを読み、GRS JSON 2.0.0 だけを書きます。
 
@@ -166,7 +166,7 @@ GRS は、GRS が読める形式の GRS JSON のファイルだけを開きま�
 ## 変換したファイル
 
 - 名は、元の名から末尾の `.json` を除き、`.` とバージョンの名と `.json` を付けたものです（`plan.json` → `plan.2.0.0.json`）。元の名が `.json` の前にバージョンの名を持つときは、新しいバージョンの名に置き換えます（前の変換ページが書いたファイル `plan.1.0.0.json` → `plan.2.0.0.json`）。
-- 変換先は GRS JSON 2.0.0 だけです。GRS JSON 2.0.0 のファイルと、メジャーが同じでより新しいバージョン（2.1.0 など）のファイルは変換が要りません。コマンドは、変換が要らないファイルを `skipped` とし、ファイルの `grsJsonVersion` を出します。GRS JSON 2.0.0 を公開する前に作った GRS は、`scheduleData.taskGroupTree` の無い 2.0.0 のファイルを書きました。変換ページとコマンドは、`scheduleData.taskGroupTree` の無い 2.0.0 のファイルを GRS JSON 2.0.0 に変換します。
+- 変換先は GRS JSON 2.0.0 だけです。`scheduleData.taskGroupTree` を持つファイルのうち、GRS JSON 2.0.0 のファイルと、メジャーが同じでより新しいバージョン（2.1.0 など）のファイルは変換が要りません。コマンドは、変換が要らないファイルを `skipped` とし、ファイルの `grsJsonVersion` を出します。GRS JSON 2.0.0 を公開する直前の GRS は、`scheduleData.taskGroupTree` の無い 2.0.0 のファイルを書きました。変換ページとコマンドは、`scheduleData.taskGroupTree` の無い 2.0.0 のファイルを GRS JSON 2.0.0 に変換します。さらに前の試しの GRS は、GRS JSON 2.0.0 に今は無いキー（`mspdiImportCount` など）を持つ 2.0.0 のファイルを書きました。コンバーターは、GRS JSON 2.0.0 に今は無いキーを残すので、GRS は変換したファイルを開けません。
 - 意味を変えた値や、新しいバージョンに移せなかった値は、変換の注として英語で並べます。
 
 ## 不具合を知らせる
