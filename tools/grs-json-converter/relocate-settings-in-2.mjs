@@ -15,8 +15,7 @@ const SHOW_MODES = ['shown', 'hidden', 'automatic', 'hiddenUntilZoomIn']
 const DEFAULT_SHOW_MODE = 'automatic'
 const MOVED_TASK_GROUP_KEYS = ['parentTaskGroupId', 'siblingIndex', 'minHeightPx', 'showMode']
 /**
- * The keys GRS JSON 2.0.0 writes after each key this step adds.
- * Why: JCR-54 to JCR-58 leave the two places open; the order of the schema is the order GRS writes.
+ * The keys GRS JSON 2.0.0 writes after each key this step adds (JCR-54: the order of the schema is the order GRS writes).
  */
 const KEYS_AFTER_DELAY_DIAGNOSIS = [
   'project', 'calendars', 'passthroughCalendars', 'tasks', 'passthroughTasks', 'resources', 'passthroughResources', 'assignments',
@@ -65,7 +64,8 @@ function withKeyBefore(fields, nextKeys, key, value) {
 
 /**
  * The rows with a parent first and its children after it; siblings by siblingIndex, the ones without it last, and equal
- * ones in the order of the array. A row that no walk from the top reaches is left out.
+ * ones in the order of the array. A row whose parent is not among the rows stands at the top, and a row that no walk
+ * from the top reaches is left out.
  * @param {readonly Fields[]} rows
  * @param {string} idKey
  * @param {string} parentKey
@@ -73,10 +73,11 @@ function withKeyBefore(fields, nextKeys, key, value) {
  * @purity pure
  */
 function walkedFromTop(rows, idKey, parentKey) {
+  const knownIds = new Set(rows.map((row) => row[idKey]).filter(has))
   /** @type {Map<unknown, Fields[]>} */
   const childrenOf = new Map()
   for (const row of rows) {
-    const parent = row[parentKey] ?? null
+    const parent = knownIds.has(row[parentKey]) ? row[parentKey] : null
     const siblings = childrenOf.get(parent)
     if (siblings === undefined) childrenOf.set(parent, [row])
     else siblings.push(row)
