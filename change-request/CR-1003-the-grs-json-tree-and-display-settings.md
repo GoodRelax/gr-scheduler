@@ -42,7 +42,9 @@
 
 決定 12。編集できる人を限ったタスクグループに載る `Task` の親タスクが、決まりが無ければ変わっていた移動の後に、ワーニングを 1 枚出す（`HM-13`・`RS-150`、BGQA190 の問 1 の案1a と文1、`JDG-5180`）。出す場合と出さない場合は、BGQA190 の 3 節の表のとおりである。BGQA190 の表の場合 5 の「上限の 10 段」は誤りで、上限は 5 段（`S-125`）である。英語の文は、ほかが 1 件のとき「1 more task」、2 件以上のとき「more tasks」と書くので、辞書の鍵を `textOneMore` と `textMore` に分けた。初見 AI レビューは BGQA190 の 6 節が持つ（文1 は 4 人中 4 人、2 件以上の形と親タスクの無い形は 2 人中 2 人が、起きた事とすればよい事を答えた）。
 
-決定 13。遅延診断の許す量を、`parentChildTaskProgressGapTolerance` の `workingDays` と `minutes` の 2 つで持つ（BGQA193 の問 1 の案1a）。前の名 `parentTaskProgressToleranceWorkingDays` は使わない。`VS-6` は、点を日に丸めずに瞬間で比べる。欄は `1d 2h 3m` の形で打たせ、`8h` を `1d` に直さない（`TX-14`・`IMPS-573`）。この席が票に無い 4 つを決めた。1 つ目は、命令でも 2 つの鍵を両方書かせること。2 つ目は、画面の欄の名と告げる文の「許す日数」を「許す量」に直したこと。3 つ目は、`VS-6` の指摘の値 `parentPointDay`・`leftmostPointDay`・`rightmostPointDay` は点の日のまま変えないこと。4 つ目は、量が 0 のときに `0h` と見せること（`TX-10` と同じ）。
+決定 13。遅延診断の許す量を、`parentChildTaskProgressGapTolerance` の `workingDays` と `minutes` の 2 つで持つ（BGQA193 の問 1 の案1a）。前の名 `parentTaskProgressToleranceWorkingDays` は使わない。`VS-6` は、点を日に丸めずに瞬間で比べる。欄は `1d 2h 3m` の形で打たせ、`8h` を `1d` に直さない（`TX-14`・`IMPS-573`）。この席が票に無い 4 つを決めた。1 つ目は、命令でも 2 つの鍵を両方書かせること。2 つ目は、画面の欄の名と告げる文の「許す日数」を「許す量」に直したこと。3 つ目は、`VS-6` の指摘の値 `parentPointDay`・`leftmostPointDay`・`rightmostPointDay` の名前を変えず、点の瞬間が落ちる日とし、時刻は画面の文だけに見せること。4 つ目は、量が 0 のときに `0h` と見せること（`TX-10` と同じ）。
+
+公開する前に、`taskGroupTree` と古いキー `parentTaskProgressToleranceWorkingDays` の両方を持つ形で書いたファイル（見本、試験のデータ、`plan/gr-scheduler-plan.json`）は、変換の対象にせず、新しいキーに書き直す。見本と試験のデータは実装の席が、計画のファイルは PMO が書き直す。
 
 決定 14。夜と休日も入れて数える 2 つの命令の値を改名する（BGQA193 の問 2 の案2a）。`shiftScheduleByMinutes` の `minutes` は `shiftScheduleByElapsedMinutes` の `elapsedMinutes`、`pasteTasks` の `shiftMinutes` は `shiftElapsedMinutes` である。画面の中だけの値（`timeShiftDraftStateMachine` の `shiftMinutes`）は変えない。Agent API の版は、公開前の `2.0.0` のまま上げない。
 
@@ -58,7 +60,7 @@
 | B 古いファイルの変換 | `IMPS-2434`、変換の仕様の `JCS-4`・`JCR-54`〜`JCR-58`、`IMPS-2244`、`SCN-989`〜`SCN-993`、`SCN-1006`、`SCN-1007` | `tools/grs-json-converter/` |
 | C 木と行の見え方 | `erd.json`、`settings.json`、読み書きの決まり、`showMode` の `automatic` をファイルに書かない直し、`HM-12`・`GP-8`（`SCN-945`・`SCN-1008`〜`SCN-1010`）、`HM-13` のワーニング（`RS-150`、`SCN-1011`〜`SCN-1014`） | GRS JSON の読み書き、スキーマ、型 |
 | D 遅延診断の設定の移動 | `settings.json`、`erd.json`、遅延診断の決まり | GRS JSON の読み書きの 1 つの群 |
-| E 許す量の形と比べ方 | `S-487`・`S-674`・`S-675`、`VS-6`、`IMPS-571`〜`IMPS-577`、`TX-14`、`IMPS-2434`・`IMPS-2439`、`JCR-58`、`SCN-993`・`SCN-999`・`SCN-1015`〜`SCN-1020` | 型とスキーマの刷り直し、遅延診断の比べ方、プロパティパネルの欄、`tools/grs-json-converter/`、`tools/generate_startup_template.py`（`S-487` を読む 1 か所を `S-674`・`S-675` に）、見本と試験のデータ |
+| E 許す量の形と比べ方 | `S-487`・`S-674`・`S-675`、`VS-6`、`IMPS-571`〜`IMPS-577`、`TX-14`、`IMPS-2434`・`IMPS-2439`、`JCR-58`、`SCN-993`・`SCN-999`・`SCN-1015`〜`SCN-1020`・`SCN-1022` | 型とスキーマの刷り直し、遅延診断の比べ方、プロパティパネルの欄、`tools/grs-json-converter/`、`tools/generate_startup_template.py`（`S-487` を読む 1 か所を `S-674`・`S-675` に）、見本と試験のデータ |
 | F 経過時間の命令の名 | `CM-98`、`PastePlacement`、`agent-api-members.json`、`SCN-1021` | 命令の型と受け取り、MCP の道具の説明（刷り直し） |
 
 ## 2. 影響と閉路
