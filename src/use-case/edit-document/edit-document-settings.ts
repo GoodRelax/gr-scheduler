@@ -564,6 +564,13 @@ const additionalTimeZonesRule: SettingsRule = (value) => {
   return reject('CM-111', 'FR-156', `additionalTimeZones holds a time zone that GRS does not offer. The time zones that GRS offers: ${offered}`)
 }
 
+// Spec: IMPS-577, S-487, S-674, S-675
+/** @purity pure */
+function isProgressGapTolerance(value: unknown): boolean {
+  const isWhole = isWholeAtLeast(0, Infinity)
+  return isWhole(fieldOf(value, 'workingDays')) && isWhole(fieldOf(value, 'minutes'))
+}
+
 // Spec: CM-111, FR-016, FR-039, FR-156, S-487, S-629, IMPS-577
 const SETTINGS_RULES: Readonly<Partial<Record<string, SettingsRule>>> = {
   '/displayScaleRatio': ruleOf('S-234', (value) => DISPLAY_SCALE_STEPS.includes(value as DisplayScaleRatio), 'not a display scale ratio'),
@@ -576,7 +583,7 @@ const SETTINGS_RULES: Readonly<Partial<Record<string, SettingsRule>>> = {
   '/taskGroupPanelWidthPx': panelWidthRule,
   '/fitDayRange': fitDayRangeRule,
   '/scrollPosition': scrollPositionRule,
-  '/delayDiagnosisSettings/parentTaskProgressToleranceWorkingDays': ruleOf('S-487', isWholeAtLeast(0, Infinity), 'not an integer of 0 or more'),
+  '/delayDiagnosisSettings/parentChildTaskProgressGapTolerance': ruleOf('S-487', isProgressGapTolerance, 'workingDays and minutes must both be integers of 0 or more'),
 }
 
 const VERTICAL_ZOOM_RULES: Readonly<Partial<Record<string, SettingsRule>>> = {

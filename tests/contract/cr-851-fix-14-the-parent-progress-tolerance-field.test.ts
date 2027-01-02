@@ -29,9 +29,10 @@ import { LANGUAGES, settingLabel, settingsPanel, TEMPLATE, type Loose } from './
 
 // Spec: FR-131, IMPS-572, IMPS-573, IMPS-574, IMPS-575, IMPS-576, IMPS-577
 const K_140 = 'K-140'
-const TOLERANCE = 'parentTaskProgressToleranceWorkingDays'
+const TOLERANCE = 'parentChildTaskProgressGapTolerance'
+const inDays = (workingDays: number): Loose => ({ workingDays, minutes: 0 })
 
-// Spec: S-487
+// Spec: S-487, S-674
 // Why: the range and the default are read from the settings manuscript row, not typed here.
 const SETTINGS_MANUSCRIPT: unknown = JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'settings.json'), 'utf8'))
 const rowsOf = (node: unknown): readonly Loose[] => {
@@ -42,9 +43,9 @@ const rowsOf = (node: unknown): readonly Loose[] => {
   }
   return []
 }
-const S_487_ROW = rowsOf(SETTINGS_MANUSCRIPT).find((one) => one['id'] === 'S-487') as Loose
-const S_487_MIN = Number(S_487_ROW['min']['num'])
-const S_487_DEFAULT = Number(S_487_ROW['default']['num'])
+const S_674_ROW = rowsOf(SETTINGS_MANUSCRIPT).find((one) => one['id'] === 'S-674') as Loose
+const S_674_MIN = Number(S_674_ROW['min']['num'])
+const S_674_DEFAULT = Number(S_674_ROW['default']['num'])
 
 // Spec: T-108
 const CM_111 = bare(specTable('T-108').rows.find((one) => one.id === 'CM-111')?.by['確定名'] ?? '')
@@ -133,26 +134,24 @@ const typed = (text: string, document: Document = START): readonly DocumentComma
 }
 
 describe('FR-131 -- the manuscript rows these cases read', () => {
-  it('premise: S-487 is a whole number of working days, at least 0, default 1; CM-111 is the writing command', () => {
-    expect([S_487_MIN, S_487_DEFAULT]).toEqual([0, 1])
+  it('premise: S-674 is a whole number of working days, at least 0, default 1; CM-111 is the writing command', () => {
+    expect([S_674_MIN, S_674_DEFAULT]).toEqual([0, 1])
     expect(CM_111).not.toBe('')
   })
 })
 
 describe('FR-131 IMPS-572 / IMPS-576 / IMPS-573 -- the field on the settings face', () => {
   // Spec: IMPS-576
-  it.each(LANGUAGES)('%s: one field named by the K-140 word, one number control, no minimum below S-487', (language) => {
+  it.each(LANGUAGES)('%s: one field named by the K-140 word, one text control that takes d / h / m', (language) => {
     const field = fieldOf(language)
-    expect(field.controls.map((one) => one.kind)).toEqual(['number'])
-    const min = field.controls[0]?.min
-    expect(min === null || min === S_487_MIN, `min ${String(min)}`).toBe(true)
+    expect(field.controls.map((one) => one.kind)).toEqual(['text'])
   })
 
   // Spec: IMPS-573, S-487
   it.each([
-    ['absent from the document', {}, S_487_DEFAULT],
-    ['stored 0', { delayDiagnosisSettings: { [TOLERANCE]: 0 } }, 0],
-    ['stored 4', { delayDiagnosisSettings: { [TOLERANCE]: 4 } }, 4],
+    ['absent from the document', {}, S_674_DEFAULT],
+    ['stored 0', { delayDiagnosisSettings: { [TOLERANCE]: inDays(0) } }, 0],
+    ['stored 4', { delayDiagnosisSettings: { [TOLERANCE]: inDays(4) } }, 4],
   ] as const)('the field shows the number it reads: %s', (_name, settings, shown) => {
     expect(fieldOf('ja', settings as unknown as Loose).controls[0]?.text).toBe(String(shown))
   })
@@ -169,7 +168,7 @@ describe('FR-131 IMPS-574 / UN-13 -- typing a value writes the schema key once',
     expect(commands).toHaveLength(1)
     const command = commands[0] as unknown as { readonly type: string; readonly set?: Loose }
     expect(command.type).toBe(CM_111)
-    expect(command.set).toEqual({ delayDiagnosisSettings: { [TOLERANCE]: value } })
+    expect(command.set).toEqual({ delayDiagnosisSettings: { [TOLERANCE]: inDays(value) } })
   })
 
   // Spec: IMPS-575
@@ -177,12 +176,12 @@ describe('FR-131 IMPS-574 / UN-13 -- typing a value writes the schema key once',
     const one = bench()
     const before = toleranceOf(START)
     expect(one.write(typed('3')).ok).toBe(true)
-    expect(toleranceOf(one.held.document)).toBe(3)
+    expect(toleranceOf(one.held.document)).toEqual(inDays(3))
     expect(one.depth()).toBe(1)
     expect(one.write(typed('5')).ok).toBe(true)
-    expect(toleranceOf(one.held.document)).toBe(5)
+    expect(toleranceOf(one.held.document)).toEqual(inDays(5))
     expect(one.depth()).toBe(2)
-    expect(toleranceOf(one.undo())).toBe(3)
+    expect(toleranceOf(one.undo())).toEqual(inDays(3))
     expect(toleranceOf(one.undo())).toBe(before)
   })
 })

@@ -18,7 +18,7 @@ import {
 import { DEFAULT_TASK_GROUP_NAME } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { NOT_STORED_LIMITS, type EditHistory } from '../../src/entity/document-model/edit-history/edit-history'
-import { parentTaskProgressToleranceOf } from '../../src/entity/document-model/schedule/delay-diagnosis'
+import { parentChildTaskProgressGapToleranceOf } from '../../src/entity/document-model/schedule/delay-diagnosis'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import type { ChangeStep } from '../../src/use-case/apply-document-change/apply-document-change'
 import { importDocument, type ImportRequest } from '../../src/use-case/import-document/import-document'
@@ -28,23 +28,27 @@ import { bare, specTable, unbroken } from './spec-table'
 type Loose = Record<string, any>
 
 const KEY = 'delayDiagnosisSettings'
-const DAYS = 'parentTaskProgressToleranceWorkingDays'
+const TOLERANCE = 'parentChildTaskProgressGapTolerance'
 
 const CHAPTERS_6_7 = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', 'spec-ch6-7.md'), 'utf8'))
 const TEMPLATE_TEXT = readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8')
 const VERSION = String((JSON.parse(TEMPLATE_TEXT) as Loose)['grsJsonVersion'])
 
-// Spec: S-487
-const DEFAULT_DAYS = Number(bare(specTable('T-202').rows.find((row) => row.id === 'S-487')?.by['既定'] ?? 'NaN'))
+// Spec: S-674, S-675
+const defaultIn = (id: string): number => Number(bare(specTable('T-202').rows.find((row) => row.id === id)?.by['既定'] ?? 'NaN'))
+const DEFAULT_TOLERANCE = { workingDays: defaultIn('S-674'), minutes: defaultIn('S-675') }
+
+// Why: the minutes are never 0, so a road that keeps only the days turns these cases red.
+const allowing = (workingDays: unknown): Loose => ({ workingDays, minutes: 123 })
 
 const WRITES_UNDER_SCHEDULE_DATA = '`GRS JSON` を書くとき、`GRS` は、文書設定の `delayDiagnosisSettings` を `scheduleData.delayDiagnosisSettings` に書き、`documentSettings` に書かないこと。'
 const READS_FROM_SCHEDULE_DATA = '`GRS JSON` を読むとき、`GRS` は、`scheduleData.delayDiagnosisSettings`（`AT-246`）を、`GRS` の中の文書設定の `delayDiagnosisSettings`（`_assets/tbl-settings.md` の `S-633`）に移すこと。'
 const DROPS_THE_KEY_OF_THE_SETTINGS = 'もし `documentSettings` が `delayDiagnosisSettings` を持つ場合、`GRS` は、知らないキーと同じに捨てること'
 
 describe('CR-1003 premise -- the clauses these cases are built from', () => {
-  it('IMPS-2439 still reads as quoted and S-487 gives a whole number of days', () => {
+  it('IMPS-2439 still reads as quoted and the default is one working day', () => {
     for (const clause of [WRITES_UNDER_SCHEDULE_DATA, READS_FROM_SCHEDULE_DATA, DROPS_THE_KEY_OF_THE_SETTINGS]) expect(CHAPTERS_6_7).toContain(clause)
-    expect(Number.isInteger(DEFAULT_DAYS)).toBe(true)
+    expect(DEFAULT_TOLERANCE).toEqual({ workingDays: 1, minutes: 0 })
   })
 })
 
@@ -54,7 +58,7 @@ function fileWith(change: (file: Loose) => void): Loose {
   return file
 }
 
-const fileOfDays = (days: unknown): Loose => fileWith((file) => { file['scheduleData'][KEY] = { [DAYS]: days } })
+const fileOfDays = (days: unknown): Loose => fileWith((file) => { file['scheduleData'][KEY] = { [TOLERANCE]: allowing(days) } })
 
 const readingOf = (file: Loose): JsonDecoding => documentFromJson(JSON.stringify(file), VERSION)
 
@@ -64,10 +68,13 @@ function documentOf(file: Loose): Document {
   return read.document
 }
 
-const daysOf = (document: Document): unknown => document.documentSettings?.[KEY]?.[DAYS]
+const daysOf = (document: Document): unknown => {
+  const held = document.documentSettings?.[KEY]?.[TOLERANCE]
+  return held?.minutes === 123 ? held.workingDays : held
+}
 
 const expectOnlyUnderScheduleData = (file: Loose, days: number): void => {
-  expect(file['scheduleData'][KEY]).toEqual({ [DAYS]: days })
+  expect(file['scheduleData'][KEY]).toEqual({ [TOLERANCE]: allowing(days) })
   expect(Object.keys(file['documentSettings'] ?? {})).not.toContain(KEY)
 }
 
@@ -88,7 +95,7 @@ describe('IMPS-2439: opening and saving a GRS JSON file', () => {
   it('a file with no documentSettings keeps the days', () => {
     const document = documentOf(fileWith((file) => {
       delete file['documentSettings']
-      file['scheduleData'][KEY] = { [DAYS]: 4 }
+      file['scheduleData'][KEY] = { [TOLERANCE]: allowing(4) }
     }))
     expect(daysOf(document)).toBe(4)
     expectOnlyUnderScheduleData(JSON.parse(jsonFromDocument(document)) as Loose, 4)
@@ -96,7 +103,7 @@ describe('IMPS-2439: opening and saving a GRS JSON file', () => {
 
   it('a file without the settings is read with the default of S-487, and writing adds no key', () => {
     const document = documentOf(fileWith((file) => { delete file['scheduleData'][KEY] }))
-    expect(parentTaskProgressToleranceOf(document.documentSettings)).toBe(DEFAULT_DAYS)
+    expect(parentChildTaskProgressGapToleranceOf(document.documentSettings)).toEqual(DEFAULT_TOLERANCE)
     expect(Object.keys((JSON.parse(jsonFromDocument(document)) as Loose)['scheduleData'])).not.toContain(KEY)
   })
 
@@ -106,19 +113,25 @@ describe('IMPS-2439: opening and saving a GRS JSON file', () => {
     if (read.ok) return
     expect(read.reason).toBe('RS-25')
     expect(read.repair).toBeUndefined()
-    expect(read.faults.map((one) => one.at)).toContain(`/scheduleData/${KEY}/${DAYS}`)
+    expect(read.faults.map((one) => one.at)).toContain(`/scheduleData/${KEY}/${TOLERANCE}/workingDays`)
+  })
+
+  it.each([1, { workingDays: 1 }, { minutes: 1 }, { workingDays: 1, minutes: -1 }, { workingDays: 1, minutes: 0, hours: 2 }, null])('an allowed amount of %j refuses the whole file (IMPS-1316)', (tolerance) => {
+    const read = readingOf(fileWith((file) => { file['scheduleData'][KEY] = { [TOLERANCE]: tolerance } }))
+    expect(read.ok).toBe(false)
+    if (!read.ok) expect(read.reason).toBe('RS-25')
   })
 
   it('the key in documentSettings is dropped as an unknown key: the days of scheduleData stand, or the default', () => {
     const both = fileOfDays(3)
-    both['documentSettings'][KEY] = { [DAYS]: 9 }
+    both['documentSettings'][KEY] = { [TOLERANCE]: allowing(9) }
     expect(daysOf(documentOf(both))).toBe(3)
 
     const onlySettings = fileWith((file) => {
       delete file['scheduleData'][KEY]
-      file['documentSettings'][KEY] = { [DAYS]: 9 }
+      file['documentSettings'][KEY] = { [TOLERANCE]: allowing(9) }
     })
-    expect(parentTaskProgressToleranceOf(documentOf(onlySettings).documentSettings)).toBe(DEFAULT_DAYS)
+    expect(parentChildTaskProgressGapToleranceOf(documentOf(onlySettings).documentSettings)).toEqual(DEFAULT_TOLERANCE)
   })
 })
 
@@ -190,7 +203,7 @@ function benchOf(document: Document): Bench {
   return { api: agentApiMembers(wiring), held: () => state.document, taken }
 }
 
-const allowDays = (days: number): never => ({ type: 'editDocumentSettings', set: { [KEY]: { [DAYS]: days } } }) as never
+const allowDays = (days: number): never => ({ type: 'editDocumentSettings', set: { [KEY]: { [TOLERANCE]: allowing(days) } } }) as never
 
 describe('IMPS-2439, IMPS-2438: an AI reads, writes, undoes and hands over the days', () => {
   it('readDocument and exportJson answer the days under scheduleData only', () => {
@@ -235,6 +248,20 @@ describe('IMPS-2439, IMPS-2438: an AI reads, writes, undoes and hands over the d
     expect(held().documentStamp?.scheduleDataUpdatedAt).toBe(before)
   })
 
+  // Spec: SCN-1020, IMPS-577
+  it('SCN-1020: an allowed amount without both counts is refused and changes nothing; with both it is written', () => {
+    const { api, held } = benchOf(documentOf(fileWith((file) => { file['scheduleData'][KEY] = { [TOLERANCE]: DEFAULT_TOLERANCE } })))
+    const write = (tolerance: unknown): boolean => api.applyCommands({
+      expectedStamp: api.readStamp(), commands: [{ type: 'editDocumentSettings', set: { [KEY]: { [TOLERANCE]: tolerance } } } as never],
+    }).isAccepted
+    for (const wrong of [{ workingDays: 0 }, { minutes: 60 }, { workingDays: 0, minutes: -1 }, { workingDays: 0.5, minutes: 0 }, { workingDays: 0, minutes: 60, hours: 1 }, 1]) {
+      expect(write(wrong), JSON.stringify(wrong)).toBe(false)
+      expect(held().documentSettings?.[KEY]).toEqual({ [TOLERANCE]: DEFAULT_TOLERANCE })
+    }
+    expect(write({ workingDays: 0, minutes: 60 })).toBe(true)
+    expect(held().documentSettings?.[KEY]).toEqual({ [TOLERANCE]: { workingDays: 0, minutes: 60 } })
+  })
+
   it('importDocument takes the document readDocument answered, with its days', async () => {
     const { api, taken } = benchOf(documentOf(fileOfDays(3)))
     const answer = await api.importDocument({ document: api.readDocument(true, [], []) })
@@ -254,7 +281,7 @@ describe('MG-12, OP-3: importing a file with other days', () => {
       isAnotherOpenInProgress: false,
       isUnsavedEditsDiscardConfirmed: true,
       merge: { mapping: { kind: 'allSame' } },
-      defaultSettings: { [KEY]: { [DAYS]: DEFAULT_DAYS } },
+      defaultSettings: { [KEY]: { [TOLERANCE]: DEFAULT_TOLERANCE } },
       importSessionId: `cr-1003-${choice}`,
     } as ImportRequest)
     if (!outcome.ok) throw new Error(`premise: the import is accepted, was ${JSON.stringify(outcome.refusal)}`)

@@ -79,7 +79,7 @@ export const documentOf = (tasks: readonly Task[]): Document =>
       tasks,
       taskGroups: [{ id: GROUP, siblingIndex: 0 }],
     },
-    documentSettings: { themeHue: 'blue', delayDiagnosisSettings: { parentTaskProgressToleranceWorkingDays: 1 } },
+    documentSettings: { themeHue: 'blue', delayDiagnosisSettings: { parentChildTaskProgressGapTolerance: { workingDays: 1, minutes: 0 } } },
     documentStamp: {
       scheduleDataUpdatedAt: '2026-08-17T00:00:00Z',
       documentUpdatedAt: '2026-08-17T00:00:00Z',

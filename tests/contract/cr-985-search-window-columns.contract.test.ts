@@ -234,7 +234,7 @@ describe('the last result belongs to the open document', () => {
     const held = { of, diagnosisStatuses: new Map() }
     const copy = structuredClone(of)
     expect(lastDiagnosisOf(copy, held, isSameValue)?.lastDiagnosisState).toBe('current')
-    const delayDiagnosisSettings = { parentTaskProgressToleranceWorkingDays: 3 }
+    const delayDiagnosisSettings = { parentChildTaskProgressGapTolerance: { workingDays: 3, minutes: 0 } }
     expect(lastDiagnosisOf({ ...copy, documentSettings: { ...copy.documentSettings, delayDiagnosisSettings } }, held, isSameValue)?.lastDiagnosisState).toBe('outdated')
   })
 

@@ -21,6 +21,7 @@ import {
   type ReadInstantOnSide,
   type ScheduleData,
 } from '../../entity/document-model/schedule/schedule'
+import { lengthTextOf } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import type { ScreenSession } from '../../use-case/advance-screen-session/advance-screen-session'
 import { colorOf, THEME_HUE_ROSTER as themeHueRoster } from '../svg-renderer/svg-renderer'
 import {
@@ -101,30 +102,49 @@ export function themeHueField(hue: ThemeHueName, isDarkTheme: boolean, isMonochr
   }
 }
 
-const PARENT_TASK_PROGRESS_TOLERANCE_KEY = { holder: 'documentSettings', column: 'parentTaskProgressToleranceWorkingDays' } as const
+export type ProgressGapTolerance = NonNullable<NonNullable<DocumentSettings['delayDiagnosisSettings']>['parentChildTaskProgressGapTolerance']>
 
-const PARENT_TASK_PROGRESS_TOLERANCE_PATH = 'delayDiagnosisSettings.parentTaskProgressToleranceWorkingDays'
-
+// Spec: TX-14
+// Why: the two counts are spelled apart, so 480 minutes stay 8h and are never carried into days as TX-10 would.
 /** @purity pure */
-export function parentTaskProgressToleranceOf(settings: DocumentSettings): number {
-  return settings.delayDiagnosisSettings?.parentTaskProgressToleranceWorkingDays ?? settingDefaultOf<number>(PARENT_TASK_PROGRESS_TOLERANCE_PATH)
+export function progressGapToleranceText({ workingDays, minutes }: ProgressGapTolerance): string {
+  const withoutDays = lengthTextOf(minutes, minutes + 1)
+  if (workingDays === 0) return withoutDays
+  const days = lengthTextOf(workingDays, 1)
+  return minutes === 0 ? days : `${days} ${withoutDays}`
+}
+
+const PROGRESS_GAP_TOLERANCE_KEY = { holder: 'documentSettings', column: 'parentChildTaskProgressGapTolerance' } as const
+
+const PROGRESS_GAP_TOLERANCE_PATH = `delayDiagnosisSettings.${PROGRESS_GAP_TOLERANCE_KEY.column}`
+
+// Spec: S-674, S-675, IMPS-573
+/** @purity pure */
+function progressGapToleranceOf(settings: DocumentSettings): ProgressGapTolerance {
+  return settings.delayDiagnosisSettings?.parentChildTaskProgressGapTolerance ?? {
+    workingDays: settingDefaultOf<number>(`${PROGRESS_GAP_TOLERANCE_PATH}.workingDays`),
+    minutes: settingDefaultOf<number>(`${PROGRESS_GAP_TOLERANCE_PATH}.minutes`),
+  }
 }
 
 const WORKING_DAYS_UNIT_PART = 'workingDaysUnit'
 
-// Spec: IMPS-573, IMPS-576
-// Why: no floor here: CM-111 alone refuses a value below S-487's bound and says so, so the range lives once.
+// Spec: IMPS-573, IMPS-576, FO-12, TX-14
+// Why: with the time of day hidden, minutes still show, or 1d 2h would read as one day.
 /** @purity pure */
-export function parentTaskProgressToleranceField(workingDays: number, language: DisplayLanguage): PropertyField {
-  const column = PARENT_TASK_PROGRESS_TOLERANCE_KEY.column
-  const text = String(workingDays)
+export function progressGapToleranceField(settings: DocumentSettings, language: DisplayLanguage): PropertyField {
+  const tolerance = progressGapToleranceOf(settings)
+  const isTimeOfDayVisible = checkValueOf(settings, 'isTimeOfDayVisible')
+  const isDayCount = !isTimeOfDayVisible && tolerance.minutes === 0
+  const { column } = PROGRESS_GAP_TOLERANCE_KEY
+  const text = isDayCount ? String(tolerance.workingDays) : progressGapToleranceText(tolerance)
   return {
     row: settingsWordOf(column)?.specTableRowId ?? column,
     ...settingsNamed(column, language),
     text,
     isEditable: true,
-    unit: PROPERTY_FIELD_WORDS.get(WORKING_DAYS_UNIT_PART)?.[language] ?? NO_ENTRY_WORDS,
-    controls: [settingsControl(PARENT_TASK_PROGRESS_TOLERANCE_KEY, 'number', text, widthOf(text, null, SETTINGS_CONSTANTS.halfWidthCharWidthOfFont))],
+    controls: [{ ...settingsControl(PROGRESS_GAP_TOLERANCE_KEY, 'text', text, dateEntryWidthOf(isTimeOfDayVisible)), isSizedAsDate: true }],
+    ...(isDayCount ? { unit: PROPERTY_FIELD_WORDS.get(WORKING_DAYS_UNIT_PART)?.[language] ?? NO_ENTRY_WORDS } : {}),
   }
 }
 

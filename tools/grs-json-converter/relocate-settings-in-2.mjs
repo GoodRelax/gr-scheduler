@@ -22,7 +22,8 @@ const KEYS_AFTER_DELAY_DIAGNOSIS = [
   'passthroughAssignments', 'taskGroupTree', 'taskGroups', 'baselineTasks', 'highlightBoxes', 'commentBoxes',
 ]
 const KEYS_AFTER_DISPLAY_SETTINGS = ['taskPlacementDirection', 'scrollPosition', 'scheduleCanvasElements', 'tableWindows']
-const TOLERANCE_KEY = 'parentTaskProgressToleranceWorkingDays'
+const OLD_TOLERANCE_KEY = 'parentTaskProgressToleranceWorkingDays'
+const TOLERANCE_KEY = 'parentChildTaskProgressGapTolerance'
 
 /**
  * @typedef {Record<string, unknown>} Fields
@@ -251,8 +252,9 @@ function relocatedSettings(settings, movedRows) {
 /** @param {unknown} settings @returns {Fields | undefined} undefined where GRS read the default @purity pure */
 function delayDiagnosisSettingsOf(settings) {
   const held = isFields(settings) ? settings['delayDiagnosisSettings'] : undefined
-  if (!isFields(held) || !Number.isInteger(held[TOLERANCE_KEY])) return undefined
-  return Number(held[TOLERANCE_KEY]) < 0 ? { ...held, [TOLERANCE_KEY]: 0 } : held
+  if (!isFields(held) || !Number.isInteger(held[OLD_TOLERANCE_KEY])) return undefined
+  const tolerance = { workingDays: Math.max(0, Number(held[OLD_TOLERANCE_KEY])), minutes: 0 }
+  return Object.fromEntries(Object.entries(held).map(([key, value]) => (key === OLD_TOLERANCE_KEY ? [TOLERANCE_KEY, tolerance] : [key, value])))
 }
 
 // Spec: JCR-54

@@ -38,7 +38,7 @@ export function documentOf(rows: readonly Row[]): Document {
   const raw = taskGroupDocument(rows.map((row) => ({ id: row.id, parentId: row.parentId })))
   raw.scheduleData.project.statusDate = STATUS
   raw.scheduleData.highestIssuedUid = 1000
-  raw.documentSettings.delayDiagnosisSettings = { parentTaskProgressToleranceWorkingDays: WIDE_TOLERANCE }
+  raw.documentSettings.delayDiagnosisSettings = { parentChildTaskProgressGapTolerance: { workingDays: WIDE_TOLERANCE, minutes: 0 } }
   raw.scheduleData.tasks = rows.flatMap((row) =>
     row.tasks.map((task) => ({ ...task, grs: { ...(task['grs'] as Loose), taskGroupId: row.id } })),
   )

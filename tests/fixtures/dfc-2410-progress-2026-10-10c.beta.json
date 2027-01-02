@@ -66,7 +66,10 @@
     "documentMergeCount": 0,
     "highestIssuedUid": 2230,
     "delayDiagnosisSettings": {
-      "parentTaskProgressToleranceWorkingDays": 1
+      "parentChildTaskProgressGapTolerance": {
+        "workingDays": 1,
+        "minutes": 0
+      }
     },
     "project": {
       "name": "gr-scheduler progress and plan 2026-10-10",

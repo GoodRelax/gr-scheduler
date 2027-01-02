@@ -47,7 +47,10 @@
   "documentMergeCount": 0,
   "highestIssuedUid": 2,
   "delayDiagnosisSettings": {
-   "parentTaskProgressToleranceWorkingDays": 1
+   "parentChildTaskProgressGapTolerance": {
+    "workingDays": 1,
+    "minutes": 0
+   }
   },
   "project": {
    "creationDate": "2026-12-25T01:08:22",

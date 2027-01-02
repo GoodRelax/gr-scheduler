@@ -70,8 +70,7 @@ import {
   statusDateField,
   fitSpanField,
   shownSpanField,
-  parentTaskProgressToleranceField,
-  parentTaskProgressToleranceOf,
+  progressGapToleranceField,
   wholeScheduleShiftField,
   documentInfoGroupOf,
 } from './document-settings-fields'
@@ -905,7 +904,7 @@ function settingsFields(
     checkField(settings, 'isFitSpanFixed', language),
     fitSpanField(settings, language),
     shownSpanField(settings, readings, language),
-    parentTaskProgressToleranceField(parentTaskProgressToleranceOf(settings), language),
+    progressGapToleranceField(settings, language),
     checkField(settings, 'isTimeOfDayVisible', language),
     baseTimeZoneField(schedule, settings, screen, language),
     ...displayTimeZonesFields(settings, language),

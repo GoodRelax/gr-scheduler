@@ -72,7 +72,7 @@ describe('SCN-989 to SCN-993', () => {
     const { doc } = converted(documentOf({ tasks, taskGroups: [group('g')] }, settings, version))
     expect(uidsOf(doc)).toEqual([2, 3, 1])
     expect(doc.scheduleData.tasks.some((one: Obj) => 'siblingIndex' in one)).toBe(false)
-    expect(doc.scheduleData.delayDiagnosisSettings).toEqual({ parentTaskProgressToleranceWorkingDays: 3 })
+    expect(doc.scheduleData.delayDiagnosisSettings).toEqual({ parentChildTaskProgressGapTolerance: { workingDays: 3, minutes: 0 } })
     expect(doc.documentSettings).not.toHaveProperty('delayDiagnosisSettings')
   })
 })
@@ -351,6 +351,7 @@ describe('JCR-57 row display and pins', () => {
 // Spec: JCR-58
 describe('JCR-58 delay diagnosis settings', () => {
   const key = 'parentTaskProgressToleranceWorkingDays'
+  const newKey = 'parentChildTaskProgressGapTolerance'
   const moved = (settings: Obj, scheduleExtra: Obj = {}): Obj => {
     const { doc, notes } = relocated(documentOf({ ...scheduleExtra, taskGroups: [group('g')] }, { delayDiagnosisSettings: settings }))
     expect(doc.documentSettings).not.toHaveProperty('delayDiagnosisSettings')
@@ -358,8 +359,8 @@ describe('JCR-58 delay diagnosis settings', () => {
     return doc.scheduleData
   }
 
-  it.each([[0, 0], [1, 1], [7, 7], [-1, 0], [-30, 0]])('JCR-58: a tolerance of %d is written as %d with the other values', (value, written) => {
-    expect(moved({ [key]: value, other: 'x' }).delayDiagnosisSettings).toEqual({ [key]: written, other: 'x' })
+  it.each([[0, 0], [1, 1], [7, 7], [-1, 0], [-30, 0]])('JCR-58: a tolerance of %d is written as %d working days and 0 minutes with the other values', (value, written) => {
+    expect(moved({ [key]: value, other: 'x' }).delayDiagnosisSettings).toStrictEqual({ [newKey]: { workingDays: written, minutes: 0 }, other: 'x' })
   })
 
   it.each<[Obj]>([[{ [key]: 1.5 }], [{ [key]: -1.5 }], [{ [key]: '3' }], [{ [key]: null }], [{}], [{ other: 'x' }]])(
@@ -370,8 +371,8 @@ describe('JCR-58 delay diagnosis settings', () => {
   )
 
   it('JCR-58: a value already in scheduleData is kept and the documentSettings one is removed', () => {
-    const schedule = moved({ [key]: 3 }, { delayDiagnosisSettings: { [key]: 5 } })
-    expect(schedule.delayDiagnosisSettings).toEqual({ [key]: 5 })
+    const schedule = moved({ [key]: 3 }, { delayDiagnosisSettings: { [newKey]: { workingDays: 5, minutes: 30 } } })
+    expect(schedule.delayDiagnosisSettings).toEqual({ [newKey]: { workingDays: 5, minutes: 30 } })
   })
 })
 

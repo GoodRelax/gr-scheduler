@@ -1234,7 +1234,7 @@ def constant(name):
 def manuscript_number(row_id):
     """The number a settings row states, straight from the manuscript.
 
-    ⭐ Used for `S-487` by the builder and for `S-71` by the empty document
+    ⭐ Used for `S-674` by the builder and for `S-71` by the empty document
     (BK-4): writing the number here would put a second copy of a decided
     value in the tree (rule 03 of docs/development-rules, and the reason
     CR-175 and CR-178 exist).
@@ -2822,7 +2822,7 @@ class Builder(object):
             'defaultFinishTime': None,
             'themeHue': hue,
             # AT-156 (CR-651): the tolerance VS-6 allows, saved with the document.
-            'parentTaskProgressToleranceDays': manuscript_number('S-487'),
+            'parentTaskProgressToleranceDays': manuscript_number('S-674'),
             'uidHighWaterMark': self.next_uid,
             'importSequence': 0,
             # FR-021: a document GRS made itself counts its outline
@@ -4842,7 +4842,8 @@ def in_file_shape(beta, settings, schema):
     held = dict(settings)
     diagnosis = held.pop('delayDiagnosisSettings', None)
     if diagnosis is not None:
-        data['delayDiagnosisSettings'] = diagnosis
+        data['delayDiagnosisSettings'] = ordered_like(
+            diagnosis, schema['properties']['scheduleData']['properties']['delayDiagnosisSettings'])
     shown = beta.get('documentSettings', {}).get('taskGroupDisplaySettings')
     if 'taskGroupTree' not in data:
         groups = groups_depth_first(data.get('taskGroups', []))

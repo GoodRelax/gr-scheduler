@@ -121,15 +121,13 @@ const uuidOf = (n: number): string => `00000000-0000-4000-8000-${String(n).padSt
 const settingsOf = (over: Readonly<Record<string, unknown>> = {}): DocumentSettings => {
   const out: Record<string, unknown> = {}
   for (const [key, value] of Object.entries({ ...SETTINGS_DEFAULTS, ...over })) {
-    const dot = key.indexOf('.')
-    if (dot < 0) {
-      out[key] = value
-      continue
+    const path = key.split('.')
+    let at = out
+    for (const step of path.slice(0, -1)) {
+      at[step] ??= {}
+      at = at[step] as Record<string, unknown>
     }
-    const head = key.slice(0, dot)
-    const nest = { ...((out[head] as Record<string, unknown>) ?? {}) }
-    nest[key.slice(dot + 1)] = value
-    out[head] = nest
+    at[path[path.length - 1] as string] = value
   }
   return out as unknown as DocumentSettings
 }

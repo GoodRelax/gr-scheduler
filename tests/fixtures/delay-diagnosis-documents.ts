@@ -17,7 +17,7 @@ import { heldDocumentOf } from './grs-json-file-document'
 // recording the reports again from the new code is not the way back to green (CR-893 section 5).
 export interface DiagnosedFixture {
   readonly scheduleData: ScheduleData
-  readonly documentSettings?: { readonly delayDiagnosisSettings?: { readonly parentTaskProgressToleranceWorkingDays?: number } }
+  readonly documentSettings?: { readonly delayDiagnosisSettings?: { readonly parentChildTaskProgressGapTolerance?: { readonly workingDays: number; readonly minutes: number } } }
 }
 
 export type MeasuringDocument = DiagnosedFixture & Readonly<Record<string, unknown>>
@@ -298,7 +298,7 @@ export function seededDocument(seed: number): DiagnosedFixture {
     taskGroups: groups,
   }
   return pick.chance(0.3)
-    ? { scheduleData, documentSettings: { delayDiagnosisSettings: { parentTaskProgressToleranceWorkingDays: pick.int(0, 5) } } }
+    ? { scheduleData, documentSettings: { delayDiagnosisSettings: { parentChildTaskProgressGapTolerance: { workingDays: pick.int(0, 5), minutes: 0 } } } }
     : { scheduleData }
 }
 

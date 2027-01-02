@@ -22,7 +22,7 @@ function cellOf(table: string, id: string, heading: string): string {
 }
 
 // Spec: S-487, FR-131
-const TOLERANCE_KEY = 'parentTaskProgressToleranceWorkingDays'
+const TOLERANCE_KEY = 'parentChildTaskProgressGapTolerance'
 
 // Why: May 2027 has no exception in the bundled calendar, which works Monday to Friday; 2027-05-21 is a Friday.
 const day = (month: number, date: number, hour: number): string =>
@@ -47,7 +47,7 @@ function documentOf(rows: readonly Row[], tolerance: number): Document {
   raw.scheduleData.project.statusDate = STATUS
   raw.scheduleData.highestIssuedUid = 1000
   // Spec: S-487
-  raw.documentSettings.delayDiagnosisSettings = { [TOLERANCE_KEY]: tolerance }
+  raw.documentSettings.delayDiagnosisSettings = { [TOLERANCE_KEY]: { workingDays: tolerance, minutes: 0 } }
   raw.scheduleData.tasks = rows.flatMap((row) =>
     row.tasks.map((task) => ({ ...task, grs: { ...(task['grs'] as object), taskGroupId: idOf(row.id) } })),
   )
@@ -124,7 +124,7 @@ describe('CR-716 -- the sentences these cases are driven by', () => {
     ['T-315', 'DG-4', '優先順', '4'],
     ['T-311', 'VS-6', '観点', '本行の親は 表 T-315 の `DG-1`（`?`）とする'],
     ['T-311', 'VS-6', '観点', '親の点が配下の点から外れていれば、その親に出る `!!` や `!` も、イナズマ線のその段の凹みも、信用できない点の上の読みである（利用者の判断）'],
-    ['T-311', 'VS-6', '観点', '判じるのは本行のまま（許す日数 `S-487` を超えたときだけ）'],
+    ['T-311', 'VS-6', '観点', '判じるのは本行のまま（許す量 `S-487` を超えたときだけ）'],
     ['T-311', 'VS-6', '観点', '進捗の刈り取りの遅れの分は印を出さない'],
     ['T-750', 'DK-1', '当たるタスク', '表 T-311 の指摘を持ち、表 T-315 の `DG-1` を持たない'],
     ['T-750', 'DK-2', '当たるタスク', '表 T-312 の指摘だけを持ち、`DG-1` を持たない'],
@@ -138,7 +138,7 @@ describe('CR-716 -- the sentences these cases are driven by', () => {
   })
 
   it.each([
-    '`GRS` は、表 T-311 の `VS-6` が許す日数を、文書の `documentSettings.delayDiagnosisSettings.parentTaskProgressToleranceWorkingDays`（`_assets/tbl-settings.md` の 表 T-202 の `S-487`、`GRS JSON` のファイルでの置き場は `spec-ch6-7.md` の 表 T-776 の `IMPS-2439`）とすること。',
+    '`GRS` は、表 T-311 の `VS-6` が許す量を、文書の `documentSettings.delayDiagnosisSettings.parentChildTaskProgressGapTolerance`（`_assets/tbl-settings.md` の 表 T-202 の `S-487`、`GRS JSON` のファイルでの置き場は `spec-ch6-7.md` の 表 T-776 の `IMPS-2439`）とすること。',
     '各 `Task` の進捗ステータスマークを 表 T-315 の状態のうち優先順の最も高いもので描くこと。',
     '紫を最上位に置くのは、信用できない数字の上に出た赤や `!!` は誤りでありうるからである。',
     '親の進み具合の点が配下の点から外れる疑義（表 T-311 の `VS-6`）も紫に入れる',

@@ -4,7 +4,7 @@
 // @purity    pure
 
 import type { Document } from '../../entity/document-model/document/document'
-import type { ScheduleData } from '../../entity/document-model/schedule/schedule'
+import { nextIssuedUid, type ScheduleData } from '../../entity/document-model/schedule/schedule'
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
 import { confirmationOwedBy, type DocumentCommand, settingsOf, type VisibleElement } from '../../use-case/edit-document/edit-document'
 import {
@@ -15,6 +15,7 @@ import {
   type ScreenValues,
   type SessionEvent,
 } from '../../use-case/advance-screen-session/advance-screen-session'
+import { ASSIGNEE_LIST_SEPARATOR, type FieldCommit } from '../screen-renderer/screen-renderer'
 import type { HumanInput, PointerInput } from './input-source'
 import { commandFromArmingEntry } from './armed-placement'
 import { displayScaleStep } from './display-scale-steps'
@@ -22,7 +23,7 @@ import { commandFromPanelDivider, commandFromScrollbar } from './frame-drags'
 import { commandFromRowGrab, grabbedTaskGroupId } from './task-group-grab'
 import { commandFromTaskGroupPanelEntry } from './task-group-tree-entrances'
 import { fitWrites, keyZoomFactor, statusLineWrites, verticalZoomAnswer, zoomTimes, zoomWrites } from './zoom-and-fit'
-import { FONT_SIZE_PRESETS } from './field-commit'
+import { FONT_SIZE_PRESETS, settledText } from './field-commit'
 import { isElementVisible, settingOr } from './scroll-anchors'
 import {
   acted,
@@ -400,3 +401,95 @@ const GUIDE_CURSOR_MODE_BY_ENTRY: Readonly<Record<string, 'crosshair' | 'single-
   'IC-48': 'single-vertical',
 }
 // </generated>
+
+const UNASSIGN_TOKEN = '-'
+
+// Spec: AS-8
+/** @purity pure */
+function resourceUidOfName(schedule: ScheduleData, name: string): number | null {
+  let found: number | null = null
+  for (const resource of (schedule.resources ?? [])) {
+    if (resource.name !== name) continue
+    if (found === null || resource.uid < found) found = resource.uid
+  }
+  return found
+}
+
+// Spec: AS-9
+/** @purity pure */
+function resourceUidOfChoice(schedule: ScheduleData, text: string): number | null {
+  const uid = Number(text)
+  if (!Number.isInteger(uid)) return null
+  // Trap: ask the roster: a uid gone since the list was drawn writes nothing.
+  return (schedule.resources ?? []).some((one) => one.uid === uid) ? uid : null
+}
+
+// Spec: AS-5, AS-8
+/** @purity pure */
+function resourceUidOfCommit(schedule: ScheduleData, text: string, pick: FieldCommit['pick']): number | null {
+  return pick === 'candidate' ? resourceUidOfChoice(schedule, text) : resourceUidOfName(schedule, text)
+}
+
+// Spec: AS-5, AS-10, AS-13, IC-125, IC-126, IMPS-203
+// Why: one undo step; check-all seats the named people not yet seated, after the seated, so the primary stays.
+/** @purity pure */
+function commandsFromAssigneeList(
+  schedule: ScheduleData,
+  taskUid: number,
+  onTask: ReadonlySet<number | undefined>,
+  text: string,
+  pick: 'all' | 'none',
+): readonly DocumentCommand[] {
+  const known = text
+    .split(ASSIGNEE_LIST_SEPARATOR)
+    .map((one) => resourceUidOfChoice(schedule, one))
+    .filter((uid): uid is number => uid !== null)
+  if (pick === 'none') {
+    return known
+      .filter((uid) => onTask.has(uid))
+      .map((resourceUid): DocumentCommand => ({ type: 'deleteAssignment', taskUid, resourceUid }))
+  }
+  return [...new Set(known)]
+    .filter((uid) => !onTask.has(uid))
+    .map((resourceUid): DocumentCommand => ({ type: 'createAssignment', taskUid, resourceUid }))
+}
+
+// Spec: AS-3, AS-5, AS-7, AS-8, AS-9, AS-10, AS-12, T-225, AS-4, IMPS-192, IMPS-202
+/** @purity pure */
+export function commandsFromAssigneeField(
+  schedule: ScheduleData,
+  taskUid: number,
+  seatedUid: number | null,
+  text: string,
+  pick: FieldCommit['pick'],
+): readonly DocumentCommand[] {
+  const onTask = new Set<number | undefined>(
+    (schedule.assignments ?? []).filter((one) => one.taskUid === taskUid).map((one) => one.resourceUid),
+  )
+  if (pick === 'all' || pick === 'none') return commandsFromAssigneeList(schedule, taskUid, onTask, text, pick)
+  const settled = settledText(text)
+  // Trap: a line drawn before its person was taken off (UN-15) must write nothing: CM-45 refuses
+  // a pair not held, and AG-3 then throws the whole bundle away.
+  if (settled === null || (seatedUid !== null && !onTask.has(seatedUid))) return []
+  const unseat: readonly DocumentCommand[] =
+    seatedUid === null ? [] : [{ type: 'deleteAssignment', taskUid, resourceUid: seatedUid }]
+  if (settled === UNASSIGN_TOKEN) return unseat
+
+  const held = pick === 'add' ? null : resourceUidOfCommit(schedule, settled, pick)
+  if (held !== null) {
+    return onTask.has(held) ? [] : [{ type: 'createAssignment', taskUid, resourceUid: held }, ...unseat]
+  }
+  if (pick !== 'add') return []
+
+  return [
+    { type: 'createResource', name: settled },
+    {
+      type: 'createAssignment',
+      taskUid,
+      // Trap: read before the bundle runs; it names the resource CM-40 makes only while nothing
+      // ahead of CM-44 in this bundle but CM-40 issues a uid.
+      resourceUid: nextIssuedUid(schedule),
+    },
+    ...unseat,
+  ]
+}

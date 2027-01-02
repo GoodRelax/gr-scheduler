@@ -15,7 +15,12 @@ import {
   projectOf,
   sideOfTaskColumn,
   blockerRowOf,
+  coveredDayReaderOf,
   findingReasonRowOf,
+  finishSideDayOf,
+  progressPointDayOf,
+  progressStatus,
+  startSideOf,
   type DelayDiagnosisReport,
   type FindingReason,
   type DelayReportReason,
@@ -36,6 +41,7 @@ import {
   type ScreenSession,
   type TableView,
 } from '../../use-case/advance-screen-session/advance-screen-session'
+import { progressGapToleranceText, type ProgressGapTolerance } from './document-settings-fields'
 import dependencyKinds from './dependency-kinds.json'
 import displayWords from './display-words.json'
 import exportFormats from './export-formats.json'
@@ -358,20 +364,30 @@ function datesText(start: string | null, finish: string | null, isOneDay: boolea
   return isOneDay || from === to ? from : `${from}${DATE_RANGE}${to}`
 }
 
+// Spec: VS-6, TX-7, T-022, PL-3, PL-4, PL-5
+// Why: the finding holds the day alone, so the time of a point is read from the task as it was diagnosed (IMPS-556).
+/** @purity pure */
+function progressPointText(uid: unknown, day: unknown, times: ShownTimesAndTasks): string {
+  const { project, tasks, toldDates } = times
+  const task = typeof uid === 'number' ? tasks.get(uid) : undefined
+  const statusDay = finishSideDayOf(project.statusDate, project)
+  if (!times.isTimeOfDayVisible || task === undefined || statusDay === null) return dateText(typeof day === 'string' ? day : null)
+  if (progressPointDayOf(task, statusDay, coveredDayReaderOf(project)) === null) return dateTimeText(project.statusDate, toldDates, 'finish')
+  const status = progressStatus(task)
+  if (status === 'inProgress') return dateTimeText(task.actualStop, toldDates, 'finish')
+  return dateTimeText(status === 'notStarted' ? task.start : task.plannedResume, toldDates, startSideOf(task))
+}
+
 // Spec: DT-7, VS-6
 /** @purity pure */
-function parentProgressSlotsOf(
-  values: ShownFinding['values'],
-  times: ShownTimes,
-): Readonly<Record<string, string | number>> {
-  const day = (key: string) => dateText(typeof values[key] === 'string' ? values[key] : null)
+function parentProgressSlotsOf({ taskUid, values }: ShownFinding, times: ShownTimesAndTasks): Readonly<Record<string, string | number>> {
   const outside = values['outsideMinutes']
   return {
-    parent: day('parentPointDay'),
-    leftmost: day('leftmostPointDay'),
-    rightmost: day('rightmostPointDay'),
+    parent: progressPointText(taskUid, values['parentPointDay'], times),
+    leftmost: progressPointText(values['leftmostTaskUid'], values['leftmostPointDay'], times),
+    rightmost: progressPointText(values['rightmostTaskUid'], values['rightmostPointDay'], times),
     [quantityWordOf(PARENT_PROGRESS_OUTSIDE_PART, times).slot]: typeof outside === 'number' ? quantityText(outside, times) : String(outside),
-    tolerance: String(values['parentTaskProgressToleranceWorkingDays']),
+    tolerance: progressGapToleranceText(values['parentChildTaskProgressGapTolerance'] as ProgressGapTolerance),
   }
 }
 
@@ -459,7 +475,7 @@ export function findingText(
   const proposal = one.suggestedActualFinish === null ? '' : filled(word('proposal'), { date: shownDateText(one.suggestedActualFinish) })
   if (one.findingReason === MILESTONE_ACHIEVED_REASON) return `${word('milestoneAchieved')}${proposal}`
   if (one.findingReason === PARENT_PROGRESS_OUTSIDE_REASON) {
-    return `${filled(word(quantityWordOf(PARENT_PROGRESS_OUTSIDE_PART, times).part), parentProgressSlotsOf(one.values, times))}${proposal}`
+    return `${filled(word(quantityWordOf(PARENT_PROGRESS_OUTSIDE_PART, times).part), parentProgressSlotsOf(one, times))}${proposal}`
   }
   const aspect = rowWordOf(ASPECT_WORDS, findingReasonRowOf(one.findingReason), language)
   const values = findingItemsText(one, language, times)

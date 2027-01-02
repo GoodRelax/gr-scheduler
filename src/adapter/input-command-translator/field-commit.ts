@@ -22,7 +22,6 @@ import {
   lastDayForLength,
   minutesPerWorkingDayOf,
   slopeMinutesPerDayOf,
-  nextIssuedUid,
   progressStatus,
   taskByUid,
   textOfFinishSide,
@@ -48,13 +47,13 @@ import {
 import {
   DISPLAY_SCALE_STEPS,
   SETTINGS_CONSTANTS,
+  SETTINGS_DEFAULTS,
   isThemeHue,
   type DocumentSettings,
 } from '../../entity/document-model/document-settings/document-settings'
 import { displayRatioOf } from '../../entity/layout-engine/screen-regions/screen-regions'
 import { shownSpanOf } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import {
-  ASSIGNEE_LIST_SEPARATOR,
   DISPLAY_TIME_ZONE_SLOT_SEPARATOR,
   FIT_SPAN_COPY_TEXT,
   type FieldCommit,
@@ -71,6 +70,7 @@ import {
   settingsOf,
   scheduleDataOf,
 } from './input-command-translator'
+import { commandsFromAssigneeField } from './icon-entry-commands'
 import { statusLineCentered, storedZoomOf, zoomSetOf, zoomXCeiling } from './zoom-and-fit'
 
 // <generated -- do not edit by hand>
@@ -108,7 +108,7 @@ const NOT_STORED_DUMMY_ACTUAL_MINUTES: {
 // </generated>
 
 /** @purity pure */
-function settledText(text: string): string | null {
+export function settledText(text: string): string | null {
   const trimmed = text.trim()
   return trimmed === '' ? null : trimmed
 }
@@ -155,19 +155,41 @@ interface TypedLength {
   readonly unit: TypedLagUnit
 }
 
+interface TypedCounts {
+  readonly isNegative: boolean
+  readonly days?: number
+  readonly hours?: number
+  readonly minutes?: number
+}
+
+// Spec: TX-3, TX-13, TX-14
+// Why: null is an emptied field and undefined a text that is no length; a bare number counts days.
+/** @purity pure */
+function typedCountsOf(text: string): TypedCounts | null | undefined {
+  const held = settledText(text)
+  if (held === null) return null
+  if (BARE_WORKING_DAYS.test(held)) return { isNegative: held.startsWith('-'), days: Math.abs(Number(held)) }
+  const hit = TYPED_LENGTH.exec(held)
+  const [sign, days, hours, minutes] = [hit?.[1], hit?.[2], hit?.[3], hit?.[4]]
+  if (hit === null || (days ?? hours ?? minutes) === undefined) return undefined
+  return {
+    isNegative: sign === '-',
+    ...(days === undefined ? {} : { days: Number(days) }),
+    ...(hours === undefined ? {} : { hours: Number(hours) }),
+    ...(minutes === undefined ? {} : { minutes: Number(minutes) }),
+  }
+}
+
 // Spec: FR-009, TX-3, TX-10, PR-5, PR-42, IMPS-352, IMPS-356, IMPS-357, IMPS-760
 // Why: the unit is the finest one typed, so the length is a whole count of it (FR-009 writes the typed unit's format).
 /** @purity pure */
 function typedLengthOf(text: string, minutesPerDay: number): TypedLength | null | undefined {
-  const held = settledText(text)
-  if (held === null) return null
-  if (BARE_WORKING_DAYS.test(held)) return { minutes: Math.round(Number(held) * minutesPerDay), unit: 'd' }
-  const hit = TYPED_LENGTH.exec(held)
-  const [sign, days, hours, minutes] = [hit?.[1], hit?.[2], hit?.[3], hit?.[4]]
-  if (hit === null || (days ?? hours ?? minutes) === undefined) return undefined
-  const total = Number(days ?? 0) * minutesPerDay + Number(hours ?? 0) * MINUTES_PER_HOUR + Number(minutes ?? 0)
+  const typed = typedCountsOf(text)
+  if (typed === null || typed === undefined) return typed
+  const { isNegative, days, hours, minutes } = typed
+  const total = (days ?? 0) * minutesPerDay + (hours ?? 0) * MINUTES_PER_HOUR + (minutes ?? 0)
   const unit: TypedLagUnit = minutes !== undefined ? 'm' : hours !== undefined ? 'h' : 'd'
-  return { minutes: Math.round(sign === '-' ? -total : total), unit }
+  return { minutes: Math.round(isNegative ? -total : total), unit }
 }
 
 type SideText = (day: CalendarDay) => string
@@ -660,13 +682,32 @@ function commandFromThemeHue(text: string): readonly DocumentCommand[] {
   return [{ type: 'editDocumentSettings', set: { themeHue: text } }]
 }
 
-// Spec: IMPS-573, IMPS-574
+type ProgressGapTolerance = NonNullable<NonNullable<DocumentSettings['delayDiagnosisSettings']>['parentChildTaskProgressGapTolerance']>
+
+const PROGRESS_GAP_TOLERANCE_PATH = 'delayDiagnosisSettings.parentChildTaskProgressGapTolerance'
+
+// Spec: IMPS-573, S-674, S-675
 /** @purity pure */
-function commandFromParentTaskProgressTolerance(text: string): readonly DocumentCommand[] {
-  return commandsFromRequiredNumber(text, (workingDays) => ({
-    type: 'editDocumentSettings',
-    set: { delayDiagnosisSettings: { parentTaskProgressToleranceWorkingDays: workingDays } },
-  }))
+function progressGapToleranceOf(settings: DocumentSettings): ProgressGapTolerance {
+  return settings.delayDiagnosisSettings?.parentChildTaskProgressGapTolerance ?? {
+    workingDays: Number(SETTINGS_DEFAULTS[`${PROGRESS_GAP_TOLERANCE_PATH}.workingDays`]),
+    minutes: Number(SETTINGS_DEFAULTS[`${PROGRESS_GAP_TOLERANCE_PATH}.minutes`]),
+  }
+}
+
+// Spec: IMPS-573, IMPS-574, TX-14
+// Why: the days and the minutes are written as typed, never carried, as 1d and 8h differ once a working day has another length.
+/** @purity pure */
+function commandsFromProgressGapTolerance(text: string, settings: DocumentSettings): readonly DocumentCommand[] {
+  const typed = typedCountsOf(text)
+  if (typed === null || typed === undefined) return []
+  const workingDays = typed.days ?? 0
+  const minutes = (typed.hours ?? 0) * MINUTES_PER_HOUR + (typed.minutes ?? 0)
+  const isBelowZero = typed.isNegative && workingDays + minutes > 0
+  if (isBelowZero || !Number.isSafeInteger(workingDays) || !Number.isSafeInteger(minutes)) return []
+  const held = progressGapToleranceOf(settings)
+  if (held.workingDays === workingDays && held.minutes === minutes) return []
+  return [{ type: 'editDocumentSettings', set: { delayDiagnosisSettings: { parentChildTaskProgressGapTolerance: { workingDays, minutes } } } }]
 }
 
 // Spec: FR-046, CM-104, WT-4, TX-3, IMPS-531, IMPS-532, IMPS-535, IMPS-537, IMPS-538
@@ -813,7 +854,7 @@ function commandFromDocumentSettingsColumn(
   if (column === 'displayTimeZones') return commandsFromDisplayTimeZone(text, settings)
   if (column === 'taskGroupPanelWidthPx') return commandsFromTaskGroupTitleWidth(text)
   if (column === 'themeHue') return commandFromThemeHue(text)
-  if (column === 'parentTaskProgressToleranceWorkingDays') return commandFromParentTaskProgressTolerance(text)
+  if (column === 'parentChildTaskProgressGapTolerance') return commandsFromProgressGapTolerance(text, settings)
   return commandFromSteppedSetting(column, text)
 }
 
@@ -831,98 +872,6 @@ function commandFromSteppedSetting(column: string, text: string): readonly Docum
 
 // Why: in step order; nextFontSizeStep of input-command-translator.ts steps through it.
 export const FONT_SIZE_PRESETS: readonly NonNullable<DocumentSettings['fontSizePreset']>[] = ['small', 'medium', 'large']
-
-const UNASSIGN_TOKEN = '-'
-
-// Spec: AS-8
-/** @purity pure */
-function resourceUidOfName(schedule: ScheduleData, name: string): number | null {
-  let found: number | null = null
-  for (const resource of (schedule.resources ?? [])) {
-    if (resource.name !== name) continue
-    if (found === null || resource.uid < found) found = resource.uid
-  }
-  return found
-}
-
-// Spec: AS-9
-/** @purity pure */
-function resourceUidOfChoice(schedule: ScheduleData, text: string): number | null {
-  const uid = Number(text)
-  if (!Number.isInteger(uid)) return null
-  // Trap: ask the roster: a uid gone since the list was drawn writes nothing.
-  return (schedule.resources ?? []).some((one) => one.uid === uid) ? uid : null
-}
-
-// Spec: AS-5, AS-8
-/** @purity pure */
-function resourceUidOfCommit(schedule: ScheduleData, text: string, pick: FieldCommit['pick']): number | null {
-  return pick === 'candidate' ? resourceUidOfChoice(schedule, text) : resourceUidOfName(schedule, text)
-}
-
-// Spec: AS-5, AS-10, AS-13, IC-125, IC-126, IMPS-203
-// Why: one undo step; check-all seats the named people not yet seated, after the seated, so the primary stays.
-/** @purity pure */
-function commandsFromAssigneeList(
-  schedule: ScheduleData,
-  taskUid: number,
-  onTask: ReadonlySet<number | undefined>,
-  text: string,
-  pick: 'all' | 'none',
-): readonly DocumentCommand[] {
-  const known = text
-    .split(ASSIGNEE_LIST_SEPARATOR)
-    .map((one) => resourceUidOfChoice(schedule, one))
-    .filter((uid): uid is number => uid !== null)
-  if (pick === 'none') {
-    return known
-      .filter((uid) => onTask.has(uid))
-      .map((resourceUid): DocumentCommand => ({ type: 'deleteAssignment', taskUid, resourceUid }))
-  }
-  return [...new Set(known)]
-    .filter((uid) => !onTask.has(uid))
-    .map((resourceUid): DocumentCommand => ({ type: 'createAssignment', taskUid, resourceUid }))
-}
-
-// Spec: AS-3, AS-5, AS-7, AS-8, AS-9, AS-10, AS-12, T-225, AS-4, IMPS-192, IMPS-202
-/** @purity pure */
-function commandsFromAssigneeField(
-  schedule: ScheduleData,
-  taskUid: number,
-  seatedUid: number | null,
-  text: string,
-  pick: FieldCommit['pick'],
-): readonly DocumentCommand[] {
-  const onTask = new Set<number | undefined>(
-    (schedule.assignments ?? []).filter((one) => one.taskUid === taskUid).map((one) => one.resourceUid),
-  )
-  if (pick === 'all' || pick === 'none') return commandsFromAssigneeList(schedule, taskUid, onTask, text, pick)
-  const settled = settledText(text)
-  // Trap: a line drawn before its person was taken off (UN-15) must write nothing: CM-45 refuses
-  // a pair not held, and AG-3 then throws the whole bundle away.
-  if (settled === null || (seatedUid !== null && !onTask.has(seatedUid))) return []
-  const unseat: readonly DocumentCommand[] =
-    seatedUid === null ? [] : [{ type: 'deleteAssignment', taskUid, resourceUid: seatedUid }]
-  if (settled === UNASSIGN_TOKEN) return unseat
-
-  const held = pick === 'add' ? null : resourceUidOfCommit(schedule, settled, pick)
-  if (held !== null) {
-    return onTask.has(held) ? [] : [{ type: 'createAssignment', taskUid, resourceUid: held }, ...unseat]
-  }
-  if (pick !== 'add') return []
-
-  return [
-    { type: 'createResource', name: settled },
-    {
-      type: 'createAssignment',
-      taskUid,
-      // Trap: read before the bundle runs; it names the resource CM-40 makes only while nothing
-      // ahead of CM-44 in this bundle but CM-40 issues a uid.
-      resourceUid: nextIssuedUid(schedule),
-    },
-    ...unseat,
-  ]
-}
 
 // Spec: T-016, PR-3
 /** @purity pure */
