@@ -4,7 +4,7 @@
 // @purity    pure
 
 import type { Document } from '../../entity/document-model/document/document'
-import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
+import { SETTINGS_CONSTANTS, type DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
 import {
   type Assignment,
   type BaselineTask,
@@ -26,6 +26,8 @@ import {
   type TaskStyle,
   UID_CEILING,
   readOnlyTaskGroupIdsOf,
+  taskGroupDepthOf,
+  taskGroupRankById,
   withPredecessorLinks,
 } from '../../entity/document-model/schedule/schedule'
 import { mergeReportOf } from './import-report'
@@ -146,6 +148,20 @@ function readOnlyRefusalOf(incoming: MergeLists, refusedUids: ReadonlySet<number
   if (refusedUids.size === 0) return null
   const what = `the merge would write to task groups that have allowedEditorIds, by the tasks ${[...refusedUids].join(', ')} of the file`
   return refuse({ reason: 'mergeIntoReadOnlyTaskGroup', rule: 'MG-21', what, itemsToDelete: itemsToDeleteOf(incoming, refusedUids) })
+}
+
+// Spec: MG-23, S-125, IV-5
+// Why: a tree past the limit would be saved into a file that GRS refuses to open.
+/** @purity pure */
+function tooDeepRefusalOf(taskGroups: readonly TaskGroup[]): ImportOutcome | null {
+  const byId = indexBy(taskGroups, (group) => group.id)
+  const limit = SETTINGS_CONSTANTS.maxGroupDepth
+  const tooDeep = taskGroups.filter((group) => taskGroupDepthOf(byId, group) > limit)
+  if (tooDeep.length === 0) return null
+  const rankById = taskGroupRankById(taskGroups)
+  const first = tooDeep.reduce((best, group) => ((rankById.get(group.id) ?? 0) < (rankById.get(best.id) ?? 0) ? group : best))
+  const what = `the merge would put ${tooDeep.length} task group(s) past the deepest depth ${limit}, first the task group ${first.id}`
+  return refuse({ reason: 'taskGroupTreeTooDeep', rule: 'MG-23', what, taskGroupName: first.name ?? null })
 }
 
 // Spec: T-032, MG-5, MG-20, FR-021
@@ -427,7 +443,13 @@ function mergedAssignments(
   return assignments
 }
 
-// Spec: IMPS-833, RL-33, IV-2
+interface AnnotationContext {
+  readonly index: CurrentIndex
+  readonly mergedUidOf: ReadonlyMap<number, number>
+  readonly taskGroupIdOf: ReadonlyMap<string, string>
+}
+
+// Spec: IMPS-833, RL-33, IV-2, MG-22
 // Why: the leader follows its task's renumbered uid; a leader whose task group, task or highlight box the merge
 // does not hold has no place left, so the box is dropped with its reference (beta holds no fallback point).
 /** @purity pure */
@@ -435,12 +457,14 @@ function mergedLeaderTarget(
   box: CommentBox,
   taskGroupIds: ReadonlySet<string>,
   highlightBoxIds: ReadonlySet<string>,
-  mergedUidOf: ReadonlyMap<number, number>,
+  { mergedUidOf, taskGroupIdOf }: AnnotationContext,
 ): { readonly target: LeaderTarget } | { readonly missing: string } {
   const target = box.leaderTarget
   switch (target.type) {
-    case 'freePoint':
-      return taskGroupIds.has(target.taskGroupId) ? { target } : { missing: `taskGroupId ${target.taskGroupId}` }
+    case 'freePoint': {
+      const taskGroupId = taskGroupIdOf.get(target.taskGroupId) ?? target.taskGroupId
+      return taskGroupIds.has(taskGroupId) ? { target: { ...target, taskGroupId } } : { missing: `taskGroupId ${target.taskGroupId}` }
+    }
     case 'task': {
       const taskUid = mergedUidOf.get(target.taskUid)
       return taskUid === undefined ? { missing: `taskUid ${target.taskUid}` } : { target: { ...target, taskUid } }
@@ -450,35 +474,37 @@ function mergedLeaderTarget(
   }
 }
 
-// Spec: T-032, FR-019, IV-2
+// Spec: T-032, FR-019, IV-2, MG-22
 /** @purity pure */
 export function mergedAnnotations(
   current: MergeLists,
   incoming: MergeLists,
   taskGroupIds: ReadonlySet<string>,
-  context: { readonly index: CurrentIndex; readonly mergedUidOf: ReadonlyMap<number, number> },
+  context: AnnotationContext,
   tally: MergeTally,
 ): { readonly commentBoxes: readonly CommentBox[]; readonly highlightBoxes: readonly HighlightBox[] } {
   const highlightBoxes: HighlightBox[] = [...current.highlightBoxes]
   for (const box of incoming.highlightBoxes) {
     if (context.index.highlightBoxIds.has(box.id)) continue
-    const missing = [box.firstTaskGroupId, box.lastTaskGroupId].find((id) => !taskGroupIds.has(id))
+    const firstTaskGroupId = context.taskGroupIdOf.get(box.firstTaskGroupId) ?? box.firstTaskGroupId
+    const lastTaskGroupId = context.taskGroupIdOf.get(box.lastTaskGroupId) ?? box.lastTaskGroupId
+    const missing = [firstTaskGroupId, lastTaskGroupId].find((id) => !taskGroupIds.has(id))
     if (missing !== undefined) {
       tally.dropped.push({ what: 'highlightBox', owner: box.id, missing: `taskGroupId ${missing}` })
       continue
     }
-    highlightBoxes.push(box)
+    highlightBoxes.push({ ...box, firstTaskGroupId, lastTaskGroupId })
   }
   const highlightBoxIds = new Set(highlightBoxes.map((box) => box.id))
   const commentBoxes: CommentBox[] = [...current.commentBoxes]
   for (const box of incoming.commentBoxes) {
     if (context.index.commentBoxIds.has(box.id)) continue
-    const leader = mergedLeaderTarget(box, taskGroupIds, highlightBoxIds, context.mergedUidOf)
+    const leader = mergedLeaderTarget(box, taskGroupIds, highlightBoxIds, context)
     if ('missing' in leader) {
       tally.dropped.push({ what: 'commentBox', owner: box.id, missing: leader.missing })
       continue
     }
-    commentBoxes.push(leader.target === box.leaderTarget ? box : { ...box, leaderTarget: leader.target })
+    commentBoxes.push({ ...box, leaderTarget: leader.target })
   }
   return { commentBoxes, highlightBoxes }
 }
@@ -495,17 +521,22 @@ function withRepresentative(group: TaskGroup, mergedUidOf: ReadonlyMap<number, n
   return representativeTaskUid === undefined ? group : { ...group, representativeTaskUid }
 }
 
-// Spec: MG-12, MG-18
+interface MergedTaskGroups {
+  readonly taskGroups: readonly TaskGroup[]
+  readonly taskGroupIdOf: ReadonlyMap<string, string>
+}
+
+export const NO_TASK_GROUP_IDS: ReadonlyMap<string, string> = new Map()
+
+// Spec: MG-18, MG-22, MG-24
 /** @purity pure */
-export function mergedTaskGroups(current: MergeLists, incoming: MergeLists, mergedUidOf: ReadonlyMap<number, number>): readonly TaskGroup[] {
-  const taskGroups: TaskGroup[] = [...current.taskGroups]
-  const taskGroupIds = taskGroupIdsOf(current.taskGroups)
-  for (const group of incoming.taskGroups) {
-    if (taskGroupIds.has(group.id)) continue
-    taskGroupIds.add(group.id)
-    taskGroups.push(withRepresentative(group, mergedUidOf))
+function addedTaskGroupOf(group: TaskGroup, uids: TaskUidMapping, taskGroupIdOf: ReadonlyMap<string, string>): TaskGroup {
+  const { parentTaskGroupId: parent, showMode: _shown, minHeightPx: _height, ...kept } = withRepresentative(group, uids.mergedUidOf)
+  return {
+    ...kept,
+    id: taskGroupIdOf.get(group.id) ?? group.id,
+    ...(parent === undefined ? {} : { parentTaskGroupId: taskGroupIdOf.get(parent) ?? parent }),
   }
-  return taskGroups
 }
 
 // Spec: MG-18
@@ -546,38 +577,90 @@ function taskGroupIdsToAdd(incoming: MergeLists, uids: TaskUidMapping, heldIdOf:
 const UUID_HEAD_LENGTH = 'xxxxxxxx-xxxx-4xxx-yxxx-'.length
 const UUID_TAIL_LENGTH = 12
 
-// Spec: MG-18, AT-51
-// Why: a pure function may not mint a random UUID; the session id is one per import and the merged uid one per task.
+// Spec: MG-18, MG-22, AT-51
+// Why: a pure function may not mint a random UUID; the session id is one per import and the number one per task group.
 /** @purity pure */
-function newTaskGroupIdOf(importSessionId: string, uid: number): string {
-  return `${importSessionId.slice(0, UUID_HEAD_LENGTH)}${uid.toString(16).padStart(UUID_TAIL_LENGTH, '0')}`
-}
-
-interface MergedMspdiTaskGroups {
-  readonly taskGroups: readonly TaskGroup[]
-  readonly taskGroupIdOf: ReadonlyMap<string, string>
+function newTaskGroupIdOf(importSessionId: string, number: number): string {
+  return `${importSessionId.slice(0, UUID_HEAD_LENGTH)}${number.toString(16).padStart(UUID_TAIL_LENGTH, '0')}`
 }
 
 // Spec: MG-18, FR-058, UF-156
 /** @purity pure */
-function mergedMspdiTaskGroups(current: MergeLists, incoming: MergeLists, input: MergeInput, uids: TaskUidMapping): MergedMspdiTaskGroups {
+function mergedMspdiTaskGroups(current: MergeLists, incoming: MergeLists, input: MergeInput, uids: TaskUidMapping): MergedTaskGroups {
   const taskGroupIdOf = heldTaskGroupIdsOf(current, incoming, input, uids)
   const toAdd = taskGroupIdsToAdd(incoming, uids, taskGroupIdOf)
   const heldIds = taskGroupIdsOf(current.taskGroups)
-  const adding = incoming.taskGroups.filter((group) => toAdd.has(group.id)).map((group) => withRepresentative(group, uids.mergedUidOf))
-  for (const { id, representativeTaskUid } of adding) {
+  const adding = incoming.taskGroups.filter((group) => toAdd.has(group.id))
+  for (const group of adding) {
+    const { id, representativeTaskUid } = withRepresentative(group, uids.mergedUidOf)
     const isIdTaken = heldIds.has(id) && representativeTaskUid !== undefined
     taskGroupIdOf.set(id, isIdTaken ? newTaskGroupIdOf(input.request.importSessionId, representativeTaskUid) : id)
   }
-  const added = adding.map(/** @purity pure */ ({ parentTaskGroupId: parent, ...group }): TaskGroup => ({
-    ...group,
-    id: taskGroupIdOf.get(group.id) ?? group.id,
-    ...(parent === undefined ? {} : { parentTaskGroupId: taskGroupIdOf.get(parent) ?? parent }),
-  }))
-  return { taskGroups: [...current.taskGroups, ...added], taskGroupIdOf }
+  return { taskGroups: [...current.taskGroups, ...adding.map((group) => addedTaskGroupOf(group, uids, taskGroupIdOf))], taskGroupIdOf }
 }
 
-const NO_TASK_GROUP_IDS: ReadonlyMap<string, string> = new Map()
+// Spec: MG-22
+/** @purity pure */
+function taskGroupIdsSharedByTasks(current: MergeLists, incoming: MergeLists, input: MergeInput, uids: TaskUidMapping): ReadonlySet<string> {
+  const overwritten = new Set(uids.overwritten)
+  /** @purity pure */
+  const overwrittenUidOf = (uid: number | undefined): number | undefined => {
+    const mergedUid = uid === undefined ? undefined : uids.mergedUidOf.get(uid)
+    return mergedUid !== undefined && overwritten.has(mergedUid) ? mergedUid : undefined
+  }
+  const shared = new Set<string>()
+  for (const { uid, grs: { taskGroupId } } of incoming.tasks) {
+    const held = overwrittenUidOf(uid)
+    if (held !== undefined && input.index.taskByUid.get(held)?.grs.taskGroupId === taskGroupId) shared.add(taskGroupId)
+  }
+  const currentById = indexBy(current.taskGroups, (group) => group.id)
+  for (const { id, representativeTaskUid } of incoming.taskGroups) {
+    const held = overwrittenUidOf(representativeTaskUid)
+    if (held !== undefined && currentById.get(id)?.representativeTaskUid === held) shared.add(id)
+  }
+  return shared
+}
+
+// Spec: MG-22, MG-3
+// Why: ancestors are settled before names, because a task group matched by its name has a matched parent or none, so it adds no ancestor.
+/** @purity pure */
+function sameTaskGroupIdsOf(current: MergeLists, incoming: MergeLists, sharedByTasks: ReadonlySet<string>): ReadonlySet<string> {
+  const currentById = indexBy(current.taskGroups, (group) => group.id)
+  const incomingById = indexBy(incoming.taskGroups, (group) => group.id)
+  const same = new Set<string>()
+  for (const id of sharedByTasks) {
+    const above = withAncestorsOf(id, (at) => currentById.get(at)?.parentTaskGroupId)
+    for (const at of withAncestorsOf(id, (one) => incomingById.get(one)?.parentTaskGroupId)) if (above.has(at)) same.add(at)
+  }
+  /** @purity pure */
+  const isSame = (id: string): boolean => {
+    if (same.has(id)) return true
+    const [mine, theirs] = [currentById.get(id), incomingById.get(id)]
+    if (mine === undefined || theirs === undefined || !isNamedAlike(mine, theirs)) return false
+    const parent = theirs.parentTaskGroupId
+    return mine.parentTaskGroupId === parent && (parent === undefined || isSame(parent))
+  }
+  return new Set(incoming.taskGroups.map((group) => group.id).filter(isSame))
+}
+
+// Spec: MG-12, MG-22, MG-24, AT-51
+/** @purity pure */
+function mergedGrsJsonTaskGroups(current: MergeLists, incoming: MergeLists, input: MergeInput, uids: TaskUidMapping): MergedTaskGroups {
+  const heldIds = taskGroupIdsOf(current.taskGroups)
+  const sameIds = sameTaskGroupIdsOf(current, incoming, taskGroupIdsSharedByTasks(current, incoming, input, uids))
+  const takenIds = new Set([...heldIds, ...taskGroupIdsOf(incoming.taskGroups)])
+  const adding = incoming.taskGroups.filter((group) => !sameIds.has(group.id))
+  const taskGroupIdOf = new Map<string, string>()
+  let count = 0
+  for (const { id } of adding) {
+    if (!heldIds.has(id)) continue
+    let newId = id
+    while (takenIds.has(newId)) newId = newTaskGroupIdOf(input.request.importSessionId, (count += 1))
+    takenIds.add(newId)
+    taskGroupIdOf.set(id, newId)
+  }
+  return { taskGroups: [...current.taskGroups, ...adding.map((group) => addedTaskGroupOf(group, uids, taskGroupIdOf))], taskGroupIdOf }
+}
 
 // Spec: MG-13, AT-108
 // Why: a tie leaves the last import unknown, and a wrong guess would tell the author to delete tasks of another file.
@@ -640,7 +723,7 @@ function mergedDocumentSettingsOf(input: MergeInput): DocumentSettings {
   return input.request.current.documentSettings ?? NO_SETTINGS
 }
 
-// Spec: T-032, MG-5, MG-8, MG-13, MG-8a, MG-18, MG-19, MG-21, IMPS-902
+// Spec: T-032, MG-5, MG-8, MG-13, MG-8a, MG-18, MG-19, MG-21, MG-22, MG-23, IMPS-902
 /** @purity pure */
 export function builtMerge(input: MergeInput): ImportOutcome {
   const { request } = input
@@ -652,20 +735,18 @@ export function builtMerge(input: MergeInput): ImportOutcome {
   const { calendars, calendarUidOf } = mergedCalendars(current, incoming, input, tally)
   const { resources, resourceUidOf } = mergedResources(current, incoming, input, calendarUidOf, tally)
   const uids = mergedTaskUids(input, current, incoming, tally)
-  const { taskGroups, taskGroupIdOf } = request.format === 'mspdi'
-    ? mergedMspdiTaskGroups(current, incoming, input, uids)
-    : { taskGroups: mergedTaskGroups(current, incoming, uids.mergedUidOf), taskGroupIdOf: NO_TASK_GROUP_IDS }
+  const { taskGroups, taskGroupIdOf } = (request.format === 'mspdi' ? mergedMspdiTaskGroups : mergedGrsJsonTaskGroups)(current, incoming, input, uids)
   const taskGroupIds = taskGroupIdsOf(taskGroups)
 
   const context: MergeContext = { input, incomingProject: incoming.project, documentMergeCount, uids, taskGroupIdOf }
   const { tasks, refusedUids } = mergedTasks(current, incoming, context, tally)
-  const readOnlyRefusal = readOnlyRefusalOf(incoming, refusedUids)
-  if (readOnlyRefusal !== null) return readOnlyRefusal
-
   const assignments = mergedAssignments(current, incoming, input, { task: uids.mergedUidOf, resource: resourceUidOf }, tally)
-  if (tally.highWater > UID_CEILING) return uidLimitRefusalOf(request, tally.highWater)
+  // Why: only the first refusal by row number is told (MG-23).
+  const refusal = (tally.highWater > UID_CEILING ? uidLimitRefusalOf(request, tally.highWater) : null)
+    ?? readOnlyRefusalOf(incoming, refusedUids) ?? tooDeepRefusalOf(taskGroups)
+  if (refusal !== null) return refusal
 
-  const annotations = mergedAnnotations(current, incoming, taskGroupIds, { index: input.index, mergedUidOf: uids.mergedUidOf }, tally)
+  const annotations = mergedAnnotations(current, incoming, taskGroupIds, { index: input.index, mergedUidOf: uids.mergedUidOf, taskGroupIdOf }, tally)
 
   const parts: Partial<ScheduleData> = {
     project: mergedProject(current.project, incoming.project),
