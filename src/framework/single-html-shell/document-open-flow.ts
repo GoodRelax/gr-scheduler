@@ -53,7 +53,6 @@ import {
   type FormatMismatch,
   type RefusedIntake,
   type UnreadableFile,
-  type UnusableMspdiValue,
 } from '../../adapter/document-codec/document-codec'
 import { openDocumentFile, type FileStore, type OpenRoute } from '../../adapter/file-gateway/file-gateway'
 import {
@@ -113,29 +112,6 @@ export function tellOpenedReading(hands: Pick<DocumentFileFlowHands, 'raiseNotif
   if (reading.isNewerFormat) hands.raiseNotification('RS-63', null)
   const removed = openChoice === 'baseline' ? 0 : reading.removedLeaderLines ?? 0
   if (removed > 0) hands.raiseNotification('RS-110', removed)
-}
-
-// Spec: IMPS-2108, RS-109, RS-140, IV-26, IV-27, IV-28, IV-29
-// Why: a raised notification carries a reason and a count only, so the value, the ring's names and the task group ids stand here for the words to read.
-/** @purity non-pure */
-export function unusableMspdiValueHoldOf() {
-  let told: UnusableMspdiValue | null = null
-  let ring: readonly (string | null)[] | null = null
-  let taskGroupIds: ReadonlyMap<string, string> = new Map()
-  return {
-    /** @purity semi-pure-mutable */
-    readUnusableMspdiValue: (): UnusableMspdiValue | null => told,
-    /** @purity non-pure */
-    noteUnusableMspdiValue: (value: UnusableMspdiValue): void => void (told = value),
-    /** @purity semi-pure-mutable */
-    readLoopTaskNames: (): readonly (string | null)[] | null => ring,
-    /** @purity non-pure */
-    noteLoopTaskNames: (names: readonly (string | null)[]): void => void (ring = names),
-    /** @purity semi-pure-mutable */
-    readRefusedTaskGroupIds: (): ReadonlyMap<string, string> => taskGroupIds,
-    /** @purity non-pure */
-    noteRefusedTaskGroupIds: (idByRule: ReadonlyMap<string, string>): void => void (taskGroupIds = idByRule),
-  }
 }
 
 const OFFSET_DATES_CONVERTED_REASON: Extract<NotificationReason, 'RS-112'> = 'RS-112'

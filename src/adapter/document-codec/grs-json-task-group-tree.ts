@@ -48,28 +48,37 @@ export function treeDepthFaultsOf(parsed: unknown): readonly FileRuleFault[] {
   }))
 }
 
+interface PlacedNode {
+  readonly id: string
+  readonly parent: string | null
+  readonly siblingIndex: number
+  readonly at: string
+}
+
 interface PlacesInTree {
   readonly placeById: ReadonlyMap<string, Pick<TaskGroup, 'parentTaskGroupId' | 'siblingIndex'>>
   readonly faults: readonly FileRuleFault[]
 }
 
+/** @purity pure */
+function nodesFromTop(nodes: readonly TaskGroupTreeNode[], parent: string | null, at: string): readonly PlacedNode[] {
+  return nodes.flatMap(/** @purity pure */ ({ taskGroupId: id, children }, siblingIndex) => [
+    { id, parent, siblingIndex, at: `${at}/${siblingIndex}` },
+    ...nodesFromTop(children ?? NO_NODES, id, `${at}/${siblingIndex}/children`),
+  ])
+}
+
 // Spec: IV-27, AT-52, AT-55
 /** @purity pure */
 function placesInTree(tree: readonly TaskGroupTreeNode[], heldIds: ReadonlySet<string>): PlacesInTree {
-  const placeById = new Map<string, Pick<TaskGroup, 'parentTaskGroupId' | 'siblingIndex'>>()
-  const faults: FileRuleFault[] = []
-  /** @purity non-pure */
-  const walk = (nodes: readonly TaskGroupTreeNode[], parent: string | null, at: string): void => {
-    for (const [index, node] of nodes.entries()) {
-      const id = node.taskGroupId
-      const nodeAt = `${at}/${index}`
-      if (placeById.has(id)) faults.push({ rule: 'IV-27', at: nodeAt, what: `taskGroupTree names the task group ${id} twice`, taskGroupId: id })
-      else if (!heldIds.has(id)) faults.push({ rule: 'IV-27', at: nodeAt, what: `no task group in taskGroups has the id ${id}`, taskGroupId: id })
-      placeById.set(id, { ...(parent === null ? {} : { parentTaskGroupId: parent }), siblingIndex: index })
-      walk(node.children ?? NO_NODES, id, `${nodeAt}/children`)
-    }
-  }
-  walk(tree, null, TREE_AT)
+  const placed = nodesFromTop(tree, null, TREE_AT)
+  const firstAtById = new Map(placed.map(({ id, at }) => [id, at] as const).reverse())
+  const faults = placed.flatMap(/** @purity pure */ ({ id, at }): readonly FileRuleFault[] => {
+    if (firstAtById.get(id) !== at) return [{ rule: 'IV-27', at, what: `taskGroupTree names the task group ${id} twice`, taskGroupId: id }]
+    return heldIds.has(id) ? [] : [{ rule: 'IV-27', at, what: `no task group in taskGroups has the id ${id}`, taskGroupId: id }]
+  })
+  const placeById = new Map(placed.map(({ id, parent, siblingIndex }) =>
+    [id, { ...(parent === null ? {} : { parentTaskGroupId: parent }), siblingIndex }] as const))
   return { placeById, faults }
 }
 

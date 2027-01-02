@@ -19,7 +19,7 @@ import { validateDocument } from '../fixtures/grs-document'
 import { asDocument, restoreAnimationFrames, rowIdOf, taskRow } from '../unit/cr-646-stage'
 import { shellStage, UTF8 } from './cr-610-file-flow-stage'
 import { agentApiOf, windowStage } from './cr-760-stage'
-import { answerOf, makeFolder, PLAN, refusalOf, removeFolders, runCli, textOf } from './cr-954-gr-scheduler-cli-fixtures'
+import { answerOf, apply, makeFolder, PLAN, refusalOf, removeFolders, renameOf, runCli, textOf } from './cr-954-gr-scheduler-cli-fixtures'
 
 afterEach(restoreAnimationFrames)
 afterAll(removeFolders)
@@ -315,6 +315,30 @@ describe('GoodRelax Scheduler Command Line Interface tells a file whose tree doe
     expect(byKind.get('schemaViolation')).toMatchObject({ hasRun: true, problemCount: 0 })
     expect(byKind.get('documentInvalid')).toMatchObject({ hasRun: true, problemCount: 1 })
     expect(byKind.get('actualFinishWithoutActualStart')).toMatchObject({ hasRun: true, problemCount: 0 })
+  })
+})
+
+// Spec: SCN-350, IMPS-2170, IMPS-2241
+describe('GoodRelax Scheduler Command Line Interface tells the order of sibling tasks', () => {
+  function inOrder(uids: readonly number[]): string {
+    const file = fileOf()
+    const tasks = file['scheduleData'].tasks as FileObject[]
+    file['scheduleData'].tasks = uids.map((uid) => tasks.find((task) => task['uid'] === uid))
+    return textOf(file)
+  }
+
+  it('SCN-350: readDocumentDifferences tells two swapped siblings as siblingIndex alone', async () => {
+    const folder = makeFolder({ [PLAN]: inOrder([2, 1, 3]), 'before.json': inOrder([1, 2, 3]) })
+    const answer = answerOf(await runCli(folder, ['readDocumentDifferences', PLAN, '--beforeDocument', 'before.json']))
+    expect(answer['changedTasks']).toEqual([
+      { taskUid: 1, field: 'siblingIndex', before: 0, after: 1 },
+      { taskUid: 2, field: 'siblingIndex', before: 1, after: 0 },
+    ])
+  })
+
+  it('a dry run tells the renamed field, and no siblingIndex as changed on open', async () => {
+    const ran = await apply(makeFolder({ [PLAN]: inOrder([1, 2, 3]) }), [renameOf(2, 'Renamed')], {}, PLAN, ['--dryRun'])
+    expect(answerOf(ran)).toMatchObject({ changedTasks: [{ taskUid: 2, field: 'name', after: 'Renamed' }], changedTasksOnOpen: [] })
   })
 })
 

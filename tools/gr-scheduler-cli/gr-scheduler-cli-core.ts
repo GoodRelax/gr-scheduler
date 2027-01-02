@@ -556,6 +556,14 @@ function scheduleOfJson(text: string): ComparedSchedule {
   return isPlainRecord(holder) ? holder : {}
 }
 
+// Spec: IMPS-2170, IMPS-2435
+// Why: a file holds the order of sibling tasks as the order of its list, so only a document read back names a changed place as siblingIndex.
+/** @purity pure */
+function scheduleReadBackOf(document: Document): ComparedSchedule {
+  const reading = documentFromJson(jsonFromDocument(document), GREATEST_KNOWN)
+  return reading.ok ? reading.document.scheduleData : document.scheduleData
+}
+
 /** @purity pure */
 function layoutOf(original: string): TextLayout {
   const lines = withoutBom(original).trim().split(/\r?\n/)
@@ -959,12 +967,14 @@ function scheduleEditOf(schedule: OpenedSchedule, edited: Document, savedAt: str
 // Spec: IMPS-2241
 /** @purity non-pure */
 function printDryRun(schedule: OpenedSchedule, answer: unknown, edit: ScheduleEdit | null, io: CliIo): number {
-  const opened = scheduleOfJson(jsonFromDocument(schedule.document))
-  const edited = typeof edit?.written === 'string' ? scheduleOfJson(edit.written) : opened
+  const opened = scheduleReadBackOf(schedule.document)
+  const edited = edit === null || edit.written === null ? opened : scheduleReadBackOf(edit.saved)
   const differences = documentDifferencesOf(opened, edited)
   // Trap: an older file names its resources and assignments otherwise, so only the task rows are compared here.
   const original = scheduleOfJson(schedule.original)
+  // Why: a file without siblingIndex gives the place by the order of its list, so the index GRS reads from the order is no change.
   const changedTasksOnOpen = documentDifferencesOf({ tasks: original.tasks }, { tasks: opened.tasks }).changedTasks
+    .filter(({ field, before }) => field !== 'siblingIndex' || before !== undefined)
   const grsJsonVersion = versionChangeOf(schedule.versionName)
   io.writeStdout(JSON.stringify({
     outcome: answer,
@@ -1093,9 +1103,7 @@ async function applyScheduleEdit(
 function printDifferences(params: Record<string, unknown>, current: OpenedSchedule, io: CliIo): number {
   const before = openDocument(JSON.stringify(params[BEFORE_DOCUMENT]), BEFORE_DOCUMENT, io).document
   // Why: both sides pass the same write, so a default or an order that only one file spells out is no difference.
-  const beforeSchedule = scheduleOfJson(jsonFromDocument(before))
-  const currentSchedule = scheduleOfJson(jsonFromDocument(current.document))
-  return printAnswer(documentDifferencesOf(beforeSchedule, currentSchedule), io)
+  return printAnswer(documentDifferencesOf(scheduleReadBackOf(before), scheduleReadBackOf(current.document)), io)
 }
 
 // Spec: FR-389, IMPS-2163, IMPS-2168, IMPS-2177

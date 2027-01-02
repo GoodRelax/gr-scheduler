@@ -187,6 +187,7 @@ EDIT_TABLE_WINDOW_RESOURCE_LIST_WINDOW_CLEARS 同じ（その命令の消せる�
 LENGTH_LETTERS                       長さを綴る字（`TX-10`。表 T-108 の `TypedLag.lagUnit` の値。同じ生成器が `properties-panel.ts` に刷る —— `name-label.ts` には同じ値を型 `LengthLetter` として刷る。`CR-766`）
 SHAPE_OF_COMMAND_KIND                命令の種類ごとの形（表 T-108 の行ごとに、要る値・持てない値・値の型。同じ生成器が `grs-json-schema.ts` に刷り、`commandShapeFaults` が読む。`DFC-2856`）
 REGION_TABLE                         領域の遷移表（状態ごとの運ぶ値・初期の子・entry と exit、出来事 → 状態 → 枝の升、根の升、ガードの包み）。共有の 1 段 `stepByTable` が引く（表 T-249 の `SF-12`、`CR-928`）。名簿は無く、手書きの部分がこの名を読む領域のユニットにだけ `tools/generate_state_machine_types.py` が刷る —— 全部の領域で同じ名なので、領域を移す PR はこの一覧に触らない
+MEMORY_ONLY_KEYS                     `GRS` の中だけが持ち、ファイルに書かない鍵の並び（`_source/erd.json` と `_source/settings.json` の `onlyIn` が `memory` の行。`IMPS-2435`・`IMPS-2436`・`IMPS-2439`、`CR-1003`。`tools/generate_grs_json_file_shape.py` が刷る）
 ROOT_KEYS                            文書の根の鍵の並び（`grs-document.schema.json` の根の `properties`。`DR-1`・`DR-4`、`CR-768`）
 SCHEDULE_COLORS                     日程の色（表 T-236 のうち `SvgRenderer` が塗る分）
 SCHEDULE_COLORS_SOURCES             その行のうち、ほかの行を継ぐ行と継ぎ先（表 T-366 で寄せた行を継ぐ行が、寄せた値で描かれるため。`CR-683`）
