@@ -43,6 +43,7 @@ import {
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import { watermarkOpenedByOf } from '../../use-case/show-confidential-schedule/show-confidential-schedule'
 import {
+  scrollPlaceOf,
   storedNamesAPlace,
   zoomEntranceEndsOf,
   type HumanInput,
@@ -459,8 +460,9 @@ function unstoredZoomOf(view: { readonly settings: DocumentSettings; readonly is
 // Trap: the resolved day, not the stored null, or the fit undoes the write.
 /** @purity non-pure */
 function writeOwedSight(hands: Pick<FrameLoopHands, 'writeDocument'>, taskGroupId: string | null, settings: DocumentSettings, frame: FrameValues): boolean {
-  if (taskGroupId === null || onScreenTaskGroupBoxesOf(frame.layout, frame.regions).some((one) => one.taskGroupId === taskGroupId)) return false
-  writeScrollPlace(hands, placeWithTop(settings, { topEdgeTaskGroupId: taskGroupId, topEdgeTaskGroupOffsetPercent: 0 }), frame)
+  const drawnFrom = scrollPlaceOf(settings)
+  if (taskGroupId === null || drawnFrom === null || onScreenTaskGroupBoxesOf(frame.layout, frame.regions).some((one) => one.taskGroupId === taskGroupId)) return false
+  writeScrollPlace(hands, placeWithTop(drawnFrom, { topEdgeTaskGroupId: taskGroupId, topEdgeTaskGroupOffsetPercent: 0 }), frame)
   return true
 }
 
@@ -605,7 +607,7 @@ function showScreenViewAndPlaceFocus(parts: FrameLoopParts, screen: ScreenWiring
 export function runFrame(parts: FrameLoopParts, lent: LentDocumentLayout | null = null): void {
   parts.frameValues.clearOwed()
   const { pointerPress, shownTasks, screen } = parts
-  const document = parts.grabCarry.scrolled(pointerPress.previewDocument() ?? parts.readHeld().document)
+  const document = pointerPress.previewDocument() ?? parts.readHeld().document
   const pointerRestedMs = parts.readPointerRestedMs()
   const hintTargetDwellMs = parts.readHintTargetDwellMs()
   const stored = settingsOf(document)
@@ -615,7 +617,7 @@ export function runFrame(parts: FrameLoopParts, lent: LentDocumentLayout | null 
   const regions = regionsFromScreen(environmentForRegionsOf(parts.readEnvironment(), panelWidth, shownTasks.appliedTables().length > 0), stored, (document.scheduleData.taskGroups ?? []).length)
   // Trap: not the preview; a longer bar would refit and shrink the axis under the drag.
   const view = parts.heldViewPlace.viewSettingsOnce(parts.readHeld().document, stored, regions)
-  const settings = view.settings
+  const settings = parts.grabCarry.scrolledView(view.settings)
   const { drawnSettings, layout, geometry, shapes } = layOutFramePicture(parts, document, settings, regions, lent)
   parts.tellNewCapStop(parts, layout)
   const chosenObjects = pruneChoiceTo(parts, selectionWithinPlacedTaskGroups(selectedObjectsIn(parts.readSession()), geometry, layout, document.scheduleData, drawnSettings, pointerPress.previewDocument() !== null))

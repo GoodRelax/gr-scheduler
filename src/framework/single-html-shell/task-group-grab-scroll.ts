@@ -25,7 +25,7 @@ type GrabScroll = Extract<InputAction, { readonly kind: 'scrollTaskGroupGrab' }>
 
 type HeldGrabScroll = NonNullable<ReturnType<typeof grabScrollTopOf>>
 
-type TaskGroupGrabCarryHands = Pick<FrameLoopHands, 'ask' | 'readPressed' | 'readSession' | 'collectInputContext' | 'readHeld' | 'writeDocument'>
+type TaskGroupGrabCarryHands = Pick<FrameLoopHands, 'ask' | 'readPressed' | 'readSession' | 'collectInputContext' | 'writeDocument'>
 
 const PLAIN_MODIFIERS = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false } as const
 
@@ -34,21 +34,32 @@ const PLAIN_MODIFIERS = { isCtrlPressed: false, isShiftPressed: false, isAltPres
 /** @purity non-pure */
 function heldGrabScrollOf() {
   let scroll: HeldGrabScroll | null = null
-  let scrolledFrom: Document | null = null
-  let scrolledTo: Document | null = null
+  let drawnFrom: ScrollPlace | null = null
+  let scrolledFrom: DocumentSettings | null = null
+  let scrolledTo: DocumentSettings | null = null
   return {
     read: (): HeldGrabScroll | null => scroll,
+    readDrawnFrom: (): ScrollPlace | null => drawnFrom,
     /** @purity non-pure */
     hold: (to: HeldGrabScroll | null): void => {
       scroll = to
       scrolledTo = null
     },
-    /** @purity non-pure */
+    /** @purity semi-pure-mutable */
     scrolled: (document: Document): Document => {
-      if (scroll === null) return document
-      if (scrolledFrom !== document || scrolledTo === null) {
-        scrolledFrom = document
-        scrolledTo = { ...document, documentSettings: { ...settingsOf(document), scrollPosition: placeWithTop(settingsOf(document), scroll) } }
+      if (scroll === null || drawnFrom === null) return document
+      return { ...document, documentSettings: { ...settingsOf(document), scrollPosition: placeWithTop(drawnFrom, scroll) } }
+    },
+    // Spec: HF-15, OP-10, CE-3
+    // Why: laid over the solved view, so a document with no stored place scrolls too and keeps the fit it is drawn by.
+    // Trap: one settings object per unchanged input; a new one each frame lays the picture out again.
+    /** @purity non-pure */
+    scrolledView: (view: DocumentSettings): DocumentSettings => {
+      drawnFrom = scrollPlaceOf(view)
+      if (scroll === null || drawnFrom === null) return view
+      if (scrolledFrom !== view || scrolledTo === null) {
+        scrolledFrom = view
+        scrolledTo = { ...view, scrollPosition: placeWithTop(drawnFrom, scroll) }
       }
       return scrolledTo
     },
@@ -58,10 +69,9 @@ function heldGrabScrollOf() {
 // Spec: HF-15, CM-111
 // Why: an edge tick that turned nothing owes no write; writing it would mark an unchanged document as edited.
 /** @purity pure */
-function turnedGrabScrollPlace(owed: HeldGrabScroll, stored: DocumentSettings): ScrollPlace | null {
-  const place = scrollPlaceOf(stored)
-  if (owed.topEdgeTaskGroupId === place?.topEdgeTaskGroupId && owed.topEdgeTaskGroupOffsetPercent === place?.topEdgeTaskGroupOffsetPercent) return null
-  return placeWithTop(stored, owed)
+function turnedGrabScrollPlace(owed: HeldGrabScroll, drawnFrom: ScrollPlace): ScrollPlace | null {
+  if (owed.topEdgeTaskGroupId === drawnFrom.topEdgeTaskGroupId && owed.topEdgeTaskGroupOffsetPercent === drawnFrom.topEdgeTaskGroupOffsetPercent) return null
+  return placeWithTop(drawnFrom, owed)
 }
 
 // Spec: HF-15, S-597, S-598
@@ -110,10 +120,11 @@ export function taskGroupGrabCarryOf(hands: TaskGroupGrabCarryHands) {
     const owed = held.read()
     held.hold(null)
     tickedAtMs = null
-    if (isInterrupted || owed === null) return
-    const place = turnedGrabScrollPlace(owed, settingsOf(hands.readHeld().document))
+    const drawnFrom = held.readDrawnFrom()
+    if (isInterrupted || owed === null || drawnFrom === null) return
+    const place = turnedGrabScrollPlace(owed, drawnFrom)
     if (place !== null) writeScrollPlace(hands, place, frame)
   }
 
-  return { scrolled: held.scrolled, scrollTo, readingAt, end }
+  return { scrolled: held.scrolled, scrolledView: held.scrolledView, scrollTo, readingAt, end }
 }
