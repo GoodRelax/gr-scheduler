@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 714 | 9156 | 8 | 0 | 13 | 7 |
+| `contract` | TS-5 | VT-2 | 714 | 9160 | 8 | 0 | 13 | 7 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 237 | 1562 | 2 | 0 | 0 | 0 |
 | `unit` | TS-6 | - | 360 | 5937 | 0 | 1 | 2 | 6 |
 | `use-case` | TS-1 | VT-1 | 24 | 49 | 0 | 0 | 0 | 0 |
-| **all** | | | 1341 | 16797 | 10 | 1 | 15 | 13 |
+| **all** | | | 1341 | 16801 | 10 | 1 | 15 | 13 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -462,8 +462,8 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/codex-uat-e-mspdi-replace-keeps-nothing-of-the-replaced.contract.test.ts` | 2 | - | - | - | AT-175, HS-6, IV-3, OP-3 | - | - | - | - |
 | `tests/contract/cr-1002-gr-scheduler-cli-keeps-what-a-deletion-removes.contract.test.ts` | 5 | UC-013 | - | - | AG-17, CD-1, CM-7 | - | - | - | - |
 | `tests/contract/cr-1002-the-ai-app-reads-a-mark-on-every-tool.contract.test.ts` | 4 | UC-012 | - | T-775 | AG-16, AG-17, AG-18, CM-7, CM-27 | - | - | - | - |
-| `tests/contract/cr-1003-a-grs-json-file-holds-the-tree-and-the-row-settings.contract.test.ts` | 34 | FR-095, FR-382 | - | T-342 | AM-8, AT-52, AT-55, AV-3, IV-1, IV-5, IV-20, IV-26, IV-27, IV-28, IV-29, OP-6, S-125 | - | - | - | - |
-| `tests/contract/cr-1003-the-cli-converts-the-older-2-0-0-shape.contract.test.ts` | 9 | FR-397 | - | - | - | - | - | - | - |
+| `tests/contract/cr-1003-a-grs-json-file-holds-the-tree-and-the-row-settings.contract.test.ts` | 35 | FR-095, FR-382 | - | T-342 | AM-8, AT-52, AT-55, AV-3, IV-1, IV-5, IV-20, IV-26, IV-27, IV-28, IV-29, OP-6, S-125 | - | - | - | - |
+| `tests/contract/cr-1003-the-cli-converts-the-older-2-0-0-shape.contract.test.ts` | 12 | FR-397 | - | - | - | - | - | - | - |
 | `tests/contract/cr-1003-the-delay-diagnosis-settings-stand-in-schedule-data.contract.test.ts` | 15 | - | - | T-202 | AT-127, CM-111, IO-7, MG-12, OP-3, S-487 | - | - | - | - |
 | `tests/contract/cr-425-help-separates-assignments-and-the-wheel-is-not-a-zero.test.ts` | 14 | FR-036 | - | T-026, T-036, T-255 | EZ-2, IC-6, IC-102, RC-13, SK-7 | - | - | - | - |
 | `tests/contract/cr-429-ex-1-dv-2-a-document-grs-made.test.ts` | 5 | - | - | T-033 | DV-2, EX-1 | - | - | - | yes |
@@ -893,7 +893,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-981-a-press-that-writes-many-task-groups-reads-each-task-once.contract.test.ts` | 6 | - | - | - | AV-22, HF-10, IC-74, IV-14, WS-3 | - | - | - | - |
 | `tests/contract/cr-982-the-date-of-a-fix-proposal-carries-the-accepted-range.contract.test.ts` | 3 | - | - | T-214 | FM-8, S-119, S-120 | - | - | - | - |
 | `tests/contract/cr-983-a-zoom-a-scroll-and-a-drag-lay-out-only-what-the-answer-reads.contract.test.ts` | 8 | FR-016, FR-055, FR-098 | - | - | BC-2, IC-14, IC-15, IV-1, IV-21, PI-5, PTD-7, S-629, S-631, ST-7 | - | - | - | - |
-| `tests/contract/cr-984-an-added-task-stays-in-the-saved-file.contract.test.ts` | 30 | FR-001, FR-008, FR-015, FR-022, FR-023, FR-024, FR-028, FR-033, FR-056, FR-057, FR-064, FR-088, FR-095, FR-397 | - | - | BK-4, EX-61, IV-1, IV-27, MG-19, MG-20, NT-6, OP-20, RS-146, TC-2 | - | - | - | - |
+| `tests/contract/cr-984-an-added-task-stays-in-the-saved-file.contract.test.ts` | 30 | FR-001, FR-008, FR-015, FR-022, FR-023, FR-024, FR-028, FR-033, FR-056, FR-057, FR-064, FR-088, FR-095, FR-397 | - | - | BK-4, EX-61, IV-1, MG-19, MG-20, NT-6, OP-20, RS-146, TC-2 | - | - | - | - |
 | `tests/contract/cr-985-search-window-columns.contract.test.ts` | 15 | - | - | - | AM-25, OP-6, OP-18, SQ-5, SQ-15, SV-6, SV-7, SV-8, SV-18, SV-21 | - | - | - | - |
 | `tests/contract/cr-986-image-import-guidance.contract.test.ts` | 8 | FR-068, FR-367, FR-368, FR-382, FR-392 | - | - | NT-8, OP-12, RS-15, RS-25 | - | - | - | - |
 | `tests/contract/cr-990-saving-keeps-the-primary-assignee.contract.test.ts` | 8 | FR-024, FR-056, FR-057, FR-064 | - | - | AG-7, AS-13, EX-41, MG-5 | - | - | - | - |

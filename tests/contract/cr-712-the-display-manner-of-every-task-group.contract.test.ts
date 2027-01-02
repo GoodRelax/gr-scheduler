@@ -252,7 +252,7 @@ describe(`T-233 display column -- ${FR_076_THE_COLUMN_HOLDS_IT}`, () => {
     // Why: CR-984 (BGQA170 Q1) added RS-146 (show), a merge past the uid limit (MG-19): -> 116, show 58.
     // Why: CR-994 (BGQA171 Q6) added RS-147 (show), a merge into a read-only task group (MG-21): -> 117, show 59.
     // Why: CR-998 (BGQA177) removed one reason (hide): writing the allowed editors has no reason of its own: -> 116, hide 16.
-    // Why: CR-1003 (BGQA181) added RS-149 (show), a merge whose tree would pass the depth limit (MG-23): -> 117, show 60.
+    // Why: CR-1003 (BGQA185) added RS-149 (show), a merge whose task group tree gets too deep (MG-23): -> 117, show 60.
   it('the manuscript holds 117 reasons: show 60 (5 riding), autoDismiss 27, hide 16, report 14', () => {
     const count = (display: ReasonDisplay): number => ROSTER.reasons.filter((one) => one.display === display).length
     expect(ROSTER.reasons).toHaveLength(117)
@@ -397,7 +397,7 @@ describe(`the dictionary follows the riding -- ${FR_076_A_RIDING_ROW_HAS_NONE}`,
     // Why: CR-980 added RS-123 with words of its own: -> 110.
     // Why: CR-984 (BGQA170 Q1) added RS-146 with words of its own: -> 111.
     // Why: CR-994 (BGQA171 Q6) added RS-147 with words of its own: -> 112.
-    // Why: CR-1003 (BGQA181) added RS-149 with words of its own: -> 112.
+    // Why: CR-1003 (BGQA185) added RS-149 with words of its own: -> 112, after CR-998 removed one.
   it('a riding row has no entry in reasons, and every other row of T-233 has one (112)', () => {
     const entries = WORDS.reasons.map((one) => one.specTableRowId)
     for (const rider of Object.keys(RIDING)) expect(entries, `${rider} rides and has no words of its own`).not.toContain(rider)
@@ -411,7 +411,7 @@ describe(`the dictionary follows the riding -- ${FR_076_A_RIDING_ROW_HAS_NONE}`,
     for (const id of HIDDEN) expect(entries, `${id} keeps its words`).toContain(id)
   })
 
-  // Why: CR-1003 (BGQA181) added IV-26 to IV-29: 22 -> 26.
+  // Why: CR-1003 (BGQA185) added IV-26 to IV-29: 22 -> 26.
   it('invariants holds 26 rows with words in both languages, and IV-17 rides on RS-21', () => {
     const entries = WORDS.invariants.map((one) => one.specTableRowId)
     expect(entries).not.toContain('IV-17')

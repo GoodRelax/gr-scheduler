@@ -234,11 +234,8 @@ const ADDITIONS: readonly [
   ['template calendar', FALLBACK, [CHANGE_DAYS], { calendars: 1 }],
 ]
 
-/**
- * Replaces each siblingIndex by the place among the given siblings: a file writes the order, not the number (IMPS-2435).
- * Equal numbers keep the order of the list, and a task without a number comes last.
- * @purity pure
- */
+// Why: a file writes the order of siblings and no siblingIndex (IMPS-2435), so each is replaced by its place; equal numbers keep the list order, and a task without one comes last.
+/** @purity pure */
 function inSiblingOrder(rows: readonly object[]): readonly object[] {
   const held = rows.map((row, at) => ({ at, ...row })) as readonly { readonly at: number; readonly parentTaskUid?: number; readonly siblingIndex?: number }[]
   const placeOf = (one: typeof held[number]): number => one.siblingIndex ?? held.length
@@ -378,15 +375,11 @@ function rowsSharingEveryKey(): ScheduleData {
 it('SCN-815 should write three different rows that share a key in each of the twelve schedule arrays unchanged', () => {
   const scheduleData = rowsSharingEveryKey()
   const text = jsonFromDocument({ ...TEMPLATE, scheduleData })
-  // Why: a file names each task group row once in the tree, so the rows are compared with one named group first and then with their own three.
+  // Why: the tree names a repeated task group once (IMPS-2435), so the rest comes from the document with one task group, and the three rows stand apart.
   const { taskGroups, ...rest } = grsJsonFileOf({ ...TEMPLATE, scheduleData: { ...scheduleData, taskGroups: [GROUP] } })['scheduleData']
   const threeGroups = threeRows(taskGroups[0], { name: 'Second' }, { name: 'Third' })
-  const threeNodes = threeGroups.map((group) => ({ taskGroupId: group.id }))
-  expect(JSON.parse(text).scheduleData).toEqual({ ...rest, taskGroups: threeGroups, taskGroupTree: threeNodes })
-  // Spec: IV-27, IV-1
-  // Why: the tree is checked before the rows, so the repeated task group is told first, and the other repeated rows without it.
-  expect(documentFromJson(text)).toMatchObject({ ok: false, reason: 'IV-27' })
-  expect(() => opened(fileOf({ ...scheduleData, taskGroups: [GROUP] }))).toThrow('IV-1')
+  expect(JSON.parse(text).scheduleData).toEqual({ ...rest, taskGroups: threeGroups })
+  expect(() => opened(text)).toThrow('IV-1')
 })
 
 // Spec: FR-024, IMPS-2390
