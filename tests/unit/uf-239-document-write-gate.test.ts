@@ -436,23 +436,27 @@ describe('replaceHeldDocumentAt: a replacement lands in order and fits the scree
     expect(rig.order.at(-1)).toBe('ask')
   })
 
-  it('RS-150: a merge (RD-3) keeps the tasks told before it in the count, and another document (RD-6) does not', () => {
+  it('RS-150: a merge (RD-3) keeps the tasks told before it in the count, and another document (RD-4, RD-6, RD-7) does not', () => {
     const told = [{ taskUid: G, taskName: 'g', taskGroupName: 'top', parentTask: null }]
-    const merging: ReplacementCall = {
-      row: 'RD-3', historyLimits: { maxSteps: 100, maxTotalSizeBytes: 100_000_000 }, editedBy: 'the case at the keyboard', updatedAt: '2027-01-02T00:00:00Z',
-      importing: {
-        incoming: OTHER, format: 'grsJson', choice: 'merge', isValidationPassed: true, isAnotherOpenInProgress: false,
-        isUnsavedEditsDiscardConfirmed: true, merge: { mapping: { kind: 'allSame' } }, defaultSettings: DOCUMENT.documentSettings ?? {}, importSessionId: 'merge',
-      },
-    }
-    const counted = [merging, { row: 'RD-6', document: OTHER } as const].map((call) => {
+    const written = { editedBy: 'the case at the keyboard', updatedAt: '2027-01-02T00:00:00Z' }
+    const importing = {
+      incoming: OTHER, format: 'grsJson', isValidationPassed: true, isAnotherOpenInProgress: false,
+      isUnsavedEditsDiscardConfirmed: true, defaultSettings: DOCUMENT.documentSettings ?? {}, importSessionId: 'import',
+    } as const
+    const calls: readonly ReplacementCall[] = [
+      { row: 'RD-3', historyLimits: { maxSteps: 100, maxTotalSizeBytes: 100_000_000 }, ...written, importing: { ...importing, choice: 'merge', merge: { mapping: { kind: 'allSame' } } } },
+      { row: 'RD-4', importing: { ...importing, choice: 'replace', merge: null } },
+      { row: 'RD-6', document: OTHER },
+      { row: 'RD-7', document: OTHER, ...written },
+    ]
+    const counted = calls.map((call) => {
       const rig = rigOf()
       rig.parts.keptParentTasks.note(told)
       const outcome = replaceHeldDocumentAt(rig.parts, call, DOCUMENT.documentStamp)
       expect(outcome).toMatchObject({ ok: true })
       return rig.parts.keptParentTasks.readOfHeldDocument()
     })
-    expect(counted).toEqual([told, []])
+    expect(counted).toEqual([told, [], [], []])
   })
 
   it('T-280: a fresh start (RD-7) drops the screen drafts, leaves the startup template and forgets the opened file', () => {

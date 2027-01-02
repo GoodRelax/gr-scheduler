@@ -17,11 +17,12 @@ afterEach(() => {
 
 type Language = 'ja' | 'en'
 
-// Why: each row is one task group; `task` is the task it carries and stands for, and a restricted row has allowedEditorIds.
+// Why: each row is one task group; `task` is the task it carries and stands for, `standsFor` a task of another row, and a restricted row has allowedEditorIds.
 interface Row {
   readonly id: string
   readonly under?: string
   readonly task?: { readonly uid: number; readonly name: string; readonly parentUid?: number }
+  readonly standsFor?: number
   readonly isRestricted?: boolean
 }
 
@@ -59,6 +60,7 @@ function documentOf(rows: readonly Row[], nameOf: (row: Row) => string = (row) =
   built['scheduleData'].taskGroups = rows.map((row, at) => ({
     ...taskGroups[at], name: nameOf(row),
     ...(row.task === undefined ? {} : { representativeTaskUid: row.task.uid }),
+    ...(row.standsFor === undefined ? {} : { representativeTaskUid: row.standsFor }),
     ...(row.isRestricted === true ? { allowedEditorIds: ['taro@example.com'] } : {}),
   }))
   return built as unknown as Document
@@ -218,6 +220,26 @@ describe('SCN-1012: an operation that changes no parent tells nothing', () => {
     expect(cardsOf(built)).toEqual([])
   })
 
+  it.each<[string, readonly ReturnType<typeof moveOf>[]]>([
+    ['under the same parent', [moveOf('alias', 'features'), moveOf('area', 'folder')]],
+    ['away and back', [moveOf('alias', 'features'), moveOf('area', 'features'), moveOf('area', 'robot')]],
+  ])('HM-13: a batch tells the move of one task group, and another one of the same task moved %s does not take it back', (_where, commands) => {
+    const built = shell(documentOf([...PLAN, { id: 'alias', standsFor: AREA_UID }]))
+    const api = apiOf(built)
+    expect(api.applyCommands({ expectedStamp: api.readStamp(), commands }).isAccepted).toBe(true)
+    built.move(1, 1)
+    const slots = { ...AREA_SLOTS, taskGroupName: 'group alias' }
+    expect(tellingsOf(built)).toEqual([[wordOf('text', slots), wordOf('nextStep', slots)]])
+  })
+
+  it('HM-13: two task groups of the same task moved in one batch count as one task', () => {
+    const built = shell(documentOf([...PLAN, { id: 'alias', standsFor: AREA_UID }]))
+    const api = apiOf(built)
+    api.applyCommands({ expectedStamp: api.readStamp(), commands: [moveOf('alias', 'features'), moveOf('area', 'features')] })
+    built.move(1, 1)
+    expect(tellingsOf(built)).toEqual([[wordOf('text', AREA_SLOTS), wordOf('nextStep', AREA_SLOTS)]])
+  })
+
   it('HM-13: a refused batch tells nothing', () => {
     const built = shell(documentOf(PLAN))
     const api = apiOf(built)
@@ -278,12 +300,12 @@ describe('SCN-1013: moves while the card stands are gathered on the one card', (
     expect(tellingsOf(built).map(([text]) => text)).toEqual([wordOf('text', slots)])
   })
 
-  it('HM-13: two tasks in one batch of an agent are on one card', () => {
-    const built = shell(documentOf(PLAN))
+  it.each<Language>(['ja', 'en'])('HM-13: two tasks in one batch of an agent are on one card (%s)', (language) => {
+    const built = shell(documentOf(PLAN), language)
     const api = apiOf(built)
     api.applyCommands({ expectedStamp: api.readStamp(), commands: [moveOf('voice', 'features'), moveOf('area', 'features')] })
     built.move(1, 1)
-    expect(tellingsOf(built)).toEqual([[wordOf('textOneMore', AREA_SLOTS), wordOf('nextStepMore', AREA_SLOTS)]])
+    expect(tellingsOf(built)).toEqual([[wordOf('textOneMore', AREA_SLOTS, language), wordOf('nextStepMore', AREA_SLOTS, language)]])
   })
 })
 

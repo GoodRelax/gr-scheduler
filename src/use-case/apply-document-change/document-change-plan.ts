@@ -324,6 +324,13 @@ function refusalOfMoment(moment: WriteReadiness, commands: readonly DocumentComm
   return null
 }
 
+// Why: two task groups can stand for one task, which RS-150 counts once (HM-13).
+/** @purity pure */
+function lastMoveOfEachTask(moves: EditReport['keptParentTaskMoves']): EditReport['keptParentTaskMoves'] {
+  const lastIndexByTaskUid = new Map(moves.map(({ taskUid }, index) => [taskUid, index]))
+  return moves.filter(({ taskUid }, index) => lastIndexByTaskUid.get(taskUid) === index)
+}
+
 // Spec: WS-3, HM-3a, HM-13, AG-3, AG-5, IMPS-1421, IMPS-2134
 // Why: every command is checked where it lands (JDG-2414), against IV-14 too (JDG-3261); one refusal refuses all.
 // Trap: check only the rows a command wrote; a walk of every Task per command froze IC-74 for 19 s (CR-981).
@@ -333,7 +340,7 @@ function editedInTurn(input: PlanInput): { readonly held: Document; readonly ref
   const authorship = authorshipOf(input.editedBy, input.updatedAt, input.isAgentWrite)
   const refusals: BatchRefusal[] = []
   const recountedTaskUids = new Set<number>()
-  const keptMoveByTaskUid = new Map<number, EditReport['keptParentTaskMoves'][number]>()
+  const keptMoveByTaskGroupId = new Map<string, EditReport['keptParentTaskMoves'][number]>()
   let lastWriteIndex: number | null = null
   for (const [commandIndex, command] of input.commands.entries()) {
     const result = editDocument(held, command, input.settingsLimits, input.defaultTaskGroupName, input.drawnTipLanePercents, authorship, input.isDelayFix)
@@ -352,15 +359,15 @@ function editedInTurn(input: PlanInput): { readonly held: Document; readonly ref
     held = result.document
     for (const uid of result.report.recountedTaskUids) recountedTaskUids.add(uid)
     for (const move of result.report.keptParentTaskMoves) {
-      keptMoveByTaskUid.delete(move.taskUid)
-      if (move.isOtherParentReached) keptMoveByTaskUid.set(move.taskUid, move)
+      keptMoveByTaskGroupId.delete(move.taskGroupId)
+      if (move.isOtherParentReached) keptMoveByTaskGroupId.set(move.taskGroupId, move)
     }
   }
   if (lastWriteIndex !== null) {
     const commandIndex = lastWriteIndex
     refusals.push(...newScheduleRefusalsOf(input.document.scheduleData, held.scheduleData).map((one) => ({ ...one, commandIndex })))
   }
-  return { held, refusals, report: { recountedTaskUids: [...recountedTaskUids], keptParentTaskMoves: [...keptMoveByTaskUid.values()] } }
+  return { held, refusals, report: { recountedTaskUids: [...recountedTaskUids], keptParentTaskMoves: lastMoveOfEachTask([...keptMoveByTaskGroupId.values()]) } }
 }
 
 // Spec: IV-10, IV-12, IV-19, MG-4
