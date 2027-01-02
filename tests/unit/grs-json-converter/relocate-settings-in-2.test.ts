@@ -174,7 +174,7 @@ describe('JCR-55 the tree of task groups', () => {
 
   const same = (id: string): string => `Two task groups have the same id: ${id}.`
   const orphan = (id: string): string => `The parent of the task group ${id} does not exist.`
-  const loop = (id: string): string => `The task group ${id} is its own ancestor.`
+  const loop = (id: string): string => `The parents of the task group ${id} lead back to the task group ${id}.`
   const deep = (id: string): string => `The task group ${id} is deeper than level 5.`
   const cycle = [child('x', 'y'), child('y', 'x')]
 
@@ -239,6 +239,42 @@ describe('JCR-56 the order of tasks', () => {
     const { doc } = relocated(documentOf({ tasks, taskGroups: [group('g')] }))
     expect(uidsOf(doc)).toEqual(Array.from({ length: 20_000 }, (_, i) => i + 1))
   })
+
+  const badSibling = (subject: string): string => `DATA LOSS: The converter dropped siblingIndex of ${subject}, because the value was not valid`
+
+  it.each<[unknown]>([['0'], [-1], [1.5], [true]])('JCR-55: a siblingIndex of %j on a task group counts as none and gives one note', (value) => {
+    const groups = [group('bad', { siblingIndex: value }), group('none'), group('one', { siblingIndex: 1 })]
+    const { doc, notes } = relocated(documentOf({ taskGroups: groups }))
+    expect(doc.scheduleData.taskGroupTree).toEqual([node('one'), node('bad'), node('none')])
+    expect(doc.scheduleData.taskGroups).toEqual([group('bad'), group('none'), group('one')])
+    expect(notes).toEqual([badSibling('the task group bad')])
+  })
+
+  it.each<[unknown]>([['0'], [-1], [1.5], [true]])('JCR-56: a siblingIndex of %j on a task counts as none and gives one note', (value) => {
+    const tasks = [task(1, { siblingIndex: value }), task(2), task(3, { siblingIndex: 1 })]
+    const { doc, notes } = relocated(documentOf({ tasks, taskGroups: [group('g')] }))
+    expect(uidsOf(doc)).toEqual([3, 1, 2])
+    expect(doc.scheduleData.tasks.some((one: Obj) => 'siblingIndex' in one)).toBe(false)
+    expect(notes).toEqual([badSibling('the task 1')])
+  })
+
+  it('JCR-56: notes of task groups come first in tree order, then notes of tasks in their new order, ring tasks included', () => {
+    const groups = [
+      group('x', { siblingIndex: '0' }), child('kid', 'y', { siblingIndex: 1.5 }), group('y', { siblingIndex: 0 }),
+      group('z', { siblingIndex: -1 }), group('n', { siblingIndex: null }),
+    ]
+    const tasks = [
+      task(1, { siblingIndex: true }), task(2, { siblingIndex: 0 }), task(3, { parentTaskUid: 2, siblingIndex: -1 }),
+      task(4, { parentTaskUid: 5, siblingIndex: '0' }), task(5, { parentTaskUid: 4, siblingIndex: 0 }), task(6, { siblingIndex: 1 }),
+      task(7, { siblingIndex: null }),
+    ]
+    const { doc, notes } = relocated(documentOf({ tasks, taskGroups: groups }))
+    expect(uidsOf(doc)).toEqual([2, 3, 6, 1, 7, 4, 5])
+    expect(notes).toEqual([
+      badSibling('the task group kid'), badSibling('the task group x'), badSibling('the task group z'),
+      badSibling('the task 3'), badSibling('the task 1'), badSibling('the task 4'),
+    ])
+  })
 })
 
 // Spec: JCR-57
@@ -284,6 +320,24 @@ describe('JCR-57 row display and pins', () => {
     const { doc, notes } = relocated(documentOf({ taskGroups: [group('a'), group('b'), group('c')] }, { pinnedTaskGroupIds: ['b', 'a', 'b', 'c', 'a'] }))
     expect(doc.documentSettings.pinnedTaskGroupIds).toEqual(['b', 'a', 'c'])
     expect(notes).toEqual([])
+  })
+
+  it.each<[string, Obj[], Obj[]]>([
+    ['adds only the groups without a held row, after the held rows', [group('a', { showMode: 'shown' }), group('b', { minHeightPx: 40 }), group('c', { showMode: 'hidden' })],
+      [{ taskGroupId: 'b', showMode: 'hidden' }, { taskGroupId: 'a', showMode: 'hidden' }, { taskGroupId: 'c', showMode: 'hidden' }]],
+    ['keeps the held rows unchanged with nothing to add', [group('a'), group('b', { minHeightPx: 40 }), group('c', { showMode: 'automatic' })],
+      [{ taskGroupId: 'b', showMode: 'hidden' }, { taskGroupId: 'a', showMode: 'hidden' }]],
+  ])('JCR-57: %s', (_name, taskGroups, expected) => {
+    const held = [{ taskGroupId: 'b', showMode: 'hidden' }, { taskGroupId: 'a', showMode: 'hidden' }]
+    const { doc, notes } = relocated(documentOf({ taskGroups }, { taskGroupDisplaySettings: held }))
+    expect(doc.documentSettings.taskGroupDisplaySettings).toStrictEqual(expected)
+    expect(doc.scheduleData.taskGroups).toEqual([group('a'), group('b'), group('c')])
+    expect(notes).toEqual([])
+  })
+
+  it.each<[unknown]>([[null], [{}], ['rows'], [5]])('JCR-57: a held taskGroupDisplaySettings of %j is replaced by the moved rows', (held) => {
+    const { doc } = relocated(documentOf({ taskGroups: [group('a', { showMode: 'hidden' })] }, { taskGroupDisplaySettings: held }))
+    expect(doc.documentSettings.taskGroupDisplaySettings).toEqual([{ taskGroupId: 'a', showMode: 'hidden' }])
   })
 })
 

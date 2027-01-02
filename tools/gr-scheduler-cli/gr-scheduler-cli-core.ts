@@ -497,9 +497,10 @@ function scheduleConversionOf(text: string, givenName: string): ScheduleConversi
   if (detected.kind !== 'version' || (detected.index >= newest && !isOldShape)) return { text, notices: [], ...sourceVersion, isConverted: false }
   const converted = convertBetween(VERSIONS, parsed, detected.index, newest)
   if (!converted.ok) throw conversionFaultErrorOf(givenName, converted.fault)
+  const source = isOldShape ? `${detected.value} without taskGroupTree` : detected.value
   return {
     text: JSON.stringify(converted.doc),
-    notices: converted.notes.map((note) => `converted ${detected.value} -> ${target}: ${note}`),
+    notices: converted.notes.map((note) => `converted ${source} -> ${target}: ${note}`),
     ...sourceVersion,
     isConverted: true,
   }
