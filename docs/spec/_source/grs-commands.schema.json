@@ -1121,7 +1121,7 @@
      "type": "string",
      "format": "uuid",
      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
-     "description": "When the key is absent, the task group is a top-level task group (depth 1). The depth limit is 5."
+     "description": "The parent task group. When parentTaskGroupId is absent, the command works at the top level of taskGroupTree (depth 1). The depth limit is 5."
     },
     "name": {
      "type": "string",
@@ -1138,7 +1138,7 @@
     "siblingIndex": {
      "type": "integer",
      "minimum": 0,
-     "description": "GRS lists the task groups from the smallest value at the top; task groups without siblingIndex follow, in array order."
+     "description": "GRS lists the task groups with the same parent task group from the smallest value at the top. In a GRS JSON file, the value is the place in the list of taskGroupTree, counted from 0."
     },
     "showMode": {
      "type": "string",
@@ -1193,7 +1193,7 @@
      "type": "string",
      "format": "uuid",
      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
-     "description": "When the key is absent, the task group is a top-level task group (depth 1). The depth limit is 5."
+     "description": "The parent task group. When parentTaskGroupId is absent, the command works at the top level of taskGroupTree (depth 1). The depth limit is 5."
     },
     "newTaskGroupIdBySourceTaskGroupId": {
      "type": "object",
@@ -1457,7 +1457,7 @@
   },
   "reorderTaskGroupSiblings": {
    "type": "object",
-   "description": "Reorders the sibling task groups under `parentTaskGroupId` (absent: the top level) into the order given by `orderedTaskGroupIds`. The order of `orderedTaskGroupIds` becomes the `siblingIndex` of each task group, counted from 0.",
+   "description": "Reorders the sibling task groups under `parentTaskGroupId` (absent: the top level) into the order given by `orderedTaskGroupIds`. Name every task group under the parent once: GRS refuses a list that leaves out a task group or names a task group of another parent. The order of `orderedTaskGroupIds` becomes the `siblingIndex` of each task group, counted from 0.",
    "properties": {
     "type": {
      "const": "reorderTaskGroupSiblings"
@@ -1466,7 +1466,7 @@
      "type": "string",
      "format": "uuid",
      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
-     "description": "When the key is absent, the task group is a top-level task group (depth 1). The depth limit is 5."
+     "description": "The parent task group. When parentTaskGroupId is absent, the command works at the top level of taskGroupTree (depth 1). The depth limit is 5."
     },
     "orderedTaskGroupIds": {
      "type": "array",
@@ -1720,7 +1720,7 @@
   },
   "moveTaskGroup": {
    "type": "object",
-   "description": "Changes the parent and the place among the siblings of the task group `taskGroupId` to `parentTaskGroupId` (absent: top level) and `siblingIndex`. `showMode`, when given, is written too; when left out, the current value stays.",
+   "description": "Changes the parent and the place among the siblings of the task group `taskGroupId` to `parentTaskGroupId` (absent: top level) and `siblingIndex`. Count `siblingIndex` from 0 in the list without the moved task group. `showMode`, when given, is written too; when left out, the current value stays.",
    "properties": {
     "type": {
      "const": "moveTaskGroup"
@@ -1734,12 +1734,12 @@
      "type": "string",
      "format": "uuid",
      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
-     "description": "When the key is absent, the task group is a top-level task group (depth 1). The depth limit is 5."
+     "description": "The parent task group. When parentTaskGroupId is absent, the command works at the top level of taskGroupTree (depth 1). The depth limit is 5."
     },
     "siblingIndex": {
      "type": "integer",
      "minimum": 0,
-     "description": "GRS lists the task groups from the smallest value at the top; task groups without siblingIndex follow, in array order."
+     "description": "GRS lists the task groups with the same parent task group from the smallest value at the top. In a GRS JSON file, the value is the place in the list of taskGroupTree, counted from 0."
     },
     "showMode": {
      "type": "string",
@@ -3990,7 +3990,7 @@
         "parentTaskProgressToleranceWorkingDays": {
          "type": "integer",
          "minimum": 0,
-         "description": "The number of working days by which the progress of a parent task may differ from the progress of the child tasks. Beyond the number, Delay Diagnosis marks the progress of the parent task as doubtful."
+         "description": "The number of working days by which the progress of a parent task may lie outside the range of the progress of the tasks below the parent task. Delay Diagnosis compares the date that the progress of the parent task has reached with the dates that the progress of the tasks below the parent task has reached. When the date of the parent task is more than the number of working days before the earliest date or after the latest date, Delay Diagnosis marks the progress of the parent task as doubtful."
         }
        },
        "additionalProperties": false

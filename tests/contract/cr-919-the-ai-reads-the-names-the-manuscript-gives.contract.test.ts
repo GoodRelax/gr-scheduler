@@ -214,7 +214,7 @@ describe('the command names the AI may send are the manuscript rows, one by one'
 describe('GoodRelax Scheduler Relay closes the part names to the enum of the tool input', () => {
   it.each([
     ['readDelayDiagnosis', 'AV-43', 10],
-    ['readDocument', 'AV-42', 18],
+    ['readDocument', 'AV-42', 20],
   ] as const)('the parts items of %s are the string enum of the %s names (%i)', (toolName, id, count) => {
     const tool = mcpToolList().find((one) => one.name === toolName)
     const parts = (tool?.inputSchema.properties as Loose | undefined)?.['parts'] as Loose | undefined

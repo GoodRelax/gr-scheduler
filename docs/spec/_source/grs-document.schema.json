@@ -362,7 +362,7 @@
      "default": false
     },
     "pinnedTaskGroupIds": {
-     "description": "The ids of the Pinned Task Groups, in the order from top to bottom. Write each id once. The place of a pinned task group in taskGroupTree stays the same.",
+     "description": "The ids of the Pinned Task Groups, in the order from top to bottom. Write each id once. GRS draws a pinned task group at the top of the Task Group Lanes and not at the usual place, and keeps the pinned task group in view while a person scrolls. A pin leaves taskGroupTree as written. A pinned task group can move in taskGroupTree like any other task group.",
      "type": "array",
      "uniqueItems": true,
      "items": {
@@ -372,7 +372,7 @@
      "maxItems": 5
     },
     "taskGroupDisplaySettings": {
-     "description": "How GRS shows single rows of the Schedule Canvas: one item for each task group for which a person has chosen a setting. A task group without an item has the initial look: GRS decides from verticalZoom.automaticallyShownDepth and pinnedTaskGroupIds whether to draw the task group, and no minimum height applies. To give a task group the initial look again, remove the item. The order of the items has no meaning. GRS refuses to open a GRS JSON file with two items for the same task group, or with an item for a task group outside taskGroups.",
+     "description": "How GRS shows the Task Group Lanes of the Schedule Canvas: one item for each task group for which a person has chosen a setting. A task group without an item has the initial look: GRS decides from verticalZoom.automaticallyShownDepth and pinnedTaskGroupIds whether to draw the task group, and no minimum height applies. To give a task group the initial look again, remove the item. Leave taskGroupDisplaySettings out when no item is left. The order of the items has no meaning. GRS refuses to open a GRS JSON file with two items for the same task group, or with an item for a task group outside taskGroups.",
      "type": "array",
      "items": {
       "$ref": "#/$defs/TaskGroupDisplaySettings"
@@ -718,10 +718,10 @@
     },
     "delayDiagnosisSettings": {
      "type": "object",
-     "description": "How Delay Diagnosis judges the schedule. Everyone who opens the GRS JSON file gets the same result of Delay Diagnosis.",
+     "description": "How Delay Diagnosis judges the schedule. Everyone who opens the GRS JSON file gets the same result of Delay Diagnosis. When delayDiagnosisSettings or a key of delayDiagnosisSettings is absent, GRS uses the default value of the key.",
      "properties": {
       "parentTaskProgressToleranceWorkingDays": {
-       "description": "The number of working days by which the progress of a parent task may differ from the progress of the child tasks. Beyond the number, Delay Diagnosis marks the progress of the parent task as doubtful.",
+       "description": "The number of working days by which the progress of a parent task may lie outside the range of the progress of the tasks below the parent task. Delay Diagnosis compares the date that the progress of the parent task has reached with the dates that the progress of the tasks below the parent task has reached. When the date of the parent task is more than the number of working days before the earliest date or after the latest date, Delay Diagnosis marks the progress of the parent task as doubtful.",
        "type": "integer",
        "default": 1,
        "minimum": 0
@@ -2728,7 +2728,7 @@
      "$ref": "#/$defs/Uuid"
     },
     "showMode": {
-     "description": "Whether a person wants to see the task group. \"shown\": GRS draws the task group at any depth unless a task group above hides the task group. \"hidden\": GRS hides the task group and every task group below. \"hiddenUntilZoomIn\": GRS hides the task group and every task group below until the next vertical zoom-in, and then removes showMode. When the key is absent, GRS decides from verticalZoom.automaticallyShownDepth, pinnedTaskGroupIds and the path to a shown task group below.",
+     "description": "Whether a person wants to see the task group. \"shown\": GRS draws the task group at any depth unless a task group above hides the task group. \"hidden\": GRS hides the task group and every task group below. \"hiddenUntilZoomIn\": GRS hides the task group and every task group below until the next vertical zoom-in. The zoom-in removes showMode, and removes the item when the item holds no other setting. When showMode is absent, GRS decides from verticalZoom.automaticallyShownDepth, pinnedTaskGroupIds and the path to a shown task group below.",
      "type": "string",
      "enum": [
       "shown",
