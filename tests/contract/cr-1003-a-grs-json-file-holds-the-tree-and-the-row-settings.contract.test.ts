@@ -16,6 +16,7 @@ import {
 import { NOT_STORED_ZOOM_BOUNDS } from '../../src/use-case/edit-document/edit-document'
 import { undoEdit } from '../../src/use-case/undo-edit/undo-edit'
 import { validateImportedDocument } from '../../src/use-case/validate-imported-document/validate-imported-document'
+import { CONVERTER_ADDRESS, CONVERTER_URL_SEAT } from '../fixtures/download-address'
 import { validateDocument } from '../fixtures/grs-document'
 import { asDocument, restoreAnimationFrames, rowIdOf, taskRow } from '../unit/cr-646-stage'
 import { shellStage, UTF8 } from './cr-610-file-flow-stage'
@@ -204,7 +205,7 @@ describe('SCN-1001: GRS refuses a file whose tree has the wrong shape, and does 
   })
 })
 
-// Spec: SCN-1002, IMPS-1317, IMPS-2012, IMPS-2440
+// Spec: SCN-1002, IMPS-1317, IMPS-2012, IMPS-2440, IMPS-2380
 describe('SCN-1002: GRS refuses the 2.0.0 shape before its release', () => {
   it('names the first task group and the converter page, and does not ask to open it anyway', async () => {
     const file = fileOf()
@@ -212,7 +213,8 @@ describe('SCN-1002: GRS refuses the 2.0.0 shape before its release', () => {
     const [told] = await openedBeside(file)
     expect(told?.raisedNotifications[0]?.reason).toBe('IV-26')
     expect(JSON.stringify(told)).toContain(file['scheduleData'].taskGroups[0].id)
-    expect(JSON.stringify(told)).toMatch(/converter page|\u5909\u63db\u306e\u30da\u30fc\u30b8/)
+    expect(told?.nextStepLinks?.map((link) => link?.address)).toEqual([CONVERTER_ADDRESS])
+    expect(JSON.stringify(told)).not.toContain(CONVERTER_URL_SEAT)
   })
 
   it('refuses it from the AI for the same reason', async () => {
