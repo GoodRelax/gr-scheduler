@@ -60,6 +60,25 @@ describe('HF-15 -- the rows scrolled out of the panel still stand on either side
   })
 
   // Spec: HF-15
+  it('Given the panel is scrolled, When a task group is let go over the date ruler, Then it lands right before the first row shown', () => {
+    const built = shell(documentOf(flatRows))
+    scrollBy(built, bandOf(built, idOf(0)).height * 10)
+    drop(built, idOf(15), built.area().y - 60)
+    expect(childrenOf(built).indexOf(idOf(15))).toBe(10)
+  })
+
+  // Spec: HF-15
+  it('Given more rows than the panel shows, When a task group is let go below the panel, Then it lands right after the last row whose middle is in view', () => {
+    const built = shell(documentOf(flatRows))
+    const bottom = built.area().y + built.area().height
+    const inView = flatRows.filter((one) => bandOf(built, one.id).y + bandOf(built, one.id).height / 2 < bottom)
+    expect(inView.length).toBeLessThan(ROOTS - 2)
+    drop(built, idOf(2), bottom + 60)
+    const order = childrenOf(built)
+    expect(order[order.indexOf(idOf(2)) - 1]).toBe(inView.at(-1)?.id)
+  })
+
+  // Spec: HF-15
   it('Given a task group is carried down until only its own children are in view, When it is let go, Then it stays where it stood and nothing is written', () => {
     const built = shell(documentOf(bigFamily))
     const before = groupsOf(built)
@@ -116,9 +135,9 @@ describe('HF-15 -- the view follows a task group that lands out of sight', () =>
     const built = shell(documentOf(rows))
     const before = placeOf(built)
     const folded = bandOf(built, 'folded')
-    drop(built, idOf(0), folded.y + folded.height - 2, S_37)
-    expect(childrenOf(built, 'folded')).toEqual(['inner', idOf(0)])
-    expect(shownIds(built)).not.toContain(idOf(0))
+    drop(built, idOf(1), folded.y + folded.height - 2, S_37)
+    expect(childrenOf(built, 'folded')).toEqual(['inner', idOf(1)])
+    expect(shownIds(built)).not.toContain(idOf(1))
     expect(placeOf(built)?.type).toBe('fixed')
     expect(placeOf(built)).toEqual(before)
   })
