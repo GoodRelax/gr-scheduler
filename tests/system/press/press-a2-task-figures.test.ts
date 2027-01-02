@@ -4,6 +4,7 @@ import { bare, specTable } from '../../contract/spec-table'
 import { VIEWPORT, dayAxis, dayNumber, launch, openByDrop, press, readSample } from '../../use-case/uc-harness'
 import { rowOf } from '../sws-case'
 import { cancelRelayDialog } from '../relay-dialog'
+import { grsJsonFileOf, heldDocumentOf } from '../../fixtures/grs-json-file-document'
 
 test.describe.configure({ mode: 'serial', timeout: 180_000 })
 
@@ -27,7 +28,7 @@ const TASKS: Record<string, unknown>[] = [
   { uid: 7, name: 'Bar done', ...PLAN, actualStart: '2026-04-06T08:00:00', actualFinish: '2026-04-16T17:00:00', shape: 'rectangle' },
 ]
 const documentText = (): string => {
-  const d = JSON.parse(readSample('Three-Year Product Plan.json')) as { scheduleData: Record<string, any>; documentSettings: Record<string, any> }
+  const d = heldDocumentOf(JSON.parse(readSample('Three-Year Product Plan.json'))) as { scheduleData: Record<string, any>; documentSettings: Record<string, any> }
   d.scheduleData['taskGroups'] = TASKS.map((_, i) => ({ id: G(i + 1), name: `Row ${i + 1}`, siblingIndex: i, style: { color: { type: 'theme' } } }))
   d.scheduleData['tasks'] = TASKS.map((one, i) => {
     const { shape, ...rest } = one as { shape: string }
@@ -38,7 +39,7 @@ const documentText = (): string => {
   d.scheduleData['highestIssuedUid'] = 900
   d.scheduleData['project'] = { ...d.scheduleData['project'], statusDate: '2026-04-10T17:00:00' }
   d.documentSettings = { ...d.documentSettings, dayWidthPx: 30, scrollPosition: { type: 'fixed', leftEdgeDay: '2026-04-01', leftEdgeDayOffsetPercent: 0, topEdgeTaskGroupId: G(1), topEdgeTaskGroupOffsetPercent: 0 } }
-  return JSON.stringify(d)
+  return JSON.stringify(grsJsonFileOf(d))
 }
 
 let page: Page

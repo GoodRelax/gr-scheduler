@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { convertSemver1ToSemver2 } from '../../tools/grs-json-converter/semver-1-to-2.mjs'
+import { relocateSettingsInSemver2 } from '../../tools/grs-json-converter/relocate-settings-in-2.mjs'
 import { asDocument, taskRow } from '../unit/cr-646-stage'
 import { betaOpenRefusals } from '../unit/grs-json-converter/beta-opens'
 import { UTF8, shellStage } from './cr-610-file-flow-stage'
@@ -24,9 +25,11 @@ const oldDocument = (startDays: number, finishDays: number, start = START, finis
 const converted = (document: Obj) => {
   const result = convertSemver1ToSemver2(document, '2.0.0')
   if (!result.ok) throw new Error(result.message)
-  const doc = result.doc as Obj
+  const relocated = relocateSettingsInSemver2(result.doc)
+  if (!relocated.ok) throw new Error(relocated.message)
+  const doc = relocated.doc as Obj
   const { startSlopeElapsedMinutes, finishSlopeElapsedMinutes } = doc.scheduleData.tasks[0].grs
-  return { doc, notes: result.notes as string[], slopes: [startSlopeElapsedMinutes, finishSlopeElapsedMinutes] }
+  return { doc, notes: [...result.notes, ...relocated.notes], slopes: [startSlopeElapsedMinutes, finishSlopeElapsedMinutes] }
 }
 
 // Spec: IMPS-2095, IMPS-2121, JCR-32, JCR-33

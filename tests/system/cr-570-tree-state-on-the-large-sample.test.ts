@@ -2,6 +2,7 @@
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { specTable } from '../contract/spec-table'
+import { heldDocumentOf } from '../fixtures/grs-json-file-document'
 import { CLEARING_UP_MS, launchReferenceBrowser } from './live-app'
 import {
   DATE_ZOOM_IN,
@@ -371,7 +372,7 @@ test.describe('CR-570 section 9 on sample-large-erp-program.ja.xml', () => {
       expect([...new Set(showModes(held))].sort(), 'premise: all four values are held').toEqual(['automatic', 'hidden', 'hiddenUntilZoomIn', 'shown'])
       const drawn = await drawnRowIds(page)
       const body = await saveDocument(page)
-      const saved = JSON.parse(body) as { scheduleData: { taskGroups?: { id: string; showMode?: ShowMode }[] } }
+      const saved = heldDocumentOf(JSON.parse(body)) as { scheduleData: { taskGroups?: { id: string; showMode?: ShowMode }[] } }
       expect((saved.scheduleData.taskGroups ?? []).map((row) => row.showMode ?? 'automatic'), 'AT-153: the file holds each value').toEqual(showModes(held))
       await openDocument(page, 'saved.json', body)
       const reopened = await readTree(page)

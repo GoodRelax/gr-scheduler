@@ -10,6 +10,7 @@ import type { Document } from '../../src/entity/document-model/document/document
 import { estimatedFinishesOf } from '../../src/entity/document-model/schedule/delay-diagnosis'
 import { diagnoseDelay, plannedLengthMinutesOf, workingCalendarOf, type DelayDiagnosisReport, type Task } from '../../src/entity/document-model/schedule/schedule'
 import { taskGroupDocument, taskOf } from '../unit/cr-541-stage'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 import { specTable, unbroken } from './spec-table'
 
 const BD_1_TIME_LEFT =
@@ -39,7 +40,7 @@ function documentOf(name: string, one: Started): Document {
   raw['scheduleData'].tasks = [
     taskOf(UID, { name, start: one.start, finish: one.finish, actualStart: one.actualStart, actualStop: one.workedTo, grs: { taskGroupId: ROW_ID } }),
   ]
-  const decoded = documentFromJson(JSON.stringify(raw))
+  const decoded = documentFromJson(JSON.stringify(grsJsonFileOf(raw)))
   if (!decoded.ok) throw new Error(`premise: the schedule does not decode: ${JSON.stringify(decoded.faults).slice(0, 400)}`)
   return decoded.document
 }

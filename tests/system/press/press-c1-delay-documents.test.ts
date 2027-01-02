@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { VIEWPORT, enableAgentApi, launch, nextPaint, openByDrop, readDocument, readSample, settle } from '../../use-case/uc-harness'
 import { bare, specTable } from '../../contract/spec-table'
+import { grsJsonFileOf, heldDocumentOf } from '../../fixtures/grs-json-file-document'
 
 test.describe.configure({ mode: 'serial', timeout: 180_000 })
 
@@ -50,7 +51,7 @@ const lightColorOf = (id: string): string => {
 
 
 // Why: the sample GRS JSON gives the envelope; tasks, rows and the status date are each row's own.
-const SAMPLE = JSON.parse(readSample('Three-Year Product Plan.json')) as Record<string, any>
+const SAMPLE = heldDocumentOf(JSON.parse(readSample('Three-Year Product Plan.json'))) as Record<string, any>
 
 interface Row {
   readonly name: string
@@ -147,7 +148,7 @@ const documentOf = (plan: Plan): string => {
       })),
     },
   }
-  return JSON.stringify(built)
+  return JSON.stringify(grsJsonFileOf(built))
 }
 
 

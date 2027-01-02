@@ -292,13 +292,19 @@ describe('readDocumentDifferences compares two files (FR-390)', () => {
     expect([cli.files.get(PLAN), cli.files.get(EARLIER)]).toEqual([SAMPLE, earlier])
   })
 
-  it('SCN-350 tells a changed siblingIndex', async () => {
-    const siblingIndex = 99
-    const cli = cliOver({ [EARLIER]: SAMPLE, [PLAN]: withTask(LINKED_UID, (task) => ({ ...task, siblingIndex })) })
+  // Spec: SCN-350
+  it('SCN-350 tells sibling tasks written in another order as a changed siblingIndex', async () => {
+    const tasks = (JSON.parse(SAMPLE) as Document).scheduleData.tasks ?? []
+    const [first, second] = tasks.filter((task) => task.parentTaskUid === taskIn(SAMPLE, LINKED_UID)?.parentTaskUid)
+    if (first === undefined || second === undefined) throw new Error('premise: the sample holds two sibling tasks')
+    const swapped = withTasks((all) => all.map((task) => task.uid === first.uid ? second : task.uid === second.uid ? first : task))
+    const cli = cliOver({ [EARLIER]: SAMPLE, [PLAN]: swapped })
     expect(await cli.run('readDocumentDifferences', PLAN, '--beforeDocument', EARLIER)).toBe(0)
-    expect(cli.answer()['changedTasks']).toEqual([
-      { taskUid: LINKED_UID, field: 'siblingIndex', before: taskIn(SAMPLE, LINKED_UID)?.siblingIndex, after: siblingIndex },
-    ])
+    expect(cli.answer()['changedTasks']).toHaveLength(2)
+    expect(cli.answer()['changedTasks']).toEqual(expect.arrayContaining([
+      { taskUid: first.uid, field: 'siblingIndex', before: 0, after: 1 },
+      { taskUid: second.uid, field: 'siblingIndex', before: 1, after: 0 },
+    ]))
   })
 
   it('IMPS-2173, IMPS-2269: refuses an earlier file it cannot read, and never answers it as an empty document', async () => {

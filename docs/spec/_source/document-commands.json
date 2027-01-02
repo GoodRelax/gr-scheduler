@@ -1210,10 +1210,11 @@
    ],
    "carries": {
     "ja": [
-     "兄弟の並びを変える"
+     "兄弟の並びを変える",
+   "`orderedTaskGroupIds` は、同じ親を持つタスクグループを全部、1 度ずつ挙げる —— 欠けや余りのある並びは断る"
     ],
     "en": [
-     "Reorders the sibling task groups under `parentTaskGroupId` (absent: the top level) into the order given by `orderedTaskGroupIds`. The order of `orderedTaskGroupIds` becomes the `siblingIndex` of each task group, counted from 0."
+     "Reorders the sibling task groups under `parentTaskGroupId` (absent: the top level) into the order given by `orderedTaskGroupIds`. Name every task group under the parent once: GRS refuses a list that leaves out a task group or names a task group of another parent. The order of `orderedTaskGroupIds` becomes the `siblingIndex` of each task group, counted from 0."
     ]
    },
    "source": {
@@ -1431,10 +1432,13 @@
    ],
    "carries": {
     "ja": [
-     "タスクグループの親と並びを変える"
+     "タスクグループの親と並びを変える",
+   "`siblingIndex` は、動かすタスクグループを前の場所から抜いた後の並びで数える",
+     "動かすタスクグループが `Task` を代表に指すとき、`Task` の親タスクも移した先に合わせて変わる",
+     "編集できる人を限ったタスクグループに載る `Task` の親タスクは変えない（表 T-015a の `HM-12`）"
     ],
     "en": [
-     "Changes the parent and the place among the siblings of the task group `taskGroupId` to `parentTaskGroupId` (absent: top level) and `siblingIndex`. `showMode`, when given, is written too; when left out, the current value stays."
+     "Changes the parent and the place among the siblings of the task group `taskGroupId` to `parentTaskGroupId` (absent: top level) and `siblingIndex`. Count `siblingIndex` from 0 in the list without the moved task group. `showMode`, when given, is written too; when left out, the current value stays. When the moved task group represents a task and gets a different parent task group, GRS also changes the parent task (`parentTaskUid`) of the represented task. GRS looks at the new parent task group first and then at each parent task group up to the top level, and takes the first task group that represents a task: the task of the first such task group becomes the parent task. Without such a task group, the represented task has no parent task. GRS does not change the parent task of a task in a task group with `allowedEditorIds`, even when the command moves the task group."
     ]
    },
    "source": {
@@ -2216,13 +2220,14 @@
    "carries": {
     "ja": [
      "文書の見せ方（表示倍率・字の大きさ・色・時差・横のズーム・全体表示期間・表示位置・描く要素・遅延診断の設定ほか）を直す。",
+    "遅延診断の設定（`delayDiagnosisSettings`）は、`GRS JSON` のファイルと `readDocument` の答えでは `scheduleData` にある（`IMPS-2439`）。",
      "`set` は並べたプロパティを書き、`clear` は並べた任意のプロパティを消す（どちらも編集する物の中の JSON Pointer）。",
      "両方に書いたプロパティは断る。",
      "どちらにも無いプロパティは触らない。",
      "ピン止めは `pinTaskGroup` ／ `unpinTaskGroup`、表の見え方は `editTableWindow`、縦のズームは `verticalZoomIn`・`verticalZoomOut`・`verticalZoomTo` が書く。"
     ],
     "en": [
-     "Edits the document settings, which say how the schedule is shown.",
+     "Edits the document settings, which say how the schedule is shown, and delayDiagnosisSettings, which says how Delay Diagnosis judges the schedule. A GRS JSON file and the answer of readDocument hold delayDiagnosisSettings in scheduleData.",
      "`set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay unchanged.",
      "The pinned task groups are written by `pinTaskGroup` and `unpinTaskGroup`, and how a table looks by `editTableWindow`."
     ]

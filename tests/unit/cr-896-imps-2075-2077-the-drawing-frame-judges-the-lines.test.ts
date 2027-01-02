@@ -12,6 +12,7 @@ import { placedEndOf } from '../../src/entity/layout-engine/schedule-geometry/de
 import { geometryFromLayout, type DrawnDependency } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import { drawnSettingsOf } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { drawnPictureHoldOf, type DrawnPicture, type PictureInputs } from '../../src/framework/single-html-shell/drawn-picture-hold'
+import { heldDocumentOf } from '../fixtures/grs-json-file-document'
 import { SCENES, viewPlacesOf, type Scene, type ViewPlace } from './cr-896-scene'
 
 const NOTHING_CHOSEN = emptySelection()
@@ -112,7 +113,7 @@ const timesOf = (schedule: ScheduleData, times: number): ScheduleData => {
 
 // Spec: IMPS-2076
 describe('IMPS-2076 -- with ten thousand lines a frame judges only the ends in view', () => {
-  const measuring = JSON.parse(readFileSync('tests/fixtures/measuring-document.json', 'utf8')) as Document
+  const measuring = heldDocumentOf(JSON.parse(readFileSync('tests/fixtures/measuring-document.json', 'utf8'))) as Document
   const scene: Scene = { ...PINNED, schedule: timesOf(measuring.scheduleData, 20) }
   const places = viewPlacesOf(scene).filter((_place, at) => at % 8 === 0)
   const frames = framesOf(scene, places)

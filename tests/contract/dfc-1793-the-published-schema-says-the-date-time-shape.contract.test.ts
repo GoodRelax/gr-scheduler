@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest'
 
 import { documentFromJson } from '../../src/adapter/document-codec/document-codec'
 import { taskGroupDocument } from '../unit/cr-541-stage'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 import { specTable, unbroken } from './spec-table'
 
 const READ = (...parts: string[]): string => readRepoFile(join(process.cwd(), ...parts), 'utf8').replace(/\r\n/g, '\n')
@@ -105,6 +106,6 @@ describe('Chapter 6.2 (MUST NOT): the pattern is shown, not enforced, on the rea
   it('a document whose scrollDate is a date alone still opens', () => {
     const raw = taskGroupDocument([{ id: 'dddddddd-0000-4000-8000-000000000001', parentId: null }])
     raw['scheduleData'].project.startDate = '2026-04-01'
-    expect(documentFromJson(JSON.stringify(raw)).ok).toBe(true)
+    expect(documentFromJson(JSON.stringify(grsJsonFileOf(raw))).ok).toBe(true)
   })
 })

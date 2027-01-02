@@ -44,6 +44,7 @@ import { specTable } from '../contract/spec-table'
 import { validateDocument } from '../fixtures/grs-document'
 import { DEFAULT_DISPLAY_RATIO } from '../fixtures/display-scale'
 import { percentOfUid } from '../fixtures/actual-to-planned-duration-percent'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 
 const T_245 = specTable('T-245')
 
@@ -389,7 +390,7 @@ describe('表 T-245 -- the rows this file is driven by', () => {
 
 describe('the fixture these cases stand on', () => {
   it('is a `GRS JSON` document', () => {
-    const report = validateDocument(fixtureDocument())
+    const report = validateDocument(grsJsonFileOf(fixtureDocument()))
     expect(report.errors).toEqual([])
     expect(report.valid).toBe(true)
   })

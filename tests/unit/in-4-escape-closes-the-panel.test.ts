@@ -30,6 +30,7 @@ import {
 } from '../../src/framework/single-html-shell/frame-loop'
 import { bare, specTable } from '../contract/spec-table'
 import { validateDocument } from '../fixtures/grs-document'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- the fake host patches a browser global and the fixtures reach into loose shapes */
 
@@ -365,7 +366,7 @@ describe('the manuscript still says what these cases read', () => {
 
   it('the document these cases drive is a valid GRS JSON document that carries no panel width', () => {
     const made = openPanelDocument()
-    const report = validateDocument(made)
+    const report = validateDocument(grsJsonFileOf(made))
     expect(report.errors).toEqual([])
     expect(report.valid).toBe(true)
     expect((made as any).documentSettings).not.toHaveProperty('propertiesPanelWidthPx')

@@ -39,6 +39,7 @@ import {
 import { specTable, unbroken } from '../contract/spec-table'
 import { validateDocument } from '../fixtures/grs-document'
 import { DEFAULT_DISPLAY_RATIO } from '../fixtures/display-scale'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 
 const REQUIREMENTS = unbroken(
   readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'),
@@ -357,7 +358,7 @@ describe('GO-3 -- the manuscript this file is driven by', () => {
 
 describe('the fixture these cases stand on', () => {
   it('is a `GRS JSON` document on a Monday-to-Friday calendar', () => {
-    expect(validateDocument(fixtureDocument()).errors).toEqual([])
+    expect(validateDocument(grsJsonFileOf(fixtureDocument())).errors).toEqual([])
     expect(isWorkingDay(CALENDAR, dayValue('2026-04-10'))).toBe(true)
     expect(isWorkingDay(CALENDAR, dayValue('2026-04-11'))).toBe(false)
     expect(isWorkingDay(CALENDAR, dayValue('2026-04-12'))).toBe(false)

@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest'
 import { documentFromJson } from '../../src/adapter/document-codec/document-codec'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { taskGroupDocument, taskOf } from '../unit/cr-541-stage'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 import { REQUIREMENTS, shellStage } from './cr-610-file-flow-stage'
 
 const HALO_SPARES =
@@ -55,7 +56,7 @@ function shapesDocument(): Document {
     predecessorLinks: [link(2)],
     ...inGroup(4),
   })
-  const read = documentFromJson(JSON.stringify(draft))
+  const read = documentFromJson(JSON.stringify(grsJsonFileOf(draft)))
   if (!read.ok) throw new Error(`the bench document is not GRS JSON: ${JSON.stringify(read.faults)}`)
   return read.document
 }

@@ -8,10 +8,12 @@ import { notificationElement } from '../../src/framework/dom-screen-surface/noti
 import { editDocument, type DocumentCommand } from '../../src/use-case/edit-document/edit-document'
 import { importDocument } from '../../src/use-case/import-document/import-document'
 import { convertSemver1ToSemver2 } from '../../tools/grs-json-converter/semver-1-to-2.mjs'
+import { relocateSettingsInSemver2 } from '../../tools/grs-json-converter/relocate-settings-in-2.mjs'
 import { GROUP_ID, documentOf, panelOf, taskOf } from '../contract/cr-606-stage'
 import { OPEN_CHOOSER, closeImportReport, here, jsonBytes, partName, reasonWords, replaceWith, shellStage } from '../contract/cr-610-file-flow-stage'
 import { exportStage, restoreAnimationFrames } from '../contract/w3-t3-frame-stage'
 import { stage as browserStage, styleMap, type FakeElement } from '../fixtures/fake-browser'
+import { heldDocumentOf } from '../fixtures/grs-json-file-document'
 import { betaOpenRefusals } from './grs-json-converter/beta-opens'
 
 afterEach(restoreAnimationFrames)
@@ -280,17 +282,20 @@ const GROUP_NAME_NOTE = 'DATA LOSS: The converter dropped TaskGroup.allowedEdito
 
 // Spec: JCR-51, FR-073
 it('SCN-961: the converter drops the group name of a 1.x file, tells it once, makes no ID from it, and GRS opens the result', () => {
-  const plan = JSON.parse(jsonFromDocument(planOf([SYSTEM_ID, OTHER_ID], 'Old')))
+  // Why: a 1.x file holds the rows in the shape GRS holds today (CR-1003).
+  const plan = heldDocumentOf(JSON.parse(jsonFromDocument(planOf([SYSTEM_ID, OTHER_ID], 'Old'))))
   const former = { ...plan, grsJsonVersion: '1.1.0', scheduleData: { ...plan.scheduleData,
     taskGroups: plan.scheduleData.taskGroups.map((one: object) => ({ ...one, allowedEditorGroupName: 'Plan editors' })),
   } }
   const result = convertSemver1ToSemver2(former, '2.0.0')
   if (!result.ok) throw new Error(result.message)
-  const text = JSON.stringify(result.doc)
+  const relocated = relocateSettingsInSemver2(result.doc)
+  if (!relocated.ok) throw new Error(relocated.message)
+  const text = JSON.stringify(relocated.doc)
   expect(text).not.toContain('allowedEditor')
   expect(text).not.toContain('Plan editors')
   expect(result.notes.filter((one) => one.includes('allowedEditor'))).toEqual([GROUP_NAME_NOTE])
-  expect(betaOpenRefusals(result.doc)).toEqual([])
+  expect(betaOpenRefusals(relocated.doc)).toEqual([])
   const without = convertSemver1ToSemver2({ ...plan, grsJsonVersion: '1.1.0' }, '2.0.0')
   expect(without.ok && without.notes.filter((one) => one.includes('allowedEditor'))).toEqual([])
 })

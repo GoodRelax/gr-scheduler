@@ -20,6 +20,7 @@ import {
   type TableView,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { descendants, stage, styleMap, type FakeElement } from '../fixtures/fake-browser'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 import { taskGroupDocument, taskOf } from '../unit/cr-541-stage'
 import { specTable, unbroken } from './spec-table'
 import { findingReasonsInRowOrder, findingReasonRowOf } from '../../src/entity/document-model/schedule/delay-diagnosis'
@@ -233,7 +234,7 @@ function flatDocument(statusDate: string, tasks: readonly Record<string, unknown
   raw.scheduleData.project.statusDate = statusDate
   raw.scheduleData.highestIssuedUid = 1000
   raw.scheduleData.tasks = tasks.map((task) => ({ ...task, grs: { ...(task['grs'] as object), taskGroupId: TASK_GROUP } }))
-  const decoded = documentFromJson(JSON.stringify(raw))
+  const decoded = documentFromJson(JSON.stringify(grsJsonFileOf(raw)))
   if (!decoded.ok) throw new Error(`the schedule does not decode: ${JSON.stringify(decoded.faults)}`)
   return decoded.document
 }

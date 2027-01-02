@@ -6,6 +6,7 @@ import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { createServer, type ViteDevServer } from 'vite'
 import { HOST_STUB, VIEWPORT, enableAgentApi, launch, press, readDocument, savedFiles, settle, type GrsDocument } from '../use-case/uc-harness'
+import { grsJsonFileOf, heldDocumentOf } from '../fixtures/grs-json-file-document'
 
 // Spec: SCN-176, UC-018, FR-027, IMPS-2107, FR-023
 test.use({ viewport: VIEWPORT, locale: 'en-US' })
@@ -139,9 +140,9 @@ test('IMPS-2107: every one of the eight pointing values takes the renewed id', a
   const html = readRepoText('dist/index.html')
   const container = TEMPLATE_CONTAINER.exec(html)
   expect(container, 'premise: the built page holds the startup template container').not.toBeNull()
-  const template = augmented(JSON.parse(container![2]!) as GrsDocument)
+  const template = heldDocumentOf(augmented(JSON.parse(container![2]!) as GrsDocument)) as GrsDocument
   // Why: "<" is escaped so that no text inside the JSON can close the script element.
-  const templateText = JSON.stringify(template).replace(/</g, '\\u003c')
+  const templateText = JSON.stringify(grsJsonFileOf(template)).replace(/</g, '\\u003c')
   expect(validatorVerdict(templateText), 'premise: the augmented template passes the validator').toBe('passed')
 
   const folder = mkdtempSync(join(tmpdir(), 'grs-scn-176-'))

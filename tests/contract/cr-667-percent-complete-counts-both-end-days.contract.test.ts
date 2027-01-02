@@ -19,6 +19,7 @@ import { blankTaskStyle, workingCalendarOf } from '../../src/entity/document-mod
 import { actualToPlannedDurationPercent } from '../../src/use-case/edit-document/actual-to-planned-duration-percent'
 import { regionsFromScreen, type ScreenEnvironment } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { emptyScreenSession, type ScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 
 import { bare, specTable, unbroken } from './spec-table'
 
@@ -138,7 +139,7 @@ const CASES: readonly Case[] = [
 
 
 const documentText = (tasks: readonly Record<string, unknown>[]): string =>
-  JSON.stringify({
+  JSON.stringify(grsJsonFileOf({
     '$schema': TEMPLATE['$schema'],
     grsJsonVersion: TEMPLATE['grsJsonVersion'],
     scheduleData: {
@@ -151,7 +152,7 @@ const documentText = (tasks: readonly Record<string, unknown>[]): string =>
     },
     documentSettings: TEMPLATE['documentSettings'],
     documentStamp: TEMPLATE['documentStamp'],
-  })
+  }))
 
 function readDocument(): Document {
   const read = documentFromJson(documentText(CASES.map((one) => one.row)), TEMPLATE['grsJsonVersion'] as string)

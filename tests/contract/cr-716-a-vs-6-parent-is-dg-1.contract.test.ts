@@ -8,6 +8,7 @@ import * as scheduleEntry from '../../src/entity/document-model/schedule/schedul
 import { delayDiagnosisReportRows, type DelayDiagnosisReport } from '../../src/entity/document-model/schedule/schedule'
 import { specTable, unbroken } from './spec-table'
 import { REQUIREMENTS, taskGroupDocument, taskOf } from '../unit/cr-541-stage'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 import { findingReasonRowOfName, markRowOfName } from './cr-919-rows-of-names'
 
 type Loose = Record<string, unknown>
@@ -50,7 +51,7 @@ function documentOf(rows: readonly Row[], tolerance: number): Document {
   raw.scheduleData.tasks = rows.flatMap((row) =>
     row.tasks.map((task) => ({ ...task, grs: { ...(task['grs'] as object), taskGroupId: idOf(row.id) } })),
   )
-  const decoded = documentFromJson(JSON.stringify(raw))
+  const decoded = documentFromJson(JSON.stringify(grsJsonFileOf(raw)))
   if (!decoded.ok) throw new Error(`the schedule does not decode: ${JSON.stringify(decoded.faults)}`)
   return decoded.document
 }
@@ -137,7 +138,7 @@ describe('CR-716 -- the sentences these cases are driven by', () => {
   })
 
   it.each([
-    '`GRS` は、表 T-311 の `VS-6` が許す日数を、文書の `documentSettings.delayDiagnosisSettings.parentTaskProgressToleranceWorkingDays`（`_assets/tbl-settings.md` の 表 T-202 の `S-487`）とすること。',
+    '`GRS` は、表 T-311 の `VS-6` が許す日数を、文書の `documentSettings.delayDiagnosisSettings.parentTaskProgressToleranceWorkingDays`（`_assets/tbl-settings.md` の 表 T-202 の `S-487`、`GRS JSON` のファイルでの置き場は `spec-ch6-7.md` の 表 T-776 の `IMPS-2439`）とすること。',
     '各 `Task` の進捗ステータスマークを 表 T-315 の状態のうち優先順の最も高いもので描くこと。',
     '紫を最上位に置くのは、信用できない数字の上に出た赤や `!!` は誤りでありうるからである。',
     '親の進み具合の点が配下の点から外れる疑義（表 T-311 の `VS-6`）も紫に入れる',

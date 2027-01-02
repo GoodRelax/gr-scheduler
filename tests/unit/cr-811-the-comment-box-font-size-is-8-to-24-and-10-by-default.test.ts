@@ -17,6 +17,7 @@ import { editAnnotation } from '../../src/use-case/edit-document/edit-annotation
 import { commandsOf, commentBoxOf, documentOf, fieldOf, panelOf, itemOf, propertyLabelOf } from '../contract/cr-606-stage'
 import { specTable, unbroken } from '../contract/spec-table'
 import { DEFAULT_DISPLAY_RATIO } from '../fixtures/display-scale'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 import { minorAfter } from '../fixtures/grs-json-version'
 import { shownAsSvg } from '../beneath-picture-svg'
 
@@ -323,7 +324,7 @@ describe(`FR-097: ${RANGE_IS_S_624}`, () => {
 
   it('a stored 30 and a stored 5 are refused on open (RS-25), at the size pointer', () => {
     for (const stored of [30, 5]) {
-      const read = documentFromJson(JSON.stringify(fixtureDocument({ notes: [{ fontSizePx: stored }] })))
+      const read = documentFromJson(JSON.stringify(grsJsonFileOf(fixtureDocument({ notes: [{ fontSizePx: stored }] }))))
       expect(read.ok, `stored ${stored}`).toBe(false)
       if (read.ok) continue
       expect(read.reason, `stored ${stored}`).toBe('RS-25')
@@ -334,7 +335,7 @@ describe(`FR-097: ${RANGE_IS_S_624}`, () => {
   // Why: with no clamp on read (JDG-4120), the bounds themselves are what opens: read and drawn as they stand.
   it('a box read holding the bound itself has the same body as a box built with the bound', () => {
     for (const bound of [HIGH, LOW]) {
-      const read = documentFromJson(JSON.stringify(fixtureDocument({ notes: [{ fontSizePx: bound }] })))
+      const read = documentFromJson(JSON.stringify(grsJsonFileOf(fixtureDocument({ notes: [{ fontSizePx: bound }] }))))
       if (!read.ok) throw new Error(`bound ${bound} refused: ${JSON.stringify(read.faults)}`)
       expect(drawnNote(stageOf(read.document).loop).body, `bound ${bound}`).toEqual(drawnNote(stage({ notes: [{ fontSizePx: bound }] }).loop).body)
     }
@@ -494,7 +495,7 @@ describe('GRS JSON read: a comment box missing style.font.sizePx gets nothing ad
     const document = JSON.parse(JSON.stringify(fixtureDocument())) as Record<string, any>
     for (const note of document['scheduleData']['commentBoxes'] as Record<string, any>[]) delete note['style']['font']['sizePx']
     if (schemaVersion !== undefined) document['grsJsonVersion'] = schemaVersion
-    return JSON.stringify(document)
+    return JSON.stringify(grsJsonFileOf(document))
   }
 
   // Why: CR-905; a semver build has no older minor below 1.0.0, so the second case is the next minor.
@@ -518,12 +519,12 @@ describe('GRS JSON read: a comment box missing style.font.sizePx gets nothing ad
 
   it('a stored size inside the range is read as it stands, and one outside it is refused on open (not drawn clamped)', () => {
     for (const size of [8, 24, 14]) {
-      const read = documentFromJson(JSON.stringify(fixtureDocument({ notes: [{ fontSizePx: size }] })))
+      const read = documentFromJson(JSON.stringify(grsJsonFileOf(fixtureDocument({ notes: [{ fontSizePx: size }] }))))
       if (!read.ok) throw new Error(`size ${size} refused: ${JSON.stringify(read.faults)}`)
       expect(storedSize(read.document), `size ${size}`).toBe(size)
     }
     for (const size of [30, 5]) {
-      const read = documentFromJson(JSON.stringify(fixtureDocument({ notes: [{ fontSizePx: size }] })))
+      const read = documentFromJson(JSON.stringify(grsJsonFileOf(fixtureDocument({ notes: [{ fontSizePx: size }] }))))
       expect(read.ok, `size ${size}`).toBe(false)
       if (!read.ok) expect(read.reason, `size ${size}`).toBe('RS-25')
     }

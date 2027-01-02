@@ -31,7 +31,7 @@ import {
 } from '../../use-case/edit-document/edit-document'
 import { delayDiagnosisOf } from '../../use-case/diagnose-delay/diagnose-delay'
 import * as DocumentCodec from '../document-codec/document-codec'
-import { jsonFromDocument, mspdiFromDocument, type WrittenVersions } from '../document-codec/document-codec'
+import { mspdiFromDocument, type GrsJsonDocument, type WrittenVersions } from '../document-codec/document-codec'
 import {
   delayFixColumnHeadings,
   delayReportColumnHeadings,
@@ -101,7 +101,7 @@ export function frozenCopy<TValue>(value: TValue, dropped: ReadonlySet<string> =
 }
 
 /** @purity pure */
-function scheduleOfTasks(schedule: ScheduleData, taskUids: readonly number[]): ScheduleData {
+function scheduleOfTasks(schedule: GrsJsonDocument['scheduleData'], taskUids: readonly number[]): GrsJsonDocument['scheduleData'] {
   const named = new Set(taskUids)
   const isNamed = (uid: number | undefined): boolean => uid !== undefined && named.has(uid)
   const { tasks, assignments, baselineTasks, ...rest } = schedule
@@ -128,7 +128,7 @@ function keptPartsOf<T extends object>(value: T, parts: readonly string[], kept:
 }
 
 /** @purity pure */
-export function documentPartsOf(document: Document, parts: unknown): Document {
+export function documentPartsOf(document: GrsJsonDocument, parts: unknown): GrsJsonDocument {
   const named = namesOf(parts)
   if (named.length === 0) return document
   return { ...keptPartsOf(document, named, KEPT_DOCUMENT_PARTS), scheduleData: keptPartsOf(document.scheduleData, named, KEPT_DOCUMENT_PARTS) }
@@ -145,8 +145,10 @@ export function diagnosticsPartsOf(diagnostics: DelayDiagnosisReport, parts: unk
   return Object.fromEntries(Object.entries(kept).map(([key, value]) => [key, Array.isArray(value) ? value.slice(0, limit) : value])) as DelayDiagnosisReport
 }
 
+// Spec: AM-3, IMPS-2438
 /** @purity pure */
-export function documentAsRead(document: Document, includesPassthrough: unknown, taskUids: unknown): Document {
+export function documentAsRead(held: Document, includesPassthrough: unknown, taskUids: unknown): GrsJsonDocument {
+  const document = DocumentCodec.grsJsonDocumentOf(held)
   const isNarrowed = Array.isArray(taskUids) && taskUids.length > 0
   const narrowed = isNarrowed ? { ...document, scheduleData: scheduleOfTasks(document.scheduleData, taskUids as readonly number[]) } : document
   return frozenCopy(narrowed, includesPassthrough === true ? NO_DROPPED_KEYS : PASSTHROUGH_KEYS)
@@ -321,7 +323,7 @@ type HandedReading =
       readonly document: Document
       readonly isNewerFormat: boolean
     }
-  | { readonly ok: false; readonly reason: RefusalReason; readonly what: string; readonly faults: readonly DocumentCodec.JsonFault[] }
+  | { readonly ok: false; readonly reason: RefusalReason; readonly what: string; readonly faults: readonly DocumentCodec.JsonFault[]; readonly ruleFaults?: readonly DocumentCodec.FileRuleFault[] }
 
 type HandedText =
   | { readonly ok: true; readonly json: string }
@@ -351,7 +353,7 @@ export function handedDocument(
   }
   const faults = read.faults.map((one) => `${one.at} ${one.what}`).join('; ') || `grsJsonVersion is newer than ${greatestKnownSchemaVersion}, the newest version this GRS knows`
   const what = `the codec refused it (${REASON_OF_CODEC_REFUSAL[read.reason]}): ${faults}`
-  return { ok: false, reason: REASON_OF_CODEC_REFUSAL[read.reason], what, faults: read.faults }
+  return { ok: false, reason: REASON_OF_CODEC_REFUSAL[read.reason], what, faults: read.faults, ...(read.ruleFaults === undefined ? {} : { ruleFaults: read.ruleFaults }) }
 }
 
 const REASON_OF_CODEC_REFUSAL: Readonly<Record<CodecRefusalReason, RefusalReason>> = {
@@ -359,6 +361,10 @@ const REASON_OF_CODEC_REFUSAL: Readonly<Record<CodecRefusalReason, RefusalReason
   'RS-64': 'grsJsonVersionTooNew',
   'RS-91': 'grsJsonVersionTooOld',
   'RS-120': 'documentInvalid',
+  'IV-5': 'documentInvalid',
+  'IV-26': 'documentInvalid',
+  'IV-27': 'documentInvalid',
+  'IV-28': 'documentInvalid',
 }
 
 /** @purity pure */
@@ -373,12 +379,13 @@ function textOfHanded(handed: ImportSource): HandedText {
     : { ok: false, what: NONE_OF_THE_SHAPES }
 }
 
-// Why: caught despite ST-7: a handed value may hold a cycle or a bigint, and writing either
-// as JSON throws, which FR-028 forbids passing on.
+// Spec: IMPS-2438
+// Why: a handed document is already in the shape of the file, so it is written as it stands.
+// Why: caught despite ST-7: a cycle or a bigint throws here, which FR-028 forbids passing on.
 /** @purity pure */
 function serializedDocument(value: object): HandedText {
   try {
-    return { ok: true, json: jsonFromDocument(value as Document) }
+    return { ok: true, json: JSON.stringify(value) }
   } catch (thrown) {
     const what = `the handed document cannot be written as JSON: ${messageOf(thrown)}`
     return { ok: false, what }
@@ -479,7 +486,7 @@ export function mspdiOfSnapshot(snapshot: AgentSnapshot): string {
 }
 
 /** @purity pure */
-export function documentFaultOf(refusal: InvariantRefusal): NonNullable<Refusal['documentFaults']>[number] {
+export function documentFaultOf(refusal: Pick<InvariantRefusal, 'rule' | 'at' | 'what'>): NonNullable<Refusal['documentFaults']>[number] {
   return { jsonPointer: refusal.at, reason: reasonOfInvariant(refusal.rule), message: refusal.what }
 }
 

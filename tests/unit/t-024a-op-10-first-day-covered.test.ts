@@ -18,6 +18,7 @@ import { specTable } from '../contract/spec-table'
 import { settingNumber } from '../fixtures/setting-number'
 import { displayRatioAt } from '../fixtures/display-scale'
 import { validateDocument } from '../fixtures/grs-document'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
 import { shownAsSvg } from '../beneath-picture-svg'
 
@@ -237,7 +238,7 @@ describe('表 T-024a OP-10 -- the manuscript this file is driven by', () => {
 // Spec: OP-10
 describe('the fixture these cases stand on', () => {
   it('is a `GRS JSON` document', () => {
-    const report = validateDocument(documentOf())
+    const report = validateDocument(grsJsonFileOf(documentOf()))
     expect(report.errors).toEqual([])
     expect(report.valid).toBe(true)
   })
@@ -379,9 +380,9 @@ describe('OP-10 -- a document that holds no `Task`', () => {
     })
 
   it('is a `GRS JSON` document, so the cases below are about the row and not the shape', () => {
-    expect(validateDocument(emptyOfTasks())).toMatchObject({ valid: true, errors: [] })
-    // Why: a file must hold a task group (CR-974, IV-20); the missing task groups are the one way this document departs from a file.
-    expect(validateDocument(nothingDrawn()).errors).toEqual(["/scheduleData must have required property 'taskGroups'"])
+    expect(validateDocument(grsJsonFileOf(emptyOfTasks()))).toMatchObject({ valid: true, errors: [] })
+    // Why: a file must hold a task group (CR-974, IV-20); the missing task groups and their tree are the one way this document departs from a file.
+    expect(validateDocument(grsJsonFileOf(nothingDrawn())).errors).toEqual(["/scheduleData must have required property 'taskGroupTree'", "/scheduleData must have required property 'taskGroups'"])
   })
 
   it('still boots and still draws a frame', () => {

@@ -55,6 +55,7 @@ import {
 import { frameLoop } from '../../src/framework/single-html-shell/frame-loop'
 import { DEFAULT_TASK_GROUP_NAME } from '../../src/adapter/screen-renderer/screen-renderer'
 import { bare, specTable, unbroken } from '../contract/spec-table'
+import { grsJsonFileOf, heldDocumentOf } from '../fixtures/grs-json-file-document'
 
 const LAST_SAVED_AT = '2026-10-03T09:00:00'
 
@@ -121,7 +122,7 @@ const TEMPLATE_PATH = join(
   'single-html-shell',
   'startup-template.json',
 )
-const TEMPLATE = JSON.parse(readRepoFile(TEMPLATE_PATH, 'utf8')) as Record<string, unknown>
+const TEMPLATE = heldDocumentOf(JSON.parse(readRepoFile(TEMPLATE_PATH, 'utf8'))) as Record<string, unknown>
 
 type Loose = Record<string, unknown>
 
@@ -612,7 +613,8 @@ describe('AM-3 to AM-5 -- AG-4, a frozen copy in both of its words', () => {
     // Why: carry and carryElements are left out unless asked for, so ask for them to compare the whole (see AM-3)
     const read = one.api.readDocument(true, [], [])
 
-    expect(read).toEqual(one.document)
+    // Why: IMPS-2438: the answer has the shape of a file, not the shape GRS holds.
+    expect(read).toEqual(grsJsonFileOf(one.document))
     expect(sharesNothingWith(read, one.document)).toBe(true)
   })
 
@@ -1064,7 +1066,7 @@ describe('AM-11 exportJson -- AG-7 and the round trip', () => {
 
     expect(read.ok, JSON.stringify(read.ok ? [] : read.faults)).toBe(true)
     // Why: the whole document, so carry and carryElements are asked for (see AM-3)
-    if (read.ok) expect(read.document).toEqual(one.api.readDocument(true, [], []))
+    if (read.ok) expect(grsJsonFileOf(read.document)).toEqual(one.api.readDocument(true, [], []))
   })
 
   it('writes the document as it now stands, not as it stood at install', () => {
@@ -1238,7 +1240,7 @@ describe('the boundaries -- empty, one, and the bound itself', () => {
     expect(one.api.readDocument(false, [], []).scheduleData.tasks ?? []).toEqual([])
     const read = documentFromJson(exported(one.api.exportJson()))
     expect(read.ok, JSON.stringify(read.ok ? [] : read.faults)).toBe(true)
-    if (read.ok) expect(read.document).toEqual(one.api.readDocument(true, [], []))
+    if (read.ok) expect(grsJsonFileOf(read.document)).toEqual(one.api.readDocument(true, [], []))
   })
 
   it('AM-16 refuses over an empty schedule, because no uid names a task there', () => {

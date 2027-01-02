@@ -8,6 +8,7 @@ import { pathToFileURL } from 'node:url'
 import { specTable, type SpecTable } from '../contract/spec-table'
 import { holdsClockReading } from '../fixtures/clock-reading'
 import { DEFAULT_DISPLAY_SCALE, displayRatioAt } from '../fixtures/display-scale'
+import { heldDocumentOf } from '../fixtures/grs-json-file-document'
 import { afterPaint, settledShape } from './after-paint'
 import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
 import { acceptExportLimitations } from '../use-case/uc-harness'
@@ -1726,13 +1727,12 @@ test('DFC-24: a fit throws away what a person folded, and the task groups it lan
       }
     })
 
-  const foldedShowModes = async (): Promise<string[]> =>
-    page.evaluate(() => {
-      const api = (window as unknown as { grSchedulerAgentApi: { readDocument(): { scheduleData: { taskGroups?: { id: string; showMode?: string }[] } } } }).grSchedulerAgentApi
-      return (api.readDocument().scheduleData.taskGroups ?? [])
-        .filter((one) => one.showMode === 'shown' || one.showMode === 'hiddenUntilZoomIn')
-        .map((one) => `${one.id}:${String(one.showMode)}`)
-    })
+  const foldedShowModes = async (): Promise<string[]> => {
+    const held = heldDocumentOf(await page.evaluate(() => (window as unknown as { grSchedulerAgentApi: { readDocument(): object } }).grSchedulerAgentApi.readDocument()))
+    return ((held.scheduleData.taskGroups ?? []) as { id: string; showMode?: string }[])
+      .filter((one) => one.showMode === 'shown' || one.showMode === 'hiddenUntilZoomIn')
+      .map((one) => `${one.id}:${String(one.showMode)}`)
+  }
 
   const before = await firstTaskGroup()
   expect(before, 'the task group panel drew no task groups to fold').not.toBeNull()

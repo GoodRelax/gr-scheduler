@@ -20,6 +20,7 @@ import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-set
 import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
 import { frameLoop, type FrameEnvironment, type FrameLoop } from '../../src/framework/single-html-shell/frame-loop'
 import { byRole, selfAndDescendants, surfaceOf, wire, type FakeElement, type FakeEvent, type Stage } from '../fixtures/fake-browser'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 import { bare, specTable, unbroken } from './spec-table'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
@@ -67,7 +68,7 @@ function taskOf(uid: number, taskGroupId: string): Record<string, unknown> {
 function sceneOf(): Document {
   const rows = [A, B]
   const { statusDate: _statusDate, ...project } = structuredClone(TEMPLATE.scheduleData.project)
-  const text = JSON.stringify({
+  const text = JSON.stringify(grsJsonFileOf({
     $schema: TEMPLATE['$schema'],
     grsJsonVersion: BUILT_VERSION,
     scheduleData: {
@@ -90,7 +91,7 @@ function sceneOf(): Document {
       verticalZoom: { ratio: 1 },
     },
     documentStamp: structuredClone(TEMPLATE.documentStamp),
-  })
+  }))
   const read = documentFromJson(text)
   if (!read.ok) throw new Error(`the case document is not GRS JSON: ${JSON.stringify(read.faults)}`)
   return read.document

@@ -43,6 +43,7 @@ import {
 } from '../../src/framework/single-html-shell/frame-loop'
 import { bare, specTable, type SpecRow, type SpecTable } from '../contract/spec-table'
 import { validateDocument } from '../fixtures/grs-document'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- the fakes stand in for host objects the types close */
 
@@ -567,7 +568,7 @@ async function openAFile(
   loop.receiveInput(SK_10)
   pane.runAnimationFrames()
   await settle()
-  files.handOver(JSON.stringify(incoming), 'there.json')
+  files.handOver(JSON.stringify(grsJsonFileOf(incoming)), 'there.json')
   await settle()
   pane.runAnimationFrames()
 }
@@ -581,7 +582,7 @@ afterEach(() => {
 describe('the documents these cases drive', () => {
   it('are valid GRS JSON documents', () => {
     for (const document of [here(), here(null), there()]) {
-      const report = validateDocument(document)
+      const report = validateDocument(grsJsonFileOf(document))
       expect(report.errors).toEqual([])
       expect(report.valid).toBe(true)
     }
@@ -1116,7 +1117,7 @@ describe('CS-4 -- what the screen does while the person is being waited on', () 
     await settle()
     const beforeTheAnswer = screen.screens()
 
-    files.handOver(JSON.stringify(there()), 'there.json')
+    files.handOver(JSON.stringify(grsJsonFileOf(there())), 'there.json')
     await settle()
     pane.runAnimationFrames()
 

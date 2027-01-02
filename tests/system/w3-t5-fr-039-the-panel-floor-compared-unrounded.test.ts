@@ -8,6 +8,7 @@ import { join } from 'node:path'
 
 import { bare, specTable, unbroken } from '../contract/spec-table'
 import { answerConfirmation, enableAgentApi, readDocument, settle } from '../use-case/uc-harness'
+import { grsJsonFileOf, heldDocumentOf } from '../fixtures/grs-json-file-document'
 import { afterPaint } from './after-paint'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
@@ -170,10 +171,10 @@ for (const { displayScale, governs } of CASES) {
       const page = await context.newPage()
       await launch(page)
       await enableAgentApi(page)
-      const root = JSON.parse(TEMPLATE_TEXT) as Record<string, any>
+      const root = heldDocumentOf(JSON.parse(TEMPLATE_TEXT)) as Record<string, any>
       root['documentSettings'][PANEL_WIDTH_KEY] = STORED
       root['documentSettings'][DISPLAY_SCALE_KEY] = storedRatio
-      await openByDrop(page, JSON.stringify(root))
+      await openByDrop(page, JSON.stringify(grsJsonFileOf(root)))
       const panel = await page.locator('[data-role="Task Group Panel"]').boundingBox()
       expect(panel?.width ?? 0, 'premise: the panel is drawn at S-79 times the drawn ratio').toBeCloseTo(drawnAtPress, 2)
       const start = { x: Math.round((panel?.x ?? 0) + (panel?.width ?? 0)), y: Math.round((panel?.y ?? 0) + 300) }

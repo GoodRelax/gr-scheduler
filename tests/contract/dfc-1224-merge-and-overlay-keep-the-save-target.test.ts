@@ -29,6 +29,7 @@ import {
   type FrameEnvironment,
   type FrameLoop,
 } from '../../src/framework/single-html-shell/frame-loop'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 
 const LAST_SAVED_AT = '2026-10-03T09:00:00'
 
@@ -279,7 +280,7 @@ describe('DFC-1224 -- only a replace makes the chosen file the save target', () 
   })
 
   it('IC-72: after a merge, SK-11 writes the previous save target, not the chosen file', async () => {
-    const chosen = recordingHandle(CHOSEN_FILE_NAME, JSON.stringify(there()))
+    const chosen = recordingHandle(CHOSEN_FILE_NAME, JSON.stringify(grsJsonFileOf(there())))
     const { built, saveTo } = await savedThenChosen(chosen)
     await built.take(OPEN_CHOOSER, 'IC-72')
     expect((built.loop.document().scheduleData.tasks ?? []).length, 'the merge never landed').toBeGreaterThan(2)
@@ -291,7 +292,7 @@ describe('DFC-1224 -- only a replace makes the chosen file the save target', () 
   })
 
   it('IC-73: after an overlay, SK-11 writes the previous save target, not the chosen file', async () => {
-    const chosen = recordingHandle(CHOSEN_FILE_NAME, JSON.stringify(overlapping()))
+    const chosen = recordingHandle(CHOSEN_FILE_NAME, JSON.stringify(grsJsonFileOf(overlapping())))
     const { built, saveTo } = await savedThenChosen(chosen)
     await built.take(OPEN_CHOOSER, 'IC-73')
     expect((built.loop.document().scheduleData.baselineTasks ?? []).length, 'the overlay never landed').toBeGreaterThan(0)
@@ -303,7 +304,7 @@ describe('DFC-1224 -- only a replace makes the chosen file the save target', () 
   })
 
   it('IC-52: closing U-56 unanswered leaves the save target where it was', async () => {
-    const chosen = recordingHandle(CHOSEN_FILE_NAME, JSON.stringify(there()))
+    const chosen = recordingHandle(CHOSEN_FILE_NAME, JSON.stringify(grsJsonFileOf(there())))
     const { built, saveTo } = await savedThenChosen(chosen)
     await built.take(OPEN_CHOOSER, 'IC-52')
 
@@ -325,7 +326,7 @@ describe('DFC-1224 -- only a replace makes the chosen file the save target', () 
 
   // Spec: IMPS-971
   it('IC-72 with no save target yet: SK-11 asks for a file instead of writing the chosen one', async () => {
-    const chosen = recordingHandle(CHOSEN_FILE_NAME, JSON.stringify(there()))
+    const chosen = recordingHandle(CHOSEN_FILE_NAME, JSON.stringify(grsJsonFileOf(there())))
     const saveTo = recordingHandle(SAVED_FILE_NAME, '')
     const built = await stage(saveTo, chosen)
     await built.press(SK_10)
@@ -339,7 +340,7 @@ describe('DFC-1224 -- only a replace makes the chosen file the save target', () 
   })
 
   it('IC-71: a replace makes the chosen file the save target', async () => {
-    const chosen = recordingHandle(CHOSEN_FILE_NAME, JSON.stringify(there()))
+    const chosen = recordingHandle(CHOSEN_FILE_NAME, JSON.stringify(grsJsonFileOf(there())))
     const { built, saveTo } = await savedThenChosen(chosen)
     await built.take(OPEN_CHOOSER, 'IC-71')
     if (built.confirmation() !== null) await built.take(CONFIRMATION, null, PROCEED_ANSWER)

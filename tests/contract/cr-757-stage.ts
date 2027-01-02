@@ -30,6 +30,7 @@ import type {
 } from '../../src/use-case/apply-document-change/apply-document-change'
 import { redoEdit } from '../../src/use-case/redo-edit/redo-edit'
 import { undoEdit } from '../../src/use-case/undo-edit/undo-edit'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 import { bare, specTable, unbroken } from './spec-table'
 import { readStateMachineView } from './state-machine-manuscript'
 
@@ -290,7 +291,7 @@ export function documentOf(spec: DocumentSpec): Document {
       ),
     },
   }
-  const opened = documentFromJson(JSON.stringify(raw), BUILT_VERSION)
+  const opened = documentFromJson(JSON.stringify(grsJsonFileOf(raw)), BUILT_VERSION)
   if (!opened.ok) throw new Error(`the bench document is refused: ${JSON.stringify(opened.faults)}`)
   return opened.document
 }

@@ -27,6 +27,7 @@ import {
 } from '../../src/framework/file-system-access-file-store/file-system-access-file-store'
 import { frameLoop, type FrameLoop } from '../../src/framework/single-html-shell/frame-loop'
 import { pointerOf, REQUIREMENTS, taskGroupDocument, SCREEN } from '../unit/cr-541-stage'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 import { bare, specTable, unbroken } from './spec-table'
 
 const LAST_SAVED_AT = '2026-10-03T09:00:00'
@@ -114,7 +115,7 @@ const titleOf = (document: Document): unknown =>
   (document as unknown as { scheduleData: { project: { title: unknown } } }).scheduleData.project.title
 
 const UTF8 = new TextEncoder()
-const jsonBytes = (document: Document): Uint8Array => UTF8.encode(JSON.stringify(document))
+const jsonBytes = (document: Document): Uint8Array => UTF8.encode(JSON.stringify(grsJsonFileOf(document)))
 
 const bufferOf = (bytes: Uint8Array): ArrayBuffer => {
   const copy = new ArrayBuffer(bytes.byteLength)

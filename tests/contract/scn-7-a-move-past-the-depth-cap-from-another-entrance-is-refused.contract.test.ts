@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { installAgentApi } from '../../src/adapter/agent-api-endpoint/agent-api-endpoint'
 import { documentFromJson, jsonFromDocument } from '../../src/adapter/document-codec/document-codec'
 import type { Document } from '../../src/entity/document-model/document/document'
+import { grsJsonFileOf, heldDocumentOf } from '../fixtures/grs-json-file-document'
 import { S_125 } from './cr-774-stage'
 import { BUILT_VERSION } from './cr-731-stage'
 import { oneTaskGroupDocument, shellStage } from './cr-610-file-flow-stage'
@@ -25,7 +26,7 @@ const TREE: readonly (readonly [string, string | null])[] = [
 ]
 
 function scenarioDocument(): Document {
-  const base = JSON.parse(jsonFromDocument(oneTaskGroupDocument('SCN-7', idOf('A2'), 1))) as Record<string, any>
+  const base = heldDocumentOf(JSON.parse(jsonFromDocument(oneTaskGroupDocument('SCN-7', idOf('A2'), 1)))) as Record<string, any>
   base['scheduleData'].taskGroups = TREE.map(([name, parent]) => ({
     id: idOf(name),
     name,
@@ -33,7 +34,7 @@ function scenarioDocument(): Document {
     showMode: 'automatic',
     ...(parent === null ? {} : { parentTaskGroupId: idOf(parent) }),
   }))
-  const read = documentFromJson(JSON.stringify(base))
+  const read = documentFromJson(JSON.stringify(grsJsonFileOf(base)))
   if (!read.ok) throw new Error(`the SCN-7 document is not GRS JSON: ${JSON.stringify(read.faults)}`)
   return read.document
 }

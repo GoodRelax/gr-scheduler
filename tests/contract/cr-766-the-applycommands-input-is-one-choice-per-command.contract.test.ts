@@ -119,7 +119,19 @@ function asCommandReads(shape: Json): Json {
   return { ...shape, pattern: COMMAND_READS[pattern] }
 }
 
+// Spec: IMPS-2435, IMPS-2436
+// Why: a column whose onlyIn is memory is absent from the document schema, so erd.json alone holds its shape.
+const COLUMNS_ONLY_IN_MEMORY: ReadonlyMap<string, Json> = new Map(
+  (JSON.parse(readRepoFile(join(ROOT, 'docs', 'spec', '_source', 'erd.json'), 'utf8')) as {
+    entities: { name: string; columns?: { name: string; onlyIn?: string; schema?: Json }[] }[]
+  }).entities.flatMap((entity) =>
+    (entity.columns ?? []).filter((column) => column.onlyIn === 'memory').map((column) => [`${entity.name}.${column.name}`, column.schema ?? {}] as const),
+  ),
+)
+
 function columnSchema(writes: string): Json {
+  const onlyInMemory = COLUMNS_ONLY_IN_MEMORY.get(writes)
+  if (onlyInMemory !== undefined) return onlyInMemory
   const [entity = '', ...path] = writes.split('.')
   if (path.length === 0) return SETTING_DEFS[writes] ?? {}
   let node: Json = entity === 'ScheduleData' ? DOCUMENT_SCHEMA.properties.scheduleData : (ENTITY_DEFS[entity] ?? {})
@@ -261,6 +273,7 @@ describe('a value that writes a document column takes that column\'s shape in th
   it.each(pointing.map(([name, path, value]) => [`${name}.${path.join('.')}`, value.writes, name, path, value] as const))(
     '%s takes the shape of %s',
     (_label, writes, name, path, value) => {
+      expect(columnSchema(writes ?? ''), `premise: ${writes} has a shape`).not.toEqual({})
       let node: Json = alternativesOf(name)[0] ?? {}
       for (const step of path) node = propertiesOf(node)[step] ?? {}
       expect(essence(node)).toEqual(asCommandReads(essence(columnSchema(writes ?? ''), value.nonNull)))

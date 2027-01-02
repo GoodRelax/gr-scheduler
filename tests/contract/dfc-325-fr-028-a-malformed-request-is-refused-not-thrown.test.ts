@@ -25,6 +25,7 @@ import type {
 } from '../../src/use-case/apply-document-change/apply-document-change'
 import { specTable, unbroken } from './spec-table'
 import { DEFAULT_TASK_GROUP_NAME } from '../../src/adapter/screen-renderer/screen-renderer'
+import { heldDocumentOf } from '../fixtures/grs-json-file-document'
 
 
 // Spec: IMPS-1057
@@ -45,12 +46,12 @@ const AGENT_API_MEMBERS = unbroken(readRepoFile(
 ))
 
 
-const TEMPLATE = JSON.parse(
+const TEMPLATE = heldDocumentOf(JSON.parse(
   readRepoFile(
     join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'),
     'utf8',
   ),
-) as Document
+)) as Document
 
 const STARTING_STAMP = {
   scheduleDataUpdatedAt: '2026-08-19T10:00:00Z',

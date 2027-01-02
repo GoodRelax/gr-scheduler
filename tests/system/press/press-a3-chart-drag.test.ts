@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { specTable } from '../../contract/spec-table'
 import { shownCursorAt } from '../live-app'
 import { VIEWPORT, answerConfirmation, dayAxis, dayNumber, enableAgentApi, figureBox, launch, openByDrop, press, readDocument, settle, type Box } from '../../use-case/uc-harness'
+import { grsJsonFileOf } from '../../fixtures/grs-json-file-document'
 
 // Spec: S-584
 const firstNumberOf = (table: string, id: string): number => Number((specTable(table).rows.find((one) => one.id === id)?.cells.find((cell) => /^[\d.]+$/.test(cell.trim().replace(/`/g, ''))) ?? 'NaN').replace(/`/g, ''))
@@ -517,7 +518,7 @@ test('DFC-2410: in a document with no view place, a plain wheel keeps the drawn 
   // Why: the Agent API cannot clear the view place, so the same document is opened again without it (OP-10).
   const held = (await readDocument(page)) as unknown as { documentSettings: Record<string, unknown> }
   delete held.documentSettings['scrollPosition']
-  await openByDrop(page, 'press-a3-2410.json', JSON.stringify(held))
+  await openByDrop(page, 'press-a3-2410.json', JSON.stringify(grsJsonFileOf(held)))
   const readView = async (): Promise<{ perDay: number; rows: string[] }> => {
     const ticks = await page.evaluate(() =>
       [...document.querySelectorAll('[data-figure*="-tick-"]')].map((e) => ({ day: Number((e.getAttribute('data-figure') ?? '').split('-tick-')[1]), x: e.getBoundingClientRect().x })).filter((t) => Number.isFinite(t.day)).sort((a, b) => a.day - b.day),

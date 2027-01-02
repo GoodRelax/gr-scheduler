@@ -6,6 +6,7 @@ import { documentFromJson } from '../../src/adapter/document-codec/document-code
 import type { Document } from '../../src/entity/document-model/document/document'
 import * as scheduleEntry from '../../src/entity/document-model/schedule/schedule'
 import { taskGroupDocument, taskOf } from '../unit/cr-541-stage'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 import { REQUIREMENTS } from './cr-610-file-flow-stage'
 import { ROW_OF_FINDING } from './cr-919-rows-of-names'
 
@@ -62,7 +63,7 @@ function linkedDocument(successorStart: string, successorFinish: string): Docume
     grs: { taskGroupId: GROUP_TWO },
     predecessorLinks: [{ predecessorUid: PREDECESSOR, type: FS, linkLag: 0, lagFormat: 7 }],
   })
-  const read = documentFromJson(JSON.stringify(draft))
+  const read = documentFromJson(JSON.stringify(grsJsonFileOf(draft)))
   if (!read.ok) throw new Error(`the bench document is not GRS JSON: ${JSON.stringify(read.faults)}`)
   return read.document
 }

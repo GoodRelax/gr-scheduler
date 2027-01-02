@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { Document } from '../../src/entity/document-model/document/document'
 import { searchJumpWrites, type SearchJumpPlan, type SearchJumpTarget } from '../../src/use-case/search-tasks/search-tasks'
+import { heldDocumentOf } from '../fixtures/grs-json-file-document'
 import { specTable, unbroken } from './spec-table'
 
 const cellOf = (id: string): string => {
@@ -23,9 +24,9 @@ const SJ_8_NOT_DRAWN = '`GRS` は、ピン止めのタスクグループを、�
 const SJ_8_STILL_OPENS = 'もし飛ぶ先のタスクグループを画面に出せない場合も、`GRS` は、`SJ-2` と `SJ-4` を行うこと。'
 
 type Loose = Record<string, unknown>
-const TEMPLATE = JSON.parse(
+const TEMPLATE = heldDocumentOf(JSON.parse(
   readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as Loose & { readonly scheduleData: Loose; readonly documentSettings: Loose }
+)) as Loose & { readonly scheduleData: Loose; readonly documentSettings: Loose }
 const templateTasks = TEMPLATE.scheduleData['tasks'] as readonly Loose[]
 const templateGroups = TEMPLATE.scheduleData['taskGroups'] as readonly Loose[]
 

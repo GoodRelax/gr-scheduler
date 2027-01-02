@@ -18,6 +18,7 @@ import type { ChangeStep, DocumentCommand, SettingsLimits } from '../../src/use-
 import { emptyChangeWatchers, notifyChangeWatchers } from '../../src/use-case/notify-change-watchers/notify-change-watchers'
 import { startMcpRelay, type McpRelay } from '../../src/framework/mcp-relay-server/mcp-relay-server'
 import { readRepoFile } from '../spec-files'
+import { heldDocumentOf } from '../fixtures/grs-json-file-document'
 import { RELAY_PAGE_VERSIONS } from './relay-page-versions'
 
 type Json = Record<string, unknown>
@@ -302,9 +303,9 @@ const CHANGE_WATCHERS = emptyChangeWatchers()
 
 type Loose = Record<string, unknown>
 
-const TEMPLATE = JSON.parse(
+const TEMPLATE = heldDocumentOf(JSON.parse(
   readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as Loose & { readonly scheduleData: Loose }
+)) as Loose & { readonly scheduleData: Loose }
 const FIRST_UID = (TEMPLATE.scheduleData['tasks'] as readonly Loose[])[0]?.['uid'] as number
 
 interface State {
