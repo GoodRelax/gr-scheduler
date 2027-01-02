@@ -38,6 +38,8 @@
 
 決定 10。`taskGroupTree` の無い `2.0.0` の文書は、続けて開くかを問わずに `IV-26` で断り、変換のページへのリンクを付けて案内する（`IMPS-2380`）。`GRS` の中では換えない（決定 5）。
 
+決定 11。編集できる人を限ったタスクグループを移しても、載っている `Task` の親タスクを変えない（`HM-12`・`GP-8`、BGQA188 の問 1 の案1a）。人の操作と AI の命令に同じに当てるので、AI の移動だけを断る決まりを無くし、`SCN-945` を「受け付けて、親を変えない」に直した。移した人に告げるワーニングは、BGQA190 の答えの後に足す。
+
 ## 1. 触ってよいファイルと編集計画
 
 触ってよいファイル: `docs/spec` の 2 章〜8 章と付録、`docs/spec/_source` の原稿と生成器、`docs/spec/_assets`（生成）、`docs/development-rules/manuscript-schemas/`、`docs/guides/schedule-to-grs-json/`、`docs/review/`（生成）、`tools/grs-json-converter/spec/`、`tools/generate_entity_types.py`・`tools/generate_document_commands.py`・`tools/generate_json_schema_validator.py`（印 `onlyIn` を読むため）、`.claude/skills/spec-graph-check/` の `source-references-exempt.txt` と `check-language-dictionary.py` の件数、`studies/82-anms-ndd-apply-plan/glossary-review/`（生成）、`docs/development-records/test-inventory.md`（生成）、本書。`src/`・`tests/`・`dist/`・変換器のコード・ほかの台帳・検査の基準線は読むだけにする。
@@ -48,7 +50,7 @@
 | --- | --- | --- |
 | A 合流の不具合 | 表 T-032 の `MG-12`・`MG-22`〜`MG-24`、`RS-149`、`SCN-985`〜`SCN-988` | 合流のユースケースと断りの文 |
 | B 古いファイルの変換 | `IMPS-2434`、変換の仕様の `JCS-4`・`JCR-54`〜`JCR-58`、`IMPS-2244`、`SCN-989`〜`SCN-993`、`SCN-1006`、`SCN-1007` | `tools/grs-json-converter/` |
-| C 木と行の見え方 | `erd.json`、`settings.json`、読み書きの決まり、`showMode` の `automatic` をファイルに書かない直し | GRS JSON の読み書き、スキーマ、型 |
+| C 木と行の見え方 | `erd.json`、`settings.json`、読み書きの決まり、`showMode` の `automatic` をファイルに書かない直し、`HM-12`・`GP-8`（`SCN-945`・`SCN-1008`〜`SCN-1010`） | GRS JSON の読み書き、スキーマ、型 |
 | D 遅延診断の設定の移動 | `settings.json`、`erd.json`、遅延診断の決まり | GRS JSON の読み書きの 1 つの群 |
 
 ## 2. 影響と閉路
@@ -120,13 +122,20 @@
 
 3 回目の問いの答えは、PR を読む席が採点し直せるように `/mnt/project-files/b-cr1003-first-look/` に置いた。3 回目の後に、許す日数の説明を直した —— 1 文目と 2 文目を「子タスクを持たない、親タスクの下のどの深さのタスク」を言う形に書き換え、「Delay Diagnosis leaves out the tasks below that have child tasks.」を消した。3 回目に見せた文と今の文は違い、今の文はもう 1 度見せていない。
 
+4 回目は、`moveTaskGroup` の説明に足した文（移したときに `Task` の親が変わる決まりと、変わらない場合）だけを見せた。タスクグループ 5 つの例に 5 通りの移動を当て、`Task` の親を書かせた。
+
+| 問い | 初めの文 | 直した所 | 直した文（別の 4 人） |
+| --- | --- | --- | --- |
+| `allowedEditorIds` を持つタスクグループを移したときの親 | 4 / 4（2 人は「keeps」の意味に迷った） | 「does not change」と書いた | 4 / 4 |
+| ほかのタスクグループを移したときの親 | 2 / 4（2 人は問いの「below」を兄弟と読んだ） | 問いを命令の引数で書き、「above」を、親から順に上へたどる文にした | 4 / 4 |
+
 ## 4. 確かめ
 
 Codex はクラウドに無いので（`which codex` は空）、仕様の下書きと 1 回目の見直しも Claude が直に行った。検査の要約は PR に載せる。
 
 ## 5. 統合役に書いてほしい文
 
-- `rulings.md`: BGQA185 の答え。問 1 は案B（「推奨通りB案。これがデータ構造として綺麗。」と、名前・説明の初見 AI レビューの条件）。問 2 は案J。問 6 は U。
+- `rulings.md`: BGQA185 の答え。問 1 は案B（「推奨通りB案。これがデータ構造として綺麗。」と、名前・説明の初見 AI レビューの条件）。問 2 は案J。問 6 は U。BGQA188 の問 1 の答え（案1a。`JDG-1617` に、編集できる人を限ったタスクグループの例外を足す。ワーニングを出す条件が付く）。
 - `defects.md`: 合流の不具合 2 つ（別の計画の同じ `id` のタスクグループにタスクが混ざる。合流の後の木が 5 段を超えると、保存したファイルを開けない）。`MG-22` の穴 2 つは、BGQA186 の答えの後に書く。
 - `changelog.md`: この CR の行と、表 T-075 の `DocumentCodec` のユニットの数（17 を 21 に。検査 33 が読む）。
 - `dictionary-table-pairing.txt`: `IV-5`・`IV-18`・`IV-26`〜`IV-29` の基準線。表の行と辞書の文は読み合わせた。

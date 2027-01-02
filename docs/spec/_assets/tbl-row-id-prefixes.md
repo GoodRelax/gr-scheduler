@@ -126,7 +126,7 @@
 | `GD` | Guide | 予実の補助線の条 | 仕様書 | `T-020a` | 7 |
 | `GK` | GRS-held Key | GRS が自分のために grs.passthrough に持つ、# で始まる鍵の 1 つと、鍵が持つ値 | 仕様書 | `T-748` | 2 |
 | `GO` | Grab outcome | 掴んだ端を離したときに置く値と据え置く値の行 | 仕様書 | `T-245` | 11 |
-| `GP` | Group Permission | タスクグループを編集できる人の規則の条 | 仕様書 | `T-275` | 7 |
+| `GP` | Group Permission | タスクグループを編集できる人の規則の条 | 仕様書 | `T-275` | 8 |
 | `GR` | Grab region | 掴み領域 1 つと、その優先順位の段 | 仕様書 | `T-023d` | 14 |
 | `GT` | Gate | 関門 1 つ —— commit・`develop` への push・`main` の早送りの前に打つものと、その口 | 規則 | `docs/development-rules/04-verification.md` | 3 |
 | `HB` | Highlight box | ハイライトボックスの掴み点と枠の場所・掴み代・ポインターと、離したときに置く値の行 | 仕様書 | `T-246` | 12 |
