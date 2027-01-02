@@ -7,7 +7,7 @@ import { ALPHA_SCHEMA_VERSION, convertAlphaToBeta } from '../../../tools/grs-jso
 import { checkVersionTable, convertBetween, detectVersion, newestIndex, targetIndexes } from '../../../tools/grs-json-converter/grs-json-versions.mjs'
 import versionTable from '../../../tools/grs-json-converter/grs-json-versions.json'
 // @ts-expect-error -- The generated omission module has no TypeScript declaration.
-import { OMITTED_ELEMENTS, OMITTED_ROWS, RETIRED_NOTE_KEYS } from '../../../tools/grs-json-converter/mspdi-read-omissions.mjs'
+import { KEPT_GUID_PARENTS, OMITTED_ELEMENTS, OMITTED_ROWS, RETIRED_NOTE_KEYS } from '../../../tools/grs-json-converter/mspdi-read-omissions.mjs'
 import { convertSemver1ToSemver2 } from '../../../tools/grs-json-converter/semver-1-to-2.mjs'
 
 type Fields = Record<string, unknown>
@@ -48,6 +48,7 @@ function alphaDocumentOf(taskFields: readonly Fields[]) {
 }
 
 const ROW_LISTS = {
+  Calendar: ['calendars', 'passthroughCalendars'],
   Task: ['tasks', 'passthroughTasks'],
   Resource: ['resources', 'passthroughResources'],
   Assignment: ['assignments', 'passthroughAssignments'],
@@ -61,10 +62,19 @@ type Omission = {
 }
 
 const OMISSIONS = manuscript.omittedElements as readonly Omission[]
-const ROW_OMISSIONS = OMISSIONS.filter(
+// Why: the name of a GUID drops the GUID (IMPS-2451), so the manuscript lists no path for these elements.
+const GUID_OMISSIONS = ([
+  ['Calendar', 'GUID'], ['Task', 'GUID'], ['Resource', 'GUID'], ['Resource', 'ActiveDirectoryGUID'], ['Resource', 'AssnOwnerGuid'],
+  ['Assignment', 'GUID'], ['Assignment', 'AssnOwnerGuid'],
+] as const).map(([entity, elementPath]): Omission => ({ entity, elementPath, rowScope: 'everyRow' }))
+const PROJECT_OMISSIONS: readonly Omission[] = [
+  { entity: 'Project', elementPath: 'GUID', rowScope: 'everyRow' }, ...OMISSIONS.filter(({ entity }) => entity === 'Project'),
+]
+const ROW_OMISSIONS = [...GUID_OMISSIONS, ...OMISSIONS].filter(
   (omission): omission is Omission & { readonly entity: RowEntity } => omission.entity !== 'Project',
 )
 const HELD_ROWS = {
+  Calendar: { uid: 1, isBaseCalendar: true },
   Task: { uid: 2 },
   Resource: { uid: 8 },
   Assignment: { uid: 20, taskUid: 2, resourceUid: 8 },
@@ -86,6 +96,7 @@ function fieldsAt(path: readonly string[], value: unknown): Fields {
 // Spec: JCR-32, IMPS-878
 it('uses the manuscript omission rules and retired note keys', () => {
   expect(OMITTED_ELEMENTS).toEqual(manuscript.omittedElements)
+  expect(KEPT_GUID_PARENTS).toEqual(manuscript.keptGuidParents)
   expect(RETIRED_NOTE_KEYS).toEqual(manuscript.retiredNoteKeys)
 })
 
@@ -114,7 +125,7 @@ it.each(ROW_OMISSIONS)('applies $rowScope to $entity/$elementPath in held and ca
 })
 
 // Spec: JCR-32, IMPS-878, EX-52
-it.each(OMISSIONS.filter(({ entity }) => entity === 'Project'))('applies $rowScope to Project/$elementPath in 1.x', ({ elementPath, rowScope }) => {
+it.each(PROJECT_OMISSIONS)('applies $rowScope to Project/$elementPath in 1.x', ({ elementPath, rowScope }) => {
   const path = elementPath.split('/')
   const definitionPath = path.slice(0, -1)
   const valueList = fieldsAt(path.slice(-1), VALUE_LIST)
@@ -122,7 +133,7 @@ it.each(OMISSIONS.filter(({ entity }) => entity === 'Project'))('applies $rowSco
   const isCostField = rowScope === 'costFieldOnly'
   const original = isCostField
     ? fieldsAt(definitionPath, [{ ...COST_DEFINITION, ...valueList }, textDefinition])
-    : fieldsAt(path, FINISH)
+    : definitionPath.length === 0 ? fieldsAt(path, FINISH) : fieldsAt(definitionPath, { ...TEXT_DEFINITION, ...fieldsAt(path.slice(-1), FINISH) })
   const result = convertSemver1ToSemver2({
     grsJsonVersion: '1.1.0',
     scheduleData: { project: { grs: { passthrough: original } } },
@@ -131,7 +142,7 @@ it.each(OMISSIONS.filter(({ entity }) => entity === 'Project'))('applies $rowSco
   if (!result.ok) throw new Error(result.message)
   expect(result.doc).toHaveProperty('scheduleData.project', isCostField
     ? { grs: { passthrough: fieldsAt(definitionPath, [COST_DEFINITION, textDefinition]) } }
-    : {})
+    : definitionPath.length === 0 ? {} : { grs: { passthrough: fieldsAt(definitionPath, TEXT_DEFINITION) } })
 })
 
 // Spec: JCR-32, IMPS-878, DF-3
@@ -153,6 +164,7 @@ it.each(ROW_OMISSIONS.filter(({ rowScope }) => rowScope === 'everyRow'))('omits 
           { name: entity, ordinal: 0, fields: { UID: CARRIED_UID, ...fields }, children },
         ],
       },
+      calendars: [{ ...HELD_ROWS.Calendar, ...(entity === 'Calendar' ? rowCarry : {}) }],
       resources: [{ ...HELD_ROWS.Resource, ...(entity === 'Resource' ? rowCarry : {}) }],
       assignments: [{ ...HELD_ROWS.Assignment, ...(entity === 'Assignment' ? rowCarry : {}) }],
     },

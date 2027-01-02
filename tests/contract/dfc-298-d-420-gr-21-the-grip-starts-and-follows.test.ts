@@ -35,6 +35,7 @@ import {
   type FrameLoop,
   type ScreenWiring,
 } from '../../src/framework/single-html-shell/frame-loop'
+import { heldDocumentOf } from '../fixtures/grs-json-file-document'
 
 const rect = (x: number, y: number, width: number, height: number): ScreenRect => ({
   x,
@@ -174,7 +175,7 @@ const TEMPLATE_PATH = join(
 
 // Spec: BT-4, FR-027
 const fixtureDocument = (): Document =>
-  JSON.parse(readRepoFile(TEMPLATE_PATH, 'utf8')) as unknown as Document
+  heldDocumentOf(JSON.parse(readRepoFile(TEMPLATE_PATH, 'utf8'))) as unknown as Document
 
 // Spec: OP-10, T-024a, FR-055, S-77, S-78
 // Why: at the fit the whole schedule is in view and the grip has no room to run; a scroll keeps the fit's zoom (DFC-2410).

@@ -9,13 +9,14 @@ import { documentFromMspdi, MSPDI_NAMESPACE, mspdiFromDocument } from '../../src
 import type { Document } from '../../src/entity/document-model/document/document'
 import type { MspdiValue, Passthrough, ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 
-type Entity = 'Project' | 'Task' | 'Resource' | 'Assignment'
+type Entity = 'Project' | 'Calendar' | 'Task' | 'Resource' | 'Assignment'
 type RowScope = 'everyRow' | 'heldRow' | 'costFieldOnly'
 type Omission = { readonly entity: Entity; readonly elementPath: string; readonly rowScope: RowScope }
 
 const OMISSIONS = manuscript.omittedElements as readonly Omission[]
 const EXPECTED_PATHS = {
   everyRow: {
+    Project: 'ExtendedAttributes/ExtendedAttribute/SecondaryGuid',
     Task: 'Work WorkVariance FixedCost FixedCostAccrual Cost OvertimeCost OvertimeWork ActualCost ActualOvertimeCost ActualWork ActualOvertimeWork RegularWork RemainingCost RemainingWork RemainingOvertimeCost RemainingOvertimeWork ACWP CV BCWS BCWP ActualWorkProtected ActualOvertimeWorkProtected TimephasedData Baseline/TimephasedData Baseline/Work Baseline/Cost Baseline/BCWS Baseline/BCWP Baseline/FixedCost',
     Resource: 'Work RegularWork OvertimeWork ActualWork RemainingWork ActualOvertimeWork RemainingOvertimeWork StandardRate Cost OvertimeRate OvertimeCost CostPerUse ActualCost ActualOvertimeCost RemainingCost RemainingOvertimeCost WorkVariance CostVariance SV CV ACWP BCWS BCWP ActualWorkProtected ActualOvertimeWorkProtected Rates TimephasedData Baseline/Work Baseline/Cost Baseline/BCWS Baseline/BCWP',
     Assignment: 'ActualCost ActualOvertimeCost ActualOvertimeWork ActualWork ACWP Cost CostVariance CV WorkVariance OvertimeCost OvertimeWork RegularWork RemainingCost RemainingOvertimeCost RemainingOvertimeWork RemainingWork SV VAC Work BCWS BCWP ActualWorkProtected ActualOvertimeWorkProtected BudgetCost BudgetWork TimephasedData Baseline/TimephasedData Baseline/Work Baseline/Cost Baseline/BCWS Baseline/BCWP',
@@ -32,6 +33,13 @@ const EXPECTED_PATHS = {
     Project: 'ExtendedAttributes/ExtendedAttribute/ValueList',
   },
 } satisfies Record<RowScope, Partial<Record<Entity, string>>>
+
+// Spec: IMPS-2451
+// Why: the name of a GUID drops the GUID, so the manuscript lists no path for these elements.
+const GUID_NAMES: Readonly<Record<Entity, readonly string[]>> = {
+  Project: ['GUID'], Calendar: ['GUID'], Task: ['GUID'],
+  Resource: ['GUID', 'ActiveDirectoryGUID', 'AssnOwnerGuid'], Assignment: ['GUID', 'AssnOwnerGuid'],
+}
 
 const START = '2027-01-04T08:00:00'
 const FINISH = '2027-01-04T17:00:00'
@@ -99,7 +107,7 @@ function valueOf(name: string): MspdiValue {
 }
 
 function originalPassthroughOf(entity: Entity, includesPreviousPlan: boolean): Passthrough {
-  const fields: Record<string, MspdiValue> = {}
+  const fields: Record<string, MspdiValue> = Object.fromEntries(GUID_NAMES[entity].map((name) => [name, '1']))
   const baseline: Record<string, MspdiValue> = {}
   for (const { elementPath, rowScope } of OMISSIONS.filter((row) => row.entity === entity)) {
     const [name, child] = elementPath.split('/')
@@ -108,12 +116,12 @@ function originalPassthroughOf(entity: Entity, includesPreviousPlan: boolean): P
       fields[name] = entity === 'Project'
         ? { ExtendedAttribute: [
           { ...COST_DEFINITION, ValueList: COST_OPTIONS },
-          { ...TEXT_DEFINITION, ValueList: TEXT_OPTIONS },
+          { ...TEXT_DEFINITION, ValueList: TEXT_OPTIONS, SecondaryGuid: '1' },
         ] }
         : [COST_VALUE, TEXT_VALUE, UNDEFINED_FIELD_VALUE]
     } else if (child === undefined) {
       fields[name] = valueOf(name)
-    } else {
+    } else if (name === 'Baseline') {
       baseline[child] = valueOf(child)
     }
   }
@@ -236,6 +244,7 @@ it('drops each omitted value by scope and keeps the other values on the same GRS
   const { scheduleData: schedule } = JSON.parse(jsonFromDocument(document)) as Document
   const project = schedule.project?.grs?.passthrough ?? {}
   expect(project).toMatchObject(PROJECT_RATES)
+  expect(project).not.toHaveProperty('GUID')
   for (const { elementPath, rowScope } of OMISSIONS.filter(({ entity }) => entity === 'Project')) {
     const values = valuesAt(project, elementPath.split('/'))
     expect(values, `Project/${elementPath}`).toEqual(rowScope === 'costFieldOnly' ? [TEXT_OPTIONS] : [])
@@ -253,6 +262,7 @@ it('drops each omitted value by scope and keeps the other values on the same GRS
         : rowScope === 'heldRow' && !fixture.isHeldRow ? valuesAt(original, path) : []
       expect(valuesAt(kept, path), `${fixture.list}[${fixture.columns.UID}]/${elementPath}`).toEqual(expected)
     }
+    for (const name of GUID_NAMES[fixture.entity]) expect(kept, `${fixture.list}[${fixture.columns.UID}]/${name}`).not.toHaveProperty(name)
     const numbers = fixture.entity === 'Task' && !fixture.isHeldRow ? ['0', '2'] : ['2']
     expect(valuesAt(kept, ['Baseline'])).toEqual(numbers.map((Number) => fixture.entity === 'Resource'
       ? { Number }
@@ -261,16 +271,24 @@ it('drops each omitted value by scope and keeps the other values on the same GRS
   expect(schedule.baselineTasks).toEqual([{ uid: Number(TASK_UID), name: 'Design', start: START, finish: FINISH, milestone: false }])
 })
 
-// Spec: GRS-25, IMPS-878, EX-52
-it('opens a same-major file with original passthrough values and exports the same bytes', () => {
+function withoutGuid(passthrough: Passthrough | undefined): Passthrough {
+  const { GUID: dropped, ActiveDirectoryGUID: _directory, AssnOwnerGuid: _owner, ...kept } = passthrough ?? {}
+  expect(dropped, 'the original row holds a GUID').toBeDefined()
+  return kept
+}
+
+// Spec: GRS-25, IMPS-878, IMPS-2451, EX-52
+it('opens a same-major file with original passthrough values but the GUID, and exports the same bytes', () => {
   const document = imported(fixtureText())
   const original = withOriginalPassthrough(document)
   const json = jsonFromDocument(original)
   const reopened = documentFromJson(json, CURRENT.grsJsonVersion)
   if (!reopened.ok) throw new Error(`Same-major fixture was refused: ${JSON.stringify(reopened.faults)}`)
-  expect(reopened.document.scheduleData.project?.grs?.passthrough).toEqual(original.scheduleData.project?.grs?.passthrough)
+  const definitions = { ExtendedAttribute: [{ ...COST_DEFINITION, ValueList: COST_OPTIONS }, { ...TEXT_DEFINITION, ValueList: TEXT_OPTIONS }] }
+  expect(reopened.document.scheduleData.project?.grs?.passthrough)
+    .toEqual({ ...withoutGuid(original.scheduleData.project?.grs?.passthrough), ExtendedAttributes: definitions })
   expect(reopened.document.scheduleData.tasks?.map((task) => task.grs.passthrough))
-    .toEqual(original.scheduleData.tasks?.map((task) => task.grs.passthrough))
+    .toEqual(original.scheduleData.tasks?.map((task) => withoutGuid(task.grs.passthrough)))
   expect(mspdiFromDocument(document, LAST_SAVED).text).toBe(mspdiFromDocument(original, LAST_SAVED).text)
 })
 

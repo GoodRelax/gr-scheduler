@@ -12,6 +12,7 @@ import type { ChangeStep, DocumentCommand } from '../../src/use-case/apply-docum
 import { emptyChangeWatchers } from '../../src/use-case/notify-change-watchers/notify-change-watchers'
 import { asDocument, taskOf, taskRow } from '../unit/cr-646-stage'
 import { betaOpenRefusals } from '../unit/grs-json-converter/beta-opens'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 
 const PROTOTYPE = 1
 const APPROVAL = 2
@@ -91,7 +92,7 @@ describe('SCN-193 -- an opened document meets the same count', () => {
     ['three whole days', '2026-12-07T00:00:00', '2026-12-10T00:00:00', 4320],
   ])('SCN-193: %s opens at exactly %s..%s = %i minutes and is refused one minute past', (_name, start, finish, span) => {
     const at = (startSlope: number, finishSlope: number) =>
-      betaOpenRefusals(scheduled(start, finish, { startSlopeElapsedMinutes: startSlope, finishSlopeElapsedMinutes: finishSlope }))
+      betaOpenRefusals(grsJsonFileOf(scheduled(start, finish, { startSlopeElapsedMinutes: startSlope, finishSlopeElapsedMinutes: finishSlope })))
     expect(at(span - 100, 100)).toEqual([])
     expect(at(span - 100, 101).join('\n')).toContain('IV-12')
   })

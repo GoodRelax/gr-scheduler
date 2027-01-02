@@ -38,6 +38,7 @@ export interface ValidationRefusal {
   readonly what: string
   readonly notification: 'NT-1' | 'NT-6'
   readonly loopTaskNames?: readonly (string | null)[]
+  readonly taskGroupId?: string
 }
 
 export type ImportVerdict =
@@ -298,7 +299,7 @@ function judgedRowRefusals(document: Document, fileFormat: ImportCandidate['file
   const isTaskFreeMspdi = fileFormat === 'mspdi' && (document.scheduleData.tasks ?? NO_TASKS).length === 0
   return scheduleViolations(document.scheduleData, document.documentSettings ?? {})
     .filter((one) => !ROWS_JUDGED_ABOVE.has(one.row) && !(isTaskFreeMspdi && one.row === 'IV-20'))
-    .map((one) => refusal(one.row, one.at, one.what, 'NT-1'))
+    .map(({ row, at, what, taskGroupId }) => ({ ...refusal(row, at, what, 'NT-1'), ...(taskGroupId === undefined ? {} : { taskGroupId }) }))
 }
 
 const NO_WORKING_WEEKDAY_INVARIANT = 'IV-17'

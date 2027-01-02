@@ -12,6 +12,7 @@ import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedul
 import { taskGroupPlacesAtZoomY } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
 import { regionsFromScreen, type ScreenEnvironment } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { DEFAULT_DISPLAY_SCALE, DISPLAY_SCALE_STEPS, displayRatioAt } from '../fixtures/display-scale'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 import { specTable, unbroken } from './spec-table'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
@@ -99,7 +100,7 @@ function taskOf(uid: number, taskGroupId: string): Record<string, unknown> {
 
 function documentText(minHeight: number | null): string {
   const rows = [FLOORED, OTHER]
-  return JSON.stringify({
+  return JSON.stringify(grsJsonFileOf({
     '$schema': TEMPLATE['$schema'],
     grsJsonVersion: TEMPLATE.grsJsonVersion,
     scheduleData: {
@@ -127,7 +128,7 @@ function documentText(minHeight: number | null): string {
       },
     },
     documentStamp: structuredClone(TEMPLATE.documentStamp),
-  })
+  }))
 }
 
 function documentOf(minHeight: number | null): Document {
@@ -226,8 +227,8 @@ describe('FR-042 -- the stored value is the typed px, whatever the zoom', () => 
     if (!again.ok) return
     const group = again.document.scheduleData.taskGroups?.find((one) => one.id === FLOORED) as unknown as Record<string, unknown>
     expect(group['minHeightPx']).toBe(typed)
-    const written = (JSON.parse(text) as { scheduleData: { taskGroups: Record<string, unknown>[] } }).scheduleData.taskGroups
-    expect(written.filter((one) => Object.hasOwn(one, 'minHeightPx')).map((one) => one['id'])).toEqual([FLOORED])
+    const written = (JSON.parse(text) as { documentSettings: { taskGroupDisplaySettings: Record<string, unknown>[] } }).documentSettings.taskGroupDisplaySettings
+    expect(written.filter((one) => Object.hasOwn(one, 'minHeightPx'))).toEqual([expect.objectContaining({ taskGroupId: FLOORED, minHeightPx: typed })])
     expect(written.filter((one) => Object.hasOwn(one, 'height'))).toEqual([])
   })
 

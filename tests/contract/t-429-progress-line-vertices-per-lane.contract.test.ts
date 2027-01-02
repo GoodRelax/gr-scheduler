@@ -9,6 +9,7 @@ import { geometryFromLayout } from '../../src/entity/layout-engine/schedule-geom
 import { layoutFromSchedule } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
 import { regionsFromScreen, type ScreenEnvironment } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { taskGroupDocument, taskOf } from '../unit/cr-541-stage'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 
 type Loose = Record<string, unknown>
 
@@ -25,7 +26,7 @@ function documentWith(tasks: readonly Loose[]): Document {
   raw.scheduleData.tasks = tasks.map((one) => ({ ...one, grs: { ...(one['grs'] as Loose), taskGroupId: GROUP } }))
   raw.documentSettings.scheduleCanvasElements = { ...raw.documentSettings.scheduleCanvasElements, isProgressLineVisible: true }
   raw.documentSettings.scrollPosition = { ...raw.documentSettings.scrollPosition, leftEdgeDay: '2027-04-26' }
-  const decoded = documentFromJson(JSON.stringify(raw))
+  const decoded = documentFromJson(JSON.stringify(grsJsonFileOf(raw)))
   if (!decoded.ok) throw new Error(`the schedule does not decode: ${JSON.stringify(decoded.faults)}`)
   return decoded.document
 }

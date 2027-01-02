@@ -1121,7 +1121,7 @@
      "type": "string",
      "format": "uuid",
      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
-     "description": "When the key is absent, the task group is a top-level task group (depth 1). The depth limit is 5."
+     "description": "The parent task group. When parentTaskGroupId is absent, the command works at the top level of taskGroupTree (depth 1). The depth limit is 5."
     },
     "name": {
      "type": "string",
@@ -1138,7 +1138,7 @@
     "siblingIndex": {
      "type": "integer",
      "minimum": 0,
-     "description": "GRS lists the task groups from the smallest value at the top; task groups without siblingIndex follow, in array order."
+     "description": "GRS lists the task groups with the same parent task group from the smallest value at the top. In a GRS JSON file, the value is the place in the list of taskGroupTree, counted from 0."
     },
     "showMode": {
      "type": "string",
@@ -1193,7 +1193,7 @@
      "type": "string",
      "format": "uuid",
      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
-     "description": "When the key is absent, the task group is a top-level task group (depth 1). The depth limit is 5."
+     "description": "The parent task group. When parentTaskGroupId is absent, the command works at the top level of taskGroupTree (depth 1). The depth limit is 5."
     },
     "newTaskGroupIdBySourceTaskGroupId": {
      "type": "object",
@@ -1405,7 +1405,7 @@
         "minLength": 1,
         "maxLength": 512
        },
-       "description": "IDs of the users and groups that are allowed to edit the task group, for example email addresses. A user can edit the task group, the tasks in the task group, and `allowedEditorIds` only when the user, or a group that the user belongs to, is in `allowedEditorIds`. Without `allowedEditorIds`, everyone can edit the task group. The current version of GRS cannot check who is using GRS, so while a task group has `allowedEditorIds`, the current version of GRS refuses the edits from every user and every AI agent, even from a user in `allowedEditorIds`. As an exception, everyone can change the minimum height (`minHeightPx`), the order, and the parent of the task group."
+       "description": "IDs of the users and groups that are allowed to edit the task group, for example email addresses. A user can edit the task group, the tasks in the task group, and `allowedEditorIds` only when the user, or a group that the user belongs to, is in `allowedEditorIds`. Without `allowedEditorIds`, everyone can edit the task group. The current version of GRS cannot check who is using GRS, so while a task group has `allowedEditorIds`, the current version of GRS refuses the edits from every user and every AI agent, even from a user in `allowedEditorIds`. As an exception, everyone can move the task group to another place, and change how GRS shows the row of the task group: the show mode, the minimum height and the pin."
       },
       "hyperlinkAddress": {
        "type": "string",
@@ -1457,7 +1457,7 @@
   },
   "reorderTaskGroupSiblings": {
    "type": "object",
-   "description": "Reorders the sibling task groups under `parentTaskGroupId` (absent: the top level) into the order given by `orderedTaskGroupIds`. The order of `orderedTaskGroupIds` becomes the `siblingIndex` of each task group, counted from 0.",
+   "description": "Reorders the sibling task groups under `parentTaskGroupId` (absent: the top level) into the order given by `orderedTaskGroupIds`. Name every task group under the parent once: GRS refuses a list that leaves out a task group or names a task group of another parent. The order of `orderedTaskGroupIds` becomes the `siblingIndex` of each task group, counted from 0.",
    "properties": {
     "type": {
      "const": "reorderTaskGroupSiblings"
@@ -1466,7 +1466,7 @@
      "type": "string",
      "format": "uuid",
      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
-     "description": "When the key is absent, the task group is a top-level task group (depth 1). The depth limit is 5."
+     "description": "The parent task group. When parentTaskGroupId is absent, the command works at the top level of taskGroupTree (depth 1). The depth limit is 5."
     },
     "orderedTaskGroupIds": {
      "type": "array",
@@ -1720,7 +1720,7 @@
   },
   "moveTaskGroup": {
    "type": "object",
-   "description": "Changes the parent and the place among the siblings of the task group `taskGroupId` to `parentTaskGroupId` (absent: top level) and `siblingIndex`. `showMode`, when given, is written too; when left out, the current value stays.",
+   "description": "Changes the parent and the place among the siblings of the task group `taskGroupId` to `parentTaskGroupId` (absent: top level) and `siblingIndex`. Count `siblingIndex` from 0 in the list without the moved task group. `showMode`, when given, is written too; when left out, the current value stays. When the moved task group represents a task and gets a different parent task group, GRS also changes the parent task (`parentTaskUid`) of the represented task. GRS looks at the new parent task group first and then at each parent task group up to the top level, and takes the first task group that represents a task: the task of the first such task group becomes the parent task. Without such a task group, the represented task has no parent task. GRS does not change the parent task of a task in a task group with `allowedEditorIds`, even when the command moves the task group.",
    "properties": {
     "type": {
      "const": "moveTaskGroup"
@@ -1734,12 +1734,12 @@
      "type": "string",
      "format": "uuid",
      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
-     "description": "When the key is absent, the task group is a top-level task group (depth 1). The depth limit is 5."
+     "description": "The parent task group. When parentTaskGroupId is absent, the command works at the top level of taskGroupTree (depth 1). The depth limit is 5."
     },
     "siblingIndex": {
      "type": "integer",
      "minimum": 0,
-     "description": "GRS lists the task groups from the smallest value at the top; task groups without siblingIndex follow, in array order."
+     "description": "GRS lists the task groups with the same parent task group from the smallest value at the top. In a GRS JSON file, the value is the place in the list of taskGroupTree, counted from 0."
     },
     "showMode": {
      "type": "string",
@@ -3548,7 +3548,7 @@
   },
   "editDocumentSettings": {
    "type": "object",
-   "description": "Edits the document settings, which say how the schedule is shown.\n`set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay unchanged.\nThe pinned task groups are written by `pinTaskGroup` and `unpinTaskGroup`, and how a table looks by `editTableWindow`.",
+   "description": "Edits the document settings, which say how the schedule is shown, and delayDiagnosisSettings, which says how Delay Diagnosis judges the schedule. A GRS JSON file and the answer of readDocument hold delayDiagnosisSettings in scheduleData.\n`set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay unchanged.\nThe pinned task groups are written by `pinTaskGroup` and `unpinTaskGroup`, and how a table looks by `editTableWindow`.",
    "properties": {
     "type": {
      "const": "editDocumentSettings"
@@ -3990,7 +3990,7 @@
         "parentTaskProgressToleranceWorkingDays": {
          "type": "integer",
          "minimum": 0,
-         "description": "The working days by which a parent's progress point may stray beyond the progress points below before Delay Diagnosis marks the parent doubtful."
+         "description": "The number of working days by which the progress of a parent task may lie outside the range of the progress of the tasks without child tasks, at any depth below the parent task. Delay Diagnosis compares the date that the progress of the parent task has reached with the dates that the progress of the tasks without child tasks below the parent task has reached. When the date of the parent task is more than the number of working days before the earliest date or after the latest date, Delay Diagnosis marks the progress of the parent task as doubtful."
         }
        },
        "additionalProperties": false

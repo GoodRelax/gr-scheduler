@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { readRepoFile } from '../spec-files'
 import { bare, specTable } from '../contract/spec-table'
 import { validateDocument } from '../fixtures/grs-document'
+import { grsJsonFileOf, heldDocumentOf } from '../fixtures/grs-json-file-document'
 import { CLEARING_UP_MS, launchReferenceBrowser, readDrawnSvg, taskBodyPoint } from './live-app'
 import { entranceRuledBy, keyOf, openStage, pressEntrance, settle, type Stage } from './cr-570-tree-state-stage'
 import { rowOf } from './sws-case'
@@ -19,9 +20,9 @@ const REPLACE = rowOf(specTable('T-109'), 'IC-71').id
 const OPEN_SEARCH = keyOf('SK-24')
 const HEAD = ['HF-12', 'HF-16', 'HF-10', 'HF-17', 'HF-20'].map((rule) => ({ rule, icon: entranceRuledBy(rule) }))
 
-const TEMPLATE = JSON.parse(
+const TEMPLATE = heldDocumentOf(JSON.parse(
   readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as { $schema: string; grsJsonVersion: string; scheduleData: Record<string, unknown>; documentSettings: Record<string, unknown>; documentStamp: unknown }
+)) as { $schema: string; grsJsonVersion: string; scheduleData: Record<string, unknown>; documentSettings: Record<string, unknown>; documentStamp: unknown }
 
 const TASK_GROUP_A = '5c000000-0000-4000-8000-000000039001'
 const TASK_GROUP_B = '5c000000-0000-4000-8000-000000039002'
@@ -61,8 +62,8 @@ function fixture(): string {
       ],
     },
   }
-  expect(validateDocument(built).errors, 'the fixture is a document the schema accepts').toEqual([])
-  return JSON.stringify(built)
+  expect(validateDocument(grsJsonFileOf(built)).errors, 'the fixture is a document the schema accepts').toEqual([])
+  return JSON.stringify(grsJsonFileOf(built))
 }
 
 const ROOT = '5c000000-0000-4000-8000-000000038550'
@@ -73,7 +74,7 @@ const CHILDREN = 30
 // while every task group stays drawn (T-329); only scrolled away is not "not drawn" (IMPS-1981).
 /** @purity pure */
 function deepFixture(): string {
-  const built = JSON.parse(fixture()) as { scheduleData: Record<string, unknown>; documentSettings: Record<string, unknown> }
+  const built = heldDocumentOf(JSON.parse(fixture())) as { scheduleData: Record<string, unknown>; documentSettings: Record<string, unknown> }
   const style = { color: { type: 'theme' } }
   const tasks: Record<string, unknown>[] = []
   const taskGroups: Record<string, unknown>[] = [{ id: ROOT, name: 'Row Root', siblingIndex: 0, style, showMode: 'shown' }]
@@ -89,8 +90,8 @@ function deepFixture(): string {
   built.scheduleData['assignments'] = [{ uid: 2101, taskUid: 10, resourceUid: 2001 }]
   const position = built.documentSettings['scrollPosition'] as Record<string, unknown>
   built.documentSettings['scrollPosition'] = { ...position, topEdgeTaskGroupId: ROOT }
-  expect(validateDocument(built).errors, 'the deep fixture is a document the schema accepts').toEqual([])
-  return JSON.stringify(built)
+  expect(validateDocument(grsJsonFileOf(built)).errors, 'the deep fixture is a document the schema accepts').toEqual([])
+  return JSON.stringify(grsJsonFileOf(built))
 }
 
 interface Box {
@@ -319,10 +320,8 @@ test.describe('DFC-3854 the pointer shape while a press is held', () => {
 // Spec: AM-3
 /** @purity semi-pure-mutable */
 async function showModesOf(page: Page): Promise<string> {
-  return page.evaluate(() => {
-    const api = (window as unknown as { grSchedulerAgentApi: { readDocument(): { scheduleData: { taskGroups?: { id: string; showMode?: string }[] } } } }).grSchedulerAgentApi
-    return JSON.stringify((api.readDocument().scheduleData.taskGroups ?? []).map((one) => one.showMode ?? 'automatic'))
-  })
+  const held = heldDocumentOf(await page.evaluate(() => (window as unknown as { grSchedulerAgentApi: { readDocument(): object } }).grSchedulerAgentApi.readDocument()))
+  return JSON.stringify((held.scheduleData.taskGroups ?? []).map((one: { showMode?: string }) => one.showMode ?? 'automatic'))
 }
 
 /** @purity semi-pure-mutable */
@@ -370,10 +369,10 @@ test.describe('DFC-3856 the Task Group Panel head while the task groups are scro
 // Why: a fixed panel width lays no divider to grab (GR-22), so nothing about the panel may hang on the divider.
 /** @purity pure */
 function fixedWidthFixture(widthPx: number): string {
-  const built = JSON.parse(fixture()) as { documentSettings: Record<string, unknown> }
+  const built = heldDocumentOf(JSON.parse(fixture())) as { documentSettings: Record<string, unknown> }
   built.documentSettings['isTaskGroupPanelWidthFixed'] = true
   built.documentSettings['taskGroupPanelWidthPx'] = widthPx
-  return JSON.stringify(built)
+  return JSON.stringify(grsJsonFileOf(built))
 }
 
 test.describe('DFC-3857 the Task Group Panel head with a fixed panel width', () => {

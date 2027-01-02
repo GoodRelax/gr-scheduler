@@ -5,6 +5,7 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { specTable, type SpecTable } from '../contract/spec-table'
+import { heldDocumentOf } from '../fixtures/grs-json-file-document'
 import { afterPaint, settledShape } from './after-paint'
 import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
 import { rowOf } from './sws-case'
@@ -379,39 +380,34 @@ async function pressEntranceAlone(page: Page, icon: string): Promise<void> {
 // Spec: AM-3
 /** @purity semi-pure-mutable */
 async function readShot(page: Page): Promise<DocShot> {
-  return page.evaluate(
-    () => {
-      const api = (window as unknown as { grSchedulerAgentApi: { readDocument(): unknown } })
-        .grSchedulerAgentApi
-      const held = api.readDocument() as {
-        scheduleData: {
-          tasks?: { uid: number; name?: string; parentTaskUid?: number; grs: { taskGroupId: string } }[]
-          taskGroups?: { id: string; parentTaskGroupId?: string; name?: string }[]
-        }
-      }
-      // Why: beta omits an absent value (JDG-3309) and keeps the task group of a task on the task itself.
-      const tasks = held.scheduleData.tasks ?? []
-      const names: Record<string, string> = {}
-      for (const task of tasks) names[String(task.uid)] = task.name ?? ''
-      return {
-        taskUids: tasks.map((one) => one.uid),
-        tasks: tasks.map((one) => ({
-          uid: one.uid,
-          parentTaskUid: one.parentTaskUid ?? null,
-        })),
-        names,
-        groups: (held.scheduleData.taskGroups ?? []).map((one) => ({
-          id: one.id,
-          parentId: one.parentTaskGroupId ?? null,
-          label: one.name ?? null,
-        })),
-        members: tasks.map((one) => ({
-          taskUid: one.uid,
-          taskGroupId: one.grs.taskGroupId,
-        })),
-      }
-    },
-  )
+  const read = await page.evaluate(() => (window as unknown as { grSchedulerAgentApi: { readDocument(): object } }).grSchedulerAgentApi.readDocument())
+  const held = heldDocumentOf(read) as {
+    scheduleData: {
+      tasks?: { uid: number; name?: string; parentTaskUid?: number; grs: { taskGroupId: string } }[]
+      taskGroups?: { id: string; parentTaskGroupId?: string; name?: string }[]
+    }
+  }
+  // Why: beta omits an absent value (JDG-3309) and keeps the task group of a task on the task itself.
+  const tasks = held.scheduleData.tasks ?? []
+  const names: Record<string, string> = {}
+  for (const task of tasks) names[String(task.uid)] = task.name ?? ''
+  return {
+    taskUids: tasks.map((one) => one.uid),
+    tasks: tasks.map((one) => ({
+      uid: one.uid,
+      parentTaskUid: one.parentTaskUid ?? null,
+    })),
+    names,
+    groups: (held.scheduleData.taskGroups ?? []).map((one) => ({
+      id: one.id,
+      parentId: one.parentTaskGroupId ?? null,
+      label: one.name ?? null,
+    })),
+    members: tasks.map((one) => ({
+      taskUid: one.uid,
+      taskGroupId: one.grs.taskGroupId,
+    })),
+  }
 }
 
 // Spec: CU-2, CU-3

@@ -82,7 +82,7 @@ function shapeOfColumn(column: Record<string, any>): unknown {
   }
 }
 
-// Why: only what decides which documents are valid (table T-058 columns, table T-052 keys) is fingerprinted; prose is left out.
+// Why: only what decides which documents are valid (table T-058 columns, table T-052 keys) is fingerprinted; prose is left out, and so are the columns that only GRS holds and no file carries (CR-1003).
 function shapeOf(erd: Record<string, any>): unknown {
   const boxes: Record<string, any>[] = erd['container']['boxes']
   const rootKeys = boxes.map((box) => ({
@@ -95,7 +95,7 @@ function shapeOf(erd: Record<string, any>): unknown {
     name: entity['name'],
     carry: entity['carry'],
     json: shapeJson(entity['schema']),
-    columns: ((entity['columns'] ?? []) as Record<string, any>[]).map(shapeOfColumn),
+    columns: ((entity['columns'] ?? []) as Record<string, any>[]).filter((column) => column['onlyIn'] !== 'memory').map(shapeOfColumn),
   }))
   return { rootKeys, entities }
 }
@@ -120,8 +120,8 @@ const VERSION_FINGERPRINTS: readonly { readonly version: string; readonly finger
   // Why: CR-915 adds the # note keys of grs.passthrough (EX-17 .. EX-19); no T-058 column moves, so the shape is the same.
   { version: '1.1.0', fingerprint: '188b5782f37d77ec2940b23a384d096fb8836a807d77ef50de9bda13443198a4' },
   // Why: the version published on main is 1.1.0, so all changes after it are one step, 2.0.0 (10-versions.md section 1).
-  // This pair also holds CR-965 (the development version 2.1.0) and CR-974 (calendars, taskGroups, and a fill or a stroke are required) and CR-985 (ET-42, ET-43) and CR-998 (allowedEditorIds).
-  { version: '2.0.0', fingerprint: 'f905a0810174372053564ae6d7185e5b7790ba11ed4e08281bd95eea2f541cdd' },
+  // This pair also holds CR-965 (the development version 2.1.0) and CR-974 (calendars, taskGroups, and a fill or a stroke are required) and CR-985 (ET-42, ET-43) and CR-998 (allowedEditorIds) and CR-1003 (taskGroupTree, taskGroupDisplaySettings, delayDiagnosisSettings in scheduleData).
+  { version: '2.0.0', fingerprint: '78bf29af5d0980e6bf10a1b592ac1283601999c7f50eea0381bde688d20f89b6' },
 ]
 
 const NEWEST = VERSION_FINGERPRINTS[VERSION_FINGERPRINTS.length - 1]!
@@ -136,8 +136,8 @@ const RAISE_MESSAGE =
 function withStartedTaskGroup(parts: readonly string[], document: Record<string, any>): Record<string, any> {
   if (parts[parts.length - 1] !== 'empty-document.json') return document
   expect(document['scheduleData'], 'the empty document holds no task group of its own').not.toHaveProperty('taskGroups')
-  const taskGroups = [{ id: '00000000-0000-4000-8000-000000000001' }]
-  return { ...document, scheduleData: { ...document['scheduleData'], taskGroups } }
+  const id = '00000000-0000-4000-8000-000000000001'
+  return { ...document, scheduleData: { ...document['scheduleData'], taskGroups: [{ id }], taskGroupTree: [{ taskGroupId: id }] } }
 }
 
 const CURRENT_DOCUMENTS: readonly (readonly string[])[] = [

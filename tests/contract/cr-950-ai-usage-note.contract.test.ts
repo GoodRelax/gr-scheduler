@@ -14,6 +14,7 @@ import { imageToJsonPromptText } from '../../src/use-case/import-schedule-from-i
 import { readRepoFile } from '../spec-files'
 import { validateEntity } from '../fixtures/grs-document'
 import { descendants, surfaceOf, wire, type FakeElement } from '../fixtures/fake-browser'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 import { midX, midY } from '../unit/cr-430-bench'
 import { NO_MODIFIERS, planBox, pointer } from '../unit/cr-430-stage'
 import { april, asDocument, rowIdOf, taskElementOf, taskOf, taskRow } from '../unit/cr-646-stage'
@@ -136,7 +137,7 @@ it('SCN-362 counts code points including line breaks and refuses an extra one', 
     expect(task(on.loop.document()).grs.aiUsageNote).toBe(text)
   }
   expect(task(opened(jsonFromDocument(on.loop.document()))).grs.aiUsageNote).toBe(LIMIT)
-  const held = task(on.loop.document())
+  const held = task(grsJsonFileOf(on.loop.document()) as Document)
   expect(validateEntity('Task', held).errors).toEqual([])
   const tooLong = LIMIT + '\n'
   expect(validateEntity('Task', { ...held, grs: { ...held.grs, aiUsageNote: tooLong } }).valid).toBe(false)
@@ -334,7 +335,7 @@ it('SCN-369 takes incoming presence and absence on GRS JSON overwrite', async ()
 // Spec: SCN-370, IMPS-2199
 it('SCN-370 opens and saves a document without a note, and adds no note', () => {
   const old = { ...plan(), grsJsonVersion: '2.0.0' }
-  const read = opened(JSON.stringify(old))
+  const read = opened(JSON.stringify(grsJsonFileOf(old)))
   expect(fieldOf(panelOf(read, taskItem(UID)), ROW).controls[0]?.text).toBe('')
   expect(task(read).grs).not.toHaveProperty('aiUsageNote')
   expect(task(read).grs).toStrictEqual(task(old).grs)

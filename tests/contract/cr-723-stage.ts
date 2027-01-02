@@ -20,6 +20,7 @@ import { redoEdit } from '../../src/use-case/redo-edit/redo-edit'
 import * as screenValues from '../../src/use-case/advance-screen-session/screen-values'
 import type { TableWindow, VisibilityTable } from '../../src/use-case/advance-screen-session/screen-values'
 import startupTemplate from '../../src/framework/single-html-shell/startup-template.json'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 
 import { ALPHA, BRAVO, CHARLIE, DELTA, ECHO, GROUP, IDLE, SATO, TANAKA, templateCopy, type Loose } from './cr-723-fixture'
 import { unbroken } from './spec-table'
@@ -92,7 +93,7 @@ export function scheduleFixture(): Loose {
 export function documentText(settingsPart: Loose = {}, scheduleData: unknown = scheduleFixture()): string {
   const base = templateCopy()
   const settings = base['documentSettings'] as Loose
-  return JSON.stringify({ ...base, scheduleData, documentSettings: { ...settings, ...settingsPart } })
+  return JSON.stringify(grsJsonFileOf({ ...base, scheduleData, documentSettings: { ...settings, ...settingsPart } }))
 }
 
 // Spec: T-372

@@ -5,6 +5,7 @@ import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { bare, specTable, unbroken } from '../contract/spec-table'
 import { validateDocument } from '../fixtures/grs-document'
+import { grsJsonFileOf, heldDocumentOf } from '../fixtures/grs-json-file-document'
 import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg } from './live-app'
 import { keyOf, openDocument, openStage, pressEntrance, saveDocument, settle, type Stage } from './cr-570-tree-state-stage'
 import { rowOf } from './sws-case'
@@ -75,9 +76,9 @@ const wordOf = (group: string, key: string): Words => {
   return words
 }
 
-const TEMPLATE = JSON.parse(
+const TEMPLATE = heldDocumentOf(JSON.parse(
   readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as { $schema: string; grsJsonVersion: string; scheduleData: Record<string, any>; documentSettings: Record<string, unknown>; documentStamp: unknown }
+)) as { $schema: string; grsJsonVersion: string; scheduleData: Record<string, any>; documentSettings: Record<string, unknown>; documentStamp: unknown }
 
 // Why: beta reads T00:00:00 as the end of the day before (JDG-3342), so a day runs from its 08:00 to its 17:00.
 const day = (dayOfMonth: number, time = '08:00:00'): string => `2026-01-${String(dayOfMonth).padStart(2, '0')}T${time}`
@@ -141,9 +142,9 @@ function fixture(): string {
       taskGroups: [{ id: TASK_GROUP, name: 'Row', siblingIndex: 0, style: { color: THEME } }],
     },
   }
-  const checked = validateDocument(built)
+  const checked = validateDocument(grsJsonFileOf(built))
   expect(checked.errors, 'the fixture is a document the schema accepts').toEqual([])
-  return JSON.stringify(built)
+  return JSON.stringify(grsJsonFileOf(built))
 }
 
 interface Shown {

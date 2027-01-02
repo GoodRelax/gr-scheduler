@@ -8,6 +8,7 @@ import { join } from 'node:path'
 
 import { bare, bareAll, specTable, unbroken } from '../contract/spec-table'
 import { answerConfirmation, icon, press, settle } from '../use-case/uc-harness'
+import { grsJsonFileOf, heldDocumentOf } from '../fixtures/grs-json-file-document'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
 const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8'))
@@ -139,9 +140,9 @@ async function rectOf(page: Page, selector: string): Promise<Rect | null> {
 
 /** @purity pure */
 function documentWith(edit: (root: Record<string, any>) => void): string {
-  const root = JSON.parse(TEMPLATE_TEXT) as Record<string, any>
+  const root = heldDocumentOf(JSON.parse(TEMPLATE_TEXT)) as Record<string, any>
   edit(root)
-  return JSON.stringify(root)
+  return JSON.stringify(grsJsonFileOf(root))
 }
 
 // Spec: T-109

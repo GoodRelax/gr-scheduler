@@ -16,6 +16,7 @@ import {
   taskOf as panelTaskOf,
 } from '../contract/cr-606-stage'
 import { unbroken } from '../contract/spec-table'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 import { DESIGN, REQUIREMENTS, numberIn, taskGroupDocument, rowOf, taskOf } from './cr-541-stage'
 
 // Spec: FR-009
@@ -228,7 +229,7 @@ function planDocument(plan: Plan): Document {
       grs: { taskGroupId: R0 },
     }),
   ]
-  const decoded = documentFromJson(JSON.stringify(raw))
+  const decoded = documentFromJson(JSON.stringify(grsJsonFileOf(raw)))
   if (!decoded.ok) throw new Error(`the schedule does not decode: ${JSON.stringify(decoded.faults)}`)
   return decoded.document
 }

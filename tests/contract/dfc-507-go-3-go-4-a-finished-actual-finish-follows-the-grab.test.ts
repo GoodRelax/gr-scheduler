@@ -44,6 +44,7 @@ import {
 import { bare, specTable, unbroken } from './spec-table'
 import { validateDocument } from '../fixtures/grs-document'
 import { DEFAULT_DISPLAY_RATIO } from '../fixtures/display-scale'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 import { SETTINGS_CONSTANTS, SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
 
 const DEFAULT_TASK_GROUP_NAME_FIXTURE = 'fixture default task group name'
@@ -380,7 +381,7 @@ describe('DFC-507 -- the manuscript this file is driven by', () => {
 
 describe('the fixture these cases stand on', () => {
   it('is a `GRS JSON` document', () => {
-    expect(validateDocument(fixtureDocument()).errors).toEqual([])
+    expect(validateDocument(grsJsonFileOf(fixtureDocument())).errors).toEqual([])
   })
 
   it('holds the finished last days in actualFinish (Tue 14; the milestone Fri 17) and the running one in stop', () => {

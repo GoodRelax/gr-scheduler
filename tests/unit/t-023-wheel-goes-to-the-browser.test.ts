@@ -28,6 +28,7 @@ import {
 } from '../../src/framework/single-html-shell/frame-loop'
 import { specTable, unbroken } from '../contract/spec-table'
 import { validateDocument } from '../fixtures/grs-document'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- the fixture edits the template JSON loosely */
 
@@ -420,7 +421,7 @@ describe('the manuscript still says what these cases read', () => {
 
   it('the fixture is a valid GRS JSON document with a parent task on it', () => {
     const made = twoTaskGroupDocument()
-    const report = validateDocument(made)
+    const report = validateDocument(grsJsonFileOf(made))
     expect(report.errors).toEqual([])
     expect((made as any).scheduleData.tasks[1].parentTaskUid).toBe(PARENT)
   })

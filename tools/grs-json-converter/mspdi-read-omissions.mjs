@@ -1,6 +1,11 @@
 // Generated from docs/spec/_source/mspdi-read-omissions.json by tools/generate_mspdi_read_omissions.py. Never edit by hand. Rebuild with npm run gen.
 export const OMITTED_ELEMENTS = [
   {
+    "entity": "Project",
+    "elementPath": "ExtendedAttributes/ExtendedAttribute/SecondaryGuid",
+    "rowScope": "everyRow"
+  },
+  {
     "entity": "Task",
     "elementPath": "Work",
     "rowScope": "everyRow"
@@ -552,6 +557,36 @@ export const OMITTED_ELEMENTS = [
     "entity": "Project",
     "elementPath": "FinishDate",
     "rowScope": "heldRow"
+  }
+]
+export const KEPT_GUID_PARENTS = [
+  {
+    "entity": "Project",
+    "elementPath": "ExtendedAttributes"
+  },
+  {
+    "entity": "Project",
+    "elementPath": "OutlineCodes"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "ExtendedAttribute"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "OutlineCode"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "ExtendedAttribute"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "OutlineCode"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "ExtendedAttribute"
   }
 ]
 export const OMITTED_ROWS = [

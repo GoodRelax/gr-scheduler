@@ -150,7 +150,10 @@ import {
   changeAudienceOf,
   documentHolderOf,
   historyStepsOf,
+  keptParentTasksHoldOf,
   refusedMergeItemsHoldOf,
+  tooDeepTaskGroupHoldOf,
+  tellKeptParentTasks,
   refusedSlopeLimitHoldOf,
   replaceHeldDocument,
   replaceHeldDocumentAt,
@@ -260,6 +263,9 @@ export interface HandedImport {
   readonly format: ExchangeFormat
   readonly byteLength: number
   readonly isNewerFormat: boolean
+  // Why: the AI that handed the document hears which values the import check refused (AM-8).
+  /** @purity non-pure */
+  readonly onRefused: (refusals: ImportRefusals) => void
 }
 
 export type AgentApiSeams = Omit<AgentApiWiring, 'writerName' | 'schemaVersion'>
@@ -268,6 +274,7 @@ export type AgentApiSeams = Omit<AgentApiWiring, 'writerName' | 'schemaVersion'>
 export type ReopenRoadOf = NonNullable<AgentApiSeams['reopenOpenedFile']>
 export type ReopenPermission = Parameters<ReopenRoadOf>[0]
 export type ReopenApplied = Awaited<ReturnType<ReopenRoadOf>>
+export type ImportRefusals = NonNullable<Extract<ReopenApplied, { readonly isReplaced: false }>['refusals']>
 
 type FieldLimitTold = Pick<Extract<SessionEvent, { type: 'notificationRaised' }>, 'fieldName' | 'characterLimit'>
 const NO_FIELD_LIMIT: FieldLimitTold = { fieldName: null, characterLimit: null }
@@ -427,6 +434,8 @@ export interface FrameLoopParts extends FrameLoopHands {
   readonly documentFileFlow: DocumentFileFlow
   readonly refusedSlopeLimit: ReturnType<typeof refusedSlopeLimitHoldOf>
   readonly refusedMergeItems: ReturnType<typeof refusedMergeItemsHoldOf>
+  readonly tooDeepTaskGroup: ReturnType<typeof tooDeepTaskGroupHoldOf>
+  readonly keptParentTasks: ReturnType<typeof keptParentTasksHoldOf>
   readonly owedJump: ReturnType<typeof owedJumpHolder>
   readonly underPointer: UnderPointerHold
   readonly zoomNotches?: ReturnType<typeof zoomNotchHoldOf>
@@ -612,6 +621,8 @@ function agentApiSeamsOf(parts: FrameLoopParts, snapshotSource: AgentApiSeams['s
     closeWindow: () => void (isDelayDiagnosisReportOpen(parts.delayDiagnosis.isShown(), parts.windows.report()) && answerReportEntry(parts, CLOSE_SURFACE_ENTRY, null), ask(parts)),
     /** @purity non-pure */
     closePropertiesPanel: () => void (sendToSession(PANEL_CLOSE_ASKED, null), ask(parts)),
+    /** @purity non-pure */
+    tellKeptParentTasks: (moves, schedule) => tellKeptParentTasks(parts, moves, schedule),
   }
 }
 
@@ -712,7 +723,7 @@ export function frameLoop(
   const { wantFieldFocused } = fieldFocusRetries
   const documentFileFlow = documentFileFlowOf(hands, heldViewPlace, () => Object.values(windows.report()?.fixes?.picks ?? {}))
   const parts: FrameLoopParts = {
-    ...hands, pointerPress, palettePlace, delayDiagnosis, windows, shownTasks, documentFileFlow, refusedSlopeLimit: refusedSlopeLimitHoldOf(), refusedMergeItems: refusedMergeItemsHoldOf(), owedJump, underPointer, beginHintTargetDwell,
+    ...hands, pointerPress, palettePlace, delayDiagnosis, windows, shownTasks, documentFileFlow, refusedSlopeLimit: refusedSlopeLimitHoldOf(), refusedMergeItems: refusedMergeItemsHoldOf(), tooDeepTaskGroup: tooDeepTaskGroupHoldOf(), keptParentTasks: keptParentTasksHoldOf(), owedJump, underPointer, beginHintTargetDwell,
     parentTasks, grabCarry, bandCeilingFor, zoomNotches, interactionRecorder, fieldFocusRetries, showPointerShape, pointerShapeAt, beginPointerRest, endEntryRepeat,
     isTooltipStanding: shownTooltipAndNotifications.isTooltipStanding,
     readShownNotifications: shownTooltipAndNotifications.notifications,

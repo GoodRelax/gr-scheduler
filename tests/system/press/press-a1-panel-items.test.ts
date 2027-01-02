@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
 import { bare, specTable } from '../../contract/spec-table'
 import { validateDocument } from '../../fixtures/grs-document'
+import { grsJsonFileOf } from '../../fixtures/grs-json-file-document'
 import { VIEWPORT, countedPercentOf, enableAgentApi, launch, openByDrop, press, readDocument, settle, type GrsDocument } from '../../use-case/uc-harness'
 import { barPointOf } from '../live-app'
 
@@ -124,8 +125,8 @@ const fixtureText = (): string => {
     },
   }
   if (doc.$schema === undefined) delete (doc as { $schema?: string }).$schema
-  expect(validateDocument(doc).errors, 'premise: the fixture is a document the schema accepts').toEqual([])
-  return JSON.stringify(doc)
+  expect(validateDocument(grsJsonFileOf(doc)).errors, 'premise: the fixture is a document the schema accepts').toEqual([])
+  return JSON.stringify(grsJsonFileOf(doc))
 }
 
 type Box = { x: number; y: number; w: number; h: number; right: number; bottom: number }

@@ -29,6 +29,7 @@ import {
 } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { bare, specTable, unbroken } from './spec-table'
 import { taskGroupDocument, SCREEN, taskOf } from '../unit/cr-541-stage'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
@@ -134,7 +135,7 @@ const STAGE: Stage = (() => {
       grs: { taskGroupId: groupOf(LATE_TOO) },
     }),
   ]
-  const decoded = documentFromJson(JSON.stringify(raw))
+  const decoded = documentFromJson(JSON.stringify(grsJsonFileOf(raw)))
   if (!decoded.ok) throw new Error(`the stage does not decode: ${JSON.stringify(decoded.faults)}`)
   const schedule = decoded.document.scheduleData
   const settings = decoded.document.documentSettings ?? {}

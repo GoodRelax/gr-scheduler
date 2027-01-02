@@ -60,8 +60,16 @@ function isOnlyCarried(grs: unknown): boolean {
 // Why: an empty element is carried as it came and an absent one is not, so what is only carried is left out of the comparison.
 /** @purity pure */
 function columnsOf(built: ShellStage): unknown {
-  const { tasks, calendars } = built.loop.document().scheduleData
-  return JSON.parse(JSON.stringify({ tasks, calendars }, (key, value: unknown) => ((key === 'grs' && isOnlyCarried(value)) || value === '' ? undefined : value)))
+  const { tasks, calendars, taskGroups = [] } = built.loop.document().scheduleData
+  // Spec: IMPS-2450
+  // Why: every reading gives a task group a new random id, so the place of the task group stands for its id.
+  const placeOf = (id: unknown): number => {
+    const place = taskGroups.findIndex((group) => group.id === id)
+    expect(place, 'the task group that the task names is in the document').toBeGreaterThanOrEqual(0)
+    return place
+  }
+  return JSON.parse(JSON.stringify({ tasks, calendars }, (key, value: unknown) =>
+    (key === 'taskGroupId' ? placeOf(value) : (key === 'grs' && isOnlyCarried(value)) || value === '' ? undefined : value)))
 }
 
 /** @purity pure */

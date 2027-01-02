@@ -1,5 +1,5 @@
 // File: MSPDI omissions: Applies the shared omission rules to legacy GRS JSON.
-import { OMITTED_ELEMENTS, OMITTED_ROWS, RETIRED_NOTE_KEYS } from './mspdi-read-omissions.mjs'
+import { KEPT_GUID_PARENTS, OMITTED_ELEMENTS, OMITTED_ROWS, RETIRED_NOTE_KEYS } from './mspdi-read-omissions.mjs'
 
 /** @typedef {Record<string, unknown>} Fields */
 
@@ -13,10 +13,32 @@ const ROW_LISTS = /** @type {const} */ ([
   ['Assignment', 'assignments', 'passthroughAssignments'],
 ])
 
+const GUID_NAME = /guid$/i
+const KEPT_GUID_PARENT_PATHS = Object.freeze(KEPT_GUID_PARENTS.map(({ entity, elementPath }) => `${entity}/${elementPath}`))
+
+/** @param {{ readonly elementPath: string, readonly rowScope: string }} rule */
+/** @purity pure */
+function isGuidRule({ elementPath, rowScope }) {
+  return rowScope === 'everyRow' && GUID_NAME.test(elementPath)
+}
+
+const DROPPED_GUID_PATHS = new Set(OMITTED_ELEMENTS.filter(isGuidRule).map(({ entity, elementPath }) => `${entity}/${elementPath}`))
+
+// Spec: IMPS-2451
+// Why: MS Project writes elements that the xsd does not name, so a GUID is known by its name and not by a list of paths.
+/** @param {string} parentPath @param {string} name */
+/** @purity pure */
+function isDroppedGuid(parentPath, name) {
+  if (!GUID_NAME.test(name)) return false
+  return DROPPED_GUID_PATHS.has(`${parentPath}/${name}`)
+    || !KEPT_GUID_PARENT_PATHS.some((kept) => parentPath === kept || parentPath.startsWith(`${kept}/`))
+}
+
 /** @param {string} entity */
  /** @purity pure */
 function omissionsFor(entity) {
-  return Object.freeze(OMITTED_ELEMENTS.filter((rule) => rule.entity === entity).map((rule) => Object.freeze({
+  // Why: scheduleWithoutMsProjectGuids drops the GUIDs, because a GUID goes without a note (JCR-60).
+  return Object.freeze(OMITTED_ELEMENTS.filter((rule) => rule.entity === entity && !isGuidRule(rule)).map((rule) => Object.freeze({
     ...rule,
     path: Object.freeze(rule.elementPath.split('/')),
   })))
@@ -202,10 +224,69 @@ function passthroughOmissionNoteOf(entity, count) {
   return `DATA LOSS: The converter dropped ${entity} MSPDI passthrough values (${count} ${count === 1 ? 'row' : 'rows'})`
 }
 
-// Spec: JCR-32, IMPS-878
+/** @param {unknown} value @param {string} path @returns {unknown} */
+/** @purity pure */
+function withoutGuidsAt(value, path) {
+  if (Array.isArray(value)) return value.map((item) => withoutGuidsAt(item, path))
+  if (!isFields(value)) return value
+  const children = Object.entries(value)
+  const kept = children.filter(([name]) => !isDroppedGuid(path, name))
+  if (kept.length === 0 && children.length > 0) return EMPTY_ELEMENT
+  return Object.fromEntries(kept.map(([name, child]) => [name, withoutGuidsAt(child, `${path}/${name}`)]))
+}
+
+/** @param {string} path @param {Fields} elements @returns {unknown} */
+/** @purity pure */
+function withoutGuidsOf(path, elements) {
+  const kept = withoutGuidsAt(elements, path)
+  return kept === EMPTY_ELEMENT ? undefined : kept
+}
+
+// Why: a week day, an exception and a predecessor link stand in a list of their row and hold a passthrough of their own.
+/** @param {string} path @param {unknown} row @returns {unknown} */
+/** @purity pure */
+function heldRowWithoutGuids(path, row) {
+  if (!isFields(row)) return row
+  const columns = Object.fromEntries(Object.entries(row).map(([name, value]) =>
+    [name, Array.isArray(value) ? value.map((item) => heldRowWithoutGuids(`${path}/${name}`, item)) : value]))
+  const passthrough = isFields(row.grs) ? row.grs.passthrough : undefined
+  return isFields(passthrough) ? rowWithPassthrough(columns, withoutGuidsOf(path, passthrough)) : columns
+}
+
+// Why: GRS JSON holds no carried row without a child, so a row that held GUIDs alone goes with the GUIDs.
+/** @param {string} entity @param {unknown} row */
+/** @purity pure */
+function carriedRowsWithoutGuids(entity, row) {
+  if (!isFields(row) || !isFields(row.mspdiElement)) return [row]
+  const mspdiElement = withoutGuidsOf(entity, row.mspdiElement)
+  return mspdiElement === undefined ? [] : [{ ...row, mspdiElement }]
+}
+
+// Spec: JCR-60, IMPS-2451
+// Why: a GUID can hold the MAC address of the computer that made the file. A person has nothing to do about it, so no note tells it.
 /** @param {Fields} schedule */
 /** @purity pure */
-export function scheduleWithMspdiOmissions(schedule) {
+export function scheduleWithoutMsProjectGuids(schedule) {
+  const kept = { ...schedule }
+  if (Object.hasOwn(kept, 'project')) kept.project = heldRowWithoutGuids('Project', kept.project)
+  for (const [entity, heldListKey, carriedListKey] of [...ROW_LISTS, ['Calendar', 'calendars', 'passthroughCalendars']]) {
+    const heldRows = kept[heldListKey]
+    if (Array.isArray(heldRows)) kept[heldListKey] = heldRows.map((row) => heldRowWithoutGuids(entity, row))
+    const carriedRows = kept[carriedListKey]
+    if (!Array.isArray(carriedRows) || carriedRows.length === 0) continue
+    const keptRows = carriedRows.flatMap((row) => carriedRowsWithoutGuids(entity, row))
+    // Why: GRS JSON holds no empty list.
+    if (keptRows.length === 0) delete kept[carriedListKey]
+    else kept[carriedListKey] = keptRows
+  }
+  return kept
+}
+
+// Spec: JCR-32, JCR-60, IMPS-878, IMPS-2451
+/** @param {Fields} givenSchedule */
+/** @purity pure */
+export function scheduleWithMspdiOmissions(givenSchedule) {
+  const schedule = scheduleWithoutMsProjectGuids(givenSchedule)
   const kept = { ...schedule }
   const notes = []
   const retiredTaskNoteOmissions = []

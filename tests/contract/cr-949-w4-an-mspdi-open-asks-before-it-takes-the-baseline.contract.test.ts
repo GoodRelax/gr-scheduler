@@ -15,6 +15,7 @@ import {
   type ShellStage,
 } from './cr-610-file-flow-stage'
 import { mspdiTask, mspdiText } from '../unit/cr-646-stage'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 
 const PLANNED_START = '2027-01-11T08:00:00'
 const PLANNED_FINISH = '2027-01-15T17:00:00'
@@ -71,7 +72,7 @@ describe('OP-24 -- an MSPDI open shows U-72 before U-56', () => {
 
   it('a GRS JSON open raises no U-72', async () => {
     const built = await shellStage({ document: here() })
-    await built.open(built.file('theirs.json', UTF8.encode(JSON.stringify(here()))), { isLimitationsLeftOpen: true })
+    await built.open(built.file('theirs.json', UTF8.encode(JSON.stringify(grsJsonFileOf(here())))), { isLimitationsLeftOpen: true })
     expect(built.last().openModal?.surface).toBe(OPEN_CHOOSER())
   })
 })
@@ -104,7 +105,7 @@ describe('OP-24 -- an MSPDI export shows U-73 before it writes', () => {
       if (close === null) await built.press(EXPORT_LIMITATIONS(), 'IC-52')
       else await built.press(EXPORT_LIMITATIONS(), null, close)
       expect(built.last().openModal, JSON.stringify(close)).toBeNull()
-      await built.open(built.file('theirs.json', UTF8.encode(JSON.stringify(here()))))
+      await built.open(built.file('theirs.json', UTF8.encode(JSON.stringify(grsJsonFileOf(here())))))
       expect(built.last().openModal?.surface, JSON.stringify(close)).toBe(OPEN_CHOOSER())
     }
   })

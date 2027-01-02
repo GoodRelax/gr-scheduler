@@ -274,7 +274,7 @@ footer { margin-top: 40px; }
   var readCount = 0;
 
   function emptyState() {
-    return { kind: 'empty', name: '', doc: null, sourceIndex: -1, sourceValue: '', refusal: null, result: null };
+    return { kind: 'empty', name: '', doc: null, sourceIndex: -1, sourceValue: '', isBeforeRelocation: false, refusal: null, result: null };
   }
 
   function byId(id) { return document.getElementById(id); }
@@ -309,7 +309,7 @@ footer { margin-top: 40px; }
     var select = byId('target');
     var chosen = select.value;
     clear(select);
-    var targets = ready ? targetIndexes(VERSION_TABLE, state.sourceIndex) : [];
+    var targets = ready ? targetIndexes(VERSION_TABLE, state.sourceIndex, state.isBeforeRelocation) : [];
     targets.forEach(function (index) {
       var option = document.createElement('option');
       option.value = String(index);
@@ -395,8 +395,10 @@ footer { margin-top: 40px; }
     if (found.kind !== 'version') {
       state = { kind: 'refused', name: name, doc: null, sourceIndex: -1, sourceValue: '', refusal: found, result: null };
     } else {
-      var newest = found.index === newestIndex(VERSION_TABLE);
-      state = { kind: newest ? 'newest' : 'ready', name: name, doc: newest ? null : doc, sourceIndex: found.index, sourceValue: found.value, refusal: null, result: null };
+      // JCR-54: a file with the places before the release of 2.0.0 is converted to the same version.
+      var isBeforeRelocation = found.isBeforeRelocation === true;
+      var newest = found.index === newestIndex(VERSION_TABLE) && !isBeforeRelocation;
+      state = { kind: newest ? 'newest' : 'ready', name: name, doc: newest ? null : doc, sourceIndex: found.index, sourceValue: found.value, isBeforeRelocation: isBeforeRelocation, refusal: null, result: null };
     }
     byId('target').value = '';
     showNotes([]);

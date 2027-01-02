@@ -38,7 +38,7 @@
 1. grs-skeleton.json を丸ごとコピーし、次の所だけを書き換える。それ以外の値（"$schema"・calendars・grsJsonVersion など）は変えず、"$schema" を GRS が書く先頭の鍵のまま残す。
    - scheduleData.project の name / title / startDate / statusDate
    - scheduleData.highestIssuedUid: 消す（GRS が開くときに文書の uid の最大値を取る）
-   - scheduleData.tasks / taskGroups
+   - scheduleData.tasks / taskGroupTree / taskGroups
    - 担当が読み取れたときだけ scheduleData.resources / assignments
    - documentSettings.themeHue
    - documentSettings.taskPlacementDirection: "topToBottom" にする
@@ -49,19 +49,19 @@
    - 値が無い鍵は書かない。null も、空の配列 [] も書かない。
    - AI は日時を時差のない "YYYY-MM-DDTHH:MM:SS" で書く。原本が日だけを示すとき、AI は start・actualStart・plannedResume・project.startDate に project.defaultStartTime（省略時は 08:00:00）、finish・actualFinish・actualStop・deadline・project.statusDate に project.defaultFinishTime（省略時は 17:00:00）を使う。マイルストーンでは AI は start・actualStart・plannedResume にも終了時刻を使い、start と finish を同じ瞬間にする。project.defaultFinishTime が 00:00:00 のとき、AI はタスクの finish・actualFinish・actualStop を、仕事を含む最後の日の翌日の 00:00:00 と書く。例えば、2027-01-08 まで続くタスクの finish は 2027-01-09T00:00:00 である。finish を 2027-01-08T00:00:00 と書くと、タスクのバーは 2027-01-07 で終わる。マイルストーンのすべての日付、deadline、project.statusDate には、AI は翌日を使わない。例えば、2027-01-08 のマイルストーンの start と finish は 2027-01-08T00:00:00 である。AI はカレンダーの例外の fromDate に 00:00:00、toDate に 23:59:00 を使う。AI は documentStamp だけに "YYYY-MM-DDTHH:MM:SSZ" を使う。
    - 日付は 1984-01-01 から 2149-12-31 の間にする。
-3. タスクグループ（scheduleData.taskGroups）
+3. タスクグループ（scheduleData.taskGroups と scheduleData.taskGroupTree）
    - 原本の見出しの 1 行を 1 つのタスクグループにする。id は小文字の UUID（例 "3f1c2a9e-8b7d-4c21-9e0a-5d6f7a8b9c01"）で、文書の中で重ならないようにする。
    - name に見出しの文字を入れる。
-   - 入れ子の見出しは parentTaskGroupId に親の id を入れる。最上位のタスクグループは parentTaskGroupId を持たない。
-   - siblingIndex は同じ親の下での上からの並び（0 から）。
-   - showMode は書かない。静止画からは、人が GRS の中で何を出し何を隠したかを読み取れない。showMode の無いタスクグループは "automatic"（何を出すかを GRS が決める）になる。
+   - taskGroupTree が、タスクグループの入れ子と上からの順を持つ。taskGroups のすべての id を、taskGroupTree に {"taskGroupId": "..."} の形でちょうど 1 度ずつ書く。入れ子の見出しは、親の children に子のタスクグループを書く。子の無いタスクグループには children を書かない。
+   - taskGroupTree と children には、タスクグループを原本の上からの順に書く。
+   - documentSettings.taskGroupDisplaySettings は書かない。静止画からは、人が GRS の中で何を出し何を隠したかを読み取れない。指定が無ければ、何を出すかを GRS が決める。
    - style は {"color": 原本のタスクグループの帯（背景）の色。「色の合わせ方」に従って選ぶ}。ただしタスクグループの色に "black" は使えない。帯に自分の色が無ければ style を書かない。
    - タスクグループは必ず 1 つ以上置く。
 4. 横並びを保つ（重要）
    - GRS は 1 つのタスクグループの中のタスクを、開始日の早い順に、重ならない段のうち上から数えて最初の段へ自動で積む（documentSettings.taskPlacementDirection が "topToBottom" のとき。"bottomToTop" なら下から数える）。そのため原本で横一列に並んでいた物が、同じタスクグループの別の物に押されて段が崩れることがある。段の崩れを防ぐため、次のようにする。
    - 原本の見出しの行の中で、タスクまたはマイルストーンが 2 つ以上、同じ高さに横一列に並んでいたら、それを 1 本の並びとする。形状が違ってもよい（バーと ◇ が同じ高さに並んでいれば、まとめて 1 本の並び）。
-   - 並び 1 本ごとに、見出しのタスクグループの 1 段下に子のタスクグループ（parentTaskGroupId が見出しのタスクグループの id のタスクグループ）を作り、並びの物をすべてその子のタスクグループに載せる。子のタスクグループには、その並びの物だけを載せる。
-   - 子のタスクグループの siblingIndex は、原本で上にある並びから 0, 1, 2 … と振る。
+   - 並び 1 本ごとに、見出しのタスクグループの 1 段下に子のタスクグループ（taskGroupTree の、見出しのタスクグループの children に書くタスクグループ）を作り、並びの物をすべてその子のタスクグループに載せる。子のタスクグループには、その並びの物だけを載せる。
+   - 子のタスクグループは、原本で上にある並びから順に children に書く。
    - 子のタスクグループの name は、その並びに載る物を一言で要約した語にする。原本が日本語なら 2 語まで（例「承認」「設計レビュー」）、英語なら 3 語まで（例 "Approvals"、"Design reviews"）。
    - 見出しのタスクグループにその並びしか無いときは、子のタスクグループを作らず、見出しのタスクグループにそのまま載せる。
    - タスクグループの深さ（最上位のタスクグループを 1 と数える）は 3 までにする。深さ 4 以上のタスクグループは、既定の縦の倍率では GRS に描かれない。子のタスクグループが深さ 4 になるときは、子のタスクグループにせず、見出しのタスクグループのすぐ下に同じ深さのタスクグループとして置き、そうしたことを「推定したこと」に書く。
@@ -70,7 +70,7 @@
    - name は原本のバーや記号に付いた名前。読めないときは近い語を推定し、「推定したこと」に書く。
    - start と finish は予定の開始日と終了日。バーの端が斜めや薄れのときは、その部分も含めた外側の端の日にする。finish を start より前にしない。
    - マイルストーン（◇ ▼ ★ など 1 日の印）は milestone を true にし、start と finish を同じ日にする。それ以外は milestone を書かない。
-   - parentTaskUid は、原本に親タスクと子タスク（まとめのバーと子のバー）がはっきり描かれているときだけ親の uid を入れる。無ければ書かない。siblingIndex は同じ親の下での並び（0 から）。親タスクと子タスクの関係を循環させない。
+   - parentTaskUid は、原本に親タスクと子タスク（まとめのバーと子のバー）がはっきり描かれているときだけ親の uid を入れる。無ければ書かない。親が同じタスクは、原本の上からの順に tasks に書く。親タスクと子タスクの関係を循環させない。
    - AI は原本の実績から状態を読み、状態ごとに次のキーだけを実績と中断のために書く。
      - 未着手または実績の記載なしでは、AI は実績と中断のキーをすべて省く。
      - 進行中では、AI は actualStart と actualStop（実績最終日）を書く。
@@ -124,8 +124,9 @@
 3. 完成した GRS JSON を 1 つのコードブロックで出す。省略記号（...）を入れず、全体を出す。
 4. 出す前に、次を自分で確かめ、確かめた結果を 1 行ずつ書く。
    - tasks・resources・assignments の uid と、taskGroups の id がそれぞれ重ならない
+   - taskGroupTree が、taskGroups のすべての id をちょうど 1 度ずつ持ち、ほかの id を持たない
    - どのタスクも grs.taskGroupId と grs.style を持つ
-   - predecessorUid、grs.taskGroupId、parentTaskUid、parentTaskGroupId、assignments の taskUid / resourceUid がすべて実在する
+   - predecessorUid、grs.taskGroupId、parentTaskUid、assignments の taskUid / resourceUid がすべて実在する
    - どのタスクグループも name を持つ
    - finish が start より前のタスクが無い。マイルストーンは start と finish が同じで、milestoneShape を持ち、taskShape を持たない
    - スロープを持つタスクは rectangle か chevron で、finish を持ち、2 つのスロープの和が start から finish までの分を超えない
@@ -141,7 +142,7 @@
 - 「Draft the plan」: 終了側がグラデーションで薄れていくオレンジのバー（完了）。濃い側のオレンジを塗りにし、薄れる 5 日を終了側のスロープ（finishSlopeElapsedMinutes、5 × 1440 = 7200）にした
 - 「Plan approved」・「Budget review」・「Budget approved」: 同じ高さに並んだ ◇・灰色のバー・◇。形状は混ざっているが 1 本の並びなので、3 つを 1 つの子のタスクグループに載せ、見出しを "Approvals" とした。見出しのタスクグループには「Draft the plan」もあるので、子のタスクグループを作った
 
-これを `grs-skeleton.json` の `scheduleData` に差し込むと、スキーマに照らして通り（2026-12-28 に GRS JSON 2.0.0 で照合）、GRS で開けます。原本で最も多い色が青なら、`documentSettings.themeHue` は `"blue"` のままです。
+これを `grs-skeleton.json` の `scheduleData` に差し込むと、スキーマに照らして通り（2027-01-02 に GRS JSON 2.0.0 で照合）、GRS で開けます。原本で最も多い色が青なら、`documentSettings.themeHue` は `"blue"` のままです。
 
 ```json
 {
@@ -153,7 +154,6 @@
       "finish": "2026-04-24T17:00:00",
       "actualStart": "2026-04-06T08:00:00",
       "actualFinish": "2026-04-24T17:00:00",
-      "siblingIndex": 0,
       "grs": {
         "finishSlopeElapsedMinutes": 7200,
         "taskGroupId": "3f1c2a9e-8b7d-4c21-9e0a-5d6f7a8b9c01",
@@ -181,7 +181,6 @@
       "start": "2026-04-30T17:00:00",
       "finish": "2026-04-30T17:00:00",
       "milestone": true,
-      "siblingIndex": 1,
       "predecessorLinks": [
         {
           "predecessorUid": 1,
@@ -215,7 +214,6 @@
       "name": "Budget review",
       "start": "2026-05-04T08:00:00",
       "finish": "2026-05-13T17:00:00",
-      "siblingIndex": 2,
       "grs": {
         "taskGroupId": "3f1c2a9e-8b7d-4c21-9e0a-5d6f7a8b9c02",
         "style": {
@@ -242,7 +240,6 @@
       "start": "2026-05-15T17:00:00",
       "finish": "2026-05-15T17:00:00",
       "milestone": true,
-      "siblingIndex": 3,
       "predecessorLinks": [
         {
           "predecessorUid": 3,
@@ -272,11 +269,20 @@
       }
     }
   ],
+  "taskGroupTree": [
+    {
+      "taskGroupId": "3f1c2a9e-8b7d-4c21-9e0a-5d6f7a8b9c01",
+      "children": [
+        {
+          "taskGroupId": "3f1c2a9e-8b7d-4c21-9e0a-5d6f7a8b9c02"
+        }
+      ]
+    }
+  ],
   "taskGroups": [
     {
       "id": "3f1c2a9e-8b7d-4c21-9e0a-5d6f7a8b9c01",
       "name": "Planning",
-      "siblingIndex": 0,
       "style": {
         "color": {
           "type": "palette",
@@ -286,9 +292,7 @@
     },
     {
       "id": "3f1c2a9e-8b7d-4c21-9e0a-5d6f7a8b9c02",
-      "name": "Approvals",
-      "parentTaskGroupId": "3f1c2a9e-8b7d-4c21-9e0a-5d6f7a8b9c01",
-      "siblingIndex": 0
+      "name": "Approvals"
     }
   ]
 }

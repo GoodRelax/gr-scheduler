@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest'
 import { documentFromJson } from '../../src/adapter/document-codec/json-codec'
 import { taskGroupDocument, taskOf } from '../unit/cr-541-stage'
 import { percentOfUid } from '../fixtures/actual-to-planned-duration-percent'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 
 type Loose = Record<string, unknown>
 
@@ -18,7 +19,7 @@ function decodedOf(task: Loose): ReturnType<typeof documentFromJson> {
   const raw = taskGroupDocument([{ id: GROUP, parentId: null }])
   raw.scheduleData.highestIssuedUid = 1000
   raw.scheduleData.tasks = [{ ...task, grs: { ...(task['grs'] as Loose), taskGroupId: GROUP } }]
-  return documentFromJson(JSON.stringify(raw))
+  return documentFromJson(JSON.stringify(grsJsonFileOf(raw)))
 }
 
 describe('T-398 IMPS-462 -- the actualDuration of the formula is the length FR-011 counts from the dates', () => {

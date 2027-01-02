@@ -5,10 +5,13 @@
   "IMPS-878 applies omittedElements by entity, elementPath and rowScope.",
   "An element with isKeptForNonWorkResource stays on an assignment of a material or cost resource (EX-38).",
   "IMPS-878 drops a whole row that omittedRows names: the row whose element at elementPath holds the integer value. EX-41 writes no such row back.",
-  "The converters use the three lists for older GRS JSON (JCR-32).",
+  "The converters use the four lists for older GRS JSON (JCR-32).",
+  "IMPS-2451 drops every element whose name ends in GUID, in upper or lower case, at any depth, because a GUID can hold the MAC address of the computer. The element needs no row here, so an element that the xsd does not name is dropped too.",
+  "keptGuidParents names the elements under which a GUID stays, because such a GUID ties a custom field to its choices. An everyRow row of omittedElements drops one GUID under a kept parent.",
   "tools/generate_mspdi_read_omissions.py writes src/adapter/document-codec/mspdi-read-omissions.json and tools/grs-json-converter/mspdi-read-omissions.mjs."
  ],
  "omittedElements": [
+  { "entity": "Project", "elementPath": "ExtendedAttributes/ExtendedAttribute/SecondaryGuid", "rowScope": "everyRow" },
   { "entity": "Task", "elementPath": "Work", "rowScope": "everyRow" },
   { "entity": "Task", "elementPath": "WorkVariance", "rowScope": "everyRow" },
   { "entity": "Task", "elementPath": "FixedCost", "rowScope": "everyRow" },
@@ -119,6 +122,15 @@
   { "entity": "Assignment", "elementPath": "ExtendedAttribute", "rowScope": "costFieldOnly" },
   { "entity": "Project", "elementPath": "ExtendedAttributes/ExtendedAttribute/ValueList", "rowScope": "costFieldOnly" },
   { "entity": "Project", "elementPath": "FinishDate", "rowScope": "heldRow" }
+ ],
+ "keptGuidParents": [
+  { "entity": "Project", "elementPath": "ExtendedAttributes" },
+  { "entity": "Project", "elementPath": "OutlineCodes" },
+  { "entity": "Task", "elementPath": "ExtendedAttribute" },
+  { "entity": "Task", "elementPath": "OutlineCode" },
+  { "entity": "Resource", "elementPath": "ExtendedAttribute" },
+  { "entity": "Resource", "elementPath": "OutlineCode" },
+  { "entity": "Assignment", "elementPath": "ExtendedAttribute" }
  ],
  "omittedRows": [
   { "entity": "Assignment", "elementPath": "ResourceUID", "value": -65535 }

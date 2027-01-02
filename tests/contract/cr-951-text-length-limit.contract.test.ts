@@ -15,6 +15,7 @@ import { relayPageAdmittedOf } from '../../src/framework/single-html-shell/agent
 import { editDocument } from '../../src/use-case/edit-document/edit-document'
 import { copiedTask } from '../../src/use-case/edit-document/task-paste'
 import { convertSemver1ToSemver2, type Semver2TextColumn } from '../../tools/grs-json-converter/semver-1-to-2.mjs'
+import { relocateSettingsInSemver2 } from '../../tools/grs-json-converter/relocate-settings-in-2.mjs'
 import { readRepoFile } from '../spec-files'
 import { betaOpenRefusals } from '../unit/grs-json-converter/beta-opens'
 import { asDocument, mspdiText, taskOf, taskRow } from '../unit/cr-646-stage'
@@ -428,13 +429,12 @@ describe('SCN-391 the converter cuts a text of a 1.x document to the 2.0.0 limit
   })
 
   function convertedFrom(document: Record<string, unknown>) {
-    const result = convertSemver1ToSemver2(document, newest.name, newest.textColumns) as unknown as {
-      readonly ok: boolean
-      readonly doc: { readonly scheduleData: { readonly tasks: readonly Record<string, unknown>[] } }
-      readonly notes: readonly string[]
-    }
-    expect(result.ok).toBe(true)
-    return result
+    const result = convertSemver1ToSemver2(document, newest.name, newest.textColumns)
+    if (!result.ok) throw new Error(result.message)
+    const relocated = relocateSettingsInSemver2(result.doc)
+    if (!relocated.ok) throw new Error(relocated.message)
+    const doc = relocated.doc as unknown as { readonly scheduleData: { readonly tasks: readonly Record<string, unknown>[] } }
+    return { doc, notes: [...result.notes, ...relocated.notes] as readonly string[] }
   }
 
   it('cuts a name of 513 to the first 512, keeps a name of 512, notes the place, the count and the full text', () => {

@@ -4,10 +4,11 @@ import { expect, test, type Browser, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { validateDocument } from '../fixtures/grs-document'
+import { grsJsonFileOf, heldDocumentOf } from '../fixtures/grs-json-file-document'
 
-const TEMPLATE = JSON.parse(
+const TEMPLATE = heldDocumentOf(JSON.parse(
   readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as { $schema: string; grsJsonVersion: string; scheduleData: Record<string, any>; documentSettings: Record<string, unknown>; documentStamp: unknown }
+)) as { $schema: string; grsJsonVersion: string; scheduleData: Record<string, any>; documentSettings: Record<string, unknown>; documentStamp: unknown }
 
 // Why: `settings` holds beta documentSettings keys (dayWidthPx, scrollPosition, ...), merged over the template's.
 export interface TaskGroupsDocument {
@@ -79,14 +80,14 @@ export function taskGroupsDocument(asked: TaskGroupsDocument): string {
       })),
     },
   }
-  const checked = validateDocument(built)
+  const checked = validateDocument(grsJsonFileOf(built))
   expect(checked.errors, 'the fixture is a document the schema accepts').toEqual([])
-  return JSON.stringify(built)
+  return JSON.stringify(grsJsonFileOf(built))
 }
 
 /** @purity semi-pure-mutable */
 export async function readDocumentOf(page: Page): Promise<any> {
-  return page.evaluate(() => (window as unknown as { grSchedulerAgentApi: { readDocument(): unknown } }).grSchedulerAgentApi.readDocument())
+  return heldDocumentOf(await page.evaluate(() => (window as unknown as { grSchedulerAgentApi: { readDocument(): object } }).grSchedulerAgentApi.readDocument()))
 }
 
 /** @purity non-pure */

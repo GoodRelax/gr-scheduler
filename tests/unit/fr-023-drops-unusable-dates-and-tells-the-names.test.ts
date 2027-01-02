@@ -31,6 +31,7 @@ import {
   type ScreenWiring,
 } from '../../src/framework/single-html-shell/frame-loop'
 import { bare, specTable, type SpecRow, type SpecTable, unbroken } from '../contract/spec-table'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- the harness reads document and modal fields and patches globals the types close */
 
@@ -344,7 +345,7 @@ async function openAFile(
   loop.receiveInput(SK_10)
   pane.runAnimationFrames()
   await settle()
-  files.handOver(JSON.stringify(incoming), 'there.json')
+  files.handOver(JSON.stringify(grsJsonFileOf(incoming)), 'there.json')
   await settle()
   pane.runAnimationFrames()
 }

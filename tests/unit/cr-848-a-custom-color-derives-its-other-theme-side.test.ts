@@ -25,6 +25,7 @@ import {
   type SessionEvent,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { chooseStartupDocument } from '../../src/use-case/choose-startup-document/choose-startup-document'
+import { heldDocumentOf } from '../fixtures/grs-json-file-document'
 
 const TEMPLATE_TEXT = readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8')
 const MARK = 'isCalculatedFromOppositeColorScheme'
@@ -37,7 +38,7 @@ type Loose = Record<string, any>
 
 // Why: a document with the given task fill, built without the codec so that the color is exactly as handed.
 function documentWithFill(color: unknown): Document {
-  const raw = JSON.parse(TEMPLATE_TEXT) as Loose
+  const raw = heldDocumentOf(JSON.parse(TEMPLATE_TEXT)) as Loose
   raw.scheduleData.tasks[0].grs.style.fill.color = color
   return raw as unknown as Document
 }

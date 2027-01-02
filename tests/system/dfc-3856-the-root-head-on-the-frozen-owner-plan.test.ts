@@ -4,6 +4,7 @@ import { expect, test, type Browser, type Page } from '@playwright/test'
 import { join } from 'node:path'
 import { readRepoFile } from '../spec-files'
 import { bare, specTable } from '../contract/spec-table'
+import { heldDocumentOf } from '../fixtures/grs-json-file-document'
 import { CLEARING_UP_MS, launchReferenceBrowser, readDrawnSvg } from './live-app'
 import { entranceRuledBy, keyOf, openStage, pressEntrance, settle, type Stage } from './cr-570-tree-state-stage'
 import { rowOf } from './sws-case'
@@ -41,10 +42,8 @@ async function readHead(page: Page): Promise<HeadState> {
 
 /** @purity semi-pure-mutable */
 async function showModes(page: Page): Promise<string> {
-  return page.evaluate(() => {
-    const api = (window as unknown as { grSchedulerAgentApi: { readDocument(): { scheduleData: { taskGroups?: { showMode?: string }[] } } } }).grSchedulerAgentApi
-    return JSON.stringify((api.readDocument().scheduleData.taskGroups ?? []).map((one) => one.showMode ?? 'automatic'))
-  })
+  const held = heldDocumentOf(await page.evaluate(() => (window as unknown as { grSchedulerAgentApi: { readDocument(): object } }).grSchedulerAgentApi.readDocument()))
+  return JSON.stringify((held.scheduleData.taskGroups ?? []).map((one: { showMode?: string }) => one.showMode ?? 'automatic'))
 }
 
 /** @purity semi-pure-mutable */
@@ -61,7 +60,7 @@ async function isTopRowOnScreen(page: Page, name: string): Promise<boolean> {
   }, name)
 }
 
-const PLAN = JSON.parse(FROZEN_PLAN) as { scheduleData: { project: { title: string }; taskGroups: { name: string; parentTaskGroupId?: string }[] } }
+const PLAN = heldDocumentOf(JSON.parse(FROZEN_PLAN)) as { scheduleData: { project: { title: string }; taskGroups: { name: string; parentTaskGroupId?: string }[] } }
 const PLAN_TITLE = PLAN.scheduleData.project.title
 const TOP_LEVEL_NAMES = PLAN.scheduleData.taskGroups.filter((one) => one.parentTaskGroupId === undefined).map((one) => one.name)
 

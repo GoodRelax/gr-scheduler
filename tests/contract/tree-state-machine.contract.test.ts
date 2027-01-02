@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { ScheduleData, TaskGroup } from '../../src/entity/document-model/schedule/schedule-entities'
 import { showModeWritesFor, type ShowModeEvent } from '../../src/use-case/edit-document/task-group-folding'
+import { heldDocumentOf } from '../fixtures/grs-json-file-document'
 import { treeFunctions } from './guard-functions'
 import { termHolds } from './guard-language'
 import { specTable, unbroken } from './spec-table'
@@ -85,9 +86,9 @@ const REVEALED = 'G'
 const SJ_2_OPENS =
   '`GRS` は、飛ぶ先のタスクグループ（タスクは `AT-61`、コメントボックスは `AT-114`）の `showMode` を `shown` にすること。`GRS` は、飛ぶ先のタスクグループの祖先のうち `showMode` が `hidden` か `hiddenUntilZoomIn` のものを `automatic` にすること。'
 
-const TEMPLATE = JSON.parse(
+const TEMPLATE = heldDocumentOf(JSON.parse(
   readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as { readonly scheduleData: ScheduleData }
+)) as { readonly scheduleData: ScheduleData }
 const TEMPLATE_GROUP: TaskGroup = ((): TaskGroup => {
   const first = TEMPLATE.scheduleData.taskGroups?.[0]
   if (first === undefined) throw new Error('the startup template holds no task group')

@@ -567,6 +567,13 @@
       ],
       "additionalProperties": false,
       "properties": {
+       "onlyIn": {
+        "enum": [
+         "memory",
+         "file"
+        ],
+        "description": "Written only when GRS and the GRS JSON file hold the value in different places (CR-1003). memory: only GRS holds the shape. file: only the file holds the shape. No onlyIn: both hold the shape."
+       },
        "schema": {
         "type": "object"
        }
@@ -785,6 +792,13 @@
        },
        "darkBand": {
         "$ref": "#/$defs/cell"
+       },
+       "onlyIn": {
+        "enum": [
+         "memory",
+         "file"
+        ],
+        "description": "Written only when GRS and the GRS JSON file hold the value in different places (CR-1003). memory: GRS holds the key in documentSettings, and the file holds the value elsewhere. file: the file holds the key, and GRS keeps the value elsewhere. No onlyIn: both hold the key."
        },
        "json": {
         "description": "The machine type in the alpha mini-language, kept only for the rows that are not documentSettings keys and that tools/generate_entity_types.py still reads. erd_json_to_schema.py reads `schema` instead (CR-851).",

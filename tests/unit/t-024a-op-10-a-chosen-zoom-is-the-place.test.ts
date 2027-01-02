@@ -29,6 +29,7 @@ import {
 } from '../../src/framework/single-html-shell/frame-loop'
 import { specTable } from '../contract/spec-table'
 import { validateDocument } from '../fixtures/grs-document'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 
 const T_024A = specTable('T-024a')
 
@@ -284,7 +285,7 @@ describe('表 T-024a OP-10 -- the manuscript this file is driven by', () => {
 
   it('drives a document that is a document, with no place stored', () => {
     const document = fixtureDocument()
-    expect(validateDocument(document).valid).toBe(true)
+    expect(validateDocument(grsJsonFileOf(document)).valid).toBe(true)
     const settings = placeOf(settingsOf(document))
     expect(settings.scrollDate).toBeNull()
     expect(settings.scrollTaskGroupId).toBeNull()

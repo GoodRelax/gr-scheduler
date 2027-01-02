@@ -459,7 +459,7 @@ MSPDI も `Project/StatusDate` だけを持ち、`Project/CurrentDate` は使わ
 | IMPS-568 | 断定の語 | `GRS` は、疑義と記載漏れを断定の語で告げないこと。 | FR-131 |
 | IMPS-569 | 記載漏れの語 | `GRS` は、表 T-312 の `VO-1`・`VO-3`・`VO-4` の記載漏れを行ごとに異なる辞書の語で知らせること。 | FR-131 |
 | IMPS-570 | インポートで拒む事柄 | `GRS` は、表 T-220 の行がインポートで拒む事柄を、指摘として持たないこと。 | FR-131 |
-| IMPS-571 | `VS-6` が許す日数 | `GRS` は、表 T-311 の `VS-6` が許す日数を、文書の `documentSettings.delayDiagnosisSettings.parentTaskProgressToleranceWorkingDays`（`_assets/tbl-settings.md` の 表 T-202 の `S-487`）とすること。 | FR-131 |
+| IMPS-571 | `VS-6` が許す日数 | `GRS` は、表 T-311 の `VS-6` が許す日数を、文書の `documentSettings.delayDiagnosisSettings.parentTaskProgressToleranceWorkingDays`（`_assets/tbl-settings.md` の 表 T-202 の `S-487`、`GRS JSON` のファイルでの置き場は `spec-ch6-7.md` の 表 T-776 の `IMPS-2439`）とすること。 | FR-131 |
 | IMPS-572 | 許す日数の欄の置き場 | `GRS` は、許す日数の欄を、文書設定の面（`FR-072`、面を出す入口は `_assets/tbl-glossary.md` の 表 T-109 の `IC-17`）の、`FR-072` の 表 T-369 の `FO-12` の場所に置くこと。 | FR-131 |
 | IMPS-573 | 許す日数の欄に打つ値 | `GRS` は、許す日数の欄に 0 以上の整数（稼働日）を打たせること。 | FR-131 |
 | IMPS-574 | 許す日数の欄の命令 | 許す日数の欄で値を確定したとき、`GRS` は、確定した値で 表 T-108 の `CM-111`（`set` の `delayDiagnosisSettings.parentTaskProgressToleranceWorkingDays`）を 1 回発行すること。 | FR-131 |

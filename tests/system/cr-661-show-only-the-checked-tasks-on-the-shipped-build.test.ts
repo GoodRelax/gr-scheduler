@@ -5,6 +5,7 @@ import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { bare, specTable, unbroken } from '../contract/spec-table'
 import { validateDocument } from '../fixtures/grs-document'
+import { grsJsonFileOf, heldDocumentOf } from '../fixtures/grs-json-file-document'
 import { CLEARING_UP_MS, launchReferenceBrowser } from './live-app'
 import { UNDO, keyOf, openDocument, openStage, pressEntrance, readTree, saveDocument, settle, showModeOf, type Stage } from './cr-570-tree-state-stage'
 import { rowOf } from './sws-case'
@@ -62,9 +63,9 @@ const OPEN_SEARCH = keyOf('SK-24')
 const settingPx = (id: string): number => Number(/^(\d+)px/.exec(unbroken(rowOf(specTable('T-206'), id).by['既定'] ?? ''))?.[1] ?? NaN)
 const BAND_HEIGHT = settingPx('S-497')
 
-const TEMPLATE = JSON.parse(
+const TEMPLATE = heldDocumentOf(JSON.parse(
   readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as { $schema: string; grsJsonVersion: string; scheduleData: Record<string, unknown>; documentSettings: Record<string, unknown>; documentStamp: unknown }
+)) as { $schema: string; grsJsonVersion: string; scheduleData: Record<string, unknown>; documentSettings: Record<string, unknown>; documentStamp: unknown }
 
 // Why: January 2026; Sato carries Alpha (task group C under the folded task group P) and Charlie (task group Q); Tanaka carries Bravo and
 // Delta; Alpha -> Delta is a link whose far end the narrowing hides while its task group Q stays drawn for Charlie.
@@ -137,9 +138,9 @@ function fixture(foldOfP: FoldOfP): string {
       ],
     },
   }
-  const checked = validateDocument(built)
+  const checked = validateDocument(grsJsonFileOf(built))
   expect(checked.errors, 'the fixture is a document the schema accepts').toEqual([])
-  return JSON.stringify(built)
+  return JSON.stringify(grsJsonFileOf(built))
 }
 
 interface Shown {

@@ -6,6 +6,7 @@ import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { bare, specTable, unbroken } from '../contract/spec-table'
+import { heldDocumentOf } from '../fixtures/grs-json-file-document'
 import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
 import { rowOf } from './sws-case'
 
@@ -24,7 +25,7 @@ const DIVIDER = `[data-role="${bare(rowOf(specTable('T-103'), 'U-24').by['確定
 // Spec: S-73, T-305 (the template names its hue; T-305 alone gives the angle)
 const THEME_HUE = ((): number => {
   const name = (
-    JSON.parse(readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8')) as {
+    heldDocumentOf(JSON.parse(readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'))) as {
       readonly documentSettings: { readonly themeHue: string }
     }
   ).documentSettings.themeHue

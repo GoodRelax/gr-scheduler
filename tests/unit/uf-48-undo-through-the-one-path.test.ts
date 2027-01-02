@@ -26,6 +26,7 @@ import {
 } from '../../src/use-case/notify-change-watchers/notify-change-watchers'
 import { bare, specTable } from '../contract/spec-table'
 import { validateDocument } from '../fixtures/grs-document'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 import { shownAsSvg } from '../beneath-picture-svg'
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- the fixture edits a cloned template and the host fakes browser globals */
@@ -248,7 +249,7 @@ afterEach(() => {
 // Spec: BT-4, UN-13
 describe('the document these cases drive', () => {
   it('is a valid GRS JSON document', () => {
-    const report = validateDocument(twoTaskGroupDocument())
+    const report = validateDocument(grsJsonFileOf(twoTaskGroupDocument()))
     expect(report.errors, report.errors.join('\n')).toEqual([])
   })
 

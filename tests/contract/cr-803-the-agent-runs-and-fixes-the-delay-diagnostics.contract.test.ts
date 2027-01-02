@@ -15,6 +15,7 @@ import { NOT_STORED_LIMITS, type EditHistory } from '../../src/entity/document-m
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import type { ChangeStep, SettingsLimits } from '../../src/use-case/apply-document-change/apply-document-change'
 import { emptyChangeWatchers, notifyChangeWatchers } from '../../src/use-case/notify-change-watchers/notify-change-watchers'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 import { CHAIN_ROOT_READ_ONLY, ONE_PARENT } from './cr-731-documents'
 import { TEMPLATE } from './cr-731-stage'
 
@@ -467,7 +468,7 @@ describe('AM-3 readDocument parts -- the caller names what it reads', () => {
     expect(schedule['resources']).toBeDefined()
     expect(schedule['assignments']).toBeDefined()
     expect(document['documentSettings']).toBeDefined()
-    expect(Object.keys(schedule).sort()).toEqual(Object.keys(state.document.scheduleData).sort())
+    expect(Object.keys(schedule).sort()).toEqual(Object.keys(grsJsonFileOf(state.document)['scheduleData']).sort())
   })
 })
 

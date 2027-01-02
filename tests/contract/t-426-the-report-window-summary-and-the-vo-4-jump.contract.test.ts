@@ -8,6 +8,7 @@ import { MIXED } from './cr-731-documents'
 import { diagnosed } from './cr-731-stage'
 import { windowStage } from './cr-731-window-stage'
 import { selfAndDescendants, type FakeElement } from '../fixtures/fake-browser'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 import { taskGroupDocument, taskOf } from '../unit/cr-541-stage'
 
 type Loose = Record<string, unknown>
@@ -32,7 +33,7 @@ function twoCandidates(): Document {
     at(taskOf(2, { name: 'Wide two', start: S('03'), finish: F('28') }), TOP),
     at(taskOf(ORPHAN, { name: 'Orphan', start: S('10'), finish: F('12') }), BELOW),
   ]
-  const decoded = documentFromJson(JSON.stringify(raw))
+  const decoded = documentFromJson(JSON.stringify(grsJsonFileOf(raw)))
   if (!decoded.ok) throw new Error(`the schedule does not decode: ${JSON.stringify(decoded.faults)}`)
   return decoded.document
 }
