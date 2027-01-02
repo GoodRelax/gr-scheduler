@@ -16,9 +16,9 @@ what this reading does not see.
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 237 | 1562 | 2 | 0 | 0 | 0 |
-| `unit` | TS-6 | - | 360 | 5927 | 0 | 1 | 2 | 6 |
+| `unit` | TS-6 | - | 360 | 5932 | 0 | 1 | 2 | 6 |
 | `use-case` | TS-1 | VT-1 | 24 | 49 | 0 | 0 | 0 | 0 |
-| **all** | | | 1341 | 16775 | 10 | 1 | 15 | 13 |
+| **all** | | | 1341 | 16780 | 10 | 1 | 15 | 13 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -1628,7 +1628,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/grs-json-converter/alpha-to-beta.test.ts` | 81 | - | - | T-214, T-220 | EX-38, IV-1, IV-2, IV-4, IV-5, IV-6, IV-7, IV-9, IV-10, IV-12, IV-14, IV-15, IV-18, IV-19, IV-20, IV-21, IV-25, RS-91, S-483, WT-2, WT-4, WT-5 | - | - | - | - |
 | `tests/unit/grs-json-converter/grs-json-convert.test.ts` | 60 | FR-073 | - | T-220 | IV-4, IV-17 | - | - | - | - |
 | `tests/unit/grs-json-converter/mspdi-omissions.test.ts` | 14 | FR-073 | - | - | DF-3, EX-19, EX-38, EX-41, EX-52, GK-1 | - | - | - | - |
-| `tests/unit/grs-json-converter/relocate-settings-in-2.test.ts` | 30 | - | - | - | - | - | - | - | - |
+| `tests/unit/grs-json-converter/relocate-settings-in-2.test.ts` | 35 | - | - | - | - | - | - | - | - |
 | `tests/unit/grs-json-converter/semver-1-to-2-finish-days.test.ts` | 16 | - | - | T-214, T-350 | WT-2, WT-4, WT-5 | - | - | - | - |
 | `tests/unit/grs-json-converter/semver-1-to-2-progress.test.ts` | 26 | - | - | T-019 | IV-21, MR-14 | - | - | - | - |
 | `tests/unit/grs-json-converter/semver-1-to-2.test.ts` | 9 | - | - | - | - | - | - | - | - |
