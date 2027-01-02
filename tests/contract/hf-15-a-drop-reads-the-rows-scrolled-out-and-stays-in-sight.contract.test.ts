@@ -50,7 +50,7 @@ function drop(built: Shell, id: string, y: number, dx = 0): void {
 
 describe('HF-15 -- the rows scrolled out of the panel still stand on either side of a gap', () => {
   // Spec: HF-15, CM-73
-  it('SCN-1011 Given the panel is scrolled, When a task group is dropped above the first row shown, Then it lands right before that row, not at the head of the tree', () => {
+  it('SCN-1040 Given the panel is scrolled, When a task group is dropped above the first row shown, Then it lands right before that row, not at the head of the tree', () => {
     const built = shell(documentOf(flatRows))
     scrollBy(built, bandOf(built, idOf(0)).height * 10)
     expect(shownIds(built)[0]).toBe(idOf(10))
@@ -90,7 +90,7 @@ describe('HF-15 -- the view follows a task group that lands out of sight', () =>
     ['an automatic place', { scrollPosition: { type: 'automatic' } }],
   ] as const) {
     // Spec: HF-15, S-78, S-176, UN-4
-    it(`SCN-1012 Given ${name}, When a task group is dropped above every row, Then it stands at the top edge, and one undo takes the move back`, () => {
+    it(`SCN-1041 Given ${name}, When a task group is dropped above every row, Then it stands at the top edge, and one undo takes the move back`, () => {
       const built = shell(documentOf(flatRows.slice(0, 8), settings))
       drop(built, idOf(3), built.area().y + 1)
       expect(childrenOf(built)[0]).toBe(idOf(3))
