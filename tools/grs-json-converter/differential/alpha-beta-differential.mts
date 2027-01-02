@@ -36,11 +36,12 @@ const bWbs = await import(`${B}/use-case/import-from-wbs-master/import-from-wbs-
 const conv = await import(`${BETA_ROOT}/tools/grs-json-converter/alpha-to-beta.mjs`)
 const step2 = await import(`${BETA_ROOT}/tools/grs-json-converter/early-beta-to-semver.mjs`)
 const step3 = await import(`${BETA_ROOT}/tools/grs-json-converter/semver-1-to-2.mjs`)
+const step4 = await import(`${BETA_ROOT}/tools/grs-json-converter/relocate-settings-in-2.mjs`)
 const manifest = JSON.parse(readFileSync(`${B}/framework/single-html-shell/startup-template-manifest.json`, 'utf8'))
 const V: string = manifest.grsJsonVersion
 // CR-906: the converter chains JCS-1 (alpha -> early beta, whose version is the one ledger row in the UTC instant
 // form, JCV-2), JCS-2 (early beta -> GRS JSON 1.0.0, the first ledger row in the semver form, JCV-3) and JCS-3
-// (GRS JSON 1.x -> 2.0.0, the first ledger row of major 2, JCV-4; CR-943). The beta GRS opens the JCS-3 output.
+// (GRS JSON 1.x -> 2.0.0, the first ledger row of major 2, JCV-4; CR-943), then JCS-4 (the places of CR-1003). The beta GRS opens the JCS-4 output.
 const INSTANT_FORM = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/
 const SEMVER_FORM = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/
 const ledger = JSON.parse(readFileSync(`${BETA_ROOT}/docs/spec/_source/grs-json-changes.json`, 'utf8'))
@@ -137,8 +138,10 @@ function check(label: string, doc: any) {
   if (!r.ok) { record('REFUSED ' + r.reason + ' ' + String(r.message).replace(/\d+/g, 'N').slice(0, 90), label); return }
   const done = step2.convertEarlyBetaToSemver(r.beta, CONVERSION_VERSION, SEMVER_VERSION)
   if (!done.ok) { record('JCS-2 REFUSED ' + String(done.message).slice(0, 90), label); return }
-  const last = step3.convertSemver1ToSemver2(done.doc, SEMVER_2_VERSION, SEMVER_2_TEXT_COLUMNS)
-  if (!last.ok) { record('JCS-3 REFUSED ' + String(last.message).slice(0, 90), label); return }
+  const major2 = step3.convertSemver1ToSemver2(done.doc, SEMVER_2_VERSION, SEMVER_2_TEXT_COLUMNS)
+  if (!major2.ok) { record('JCS-3 REFUSED ' + String(major2.message).slice(0, 90), label); return }
+  const last = step4.relocateSettingsInSemver2(major2.doc)
+  if (!last.ok) { record('JCS-4 REFUSED ' + String(last.message).slice(0, 90), label); return }
   let b: any
   try { b = betaOpens(JSON.stringify(last.doc)) } catch (e: any) { record('BETA THREW ' + String(e?.message).replace(/\d+/g, 'N').slice(0, 80), label); return }
   if (!b.ok) for (const rule of new Set(b.rules)) record(rule, `${label} :: ${b.why}`)
