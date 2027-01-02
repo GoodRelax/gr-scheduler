@@ -121,9 +121,7 @@ export function costFieldsOf(definitions: readonly XmlElement[]): CostFieldTests
 
 const MS_PROJECT_GUID = 'GUID'
 
-interface HeldRow {
-  readonly grs?: { readonly passthrough?: Readonly<Record<string, unknown>> }
-}
+type HeldRow = Partial<Pick<NonNullable<ScheduleData['tasks']>[number], 'grs'>>
 type CarriedRow = NonNullable<ScheduleData['passthroughTasks']>[number]
 
 const HELD_ROW_LISTS: ReadonlySet<string> = new Set(['calendars', 'tasks', 'resources', 'assignments'])
@@ -131,22 +129,27 @@ const CARRIED_ROW_LISTS: ReadonlySet<string> = new Set(
   ['passthroughCalendars', 'passthroughTasks', 'passthroughResources', 'passthroughAssignments'],
 )
 
+/** @purity pure */
+function withoutGuid<Value>(elements: Readonly<Record<string, Value>>): Readonly<Record<string, Value>> {
+  return Object.fromEntries(Object.entries(elements).filter(([name]) => name !== MS_PROJECT_GUID))
+}
+
 // Why: the schema keeps no empty passthrough and no empty grs, so each goes once the GUID was all it held.
 /** @purity pure */
 function heldWithoutGuid(row: HeldRow): HeldRow {
   const { grs, ...columns } = row
   if (grs?.passthrough === undefined || !Object.hasOwn(grs.passthrough, MS_PROJECT_GUID)) return row
   const { passthrough, ...settings } = grs
-  const { [MS_PROJECT_GUID]: _dropped, ...kept } = passthrough
-  const held = Object.keys(kept).length === 0 ? settings : { ...settings, passthrough: kept }
-  return Object.keys(held).length === 0 ? columns : { ...columns, grs: held }
+  const kept = withoutGuid(passthrough)
+  if (Object.keys(kept).length > 0) return { ...columns, grs: { ...settings, passthrough: kept } }
+  return Object.keys(settings).length > 0 ? { ...columns, grs: settings } : columns
 }
 
 // Why: GRS JSON holds no carried row without a child, so a row that held the GUID alone goes with the GUID.
 /** @purity pure */
 function carriedWithoutGuid(row: CarriedRow): CarriedRow[] {
   if (!Object.hasOwn(row.mspdiElement, MS_PROJECT_GUID)) return [row]
-  const { [MS_PROJECT_GUID]: _dropped, ...mspdiElement } = row.mspdiElement
+  const mspdiElement = withoutGuid(row.mspdiElement)
   return Object.keys(mspdiElement).length === 0 ? [] : [{ ...row, mspdiElement }]
 }
 
