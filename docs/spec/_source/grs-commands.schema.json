@@ -334,7 +334,7 @@
   },
   "shiftScheduleByElapsedMinutes": {
    "type": "object",
-   "description": "Shifts all schedule date-times at once by `elapsedMinutes` (positive moves later, negative moves earlier). To move the schedule by working days, use `shiftScheduleToStartDay`. The shift is one write; the specification fixes which properties the shift rewrites and which properties the shift leaves untouched.\nWhen `shiftScheduleByElapsedMinutes` arrives from the Agent API, GRS applies the command without asking the person for confirmation.",
+   "description": "Shifts all schedule date-times at once by `elapsedMinutes` (positive moves later, negative moves earlier). `elapsedMinutes` counts nights, weekends and holidays. To move the schedule by working days, use `shiftScheduleToStartDay`. The shift is one write; the specification fixes which properties the shift rewrites and which properties the shift leaves untouched.\nWhen `shiftScheduleByElapsedMinutes` arrives from the Agent API, GRS applies the command without asking the person for confirmation.",
    "properties": {
     "type": {
      "const": "shiftScheduleByElapsedMinutes"
