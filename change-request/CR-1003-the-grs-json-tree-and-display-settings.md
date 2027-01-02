@@ -30,9 +30,13 @@
 
 決定 6。変換で、値の合わない `showMode` と `minHeightPx` は除き、変換の注を出す。木を作れない文書は断る。
 
+決定 7。`Agent API` の `readDocument` は、ファイルと同じ形で答える（`IMPS-2438`）。AI が刊行したスキーマと答えを照らせる。命令の名・引数・値（`automatic` を含む）は変えない。
+
+決定 8。ファイルの形と `GRS` の中の形の違いは、原稿の印 `onlyIn`（`file`・`memory`）だけで表す。同じ設定を 2 つの原稿に書かない（`ADR-007`）。
+
 ## 1. 触ってよいファイルと編集計画
 
-触ってよいファイル: `docs/spec` の 2 章〜8 章と付録、`docs/spec/_source` の原稿と生成器、`docs/spec/_assets`（生成）、`docs/development-rules/manuscript-schemas/`、`docs/guides/schedule-to-grs-json/`、`docs/review/`（生成）、`tools/grs-json-converter/spec/`、`docs/development-records/test-inventory.md`（生成）、本書。`src/`・`tests/`・`dist/`・変換器のコード・ほかの台帳・検査の基準線は読むだけにする。
+触ってよいファイル: `docs/spec` の 2 章〜8 章と付録、`docs/spec/_source` の原稿と生成器、`docs/spec/_assets`（生成）、`docs/development-rules/manuscript-schemas/`、`docs/guides/schedule-to-grs-json/`、`docs/review/`（生成）、`tools/grs-json-converter/spec/`、`tools/generate_entity_types.py`・`tools/generate_document_commands.py`・`tools/generate_json_schema_validator.py`（印 `onlyIn` を読むため）、`.claude/skills/spec-graph-check/` の `source-references-exempt.txt` と `check-language-dictionary.py` の件数、`studies/82-anms-ndd-apply-plan/glossary-review/`（生成）、`docs/development-records/test-inventory.md`（生成）、本書。`src/`・`tests/`・`dist/`・変換器のコード・ほかの台帳・検査の基準線は読むだけにする。
 
 切れ目は 4 つである。実装の席は、切れ目ごとに始められる。
 
@@ -45,15 +49,72 @@
 
 ## 2. 影響と閉路
 
-`impact.py` と `induced.py` を、変更の前（`3827438d9`）と切れ目 A・B の後で使った。
+`impact.py` と `induced.py` を、変更の前（`3827438d9`）と全部の切れ目の後で使った。
 
 | 対象 | 参照（前） | 参照（後） |
 | --- | --- | --- |
+| `FR-024` | 123 | 134 |
+| `FR-042` | 52 | 55 |
+| `FR-056` | 92 | 99 |
+| `FR-073` | 125 | 131 |
+| `IV-5` | 0 | 3 |
 | `MG-12` | 8 | 9 |
 | `MG-18` | 1 | 2 |
 | `MG-19` | 6 | 7 |
 | `MG-21` | 9 | 11 |
-| `FR-056` | 92 | 99 |
-| `FR-073` | 125 | 131 |
+| `MG-22` | 無い | 1 |
 
-閉路は前も後も 1 つ（`FR-056`・`MG-12`・`MG-19`・`MG-21`）で、増えていない。
+閉路は前も後も 2 つで、増えていない。1 つ目は `FR-024`・`FR-073` で、変わらない。2 つ目は `FR-056`・`MG-12`・`MG-19`・`MG-21` に、新しい `MG-22` が加わった。2 つ目の 5 行は 1 度にまとめて書いた。
+
+## 3. 初見 AI レビュー
+
+オーナーの条件（BGQA185 の問 1 の答え）に従い、この仕様を知らない AI に 2 段で見せた。1 段目は名前と値だけを載せたファイルの一部、2 段目は説明文と命令の説明である。読み手は 1 回につき 4 人（Sonnet 2、Haiku 2）で、2 回目は別の 4 人である。答えは、この CR を書いた席が仕様と照らして採点した。
+
+### 3.1 名前だけから意味が分かるか
+
+| 名前 | 正しく読んだ人 | 読み手が残した迷い |
+| --- | --- | --- |
+| `taskGroupTree` | 4 / 4 | 無い |
+| `children` | 4 / 4 | 無い |
+| `taskGroupId`（木の中） | 4 / 4 | 無い |
+| `taskGroupDisplaySettings` | 4 / 4 | 印刷にも効くか |
+| `showMode` | 4 / 4 | 行そのものか、行の中身か |
+| `shown`・`hidden`・`hiddenUntilZoomIn` | 4 / 4 | どのズームか |
+| `minHeightPx` | 4 / 4 | 倍率で変わるか |
+| `pinnedTaskGroupIds` | 4 / 4 | 元の場所にも残るか |
+| `delayDiagnosisSettings` | 4 / 4 | 無い |
+| `parentTaskProgressToleranceWorkingDays` | 1 / 4 | 3 人が「親タスクの進捗が遅れてよい日数」と読んだ |
+
+`parentTaskProgressToleranceWorkingDays` は、オーナーが `JDG-3738` で選んだ名である。別の 4 人に `parentChildTaskProgressGapToleranceWorkingDays` だけを見せると、4 人とも「親と子の進捗の差を許す日数」と読んだ。改名はオーナーに問う。答えが出るまで今の名を使う。
+
+### 3.2 説明を見て処理方法が分かるか
+
+| 問い | 1 回目 | 直した所 | 2 回目 |
+| --- | --- | --- | --- |
+| タスクグループを木の中で動かす書き方 | 4 / 4 | ピン止めしたタスクグループも動かせることを書いた（2 人が迷った） | 4 / 4 |
+| 空の `children`、ID だけの行、同じ ID の 2 行 | 4 / 4 | — | — |
+| 木に載っていないタスクグループがあるファイル | 4 / 4 | — | — |
+| 見え方を初めの状態に戻す | 4 / 4 | — | 4 / 4 |
+| `hiddenUntilZoomIn` の後に残る物 | 2 / 4（`showMode` が消えることは 4 / 4） | 行も消えることを書いた | 4 / 4 |
+| 行の高さの下限 | 4 / 4 | — | — |
+| ピン止めしたタスクグループを描く場所 | 問わなかった | 上端に描き、元の場所に描かないことを書いた | 4 / 4 |
+| 遅延診断の設定が無いとき | 2 / 4 | 既定値を使うことを書いた | 4 / 4 |
+| 許す日数の数え方 | 4 / 4 | 比べる日付と範囲を書いた | 4 / 4 |
+| タスクの順番 | 4 / 4 | — | — |
+| `moveTaskGroup` の書き方 | 4 / 4 | `siblingIndex` を、動かす物を抜いた並びで数えることを書いた | 4 / 4 |
+| ファイルに無い `showMode` と命令の `automatic` の対応 | 2 / 4（2 人は推測と断った） | `readDocument` の説明に対応を書いた | 4 / 4 |
+
+2 回目の後に直した説明は、もう 1 度見せていない。直したのは、`siblingIndex` の数え方、`orderedTaskGroupIds` に兄弟を全部挙げること、行が無いとき `taskGroupDisplaySettings` を書かないこと、許す日数の 1 文目の言い方の 4 つである。
+
+## 4. 確かめ
+
+Codex はクラウドに無いので（`which codex` は空）、仕様の下書きと 1 回目の見直しも Claude が直に行った。検査の要約は PR に載せる。
+
+## 5. 統合役に書いてほしい文
+
+- `rulings.md`: BGQA185 の答え。問 1 は案B（「推奨通りB案。これがデータ構造として綺麗。」と、名前・説明の初見 AI レビューの条件）。問 2 は案J。問 6 は U。
+- `defects.md`: 合流の不具合 2 つ（別の計画の同じ `id` のタスクグループにタスクが混ざる。合流の後の木が 5 段を超えると、保存したファイルを開けない）。`MG-22` の穴 2 つは、BGQA186 の答えの後に書く。
+- `changelog.md`: この CR の行と、表 T-075 の `DocumentCodec` のユニットの数（17 を 21 に。検査 33 が読む）。
+- `dictionary-table-pairing.txt`: `IV-5`・`IV-18`・`IV-26`〜`IV-29` の基準線。表の行と辞書の文は読み合わせた。
+- 用語集の `checkedBasis`: 新しい語 `taskGroupTree`・`taskGroupTreeNode`・`children`・`taskGroupDisplaySettings` に、BGQA185 の裁定の番号を入れる。
+- 版の bump: `grSchedulerRelay` と `serverSyncDemo`。

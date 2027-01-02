@@ -3317,7 +3317,7 @@
       "ja": "親のタスクグループ（最上位では持たない）。キーが無いとき、タスクグループは最上位のタスクグループ（深さ 1）である。深さの上限は 5 である。GRS の中と命令だけが持ち、ファイルでは `ScheduleData.taskGroupTree` が親子を持つ（`IMPS-2435`）"
      },
      "schemaNote": {
-      "en": "When the key is absent, the task group is a top-level task group (depth 1). The depth limit is 5."
+      "en": "The parent task group. When parentTaskGroupId is absent, the command works at the top level of taskGroupTree (depth 1). The depth limit is 5."
      },
      "schema": {
       "$ref": "#/$defs/Uuid"
@@ -3336,7 +3336,7 @@
       "ja": "兄弟の中で何番目か（0 から）。GRS は、値の小さいタスクグループから上に並べる。GRS の中と命令だけが持ち、ファイルでは `ScheduleData.taskGroupTree` に書いた順が上からの順である（`IMPS-2435`）"
      },
      "schemaNote": {
-      "en": "GRS lists the task groups from the smallest value at the top; task groups without siblingIndex follow, in array order."
+      "en": "GRS lists the task groups with the same parent task group from the smallest value at the top. In a GRS JSON file, the value is the place in the list of taskGroupTree, counted from 0."
      },
      "schema": {
       "type": "integer",
