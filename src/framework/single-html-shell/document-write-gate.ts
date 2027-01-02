@@ -43,7 +43,7 @@ import {
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import { notifyChangeWatchers } from '../../use-case/notify-change-watchers/notify-change-watchers'
 import { documentStampedAt } from '../../use-case/save-document/save-document'
-import { DEFAULT_TASK_GROUP_NAME } from '../../adapter/screen-renderer/screen-renderer'
+import { DEFAULT_TASK_GROUP_NAME, type ScreenViewReadings } from '../../adapter/screen-renderer/screen-renderer'
 import { drainFieldEditPhaseChanges, noteChoiceMoved } from './field-entry'
 import { readInstantOfWrite } from './clock-readers'
 import { resetDelayDiagnosisForReplacedDocument, showDelayDiagnosis } from './delay-diagnosis-hold'
@@ -210,22 +210,24 @@ export function refusedSlopeLimitHoldOf() {
   }
 }
 
+type RefusedMergeItems = NonNullable<ScreenViewReadings['refusedMergeItems']>
+
 // Spec: MG-21, RS-147
 /** @purity non-pure */
-export function refusedMergeTaskGroupsHoldOf() {
-  let names: readonly (string | null)[] | null = null
+export function refusedMergeItemsHoldOf() {
+  let items: RefusedMergeItems | null = null
   return {
     /** @purity semi-pure-mutable */
-    read: (): readonly (string | null)[] | null => names,
+    read: (): RefusedMergeItems | null => items,
     /** @purity non-pure */
-    note: (taskGroupNames: readonly (string | null)[]): void => void (names = taskGroupNames),
+    note: (refused: RefusedMergeItems): void => void (items = refused),
   }
 }
 
 /** @purity pure */
-function mergeTaskGroupNamesOf(refusal: ChangeRefusal | ReplacementRefusal): readonly (string | null)[] | null {
+function mergeItemsToDeleteOf(refusal: ChangeRefusal | ReplacementRefusal): RefusedMergeItems | null {
   if (refusal.step !== 'WS-3' || refusal.reason !== 'importRefused') return null
-  return refusal.refusal.reason === 'mergeIntoReadOnlyTaskGroup' ? refusal.refusal.taskGroupNames : null
+  return refusal.refusal.reason === 'mergeIntoReadOnlyTaskGroup' ? refusal.refusal.itemsToDelete : null
 }
 
 // Spec: IMPS-2122
@@ -238,14 +240,14 @@ function slopeLimitOf(refusal: ChangeRefusal | ReplacementRefusal): number | nul
 
 // Spec: IMPS-2122, MG-21
 /** @purity non-pure */
-function raiseWriteRefusal(hands: Pick<FrameLoopParts, 'raiseNotification' | 'refusedSlopeLimit' | 'refusedMergeTaskGroups' | 'readSession'>, refusal: ChangeRefusal | ReplacementRefusal): void {
+function raiseWriteRefusal(hands: Pick<FrameLoopParts, 'raiseNotification' | 'refusedSlopeLimit' | 'refusedMergeItems' | 'readSession'>, refusal: ChangeRefusal | ReplacementRefusal): void {
   const reason = reasonOfWriteRefusal(refusal)
   if (reason === null) return
   const limit = slopeLimitOf(refusal)
   const isLimitStanding = standingNotificationsIn(hands.readSession()).some((one) => one.reason === 'RS-86')
   if (limit !== null || !isLimitStanding) hands.refusedSlopeLimit.note(limit)
-  const taskGroupNames = mergeTaskGroupNamesOf(refusal)
-  if (taskGroupNames !== null) hands.refusedMergeTaskGroups.note(taskGroupNames)
+  const items = mergeItemsToDeleteOf(refusal)
+  if (items !== null) hands.refusedMergeItems.note(items)
   hands.raiseNotification(reason, null)
 }
 

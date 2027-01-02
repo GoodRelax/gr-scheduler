@@ -699,15 +699,25 @@ function loopTaskLines(reason: string, names: ScreenViewReadings['loopTaskNames'
   return names.map(/** @purity pure */ (name) => filledOnce(lineWordOf(reason, 'line', language), { taskName: shownNameOf(name, language) }))
 }
 
+// Spec: MG-21
+const SHOWN_MERGE_ITEMS = 10
+
 // Spec: MG-21, RS-147
 /** @purity pure */
-function mergeTaskGroupLines(reason: string, names: ScreenViewReadings['refusedMergeTaskGroupNames'], language: DisplayLanguage): readonly string[] {
-  if (reason !== 'RS-147' || names == null) return []
-  return names.map(/** @purity pure */ (name) => filledOnce(lineWordOf(reason, 'line', language), { taskGroupName: shownNameOf(name, language) }))
+function mergeItemLines(reason: string, items: ScreenViewReadings['refusedMergeItems'], language: DisplayLanguage): readonly string[] {
+  if (reason !== 'RS-147' || items == null) return []
+  const lines = items.slice(0, SHOWN_MERGE_ITEMS).map(/** @purity pure */ (item) => {
+    const taskGroupName = shownNameOf(item.taskGroupName, language)
+    return item.kind === 'taskGroup'
+      ? filledOnce(lineWordOf(reason, 'line', language), { taskGroupName })
+      : filledOnce(lineWordOf(reason, 'lineTask', language), { taskName: shownNameOf(item.taskName, language), taskGroupName })
+  })
+  const more = items.length - lines.length
+  return more === 0 ? lines : [...lines, filledOnce(lineWordOf(reason, 'lineMore', language), { count: String(more) })]
 }
 
 /** @purity pure */
-function toldNotification(raised: RaisedNotification, language: DisplayLanguage, readings: Pick<ScreenViewReadings, 'relayPageAddress' | 'unusableMspdiValue' | 'refusedSlopeLimit' | 'refusedMergeTaskGroupNames' | 'loopTaskNames'>): Notification {
+function toldNotification(raised: RaisedNotification, language: DisplayLanguage, readings: Pick<ScreenViewReadings, 'relayPageAddress' | 'unusableMspdiValue' | 'refusedSlopeLimit' | 'refusedMergeItems' | 'loopTaskNames'>): Notification {
   const relayPageAddress = readings.relayPageAddress ?? null
   const nextStep = reasonWord(raised.reason, 'nextStep', language, relayPageAddress)
   const link = reasonNextStepLink(raised.reason, language, relayPageAddress)
@@ -721,7 +731,7 @@ function toldNotification(raised: RaisedNotification, language: DisplayLanguage,
     text: fieldLimitText(mspdiValueNamedText(counted.text, readings.unusableMspdiValue), raised),
     nextSteps: [
       ...loopTaskLines(raised.reason, readings.loopTaskNames, language),
-      ...mergeTaskGroupLines(raised.reason, readings.refusedMergeTaskGroupNames, language),
+      ...mergeItemLines(raised.reason, readings.refusedMergeItems, language),
       ...slopeLimitLines(raised.reason, readings.refusedSlopeLimit, language),
       ...(nextStep === NO_WORDS ? NO_NEXT_STEPS : [nextStep]),
     ],

@@ -103,7 +103,6 @@ export const TEXT_COLUMN_LENGTHS = {
   'TaskGroup.name': { min: 1, max: 512, places: ['/scheduleData/taskGroups/*/name'] },
   'TaskGroup.hyperlinkAddress': { min: 1, max: 2048, places: ['/scheduleData/taskGroups/*/hyperlinkAddress'] },
   'TaskGroup.hyperlink': { min: 1, max: 512, places: ['/scheduleData/taskGroups/*/hyperlink'] },
-  'TaskGroup.allowedEditorIds': { min: 1, max: 512, places: ['/scheduleData/taskGroups/*/allowedEditorIds/*'] },
   'BaselineTask.name': { min: 1, max: 512, places: ['/scheduleData/baselineTasks/*/name'] },
   'CommentBox.text': { min: 1, max: 65535, places: ['/scheduleData/commentBoxes/*/text'] },
   'CommentBox.hyperlinkAddress': { min: 1, max: 2048, places: ['/scheduleData/commentBoxes/*/hyperlinkAddress'] },

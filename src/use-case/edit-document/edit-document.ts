@@ -741,7 +741,6 @@ const COMMAND_TEXTS: Readonly<Record<string, readonly CommandText[]>> = {
   createTaskGroup: [{ path: ['name'], column: 'TaskGroup.name' }],
   editTaskGroup: [
     { path: ['set', 'name'], column: 'TaskGroup.name' },
-    { path: ['set', 'allowedEditorIds', '*'], column: 'TaskGroup.allowedEditorIds' },
     { path: ['set', 'hyperlinkAddress'], column: 'TaskGroup.hyperlinkAddress' },
     { path: ['set', 'hyperlink'], column: 'TaskGroup.hyperlink' },
   ],

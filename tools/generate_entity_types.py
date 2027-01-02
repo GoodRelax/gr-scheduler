@@ -928,7 +928,7 @@ def stamp_block(erd):
 # Why: an identifier cut short names another thing, so the two identifier
 # columns stay out of the text columns and a document over their limit is
 # refused whole (IMPS-2012).
-IDENTIFIER_TEXT_COLUMNS = ('Project.uid', 'ImportOrigin.sourceProjectUid')
+IDENTIFIER_TEXT_COLUMNS = ('Project.uid', 'ImportOrigin.sourceProjectUid', 'TaskGroup.allowedEditorIds')
 
 # The root properties the schema writes inline rather than as a $defs row,
 # named by the entity erd.json gives them.

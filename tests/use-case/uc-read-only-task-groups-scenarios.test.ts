@@ -102,7 +102,7 @@ test('SCN-923 UC-014 a protected overwrite leaves the document and merge count i
     groups: [NAME.manufacturing], tasks: [{ ...DESIGN, name: NAME.detailedDesign }],
   }))
   await expect(page.locator(NOTICES)).toContainText(MERGE_REFUSED)
-  await expect(page.locator(NOTICES)).toContainText(`\u2022 ${NAME.manufacturing}`)
+  await expect(page.locator(NOTICES)).toContainText(`\u2022 Delete the task group "${NAME.manufacturing}"`)
   expect(await readDocument(page)).toEqual(before)
 })
 

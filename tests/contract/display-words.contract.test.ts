@@ -2605,7 +2605,7 @@ const TELLING = (manner: string, reason: string): Frame =>
 // Why: the line words of a reason are forms with slots, so this frame fills every slot with an ASCII stand-in and
 // the case fills the form with the same stand-ins before it looks; {items} is the joined pieces, read as any text.
 const REPORT_LINE_SLOTS: Readonly<Record<string, string>> = {
-  successorName: 'a task', predecessorUid: '99', childName: 'a task', parentUid: '7', taskName: 'a task', value: '2027-02-30T08:00:00', taskGroupName: 'a task group',
+  successorName: 'a task', predecessorUid: '99', childName: 'a task', parentUid: '7', taskName: 'a task', value: '2027-02-30T08:00:00', taskGroupName: 'a task group', count: '2',
 }
 const IMPORT_REPORT_LINES = frameWith({
   root: rootWithSurface('Import Report Dialog'),
@@ -2624,8 +2624,12 @@ const PARENT_LOOP_TELLING = frameWith({
   readings: sessionWith({ notifications: [{ manner: 'NT-1', reason: 'IV-4', affectedCount: null }], loopTaskNames: ['a task'] }),
 })
 // Spec: RS-147, MG-21
+// Why: more items than the notice names, with one of each kind first, so that every line form is on the frame.
+const REFUSED_MERGE_ITEMS = Array.from({ length: 12 }, (_one, index) => index === 0
+  ? { kind: 'taskGroup', taskGroupName: 'a task group' } as const
+  : { kind: 'task', taskName: 'a task', taskGroupName: 'a task group' } as const)
 const REFUSED_MERGE_TELLING = frameWith({
-  readings: sessionWith({ notifications: [{ manner: 'NT-1', reason: 'RS-147', affectedCount: null }], refusedMergeTaskGroupNames: ['a task group'] }),
+  readings: sessionWith({ notifications: [{ manner: 'NT-1', reason: 'RS-147', affectedCount: null }], refusedMergeItems: REFUSED_MERGE_ITEMS }),
 })
 const LINE_FRAMES: ReadonlySet<Frame> = new Set([IMPORT_REPORT_LINES, PREDECESSOR_LOOP_TELLING, PARENT_LOOP_TELLING, REFUSED_MERGE_TELLING])
 const isReportLineField = (cell: { readonly section: string; readonly field: string }): boolean =>

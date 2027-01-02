@@ -49,7 +49,7 @@ const resultOf = (command: DocumentCommand, document = protectedDocument) =>
 it.each<DocumentCommand>([
   { type: 'editTask', taskUid: TASK_UID, set: { name: 'Changed' } },
   { type: 'deleteTask', taskUid: TASK_UID },
-])('GP-1: $type is refused only when the task group has an allowed editor group', (command) => {
+])('GP-1: $type is refused only when the task group has allowedEditorIds', (command) => {
   expect(resultOf(command, source).ok).toBe(true)
   expect(resultOf(command)).toMatchObject({ ok: false, refusals: [{ rule: 'GP-1', reasonCategory: 'userNotConfirmedAsAllowedEditor' }] })
 })
