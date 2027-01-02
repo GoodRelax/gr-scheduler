@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-h3DF4bMdubEIwXxQHuLebb46MPbZ2j98xddZKceIVs8='; script-src 'sha256-B5Xl6WOTy7UcSjwseWGVhRhVSnG/4jBHZYwXWsSC+Wo='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-h3DF4bMdubEIwXxQHuLebb46MPbZ2j98xddZKceIVs8='; script-src 'sha256-2vu6r5Ej0sM/oEnzfedU3C9z1o79GCuhKttXcKlTtXk='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>GRS JSON Version Converter</title>
 <style>
@@ -264,6 +264,31 @@ footer { margin-top: 40px; }
 "use strict";
 // Generated from docs/spec/_source/mspdi-read-omissions.json by tools/generate_mspdi_read_omissions.py. Never edit by hand. Rebuild with npm run gen.
 const OMITTED_ELEMENTS = [
+  {
+    "entity": "Project",
+    "elementPath": "GUID",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "GUID",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "GUID",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "GUID",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Calendar",
+    "elementPath": "GUID",
+    "rowScope": "everyRow"
+  },
   {
     "entity": "Task",
     "elementPath": "Work",
@@ -847,6 +872,7 @@ const COST_FIELD_KIND = 0
 const MATERIAL_RESOURCE = 0
 // Why: the MSPDI reader keeps an element that the drop empties, as the text of an empty element.
 const EMPTY_ELEMENT = ''
+const MS_PROJECT_GUID = 'GUID'
 const ROW_LISTS = /** @type {const} */ ([
   ['Task', 'tasks', 'passthroughTasks'],
   ['Resource', 'resources', 'passthroughResources'],
@@ -856,7 +882,8 @@ const ROW_LISTS = /** @type {const} */ ([
 /** @param {string} entity */
  /** @purity pure */
 function omissionsFor(entity) {
-  return Object.freeze(OMITTED_ELEMENTS.filter((rule) => rule.entity === entity).map((rule) => Object.freeze({
+  // Why: scheduleWithoutMsProjectGuids drops the GUID, because the GUID goes without a note (JCR-60).
+  return Object.freeze(OMITTED_ELEMENTS.filter((rule) => rule.entity === entity && rule.elementPath !== MS_PROJECT_GUID).map((rule) => Object.freeze({
     ...rule,
     path: Object.freeze(rule.elementPath.split('/')),
   })))
@@ -1042,10 +1069,51 @@ function passthroughOmissionNoteOf(entity, count) {
   return `DATA LOSS: The converter dropped ${entity} MSPDI passthrough values (${count} ${count === 1 ? 'row' : 'rows'})`
 }
 
-// Spec: JCR-32, IMPS-878
+/** @param {unknown} row */
+/** @purity pure */
+function heldRowWithoutGuid(row) {
+  const passthrough = isFields(row) && isFields(row.grs) ? row.grs.passthrough : undefined
+  if (!isFields(row) || !isFields(passthrough)) return row
+  const { keptFields, omittedKeys } = fieldOmissionOf(passthrough, [MS_PROJECT_GUID])
+  if (omittedKeys.length === 0) return row
+  return rowWithPassthrough(row, Object.keys(keptFields).length === 0 ? undefined : keptFields)
+}
+
+// Why: GRS JSON holds no carried row without a child, so a row that held the GUID alone goes with the GUID.
+/** @param {unknown} row */
+/** @purity pure */
+function carriedRowsWithoutGuid(row) {
+  if (!isFields(row) || !isFields(row.mspdiElement)) return [row]
+  const { keptFields, omittedKeys } = fieldOmissionOf(row.mspdiElement, [MS_PROJECT_GUID])
+  if (omittedKeys.length === 0) return [row]
+  return Object.keys(keptFields).length === 0 ? [] : [{ ...row, mspdiElement: keptFields }]
+}
+
+// Spec: JCR-60, IMPS-2451
+// Why: the GUID holds the MAC address of the computer that made the file. A person has nothing to do about it, so no note tells it.
 /** @param {Fields} schedule */
 /** @purity pure */
-function scheduleWithMspdiOmissions(schedule) {
+function scheduleWithoutMsProjectGuids(schedule) {
+  const kept = { ...schedule }
+  if (Object.hasOwn(kept, 'project')) kept.project = heldRowWithoutGuid(kept.project)
+  for (const [, heldListKey, carriedListKey] of [...ROW_LISTS, ['Calendar', 'calendars', 'passthroughCalendars']]) {
+    const heldRows = kept[heldListKey]
+    if (Array.isArray(heldRows)) kept[heldListKey] = heldRows.map(heldRowWithoutGuid)
+    const carriedRows = kept[carriedListKey]
+    if (!Array.isArray(carriedRows) || carriedRows.length === 0) continue
+    const keptRows = carriedRows.flatMap(carriedRowsWithoutGuid)
+    // Why: GRS JSON holds no empty list.
+    if (keptRows.length === 0) delete kept[carriedListKey]
+    else kept[carriedListKey] = keptRows
+  }
+  return kept
+}
+
+// Spec: JCR-32, JCR-60, IMPS-878, IMPS-2451
+/** @param {Fields} givenSchedule */
+/** @purity pure */
+function scheduleWithMspdiOmissions(givenSchedule) {
+  const schedule = scheduleWithoutMsProjectGuids(givenSchedule)
   const kept = { ...schedule }
   const notes = []
   const retiredTaskNoteOmissions = []
@@ -1116,7 +1184,7 @@ function scheduleWithMspdiOmissions(schedule) {
   return { schedule: kept, notes, retiredTaskNoteOmissions }
 }
 
-return { OMITTED_TASK_COLUMNS: OMITTED_TASK_COLUMNS, isWholeMspdiElementOmitted: isWholeMspdiElementOmitted, isWholeTaskPassthroughKeyOmitted: isWholeTaskPassthroughKeyOmitted, fieldOmissionOf: fieldOmissionOf, taskOmissionNoteOf: taskOmissionNoteOf, isOmittedMspdiRow: isOmittedMspdiRow, scheduleWithMspdiOmissions: scheduleWithMspdiOmissions };
+return { OMITTED_TASK_COLUMNS: OMITTED_TASK_COLUMNS, isWholeMspdiElementOmitted: isWholeMspdiElementOmitted, isWholeTaskPassthroughKeyOmitted: isWholeTaskPassthroughKeyOmitted, fieldOmissionOf: fieldOmissionOf, taskOmissionNoteOf: taskOmissionNoteOf, isOmittedMspdiRow: isOmittedMspdiRow, scheduleWithoutMsProjectGuids: scheduleWithoutMsProjectGuids, scheduleWithMspdiOmissions: scheduleWithMspdiOmissions };
 })();
 var module_schedule_import_omission = (function () {
 "use strict";
@@ -4512,11 +4580,12 @@ var module_relocate_settings_in_2 = (function () {
 // @ts-check
 // Moves the task group tree, the row display settings and the Delay Diagnosis settings of a GRS JSON 2.x document
 // to the places GRS JSON 2.0.0 was published with. It is step JCS-4 of the GRS JSON Version Converter
-// (spec/grs-json-converter-spec-ja.md, JCR-54 to JCR-58; CR-1003). It follows step JCS-3, and it alone converts a
+// (spec/grs-json-converter-spec-ja.md, JCR-54 to JCR-58 and JCR-60; CR-1003, CR-1004). It follows step JCS-3, and it alone converts a
 // file that a GRS wrote as 2.0.0 before the release.
 //
 // Spec: IMPS-2434
 
+var scheduleWithoutMsProjectGuids = module_mspdi_omissions.scheduleWithoutMsProjectGuids;
 var scheduleImportOmissionOf = module_schedule_import_omission.scheduleImportOmissionOf;
 
 /** S-125: how deep task groups may nest (IV-5). */
@@ -4778,9 +4847,9 @@ function isBeforeRelocation(document) {
   return isFields(schedule) && Array.isArray(schedule['taskGroups']) && !Object.hasOwn(schedule, 'taskGroupTree')
 }
 
-// Spec: JCR-54
+// Spec: JCR-54, JCR-60
 /**
- * Converts one GRS JSON 2.x document (JCR-54 to JCR-58).
+ * Converts one GRS JSON 2.x document (JCR-54 to JCR-58, JCR-60).
  * @param {unknown} document the result of step JCS-3, or a parsed file with the places before the release
  * @returns {Relocated | RelocationRefused}
  * @purity pure
@@ -4790,7 +4859,8 @@ function relocateSettingsInSemver2(document) {
   if (!isFields(document) || typeof version !== 'string' || !version.startsWith('2.')) {
     return { ok: false, message: 'The file is not a GRS JSON 2.x file: the major version of grsJsonVersion is not 2.' }
   }
-  const omission = scheduleImportOmissionOf(document['scheduleData'])
+  const held = document['scheduleData']
+  const omission = scheduleImportOmissionOf(isFields(held) ? scheduleWithoutMsProjectGuids(held) : held)
   if (!isFields(omission.scheduleFields) || Object.hasOwn(omission.scheduleFields, 'taskGroupTree')) {
     return { ok: true, doc: { ...document, ...(isFields(omission.scheduleFields) ? { scheduleData: omission.scheduleFields } : {}) }, notes: omission.notes }
   }

@@ -3,6 +3,8 @@
 // @component DocumentCodec, layer Adapter (table T-062)
 // @purity    pure
 
+import type { ScheduleData } from '../../entity/document-model/schedule/schedule'
+import { withoutPassthroughLeaves } from '../../use-case/edit-document/edit-document'
 import readOmissions from './mspdi-read-omissions.json'
 import { integerColumn, TASKS_ELEMENT, textColumn } from './mspdi-codec'
 import type { XmlElement } from './mspdi-xml'
@@ -116,6 +118,45 @@ export function costFieldsOf(definitions: readonly XmlElement[]): CostFieldTests
     return fieldId !== null && costFieldIds.has(fieldId)
   }
   return { isCostDefinition: (element) => costDefinitions.has(element), isCostFieldValue }
+}
+
+const MS_PROJECT_GUID = 'GUID'
+
+type HeldRow = Parameters<typeof withoutPassthroughLeaves>[0]
+type CarriedRow = NonNullable<ScheduleData['passthroughTasks']>[number]
+
+const HELD_ROW_LISTS: ReadonlySet<string> = new Set(['calendars', 'tasks', 'resources', 'assignments'])
+const CARRIED_ROW_LISTS: ReadonlySet<string> = new Set(
+  ['passthroughCalendars', 'passthroughTasks', 'passthroughResources', 'passthroughAssignments'],
+)
+
+/** @purity pure */
+function heldWithoutGuid(row: HeldRow): HeldRow {
+  return withoutPassthroughLeaves(row, [MS_PROJECT_GUID])
+}
+
+// Why: GRS JSON holds no carried row without a child, so a row that held the GUID alone goes with the GUID.
+/** @purity pure */
+function carriedWithoutGuid(row: CarriedRow): CarriedRow[] {
+  if (!Object.hasOwn(row.mspdiElement, MS_PROJECT_GUID)) return [row]
+  const { [MS_PROJECT_GUID]: _dropped, ...mspdiElement } = row.mspdiElement
+  return Object.keys(mspdiElement).length === 0 ? [] : [{ ...row, mspdiElement }]
+}
+
+// Spec: IMPS-2451, EX-62
+// Why: the GUID holds the MAC address of the computer that made the file, so both roads in and the road out to MSPDI pass here.
+// Trap: the GUIDs inside a custom field definition or an outline code point at each other, so those GUIDs stay.
+/** @purity pure */
+export function withoutMsProjectGuids(scheduleData: ScheduleData): ScheduleData {
+  const entries = Object.entries(scheduleData).flatMap(/** @purity pure */ ([key, value]): [string, unknown][] => {
+    if (value === undefined) return []
+    if (key === 'project') return [[key, heldWithoutGuid(value as HeldRow)]]
+    if (HELD_ROW_LISTS.has(key)) return [[key, (value as readonly HeldRow[]).map(heldWithoutGuid)]]
+    if (!CARRIED_ROW_LISTS.has(key)) return [[key, value]]
+    const rows = (value as readonly CarriedRow[]).flatMap(carriedWithoutGuid)
+    return rows.length === 0 ? [] : [[key, rows]]
+  })
+  return Object.fromEntries(entries) as unknown as ScheduleData
 }
 
 // Spec: EX-52

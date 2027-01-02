@@ -9,16 +9,18 @@ import { documentFromMspdi, MSPDI_NAMESPACE, mspdiFromDocument } from '../../src
 import type { Document } from '../../src/entity/document-model/document/document'
 import type { MspdiValue, Passthrough, ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 
-type Entity = 'Project' | 'Task' | 'Resource' | 'Assignment'
+type Entity = 'Project' | 'Calendar' | 'Task' | 'Resource' | 'Assignment'
 type RowScope = 'everyRow' | 'heldRow' | 'costFieldOnly'
 type Omission = { readonly entity: Entity; readonly elementPath: string; readonly rowScope: RowScope }
 
 const OMISSIONS = manuscript.omittedElements as readonly Omission[]
 const EXPECTED_PATHS = {
   everyRow: {
-    Task: 'Work WorkVariance FixedCost FixedCostAccrual Cost OvertimeCost OvertimeWork ActualCost ActualOvertimeCost ActualWork ActualOvertimeWork RegularWork RemainingCost RemainingWork RemainingOvertimeCost RemainingOvertimeWork ACWP CV BCWS BCWP ActualWorkProtected ActualOvertimeWorkProtected TimephasedData Baseline/TimephasedData Baseline/Work Baseline/Cost Baseline/BCWS Baseline/BCWP Baseline/FixedCost',
-    Resource: 'Work RegularWork OvertimeWork ActualWork RemainingWork ActualOvertimeWork RemainingOvertimeWork StandardRate Cost OvertimeRate OvertimeCost CostPerUse ActualCost ActualOvertimeCost RemainingCost RemainingOvertimeCost WorkVariance CostVariance SV CV ACWP BCWS BCWP ActualWorkProtected ActualOvertimeWorkProtected Rates TimephasedData Baseline/Work Baseline/Cost Baseline/BCWS Baseline/BCWP',
-    Assignment: 'ActualCost ActualOvertimeCost ActualOvertimeWork ActualWork ACWP Cost CostVariance CV WorkVariance OvertimeCost OvertimeWork RegularWork RemainingCost RemainingOvertimeCost RemainingOvertimeWork RemainingWork SV VAC Work BCWS BCWP ActualWorkProtected ActualOvertimeWorkProtected BudgetCost BudgetWork TimephasedData Baseline/TimephasedData Baseline/Work Baseline/Cost Baseline/BCWS Baseline/BCWP',
+    Project: 'GUID',
+    Calendar: 'GUID',
+    Task: 'GUID Work WorkVariance FixedCost FixedCostAccrual Cost OvertimeCost OvertimeWork ActualCost ActualOvertimeCost ActualWork ActualOvertimeWork RegularWork RemainingCost RemainingWork RemainingOvertimeCost RemainingOvertimeWork ACWP CV BCWS BCWP ActualWorkProtected ActualOvertimeWorkProtected TimephasedData Baseline/TimephasedData Baseline/Work Baseline/Cost Baseline/BCWS Baseline/BCWP Baseline/FixedCost',
+    Resource: 'GUID Work RegularWork OvertimeWork ActualWork RemainingWork ActualOvertimeWork RemainingOvertimeWork StandardRate Cost OvertimeRate OvertimeCost CostPerUse ActualCost ActualOvertimeCost RemainingCost RemainingOvertimeCost WorkVariance CostVariance SV CV ACWP BCWS BCWP ActualWorkProtected ActualOvertimeWorkProtected Rates TimephasedData Baseline/Work Baseline/Cost Baseline/BCWS Baseline/BCWP',
+    Assignment: 'GUID ActualCost ActualOvertimeCost ActualOvertimeWork ActualWork ACWP Cost CostVariance CV WorkVariance OvertimeCost OvertimeWork RegularWork RemainingCost RemainingOvertimeCost RemainingOvertimeWork RemainingWork SV VAC Work BCWS BCWP ActualWorkProtected ActualOvertimeWorkProtected BudgetCost BudgetWork TimephasedData Baseline/TimephasedData Baseline/Work Baseline/Cost Baseline/BCWS Baseline/BCWP',
   },
   heldRow: {
     Task: 'Duration RemainingDuration PercentWorkComplete PhysicalPercentComplete CalendarUID IgnoreResourceCalendar',
@@ -261,16 +263,22 @@ it('drops each omitted value by scope and keeps the other values on the same GRS
   expect(schedule.baselineTasks).toEqual([{ uid: Number(TASK_UID), name: 'Design', start: START, finish: FINISH, milestone: false }])
 })
 
-// Spec: GRS-25, IMPS-878, EX-52
-it('opens a same-major file with original passthrough values and exports the same bytes', () => {
+function withoutGuid(passthrough: Passthrough | undefined): Passthrough {
+  const { GUID: dropped, ...kept } = passthrough ?? {}
+  expect(dropped, 'the original row holds a GUID').toBeDefined()
+  return kept
+}
+
+// Spec: GRS-25, IMPS-878, IMPS-2451, EX-52
+it('opens a same-major file with original passthrough values but the GUID, and exports the same bytes', () => {
   const document = imported(fixtureText())
   const original = withOriginalPassthrough(document)
   const json = jsonFromDocument(original)
   const reopened = documentFromJson(json, CURRENT.grsJsonVersion)
   if (!reopened.ok) throw new Error(`Same-major fixture was refused: ${JSON.stringify(reopened.faults)}`)
-  expect(reopened.document.scheduleData.project?.grs?.passthrough).toEqual(original.scheduleData.project?.grs?.passthrough)
+  expect(reopened.document.scheduleData.project?.grs?.passthrough).toEqual(withoutGuid(original.scheduleData.project?.grs?.passthrough))
   expect(reopened.document.scheduleData.tasks?.map((task) => task.grs.passthrough))
-    .toEqual(original.scheduleData.tasks?.map((task) => task.grs.passthrough))
+    .toEqual(original.scheduleData.tasks?.map((task) => withoutGuid(task.grs.passthrough)))
   expect(mspdiFromDocument(document, LAST_SAVED).text).toBe(mspdiFromDocument(original, LAST_SAVED).text)
 })
 

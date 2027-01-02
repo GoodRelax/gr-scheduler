@@ -1,11 +1,12 @@
 // @ts-check
 // Moves the task group tree, the row display settings and the Delay Diagnosis settings of a GRS JSON 2.x document
 // to the places GRS JSON 2.0.0 was published with. It is step JCS-4 of the GRS JSON Version Converter
-// (spec/grs-json-converter-spec-ja.md, JCR-54 to JCR-58; CR-1003). It follows step JCS-3, and it alone converts a
+// (spec/grs-json-converter-spec-ja.md, JCR-54 to JCR-58 and JCR-60; CR-1003, CR-1004). It follows step JCS-3, and it alone converts a
 // file that a GRS wrote as 2.0.0 before the release.
 //
 // Spec: IMPS-2434
 
+import { scheduleWithoutMsProjectGuids } from './mspdi-omissions.mjs'
 import { scheduleImportOmissionOf } from './schedule-import-omission.mjs'
 
 /** S-125: how deep task groups may nest (IV-5). */
@@ -267,9 +268,9 @@ export function isBeforeRelocation(document) {
   return isFields(schedule) && Array.isArray(schedule['taskGroups']) && !Object.hasOwn(schedule, 'taskGroupTree')
 }
 
-// Spec: JCR-54
+// Spec: JCR-54, JCR-60
 /**
- * Converts one GRS JSON 2.x document (JCR-54 to JCR-58).
+ * Converts one GRS JSON 2.x document (JCR-54 to JCR-58, JCR-60).
  * @param {unknown} document the result of step JCS-3, or a parsed file with the places before the release
  * @returns {Relocated | RelocationRefused}
  * @purity pure
@@ -279,7 +280,8 @@ export function relocateSettingsInSemver2(document) {
   if (!isFields(document) || typeof version !== 'string' || !version.startsWith('2.')) {
     return { ok: false, message: 'The file is not a GRS JSON 2.x file: the major version of grsJsonVersion is not 2.' }
   }
-  const omission = scheduleImportOmissionOf(document['scheduleData'])
+  const held = document['scheduleData']
+  const omission = scheduleImportOmissionOf(isFields(held) ? scheduleWithoutMsProjectGuids(held) : held)
   if (!isFields(omission.scheduleFields) || Object.hasOwn(omission.scheduleFields, 'taskGroupTree')) {
     return { ok: true, doc: { ...document, ...(isFields(omission.scheduleFields) ? { scheduleData: omission.scheduleFields } : {}) }, notes: omission.notes }
   }

@@ -1,6 +1,31 @@
 // Generated from docs/spec/_source/mspdi-read-omissions.json by tools/generate_mspdi_read_omissions.py. Never edit by hand. Rebuild with npm run gen.
 export const OMITTED_ELEMENTS = [
   {
+    "entity": "Project",
+    "elementPath": "GUID",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "GUID",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "GUID",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "GUID",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Calendar",
+    "elementPath": "GUID",
+    "rowScope": "everyRow"
+  },
+  {
     "entity": "Task",
     "elementPath": "Work",
     "rowScope": "everyRow"

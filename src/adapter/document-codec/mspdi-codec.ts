@@ -45,7 +45,7 @@ import { isNonWorkResource, type MspdiAssignees, mspdiAssigneesOf, rebuiltAssign
 import { mspdiCalendarOf } from './mspdi-progress-reading'
 import { latestTaskFinish, mspdiDateTimeOf, type MspdiProgress } from './mspdi-progress-writing'
 import { calendarsFromRoot, exceptionDaysWithUnreadTimes, type ExceptionDayWithUnreadTimes, scheduleWithExportCalendar, writtenCalendars } from './mspdi-calendars'
-import { costDefinitionsFromRoot, costFieldsOf, type CostFieldTests, isOmittedRow, withoutCostFieldValues, withoutOmittedElements } from './read-omissions'
+import { costDefinitionsFromRoot, costFieldsOf, type CostFieldTests, isOmittedRow, withoutCostFieldValues, withoutMsProjectGuids, withoutOmittedElements } from './read-omissions'
 
 export type { MspdiFault, MspdiRefusalReason } from './mspdi-xml'
 
@@ -516,7 +516,7 @@ function assignmentsFromRoot(
   return { rows, carried, notices: assignments.notices }
 }
 
-// Spec: MR-4, MR-15, MR-16, MR-18, IMPS-936, AT-195
+// Spec: MR-4, MR-15, MR-16, MR-18, IMPS-936, AT-195, IMPS-2451
 /** @purity pure */
 function scheduleDataFromRoot(
   root: XmlElement,
@@ -543,7 +543,7 @@ function scheduleDataFromRoot(
     costFields,
   )
   const assignments = assignmentsFromRoot(root, tasks, resources, costFields)
-  const read: ScheduleData = {
+  const read = withoutMsProjectGuids({
     ...calendarSchedule,
     ...withoutUndefined({
       importedTopTaskOutlineLevel: tasks.outlineBase,
@@ -554,7 +554,7 @@ function scheduleDataFromRoot(
     ...withListKeys('Assignments', assignments.rows, assignments.carried),
     ...(tasks.taskGroups.length === 0 ? {} : { taskGroups: tasks.taskGroups }),
     ...(tasks.baselineTasks.length === 0 ? {} : { baselineTasks: tasks.baselineTasks }),
-  }
+  })
   return {
     scheduleData: {
       ...read,
@@ -772,11 +772,11 @@ export interface WrittenElements {
   readonly notices: readonly MspdiNotice[]
 }
 
-// Spec: FR-021, DV-12, IO-1
+// Spec: FR-021, DV-12, IO-1, EX-62
 // Why: the moment of the write is handed in (local wall time, no zone, to the second), so this stays pure.
 /** @purity pure */
 export function mspdiFromDocument(document: Document, lastSaved: string): MspdiEncoding {
-  const urls = withOverLongUrlsLeftOut(document.scheduleData)
+  const urls = withOverLongUrlsLeftOut(withoutMsProjectGuids(document.scheduleData))
   const scheduleData = urls.scheduleData
   const unwritable = unwritableKeyNotices(scheduleData)
   const children = writtenProjectChildren(scheduleData, lastSaved)

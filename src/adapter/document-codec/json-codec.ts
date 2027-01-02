@@ -48,6 +48,7 @@ import {
 } from './grs-json-task-group-tree'
 import { isObject, withoutLeadingByteOrderMark } from './mspdi-codec'
 import { PROGRESS_COLUMN_SETS, type ProgressColumn } from './mspdi-progress-reading'
+import { withoutMsProjectGuids } from './read-omissions'
 
 export type { FileRuleFault, GrsJsonDocument } from './grs-json-file-shape'
 export type { JsonFault } from './grs-json-schema'
@@ -757,14 +758,14 @@ function memoryShapeOf(file: GrsJsonDocument): MemoryShape {
   }
 }
 
-// Spec: FR-012, OP-6, RS-51, IMPS-468, IMPS-1317
+// Spec: FR-012, OP-6, RS-51, IMPS-468, IMPS-1317, IMPS-2451
 /** @purity pure */
 function settledReading(
   file: GrsJsonDocument,
   formatVersion: FormatVersionReading,
 ): JsonDecoding {
   const shape = memoryShapeOf(file)
-  const read = withCountedHighestIssuedUid(shape.document)
+  const read = withCountedHighestIssuedUid({ ...shape.document, scheduleData: withoutMsProjectGuids(shape.document.scheduleData) })
   const settling = settledSettings(read.documentSettings, read.scheduleData)
   const document = settling.settings === read.documentSettings || settling.settings === undefined
     ? read

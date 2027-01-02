@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 718 | 9210 | 8 | 0 | 13 | 7 |
+| `contract` | TS-5 | VT-2 | 719 | 9219 | 8 | 0 | 13 | 7 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 237 | 1562 | 2 | 0 | 0 | 0 |
-| `unit` | TS-6 | - | 360 | 5938 | 0 | 1 | 2 | 6 |
+| `unit` | TS-6 | - | 361 | 5941 | 0 | 1 | 2 | 6 |
 | `use-case` | TS-1 | VT-1 | 24 | 49 | 0 | 0 | 0 | 0 |
-| **all** | | | 1345 | 16852 | 10 | 1 | 15 | 13 |
+| **all** | | | 1347 | 16864 | 10 | 1 | 15 | 13 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -80,12 +80,12 @@ named either way: 6 of 10.
 | `tests/system/every-shown-control-is-pressable-in-every-state-moving-the-view.test.ts` | (title computed at run time) | none |
 | `tests/system/every-shown-control-is-pressable-in-every-state.test.ts` | (title computed at run time) | none |
 
-## 6. The unit files kept for now (360) -- listing only
+## 6. The unit files kept for now (361) -- listing only
 
 Re-sorting them waits for the change-request organization (handoff 2026-09-26). "Imports"
 are the callables the file imports by name from `src/`, each with the `@purity` tag above
 its declaration. "UO-1 would omit" marks a file whose every such import is tagged `pure` /
-`semi-pure-immutable` (rule 04 table UO, row UO-1): 78 of 360.
+`semi-pure-immutable` (rule 04 table UO, row UO-1): 78 of 361.
 
 | file | imports from src/ (tag) | UO-1 would omit | ties |
 | --- | --- | --- | --- |
@@ -304,6 +304,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/gr-scheduler-cli/gr-scheduler-cli-core.test.ts` | documentFromJson (pure), jsonFromDocument (pure), saveNameProblemOf (pure), schemaNotes (pure), searchPageOf (pure), stampOf (pure) | yes | FR-012, FR-101 |
 | `tests/unit/gr-scheduler-cli/gr-scheduler-cli-rows-checks-and-differences.test.ts` | stampOf (pure) | yes | FR-388, FR-389, FR-390, T-019 |
 | `tests/unit/grs-json-converter/alpha-to-beta.test.ts` | documentFromJson (pure) | yes | T-214, T-220 |
+| `tests/unit/grs-json-converter/cr-1004-the-converter-drops-the-ms-project-guid.test.ts` | - | - | FR-073 |
 | `tests/unit/grs-json-converter/grs-json-convert.test.ts` | - | - | FR-073, T-220 |
 | `tests/unit/grs-json-converter/mspdi-omissions.test.ts` | - | - | FR-073 |
 | `tests/unit/grs-json-converter/relocate-settings-in-2.test.ts` | - | - | - |
@@ -467,6 +468,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-1003-hm-13-a-move-that-leaves-the-parent-of-a-restricted-task-tells-it.contract.test.ts` | 20 | FR-031 | - | - | HF-15, HM-8, HM-13, NT-3, NT-5, NT-8, QN-16, RS-150, SQ-1 | - | - | - | - |
 | `tests/contract/cr-1003-the-cli-converts-the-older-2-0-0-shape.contract.test.ts` | 12 | FR-397 | - | - | - | - | - | - | - |
 | `tests/contract/cr-1003-the-delay-diagnosis-settings-stand-in-schedule-data.contract.test.ts` | 15 | - | - | T-202 | AT-127, CM-111, IO-7, MG-12, OP-3, S-487 | - | - | - | - |
+| `tests/contract/cr-1004-grs-drops-the-ms-project-guid.contract.test.ts` | 9 | FR-021, FR-057 | - | - | EX-62 | - | - | - | - |
 | `tests/contract/cr-425-help-separates-assignments-and-the-wheel-is-not-a-zero.test.ts` | 14 | FR-036 | - | T-026, T-036, T-255 | EZ-2, IC-6, IC-102, RC-13, SK-7 | - | - | - | - |
 | `tests/contract/cr-429-ex-1-dv-2-a-document-grs-made.test.ts` | 5 | - | - | T-033 | DV-2, EX-1 | - | - | - | yes |
 | `tests/contract/cr-429-ex-11-ex-12-a-dated-task-is-pinned.test.ts` | 24 | FR-033 | - | T-033, T-764 | DV-8, EX-1, EX-2, EX-4, EX-9, EX-11, EX-12, EX-32, EX-33, EX-48, SO-10 | - | - | - | yes |
@@ -1630,6 +1632,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/gr-scheduler-cli/gr-scheduler-cli-core.test.ts` | 99 | FR-012, FR-101 | - | - | AM-3, AM-19, AM-28, AM-32, RS-52 | - | - | - | - |
 | `tests/unit/gr-scheduler-cli/gr-scheduler-cli-rows-checks-and-differences.test.ts` | 25 | FR-388, FR-389, FR-390 | - | T-019 | AT-244, CM-105, PA-2 | - | - | - | - |
 | `tests/unit/grs-json-converter/alpha-to-beta.test.ts` | 81 | - | - | T-214, T-220 | EX-38, IV-1, IV-2, IV-4, IV-5, IV-6, IV-7, IV-9, IV-10, IV-12, IV-14, IV-15, IV-18, IV-19, IV-20, IV-21, IV-25, RS-91, S-483, WT-2, WT-4, WT-5 | - | - | - | - |
+| `tests/unit/grs-json-converter/cr-1004-the-converter-drops-the-ms-project-guid.test.ts` | 3 | FR-073 | - | - | - | - | - | - | - |
 | `tests/unit/grs-json-converter/grs-json-convert.test.ts` | 60 | FR-073 | - | T-220 | IV-4, IV-17 | - | - | - | - |
 | `tests/unit/grs-json-converter/mspdi-omissions.test.ts` | 14 | FR-073 | - | - | DF-3, EX-19, EX-38, EX-41, EX-52, GK-1 | - | - | - | - |
 | `tests/unit/grs-json-converter/relocate-settings-in-2.test.ts` | 36 | - | - | - | - | - | - | - | - |

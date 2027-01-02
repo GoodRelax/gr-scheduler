@@ -48,6 +48,7 @@ function alphaDocumentOf(taskFields: readonly Fields[]) {
 }
 
 const ROW_LISTS = {
+  Calendar: ['calendars', 'passthroughCalendars'],
   Task: ['tasks', 'passthroughTasks'],
   Resource: ['resources', 'passthroughResources'],
   Assignment: ['assignments', 'passthroughAssignments'],
@@ -65,6 +66,7 @@ const ROW_OMISSIONS = OMISSIONS.filter(
   (omission): omission is Omission & { readonly entity: RowEntity } => omission.entity !== 'Project',
 )
 const HELD_ROWS = {
+  Calendar: { uid: 1, isBaseCalendar: true },
   Task: { uid: 2 },
   Resource: { uid: 8 },
   Assignment: { uid: 20, taskUid: 2, resourceUid: 8 },
@@ -153,6 +155,7 @@ it.each(ROW_OMISSIONS.filter(({ rowScope }) => rowScope === 'everyRow'))('omits 
           { name: entity, ordinal: 0, fields: { UID: CARRIED_UID, ...fields }, children },
         ],
       },
+      calendars: [{ ...HELD_ROWS.Calendar, ...(entity === 'Calendar' ? rowCarry : {}) }],
       resources: [{ ...HELD_ROWS.Resource, ...(entity === 'Resource' ? rowCarry : {}) }],
       assignments: [{ ...HELD_ROWS.Assignment, ...(entity === 'Assignment' ? rowCarry : {}) }],
     },
