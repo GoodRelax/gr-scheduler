@@ -813,8 +813,8 @@
    "prefix": "GP",
    "standsFor": "Group Permission",
    "meaning": {
-    "en": "One clause of the rules of a task group's edit group",
-    "ja": "タスクグループの編集グループの規則の条"
+    "en": "One clause of the rules of who can edit a task group",
+    "ja": "タスクグループを編集できる人の規則の条"
    },
    "section": "T-275",
    "xOwner": "spec"

@@ -7757,14 +7757,14 @@
    ]
   },
   {
-   "key": "allowedEditorGroupName",
+   "key": "allowedEditorIds",
    "label": {
-    "en": "allowedEditorGroupName",
-    "ja": "allowedEditorGroupName"
+    "en": "allowedEditorIds",
+    "ja": "allowedEditorIds"
    },
    "definition": {
-    "en": "The name of the group of people allowed to edit the tasks in the task group. GRS treats the tasks in the task group as read-only for every person and AI agent, because GRS alone holds no groups of people.",
-    "ja": "このタスクグループのタスクを編集してよい人の組の名。GRS はそれらのタスクを、どの人にもどの AI エージェントにも読み取り専用として扱う。GRS は単体では自分の組を持たないからである。"
+    "en": "IDs of the users and groups that are allowed to edit the task group, for example email addresses. A user can edit the task group, the tasks in the task group, and `allowedEditorIds` only when the user, or a group that the user belongs to, is in `allowedEditorIds`. Without `allowedEditorIds`, everyone can edit the task group. The current version of GRS cannot check who is using GRS, so while a task group has `allowedEditorIds`, the current version of GRS refuses the edits from every user and every AI agent, even from a user in `allowedEditorIds`. As an exception, everyone can change the minimum height (`minHeightPx`), the order, and the parent of the task group.",
+    "ja": "タスクグループの編集を許したユーザーとグループの ID。例はメールアドレス。ユーザー本人か、ユーザーが所属するグループが allowedEditorIds に入っているときだけ、ユーザーは、タスクグループと、タスクグループに載るタスクと、allowedEditorIds を編集できる。allowedEditorIds が無ければ、だれでも編集できる。現在の版の GRS は、使っている人がだれかを確かめられないので、タスクグループが allowedEditorIds を持つ間、どのユーザーの編集も（allowedEditorIds に入っているユーザーの編集も）、どの AI の編集も断る。行の高さの下限（minHeightPx）、順番、親は、例外としてだれでも変えられる。"
    },
    "renames": [
     {
@@ -7777,14 +7777,21 @@
      "basis": [
       "JDG-3730"
      ]
+    },
+    {
+     "from": "allowedEditorGroupName",
+     "version": "2.0.0",
+     "reason": {
+      "en": "The owner replaced the one group name with a list of IDs of users and groups (BGQA177).",
+      "ja": "持ち主が、1 つの組の名を、ユーザーとグループの ID の並びに替えた（BGQA177）。"
+     },
+     "basis": [
+      "JDG-3730"
+     ]
     }
    ],
    "xGroup": "taskGroup",
-   "checkedBasis": [
-    "JDG-3781",
-    "JDG-3807"
-   ],
-   "xSince": "2026-11-01T00:00:00Z",
+   "xSince": "2.0.0",
    "xUses": [
     "grsJsonSchema",
     "spec",
@@ -22672,59 +22679,6 @@
    ]
   },
   {
-   "key": "taskGroupEditPermissionField",
-   "label": {
-    "en": "Allowed Editor Group",
-    "ja": "編集できるグループ"
-   },
-   "definition": {
-    "en": "The Properties Panel field that shows and edits the allowed editor group of the selected task group: the group that may edit it.",
-    "ja": "選んだタスクグループを編集できるグループを表示し編集する、プロパティパネルの欄。"
-   },
-   "renames": [
-    {
-     "from": "Edit Permission",
-     "version": "BGQA9",
-     "reason": {
-      "en": "The owner settled the name (BGQA9 question 14-1).",
-      "ja": "持ち主が名を決めた（BGQA9 の問 14-1）。"
-     },
-     "basis": [
-      "JDG-3838"
-     ],
-     "xLanguage": "en"
-    },
-    {
-     "from": "編集権限",
-     "version": "BGQA9",
-     "reason": {
-      "en": "The owner settled the name (BGQA9 question 14-1).",
-      "ja": "持ち主が名を決めた（BGQA9 の問 14-1）。"
-     },
-     "basis": [
-      "JDG-3838"
-     ],
-     "xLanguage": "ja"
-    }
-   ],
-   "xGroup": "propertiesPanelFields",
-   "xIdentifier": "editPermissionField",
-   "xOwner": "TaskGroup",
-   "checkedBasis": [
-    "JDG-508",
-    "JDG-2643",
-    "JDG-3838"
-   ],
-   "xSpecTableRowId": "PR-33",
-   "xUses": [
-    "screen",
-    "spec"
-   ],
-   "xTags": [
-    "allowedEditorGroupName"
-   ]
-  },
-  {
    "key": "taskGroupColorField",
    "label": {
     "en": "Color",
@@ -35683,14 +35637,35 @@
    ]
   },
   {
+   "key": "reasonUserNotConfirmedAsAllowedEditor",
+   "label": {
+    "en": "userNotConfirmedAsAllowedEditor",
+    "ja": "userNotConfirmedAsAllowedEditor"
+   },
+   "definition": {
+    "en": "GRS cannot confirm that the user is in `allowedEditorIds` of the task group, so GRS refused the edit. The current version of GRS cannot check who is using GRS, so GRS refuses the edit from every user.",
+    "ja": "GRS は、ユーザーがタスクグループの allowedEditorIds に入っていると確かめられないので、編集を断った。現在の版の GRS は、使っている人がだれかを確かめられないので、どのユーザーの編集も断る。"
+   },
+   "xGroup": "refusals",
+   "xParent": "agentApiReason",
+   "xOwner": "reason",
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec",
+    "src"
+   ]
+  },
+  {
    "key": "reasonNotImplemented",
    "label": {
     "en": "notImplemented",
     "ja": "notImplemented"
    },
    "definition": {
-    "en": "You tried to write a field that is not built yet (allowedEditorGroupName).",
-    "ja": "まだ作っていない欄（allowedEditorGroupName）を書こうとした。"
+    "en": "You tried to write a field that is not built yet (`allowedEditorIds` of a task group without `allowedEditorIds`).",
+    "ja": "まだ作っていない欄（allowedEditorIds を持たないタスクグループの allowedEditorIds）を書こうとした。"
    },
    "xGroup": "refusals",
    "xParent": "agentApiReason",
@@ -40687,8 +40662,8 @@
     "ja": "editTaskGroup"
    },
    "definition": {
-    "en": "Edits the task group `taskGroupId`. `set` writes the listed properties and `clear` removes the listed optional ones; a property in both is refused (`fieldSetAndCleared`). Without `color` no band color is painted, and `name` does not follow the name of the task that the group stands for. `allowedEditorGroupName` is not built yet, so setting or clearing it is refused (`notImplemented`). A `hyperlinkAddress` that starts with `javascript:`, `vbscript:` or `data:` is refused (`hyperlinkSchemeNotAllowed`).",
-    "ja": "タスクグループ taskGroupId を編集する。set は並べたプロパティを書き、clear は並べた省けるプロパティを取り除く。両方にあるプロパティは断る（fieldSetAndCleared）。color が無ければ帯の色は塗らず、name はそのグループが表すタスクの名前に従わない。allowedEditorGroupName はまだ作っていないので、設定も clear も断る（notImplemented）。javascript:・vbscript:・data: で始まる hyperlinkAddress は断る（hyperlinkSchemeNotAllowed）。"
+    "en": "Edits the task group `taskGroupId`. `set` writes the listed properties and `clear` removes the listed optional ones; a property in both is refused (`fieldSetAndCleared`). Without `color` no band color is painted, and `name` does not follow the name of the task that the group stands for. A user can edit a task group only when the user is in `allowedEditorIds`. Without `allowedEditorIds`, everyone can edit the task group. Limit of the current version of GRS: the current version of GRS cannot check who is using GRS, so GRS refuses the edit even from a user in `allowedEditorIds`, with the reason `userNotConfirmedAsAllowedEditor`. As an exception, while a task group has `allowedEditorIds`, `editTaskGroup` can still change `minHeightPx`, and `moveTaskGroup` can change the order and the parent. The current version of GRS cannot change `allowedEditorIds`: GRS refuses an `editTaskGroup` command that sets or clears `allowedEditorIds`. A `hyperlinkAddress` that starts with `javascript:`, `vbscript:` or `data:` is refused (`hyperlinkSchemeNotAllowed`).",
+    "ja": "タスクグループ taskGroupId を編集する。set は並べたプロパティを書き、clear は並べた省けるプロパティを取り除く。両方にあるプロパティは断る（fieldSetAndCleared）。color が無ければ帯の色は塗らず、name はそのグループが表すタスクの名前に従わない。ユーザーは、allowedEditorIds に入っているときだけ、タスクグループを編集できる。allowedEditorIds が無ければ、だれでも編集できる。現在の版の GRS の制限: 現在の版の GRS は、使っている人がだれかを確かめられないので、allowedEditorIds に入っているユーザーの編集も、理由 userNotConfirmedAsAllowedEditor で断る。例外として、タスクグループが allowedEditorIds を持つ間も、editTaskGroup は minHeightPx を変えられ、moveTaskGroup は順番と親を変えられる。現在の版の GRS は allowedEditorIds を変えられない。GRS は、allowedEditorIds を書くか消す editTaskGroup を断る。javascript:・vbscript:・data: で始まる hyperlinkAddress は断る（hyperlinkSchemeNotAllowed）。"
    },
    "xGroup": "taskGroupCommands",
    "checkedBasis": [

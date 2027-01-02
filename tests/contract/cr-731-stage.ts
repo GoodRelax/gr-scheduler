@@ -189,7 +189,7 @@ export function documentOf(tasks: readonly TaskSpec[], spec: DocumentSpec): Docu
           parentTaskGroupId: one.parentId,
           siblingIndex: index,
           showMode: one.parentId === null ? undefined : 'shown',
-          allowedEditorGroupName: tasks[index]?.readOnly === true ? 'imported-plan' : undefined,
+          allowedEditorIds: tasks[index]?.readOnly === true ? ['taro@example.com'] : undefined,
         }),
       ),
     }),

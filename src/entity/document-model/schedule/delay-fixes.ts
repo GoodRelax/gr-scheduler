@@ -38,7 +38,7 @@ import {
 
 export const DELAY_FIX_KINDS: readonly DelayFixKind[] = ['automatic', 'choose', 'suggestedDate', 'byHand']
 
-export type DelayFixRefusal = 'readOnly'
+export type DelayFixRefusal = 'userNotConfirmedAsAllowedEditor'
 
 export interface DelayFixSubject {
   readonly findingReason: FindingReason
@@ -365,7 +365,7 @@ function rowOf(context: FixContext, seed: Seed, draft: FixDraft, check: DelayFix
   const { finding } = seed
   const chosen = chosenOf(draft, check)
   const outcome = outcomeOf(draft, chosen, check)
-  const refusal: DelayFixRefusal | null = isReadOnly(context, draft) ? 'readOnly' : null
+  const refusal: DelayFixRefusal | null = isReadOnly(context, draft) ? 'userNotConfirmedAsAllowedEditor' : null
   const isCheckable = refusal === null && outcome !== null
   return {
     key: rowKeyOf(finding, draft),

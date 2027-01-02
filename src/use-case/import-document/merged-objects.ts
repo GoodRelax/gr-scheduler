@@ -44,6 +44,7 @@ import {
   isNamedAlike,
   type MergeCandidate,
   type MergeChoices,
+  type MergeItemToDelete,
   type MergeLists,
   mergeListsBothOf,
   NO_ROWS,
@@ -107,11 +108,44 @@ function uidLimitRefusalOf(request: ImportRequest, highestAfter: number): Import
   return refuse({ reason: 'uidLimitReached', rule: 'MG-19', what })
 }
 
+/** @purity pure */
+function withAncestorsOf<Key>(start: Key, parentOf: (key: Key) => Key | undefined): ReadonlySet<Key> {
+  const path = new Set<Key>()
+  for (let at: Key | undefined = start; at !== undefined && !path.has(at); at = parentOf(at)) path.add(at)
+  return path
+}
+
+// Spec: MG-21, GP-1, GP-7
+// Why: GRS refuses deleting a task alone in a task group with allowedEditorIds, so such a task leaves the copy with its task group.
+// A task group whose tasks would all be refused leaves whole, so a long list stays short and loses nothing else.
+/** @purity pure */
+function itemsToDeleteOf({ tasks, taskGroups }: MergeLists, refusedUids: ReadonlySet<number>): readonly MergeItemToDelete[] {
+  const taskByUid = indexBy(tasks, (task) => task.uid)
+  const groupById = indexBy(taskGroups, (group) => group.id)
+  const tasksUpFrom = (uid: number): ReadonlySet<number> => withAncestorsOf(uid, (at) => taskByUid.get(at)?.parentTaskUid)
+  const groupsUpFrom = (id: string): ReadonlySet<string> => withAncestorsOf(id, (at) => groupById.get(at)?.parentTaskGroupId)
+  const mixedUids = new Set(tasks.filter((task) => !refusedUids.has(task.uid)).flatMap((task) => [...tasksUpFrom(task.uid)]))
+  const mixedGroupIds = new Set(tasks.filter((task) => mixedUids.has(task.uid)).flatMap((task) => [...groupsUpFrom(task.grs.taskGroupId)]))
+  const refused = tasks.filter((task) => refusedUids.has(task.uid))
+  const deletedIds = new Set(refused.map((task) => task.grs.taskGroupId)
+    .filter((id) => !mixedGroupIds.has(id) || groupById.get(id)?.allowedEditorIds !== undefined))
+  const isGroupGone = (id: string): boolean => [...groupsUpFrom(id)].some((one) => deletedIds.has(one))
+  const isGoneWithAnother = (task: Task): boolean => [...tasksUpFrom(task.uid)].some((uid) =>
+    (uid !== task.uid && refusedUids.has(uid)) || isGroupGone(taskByUid.get(uid)?.grs.taskGroupId ?? task.grs.taskGroupId))
+  return [
+    ...taskGroups.filter((group) => deletedIds.has(group.id) && !(group.parentTaskGroupId !== undefined && isGroupGone(group.parentTaskGroupId)))
+      .map(/** @purity pure */ (group): MergeItemToDelete => ({ kind: 'taskGroup', taskGroupName: group.name ?? null })),
+    ...refused.filter((task) => !isGoneWithAnother(task)).map(/** @purity pure */ (task): MergeItemToDelete =>
+      ({ kind: 'task', taskName: task.name ?? null, taskGroupName: groupById.get(task.grs.taskGroupId)?.name ?? null })),
+  ]
+}
+
 // Spec: MG-21, GP-1
 /** @purity pure */
-function readOnlyRefusalOf(taskGroupId: string): ImportOutcome {
-  const what = `the merge would write to the read-only task group ${taskGroupId}`
-  return refuse({ reason: 'mergeIntoReadOnlyTaskGroup', rule: 'MG-21', what })
+function readOnlyRefusalOf(incoming: MergeLists, refusedUids: ReadonlySet<number>): ImportOutcome | null {
+  if (refusedUids.size === 0) return null
+  const what = `the merge would write to task groups that have allowedEditorIds, by the tasks ${[...refusedUids].join(', ')} of the file`
+  return refuse({ reason: 'mergeIntoReadOnlyTaskGroup', rule: 'MG-21', what, itemsToDelete: itemsToDeleteOf(incoming, refusedUids) })
 }
 
 // Spec: T-032, MG-5, MG-20, FR-021
@@ -346,18 +380,19 @@ function mergedTasks(
   incoming: MergeLists,
   context: MergeContext,
   tally: MergeTally,
-): { readonly tasks: ReadonlyMap<number, Task>; readonly writtenTaskGroupIds: ReadonlySet<string> } {
+): { readonly tasks: ReadonlyMap<number, Task>; readonly refusedUids: ReadonlySet<number> } {
   const tasks = indexBy(current.tasks, (task) => task.uid)
-  const writtenTaskGroupIds = new Set<string>()
+  const readOnlyIds = readOnlyTaskGroupIdsOf(context.input.request.current.scheduleData)
+  const refusedUids = new Set<number>()
   for (const task of incoming.tasks) {
     const uid = context.uids.mergedUidOf.get(task.uid)
     if (uid === undefined) continue
-    const held = tasks.get(uid)
+    const held = context.input.index.taskByUid.get(uid)
     const merged = mergedTaskOf(task, uid, context, tally)
-    for (const one of held === undefined ? [merged] : [held, merged]) writtenTaskGroupIds.add(one.grs.taskGroupId)
+    if ((held !== undefined && readOnlyIds.has(held.grs.taskGroupId)) || readOnlyIds.has(merged.grs.taskGroupId)) refusedUids.add(task.uid)
     tasks.set(uid, merged)
   }
-  return { tasks, writtenTaskGroupIds }
+  return { tasks, refusedUids }
 }
 
 // Spec: T-032, MG-5, MG-20
@@ -623,9 +658,9 @@ export function builtMerge(input: MergeInput): ImportOutcome {
   const taskGroupIds = taskGroupIdsOf(taskGroups)
 
   const context: MergeContext = { input, incomingProject: incoming.project, documentMergeCount, uids, taskGroupIdOf }
-  const { tasks, writtenTaskGroupIds } = mergedTasks(current, incoming, context, tally)
-  const readOnlyId = [...readOnlyTaskGroupIdsOf(request.current.scheduleData)].find((id) => writtenTaskGroupIds.has(id))
-  if (readOnlyId !== undefined) return readOnlyRefusalOf(readOnlyId)
+  const { tasks, refusedUids } = mergedTasks(current, incoming, context, tally)
+  const readOnlyRefusal = readOnlyRefusalOf(incoming, refusedUids)
+  if (readOnlyRefusal !== null) return readOnlyRefusal
 
   const assignments = mergedAssignments(current, incoming, input, { task: uids.mergedUidOf, resource: resourceUidOf }, tally)
   if (tally.highWater > UID_CEILING) return uidLimitRefusalOf(request, tally.highWater)

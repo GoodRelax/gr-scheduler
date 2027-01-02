@@ -18,9 +18,9 @@ import {
 const SEVERAL_TARGET_TASK_GROUPS_REFUSED =
   'もし貼り付け先の選択にタスクグループが 2 つ以上ある場合、`GRS` は、貼り付けを受け付けないこと。'
 const TARGET_IS_THE_CHOSEN_TASK_GROUP = '`GRS` は、貼り付け先を、選んでいるタスクグループの子にすること。'
-const SAME_TASK_GROUP = '`Task` を単独で（タスクグループごとではなく）貼り付けたとき、`GRS` は、複製した各 `Task` を、複製元と同じタスクグループに載せること。複製元のタスクグループが `allowedEditorGroupName` を名乗っている間、`Task` を貼り付けたとき、`GRS` は、`IMPS-286` に代えて `IMPS-287` に従うこと。'
+const SAME_TASK_GROUP = '`Task` を単独で（タスクグループごとではなく）貼り付けたとき、`GRS` は、複製した各 `Task` を、複製元と同じタスクグループに載せること。複製元のタスクグループが `allowedEditorIds` を持っている間、`Task` を貼り付けたとき、`GRS` は、`IMPS-286` に代えて `IMPS-287` に従うこと。'
 const EDIT_PERMISSION_FOLLOWS_THE_CHOSEN_TASK_GROUP =
-  '複製元のタスクグループが `allowedEditorGroupName` を名乗っている間、`Task` を貼り付けたとき、`GRS` は、複製した `Task` を、複製元のタスクグループに代えて、選んでいる自分のタスクグループに載せること（`IMPS-286` のただ 1 つの例外）。'
+  '複製元のタスクグループが `allowedEditorIds` を持っている間、`Task` を貼り付けたとき、`GRS` は、複製した `Task` を、複製元のタスクグループに代えて、選んでいるタスクグループに載せること（`IMPS-286` のただ 1 つの例外）。'
 const MANY_TASKS_ALL_COPIED =
   '選択に `Task` が 2 つ以上ある間、コピーし貼り付けたとき、`GRS` は、選ばれた `Task` をすべて複製すること。'
 // Why: CR-714 (JDG-1736) replaced "the copy keeps its source's parent" with a parent inferred from the landing task group.
@@ -67,7 +67,7 @@ const threeTaskGroups = (editPermissionOnTaskGroupOne: boolean): Record<string, 
   ])
   const taskName = (uid: number): Record<string, unknown> => ({ name: `T${uid}`, grs: { taskGroupId: `task-group-${uid}` } })
   document.scheduleData.tasks = [taskOf(1, taskName(1)), taskOf(2, taskName(2)), taskOf(3, taskName(3))]
-  if (editPermissionOnTaskGroupOne) document.scheduleData.taskGroups[0].allowedEditorGroupName = EDIT_PERMISSION_NAME
+  if (editPermissionOnTaskGroupOne) document.scheduleData.taskGroups[0].allowedEditorIds = [EDIT_PERMISSION_NAME]
   return document
 }
 

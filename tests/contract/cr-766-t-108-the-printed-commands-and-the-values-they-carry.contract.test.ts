@@ -159,7 +159,7 @@ describe('a value that writes a document column points at that column', () => {
 describe('CM-107 is printed with the editPermission column, and the table says it is not implemented', () => {
   const editPermission = commands.find((command) => command.id === 'CM-107')
 
-  it('CM-107 editTaskGroup carries the task group key and lists the allowedEditorGroupName column (AT-144)', () => {
+  it('CM-107 editTaskGroup carries the task group key and lists the allowedEditorIds column (AT-144)', () => {
     expect(editPermission?.name).toBe('editTaskGroup')
     expect(editPermission?.values.map((value) => [value.name, value.role, value.pointer])).toEqual([
       ['taskGroupId', 'key', 'AT-51'],
@@ -167,12 +167,12 @@ describe('CM-107 is printed with the editPermission column, and the table says i
       ['clear', 'own', null],
     ])
     expect(editPermission?.values.find((value) => value.name === 'set')?.listed).toContain('AT-144')
-    expect(COLUMN_OF.get('AT-144')).toBe('TaskGroup.allowedEditorGroupName')
+    expect(COLUMN_OF.get('AT-144')).toBe('TaskGroup.allowedEditorIds')
   })
 
   it('it is the one row the table marks as not implemented and refused', () => {
     expect(commands.filter(isUnimplemented).map((command) => command.id)).toEqual(['CM-107'])
-    expect(editPermission?.carriesCell).toContain('⚠️ `allowedEditorGroupName` はまだ実装していない —— 書けば断る')
+    expect(editPermission?.carriesCell).toContain('⚠️ `allowedEditorIds` はまだ実装していない —— 書けば断る')
   })
 })
 

@@ -114,7 +114,7 @@ describe('the scene holds every kind of row the heading has to tell apart', () =
     expect(rows.some((row) => row.fixType === 'choose' && row.choices.length >= 2)).toBe(true)
     expect(rows.some((row) => row.fixType === 'suggestedDate')).toBe(true)
     expect(rows.some((row) => row.fixType === 'byHand')).toBe(true)
-    expect(rows.some((row) => row.refusalReason === 'readOnly')).toBe(true)
+    expect(rows.some((row) => row.refusalReason === 'userNotConfirmedAsAllowedEditor')).toBe(true)
     expect(rows.some((row) => row.causedBy !== null)).toBe(true)
   })
 })
@@ -203,7 +203,7 @@ describe('T-374 FM-1 -- pressed while empty, the heading checks every listed row
 
   // Spec: IMPS-669
   it('leaves the read-only rows without a check', () => {
-    const rows = rowsIn(CHECKED_ALL).filter((row) => row.refusalReason === 'readOnly')
+    const rows = rowsIn(CHECKED_ALL).filter((row) => row.refusalReason === 'userNotConfirmedAsAllowedEditor')
     expect(rows.length).toBeGreaterThan(0)
     for (const row of rows) expect(row.isChecked, row.key).toBe(false)
   })

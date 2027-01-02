@@ -9,8 +9,9 @@ import { NAME, scenarioDocument, type ScenarioTask } from './uc-scenario-documen
 
 test.use({ viewport: VIEWPORT, locale: 'en-US' })
 
-const READ_ONLY = 'The task group is read-only (the task group has an allowed editor group).'
-const MERGE_REFUSED = 'GRS did not merge the file, because the merge would write to a read-only task group. The document is unchanged.'
+const READ_ONLY = 'GRS refused the edit. The current version of GRS cannot check whether the person using GRS is allowed to edit, so in a task group with restricted editing, the current version of GRS treats everyone as having no permission to edit.'
+const READ_ONLY_FOR_AGENTS = 'GRS refused the edit: the task group has allowedEditorIds, and the current version of GRS cannot check who is using GRS.'
+const MERGE_REFUSED = 'GRS did not merge the file. The document is unchanged. The current version of GRS cannot check whether the person using GRS is allowed to edit'
 const NOTICES = '[data-role="Notification Area"]'
 const REVIEW = '[data-role="Difference Review Dialog"]'
 const REPORT = '[data-role="Delay Diagnosis Report"]'
@@ -26,7 +27,7 @@ function protectedSchedule(tasks: readonly ScenarioTask[]): string {
     groups: [NAME.manufacturing, NAME.test], groupIdBase: PROTECTED_GROUP_BASE,
     tasks, leftEdgeDay: FIRST_DAY, dayWidthPx: DAY_WIDTH_PX,
     extra: (schedule) => {
-      schedule['taskGroups'][0].allowedEditorGroupName = '\u958b\u767a'
+      schedule['taskGroups'][0].allowedEditorIds = ['taro@example.com']
     },
   })
 }
@@ -87,7 +88,7 @@ test('SCN-922 UC-012 a protected descendant blocks the whole batch @UC-012.RJ1',
   }, parent.uid)
   expect(result).toMatchObject({ isAccepted: false, refusal: {
     reason: 'commandRefused', commandRefusals: [
-      { commandIndex: 1, commandType: 'deleteTask', reason: 'taskGroupReadOnly', message: READ_ONLY },
+      { commandIndex: 1, commandType: 'deleteTask', reason: 'userNotConfirmedAsAllowedEditor', message: READ_ONLY_FOR_AGENTS },
     ],
   } })
   expect(await readDocument(page)).toEqual(before)
@@ -101,6 +102,7 @@ test('SCN-923 UC-014 a protected overwrite leaves the document and merge count i
     groups: [NAME.manufacturing], tasks: [{ ...DESIGN, name: NAME.detailedDesign }],
   }))
   await expect(page.locator(NOTICES)).toContainText(MERGE_REFUSED)
+  await expect(page.locator(NOTICES)).toContainText(`\u2022 Delete the task group "${NAME.manufacturing}"`)
   expect(await readDocument(page)).toEqual(before)
 })
 
@@ -125,7 +127,7 @@ test('SCN-924 UC-015 applying a stale bundle identifies the protected row and ke
   await mergeByUid(page, protectedSchedule([root]))
   const before = (await readDocument(page)).scheduleData
   const target = before.tasks.find((task) => task.uid === root.uid)!
-  expect(before.taskGroups.find((group) => group.id === target.grs.taskGroupId)?.allowedEditorGroupName).toBeTruthy()
+  expect(before.taskGroups.find((group) => group.id === target.grs.taskGroupId)?.allowedEditorIds).toBeTruthy()
   await press(page, 'IC-157', REPORT)
   const footer = page.locator('[data-role="Delay Fix Footer"]')
   await expect(footer).toContainText(root.name)

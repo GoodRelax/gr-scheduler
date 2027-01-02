@@ -93,8 +93,14 @@ export interface MergeCandidate {
 
 export type SourceJudgment = 'sameMaster' | 'differentMaster' | 'undecidable' | 'notJudged'
 
+// Spec: MG-21, RS-147
+// Why: the names are those of the incoming file, because a person looks for the items in the file.
+export type MergeItemToDelete =
+  | { readonly kind: 'taskGroup'; readonly taskGroupName: string | null }
+  | { readonly kind: 'task'; readonly taskName: string | null; readonly taskGroupName: string | null }
+
 export type ImportRefusal =
-  | { readonly reason: 'mergeIntoReadOnlyTaskGroup'; readonly rule: 'MG-21'; readonly what: string }
+  | { readonly reason: 'mergeIntoReadOnlyTaskGroup'; readonly rule: 'MG-21'; readonly what: string; readonly itemsToDelete: readonly MergeItemToDelete[] }
   | { readonly reason: 'openInProgress'; readonly rule: 'OP-8'; readonly what: string }
   | { readonly reason: 'notValidated'; readonly rule: 'OP-5'; readonly what: string }
   | { readonly reason: 'unsavedEditsNotConfirmed'; readonly rule: 'OP-4'; readonly what: string }

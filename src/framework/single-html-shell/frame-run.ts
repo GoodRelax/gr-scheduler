@@ -277,6 +277,7 @@ export interface ScreenViewReadingsTaken extends Pick<
   readonly unusableMspdiValue?: ScreenViewReadings['unusableMspdiValue']
   readonly loopTaskNames?: ScreenViewReadings['loopTaskNames']
   readonly refusedSlopeLimit?: ScreenViewReadings['refusedSlopeLimit']
+  readonly refusedMergeItems?: ScreenViewReadings['refusedMergeItems']
   readonly themePreference: ScreenValues['themePreference']
   readonly hintHolderUnderPointer: HintHolder | null
   readonly iconRowUnderPointer?: string | null
@@ -524,6 +525,7 @@ function readScreenViewReadingsTaken(parts: FrameLoopParts, values: FrameValues,
     unusableMspdiValue: parts.documentFileFlow.readUnusableMspdiValue(),
     loopTaskNames: parts.documentFileFlow.readLoopTaskNames(),
     refusedSlopeLimit: slopeLimitTextOf(parts),
+    refusedMergeItems: parts.refusedMergeItems.read(),
     themePreference: parts.readSession().screen.themePreference,
     pointer: underPointer.pointerAt(),
     pointerRestedMs,

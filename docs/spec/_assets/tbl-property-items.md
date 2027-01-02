@@ -61,7 +61,6 @@
 | PR-12 | `grs.style.fill.color` | 色 | `Task` | `both` | 塗りの色（`FR-007`）。<br>欄の並べ方は 表 T-017b の `CV-9` | 無い（`GRS JSON` のみ） |
 | PR-18 | `name` | 文字 | `TaskGroup` | — | タスクグループ名。<br>⚠️ **実体は `fig-erd-detail.md` の `AT-53` である** —— 表 T-023 の `MK-13` が名指すのはそちらであり、本行はその値をパネルに出す項目のほうである | 無い（`GRS JSON` のみ） |
 | PR-20 | `minHeightPx` | 数値 | `TaskGroup` | — | タスクグループの最小の高さ（表示の倍率 100 のときの画面の px。<br>縦のズームでは伸び縮みしない）。<br>`null` ＝ 下限なし（欄ではチェックを外した状態 —— `FR-042` の 表 T-338 の `MH-2`）。<br>欄の出し方は同表が持つ | 無い（`GRS JSON` のみ） |
-| PR-33 | `allowedEditorGroupName` | 文字 | `TaskGroup` | — | タスクグループを編集できるグループの名乗り（`fig-erd-detail.md` の `AT-144`）。<br>空の欄は `null` ＝ 誰でも編集できる。<br>⭐ **人だけが入れ・消せる項目である** —— `allowedEditorGroupName` が `null` でないタスクグループでも編集でき、`Agent API` からは書けない。<br>規則は `FR-111` の 表 T-275 の `GP-1` が持つ | 無い（`GRS JSON` のみ） |
 | PR-55 | `hyperlinkAddress` | 文字 | `TaskGroup` | — | ハイパーリンクの URL（`fig-erd-detail.md` の `AT-214`）。<br>空にして確定するとプロパティを除く。<br>`javascript:`・`vbscript:`・`data:` で始まる値は確定を断る（Chapter 6.1 の 表 T-220 の `IV-25`）。<br>⭐ 人がこの欄に貼ったときは、その 1 回の貼り付けの中身だけを読み、HTML に `<a href>` があれば、最初の `<a href>` の URL をこの欄に、その文字（ページ名）を同じ実体の `hyperlink` の欄に入れる —— `hyperlink` の欄に既に字があるときは題を上書きしない。<br>HTML が無ければ貼った文字だけをこの欄に入れる（表 T-008 の `CHN-9`）。<br>持つタスクグループの名前は青い字に下線で描く（表 T-051 の `HF-21`） | 無い（`GRS JSON` のみ） |
 | PR-56 | `hyperlink` | 文字 | `TaskGroup` | — | ハイパーリンクのタイトル（`fig-erd-detail.md` の `AT-215`）。<br>ハイパーリンクの URL ではない。<br>空にして確定するとプロパティを除く | 無い（`GRS JSON` のみ） |
 | PR-19 | `style.color` | 色 | `TaskGroup` | — | タスクグループの帯の色。<br>`null` ＝ テーマから解く | 無い（`GRS JSON` のみ） |

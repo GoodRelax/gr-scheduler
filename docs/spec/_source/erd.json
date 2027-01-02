@@ -3422,22 +3422,26 @@
     },
     {
      "seat": 144,
-     "name": "allowedEditorGroupName",
-     "type": "文字列（1〜512 字）",
+     "name": "allowedEditorIds",
+     "type": "文字列の配列（1 つ以上。各 1〜512 字）",
      "required": false,
      "key": "",
      "origin": "GRS",
      "exchange": "",
      "meaning": {
-      "ja": "編集してよい組の名。このタスクグループのタスクを編集してよい人の組の名。GRS はそれらのタスクを、どの人にもどの AI エージェントにも読み取り専用として扱う。GRS は単体では自分の組を持たないからである"
+      "ja": "タスクグループの編集を許したユーザーとグループの ID。例はメールアドレス。ユーザー本人か、ユーザーが所属するグループが allowedEditorIds に入っているときだけ、ユーザーは、タスクグループと、タスクグループに載るタスクと、allowedEditorIds を編集できる。allowedEditorIds が無ければ、だれでも編集できる。現在の版の GRS は、使っている人がだれかを確かめられないので、タスクグループが allowedEditorIds を持つ間、どのユーザーの編集も（allowedEditorIds に入っているユーザーの編集も）、どの AI の編集も断る。行の高さの下限（minHeightPx）、順番、親は、例外としてだれでも変えられる"
      },
      "schemaNote": {
-      "en": "The name of the group of people allowed to edit the tasks in the task group. GRS treats the tasks in the task group as read-only for every person and AI agent, because GRS alone holds no groups of people."
+      "en": "IDs of the users and groups that are allowed to edit the task group, for example email addresses. A user can edit the task group, the tasks in the task group, and `allowedEditorIds` only when the user, or a group that the user belongs to, is in `allowedEditorIds`. Without `allowedEditorIds`, everyone can edit the task group. The current version of GRS cannot check who is using GRS, so while a task group has `allowedEditorIds`, the current version of GRS refuses the edits from every user and every AI agent, even from a user in `allowedEditorIds`. As an exception, everyone can change the minimum height (`minHeightPx`), the order, and the parent of the task group."
      },
      "schema": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 512
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 512
+      }
      }
     }
    ]

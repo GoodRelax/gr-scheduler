@@ -64,7 +64,7 @@ describe('SCN-661 -- a reader who holds only the schema reads the changes in sho
   })
 
   // Spec: FR-073, IMPS-1387
-  it('should list the 1.x converter changes and then the AI Usage Note under 2.0.0, the last version', /** @purity non-pure */ () => {
+  it('should list the 1.x converter changes and then the AI Usage Note and the allowed editors under 2.0.0, the last version', /** @purity non-pure */ () => {
     const converterSummaries = [
       'Removed Task.calendarUid.',
       'Removed scheduleData.lastMspdiImport.',
@@ -73,6 +73,7 @@ describe('SCN-661 -- a reader who holds only the schema reads the changes in sho
       'Removed Task.grs.passthrough.#StopCountedFrom.',
       'Removed the passthrough values that GRS never writes back to MSPDI.',
       'Added Task.grs.aiUsageNote.',
+      'Removed taskGroups[].allowedEditorGroupName, and added the optional list taskGroups[].allowedEditorIds: the IDs of the users and groups that are allowed to edit the task group. A group name is not an ID, so GRS does not convert the old value.',
     ]
     expect(rows.find((row) => row.grsJsonVersion === '2.0.0')?.description.endsWith(converterSummaries.join(' '))).toBe(true)
     expect(rows.at(-1)?.grsJsonVersion).toBe('2.0.0')

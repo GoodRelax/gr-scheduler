@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 import type { DisplayLanguage, PropertyFieldKey } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import { writeDocument, refusedSlopeLimitHoldOf } from '../../src/framework/single-html-shell/document-write-gate'
+import { writeDocument, refusedMergeItemsHoldOf, refusedSlopeLimitHoldOf } from '../../src/framework/single-html-shell/document-write-gate'
 import type { FrameLoopParts } from '../../src/framework/single-html-shell/frame-loop'
 import { advanceScreenSession, emptyScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import type { DocumentCommand } from '../../src/use-case/edit-document/edit-document'
@@ -236,6 +236,7 @@ describe('SCN-198 -- with the time of day hidden, the limit is still spelled in 
       documentHolder: { read: () => held, replace: () => undefined },
       changeAudience: { deliver: () => undefined },
       refusedSlopeLimit: hold,
+      refusedMergeItems: refusedMergeItemsHoldOf(),
       raiseNotification: (reason: string) => void raised.push(reason),
     } as unknown as FrameLoopParts
     const missing = { type: 'editTask', taskUid: 999, set: { name: 'x' } } as unknown as DocumentCommand
@@ -259,6 +260,7 @@ describe('SCN-198 -- with the time of day hidden, the limit is still spelled in 
       documentHolder: { read: () => held, replace: (next: typeof held) => void (held = next) },
       changeAudience: { deliver: () => undefined },
       refusedSlopeLimit: hold,
+      refusedMergeItems: refusedMergeItemsHoldOf(),
       raiseNotification: (reason: string) => void raised.push(reason),
     } as unknown as FrameLoopParts
     const commands = order.map((taskUid) => ({ type: 'editTask', taskUid, set: { grs: { startSlopeElapsedMinutes: 5000 } } }) as unknown as DocumentCommand)

@@ -16,9 +16,9 @@ what this reading does not see.
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 237 | 1560 | 2 | 0 | 0 | 0 |
-| `unit` | TS-6 | - | 358 | 5880 | 0 | 1 | 2 | 5 |
+| `unit` | TS-6 | - | 359 | 5897 | 0 | 1 | 2 | 5 |
 | `use-case` | TS-1 | VT-1 | 24 | 47 | 0 | 0 | 0 | 0 |
-| **all** | | | 1334 | 16668 | 10 | 1 | 15 | 12 |
+| **all** | | | 1335 | 16685 | 10 | 1 | 15 | 12 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -79,12 +79,12 @@ named either way: 6 of 10.
 | `tests/system/every-shown-control-is-pressable-in-every-state-moving-the-view.test.ts` | (title computed at run time) | none |
 | `tests/system/every-shown-control-is-pressable-in-every-state.test.ts` | (title computed at run time) | none |
 
-## 6. The unit files kept for now (358) -- listing only
+## 6. The unit files kept for now (359) -- listing only
 
 Re-sorting them waits for the change-request organization (handoff 2026-09-26). "Imports"
 are the callables the file imports by name from `src/`, each with the `@purity` tag above
 its declaration. "UO-1 would omit" marks a file whose every such import is tagged `pure` /
-`semi-pure-immutable` (rule 04 table UO, row UO-1): 78 of 358.
+`semi-pure-immutable` (rule 04 table UO, row UO-1): 78 of 359.
 
 | file | imports from src/ (tag) | UO-1 would omit | ties |
 | --- | --- | --- | --- |
@@ -237,6 +237,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/cr-984-rows-in-tree-order.test.ts` | rowsInTreeOrder (pure) | yes | 1 rows |
 | `tests/unit/cr-987-modifier-keys.test.ts` | isControlOrCommandPressed (pure), scrollSidewaysOnTheList (non-pure), startupPrimaryModifier (semi-pure-mutable), withKeyNames (pure) | - | 2 rows |
 | `tests/unit/cr-994-read-only-task-groups.test.ts` | confirmationElement (non-pure), editDocument (pure), importDocument (pure), installAgentApi (non-pure), mcpToolResultOf (pure), notificationReasonOfRefusals (pure), reasonOfImportRefusal (pure), reasonSurfaceWords (pure), withTaskSubtreesDropped (pure) | - | FR-028, FR-032, FR-056, FR-111, FR-150, FR-385, UC-001, UC-003, UC-012, UC-014, T-108 |
+| `tests/unit/cr-998-who-can-edit-a-task-group.test.ts` | documentFromJson (pure), editDocument (pure), importDocument (pure), installAgentApi (non-pure), jsonFromDocument (pure), notificationElement (non-pure) | - | FR-006, FR-073, FR-111 |
 | `tests/unit/dfc-1620-an-fs-chain-that-starts-the-next-morning-carries-the-whole-delay.test.ts` | documentFromJson (pure) | yes | T-313, T-314 |
 | `tests/unit/dfc-1991-sl-4-a-shift-drag-keeps-the-selection.test.ts` | commandFromInput (pure), grabSizesOf (pure), itemAtPointer (untagged), pressedRowOf (pure), selectionFromInput (pure), selectionOfAll (pure) | - | T-206, T-270 |
 | `tests/unit/dfc-2571-the-actual-floor-while-time-is-shown.test.ts` | editTask (pure), instantOf (pure), xOfInstant (pure) | yes | FR-011, T-378 |
@@ -395,10 +396,10 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/uf-236-input-context-collection.test.ts` | collectInputContext (non-pure), emptySelection (pure), selectionWith (pure) | - | FR-134, T-280 |
 | `tests/unit/uf-237-action-carry-out.test.ts` | carryOutAction (non-pure), carryOutOwedAction (non-pure), emptySelection (pure), followChoiceOnPanel (non-pure), repeatHeldEntry (non-pure), selectionWith (pure), showPropertiesOfChoice (non-pure) | - | FR-025, FR-029, FR-031, FR-033, FR-053, FR-060, FR-068, FR-072, FR-085, FR-091, FR-095, FR-099, FR-150, FR-153, FR-159, FR-305, T-036, T-233, T-234 |
 | `tests/unit/uf-238-shell-answers-on-entry-release.test.ts` | answerSettledEntry (non-pure) | - | FR-038, FR-053, FR-088, FR-095, FR-130, FR-153, T-032a, T-109, T-333 |
-| `tests/unit/uf-239-document-write-gate.test.ts` | documentHolderOf (non-pure), emptySelection (pure), pruneChoiceTo (non-pure), refusedSlopeLimitHoldOf (non-pure), replaceHeldDocument (non-pure), replaceHeldDocumentAt (non-pure), selectionWith (pure), settingsLimitsOf (semi-pure-mutable), writeDocument (non-pure) | - | FR-031, FR-052, FR-100, T-230, T-233, T-280, T-293 |
+| `tests/unit/uf-239-document-write-gate.test.ts` | documentHolderOf (non-pure), emptySelection (pure), pruneChoiceTo (non-pure), refusedMergeItemsHoldOf (non-pure), refusedSlopeLimitHoldOf (non-pure), replaceHeldDocument (non-pure), replaceHeldDocumentAt (non-pure), selectionWith (pure), settingsLimitsOf (semi-pure-mutable), writeDocument (non-pure) | - | FR-031, FR-052, FR-100, T-230, T-233, T-280, T-293 |
 | `tests/unit/uf-239-write-scroll-place.test.ts` | planDocumentChange (pure), writeScrollPlace (non-pure) | - | 8 rows |
 | `tests/unit/uf-24-25.test.ts` | changeNoticeFor (pure), emptyChangeWatchers (pure), notifyChangeWatchers (non-pure), unwatchChanges (non-pure), watchChanges (non-pure) | - | FR-063, T-035, T-063 |
-| `tests/unit/uf-240-frame-run.test.ts` | ask (non-pure), beneathAndMarqueeOverlayShowerOf (non-pure), drawReplacedDocument (non-pure), drawnPictureHoldOf (non-pure), frameLoop (non-pure), frameValuesHoldOf (non-pure), isSizeSettled (pure), owedOnNextFrameHoldOf (non-pure), receiveInputOnDrawnDocument (non-pure), refusedSlopeLimitHoldOf (non-pure), runFrame (non-pure), shownTooltipAndNotificationsHoldOf (non-pure) | - | NFR-002, NFR-003, NFR-010, NFR-011, T-068, T-078, T-230 |
+| `tests/unit/uf-240-frame-run.test.ts` | ask (non-pure), beneathAndMarqueeOverlayShowerOf (non-pure), drawReplacedDocument (non-pure), drawnPictureHoldOf (non-pure), frameLoop (non-pure), frameValuesHoldOf (non-pure), isSizeSettled (pure), owedOnNextFrameHoldOf (non-pure), receiveInputOnDrawnDocument (non-pure), refusedMergeItemsHoldOf (non-pure), refusedSlopeLimitHoldOf (non-pure), runFrame (non-pure), shownTooltipAndNotificationsHoldOf (non-pure) | - | NFR-002, NFR-003, NFR-010, NFR-011, T-068, T-078, T-230 |
 | `tests/unit/uf-241-export-scene.test.ts` | beneathAndMarqueeOverlayShowerOf (non-pure), drawnPictureHoldOf (non-pure), exportScene (semi-pure-mutable), frameValuesHoldOf (non-pure), owedOnNextFrameHoldOf (non-pure), runFrame (non-pure), shownTooltipAndNotificationsHoldOf (non-pure) | - | FR-080 |
 | `tests/unit/uf-244-default-browser.test.ts` | browserToolOf (pure), openPageResultOf (non-pure) | - | 4 rows |
 | `tests/unit/uf-246-text-entry-surfaces.test.ts` | advanceScreenSession (pure) | yes | 10 rows |
@@ -1037,7 +1038,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/dfc-975-a-pulled-dependency-edits-two-tasks.contract.test.ts` | 2 | FR-009, NFR-002 | - | T-109 | AR-4, AT-46, PTD-3 | - | - | - | - |
 | `tests/contract/dfc-976-977-field-entry-reads-the-host-it-has.contract.test.ts` | 6 | - | VT-2 | T-292 | AG-9, IF-9, IN-5a, IN-5b, MK-13, PR-1, SK-14 | - | - | - | - |
 | `tests/contract/dfc-978-a-held-drag-applies-its-travel-once.contract.test.ts` | 2 | - | - | T-023d, T-109 | AR-2, IN-1, PTD-4 | - | - | - | - |
-| `tests/contract/display-words.contract.test.ts` | 19 | FR-006, FR-017, FR-019, FR-029, FR-032, FR-036, FR-038, FR-039, FR-041, FR-042, FR-053, FR-069, FR-072, FR-076, FR-085, FR-096, FR-099, FR-101, FR-134, FR-151, FR-153, FR-155, FR-156, FR-157, FR-159 | VT-2 | T-016, T-019a, T-023, T-023a, T-023b, T-023c, T-023d, T-024, T-036, T-058, T-103, T-104, T-109, T-220, T-224, T-233, T-234, T-255, T-256, T-263, T-280, T-294, T-305, T-310, T-311, T-316, T-330, T-331, T-335, T-338, T-344, T-347, T-348, T-349, T-367, T-368, T-370, T-371, T-374, T-376, T-380, T-751 | AG-12, AG-14, AM-28, AR-2, AR-3, AS-5, AT-17, AT-53, BR-1, CV-9, DC-3, DR-3, DR-5, DT-1, DT-7, DT-9, ET-3, EZ-2, FM-9, FO-14, FO-15, FO-16, FO-17, FO-18, FV-17, FV-18, FX-1, FX-6, FX-7, FX-8, GR-21, HM-10, IC-20, IC-52, IC-67, IC-68, IC-75, IC-123, IC-126, IC-130, IC-131, IC-134, IC-136, IC-137, IC-139, IC-143, IC-156, IC-162, IC-165, IR-1, IV-4, IX-12, K-69, K-70, K-87, K-103, K-105, K-145, MH-2, MH-3, MH-4, MH-6, MK-13, MR-10, MR-18, ND-4, NT-7, NT-8, OP-3, OP-16, OP-17, OP-24, PI-37, PR-14, PR-16, PR-20, PR-21, PR-37, PR-38, PR-43, PR-44, PR-48, PR-49, PS-1, PS-2, PTL-13, QN-11, QN-12, QN-14, RN-3, RQ-3, RS-106, RS-107, RS-112, RS-113, RS-121, RS-140, RS-141, RS-142, RW-1, RW-2, RW-11, RW-12, RW-17, S-65, S-73, S-99g, S-142, S-155, S-171, S-312, S-451, S-532, S-545, S-639, SC-4, SE-2, SH-1, SL-1, SQ-1, SQ-5, SQ-10, SQ-14, SV-7, SV-13, TL-1, TL-5, TL-6, TV-1, TV-2, TV-5, TV-11, TX-12, U-55, U-60, U-61, U-62, U-65, U-68, U-69, U-72, U-73, UF-32, UF-67, WB-3, WB-4, WC-1, WC-2, WC-3, WC-4, WC-6, WC-7, WC-8, WC-10, WC-11, WF-2, WF-3, WH-1, WH-12 | - | - | - | - |
+| `tests/contract/display-words.contract.test.ts` | 19 | FR-006, FR-017, FR-019, FR-029, FR-032, FR-036, FR-038, FR-039, FR-041, FR-042, FR-053, FR-069, FR-072, FR-076, FR-085, FR-096, FR-099, FR-101, FR-134, FR-151, FR-153, FR-155, FR-156, FR-157, FR-159 | VT-2 | T-016, T-019a, T-023, T-023a, T-023b, T-023c, T-023d, T-024, T-036, T-058, T-103, T-104, T-109, T-220, T-224, T-233, T-234, T-255, T-256, T-263, T-280, T-294, T-305, T-310, T-311, T-316, T-330, T-331, T-335, T-338, T-344, T-347, T-348, T-349, T-367, T-368, T-370, T-371, T-374, T-376, T-380, T-751 | AG-12, AG-14, AM-28, AR-2, AR-3, AS-5, AT-17, AT-53, BR-1, CV-9, DC-3, DR-3, DR-5, DT-1, DT-7, DT-9, ET-3, EZ-2, FM-9, FO-14, FO-15, FO-16, FO-17, FO-18, FV-17, FV-18, FX-1, FX-6, FX-7, FX-8, GR-21, HM-10, IC-20, IC-52, IC-67, IC-68, IC-75, IC-123, IC-126, IC-130, IC-131, IC-134, IC-136, IC-137, IC-139, IC-143, IC-156, IC-162, IC-165, IR-1, IV-4, IX-12, K-69, K-70, K-87, K-103, K-105, K-145, MG-21, MH-2, MH-3, MH-4, MH-6, MK-13, MR-10, MR-18, ND-4, NT-7, NT-8, OP-3, OP-16, OP-17, OP-24, PI-37, PR-14, PR-16, PR-20, PR-21, PR-37, PR-38, PR-43, PR-44, PR-48, PR-49, PS-1, PS-2, PTL-13, QN-11, QN-12, QN-14, RN-3, RQ-3, RS-106, RS-107, RS-112, RS-113, RS-121, RS-140, RS-141, RS-142, RS-147, RW-1, RW-2, RW-11, RW-12, RW-17, S-65, S-73, S-99g, S-142, S-155, S-171, S-312, S-451, S-532, S-545, S-639, SC-4, SE-2, SH-1, SL-1, SQ-1, SQ-5, SQ-10, SQ-14, SV-7, SV-13, TL-1, TL-5, TL-6, TV-1, TV-2, TV-5, TV-11, TX-12, U-55, U-60, U-61, U-62, U-65, U-68, U-69, U-72, U-73, UF-32, UF-67, WB-3, WB-4, WC-1, WC-2, WC-3, WC-4, WC-6, WC-7, WC-8, WC-10, WC-11, WF-2, WF-3, WH-1, WH-12 | - | - | - | - |
 | `tests/contract/document-invariants.contract.test.ts` | 12 | FR-019, FR-054, FR-088 | - | T-058, T-209, T-214, T-220 | AT-29, AT-51, AT-100, AT-101, DF-4, DR-1, IV-1, IV-2, IV-5, IV-6, IV-10, IV-14, IV-15, IV-17, IV-18, IV-19, IV-20, IV-21, IV-24, PI-1, S-119, S-125 | - | - | 1: none | - |
 | `tests/contract/e24-paste-refused-while-several-task-groups-are-chosen.test.ts` | 8 | FR-033 | - | T-233 | DU-1, SL-2, SL-4 | - | - | - | - |
 | `tests/contract/erd-seats-are-never-reissued.contract.test.ts` | 9 | - | - | T-056, T-057, T-058, T-059, T-218 | AT-139, TS-5 | - | - | - | - |
@@ -1551,7 +1552,8 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/cr-982-a-keyed-date-in-a-table-window-waits-until-it-is-whole.test.ts` | 30 | NFR-010 | - | T-078 | FM-8, GR-28, IN-1, IN-4, IN-5a, IN-6, NT-8, RW-16, S-119, S-120, SV-7, WB-8, WB-9 | - | - | - | - |
 | `tests/unit/cr-984-rows-in-tree-order.test.ts` | 2 | - | - | - | EX-61 | - | - | - | - |
 | `tests/unit/cr-987-modifier-keys.test.ts` | 5 | - | - | - | MK-5, RR-3 | - | - | - | - |
-| `tests/unit/cr-994-read-only-task-groups.test.ts` | 25 | FR-028, FR-032, FR-056, FR-111, FR-150, FR-385, UC-001, UC-003, UC-012, UC-014 | - | T-108 | AG-10, AM-9, AM-10, CD-1, GP-1, GP-2, GP-5, GP-6, GP-7, HM-1, HM-11, MG-2, OPQ-99, RS-62 | - | - | - | - |
+| `tests/unit/cr-994-read-only-task-groups.test.ts` | 24 | FR-028, FR-032, FR-056, FR-111, FR-150, FR-385, UC-001, UC-003, UC-012, UC-014 | - | T-108 | AG-10, AM-9, AM-10, CD-1, GP-1, GP-2, GP-5, GP-6, GP-7, HM-1, HM-11, MG-2 | - | - | - | - |
+| `tests/unit/cr-998-who-can-edit-a-task-group.test.ts` | 18 | FR-006, FR-073, FR-111 | - | - | AV-4, GP-1, GP-7, MG-8, MG-21, NT-9, RS-61, RS-147 | - | - | - | - |
 | `tests/unit/dfc-1620-an-fs-chain-that-starts-the-next-morning-carries-the-whole-delay.test.ts` | 4 | - | - | T-313, T-314 | BD-2, BD-4, S-128 | - | - | - | - |
 | `tests/unit/dfc-1991-sl-4-a-shift-drag-keeps-the-selection.test.ts` | 8 | - | - | T-206, T-270 | PE-1, S-208, SL-4, SL-7a, TC-5 | - | - | - | - |
 | `tests/unit/dfc-2571-the-actual-floor-while-time-is-shown.test.ts` | 13 | FR-011 | - | T-378 | GO-3, GO-5, IV-21, SG-1, SG-2 | - | - | - | - |

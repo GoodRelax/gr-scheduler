@@ -12,7 +12,7 @@ import { edited, listsOf, refused, reject, settingsOf, withOptional, withSchedul
 import { commentBoxesReleasedFrom, NO_DRAWN_TIPS, type DrawnTipLanePercents } from './edit-annotation'
 import { documentWithTableWindowsKept } from './edit-document-settings'
 import { createTaskGroup } from './task-group-naming'
-import { editTaskGroupFields, isAllowedEditorGroupNameTouched } from './task-group-look'
+import { editTaskGroupFields } from './task-group-look'
 import { setTaskGroupShowMode, setTaskGroupShowModesToAutomaticExceptHidden, showModeButtonPressed } from './task-group-folding'
 import { moveTaskGroup, reorderTaskGroupSiblings, taskReparentedFromOutside, withCopiesAfterSource } from './task-group-order'
 import { pastedCopyOf } from './task-plan-actual'
@@ -32,7 +32,7 @@ export interface EditTaskGroupSet {
   readonly name?: NonNullable<TaskGroup['name']>
   readonly style?: NonNullable<TaskGroup['style']>
   readonly minHeightPx?: NonNullable<TaskGroup['minHeightPx']>
-  readonly allowedEditorGroupName?: NonNullable<TaskGroup['allowedEditorGroupName']>
+  readonly allowedEditorIds?: NonNullable<TaskGroup['allowedEditorIds']>
   readonly hyperlinkAddress?: NonNullable<TaskGroup['hyperlinkAddress']>
   readonly hyperlink?: NonNullable<TaskGroup['hyperlink']>
 }
@@ -40,14 +40,14 @@ export type EditTaskGroupClear =
   | '/name'
   | '/style'
   | '/minHeightPx'
-  | '/allowedEditorGroupName'
+  | '/allowedEditorIds'
   | '/hyperlinkAddress'
   | '/hyperlink'
 export const EDIT_TASK_GROUP_CLEARS: readonly EditTaskGroupClear[] = [
   '/name',
   '/style',
   '/minHeightPx',
-  '/allowedEditorGroupName',
+  '/allowedEditorIds',
   '/hyperlinkAddress',
   '/hyperlink',
 ]
@@ -160,20 +160,19 @@ function landingTaskGroupIdsOf({ tasks }: EditLists, command: DocumentCommand): 
     .map((task) => command.placement?.taskGroupIdBySourceTaskUid[task.uid] ?? task.grs.taskGroupId)
 }
 
-// Why: only an agent is refused these two (FR-111, OPQ-99): another parent task through a foreign task group, and a new baseline.
+// Why: only an agent is refused another parent task through a foreign task group (FR-111).
 /** @purity pure */
 function taskUidsWrittenAroundTheTask(schedule: ScheduleData, command: DocumentCommand): readonly number[] {
-  if (command.type === 'copyPlanToBaselineTasks') return command.taskUids ?? listsOf(schedule).tasks.map((task) => task.uid)
   if (command.type !== 'moveTaskGroup') return []
   const task = taskReparentedFromOutside(schedule, command)
   return task === null ? [] : [task.uid]
 }
 
-// Why: the height stays free (GP-1), and RS-62 judges the editor group name.
+// Why: the height stays free (GP-1).
 /** @purity pure */
 function isGuardedLookTouched(command: TaskGroupCommandOf<'editTaskGroup'>): boolean {
   const touched = [...Object.keys(command.set ?? {}).map((key) => `/${key}`), ...(command.clear ?? [])]
-  return touched.some((pointer) => pointer !== '/minHeightPx' && pointer !== '/allowedEditorGroupName')
+  return touched.some((pointer) => pointer !== '/minHeightPx')
 }
 
 /** @purity pure */
@@ -190,25 +189,16 @@ function hasReadOnlyTarget(schedule: ScheduleData, command: DocumentCommand, isA
   return written.size > 0 && lists.tasks.some((task) => written.has(task.uid) && readOnlyIds.has(task.grs.taskGroupId))
 }
 
-// Spec: AV-4, GP-1, OPQ-96
-// Why: the one place of the two names in the code; the manuscript of AV-4 prints the same two.
-export const EDITOR_GROUP_REFUSAL_REASONS = {
-  readOnly: 'taskGroupReadOnly',
-  userOnly: 'allowedEditorGroupNameUserOnly',
-} as const
-export type EditorGroupRefusalReason = (typeof EDITOR_GROUP_REFUSAL_REASONS)[keyof typeof EDITOR_GROUP_REFUSAL_REASONS]
-
+// Spec: AV-4, GP-1
 export const READ_ONLY_TASK_GROUP_REFUSAL = {
-  reason: EDITOR_GROUP_REFUSAL_REASONS.readOnly,
-  what: 'The task group is read-only (the task group has an allowed editor group).',
+  reason: 'userNotConfirmedAsAllowedEditor',
+  what: 'GRS refused the edit: the task group has allowedEditorIds, and the current version of GRS cannot check who is using GRS.',
 } as const
+export type EditorGroupRefusalReason = (typeof READ_ONLY_TASK_GROUP_REFUSAL)['reason']
 
-// Spec: GP-1, GP-7, IMPS-1994, RS-62
+// Spec: GP-1, GP-7, IMPS-1994
 /** @purity pure */
 export function editorGroupRefusalOf(schedule: ScheduleData, command: DocumentCommand, isAgent: boolean): Refusal | null {
-  if (isAgent && command.type === 'editTaskGroup' && isAllowedEditorGroupNameTouched(command)) {
-    return reject('CM-107', 'GP-1', 'Only a person can change the allowed editor group.', EDITOR_GROUP_REFUSAL_REASONS.userOnly)
-  }
   if (!hasReadOnlyTarget(schedule, command, isAgent)) return null
   const rule = isAgent && (command.type === 'deleteTask' || command.type === 'deleteTaskGroup') ? 'GP-7' : 'GP-1'
   return reject(command.type, rule, READ_ONLY_TASK_GROUP_REFUSAL.what, READ_ONLY_TASK_GROUP_REFUSAL.reason)

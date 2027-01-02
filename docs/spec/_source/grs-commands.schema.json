@@ -1221,7 +1221,7 @@
   },
   "editTaskGroup": {
    "type": "object",
-   "description": "Edits the task group `taskGroupId`: the name, color, minimum height, the group allowed to edit the task group, and the hyperlink.\n`set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay unchanged.\nThe name does not follow the name of the task that the task group represents. `allowedEditorGroupName` is not implemented yet: a command that writes or clears `allowedEditorGroupName` is refused.",
+   "description": "Edits the task group `taskGroupId`: the name, color, minimum height, and the hyperlink.\n`set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay unchanged.\nThe name does not follow the name of the task that the task group represents.\nA user can edit a task group only when the user is in `allowedEditorIds`. Without `allowedEditorIds`, everyone can edit the task group. Limit of the current version of GRS: the current version of GRS cannot check who is using GRS, so GRS refuses the edit even from a user in `allowedEditorIds`, with the reason `userNotConfirmedAsAllowedEditor`. As an exception, while a task group has `allowedEditorIds`, `editTaskGroup` can still change `minHeightPx`, and `moveTaskGroup` can change the order and the parent. The current version of GRS cannot change `allowedEditorIds`: GRS refuses an `editTaskGroup` command that sets or clears `allowedEditorIds`.",
    "properties": {
     "type": {
      "const": "editTaskGroup"
@@ -1397,11 +1397,15 @@
        "minimum": 1,
        "description": "Vertical zoom leaves the minimum unchanged."
       },
-      "allowedEditorGroupName": {
-       "type": "string",
-       "minLength": 1,
-       "maxLength": 512,
-       "description": "The name of the group of people allowed to edit the tasks in the task group. GRS treats the tasks in the task group as read-only for every person and AI agent, because GRS alone holds no groups of people."
+      "allowedEditorIds": {
+       "type": "array",
+       "minItems": 1,
+       "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512
+       },
+       "description": "IDs of the users and groups that are allowed to edit the task group, for example email addresses. A user can edit the task group, the tasks in the task group, and `allowedEditorIds` only when the user, or a group that the user belongs to, is in `allowedEditorIds`. Without `allowedEditorIds`, everyone can edit the task group. The current version of GRS cannot check who is using GRS, so while a task group has `allowedEditorIds`, the current version of GRS refuses the edits from every user and every AI agent, even from a user in `allowedEditorIds`. As an exception, everyone can change the minimum height (`minHeightPx`), the order, and the parent of the task group."
       },
       "hyperlinkAddress": {
        "type": "string",
@@ -1426,7 +1430,7 @@
        "/name",
        "/style",
        "/minHeightPx",
-       "/allowedEditorGroupName",
+       "/allowedEditorIds",
        "/hyperlinkAddress",
        "/hyperlink"
       ]

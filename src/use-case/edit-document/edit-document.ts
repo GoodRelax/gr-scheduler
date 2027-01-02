@@ -39,7 +39,7 @@ export type {
 export { switchTaskToNextProgressStatus, withTaskSubtreesDropped } from './edit-task'
 export { actualToPlannedDurationPercent, actualToPlannedDurationPercentCounterOf } from './actual-to-planned-duration-percent'
 export type { TaskGroupCommand } from './edit-task-group'
-export { EDITOR_GROUP_REFUSAL_REASONS, READ_ONLY_TASK_GROUP_REFUSAL, wbsSubtreesOf } from './edit-task-group'
+export { READ_ONLY_TASK_GROUP_REFUSAL, wbsSubtreesOf } from './edit-task-group'
 export { pastedUidsOf } from './task-paste'
 export { showModeWritesFor } from './task-group-folding'
 export type { ShowModeEvent } from './task-group-folding'
@@ -741,7 +741,6 @@ const COMMAND_TEXTS: Readonly<Record<string, readonly CommandText[]>> = {
   createTaskGroup: [{ path: ['name'], column: 'TaskGroup.name' }],
   editTaskGroup: [
     { path: ['set', 'name'], column: 'TaskGroup.name' },
-    { path: ['set', 'allowedEditorGroupName'], column: 'TaskGroup.allowedEditorGroupName' },
     { path: ['set', 'hyperlinkAddress'], column: 'TaskGroup.hyperlinkAddress' },
     { path: ['set', 'hyperlink'], column: 'TaskGroup.hyperlink' },
   ],

@@ -19,7 +19,7 @@
   },
   {
    "grsJsonVersion": "2.0.0",
-   "description": "Replaced Task.grs.startSlopeCalendarDays with startSlopeElapsedMinutes. Replaced Task.grs.finishSlopeCalendarDays with finishSlopeElapsedMinutes. Renamed Task.stop to actualStop. Renamed Task.resume to plannedResume. Replaced Task.resumeValid with isSuspended. Removed Task.percentComplete. Renamed documentSettings.scheduleCanvasElements.isPercentCompleteLabelVisible to isActualToPlannedDurationLabelVisible. Renamed the column percentComplete in documentSettings.tableWindows to actualToPlannedDurationPercent. Added the column diagnosisStatus to searchWindow and the column progressStatus to delayDiagnosisReportWindow. progressStatus now holds only ProgressStatus values in every table window. Removed Task.calendarUid. Removed scheduleData.lastMspdiImport. Renamed scheduleData.mspdiImportCount to documentMergeCount. Renamed Task.grs.importOrigin.mspdiImportCountWhenLastIncluded to documentMergeCountWhenLastIncluded. Removed Task.grs.passthrough.#StopCountedFrom. Removed the passthrough values that GRS never writes back to MSPDI. Added Task.grs.aiUsageNote."
+   "description": "Replaced Task.grs.startSlopeCalendarDays with startSlopeElapsedMinutes. Replaced Task.grs.finishSlopeCalendarDays with finishSlopeElapsedMinutes. Renamed Task.stop to actualStop. Renamed Task.resume to plannedResume. Replaced Task.resumeValid with isSuspended. Removed Task.percentComplete. Renamed documentSettings.scheduleCanvasElements.isPercentCompleteLabelVisible to isActualToPlannedDurationLabelVisible. Renamed the column percentComplete in documentSettings.tableWindows to actualToPlannedDurationPercent. Added the column diagnosisStatus to searchWindow and the column progressStatus to delayDiagnosisReportWindow. progressStatus now holds only ProgressStatus values in every table window. Removed Task.calendarUid. Removed scheduleData.lastMspdiImport. Renamed scheduleData.mspdiImportCount to documentMergeCount. Renamed Task.grs.importOrigin.mspdiImportCountWhenLastIncluded to documentMergeCountWhenLastIncluded. Removed Task.grs.passthrough.#StopCountedFrom. Removed the passthrough values that GRS never writes back to MSPDI. Added Task.grs.aiUsageNote. Removed taskGroups[].allowedEditorGroupName, and added the optional list taskGroups[].allowedEditorIds: the IDs of the users and groups that are allowed to edit the task group. A group name is not an ID, so GRS does not convert the old value."
   }
  ],
  "type": "object",
@@ -1633,11 +1633,15 @@
      ],
      "default": "automatic"
     },
-    "allowedEditorGroupName": {
-     "description": "The name of the group of people allowed to edit the tasks in the task group. GRS treats the tasks in the task group as read-only for every person and AI agent, because GRS alone holds no groups of people.",
-     "type": "string",
-     "minLength": 1,
-     "maxLength": 512
+    "allowedEditorIds": {
+     "description": "IDs of the users and groups that are allowed to edit the task group, for example email addresses. A user can edit the task group, the tasks in the task group, and `allowedEditorIds` only when the user, or a group that the user belongs to, is in `allowedEditorIds`. Without `allowedEditorIds`, everyone can edit the task group. The current version of GRS cannot check who is using GRS, so while a task group has `allowedEditorIds`, the current version of GRS refuses the edits from every user and every AI agent, even from a user in `allowedEditorIds`. As an exception, everyone can change the minimum height (`minHeightPx`), the order, and the parent of the task group.",
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+     }
     }
    },
    "required": [

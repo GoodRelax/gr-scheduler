@@ -268,7 +268,7 @@ function matchingFixesOf(document: Document, asked: AskedFixes): { readonly kind
   for (const row of asked.rows) {
     const current = byKey.get(row.key)
     if (!current?.isChecked || !current.isCheckable || !isSameValue(row.before, current.before) || !isSameValue(row.after, current.after)) {
-      return { kind: 'refused', row, reason: current?.refusalReason === 'readOnly' ? 'RS-61' : 'RS-10' }
+      return { kind: 'refused', row, reason: current?.refusalReason === 'userNotConfirmedAsAllowedEditor' ? 'RS-61' : 'RS-10' }
     }
     matches.push(current)
   }

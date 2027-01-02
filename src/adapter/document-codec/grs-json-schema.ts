@@ -620,10 +620,14 @@ const SCHEMA_DEFS: Readonly<Record<string, SchemaNode>> = {
         type: ['string'],
         enum: ['shown', 'hidden', 'automatic', 'hiddenUntilZoomIn'],
       },
-      allowedEditorGroupName: {
-        type: ['string'],
-        minLength: 1,
-        maxLength: 512,
+      allowedEditorIds: {
+        type: ['array'],
+        minItems: 1,
+        items: {
+          type: ['string'],
+          minLength: 1,
+          maxLength: 512,
+        },
       },
     },
   },
@@ -2834,8 +2838,11 @@ const SHAPE_OF_COMMAND_KIND: Readonly<Record<string, SchemaNode>> = {
           minHeightPx: {
             type: ['integer'],
           },
-          allowedEditorGroupName: {
-            type: ['string'],
+          allowedEditorIds: {
+            type: ['array'],
+            items: {
+              type: ['string'],
+            },
           },
           hyperlinkAddress: {
             type: ['string'],
@@ -2848,7 +2855,7 @@ const SHAPE_OF_COMMAND_KIND: Readonly<Record<string, SchemaNode>> = {
       clear: {
         type: ['array'],
         items: {
-          enum: ['/name', '/style', '/minHeightPx', '/allowedEditorGroupName', '/hyperlinkAddress', '/hyperlink'],
+          enum: ['/name', '/style', '/minHeightPx', '/allowedEditorIds', '/hyperlinkAddress', '/hyperlink'],
         },
       },
     },

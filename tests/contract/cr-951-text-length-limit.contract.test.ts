@@ -57,12 +57,13 @@ describe('IMPS-2220 the text columns and their limits come from the published sc
     return found
   }
 
-  it('holds every column the schema bounds but the two identifier columns', () => {
+  it('holds every column the schema bounds but the three identifier columns', () => {
     const bounded = boundedTexts(schema, [])
-    const identifiers = 2
+    const identifiers = 3
     expect(Object.keys(TEXT_COLUMN_LENGTHS)).toHaveLength(bounded.length - identifiers)
     expect(Object.keys(TEXT_COLUMN_LENGTHS)).not.toContain('Project.uid')
     expect(Object.keys(TEXT_COLUMN_LENGTHS)).not.toContain('ImportOrigin.sourceProjectUid')
+    expect(Object.keys(TEXT_COLUMN_LENGTHS)).not.toContain('TaskGroup.allowedEditorIds')
   })
 
   it('reads the limits the schema gives', () => {
@@ -122,7 +123,6 @@ const COMMAND_TEXTS: readonly CommandText[] = [
   { command: 'editTask', path: ['set', 'hyperlink'], keyPath: 'hyperlink', column: 'Task.hyperlink' },
   { command: 'createTaskGroup', path: ['name'], keyPath: 'name', column: 'TaskGroup.name' },
   { command: 'editTaskGroup', path: ['set', 'name'], keyPath: 'name', column: 'TaskGroup.name' },
-  { command: 'editTaskGroup', path: ['set', 'allowedEditorGroupName'], keyPath: 'allowedEditorGroupName', column: 'TaskGroup.allowedEditorGroupName' },
   { command: 'editTaskGroup', path: ['set', 'hyperlinkAddress'], keyPath: 'hyperlinkAddress', column: 'TaskGroup.hyperlinkAddress' },
   { command: 'editTaskGroup', path: ['set', 'hyperlink'], keyPath: 'hyperlink', column: 'TaskGroup.hyperlink' },
   { command: 'editCommentBox', path: ['set', 'text'], keyPath: 'text', column: 'CommentBox.text' },
@@ -642,11 +642,13 @@ describe('IMPS-2225 an empty text a command carries into a column with a least o
     expect(result.ok ? [] : result.refusals.map((one) => one.what)).toEqual([`${key} must hold 1 to ${max} characters; to remove ${key}, list ${clearPath} in clear`])
   })
 
-  it('Given a task group, When editTaskGroup sets a name or allowedEditorGroupName to an empty text, Then only the name refusal names a clear: the other clear is refused too (FR-111)', () => {
+  it('Given a task group, When editTaskGroup sets a name or an ID of allowedEditorIds to an empty text, Then the name is refused for its length, and the ID because GRS does not write allowedEditorIds yet (FR-111)', () => {
     const empty = (key: string) => lengthRefusalsOf({ type: 'editTaskGroup', taskGroupId: 'g', set: { [key]: '' } }).map((one) => one.what)
     const most = (key: string) => TEXT_COLUMN_LENGTHS[`TaskGroup.${key}` as TextColumn].max
     expect(empty('name')).toEqual([`name must hold 1 to ${most('name')} characters; to remove name, list /name in clear`])
-    expect(empty('allowedEditorGroupName')).toEqual([`allowedEditorGroupName must hold 1 to ${most('allowedEditorGroupName')} characters`])
+    const document = start()
+    const ofId = editDocument(document, { type: 'editTaskGroup', taskGroupId: document.scheduleData.taskGroups![0]!.id, set: { allowedEditorIds: [''] } } as never, LIMITS, 'Group')
+    expect(ofId.ok ? [] : ofId.refusals.map((one) => one.what)).toEqual(['writing or clearing allowedEditorIds is not implemented yet'])
   })
 
   it('Given a text one over the limit, When it is refused, Then the sentence names no clear: only an empty text has one', () => {

@@ -778,9 +778,38 @@ function noteOf(what, uids) {
   return [`${what} (${uids.length > 1 ? `${uids.length} times; ` : ''}${where})`]
 }
 
+const GROUP_NAME_KEY = 'allowedEditorGroupName'
+const GROUP_NAME_NOTE = 'DATA LOSS: The converter dropped TaskGroup.allowedEditorGroupName. Everyone can edit the task groups that had an allowedEditorGroupName'
+
+// Spec: JCR-51
+/** @param {unknown} group @returns {boolean} @purity pure */
+function hasEditorGroupName(group) {
+  return isFields(group) && Object.hasOwn(group, GROUP_NAME_KEY)
+}
+
+// Spec: JCR-51
+// Why: a group name is not an ID, so no allowedEditorIds is made from the name.
+/**
+ * @param {unknown} document
+ * @returns {{ readonly document: unknown, readonly notes: readonly string[] }}
+ * @purity pure
+ */
+function editorGroupNamesDropped(document) {
+  /** @type {string[]} */
+  const notes = []
+  const dropped = changedAt(document, ['scheduleData', 'taskGroups'], /** @purity non-pure */ (groups) => {
+    if (!Array.isArray(groups) || !groups.some(hasEditorGroupName)) return groups
+    notes.push(GROUP_NAME_NOTE)
+    return groups.map((group) => (
+      hasEditorGroupName(group) ? Object.fromEntries(Object.entries(group).filter(([key]) => key !== GROUP_NAME_KEY)) : group
+    ))
+  })
+  return { document: dropped, notes }
+}
+
 // Spec: JCR-32
 /**
- * Converts one GRS JSON 1.x document (JCR-32 to JCR-43).
+ * Converts one GRS JSON 1.x document (JCR-32 to JCR-43, JCR-51).
  * @param {unknown} document the parsed JSON of the GRS JSON 1.x file
  * @param {string} grsJsonVersion the grsJsonVersion to write (the JCV-4 value)
  * @param {readonly TextColumn[]} [textColumns] the text columns of scheduleData and their limits (JCR-35)
@@ -805,7 +834,8 @@ export function convertSemver1ToSemver2(document, grsJsonVersion, textColumns = 
   const scheduleOmission = scheduleImportOmissionOf(document['scheduleData'])
   const withScheduleMergeCountRenamed = changedAt(document, ['scheduleData'], () =>
     withFieldRenamed(scheduleOmission.scheduleFields, 'mspdiImportCount', 'documentMergeCount'))
-  const tasksConverted = changedAt(withPercentNamesRenamed(withScheduleMergeCountRenamed), ['scheduleData', 'tasks'], (tasks) =>
+  const withoutEditorGroupNames = editorGroupNamesDropped(withScheduleMergeCountRenamed)
+  const tasksConverted = changedAt(withPercentNamesRenamed(withoutEditorGroupNames.document), ['scheduleData', 'tasks'], (tasks) =>
     Array.isArray(tasks) ? tasks.map((task) => (
       isFields(task) ? convertedTask(recordAndDropFormerTaskColumns(task, omissionUidsByNote), calendar(), noted) : task
     )) : tasks)
@@ -845,7 +875,7 @@ export function convertSemver1ToSemver2(document, grsJsonVersion, textColumns = 
     doc,
     notes: [
       ...noteOf(CUT_NOTE, noted.cut), ...textNotes, ...progressNotes, ...finishTimeNotes,
-      ...statusDateNotes, ...taskOmissionNotes, ...(omissions?.notes ?? []), ...scheduleOmission.notes,
+      ...statusDateNotes, ...taskOmissionNotes, ...(omissions?.notes ?? []), ...scheduleOmission.notes, ...withoutEditorGroupNames.notes,
     ],
   }
 }

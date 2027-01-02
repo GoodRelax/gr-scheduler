@@ -507,7 +507,7 @@ export function issuedFixRowsOf(document: Document, fixKeys: readonly string[]) 
   const checks = picked.map((key) => ({ key, checked: true, choice: null, date: null }))
   const proposals = proposeDelayFixes(document, report, checks)
   const requestedKeys = new Set(fixKeys)
-  const hasReadOnlyProposal = proposals.some((row) => requestedKeys.has(row.key) && row.refusalReason === 'readOnly')
+  const hasReadOnlyProposal = proposals.some((row) => requestedKeys.has(row.key) && row.refusalReason === 'userNotConfirmedAsAllowedEditor')
   const rows = proposals.filter((row) => row.isChecked && row.isCheckable)
   return { rows, hasReadOnlyProposal, unknown: fixKeys.filter((key) => !known.has(key)) }
 }

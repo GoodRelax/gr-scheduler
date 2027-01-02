@@ -231,7 +231,7 @@ function fixtureDocument(readOnlyId?: string): Document {
       ]),
       taskGroups: TASK_GROUPS.map((id, siblingIndex) => ({
         id,
-        ...(id === readOnlyId ? { allowedEditorGroupName: 'Design' } : {}),
+        ...(id === readOnlyId ? { allowedEditorIds: ['taro@example.com'] } : {}),
         name: `row ${siblingIndex}`,
         siblingIndex,
         style: { color: { type: 'theme' } },

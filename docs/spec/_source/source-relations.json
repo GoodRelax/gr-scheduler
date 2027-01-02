@@ -220,24 +220,24 @@
    "to": "docs/spec/_source/notification-reasons.json",
    "family": "RS",
    "fields": {
-    "specTableRowId": 112
+    "specTableRowId": 111
    },
    "prefixes": [
     "RS"
    ],
-   "count": 112
+   "count": 111
   },
   {
    "from": "docs/spec/_source/display-words.json",
    "to": "docs/spec/_source/property-items.json",
    "family": "PR",
    "fields": {
-    "specTableRowId": 52
+    "specTableRowId": 51
    },
    "prefixes": [
     "PR"
    ],
-   "count": 52
+   "count": 51
   },
   {
    "from": "docs/spec/_source/document-commands.json",
@@ -277,10 +277,10 @@
    "to": "docs/spec/_source/erd.json",
    "family": "entity names",
    "fields": {
-    "entity": 17
+    "entity": 18
    },
    "prefixes": [],
-   "count": 17
+   "count": 18
   },
   {
    "from": "docs/spec/_source/mspdi-custom-fields.json",
@@ -298,20 +298,20 @@
    "to": "docs/spec/_source/erd.json",
    "family": "column names",
    "fields": {
-    "columns": 48
+    "columns": 47
    },
    "prefixes": [],
-   "count": 48
+   "count": 47
   },
   {
    "from": "docs/spec/_source/property-items.json",
    "to": "docs/spec/_source/erd.json",
    "family": "entity names",
    "fields": {
-    "appliesTo": 25
+    "appliesTo": 24
    },
    "prefixes": [],
-   "count": 25
+   "count": 24
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -791,7 +791,7 @@
   {
    "from": "docs/spec/_source/agent-api-members.json",
    "to": "docs/spec/_source/notification-reasons.json",
-   "count": 6
+   "count": 5
   },
   {
    "from": "docs/spec/_source/agent-api-members.json",
@@ -1071,7 +1071,7 @@
   {
    "from": "docs/spec/_source/glossary.json",
    "to": "docs/spec/_source/property-items.json",
-   "count": 46
+   "count": 45
   },
   {
    "from": "docs/spec/_source/glossary.json",
@@ -1146,22 +1146,17 @@
   {
    "from": "docs/spec/_source/notification-reasons.json",
    "to": "docs/spec UIDs",
-   "count": 90
+   "count": 89
   },
   {
    "from": "docs/spec/_source/notification-reasons.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 387
+   "count": 386
   },
   {
    "from": "docs/spec/_source/notification-reasons.json",
    "to": "docs/spec/05-07-design.md",
    "count": 43
-  },
-  {
-   "from": "docs/spec/_source/notification-reasons.json",
-   "to": "docs/spec/A-appendix.md",
-   "count": 1
   },
   {
    "from": "docs/spec/_source/notification-reasons.json",
@@ -1191,12 +1186,12 @@
   {
    "from": "docs/spec/_source/property-items.json",
    "to": "docs/spec UIDs",
-   "count": 32
+   "count": 31
   },
   {
    "from": "docs/spec/_source/property-items.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 90
+   "count": 88
   },
   {
    "from": "docs/spec/_source/property-items.json",
@@ -1211,7 +1206,7 @@
   {
    "from": "docs/spec/_source/property-items.json",
    "to": "docs/spec/_source/erd.json",
-   "count": 20
+   "count": 19
   },
   {
    "from": "docs/spec/_source/property-items.json",
@@ -1580,6 +1575,13 @@
    "from": "docs/spec/_source/grs-json-changes.json",
    "field": "column",
    "token": "Task.stop",
+   "status": "unresolved",
+   "count": 1
+  },
+  {
+   "from": "docs/spec/_source/grs-json-changes.json",
+   "field": "column",
+   "token": "TaskGroup.allowedEditorGroupName",
    "status": "unresolved",
    "count": 1
   },
@@ -1964,7 +1966,7 @@
    "DPC": 35
   },
   "docs/spec/A-appendix.md": {
-   "OPQ": 25
+   "OPQ": 22
   },
   "docs/spec/_source/agent-api-members.json": {
    "AM": 34,
@@ -1990,10 +1992,10 @@
   },
   "docs/spec/_source/notification-reasons.json": {
    "QN": 21,
-   "RS": 117
+   "RS": 116
   },
   "docs/spec/_source/property-items.json": {
-   "PR": 52
+   "PR": 51
   },
   "docs/spec/_source/published-entries.json": {
    "PI": 62

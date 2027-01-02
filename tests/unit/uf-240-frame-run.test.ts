@@ -47,7 +47,7 @@ import {
   runFrame,
   shownTooltipAndNotificationsHoldOf,
 } from '../../src/framework/single-html-shell/frame-run'
-import { refusedSlopeLimitHoldOf } from '../../src/framework/single-html-shell/document-write-gate'
+import { refusedMergeItemsHoldOf, refusedSlopeLimitHoldOf } from '../../src/framework/single-html-shell/document-write-gate'
 import { drawnPictureHoldOf, type DrawnPicture, type PictureInputs } from '../../src/framework/single-html-shell/drawn-picture-hold'
 import { SEARCH_WORD_ROW } from '../../src/framework/single-html-shell/input-context-collection'
 import type { ScreenSurface, ScreenViewReadings } from '../../src/adapter/screen-renderer/screen-renderer'
@@ -133,6 +133,7 @@ const rigOf = (options: RigOptions = {}): Rig => {
     sendToSession: (event: SessionEvent) => { sent.push(event) },
     raiseNotification: vi.fn(),
     refusedSlopeLimit: refusedSlopeLimitHoldOf(),
+    refusedMergeItems: refusedMergeItemsHoldOf(),
     writeDocument,
     collectInputContext: vi.fn(),
     frameValues,

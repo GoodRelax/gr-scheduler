@@ -84,8 +84,8 @@ const VERSION_FINGERPRINTS: readonly { readonly version: string; readonly finger
   { version: '1.0.0', fingerprint: '1d4fda3b260cf1ccdc8ff68b538c299241e11d4f2baa13b7ec8d42cbb61d855e' },
   { version: '1.1.0', fingerprint: '1d4fda3b260cf1ccdc8ff68b538c299241e11d4f2baa13b7ec8d42cbb61d855e' },
   // Why: the version published on main is 1.1.0, so all changes after it are one step, 2.0.0 (10-versions.md section 1).
-  // CR-965 folded the development versions 2.0.0 to 4.2.0, which main never held, into this pair; CR-985 (diagnosisStatus beside progressStatus) and CR-994 (two refusal reasons) are in it too.
-  { version: '2.0.0', fingerprint: '6228f40e7d69fb50e217d90eee6e113d7886940c89e1a0751343cd775e2ba854' },
+  // CR-965 folded the development versions 2.0.0 to 4.2.0, which main never held, into this pair; CR-985 (diagnosisStatus beside progressStatus) and CR-994 with CR-998 (the refusal reason userNotConfirmedAsAllowedEditor) are in it too.
+  { version: '2.0.0', fingerprint: '5fba828cce69dec8f23d9f2b9d726952f418a56e0d78d0c43b115d0125f0f54f' },
 ]
 
 const NEWEST = VERSION_FINGERPRINTS[VERSION_FINGERPRINTS.length - 1]!

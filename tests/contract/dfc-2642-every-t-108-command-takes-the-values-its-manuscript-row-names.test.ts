@@ -465,12 +465,12 @@ describe('AM-7 applyCommands, T-108 row by row (AG-9a, AG-3, FR-028)', () => {
     },
   )
 
-  it('CM-107 /allowedEditorGroupName (T-108 "受けても断る"): clearing the editor group through applyCommands is refused and nothing changes', () => {
+  it('CM-107 /allowedEditorIds (T-108 "受けても断る"): clearing allowedEditorIds through applyCommands is refused and nothing changes', () => {
     const row = ROWS.find((one) => one.id === 'CM-107')
     if (row === undefined) throw new Error('CM-107 is gone')
     const { api, bench } = stage()
     const documentBefore = JSON.stringify(bench.loop.document())
-    const outcome = write(api, [{ type: row.name, taskGroupId: GROUP, clear: ['/allowedEditorGroupName'] }])
+    const outcome = write(api, [{ type: row.name, taskGroupId: GROUP, clear: ['/allowedEditorIds'] }])
     expect(outcome.isAccepted).toBe(false)
     expect(JSON.stringify(bench.loop.document())).toBe(documentBefore)
   })

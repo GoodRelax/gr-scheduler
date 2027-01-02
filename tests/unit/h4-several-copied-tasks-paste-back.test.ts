@@ -33,7 +33,7 @@ const ONLY_CHOSEN_COPIED =
 // Spec: DU-1
 const PARENT_FROM_THE_TASK_GROUP =
   'コピー元に親がないか作成者が親を複製しないとき、`GRS` はコピーの所属先から根へたどって最初に導出元を持つタスクグループの導出元をコピーの親にすること（表 T-015a の `HM-12`）。もし所属先の導出元がコピーかコピー元である場合、`GRS` は所属先の親のタスクグループからたどること。もし導出元がコピーの配下のタスクである場合、`GRS` は該当するタスクグループを飛ばすこと。もし親の候補がない場合、`GRS` はコピーを根に置くこと。'
-const SAME_TASK_GROUP = '`Task` を単独で（タスクグループごとではなく）貼り付けたとき、`GRS` は、複製した各 `Task` を、複製元と同じタスクグループに載せること。複製元のタスクグループが `allowedEditorGroupName` を名乗っている間、`Task` を貼り付けたとき、`GRS` は、`IMPS-286` に代えて `IMPS-287` に従うこと。'
+const SAME_TASK_GROUP = '`Task` を単独で（タスクグループごとではなく）貼り付けたとき、`GRS` は、複製した各 `Task` を、複製元と同じタスクグループに載せること。複製元のタスクグループが `allowedEditorIds` を持っている間、`Task` を貼り付けたとき、`GRS` は、`IMPS-286` に代えて `IMPS-287` に従うこと。'
 const NO_SAME_UID = '`GRS` は、複製した `Task` に、複製元と同じ `UID` を使わないこと。'
 // Spec: CM-8
 const CM_8_DOES = '選んだ `Task` を複製する —— 運ばない配下のタスクはコピーしない（`01-04-requirements.md` の 表 T-223 の `DU-1`）。'

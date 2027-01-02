@@ -440,7 +440,7 @@ export function delayFixValueText(value: DelayFixValue, words: DelayFixWords): s
 /** @purity pure */
 function proposalAfterText(row: FixProposalRow, words: DelayFixWords): string {
   const after = row.after === null ? '' : delayFixValueText(row.after, words)
-  if (row.refusalReason === 'readOnly') return words.readOnlyReason
+  if (row.refusalReason === 'userNotConfirmedAsAllowedEditor') return words.readOnlyReason
   switch (row.fixType) {
     case 'byHand':
       return words.openPropertyRowHint
