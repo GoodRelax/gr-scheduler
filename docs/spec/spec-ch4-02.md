@@ -464,7 +464,8 @@ WBS は外部 WBS マスタと共有する構造であり、`TaskGroup` は `GRS
 `GP-7` —— `allowedEditorIds` はタスクグループごとに持つ（`GP-2`）。  
 `GP-7` —— 削除を止めない理由は `GP-5` と同じである。  
 `GP-7` —— `Agent API` には `FR-032` の確認の面が無いので、AI は、消す前にチャットで人に聞く（表 T-035 の `AG-17`）。  
-`GP-7` —— AI が聞き忘れても、AI も人も、削除を元に戻せる（表 T-035 の `AG-10`）。
+`GP-7` —— AI が `Agent API` で消す前に聞き忘れても、AI も人も、削除を元に戻せる（表 T-035 の `AG-10`）。  
+`GP-7` —— `GoodRelax Scheduler Command Line Interface` は編集を元に戻せないので、削除の前の中身を日付の付いた控えに必ず残す（`IMPS-2253`）。
 
 **Relations**:
 

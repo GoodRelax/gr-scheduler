@@ -562,10 +562,13 @@
    ],
    "carries": {
     "ja": [
-     "タスクを消す"
+     "タスク `taskUid` と、配下のタスクを全部消す",
+     "編集できる人を限ったタスクグループに載るタスクを名指すと断る（表 T-275 の `GP-1`）。",
+     "配下のタスクだけが載るときは一緒に消す（`GP-7`）"
     ],
     "en": [
-     "Deletes the task `taskUid`."
+     "Deletes the task `taskUid`, the child tasks of the task `taskUid`, and every task below the child tasks.",
+     "GRS refuses `deleteTask` when the task `taskUid` is in a task group that has `allowedEditorIds`, because the current version of GRS cannot check who is using GRS. When only a child task is in such a task group, GRS accepts `deleteTask` and also deletes the child task."
     ]
    },
    "source": {
@@ -1053,10 +1056,12 @@
    ],
    "carries": {
     "ja": [
-     "タスクグループを消す"
+     "タスクグループ `taskGroupId` と、配下のタスクグループと、載っているタスクと、載っているタスクの配下のタスクを全部消す",
+     "編集できる人を限ったタスクグループも消す（表 T-275 の `GP-7`）"
     ],
     "en": [
-     "Deletes the task group `taskGroupId`.",
+     "Deletes the task group `taskGroupId`, every task group below the task group `taskGroupId`, the tasks in the deleted task groups, and every task below the deleted tasks.",
+     "GRS accepts `deleteTaskGroup` also when a task group has `allowedEditorIds`. `deleteTaskGroup` needs no `deleteTask` for the tasks in the task group.",
      "When `deleteTaskGroup` deletes the last task group, GRS makes a new top-level task group named `Untitled`, because the document always holds one."
     ]
    },

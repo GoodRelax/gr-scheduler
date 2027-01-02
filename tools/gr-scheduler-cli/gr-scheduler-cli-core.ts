@@ -42,7 +42,7 @@ import versionTableJson from '../grs-json-converter/grs-json-versions.json'
 import * as versionConverter from '../grs-json-converter/grs-json-versions.mjs'
 import { CLI_ARGUMENT_DESCRIPTIONS, CLI_OPTIONS_AND_EXIT_CODES, CLI_PUBLICATION_HELP, CLI_TOOL_DESCRIPTIONS } from './cli-help-text'
 import {
-  FILE_CHANGED_MESSAGE, FileNotWrittenError, readLocalClockText, type CliIo, type ExportWriteOutcome, type ScheduleFile,
+  FILE_CHANGED_MESSAGE, FileNotWrittenError, editBackupPathOf, readLocalClockText, type CliIo, type ExportWriteOutcome, type ScheduleFile,
 } from './cli-io'
 import { changedPartsOf, documentDifferencesOf, type ComparedSchedule } from './document-differences'
 import { NotUtf8Error, runNamedFileOperation, utf8TextOf } from './file-messages'
@@ -992,6 +992,16 @@ function deleteOldAutoBackups(file: ScheduleFile, io: CliIo): void {
   for (const name of undeletedNames) io.writeStderr(`warning: GoodRelax Scheduler Command Line Interface could not delete ${name}, a dated backup older than 30 days`)
 }
 
+// Spec: IMPS-2253
+// Why: GoodRelax Scheduler Command Line Interface has no undoEdit, and the next edit replaces the plain backup.
+/** @purity pure */
+function hasDeletion(before: Document, after: Document): boolean {
+  const taskUids = new Set((after.scheduleData.tasks ?? []).map((task) => task.uid))
+  const taskGroupIds = new Set((after.scheduleData.taskGroups ?? []).map((taskGroup) => taskGroup.id))
+  return (before.scheduleData.tasks ?? []).some((task) => !taskUids.has(task.uid))
+    || (before.scheduleData.taskGroups ?? []).some((taskGroup) => !taskGroupIds.has(taskGroup.id))
+}
+
 // Spec: IMPS-2243, IMPS-2244, IMPS-2245, IMPS-2252, IMPS-2253
 /** @purity non-pure */
 function saveScheduleEdit(
@@ -1003,7 +1013,8 @@ function saveScheduleEdit(
 ): number {
   const { file } = schedule
   const grsJsonVersion = versionChangeOf(schedule.versionName)
-  const backupKind = isOlderMajor(schedule.versionName) ? 'withConversionBackup' : 'ordinary'
+  const isDatedBackupNeeded = isOlderMajor(schedule.versionName) || hasDeletion(schedule.document, edit.saved)
+  const backupKind = isDatedBackupNeeded ? 'withDatedBackup' : 'ordinary'
   const { written } = edit
   const publication = written === null ? undefined : runScheduleWrite(() => io.writeFileIfUnchanged(file, written, backupKind))
   for (const keptFileName of publication?.keptFileNames ?? []) printKeptFileWarning(keptFileName, io)
@@ -1027,6 +1038,7 @@ function saveScheduleEdit(
     stamp: stampOf(edit.saved),
     changedParts: edit.changedParts,
     ...(grsJsonVersion === undefined ? {} : { grsJsonVersion }),
+    ...(publication === undefined ? {} : { backupFilePath: editBackupPathOf(file.path, publication.autoBackupName) }),
   }, io)
   if (keptBackupName !== undefined) {
     printKeptFileWarning(keptBackupName, io)

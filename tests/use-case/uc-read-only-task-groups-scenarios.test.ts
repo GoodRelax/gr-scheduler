@@ -107,35 +107,62 @@ async function scheduleOf(page: Page): Promise<any> {
   return (await readDocument(page)).scheduleData
 }
 
-// Spec: GP-7, FR-032, AG-10
-test('SCN-970 UC-012 an agent deletes a protected task group, and the agent and the person can both undo it @UC-012.OK', async ({ page }) => {
-  await openSchedule(page, protectedSchedule([DESIGN]))
-  const before = await scheduleOf(page)
-  const command = { type: 'deleteTaskGroup', taskGroupId: before.taskGroups[0].id }
-  await askAgent(page, command)
-  const after = await scheduleOf(page)
-  expect(after.taskGroups.map((one: any) => one.name)).toEqual([NAME.test])
-  expect(after.tasks ?? []).toEqual([])
+// Why: the deleted tasks have a child, dependencies both ways and baseline tasks, so an undo that loses one of them fails the whole comparison.
+function scheduleToDeleteFrom(): string {
+  const parent = { ...DESIGN, group: NAME.test, name: NAME.basicDesign }
+  const child = { ...DESIGN, uid: 2, parent: parent.uid, predecessors: [4] }
+  return scenarioDocument({
+    groups: [NAME.manufacturing, NAME.test], groupIdBase: PROTECTED_GROUP_BASE, leftEdgeDay: FIRST_DAY, dayWidthPx: DAY_WIDTH_PX,
+    tasks: [
+      parent, child,
+      { ...DESIGN, uid: 3, parent: child.uid, name: NAME.detailedDesign },
+      { ...DESIGN, uid: 4, group: NAME.test, name: 'Before', start: '2027-05-03', finish: '2027-05-07' },
+      { ...DESIGN, uid: 5, group: NAME.test, name: 'After', start: '2027-05-24', finish: '2027-05-28', predecessors: [child.uid, 4] },
+    ],
+    extra: (schedule) => {
+      schedule['taskGroups'][0].allowedEditorIds = ['taro@example.com']
+      schedule['baselineTasks'] = schedule['tasks'].map((task: any) => ({ uid: task.uid, name: task.name, start: '2027-05-03T08:00:00', finish: '2027-05-14T17:00:00' }))
+    },
+  })
+}
+
+async function expectBothUndo(page: Page, before: any, command: object): Promise<void> {
   await askAgent(page, null)
   expect(await scheduleOf(page)).toEqual(before)
   await askAgent(page, command)
   await page.keyboard.press('Control+z')
   await settle(page)
   expect(await scheduleOf(page)).toEqual(before)
+}
+
+const uidsOf = (schedule: any): number[] => schedule.tasks.map((task: any) => task.uid)
+const predecessorsOf = (schedule: any, uid: number): number[] => (schedule.tasks.find((task: any) => task.uid === uid).predecessorLinks ?? []).map((link: any) => link.predecessorUid)
+
+// Spec: GP-7, FR-032, AG-10
+test('SCN-970 UC-012 an agent deletes a protected task group, and the agent and the person can both undo it @UC-012.OK', async ({ page }) => {
+  await openSchedule(page, scheduleToDeleteFrom())
+  const before = await scheduleOf(page)
+  expect(before.baselineTasks).toHaveLength(5)
+  const command = { type: 'deleteTaskGroup', taskGroupId: before.taskGroups[0].id }
+  await askAgent(page, command)
+  const after = await scheduleOf(page)
+  expect(after.taskGroups.map((one: any) => one.name)).toEqual([NAME.test])
+  expect(uidsOf(after)).toEqual([1, 4, 5])
+  expect(predecessorsOf(after, 5)).toEqual([4])
+  await expectBothUndo(page, before, command)
 })
 
 // Spec: GP-7, CD-1, FR-032
-test('SCN-971 UC-012 an agent deletes a parent with its protected child, and the person can undo it @UC-012.OK', async ({ page }) => {
-  const parent = { ...DESIGN, group: NAME.test, name: NAME.basicDesign }
-  await openSchedule(page, protectedSchedule([parent, { ...DESIGN, uid: 2, parent: parent.uid }]))
+test('SCN-971 UC-012 an agent deletes a parent with its protected child, and the agent and the person can both undo it @UC-012.OK', async ({ page }) => {
+  await openSchedule(page, scheduleToDeleteFrom())
   const before = await scheduleOf(page)
-  await askAgent(page, { type: 'deleteTask', taskUid: parent.uid })
+  const command = { type: 'deleteTask', taskUid: DESIGN.uid }
+  await askAgent(page, command)
   const after = await scheduleOf(page)
-  expect(after.tasks ?? []).toEqual([])
+  expect(uidsOf(after)).toEqual([4, 5])
+  expect(predecessorsOf(after, 5)).toEqual([4])
   expect(after.taskGroups).toHaveLength(2)
-  await page.keyboard.press('Control+z')
-  await settle(page)
-  expect(await scheduleOf(page)).toEqual(before)
+  await expectBothUndo(page, before, command)
 })
 
 // Spec: FR-056, MG-21, RS-147
