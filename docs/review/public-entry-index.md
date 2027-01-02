@@ -984,6 +984,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `isNamedAlike` | entry | function | `src/use-case/import-document/import-document.ts#isNamedAlike` | -- | function isNamedAlike(one: Pick<Task, 'name'>, other: Pick<Task, 'name'>): boolean |
 | `MergeCandidate` | entry | interface | `src/use-case/import-document/import-document.ts#MergeCandidate` | -- | interface MergeCandidate |
 | `MergeChoices` | entry | interface | `src/use-case/import-document/import-document.ts#MergeChoices` | -- | interface MergeChoices |
+| `MergeItemToDelete` | entry | type | `src/use-case/import-document/import-document.ts#MergeItemToDelete` | -- | type MergeItemToDelete = \| { readonly kind: 'taskGroup'; readonly taskGroupName: string \| null } \| { readonly kind: 'task'; readonly taskName: string \| null;... |
 | `MergeLists` | entry | interface | `src/use-case/import-document/import-document.ts#MergeLists` | -- | interface MergeLists |
 | `mergeListsBothOf` | entry | function | `src/use-case/import-document/import-document.ts#mergeListsBothOf` | -- | function mergeListsBothOf(request: ImportRequest): { readonly current: MergeLists; readonly incoming: MergeLists } |
 | `MergeMapping` | entry | type | `src/use-case/import-document/import-document.ts#MergeMapping` | -- | type MergeMapping = \| { readonly kind: 'allSame' } \| { readonly kind: 'allDifferent' } \| |
@@ -1973,7 +1974,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `historyStepsOf` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#historyStepsOf` | -- | function historyStepsOf( replaceAt: (call: ReplacementCall, expectedStamp: Document['documentStamp']) => ReplaceOutcome, ): NonNullable<AgentApiWiring['histo... |
 | `placeWithTop` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#placeWithTop` | -- | function placeWithTop(stored: DocumentSettings, top: Pick<ScrollPlace, 'topEdgeTaskGroupId' \| 'topEdgeTaskGroupOffsetPercent'>): ScrollPlace |
 | `pruneChoiceTo` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#pruneChoiceTo` | -- | function pruneChoiceTo(hands: Pick<FrameLoopHands, 'readSession' \| 'sendToSession'>, remainingObjects: Selection, chosenTaskGroups = hands.readSession().sele... |
-| `refusedMergeTaskGroupsHoldOf` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#refusedMergeTaskGroupsHoldOf` | -- | function refusedMergeTaskGroupsHoldOf() |
+| `refusedMergeItemsHoldOf` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#refusedMergeItemsHoldOf` | -- | function refusedMergeItemsHoldOf() |
 | `refusedSlopeLimitHoldOf` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#refusedSlopeLimitHoldOf` | -- | function refusedSlopeLimitHoldOf() |
 | `replaceHeldDocument` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#replaceHeldDocument` | -- | function replaceHeldDocument(parts: FrameLoopParts, call: ReplacementCall, onReplaced?: () => void): boolean |
 | `replaceHeldDocumentAt` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#replaceHeldDocumentAt` | -- | function replaceHeldDocumentAt( parts: FrameLoopParts, call: ReplacementCall, expectedStamp: Document['documentStamp'], onReplaced?: () => void, ): ReplaceOu... |
@@ -3813,4 +3814,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1594 name(s) leave through a public entry (1038 of them published by table T-064), 1894 more are exported by a file and not by its entry.
+Totals: 1595 name(s) leave through a public entry (1038 of them published by table T-064), 1894 more are exported by a file and not by its entry.
