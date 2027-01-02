@@ -673,6 +673,11 @@ function mspdiValueNamedText(word: string, unusable: ScreenViewReadings['unusabl
   return word.split('{element}').join(unusable.element).split('{value}').join(unusable.value)
 }
 
+/** @purity pure */
+function taskGroupIdNamedText(word: string, taskGroupId: string | undefined): string {
+  return taskGroupId === undefined ? word : word.split('{taskGroupId}').join(taskGroupId)
+}
+
 // Spec: NT-3, IMPS-2033, RS-98, JDG-4568
 /** @purity pure */
 function countedText(word: string, affectedCount: number | null): Pick<Notification, 'text' | 'affectedCount'> {
@@ -717,7 +722,7 @@ function mergeItemLines(reason: string, items: ScreenViewReadings['refusedMergeI
 }
 
 /** @purity pure */
-function toldNotification(raised: RaisedNotification, language: DisplayLanguage, readings: Pick<ScreenViewReadings, 'relayPageAddress' | 'unusableMspdiValue' | 'refusedSlopeLimit' | 'refusedMergeItems' | 'loopTaskNames'>): Notification {
+function toldNotification(raised: RaisedNotification, language: DisplayLanguage, readings: Pick<ScreenViewReadings, 'relayPageAddress' | 'unusableMspdiValue' | 'refusedSlopeLimit' | 'refusedMergeItems' | 'loopTaskNames' | 'refusedTaskGroupIds'>): Notification {
   const relayPageAddress = readings.relayPageAddress ?? null
   const nextStep = reasonWord(raised.reason, 'nextStep', language, relayPageAddress)
   const link = reasonNextStepLink(raised.reason, language, relayPageAddress)
@@ -728,7 +733,7 @@ function toldNotification(raised: RaisedNotification, language: DisplayLanguage,
     mannerText: mannerText(raised.manner, language),
     ...reasonsHeadMark([raised], language),
     ...counted,
-    text: fieldLimitText(mspdiValueNamedText(counted.text, readings.unusableMspdiValue), raised),
+    text: fieldLimitText(mspdiValueNamedText(taskGroupIdNamedText(counted.text, readings.refusedTaskGroupIds?.get(raised.reason)), readings.unusableMspdiValue), raised),
     nextSteps: [
       ...loopTaskLines(raised.reason, readings.loopTaskNames, language),
       ...mergeItemLines(raised.reason, readings.refusedMergeItems, language),

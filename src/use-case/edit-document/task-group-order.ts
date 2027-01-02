@@ -11,6 +11,7 @@ import type { EditResult, Refusal } from './edit-document'
 import { refused, edited, listsOf, reject, withOptional, withScheduleData } from './edit-document'
 import type { Subtree, TaskGroupCommandOf } from './edit-task-group'
 import { subtreeOf, wbsSubtreesOf } from './edit-task-group'
+import { withShowMode } from './task-group-folding'
 
 // Spec: ST-2
 /** @purity pure */
@@ -129,7 +130,7 @@ function moveRefusalsOf(
 /** @purity pure */
 function movedTaskGroupOf(moved: TaskGroup, command: TaskGroupCommandOf<'moveTaskGroup'>, at: number): TaskGroup {
   const placed = withOptional(moved, 'parentTaskGroupId', command.parentTaskGroupId)
-  const shown = command.showMode === undefined ? placed : { ...placed, showMode: command.showMode }
+  const shown = command.showMode === undefined ? placed : withShowMode(placed, command.showMode)
   const next = shown.siblingIndex === at ? shown : { ...shown, siblingIndex: at }
   return next.parentTaskGroupId === moved.parentTaskGroupId && next.showMode === moved.showMode && next.siblingIndex === moved.siblingIndex
     ? moved

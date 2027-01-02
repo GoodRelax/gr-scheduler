@@ -9,6 +9,7 @@ import { taskByUid, taskGroupDepthOf, type TaskGroup } from '../../entity/docume
 import type { EditResult, Refusal } from './edit-document'
 import { refused, edited, listsOf, reject, withScheduleData } from './edit-document'
 import type { TaskGroupCommandOf } from './edit-task-group'
+import { withShowMode } from './task-group-folding'
 
 // Spec: CM-26, FR-085
 /** @purity pure */
@@ -50,5 +51,5 @@ export function createTaskGroup(
 
   // Why: the command's fields are exactly the stored keys of the new task group, absent ones absent.
   const { type: _type, ...taskGroup } = command
-  return edited(withScheduleData(document, { taskGroups: [...listsOf(data).taskGroups, taskGroup] }))
+  return edited(withScheduleData(document, { taskGroups: [...listsOf(data).taskGroups, withShowMode(taskGroup, taskGroup.showMode)] }))
 }

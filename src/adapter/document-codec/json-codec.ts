@@ -105,6 +105,8 @@ export interface FileRuleRefusal {
   readonly reason: FileRule
   readonly faults: readonly JsonFault[]
   readonly ruleFaults: readonly FileRuleFault[]
+  // Why: for a caller that counts the faults; null when the tree is too deep to judge against the schema.
+  readonly document: Document | null
   readonly repair?: never
   readonly isNotJson?: never
   readonly progressStates?: never
@@ -190,11 +192,10 @@ function refusal(faults: readonly JsonFault[], reason: JsonRefusalReason = SCHEM
   return { ok: false, reason, faults }
 }
 
-// Spec: T-220, IMPS-1317
 /** @purity pure */
-function fileRuleRefusal(ruleFaults: readonly [FileRuleFault, ...FileRuleFault[]]): FileRuleRefusal {
+function fileRuleRefusal(ruleFaults: readonly [FileRuleFault, ...FileRuleFault[]], document: Document | null): FileRuleRefusal {
   const faults = ruleFaults.map(({ at, what }) => jsonFault(at, what))
-  return { ok: false, reason: ruleFaults[0].rule, faults, ruleFaults }
+  return { ok: false, reason: ruleFaults[0].rule, faults, ruleFaults, document }
 }
 
 /** @purity pure */
@@ -554,7 +555,7 @@ export function documentFromJson(
   if (versionRefusal !== null) return versionRefusal
   const isNewer = formatVersion === 'newerThanKnown'
   const depthFaults = treeDepthFaultsOf(parsed)
-  if (isAnyFault(depthFaults)) return isNewer ? refusal(depthFaults, NEWER_SCHEMA_REFUSAL_REASON) : fileRuleRefusal(depthFaults)
+  if (isAnyFault(depthFaults)) return isNewer ? refusal(depthFaults, NEWER_SCHEMA_REFUSAL_REASON) : fileRuleRefusal(depthFaults, null)
 
   const own = withHalfFitDayRangePaired(withSettingsDaysAsRead(withOwnRootKeys(parsed, greatestKnownSchemaVersion)))
   const faults: JsonFault[] = []
@@ -576,7 +577,8 @@ export function documentFromJson(
     return { ok: false, reason: SCHEMA_REFUSAL_REASON, faults: refusing, repair }
   }
 
-  return settledReading(shaped as GrsJsonDocument, formatVersion)
+  const reading = settledReading(shaped as GrsJsonDocument, formatVersion)
+  return isNewer && reading.ok === false ? refusal(reading.faults, NEWER_SCHEMA_REFUSAL_REASON) : reading
 }
 
 // Why: the schema holds table T-019 too, so a task outside the table also fails the schema at its progress keys (IMPS-2163).
@@ -760,12 +762,12 @@ function settledReading(
   formatVersion: FormatVersionReading,
 ): JsonDecoding {
   const shape = memoryShapeOf(file)
-  if (isAnyFault(shape.ruleFaults)) return fileRuleRefusal(shape.ruleFaults)
   const read = withCountedHighestIssuedUid(shape.document)
   const settling = settledSettings(read.documentSettings, read.scheduleData)
   const document = settling.settings === read.documentSettings || settling.settings === undefined
     ? read
     : { ...read, documentSettings: settling.settings }
+  if (isAnyFault(shape.ruleFaults)) return fileRuleRefusal(shape.ruleFaults, document)
   return {
     ok: true,
     document,

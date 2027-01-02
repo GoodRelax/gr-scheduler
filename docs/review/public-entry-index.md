@@ -940,6 +940,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ShowModeKey` | file only | type | `src/use-case/edit-document/task-group-folding.ts#ShowModeKey` | -- | type ShowModeKey = \| 'taskGroupTree' \| 'showModeStateMachine.shown' \| 'showModeStateMachine.hidden' \| 'showModeStateMachine.automatic' \| 'showModeStateMachin... |
 | `ShowModePressedTarget` | file only | type | `src/use-case/edit-document/task-group-folding.ts#ShowModePressedTarget` | -- | type ShowModePressedTarget = \| { readonly type: 'root'; readonly taskGroupId?: undefined } \| { readonly type: 'taskGroup'; readonly taskGroupId: string } exp... |
 | `ShowModeTransition` | file only | interface | `src/use-case/edit-document/task-group-folding.ts#ShowModeTransition` | -- | interface ShowModeTransition |
+| `withShowMode` | file only | function | `src/use-case/edit-document/task-group-folding.ts#withShowMode` | -- | function withShowMode(taskGroup: TaskGroup, showMode: ShowMode \| undefined): TaskGroup |
 | `acceptedTaskGroupClears` | file only | function | `src/use-case/edit-document/task-group-look.ts#acceptedTaskGroupClears` | -- | function acceptedTaskGroupClears(): readonly string[] |
 | `editTaskGroupFields` | file only | function | `src/use-case/edit-document/task-group-look.ts#editTaskGroupFields` | -- | function editTaskGroupFields( document: Document, command: TaskGroupCommandOf<'editTaskGroup'>, byId: ReadonlyMap<string, TaskGroup>, ): EditResult |
 | `createTaskGroup` | file only | function | `src/use-case/edit-document/task-group-naming.ts#createTaskGroup` | -- | function createTaskGroup( document: Document, command: TaskGroupCommandOf<'createTaskGroup'>, byId: ReadonlyMap<string, TaskGroup>, ): EditResult |
@@ -1182,8 +1183,9 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `selectionAnswerOf` | file only | function | `src/adapter/agent-api-endpoint/selection-answer.ts#selectionAnswerOf` | -- | function selectionAnswerOf(held: HeldSelection): Selection |
 | `checkedConditionsOf` | file only | function | `src/adapter/agent-api-endpoint/task-rows-answer.ts#checkedConditionsOf` | -- | function checkedConditionsOf(document: Document, conditions: ReadTasksConditions): CheckedReadTasksConditions |
 | `checkKindsWhat` | file only | function | `src/adapter/agent-api-endpoint/task-rows-answer.ts#checkKindsWhat` | -- | function checkKindsWhat(checkKinds: unknown): string \| null |
-| `checksOfUnreadFile` | file only | function | `src/adapter/agent-api-endpoint/task-rows-answer.ts#checksOfUnreadFile` | -- | function checksOfUnreadFile(faultCount: number, checkKinds: readonly CheckKind[] \| undefined): readonly DocumentCheck[] |
-| `documentChecksOf` | file only | function | `src/adapter/agent-api-endpoint/task-rows-answer.ts#documentChecksOf` | -- | function documentChecksOf( document: Document, checkKinds: readonly CheckKind[] \| undefined, readAt: string, unmatchedTaskUids: readonly number[] = NO_ROWS, |
+| `checksOfUnreadFile` | file only | function | `src/adapter/agent-api-endpoint/task-rows-answer.ts#checksOfUnreadFile` | -- | function checksOfUnreadFile( faultCount: number, checkKinds: readonly CheckKind[] \| undefined, foundBy: Extract<CheckKind, 'schemaViolation' \| 'documentInval... |
+| `documentChecksOf` | file only | function | `src/adapter/agent-api-endpoint/task-rows-answer.ts#documentChecksOf` | -- | function documentChecksOf( document: Document, checkKinds: readonly CheckKind[] \| undefined, readAt: string, inFile: FoundInFile = NOTHING_IN_FILE, |
+| `FoundInFile` | file only | interface | `src/adapter/agent-api-endpoint/task-rows-answer.ts#FoundInFile` | -- | interface FoundInFile |
 | `matchingTasksPageOf` | file only | function | `src/adapter/agent-api-endpoint/task-rows-answer.ts#matchingTasksPageOf` | -- | function matchingTasksPageOf(document: Document, conditions: ReadTasksConditions, offset: unknown, limit: unknown): ReadTasksAnswer |
 | `ReadTasksConditions` | file only | interface | `src/adapter/agent-api-endpoint/task-rows-answer.ts#ReadTasksConditions` | -- | interface ReadTasksConditions |
 
@@ -3840,4 +3842,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1598 name(s) leave through a public entry (1037 of them published by table T-064), 1917 more are exported by a file and not by its entry.
+Totals: 1598 name(s) leave through a public entry (1037 of them published by table T-064), 1919 more are exported by a file and not by its entry.

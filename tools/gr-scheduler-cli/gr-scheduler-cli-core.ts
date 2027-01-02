@@ -156,13 +156,15 @@ class UsageError extends Error {
   }
 }
 class RelayCallError extends Error {}
-type FileFaults = Pick<FailedDecoding, 'faults' | 'progressStates'>
+type FileFaults = Pick<FailedDecoding, 'faults'> & Partial<FailedDecoding>
 
 // Why: validateDocument counts the faults of a file, and every other command refuses the file (IMPS-2269).
 class FileFaultError extends CliRefusalError {
   /** @purity pure */
   constructor(message: string, readonly reading: FileFaults) {
-    const cause = reading.progressStates === undefined ? 'scheduleSchemaInvalid' : 'scheduleProgressInvalid'
+    const cause = reading.ruleFaults !== undefined
+      ? 'scheduleCheckFailed'
+      : reading.progressStates === undefined ? 'scheduleSchemaInvalid' : 'scheduleProgressInvalid'
     super({ cause, message, details: { documentFaults: documentFaultsOf(reading) } })
   }
 }
@@ -499,12 +501,14 @@ function scheduleConversionOf(text: string, givenName: string): ScheduleConversi
 // Spec: IMPS-2269
 /** @purity pure */
 function documentFaultsOf(reading: FileFaults): NonNullable<Refusal['documentFaults']> {
+  if (reading.ruleFaults !== undefined) return reading.ruleFaults.map(documentFaultOf)
   const reason = reading.progressStates === undefined ? 'schemaViolation' : 'documentInvalid'
   return reading.faults.map(({ at, what }) => ({ jsonPointer: at, reason, message: what }))
 }
 
 /** @purity pure */
 function misfitTextOf(subject: string, reading: FileFaults): string {
+  if (reading.ruleFaults !== undefined) return `${subject} holds a task group tree or row settings that do not match its task groups, or a task group tree that is too deep`
   return reading.progressStates === undefined
     ? `${subject} does not fit the GRS JSON Schema`
     : `${subject} holds a task whose actual and suspension keys do not go together`
@@ -1098,12 +1102,20 @@ function printDifferences(params: Record<string, unknown>, current: OpenedSchedu
 // Why: a file that cannot be opened is the finding itself, so the check answers it instead of refusing.
 /** @purity non-pure */
 function printUnreadFileChecks(reading: FileFaults, params: Record<string, unknown>, io: CliIo): number {
+  const checkKinds = params['checkKinds'] as readonly CheckKind[] | undefined
+  if (reading.ruleFaults !== undefined) {
+    for (const { at, what } of reading.ruleFaults) io.writeStderr(`${at} ${what}`)
+    const ruleFaultCount = reading.ruleFaults.length
+    const checks = reading.document == null
+      ? checksOfUnreadFile(ruleFaultCount, checkKinds, 'documentInvalid')
+      : documentChecksOf(reading.document, checkKinds, readSnapshotTimes(io.readCurrentTime()).readAt, { ruleFaultCount })
+    return printAnswer({ isAccepted: true, checks }, io)
+  }
   const { schemaFaults = reading.faults, document = null, taskUids = [] } = reading.progressStates ?? {}
   for (const { at, what } of document === null ? schemaFaults : reading.faults) io.writeStderr(at === '' ? what : `${at} ${what}`)
-  const checkKinds = params['checkKinds'] as readonly CheckKind[] | undefined
   const checks = document === null
     ? checksOfUnreadFile(schemaFaults.length, checkKinds)
-    : documentChecksOf(document, checkKinds, readSnapshotTimes(io.readCurrentTime()).readAt, taskUids)
+    : documentChecksOf(document, checkKinds, readSnapshotTimes(io.readCurrentTime()).readAt, { unmatchedTaskUids: taskUids })
   return printAnswer({ isAccepted: true, checks }, io)
 }
 
