@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-h3DF4bMdubEIwXxQHuLebb46MPbZ2j98xddZKceIVs8='; script-src 'sha256-a06hEf4/a3ky6x5eRW5doBuTsrAo2ULpMVHP+HVlkEY='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-h3DF4bMdubEIwXxQHuLebb46MPbZ2j98xddZKceIVs8='; script-src 'sha256-B5Xl6WOTy7UcSjwseWGVhRhVSnG/4jBHZYwXWsSC+Wo='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>GRS JSON Version Converter</title>
 <style>
@@ -4769,12 +4769,13 @@ function delayDiagnosisSettingsOf(settings) {
 // Spec: JCR-54
 /**
  * Whether the schedule data still has the places of a GRS before the release of GRS JSON 2.0.0. It does not look at the version.
+ * Trap: a taskGroupTree of null is a broken file of the published places. Converting the file would flatten the task groups.
  * @param {unknown} document
  * @purity pure
  */
 function isBeforeRelocation(document) {
   const schedule = isFields(document) ? document['scheduleData'] : undefined
-  return isFields(schedule) && Array.isArray(schedule['taskGroups']) && !has(schedule['taskGroupTree'])
+  return isFields(schedule) && Array.isArray(schedule['taskGroups']) && !Object.hasOwn(schedule, 'taskGroupTree')
 }
 
 // Spec: JCR-54
@@ -4790,7 +4791,7 @@ function relocateSettingsInSemver2(document) {
     return { ok: false, message: 'The file is not a GRS JSON 2.x file: the major version of grsJsonVersion is not 2.' }
   }
   const omission = scheduleImportOmissionOf(document['scheduleData'])
-  if (!isFields(omission.scheduleFields) || has(omission.scheduleFields['taskGroupTree'])) {
+  if (!isFields(omission.scheduleFields) || Object.hasOwn(omission.scheduleFields, 'taskGroupTree')) {
     return { ok: true, doc: { ...document, ...(isFields(omission.scheduleFields) ? { scheduleData: omission.scheduleFields } : {}) }, notes: omission.notes }
   }
   /** @type {Fields} */

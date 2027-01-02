@@ -11,7 +11,7 @@ import grsDocumentSchema from '../../../docs/spec/_source/grs-document.schema.js
 import versionTable from '../../../tools/grs-json-converter/grs-json-versions.json'
 // @ts-expect-error -- The version router is a JavaScript module without declarations.
 import { checkVersionTable, convertBetween, detectVersion, newestIndex, targetIndexes } from '../../../tools/grs-json-converter/grs-json-versions.mjs'
-import { relocateSettingsInSemver2 } from '../../../tools/grs-json-converter/relocate-settings-in-2.mjs'
+import { isBeforeRelocation, relocateSettingsInSemver2 } from '../../../tools/grs-json-converter/relocate-settings-in-2.mjs'
 
 type Obj = Record<string, any>
 
@@ -125,6 +125,13 @@ describe('JCR-54 the step', () => {
     expect(JSON.stringify(doc.scheduleData.taskGroups)).toBe('[{"id":"g","name":"g","style":{"a":1},"allowedEditorIds":["u"]}]')
     expect(Object.keys(doc.documentSettings).filter((key) => key !== 'taskGroupDisplaySettings')).toEqual(['a', 'pinnedTaskGroupIds', 'b'])
     expect([doc.documentSettings.a, doc.documentSettings.pinnedTaskGroupIds, doc.documentSettings.b]).toEqual([1, ['g'], { minHeightPx: 'keep' }])
+  })
+
+  it('JCR-54: a taskGroupTree of null is a held key, so the file is not before relocation and its schedule data stays', () => {
+    const input = documentOf({ tasks: [task(1, { siblingIndex: 0 })], taskGroupTree: null, taskGroups: [group('g', { siblingIndex: 0, showMode: 'hidden' })] })
+    expect(isBeforeRelocation(input)).toBe(false)
+    expect(detectVersion(VERSIONS, input)).not.toHaveProperty('isBeforeRelocation')
+    expect(relocated(input).doc.scheduleData).toStrictEqual(input.scheduleData)
   })
 
   it('JCR-54: old keys whose value is null are treated as missing', () => {
