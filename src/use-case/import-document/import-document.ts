@@ -25,7 +25,7 @@ import {
   type WeekDay,
 } from '../../entity/document-model/schedule/schedule'
 import { emptyReport, isFitToScreenRequired } from './import-report'
-import { builtMerge, mergedAnnotations, mergedTaskGroups, type MergeTally } from './merged-objects'
+import { builtMerge, mergedAnnotations, NO_TASK_GROUP_IDS, type MergeTally } from './merged-objects'
 
 export type ImportFormat = 'grsJson' | 'mspdi'
 
@@ -106,6 +106,7 @@ export type ImportRefusal =
   | { readonly reason: 'unsavedEditsNotConfirmed'; readonly rule: 'OP-4'; readonly what: string }
   | { readonly reason: 'importCanceled'; readonly rule: 'MG-6'; readonly what: string }
   | { readonly reason: 'uidLimitReached'; readonly rule: 'MG-19'; readonly what: string }
+  | { readonly reason: 'taskGroupTreeTooDeep'; readonly rule: 'MG-23'; readonly what: string; readonly taskGroupName: string | null }
   | {
       readonly reason: 'mappingNotChosen'
       readonly rule: 'FR-022'
@@ -268,13 +269,14 @@ export function calendarContentKey(calendar: Calendar): string {
 
 // Spec: MG-4, IV-2
 // Why: the ids of the incoming annotations a merge drops, as what they point at holds no place (RS-112 and RS-113 skip them).
+// A new id of a task group (MG-22) changes no such place, so the ids stand here as the file wrote them.
 /** @purity pure */
 export function annotationIdsDroppedByMerge(current: ScheduleData, incoming: ScheduleData): ReadonlySet<string> {
   const mine = mergeListsOf(current)
   const theirs = mergeListsOf(incoming)
   const tally: MergeTally = { highWater: 0, dropped: [] }
-  const context = { index: currentIndexOf(mine), mergedUidOf: new Map(theirs.tasks.map((task) => [task.uid, task.uid])) }
-  mergedAnnotations(mine, theirs, new Set(mergedTaskGroups(mine, theirs, context.mergedUidOf).map((group) => group.id)), context, tally)
+  const context = { index: currentIndexOf(mine), mergedUidOf: new Map(theirs.tasks.map((task) => [task.uid, task.uid])), taskGroupIdOf: NO_TASK_GROUP_IDS }
+  mergedAnnotations(mine, theirs, new Set([...mine.taskGroups, ...theirs.taskGroups].map((group) => group.id)), context, tally)
   return new Set(tally.dropped.map((one) => one.owner))
 }
 

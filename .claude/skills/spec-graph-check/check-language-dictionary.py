@@ -85,7 +85,7 @@ EXEMPT = {
     },
     'erd.json': {
         '/entities[]/columns[]/type': (
-            141, 'a CLASSIFICATION, not prose: 「文字列（16 字以下）」 is a type '
+            143, 'a CLASSIFICATION, not prose: 「文字列（16 字以下）」 is a type '
                  'and a range, and the Japanese wording of it is a display '
                  'decision. Wrapping it would fix the wording in the '
                  'manuscript. CR-176 left it for the change that decides how '

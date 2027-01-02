@@ -8,6 +8,7 @@ import type { Document } from '../../src/entity/document-model/document/document
 import type { Assignment, Resource } from '../../src/entity/document-model/schedule/schedule'
 import { labeledAssigneeUidOf } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
 import { importDocument, type MergeMapping } from '../../src/use-case/import-document/import-document'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 import { checkOpen, readJson, readMspdi, SAVED_AT, VERSION, withTask } from './codex-uat-codec-stage'
 import { exportStage, restoreAnimationFrames } from './w3-t3-frame-stage'
 
@@ -26,9 +27,9 @@ const RIN_FIRST: readonly Assignment[] = [
 function assignedDocument(assignments = RIN_FIRST, name = 'T1'): Document {
   const document = withTask({ uid: TASK_UID, name })
   const resources = [RIN, KAI, STEEL]
-  return readJson(JSON.stringify({
+  return readJson(JSON.stringify(grsJsonFileOf({
     ...document, scheduleData: { ...document.scheduleData, highestIssuedUid: 20, resources, assignments },
-  }))
+  })))
 }
 
 /** @purity pure */

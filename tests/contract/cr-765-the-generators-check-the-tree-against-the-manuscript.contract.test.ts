@@ -1,7 +1,7 @@
 // File: cr-765-the-generators-check-the-tree-against-the-manuscript.contract.test: CR-765 spec-only tests: the generators of table T-107 print the code from one manuscript and go red when the two part.
 
 import { spawnSync } from 'node:child_process'
-import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { readRepoFile } from '../spec-files'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -28,9 +28,11 @@ const TABLE_PRINTER = 'docs/spec/_source/agent_api_members_json_to_md.py'
 const SOURCE_DIR = 'docs/spec/_source'
 const COMMAND_GENERATOR = 'tools/generate_document_commands.py'
 
+// Why: the generators import one another, so the copy holds every Python file directly under tools.
+const IMPORTED_TOOLS = readdirSync(join(ROOT, 'tools')).filter((name) => name.endsWith('.py')).map((name) => `tools/${name}`)
 // Why: the manuscript schemas live beside the development rules (JDG-3420), and the generators validate against them.
 const SCHEMA_DIR = 'docs/development-rules/manuscript-schemas'
-const COPIED = [SOURCE_DIR, SCHEMA_DIR, MEMBERS_UNIT, RELAYED_UNIT, RELAY_UNIT, RELAY_LINK_UNIT, DESCRIPTIONS, GENERATOR, DESCRIPTION_GENERATOR, COMMAND_GENERATOR]
+const COPIED = [SOURCE_DIR, SCHEMA_DIR, MEMBERS_UNIT, RELAYED_UNIT, RELAY_UNIT, RELAY_LINK_UNIT, DESCRIPTIONS, GENERATOR, DESCRIPTION_GENERATOR, COMMAND_GENERATOR, ...IMPORTED_TOOLS]
 
 interface Member {
   id: string

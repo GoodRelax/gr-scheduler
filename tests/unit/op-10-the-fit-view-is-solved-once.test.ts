@@ -9,6 +9,7 @@ import { frameLoop, type FrameEnvironment } from '../../src/framework/single-htm
 import { bare, specTable } from '../contract/spec-table'
 import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
 import { validateDocument } from '../fixtures/grs-document'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 
 type Loose = Record<string, any>
 
@@ -391,7 +392,7 @@ describe('表 T-024a の OP-10 -- 本ファイルを動かす条文', () => {
 
   it('本ファイルが読ませる文書は docs/spec のスキーマで妥当であり、表示位置を持たない', () => {
     const document = documentWithNoViewPlace()
-    expect(validateDocument(document as never).errors).toEqual([])
+    expect(validateDocument(grsJsonFileOf(document)).errors).toEqual([])
     expect((document.documentSettings as Loose).scrollPosition).toEqual({ type: 'automatic' })
   })
 })
@@ -452,7 +453,7 @@ describe('OP-10 の答えを取り直す出来事', () => {
     const built = bench(documentWithNoViewPlace(), SCREEN, pen)
     const before = built.picture()
     const other = documentWithNoViewPlace(LAST_DAY_OF_A_LONGER_DOCUMENT)
-    expect(validateDocument(other as never).errors).toEqual([])
+    expect(validateDocument(grsJsonFileOf(other)).errors).toEqual([])
     const freshlyOpened = bench(
       documentWithNoViewPlace(LAST_DAY_OF_A_LONGER_DOCUMENT),
       SCREEN,

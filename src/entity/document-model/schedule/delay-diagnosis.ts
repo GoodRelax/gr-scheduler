@@ -10,6 +10,7 @@ import {
   compareDays,
   dayOf,
   daySerialOf,
+  shownDayOf,
   textOfInstant,
   type CalendarDay,
   type StoredText,
@@ -64,7 +65,9 @@ export function findingReasonsInRowOrder(): readonly FindingReason[] {
 export function findingReasonRowOf(reason: FindingReason): FindingReasonRow {
   return ROW_OF_FINDING_REASON[reason]
 }
-export type FindingValue = string | number | boolean | null | readonly number[]
+export type ProgressGapTolerance = NonNullable<NonNullable<DocumentSettings['delayDiagnosisSettings']>['parentChildTaskProgressGapTolerance']>
+
+export type FindingValue = string | number | boolean | null | readonly number[] | ProgressGapTolerance
 // Spec: AV-9, AV-25, AV-26, AV-27, AV-28, AV-29, AV-30, AV-31, AV-32, AV-33
 export type FindingValues = Readonly<Record<string, FindingValue>>
 
@@ -174,12 +177,13 @@ interface DiagnosedDocument {
 
 export const NO_ROWS: readonly never[] = []
 
-// Spec: S-487
+// Spec: S-487, S-674, S-675, IMPS-2439
 /** @purity pure */
-export function parentTaskProgressToleranceOf(settings: Pick<DocumentSettings, 'delayDiagnosisSettings'> | undefined): number {
-  const held = settings?.delayDiagnosisSettings?.parentTaskProgressToleranceWorkingDays
-  const fallback = SETTINGS_DEFAULTS['delayDiagnosisSettings.parentTaskProgressToleranceWorkingDays']
-  return typeof held === 'number' ? held : typeof fallback === 'number' ? fallback : 0
+export function parentChildTaskProgressGapToleranceOf(settings: Pick<DocumentSettings, 'delayDiagnosisSettings'> | undefined): ProgressGapTolerance {
+  return settings?.delayDiagnosisSettings?.parentChildTaskProgressGapTolerance ?? {
+    workingDays: Number(SETTINGS_DEFAULTS['delayDiagnosisSettings.parentChildTaskProgressGapTolerance.workingDays']),
+    minutes: Number(SETTINGS_DEFAULTS['delayDiagnosisSettings.parentChildTaskProgressGapTolerance.minutes']),
+  }
 }
 
 /** @purity pure */
@@ -231,6 +235,7 @@ export interface Facts extends Structure {
   // Why: the status date is a finish-side column (WT-4, IMPS-766), read as the day it ends, as the hint and the search read it.
   readonly statusDate: CalendarDay
   readonly statusInstant: number
+  readonly statusShownDay: CalendarDay
   readonly explicitChildrenOf: ReadonlyMap<number, readonly Task[]>
   readonly childrenOf: ReadonlyMap<number, readonly Task[]>
   readonly linksOf: ReadonlyMap<number, readonly Link[]>
@@ -623,7 +628,7 @@ function factsOf(schedule: ScheduleData, calendar: WorkingCalendar, reader: Work
     .map((link) => ({ from: link.predecessorUid, to: task.uid }))))
   return {
     ...structure, calendar, reader, onSide: reader.onSide, walk: workingTimeWalkOf(calendar, reader.spansAt), minutesPerDay, statusDate,
-    statusInstant, explicitChildrenOf, childrenOf, linksOf, successorsOf, finishToStartPredecessorsOf, achievedOnOf,
+    statusInstant, statusShownDay: shownDayOf(project.statusDate) ?? statusDate, explicitChildrenOf, childrenOf, linksOf, successorsOf, finishToStartPredecessorsOf, achievedOnOf,
     originUids: originUidsOf(schedule, structure, linksOf),
   }
 }
@@ -762,7 +767,7 @@ export function diagnoseDelay(document: DiagnosedDocument, calendar: WorkingCale
     return task !== undefined && !isFinished(task)
   }
   const omissions = omissionsOf(facts)
-  const suspicions = suspicionsOf(facts, parentTaskProgressToleranceOf(document.documentSettings))
+  const suspicions = suspicionsOf(facts, parentChildTaskProgressGapToleranceOf(document.documentSettings))
   const omittedFinishUids = uidsWith(omissions, 'successorStartedPredecessorUnfinished')
   const doubted = new Set([
     ...unreliable, ...omittedFinishUids, ...uidsWith(omissions, 'milestoneAchievedWithoutActualFinish'), ...uidsWith(suspicions, 'parentProgressPointOutsideLeafDescendants'),

@@ -35,6 +35,7 @@ import {
 } from '../../src/framework/single-html-shell/frame-loop'
 import { bare, specTable, unbroken } from '../contract/spec-table'
 import { validateDocument } from '../fixtures/grs-document'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 import { shownAsSvg } from '../beneath-picture-svg'
 
 const rowOf = (table: string, id: string) => {
@@ -270,7 +271,7 @@ function expectDocumentUntouched(loop: FrameLoop, before: Document, why: string)
 // Spec: SK-20, SK-6, SK-7, T-036, FR-046, PTD-5, T-023d
 describe('the premises these cases rest on', () => {
   it('the document is a valid GRS JSON document', () => {
-    const report = validateDocument(twoTaskGroupDocument())
+    const report = validateDocument(grsJsonFileOf(twoTaskGroupDocument()))
     expect(report.errors).toEqual([])
     expect(report.valid).toBe(true)
   })
@@ -927,8 +928,8 @@ describe('the tables these ten entrances are driven by', () => {
     // Why: the set FR-049 names is read from T-202, so a row added or retyped upstream reaches this file;
     // S-144's leaving is guarded by EXPECTED_BOOLEAN_KEYS.
     expect([...BOOLEAN_KEYS].sort()).toEqual([...EXPECTED_BOOLEAN_KEYS].sort())
-    // Why: CR-851 (JDG-3294) moved the derived ruler rows S-2 / S-3 to table T-201, so T-202 holds 26.
-    expect(T_202_KEYS.length).toBe(26)
+    // Why: CR-851 (JDG-3294) moved the derived ruler rows S-2 / S-3 to table T-201, and CR-1003 added the two counts S-674 / S-675, so T-202 holds 28.
+    expect(T_202_KEYS.length).toBe(28)
   })
 
   it('the multi-valued rows spell the values these cases drive', () => {
@@ -1005,7 +1006,7 @@ describe('the tables these ten entrances are driven by', () => {
   })
 
   it('the contrary document is a valid GRS JSON document', () => {
-    const report = validateDocument(documentWithSettings(CONTRARY))
+    const report = validateDocument(grsJsonFileOf(documentWithSettings(CONTRARY)))
     expect(report.errors).toEqual([])
     expect(report.valid).toBe(true)
   })
@@ -1236,7 +1237,7 @@ describe('IC-8 / IC-9 -- each entrance flips its own row and leaves the other', 
             `FR-049 (MUST NOT): ${entry} may not decide ${other}`,
           ).toBe(otherFrom)
           expect(
-            validateDocument(run.loop.document()).valid,
+            validateDocument(grsJsonFileOf(run.loop.document())).valid,
             'the document the press left is still one the schema admits',
           ).toBe(true)
           run.frames.runAnimationFrames()
@@ -1259,7 +1260,7 @@ describe('FR-049 -- both halves may be hidden (the ruling of 2026-09-07)', () =>
     expect(settingsOf(run.loop).scheduleCanvasElements.isPlanBarVisible).toBe(false)
     expect(settingsOf(run.loop).scheduleCanvasElements.isActualBarVisible).toBe(false)
     expect(
-      validateDocument(run.loop.document()).valid,
+      validateDocument(grsJsonFileOf(run.loop.document())).valid,
       'the document with neither half drawn is still one the schema admits',
     ).toBe(true)
     run.frames.runAnimationFrames()

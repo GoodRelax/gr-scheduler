@@ -57,6 +57,14 @@ const NOT_STORED_TABLES: readonly string[] = SETTINGS_TABLES.filter(
 
 const STORED_KEYS: readonly string[] = [...new Set(STORED_TABLES.flatMap((id) => keysOfTable(id)))]
 
+const SETTING_ROWS = (JSON.parse(readRepoFile(join(SPEC, '_source', 'settings.json'), 'utf8')) as {
+  blocks: { rows?: { id: string; key: string; onlyIn?: string }[] }[]
+}).blocks.flatMap((block) => block.rows ?? [])
+
+const KEYS_WRITTEN_IN_SCHEDULE_DATA: readonly string[] = [
+  ...new Set(SETTING_ROWS.filter((row) => row.onlyIn === 'memory').map((row) => keyIn(row.key)).filter((key): key is string => key !== null)),
+]
+
 const NOT_STORED_KEYS: ReadonlySet<string> = new Set(NOT_STORED_TABLES.flatMap((id) => keysOfTable(id)))
 
 const BUILT_VERSION: string = (startupTemplate as { grsJsonVersion: string }).grsJsonVersion
@@ -105,11 +113,16 @@ describe('CR-572 -- the manuscript these cases are driven by', () => {
   })
 
   // Spec: IMPS-1313
-  it('FR-024: the published schema, which a written document conforms to, lists exactly the T-202 + T-203 keys', () => {
+  // Spec: IMPS-2439
+  // Why: a row whose onlyIn is memory has another place in the file; delayDiagnosisSettings stands in scheduleData (CR-1003).
+  it('FR-024: the published schema, which a written document conforms to, lists exactly the T-202 + T-203 keys the file keeps in documentSettings', () => {
     const schema = JSON.parse(readRepoFile(join(SPEC, '_source', 'grs-document.schema.json'), 'utf8')) as {
-      properties: { documentSettings: { properties: Record<string, unknown> } }
+      properties: Record<'documentSettings' | 'scheduleData', { properties: Record<string, unknown> }>
     }
-    expect(Object.keys(schema.properties.documentSettings.properties).sort()).toEqual([...STORED_KEYS].sort())
+    expect(KEYS_WRITTEN_IN_SCHEDULE_DATA).toEqual(['delayDiagnosisSettings'])
+    for (const key of KEYS_WRITTEN_IN_SCHEDULE_DATA) expect(Object.keys(schema.properties.scheduleData.properties), key).toContain(key)
+    const wanted = STORED_KEYS.filter((key) => !KEYS_WRITTEN_IN_SCHEDULE_DATA.includes(key))
+    expect(Object.keys(schema.properties.documentSettings.properties).sort()).toEqual([...wanted].sort())
   })
 })
 

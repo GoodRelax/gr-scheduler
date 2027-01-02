@@ -3,7 +3,7 @@
 // @component Schedule, layer documentModel (table T-062)
 // @purity    pure
 
-import { MINUTES_PER_CALENDAR_DAY, compareDays, daySerialOf, textOfDay, type CalendarDay } from './calendar-day'
+import { shownDayOf, startSideOf, textOfDay, type CalendarDay } from './calendar-day'
 import {
   NO_ROWS,
   actualInstants,
@@ -24,8 +24,9 @@ import {
   type DelayFinding,
   type EndsReader,
   type Facts,
+  type ProgressGapTolerance,
 } from './delay-diagnosis'
-import { progressPointDayOf } from './progress-status'
+import { progressPointDayOf, progressStatus } from './progress-status'
 import type { Task } from './schedule'
 
 // Spec: VC-1, VC-2, VC-3
@@ -200,44 +201,55 @@ function leafDescendantsOf(facts: Facts, parentUid: number): readonly Task[] {
 interface PointOfTask {
   readonly uid: number
   readonly day: CalendarDay
+  readonly instant: number
+}
+
+// Spec: VS-6, T-022, PL-3, PL-4, PL-5, IMPS-766, IMPS-767
+// Why: the covered day alone decides whether the task has a vertex; VS-6 compares the instant and tells the day it shows.
+/** @purity pure */
+function progressPointOf(facts: Facts, task: Task): PointOfTask | null {
+  if (progressPointDayOf(task, facts.statusDate, facts.ends.day) === null) return null
+  const status = progressStatus(task)
+  const text = status === 'inProgress' ? task.actualStop : status === 'notStarted' ? task.start : task.plannedResume
+  const instant = facts.onSide(text, status === 'inProgress' ? 'finish' : startSideOf(task))
+  const day = shownDayOf(text)
+  return instant === null || day === null ? null : { uid: task.uid, day, instant }
 }
 
 // Spec: VS-6, T-022, FR-014, S-487, IMPS-571
 // Why: a leaf with no vertex is read at the status date, as the progress line passes there (FR-014).
 /** @purity pure */
-function progressSpreadSuspicion(facts: Facts, parent: Task, toleranceDays: number): readonly DelayFinding[] {
+function progressSpreadSuspicion(facts: Facts, parent: Task, tolerance: ProgressGapTolerance): readonly DelayFinding[] {
   const children = facts.explicitChildrenOf.get(parent.uid) ?? []
   if (parent.milestone === true || children.length === 0) return []
-  const parentPoint = progressPointDayOf(parent, facts.statusDate, facts.ends.day)
+  const parentPoint = progressPointOf(facts, parent)
   if (parentPoint === null) return []
   let leftmost: PointOfTask | null = null
   let rightmost: PointOfTask | null = null
   for (const leaf of leafDescendantsOf(facts, parent.uid)) {
-    const one = { uid: leaf.uid, day: progressPointDayOf(leaf, facts.statusDate, facts.ends.day) ?? facts.statusDate }
-    if (leftmost === null || compareDays(one.day, leftmost.day) < 0) leftmost = one
-    if (rightmost === null || compareDays(one.day, rightmost.day) > 0) rightmost = one
+    const one = progressPointOf(facts, leaf) ?? { uid: leaf.uid, day: facts.statusShownDay, instant: facts.statusInstant }
+    if (leftmost === null || one.instant < leftmost.instant) leftmost = one
+    if (rightmost === null || one.instant > rightmost.instant) rightmost = one
   }
   if (leftmost === null || rightmost === null) return []
-  // Why: a progress point is a day (RV-1's day), so the minutes run from the start of one day to the start of the other.
-  const minutesBetween = (from: CalendarDay, to: CalendarDay): number => facts.reader.minutesBetween(daySerialOf(from) * MINUTES_PER_CALENDAR_DAY, daySerialOf(to) * MINUTES_PER_CALENDAR_DAY)
-  const left = minutesBetween(parentPoint, leftmost.day)
-  const right = minutesBetween(rightmost.day, parentPoint)
-  const tolerance = toleranceDays * facts.minutesPerDay
-  if (left <= tolerance && right <= tolerance) return []
+  const left = facts.reader.minutesBetween(parentPoint.instant, leftmost.instant)
+  const right = facts.reader.minutesBetween(rightmost.instant, parentPoint.instant)
+  const allowedMinutes = tolerance.workingDays * facts.minutesPerDay + tolerance.minutes
+  if (left <= allowedMinutes && right <= allowedMinutes) return []
   return [findingOf('parentProgressPointOutsideLeafDescendants', parent, {
-    parentPointDay: textOfDay(parentPoint),
+    parentPointDay: textOfDay(parentPoint.day),
     leftmostPointDay: textOfDay(leftmost.day),
     leftmostTaskUid: leftmost.uid,
     rightmostPointDay: textOfDay(rightmost.day),
     rightmostTaskUid: rightmost.uid,
     outsideMinutes: Math.max(left, right),
-    parentTaskProgressToleranceWorkingDays: toleranceDays,
+    parentChildTaskProgressGapTolerance: tolerance,
   })]
 }
 
 // Spec: IMPS-562, IMPS-571, IMPS-580
 /** @purity pure */
-export function suspicionsOf(facts: Facts, toleranceDays: number): readonly DelayFinding[] {
+export function suspicionsOf(facts: Facts, tolerance: ProgressGapTolerance): readonly DelayFinding[] {
   const found: DelayFinding[] = []
   for (const task of facts.tasks) {
     found.push(...linkSuspicions(facts, task))
@@ -250,7 +262,7 @@ export function suspicionsOf(facts: Facts, toleranceDays: number): readonly Dela
     if (actualDays.some((day) => isBefore(facts.statusDate, day))) {
       found.push(findingOf('actualDateAfterStatusDate', task, columnsOf(task, ['actualStart', 'actualStop', 'actualFinish'])))
     }
-    found.push(...progressSpreadSuspicion(facts, task, toleranceDays))
+    found.push(...progressSpreadSuspicion(facts, task, tolerance))
   }
   return found
 }

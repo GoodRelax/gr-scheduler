@@ -1234,7 +1234,7 @@ def constant(name):
 def manuscript_number(row_id):
     """The number a settings row states, straight from the manuscript.
 
-    ⭐ Used for `S-487` by the builder and for `S-71` by the empty document
+    ⭐ Used for `S-674` by the builder and for `S-71` by the empty document
     (BK-4): writing the number here would put a second copy of a decided
     value in the tree (rule 03 of docs/development-rules, and the reason
     CR-175 and CR-178 exist).
@@ -2822,7 +2822,7 @@ class Builder(object):
             'defaultFinishTime': None,
             'themeHue': hue,
             # AT-156 (CR-651): the tolerance VS-6 allows, saved with the document.
-            'parentTaskProgressToleranceDays': manuscript_number('S-487'),
+            'parentTaskProgressToleranceDays': manuscript_number('S-674'),
             'uidHighWaterMark': self.next_uid,
             'importSequence': 0,
             # FR-021: a document GRS made itself counts its outline
@@ -4237,20 +4237,23 @@ def check_invariants(document):
             seen.add(at)
             at = parent_of[at]
 
-    above = dict((group['id'], group.get('parentTaskGroupId')) for group in groups)
     cap = constant('maxGroupDepth')
-    for group in groups:
-        # ⛔ A CYCLE IS A REFUSAL, NOT A HANG.
-        depth, at, seen = 1, group.get('parentTaskGroupId'), set([group['id']])
-        while at is not None:
-            insist(at not in seen,
-                   'IV-5: the task groups above %s are a cycle' % group.get('name'))
-            seen.add(at)
-            depth += 1
-            at = above[at]
-        insist(depth <= cap,
-               'IV-5: the task group %s sits %d deep, over the cap of %d'
-               % (group.get('name'), depth, cap))
+    named = []
+    level, depth = data.get('taskGroupTree', []), 0
+    while level:
+        depth += 1
+        insist(depth <= cap, 'IV-5: the task group %s sits %d deep, over the cap of %d'
+               % (level[0]['taskGroupId'], depth, cap))
+        named.extend(node['taskGroupId'] for node in level)
+        level = [child for node in level for child in node.get('children', [])]
+    insist(group_ids <= set(named), 'IV-26: taskGroupTree does not name every task group')
+    insist(len(named) == len(group_ids) and set(named) <= group_ids,
+           'IV-27: taskGroupTree names a task group twice or one the document does not hold')
+    shown = [one['taskGroupId'] for one in settings.get('taskGroupDisplaySettings', [])]
+    insist(len(set(shown)) == len(shown) and set(shown) <= group_ids,
+           'IV-28: taskGroupDisplaySettings names a task group twice or one the document does not hold')
+    pinned = settings.get('pinnedTaskGroupIds', [])
+    insist(len(set(pinned)) == len(pinned), 'IV-29: pinnedTaskGroupIds names a task group twice')
 
     insist(len(data.get('calendars', [])) >= 1, 'IV-7: the document has no calendar')
     resolved = [one for one in data['calendars']
@@ -4813,14 +4816,100 @@ def beta_of(alpha, settings):
            % '\n    '.join(told.get('notes') or []))
     beta = told['beta']
     schema = json.load(io.open(SCHEMA, encoding='utf-8'))
-    beta['documentSettings'] = ordered_like(settings, schema['properties']['documentSettings'])
+    in_file_shape(beta, settings, schema)
     tasks = beta.get('scheduleData', {}).get('tasks')
     if tasks:
         # CR-955: the converter writes the progress keys side by side (JCR-36), GRS in the schema's order.
         rank = dict((key, at) for at, key in enumerate(schema['$defs']['Task']['properties']))
-        beta['scheduleData']['tasks'] = tasks_depth_first(
-            [dict(sorted(task.items(), key=lambda held: rank[held[0]])) for task in tasks])
+        beta['scheduleData']['tasks'] = [
+            dict(sorted(((key, value) for key, value in task.items() if key != 'siblingIndex'),
+                        key=lambda held: rank[held[0]]))
+            for task in tasks_depth_first(tasks)]
     return beta
+
+
+def in_file_shape(beta, settings, schema):
+    """Put the task group tree, the display settings of the rows and the delay
+    diagnosis settings where the GRS JSON file holds them (IMPS-2435, IMPS-2436, IMPS-2439).
+
+    ⭐ SETTINGS_DEFAULTS and, until the converter writes them, the task groups
+    still hold the keys GRS keeps in memory only. A converter that already writes
+    `taskGroupTree` is taken as it stands.
+
+    @purity non-pure
+    """
+    data = beta['scheduleData']
+    held = dict(settings)
+    diagnosis = held.pop('delayDiagnosisSettings', None)
+    if diagnosis is not None:
+        data['delayDiagnosisSettings'] = ordered_like(
+            diagnosis, schema['properties']['scheduleData']['properties']['delayDiagnosisSettings'])
+    shown = beta.get('documentSettings', {}).get('taskGroupDisplaySettings')
+    if 'taskGroupTree' not in data:
+        groups = groups_depth_first(data.get('taskGroups', []))
+        data['taskGroupTree'] = task_group_tree_of(groups)
+        shown = display_settings_of(groups)
+        data['taskGroups'] = [dict((key, value) for key, value in group.items()
+                                   if key not in MEMORY_ONLY_GROUP_KEYS) for group in groups]
+    if shown:
+        held['taskGroupDisplaySettings'] = shown
+    beta['documentSettings'] = ordered_like(held, schema['properties']['documentSettings'])
+    beta['scheduleData'] = dict((key, data[key]) for key in schema['properties']['scheduleData']['properties']
+                                if key in data)
+
+
+MEMORY_ONLY_GROUP_KEYS = ('parentTaskGroupId', 'siblingIndex', 'showMode', 'minHeightPx')
+
+
+def groups_depth_first(groups):
+    """The task groups from the top of the tree down, siblings by siblingIndex.
+
+    @purity pure
+    """
+    children = {}
+    for group in groups:
+        children.setdefault(group.get('parentTaskGroupId'), []).append(group)
+    out = []
+
+    def walk(parent):
+        for group in sorted(children.get(parent, []), key=lambda one: one.get('siblingIndex', sys.maxsize)):
+            out.append(group)
+            walk(group['id'])
+
+    walk(None)
+    insist(len(out) == len(groups), 'a task group hangs under a task group the document does not hold')
+    return out
+
+
+def task_group_tree_of(groups):
+    """taskGroupTree of task groups given depth first. A leaf writes no children (IMPS-2435).
+
+    @purity pure
+    """
+    nodes = dict((group['id'], {'taskGroupId': group['id']}) for group in groups)
+    top = []
+    for group in groups:
+        parent = group.get('parentTaskGroupId')
+        kin = top if parent is None else nodes[parent].setdefault('children', [])
+        kin.append(nodes[group['id']])
+    return top
+
+
+def display_settings_of(groups):
+    """taskGroupDisplaySettings: only the task groups a setting is given for (IMPS-2436).
+
+    @purity pure
+    """
+    out = []
+    for group in groups:
+        given = {}
+        if group.get('showMode', 'automatic') != 'automatic':
+            given['showMode'] = group['showMode']
+        if group.get('minHeightPx') is not None:
+            given['minHeightPx'] = group['minHeightPx']
+        if given:
+            out.append(dict([('taskGroupId', group['id'])], **given))
+    return out
 
 
 def tasks_depth_first(tasks):
@@ -4952,8 +5041,9 @@ def empty_document():
     # CR-974: the schema requires a task group, and the empty document gets one only on
     # landing (BK-2), so the schema judges the document while the stand-in is in place.
     check_schema(document)
-    # T-342: no task group, which the beta writes by leaving the key out.
+    # T-342: no task group, which the beta writes by leaving the keys out.
     del document['scheduleData']['taskGroups']
+    del document['scheduleData']['taskGroupTree']
     return document
 
 

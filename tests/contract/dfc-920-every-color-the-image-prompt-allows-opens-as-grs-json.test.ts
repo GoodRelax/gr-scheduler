@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { documentFromJson } from '../../src/adapter/document-codec/document-codec'
 import type { DisplayLanguage } from '../../src/adapter/screen-renderer/screen-renderer'
 import { taskGroupDocument } from '../unit/cr-541-stage'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 import { unbroken } from './spec-table'
 import { exportStage, restoreAnimationFrames, SMALL_SCREEN, templateDocument } from './w3-t3-frame-stage'
 
@@ -57,7 +58,7 @@ function documentWith(color: unknown): string {
   raw['scheduleData'].tasks[0].grs.style.fill.color = color
   raw['scheduleData'].tasks[0].grs.style.stroke.color = color
   raw['scheduleData'].taskGroups[0].style.color = color
-  return JSON.stringify(raw)
+  return JSON.stringify(grsJsonFileOf(raw))
 }
 
 describe('FR-068 / AT-102 (MUST): the prompt offers the author a custom color only in a spelling GRS opens (DFC-920)', () => {

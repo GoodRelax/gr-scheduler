@@ -15,7 +15,7 @@ import { advanceScreenSession, emptyScreenSession, emptySearchWindowSession, NO_
 import { diagnose, drawn, dw1Document, NOT_DUE } from '../unit/cr-826-stage'
 import { windowOf } from './cr-731-shell'
 import { BUILT_VERSION } from './cr-731-stage'
-import { agentApiOf, markerDocument, reportRead, searchRead, searchShown, stageIn, stateWord, statusWord } from './cr-760-stage'
+import { MARKER_TASKS, agentApiOf, markerDocument, reportRead, searchRead, searchShown, stageIn, stateWord, statusWord } from './cr-760-stage'
 import { convertSemver1ToSemver2 } from '../../tools/grs-json-converter/semver-1-to-2.mjs'
 
 const pageSize = 100
@@ -58,7 +58,8 @@ describe('the two status domains', () => {
     const session = { ...shown, screen: { ...shown.screen, screenLanguage: language } }
     const canvas = { x: 0, y: 0, width: 1000, height: 600 }
     const schedule = markerDocument().scheduleData
-    const diagnosisStatuses = new Map(DIAGNOSIS_STATUSES.map((status, index) => [schedule.tasks![index]!.uid, status]))
+    // Why: the rows follow the task groups, which stand in the order of MARKER_TASKS; the tasks list of a file follows siblingIndex (IMPS-2435).
+    const diagnosisStatuses = new Map(DIAGNOSIS_STATUSES.map((status, index) => [MARKER_TASKS[index]!.uid, status]))
     const last = { diagnosisStatuses, lastDiagnosisState: 'outdated' } as const
     const view = (panel = emptySearchWindowSession) => searchWindowFromSession(session, panel, NO_ROW_CHECKED, schedule, canvas, last)!
     const diagnosisWords = (['DG-1', 'DK-1', 'DK-2', 'DG-2', 'DG-3', 'DG-4', 'DX-9'] as const).map((key) => statusWord(key, language))
@@ -233,7 +234,7 @@ describe('the last result belongs to the open document', () => {
     const held = { of, diagnosisStatuses: new Map() }
     const copy = structuredClone(of)
     expect(lastDiagnosisOf(copy, held, isSameValue)?.lastDiagnosisState).toBe('current')
-    const delayDiagnosisSettings = { parentTaskProgressToleranceWorkingDays: 3 }
+    const delayDiagnosisSettings = { parentChildTaskProgressGapTolerance: { workingDays: 3, minutes: 0 } }
     expect(lastDiagnosisOf({ ...copy, documentSettings: { ...copy.documentSettings, delayDiagnosisSettings } }, held, isSameValue)?.lastDiagnosisState).toBe('outdated')
   })
 

@@ -25,11 +25,12 @@ import {
   type TableView,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { FakeElement, stage, type FakeEvent, type Stage } from '../fixtures/fake-browser'
+import { heldDocumentOf } from '../fixtures/grs-json-file-document'
 
 type Loose = Record<string, unknown>
-const TEMPLATE = JSON.parse(
+const TEMPLATE = heldDocumentOf(JSON.parse(
   readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as { readonly scheduleData: Loose }
+)) as { readonly scheduleData: Loose }
 const { statusDate: _statusDate, ...TEMPLATE_PROJECT } = TEMPLATE.scheduleData['project'] as Loose
 const SCHEDULE = {
   ...TEMPLATE.scheduleData,

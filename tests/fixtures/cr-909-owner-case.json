@@ -36,9 +36,6 @@
    "isProgressLineVisible": false,
    "isDateGridLinesVisible": false,
    "isTaskGroupGridLinesVisible": true
-  },
-  "delayDiagnosisSettings": {
-   "parentTaskProgressToleranceWorkingDays": 1
   }
  },
  "scheduleData": {
@@ -49,6 +46,12 @@
   "importedTopTaskOutlineLevel": 1,
   "documentMergeCount": 0,
   "highestIssuedUid": 2,
+  "delayDiagnosisSettings": {
+   "parentChildTaskProgressGapTolerance": {
+    "workingDays": 1,
+    "minutes": 0
+   }
+  },
   "project": {
    "creationDate": "2026-12-25T01:08:22",
    "calendarUid": 1,
@@ -143,11 +146,15 @@
     }
    }
   ],
+  "taskGroupTree": [
+   {
+    "taskGroupId": "72cdba04-796e-4694-98d3-44e767445395"
+   }
+  ],
   "taskGroups": [
    {
     "id": "72cdba04-796e-4694-98d3-44e767445395",
-    "name": "Untitled",
-    "siblingIndex": 0
+    "name": "Untitled"
    }
   ]
  }

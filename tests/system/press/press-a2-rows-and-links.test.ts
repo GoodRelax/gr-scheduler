@@ -4,6 +4,7 @@ import { specTable } from '../../contract/spec-table'
 import { VIEWPORT, launch, openByDrop, readSample, settle } from '../../use-case/uc-harness'
 import { rowOf } from '../sws-case'
 import { cancelRelayDialog } from '../relay-dialog'
+import { grsJsonFileOf, heldDocumentOf } from '../../fixtures/grs-json-file-document'
 
 test.describe.configure({ mode: 'serial', timeout: 240_000 })
 
@@ -14,7 +15,7 @@ const SUBPIXEL = 0.5
 const G = (n: number): string => `a2000000-0000-4000-8000-0000000000${String(n).padStart(2, '0')}`
 type Group = { n: number; parent?: number; showMode?: string }
 type Task = { uid: number; group: number; start: string; finish: string; links?: number[]; actualStart?: string }
-const SAMPLE = JSON.parse(readSample('Three-Year Product Plan.json')) as { scheduleData: Record<string, any>; documentSettings: Record<string, any> }
+const SAMPLE = heldDocumentOf(JSON.parse(readSample('Three-Year Product Plan.json'))) as { scheduleData: Record<string, any>; documentSettings: Record<string, any> }
 const documentOf = (groups: Group[], tasks: Task[], settings: Record<string, unknown> = {}): string => {
   const d = JSON.parse(JSON.stringify(SAMPLE)) as typeof SAMPLE
   const siblings = new Map<string, number>()
@@ -39,7 +40,7 @@ const documentOf = (groups: Group[], tasks: Task[], settings: Record<string, unk
   delete d.scheduleData['assignments']
   d.scheduleData['highestIssuedUid'] = 900
   d.documentSettings = { ...d.documentSettings, dayWidthPx: 24, verticalZoom: { ratio: 1, automaticallyShownDepth: 4 }, ...settings }
-  return JSON.stringify(d)
+  return JSON.stringify(grsJsonFileOf(d))
 }
 
 let page: Page

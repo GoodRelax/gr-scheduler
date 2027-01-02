@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { AGENT_API_ENTRANCE_ROW, cancelRelayDialog } from '../system/relay-dialog'
+import { heldDocumentOf } from '../fixtures/grs-json-file-document'
 
 export const APP_URL = pathToFileURL(resolve('dist/index.html')).href
 export const VIEWPORT = { width: 1920, height: 1080 }
@@ -146,7 +147,9 @@ export const enableAgentApi = async (page: Page): Promise<void> => {
   await cancelRelayDialog(page)
 }
 
-export const readDocument = (page: Page): Promise<GrsDocument> => page.evaluate(() => (window as any).grSchedulerAgentApi.readDocument())
+// Why: the page answers in the shape of a file (IMPS-2438); the cases read the shape GRS holds, so each task group tells its parent and its place.
+export const readDocument = async (page: Page): Promise<GrsDocument> =>
+  heldDocumentOf(await page.evaluate(() => (window as any).grSchedulerAgentApi.readDocument() as object))
 
 // Why: FR-012 counts the Actual to Planned Duration and stores none, so readTasks hands the counted value.
 export const countedPercentOf = (page: Page, uid: number): Promise<number> =>

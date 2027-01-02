@@ -15,8 +15,9 @@ import {
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { regionsFromScreen } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { drawnPictureHoldOf, type PictureInputs } from '../../src/framework/single-html-shell/drawn-picture-hold'
+import { heldDocumentOf } from '../fixtures/grs-json-file-document'
 
-const MEASURING = JSON.parse(readFileSync('tests/fixtures/measuring-document.json', 'utf8')) as Document
+const MEASURING = heldDocumentOf(JSON.parse(readFileSync('tests/fixtures/measuring-document.json', 'utf8'))) as Document
 const SCHEDULE = MEASURING.scheduleData
 const TASK_GROUP_IDS = (SCHEDULE.taskGroups ?? []).map((one) => one.id)
 const FULL_HD = { width: 1920, height: 1080, appHeaderHeight: 56, scrollbarThickness: 17, propertiesPanelWidthPx: 0 }

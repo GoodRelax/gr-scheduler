@@ -11,19 +11,20 @@ import type {
   WeekDay,
   WorkingTime,
 } from '../../src/entity/document-model/schedule/schedule'
+import { heldDocumentOf } from './grs-json-file-document'
 
 // Trap: the records hold digests of reports built from these documents; a change here breaks every digest, and
 // recording the reports again from the new code is not the way back to green (CR-893 section 5).
 export interface DiagnosedFixture {
   readonly scheduleData: ScheduleData
-  readonly documentSettings?: { readonly delayDiagnosisSettings?: { readonly parentTaskProgressToleranceWorkingDays?: number } }
+  readonly documentSettings?: { readonly delayDiagnosisSettings?: { readonly parentChildTaskProgressGapTolerance?: { readonly workingDays: number; readonly minutes: number } } }
 }
 
 export type MeasuringDocument = DiagnosedFixture & Readonly<Record<string, unknown>>
 
 /** @purity non-pure */
 export function measuringDocument(): MeasuringDocument {
-  return JSON.parse(readFileSync('tests/fixtures/measuring-document.json', 'utf8')) as MeasuringDocument
+  return heldDocumentOf(JSON.parse(readFileSync('tests/fixtures/measuring-document.json', 'utf8'))) as MeasuringDocument
 }
 
 const MINUTES_PER_DAY = 1440
@@ -297,7 +298,7 @@ export function seededDocument(seed: number): DiagnosedFixture {
     taskGroups: groups,
   }
   return pick.chance(0.3)
-    ? { scheduleData, documentSettings: { delayDiagnosisSettings: { parentTaskProgressToleranceWorkingDays: pick.int(0, 5) } } }
+    ? { scheduleData, documentSettings: { delayDiagnosisSettings: { parentChildTaskProgressGapTolerance: { workingDays: pick.int(0, 5), minutes: 0 } } } }
     : { scheduleData }
 }
 

@@ -14,6 +14,7 @@ WHAT IS READ.
 - tools/grs-json-converter/alpha-to-beta.mjs: the value that recognizes an alpha file
   (ALPHA_SCHEMA_VERSION), and the module itself.
 - tools/grs-json-converter/early-beta-to-semver.mjs: step JCS-2, inlined like the alpha module.
+- tools/grs-json-converter/semver-1-to-2.mjs and relocate-settings-in-2.mjs: steps JCS-3 and JCS-4, inlined the same way.
 - docs/spec/_source/grs-document.schema.json: the grsJsonVersion of its one x-grsChanges row in the UTC instant form
   recognizes an early beta file (JCV-2), and the grsJsonVersion of its first row in the semver form recognizes a
   GRS JSON 1.0.0 file (JCV-3). When the ledger cannot name those values the build stops instead of guessing (JCR-3).
@@ -47,7 +48,8 @@ ALPHA_MODULE = os.path.join(HERE, 'alpha-to-beta.mjs')
 MODULES = [os.path.join(HERE, 'mspdi-read-omissions.mjs'), os.path.join(HERE, 'mspdi-omissions.mjs'),
            os.path.join(HERE, 'schedule-import-omission.mjs'), ALPHA_MODULE,
            os.path.join(HERE, 'early-beta-to-semver.mjs'),
-           os.path.join(HERE, 'semver-1-to-2.mjs'), os.path.join(HERE, 'grs-json-versions.mjs')]
+           os.path.join(HERE, 'semver-1-to-2.mjs'), os.path.join(HERE, 'relocate-settings-in-2.mjs'),
+           os.path.join(HERE, 'grs-json-versions.mjs')]
 SCHEMA = os.path.join(ROOT, 'docs', 'spec', '_source', 'grs-document.schema.json')
 VERSIONS_OUT = os.path.join(HERE, 'grs-json-versions.json')
 PAGE_OUT = os.path.join(ROOT, 'docs', 'grs-json-converter', 'index.html')

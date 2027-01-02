@@ -19,6 +19,7 @@ import {
   type SessionEvent,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { FakeText, selfAndDescendants, stage, type FakeElement, type FakeNode } from '../fixtures/fake-browser'
+import { heldDocumentOf } from '../fixtures/grs-json-file-document'
 import { specTable, unbroken } from './spec-table'
 
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
@@ -43,9 +44,9 @@ const DATE_COLUMNS = specTable('T-331')
   .rows.filter((row) => (row.by['フィルター'] ?? '').includes('いつから'))
   .map((row) => [row.id, row.by['表'] === 'コメントボックス' ? 'commentBoxes' : 'tasks'] as const)
 
-const TEMPLATE = JSON.parse(
+const TEMPLATE = heldDocumentOf(JSON.parse(
   readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as { readonly scheduleData: unknown }
+)) as { readonly scheduleData: unknown }
 const SCHEDULE = TEMPLATE.scheduleData as Schedule
 const CANVAS: ScreenRect = { x: 0, y: 56, width: 1000, height: 600 }
 

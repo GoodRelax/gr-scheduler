@@ -437,9 +437,9 @@ describe('GoodRelax Scheduler Command Line Interface writes no fix without the s
     ]
     const plan = documentOf(spans)
     plan['scheduleData'].project.statusDate = '2027-05-01T00:00:00'
-    for (const group of plan['scheduleData'].taskGroups.slice(1)) {
-      Object.assign(group, { parentTaskGroupId: plan['scheduleData'].taskGroups[0].id, showMode: 'shown' })
-    }
+    const [parent, ...children] = plan['scheduleData'].taskGroupTree
+    plan['scheduleData'].taskGroupTree = [{ ...parent, children }]
+    plan['documentSettings'].taskGroupDisplaySettings = children.map((child: Loose) => ({ ...child, showMode: 'shown' }))
     return plan
   }
 

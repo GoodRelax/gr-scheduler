@@ -313,7 +313,8 @@ function convertOne(file, run) {
   }
   const source = table.versions[found.index]
   // JCR-30: a newer minor or patch of the same major (JCR-28) is reported by its own grsJsonVersion.
-  if (found.index === targetIndex) return { kind: 'skipped', text: `${file}: already ${found.value === target.value ? target.name : found.value}` }
+  // JCR-54: a file with the places before the release of 2.0.0 is converted, not skipped.
+  if (found.index === targetIndex && found.isBeforeRelocation !== true) return { kind: 'skipped', text: `${file}: already ${found.value === target.value ? target.name : found.value}` }
   if (found.index > targetIndex) {
     return failed(`the file is ${source.name}, which is newer than ${target.name}; conversion to an older version is not offered`)
   }

@@ -36,6 +36,8 @@ import {
 // Why: CR-954 (AV-22) took the table number out of the failure texts, so only that prefix left the 16 records of a stopped diagnosis.
 // Why: CR-958 (IMPS-767, BGQA148 question 2 = a) reads a date-only finish at the default finish time; 40 seed digests were recorded again, each
 // answer that moved is in cr-958-moved-delay-reports.json. The measuring records, whose texts all hold a time, did not move.
+// Why: CR-1003 (VS-6, BGQA193 question 1) compares progress points as instants and holds the allowed amount as days and minutes. The old and the
+// new code answered every document here alike but for the VS-6 findings; each one that moved is in cr-1003-moved-delay-reports.json.
 interface MeasuringRecords {
   readonly statusDateShiftedByDays: Readonly<Record<string, string>>
   readonly fixRows: { readonly noneChecked: string; readonly everyRowChecked: string }
@@ -46,6 +48,7 @@ interface DigestRecords {
   readonly seeds: Readonly<Record<string, string>>
   readonly seedsBeforeCr940: Readonly<Record<string, string>>
   readonly seedsBeforeCr958: Readonly<Record<string, string>>
+  readonly seedsBeforeCr1003: Readonly<Record<string, string>>
 }
 
 interface MovedAnswer { readonly what: string; readonly before: string; readonly after: string; readonly reason: readonly string[] }
@@ -59,6 +62,10 @@ const MOVED_RECORDS = JSON.parse(readFileSync('tests/fixtures/cr-940-moved-delay
 interface MovedAgainRecords { readonly seeds: readonly { readonly seed: number; readonly moves: readonly Omit<MovedAnswer, 'reason'>[] }[] }
 
 const MOVED_BY_CR958 = JSON.parse(readFileSync('tests/fixtures/cr-958-moved-delay-reports.json', 'utf8')) as MovedAgainRecords
+
+const MOVED_BY_CR1003 = JSON.parse(readFileSync('tests/fixtures/cr-1003-moved-delay-reports.json', 'utf8')) as MovedAgainRecords
+
+const VS_6_ANSWER = /^finding T\d+ parentProgressPointOutsideLeafDescendants$/
 
 const digestOf = (text: string): string => createHash('sha256').update(text).digest('hex')
 
@@ -222,12 +229,15 @@ describe('IMPS-2066 -- the Delay Diagnosis report is the report built without th
       const document = seededDocument(seed)
       const answers = answersOf(outcomeOf(document))
       const movedAgain = new Map(MOVED_BY_CR958.seeds.find((one) => one.seed === seed)?.moves.map((one) => [one.what, one]))
+      const movedLast = new Map(MOVED_BY_CR1003.seeds.find((one) => one.seed === seed)?.moves.map((one) => [one.what, one]))
       expect(moves.length, `premise: seed ${seed} records a move`).toBeGreaterThan(0)
       for (const one of moves) {
         expect(one.before, `seed ${seed} ${one.what}: premise`).not.toBe(one.after)
         const again = movedAgain.get(one.what)
         expect(again?.before ?? one.after, `seed ${seed} ${one.what}: CR-958 moves the answer CR-940 left`).toBe(one.after)
-        expect(answers.get(one.what) ?? '-', `seed ${seed} ${one.what}`).toBe(again?.after ?? one.after)
+        const last = movedLast.get(one.what)
+        expect(last?.before ?? one.after, `seed ${seed} ${one.what}: CR-1003 moves the answer CR-940 left`).toBe(one.after)
+        expect(answers.get(one.what) ?? '-', `seed ${seed} ${one.what}`).toBe(last?.after ?? again?.after ?? one.after)
         expect(reasonOf(document.scheduleData, one), `seed ${seed} ${one.what}`).toEqual(one.reason)
         expect(one.reason.length, `seed ${seed} ${one.what}: a reason`).toBeGreaterThan(0)
       }
@@ -241,7 +251,7 @@ describe('IMPS-2066 -- the Delay Diagnosis report is the report built without th
     const isDateOnly = (text: string | null | undefined): boolean => typeof text === 'string' && text.length === 10
     const holdsDateOnlyFinish = (seed: number): boolean => (seededDocument(seed).scheduleData.tasks ?? []).some((task) =>
       [task.finish, task.actualFinish, task.actualStop, ...(task.milestone === true ? [task.start, task.actualStart, task.plannedResume] : [])].some(isDateOnly))
-    const moved = SEEDS.filter((seed) => DIGEST_RECORDS.seeds[String(seed)] !== DIGEST_RECORDS.seedsBeforeCr958[String(seed)])
+    const moved = SEEDS.filter((seed) => DIGEST_RECORDS.seedsBeforeCr1003[String(seed)] !== DIGEST_RECORDS.seedsBeforeCr958[String(seed)])
     expect(MOVED_BY_CR958.seeds.map((one) => one.seed)).toEqual(moved)
     expect(moved.filter((seed) => !holdsDateOnlyFinish(seed))).toEqual([])
     for (const { seed, moves } of MOVED_BY_CR958.seeds) {
@@ -251,6 +261,21 @@ describe('IMPS-2066 -- the Delay Diagnosis report is the report built without th
         expect(one.before, `seed ${seed} ${one.what}: premise`).not.toBe(one.after)
         expect(answers.get(one.what) ?? '-', `seed ${seed} ${one.what}`).toBe(one.after)
         expect(one.what.startsWith('delay '), `seed ${seed} ${one.what}: no late day moves`).toBe(false)
+      }
+    }
+  })
+
+  // Spec: VS-6, IMPS-571
+  it('Given the seeded documents whose digest differs from its record before CR-1003 When the delay is diagnosed Then each moved answer is the recorded one, and every one is a VS-6 finding', () => {
+    const moved = SEEDS.filter((seed) => DIGEST_RECORDS.seeds[String(seed)] !== DIGEST_RECORDS.seedsBeforeCr1003[String(seed)])
+    expect(MOVED_BY_CR1003.seeds.map((one) => one.seed)).toEqual(moved)
+    for (const { seed, moves } of MOVED_BY_CR1003.seeds) {
+      const answers = answersOf(outcomeOf(seededDocument(seed)))
+      expect(moves.length, `premise: seed ${seed} records a move`).toBeGreaterThan(0)
+      for (const one of moves) {
+        expect(one.what, `seed ${seed}`).toMatch(VS_6_ANSWER)
+        expect(one.before, `seed ${seed} ${one.what}: premise`).not.toBe(one.after)
+        expect(answers.get(one.what) ?? '-', `seed ${seed} ${one.what}`).toBe(one.after)
       }
     }
   })

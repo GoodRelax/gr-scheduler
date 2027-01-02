@@ -33,9 +33,6 @@
    "isProgressLineVisible": false,
    "isDateGridLinesVisible": false,
    "isTaskGroupGridLinesVisible": true
-  },
-  "delayDiagnosisSettings": {
-   "parentTaskProgressToleranceWorkingDays": 1
   }
  },
  "scheduleData": {
@@ -46,6 +43,12 @@
   "importedTopTaskOutlineLevel": 1,
   "documentMergeCount": 0,
   "highestIssuedUid": 0,
+  "delayDiagnosisSettings": {
+   "parentChildTaskProgressGapTolerance": {
+    "workingDays": 1,
+    "minutes": 0
+   }
+  },
   "project": {
    "calendarUid": 1,
    "weekStartDay": 1

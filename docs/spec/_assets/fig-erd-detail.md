@@ -28,6 +28,7 @@ erDiagram
         整数 importedTopTaskOutlineLevel "Consume・0 以上"
         整数 documentMergeCount "GRS・0 以上"
         整数 highestIssuedUid "GRS・0〜2147483647"
+        オブジェクト delayDiagnosisSettings "GRS"
         Project project "GRS"
         Calendar[] calendars "GRS"
         オブジェクトの配列 passthroughCalendars "Carry"
@@ -37,6 +38,7 @@ erDiagram
         オブジェクトの配列 passthroughResources "Carry"
         Assignment[] assignments "GRS"
         オブジェクトの配列 passthroughAssignments "Carry"
+        TaskGroupTreeNode[] taskGroupTree "GRS"
         TaskGroup[] taskGroups "GRS"
         BaselineTask[] baselineTasks "Consume"
         HighlightBox[] highlightBoxes "GRS"
@@ -234,6 +236,10 @@ erDiagram
         Paint fill "GRS"
         Stroke stroke "GRS"
     }
+    TaskGroupTreeNode {
+        文字列 **taskGroupId** FK "GRS・UUID"
+        TaskGroupTreeNode[] children "GRS"
+    }
     TaskGroupStyle {
         TaskGroupColor color "GRS"
     }
@@ -271,6 +277,7 @@ erDiagram
     LeaderTarget }o--o| Task : "タスクに吸着した線先（taskUid）"
     LeaderTarget }o--o| HighlightBox : "ハイライトボックスに吸着した線先（highlightBoxId）"
     CommentBox ||--|| LeaderTarget : "コメントボックスの線先（leaderTarget に入れ子）"
+    TaskGroupTreeNode ||--|| TaskGroup : "木の要素が指すタスクグループ。ファイルだけが持つ（IMPS-2435）"
     Project ||--o| Passthrough : "grs.passthrough の中身"
     Calendar ||--o| Passthrough : "grs.passthrough の中身"
     WeekDay ||--o| Passthrough : "grs.passthrough の中身"
@@ -290,7 +297,7 @@ erDiagram
 | 行 ID | 名前 | 何を表すか | 鍵 | `MSPDI` へエクスポートするか | `passthrough` の器 | traces |
 | --- | --- | --- | --- | --- | --- | --- |
 | ET-20 | `ScheduleDocument` | GRS JSON の 1 ファイル。根の鍵の並びと必須を持つ | — （1 ファイルに 1 つ） | **エクスポートしない** | — | FR-024, FR-073 |
-| ET-21 | `ScheduleData` | スケジュールデータ。頭の値、MSPDI と同じ 5 つのリスト、通過のリスト、GRS だけの 4 つのリスト | — （文書に 1 つしか無い） | **エクスポートしない** | — | FR-021, FR-024 |
+| ET-21 | `ScheduleData` | スケジュールデータ。頭の値、MSPDI と同じ 5 つのリスト、通過のリスト、GRS だけの 5 つのリスト | — （文書に 1 つしか無い） | **エクスポートしない** | — | FR-021, FR-024 |
 | ET-1 | `Project` | プロジェクトの基本情報と、文書ぜんたいに掛かるカレンダーの既定 | — （文書に 1 つしか無い。`uid` は主キーにしない） | エクスポートする | あり | FR-024, FR-074 |
 | ET-6 | `Calendar` | カレンダー 1 つ。稼働日と非稼働日を決める | `uid` | エクスポートする | あり | FR-054, FR-088 |
 | ET-7 | `WeekDay` | 曜日ごとの稼働の定め（弱エンティティ） | 親のカレンダー ＋ 配列の位置 | エクスポートする | あり | FR-054, FR-088 |
@@ -328,6 +335,7 @@ erDiagram
 | ET-37 | `Stroke` | 枠線。色と不透明度と太さ | — | **エクスポートしない** | — | FR-007 |
 | ET-38 | `ShapeStyle` | 図形の塗りと枠線 | — | **エクスポートしない** | — | FR-007 |
 | ET-11 | `TaskStyle` | タスクの見せ方。形と塗りと枠線。タスクの `grs.style` に入れ子で持つ | — | **エクスポートしない** | — | FR-007, FR-083 |
+| ET-44 | `TaskGroupTreeNode` | タスクグループの木の 1 つの要素。タスクグループの ID と、子のタスクグループだけを持つ | — | **エクスポートしない** | — | FR-004 |
 | ET-39 | `TaskGroupStyle` | タスクグループの見せ方（色） | — | **エクスポートしない** | — | FR-042 |
 | ET-40 | `HighlightBoxStyle` | ハイライトボックスの見せ方（角の丸み・塗り・枠線） | — | **エクスポートしない** | — | FR-322 |
 | ET-41 | `CommentBoxStyle` | コメントボックスの見せ方（塗り・枠線・字） | — | **エクスポートしない** | — | FR-324 |
@@ -364,6 +372,7 @@ erDiagram
 | RL-33 | `LeaderTarget` | `Task` | 0..n ─ 0..1 | タスクに吸着した線先（`taskUid`） |
 | RL-34 | `LeaderTarget` | `HighlightBox` | 0..n ─ 0..1 | ハイライトボックスに吸着した線先（`highlightBoxId`） |
 | RL-35 | `CommentBox` | `LeaderTarget` | 1 ─ 1 | コメントボックスの線先（`leaderTarget` に入れ子） |
+| RL-36 | `TaskGroupTreeNode` | `TaskGroup` | 1 ─ 1 | 木の要素が指すタスクグループ。ファイルだけが持つ（`IMPS-2435`） |
 | RL-23 | `Project` | `Passthrough` | 1 ─ 0..1 | MSPDI の値のうち GRS が使わないものの置き場（`grs.passthrough`） |
 | RL-26 | `Calendar` | `Passthrough` | 1 ─ 0..1 | MSPDI の値のうち GRS が使わないものの置き場（`grs.passthrough`） |
 | RL-27 | `WeekDay` | `Passthrough` | 1 ─ 0..1 | MSPDI の値のうち GRS が使わないものの置き場（`grs.passthrough`） |
@@ -394,12 +403,13 @@ erDiagram
 | AT-139 | `ScheduleData` | `importedTopTaskOutlineLevel` | 整数（0 以上） | 可 | — | Consume | — | インポートしたファイルのタスクが`OutlineLevel` を数え始める数（`FR-021`。プロジェクトの要約タスクは数えない —— 表 T-265 の `MR-4`）。エクスポートはこの数から書く。**既定は `1`** |
 | AT-21 | `ScheduleData` | `documentMergeCount` | 整数（0 以上） | 可 | — | GRS | — | GRS は GRS JSON または MSPDI のファイルをスケジュール文書に合流させた回数を記録する。GRS は、ファイルを開いてスケジュール文書を置き換えた回数を数えない。**既定は `0`** |
 | AT-20 | `ScheduleData` | `highestIssuedUid` | 整数（0〜2147483647） | 可 | — | GRS | — | 発番済みの `uid` の最大値。`GRS` は、複製（`FR-033`）の `uid` も `highestIssuedUid` に従って採る。ファイルにキーが無いときと、値がファイルの `uid` の最大より小さいときの読み方は、表 T-239 の `IMPS-2391` が持つ |
+| AT-246 | `ScheduleData` | `delayDiagnosisSettings` | オブジェクト | 可 | — | GRS | — | 遅延診断の設定（`_assets/tbl-settings.md` の `S-633`・`S-487`・`S-674`・`S-675`）。診断の結果を決める値なので、見せ方の群ではなくスケジュールデータの群に書く。GRS の中では文書設定が同じ値を持つ（`IMPS-2439`） |
 | AT-180 | `ScheduleData` | `project` | `Project` | 可 | — | GRS | — | プロジェクト（1 件）。scheduleData.project は、プロジェクト全体の値だけを持つ。MSPDI のリスト（calendars, tasks, resources, assignments）は、MSPDI のように project の中に入らず、scheduleData の中で project と並ぶ |
 | AT-181 | `ScheduleData` | `calendars` | `Calendar[]` | 否 | — | GRS | — | カレンダーを 1 つ以上書く。GRS が稼働日を数えるカレンダーは、dayWorking が true の weekDays の項目を 1 つ以上持たなければならない。どちらかの決まりを破る GRS JSON ファイルを、GRS は開かない。GRS は、project.calendarUid が指すカレンダーのほかのカレンダーを、MSPDI へ書き戻すためだけに持つ |
 | AT-182 | `ScheduleData` | `passthroughCalendars` | オブジェクトの配列 | 可 | — | Carry | — | GRS がカレンダーにしない MSPDI の要素 |
 | AT-183 | `ScheduleData` | `passthroughCalendars.precedingCalendarUid` | 整数（`Uid`） | 可 | FK | Carry | — | 前にある、いちばん近いカレンダーの uid（先頭では書かない）。MSPDI でこの要素より前にある、calendars[] の中のいちばん近いカレンダーの uid。キーが無いと、その要素は先頭に来る。値が等しいときは、配列の順を保つ |
 | AT-184 | `ScheduleData` | `passthroughCalendars.mspdiElement` | `MspdiElement` | 否 | — | Carry | — | MSPDI の要素（構造と名のまま） |
-| AT-185 | `ScheduleData` | `tasks` | `Task[]` | 可 | — | GRS | — | タスク。スケジュールのタスク。各項目は 1 つのタスクか 1 つのマイルストーンである。WBS の中の位置は、この配列の順ではなく、parentTaskUid と siblingIndex が決める。GRS は、GRS JSON ファイルを開くとき、どのタスクの start と finish も書かれたとおりに保つ。GRS は、親タスクの日付を子タスクから計算せず、predecessorLinks に合わせてタスクを動かさない |
+| AT-185 | `ScheduleData` | `tasks` | `Task[]` | 可 | — | GRS | — | タスク。スケジュールのタスク。各項目は 1 つのタスクか 1 つのマイルストーンである。親タスクは parentTaskUid が決め、親タスクが同じタスクは、配列に書いた順に上から並ぶ。GRS は、GRS JSON ファイルを開くとき、どのタスクの start と finish も書かれたとおりに保つ。GRS は、親タスクの日付を子タスクから計算せず、predecessorLinks に合わせてタスクを動かさない |
 | AT-186 | `ScheduleData` | `passthroughTasks` | オブジェクトの配列 | 可 | — | Carry | — | passthroughTasks は、プロジェクトの要約タスクのように tasks[] に入らない MSPDI の Task 要素を持つ。 |
 | AT-187 | `ScheduleData` | `passthroughTasks.precedingTaskUid` | 整数（`Uid`） | 可 | FK | Carry | — | 前にある、いちばん近いタスクの uid（先頭では書かない）。MSPDI でこの要素より前にある、tasks[] の中のいちばん近いタスクの uid。キーが無いと、その要素は先頭に来る。値が等しいときは、配列の順を保つ |
 | AT-188 | `ScheduleData` | `passthroughTasks.mspdiElement` | `MspdiElement` | 否 | — | Carry | — | MSPDI の要素（構造と名のまま） |
@@ -411,7 +421,8 @@ erDiagram
 | AT-194 | `ScheduleData` | `passthroughAssignments` | オブジェクトの配列 | 可 | — | Carry | — | passthroughAssignments は、assignments[] に入らない MSPDI の Assignment 要素を持つ。例えば、プロジェクトの要約タスクを指す Assignment 要素が入る。GRS は、ResourceUID に -65535 を持つ Assignment 要素を、読み込む時に消す。MSPDI では -65535 が担当なしを表す。 |
 | AT-195 | `ScheduleData` | `passthroughAssignments.precedingAssignmentUid` | 整数（`Uid`） | 可 | FK | Carry | — | 前にある、いちばん近い割当の uid（先頭では書かない）。MSPDI でこの要素より前にある、assignments[] の中のいちばん近い割当の uid。キーが無いと、その要素は先頭に来る。値が等しいときは、配列の順を保つ |
 | AT-196 | `ScheduleData` | `passthroughAssignments.mspdiElement` | `MspdiElement` | 否 | — | Carry | — | MSPDI の要素（構造と名のまま） |
-| AT-197 | `ScheduleData` | `taskGroups` | `TaskGroup[]` | 否 | — | GRS | — | タスクグループ。タスクグループはチャートの 1 行（タスクグループレーン）で、GRS は grs.taskGroupId でそのタスクグループを指すタスクを、すべてその行に描く。タスクグループは、WBS のタスクの親子とは別の、自分の木を作る。この配列は深さ優先で並べる。タスクグループを 1 つ以上書く。タスクグループの入れ子は深さ 5 までで、一番上のタスクグループを深さ 1 と数える。タスクグループが無いか、深さ 5 より深いタスクグループを持つ GRS JSON ファイルを、GRS は開かない |
+| AT-245 | `ScheduleData` | `taskGroupTree` | `TaskGroupTreeNode[]` | 否 | — | GRS | — | タスクグループの木。1 つの要素が 1 つのタスクグループで、taskGroupId でタスクグループを指し、children に子のタスクグループを入れ子で持つ。書いた順が、スケジュールキャンバスの上からの順である。taskGroups の全部の id を、木のどこかに 1 度ずつ書く。入れ子は深さ 5 までで、一番上の要素を深さ 1 と数える。どれかの決まりを破る GRS JSON ファイルを、GRS は開かない。GRS の中では `TaskGroup.parentTaskGroupId` と `TaskGroup.siblingIndex` が同じ意味を持つ（`IMPS-2435`） |
+| AT-197 | `ScheduleData` | `taskGroups` | `TaskGroup[]` | 否 | — | GRS | — | タスクグループ。タスクグループはチャートの 1 行（タスクグループレーン）で、GRS は grs.taskGroupId でそのタスクグループを指すタスクを、すべてその行に描く。タスクグループの上下と入れ子は、taskGroups の順ではなく、taskGroupTree が持つ。タスクグループを 1 つ以上書く。タスクグループの無い GRS JSON ファイルを、GRS は開かない |
 | AT-198 | `ScheduleData` | `baselineTasks` | `BaselineTask[]` | 可 | — | Consume | `Task/Baseline` | 前回予定はタスクの以前の開始と終了を持つ。GRS は前回予定を現在の予定と比べる。GRS は前回予定の日付を、MSPDI で対応する各タスクの Baseline 番号 0 に対応付ける（`FR-015`）。GRS は前回予定を置き換える前に利用者に確認する。GRS は同じ uid の現在のタスクの形で前回予定輪郭を描く。 |
 | AT-199 | `ScheduleData` | `highlightBoxes` | `HighlightBox[]` | 可 | — | GRS | — | ハイライトボックス。ハイライトボックスは、タスクグループレーンズの中で、タスクグループの範囲にわたって日の範囲を示す矩形である |
 | AT-200 | `ScheduleData` | `commentBoxes` | `CommentBox[]` | 可 | — | GRS | — | コメントボックス。タスクグループレーンズの中のコメントボックス。各コメントボックスの引出し線は、タスク、ハイライトボックス、または何にも付かない点を指す |
@@ -475,7 +486,7 @@ erDiagram
 | AT-207 | `Task` | `hyperlinkAddress` | 文字列（1〜2048 字） | 可 | — | Own | `Task/HyperlinkAddress` | リンク先の URL |
 | AT-32 | `Task` | `notes` | 文字列（1〜65535 字） | 可 | — | Own | `Task/Notes` | 備考 |
 | AT-25 | `Task` | `parentTaskUid` | 整数（`Uid`） | 可 | FK | Consume | — | 親タスク。交換相手には対応要素が無く、深さと出現順から起こす |
-| AT-26 | `Task` | `siblingIndex` | 整数（0 以上） | 可 | — | Consume | — | 兄弟の中で何番目か（0 から）。GRS は 0, 1, 2 と隙間なく書き、小さい値から先に読み、同じ値なら配列の順を保つ。siblingIndex の無い兄弟は、その後ろに配列の順で並ぶ |
+| AT-26 | `Task` | `siblingIndex` | 整数（0 以上） | 可 | — | Consume | — | 兄弟の中で何番目か（0 から）。GRS は、値の小さいタスクから上に並べ、同じ値なら配列の順を保ち、siblingIndex の無い兄弟を最後に配列の順で並べる。GRS の中だけが持ち、ファイルには書かない。GRS は、ファイルを読むときに tasks の順から 0, 1, 2 と隙間なく作る（`IMPS-2435`） |
 | AT-208 | `Task` | `grs` | オブジェクト | 否 | — | GRS | — | タスクに付く GRS の値 |
 | AT-40 | `Task` | `grs.startSlopeElapsedMinutes` | 整数（0 以上） | 可 | — | Consume | `Task/ExtendedAttribute` | startSlopeElapsedMinutes は開始のスロープの経過時間を分で表す。GRS は予定バーの開始の端を内側へ、開始から終了の向きに傾け、スケジュールを変えずに確定していない開始を示す。経過時間は夜、週末、休日も含み、1 日は 1440 分になる。startSlopeElapsedMinutes と finishSlopeElapsedMinutes の和は、start から finish までの経過時間を分で数えた値を超えてはならない。GRS は矩形と矢羽根にだけスロープを描く。開始にスロープが無いとき、書き手はキーを省く。矢羽根では、0 が平らな開始の端を表し、キーの省略が通常のくぼみを表す。 |
 | AT-41 | `Task` | `grs.finishSlopeElapsedMinutes` | 整数（0 以上） | 可 | — | Consume | `Task/ExtendedAttribute` | finishSlopeElapsedMinutes は終了のスロープの経過時間を分で表す。GRS は予定バーの終了の端を内側へ、終了から開始の向きに傾け、スケジュールを変えずに確定していない終了を示す。startSlopeElapsedMinutes の規則は finishSlopeElapsedMinutes にも当てはまる。矢羽根では、0 が平らな終了の端を表し、キーの省略が通常の先端を表す。 |
@@ -509,15 +520,15 @@ erDiagram
 | AT-95 | `Assignment` | `grs.passthrough` | `Passthrough` | 否 | — | Carry | — | 持ち越した MSPDI の値 |
 | AT-51 | `TaskGroup` | `id` | 文字列（UUID） | 否 | PK | GRS | — | タスクグループの識別子 |
 | AT-53 | `TaskGroup` | `name` | 文字列（1〜512 字） | 可 | — | GRS | — | タスクグループ名 |
-| AT-52 | `TaskGroup` | `parentTaskGroupId` | 文字列（UUID） | 可 | FK | GRS | — | 親のタスクグループ（最上位では書かない）。キーが無いとき、そのタスクグループは最上位のタスクグループ（深さ 1）である。深さの上限は 5 である |
-| AT-55 | `TaskGroup` | `siblingIndex` | 整数（0 以上） | 可 | — | GRS | — | 兄弟の中で何番目か（0 から）。GRS は、値の小さいタスクグループから上に並べる。siblingIndex の無いタスクグループは、その後ろに配列の順で並ぶ |
+| AT-52 | `TaskGroup` | `parentTaskGroupId` | 文字列（UUID） | 可 | FK | GRS | — | 親のタスクグループ（最上位では持たない）。キーが無いとき、タスクグループは最上位のタスクグループ（深さ 1）である。深さの上限は 5 である。GRS の中と命令だけが持ち、ファイルでは `ScheduleData.taskGroupTree` が親子を持つ（`IMPS-2435`） |
+| AT-55 | `TaskGroup` | `siblingIndex` | 整数（0 以上） | 可 | — | GRS | — | 兄弟の中で何番目か（0 から）。GRS は、値の小さいタスクグループから上に並べ、同じ値なら配列の順を保ち、siblingIndex の無い兄弟を最後に配列の順で並べる。GRS の中と命令だけが持ち、ファイルでは `ScheduleData.taskGroupTree` に書いた順が上からの順である（`IMPS-2435`） |
 | AT-58 | `TaskGroup` | `style` | `TaskGroupStyle` | 可 | — | GRS | — | 見た目（型 TaskGroupStyle）。style が無いとき、GRS はタスクグループレーンに色を付けない |
-| AT-59 | `TaskGroup` | `minHeightPx` | 整数（1 以上） | 可 | — | GRS | — | タスクグループの最小の高さ。表示の倍率 100 のときの画面の px（縦のズームでは伸び縮みしない）。描くときに掛ける比は `FR-039` の 表 T-252 の `DS-13`、欄の出し方は `FR-042` の 表 T-338 が持つ |
+| AT-59 | `TaskGroup` | `minHeightPx` | 整数（1 以上） | 可 | — | GRS | — | タスクグループの最小の高さ。表示の倍率 100 のときの画面の px（縦のズームでは伸び縮みしない）。描くときに掛ける比は `FR-039` の 表 T-252 の `DS-13`、欄の出し方は `FR-042` の 表 T-338 が持つ。ファイルでは `documentSettings.taskGroupDisplaySettings`（`_assets/tbl-settings.md` の `S-673`）が持つ |
 | AT-54 | `TaskGroup` | `representativeTaskUid` | 整数（`Uid`） | 可 | FK | GRS | — | この帯を代表する WBS のタスク。このタスクグループが代表する WBS のタスクの uid |
 | AT-214 | `TaskGroup` | `hyperlinkAddress` | 文字列（1〜2048 字） | 可 | — | GRS | — | リンク先の URL |
 | AT-215 | `TaskGroup` | `hyperlink` | 文字列（1〜512 字） | 可 | — | GRS | — | リンクのタイトル。タスクグループのリンクのタイトルで、アドレスではない |
-| AT-153 | `TaskGroup` | `showMode` | 列挙（4 値） | 可 | — | GRS | — | この帯を出すかの意図（書かなければ automatic。hidden と hiddenUntilZoomIn は配下も隠す）。このタスクグループについて人が望むこと。"shown": 祖先がこのタスクグループを隠さない限り、GRS はどの深さでもこのタスクグループを描く。"hidden": GRS はこのタスクグループと配下のすべてのタスクグループを隠す。"automatic": GRS は、automaticallyShownDepth、ピン、見えている配下のタスクグループへの道から決める。"hiddenUntilZoomIn": 次の縦のズームインまで、GRS はこのタスクグループと配下のすべてのタスクグループを隠す。⭐ GRS は、この鍵を文書が持つとおりにエクスポートする —— 鍵の無い帯はエクスポートしても鍵を持たず（鍵が無いことが automatic を言う。値の無い鍵は書かない）、編集が値を書いた帯は automatic も値のまま書く。**既定は `'automatic'`** |
-| AT-144 | `TaskGroup` | `allowedEditorIds` | 文字列の配列（1 つ以上。各 1〜512 字） | 可 | — | GRS | — | タスクグループの編集を許したユーザーとグループの ID。例はメールアドレス。ユーザー本人か、ユーザーが所属するグループが allowedEditorIds に入っているときだけ、ユーザーは、タスクグループと、タスクグループに載るタスクと、allowedEditorIds を編集できる。allowedEditorIds が無ければ、だれでも編集できる。現在の版の GRS は、使っている人がだれかを確かめられないので、タスクグループが allowedEditorIds を持つ間、どのユーザーの編集も（allowedEditorIds に入っているユーザーの編集も）、どの AI の編集も断る。行の高さの下限（minHeightPx）、順番、親は、例外としてだれでも変えられる |
+| AT-153 | `TaskGroup` | `showMode` | 列挙（4 値） | 可 | — | GRS | — | この帯を出すかの意図（書かなければ automatic。hidden と hiddenUntilZoomIn は配下も隠す）。このタスクグループについて人が望むこと。"shown": 祖先がこのタスクグループを隠さない限り、GRS はどの深さでもこのタスクグループを描く。"hidden": GRS はこのタスクグループと配下のすべてのタスクグループを隠す。"automatic": GRS は、automaticallyShownDepth、ピン、見えている配下のタスクグループへの道から決める。"hiddenUntilZoomIn": 次の縦のズームインまで、GRS はこのタスクグループと配下のすべてのタスクグループを隠す。⭐ ファイルでは `documentSettings.taskGroupDisplaySettings`（`_assets/tbl-settings.md` の `S-673`）が持つ。ファイルは automatic を持たない —— 指定が無いことが automatic を表す。命令の automatic は「指定を消す」を意味する（`IMPS-2436`）。**既定は `'automatic'`** |
+| AT-144 | `TaskGroup` | `allowedEditorIds` | 文字列の配列（1 つ以上。各 1〜512 字） | 可 | — | GRS | — | タスクグループの編集を許したユーザーとグループの ID。例はメールアドレス。ユーザー本人か、ユーザーが所属するグループが allowedEditorIds に入っているときだけ、ユーザーは、タスクグループと、タスクグループに載るタスクと、allowedEditorIds を編集できる。allowedEditorIds が無ければ、だれでも編集できる。現在の版の GRS は、使っている人がだれかを確かめられないので、タスクグループが allowedEditorIds を持つ間、どのユーザーの編集も（allowedEditorIds に入っているユーザーの編集も）、どの AI の編集も断る。例外として、タスクグループを別の場所へ移すことと、行の見え方（表示の方法、高さの下限、ピン止め）を変えることは、だれでもできる |
 | AT-134 | `BaselineTask` | `uid` | 整数（`Uid`） | 否 | PK | Consume | `Task/UID` | 重ねる相手での識別子。**現在の文書のタスクとはこの一致で対応づける**（`FR-015`） |
 | AT-135 | `BaselineTask` | `name` | 文字列（1〜512 字） | 可 | — | GRS | — | タスク名 |
 | AT-136 | `BaselineTask` | `start` | 日時 | 否 | — | Consume | `Task/Baseline/Start` | 前回予定の開始 |
@@ -577,6 +588,8 @@ erDiagram
 | AT-101 | `TaskStyle` | `milestoneShape` | 列挙（15 値） | 可 | — | GRS | — | マイルストーンマークの形（マイルストーンのときだけ）。マイルストーンのタスクは必ず持ち、マイルストーンでないタスクは持たない（`Task` の `allOf`）。キーを持たないタスクをマイルストーンとして描くとき（表 T-339 の `BL-2`）、GRS は `'diamond'` で描く |
 | AT-102 | `TaskStyle` | `fill` | `Paint` | 可 | — | GRS | — | 塗り。予定バー（マイルストーンではマイルストーンマーク）の塗り。キーが無いと塗りは無い。fill か stroke か、両方を書く。fill も stroke も無いタスクを持つ GRS JSON ファイルを、GRS は開かない |
 | AT-103 | `TaskStyle` | `stroke` | `Stroke` | 可 | — | GRS | — | 縁。予定バーと実績バー（マイルストーンではマイルストーンマーク）の枠線 |
+| AT-247 | `TaskGroupTreeNode` | `taskGroupId` | 文字列（UUID） | 否 | FK | GRS | — | 要素が指すタスクグループの id |
+| AT-248 | `TaskGroupTreeNode` | `children` | `TaskGroupTreeNode[]` | 可 | — | GRS | — | すぐ下の子のタスクグループ。書いた順が上からの順である。子が無ければ、children を書かない |
 | AT-242 | `TaskGroupStyle` | `color` | `TaskGroupColor` | 否 | — | GRS | — | 帯の色 |
 | AT-122 | `HighlightBoxStyle` | `cornerRadiusPx` | 数値（0〜24） | 可 | — | GRS | — | 角の丸み。**既定は `0`** |
 | AT-146 | `HighlightBoxStyle` | `fill` | `Paint` | 否 | — | GRS | — | 塗り |

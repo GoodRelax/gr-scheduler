@@ -380,10 +380,10 @@ test.describe('CR-787: the properties panel opens at a width per content (FR-052
     expect(text, 'step 4: the first task start row').toMatch(/最初のタスクの開始日: \d{4}\/\d{2}\/\d{2}/)
     const label = await page.evaluate(() => {
       const panel = document.querySelector('[data-role="Properties Panel"]')!
-      const span = [...panel.querySelectorAll('span')].find((one) => one.textContent === '遅延診断時に親タスクの進捗の疑義を許す日数')!
+      const span = [...panel.querySelectorAll('span')].find((one) => one.textContent === '遅延診断時に親タスクの進捗の疑義を許す量')!
       return span.getBoundingClientRect().height / parseFloat(getComputedStyle(span).lineHeight)
     })
-    expect(Math.round(label), 'step 1: the parent-doubt days name takes two lines').toBe(2)
+    expect(Math.round(label), 'step 1: the parent-doubt amount name takes two lines').toBe(2)
 
     await page.locator('[data-two-line-choice="K-145:1"] button').first().click()
     await settle(page)

@@ -15,6 +15,7 @@ import { geometryFromLayout } from '../../src/entity/layout-engine/schedule-geom
 import { layoutFromSchedule } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
 import { regionsFromScreen } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { taskGroupDocument, taskOf } from '../unit/cr-541-stage'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 import { LANGUAGES, MARKED_WORDS, partWord, settingsPanel, withoutMarks } from './cr-754-stage'
 import { bare, specTable, unbroken } from './spec-table'
 
@@ -34,7 +35,7 @@ const uuidOf = (n: number): string => `00000000-0000-4000-8000-${String(n).padSt
 const HEX = /^#[0-9a-f]{6}$/i
 
 const decoded = (json: Loose): Document => {
-  const read = documentFromJson(JSON.stringify(json))
+  const read = documentFromJson(JSON.stringify(grsJsonFileOf(json)))
   if (!read.ok) throw new Error(`premise: the scene is GRS JSON, was ${JSON.stringify(read.faults).slice(0, 400)}`)
   return read.document
 }
@@ -172,7 +173,7 @@ describe(`CV-6 -- ${CV_6_PALETTE}`, () => {
         const svg = svgOf(decoded(sceneOf(name)), theme)
 
         it(`the file name ${name} is read`, () => {
-          expect(documentFromJson(JSON.stringify(sceneOf(name))).ok).toBe(true)
+          expect(documentFromJson(JSON.stringify(grsJsonFileOf(sceneOf(name)))).ok).toBe(true)
         })
 
         it(`${CV_6_FILL} -- the plan bar is filled with the fill cell`, () => {
@@ -214,23 +215,23 @@ describe(`FR-023 / IMPS-1316 -- ${IMPS_1316}: a palette name the frozen Color.na
   it.each(UNKNOWN)('a task fill named %s: the whole document is refused', (name) => {
     const json = sceneOf('red')
     json['scheduleData']['tasks'][0]['grs']['style']['fill']['color'] = palette(name)
-    expect(documentFromJson(JSON.stringify(json)).ok).toBe(false)
+    expect(documentFromJson(JSON.stringify(grsJsonFileOf(json))).ok).toBe(false)
   })
 
   it.each(UNKNOWN)('a task group colour named %s: the whole document is refused', (name) => {
     const json = sceneOf('red')
     json['scheduleData']['taskGroups'][0]['style'] = { color: palette(name) }
-    expect(documentFromJson(JSON.stringify(json)).ok).toBe(false)
+    expect(documentFromJson(JSON.stringify(grsJsonFileOf(json))).ok).toBe(false)
   })
 
   it.each(UNKNOWN)('a task outline named %s: the whole document is refused', (name) => {
     const json = sceneOf('red')
     json['scheduleData']['tasks'][0]['grs']['style']['stroke']['color'] = palette(name)
-    expect(documentFromJson(JSON.stringify(json)).ok).toBe(false)
+    expect(documentFromJson(JSON.stringify(grsJsonFileOf(json))).ok).toBe(false)
   })
 
   it('control: the same scene with an enum name is read', () => {
-    expect(documentFromJson(JSON.stringify(sceneOf('red'))).ok).toBe(true)
+    expect(documentFromJson(JSON.stringify(grsJsonFileOf(sceneOf('red')))).ok).toBe(true)
   })
 })
 
@@ -268,7 +269,7 @@ describe(`JDG-3294 -- ${JDG_3294_RN_5}`, () => {
   it('a file that still carries rulerFontSizePx and rulerHeightPx is read, shows no ruler row, and does not write the keys back', () => {
     const json = sceneOf('red')
     json['documentSettings'] = { ...json['documentSettings'], rulerFontSizePx: 30, rulerHeightPx: 90 }
-    const read = documentFromJson(JSON.stringify(json))
+    const read = documentFromJson(JSON.stringify(grsJsonFileOf(json)))
     expect(read.ok).toBe(true)
     if (!read.ok) return
     const settings = read.document.documentSettings as unknown as Loose

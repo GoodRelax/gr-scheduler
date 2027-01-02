@@ -17,6 +17,7 @@ import { editDocumentSettings } from '../../src/use-case/edit-document/edit-docu
 import { undoEdit } from '../../src/use-case/undo-edit/undo-edit'
 import { bare, specTable, unbroken } from '../contract/spec-table'
 import { SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 import { taskGroupDocument, taskOf } from './cr-541-stage'
 
 type Loose = Record<string, unknown>
@@ -47,12 +48,16 @@ function settingRow(id: string): SettingRow {
   return row
 }
 
-// Spec: S-487
-const S_487_DEFAULT = ((): number => {
-  const value = Number(settingRow('S-487').default?.num ?? Number.NaN)
-  if (!Number.isInteger(value)) throw new Error('settings.json holds no integer default for S-487')
+// Spec: S-487, S-674, S-675
+// Why: every case here allows whole working days; CR-1003 holds them beside the minutes, which stay 0.
+const wholeDefaultOf = (id: string): number => {
+  const value = Number(settingRow(id).default?.num ?? Number.NaN)
+  if (!Number.isInteger(value)) throw new Error(`settings.json holds no integer default for ${id}`)
   return value
-})()
+}
+const S_674_DEFAULT = wholeDefaultOf('S-674')
+const S_675_DEFAULT = wholeDefaultOf('S-675')
+const inDays = (workingDays: number): Loose => ({ workingDays, minutes: 0 })
 const S_487_KEY = (settingRow('S-487').key ?? '').replace(/`/g, '')
 
 // Spec: CM-111
@@ -93,20 +98,20 @@ interface Row {
 
 const rowUuidOf = (id: string): string => `65100000-0000-4000-8000-${id.replace(/[^0-9]/g, '').padStart(12, '0')}`
 
-const toleranceOf = (document: Document): number | undefined =>
-  document.documentSettings?.delayDiagnosisSettings?.parentTaskProgressToleranceWorkingDays
+const toleranceOf = (document: Document): unknown =>
+  document.documentSettings?.delayDiagnosisSettings?.parentChildTaskProgressGapTolerance
 
-function documentOf(rows: readonly Row[], tolerance: number = S_487_DEFAULT, statusDate: string = STATUS): Document {
+function documentOf(rows: readonly Row[], tolerance: number = S_674_DEFAULT, statusDate: string = STATUS): Document {
   const raw = taskGroupDocument(
     rows.map((row) => ({ id: rowUuidOf(row.id), parentId: row.parentId === null ? null : rowUuidOf(row.parentId) })),
   )
   raw.scheduleData.project.statusDate = statusDate
   raw.scheduleData.highestIssuedUid = 1000
-  raw.documentSettings.delayDiagnosisSettings = { parentTaskProgressToleranceWorkingDays: tolerance }
+  raw.documentSettings.delayDiagnosisSettings = { parentChildTaskProgressGapTolerance: inDays(tolerance) }
   raw.scheduleData.tasks = rows.flatMap((row) =>
     row.tasks.map((task) => ({ ...task, grs: { ...(task['grs'] as Loose), taskGroupId: rowUuidOf(row.id) } })),
   )
-  const decoded = documentFromJson(JSON.stringify(raw))
+  const decoded = documentFromJson(JSON.stringify(grsJsonFileOf(raw)))
   if (!decoded.ok) throw new Error(`the schedule does not decode: ${JSON.stringify(decoded.faults)}`)
   return decoded.document
 }
@@ -150,7 +155,7 @@ function withTolerance(document: Document, tolerance: number): Document {
     ...document,
     documentSettings: {
       ...settings,
-      delayDiagnosisSettings: { ...settings?.delayDiagnosisSettings, parentTaskProgressToleranceWorkingDays: tolerance },
+      delayDiagnosisSettings: { ...settings?.delayDiagnosisSettings, parentChildTaskProgressGapTolerance: inDays(tolerance) },
     },
   } as Document
 }
@@ -162,8 +167,8 @@ const C2 = 402
 const inProgress = (uid: number, name: string, start: string, finish: string, stop: string, extra: Loose = {}): Loose =>
   taskOf(uid, { name, start, finish, actualStart: start, actualStop: stop, ...extra })
 
-// Why: G's point is 05-06 (Thu, after its last day 05-05). The leaves' points are 05-12 (Wed) and 05-19 (Wed).
-// From 05-06 to 05-12 lie 4 working days (Thu, Fri, Mon, Tue) and 6 calendar days -- the weekend sits in the gap.
+// Why: G's point is the end of 05-05 (Wed). The leaves' points are the ends of 05-11 (Tue) and 05-18 (Tue).
+// From 05-05 to 05-11 lie 4 working days (Thu, Fri, Mon, Tue) and 6 calendar days -- the weekend sits in the gap.
 const LEFT_PARENT = (tolerance: number): Document =>
   documentOf(
     familyOf(inProgress(G, 'Parent', S(5, 3), F(5, 28), F(5, 5)), [
@@ -174,8 +179,8 @@ const LEFT_PARENT = (tolerance: number): Document =>
   )
 const LEFT_WORKING_DAYS = 4
 
-// Why: G's point is 05-20 (Thu). The leaves' points are 05-12 (Wed) and 05-13 (Thu).
-// From 05-13 to 05-20 lie 5 working days (Thu, Fri, Mon, Tue, Wed) and 7 calendar days.
+// Why: G's point is the end of 05-19 (Wed). The leaves' points are the ends of 05-11 (Tue) and 05-12 (Wed).
+// From 05-12 to 05-19 lie 5 working days (Thu, Fri, Mon, Tue, Wed) and 7 calendar days.
 const RIGHT_PARENT = (tolerance: number): Document =>
   documentOf(
     familyOf(inProgress(G, 'Parent', S(5, 3), F(5, 28), F(5, 19)), [
@@ -192,8 +197,8 @@ const outsideDaysOf = (values: Readonly<Record<string, unknown>>): number => Num
 
 describe('CR-651 -- the rows these cases are driven by', () => {
   it.each([
-    ['T-311', 'VS-6', '観点', '子を持たない配下の点の最も左より `S-487` 稼働日を超えて左'],
-    ['T-311', 'VS-6', '観点', '頂点を打たない配下は基準日を点とする'],
+    ['T-311', 'VS-6', '観点', '子を持たない配下の点の最も左より許す量（`S-487`）を超えて左'],
+    ['T-311', 'VS-6', '観点', '頂点を打たない配下は基準日の瞬間（終了の側の読み）を点とする'],
     ['T-311', 'VS-6', '観点', '親が頂点を打たないときは判じない'],
     ['T-311', 'VS-6', '観点', '子を持つ配下の点は数えない'],
     // Why: CR-710 counts the distance in working minutes and holds it against S-487 x minutesPerDay.
@@ -207,14 +212,14 @@ describe('CR-651 -- the rows these cases are driven by', () => {
     expect(cellOf(table, id, heading)).toContain(sentence)
   })
 
-  it('S-487 holds the key delayDiagnosisSettings.parentTaskProgressToleranceWorkingDays with an integer default of at least 0', () => {
-    expect(S_487_KEY).toBe('delayDiagnosisSettings.parentTaskProgressToleranceWorkingDays')
-    expect(S_487_DEFAULT).toBeGreaterThanOrEqual(0)
+  it('S-487 holds the key delayDiagnosisSettings.parentChildTaskProgressGapTolerance and its two counts default to one working day', () => {
+    expect(S_487_KEY).toBe('delayDiagnosisSettings.parentChildTaskProgressGapTolerance')
+    expect([S_674_DEFAULT, S_675_DEFAULT]).toEqual([1, 0])
   })
 
-  it('the tolerance set (folded into CM-111 by JDG-3267) -- editDocumentSettings in T-108 sets /delayDiagnosisSettings/parentTaskProgressToleranceWorkingDays', () => {
+  it('the tolerance set (folded into CM-111 by JDG-3267) -- editDocumentSettings in T-108 sets /delayDiagnosisSettings/parentChildTaskProgressGapTolerance', () => {
     expect(cm111Name()).toBe('editDocumentSettings')
-    expect(cellOf('T-108', 'CM-111', '運ぶ値')).toContain('`/delayDiagnosisSettings/parentTaskProgressToleranceWorkingDays`')
+    expect(cellOf('T-108', 'CM-111', '運ぶ値')).toContain('`/delayDiagnosisSettings/parentChildTaskProgressGapTolerance`')
   })
 })
 
@@ -268,7 +273,7 @@ describe('CR-651 FR-014 T-022 -- progressPointDayOf answers the day the vertex i
 
 describe('CR-651 FR-131 T-311 VS-6 -- the parent point against the points of its leaves', () => {
   it('VS-6 left by more than S-487: one finding on the parent, kind suspicion, fix stage index 3 (layer 4)', () => {
-    const report = diagnose(LEFT_PARENT(S_487_DEFAULT))
+    const report = diagnose(LEFT_PARENT(S_674_DEFAULT))
     expect(vs6Of(report).map((one) => one.taskUid)).toEqual([G])
     const finding = vs6On(report, G)[0]
     expect(finding?.findingType).toBe('suspicion')
@@ -276,14 +281,14 @@ describe('CR-651 FR-131 T-311 VS-6 -- the parent point against the points of its
   })
 
   it('VS-6 values: parentPoint, leftmost and rightmost point and uid, working days outside, tolerance', () => {
-    const values = valuesOf(vs6On(diagnose(LEFT_PARENT(S_487_DEFAULT)), G)[0])
-    expect(dayText(values['parentPointDay'])).toBe(D(5, 6))
-    expect(dayText(values['leftmostPointDay'])).toBe(D(5, 12))
+    const values = valuesOf(vs6On(diagnose(LEFT_PARENT(S_674_DEFAULT)), G)[0])
+    expect(dayText(values['parentPointDay'])).toBe(D(5, 5))
+    expect(dayText(values['leftmostPointDay'])).toBe(D(5, 11))
     expect(values['leftmostTaskUid']).toBe(C1)
-    expect(dayText(values['rightmostPointDay'])).toBe(D(5, 19))
+    expect(dayText(values['rightmostPointDay'])).toBe(D(5, 18))
     expect(values['rightmostTaskUid']).toBe(C2)
     expect(outsideDaysOf(values)).toBe(LEFT_WORKING_DAYS)
-    expect(values['parentTaskProgressToleranceWorkingDays']).toBe(S_487_DEFAULT)
+    expect(values['parentChildTaskProgressGapTolerance']).toEqual(inDays(S_674_DEFAULT))
   })
 
   it('VS-6 FR-054: the gap is counted in working days of the document calendar (a weekend inside it)', () => {
@@ -299,11 +304,11 @@ describe('CR-651 FR-131 T-311 VS-6 -- the parent point against the points of its
   })
 
   it('VS-6 right side: the parent point right of the rightmost leaf by more than the tolerance', () => {
-    const report = diagnose(RIGHT_PARENT(S_487_DEFAULT))
+    const report = diagnose(RIGHT_PARENT(S_674_DEFAULT))
     expect(vs6Of(report).map((one) => one.taskUid)).toEqual([G])
     const values = valuesOf(vs6On(report, G)[0])
-    expect(dayText(values['parentPointDay'])).toBe(D(5, 20))
-    expect(dayText(values['rightmostPointDay'])).toBe(D(5, 13))
+    expect(dayText(values['parentPointDay'])).toBe(D(5, 19))
+    expect(dayText(values['rightmostPointDay'])).toBe(D(5, 12))
     expect(values['rightmostTaskUid']).toBe(C2)
     expect(outsideDaysOf(values)).toBe(RIGHT_WORKING_DAYS)
     expect(vs6On(diagnose(RIGHT_PARENT(RIGHT_WORKING_DAYS - 1)), G)).toHaveLength(1)
@@ -336,18 +341,18 @@ describe('CR-651 FR-131 T-311 VS-6 -- the parent point against the points of its
   })
 
   // Spec: IMPS-571
-  it('VS-6 S-487 is read from Project.parentTaskProgressToleranceWorkingDays: raising it takes the finding away', () => {
-    const document = LEFT_PARENT(S_487_DEFAULT)
+  it('VS-6 S-487 is read from Project.parentChildTaskProgressGapTolerance: raising it takes the finding away', () => {
+    const document = LEFT_PARENT(S_674_DEFAULT)
     expect(vs6On(diagnose(document), G)).toHaveLength(1)
     expect(vs6On(diagnose(withTolerance(document, 1000)), G)).toHaveLength(0)
-    expect(valuesOf(vs6On(diagnose(withTolerance(document, 2)), G)[0])['parentTaskProgressToleranceWorkingDays']).toBe(2)
+    expect(valuesOf(vs6On(diagnose(withTolerance(document, 2)), G)[0])['parentChildTaskProgressGapTolerance']).toEqual(inDays(2))
   })
 })
 
 describe('CR-651 T-311 VS-6 -- which descendants give a point', () => {
   it('VS-6 a leaf with no vertex (finished, or not yet due) counts at the status date', () => {
-    // Why: G strikes 05-14 (Fri). C1 is finished and C2 starts after the status date, so both stand at 05-21;
-    // from 05-14 to 05-21 lie 5 working days. Skipping vertex-less leaves would leave nothing to compare.
+    // Why: G strikes 05-14 (Fri). C1 is finished and C2 starts after the status date, so both stand at 05-21 17:00;
+    // from 05-13 17:00 to there lie 6 working days. Skipping vertex-less leaves would leave nothing to compare.
     const document = documentOf(
       familyOf(inProgress(G, 'Parent', S(5, 3), F(5, 28), F(5, 13)), [
         taskOf(C1, { name: 'Done', parentTaskUid: G, start: S(5, 3), finish: F(5, 7), actualStart: S(5, 3), actualFinish: F(5, 7) }),
@@ -359,7 +364,7 @@ describe('CR-651 T-311 VS-6 -- which descendants give a point', () => {
     const values = valuesOf(found[0])
     expect(dayText(values['leftmostPointDay'])).toBe(STATUS_DAY)
     expect(dayText(values['rightmostPointDay'])).toBe(STATUS_DAY)
-    expect(outsideDaysOf(values)).toBe(5)
+    expect(outsideDaysOf(values)).toBe(6)
   })
 
   it('VS-6 a finished leaf at the status date keeps a parent at the status date inside the range', () => {
@@ -375,8 +380,8 @@ describe('CR-651 T-311 VS-6 -- which descendants give a point', () => {
   })
 
   it('VS-6 leaf-only: an intermediate parent off its own leaves does not mask its ancestor; both are told', () => {
-    // Why: A and B both strike 05-05 (Wed). B's leaves strike 05-12 and 05-13, A's own leaf A1 strikes 05-18.
-    // Counting B as a point of A would put 05-05 inside A's range and hide A.
+    // Why: the points of A and B are both the end of 05-04 (Tue). B's leaves reached 05-11 and 05-12, A's own leaf A1 05-17.
+    // Counting B as a point of A would put 05-04 inside A's range and hide A.
     const A = 410
     const B = 411
     const A1 = 412
@@ -392,13 +397,13 @@ describe('CR-651 T-311 VS-6 -- which descendants give a point', () => {
     const report = diagnose(document)
     expect(vs6Of(report).map((one) => one.taskUid).sort()).toEqual([A, B])
     const ofA = valuesOf(vs6On(report, A)[0])
-    expect(dayText(ofA['leftmostPointDay'])).toBe(D(5, 12))
+    expect(dayText(ofA['leftmostPointDay'])).toBe(D(5, 11))
     expect(ofA['leftmostTaskUid']).toBe(B1)
-    expect(dayText(ofA['rightmostPointDay'])).toBe(D(5, 18))
+    expect(dayText(ofA['rightmostPointDay'])).toBe(D(5, 17))
     expect(ofA['rightmostTaskUid']).toBe(A1)
     expect(outsideDaysOf(ofA)).toBe(5)
     const ofB = valuesOf(vs6On(report, B)[0])
-    expect(dayText(ofB['rightmostPointDay'])).toBe(D(5, 13))
+    expect(dayText(ofB['rightmostPointDay'])).toBe(D(5, 12))
     expect(ofB['rightmostTaskUid']).toBe(B2)
   })
 })
@@ -438,7 +443,7 @@ describe('CR-651 T-311 VS-6 -- parents that are not judged', () => {
 // Why: CR-716 retired the cases "VS-6 paints no marker" -- T-315 DG-1 now names the VS-6 parent.
 describe('CR-651 FR-131 VS-6 is a doubt', () => {
   it('VS-6 every VS-6 finding is a suspicion, never a contradiction', () => {
-    for (const finding of vs6Of(diagnose(RIGHT_PARENT(S_487_DEFAULT)))) expect(finding.findingType).toBe('suspicion')
+    for (const finding of vs6Of(diagnose(RIGHT_PARENT(S_674_DEFAULT)))) expect(finding.findingType).toBe('suspicion')
   })
 })
 
@@ -475,7 +480,8 @@ const LARGE_AT_DEFAULT = [125, 129, 133, 137, 141, 145, 181, 182, 200, 208]
 const LARGE_AT_WEEKLY = [181, 182, 200, 208]
 const COUNTS = [
   ['sample-small-website-renewal', 1, 1],
-  ['sample-medium-sfa-webapp', 0, 0],
+  // Why: CR-1003 counts to the time of day: uid 110 reached 09-07 13:29 and its children stand at the status date, 09-09 17:00.
+  ['sample-medium-sfa-webapp', 1, 0],
 ] as const
 const WEEKLY_TOLERANCE = 7
 
@@ -488,13 +494,13 @@ const describeFound = (found: readonly Finding[]): string =>
     .join(' ')
 
 describe('CR-651 VS-6 -- the MSPDI samples (CR-651 section 0.3)', () => {
-  it('VS-6 the large sample before CR-790: one VS-6 on uid 208, parentPoint 2026-09-02, leftmostPoint 2026-11-25', () => {
+  it('VS-6 the large sample before CR-790: one VS-6 on uid 208, parentPoint 2026-09-01, leftmostPoint 2026-11-25', () => {
     const found = vs6On(diagnose(sample(LARGE_FILE)), 208)
     expect(found).toHaveLength(1)
     const values = valuesOf(found[0])
-    expect(dayText(values['parentPointDay'])).toBe('2026-09-02')
+    expect(dayText(values['parentPointDay'])).toBe('2026-09-01')
     expect(dayText(values['leftmostPointDay'])).toBe('2026-11-25')
-    expect(outsideDaysOf(values)).toBe(55)
+    expect(outsideDaysOf(values)).toBeCloseTo(55.28, 2)
     expect(found[0]?.findingType).toBe('suspicion')
   })
 
@@ -513,7 +519,7 @@ describe('CR-651 VS-6 -- the MSPDI samples (CR-651 section 0.3)', () => {
 
   it.each(cases)('VS-6 S-487 %s: %i at the default tolerance, %i at 7', (file, atDefault, atWeekly) => {
     const document = sample(file)
-    expect(toleranceOf(document)).toBe(S_487_DEFAULT)
+    expect(toleranceOf(document)).toEqual(inDays(S_674_DEFAULT))
     const atDefaultFound = vs6Of(diagnose(document))
     expect(atDefaultFound, describeFound(atDefaultFound)).toHaveLength(atDefault)
     const atWeeklyFound = vs6Of(diagnose(withTolerance(document, WEEKLY_TOLERANCE)))
@@ -526,11 +532,11 @@ describe('CR-651 VS-6 -- the MSPDI samples (CR-651 section 0.3)', () => {
   })
 
   // Why: CR-710 places a Stop the file lacks by ActualDuration's working minutes, not rounded days (FR-011).
-  it('VS-6 sample-large-erp-program at 7 keeps exactly 208, 200, 182 and 181, at 55, 59, 37 and 55 working days', () => {
+  it('VS-6 sample-large-erp-program at 7 keeps exactly 208, 200, 182 and 181, at their working days to the minute', () => {
     const report = diagnose(withTolerance(sample(LARGE_FILE), WEEKLY_TOLERANCE))
     expect(vs6Of(report).map((one) => one.taskUid).sort((a, b) => a - b)).toEqual(LARGE_AT_WEEKLY)
     const days = new Map(vs6Of(report).map((one) => [one.taskUid, outsideDaysOf(valuesOf(one))]))
-    expect([days.get(208), days.get(200), days.get(182), days.get(181)]).toEqual([55, 59, 37, 55])
+    expect([days.get(208), days.get(200), days.get(182), days.get(181)].map((one) => one?.toFixed(2))).toEqual(['55.28', '60.94', '38.77', '56.41'])
   })
 
   // Why: CR-716 retired "the marker states do not move with the tolerance" -- T-315 DG-1 names the VS-6 parent.
@@ -541,43 +547,43 @@ describe('CR-651 S-487 FR-073 -- the bundled documents carry the new column and 
     ['startup-template.json', TEMPLATE_TEXT],
     ['empty-document.json', EMPTY_DOCUMENT_TEXT],
   ] as const)('S-487 FR-073 %s: schemaVersion is the manifest version and project.parentTaskProgressToleranceDays = S-487', (_file, text) => {
-    const raw = JSON.parse(text) as { grsJsonVersion: string; documentSettings: { delayDiagnosisSettings: Loose } }
+    const raw = JSON.parse(text) as { grsJsonVersion: string; scheduleData: { delayDiagnosisSettings: Loose } }
     expect(raw.grsJsonVersion).toBe(SCHEMA_VERSION)
-    expect(raw.documentSettings.delayDiagnosisSettings['parentTaskProgressToleranceWorkingDays']).toBe(S_487_DEFAULT)
+    expect(raw.scheduleData.delayDiagnosisSettings).toEqual({ parentChildTaskProgressGapTolerance: { workingDays: S_674_DEFAULT, minutes: S_675_DEFAULT } })
   })
 
   it('S-487 the GRS JSON round trip keeps the value', () => {
     const document = withTolerance(currentDocument(), 6)
     const read = documentFromJson(jsonFromDocument(document))
     expect(read.ok).toBe(true)
-    if (read.ok) expect(toleranceOf(read.document)).toBe(6)
+    if (read.ok) expect(toleranceOf(read.document)).toEqual(inDays(6))
   })
 
-  it('S-487 a GRS JSON without parentTaskProgressToleranceWorkingDays opens and reads the S-487 default', () => {
-    const raw = JSON.parse(TEMPLATE_TEXT) as { documentSettings: { delayDiagnosisSettings: Loose } }
-    delete raw.documentSettings.delayDiagnosisSettings['parentTaskProgressToleranceWorkingDays']
+  it('S-487 a GRS JSON without parentChildTaskProgressGapTolerance opens and reads the S-487 default', () => {
+    const raw = JSON.parse(TEMPLATE_TEXT) as { scheduleData: { delayDiagnosisSettings: Loose } }
+    delete raw.scheduleData.delayDiagnosisSettings['parentChildTaskProgressGapTolerance']
     const read = documentFromJson(JSON.stringify(raw))
     expect(read.ok).toBe(true)
     if (read.ok) expect(toleranceOf(read.document)).toBeUndefined()
-    expect(SETTINGS_DEFAULTS['delayDiagnosisSettings.parentTaskProgressToleranceWorkingDays']).toBe(S_487_DEFAULT)
+    expect(SETTINGS_DEFAULTS[`${S_487_KEY}.workingDays`]).toBe(S_674_DEFAULT)
+    expect(SETTINGS_DEFAULTS[`${S_487_KEY}.minutes`]).toBe(S_675_DEFAULT)
   })
 
-  it.each([
-    ['-1', -1, 'pulled up to the lower bound 0', 0],
-    ['1.5', 1.5, 'the S-487 default', S_487_DEFAULT],
-    ['null', null, 'the S-487 default', S_487_DEFAULT],
-  ] as const)('S-487 a GRS JSON whose parentTaskProgressToleranceWorkingDays is %s opens with %s in its place', (_name, value, _what, expected) => {
-    const raw = JSON.parse(TEMPLATE_TEXT) as { documentSettings: { delayDiagnosisSettings: Loose } }
-    const held = raw.documentSettings.delayDiagnosisSettings
-    held['parentTaskProgressToleranceWorkingDays'] = value
+  // Spec: IMPS-1316, IMPS-2439
+  // Why: CR-1003 moved the value from documentSettings, which GRS repairs, to scheduleData, where GRS refuses the file.
+  it.each([-1, 1.5, null])('S-674 a GRS JSON whose workingDays is %s is refused at that key (RS-25)', (value) => {
+    const raw = JSON.parse(TEMPLATE_TEXT) as { scheduleData: { delayDiagnosisSettings: Loose } }
+    const held = raw.scheduleData.delayDiagnosisSettings
+    held['parentChildTaskProgressGapTolerance'] = { workingDays: value, minutes: 0 }
     const read = documentFromJson(JSON.stringify(raw))
-    expect(read.ok).toBe(true)
-    if (read.ok) expect(toleranceOf(read.document)).toBe(expected)
+    expect(read).toMatchObject({ ok: false, reason: 'RS-25' })
+    const places = read.ok ? [] : read.faults.map((fault) => fault.at)
+    expect(places).toContain('/scheduleData/delayDiagnosisSettings/parentChildTaskProgressGapTolerance/workingDays')
   })
 
   it('S-487 an MSPDI open keeps the current document value (as themeHue does)', () => {
     const opened = sampleDocument(LARGE_FILE, currentDocument(WEEKLY_TOLERANCE))
-    expect(toleranceOf(opened)).toBe(WEEKLY_TOLERANCE)
+    expect(toleranceOf(opened)).toEqual(inDays(WEEKLY_TOLERANCE))
     expect(vs6Of(diagnose(opened))).toHaveLength(4)
   })
 
@@ -593,14 +599,14 @@ const HISTORY_LIMITS = { maxSteps: 50, maxTotalSizeBytes: 64 * 1024 * 1024 }
 const EMPTY_HISTORY: EditHistory<ChangeStep> = { done: [], undone: [] }
 const LIMITS = { zoomMin: 0.02, zoomMax: 64, taskGroupLanesWidthWithoutTaskGroupPanel: 982 }
 
-const cm87 = (parentTaskProgressToleranceWorkingDays: number): DocumentCommand =>
-  ({ type: 'editDocumentSettings', set: { delayDiagnosisSettings: { parentTaskProgressToleranceWorkingDays } } }) as unknown as DocumentCommand
+const cm87 = (workingDays: number): DocumentCommand =>
+  ({ type: 'editDocumentSettings', set: { delayDiagnosisSettings: { parentChildTaskProgressGapTolerance: inDays(workingDays) } } }) as unknown as DocumentCommand
 
 describe('CR-651 CM-111 FR-131 -- setParentTaskProgressToleranceDays', () => {
   it.each([0, 3, 1000])('CM-111 accepts the integer %i and writes it to Project.parentTaskProgressToleranceDays', (value) => {
     const result = editDocumentSettings(currentDocument(), cm87(value) as never, LIMITS)
     expect(result.ok).toBe(true)
-    if (result.ok) expect(toleranceOf(result.document)).toBe(value)
+    if (result.ok) expect(toleranceOf(result.document)).toEqual(inDays(value))
   })
 
   // Spec: IMPS-577
@@ -608,7 +614,7 @@ describe('CR-651 CM-111 FR-131 -- setParentTaskProgressToleranceDays', () => {
     const document = currentDocument()
     const result = editDocumentSettings(document, cm87(value) as never, LIMITS)
     expect(result.ok).toBe(false)
-    expect(toleranceOf(document)).toBe(S_487_DEFAULT)
+    expect(toleranceOf(document)).toEqual(inDays(S_674_DEFAULT))
   })
 
   // Spec: IMPS-575
@@ -629,11 +635,11 @@ describe('CR-651 CM-111 FR-131 -- setParentTaskProgressToleranceDays', () => {
     })
     expect(plan.ok).toBe(true)
     if (!plan.ok) return
-    expect(toleranceOf(plan.document)).toBe(5)
+    expect(toleranceOf(plan.document)).toEqual(inDays(5))
     expect(plan.history.done).toHaveLength(1)
     const undone = undoEdit({ document: plan.document, history: plan.history })
     expect(undone.undone).toBe(true)
-    expect(toleranceOf(undone.next.document)).toBe(S_487_DEFAULT)
+    expect(toleranceOf(undone.next.document)).toEqual(inDays(S_674_DEFAULT))
   })
 
   it('CM-111 a refused value throws the whole bundle away (no step is recorded)', () => {

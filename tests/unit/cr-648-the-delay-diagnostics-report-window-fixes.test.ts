@@ -161,7 +161,7 @@ describe('CR-648 FR-038 -- the report prints the dictionary words, in ja and en'
       .replace('{最も左}', '{leftmost}')
       .replace('{最も右}', '{rightmost}')
       .replace('{日数}', '{days}')
-      .replace('{許す日数}', '{tolerance}')
+      .replace('{許す量}', '{tolerance}')
     expect(wordIn('delayReportReasons', 'part', 'parentProgressOutside').ja).toBe(slotted)
   })
 
@@ -174,13 +174,13 @@ describe('CR-648 FR-038 -- the report prints the dictionary words, in ja and en'
       rightmostTaskUid: 2,
       // Why: CR-710 holds the VS-6 distance in working minutes; 5 working days of 480 minutes read back as 5 (TX-8).
       outsideMinutes: 2400,
-      parentTaskProgressToleranceWorkingDays: 1,
+      parentChildTaskProgressGapTolerance: { workingDays: 1, minutes: 123 },
     }
     const report: DelayDiagnosisReport = {
       ...REPORT,
       findings: [{ findingReason: 'parentProgressPointOutsideLeafDescendants', findingType: 'suspicion', fixStageIndex: 3, taskUid: 4, taskName: 'Delta', values, suggestedActualFinish: null }],
     }
-    const slots = { parent: '2027/05/03', leftmost: '2027/05/10', rightmost: '2027/05/12', days: '5', tolerance: '1' }
+    const slots = { parent: '2027/05/03', leftmost: '2027/05/10', rightmost: '2027/05/12', days: '5', tolerance: '1d 2h 3m' }
     for (const language of ['ja', 'en'] as const) {
       const view = delayDiagnosisReportFromWindow(sessionIn(language), 'Control', OPENED_DELAY_DIAGNOSIS_REPORT, NO_VIEW, report, SCHEDULE, {
         canvas: { x: 0, y: 40, width: 1000, height: 600 },

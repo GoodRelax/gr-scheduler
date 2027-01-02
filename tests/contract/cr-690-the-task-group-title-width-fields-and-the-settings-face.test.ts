@@ -59,7 +59,7 @@ const FR_072_NO_ANCHOR = '⚠️ 本書は、欄を置く要求に、ほかの�
 const FR_041_RING =
   '`GRS` は、文書の `themeHue` と等しい行の見本を、`_assets/tbl-settings.md` の 表 T-206 の `S-530` の太さの縁で、`S-531` だけ隔てて囲むこと。'
 const FR_131_FIELD =
-  '`GRS` は、許す日数の欄を、文書設定の面（`FR-072`、面を出す入口は `_assets/tbl-glossary.md` の 表 T-109 の `IC-17`）の、`FR-072` の 表 T-369 の `FO-12` の場所に置くこと。'
+  '`GRS` は、許す量の欄を、文書設定の面（`FR-072`、面を出す入口は `_assets/tbl-glossary.md` の 表 T-109 の `IC-17`）の、`FR-072` の 表 T-369 の `FO-12` の場所に置くこと。'
 
 const CLAUSES = [
   WF_1,
@@ -109,7 +109,7 @@ const S_531 = sizeOf('S-531')
 const commandNameOf = (id: string): string => bare(specTable('T-108').rows.find((one) => one.id === id)?.by['確定名'] ?? '')
 const CM_111 = commandNameOf('CM-111')
 const CM_67 = `${CM_111} /taskGroupPanelWidthPx`
-const CM_87 = `${CM_111} /delayDiagnosisSettings/parentTaskProgressToleranceWorkingDays`
+const CM_87 = `${CM_111} /delayDiagnosisSettings/parentChildTaskProgressGapTolerance`
 const CM_91 = `${CM_111} /isTaskGroupPanelWidthFixed`
 
 const K_60 = 'K-60'
@@ -343,12 +343,10 @@ describe('FR-072 T-369 -- the order and the names of the settings face', () => {
   // Spec: IMPS-574
   it(`${FR_131_FIELD} -- a whole number of working days settles as one ${CM_87}`, async () => {
     const field = fieldOf((await settingsStage(DOCUMENT)).lastView(), K_140)
-    expect(field.controls.map((one) => one.kind)).toEqual(['number'])
-    const commit = commitOf(K_140, 'parentTaskProgressToleranceWorkingDays', '3')
+    expect(field.controls.map((one) => one.kind)).toEqual(['text'])
+    const commit = commitOf(K_140, 'parentChildTaskProgressGapTolerance', '3')
     const commands = commandFromFieldCommit(commit, contextOf(DOCUMENT))
-    expect(kindsOf(commands)).toEqual([CM_87])
-    const set = (commands[0] as unknown as { readonly set?: { readonly delayDiagnosisSettings?: Record<string, unknown> } }).set
-    expect(Object.values(set?.delayDiagnosisSettings ?? {})).toContain(3)
+    expect(commands).toEqual([{ type: CM_111, set: { delayDiagnosisSettings: { parentChildTaskProgressGapTolerance: { workingDays: 3, minutes: 0 } } } }])
   })
 
   it(`${FR_131_FIELD} -- T-369 FO-12: not on the panel of a chosen task`, () => {

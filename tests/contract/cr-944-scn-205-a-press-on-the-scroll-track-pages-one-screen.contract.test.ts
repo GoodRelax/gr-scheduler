@@ -11,6 +11,7 @@ import type { HumanInput, PointerInput, PointerPhase } from '../../src/adapter/i
 import type { ScreenPart, ScreenSurface, ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { frameLoop, type FrameEnvironment, type FrameLoop } from '../../src/framework/single-html-shell/frame-loop'
+import { heldDocumentOf } from '../fixtures/grs-json-file-document'
 
 const REQUIREMENTS = readRepoFile(join(process.cwd(), 'docs', 'spec', 'spec-ch4-09.md'), 'utf8')
 const PAGES =
@@ -29,7 +30,7 @@ const TALL_RATIO = 4
 
 // Spec: OP-10, S-75, S-77
 function placedDocument(verticalRatio = 1): Document {
-  const held = JSON.parse(readRepoFile(TEMPLATE_PATH, 'utf8')) as any
+  const held = heldDocumentOf(JSON.parse(readRepoFile(TEMPLATE_PATH, 'utf8'))) as any
   const first = held.scheduleData.taskGroups.find((one: any) => one.parentTaskGroupId === undefined && one.siblingIndex === 0)
   held.documentSettings = {
     ...held.documentSettings,

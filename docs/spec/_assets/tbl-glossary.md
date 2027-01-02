@@ -321,7 +321,7 @@
 | K-119 | 出力 | `exportCanvasHeightCapPx` | エクスポートする絵の高さの上限 |
 | K-120 | 画面の状態 | `topEdgeTaskGroupOffsetPercent` | 表示の上端が指すタスクグループのどこにあるか |
 | K-121 | 画面の状態 | `leftEdgeDayOffsetPercent` | 表示の左端が指す日のどこにあるか |
-| K-140 | 遅延診断 | `parentTaskProgressToleranceWorkingDays` | 遅延診断時に親タスクの進捗の疑義を許す日数（稼働日） |
+| K-140 | 遅延診断 | `parentChildTaskProgressGapTolerance` | 遅延診断時に親タスクの進捗の疑義を許す量（稼働日と分） |
 | K-90 | 保存しないもの（別枠） | `screenLanguage` ⛔ | 画面の言語（`ja` / `en`）。<br>置き場と規則は表 T-206 の `S-99` |
 | K-139 | 保存しないもの | `helpLanguage` ⛔ | ヘルプの言語（`ja` / `en`）。<br>置き場と規則は表 T-206 の `S-434` |
 

@@ -3335,10 +3335,10 @@
   {
    "specTableRowId": "K-140",
    "keys": [
-    "parentTaskProgressToleranceWorkingDays"
+    "parentChildTaskProgressGapTolerance"
    ],
    "label": {
-    "ja": "遅延診断時に親タスクの進捗の疑義を許す日数",
+    "ja": "遅延診断時に親タスクの進捗の疑義を許す量",
     "en": "Parent Task Progress Tolerance"
    },
    "labelBreakSegments": {
@@ -3348,7 +3348,7 @@
      "進捗の",
      "疑義を",
      "許す",
-     "日数"
+     "量"
     ]
    }
   },
@@ -3984,6 +3984,48 @@
    "nextStep": {
     "ja": "UID の大きいファイルの UID を 1 から付け直してから、もう一度合流させてください",
     "en": "Renumber the UIDs from 1 in the file with the large UIDs, then merge the file again."
+   }
+  },
+  {
+   "specTableRowId": "RS-149",
+   "text": {
+    "ja": "合流すると、タスクグループ「{taskGroupName}」が {maxDepth} 段より深くなるので、ファイルを合流していません。文書は変わっていません",
+    "en": "GRS did not merge the file, because the merge would put the task group \"{taskGroupName}\" deeper than level {maxDepth}. The document is unchanged."
+   },
+   "nextStep": {
+    "ja": "現在の文書で、タスクグループ「{taskGroupName}」が入る親のタスクグループを上の段へ移してから、もう一度合流させてください",
+    "en": "In the current document, move the parent task group that would hold \"{taskGroupName}\" to a higher level, then merge the file again."
+   }
+  },
+  {
+   "specTableRowId": "RS-150",
+   "text": {
+    "ja": "タスクグループ「{taskGroupName}」を動かしました。タスク「{taskName}」は編集権限が無いので、親タスクは「{parentTaskName}」のまま変えていません",
+    "en": "GRS moved the task group \"{taskGroupName}\". The parent task of \"{taskName}\" is still \"{parentTaskName}\", because you have no permission to edit the task."
+   },
+   "nextStep": {
+    "ja": "直す必要はありません。タスクグループの並びと親タスクは、違っていてもかまいません。MS Project へエクスポートすると、タスクは「{parentTaskName}」の下に並びます",
+    "en": "You do not need to fix anything. The arrangement of task groups and the parent tasks can differ. In an export to MS Project, the task stays under \"{parentTaskName}\"."
+   },
+   "textWithoutParent": {
+    "ja": "タスクグループ「{taskGroupName}」を動かしました。タスク「{taskName}」は編集権限が無いので、親タスクなしのまま変えていません",
+    "en": "GRS moved the task group \"{taskGroupName}\". The task \"{taskName}\" still has no parent task, because you have no permission to edit the task."
+   },
+   "nextStepWithoutParent": {
+    "ja": "直す必要はありません。タスクグループの並びと親タスクは、違っていてもかまいません。MS Project へエクスポートしても、タスクはほかのタスクの下に入りません",
+    "en": "You do not need to fix anything. The arrangement of task groups and the parent tasks can differ. In an export to MS Project, the task is not under any other task."
+   },
+   "textOneMore": {
+    "ja": "タスクグループを動かしました。「{taskName}」ほか 1 件のタスクは編集権限が無いので、親タスクは変えていません",
+    "en": "GRS moved the task groups. The parent tasks of \"{taskName}\" and 1 more task are unchanged, because you have no permission to edit the tasks."
+   },
+   "textMore": {
+    "ja": "タスクグループを動かしました。「{taskName}」ほか {count} 件のタスクは編集権限が無いので、親タスクは変えていません",
+    "en": "GRS moved the task groups. The parent tasks of \"{taskName}\" and {count} more tasks are unchanged, because you have no permission to edit the tasks."
+   },
+   "nextStepMore": {
+    "ja": "直す必要はありません。タスクグループの並びと親タスクは、違っていてもかまいません。MS Project へエクスポートすると、タスクは元の親タスクの下に並びます",
+    "en": "You do not need to fix anything. The arrangement of task groups and the parent tasks can differ. In an export to MS Project, the tasks stay under the unchanged parent tasks."
    }
   },
   {
@@ -5284,6 +5326,50 @@
    "nextStep": {
     "ja": "元のファイルで、javascript:・vbscript:・data: で始まるハイパーリンクを http か https に直してから開いてください",
     "en": "In the original file, change every hyperlink that starts with javascript:, vbscript: or data: to http or https, then open the file."
+   }
+  },
+  {
+   "specTableRowId": "IV-26",
+   "text": {
+    "ja": "タスクグループ {taskGroupId} がタスクグループの木（taskGroupTree）に無いので、このファイルは開けません",
+    "en": "The task group {taskGroupId} is missing from taskGroupTree, so GRS cannot open the file."
+   },
+   "nextStep": {
+    "ja": "元のファイルの taskGroupTree に、taskGroups の全部の id を 1 度ずつ書いてから開いてください。古い形の GRS JSON は、{converterUrl} の変換のページで変換してください",
+    "en": "Write every id of taskGroups once in taskGroupTree of the original file, then open the file. Convert an older GRS JSON file on the converter page at {converterUrl}."
+   }
+  },
+  {
+   "specTableRowId": "IV-27",
+   "text": {
+    "ja": "タスクグループの木（taskGroupTree）が、タスクグループ {taskGroupId} を 2 度持つか、taskGroups に無い ID を持つので、このファイルは開けません",
+    "en": "taskGroupTree names the task group {taskGroupId} twice, or names an id that is not in taskGroups, so GRS cannot open the file."
+   },
+   "nextStep": {
+    "ja": "元のファイルの taskGroupTree で、taskGroups の全部の id を 1 度ずつ書き、taskGroups に無い ID を消してから開いてください",
+    "en": "Write every id of taskGroups once, and no other id, in taskGroupTree of the original file, then open the file."
+   }
+  },
+  {
+   "specTableRowId": "IV-28",
+   "text": {
+    "ja": "行の見え方の設定（taskGroupDisplaySettings）の要素 {taskGroupId} が、taskGroupId を持たないか、taskGroups に無い ID を持つか、前の要素と同じ ID を持つので、このファイルは開けません",
+    "en": "The item {taskGroupId} of taskGroupDisplaySettings has no taskGroupId, an id that is not in taskGroups, or the id of an earlier item, so GRS cannot open the file."
+   },
+   "nextStep": {
+    "ja": "元のファイルの taskGroupDisplaySettings のどの要素にも、taskGroups の id を taskGroupId に書き、同じ ID の要素を 1 つにし、taskGroups に無い ID の要素を消してから開いてください",
+    "en": "In taskGroupDisplaySettings of the original file, write an id of taskGroups as the taskGroupId of every item, keep one item for each id, and remove every item with an id that is not in taskGroups, then open the file."
+   }
+  },
+  {
+   "specTableRowId": "IV-29",
+   "text": {
+    "ja": "ピン止めの記録（pinnedTaskGroupIds）が、タスクグループ {taskGroupId} を 2 度持つので、このファイルは開けません",
+    "en": "pinnedTaskGroupIds names the task group {taskGroupId} twice, so GRS cannot open the file."
+   },
+   "nextStep": {
+    "ja": "元のファイルの pinnedTaskGroupIds で、同じ ID を 1 度だけにしてから開いてください",
+    "en": "Write each id once in pinnedTaskGroupIds of the original file, then open the file."
    }
   }
  ],
@@ -8512,15 +8598,15 @@
   {
    "part": "parentProgressOutside",
    "text": {
-    "ja": "親の進み具合（{parent}）が、配下の作業の進み具合（{leftmost} - {rightmost}）から {days} 稼働日外れている。進捗の更新漏れ、子タスクに分けきれていない作業、親の期間の空白のどれかかもしれない。許す日数（いまは {tolerance} 稼働日）はプロパティパネルの文書設定で変えられる",
-    "en": "The progress of the parent ({parent}) lies {days} working days outside the progress of the work under the parent ({leftmost} - {rightmost}). An update may be missing, work may not be split into child tasks, or the parent's span may have empty gaps. The allowed days (now {tolerance}) can be changed in the document settings of the Properties Panel."
+    "ja": "親の進み具合（{parent}）が、配下の作業の進み具合（{leftmost} - {rightmost}）から {days} 稼働日外れている。進捗の更新漏れ、子タスクに分けきれていない作業、親の期間の空白のどれかかもしれない。許す量（いまは {tolerance}）はプロパティパネルの文書設定で変えられる",
+    "en": "The progress of the parent ({parent}) lies {days} working days outside the progress of the work under the parent ({leftmost} - {rightmost}). An update may be missing, work may not be split into child tasks, or the parent's span may have empty gaps. The tolerance (now {tolerance}) can be changed in the document settings of the Properties Panel."
    }
   },
   {
    "part": "parentProgressOutsideWhenTimeShown",
    "text": {
-    "ja": "親の進み具合（{parent}）が、配下の作業の進み具合（{leftmost} - {rightmost}）から {amount} 外れている。進捗の更新漏れ、子タスクに分けきれていない作業、親の期間の空白のどれかかもしれない。許す日数（いまは {tolerance} 稼働日）はプロパティパネルの文書設定で変えられる",
-    "en": "The progress of the parent ({parent}) lies {amount} outside the progress of the work under the parent ({leftmost} - {rightmost}). An update may be missing, work may not be split into child tasks, or the parent's span may have empty gaps. The allowed days (now {tolerance}) can be changed in the document settings of the Properties Panel."
+    "ja": "親の進み具合（{parent}）が、配下の作業の進み具合（{leftmost} - {rightmost}）から {amount} 外れている。進捗の更新漏れ、子タスクに分けきれていない作業、親の期間の空白のどれかかもしれない。許す量（いまは {tolerance}）はプロパティパネルの文書設定で変えられる",
+    "en": "The progress of the parent ({parent}) lies {amount} outside the progress of the work under the parent ({leftmost} - {rightmost}). An update may be missing, work may not be split into child tasks, or the parent's span may have empty gaps. The tolerance (now {tolerance}) can be changed in the document settings of the Properties Panel."
    }
   },
   {

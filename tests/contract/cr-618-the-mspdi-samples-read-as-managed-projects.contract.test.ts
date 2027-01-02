@@ -179,7 +179,8 @@ const TABLE_S: readonly TableSRow[] = [
     unreliable: 7,
     delay: 2,
     // Why: CR-949 retired VC-5, whose task and its downstream were the seven DG-1 of table S.
-    unreliableExact: 0,
+    // Why: CR-1003 counts VS-6 to the time of day, so uid 110, at 09-07 13:29 before children on plan, is the one DG-1.
+    unreliableExact: 1,
   },
   // Why: the large row is CR-790 table S' (2026-10-17), not CR-618 table S: DG-2 11, DG-3 14 (ceiling 19),
   // DG-1 exactly 3, DG-4 9; tasks and delay are kept for the reader only.
@@ -202,14 +203,14 @@ const VS_6 = 'VS-6'
 // (Task uid 200), because the tool aligns the other nine summaries' stop with their leftmost leaf.
 const VS_6_COUNT_OF_SAMPLE: ReadonlyMap<string, number> = new Map([
   ['sample-small-website-renewal', 1],
-  ['sample-medium-sfa-webapp', 0],
+  ['sample-medium-sfa-webapp', 1],
   ['sample-large-erp-program', 1],
 ])
 // Why: findings per sample, sorted. Small and medium: CR-618 table S plus the VS-6 count of CR-651, less the one VC-5
 // (CR-949 retired VC-5, and the samples' task that raised it holds PercentComplete 0 since); large: CR-790 table S'.
 const FINDINGS_OF_SAMPLE: ReadonlyMap<string, readonly string[]> = new Map([
   ['sample-small-website-renewal', ['VS-6']],
-  ['sample-medium-sfa-webapp', []],
+  ['sample-medium-sfa-webapp', ['VS-6']],
   ['sample-large-erp-program', ['VC-12', 'VC-12', 'VS-6']],
 ])
 const PATH_SLACK_BELOW_TABLE_NUMBER = 2

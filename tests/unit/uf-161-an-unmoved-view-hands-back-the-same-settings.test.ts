@@ -11,12 +11,13 @@ import { regionsFromScreen, type ScreenEnvironment } from '../../src/entity/layo
 import type { FrameEnvironment } from '../../src/framework/single-html-shell/frame-loop'
 import { heldViewPlaceOf } from '../../src/framework/single-html-shell/view-place'
 import { isSameSettingsApartFrom } from '../../src/framework/single-html-shell/drawn-picture-hold'
+import { heldDocumentOf } from '../fixtures/grs-json-file-document'
 
 type Loose = Record<string, any>
 
-const TEMPLATE = JSON.parse(
+const TEMPLATE = heldDocumentOf(JSON.parse(
   readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as Loose
+)) as Loose
 
 const ENVIRONMENT: ScreenEnvironment = { width: 1600, height: 700, appHeaderHeight: 56, scrollbarThickness: 8, propertiesPanelWidthPx: 0 }
 

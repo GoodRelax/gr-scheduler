@@ -8,7 +8,7 @@ import { scheduleViolations, withCompletedCustomColors, type ScheduleData } from
 import { withLostLeaderLinesRemoved } from '../../use-case/edit-document/edit-document'
 import type { ExchangeFormat } from './document-codec'
 import { documentFromEmbeddedHtml } from './embedded-html-codec'
-import { documentFromJson, type BrokenSpotsRepair, type JsonFault, type JsonRefusalReason } from './json-codec'
+import { documentFromJson, type BrokenSpotsRepair, type FileRuleFault, type JsonFault, type JsonRefusalReason } from './json-codec'
 import { documentFromMspdi, mspdiExclusionsOf, type MspdiExclusions, type TaskStructureFault } from './mspdi-codec'
 import type { UnusableMspdiValue } from './mspdi-xml'
 
@@ -51,21 +51,22 @@ export interface BrokenIntake {
 }
 
 // Why: a readable MSPDI refused for a row (MR-4) has no row of its own in table T-233, so each fault falls to RS-15.
-export interface UnreadableMspdi {
+export interface UnreadableFile {
   readonly unlistedFaultCount: number
-  readonly structureRefusals: readonly MspdiStructureRefusal[]
+  readonly structureRefusals: readonly StructureRefusal[]
   // Spec: RS-140
   readonly loopTaskNames?: readonly (string | null)[]
 }
 
-interface MspdiStructureRefusal {
-  readonly rule: 'IV-1' | 'IV-2' | 'RS-140'
+interface StructureRefusal {
+  readonly rule: 'IV-1' | 'IV-2' | 'RS-140' | FileRuleFault['rule']
   readonly at: string
   readonly what: string
+  readonly taskGroupId?: string
 }
 
 // Spec: MR-10, RS-140
-const STRUCTURE_RULE_OF: { readonly [Reason in TaskStructureFault['reason']]: MspdiStructureRefusal['rule'] } = {
+const STRUCTURE_RULE_OF: { readonly [Reason in TaskStructureFault['reason']]: StructureRefusal['rule'] } = {
   duplicateTaskUid: 'IV-1',
   missingParentTask: 'IV-2',
   predecessorCycle: 'RS-140',
@@ -73,7 +74,7 @@ const STRUCTURE_RULE_OF: { readonly [Reason in TaskStructureFault['reason']]: Ms
 
 // Spec: MR-10, MR-15, FR-076
 /** @purity pure */
-function unreadableMspdiOf(read: Extract<ReturnType<typeof documentFromMspdi>, { readonly ok: false }>): UnreadableMspdi {
+function unreadableFileOfMspdi(read: Extract<ReturnType<typeof documentFromMspdi>, { readonly ok: false }>): UnreadableFile {
   const { reason } = read
   if (reason !== 'duplicateTaskUid' && reason !== 'missingParentTask' && reason !== 'predecessorCycle') {
     return { unlistedFaultCount: read.faults.length, structureRefusals: [] }
@@ -101,14 +102,14 @@ function decodedJsonIntake(read: Extract<ReturnType<typeof documentFromJson>, { 
   }
 }
 
-// Spec: OP-12, FR-073, IMPS-1074, IMPS-1075, IMPS-469, IMPS-1071, IMPS-2022, IMPS-2033, IMPS-2108, FR-012, FR-021, MR-18, RS-121
+// Spec: OP-12, FR-073, IMPS-1074, IMPS-1075, IMPS-469, IMPS-1071, IMPS-2022, IMPS-2033, IMPS-2108, FR-012, FR-021, MR-18, RS-121, IV-26, IV-27, IV-28
 /** @purity pure */
 export function decodedDocument(
   format: ExchangeFormat,
   text: string,
   current: Document,
   known: { readonly greatestKnownVersion: string; readonly containerOrder: readonly string[] },
-): DecodedIntake | RefusedIntake | UnreadableMspdi | BrokenIntake {
+): DecodedIntake | RefusedIntake | UnreadableFile | BrokenIntake {
   if (format === 'grsJson' || format === 'singleHtml') {
     // Trap: omit this argument and OP-7 silently answers notCompared (FR-073).
     const read =
@@ -117,6 +118,7 @@ export function decodedDocument(
         : documentFromEmbeddedHtml(text, known.containerOrder, known.greatestKnownVersion)
     if (!read.ok && read.reason === 'entryCountNotOne') return { refusal: NOT_OPENABLE_HTML_REASON }
     if (read.ok) return decodedJsonIntake(read)
+    if (read.ruleFaults !== undefined) return { unlistedFaultCount: 0, structureRefusals: read.ruleFaults }
     if (read.repair === undefined) return { refusal: read.reason, faults: read.faults, ...(read.isNotJson === true ? { isNotParsed: true } : {}) }
     const { reading, unknownColumns, brokenTaskUids, cutTexts, leftOutHyperlinkUrls } = read.repair
     return { repaired: decodedJsonIntake(reading), unreadColumns: unknownColumns, brokenTaskUids, cutTexts, leftOutHyperlinkUrls }
@@ -124,7 +126,7 @@ export function decodedDocument(
   const read = documentFromMspdi(text, current)
   if (!read.ok && read.reason === 'notConformingToSchema') return read.isNotXml === true ? { refusal: NOT_MSPDI_SCHEMA_REASON, isNotParsed: true } : { refusal: NOT_MSPDI_SCHEMA_REASON }
   if (!read.ok && read.unusableValue !== undefined) return { refusal: UNUSABLE_MSPDI_VALUE_REASON, unusableValue: read.unusableValue }
-  if (!read.ok) return unreadableMspdiOf(read)
+  if (!read.ok) return unreadableFileOfMspdi(read)
   const dropped = withRunningHyperlinksDropped(read.document.scheduleData)
   return {
     document: { ...read.document, scheduleData: dropped.scheduleData },

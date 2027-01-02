@@ -112,7 +112,7 @@ describe('CR-776 -- the manuscript: a value that writes one column carries that 
       ['CM-111', 'scale', 'fontSizePreset', 'S-70'],
       ['CM-111', 'monochrome', 'isThemeMonochrome', 'S-74'],
       ['CM-111', 'scale', 'displayScaleRatio', 'S-234'],
-      ['CM-111', 'workingDays', 'parentTaskProgressToleranceWorkingDays', 'S-487'],
+      ['CM-111', 'workingDays', 'parentChildTaskProgressGapTolerance', 'S-487'],
       ['CM-94', 'timeZone', 'scheduleDataTimeZone', 'AT-157'],
       ['CM-111', 'timeZone', 'viewTimeZone', 'S-574'],
       ['CM-111', 'timeZones', 'additionalTimeZones', 'S-575'],

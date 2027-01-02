@@ -5,6 +5,7 @@ import { specTable, unbroken } from '../contract/spec-table'
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { validateDocument } from '../fixtures/grs-document'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 import { BASE_SCREEN, openDocument, pressEntrance } from './cr-570-tree-state-stage'
 import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg } from './live-app'
 import { rowOf } from './sws-case'
@@ -75,7 +76,7 @@ async function openAtHourTier(): Promise<Opened> {
     }),
   )
   built.scheduleData.project.statusDate = START_STATUS
-  expect(validateDocument(built).errors, 'the fixture is a document the schema accepts').toEqual([])
+  expect(validateDocument(grsJsonFileOf(built)).errors, 'the fixture is a document the schema accepts').toEqual([])
   await openDocument(page, 'cr-850-status-line.json', JSON.stringify(built))
   return { page, close: async () => context.close() }
 }

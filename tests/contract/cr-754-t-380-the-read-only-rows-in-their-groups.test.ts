@@ -28,7 +28,7 @@ const T_369_WORDS = '`GRS` は、読むだけの行の名を 表 T-380 の「名
 const T_369_NO_RAW =
   '`GRS` は、読むだけの行の値を保存の字のまま（例: `true`・`automatic`・`0.8666666666666667`・`2026-03-29T00:00:00`）見せないこと。'
 const T_369_NO_CONTROL = '`GRS` は、読むだけの行に入力欄を置かないこと。'
-const T_369_FO_12 = '`GRS` は、日数の数の欄の右に単位の語を置くこと。'
+const T_369_FO_12 = '`GRS` は、欄の形と単位の語を、`FR-158` の 表 T-375 の `TX-14` に従わせること。'
 
 const SECTION = 'readOnlySettings'
 const TIME_SHIFT = 'IC-162'
@@ -503,7 +503,7 @@ describe(`T-369 FO-12 -- ${T_369_FO_12}`, () => {
     expect(field?.name).not.toContain(unit)
   })
 
-  it.each(LANGUAGES)('%s drawn: the unit word stands right of the number field', (language) => {
+  it.each(LANGUAGES)('%s drawn: the unit word stands right of the field', (language) => {
     const drawn = drawnPanel(panelOf(language))
     const row = drawn.children.find((one) => one.children[0]?.textContent.split(' ').join(' ') === settingLabel(DELAY_TOLERANCE, language))
     expect(row, 'premise: the FO-12 row is drawn').toBeDefined()

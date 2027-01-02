@@ -11,6 +11,7 @@ import sample from '../../sample-schedule/Three-Year Product Plan.json'
 import { main, type CliIo } from '../../tools/gr-scheduler-cli/gr-scheduler-cli-core'
 import { createNodeIo } from '../../tools/gr-scheduler-cli/node-io'
 import type { Clock } from '../../tools/gr-scheduler-cli/cli-io'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 
 export type Loose = Record<string, any>
 
@@ -119,17 +120,17 @@ function groupIdOf(uid: number): string {
 export function documentOf(tasks: Loose[] = [taskOf(1, DESIGN), taskOf(2, JOINT_TEST), taskOf(3, UNIT_TEST)]): Loose {
   const { calendars, highestIssuedUid, project, scheduleDataTimeZone } = sample.scheduleData
   const taskGroups = tasks.map((task, siblingIndex) => ({ id: groupIdOf(task['uid']), name: task['name'], siblingIndex }))
-  return structuredClone({
+  return structuredClone(grsJsonFileOf({
     $schema: sample.$schema,
     grsJsonVersion: CURRENT_VERSION,
     documentStamp: { ...sample.documentStamp, fileSavedAt: '2026-08-20T00:00:00Z' },
     documentSettings: sample.documentSettings,
     scheduleData: { scheduleDataTimeZone, highestIssuedUid, project, calendars, tasks, taskGroups },
-  })
+  }))
 }
 
 /** @purity pure */
-export function textOf(document: unknown, indent: number | string = 1): string {
+export function textOf(document: object, indent: number | string = 1): string {
   return `${JSON.stringify(document, null, indent)}\n`
 }
 

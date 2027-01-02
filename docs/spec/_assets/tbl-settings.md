@@ -191,8 +191,10 @@
 | S-575 | `additionalTimeZones` | オブジェクトの配列 | — | — | — | 追加の時計（4 つまで）。<br>GRS が時刻を見せている間、各時計はタイムルーラーの下に 1 行を足す。<br>規則は `FR-156`、段の足し方は `FR-017` が持つ。<br>4 つまでとし、見せる基準（`S-574`）と合わせて 5 つである（利用者の判断） |
 | S-576 | `isTimeOfDayVisible` | 真偽 | `false` | — | — | 時刻を表示する（`FR-158`）。<br>既定は表示しない —— 今の文書の見た目を変えない（利用者の判断）。<br>⚠️ 表示の切り替えの入口（表 T-109 の `切り替える設定値` の欄）は持たず、文書設定の面（表 T-369 の `FO-13`）で切り替える |
 | S-73 | `themeHue` | `'blue'` / `'blueGreen'` / `'green'` / `'yellowGreen'` / `'yellow'` / `'orange'` / `'red'` / `'redPurple'` / `'purple'` / `'indigo'` | `'blue'` | — | — | テーマの色相の名。<br>GRS は各名の色相の角度を持つ。<br>置き場は表 T-052 の `DR-5`。<br>追随の対象と規則は `FR-041` |
-| S-633 | `delayDiagnosisSettings` | オブジェクト | — | — | — | 遅延診断の設定。 |
-| S-487 | `delayDiagnosisSettings.parentTaskProgressToleranceWorkingDays` | 整数 | `1` | 0 | — | 親タスクの進捗の疑義（`FR-131` の 表 T-311 の `VS-6`）が許す日数。<br>欄と命令は `FR-131`。<br>値は稼働日の数であり、当てるときは × `Project.minutesPerDay`（空なら `S-128`）分とする（利用者の判断）。<br>⭐ 1 は、日の単位の点が分の実績を日へ丸める差である。<br>上限は置かない —— 大きい値は疑義を黙らせるだけで、図も文書も壊さない。<br>⭐ 文書に保存する —— 進捗の刈り取り方はプロジェクトの属性である（表 T-052 の `DR-5` と同じ理由） |
+| S-633 | `delayDiagnosisSettings` | オブジェクト | — | — | — | 遅延診断の設定。<br>GRS の中では文書設定に持ち、`GRS JSON` のファイルでは `scheduleData` に書く（`spec-ch6-7.md` の 表 T-776 の `IMPS-2439`） |
+| S-487 | `delayDiagnosisSettings.parentChildTaskProgressGapTolerance` | オブジェクト | — | — | — | 親タスクの進捗の疑義（`FR-131` の 表 T-311 の `VS-6`）が許す量。<br>欄と命令は `FR-131`。<br>許す量は、稼働日の数（`S-674`）× `Project.minutesPerDay`（空なら `S-128`）＋ 分（`S-675`）の、稼働時間の分である（BGQA193 の問 1 の案1a）。<br>⭐ 稼働日と分を分けて持つ —— 分だけで持つと、1 稼働日の長さが変わった文書で、1 稼働日と打った値が `1d 1h` に化ける。<br>上限は置かない —— 大きい値は疑義を黙らせるだけで、図も文書も壊さない。<br>⭐ 文書に保存する —— 進捗の刈り取り方はプロジェクトの属性であり、見せ方ではない。<br>`GRS JSON` のファイルでは `scheduleData.delayDiagnosisSettings` に書く |
+| S-674 | `delayDiagnosisSettings.parentChildTaskProgressGapTolerance.workingDays` | 整数 | `1` | 0 | — | 稼働日で数える側。<br>⭐ 既定の `1d` は、利用者が決めた（BGQA190 の問 2） |
+| S-675 | `delayDiagnosisSettings.parentChildTaskProgressGapTolerance.minutes` | 整数 | `0` | 0 | — | 稼働時間で数える側で、`S-674` に足す。<br>1 稼働日より長い値も、日に繰り上げずに持つ（`FR-131` の `IMPS-573`） |
 
 `FR-049` が担当ラベル（`S-60`）と予実期間比ラベル（`S-61`）を既定で隠す理由を定める。  
 前プロジェクトの試作では、`zoomX = 0.25` で積み段の数が 96 から 72 に減った。
@@ -211,7 +213,7 @@
 | S-75 | `dayWidthPx` | px | `3.75` | 0.075 | 1440 | 暦日 1 日の幅。<br>日の幅（横のズーム）: タイムルーラー上の暦日 1 日の幅。<br>上限 1440（等倍の 384 倍、1 時間 60px）は `GRS JSON` のスキーマの上限であり、`S-229` の式が導く日付の軸の上限もここで止まる（`FR-016`）。 |
 | S-628 | `verticalZoom` | オブジェクト | — | — | — | 縦のズーム。<br>このキーが無いとき、GRS は「全体表示」と同じように両方の値を選ぶ。<br>automaticallyShownDepth だけが無いときは、GRS はその値を「全体表示」と同じように選ぶ。 |
 | S-76 | `verticalZoom.ratio` | 数値 | `1` | 1 | 240 | 縦の倍率（1 が既定）。<br>タスク図形の縦の大きさの、既定の大きさに対する倍率。<br>`basePlanHeightPx` が「予定の縦幅（倍率 1）」と定義されているので、1 がその基準 |
-| S-629 | `verticalZoom.automaticallyShownDepth` | 整数 | — | 1 | `maxGroupDepth` | automatic の帯を、この深さまで出す（1〜maxGroupDepth）。<br>showMode が "automatic" のタスクグループを、GRS がどの深さまで見せるか。 |
+| S-629 | `verticalZoom.automaticallyShownDepth` | 整数 | — | 1 | `maxGroupDepth` | 表示の方法（showMode）の指定が無いタスクグループを、GRS がどの深さまで見せるか（1〜maxGroupDepth）。 |
 | S-630 | `scrollPosition` | オブジェクト | — | — | — | 開いたときの位置。 |
 | S-631 | `scrollPosition.type` | `'automatic'` / `'fixed'` | — | — | — | 判別子。<br>"automatic": まだ誰も場所を選んでいないので、GRS が開くときに場所を選ぶ。<br>この値は今日や基準日を意味しない。 |
 | S-77 | `scrollPosition.leftEdgeDay` | 日付 | — | — | — | 表示の左端の日。<br>`scrollPosition.type`（`S-631`）が `'fixed'` のときだけ書く —— 日付は `scheduleData.scheduleDataTimeZone` で数える。<br>`type`（`S-631`）の `'automatic'` は「人がまだ場所を決めていない」を表す。<br>開く側の規則は表 T-024a の `OP-10` |
@@ -221,7 +223,8 @@
 | S-79 | `taskGroupPanelWidthPx` | px | `188` | 50 | `Task Group Lanes` の幅 > 0 に従う | タスクグループパネルの幅（倍率 1 のときの CSS ピクセル）。<br>下限が 0 にならない理由は `FR-052`。<br>範囲としては `S-125` の深さぶんのインデントが入る幅を要する⭐ **深さ 5 の掴み代がタスクグループボタンに覆われないことから決めた。<br>** 以下の数は、寸法に 0.625 を掛ける前（字下げ `S-37` が 16、本値が 300 のとき）の数である。<br>深さ `d` の掴み代の右端は `16d+16`、タスクグループボタンの左端は 幅 −（入口の外形 × 4）なので、深さ 5 では 幅 ≧ 96 ＋ 外形 × 4 が要る —— 外形 26px（`S-138` 16 ＋ `S-141` 4 × 2 ＋ `S-237` 1 × 2）では 96 ＋ 104 ＝ 200 である。<br>⭐ 本値 188 は、利用者がタスクグループ名の字（`S-36`）とともにパネルの幅も 1.5 倍にするよう指定した試す値 300（200 × 1.5）に 0.625 を掛けて丸めた値である —— 描いた絵を見て選び直す。<br>⚠️ タスクグループパネルの入口の隙間を `S-243` の 1 とした外形 20px（16 ＋ 1 × 2 ＋ 1 × 2）では、要る幅は 96 ＋ 80 ＝ 176 である。<br>⚠️ 実測（幅 170px）: 深さ 4 と 5 で掴み代がタスクグループボタンの下に隠れ、掴もうとした押しが別のボタンに取られた。<br>⚠️ 本値は表示の倍率（`S-234`）を掛ける前の数である —— 描く幅に掛ける比と、描く幅の床は `FR-039` の 表 T-252 の `DS-9` とその後の段が持つ。 |
 | S-532 | `fitDayRange.type` | `'fixed'` / `'automatic'` | — | — | — | 判別子。<br>"fixed": 全体表示期間は firstDay から lastDay まで余白なしで続く。<br>"automatic": 全体表示期間は、GRS が描くものすべてと余白を覆う。<br>GRS は余白を決めるが、保存しない。<br>期間（表 T-202 の `S-518` / `S-519`）を全体表示と画像のエクスポートに当てる規則は `FR-055` の 表 T-367 が持つ。<br>⭐ 文書に保存する（`S-518` と同じ理由）。<br>⚠️ `'fixed'` のときは期間が日付を持つ（`FX-1`） |
 | S-533 | `isTaskGroupPanelWidthFixed` | 真偽 | `false` | — | — | タスクグループパネルの幅（`S-79`）を、境界のドラッグではなく文書設定の数で決めるか。<br>規則は `FR-052` の 表 T-368 が持つ。<br>⚠️ 「元に戻す」の外である（`S-79` と同じく 表 T-027 の `UN-16`） |
-| S-126 | `pinnedTaskGroupIds` | `Uuid` の配列 | — | 1 | `pinnedTaskGroupMax` | ピン止めしているタスクグループ。<br>上限は `S-127`。<br>指すタスクグループを消したときの規則は表 T-050 の `CD-2` |
+| S-673 | `taskGroupDisplaySettings` | `TaskGroupDisplaySettings` の配列 | — | 1 | — | タスクグループの行ごとの見え方（人が選んだ指定だけ）。<br>1 つの要素が 1 つのタスクグループの指定を持つ（形は表 T-372）。<br>要素の無いタスクグループは初めの見え方である —— GRS は、`verticalZoom.automaticallyShownDepth`（`S-629`）とピン止め（`S-126`）から、行を出すかを決め、高さの下限を当てない。<br>GRS は、指定の無いタスクグループの要素を書かない。<br>要素の順に意味は無い。<br>無い id と、同じ id の 2 つ目の要素は、表 T-220 の `IV-28` が断る。<br>⭐ GRS の中では、タスクグループの列 `showMode`（`AT-153`）と `minHeightPx`（`AT-59`）が同じ値を持つ（`IMPS-2436`） |
+| S-126 | `pinnedTaskGroupIds` | `Uuid` の配列 | — | 1 | `pinnedTaskGroupMax` | ピン止めしているタスクグループ。<br>書いた順が、ピン止めした行の上からの順である。<br>同じ id を 2 度書いた文書は、表 T-220 の `IV-29` が断る。<br>上限は `S-127`。<br>指すタスクグループを消したときの規則は表 T-050 の `CD-2` |
 | S-634 | `tableWindows` | オブジェクト | — | — | — | 3 つの表の見せ方。<br>検索ウィンドウ、遅延診断レポートウィンドウ、担当リストウィンドウの表の、チェック、列のフィルター、並べ替え。<br>このオブジェクトはウィンドウの位置を持たない。 |
 | S-635 | `tableWindows.searchWindow` | `TaskTableWindow` | — | — | — | 検索ウィンドウの表の設定。<br>検索ウィンドウは、タスクの表かコメントボックスの表を、一度に 1 つ見せる。<br>columnFilters は両方の表のフィルターを列で分けて持つ。<br>columnSort は、どちらかの表の列で並べ替えを 1 つ持つ。<br>チェックはタスクの表だけのものである。 |
 | S-636 | `tableWindows.delayDiagnosisReportWindow` | `TaskTableWindow` | — | — | — | 遅延診断レポート。 |
@@ -255,7 +258,7 @@
 **表の見え方の値（`S-635`・`S-636`・`S-637`）が持つ欄は 表 T-372 が持つ。**  
 3 つの表が同じ形を持つので、形はここに 1 度だけ置き、スキーマの定義もここから起こす（`05-07-design.md` の Chapter 6.2）。
 
-**表 T-372 — 表の見え方の値の形（表 T-203 の `S-635`・`S-636`・`S-637`）**
+**表 T-372 — 表と行の見え方の値の形（表 T-203 の `S-635`・`S-636`・`S-637`・`S-673`）**
 
 | 形 | 欄 | 値 | 意味 |
 | --- | --- | --- | --- |
@@ -276,6 +279,9 @@
 | `ResourceTableWindow` | `checkedResourceUids` | `Uid` の配列 | チェックした担当。<br> ⚠️ 以下は退役した `S-569` の注である: 担当リストの表の表示の列（`FR-099` の 表 T-371 の `RQ-1`）でチェックを入れた担当。<br>持ち方と読み方は `S-561` と同じ |
 | `ResourceTableWindow` | `columnFilters` | `ColumnFilter` の配列 | 列のフィルター（掛けた列ごとに 1 つ）。<br>この表の列のフィルター（フィルターを掛けた列ごとに 1 つ）。<br> ⚠️ 以下は退役した `S-571` の注である: 担当リストの表の列のフィルター（`FR-099` の 表 T-370）。<br>持ち方と読み方は `S-562` と同じ |
 | `ResourceTableWindow` | `columnSort` | `ColumnSort` | 表の並べ方（列と向き）。<br> ⚠️ 以下は退役した `S-572` の注である: 担当リストの表の並べ替え。<br>`S-563` と同じ |
+| `TaskGroupDisplaySettings` | `taskGroupId` | `Uuid` | 指定を持つタスクグループの id。<br>指定が 1 つも無い要素（taskGroupId だけの要素）は書かない。 |
+| `TaskGroupDisplaySettings` | `showMode` | `'shown'` / `'hidden'` / `'hiddenUntilZoomIn'` | 行を出すか隠すかの、人の指定。<br>"shown": 祖先がタスクグループを隠さない限り、GRS はどの深さでも行を描く。<br>"hidden": GRS は行と、配下のすべての行を隠す。<br>"hiddenUntilZoomIn": 次の縦のズームインまで、GRS は行と、配下のすべての行を隠す。<br>showMode が無ければ指定が無く、GRS が行を出すかを決める。<br>命令の `automatic` は指定を消す（`IMPS-2436`） |
+| `TaskGroupDisplaySettings` | `minHeightPx` | 整数（1 以上） | 行の高さの下限。<br>表示の倍率 100 のときの画面の px で、縦のズームでは伸び縮みしない。<br>中身が下限より高ければ、行は中身の高さになる。<br>無ければ下限が無い |
 
 ## 5a. スケジュールデータに属する値
 
@@ -797,7 +803,7 @@
 | S-113 | `importMaxBytes` | `32` MB 🔎 | 1 | 256 | インポートするファイルの上限（`FR-023`）。<br>**1 MB = 1024 × 1024 バイトとする。<br>** |
 | S-114 | `importMaxItems` | `20000` 🔎 | 1000 | 200000 | インポートする `Task` の件数の上限。<br>**目標規模（表 T-025 の MC-7 は 1000）の 20 倍** 。<br>性能の目標より広く受理し、資源が尽きる手前で止める |
 | S-115 | `importMaxDepth` | `64` 🔎 | 8 | 256 | 親タスクの入れ子の深さの上限。<br>**`maxGroupDepth`（`S-125`）とは別物** （WBS はクランプしない）。<br>**根のタスクを深さ 1 と数える** —— `parentTaskUid` が `null` の `Task` が深さ 1 である |
-| S-125 | `maxGroupDepth` | `5` 🔎 | 3 | 8 | `TaskGroup` の深さの上限。<br>**推奨の深さは 3。<br>** 規則（上限を課すこと・詳細度の判定でのみ頭打ちにしてよいこと）と理由は `FR-004`。<br>**根のタスクグループを深さ 1 と数える** （`S-115` と同じ）—— `parentId` が `null` の `TaskGroup` が深さ 1 である |
+| S-125 | `maxGroupDepth` | `5` 🔎 | 3 | 8 | `TaskGroup` の深さの上限。<br>**推奨の深さは 3。<br>** 規則（上限を課すこと・詳細度の判定でのみ頭打ちにしてよいこと）と理由は `FR-004`。<br>**根のタスクグループを深さ 1 と数える** （`S-115` と同じ）—— 親を持たない `TaskGroup` が深さ 1 である |
 | S-127 | `pinnedTaskGroupMax` | `5` 🔎 | 1 | 8 | 同時にピン止めできるタスクグループの数の上限 |
 | S-582 | `workingTimesPerDayMax` | `5` | — | — | 1 つの曜日・例外日に置ける時間帯の上限（`FR-088`、`05-07-design.md` の 表 T-220 の `IV-24`）。<br>⭐ 交換相手の公式 XSD が 1 つの `WorkingTimes` に置ける `WorkingTime` を 5 つまでとする（`maxOccurs`） |
 | S-133 | `keptUnknownElementMaxDepth` | `16` 🔎 | 4 | 64 | 解釈しない要素（`AT-126` の `children`）の入れ子の深さの上限。<br>⚠️ **`importMaxDepth`（`S-115`）とは別物** —— あちらは WBS であり、こちらは交換相手が運んできた解釈しない木である。<br>**根の要素を深さ 1 と数える** （`S-115` と同じ）。<br>由来の無い値であり、実測で選び直す |

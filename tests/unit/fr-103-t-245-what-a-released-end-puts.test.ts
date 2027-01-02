@@ -38,6 +38,7 @@ import {
 } from '../../src/framework/single-html-shell/frame-loop'
 import { specTable, unbroken } from '../contract/spec-table'
 import { validateDocument } from '../fixtures/grs-document'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 
 const REQUIREMENTS = unbroken(
   readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'),
@@ -424,8 +425,8 @@ describe('FR-103 -- the manuscript this file is driven by', () => {
 
 describe('the fixtures these cases stand on', () => {
   it('are both `GRS JSON` documents', () => {
-    expect(validateDocument(aprilDocument()).errors).toEqual([])
-    expect(validateDocument(edgeDocument()).errors).toEqual([])
+    expect(validateDocument(grsJsonFileOf(aprilDocument())).errors).toEqual([])
+    expect(validateDocument(grsJsonFileOf(edgeDocument())).errors).toEqual([])
   })
 
   it('run on a Monday-to-Friday calendar through the April days used', () => {

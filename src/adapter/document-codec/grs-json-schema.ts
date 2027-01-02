@@ -325,10 +325,6 @@ const SCHEMA_DEFS: Readonly<Record<string, SchemaNode>> = {
       parentTaskUid: {
         ref: 'Uid',
       },
-      siblingIndex: {
-        type: ['integer'],
-        minimum: 0,
-      },
       grs: {
         type: ['object'],
         required: ['style', 'taskGroupId'],
@@ -589,19 +585,8 @@ const SCHEMA_DEFS: Readonly<Record<string, SchemaNode>> = {
         minLength: 1,
         maxLength: 512,
       },
-      parentTaskGroupId: {
-        ref: 'Uuid',
-      },
-      siblingIndex: {
-        type: ['integer'],
-        minimum: 0,
-      },
       style: {
         ref: 'TaskGroupStyle',
-      },
-      minHeightPx: {
-        type: ['integer'],
-        minimum: 1,
       },
       representativeTaskUid: {
         ref: 'Uid',
@@ -615,10 +600,6 @@ const SCHEMA_DEFS: Readonly<Record<string, SchemaNode>> = {
         type: ['string'],
         minLength: 1,
         maxLength: 512,
-      },
-      showMode: {
-        type: ['string'],
-        enum: ['shown', 'hidden', 'automatic', 'hiddenUntilZoomIn'],
       },
       allowedEditorIds: {
         type: ['array'],
@@ -1210,6 +1191,23 @@ const SCHEMA_DEFS: Readonly<Record<string, SchemaNode>> = {
       },
     },
   },
+  TaskGroupTreeNode: {
+    type: ['object'],
+    required: ['taskGroupId'],
+    closed: true,
+    properties: {
+      taskGroupId: {
+        ref: 'Uuid',
+      },
+      children: {
+        type: ['array'],
+        minItems: 1,
+        items: {
+          ref: 'TaskGroupTreeNode',
+        },
+      },
+    },
+  },
   TaskGroupStyle: {
     type: ['object'],
     required: ['color'],
@@ -1446,11 +1444,47 @@ const SCHEMA_DEFS: Readonly<Record<string, SchemaNode>> = {
       },
     },
   },
+  TaskGroupDisplaySettings: {
+    type: ['object'],
+    minProperties: 2,
+    required: ['taskGroupId'],
+    closed: true,
+    properties: {
+      taskGroupId: {
+        ref: 'Uuid',
+      },
+      showMode: {
+        type: ['string'],
+        enum: ['shown', 'hidden', 'hiddenUntilZoomIn'],
+      },
+      minHeightPx: {
+        type: ['integer'],
+        minimum: 1,
+      },
+    },
+  },
   'Day@documentSettings': {
     type: ['string'],
   },
   'Uuid@documentSettings': {
     type: ['string'],
+  },
+  'TaskGroupDisplaySettings@documentSettings': {
+    type: ['object'],
+    required: ['taskGroupId'],
+    closed: true,
+    properties: {
+      taskGroupId: {
+        ref: 'Uuid@documentSettings',
+      },
+      showMode: {
+        type: ['string'],
+        enum: ['shown', 'hidden', 'hiddenUntilZoomIn'],
+      },
+      minHeightPx: {
+        type: ['integer'],
+      },
+    },
   },
   'Uid@documentSettings': {
     type: ['integer'],
@@ -1828,6 +1862,12 @@ const GRS_DOCUMENT_SCHEMA: SchemaNode = {
             ref: 'Uuid@documentSettings',
           },
         },
+        taskGroupDisplaySettings: {
+          type: ['array'],
+          items: {
+            ref: 'TaskGroupDisplaySettings@documentSettings',
+          },
+        },
         taskPlacementDirection: {
           type: ['string'],
           enum: ['bottomToTop', 'topToBottom'],
@@ -1930,15 +1970,6 @@ const GRS_DOCUMENT_SCHEMA: SchemaNode = {
             },
             isTaskGroupGridLinesVisible: {
               type: ['boolean'],
-            },
-          },
-        },
-        delayDiagnosisSettings: {
-          type: ['object'],
-          closed: true,
-          properties: {
-            parentTaskProgressToleranceWorkingDays: {
-              type: ['integer'],
             },
           },
         },
@@ -2063,6 +2094,27 @@ const GRS_DOCUMENT_SCHEMA: SchemaNode = {
           minimum: 0,
           maximum: 2147483647,
         },
+        delayDiagnosisSettings: {
+          type: ['object'],
+          closed: true,
+          properties: {
+            parentChildTaskProgressGapTolerance: {
+              type: ['object'],
+              required: ['workingDays', 'minutes'],
+              closed: true,
+              properties: {
+                workingDays: {
+                  type: ['integer'],
+                  minimum: 0,
+                },
+                minutes: {
+                  type: ['integer'],
+                  minimum: 0,
+                },
+              },
+            },
+          },
+        },
         project: {
           ref: 'Project',
         },
@@ -2160,6 +2212,13 @@ const GRS_DOCUMENT_SCHEMA: SchemaNode = {
                 ref: 'MspdiElement',
               },
             },
+          },
+        },
+        taskGroupTree: {
+          type: ['array'],
+          minItems: 1,
+          items: {
+            ref: 'TaskGroupTreeNode',
           },
         },
         taskGroups: {
@@ -4103,8 +4162,18 @@ const SHAPE_OF_COMMAND_KIND: Readonly<Record<string, SchemaNode>> = {
             type: ['object'],
             closed: true,
             properties: {
-              parentTaskProgressToleranceWorkingDays: {
-                type: ['integer'],
+              parentChildTaskProgressGapTolerance: {
+                type: ['object'],
+                required: ['workingDays', 'minutes'],
+                closed: true,
+                properties: {
+                  workingDays: {
+                    type: ['integer'],
+                  },
+                  minutes: {
+                    type: ['integer'],
+                  },
+                },
               },
             },
           },

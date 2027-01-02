@@ -13,6 +13,7 @@ import {
   type StartupCandidates,
 } from '../../src/use-case/choose-startup-document/choose-startup-document'
 import { bare, specTable } from '../contract/spec-table'
+import { grsJsonFileOf, heldDocumentOf } from '../fixtures/grs-json-file-document'
 
 // Spec: T-034, BT-1, BT-2, BT-4
 describe('table T-034 still names the seat this round trip depends on', () => {
@@ -43,7 +44,7 @@ const TEMPLATE_PATH = join(
   'startup-template.json',
 )
 const TEMPLATE_TEXT = readFileSync(TEMPLATE_PATH, 'utf8')
-const TEMPLATE = JSON.parse(TEMPLATE_TEXT) as Record<string, unknown>
+const TEMPLATE = heldDocumentOf(JSON.parse(TEMPLATE_TEXT)) as Record<string, unknown>
 
 type Root = Record<string, unknown>
 type Group = Record<string, unknown>
@@ -80,7 +81,7 @@ function rootWithProjectName(base: Root, name: string): Root {
 }
 
 function documentOf(root: Root): Document {
-  const read = documentFromJson(JSON.stringify(root))
+  const read = documentFromJson(JSON.stringify(grsJsonFileOf(root)))
   if (!read.ok) {
     throw new Error(`the fixture is not a GRS JSON document: ${JSON.stringify(read.faults)}`)
   }

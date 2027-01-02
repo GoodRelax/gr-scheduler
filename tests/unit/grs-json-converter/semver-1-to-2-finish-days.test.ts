@@ -9,7 +9,7 @@ import { withDateTimesConverted } from '../../../src/framework/single-html-shell
 import { actualToPlannedDurationPercent } from '../../../src/use-case/edit-document/edit-document'
 import { convertSemver1ToSemver2 } from '../../../tools/grs-json-converter/semver-1-to-2.mjs'
 import { documentObject, taskRow } from '../cr-646-stage'
-import { betaOpenRefusals } from './beta-opens'
+import { afterJcs4, betaOpenRefusals, reopenRefusals } from './beta-opens'
 
 type Obj = Record<string, any>
 
@@ -43,8 +43,8 @@ const converted = (document: Obj): { doc: Obj; data: Obj; tasks: Obj[]; notes: s
 }
 
 const openedTask = (doc: Obj, uid: number): { percent: number; plannedMinutes: number } => {
-  expect(betaOpenRefusals(doc)).toEqual([])
-  const read = documentFromJson(JSON.stringify(doc), '2.0.0')
+  expect(betaOpenRefusals(afterJcs4(doc))).toEqual([])
+  const read = documentFromJson(JSON.stringify(afterJcs4(doc)), '2.0.0')
   if (!read.ok) throw new Error('unreadable')
   const within = workingCalendarOf(read.document.scheduleData as ScheduleData)
   const task = (read.document.scheduleData.tasks ?? []).find((one: Task) => one.uid === uid) as Task
@@ -74,14 +74,14 @@ describe('CR-955: a finish-side date without a time keeps the length the publish
     expect(data['baselineTasks']).toEqual([{ uid: 2, start: '2027-01-06', finish: '2027-01-09T00:00:00', milestone: false }])
     expect(data['project'].statusDate).toBe('2027-01-08T00:00:00')
     expect(notes).toEqual([`${N7} (2 times; 1, 2)`, N8])
-    expect(betaOpenRefusals(doc)).toEqual([])
+    expect(betaOpenRefusals(afterJcs4(doc))).toEqual([])
   })
 
   it('SCN-592: a finish with a time, and a date alone that ends at the default finish time, keep their text without a note', () => {
     const { doc, tasks, notes } = converted(oldDocument(OFFICE, [{ uid: 1, start: '2027-01-06', finish: '2027-01-08' }, { uid: 2, start: '2027-01-06', finish: '2027-01-08T00:00:00' }], { statusDate: '2027-01-07' }))
     expect([tasks[0]?.['finish'], tasks[1]?.['finish'], doc['scheduleData'].project.statusDate]).toEqual(['2027-01-08', '2027-01-08T00:00:00', '2027-01-07'])
     expect(notes).toEqual([])
-    expect(betaOpenRefusals(doc)).toEqual([])
+    expect(betaOpenRefusals(afterJcs4(doc))).toEqual([])
   })
 
   it('SCN-593: a day worked past the default finish time takes the end of its working time', () => {
@@ -99,9 +99,9 @@ describe('CR-955: a finish-side date without a time keeps the length the publish
     expect(tasks[0]?.['grs']).toMatchObject({ startSlopeElapsedMinutes: 4320, finishSlopeElapsedMinutes: 1980 })
     expect(notes).toHaveLength(1)
     expect(notes[0]).toMatch(/^The converter shortened the slopes of a task, .* \(1\)$/)
-    const read = documentFromJson(JSON.stringify(doc), '2.0.0')
+    const read = documentFromJson(JSON.stringify(afterJcs4(doc)), '2.0.0')
     if (!read.ok) throw new Error('unreadable')
-    expect(betaOpenRefusals(withDateTimesConverted(read.document, 'UTC+09:00', 540).document)).toEqual([])
+    expect(reopenRefusals(withDateTimesConverted(read.document, 'UTC+09:00', 540).document)).toEqual([])
   })
 
   it('SCN-533: a task that ends with 2149-12-31 is written one minute early, and the beta GRS keeps it', () => {
@@ -115,7 +115,7 @@ describe('CR-955: a finish-side date without a time keeps the length the publish
     const task = { uid: 1, start: '2149-12-29T00:00:00', finish: '2149-12-30T00:00:00', actualStart: '2149-12-31', percentComplete: 100 }
     const { doc, tasks } = converted(oldDocument(AROUND, [task]))
     expect(tasks[0]).toMatchObject({ actualStart: '2149-12-31', actualStop: '2149-12-31T23:59:00' })
-    expect(betaOpenRefusals(doc)).toEqual([])
+    expect(betaOpenRefusals(afterJcs4(doc))).toEqual([])
   })
 
   it('JCR-42: the slopes, the filled dates and the percentage are counted from the dates that are written', () => {
@@ -137,7 +137,7 @@ describe('CR-955: a finish-side date without a time keeps the length the publish
     expect(tasks[0]).toMatchObject({ start: NINTH, finish: NINTH, actualStart: NINTH, actualStop: NINTH, isSuspended: true, plannedResume: '2027-01-11T00:00:00' })
     expect(tasks[1]).toMatchObject({ start: '2027-01-06', actualStart: '2027-01-06', plannedResume: '2027-01-10' })
     expect(notes).toEqual([`${N7} (1)`])
-    expect(betaOpenRefusals(doc)).toEqual([])
+    expect(betaOpenRefusals(afterJcs4(doc))).toEqual([])
   })
 
   it('JCR-42: a milestone of the baseline starts on the finish side', () => {
@@ -161,7 +161,7 @@ describe('CR-955: a finish-side date without a time keeps the length the publish
     expect(tasks[0]?.['grs']).toMatchObject({ startSlopeElapsedMinutes: 1440, finishSlopeElapsedMinutes: 1439 })
     expect(notes).toHaveLength(2)
     expect(notes[1]).toBe(`${N7} (1)`)
-    expect(betaOpenRefusals(doc)).toEqual([])
+    expect(betaOpenRefusals(afterJcs4(doc))).toEqual([])
   })
 
   it('JCR-33: the plan of a milestone without a time starts at the end of its day, so its slopes become 0', () => {
