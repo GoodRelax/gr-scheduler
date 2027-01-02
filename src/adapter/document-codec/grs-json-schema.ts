@@ -2347,15 +2347,15 @@ const SHAPE_OF_COMMAND_KIND: Readonly<Record<string, SchemaNode>> = {
       },
     },
   },
-  shiftScheduleByMinutes: {
+  shiftScheduleByElapsedMinutes: {
     type: ['object'],
-    required: ['type', 'minutes'],
+    required: ['type', 'elapsedMinutes'],
     closed: true,
     properties: {
       type: {
-        enum: ['shiftScheduleByMinutes'],
+        enum: ['shiftScheduleByElapsedMinutes'],
       },
-      minutes: {
+      elapsedMinutes: {
         type: ['integer'],
       },
     },
@@ -2429,10 +2429,10 @@ const SHAPE_OF_COMMAND_KIND: Readonly<Record<string, SchemaNode>> = {
       },
       placement: {
         type: ['object'],
-        required: ['shiftMinutes', 'taskGroupIdBySourceTaskUid'],
+        required: ['shiftElapsedMinutes', 'taskGroupIdBySourceTaskUid'],
         closed: true,
         properties: {
-          shiftMinutes: {
+          shiftElapsedMinutes: {
             type: ['integer'],
           },
           taskGroupIdBySourceTaskUid: {

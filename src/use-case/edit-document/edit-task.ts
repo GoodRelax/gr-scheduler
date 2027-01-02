@@ -72,7 +72,7 @@ export type ActualGrabHold = TaskCommandOf<'beginTaskActual'>['grabbedPoint']
 // From docs/spec/_source/document-commands.json (table T-108, TaskCommand).
 // Spec: T-108
 export interface PastePlacement {
-  readonly shiftMinutes: number
+  readonly shiftElapsedMinutes: number
   readonly taskGroupIdBySourceTaskUid: Readonly<Record<number, string>>
 }
 

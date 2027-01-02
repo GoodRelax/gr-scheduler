@@ -631,7 +631,12 @@ const COMMAND_KINDS_BY_UNION = {
     'deleteAssignment',
   ],
   CalendarCommand: ['replaceCalendarRules'],
-  ProjectCommand: ['editProject', 'setStatusDateToNow', 'setScheduleDataTimeZone', 'shiftScheduleByMinutes'],
+  ProjectCommand: [
+    'editProject',
+    'setStatusDateToNow',
+    'setScheduleDataTimeZone',
+    'shiftScheduleByElapsedMinutes',
+  ],
   WholeScheduleShiftCommand: ['shiftScheduleToStartDay'],
   BaselineTaskCommand: ['copyPlanToBaselineTasks'],
   ChangeLogCommand: ['createChangeLogEntry'],

@@ -96,7 +96,7 @@ export type ProjectCommand =
       readonly type: 'setScheduleDataTimeZone'
       readonly scheduleDataTimeZone: NonNullable<ScheduleData['scheduleDataTimeZone']>
     }
-  | { readonly type: 'shiftScheduleByMinutes'; readonly minutes: number }
+  | { readonly type: 'shiftScheduleByElapsedMinutes'; readonly elapsedMinutes: number }
 // </generated>
 
 export type ProjectProfileFields = EditProjectSet

@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 718 | 9210 | 8 | 0 | 13 | 7 |
+| `contract` | TS-5 | VT-2 | 719 | 9214 | 8 | 0 | 13 | 7 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 237 | 1562 | 2 | 0 | 0 | 0 |
 | `unit` | TS-6 | - | 360 | 5938 | 0 | 1 | 2 | 6 |
 | `use-case` | TS-1 | VT-1 | 24 | 49 | 0 | 0 | 0 | 0 |
-| **all** | | | 1345 | 16852 | 10 | 1 | 15 | 13 |
+| **all** | | | 1346 | 16856 | 10 | 1 | 15 | 13 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -464,6 +464,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-1002-the-ai-app-reads-a-mark-on-every-tool.contract.test.ts` | 4 | UC-012 | - | T-775 | AG-16, AG-17, AG-18, CM-7, CM-27 | - | - | - | - |
 | `tests/contract/cr-1003-a-grs-json-file-holds-the-tree-and-the-row-settings.contract.test.ts` | 35 | FR-095, FR-382 | - | T-342 | AM-8, AT-52, AT-55, AV-3, IV-1, IV-5, IV-20, IV-26, IV-27, IV-28, IV-29, OP-6, S-125 | - | - | - | - |
 | `tests/contract/cr-1003-a-merge-keeps-the-task-groups-of-another-plan-apart.contract.test.ts` | 19 | FR-056 | - | - | MG-3, MG-12, MG-19, MG-21, MG-22, MG-23, MG-24, OP-20, RS-149, S-125, S-126 | - | - | - | - |
+| `tests/contract/cr-1003-a-shift-names-the-elapsed-minutes-it-counts.contract.test.ts` | 4 | FR-157, FR-385 | - | - | AG-9a, AG-12, AM-7, AV-4, CM-8, CM-98, CY-5 | - | - | - | - |
 | `tests/contract/cr-1003-hm-13-a-move-that-leaves-the-parent-of-a-restricted-task-tells-it.contract.test.ts` | 20 | FR-031 | - | - | HF-15, HM-8, HM-13, NT-3, NT-5, NT-8, QN-16, RS-150, SQ-1 | - | - | - | - |
 | `tests/contract/cr-1003-the-cli-converts-the-older-2-0-0-shape.contract.test.ts` | 12 | FR-397 | - | - | - | - | - | - | - |
 | `tests/contract/cr-1003-the-delay-diagnosis-settings-stand-in-schedule-data.contract.test.ts` | 15 | - | - | T-202 | AT-127, CM-111, IO-7, MG-12, OP-3, S-487 | - | - | - | - |
