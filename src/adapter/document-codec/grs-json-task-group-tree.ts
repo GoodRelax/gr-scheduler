@@ -1,0 +1,127 @@
+// File: DocumentCodec: turns the task group tree and the task order of a GRS JSON file into the parents and places GRS holds, and back (IMPS-2435).
+// @unit      UF-327  (docs/spec/05-07-design.md, table T-075)
+// @component DocumentCodec, layer Adapter (table T-062)
+// @purity    pure
+
+import { SETTINGS_CONSTANTS } from '../../entity/document-model/document-settings/document-settings'
+import { rowsInTreeOrder, tasksInTreeOrder, type Task, type TaskGroup } from '../../entity/document-model/schedule/schedule'
+import {
+  MEMORY_ONLY_KEYS,
+  withoutKeys,
+  type FileRuleFault,
+  type FileTask,
+  type FileTaskGroup,
+  type TaskGroupTreeNode,
+} from './grs-json-file-shape'
+import { isObject } from './mspdi-codec'
+
+const TREE_AT = '/scheduleData/taskGroupTree'
+
+const NO_NODES: readonly never[] = []
+
+interface ListBelow {
+  readonly nodes: readonly unknown[]
+  readonly at: string
+}
+
+/** @purity pure */
+function listsBelow(level: readonly ListBelow[]): readonly ListBelow[] {
+  return level.flatMap(({ nodes, at }) => nodes.flatMap(/** @purity pure */ (node, index) => {
+    const children = isObject(node) ? node['children'] : undefined
+    return Array.isArray(children) && children.length > 0 ? [{ nodes: children as readonly unknown[], at: `${at}/${index}/children` }] : []
+  }))
+}
+
+// Spec: IV-5, S-125
+// Why: judged on the raw file, level by level, so the recursive schema walk never meets a tree deeper than the cap.
+/** @purity pure */
+export function treeDepthFaultsOf(parsed: unknown): readonly FileRuleFault[] {
+  const data = isObject(parsed) ? parsed['scheduleData'] : undefined
+  const tree = isObject(data) ? data['taskGroupTree'] : undefined
+  if (!Array.isArray(tree)) return []
+  const cap = SETTINGS_CONSTANTS.maxGroupDepth
+  let level: readonly ListBelow[] = [{ nodes: tree as readonly unknown[], at: TREE_AT }]
+  for (let depth = 1; depth <= cap && level.length > 0; depth += 1) level = listsBelow(level)
+  return level.flatMap(({ nodes, at }) => nodes.map(/** @purity pure */ (node, index) => {
+    const id = isObject(node) ? String(node['taskGroupId']) : ''
+    return { rule: 'IV-5' as const, at: `${at}/${index}`, what: `task group ${id} sits at depth ${cap + 1}, past maxGroupDepth (${cap})`, taskGroupId: id }
+  }))
+}
+
+interface PlacesInTree {
+  readonly placeById: ReadonlyMap<string, Pick<TaskGroup, 'parentTaskGroupId' | 'siblingIndex'>>
+  readonly faults: readonly FileRuleFault[]
+}
+
+// Spec: IV-27, AT-52, AT-55
+/** @purity pure */
+function placesInTree(tree: readonly TaskGroupTreeNode[], heldIds: ReadonlySet<string>): PlacesInTree {
+  const placeById = new Map<string, Pick<TaskGroup, 'parentTaskGroupId' | 'siblingIndex'>>()
+  const faults: FileRuleFault[] = []
+  /** @purity non-pure */
+  const walk = (nodes: readonly TaskGroupTreeNode[], parent: string | null, at: string): void => {
+    for (const [index, node] of nodes.entries()) {
+      const id = node.taskGroupId
+      const nodeAt = `${at}/${index}`
+      if (placeById.has(id)) faults.push({ rule: 'IV-27', at: nodeAt, what: `taskGroupTree names the task group ${id} twice`, taskGroupId: id })
+      else if (!heldIds.has(id)) faults.push({ rule: 'IV-27', at: nodeAt, what: `no task group in taskGroups has the id ${id}`, taskGroupId: id })
+      placeById.set(id, { ...(parent === null ? {} : { parentTaskGroupId: parent }), siblingIndex: index })
+      walk(node.children ?? NO_NODES, id, `${nodeAt}/children`)
+    }
+  }
+  walk(tree, null, TREE_AT)
+  return { placeById, faults }
+}
+
+// Spec: IMPS-2435, IV-26, IV-27
+/** @purity pure */
+export function taskGroupsPlacedByTree(
+  taskGroups: readonly FileTaskGroup[],
+  tree: readonly TaskGroupTreeNode[] | undefined,
+): { readonly taskGroups: readonly TaskGroup[]; readonly faults: readonly FileRuleFault[] } {
+  const { placeById, faults } = placesInTree(tree ?? NO_NODES, new Set(taskGroups.map((group) => group.id)))
+  const unplaced = taskGroups.flatMap(/** @purity pure */ ({ id }, index): readonly FileRuleFault[] => (placeById.has(id)
+    ? []
+    : [{ rule: 'IV-26', at: `/scheduleData/taskGroups/${index}`, what: `taskGroupTree does not name the task group ${id}`, taskGroupId: id }]))
+  return { taskGroups: taskGroups.map((group) => ({ ...group, ...placeById.get(group.id) })), faults: [...unplaced, ...faults] }
+}
+
+// Spec: IMPS-2435, AT-26
+/** @purity pure */
+export function tasksPlacedByOrder(tasks: readonly FileTask[]): readonly Task[] {
+  const countByParent = new Map<number | undefined, number>()
+  return tasks.map(/** @purity pure */ (task) => {
+    const siblingIndex = countByParent.get(task.parentTaskUid) ?? 0
+    countByParent.set(task.parentTaskUid, siblingIndex + 1)
+    return { ...task, siblingIndex }
+  })
+}
+
+/** @purity pure */
+export function taskGroupsInTreeOrder(taskGroups: readonly TaskGroup[]): readonly TaskGroup[] {
+  return rowsInTreeOrder(taskGroups, (group) => group.id, (group) => group.parentTaskGroupId, (group) => group.siblingIndex)
+}
+
+// Spec: IMPS-2435
+// Why: the groups come in tree order, so each list fills from top to bottom; a parent no group holds reads as none.
+/** @purity pure */
+export function treeOfTaskGroups(inTreeOrder: readonly TaskGroup[]): readonly TaskGroupTreeNode[] {
+  const childrenById = new Map<string, TaskGroup[]>(inTreeOrder.map((group) => [group.id, []]))
+  const top: TaskGroup[] = []
+  for (const group of inTreeOrder) {
+    const siblings = group.parentTaskGroupId === undefined ? undefined : childrenById.get(group.parentTaskGroupId)
+    ;(siblings ?? top).push(group)
+  }
+  /** @purity pure */
+  const nodeOf = ({ id }: TaskGroup): TaskGroupTreeNode => {
+    const children = childrenById.get(id) ?? []
+    return { taskGroupId: id, ...(children.length === 0 ? {} : { children: children.map(nodeOf) }) }
+  }
+  return top.map(nodeOf)
+}
+
+// Spec: IMPS-2435
+/** @purity pure */
+export function tasksWritten(tasks: readonly Task[]): readonly FileTask[] {
+  return tasksInTreeOrder(tasks).map((task) => withoutKeys(task, MEMORY_ONLY_KEYS.Task))
+}

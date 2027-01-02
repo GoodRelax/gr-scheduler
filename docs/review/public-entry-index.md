@@ -1104,9 +1104,9 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `commandRefusalsOf` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#commandRefusalsOf` | -- | function commandRefusalsOf(refusals: readonly BatchRefusal[], batch: PlannedBatch): readonly CommandRefusal[] |
 | `createdUidsOf` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#createdUidsOf` | -- | function createdUidsOf(before: Document, after: Document): readonly number[] |
 | `diagnosticsPartsOf` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#diagnosticsPartsOf` | -- | function diagnosticsPartsOf(diagnostics: DelayDiagnosisReport, parts: unknown, limit: unknown): DelayDiagnosisReport |
-| `documentAsRead` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#documentAsRead` | -- | function documentAsRead(document: Document, includesPassthrough: unknown, taskUids: unknown): Document |
-| `documentFaultOf` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#documentFaultOf` | -- | function documentFaultOf(refusal: InvariantRefusal): NonNullable<Refusal['documentFaults']>[number] |
-| `documentPartsOf` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#documentPartsOf` | -- | function documentPartsOf(document: Document, parts: unknown): Document |
+| `documentAsRead` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#documentAsRead` | -- | function documentAsRead(held: Document, includesPassthrough: unknown, taskUids: unknown): GrsJsonDocument |
+| `documentFaultOf` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#documentFaultOf` | -- | function documentFaultOf(refusal: Pick<InvariantRefusal, 'rule' \| 'at' \| 'what'>): NonNullable<Refusal['documentFaults']>[number] |
+| `documentPartsOf` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#documentPartsOf` | -- | function documentPartsOf(document: GrsJsonDocument, parts: unknown): GrsJsonDocument |
 | `drawnTipsOf` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#drawnTipsOf` | -- | function drawnTipsOf(snapshot: AgentSnapshot): Pick<Parameters<typeof applyDocumentChange>[0], 'drawnTipLanePercents'> |
 | `frozenCopy` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#frozenCopy` | -- | function frozenCopy<TValue>(value: TValue, dropped: ReadonlySet<string> = NO_DROPPED_KEYS): TValue |
 | `handedDocument` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#handedDocument` | -- | function handedDocument( handed: ImportSource, greatestKnownSchemaVersion: string, ): HandedReading |
@@ -1561,10 +1561,13 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `exportedText` | entry | function | `src/adapter/document-codec/saved-file-encoding.ts#exportedText` | PI-20 | `pure`。 |
 | `exportEmbeddedHtml` | entry | function | `src/adapter/document-codec/embedded-html-codec.ts#exportEmbeddedHtml` | PI-20 | `semi-pure-mutable`。 |
 | `extensionOfFormat` | entry | function | `src/adapter/document-codec/document-codec.ts#extensionOfFormat` | PI-20 | 表 T-024 の行 ID から、その形式の拡張子を答える。 |
+| `FileRuleFault` | entry | interface | `src/adapter/document-codec/grs-json-file-shape.ts#FileRuleFault` | -- | interface FileRuleFault |
 | `formatFromFile` | entry | function | `src/adapter/document-codec/document-codec.ts#formatFromFile` | PI-20 | どちらの形式として読むかを答える。 |
 | `FormatMismatch` | entry | type | `src/adapter/document-codec/document-codec.ts#FormatMismatch` | PI-20 | 型。 |
 | `FormatReading` | entry | type | `src/adapter/document-codec/document-codec.ts#FormatReading` | -- | type FormatReading = \| { readonly ok: true; readonly format: ExchangeFormat } \| |
 | `FormatVersionReading` | entry | type | `src/adapter/document-codec/json-codec.ts#FormatVersionReading` | -- | type FormatVersionReading = 'notCompared' \| 'known' \| 'newerThanKnown' |
+| `GrsJsonDocument` | entry | type | `src/adapter/document-codec/grs-json-file-shape.ts#GrsJsonDocument` | -- | type GrsJsonDocument = Omit<Document, 'scheduleData' \| 'documentSettings'> & |
+| `grsJsonDocumentOf` | entry | function | `src/adapter/document-codec/json-codec.ts#grsJsonDocumentOf` | -- | function grsJsonDocumentOf(document: Document): GrsJsonDocument |
 | `JsonDecoding` | entry | type | `src/adapter/document-codec/json-codec.ts#JsonDecoding` | -- | type JsonDecoding = \| |
 | `JsonFault` | entry | interface | `src/adapter/document-codec/grs-json-schema.ts#JsonFault` | -- | interface JsonFault |
 | `jsonFromDocument` | entry | function | `src/adapter/document-codec/json-codec.ts#jsonFromDocument` | PI-20 | function jsonFromDocument(document: Document, versions?: WrittenVersions): string |
@@ -1579,11 +1582,20 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `RefusedIntake` | entry | interface | `src/adapter/document-codec/opened-file-decoding.ts#RefusedIntake` | PI-20 | 型。 |
 | `savedDocumentText` | entry | function | `src/adapter/document-codec/saved-file-encoding.ts#savedDocumentText` | PI-20 | `pure`。 |
 | `startupChoiceAsRead` | entry | function | `src/adapter/document-codec/opened-file-decoding.ts#startupChoiceAsRead` | PI-20 | `pure`。 |
-| `UnreadableMspdi` | entry | interface | `src/adapter/document-codec/opened-file-decoding.ts#UnreadableMspdi` | PI-20 | 型。 |
+| `UnreadableFile` | entry | interface | `src/adapter/document-codec/opened-file-decoding.ts#UnreadableFile` | -- | interface UnreadableFile |
 | `UnusableMspdiValue` | entry | interface | `src/adapter/document-codec/mspdi-xml.ts#UnusableMspdiValue` | PI-20 | 型。 |
 | `WriteMoment` | entry | interface | `src/adapter/document-codec/saved-file-encoding.ts#WriteMoment` | PI-20 | 型。 |
 | `WrittenVersions` | entry | interface | `src/adapter/document-codec/json-codec.ts#WrittenVersions` | PI-20 | 型。 |
 | `writtenVersions` | entry | function | `src/adapter/document-codec/saved-file-encoding.ts#writtenVersions` | PI-20 | `pure`。 |
+| `FileDocumentSettings` | file only | type | `src/adapter/document-codec/grs-json-file-shape.ts#FileDocumentSettings` | -- | type FileDocumentSettings = Omit<DocumentSettings, 'delayDiagnosisSettings'> & |
+| `FileRule` | file only | type | `src/adapter/document-codec/grs-json-file-shape.ts#FileRule` | -- | type FileRule = 'IV-5' \| 'IV-26' \| 'IV-27' \| 'IV-28' |
+| `FileScheduleData` | file only | type | `src/adapter/document-codec/grs-json-file-shape.ts#FileScheduleData` | -- | type FileScheduleData = Omit<ScheduleData, 'tasks' \| 'taskGroups'> & |
+| `FileTask` | file only | type | `src/adapter/document-codec/grs-json-file-shape.ts#FileTask` | -- | type FileTask = Omit<Task, 'siblingIndex'> |
+| `FileTaskGroup` | file only | type | `src/adapter/document-codec/grs-json-file-shape.ts#FileTaskGroup` | -- | type FileTaskGroup = Omit<TaskGroup, 'parentTaskGroupId' \| 'siblingIndex' \| 'minHeightPx' \| 'showMode'> |
+| `MEMORY_ONLY_KEYS` | file only | const | `src/adapter/document-codec/grs-json-file-shape.ts#MEMORY_ONLY_KEYS` | -- | const MEMORY_ONLY_KEYS = |
+| `TaskGroupDisplaySettings` | file only | interface | `src/adapter/document-codec/grs-json-file-shape.ts#TaskGroupDisplaySettings` | -- | interface TaskGroupDisplaySettings |
+| `TaskGroupTreeNode` | file only | interface | `src/adapter/document-codec/grs-json-file-shape.ts#TaskGroupTreeNode` | -- | interface TaskGroupTreeNode |
+| `withoutKeys` | file only | function | `src/adapter/document-codec/grs-json-file-shape.ts#withoutKeys` | -- | function withoutKeys<T extends object, K extends keyof T & string>(row: T, keys: readonly K[]): Omit<T, K> |
 | `collectSchemaFaults` | file only | function | `src/adapter/document-codec/grs-json-schema.ts#collectSchemaFaults` | -- | function collectSchemaFaults(value: unknown, out: JsonFault[]): void |
 | `ColumnKind` | file only | type | `src/adapter/document-codec/grs-json-schema.ts#ColumnKind` | -- | type ColumnKind = 'boolean' \| 'integer' \| 'number' \| 'string' |
 | `columnKindOf` | file only | function | `src/adapter/document-codec/grs-json-schema.ts#columnKindOf` | -- | function columnKindOf(definition: string, column: string): ColumnKind \| null |
@@ -1594,8 +1606,18 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `isTimeText` | file only | function | `src/adapter/document-codec/grs-json-schema.ts#isTimeText` | -- | function isTimeText(text: string): boolean |
 | `isUnknownKeyFault` | file only | function | `src/adapter/document-codec/grs-json-schema.ts#isUnknownKeyFault` | -- | function isUnknownKeyFault(one: JsonFault): boolean |
 | `jsonFault` | file only | function | `src/adapter/document-codec/grs-json-schema.ts#jsonFault` | -- | function jsonFault(at: string, what: string): JsonFault |
+| `displaySettingsOf` | file only | function | `src/adapter/document-codec/grs-json-task-group-display-settings.ts#displaySettingsOf` | -- | function displaySettingsOf(inTreeOrder: readonly TaskGroup[]): readonly TaskGroupDisplaySettings[] |
+| `isSettingOfOneRow` | file only | function | `src/adapter/document-codec/grs-json-task-group-display-settings.ts#isSettingOfOneRow` | -- | function isSettingOfOneRow(segments: readonly string[]): boolean |
+| `taskGroupsWithDisplaySettings` | file only | function | `src/adapter/document-codec/grs-json-task-group-display-settings.ts#taskGroupsWithDisplaySettings` | -- | function taskGroupsWithDisplaySettings( taskGroups: readonly TaskGroup[], settings: readonly TaskGroupDisplaySettings[] \| undefined, ): { readonly taskGroups... |
+| `taskGroupsInTreeOrder` | file only | function | `src/adapter/document-codec/grs-json-task-group-tree.ts#taskGroupsInTreeOrder` | -- | function taskGroupsInTreeOrder(taskGroups: readonly TaskGroup[]): readonly TaskGroup[] |
+| `taskGroupsPlacedByTree` | file only | function | `src/adapter/document-codec/grs-json-task-group-tree.ts#taskGroupsPlacedByTree` | -- | function taskGroupsPlacedByTree( taskGroups: readonly FileTaskGroup[], tree: readonly TaskGroupTreeNode[] \| undefined, ): { readonly taskGroups: readonly Tas... |
+| `tasksPlacedByOrder` | file only | function | `src/adapter/document-codec/grs-json-task-group-tree.ts#tasksPlacedByOrder` | -- | function tasksPlacedByOrder(tasks: readonly FileTask[]): readonly Task[] |
+| `tasksWritten` | file only | function | `src/adapter/document-codec/grs-json-task-group-tree.ts#tasksWritten` | -- | function tasksWritten(tasks: readonly Task[]): readonly FileTask[] |
+| `treeDepthFaultsOf` | file only | function | `src/adapter/document-codec/grs-json-task-group-tree.ts#treeDepthFaultsOf` | -- | function treeDepthFaultsOf(parsed: unknown): readonly FileRuleFault[] |
+| `treeOfTaskGroups` | file only | function | `src/adapter/document-codec/grs-json-task-group-tree.ts#treeOfTaskGroups` | -- | function treeOfTaskGroups(inTreeOrder: readonly TaskGroup[]): readonly TaskGroupTreeNode[] |
 | `BrokenSpotsRepair` | file only | interface | `src/adapter/document-codec/json-codec.ts#BrokenSpotsRepair` | -- | interface BrokenSpotsRepair |
 | `comparedGrsJsonVersions` | file only | function | `src/adapter/document-codec/json-codec.ts#comparedGrsJsonVersions` | -- | function comparedGrsJsonVersions(left: GrsJsonVersionParts, right: GrsJsonVersionParts): number |
+| `FileRuleRefusal` | file only | interface | `src/adapter/document-codec/json-codec.ts#FileRuleRefusal` | -- | interface FileRuleRefusal |
 | `GrsJsonVersionParts` | file only | interface | `src/adapter/document-codec/json-codec.ts#GrsJsonVersionParts` | -- | interface GrsJsonVersionParts |
 | `grsJsonVersionPartsOf` | file only | function | `src/adapter/document-codec/json-codec.ts#grsJsonVersionPartsOf` | -- | function grsJsonVersionPartsOf(version: unknown): GrsJsonVersionParts \| null |
 | `OverLongText` | file only | interface | `src/adapter/document-codec/json-codec.ts#OverLongText` | -- | interface OverLongText |
@@ -1927,7 +1949,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `pngOrNotification` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#pngOrNotification` | -- | async function pngOrNotification(hands: Pick<DocumentFileFlowHands, 'raiseNotification'>, seam: Rasterizer, scene: ExportScene): Promise<Uint8Array \| null> |
 | `readPageBuiltAt` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#readPageBuiltAt` | -- | function readPageBuiltAt(): string \| null |
 | `refusalBeforeReplacing` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#refusalBeforeReplacing` | -- | function refusalBeforeReplacing( road: ReopenCheckRoad, permission: Pick<ReopenPermission, 'canDiscardUnsavedEdits' \| 'expectedStamp'>, ): ReopenRefusal \| null |
-| `refusalOfDecoding` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#refusalOfDecoding` | -- | function refusalOfDecoding(decoded: DecodedIntake \| RefusedIntake \| UnreadableMspdi \| BrokenIntake): ReopenRefusal \| null |
+| `refusalOfDecoding` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#refusalOfDecoding` | -- | function refusalOfDecoding(decoded: DecodedIntake \| RefusedIntake \| UnreadableFile \| BrokenIntake): ReopenRefusal \| null |
 | `REOPEN_BROKE_MESSAGE` | file only | const | `src/framework/single-html-shell/document-file-flow.ts#REOPEN_BROKE_MESSAGE` | -- | const REOPEN_BROKE_MESSAGE = 'GRS did not reopen the file: the reopen broke partway for an unexpected reason, and the reopen changed nothing' |
 | `ReopenCheckRoad` | file only | interface | `src/framework/single-html-shell/document-file-flow.ts#ReopenCheckRoad` | -- | interface ReopenCheckRoad |
 | `reopenIntakeOf` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#reopenIntakeOf` | -- | function reopenIntakeOf(intake: DecodedIntake, removesMissingReferences: boolean \| null): DecodedIntake \| ReopenRefusal |
@@ -3818,4 +3840,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1595 name(s) leave through a public entry (1038 of them published by table T-064), 1898 more are exported by a file and not by its entry.
+Totals: 1598 name(s) leave through a public entry (1037 of them published by table T-064), 1917 more are exported by a file and not by its entry.

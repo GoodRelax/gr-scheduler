@@ -37,7 +37,7 @@ import {
   type BrokenIntake,
   type DecodedIntake,
   type RefusedIntake,
-  type UnreadableMspdi,
+  type UnreadableFile,
   type WrittenVersions,
 } from '../../adapter/document-codec/document-codec'
 import {
@@ -790,13 +790,18 @@ export function reopenIntakeOf(intake: DecodedIntake, removesMissingReferences: 
   return { ...reopenRefused('importNotApplied', `${what}; ask the person whether GRS removes the references, then call again with removesMissingReferences`), cause: 'missingReferenceChoiceNeeded' }
 }
 
+const TASK_FAULT_MESSAGE = 'GRS did not reopen the file: two tasks share a UID, or parent tasks or predecessor links form a ring. documentFaults lists the places.'
+
+// Spec: IV-5, IV-26, IV-27, IV-28
+const TASK_GROUP_FAULT_MESSAGE = 'GRS did not reopen the file: taskGroupTree or taskGroupDisplaySettings does not match taskGroups, or taskGroupTree is too deep. documentFaults lists the places.'
+
 // Spec: OP-22, FR-382, MR-4, AV-3
 // Why: no FR-382 question and no notification: the person answers broken spots on a Ctrl+R of their own (OP-22).
 /** @purity pure */
-export function refusalOfDecoding(decoded: DecodedIntake | RefusedIntake | UnreadableMspdi | BrokenIntake): ReopenRefusal | null {
+export function refusalOfDecoding(decoded: DecodedIntake | RefusedIntake | UnreadableFile | BrokenIntake): ReopenRefusal | null {
   if ('unlistedFaultCount' in decoded && decoded.structureRefusals.length > 0) {
-    const message = 'GRS did not reopen the file: two tasks share a UID, or parent tasks or predecessor links form a ring. documentFaults lists the places.'
-    return reopenRefused('documentInvalid', message, decoded.structureRefusals)
+    const isOfTaskGroups = decoded.structureRefusals.some((one) => one.taskGroupId !== undefined)
+    return reopenRefused('documentInvalid', isOfTaskGroups ? TASK_GROUP_FAULT_MESSAGE : TASK_FAULT_MESSAGE, decoded.structureRefusals)
   }
   if ('unlistedFaultCount' in decoded || 'repaired' in decoded) return reopenRefused('openedFileUnreadable', NOT_WHOLE_MESSAGE)
   if (!('refusal' in decoded)) return null

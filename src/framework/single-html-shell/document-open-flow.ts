@@ -52,7 +52,7 @@ import {
   type ExchangeFormat,
   type FormatMismatch,
   type RefusedIntake,
-  type UnreadableMspdi,
+  type UnreadableFile,
   type UnusableMspdiValue,
 } from '../../adapter/document-codec/document-codec'
 import { openDocumentFile, type FileStore, type OpenRoute } from '../../adapter/file-gateway/file-gateway'
@@ -274,7 +274,7 @@ function importedFormatOf(format: ExchangeFormat): ImportedFormat {
 function acceptedIntake(
   hands: Pick<DocumentFileFlowHands, 'raiseNotification'>,
   flow: Pick<OpeningFlow, 'noteUnusableMspdiValue' | 'noteLoopTaskNames'>,
-  decoded: DecodedIntake | RefusedIntake | UnreadableMspdi | BrokenIntake,
+  decoded: DecodedIntake | RefusedIntake | UnreadableFile | BrokenIntake,
 ): DecodedIntake | BrokenIntake | null {
   if ('unlistedFaultCount' in decoded) {
     if (decoded.loopTaskNames !== undefined) flow.noteLoopTaskNames(decoded.loopTaskNames)

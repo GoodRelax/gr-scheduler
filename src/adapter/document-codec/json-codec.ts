@@ -15,8 +15,17 @@ import {
   clampedSettings,
   type DocumentSettings,
 } from '../../entity/document-model/document-settings/document-settings'
-import { convertedDateTimeOf, highestUidIn, type ScheduleData } from '../../entity/document-model/schedule/schedule'
+import { convertedDateTimeOf, highestUidIn, type ScheduleData, type TaskGroup } from '../../entity/document-model/schedule/schedule'
 import { additionalTimeZonesKeptIn, tableWindowsKeptIn } from '../../use-case/edit-document/edit-document'
+import {
+  MEMORY_ONLY_KEYS,
+  withoutKeys,
+  type FileDocumentSettings,
+  type FileRule,
+  type FileRuleFault,
+  type FileScheduleData,
+  type GrsJsonDocument,
+} from './grs-json-file-shape'
 import {
   collectSchemaFaults,
   inSchemaOrder,
@@ -26,10 +35,19 @@ import {
   jsonFault,
   type JsonFault,
 } from './grs-json-schema'
+import { displaySettingsOf, isSettingOfOneRow, taskGroupsWithDisplaySettings } from './grs-json-task-group-display-settings'
+import {
+  taskGroupsInTreeOrder,
+  taskGroupsPlacedByTree,
+  tasksPlacedByOrder,
+  tasksWritten,
+  treeDepthFaultsOf,
+  treeOfTaskGroups,
+} from './grs-json-task-group-tree'
 import { isObject, withoutLeadingByteOrderMark } from './mspdi-codec'
-import { rowsInTreeOrder, tasksInTreeOrder } from '../../entity/document-model/schedule/schedule'
 import { PROGRESS_COLUMN_SETS, type ProgressColumn } from './mspdi-progress-reading'
 
+export type { FileRuleFault, GrsJsonDocument } from './grs-json-file-shape'
 export type { JsonFault } from './grs-json-schema'
 
 // Spec: T-233, FR-073
@@ -75,7 +93,21 @@ export type JsonDecoding =
       readonly repair?: BrokenSpotsRepair
       readonly isNotJson?: true
       readonly progressStates?: UnmatchedProgressStates
+      readonly ruleFaults?: never
     }
+  | FileRuleRefusal
+
+// Spec: T-220, IMPS-1317
+// Why: the reason is the first broken row of table T-220, and faults lists the same places as ruleFaults.
+export interface FileRuleRefusal {
+  readonly ok: false
+  readonly reason: FileRule
+  readonly faults: readonly JsonFault[]
+  readonly ruleFaults: readonly FileRuleFault[]
+  readonly repair?: never
+  readonly isNotJson?: never
+  readonly progressStates?: never
+}
 
 // Why: for a caller that counts the faults instead of refusing; document is null when the file does not fit the schema either.
 export interface UnmatchedProgressStates {
@@ -155,6 +187,18 @@ function columnOf(at: string): string {
 /** @purity pure */
 function refusal(faults: readonly JsonFault[], reason: JsonRefusalReason = SCHEMA_REFUSAL_REASON): JsonDecoding {
   return { ok: false, reason, faults }
+}
+
+// Spec: T-220, IMPS-1317
+/** @purity pure */
+function fileRuleRefusal(ruleFaults: readonly [FileRuleFault, ...FileRuleFault[]]): FileRuleRefusal {
+  const faults = ruleFaults.map(({ at, what }) => jsonFault(at, what))
+  return { ok: false, reason: ruleFaults[0].rule, faults, ruleFaults }
+}
+
+/** @purity pure */
+function isAnyFault(faults: readonly FileRuleFault[]): faults is readonly [FileRuleFault, ...FileRuleFault[]] {
+  return faults.length > 0
 }
 
 const SCHEDULE_DATA_PREFIX = '/scheduleData/'
@@ -399,7 +443,7 @@ function readSettingsFaults(parsed: unknown, faults: readonly JsonFault[]): Sett
     }
     const segments = segmentsOf(one.at)
     const key = segments[1] ?? ''
-    if (isUnknownKeyFault(one)) {
+    if (isUnknownKeyFault(one) || isSettingOfOneRow(segments)) {
       shaped = withoutKeyAt(shaped, segments)
       unread.push(one)
       continue
@@ -507,11 +551,13 @@ export function documentFromJson(
 
   const { refusal: versionRefusal, formatVersion } = versionReading(parsed, greatestKnownSchemaVersion)
   if (versionRefusal !== null) return versionRefusal
+  const isNewer = formatVersion === 'newerThanKnown'
+  const depthFaults = treeDepthFaultsOf(parsed)
+  if (isAnyFault(depthFaults)) return isNewer ? refusal(depthFaults, NEWER_SCHEMA_REFUSAL_REASON) : fileRuleRefusal(depthFaults)
 
   const own = withHalfFitDayRangePaired(withSettingsDaysAsRead(withOwnRootKeys(parsed, greatestKnownSchemaVersion)))
   const faults: JsonFault[] = []
   collectSchemaFaults(withHighlightDaysAsJudged(own), faults)
-  const isNewer = formatVersion === 'newerThanKnown'
   const { refusing: found, shaped } = sortedFaults(own, faults, isNewer)
   const suspendedFalse = suspendedFalseFaultsOf(own)
   const unmatchedStates = [...suspendedFalse, ...progressStateFaultsOf(shaped)]
@@ -522,15 +568,14 @@ export function documentFromJson(
   if (refusing.length > 0) {
     const broken = formatVersion === 'known' ? brokenSpotsOf(shaped, refusing) : null
     if (broken === null) return refusal(refusing)
-    const reading = settledReading(withCountedHighestIssuedUid(broken.shaped as Document), formatVersion)
-    if (!reading.ok) return refusal(refusing)
+    const reading = settledReading(broken.shaped as GrsJsonDocument, formatVersion)
+    if (!reading.ok) return reading
     const { unknownColumns, brokenTaskUids, cutTexts, leftOutHyperlinkUrls } = broken
     const repair = { reading, unknownColumns, brokenTaskUids, cutTexts, leftOutHyperlinkUrls }
     return { ok: false, reason: SCHEMA_REFUSAL_REASON, faults: refusing, repair }
   }
 
-  const read = withCountedHighestIssuedUid(shaped as Document)
-  return settledReading(read, formatVersion)
+  return settledReading(shaped as GrsJsonDocument, formatVersion)
 }
 
 // Why: the schema holds table T-019 too, so a task outside the table also fails the schema at its progress keys (IMPS-2163).
@@ -556,7 +601,7 @@ function progressStateRefusal(
   const taskUids = [...new Set(unmatchedStates.map((one) => one.at))]
     .map((at) => readableUidOf(tasks[Number(at.slice(TASK_ROW_PREFIX.length))]))
     .filter((uid) => uid !== null)
-  const reading = schemaFaults.length > 0 ? null : settledReading(withCountedHighestIssuedUid(shaped as Document), formatVersion)
+  const reading = schemaFaults.length > 0 ? null : settledReading(shaped as GrsJsonDocument, formatVersion)
   const document = reading?.ok === true ? reading.document : null
   return { ok: false, reason: PROGRESS_STATE_REFUSAL_REASON, faults: unmatchedStates, progressStates: { schemaFaults, taskUids, document } }
 }
@@ -675,12 +720,46 @@ function settledSettings(settings: DocumentSettings | undefined, scheduleData: S
     : { settings: clamp.settings, clampedCount: clamp.clamped.length + cutCount }
 }
 
-// Spec: FR-012, OP-6, RS-51, IMPS-468
+interface MemoryShape {
+  readonly document: Document
+  readonly ruleFaults: readonly FileRuleFault[]
+  readonly clampedCount: number
+}
+
+// Spec: T-776, IMPS-2435, IMPS-2436, IV-20
+// Why: run on a file that fits the schema, so each converter reads its keys without judging their types again.
+// Why: a file without taskGroups is told by IV-20 alone; the empty document GRS ships holds none until it opens.
+/** @purity pure */
+function memoryShapeOf(file: GrsJsonDocument): MemoryShape {
+  const { taskGroupTree, taskGroups, tasks, ...scheduleData } = file.scheduleData
+  const { documentSettings, scheduleData: _scheduleData, ...root } = file
+  const { taskGroupDisplaySettings, ...settings } = documentSettings ?? {}
+  const placed = taskGroupsPlacedByTree(taskGroups ?? [], taskGroupTree)
+  const shown = taskGroupsWithDisplaySettings(placed.taskGroups, taskGroupDisplaySettings)
+  return {
+    document: {
+      ...root,
+      ...(documentSettings === undefined ? {} : { documentSettings: settings }),
+      scheduleData: {
+        ...scheduleData,
+        ...(tasks === undefined ? {} : { tasks: tasksPlacedByOrder(tasks) }),
+        ...(taskGroups === undefined ? {} : { taskGroups: shown.taskGroups }),
+      },
+    },
+    ruleFaults: taskGroups === undefined ? [] : [...placed.faults, ...shown.faults],
+    clampedCount: shown.clampedCount,
+  }
+}
+
+// Spec: FR-012, OP-6, RS-51, IMPS-468, IMPS-1317
 /** @purity pure */
 function settledReading(
-  read: Document,
+  file: GrsJsonDocument,
   formatVersion: FormatVersionReading,
 ): JsonDecoding {
+  const shape = memoryShapeOf(file)
+  if (isAnyFault(shape.ruleFaults)) return fileRuleRefusal(shape.ruleFaults)
+  const read = withCountedHighestIssuedUid(shape.document)
   const settling = settledSettings(read.documentSettings, read.scheduleData)
   const document = settling.settings === read.documentSettings || settling.settings === undefined
     ? read
@@ -688,30 +767,44 @@ function settledReading(
   return {
     ok: true,
     document,
-    clampedCount: settling.clampedCount,
+    clampedCount: settling.clampedCount + shape.clampedCount,
     formatVersion,
     isAutomaticallyShownDepthAbsent: document.documentSettings?.verticalZoom?.automaticallyShownDepth === undefined,
   }
 }
 
-// Spec: FR-024, AS-13, CD-7, IMPS-834, IMPS-762, RO-4, BL-5
+// Spec: T-776, IMPS-2435, FR-024, AS-13, CD-7, IMPS-834, IMPS-762, RO-4, BL-5
 /** @purity pure */
-function scheduleDataInWritingOrder(scheduleData: ScheduleData): ScheduleData {
-  const ordered: Record<string, unknown> = {
-    tasks: scheduleData.tasks === undefined ? undefined : tasksInTreeOrder(scheduleData.tasks),
-    taskGroups: scheduleData.taskGroups === undefined ? undefined : rowsInTreeOrder(
-      scheduleData.taskGroups, (group) => group.id, (group) => group.parentTaskGroupId, (group) => group.siblingIndex,
-    ),
+function fileScheduleDataOf({ tasks, taskGroups, ...scheduleData }: ScheduleData, inTreeOrder: readonly TaskGroup[]): FileScheduleData {
+  const taskGroupTree = treeOfTaskGroups(inTreeOrder)
+  return {
+    ...scheduleData,
+    ...(tasks === undefined ? {} : { tasks: tasksWritten(tasks) }),
+    ...(taskGroups === undefined ? {} : { taskGroups: inTreeOrder.map((group) => withoutKeys(group, MEMORY_ONLY_KEYS.TaskGroup)) }),
+    ...(taskGroupTree.length === 0 ? {} : { taskGroupTree }),
   }
-  const present = Object.entries(ordered).filter(([key, rows]) => rows !== undefined && Object.hasOwn(scheduleData, key))
-  return { ...scheduleData, ...Object.fromEntries(present) }
 }
 
-// Why: the document may be any value a caller handed in, so only a schedule data object is reordered.
+// Spec: T-776, IMPS-2436
 /** @purity pure */
-function documentInWritingOrder(document: Document): unknown {
-  if (!isObject(document) || !isObject(document.scheduleData)) return document
-  return { ...document, scheduleData: scheduleDataInWritingOrder(document.scheduleData) }
+function fileSettingsOf(settings: DocumentSettings | undefined, inTreeOrder: readonly TaskGroup[]): FileDocumentSettings | undefined {
+  const taskGroupDisplaySettings = displaySettingsOf(inTreeOrder)
+  const kept = settings === undefined ? undefined : withoutKeys(settings, MEMORY_ONLY_KEYS.DocumentSettings)
+  return taskGroupDisplaySettings.length === 0 ? kept : { ...kept, taskGroupDisplaySettings }
+}
+
+// Spec: T-776, IMPS-2438, FR-024, DR-4
+// Why: the one road from the document GRS holds to the shape of the published schema, for the file and for readDocument alike.
+/** @purity pure */
+export function grsJsonDocumentOf(document: Document): GrsJsonDocument {
+  const { documentSettings, scheduleData, ...root } = document
+  const inTreeOrder = taskGroupsInTreeOrder(scheduleData.taskGroups ?? [])
+  const settings = fileSettingsOf(documentSettings, inTreeOrder)
+  return inSchemaOrder({
+    ...root,
+    ...(settings === undefined ? {} : { documentSettings: settings }),
+    scheduleData: fileScheduleDataOf(scheduleData, inTreeOrder),
+  }) as GrsJsonDocument
 }
 
 // Spec: FR-024, DR-4, S-540, IMPS-1388, IMPS-1060, IMPS-1384, IMPS-940, IMPS-941, IMPS-942, IMPS-2229
@@ -719,7 +812,7 @@ function documentInWritingOrder(document: Document): unknown {
 export function jsonFromDocument(document: Document, versions?: WrittenVersions): string {
   const stamped: Record<string, unknown> = {
     [SCHEMA_ADDRESS_KEY]: NOT_STORED_SCHEMA_ADDRESS['S-540'],
-    ...(documentInWritingOrder(document) as Record<string, unknown>),
+    ...grsJsonDocumentOf(document),
   }
   if (versions !== undefined) stamped[VERSION_KEY] = versions.grsJsonVersion
   if (versions?.writerBuiltAt !== undefined) stamped['writerBuiltAt'] = versions.writerBuiltAt

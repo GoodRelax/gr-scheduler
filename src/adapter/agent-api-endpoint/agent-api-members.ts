@@ -5,7 +5,10 @@
 // Generated region: the value types of table T-400, AgentApi and AGENT_API_VERSION from
 // docs/spec/_source/agent-api-members.json (tables T-107, T-400). Do not edit by hand; npm run gen.
 
-import type { Document, ScheduleDocument } from '../../entity/document-model/document/document'
+import type { Document } from '../../entity/document-model/document/document'
+// Spec: IMPS-2438
+// Why: an agent reads and hands over the shape of the published schema, not the shape GRS holds.
+import type { GrsJsonDocument as ScheduleDocument } from '../document-codec/document-codec'
 // Spec: AV-25, AV-26, AV-27, AV-28, AV-29, AV-30, AV-31, AV-32, AV-33, AV-34, AV-35, AV-36, AV-37, AV-38
 // Why: made in the files CR-919 section 7.3 names, read through the schedule entry (table T-061 LR-2).
 import {
@@ -454,6 +457,7 @@ export type DocumentPartName =
   | 'importedTopTaskOutlineLevel'
   | 'documentMergeCount'
   | 'highestIssuedUid'
+  | 'delayDiagnosisSettings'
   | 'calendars'
   | 'passthroughCalendars'
   | 'tasks'
@@ -462,6 +466,7 @@ export type DocumentPartName =
   | 'passthroughResources'
   | 'assignments'
   | 'passthroughAssignments'
+  | 'taskGroupTree'
   | 'taskGroups'
   | 'baselineTasks'
   | 'highlightBoxes'
@@ -933,7 +938,10 @@ async function importHandedDocument(
     return { isAccepted: false, refusal: notImplemented('importDocument', snapshot, 'the wiring carries no import road') }
   }
   const incoming = handedDocument(handedSource, wiring.schemaVersion)
-  if (!incoming.ok) return { isAccepted: false, refusal: withVersionValues(agentRefusal('importDocument', incoming.reason, snapshot, incoming.what, []), incoming.faults, wiring) }
+  if (!incoming.ok) {
+    const refusal = withVersionValues(agentRefusal('importDocument', incoming.reason, snapshot, incoming.what, []), incoming.faults, wiring)
+    return { isAccepted: false, refusal: incoming.ruleFaults === undefined ? refusal : { ...refusal, documentFaults: incoming.ruleFaults.map(documentFaultOf) } }
+  }
   let answerAsked: (outcome: ImportOutcome) => void = () => undefined
   const asked = new Promise<ImportOutcome>(/** @purity non-pure */ (resolve) => {
     answerAsked = resolve
