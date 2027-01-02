@@ -74,7 +74,7 @@ const CHILDREN = 30
 // while every task group stays drawn (T-329); only scrolled away is not "not drawn" (IMPS-1981).
 /** @purity pure */
 function deepFixture(): string {
-  const built = JSON.parse(fixture()) as { scheduleData: Record<string, unknown>; documentSettings: Record<string, unknown> }
+  const built = heldDocumentOf(JSON.parse(fixture())) as { scheduleData: Record<string, unknown>; documentSettings: Record<string, unknown> }
   const style = { color: { type: 'theme' } }
   const tasks: Record<string, unknown>[] = []
   const taskGroups: Record<string, unknown>[] = [{ id: ROOT, name: 'Row Root', siblingIndex: 0, style, showMode: 'shown' }]
@@ -369,7 +369,7 @@ test.describe('DFC-3856 the Task Group Panel head while the task groups are scro
 // Why: a fixed panel width lays no divider to grab (GR-22), so nothing about the panel may hang on the divider.
 /** @purity pure */
 function fixedWidthFixture(widthPx: number): string {
-  const built = JSON.parse(fixture()) as { documentSettings: Record<string, unknown> }
+  const built = heldDocumentOf(JSON.parse(fixture())) as { documentSettings: Record<string, unknown> }
   built.documentSettings['isTaskGroupPanelWidthFixed'] = true
   built.documentSettings['taskGroupPanelWidthPx'] = widthPx
   return JSON.stringify(grsJsonFileOf(built))
