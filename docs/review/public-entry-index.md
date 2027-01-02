@@ -1986,7 +1986,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `takeInHandedDocument` | file only | function | `src/framework/single-html-shell/document-open-flow.ts#takeInHandedDocument` | -- | async function takeInHandedDocument( hands: DocumentFileFlowHands, flow: OpeningFlow, incoming: Document, firstReading?: HandedFirstReading, onAsked: (asked:... |
 | `tellImportReport` | file only | function | `src/framework/single-html-shell/document-open-flow.ts#tellImportReport` | -- | function tellImportReport({ hands, insertValues }: Pick<ReadingTally, 'hands' \| 'insertValues'>, report: ImportReport): void |
 | `tellOpenedReading` | file only | function | `src/framework/single-html-shell/document-open-flow.ts#tellOpenedReading` | -- | function tellOpenedReading(hands: Pick<DocumentFileFlowHands, 'raiseNotification'>, reading: OpenedReading, openChoice: OpenChoice): void |
-| `unusableMspdiValueHoldOf` | file only | function | `src/framework/single-html-shell/document-open-flow.ts#unusableMspdiValueHoldOf` | -- | function unusableMspdiValueHoldOf() |
 | `withDateTimesConverted` | file only | function | `src/framework/single-html-shell/document-open-flow.ts#withDateTimesConverted` | -- | function withDateTimesConverted( incoming: Document, toZone: string, fromMinutes: number, isAppliedPlace: AppliedPlaces = isEveryPlaceApplied, |
 | `agentHolderOf` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#agentHolderOf` | -- | function agentHolderOf(holder: DocumentHolder, onApplied: () => void): DocumentHolder |
 | `changeAudienceOf` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#changeAudienceOf` | -- | function changeAudienceOf(partsOf: () => FrameLoopParts, changeWatchers: Parameters<typeof notifyChangeWatchers>[0]): ChangeAudience |
@@ -3842,4 +3841,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1598 name(s) leave through a public entry (1037 of them published by table T-064), 1919 more are exported by a file and not by its entry.
+Totals: 1598 name(s) leave through a public entry (1037 of them published by table T-064), 1918 more are exported by a file and not by its entry.
