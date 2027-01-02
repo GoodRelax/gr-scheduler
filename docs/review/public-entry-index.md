@@ -1588,6 +1588,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `WriteMoment` | entry | interface | `src/adapter/document-codec/saved-file-encoding.ts#WriteMoment` | PI-20 | 型。 |
 | `WrittenVersions` | entry | interface | `src/adapter/document-codec/json-codec.ts#WrittenVersions` | PI-20 | 型。 |
 | `writtenVersions` | entry | function | `src/adapter/document-codec/saved-file-encoding.ts#writtenVersions` | PI-20 | `pure`。 |
+| `delayDiagnosisOfSettings` | file only | function | `src/adapter/document-codec/grs-json-delay-diagnosis-settings.ts#delayDiagnosisOfSettings` | -- | function delayDiagnosisOfSettings(settings: DocumentSettings \| undefined): Pick<FileScheduleData, 'delayDiagnosisSettings'> |
+| `settingsWithDelayDiagnosis` | file only | function | `src/adapter/document-codec/grs-json-delay-diagnosis-settings.ts#settingsWithDelayDiagnosis` | -- | function settingsWithDelayDiagnosis( settings: DocumentSettings \| undefined, delayDiagnosisSettings: FileScheduleData['delayDiagnosisSettings'], ): DocumentS... |
 | `FileDocumentSettings` | file only | type | `src/adapter/document-codec/grs-json-file-shape.ts#FileDocumentSettings` | -- | type FileDocumentSettings = Omit<DocumentSettings, 'delayDiagnosisSettings'> & |
 | `FileRule` | file only | type | `src/adapter/document-codec/grs-json-file-shape.ts#FileRule` | -- | type FileRule = 'IV-5' \| 'IV-26' \| 'IV-27' \| 'IV-28' |
 | `FileScheduleData` | file only | type | `src/adapter/document-codec/grs-json-file-shape.ts#FileScheduleData` | -- | type FileScheduleData = Omit<ScheduleData, 'tasks' \| 'taskGroups'> & |
@@ -3843,4 +3845,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1598 name(s) leave through a public entry (1040 of them published by table T-064), 1920 more are exported by a file and not by its entry.
+Totals: 1598 name(s) leave through a public entry (1040 of them published by table T-064), 1922 more are exported by a file and not by its entry.
