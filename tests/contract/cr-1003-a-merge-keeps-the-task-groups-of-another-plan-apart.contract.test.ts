@@ -62,7 +62,7 @@ const groupNameOfTask = (document: Document, name: string): string | undefined =
 describe('SCN-985: a task group of another plan is added as another task group although its id is the same', () => {
   const site = planOf([{ id: A, name: 'Screens' }], [{ uid: 1, name: 'Login', group: A }])
   const box = {
-    style: here().documentSettings === undefined ? {} : {}, firstDay: '2026-04-06', lastDay: '2026-04-10', firstTaskGroupId: A, lastTaskGroupId: B,
+    style: {}, firstDay: '2026-04-06', lastDay: '2026-04-10', firstTaskGroupId: A, lastTaskGroupId: B,
   }
   const warehouse = planOf(
     [{ id: A, name: 'Stock', representativeTaskUid: 1 }, { id: B, name: 'Receiving', parentTaskGroupId: A }],
@@ -95,6 +95,16 @@ describe('SCN-985: a task group of another plan is added as another task group a
     expect(highlightBoxes![0]).toMatchObject({ firstTaskGroupId: stockId, lastTaskGroupId: B })
     expect(commentBoxes![0]!.leaderTarget).toMatchObject({ type: 'freePoint', taskGroupId: stockId })
     expect(merged.report.droppedReferences).toEqual([])
+  })
+
+  it('moves both ends of a highlight box when both of its task groups get a new id', () => {
+    const current = planOf([{ id: A, name: 'Screens' }, { id: B, name: 'Server' }], [{ uid: 1, name: 'Login', group: A }])
+    const incoming = planOf([{ id: A, name: 'Stock' }, { id: B, name: 'Shelves' }], [{ uid: 1, name: 'Stocktaking', group: A }], { highlightBoxes: [{ id: ID('1'), ...box }] as never })
+    const merged = mergeOf(current, incoming, 'allDifferent')
+    if (!merged.ok) throw new Error(JSON.stringify(merged.refusal))
+    const [stockId, shelvesId] = [groupNamed(merged.document, 'Stock').id, groupNamed(merged.document, 'Shelves').id]
+    expect([A, B]).not.toContain(shelvesId)
+    expect(merged.document.scheduleData.highlightBoxes).toMatchObject([{ firstTaskGroupId: stockId, lastTaskGroupId: shelvesId }])
   })
 
   it('gives every task group of its own a new id, and never one that either plan holds', () => {
