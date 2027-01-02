@@ -721,7 +721,7 @@
      "description": "How Delay Diagnosis judges the schedule. Everyone who opens the GRS JSON file gets the same result of Delay Diagnosis. When delayDiagnosisSettings or a key of delayDiagnosisSettings is absent, GRS uses the default value of the key.",
      "properties": {
       "parentTaskProgressToleranceWorkingDays": {
-       "description": "The number of working days by which the progress of a parent task may lie outside the range of the progress of the tasks below the parent task. Delay Diagnosis compares the date that the progress of the parent task has reached with the dates that the progress of the tasks below the parent task has reached. When the date of the parent task is more than the number of working days before the earliest date or after the latest date, Delay Diagnosis marks the progress of the parent task as doubtful.",
+       "description": "The number of working days by which the progress of a parent task may lie outside the range of the progress of the tasks without child tasks, at any depth below the parent task. Delay Diagnosis compares the date that the progress of the parent task has reached with the dates that the progress of the tasks without child tasks below the parent task has reached. When the date of the parent task is more than the number of working days before the earliest date or after the latest date, Delay Diagnosis marks the progress of the parent task as doubtful.",
        "type": "integer",
        "default": 1,
        "minimum": 0

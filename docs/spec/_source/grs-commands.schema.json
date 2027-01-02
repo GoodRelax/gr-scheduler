@@ -1457,7 +1457,7 @@
   },
   "reorderTaskGroupSiblings": {
    "type": "object",
-   "description": "Reorders the sibling task groups under `parentTaskGroupId` (absent: the top level) into the order given by `orderedTaskGroupIds`. The order of `orderedTaskGroupIds` becomes the `siblingIndex` of each task group, counted from 0.",
+   "description": "Reorders the sibling task groups under `parentTaskGroupId` (absent: the top level) into the order given by `orderedTaskGroupIds`. Name every task group under the parent once: GRS refuses a list that leaves out a task group or names a task group of another parent. The order of `orderedTaskGroupIds` becomes the `siblingIndex` of each task group, counted from 0.",
    "properties": {
     "type": {
      "const": "reorderTaskGroupSiblings"
@@ -1720,7 +1720,7 @@
   },
   "moveTaskGroup": {
    "type": "object",
-   "description": "Changes the parent and the place among the siblings of the task group `taskGroupId` to `parentTaskGroupId` (absent: top level) and `siblingIndex`. `showMode`, when given, is written too; when left out, the current value stays.",
+   "description": "Changes the parent and the place among the siblings of the task group `taskGroupId` to `parentTaskGroupId` (absent: top level) and `siblingIndex`. Count `siblingIndex` from 0 in the list without the moved task group. `showMode`, when given, is written too; when left out, the current value stays.",
    "properties": {
     "type": {
      "const": "moveTaskGroup"
@@ -3548,7 +3548,7 @@
   },
   "editDocumentSettings": {
    "type": "object",
-   "description": "Edits the document settings, which say how the schedule is shown.\n`set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay unchanged.\nThe pinned task groups are written by `pinTaskGroup` and `unpinTaskGroup`, and how a table looks by `editTableWindow`.",
+   "description": "Edits the document settings, which say how the schedule is shown, and delayDiagnosisSettings, which says how Delay Diagnosis judges the schedule. A GRS JSON file and the answer of readDocument hold delayDiagnosisSettings in scheduleData.\n`set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay unchanged.\nThe pinned task groups are written by `pinTaskGroup` and `unpinTaskGroup`, and how a table looks by `editTableWindow`.",
    "properties": {
     "type": {
      "const": "editDocumentSettings"
@@ -3990,7 +3990,7 @@
         "parentTaskProgressToleranceWorkingDays": {
          "type": "integer",
          "minimum": 0,
-         "description": "The number of working days by which the progress of a parent task may differ from the progress of the child tasks. Delay Diagnosis compares the date that the progress of the parent task has reached with the dates that the progress of the tasks below has reached. When the date of the parent task is more than the number of working days before the earliest date or after the latest date, Delay Diagnosis marks the progress of the parent task as doubtful."
+         "description": "The number of working days by which the progress of a parent task may lie outside the range of the progress of the tasks without child tasks, at any depth below the parent task. Delay Diagnosis compares the date that the progress of the parent task has reached with the dates that the progress of the tasks without child tasks below the parent task has reached. When the date of the parent task is more than the number of working days before the earliest date or after the latest date, Delay Diagnosis marks the progress of the parent task as doubtful."
         }
        },
        "additionalProperties": false
