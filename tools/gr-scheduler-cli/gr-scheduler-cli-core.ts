@@ -40,6 +40,7 @@ import { validateImportedDocument } from '../../src/use-case/validate-imported-d
 import versionTableJson from '../grs-json-converter/grs-json-versions.json'
 // @ts-expect-error -- The JavaScript converter ships without a TypeScript declaration.
 import * as versionConverter from '../grs-json-converter/grs-json-versions.mjs'
+import { isBeforeRelocation } from '../grs-json-converter/relocate-settings-in-2.mjs'
 import { CLI_ARGUMENT_DESCRIPTIONS, CLI_OPTIONS_AND_EXIT_CODES, CLI_PUBLICATION_HELP, CLI_TOOL_DESCRIPTIONS } from './cli-help-text'
 import {
   FILE_CHANGED_MESSAGE, FileNotWrittenError, editBackupPathOf, readLocalClockText, type CliIo, type ExportWriteOutcome, type ScheduleFile,
@@ -123,12 +124,14 @@ interface OpenedSchedule {
   readonly original: string
   readonly document: Document
   readonly versionName: string
+  readonly isConverted: boolean
 }
 
 interface ScheduleConversion {
   readonly text: string
   readonly notices: readonly string[]
   readonly versionName?: string
+  readonly isConverted: boolean
 }
 
 interface ScheduleEdit {
@@ -172,6 +175,9 @@ const { checkVersionTable, detectVersion, newestIndex, convertBetween, withoutBo
 const VERSIONS = checkVersionTable(versionTableJson)
 const GREATEST_KNOWN = startupTemplateManifest.grsJsonVersion
 const BEFORE_DOCUMENT = 'beforeDocument'
+// Spec: IMPS-2244
+// Why: a file of the published shape that lost its taskGroupTree takes this path too, so the reader learns where the tree came from.
+const MADE_TREE_NOTE = 'The converter made taskGroupTree from parentTaskGroupId and siblingIndex of the task groups. A task group without parentTaskGroupId is at the top level'
 // Spec: FR-390
 // Why: GoodRelax Scheduler Command Line Interface alone holds this tool: a page holds one document, and GoodRelax Scheduler Relay reads no file to compare it with.
 const DIFFERENCES_TOOL: ToolDefinition = {
@@ -468,13 +474,14 @@ function conversionFaultErrorOf(givenName: string, fault = { jsonPointer: '', me
   return new FileFaultError(message, { faults: [{ at: fault.jsonPointer, what: fault.message }] })
 }
 
+// Spec: IMPS-2244
 /** @purity pure */
 function scheduleConversionOf(text: string, givenName: string): ScheduleConversion {
   let parsed: unknown
   try {
     parsed = JSON.parse(withoutBom(text))
   } catch {
-    return { text, notices: [] }
+    return { text, notices: [], isConverted: false }
   }
 
   const hasDeclaredVersion = isPlainRecord(parsed) && Object.hasOwn(parsed, 'grsJsonVersion')
@@ -485,14 +492,18 @@ function scheduleConversionOf(text: string, givenName: string): ScheduleConversi
     : detected.kind === 'version' ? VERSIONS.versions[detected.index]?.name : undefined
   const sourceVersion = versionName === undefined ? {} : { versionName }
   const newest = newestIndex(VERSIONS)
-  if (detected.kind !== 'version' || detected.index >= newest) return { text, notices: [], ...sourceVersion }
+  const target = VERSIONS.versions[newest]!.value
+  // Why: a GRS from before the release wrote the same version with the places of another shape; a greater version is refused as too new.
+  const isOldShape = declaredVersion === target && isBeforeRelocation(parsed)
+  if (detected.kind !== 'version' || (detected.index >= newest && !isOldShape)) return { text, notices: [], ...sourceVersion, isConverted: false }
   const converted = convertBetween(VERSIONS, parsed, detected.index, newest)
   if (!converted.ok) throw conversionFaultErrorOf(givenName, converted.fault)
-  const target = VERSIONS.versions[newest]!.value
+  const source = isOldShape ? `${detected.value} without taskGroupTree` : detected.value
   return {
     text: JSON.stringify(converted.doc),
-    notices: converted.notes.map((note) => `converted ${detected.value} -> ${target}: ${note}`),
+    notices: [...(isOldShape ? [MADE_TREE_NOTE] : []), ...converted.notes].map((note) => `converted ${source} -> ${target}: ${note}`),
     ...sourceVersion,
+    isConverted: true,
   }
 }
 
@@ -710,8 +721,8 @@ function readArguments(cliArguments: readonly CliArgument[], io: CliIo): Record<
 
 // Spec: IMPS-2244
 /** @purity non-pure */
-function openDocument(original: string, givenName: string, io: CliIo): Pick<OpenedSchedule, 'document' | 'versionName'> {
-  const { text, notices, versionName } = scheduleConversionOf(original, givenName)
+function openDocument(original: string, givenName: string, io: CliIo): Pick<OpenedSchedule, 'document' | 'versionName' | 'isConverted'> {
+  const { text, notices, versionName, isConverted } = scheduleConversionOf(original, givenName)
   const reading = documentFromJson(text, GREATEST_KNOWN)
   if (!reading.ok && reading.reason === NEWER_FORMAT_REASON) throw new CliRefusalError(newerFormatRefusalOf(givenName, reading.faults))
   for (const notice of notices) io.writeStderr(notice)
@@ -721,7 +732,7 @@ function openDocument(original: string, givenName: string, io: CliIo): Pick<Open
   }
   // Trap: the codec can open a newer minor or patch version when every field is understood.
   if (reading.formatVersion === 'newerThanKnown') throw new CliRefusalError(newerFormatRefusalOf(givenName, []))
-  return { document: reading.document, versionName: versionName ?? reading.document.grsJsonVersion }
+  return { document: reading.document, versionName: versionName ?? reading.document.grsJsonVersion, isConverted }
 }
 
 // Consistency: A single open schedule descriptor supplies the bytes, identity, and metadata.
@@ -1013,7 +1024,7 @@ function saveScheduleEdit(
 ): number {
   const { file } = schedule
   const grsJsonVersion = versionChangeOf(schedule.versionName)
-  const isDatedBackupNeeded = isOlderMajor(schedule.versionName) || hasDeletion(schedule.document, edit.saved)
+  const isDatedBackupNeeded = schedule.isConverted || hasDeletion(schedule.document, edit.saved)
   const backupKind = isDatedBackupNeeded ? 'withDatedBackup' : 'ordinary'
   const { written } = edit
   const publication = written === null ? undefined : runScheduleWrite(() => io.writeFileIfUnchanged(file, written, backupKind))

@@ -171,12 +171,12 @@
    "to": "docs/spec/05-07-design.md",
    "family": "rows",
    "fields": {
-    "specTableRowId": 22
+    "specTableRowId": 26
    },
    "prefixes": [
     "IV"
    ],
-   "count": 22
+   "count": 26
   },
   {
    "from": "docs/spec/_source/display-words.json",
@@ -220,12 +220,12 @@
    "to": "docs/spec/_source/notification-reasons.json",
    "family": "RS",
    "fields": {
-    "specTableRowId": 111
+    "specTableRowId": 112
    },
    "prefixes": [
     "RS"
    ],
-   "count": 111
+   "count": 112
   },
   {
    "from": "docs/spec/_source/display-words.json",
@@ -267,20 +267,20 @@
    "to": "docs/spec/_source/erd.json",
    "family": "column names",
    "fields": {
-    "column": 1
+    "column": 6
    },
    "prefixes": [],
-   "count": 1
+   "count": 6
   },
   {
    "from": "docs/spec/_source/grs-json-changes.json",
    "to": "docs/spec/_source/erd.json",
    "family": "entity names",
    "fields": {
-    "entity": 18
+    "entity": 23
    },
    "prefixes": [],
-   "count": 18
+   "count": 23
   },
   {
    "from": "docs/spec/_source/mspdi-custom-fields.json",
@@ -776,7 +776,7 @@
   {
    "from": "docs/spec/_source/agent-api-members.json",
    "to": "docs/spec/05-07-design.md",
-   "count": 17
+   "count": 18
   },
   {
    "from": "docs/spec/_source/agent-api-members.json",
@@ -946,7 +946,7 @@
   {
    "from": "docs/spec/_source/erd.json",
    "to": "docs/spec UIDs",
-   "count": 94
+   "count": 95
   },
   {
    "from": "docs/spec/_source/erd.json",
@@ -966,7 +966,7 @@
   {
    "from": "docs/spec/_source/erd.json",
    "to": "docs/spec/_source/settings.json",
-   "count": 8
+   "count": 13
   },
   {
    "from": "docs/spec/_source/fig-mcp-relay.json",
@@ -1151,7 +1151,7 @@
   {
    "from": "docs/spec/_source/notification-reasons.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 386
+   "count": 391
   },
   {
    "from": "docs/spec/_source/notification-reasons.json",
@@ -1176,7 +1176,7 @@
   {
    "from": "docs/spec/_source/notification-reasons.json",
    "to": "docs/spec/_source/settings.json",
-   "count": 25
+   "count": 26
   },
   {
    "from": "docs/spec/_source/notification-reasons.json",
@@ -1231,7 +1231,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/05-07-design.md",
-   "count": 182
+   "count": 186
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1346,12 +1346,12 @@
   {
    "from": "docs/spec/_source/settings.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 975
+   "count": 973
   },
   {
    "from": "docs/spec/_source/settings.json",
    "to": "docs/spec/05-07-design.md",
-   "count": 17
+   "count": 22
   },
   {
    "from": "docs/spec/_source/settings.json",
@@ -1361,7 +1361,7 @@
   {
    "from": "docs/spec/_source/settings.json",
    "to": "docs/spec/_source/erd.json",
-   "count": 16
+   "count": 18
   },
   {
    "from": "docs/spec/_source/settings.json",
@@ -1588,6 +1588,20 @@
   {
    "from": "docs/spec/_source/grs-json-changes.json",
    "field": "column",
+   "token": "documentSettings.delayDiagnosisSettings",
+   "status": "unresolved",
+   "count": 1
+  },
+  {
+   "from": "docs/spec/_source/grs-json-changes.json",
+   "field": "column",
+   "token": "documentSettings.pinnedTaskGroupIds",
+   "status": "unresolved",
+   "count": 1
+  },
+  {
+   "from": "docs/spec/_source/grs-json-changes.json",
+   "field": "column",
    "token": "documentSettings.scheduleCanvasElements",
    "status": "unresolved",
    "count": 1
@@ -1604,7 +1618,7 @@
    "field": "entity",
    "token": "documentSettings",
    "status": "unresolved",
-   "count": 2
+   "count": 4
   },
   {
    "from": "docs/spec/_source/property-items.json",
@@ -1839,7 +1853,7 @@
    "LM": 26,
    "LP": 8,
    "MC": 14,
-   "MG": 22,
+   "MG": 25,
    "MH": 5,
    "MK": 17,
    "MM": 4,
@@ -1930,7 +1944,7 @@
    "EG": 8,
    "FT": 5,
    "IF": 8,
-   "IV": 23,
+   "IV": 27,
    "JF": 4,
    "LC": 11,
    "LF": 18,
@@ -1957,7 +1971,7 @@
    "TR": 3,
    "TW": 3,
    "UD": 6,
-   "UF": 300,
+   "UF": 304,
    "UT": 23,
    "VM": 31,
    "WS": 7
@@ -1976,10 +1990,10 @@
    "CM": 57
   },
   "docs/spec/_source/erd.json": {
-   "AT": 205,
+   "AT": 209,
    "DV": 24,
-   "ET": 42,
-   "RL": 32
+   "ET": 43,
+   "RL": 33
   },
   "docs/spec/_source/glossary.json": {
    "IC": 142,
@@ -1992,7 +2006,7 @@
   },
   "docs/spec/_source/notification-reasons.json": {
    "QN": 21,
-   "RS": 116
+   "RS": 117
   },
   "docs/spec/_source/property-items.json": {
    "PR": 51
@@ -2001,7 +2015,7 @@
    "PI": 62
   },
   "docs/spec/_source/settings.json": {
-   "S": 551
+   "S": 552
   },
   "docs/spec/_source/state-machines.json": {
    "RG": 16
