@@ -43,11 +43,13 @@ function carryTo(built: Shell, id: string, y: number): { readonly x: number; rea
 
 describe('HF-15, OP-10 -- a carry in a document whose scroll position is automatic', () => {
   // Spec: HF-15, OP-10
-  it('Given every row is in view, When a task group is dropped above the first one, Then it lands, no refusal is told and the place stays automatic', () => {
+  it('Given every row is in view, When a task group is carried past the top edge and dropped under the first one, Then it lands, no refusal is told and the place stays automatic', () => {
     const built = shell(unplacedDocument(FEW))
-    const at = carryTo(built, idOf(3), built.area().y + 1)
-    built.release(at.x, at.y)
-    expect(rootsOf(built)[0]).toBe(idOf(3))
+    const first = built.stripPoint(idOf(0))
+    carryTo(built, idOf(3), built.area().y + 1)
+    built.move(first.x + 2, first.y + 4)
+    built.release(first.x + 2, first.y + 4)
+    expect(rootsOf(built).slice(0, 2)).toEqual([idOf(0), idOf(3)])
     expect(reasonsTold(built)).toEqual([])
     expect(settingsOf(built)?.scrollPosition).toEqual({ type: 'automatic' })
   })
@@ -62,7 +64,9 @@ describe('HF-15, OP-10 -- a carry in a document whose scroll position is automat
     expect(shown).not.toBe(idOf(0))
     expect(settingsOf(built)?.scrollPosition).toEqual({ type: 'automatic' })
     expect(drawnPxPerDay(built)).toBe(pxPerDay)
-    built.release(at.x, at.y)
+    const middle = built.area().y + built.area().height / 2
+    built.move(at.x, middle)
+    built.release(at.x, middle)
     expect(reasonsTold(built)).toEqual([])
     expect(settingsOf(built)?.scrollPosition).toMatchObject({ type: 'fixed', topEdgeTaskGroupId: shown, leftEdgeDay: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/) })
     expect(firstShown(built)).toBe(shown)

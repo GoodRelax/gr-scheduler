@@ -299,6 +299,13 @@ function collectWriteReadiness(hands: Pick<FrameLoopHands, 'readSession' | 'read
   }
 }
 
+// Trap: HF-15 is the screen's only moveTaskGroup, and its bundle names the carried one last, after the lifts (QN-16).
+/** @purity pure */
+function carriedTaskGroupIdOf(commands: readonly DocumentCommand[]): string | null {
+  const moves = commands.flatMap((one) => (one.type === 'moveTaskGroup' ? [one.taskGroupId] : []))
+  return moves[moves.length - 1] ?? null
+}
+
 // Spec: IMPS-465, RW-17
 // Why: a refused fix bundle is told in its own window, never in a notification (RW-17), so its refusals go back to the caller.
 /** @purity non-pure */
@@ -331,6 +338,8 @@ export function writeDocument(
   )
   if (outcome.ok) {
     if (parts.readHeld().document !== documentBefore) parts.sendToSession(DOCUMENT_EDIT_APPLIED, frame)
+    const carriedTaskGroupId = carriedTaskGroupIdOf(commands)
+    if (carriedTaskGroupId !== null) parts.owedOnNextFrame.oweSight(carriedTaskGroupId)
     parts.shownTasks.holdCreatedTasks(documentBefore.scheduleData, parts.readHeld().document.scheduleData)
     const recounted = outcome.report.recountedTaskUids.length
     if (recounted > 0) parts.raiseNotification(ACTUAL_TO_PLANNED_DURATION_CHANGED_REASON, recounted)

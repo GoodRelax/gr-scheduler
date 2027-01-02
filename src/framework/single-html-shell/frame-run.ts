@@ -237,16 +237,16 @@ export function shownTooltipAndNotificationsHoldOf() {
 /** @purity non-pure */
 export function owedOnNextFrameHoldOf() {
   let isSearchWordFocusOwed = false
-  let addedTaskGroupOwedSight: string | null = null
+  let taskGroupOwedSight: string | null = null
   return {
     /** @purity non-pure */
     oweSearchWordFocus: (): void => void (isSearchWordFocusOwed = true),
     /** @purity non-pure */
-    oweSight: (taskGroupId: string): void => void (addedTaskGroupOwedSight = taskGroupId),
+    oweSight: (taskGroupId: string): void => void (taskGroupOwedSight = taskGroupId),
     /** @purity non-pure */
     takeOwedSight(): string | null {
-      const owedSight = addedTaskGroupOwedSight
-      addedTaskGroupOwedSight = null
+      const owedSight = taskGroupOwedSight
+      taskGroupOwedSight = null
       return owedSight
     },
     /** @purity non-pure */
@@ -456,12 +456,14 @@ function unstoredZoomOf(view: { readonly settings: DocumentSettings; readonly is
   return { dayWidthPx, verticalZoom: { ratio: verticalZoom.ratio } }
 }
 
-// Spec: HF-17
+// Spec: HF-14, HF-15, HF-17
 // Trap: the resolved day, not the stored null, or the fit undoes the write.
+// Why: a task group the tree does not draw (dropped into a folded one) has no place to send the view to.
 /** @purity non-pure */
 function writeOwedSight(hands: Pick<FrameLoopHands, 'writeDocument'>, taskGroupId: string | null, settings: DocumentSettings, frame: FrameValues): boolean {
   const drawnFrom = scrollPlaceOf(settings)
-  if (taskGroupId === null || drawnFrom === null || onScreenTaskGroupBoxesOf(frame.layout, frame.regions).some((one) => one.taskGroupId === taskGroupId)) return false
+  if (taskGroupId === null || drawnFrom === null || !frame.layout.taskGroups.some((one) => one.taskGroupId === taskGroupId)) return false
+  if (onScreenTaskGroupBoxesOf(frame.layout, frame.regions).some((one) => one.taskGroupId === taskGroupId)) return false
   writeScrollPlace(hands, placeWithTop(drawnFrom, { topEdgeTaskGroupId: taskGroupId, topEdgeTaskGroupOffsetPercent: 0 }), frame)
   return true
 }
