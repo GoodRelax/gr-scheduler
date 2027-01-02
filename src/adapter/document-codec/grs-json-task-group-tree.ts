@@ -82,6 +82,19 @@ function placesInTree(tree: readonly TaskGroupTreeNode[], heldIds: ReadonlySet<s
   return { placeById, faults }
 }
 
+/** @purity pure */
+function unplacedFault(id: string, index: number): FileRuleFault {
+  return { rule: 'IV-26', at: `/scheduleData/taskGroups/${index}`, what: `taskGroupTree does not name the task group ${id}`, taskGroupId: id }
+}
+
+// Spec: IMPS-1317, IMPS-2440, IV-26, IV-20
+/** @purity pure */
+export function missingTreeFaultsOf(parsed: unknown): readonly FileRuleFault[] {
+  const data = isObject(parsed) ? parsed['scheduleData'] : undefined
+  if (!isObject(data) || data['taskGroupTree'] !== undefined || !Array.isArray(data['taskGroups'])) return []
+  return data['taskGroups'].map(/** @purity pure */ (group: unknown, index) => unplacedFault(isObject(group) ? String(group['id']) : '', index))
+}
+
 // Spec: IMPS-2435, IV-26, IV-27
 /** @purity pure */
 export function taskGroupsPlacedByTree(
@@ -89,9 +102,7 @@ export function taskGroupsPlacedByTree(
   tree: readonly TaskGroupTreeNode[] | undefined,
 ): { readonly taskGroups: readonly TaskGroup[]; readonly faults: readonly FileRuleFault[] } {
   const { placeById, faults } = placesInTree(tree ?? NO_NODES, new Set(taskGroups.map((group) => group.id)))
-  const unplaced = taskGroups.flatMap(/** @purity pure */ ({ id }, index): readonly FileRuleFault[] => (placeById.has(id)
-    ? []
-    : [{ rule: 'IV-26', at: `/scheduleData/taskGroups/${index}`, what: `taskGroupTree does not name the task group ${id}`, taskGroupId: id }]))
+  const unplaced = taskGroups.flatMap(/** @purity pure */ ({ id }, index) => (placeById.has(id) ? [] : [unplacedFault(id, index)]))
   return { taskGroups: taskGroups.map((group) => ({ ...group, ...placeById.get(group.id) })), faults: [...unplaced, ...faults] }
 }
 
@@ -129,7 +140,6 @@ export function treeOfTaskGroups(inTreeOrder: readonly TaskGroup[]): readonly Ta
   return top.map(nodeOf)
 }
 
-// Spec: IMPS-2435
 /** @purity pure */
 export function tasksWritten(tasks: readonly Task[]): readonly FileTask[] {
   return tasksInTreeOrder(tasks).map((task) => withoutKeys(task, MEMORY_ONLY_KEYS.Task))
