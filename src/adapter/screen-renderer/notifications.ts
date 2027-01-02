@@ -699,7 +699,6 @@ function loopTaskLines(reason: string, names: ScreenViewReadings['loopTaskNames'
   return names.map(/** @purity pure */ (name) => filledOnce(lineWordOf(reason, 'line', language), { taskName: shownNameOf(name, language) }))
 }
 
-// Spec: MG-21
 const SHOWN_MERGE_ITEMS = 10
 
 // Spec: MG-21, RS-147
@@ -716,10 +715,17 @@ function mergeItemLines(reason: string, items: ScreenViewReadings['refusedMergeI
   return more === 0 ? lines : [...lines, filledOnce(lineWordOf(reason, 'lineMore', language), { count: String(more) })]
 }
 
+// Spec: MG-23, RS-149, S-125
 /** @purity pure */
-function toldNotification(raised: RaisedNotification, language: DisplayLanguage, readings: Pick<ScreenViewReadings, 'relayPageAddress' | 'unusableMspdiValue' | 'refusedSlopeLimit' | 'refusedMergeItems' | 'loopTaskNames'>): Notification {
+function tooDeepNamedText(reason: string, word: string, taskGroup: ScreenViewReadings['tooDeepTaskGroup'], language: DisplayLanguage): string {
+  if (reason !== 'RS-149' || taskGroup == null) return word
+  return filledOnce(word, { taskGroupName: shownNameOf(taskGroup.name, language), maxDepth: String(SETTINGS_CONSTANTS.maxGroupDepth) })
+}
+
+/** @purity pure */
+function toldNotification(raised: RaisedNotification, language: DisplayLanguage, readings: Pick<ScreenViewReadings, 'relayPageAddress' | 'unusableMspdiValue' | 'refusedSlopeLimit' | 'refusedMergeItems' | 'tooDeepTaskGroup' | 'loopTaskNames'>): Notification {
   const relayPageAddress = readings.relayPageAddress ?? null
-  const nextStep = reasonWord(raised.reason, 'nextStep', language, relayPageAddress)
+  const nextStep = tooDeepNamedText(raised.reason, reasonWord(raised.reason, 'nextStep', language, relayPageAddress), readings.tooDeepTaskGroup, language)
   const link = reasonNextStepLink(raised.reason, language, relayPageAddress)
   const named = callerNamedText(reasonWord(raised.reason, 'text', language), raised.callerName ?? null, language)
   const counted = countedText(named, raised.affectedCount)
@@ -728,7 +734,7 @@ function toldNotification(raised: RaisedNotification, language: DisplayLanguage,
     mannerText: mannerText(raised.manner, language),
     ...reasonsHeadMark([raised], language),
     ...counted,
-    text: fieldLimitText(mspdiValueNamedText(counted.text, readings.unusableMspdiValue), raised),
+    text: tooDeepNamedText(raised.reason, fieldLimitText(mspdiValueNamedText(counted.text, readings.unusableMspdiValue), raised), readings.tooDeepTaskGroup, language),
     nextSteps: [
       ...loopTaskLines(raised.reason, readings.loopTaskNames, language),
       ...mergeItemLines(raised.reason, readings.refusedMergeItems, language),

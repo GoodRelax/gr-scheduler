@@ -103,13 +103,16 @@ const UID_LIMIT_RULE: ImportRefusal['rule'] = 'MG-19'
 const UID_LIMIT_REASON: NotificationReason = 'RS-146'
 const READ_ONLY_MERGE_RULE: ImportRefusal['rule'] = 'MG-21'
 const READ_ONLY_MERGE_REASON: NotificationReason = 'RS-147'
+const TOO_DEEP_MERGE_RULE: ImportRefusal['rule'] = 'MG-23'
+const TOO_DEEP_MERGE_REASON: NotificationReason = 'RS-149'
 
-// Spec: OP-20, MG-6, MG-19, MG-21, RS-15, RS-146, RS-147, IMPS-1134
+// Spec: OP-20, MG-6, MG-19, MG-21, MG-23, RS-15, RS-146, RS-147, RS-149, IMPS-1134
 /** @purity pure */
 export function reasonOfImportRefusal(refusal: ImportRefusal): NotificationReason | null {
   if (refusal.rule === IMPORT_CANCELED_RULE) return null
   if (refusal.rule === UID_LIMIT_RULE) return UID_LIMIT_REASON
   if (refusal.rule === READ_ONLY_MERGE_RULE) return READ_ONLY_MERGE_REASON
+  if (refusal.rule === TOO_DEEP_MERGE_RULE) return TOO_DEEP_MERGE_REASON
   return Object.hasOwn(NOTIFICATION_DISPLAY_OF_REASON, refusal.rule) ? (refusal.rule as NotificationReason) : UNLISTED_IMPORT_REFUSAL_ROW
 }
 

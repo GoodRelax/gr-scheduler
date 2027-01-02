@@ -254,9 +254,11 @@ it('GP-5: the link disappears when a protected successor loses an editable prede
   expect(result.ok && result.document.scheduleData.tasks?.map((task) => [task.uid, task.predecessorLinks])).toEqual([[TASK_UID, undefined]])
 })
 
-// Spec: GP-1, GP-2, MG-2
+// Spec: GP-1, GP-2, MG-2, MG-22
 it('MG-2: a protected group may arrive with its tasks but cannot receive additions', () => {
-  const incoming = documentOf({ tasks: [taskOf(PARENT_UID)] })
+  const addition = documentOf({ tasks: [taskOf(PARENT_UID)] })
+  // Why: MG-22 takes a group of the same id for the protected one only when something ties them, here the name.
+  const incoming = { ...addition, scheduleData: { ...addition.scheduleData, taskGroups: [{ ...group, name: 'Engineering' }] } }
   expect(mergeOf(protectedDocument, incoming)).toMatchObject({ ok: false, refusal: { rule: 'MG-21' } })
   const empty = documentOf({ tasks: [] })
   const current = { ...empty, scheduleData: { ...empty.scheduleData, taskGroups: [openGroup] } }

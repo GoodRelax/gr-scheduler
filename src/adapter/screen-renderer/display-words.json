@@ -3987,6 +3987,17 @@
    }
   },
   {
+   "specTableRowId": "RS-149",
+   "text": {
+    "ja": "合流すると、タスクグループ「{taskGroupName}」が {maxDepth} 段より深くなるので、ファイルを合流していません。文書は変わっていません",
+    "en": "GRS did not merge the file, because the merge would put the task group \"{taskGroupName}\" deeper than level {maxDepth}. The document is unchanged."
+   },
+   "nextStep": {
+    "ja": "現在の文書で、タスクグループ「{taskGroupName}」が入る親のタスクグループを上の段へ移してから、もう一度合流させてください",
+    "en": "In the current document, move the parent task group that would hold \"{taskGroupName}\" to a higher level, then merge the file again."
+   }
+  },
+  {
    "specTableRowId": "RS-147",
    "text": {
     "ja": "ファイルを合流していません。文書は変わっていません。現在の版の GRS は、使っている人が編集を許された人かどうかを確かめられないので、編集できる人を限ったタスクグループでは、だれが使っていても「編集権限が無い」として扱います。ファイルの一部のタスクを合流させると、現在の文書の、編集できる人を限ったタスクグループを書き換えることになるため、GRS は合流を断りました。ファイルのコピーで次のとおりに削除すると、コピーを合流できます",
