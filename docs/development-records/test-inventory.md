@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 714 | 9141 | 8 | 0 | 13 | 7 |
+| `contract` | TS-5 | VT-2 | 714 | 9143 | 8 | 0 | 13 | 7 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 237 | 1560 | 2 | 0 | 0 | 0 |
 | `unit` | TS-6 | - | 359 | 5901 | 0 | 1 | 2 | 5 |
 | `use-case` | TS-1 | VT-1 | 24 | 49 | 0 | 0 | 0 | 0 |
-| **all** | | | 1340 | 16744 | 10 | 1 | 15 | 12 |
+| **all** | | | 1340 | 16746 | 10 | 1 | 15 | 12 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -1059,7 +1059,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/fr-101-the-time-is-local-and-its-own-size.test.ts` | 7 | FR-101, NFR-007 | - | T-103, T-206 | BO-1, HS-7, IN-2, S-210, U-58, U-59 | - | - | - | - |
 | `tests/contract/grs-document.contract.test.ts` | 8 | - | - | T-052, T-056, T-058 | - | - | - | - | - |
 | `tests/contract/hf-15-a-carry-scrolls-a-view-with-no-stored-place.contract.test.ts` | 3 | FR-087 | - | - | HF-15, IN-4, OP-10, S-597, S-598 | - | - | - | - |
-| `tests/contract/hf-15-a-drop-reads-the-rows-scrolled-out-and-stays-in-sight.contract.test.ts` | 6 | - | - | - | CM-73, HF-15, HM-6, S-78, S-176, UN-4 | - | - | - | - |
+| `tests/contract/hf-15-a-drop-reads-the-rows-scrolled-out-and-stays-in-sight.contract.test.ts` | 8 | - | - | - | CM-73, HF-15, HM-6, S-78, S-176, UN-4 | - | - | - | - |
 | `tests/contract/if-1-svg-surface.test.ts` | 16 | NFR-011 | - | T-065, T-078 | BO-1, BO-5, CP-19, CP-26, IF-1, LR-6 | - | - | - | - |
 | `tests/contract/if-3-file-store.test.ts` | 21 | FR-023, FR-060, FR-096 | - | T-003, T-024, T-066, T-227, T-340 | CN-5, CP-22, CP-28, CS-4, DI-6, IC-2, IF-3, NT-7, OP-1, QN-21, S-113 | - | - | - | - |
 | `tests/contract/if-7-snapshot-source.test.ts` | 14 | FR-025, FR-028, FR-052, FR-080, NFR-002, NFR-003, NFR-011 | - | T-024, T-035, T-041, T-066, T-078, T-204 | AG-9a, AM-13, AM-14, AM-15, BO-1, CS-3, IF-6, IF-7, IF-8, IO-3, MK-13, MN-6, PI-9, S-81, S-95, S-99h, S-217, WY-2 | - | - | - | - |
