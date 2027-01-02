@@ -101,7 +101,7 @@ function baseDocument(): Document {
 }
 
 function pasted(document: Document, sourceUids: number[], taskGroupIdOf: Record<number, string> = {}): Document {
-  const placement = { shiftMinutes: 0, taskGroupIdBySourceTaskUid: taskGroupIdOf }
+  const placement = { shiftElapsedMinutes: 0, taskGroupIdBySourceTaskUid: taskGroupIdOf }
   const result = editTask(document, { type: 'pasteTasks', sourceTaskUids: sourceUids, placement }, DEFAULT_TASK_GROUP_NAME)
   if (!result.ok) throw new Error(`the paste was refused: ${JSON.stringify(result.refusals)}`)
   return result.document

@@ -464,7 +464,7 @@ function writesOfRelease(scene: Scene, days: number, modifiers: Partial<InputMod
 }
 
 interface Placement {
-  readonly shiftMinutes: number
+  readonly shiftElapsedMinutes: number
   readonly taskGroupIdBySourceTaskUid: Readonly<Record<number, string>>
 }
 
@@ -517,9 +517,9 @@ describe('case 1 -- CY-5 / SG-1, time shown: a Ctrl drag of 0.6 day lands the co
     })
   })
 
-  it('S1: the release writes one pasteTasks with shiftMinutes of one day', () => {
+  it('S1: the release writes one pasteTasks with shiftElapsedMinutes of one day', () => {
     const placement = placementOf(writesOfRelease(DAY_SNAP_TIME_SHOWN, 0.6, CTRL))
-    expect(placement.shiftMinutes).toBe(MINUTES_PER_DAY)
+    expect(placement.shiftElapsedMinutes).toBe(MINUTES_PER_DAY)
   })
 })
 
@@ -588,8 +588,8 @@ describe('case 4 -- CY-5 / SG-1, time hidden: the copy shifts by the dropped day
     expect(planOf(theCopy(before, after))).toEqual({ start: '2026-10-15T06:00:00', finish: '2026-10-15T10:00:00' })
   })
 
-  it('S1: shiftMinutes is three days', () => {
-    expect(placementOf(writesOfRelease(DAY_SNAP_TIME_HIDDEN, 3, CTRL)).shiftMinutes).toBe(3 * MINUTES_PER_DAY)
+  it('S1: shiftElapsedMinutes is three days', () => {
+    expect(placementOf(writesOfRelease(DAY_SNAP_TIME_HIDDEN, 3, CTRL)).shiftElapsedMinutes).toBe(3 * MINUTES_PER_DAY)
   })
 })
 
@@ -607,9 +607,9 @@ describe('case 5 -- CY-5: Ctrl + Shift copies with an amount of 0 whatever the p
     expect(planOf(theCopy(before, after))).toEqual({ start: '2026-10-14T09:00:00', finish: '2026-10-14T12:00:00' })
   })
 
-  it('S1: shiftMinutes is 0 and the task group is B', () => {
+  it('S1: shiftElapsedMinutes is 0 and the task group is B', () => {
     const placement = placementOf(writesOfRelease(DAY_SNAP_TIME_SHOWN, 2.6, CTRL_SHIFT, TASK_GROUP_B))
-    expect(placement.shiftMinutes).toBe(0)
+    expect(placement.shiftElapsedMinutes).toBe(0)
     expect(placement.taskGroupIdBySourceTaskUid[SOURCE]).toBe(TASK_GROUP_B)
   })
 
@@ -651,8 +651,8 @@ describe('case 7 -- JDG-2069 / CY-5: the 15-minute snap (SG-2) shifts by the sna
     expect(taskOf(built, SOURCE).start).toBe('2026-10-14T12:00:00')
   })
 
-  it('S1, SG-2: shiftMinutes is 180', () => {
-    expect(placementOf(writesOfRelease(HOUR_TIER, hours(3), CTRL)).shiftMinutes).toBe(180)
+  it('S1, SG-2: shiftElapsedMinutes is 180', () => {
+    expect(placementOf(writesOfRelease(HOUR_TIER, hours(3), CTRL)).shiftElapsedMinutes).toBe(180)
   })
 
   it('S5, SG-2 at the half-hour grid tier: a pull of 1 h 20 lands on the nearest 15 minutes -- 09:00 + 1:15 = 10:15-13:15', () => {
@@ -670,8 +670,8 @@ describe('case 7 -- JDG-2069 / CY-5: the 15-minute snap (SG-2) shifts by the sna
     expect(taskOf(built, SOURCE).start).toBe('2026-10-14T10:15:00')
   })
 
-  it('S1, SG-2 at the half-hour grid tier: shiftMinutes is 75', () => {
-    expect(placementOf(writesOfRelease(HALF_HOUR_TIER, hours(1 + 20 / 60), CTRL)).shiftMinutes).toBe(75)
+  it('S1, SG-2 at the half-hour grid tier: shiftElapsedMinutes is 75', () => {
+    expect(placementOf(writesOfRelease(HALF_HOUR_TIER, hours(1 + 20 / 60), CTRL)).shiftElapsedMinutes).toBe(75)
   })
 })
 

@@ -210,7 +210,7 @@ describe('copyPlanToBaselineTasks copies the current plan into baselineTasks (FR
 
   it('SCN-214 Given a shift after the copy, Then the baseline moves with the plan', async () => {
     const page = await pageOf(integrationTest())
-    await page.send({ type: 'copyPlanToBaselineTasks' }, { type: 'shiftScheduleByMinutes', minutes: 1440 })
+    await page.send({ type: 'copyPlanToBaselineTasks' }, { type: 'shiftScheduleByElapsedMinutes', elapsedMinutes: 1440 })
     expect(page.document().scheduleData.tasks?.[0]?.finish).toBe('2027-01-13T17:00:00')
     expect(page.baseline()?.[0]?.finish).toBe('2027-01-13T17:00:00')
   })

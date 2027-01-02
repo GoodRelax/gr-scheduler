@@ -204,7 +204,7 @@ it.each<DocumentCommand>([
   { type: 'createAssignment', resourceUid: RESOURCE_UID, taskUid: TASK_UID },
   { type: 'deleteAssignment', resourceUid: RESOURCE_UID, taskUid: TASK_UID },
   { type: 'deleteResources', resourceUids: [RESOURCE_UID] },
-  { type: 'shiftScheduleByMinutes', minutes: 60 },
+  { type: 'shiftScheduleByElapsedMinutes', elapsedMinutes: 60 },
   { type: 'shiftScheduleToStartDay', newStartDay: '2026-05-11' },
   { type: 'editTaskGroup', taskGroupId: group.id, set: { name: 'new' } },
   { type: 'editTaskGroup', taskGroupId: group.id, clear: ['/style'] },
@@ -296,14 +296,14 @@ it('GP-7: an agent can delete a parent group with an empty protected subgroup', 
 it.each<[string, DocumentCommand]>([
   ['back onto the read-only group of the source', { type: 'pasteTasks', sourceTaskUids: [TASK_UID] }],
   ['onto a read-only group named as the place', { type: 'pasteTasks', sourceTaskUids: [PARENT_UID],
-    placement: { taskGroupIdBySourceTaskUid: { [PARENT_UID]: group.id }, shiftMinutes: 0 } }],
+    placement: { taskGroupIdBySourceTaskUid: { [PARENT_UID]: group.id }, shiftElapsedMinutes: 0 } }],
 ])('GP-1: a paste %s is refused and adds no task', (_place, command) => {
   expect(resultOf(command, mixedDocument)).toMatchObject({ ok: false, refusals: [{ rule: 'GP-1', reasonCategory: 'userNotConfirmedAsAllowedEditor' }] })
 })
 
 // Spec: GP-1, IMPS-287
 it('GP-1: a read-only task can be copied onto an open group', () => {
-  const placement = { taskGroupIdBySourceTaskUid: { [TASK_UID]: openGroup.id }, shiftMinutes: 0 }
+  const placement = { taskGroupIdBySourceTaskUid: { [TASK_UID]: openGroup.id }, shiftElapsedMinutes: 0 }
   const result = resultOf({ type: 'pasteTasks', sourceTaskUids: [TASK_UID], placement }, mixedDocument)
   expect(result.ok && result.document.scheduleData.tasks!.map((one) => one.grs.taskGroupId)).toEqual([openGroup.id, group.id, openGroup.id])
 })
@@ -449,7 +449,7 @@ const ROSTER = JSON.parse(readFileSync(join(process.cwd(), 'docs/spec/_source/do
 const GUARDED_COMMANDS: readonly DocumentCommand['type'][] = [
   'editTask', 'editTaskNotes', 'editTaskStyle', 'setTaskProgressStatus', 'beginTaskActual', 'switchTaskToNextProgressStatus',
   'createTask', 'pasteTasks', 'moveTaskToTaskGroup', 'createDependency', 'deleteDependency', 'deleteDependencyAt', 'setDependencyLag',
-  'createAssignment', 'deleteAssignment', 'deleteResources', 'shiftScheduleByMinutes', 'shiftScheduleToStartDay',
+  'createAssignment', 'deleteAssignment', 'deleteResources', 'shiftScheduleByElapsedMinutes', 'shiftScheduleToStartDay',
   'editTaskGroup', 'deleteTask', 'deleteTaskGroup',
 ]
 const COMMENT_ID = 'a9940000-0000-4000-8000-000000000001'

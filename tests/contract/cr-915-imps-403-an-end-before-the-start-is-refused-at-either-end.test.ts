@@ -82,7 +82,7 @@ describe('CR-915 IMPS-403: a task imported reversed still takes edits that do no
     const document = withActual(withActual(reversed(), TIMED_MILESTONE_UID, {}), RULER_UID, {
       actualStart: '2026-04-06T08:00:00', actualStop: '2026-04-06T12:00:00',
     })
-    const result = edited(document, { type: 'shiftScheduleByMinutes', minutes: 60 } as DocumentCommand)
+    const result = edited(document, { type: 'shiftScheduleByElapsedMinutes', elapsedMinutes: 60 } as DocumentCommand)
     const task = taskOf(result)
     const ruler = taskOf(result, RULER_UID)
     expect(task.actualStart).toBe(at('18:30'))

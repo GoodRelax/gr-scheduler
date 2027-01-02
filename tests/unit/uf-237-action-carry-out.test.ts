@@ -693,7 +693,7 @@ describe('carryOutOwedAction: the action a question owed is carried after the pe
 
   it('FR-159: a time shift the gate refused (the held document did not change) tells no landing', () => {
     const rig = rigOf()
-    carryOutOwedAction(rig.parts, { kind: 'changeDocument', writes: [[{ type: 'shiftScheduleByMinutes', minutes: 60 }]], created: null } as never, FRAME)
+    carryOutOwedAction(rig.parts, { kind: 'changeDocument', writes: [[{ type: 'shiftScheduleByElapsedMinutes', elapsedMinutes: 60 }]], created: null } as never, FRAME)
     expect(typesOf(rig)).not.toContain('timeShiftApplied')
   })
 })

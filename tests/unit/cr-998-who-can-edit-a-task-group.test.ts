@@ -42,7 +42,7 @@ const resultOf = (document: Document, command: DocumentCommand): Document => {
 
 // Spec: FR-111, GP-1, IMPS-287, RS-61
 it('SCN-956: the next step of RS-61 ends in an edited copy of the task, and the source stays', () => {
-  const placement = { taskGroupIdBySourceTaskUid: { 1: OPEN_GROUP_ID }, shiftMinutes: 0 }
+  const placement = { taskGroupIdBySourceTaskUid: { 1: OPEN_GROUP_ID }, shiftElapsedMinutes: 0 }
   const pasted = resultOf(restricted, { type: 'pasteTasks', sourceTaskUids: [1], placement })
   const copy = pasted.scheduleData.tasks!.find((one) => one.uid !== 1)!
   const edited = resultOf(pasted, { type: 'editTask', taskUid: copy.uid, set: { name: 'Detailed design' } })

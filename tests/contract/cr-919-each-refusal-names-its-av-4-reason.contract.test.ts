@@ -38,7 +38,7 @@ const CASES: readonly (readonly [string, readonly Loose[], number, string])[] = 
     3,
     'unusableDate',
   ],
-  ['a shift, then a reversed actual', [{ type: 'shiftScheduleByMinutes', minutes: 60 }, reversedActual], 1, 'actualFinishBeforeActualStart'],
+  ['a shift, then a reversed actual', [{ type: 'shiftScheduleByElapsedMinutes', elapsedMinutes: 60 }, reversedActual], 1, 'actualFinishBeforeActualStart'],
 ]
 
 describe('a refused command names the AV-4 reason of what it got wrong, at the index it was sent', () => {

@@ -495,7 +495,7 @@ describe('CY-5 / CY-11 / MK-15 -- a Ctrl+Shift copy keeps the dates; Alt at rele
     const writes = writesOfDrag(HOUR_TIER, PULL_DAYS, TASK_GROUP_B, CTRL_SHIFT, CTRL_SHIFT_ALT)
     const pastes = writes.filter((one) => one.type === 'pasteTasks')
     expect(pastes.length).toBe(1)
-    expect((pastes[0] as unknown as { placement: { shiftMinutes: number } }).placement.shiftMinutes).toBe(0)
+    expect((pastes[0] as unknown as { placement: { shiftElapsedMinutes: number } }).placement.shiftElapsedMinutes).toBe(0)
   })
 
   it('CY-11 -- Alt held at the release only (no task group change) copies nothing, as CY-9 says for amount 0', () => {

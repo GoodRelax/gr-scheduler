@@ -73,7 +73,7 @@ function heldDocument(deadline?: string): Document {
   return { ...document, scheduleData: { ...document.scheduleData, highestIssuedUid: 100 } } as Document
 }
 
-const pastedOut = { type: 'pasteTasks', sourceTaskUids: [UID], placement: { shiftMinutes: CENTURIES, taskGroupIdBySourceTaskUid: { [String(UID)]: GROUP } } }
+const pastedOut = { type: 'pasteTasks', sourceTaskUids: [UID], placement: { shiftElapsedMinutes: CENTURIES, taskGroupIdBySourceTaskUid: { [String(UID)]: GROUP } } }
 const renamed = { type: 'editTask', taskUid: UID, set: { name: 'renamed' } }
 
 beforeEach(() => {

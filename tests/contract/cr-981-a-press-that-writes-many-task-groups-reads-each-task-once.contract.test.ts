@@ -64,7 +64,7 @@ function threeTasks(deadlineOfSecond?: string): Document {
 
 const renamed = (taskUid: number, name = 'renamed'): unknown => ({ type: 'editTask', taskUid, set: { name } })
 const pastedOut = (taskUid: number): unknown => ({
-  type: 'pasteTasks', sourceTaskUids: [taskUid], placement: { shiftMinutes: CENTURIES, taskGroupIdBySourceTaskUid: { [String(taskUid)]: rowIdOf(0) } },
+  type: 'pasteTasks', sourceTaskUids: [taskUid], placement: { shiftElapsedMinutes: CENTURIES, taskGroupIdBySourceTaskUid: { [String(taskUid)]: rowIdOf(0) } },
 })
 
 beforeEach(() => {
@@ -116,7 +116,7 @@ describe('Scenario: a batch is refused for the same rows as when every Task was 
   })
 
   it('a held unreadable date does not let a copy of it through', () => {
-    const copied = { type: 'pasteTasks', sourceTaskUids: [2], placement: { shiftMinutes: CENTURIES, taskGroupIdBySourceTaskUid: { '2': rowIdOf(0) } } }
+    const copied = { type: 'pasteTasks', sourceTaskUids: [2], placement: { shiftElapsedMinutes: CENTURIES, taskGroupIdBySourceTaskUid: { '2': rowIdOf(0) } } }
     const places = refusedPlaces(planned(threeTasks(UNREADABLE), [renamed(2), copied]))
     expect(places.length).toBeGreaterThan(0)
     expect(places.every((one) => one.startsWith('1 IV-14 /scheduleData/tasks/3/'))).toBe(true)
