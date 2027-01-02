@@ -54,6 +54,10 @@ const OLD = textOf(oldShape())
 const BAD_HEIGHT = textOf(oldShape({ minHeightPx: 0 }))
 const HEIGHT_NOTE = `DATA LOSS: The converter dropped minHeightPx of the task group ${idOf(4)}, because the value was not valid`
 
+const FROM_OLDER_SHAPE = 'converted 2.0.0 without taskGroupTree -> 2.0.0: '
+const MADE_TREE_LINE = `${FROM_OLDER_SHAPE}The converter made taskGroupTree from parentTaskGroupId and siblingIndex of the task groups. `
+  + 'A task group without parentTaskGroupId is at the top level'
+
 /** @purity pure */
 function conversionLinesOf(stderr: string): string[] {
   return stderr.split('\n').filter((line) => line.startsWith('converted '))
@@ -161,16 +165,48 @@ describe('GoodRelax Scheduler Command Line Interface and a 2.0.0 file without ta
   })
 
   it.each([
+    { file: 'no other note', text: OLD, others: [] as string[] },
+    { file: 'one other note', text: BAD_HEIGHT, others: [`${FROM_OLDER_SHAPE}${HEIGHT_NOTE}`] },
+  ])('SCN-1006 IMPS-2244: with $file the made tree is told first and once, on standard error only', async ({ text, others }) => {
+    const folder = makeFolder({ [PLAN]: text })
+    const read = await runCli(folder, ['readTasks', PLAN])
+    const request = requestOf([renameOf(2, NEW_NAME)], documentOf()['documentStamp'])
+    const written = await runCli(folder, ['applyCommands', PLAN, '--request', request])
+    for (const ran of [read, written]) {
+      expect(ran.code).toBe(0)
+      expect(conversionLinesOf(ran.stderr)).toEqual([MADE_TREE_LINE, ...others])
+      expect(ran.stdout).not.toContain('made taskGroupTree')
+    }
+  })
+
+  it('SCN-1006 IMPS-2244: task groups without parentTaskGroupId stand at the top level, and the made tree is told', async () => {
+    const document = oldShape()
+    const taskGroups = [{ id: idOf(1), name: 'A' }, { id: idOf(2), name: 'B' }, { id: idOf(3), name: 'C' }, { id: idOf(4), name: 'D' }]
+    const folder = makeFolder({ [PLAN]: textOf({ ...document, scheduleData: { ...(document['scheduleData'] as Loose), taskGroups } }) })
+    const ran = await apply(folder, [renameOf(2, NEW_NAME)])
+    expect(ran.code).toBe(0)
+    expect(conversionLinesOf(ran.stderr)).toContain(MADE_TREE_LINE)
+    expect(documentIn(folder)['scheduleData'].taskGroupTree).toEqual(taskGroups.map(({ id }) => ({ taskGroupId: id })))
+  })
+
+  it('IMPS-2244: a conversion from 1.x tells no made tree line', async () => {
+    const folder = makeFolder({ [PLAN]: textOf({ ...oldShape(), grsJsonVersion: '1.0.0' }) })
+    const ran = await runCli(folder, ['readTasks', PLAN])
+    expect(ran.code).toBe(0)
+    expect(ran.stderr).not.toContain('made taskGroupTree')
+  })
+
+  it.each([
     ['the older rows', oldShape()],
     ['the newer rows', newShape()],
-  ])('IMPS-2244: a file with taskGroupTree null and %s is not converted, and the edit exits 1', async (_name, document) => {
+  ])('SCN-1007 IMPS-2244: a file with taskGroupTree null and %s is not converted, and the edit is refused as schemaViolation', async (_name, document) => {
     const scheduleData = { ...(document['scheduleData'] as Loose), taskGroupTree: null }
     const folder = makeFolder({ [PLAN]: textOf({ ...document, scheduleData }) })
     const before = folderOf(folder)
     const request = requestOf([renameOf(2, NEW_NAME)], documentOf()['documentStamp'])
     const ran = await runCli(folder, ['applyCommands', PLAN, '--request', request])
     expect(ran.code).toBe(1)
-    expect(refusalOf(ran)).toHaveProperty('reason')
+    expect(refusalOf(ran)['reason']).toBe('schemaViolation')
     expect(conversionLinesOf(ran.stderr)).toEqual([])
     expect(folderOf(folder)).toEqual(before)
   })
