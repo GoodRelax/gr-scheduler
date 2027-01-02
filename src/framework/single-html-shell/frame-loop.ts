@@ -151,6 +151,7 @@ import {
   documentHolderOf,
   historyStepsOf,
   refusedMergeItemsHoldOf,
+  tooDeepTaskGroupHoldOf,
   refusedSlopeLimitHoldOf,
   replaceHeldDocument,
   replaceHeldDocumentAt,
@@ -427,6 +428,7 @@ export interface FrameLoopParts extends FrameLoopHands {
   readonly documentFileFlow: DocumentFileFlow
   readonly refusedSlopeLimit: ReturnType<typeof refusedSlopeLimitHoldOf>
   readonly refusedMergeItems: ReturnType<typeof refusedMergeItemsHoldOf>
+  readonly tooDeepTaskGroup: ReturnType<typeof tooDeepTaskGroupHoldOf>
   readonly owedJump: ReturnType<typeof owedJumpHolder>
   readonly underPointer: UnderPointerHold
   readonly zoomNotches?: ReturnType<typeof zoomNotchHoldOf>
@@ -712,7 +714,7 @@ export function frameLoop(
   const { wantFieldFocused } = fieldFocusRetries
   const documentFileFlow = documentFileFlowOf(hands, heldViewPlace, () => Object.values(windows.report()?.fixes?.picks ?? {}))
   const parts: FrameLoopParts = {
-    ...hands, pointerPress, palettePlace, delayDiagnosis, windows, shownTasks, documentFileFlow, refusedSlopeLimit: refusedSlopeLimitHoldOf(), refusedMergeItems: refusedMergeItemsHoldOf(), owedJump, underPointer, beginHintTargetDwell,
+    ...hands, pointerPress, palettePlace, delayDiagnosis, windows, shownTasks, documentFileFlow, refusedSlopeLimit: refusedSlopeLimitHoldOf(), refusedMergeItems: refusedMergeItemsHoldOf(), tooDeepTaskGroup: tooDeepTaskGroupHoldOf(), owedJump, underPointer, beginHintTargetDwell,
     parentTasks, grabCarry, bandCeilingFor, zoomNotches, interactionRecorder, fieldFocusRetries, showPointerShape, pointerShapeAt, beginPointerRest, endEntryRepeat,
     isTooltipStanding: shownTooltipAndNotifications.isTooltipStanding,
     readShownNotifications: shownTooltipAndNotifications.notifications,

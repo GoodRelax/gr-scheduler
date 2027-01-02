@@ -224,6 +224,26 @@ export function refusedMergeItemsHoldOf() {
   }
 }
 
+type TooDeepTaskGroup = NonNullable<ScreenViewReadings['tooDeepTaskGroup']>
+
+// Spec: MG-23, RS-149
+/** @purity non-pure */
+export function tooDeepTaskGroupHoldOf() {
+  let taskGroup: TooDeepTaskGroup | null = null
+  return {
+    /** @purity semi-pure-mutable */
+    read: (): TooDeepTaskGroup | null => taskGroup,
+    /** @purity non-pure */
+    note: (refused: TooDeepTaskGroup): void => void (taskGroup = refused),
+  }
+}
+
+/** @purity pure */
+function tooDeepTaskGroupOf(refusal: ChangeRefusal | ReplacementRefusal): TooDeepTaskGroup | null {
+  if (refusal.step !== 'WS-3' || refusal.reason !== 'importRefused') return null
+  return refusal.refusal.reason === 'taskGroupTreeTooDeep' ? { name: refusal.refusal.taskGroupName } : null
+}
+
 /** @purity pure */
 function mergeItemsToDeleteOf(refusal: ChangeRefusal | ReplacementRefusal): RefusedMergeItems | null {
   if (refusal.step !== 'WS-3' || refusal.reason !== 'importRefused') return null
@@ -238,9 +258,9 @@ function slopeLimitOf(refusal: ChangeRefusal | ReplacementRefusal): number | nul
   return limits.length === 0 ? null : Math.min(...limits)
 }
 
-// Spec: IMPS-2122, MG-21
+// Spec: IMPS-2122, MG-21, MG-23
 /** @purity non-pure */
-function raiseWriteRefusal(hands: Pick<FrameLoopParts, 'raiseNotification' | 'refusedSlopeLimit' | 'refusedMergeItems' | 'readSession'>, refusal: ChangeRefusal | ReplacementRefusal): void {
+function raiseWriteRefusal(hands: Pick<FrameLoopParts, 'raiseNotification' | 'refusedSlopeLimit' | 'refusedMergeItems' | 'tooDeepTaskGroup' | 'readSession'>, refusal: ChangeRefusal | ReplacementRefusal): void {
   const reason = reasonOfWriteRefusal(refusal)
   if (reason === null) return
   const limit = slopeLimitOf(refusal)
@@ -248,6 +268,8 @@ function raiseWriteRefusal(hands: Pick<FrameLoopParts, 'raiseNotification' | 're
   if (limit !== null || !isLimitStanding) hands.refusedSlopeLimit.note(limit)
   const items = mergeItemsToDeleteOf(refusal)
   if (items !== null) hands.refusedMergeItems.note(items)
+  const tooDeep = tooDeepTaskGroupOf(refusal)
+  if (tooDeep !== null) hands.tooDeepTaskGroup.note(tooDeep)
   hands.raiseNotification(reason, null)
 }
 
