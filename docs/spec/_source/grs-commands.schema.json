@@ -1720,7 +1720,7 @@
   },
   "moveTaskGroup": {
    "type": "object",
-   "description": "Changes the parent and the place among the siblings of the task group `taskGroupId` to `parentTaskGroupId` (absent: top level) and `siblingIndex`. Count `siblingIndex` from 0 in the list without the moved task group. `showMode`, when given, is written too; when left out, the current value stays.",
+   "description": "Changes the parent and the place among the siblings of the task group `taskGroupId` to `parentTaskGroupId` (absent: top level) and `siblingIndex`. Count `siblingIndex` from 0 in the list without the moved task group. `showMode`, when given, is written too; when left out, the current value stays. When the moved task group represents a task and gets a different parent task group, GRS also changes the parent task (`parentTaskUid`) of the represented task. GRS looks at the new parent task group first and then at each parent task group up to the top level, and takes the first task group that represents a task: the task of the first such task group becomes the parent task. Without such a task group, the represented task has no parent task. GRS does not change the parent task of a task in a task group with `allowedEditorIds`, even when the command moves the task group.",
    "properties": {
     "type": {
      "const": "moveTaskGroup"
@@ -3990,7 +3990,7 @@
         "parentTaskProgressToleranceWorkingDays": {
          "type": "integer",
          "minimum": 0,
-         "description": "The number of working days by which the progress of a parent task may lie outside the range of the progress of the tasks without child tasks, at any depth below the parent task. Delay Diagnosis compares the date that the progress of the parent task has reached with the dates that the progress of the tasks without child tasks has reached. When the date of the parent task is more than the number of working days before the earliest date or after the latest date, Delay Diagnosis marks the progress of the parent task as doubtful."
+         "description": "The number of working days by which the progress of a parent task may lie outside the range of the progress of the tasks without child tasks, at any depth below the parent task. Delay Diagnosis compares the date that the progress of the parent task has reached with the dates that the progress of the tasks without child tasks below the parent task has reached. When the date of the parent task is more than the number of working days before the earliest date or after the latest date, Delay Diagnosis marks the progress of the parent task as doubtful."
         }
        },
        "additionalProperties": false

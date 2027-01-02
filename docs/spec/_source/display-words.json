@@ -4635,8 +4635,8 @@
     "en": "The task group {taskGroupId} is missing from taskGroupTree, so GRS cannot open the file."
    },
    "nextStep": {
-    "ja": "元のファイルの taskGroupTree に、taskGroups の全部の id を 1 度ずつ書いてから開いてください。古い形の GRS JSON は、変換のページで変換してください",
-    "en": "Write every id of taskGroups once in taskGroupTree of the original file, then open the file. Convert an older GRS JSON file on the converter page."
+    "ja": "元のファイルの taskGroupTree に、taskGroups の全部の id を 1 度ずつ書いてから開いてください。古い形の GRS JSON は、{converterUrl} の変換のページで変換してください",
+    "en": "Write every id of taskGroups once in taskGroupTree of the original file, then open the file. Convert an older GRS JSON file on the converter page at {converterUrl}."
    }
   },
   {
@@ -4653,12 +4653,12 @@
   {
    "specTableRowId": "IV-28",
    "text": {
-    "ja": "行の見え方の設定（taskGroupDisplaySettings）が、タスクグループ {taskGroupId} を 2 度持つか、taskGroups に無い ID を持つので、このファイルは開けません",
-    "en": "taskGroupDisplaySettings names the task group {taskGroupId} twice, or names an id that is not in taskGroups, so GRS cannot open the file."
+    "ja": "行の見え方の設定（taskGroupDisplaySettings）の要素 {taskGroupId} が、taskGroupId を持たないか、taskGroups に無い ID を持つか、前の要素と同じ ID を持つので、このファイルは開けません",
+    "en": "The item {taskGroupId} of taskGroupDisplaySettings has no taskGroupId, an id that is not in taskGroups, or the id of an earlier item, so GRS cannot open the file."
    },
    "nextStep": {
-    "ja": "元のファイルの taskGroupDisplaySettings を、1 つのタスクグループにつき 1 つの要素に直し、taskGroups に無い ID の要素を消してから開いてください",
-    "en": "In taskGroupDisplaySettings of the original file, keep at most one item for each task group and remove every item with an id that is not in taskGroups, then open the file."
+    "ja": "元のファイルの taskGroupDisplaySettings のどの要素にも、taskGroups の id を taskGroupId に書き、同じ ID の要素を 1 つにし、taskGroups に無い ID の要素を消してから開いてください",
+    "en": "In taskGroupDisplaySettings of the original file, write an id of taskGroups as the taskGroupId of every item, keep one item for each id, and remove every item with an id that is not in taskGroups, then open the file."
    }
   },
   {

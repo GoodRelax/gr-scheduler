@@ -673,14 +673,17 @@ function mspdiValueNamedText(word: string, unusable: ScreenViewReadings['unusabl
   return word.split('{element}').join(unusable.element).split('{value}').join(unusable.value)
 }
 
+const TASK_GROUP_ID_SLOT = '{taskGroupId}'
+
 /** @purity pure */
 function taskGroupIdNamedText(word: string, taskGroupId: string | undefined): string {
-  return taskGroupId === undefined ? word : word.split('{taskGroupId}').join(taskGroupId)
+  return taskGroupId === undefined ? word : word.split(TASK_GROUP_ID_SLOT).join(taskGroupId)
 }
 
 // Spec: NT-3, IMPS-2033, RS-98, JDG-4568
 /** @purity pure */
 function countedText(word: string, affectedCount: number | null): Pick<Notification, 'text' | 'affectedCount'> {
+  if (word.includes(TASK_GROUP_ID_SLOT)) return { text: word, affectedCount: null }
   if (affectedCount === null || !word.includes(COUNT_SLOT)) return { text: word, affectedCount }
   return { text: word.split(COUNT_SLOT).join(String(affectedCount)), affectedCount: null }
 }

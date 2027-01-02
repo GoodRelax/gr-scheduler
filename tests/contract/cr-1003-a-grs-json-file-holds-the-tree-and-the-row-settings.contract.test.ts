@@ -16,6 +16,7 @@ import {
 import { NOT_STORED_ZOOM_BOUNDS } from '../../src/use-case/edit-document/edit-document'
 import { undoEdit } from '../../src/use-case/undo-edit/undo-edit'
 import { validateImportedDocument } from '../../src/use-case/validate-imported-document/validate-imported-document'
+import { CONVERTER_ADDRESS, CONVERTER_URL_SEAT } from '../fixtures/download-address'
 import { validateDocument } from '../fixtures/grs-document'
 import { asDocument, restoreAnimationFrames, rowIdOf, taskRow } from '../unit/cr-646-stage'
 import { shellStage, UTF8 } from './cr-610-file-flow-stage'
@@ -143,6 +144,24 @@ describe('SCN-995: GRS refuses a file whose tree and task groups do not match', 
     ])
   })
 
+  it('keeps the id of the first notification when another file is refused for another rule', async () => {
+    const [twice, unplaced] = [fileOf(), fileOf()]
+    twice['scheduleData'].taskGroupTree.push({ taskGroupId: DESIGN })
+    unplaced['scheduleData'].taskGroupTree.pop()
+    const on = await shellStage({ document: asDocument({ tasks: [taskRow(9)] }) })
+    for (const file of [twice, unplaced]) await on.open(on.file('broken.json', UTF8.encode(JSON.stringify(file))))
+    const told = new Map(on.last().notifications.map((one) => [one.raisedNotifications[0]?.reason, one.text]))
+    expect(told.get('IV-27')).toContain(DESIGN)
+    expect(told.get('IV-26')).toContain(TEST)
+  })
+
+  it('names one task group of several, and no bare count', async () => {
+    const file = fileOf()
+    delete file['scheduleData'].taskGroupTree
+    const [told] = await openedBeside(file)
+    expect(told).toMatchObject({ text: expect.stringContaining(file['scheduleData'].taskGroups[0].id), affectedCount: null })
+  })
+
   it('refuses a newer file of that kind for its version, not for the tree', () => {
     const file = fileOf()
     file['grsJsonVersion'] = '2.9.0'
@@ -186,7 +205,7 @@ describe('SCN-1001: GRS refuses a file whose tree has the wrong shape, and does 
   })
 })
 
-// Spec: SCN-1002, IMPS-1317, IMPS-2012, IMPS-2440
+// Spec: SCN-1002, IMPS-1317, IMPS-2012, IMPS-2440, IMPS-2380
 describe('SCN-1002: GRS refuses the 2.0.0 shape before its release', () => {
   it('names the first task group and the converter page, and does not ask to open it anyway', async () => {
     const file = fileOf()
@@ -194,7 +213,8 @@ describe('SCN-1002: GRS refuses the 2.0.0 shape before its release', () => {
     const [told] = await openedBeside(file)
     expect(told?.raisedNotifications[0]?.reason).toBe('IV-26')
     expect(JSON.stringify(told)).toContain(file['scheduleData'].taskGroups[0].id)
-    expect(JSON.stringify(told)).toMatch(/converter page|\u5909\u63db\u306e\u30da\u30fc\u30b8/)
+    expect(told?.nextStepLinks?.map((link) => link?.address)).toEqual([CONVERTER_ADDRESS])
+    expect(JSON.stringify(told)).not.toContain(CONVERTER_URL_SEAT)
   })
 
   it('refuses it from the AI for the same reason', async () => {
@@ -218,6 +238,15 @@ describe('IV-5: the nesting of taskGroupTree goes no deeper than maxGroupDepth',
   it('opens the deepest tree and refuses one level more', () => {
     expect(read(chainOf(SETTINGS_CONSTANTS.maxGroupDepth)).ok).toBe(true)
     expect(read(chainOf(SETTINGS_CONSTANTS.maxGroupDepth + 1))).toMatchObject({ ok: false, reason: 'IV-5', ruleFaults: [{ taskGroupId: rowIdOf(SETTINGS_CONSTANTS.maxGroupDepth) }] })
+  })
+
+  it('tells an item without a taskGroupId by its depth alone', () => {
+    const file = chainOf(SETTINGS_CONSTANTS.maxGroupDepth)
+    let deepest = file['scheduleData'].taskGroupTree[0]
+    while (deepest.children !== undefined) deepest = deepest.children[0]
+    deepest.children = [{}]
+    const reading = read(file)
+    expect(reading.ok === false && reading.ruleFaults?.map(({ rule, what }) => [rule, what])).toEqual([['IV-5', expect.stringMatching(/^an item without a taskGroupId sits at depth 6/)]])
   })
 
   it('refuses a tree thousands of levels deep without breaking', () => {
@@ -389,6 +418,18 @@ describe('SCN-1000: the AI reads and hands over the shape of the published schem
       refusal: { reason: 'documentInvalid', documentFaults: [{ jsonPointer: '/scheduleData/taskGroups/1', reason: 'documentInvalid' }] },
     })
   })
+
+  // Spec: IV-29, IV-1, AM-8, AV-3
+  it.each<[string, object, (file: FileObject) => void]>([
+    ['a pin held twice', { jsonPointer: '/documentSettings/pinnedTaskGroupIds/1', message: expect.stringContaining(TEST) }, (file) =>
+      void (file['documentSettings'].pinnedTaskGroupIds = [TEST, TEST])],
+    ['a uid held twice', { reason: 'duplicateKey' }, (file) => void (file['scheduleData'].tasks[1].uid = 1)],
+  ])('importDocument refuses %s as documentInvalid, and names the place', async (_label, fault, bend) => {
+    const file = fileOf()
+    bend(file)
+    const outcome = await agentApiOf(await windowStage(heldWith())).importDocument({ grsJsonText: JSON.stringify(file) })
+    expect(outcome).toMatchObject({ isAccepted: false, refusal: { reason: 'documentInvalid', documentFaults: [fault] } })
+  })
 })
 
 // Spec: IMPS-2177, IMPS-2269, IV-26
@@ -413,6 +454,15 @@ describe('GoodRelax Scheduler Command Line Interface tells a file whose tree doe
     expect(byKind.get('documentInvalid')).toMatchObject({ hasRun: true, problemCount: 1 })
     expect(byKind.get('actualFinishWithoutActualStart')).toMatchObject({ hasRun: true, problemCount: 0 })
   })
+})
+
+// Spec: IMPS-2242, IV-1
+it('an edit of a file that holds one task group id twice is refused for the id, not for the tree', async () => {
+  const file = fileOf()
+  file['scheduleData'].taskGroups.push({ ...file['scheduleData'].taskGroups[0] })
+  const refusal = refusalOf(await apply(makeFolder({ [PLAN]: textOf(file) }), [renameOf(2, 'Renamed')]))
+  expect(JSON.stringify(refusal)).not.toContain('taskGroupTree')
+  expect(refusal['documentFaults']).toMatchObject([{ jsonPointer: expect.stringContaining('/scheduleData/taskGroups/') }])
 })
 
 // Spec: SCN-350, IMPS-2170, IMPS-2241

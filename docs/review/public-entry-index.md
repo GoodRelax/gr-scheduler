@@ -900,7 +900,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `EditResourceClear` | file only | type | `src/use-case/edit-document/edit-resource.ts#EditResourceClear` | -- | type EditResourceClear = '/name' |
 | `EditResourceSet` | file only | interface | `src/use-case/edit-document/edit-resource.ts#EditResourceSet` | -- | interface EditResourceSet |
 | `EDIT_TASK_GROUP_CLEARS` | file only | const | `src/use-case/edit-document/edit-task-group.ts#EDIT_TASK_GROUP_CLEARS` | -- | const EDIT_TASK_GROUP_CLEARS: readonly EditTaskGroupClear[] = [ |
-| `editorGroupRefusalOf` | file only | function | `src/use-case/edit-document/edit-task-group.ts#editorGroupRefusalOf` | -- | function editorGroupRefusalOf(schedule: ScheduleData, command: DocumentCommand, isAgent: boolean): Refusal \| null |
+| `editorGroupRefusalOf` | file only | function | `src/use-case/edit-document/edit-task-group.ts#editorGroupRefusalOf` | -- | function editorGroupRefusalOf(schedule: ScheduleData, command: DocumentCommand): Refusal \| null |
 | `EditorGroupRefusalReason` | file only | type | `src/use-case/edit-document/edit-task-group.ts#EditorGroupRefusalReason` | -- | type EditorGroupRefusalReason = (typeof READ_ONLY_TASK_GROUP_REFUSAL)['reason'] |
 | `EditTaskGroupClear` | file only | type | `src/use-case/edit-document/edit-task-group.ts#EditTaskGroupClear` | -- | type EditTaskGroupClear = \| '/name' \| '/style' \| '/minHeightPx' \| '/allowedEditorIds' \| '/hyperlinkAddress' \| '/hyperlink' export const EDIT_TASK_GROUP_CLEAR... |
 | `EditTaskGroupSet` | file only | interface | `src/use-case/edit-document/edit-task-group.ts#EditTaskGroupSet` | -- | interface EditTaskGroupSet |
@@ -947,7 +947,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `moveTaskGroup` | file only | function | `src/use-case/edit-document/task-group-order.ts#moveTaskGroup` | -- | function moveTaskGroup( document: Document, command: TaskGroupCommandOf<'moveTaskGroup'>, byId: ReadonlyMap<string, TaskGroup>, ): EditResult |
 | `nearestDerivedTaskUid` | file only | function | `src/use-case/edit-document/task-group-order.ts#nearestDerivedTaskUid` | -- | function nearestDerivedTaskUid( data: ScheduleData, byId: ReadonlyMap<string, TaskGroup>, targetTaskGroup: TaskGroup \| null, passes: (uid: number) => boolean... |
 | `reorderTaskGroupSiblings` | file only | function | `src/use-case/edit-document/task-group-order.ts#reorderTaskGroupSiblings` | -- | function reorderTaskGroupSiblings( document: Document, command: TaskGroupCommandOf<'reorderTaskGroupSiblings'>, byId: ReadonlyMap<string, TaskGroup>, ): Edit... |
-| `taskReparentedFromOutside` | file only | function | `src/use-case/edit-document/task-group-order.ts#taskReparentedFromOutside` | -- | function taskReparentedFromOutside(data: ScheduleData, command: TaskGroupCommandOf<'moveTaskGroup'>): Task \| null |
 | `withCopiesAfterSource` | file only | function | `src/use-case/edit-document/task-group-order.ts#withCopiesAfterSource` | -- | function withCopiesAfterSource( groups: readonly TaskGroup[], copies: readonly TaskGroup[], source: TaskGroup, copiedRootId: string, ): readonly TaskGroup[] |
 | `copiedTask` | file only | function | `src/use-case/edit-document/task-paste.ts#copiedTask` | -- | function copiedTask(task: Task, chosen: ReadonlySet<number>, uidOf: ReadonlyMap<number, number>): Task |
 | `newlyIssuedUidsOf` | file only | function | `src/use-case/edit-document/task-paste.ts#newlyIssuedUidsOf` | -- | function newlyIssuedUidsOf(data: ScheduleData, uids: readonly number[]): { readonly uidOf: ReadonlyMap<number, number>; readonly mark: number } |
@@ -1146,7 +1145,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `DocumentCheck` | file only | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#DocumentCheck` | -- | interface DocumentCheck |
 | `DocumentPartName` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#DocumentPartName` | -- | type DocumentPartName = \| 'documentSettings' \| 'changeLogEntries' \| 'sourceFormat' \| 'importedTopTaskOutlineLevel' \| 'documentMergeCount' \| 'highestIssuedUid... |
 | `HistoryStepper` | file only | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#HistoryStepper` | -- | interface HistoryStepper |
-| `ImportApplied` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#ImportApplied` | -- | type ImportApplied = \| boolean \| { readonly applied: false; readonly refusals: readonly InvariantRefusal[] } \| { readonly applied: false; readonly broke: tru... |
+| `ImportApplied` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#ImportApplied` | -- | type ImportApplied = \| boolean \| { readonly applied: false; readonly refusals: readonly ReopenFault[] } \| { readonly applied: false; readonly broke: true } /... |
 | `ImportOutcome` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#ImportOutcome` | -- | type ImportOutcome = \| |
 | `PageConnection` | file only | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#PageConnection` | -- | interface PageConnection |
 | `PageOpeningOutcome` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#PageOpeningOutcome` | -- | type PageOpeningOutcome = \| |
@@ -2063,6 +2062,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `HandedImport` | file only | interface | `src/framework/single-html-shell/frame-loop.ts#HandedImport` | -- | interface HandedImport |
 | `HEIGHT_CEILING_REASON` | file only | const | `src/use-case/advance-screen-session/outcome-notification-reasons.ts#HEIGHT_CEILING_REASON` | -- | const HEIGHT_CEILING_REASON: NotificationReason = 'RS-43' |
 | `HeldDocumentCall` | file only | type | `src/framework/single-html-shell/frame-loop.ts#HeldDocumentCall` | -- | type HeldDocumentCall = Extract<ReplacementCall, { readonly row: 'RD-6' }> |
+| `ImportRefusals` | file only | type | `src/framework/single-html-shell/frame-loop.ts#ImportRefusals` | -- | type ImportRefusals = NonNullable<Extract<ReopenApplied, { readonly isReplaced: false }>['refusals']> |
 | `isQuestionAskedIn` | file only | function | `src/use-case/advance-screen-session/session-readings.ts#isQuestionAskedIn` | -- | function isQuestionAskedIn(session: ScreenSession): boolean |
 | `isSameEnvironment` | file only | function | `src/framework/single-html-shell/frame-run.ts#isSameEnvironment` | -- | function isSameEnvironment(one: FrameEnvironment, other: FrameEnvironment): boolean |
 | `isSizeSettled` | file only | function | `src/framework/single-html-shell/frame-run.ts#isSizeSettled` | -- | function isSizeSettled(env: FrameEnvironment): boolean |

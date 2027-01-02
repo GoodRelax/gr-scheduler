@@ -968,9 +968,10 @@ ADR-007 — GRS JSON のタスクグループの木と、行の見え方の置�
 
 **Context** —— ファイルは、タスクグループの上下を `parentTaskGroupId` と `siblingIndex` と配列の並びの 3 つで表し、3 つは食い違うことができた。  
 折りたたみと高さは日程のデータの中にあり、行を折りたたむだけで日程が変わった扱いになった。  
-遅延診断の許す日数は、診断の結果を変えるのに、見せ方の設定の中にあった。
+遅延診断の許す日数は、診断の結果を変えるのに、見せ方の設定の中にあった。  
+編集できる人を限ったタスクグループでも、並べ替えと折りたたみは許すので、並びと見え方を `taskGroups` の要素の中に持つと、編集できない人の操作で要素が変わった。
 
-A file stated the order of the task groups three times, and the three could disagree. Folding a row counted as a change of the schedule. The Delay Diagnosis tolerance changed the diagnosis but sat among the display settings.
+A file stated the order of the task groups three times, and the three could disagree. Folding a row counted as a change of the schedule. The Delay Diagnosis tolerance changed the diagnosis but sat among the display settings. Arranging and folding are allowed even on a task group that a person cannot edit, so order and display settings inside the task group changed data that the person could not edit.
 
 **Decision** —— 持ち主は「データ構造として綺麗」と述べ、ID だけの入れ子の木 `taskGroupTree` と、行ごとの指定の表 `taskGroupDisplaySettings` を選んだ（BGQA185 の問 1）。  
 ファイルは順番を書いた順だけで持ち、指定が無いことをキーの無いことだけで表す。  

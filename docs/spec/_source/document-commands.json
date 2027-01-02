@@ -1433,10 +1433,12 @@
    "carries": {
     "ja": [
      "タスクグループの親と並びを変える",
-   "`siblingIndex` は、動かすタスクグループを前の場所から抜いた後の並びで数える"
+   "`siblingIndex` は、動かすタスクグループを前の場所から抜いた後の並びで数える",
+     "動かすタスクグループが `Task` を代表に指すとき、`Task` の親タスクも移した先に合わせて変わる",
+     "編集できる人を限ったタスクグループに載る `Task` の親タスクは変えない（表 T-015a の `HM-12`）"
     ],
     "en": [
-     "Changes the parent and the place among the siblings of the task group `taskGroupId` to `parentTaskGroupId` (absent: top level) and `siblingIndex`. Count `siblingIndex` from 0 in the list without the moved task group. `showMode`, when given, is written too; when left out, the current value stays."
+     "Changes the parent and the place among the siblings of the task group `taskGroupId` to `parentTaskGroupId` (absent: top level) and `siblingIndex`. Count `siblingIndex` from 0 in the list without the moved task group. `showMode`, when given, is written too; when left out, the current value stays. When the moved task group represents a task and gets a different parent task group, GRS also changes the parent task (`parentTaskUid`) of the represented task. GRS looks at the new parent task group first and then at each parent task group up to the top level, and takes the first task group that represents a task: the task of the first such task group becomes the parent task. Without such a task group, the represented task has no parent task. GRS does not change the parent task of a task in a task group with `allowedEditorIds`, even when the command moves the task group."
     ]
    },
    "source": {

@@ -260,6 +260,9 @@ export interface HandedImport {
   readonly format: ExchangeFormat
   readonly byteLength: number
   readonly isNewerFormat: boolean
+  // Why: the AI that handed the document hears which values the import check refused (AM-8).
+  /** @purity non-pure */
+  readonly onRefused: (refusals: ImportRefusals) => void
 }
 
 export type AgentApiSeams = Omit<AgentApiWiring, 'writerName' | 'schemaVersion'>
@@ -268,6 +271,7 @@ export type AgentApiSeams = Omit<AgentApiWiring, 'writerName' | 'schemaVersion'>
 export type ReopenRoadOf = NonNullable<AgentApiSeams['reopenOpenedFile']>
 export type ReopenPermission = Parameters<ReopenRoadOf>[0]
 export type ReopenApplied = Awaited<ReturnType<ReopenRoadOf>>
+export type ImportRefusals = NonNullable<Extract<ReopenApplied, { readonly isReplaced: false }>['refusals']>
 
 type FieldLimitTold = Pick<Extract<SessionEvent, { type: 'notificationRaised' }>, 'fieldName' | 'characterLimit'>
 const NO_FIELD_LIMIT: FieldLimitTold = { fieldName: null, characterLimit: null }
