@@ -970,6 +970,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `annotationIdsDroppedByMerge` | entry | function | `src/use-case/import-document/import-document.ts#annotationIdsDroppedByMerge` | PI-10 | 合流で文書に入らない注記（指す先のタスクグループかタスクが文書に入らないので捨てるハイライトボックスとコメントボックス）の id の集合を答える（表 T-032 の `MG-4`）。 |
 | `assignmentKey` | entry | function | `src/use-case/import-document/import-document.ts#assignmentKey` | -- | function assignmentKey(taskUid: number \| undefined, resourceUid: number \| undefined): string |
 | `calendarContentKey` | entry | function | `src/use-case/import-document/import-document.ts#calendarContentKey` | PI-10 | カレンダーの `uid` を除いた中身を表す字を答える —— 表 T-032 の `MG-5` が内容が同じとみなす比べ方である。 |
+| `canonicalText` | entry | function | `src/use-case/import-document/import-document.ts#canonicalText` | -- | function canonicalText(value: unknown): string |
 | `CurrentIndex` | entry | interface | `src/use-case/import-document/import-document.ts#CurrentIndex` | -- | interface CurrentIndex |
 | `documentMergeCountOf` | entry | function | `src/use-case/import-document/import-document.ts#documentMergeCountOf` | -- | function documentMergeCountOf(document: Document): number |
 | `DroppedReference` | entry | interface | `src/use-case/import-document/import-document.ts#DroppedReference` | -- | interface DroppedReference |
@@ -981,9 +982,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ImportRefusal` | entry | type | `src/use-case/import-document/import-document.ts#ImportRefusal` | PI-10 | 型。 |
 | `ImportReport` | entry | interface | `src/use-case/import-document/import-document.ts#ImportReport` | PI-10 | 型。 |
 | `ImportRequest` | entry | interface | `src/use-case/import-document/import-document.ts#ImportRequest` | PI-10 | 型。 |
-| `IncomingPlan` | entry | type | `src/use-case/import-document/import-document.ts#IncomingPlan` | -- | type IncomingPlan = \| { readonly kind: 'carried'; readonly currentTaskUid: number } \| { readonly kind: 'candidate'; readonly currentTaskUid: number } \| { rea... |
 | `indexBy` | entry | function | `src/use-case/import-document/import-document.ts#indexBy` | -- | function indexBy<T, K>(rows: readonly T[], keyOf: (row: T) => K): Map<K, T> |
-| `isNamedAlike` | entry | function | `src/use-case/import-document/import-document.ts#isNamedAlike` | -- | function isNamedAlike(one: Pick<Task, 'name'>, other: Pick<Task, 'name'>): boolean |
 | `MergeCandidate` | entry | interface | `src/use-case/import-document/import-document.ts#MergeCandidate` | -- | interface MergeCandidate |
 | `MergeChoices` | entry | interface | `src/use-case/import-document/import-document.ts#MergeChoices` | -- | interface MergeChoices |
 | `MergeLists` | entry | interface | `src/use-case/import-document/import-document.ts#MergeLists` | -- | interface MergeLists |
@@ -1004,11 +1003,16 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `withoutBaseline` | entry | function | `src/use-case/import-document/import-document.ts#withoutBaseline` | PI-10 | GRS は、読んだ文書から前回予定を外した文書を返す。 |
 | `emptyReport` | file only | function | `src/use-case/import-document/import-report.ts#emptyReport` | -- | function emptyReport(choice: OpenChoice, documentMergeCount: number): ImportReport |
 | `isFitToScreenRequired` | file only | function | `src/use-case/import-document/import-report.ts#isFitToScreenRequired` | -- | function isFitToScreenRequired(document: Document): boolean |
-| `mergeReportOf` | file only | function | `src/use-case/import-document/import-report.ts#mergeReportOf` | -- | function mergeReportOf( judged: Pick<ImportReport, 'source' \| 'candidates' \| 'keptProfileRows'>, document: Document, documentMergeCount: number, uids: |
+| `mergeReportOf` | file only | function | `src/use-case/import-document/import-report.ts#mergeReportOf` | -- | function mergeReportOf( judged: Pick<ImportReport, 'source' \| 'candidates' \| 'keptProfileRows'> & { readonly plans: ReadonlyMap<number, IncomingPlan> }, docu... |
 | `builtMerge` | file only | function | `src/use-case/import-document/merged-objects.ts#builtMerge` | -- | function builtMerge(input: MergeInput): ImportOutcome |
 | `mergedAnnotations` | file only | function | `src/use-case/import-document/merged-objects.ts#mergedAnnotations` | -- | function mergedAnnotations( current: MergeLists, incoming: MergeLists, taskGroupIds: ReadonlySet<string>, context: { readonly index: CurrentIndex; readonly m... |
 | `mergedTaskGroups` | file only | function | `src/use-case/import-document/merged-objects.ts#mergedTaskGroups` | -- | function mergedTaskGroups(current: MergeLists, incoming: MergeLists, mergedUidOf: ReadonlyMap<number, number>): readonly TaskGroup[] |
 | `MergeTally` | file only | interface | `src/use-case/import-document/merged-objects.ts#MergeTally` | -- | interface MergeTally |
+| `earlierImportsNewestFirst` | file only | function | `src/use-case/import-document/returned-tasks.ts#earlierImportsNewestFirst` | -- | function earlierImportsNewestFirst(tasks: readonly Task[]): readonly TasksBySourceUid[] |
+| `IncomingPlan` | file only | type | `src/use-case/import-document/returned-tasks.ts#IncomingPlan` | -- | type IncomingPlan = \| { readonly kind: 'carried'; readonly currentTaskUid: number } \| { readonly kind: 'candidate'; readonly currentTaskUid: number; readonly... |
+| `isNamedAlike` | file only | function | `src/use-case/import-document/returned-tasks.ts#isNamedAlike` | -- | function isNamedAlike(one: Pick<Task, 'name'>, other: Pick<Task, 'name'>): boolean |
+| `isRenumbered` | file only | function | `src/use-case/import-document/returned-tasks.ts#isRenumbered` | -- | function isRenumbered(task: Task): boolean |
+| `plansByClosestTaskSet` | file only | function | `src/use-case/import-document/returned-tasks.ts#plansByClosestTaskSet` | -- | function plansByClosestTaskSet( incoming: MergeLists, current: MergeLists, index: CurrentIndex, imports: readonly TasksBySourceUid[], format: ImportFormat, )... |
 
 ## UndoEdit (PI-11, `src/use-case/undo-edit/undo-edit.ts`)
 
@@ -3814,4 +3818,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1595 name(s) leave through a public entry (1039 of them published by table T-064), 1894 more are exported by a file and not by its entry.
+Totals: 1594 name(s) leave through a public entry (1039 of them published by table T-064), 1899 more are exported by a file and not by its entry.

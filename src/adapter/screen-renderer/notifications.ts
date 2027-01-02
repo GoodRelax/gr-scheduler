@@ -297,6 +297,8 @@ export type InsertedValues = OffsetDateValueTold | ProfileItemsTold
 
 const PROFILE_ITEMS_REASON = 'RS-115'
 
+const UNIDENTIFIED_TASKS_REASON = 'RS-148'
+
 const PROFILE_ROW_SEPARATOR = ','
 
 // Why: the joining marks the note of reportedCounts in table T-290 names for RS-115 (U+3001 in Japanese).
@@ -313,14 +315,15 @@ function profileItemsText(told: ProfileItemsTold, language: DisplayLanguage): st
     .join(PROFILE_ITEMS_JOINER[language])
 }
 
-// Spec: U-62, T-290, IMPS-2110, MG-15, MG-4
-// Why: RS-112 and RS-113 take the date values, RS-115 the profile items; none draws its count again after the words.
+// Spec: U-62, T-290, IMPS-2110, MG-15, MG-4, MG-14
+// Why: RS-112 and RS-113 take the date values, RS-115 the profile items; none draws its count again after the words, and RS-148 tells no count.
 /** @purity pure */
 export function reportLineNamed<T extends ReportLineShape>(
   line: T,
   values: InsertedValues | null | undefined,
   language: DisplayLanguage,
 ): T {
+  if (line.reason === UNIDENTIFIED_TASKS_REASON) return { ...line, count: null }
   if (values == null) return line
   if ('items' in values) {
     if (line.reason !== PROFILE_ITEMS_REASON) return line

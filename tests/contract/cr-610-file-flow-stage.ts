@@ -338,6 +338,7 @@ export const IMPORT_LIMITATIONS = (): string => partName('U-72')
 export const EXPORT_LIMITATIONS = (): string => partName('U-73')
 
 export interface StageOptions {
+  readonly language?: 'ja' | 'en'
   readonly document?: Document
   readonly dom?: boolean
   readonly appShell?: AppShellSource
@@ -382,7 +383,7 @@ export async function shellStage(options: StageOptions = {}): Promise<ShellStage
     { showBeneathPicture: () => undefined } as any,
     options.document ?? here(),
     SCREEN,
-    { surface, language: 'ja', ...(options.readPastedRelayAddress === undefined ? {} : { readPastedRelayAddress: options.readPastedRelayAddress }), ...(options.openInNewTab === undefined ? {} : { openInNewTab: options.openInNewTab }) },
+    { surface, language: options.language ?? 'ja', ...(options.readPastedRelayAddress === undefined ? {} : { readPastedRelayAddress: options.readPastedRelayAddress }), ...(options.openInNewTab === undefined ? {} : { openInNewTab: options.openInNewTab }) },
     store,
     undefined,
     options.clipboard,

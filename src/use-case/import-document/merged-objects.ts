@@ -39,9 +39,7 @@ import {
   type ImportOutcome,
   type ImportRequest,
   documentMergeCountOf,
-  type IncomingPlan,
   indexBy,
-  isNamedAlike,
   type MergeCandidate,
   type MergeChoices,
   type MergeLists,
@@ -54,6 +52,7 @@ import {
   type TaskMapping,
   uidKeptUnlessHeld,
 } from './import-document'
+import { isNamedAlike, type IncomingPlan } from './returned-tasks'
 
 // Spec: MG-8, IV-22, AT-100, AT-101
 // Why: the kept style keeps its look, but a shape of the wrong kind gives way to the default shape of the task's kind.
@@ -179,8 +178,7 @@ interface TaskUidMapping {
 }
 
 // Spec: MG-3
-// Why: a candidate answered "same" takes its current task even from a task carried there by origin; the one not
-// taken is added as a separate task, so neither is dropped.
+// Why: a candidate answered "same" takes its current task even from one carried there by origin, which is then added apart.
 /** @purity pure */
 function currentTasksTakenByUid(input: MergeInput): ReadonlySet<number> {
   const taken = new Set<number>()
@@ -188,6 +186,15 @@ function currentTasksTakenByUid(input: MergeInput): ReadonlySet<number> {
     if (input.decided.get(candidate.incomingTaskUid) === 'same') taken.add(candidate.currentTaskUid)
   }
   return taken
+}
+
+// Why: a task of another file on a number the document left free would read as the task that held the number before.
+/** @purity pure */
+function isFileKeptApart({ plans, decided, source }: MergeInput, { tasks }: MergeLists, heldUids: ReadonlySet<number>): boolean {
+  return source === 'undecidable' && tasks.some((task) => heldUids.has(task.uid)) && tasks.every(/** @purity pure */ ({ uid }) => {
+    const kind = plans.get(uid)?.kind ?? 'fresh'
+    return kind === 'fresh' || (kind === 'candidate' && decided.get(uid) === 'different')
+  })
 }
 
 // Spec: T-032, MG-2, MG-3, MG-20
@@ -202,6 +209,7 @@ function mergedTaskUids(input: MergeInput, current: MergeLists, incoming: MergeL
   const { baselineTasks, passthroughAssignments, passthroughTasks } = input.request.current.scheduleData
   const heldUids = heldUidsOf(current.tasks, passthroughTasks, carriedUidsOf(passthroughAssignments, 'TaskUID'))
   const baselineByUid = indexBy(baselineTasks ?? NO_ROWS, (row) => row.uid)
+  const isKeptApart = isFileKeptApart(input, incoming, heldUids)
   for (const task of incoming.tasks) {
     const plan = input.plans.get(task.uid) ?? { kind: 'fresh' as const }
     const isCarriedOver = plan.kind === 'carried' && !takenByUid.has(plan.currentTaskUid)
@@ -217,7 +225,7 @@ function mergedTaskUids(input: MergeInput, current: MergeLists, incoming: MergeL
     } else {
       const baseline = baselineByUid.get(task.uid)
       const isBaselineOfOther = baseline !== undefined && !isNamedAlike(baseline, task)
-      const uid = isBaselineOfOther ? tally.highWater + 1 : uidKeptUnlessHeld(task.uid, heldUids, tally.highWater)
+      const uid = isBaselineOfOther || isKeptApart ? tally.highWater + 1 : uidKeptUnlessHeld(task.uid, heldUids, tally.highWater)
       tally.highWater = Math.max(tally.highWater, uid)
       mergedUidOf.set(task.uid, uid)
       added.push(uid)
@@ -291,6 +299,14 @@ function keptLongPassthroughOf(task: Task, kept: Task, context: MergeContext): P
   return isLongUrlKept(task, held, context) ? { passthrough: { ...task.grs.passthrough, HyperlinkAddress: held } } : {}
 }
 
+// Why: an export returns under the numbers of this document, so its own number would hide which file the task first came from.
+/** @purity pure */
+function sourceTaskUidOf(task: Task, kept: Task | undefined, { input }: MergeContext): number {
+  const plan = input.plans.get(task.uid)
+  const isFromExport = plan?.kind === 'candidate' && plan.isFromExport === true && plan.currentTaskUid === kept?.uid
+  return isFromExport ? kept?.grs.importOrigin?.sourceTaskUid ?? task.uid : task.uid
+}
+
 // Spec: T-032, MG-8, AT-208, AT-210, FR-021
 // Why: an MSPDI read of a task this document holds keeps the task's own GRS look and task group; every other
 // merged task brings its own; each one records where it came from (importOrigin).
@@ -301,7 +317,7 @@ function mergedGrsOf(task: Task, uid: number, context: MergeContext): Task['grs'
   const sourceProjectUid = heldValue(context.incomingProject.uid)
   const importOrigin: ImportOrigin = {
     ...(sourceProjectUid === undefined ? {} : { sourceProjectUid }),
-    sourceTaskUid: task.uid,
+    sourceTaskUid: sourceTaskUidOf(task, kept, context),
     importSessionId: request.importSessionId,
     documentMergeCountWhenLastIncluded: context.documentMergeCount,
   }
@@ -579,10 +595,11 @@ function taskUidsOfLastImport(current: MergeLists, incoming: MergeLists, input: 
     ? answeredImportCountOf(sameSource, input, new Set(uids.overwritten))
     : Math.max(0, ...sameSource.map(/** @purity pure */ (task) => task.grs.importOrigin?.documentMergeCountWhenLastIncluded ?? 0))
   const uidsInFile = new Set(incoming.tasks.map(/** @purity pure */ (task) => task.uid))
+  const isExport = [...input.plans.values()].some((plan) => plan.kind === 'candidate' && plan.isFromExport)
   return new Set(
     sameSource
-      .filter(/** @purity pure */ ({ grs: { importOrigin } }) =>
-        importOrigin !== undefined && importOrigin.documentMergeCountWhenLastIncluded === lastCount && !uidsInFile.has(importOrigin.sourceTaskUid))
+      .filter(/** @purity pure */ ({ uid, grs: { importOrigin } }) =>
+        importOrigin !== undefined && importOrigin.documentMergeCountWhenLastIncluded === lastCount && !uidsInFile.has(isExport ? uid : importOrigin.sourceTaskUid))
       .map(/** @purity pure */ (task) => task.uid),
   )
 }

@@ -230,12 +230,12 @@ export function readingTallyOf(outer: DocumentFileFlowHands, isHandedDocument: b
 const OVERLAY_NOT_DRAWN_REASON: Extract<NotificationReason, 'RS-16'> = 'RS-16'
 
 const MERGE_OVERWROTE_REASON: Extract<NotificationReason, 'RS-71'> = 'RS-71'
-
 const MERGE_KEPT_REASON: Extract<NotificationReason, 'RS-72'> = 'RS-72'
+const TASKS_UNIDENTIFIED_REASON: Extract<NotificationReason, 'RS-148'> = 'RS-148'
 
 const PROFILE_KEPT_REASON: Extract<NotificationReason, 'RS-115'> = 'RS-115'
 
-// Spec: MG-14, RS-71, RS-72, OP-15, RS-16, IMPS-1457, MG-4, RS-115, T-290
+// Spec: MG-14, RS-71, RS-72, RS-148, OP-15, RS-16, IMPS-1457, MG-4, RS-115, T-290
 /** @purity non-pure */
 export function tellImportReport({ hands, insertValues }: Pick<ReadingTally, 'hands' | 'insertValues'>, report: ImportReport): void {
   const notDrawn = report.baselineTaskUidsNotDrawn.length
@@ -245,6 +245,7 @@ export function tellImportReport({ hands, insertValues }: Pick<ReadingTally, 'ha
   if (overwritten > 0) hands.raiseNotification(MERGE_OVERWROTE_REASON, overwritten)
   const kept = report.taskUidsOnlyInCurrent.length
   if (kept > 0) hands.raiseNotification(MERGE_KEPT_REASON, kept)
+  if (report.unidentifiedTaskCount > 0) hands.raiseNotification(TASKS_UNIDENTIFIED_REASON, report.unidentifiedTaskCount)
   if (report.keptProfileRows.length === 0) return
   insertValues(PROFILE_KEPT_REASON, { items: report.keptProfileRows.join(',') })
   hands.raiseNotification(PROFILE_KEPT_REASON, report.keptProfileRows.length)
