@@ -44,7 +44,7 @@
 
 決定 7。MSPDI のファイルを `reopenFile` で読み直したとき、人が選んだ表示位置の上端を、代表のタスクの `uid` で新しい `id` のタスクグループに移す（`OP-23`）。`id` が読むたびに変わるので、移さないと、読み直すたびに表示位置が全体表示に戻る。
 
-決定 8。除く GUID を、要素の一覧ではなく名前で決める（2027-01-02）。手元の実物 60 ファイルを `GRS` で書き出すと、MAC アドレス入りの GUID が 336 個残っていた（`Project/BoardColumns/BoardColumn/GUID` 224 個、`Project/Sprints/Sprint/GUID` 112 個。統合役が数えた）。どちらも xsd（pj15）に無い要素である。一覧に 2 行を足すだけでは、xsd に無い別の要素でまた漏れる。そこで `GRS` は、名前が `guid` で終わる要素をどの深さでも除き、原稿の `keptGuidParents` が指定する独自の欄とアウトラインコードの下だけ残す。2 つの GUID の値は、60 ファイルのほかの要素の値にも属性にも 1 件も出なかった。タスクは列とスプリントを `BoardColumnUID`・`SprintUID` で指すので、`GRS` は 2 つの UID と、列・スプリントの `UID` を残す。曜日・例外日・先行タスクの `grs.passthrough` も、同じ決まりで見る。
+決定 8。除く GUID を、要素の一覧ではなく名前で決める（2027-01-02）。手元の実物 60 ファイルを `GRS` で書き出すと、MAC アドレス入りの GUID が 336 個残っていた（`Project/BoardColumns/BoardColumn/GUID` 224 個、`Project/Sprints/Sprint/GUID` 112 個。統合役が数えた）。どちらも xsd（pj15）に無い要素である。一覧に 2 行を足すだけでは、xsd に無い別の要素でまた漏れる。そこで `GRS` は、名前が `guid` で終わる要素をどの深さでも除き、原稿の `keptGuidParents` が指定する独自の欄とアウトラインコードの下だけ残す。2 つの GUID の値は、60 ファイルのほかの要素の値にも属性にも 1 件も出なかった。タスクはボードの列とスプリントを `BoardColumnUID`・`SprintUID` で指すので、`GRS` は 2 つの UID と、ボードの列・スプリントの `UID` を残す。曜日・例外日・先行タスクの `grs.passthrough` も、同じ決まりで見る。
 
 ## 1. 触ってよいファイルと編集計画
 
@@ -59,6 +59,6 @@
 ## 2. 確かめていない事
 
 - `ActiveDirectoryGUID`・`AssnOwnerGuid`・`SecondaryGuid` に、MAC アドレスが入ることがあるか。
-- 列とスプリントの `GUID` を除いた XML を MS Project が開いたとき、ボードの列とスプリントが残るか。
+- ボードの列とスプリントの `GUID` を除いた XML を MS Project が開いたとき、ボードの列とスプリントが残るか。
 - 独自の欄とアウトラインコードの下に、xsd に無い GUID があるか。あれば、決定 3 の答えを当てるまで残る。
 - `GUID` を除いた XML を、本物の MS Project が開いて保存できるか。`GUID` の無い XML を MS Project が開いた例は手元にある（`b-bgqa194-msp-guid-survey.md`、タスク 3,601 個に MS Project が `GUID` を付けた）が、`GRS` が除いて書いた XML では試していない。
