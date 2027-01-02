@@ -3,7 +3,7 @@
  "$id": "https://goodrelax.github.io/gr-scheduler/spec/_source/grs-document.schema.json",
  "$comment": "Generated from docs/spec/_source/erd.json, settings.json and grs-json-changes.json by erd_json_to_schema.py (npm run gen). Never edit by hand. x-grsChanges lists the keys that each version added, removed, renamed or replaced, oldest first. To open a document of an older major version, convert the document first on the GRS JSON Version Converter page: https://goodrelax.github.io/gr-scheduler/grs-json-converter/",
  "title": "GRS JSON document",
- "description": "Terms:\nGRS is GoodRelax Scheduler, which opens and edits a Schedule Document and reads and writes GRS JSON files, the format that the GRS JSON Schema defines.\nMSPDI (Microsoft Project XML Data Interchange) is the XML file format that Microsoft Project uses. GRS can also read and write MSPDI (.xml) files.\nGRS maps MSPDI elements to camelCase keys with the same meaning and values, unless a description specifies a difference. GRS uses actualStop, plannedResume and isSuspended for task progress.\nConcepts:\nWBS is the tree of parent and child tasks, as in MSPDI.\nTask groups are GRS's own objects that let GRS draw several tasks in one Task Group Lane. Each task names exactly one task group in grs.taskGroupId.\nAn MSPDI object keeps the values that only GRS uses under the key grs of the same MSPDI object.\nGRS counts working days using a single calendar: the calendar that project.calendarUid names.\nGRS keeps the other MSPDI values in grs.passthrough, and the MSPDI elements outside the lists of scheduleData in the passthrough lists. When GRS reads an MSPDI file, GRS drops the values that GRS never writes back to MSPDI, such as work, costs and rates.\nA key that starts with # is a note that GRS keeps for GRS, not an MSPDI element. No XML element name can contain #, so the key never collides with an MSPDI element. GRS never writes a key that starts with # to MSPDI. Do not add, rename, change or delete a key that starts with # or the value of the key.\nGRS derives task progress from actualStart, actualStop, actualFinish, isSuspended and plannedResume. GRS calculates the actual to planned duration percentage for display and API queries only.\nDelay Diagnosis: GRS never stores Delay Diagnosis results in a GRS JSON file, because a stored result goes out of date as soon as the Schedule Document changes.\nA key whose name ends in Px holds a length in screen pixels (CSS pixels).\nA key whose name ends in Percent holds a percentage.\nA key whose name ends in Ratio holds a scale factor, where 1 means the same size.\nThe shape of GRS JSON:\n$schema           Address of the GRS JSON Schema\ngrsJsonVersion    Version of the GRS JSON format\nwriterBuiltAt     Build time of the GRS that wrote the file\ndocumentStamp     Last change, last save and last editor\ndocumentSettings  How GRS shows the schedule on opening\nscheduleData      Schedule data\n  +- head values: scheduleDataTimeZone, sourceFormat, importedTopTaskOutlineLevel, documentMergeCount, highestIssuedUid\n  +- same as MSPDI: project, calendars, tasks, resources, assignments\n  +- passthrough lists: passthroughCalendars, passthroughTasks, passthroughResources, passthroughAssignments\n  +- GRS only: taskGroups, baselineTasks, highlightBoxes, commentBoxes\nchangeLogEntries  Notes on changes\nOmit a property that has no value: never write null or [].",
+ "description": "Terms:\nGRS is GoodRelax Scheduler, which opens and edits a Schedule Document and reads and writes GRS JSON files, the format that the GRS JSON Schema defines.\nMSPDI (Microsoft Project XML Data Interchange) is the XML file format that Microsoft Project uses. GRS can also read and write MSPDI (.xml) files.\nGRS maps MSPDI elements to camelCase keys with the same meaning and values, unless a description specifies a difference. GRS uses actualStop, plannedResume and isSuspended for task progress.\nConcepts:\nWBS is the tree of parent and child tasks, as in MSPDI.\nTask groups are GRS's own objects that let GRS draw several tasks in one Task Group Lane. Each task names exactly one task group in grs.taskGroupId.\nAn MSPDI object keeps the values that only GRS uses under the key grs of the same MSPDI object.\nGRS counts working days using a single calendar: the calendar that project.calendarUid names.\nGRS keeps the other MSPDI values in grs.passthrough, and the MSPDI elements outside the lists of scheduleData in the passthrough lists. When GRS reads an MSPDI file, GRS drops the values that GRS never writes back to MSPDI, such as work, costs and rates.\nA key that starts with # is a note that GRS keeps for GRS, not an MSPDI element. No XML element name can contain #, so the key never collides with an MSPDI element. GRS never writes a key that starts with # to MSPDI. Do not add, rename, change or delete a key that starts with # or the value of the key.\nGRS derives task progress from actualStart, actualStop, actualFinish, isSuspended and plannedResume. GRS calculates the actual to planned duration percentage for display and API queries only.\nDelay Diagnosis: GRS never stores Delay Diagnosis results in a GRS JSON file, because a stored result goes out of date as soon as the Schedule Document changes.\nA key whose name ends in Px holds a length in screen pixels (CSS pixels).\nA key whose name ends in Percent holds a percentage.\nA key whose name ends in Ratio holds a scale factor, where 1 means the same size.\nThe shape of GRS JSON:\n$schema           Address of the GRS JSON Schema\ngrsJsonVersion    Version of the GRS JSON format\nwriterBuiltAt     Build time of the GRS that wrote the file\ndocumentStamp     Last change, last save and last editor\ndocumentSettings  How GRS shows the schedule on opening\nscheduleData      Schedule data\n  +- head values: scheduleDataTimeZone, sourceFormat, importedTopTaskOutlineLevel, documentMergeCount, highestIssuedUid, delayDiagnosisSettings\n  +- same as MSPDI: project, calendars, tasks, resources, assignments\n  +- passthrough lists: passthroughCalendars, passthroughTasks, passthroughResources, passthroughAssignments\n  +- GRS only: taskGroupTree, taskGroups, baselineTasks, highlightBoxes, commentBoxes\nchangeLogEntries  Notes on changes\nOmit a property that has no value: never write null or [].",
  "x-grsChanges": [
   {
    "grsJsonVersion": "2026-11-29T06:07:34Z",
@@ -19,7 +19,7 @@
   },
   {
    "grsJsonVersion": "2.0.0",
-   "description": "Replaced Task.grs.startSlopeCalendarDays with startSlopeElapsedMinutes. Replaced Task.grs.finishSlopeCalendarDays with finishSlopeElapsedMinutes. Renamed Task.stop to actualStop. Renamed Task.resume to plannedResume. Replaced Task.resumeValid with isSuspended. Removed Task.percentComplete. Renamed documentSettings.scheduleCanvasElements.isPercentCompleteLabelVisible to isActualToPlannedDurationLabelVisible. Renamed the column percentComplete in documentSettings.tableWindows to actualToPlannedDurationPercent. Added the column diagnosisStatus to searchWindow and the column progressStatus to delayDiagnosisReportWindow. progressStatus now holds only ProgressStatus values in every table window. Removed Task.calendarUid. Removed scheduleData.lastMspdiImport. Renamed scheduleData.mspdiImportCount to documentMergeCount. Renamed Task.grs.importOrigin.mspdiImportCountWhenLastIncluded to documentMergeCountWhenLastIncluded. Removed Task.grs.passthrough.#StopCountedFrom. Removed the passthrough values that GRS never writes back to MSPDI. Added Task.grs.aiUsageNote. Removed taskGroups[].allowedEditorGroupName, and added the optional list taskGroups[].allowedEditorIds: the IDs of the users and groups that are allowed to edit the task group. A group name is not an ID, so GRS does not convert the old value."
+   "description": "Replaced Task.grs.startSlopeCalendarDays with startSlopeElapsedMinutes. Replaced Task.grs.finishSlopeCalendarDays with finishSlopeElapsedMinutes. Renamed Task.stop to actualStop. Renamed Task.resume to plannedResume. Replaced Task.resumeValid with isSuspended. Removed Task.percentComplete. Renamed documentSettings.scheduleCanvasElements.isPercentCompleteLabelVisible to isActualToPlannedDurationLabelVisible. Renamed the column percentComplete in documentSettings.tableWindows to actualToPlannedDurationPercent. Added the column diagnosisStatus to searchWindow and the column progressStatus to delayDiagnosisReportWindow. progressStatus now holds only ProgressStatus values in every table window. Removed Task.calendarUid. Removed scheduleData.lastMspdiImport. Renamed scheduleData.mspdiImportCount to documentMergeCount. Renamed Task.grs.importOrigin.mspdiImportCountWhenLastIncluded to documentMergeCountWhenLastIncluded. Removed Task.grs.passthrough.#StopCountedFrom. Removed the passthrough values that GRS never writes back to MSPDI. Added Task.grs.aiUsageNote. Removed taskGroups[].allowedEditorGroupName, and added the optional list taskGroups[].allowedEditorIds: the IDs of the users and groups that are allowed to edit the task group. A group name is not an ID, so GRS does not convert the old value. Replaced taskGroups[].parentTaskGroupId with the new required list scheduleData.taskGroupTree, which holds the nesting of the task groups. Removed taskGroups[].siblingIndex: the order written in scheduleData.taskGroupTree is the order of the rows from top to bottom. Replaced taskGroups[].minHeightPx with minHeightPx in the new list documentSettings.taskGroupDisplaySettings. Replaced taskGroups[].showMode with showMode in documentSettings.taskGroupDisplaySettings, without the value \"automatic\": an absent showMode has the same meaning. Removed tasks[].siblingIndex: tasks with the same parent task follow the order written in the tasks list. Removed repeated ids from documentSettings.pinnedTaskGroupIds: GRS refuses a repeated id. Replaced documentSettings.delayDiagnosisSettings with scheduleData.delayDiagnosisSettings."
   }
  ],
  "type": "object",
@@ -343,7 +343,7 @@
        "maximum": 240
       },
       "automaticallyShownDepth": {
-       "description": "The depth to which GRS shows task groups with showMode \"automatic\".",
+       "description": "The depth to which GRS shows the task groups without a showMode in taskGroupDisplaySettings. A task group at the top of taskGroupTree has depth 1.",
        "type": "integer",
        "minimum": 1,
        "maximum": 5
@@ -362,13 +362,22 @@
      "default": false
     },
     "pinnedTaskGroupIds": {
-     "description": "The ids of the Pinned Task Groups.",
+     "description": "The ids of the Pinned Task Groups, in the order from top to bottom. Write each id once. GRS draws a pinned task group at the top of the Task Group Lanes and not at the usual place, and keeps the pinned task group in view while a person scrolls. A pin leaves taskGroupTree as written. A pinned task group can move in taskGroupTree like any other task group.",
      "type": "array",
+     "uniqueItems": true,
      "items": {
       "$ref": "#/$defs/Uuid"
      },
      "minItems": 1,
      "maxItems": 5
+    },
+    "taskGroupDisplaySettings": {
+     "description": "How GRS shows the Task Group Lanes of the Schedule Canvas: one item for each task group for which a person has chosen a setting. A task group without an item has the initial look: GRS decides from verticalZoom.automaticallyShownDepth and pinnedTaskGroupIds whether to draw the task group, and no minimum height applies. To give a task group the initial look again, remove the item. Leave taskGroupDisplaySettings out when no item is left. The order of the items has no meaning. GRS refuses to open a GRS JSON file with two items for the same task group, or with an item for a task group outside taskGroups.",
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/TaskGroupDisplaySettings"
+     },
+     "minItems": 1
     },
     "taskPlacementDirection": {
      "description": "The Placement Direction: how GRS stacks the overlapping tasks of one Task Group Lane on Stack Tiers; the value does not order the task groups.",
@@ -505,18 +514,6 @@
       "isTaskGroupGridLinesVisible": {
        "type": "boolean",
        "default": true
-      }
-     },
-     "additionalProperties": false
-    },
-    "delayDiagnosisSettings": {
-     "type": "object",
-     "properties": {
-      "parentTaskProgressToleranceWorkingDays": {
-       "description": "The working days by which a parent's progress point may stray beyond the progress points below before Delay Diagnosis marks the parent doubtful.",
-       "type": "integer",
-       "default": 1,
-       "minimum": 0
       }
      },
      "additionalProperties": false
@@ -719,6 +716,19 @@
      "minimum": 0,
      "maximum": 2147483647
     },
+    "delayDiagnosisSettings": {
+     "type": "object",
+     "description": "How Delay Diagnosis judges the schedule. Everyone who opens the GRS JSON file gets the same result of Delay Diagnosis. When delayDiagnosisSettings or a key of delayDiagnosisSettings is absent, GRS uses the default value of the key.",
+     "properties": {
+      "parentTaskProgressToleranceWorkingDays": {
+       "description": "The number of working days by which the progress of a parent task may lie outside the range of the progress of the tasks without child tasks, at any depth below the parent task. Delay Diagnosis compares the date that the progress of the parent task has reached with the dates that the progress of the tasks without child tasks has reached. When the date of the parent task is more than the number of working days before the earliest date or after the latest date, Delay Diagnosis marks the progress of the parent task as doubtful.",
+       "type": "integer",
+       "default": 1,
+       "minimum": 0
+      }
+     },
+     "additionalProperties": false
+    },
     "project": {
      "description": "scheduleData.project holds only the values for the whole project: the MSPDI lists (calendars, tasks, resources, assignments) sit beside project in scheduleData, not inside project as in MSPDI.",
      "$ref": "#/$defs/Project"
@@ -753,7 +763,7 @@
      }
     },
     "tasks": {
-     "description": "The tasks of the schedule: each item is one task or one milestone. The place of a task in the WBS comes from parentTaskUid and siblingIndex, not from the order of the tasks list. When GRS opens a GRS JSON file, GRS keeps the start and the finish of every task as written: GRS does not calculate the dates of a parent task from the child tasks, and does not move a task to satisfy predecessorLinks.",
+     "description": "The tasks of the schedule: each item is one task or one milestone. parentTaskUid sets the parent task. Tasks with the same parent task, and the tasks without a parent task, follow the order written in the tasks list, from top to bottom. When GRS opens a GRS JSON file, GRS keeps the start and the finish of every task as written: GRS does not calculate the dates of a parent task from the child tasks, and does not move a task to satisfy predecessorLinks.",
      "type": "array",
      "minItems": 1,
      "items": {
@@ -839,8 +849,16 @@
       "additionalProperties": false
      }
     },
+    "taskGroupTree": {
+     "description": "The nesting and the order of the task groups. Each item names one task group by taskGroupId and holds the child task groups in children. The order written is the order from top to bottom on the Schedule Canvas. Write every id of taskGroups exactly once, anywhere in the tree. Nest to depth 5 at most, where an item of the taskGroupTree list has depth 1. GRS refuses to open a GRS JSON file that breaks a rule of taskGroupTree. To move a task group together with every task group below, move the whole item.",
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "$ref": "#/$defs/TaskGroupTreeNode"
+     }
+    },
     "taskGroups": {
-     "description": "The task groups. A task group is one row of the Schedule Canvas, a Task Group Lane, where GRS draws every task that names the task group in grs.taskGroupId. Task groups nest in a separate tree, apart from the parent and child tasks of the WBS; the taskGroups list holds the task groups depth first. Write at least one task group. Task groups nest to depth 5 at most, where a top-level task group has depth 1. GRS refuses to open a GRS JSON file that has no task group or a task group deeper than depth 5.",
+     "description": "The task groups. A task group is one row of the Schedule Canvas, a Task Group Lane, where GRS draws every task that names the task group in grs.taskGroupId. taskGroupTree holds the nesting and the order of the task groups; the order of the taskGroups list has no meaning. Write at least one task group. GRS refuses to open a GRS JSON file without a task group.",
      "type": "array",
      "minItems": 1,
      "items": {
@@ -875,6 +893,7 @@
    "required": [
     "scheduleDataTimeZone",
     "calendars",
+    "taskGroupTree",
     "taskGroups"
    ],
    "additionalProperties": false
@@ -1246,11 +1265,6 @@
      "description": "The uid of the parent task in the WBS. When the key is absent, the task is at the top level of the WBS.",
      "$ref": "#/$defs/Uid"
     },
-    "siblingIndex": {
-     "description": "GRS writes 0, 1, 2 without gaps, reads the smallest first, and keeps array order on ties; siblings without siblingIndex follow, in array order.",
-     "type": "integer",
-     "minimum": 0
-    },
     "grs": {
      "type": "object",
      "properties": {
@@ -1589,23 +1603,9 @@
      "minLength": 1,
      "maxLength": 512
     },
-    "parentTaskGroupId": {
-     "description": "When the key is absent, the task group is a top-level task group (depth 1). The depth limit is 5.",
-     "$ref": "#/$defs/Uuid"
-    },
-    "siblingIndex": {
-     "description": "GRS lists the task groups from the smallest value at the top; task groups without siblingIndex follow, in array order.",
-     "type": "integer",
-     "minimum": 0
-    },
     "style": {
      "description": "When style is absent, GRS leaves the Task Group Lane uncolored.",
      "$ref": "#/$defs/TaskGroupStyle"
-    },
-    "minHeightPx": {
-     "description": "Vertical zoom leaves the minimum unchanged.",
-     "type": "integer",
-     "minimum": 1
     },
     "representativeTaskUid": {
      "description": "The uid of the WBS task that the task group stands for.",
@@ -1622,19 +1622,8 @@
      "minLength": 1,
      "maxLength": 512
     },
-    "showMode": {
-     "description": "What a person wants for the task group. \"shown\": GRS draws the task group at any depth unless an ancestor hides the task group. \"hidden\": GRS hides the task group and every task group below. \"automatic\": GRS decides from automaticallyShownDepth, the pins and the path to a shown task group below. \"hiddenUntilZoomIn\": GRS hides the task group and every task group below until the next vertical zoom-in.",
-     "type": "string",
-     "enum": [
-      "shown",
-      "hidden",
-      "automatic",
-      "hiddenUntilZoomIn"
-     ],
-     "default": "automatic"
-    },
     "allowedEditorIds": {
-     "description": "IDs of the users and groups that are allowed to edit the task group, for example email addresses. A user can edit the task group, the tasks in the task group, and `allowedEditorIds` only when the user, or a group that the user belongs to, is in `allowedEditorIds`. Without `allowedEditorIds`, everyone can edit the task group. The current version of GRS cannot check who is using GRS, so while a task group has `allowedEditorIds`, the current version of GRS refuses the edits from every user and every AI agent, even from a user in `allowedEditorIds`. As an exception, everyone can change the minimum height (`minHeightPx`), the order, and the parent of the task group.",
+     "description": "IDs of the users and groups that are allowed to edit the task group, for example email addresses. A user can edit the task group, the tasks in the task group, and `allowedEditorIds` only when the user, or a group that the user belongs to, is in `allowedEditorIds`. Without `allowedEditorIds`, everyone can edit the task group. The current version of GRS cannot check who is using GRS, so while a task group has `allowedEditorIds`, the current version of GRS refuses the edits from every user and every AI agent, even from a user in `allowedEditorIds`. As an exception, everyone can move the task group to another place, and change how GRS shows the row of the task group: the show mode, the minimum height and the pin.",
      "type": "array",
      "minItems": 1,
      "items": {
@@ -1907,7 +1896,7 @@
    "type": "object",
    "properties": {
     "scheduleDataUpdatedAt": {
-     "description": "A change of documentSettings alone does not move scheduleDataUpdatedAt.",
+     "description": "A change of documentSettings alone does not move scheduleDataUpdatedAt. Hiding, showing, pinning or resizing a row is such a change.",
      "$ref": "#/$defs/UtcInstant"
     },
     "documentUpdatedAt": {
@@ -2414,6 +2403,28 @@
     }
    ]
   },
+  "TaskGroupTreeNode": {
+   "type": "object",
+   "description": "One task group in the tree, with the child task groups.",
+   "properties": {
+    "taskGroupId": {
+     "description": "The id of a task group in taskGroups.",
+     "$ref": "#/$defs/Uuid"
+    },
+    "children": {
+     "description": "The task groups directly below, in the order from top to bottom. Leave children out when there is no task group below.",
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "$ref": "#/$defs/TaskGroupTreeNode"
+     }
+    }
+   },
+   "required": [
+    "taskGroupId"
+   ],
+   "additionalProperties": false
+  },
   "TaskGroupStyle": {
    "type": "object",
    "properties": {
@@ -2707,6 +2718,34 @@
      "$ref": "#/$defs/ColumnSort"
     }
    },
+   "additionalProperties": false
+  },
+  "TaskGroupDisplaySettings": {
+   "type": "object",
+   "properties": {
+    "taskGroupId": {
+     "description": "The id of the task group in taskGroups to which the settings of the item apply. Write at least one setting beside taskGroupId, or leave the item out.",
+     "$ref": "#/$defs/Uuid"
+    },
+    "showMode": {
+     "description": "Whether a person wants to see the task group. \"shown\": GRS draws the task group at any depth unless a task group above hides the task group. \"hidden\": GRS hides the task group and every task group below. \"hiddenUntilZoomIn\": GRS hides the task group and every task group below until the next vertical zoom-in. The zoom-in removes showMode, and removes the item when the item holds no other setting. When showMode is absent, GRS decides from verticalZoom.automaticallyShownDepth, pinnedTaskGroupIds and the path to a shown task group below.",
+     "type": "string",
+     "enum": [
+      "shown",
+      "hidden",
+      "hiddenUntilZoomIn"
+     ]
+    },
+    "minHeightPx": {
+     "description": "The minimum height of the Task Group Lane, at the display scale of 100 percent. GRS makes the lane higher when the content needs more height. Vertical zoom leaves the minimum unchanged. When the key is absent, no minimum applies.",
+     "type": "integer",
+     "minimum": 1
+    }
+   },
+   "required": [
+    "taskGroupId"
+   ],
+   "minProperties": 2,
    "additionalProperties": false
   }
  }

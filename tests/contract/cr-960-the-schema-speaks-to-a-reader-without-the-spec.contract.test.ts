@@ -64,7 +64,7 @@ describe('SCN-661 -- a reader who holds only the schema reads the changes in sho
   })
 
   // Spec: FR-073, IMPS-1387
-  it('should list the 1.x converter changes and then the AI Usage Note and the allowed editors under 2.0.0, the last version', /** @purity non-pure */ () => {
+  it('should list the 1.x converter changes and then the AI Usage Note, the allowed editors and the new file shape under 2.0.0, the last version', /** @purity non-pure */ () => {
     const converterSummaries = [
       'Removed Task.calendarUid.',
       'Removed scheduleData.lastMspdiImport.',
@@ -74,6 +74,13 @@ describe('SCN-661 -- a reader who holds only the schema reads the changes in sho
       'Removed the passthrough values that GRS never writes back to MSPDI.',
       'Added Task.grs.aiUsageNote.',
       'Removed taskGroups[].allowedEditorGroupName, and added the optional list taskGroups[].allowedEditorIds: the IDs of the users and groups that are allowed to edit the task group. A group name is not an ID, so GRS does not convert the old value.',
+      'Replaced taskGroups[].parentTaskGroupId with the new required list scheduleData.taskGroupTree, which holds the nesting of the task groups.',
+      'Removed taskGroups[].siblingIndex: the order written in scheduleData.taskGroupTree is the order of the rows from top to bottom.',
+      'Replaced taskGroups[].minHeightPx with minHeightPx in the new list documentSettings.taskGroupDisplaySettings.',
+      'Replaced taskGroups[].showMode with showMode in documentSettings.taskGroupDisplaySettings, without the value "automatic": an absent showMode has the same meaning.',
+      'Removed tasks[].siblingIndex: tasks with the same parent task follow the order written in the tasks list.',
+      'Removed repeated ids from documentSettings.pinnedTaskGroupIds: GRS refuses a repeated id.',
+      'Replaced documentSettings.delayDiagnosisSettings with scheduleData.delayDiagnosisSettings.',
     ]
     expect(rows.find((row) => row.grsJsonVersion === '2.0.0')?.description.endsWith(converterSummaries.join(' '))).toBe(true)
     expect(rows.at(-1)?.grsJsonVersion).toBe('2.0.0')

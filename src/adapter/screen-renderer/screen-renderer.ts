@@ -731,6 +731,8 @@ export interface ScreenViewReadings extends ImportReferenceReadings, KeyNameRead
   readonly relayAddressHeld?: string
   readonly relayPageAddress?: string | null
   readonly unusableMspdiValue?: { readonly element: string; readonly value: string } | null | undefined
+  // Why: keyed by the row of table T-220 the notification tells.
+  readonly refusedTaskGroupIds?: ReadonlyMap<string, string> | undefined
   readonly refusedSlopeLimit?: string | null | undefined
   readonly refusedMergeItems?: readonly { readonly kind: 'taskGroup' | 'task'; readonly taskName?: string | null; readonly taskGroupName: string | null }[] | null | undefined
   readonly pointer: { readonly x: number; readonly y: number } | null

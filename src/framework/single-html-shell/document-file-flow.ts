@@ -37,7 +37,8 @@ import {
   type BrokenIntake,
   type DecodedIntake,
   type RefusedIntake,
-  type UnreadableMspdi,
+  type UnreadableFile,
+  type UnusableMspdiValue,
   type WrittenVersions,
 } from '../../adapter/document-codec/document-codec'
 import {
@@ -77,7 +78,7 @@ import { isSizeSettled } from './frame-run'
 import { DOCUMENT_EDIT_APPLIED, EDITED_BY_SCREEN } from './document-write-gate'
 import { readInstantOfWrite, readLocalMoment } from './clock-readers'
 import { absentReferencesOf, baselineQuestionAskerOf, NOTIFICATION_REASON_OF_RASTER_FAULT, overwriteQuestionAskersOf } from './outcome-notifications-and-questions'
-import { openDocumentIntoHold, reopenDocumentIntoHold, unusableMspdiValueHoldOf } from './document-open-flow'
+import { openDocumentIntoHold, reopenDocumentIntoHold } from './document-open-flow'
 import type { HeldViewPlace } from './view-place'
 import { writePageLog } from './page-log'
 import startupTemplateManifest from './startup-template-manifest.json'
@@ -318,6 +319,29 @@ function brokenSpotsAskerOf(hands: Pick<DocumentFileFlowHands, 'sendFromFlow'>) 
   }
 
   return { askWhetherToLeaveOutBrokenSpots, settleBrokenSpots }
+}
+
+// Spec: IMPS-2108, RS-109, RS-140, IV-26, IV-27, IV-28, IV-29
+// Why: a raised notification carries a reason and a count only, so the value, the ring's names and the task group ids stand here for the words to read.
+/** @purity non-pure */
+function unusableMspdiValueHoldOf() {
+  let told: UnusableMspdiValue | null = null
+  let ring: readonly (string | null)[] | null = null
+  let taskGroupIds: ReadonlyMap<string, string> = new Map()
+  return {
+    /** @purity semi-pure-mutable */
+    readUnusableMspdiValue: (): UnusableMspdiValue | null => told,
+    /** @purity non-pure */
+    noteUnusableMspdiValue: (value: UnusableMspdiValue): void => void (told = value),
+    /** @purity semi-pure-mutable */
+    readLoopTaskNames: (): readonly (string | null)[] | null => ring,
+    /** @purity non-pure */
+    noteLoopTaskNames: (names: readonly (string | null)[]): void => void (ring = names),
+    /** @purity semi-pure-mutable */
+    readRefusedTaskGroupIds: (): ReadonlyMap<string, string> => taskGroupIds,
+    /** @purity non-pure */
+    noteRefusedTaskGroupIds: (idByRule: ReadonlyMap<string, string>): void => void (taskGroupIds = idByRule),
+  }
 }
 
 /** @purity non-pure */
@@ -790,13 +814,18 @@ export function reopenIntakeOf(intake: DecodedIntake, removesMissingReferences: 
   return { ...reopenRefused('importNotApplied', `${what}; ask the person whether GRS removes the references, then call again with removesMissingReferences`), cause: 'missingReferenceChoiceNeeded' }
 }
 
+const TASK_FAULT_MESSAGE = 'GRS did not reopen the file: two tasks share a UID, or parent tasks or predecessor links form a ring. documentFaults lists the places.'
+
+// Spec: IV-5, IV-26, IV-27, IV-28
+const TASK_GROUP_FAULT_MESSAGE = 'GRS did not reopen the file: taskGroupTree or taskGroupDisplaySettings does not match taskGroups, or taskGroupTree is too deep. documentFaults lists the places.'
+
 // Spec: OP-22, FR-382, MR-4, AV-3
 // Why: no FR-382 question and no notification: the person answers broken spots on a Ctrl+R of their own (OP-22).
 /** @purity pure */
-export function refusalOfDecoding(decoded: DecodedIntake | RefusedIntake | UnreadableMspdi | BrokenIntake): ReopenRefusal | null {
+export function refusalOfDecoding(decoded: DecodedIntake | RefusedIntake | UnreadableFile | BrokenIntake): ReopenRefusal | null {
   if ('unlistedFaultCount' in decoded && decoded.structureRefusals.length > 0) {
-    const message = 'GRS did not reopen the file: two tasks share a UID, or parent tasks or predecessor links form a ring. documentFaults lists the places.'
-    return reopenRefused('documentInvalid', message, decoded.structureRefusals)
+    const isOfTaskGroups = decoded.structureRefusals.some((one) => one.taskGroupId !== undefined)
+    return reopenRefused('documentInvalid', isOfTaskGroups ? TASK_GROUP_FAULT_MESSAGE : TASK_FAULT_MESSAGE, decoded.structureRefusals)
   }
   if ('unlistedFaultCount' in decoded || 'repaired' in decoded) return reopenRefused('openedFileUnreadable', NOT_WHOLE_MESSAGE)
   if (!('refusal' in decoded)) return null

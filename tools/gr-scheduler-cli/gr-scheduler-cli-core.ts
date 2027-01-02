@@ -156,13 +156,15 @@ class UsageError extends Error {
   }
 }
 class RelayCallError extends Error {}
-type FileFaults = Pick<FailedDecoding, 'faults' | 'progressStates'>
+type FileFaults = Pick<FailedDecoding, 'faults'> & Partial<FailedDecoding>
 
 // Why: validateDocument counts the faults of a file, and every other command refuses the file (IMPS-2269).
 class FileFaultError extends CliRefusalError {
   /** @purity pure */
   constructor(message: string, readonly reading: FileFaults) {
-    const cause = reading.progressStates === undefined ? 'scheduleSchemaInvalid' : 'scheduleProgressInvalid'
+    const cause = reading.ruleFaults !== undefined
+      ? 'scheduleCheckFailed'
+      : reading.progressStates === undefined ? 'scheduleSchemaInvalid' : 'scheduleProgressInvalid'
     super({ cause, message, details: { documentFaults: documentFaultsOf(reading) } })
   }
 }
@@ -499,12 +501,14 @@ function scheduleConversionOf(text: string, givenName: string): ScheduleConversi
 // Spec: IMPS-2269
 /** @purity pure */
 function documentFaultsOf(reading: FileFaults): NonNullable<Refusal['documentFaults']> {
+  if (reading.ruleFaults !== undefined) return reading.ruleFaults.map(documentFaultOf)
   const reason = reading.progressStates === undefined ? 'schemaViolation' : 'documentInvalid'
   return reading.faults.map(({ at, what }) => ({ jsonPointer: at, reason, message: what }))
 }
 
 /** @purity pure */
 function misfitTextOf(subject: string, reading: FileFaults): string {
+  if (reading.ruleFaults !== undefined) return `${subject} holds a task group tree or row settings that do not match its task groups, or a task group tree that is too deep`
   return reading.progressStates === undefined
     ? `${subject} does not fit the GRS JSON Schema`
     : `${subject} holds a task whose actual and suspension keys do not go together`
@@ -550,6 +554,14 @@ function scheduleOfJson(text: string): ComparedSchedule {
   // Why: an alpha file holds its rows under schedule, not scheduleData; reading only one would show every task as added.
   const holder = isPlainRecord(parsed) ? parsed['scheduleData'] ?? parsed['schedule'] : undefined
   return isPlainRecord(holder) ? holder : {}
+}
+
+// Spec: IMPS-2170, IMPS-2435
+// Why: a file holds the order of sibling tasks as the order of its list, so only a document read back names a changed place as siblingIndex.
+/** @purity pure */
+function scheduleReadBackOf(document: Document): ComparedSchedule {
+  const reading = documentFromJson(jsonFromDocument(document), GREATEST_KNOWN)
+  return reading.ok ? reading.document.scheduleData : document.scheduleData
 }
 
 /** @purity pure */
@@ -955,12 +967,14 @@ function scheduleEditOf(schedule: OpenedSchedule, edited: Document, savedAt: str
 // Spec: IMPS-2241
 /** @purity non-pure */
 function printDryRun(schedule: OpenedSchedule, answer: unknown, edit: ScheduleEdit | null, io: CliIo): number {
-  const opened = scheduleOfJson(jsonFromDocument(schedule.document))
-  const edited = typeof edit?.written === 'string' ? scheduleOfJson(edit.written) : opened
+  const opened = scheduleReadBackOf(schedule.document)
+  const edited = edit === null || edit.written === null ? opened : scheduleReadBackOf(edit.saved)
   const differences = documentDifferencesOf(opened, edited)
   // Trap: an older file names its resources and assignments otherwise, so only the task rows are compared here.
   const original = scheduleOfJson(schedule.original)
+  // Why: a file without siblingIndex gives the place by the order of its list, so the index GRS reads from the order is no change.
   const changedTasksOnOpen = documentDifferencesOf({ tasks: original.tasks }, { tasks: opened.tasks }).changedTasks
+    .filter(({ field, before }) => field !== 'siblingIndex' || before !== undefined)
   const grsJsonVersion = versionChangeOf(schedule.versionName)
   io.writeStdout(JSON.stringify({
     outcome: answer,
@@ -1089,21 +1103,27 @@ async function applyScheduleEdit(
 function printDifferences(params: Record<string, unknown>, current: OpenedSchedule, io: CliIo): number {
   const before = openDocument(JSON.stringify(params[BEFORE_DOCUMENT]), BEFORE_DOCUMENT, io).document
   // Why: both sides pass the same write, so a default or an order that only one file spells out is no difference.
-  const beforeSchedule = scheduleOfJson(jsonFromDocument(before))
-  const currentSchedule = scheduleOfJson(jsonFromDocument(current.document))
-  return printAnswer(documentDifferencesOf(beforeSchedule, currentSchedule), io)
+  return printAnswer(documentDifferencesOf(scheduleReadBackOf(before), scheduleReadBackOf(current.document)), io)
 }
 
 // Spec: FR-389, IMPS-2163, IMPS-2168, IMPS-2177
 // Why: a file that cannot be opened is the finding itself, so the check answers it instead of refusing.
 /** @purity non-pure */
 function printUnreadFileChecks(reading: FileFaults, params: Record<string, unknown>, io: CliIo): number {
+  const checkKinds = params['checkKinds'] as readonly CheckKind[] | undefined
+  if (reading.ruleFaults !== undefined) {
+    for (const { at, what } of reading.ruleFaults) io.writeStderr(`${at} ${what}`)
+    const ruleFaultCount = reading.ruleFaults.length
+    const checks = reading.document == null
+      ? checksOfUnreadFile(ruleFaultCount, checkKinds, 'documentInvalid')
+      : documentChecksOf(reading.document, checkKinds, readSnapshotTimes(io.readCurrentTime()).readAt, { ruleFaultCount })
+    return printAnswer({ isAccepted: true, checks }, io)
+  }
   const { schemaFaults = reading.faults, document = null, taskUids = [] } = reading.progressStates ?? {}
   for (const { at, what } of document === null ? schemaFaults : reading.faults) io.writeStderr(at === '' ? what : `${at} ${what}`)
-  const checkKinds = params['checkKinds'] as readonly CheckKind[] | undefined
   const checks = document === null
     ? checksOfUnreadFile(schemaFaults.length, checkKinds)
-    : documentChecksOf(document, checkKinds, readSnapshotTimes(io.readCurrentTime()).readAt, taskUids)
+    : documentChecksOf(document, checkKinds, readSnapshotTimes(io.readCurrentTime()).readAt, { unmatchedTaskUids: taskUids })
   return printAnswer({ isAccepted: true, checks }, io)
 }
 

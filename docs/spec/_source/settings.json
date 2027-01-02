@@ -73,6 +73,7 @@
    "S-79",
    "S-533",
    "S-126",
+   "S-673",
    "S-58",
    "S-630",
    "S-631",
@@ -2393,6 +2394,7 @@
     },
     {
      "id": "S-633",
+     "onlyIn": "memory",
      "key": "`delayDiagnosisSettings`",
      "type": {
       "ja": "オブジェクト"
@@ -2401,7 +2403,10 @@
      "min": "—",
      "max": "—",
      "note": {
-      "ja": "遅延診断の設定。"
+      "ja": "遅延診断の設定。GRS の中では文書設定に持ち、`GRS JSON` のファイルでは `scheduleData` に書く（`spec-ch6-7.md` の 表 T-776 の `IMPS-2439`）"
+     },
+     "schemaNote": {
+      "en": "How Delay Diagnosis judges the schedule. Everyone who opens the GRS JSON file gets the same result of Delay Diagnosis. When delayDiagnosisSettings or a key of delayDiagnosisSettings is absent, GRS uses the default value of the key."
      },
      "required": false,
      "schema": {
@@ -2411,6 +2416,7 @@
     },
     {
      "id": "S-487",
+     "onlyIn": "memory",
      "key": "`delayDiagnosisSettings.parentTaskProgressToleranceWorkingDays`",
      "type": {
       "ja": "整数"
@@ -2424,10 +2430,10 @@
      },
      "max": "—",
      "note": {
-      "ja": "親タスクの進捗の疑義（`FR-131` の 表 T-311 の `VS-6`）が許す日数。欄と命令は `FR-131`。値は稼働日の数であり、当てるときは × `Project.minutesPerDay`（空なら `S-128`）分とする（利用者の判断）。⭐ 1 は、日の単位の点が分の実績を日へ丸める差である。上限は置かない —— 大きい値は疑義を黙らせるだけで、図も文書も壊さない。⭐ 文書に保存する —— 進捗の刈り取り方はプロジェクトの属性である（表 T-052 の `DR-5` と同じ理由）"
+      "ja": "親タスクの進捗の疑義（`FR-131` の 表 T-311 の `VS-6`）が許す日数。欄と命令は `FR-131`。値は稼働日の数であり、当てるときは × `Project.minutesPerDay`（空なら `S-128`）分とする（利用者の判断）。⭐ 1 は、日の単位の点が分の実績を日へ丸める差である。上限は置かない —— 大きい値は疑義を黙らせるだけで、図も文書も壊さない。⭐ 文書に保存する —— 進捗の刈り取り方はプロジェクトの属性であり、見せ方ではない。`GRS JSON` のファイルでは `scheduleData.delayDiagnosisSettings` に書く"
      },
      "schemaNote": {
-      "en": "The working days by which a parent's progress point may stray beyond the progress points below before Delay Diagnosis marks the parent doubtful."
+      "en": "The number of working days by which the progress of a parent task may lie outside the range of the progress of the tasks without child tasks, at any depth below the parent task. Delay Diagnosis compares the date that the progress of the parent task has reached with the dates that the progress of the tasks without child tasks has reached. When the date of the parent task is more than the number of working days before the earliest date or after the latest date, Delay Diagnosis marks the progress of the parent task as doubtful."
      },
      "required": false,
      "schema": {
@@ -2603,10 +2609,10 @@
      },
      "max": "`maxGroupDepth`",
      "note": {
-      "ja": "automatic の帯を、この深さまで出す（1〜maxGroupDepth）。showMode が \"automatic\" のタスクグループを、GRS がどの深さまで見せるか。"
+      "ja": "表示の方法（showMode）の指定が無いタスクグループを、GRS がどの深さまで見せるか（1〜maxGroupDepth）。"
      },
      "schemaNote": {
-      "en": "The depth to which GRS shows task groups with showMode \"automatic\"."
+      "en": "The depth to which GRS shows the task groups without a showMode in taskGroupDisplaySettings. A task group at the top of taskGroupTree has depth 1."
      },
      "required": false,
      "schema": {
@@ -2850,6 +2856,32 @@
      }
     },
     {
+     "id": "S-673",
+     "key": "`taskGroupDisplaySettings`",
+     "onlyIn": "file",
+     "type": {
+      "ja": "`TaskGroupDisplaySettings` の配列"
+     },
+     "default": "—",
+     "min": {
+      "num": "1"
+     },
+     "max": "—",
+     "note": {
+      "ja": "タスクグループの行ごとの見え方（人が選んだ指定だけ）。1 つの要素が 1 つのタスクグループの指定を持つ（形は表 T-372）。要素の無いタスクグループは初めの見え方である —— GRS は、`verticalZoom.automaticallyShownDepth`（`S-629`）とピン止め（`S-126`）から、行を出すかを決め、高さの下限を当てない。GRS は、指定の無いタスクグループの要素を書かない。要素の順に意味は無い。無い id と、同じ id の 2 つ目の要素は、表 T-220 の `IV-28` が断る。⭐ GRS の中では、タスクグループの列 `showMode`（`AT-153`）と `minHeightPx`（`AT-59`）が同じ値を持つ（`IMPS-2436`）"
+     },
+     "schemaNote": {
+      "en": "How GRS shows the Task Group Lanes of the Schedule Canvas: one item for each task group for which a person has chosen a setting. A task group without an item has the initial look: GRS decides from verticalZoom.automaticallyShownDepth and pinnedTaskGroupIds whether to draw the task group, and no minimum height applies. To give a task group the initial look again, remove the item. Leave taskGroupDisplaySettings out when no item is left. The order of the items has no meaning. GRS refuses to open a GRS JSON file with two items for the same task group, or with an item for a task group outside taskGroups."
+     },
+     "required": false,
+     "schema": {
+      "type": "array",
+      "items": {
+       "$ref": "#/$defs/TaskGroupDisplaySettings"
+      }
+     }
+    },
+    {
      "id": "S-126",
      "key": "`pinnedTaskGroupIds`",
      "type": {
@@ -2861,14 +2893,15 @@
      },
      "max": "`pinnedTaskGroupMax`",
      "note": {
-      "ja": "ピン止めしているタスクグループ。上限は `S-127`。指すタスクグループを消したときの規則は表 T-050 の `CD-2`"
+      "ja": "ピン止めしているタスクグループ。書いた順が、ピン止めした行の上からの順である。同じ id を 2 度書いた文書は、表 T-220 の `IV-29` が断る。上限は `S-127`。指すタスクグループを消したときの規則は表 T-050 の `CD-2`"
      },
      "schemaNote": {
-      "en": "The ids of the Pinned Task Groups."
+      "en": "The ids of the Pinned Task Groups, in the order from top to bottom. Write each id once. GRS draws a pinned task group at the top of the Task Group Lanes and not at the usual place, and keeps the pinned task group in view while a person scrolls. A pin leaves taskGroupTree as written. A pinned task group can move in taskGroupTree like any other task group."
      },
      "required": false,
      "schema": {
       "type": "array",
+      "uniqueItems": true,
       "items": {
        "$ref": "#/$defs/Uuid"
       }
@@ -3126,7 +3159,7 @@
    "kind": "shape",
    "id": "T-372",
    "caption": {
-    "ja": "表の見え方の値の形（表 T-203 の `S-635`・`S-636`・`S-637`）"
+    "ja": "表と行の見え方の値の形（表 T-203 の `S-635`・`S-636`・`S-637`・`S-673`）"
    },
    "columns": [
     {
@@ -3478,6 +3511,61 @@
      "schema": {
       "$ref": "#/$defs/ColumnSort"
      }
+    },
+    {
+     "shape": "`TaskGroupDisplaySettings`",
+     "name": "`taskGroupId`",
+     "type": {
+      "ja": "`Uuid`"
+     },
+     "note": {
+      "ja": "指定を持つタスクグループの id。指定が 1 つも無い要素（taskGroupId だけの要素）は書かない。"
+     },
+     "schemaNote": {
+      "en": "The id of the task group in taskGroups to which the settings of the item apply. Write at least one setting beside taskGroupId, or leave the item out."
+     },
+     "required": true,
+     "schema": {
+      "$ref": "#/$defs/Uuid"
+     }
+    },
+    {
+     "shape": "`TaskGroupDisplaySettings`",
+     "name": "`showMode`",
+     "type": "`'shown'` / `'hidden'` / `'hiddenUntilZoomIn'`",
+     "note": {
+      "ja": "行を出すか隠すかの、人の指定。\"shown\": 祖先がタスクグループを隠さない限り、GRS はどの深さでも行を描く。\"hidden\": GRS は行と、配下のすべての行を隠す。\"hiddenUntilZoomIn\": 次の縦のズームインまで、GRS は行と、配下のすべての行を隠す。showMode が無ければ指定が無く、GRS が行を出すかを決める。命令の `automatic` は指定を消す（`IMPS-2436`）"
+     },
+     "schemaNote": {
+      "en": "Whether a person wants to see the task group. \"shown\": GRS draws the task group at any depth unless a task group above hides the task group. \"hidden\": GRS hides the task group and every task group below. \"hiddenUntilZoomIn\": GRS hides the task group and every task group below until the next vertical zoom-in. The zoom-in removes showMode, and removes the item when the item holds no other setting. When showMode is absent, GRS decides from verticalZoom.automaticallyShownDepth, pinnedTaskGroupIds and the path to a shown task group below."
+     },
+     "required": false,
+     "schema": {
+      "type": "string",
+      "enum": [
+       "shown",
+       "hidden",
+       "hiddenUntilZoomIn"
+      ]
+     }
+    },
+    {
+     "shape": "`TaskGroupDisplaySettings`",
+     "name": "`minHeightPx`",
+     "type": {
+      "ja": "整数（1 以上）"
+     },
+     "note": {
+      "ja": "行の高さの下限。表示の倍率 100 のときの画面の px で、縦のズームでは伸び縮みしない。中身が下限より高ければ、行は中身の高さになる。無ければ下限が無い"
+     },
+     "schemaNote": {
+      "en": "The minimum height of the Task Group Lane, at the display scale of 100 percent. GRS makes the lane higher when the content needs more height. Vertical zoom leaves the minimum unchanged. When the key is absent, no minimum applies."
+     },
+     "required": false,
+     "schema": {
+      "type": "integer",
+      "minimum": 1
+     }
     }
    ],
    "shapes": {
@@ -3573,6 +3661,14 @@
     "ResourceTableWindow": {
      "schema": {
       "type": "object",
+      "additionalProperties": false
+     }
+    },
+    "TaskGroupDisplaySettings": {
+     "onlyIn": "file",
+     "schema": {
+      "type": "object",
+      "minProperties": 2,
       "additionalProperties": false
      }
     }
@@ -10158,7 +10254,7 @@
       "num": "8"
      },
      "note": {
-      "ja": "`TaskGroup` の深さの上限。**推奨の深さは 3。** 規則（上限を課すこと・詳細度の判定でのみ頭打ちにしてよいこと）と理由は `FR-004`。**根のタスクグループを深さ 1 と数える** （`S-115` と同じ）—— `parentId` が `null` の `TaskGroup` が深さ 1 である"
+      "ja": "`TaskGroup` の深さの上限。**推奨の深さは 3。** 規則（上限を課すこと・詳細度の判定でのみ頭打ちにしてよいこと）と理由は `FR-004`。**根のタスクグループを深さ 1 と数える** （`S-115` と同じ）—— 親を持たない `TaskGroup` が深さ 1 である"
      }
     },
     {

@@ -735,6 +735,10 @@ CR-196  AM-13 の結線             ✅  **2026-08-23 に閉じた。赤 2 件�
 | UF-153 | `mspdi-xml.ts` | 内部 | pure |  | 🔧 実装済 |
 | UF-154 | `mspdi-child-placement.ts` | 内部 | pure |  | 🔧 実装済 |
 | UF-325 | `read-omissions.ts` | 内部 | pure |  | 🔧 実装済 |
+| UF-326 | `grs-json-file-shape.ts` | 内部 | pure |  | 🔧 実装済 |
+| UF-327 | `grs-json-task-group-tree.ts` | 内部 | pure |  | 🔧 実装済 |
+| UF-328 | `grs-json-task-group-display-settings.ts` | 内部 | pure |  | 🔧 実装済 |
+| UF-329 | `grs-json-delay-diagnosis-settings.ts` | 内部 | pure |  | 🔧 実装済 |
 | UF-155 | `mspdi-slope-frames.ts` | 内部 | pure |  | 🔧 実装済 |
 | UF-156 | `mspdi-imported-task-groups.ts` | 内部 | pure |  | 🔧 実装済 |
 | UF-274 | `mspdi-calendars.ts` | 内部 | pure |  | 🔧 実装済 |

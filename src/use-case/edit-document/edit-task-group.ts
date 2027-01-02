@@ -13,7 +13,7 @@ import { commentBoxesReleasedFrom, NO_DRAWN_TIPS, type DrawnTipLanePercents } fr
 import { documentWithTableWindowsKept } from './edit-document-settings'
 import { createTaskGroup } from './task-group-naming'
 import { editTaskGroupFields } from './task-group-look'
-import { setTaskGroupShowMode, setTaskGroupShowModesToAutomaticExceptHidden, showModeButtonPressed } from './task-group-folding'
+import { setTaskGroupShowMode, setTaskGroupShowModesToAutomaticExceptHidden, showModeButtonPressed, withShowMode } from './task-group-folding'
 import { moveTaskGroup, reorderTaskGroupSiblings, taskReparentedFromOutside, withCopiesAfterSource } from './task-group-order'
 import { pastedCopyOf } from './task-plan-actual'
 import { copiedTask, newlyIssuedUidsOf, withInferredCopyParents } from './task-paste'
@@ -302,7 +302,7 @@ function copiedTaskGroupOf(
   const heldParentId = taskGroup.parentTaskGroupId
   const parentId = isRoot || heldParentId === undefined ? command.parentTaskGroupId : (idOf.get(heldParentId) ?? heldParentId)
   const placed = withOptional({ ...taskGroup, id: idOf.get(taskGroup.id) as string }, 'parentTaskGroupId', parentId)
-  const shown = isRoot ? withOptional(placed, 'showMode', command.showMode) : placed
+  const shown = isRoot ? withShowMode(placed, command.showMode) : placed
   const representative = taskGroup.representativeTaskUid
   return withOptional(shown, 'representativeTaskUid', representative === undefined ? undefined : uidOf.get(representative))
 }
