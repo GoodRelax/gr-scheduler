@@ -175,6 +175,9 @@ const { checkVersionTable, detectVersion, newestIndex, convertBetween, withoutBo
 const VERSIONS = checkVersionTable(versionTableJson)
 const GREATEST_KNOWN = startupTemplateManifest.grsJsonVersion
 const BEFORE_DOCUMENT = 'beforeDocument'
+// Spec: IMPS-2244
+// Why: a file of the published shape that lost its taskGroupTree takes this path too, so the reader learns where the tree came from.
+const MADE_TREE_NOTE = 'The converter made taskGroupTree from parentTaskGroupId and siblingIndex of the task groups. A task group without parentTaskGroupId is at the top level'
 // Spec: FR-390
 // Why: GoodRelax Scheduler Command Line Interface alone holds this tool: a page holds one document, and GoodRelax Scheduler Relay reads no file to compare it with.
 const DIFFERENCES_TOOL: ToolDefinition = {
@@ -498,7 +501,7 @@ function scheduleConversionOf(text: string, givenName: string): ScheduleConversi
   const source = isOldShape ? `${detected.value} without taskGroupTree` : detected.value
   return {
     text: JSON.stringify(converted.doc),
-    notices: converted.notes.map((note) => `converted ${source} -> ${target}: ${note}`),
+    notices: [...(isOldShape ? [MADE_TREE_NOTE] : []), ...converted.notes].map((note) => `converted ${source} -> ${target}: ${note}`),
     ...sourceVersion,
     isConverted: true,
   }
