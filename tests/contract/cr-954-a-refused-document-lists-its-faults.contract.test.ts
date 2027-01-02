@@ -27,7 +27,7 @@ function twoTaskText(version: string, edit: Edit = () => undefined): string {
   const root = JSON.parse(jsonFromDocument(planDocument('2027-01-08T17:00:00') as never)) as Loose
   root['grsJsonVersion'] = version
   const tasks = root['scheduleData'].tasks as Loose[]
-  tasks.push({ ...structuredClone(tasks[0]!), uid: 2, name: 'Task 2', siblingIndex: 1 })
+  tasks.push({ ...structuredClone(tasks[0]!), uid: 2, name: 'Task 2' })
   edit(tasks)
   return JSON.stringify(root)
 }

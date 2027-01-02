@@ -9,8 +9,8 @@ import { withoutLeadingByteOrderMark } from './mspdi-codec'
 
 export type { AppShell, AppShellReading, AppShellSource } from './app-shell-source'
 
-export { documentFromJson, jsonFromDocument, oldestReadableGrsJsonVersionOf } from './json-codec'
-export type { FormatVersionReading, JsonDecoding, JsonFault, JsonRefusalReason, WrittenVersions } from './json-codec'
+export { documentFromJson, grsJsonDocumentOf, jsonFromDocument, oldestReadableGrsJsonVersionOf } from './json-codec'
+export type { FileRuleFault, FormatVersionReading, GrsJsonDocument, JsonDecoding, JsonFault, JsonRefusalReason, WrittenVersions } from './json-codec'
 export { commandShapeFaults } from './grs-json-schema'
 
 export { documentFromMspdi, mspdiFromDocument } from './mspdi-codec'
@@ -28,7 +28,7 @@ export { exportedText, projectIdentityFromText, savedDocumentText, writtenVersio
 export type { ExportedText, WriteMoment } from './saved-file-encoding'
 
 export { decodedDocument, startupChoiceAsRead } from './opened-file-decoding'
-export type { BrokenIntake, DecodedIntake, RefusedIntake, UnreadableMspdi } from './opened-file-decoding'
+export type { BrokenIntake, DecodedIntake, RefusedIntake, UnreadableFile } from './opened-file-decoding'
 export type { UnusableMspdiValue } from './mspdi-xml'
 
 export type ExchangeFormat = 'grsJson' | 'mspdi' | 'singleHtml'

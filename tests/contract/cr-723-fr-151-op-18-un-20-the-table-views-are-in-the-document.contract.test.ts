@@ -228,7 +228,7 @@ describe('CR-723 -- table T-203 rows S-635 to S-637 hold the 13 keys as fields o
     expect(say).toContain('語・ウィンドウの位置と大きさ・列の幅は 表 T-206 の行である')
   })
 
-  it('table T-372 holds ColumnFilter, ColumnSort, TaskTableWindow and ResourceTableWindow with their fields', () => {
+  it('table T-372 holds ColumnFilter, ColumnSort, TaskTableWindow, ResourceTableWindow and TaskGroupDisplaySettings with their fields', () => {
     const pairs = t372Rows().map(pairOf)
     expect([...pairs].sort()).toEqual(
       [
@@ -249,6 +249,10 @@ describe('CR-723 -- table T-203 rows S-635 to S-637 hold the 13 keys as fields o
         'ResourceTableWindow.checkedResourceUids',
         'ResourceTableWindow.columnFilters',
         'ResourceTableWindow.columnSort',
+        // Why: CR-1003 writes the settings a viewer gives a task group into documentSettings of the file.
+        'TaskGroupDisplaySettings.taskGroupId',
+        'TaskGroupDisplaySettings.showMode',
+        'TaskGroupDisplaySettings.minHeightPx',
       ].sort(),
     )
     expect(SETTINGS_BOOK).toContain('3 つの表が同じ形を持つので、形はここに 1 度だけ置き')

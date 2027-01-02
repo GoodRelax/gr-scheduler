@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import { bare, specTable, type SpecRow } from './spec-table'
 import { spansOf } from './cr-710-w1-stage'
+import { documentFromJson, grsJsonDocumentOf, type GrsJsonDocument } from '../../src/adapter/document-codec/document-codec'
 import {
   blankTaskStyle,
   DEFAULT_CALENDAR_VALUES,
@@ -61,6 +62,16 @@ const INVARIANTS: readonly Invariant[] = T220.rows.map((row) => ({
   id: row.id,
   kind: kindOf(row.by['種別'] ?? ''),
 }))
+
+// Spec: IMPS-2435, IMPS-2436
+// Why: GRS holds no taskGroupTree and no taskGroupDisplaySettings, so these rows are judged while the file is read (CR-1003).
+const ROWS_OF_THE_FILE: Readonly<Record<string, (file: GrsJsonDocument) => GrsJsonDocument>> = {
+  'IV-26': (file) => ({ ...file, scheduleData: { ...file.scheduleData, taskGroupTree: [{ taskGroupId: GROUP_ONE_ID }] } }),
+  'IV-27': (file) => ({ ...file, scheduleData: { ...file.scheduleData, taskGroupTree: [...(file.scheduleData.taskGroupTree ?? []), { taskGroupId: MISSING_GROUP_ID }] } }),
+  'IV-28': (file) => ({ ...file, documentSettings: { ...file.documentSettings, taskGroupDisplaySettings: [{ taskGroupId: MISSING_GROUP_ID, minHeightPx: 80 }] } }),
+}
+
+const FILE_ONLY_FOREIGN_KEYS: readonly string[] = ['TaskGroupTreeNode.taskGroupId']
 
 const KIND_BY_ROW: Readonly<Record<string, InvariantKind>> = INVARIANTS.reduce<
   Record<string, InvariantKind>
@@ -344,6 +355,8 @@ const BREACH: Readonly<Record<string, () => DocumentUnderTest>> = {
   'IV-2': () => withSchedule({ assignments: [{ ...ASSIGNMENT, resourceUid: 999 }] }),
 
   'IV-3': () => withSettings({ pinnedTaskGroupIds: [uuidOf(999)] }),
+
+  'IV-29': () => withSettings({ pinnedTaskGroupIds: [GROUP_ONE_ID, GROUP_ONE_ID] }),
 
   'IV-4': () =>
     withSchedule({
@@ -732,6 +745,8 @@ const UNREACHED_PASSTHROUGH_KEYS: ReadonlySet<string> = new Set([
   'ScheduleData.passthroughAssignments.precedingAssignmentUid',
 ])
 
+const HELD_INVARIANTS = INVARIANTS.filter((one) => !Object.hasOwn(ROWS_OF_THE_FILE, one.id))
+
 const PROBES: readonly Probe[] = [
   ...probesOf('IV-1', REPEATED),
   ...probesOf('IV-2', DANGLING),
@@ -747,7 +762,7 @@ const PROBES: readonly Probe[] = [
 describe('table T-220 -- the document invariants, through scheduleViolations (PI-1)', () => {
   it('has a case for every row of the table, and no case for a row it does not have', () => {
     // Why: both directions, or a row added to T-220 passes unnoticed.
-    expect(Object.keys(BREACH).sort()).toEqual(INVARIANTS.map((one) => one.id).sort())
+    expect([...Object.keys(BREACH), ...Object.keys(ROWS_OF_THE_FILE)].sort()).toEqual(INVARIANTS.map((one) => one.id).sort())
   })
 
   it('answers nothing for a document that breaks no row', () => {
@@ -756,7 +771,7 @@ describe('table T-220 -- the document invariants, through scheduleViolations (PI
   })
 
   // Spec: IMPS-1300
-  it.each(INVARIANTS)('$id is reported, and as a $kind', ({ id, kind }) => {
+  it.each(HELD_INVARIANTS)('$id is reported, and as a $kind', ({ id, kind }) => {
     const broken = breachOf(id)
     const found = scheduleViolations(broken.schedule, broken.settings)
     const mine = found.filter((one) => one.row === id)
@@ -765,9 +780,17 @@ describe('table T-220 -- the document invariants, through scheduleViolations (PI
     for (const one of mine) expect(one.kind).toBe(kind)
   })
 
+  it.each(Object.entries(ROWS_OF_THE_FILE))('%s is reported while the file is read, and refuses the file', (id, broken) => {
+    const file = grsJsonDocumentOf({ grsJsonVersion: '2.0.0', documentSettings: SOUND.settings, scheduleData: SOUND.schedule })
+    expect(documentFromJson(JSON.stringify(file), '2.0.0')).toMatchObject({ ok: true })
+    const reading = documentFromJson(JSON.stringify(broken(file)), '2.0.0')
+    expect(reading).toMatchObject({ ok: false, reason: id })
+    expect(new Set(reading.ok ? [] : reading.ruleFaults?.map((one) => one.rule))).toEqual(new Set([id]))
+  })
+
   it('names no row outside the table, and gives no row a kind the table does not', () => {
     const all = [
-      ...INVARIANTS.map((invariant) => ({ named: invariant.id, built: () => breachOf(invariant.id) })),
+      ...HELD_INVARIANTS.map((invariant) => ({ named: invariant.id, built: () => breachOf(invariant.id) })),
       ...PROBES.map((probe) => ({ named: `${probe.row} over ${probe.member}`, built: probe.document })),
     ]
     for (const { named, built } of all) {
@@ -787,7 +810,7 @@ describe('table T-220 -- the document invariants, through scheduleViolations (PI
   })
 
   it('breaks every foreign key column table T-058 marks, and no column it does not', () => {
-    expect(Object.keys(DANGLING).sort()).toEqual([...FOREIGN_KEY_COLUMNS].sort())
+    expect([...Object.keys(DANGLING), ...FILE_ONLY_FOREIGN_KEYS].sort()).toEqual([...FOREIGN_KEY_COLUMNS].sort())
   })
 
   it('T-058 / IV-2: the retired Task.calendarUid is absent from the roster and raises no foreign key violation', () => {
