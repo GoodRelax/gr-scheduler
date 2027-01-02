@@ -436,6 +436,35 @@ def local_scalar_aliases(erd, body, owned, imported):
     return body + '\n\n' + note + '\n' + '\n\n'.join(out)
 
 
+# Spec: IMPS-2435, IMPS-2436
+def memory_schema():
+    """The schema of the document GRS holds, a fresh copy for each reader.
+
+    The GRS JSON file writes the tree, the row settings and the Delay Diagnosis
+    settings in other places (onlyIn in erd.json and settings.json), so the
+    types of GRS are not read from grs-document.schema.json.
+    """
+    sys.path.insert(0, os.path.dirname(ERD))
+    import erd_json_to_schema
+    schema, problems = erd_json_to_schema.build(erd_json_to_schema.MEMORY)
+    if problems:
+        raise SystemExit('generate_entity_types: %s' % problems[0])
+    return schema
+
+
+def memory_view(erd):
+    """erd.json without the entities, columns and relations only the file holds."""
+    held = [e for e in erd['entities'] if e.get('onlyIn') != 'file']
+    for entity in held:
+        if 'columns' in entity:
+            entity['columns'] = [c for c in entity['columns'] if c.get('onlyIn') != 'file']
+    names = set(e['name'] for e in held)
+    erd['entities'] = held
+    erd['relations'] = [r for r in erd['relations']
+                        if r['parent'] in names and r['child'] in names]
+    return erd
+
+
 def entities_of(erd):
     return collections.OrderedDict((e['name'], e) for e in erd['entities'])
 
@@ -972,8 +1001,7 @@ def text_column_lengths_block():
 
     @purity semi-pure-mutable
     """
-    schema = json.load(io.open(SCHEMA, encoding='utf-8'),
-                       object_pairs_hook=collections.OrderedDict)
+    schema = memory_schema()
     found = []
     text_column_places(schema, '', None, '', frozenset(), found)
     columns = collections.OrderedDict()
@@ -1008,8 +1036,7 @@ def root_block(erd):
 def shape_definitions():
     """The schema's $defs, read once: the shapes of table T-372 live there (CR-723)."""
     if not SHAPE_DEFINITIONS:
-        schema = json.load(io.open(SCHEMA, encoding='utf-8'),
-                           object_pairs_hook=collections.OrderedDict)
+        schema = memory_schema()
         SHAPE_DEFINITIONS.update(schema['$defs'])
     return SHAPE_DEFINITIONS
 
@@ -2731,7 +2758,7 @@ def beta_palette_name_of(spellings):
     with no schema name (transparent: the clear entrance, never stored) keeps
     its own spelling; a schema name with no T-294 row stops the generator.
     """
-    schema = json.load(io.open(SCHEMA, encoding='utf-8'))
+    schema = memory_schema()
     names = schema['$defs']['Color']['properties']['name']['enum']
     by_folded = dict((name.lower(), name) for name in names)
     unmatched = set(names) - set(by_folded.get(one.lower()) for one in spellings)
@@ -3128,8 +3155,7 @@ def root_keys_block():
 
     @purity semi-pure-mutable
     """
-    schema = json.load(io.open(SCHEMA, encoding='utf-8'),
-                       object_pairs_hook=collections.OrderedDict)
+    schema = memory_schema()
     keys = list(schema['properties'])
     if not keys:
         raise SystemExit('grs-document.schema.json holds no root property')
@@ -3231,7 +3257,7 @@ def presence_admits(node, held):
 def progress_column_sets(erd):
     """(columns, sets): the progress columns in erd.json's order, and each set
     of them the rule admits, smallest first."""
-    schema = json.load(io.open(SCHEMA, encoding='utf-8'))
+    schema = memory_schema()
     rules = [rule for rule in schema['$defs']['Task'].get('allOf', ()) if is_presence_rule(rule)]
     if len(rules) != 1:
         raise SystemExit('generate_entity_types: Task holds %d presence rules, not the '
@@ -3699,8 +3725,7 @@ def constants_block(stored, literals):
 
 
 def settings_block(erd):
-    schema = json.load(io.open(SCHEMA, encoding='utf-8'),
-                       object_pairs_hook=collections.OrderedDict)
+    schema = memory_schema()
     node = schema['properties']['documentSettings']
 
     body = [settings_types_block(erd, node)]
@@ -4822,8 +4847,8 @@ def own_region(text, body, rel='the unit'):
 
 
 def main():
-    erd = json.load(io.open(ERD, encoding='utf-8'),
-                    object_pairs_hook=collections.OrderedDict)
+    erd = memory_view(json.load(io.open(ERD, encoding='utf-8'),
+                                object_pairs_hook=collections.OrderedDict))
     checking = '--check' in sys.argv
     drift = 0
     refuse_unknown_published_files(

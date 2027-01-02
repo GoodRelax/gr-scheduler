@@ -1579,7 +1579,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `RefusedIntake` | entry | interface | `src/adapter/document-codec/opened-file-decoding.ts#RefusedIntake` | PI-20 | 型。 |
 | `savedDocumentText` | entry | function | `src/adapter/document-codec/saved-file-encoding.ts#savedDocumentText` | PI-20 | `pure`。 |
 | `startupChoiceAsRead` | entry | function | `src/adapter/document-codec/opened-file-decoding.ts#startupChoiceAsRead` | PI-20 | `pure`。 |
-| `UnreadableMspdi` | entry | interface | `src/adapter/document-codec/opened-file-decoding.ts#UnreadableMspdi` | PI-20 | 型。 |
+| `UnreadableMspdi` | entry | interface | `src/adapter/document-codec/opened-file-decoding.ts#UnreadableMspdi` | -- | interface UnreadableMspdi |
 | `UnusableMspdiValue` | entry | interface | `src/adapter/document-codec/mspdi-xml.ts#UnusableMspdiValue` | PI-20 | 型。 |
 | `WriteMoment` | entry | interface | `src/adapter/document-codec/saved-file-encoding.ts#WriteMoment` | PI-20 | 型。 |
 | `WrittenVersions` | entry | interface | `src/adapter/document-codec/json-codec.ts#WrittenVersions` | PI-20 | 型。 |
@@ -3818,4 +3818,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1595 name(s) leave through a public entry (1038 of them published by table T-064), 1898 more are exported by a file and not by its entry.
+Totals: 1595 name(s) leave through a public entry (1037 of them published by table T-064), 1898 more are exported by a file and not by its entry.

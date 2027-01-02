@@ -3232,6 +3232,21 @@
    "nextStep": {"ja": "UID の大きいファイルの UID を 1 から付け直してから、もう一度合流させてください", "en": "Renumber the UIDs from 1 in the file with the large UIDs, then merge the file again."}
   },
   {
+   "specTableRowId": "RS-149",
+   "text": {"ja": "合流すると、タスクグループ「{taskGroupName}」が {maxDepth} 段より深くなるので、ファイルを合流していません。文書は変わっていません", "en": "GRS did not merge the file, because the merge would put the task group \"{taskGroupName}\" deeper than level {maxDepth}. The document is unchanged."},
+   "nextStep": {"ja": "現在の文書で、タスクグループ「{taskGroupName}」が入る親のタスクグループを上の段へ移してから、もう一度合流させてください", "en": "In the current document, move the parent task group that would hold \"{taskGroupName}\" to a higher level, then merge the file again."}
+  },
+  {
+   "specTableRowId": "RS-150",
+   "text": {"ja": "タスクグループ「{taskGroupName}」を動かしました。タスク「{taskName}」は編集権限が無いので、親タスクは「{parentTaskName}」のまま変えていません", "en": "GRS moved the task group \"{taskGroupName}\". The parent task of \"{taskName}\" is still \"{parentTaskName}\", because you have no permission to edit the task."},
+   "nextStep": {"ja": "直す必要はありません。タスクグループの並びと親タスクは、違っていてもかまいません。MS Project へエクスポートすると、タスクは「{parentTaskName}」の下に並びます", "en": "You do not need to fix anything. The arrangement of task groups and the parent tasks can differ. In an export to MS Project, the task stays under \"{parentTaskName}\"."},
+   "textWithoutParent": {"ja": "タスクグループ「{taskGroupName}」を動かしました。タスク「{taskName}」は編集権限が無いので、親タスクなしのまま変えていません", "en": "GRS moved the task group \"{taskGroupName}\". The task \"{taskName}\" still has no parent task, because you have no permission to edit the task."},
+   "nextStepWithoutParent": {"ja": "直す必要はありません。タスクグループの並びと親タスクは、違っていてもかまいません。MS Project へエクスポートしても、タスクはほかのタスクの下に入りません", "en": "You do not need to fix anything. The arrangement of task groups and the parent tasks can differ. In an export to MS Project, the task is not under any other task."},
+   "textOneMore": {"ja": "タスクグループを動かしました。「{taskName}」ほか 1 件のタスクは編集権限が無いので、親タスクは変えていません", "en": "GRS moved the task groups. The parent tasks of \"{taskName}\" and 1 more task are unchanged, because you have no permission to edit the tasks."},
+   "textMore": {"ja": "タスクグループを動かしました。「{taskName}」ほか {count} 件のタスクは編集権限が無いので、親タスクは変えていません", "en": "GRS moved the task groups. The parent tasks of \"{taskName}\" and {count} more tasks are unchanged, because you have no permission to edit the tasks."},
+   "nextStepMore": {"ja": "直す必要はありません。タスクグループの並びと親タスクは、違っていてもかまいません。MS Project へエクスポートすると、タスクは元の親タスクの下に並びます", "en": "You do not need to fix anything. The arrangement of task groups and the parent tasks can differ. In an export to MS Project, the tasks stay under the unchanged parent tasks."}
+  },
+  {
    "specTableRowId": "RS-147",
    "text": {"ja": "ファイルを合流していません。文書は変わっていません。現在の版の GRS は、使っている人が編集を許された人かどうかを確かめられないので、編集できる人を限ったタスクグループでは、だれが使っていても「編集権限が無い」として扱います。ファイルの一部のタスクを合流させると、現在の文書の、編集できる人を限ったタスクグループを書き換えることになるため、GRS は合流を断りました。ファイルのコピーで次のとおりに削除すると、コピーを合流できます", "en": "GRS did not merge the file. The document is unchanged. The current version of GRS cannot check whether the person using GRS is allowed to edit, so in a task group with restricted editing, the current version of GRS treats everyone as having no permission to edit. GRS refused the merge because merging some tasks of the file would change a task group with restricted editing in the current document. After the following deletions in a copy of the file, GRS can merge the copy."},
    "nextStep": {"ja": "合流させるファイルのコピーを作り、別のタブの GRS でコピーを開き、上の行のとおりに削除して、コピーを保存してください。タスクグループを削除すると、中のタスクグループとタスクも消えます。タスクが消えると、子のタスクも、別のタスクグループにあっても消えます。次に、現在の文書で、保存したコピーを選び、「合流させる」を押してください。コピーから消したものは合流しません", "en": "Make a copy of the file to merge, open the copy in GRS in another tab, make the deletions above, then save the copy. Deleting a task group also deletes the task groups and tasks inside. When a task is deleted, the child tasks are deleted too, even in another task group. Then, in the current document, select the saved copy and press Merge. GRS does not merge what you deleted from the copy."},
@@ -4621,6 +4636,50 @@
    "nextStep": {
     "ja": "元のファイルで、javascript:・vbscript:・data: で始まるハイパーリンクを http か https に直してから開いてください",
     "en": "In the original file, change every hyperlink that starts with javascript:, vbscript: or data: to http or https, then open the file."
+   }
+  },
+  {
+   "specTableRowId": "IV-26",
+   "text": {
+    "ja": "タスクグループ {taskGroupId} がタスクグループの木（taskGroupTree）に無いので、このファイルは開けません",
+    "en": "The task group {taskGroupId} is missing from taskGroupTree, so GRS cannot open the file."
+   },
+   "nextStep": {
+    "ja": "元のファイルの taskGroupTree に、taskGroups の全部の id を 1 度ずつ書いてから開いてください。古い形の GRS JSON は、{converterUrl} の変換のページで変換してください",
+    "en": "Write every id of taskGroups once in taskGroupTree of the original file, then open the file. Convert an older GRS JSON file on the converter page at {converterUrl}."
+   }
+  },
+  {
+   "specTableRowId": "IV-27",
+   "text": {
+    "ja": "タスクグループの木（taskGroupTree）が、タスクグループ {taskGroupId} を 2 度持つか、taskGroups に無い ID を持つので、このファイルは開けません",
+    "en": "taskGroupTree names the task group {taskGroupId} twice, or names an id that is not in taskGroups, so GRS cannot open the file."
+   },
+   "nextStep": {
+    "ja": "元のファイルの taskGroupTree で、taskGroups の全部の id を 1 度ずつ書き、taskGroups に無い ID を消してから開いてください",
+    "en": "Write every id of taskGroups once, and no other id, in taskGroupTree of the original file, then open the file."
+   }
+  },
+  {
+   "specTableRowId": "IV-28",
+   "text": {
+    "ja": "行の見え方の設定（taskGroupDisplaySettings）の要素 {taskGroupId} が、taskGroupId を持たないか、taskGroups に無い ID を持つか、前の要素と同じ ID を持つので、このファイルは開けません",
+    "en": "The item {taskGroupId} of taskGroupDisplaySettings has no taskGroupId, an id that is not in taskGroups, or the id of an earlier item, so GRS cannot open the file."
+   },
+   "nextStep": {
+    "ja": "元のファイルの taskGroupDisplaySettings のどの要素にも、taskGroups の id を taskGroupId に書き、同じ ID の要素を 1 つにし、taskGroups に無い ID の要素を消してから開いてください",
+    "en": "In taskGroupDisplaySettings of the original file, write an id of taskGroups as the taskGroupId of every item, keep one item for each id, and remove every item with an id that is not in taskGroups, then open the file."
+   }
+  },
+  {
+   "specTableRowId": "IV-29",
+   "text": {
+    "ja": "ピン止めの記録（pinnedTaskGroupIds）が、タスクグループ {taskGroupId} を 2 度持つので、このファイルは開けません",
+    "en": "pinnedTaskGroupIds names the task group {taskGroupId} twice, so GRS cannot open the file."
+   },
+   "nextStep": {
+    "ja": "元のファイルの pinnedTaskGroupIds で、同じ ID を 1 度だけにしてから開いてください",
+    "en": "Write each id once in pinnedTaskGroupIds of the original file, then open the file."
    }
   }
  ],
