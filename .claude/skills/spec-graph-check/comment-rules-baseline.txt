@@ -1,4 +1,4 @@
-5
+4
 # RAISED 0 -> 5 on 2026-12-27 under JDG-4872 (BGQA115 Q4 a, the owner): the five comment lines of delay-diagnostics.ts kept by PR 229 (per-file density); document-open-flow.ts is not raised.
 # LOWERED 1 -> 0 on 2026-10-11 (CR-710 wave 3a): the three-line WHY of linkHolds in delay-diagnostics.ts went with the day reading it explained.
 # LOWERED 2 -> 1 on 2026-10-08 (JDG-520): wave WP-P4 removed the app-header-items.ts excess.

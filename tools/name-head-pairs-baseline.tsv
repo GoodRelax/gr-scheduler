@@ -97,7 +97,7 @@ align	alignToStart
 align	alignToStartIcon
 alignToFinish	alignToFinishIcon
 alignToStart	alignToStartIcon
-allowed	allowedEditorGroupName
+allowed	allowedEditorIds
 annotation	annotationAnchor
 annotation	annotationCommand
 appHeader	appHeaderItems
@@ -1805,6 +1805,7 @@ undoEdit	undoEditType
 unsavedEditsStateMachine	unsavedEditsStateMachineEditsUnsaved
 unsavedEditsStateMachine	unsavedEditsStateMachineNothingUnsaved
 useOpenedFile	useOpenedFileIcon
+user	userNotConfirmedAsAllowedEditor
 value	valueType
 verticalZoom	verticalZoomRatio
 view	viewRegionOf
