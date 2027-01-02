@@ -47,6 +47,7 @@
 | 表 T-016 | `PR-33` を外す |
 | 表 T-233 | `RS-62` を外す。`RS-61`・`RS-147` の場面と文を直す |
 | 表 T-400 の `AV-4` | 理由を 2 つから 1 つにする |
+| 表 T-037 の `NT-9` | `RS-147` の知らせでは、タスクグループの名を 1 つ 1 行で並べ、名の下に次の手段を置く。画面で見ると、名と次の手段が 1 行につながって読めなかったため |
 | `CM-107`（`editTaskGroup`） | 説明を 1 つの決まりと、現在の版の制限で書き直す |
 | `glossary.json` | `allowedEditorIds`・`reasonUserNotConfirmedAsAllowedEditor` を足し、`taskGroupEditPermissionField` を外す |
 | 8 章 | `SCN-920`〜`SCN-924`・`SCN-945` の言葉を直し、`SCN-946` を「受け付ける」に書き直す。`SCN-956`〜`SCN-962` を足す |
@@ -108,7 +109,7 @@ after : the same seeds without PR-33 and RS-62
 
 ### 初見の読み手の確かめ
 
-前提を知らない Sonnet と Haiku に、日本語か英語の文だけを渡し、「何が起きたか・なぜか・次に何をするか」を答えさせた。頼んだのは 48 人、答えが届いたのは 45 人。
+前提を知らない Sonnet と Haiku に、日本語か英語の文だけを渡し、「何が起きたか・なぜか・次に何をするか」を答えさせた。頼んだのは 51 人、答えが届いたのは 48 人。
 
 | 回 | 届いた数 | 何が・なぜ・次に | 「自分は許された人だ」と思う読み手の受け取り |
 | --- | --- | --- | --- |
@@ -118,14 +119,15 @@ after : the same seeds without PR-33 and RS-62
 | 4（編集の文） | 6/6 | 全員が当てた | 6 人中 2 人 |
 | 5（合流の文とスキーマの説明） | 5/6 | 全員が当てた | 5 人中 1 人 |
 | 6（短い案） | 6/6 | 全員が当てた | 編集 6 人中 3 人、合流 6 人中 5 人 |
+| 7（言い換えた文。日本語 2 人、英語 1 人） | 3/3 | 全員が当てた | 3 人とも、聞いた話と食い違うと書き、理由は読み取った |
 
-短い案は食い違いが増えたので、長い文を採った。確かめの後に、規則 07 に合わせて 2 か所だけ言い換えた。「この版の GRS」を「現在の版の GRS」に、「そのため」を「編集権限が無いため」に替えた（英語は this version を the current version に、For this reason を As a result に替えた）。言い換えた文は、読み手に読ませ直していない。
+短い案は食い違いが増えたので、長い文を採った。確かめの後に、規則 07 に合わせて 2 か所だけ言い換えた。「この版の GRS」を「現在の版の GRS」に、「そのため」を「編集権限が無いため」に替えた（英語は this version を the current version に、For this reason を As a result に替えた）。言い換えた文は 7 回目で読ませ直し、3 人とも当てたので、言い換えた文で決めた。7 回目では、食い違いがあればその語を書くように頼んだので、ほかの回の人数とは比べられない。
 
 ### 試験
 
 - `tests/unit/cr-998-who-can-edit-a-task-group.test.ts` が、SCN-956〜SCN-962 を確かめる。
 - `tests/unit/cr-994-read-only-task-groups.test.ts` は、命令 57 種の分け方と、SCN-946（受け付けて前回予定に写す）を確かめる。`RS-62` の試験は、理由そのものが無くなったので外した。
-- `tests/use-case/uc-read-only-task-groups-scenarios.test.ts` は、SCN-920〜SCN-924 を画面で確かめる。合流の知らせのタスクグループの名も見る。
+- `tests/use-case/uc-read-only-task-groups-scenarios.test.ts` は、SCN-920〜SCN-924 を画面で確かめる。合流の知らせのタスクグループの名も見る。クラウドに msedge が無いので、`channel` を外して Chromium で流した。
 
 検査の結果の行は、PR の本文に書く。
 
@@ -144,7 +146,7 @@ after : the same seeds without PR-33 and RS-62
 - 検査 85: `grsApp` と `grSchedulerRelay` の日時を、組み直しのときに上げる。
 - `tools/name-head-pairs-baseline.tsv`: 古い名の行が残っている。
 
-`perf-pending.md` に足す行の中身: CR-998 は、画面を描く道の `display-words.json`・`screen-renderer.ts`・`notifications.ts` と、フレームの道の `frame-run.ts` を変えた。フレームごとに、断った合流のタスクグループの名を 1 回読む。性能の測定は統合のときに行う（検査 66）。
+`perf-pending.md` に足す行の中身: CR-998 は、画面を描く道の `display-words.json`・`screen-renderer.ts`・`notifications.ts` と、フレームの道の `frame-run.ts` を変えた。知らせを描く `notifications-drawing.ts` も変えた。フレームごとに、断った合流のタスクグループの名を 1 回読む。性能の測定は統合のときに行う（検査 66）。
 
 `changelog.md` の文案（版と日付は統合時に採る）。
 
