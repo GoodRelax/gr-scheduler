@@ -54,6 +54,11 @@ const OLD = textOf(oldShape())
 const BAD_HEIGHT = textOf(oldShape({ minHeightPx: 0 }))
 const HEIGHT_NOTE = `DATA LOSS: The converter dropped minHeightPx of the task group ${idOf(4)}, because the value was not valid`
 
+/** @purity pure */
+function conversionLinesOf(stderr: string): string[] {
+  return stderr.split('\n').filter((line) => line.startsWith('converted '))
+}
+
 describe('GoodRelax Scheduler Command Line Interface and a 2.0.0 file without taskGroupTree (FR-397)', () => {
   it('IMPS-2244: a reading command answers in the new shape and does not change the folder', async () => {
     const folder = makeFolder({ [PLAN]: OLD })
@@ -153,5 +158,20 @@ describe('GoodRelax Scheduler Command Line Interface and a 2.0.0 file without ta
     expect(ran.code).toBe(0)
     expect(ran.stderr).toBe('')
     expect(Object.keys(folderOf(folder))).toEqual([FRESH, PLAN, bakOf(PLAN)].sort())
+  })
+
+  it.each([
+    ['the older rows', oldShape()],
+    ['the newer rows', newShape()],
+  ])('IMPS-2244: a file with taskGroupTree null and %s is not converted, and the edit exits 1', async (_name, document) => {
+    const scheduleData = { ...(document['scheduleData'] as Loose), taskGroupTree: null }
+    const folder = makeFolder({ [PLAN]: textOf({ ...document, scheduleData }) })
+    const before = folderOf(folder)
+    const request = requestOf([renameOf(2, NEW_NAME)], documentOf()['documentStamp'])
+    const ran = await runCli(folder, ['applyCommands', PLAN, '--request', request])
+    expect(ran.code).toBe(1)
+    expect(refusalOf(ran)).toHaveProperty('reason')
+    expect(conversionLinesOf(ran.stderr)).toEqual([])
+    expect(folderOf(folder)).toEqual(before)
   })
 })

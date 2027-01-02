@@ -258,12 +258,13 @@ function delayDiagnosisSettingsOf(settings) {
 // Spec: JCR-54
 /**
  * Whether the schedule data still has the places of a GRS before the release of GRS JSON 2.0.0. It does not look at the version.
+ * Trap: a taskGroupTree of null is a broken file of the published places. Converting the file would flatten the task groups.
  * @param {unknown} document
  * @purity pure
  */
 export function isBeforeRelocation(document) {
   const schedule = isFields(document) ? document['scheduleData'] : undefined
-  return isFields(schedule) && Array.isArray(schedule['taskGroups']) && !has(schedule['taskGroupTree'])
+  return isFields(schedule) && Array.isArray(schedule['taskGroups']) && !Object.hasOwn(schedule, 'taskGroupTree')
 }
 
 // Spec: JCR-54
@@ -279,7 +280,7 @@ export function relocateSettingsInSemver2(document) {
     return { ok: false, message: 'The file is not a GRS JSON 2.x file: the major version of grsJsonVersion is not 2.' }
   }
   const omission = scheduleImportOmissionOf(document['scheduleData'])
-  if (!isFields(omission.scheduleFields) || has(omission.scheduleFields['taskGroupTree'])) {
+  if (!isFields(omission.scheduleFields) || Object.hasOwn(omission.scheduleFields, 'taskGroupTree')) {
     return { ok: true, doc: { ...document, ...(isFields(omission.scheduleFields) ? { scheduleData: omission.scheduleFields } : {}) }, notes: omission.notes }
   }
   /** @type {Fields} */
