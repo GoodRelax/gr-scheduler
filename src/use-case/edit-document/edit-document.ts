@@ -962,7 +962,7 @@ export function editDocument(
   }
   const overLong = overLongTextRefusals(command)
   if (overLong.length > 0) return refusedEdit(overLong)
-  const refusal = editorGroupRefusalOf(document.scheduleData, command, authorship?.changedBy.editorType === 'agent')
+  const refusal = editorGroupRefusalOf(document.scheduleData, command)
   if (refusal !== null) return refusedEdit([refusal])
   const inDocumentZone = commandInDocumentTimeZone(document, command)
   const result = run(document, inDocumentZone, limits, defaultTaskGroupName, drawnTips, authorship, isDelayFix)

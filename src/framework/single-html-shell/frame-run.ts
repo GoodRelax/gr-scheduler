@@ -43,6 +43,7 @@ import {
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import { watermarkOpenedByOf } from '../../use-case/show-confidential-schedule/show-confidential-schedule'
 import {
+  scrollPlaceOf,
   storedNamesAPlace,
   zoomEntranceEndsOf,
   type HumanInput,
@@ -236,16 +237,16 @@ export function shownTooltipAndNotificationsHoldOf() {
 /** @purity non-pure */
 export function owedOnNextFrameHoldOf() {
   let isSearchWordFocusOwed = false
-  let addedTaskGroupOwedSight: string | null = null
+  let taskGroupOwedSight: string | null = null
   return {
     /** @purity non-pure */
     oweSearchWordFocus: (): void => void (isSearchWordFocusOwed = true),
     /** @purity non-pure */
-    oweSight: (taskGroupId: string): void => void (addedTaskGroupOwedSight = taskGroupId),
+    oweSight: (taskGroupId: string): void => void (taskGroupOwedSight = taskGroupId),
     /** @purity non-pure */
     takeOwedSight(): string | null {
-      const owedSight = addedTaskGroupOwedSight
-      addedTaskGroupOwedSight = null
+      const owedSight = taskGroupOwedSight
+      taskGroupOwedSight = null
       return owedSight
     },
     /** @purity non-pure */
@@ -276,6 +277,7 @@ export interface ScreenViewReadingsTaken extends Pick<
   readonly relayPageAddress: string | null
   readonly unusableMspdiValue?: ScreenViewReadings['unusableMspdiValue']
   readonly loopTaskNames?: ScreenViewReadings['loopTaskNames']
+  readonly refusedTaskGroupIds?: ScreenViewReadings['refusedTaskGroupIds']
   readonly refusedSlopeLimit?: ScreenViewReadings['refusedSlopeLimit']
   readonly refusedMergeItems?: ScreenViewReadings['refusedMergeItems']
   readonly themePreference: ScreenValues['themePreference']
@@ -454,12 +456,15 @@ function unstoredZoomOf(view: { readonly settings: DocumentSettings; readonly is
   return { dayWidthPx, verticalZoom: { ratio: verticalZoom.ratio } }
 }
 
-// Spec: HF-17
+// Spec: HF-14, HF-15, HF-17
 // Trap: the resolved day, not the stored null, or the fit undoes the write.
+// Why: a task group the tree does not draw (dropped into a folded one) has no place to send the view to.
 /** @purity non-pure */
 function writeOwedSight(hands: Pick<FrameLoopHands, 'writeDocument'>, taskGroupId: string | null, settings: DocumentSettings, frame: FrameValues): boolean {
-  if (taskGroupId === null || onScreenTaskGroupBoxesOf(frame.layout, frame.regions).some((one) => one.taskGroupId === taskGroupId)) return false
-  writeScrollPlace(hands, placeWithTop(settings, { topEdgeTaskGroupId: taskGroupId, topEdgeTaskGroupOffsetPercent: 0 }), frame)
+  const drawnFrom = scrollPlaceOf(settings)
+  if (taskGroupId === null || drawnFrom === null || !frame.layout.taskGroups.some((one) => one.taskGroupId === taskGroupId)) return false
+  if (onScreenTaskGroupBoxesOf(frame.layout, frame.regions).some((one) => one.taskGroupId === taskGroupId)) return false
+  writeScrollPlace(hands, placeWithTop(drawnFrom, { topEdgeTaskGroupId: taskGroupId, topEdgeTaskGroupOffsetPercent: 0 }), frame)
   return true
 }
 
@@ -524,6 +529,7 @@ function readScreenViewReadingsTaken(parts: FrameLoopParts, values: FrameValues,
     relayPageAddress: parts.readRelayPageAddressTold(),
     unusableMspdiValue: parts.documentFileFlow.readUnusableMspdiValue(),
     loopTaskNames: parts.documentFileFlow.readLoopTaskNames(),
+    refusedTaskGroupIds: parts.documentFileFlow.readRefusedTaskGroupIds(),
     refusedSlopeLimit: slopeLimitTextOf(parts),
     refusedMergeItems: parts.refusedMergeItems.read(),
     themePreference: parts.readSession().screen.themePreference,
@@ -603,7 +609,7 @@ function showScreenViewAndPlaceFocus(parts: FrameLoopParts, screen: ScreenWiring
 export function runFrame(parts: FrameLoopParts, lent: LentDocumentLayout | null = null): void {
   parts.frameValues.clearOwed()
   const { pointerPress, shownTasks, screen } = parts
-  const document = parts.grabCarry.scrolled(pointerPress.previewDocument() ?? parts.readHeld().document)
+  const document = pointerPress.previewDocument() ?? parts.readHeld().document
   const pointerRestedMs = parts.readPointerRestedMs()
   const hintTargetDwellMs = parts.readHintTargetDwellMs()
   const stored = settingsOf(document)
@@ -613,7 +619,7 @@ export function runFrame(parts: FrameLoopParts, lent: LentDocumentLayout | null 
   const regions = regionsFromScreen(environmentForRegionsOf(parts.readEnvironment(), panelWidth, shownTasks.appliedTables().length > 0), stored, (document.scheduleData.taskGroups ?? []).length)
   // Trap: not the preview; a longer bar would refit and shrink the axis under the drag.
   const view = parts.heldViewPlace.viewSettingsOnce(parts.readHeld().document, stored, regions)
-  const settings = view.settings
+  const settings = parts.grabCarry.scrolledView(view.settings)
   const { drawnSettings, layout, geometry, shapes } = layOutFramePicture(parts, document, settings, regions, lent)
   parts.tellNewCapStop(parts, layout)
   const chosenObjects = pruneChoiceTo(parts, selectionWithinPlacedTaskGroups(selectedObjectsIn(parts.readSession()), geometry, layout, document.scheduleData, drawnSettings, pointerPress.previewDocument() !== null))

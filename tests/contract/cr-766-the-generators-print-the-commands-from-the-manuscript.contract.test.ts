@@ -1,7 +1,7 @@
 // File: cr-766-the-generators-print-the-commands-from-the-manuscript.contract.test: CR-766 spec-only tests: the command unions, table T-108 and the AM-7 input are printed from one manuscript and go red when they part.
 
 import { spawnSync } from 'node:child_process'
-import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { readRepoFile } from '../spec-files'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -33,9 +33,11 @@ const SHAPE_UNIT = 'src/adapter/document-codec/grs-json-schema.ts'
 const SHAPE_PRINTER = 'tools/generate_json_schema_validator.py'
 // Why: the manuscript schemas live beside the development rules (JDG-3420), and the generators validate against them.
 const SCHEMA_DIR = 'docs/development-rules/manuscript-schemas'
+// Why: the generators import one another, so the copy holds every Python file directly under tools.
+const IMPORTED_TOOLS = readdirSync(join(ROOT, 'tools')).filter((name) => name.endsWith('.py')).map((name) => `tools/${name}`)
 const COPIED = [
   SOURCE_DIR, SCHEMA_DIR, PRINTED, UNIT_DIR, ...LENGTH_LETTER_UNITS, DESCRIPTIONS, GENERATOR, DESCRIPTION_GENERATOR, AGENT_GENERATOR,
-  SHAPE_UNIT, SHAPE_PRINTER,
+  SHAPE_UNIT, SHAPE_PRINTER, ...IMPORTED_TOOLS,
 ]
 
 interface Value {

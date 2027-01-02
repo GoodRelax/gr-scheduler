@@ -4,7 +4,6 @@
 // @purity    non-pure
 
 import type { Document } from '../../entity/document-model/document/document'
-import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
 import { emptySelection, selectionWithinSchedule, type Selection } from '../../entity/document-model/selection/selection'
 import {
   emptyHistory,
@@ -49,7 +48,7 @@ import { readInstantOfWrite } from './clock-readers'
 import { resetDelayDiagnosisForReplacedDocument, showDelayDiagnosis } from './delay-diagnosis-hold'
 import { LANDING_MARK_CLEAR_ASKED } from './input-reception'
 import { PANEL_CLOSE_ASKED } from './shell-answers-on-entry-release'
-import { scrollPlaceOf, zoomStepAndBounds, type ScrollPlace } from './view-place'
+import { zoomStepAndBounds, type ScrollPlace } from './view-place'
 import type { AgentApiWiring, FrameLoopHands, FrameLoopParts, FrameValues } from './frame-loop'
 
 const BYTES_PER_MEGABYTE = 1024 * 1024
@@ -127,12 +126,10 @@ function taskGroupsWithinSchedule(session: ScreenSession, schedule: Document['sc
 }
 
 // Spec: HF-15, HF-17, OP-10
-// Why: the left edge stays the stored one; a document with no stored place has no day, so it names none (OP-10 asks).
+// Trap: the place the view is drawn from, never the stored one; an 'automatic' place has no day and CM-111 refuses the write.
 /** @purity pure */
-export function placeWithTop(stored: DocumentSettings, top: Pick<ScrollPlace, 'topEdgeTaskGroupId' | 'topEdgeTaskGroupOffsetPercent'>): ScrollPlace {
-  const place = scrollPlaceOf(stored)
-  const left = place === null ? { leftEdgeDay: '', leftEdgeDayOffsetPercent: 0 } : place
-  return { type: 'fixed', leftEdgeDay: left.leftEdgeDay, leftEdgeDayOffsetPercent: left.leftEdgeDayOffsetPercent, ...top }
+export function placeWithTop(drawnFrom: ScrollPlace, top: Pick<ScrollPlace, 'topEdgeTaskGroupId' | 'topEdgeTaskGroupOffsetPercent'>): ScrollPlace {
+  return { ...drawnFrom, topEdgeTaskGroupId: top.topEdgeTaskGroupId, topEdgeTaskGroupOffsetPercent: top.topEdgeTaskGroupOffsetPercent }
 }
 
 // Spec: HF-15, HF-17, OP-10, OP-21, CM-111, CM-120
@@ -302,6 +299,13 @@ function collectWriteReadiness(hands: Pick<FrameLoopHands, 'readSession' | 'read
   }
 }
 
+// Trap: HF-15 is the screen's only moveTaskGroup, and its bundle names the carried one last, after the lifts (QN-16).
+/** @purity pure */
+function carriedTaskGroupIdOf(commands: readonly DocumentCommand[]): string | null {
+  const moves = commands.flatMap((one) => (one.type === 'moveTaskGroup' ? [one.taskGroupId] : []))
+  return moves[moves.length - 1] ?? null
+}
+
 // Spec: IMPS-465, RW-17
 // Why: a refused fix bundle is told in its own window, never in a notification (RW-17), so its refusals go back to the caller.
 /** @purity non-pure */
@@ -334,6 +338,8 @@ export function writeDocument(
   )
   if (outcome.ok) {
     if (parts.readHeld().document !== documentBefore) parts.sendToSession(DOCUMENT_EDIT_APPLIED, frame)
+    const carriedTaskGroupId = carriedTaskGroupIdOf(commands)
+    if (carriedTaskGroupId !== null) parts.owedOnNextFrame.oweSight(carriedTaskGroupId)
     parts.shownTasks.holdCreatedTasks(documentBefore.scheduleData, parts.readHeld().document.scheduleData)
     const recounted = outcome.report.recountedTaskUids.length
     if (recounted > 0) parts.raiseNotification(ACTUAL_TO_PLANNED_DURATION_CHANGED_REASON, recounted)

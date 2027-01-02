@@ -17,6 +17,7 @@ import {
   hasDraggedPastThreshold,
   isCombo,
   parentIdOf,
+  scrollAreaTopOf,
   type InputContext,
   type PointerPress,
   type TaskGroupGrabPlacement,
@@ -38,7 +39,7 @@ interface TaskGroupGrabTree {
 interface TaskGroupGrabRow {
   readonly taskGroup: TaskGroup
   readonly depth: number
-  readonly box: ScreenRect
+  readonly box: Pick<ScreenRect, 'y' | 'height'>
 }
 
 /** @purity pure */
@@ -74,15 +75,16 @@ function heldSubtreeOf(tree: TaskGroupGrabTree): { readonly ids: ReadonlySet<str
 }
 
 // Spec: HF-15, HR-6, FR-018, FR-098
-// Why: only the drawn rows count; a pinned row stands at the panel head, not at its place in the tree.
+// Trap: count a row scrolled out, or the gap over the first row shown is the tree's head; a pinned row is out of its place.
 /** @purity pure */
 function taskGroupGrabRowsOf(context: InputContext, tree: TaskGroupGrabTree, held: ReadonlySet<string>): readonly TaskGroupGrabRow[] {
   const pinned = new Set(settingsOf(context.document).pinnedTaskGroupIds ?? [])
   const rows: TaskGroupGrabRow[] = []
-  for (const entry of context.onScreenTaskGroupBoxes ?? []) {
-    const taskGroup = tree.byId.get(entry.taskGroupId)
+  const shownBoxOf = new Map((context.onScreenTaskGroupBoxes ?? []).map((one) => [one.taskGroupId, one.box]))
+  for (const placed of context.layout.taskGroups) {
+    const taskGroup = tree.byId.get(placed.taskGroupId)
     if (taskGroup === undefined || held.has(taskGroup.id) || pinned.has(taskGroup.id)) continue
-    rows.push({ taskGroup, depth: taskGroupDepthOf(tree.byId, taskGroup), box: entry.box })
+    rows.push({ taskGroup, depth: taskGroupDepthOf(tree.byId, taskGroup), box: shownBoxOf.get(taskGroup.id) ?? placed })
   }
   return rows
 }
@@ -149,7 +151,10 @@ export function taskGroupGrabPlacementAt(
   if (held === undefined) return null
   const subtree = heldSubtreeOf(tree)
   const rows = taskGroupGrabRowsOf(context, tree, subtree.ids)
-  const gap = rows.filter((row) => row.box.y + row.box.height / 2 < at.y).length
+  const areaTop = scrollAreaTopOf(context)
+  const areaBottom = context.regions.taskGroupLanes.y + context.regions.taskGroupLanes.height
+  const handY = Math.max(areaTop, Math.min(areaBottom, at.y))
+  const gap = rows.filter((row) => row.box.y + row.box.height / 2 < handY).length
   const above = rows[gap - 1] ?? null
   const below = rows[gap] ?? null
   const lowest = below === null ? 1 : below.depth
@@ -159,7 +164,7 @@ export function taskGroupGrabPlacementAt(
   const indent = drawnTaskGroupIndentOf(context)
   const steps = indent > 0 ? Math.round((at.x - press.at.x) / indent) : 0
   const depth = Math.max(lowest, Math.min(highest, taskGroupDepthOf(tree.byId, held) + steps))
-  const gapY = above !== null ? above.box.y + above.box.height : (below?.box.y ?? at.y)
+  const gapY = Math.max(areaTop, above !== null ? above.box.y + above.box.height : (below?.box.y ?? at.y))
   const isPastDepthCap = depth + subtree.height - 1 > SETTINGS_CONSTANTS.maxGroupDepth
   const placedIds = new Set(context.layout.taskGroups.map((one) => one.taskGroupId))
   return { ...taskGroupGrabPlaceOf(tree, above, depth, placedIds), depth, gapY, lineIndentPx: depth * indent, isPastDepthCap }

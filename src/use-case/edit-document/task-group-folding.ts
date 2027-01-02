@@ -6,7 +6,7 @@
 import type { Document } from '../../entity/document-model/document/document'
 import type { ScheduleData, TaskGroup } from '../../entity/document-model/schedule/schedule'
 import type { DocumentCommand, EditResult } from './edit-document'
-import { edited, listsOf, refused, reject, withScheduleData } from './edit-document'
+import { edited, listsOf, refused, reject, withOptional, withScheduleData } from './edit-document'
 import type { TaskGroupCommandOf } from './edit-task-group'
 import { withTaskGroup } from './edit-task-group'
 import { transitionCellOf, type GuardTerm, type TableMachine } from '../step-by-table/step-by-table'
@@ -81,6 +81,12 @@ function isShowMode(value: string): value is ShowMode {
   return Object.hasOwn(SHOW_MODES, value)
 }
 
+// Why: automatic is the absence of a designation, so the key goes and a file read back holds the same task group (IMPS-2436).
+/** @purity pure */
+export function withShowMode(taskGroup: TaskGroup, showMode: ShowMode | undefined): TaskGroup {
+  return withOptional(taskGroup, 'showMode', showMode === ABSENT_SHOW_MODE ? undefined : showMode)
+}
+
 /** @purity pure */
 function heldShowModeOf(taskGroup: TaskGroup): ShowMode {
   return taskGroup.showMode ?? ABSENT_SHOW_MODE
@@ -126,7 +132,7 @@ function editedByTheCellsOf(document: Document, event: ShowModeEvent): EditResul
   return edited(withScheduleData(document, {
     taskGroups: taskGroups.map(/** @purity pure */ (taskGroup) => {
       const showMode = changed.get(taskGroup.id)
-      return showMode === undefined ? taskGroup : { ...taskGroup, showMode }
+      return showMode === undefined ? taskGroup : withShowMode(taskGroup, showMode)
     }),
   }))
 }
@@ -179,8 +185,8 @@ export function setTaskGroupShowMode(
   if (!isShowMode(command.showMode)) {
     return refused([reject('CM-85', 'FR-004', `not a show mode (shown, hidden, automatic or hiddenUntilZoomIn): ${command.showMode}`)])
   }
-  if (taskGroup.showMode === command.showMode) return edited(document)
-  return edited(withTaskGroup(document, { ...taskGroup, showMode: command.showMode }))
+  if (heldShowModeOf(taskGroup) === command.showMode) return edited(document)
+  return edited(withTaskGroup(document, withShowMode(taskGroup, command.showMode)))
 }
 
 // Spec: CM-72, HF-8, T-328, FR-055, IMPS-806

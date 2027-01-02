@@ -85,7 +85,8 @@ describe('T-737 -- the raised schema belongs to no language', () => {
     for (const id of SETTINGS.documentSettings.keys as string[]) {
       const row = SETTING_ROWS.find((one) => one.id === id)
       if (row?.schemaNote?.en === undefined) continue
-      let at = SCHEMA.properties.documentSettings
+      // Why: IMPS-2439; a row whose onlyIn is memory stands in scheduleData of the file.
+      let at = row.onlyIn === 'memory' ? SCHEMA.properties.scheduleData : SCHEMA.properties.documentSettings
       for (const part of unticked(row.key).split('.')) at = at?.properties?.[part]
       expect(at?.description, `documentSettings ${unticked(row.key)}`).toMatch(printedFrom(row.schemaNote.en))
       settingsCompared += 1
