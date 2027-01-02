@@ -58,6 +58,24 @@ it.each(['1.1.0', '2.0.0'])('SCN-1034: from %s the page drops the GUID of every 
   expect(betaOpenRefusals(doc)).toEqual([])
 })
 
+// Spec: JCR-60, IMPS-2451
+it.each(['1.1.0', '2.0.0'])('from %s the page drops the owner, directory and secondary GUIDs, and keeps the GUIDs that tie a field to its choices', (version) => {
+  const text = GUID.GUID
+  const definition = { FieldID: '188743731', Guid: 'FIELD', Ltuid: 'TABLE', DefaultGuid: 'CHOICE' }
+  const plain = documentOf(version, {})
+  plain.scheduleData.project.grs = { passthrough: { ExtendedAttributes: { ExtendedAttribute: definition } } }
+  const given = structuredClone(plain)
+  given.scheduleData.project.grs.passthrough.ExtendedAttributes.ExtendedAttribute.SecondaryGuid = text
+  Object.assign(given.scheduleData.resources[0].grs.passthrough, { ActiveDirectoryGUID: text, AssnOwnerGuid: text })
+  Object.assign(given.scheduleData.assignments[0].grs.passthrough, { AssnOwnerGuid: text })
+  Object.assign(given.scheduleData.passthroughAssignments[0].mspdiElement, { AssnOwnerGuid: text })
+  given.scheduleData.passthroughResources = [{ mspdiElement: { ActiveDirectoryGUID: text } }]
+  const converted = convertedToNewest(given)
+  expect(converted).toEqual(convertedToNewest(plain))
+  expect(converted.doc.scheduleData.project.grs.passthrough.ExtendedAttributes.ExtendedAttribute).toEqual(definition)
+  expect(converted.notes).toEqual([])
+})
+
 // Spec: JCR-60
 it('step JCS-4 drops the GUID from a document that already holds the taskGroupTree, and leaves the argument as it was', () => {
   const given = convertedToNewest(documentOf('2.0.0', {})).doc

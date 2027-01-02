@@ -7,18 +7,24 @@ const COST_FIELD_KIND = 0
 const MATERIAL_RESOURCE = 0
 // Why: the MSPDI reader keeps an element that the drop empties, as the text of an empty element.
 const EMPTY_ELEMENT = ''
-const MS_PROJECT_GUID = 'GUID'
 const ROW_LISTS = /** @type {const} */ ([
   ['Task', 'tasks', 'passthroughTasks'],
   ['Resource', 'resources', 'passthroughResources'],
   ['Assignment', 'assignments', 'passthroughAssignments'],
 ])
 
+// Spec: IMPS-2451
+/** @param {{ readonly elementPath: string, readonly rowScope: string }} rule */
+/** @purity pure */
+function isGuidRule({ elementPath, rowScope }) {
+  return rowScope === 'everyRow' && /guid$/i.test(elementPath)
+}
+
 /** @param {string} entity */
  /** @purity pure */
 function omissionsFor(entity) {
-  // Why: scheduleWithoutMsProjectGuids drops the GUID, because the GUID goes without a note (JCR-60).
-  return Object.freeze(OMITTED_ELEMENTS.filter((rule) => rule.entity === entity && rule.elementPath !== MS_PROJECT_GUID).map((rule) => Object.freeze({
+  // Why: scheduleWithoutMsProjectGuids drops the GUIDs, because a GUID goes without a note (JCR-60).
+  return Object.freeze(OMITTED_ELEMENTS.filter((rule) => rule.entity === entity && !isGuidRule(rule)).map((rule) => Object.freeze({
     ...rule,
     path: Object.freeze(rule.elementPath.split('/')),
   })))
@@ -204,39 +210,42 @@ function passthroughOmissionNoteOf(entity, count) {
   return `DATA LOSS: The converter dropped ${entity} MSPDI passthrough values (${count} ${count === 1 ? 'row' : 'rows'})`
 }
 
-/** @param {unknown} row */
+/** @param {string} entity @param {unknown} elements */
 /** @purity pure */
-function heldRowWithoutGuid(row) {
-  const passthrough = isFields(row) && isFields(row.grs) ? row.grs.passthrough : undefined
-  if (!isFields(row) || !isFields(passthrough)) return row
-  const { keptFields, omittedKeys } = fieldOmissionOf(passthrough, [MS_PROJECT_GUID])
-  if (omittedKeys.length === 0) return row
-  return rowWithPassthrough(row, Object.keys(keptFields).length === 0 ? undefined : keptFields)
+function withoutGuidsOf(entity, elements) {
+  return OMITTED_ELEMENTS.filter((rule) => rule.entity === entity && isGuidRule(rule))
+    .reduce((/** @type {unknown} */ kept, { elementPath }) => withElementOmitted(kept, elementPath.split('/'), () => undefined), elements)
 }
 
-// Why: GRS JSON holds no carried row without a child, so a row that held the GUID alone goes with the GUID.
-/** @param {unknown} row */
+/** @param {string} entity @param {unknown} row */
 /** @purity pure */
-function carriedRowsWithoutGuid(row) {
+function heldRowWithoutGuids(entity, row) {
+  const passthrough = isFields(row) && isFields(row.grs) ? row.grs.passthrough : undefined
+  return isFields(row) && isFields(passthrough) ? rowWithPassthrough(row, withoutGuidsOf(entity, passthrough)) : row
+}
+
+// Why: GRS JSON holds no carried row without a child, so a row that held GUIDs alone goes with the GUIDs.
+/** @param {string} entity @param {unknown} row */
+/** @purity pure */
+function carriedRowsWithoutGuids(entity, row) {
   if (!isFields(row) || !isFields(row.mspdiElement)) return [row]
-  const { keptFields, omittedKeys } = fieldOmissionOf(row.mspdiElement, [MS_PROJECT_GUID])
-  if (omittedKeys.length === 0) return [row]
-  return Object.keys(keptFields).length === 0 ? [] : [{ ...row, mspdiElement: keptFields }]
+  const mspdiElement = withoutGuidsOf(entity, row.mspdiElement)
+  return mspdiElement === undefined ? [] : [{ ...row, mspdiElement }]
 }
 
 // Spec: JCR-60, IMPS-2451
-// Why: the GUID holds the MAC address of the computer that made the file. A person has nothing to do about it, so no note tells it.
+// Why: a GUID can hold the MAC address of the computer that made the file. A person has nothing to do about it, so no note tells it.
 /** @param {Fields} schedule */
 /** @purity pure */
 export function scheduleWithoutMsProjectGuids(schedule) {
   const kept = { ...schedule }
-  if (Object.hasOwn(kept, 'project')) kept.project = heldRowWithoutGuid(kept.project)
-  for (const [, heldListKey, carriedListKey] of [...ROW_LISTS, ['Calendar', 'calendars', 'passthroughCalendars']]) {
+  if (Object.hasOwn(kept, 'project')) kept.project = heldRowWithoutGuids('Project', kept.project)
+  for (const [entity, heldListKey, carriedListKey] of [...ROW_LISTS, ['Calendar', 'calendars', 'passthroughCalendars']]) {
     const heldRows = kept[heldListKey]
-    if (Array.isArray(heldRows)) kept[heldListKey] = heldRows.map(heldRowWithoutGuid)
+    if (Array.isArray(heldRows)) kept[heldListKey] = heldRows.map((row) => heldRowWithoutGuids(entity, row))
     const carriedRows = kept[carriedListKey]
     if (!Array.isArray(carriedRows) || carriedRows.length === 0) continue
-    const keptRows = carriedRows.flatMap(carriedRowsWithoutGuid)
+    const keptRows = carriedRows.flatMap((row) => carriedRowsWithoutGuids(entity, row))
     // Why: GRS JSON holds no empty list.
     if (keptRows.length === 0) delete kept[carriedListKey]
     else kept[carriedListKey] = keptRows

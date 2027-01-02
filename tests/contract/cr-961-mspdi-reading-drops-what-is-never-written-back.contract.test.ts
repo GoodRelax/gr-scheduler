@@ -16,11 +16,11 @@ type Omission = { readonly entity: Entity; readonly elementPath: string; readonl
 const OMISSIONS = manuscript.omittedElements as readonly Omission[]
 const EXPECTED_PATHS = {
   everyRow: {
-    Project: 'GUID',
+    Project: 'GUID ExtendedAttributes/ExtendedAttribute/SecondaryGuid',
     Calendar: 'GUID',
     Task: 'GUID Work WorkVariance FixedCost FixedCostAccrual Cost OvertimeCost OvertimeWork ActualCost ActualOvertimeCost ActualWork ActualOvertimeWork RegularWork RemainingCost RemainingWork RemainingOvertimeCost RemainingOvertimeWork ACWP CV BCWS BCWP ActualWorkProtected ActualOvertimeWorkProtected TimephasedData Baseline/TimephasedData Baseline/Work Baseline/Cost Baseline/BCWS Baseline/BCWP Baseline/FixedCost',
-    Resource: 'GUID Work RegularWork OvertimeWork ActualWork RemainingWork ActualOvertimeWork RemainingOvertimeWork StandardRate Cost OvertimeRate OvertimeCost CostPerUse ActualCost ActualOvertimeCost RemainingCost RemainingOvertimeCost WorkVariance CostVariance SV CV ACWP BCWS BCWP ActualWorkProtected ActualOvertimeWorkProtected Rates TimephasedData Baseline/Work Baseline/Cost Baseline/BCWS Baseline/BCWP',
-    Assignment: 'GUID ActualCost ActualOvertimeCost ActualOvertimeWork ActualWork ACWP Cost CostVariance CV WorkVariance OvertimeCost OvertimeWork RegularWork RemainingCost RemainingOvertimeCost RemainingOvertimeWork RemainingWork SV VAC Work BCWS BCWP ActualWorkProtected ActualOvertimeWorkProtected BudgetCost BudgetWork TimephasedData Baseline/TimephasedData Baseline/Work Baseline/Cost Baseline/BCWS Baseline/BCWP',
+    Resource: 'GUID ActiveDirectoryGUID AssnOwnerGuid Work RegularWork OvertimeWork ActualWork RemainingWork ActualOvertimeWork RemainingOvertimeWork StandardRate Cost OvertimeRate OvertimeCost CostPerUse ActualCost ActualOvertimeCost RemainingCost RemainingOvertimeCost WorkVariance CostVariance SV CV ACWP BCWS BCWP ActualWorkProtected ActualOvertimeWorkProtected Rates TimephasedData Baseline/Work Baseline/Cost Baseline/BCWS Baseline/BCWP',
+    Assignment: 'GUID AssnOwnerGuid ActualCost ActualOvertimeCost ActualOvertimeWork ActualWork ACWP Cost CostVariance CV WorkVariance OvertimeCost OvertimeWork RegularWork RemainingCost RemainingOvertimeCost RemainingOvertimeWork RemainingWork SV VAC Work BCWS BCWP ActualWorkProtected ActualOvertimeWorkProtected BudgetCost BudgetWork TimephasedData Baseline/TimephasedData Baseline/Work Baseline/Cost Baseline/BCWS Baseline/BCWP',
   },
   heldRow: {
     Task: 'Duration RemainingDuration PercentWorkComplete PhysicalPercentComplete CalendarUID IgnoreResourceCalendar',
@@ -110,12 +110,12 @@ function originalPassthroughOf(entity: Entity, includesPreviousPlan: boolean): P
       fields[name] = entity === 'Project'
         ? { ExtendedAttribute: [
           { ...COST_DEFINITION, ValueList: COST_OPTIONS },
-          { ...TEXT_DEFINITION, ValueList: TEXT_OPTIONS },
+          { ...TEXT_DEFINITION, ValueList: TEXT_OPTIONS, SecondaryGuid: '1' },
         ] }
         : [COST_VALUE, TEXT_VALUE, UNDEFINED_FIELD_VALUE]
     } else if (child === undefined) {
       fields[name] = valueOf(name)
-    } else {
+    } else if (name === 'Baseline') {
       baseline[child] = valueOf(child)
     }
   }
@@ -264,7 +264,7 @@ it('drops each omitted value by scope and keeps the other values on the same GRS
 })
 
 function withoutGuid(passthrough: Passthrough | undefined): Passthrough {
-  const { GUID: dropped, ...kept } = passthrough ?? {}
+  const { GUID: dropped, ActiveDirectoryGUID: _directory, AssnOwnerGuid: _owner, ...kept } = passthrough ?? {}
   expect(dropped, 'the original row holds a GUID').toBeDefined()
   return kept
 }
@@ -276,7 +276,9 @@ it('opens a same-major file with original passthrough values but the GUID, and e
   const json = jsonFromDocument(original)
   const reopened = documentFromJson(json, CURRENT.grsJsonVersion)
   if (!reopened.ok) throw new Error(`Same-major fixture was refused: ${JSON.stringify(reopened.faults)}`)
-  expect(reopened.document.scheduleData.project?.grs?.passthrough).toEqual(withoutGuid(original.scheduleData.project?.grs?.passthrough))
+  const definitions = { ExtendedAttribute: [{ ...COST_DEFINITION, ValueList: COST_OPTIONS }, { ...TEXT_DEFINITION, ValueList: TEXT_OPTIONS }] }
+  expect(reopened.document.scheduleData.project?.grs?.passthrough)
+    .toEqual({ ...withoutGuid(original.scheduleData.project?.grs?.passthrough), ExtendedAttributes: definitions })
   expect(reopened.document.scheduleData.tasks?.map((task) => task.grs.passthrough))
     .toEqual(original.scheduleData.tasks?.map((task) => withoutGuid(task.grs.passthrough)))
   expect(mspdiFromDocument(document, LAST_SAVED).text).toBe(mspdiFromDocument(original, LAST_SAVED).text)

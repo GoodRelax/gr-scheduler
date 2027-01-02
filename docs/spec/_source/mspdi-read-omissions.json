@@ -6,7 +6,7 @@
   "An element with isKeptForNonWorkResource stays on an assignment of a material or cost resource (EX-38).",
   "IMPS-878 drops a whole row that omittedRows names: the row whose element at elementPath holds the integer value. EX-41 writes no such row back.",
   "The converters use the three lists for older GRS JSON (JCR-32).",
-  "IMPS-2451 drops the GUID that MS Project writes, because the GUID holds the MAC address of the computer.",
+  "IMPS-2451 drops the GUIDs that MS Project writes, because a GUID can hold the MAC address of the computer. The everyRow rows whose last name ends in GUID or Guid are the list of IMPS-2451.",
   "tools/generate_mspdi_read_omissions.py writes src/adapter/document-codec/mspdi-read-omissions.json and tools/grs-json-converter/mspdi-read-omissions.mjs."
  ],
  "omittedElements": [
@@ -15,6 +15,10 @@
   { "entity": "Resource", "elementPath": "GUID", "rowScope": "everyRow" },
   { "entity": "Assignment", "elementPath": "GUID", "rowScope": "everyRow" },
   { "entity": "Calendar", "elementPath": "GUID", "rowScope": "everyRow" },
+  { "entity": "Resource", "elementPath": "ActiveDirectoryGUID", "rowScope": "everyRow" },
+  { "entity": "Resource", "elementPath": "AssnOwnerGuid", "rowScope": "everyRow" },
+  { "entity": "Assignment", "elementPath": "AssnOwnerGuid", "rowScope": "everyRow" },
+  { "entity": "Project", "elementPath": "ExtendedAttributes/ExtendedAttribute/SecondaryGuid", "rowScope": "everyRow" },
   { "entity": "Task", "elementPath": "Work", "rowScope": "everyRow" },
   { "entity": "Task", "elementPath": "WorkVariance", "rowScope": "everyRow" },
   { "entity": "Task", "elementPath": "FixedCost", "rowScope": "everyRow" },

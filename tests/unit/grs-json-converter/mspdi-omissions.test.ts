@@ -124,7 +124,7 @@ it.each(OMISSIONS.filter(({ entity }) => entity === 'Project'))('applies $rowSco
   const isCostField = rowScope === 'costFieldOnly'
   const original = isCostField
     ? fieldsAt(definitionPath, [{ ...COST_DEFINITION, ...valueList }, textDefinition])
-    : fieldsAt(path, FINISH)
+    : definitionPath.length === 0 ? fieldsAt(path, FINISH) : fieldsAt(definitionPath, { ...TEXT_DEFINITION, ...fieldsAt(path.slice(-1), FINISH) })
   const result = convertSemver1ToSemver2({
     grsJsonVersion: '1.1.0',
     scheduleData: { project: { grs: { passthrough: original } } },
@@ -133,7 +133,7 @@ it.each(OMISSIONS.filter(({ entity }) => entity === 'Project'))('applies $rowSco
   if (!result.ok) throw new Error(result.message)
   expect(result.doc).toHaveProperty('scheduleData.project', isCostField
     ? { grs: { passthrough: fieldsAt(definitionPath, [COST_DEFINITION, textDefinition]) } }
-    : {})
+    : definitionPath.length === 0 ? {} : { grs: { passthrough: fieldsAt(definitionPath, TEXT_DEFINITION) } })
 })
 
 // Spec: JCR-32, IMPS-878, DF-3

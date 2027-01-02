@@ -26,6 +26,26 @@ export const OMITTED_ELEMENTS = [
     "rowScope": "everyRow"
   },
   {
+    "entity": "Resource",
+    "elementPath": "ActiveDirectoryGUID",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "AssnOwnerGuid",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "AssnOwnerGuid",
+    "rowScope": "everyRow"
+  },
+  {
+    "entity": "Project",
+    "elementPath": "ExtendedAttributes/ExtendedAttribute/SecondaryGuid",
+    "rowScope": "everyRow"
+  },
+  {
     "entity": "Task",
     "elementPath": "Work",
     "rowScope": "everyRow"

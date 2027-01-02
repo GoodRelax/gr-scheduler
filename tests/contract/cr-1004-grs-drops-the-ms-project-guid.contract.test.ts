@@ -19,29 +19,29 @@ const LOOKUP_GUID = 'AAAAAAAA-0000-4000-8000-000000000002'
 const MADE_UP_NODE = '0123456789AB'
 
 /** @purity pure */
-function guidElement(serial: number): string {
-  return `<GUID>${String(serial).padStart(8, '0')}-AAAA-11F0-8000-${MADE_UP_NODE}</GUID>`
+function guidElement(serial: number, name = 'GUID'): string {
+  return `<${name}>${String(serial).padStart(8, '0')}-AAAA-11F0-8000-${MADE_UP_NODE}</${name}>`
 }
 
 /** @purity pure */
-function mspdiText(guidOf: (serial: number) => string = guidElement): string {
+function mspdiText(guidOf: (serial: number, name?: string) => string = guidElement): string {
   const dates = `<Start>${START}</Start><Finish>${FINISH}</Finish>`
   const day = '<WorkingTimes><WorkingTime><FromTime>08:00:00</FromTime><ToTime>17:00:00</ToTime></WorkingTime></WorkingTimes>'
   const weekDays = [2, 3, 4, 5, 6].map((dayType) => `<WeekDay><DayType>${dayType}</DayType><DayWorking>1</DayWorking>${day}</WeekDay>`).join('')
   return `<Project xmlns="${MSPDI_NAMESPACE}"><SaveVersion>14</SaveVersion>${guidOf(1)}<Name>Shop</Name><CalendarUID>1</CalendarUID>`
     + `<OutlineCodes><OutlineCode><Guid>${OUTLINE_GUID}</Guid><FieldID>188744096</FieldID></OutlineCode></OutlineCodes>`
     + `<ExtendedAttributes><ExtendedAttribute><FieldID>188743731</FieldID><FieldName>Text1</FieldName><CFType>7</CFType>`
-    + `<Guid>${OUTLINE_GUID}</Guid><Ltuid>${LOOKUP_GUID}</Ltuid></ExtendedAttribute></ExtendedAttributes>`
+    + `<Guid>${OUTLINE_GUID}</Guid><Ltuid>${LOOKUP_GUID}</Ltuid>${guidOf(14, 'SecondaryGuid')}</ExtendedAttribute></ExtendedAttributes>`
     + `<Calendars><Calendar><UID>1</UID>${guidOf(2)}<Name>Standard</Name><IsBaseCalendar>1</IsBaseCalendar><WeekDays>${weekDays}</WeekDays></Calendar>`
     + `<Calendar><UID>0</UID>${guidOf(3)}<Name>Carried</Name></Calendar></Calendars>`
     + `<Tasks><Task><UID>0</UID>${guidOf(4)}<ID>0</ID><Name>Shop</Name><OutlineNumber>0</OutlineNumber><OutlineLevel>0</OutlineLevel></Task>`
     + `<Task><UID>3</UID>${guidOf(5)}<ID>1</ID><Name>Design</Name><WBS>1</WBS><OutlineNumber>1</OutlineNumber><OutlineLevel>1</OutlineLevel>${dates}</Task>`
     + `<Task>${guidOf(6)}<Work>PT8H0M0S</Work></Task><Task>${guidOf(7)}</Task></Tasks>`
-    + `<Resources><Resource><UID>0</UID>${guidOf(8)}</Resource><Resource><UID>6</UID>${guidOf(9)}<Name>Analyst</Name><Type>1</Type></Resource></Resources>`
-    + `<Assignments><Assignment><UID>11</UID>${guidOf(10)}<TaskUID>3</TaskUID><ResourceUID>6</ResourceUID></Assignment>`
+    + `<Resources><Resource><UID>0</UID>${guidOf(8)}${guidOf(15, 'ActiveDirectoryGUID')}${guidOf(16, 'AssnOwnerGuid')}</Resource><Resource><UID>6</UID>${guidOf(9)}<Name>Analyst</Name><Type>1</Type>${guidOf(17, 'ActiveDirectoryGUID')}${guidOf(18, 'AssnOwnerGuid')}</Resource></Resources>`
+    + `<Assignments><Assignment><UID>11</UID>${guidOf(10)}<TaskUID>3</TaskUID><ResourceUID>6</ResourceUID>${guidOf(19, 'AssnOwnerGuid')}</Assignment>`
     + `<Assignment><UID>12</UID>${guidOf(11)}<TaskUID>3</TaskUID></Assignment>`
     + `<Assignment><UID>13</UID>${guidOf(12)}<TaskUID>3</TaskUID><ResourceUID>-65535</ResourceUID></Assignment>`
-    + `<Assignment><UID>14</UID>${guidOf(13)}<TaskUID>0</TaskUID><ResourceUID>6</ResourceUID></Assignment></Assignments></Project>`
+    + `<Assignment><UID>14</UID>${guidOf(13)}<TaskUID>0</TaskUID><ResourceUID>6</ResourceUID>${guidOf(20, 'AssnOwnerGuid')}</Assignment></Assignments></Project>`
 }
 
 /** @purity semi-pure-mutable */
@@ -53,21 +53,38 @@ function readingOf(text: string): Extract<ReturnType<typeof documentFromMspdi>, 
 
 /** @purity pure */
 function expectNoGuid(text: string): void {
-  expect(text.match(/["<]GUID[">]/g) ?? []).toEqual([])
+  expect(text.match(/["<](GUID|AssnOwnerGuid|ActiveDirectoryGUID|SecondaryGuid)[">]/g) ?? []).toEqual([])
   expect(text).not.toContain(MADE_UP_NODE)
 }
 
-const GUID: Passthrough = { GUID: `00000099-AAAA-11F0-8000-${MADE_UP_NODE}` }
+const GUID_TEXT = `00000099-AAAA-11F0-8000-${MADE_UP_NODE}`
+const GUID: Passthrough = { GUID: GUID_TEXT }
+const ASSIGNMENT_GUIDS: Passthrough = { ...GUID, AssnOwnerGuid: GUID_TEXT }
+const RESOURCE_GUIDS: Passthrough = { ...ASSIGNMENT_GUIDS, ActiveDirectoryGUID: GUID_TEXT }
 
 type HeldKey = 'calendars' | 'tasks' | 'resources' | 'assignments'
 type CarriedKey = 'passthroughCalendars' | 'passthroughTasks' | 'passthroughResources' | 'passthroughAssignments'
+
+/** @purity pure */
+function guidsOf(key: HeldKey | CarriedKey): Passthrough {
+  if (/resources/i.test(key)) return RESOURCE_GUIDS
+  return /assignments/i.test(key) ? ASSIGNMENT_GUIDS : GUID
+}
+
+// Why: GRS JSON holds the custom field definitions as one object, or as a list when the file has two or more.
+/** @purity pure */
+function customFieldsWithGuid(isList: boolean): Passthrough {
+  const definition = { FieldID: '188743731', FieldName: 'Text1', CFType: '7', Guid: OUTLINE_GUID, Ltuid: LOOKUP_GUID }
+  const withGuid = { ...definition, SecondaryGuid: GUID_TEXT }
+  return { ExtendedAttributes: { ExtendedAttribute: isList ? [withGuid, definition] : withGuid } }
+}
 
 // Why: a GRS before CR-1004 saved every held row and every carried row with its GUID.
 /** @purity pure */
 function withGuids(document: Document): Document {
   const data = document.scheduleData
-  const held = (key: HeldKey) => ({ [key]: (data[key] ?? []).map((row) => ({ ...row, grs: { ...row.grs, passthrough: { ...GUID, ...row.grs?.passthrough } } })) })
-  const carried = (key: CarriedKey) => ({ [key]: [...(data[key] ?? []).map((row) => ({ ...row, mspdiElement: { ...GUID, ...row.mspdiElement } })), { mspdiElement: GUID }] })
+  const held = (key: HeldKey) => ({ [key]: (data[key] ?? []).map((row) => ({ ...row, grs: { ...row.grs, passthrough: { ...guidsOf(key), ...row.grs?.passthrough } } })) })
+  const carried = (key: CarriedKey) => ({ [key]: [...(data[key] ?? []).map((row) => ({ ...row, mspdiElement: { ...guidsOf(key), ...row.mspdiElement } })), { mspdiElement: guidsOf(key) }] })
   return { ...document, scheduleData: {
     ...data,
     project: { ...data.project, grs: { passthrough: { ...GUID, ...data.project?.grs?.passthrough } } },
@@ -136,6 +153,16 @@ describe('IMPS-2451: GRS drops the GUID from the GRS JSON that an earlier GRS sa
     const { taskGroups: _other, tasks: plainTasks, ...plainRest } = plain.document.scheduleData
     expect(rest).toEqual(plainRest)
     expect(tasks?.map((task) => task.grs.passthrough)).toEqual(plainTasks?.map((task) => task.grs.passthrough))
+  })
+
+  it.each([false, true])('drops the SecondaryGuid alone from the custom field definitions, held as a list: %s', (isList) => {
+    const base = readingOf(mspdiText()).document
+    const document = { ...base, scheduleData: { ...base.scheduleData, project: { ...base.scheduleData.project, grs: { passthrough: customFieldsWithGuid(isList) } } } }
+    const read = documentFromJson(jsonFromDocument(document), base.grsJsonVersion)
+    if (!read.ok) throw new Error(JSON.stringify(read.faults))
+    const definition = { FieldID: '188743731', FieldName: 'Text1', CFType: '7', Guid: OUTLINE_GUID, Ltuid: LOOKUP_GUID }
+    expect(read.document.scheduleData.project?.grs?.passthrough).toEqual({ ExtendedAttributes: { ExtendedAttribute: isList ? [definition, definition] : definition } })
+    expectNoGuid(mspdiFromDocument(document, LAST_SAVED).text)
   })
 
   it('leaves out an empty passthrough, an empty grs and an empty passthrough list', () => {
