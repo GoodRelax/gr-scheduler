@@ -15,6 +15,7 @@ import type { ParentTaskFamilies } from '../../src/entity/layout-engine/schedule
 import { placedTaskGroupsOf } from '../../src/entity/layout-engine/schedule-layout/placed-task-groups'
 import { layoutFromSchedule, type LayoutInView } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
 import { regionsFromScreen, type ScreenEnvironment } from '../../src/entity/layout-engine/screen-regions/screen-regions'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 
 import { unbroken } from './spec-table'
 
@@ -101,7 +102,7 @@ function readDocument(childShowMode: string): Document {
     taskRow(CHARLIE, 'Charlie', 12, 14, TASK_GROUP_Q, { predecessorLinks: [FS] }),
   ]
   const { statusDate: _noStatusDate, ...project } = TEMPLATE['scheduleData']['project']
-  const text = JSON.stringify({
+  const text = JSON.stringify(grsJsonFileOf({
     '$schema': TEMPLATE['$schema'],
     grsJsonVersion: TEMPLATE['grsJsonVersion'],
     scheduleData: {
@@ -128,7 +129,7 @@ function readDocument(childShowMode: string): Document {
       dayWidthPx: 6,
     },
     documentStamp: TEMPLATE['documentStamp'],
-  })
+  }))
   const read = documentFromJson(text, TEMPLATE['grsJsonVersion'] as string)
   if (!read.ok) throw new Error(`the fixture was refused: ${JSON.stringify(read.faults).slice(0, 400)}`)
   return read.document
@@ -196,7 +197,7 @@ describe(`TD-8 (MUST NOT): ${TD_8_KEEPS_TREE_STATE}`, () => {
     layoutOf(OPEN, [CHARLIE])
     geometryOf(OPEN, [CHARLIE])
     expect(JSON.stringify(OPEN)).toBe(before)
-    expect(OPEN.scheduleData.taskGroups?.map((one) => one.showMode)).toEqual(['automatic', 'shown', 'automatic'])
+    expect(OPEN.scheduleData.taskGroups?.map((one) => one.showMode)).toEqual([undefined, 'shown', undefined])
   })
 
   it('a folded ancestor is not opened by the narrowing itself: the other rows of T-329 still apply', () => {

@@ -11,6 +11,7 @@ import type {
   WeekDay,
   WorkingTime,
 } from '../../src/entity/document-model/schedule/schedule'
+import { heldDocumentOf } from './grs-json-file-document'
 
 // Trap: the records hold digests of reports built from these documents; a change here breaks every digest, and
 // recording the reports again from the new code is not the way back to green (CR-893 section 5).
@@ -23,7 +24,7 @@ export type MeasuringDocument = DiagnosedFixture & Readonly<Record<string, unkno
 
 /** @purity non-pure */
 export function measuringDocument(): MeasuringDocument {
-  return JSON.parse(readFileSync('tests/fixtures/measuring-document.json', 'utf8')) as MeasuringDocument
+  return heldDocumentOf(JSON.parse(readFileSync('tests/fixtures/measuring-document.json', 'utf8'))) as MeasuringDocument
 }
 
 const MINUTES_PER_DAY = 1440

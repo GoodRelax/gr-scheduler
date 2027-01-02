@@ -7,6 +7,7 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { bare, specTable } from '../contract/spec-table'
 import { DOWNLOAD_ADDRESS, DOWNLOAD_URL_SEAT } from '../fixtures/download-address'
+import { grsJsonFileOf, heldDocumentOf } from '../fixtures/grs-json-file-document'
 import { minorAfter } from '../fixtures/grs-json-version'
 import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
 import { rowOf } from './sws-case'
@@ -37,9 +38,9 @@ async function pressIcon(page: Page, icon: string): Promise<void> {
   await page.mouse.click(at.x, at.y)
 }
 
-const TEMPLATE = JSON.parse(
+const TEMPLATE = heldDocumentOf(JSON.parse(
   readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as Record<string, unknown>
+)) as Record<string, unknown>
 
 const RS_63_WORDS: readonly string[] = (() => {
   const raw = JSON.parse(
@@ -57,7 +58,7 @@ const newerDocument = (): string => {
   const known = String(root['grsJsonVersion'])
   root['grsJsonVersion'] = minorAfter(known)
   ;((root['scheduleData'] as Record<string, unknown>)['project'] as Record<string, unknown>)['title'] = HANDED_TITLE
-  return JSON.stringify(root)
+  return JSON.stringify(grsJsonFileOf(root))
 }
 
 interface Seen {

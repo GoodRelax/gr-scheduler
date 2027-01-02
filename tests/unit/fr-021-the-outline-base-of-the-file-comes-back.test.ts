@@ -12,6 +12,7 @@ import {
 } from '../../src/adapter/document-codec/mspdi-codec'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { specTable, unbroken } from '../contract/spec-table'
+import { heldDocumentOf } from '../fixtures/grs-json-file-document'
 
 const LAST_SAVED_AT = '2026-10-03T09:00:00'
 
@@ -192,12 +193,12 @@ const BASE_ZERO_ROWS: readonly Row[] = [
 ]
 
 
-const TEMPLATE = JSON.parse(
+const TEMPLATE = heldDocumentOf(JSON.parse(
   readRepoFile(
     join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'),
     'utf8',
   ),
-) as Document
+)) as Document
 
 const current = (): Document => structuredClone(TEMPLATE)
 

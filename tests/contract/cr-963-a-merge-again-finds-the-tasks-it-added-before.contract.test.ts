@@ -167,13 +167,17 @@ describe.each([
 
 // Spec: MG-18
 describe('DFC-4184 -- a document saved before the fix', () => {
-  it('finds the task group by the id an earlier GRS gave it, though its representative names another task', () => {
+  it('adds the task group once more when its representative names another task, and never a second time (CR-1004)', () => {
     const added = mergedInTurn(START, [[SITE, ALL_DIFFERENT]], 'mspdi')
     const taskGroups = groupsOf(added).map((group) => (group.id === GROUP_ID ? group : { ...group, representativeTaskUid: 1 }))
     const saved: Document = { ...added, scheduleData: { ...added.scheduleData, taskGroups } }
     const again = mergedInTurn(saved, [[withTasks(SITE, { 9: { name: 'Site opening', parent: 1 } }), ALL_SAME]], 'mspdi')
-    expect(groupsOf(again)).toEqual(taskGroups)
+    expect(groupsOf(again).slice(0, -1)).toEqual(taskGroups)
+    expect(groupsOf(again).map((group) => group.name)).toEqual([...taskGroups.map((group) => group.name), 'Site'])
     expect(groupNamesOfTasks(again)).toMatchObject({ 'Site opening': 'Site' })
+    const third = mergedInTurn(again, [[withTasks(SITE, { 9: { name: 'Site opening', parent: 1 }, 10: { name: 'Site sign', parent: 1 } }), ALL_SAME]], 'mspdi')
+    expect(groupsOf(third)).toEqual(groupsOf(again))
+    expect(groupNamesOfTasks(third)).toMatchObject({ 'Site sign': 'Site' })
   })
 
   it('gives the representative of a GRS JSON task group the number its task takes', () => {

@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { APP_URL, HOST_STUB, VIEWPORT, answerConfirmation, dayAxis, acceptExportLimitations, enableAgentApi, press, savedFiles, settle, type GrsDocument } from '../../use-case/uc-harness'
+import { heldDocumentOf } from '../../fixtures/grs-json-file-document'
 
 const DIST = readFileSync(resolve('dist/index.html'), 'utf8')
 const SETTINGS_MD = readFileSync(resolve('docs/spec/_assets/tbl-settings.md'), 'utf8')
@@ -197,7 +198,7 @@ const suggestedBody = (title: string): string => {
 }
 
 async function readDoc(page: Page): Promise<GrsDocument> {
-  return page.evaluate(() => (window as any).grSchedulerAgentApi.readDocument())
+  return heldDocumentOf(await page.evaluate(() => (window as any).grSchedulerAgentApi.readDocument() as object))
 }
 
 async function apply(page: Page, commands: unknown[]): Promise<{ isAccepted: boolean }> {

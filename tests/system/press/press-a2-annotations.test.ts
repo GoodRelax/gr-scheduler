@@ -2,6 +2,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { VIEWPORT, launch, pressRowControl, press, settle } from '../../use-case/uc-harness'
 import { cancelRelayDialog } from '../relay-dialog'
+import { heldDocumentOf } from '../../fixtures/grs-json-file-document'
 
 test.describe.configure({ mode: 'serial', timeout: 180_000 })
 
@@ -24,7 +25,7 @@ const agent = async (): Promise<void> => {
 }
 const readDocument = async (): Promise<ReturnType<Api['readDocument']>> => {
   await agent()
-  return page.evaluate(() => (window as unknown as { grSchedulerAgentApi: Api }).grSchedulerAgentApi.readDocument())
+  return heldDocumentOf(await page.evaluate(() => (window as unknown as { grSchedulerAgentApi: Api }).grSchedulerAgentApi.readDocument()))
 }
 const apply = async (commands: unknown[]): Promise<void> => {
   await agent()

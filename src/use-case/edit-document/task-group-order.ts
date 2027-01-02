@@ -6,11 +6,12 @@
 import type { Document } from '../../entity/document-model/document/document'
 import { SETTINGS_CONSTANTS } from '../../entity/document-model/document-settings/document-settings'
 import type { ScheduleData, Task, TaskGroup } from '../../entity/document-model/schedule/schedule'
-import { bySiblingIndex, taskByUid, taskGroupDepthOf, taskGroupRankById } from '../../entity/document-model/schedule/schedule'
+import { bySiblingIndex, readOnlyTaskGroupIdsOf, taskByUid, taskGroupDepthOf, taskGroupRankById } from '../../entity/document-model/schedule/schedule'
 import type { EditResult, Refusal } from './edit-document'
 import { refused, edited, listsOf, reject, withOptional, withScheduleData } from './edit-document'
 import type { Subtree, TaskGroupCommandOf } from './edit-task-group'
 import { subtreeOf, wbsSubtreesOf } from './edit-task-group'
+import { withShowMode } from './task-group-folding'
 
 // Spec: ST-2
 /** @purity pure */
@@ -129,7 +130,7 @@ function moveRefusalsOf(
 /** @purity pure */
 function movedTaskGroupOf(moved: TaskGroup, command: TaskGroupCommandOf<'moveTaskGroup'>, at: number): TaskGroup {
   const placed = withOptional(moved, 'parentTaskGroupId', command.parentTaskGroupId)
-  const shown = command.showMode === undefined ? placed : { ...placed, showMode: command.showMode }
+  const shown = command.showMode === undefined ? placed : withShowMode(placed, command.showMode)
   const next = shown.siblingIndex === at ? shown : { ...shown, siblingIndex: at }
   return next.parentTaskGroupId === moved.parentTaskGroupId && next.showMode === moved.showMode && next.siblingIndex === moved.siblingIndex
     ? moved
@@ -180,9 +181,13 @@ function movedWithTheWbs(
 ): EditResult {
   const tasks = listsOf(document.scheduleData).tasks
   const reached = parentTaskAfterTheMove(document.scheduleData, byId, moved, parent)
-  const taskUid = moved.representativeTaskUid
-  if (reached === null || taskUid === undefined) return edited(withWbsOrderFollowingTheTaskGroups(document, taskGroups))
-  const parentTaskUid = reached.parentTaskUid
+  if (reached === null) return edited(withWbsOrderFollowingTheTaskGroups(document, taskGroups))
+  const { task, parentTaskUid } = reached
+  const taskUid = task.uid
+  if (reached.isParentKept) {
+    const move = { taskGroupId: moved.id, taskUid, isOtherParentReached: parentTaskUid !== task.parentTaskUid }
+    return edited(withWbsOrderFollowingTheTaskGroups(document, taskGroups), { keptParentTaskMoves: [move] })
+  }
   if (parentTaskUid !== undefined && wbsSubtreesOf(tasks, [taskUid]).has(parentTaskUid)) {
     return refused([reject('CM-73', 'HM-4', `Task ${parentTaskUid} sits inside the WBS subtree of Task ${taskUid}`, 'taskParentCycle')])
   }
@@ -190,31 +195,19 @@ function movedWithTheWbs(
   return edited(withWbsOrderFollowingTheTaskGroups(withScheduleData(document, { tasks: reparented }), taskGroups))
 }
 
-// Spec: HM-1, HM-7, HM-12
-// Why: null when the move reaches no parent task (no representative task, or a reorder); an absent parentTaskUid is the root.
+// Spec: HM-1, HM-7, HM-12, HM-13, GP-8
+// Why: null when the place decides no parent task (no representative task, or a reorder); an absent parentTaskUid is the root.
 /** @purity pure */
 function parentTaskAfterTheMove(
   data: ScheduleData,
   byId: ReadonlyMap<string, TaskGroup>,
   moved: TaskGroup,
   parent: TaskGroup | null,
-): { readonly parentTaskUid: number | undefined } | null {
-  if (moved.representativeTaskUid === undefined || taskByUid(data, moved.representativeTaskUid) === null) return null
-  if (parent?.id === moved.parentTaskGroupId) return null
-  return { parentTaskUid: nearestDerivedTaskUid(data, byId, parent) }
-}
-
-// Spec: GP-1, HM-1
-// Why: the task a move takes to another parent task while the task sits on a task group other than the moved one; null when none.
-/** @purity pure */
-export function taskReparentedFromOutside(data: ScheduleData, command: TaskGroupCommandOf<'moveTaskGroup'>): Task | null {
-  const byId = new Map(listsOf(data).taskGroups.map((one) => [one.id, one]))
-  const moved = byId.get(command.taskGroupId)
-  const parent = command.parentTaskGroupId === undefined ? null : (byId.get(command.parentTaskGroupId) ?? null)
-  const reached = moved === undefined ? null : parentTaskAfterTheMove(data, byId, moved, parent)
-  const task = moved?.representativeTaskUid === undefined ? null : taskByUid(data, moved.representativeTaskUid)
-  if (reached === null || task === null || task.grs.taskGroupId === command.taskGroupId) return null
-  return task.parentTaskUid === reached.parentTaskUid ? null : task
+): { readonly task: Task; readonly parentTaskUid: number | undefined; readonly isParentKept: boolean } | null {
+  const task = moved.representativeTaskUid === undefined ? null : taskByUid(data, moved.representativeTaskUid)
+  if (task === null || parent?.id === moved.parentTaskGroupId) return null
+  const isParentKept = readOnlyTaskGroupIdsOf(data).has(task.grs.taskGroupId)
+  return { task, parentTaskUid: nearestDerivedTaskUid(data, byId, parent), isParentKept }
 }
 
 // Spec: HM-12, DU-1

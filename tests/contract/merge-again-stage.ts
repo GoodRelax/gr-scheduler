@@ -4,6 +4,7 @@ import { documentFromMspdi, mspdiFromDocument } from '../../src/adapter/document
 import type { Document } from '../../src/entity/document-model/document/document'
 import { SETTINGS_DEFAULTS, type DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
 import { importDocument, type ImportOutcome, type ImportRequest, type MergeMapping } from '../../src/use-case/import-document/import-document'
+import { documentWithIdsRenewed } from '../../src/use-case/open-document/open-document'
 import { documentOf, taskOf } from './cr-606-stage'
 
 const LAST_SAVED_AT = '2027-01-01T09:00:00'
@@ -64,7 +65,10 @@ export const readFrom = (file: GivenFile, format: Format, current: Document): Do
   if (format === 'grsJson') return documentHolding(file)
   const read = documentFromMspdi(mspdiFromDocument(documentHolding(file), LAST_SAVED_AT).text, current)
   if (!read.ok) throw new Error(`premise: the MSPDI decodes, was ${JSON.stringify(read).slice(0, 300)}`)
-  return read.document
+  // Spec: IMPS-2450
+  // Why: the shell gives every task group read from an MSPDI a random id, so a merge in the product never meets the id of the codec.
+  const ids = (read.document.scheduleData.taskGroups ?? []).map((group) => [group.id, crypto.randomUUID()] as const)
+  return documentWithIdsRenewed(read.document, new Map(ids))
 }
 
 export const ALL_SAME: MergeMapping = { kind: 'allSame' }

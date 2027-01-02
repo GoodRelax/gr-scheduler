@@ -9,6 +9,7 @@ import { documentFromJson } from '../../src/adapter/document-codec/json-codec'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { diagnoseDelay, workingCalendarOf, type DelayDiagnosisReport } from '../../src/entity/document-model/schedule/schedule'
 import { taskGroupDocument, taskOf } from '../unit/cr-541-stage'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 import { specTable, unbroken } from './spec-table'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
@@ -44,7 +45,7 @@ function documentOf(statusDate: string, task: Record<string, unknown>): Document
   raw.scheduleData.project.statusDate = statusDate
   raw.scheduleData.highestIssuedUid = 1000
   raw.scheduleData.tasks = [{ ...task, grs: { ...(task['grs'] as Record<string, unknown>), taskGroupId: ROW_ID } }]
-  const decoded = documentFromJson(JSON.stringify(raw))
+  const decoded = documentFromJson(JSON.stringify(grsJsonFileOf(raw)))
   if (!decoded.ok) throw new Error(`premise: the schedule does not decode: ${JSON.stringify(decoded.faults)}`)
   return decoded.document
 }

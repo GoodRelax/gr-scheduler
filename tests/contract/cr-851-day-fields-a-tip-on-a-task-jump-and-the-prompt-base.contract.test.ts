@@ -15,6 +15,7 @@ import type { ScreenPart, ScreenSurface } from '../../src/adapter/screen-rendere
 import type { Document } from '../../src/entity/document-model/document/document'
 import { frameLoop, type FrameEnvironment, type FrameLoop, type ScreenWiring } from '../../src/framework/single-html-shell/frame-loop'
 import { REQUIREMENTS, TEMPLATE, numberIn, rowOf, taskGroupDocument, taskOf } from '../unit/cr-541-stage'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 import { specTable, unbroken } from './spec-table'
 import { exportStage, restoreAnimationFrames, SMALL_SCREEN, surfaceOfEntry, templateDocument } from './w3-t3-frame-stage'
 
@@ -164,7 +165,7 @@ function stageOf(document: Document, screen: FrameEnvironment = SMALL_SCREEN): S
 }
 
 const decoded = (json: Loose): Document => {
-  const read = documentFromJson(JSON.stringify(json))
+  const read = documentFromJson(JSON.stringify(grsJsonFileOf(json)))
   if (!read.ok) throw new Error(`premise: the scene is GRS JSON, was ${JSON.stringify(read.faults).slice(0, 400)}`)
   return read.document
 }
@@ -297,7 +298,7 @@ describe('CR-851 premise -- the clauses and the schema these cases read', () => 
   })
 
   it('the scenes are GRS JSON the frozen schema takes', () => {
-    expect(schemaErrorsOf(taskGroupDocument(GROUPS, { scrollPosition: FAR_PLACE }, { tasks: flatTasks(), commentBoxes: [commentBoxOf(TIP_ON_TASK)] }))).toBe('')
+    expect(schemaErrorsOf(grsJsonFileOf(taskGroupDocument(GROUPS, { scrollPosition: FAR_PLACE }, { tasks: flatTasks(), commentBoxes: [commentBoxOf(TIP_ON_TASK)] })))).toBe('')
   })
 })
 

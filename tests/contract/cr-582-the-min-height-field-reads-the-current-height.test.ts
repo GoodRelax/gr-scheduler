@@ -33,6 +33,7 @@ import {
   type FakeEvent,
   type Stage,
 } from '../fixtures/fake-browser'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 import { bare, specTable, unbroken } from './spec-table'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
@@ -185,7 +186,7 @@ function sceneOf(options: SceneOptions = {}): Document {
     { id: B, parentId: A },
     { id: C, parentId: null },
   ]
-  const text = JSON.stringify({
+  const text = JSON.stringify(grsJsonFileOf({
     '$schema': TEMPLATE['$schema'],
     grsJsonVersion: TEMPLATE.grsJsonVersion,
     scheduleData: {
@@ -219,7 +220,7 @@ function sceneOf(options: SceneOptions = {}): Document {
       verticalZoom: { ratio: options.zoomY ?? 1 },
     },
     documentStamp: structuredClone(TEMPLATE.documentStamp),
-  })
+  }))
   const read = documentFromJson(text)
   if (!read.ok) throw new Error(`the case document is not GRS JSON: ${JSON.stringify(read.faults)}`)
   return read.document

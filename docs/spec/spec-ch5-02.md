@@ -194,7 +194,7 @@
 | SD-2 | 出来事 | キー（名は `領域/キー`）、どこから来るか（入力の行・副作用の結果・時間・同じ領域の状態の出入り）、運ぶ値の名前。<br>領域ごとに 1 度だけ定め、いくつのステートマシンを動かしても定め直さない | 画面の語（辞書が持つ） |
 | SD-3 | 状態遷移表 | ステートマシンごとに、出来事 × いまの状態 の升。<br>升は先の状態（同じステートマシンの状態）、ガード（名前、またはほかのステートマシンがいる状態）、副作用の名前と引数、根拠の行を持つ。<br>ガードの条件は領域ごとのガードの一覧が式で持ち（式の書き方は原稿の頭に 1 度だけ定める）、升と一覧はその式を刷る。<br>コードの判定もその式から生成する。<br>entry ／ exit の副作用は、その状態へ入る（出る）升に重ねて書かない。<br>遷移の無い組（葉の状態と、そのステートマシンが名指す出来事の組）は、1 つずつ `unhandled[]` に `ignore`（変化なし、同じ参照）か `error`（起きてはならない）で書く（NDD レビュー基準の付録 A.6） | 副作用の中身と、式が呼ぶ名の付いた関数の本体、先の状態が運ぶ値を組む関数・副作用の引数を組む関数・根の値を書く関数（コードが持つ —— 表 T-249 の `SF-12`）。<br>⭐ 共有の関数へ移した領域では、遷移の関数は升を共有の関数で引くので、升と関数は 2 か所に分かれない（`SF-12`）。<br>⭐ 運ぶ値・引数・根の値と表とのずれは、領域ごとの契約試験（すべての状態と出来事の組で先の状態の種類が表と一致し、`ignore` の組では同じ参照を返す）が止める |
 | SD-4 | 領域をまたぐ優先順 | 奪い合う出来事、順を決めた要求の行、段ごとの状態のキー | **順そのものの正**（例: `IN-4` の要求の行が持つ） |
-| SD-5 | 文書のデータの状態 | タスクグループの木（`TaskGroup.showMode`、`_assets/fig-erd-detail.md` の `AT-153`）だけは、保存する値でも原稿に置く。<br>その領域は、出来事・状態遷移表・状態遷移図・状態の一覧と、ガードの名の型・ガードごとの判定・遷移表の定数だけを生成する。<br>判定は 1 つの入力（升が木の状態を決めるタスクグループ —— 根の升では無い ——、出来事が運ぶ値、式が呼ぶ名の付いた関数）を受け、遷移の関数は升のガードの名でその表から引く | 状態の型（`erd.json` の列挙が持ち、原稿の状態のキーはその値と同じ並びとする）、根の値、`step`（値は書き込みの唯一の経路で書き換わる —— 表 T-249 の `SF-10`） |
+| SD-5 | 文書のデータの状態 | タスクグループの木（`TaskGroup.showMode`、`_assets/fig-erd-detail.md` の `AT-153`）だけは、保存する値でも原稿に置く。<br>原稿は `GRS` の中の 4 つの値で書く —— ファイルでの置き場は `spec-ch6-7.md` の 表 T-776 の `IMPS-2436` が持つ。<br>その領域は、出来事・状態遷移表・状態遷移図・状態の一覧と、ガードの名の型・ガードごとの判定・遷移表の定数だけを生成する。<br>判定は 1 つの入力（升が木の状態を決めるタスクグループ —— 根の升では無い ——、出来事が運ぶ値、式が呼ぶ名の付いた関数）を受け、遷移の関数は升のガードの名でその表から引く | 状態の型（`erd.json` の列挙が持ち、原稿の状態のキーはその値と同じ並びとする）、根の値、`step`（値は書き込みの唯一の経路で書き換わる —— 表 T-249 の `SF-10`） |
 
 第 1 領域（画面の値）の出来事・ステートマシン・状態遷移表を `_assets/tbl-state-machines.md` の 表 T-280 に、状態遷移を 図 F-026 に示す。  
 第 2 領域（通知）の出来事・ステートマシン・状態遷移表を同じファイルの 表 T-286 に、状態遷移を 図 F-029 に示す。  
@@ -963,6 +963,31 @@ Separate bills risk omissions. Manual premiums complicate entry and may disappea
 - 4 — 「作業時間と費用は、標準単価・割り当て率・実績作業時間から簡易的に計算した値を出力します。特に、タスクへの途中参加・休日出勤・残業の計算は、他のソフトと異なる場合があります。詳細はヘルプを参照してください。」 / “Work and costs are exported as simplified calculations from the standard rate, assignment percentage, and actual work. The results may differ from other software, especially for assignees who join a task midway, holiday work, and overtime. See Help for details.”
 - 8 — 「進行中のタスクの実績最終日は、他のソフトの自動スケジュール機能で、次の稼働日の朝まで移動する場合があります。実績作業時間と実績費用も、少し変わる場合があります。」 / “Automatic scheduling in other software may move the Actual Stop of a task in progress to as late as the morning of the next working day. The actual work and actual cost may also change slightly.”
 - 10 — 「作業時間（実績と残りの合計）が 0 時間の担当は、そのタスクの担当として出力しません。担当名は、担当の一覧にだけ出力します。実績作業時間が空白の担当は、GRS が計算した作業時間で出力します。GRS の中の担当は変わりません。」 / “Assignees whose total work (actual plus remaining) is 0 hours are not exported as assignees of the task. The names of these assignees appear only in the resource list. Assignees with blank actual work are exported with the work that GRS calculates. The assignees in GRS do not change.”
+
+ADR-007 — GRS JSON のタスクグループの木と、行の見え方の置き場 / The task group tree and the row settings in GRS JSON
+
+**Context** —— ファイルは、タスクグループの上下を `parentTaskGroupId` と `siblingIndex` と配列の並びの 3 つで表し、3 つは食い違うことができた。  
+折りたたみと高さは日程のデータの中にあり、行を折りたたむだけで日程が変わった扱いになった。  
+遅延診断の許す日数は、診断の結果を変えるのに、見せ方の設定の中にあった。  
+編集できる人を限ったタスクグループでも、並べ替えと折りたたみは許すので、並びと見え方を `taskGroups` の要素の中に持つと、編集できない人の操作で要素が変わった。
+
+A file stated the order of the task groups three times, and the three could disagree. Folding a row counted as a change of the schedule. The Delay Diagnosis tolerance changed the diagnosis but sat among the display settings. Arranging and folding are allowed even on a task group that a person cannot edit, so order and display settings inside the task group changed data that the person could not edit.
+
+**Decision** —— 持ち主は「データ構造として綺麗」と述べ、ID だけの入れ子の木 `taskGroupTree` と、行ごとの指定の表 `taskGroupDisplaySettings` を選んだ（BGQA185 の問 1）。  
+ファイルは順番を書いた順だけで持ち、指定が無いことをキーの無いことだけで表す。  
+`delayDiagnosisSettings` は `scheduleData` に置く（BGQA185 の問 2）。  
+GRS の中の形と命令の引数は変えず、読むときと書くときに換える。
+
+The owner chose a nested tree of ids and a list of row settings. A file states the order once, and an absent key is the only way to say that nobody chose a setting. GRS keeps its own shape and the command arguments, and converts on reading and writing.
+
+**Status** —— `Accepted`。
+
+**Consequences** —— AI と人は、ファイルの上下を木だけで読める。  
+木の書き間違いを GRS は推測で直さず、ID を告げて断る。  
+古いファイルは変換のページで換える。  
+AI は読むときに木を見て、書くときに親の ID と 0 からの位置を渡すので、`readDocument` の説明が対応を書く。
+
+Readers see the structure in one place. GRS refuses a broken tree and names the id. The converter page converts older files. AI clients read a tree and send a parent id and a position, so the description of `readDocument` maps one to the other.
 
 **描かなかった図と、描かなかった理由を 表 T-072 に示す。**
 

@@ -72,7 +72,7 @@ export function editCalendar(document: Document, command: CalendarCommand): Edit
   const project = placed.project === NO_PROJECT ? undefined : placed.project
   const written = withScheduleData(document, { ...placed, project })
   if (placed.calendars === held.calendars) return acceptedEdit(written)
-  const report: EditReport = { recountedTaskUids: changedActualToPlannedDurationPercentTaskUids(data, written.scheduleData) }
+  const report: Partial<EditReport> = { recountedTaskUids: changedActualToPlannedDurationPercentTaskUids(data, written.scheduleData) }
   return acceptedEdit(written, report)
 }
 

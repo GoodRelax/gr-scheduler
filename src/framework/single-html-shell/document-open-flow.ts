@@ -52,8 +52,7 @@ import {
   type ExchangeFormat,
   type FormatMismatch,
   type RefusedIntake,
-  type UnreadableMspdi,
-  type UnusableMspdiValue,
+  type UnreadableFile,
 } from '../../adapter/document-codec/document-codec'
 import { openDocumentFile, type FileStore, type OpenRoute } from '../../adapter/file-gateway/file-gateway'
 import {
@@ -64,7 +63,7 @@ import {
   type InsertedValues,
   type OffsetDateValueTold,
 } from '../../adapter/screen-renderer/screen-renderer'
-import type { FrameValues, HandedImport, ReopenApplied, ReopenPermission } from './frame-loop'
+import type { FrameValues, HandedImport, ImportRefusals, ReopenApplied, ReopenPermission } from './frame-loop'
 import { EDITED_BY_SCREEN, forgetReplacedDocument, HISTORY_LIMITS } from './document-write-gate'
 import { readInstantOfWrite, readSystemStandardTimeZone } from './clock-readers'
 import { areReferencesRemoved, askedMergeAnswers, keptForOpening, reportedReferencesOf, withBaselineAnswer, withReferences } from './outcome-notifications-and-questions'
@@ -92,6 +91,8 @@ import {
   askingOpeningFlow,
   baselineChoiceRefusalOf,
   incomingWithBaselineChoice,
+  withNewTaskGroupIds,
+  viewsOnNewTaskGroupIds,
   OPEN_AS_QUESTION,
   type DocumentFileFlow,
   type DocumentFileFlowHands,
@@ -113,24 +114,6 @@ export function tellOpenedReading(hands: Pick<DocumentFileFlowHands, 'raiseNotif
   if (reading.isNewerFormat) hands.raiseNotification('RS-63', null)
   const removed = openChoice === 'baseline' ? 0 : reading.removedLeaderLines ?? 0
   if (removed > 0) hands.raiseNotification('RS-110', removed)
-}
-
-// Spec: IMPS-2108, RS-109, RS-140
-// Why: a raised notification carries a reason and a count only, so the value and the ring's names stand here for the words to read.
-/** @purity non-pure */
-export function unusableMspdiValueHoldOf() {
-  let told: UnusableMspdiValue | null = null
-  let ring: readonly (string | null)[] | null = null
-  return {
-    /** @purity semi-pure-mutable */
-    readUnusableMspdiValue: (): UnusableMspdiValue | null => told,
-    /** @purity non-pure */
-    noteUnusableMspdiValue: (value: UnusableMspdiValue): void => void (told = value),
-    /** @purity semi-pure-mutable */
-    readLoopTaskNames: (): readonly (string | null)[] | null => ring,
-    /** @purity non-pure */
-    noteLoopTaskNames: (names: readonly (string | null)[]): void => void (ring = names),
-  }
 }
 
 const OFFSET_DATES_CONVERTED_REASON: Extract<NotificationReason, 'RS-112'> = 'RS-112'
@@ -273,12 +256,12 @@ function importedFormatOf(format: ExchangeFormat): ImportedFormat {
 /** @purity non-pure */
 function acceptedIntake(
   hands: Pick<DocumentFileFlowHands, 'raiseNotification'>,
-  flow: Pick<OpeningFlow, 'noteUnusableMspdiValue' | 'noteLoopTaskNames'>,
-  decoded: DecodedIntake | RefusedIntake | UnreadableMspdi | BrokenIntake,
+  flow: Pick<OpeningFlow, 'noteUnusableMspdiValue' | 'noteLoopTaskNames' | 'noteRefusedTaskGroupIds'>,
+  decoded: DecodedIntake | RefusedIntake | UnreadableFile | BrokenIntake,
 ): DecodedIntake | BrokenIntake | null {
   if ('unlistedFaultCount' in decoded) {
     if (decoded.loopTaskNames !== undefined) flow.noteLoopTaskNames(decoded.loopTaskNames)
-    tellImportRefusals(hands, decoded.structureRefusals)
+    tellImportRefusals(hands, decoded.structureRefusals, flow)
     tellUnlisted(hands, decoded.unlistedFaultCount)
     return null
   }
@@ -288,7 +271,7 @@ function acceptedIntake(
   return null
 }
 
-type OpeningFlow = Pick<DocumentFileFlow, 'askHowToOpen' | 'askWhichFileToTakeFrom' | 'askWhetherToLeaveOutBrokenSpots' | 'askWhetherToTakeMspdiBaseline' | 'askWhetherToRemoveMissingReferences' | 'noteFileOpened' | 'forgetOpenedFile' | 'noteUnusableMspdiValue' | 'noteLoopTaskNames'>
+type OpeningFlow = Pick<DocumentFileFlow, 'askHowToOpen' | 'askWhichFileToTakeFrom' | 'askWhetherToLeaveOutBrokenSpots' | 'askWhetherToTakeMspdiBaseline' | 'askWhetherToRemoveMissingReferences' | 'noteFileOpened' | 'forgetOpenedFile' | 'noteUnusableMspdiValue' | 'noteLoopTaskNames' | 'noteRefusedTaskGroupIds'>
 
 const DOCUMENT_FORMAT_OF: { readonly [F in ImportedFormat]: FileFlowDocumentFormat } = { grsJson: 'IO-2', mspdi: 'IO-1' }
 
@@ -327,16 +310,24 @@ function applyingReadingOf(decoded: DecodedIntake): ApplyingReading {
   return { isNewerFormat, removedLeaderLines, exceptionDaysWithUnreadTimes, skippedPredecessorLinks, removedParentReferences, skippedBaselines }
 }
 
+// Why: one notification tells a rule, and its words name one task group, so the first place found is the one named.
+/** @purity pure */
+function firstTaskGroupIdByRule(refusals: readonly { readonly rule: string; readonly taskGroupId?: string }[]): ReadonlyMap<string, string> {
+  const named = refusals.flatMap(({ rule, taskGroupId }) => (taskGroupId === undefined ? [] : [[rule, taskGroupId] as const]))
+  return new Map(named.reverse())
+}
+
 // Spec: FR-076, T-220, NT-3, NT-1, IMPS-1134, IMPS-1135
 // Why: a rule that is no row of table T-220 has no words of its own, so it falls to RS-15.
 /** @purity non-pure */
 function tellImportRefusals(
   hands: Pick<DocumentFileFlowHands, 'raiseNotification'>,
-  refusals: readonly { readonly rule: string; readonly loopTaskNames?: readonly (string | null)[] }[],
-  flow?: Pick<OpeningFlow, 'noteLoopTaskNames'>,
+  refusals: readonly { readonly rule: string; readonly loopTaskNames?: readonly (string | null)[]; readonly taskGroupId?: string }[],
+  flow?: Pick<OpeningFlow, 'noteLoopTaskNames' | 'noteRefusedTaskGroupIds'>,
 ): void {
   const ring = refusals.flatMap(/** @purity pure */ (one) => one.loopTaskNames ?? [])
   if (flow !== undefined && ring.length > 0) flow.noteLoopTaskNames(ring)
+  flow?.noteRefusedTaskGroupIds(firstTaskGroupIdByRule(refusals))
   for (const [row, count] of notificationCountsOfImportRefusals(refusals)) hands.raiseNotification(row, count > 1 ? count : null)
 }
 
@@ -477,6 +468,7 @@ export async function openDocumentIntoHold(
   newer = withReferences(newer, kept.references)
   if (!kept.verdict.ok) {
     tellImportRefusals(outer, kept.verdict.refusals, flow)
+    handed?.onRefused(kept.verdict.refusals)
     return false
   }
 
@@ -608,7 +600,7 @@ function withSystemTimeZone(document: Document): Document {
   return { ...document, scheduleData: { ...document.scheduleData, scheduleDataTimeZone: { utcOffset } } }
 }
 
-// Spec: OP-12, IMPS-764
+// Spec: OP-12, IMPS-764, IMPS-2450
 // Why: the format judged, the text decoded in the zone it is read in, and the file as read in -- for every road that reads a file.
 /** @purity semi-pure-mutable */
 function fileReadingOf(file: { readonly fileName: string; readonly text: string; readonly byteLength: number }, current: Document) {
@@ -616,7 +608,9 @@ function fileReadingOf(file: { readonly fileName: string; readonly text: string;
   if (!reading.ok) return reading
   const zoned = reading.format === 'mspdi' ? withSystemTimeZone(current) : current
   const readIn = { format: importedFormatOf(reading.format), byteLength: file.byteLength, fileName: file.fileName }
-  return { ok: true as const, format: reading.format, decoded: decodedDocument(reading.format, file.text, zoned, OPENED_FILE_KNOWN), readIn }
+  const read = decodedDocument(reading.format, file.text, zoned, OPENED_FILE_KNOWN)
+  const decoded = reading.format === 'mspdi' ? withNewTaskGroupIds(read) : read
+  return { ok: true as const, format: reading.format, decoded, readIn }
 }
 
 type ReadTime = Pick<Extract<ReplacementCall, { readonly row: 'RD-4' }>, 'updatedAt'>
@@ -647,7 +641,7 @@ type HandedFirstReading = Pick<HandedImport, 'isNewerFormat'>
 
 // Why: a break before the replace is no cancel; the AI hears which one it was (BGQA122 Q8).
 // Spec: AV-4, OP-20
-type HandedTakeIn = boolean | { readonly applied: false; readonly broke: true }
+type HandedTakeIn = boolean | { readonly applied: false; readonly broke: true } | { readonly applied: false; readonly refusals: ImportRefusals }
 const IMPORT_BROKE: HandedTakeIn = Object.freeze({ applied: false, broke: true } as const)
 
 // Spec: AM-8, FR-022, FR-073, IMPS-904, IMPS-905, OP-20, IMPS-1057
@@ -664,6 +658,7 @@ export async function takeInHandedDocument(
   hands.sendToSession(AGENT_DOCUMENT_HANDED, null)
   if (hands.readSession() === before) return false
   let isReplaced = false
+  let refused: ImportRefusals = []
   const marking: DocumentFileFlowHands = {
     ...hands,
     replaceHeldDocument: (call, onReplaced) => hands.replaceHeldDocument(call, /** @purity non-pure */ () => {
@@ -679,8 +674,10 @@ export async function takeInHandedDocument(
       format: 'grsJson',
       byteLength: new TextEncoder().encode(handedText).length,
       isNewerFormat: firstReading?.isNewerFormat ?? (reread.ok && reread.formatVersion === 'newerThanKnown'),
+      /** @purity non-pure */
+      onRefused: (refusals) => void (refused = refusals),
     })
-    return applied
+    return refused.length === 0 ? applied : { applied: false, refusals: refused }
   } catch (error: unknown) {
     writePageLog('error', 'taking in a handed document broke', error)
     // Trap: by the mark holder.replace sets, as the AI may write during the question and a throwing deliver skips ok.
@@ -944,7 +941,7 @@ function replacedByReading(road: ReopenRoad, store: FileStore, read: ReadForReop
   waiting.release()
   applyReplacedDocument({ ...tally, hands: { ...tally.hands, raiseNotification: hands.raiseNotification } }, flow, store, [], applyingReadingOf(read.intake), read.readIn, converted)
   tellOpenedCalendar(hands, converted)
-  keepViewValues(hands, changedViews)
+  keepViewValues(hands, read.readIn.format === 'mspdi' ? viewsOnNewTaskGroupIds(changedViews, before, converted) : changedViews)
   return { isReplaced: true, openedFileName: read.readIn.fileName }
 }
 

@@ -3,6 +3,7 @@
 // @component DocumentCodec, layer Adapter (table T-062)
 // @purity    pure
 
+import type { ScheduleData } from '../../entity/document-model/schedule/schedule'
 import readOmissions from './mspdi-read-omissions.json'
 import { integerColumn, TASKS_ELEMENT, textColumn } from './mspdi-codec'
 import type { XmlElement } from './mspdi-xml'
@@ -116,6 +117,73 @@ export function costFieldsOf(definitions: readonly XmlElement[]): CostFieldTests
     return fieldId !== null && costFieldIds.has(fieldId)
   }
   return { isCostDefinition: (element) => costDefinitions.has(element), isCostFieldValue }
+}
+
+type Elements = CarriedRow['mspdiElement']
+type HeldRow = Partial<Pick<NonNullable<ScheduleData['tasks']>[number], 'grs'>>
+type CarriedRow = NonNullable<ScheduleData['passthroughTasks']>[number]
+
+const GUID_RULES = readOmissions.omittedElements.filter(({ elementPath, rowScope }) => rowScope === 'everyRow' && /guid$/i.test(elementPath))
+
+const HELD_ENTITY_OF_LIST: ReadonlyMap<string, string> = new Map(
+  [['calendars', 'Calendar'], ['tasks', 'Task'], ['resources', 'Resource'], ['assignments', 'Assignment']],
+)
+const CARRIED_ENTITY_OF_LIST: ReadonlyMap<string, string> = new Map(
+  [['passthroughCalendars', 'Calendar'], ['passthroughTasks', 'Task'], ['passthroughResources', 'Resource'], ['passthroughAssignments', 'Assignment']],
+)
+
+// Why: an element that the drop empties stays as the text of an empty element, as the MSPDI reader holds it.
+/** @purity pure */
+function withoutElementAt(value: unknown, path: readonly string[]): unknown {
+  if (Array.isArray(value)) return value.map((item) => withoutElementAt(item, path))
+  const [name, ...rest] = path
+  if (name === undefined || typeof value !== 'object' || value === null || !Object.hasOwn(value, name)) return value
+  const { [name]: child, ...others } = value as Readonly<Record<string, unknown>>
+  if (rest.length > 0) return { ...value, [name]: withoutElementAt(child, rest) }
+  return Object.keys(others).length === 0 ? '' : others
+}
+
+/** @purity pure */
+function withoutGuidsOf(entity: string, elements: Elements): Elements | undefined {
+  const kept = GUID_RULES.filter((rule) => rule.entity === entity)
+    .reduce<unknown>((held, { elementPath }) => withoutElementAt(held, elementPath.split('/')), elements)
+  return kept === '' ? undefined : kept as Elements
+}
+
+// Why: the schema keeps no empty passthrough and no empty grs, so each goes once a GUID was all it held.
+/** @purity pure */
+function heldWithoutGuids(entity: string, row: HeldRow): HeldRow {
+  const { grs, ...columns } = row
+  if (grs?.passthrough === undefined) return row
+  const { passthrough, ...settings } = grs
+  const kept = withoutGuidsOf(entity, passthrough)
+  if (kept !== undefined) return { ...columns, grs: { ...settings, passthrough: kept } }
+  return Object.keys(settings).length > 0 ? { ...columns, grs: settings } : columns
+}
+
+// Why: GRS JSON holds no carried row without a child, so a row that held GUIDs alone goes with the GUIDs.
+/** @purity pure */
+function carriedWithoutGuids(entity: string, row: CarriedRow): CarriedRow[] {
+  const mspdiElement = withoutGuidsOf(entity, row.mspdiElement)
+  return mspdiElement === undefined ? [] : [{ ...row, mspdiElement }]
+}
+
+// Spec: IMPS-2451, EX-62
+// Why: a GUID can hold the MAC address of the computer that made the file, so both roads in and the road out to MSPDI pass here.
+// Trap: the GUIDs that tie a custom field to its choices point at each other, so the manuscript does not list those GUIDs.
+/** @purity pure */
+export function withoutMsProjectGuids(scheduleData: ScheduleData): ScheduleData {
+  const entries = Object.entries(scheduleData).flatMap(/** @purity pure */ ([key, value]): [string, unknown][] => {
+    if (value === undefined) return []
+    if (key === 'project') return [[key, heldWithoutGuids('Project', value as HeldRow)]]
+    const heldEntity = HELD_ENTITY_OF_LIST.get(key)
+    if (heldEntity !== undefined) return [[key, (value as readonly HeldRow[]).map((row) => heldWithoutGuids(heldEntity, row))]]
+    const carriedEntity = CARRIED_ENTITY_OF_LIST.get(key)
+    if (carriedEntity === undefined) return [[key, value]]
+    const rows = (value as readonly CarriedRow[]).flatMap((row) => carriedWithoutGuids(carriedEntity, row))
+    return rows.length === 0 ? [] : [[key, rows]]
+  })
+  return Object.fromEntries(entries) as unknown as ScheduleData
 }
 
 // Spec: EX-52

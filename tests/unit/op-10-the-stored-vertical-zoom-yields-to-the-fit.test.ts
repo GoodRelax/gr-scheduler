@@ -14,6 +14,7 @@ import {
 import { regionsFromScreen, type ScreenEnvironment } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import type { FrameEnvironment } from '../../src/framework/single-html-shell/frame-loop'
 import { heldViewPlaceOf } from '../../src/framework/single-html-shell/view-place'
+import { heldDocumentOf } from '../fixtures/grs-json-file-document'
 
 type Loose = Record<string, any>
 
@@ -22,9 +23,9 @@ const REQUIREMENTS = readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-req
 const OP_10_THE_ZOOM_YIELDS =
   'このとき、`GRS` は、保存された縦のズーム（`_assets/tbl-settings.md` の `S-628`）も、全体表示の選ぶ値に譲ること。'
 
-const TEMPLATE = JSON.parse(
+const TEMPLATE = heldDocumentOf(JSON.parse(
   readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as Loose
+)) as Loose
 
 const ENVIRONMENT: ScreenEnvironment = {
   width: 1600,

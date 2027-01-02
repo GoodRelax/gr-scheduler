@@ -4,6 +4,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 
 import { mspdiText } from './codex-uat-codec-stage'
 import { documentOf, FINISH, openedStage, standInFile, START } from './codex-uat-stage'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 
 afterEach(() => { vi.unstubAllGlobals() })
 
@@ -12,7 +13,7 @@ it('UAT saveload F3: replacing with a handed document asks for a save destinatio
   const stage = await openedStage('B.json')
   const originalText = stage.original.text()
   const answer = await stage.api.importDocument({
-    document: documentOf('B', { uid: 20, start: START, finish: FINISH }),
+    document: grsJsonFileOf(documentOf('B', { uid: 20, start: START, finish: FINISH })) as never,
   })
   expect(answer).toMatchObject({ isAccepted: true, pendingQuestion: 'openAsQuestion' })
   await stage.flush()

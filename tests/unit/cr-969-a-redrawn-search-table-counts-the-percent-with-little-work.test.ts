@@ -15,10 +15,11 @@ import {
   type SessionEvent,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { actualToPlannedDurationPercentCounterOf } from '../../src/use-case/edit-document/edit-document'
+import { heldDocumentOf } from '../fixtures/grs-json-file-document'
 
-const TEMPLATE = (JSON.parse(
+const TEMPLATE = (heldDocumentOf(JSON.parse(
   readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as { readonly scheduleData: ScheduleData }).scheduleData
+)) as { readonly scheduleData: ScheduleData }).scheduleData
 
 const TASK_COUNT = 50
 const CANVAS = { x: 0, y: 56, width: 1000, height: 600 }

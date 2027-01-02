@@ -13,8 +13,8 @@ import { commentBoxesReleasedFrom, NO_DRAWN_TIPS, type DrawnTipLanePercents } fr
 import { documentWithTableWindowsKept } from './edit-document-settings'
 import { createTaskGroup } from './task-group-naming'
 import { editTaskGroupFields } from './task-group-look'
-import { setTaskGroupShowMode, setTaskGroupShowModesToAutomaticExceptHidden, showModeButtonPressed } from './task-group-folding'
-import { moveTaskGroup, reorderTaskGroupSiblings, taskReparentedFromOutside, withCopiesAfterSource } from './task-group-order'
+import { setTaskGroupShowMode, setTaskGroupShowModesToAutomaticExceptHidden, showModeButtonPressed, withShowMode } from './task-group-folding'
+import { moveTaskGroup, reorderTaskGroupSiblings, withCopiesAfterSource } from './task-group-order'
 import { pastedCopyOf } from './task-plan-actual'
 import { copiedTask, newlyIssuedUidsOf, withInferredCopyParents } from './task-paste'
 
@@ -147,14 +147,6 @@ function landingTaskGroupIdsOf({ tasks }: EditLists, command: DocumentCommand): 
     .map((task) => command.placement?.taskGroupIdBySourceTaskUid[task.uid] ?? task.grs.taskGroupId)
 }
 
-// Why: only an agent is refused another parent task through a foreign task group (FR-111).
-/** @purity pure */
-function taskUidsWrittenAroundTheTask(schedule: ScheduleData, command: DocumentCommand): readonly number[] {
-  if (command.type !== 'moveTaskGroup') return []
-  const task = taskReparentedFromOutside(schedule, command)
-  return task === null ? [] : [task.uid]
-}
-
 // Why: the height stays free (GP-1).
 /** @purity pure */
 function isGuardedLookTouched(command: TaskGroupCommandOf<'editTaskGroup'>): boolean {
@@ -163,13 +155,13 @@ function isGuardedLookTouched(command: TaskGroupCommandOf<'editTaskGroup'>): boo
 }
 
 /** @purity pure */
-function hasReadOnlyTarget(schedule: ScheduleData, command: DocumentCommand, isAgent: boolean): boolean {
+function hasReadOnlyTarget(schedule: ScheduleData, command: DocumentCommand): boolean {
   const readOnlyIds = readOnlyTaskGroupIdsOf(schedule)
   if (readOnlyIds.size === 0) return false
   if (command.type === 'editTaskGroup') return readOnlyIds.has(command.taskGroupId) && isGuardedLookTouched(command)
   const lists = listsOf(schedule)
   if (landingTaskGroupIdsOf(lists, command).some((id) => readOnlyIds.has(id))) return true
-  const written = new Set([...writtenTaskUidsOf(lists, command), ...(isAgent ? taskUidsWrittenAroundTheTask(schedule, command) : [])])
+  const written = new Set(writtenTaskUidsOf(lists, command))
   return written.size > 0 && lists.tasks.some((task) => written.has(task.uid) && readOnlyIds.has(task.grs.taskGroupId))
 }
 
@@ -182,8 +174,8 @@ export type EditorGroupRefusalReason = (typeof READ_ONLY_TASK_GROUP_REFUSAL)['re
 
 // Spec: GP-1, GP-7, IMPS-1994
 /** @purity pure */
-export function editorGroupRefusalOf(schedule: ScheduleData, command: DocumentCommand, isAgent: boolean): Refusal | null {
-  if (!hasReadOnlyTarget(schedule, command, isAgent)) return null
+export function editorGroupRefusalOf(schedule: ScheduleData, command: DocumentCommand): Refusal | null {
+  if (!hasReadOnlyTarget(schedule, command)) return null
   return reject(command.type, 'GP-1', READ_ONLY_TASK_GROUP_REFUSAL.what, READ_ONLY_TASK_GROUP_REFUSAL.reason)
 }
 
@@ -302,7 +294,7 @@ function copiedTaskGroupOf(
   const heldParentId = taskGroup.parentTaskGroupId
   const parentId = isRoot || heldParentId === undefined ? command.parentTaskGroupId : (idOf.get(heldParentId) ?? heldParentId)
   const placed = withOptional({ ...taskGroup, id: idOf.get(taskGroup.id) as string }, 'parentTaskGroupId', parentId)
-  const shown = isRoot ? withOptional(placed, 'showMode', command.showMode) : placed
+  const shown = isRoot ? withShowMode(placed, command.showMode) : placed
   const representative = taskGroup.representativeTaskUid
   return withOptional(shown, 'representativeTaskUid', representative === undefined ? undefined : uidOf.get(representative))
 }

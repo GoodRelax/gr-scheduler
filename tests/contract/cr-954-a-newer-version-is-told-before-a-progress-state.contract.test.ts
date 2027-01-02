@@ -25,7 +25,7 @@ function conflicted(version: string, isKeyUnknown = false): string {
   root['grsJsonVersion'] = version
   const tasks = root['scheduleData'].tasks as Loose[]
   const first = tasks[0]!
-  if (isKeyUnknown) tasks.push({ ...structuredClone(first), uid: first['uid'] + 1, siblingIndex: 1, [UNKNOWN_KEY]: 1 })
+  if (isKeyUnknown) tasks.push({ ...structuredClone(first), uid: first['uid'] + 1, [UNKNOWN_KEY]: 1 })
   Object.assign(first, { name: TESTED, actualFinish: '2026-04-10T17:00:00' })
   return JSON.stringify(root)
 }

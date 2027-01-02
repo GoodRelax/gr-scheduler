@@ -48,6 +48,7 @@ function alphaDocumentOf(taskFields: readonly Fields[]) {
 }
 
 const ROW_LISTS = {
+  Calendar: ['calendars', 'passthroughCalendars'],
   Task: ['tasks', 'passthroughTasks'],
   Resource: ['resources', 'passthroughResources'],
   Assignment: ['assignments', 'passthroughAssignments'],
@@ -65,6 +66,7 @@ const ROW_OMISSIONS = OMISSIONS.filter(
   (omission): omission is Omission & { readonly entity: RowEntity } => omission.entity !== 'Project',
 )
 const HELD_ROWS = {
+  Calendar: { uid: 1, isBaseCalendar: true },
   Task: { uid: 2 },
   Resource: { uid: 8 },
   Assignment: { uid: 20, taskUid: 2, resourceUid: 8 },
@@ -122,7 +124,7 @@ it.each(OMISSIONS.filter(({ entity }) => entity === 'Project'))('applies $rowSco
   const isCostField = rowScope === 'costFieldOnly'
   const original = isCostField
     ? fieldsAt(definitionPath, [{ ...COST_DEFINITION, ...valueList }, textDefinition])
-    : fieldsAt(path, FINISH)
+    : definitionPath.length === 0 ? fieldsAt(path, FINISH) : fieldsAt(definitionPath, { ...TEXT_DEFINITION, ...fieldsAt(path.slice(-1), FINISH) })
   const result = convertSemver1ToSemver2({
     grsJsonVersion: '1.1.0',
     scheduleData: { project: { grs: { passthrough: original } } },
@@ -131,7 +133,7 @@ it.each(OMISSIONS.filter(({ entity }) => entity === 'Project'))('applies $rowSco
   if (!result.ok) throw new Error(result.message)
   expect(result.doc).toHaveProperty('scheduleData.project', isCostField
     ? { grs: { passthrough: fieldsAt(definitionPath, [COST_DEFINITION, textDefinition]) } }
-    : {})
+    : definitionPath.length === 0 ? {} : { grs: { passthrough: fieldsAt(definitionPath, TEXT_DEFINITION) } })
 })
 
 // Spec: JCR-32, IMPS-878, DF-3
@@ -153,6 +155,7 @@ it.each(ROW_OMISSIONS.filter(({ rowScope }) => rowScope === 'everyRow'))('omits 
           { name: entity, ordinal: 0, fields: { UID: CARRIED_UID, ...fields }, children },
         ],
       },
+      calendars: [{ ...HELD_ROWS.Calendar, ...(entity === 'Calendar' ? rowCarry : {}) }],
       resources: [{ ...HELD_ROWS.Resource, ...(entity === 'Resource' ? rowCarry : {}) }],
       assignments: [{ ...HELD_ROWS.Assignment, ...(entity === 'Assignment' ? rowCarry : {}) }],
     },

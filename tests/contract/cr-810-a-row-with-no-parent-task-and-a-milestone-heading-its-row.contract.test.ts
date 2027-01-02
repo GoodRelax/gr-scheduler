@@ -13,6 +13,7 @@ import {
   type DelayFixCheck,
   type FixProposalRow as DelayFixRow,
 } from '../../src/entity/document-model/schedule/schedule'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 import { BUILT_VERSION, TEMPLATE } from './cr-731-stage'
 import { causeRowOfName, findingReasonRowOfName, markRowOfName } from './cr-919-rows-of-names'
 
@@ -99,7 +100,7 @@ function documentOf(groups: readonly GroupSpec[], tasks: readonly TaskSpec[]): D
       baselineTasks: undefined,
     },
   }
-  const opened = documentFromJson(JSON.stringify(raw), BUILT_VERSION)
+  const opened = documentFromJson(JSON.stringify(grsJsonFileOf(raw)), BUILT_VERSION)
   if (!opened.ok) throw new Error(`the bench document is refused: ${JSON.stringify(opened.faults)}`)
   return opened.document
 }

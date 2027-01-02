@@ -43,6 +43,7 @@ import {
   whatWasDrawn,
   type Stage as DrawnStage,
 } from '../fixtures/fake-browser'
+import { heldDocumentOf } from '../fixtures/grs-json-file-document'
 import { bare, specTable, unbroken } from './spec-table'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
@@ -266,9 +267,9 @@ const ESCAPE = keyOf(KEY.escape)
 // so the y and n keys of NT-7 arrive as Y and N.
 const KEY_N = 'N'
 
-const TEMPLATE = JSON.parse(
+const TEMPLATE = heldDocumentOf(JSON.parse(
   readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as Document
+)) as Document
 
 const firstTaskUid = (document: Document): number => Number(document.scheduleData.tasks?.[0]?.uid)
 

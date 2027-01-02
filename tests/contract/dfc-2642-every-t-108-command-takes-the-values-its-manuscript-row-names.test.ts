@@ -99,9 +99,19 @@ const resolved = (node: any): any => {
   return at
 }
 
+// Spec: IMPS-2435, IMPS-2436
+// Why: a column whose onlyIn is memory is absent from the document schema, so erd.json alone holds its shape.
+const COLUMNS_ONLY_IN_MEMORY = new Map<string, any>(
+  (JSON.parse(readRepoFile(join(SPEC, '_source', 'erd.json'), 'utf8')).entities as any[]).flatMap((entity) =>
+    ((entity.columns ?? []) as any[]).filter((one) => one.onlyIn === 'memory').map((one) => [`${entity.name}.${one.name}`, one.schema] as const),
+  ),
+)
+
 const schemaOfAt = (id: string): any => {
   const where = COLUMN_OF_AT.get(id)
   if (where === undefined) throw new Error(`table T-058 has no row ${id}`)
+  const onlyInMemory = COLUMNS_ONLY_IN_MEMORY.get(`${where.entity}.${where.column}`)
+  if (onlyInMemory !== undefined) return onlyInMemory
   const column = where.column
     .split('.')
     .reduce((held: any, part: string) => resolved(held)?.properties?.[part], entityNode(where.entity))

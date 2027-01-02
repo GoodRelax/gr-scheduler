@@ -121,16 +121,17 @@ describe('IMPS-2109 -- a file a person opens loses only the Leader Line that poi
     const root = rootWith([LOST_TASK], (data) => {
       delete data.project.startDate
       const [first] = data.tasks
-      data.tasks.push({ ...first, uid: 12, start: '2026-04-03T10:00:00', siblingIndex: 1 })
+      data.tasks.push({ ...first, uid: 12, start: '2026-04-03T10:00:00' })
     })
     const built = await opened('lost.json', bytesOf(root))
     expect(boxesOf(built)[0]).toMatchObject(atHead('2026-04-03'))
   })
 
-  it('Given task groups in another order than the tree When the line is removed Then the first top task group by siblingIndex holds the point', () => {
+  it('Given task groups in another order than the tree When the line is removed Then the first top task group of taskGroupTree holds the point', () => {
     const root = rootWith([LOST_TASK], (data) => {
       const [group] = data.taskGroups
-      data.taskGroups = [{ ...group, id: LOST_ID, name: 'second', siblingIndex: 1 }, group]
+      data.taskGroups = [{ ...group, id: LOST_ID, name: 'second' }, group]
+      data.taskGroupTree = [{ taskGroupId: THERE_TASK_GROUP }, { taskGroupId: LOST_ID }]
     })
     const { document } = withLostLeaderLinesRemoved(documentOf(root))
     expect(document.scheduleData.commentBoxes?.[0]).toMatchObject(atHead('2026-04-02'))
@@ -139,7 +140,8 @@ describe('IMPS-2109 -- a file a person opens loses only the Leader Line that poi
   it('Given a child task group stands first in the list When the line is removed Then a top task group holds the point', () => {
     const root = rootWith([LOST_TASK], (data) => {
       const [group] = data.taskGroups
-      data.taskGroups = [{ ...group, id: LOST_ID, name: 'child', siblingIndex: 0, parentTaskGroupId: THERE_TASK_GROUP }, group]
+      data.taskGroups = [{ ...group, id: LOST_ID, name: 'child' }, group]
+      data.taskGroupTree = [{ taskGroupId: THERE_TASK_GROUP, children: [{ taskGroupId: LOST_ID }] }]
     })
     const { document } = withLostLeaderLinesRemoved(documentOf(root))
     expect(document.scheduleData.commentBoxes?.[0]).toMatchObject(atHead('2026-04-02'))

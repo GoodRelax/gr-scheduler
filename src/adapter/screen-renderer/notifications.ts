@@ -673,9 +673,17 @@ function mspdiValueNamedText(word: string, unusable: ScreenViewReadings['unusabl
   return word.split('{element}').join(unusable.element).split('{value}').join(unusable.value)
 }
 
+const TASK_GROUP_ID_SLOT = '{taskGroupId}'
+
+/** @purity pure */
+function taskGroupIdNamedText(word: string, taskGroupId: string | undefined): string {
+  return taskGroupId === undefined ? word : word.split(TASK_GROUP_ID_SLOT).join(taskGroupId)
+}
+
 // Spec: NT-3, IMPS-2033, RS-98, JDG-4568
 /** @purity pure */
 function countedText(word: string, affectedCount: number | null): Pick<Notification, 'text' | 'affectedCount'> {
+  if (word.includes(TASK_GROUP_ID_SLOT)) return { text: word, affectedCount: null }
   if (affectedCount === null || !word.includes(COUNT_SLOT)) return { text: word, affectedCount }
   return { text: word.split(COUNT_SLOT).join(String(affectedCount)), affectedCount: null }
 }
@@ -699,7 +707,6 @@ function loopTaskLines(reason: string, names: ScreenViewReadings['loopTaskNames'
   return names.map(/** @purity pure */ (name) => filledOnce(lineWordOf(reason, 'line', language), { taskName: shownNameOf(name, language) }))
 }
 
-// Spec: MG-21
 const SHOWN_MERGE_ITEMS = 10
 
 // Spec: MG-21, RS-147
@@ -716,10 +723,54 @@ function mergeItemLines(reason: string, items: ScreenViewReadings['refusedMergeI
   return more === 0 ? lines : [...lines, filledOnce(lineWordOf(reason, 'lineMore', language), { count: String(more) })]
 }
 
+const KEPT_PARENT_TASK_REASON = 'RS-150'
+
+// Spec: HM-13, RS-150
+// Why: the names as they stood at the move; the last one is the task moved last, and a null parentTask is a task without a parent.
+interface KeptParentTaskTold {
+  readonly taskUid: number
+  readonly taskName: string | null
+  readonly taskGroupName: string | null
+  readonly parentTask: { readonly name: string | null } | null
+}
+
+export interface KeptParentTaskReadings {
+  readonly keptParentTasks?: readonly KeptParentTaskTold[] | undefined
+}
+
+// Spec: HM-13, RS-150, SQ-1
 /** @purity pure */
-function toldNotification(raised: RaisedNotification, language: DisplayLanguage, readings: Pick<ScreenViewReadings, 'relayPageAddress' | 'unusableMspdiValue' | 'refusedSlopeLimit' | 'refusedMergeItems' | 'loopTaskNames'>): Notification {
+function keptParentTaskWords(reason: string, tasks: KeptParentTaskReadings['keptParentTasks'], language: DisplayLanguage): Pick<Notification, 'text' | 'nextSteps' | 'affectedCount'> | null {
+  const last = tasks?.[tasks.length - 1]
+  if (reason !== KEPT_PARENT_TASK_REASON || tasks === undefined || last === undefined) return null
+  const slots = {
+    taskGroupName: shownNameOf(last.taskGroupName, language),
+    taskName: shownNameOf(last.taskName, language),
+    parentTaskName: shownNameOf(last.parentTask?.name, language),
+    count: String(tasks.length - 1),
+  }
+  /** @purity pure */
+  const told = (text: string, nextStep: string) => ({
+    text: filledOnce(lineWordOf(reason, text, language), slots),
+    nextSteps: [filledOnce(lineWordOf(reason, nextStep, language), slots)],
+    affectedCount: null,
+  })
+  if (tasks.length > 2) return told('textMore', 'nextStepMore')
+  if (tasks.length === 2) return told('textOneMore', 'nextStepMore')
+  return last.parentTask === null ? told('textWithoutParent', 'nextStepWithoutParent') : told('text', 'nextStep')
+}
+
+// Spec: MG-23, RS-149, S-125
+/** @purity pure */
+function tooDeepNamedText(reason: string, word: string, taskGroup: ScreenViewReadings['tooDeepTaskGroup'], language: DisplayLanguage): string {
+  if (reason !== 'RS-149' || taskGroup == null) return word
+  return filledOnce(word, { taskGroupName: shownNameOf(taskGroup.name, language), maxDepth: String(SETTINGS_CONSTANTS.maxGroupDepth) })
+}
+
+/** @purity pure */
+function toldNotification(raised: RaisedNotification, language: DisplayLanguage, readings: Pick<ScreenViewReadings, 'keptParentTasks' | 'relayPageAddress' | 'unusableMspdiValue' | 'refusedSlopeLimit' | 'refusedMergeItems' | 'tooDeepTaskGroup' | 'loopTaskNames' | 'refusedTaskGroupIds'>): Notification {
   const relayPageAddress = readings.relayPageAddress ?? null
-  const nextStep = reasonWord(raised.reason, 'nextStep', language, relayPageAddress)
+  const nextStep = tooDeepNamedText(raised.reason, reasonWord(raised.reason, 'nextStep', language, relayPageAddress), readings.tooDeepTaskGroup, language)
   const link = reasonNextStepLink(raised.reason, language, relayPageAddress)
   const named = callerNamedText(reasonWord(raised.reason, 'text', language), raised.callerName ?? null, language)
   const counted = countedText(named, raised.affectedCount)
@@ -728,13 +779,14 @@ function toldNotification(raised: RaisedNotification, language: DisplayLanguage,
     mannerText: mannerText(raised.manner, language),
     ...reasonsHeadMark([raised], language),
     ...counted,
-    text: fieldLimitText(mspdiValueNamedText(counted.text, readings.unusableMspdiValue), raised),
+    text: tooDeepNamedText(raised.reason, fieldLimitText(mspdiValueNamedText(taskGroupIdNamedText(counted.text, readings.refusedTaskGroupIds?.get(raised.reason)), readings.unusableMspdiValue), raised), readings.tooDeepTaskGroup, language),
     nextSteps: [
       ...loopTaskLines(raised.reason, readings.loopTaskNames, language),
       ...mergeItemLines(raised.reason, readings.refusedMergeItems, language),
       ...slopeLimitLines(raised.reason, readings.refusedSlopeLimit, language),
       ...(nextStep === NO_WORDS ? NO_NEXT_STEPS : [nextStep]),
     ],
+    ...keptParentTaskWords(raised.reason, readings.keptParentTasks, language),
     ...(link === null ? {} : { nextStepLinks: [link] }),
     dismissText: dismissText(language),
     dismissKey: dismissKeyOf(raised),
@@ -821,6 +873,15 @@ function parentTaskChoiceOf(choice: ParentTaskChoice, language: DisplayLanguage,
     shownOnAnotherTaskGroupMark: NO_WORDS,
     at: choice.at,
   }
+}
+
+export interface RefusalReadings {
+  readonly unusableMspdiValue?: { readonly element: string; readonly value: string } | null | undefined
+  // Why: keyed by the row of table T-220 the notification tells.
+  readonly refusedTaskGroupIds?: ReadonlyMap<string, string> | undefined
+  readonly refusedSlopeLimit?: string | null | undefined
+  readonly refusedMergeItems?: readonly { readonly kind: 'taskGroup' | 'task'; readonly taskName?: string | null; readonly taskGroupName: string | null }[] | null | undefined
+  readonly tooDeepTaskGroup?: { readonly name: string | null } | null | undefined
 }
 
 // Spec: QN-30, IMPS-2320

@@ -2,6 +2,7 @@
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { grsJsonFileOf, heldDocumentOf } from '../fixtures/grs-json-file-document'
 
 export type Loose = Record<string, unknown>
 
@@ -38,7 +39,7 @@ const NAMES: Readonly<Record<number, string>> = { [ALPHA]: 'Alpha', [BRAVO]: 'Br
 
 /** @purity semi-pure-mutable */
 export function templateCopy(): Loose {
-  return JSON.parse(readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8')) as Loose
+  return heldDocumentOf(JSON.parse(readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'))) as Loose
 }
 
 const THEME = { type: 'theme' }
@@ -84,5 +85,5 @@ export function scheduleFixture(): Loose {
 export function documentText(settingsPart: Loose = {}, scheduleData: unknown = scheduleFixture()): string {
   const base = templateCopy()
   const settings = base['documentSettings'] as Loose
-  return JSON.stringify({ ...base, scheduleData, documentSettings: { ...settings, ...settingsPart } })
+  return JSON.stringify(grsJsonFileOf({ ...base, scheduleData, documentSettings: { ...settings, ...settingsPart } }))
 }

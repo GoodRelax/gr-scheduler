@@ -11,6 +11,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 import { ALPHA_SCHEMA_VERSION, convertAlphaToBeta } from '../../../tools/grs-json-converter/alpha-to-beta.mjs'
 import { convertEarlyBetaToSemver } from '../../../tools/grs-json-converter/early-beta-to-semver.mjs'
+import { relocateSettingsInSemver2 } from '../../../tools/grs-json-converter/relocate-settings-in-2.mjs'
 import { convertSemver1ToSemver2 } from '../../../tools/grs-json-converter/semver-1-to-2.mjs'
 import { betaOpenRefusals } from './beta-opens'
 
@@ -54,7 +55,9 @@ const semverOf = (earlyBeta: unknown): Obj => {
 const newestOf = (semver: unknown): { doc: Obj; notes: string[] } => {
   const result = convertSemver1ToSemver2(semver, NEWEST)
   if (!result.ok) throw new Error(`JCS-3 refuses: ${result.message}`)
-  return { doc: result.doc, notes: result.notes }
+  const relocated = relocateSettingsInSemver2(result.doc)
+  if (!relocated.ok) throw new Error(`JCS-4 refuses: ${relocated.message}`)
+  return { doc: relocated.doc, notes: [...result.notes, ...relocated.notes] }
 }
 const textOf = (doc: unknown): string => `${JSON.stringify(doc, null, 2)}\n`
 const expectedConversion = (alphaPath: string): { bytes: Buffer; notes: string[]; doc: Obj } => {
@@ -353,7 +356,10 @@ describe('JCR-26 / JCR-7 skipped', () => {
 
   it('JCR-26: the measuring fixture of the repository is skipped when its grsJsonVersion is the JCV-4 value', () => {
     const cwd = freshFolder()
-    cpSync(BETA_FIXTURE, join(cwd, 'measuring.json'))
+    const fixture = readJson(BETA_FIXTURE)
+    // Why: JCR-54; a file of the JCV-4 version is the newest one only with the places of CR-1003.
+    const placed = relocateSettingsInSemver2(fixture)
+    write(join(cwd, 'measuring.json'), textOf(placed.ok ? placed.doc : fixture))
     const fixtureVersion = readJson(BETA_FIXTURE).grsJsonVersion
     const r = run(['--out', 'out', 'measuring.json'], cwd)
     const p = parse(r.lines)

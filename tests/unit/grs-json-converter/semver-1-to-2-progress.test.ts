@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { documentFromJson } from '../../../src/adapter/document-codec/json-codec'
+import type { Document } from '../../../src/entity/document-model/document/document'
 import { convertedDateTimeOf, textOfInstant } from '../../../src/entity/document-model/schedule/calendar-day'
 import { progressStatus, type ScheduleData, type Task } from '../../../src/entity/document-model/schedule/schedule'
 import {
@@ -16,7 +17,7 @@ import { withDateTimesConverted } from '../../../src/framework/single-html-shell
 import { actualToPlannedDurationPercent } from '../../../src/use-case/edit-document/edit-document'
 import { convertSemver1ToSemver2 } from '../../../tools/grs-json-converter/semver-1-to-2.mjs'
 import { SCHEMA_TEXT, documentObject, taskRow } from '../cr-646-stage'
-import { betaOpenRefusals } from './beta-opens'
+import { afterJcs4, betaOpenRefusals, reopenRefusals } from './beta-opens'
 
 type Obj = Record<string, any>
 
@@ -65,8 +66,8 @@ const notesOf = (ids: readonly NoteId[], where = String(UID)): string[] => ids.m
 const progressOf = (task: Obj): Obj => Object.fromEntries(Object.entries(task).filter(([key]) => NEW_KEYS.includes(key) || OLD_KEYS.includes(key)))
 
 const opened = (doc: Obj): { status: string; percent: number } => {
-  expect(betaOpenRefusals(doc)).toEqual([])
-  const read = documentFromJson(JSON.stringify(doc), '2.0.0')
+  expect(betaOpenRefusals(afterJcs4(doc))).toEqual([])
+  const read = documentFromJson(JSON.stringify(afterJcs4(doc)), '2.0.0')
   if (!read.ok) throw new Error('unreadable')
   const task = (read.document.scheduleData.tasks ?? []).find((one: Task) => one.uid === UID) as Task
   return { status: progressStatus(task), percent: actualToPlannedDurationPercent(workingCalendarOf(read.document.scheduleData), task) }
@@ -228,7 +229,7 @@ describe('CR-955: the 1,872 shapes of progress the review tried', () => {
 
   it('the beta GRS refuses none of the converted files', () => {
     const refused = shapes.flatMap((shape) => {
-      const refusals = betaOpenRefusals(converted(documentOf(shape)).doc)
+      const refusals = betaOpenRefusals(afterJcs4(converted(documentOf(shape)).doc))
       return refusals.length === 0 ? [] : [`${JSON.stringify(shape)}: ${refusals.join('; ')}`]
     })
     expect(refused).toEqual([])
@@ -243,7 +244,7 @@ describe('CR-955: the 1,872 shapes of progress the review tried', () => {
       // Why: a milestone has a planned duration of 0 (IMPS-461), so its percentage and N6 differ from those of a task.
       const seenOf = (one: { doc: Obj; notes: string[] }): string =>
         JSON.stringify([progressOf(one.doc['scheduleData'].tasks[0]), one.notes.filter((note) => !note.startsWith(NOTE.N6))])
-      const refusals = betaOpenRefusals(doc)
+      const refusals = betaOpenRefusals(afterJcs4(doc))
       return seenOf({ doc, notes }) === seenOf(asTask) && refusals.length === 0 ? [] : [`${JSON.stringify(shape)} -> ${seenOf({ doc, notes })}: ${refusals.join('; ')}`]
     })
     expect(differing).toEqual([])
@@ -448,7 +449,7 @@ describe('CR-955: the calculated Actual Stop is the one the GRS calendar gives',
 // Why: an AI or a person writes these texts; the GRS converts them when it opens the file, after the converter has read them.
 const minutesAhead = (utcOffset: string): number => (utcOffset.startsWith('-') ? -1 : 1) * (Number(utcOffset.slice(1, 3)) * 60 + Number(utcOffset.slice(4)))
 const readByGrs = (document: Obj): Obj => {
-  const read = documentFromJson(JSON.stringify(document), '2.0.0')
+  const read = documentFromJson(JSON.stringify(afterJcs4(document)), '2.0.0')
   if (!read.ok) throw new Error(`unreadable: ${JSON.stringify(read)}`)
   const zone = read.document.scheduleData.scheduleDataTimeZone.utcOffset
   return withDateTimesConverted(read.document, `UTC${zone}`, minutesAhead(zone)).document as Obj
@@ -462,7 +463,7 @@ describe('CR-955: a date the GRS converts on opening counts as the instant the G
     const { doc, notes } = converted(document)
     const open = readByGrs(doc)
     const percent = actualToPlannedDurationPercent(workingCalendarOf(open['scheduleData'] as ScheduleData), open['scheduleData'].tasks[0])
-    return { progress: progressOf(doc['scheduleData'].tasks[0]), notes, percent, refusals: betaOpenRefusals(open) }
+    return { progress: progressOf(doc['scheduleData'].tasks[0]), notes, percent, refusals: reopenRefusals(open as Document) }
   }
 
   it.each<[string, Obj, Obj, NoteId[], number]>([
@@ -485,7 +486,7 @@ describe('CR-955: a date the GRS converts on opening counts as the instant the G
     const open = readByGrs(doc)
     const within = workingCalendarOf(open['scheduleData'] as ScheduleData)
     expect(open['scheduleData'].tasks.map((task: Task) => actualToPlannedDurationPercent(within, task))).toEqual([50, 100])
-    expect(betaOpenRefusals(open)).toEqual([])
+    expect(reopenRefusals(open as Document)).toEqual([])
   })
 
   it('a percentage alone is counted from a plan with offsets', () => {
@@ -583,6 +584,6 @@ describe('SCN-470: the setting and the column of the percentage take their new n
       delayDiagnosisReportWindow: { columnFilters: [newFilter], columnSort: { column: 'taskName', direction: 'descending' } },
     })
     expect(notes).toEqual([])
-    expect(betaOpenRefusals(doc)).toEqual([])
+    expect(betaOpenRefusals(afterJcs4(doc))).toEqual([])
   })
 })

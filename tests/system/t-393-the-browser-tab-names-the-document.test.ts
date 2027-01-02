@@ -5,16 +5,17 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 import { VIEWPORT, launch, openByDrop, press, settle } from '../use-case/uc-harness'
+import { grsJsonFileOf, heldDocumentOf } from '../fixtures/grs-json-file-document'
 
 test.use({ viewport: VIEWPORT, locale: 'en-US' })
 
-const TEMPLATE = JSON.parse(readFileSync(resolve('src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8')) as Record<string, any>
+const TEMPLATE = heldDocumentOf(JSON.parse(readFileSync(resolve('src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'))) as Record<string, any>
 
 const documentTitled = (title: string | null): string => {
   const document = structuredClone(TEMPLATE)
   if (title === null) delete document.scheduleData.project.title
   else document.scheduleData.project.title = title
-  return JSON.stringify(document)
+  return JSON.stringify(grsJsonFileOf(document))
 }
 
 // Spec: IMPS-311

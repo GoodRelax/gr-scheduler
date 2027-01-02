@@ -32,6 +32,7 @@ import type {
 import { rulerHeightPxOf } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { bare, specTable, unbroken } from '../contract/spec-table'
+import { grsJsonFileOf, heldDocumentOf } from '../fixtures/grs-json-file-document'
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- the fixtures reach into decoded shapes the types close */
 
@@ -261,12 +262,12 @@ describe('FR-025 (MUST NOT) -- exportPng carries no scale', () => {
   })
 })
 
-const TEMPLATE = JSON.parse(
+const TEMPLATE = heldDocumentOf(JSON.parse(
   readRepoFile(
     join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'),
     'utf8',
   ),
-) as Record<string, unknown>
+)) as Record<string, unknown>
 
 function documentWithRetiredKey(value: number): Document {
   const template = structuredClone(TEMPLATE) as any
@@ -278,7 +279,7 @@ function documentWithRetiredKey(value: number): Document {
 
 describe('FR-025 IX-3 (MUST NOT) -- the retired exportPngScale key is dropped on reading and never written back', () => {
   it('⭐⭐ documentFromJson opens a document that still carries the key, and drops it', () => {
-    const text = JSON.stringify(documentWithRetiredKey(3))
+    const text = JSON.stringify(grsJsonFileOf(documentWithRetiredKey(3)))
 
     const decoded = documentFromJson(text)
 
@@ -293,7 +294,7 @@ describe('FR-025 IX-3 (MUST NOT) -- the retired exportPngScale key is dropped on
 
   // Spec: IMPS-961
   it('⭐⭐ a document read with the key writes without it, and reads back without it', () => {
-    const decoded = documentFromJson(JSON.stringify(documentWithRetiredKey(5)))
+    const decoded = documentFromJson(JSON.stringify(grsJsonFileOf(documentWithRetiredKey(5))))
     expect(decoded.ok).toBe(true)
     if (!decoded.ok) return
 
