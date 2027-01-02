@@ -124,6 +124,7 @@ function overwrittenContentOf(
 }
 
 interface Comparison {
+  readonly markOf: (task: Task, side: 'file' | 'document') => string
   readonly signsAlike: (task: Task, held: Task) => readonly string[]
   readonly hasSameContent: (task: Task, held: Task, fileUidOfHeld: ReadonlyMap<number, number>) => boolean
 }
@@ -139,16 +140,20 @@ function isProgressAlike(one: Task, other: Task): boolean {
 /** @purity pure */
 function comparisonOf(incoming: MergeLists, current: MergeLists, format: ImportFormat): Comparison {
   const [namesInFile, namesHeld] = [resourceNamesByTaskUid(incoming), resourceNamesByTaskUid(current)]
+  /** @purity pure */
+  const signsAlike: Comparison['signsAlike'] = (task, held) => {
+    const [people, heldPeople] = [namesInFile.get(task.uid), namesHeld.get(held.uid)]
+    return [
+      ...(hasSameDays(task, held) ? [`${task.uid} days`] : []),
+      ...(isProgressAlike(task, held) ? [`${task.uid} progress`] : []),
+      ...(heldValue(task.notes) !== undefined && task.notes === held.notes ? [`${task.uid} notes`] : []),
+      ...(people !== undefined && canonicalText([...people].sort()) === canonicalText([...heldPeople ?? NO_ROWS].sort()) ? [`${task.uid} people`] : []),
+    ]
+  }
   return {
-    signsAlike: /** @purity pure */ (task, held) => {
-      const [people, heldPeople] = [namesInFile.get(task.uid), namesHeld.get(held.uid)]
-      return [
-        ...(hasSameDays(task, held) ? [`${task.uid} days`] : []),
-        ...(isProgressAlike(task, held) ? [`${task.uid} progress`] : []),
-        ...(heldValue(task.notes) !== undefined && task.notes === held.notes ? [`${task.uid} notes`] : []),
-        ...(people !== undefined && canonicalText([...people].sort()) === canonicalText([...heldPeople ?? NO_ROWS].sort()) ? [`${task.uid} people`] : []),
-      ]
-    },
+    signsAlike,
+    markOf: /** @purity pure */ (task, side) => canonicalText(
+      [heldValue(task.name), heldValue(task.notes), [...(side === 'file' ? namesInFile : namesHeld).get(task.uid) ?? NO_ROWS].sort()]),
     hasSameContent: /** @purity pure */ (task, held, fileUidOfHeld) =>
       isNamedAlike(task, held) && hasSameDays(task, held) &&
       overwrittenContentOf(task, format, namesInFile.get(task.uid), (uid) => uid) ===
@@ -207,11 +212,23 @@ function isMovedAsWhole(incoming: MergeLists, claimed: readonly Task[], held: Ta
   return !imports.some((one) => isAnyWithSameDays(incoming.tasks, one))
 }
 
+// Why: a file may repeat its own tasks on the numbers of this document; a repeated task shares its name, people and notes with one beside it.
+/** @purity pure */
+function isToldFromCopy(incoming: MergeLists, returned: readonly Task[], uids: ReadonlySet<number>, held: TasksBySourceUid, { markOf, signsAlike }: Comparison): boolean {
+  const marksBeside = new Set(incoming.tasks.filter((task) => !uids.has(task.uid)).map((task) => markOf(task, 'file')))
+  const own = returned.filter(/** @purity pure */ (task) => {
+    const mark = markOf(task, 'file')
+    return mark === markOf(held.get(task.uid) as Task, 'document') && !marksBeside.has(mark)
+  })
+  return own.length * 2 > uids.size && (own.length > 1 || own.some(/** @purity pure */ (task) =>
+    signsAlike(task, held.get(task.uid) as Task).some((sign) => sign.endsWith(' people') || sign.endsWith(' notes'))))
+}
+
 // Spec: MG-3, AT-107
 // Why: an export carries the numbers this document issued; a GRS JSON tells them by the origin it writes, an MSPDI writes none.
 /** @purity pure */
 function exportEvidenceOf(
-  incoming: MergeLists, held: TasksBySourceUid, imports: readonly TasksBySourceUid[], format: ImportFormat,
+  incoming: MergeLists, held: TasksBySourceUid, imports: readonly TasksBySourceUid[], format: ImportFormat, comparison: Comparison,
 ): { readonly highestUid: number; readonly isDoubtful: boolean } {
   const claimed = incoming.tasks.filter(/** @purity pure */ (task) => isSameNumberAndName(task, held))
   const isMoved = format === 'mspdi' && isMovedAsWhole(incoming, claimed, held, imports)
@@ -222,7 +239,7 @@ function exportEvidenceOf(
       (format === 'mspdi' || task.grs.importOrigin?.sourceTaskUid === held.get(task.uid)?.grs.importOrigin?.sourceTaskUid))
     const isMost = returned.length * 2 > uids.size
     const isSettled = format === 'grsJson' ? returned.length > 0
-      : isAnyWithSameDays(returned, held) || (isMost && returned.length > 1 && isMoved)
+      : isAnyWithSameDays(returned, held) || (isMost && returned.length > 1 && isMoved) || isToldFromCopy(incoming, returned, uids, held, comparison)
     if (isSettled) highestUid = highestOf([highestUid, ...uids])
     else if (isMost) isDoubtful = true
   }
@@ -249,9 +266,16 @@ function isSpokenAgainst(one: TaskSetMatch, other: TaskSetMatch): boolean {
   return other.sameDaysCount > 0 ? uids.size > 0 : uids.size * 2 > one.named.length
 }
 
+// Why: an export that returned holds both sets under one count, so a task missing from the set of the opened file was renamed or deleted since.
+/** @purity pure */
+function isShortOfNamesAfterExport(one: TaskSetMatch, other: TaskSetMatch): boolean {
+  const [count, otherCount] = [one, other].map(({ tasks }) => highestOf([...tasks.values()].map(mergeCountOf)))
+  return one.sameDaysCount > 0 && other.sameDaysCount === 0 && count === otherCount && renumberedUidsOf(one.tasks).length === 0
+}
+
 /** @purity pure */
 function isCloser(one: TaskSetMatch, other: TaskSetMatch): boolean {
-  return one.named.length >= other.named.length && one.sameDaysCount >= other.sameDaysCount && !isSpokenAgainst(one, other) &&
+  return (one.named.length >= other.named.length || isShortOfNamesAfterExport(one, other)) && one.sameDaysCount >= other.sameDaysCount && !isSpokenAgainst(one, other) &&
     one.sameDaysCount + one.sameContentCount > other.sameDaysCount + other.sameContentCount
 }
 
@@ -296,12 +320,13 @@ function candidatePlan(held: Task): IncomingPlan {
 /** @purity pure */
 function planByCurrentUid(
   task: Task, index: CurrentIndex, imports: readonly TasksBySourceUid[],
-  reading: { readonly byNumber: TasksBySourceUid; readonly isExport: boolean; readonly named: readonly TasksBySourceUid[] },
+  reading: { readonly byNumber: TasksBySourceUid; readonly isExport: boolean; readonly isOriginKept: boolean; readonly named: readonly TasksBySourceUid[] },
 ): IncomingPlan {
   const held = index.taskByUid.get(task.uid)
   if (held === undefined) return imports.some((one) => isSameNumberAndName(task, one)) ? UNIDENTIFIED_TASK : { kind: 'fresh' }
   const isRead = reading.byNumber.has(held.uid) || (reading.isExport && isRenumbered(held) && hasSameDays(task, held))
   if (!isRead) return UNIDENTIFIED_TASK
+  if (reading.isExport && reading.isOriginKept && held.grs.importOrigin === undefined && !isNamedAlike(task, held)) return UNIDENTIFIED_TASK
   if (reading.isExport) return { kind: 'candidate', currentTaskUid: held.uid, isFromExport: true }
   const isOfSameFile = held.grs.importOrigin === undefined || reading.named.some(/** @purity pure */ (one) => one !== reading.byNumber && one.get(task.uid) === held)
   return isOfSameFile || isNamedAlike(task, held) ? candidatePlan(held) : UNIDENTIFIED_TASK
@@ -341,8 +366,9 @@ export function plansByClosestTaskSet(
   incoming: MergeLists, current: MergeLists, index: CurrentIndex, imports: readonly TasksBySourceUid[], format: ImportFormat,
 ): Map<number, IncomingPlan> {
   const held = index.taskByUid
+  const comparison = comparisonOf(incoming, current, format)
   const isCopy = isCopyOfCurrent(incoming.tasks, held)
-  const { highestUid, isDoubtful } = isCopy ? { highestUid: Infinity, isDoubtful: false } : exportEvidenceOf(incoming, held, imports, format)
+  const { highestUid, isDoubtful } = isCopy ? { highestUid: Infinity, isDoubtful: false } : exportEvidenceOf(incoming, held, imports, format, comparison)
   const isExport = highestUid > 0
   const rivals = isExport ? imports.filter(/** @purity pure */ (one) => {
     const uids = renumberedUidsOf(one)
@@ -350,14 +376,14 @@ export function plansByClosestTaskSet(
   }) : imports
   const apart = new Set(rivals.flatMap(/** @purity pure */ (one) => [...one.values()].filter(isTwinOfHeld(one, held) ? () => true : isRenumbered)))
   const byNumber = new Map([...held].filter(/** @purity pure */ ([, task]) => !apart.has(task)))
-  const comparison = comparisonOf(incoming, current, format)
   const matches = matchesOf(incoming, [...rivals, byNumber], comparison)
   const closest = isExport ? closestOfExport(matches, byNumber) : matches.find(/** @purity pure */ (one) =>
     !(isDoubtful && one.tasks !== byNumber) && !isNamedAloneInDoubt(incoming, one, index, [held, ...imports]) &&
     matches.every(/** @purity pure */ (other) => isHeldWithin(other, one) || isCloser(one, other)))
     ?? equalImportOf(incoming, matches, imports, comparison)
   if (matches.length === 0 || closest?.tasks === byNumber) {
-    const reading = { byNumber, isExport, named: matches.map((one) => one.tasks) }
+    const isOriginKept = current.tasks.some((task) => task.grs.importOrigin !== undefined && !isRenumbered(task))
+    const reading = { byNumber, isExport, isOriginKept, named: matches.map((one) => one.tasks) }
     return new Map(incoming.tasks.map((task) => [task.uid, planByCurrentUid(task, index, imports, reading)]))
   }
   if (closest === undefined) return new Map(incoming.tasks.map((task) => [task.uid, UNIDENTIFIED_TASK]))

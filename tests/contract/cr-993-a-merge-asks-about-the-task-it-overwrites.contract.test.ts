@@ -3,7 +3,7 @@
 import { expect, it } from 'vitest'
 
 import { installAgentApi } from '../../src/adapter/agent-api-endpoint/agent-api-endpoint'
-import { documentFromMspdi } from '../../src/adapter/document-codec/document-codec'
+import { documentFromMspdi, mspdiFromDocument } from '../../src/adapter/document-codec/document-codec'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { blankTaskStyle, type Task } from '../../src/entity/document-model/schedule/schedule'
 import displayWords from '../../docs/spec/_source/display-words.json'
@@ -89,6 +89,29 @@ it.each(['ja', 'en'] as const)('SCN-939 Given two plans a day apart, when a thir
   expect(linesTold()).toMatchObject([{ count: null, text: words.text[language], nextStep: words.nextStep![language] }])
   expect(tasks()).toHaveLength(before.length + 1)
   expect(tasks().slice(0, before.length)).toEqual(before)
+  await closeImportReport(built)
+  await built.key(keyOfRow('SK-6'))
+  expect(tasks()).toEqual(before)
+})
+
+// Spec: UC-014, FR-056, FR-022, FR-076, FR-031, MG-3, MG-14, RS-148
+it('SCN-971 Given two plans alike in all but the days, when the MSPDI export returns with the added one moved, then the report tells the added task and one undo takes it back @UC-014.OK', async () => {
+  const [own, added] = ['2027-01-15', '2027-01-19'].map((day) => designIn('+09:00', '2027-01-12T09:00:00', `${day}T18:00:00`))
+  const built = await shellStage({ document: own! })
+  const tasks = (): readonly Task[] => built.loop.document().scheduleData.tasks ?? []
+  await built.open(built.file('added.json', jsonBytes(added!)))
+  await built.press(OPEN_CHOOSER(), 'IC-72')
+  await built.press(REVIEW, 'IC-96')
+  await closeImportReport(built)
+  const [before, held] = [tasks(), built.loop.document()]
+  const delayed = before.map((task, at) => at === 0 ? task : { ...task, start: '2027-01-13T09:00:00', finish: '2027-01-20T18:00:00' })
+  const file = { ...held, scheduleData: { ...held.scheduleData, tasks: delayed } } as Document
+  await built.open(built.file('returned.xml', UTF8.encode(mspdiFromDocument(file, '2027-01-01T09:00:00').text)))
+  await built.press(OPEN_CHOOSER(), 'IC-72')
+  await built.press(REVIEW, 'IC-95')
+  const modal = built.last().openModal
+  expect(modal && 'reportLines' in modal ? modal.reportLines.filter((line) => line.reason === 'RS-148') : []).toHaveLength(1)
+  expect(tasks().map((task) => task.finish)).toEqual(['2027-01-15T18:00:00', '2027-01-19T18:00:00', '2027-01-20T18:00:00'])
   await closeImportReport(built)
   await built.key(keyOfRow('SK-6'))
   expect(tasks()).toEqual(before)

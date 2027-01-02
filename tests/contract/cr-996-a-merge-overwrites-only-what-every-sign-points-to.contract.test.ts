@@ -218,14 +218,14 @@ describe.each(FORMATS)('Merging %s into a document that holds two plans of one t
   })
 
   // Why: the numbers of the other plan were given by the document, and the original took the same ones for tasks of its own.
-  it('Given a second plan of other names, when the original returns with its own tasks of those names on the numbers of that plan, then that plan stays', () => {
+  it('Given a second plan of other names, when the original returns with two tasks of those names on the numbers of that plan, then that plan stays', () => {
     const site = read(withTasksOf(planOf(WEEK), (task) => ({ ...task, name: `Site ${task.name}` })))
     const current = accepted(merge(original, site, format, ALL_DIFFERENT)).document
-    const grown = uidsOf(current).slice(5).reduce((file, uid, at) =>
+    const grown = uidsOf(current).slice(5, 7).reduce((file, uid, at) =>
       withNewTask(file, uid, { name: `Site ${NAMES[at]}`, start: '2027-03-01T08:00:00', finish: daysLater('2027-03-02T17:00:00', at) }), planOf(0))
     const { document, report } = accepted(merge(current, read(grown), format, ALL_SAME))
     expect(tasksOf(document).slice(5, 10)).toEqual(tasksOf(current).slice(5))
-    expect(report.addedTaskUids).toHaveLength(5)
+    expect(report.addedTaskUids).toHaveLength(2)
   })
 
   // Why: an MSPDI holds no origin, so the numbers and names of the export speak against the days of the other plan, and neither is certain.
@@ -325,6 +325,116 @@ describe.each(FORMATS.flatMap((format) => ['people', 'notes', 'progress'].map((s
     const current = changed(accepted(merge(original, alike, format, ALL_DIFFERENT)).document, 1, { name: 'Draft' })
     const { document } = accepted(merge(current, original, format, ALL_SAME))
     expect(tasksOf(document).slice(5, 10)).toEqual(tasksOf(current).slice(5))
+  })
+})
+
+// Spec: UC-014, FR-056, FR-022, MG-3
+describe.each(FORMATS)('Returning a whole document as %s after work outside', (format) => {
+  const read = (document: Document): Document => exportedCopyOf(document, format)
+  const mergedWith = (start: Document, other: Document): Document => accepted(merge(read(start), read(other), format, ALL_DIFFERENT)).document
+  const toItself = (document: Document): (readonly [number, number])[] => uidsOf(document).map((uid) => [uid, uid] as const)
+  const finishOf = (document: Document): ReadonlyMap<number, unknown> => new Map(tasksOf(document).map((task) => [task.uid, task.finish]))
+  const SITE = withTasksOf(planOf(WEEK), (task) => ({ ...task, name: `Site ${task.name}` }))
+  const NOTED = withTasksOf(planOf(WEEK), (task) => ({ ...task, notes: 'Ask Bob' }))
+  const ONE_TASK = withTasksOf(planOf(WEEK, 'Bob'), (task, at) => at === 0 ? task : null)
+  // Why: a move by five working days over a weekend is seven days for one task and fewer for the next.
+  const MOVES = [['one day', () => 1], ['an uneven number of days', (at: number) => 1 + 2 * (at % 2)]] as const
+  const PLANS = [
+    ['another person', planOf(0, 'Ann'), planOf(WEEK, 'Bob')], ['other notes', planOf(0), NOTED], ['other names', planOf(0), SITE], ['one task of another person', planOf(0, 'Ann'), ONE_TASK],
+  ] as const
+  const CASES = PLANS.flatMap(([mark, first, second]) => MOVES.flatMap(([size, by]) => [5, 3].map((from) => [mark, size, from, first, second, by] as const)))
+
+  it.each(CASES)('SCN-970 Given an added plan of %s, when its tasks return moved by %s from task %i on, then each task is proposed under its own number @UC-014.OK', (_mark, _size, from, first, second, by) => {
+    const current = mergedWith(first, second)
+    const file = read(withTasksOf(current, (task, at) => at < from ? task : { ...task, start: daysLater(task.start!, by(at)), finish: daysLater(task.finish!, by(at)) }))
+    expect(pairsAskedOf(current, file, format)).toEqual(toItself(current))
+    const { document, report } = accepted(merge(current, file, format, ALL_SAME))
+    expect(report.addedTaskUids).toEqual([])
+    expect(finishOf(document)).toEqual(finishOf(file))
+  })
+
+  // Why: the original grown by a copy of its own tasks is the same MSPDI to the byte, so neither reading is certain (BGQA171).
+  it('SCN-971 Given two plans alike in all but the days, when the added one returns moved, then an MSPDI adds its tasks and a GRS JSON moves them @UC-014.OK', () => {
+    const current = mergedWith(planOf(0), planOf(WEEK))
+    const file = read(withTasksOf(current, (task, at) => at < 5 ? task : { ...task, start: daysLater(task.start!, 1), finish: daysLater(task.finish!, 1) }))
+    const { document, report } = accepted(merge(current, file, format, ALL_SAME))
+    const isMspdi = format === 'mspdi'
+    expect([report.addedTaskUids.length, report.unidentifiedTaskCount]).toEqual(isMspdi ? [5, 5] : [0, 0])
+    expect(tasksOf(document).slice(5, 10).map((task) => task.finish)).toEqual(tasksOf(isMspdi ? current : file).slice(5, 10).map((task) => task.finish))
+  })
+
+  it.each([['its own person', 'Ann', 'Ann'], ['a third person', 'Bob', 'Cy']] as const)('Given two plans, when the original returns with a copy of its tasks for %s on the numbers of the other plan, then the other plan stays', (_who, owner, copyFor) => {
+    const current = mergedWith(planOf(0, 'Ann'), planOf(WEEK, owner))
+    const start = planOf(0, 'Ann')
+    const copies = uidsOf(current).slice(5)
+    const grown = copies.reduce((file, uid, at) => withNewTask(file, uid, { name: NAMES[at]!, start: '2027-03-01T08:00:00', finish: daysLater('2027-03-02T17:00:00', at) }), start)
+    const assigned = copies.map((taskUid, at) => ({ uid: 300 + at, taskUid, resourceUid: copyFor === 'Ann' ? start.scheduleData.resources![0]!.uid : 99 }))
+    const resources = [...start.scheduleData.resources!, { uid: 99, name: 'Cy' }]
+    const file = { ...grown, scheduleData: { ...grown.scheduleData, resources, assignments: [...start.scheduleData.assignments!, ...assigned] } } as Document
+    expect(tasksOf(accepted(merge(current, read(file), format, ALL_SAME)).document).slice(5, 10)).toEqual(tasksOf(current).slice(5))
+  })
+
+  it('Given an added plan of one task with a name of its own, when the original returns with a task of that name on its number, then the added task stays', () => {
+    const current = mergedWith(planOf(0), withTasksOf(planOf(WEEK), (task, at) => at === 0 ? { ...task, name: 'Review' } : null))
+    const file = read(withNewTask(planOf(0), uidsOf(current).at(-1)!, { name: 'Review', start: '2027-03-01T08:00:00', finish: '2027-03-02T17:00:00' }))
+    expect(tasksOf(accepted(merge(current, file, format, ALL_SAME)).document)[5]).toEqual(tasksOf(current)[5])
+  })
+
+  it('Given the export with a task of the original renamed and moved outside, when it returns, then the task is proposed under its own number', () => {
+    const current = mergedWith(planOf(0), planOf(WEEK))
+    expect(pairsAskedOf(current, read(changed(current, 2, { name: 'Basic design', finish: '2027-02-12T17:00:00' })), format)).toEqual(toItself(current))
+  })
+
+  it('Given the export returned and a task of the original deleted, when the original returns with that task on a day of the other plan, then its tasks are added', () => {
+    const both = mergedWith(planOf(0), planOf(WEEK))
+    const current = changed(accepted(merge(both, read(both), format, ALL_SAME)).document, 3, null)
+    const { start, finish } = tasksOf(planOf(WEEK))[2]!
+    expectAllAdded(current, read(changed(planOf(0), 3, { start, finish } as Partial<Row>)), format)
+  })
+
+  // Why: no export returned here, so nothing tells whether a name is missing because of a rename or because the file is the other one.
+  it('Given the original returned renamed and the document moved by a week, when the other plan returns, then no task of the original is proposed', () => {
+    const both = mergedWith(planOf(0), planOf(WEEK))
+    const renamed = accepted(merge(both, read(changed(planOf(0), 2, { name: 'Basic design' })), format, ALL_SAME)).document
+    expectAllAdded(moved(renamed, WEEK), read(planOf(WEEK)), format)
+  })
+
+  const FIRST_EDITS = [['renamed', { name: 'Draft' }], ['deleted', null]] as const
+  it.each(FIRST_EDITS)('SCN-972 Given the export returned and a task of the original %s, when the original returns, then its tasks are proposed and not doubled @UC-014.OK', (_edit, parts) => {
+    const both = mergedWith(planOf(0), planOf(WEEK))
+    const current = changed(accepted(merge(both, read(both), format, ALL_SAME)).document, 3, parts)
+    const file = read(changed(planOf(0), 2, { finish: '2027-02-12T17:00:00' }))
+    const kept = parts === null ? [1, 2, 4, 5] : ALL_FIVE
+    expect(pairsAskedOf(current, file, format)).toEqual(kept.map((uid) => [uid, uid]))
+    const { document } = accepted(merge(current, file, format, ALL_SAME))
+    expect(tasksOf(document).filter((task) => uidsOf(both).slice(5).includes(task.uid))).toEqual(tasksOf(current).slice(-5))
+  })
+
+  // Why: the other plan returned under those numbers as often as the original lost a task, so a set of renumbered tasks gets no such credit.
+  it('Given the export returned and a task of the other plan deleted, when the original returns moved by a week, then no value of the other plan changes', () => {
+    const both = mergedWith(planOf(0), planOf(WEEK))
+    const current = changed(accepted(merge(both, read(both), format, ALL_SAME)).document, uidsOf(both).at(-1)!, null)
+    expect(pairsAskedOf(current, read(moved(planOf(0), WEEK)), format)).toEqual([])
+  })
+
+  // Why: equal days to the other plan read as the other plan returned unchanged, and overwriting it then changes none of its columns.
+  it('Given the export returned, when the original returns moved onto the days of the other plan, then no task changes its days', () => {
+    const both = mergedWith(planOf(0), planOf(WEEK))
+    const current = accepted(merge(both, read(both), format, ALL_SAME)).document
+    const { document } = accepted(merge(current, read(moved(planOf(0), WEEK)), format, ALL_SAME))
+    expect(tasksOf(document).map((task) => [task.uid, task.name, task.start, task.finish])).toEqual(tasksOf(current).map((task) => [task.uid, task.name, task.start, task.finish]))
+  })
+
+  // Why: both sides gave the next free number to a task of their own after the export.
+  it('Given the export returned and a task added to the document, when the next export returns with another task on that number, then the task of the document stays', () => {
+    const both = mergedWith(planOf(0), planOf(WEEK))
+    const roundTrip = accepted(merge(both, read(both), format, ALL_SAME)).document
+    const next = Math.max(...uidsOf(roundTrip)) + 1
+    const current = withNewTask(roundTrip, next, { name: 'Review' })
+    const file = read(withNewTask(roundTrip, next, { name: 'Training', finish: '2027-03-02T17:00:00' }))
+    const { document, report } = accepted(merge(current, file, format, ALL_SAME))
+    expect(tasksOf(document).find((task) => task.uid === next)).toEqual(tasksOf(current).at(-1))
+    expect([report.addedTaskUids.length, report.unidentifiedTaskCount]).toEqual([1, 1])
   })
 })
 
