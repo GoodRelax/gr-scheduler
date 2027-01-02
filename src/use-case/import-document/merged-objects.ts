@@ -509,6 +509,14 @@ export function mergedAnnotations(
   return { commentBoxes, highlightBoxes }
 }
 
+// Spec: MG-25, IV-19
+/** @purity pure */
+function withEndsInTreeOrder(box: HighlightBox, rankById: ReadonlyMap<string, number>): HighlightBox {
+  const { firstTaskGroupId, lastTaskGroupId } = box
+  const isInverted = (rankById.get(firstTaskGroupId) ?? 0) > (rankById.get(lastTaskGroupId) ?? 0)
+  return isInverted ? { ...box, firstTaskGroupId: lastTaskGroupId, lastTaskGroupId: firstTaskGroupId } : box
+}
+
 /** @purity pure */
 function taskGroupIdsOf(taskGroups: readonly TaskGroup[]): Set<string> {
   return new Set(taskGroups.map((group) => group.id))
@@ -540,7 +548,6 @@ function addedTaskGroupOf(group: TaskGroup, uids: TaskUidMapping, taskGroupIdOf:
 }
 
 // Spec: MG-18
-// Why: the representative task alone finds the task group, because the import gives every task group a new id.
 /** @purity pure */
 function heldTaskGroupIdsOf(current: MergeLists, incoming: MergeLists, uids: TaskUidMapping): Map<string, string> {
   const overwritten = new Set(uids.overwritten)
@@ -715,7 +722,7 @@ function mergedDocumentSettingsOf(input: MergeInput): DocumentSettings {
   return input.request.current.documentSettings ?? NO_SETTINGS
 }
 
-// Spec: T-032, MG-5, MG-8, MG-13, MG-8a, MG-18, MG-19, MG-21, MG-22, MG-23, IMPS-902
+// Spec: T-032, MG-5, MG-8, MG-13, MG-8a, MG-18, MG-19, MG-21, MG-22, MG-23, MG-25, IMPS-902
 /** @purity pure */
 export function builtMerge(input: MergeInput): ImportOutcome {
   const { request } = input
@@ -739,6 +746,7 @@ export function builtMerge(input: MergeInput): ImportOutcome {
   if (refusal !== null) return refusal
 
   const annotations = mergedAnnotations(current, incoming, taskGroupIds, { index: input.index, mergedUidOf: uids.mergedUidOf, taskGroupIdOf }, tally)
+  const rankById = taskGroupRankById(taskGroups)
 
   const parts: Partial<ScheduleData> = {
     project: mergedProject(current.project, incoming.project),
@@ -748,7 +756,8 @@ export function builtMerge(input: MergeInput): ImportOutcome {
     resources,
     assignments,
     taskGroups,
-    ...annotations,
+    commentBoxes: annotations.commentBoxes,
+    highlightBoxes: annotations.highlightBoxes.map((box) => (input.index.highlightBoxIds.has(box.id) ? box : withEndsInTreeOrder(box, rankById))),
   }
   const scheduleData = withoutEmptyLists({ ...request.current.scheduleData, ...parts, documentMergeCount, highestIssuedUid: tally.highWater })
   const document: Document = { ...request.current, scheduleData, documentSettings: mergedDocumentSettingsOf(input) }
