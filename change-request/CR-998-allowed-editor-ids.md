@@ -129,7 +129,12 @@ after : the same seeds without PR-33 and RS-62
 - `tests/unit/cr-994-read-only-task-groups.test.ts` は、命令 57 種の分け方と、SCN-946（受け付けて前回予定に写す）を確かめる。`RS-62` の試験は、理由そのものが無くなったので外した。
 - `tests/use-case/uc-read-only-task-groups-scenarios.test.ts` は、SCN-920〜SCN-924 を画面で確かめる。合流の知らせのタスクグループの名も見る。クラウドに msedge が無いので、`channel` を外して Chromium で流した。
 
-検査の結果の行は、PR の本文に書く。
+最後の変更の後に流した結果は次のとおり。
+
+- `npx vitest run`: 1054 files passed、90659 passed、29 expected fail、28 skipped、9 todo、失敗 0。
+- `npm run gen:check`・`npm run typecheck`・`npm run build`: 合格。
+- 画面の試験（組み直したページ、Chromium）: `uc-read-only-task-groups-scenarios` の 5 件と、合流・遅延診断・プロパティパネル・設定・変換のページの 167 件が合格。`NT-9` を直した後に、知らせに関わる 38 件を流し直して合格。
+- `npm run check`: 赤は 37・58・66・85。58 は msedge が無いための赤で、変更の前からある。37・66・85 は、第 4 節で統合役に頼む基準線と台帳と日時の分である。
 
 ## 4. 台帳への追記案
 
@@ -141,7 +146,7 @@ after : the same seeds without PR-33 and RS-62
 
 検査の基準線で、統合役に頼むもの。
 
-- 検査 37: `dictionary-table-pairing.txt` の `T-016 PR-33` の行を消す（`PR-33` が表 T-016 から抜けたため）。
+- 検査 37: `dictionary-table-pairing.txt` の `T-016 PR-33` の行を消す（`PR-33` が表 T-016 から抜けたため）。`T-037 NT-9` の指紋を、行と辞書を読み合わせた後に `608778ec80da516d` へ替える（この CR が `NT-9` に `RS-147` の並べ方を足した）。
 - 検査 55: `comment-rules-baseline.txt` を 5 から 4 に下げられる。
 - 検査 85: `grsApp` と `grSchedulerRelay` の日時を、組み直しのときに上げる。
 - `tools/name-head-pairs-baseline.tsv`: 古い名の行が残っている。

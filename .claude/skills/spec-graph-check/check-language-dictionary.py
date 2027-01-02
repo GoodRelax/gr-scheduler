@@ -41,7 +41,8 @@ MANUSCRIPT = 'SINGLE SOURCE OF TRUTH'
 EXEMPT = {
     'glossary.json': {
         '/terms[]/renames[]/from': (
-            128, 'a NAME, not prose: a rename of a Japanese label keeps the former '
+            127, 'CR-998 removes the term of the panel field PR-33 with its one Japanese rename. '
+                'a NAME, not prose: a rename of a Japanese label keeps the former '
                 'label as written, and xLanguage ja says its language (NDD '
                 'review standard A.2 step 2). 29 on 2026-11-25: the BGQA11 '
                 'renames (JDG-3901, JDG-3903) applied by '
@@ -122,7 +123,7 @@ EXEMPT = {
     },
     'property-items.json': {
         '/items[]/inputKinds[]': (
-            52, 'CR-950 adds the multiline input kind of PR-58. '
+            51, 'CR-998 removes PR-33. CR-950 adds the multiline input kind of PR-58. '
                 'A CLASSIFICATION, not prose: the seven tokens '
                 '\u6587\u5b57 / \u8907\u6570\u884c / '
                 '日付 / 数値 / 真偽 / 選択 / 色 that table T-016 has always '
