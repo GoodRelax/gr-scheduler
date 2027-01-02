@@ -1,6 +1,6 @@
 // File: cli-io: Defines the file snapshots and I/O operations used by the CLI.
 
-import { parse } from 'node:path'
+import { basename, dirname, join, parse } from 'node:path'
 
 export interface FileIdentity {
   readonly device: bigint
@@ -40,10 +40,17 @@ export function backupPathOf(path: string, namedTime = ''): string {
   return `${path.slice(0, path.length - ext.length)}${AUTO_BACKUP_MARK}${namedTime}${ext}`
 }
 
+// Spec: IMPS-2243, IMPS-2246
+// Why: a dated backup sits beside the schedule that a link points to, and its name alone is relative to the current directory.
+/** @purity pure */
+export function editBackupPathOf(path: string, autoBackupName: string | undefined): string {
+  return autoBackupName === undefined ? backupPathOf(path) : join(dirname(path), basename(autoBackupName))
+}
+
 export const FILE_CHANGED_MESSAGE = 'the file changed while editing'
 
-// Why: a conversion keeps a dated backup whatever the age of the last one; another edit keeps one after 15 minutes (IMPS-2253).
-export type ScheduleBackupKind = 'ordinary' | 'withConversionBackup'
+// Why: a conversion and a deletion keep a dated backup whatever the age of the last one; another edit keeps one after 15 minutes (IMPS-2253).
+export type ScheduleBackupKind = 'ordinary' | 'withDatedBackup'
 
 export class FileNotWrittenError extends Error {
   /** @purity pure */

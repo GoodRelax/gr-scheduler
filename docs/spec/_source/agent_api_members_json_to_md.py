@@ -212,6 +212,10 @@ def every_line(doc):
             yield 'members.after', line
     for line in prose(doc['values']['before']):
         yield 'values.before', line
+    for line in prose(doc['toolEffects']['before']):
+        yield 'toolEffects.before', line
+    for row in doc['toolEffects']['rows']:
+        yield row['id'], prose(row['meaning'])
     for line in prose(doc['mcpInstructions']['lead']):
         yield 'mcpInstructions.lead', line
     for line in doc['mcpInstructions']['text']['en']:
@@ -274,6 +278,20 @@ def type_problems(doc):
     return found
 
 
+def effect_problems(doc):
+    found = []
+    effects = [row['toolEffect'] for row in doc['toolEffects']['rows']]
+    if len(effects) != len(set(effects)):
+        found.append('toolEffects writes a toolEffect twice')
+    for row in doc['toolEffects']['rows']:
+        if row['readOnlyHint'] == ('destructiveHint' in row):
+            found.append('%s: destructiveHint is written exactly when readOnlyHint is false' % row['id'])
+    for row in doc['members']['rows']:
+        if row.get('toolEffect') not in effects:
+            found.append('%s: the toolEffect %r has no row in toolEffects' % (row['id'], row.get('toolEffect')))
+    return found
+
+
 def line_problems(doc):
     found = []
     if u''.join(prose(doc['members']['before'])).count(VERSION) != 1:
@@ -295,7 +313,7 @@ def problems(doc):
     found = schema_problems(doc, SCHEMA)
     if found:
         return found
-    return duplicate_problems(doc) + type_problems(doc) + line_problems(doc)
+    return duplicate_problems(doc) + type_problems(doc) + effect_problems(doc) + line_problems(doc)
 
 
 def paragraph(lines):
@@ -312,6 +330,18 @@ def table_head(table):
     ]
 
 
+def hint(value):
+    return NONE if value is None else u'`%s`' % str(value).lower()
+
+
+def effect_row(row, members):
+    """One row of table T-775; its tools are the members that name its toolEffect."""
+    tools = [u'`%s`' % one['name'] for one in members if one['toolEffect'] == row['toolEffect']]
+    cells = [row['id'], prose(row['meaning']), hint(row['readOnlyHint']), hint(row.get('destructiveHint')),
+             DOT.join(tools), row['origin']]
+    return u'| %s |' % u' | '.join(cells)
+
+
 def build(doc):
     """The document, as it is written out."""
     printer = Printer(doc)
@@ -321,7 +351,8 @@ def build(doc):
     second = values['table']
     before = [line.replace(VERSION, str(doc['version'])) for line in prose(members['before'])]
     out = [
-        u'# %s — 表 %s・表 %s' % (prose(first['caption']), first['id'], second['id']),
+        u'# %s — 表 %s・表 %s・表 %s' % (
+            prose(first['caption']), first['id'], doc['toolEffects']['table']['id'], second['id']),
         '',
         '**UID**: DOC-TBL-AGENT-API-MEMBERS',
         '**Version**: 0.1',
@@ -333,7 +364,8 @@ def build(doc):
         u'> **作り直す**: `npm run gen` ／ **ズレを検出する**: `npm run gen:check`。',
         '',
         u'規則は 表 T-035 と、「正」の列が指す要求が持つ。  ',
-        u'本書は 表 %s と 表 %s の全行を印字する。' % (first['id'], second['id']),
+        u'本書は 表 %s と 表 %s と 表 %s の全行を印字する。' % (
+            first['id'], doc['toolEffects']['table']['id'], second['id']),
         '',
         paragraph(before),
         '',
@@ -342,6 +374,10 @@ def build(doc):
     out += [printer.member_row(row) for row in members['rows']]
     for one in prose(members['after']):
         out += ['', paragraph(one)]
+    effects = doc['toolEffects']
+    out += ['', paragraph(prose(effects['before'])), '']
+    out += table_head(effects['table'])
+    out += [effect_row(row, members['rows']) for row in effects['rows']]
     out += ['', paragraph(prose(values['before'])), '']
     out += table_head(second)
     out += [printer.value_row(row) for row in values['rows']]

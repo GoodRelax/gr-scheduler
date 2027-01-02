@@ -21,7 +21,8 @@
   "relayNoteTexts",
   "externalTypes",
   "members",
-  "values"
+  "values",
+  "toolEffects"
  ],
  "additionalProperties": false,
  "$defs": {
@@ -163,6 +164,7 @@
     "name",
     "memberType",
     "purity",
+    "toolEffect",
     "arguments",
     "returns",
     "carries",
@@ -220,6 +222,9 @@
     },
     "xProvisional": {
      "$ref": "#/$defs/provisionalMarks"
+    },
+    "toolEffect": {
+     "$ref": "#/$defs/toolEffect"
     }
    }
   },
@@ -423,6 +428,14 @@
      }
     }
    }
+  },
+  "toolEffect": {
+   "description": "What the MCP tool of the member may do (AG-18 of table T-035); table T-775 gives the MCP annotations of each value.",
+   "enum": [
+    "readsOnly",
+    "changesViewOnly",
+    "mayOverwriteOrDelete"
+   ]
   }
  },
  "properties": {
@@ -683,6 +696,63 @@
      "minItems": 1,
      "items": {
       "$ref": "#/$defs/value"
+     }
+    }
+   }
+  },
+  "toolEffects": {
+   "description": "Table T-775: one row per value of toolEffect, with the MCP annotations the tools of that value carry.",
+   "type": "object",
+   "required": [
+    "table",
+    "before",
+    "rows"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "table": {
+     "$ref": "#/$defs/table"
+    },
+    "before": {
+     "$ref": "#/$defs/lines"
+    },
+    "rows": {
+     "type": "array",
+     "minItems": 3,
+     "maxItems": 3,
+     "items": {
+      "type": "object",
+      "required": [
+       "id",
+       "toolEffect",
+       "meaning",
+       "readOnlyHint",
+       "origin"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "id": {
+        "type": "string",
+        "pattern": "^IMPS-[0-9]+$"
+       },
+       "toolEffect": {
+        "$ref": "#/$defs/toolEffect"
+       },
+       "meaning": {
+        "$ref": "#/$defs/prose"
+       },
+       "readOnlyHint": {
+        "type": "boolean"
+       },
+       "destructiveHint": {
+        "description": "Written only when readOnlyHint is false.",
+        "type": "boolean"
+       },
+       "origin": {
+        "type": "string",
+        "pattern": "^FR-[0-9]+$"
+       }
+      }
      }
     }
    }

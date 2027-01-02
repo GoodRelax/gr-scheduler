@@ -18,6 +18,7 @@ type RelayedAnswer = Awaited<ReturnType<typeof answerRelayedCall>>
 export interface McpTool {
   readonly name: string
   readonly description: string
+  readonly annotations: { readonly readOnlyHint: boolean; readonly destructiveHint?: boolean }
   readonly inputSchema: { readonly type: 'object'; readonly properties: Record<string, object> }
 }
 
@@ -39,8 +40,7 @@ const MS_PER_SECOND = 1000
 // Why: the names, descriptions and input shapes are printed from the manuscript of table T-107 (CR-765),
 // the one that also prints AgentApi and RelayedParams, so a tool and its member cannot drift apart unseen.
 const MCP_TOOLS: readonly McpTool[] = toolDescriptions.tools.map((row): McpTool => ({
-  name: row.name,
-  description: row.description,
+  ...row,
   inputSchema: { type: 'object', properties: row.inputSchema.properties },
 }))
 

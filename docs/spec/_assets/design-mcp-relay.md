@@ -77,6 +77,8 @@
   公開の `GRS` のページと手元のファイルのページ（`AG-14`）は取次と別に更新されるので、取次は繋ぐときにページのバージョンを比べ、違えば断る（3.2、`AG-12` の ⑦、CR-882） —— 繋がっているページのバージョンは、いつも中に持つスキーマのバージョンと同じである。  
   違う `which`、名の並びでない `defs`、真偽でない `full` には拒否 `malformedRequest` を値で返す。  
   ⭐ 道具・引数・命令の説明は英語で書き、仕様の行 ID を入れない —— 読むのは AI であり、行 ID の先を AI は引けない。公開の仕様の宛先は初期化の案内に 1 度だけ置く。表の印字（`tbl-agent-api-members.md`・`tbl-document-commands.md`）は日本語のままとする。
+- **道具の印** —— 道具の一覧は、道具ごとに MCP の `annotations` を持つ（表 T-035 の `AG-18`）。  
+  値は `tbl-agent-api-members.md` の 表 T-775 が持ち、同じ原稿の `toolEffect` から刷り、手で書かない。
 - **道具の入力** —— 1 つのオブジェクトとし、鍵はそのメンバの引数の名とする。  
   引数の名・型・意味は 表 T-107 の引数の欄が持ち（`tbl-agent-api-members.md`）、道具の入力の形はその原稿から刷り、手で書かない。  
   入力の型は TS の型から導く —— `string` は文字列、`number` は数、`boolean` は真偽、数の並びは数の並び、文字列の並びは文字列の並び（CR-802）、文字列の値の並び（`'a' | 'b'`）は文字列の `enum`、文字列の値の並びに付けた 表 T-400 の名の並び（`readonly DocumentPartName[]`・`readonly DelayDiagnosisPartName[]`）は文字列の `enum` の並び（`readDocument`・`readDelayDiagnosis` の `parts`。取次は列挙に無い名を `malformedRequest` で断る、`AG-15`、CR-919）、欄がどれも文字列・数・真偽である 表 T-400 の型（`readTasks` の `overlapsRange` の `ReadTaskPlanRange`）は、欄の名を `properties` と `required` に並べたオブジェクト（CR-946）、ほかの名の付いた型はオブジェクト（ただし文字列の値の並びに付けた名 `TableWindowName` は、`editTableWindow` の `tableWindow` の値を並べた文字列の `enum`）。  

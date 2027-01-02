@@ -262,6 +262,7 @@
     "name": "pageAgentApiVersion",
     "memberType": "property",
     "purity": "semi-pure-immutable",
+    "toolEffect": "readsOnly",
     "arguments": [],
     "returns": "string",
     "carries": {
@@ -286,6 +287,7 @@
     "name": "newestKnownGrsJsonVersion",
     "memberType": "property",
     "purity": "semi-pure-immutable",
+    "toolEffect": "readsOnly",
     "arguments": [],
     "returns": "string",
     "carries": {
@@ -311,6 +313,7 @@
     "name": "readPageUrl",
     "memberType": "method",
     "purity": "semi-pure-mutable",
+    "toolEffect": "readsOnly",
     "arguments": [],
     "returns": "PageConnection",
     "carries": {
@@ -340,6 +343,7 @@
     "name": "openPageInBrowser",
     "memberType": "method",
     "purity": "non-pure",
+    "toolEffect": "changesViewOnly",
     "arguments": [],
     "returns": "PageOpeningOutcome",
     "carries": {
@@ -374,6 +378,7 @@
     "name": "readSchema",
     "memberType": "method",
     "purity": "semi-pure-immutable",
+    "toolEffect": "readsOnly",
     "arguments": [
      {
       "name": "part",
@@ -440,6 +445,7 @@
     "name": "readHowToConvertScheduleToGrsJson",
     "memberType": "method",
     "purity": "semi-pure-immutable",
+    "toolEffect": "readsOnly",
     "arguments": [],
     "returns": "string",
     "carries": {
@@ -467,6 +473,7 @@
     "name": "readDocument",
     "memberType": "method",
     "purity": "semi-pure-mutable",
+    "toolEffect": "readsOnly",
     "arguments": [
      {
       "name": "includesPassthrough",
@@ -525,6 +532,7 @@
     "name": "readStamp",
     "memberType": "method",
     "purity": "semi-pure-mutable",
+    "toolEffect": "readsOnly",
     "arguments": [],
     "returns": "DocumentStamp",
     "carries": {
@@ -549,6 +557,7 @@
     "name": "readSelection",
     "memberType": "method",
     "purity": "semi-pure-mutable",
+    "toolEffect": "readsOnly",
     "arguments": [],
     "returns": "Selection",
     "carries": {
@@ -573,6 +582,7 @@
     "name": "readSearchRows",
     "memberType": "method",
     "purity": "semi-pure-mutable",
+    "toolEffect": "readsOnly",
     "arguments": [
      {
       "name": "word",
@@ -646,6 +656,7 @@
     "name": "readTasks",
     "memberType": "method",
     "purity": "semi-pure-mutable",
+    "toolEffect": "readsOnly",
     "arguments": [
      {
       "name": "taskUids",
@@ -734,6 +745,7 @@
     "name": "validateDocument",
     "memberType": "method",
     "purity": "semi-pure-mutable",
+    "toolEffect": "readsOnly",
     "arguments": [
      {
       "name": "checkKinds",
@@ -775,6 +787,7 @@
     "name": "readTableRows",
     "memberType": "method",
     "purity": "semi-pure-mutable",
+    "toolEffect": "readsOnly",
     "arguments": [
      {
       "name": "table",
@@ -850,6 +863,7 @@
     "name": "readDrawnTasks",
     "memberType": "method",
     "purity": "semi-pure-mutable",
+    "toolEffect": "readsOnly",
     "arguments": [],
     "returns": "DrawnTasks",
     "carries": {
@@ -878,6 +892,7 @@
     "name": "readDelayDiagnosis",
     "memberType": "method",
     "purity": "semi-pure-mutable",
+    "toolEffect": "readsOnly",
     "arguments": [
      {
       "name": "parts",
@@ -946,6 +961,7 @@
     "name": "applyCommands",
     "memberType": "method",
     "purity": "non-pure",
+    "toolEffect": "mayOverwriteOrDelete",
     "arguments": [
      {
       "name": "request",
@@ -963,12 +979,14 @@
       "原子的に適用し、受理したか否かを値で返す",
       "`grs-commands.schema.json` は、表 T-108 のうち `Agent API` が受け付ける命令と引数を定める（表 T-035 の `AG-12` の ⑧）。",
       "`setTaskProgressStatus`（`CM-13`）は、進行中と中断に `actualStop` を使い、再開予定日がある中断だけに `plannedResume` を使う。",
-      "画面専用の `CM-15` と復元用の引数は公開の対象から外れる。"
+      "画面専用の `CM-15` と復元用の引数は公開の対象から外れる。",
+      "AI が消す前に人に聞く決まりは、表 T-035 の `AG-17` が持つ。"
      ],
      "en": [
       "Writes a batch of commands atomically: every command is applied or the whole batch is refused.",
       "Hand over the stamp you last read as expectedStamp.",
-      "The resource grs-commands.schema.json lists the public commands and arguments. The agent sets a target progressStatus with setTaskProgressStatus. The agent supplies actualStart for every started task, actualStop for an unfinished started task, plannedResume only for suspendedWithResumeDate and actualFinish only for finished. After a return to notStarted, the agent can call undoEdit or supply the dates again."
+      "The resource grs-commands.schema.json lists the public commands and arguments. The agent sets a target progressStatus with setTaskProgressStatus. The agent supplies actualStart for every started task, actualStop for an unfinished started task, plannedResume only for suspendedWithResumeDate and actualFinish only for finished. After a return to notStarted, the agent can call undoEdit or supply the dates again.",
+      "Before you delete a task group, a task with child tasks, or tasks that you chose yourself, ask the person once per request. In the question, list the names of the task groups and the tasks that disappear, and point out the task groups that the person is not allowed to edit. When the person agrees, delete every listed item: deleteTaskGroup also deletes a task group that the person is not allowed to edit. Do not ask when the person named the tasks and none of the tasks has child tasks, or when the person told you in this conversation not to ask. The person can undo a deletion."
      ]
     },
     "source": {
@@ -983,6 +1001,7 @@
     "name": "importDocument",
     "memberType": "method",
     "purity": "non-pure",
+    "toolEffect": "mayOverwriteOrDelete",
     "arguments": [
      {
       "name": "source",
@@ -1026,6 +1045,7 @@
     "name": "requestOpenFile",
     "memberType": "method",
     "purity": "non-pure",
+    "toolEffect": "changesViewOnly",
     "arguments": [],
     "returns": "ImportOutcome",
     "carries": {
@@ -1058,6 +1078,7 @@
     "name": "reopenFile",
     "memberType": "method",
     "purity": "non-pure",
+    "toolEffect": "mayOverwriteOrDelete",
     "arguments": [
      {
       "name": "canDiscardUnsavedEdits",
@@ -1138,6 +1159,7 @@
     "name": "applyFixProposals",
     "memberType": "method",
     "purity": "non-pure",
+    "toolEffect": "mayOverwriteOrDelete",
     "arguments": [
      {
       "name": "expectedStamp",
@@ -1183,6 +1205,7 @@
     "name": "undoEdit",
     "memberType": "method",
     "purity": "non-pure",
+    "toolEffect": "mayOverwriteOrDelete",
     "arguments": [
      {
       "name": "expectedStamp",
@@ -1221,6 +1244,7 @@
     "name": "redoEdit",
     "memberType": "method",
     "purity": "non-pure",
+    "toolEffect": "mayOverwriteOrDelete",
     "arguments": [
      {
       "name": "expectedStamp",
@@ -1255,6 +1279,7 @@
     "name": "exportJson",
     "memberType": "method",
     "purity": "semi-pure-mutable",
+    "toolEffect": "mayOverwriteOrDelete",
     "arguments": [],
     "returns": "ExportOutcome<string>",
     "carries": {
@@ -1297,6 +1322,7 @@
     "name": "exportMspdi",
     "memberType": "method",
     "purity": "semi-pure-mutable",
+    "toolEffect": "mayOverwriteOrDelete",
     "arguments": [],
     "returns": "ExportOutcome<string>",
     "carries": {
@@ -1339,6 +1365,7 @@
     "name": "exportSvg",
     "memberType": "method",
     "purity": "semi-pure-mutable",
+    "toolEffect": "mayOverwriteOrDelete",
     "arguments": [],
     "returns": "ExportOutcome<string>",
     "carries": {
@@ -1381,6 +1408,7 @@
     "name": "exportPng",
     "memberType": "method",
     "purity": "semi-pure-mutable",
+    "toolEffect": "mayOverwriteOrDelete",
     "arguments": [],
     "returns": "Promise<ExportOutcome<Uint8Array>>",
     "carries": {
@@ -1424,6 +1452,7 @@
     "name": "exportEmbeddedHtml",
     "memberType": "method",
     "purity": "semi-pure-mutable",
+    "toolEffect": "mayOverwriteOrDelete",
     "arguments": [],
     "returns": "Promise<ExportOutcome<string>>",
     "carries": {
@@ -1466,6 +1495,7 @@
     "name": "exportFixLogTsv",
     "memberType": "method",
     "purity": "semi-pure-mutable",
+    "toolEffect": "mayOverwriteOrDelete",
     "arguments": [],
     "returns": "ExportOutcome<string>",
     "carries": {
@@ -1508,6 +1538,7 @@
     "name": "focusTask",
     "memberType": "method",
     "purity": "non-pure",
+    "toolEffect": "changesViewOnly",
     "arguments": [
      {
       "name": "taskUid",
@@ -1542,6 +1573,7 @@
     "name": "showOnlyTasks",
     "memberType": "method",
     "purity": "non-pure",
+    "toolEffect": "changesViewOnly",
     "arguments": [
      {
       "name": "taskUids",
@@ -1582,6 +1614,7 @@
     "name": "runDelayDiagnosis",
     "memberType": "method",
     "purity": "non-pure",
+    "toolEffect": "changesViewOnly",
     "arguments": [],
     "returns": "WriteOutcome",
     "carries": {
@@ -1610,6 +1643,7 @@
     "name": "closeWindow",
     "memberType": "method",
     "purity": "non-pure",
+    "toolEffect": "changesViewOnly",
     "arguments": [
      {
       "name": "tableWindow",
@@ -1645,6 +1679,7 @@
     "name": "closePropertiesPanel",
     "memberType": "method",
     "purity": "non-pure",
+    "toolEffect": "changesViewOnly",
     "arguments": [],
     "returns": "WriteOutcome",
     "carries": {
@@ -1669,6 +1704,7 @@
     "name": "watchChanges",
     "memberType": "method",
     "purity": "non-pure",
+    "toolEffect": "readsOnly",
     "arguments": [
      {
       "name": "receive",
@@ -1716,6 +1752,62 @@
     ]
    ]
   }
+ },
+ "toolEffects": {
+  "table": {
+   "id": "T-775",
+   "caption": {
+    "ja": "MCP の道具の印"
+   },
+   "columns": {
+    "ja": [
+     "行 ID",
+     "道具のすること",
+     "`readOnlyHint`",
+     "`destructiveHint`",
+     "道具",
+     "要求元"
+    ]
+   }
+  },
+  "before": {
+   "ja": [
+    "本表は、取次が道具の一覧に載せる MCP の `annotations` の値を持つ（表 T-035 の `AG-18`）。",
+    "道具の欄は、原稿の `members` の `toolEffect` から刷る。",
+    "`readOnlyHint` が `true` の道具には `destructiveHint` を書かない —— MCP は、読むだけの道具の `destructiveHint` を読まない。"
+   ]
+  },
+  "rows": [
+   {
+    "id": "IMPS-2430",
+    "toolEffect": "readsOnly",
+    "meaning": {
+     "ja": "読むだけで、文書も画面もファイルも変えない"
+    },
+    "readOnlyHint": true,
+    "origin": "FR-150"
+   },
+   {
+    "id": "IMPS-2431",
+    "toolEffect": "changesViewOnly",
+    "meaning": {
+     "ja": "画面の見せ方を変えるか、ページを開くか、人にファイルを開くよう頼む —— 予定の中身もファイルも消さず、上書きしない"
+    },
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "origin": "FR-150"
+   },
+   {
+    "id": "IMPS-2432",
+    "toolEffect": "mayOverwriteOrDelete",
+    "meaning": {
+     "ja": "予定かファイルを書き換え、消すことも上書きすることもある —— エクスポートの道具は、取次がファイルを書くので、読むだけに数えない（表 T-035 の `AG-12` の ⑨）"
+    },
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "origin": "FR-150"
+   }
+  ]
  },
  "values": {
   "table": {

@@ -432,7 +432,7 @@ function writeFileIfUnchanged(
       try {
         checkScheduleUnchanged(file, namedPath)
         const now = clock.readCurrentTime()
-        if (backupKind === 'withConversionBackup' || !checkRecentAutoBackup(path, now)) return write(true, () => {})
+        if (backupKind === 'withDatedBackup' || !checkRecentAutoBackup(path, now)) return write(true, () => {})
         try {
           return write(false, /** @purity semi-pure-mutable */ () => {
             // Spec: IMPS-2253

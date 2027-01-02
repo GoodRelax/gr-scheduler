@@ -115,7 +115,6 @@ export function withTaskGroup(document: Document, taskGroup: TaskGroup): Documen
 }
 
 type EditLists = ReturnType<typeof listsOf>
-type Deletion = Extract<DocumentCommand, { type: 'deleteTask' | 'deleteTaskGroup' }>
 
 /** @purity pure */
 function doomedRowsOf(schedule: ScheduleData, taskGroupId: string): DoomedRows | null {
@@ -125,18 +124,6 @@ function doomedRowsOf(schedule: ScheduleData, taskGroupId: string): DoomedRows |
   const tasks = schedule.tasks ?? []
   const seeds = tasks.filter((task) => taskGroupIds.has(task.grs.taskGroupId)).map((task) => task.uid)
   return { taskGroupIds, taskUids: wbsSubtreesOf(tasks, seeds) }
-}
-
-// Spec: GP-7, CD-1, CD-2
-/** @purity pure */
-function hasReadOnlyDeletion(schedule: ScheduleData, command: Deletion, readOnlyIds: ReadonlySet<string>): boolean {
-  const tasks = schedule.tasks ?? []
-  const doomed = command.type === 'deleteTaskGroup'
-    ? doomedRowsOf(schedule, command.taskGroupId)
-    : { taskGroupIds: new Set<string>(), taskUids: wbsSubtreesOf(tasks, [command.taskUid]) }
-  if (doomed === null) return false
-  for (const id of doomed.taskGroupIds) if (readOnlyIds.has(id)) return true
-  return tasks.some((task) => doomed.taskUids.has(task.uid) && readOnlyIds.has(task.grs.taskGroupId))
 }
 
 // Spec: GP-1, GP-5, GP-6
@@ -180,9 +167,6 @@ function hasReadOnlyTarget(schedule: ScheduleData, command: DocumentCommand, isA
   const readOnlyIds = readOnlyTaskGroupIdsOf(schedule)
   if (readOnlyIds.size === 0) return false
   if (command.type === 'editTaskGroup') return readOnlyIds.has(command.taskGroupId) && isGuardedLookTouched(command)
-  if (command.type === 'deleteTaskGroup' || (command.type === 'deleteTask' && isAgent)) {
-    return isAgent && hasReadOnlyDeletion(schedule, command, readOnlyIds)
-  }
   const lists = listsOf(schedule)
   if (landingTaskGroupIdsOf(lists, command).some((id) => readOnlyIds.has(id))) return true
   const written = new Set([...writtenTaskUidsOf(lists, command), ...(isAgent ? taskUidsWrittenAroundTheTask(schedule, command) : [])])
@@ -200,8 +184,7 @@ export type EditorGroupRefusalReason = (typeof READ_ONLY_TASK_GROUP_REFUSAL)['re
 /** @purity pure */
 export function editorGroupRefusalOf(schedule: ScheduleData, command: DocumentCommand, isAgent: boolean): Refusal | null {
   if (!hasReadOnlyTarget(schedule, command, isAgent)) return null
-  const rule = isAgent && (command.type === 'deleteTask' || command.type === 'deleteTaskGroup') ? 'GP-7' : 'GP-1'
-  return reject(command.type, rule, READ_ONLY_TASK_GROUP_REFUSAL.what, READ_ONLY_TASK_GROUP_REFUSAL.reason)
+  return reject(command.type, 'GP-1', READ_ONLY_TASK_GROUP_REFUSAL.what, READ_ONLY_TASK_GROUP_REFUSAL.reason)
 }
 
 export interface Subtree {
@@ -460,8 +443,7 @@ function withSettingsReleasedFrom(document: Document, doomed: ReadonlySet<string
 }
 
 // Spec: CM-27, FR-032, T-050
-// Why: the Untitled task group that keeps the document holding one is made after the whole batch (document-change-plan.ts),
-// so a batch that deletes the last task group and makes another leaves no Untitled one beside it.
+// Why: the Untitled task group is made after the whole batch (document-change-plan.ts), so no batch leaves a spare one.
 /** @purity pure */
 function deleteTaskGroup(document: Document, command: TaskGroupCommandOf<'deleteTaskGroup'>, drawnTips: DrawnTipLanePercents): EditResult {
   const doomed = doomedRowsOf(document.scheduleData, command.taskGroupId)
