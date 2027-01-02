@@ -15,7 +15,7 @@
    "$ref": "#/$defs/setScheduleDataTimeZone"
   },
   {
-   "$ref": "#/$defs/shiftScheduleByMinutes"
+   "$ref": "#/$defs/shiftScheduleByElapsedMinutes"
   },
   {
    "$ref": "#/$defs/shiftScheduleToStartDay"
@@ -332,26 +332,27 @@
    ],
    "additionalProperties": false
   },
-  "shiftScheduleByMinutes": {
+  "shiftScheduleByElapsedMinutes": {
    "type": "object",
-   "description": "Shifts all schedule date-times at once by `minutes` (positive moves later, negative moves earlier). The shift is one write; the specification fixes which properties the shift rewrites and which properties the shift leaves untouched.\nWhen `shiftScheduleByMinutes` arrives from the Agent API, GRS applies the command without asking the person for confirmation.",
+   "description": "Shifts all schedule date-times at once by `elapsedMinutes` (positive moves later, negative moves earlier). To move the schedule by working days, use `shiftScheduleToStartDay`. The shift is one write; the specification fixes which properties the shift rewrites and which properties the shift leaves untouched.\nWhen `shiftScheduleByElapsedMinutes` arrives from the Agent API, GRS applies the command without asking the person for confirmation.",
    "properties": {
     "type": {
-     "const": "shiftScheduleByMinutes"
+     "const": "shiftScheduleByElapsedMinutes"
     },
-    "minutes": {
-     "type": "integer"
+    "elapsedMinutes": {
+     "type": "integer",
+     "description": "How far every date-time moves, in minutes that count nights, weekends and holidays: positive moves later, negative moves earlier. 1440 moves every date-time to the same time on the next day. GRS does not adjust a result that falls outside working time."
     }
    },
    "required": [
     "type",
-    "minutes"
+    "elapsedMinutes"
    ],
    "additionalProperties": false
   },
   "shiftScheduleToStartDay": {
    "type": "object",
-   "description": "Moves the whole schedule to start on `newStartDay` (YYYY-MM-DD), shifting by working days. The move is one write; the specification fixes which properties move, what stays, and how GRS makes the move.\nWhen `shiftScheduleToStartDay` arrives from the Agent API, GRS applies the command as sent without asking, the same as `shiftScheduleByMinutes`.",
+   "description": "Moves the whole schedule to start on `newStartDay` (YYYY-MM-DD), shifting by working days. The move is one write; the specification fixes which properties move, what stays, and how GRS makes the move.\nWhen `shiftScheduleToStartDay` arrives from the Agent API, GRS applies the command as sent without asking, the same as `shiftScheduleByElapsedMinutes`.",
    "properties": {
     "type": {
      "const": "shiftScheduleToStartDay"
@@ -467,8 +468,9 @@
     "placement": {
      "type": "object",
      "properties": {
-      "shiftMinutes": {
-       "type": "integer"
+      "shiftElapsedMinutes": {
+       "type": "integer",
+       "description": "How far the copies move from the dates of the source tasks, in minutes that count nights, weekends and holidays: positive moves later, negative moves earlier. 1440 moves the copies to the same time on the next day. GRS does not adjust a result that falls outside working time."
       },
       "taskGroupIdBySourceTaskUid": {
        "type": "object",
@@ -478,7 +480,7 @@
       }
      },
      "required": [
-      "shiftMinutes",
+      "shiftElapsedMinutes",
       "taskGroupIdBySourceTaskUid"
      ],
      "additionalProperties": false
@@ -1924,7 +1926,7 @@
   },
   "copyPlanToBaselineTasks": {
    "type": "object",
-   "description": "Copies `uid`, `name`, `start`, `finish` and `milestone` of tasks into `scheduleData.baselineTasks`, the earlier plan that GRS draws as Baseline Outlines.\n`copyPlanToBaselineTasks` overwrites the baseline. Use `copyPlanToBaselineTasks` only when the project officially approves the first plan or a change of the plan, not to follow daily delays. Back up the file before the command. Send `createChangeLogEntry` in the same batch to record the reason.\nGRS copies the plan after applying the earlier commands of the same batch. To make an approved change the new baseline, put `copyPlanToBaselineTasks` after the commands that edit the tasks. To keep the plan from before the edit, put `copyPlanToBaselineTasks` before the commands that edit the tasks. `shiftScheduleByMinutes` and `shiftScheduleToStartDay` also move `baselineTasks`, so a copy does not keep the dates from before a shift.\nWhen `taskUids` is absent, GRS copies every task and replaces all rows of `baselineTasks`. When `taskUids` names tasks, GRS writes only the rows of the named tasks and keeps the other rows.\nWhen `taskUids` is empty or a uid in `taskUids` names no task, GRS refuses the command.\n`copyPlanToBaselineTasks` changes no task and leaves `/scheduleCanvasElements/isBaselineOutlineVisible` unchanged. To show the Baseline Outlines, set `/scheduleCanvasElements/isBaselineOutlineVisible` to true with `editDocumentSettings`.",
+   "description": "Copies `uid`, `name`, `start`, `finish` and `milestone` of tasks into `scheduleData.baselineTasks`, the earlier plan that GRS draws as Baseline Outlines.\n`copyPlanToBaselineTasks` overwrites the baseline. Use `copyPlanToBaselineTasks` only when the project officially approves the first plan or a change of the plan, not to follow daily delays. Back up the file before the command. Send `createChangeLogEntry` in the same batch to record the reason.\nGRS copies the plan after applying the earlier commands of the same batch. To make an approved change the new baseline, put `copyPlanToBaselineTasks` after the commands that edit the tasks. To keep the plan from before the edit, put `copyPlanToBaselineTasks` before the commands that edit the tasks. `shiftScheduleByElapsedMinutes` and `shiftScheduleToStartDay` also move `baselineTasks`, so a copy does not keep the dates from before a shift.\nWhen `taskUids` is absent, GRS copies every task and replaces all rows of `baselineTasks`. When `taskUids` names tasks, GRS writes only the rows of the named tasks and keeps the other rows.\nWhen `taskUids` is empty or a uid in `taskUids` names no task, GRS refuses the command.\n`copyPlanToBaselineTasks` changes no task and leaves `/scheduleCanvasElements/isBaselineOutlineVisible` unchanged. To show the Baseline Outlines, set `/scheduleCanvasElements/isBaselineOutlineVisible` to true with `editDocumentSettings`.",
    "properties": {
     "type": {
      "const": "copyPlanToBaselineTasks"
@@ -3987,10 +3989,24 @@
        "type": "object",
        "minProperties": 1,
        "properties": {
-        "parentTaskProgressToleranceWorkingDays": {
-         "type": "integer",
-         "minimum": 0,
-         "description": "The number of working days by which the progress of a parent task may lie outside the range of the progress of the tasks without child tasks, at any depth below the parent task. Delay Diagnosis compares the date that the progress of the parent task has reached with the dates that the progress of the tasks without child tasks below the parent task has reached. When the date of the parent task is more than the number of working days before the earliest date or after the latest date, Delay Diagnosis marks the progress of the parent task as doubtful."
+        "parentChildTaskProgressGapTolerance": {
+         "type": "object",
+         "properties": {
+          "workingDays": {
+           "type": "integer",
+           "minimum": 0
+          },
+          "minutes": {
+           "type": "integer",
+           "minimum": 0
+          }
+         },
+         "additionalProperties": false,
+         "required": [
+          "workingDays",
+          "minutes"
+         ],
+         "description": "How far the progress of a parent task may lie outside the range of the progress of the tasks without child tasks, at any depth below the parent task. The allowed amount in working minutes is workingDays times project.minutesPerDay (480 when project.minutesPerDay is absent), plus minutes. For example, 1 working day, 2 hours and 3 minutes is workingDays 1 and minutes 123. Write both keys, with 0 for a key that is not needed. Delay Diagnosis compares the date and time that the progress of the parent task has reached with the dates and times that the progress of the tasks without child tasks below the parent task has reached, and counts the gap in working minutes of the project calendar. When the date and time of the parent task is before the earliest of the dates and times of the tasks below by more than the allowed amount, or after the latest of the dates and times by more than the allowed amount, Delay Diagnosis marks the progress of the parent task as doubtful. When parentChildTaskProgressGapTolerance is absent, GRS uses workingDays 1 and minutes 0."
         }
        },
        "additionalProperties": false

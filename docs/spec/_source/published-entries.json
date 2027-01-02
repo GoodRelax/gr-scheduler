@@ -185,7 +185,7 @@
      "note": {
       "ja": [
        "表 T-022 の頂点を打つ日。",
-       "`ScheduleGeometry` のイナズマ線と `diagnoseDelay` の `VS-6` が同じ日を読むために公開した"
+       "`ScheduleGeometry` のイナズマ線と `diagnoseDelay` の `VS-6` が、頂点を打つかどうかを同じ日で決めるために公開した（`VS-6` は、点を瞬間で比べる）"
       ]
      }
     },

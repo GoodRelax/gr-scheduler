@@ -12,8 +12,8 @@
 | MCP の説明だけに出る語 | 0 |
 | 外との約束の群にあり、凍結した契約で突き合わなかった語 | 5 |
 | 仕様とコードの中だけの語 | 459 |
-| 確かめ済み（拠り所あり） | 1337 |
-| 計 | 1801 |
+| 確かめ済み（拠り所あり） | 1339 |
+| 計 | 1803 |
 
 ## 画面に出る語（0 語）
 
@@ -607,7 +607,7 @@
 | K-141 | `fitSpanStart` | `fitDayRange`: `fitDayRange` |
 | K-141 | `fitSpanFinish` | `fitDayRange`: `fitDayRange` |
 | K-142 | `isFitSpanFixed` | `fitDayRangeType`: `type` |
-| K-140 | `parentTaskProgressToleranceWorkingDays` | `parentTaskProgressToleranceWorkingDays`: `parentTaskProgressToleranceWorkingDays` |
+| K-140 | `parentChildTaskProgressGapTolerance` | `parentChildTaskProgressGapTolerance`: `parentChildTaskProgressGapTolerance` |
 
 ## 略語の展開形（27 語）
 

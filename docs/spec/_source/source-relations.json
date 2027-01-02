@@ -966,7 +966,7 @@
   {
    "from": "docs/spec/_source/erd.json",
    "to": "docs/spec/_source/settings.json",
-   "count": 13
+   "count": 15
   },
   {
    "from": "docs/spec/_source/fig-mcp-relay.json",
@@ -1226,7 +1226,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 1018
+   "count": 1019
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1341,7 +1341,7 @@
   {
    "from": "docs/spec/_source/settings.json",
    "to": "docs/spec UIDs",
-   "count": 515
+   "count": 516
   },
   {
    "from": "docs/spec/_source/settings.json",
@@ -1910,7 +1910,7 @@
    "TM": 5,
    "TP": 9,
    "TV": 13,
-   "TX": 13,
+   "TX": 14,
    "TY": 9,
    "UK": 13,
    "UN": 25,
@@ -2015,7 +2015,7 @@
    "PI": 62
   },
   "docs/spec/_source/settings.json": {
-   "S": 552
+   "S": 554
   },
   "docs/spec/_source/state-machines.json": {
    "RG": 16

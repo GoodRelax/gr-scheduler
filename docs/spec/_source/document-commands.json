@@ -98,10 +98,11 @@
    "name": "PastePlacement",
    "fields": [
     {
-     "name": "shiftMinutes",
+     "name": "shiftElapsedMinutes",
      "type": "integer",
      "meaning": {
-      "ja": "コピーをずらす量（分、符号付き、本体の動きと同じ刻み —— `CY-5`）"
+      "ja": "コピーをずらす量（夜・週末・休日も入れて数えた分、符号付き、本体の動きと同じ刻み —— `CY-5`）",
+      "en": "How far the copies move from the dates of the source tasks, in minutes that count nights, weekends and holidays: positive moves later, negative moves earlier. 1440 moves the copies to the same time on the next day. GRS does not adjust a result that falls outside working time."
      }
     },
     {
@@ -427,15 +428,16 @@
    "group": {
     "ja": "`Project`"
    },
-   "name": "shiftScheduleByMinutes",
+   "name": "shiftScheduleByElapsedMinutes",
    "union": "ProjectCommand",
    "bundle": true,
    "values": [
     {
-     "name": "minutes",
+     "name": "elapsedMinutes",
      "type": "integer",
      "meaning": {
-      "ja": "ずらす量（分、正は後へ、負は前へ）"
+      "ja": "ずらす量（夜・週末・休日も入れて数えた分、正は後へ、負は前へ）",
+      "en": "How far every date-time moves, in minutes that count nights, weekends and holidays: positive moves later, negative moves earlier. 1440 moves every date-time to the same time on the next day. GRS does not adjust a result that falls outside working time."
      }
     }
    ],
@@ -445,8 +447,8 @@
      "`Agent API` から受けたときは確認の面を経ない（`FR-076` の作法）"
     ],
     "en": [
-     "Shifts all schedule date-times at once by `minutes` (positive moves later, negative moves earlier). The shift is one write; the specification fixes which properties the shift rewrites and which properties the shift leaves untouched.",
-     "When `shiftScheduleByMinutes` arrives from the Agent API, GRS applies the command without asking the person for confirmation."
+     "Shifts all schedule date-times at once by `elapsedMinutes` (positive moves later, negative moves earlier). To move the schedule by working days, use `shiftScheduleToStartDay`. The shift is one write; the specification fixes which properties the shift rewrites and which properties the shift leaves untouched.",
+     "When `shiftScheduleByElapsedMinutes` arrives from the Agent API, GRS applies the command without asking the person for confirmation."
     ]
    },
    "source": {
@@ -479,7 +481,7 @@
     ],
     "en": [
      "Moves the whole schedule to start on `newStartDay` (YYYY-MM-DD), shifting by working days. The move is one write; the specification fixes which properties move, what stays, and how GRS makes the move.",
-     "When `shiftScheduleToStartDay` arrives from the Agent API, GRS applies the command as sent without asking, the same as `shiftScheduleByMinutes`."
+     "When `shiftScheduleToStartDay` arrives from the Agent API, GRS applies the command as sent without asking, the same as `shiftScheduleByElapsedMinutes`."
     ]
    },
    "source": {
@@ -1647,7 +1649,7 @@
     "en": [
      "Copies `uid`, `name`, `start`, `finish` and `milestone` of tasks into `scheduleData.baselineTasks`, the earlier plan that GRS draws as Baseline Outlines.",
      "`copyPlanToBaselineTasks` overwrites the baseline. Use `copyPlanToBaselineTasks` only when the project officially approves the first plan or a change of the plan, not to follow daily delays. Back up the file before the command. Send `createChangeLogEntry` in the same batch to record the reason.",
-     "GRS copies the plan after applying the earlier commands of the same batch. To make an approved change the new baseline, put `copyPlanToBaselineTasks` after the commands that edit the tasks. To keep the plan from before the edit, put `copyPlanToBaselineTasks` before the commands that edit the tasks. `shiftScheduleByMinutes` and `shiftScheduleToStartDay` also move `baselineTasks`, so a copy does not keep the dates from before a shift.",
+     "GRS copies the plan after applying the earlier commands of the same batch. To make an approved change the new baseline, put `copyPlanToBaselineTasks` after the commands that edit the tasks. To keep the plan from before the edit, put `copyPlanToBaselineTasks` before the commands that edit the tasks. `shiftScheduleByElapsedMinutes` and `shiftScheduleToStartDay` also move `baselineTasks`, so a copy does not keep the dates from before a shift.",
      "When `taskUids` is absent, GRS copies every task and replaces all rows of `baselineTasks`. When `taskUids` names tasks, GRS writes only the rows of the named tasks and keeps the other rows.",
      "When `taskUids` is empty or a uid in `taskUids` names no task, GRS refuses the command.",
      "`copyPlanToBaselineTasks` changes no task and leaves `/scheduleCanvasElements/isBaselineOutlineVisible` unchanged. To show the Baseline Outlines, set `/scheduleCanvasElements/isBaselineOutlineVisible` to true with `editDocumentSettings`."
@@ -2210,7 +2212,7 @@
      "/scheduleCanvasElements/isProgressLineVisible",
      "/scheduleCanvasElements/isDateGridLinesVisible",
      "/scheduleCanvasElements/isTaskGroupGridLinesVisible",
-     "/delayDiagnosisSettings/parentTaskProgressToleranceWorkingDays"
+     "/delayDiagnosisSettings/parentChildTaskProgressGapTolerance"
     ],
     "clear": [
      "/additionalTimeZones",

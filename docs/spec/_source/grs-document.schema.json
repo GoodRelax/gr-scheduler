@@ -720,11 +720,28 @@
      "type": "object",
      "description": "How Delay Diagnosis judges the schedule. Everyone who opens the GRS JSON file gets the same result of Delay Diagnosis. When delayDiagnosisSettings or a key of delayDiagnosisSettings is absent, GRS uses the default value of the key.",
      "properties": {
-      "parentTaskProgressToleranceWorkingDays": {
-       "description": "The number of working days by which the progress of a parent task may lie outside the range of the progress of the tasks without child tasks, at any depth below the parent task. Delay Diagnosis compares the date that the progress of the parent task has reached with the dates that the progress of the tasks without child tasks below the parent task has reached. When the date of the parent task is more than the number of working days before the earliest date or after the latest date, Delay Diagnosis marks the progress of the parent task as doubtful.",
-       "type": "integer",
-       "default": 1,
-       "minimum": 0
+      "parentChildTaskProgressGapTolerance": {
+       "type": "object",
+       "description": "How far the progress of a parent task may lie outside the range of the progress of the tasks without child tasks, at any depth below the parent task. The allowed amount in working minutes is workingDays times project.minutesPerDay (480 when project.minutesPerDay is absent), plus minutes. For example, 1 working day, 2 hours and 3 minutes is workingDays 1 and minutes 123. Write both keys, with 0 for a key that is not needed. Delay Diagnosis compares the date and time that the progress of the parent task has reached with the dates and times that the progress of the tasks without child tasks below the parent task has reached, and counts the gap in working minutes of the project calendar. When the date and time of the parent task is before the earliest of the dates and times of the tasks below by more than the allowed amount, or after the latest of the dates and times by more than the allowed amount, Delay Diagnosis marks the progress of the parent task as doubtful. When parentChildTaskProgressGapTolerance is absent, GRS uses workingDays 1 and minutes 0.",
+       "properties": {
+        "workingDays": {
+         "description": "The number of working days in the allowed amount.",
+         "type": "integer",
+         "default": 1,
+         "minimum": 0
+        },
+        "minutes": {
+         "description": "The working minutes in the allowed amount, in addition to the working days. Nights, weekends and holidays do not count. 60 is 1 hour. A value longer than one working day is valid.",
+         "type": "integer",
+         "default": 0,
+         "minimum": 0
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "workingDays",
+        "minutes"
+       ]
       }
      },
      "additionalProperties": false

@@ -12254,14 +12254,14 @@
    ]
   },
   {
-   "key": "parentTaskProgressToleranceWorkingDays",
+   "key": "parentChildTaskProgressGapTolerance",
    "label": {
     "en": "Parent Task Progress Tolerance",
-    "ja": "遅延診断時に親タスクの進捗の疑義を許す日数"
+    "ja": "遅延診断時に親タスクの進捗の疑義を許す量"
    },
    "definition": {
-    "en": "How many working days the progress point of a parent task may lie outside the progress points of the work below the parent task, before Delay Diagnosis asks whether an update is missing. A new Schedule Document starts with 1.",
-    "ja": "親タスクのタスク進捗点が、配下のタスクのタスク進捗点の外にどれだけ（稼働日で）はみ出してよいか。それを超えると、遅延診断が更新の漏れを疑う。新しいスケジュール文書は 1 で始まる。"
+    "en": "How far the progress point of a parent task may lie outside the progress points of the work below the parent task, before Delay Diagnosis asks whether an update is missing: workingDays working days plus minutes working minutes. A new Schedule Document starts with 1 working day.",
+    "ja": "親タスクのタスク進捗点が、配下のタスクのタスク進捗点の外にどれだけはみ出してよいか。量は、稼働日の数と稼働時間の分を足した長さである。それを超えると、遅延診断が更新の漏れを疑う。新しいスケジュール文書は 1 稼働日で始まる。"
    },
    "xGroup": "documentSettings",
    "checkedBasis": [
@@ -12282,6 +12282,54 @@
    ],
    "xTags": [
     "taskProgressPoint"
+   ]
+  },
+  {
+   "key": "toleranceWorkingDays",
+   "label": {
+    "en": "workingDays",
+    "ja": "workingDays"
+   },
+   "definition": {
+    "en": "The working days of the allowed amount. GRS adds the minutes to them.",
+    "ja": "許す量のうち、稼働日の数。分を足して使う。"
+   },
+   "xGroup": "documentSettings",
+   "xParent": "parentChildTaskProgressGapTolerance",
+   "xOwner": "parentChildTaskProgressGapTolerance",
+   "checkedBasis": [
+    "JDG-3781"
+   ],
+   "xSince": "2026-11-01T00:00:00Z",
+   "xUses": [
+    "grsJsonSchema",
+    "spec",
+    "src",
+    "commandSchema"
+   ]
+  },
+  {
+   "key": "toleranceMinutes",
+   "label": {
+    "en": "minutes",
+    "ja": "minutes"
+   },
+   "definition": {
+    "en": "The working minutes of the allowed amount, added to the working days.",
+    "ja": "許す量のうち、稼働日の数に足す稼働時間の分。"
+   },
+   "xGroup": "documentSettings",
+   "xParent": "parentChildTaskProgressGapTolerance",
+   "xOwner": "parentChildTaskProgressGapTolerance",
+   "checkedBasis": [
+    "JDG-3781"
+   ],
+   "xSince": "2026-11-01T00:00:00Z",
+   "xUses": [
+    "grsJsonSchema",
+    "spec",
+    "src",
+    "commandSchema"
    ]
   },
   {
@@ -38972,14 +39020,14 @@
    ]
   },
   {
-   "key": "shiftScheduleByMinutes",
+   "key": "shiftScheduleByElapsedMinutes",
    "label": {
-    "en": "shiftScheduleByMinutes",
-    "ja": "shiftScheduleByMinutes"
+    "en": "shiftScheduleByElapsedMinutes",
+    "ja": "shiftScheduleByElapsedMinutes"
    },
    "definition": {
-    "en": "Moves every schedule date-time by `minutes`: positive is later, negative is earlier. It moves the planned and actual date-times of tasks and baseline tasks, deadlines, and the project's `startDate` and `statusDate`; whole-day ranges and the calendar do not move. It is one write, and it is applied without asking the person when it comes from the Agent API.",
-    "ja": "スケジュールのすべての日時を minutes だけずらす。正は後へ、負は前へ。タスクと前回予定のタスクの予定と実績の日時、期限、プロジェクトの startDate と statusDate を動かし、日単位の範囲とカレンダーは動かさない。1 回の書き込みであり、Agent API から来たときは人に問わずに当てる。"
+    "en": "Moves every schedule date-time by `elapsedMinutes`, which counts nights, weekends and holidays: positive is later, negative is earlier. It moves the planned and actual date-times of tasks and baseline tasks, deadlines, and the project's `startDate` and `statusDate`; whole-day ranges and the calendar do not move. It is one write, and it is applied without asking the person when it comes from the Agent API.",
+    "ja": "スケジュールのすべての日時を、夜・週末・休日も入れて数えた elapsedMinutes だけずらす。正は後へ、負は前へ。タスクと前回予定のタスクの予定と実績の日時、期限、プロジェクトの startDate と statusDate を動かし、日単位の範囲とカレンダーは動かさない。1 回の書き込みであり、Agent API から来たときは人に問わずに当てる。"
    },
    "renames": [
     {
@@ -39012,18 +39060,18 @@
    ]
   },
   {
-   "key": "shiftScheduleByMinutesMinutes",
+   "key": "elapsedMinutes",
    "label": {
-    "en": "minutes",
-    "ja": "minutes"
+    "en": "elapsedMinutes",
+    "ja": "elapsedMinutes"
    },
    "definition": {
-    "en": "How far to move every schedule date-time, in minutes: positive is later, negative is earlier.",
-    "ja": "スケジュールの日時をずらす量（分）。正は後へ、負は前へ。"
+    "en": "How far to move every schedule date-time, in minutes that count nights, weekends and holidays: positive is later, negative is earlier.",
+    "ja": "スケジュールの日時をずらす量（夜・週末・休日も入れて数えた分）。正は後へ、負は前へ。"
    },
    "xGroup": "projectCommands",
-   "xParent": "shiftScheduleByMinutes",
-   "xOwner": "shiftScheduleByMinutes",
+   "xParent": "shiftScheduleByElapsedMinutes",
+   "xOwner": "shiftScheduleByElapsedMinutes",
    "checkedBasis": [
     "JDG-3427",
     "JDG-3781"
@@ -39044,8 +39092,8 @@
     "ja": "shiftScheduleToStartDay"
    },
    "definition": {
-    "en": "Moves the whole schedule so that its earliest task start falls on `newStartDay` (YYYY-MM-DD). Every date-time moves by the same number of working days, so tasks keep their working-day lengths and gaps; the calendar does not move. A `newStartDay` that is a day off is moved back to the previous working day. It is one write, and it is applied without asking when it comes from the Agent API, as for `shiftScheduleByMinutes`.",
-    "ja": "スケジュール全体を、いちばん早いタスクの開始が newStartDay（YYYY-MM-DD）に来るように動かす。どの日時も同じ稼働日数だけ動くので、タスクの稼働日での長さと間は保たれ、カレンダーは動かない。休みの日の newStartDay は前の稼働日へ戻す。1 回の書き込みであり、shiftScheduleByMinutes と同じく Agent API から来たときは問わずに当てる。"
+    "en": "Moves the whole schedule so that its earliest task start falls on `newStartDay` (YYYY-MM-DD). Every date-time moves by the same number of working days, so tasks keep their working-day lengths and gaps; the calendar does not move. A `newStartDay` that is a day off is moved back to the previous working day. It is one write, and it is applied without asking when it comes from the Agent API, as for `shiftScheduleByElapsedMinutes`.",
+    "ja": "スケジュール全体を、いちばん早いタスクの開始が newStartDay（YYYY-MM-DD）に来るように動かす。どの日時も同じ稼働日数だけ動くので、タスクの稼働日での長さと間は保たれ、カレンダーは動かない。休みの日の newStartDay は前の稼働日へ戻す。1 回の書き込みであり、shiftScheduleByElapsedMinutes と同じく Agent API から来たときは問わずに当てる。"
    },
    "renames": [
     {
@@ -39513,14 +39561,14 @@
    ]
   },
   {
-   "key": "shiftMinutes",
+   "key": "shiftElapsedMinutes",
    "label": {
-    "en": "shiftMinutes",
-    "ja": "shiftMinutes"
+    "en": "shiftElapsedMinutes",
+    "ja": "shiftElapsedMinutes"
    },
    "definition": {
-    "en": "How far the copies are moved, in minutes, signed, in the same step as the drag.",
-    "ja": "写しをずらす量（分、符号付き）。ドラッグと同じ刻み。"
+    "en": "How far the copies are moved, in minutes that count nights, weekends and holidays, signed, in the same step as the drag.",
+    "ja": "写しをずらす量（夜・週末・休日も入れて数えた分、符号付き）。ドラッグと同じ刻み。"
    },
    "xGroup": "taskCommands",
    "xParent": "placement",

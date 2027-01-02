@@ -67,7 +67,10 @@
         "documentMergeCount": 0,
         "highestIssuedUid": 0,
         "delayDiagnosisSettings": {
-            "parentTaskProgressToleranceWorkingDays": 1
+            "parentChildTaskProgressGapTolerance": {
+                "workingDays": 1,
+                "minutes": 0
+            }
         },
         "project": {
             "calendarUid": 1,

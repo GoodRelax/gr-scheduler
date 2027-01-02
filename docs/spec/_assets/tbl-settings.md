@@ -192,7 +192,9 @@
 | S-576 | `isTimeOfDayVisible` | 真偽 | `false` | — | — | 時刻を表示する（`FR-158`）。<br>既定は表示しない —— 今の文書の見た目を変えない（利用者の判断）。<br>⚠️ 表示の切り替えの入口（表 T-109 の `切り替える設定値` の欄）は持たず、文書設定の面（表 T-369 の `FO-13`）で切り替える |
 | S-73 | `themeHue` | `'blue'` / `'blueGreen'` / `'green'` / `'yellowGreen'` / `'yellow'` / `'orange'` / `'red'` / `'redPurple'` / `'purple'` / `'indigo'` | `'blue'` | — | — | テーマの色相の名。<br>GRS は各名の色相の角度を持つ。<br>置き場は表 T-052 の `DR-5`。<br>追随の対象と規則は `FR-041` |
 | S-633 | `delayDiagnosisSettings` | オブジェクト | — | — | — | 遅延診断の設定。<br>GRS の中では文書設定に持ち、`GRS JSON` のファイルでは `scheduleData` に書く（`spec-ch6-7.md` の 表 T-776 の `IMPS-2439`） |
-| S-487 | `delayDiagnosisSettings.parentTaskProgressToleranceWorkingDays` | 整数 | `1` | 0 | — | 親タスクの進捗の疑義（`FR-131` の 表 T-311 の `VS-6`）が許す日数。<br>欄と命令は `FR-131`。<br>値は稼働日の数であり、当てるときは × `Project.minutesPerDay`（空なら `S-128`）分とする（利用者の判断）。<br>⭐ 1 は、日の単位の点が分の実績を日へ丸める差である。<br>上限は置かない —— 大きい値は疑義を黙らせるだけで、図も文書も壊さない。<br>⭐ 文書に保存する —— 進捗の刈り取り方はプロジェクトの属性であり、見せ方ではない。<br>`GRS JSON` のファイルでは `scheduleData.delayDiagnosisSettings` に書く |
+| S-487 | `delayDiagnosisSettings.parentChildTaskProgressGapTolerance` | オブジェクト | — | — | — | 親タスクの進捗の疑義（`FR-131` の 表 T-311 の `VS-6`）が許す量。<br>欄と命令は `FR-131`。<br>許す量は、稼働日の数（`S-674`）× `Project.minutesPerDay`（空なら `S-128`）＋ 分（`S-675`）の、稼働時間の分である（BGQA193 の問 1 の案1a）。<br>⭐ 稼働日と分を分けて持つ —— 分だけで持つと、1 稼働日の長さが変わった文書で、1 稼働日と打った値が `1d 1h` に化ける。<br>上限は置かない —— 大きい値は疑義を黙らせるだけで、図も文書も壊さない。<br>⭐ 文書に保存する —— 進捗の刈り取り方はプロジェクトの属性であり、見せ方ではない。<br>`GRS JSON` のファイルでは `scheduleData.delayDiagnosisSettings` に書く |
+| S-674 | `delayDiagnosisSettings.parentChildTaskProgressGapTolerance.workingDays` | 整数 | `1` | 0 | — | 稼働日で数える側。<br>⭐ 既定の `1d` は、利用者が決めた（BGQA190 の問 2） |
+| S-675 | `delayDiagnosisSettings.parentChildTaskProgressGapTolerance.minutes` | 整数 | `0` | 0 | — | 稼働時間で数える側で、`S-674` に足す。<br>1 稼働日より長い値も、日に繰り上げずに持つ（`FR-131` の `IMPS-573`） |
 
 `FR-049` が担当ラベル（`S-60`）と予実期間比ラベル（`S-61`）を既定で隠す理由を定める。  
 前プロジェクトの試作では、`zoomX = 0.25` で積み段の数が 96 から 72 に減った。
