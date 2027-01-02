@@ -17,13 +17,13 @@ import { bySiblingIndex, taskGroupRankById, type TaskGroup } from '../../src/ent
 import { firstRowIdOf } from '../../src/framework/single-html-shell/view-place'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
-const ERD = readRepoFile(join(SPEC, '_source', 'erd.json'), 'utf8')
+const PUBLISHED_ENTRIES = readRepoFile(join(SPEC, '_source', 'published-entries.json'), 'utf8')
 const REQUIREMENTS = readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8')
 const DESIGN = readRepoFile(join(SPEC, '05-07-design.md'), 'utf8')
 
 // Spec: AT-55, LC-9, HF-15, OP-10
-// Why: CR-1003 keeps the sentence in the note of AT-55 alone, because a file holds no siblingIndex.
-const AT_55_WITHOUT_INDEX = 'task groups without siblingIndex follow, in array order.'
+// Why: a file holds no siblingIndex (CR-1003), so the sentence stands with the comparison GRS publishes and not in the schema.
+const AT_55_WITHOUT_INDEX = '兄弟のタスクグループの並びの比べ方 —— `siblingIndex` の小さい順、持たないものは後ろに配列の順（`AT-55`）'
 const LC_9_TREE_ORDER = '親のタスクグループの直下にその配下を置き、同じ親の下では `_assets/fig-erd-detail.md` の `AT-55` の昇順に並べる。'
 const HF_15_ORDER = '`GRS` は、並びを、親の子のうち、上のタスクグループを含む枝の次とすること（上のタスクグループが親そのものなら長子）。'
 const HF_15_NO_WRITE_IN_PLACE = '元の場所と同じ所で離したとき、`GRS` は書き込まないこと。'
@@ -136,7 +136,7 @@ function movesOf(result: TranslatedInput): readonly MoveWrite[] {
 
 describe('AT-55: the rows the specification states', () => {
   it('the manuscripts hold the sentences these cases read', () => {
-    expect(ERD).toContain(AT_55_WITHOUT_INDEX)
+    expect(PUBLISHED_ENTRIES).toContain(AT_55_WITHOUT_INDEX)
     expect(DESIGN).toContain(LC_9_TREE_ORDER)
     expect(REQUIREMENTS).toContain(HF_15_ORDER)
     expect(REQUIREMENTS).toContain(HF_15_NO_WRITE_IN_PLACE)

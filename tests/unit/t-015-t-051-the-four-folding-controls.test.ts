@@ -42,6 +42,7 @@ import {
 } from '../fixtures/fake-browser'
 import { bare, bareAll, specTable, unbroken } from '../contract/spec-table'
 import { validateDocument } from '../fixtures/grs-document'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 import { taskGroupNameFont } from '../fixtures/task-group-name-font'
 import { emptyScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
 
@@ -569,7 +570,7 @@ describe('the manuscript still says what these cases read', () => {
   })
 
   it('the document these cases drive is a valid GRS JSON document', () => {
-    const report = validateDocument(documentWith())
+    const report = validateDocument(grsJsonFileOf(documentWith()))
     expect(report.errors).toEqual([])
     expect(report.valid).toBe(true)
   })

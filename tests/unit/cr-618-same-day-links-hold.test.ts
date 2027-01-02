@@ -7,6 +7,7 @@ import type { Document } from '../../src/entity/document-model/document/document
 import * as scheduleEntry from '../../src/entity/document-model/schedule/schedule'
 import { findingReasonRowOfName, ROW_OF_MARK } from '../contract/cr-919-rows-of-names'
 import { bare, specTable, unbroken } from '../contract/spec-table'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 import { REQUIREMENTS, taskGroupDocument, taskOf } from './cr-541-stage'
 
 const VC_15_FORMULA =
@@ -231,7 +232,7 @@ function documentOf(statusDate: string, children: readonly Child[]): Document {
     }),
   )
   raw.scheduleData.tasks = [root, ...tasks]
-  const decoded = documentFromJson(JSON.stringify(raw))
+  const decoded = documentFromJson(JSON.stringify(grsJsonFileOf(raw)))
   if (!decoded.ok) throw new Error(`the schedule does not decode: ${JSON.stringify(decoded.faults)}`)
   return decoded.document
 }

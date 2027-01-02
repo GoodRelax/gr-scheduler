@@ -11,6 +11,7 @@ import type { DelayDiagnosisReport } from '../../src/entity/document-model/sched
 import { readRepoFile } from '../spec-files'
 import { specTable, unbroken } from './spec-table'
 import { taskGroupDocument, taskOf } from '../unit/cr-541-stage'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 import { findingReasonRowOfName, markRowOfName } from './cr-919-rows-of-names'
 
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
@@ -110,7 +111,7 @@ function documentOf(statusDate: string, rows: readonly Row[]): Document {
   raw.scheduleData.tasks = rows.flatMap((row) =>
     row.tasks.map((task) => ({ ...task, grs: { ...(task['grs'] as Loose), taskGroupId: groupIdOf(row.id) } })),
   )
-  const decoded = documentFromJson(JSON.stringify(raw))
+  const decoded = documentFromJson(JSON.stringify(grsJsonFileOf(raw)))
   if (!decoded.ok) throw new Error(`the schedule does not decode: ${JSON.stringify(decoded.faults)}`)
   return decoded.document
 }

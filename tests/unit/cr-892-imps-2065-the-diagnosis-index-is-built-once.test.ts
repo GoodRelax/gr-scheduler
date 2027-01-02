@@ -13,10 +13,11 @@ import {
   type DelayFixCheck,
   type ScheduleData,
 } from '../../src/entity/document-model/schedule/schedule'
+import { heldDocumentOf } from '../fixtures/grs-json-file-document'
 
 type FixedDocument = Parameters<typeof proposeDelayFixes>[0]
 
-const MEASURING = JSON.parse(readFileSync('tests/fixtures/measuring-document.json', 'utf8')) as FixedDocument
+const MEASURING = heldDocumentOf(JSON.parse(readFileSync('tests/fixtures/measuring-document.json', 'utf8'))) as FixedDocument
 
 // Why: every build of the index walks the document's Task list from its first row, so the walks count the builds.
 const withTaskWalksCounted = (document: FixedDocument): { readonly document: FixedDocument; readonly walks: () => number } => {

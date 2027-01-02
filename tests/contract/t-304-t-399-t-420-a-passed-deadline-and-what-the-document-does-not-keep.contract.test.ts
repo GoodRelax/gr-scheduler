@@ -9,6 +9,7 @@ import { documentFromJson } from '../../src/adapter/document-codec/json-codec'
 import { dayOf, progressMarkerOf, type CalendarDay } from '../../src/entity/document-model/schedule/schedule'
 import type { Task } from '../../src/entity/document-model/schedule/schedule-entities'
 import { taskGroupDocument, taskOf } from '../unit/cr-541-stage'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 
 type Loose = Record<string, unknown>
 
@@ -19,7 +20,7 @@ function taskFrom(part: Loose): Task {
   const raw = taskGroupDocument([{ id: GROUP, parentId: null }])
   raw.scheduleData.highestIssuedUid = 1000
   raw.scheduleData.tasks = [{ ...taskOf(1, part), grs: { ...((taskOf(1, part)['grs'] as Loose) ?? {}), taskGroupId: GROUP } }]
-  const decoded = documentFromJson(JSON.stringify(raw))
+  const decoded = documentFromJson(JSON.stringify(grsJsonFileOf(raw)))
   if (!decoded.ok) throw new Error(JSON.stringify(decoded.faults))
   return decoded.document.scheduleData.tasks![0]!
 }

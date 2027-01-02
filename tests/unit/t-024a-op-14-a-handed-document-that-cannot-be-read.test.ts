@@ -22,6 +22,7 @@ import {
   type FrameEnvironment,
   type ScreenWiring,
 } from '../../src/framework/single-html-shell/frame-loop'
+import { heldDocumentOf } from '../fixtures/grs-json-file-document'
 
 const T_233 = specTable('T-233')
 
@@ -55,12 +56,12 @@ const wordsFor = (specTableRowId: string): ReasonWords => {
   return found
 }
 
-const TEMPLATE = JSON.parse(
+const TEMPLATE = heldDocumentOf(JSON.parse(
   readRepoFile(
     join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'),
     'utf8',
   ),
-) as Record<string, unknown>
+)) as Record<string, unknown>
 
 const templateDocument = (): Document => structuredClone(TEMPLATE) as unknown as Document
 

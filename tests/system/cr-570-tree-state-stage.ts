@@ -7,6 +7,7 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { bare, specTable, unbroken } from '../contract/spec-table'
 import { validateDocument } from '../fixtures/grs-document'
+import { grsJsonFileOf, heldDocumentOf } from '../fixtures/grs-json-file-document'
 import { nextPaint, readDrawnSvg, readSettledDrawnSvg, screenOf } from './live-app'
 import { rowOf } from './sws-case'
 import { passImportLimitations } from '../use-case/uc-harness'
@@ -234,17 +235,17 @@ export interface TreeReading {
 // Spec: AM-3
 /** @purity semi-pure-mutable */
 export async function readTree(page: Page): Promise<TreeReading> {
-  const held = await page.evaluate(() => {
-    const api = (window as unknown as { grSchedulerAgentApi?: { readDocument(): unknown } }).grSchedulerAgentApi
+  const held = heldDocumentOf(await page.evaluate(() => {
+    const api = (window as unknown as { grSchedulerAgentApi?: { readDocument(): object } }).grSchedulerAgentApi
     if (api === undefined) throw new Error('the Agent API is not open')
-    return api.readDocument() as {
-      scheduleData: {
-        taskGroups?: { id: string; parentTaskGroupId?: string; name?: string; representativeTaskUid?: number; showMode?: ShowMode }[]
-        tasks?: { uid: number; name?: string }[]
-      }
-      documentSettings: { verticalZoom?: VerticalZoom }
+    return api.readDocument()
+  })) as {
+    scheduleData: {
+      taskGroups?: { id: string; parentTaskGroupId?: string; name?: string; representativeTaskUid?: number; showMode?: ShowMode }[]
+      tasks?: { uid: number; name?: string }[]
     }
-  })
+    documentSettings: { verticalZoom?: VerticalZoom }
+  }
   const nameOf = (uid: number | undefined): string => (held.scheduleData.tasks ?? []).find((task) => task.uid === uid)?.name ?? ''
   return {
     verticalZoom: held.documentSettings.verticalZoom ?? { ratio: 1 },
@@ -419,9 +420,9 @@ export async function shrinkToTheEnd(page: Page): Promise<VerticalZoom> {
   throw new Error('IC-14 never reached the shrinking end (ZE-1)')
 }
 
-const TEMPLATE = JSON.parse(
+const TEMPLATE = heldDocumentOf(JSON.parse(
   readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as { scheduleData: Record<string, unknown>; documentSettings: Record<string, unknown> }
+)) as { scheduleData: Record<string, unknown>; documentSettings: Record<string, unknown> }
 
 // Why: beta has no zoom below 1 (schema verticalZoom.ratio minimum 1); the depth GRS opens by itself is
 // verticalZoom.automaticallyShownDepth, so depth 1 is the shallow view and 5 opens every depth of this tree.
@@ -471,9 +472,9 @@ export function documentOf(arranged: Arrangement): string {
     },
     scheduleData: { ...scheduleData, taskGroups },
   }
-  const checked = validateDocument(built)
+  const checked = validateDocument(grsJsonFileOf(built))
   expect(checked.errors, 'the fixture is a document the schema accepts').toEqual([])
-  return JSON.stringify(built)
+  return JSON.stringify(grsJsonFileOf(built))
 }
 
 /** @purity non-pure */

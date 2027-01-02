@@ -8,6 +8,7 @@ import { taskBodyPoint } from '../live-app'
 import { VIEWPORT, icon, launch, openByDrop, openThroughIc1, readDocument, settle } from '../../use-case/uc-harness'
 import { cancelRelayDialog } from '../relay-dialog'
 import { listedRowCount } from '../table-window-rows'
+import { grsJsonFileOf } from '../../fixtures/grs-json-file-document'
 
 test.describe.configure({ mode: 'serial', timeout: 180_000 })
 
@@ -78,7 +79,7 @@ const closeSurface = async (selector: string): Promise<void> => {
 const currentJson = async (title: string | null): Promise<string> => {
   const doc = await readDocument(page)
   const { title: _old, ...rest } = doc.scheduleData.project
-  return JSON.stringify({ ...doc, scheduleData: { ...doc.scheduleData, project: title === null ? rest : { ...rest, title } } })
+  return JSON.stringify(grsJsonFileOf({ ...doc, scheduleData: { ...doc.scheduleData, project: title === null ? rest : { ...rest, title } } }))
 }
 
 test.beforeAll(async ({ browser }) => {

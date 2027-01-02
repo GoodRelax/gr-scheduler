@@ -19,6 +19,7 @@ import {
 import type { Document } from '../../src/entity/document-model/document/document'
 import { bare, specTable } from '../contract/spec-table'
 import { validateDocument } from '../fixtures/grs-document'
+import { grsJsonFileOf, heldDocumentOf } from '../fixtures/grs-json-file-document'
 
 // Spec: T-024
 const T_024 = [
@@ -126,7 +127,7 @@ const TEMPLATE_PATH = join(
   'startup-template.json',
 )
 const TEMPLATE_TEXT = readRepoFile(TEMPLATE_PATH, 'utf8')
-const TEMPLATE = JSON.parse(TEMPLATE_TEXT) as Record<string, unknown>
+const TEMPLATE = heldDocumentOf(JSON.parse(TEMPLATE_TEXT)) as Record<string, unknown>
 
 type Root = Record<string, unknown>
 type Group = Record<string, unknown>
@@ -291,7 +292,7 @@ describe('the rosters these cases walk are the ones the tables state', () => {
   })
 
   it('reads a bundled template that is a whole GRS JSON document (FR-027)', () => {
-    expect(validateDocument(TEMPLATE).errors).toEqual([])
+    expect(validateDocument(grsJsonFileOf(TEMPLATE)).errors).toEqual([])
     expect(String(TEMPLATE['grsJsonVersion'])).toMatch(FR_073_FORMAT)
     expect((templateSchedule['tasks'] as unknown[]).length).toBeGreaterThan(0)
   })
@@ -400,7 +401,7 @@ describe('BT-1 of table T-034 -- the payload is what the application itself read
   it('writes every present key of the schedule-data group, and no empty list', async () => {
     const payload = parsedPayload(await exported(PLAIN_SHELL, ID, SMALL), ID)
     const schedule = payload['scheduleData'] as Group
-    const held = SMALL.scheduleData as unknown as Group
+    const held = grsJsonFileOf(SMALL)['scheduleData'] as Group
     const present = Object.keys(held).filter((key) => held[key] !== undefined && !(Array.isArray(held[key]) && (held[key] as unknown[]).length === 0))
     expect(Object.keys(schedule).sort()).toEqual(present.sort())
     expect(Object.keys(schedule).filter((key) => Array.isArray(schedule[key]) && (schedule[key] as unknown[]).length === 0)).toEqual([])
@@ -429,7 +430,7 @@ describe('BT-1 of table T-034 -- the payload is what the application itself read
     expect(Object.keys(project).filter((key) => project[key] === null), 'a column written null').toEqual([])
     const settings = payload['documentSettings'] as Group
     expect(Object.keys(settings).sort()).toEqual(
-      Object.keys(TEMPLATE['documentSettings'] as Group).sort(),
+      Object.keys(grsJsonFileOf(SMALL)['documentSettings'] as Group).sort(),
     )
   })
 

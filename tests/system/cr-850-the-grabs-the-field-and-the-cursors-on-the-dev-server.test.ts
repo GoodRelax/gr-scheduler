@@ -5,6 +5,7 @@ import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { specTable, unbroken } from '../contract/spec-table'
 import { validateDocument } from '../fixtures/grs-document'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 import { BASE_SCREEN, openDocument, pressEntrance } from './cr-570-tree-state-stage'
 import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg } from './live-app'
 import { rowOf } from './sws-case'
@@ -74,7 +75,7 @@ async function openAtHourTier(): Promise<Opened> {
     taskGroupsDocument({ rows: 2, settings: { dayWidthPx: HOUR_TIER_ZOOM * 3.75, scrollPosition: { type: 'fixed', leftEdgeDay: '2026-03-04', leftEdgeDayOffsetPercent: 0, topEdgeTaskGroupId: rowIdOf(0), topEdgeTaskGroupOffsetPercent: 0 }, isTimeOfDayVisible: true } }),
   )
   built.scheduleData.project.statusDate = STATUS_AT
-  expect(validateDocument(built).errors, 'the fixture is a document the schema accepts').toEqual([])
+  expect(validateDocument(grsJsonFileOf(built)).errors, 'the fixture is a document the schema accepts').toEqual([])
   await openDocument(page, 'cr-850-grabs.json', JSON.stringify(built))
   return { page, close: async () => context.close() }
 }

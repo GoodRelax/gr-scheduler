@@ -28,6 +28,7 @@ import {
 } from './cr-610-file-flow-stage'
 import { bareAll, specTable } from './spec-table'
 import { SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 
 // Spec: S-75
 const DAY_WIDTH_AT_ZOOM_ONE = SETTINGS_DEFAULTS['dayWidthPx'] as number
@@ -96,7 +97,7 @@ function twoTaskGroupDraft(): Record<string, any> {
 
 /** @purity pure */
 function documentOf(draft: Record<string, any>): Document {
-  const read = documentFromJson(JSON.stringify(draft))
+  const read = documentFromJson(JSON.stringify(grsJsonFileOf(draft)))
   if (!read.ok) throw new Error(`the bench document is not GRS JSON: ${JSON.stringify(read.faults)}`)
   return read.document
 }

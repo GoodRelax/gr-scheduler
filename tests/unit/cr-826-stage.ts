@@ -6,6 +6,7 @@ import * as scheduleEntry from '../../src/entity/document-model/schedule/schedul
 import { delayDiagnosisReportRows, type DelayDiagnosisReport } from '../../src/entity/document-model/schedule/schedule'
 import { taskGroupDocument, taskOf } from './cr-541-stage'
 import { findingReasonRowOfName, markRowOfName } from '../contract/cr-919-rows-of-names'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 
 export type Loose = Record<string, unknown>
 
@@ -41,7 +42,7 @@ export function documentOf(rows: readonly Row[]): Document {
   raw.scheduleData.tasks = rows.flatMap((row) =>
     row.tasks.map((task) => ({ ...task, grs: { ...(task['grs'] as Loose), taskGroupId: row.id } })),
   )
-  const decoded = documentFromJson(JSON.stringify(raw))
+  const decoded = documentFromJson(JSON.stringify(grsJsonFileOf(raw)))
   if (!decoded.ok) throw new Error(`the schedule does not decode: ${JSON.stringify(decoded.faults)}`)
   return decoded.document
 }

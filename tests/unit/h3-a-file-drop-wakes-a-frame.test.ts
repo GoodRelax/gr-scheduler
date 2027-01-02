@@ -20,6 +20,7 @@ import {
 } from '../../src/framework/single-html-shell/frame-loop'
 import { bare, specTable } from '../contract/spec-table'
 import { validateDocument } from '../fixtures/grs-document'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 import { DESIGN, REQUIREMENTS, taskGroupDocument, SCREEN } from './cr-541-stage'
 
 // Spec: T-078
@@ -175,7 +176,7 @@ async function stage(): Promise<Stage> {
     handOver: (document, fileName) => {
       const answer = answers.shift()
       if (answer === undefined) throw new Error('no read of a dropped file is waiting')
-      answer({ ok: true, file: { bytes: new TextEncoder().encode(JSON.stringify(document)), fileName } })
+      answer({ ok: true, file: { bytes: new TextEncoder().encode(JSON.stringify(grsJsonFileOf(document))), fileName } })
     },
     pendingReads: () => answers.length,
   }
@@ -201,7 +202,7 @@ describe('H3 -- the manuscript these cases are driven by', () => {
   })
 
   it('both documents are valid GRS JSON documents', () => {
-    for (const document of [here(), there()]) expect(validateDocument(document).errors).toEqual([])
+    for (const document of [here(), there()]) expect(validateDocument(grsJsonFileOf(document)).errors).toEqual([])
   })
 })
 

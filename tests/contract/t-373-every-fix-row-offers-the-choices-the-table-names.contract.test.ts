@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import { documentFromJson } from '../../src/adapter/document-codec/document-codec'
 import type { Document } from '../../src/entity/document-model/document/document'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 import {
   BUILT_VERSION,
   FINISH_OF,
@@ -215,13 +216,13 @@ function singleTaskJsonWithActuals(document: Document, actuals: Readonly<Record<
   if (tasks?.length !== 1 || tasks[0] === undefined) {
     throw new Error('Expected exactly one task when adding actuals')
   }
-  return JSON.stringify({
+  return JSON.stringify(grsJsonFileOf({
     ...document,
     scheduleData: {
       ...document.scheduleData,
       tasks: [{ ...tasks[0], ...actuals }],
     },
-  })
+  }))
 }
 
 describe('T-373 -- the cases cover every fix row of the table', () => {

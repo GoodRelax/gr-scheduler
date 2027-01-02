@@ -9,6 +9,7 @@ import type { ScheduleData } from '../../src/entity/document-model/schedule/sche
 import { editDocument, withTaskSubtreesDropped, type DocumentCommand } from '../../src/use-case/edit-document/edit-document'
 import { importDocument, type ImportOutcome } from '../../src/use-case/import-document/import-document'
 import { validateImportedDocument } from '../../src/use-case/validate-imported-document/validate-imported-document'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 import { commandsOf } from './cr-606-stage'
 import { closeImportReport, keyOfRow, OPEN_CHOOSER, partName, reasonWords, replaceWith, shellStage, surfaceOfEntrance } from './cr-610-file-flow-stage'
 import { commentRow, documentWith, highlightRow, LIMITS } from './cr-777-stage'
@@ -44,7 +45,7 @@ function opened(text: string): Document {
 
 /** @purity pure */
 function fileOf(scheduleData: ScheduleData): string {
-  return JSON.stringify({ ...TEMPLATE, scheduleData })
+  return JSON.stringify(grsJsonFileOf({ ...TEMPLATE, scheduleData }))
 }
 
 /** @purity pure */
@@ -233,6 +234,21 @@ const ADDITIONS: readonly [
   ['template calendar', FALLBACK, [CHANGE_DAYS], { calendars: 1 }],
 ]
 
+/**
+ * Replaces each siblingIndex by the place among the given siblings: a file writes the order, not the number (IMPS-2435).
+ * Equal numbers keep the order of the list, and a task without a number comes last.
+ * @purity pure
+ */
+function inSiblingOrder(rows: readonly object[]): readonly object[] {
+  const held = rows.map((row, at) => ({ at, ...row })) as readonly { readonly at: number; readonly parentTaskUid?: number; readonly siblingIndex?: number }[]
+  const placeOf = (one: typeof held[number]): number => one.siblingIndex ?? held.length
+  return held.map(({ at, ...row }) => ({
+    ...row,
+    siblingIndex: held.filter((one) => one.parentTaskUid === row.parentTaskUid
+      && (placeOf(one) < placeOf({ at, ...row }) || (placeOf(one) === placeOf({ at, ...row }) && one.at < at))).length,
+  }))
+}
+
 // Spec: FR-001, FR-008, FR-024, FR-033, FR-088
 it.each(ADDITIONS)('SCN-811 should preserve old and new rows after %s', (_, schedule, commands, counts) => {
   const before = opened(fileOf(schedule))
@@ -244,8 +260,11 @@ it.each(ADDITIONS)('SCN-811 should preserve old and new rows after %s', (_, sche
     const byUid = new Map<number, unknown>(rows.map((row) => [row.uid, row]))
     expect(rows).toHaveLength(originals.length + (counts[key] ?? 0))
     expect(byUid.size).toBe(rows.length)
-    expect(originals.map((row) => byUid.get(row.uid))).toEqual(originals)
-    expect(after.scheduleData[key]!.map((row) => byUid.get(row.uid))).toEqual(after.scheduleData[key])
+    const edits = after.scheduleData[key]!
+    const savedOf = (held: readonly { readonly uid: number }[]) => held.map((row) => byUid.get(row.uid) as typeof held[number])
+    const inOrder = key === 'tasks' ? inSiblingOrder : (held: readonly object[]) => held
+    expect(inOrder(savedOf(originals))).toEqual(inOrder(originals))
+    expect(inOrder(savedOf(edits))).toEqual(inOrder(edits))
   }
   expect(saved.taskGroups).toHaveLength(schedule.taskGroups!.length + (counts.taskGroups ?? 0))
   expect(saved.taskGroups!.map((group) => group.id)).toEqual(expect.arrayContaining(schedule.taskGroups!.map((group) => group.id)))
@@ -359,15 +378,22 @@ function rowsSharingEveryKey(): ScheduleData {
 it('SCN-815 should write three different rows that share a key in each of the twelve schedule arrays unchanged', () => {
   const scheduleData = rowsSharingEveryKey()
   const text = jsonFromDocument({ ...TEMPLATE, scheduleData })
-  expect(JSON.parse(text).scheduleData).toEqual(scheduleData)
-  expect(() => opened(text)).toThrow('IV-1')
+  // Why: a file names each task group row once in the tree, so the rows are compared with one named group first and then with their own three.
+  const { taskGroups, ...rest } = grsJsonFileOf({ ...TEMPLATE, scheduleData: { ...scheduleData, taskGroups: [GROUP] } })['scheduleData']
+  const threeGroups = threeRows(taskGroups[0], { name: 'Second' }, { name: 'Third' })
+  const threeNodes = threeGroups.map((group) => ({ taskGroupId: group.id }))
+  expect(JSON.parse(text).scheduleData).toEqual({ ...rest, taskGroups: threeGroups, taskGroupTree: threeNodes })
+  // Spec: IV-27, IV-1
+  // Why: the tree is checked before the rows, so the repeated task group is told first, and the other repeated rows without it.
+  expect(documentFromJson(text)).toMatchObject({ ok: false, reason: 'IV-27' })
+  expect(() => opened(fileOf({ ...scheduleData, taskGroups: [GROUP] }))).toThrow('IV-1')
 })
 
 // Spec: FR-024, IMPS-2390
 it('should write one row object held three times three times', () => {
   const tasks = [SCHEDULE.tasks![0]!, SCHEDULE.tasks![0]!, SCHEDULE.tasks![0]!]
   const saved = JSON.parse(jsonFromDocument({ ...TEMPLATE, scheduleData: { ...SCHEDULE, tasks } }))
-  expect(saved.scheduleData.tasks).toEqual(tasks)
+  expect(saved.scheduleData.tasks).toEqual(grsJsonFileOf({ ...TEMPLATE, scheduleData: { ...SCHEDULE, tasks } })['scheduleData'].tasks)
 })
 
 // Spec: FR-057, EX-61

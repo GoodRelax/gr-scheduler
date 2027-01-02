@@ -23,6 +23,7 @@ function groupFreeGrsJson(isListKept: boolean): Uint8Array {
   const draft = JSON.parse(jsonFromDocument(here())) as Loose
   if (isListKept) draft['scheduleData']['taskGroups'] = []
   else delete draft['scheduleData']['taskGroups']
+  delete draft['scheduleData']['taskGroupTree']
   delete draft['scheduleData']['tasks']
   return UTF8.encode(JSON.stringify(draft))
 }

@@ -18,8 +18,8 @@ interface ScheduleDataRows {
   readonly [key: string]: unknown
 }
 
-// Why: the guide says the example replaces these two lists of the base document's scheduleData and nothing else.
-const EXAMPLE_KEYS = ['tasks', 'taskGroups'] as const
+// Why: the guide says the example replaces these three lists of the base document's scheduleData and nothing else.
+const EXAMPLE_KEYS = ['tasks', 'taskGroupTree', 'taskGroups'] as const
 
 const textOf = (path: string): string => readFileSync(path, 'utf8').replace(/\r\n/g, '\n')
 

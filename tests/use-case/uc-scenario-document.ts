@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { bare, specTable } from '../contract/spec-table'
 import { validateDocument } from '../fixtures/grs-document'
+import { grsJsonFileOf, heldDocumentOf } from '../fixtures/grs-json-file-document'
 
 // Why: the names of the scenarios, written as escapes so the code stays ASCII.
 export const NAME = {
@@ -20,7 +21,7 @@ export const NAME = {
   integrationDesign: '\u7d50\u5408\u8a2d\u8a08',
 } as const
 
-const TEMPLATE = JSON.parse(readFileSync(resolve('src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8')) as {
+const TEMPLATE = heldDocumentOf(JSON.parse(readFileSync(resolve('src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'))) as {
   $schema: string
   grsJsonVersion: string
   scheduleData: Record<string, any>
@@ -107,9 +108,9 @@ export function scenarioDocument(given: ScenarioDocument): string {
     },
   }
   given.extra?.(built.scheduleData, groupIdOf)
-  const checked = validateDocument(built)
+  const checked = validateDocument(grsJsonFileOf(built))
   expect(checked.errors, 'the scenario document is one the schema accepts').toEqual([])
-  return JSON.stringify(built)
+  return JSON.stringify(grsJsonFileOf(built))
 }
 
 // Spec: T-201, T-206

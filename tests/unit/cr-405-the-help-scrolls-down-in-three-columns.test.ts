@@ -34,6 +34,7 @@ import {
   wire,
   type FakeElement,
 } from '../fixtures/fake-browser'
+import { heldDocumentOf } from '../fixtures/grs-json-file-document'
 import { bare, bareAll, specTable, unbroken, type SpecTable } from '../contract/spec-table'
 
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
@@ -563,9 +564,9 @@ describe('FR-036 (MUST / MUST NOT) -- the help box scrolls down, and not sideway
   })
 })
 
-const TEMPLATE = JSON.parse(
+const TEMPLATE = heldDocumentOf(JSON.parse(
   readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as Document
+)) as Document
 
 const SCREEN: FrameEnvironment = { width: 1400, height: 800, appHeaderHeight: 56, scrollbarThickness: 8 }
 

@@ -19,6 +19,7 @@ import { editAnnotation } from '../../src/use-case/edit-document/edit-annotation
 import { specTable, unbroken } from '../contract/spec-table'
 import { boxOfBar } from './cr-430-bench'
 import { DEFAULT_DISPLAY_RATIO } from '../fixtures/display-scale'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 import { shownAsSvg } from '../beneath-picture-svg'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
@@ -771,7 +772,7 @@ describe('FR-019: the stroke width and the fill a box is drawn with', () => {
       { strokeWidthPx: S_369.low - 1, fillColor: 'red', fillTransparencyPercent: S_371.low - 10 },
     ]
     for (const one of cases) {
-      const read = documentFromJson(JSON.stringify(fixtureDocument({ boxes: [one] })))
+      const read = documentFromJson(JSON.stringify(grsJsonFileOf(fixtureDocument({ boxes: [one] }))))
       expect(read.ok, JSON.stringify(one)).toBe(false)
       if (read.ok) continue
       expect(read.reason).toBe('RS-25')
@@ -786,7 +787,7 @@ describe('GRS JSON read: a highlight box missing a look key gets nothing added, 
   const without = (key: 'fill' | 'stroke'): string => {
     const document = JSON.parse(JSON.stringify(fixtureDocument())) as Record<string, any>
     for (const box of document['scheduleData']['highlightBoxes'] as Record<string, any>[]) delete box['style'][key]
-    return JSON.stringify(document)
+    return JSON.stringify(grsJsonFileOf(document))
   }
 
   it(`${WHATEVER_THE_VERSION} -- a box without its fill is refused (RS-25)`, () => {
@@ -810,7 +811,7 @@ describe('GRS JSON read: a highlight box missing a look key gets nothing added, 
 
   it(`${OUT_OF_RANGE_NOT_OPENED} -- an out-of-range stored value is refused, and no document comes back`, () => {
     const document = fixtureDocument({ boxes: [{ strokeWidthPx: S_369.high + 12, fillTransparencyPercent: S_371.high + 50 }] })
-    const read = documentFromJson(JSON.stringify(document))
+    const read = documentFromJson(JSON.stringify(grsJsonFileOf(document)))
     expect(read.ok).toBe(false)
     if (read.ok) return
     expect(read.reason).toBe('RS-25')
