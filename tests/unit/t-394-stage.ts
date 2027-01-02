@@ -16,6 +16,7 @@ import { frameLoop, type FrameEnvironment, type FrameLoop } from '../../src/fram
 import { specTable } from '../contract/spec-table'
 import { taskGroupDocument, taskOf } from './cr-541-stage'
 import { shownAsSvg } from '../beneath-picture-svg'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 
 export const groupIdOf = (index: number): string => `39400000-0000-4000-8000-${String(index).padStart(12, '0')}`
 
@@ -60,7 +61,7 @@ export function documentOf(
   edit(draft)
   // Why: a Task without plan dates (IMPS-324, RT-4a) is no GRS JSON, so such a scene is handed over as it is built.
   if (seeds.some((one) => one.part['start'] === null)) return draft as unknown as Document
-  const read = documentFromJson(JSON.stringify(draft))
+  const read = documentFromJson(JSON.stringify(grsJsonFileOf(draft)))
   if (!read.ok) throw new Error(`the stage document is not GRS JSON: ${JSON.stringify(read.faults)}`)
   return read.document
 }

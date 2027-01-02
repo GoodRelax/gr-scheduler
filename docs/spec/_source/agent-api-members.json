@@ -41,7 +41,7 @@
     "readDelayDiagnosis only computes: readDelayDiagnosis changes nothing on the screen. To run the Delay Diagnosis on the screen as the person does, call runDelayDiagnosis; to apply the fix proposals of the diagnosis as the screen's Fix does, call applyFixProposals. Say which you did: readDelayDiagnosis reads the values and does not run the Delay Diagnosis on the screen.",
     "A refusal is a value, not an error: the refusal names the reason and carries the current stamp, never the document. Read again what you need, then retry.",
     "While the person is dragging, typing in place or answering a question, writes are refused; try again shortly.",
-    "Before moving tasks with actual dates, the agent asks the user once per request which dates to move unless the user has already specified the dates. The user chooses the start, the end, the start and end, or neither for the plan and separately for the actual dates. The actual end is actualFinish for a finished task and actualStop for a task in progress or under suspension. The agent sends editTask and setTaskProgressStatus in one applyCommands batch and keeps the current progressStatus. The agent supplies every date the status requires, including unchanged dates and plannedResume for suspendedWithResumeDate. A whole-schedule shift needs no question because shiftScheduleByMinutes and shiftScheduleToStartDay move the plan, actual dates and status date together.",
+    "Before moving tasks with actual dates, the agent asks the user once per request which dates to move unless the user has already specified the dates. The user chooses the start, the end, the start and end, or neither for the plan and separately for the actual dates. The actual end is actualFinish for a finished task and actualStop for a task in progress or under suspension. The agent sends editTask and setTaskProgressStatus in one applyCommands batch and keeps the current progressStatus. The agent supplies every date the status requires, including unchanged dates and plannedResume for suspendedWithResumeDate. A whole-schedule shift needs no question because shiftScheduleByElapsedMinutes and shiftScheduleToStartDay move the plan, actual dates and status date together.",
     "To save, pass fileName to an export tool: a name alone (plan.json) goes into the save folder the person chose in the relay's settings, and a full path goes into the folder in the path. With a full path, the relay saves without a question into the folders the person opened in the AI app and the folders the person allowed before; for any other folder, the AI app asks the person. When the AI app cannot show a question from the relay (Claude Desktop, for example), the relay saves only in the save folder. When the relay refuses with saveFolderNotAllowed, do not try the same folder again unless the person asks you to. Before you export under the name of the schedule that is open on the GRS page, tell the person that the export makes a second schedule file and does not save the open file. If the file exists you may be refused with fileExists: ask the person before passing canOverwrite true, unless the person told you not to ask in this conversation. A request to save again under the same name is not permission to replace the file: ask once even then. The old file is kept in the same folder with -auto-bak added to the name (for example plan-auto-bak.json). To open a file, call requestOpenFile: the person picks the file in the person's own file window.",
     "After another program, such as GoodRelax Scheduler Command Line Interface, changed the file that is open on the GRS page, call reopenFile: GRS reads the file again and the person does not open the file again. Before you change the file with another program, ask the person to save the unsaved edits on the GRS page.",
     "A key that starts with # is a note that GRS keeps for itself, not an MSPDI element. No XML element name can contain #, so the key never collides with an MSPDI element. GRS never writes a key that starts with # to MSPDI. Do not add, rename, change or delete a key that starts with # or the value of the key.",
@@ -63,7 +63,7 @@
     "Times. Every date-time is a wall clock in scheduleData.scheduleDataTimeZone (for example UTC+09:00), written YYYY-MM-DDTHH:MM:SS to the minute, and GRS writes no Z and no offset. When a file or a command gives a date-time with Z or an offset, GRS converts the date-time to the same moment in scheduleData.scheduleDataTimeZone (2027-01-04T09:00:00+05:30 becomes 2027-01-04T12:30:00 in a UTC+09:00 document). GRS drops fractional seconds from every date-time GRS reads. A calendar day (the fromDate and toDate of an exception, a day of a Highlight Box or of a column filter) keeps the written date and time and only loses the offset. Read the document back to see the stored value.",
     "GRS JSON requires a time of day with each date-time. For example, the default hours give a start of 2026-12-07T08:00:00 and a finish of 2026-12-11T17:00:00. When project.defaultFinishTime is 00:00:00, write finish, actualFinish, actualStop and the baseline finish of a task as 00:00:00 on the day after the last day that the work covers. For example, a task that runs through 2027-01-08 has the finish 2027-01-09T00:00:00. A finish of 2027-01-08T00:00:00 ends the task bar on 2027-01-07. For every date of a milestone, for deadline and for project.statusDate, do not use the next day. For example, a milestone on 2027-01-08 has the start and the finish 2027-01-08T00:00:00.",
     "project.statusDate is a date-time like the other date-times. When the document shows the time of day, GRS draws the status line and the progress line at the exact time of project.statusDate. When the document shows days only, GRS draws both lines at an edge of the day column of project.statusDate: at the left edge when the time is exactly 00:00:00, and at the right edge when the time is later. For example, 2027-01-08T00:00:00 is the left edge of the 2027-01-08 column, and 2027-01-08T17:00:00 is the right edge of the 2027-01-08 column.",
-    "Lengths. Durations and lags count working minutes of the document calendar; one working day is project.minutesPerDay minutes, 480 when project.minutesPerDay is absent. The slopes of a task (startSlopeElapsedMinutes and finishSlopeElapsedMinutes) count elapsed minutes instead, nights, weekends and holidays included: one day of a slope is 1440 minutes, while one day of the actual duration is one working day.",
+    "Lengths. Durations and lags count working minutes of the document calendar; one working day is project.minutesPerDay minutes, 480 when project.minutesPerDay is absent. Every value with Elapsed in the name counts elapsed minutes instead, nights, weekends and holidays included: the slopes of a task (startSlopeElapsedMinutes and finishSlopeElapsedMinutes), elapsedMinutes of shiftScheduleByElapsedMinutes, and shiftElapsedMinutes of pasteTasks. One day of an elapsed value is 1440 minutes, while one day of the actual duration is one working day.",
     "Dependencies. A dependency sits in the predecessorLinks list of the later task and names the earlier task by predecessorUid.",
     "PredecessorLink.type is a number: 0 finish-to-finish, 1 finish-to-start, 2 start-to-finish, 3 start-to-start.",
     "linkLag is in tenths of a minute whatever lagFormat says: one working day of lag is project.minutesPerDay x 10.",
@@ -510,14 +510,18 @@
       "⭐ 既定では MSPDI の持ち越しの欄（`passthrough` で始まる群と、`grs.passthrough`）を除き、`includesPassthrough` が `true` のときだけ含める —— 持ち越しの欄は、MS Project の交換形式から開いた 256 タスクの見本の文書で 84% を占め（1,383,668 字のうち、除くと 220,379 字）、AI の受け口を超える。",
       "GRS で作った文書では持ち越しの欄の多くが空なので、減り方はずっと小さい。",
       "`taskUids` が空でなければ、タスクに属する 3 つの群（`tasks`・`assignments`・`baselineTasks`）を、`taskUids` が挙げたタスクだけにする。",
-      "タスクグループの一覧だけ（id・名・親・順）を読むには `parts` に `taskGroups` だけを渡す —— タスク・カレンダー・担当は付いてこない（利用者 2026-10-19）"
+      "タスクグループの一覧だけを読むには `parts` に `taskGroupTree`（入れ子と順）と `taskGroups`（id と名）だけを渡す —— タスク・カレンダー・担当は付いてこない（利用者 2026-10-19）",
+      "答えは刊行するスキーマの形であり、命令の `parentTaskGroupId` は `taskGroupTree` の中の親、`siblingIndex` は同じ並びの中の 0 からの位置、`showMode` と `minHeightPx` は `documentSettings.taskGroupDisplaySettings` の値に当たる（`spec-ch6-7.md` の 表 T-776 の `IMPS-2438`）",
+      "`taskGroupDisplaySettings` に `showMode` の無いタスクグループは、命令の `automatic` に当たる",
+      "`scheduleData.delayDiagnosisSettings` は、命令 `editDocumentSettings` が書く"
      ],
      "en": [
-      "A frozen copy of the document with the three root groups of the document.",
+      "A frozen copy of the document: documentStamp, scheduleData and documentSettings.",
       "While documentSettings.scrollPosition.type is automatic, the page draws the document with Zoom to Fit, or at the stored zoom for a document opened from the startup template, and documentSettings.dayWidthPx and documentSettings.verticalZoom.ratio hold the values that the page draws, not the values stored in the document. Writing dayWidthPx with editDocumentSettings, or changing the vertical zoom with verticalZoomIn, verticalZoomOut or verticalZoomTo, ends Zoom to Fit and also writes a fixed scrollPosition at the place that the page drew.",
       "By default the MSPDI pass-through fields (grs.passthrough) are left out; pass includesPassthrough true to keep the pass-through fields.",
       "A non-empty taskUids keeps only the listed tasks in the three task-owned groups: tasks, assignments and baselineTasks.",
-      "To get only the task group list (id, name, parent, order), pass parts ['taskGroups']: no task, calendar or resource comes with the task group list."
+      "To get only the task groups, pass parts ['taskGroupTree', 'taskGroups']: taskGroupTree holds the nesting and the order, and taskGroups holds the id and the name. No task, calendar or resource comes with the task groups.",
+      "The answer has the shape of the GRS JSON Schema. In the commands, parentTaskGroupId is the parent in taskGroupTree, siblingIndex is the place in the same list of taskGroupTree, counted from 0, and showMode and minHeightPx are the values in documentSettings.taskGroupDisplaySettings. A task group without showMode in taskGroupDisplaySettings has the showMode automatic of the commands. The command editDocumentSettings changes scheduleData.delayDiagnosisSettings."
      ]
     },
     "source": {
@@ -3547,7 +3551,7 @@
       "name": "values",
       "type": "FindingValues",
       "meaning": {
-       "ja": "指摘の根拠の値 —— 鍵は `childTaskUids`・`candidateParentTaskUids`・`leftmostTaskUid`・`rightmostTaskUid`・`linkLag`・`parentPointDay`・`leftmostPointDay`・`rightmostPointDay`・`parentTaskProgressToleranceWorkingDays` ほか（JDG-3738）"
+       "ja": "指摘の根拠の値 —— 鍵は `childTaskUids`・`candidateParentTaskUids`・`leftmostTaskUid`・`rightmostTaskUid`・`linkLag`・`parentPointDay`・`leftmostPointDay`・`rightmostPointDay`・`parentChildTaskProgressGapTolerance`（`workingDays` と `minutes` を持つ）ほかで、`PointDay` の 3 つは進み具合の点が落ちる日とする（`VS-6`、BGQA193 の問 1）"
       }
      },
      {
@@ -4448,6 +4452,12 @@
       }
      },
      {
+      "type": "'delayDiagnosisSettings'",
+      "meaning": {
+       "ja": "`GRS JSON` の `scheduleData` の `delayDiagnosisSettings`"
+      }
+     },
+     {
       "type": "'calendars'",
       "meaning": {
        "ja": "`GRS JSON` の `scheduleData` の `calendars`"
@@ -4493,6 +4503,12 @@
       "type": "'passthroughAssignments'",
       "meaning": {
        "ja": "`GRS JSON` の `scheduleData` の `passthroughAssignments`"
+      }
+     },
+     {
+      "type": "'taskGroupTree'",
+      "meaning": {
+       "ja": "`GRS JSON` の `scheduleData` の `taskGroupTree`"
       }
      },
      {

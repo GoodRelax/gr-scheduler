@@ -148,13 +148,22 @@ export type EditResult =
 
 export interface EditReport {
   readonly recountedTaskUids: readonly number[]
+  readonly keptParentTaskMoves: readonly KeptParentTaskMove[]
 }
 
-const NOTHING_TO_TELL: EditReport = { recountedTaskUids: [] }
+// Spec: HM-12, HM-13
+// Why: a move that reaches the parent the task already has is reported too, and takes back an earlier one of its batch; the last moved stands last (RS-150).
+interface KeptParentTaskMove {
+  readonly taskGroupId: string
+  readonly taskUid: number
+  readonly isOtherParentReached: boolean
+}
+
+const NOTHING_TO_TELL: EditReport = { recountedTaskUids: [], keptParentTaskMoves: [] }
 
 /** @purity pure */
-export function acceptedEdit(document: Document, report: EditReport = NOTHING_TO_TELL): EditResult {
-  return { ok: true, document, report }
+export function acceptedEdit(document: Document, report: Partial<EditReport> = NOTHING_TO_TELL): EditResult {
+  return { ok: true, document, report: { ...NOTHING_TO_TELL, ...report } }
 }
 
 /** @purity pure */
@@ -622,7 +631,12 @@ const COMMAND_KINDS_BY_UNION = {
     'deleteAssignment',
   ],
   CalendarCommand: ['replaceCalendarRules'],
-  ProjectCommand: ['editProject', 'setStatusDateToNow', 'setScheduleDataTimeZone', 'shiftScheduleByMinutes'],
+  ProjectCommand: [
+    'editProject',
+    'setStatusDateToNow',
+    'setScheduleDataTimeZone',
+    'shiftScheduleByElapsedMinutes',
+  ],
   WholeScheduleShiftCommand: ['shiftScheduleToStartDay'],
   BaselineTaskCommand: ['copyPlanToBaselineTasks'],
   ChangeLogCommand: ['createChangeLogEntry'],
@@ -962,7 +976,7 @@ export function editDocument(
   }
   const overLong = overLongTextRefusals(command)
   if (overLong.length > 0) return refusedEdit(overLong)
-  const refusal = editorGroupRefusalOf(document.scheduleData, command, authorship?.changedBy.editorType === 'agent')
+  const refusal = editorGroupRefusalOf(document.scheduleData, command)
   if (refusal !== null) return refusedEdit([refusal])
   const inDocumentZone = commandInDocumentTimeZone(document, command)
   const result = run(document, inDocumentZone, limits, defaultTaskGroupName, drawnTips, authorship, isDelayFix)

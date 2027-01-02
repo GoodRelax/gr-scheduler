@@ -11,6 +11,7 @@ import type { AppShellReading, AppShellSource } from '../../src/adapter/document
 import shippedWords from '../../src/adapter/screen-renderer/display-words.json'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { shell, taskGroupDocument, TEMPLATE, type ShellBench } from '../unit/cr-541-stage'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 import { shell as dragShell } from './cr-772-shell-stage'
 import { S_208 } from './cr-772-stage'
 import { exportStage, restoreAnimationFrames, type ExportStage } from './w3-t3-frame-stage'
@@ -166,7 +167,7 @@ describe('RS-91 / AV-3: an alpha file handed to importDocument is refused grsJso
   const refusalOfImport = async (root: Record<string, unknown>): Promise<Record<string, unknown>> => {
     const bench = shell(taskGroupDocument(TREE))
     benches.push(bench)
-    const outcome = await apiOn(bench).importDocument({ grsJsonText: JSON.stringify(root) })
+    const outcome = await apiOn(bench).importDocument({ grsJsonText: JSON.stringify(grsJsonFileOf(root)) })
     expect(outcome.isAccepted).toBe(false)
     return outcome.isAccepted ? {} : (outcome.refusal as unknown as Record<string, unknown>)
   }

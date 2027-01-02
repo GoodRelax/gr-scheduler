@@ -42,8 +42,8 @@ export function pastedUidsOf(data: ScheduleData, sourceUids: readonly number[]):
 /** @purity pure */
 function shiftedPlan(task: Task, placement: PastePlacement | undefined, within: WorkingCalendar): Task {
   const plan = plannedInstantsOf(within, task)
-  if (placement === undefined || placement.shiftMinutes === 0 || plan === null) return task
-  const minutes = placement.shiftMinutes
+  if (placement === undefined || placement.shiftElapsedMinutes === 0 || plan === null) return task
+  const minutes = placement.shiftElapsedMinutes
   return { ...task, start: textOfInstant(plan[0] + minutes), finish: textOfInstant(plan[1] + minutes) }
 }
 

@@ -110,7 +110,7 @@ test.describe('T-377 / T-604 -- the Time Shift through CM-98 on the shipped buil
     const before = await openedWithDocument(page)
     const columns = rewrittenColumns(before)
     expect(Object.keys(columns).length, 'premise: the document holds a value in every BS-1 column kind').toBe(16)
-    await applied(page, [{ type: 'shiftScheduleByMinutes', minutes: SHIFT_MINUTES }], 'the time shift is applied')
+    await applied(page, [{ type: 'shiftScheduleByElapsedMinutes', elapsedMinutes: SHIFT_MINUTES }], 'the time shift is applied')
     const expected = Object.fromEntries(Object.entries(columns).map(([path, value]) => [path, shifted(value, SHIFT_MINUTES)]))
     expect(rewrittenColumns(await readDocument(page))).toEqual(expected)
   })
@@ -118,7 +118,7 @@ test.describe('T-377 / T-604 -- the Time Shift through CM-98 on the shipped buil
   // Spec: BS-2, IMPS-749
   test('BS-2 / IMPS-749: the whole-day ranges, the creation date and the calendar (spans and exceptions) stay', async ({ page }) => {
     const before = await openedWithDocument(page)
-    await applied(page, [{ type: 'shiftScheduleByMinutes', minutes: SHIFT_MINUTES }], 'the time shift is applied')
+    await applied(page, [{ type: 'shiftScheduleByElapsedMinutes', elapsedMinutes: SHIFT_MINUTES }], 'the time shift is applied')
     const after = await readDocument(page)
     expect(rewrittenColumns(after)['task 3 start'], 'premise: the shift was made').toBe(shifted(rewrittenColumns(before)['task 3 start']!, SHIFT_MINUTES))
     expect(keptColumns(after)).toEqual(keptColumns(before))
@@ -127,7 +127,7 @@ test.describe('T-377 / T-604 -- the Time Shift through CM-98 on the shipped buil
   // Spec: IMPS-748
   test('IMPS-748: one Undo brings every shifted date-time back at once', async ({ page }) => {
     const before = await openedWithDocument(page)
-    await applied(page, [{ type: 'shiftScheduleByMinutes', minutes: -SHIFT_MINUTES }], 'the time shift is applied')
+    await applied(page, [{ type: 'shiftScheduleByElapsedMinutes', elapsedMinutes: -SHIFT_MINUTES }], 'the time shift is applied')
     expect(rewrittenColumns(await readDocument(page))).not.toEqual(rewrittenColumns(before))
     await press(page, 'IC-5')
     expect(rewrittenColumns(await readDocument(page))).toEqual(rewrittenColumns(before))
@@ -138,7 +138,7 @@ test.describe('T-377 / T-604 -- the Time Shift through CM-98 on the shipped buil
   test('BS-4: a shift that carries a date past T-214 (2149-12-31) moves nothing and carries IV-14', async ({ page }) => {
     const before = await openedWithDocument(page)
     const toTheEnd = Math.round((Date.parse('2150-01-02T00:00:00Z') - Date.parse('2026-12-01T00:00:00Z')) / 60_000)
-    const outcome = await apply(page, [{ type: 'shiftScheduleByMinutes', minutes: toTheEnd }])
+    const outcome = await apply(page, [{ type: 'shiftScheduleByElapsedMinutes', elapsedMinutes: toTheEnd }])
     await settle(page)
     expect(outcome.isAccepted).toBe(false)
     // Why: AV-4 spells the IV-14 defect (a date unreadable or outside the accepted days) as unusableDate.

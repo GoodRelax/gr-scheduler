@@ -7,6 +7,7 @@ import type { ScheduleData } from '../../src/entity/document-model/schedule/sche
 import { dayText, DEFAULT_DAY_WIDTH, scheduleOf, SHOWN, SWEEP_SCENES, SWEEP_VIEWS, ZOOMS, type SceneTask, type SweepScene } from '../contract/cr-909-scenes'
 import { scenarioDocument } from '../use-case/uc-scenario-document'
 import { enableAgentApi, figureBox, launch, openByDrop, press, VIEWPORT } from '../use-case/uc-harness'
+import { grsJsonFileOf, heldDocumentOf } from '../fixtures/grs-json-file-document'
 import { applied, PINNED_NOW } from './manual-scenarios-stage'
 import { CLEARING_UP_MS, DRAWN_SVG, launchReferenceBrowser } from './live-app'
 
@@ -201,7 +202,7 @@ const sweepSheets = (view: (scene: SweepScene) => Readonly<Record<string, unknow
 
 const ownerSheet = (dayWidthPx: number): Sheet => {
   const what = `the owner's document at ${dayWidthPx}px/day`
-  const document = JSON.parse(OWNER_CASE) as { documentSettings: Record<string, unknown>; scheduleData: { project: Record<string, unknown>; taskGroups: { id: string }[] } }
+  const document = heldDocumentOf(JSON.parse(OWNER_CASE)) as { documentSettings: Record<string, unknown>; scheduleData: { project: Record<string, unknown>; taskGroups: { id: string }[] } }
   document.documentSettings['dayWidthPx'] = dayWidthPx
   document.documentSettings['scrollPosition'] = {
     type: 'fixed',
@@ -211,7 +212,7 @@ const ownerSheet = (dayWidthPx: number): Sheet => {
     topEdgeTaskGroupOffsetPercent: 0,
   }
   document.scheduleData.project['title'] = what
-  return { what, text: JSON.stringify(document), lowered: [] }
+  return { what, text: JSON.stringify(grsJsonFileOf(document)), lowered: [] }
 }
 
 /** @purity non-pure */

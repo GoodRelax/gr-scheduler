@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { specTable } from '../contract/spec-table'
 import { validateDocument } from '../fixtures/grs-document'
+import { grsJsonFileOf, heldDocumentOf } from '../fixtures/grs-json-file-document'
 import { CLEARING_UP_MS, launchReferenceBrowser, nextPaint, readSettledDrawnSvg, screenOf } from './live-app'
 import { shortIdOf, taskGroupIdOf } from './cr-570-tree-state-stage'
 import { rowOf } from './sws-case'
@@ -12,9 +13,9 @@ import { rowOf } from './sws-case'
 const BASE_SCREEN = screenOf(rowOf(specTable('T-025'), 'MC-6'))
 
 // Spec: DR-4, S-540
-const TEMPLATE = JSON.parse(
+const TEMPLATE = heldDocumentOf(JSON.parse(
   readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as { $schema: string }
+)) as { $schema: string }
 
 // Spec: T-109, HF-13
 const OPEN_ONE_TIER = ((): string => {
@@ -98,8 +99,8 @@ async function documentWithTaskGroups(baseURL: string, roots: number, offset: nu
           uid += 1
         }
       }
-      const { resources: _r, assignments: _a, highlightBoxes: _h, commentBoxes: _c, baselineTasks: _b, passthroughTasks: _pt, passthroughResources: _pr, passthroughAssignments: _pa, ...scheduleData } = held.scheduleData
-      const { pinnedTaskGroupIds: _p, ...documentSettings } = held.documentSettings
+      const { resources: _r, assignments: _a, highlightBoxes: _h, commentBoxes: _c, baselineTasks: _b, taskGroupTree: _t, passthroughTasks: _pt, passthroughResources: _pr, passthroughAssignments: _pa, ...scheduleData } = held.scheduleData
+      const { pinnedTaskGroupIds: _p, taskGroupDisplaySettings: _d, ...documentSettings } = held.documentSettings
       return JSON.stringify({
         '$schema': asked.schemaAddress,
         ...held,
@@ -131,7 +132,7 @@ async function openWith(
   offset = 0,
 ): Promise<Opened> {
   if (baseURL === undefined) throw new Error('playwright.config.ts declares no baseURL')
-  const built = await documentWithTaskGroups(baseURL, roots, offset)
+  const built = JSON.stringify(grsJsonFileOf(JSON.parse(await documentWithTaskGroups(baseURL, roots, offset))))
   const checked = validateDocument(JSON.parse(built))
   expect(checked.errors, 'the fixture document is one the schema accepts').toEqual([])
   const context = await openedBrowser().newContext({ baseURL, viewport })

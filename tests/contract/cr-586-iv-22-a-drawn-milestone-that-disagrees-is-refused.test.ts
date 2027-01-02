@@ -27,6 +27,7 @@ import {
   type FrameLoop,
   type ScreenWiring,
 } from '../../src/framework/single-html-shell/frame-loop'
+import { grsJsonFileOf, heldDocumentOf } from '../fixtures/grs-json-file-document'
 import { bare, specTable, unbroken, type SpecRow, type SpecTable } from './spec-table'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
@@ -106,7 +107,7 @@ const TEMPLATE_TEXT = readRepoFile(
 
 type Json = Record<string, any>
 
-const templateJson = (): Json => JSON.parse(TEMPLATE_TEXT) as Json
+const templateJson = (): Json => heldDocumentOf(JSON.parse(TEMPLATE_TEXT)) as Json
 
 function decoded(json: Json): Document {
   const read = documentFromJson(jsonFromDocument((json) as never))
@@ -334,7 +335,7 @@ async function open(json: Json): Promise<Opened> {
   one.loop.receiveInput(SK_10)
   one.frames()
   await settle()
-  one.handOver(JSON.stringify(json))
+  one.handOver(JSON.stringify(grsJsonFileOf(json)))
   await settle()
   one.frames()
   const chooserShown = showsOpenChooser(one.view())

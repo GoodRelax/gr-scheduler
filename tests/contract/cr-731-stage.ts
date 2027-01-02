@@ -20,6 +20,7 @@ import { specTable, unbroken } from './spec-table'
 import { readStateMachineView } from './state-machine-manuscript'
 import { findingReasonRowOfName, fixRowOfName, propertyRowOfName } from './cr-919-rows-of-names'
 import { withT019ActualStop } from '../fixtures/t-019-actual-stop'
+import { grsJsonFileOf, heldDocumentOf } from '../fixtures/grs-json-file-document'
 
 export type Loose = Record<string, unknown>
 
@@ -35,9 +36,9 @@ export const STATE_MACHINES_SOURCE = readStateMachineView() as { readonly region
 export const WORDS = JSON.parse(readRepoFile(join(SPEC, '_source', 'display-words.json'), 'utf8')) as Record<string, any>
 export const SETTINGS_SOURCE = JSON.parse(readRepoFile(join(SPEC, '_source', 'settings.json'), 'utf8')) as unknown
 
-export const TEMPLATE = JSON.parse(
+export const TEMPLATE = heldDocumentOf(JSON.parse(
   readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as Record<string, any>
+)) as Record<string, any>
 export const BUILT_VERSION: string = TEMPLATE['grsJsonVersion']
 
 
@@ -194,7 +195,7 @@ export function documentOf(tasks: readonly TaskSpec[], spec: DocumentSpec): Docu
       ),
     }),
   }
-  const opened = documentFromJson(JSON.stringify(raw), BUILT_VERSION)
+  const opened = documentFromJson(JSON.stringify(grsJsonFileOf(raw)), BUILT_VERSION)
   if (!opened.ok) throw new Error(`the bench document is refused: ${JSON.stringify(opened.faults)}`)
   return opened.document
 }

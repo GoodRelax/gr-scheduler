@@ -41,7 +41,7 @@ const PRINTED_VALUES = {
   // Spec: CM-124
   setStatusDateToNow: [],
   setScheduleDataTimeZone: ['scheduleDataTimeZone:column:ScheduleData.scheduleDataTimeZone:'],
-  shiftScheduleByMinutes: ['minutes:own::'],
+  shiftScheduleByElapsedMinutes: ['elapsedMinutes:own::'],
   shiftScheduleToStartDay: ['newStartDay:own::'],
   createTask: [
     'taskShape:column:TaskStyle.taskShape:optional',
@@ -54,7 +54,7 @@ const PRINTED_VALUES = {
   pasteTasks: [
     'sourceTaskUids:key:Task.uid:many',
     'placement:own::optional',
-    'placement.shiftMinutes:own::',
+    'placement.shiftElapsedMinutes:own::',
     'placement.taskGroupIdBySourceTaskUid:own::',
   ],
   editTask: ['taskUid:key:Task.uid:', 'set:own::optional', 'clear:own::optional'],

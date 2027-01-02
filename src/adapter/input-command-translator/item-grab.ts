@@ -705,7 +705,7 @@ function shiftWithinTaskGroups(taskGroups: readonly TaskGroupPlacement[], held: 
 // Spec: CY-5, PE-1, FR-103, T-378
 // Why: the pressed task shifts as PE-1 shifts it, one amount for every copy; a null hit (isCopyDragPress bars it) reads columns.
 /** @purity pure */
-function copyShiftMinutes(context: InputContext, press: PointerPress, release: PointerInput): number {
+function copyShiftElapsedMinutes(context: InputContext, press: PointerPress, release: PointerInput): number {
   const item = press.hit?.item
   const task = item?.kind === 'task' ? taskInContext(context, item.taskUid) : null
   if (task === null) return draggedDayCount(context, press, release) * MINUTES_PER_CALENDAR_DAY
@@ -726,10 +726,10 @@ export function copyDragWrite(context: InputContext, press: PointerPress, releas
     one.kind === 'task' && taskByUid(schedule, one.uid) !== null ? [one.uid] : [])
   const copied = [...new Set(sources)]
   const taskGroups = placedTaskGroupsByY(layoutAtPressOf(context, press))
-  const shiftMinutes = copyShiftMinutes(context, press, release)
+  const shiftElapsedMinutes = copyShiftElapsedMinutes(context, press, release)
   const heldTaskGroups = copied.flatMap((uid) => taskGroupIndexOfTask(context, taskGroups, uid) ?? [])
   const crossed = shiftWithinTaskGroups(taskGroups, heldTaskGroups, placedTaskGroupsCrossed(taskGroups, press.at.y, release.y))
-  if (sources.length === 0 || (shiftMinutes === 0 && crossed === 0)) return CONSUMED_ELSEWHERE
+  if (sources.length === 0 || (shiftElapsedMinutes === 0 && crossed === 0)) return CONSUMED_ELSEWHERE
   const taskGroupIdOf: Record<number, string> = {}
   for (const uid of copied) {
     const at = taskGroupIndexOfTask(context, taskGroups, uid)
@@ -744,7 +744,7 @@ export function copyDragWrite(context: InputContext, press: PointerPress, releas
   const write: DocumentCommand = {
     type: 'pasteTasks',
     sourceTaskUids: sources,
-    placement: { shiftMinutes, taskGroupIdBySourceTaskUid: taskGroupIdOf },
+    placement: { shiftElapsedMinutes, taskGroupIdBySourceTaskUid: taskGroupIdOf },
   }
   return acted({ kind: 'changeDocument', writes: [[write]], picked })
 }

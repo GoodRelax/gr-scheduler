@@ -37,6 +37,7 @@ import { NOT_STORED_ICON_SIZES, anchorKey, chromeScaledPx, entranceOuterWidthPx 
 import { wheelLinePx } from '../../src/framework/dom-screen-surface/properties-panel-drawing'
 import { stage, styleMap, type FakeElement } from '../fixtures/fake-browser'
 import { stubResizeObserver } from '../fixtures/fake-resize-observer'
+import { heldDocumentOf } from '../fixtures/grs-json-file-document'
 
 const TITLE_STRIP_PX = 180
 const OPENING_SHARE_PERCENT = 20
@@ -511,7 +512,7 @@ describe('CR-904 / IMPS-2092 -- the palette opens minimized when it would cover 
   })
 })
 
-const MEASURING = JSON.parse(readFileSync('tests/fixtures/measuring-document.json', 'utf8')) as Document
+const MEASURING = heldDocumentOf(JSON.parse(readFileSync('tests/fixtures/measuring-document.json', 'utf8'))) as Document
 const SETTINGS: DocumentSettings = {
   ...MEASURING.documentSettings,
   scrollPosition: {

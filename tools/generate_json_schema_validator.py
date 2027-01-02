@@ -114,6 +114,7 @@ DROPPED = {
     # CR-751: a promise to the writer, like the date-time pattern. The spans
     # of a calendar day are judged by IV-24 of table T-220 and the view's time
     # zones by clampedSettings, never by refusing the whole file here.
+    'uniqueItems': 'a promise to the writer; IV-29 judges a repeated pin and names the id',
     'maxItems': 'a promise to the writer; IV-24 and clampedSettings judge the count',
 }
 
@@ -126,14 +127,14 @@ DROPPED = {
 DATE_TIME_DEF = '/$defs/DateTime'
 
 # The conditions the published schema states for the writer and table T-220
-# judges on the reading path (IMPS-1317, CR-974): IV-7, IV-20 and IV-9 tell the
+# judges on the reading path (IMPS-1317, CR-974): IV-7, IV-26, IV-20 and IV-9 tell the
 # person what the file lacks, while a schema fault tells RS-25 alone. Named by
 # pointer, and each one must be met on the way, so a rename in the manuscript
 # stops this generator instead of quietly arming the condition.
 SCHEDULE_DATA = '/scheduleData'
 TASK_STYLE_DEF = '/$defs/TaskStyle'
 TOLD_BY_TABLE_T_220 = {
-    SCHEDULE_DATA: ('required', ('calendars', 'taskGroups')),
+    SCHEDULE_DATA: ('required', ('calendars', 'taskGroupTree', 'taskGroups')),
     TASK_STYLE_DEF: ('anyOf', ({'required': ['fill']}, {'required': ['stroke']})),
 }
 

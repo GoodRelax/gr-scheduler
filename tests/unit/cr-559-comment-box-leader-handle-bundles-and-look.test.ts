@@ -24,6 +24,7 @@ import { editAnnotation } from '../../src/use-case/edit-document/edit-annotation
 import { specTable, unbroken } from '../contract/spec-table'
 import { boxOfBar } from './cr-430-bench'
 import { DEFAULT_DISPLAY_RATIO } from '../fixtures/display-scale'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 import { shownAsSvg } from '../beneath-picture-svg'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
@@ -1046,7 +1047,7 @@ describe('FR-019: the five look columns AT-148 .. AT-152 as drawn', () => {
       { strokeWidthPx: S_374.low - 1, fillTransparencyPercent: S_375.low - 10 },
     ]
     for (const one of cases) {
-      const read = documentFromJson(JSON.stringify(fixtureDocument({ notes: [{ fillColor: 'red', ...one }] })))
+      const read = documentFromJson(JSON.stringify(grsJsonFileOf(fixtureDocument({ notes: [{ fillColor: 'red', ...one }] }))))
       expect(read.ok, JSON.stringify(one)).toBe(false)
       if (read.ok) continue
       expect(read.reason).toBe('RS-25')
@@ -1065,13 +1066,13 @@ describe(`05-07-design: ${MISSING_COLUMNS_READ_AS_NULL}`, () => {
     for (const note of document['scheduleData']['commentBoxes'] as Record<string, unknown>[]) {
       for (const column of COLUMNS) delete note[column]
     }
-    return JSON.stringify(document)
+    return JSON.stringify(grsJsonFileOf(document))
   }
 
   const without = (key: 'fill' | 'stroke'): string => {
     const document = JSON.parse(JSON.stringify(fixtureDocument())) as Record<string, any>
     for (const note of document['scheduleData']['commentBoxes'] as Record<string, any>[]) delete note['style'][key]
-    return JSON.stringify(document)
+    return JSON.stringify(grsJsonFileOf(document))
   }
 
   it(`${WHATEVER_THE_VERSION} -- a note without its fill is refused (RS-25)`, () => {
@@ -1104,7 +1105,7 @@ describe(`05-07-design: ${MISSING_COLUMNS_READ_AS_NULL}`, () => {
 
   it(`${OUT_OF_RANGE_NOT_OPENED} -- an out-of-range stored value is refused, and no document comes back`, () => {
     const document = fixtureDocument({ notes: [{ strokeWidthPx: S_374.high + 12, fillTransparencyPercent: S_375.high + 50 }] })
-    const read = documentFromJson(JSON.stringify(document))
+    const read = documentFromJson(JSON.stringify(grsJsonFileOf(document)))
     expect(read.ok).toBe(false)
     if (read.ok) return
     expect(read.reason).toBe('RS-25')

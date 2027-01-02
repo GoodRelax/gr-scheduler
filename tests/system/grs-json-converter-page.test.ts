@@ -11,6 +11,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 
 import { ALPHA_SCHEMA_VERSION, convertAlphaToBeta } from '../../tools/grs-json-converter/alpha-to-beta.mjs'
 import { convertEarlyBetaToSemver } from '../../tools/grs-json-converter/early-beta-to-semver.mjs'
+import { relocateSettingsInSemver2 } from '../../tools/grs-json-converter/relocate-settings-in-2.mjs'
 import { convertSemver1ToSemver2 } from '../../tools/grs-json-converter/semver-1-to-2.mjs'
 
 type Obj = Record<string, any>
@@ -113,10 +114,16 @@ const semverBytesOf = (earlyBeta: unknown): Buffer => {
   if (!result.ok) throw new Error(`JCS-2 refuses the sample: ${result.message}`)
   return Buffer.from(`${JSON.stringify(result.doc, null, 2)}\n`, 'utf8')
 }
-const newestOf = (earlyBeta: unknown): { bytes: Buffer; notes: string[] } => {
+const beforeRelocationOf = (earlyBeta: unknown): { doc: Obj; notes: string[] } => {
   const result = convertSemver1ToSemver2(JSON.parse(semverBytesOf(earlyBeta).toString('utf8')), MAJOR_2_VERSION)
   if (!result.ok) throw new Error(`JCS-3 refuses the sample: ${result.message}`)
-  return { bytes: Buffer.from(`${JSON.stringify(result.doc, null, 2)}\n`, 'utf8'), notes: result.notes }
+  return { doc: result.doc, notes: result.notes }
+}
+const newestOf = (earlyBeta: unknown): { bytes: Buffer; notes: string[] } => {
+  const before = beforeRelocationOf(earlyBeta)
+  const result = relocateSettingsInSemver2(before.doc)
+  if (!result.ok) throw new Error(`JCS-4 refuses the sample: ${result.message}`)
+  return { bytes: Buffer.from(`${JSON.stringify(result.doc, null, 2)}\n`, 'utf8'), notes: [...before.notes, ...result.notes] }
 }
 const expectedOf = (doc: unknown): { bytes: Buffer; notes: string[] } => {
   const early = earlyBetaOf(doc)
@@ -352,7 +359,7 @@ test.describe('JCP-5 / JCP-6 / JCR-17..JCR-19 converting one file (file://, JCR-
   }
 
   for (const lang of LANGS) {
-    test(`JCP-5 / JCR-29: an early beta file shows its version, GRS JSON 2.0.0 is the only target, the download is JCS-2 and JCS-3 (${lang})`, async ({ page }) => {
+    test(`JCP-5 / JCR-29: an early beta file shows its version, GRS JSON 2.0.0 is the only target, the download is JCS-2, JCS-3 and JCS-4 (${lang})`, async ({ page }) => {
       await open(page, lang)
       // Why: JCR-8 drops the trailing version name of table 1 ('.beta') before it adds the target's name.
       await load(page, { name: 'plan.beta.json', text: EARLY_BETA_TEXT })
@@ -373,6 +380,32 @@ test.describe('JCP-5 / JCP-6 / JCR-17..JCR-19 converting one file (file://, JCR-
         await expect(convertButton(page, lang)).toBeDisabled()
       })
     }
+
+    // Spec: SCN-990, JCR-54
+    for (const value of ['2.0.0', '2.10.0']) {
+      test(`SCN-990: a ${value} file with the places before the release is converted to GRS JSON 2.0.0 (${lang})`, async ({ page }) => {
+        const before = { ...beforeRelocationOf(JSON.parse(EARLY_BETA_TEXT)).doc, grsJsonVersion: value }
+        await open(page, lang)
+        await load(page, { name: 'plan.json', text: JSON.stringify(before) })
+        const text = await shownWith(page, normalized(`GRS JSON ${value}`), `${word('JCW-17', lang)} plan.2.0.0.json`)
+        expect(text).not.toContain(word('JCW-20', lang))
+        await expect.poll(async () => (await optionsOf(page)).options.map(normalized)).toEqual([normalized(versionWord(BETA_ROW, lang))])
+        const got = await downloadOf(page, lang)
+        expect(JSON.parse(got?.bytes.toString('utf8') ?? 'null')).toEqual({ ...JSON.parse(BETA_TEXT), grsJsonVersion: value })
+        await shownWith(page, word('JCW-25', lang), word('JCW-28', lang))
+      })
+    }
+
+    // Spec: SCN-992, JCR-55
+    test(`SCN-992: a file whose task groups form no tree is refused with the id of the task group, and nothing is downloaded (${lang})`, async ({ page }) => {
+      const before = beforeRelocationOf(JSON.parse(EARLY_BETA_TEXT)).doc
+      const [first] = before.scheduleData.taskGroups
+      first.parentTaskGroupId = '00000000-0000-4000-8000-000000000000'
+      await open(page, lang)
+      await load(page, { name: 'plan.json', text: JSON.stringify(before) })
+      expect(await downloadOf(page, lang)).toBeNull()
+      await shownWith(page, `The parent of the task group ${first.id} does not exist.`)
+    })
 
     for (const value of ['1.0.0', '1.10.0']) {
       test(`JCR-28 / JCR-7: a file of grsJsonVersion ${value} shows its value and converts to GRS JSON 2.0.0 (${lang})`, async ({ page }) => {

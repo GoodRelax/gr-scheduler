@@ -35,7 +35,7 @@ LANG = 'ja'
 # Row keys that are not printed cells. `schemaNote` is the English
 # description erd_json_to_schema.py prints on a documentSettings key (CR-646).
 # CR-851: `required` and `schema` are the GRS JSON schema's, not printed cells.
-METADATA = frozenset(['json', 'schemaNote', 'required', 'schema'])
+METADATA = frozenset(['json', 'schemaNote', 'required', 'schema', 'onlyIn'])
 
 
 # The day-name roster of the manuscript, put here by build() so that text()

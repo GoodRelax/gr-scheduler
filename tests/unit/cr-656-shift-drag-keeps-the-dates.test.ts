@@ -624,12 +624,12 @@ describe('PTD-7 / CY-1 / CY-5 / MK-15: Ctrl + Shift on the selection copies with
     expect(pressAt(built, context, bodyOf(built.loop, ROOT), CTRL_SHIFT).pressRow).toBe('PTD-7')
   })
 
-  it('CY-5: a Ctrl + Shift drag 3 days right and 1 task group down writes pasteTasks with shiftMinutes 0', () => {
+  it('CY-5: a Ctrl + Shift drag 3 days right and 1 task group down writes pasteTasks with shiftElapsedMinutes 0', () => {
     const built = stage()
     const done = release(built, PICKED_ROOT, bodyOf(built.loop, ROOT), travel(built.loop, 3, TASK_GROUP_A, TASK_GROUP_B), CTRL_SHIFT)
     expect(kindsOf(done.writes)).toEqual(['pasteTasks'])
-    const landing = loose(done.writes[0] as DocumentCommand)['placement'] as { shiftMinutes: number; taskGroupIdBySourceTaskUid: Record<number, string> }
-    expect(landing.shiftMinutes).toBe(0)
+    const landing = loose(done.writes[0] as DocumentCommand)['placement'] as { shiftElapsedMinutes: number; taskGroupIdBySourceTaskUid: Record<number, string> }
+    expect(landing.shiftElapsedMinutes).toBe(0)
     expect(landing.taskGroupIdBySourceTaskUid[ROOT], 'CY-6: the copy still lands one task group down').toBe(TASK_GROUP_B)
   })
 
@@ -637,8 +637,8 @@ describe('PTD-7 / CY-1 / CY-5 / MK-15: Ctrl + Shift on the selection copies with
     const built = stage()
     const done = release(built, PICKED_ROOT, bodyOf(built.loop, ROOT), travel(built.loop, 3, TASK_GROUP_A, TASK_GROUP_B), CTRL)
     expect(kindsOf(done.writes)).toEqual(['pasteTasks'])
-    const landing = loose(done.writes[0] as DocumentCommand)['placement'] as { shiftMinutes: number }
-    expect(landing.shiftMinutes).toBe(3 * 1440)
+    const landing = loose(done.writes[0] as DocumentCommand)['placement'] as { shiftElapsedMinutes: number }
+    expect(landing.shiftElapsedMinutes).toBe(3 * 1440)
   })
 
   it('CY-5 / CY-7: through the shell the copy keeps the source plan dates and is unstarted; the source stays', () => {
@@ -734,10 +734,10 @@ describe('CY-11 / T-270: Shift is read at the press', () => {
     expect(day(taskOf(built, ROOT).start)).not.toBe(day(before.start))
   })
 
-  it('CY-11 / CY-5: a Ctrl + Shift copy press released with Ctrl only still copies with shiftMinutes 0', () => {
+  it('CY-11 / CY-5: a Ctrl + Shift copy press released with Ctrl only still copies with shiftElapsedMinutes 0', () => {
     const built = stage()
     const done = release(built, PICKED_ROOT, bodyOf(built.loop, ROOT), travel(built.loop, 3, TASK_GROUP_A, TASK_GROUP_B), CTRL_SHIFT, CTRL)
     expect(kindsOf(done.writes)).toEqual(['pasteTasks'])
-    expect((loose(done.writes[0] as DocumentCommand)['placement'] as { shiftMinutes: number }).shiftMinutes).toBe(0)
+    expect((loose(done.writes[0] as DocumentCommand)['placement'] as { shiftElapsedMinutes: number }).shiftElapsedMinutes).toBe(0)
   })
 })

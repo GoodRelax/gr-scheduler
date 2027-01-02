@@ -27,6 +27,7 @@ import {
 } from '../../src/framework/single-html-shell/frame-loop'
 import { bare, specTable, unbroken } from '../contract/spec-table'
 import { validateDocument } from '../fixtures/grs-document'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 import { shownAsSvg } from '../beneath-picture-svg'
 
 const REQUIREMENTS = unbroken(readRepoFile(
@@ -322,7 +323,7 @@ const dayText = (value: string | null): CalendarDay | null => dayOf(value)
 
 describe('the document these cases drive', () => {
   it('is a valid GRS JSON document', () => {
-    const report = validateDocument(twoTaskGroupDocument())
+    const report = validateDocument(grsJsonFileOf(twoTaskGroupDocument()))
     expect(report.errors).toEqual([])
     expect(report.valid).toBe(true)
   })

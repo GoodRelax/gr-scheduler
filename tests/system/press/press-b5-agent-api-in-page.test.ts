@@ -6,6 +6,7 @@ import { resolve } from 'node:path'
 import { APP_URL, HOST_STUB, VIEWPORT, openThroughIc1, press, readSample, savedFiles, settle } from '../../use-case/uc-harness'
 import { cancelRelayDialog } from '../relay-dialog'
 import { minorAfter } from '../../fixtures/grs-json-version'
+import { heldDocumentOf } from '../../fixtures/grs-json-file-document'
 
 type Outcome = {
   isAccepted: boolean
@@ -124,7 +125,7 @@ test.describe('B5 in-page Agent API on the template document', () => {
     // Why: both paths compute the same fit; the last binary digits of a float may differ, so numbers are read to 9 digits.
     const rounded = (value: unknown): string => JSON.stringify(value, (_key, v) => (typeof v === 'number' ? Number(v.toPrecision(9)) : v))
     expect(rounded(byCommand.documentSettings)).toBe(rounded(byButton.documentSettings))
-    const modes = (d: Doc): unknown[] => (d.scheduleData.taskGroups as Array<Record<string, unknown>>).map((g) => [g.id, g.showMode])
+    const modes = (d: Doc): unknown[] => (heldDocumentOf(d).scheduleData.taskGroups as Array<Record<string, unknown>>).map((g) => [g.id, g.showMode])
     expect(modes(byCommand)).toEqual(modes(byButton))
   })
 

@@ -93,6 +93,7 @@ ROOT = os.path.dirname(HERE)
 SPEC_SOURCE = os.path.join(ROOT, 'docs', 'spec', '_source')
 sys.path.insert(0, SPEC_SOURCE)
 import document_commands_json_to_md as manuscript  # noqa: E402
+import erd_json_to_schema  # noqa: E402
 # CR-796: the English an MCP client reads, checked the one way (design-mcp-relay.md 3.1).
 from generate_agent_api import english  # noqa: E402
 
@@ -749,7 +750,7 @@ def without_file_rules(node, rules):
 
 def document_schema():
     """@purity semi-pure-mutable"""
-    schema = json.load(io.open(path_of(REL_DOCUMENT_SCHEMA), encoding='utf-8'))
+    schema, _problems = erd_json_to_schema.build(erd_json_to_schema.MEMORY)
     rules = file_rules(json.load(io.open(path_of(REL_ERD), encoding='utf-8')))
     return without_file_rules(schema, rules)
 

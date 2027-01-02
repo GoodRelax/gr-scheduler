@@ -108,13 +108,12 @@ describe('Scenario: SCN-742 a GRS JSON file that GRS writes fits the schema (CR-
 })
 
 describe('the depth limit the schema tells is the depth limit GRS keeps (CR-974)', () => {
-  // Spec: S-125, AT-197, AT-52, IV-5
-  it('the descriptions of taskGroups and parentTaskGroupId name maxGroupDepth', () => {
+  // Spec: S-125, IMPS-2435, IV-5
+  it('the description of taskGroupTree names maxGroupDepth', () => {
     const limit = SETTINGS_CONSTANTS.maxGroupDepth
-    const groups = SCHEMA['properties']['scheduleData']['properties']['taskGroups']['description'] as string
-    expect(groups).toContain(`nest to depth ${limit} at most`)
-    expect(groups).toContain(`deeper than depth ${limit}.`)
-    expect(SCHEMA['$defs']['TaskGroup']['properties']['parentTaskGroupId']['description']).toContain(`The depth limit is ${limit}.`)
+    const tree = SCHEMA['properties']['scheduleData']['properties']['taskGroupTree']['description'] as string
+    expect(tree).toContain(`Nest to depth ${limit} at most`)
+    expect(tree).toContain('GRS refuses to open a GRS JSON file that breaks a rule of taskGroupTree.')
   })
 })
 

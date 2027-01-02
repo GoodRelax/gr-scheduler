@@ -96,7 +96,7 @@ export type ProjectCommand =
       readonly type: 'setScheduleDataTimeZone'
       readonly scheduleDataTimeZone: NonNullable<ScheduleData['scheduleDataTimeZone']>
     }
-  | { readonly type: 'shiftScheduleByMinutes'; readonly minutes: number }
+  | { readonly type: 'shiftScheduleByElapsedMinutes'; readonly elapsedMinutes: number }
 // </generated>
 
 export type ProjectProfileFields = EditProjectSet
@@ -111,7 +111,7 @@ export function editProject(document: Document, command: ProjectCommand, written
   if (command.type === 'editProject') return projectEdited(document, command)
   if (command.type === 'setStatusDateToNow') return statusDateSetToNow(document, writtenAt)
   if (command.type === 'setScheduleDataTimeZone') return withScheduleDataTimeZone(document, command.scheduleDataTimeZone)
-  return withScheduleTimesShifted(document, command.minutes)
+  return withScheduleTimesShifted(document, command.elapsedMinutes)
 }
 
 // Spec: FR-387, CM-124, UN-25, IMPS-2155, IMPS-2156

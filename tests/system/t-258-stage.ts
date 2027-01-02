@@ -5,8 +5,9 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 import { validateDocument } from '../fixtures/grs-document'
+import { grsJsonFileOf, heldDocumentOf } from '../fixtures/grs-json-file-document'
 
-const TEMPLATE = JSON.parse(readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8')) as {
+const TEMPLATE = heldDocumentOf(JSON.parse(readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'))) as {
   $schema: string
   grsJsonVersion: string
   scheduleData: Record<string, any>
@@ -68,8 +69,8 @@ export function documentOf(groups: readonly { n: number; parent?: number; name: 
       ...extra,
     },
   }
-  expect(validateDocument(built).errors, 'the fixture is a document the schema accepts').toEqual([])
-  return JSON.stringify(built)
+  expect(validateDocument(grsJsonFileOf(built)).errors, 'the fixture is a document the schema accepts').toEqual([])
+  return JSON.stringify(grsJsonFileOf(built))
 }
 
 // Why: the row entrances are drawn only while the pointer is over the task group name (HF-6).

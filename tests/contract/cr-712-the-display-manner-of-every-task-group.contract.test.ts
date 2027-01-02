@@ -252,10 +252,12 @@ describe(`T-233 display column -- ${FR_076_THE_COLUMN_HOLDS_IT}`, () => {
     // Why: CR-984 (BGQA170 Q1) added RS-146 (show), a merge past the uid limit (MG-19): -> 116, show 58.
     // Why: CR-994 (BGQA171 Q6) added RS-147 (show), a merge into a read-only task group (MG-21): -> 117, show 59.
     // Why: CR-998 (BGQA177) removed one reason (hide): writing the allowed editors has no reason of its own: -> 116, hide 16.
-  it('the manuscript holds 116 reasons: show 59 (5 riding), autoDismiss 27, hide 16, report 14', () => {
+    // Why: CR-1003 (BGQA185) added RS-149 (show), a merge whose task group tree gets too deep (MG-23): -> 117, show 60.
+    // Why: CR-1003 (BGQA190) added RS-150 (show), a move that keeps the parent of a restricted task (HM-13): -> 118, show 61.
+  it('the manuscript holds 118 reasons: show 61 (5 riding), autoDismiss 27, hide 16, report 14', () => {
     const count = (display: ReasonDisplay): number => ROSTER.reasons.filter((one) => one.display === display).length
-    expect(ROSTER.reasons).toHaveLength(116)
-    expect(count('show')).toBe(59)
+    expect(ROSTER.reasons).toHaveLength(118)
+    expect(count('show')).toBe(61)
     expect(count('autoDismiss')).toBe(27)
     expect(count('hide')).toBe(16)
     expect(count('report')).toBe(14)
@@ -396,12 +398,14 @@ describe(`the dictionary follows the riding -- ${FR_076_A_RIDING_ROW_HAS_NONE}`,
     // Why: CR-980 added RS-123 with words of its own: -> 110.
     // Why: CR-984 (BGQA170 Q1) added RS-146 with words of its own: -> 111.
     // Why: CR-994 (BGQA171 Q6) added RS-147 with words of its own: -> 112.
-  it('a riding row has no entry in reasons, and every other row of T-233 has one (111)', () => {
+    // Why: CR-1003 (BGQA185) added RS-149 with words of its own: -> 112, after CR-998 removed one.
+    // Why: CR-1003 (BGQA190) added RS-150 with words of its own: -> 113.
+  it('a riding row has no entry in reasons, and every other row of T-233 has one (113)', () => {
     const entries = WORDS.reasons.map((one) => one.specTableRowId)
     for (const rider of Object.keys(RIDING)) expect(entries, `${rider} rides and has no words of its own`).not.toContain(rider)
     const owners = ROSTER.reasons.filter((one) => one.wordsOf === undefined).map((one) => one.id)
     expect([...entries].sort()).toEqual([...owners].sort())
-    expect(entries).toHaveLength(111)
+    expect(entries).toHaveLength(113)
   })
 
   it('a hidden row keeps its words (JDG-1759)', () => {
@@ -409,10 +413,11 @@ describe(`the dictionary follows the riding -- ${FR_076_A_RIDING_ROW_HAS_NONE}`,
     for (const id of HIDDEN) expect(entries, `${id} keeps its words`).toContain(id)
   })
 
-  it('invariants holds 22 rows with words in both languages, and IV-17 rides on RS-21', () => {
+  // Why: CR-1003 (BGQA185) added IV-26 to IV-29: 22 -> 26.
+  it('invariants holds 26 rows with words in both languages, and IV-17 rides on RS-21', () => {
     const entries = WORDS.invariants.map((one) => one.specTableRowId)
     expect(entries).not.toContain('IV-17')
-    expect(entries).toHaveLength(22)
+    expect(entries).toHaveLength(26)
     for (const one of WORDS.invariants) {
       expect(one.text.ja, `${one.specTableRowId} text ja`).not.toBe('')
       expect(one.text.en, `${one.specTableRowId} text en`).not.toBe('')

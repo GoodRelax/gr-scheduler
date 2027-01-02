@@ -32,6 +32,7 @@ import {
   type FrameLoop,
   type ScreenWiring,
 } from '../../src/framework/single-html-shell/frame-loop'
+import { grsJsonFileOf, heldDocumentOf } from '../fixtures/grs-json-file-document'
 
 const T_036 = specTable('T-036')
 const T_103 = specTable('T-103')
@@ -81,12 +82,12 @@ const CONFIRMATION = bare(cellOf(T_103, 'U-55', T_103_NAME))
 const PROCEED_ANSWER = 'proceed'
 const CANCEL_ANSWER = 'cancel'
 
-const TEMPLATE = JSON.parse(
+const TEMPLATE = heldDocumentOf(JSON.parse(
   readRepoFile(
     join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'),
     'utf8',
   ),
-) as Record<string, unknown>
+)) as Record<string, unknown>
 
 const templateDocument = (): Document => structuredClone(TEMPLATE) as unknown as Document
 
@@ -229,7 +230,7 @@ function fileStore(opened: OpenedFileState): StoreProbe {
     handOver: (document, fileName) => {
       answerOne({
         ok: true,
-        file: { bytes: new TextEncoder().encode(JSON.stringify(document)), fileName },
+        file: { bytes: new TextEncoder().encode(JSON.stringify(grsJsonFileOf(document))), fileName },
       })
     },
     failOpen: (reason) => {

@@ -4,6 +4,7 @@ import { bare, specTable } from '../../contract/spec-table'
 import { VIEWPORT, launch, nextPaint, openByDrop, pressRowControl, press, readSample, settle } from '../../use-case/uc-harness'
 import { rowOf } from '../sws-case'
 import { cancelRelayDialog } from '../relay-dialog'
+import { grsJsonFileOf, heldDocumentOf } from '../../fixtures/grs-json-file-document'
 
 test.describe.configure({ mode: 'serial', timeout: 180_000 })
 
@@ -14,7 +15,7 @@ const G = (n: number): string => `a2000000-0000-4000-8000-0000000002${String(n).
 const style = (shape: string): Record<string, unknown> => ({ taskShape: shape, fill: { color: { type: 'theme' }, opacityPercent: 100 }, stroke: { color: { type: 'theme' }, opacityPercent: 100, widthPx: 1 } })
 type Task = Record<string, unknown> & { uid: number; group: number; shape?: string }
 const documentOf = (groups: number[], tasks: Task[], settings: Record<string, unknown> = {}): string => {
-  const d = JSON.parse(readSample('Three-Year Product Plan.json')) as { scheduleData: Record<string, any>; documentSettings: Record<string, any> }
+  const d = heldDocumentOf(JSON.parse(readSample('Three-Year Product Plan.json'))) as { scheduleData: Record<string, any>; documentSettings: Record<string, any> }
   d.scheduleData['taskGroups'] = groups.map((n, i) => ({ id: G(n), name: `Lane ${n}`, siblingIndex: i, style: { color: { type: 'theme' } } }))
   d.scheduleData['tasks'] = tasks.map(({ group, shape, ...rest }, i) => ({ milestone: false, siblingIndex: i, name: `Task ${rest.uid}`, ...rest, grs: { taskGroupId: G(group), style: style(shape ?? 'rectangle') } }))
   delete d.scheduleData['resources']
@@ -22,7 +23,7 @@ const documentOf = (groups: number[], tasks: Task[], settings: Record<string, un
   d.scheduleData['highestIssuedUid'] = 900
   d.scheduleData['project'] = { ...d.scheduleData['project'], statusDate: '2026-04-03T17:00:00' }
   d.documentSettings = { ...d.documentSettings, dayWidthPx: 30, scrollPosition: { type: 'fixed', leftEdgeDay: '2026-04-01', leftEdgeDayOffsetPercent: 0, topEdgeTaskGroupId: G(groups[0] ?? 1), topEdgeTaskGroupOffsetPercent: 0 }, ...settings }
-  return JSON.stringify(d)
+  return JSON.stringify(grsJsonFileOf(d))
 }
 
 let page: Page
@@ -216,7 +217,7 @@ test('DFC-1065: a document whose drawn shape disagrees with Task.milestone is no
   const task = d.scheduleData.tasks[0]!
   task['grs']['style'] = { milestoneShape: 'diamond', fill: { color: { type: 'theme' }, opacityPercent: 100 }, stroke: { color: { type: 'theme' }, opacityPercent: 100, widthPx: 1 } }
   opened += 1
-  await openByDrop(page, `press-a2-misc-${opened}.json`, JSON.stringify(d))
+  await openByDrop(page, `press-a2-misc-${opened}.json`, JSON.stringify(grsJsonFileOf(d)))
   const after = await page.evaluate(() => {
     const plans = document.querySelectorAll('[data-role="Schedule Canvas"] svg [data-figure$="-plan"]').length
     const plan = document.querySelector('[data-figure="task-1-plan"]')

@@ -1,7 +1,7 @@
 // @ts-check
 // The known GRS JSON versions and the conversion steps between them, shared by the converter
 // page (docs/grs-json-converter/index.html) and the batch command (grs-json-convert.mjs).
-// Spec: tools/grs-json-converter/spec/grs-json-converter-spec-ja.md (JCR-1, JCR-4, JCR-6 to JCR-10, JCR-28).
+// Spec: tools/grs-json-converter/spec/grs-json-converter-spec-ja.md (JCR-1, JCR-4, JCR-6 to JCR-10, JCR-28, JCR-54).
 //
 // Pure: no DOM, no I/O, no clock. The table of versions (table 1 of the spec) is not held here:
 // build_converter_page.py writes it to grs-json-versions.json, the page carries a copy of that
@@ -11,6 +11,7 @@
 
 import { convertAlphaToBeta } from './alpha-to-beta.mjs'
 import { convertEarlyBetaToSemver } from './early-beta-to-semver.mjs'
+import { isBeforeRelocation, relocateSettingsInSemver2 } from './relocate-settings-in-2.mjs'
 import { convertSemver1ToSemver2 } from './semver-1-to-2.mjs'
 
 /**
@@ -21,13 +22,15 @@ import { convertSemver1ToSemver2 } from './semver-1-to-2.mjs'
  * @typedef {{ ok: true, doc: unknown, notes: string[] }} StepDone
  * @typedef {{ ok: false, message: string, fault?: { jsonPointer: string, message: string } }} StepRefused
  *   fault: where the refused value stands in the file and what is wrong, told without a value of the file.
- * @typedef {{ kind: 'version', index: number, value: string } | { kind: 'unknown', key: string, value: string } | { kind: 'notGrs' }} Detected
+ * @typedef {{ kind: 'version', index: number, value: string, isBeforeRelocation?: true } | { kind: 'unknown', key: string, value: string } | { kind: 'notGrs' }} Detected
  *   value of a version: the document's own value of the recognizing key. It differs from the table value only
  *   for a newer minor or patch of the same major (JCR-28), which the page shows (JCW-18) and the command reports (JCR-30).
+ *   isBeforeRelocation: a file of the newest version that still needs step JCS-4 (JCR-54).
  */
 
 /**
- * Table 2 of the spec: one step for each pair of neighbouring versions, oldest first.
+ * Table 2 of the spec: one step for each pair of neighbouring versions, oldest first. A step from a version to the
+ * same version follows the step that reaches the version.
  * To add a version, add a row to table 1 and one step here (JCR-5).
  * @type {readonly { id: string, from: string, to: string, convert: (doc: unknown, target: Version, source: Version) => StepDone | StepRefused }[]}
  */
@@ -52,6 +55,12 @@ export const CONVERSION_STEPS = [
     from: '1.0.0',
     to: '2.0.0',
     convert: (doc, target) => convertSemver1ToSemver2(doc, target.value, target.textColumns ?? []),
+  },
+  {
+    id: 'JCS-4',
+    from: '2.0.0',
+    to: '2.0.0',
+    convert: (doc) => relocateSettingsInSemver2(doc),
   },
 ]
 
@@ -151,7 +160,7 @@ export function detectVersion(table, doc) {
   const fields = /** @type {Record<string, unknown>} */ (doc)
   for (let index = table.versions.length - 1; index >= 0; index -= 1) {
     const version = table.versions[index]
-    if (Object.hasOwn(fields, version.key) && fields[version.key] === version.value) return { kind: 'version', index, value: version.value }
+    if (Object.hasOwn(fields, version.key) && fields[version.key] === version.value) return versionFound(table, doc, index, version.value)
   }
   const newer = newerOfSameMajor(table, fields)
   if (newer !== undefined) return newer
@@ -159,6 +168,18 @@ export function detectVersion(table, doc) {
   if (key === undefined) return { kind: 'notGrs' }
   const value = fields[key]
   return { kind: 'unknown', key, value: typeof value === 'string' ? value : JSON.stringify(value) }
+}
+
+/**
+ * @param {VersionTable} table
+ * @param {unknown} doc
+ * @param {number} index
+ * @param {string} value
+ * @returns {Detected}
+ */
+function versionFound(table, doc, index, value) {
+  const isOldShape = index === newestIndex(table) && isBeforeRelocation(doc)
+  return { kind: 'version', index, value, ...(isOldShape ? { isBeforeRelocation: true } : {}) }
 }
 
 /**
@@ -176,7 +197,7 @@ function newerOfSameMajor(table, fields) {
     if (version === undefined || version.key !== SEMVER_KEY) continue
     const row = semverParts(version.value)
     if (row !== undefined && row[0] === found[0] && compareSemver(found, row) > 0) {
-      return { kind: 'version', index, value: /** @type {string} */ (fields[SEMVER_KEY]) }
+      return versionFound(table, fields, index, /** @type {string} */ (fields[SEMVER_KEY]))
     }
   }
   return undefined
@@ -184,12 +205,14 @@ function newerOfSameMajor(table, fields) {
 
 /**
  * The versions a document of the version at fromIndex may be converted to: the newest
- * version, unless the document is of that version already (JCR-7).
+ * version, unless the document is of that version already (JCR-7) and needs no step JCS-4 (JCR-54).
  * @param {VersionTable} table
  * @param {number} fromIndex
+ * @param {boolean} [isOldShape] the isBeforeRelocation of detectVersion
  * @returns {number[]}
  */
-export function targetIndexes(table, fromIndex) {
+export function targetIndexes(table, fromIndex, isOldShape = false) {
+  if (isOldShape && fromIndex === newestIndex(table)) return [fromIndex]
   const out = []
   for (let index = fromIndex + 1; index < table.versions.length; index += 1) {
     const version = table.versions[index]
@@ -199,8 +222,9 @@ export function targetIndexes(table, fromIndex) {
 }
 
 /**
- * Runs the steps from one version to a newer one, oldest first (JCR-6). The first refusal stops
- * the whole conversion; the notes of the steps are joined in step order.
+ * Runs the steps from one version to a newer one, oldest first (JCR-6), or step JCS-4 alone when both are the newest
+ * version and the document has the places before the release (JCR-54). The first refusal stops the whole conversion;
+ * the notes of the steps are joined in step order.
  * @param {VersionTable} table
  * @param {unknown} doc
  * @param {number} fromIndex
@@ -208,18 +232,17 @@ export function targetIndexes(table, fromIndex) {
  * @returns {StepDone | StepRefused}
  */
 export function convertBetween(table, doc, fromIndex, toIndex) {
-  if (!(fromIndex >= 0 && fromIndex < toIndex && toIndex < table.versions.length)) {
+  const isRelocationOnly = fromIndex === toIndex && toIndex === newestIndex(table) && isBeforeRelocation(doc)
+  if (!(fromIndex >= 0 && (fromIndex < toIndex || isRelocationOnly) && toIndex < table.versions.length)) {
     throw new RangeError(`convertBetween converts only to a newer version (from ${fromIndex} to ${toIndex})`)
   }
   let current = doc
   /** @type {string[]} */
   let notes = []
-  for (let index = fromIndex; index < toIndex; index += 1) {
-    const source = table.versions[index]
-    const target = table.versions[index + 1]
+  for (const { step, source, target } of stepsOf(table, fromIndex, toIndex, isRelocationOnly)) {
     let result
     try {
-      result = stepBetween(source, target).convert(current, target, source)
+      result = step.convert(current, target, source)
     } catch (error) {
       return { ok: false, message: UNEXPECTED_VALUE_PREFIX + (error instanceof Error ? error.message : String(error)) }
     }
@@ -228,6 +251,24 @@ export function convertBetween(table, doc, fromIndex, toIndex) {
     notes = notes.concat(result.notes)
   }
   return { ok: true, doc: current, notes }
+}
+
+/**
+ * @param {VersionTable} table
+ * @param {number} fromIndex
+ * @param {number} toIndex
+ * @param {boolean} isRelocationOnly
+ */
+function stepsOf(table, fromIndex, toIndex, isRelocationOnly) {
+  const steps = []
+  for (let index = fromIndex; index <= toIndex; index += 1) {
+    const target = table.versions[index]
+    const source = table.versions[index - 1]
+    if (index > fromIndex) steps.push({ step: stepBetween(source, target), source, target })
+    const within = CONVERSION_STEPS.find((one) => one.from === target.name && one.to === target.name)
+    if (within !== undefined && (index > fromIndex || isRelocationOnly)) steps.push({ step: within, source: target, target })
+  }
+  return steps
 }
 
 /**

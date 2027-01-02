@@ -13,6 +13,7 @@ import type { Document } from '../../src/entity/document-model/document/document
 import { frameLoop, type FrameEnvironment, type FrameLoop, type ScreenWiring } from '../../src/framework/single-html-shell/frame-loop'
 import { bare, specTable, unbroken } from './spec-table'
 import { shownAsSvg } from '../beneath-picture-svg'
+import { grsJsonFileOf, heldDocumentOf } from '../fixtures/grs-json-file-document'
 
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
@@ -64,7 +65,7 @@ const TEMPLATE_TEXT = readRepoFile(
 )
 
 function decoded(json: Json): Document {
-  const read = documentFromJson(JSON.stringify(json))
+  const read = documentFromJson(JSON.stringify(grsJsonFileOf(json)))
   if (!read.ok) throw new Error(`premise: the scene is GRS JSON, was ${JSON.stringify(read.faults).slice(0, 400)}`)
   return read.document
 }
@@ -127,7 +128,7 @@ const styleOf = (one: Figure): Json => ({
 const RECORD_FIELDS = ['parentTaskUid', 'deadline', 'actualStart', 'actualStop', 'actualFinish', 'plannedResume', 'resumeValid', 'predecessorLinks']
 
 function sceneJson(): Json {
-  const json = JSON.parse(TEMPLATE_TEXT) as Json
+  const json = heldDocumentOf(JSON.parse(TEMPLATE_TEXT)) as Json
   const schedule = json['scheduleData'] as Json
   const firstTask = (schedule['tasks'] as Json[])[0]
   const firstGroup = (schedule['taskGroups'] as Json[])[0]
@@ -274,7 +275,7 @@ function recordBench(): RecordBench {
       return Promise.resolve({ ok: true })
     },
   }
-  const template = decoded(JSON.parse(TEMPLATE_TEXT) as Json)
+  const template = decoded(heldDocumentOf(JSON.parse(TEMPLATE_TEXT)) as Json)
   const loop = frameLoop({ showBeneathPicture: () => undefined } as never, template, SCREEN, wiring, undefined, undefined, clipboard)
   frames()
   return {

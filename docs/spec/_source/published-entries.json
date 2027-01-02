@@ -185,7 +185,7 @@
      "note": {
       "ja": [
        "表 T-022 の頂点を打つ日。",
-       "`ScheduleGeometry` のイナズマ線と `diagnoseDelay` の `VS-6` が同じ日を読むために公開した"
+       "`ScheduleGeometry` のイナズマ線と `diagnoseDelay` の `VS-6` が、頂点を打つかどうかを同じ日で決めるために公開した（`VS-6` は、点を瞬間で比べる）"
       ]
      }
     },
@@ -5616,6 +5616,25 @@
      "name": "jsonFromDocument"
     },
     {
+     "name": "GrsJsonDocument",
+     "note": {
+      "ja": [
+       "型。",
+       "ファイルの形の `GRS JSON` の文書（表 T-776）"
+      ]
+     }
+    },
+    {
+     "name": "grsJsonDocumentOf",
+     "note": {
+      "ja": [
+       "`pure`。",
+       "`GRS` の中の形の文書を、ファイルの形の文書に変える。",
+       "`readDocument` の答えを組むために公開した（`IMPS-2438`）"
+      ]
+     }
+    },
+    {
      "name": "documentFromMspdi"
     },
     {
@@ -5794,11 +5813,11 @@
      }
     },
     {
-     "name": "UnreadableMspdi",
+     "name": "UnreadableFile",
      "note": {
       "ja": [
        "型。",
-       "行の決まりで断った `MSPDI` の失敗の数"
+       "行の決まりで断った `MSPDI` と `GRS JSON` の失敗の数（`GRS JSON` は表 T-220 の `IV-26`〜`IV-28` など）"
       ]
      }
     },

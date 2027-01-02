@@ -20,13 +20,14 @@ import { actualToPlannedDurationPercentCounterOf } from '../../src/use-case/edit
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import type { ChangeStep, SettingsLimits } from '../../src/use-case/apply-document-change/apply-document-change'
 import { emptyChangeWatchers, notifyChangeWatchers } from '../../src/use-case/notify-change-watchers/notify-change-watchers'
+import { heldDocumentOf } from '../fixtures/grs-json-file-document'
 import { specTable, unbroken } from './spec-table'
 
 type Loose = Record<string, unknown>
 
-const TEMPLATE = JSON.parse(
+const TEMPLATE = heldDocumentOf(JSON.parse(
   readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as Loose & { readonly scheduleData: Loose; readonly documentSettings: Loose }
+)) as Loose & { readonly scheduleData: Loose; readonly documentSettings: Loose }
 
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 

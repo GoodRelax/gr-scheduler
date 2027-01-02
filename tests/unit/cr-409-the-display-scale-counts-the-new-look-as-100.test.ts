@@ -20,6 +20,7 @@ import { layoutFromSchedule } from '../../src/entity/layout-engine/schedule-layo
 import { frameLoop, type FrameEnvironment } from '../../src/framework/single-html-shell/frame-loop'
 import { bare, specTable, unbroken } from '../contract/spec-table'
 import { DEFAULT_DISPLAY_SCALE, DISPLAY_SCALE_STEPS, displayRatioAt } from '../fixtures/display-scale'
+import { grsJsonFileOf, heldDocumentOf } from '../fixtures/grs-json-file-document'
 
 const REQUIREMENTS = unbroken(
   readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'),
@@ -66,12 +67,12 @@ describe('S-234 -- the steps and the default of table T-202', () => {
   })
 })
 
-const TEMPLATE = JSON.parse(
+const TEMPLATE = heldDocumentOf(JSON.parse(
   readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as Record<string, any>
+)) as Record<string, any>
 
 const textWith = (settings: Record<string, unknown>): string =>
-  JSON.stringify({ ...TEMPLATE, documentSettings: { ...TEMPLATE.documentSettings, ...settings } })
+  JSON.stringify(grsJsonFileOf({ ...TEMPLATE, documentSettings: { ...TEMPLATE.documentSettings, ...settings } }))
 
 const ENV: FrameEnvironment = { width: 1200, height: 700, appHeaderHeight: 56, scrollbarThickness: 8 }
 

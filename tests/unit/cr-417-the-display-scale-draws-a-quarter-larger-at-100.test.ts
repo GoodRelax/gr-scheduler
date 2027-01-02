@@ -35,6 +35,7 @@ import {
   type FakeElement,
 } from '../fixtures/fake-browser'
 import { DEFAULT_DISPLAY_SCALE, DISPLAY_SCALE_STEPS, S_235 } from '../fixtures/display-scale'
+import { heldDocumentOf } from '../fixtures/grs-json-file-document'
 
 // Spec: S-75
 const DAY_WIDTH_AT_ZOOM_ONE = SETTINGS_DEFAULTS['dayWidthPx'] as number
@@ -239,9 +240,9 @@ describe('FR-039 -- a document saved at display scale 100 opens at the new ratio
   })
 })
 
-const TEMPLATE = JSON.parse(
+const TEMPLATE = heldDocumentOf(JSON.parse(
   readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as Record<string, any>
+)) as Record<string, any>
 
 const SCREEN: FrameEnvironment = { width: 1400, height: 800, appHeaderHeight: 56, scrollbarThickness: 8 }
 const THEME: ScreenTheme = { preference: 'light', hue: 214 }

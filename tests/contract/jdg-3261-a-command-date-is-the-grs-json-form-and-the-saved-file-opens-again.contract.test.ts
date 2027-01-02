@@ -259,7 +259,7 @@ describe('IV-14 behind the rules: a write never leaves a date the open refuses',
   // Why: a copy shifted past importMaxDate has no date argument of its own for a rule to read; only the net sees it.
   it('a pasted copy shifted out of the accepted days is refused as unusableDate', () => {
     const centuries = 300 * 366 * 24 * 60
-    const outcome = written([{ type: 'pasteTasks', sourceTaskUids: [UID], placement: { shiftMinutes: centuries, taskGroupIdBySourceTaskUid: { [String(UID)]: GROUP } } }])
+    const outcome = written([{ type: 'pasteTasks', sourceTaskUids: [UID], placement: { shiftElapsedMinutes: centuries, taskGroupIdBySourceTaskUid: { [String(UID)]: GROUP } } }])
     expect(outcome.isAccepted).toBe(false)
     expect(outcome.reasons).toContain('unusableDate')
   })
@@ -307,7 +307,7 @@ describe('IV-14 behind the rules: a write never leaves a date the open refuses',
   it('a held breach elsewhere does not let a new one through', () => {
     const centuries = 300 * 366 * 24 * 60
     const outcome = written(
-      [{ type: 'pasteTasks', sourceTaskUids: [UID], placement: { shiftMinutes: centuries, taskGroupIdBySourceTaskUid: { [String(UID)]: GROUP } } }],
+      [{ type: 'pasteTasks', sourceTaskUids: [UID], placement: { shiftElapsedMinutes: centuries, taskGroupIdBySourceTaskUid: { [String(UID)]: GROUP } } }],
       withHeldBreaches(),
     )
     expect(outcome.isAccepted).toBe(false)

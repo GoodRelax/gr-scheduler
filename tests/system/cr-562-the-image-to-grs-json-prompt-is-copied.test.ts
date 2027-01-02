@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { bare, specTable } from '../contract/spec-table'
 import { validateDocument } from '../fixtures/grs-document'
+import { heldDocumentOf } from '../fixtures/grs-json-file-document'
 import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg } from './live-app'
 import {
   BASE_SCREEN,
@@ -87,9 +88,9 @@ const PROMPT = JSON.parse(
   readRepoFile(join(ROOT, 'src', 'use-case', 'import-schedule-from-image', 'image-to-grs-json-prompt.json'), 'utf8'),
 ) as PromptParts
 
-const TEMPLATE = JSON.parse(
+const TEMPLATE = heldDocumentOf(JSON.parse(
   readRepoFile(join(ROOT, 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as { readonly grsJsonVersion: string; readonly documentSettings: unknown }
+)) as { readonly grsJsonVersion: string; readonly documentSettings: unknown }
 
 const SCHEMA_TEXT = JSON.stringify(
   JSON.parse(readRepoFile(join(ROOT, 'docs', 'spec', '_source', 'grs-document.schema.json'), 'utf8')),
@@ -276,7 +277,8 @@ test.describe('CR-562 -- the clauses and the generated seam these cases are driv
     const report = validateDocument(base)
     expect(report.errors).toEqual([])
     expect(base.grsJsonVersion).toBe(TEMPLATE.grsJsonVersion)
-    expect(base.documentSettings).toEqual(TEMPLATE.documentSettings)
+    // Trap: TEMPLATE is in the shape GRS holds, so this compares delayDiagnosisSettings too, which a file keeps in scheduleData (IMPS-2439).
+    expect(heldDocumentOf(base).documentSettings).toEqual(TEMPLATE.documentSettings)
     // Why: beta omits an empty array (the schema's tasks has minItems 1).
     expect(base.scheduleData.tasks ?? []).toEqual([])
   })

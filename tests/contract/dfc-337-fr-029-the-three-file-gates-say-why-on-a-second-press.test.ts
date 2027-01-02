@@ -30,6 +30,7 @@ import {
   type FrameLoop,
   type ScreenWiring,
 } from '../../src/framework/single-html-shell/frame-loop'
+import { heldDocumentOf } from '../fixtures/grs-json-file-document'
 import { bare, specTable, type SpecRow, type SpecTable, unbroken } from './spec-table'
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- the fake host patches a browser global */
@@ -210,12 +211,12 @@ async function settle(): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, 0))
 }
 
-const TEMPLATE = JSON.parse(
+const TEMPLATE = heldDocumentOf(JSON.parse(
   readRepoFile(
     join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'),
     'utf8',
   ),
-) as Document
+)) as Document
 
 interface Stage {
   readonly loop: FrameLoop

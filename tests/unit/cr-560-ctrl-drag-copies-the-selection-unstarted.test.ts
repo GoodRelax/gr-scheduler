@@ -123,7 +123,7 @@ describe('CR-560 premises: the clauses read this way', () => {
     const line = DOCUMENT_COMMANDS.split(/\r?\n/).find((one) => one.startsWith('| CM-8 |')) ?? ''
     expect(line).toContain('`pasteTasks`')
     expect(line).toContain('`Ctrl` ドラッグのコピーは載せ方も運ぶ（`FR-033` の 表 T-308 の `CY-5` ・ `CY-6`）')
-    expect(line).toContain('`shiftMinutes`: `integer` —— コピーをずらす量（分、符号付き')
+    expect(line).toContain('`shiftElapsedMinutes`: `integer` —— コピーをずらす量（夜・週末・休日も入れて数えた分、符号付き')
     expect(line).toContain('`taskGroupIdBySourceTaskUid`: `integer` から `string` への対応')
   })
 
@@ -593,11 +593,11 @@ describe('T-308 CY-3, CY-5, CY-6, CY-8: the release of a PTD-7 press (commandFro
     const paste = writes[0] as unknown as {
       type: string
       sourceTaskUids: number[]
-      placement: { shiftMinutes: number; taskGroupIdBySourceTaskUid: Record<number, string> }
+      placement: { shiftElapsedMinutes: number; taskGroupIdBySourceTaskUid: Record<number, string> }
     }
     expect(paste.type).toBe('pasteTasks')
     expect(paste.sourceTaskUids).toEqual([ROOT])
-    expect(paste.placement.shiftMinutes).toBe(3 * 1440)
+    expect(paste.placement.shiftElapsedMinutes).toBe(3 * 1440)
     expect(paste.placement.taskGroupIdBySourceTaskUid[ROOT]).toBe(TASK_GROUP_B)
     const copyUid = pastedUidsOf(built.loop.document().scheduleData, [ROOT]).get(ROOT)
     expect(copyUid).toBeDefined()
@@ -904,7 +904,7 @@ describe('T-223 DU-1: every road makes an unstarted copy and leaves the source',
       {
         type: 'pasteTasks',
         sourceTaskUids: [ROOT, CHILD, STONE, PAUSED, HALTED],
-        placement: { shiftMinutes: 3 * 1440, taskGroupIdBySourceTaskUid: { [ROOT]: TASK_GROUP_B, [CHILD]: TASK_GROUP_D, [STONE]: TASK_GROUP_E, [PAUSED]: TASK_GROUP_C, [HALTED]: TASK_GROUP_F } },
+        placement: { shiftElapsedMinutes: 3 * 1440, taskGroupIdBySourceTaskUid: { [ROOT]: TASK_GROUP_B, [CHILD]: TASK_GROUP_D, [STONE]: TASK_GROUP_E, [PAUSED]: TASK_GROUP_C, [HALTED]: TASK_GROUP_F } },
       } as DocumentCommand,
       LIMITS,
       'Task group',

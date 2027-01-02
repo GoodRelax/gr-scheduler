@@ -9,6 +9,7 @@ import { SEARCH_WINDOW_SURFACE, type ScreenPart, type ScreenSurface } from '../.
 import type { Document } from '../../src/entity/document-model/document/document'
 import { frameLoop, type FrameEnvironment, type FrameLoop, type ScreenWiring } from '../../src/framework/single-html-shell/frame-loop'
 import { zoomStepAndBounds } from '../../src/framework/single-html-shell/view-place'
+import { heldDocumentOf } from '../fixtures/grs-json-file-document'
 
 const laidOut = vi.hoisted(() => ({ callers: [] as string[] }))
 
@@ -24,7 +25,7 @@ vi.mock('../../src/entity/layout-engine/schedule-layout/schedule-layout', async 
   }
 })
 
-const MEASURING = JSON.parse(readFileSync('tests/fixtures/measuring-document.json', 'utf8')) as Document
+const MEASURING = heldDocumentOf(JSON.parse(readFileSync('tests/fixtures/measuring-document.json', 'utf8'))) as Document
 const DOCUMENT: Document = {
   ...MEASURING,
   documentSettings: {

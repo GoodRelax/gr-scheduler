@@ -250,7 +250,7 @@ describe(`FR-159 -- ${FR_159_AGENT}`, () => {
   // Spec: CP-62, FR-159
   it('the shell knows a CM-99 write when it lands (wholeScheduleShiftApplied follows it)', () => {
     expect(isWholeScheduleShiftWrite([[shiftTo(NEW_START)]])).toBe(true)
-    expect(isWholeScheduleShiftWrite([[{ type: 'shiftScheduleByMinutes', minutes: 60 } as never]])).toBe(false)
+    expect(isWholeScheduleShiftWrite([[{ type: 'shiftScheduleByElapsedMinutes', elapsedMinutes: 60 } as never]])).toBe(false)
     expect(isWholeScheduleShiftWrite([])).toBe(false)
   })
 })
