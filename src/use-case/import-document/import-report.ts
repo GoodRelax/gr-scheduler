@@ -4,7 +4,8 @@
 // @purity    pure
 
 import type { Document } from '../../entity/document-model/document/document'
-import type { ImportReport, IncomingPlan, OpenChoice } from './import-document'
+import type { ImportReport, OpenChoice } from './import-document'
+import type { IncomingPlan } from './returned-tasks'
 
 const NO_TASK_GROUPS: readonly never[] = []
 
