@@ -29,6 +29,7 @@ import {
 } from '../../src/use-case/notify-change-watchers/notify-change-watchers'
 import { specTable, unbroken } from './spec-table'
 import { taskGroupDocument, taskOf } from '../unit/cr-541-stage'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
@@ -84,7 +85,7 @@ function chainDocument(statusDate: string | null): Document {
       grs: { taskGroupId: R1 },
     }),
   ]
-  const decoded = documentFromJson(JSON.stringify(raw))
+  const decoded = documentFromJson(JSON.stringify(grsJsonFileOf(raw)))
   if (!decoded.ok) throw new Error(`the schedule does not decode: ${JSON.stringify(decoded.faults)}`)
   return decoded.document
 }

@@ -232,6 +232,10 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   'RS-146': 'e89b3dc8f91fb169',
   // Why: CR-998 (BGQA177 Q4) -- read together: the scene is a merge refused for a task group with restricted editing (MG-21), the words tell it, its lines name what to delete from a copy of the file, and the next step tells how.
   'RS-147': 'd567326f7d5846b3',
+  // Why: CR-1003 (BGQA185) -- read together: the scene is a merge refused because its task group tree gets deeper than S-125 (MG-23), the words name the task group and the limit, and the next step tells which task group to move up.
+  'RS-149': '1ce77e1cbbe20d3b',
+  // Why: CR-1003 (BGQA190 Q1) -- read together: the scene is a move that keeps the parent of a task under a task group with restricted editing (HM-13), the words name both and the next step says nothing needs fixing.
+  'RS-150': 'c4227914868c8edd',
 }
 
 const fingerprintOf = (specTableRowId: string): string => {

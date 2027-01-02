@@ -12,6 +12,7 @@ import { diagnoseDelay, progressStatus, workingCalendarOf, type DelayDiagnosisRe
 import { actualToPlannedDurationPercent } from '../../src/use-case/edit-document/actual-to-planned-duration-percent'
 import { estimatedFinishesOf } from '../../src/entity/document-model/schedule/delay-diagnosis'
 import { taskGroupDocument, taskOf } from '../unit/cr-541-stage'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 import { findingReasonRowOfName } from './cr-919-rows-of-names'
 import { BEFORE_ALL, FINISH_OF, START_OF, documentOf as documentInRows } from './cr-731-stage'
 
@@ -29,7 +30,7 @@ function documentOf(statusDate: string, tasks: readonly Loose[], settings: Loose
   raw.scheduleData.project.statusDate = statusDate
   raw.scheduleData.highestIssuedUid = 1000
   raw.scheduleData.tasks = tasks.map((task) => ({ ...task, grs: { ...(task['grs'] as Loose), taskGroupId: GROUP } }))
-  const decoded = documentFromJson(JSON.stringify(raw))
+  const decoded = documentFromJson(JSON.stringify(grsJsonFileOf(raw)))
   if (!decoded.ok) throw new Error(`the schedule does not decode: ${JSON.stringify(decoded.faults)}`)
   return decoded.document
 }

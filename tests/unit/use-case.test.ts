@@ -445,7 +445,7 @@ describe('ApplyDocumentChange (PI-8) -- the seven steps of table T-067', () => {
     expect(plan.document.documentStamp?.lastEditedBy).toBe(document.documentStamp?.lastEditedBy)
   })
 
-  it('CM-72 over two collapsed task groups opens both in ONE step (UN-17) and moves the schedule instant, leaving the hidden state alone (HF-8)', () => {
+  it('CM-72 over two collapsed task groups opens both in ONE step (UN-17) and moves the document instant alone, leaving the hidden state alone (HF-8)', () => {
     const document = documentOf({
       scheduleData: {
         taskGroups: [
@@ -471,10 +471,11 @@ describe('ApplyDocumentChange (PI-8) -- the seven steps of table T-067', () => {
     // opening two task groups must not cost two steps.
     expect(plan.history.done).toHaveLength(1)
 
-    // Why: UN-17 files this as in scope, and treeState is a schedule-data
-    // column, so FR-063 (MUST) moves the schedule-data instant.
-    expect(plan.isScheduleDataUpdated).toBe(true)
-    expect(plan.document.documentStamp?.scheduleDataUpdatedAt).toBe('2026-08-17T01:00:00Z')
+    // Spec: IMPS-2437
+    // Why: showMode is how a viewer sees the row, so the schedule-data instant stays and the document instant moves.
+    expect(plan.isScheduleDataUpdated).toBe(false)
+    expect(plan.document.documentStamp?.scheduleDataUpdatedAt).toBe(document.documentStamp?.scheduleDataUpdatedAt)
+    expect(plan.document.documentStamp?.documentUpdatedAt).toBe('2026-08-17T01:00:00Z')
   })
 
   it('one press written CM-111 then CM-72 and undone once brings the collapse back while the new zoom stays (FR-031, UN-8 + UN-17)', () => {

@@ -32,6 +32,7 @@ import {
   type TableView,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { specTable, unbroken } from '../contract/spec-table'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 import { taskGroupDocument, taskOf } from './cr-541-stage'
 
 type Loose = Record<string, unknown>
@@ -76,7 +77,7 @@ function scheduleOf(tasks: readonly Loose[]): scheduleEntry.ScheduleData {
   const raw = taskGroupDocument([{ id: ROW_ID, parentId: null }])
   raw.scheduleData.highestIssuedUid = 1000
   raw.scheduleData.tasks = inTheRow(tasks)
-  const decoded = documentFromJson(JSON.stringify(raw))
+  const decoded = documentFromJson(JSON.stringify(grsJsonFileOf(raw)))
   if (!decoded.ok) throw new Error(`the schedule does not decode: ${JSON.stringify(decoded.faults)}`)
   return decoded.document.scheduleData
 }
@@ -168,7 +169,7 @@ function diagnosedDocument(): Document {
     taskOf(LATER, { name: 'Later', start: S(6, 7), finish: F(6, 11) }),
     taskOf(DONE, { name: 'Done', start: S(4, 5), finish: F(4, 9), actualStart: S(4, 5), actualFinish: F(4, 9) }),
   ])
-  const decoded = documentFromJson(JSON.stringify(raw))
+  const decoded = documentFromJson(JSON.stringify(grsJsonFileOf(raw)))
   if (!decoded.ok) throw new Error(`the schedule does not decode: ${JSON.stringify(decoded.faults)}`)
   return decoded.document
 }

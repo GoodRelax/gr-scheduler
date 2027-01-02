@@ -5622,7 +5622,6 @@
    ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
-    "grsJsonSchema",
     "spec",
     "src",
     "commandSchema"
@@ -7550,7 +7549,6 @@
    ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
-    "grsJsonSchema",
     "spec",
     "src",
     "commandSchema"
@@ -7599,8 +7597,8 @@
     "ja": "showMode"
    },
    "definition": {
-    "en": "What a person wants for the task group. \"shown\": GRS draws the task group at any depth unless an ancestor hides the task group. \"hidden\": GRS hides the task group and every task group below. \"automatic\": GRS decides from automaticallyShownDepth, the pins and the path to a shown task group below. \"hiddenUntilZoomIn\": GRS hides the task group and every task group below until the next vertical zoom-in.",
-    "ja": "このタスクグループについて人が望むこと。\"shown\": 祖先がこのタスクグループを隠さない限り、GRS はどの深さでもこのタスクグループを描く。\"hidden\": GRS はこのタスクグループを配下ごと親に格納する。\"automatic\": GRS は、automaticallyShownDepth、ピン、見えている配下のタスクグループへの道から決める。\"hiddenUntilZoomIn\": 次の縦のズームインまで、GRS はこのタスクグループと配下のすべてのタスクグループを隠す。"
+    "en": "What a person wants for the task group. \"shown\": GRS draws the task group at any depth unless an ancestor hides the task group. \"hidden\": GRS hides the task group and every task group below. \"automatic\": GRS decides from automaticallyShownDepth, the pins and the path to a shown task group below; only the commands write \"automatic\", and GRS JSON leaves showMode out instead. \"hiddenUntilZoomIn\": GRS hides the task group and every task group below until the next vertical zoom-in.",
+    "ja": "このタスクグループについて人が望むこと。\"shown\": 祖先がこのタスクグループを隠さない限り、GRS はどの深さでもこのタスクグループを描く。\"hidden\": GRS はこのタスクグループを配下ごと親に格納する。\"automatic\": GRS は、automaticallyShownDepth、ピン、見えている配下のタスクグループへの道から決める。\"automatic\" を書くのは命令だけで、GRS JSON は showMode を書かない。\"hiddenUntilZoomIn\": 次の縦のズームインまで、GRS はこのタスクグループと配下のすべてのタスクグループを隠す。"
    },
    "renames": [
     {
@@ -7661,9 +7659,9 @@
    ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
-    "grsJsonSchema",
     "spec",
-    "src"
+    "src",
+    "commandSchema"
    ]
   },
   {
@@ -7763,8 +7761,8 @@
     "ja": "allowedEditorIds"
    },
    "definition": {
-    "en": "IDs of the users and groups that are allowed to edit the task group, for example email addresses. A user can edit the task group, the tasks in the task group, and `allowedEditorIds` only when the user, or a group that the user belongs to, is in `allowedEditorIds`. Without `allowedEditorIds`, everyone can edit the task group. The current version of GRS cannot check who is using GRS, so while a task group has `allowedEditorIds`, the current version of GRS refuses the edits from every user and every AI agent, even from a user in `allowedEditorIds`. As an exception, everyone can change the minimum height (`minHeightPx`), the order, and the parent of the task group.",
-    "ja": "タスクグループの編集を許したユーザーとグループの ID。例はメールアドレス。ユーザー本人か、ユーザーが所属するグループが allowedEditorIds に入っているときだけ、ユーザーは、タスクグループと、タスクグループに載るタスクと、allowedEditorIds を編集できる。allowedEditorIds が無ければ、だれでも編集できる。現在の版の GRS は、使っている人がだれかを確かめられないので、タスクグループが allowedEditorIds を持つ間、どのユーザーの編集も（allowedEditorIds に入っているユーザーの編集も）、どの AI の編集も断る。行の高さの下限（minHeightPx）、順番、親は、例外としてだれでも変えられる。"
+    "en": "IDs of the users and groups that are allowed to edit the task group, for example email addresses. A user can edit the task group, the tasks in the task group, and `allowedEditorIds` only when the user, or a group that the user belongs to, is in `allowedEditorIds`. Without `allowedEditorIds`, everyone can edit the task group. The current version of GRS cannot check who is using GRS, so while a task group has `allowedEditorIds`, the current version of GRS refuses the edits from every user and every AI agent, even from a user in `allowedEditorIds`. As an exception, everyone can move the task group to another place, and change how GRS shows the row of the task group: the show mode, the minimum height and the pin.",
+    "ja": "タスクグループの編集を許したユーザーとグループの ID。例はメールアドレス。ユーザー本人か、ユーザーが所属するグループが allowedEditorIds に入っているときだけ、ユーザーは、タスクグループと、タスクグループに載るタスクと、allowedEditorIds を編集できる。allowedEditorIds が無ければ、だれでも編集できる。現在の版の GRS は、使っている人がだれかを確かめられないので、タスクグループが allowedEditorIds を持つ間、どのユーザーの編集も（allowedEditorIds に入っているユーザーの編集も）、どの AI の編集も断る。例外として、タスクグループを別の場所へ移すことと、行の見え方（表示の方法、高さの下限、ピン止め）を変えることは、だれでもできる。"
    },
    "renames": [
     {
@@ -10472,8 +10470,8 @@
     "ja": "automaticallyShownDepth"
    },
    "definition": {
-    "en": "The depth to which GRS shows task groups with showMode \"automatic\".",
-    "ja": "showMode が \"automatic\" のタスクグループを、GRS がどの深さまで見せるか。"
+    "en": "The depth to which GRS shows the task groups without a showMode in taskGroupDisplaySettings. A task group at the top of taskGroupTree has depth 1.",
+    "ja": "表示の方法（showMode）の指定が無いタスクグループを、GRS がどの深さまで見せるか。taskGroupTree の一番上のタスクグループを深さ 1 と数える。"
    },
    "renames": [
     {
@@ -12221,8 +12219,8 @@
     "ja": "ピン止めしたタスクグループ"
    },
    "definition": {
-    "en": "The Pinned Task Groups: task groups that stay together at the top of the Task Group Lanes, to compare them with task groups far away. Absent means no pinned task group.",
-    "ja": "ピン止めしたタスクグループ。遠くのタスクグループと比べるために、タスクグループレーンの上にまとまって残るタスクグループ。無ければピン止めしたタスクグループは無い。"
+    "en": "The Pinned Task Groups: task groups that stay together at the top of the Task Group Lanes, to compare them with task groups far away. The order of the ids is the order from top to bottom. Absent means no pinned task group.",
+    "ja": "ピン止めしたタスクグループ。遠くのタスクグループと比べるために、タスクグループレーンの上にまとまって残るタスクグループ。ID を書いた順が上からの順である。無ければピン止めしたタスクグループは無い。"
    },
    "renames": [
     {
@@ -12256,15 +12254,28 @@
    ]
   },
   {
-   "key": "parentTaskProgressToleranceWorkingDays",
+   "key": "parentChildTaskProgressGapTolerance",
    "label": {
     "en": "Parent Task Progress Tolerance",
-    "ja": "遅延診断時に親タスクの進捗の疑義を許す日数"
+    "ja": "遅延診断時に親タスクの進捗の疑義を許す量"
    },
    "definition": {
-    "en": "How many working days the progress point of a parent task may lie outside the progress points of the work below the parent task, before Delay Diagnosis asks whether an update is missing. A new Schedule Document starts with 1.",
-    "ja": "親タスクのタスク進捗点が、配下のタスクのタスク進捗点の外にどれだけ（稼働日で）はみ出してよいか。それを超えると、遅延診断が更新の漏れを疑う。新しいスケジュール文書は 1 で始まる。"
+    "en": "How far the progress point of a parent task may lie outside the progress points of the work below the parent task, before Delay Diagnosis asks whether an update is missing: workingDays working days plus minutes working minutes. A new Schedule Document starts with 1 working day.",
+    "ja": "親タスクのタスク進捗点が、配下のタスクのタスク進捗点の外にどれだけはみ出してよいか。量は、稼働日の数と稼働時間の分を足した長さである。それを超えると、遅延診断が更新の漏れを疑う。新しいスケジュール文書は 1 稼働日で始まる。"
    },
+   "renames": [
+    {
+     "from": "parentTaskProgressToleranceWorkingDays",
+     "version": "GRS JSON 2.0.0",
+     "reason": {
+      "en": "The owner ruled that the tolerance is held as working days and minutes, and that the name says what the gap lies between (BGQA188 question 2, BGQA193 question 1; CR-1003).",
+      "ja": "許す量を稼働日と分で持ち、名で何と何の差かを言うと、持ち主が裁定した（BGQA188 の問 2、BGQA193 の問 1。CR-1003）。"
+     },
+     "basis": [
+      "JDG-5179"
+     ]
+    }
+   ],
    "xGroup": "documentSettings",
    "checkedBasis": [
     "JDG-3496",
@@ -12287,14 +12298,62 @@
    ]
   },
   {
+   "key": "toleranceWorkingDays",
+   "label": {
+    "en": "workingDays",
+    "ja": "workingDays"
+   },
+   "definition": {
+    "en": "The working days of the allowed amount. GRS adds the minutes to them.",
+    "ja": "許す量のうち、稼働日の数。分を足して使う。"
+   },
+   "xGroup": "documentSettings",
+   "xParent": "parentChildTaskProgressGapTolerance",
+   "xOwner": "parentChildTaskProgressGapTolerance",
+   "checkedBasis": [
+    "JDG-3781"
+   ],
+   "xSince": "2026-11-01T00:00:00Z",
+   "xUses": [
+    "grsJsonSchema",
+    "spec",
+    "src",
+    "commandSchema"
+   ]
+  },
+  {
+   "key": "toleranceMinutes",
+   "label": {
+    "en": "minutes",
+    "ja": "minutes"
+   },
+   "definition": {
+    "en": "The working minutes of the allowed amount, added to the working days.",
+    "ja": "許す量のうち、稼働日の数に足す稼働時間の分。"
+   },
+   "xGroup": "documentSettings",
+   "xParent": "parentChildTaskProgressGapTolerance",
+   "xOwner": "parentChildTaskProgressGapTolerance",
+   "checkedBasis": [
+    "JDG-3781"
+   ],
+   "xSince": "2026-11-01T00:00:00Z",
+   "xUses": [
+    "grsJsonSchema",
+    "spec",
+    "src",
+    "commandSchema"
+   ]
+  },
+  {
    "key": "delayDiagnosisSettings",
    "label": {
     "en": "delayDiagnosisSettings",
     "ja": "delayDiagnosisSettings"
    },
    "definition": {
-    "en": "The holder of the tolerance values of the Delay Diagnosis in the document settings.",
-    "ja": "文書設定の、遅延診断の許し幅の入れ物。"
+    "en": "How Delay Diagnosis judges the schedule. GRS JSON writes delayDiagnosisSettings in scheduleData, because the values change the result of Delay Diagnosis.",
+    "ja": "遅延診断の判じ方の設定。値が診断の結果を変えるので、GRS JSON は scheduleData に書く。"
    },
    "xGroup": "documentSettings",
    "checkedBasis": [
@@ -12934,8 +12993,8 @@
     "ja": "tasks"
    },
    "definition": {
-    "en": "Same as MSPDI Tasks, except that Task.parentTaskUid and Task.siblingIndex give the WBS tree. GRS makes ID, OutlineLevel, OutlineNumber and Summary from that tree each time GRS writes MSPDI.",
-    "ja": "MSPDI の Tasks と同じ。ただし Task.parentTaskUid と Task.siblingIndex が WBS の木を与える。GRS は MSPDI を書くたびに、その木から ID・OutlineLevel・OutlineNumber・Summary を作る。"
+    "en": "Same as MSPDI Tasks, except that Task.parentTaskUid and the order of the tasks list give the WBS tree. GRS makes ID, OutlineLevel, OutlineNumber and Summary from that tree each time GRS writes MSPDI.",
+    "ja": "MSPDI の Tasks と同じ。ただし Task.parentTaskUid と、tasks に書いた順が WBS の木を与える。GRS は MSPDI を書くたびに、その木から ID・OutlineLevel・OutlineNumber・Summary を作る。"
    },
    "xGroup": "documentRoot",
    "checkedBasis": [
@@ -13199,6 +13258,85 @@
     "grsJsonSchema",
     "spec",
     "src"
+   ]
+  },
+  {
+   "key": "taskGroupTree",
+   "label": {
+    "en": "taskGroupTree",
+    "ja": "taskGroupTree"
+   },
+   "definition": {
+    "en": "The nesting and the order of the task groups in GRS JSON. Each item names one task group by taskGroupId and holds the child task groups in children. The order written is the order from top to bottom on the Schedule Canvas. In GRS and in the commands, parentTaskGroupId and siblingIndex say the same.",
+    "ja": "GRS JSON でのタスクグループの入れ子と順。1 つの要素が taskGroupId で 1 つのタスクグループを指し、children に子のタスクグループを持つ。書いた順がスケジュールキャンバスの上からの順である。GRS の中と命令では、parentTaskGroupId と siblingIndex が同じことを言う。"
+   },
+   "xGroup": "documentRoot",
+   "checkedBasis": [
+    "JDG-5174"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "grsJsonSchema",
+    "spec",
+    "mcpText"
+   ]
+  },
+  {
+   "key": "taskGroupTreeNode",
+   "label": {
+    "en": "TaskGroupTreeNode",
+    "ja": "TaskGroupTreeNode"
+   },
+   "definition": {
+    "en": "One item of taskGroupTree: one task group and the child task groups.",
+    "ja": "taskGroupTree の 1 つの要素。1 つのタスクグループと、子のタスクグループ。"
+   },
+   "xGroup": "taskGroup",
+   "xSince": "2.0.0",
+   "xUses": [
+    "grsJsonSchema",
+    "spec"
+   ]
+  },
+  {
+   "key": "children",
+   "label": {
+    "en": "children",
+    "ja": "children"
+   },
+   "definition": {
+    "en": "The task groups directly below a task group in taskGroupTree, in the order from top to bottom. A task group without child task groups has no children key.",
+    "ja": "taskGroupTree で、タスクグループのすぐ下にある子のタスクグループ。書いた順が上からの順である。子の無いタスクグループは children を持たない。"
+   },
+   "xGroup": "taskGroup",
+   "checkedBasis": [
+    "JDG-5174"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "grsJsonSchema",
+    "spec"
+   ]
+  },
+  {
+   "key": "taskGroupDisplaySettings",
+   "label": {
+    "en": "taskGroupDisplaySettings",
+    "ja": "taskGroupDisplaySettings"
+   },
+   "definition": {
+    "en": "How GRS shows single rows of the Schedule Canvas, in GRS JSON: one item for each task group for which a person has chosen a show mode or a minimum height. A task group without an item has the initial look.",
+    "ja": "GRS JSON での、スケジュールキャンバスの行ごとの見え方。人が表示の方法か高さの下限を選んだタスクグループにつき 1 つの要素を持つ。要素の無いタスクグループは初めの見え方である。"
+   },
+   "xGroup": "documentSettings",
+   "checkedBasis": [
+    "JDG-5174"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "grsJsonSchema",
+    "spec",
+    "mcpText"
    ]
   },
   {
@@ -38895,14 +39033,14 @@
    ]
   },
   {
-   "key": "shiftScheduleByMinutes",
+   "key": "shiftScheduleByElapsedMinutes",
    "label": {
-    "en": "shiftScheduleByMinutes",
-    "ja": "shiftScheduleByMinutes"
+    "en": "shiftScheduleByElapsedMinutes",
+    "ja": "shiftScheduleByElapsedMinutes"
    },
    "definition": {
-    "en": "Moves every schedule date-time by `minutes`: positive is later, negative is earlier. It moves the planned and actual date-times of tasks and baseline tasks, deadlines, and the project's `startDate` and `statusDate`; whole-day ranges and the calendar do not move. It is one write, and it is applied without asking the person when it comes from the Agent API.",
-    "ja": "スケジュールのすべての日時を minutes だけずらす。正は後へ、負は前へ。タスクと前回予定のタスクの予定と実績の日時、期限、プロジェクトの startDate と statusDate を動かし、日単位の範囲とカレンダーは動かさない。1 回の書き込みであり、Agent API から来たときは人に問わずに当てる。"
+    "en": "Moves every schedule date-time by `elapsedMinutes`, which counts nights, weekends and holidays: positive is later, negative is earlier. It moves the planned and actual date-times of tasks and baseline tasks, deadlines, and the project's `startDate` and `statusDate`; whole-day ranges and the calendar do not move. It is one write, and it is applied without asking the person when it comes from the Agent API.",
+    "ja": "スケジュールのすべての日時を、夜・週末・休日も入れて数えた elapsedMinutes だけずらす。正は後へ、負は前へ。タスクと前回予定のタスクの予定と実績の日時、期限、プロジェクトの startDate と statusDate を動かし、日単位の範囲とカレンダーは動かさない。1 回の書き込みであり、Agent API から来たときは人に問わずに当てる。"
    },
    "renames": [
     {
@@ -38914,6 +39052,17 @@
      },
      "basis": [
       "JDG-3781"
+     ]
+    },
+    {
+     "from": "shiftScheduleByMinutes",
+     "version": "2.0.0",
+     "reason": {
+      "en": "The owner ruled that the name of a value that counts nights and holidays says elapsed (BGQA193 question 2; CR-1003).",
+      "ja": "夜も休日も入れて数える値の名は elapsed を言うと、持ち主が裁定した（BGQA193 の問 2。CR-1003）。"
+     },
+     "basis": [
+      "JDG-4938"
      ]
     }
    ],
@@ -38935,18 +39084,31 @@
    ]
   },
   {
-   "key": "shiftScheduleByMinutesMinutes",
+   "key": "elapsedMinutes",
    "label": {
-    "en": "minutes",
-    "ja": "minutes"
+    "en": "elapsedMinutes",
+    "ja": "elapsedMinutes"
    },
    "definition": {
-    "en": "How far to move every schedule date-time, in minutes: positive is later, negative is earlier.",
-    "ja": "スケジュールの日時をずらす量（分）。正は後へ、負は前へ。"
+    "en": "How far to move every schedule date-time, in minutes that count nights, weekends and holidays: positive is later, negative is earlier.",
+    "ja": "スケジュールの日時をずらす量（夜・週末・休日も入れて数えた分）。正は後へ、負は前へ。"
    },
+   "renames": [
+    {
+     "from": "minutes",
+     "version": "2.0.0",
+     "reason": {
+      "en": "The owner ruled that the name of a value that counts nights and holidays says elapsed (BGQA193 question 2; CR-1003).",
+      "ja": "夜も休日も入れて数える値の名は elapsed を言うと、持ち主が裁定した（BGQA193 の問 2。CR-1003）。"
+     },
+     "basis": [
+      "JDG-4938"
+     ]
+    }
+   ],
    "xGroup": "projectCommands",
-   "xParent": "shiftScheduleByMinutes",
-   "xOwner": "shiftScheduleByMinutes",
+   "xParent": "shiftScheduleByElapsedMinutes",
+   "xOwner": "shiftScheduleByElapsedMinutes",
    "checkedBasis": [
     "JDG-3427",
     "JDG-3781"
@@ -38967,8 +39129,8 @@
     "ja": "shiftScheduleToStartDay"
    },
    "definition": {
-    "en": "Moves the whole schedule so that its earliest task start falls on `newStartDay` (YYYY-MM-DD). Every date-time moves by the same number of working days, so tasks keep their working-day lengths and gaps; the calendar does not move. A `newStartDay` that is a day off is moved back to the previous working day. It is one write, and it is applied without asking when it comes from the Agent API, as for `shiftScheduleByMinutes`.",
-    "ja": "スケジュール全体を、いちばん早いタスクの開始が newStartDay（YYYY-MM-DD）に来るように動かす。どの日時も同じ稼働日数だけ動くので、タスクの稼働日での長さと間は保たれ、カレンダーは動かない。休みの日の newStartDay は前の稼働日へ戻す。1 回の書き込みであり、shiftScheduleByMinutes と同じく Agent API から来たときは問わずに当てる。"
+    "en": "Moves the whole schedule so that its earliest task start falls on `newStartDay` (YYYY-MM-DD). Every date-time moves by the same number of working days, so tasks keep their working-day lengths and gaps; the calendar does not move. A `newStartDay` that is a day off is moved back to the previous working day. It is one write, and it is applied without asking when it comes from the Agent API, as for `shiftScheduleByElapsedMinutes`.",
+    "ja": "スケジュール全体を、いちばん早いタスクの開始が newStartDay（YYYY-MM-DD）に来るように動かす。どの日時も同じ稼働日数だけ動くので、タスクの稼働日での長さと間は保たれ、カレンダーは動かない。休みの日の newStartDay は前の稼働日へ戻す。1 回の書き込みであり、shiftScheduleByElapsedMinutes と同じく Agent API から来たときは問わずに当てる。"
    },
    "renames": [
     {
@@ -39436,15 +39598,28 @@
    ]
   },
   {
-   "key": "shiftMinutes",
+   "key": "shiftElapsedMinutes",
    "label": {
-    "en": "shiftMinutes",
-    "ja": "shiftMinutes"
+    "en": "shiftElapsedMinutes",
+    "ja": "shiftElapsedMinutes"
    },
    "definition": {
-    "en": "How far the copies are moved, in minutes, signed, in the same step as the drag.",
-    "ja": "写しをずらす量（分、符号付き）。ドラッグと同じ刻み。"
+    "en": "How far the copies are moved, in minutes that count nights, weekends and holidays, signed, in the same step as the drag.",
+    "ja": "写しをずらす量（夜・週末・休日も入れて数えた分、符号付き）。ドラッグと同じ刻み。"
    },
+   "renames": [
+    {
+     "from": "shiftMinutes",
+     "version": "2.0.0",
+     "reason": {
+      "en": "The owner ruled that the name of a value that counts nights and holidays says elapsed (BGQA193 question 2; CR-1003).",
+      "ja": "夜も休日も入れて数える値の名は elapsed を言うと、持ち主が裁定した（BGQA193 の問 2。CR-1003）。"
+     },
+     "basis": [
+      "JDG-4938"
+     ]
+    }
+   ],
    "xGroup": "taskCommands",
    "xParent": "placement",
    "checkedBasis": [

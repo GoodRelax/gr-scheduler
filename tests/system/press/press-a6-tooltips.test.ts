@@ -5,6 +5,7 @@ import { bare, specTable } from '../../contract/spec-table'
 import { readRepoFile } from '../../spec-files'
 import { VIEWPORT, launch, nextPaint, openByDrop, readSample, settle } from '../../use-case/uc-harness'
 import { rowOf } from '../sws-case'
+import { grsJsonFileOf, heldDocumentOf } from '../../fixtures/grs-json-file-document'
 
 test.describe.configure({ mode: 'serial' })
 
@@ -74,7 +75,7 @@ const NOTE_LINES = 15
 
 // Why: one small GRS JSON that holds every case of the batch, opened like a user opens a file (a drop).
 const pressDocument = (options: { readonly time: boolean }): string => {
-  const sample = JSON.parse(readSample('Three-Year Product Plan.json')) as Record<string, any>
+  const sample = heldDocumentOf(JSON.parse(readSample('Three-Year Product Plan.json'))) as Record<string, any>
   const style = { taskShape: 'rectangle', fill: { color: { type: 'theme' }, opacityPercent: 100 }, stroke: { color: { type: 'theme' }, opacityPercent: 100, widthPx: 1 } }
   const groups: Record<string, unknown>[] = []
   const tasks: Record<string, unknown>[] = []
@@ -98,7 +99,7 @@ const pressDocument = (options: { readonly time: boolean }): string => {
     settings['scheduleCanvasElements']['isPlanDatesVisible'] = true
   }
   const data = sample['scheduleData'] as Record<string, any>
-  return JSON.stringify({
+  return JSON.stringify(grsJsonFileOf({
     grsJsonVersion: sample['grsJsonVersion'],
     documentSettings: settings,
     scheduleData: {
@@ -118,7 +119,7 @@ const pressDocument = (options: { readonly time: boolean }): string => {
       taskGroups: groups,
       baselineTasks: [{ uid: 2, ...BETA_BASELINE }],
     },
-  })
+  }))
 }
 
 type Rect = { left: number; top: number; right: number; bottom: number }

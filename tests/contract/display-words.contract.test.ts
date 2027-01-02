@@ -2631,6 +2631,20 @@ const REFUSED_MERGE_ITEMS = Array.from({ length: 12 }, (_one, index) => index ==
 const REFUSED_MERGE_TELLING = frameWith({
   readings: sessionWith({ notifications: [{ manner: 'NT-1', reason: 'RS-147', affectedCount: null }], refusedMergeItems: REFUSED_MERGE_ITEMS }),
 })
+// Spec: HM-13, RS-150
+const KEPT_PARENT_SLOTS: Readonly<Record<string, string>> = { taskGroupName: 'a task group', taskName: 'a task', parentTaskName: 'a parent task', count: '2' }
+const KEPT_PARENT_TELLING = (parentNames: readonly (string | null)[]): Frame => frameWith({
+  readings: sessionWith({
+    notifications: [{ manner: 'NT-5', reason: 'RS-150', affectedCount: null }],
+    keptParentTasks: parentNames.map((name, taskUid) => ({ taskUid, taskGroupName: 'a task group', taskName: 'a task', parentTask: name === null ? null : { name } })),
+  }),
+})
+const KEPT_PARENT_FRAMES = [
+  { what: 'the RS-150 telling of one task that has a parent', frame: KEPT_PARENT_TELLING(['a parent task']) },
+  { what: 'the RS-150 telling of one task without a parent', frame: KEPT_PARENT_TELLING([null]) },
+  { what: 'the RS-150 telling of two tasks', frame: KEPT_PARENT_TELLING([null, 'a parent task']) },
+  { what: 'the RS-150 telling of three tasks', frame: KEPT_PARENT_TELLING([null, null, 'a parent task']) },
+]
 const LINE_FRAMES: ReadonlySet<Frame> = new Set([IMPORT_REPORT_LINES, PREDECESSOR_LOOP_TELLING, PARENT_LOOP_TELLING, REFUSED_MERGE_TELLING])
 const isReportLineField = (cell: { readonly section: string; readonly field: string }): boolean =>
   (cell.section === 'reasons' || cell.section === 'invariants') && /^line/.test(cell.field)
@@ -2666,6 +2680,7 @@ const FRAMES: readonly { readonly what: string; readonly frame: Frame }[] = (() 
     { what: 'the RS-140 refusal naming a task on the ring (MR-10)', frame: PREDECESSOR_LOOP_TELLING },
     { what: 'the IV-4 refusal naming a task on the parent loop (IMPS-933)', frame: PARENT_LOOP_TELLING },
     { what: 'the RS-147 refusal naming a task group with restricted editing (MG-21)', frame: REFUSED_MERGE_TELLING },
+    ...KEPT_PARENT_FRAMES,
     { what: 'a picked task group that is placed (MH-3 of table T-338)', frame: TASK_GROUP_PLACED },
     { what: 'the QN-12 chooser while parent tasks are armed', frame: PARENT_TASK_CHOICE(true) },
     { what: 'the QN-12 chooser while nothing is armed', frame: PARENT_TASK_CHOICE(false) },
@@ -3213,7 +3228,9 @@ describe('CR-194 section 5 / PND-160 -- fill one word of the manuscript and it r
       const at = `${cell.section}.${cell.key}.${cell.field}`
 
       const template = cell.word.replaceAll('{primaryModifier}', 'Ctrl').replaceAll('{alternateModifier}', 'Alt').replaceAll('{reloadKeys}', 'Ctrl+F5')
+      const slots = cell.section === 'reasons' && cell.key === 'RS-150' ? KEPT_PARENT_SLOTS : {}
       const printed = withSettingValues(withConverterAddress(withDownloadAddress(template)))
+        .replace(/\{([A-Za-z]+)\}/g, (slot, name: string) => slots[name] ?? slot)
       const on =
         cell.section === 'helpLegal' && VERSION_VALUE_OF[cell.key] !== undefined
           ? framesShowing(cell.word.split('{version}').join(VERSION_VALUE_OF[cell.key] ?? ''), cell.language)

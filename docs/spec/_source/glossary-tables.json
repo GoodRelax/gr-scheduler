@@ -2303,9 +2303,9 @@
      "group": {
       "ja": "遅延診断"
      },
-     "name": "`parentTaskProgressToleranceWorkingDays`",
+     "name": "`parentChildTaskProgressGapTolerance`",
      "japanese": {
-      "ja": "{ja:parentTaskProgressToleranceWorkingDays}（稼働日）"
+      "ja": "{ja:parentChildTaskProgressGapTolerance}（稼働日と分）"
      }
     },
     {

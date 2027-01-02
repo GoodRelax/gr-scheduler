@@ -2,6 +2,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { VIEWPORT, answerConfirmation, dropFile, enableAgentApi, launch, readDocument, readSample, savedFiles, settle } from '../../use-case/uc-harness'
 import { bare, bareAll, specTable } from '../../contract/spec-table'
+import { grsJsonFileOf, heldDocumentOf } from '../../fixtures/grs-json-file-document'
 
 const T_103 = specTable('T-103')
 const T_109 = specTable('T-109')
@@ -221,9 +222,9 @@ const FILE_SAVED_AT = roleOf('U-59')
 const OPENED_NAME = 'press-a5-plan.json'
 const OPENED_STAMP = '2026-08-21T03:04:05Z'
 const openedText = (): string => {
-  const doc = JSON.parse(readSample('Three-Year Product Plan.json')) as { documentStamp: Record<string, unknown> }
+  const doc = heldDocumentOf(JSON.parse(readSample('Three-Year Product Plan.json'))) as { documentStamp: Record<string, unknown> }
   doc.documentStamp['fileSavedAt'] = OPENED_STAMP
-  return JSON.stringify(doc, null, 1)
+  return JSON.stringify(grsJsonFileOf(doc), null, 1)
 }
 const kiloBytes = (text: string): string => `${(Math.round(Buffer.byteLength(text, 'utf8') / 100) / 10).toFixed(1)}[kB]`
 const localStamp = (page: Page, iso: string): Promise<string> =>

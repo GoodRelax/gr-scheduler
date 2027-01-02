@@ -18,6 +18,7 @@ import { frameLoop, type FrameEnvironment, type FrameLoop } from '../../src/fram
 import { bare, specTable, unbroken } from '../contract/spec-table'
 import { selfAndDescendants, stage as fakeBrowser, wiringOf, type FakeElement } from '../fixtures/fake-browser'
 import { DEFAULT_DISPLAY_SCALE, DISPLAY_SCALE_STEPS } from '../fixtures/display-scale'
+import { heldDocumentOf } from '../fixtures/grs-json-file-document'
 
 const REQUIREMENTS = unbroken(
   readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'),
@@ -69,9 +70,9 @@ describe('S-244 -- the time the message stays', () => {
   })
 })
 
-const TEMPLATE = JSON.parse(
+const TEMPLATE = heldDocumentOf(JSON.parse(
   readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as Record<string, any>
+)) as Record<string, any>
 
 const SCREEN: FrameEnvironment = { width: 1200, height: 700, appHeaderHeight: 56, scrollbarThickness: 8 }
 const THEME: ScreenTheme = { preference: 'light', hue: 214 }

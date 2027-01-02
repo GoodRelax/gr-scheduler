@@ -9,6 +9,7 @@ import { commandFromWheel } from '../../src/adapter/input-command-translator/whe
 import { panTo, type HumanInput, type InputContext } from '../../src/adapter/input-command-translator/input-command-translator'
 import { NO_MODS, REQUIREMENTS, shell, taskGroupDocument, type ShellBench, type TaskGroupSeed } from '../unit/cr-541-stage'
 import { sceneOf, type Loose, type SceneSpec } from '../unit/cr-631-scene'
+import { heldDocumentOf } from '../fixtures/grs-json-file-document'
 import { specTable } from './spec-table'
 
 const OP_10_CHOSEN = '人が倍率か表示位置を選んだとき、`GRS` は、それを表示位置とすること'
@@ -241,7 +242,7 @@ describe('DFC-2410 -- MK-5: a sideways wheel on a document with no view position
 
 describe('DFC-2410 -- the real progress table, which stores no view position', () => {
   const PATH = join(process.cwd(), 'tests', 'fixtures', 'dfc-2410-progress-2026-10-10c.beta.json')
-  const real = (): Record<string, any> => JSON.parse(readFileSync(PATH, 'utf8')) as Record<string, any>
+  const real = (): Record<string, any> => heldDocumentOf(JSON.parse(readFileSync(PATH, 'utf8'))) as Record<string, any>
 
   it('premise: the file stores no view position (OP-10)', () => {
     expect(real().documentSettings.scrollPosition).toEqual({ type: 'automatic' })

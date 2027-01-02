@@ -263,10 +263,36 @@ function documentHoldingOneTaskGroup(
   return withScheduleData(document, { taskGroups: [taskGroup] })
 }
 
-// Spec: IMPS-1062, IMPS-947, IMPS-2128
+// Spec: IMPS-2437
+// Why: folding and row height are how the rows look, so they move no schedule; each row stays the object it was otherwise.
+/** @purity pure */
+function withoutRowSettings({ showMode: _showMode, minHeightPx: _minHeightPx, ...kept }: TaskGroup): Omit<TaskGroup, 'showMode' | 'minHeightPx'> {
+  return kept
+}
+
+/** @purity pure */
+function scheduleWithoutRowSettings(schedule: ScheduleData): object {
+  const { taskGroups, ...kept } = schedule
+  return { ...kept, taskGroups: taskGroups?.map(withoutRowSettings) }
+}
+
+/** @purity pure */
+function isHoldingSameValues(before: object, after: object): boolean {
+  const [held, next] = [before, after] as readonly Readonly<Record<string, unknown>>[]
+  return [...new Set([...Object.keys(before), ...Object.keys(after)])].every((key) => held?.[key] === next?.[key])
+}
+
+// Spec: IMPS-1062, IMPS-947, IMPS-2128, IMPS-2437, IMPS-2439
+// Why: the days a delay is allowed decide the diagnosis, so changing them updates the schedule data though GRS holds them in the settings.
 /** @purity pure */
 function hasUpdatedScheduleGroup(before: Document, after: Document): boolean {
-  return before.scheduleData !== after.scheduleData
+  if (!isSameValue(before.documentSettings?.delayDiagnosisSettings, after.documentSettings?.delayDiagnosisSettings)) return true
+  if (before.scheduleData === after.scheduleData) return false
+  const { taskGroups: held = [], ...heldRest } = before.scheduleData
+  const { taskGroups: next = [], ...nextRest } = after.scheduleData
+  return !isHoldingSameValues(heldRest, nextRest)
+    || held.length !== next.length
+    || held.some((group, index) => group !== next[index] && !isHoldingSameValues(withoutRowSettings(group), withoutRowSettings(next[index] as TaskGroup)))
 }
 
 // Spec: AG-2, T-230
@@ -298,15 +324,16 @@ function refusalOfMoment(moment: WriteReadiness, commands: readonly DocumentComm
   return null
 }
 
-// Spec: WS-3, HM-3a, AG-3, AG-5, IMPS-1421, IMPS-2134
+// Spec: WS-3, HM-3a, HM-13, AG-3, AG-5, IMPS-1421, IMPS-2134
 // Why: every command is checked where it lands (JDG-2414), against IV-14 too (JDG-3261); one refusal refuses all.
 // Trap: check only the rows a command wrote; a walk of every Task per command froze IC-74 for 19 s (CR-981).
 /** @purity pure */
-function editedInTurn(input: PlanInput): { readonly held: Document; readonly refusals: readonly BatchRefusal[]; readonly recountedTaskUids: ReadonlySet<number> } {
+function editedInTurn(input: PlanInput): { readonly held: Document; readonly refusals: readonly BatchRefusal[]; readonly report: EditReport } {
   let held = input.document
   const authorship = authorshipOf(input.editedBy, input.updatedAt, input.isAgentWrite)
   const refusals: BatchRefusal[] = []
   const recountedTaskUids = new Set<number>()
+  const keptMoveByTaskUid = new Map<number, EditReport['keptParentTaskMoves'][number]>()
   let lastWriteIndex: number | null = null
   for (const [commandIndex, command] of input.commands.entries()) {
     const result = editDocument(held, command, input.settingsLimits, input.defaultTaskGroupName, input.drawnTipLanePercents, authorship, input.isDelayFix)
@@ -324,12 +351,16 @@ function editedInTurn(input: PlanInput): { readonly held: Document; readonly ref
     }
     held = result.document
     for (const uid of result.report.recountedTaskUids) recountedTaskUids.add(uid)
+    for (const move of result.report.keptParentTaskMoves) {
+      keptMoveByTaskUid.delete(move.taskUid)
+      if (move.isOtherParentReached) keptMoveByTaskUid.set(move.taskUid, move)
+    }
   }
   if (lastWriteIndex !== null) {
     const commandIndex = lastWriteIndex
     refusals.push(...newScheduleRefusalsOf(input.document.scheduleData, held.scheduleData).map((one) => ({ ...one, commandIndex })))
   }
-  return { held, refusals, recountedTaskUids }
+  return { held, refusals, report: { recountedTaskUids: [...recountedTaskUids], keptParentTaskMoves: [...keptMoveByTaskUid.values()] } }
 }
 
 // Spec: IV-10, IV-12, IV-19, MG-4
@@ -474,7 +505,7 @@ export function planDocumentChange(input: PlanInput): ChangePlan {
   const untimely = refusalOfMoment(input.moment, input.commands)
   if (untimely !== null) return { ok: false, refusal: untimely }
 
-  const { held, refusals, recountedTaskUids } = editedInTurn(input)
+  const { held, refusals, report } = editedInTurn(input)
   if (refusals.length > 0) {
     return { ok: false, refusal: { step: 'WS-3', reason: 'refused', refusals } }
   }
@@ -511,7 +542,7 @@ export function planDocumentChange(input: PlanInput): ChangePlan {
     document,
     history,
     isScheduleDataUpdated,
-    report: { recountedTaskUids: [...recountedTaskUids] },
+    report,
   }
 }
 
@@ -667,7 +698,7 @@ function importStepPlanOf(
       stampOf(outcome.document),
       editor,
       call.updatedAt,
-      { isScheduleDataUpdated: !isSameValue(held.document.scheduleData, outcome.document.scheduleData) },
+      { isScheduleDataUpdated: !isSameValue(scheduleWithoutRowSettings(held.document.scheduleData), scheduleWithoutRowSettings(outcome.document.scheduleData)) },
     ),
   }
   return replacementSettled(held, { document, history }, input)

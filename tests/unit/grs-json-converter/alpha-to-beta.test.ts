@@ -13,7 +13,7 @@ import startupTemplateManifest from '../../../src/framework/single-html-shell/st
 import { ALPHA_SCHEMA_VERSION, convertAlphaToBeta } from '../../../tools/grs-json-converter/alpha-to-beta.mjs'
 import { convertEarlyBetaToSemver } from '../../../tools/grs-json-converter/early-beta-to-semver.mjs'
 import { convertSemver1ToSemver2 } from '../../../tools/grs-json-converter/semver-1-to-2.mjs'
-import { betaOpenRefusals } from './beta-opens'
+import { afterJcs4, betaOpenRefusals } from './beta-opens'
 
 type Obj = Record<string, any>
 
@@ -86,7 +86,7 @@ const convert = (alpha: unknown): { beta: Obj; notes: string[] } => {
   expect(errorsOf(result.beta)).toEqual([])
   expect(orderBreaks(result.beta, betaSchema, '')).toEqual([])
   // Why: DFC-4029; the schema alone let through files that the beta GRS refuses, so every output must also open.
-  expect(betaOpenRefusals(newestOf(result.beta).doc)).toEqual([])
+  expect(betaOpenRefusals(afterJcs4(newestOf(result.beta).doc))).toEqual([])
   return { beta: result.beta as Obj, notes: result.notes }
 }
 
@@ -226,7 +226,7 @@ describe('versions and the mapping table', () => {
     expect(alphaSchema.properties.schemaVersion.const).toBe(ALPHA_SCHEMA_VERSION)
   })
   // Why: CR-906; the running GRS refuses the early beta (RS-91) and opens what JCS-2 writes from the same document.
-  it('JCR-29 / JCR-32: the running GRS refuses the JCS-1 and JCS-2 outputs with RS-91 and opens the JCS-3 output as a known version', () => {
+  it('JCR-29 / JCR-32: the running GRS refuses the JCS-1 and JCS-2 outputs with RS-91 and opens the JCS-3 output after JCS-4 as a known version', () => {
     const early = convert(baseDocument()).beta
     const reading = documentFromJson(JSON.stringify(early), startupTemplateManifest.grsJsonVersion)
     expect(reading.ok).toBe(false)
@@ -238,7 +238,7 @@ describe('versions and the mapping table', () => {
     if (!older.ok) expect(older.reason).toBe('RS-91')
     const newest = newestOf(early).doc
     expect(newest.grsJsonVersion).toBe(NEWEST_VERSION)
-    const opened = documentFromJson(JSON.stringify(newest), startupTemplateManifest.grsJsonVersion)
+    const opened = documentFromJson(JSON.stringify(afterJcs4(newest)), startupTemplateManifest.grsJsonVersion)
     expect(opened.ok).toBe(true)
     if (opened.ok) expect(opened.formatVersion).toBe('known')
   })
@@ -460,7 +460,7 @@ describe('passthrough (JDG-3606, JDG-3613, JDG-3748, JDG-3750, JDG-3802)', () =>
     const result = convertSemver1ToSemver2({ ...older, grsJsonVersion: '1.1.0', scheduleData: { ...older.scheduleData, passthroughAssignments } }, '2.0.0')
     if (!result.ok) throw new Error(result.message)
     expect(result.doc.scheduleData).not.toHaveProperty('passthroughAssignments')
-    expect(betaOpenRefusals(result.doc)).toEqual([])
+    expect(betaOpenRefusals(afterJcs4(result.doc))).toEqual([])
   })
   // Spec: IMPS-878, EX-38
   it('an alpha assignment of a material keeps Units and Work, and one of a person drops both', () => {
@@ -1116,7 +1116,7 @@ describe('DFC-4029: files the alpha GRS opened convert to files the beta GRS ope
         const shapes = { plan: { start: from, finish: to }, stop: { actualStart: from, stop: to }, actualFinish: { actualStart: from, actualFinish: to }, both: { actualStart: from, stop: to, actualFinish: to } }
         for (const [name, shape] of Object.entries(shapes)) {
           doc.schedule.tasks = [alphaTask(1, { milestone, ...(name === 'plan' ? {} : { start: '2026-12-01', finish: milestone ? '2026-12-01' : '2026-12-10' }), ...shape })]
-          const refusals = betaOpenRefusals(newestOf(convertWith(doc).ok ? (convertWith(doc) as Obj)['beta'] : undefined).doc)
+          const refusals = betaOpenRefusals(afterJcs4(newestOf(convertWith(doc).ok ? (convertWith(doc) as Obj)['beta'] : undefined).doc))
           if (refusals.length > 0) refused.push(`${name} ${from} to ${to}, milestone ${milestone}, finish time ${defaultFinishTime}, around the clock ${isAroundTheClock}: ${refusals.join('; ')}`)
         }
       }
@@ -1378,6 +1378,7 @@ describe('DFC-4029 guard: every beta refusal rule is answered for', () => {
     'IV-23': 'convertTask writes a style for every task',
     'IV-24': ALPHA_REFUSED_TOO,
     'IV-25': 'IV-25 case (a carried hyperlink address that runs in the page)',
+    'IV-29': 'step JCS-4 writes a repeated pin once (JCR-57 cases of relocate-settings-in-2.test.ts)',
   }
   const FOREIGN_KEYS: Record<string, string> = {
     'Assignment.resourceUid -> Resource.uid': 'assignment case',

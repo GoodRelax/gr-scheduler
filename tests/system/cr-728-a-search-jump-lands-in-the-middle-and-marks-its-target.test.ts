@@ -3,6 +3,7 @@
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { bare, specTable, unbroken } from '../contract/spec-table'
 import { validateDocument } from '../fixtures/grs-document'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 import { CLEARING_UP_MS, launchReferenceBrowser } from './live-app'
 import { ERP_SAMPLE, HEAD_FOLD_EVERY_TASK_GROUP, keyOf, openDocument, openStage, pressEntrance, settle, type Stage } from './cr-570-tree-state-stage'
 import { rowOf } from './sws-case'
@@ -60,7 +61,7 @@ function documentText(): string {
   const link = (predecessorUid: number): unknown => ({ predecessorUid, type: 1 })
   base.scheduleData.tasks[29]!.predecessorLinks = [link(18)]
   base.scheduleData.tasks[34]!.predecessorLinks = [link(30)]
-  expect(validateDocument(base).errors, 'the fixture is a document the schema accepts').toEqual([])
+  expect(validateDocument(grsJsonFileOf(base)).errors, 'the fixture is a document the schema accepts').toEqual([])
   return JSON.stringify(base)
 }
 

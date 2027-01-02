@@ -7,6 +7,7 @@ import { expect, test, type Browser, type Page } from '@playwright/test'
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { bare, specTable, type SpecTable } from '../contract/spec-table'
+import { grsJsonFileOf, heldDocumentOf } from '../fixtures/grs-json-file-document'
 import { afterPaint } from './after-paint'
 import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
 import { rowOf } from './sws-case'
@@ -55,9 +56,9 @@ const PROCEED_WORD: string = (() => {
   return found.text.en
 })()
 
-const TEMPLATE = JSON.parse(
+const TEMPLATE = heldDocumentOf(JSON.parse(
   readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as Record<string, unknown>
+)) as Record<string, unknown>
 
 const LONG_TITLE = `${'A document title long enough to fill the whole header strip '.repeat(6)}TITLE-END`
 const LONG_NAME = `HEAD-${'a-file-name-that-keeps-going-'.repeat(8)}TAIL.json`
@@ -66,7 +67,7 @@ const LONG_NAME = `HEAD-${'a-file-name-that-keeps-going-'.repeat(8)}TAIL.json`
 function longTitledDocument(): string {
   const root = structuredClone(TEMPLATE)
   ;((root['scheduleData'] as Record<string, unknown>)['project'] as Record<string, unknown>)['title'] = LONG_TITLE
-  return JSON.stringify(root)
+  return JSON.stringify(grsJsonFileOf(root))
 }
 
 interface Box {

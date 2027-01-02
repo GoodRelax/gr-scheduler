@@ -19,8 +19,9 @@ import { beneathPictureHoldOf, type ShownBeneathPicture } from '../../src/framew
 import { drawnPictureHoldOf } from '../../src/framework/single-html-shell/drawn-picture-hold'
 import { emptyScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { specTable, unbroken } from '../contract/spec-table'
+import { heldDocumentOf } from '../fixtures/grs-json-file-document'
 
-const MEASURING = JSON.parse(readFileSync('tests/fixtures/measuring-document.json', 'utf8')) as Document
+const MEASURING = heldDocumentOf(JSON.parse(readFileSync('tests/fixtures/measuring-document.json', 'utf8'))) as Document
 const SCHEDULE = MEASURING.scheduleData
 const TASK_GROUP_IDS = (SCHEDULE.taskGroups ?? []).map((one) => one.id)
 const FULL_HD = { width: 1920, height: 1080, appHeaderHeight: 56, scrollbarThickness: 17, propertiesPanelWidthPx: 0 }

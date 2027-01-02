@@ -7,6 +7,7 @@ import { pathToFileURL } from 'node:url'
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { bare, specTable, unbroken } from '../contract/spec-table'
+import { heldDocumentOf } from '../fixtures/grs-json-file-document'
 import { settledReading } from './after-paint'
 import { CLEARING_UP_MS, barPointOf, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
 import { rowOf } from './sws-case'
@@ -40,9 +41,9 @@ const S_602 = settingPx('S-602')
 const S_248 = settingPx('S-248')
 
 type Loose = Record<string, unknown>
-const TEMPLATE = JSON.parse(
+const TEMPLATE = heldDocumentOf(JSON.parse(
   readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as { readonly scheduleData: { readonly tasks: readonly Loose[]; readonly assignments: readonly Loose[]; readonly resources: readonly Loose[] } }
+)) as { readonly scheduleData: { readonly tasks: readonly Loose[]; readonly assignments: readonly Loose[]; readonly resources: readonly Loose[] } }
 
 // Why: the first Task of the startup document with both a parent task and an assignee.
 const SUBJECT = ((): { uid: number; parentUid: number; parentName: string; assigneeName: string; assigneeShown: string } => {

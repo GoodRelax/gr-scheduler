@@ -40,6 +40,7 @@ export interface ScheduleViolation {
   readonly kind: InvariantKind
   readonly at: string
   readonly what: string
+  readonly taskGroupId?: string
 }
 
 // Why: two groups, not a ScheduleDocument, whose component imports this one and would close a cycle.
@@ -79,6 +80,8 @@ function taskGroupsOf(schedule: ScheduleData): readonly TaskGroup[] {
 interface Breach {
   readonly at: string
   readonly what: string
+  // Why: the words of IV-29 name the task group.
+  readonly taskGroupId?: string
 }
 
 const NONE: readonly Breach[] = []
@@ -583,6 +586,21 @@ const INVARIANTS: readonly Invariant[] = [
     },
   },
   {
+    row: 'IV-29',
+    kind: 'unique',
+    /** @purity pure */
+    find: ({ settings }) => {
+      const pinned = pinnedTaskGroupIdsOf(settings)
+      return [...pinned.entries()]
+        .filter(([index, id]) => pinned.indexOf(id) !== index)
+        .map(([index, taskGroupId]) => ({
+          at: `/documentSettings/pinnedTaskGroupIds/${index}`,
+          what: `pinnedTaskGroupIds holds the task group ${taskGroupId} twice`,
+          taskGroupId,
+        }))
+    },
+  },
+  {
     row: 'IV-4',
     kind: 'structure',
     /** @purity pure */
@@ -934,7 +952,7 @@ export function scheduleViolations(
   for (const invariant of INVARIANTS) {
     if (rows !== undefined && !rows.includes(invariant.row)) continue
     for (const breach of invariant.find(subject)) {
-      found.push({ row: invariant.row, kind: invariant.kind, at: breach.at, what: breach.what })
+      found.push({ row: invariant.row, kind: invariant.kind, ...breach })
     }
   }
   return found

@@ -9,6 +9,7 @@ import { documentFromJson } from '../../src/adapter/document-codec/json-codec'
 import type { Document } from '../../src/entity/document-model/document/document'
 import * as scheduleEntry from '../../src/entity/document-model/schedule/schedule'
 import { unbroken } from '../contract/spec-table'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 import { taskGroupDocument, taskOf } from './cr-541-stage'
 
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
@@ -58,7 +59,7 @@ function chain(sourceFormat: 'grs' | 'pj12' | 'pj15', finishOfA: number): Docume
     taskOf(B, { name: 'B', start: S(9), finish: F(10), predecessorLinks: [after(A)], grs: { taskGroupId: R2 } }),
     taskOf(C, { name: 'C', start: S(13), finish: F(14), predecessorLinks: [after(B)], grs: { taskGroupId: R3 } }),
   ]
-  const decoded = documentFromJson(JSON.stringify(raw))
+  const decoded = documentFromJson(JSON.stringify(grsJsonFileOf(raw)))
   if (!decoded.ok) throw new Error(`the fixture does not decode: ${JSON.stringify(decoded.faults).slice(0, 400)}`)
   return decoded.document
 }

@@ -33,6 +33,7 @@ import {
   type ScreenWiring,
 } from '../../src/framework/single-html-shell/frame-loop'
 import { validateDocument } from '../fixtures/grs-document'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 // Why: borrowed from the contract kind, as it reads a table from the .md at run time, so T-230's columns cannot fall behind.
 import { specTable } from '../contract/spec-table'
 import { storedViewPlaceOf } from '../../src/entity/document-model/document-settings/document-settings'
@@ -263,7 +264,7 @@ const day = (text: string): CalendarDay => {
 // startup winner as its first argument, so BO-2 is out of reach from this file.
 describe('the document these cases drive', () => {
   it('is a valid GRS JSON document', () => {
-    const report = validateDocument(twoTaskGroupDocument())
+    const report = validateDocument(grsJsonFileOf(twoTaskGroupDocument()))
     expect(report.errors).toEqual([])
     expect(report.valid).toBe(true)
   })
@@ -358,7 +359,7 @@ describe('OP-10 of table T-024a -- a place the person has not chosen yet', () =>
       draft.scheduleData.tasks[0].actualStart = LATE_ACTUAL_START
       draft.scheduleData.tasks[0].actualStop = LATE_ACTUAL_LAST_DAY
     })
-    expect(validateDocument(late).valid).toBe(true)
+    expect(validateDocument(grsJsonFileOf(late)).valid).toBe(true)
 
     const pane = host()
     const values = frameLoop(pane.surface, late, SCREEN).current()!
@@ -408,7 +409,7 @@ describe('OP-10 of table T-024a -- a place the person has not chosen yet', () =>
         topEdgeTaskGroupOffsetPercent: 0,
       }
     })
-    expect(validateDocument(stale).valid).toBe(true)
+    expect(validateDocument(grsJsonFileOf(stale)).valid).toBe(true)
 
     const pane = host()
     const fitted = frameLoop(pane.surface, twoTaskGroupDocument(), SCREEN).current()!
@@ -452,7 +453,7 @@ describe('HF-8 of table T-051 -- what boot must not do', () => {
 
   it('keeps the collapse the person saved', () => {
     const document = collapsed()
-    expect(validateDocument(document).valid).toBe(true)
+    expect(validateDocument(grsJsonFileOf(document)).valid).toBe(true)
 
     const pane = host()
     const loop = frameLoop(pane.surface, document, SCREEN)
@@ -749,8 +750,8 @@ describe('SC-4 of table T-031 -- both scrollbars, always', () => {
   it('GIVEN a document with no task groups and no tasks THEN both scrollbars are still drawn (the empty case)', () => {
     // Why: the empty case is the one SC-4 was written for: nothing fits more completely than nothing.
     const document = emptyDocument()
-    // Why: a file must hold a task group (CR-974, IV-20); the missing task groups are the one way this document departs from a file.
-    expect(validateDocument(document).errors).toEqual(["/scheduleData must have required property 'taskGroups'"])
+    // Why: a file must hold a task group (CR-974, IV-20); the missing task groups and their tree are the one way this document departs from a file.
+    expect(validateDocument(grsJsonFileOf(document)).errors).toEqual(["/scheduleData must have required property 'taskGroupTree'", "/scheduleData must have required property 'taskGroups'"])
 
     const pane = host()
     const screen = screenPane()
@@ -835,7 +836,7 @@ describe('SC-1 of table T-031 -- the panel follows the body, sideways it does no
         topEdgeTaskGroupOffsetPercent: 0,
       }
     })
-    expect(validateDocument(scrolled).valid).toBe(true)
+    expect(validateDocument(grsJsonFileOf(scrolled)).valid).toBe(true)
 
     const pane = host()
     const fittedScreen = screenPane()
@@ -1275,7 +1276,7 @@ describe('表 T-230 -- the row the caller names settles the history, the stamp a
           draft.scheduleData.project.title = 'Brought'
           draft.documentStamp = { ...stamp }
         })
-        expect(validateDocument(brought).valid).toBe(true)
+        expect(validateDocument(grsJsonFileOf(brought)).valid).toBe(true)
 
         const pane = host()
         const loop = frameLoop(pane.surface, titled('Before'), SCREEN)

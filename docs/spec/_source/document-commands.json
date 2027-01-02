@@ -98,10 +98,11 @@
    "name": "PastePlacement",
    "fields": [
     {
-     "name": "shiftMinutes",
+     "name": "shiftElapsedMinutes",
      "type": "integer",
      "meaning": {
-      "ja": "コピーをずらす量（分、符号付き、本体の動きと同じ刻み —— `CY-5`）"
+      "ja": "コピーをずらす量（夜・週末・休日も入れて数えた分、符号付き、本体の動きと同じ刻み —— `CY-5`）",
+      "en": "How far the copies move from the dates of the source tasks, in minutes that count nights, weekends and holidays: positive moves later, negative moves earlier. 1440 moves the copies to the same time on the next day. GRS does not adjust a result that falls outside working time."
      }
     },
     {
@@ -427,26 +428,28 @@
    "group": {
     "ja": "`Project`"
    },
-   "name": "shiftScheduleByMinutes",
+   "name": "shiftScheduleByElapsedMinutes",
    "union": "ProjectCommand",
    "bundle": true,
    "values": [
     {
-     "name": "minutes",
+     "name": "elapsedMinutes",
      "type": "integer",
      "meaning": {
-      "ja": "ずらす量（分、正は後へ、負は前へ）"
+      "ja": "ずらす量（夜・週末・休日も入れて数えた分、正は後へ、負は前へ）",
+      "en": "How far every date-time moves, in minutes that count nights, weekends and holidays: positive moves later, negative moves earlier. 1440 moves every date-time to the same time on the next day. GRS does not adjust a result that falls outside working time."
      }
     }
    ],
    "carries": {
     "ja": [
+     "ずらす量は、夜・週末・休日も入れて数える。",
      "日程の日時を一斉にずらす（書き換える列と書き換えない列は `01-04-requirements.md` の 表 T-377 —— 1 回の書き込みとする）。",
      "`Agent API` から受けたときは確認の面を経ない（`FR-076` の作法）"
     ],
     "en": [
-     "Shifts all schedule date-times at once by `minutes` (positive moves later, negative moves earlier). The shift is one write; the specification fixes which properties the shift rewrites and which properties the shift leaves untouched.",
-     "When `shiftScheduleByMinutes` arrives from the Agent API, GRS applies the command without asking the person for confirmation."
+     "Shifts all schedule date-times at once by `elapsedMinutes` (positive moves later, negative moves earlier). `elapsedMinutes` counts nights, weekends and holidays. To move the schedule by working days, use `shiftScheduleToStartDay`. The shift is one write; the specification fixes which properties the shift rewrites and which properties the shift leaves untouched.",
+     "When `shiftScheduleByElapsedMinutes` arrives from the Agent API, GRS applies the command without asking the person for confirmation."
     ]
    },
    "source": {
@@ -479,7 +482,7 @@
     ],
     "en": [
      "Moves the whole schedule to start on `newStartDay` (YYYY-MM-DD), shifting by working days. The move is one write; the specification fixes which properties move, what stays, and how GRS makes the move.",
-     "When `shiftScheduleToStartDay` arrives from the Agent API, GRS applies the command as sent without asking, the same as `shiftScheduleByMinutes`."
+     "When `shiftScheduleToStartDay` arrives from the Agent API, GRS applies the command as sent without asking, the same as `shiftScheduleByElapsedMinutes`."
     ]
    },
    "source": {
@@ -1210,10 +1213,11 @@
    ],
    "carries": {
     "ja": [
-     "兄弟の並びを変える"
+     "兄弟の並びを変える",
+   "`orderedTaskGroupIds` は、同じ親を持つタスクグループを全部、1 度ずつ挙げる —— 欠けや余りのある並びは断る"
     ],
     "en": [
-     "Reorders the sibling task groups under `parentTaskGroupId` (absent: the top level) into the order given by `orderedTaskGroupIds`. The order of `orderedTaskGroupIds` becomes the `siblingIndex` of each task group, counted from 0."
+     "Reorders the sibling task groups under `parentTaskGroupId` (absent: the top level) into the order given by `orderedTaskGroupIds`. Name every task group under the parent once: GRS refuses a list that leaves out a task group or names a task group of another parent. The order of `orderedTaskGroupIds` becomes the `siblingIndex` of each task group, counted from 0."
     ]
    },
    "source": {
@@ -1431,10 +1435,13 @@
    ],
    "carries": {
     "ja": [
-     "タスクグループの親と並びを変える"
+     "タスクグループの親と並びを変える",
+   "`siblingIndex` は、動かすタスクグループを前の場所から抜いた後の並びで数える",
+     "動かすタスクグループが `Task` を代表に指すとき、`Task` の親タスクも移した先に合わせて変わる",
+     "編集できる人を限ったタスクグループに載る `Task` の親タスクは変えない（表 T-015a の `HM-12`）"
     ],
     "en": [
-     "Changes the parent and the place among the siblings of the task group `taskGroupId` to `parentTaskGroupId` (absent: top level) and `siblingIndex`. `showMode`, when given, is written too; when left out, the current value stays."
+     "Changes the parent and the place among the siblings of the task group `taskGroupId` to `parentTaskGroupId` (absent: top level) and `siblingIndex`. Count `siblingIndex` from 0 in the list without the moved task group. `showMode`, when given, is written too; when left out, the current value stays. When the moved task group represents a task and gets a different parent task group, GRS also changes the parent task (`parentTaskUid`) of the represented task. GRS looks at the new parent task group first and then at each parent task group up to the top level, and takes the first task group that represents a task: the task of the first such task group becomes the parent task. Without such a task group, the represented task has no parent task. GRS does not change the parent task of a task in a task group with `allowedEditorIds`, even when the command moves the task group."
     ]
    },
    "source": {
@@ -1643,7 +1650,7 @@
     "en": [
      "Copies `uid`, `name`, `start`, `finish` and `milestone` of tasks into `scheduleData.baselineTasks`, the earlier plan that GRS draws as Baseline Outlines.",
      "`copyPlanToBaselineTasks` overwrites the baseline. Use `copyPlanToBaselineTasks` only when the project officially approves the first plan or a change of the plan, not to follow daily delays. Back up the file before the command. Send `createChangeLogEntry` in the same batch to record the reason.",
-     "GRS copies the plan after applying the earlier commands of the same batch. To make an approved change the new baseline, put `copyPlanToBaselineTasks` after the commands that edit the tasks. To keep the plan from before the edit, put `copyPlanToBaselineTasks` before the commands that edit the tasks. `shiftScheduleByMinutes` and `shiftScheduleToStartDay` also move `baselineTasks`, so a copy does not keep the dates from before a shift.",
+     "GRS copies the plan after applying the earlier commands of the same batch. To make an approved change the new baseline, put `copyPlanToBaselineTasks` after the commands that edit the tasks. To keep the plan from before the edit, put `copyPlanToBaselineTasks` before the commands that edit the tasks. `shiftScheduleByElapsedMinutes` and `shiftScheduleToStartDay` also move `baselineTasks`, so a copy does not keep the dates from before a shift.",
      "When `taskUids` is absent, GRS copies every task and replaces all rows of `baselineTasks`. When `taskUids` names tasks, GRS writes only the rows of the named tasks and keeps the other rows.",
      "When `taskUids` is empty or a uid in `taskUids` names no task, GRS refuses the command.",
      "`copyPlanToBaselineTasks` changes no task and leaves `/scheduleCanvasElements/isBaselineOutlineVisible` unchanged. To show the Baseline Outlines, set `/scheduleCanvasElements/isBaselineOutlineVisible` to true with `editDocumentSettings`."
@@ -2206,7 +2213,7 @@
      "/scheduleCanvasElements/isProgressLineVisible",
      "/scheduleCanvasElements/isDateGridLinesVisible",
      "/scheduleCanvasElements/isTaskGroupGridLinesVisible",
-     "/delayDiagnosisSettings/parentTaskProgressToleranceWorkingDays"
+     "/delayDiagnosisSettings/parentChildTaskProgressGapTolerance"
     ],
     "clear": [
      "/additionalTimeZones",
@@ -2216,13 +2223,14 @@
    "carries": {
     "ja": [
      "文書の見せ方（表示倍率・字の大きさ・色・時差・横のズーム・全体表示期間・表示位置・描く要素・遅延診断の設定ほか）を直す。",
+    "遅延診断の設定（`delayDiagnosisSettings`）は、`GRS JSON` のファイルと `readDocument` の答えでは `scheduleData` にある（`IMPS-2439`）。",
      "`set` は並べたプロパティを書き、`clear` は並べた任意のプロパティを消す（どちらも編集する物の中の JSON Pointer）。",
      "両方に書いたプロパティは断る。",
      "どちらにも無いプロパティは触らない。",
      "ピン止めは `pinTaskGroup` ／ `unpinTaskGroup`、表の見え方は `editTableWindow`、縦のズームは `verticalZoomIn`・`verticalZoomOut`・`verticalZoomTo` が書く。"
     ],
     "en": [
-     "Edits the document settings, which say how the schedule is shown.",
+     "Edits the document settings, which say how the schedule is shown, and delayDiagnosisSettings, which says how Delay Diagnosis judges the schedule. A GRS JSON file and the answer of readDocument hold delayDiagnosisSettings in scheduleData.",
      "`set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay unchanged.",
      "The pinned task groups are written by `pinTaskGroup` and `unpinTaskGroup`, and how a table looks by `editTableWindow`."
     ]

@@ -345,6 +345,13 @@
      "minimum": 1,
      "$comment": "The row id in the printed table. A SEAT, not a position: it never moves once given, so a reference to it cannot go quietly stale when a row is added above."
     },
+    "onlyIn": {
+     "enum": [
+      "memory",
+      "file"
+     ],
+     "description": "Written only when GRS and the GRS JSON file hold the value in different shapes (CR-1003). memory: GRS and the commands hold the key, and the file does not, so the GRS JSON schema leaves the key out. file: the file holds the key, and GRS does not, so the types of GRS leave the key out. No onlyIn: both hold the key."
+    },
     "name": {
      "type": "string",
      "pattern": "^[A-Za-z][A-Za-z0-9]*$",
@@ -423,6 +430,13 @@
      "minimum": 1,
      "$comment": "The row id in the printed table. A SEAT, not a position: it never moves once given, so a reference to it cannot go quietly stale when a row is added above."
     },
+    "onlyIn": {
+     "enum": [
+      "memory",
+      "file"
+     ],
+     "description": "Written only when GRS and the GRS JSON file hold the value in different shapes (CR-1003). memory: GRS and the commands hold the key, and the file does not, so the GRS JSON schema leaves the key out. file: the file holds the key, and GRS does not, so the types of GRS leave the key out. No onlyIn: both hold the key."
+    },
     "name": {
      "type": "string",
      "pattern": "^\\$?[a-z][A-Za-z0-9]*$",
@@ -499,6 +513,11 @@
      "const": true,
      "description": "The value is the documentSettings object settings.json describes (its documentSettings section). Only the root column documentSettings says this."
     },
+    "settingsRow": {
+     "type": "string",
+     "pattern": "^S-[0-9]+$",
+     "description": "The value is the object this row of settings.json describes, with the rows of its dotted keys. Used for a settings group that the file writes outside documentSettings (CR-1003), so that the default and the bounds are stated in settings.json alone."
+    },
     "object": {
      "type": "string",
      "pattern": "^[A-Z][A-Za-z0-9]*$",
@@ -514,6 +533,11 @@
     {
      "required": [
       "settings"
+     ]
+    },
+    {
+     "required": [
+      "settingsRow"
      ]
     },
     {

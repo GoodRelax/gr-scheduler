@@ -1,6 +1,7 @@
 // File: grs-document.contract.test: Contract test: the shared document fixture's JSON schema.
 
 import { describe, expect, it } from 'vitest'
+import { readRepoFile } from '../spec-files'
 import { bare, specTable } from './spec-table'
 import { documentSchema, validateDocument, validateEntity } from '../fixtures/grs-document'
 import {
@@ -12,6 +13,10 @@ const schema = documentSchema as {
   required: string[]
   properties: Record<string, unknown>
   $defs: Record<string, unknown>
+}
+
+const ERD = JSON.parse(readRepoFile('docs/spec/_source/erd.json', 'utf8')) as {
+  entities: { name: string; columns?: { name: string; schema?: { default?: unknown; enum?: unknown[] } }[] }[]
 }
 
 // Spec: T-056, T-052, T-058
@@ -115,10 +120,11 @@ describe('the GRS JSON schema, as a shared fixture', () => {
     expect(generated, 'the code and the table disagree about the defaults')
       .toEqual(published)
 
-    const taskGroup = schema.$defs['TaskGroup'] as {
-      properties: Record<string, { default?: unknown }>
-    }
-    expect(taskGroup.properties['showMode']?.default)
-      .toBe(COLUMN_DEFAULTS.TaskGroup.showMode)
+    // Spec: IMPS-2436
+    // Why: the file writes no showMode for the default, so the file schema admits every value but the default.
+    const file = (schema.$defs['TaskGroupDisplaySettings'] as { properties: Record<string, { enum?: unknown[] }> }).properties['showMode']?.enum
+    const memory = ERD.entities.find((one) => one.name === 'TaskGroup')?.columns?.find((one) => one.name === 'showMode')?.schema
+    expect(memory?.default).toBe(COLUMN_DEFAULTS.TaskGroup.showMode)
+    expect(file).toEqual((memory?.enum ?? []).filter((one) => one !== COLUMN_DEFAULTS.TaskGroup.showMode))
   })
 })

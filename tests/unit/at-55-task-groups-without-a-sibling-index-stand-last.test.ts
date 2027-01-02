@@ -22,7 +22,7 @@ const REQUIREMENTS = readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8')
 const DESIGN = readRepoFile(join(SPEC, '05-07-design.md'), 'utf8')
 
 // Spec: AT-55, LC-9, HF-15, OP-10
-const AT_55_WITHOUT_INDEX = 'siblingIndex の無いタスクグループは、その後ろに配列の順で並ぶ'
+const AT_55_WITHOUT_INDEX = 'siblingIndex の無い兄弟を最後に配列の順で並べる'
 const LC_9_TREE_ORDER = '親のタスクグループの直下にその配下を置き、同じ親の下では `_assets/fig-erd-detail.md` の `AT-55` の昇順に並べる。'
 const HF_15_ORDER = '`GRS` は、並びを、親の子のうち、上のタスクグループを含む枝の次とすること（上のタスクグループが親そのものなら長子）。'
 const HF_15_NO_WRITE_IN_PLACE = '元の場所と同じ所で離したとき、`GRS` は書き込まないこと。'

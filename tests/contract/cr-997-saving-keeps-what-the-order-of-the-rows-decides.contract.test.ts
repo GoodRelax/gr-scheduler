@@ -12,6 +12,7 @@ import { grabSizesOf, itemAtPointer } from '../../src/entity/layout-engine/item-
 import { editDocument } from '../../src/use-case/edit-document/edit-document'
 import { importDocument } from '../../src/use-case/import-document/import-document'
 import { documentDifferencesOf } from '../../tools/gr-scheduler-cli/document-differences'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 import { LIMITS } from './cr-777-stage'
 import { drawnOf } from './cr-909-name-overlap-stage'
 import { checkOpen, readJson, readMspdi, SAVED_AT, taskOf, withTask } from './codex-uat-codec-stage'
@@ -38,9 +39,9 @@ function baselineOf(uid: number, name: string): BaselineTask {
 function documentHolding(lists: Partial<ScheduleData>): Document {
   const document = withTask({ name: 'Design', start: '2026-04-10T08:00:00', finish: '2026-04-14T17:00:00' })
   const { calendarUid: _named, ...project } = document.scheduleData.project ?? {}
-  return readJson(JSON.stringify({
+  return readJson(JSON.stringify(grsJsonFileOf({
     ...document, scheduleData: { ...document.scheduleData, highestIssuedUid: 20, project, calendars: [STANDARD, EVERY_DAY], ...lists },
-  }))
+  })))
 }
 
 /** @purity pure */

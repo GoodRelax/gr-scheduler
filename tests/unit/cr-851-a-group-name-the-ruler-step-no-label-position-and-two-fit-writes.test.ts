@@ -19,6 +19,7 @@ import {
   taskOf as panelTaskOf,
 } from '../contract/cr-606-stage'
 import { unbroken } from '../contract/spec-table'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 import { REQUIREMENTS, numberIn, rowOf, taskGroupDocument, taskOf as fileTaskOf } from './cr-541-stage'
 
 // Spec: IMPS-176, IMPS-704, IMPS-706, IMPS-1925, IMPS-220
@@ -149,7 +150,7 @@ describe(`IMPS-1925 -- ${IMPS_1925}`, () => {
   }
 
   it('premise: the same file without the extra key opens', () => {
-    expect(documentFromJson(JSON.stringify(fileOf())).ok).toBe(true)
+    expect(documentFromJson(JSON.stringify(grsJsonFileOf(fileOf()))).ok).toBe(true)
   })
 
   it.each([
@@ -160,7 +161,7 @@ describe(`IMPS-1925 -- ${IMPS_1925}`, () => {
     const task = raw.scheduleData.tasks[0]
     if (where === 'grs') Object.assign(task.grs, extra)
     else task.grs.style = { ...(task.grs.style ?? {}), ...extra }
-    expect(documentFromJson(JSON.stringify(raw)).ok).toBe(false)
+    expect(documentFromJson(JSON.stringify(grsJsonFileOf(raw))).ok).toBe(false)
   })
 })
 

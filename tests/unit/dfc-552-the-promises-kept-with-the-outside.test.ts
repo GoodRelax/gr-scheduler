@@ -6,6 +6,7 @@ import { installAgentApi } from '../../src/adapter/agent-api-endpoint/agent-api-
 import type { ScreenPart } from '../../src/adapter/screen-renderer/screen-renderer'
 import { browserClipboard } from '../../src/framework/browser-clipboard/browser-clipboard'
 import { minorAfter } from '../fixtures/grs-json-version'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 import { keyOf, taskGroupDocument, shell, TEMPLATE, type ShellBench } from './cr-541-stage'
 
 const benches: ShellBench[] = []
@@ -32,7 +33,7 @@ const newerDocument = (): Record<string, any> => {
   const document = taskGroupDocument([{ id: G1, parentId: null }])
   document['grsJsonVersion'] = NEWER_VERSION
   document['scheduleData'].project.title = 'A plan from a newer build'
-  return document
+  return grsJsonFileOf(document)
 }
 
 // Spec: FR-073, FR-022, AM-8, RS-63

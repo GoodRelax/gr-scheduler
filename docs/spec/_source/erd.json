@@ -525,10 +525,10 @@
      "documentStamp     Last change, last save and last editor",
      "documentSettings  How GRS shows the schedule on opening",
      "scheduleData      Schedule data",
-     "  +- head values: scheduleDataTimeZone, sourceFormat, importedTopTaskOutlineLevel, documentMergeCount, highestIssuedUid",
+     "  +- head values: scheduleDataTimeZone, sourceFormat, importedTopTaskOutlineLevel, documentMergeCount, highestIssuedUid, delayDiagnosisSettings",
      "  +- same as MSPDI: project, calendars, tasks, resources, assignments",
      "  +- passthrough lists: passthroughCalendars, passthroughTasks, passthroughResources, passthroughAssignments",
-     "  +- GRS only: taskGroups, baselineTasks, highlightBoxes, commentBoxes",
+     "  +- GRS only: taskGroupTree, taskGroups, baselineTasks, highlightBoxes, commentBoxes",
      "changeLogEntries  Notes on changes",
      "Omit a property that has no value: never write null or []."
     ]
@@ -687,7 +687,7 @@
    "name": "ScheduleData",
    "inline": true,
    "description": {
-    "ja": "スケジュールデータ。頭の値、MSPDI と同じ 5 つのリスト、通過のリスト、GRS だけの 4 つのリスト"
+    "ja": "スケジュールデータ。頭の値、MSPDI と同じ 5 つのリスト、通過のリスト、GRS だけの 5 つのリスト"
    },
    "export": false,
    "carry": false,
@@ -824,6 +824,20 @@
      }
     },
     {
+     "seat": 246,
+     "name": "delayDiagnosisSettings",
+     "onlyIn": "file",
+     "type": "オブジェクト",
+     "required": false,
+     "key": "",
+     "origin": "GRS",
+     "exchange": "",
+     "meaning": {
+      "ja": "遅延診断の設定（`_assets/tbl-settings.md` の `S-633`・`S-487`・`S-674`・`S-675`）。診断の結果を決める値なので、見せ方の群ではなくスケジュールデータの群に書く。GRS の中では文書設定が同じ値を持つ（`IMPS-2439`）"
+     },
+     "settingsRow": "S-633"
+    },
+    {
      "seat": 180,
      "name": "project",
      "type": "`Project`",
@@ -930,10 +944,10 @@
      "origin": "GRS",
      "exchange": "",
      "meaning": {
-      "ja": "タスク。スケジュールのタスク。各項目は 1 つのタスクか 1 つのマイルストーンである。WBS の中の位置は、この配列の順ではなく、parentTaskUid と siblingIndex が決める。GRS は、GRS JSON ファイルを開くとき、どのタスクの start と finish も書かれたとおりに保つ。GRS は、親タスクの日付を子タスクから計算せず、predecessorLinks に合わせてタスクを動かさない"
+      "ja": "タスク。スケジュールのタスク。各項目は 1 つのタスクか 1 つのマイルストーンである。親タスクは parentTaskUid が決め、親タスクが同じタスクは、配列に書いた順に上から並ぶ。GRS は、GRS JSON ファイルを開くとき、どのタスクの start と finish も書かれたとおりに保つ。GRS は、親タスクの日付を子タスクから計算せず、predecessorLinks に合わせてタスクを動かさない"
      },
      "schemaNote": {
-      "en": "The tasks of the schedule: each item is one task or one milestone. The place of a task in the WBS comes from parentTaskUid and siblingIndex, not from the order of the tasks list. When GRS opens a GRS JSON file, GRS keeps the start and the finish of every task as written: GRS does not calculate the dates of a parent task from the child tasks, and does not move a task to satisfy predecessorLinks."
+      "en": "The tasks of the schedule: each item is one task or one milestone. parentTaskUid sets the parent task. Tasks with the same parent task, and the tasks without a parent task, follow the order written in the tasks list, from top to bottom. When GRS opens a GRS JSON file, GRS keeps the start and the finish of every task as written: GRS does not calculate the dates of a parent task from the child tasks, and does not move a task to satisfy predecessorLinks."
      },
      "schema": {
       "type": "array",
@@ -1162,6 +1176,29 @@
      ]
     },
     {
+     "seat": 245,
+     "name": "taskGroupTree",
+     "onlyIn": "file",
+     "type": "`TaskGroupTreeNode[]`",
+     "required": true,
+     "key": "",
+     "origin": "GRS",
+     "exchange": "",
+     "meaning": {
+      "ja": "タスクグループの木。1 つの要素が 1 つのタスクグループで、taskGroupId でタスクグループを指し、children に子のタスクグループを入れ子で持つ。書いた順が、スケジュールキャンバスの上からの順である。taskGroups の全部の id を、木のどこかに 1 度ずつ書く。入れ子は深さ 5 までで、一番上の要素を深さ 1 と数える。どれかの決まりを破る GRS JSON ファイルを、GRS は開かない。GRS の中では `TaskGroup.parentTaskGroupId` と `TaskGroup.siblingIndex` が同じ意味を持つ（`IMPS-2435`）"
+     },
+     "schemaNote": {
+      "en": "The nesting and the order of the task groups. Each item names one task group by taskGroupId and holds the child task groups in children. The order written is the order from top to bottom on the Schedule Canvas. Write every id of taskGroups exactly once, anywhere in the tree. Nest to depth 5 at most, where an item of the taskGroupTree list has depth 1. GRS refuses to open a GRS JSON file that breaks a rule of taskGroupTree. To move a task group together with every task group below, move the whole item."
+     },
+     "schema": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "$ref": "#/$defs/TaskGroupTreeNode"
+      }
+     }
+    },
+    {
      "seat": 197,
      "name": "taskGroups",
      "type": "`TaskGroup[]`",
@@ -1170,10 +1207,10 @@
      "origin": "GRS",
      "exchange": "",
      "meaning": {
-      "ja": "タスクグループ。タスクグループはチャートの 1 行（タスクグループレーン）で、GRS は grs.taskGroupId でそのタスクグループを指すタスクを、すべてその行に描く。タスクグループは、WBS のタスクの親子とは別の、自分の木を作る。この配列は深さ優先で並べる。タスクグループを 1 つ以上書く。タスクグループの入れ子は深さ 5 までで、一番上のタスクグループを深さ 1 と数える。タスクグループが無いか、深さ 5 より深いタスクグループを持つ GRS JSON ファイルを、GRS は開かない"
+      "ja": "タスクグループ。タスクグループはチャートの 1 行（タスクグループレーン）で、GRS は grs.taskGroupId でそのタスクグループを指すタスクを、すべてその行に描く。タスクグループの上下と入れ子は、taskGroups の順ではなく、taskGroupTree が持つ。タスクグループを 1 つ以上書く。タスクグループの無い GRS JSON ファイルを、GRS は開かない"
      },
      "schemaNote": {
-      "en": "The task groups. A task group is one row of the Schedule Canvas, a Task Group Lane, where GRS draws every task that names the task group in grs.taskGroupId. Task groups nest in a separate tree, apart from the parent and child tasks of the WBS; the taskGroups list holds the task groups depth first. Write at least one task group. Task groups nest to depth 5 at most, where a top-level task group has depth 1. GRS refuses to open a GRS JSON file that has no task group or a task group deeper than depth 5."
+      "en": "The task groups. A task group is one row of the Schedule Canvas, a Task Group Lane, where GRS draws every task that names the task group in grs.taskGroupId. taskGroupTree holds the nesting and the order of the task groups; the order of the taskGroups list has no meaning. Write at least one task group. GRS refuses to open a GRS JSON file without a task group."
      },
      "schema": {
       "type": "array",
@@ -2532,13 +2569,14 @@
     {
      "seat": 26,
      "name": "siblingIndex",
+     "onlyIn": "memory",
      "type": "整数（0 以上）",
      "required": false,
      "key": "",
      "origin": "Consume",
      "exchange": "",
      "meaning": {
-      "ja": "兄弟の中で何番目か（0 から）。GRS は 0, 1, 2 と隙間なく書き、小さい値から先に読み、同じ値なら配列の順を保つ。siblingIndex の無い兄弟は、その後ろに配列の順で並ぶ"
+      "ja": "兄弟の中で何番目か（0 から）。GRS は、値の小さいタスクから上に並べ、同じ値なら配列の順を保ち、siblingIndex の無い兄弟を最後に配列の順で並べる。GRS の中だけが持ち、ファイルには書かない。GRS は、ファイルを読むときに tasks の順から 0, 1, 2 と隙間なく作る（`IMPS-2435`）"
      },
      "schemaNote": {
       "en": "GRS writes 0, 1, 2 without gaps, reads the smallest first, and keeps array order on ties; siblings without siblingIndex follow, in array order."
@@ -3269,16 +3307,17 @@
     {
      "seat": 52,
      "name": "parentTaskGroupId",
+     "onlyIn": "memory",
      "type": "文字列（UUID）",
      "required": false,
      "key": "FK",
      "origin": "GRS",
      "exchange": "",
      "meaning": {
-      "ja": "親のタスクグループ（最上位では書かない）。キーが無いとき、そのタスクグループは最上位のタスクグループ（深さ 1）である。深さの上限は 5 である"
+      "ja": "親のタスクグループ（最上位では持たない）。キーが無いとき、タスクグループは最上位のタスクグループ（深さ 1）である。深さの上限は 5 である。GRS の中と命令だけが持ち、ファイルでは `ScheduleData.taskGroupTree` が親子を持つ（`IMPS-2435`）"
      },
      "schemaNote": {
-      "en": "When the key is absent, the task group is a top-level task group (depth 1). The depth limit is 5."
+      "en": "The parent task group. When parentTaskGroupId is absent, the command works at the top level of taskGroupTree (depth 1). The depth limit is 5."
      },
      "schema": {
       "$ref": "#/$defs/Uuid"
@@ -3287,16 +3326,17 @@
     {
      "seat": 55,
      "name": "siblingIndex",
+     "onlyIn": "memory",
      "type": "整数（0 以上）",
      "required": false,
      "key": "",
      "origin": "GRS",
      "exchange": "",
      "meaning": {
-      "ja": "兄弟の中で何番目か（0 から）。GRS は、値の小さいタスクグループから上に並べる。siblingIndex の無いタスクグループは、その後ろに配列の順で並ぶ"
+      "ja": "兄弟の中で何番目か（0 から）。GRS は、値の小さいタスクグループから上に並べ、同じ値なら配列の順を保ち、siblingIndex の無い兄弟を最後に配列の順で並べる。GRS の中と命令だけが持ち、ファイルでは `ScheduleData.taskGroupTree` に書いた順が上からの順である（`IMPS-2435`）"
      },
      "schemaNote": {
-      "en": "GRS lists the task groups from the smallest value at the top; task groups without siblingIndex follow, in array order."
+      "en": "GRS lists the task groups with the same parent task group from the smallest value at the top. In a GRS JSON file, the value is the place in the list of taskGroupTree, counted from 0."
      },
      "schema": {
       "type": "integer",
@@ -3324,13 +3364,14 @@
     {
      "seat": 59,
      "name": "minHeightPx",
+     "onlyIn": "memory",
      "type": "整数（1 以上）",
      "required": false,
      "key": "",
      "origin": "GRS",
      "exchange": "",
      "meaning": {
-      "ja": "タスクグループの最小の高さ。表示の倍率 100 のときの画面の px（縦のズームでは伸び縮みしない）。描くときに掛ける比は `FR-039` の 表 T-252 の `DS-13`、欄の出し方は `FR-042` の 表 T-338 が持つ"
+      "ja": "タスクグループの最小の高さ。表示の倍率 100 のときの画面の px（縦のズームでは伸び縮みしない）。描くときに掛ける比は `FR-039` の 表 T-252 の `DS-13`、欄の出し方は `FR-042` の 表 T-338 が持つ。ファイルでは `documentSettings.taskGroupDisplaySettings`（`_assets/tbl-settings.md` の `S-673`）が持つ"
      },
      "schemaNote": {
       "en": "Vertical zoom leaves the minimum unchanged."
@@ -3398,13 +3439,14 @@
     {
      "seat": 153,
      "name": "showMode",
+     "onlyIn": "memory",
      "type": "列挙（4 値）",
      "required": false,
      "key": "",
      "origin": "GRS",
      "exchange": "",
      "meaning": {
-      "ja": "この帯を出すかの意図（書かなければ automatic。hidden と hiddenUntilZoomIn は配下も隠す）。このタスクグループについて人が望むこと。\"shown\": 祖先がこのタスクグループを隠さない限り、GRS はどの深さでもこのタスクグループを描く。\"hidden\": GRS はこのタスクグループと配下のすべてのタスクグループを隠す。\"automatic\": GRS は、automaticallyShownDepth、ピン、見えている配下のタスクグループへの道から決める。\"hiddenUntilZoomIn\": 次の縦のズームインまで、GRS はこのタスクグループと配下のすべてのタスクグループを隠す。⭐ GRS は、この鍵を文書が持つとおりにエクスポートする —— 鍵の無い帯はエクスポートしても鍵を持たず（鍵が無いことが automatic を言う。値の無い鍵は書かない）、編集が値を書いた帯は automatic も値のまま書く"
+      "ja": "この帯を出すかの意図（書かなければ automatic。hidden と hiddenUntilZoomIn は配下も隠す）。このタスクグループについて人が望むこと。\"shown\": 祖先がこのタスクグループを隠さない限り、GRS はどの深さでもこのタスクグループを描く。\"hidden\": GRS はこのタスクグループと配下のすべてのタスクグループを隠す。\"automatic\": GRS は、automaticallyShownDepth、ピン、見えている配下のタスクグループへの道から決める。\"hiddenUntilZoomIn\": 次の縦のズームインまで、GRS はこのタスクグループと配下のすべてのタスクグループを隠す。⭐ ファイルでは `documentSettings.taskGroupDisplaySettings`（`_assets/tbl-settings.md` の `S-673`）が持つ。ファイルは automatic を持たない —— 指定が無いことが automatic を表す。命令の automatic は「指定を消す」を意味する（`IMPS-2436`）"
      },
      "schemaNote": {
       "en": "What a person wants for the task group. \"shown\": GRS draws the task group at any depth unless an ancestor hides the task group. \"hidden\": GRS hides the task group and every task group below. \"automatic\": GRS decides from automaticallyShownDepth, the pins and the path to a shown task group below. \"hiddenUntilZoomIn\": GRS hides the task group and every task group below until the next vertical zoom-in."
@@ -3429,10 +3471,10 @@
      "origin": "GRS",
      "exchange": "",
      "meaning": {
-      "ja": "タスクグループの編集を許したユーザーとグループの ID。例はメールアドレス。ユーザー本人か、ユーザーが所属するグループが allowedEditorIds に入っているときだけ、ユーザーは、タスクグループと、タスクグループに載るタスクと、allowedEditorIds を編集できる。allowedEditorIds が無ければ、だれでも編集できる。現在の版の GRS は、使っている人がだれかを確かめられないので、タスクグループが allowedEditorIds を持つ間、どのユーザーの編集も（allowedEditorIds に入っているユーザーの編集も）、どの AI の編集も断る。行の高さの下限（minHeightPx）、順番、親は、例外としてだれでも変えられる"
+      "ja": "タスクグループの編集を許したユーザーとグループの ID。例はメールアドレス。ユーザー本人か、ユーザーが所属するグループが allowedEditorIds に入っているときだけ、ユーザーは、タスクグループと、タスクグループに載るタスクと、allowedEditorIds を編集できる。allowedEditorIds が無ければ、だれでも編集できる。現在の版の GRS は、使っている人がだれかを確かめられないので、タスクグループが allowedEditorIds を持つ間、どのユーザーの編集も（allowedEditorIds に入っているユーザーの編集も）、どの AI の編集も断る。例外として、タスクグループを別の場所へ移すことと、行の見え方（表示の方法、高さの下限、ピン止め）を変えることは、だれでもできる"
      },
      "schemaNote": {
-      "en": "IDs of the users and groups that are allowed to edit the task group, for example email addresses. A user can edit the task group, the tasks in the task group, and `allowedEditorIds` only when the user, or a group that the user belongs to, is in `allowedEditorIds`. Without `allowedEditorIds`, everyone can edit the task group. The current version of GRS cannot check who is using GRS, so while a task group has `allowedEditorIds`, the current version of GRS refuses the edits from every user and every AI agent, even from a user in `allowedEditorIds`. As an exception, everyone can change the minimum height (`minHeightPx`), the order, and the parent of the task group."
+      "en": "IDs of the users and groups that are allowed to edit the task group, for example email addresses. A user can edit the task group, the tasks in the task group, and `allowedEditorIds` only when the user, or a group that the user belongs to, is in `allowedEditorIds`. Without `allowedEditorIds`, everyone can edit the task group. The current version of GRS cannot check who is using GRS, so while a task group has `allowedEditorIds`, the current version of GRS refuses the edits from every user and every AI agent, even from a user in `allowedEditorIds`. As an exception, everyone can move the task group to another place, and change how GRS shows the row of the task group: the show mode, the minimum height and the pin."
      },
      "schema": {
       "type": "array",
@@ -4127,7 +4169,7 @@
       "ja": "スケジュールデータの群が動いた刻。動かす条件は `FR-063`。**監視（`AG-6`）が見るのはこれだけである**"
      },
      "schemaNote": {
-      "en": "A change of documentSettings alone does not move scheduleDataUpdatedAt."
+      "en": "A change of documentSettings alone does not move scheduleDataUpdatedAt. Hiding, showing, pinning or resizing a row is such a change."
      },
      "schema": {
       "$ref": "#/$defs/UtcInstant"
@@ -5297,6 +5339,67 @@
    ]
   },
   {
+   "seat": 44,
+   "name": "TaskGroupTreeNode",
+   "kind": "type",
+   "onlyIn": "file",
+   "description": {
+    "ja": "タスクグループの木の 1 つの要素。タスクグループの ID と、子のタスクグループだけを持つ",
+    "en": "One task group in the tree, with the child task groups."
+   },
+   "export": false,
+   "carry": false,
+   "schema": {
+    "type": "object",
+    "additionalProperties": false
+   },
+   "traces": [
+    "FR-004"
+   ],
+   "columns": [
+    {
+     "seat": 247,
+     "name": "taskGroupId",
+     "type": "文字列（UUID）",
+     "required": true,
+     "key": "FK",
+     "origin": "GRS",
+     "exchange": "",
+     "meaning": {
+      "ja": "要素が指すタスクグループの id"
+     },
+     "schemaNote": {
+      "en": "The id of a task group in taskGroups."
+     },
+     "schema": {
+      "$ref": "#/$defs/Uuid"
+     }
+    },
+    {
+     "seat": 248,
+     "name": "children",
+     "type": "`TaskGroupTreeNode[]`",
+     "required": false,
+     "key": "",
+     "origin": "GRS",
+     "exchange": "",
+     "meaning": {
+      "ja": "すぐ下の子のタスクグループ。書いた順が上からの順である。子が無ければ、children を書かない"
+     },
+     "schemaNote": {
+      "en": "The task groups directly below, in the order from top to bottom. Leave children out when there is no task group below."
+     },
+     "schema": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "$ref": "#/$defs/TaskGroupTreeNode"
+      }
+     }
+    }
+   ]
+  },
+  {
    "seat": 39,
    "name": "TaskGroupStyle",
    "kind": "type",
@@ -5794,6 +5897,17 @@
    "noReference": {
     "ja": "入れ子の位置が表す。列を持たない"
    }
+  },
+  {
+   "seat": 36,
+   "parent": "TaskGroupTreeNode",
+   "child": "TaskGroup",
+   "multiplicity": "1 ─ 1",
+   "label": {
+    "ja": "木の要素が指すタスクグループ。ファイルだけが持つ（`IMPS-2435`）"
+   },
+   "fromColumn": "taskGroupId",
+   "toColumn": "id"
   }
  ],
  "derived": [

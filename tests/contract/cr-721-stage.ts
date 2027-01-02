@@ -30,15 +30,16 @@ import {
   type SessionEvent,
   type TableView,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
+import { heldDocumentOf } from '../fixtures/grs-json-file-document'
 
 export { OPENED_DELAY_DIAGNOSIS_REPORT }
 export type { DelayDiagnosisReportWindow, SearchWindowSession, SearchWindowView, TableView }
 
 type Loose = Record<string, unknown>
 
-const TEMPLATE = JSON.parse(
+const TEMPLATE = heldDocumentOf(JSON.parse(
   readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as { readonly scheduleData: Loose }
+)) as { readonly scheduleData: Loose }
 const firstOf = (key: string): Loose => ((TEMPLATE.scheduleData[key] as readonly Loose[])[0] ?? {}) as Loose
 const D = (day: string): string => `${day}T00:00:00`
 

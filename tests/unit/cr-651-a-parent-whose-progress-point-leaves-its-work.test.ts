@@ -17,6 +17,7 @@ import { editDocumentSettings } from '../../src/use-case/edit-document/edit-docu
 import { undoEdit } from '../../src/use-case/undo-edit/undo-edit'
 import { bare, specTable, unbroken } from '../contract/spec-table'
 import { SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
+import { grsJsonFileOf } from '../fixtures/grs-json-file-document'
 import { taskGroupDocument, taskOf } from './cr-541-stage'
 
 type Loose = Record<string, unknown>
@@ -106,7 +107,7 @@ function documentOf(rows: readonly Row[], tolerance: number = S_487_DEFAULT, sta
   raw.scheduleData.tasks = rows.flatMap((row) =>
     row.tasks.map((task) => ({ ...task, grs: { ...(task['grs'] as Loose), taskGroupId: rowUuidOf(row.id) } })),
   )
-  const decoded = documentFromJson(JSON.stringify(raw))
+  const decoded = documentFromJson(JSON.stringify(grsJsonFileOf(raw)))
   if (!decoded.ok) throw new Error(`the schedule does not decode: ${JSON.stringify(decoded.faults)}`)
   return decoded.document
 }
@@ -541,9 +542,9 @@ describe('CR-651 S-487 FR-073 -- the bundled documents carry the new column and 
     ['startup-template.json', TEMPLATE_TEXT],
     ['empty-document.json', EMPTY_DOCUMENT_TEXT],
   ] as const)('S-487 FR-073 %s: schemaVersion is the manifest version and project.parentTaskProgressToleranceDays = S-487', (_file, text) => {
-    const raw = JSON.parse(text) as { grsJsonVersion: string; documentSettings: { delayDiagnosisSettings: Loose } }
+    const raw = JSON.parse(text) as { grsJsonVersion: string; scheduleData: { delayDiagnosisSettings: Loose } }
     expect(raw.grsJsonVersion).toBe(SCHEMA_VERSION)
-    expect(raw.documentSettings.delayDiagnosisSettings['parentTaskProgressToleranceWorkingDays']).toBe(S_487_DEFAULT)
+    expect(raw.scheduleData.delayDiagnosisSettings['parentTaskProgressToleranceWorkingDays']).toBe(S_487_DEFAULT)
   })
 
   it('S-487 the GRS JSON round trip keeps the value', () => {
@@ -554,25 +555,24 @@ describe('CR-651 S-487 FR-073 -- the bundled documents carry the new column and 
   })
 
   it('S-487 a GRS JSON without parentTaskProgressToleranceWorkingDays opens and reads the S-487 default', () => {
-    const raw = JSON.parse(TEMPLATE_TEXT) as { documentSettings: { delayDiagnosisSettings: Loose } }
-    delete raw.documentSettings.delayDiagnosisSettings['parentTaskProgressToleranceWorkingDays']
+    const raw = JSON.parse(TEMPLATE_TEXT) as { scheduleData: { delayDiagnosisSettings: Loose } }
+    delete raw.scheduleData.delayDiagnosisSettings['parentTaskProgressToleranceWorkingDays']
     const read = documentFromJson(JSON.stringify(raw))
     expect(read.ok).toBe(true)
     if (read.ok) expect(toleranceOf(read.document)).toBeUndefined()
     expect(SETTINGS_DEFAULTS['delayDiagnosisSettings.parentTaskProgressToleranceWorkingDays']).toBe(S_487_DEFAULT)
   })
 
-  it.each([
-    ['-1', -1, 'pulled up to the lower bound 0', 0],
-    ['1.5', 1.5, 'the S-487 default', S_487_DEFAULT],
-    ['null', null, 'the S-487 default', S_487_DEFAULT],
-  ] as const)('S-487 a GRS JSON whose parentTaskProgressToleranceWorkingDays is %s opens with %s in its place', (_name, value, _what, expected) => {
-    const raw = JSON.parse(TEMPLATE_TEXT) as { documentSettings: { delayDiagnosisSettings: Loose } }
-    const held = raw.documentSettings.delayDiagnosisSettings
+  // Spec: IMPS-1316, IMPS-2439
+  // Why: CR-1003 moved the value from documentSettings, which GRS repairs, to scheduleData, where GRS refuses the file.
+  it.each([-1, 1.5, null])('S-487 a GRS JSON whose parentTaskProgressToleranceWorkingDays is %s is refused at that key (RS-25)', (value) => {
+    const raw = JSON.parse(TEMPLATE_TEXT) as { scheduleData: { delayDiagnosisSettings: Loose } }
+    const held = raw.scheduleData.delayDiagnosisSettings
     held['parentTaskProgressToleranceWorkingDays'] = value
     const read = documentFromJson(JSON.stringify(raw))
-    expect(read.ok).toBe(true)
-    if (read.ok) expect(toleranceOf(read.document)).toBe(expected)
+    expect(read).toMatchObject({ ok: false, reason: 'RS-25' })
+    const places = read.ok ? [] : read.faults.map((fault) => fault.at)
+    expect(places).toContain('/scheduleData/delayDiagnosisSettings/parentTaskProgressToleranceWorkingDays')
   })
 
   it('S-487 an MSPDI open keeps the current document value (as themeHue does)', () => {

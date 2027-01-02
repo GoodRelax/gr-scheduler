@@ -24,6 +24,7 @@ import {
   taskGroupSelector,
   type GrsDocument,
 } from '../../use-case/uc-harness'
+import { heldDocumentOf } from '../../fixtures/grs-json-file-document'
 
 const SETTINGS_MD = readFileSync(resolve('docs/spec/_assets/tbl-settings.md'), 'utf8')
 type Words = { specTableRowId?: string; part?: string; text: { ja: string; en: string }; nextStep?: { ja: string; en: string } }
@@ -129,7 +130,7 @@ const call = (page: Page, member: string, ...args: unknown[]): Promise<any> =>
     },
     { member, args },
   )
-const readDoc = (page: Page): Promise<GrsDocument> => call(page, 'readDocument')
+const readDoc = async (page: Page): Promise<GrsDocument> => heldDocumentOf((await call(page, 'readDocument')) as object)
 const readStamp = (page: Page): Promise<Record<string, unknown>> => call(page, 'readStamp')
 async function apply(page: Page, commands: unknown[]): Promise<Outcome> {
   const answer = (await page.evaluate((given) => {

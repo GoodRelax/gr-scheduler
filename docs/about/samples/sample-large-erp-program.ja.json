@@ -43,9 +43,6 @@
       "isDateGridLinesVisible": false,
       "isTaskGroupGridLinesVisible": true
     },
-    "delayDiagnosisSettings": {
-      "parentTaskProgressToleranceWorkingDays": 1
-    },
     "tableWindows": {
       "searchWindow": {
         "isScheduleFilteredByChecks": false
@@ -67,6 +64,9 @@
     "importedTopTaskOutlineLevel": 1,
     "documentMergeCount": 0,
     "highestIssuedUid": 1960,
+    "delayDiagnosisSettings": {
+      "parentTaskProgressToleranceWorkingDays": 1
+    },
     "project": {
       "name": "sample-large-erp-program.xml",
       "title": "基幹システム(ERP)刷新プログラム",
@@ -1751,7 +1751,6 @@
         "actualStop": "2026-12-09T17:00:00",
         "milestone": false,
         "actualStart": "2025-10-01T08:00:00",
-        "siblingIndex": 0,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -1825,7 +1824,6 @@
         "actualStart": "2025-10-01T08:00:00",
         "actualFinish": "2025-10-15T17:00:00",
         "parentTaskUid": 1,
-        "siblingIndex": 0,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -1905,7 +1903,6 @@
         "actualStart": "2025-10-16T08:00:00",
         "actualFinish": "2025-11-06T17:00:00",
         "parentTaskUid": 1,
-        "siblingIndex": 1,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -2002,7 +1999,6 @@
         "actualStart": "2025-10-16T08:00:00",
         "actualFinish": "2025-10-27T17:00:00",
         "parentTaskUid": 1,
-        "siblingIndex": 2,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -2095,7 +2091,6 @@
         "actualStart": "2025-10-16T08:00:00",
         "actualFinish": "2025-10-27T17:00:00",
         "parentTaskUid": 1,
-        "siblingIndex": 3,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -2188,7 +2183,6 @@
         "milestone": false,
         "actualStart": "2025-11-14T08:00:00",
         "parentTaskUid": 1,
-        "siblingIndex": 4,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -2262,7 +2256,6 @@
         "actualStart": "2025-11-14T08:00:00",
         "actualFinish": "2025-11-14T17:00:00",
         "parentTaskUid": 6,
-        "siblingIndex": 0,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -2343,7 +2336,6 @@
         "actualStart": "2026-02-13T08:00:00",
         "actualFinish": "2026-02-13T17:00:00",
         "parentTaskUid": 6,
-        "siblingIndex": 1,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -2424,7 +2416,6 @@
         "actualStart": "2026-05-15T08:00:00",
         "actualFinish": "2026-05-15T17:00:00",
         "parentTaskUid": 6,
-        "siblingIndex": 2,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -2505,7 +2496,6 @@
         "actualStart": "2026-08-17T08:00:00",
         "actualFinish": "2026-08-17T17:00:00",
         "parentTaskUid": 6,
-        "siblingIndex": 3,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -2586,7 +2576,6 @@
         "milestone": false,
         "actualStart": "2026-11-13T08:00:00",
         "parentTaskUid": 6,
-        "siblingIndex": 4,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -2665,7 +2654,6 @@
         "finish": "2027-02-12T17:00:00",
         "milestone": false,
         "parentTaskUid": 6,
-        "siblingIndex": 5,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -2744,7 +2732,6 @@
         "finish": "2027-05-14T17:00:00",
         "milestone": false,
         "parentTaskUid": 6,
-        "siblingIndex": 6,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -2823,7 +2810,6 @@
         "finish": "2027-08-16T17:00:00",
         "milestone": false,
         "parentTaskUid": 6,
-        "siblingIndex": 7,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -2902,7 +2888,6 @@
         "finish": "2027-11-12T17:00:00",
         "milestone": false,
         "parentTaskUid": 6,
-        "siblingIndex": 8,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -2982,7 +2967,6 @@
         "milestone": false,
         "actualStart": "2025-10-01T08:00:00",
         "actualFinish": "2026-03-24T17:00:00",
-        "siblingIndex": 1,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -3056,7 +3040,6 @@
         "actualStart": "2025-10-01T08:00:00",
         "actualFinish": "2025-10-22T17:00:00",
         "parentTaskUid": 16,
-        "siblingIndex": 0,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -3136,7 +3119,6 @@
         "actualStart": "2025-10-23T08:00:00",
         "actualFinish": "2025-11-06T17:00:00",
         "parentTaskUid": 16,
-        "siblingIndex": 1,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -3229,7 +3211,6 @@
         "actualStart": "2025-11-07T08:00:00",
         "actualFinish": "2025-11-28T17:00:00",
         "parentTaskUid": 16,
-        "siblingIndex": 2,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -3322,7 +3303,6 @@
         "actualStart": "2025-12-01T08:00:00",
         "actualFinish": "2025-12-19T17:00:00",
         "parentTaskUid": 16,
-        "siblingIndex": 3,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -3415,7 +3395,6 @@
         "actualStart": "2025-12-22T08:00:00",
         "actualFinish": "2026-01-26T17:00:00",
         "parentTaskUid": 16,
-        "siblingIndex": 4,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -3509,7 +3488,6 @@
         "actualFinish": "2026-02-26T17:00:00",
         "notes": "構築フェーズの一括請負範囲の調整に想定より 3 週間を要した。",
         "parentTaskUid": 16,
-        "siblingIndex": 5,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -3602,7 +3580,6 @@
         "actualStart": "2026-02-26T17:00:00",
         "actualFinish": "2026-02-26T17:00:00",
         "parentTaskUid": 16,
-        "siblingIndex": 6,
         "grs": {
           "style": {
             "milestoneShape": "diamond",
@@ -3695,7 +3672,6 @@
         "actualStart": "2026-02-27T08:00:00",
         "actualFinish": "2026-03-12T17:00:00",
         "parentTaskUid": 16,
-        "siblingIndex": 7,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -3788,7 +3764,6 @@
         "actualStart": "2026-02-27T08:00:00",
         "actualFinish": "2026-03-19T17:00:00",
         "parentTaskUid": 16,
-        "siblingIndex": 8,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -3881,7 +3856,6 @@
         "actualStart": "2026-03-23T08:00:00",
         "actualFinish": "2026-03-24T17:00:00",
         "parentTaskUid": 16,
-        "siblingIndex": 9,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -3985,7 +3959,6 @@
         "actualStart": "2026-03-24T17:00:00",
         "actualFinish": "2026-03-24T17:00:00",
         "parentTaskUid": 16,
-        "siblingIndex": 10,
         "grs": {
           "style": {
             "milestoneShape": "diamond",
@@ -4077,7 +4050,6 @@
         "milestone": false,
         "actualStart": "2026-03-25T08:00:00",
         "actualFinish": "2026-09-09T17:00:00",
-        "siblingIndex": 2,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -4151,7 +4123,6 @@
         "actualStart": "2026-03-25T08:00:00",
         "actualFinish": "2026-04-21T17:00:00",
         "parentTaskUid": 28,
-        "siblingIndex": 0,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -4244,7 +4215,6 @@
         "actualStart": "2026-04-22T08:00:00",
         "actualFinish": "2026-05-11T17:00:00",
         "parentTaskUid": 28,
-        "siblingIndex": 1,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -4337,7 +4307,6 @@
         "actualStart": "2026-04-22T08:00:00",
         "actualFinish": "2026-05-13T17:00:00",
         "parentTaskUid": 28,
-        "siblingIndex": 2,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -4430,7 +4399,6 @@
         "actualStart": "2026-04-22T08:00:00",
         "actualFinish": "2026-05-18T17:00:00",
         "parentTaskUid": 28,
-        "siblingIndex": 3,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -4524,7 +4492,6 @@
         "actualFinish": "2026-06-15T17:00:00",
         "notes": "ストレージの納期は発注から 12 週間。",
         "parentTaskUid": 28,
-        "siblingIndex": 4,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -4617,7 +4584,6 @@
         "actualStart": "2026-04-22T08:00:00",
         "actualFinish": "2026-05-11T17:00:00",
         "parentTaskUid": 28,
-        "siblingIndex": 5,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -4721,7 +4687,6 @@
         "actualStart": "2026-06-16T08:00:00",
         "actualFinish": "2026-07-01T17:00:00",
         "parentTaskUid": 28,
-        "siblingIndex": 6,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -4825,7 +4790,6 @@
         "actualStart": "2026-07-02T08:00:00",
         "actualFinish": "2026-07-17T17:00:00",
         "parentTaskUid": 28,
-        "siblingIndex": 7,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -4918,7 +4882,6 @@
         "actualStart": "2026-07-21T08:00:00",
         "actualFinish": "2026-08-18T17:00:00",
         "parentTaskUid": 28,
-        "siblingIndex": 8,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -5011,7 +4974,6 @@
         "actualStart": "2026-08-19T08:00:00",
         "actualFinish": "2026-09-08T17:00:00",
         "parentTaskUid": 28,
-        "siblingIndex": 9,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -5104,7 +5066,6 @@
         "actualStart": "2026-07-21T08:00:00",
         "actualFinish": "2026-07-28T17:00:00",
         "parentTaskUid": 28,
-        "siblingIndex": 10,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -5197,7 +5158,6 @@
         "actualStart": "2026-07-28T08:00:00",
         "actualFinish": "2026-08-06T17:00:00",
         "parentTaskUid": 28,
-        "siblingIndex": 11,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -5290,7 +5250,6 @@
         "actualStart": "2026-08-19T08:00:00",
         "actualFinish": "2026-08-28T17:00:00",
         "parentTaskUid": 28,
-        "siblingIndex": 12,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -5383,7 +5342,6 @@
         "actualStart": "2026-07-21T08:00:00",
         "actualFinish": "2026-08-03T17:00:00",
         "parentTaskUid": 28,
-        "siblingIndex": 13,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -5487,7 +5445,6 @@
         "actualStart": "2026-08-19T08:00:00",
         "actualFinish": "2026-09-01T17:00:00",
         "parentTaskUid": 28,
-        "siblingIndex": 14,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -5591,7 +5548,6 @@
         "actualStart": "2026-09-02T08:00:00",
         "actualFinish": "2026-09-09T17:00:00",
         "parentTaskUid": 28,
-        "siblingIndex": 15,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -5684,7 +5640,6 @@
         "actualStart": "2026-09-09T17:00:00",
         "actualFinish": "2026-09-09T17:00:00",
         "parentTaskUid": 28,
-        "siblingIndex": 16,
         "grs": {
           "style": {
             "milestoneShape": "diamond",
@@ -5820,7 +5775,6 @@
         "milestone": false,
         "actualStart": "2026-03-25T08:00:00",
         "actualFinish": "2026-07-10T12:00:00",
-        "siblingIndex": 3,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -5894,7 +5848,6 @@
         "actualStart": "2026-03-25T08:00:00",
         "actualFinish": "2026-04-03T17:00:00",
         "parentTaskUid": 46,
-        "siblingIndex": 0,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -5987,7 +5940,6 @@
         "actualStart": "2026-04-06T08:00:00",
         "actualFinish": "2026-06-30T17:00:00",
         "parentTaskUid": 46,
-        "siblingIndex": 1,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -6061,7 +6013,6 @@
         "actualStart": "2026-04-06T08:00:00",
         "actualFinish": "2026-04-21T17:00:00",
         "parentTaskUid": 48,
-        "siblingIndex": 0,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -6154,7 +6105,6 @@
         "actualStart": "2026-04-22T08:00:00",
         "actualFinish": "2026-05-18T17:00:00",
         "parentTaskUid": 48,
-        "siblingIndex": 1,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -6247,7 +6197,6 @@
         "actualStart": "2026-05-19T08:00:00",
         "actualFinish": "2026-06-08T17:00:00",
         "parentTaskUid": 48,
-        "siblingIndex": 2,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -6340,7 +6289,6 @@
         "actualStart": "2026-06-09T08:00:00",
         "actualFinish": "2026-06-16T17:00:00",
         "parentTaskUid": 48,
-        "siblingIndex": 3,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -6433,7 +6381,6 @@
         "actualStart": "2026-06-17T08:00:00",
         "actualFinish": "2026-06-30T17:00:00",
         "parentTaskUid": 48,
-        "siblingIndex": 4,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -6530,7 +6477,6 @@
         "actualStart": "2026-06-30T17:00:00",
         "actualFinish": "2026-06-30T17:00:00",
         "parentTaskUid": 48,
-        "siblingIndex": 5,
         "grs": {
           "style": {
             "milestoneShape": "diamond",
@@ -6623,7 +6569,6 @@
         "actualStart": "2026-04-06T08:00:00",
         "actualFinish": "2026-06-30T17:00:00",
         "parentTaskUid": 46,
-        "siblingIndex": 2,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -6697,7 +6642,6 @@
         "actualStart": "2026-04-06T08:00:00",
         "actualFinish": "2026-04-21T17:00:00",
         "parentTaskUid": 55,
-        "siblingIndex": 0,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -6790,7 +6734,6 @@
         "actualStart": "2026-04-22T08:00:00",
         "actualFinish": "2026-05-18T17:00:00",
         "parentTaskUid": 55,
-        "siblingIndex": 1,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -6883,7 +6826,6 @@
         "actualStart": "2026-05-19T08:00:00",
         "actualFinish": "2026-06-08T17:00:00",
         "parentTaskUid": 55,
-        "siblingIndex": 2,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -6976,7 +6918,6 @@
         "actualStart": "2026-06-09T08:00:00",
         "actualFinish": "2026-06-16T17:00:00",
         "parentTaskUid": 55,
-        "siblingIndex": 3,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -7069,7 +7010,6 @@
         "actualStart": "2026-06-17T08:00:00",
         "actualFinish": "2026-06-30T17:00:00",
         "parentTaskUid": 55,
-        "siblingIndex": 4,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -7166,7 +7106,6 @@
         "actualStart": "2026-06-30T17:00:00",
         "actualFinish": "2026-06-30T17:00:00",
         "parentTaskUid": 55,
-        "siblingIndex": 5,
         "grs": {
           "style": {
             "milestoneShape": "diamond",
@@ -7259,7 +7198,6 @@
         "actualStart": "2026-04-06T08:00:00",
         "actualFinish": "2026-07-03T12:00:00",
         "parentTaskUid": 46,
-        "siblingIndex": 3,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -7333,7 +7271,6 @@
         "actualStart": "2026-04-06T08:00:00",
         "actualFinish": "2026-04-21T17:00:00",
         "parentTaskUid": 62,
-        "siblingIndex": 0,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -7426,7 +7363,6 @@
         "actualStart": "2026-04-22T08:00:00",
         "actualFinish": "2026-05-18T17:00:00",
         "parentTaskUid": 62,
-        "siblingIndex": 1,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -7519,7 +7455,6 @@
         "actualStart": "2026-05-19T08:00:00",
         "actualFinish": "2026-06-08T17:00:00",
         "parentTaskUid": 62,
-        "siblingIndex": 2,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -7612,7 +7547,6 @@
         "actualStart": "2026-06-09T08:00:00",
         "actualFinish": "2026-06-16T17:00:00",
         "parentTaskUid": 62,
-        "siblingIndex": 3,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -7705,7 +7639,6 @@
         "actualStart": "2026-06-17T08:00:00",
         "actualFinish": "2026-07-03T12:00:00",
         "parentTaskUid": 62,
-        "siblingIndex": 4,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -7802,7 +7735,6 @@
         "actualStart": "2026-07-03T12:00:00",
         "actualFinish": "2026-07-03T12:00:00",
         "parentTaskUid": 62,
-        "siblingIndex": 5,
         "grs": {
           "style": {
             "milestoneShape": "diamond",
@@ -7895,7 +7827,6 @@
         "actualStart": "2026-04-06T08:00:00",
         "actualFinish": "2026-07-03T12:00:00",
         "parentTaskUid": 46,
-        "siblingIndex": 4,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -7969,7 +7900,6 @@
         "actualStart": "2026-04-06T08:00:00",
         "actualFinish": "2026-04-21T17:00:00",
         "parentTaskUid": 69,
-        "siblingIndex": 0,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -8062,7 +7992,6 @@
         "actualStart": "2026-04-22T08:00:00",
         "actualFinish": "2026-05-18T17:00:00",
         "parentTaskUid": 69,
-        "siblingIndex": 1,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -8155,7 +8084,6 @@
         "actualStart": "2026-05-19T08:00:00",
         "actualFinish": "2026-06-08T17:00:00",
         "parentTaskUid": 69,
-        "siblingIndex": 2,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -8248,7 +8176,6 @@
         "actualStart": "2026-06-09T08:00:00",
         "actualFinish": "2026-06-16T17:00:00",
         "parentTaskUid": 69,
-        "siblingIndex": 3,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -8341,7 +8268,6 @@
         "actualStart": "2026-06-17T08:00:00",
         "actualFinish": "2026-07-03T12:00:00",
         "parentTaskUid": 69,
-        "siblingIndex": 4,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -8438,7 +8364,6 @@
         "actualStart": "2026-07-03T12:00:00",
         "actualFinish": "2026-07-03T12:00:00",
         "parentTaskUid": 69,
-        "siblingIndex": 5,
         "grs": {
           "style": {
             "milestoneShape": "diamond",
@@ -8531,7 +8456,6 @@
         "actualStart": "2026-07-03T13:00:00",
         "actualFinish": "2026-07-10T12:00:00",
         "parentTaskUid": 46,
-        "siblingIndex": 5,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -8658,7 +8582,6 @@
         "actualFinish": "2026-07-10T12:00:00",
         "deadline": "2026-06-29T17:00:00",
         "parentTaskUid": 46,
-        "siblingIndex": 6,
         "grs": {
           "style": {
             "milestoneShape": "diamond",
@@ -8750,7 +8673,6 @@
         "actualStop": "2026-12-04T09:55:00",
         "milestone": false,
         "actualStart": "2026-07-01T08:00:00",
-        "siblingIndex": 4,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -8824,7 +8746,6 @@
         "milestone": false,
         "actualStart": "2026-07-01T08:00:00",
         "parentTaskUid": 78,
-        "siblingIndex": 0,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -8898,7 +8819,6 @@
         "actualStart": "2026-09-10T08:00:00",
         "actualFinish": "2026-10-09T17:00:00",
         "parentTaskUid": 79,
-        "siblingIndex": 0,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -9002,7 +8922,6 @@
         "actualStart": "2026-09-17T08:00:00",
         "actualFinish": "2026-10-06T17:00:00",
         "parentTaskUid": 79,
-        "siblingIndex": 1,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -9095,7 +9014,6 @@
         "actualStart": "2026-10-13T08:00:00",
         "actualFinish": "2026-10-26T17:00:00",
         "parentTaskUid": 79,
-        "siblingIndex": 2,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -9199,7 +9117,6 @@
         "actualStart": "2026-10-13T08:00:00",
         "actualFinish": "2026-11-25T17:00:00",
         "parentTaskUid": 79,
-        "siblingIndex": 3,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -9303,7 +9220,6 @@
         "actualStart": "2026-07-01T08:00:00",
         "actualFinish": "2026-07-22T17:00:00",
         "parentTaskUid": 79,
-        "siblingIndex": 4,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -9400,7 +9316,6 @@
         "actualStart": "2026-07-23T08:00:00",
         "actualFinish": "2026-09-15T17:00:00",
         "parentTaskUid": 79,
-        "siblingIndex": 5,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -9504,7 +9419,6 @@
         "actualStart": "2026-08-25T08:00:00",
         "actualFinish": "2026-09-09T17:00:00",
         "parentTaskUid": 79,
-        "siblingIndex": 6,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -9597,7 +9511,6 @@
         "milestone": false,
         "actualStart": "2026-11-26T08:00:00",
         "parentTaskUid": 79,
-        "siblingIndex": 7,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -9688,7 +9601,6 @@
         "finish": "2026-12-22T17:00:00",
         "milestone": false,
         "parentTaskUid": 79,
-        "siblingIndex": 8,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -9801,7 +9713,6 @@
         "finish": "2026-12-22T17:00:00",
         "milestone": true,
         "parentTaskUid": 79,
-        "siblingIndex": 9,
         "grs": {
           "style": {
             "milestoneShape": "diamond",
@@ -9894,7 +9805,6 @@
         "milestone": false,
         "actualStart": "2026-07-01T08:00:00",
         "parentTaskUid": 78,
-        "siblingIndex": 1,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -9968,7 +9878,6 @@
         "actualStart": "2026-09-10T08:00:00",
         "actualFinish": "2026-10-09T17:00:00",
         "parentTaskUid": 90,
-        "siblingIndex": 0,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -10072,7 +9981,6 @@
         "actualStart": "2026-09-17T08:00:00",
         "actualFinish": "2026-10-06T17:00:00",
         "parentTaskUid": 90,
-        "siblingIndex": 1,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -10165,7 +10073,6 @@
         "actualStart": "2026-10-13T08:00:00",
         "actualFinish": "2026-10-26T17:00:00",
         "parentTaskUid": 90,
-        "siblingIndex": 2,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -10269,7 +10176,6 @@
         "actualStart": "2026-10-13T08:00:00",
         "actualFinish": "2026-11-17T17:00:00",
         "parentTaskUid": 90,
-        "siblingIndex": 3,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -10373,7 +10279,6 @@
         "actualStart": "2026-07-01T08:00:00",
         "actualFinish": "2026-07-22T17:00:00",
         "parentTaskUid": 90,
-        "siblingIndex": 4,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -10470,7 +10375,6 @@
         "actualStart": "2026-07-23T08:00:00",
         "actualFinish": "2026-09-07T17:00:00",
         "parentTaskUid": 90,
-        "siblingIndex": 5,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -10574,7 +10478,6 @@
         "actualStart": "2026-08-25T08:00:00",
         "actualFinish": "2026-09-09T17:00:00",
         "parentTaskUid": 90,
-        "siblingIndex": 6,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -10667,7 +10570,6 @@
         "milestone": false,
         "actualStart": "2026-11-18T08:00:00",
         "parentTaskUid": 90,
-        "siblingIndex": 7,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -10758,7 +10660,6 @@
         "finish": "2026-12-15T17:00:00",
         "milestone": false,
         "parentTaskUid": 90,
-        "siblingIndex": 8,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -10871,7 +10772,6 @@
         "finish": "2026-12-15T17:00:00",
         "milestone": true,
         "parentTaskUid": 90,
-        "siblingIndex": 9,
         "grs": {
           "style": {
             "milestoneShape": "diamond",
@@ -10964,7 +10864,6 @@
         "milestone": false,
         "actualStart": "2026-07-03T13:00:00",
         "parentTaskUid": 78,
-        "siblingIndex": 2,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -11038,7 +10937,6 @@
         "actualStart": "2026-09-10T08:00:00",
         "actualFinish": "2026-10-09T17:00:00",
         "parentTaskUid": 101,
-        "siblingIndex": 0,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -11142,7 +11040,6 @@
         "actualStart": "2026-09-17T08:00:00",
         "actualFinish": "2026-10-06T17:00:00",
         "parentTaskUid": 101,
-        "siblingIndex": 1,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -11235,7 +11132,6 @@
         "actualStart": "2026-10-13T08:00:00",
         "actualFinish": "2026-10-26T17:00:00",
         "parentTaskUid": 101,
-        "siblingIndex": 2,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -11339,7 +11235,6 @@
         "actualStart": "2026-10-13T08:00:00",
         "actualFinish": "2026-11-17T17:00:00",
         "parentTaskUid": 101,
-        "siblingIndex": 3,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -11443,7 +11338,6 @@
         "actualStart": "2026-07-03T13:00:00",
         "actualFinish": "2026-07-27T12:00:00",
         "parentTaskUid": 101,
-        "siblingIndex": 4,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -11540,7 +11434,6 @@
         "actualStart": "2026-07-27T13:00:00",
         "actualFinish": "2026-09-10T12:00:00",
         "parentTaskUid": 101,
-        "siblingIndex": 5,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -11644,7 +11537,6 @@
         "actualStart": "2026-08-27T13:00:00",
         "actualFinish": "2026-09-14T12:00:00",
         "parentTaskUid": 101,
-        "siblingIndex": 6,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -11737,7 +11629,6 @@
         "milestone": false,
         "actualStart": "2026-11-18T08:00:00",
         "parentTaskUid": 101,
-        "siblingIndex": 7,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -11828,7 +11719,6 @@
         "finish": "2026-12-15T17:00:00",
         "milestone": false,
         "parentTaskUid": 101,
-        "siblingIndex": 8,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -11941,7 +11831,6 @@
         "finish": "2026-12-15T17:00:00",
         "milestone": true,
         "parentTaskUid": 101,
-        "siblingIndex": 9,
         "grs": {
           "style": {
             "milestoneShape": "diamond",
@@ -12034,7 +11923,6 @@
         "milestone": false,
         "actualStart": "2026-07-03T13:00:00",
         "parentTaskUid": 78,
-        "siblingIndex": 3,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -12108,7 +11996,6 @@
         "actualStart": "2026-09-10T08:00:00",
         "actualFinish": "2026-10-09T17:00:00",
         "parentTaskUid": 112,
-        "siblingIndex": 0,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -12212,7 +12099,6 @@
         "actualStart": "2026-09-17T08:00:00",
         "actualFinish": "2026-10-06T17:00:00",
         "parentTaskUid": 112,
-        "siblingIndex": 1,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -12305,7 +12191,6 @@
         "actualStart": "2026-10-13T08:00:00",
         "actualFinish": "2026-10-26T17:00:00",
         "parentTaskUid": 112,
-        "siblingIndex": 2,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -12409,7 +12294,6 @@
         "actualStart": "2026-10-13T08:00:00",
         "actualFinish": "2026-11-17T17:00:00",
         "parentTaskUid": 112,
-        "siblingIndex": 3,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -12513,7 +12397,6 @@
         "actualStart": "2026-07-03T13:00:00",
         "actualFinish": "2026-07-27T12:00:00",
         "parentTaskUid": 112,
-        "siblingIndex": 4,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -12610,7 +12493,6 @@
         "actualStart": "2026-07-27T13:00:00",
         "actualFinish": "2026-09-10T12:00:00",
         "parentTaskUid": 112,
-        "siblingIndex": 5,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -12714,7 +12596,6 @@
         "actualStart": "2026-08-27T13:00:00",
         "actualFinish": "2026-09-14T12:00:00",
         "parentTaskUid": 112,
-        "siblingIndex": 6,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -12807,7 +12688,6 @@
         "milestone": false,
         "actualStart": "2026-11-18T08:00:00",
         "parentTaskUid": 112,
-        "siblingIndex": 7,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -12898,7 +12778,6 @@
         "finish": "2026-12-15T17:00:00",
         "milestone": false,
         "parentTaskUid": 112,
-        "siblingIndex": 8,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -13011,7 +12890,6 @@
         "finish": "2026-12-15T17:00:00",
         "milestone": true,
         "parentTaskUid": 112,
-        "siblingIndex": 9,
         "grs": {
           "style": {
             "milestoneShape": "diamond",
@@ -13103,7 +12981,6 @@
         "actualStop": "2026-12-01T11:45:00",
         "milestone": false,
         "actualStart": "2026-04-22T08:00:00",
-        "siblingIndex": 5,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -13177,7 +13054,6 @@
         "actualStart": "2026-04-22T08:00:00",
         "actualFinish": "2026-05-11T17:00:00",
         "parentTaskUid": 123,
-        "siblingIndex": 0,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -13270,7 +13146,6 @@
         "milestone": false,
         "actualStart": "2026-07-01T08:00:00",
         "parentTaskUid": 123,
-        "siblingIndex": 1,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -13344,7 +13219,6 @@
         "actualStart": "2026-07-01T08:00:00",
         "actualFinish": "2026-07-10T17:00:00",
         "parentTaskUid": 125,
-        "siblingIndex": 0,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -13448,7 +13322,6 @@
         "actualStart": "2026-10-13T08:00:00",
         "actualFinish": "2026-11-02T17:00:00",
         "parentTaskUid": 125,
-        "siblingIndex": 1,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -13563,7 +13436,6 @@
         "milestone": false,
         "actualStart": "2026-11-26T08:00:00",
         "parentTaskUid": 125,
-        "siblingIndex": 2,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -13678,7 +13550,6 @@
         "milestone": false,
         "actualStart": "2026-07-01T08:00:00",
         "parentTaskUid": 123,
-        "siblingIndex": 2,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -13752,7 +13623,6 @@
         "actualStart": "2026-07-01T08:00:00",
         "actualFinish": "2026-07-10T17:00:00",
         "parentTaskUid": 129,
-        "siblingIndex": 0,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -13856,7 +13726,6 @@
         "actualStart": "2026-10-13T08:00:00",
         "actualFinish": "2026-11-02T17:00:00",
         "parentTaskUid": 129,
-        "siblingIndex": 1,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -13971,7 +13840,6 @@
         "milestone": false,
         "actualStart": "2026-11-18T08:00:00",
         "parentTaskUid": 129,
-        "siblingIndex": 2,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -14086,7 +13954,6 @@
         "milestone": false,
         "actualStart": "2026-07-01T08:00:00",
         "parentTaskUid": 123,
-        "siblingIndex": 3,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -14160,7 +14027,6 @@
         "actualStart": "2026-07-01T08:00:00",
         "actualFinish": "2026-07-10T17:00:00",
         "parentTaskUid": 133,
-        "siblingIndex": 0,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -14264,7 +14130,6 @@
         "actualStart": "2026-10-13T08:00:00",
         "actualFinish": "2026-11-02T17:00:00",
         "parentTaskUid": 133,
-        "siblingIndex": 1,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -14379,7 +14244,6 @@
         "milestone": false,
         "actualStart": "2026-11-18T08:00:00",
         "parentTaskUid": 133,
-        "siblingIndex": 2,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -14494,7 +14358,6 @@
         "milestone": false,
         "actualStart": "2026-07-03T13:00:00",
         "parentTaskUid": 123,
-        "siblingIndex": 4,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -14568,7 +14431,6 @@
         "actualStart": "2026-07-03T13:00:00",
         "actualFinish": "2026-07-15T12:00:00",
         "parentTaskUid": 137,
-        "siblingIndex": 0,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -14672,7 +14534,6 @@
         "actualStart": "2026-10-13T08:00:00",
         "actualFinish": "2026-11-02T17:00:00",
         "parentTaskUid": 137,
-        "siblingIndex": 1,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -14787,7 +14648,6 @@
         "milestone": false,
         "actualStart": "2026-11-18T08:00:00",
         "parentTaskUid": 137,
-        "siblingIndex": 2,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -14902,7 +14762,6 @@
         "milestone": false,
         "actualStart": "2026-07-03T13:00:00",
         "parentTaskUid": 123,
-        "siblingIndex": 5,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -14976,7 +14835,6 @@
         "actualStart": "2026-07-03T13:00:00",
         "actualFinish": "2026-07-15T12:00:00",
         "parentTaskUid": 141,
-        "siblingIndex": 0,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -15080,7 +14938,6 @@
         "actualStart": "2026-10-13T08:00:00",
         "actualFinish": "2026-11-02T17:00:00",
         "parentTaskUid": 141,
-        "siblingIndex": 1,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -15195,7 +15052,6 @@
         "milestone": false,
         "actualStart": "2026-11-18T08:00:00",
         "parentTaskUid": 141,
-        "siblingIndex": 2,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -15310,7 +15166,6 @@
         "milestone": false,
         "actualStart": "2026-07-01T08:00:00",
         "parentTaskUid": 123,
-        "siblingIndex": 6,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -15384,7 +15239,6 @@
         "actualStart": "2026-07-01T08:00:00",
         "actualFinish": "2026-07-10T17:00:00",
         "parentTaskUid": 145,
-        "siblingIndex": 0,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -15488,7 +15342,6 @@
         "actualStart": "2026-10-13T08:00:00",
         "actualFinish": "2026-11-02T17:00:00",
         "parentTaskUid": 145,
-        "siblingIndex": 1,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -15603,7 +15456,6 @@
         "milestone": false,
         "actualStart": "2026-11-26T08:00:00",
         "parentTaskUid": 145,
-        "siblingIndex": 2,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -15716,7 +15568,6 @@
         "finish": "2026-12-07T17:00:00",
         "milestone": true,
         "parentTaskUid": 123,
-        "siblingIndex": 7,
         "grs": {
           "style": {
             "milestoneShape": "diamond",
@@ -15863,7 +15714,6 @@
         "actualStop": "2026-12-09T17:00:00",
         "milestone": false,
         "actualStart": "2026-03-25T08:00:00",
-        "siblingIndex": 6,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -15937,7 +15787,6 @@
         "actualStart": "2026-03-25T08:00:00",
         "actualFinish": "2026-04-09T17:00:00",
         "parentTaskUid": 150,
-        "siblingIndex": 0,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -16030,7 +15879,6 @@
         "actualStart": "2026-07-02T08:00:00",
         "actualFinish": "2026-07-30T17:00:00",
         "parentTaskUid": 150,
-        "siblingIndex": 1,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -16134,7 +15982,6 @@
         "actualStart": "2026-04-10T08:00:00",
         "actualFinish": "2026-08-12T17:00:00",
         "parentTaskUid": 150,
-        "siblingIndex": 2,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -16208,7 +16055,6 @@
         "actualStart": "2026-04-10T08:00:00",
         "actualFinish": "2026-04-23T17:00:00",
         "parentTaskUid": 153,
-        "siblingIndex": 0,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -16312,7 +16158,6 @@
         "actualStart": "2026-07-31T08:00:00",
         "actualFinish": "2026-08-12T17:00:00",
         "parentTaskUid": 153,
-        "siblingIndex": 1,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -16416,7 +16261,6 @@
         "actualStart": "2026-04-10T08:00:00",
         "actualFinish": "2026-08-12T17:00:00",
         "parentTaskUid": 150,
-        "siblingIndex": 3,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -16490,7 +16334,6 @@
         "actualStart": "2026-04-10T08:00:00",
         "actualFinish": "2026-04-23T17:00:00",
         "parentTaskUid": 156,
-        "siblingIndex": 0,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -16594,7 +16437,6 @@
         "actualStart": "2026-07-31T08:00:00",
         "actualFinish": "2026-08-12T17:00:00",
         "parentTaskUid": 156,
-        "siblingIndex": 1,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -16698,7 +16540,6 @@
         "actualStart": "2026-04-10T08:00:00",
         "actualFinish": "2026-08-12T17:00:00",
         "parentTaskUid": 150,
-        "siblingIndex": 4,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -16772,7 +16613,6 @@
         "actualStart": "2026-04-10T08:00:00",
         "actualFinish": "2026-04-23T17:00:00",
         "parentTaskUid": 159,
-        "siblingIndex": 0,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -16876,7 +16716,6 @@
         "actualStart": "2026-07-31T08:00:00",
         "actualFinish": "2026-08-12T17:00:00",
         "parentTaskUid": 159,
-        "siblingIndex": 1,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -16980,7 +16819,6 @@
         "actualStart": "2026-08-17T08:00:00",
         "actualFinish": "2026-09-09T17:00:00",
         "parentTaskUid": 150,
-        "siblingIndex": 5,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -17054,7 +16892,6 @@
         "actualStart": "2026-08-17T08:00:00",
         "actualFinish": "2026-08-28T17:00:00",
         "parentTaskUid": 162,
-        "siblingIndex": 0,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -17169,7 +17006,6 @@
         "actualStart": "2026-08-31T08:00:00",
         "actualFinish": "2026-09-09T17:00:00",
         "parentTaskUid": 162,
-        "siblingIndex": 1,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -17273,7 +17109,6 @@
         "actualStart": "2026-08-17T08:00:00",
         "actualFinish": "2026-09-09T17:00:00",
         "parentTaskUid": 150,
-        "siblingIndex": 6,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -17347,7 +17182,6 @@
         "actualStart": "2026-08-17T08:00:00",
         "actualFinish": "2026-08-28T17:00:00",
         "parentTaskUid": 165,
-        "siblingIndex": 0,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -17462,7 +17296,6 @@
         "actualStart": "2026-08-31T08:00:00",
         "actualFinish": "2026-09-09T17:00:00",
         "parentTaskUid": 165,
-        "siblingIndex": 1,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -17566,7 +17399,6 @@
         "actualStart": "2026-08-17T08:00:00",
         "actualFinish": "2026-09-09T17:00:00",
         "parentTaskUid": 150,
-        "siblingIndex": 7,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -17640,7 +17472,6 @@
         "actualStart": "2026-08-17T08:00:00",
         "actualFinish": "2026-08-28T17:00:00",
         "parentTaskUid": 168,
-        "siblingIndex": 0,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -17755,7 +17586,6 @@
         "actualStart": "2026-08-31T08:00:00",
         "actualFinish": "2026-09-09T17:00:00",
         "parentTaskUid": 168,
-        "siblingIndex": 1,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -17859,7 +17689,6 @@
         "actualStart": "2026-09-10T08:00:00",
         "actualFinish": "2026-10-07T17:00:00",
         "parentTaskUid": 150,
-        "siblingIndex": 8,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -17933,7 +17762,6 @@
         "actualStart": "2026-09-10T08:00:00",
         "actualFinish": "2026-09-25T17:00:00",
         "parentTaskUid": 171,
-        "siblingIndex": 0,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -18048,7 +17876,6 @@
         "actualStart": "2026-09-28T08:00:00",
         "actualFinish": "2026-10-07T17:00:00",
         "parentTaskUid": 171,
-        "siblingIndex": 1,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -18153,7 +17980,6 @@
         "actualFinish": "2026-07-10T17:00:00",
         "notes": "品目マスタは初回品質チェックの結果、追加のクレンジングが必要となった。",
         "parentTaskUid": 150,
-        "siblingIndex": 9,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -18268,7 +18094,6 @@
         "actualStart": "2026-04-10T08:00:00",
         "actualFinish": "2026-04-23T17:00:00",
         "parentTaskUid": 150,
-        "siblingIndex": 10,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -18361,7 +18186,6 @@
         "actualStart": "2026-10-08T08:00:00",
         "actualFinish": "2026-10-26T17:00:00",
         "parentTaskUid": 150,
-        "siblingIndex": 11,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -18496,7 +18320,6 @@
         "finish": "2027-02-09T17:00:00",
         "milestone": false,
         "parentTaskUid": 150,
-        "siblingIndex": 12,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -18598,7 +18421,6 @@
         "finish": "2027-07-08T17:00:00",
         "milestone": false,
         "parentTaskUid": 150,
-        "siblingIndex": 13,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -18711,7 +18533,6 @@
         "finish": "2027-07-27T17:00:00",
         "milestone": false,
         "parentTaskUid": 150,
-        "siblingIndex": 14,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -18813,7 +18634,6 @@
         "finish": "2027-07-27T17:00:00",
         "milestone": true,
         "parentTaskUid": 150,
-        "siblingIndex": 15,
         "grs": {
           "style": {
             "milestoneShape": "diamond",
@@ -18905,7 +18725,6 @@
         "actualStop": "2026-09-15T13:45:00",
         "milestone": false,
         "actualStart": "2026-07-10T13:00:00",
-        "siblingIndex": 7,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -18979,7 +18798,6 @@
         "milestone": false,
         "actualStart": "2026-07-10T13:00:00",
         "parentTaskUid": 181,
-        "siblingIndex": 0,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -19053,7 +18871,6 @@
         "actualStart": "2026-07-10T13:00:00",
         "actualFinish": "2026-07-29T12:00:00",
         "parentTaskUid": 182,
-        "siblingIndex": 0,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -19146,7 +18963,6 @@
         "actualStart": "2026-07-29T13:00:00",
         "actualFinish": "2026-09-14T12:00:00",
         "parentTaskUid": 182,
-        "siblingIndex": 1,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -19239,7 +19055,6 @@
         "actualStart": "2026-10-27T08:00:00",
         "actualFinish": "2026-11-10T17:00:00",
         "parentTaskUid": 182,
-        "siblingIndex": 2,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -19341,7 +19156,6 @@
         "finish": "2027-01-26T17:00:00",
         "milestone": false,
         "parentTaskUid": 182,
-        "siblingIndex": 3,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -19498,7 +19312,6 @@
         "finish": "2027-02-09T17:00:00",
         "milestone": false,
         "parentTaskUid": 182,
-        "siblingIndex": 4,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -19589,7 +19402,6 @@
         "finish": "2027-03-09T17:00:00",
         "milestone": false,
         "parentTaskUid": 182,
-        "siblingIndex": 5,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -19691,7 +19503,6 @@
         "finish": "2027-03-11T17:00:00",
         "milestone": false,
         "parentTaskUid": 182,
-        "siblingIndex": 6,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -19782,7 +19593,6 @@
         "finish": "2027-04-02T17:00:00",
         "milestone": false,
         "parentTaskUid": 182,
-        "siblingIndex": 7,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -19884,7 +19694,6 @@
         "finish": "2027-04-02T17:00:00",
         "milestone": true,
         "parentTaskUid": 182,
-        "siblingIndex": 8,
         "grs": {
           "style": {
             "milestoneShape": "diamond",
@@ -19975,7 +19784,6 @@
         "finish": "2027-05-31T17:00:00",
         "milestone": false,
         "parentTaskUid": 181,
-        "siblingIndex": 1,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -20047,7 +19855,6 @@
         "finish": "2027-02-12T17:00:00",
         "milestone": false,
         "parentTaskUid": 192,
-        "siblingIndex": 0,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -20138,7 +19945,6 @@
         "finish": "2027-04-23T17:00:00",
         "milestone": false,
         "parentTaskUid": 192,
-        "siblingIndex": 1,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -20240,7 +20046,6 @@
         "finish": "2027-05-13T17:00:00",
         "milestone": false,
         "parentTaskUid": 192,
-        "siblingIndex": 2,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -20331,7 +20136,6 @@
         "finish": "2027-04-20T17:00:00",
         "milestone": false,
         "parentTaskUid": 192,
-        "siblingIndex": 3,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -20422,7 +20226,6 @@
         "finish": "2027-05-10T17:00:00",
         "milestone": false,
         "parentTaskUid": 192,
-        "siblingIndex": 4,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -20513,7 +20316,6 @@
         "finish": "2027-05-31T17:00:00",
         "milestone": false,
         "parentTaskUid": 192,
-        "siblingIndex": 5,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -20604,7 +20406,6 @@
         "finish": "2027-05-31T17:00:00",
         "milestone": true,
         "parentTaskUid": 192,
-        "siblingIndex": 6,
         "grs": {
           "style": {
             "milestoneShape": "diamond",
@@ -20708,7 +20509,6 @@
         "milestone": false,
         "actualStart": "2026-07-29T13:00:00",
         "parentTaskUid": 181,
-        "siblingIndex": 2,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -20782,7 +20582,6 @@
         "actualStart": "2026-07-29T13:00:00",
         "actualFinish": "2026-08-17T12:00:00",
         "parentTaskUid": 200,
-        "siblingIndex": 0,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -20873,7 +20672,6 @@
         "finish": "2027-04-20T17:00:00",
         "milestone": false,
         "parentTaskUid": 200,
-        "siblingIndex": 1,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -20975,7 +20773,6 @@
         "finish": "2027-05-10T17:00:00",
         "milestone": false,
         "parentTaskUid": 200,
-        "siblingIndex": 2,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -21066,7 +20863,6 @@
         "finish": "2027-06-28T17:00:00",
         "milestone": false,
         "parentTaskUid": 200,
-        "siblingIndex": 3,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -21168,7 +20964,6 @@
         "finish": "2027-07-01T17:00:00",
         "milestone": false,
         "parentTaskUid": 200,
-        "siblingIndex": 4,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -21259,7 +21054,6 @@
         "finish": "2027-07-30T17:00:00",
         "milestone": false,
         "parentTaskUid": 200,
-        "siblingIndex": 5,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -21362,7 +21156,6 @@
         "milestone": true,
         "deadline": "2027-07-07T17:00:00",
         "parentTaskUid": 200,
-        "siblingIndex": 6,
         "grs": {
           "style": {
             "milestoneShape": "diamond",
@@ -21454,7 +21247,6 @@
         "actualStop": "2026-09-01T14:45:00",
         "milestone": false,
         "actualStart": "2026-03-25T08:00:00",
-        "siblingIndex": 8,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -21528,7 +21320,6 @@
         "actualStart": "2026-06-09T08:00:00",
         "actualFinish": "2026-07-06T17:00:00",
         "parentTaskUid": 208,
-        "siblingIndex": 0,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -21632,7 +21423,6 @@
         "actualStart": "2026-03-25T08:00:00",
         "actualFinish": "2026-04-07T17:00:00",
         "parentTaskUid": 208,
-        "siblingIndex": 1,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -21725,7 +21515,6 @@
         "actualStart": "2026-04-08T08:00:00",
         "actualFinish": "2026-04-21T17:00:00",
         "parentTaskUid": 208,
-        "siblingIndex": 2,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -21818,7 +21607,6 @@
         "actualStart": "2026-04-22T08:00:00",
         "actualFinish": "2026-05-25T17:00:00",
         "parentTaskUid": 208,
-        "siblingIndex": 3,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -21911,7 +21699,6 @@
         "actualStart": "2026-07-22T08:00:00",
         "actualFinish": "2026-08-21T17:00:00",
         "parentTaskUid": 208,
-        "siblingIndex": 4,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -22004,7 +21791,6 @@
         "actualStart": "2026-10-22T08:00:00",
         "actualFinish": "2026-11-19T17:00:00",
         "parentTaskUid": 208,
-        "siblingIndex": 5,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -22095,7 +21881,6 @@
         "finish": "2027-02-22T17:00:00",
         "milestone": false,
         "parentTaskUid": 208,
-        "siblingIndex": 6,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -22188,7 +21973,6 @@
         "actualStart": "2026-07-07T08:00:00",
         "actualFinish": "2026-07-23T17:00:00",
         "parentTaskUid": 208,
-        "siblingIndex": 7,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -22279,7 +22063,6 @@
         "finish": "2026-12-22T17:00:00",
         "milestone": false,
         "parentTaskUid": 208,
-        "siblingIndex": 8,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -22381,7 +22164,6 @@
         "finish": "2026-12-15T17:00:00",
         "milestone": false,
         "parentTaskUid": 208,
-        "siblingIndex": 9,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -22483,7 +22265,6 @@
         "finish": "2026-12-15T17:00:00",
         "milestone": false,
         "parentTaskUid": 208,
-        "siblingIndex": 10,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -22585,7 +22366,6 @@
         "finish": "2026-12-15T17:00:00",
         "milestone": false,
         "parentTaskUid": 208,
-        "siblingIndex": 11,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -22687,7 +22467,6 @@
         "finish": "2027-01-14T17:00:00",
         "milestone": false,
         "parentTaskUid": 208,
-        "siblingIndex": 12,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -22811,7 +22590,6 @@
         "finish": "2027-01-28T17:00:00",
         "milestone": false,
         "parentTaskUid": 208,
-        "siblingIndex": 13,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -22902,7 +22680,6 @@
         "finish": "2027-02-12T17:00:00",
         "milestone": false,
         "parentTaskUid": 208,
-        "siblingIndex": 14,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -22993,7 +22770,6 @@
         "finish": "2027-03-01T17:00:00",
         "milestone": false,
         "parentTaskUid": 208,
-        "siblingIndex": 15,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -23084,7 +22860,6 @@
         "finish": "2027-03-11T17:00:00",
         "milestone": false,
         "parentTaskUid": 208,
-        "siblingIndex": 16,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -23175,7 +22950,6 @@
         "finish": "2027-03-11T17:00:00",
         "milestone": true,
         "parentTaskUid": 208,
-        "siblingIndex": 17,
         "grs": {
           "style": {
             "milestoneShape": "diamond",
@@ -23265,7 +23039,6 @@
         "start": "2027-04-05T08:00:00",
         "finish": "2027-09-29T17:00:00",
         "milestone": false,
-        "siblingIndex": 9,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -23337,7 +23110,6 @@
         "finish": "2027-05-06T17:00:00",
         "milestone": false,
         "parentTaskUid": 227,
-        "siblingIndex": 0,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -23428,7 +23200,6 @@
         "finish": "2027-07-12T17:00:00",
         "milestone": false,
         "parentTaskUid": 227,
-        "siblingIndex": 1,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -23530,7 +23301,6 @@
         "finish": "2027-08-02T17:00:00",
         "milestone": false,
         "parentTaskUid": 227,
-        "siblingIndex": 2,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -23632,7 +23402,6 @@
         "finish": "2027-08-05T17:00:00",
         "milestone": false,
         "parentTaskUid": 227,
-        "siblingIndex": 3,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -23745,7 +23514,6 @@
         "finish": "2027-08-09T17:00:00",
         "milestone": false,
         "parentTaskUid": 227,
-        "siblingIndex": 4,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -23836,7 +23604,6 @@
         "finish": "2027-08-12T17:00:00",
         "milestone": false,
         "parentTaskUid": 227,
-        "siblingIndex": 5,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -23927,7 +23694,6 @@
         "finish": "2027-08-14T17:00:00",
         "milestone": false,
         "parentTaskUid": 227,
-        "siblingIndex": 6,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -24018,7 +23784,6 @@
         "finish": "2027-08-16T17:00:00",
         "milestone": false,
         "parentTaskUid": 227,
-        "siblingIndex": 7,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -24110,7 +23875,6 @@
         "milestone": true,
         "deadline": "2027-07-22T17:00:00",
         "parentTaskUid": 227,
-        "siblingIndex": 8,
         "grs": {
           "style": {
             "milestoneShape": "diamond",
@@ -24201,7 +23965,6 @@
         "finish": "2027-09-29T17:00:00",
         "milestone": false,
         "parentTaskUid": 227,
-        "siblingIndex": 9,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -24291,7 +24054,6 @@
         "start": "2027-08-17T08:00:00",
         "finish": "2027-11-30T17:00:00",
         "milestone": false,
-        "siblingIndex": 10,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -24363,7 +24125,6 @@
         "finish": "2027-09-06T17:00:00",
         "milestone": false,
         "parentTaskUid": 238,
-        "siblingIndex": 0,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -24454,7 +24215,6 @@
         "finish": "2027-10-03T17:00:00",
         "milestone": false,
         "parentTaskUid": 238,
-        "siblingIndex": 1,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -24556,7 +24316,6 @@
         "finish": "2027-10-06T17:00:00",
         "milestone": false,
         "parentTaskUid": 238,
-        "siblingIndex": 2,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -24647,7 +24406,6 @@
         "finish": "2027-10-08T17:00:00",
         "milestone": false,
         "parentTaskUid": 238,
-        "siblingIndex": 3,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -24738,7 +24496,6 @@
         "finish": "2027-10-12T17:00:00",
         "milestone": false,
         "parentTaskUid": 238,
-        "siblingIndex": 4,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -24829,7 +24586,6 @@
         "finish": "2027-10-14T17:00:00",
         "milestone": false,
         "parentTaskUid": 238,
-        "siblingIndex": 5,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -24920,7 +24676,6 @@
         "finish": "2027-10-15T17:00:00",
         "milestone": false,
         "parentTaskUid": 238,
-        "siblingIndex": 6,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -25012,7 +24767,6 @@
         "milestone": true,
         "deadline": "2027-09-24T17:00:00",
         "parentTaskUid": 238,
-        "siblingIndex": 7,
         "grs": {
           "style": {
             "milestoneShape": "diamond",
@@ -25103,7 +24857,6 @@
         "finish": "2027-11-30T17:00:00",
         "milestone": false,
         "parentTaskUid": 238,
-        "siblingIndex": 8,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -25193,7 +24946,6 @@
         "start": "2027-08-18T08:00:00",
         "finish": "2028-02-02T17:00:00",
         "milestone": false,
-        "siblingIndex": 11,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -25265,7 +25017,6 @@
         "finish": "2027-12-21T17:00:00",
         "milestone": false,
         "parentTaskUid": 248,
-        "siblingIndex": 0,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -25356,7 +25107,6 @@
         "finish": "2028-01-25T17:00:00",
         "milestone": false,
         "parentTaskUid": 248,
-        "siblingIndex": 1,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -25447,7 +25197,6 @@
         "finish": "2027-11-30T17:00:00",
         "milestone": false,
         "parentTaskUid": 248,
-        "siblingIndex": 2,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -25539,7 +25288,6 @@
         "milestone": false,
         "notes": "旧システムは第 2 波の本番稼働まで並行稼働する。稼働開始マイルストーンとの SF(開始-終了)関係で表現している。",
         "parentTaskUid": 248,
-        "siblingIndex": 3,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -25631,7 +25379,6 @@
         "milestone": false,
         "notes": "旧システムの保守契約解除に伴う返戻金をマイナス費用として計上。",
         "parentTaskUid": 248,
-        "siblingIndex": 4,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -25733,7 +25480,6 @@
         "finish": "2028-02-01T17:00:00",
         "milestone": false,
         "parentTaskUid": 248,
-        "siblingIndex": 5,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -25824,7 +25570,6 @@
         "finish": "2028-02-02T17:00:00",
         "milestone": false,
         "parentTaskUid": 248,
-        "siblingIndex": 6,
         "grs": {
           "style": {
             "taskShape": "rectangle",
@@ -25926,7 +25671,6 @@
         "finish": "2028-02-02T17:00:00",
         "milestone": true,
         "parentTaskUid": 248,
-        "siblingIndex": 7,
         "grs": {
           "style": {
             "milestoneShape": "diamond",
@@ -46932,11 +46676,135 @@
         }
       }
     ],
+    "taskGroupTree": [
+      {
+        "taskGroupId": "00000000-0000-4000-8000-000000000001",
+        "children": [
+          {
+            "taskGroupId": "00000000-0000-4000-8000-000000000006"
+          }
+        ]
+      },
+      {
+        "taskGroupId": "00000000-0000-4000-8000-000000000010"
+      },
+      {
+        "taskGroupId": "00000000-0000-4000-8000-00000000001c"
+      },
+      {
+        "taskGroupId": "00000000-0000-4000-8000-00000000002e",
+        "children": [
+          {
+            "taskGroupId": "00000000-0000-4000-8000-000000000030"
+          },
+          {
+            "taskGroupId": "00000000-0000-4000-8000-000000000037"
+          },
+          {
+            "taskGroupId": "00000000-0000-4000-8000-00000000003e"
+          },
+          {
+            "taskGroupId": "00000000-0000-4000-8000-000000000045"
+          }
+        ]
+      },
+      {
+        "taskGroupId": "00000000-0000-4000-8000-00000000004e",
+        "children": [
+          {
+            "taskGroupId": "00000000-0000-4000-8000-00000000004f"
+          },
+          {
+            "taskGroupId": "00000000-0000-4000-8000-00000000005a"
+          },
+          {
+            "taskGroupId": "00000000-0000-4000-8000-000000000065"
+          },
+          {
+            "taskGroupId": "00000000-0000-4000-8000-000000000070"
+          }
+        ]
+      },
+      {
+        "taskGroupId": "00000000-0000-4000-8000-00000000007b",
+        "children": [
+          {
+            "taskGroupId": "00000000-0000-4000-8000-00000000007d"
+          },
+          {
+            "taskGroupId": "00000000-0000-4000-8000-000000000081"
+          },
+          {
+            "taskGroupId": "00000000-0000-4000-8000-000000000085"
+          },
+          {
+            "taskGroupId": "00000000-0000-4000-8000-000000000089"
+          },
+          {
+            "taskGroupId": "00000000-0000-4000-8000-00000000008d"
+          },
+          {
+            "taskGroupId": "00000000-0000-4000-8000-000000000091"
+          }
+        ]
+      },
+      {
+        "taskGroupId": "00000000-0000-4000-8000-000000000096",
+        "children": [
+          {
+            "taskGroupId": "00000000-0000-4000-8000-000000000099"
+          },
+          {
+            "taskGroupId": "00000000-0000-4000-8000-00000000009c"
+          },
+          {
+            "taskGroupId": "00000000-0000-4000-8000-00000000009f"
+          },
+          {
+            "taskGroupId": "00000000-0000-4000-8000-0000000000a2"
+          },
+          {
+            "taskGroupId": "00000000-0000-4000-8000-0000000000a5"
+          },
+          {
+            "taskGroupId": "00000000-0000-4000-8000-0000000000a8"
+          },
+          {
+            "taskGroupId": "00000000-0000-4000-8000-0000000000ab"
+          }
+        ]
+      },
+      {
+        "taskGroupId": "00000000-0000-4000-8000-0000000000b5",
+        "children": [
+          {
+            "taskGroupId": "00000000-0000-4000-8000-0000000000b6"
+          },
+          {
+            "taskGroupId": "00000000-0000-4000-8000-0000000000c0"
+          },
+          {
+            "taskGroupId": "00000000-0000-4000-8000-0000000000c8"
+          }
+        ]
+      },
+      {
+        "taskGroupId": "00000000-0000-4000-8000-0000000000d0"
+      },
+      {
+        "taskGroupId": "00000000-0000-4000-8000-0000000000e3"
+      },
+      {
+        "taskGroupId": "00000000-0000-4000-8000-0000000000ee"
+      },
+      {
+        "taskGroupId": "00000000-0000-4000-8000-0000000000f8"
+      }
+    ],
     "taskGroups": [
       {
         "id": "00000000-0000-4000-8000-000000000001",
         "name": "1. プログラム管理",
-        "siblingIndex": 0,
         "style": {
           "color": {
             "type": "theme"
@@ -46947,8 +46815,6 @@
       {
         "id": "00000000-0000-4000-8000-000000000006",
         "name": "1.5 ステアリングコミッティ",
-        "parentTaskGroupId": "00000000-0000-4000-8000-000000000001",
-        "siblingIndex": 0,
         "style": {
           "color": {
             "type": "theme"
@@ -46959,7 +46825,6 @@
       {
         "id": "00000000-0000-4000-8000-000000000010",
         "name": "2. プログラム構想・立ち上げ",
-        "siblingIndex": 1,
         "style": {
           "color": {
             "type": "theme"
@@ -46970,7 +46835,6 @@
       {
         "id": "00000000-0000-4000-8000-00000000001c",
         "name": "3. 技術基盤・インフラ",
-        "siblingIndex": 2,
         "style": {
           "color": {
             "type": "theme"
@@ -46981,7 +46845,6 @@
       {
         "id": "00000000-0000-4000-8000-00000000002e",
         "name": "4. 業務設計(ブループリント)",
-        "siblingIndex": 3,
         "style": {
           "color": {
             "type": "theme"
@@ -46992,8 +46855,6 @@
       {
         "id": "00000000-0000-4000-8000-000000000030",
         "name": "業務設計 - 財務・管理会計",
-        "parentTaskGroupId": "00000000-0000-4000-8000-00000000002e",
-        "siblingIndex": 0,
         "style": {
           "color": {
             "type": "theme"
@@ -47004,8 +46865,6 @@
       {
         "id": "00000000-0000-4000-8000-000000000037",
         "name": "業務設計 - 購買・在庫管理",
-        "parentTaskGroupId": "00000000-0000-4000-8000-00000000002e",
-        "siblingIndex": 1,
         "style": {
           "color": {
             "type": "theme"
@@ -47016,8 +46875,6 @@
       {
         "id": "00000000-0000-4000-8000-00000000003e",
         "name": "業務設計 - 生産管理",
-        "parentTaskGroupId": "00000000-0000-4000-8000-00000000002e",
-        "siblingIndex": 2,
         "style": {
           "color": {
             "type": "theme"
@@ -47028,8 +46885,6 @@
       {
         "id": "00000000-0000-4000-8000-000000000045",
         "name": "業務設計 - 販売・物流",
-        "parentTaskGroupId": "00000000-0000-4000-8000-00000000002e",
-        "siblingIndex": 3,
         "style": {
           "color": {
             "type": "theme"
@@ -47040,7 +46895,6 @@
       {
         "id": "00000000-0000-4000-8000-00000000004e",
         "name": "5. 構築(リアライゼーション)",
-        "siblingIndex": 4,
         "style": {
           "color": {
             "type": "theme"
@@ -47051,8 +46905,6 @@
       {
         "id": "00000000-0000-4000-8000-00000000004f",
         "name": "構築 - 財務・管理会計",
-        "parentTaskGroupId": "00000000-0000-4000-8000-00000000004e",
-        "siblingIndex": 0,
         "style": {
           "color": {
             "type": "theme"
@@ -47063,8 +46915,6 @@
       {
         "id": "00000000-0000-4000-8000-00000000005a",
         "name": "構築 - 購買・在庫管理",
-        "parentTaskGroupId": "00000000-0000-4000-8000-00000000004e",
-        "siblingIndex": 1,
         "style": {
           "color": {
             "type": "theme"
@@ -47075,8 +46925,6 @@
       {
         "id": "00000000-0000-4000-8000-000000000065",
         "name": "構築 - 生産管理",
-        "parentTaskGroupId": "00000000-0000-4000-8000-00000000004e",
-        "siblingIndex": 2,
         "style": {
           "color": {
             "type": "theme"
@@ -47087,8 +46935,6 @@
       {
         "id": "00000000-0000-4000-8000-000000000070",
         "name": "構築 - 販売・物流",
-        "parentTaskGroupId": "00000000-0000-4000-8000-00000000004e",
-        "siblingIndex": 3,
         "style": {
           "color": {
             "type": "theme"
@@ -47099,7 +46945,6 @@
       {
         "id": "00000000-0000-4000-8000-00000000007b",
         "name": "6. インターフェース・連携",
-        "siblingIndex": 5,
         "style": {
           "color": {
             "type": "theme"
@@ -47110,8 +46955,6 @@
       {
         "id": "00000000-0000-4000-8000-00000000007d",
         "name": "銀行決済 連携",
-        "parentTaskGroupId": "00000000-0000-4000-8000-00000000007b",
-        "siblingIndex": 0,
         "style": {
           "color": {
             "type": "theme"
@@ -47122,8 +46965,6 @@
       {
         "id": "00000000-0000-4000-8000-000000000081",
         "name": "仕入先 EDI 連携",
-        "parentTaskGroupId": "00000000-0000-4000-8000-00000000007b",
-        "siblingIndex": 1,
         "style": {
           "color": {
             "type": "theme"
@@ -47134,8 +46975,6 @@
       {
         "id": "00000000-0000-4000-8000-000000000085",
         "name": "倉庫管理(WMS) 連携",
-        "parentTaskGroupId": "00000000-0000-4000-8000-00000000007b",
-        "siblingIndex": 2,
         "style": {
           "color": {
             "type": "theme"
@@ -47146,8 +46985,6 @@
       {
         "id": "00000000-0000-4000-8000-000000000089",
         "name": "製造実行(MES) 連携",
-        "parentTaskGroupId": "00000000-0000-4000-8000-00000000007b",
-        "siblingIndex": 3,
         "style": {
           "color": {
             "type": "theme"
@@ -47158,8 +46995,6 @@
       {
         "id": "00000000-0000-4000-8000-00000000008d",
         "name": "CRM 連携",
-        "parentTaskGroupId": "00000000-0000-4000-8000-00000000007b",
-        "siblingIndex": 4,
         "style": {
           "color": {
             "type": "theme"
@@ -47170,8 +47005,6 @@
       {
         "id": "00000000-0000-4000-8000-000000000091",
         "name": "BI・連結会計 連携",
-        "parentTaskGroupId": "00000000-0000-4000-8000-00000000007b",
-        "siblingIndex": 5,
         "style": {
           "color": {
             "type": "theme"
@@ -47182,7 +47015,6 @@
       {
         "id": "00000000-0000-4000-8000-000000000096",
         "name": "7. データ移行",
-        "siblingIndex": 6,
         "style": {
           "color": {
             "type": "theme"
@@ -47193,8 +47025,6 @@
       {
         "id": "00000000-0000-4000-8000-000000000099",
         "name": "移行対象 - 得意先マスタ",
-        "parentTaskGroupId": "00000000-0000-4000-8000-000000000096",
-        "siblingIndex": 0,
         "style": {
           "color": {
             "type": "theme"
@@ -47205,8 +47035,6 @@
       {
         "id": "00000000-0000-4000-8000-00000000009c",
         "name": "移行対象 - 仕入先マスタ",
-        "parentTaskGroupId": "00000000-0000-4000-8000-000000000096",
-        "siblingIndex": 1,
         "style": {
           "color": {
             "type": "theme"
@@ -47217,8 +47045,6 @@
       {
         "id": "00000000-0000-4000-8000-00000000009f",
         "name": "移行対象 - 品目マスタ",
-        "parentTaskGroupId": "00000000-0000-4000-8000-000000000096",
-        "siblingIndex": 2,
         "style": {
           "color": {
             "type": "theme"
@@ -47229,8 +47055,6 @@
       {
         "id": "00000000-0000-4000-8000-0000000000a2",
         "name": "移行対象 - 部品表・工順",
-        "parentTaskGroupId": "00000000-0000-4000-8000-000000000096",
-        "siblingIndex": 3,
         "style": {
           "color": {
             "type": "theme"
@@ -47241,8 +47065,6 @@
       {
         "id": "00000000-0000-4000-8000-0000000000a5",
         "name": "移行対象 - 未処理 受発注データ",
-        "parentTaskGroupId": "00000000-0000-4000-8000-000000000096",
-        "siblingIndex": 4,
         "style": {
           "color": {
             "type": "theme"
@@ -47253,8 +47075,6 @@
       {
         "id": "00000000-0000-4000-8000-0000000000a8",
         "name": "移行対象 - 総勘定元帳 残高",
-        "parentTaskGroupId": "00000000-0000-4000-8000-000000000096",
-        "siblingIndex": 5,
         "style": {
           "color": {
             "type": "theme"
@@ -47265,8 +47085,6 @@
       {
         "id": "00000000-0000-4000-8000-0000000000ab",
         "name": "移行対象 - 固定資産",
-        "parentTaskGroupId": "00000000-0000-4000-8000-000000000096",
-        "siblingIndex": 6,
         "style": {
           "color": {
             "type": "theme"
@@ -47277,7 +47095,6 @@
       {
         "id": "00000000-0000-4000-8000-0000000000b5",
         "name": "8. 統合テスト",
-        "siblingIndex": 7,
         "style": {
           "color": {
             "type": "theme"
@@ -47288,8 +47105,6 @@
       {
         "id": "00000000-0000-4000-8000-0000000000b6",
         "name": "8.1 システム統合テスト(SIT)",
-        "parentTaskGroupId": "00000000-0000-4000-8000-0000000000b5",
-        "siblingIndex": 0,
         "style": {
           "color": {
             "type": "theme"
@@ -47300,8 +47115,6 @@
       {
         "id": "00000000-0000-4000-8000-0000000000c0",
         "name": "8.2 性能・セキュリティテスト",
-        "parentTaskGroupId": "00000000-0000-4000-8000-0000000000b5",
-        "siblingIndex": 1,
         "style": {
           "color": {
             "type": "theme"
@@ -47312,8 +47125,6 @@
       {
         "id": "00000000-0000-4000-8000-0000000000c8",
         "name": "8.3 受入テスト(UAT)",
-        "parentTaskGroupId": "00000000-0000-4000-8000-0000000000b5",
-        "siblingIndex": 2,
         "style": {
           "color": {
             "type": "theme"
@@ -47324,7 +47135,6 @@
       {
         "id": "00000000-0000-4000-8000-0000000000d0",
         "name": "9. 組織変革・教育",
-        "siblingIndex": 8,
         "style": {
           "color": {
             "type": "theme"
@@ -47335,7 +47145,6 @@
       {
         "id": "00000000-0000-4000-8000-0000000000e3",
         "name": "10. 移行・稼働 第 1 波(財務・購買)",
-        "siblingIndex": 9,
         "style": {
           "color": {
             "type": "theme"
@@ -47346,7 +47155,6 @@
       {
         "id": "00000000-0000-4000-8000-0000000000ee",
         "name": "11. 移行・稼働 第 2 波(生産・販売)",
-        "siblingIndex": 10,
         "style": {
           "color": {
             "type": "theme"
@@ -47357,7 +47165,6 @@
       {
         "id": "00000000-0000-4000-8000-0000000000f8",
         "name": "12. プログラム完了",
-        "siblingIndex": 11,
         "style": {
           "color": {
             "type": "theme"

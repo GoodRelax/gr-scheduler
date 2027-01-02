@@ -79,14 +79,15 @@ function fileDocument(seed: FileSeed): Record<string, unknown> {
   if (seed.project !== undefined) schedule.project = { ...schedule.project, ...seed.project }
   const template = schedule.tasks[0]
   if (seed.tasks !== undefined) {
-    schedule.tasks = seed.tasks.map((one, index) => ({ ...template, siblingIndex: index, ...one }))
+    schedule.tasks = seed.tasks.map((one) => ({ ...template, ...one }))
   }
   if (seed.commentBoxes !== undefined) schedule.commentBoxes = seed.commentBoxes
   if (seed.highlightBoxes !== undefined) schedule.highlightBoxes = seed.highlightBoxes
   if (seed.baselineTasks !== undefined) schedule.baselineTasks = seed.baselineTasks
   if (seed.exceptions !== undefined) schedule.calendars[0] = { ...schedule.calendars[0], name: seed.calendarName ?? '標準', exceptions: seed.exceptions }
   if (seed.taskGroupNames !== undefined) {
-    schedule.taskGroups = seed.taskGroupNames.map((name, index) => ({ ...schedule.taskGroups[0], id: `group-${index + 1}`, name, siblingIndex: index }))
+    schedule.taskGroups = seed.taskGroupNames.map((name, index) => ({ ...schedule.taskGroups[0], id: `group-${index + 1}`, name }))
+    schedule.taskGroupTree = schedule.taskGroups.map(({ id }: { id: string }) => ({ taskGroupId: id }))
   }
   if (seed.workingTimes !== undefined) {
     const calendar = schedule.calendars[0]
