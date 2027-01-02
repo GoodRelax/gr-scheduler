@@ -5,7 +5,7 @@ GRS は、1 つの HTML ファイルで動くガントチャートのスケジ�
 GoodRelax Scheduler Relay は、GRS のページをあなたの PC（127.0.0.1）で提供し、Claude からの道具の呼び出しを GRS のページへ中継します。
 スケジュールの唯一の写しは GRS のページが持ちます。GoodRelax Scheduler Relay は写しを持ちません。
 
-版 2027.101.224141（ビルド 2027-01-01T22:41:41Z）。English: [README.md](README.md)。
+版 2027.102.14341（ビルド 2027-01-02T01:43:41Z）。English: [README.md](README.md)。
 
 ## GoodRelax Scheduler Relay が動く場所
 
@@ -64,7 +64,7 @@ Claude Code で、次の 2 つのコマンドを実行します。
 GoodRelax Scheduler Command Line Interface は、GRS のページを開かずに、PC の中の GRS JSON のファイルを読み、点検し、編集するプログラムです。GRS のページで開いていないスケジュールを扱うとき、Claude は GoodRelax Scheduler Command Line Interface を使います。
 
 - **書く場所:** GoodRelax Scheduler Command Line Interface は、Claude が指定したスケジュールのファイルを、どのフォルダにあっても書き換えます。「保存先のフォルダ」と「上書きの前に確認」の設定は、GoodRelax Scheduler Relay だけに効き、GoodRelax Scheduler Command Line Interface には効きません。書いている間だけ、GoodRelax Scheduler Command Line Interface は同じフォルダに一時ファイル（`.tmp`）を作ります。
-- **バックアップ:** GoodRelax Scheduler Command Line Interface は、編集する前のファイルを、同じフォルダに 1 つ残します（例 `計画-auto-bak.json`）。初めて編集するときと、前の日時付きのバックアップから 15 分以上たって編集するときは、日時を付けたバックアップ（例 `計画-auto-bak-20261230-235100.json`）も残します。GoodRelax Scheduler Command Line Interface は、日時付きのバックアップを 30 日分だけ残し、30 日より古い物を次の編集のときに消します。ただし、新しい 10 個は、30 日を過ぎても残します。GoodRelax Scheduler Command Line Interface が消すのは、名前に `-auto-bak-` と日時が付いたファイルだけです。あなたが別の名前で作ったバックアップは、GoodRelax Scheduler Command Line Interface は消しません。
+- **バックアップ:** GoodRelax Scheduler Command Line Interface は、編集する前のファイルを、同じフォルダに 1 つ残します（例 `計画-auto-bak.json`）。初めて編集するときと、前の日時付きのバックアップから 15 分以上たって編集するときと、タスクかタスクグループを消す編集のときは、日時を付けたバックアップ（例 `計画-auto-bak-20261230-235100.json`）も残します。GoodRelax Scheduler Command Line Interface は、日時付きのバックアップを 30 日分だけ残し、30 日より古い物を次の編集のときに消します。ただし、新しい 10 個は、30 日を過ぎても残します。GoodRelax Scheduler Command Line Interface が消すのは、名前に `-auto-bak-` と日時が付いたファイルだけです。あなたが別の名前で作ったバックアップは、GoodRelax Scheduler Command Line Interface は消しません。
 - **エクスポート:** GoodRelax Scheduler Command Line Interface は、Claude が指定したフォルダに、エクスポートしたファイルを書きます。
 - **外への接続:** GoodRelax Scheduler Command Line Interface は、ネットワークに接続せず、ほかのプログラムも起動しません。
 - **AI の会社へ届くもの:** GoodRelax Scheduler Command Line Interface が Claude へ渡したスケジュールの中身は、GoodRelax Scheduler Relay のときと同じく、会話の一部として Anthropic へ届きます。中身を保存する期間と、モデルの学習に使うかどうかは、あなたの Claude の契約と設定で決まります。Team や Enterprise の契約と個人のプランでは、扱いが違います。詳しくは <https://code.claude.com/docs/en/data-usage> を見てください。

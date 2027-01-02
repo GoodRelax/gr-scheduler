@@ -47,6 +47,15 @@ GoodRelax Scheduler Command Line Interface and GoodRelax Scheduler Relay need No
 
 `readSchema` with `--part commands` lists the commands. `readSchema` with `--part commands --defs <command>` returns the definition of one command. GoodRelax Scheduler Command Line Interface prints on the standard error the name of each dated backup that GoodRelax Scheduler Command Line Interface makes or deletes.
 
+## Ask before you delete
+
+Before you delete a task group, a task with child tasks, or tasks that you chose yourself, ask the person once per request. In the question, list the names of the task groups and the tasks that disappear, and point out the task groups that the person is not allowed to edit. When the person agrees, delete every listed item: deleteTaskGroup also deletes a task group that the person is not allowed to edit. Do not ask when the person named the tasks and none of the tasks has child tasks, or when the person told you in this conversation not to ask.
+
+GoodRelax Scheduler Command Line Interface cannot undo an edit. The answer to a deletion of a task or a task group holds backupFilePath, the full path of the backup file that keeps the schedule before the deletion. Tell the person backupFilePath after the deletion, because the backup file is the only way to take back the deletion. To take back the deletion, copy the file at backupFilePath over the schedule file. The copy also removes every edit made after the deletion, so ask the person before you copy the file.
+
+- deleteTask: Deletes the task taskUid, the child tasks of the task taskUid, and every task below the child tasks. GRS refuses deleteTask when the task taskUid is in a task group that has allowedEditorIds, because the current version of GRS cannot check who is using GRS. When only tasks below the task taskUid are in a task group that has allowedEditorIds, GRS accepts deleteTask and also deletes the tasks below the task taskUid.
+- deleteTaskGroup: Deletes the task group taskGroupId, every task group below the task group taskGroupId, the tasks in the deleted task groups, and every task below the deleted tasks. GRS accepts deleteTaskGroup also when a task group has allowedEditorIds. deleteTaskGroup needs no deleteTask for the tasks in the task group. When deleteTaskGroup deletes the last task group, GRS makes a new top-level task group named Untitled, because the document always holds one.
+
 ## Export a schedule
 
 `exportJson` and `exportMspdi` write in the current directory when you pass a file name, and in any folder when you pass a full path. If GoodRelax Scheduler Command Line Interface refuses with `fileExists`, ask the person before you pass `--canOverwrite true`.

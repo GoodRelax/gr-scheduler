@@ -1,7 +1,7 @@
 {
   "name": "gr-scheduler",
   "displayName": "GoodRelax Scheduler",
-  "version": "2027.101.224141",
+  "version": "2027.102.14341",
   "description": "Read and edit GoodRelax Scheduler (GRS) schedules with an AI app. GoodRelax Scheduler Relay is an MCP server that carries each tool call to the GRS page that you have open. GoodRelax Scheduler Command Line Interface reads and edits GRS JSON files on your PC when no GRS page has the file open.",
   "author": {
     "name": "GoodRelax"
