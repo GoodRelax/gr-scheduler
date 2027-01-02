@@ -486,7 +486,7 @@ erDiagram
 | AT-207 | `Task` | `hyperlinkAddress` | 文字列（1〜2048 字） | 可 | — | Own | `Task/HyperlinkAddress` | リンク先の URL |
 | AT-32 | `Task` | `notes` | 文字列（1〜65535 字） | 可 | — | Own | `Task/Notes` | 備考 |
 | AT-25 | `Task` | `parentTaskUid` | 整数（`Uid`） | 可 | FK | Consume | — | 親タスク。交換相手には対応要素が無く、深さと出現順から起こす |
-| AT-26 | `Task` | `siblingIndex` | 整数（0 以上） | 可 | — | Consume | — | 兄弟の中で何番目か（0 から）。GRS の中と命令だけが持ち、ファイルには書かない。GRS は、ファイルを読むときに tasks の順から 0, 1, 2 と隙間なく作る（`IMPS-2435`） |
+| AT-26 | `Task` | `siblingIndex` | 整数（0 以上） | 可 | — | Consume | — | 兄弟の中で何番目か（0 から）。GRS は、値の小さいタスクから上に並べ、同じ値なら配列の順を保ち、siblingIndex の無い兄弟を最後に配列の順で並べる。GRS の中だけが持ち、ファイルには書かない。GRS は、ファイルを読むときに tasks の順から 0, 1, 2 と隙間なく作る（`IMPS-2435`） |
 | AT-208 | `Task` | `grs` | オブジェクト | 否 | — | GRS | — | タスクに付く GRS の値 |
 | AT-40 | `Task` | `grs.startSlopeElapsedMinutes` | 整数（0 以上） | 可 | — | Consume | `Task/ExtendedAttribute` | startSlopeElapsedMinutes は開始のスロープの経過時間を分で表す。GRS は予定バーの開始の端を内側へ、開始から終了の向きに傾け、スケジュールを変えずに確定していない開始を示す。経過時間は夜、週末、休日も含み、1 日は 1440 分になる。startSlopeElapsedMinutes と finishSlopeElapsedMinutes の和は、start から finish までの経過時間を分で数えた値を超えてはならない。GRS は矩形と矢羽根にだけスロープを描く。開始にスロープが無いとき、書き手はキーを省く。矢羽根では、0 が平らな開始の端を表し、キーの省略が通常のくぼみを表す。 |
 | AT-41 | `Task` | `grs.finishSlopeElapsedMinutes` | 整数（0 以上） | 可 | — | Consume | `Task/ExtendedAttribute` | finishSlopeElapsedMinutes は終了のスロープの経過時間を分で表す。GRS は予定バーの終了の端を内側へ、終了から開始の向きに傾け、スケジュールを変えずに確定していない終了を示す。startSlopeElapsedMinutes の規則は finishSlopeElapsedMinutes にも当てはまる。矢羽根では、0 が平らな終了の端を表し、キーの省略が通常の先端を表す。 |
@@ -521,7 +521,7 @@ erDiagram
 | AT-51 | `TaskGroup` | `id` | 文字列（UUID） | 否 | PK | GRS | — | タスクグループの識別子 |
 | AT-53 | `TaskGroup` | `name` | 文字列（1〜512 字） | 可 | — | GRS | — | タスクグループ名 |
 | AT-52 | `TaskGroup` | `parentTaskGroupId` | 文字列（UUID） | 可 | FK | GRS | — | 親のタスクグループ（最上位では持たない）。キーが無いとき、タスクグループは最上位のタスクグループ（深さ 1）である。深さの上限は 5 である。GRS の中と命令だけが持ち、ファイルでは `ScheduleData.taskGroupTree` が親子を持つ（`IMPS-2435`） |
-| AT-55 | `TaskGroup` | `siblingIndex` | 整数（0 以上） | 可 | — | GRS | — | 兄弟の中で何番目か（0 から）。GRS は、値の小さいタスクグループから上に並べる。GRS の中と命令だけが持ち、ファイルでは `ScheduleData.taskGroupTree` に書いた順が上からの順である（`IMPS-2435`） |
+| AT-55 | `TaskGroup` | `siblingIndex` | 整数（0 以上） | 可 | — | GRS | — | 兄弟の中で何番目か（0 から）。GRS は、値の小さいタスクグループから上に並べ、同じ値なら配列の順を保ち、siblingIndex の無い兄弟を最後に配列の順で並べる。GRS の中と命令だけが持ち、ファイルでは `ScheduleData.taskGroupTree` に書いた順が上からの順である（`IMPS-2435`） |
 | AT-58 | `TaskGroup` | `style` | `TaskGroupStyle` | 可 | — | GRS | — | 見た目（型 TaskGroupStyle）。style が無いとき、GRS はタスクグループレーンに色を付けない |
 | AT-59 | `TaskGroup` | `minHeightPx` | 整数（1 以上） | 可 | — | GRS | — | タスクグループの最小の高さ。表示の倍率 100 のときの画面の px（縦のズームでは伸び縮みしない）。描くときに掛ける比は `FR-039` の 表 T-252 の `DS-13`、欄の出し方は `FR-042` の 表 T-338 が持つ。ファイルでは `documentSettings.taskGroupDisplaySettings`（`_assets/tbl-settings.md` の `S-673`）が持つ |
 | AT-54 | `TaskGroup` | `representativeTaskUid` | 整数（`Uid`） | 可 | FK | GRS | — | この帯を代表する WBS のタスク。このタスクグループが代表する WBS のタスクの uid |

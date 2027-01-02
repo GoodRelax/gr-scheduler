@@ -512,7 +512,8 @@
       "`taskUids` が空でなければ、タスクに属する 3 つの群（`tasks`・`assignments`・`baselineTasks`）を、`taskUids` が挙げたタスクだけにする。",
       "タスクグループの一覧だけを読むには `parts` に `taskGroupTree`（入れ子と順）と `taskGroups`（id と名）だけを渡す —— タスク・カレンダー・担当は付いてこない（利用者 2026-10-19）",
       "答えは刊行するスキーマの形であり、命令の `parentTaskGroupId` は `taskGroupTree` の中の親、`siblingIndex` は同じ並びの中の 0 からの位置、`showMode` と `minHeightPx` は `documentSettings.taskGroupDisplaySettings` の値に当たる（`spec-ch6-7.md` の 表 T-776 の `IMPS-2438`）",
-      "`taskGroupDisplaySettings` に `showMode` の無いタスクグループは、命令の `automatic` に当たる"
+      "`taskGroupDisplaySettings` に `showMode` の無いタスクグループは、命令の `automatic` に当たる",
+      "`scheduleData.delayDiagnosisSettings` は、命令 `editDocumentSettings` が書く"
      ],
      "en": [
       "A frozen copy of the document: documentStamp, scheduleData and documentSettings.",
@@ -520,7 +521,7 @@
       "By default the MSPDI pass-through fields (grs.passthrough) are left out; pass includesPassthrough true to keep the pass-through fields.",
       "A non-empty taskUids keeps only the listed tasks in the three task-owned groups: tasks, assignments and baselineTasks.",
       "To get only the task groups, pass parts ['taskGroupTree', 'taskGroups']: taskGroupTree holds the nesting and the order, and taskGroups holds the id and the name. No task, calendar or resource comes with the task groups.",
-      "The answer has the shape of the GRS JSON Schema. In the commands, parentTaskGroupId is the parent in taskGroupTree, siblingIndex is the place in the same list of taskGroupTree, counted from 0, and showMode and minHeightPx are the values in documentSettings.taskGroupDisplaySettings. A task group without showMode in taskGroupDisplaySettings has the showMode automatic of the commands."
+      "The answer has the shape of the GRS JSON Schema. In the commands, parentTaskGroupId is the parent in taskGroupTree, siblingIndex is the place in the same list of taskGroupTree, counted from 0, and showMode and minHeightPx are the values in documentSettings.taskGroupDisplaySettings. A task group without showMode in taskGroupDisplaySettings has the showMode automatic of the commands. The command editDocumentSettings changes scheduleData.delayDiagnosisSettings."
      ]
     },
     "source": {

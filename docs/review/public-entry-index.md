@@ -1611,8 +1611,10 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `isUnknownKeyFault` | file only | function | `src/adapter/document-codec/grs-json-schema.ts#isUnknownKeyFault` | -- | function isUnknownKeyFault(one: JsonFault): boolean |
 | `jsonFault` | file only | function | `src/adapter/document-codec/grs-json-schema.ts#jsonFault` | -- | function jsonFault(at: string, what: string): JsonFault |
 | `displaySettingsOf` | file only | function | `src/adapter/document-codec/grs-json-task-group-display-settings.ts#displaySettingsOf` | -- | function displaySettingsOf(inTreeOrder: readonly TaskGroup[]): readonly TaskGroupDisplaySettings[] |
+| `isNameOfOneRow` | file only | function | `src/adapter/document-codec/grs-json-task-group-display-settings.ts#isNameOfOneRow` | -- | function isNameOfOneRow(segments: readonly string[]): boolean |
 | `isSettingOfOneRow` | file only | function | `src/adapter/document-codec/grs-json-task-group-display-settings.ts#isSettingOfOneRow` | -- | function isSettingOfOneRow(segments: readonly string[]): boolean |
 | `taskGroupsWithDisplaySettings` | file only | function | `src/adapter/document-codec/grs-json-task-group-display-settings.ts#taskGroupsWithDisplaySettings` | -- | function taskGroupsWithDisplaySettings( taskGroups: readonly TaskGroup[], settings: readonly TaskGroupDisplaySettings[] \| undefined, ): { readonly taskGroups... |
+| `missingTreeFaultsOf` | file only | function | `src/adapter/document-codec/grs-json-task-group-tree.ts#missingTreeFaultsOf` | -- | function missingTreeFaultsOf(parsed: unknown): readonly FileRuleFault[] |
 | `taskGroupsInTreeOrder` | file only | function | `src/adapter/document-codec/grs-json-task-group-tree.ts#taskGroupsInTreeOrder` | -- | function taskGroupsInTreeOrder(taskGroups: readonly TaskGroup[]): readonly TaskGroup[] |
 | `taskGroupsPlacedByTree` | file only | function | `src/adapter/document-codec/grs-json-task-group-tree.ts#taskGroupsPlacedByTree` | -- | function taskGroupsPlacedByTree( taskGroups: readonly FileTaskGroup[], tree: readonly TaskGroupTreeNode[] \| undefined, ): { readonly taskGroups: readonly Tas... |
 | `tasksPlacedByOrder` | file only | function | `src/adapter/document-codec/grs-json-task-group-tree.ts#tasksPlacedByOrder` | -- | function tasksPlacedByOrder(tasks: readonly FileTask[]): readonly Task[] |
@@ -3843,4 +3845,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1598 name(s) leave through a public entry (1040 of them published by table T-064), 1920 more are exported by a file and not by its entry.
+Totals: 1598 name(s) leave through a public entry (1040 of them published by table T-064), 1922 more are exported by a file and not by its entry.

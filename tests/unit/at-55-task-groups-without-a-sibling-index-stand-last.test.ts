@@ -22,8 +22,7 @@ const REQUIREMENTS = readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8')
 const DESIGN = readRepoFile(join(SPEC, '05-07-design.md'), 'utf8')
 
 // Spec: AT-55, LC-9, HF-15, OP-10
-// Why: CR-1003 gives every task group of a file an index on reading, so a task group without one stands only in memory and keeps its place at the end.
-const AT_55_SMALLEST_ON_TOP = 'GRS は、値の小さいタスクグループから上に並べる。'
+const AT_55_WITHOUT_INDEX = 'siblingIndex の無い兄弟を最後に配列の順で並べる'
 const LC_9_TREE_ORDER = '親のタスクグループの直下にその配下を置き、同じ親の下では `_assets/fig-erd-detail.md` の `AT-55` の昇順に並べる。'
 const HF_15_ORDER = '`GRS` は、並びを、親の子のうち、上のタスクグループを含む枝の次とすること（上のタスクグループが親そのものなら長子）。'
 const HF_15_NO_WRITE_IN_PLACE = '元の場所と同じ所で離したとき、`GRS` は書き込まないこと。'
@@ -136,7 +135,7 @@ function movesOf(result: TranslatedInput): readonly MoveWrite[] {
 
 describe('AT-55: the rows the specification states', () => {
   it('the manuscripts hold the sentences these cases read', () => {
-    expect(ERD_DETAIL).toContain(AT_55_SMALLEST_ON_TOP)
+    expect(ERD_DETAIL).toContain(AT_55_WITHOUT_INDEX)
     expect(DESIGN).toContain(LC_9_TREE_ORDER)
     expect(REQUIREMENTS).toContain(HF_15_ORDER)
     expect(REQUIREMENTS).toContain(HF_15_NO_WRITE_IN_PLACE)

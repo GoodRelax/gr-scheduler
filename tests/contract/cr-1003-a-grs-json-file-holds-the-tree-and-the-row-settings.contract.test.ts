@@ -1,4 +1,4 @@
-// File: cr-1003-a-grs-json-file-holds-the-tree-and-the-row-settings.contract.test: the GRS JSON file shape of CR-1003 (SCN-994 to SCN-998, SCN-1000).
+// File: cr-1003-a-grs-json-file-holds-the-tree-and-the-row-settings.contract.test: the GRS JSON file shape of CR-1003 (SCN-994 to SCN-998, SCN-1000 to SCN-1005).
 
 import { afterAll, afterEach, describe, expect, it } from 'vitest'
 
@@ -14,6 +14,7 @@ import {
   type HeldDocument,
 } from '../../src/use-case/apply-document-change/apply-document-change'
 import { NOT_STORED_ZOOM_BOUNDS } from '../../src/use-case/edit-document/edit-document'
+import { undoEdit } from '../../src/use-case/undo-edit/undo-edit'
 import { validateImportedDocument } from '../../src/use-case/validate-imported-document/validate-imported-document'
 import { validateDocument } from '../fixtures/grs-document'
 import { asDocument, restoreAnimationFrames, rowIdOf, taskRow } from '../unit/cr-646-stage'
@@ -107,6 +108,11 @@ const MISMATCHES: readonly (readonly [string, string, string, (file: FileObject)
     void (file['documentSettings'].taskGroupDisplaySettings = [{ taskGroupId: TEST, minHeightPx: 80 }, { taskGroupId: TEST, showMode: 'hidden' }])],
   ['an element sets an unknown row', 'IV-28', UNKNOWN, (file) =>
     void (file['documentSettings'].taskGroupDisplaySettings = [{ taskGroupId: UNKNOWN, minHeightPx: 80 }])],
+  ['an element names a row by no UUID', 'IV-28', 'desing', (file) =>
+    void (file['documentSettings'].taskGroupDisplaySettings = [{ taskGroupId: TEST, showMode: 'hidden' }, { taskGroupId: 'desing', minHeightPx: 80 }])],
+  ['an element names no row', 'IV-28', '#2', (file) =>
+    void (file['documentSettings'].taskGroupDisplaySettings = [{ taskGroupId: TEST, showMode: 'hidden' }, { minHeightPx: 80 }])],
+  ['an element is null', 'IV-28', '#1', (file) => void (file['documentSettings'].taskGroupDisplaySettings = [null])],
   ['a task group is pinned twice', 'IV-29', TEST, (file) => void (file['documentSettings'].pinnedTaskGroupIds = [TEST, DESIGN, TEST])],
 ]
 
@@ -145,6 +151,60 @@ describe('SCN-995: GRS refuses a file whose tree and task groups do not match', 
   })
 })
 
+const SHAPES_OF_NO_TREE: readonly (readonly [string, (file: FileObject) => void])[] = [
+  ['an empty children', (file) => void (file['scheduleData'].taskGroupTree[1].children = [])],
+  ['children null', (file) => void (file['scheduleData'].taskGroupTree[1].children = null)],
+  ['six levels', (file) => void (file['scheduleData'].taskGroupTree = [DESIGN, SCREEN, TEST, UNKNOWN, rowIdOf(78), rowIdOf(79)]
+    .reduceRight<FileObject[]>((children, taskGroupId) => [{ taskGroupId, ...(children.length === 0 ? {} : { children }) }], []))],
+  ['a pin of an unknown id', (file) => void (file['documentSettings'].pinnedTaskGroupIds = [UNKNOWN])],
+]
+
+// Spec: IMPS-2435, AT-52, AT-55
+// Why: the 2.0.0 shape before its release; it also holds a broken task, which alone would be asked about (FR-382).
+function withTheOlderRows(file: FileObject): void {
+  const { scheduleData } = file
+  delete scheduleData.taskGroupTree
+  scheduleData.taskGroups = scheduleData.taskGroups.map((group: FileObject, siblingIndex: number) => ({ ...group, siblingIndex, showMode: 'automatic' }))
+  scheduleData.tasks[0].name = 5
+}
+
+async function openedBeside(file: FileObject) {
+  const on = await shellStage({ document: asDocument({ tasks: [taskRow(9)] }) })
+  const before = jsonFromDocument(on.loop.document())
+  await on.open(on.file('broken.json', UTF8.encode(JSON.stringify(file))))
+  expect(on.last().openModal).toBeNull()
+  expect(jsonFromDocument(on.loop.document())).toBe(before)
+  return on.last().notifications
+}
+
+// Spec: SCN-1001, IMPS-2013
+describe('SCN-1001: GRS refuses a file whose tree has the wrong shape, and does not ask to open it anyway', () => {
+  it.each(SHAPES_OF_NO_TREE)('%s', async (_label, bend) => {
+    const file = fileOf()
+    bend(file)
+    expect(await openedBeside(file)).toHaveLength(1)
+  })
+})
+
+// Spec: SCN-1002, IMPS-1317, IMPS-2012, IMPS-2440
+describe('SCN-1002: GRS refuses the 2.0.0 shape before its release', () => {
+  it('names the first task group and the converter page, and does not ask to open it anyway', async () => {
+    const file = fileOf()
+    withTheOlderRows(file)
+    const [told] = await openedBeside(file)
+    expect(told?.raisedNotifications[0]?.reason).toBe('IV-26')
+    expect(JSON.stringify(told)).toContain(file['scheduleData'].taskGroups[0].id)
+    expect(JSON.stringify(told)).toMatch(/converter page|\u5909\u63db\u306e\u30da\u30fc\u30b8/)
+  })
+
+  it('refuses it from the AI for the same reason', async () => {
+    const file = fileOf()
+    withTheOlderRows(file)
+    const outcome = await agentApiOf(await windowStage(heldWith())).importDocument({ grsJsonText: JSON.stringify(file) })
+    expect(outcome).toMatchObject({ isAccepted: false, refusal: { reason: 'documentInvalid', documentFaults: [{ jsonPointer: '/scheduleData/taskGroups/0' }, {}, {}] } })
+  })
+})
+
 // Spec: IV-5, S-125
 describe('IV-5: the nesting of taskGroupTree goes no deeper than maxGroupDepth', () => {
   function chainOf(depth: number): FileObject {
@@ -173,7 +233,7 @@ const HISTORY = { maxSteps: NOT_STORED_LIMITS['S-94'], maxTotalSizeBytes: 50_000
 
 const STAMPED = { lastEditedBy: { type: 'agent', name: 'before' }, documentUpdatedAt: '2027-01-01T00:00:00Z', scheduleDataUpdatedAt: '2027-01-01T00:00:00Z' } as const
 
-function writtenTo(document: Document, command: DocumentCommand): Document {
+function heldAfter(document: Document, command: DocumentCommand): HeldDocument {
   let held: HeldDocument = { document, history: emptyHistory<ChangeStep>() }
   const outcome = applyDocumentChange(
     {
@@ -191,8 +251,10 @@ function writtenTo(document: Document, command: DocumentCommand): Document {
     { deliver: () => undefined },
   )
   expect(outcome.ok, JSON.stringify(outcome)).toBe(true)
-  return held.document
+  return held
 }
+
+const writtenTo = (document: Document, command: DocumentCommand): Document => heldAfter(document, command).document
 
 // Spec: SCN-996, IMPS-2436
 describe('SCN-996: a show mode set back to automatic is not written', () => {
@@ -269,6 +331,41 @@ describe('SCN-998: how the rows look moves documentUpdatedAt alone', () => {
   ] as const)('%s with such a change moves scheduleDataUpdatedAt too', (_label, command) => {
     expect(writtenTo(document, command as DocumentCommand).documentStamp?.scheduleDataUpdatedAt).toBe('2027-01-02T00:00:00Z')
   })
+})
+
+// Spec: SCN-1003, SCN-1004, IMPS-2436
+describe('the settings of a row go and come with its task group', () => {
+  const document = writtenTo(heldWith({ [DESIGN]: { minHeightPx: 80 } }), { type: 'pinTaskGroup', taskGroupId: DESIGN })
+  const settingsIn = (one: Document): FileObject => fileOf(one)['documentSettings']
+
+  it('SCN-1003: deleting drops the height and the pin from the file, and one undo brings both back', () => {
+    const held = heldAfter(document, { type: 'deleteTaskGroup', taskGroupId: DESIGN })
+    expect(settingsIn(held.document)).not.toHaveProperty('taskGroupDisplaySettings')
+    expect(settingsIn(held.document)).not.toHaveProperty('pinnedTaskGroupIds')
+    expect(settingsIn(undoEdit(held).next.document)).toMatchObject({ taskGroupDisplaySettings: [{ taskGroupId: DESIGN, minHeightPx: 80 }], pinnedTaskGroupIds: [DESIGN] })
+  })
+
+  it('SCN-1004: the copy of a task group holds the height too, and no pin', () => {
+    const copied = writtenTo(document, { type: 'pasteTaskGroupSubtree', sourceTaskGroupId: DESIGN, newTaskGroupIdBySourceTaskGroupId: { [DESIGN]: rowIdOf(60), [SCREEN]: rowIdOf(61) } })
+    const { taskGroupDisplaySettings, pinnedTaskGroupIds } = settingsIn(copied)
+    expect(taskGroupDisplaySettings.filter((one: FileObject) => one['minHeightPx'] === 80).map((one: FileObject) => one['taskGroupId']).sort()).toEqual([DESIGN, rowIdOf(60)].sort())
+    expect(pinnedTaskGroupIds).toEqual([DESIGN])
+  })
+})
+
+// Spec: SCN-1005, IMPS-2435
+it('SCN-1005: siblings of one place keep their order, and one without a place comes last, in the tree and in tasks', () => {
+  const held = heldWith()
+  const [first, second, third] = held.scheduleData.tasks ?? []
+  const placed = new Map([[DESIGN, 0], [TEST, 0]])
+  const taskGroups = [SCREEN, DESIGN, TEST].map((id) => {
+    const { siblingIndex: _place, parentTaskGroupId: _parent, ...group } = groupIn(held, id)
+    return { ...group, ...(placed.has(id) ? { siblingIndex: 0 } : {}) }
+  })
+  const { siblingIndex: _place, ...unplaced } = third!
+  const written = fileOf({ ...held, scheduleData: { ...held.scheduleData, taskGroups, tasks: [unplaced, { ...second!, siblingIndex: 0 }, { ...first!, siblingIndex: 0 }] } })
+  expect(written['scheduleData'].taskGroupTree).toEqual([{ taskGroupId: DESIGN }, { taskGroupId: TEST }, { taskGroupId: SCREEN }])
+  expect(written['scheduleData'].tasks.map((task: FileObject) => task['uid'])).toEqual([second!.uid, first!.uid, third!.uid])
 })
 
 // Spec: SCN-1000, IMPS-2438

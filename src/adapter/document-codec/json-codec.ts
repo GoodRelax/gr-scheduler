@@ -36,8 +36,9 @@ import {
   jsonFault,
   type JsonFault,
 } from './grs-json-schema'
-import { displaySettingsOf, isSettingOfOneRow, taskGroupsWithDisplaySettings } from './grs-json-task-group-display-settings'
+import { displaySettingsOf, isNameOfOneRow, isSettingOfOneRow, taskGroupsWithDisplaySettings } from './grs-json-task-group-display-settings'
 import {
+  missingTreeFaultsOf,
   taskGroupsInTreeOrder,
   taskGroupsPlacedByTree,
   tasksPlacedByOrder,
@@ -105,7 +106,7 @@ export interface FileRuleRefusal {
   readonly reason: FileRule
   readonly faults: readonly JsonFault[]
   readonly ruleFaults: readonly FileRuleFault[]
-  // Why: for a caller that counts the faults; null when the tree is too deep to judge against the schema.
+  // Why: for a caller that counts the faults; null when the tree is missing or too deep, which is told before the schema is judged.
   readonly document: Document | null
   readonly repair?: never
   readonly isNotJson?: never
@@ -451,6 +452,7 @@ function readSettingsFaults(parsed: unknown, faults: readonly JsonFault[]): Sett
       continue
     }
     if (segments.length === 2 && isMissingKeyFault(one)) continue
+    if (isNameOfOneRow(segments)) continue
     defaults.set(key, settingDefaultOf(key))
     unread.push(one)
   }
@@ -554,8 +556,8 @@ export function documentFromJson(
   const { refusal: versionRefusal, formatVersion } = versionReading(parsed, greatestKnownSchemaVersion)
   if (versionRefusal !== null) return versionRefusal
   const isNewer = formatVersion === 'newerThanKnown'
-  const depthFaults = treeDepthFaultsOf(parsed)
-  if (isAnyFault(depthFaults)) return isNewer ? refusal(depthFaults, NEWER_SCHEMA_REFUSAL_REASON) : fileRuleRefusal(depthFaults, null)
+  const treeFaults = [...treeDepthFaultsOf(parsed), ...missingTreeFaultsOf(parsed)]
+  if (isAnyFault(treeFaults)) return isNewer ? refusal(treeFaults, NEWER_SCHEMA_REFUSAL_REASON) : fileRuleRefusal(treeFaults, null)
 
   const own = withHalfFitDayRangePaired(withSettingsDaysAsRead(withOwnRootKeys(parsed, greatestKnownSchemaVersion)))
   const faults: JsonFault[] = []
