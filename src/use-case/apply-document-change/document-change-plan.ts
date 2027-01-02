@@ -37,7 +37,6 @@ import {
   type EditReport,
   type InvariantRefusal,
   type InvariantRow,
-  type KeptParentTaskMove,
   type Refusal,
   type SettingsLimits,
 } from '../edit-document/edit-document'
@@ -334,7 +333,7 @@ function editedInTurn(input: PlanInput): { readonly held: Document; readonly ref
   const authorship = authorshipOf(input.editedBy, input.updatedAt, input.isAgentWrite)
   const refusals: BatchRefusal[] = []
   const recountedTaskUids = new Set<number>()
-  const keptMoveByTaskUid = new Map<number, KeptParentTaskMove>()
+  const keptMoveByTaskUid = new Map<number, EditReport['keptParentTaskMoves'][number]>()
   let lastWriteIndex: number | null = null
   for (const [commandIndex, command] of input.commands.entries()) {
     const result = editDocument(held, command, input.settingsLimits, input.defaultTaskGroupName, input.drawnTipLanePercents, authorship, input.isDelayFix)

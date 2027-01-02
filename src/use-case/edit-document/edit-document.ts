@@ -153,7 +153,7 @@ export interface EditReport {
 
 // Spec: HM-12, HM-13
 // Why: a move that reaches the parent the task already has is reported too, and takes back an earlier one of its batch; the last moved stands last (RS-150).
-export interface KeptParentTaskMove {
+interface KeptParentTaskMove {
   readonly taskGroupId: string
   readonly taskUid: number
   readonly isOtherParentReached: boolean

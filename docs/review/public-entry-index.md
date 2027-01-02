@@ -819,7 +819,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `isDayType` | entry | function | `src/use-case/edit-document/edit-calendar.ts#isDayType` | PI-9 | 数が曜日の種類（1 〜 7、1 は日曜、`AT-73`）か。 |
 | `isRefusedHyperlinkAddress` | entry | function | `src/use-case/edit-document/edit-document.ts#isRefusedHyperlinkAddress` | -- | function isRefusedHyperlinkAddress(address: string): boolean |
 | `isSameValue` | entry | function | `src/use-case/edit-document/edit-document.ts#isSameValue` | PI-9 | `non-pure`。 |
-| `KeptParentTaskMove` | entry | interface | `src/use-case/edit-document/edit-document.ts#KeptParentTaskMove` | -- | interface KeptParentTaskMove |
 | `keyOutsideOf` | entry | function | `src/use-case/edit-document/edit-document.ts#keyOutsideOf` | -- | function keyOutsideOf(row: object, allowed: object): string \| undefined |
 | `listsOf` | entry | function | `src/use-case/edit-document/edit-document.ts#listsOf` | PI-9 | スケジュールデータの並びを、無い鍵を空の並びとして読む |
 | `MilestoneShape` | entry | type | `src/use-case/edit-document/edit-task.ts#MilestoneShape` | -- | type MilestoneShape = NonNullable<TaskStyle['milestoneShape']> |
@@ -2006,7 +2005,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `replaceHeldDocumentAt` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#replaceHeldDocumentAt` | -- | function replaceHeldDocumentAt( parts: FrameLoopParts, call: ReplacementCall, expectedStamp: Document['documentStamp'], onReplaced?: () => void, ): ReplaceOu... |
 | `scrollPlaceWrites` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#scrollPlaceWrites` | -- | function scrollPlaceWrites(place: ScrollPlace, zoom: FrameValues['unstoredZoom']): readonly DocumentCommand[] |
 | `settingsLimitsOf` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#settingsLimitsOf` | -- | function settingsLimitsOf(frame: FrameValues \| null): SettingsLimits |
-| `tellKeptParentTasks` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#tellKeptParentTasks` | -- | function tellKeptParentTasks( hands: Pick<FrameLoopParts, 'raiseNotification' \| 'keptParentTasks' \| 'readSession'>, moves: EditReport['keptParentTaskMoves'],... |
+| `tellKeptParentTasks` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#tellKeptParentTasks` | -- | function tellKeptParentTasks( hands: Pick<FrameLoopParts, 'raiseNotification' \| 'keptParentTasks' \| 'readSession'>, moves: KeptParentTaskMoves, schedule: Doc... |
 | `undoneStepCount` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#undoneStepCount` | -- | function undoneStepCount<TStep>(history: EditHistory<TStep>): number |
 | `writeDocument` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#writeDocument` | -- | function writeDocument( parts: FrameLoopParts, commands: readonly DocumentCommand[], frame: FrameValues, isSettlingFieldCommit = false, |
 | `writeScrollPlace` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#writeScrollPlace` | -- | function writeScrollPlace(hands: Pick<FrameLoopHands, 'writeDocument'>, place: ScrollPlace, frame: FrameValues): void |
@@ -2443,7 +2442,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `isFilterValueListed` | entry | function | `src/adapter/screen-renderer/table-window.ts#isFilterValueListed` | PI-37 | 列のフィルターの中の検索欄の語が、その項目の語に当たるか（`FR-151` の 表 T-330 の `SV-7`、比べ方は `SV-4`）。 |
 | `isScheduleColorRow` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#isScheduleColorRow` | PI-37 | `SvgRenderer` の `isScheduleColorRow` を、`DomScreenSurface` へ渡すためにコピーせずに公開し直したもの。 |
 | `JumpRipple` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#JumpRipple` | -- | interface JumpRipple |
-| `KeptParentTaskTold` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#KeptParentTaskTold` | -- | interface KeptParentTaskTold |
 | `LinkedWords` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#LinkedWords` | -- | interface LinkedWords |
 | `MARK_COLOR_ROWS` | entry | const | `src/adapter/screen-renderer/table-window.ts#MARK_COLOR_ROWS` | PI-37 | `statusGlyphSvg` の絵が塗る 表 T-236 の行の並び。 |
 | `markColorVariableOf` | entry | function | `src/adapter/screen-renderer/table-window.ts#markColorVariableOf` | PI-37 | 表 T-236 の行 ID から、その色を持つ CSS の変数の名を返す。 |
@@ -2664,6 +2662,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `filledOnce` | file only | function | `src/adapter/screen-renderer/notifications.ts#filledOnce` | -- | function filledOnce(word: string, slots: Slots): string |
 | `HeadMarked` | file only | interface | `src/adapter/screen-renderer/notifications.ts#HeadMarked` | -- | interface HeadMarked |
 | `ImportReferenceReadings` | file only | interface | `src/adapter/screen-renderer/notifications.ts#ImportReferenceReadings` | -- | interface ImportReferenceReadings |
+| `KeptParentTaskReadings` | file only | interface | `src/adapter/screen-renderer/notifications.ts#KeptParentTaskReadings` | -- | interface KeptParentTaskReadings |
 | `linkedWordsOf` | file only | function | `src/adapter/screen-renderer/notifications.ts#linkedWordsOf` | -- | function linkedWordsOf(word: string, relayPageAddress: string \| null = null): LinkedWords \| null |
 | `notificationsFromSession` | file only | function | `src/adapter/screen-renderer/notifications.ts#notificationsFromSession` | -- | function notificationsFromSession(session: ScreenSession, readings: ScreenViewReadings): readonly Notification[] |
 | `NotificationSlotValues` | file only | interface | `src/adapter/screen-renderer/notifications.ts#NotificationSlotValues` | -- | interface NotificationSlotValues |
@@ -3847,4 +3846,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1600 name(s) leave through a public entry (1040 of them published by table T-064), 1922 more are exported by a file and not by its entry.
+Totals: 1598 name(s) leave through a public entry (1040 of them published by table T-064), 1923 more are exported by a file and not by its entry.

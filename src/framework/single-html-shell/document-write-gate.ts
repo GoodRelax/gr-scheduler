@@ -19,7 +19,6 @@ import {
   type ChangeAudience,
   type DocumentCommand,
   type DocumentHolder,
-  type EditReport,
   type BatchRefusal,
   type HeldDocument,
   type ChangeRefusal,
@@ -226,6 +225,8 @@ export function refusedMergeItemsHoldOf() {
 
 const KEPT_PARENT_TASK_REASON: NotificationReason = 'RS-150'
 
+type KeptParentTaskMoves = Parameters<NonNullable<AgentApiWiring['tellKeptParentTasks']>>[0]
+
 type KeptParentTasks = NonNullable<ScreenViewReadings['keptParentTasks']>
 
 // Spec: HM-13, RS-150
@@ -251,7 +252,7 @@ export function keptParentTasksHoldOf() {
 }
 
 /** @purity pure */
-function keptParentTasksOf(moves: EditReport['keptParentTaskMoves'], schedule: Document['scheduleData']): KeptParentTasks {
+function keptParentTasksOf(moves: KeptParentTaskMoves, schedule: Document['scheduleData']): KeptParentTasks {
   return moves.flatMap(/** @purity pure */ ({ taskUid, taskGroupId }) => {
     const task = taskByUid(schedule, taskUid)
     // Why: a later command of the same batch can have deleted the task.
@@ -270,7 +271,7 @@ function keptParentTasksOf(moves: EditReport['keptParentTaskMoves'], schedule: D
 /** @purity non-pure */
 export function tellKeptParentTasks(
   hands: Pick<FrameLoopParts, 'raiseNotification' | 'keptParentTasks' | 'readSession'>,
-  moves: EditReport['keptParentTaskMoves'],
+  moves: KeptParentTaskMoves,
   schedule: Document['scheduleData'],
 ): void {
   const moved = keptParentTasksOf(moves, schedule)

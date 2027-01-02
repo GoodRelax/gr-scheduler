@@ -9,7 +9,6 @@ import type {
   ConfirmationItem,
   DisplayLanguage,
   PrimaryModifier,
-  KeptParentTaskTold,
   LinkedWords,
   Notification,
   RaisedNotification,
@@ -727,9 +726,22 @@ function mergeItemLines(reason: string, items: ScreenViewReadings['refusedMergeI
 
 const KEPT_PARENT_TASK_REASON = 'RS-150'
 
+// Spec: HM-13, RS-150
+// Why: the names as they stood at the move; the last one is the task moved last, and a null parentTask is a task without a parent.
+interface KeptParentTaskTold {
+  readonly taskUid: number
+  readonly taskName: string | null
+  readonly taskGroupName: string | null
+  readonly parentTask: { readonly name: string | null } | null
+}
+
+export interface KeptParentTaskReadings {
+  readonly keptParentTasks?: readonly KeptParentTaskTold[] | undefined
+}
+
 // Spec: HM-13, RS-150, SQ-1
 /** @purity pure */
-function keptParentTaskWords(reason: string, tasks: readonly KeptParentTaskTold[] | undefined, language: DisplayLanguage): Pick<Notification, 'text' | 'nextSteps' | 'affectedCount'> | null {
+function keptParentTaskWords(reason: string, tasks: KeptParentTaskReadings['keptParentTasks'], language: DisplayLanguage): Pick<Notification, 'text' | 'nextSteps' | 'affectedCount'> | null {
   const last = tasks?.[tasks.length - 1]
   if (reason !== KEPT_PARENT_TASK_REASON || tasks === undefined || last === undefined) return null
   const slots = {

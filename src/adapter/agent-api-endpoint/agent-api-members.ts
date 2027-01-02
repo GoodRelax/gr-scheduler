@@ -43,7 +43,6 @@ import {
   type ChangeAudience,
   type DocumentCommand,
   type DocumentHolder,
-  type EditReport,
   type ReplaceOutcome,
   type ReplacementCall,
 } from '../../use-case/apply-document-change/apply-document-change'
@@ -667,6 +666,8 @@ void ELSEWHERE_DECLARED_FIELDS_MATCH
 const AGENT_API_VERSION = '2.0.0'
 // </generated>
 
+type AppliedChange = Extract<ReturnType<typeof applyDocumentChange>, { readonly ok: true }>
+
 export interface AgentApiWiring {
   readonly source: SnapshotSource
   readonly holder: DocumentHolder
@@ -698,7 +699,7 @@ export interface AgentApiWiring {
   // Spec: HM-13
   // Why: told to the person on the screen only; the answer to the agent carries no item for it.
   /** @purity non-pure */
-  readonly tellKeptParentTasks?: ((moves: EditReport['keptParentTaskMoves'], schedule: Document['scheduleData']) => void) | undefined
+  readonly tellKeptParentTasks?: ((moves: AppliedChange['report']['keptParentTaskMoves'], schedule: Document['scheduleData']) => void) | undefined
   // Trap: must differ from the person's writer name, or AG-6 takes the person's edits for this API's own.
   readonly writerName: string
   readonly schemaVersion: string

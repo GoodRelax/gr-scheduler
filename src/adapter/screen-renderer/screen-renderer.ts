@@ -21,7 +21,7 @@ import {
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import { appHeaderItemsFromDocument, displayScaleMessageText } from './app-header-items'
 import { commandPaletteFromSession } from './command-palette'
-import { confirmationFromSession, dismissKeyOf, notificationsFromSession, type HeadMarked, type ImportReferenceReadings, type InsertedValues, type NotificationSlotValues } from './notifications'
+import { confirmationFromSession, dismissKeyOf, notificationsFromSession, type HeadMarked, type ImportReferenceReadings, type InsertedValues, type KeptParentTaskReadings, type NotificationSlotValues } from './notifications'
 export { converterAddress, downloadPageAddress, raisedNotificationsOf, shiftAmountText, timeShiftQuestionItems, wholeScheduleShiftQuestionItems } from './notifications'
 export type { DatePlace, DatePlaceEntity, InsertedValues, OffsetDateValueTold, ProfileItemsTold, TimeShiftPreview, WholeScheduleShiftPreview } from './notifications'
 import { holidaySettingsOf, type HolidaySettings, type HolidaySettingsFieldColumn, type HolidaySettingsWindowState } from './holiday-settings'
@@ -720,16 +720,7 @@ export interface GuideCursorLabel {
 // Spec: FR-382, IMPS-2014
 export type OverLongTextReading = Extract<ScreenSession['fileFlow']['currentFileOperationState'], { kind: 'awaitingBrokenSpotsAnswer' }>['cutTexts'][number]
 
-// Spec: HM-13, RS-150
-// Why: the names as they stood at the move; the last one is the task moved last, and a null parentTask is a task without a parent.
-export interface KeptParentTaskTold {
-  readonly taskUid: number
-  readonly taskName: string | null
-  readonly taskGroupName: string | null
-  readonly parentTask: { readonly name: string | null } | null
-}
-
-export interface ScreenViewReadings extends ImportReferenceReadings, KeyNameReadings {
+export interface ScreenViewReadings extends ImportReferenceReadings, KeptParentTaskReadings, KeyNameReadings {
   readonly openedFileName: string | null
   // Why: the page's build version (grs-built-at, null on a page that was not built) and the newest GRS JSON shape the GRS knows.
   readonly pageVersions?: { readonly builtAt: string | null; readonly newestKnownGrsJsonVersion: string | null }
@@ -744,7 +735,6 @@ export interface ScreenViewReadings extends ImportReferenceReadings, KeyNameRead
   readonly refusedTaskGroupIds?: ReadonlyMap<string, string> | undefined
   readonly refusedSlopeLimit?: string | null | undefined
   readonly refusedMergeItems?: readonly { readonly kind: 'taskGroup' | 'task'; readonly taskName?: string | null; readonly taskGroupName: string | null }[] | null | undefined
-  readonly keptParentTasks?: readonly KeptParentTaskTold[] | undefined
   readonly pointer: { readonly x: number; readonly y: number } | null
   readonly pointerRestedMs: number
   readonly hintTargetDwellMs: number
