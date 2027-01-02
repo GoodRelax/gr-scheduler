@@ -1210,10 +1210,11 @@
    ],
    "carries": {
     "ja": [
-     "兄弟の並びを変える"
+     "兄弟の並びを変える",
+   "`orderedTaskGroupIds` は、同じ親を持つタスクグループを全部、1 度ずつ挙げる —— 欠けや余りのある並びは断る"
     ],
     "en": [
-     "Reorders the sibling task groups under `parentTaskGroupId` (absent: the top level) into the order given by `orderedTaskGroupIds`. The order of `orderedTaskGroupIds` becomes the `siblingIndex` of each task group, counted from 0."
+     "Reorders the sibling task groups under `parentTaskGroupId` (absent: the top level) into the order given by `orderedTaskGroupIds`. Name every task group under the parent once: GRS refuses a list that leaves out a task group or names a task group of another parent. The order of `orderedTaskGroupIds` becomes the `siblingIndex` of each task group, counted from 0."
     ]
    },
    "source": {
@@ -1431,10 +1432,11 @@
    ],
    "carries": {
     "ja": [
-     "タスクグループの親と並びを変える"
+     "タスクグループの親と並びを変える",
+   "`siblingIndex` は、動かすタスクグループを前の場所から抜いた後の並びで数える"
     ],
     "en": [
-     "Changes the parent and the place among the siblings of the task group `taskGroupId` to `parentTaskGroupId` (absent: top level) and `siblingIndex`. `showMode`, when given, is written too; when left out, the current value stays."
+     "Changes the parent and the place among the siblings of the task group `taskGroupId` to `parentTaskGroupId` (absent: top level) and `siblingIndex`. Count `siblingIndex` from 0 in the list without the moved task group. `showMode`, when given, is written too; when left out, the current value stays."
     ]
    },
    "source": {
