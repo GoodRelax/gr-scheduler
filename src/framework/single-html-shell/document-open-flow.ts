@@ -54,6 +54,7 @@ import {
   type RefusedIntake,
   type UnreadableFile,
 } from '../../adapter/document-codec/document-codec'
+import { documentWithIdsRenewed } from '../../use-case/open-document/open-document'
 import { openDocumentFile, type FileStore, type OpenRoute } from '../../adapter/file-gateway/file-gateway'
 import {
   DEFAULT_TASK_GROUP_NAME,
@@ -598,7 +599,17 @@ function withSystemTimeZone(document: Document): Document {
   return { ...document, scheduleData: { ...document.scheduleData, scheduleDataTimeZone: { utcOffset } } }
 }
 
-// Spec: OP-12, IMPS-764
+// Spec: IMPS-2450, MG-18
+// Why: the codec is pure and names a task group by the UID of its task, which another file uses too, so the ids are made here.
+/** @purity semi-pure-mutable */
+function withNewTaskGroupIds(decoded: ReturnType<typeof decodedDocument>): ReturnType<typeof decodedDocument> {
+  if (!('document' in decoded)) return decoded
+  const taskGroups = decoded.document.scheduleData.taskGroups ?? []
+  const newIdByOldId = new Map(taskGroups.map((taskGroup) => [taskGroup.id, crypto.randomUUID()] as const))
+  return { ...decoded, document: documentWithIdsRenewed(decoded.document, newIdByOldId) }
+}
+
+// Spec: OP-12, IMPS-764, IMPS-2450
 // Why: the format judged, the text decoded in the zone it is read in, and the file as read in -- for every road that reads a file.
 /** @purity semi-pure-mutable */
 function fileReadingOf(file: { readonly fileName: string; readonly text: string; readonly byteLength: number }, current: Document) {
@@ -606,7 +617,9 @@ function fileReadingOf(file: { readonly fileName: string; readonly text: string;
   if (!reading.ok) return reading
   const zoned = reading.format === 'mspdi' ? withSystemTimeZone(current) : current
   const readIn = { format: importedFormatOf(reading.format), byteLength: file.byteLength, fileName: file.fileName }
-  return { ok: true as const, format: reading.format, decoded: decodedDocument(reading.format, file.text, zoned, OPENED_FILE_KNOWN), readIn }
+  const read = decodedDocument(reading.format, file.text, zoned, OPENED_FILE_KNOWN)
+  const decoded = reading.format === 'mspdi' ? withNewTaskGroupIds(read) : read
+  return { ok: true as const, format: reading.format, decoded, readIn }
 }
 
 type ReadTime = Pick<Extract<ReplacementCall, { readonly row: 'RD-4' }>, 'updatedAt'>

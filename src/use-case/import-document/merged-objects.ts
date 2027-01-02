@@ -540,18 +540,16 @@ function addedTaskGroupOf(group: TaskGroup, uids: TaskUidMapping, taskGroupIdOf:
 }
 
 // Spec: MG-18
-// Why: an earlier GRS saved the representative with the uid of the file, so a task lying in the group of the same id counts too.
+// Why: the representative task alone finds the task group, because the import gives every task group a new id.
 /** @purity pure */
-function heldTaskGroupIdsOf(current: MergeLists, incoming: MergeLists, input: MergeInput, uids: TaskUidMapping): Map<string, string> {
+function heldTaskGroupIdsOf(current: MergeLists, incoming: MergeLists, uids: TaskUidMapping): Map<string, string> {
   const overwritten = new Set(uids.overwritten)
-  const heldIds = taskGroupIdsOf(current.taskGroups)
   const byRepresentative = indexBy(current.taskGroups, (group) => group.representativeTaskUid)
   const heldIdOf = new Map<string, string>()
   for (const { id, representativeTaskUid } of incoming.taskGroups) {
     const uid = representativeTaskUid === undefined ? undefined : uids.mergedUidOf.get(representativeTaskUid)
     if (uid === undefined || !overwritten.has(uid)) continue
-    const isLyingInSameId = heldIds.has(id) && input.index.taskByUid.get(uid)?.grs.taskGroupId === id
-    const heldId = byRepresentative.get(uid)?.id ?? (isLyingInSameId ? id : undefined)
+    const heldId = byRepresentative.get(uid)?.id
     if (heldId !== undefined) heldIdOf.set(id, heldId)
   }
   return heldIdOf
@@ -577,25 +575,19 @@ function taskGroupIdsToAdd(incoming: MergeLists, uids: TaskUidMapping, heldIdOf:
 const UUID_HEAD_LENGTH = 'xxxxxxxx-xxxx-4xxx-yxxx-'.length
 const UUID_TAIL_LENGTH = 12
 
-// Spec: MG-18, MG-22, AT-51
+// Spec: MG-22, AT-51
 // Why: a pure function may not mint a random UUID; the session id is one per import and the number one per task group.
 /** @purity pure */
 function newTaskGroupIdOf(importSessionId: string, number: number): string {
   return `${importSessionId.slice(0, UUID_HEAD_LENGTH)}${number.toString(16).padStart(UUID_TAIL_LENGTH, '0')}`
 }
 
-// Spec: MG-18, FR-058, UF-156
+// Spec: MG-18, IMPS-2450, FR-058
 /** @purity pure */
-function mergedMspdiTaskGroups(current: MergeLists, incoming: MergeLists, input: MergeInput, uids: TaskUidMapping): MergedTaskGroups {
-  const taskGroupIdOf = heldTaskGroupIdsOf(current, incoming, input, uids)
+function mergedMspdiTaskGroups(current: MergeLists, incoming: MergeLists, uids: TaskUidMapping): MergedTaskGroups {
+  const taskGroupIdOf = heldTaskGroupIdsOf(current, incoming, uids)
   const toAdd = taskGroupIdsToAdd(incoming, uids, taskGroupIdOf)
-  const heldIds = taskGroupIdsOf(current.taskGroups)
   const adding = incoming.taskGroups.filter((group) => toAdd.has(group.id))
-  for (const group of adding) {
-    const { id, representativeTaskUid } = withRepresentative(group, uids.mergedUidOf)
-    const isIdTaken = heldIds.has(id) && representativeTaskUid !== undefined
-    taskGroupIdOf.set(id, isIdTaken ? newTaskGroupIdOf(input.request.importSessionId, representativeTaskUid) : id)
-  }
   return { taskGroups: [...current.taskGroups, ...adding.map((group) => addedTaskGroupOf(group, uids, taskGroupIdOf))], taskGroupIdOf }
 }
 
@@ -735,7 +727,7 @@ export function builtMerge(input: MergeInput): ImportOutcome {
   const { calendars, calendarUidOf } = mergedCalendars(current, incoming, input, tally)
   const { resources, resourceUidOf } = mergedResources(current, incoming, input, calendarUidOf, tally)
   const uids = mergedTaskUids(input, current, incoming, tally)
-  const { taskGroups, taskGroupIdOf } = (request.format === 'mspdi' ? mergedMspdiTaskGroups : mergedGrsJsonTaskGroups)(current, incoming, input, uids)
+  const { taskGroups, taskGroupIdOf } = request.format === 'mspdi' ? mergedMspdiTaskGroups(current, incoming, uids) : mergedGrsJsonTaskGroups(current, incoming, input, uids)
   const taskGroupIds = taskGroupIdsOf(taskGroups)
 
   const context: MergeContext = { input, incomingProject: incoming.project, documentMergeCount, uids, taskGroupIdOf }

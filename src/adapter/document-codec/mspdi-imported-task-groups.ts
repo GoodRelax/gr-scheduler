@@ -83,7 +83,7 @@ function deepestAncestorTaskGroup(
   return undefined
 }
 
-// Why: derived from the task UID, since a pure function may not mint a random UUID; importing twice gives the same ids.
+// Trap: this id holds only inside one reading, and two files give the same one; the shell gives every task group a random id (IMPS-2450).
 /** @purity pure */
 function rowIdOfTask(uid: number): string {
   const scalar = Math.trunc(uid)
