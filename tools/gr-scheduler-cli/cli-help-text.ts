@@ -25,7 +25,7 @@ const DELETION_HELP =
   'When the person agrees, delete every listed item: deleteTaskGroup also deletes a task group that the person is not allowed to edit. ' +
   'Do not ask when the person named the tasks and none of the tasks has child tasks, or when the person told you in this conversation not to ask.\n' +
   'GoodRelax Scheduler Command Line Interface cannot undo an edit. ' +
-  'The answer to a deletion holds backupFilePath, the full path of the backup file that keeps the schedule before the deletion. ' +
+  'The answer to a deletion of a task or a task group holds backupFilePath, the full path of the backup file that keeps the schedule before the deletion. ' +
   'Tell the person backupFilePath after the deletion, because the backup file is the only way to take back the deletion. ' +
   'To take back the deletion, copy the file at backupFilePath over the schedule file. ' +
   'The copy also removes every edit made after the deletion, so ask the person before you copy the file.\n' +

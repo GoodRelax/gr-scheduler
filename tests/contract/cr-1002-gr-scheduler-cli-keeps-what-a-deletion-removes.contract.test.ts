@@ -104,6 +104,7 @@ it('SCN-977 IMPS-2433: the help and the skill tell the AI to ask before it delet
     expect(text).toContain(asking)
     expect(text).toContain('GoodRelax Scheduler Command Line Interface cannot undo an edit.')
     expect(text).not.toContain('can undo a deletion')
+    expect(text).toContain('The answer to a deletion of a task or a task group holds backupFilePath, the full path of the backup file that keeps the schedule before the deletion.')
     expect(text).toContain('To take back the deletion, copy the file at backupFilePath over the schedule file.')
     for (const command of ['deleteTask', 'deleteTaskGroup'] as const) {
       const { description } = commandsSchema.$defs[command]

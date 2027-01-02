@@ -432,7 +432,7 @@
   },
   "deleteTask": {
    "type": "object",
-   "description": "Deletes the task `taskUid`, the child tasks of the task `taskUid`, and every task below the child tasks.\nGRS refuses `deleteTask` when the task `taskUid` is in a task group that has `allowedEditorIds`, because the current version of GRS cannot check who is using GRS. When only a child task is in such a task group, GRS accepts `deleteTask` and also deletes the child task.",
+   "description": "Deletes the task `taskUid`, the child tasks of the task `taskUid`, and every task below the child tasks.\nGRS refuses `deleteTask` when the task `taskUid` is in a task group that has `allowedEditorIds`, because the current version of GRS cannot check who is using GRS. When only tasks below the task `taskUid` are in a task group that has `allowedEditorIds`, GRS accepts `deleteTask` and also deletes the tasks below the task `taskUid`.",
    "properties": {
     "type": {
      "const": "deleteTask"

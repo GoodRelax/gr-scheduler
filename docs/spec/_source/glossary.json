@@ -39965,8 +39965,8 @@
     "ja": "deleteTask"
    },
    "definition": {
-    "en": "Deletes the task `taskUid`, the child tasks of the task `taskUid`, and every task below the child tasks. GRS refuses `deleteTask` when the task `taskUid` is in a task group that has `allowedEditorIds`, because the current version of GRS cannot check who is using GRS. When only a child task is in such a task group, GRS accepts `deleteTask` and also deletes the child task.",
-    "ja": "タスク taskUid と、子のタスクと、子のタスクの配下のタスクを全部削除する。タスク taskUid が allowedEditorIds を持つタスクグループに載るとき、GRS は deleteTask を断る。今の版の GRS は、だれが使っているかを確かめられないからである。子のタスクだけがそのようなタスクグループに載るとき、GRS は deleteTask を受け付け、子のタスクも削除する。"
+    "en": "Deletes the task `taskUid`, the child tasks of the task `taskUid`, and every task below the child tasks. GRS refuses `deleteTask` when the task `taskUid` is in a task group that has `allowedEditorIds`, because the current version of GRS cannot check who is using GRS. When only tasks below the task `taskUid` are in a task group that has `allowedEditorIds`, GRS accepts `deleteTask` and also deletes the tasks below the task `taskUid`.",
+    "ja": "タスク taskUid と、タスク taskUid の配下のタスク（子も、孫も、孫より下も）を全部削除する。タスク taskUid が allowedEditorIds を持つタスクグループに載るとき、GRS は deleteTask を断る。今の版の GRS は、だれが使っているかを確かめられないからである。タスク taskUid の配下のタスクだけが allowedEditorIds を持つタスクグループに載るとき、GRS は deleteTask を受け付け、配下のタスクも削除する。"
    },
    "xGroup": "taskCommands",
    "checkedBasis": [
@@ -40957,8 +40957,8 @@
     "ja": "deleteTaskGroup"
    },
    "definition": {
-    "en": "Deletes the task group `taskGroupId`, every task group below the task group `taskGroupId`, the tasks in the deleted task groups, and every task below the deleted tasks. GRS accepts `deleteTaskGroup` also when a task group has `allowedEditorIds`. `deleteTaskGroup` needs no `deleteTask` for the tasks in the task group. When it deletes the last task group, GRS makes a new top-level task group named \"Untitled\", because the document always has at least one task group.",
-    "ja": "タスクグループ taskGroupId と、配下のタスクグループと、削除するタスクグループに載るタスクと、そのタスクの配下のタスクを全部削除する。GRS は、allowedEditorIds を持つタスクグループの deleteTaskGroup も受け付ける。タスクグループに載るタスクのために deleteTask を送る必要は無い。最後のタスクグループを削除するときは、名前が Untitled の最上位のタスクグループを新しく作る。文書はいつも少なくとも 1 つのタスクグループを持つからである。"
+    "en": "Deletes the task group `taskGroupId`, every task group below the task group `taskGroupId`, the tasks in the deleted task groups, and every task below the deleted tasks. GRS accepts `deleteTaskGroup` also when a task group has `allowedEditorIds`. `deleteTaskGroup` needs no `deleteTask` for the tasks in the task group. When `deleteTaskGroup` deletes the last task group, GRS makes a new top-level task group named \"Untitled\", because the document always has at least one task group.",
+    "ja": "タスクグループ taskGroupId と、配下のタスクグループと、削除するタスクグループに載るタスクと、載るタスクの配下のタスク（子も、孫も、孫より下も）を全部削除する。GRS は、allowedEditorIds を持つタスクグループの deleteTaskGroup も受け付ける。タスクグループに載るタスクのために deleteTask を送る必要は無い。最後のタスクグループを削除するときは、名前が Untitled の最上位のタスクグループを新しく作る。文書はいつも少なくとも 1 つのタスクグループを持つからである。"
    },
    "xGroup": "taskGroupCommands",
    "checkedBasis": [
