@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-h3DF4bMdubEIwXxQHuLebb46MPbZ2j98xddZKceIVs8='; script-src 'sha256-0ukOHM3yqVQCAv1p/4Io5kHw06BULx/We6QDEZSVPNQ='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-h3DF4bMdubEIwXxQHuLebb46MPbZ2j98xddZKceIVs8='; script-src 'sha256-1GrE2YA7BoYxlrl8KA8RA3Gx5ozQ849+MDbn7Y96zP4='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>GRS JSON Version Converter</title>
 <style>
@@ -4507,12 +4507,302 @@ function convertSemver1ToSemver2(document, grsJsonVersion, textColumns = []) {
 
 return { convertSemver1ToSemver2: convertSemver1ToSemver2 };
 })();
+var module_relocate_settings_in_2 = (function () {
+"use strict";
+// @ts-check
+// Moves the task group tree, the row display settings and the Delay Diagnosis settings of a GRS JSON 2.x document
+// to the places GRS JSON 2.0.0 was published with. It is step JCS-4 of the GRS JSON Version Converter
+// (spec/grs-json-converter-spec-ja.md, JCR-54 to JCR-58; CR-1003). It follows step JCS-3, and it alone converts a
+// file that a GRS wrote as 2.0.0 before the release.
+//
+// Spec: IMPS-2434
+
+var scheduleImportOmissionOf = module_schedule_import_omission.scheduleImportOmissionOf;
+
+/** S-125: how deep task groups may nest (IV-5). */
+const MAX_TASK_GROUP_DEPTH = 5
+const SHOW_MODES = ['shown', 'hidden', 'automatic', 'hiddenUntilZoomIn']
+/** The showMode that says the same as no showMode (JCR-57). */
+const DEFAULT_SHOW_MODE = 'automatic'
+const MOVED_TASK_GROUP_KEYS = ['parentTaskGroupId', 'siblingIndex', 'minHeightPx', 'showMode']
+/**
+ * The keys GRS JSON 2.0.0 writes after each key this step adds.
+ * Why: JCR-54 to JCR-58 leave the two places open; the order of the schema is the order GRS writes.
+ */
+const KEYS_AFTER_DELAY_DIAGNOSIS = [
+  'project', 'calendars', 'passthroughCalendars', 'tasks', 'passthroughTasks', 'resources', 'passthroughResources', 'assignments',
+  'passthroughAssignments', 'taskGroupTree', 'taskGroups', 'baselineTasks', 'highlightBoxes', 'commentBoxes',
+]
+const KEYS_AFTER_DISPLAY_SETTINGS = ['taskPlacementDirection', 'scrollPosition', 'scheduleCanvasElements', 'tableWindows']
+const TOLERANCE_KEY = 'parentTaskProgressToleranceWorkingDays'
+
+/**
+ * @typedef {Record<string, unknown>} Fields
+ * @typedef {{ ok: true, doc: Fields, notes: string[] }} Relocated
+ * @typedef {{ ok: false, message: string, fault?: { jsonPointer: string, message: string } }} RelocationRefused
+ *   fault: where the refused value stands and what is wrong, told without a value of the file
+ * @typedef {{ taskGroupId: string, children?: TreeNode[] }} TreeNode
+ */
+
+/** @param {unknown} value @returns {value is Fields} @purity pure */
+function isFields(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+}
+
+/** @param {unknown} value @purity pure */
+function has(value) {
+  return value !== undefined && value !== null
+}
+
+/** @param {Fields} fields @param {readonly string[]} keys @returns {Fields} @purity pure */
+function without(fields, keys) {
+  return Object.fromEntries(Object.entries(fields).filter(([key]) => !keys.includes(key)))
+}
+
+/**
+ * The fields with one key set before the first of nextKeys they hold, or at the end.
+ * @param {Fields} fields
+ * @param {readonly string[]} nextKeys
+ * @param {string} key
+ * @param {unknown} value
+ * @returns {Fields}
+ * @purity pure
+ */
+function withKeyBefore(fields, nextKeys, key, value) {
+  const entries = Object.entries(without(fields, [key]))
+  const at = entries.findIndex(([held]) => nextKeys.includes(held))
+  return Object.fromEntries(entries.toSpliced(at === -1 ? entries.length : at, 0, [key, value]))
+}
+
+/**
+ * The rows with a parent first and its children after it; siblings by siblingIndex, the ones without it last, and equal
+ * ones in the order of the array. A row that no walk from the top reaches is left out.
+ * @param {readonly Fields[]} rows
+ * @param {string} idKey
+ * @param {string} parentKey
+ * @returns {{ row: Fields, depth: number }[]}
+ * @purity pure
+ */
+function walkedFromTop(rows, idKey, parentKey) {
+  /** @type {Map<unknown, Fields[]>} */
+  const childrenOf = new Map()
+  for (const row of rows) {
+    const parent = row[parentKey] ?? null
+    const siblings = childrenOf.get(parent)
+    if (siblings === undefined) childrenOf.set(parent, [row])
+    else siblings.push(row)
+  }
+  /** @param {Fields} row */
+  const rank = (row) => (typeof row['siblingIndex'] === 'number' ? row['siblingIndex'] : Number.MAX_VALUE)
+  /** @param {unknown} parent @param {number} depth */
+  const nextOf = (parent, depth) => {
+    const siblings = childrenOf.get(parent) ?? []
+    // Why: two rows can share an id in a broken file, and their children are walked once.
+    childrenOf.delete(parent)
+    return siblings.sort((a, b) => rank(a) - rank(b)).map((row) => ({ row, depth })).reverse()
+  }
+  const walked = []
+  const stack = nextOf(null, 1)
+  for (let at = stack.pop(); at !== undefined; at = stack.pop()) {
+    walked.push(at)
+    const id = at.row[idKey]
+    if (has(id)) for (const child of nextOf(id, at.depth + 1)) stack.push(child)
+  }
+  return walked
+}
+
+// ---- the task group tree (JCR-55)
+
+/**
+ * The ids of the groups whose parents lead back to the group itself.
+ * @param {ReadonlyMap<unknown, Fields>} groupById
+ * @purity pure
+ */
+function idsOnRings(groupById) {
+  const seen = new Set()
+  const onRing = new Set()
+  for (const start of groupById.keys()) {
+    /** @type {unknown[]} */
+    const path = []
+    let id = start
+    while (has(id) && !seen.has(id)) {
+      seen.add(id)
+      path.push(id)
+      id = groupById.get(id)?.['parentTaskGroupId']
+    }
+    const ringStart = path.indexOf(id)
+    if (ringStart >= 0) for (const one of path.slice(ringStart)) onRing.add(one)
+  }
+  return onRing
+}
+
+/**
+ * Why the groups make no tree: the reason with the smallest number in JCR-55, for the first group it fits.
+ * @param {readonly unknown[]} taskGroups
+ * @param {readonly Fields[]} groups the rows of taskGroups that have an id
+ * @returns {RelocationRefused | undefined}
+ * @purity pure
+ */
+function treeRefusalOf(taskGroups, groups) {
+  /** @param {Fields} group @param {(name: string) => string} sentence @returns {RelocationRefused} */
+  const refused = (group, sentence) => ({
+    ok: false,
+    message: sentence(` ${group['id']}`),
+    fault: { jsonPointer: `/scheduleData/taskGroups/${taskGroups.indexOf(group)}`, message: sentence('') },
+  })
+  /** @type {Map<unknown, number>} */
+  const countById = new Map()
+  for (const group of groups) countById.set(group['id'], (countById.get(group['id']) ?? 0) + 1)
+  const repeated = groups.find((group) => Number(countById.get(group['id'])) > 1)
+  if (repeated !== undefined) return refused(repeated, (name) => `Two task groups have the same id${name === '' ? '' : `:${name}`}.`)
+
+  const groupById = new Map(groups.map((group) => [group['id'], group]))
+  const orphan = groups.find((group) => has(group['parentTaskGroupId']) && !groupById.has(group['parentTaskGroupId']))
+  if (orphan !== undefined) return refused(orphan, (name) => `The parent of the task group${name} does not exist.`)
+
+  const ringIds = idsOnRings(groupById)
+  const ringed = groups.find((group) => ringIds.has(group['id']))
+  if (ringed !== undefined) return refused(ringed, (name) => `The task group${name} is its own ancestor.`)
+
+  const firstTooDeep = new Set(walkedFromTop(groups, 'id', 'parentTaskGroupId')
+    .filter(({ depth }) => depth === MAX_TASK_GROUP_DEPTH + 1).map(({ row }) => row))
+  const deep = groups.find((group) => firstTooDeep.has(group))
+  if (deep !== undefined) return refused(deep, (name) => `The task group${name} is deeper than level ${MAX_TASK_GROUP_DEPTH}.`)
+  return undefined
+}
+
+/** @param {readonly Fields[]} groupsInTreeOrder @returns {TreeNode[]} @purity pure */
+function treeOf(groupsInTreeOrder) {
+  /** @type {TreeNode[]} */
+  const tops = []
+  /** @type {Map<unknown, TreeNode>} */
+  const nodeById = new Map()
+  for (const group of groupsInTreeOrder) {
+    /** @type {TreeNode} */
+    const node = { taskGroupId: /** @type {string} */ (group['id']) }
+    nodeById.set(group['id'], node)
+    const parent = nodeById.get(group['parentTaskGroupId'])
+    if (parent === undefined) tops.push(node)
+    else (parent.children ??= []).push(node)
+  }
+  return tops
+}
+
+// ---- the order of the tasks (JCR-56)
+
+/** @param {readonly unknown[]} tasks @returns {unknown[]} @purity pure */
+function tasksInTreeOrder(tasks) {
+  const walked = walkedFromTop(tasks.filter(isFields), 'uid', 'parentTaskUid').map(({ row }) => row)
+  const reached = new Set(/** @type {unknown[]} */ (walked))
+  return [...walked, ...tasks.filter((task) => !reached.has(task))]
+    .map((task) => (isFields(task) ? without(task, ['siblingIndex']) : task))
+}
+
+// ---- the row display settings and the pins (JCR-57)
+
+/**
+ * @param {readonly Fields[]} groupsInTreeOrder
+ * @returns {{ rows: Fields[], notes: string[] }}
+ * @purity pure
+ */
+function displaySettingsOf(groupsInTreeOrder) {
+  /** @type {string[]} */
+  const notes = []
+  const rows = groupsInTreeOrder.flatMap(/** @purity non-pure */ (group) => {
+    const { id, showMode, minHeightPx } = group
+    /** @type {Fields} */
+    const moved = {}
+    /** @param {string} key */
+    const drop = (key) => notes.push(`DATA LOSS: The converter dropped ${key} of the task group ${id}, because the value was not valid`)
+    if (has(showMode) && !SHOW_MODES.includes(/** @type {string} */ (showMode))) drop('showMode')
+    else if (has(showMode) && showMode !== DEFAULT_SHOW_MODE) moved['showMode'] = showMode
+    if (has(minHeightPx) && !(Number.isInteger(minHeightPx) && Number(minHeightPx) >= 1)) drop('minHeightPx')
+    else if (has(minHeightPx)) moved['minHeightPx'] = minHeightPx
+    return Object.keys(moved).length === 0 ? [] : [{ taskGroupId: id, ...moved }]
+  })
+  return { rows, notes }
+}
+
+/** @param {Fields} settings @param {readonly Fields[]} rows @returns {Fields} @purity pure */
+function relocatedSettings(settings, rows) {
+  const kept = without(settings, ['delayDiagnosisSettings'])
+  const pins = kept['pinnedTaskGroupIds']
+  const pinned = Array.isArray(pins) ? { ...kept, pinnedTaskGroupIds: [...new Set(pins)] } : kept
+  return rows.length === 0 ? pinned : withKeyBefore(pinned, KEYS_AFTER_DISPLAY_SETTINGS, 'taskGroupDisplaySettings', rows)
+}
+
+// ---- the Delay Diagnosis settings (JCR-58)
+
+/** @param {unknown} settings @returns {Fields | undefined} undefined where GRS read the default @purity pure */
+function delayDiagnosisSettingsOf(settings) {
+  const held = isFields(settings) ? settings['delayDiagnosisSettings'] : undefined
+  if (!isFields(held) || !Number.isInteger(held[TOLERANCE_KEY])) return undefined
+  return Number(held[TOLERANCE_KEY]) < 0 ? { ...held, [TOLERANCE_KEY]: 0 } : held
+}
+
+// Spec: JCR-54
+/**
+ * Whether the schedule data still has the places of a GRS before the release of GRS JSON 2.0.0. It does not look at the version.
+ * @param {unknown} document
+ * @purity pure
+ */
+function isBeforeRelocation(document) {
+  const schedule = isFields(document) ? document['scheduleData'] : undefined
+  return isFields(schedule) && Array.isArray(schedule['taskGroups']) && !has(schedule['taskGroupTree'])
+}
+
+// Spec: JCR-54
+/**
+ * Converts one GRS JSON 2.x document (JCR-54 to JCR-58).
+ * @param {unknown} document the result of step JCS-3, or a parsed file with the places before the release
+ * @returns {Relocated | RelocationRefused}
+ * @purity pure
+ */
+function relocateSettingsInSemver2(document) {
+  const version = isFields(document) ? document['grsJsonVersion'] : undefined
+  if (!isFields(document) || typeof version !== 'string' || !version.startsWith('2.')) {
+    return { ok: false, message: 'The file is not a GRS JSON 2.x file: the major version of grsJsonVersion is not 2.' }
+  }
+  const omission = scheduleImportOmissionOf(document['scheduleData'])
+  if (!isFields(omission.scheduleFields) || has(omission.scheduleFields['taskGroupTree'])) {
+    return { ok: true, doc: { ...document, ...(isFields(omission.scheduleFields) ? { scheduleData: omission.scheduleFields } : {}) }, notes: omission.notes }
+  }
+  /** @type {Fields} */
+  let schedule = omission.scheduleFields
+  const settings = document['documentSettings']
+
+  const taskGroups = Array.isArray(schedule['taskGroups']) ? schedule['taskGroups'] : []
+  const groups = taskGroups.filter(isFields).filter((group) => has(group['id']))
+  const refusal = treeRefusalOf(taskGroups, groups)
+  if (refusal !== undefined) return refusal
+  const groupsInTreeOrder = walkedFromTop(groups, 'id', 'parentTaskGroupId').map(({ row }) => row)
+  const display = displaySettingsOf(groupsInTreeOrder)
+
+  if (taskGroups.length > 0) {
+    const taskGroupsKept = taskGroups.map((group) => (isFields(group) ? without(group, MOVED_TASK_GROUP_KEYS) : group))
+    schedule = { ...withKeyBefore(schedule, ['taskGroups'], 'taskGroupTree', treeOf(groupsInTreeOrder)), taskGroups: taskGroupsKept }
+  }
+  if (Array.isArray(schedule['tasks'])) schedule = { ...schedule, tasks: tasksInTreeOrder(schedule['tasks']) }
+  const delayDiagnosisSettings = delayDiagnosisSettingsOf(settings)
+  if (!has(schedule['delayDiagnosisSettings']) && delayDiagnosisSettings !== undefined) {
+    schedule = withKeyBefore(schedule, KEYS_AFTER_DELAY_DIAGNOSIS, 'delayDiagnosisSettings', delayDiagnosisSettings)
+  }
+
+  const relocated = { ...document, scheduleData: schedule }
+  const notes = [...omission.notes, ...display.notes]
+  if (isFields(settings)) return { ok: true, doc: { ...relocated, documentSettings: relocatedSettings(settings, display.rows) }, notes }
+  if (has(settings) || display.rows.length === 0) return { ok: true, doc: relocated, notes }
+  return { ok: true, doc: withKeyBefore(relocated, ['scheduleData'], 'documentSettings', relocatedSettings({}, display.rows)), notes }
+}
+
+return { isBeforeRelocation: isBeforeRelocation, relocateSettingsInSemver2: relocateSettingsInSemver2 };
+})();
 var module_grs_json_versions = (function () {
 "use strict";
 // @ts-check
 // The known GRS JSON versions and the conversion steps between them, shared by the converter
 // page (docs/grs-json-converter/index.html) and the batch command (grs-json-convert.mjs).
-// Spec: tools/grs-json-converter/spec/grs-json-converter-spec-ja.md (JCR-1, JCR-4, JCR-6 to JCR-10, JCR-28).
+// Spec: tools/grs-json-converter/spec/grs-json-converter-spec-ja.md (JCR-1, JCR-4, JCR-6 to JCR-10, JCR-28, JCR-54).
 //
 // Pure: no DOM, no I/O, no clock. The table of versions (table 1 of the spec) is not held here:
 // build_converter_page.py writes it to grs-json-versions.json, the page carries a copy of that
@@ -4522,6 +4812,8 @@ var module_grs_json_versions = (function () {
 
 var convertAlphaToBeta = module_alpha_to_beta.convertAlphaToBeta;
 var convertEarlyBetaToSemver = module_early_beta_to_semver.convertEarlyBetaToSemver;
+var isBeforeRelocation = module_relocate_settings_in_2.isBeforeRelocation;
+var relocateSettingsInSemver2 = module_relocate_settings_in_2.relocateSettingsInSemver2;
 var convertSemver1ToSemver2 = module_semver_1_to_2.convertSemver1ToSemver2;
 
 /**
@@ -4532,13 +4824,15 @@ var convertSemver1ToSemver2 = module_semver_1_to_2.convertSemver1ToSemver2;
  * @typedef {{ ok: true, doc: unknown, notes: string[] }} StepDone
  * @typedef {{ ok: false, message: string, fault?: { jsonPointer: string, message: string } }} StepRefused
  *   fault: where the refused value stands in the file and what is wrong, told without a value of the file.
- * @typedef {{ kind: 'version', index: number, value: string } | { kind: 'unknown', key: string, value: string } | { kind: 'notGrs' }} Detected
+ * @typedef {{ kind: 'version', index: number, value: string, isBeforeRelocation?: true } | { kind: 'unknown', key: string, value: string } | { kind: 'notGrs' }} Detected
  *   value of a version: the document's own value of the recognizing key. It differs from the table value only
  *   for a newer minor or patch of the same major (JCR-28), which the page shows (JCW-18) and the command reports (JCR-30).
+ *   isBeforeRelocation: a file of the newest version that still needs step JCS-4 (JCR-54).
  */
 
 /**
- * Table 2 of the spec: one step for each pair of neighbouring versions, oldest first.
+ * Table 2 of the spec: one step for each pair of neighbouring versions, oldest first. A step from a version to the
+ * same version follows the step that reaches the version.
  * To add a version, add a row to table 1 and one step here (JCR-5).
  * @type {readonly { id: string, from: string, to: string, convert: (doc: unknown, target: Version, source: Version) => StepDone | StepRefused }[]}
  */
@@ -4563,6 +4857,12 @@ const CONVERSION_STEPS = [
     from: '1.0.0',
     to: '2.0.0',
     convert: (doc, target) => convertSemver1ToSemver2(doc, target.value, target.textColumns ?? []),
+  },
+  {
+    id: 'JCS-4',
+    from: '2.0.0',
+    to: '2.0.0',
+    convert: (doc) => relocateSettingsInSemver2(doc),
   },
 ]
 
@@ -4662,7 +4962,7 @@ function detectVersion(table, doc) {
   const fields = /** @type {Record<string, unknown>} */ (doc)
   for (let index = table.versions.length - 1; index >= 0; index -= 1) {
     const version = table.versions[index]
-    if (Object.hasOwn(fields, version.key) && fields[version.key] === version.value) return { kind: 'version', index, value: version.value }
+    if (Object.hasOwn(fields, version.key) && fields[version.key] === version.value) return versionFound(table, doc, index, version.value)
   }
   const newer = newerOfSameMajor(table, fields)
   if (newer !== undefined) return newer
@@ -4670,6 +4970,18 @@ function detectVersion(table, doc) {
   if (key === undefined) return { kind: 'notGrs' }
   const value = fields[key]
   return { kind: 'unknown', key, value: typeof value === 'string' ? value : JSON.stringify(value) }
+}
+
+/**
+ * @param {VersionTable} table
+ * @param {unknown} doc
+ * @param {number} index
+ * @param {string} value
+ * @returns {Detected}
+ */
+function versionFound(table, doc, index, value) {
+  const isOldShape = index === newestIndex(table) && isBeforeRelocation(doc)
+  return { kind: 'version', index, value, ...(isOldShape ? { isBeforeRelocation: true } : {}) }
 }
 
 /**
@@ -4687,7 +4999,7 @@ function newerOfSameMajor(table, fields) {
     if (version === undefined || version.key !== SEMVER_KEY) continue
     const row = semverParts(version.value)
     if (row !== undefined && row[0] === found[0] && compareSemver(found, row) > 0) {
-      return { kind: 'version', index, value: /** @type {string} */ (fields[SEMVER_KEY]) }
+      return versionFound(table, fields, index, /** @type {string} */ (fields[SEMVER_KEY]))
     }
   }
   return undefined
@@ -4695,12 +5007,14 @@ function newerOfSameMajor(table, fields) {
 
 /**
  * The versions a document of the version at fromIndex may be converted to: the newest
- * version, unless the document is of that version already (JCR-7).
+ * version, unless the document is of that version already (JCR-7) and needs no step JCS-4 (JCR-54).
  * @param {VersionTable} table
  * @param {number} fromIndex
+ * @param {boolean} [isOldShape] the isBeforeRelocation of detectVersion
  * @returns {number[]}
  */
-function targetIndexes(table, fromIndex) {
+function targetIndexes(table, fromIndex, isOldShape = false) {
+  if (isOldShape && fromIndex === newestIndex(table)) return [fromIndex]
   const out = []
   for (let index = fromIndex + 1; index < table.versions.length; index += 1) {
     const version = table.versions[index]
@@ -4710,8 +5024,9 @@ function targetIndexes(table, fromIndex) {
 }
 
 /**
- * Runs the steps from one version to a newer one, oldest first (JCR-6). The first refusal stops
- * the whole conversion; the notes of the steps are joined in step order.
+ * Runs the steps from one version to a newer one, oldest first (JCR-6), or step JCS-4 alone when both are the newest
+ * version and the document has the places before the release (JCR-54). The first refusal stops the whole conversion;
+ * the notes of the steps are joined in step order.
  * @param {VersionTable} table
  * @param {unknown} doc
  * @param {number} fromIndex
@@ -4719,18 +5034,17 @@ function targetIndexes(table, fromIndex) {
  * @returns {StepDone | StepRefused}
  */
 function convertBetween(table, doc, fromIndex, toIndex) {
-  if (!(fromIndex >= 0 && fromIndex < toIndex && toIndex < table.versions.length)) {
+  const isRelocationOnly = fromIndex === toIndex && toIndex === newestIndex(table) && isBeforeRelocation(doc)
+  if (!(fromIndex >= 0 && (fromIndex < toIndex || isRelocationOnly) && toIndex < table.versions.length)) {
     throw new RangeError(`convertBetween converts only to a newer version (from ${fromIndex} to ${toIndex})`)
   }
   let current = doc
   /** @type {string[]} */
   let notes = []
-  for (let index = fromIndex; index < toIndex; index += 1) {
-    const source = table.versions[index]
-    const target = table.versions[index + 1]
+  for (const { step, source, target } of stepsOf(table, fromIndex, toIndex, isRelocationOnly)) {
     let result
     try {
-      result = stepBetween(source, target).convert(current, target, source)
+      result = step.convert(current, target, source)
     } catch (error) {
       return { ok: false, message: UNEXPECTED_VALUE_PREFIX + (error instanceof Error ? error.message : String(error)) }
     }
@@ -4739,6 +5053,24 @@ function convertBetween(table, doc, fromIndex, toIndex) {
     notes = notes.concat(result.notes)
   }
   return { ok: true, doc: current, notes }
+}
+
+/**
+ * @param {VersionTable} table
+ * @param {number} fromIndex
+ * @param {number} toIndex
+ * @param {boolean} isRelocationOnly
+ */
+function stepsOf(table, fromIndex, toIndex, isRelocationOnly) {
+  const steps = []
+  for (let index = fromIndex; index <= toIndex; index += 1) {
+    const target = table.versions[index]
+    const source = table.versions[index - 1]
+    if (index > fromIndex) steps.push({ step: stepBetween(source, target), source, target })
+    const within = CONVERSION_STEPS.find((one) => one.from === target.name && one.to === target.name)
+    if (within !== undefined && (index > fromIndex || isRelocationOnly)) steps.push({ step: within, source: target, target })
+  }
+  return steps
 }
 
 /**
@@ -4799,7 +5131,7 @@ var withoutBom = module_grs_json_versions.withoutBom;
   var readCount = 0;
 
   function emptyState() {
-    return { kind: 'empty', name: '', doc: null, sourceIndex: -1, sourceValue: '', refusal: null, result: null };
+    return { kind: 'empty', name: '', doc: null, sourceIndex: -1, sourceValue: '', isBeforeRelocation: false, refusal: null, result: null };
   }
 
   function byId(id) { return document.getElementById(id); }
@@ -4834,7 +5166,7 @@ var withoutBom = module_grs_json_versions.withoutBom;
     var select = byId('target');
     var chosen = select.value;
     clear(select);
-    var targets = ready ? targetIndexes(VERSION_TABLE, state.sourceIndex) : [];
+    var targets = ready ? targetIndexes(VERSION_TABLE, state.sourceIndex, state.isBeforeRelocation) : [];
     targets.forEach(function (index) {
       var option = document.createElement('option');
       option.value = String(index);
@@ -4920,8 +5252,10 @@ var withoutBom = module_grs_json_versions.withoutBom;
     if (found.kind !== 'version') {
       state = { kind: 'refused', name: name, doc: null, sourceIndex: -1, sourceValue: '', refusal: found, result: null };
     } else {
-      var newest = found.index === newestIndex(VERSION_TABLE);
-      state = { kind: newest ? 'newest' : 'ready', name: name, doc: newest ? null : doc, sourceIndex: found.index, sourceValue: found.value, refusal: null, result: null };
+      // JCR-54: a file with the places before the release of 2.0.0 is converted to the same version.
+      var isBeforeRelocation = found.isBeforeRelocation === true;
+      var newest = found.index === newestIndex(VERSION_TABLE) && !isBeforeRelocation;
+      state = { kind: newest ? 'newest' : 'ready', name: name, doc: newest ? null : doc, sourceIndex: found.index, sourceValue: found.value, isBeforeRelocation: isBeforeRelocation, refusal: null, result: null };
     }
     byId('target').value = '';
     showNotes([]);
