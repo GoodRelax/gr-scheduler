@@ -323,6 +323,7 @@ function brokenSpotsAskerOf(hands: Pick<DocumentFileFlowHands, 'sendFromFlow'>) 
 
 // Spec: IMPS-2108, RS-109, RS-140, IV-26, IV-27, IV-28, IV-29
 // Why: a raised notification carries a reason and a count only, so the value, the ring's names and the task group ids stand here for the words to read.
+// Trap: a later refusal adds its ids to the held ones; a notification of another rule may still be open.
 /** @purity non-pure */
 function unusableMspdiValueHoldOf() {
   let told: UnusableMspdiValue | null = null
@@ -340,7 +341,7 @@ function unusableMspdiValueHoldOf() {
     /** @purity semi-pure-mutable */
     readRefusedTaskGroupIds: (): ReadonlyMap<string, string> => taskGroupIds,
     /** @purity non-pure */
-    noteRefusedTaskGroupIds: (idByRule: ReadonlyMap<string, string>): void => void (taskGroupIds = idByRule),
+    noteRefusedTaskGroupIds: (idByRule: ReadonlyMap<string, string>): void => void (taskGroupIds = new Map([...taskGroupIds, ...idByRule])),
   }
 }
 

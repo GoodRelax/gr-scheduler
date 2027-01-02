@@ -43,8 +43,9 @@ export function treeDepthFaultsOf(parsed: unknown): readonly FileRuleFault[] {
   let level: readonly ListBelow[] = [{ nodes: tree as readonly unknown[], at: TREE_AT }]
   for (let depth = 1; depth <= cap && level.length > 0; depth += 1) level = listsBelow(level)
   return level.flatMap(({ nodes, at }) => nodes.map(/** @purity pure */ (node, index) => {
-    const id = isObject(node) ? String(node['taskGroupId']) : ''
-    return { rule: 'IV-5' as const, at: `${at}/${index}`, what: `task group ${id} sits at depth ${cap + 1}, past maxGroupDepth (${cap})`, taskGroupId: id }
+    const id = isObject(node) && typeof node['taskGroupId'] === 'string' ? node['taskGroupId'] : ''
+    const subject = id === '' ? 'an item without a taskGroupId' : `task group ${id}`
+    return { rule: 'IV-5' as const, at: `${at}/${index}`, what: `${subject} sits at depth ${cap + 1}, past maxGroupDepth (${cap})`, taskGroupId: id }
   }))
 }
 
@@ -123,12 +124,12 @@ export function taskGroupsInTreeOrder(taskGroups: readonly TaskGroup[]): readonl
 }
 
 // Spec: IMPS-2435
-// Why: the groups come in tree order, so each list fills from top to bottom; a parent no group holds reads as none.
+// Why: a parent no group holds reads as none, and an id two groups share stands once, so the file is refused for the id (IV-1).
 /** @purity pure */
 export function treeOfTaskGroups(inTreeOrder: readonly TaskGroup[]): readonly TaskGroupTreeNode[] {
   const childrenById = new Map<string, TaskGroup[]>(inTreeOrder.map((group) => [group.id, []]))
   const top: TaskGroup[] = []
-  for (const group of inTreeOrder) {
+  for (const group of new Map(inTreeOrder.map((one) => [one.id, one])).values()) {
     const siblings = group.parentTaskGroupId === undefined ? undefined : childrenById.get(group.parentTaskGroupId)
     ;(siblings ?? top).push(group)
   }

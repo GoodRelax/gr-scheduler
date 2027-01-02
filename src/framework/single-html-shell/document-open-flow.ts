@@ -63,7 +63,7 @@ import {
   type InsertedValues,
   type OffsetDateValueTold,
 } from '../../adapter/screen-renderer/screen-renderer'
-import type { FrameValues, HandedImport, ReopenApplied, ReopenPermission } from './frame-loop'
+import type { FrameValues, HandedImport, ImportRefusals, ReopenApplied, ReopenPermission } from './frame-loop'
 import { EDITED_BY_SCREEN, forgetReplacedDocument, HISTORY_LIMITS } from './document-write-gate'
 import { readInstantOfWrite, readSystemStandardTimeZone } from './clock-readers'
 import { areReferencesRemoved, askedMergeAnswers, keptForOpening, reportedReferencesOf, withBaselineAnswer, withReferences } from './outcome-notifications-and-questions'
@@ -466,6 +466,7 @@ export async function openDocumentIntoHold(
   newer = withReferences(newer, kept.references)
   if (!kept.verdict.ok) {
     tellImportRefusals(outer, kept.verdict.refusals, flow)
+    handed?.onRefused(kept.verdict.refusals)
     return false
   }
 
@@ -636,7 +637,7 @@ type HandedFirstReading = Pick<HandedImport, 'isNewerFormat'>
 
 // Why: a break before the replace is no cancel; the AI hears which one it was (BGQA122 Q8).
 // Spec: AV-4, OP-20
-type HandedTakeIn = boolean | { readonly applied: false; readonly broke: true }
+type HandedTakeIn = boolean | { readonly applied: false; readonly broke: true } | { readonly applied: false; readonly refusals: ImportRefusals }
 const IMPORT_BROKE: HandedTakeIn = Object.freeze({ applied: false, broke: true } as const)
 
 // Spec: AM-8, FR-022, FR-073, IMPS-904, IMPS-905, OP-20, IMPS-1057
@@ -653,6 +654,7 @@ export async function takeInHandedDocument(
   hands.sendToSession(AGENT_DOCUMENT_HANDED, null)
   if (hands.readSession() === before) return false
   let isReplaced = false
+  let refused: ImportRefusals = []
   const marking: DocumentFileFlowHands = {
     ...hands,
     replaceHeldDocument: (call, onReplaced) => hands.replaceHeldDocument(call, /** @purity non-pure */ () => {
@@ -668,8 +670,10 @@ export async function takeInHandedDocument(
       format: 'grsJson',
       byteLength: new TextEncoder().encode(handedText).length,
       isNewerFormat: firstReading?.isNewerFormat ?? (reread.ok && reread.formatVersion === 'newerThanKnown'),
+      /** @purity non-pure */
+      onRefused: (refusals) => void (refused = refusals),
     })
-    return applied
+    return refused.length === 0 ? applied : { applied: false, refusals: refused }
   } catch (error: unknown) {
     writePageLog('error', 'taking in a handed document broke', error)
     // Trap: by the mark holder.replace sets, as the AI may write during the question and a throwing deliver skips ok.

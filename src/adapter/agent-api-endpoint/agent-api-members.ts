@@ -153,7 +153,7 @@ export interface HistoryStepper {
 // Why: `broke` tells an import that broke before GRS asked the person from one the person canceled (OP-20, BGQA122 Q8).
 export type ImportApplied =
   | boolean
-  | { readonly applied: false; readonly refusals: readonly InvariantRefusal[] }
+  | { readonly applied: false; readonly refusals: readonly ReopenFault[] }
   | { readonly applied: false; readonly broke: true }
 
 // Spec: OP-22, AV-44, AV-4
@@ -921,7 +921,7 @@ function importAppliedOutcome(applied: ImportApplied, after: AgentSnapshot): Wri
     return { isAccepted: false, refusal: agentRefusal('importDocument', 'importNotApplied', after, IMPORT_NOT_TAKEN_MESSAGE, []) }
   }
   const refusal = agentRefusal('importDocument', 'documentInvalid', after, 'the import check refused the document', [])
-  return { isAccepted: false, refusal: { ...refusal, documentFaults: refusals.map(documentFaultOf) } }
+  return { isAccepted: false, refusal: { ...refusal, documentFaults: refusals.map((one) => documentFaultOf(one as InvariantRefusal)) } }
 }
 
 // Spec: AM-8, AG-12, AV-15, OP-20, IMPS-1057

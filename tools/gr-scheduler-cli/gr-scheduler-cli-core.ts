@@ -508,7 +508,7 @@ function documentFaultsOf(reading: FileFaults): NonNullable<Refusal['documentFau
 
 /** @purity pure */
 function misfitTextOf(subject: string, reading: FileFaults): string {
-  if (reading.ruleFaults !== undefined) return `${subject} holds a task group tree or row settings that do not match its task groups, or a task group tree that is too deep`
+  if (reading.ruleFaults !== undefined) return `${subject} holds a taskGroupTree or taskGroupDisplaySettings that does not match taskGroups, or a taskGroupTree that is too deep`
   return reading.progressStates === undefined
     ? `${subject} does not fit the GRS JSON Schema`
     : `${subject} holds a task whose actual and suspension keys do not go together`
