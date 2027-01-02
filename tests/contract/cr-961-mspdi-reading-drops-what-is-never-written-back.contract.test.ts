@@ -16,11 +16,10 @@ type Omission = { readonly entity: Entity; readonly elementPath: string; readonl
 const OMISSIONS = manuscript.omittedElements as readonly Omission[]
 const EXPECTED_PATHS = {
   everyRow: {
-    Project: 'GUID ExtendedAttributes/ExtendedAttribute/SecondaryGuid',
-    Calendar: 'GUID',
-    Task: 'GUID Work WorkVariance FixedCost FixedCostAccrual Cost OvertimeCost OvertimeWork ActualCost ActualOvertimeCost ActualWork ActualOvertimeWork RegularWork RemainingCost RemainingWork RemainingOvertimeCost RemainingOvertimeWork ACWP CV BCWS BCWP ActualWorkProtected ActualOvertimeWorkProtected TimephasedData Baseline/TimephasedData Baseline/Work Baseline/Cost Baseline/BCWS Baseline/BCWP Baseline/FixedCost',
-    Resource: 'GUID ActiveDirectoryGUID AssnOwnerGuid Work RegularWork OvertimeWork ActualWork RemainingWork ActualOvertimeWork RemainingOvertimeWork StandardRate Cost OvertimeRate OvertimeCost CostPerUse ActualCost ActualOvertimeCost RemainingCost RemainingOvertimeCost WorkVariance CostVariance SV CV ACWP BCWS BCWP ActualWorkProtected ActualOvertimeWorkProtected Rates TimephasedData Baseline/Work Baseline/Cost Baseline/BCWS Baseline/BCWP',
-    Assignment: 'GUID AssnOwnerGuid ActualCost ActualOvertimeCost ActualOvertimeWork ActualWork ACWP Cost CostVariance CV WorkVariance OvertimeCost OvertimeWork RegularWork RemainingCost RemainingOvertimeCost RemainingOvertimeWork RemainingWork SV VAC Work BCWS BCWP ActualWorkProtected ActualOvertimeWorkProtected BudgetCost BudgetWork TimephasedData Baseline/TimephasedData Baseline/Work Baseline/Cost Baseline/BCWS Baseline/BCWP',
+    Project: 'ExtendedAttributes/ExtendedAttribute/SecondaryGuid',
+    Task: 'Work WorkVariance FixedCost FixedCostAccrual Cost OvertimeCost OvertimeWork ActualCost ActualOvertimeCost ActualWork ActualOvertimeWork RegularWork RemainingCost RemainingWork RemainingOvertimeCost RemainingOvertimeWork ACWP CV BCWS BCWP ActualWorkProtected ActualOvertimeWorkProtected TimephasedData Baseline/TimephasedData Baseline/Work Baseline/Cost Baseline/BCWS Baseline/BCWP Baseline/FixedCost',
+    Resource: 'Work RegularWork OvertimeWork ActualWork RemainingWork ActualOvertimeWork RemainingOvertimeWork StandardRate Cost OvertimeRate OvertimeCost CostPerUse ActualCost ActualOvertimeCost RemainingCost RemainingOvertimeCost WorkVariance CostVariance SV CV ACWP BCWS BCWP ActualWorkProtected ActualOvertimeWorkProtected Rates TimephasedData Baseline/Work Baseline/Cost Baseline/BCWS Baseline/BCWP',
+    Assignment: 'ActualCost ActualOvertimeCost ActualOvertimeWork ActualWork ACWP Cost CostVariance CV WorkVariance OvertimeCost OvertimeWork RegularWork RemainingCost RemainingOvertimeCost RemainingOvertimeWork RemainingWork SV VAC Work BCWS BCWP ActualWorkProtected ActualOvertimeWorkProtected BudgetCost BudgetWork TimephasedData Baseline/TimephasedData Baseline/Work Baseline/Cost Baseline/BCWS Baseline/BCWP',
   },
   heldRow: {
     Task: 'Duration RemainingDuration PercentWorkComplete PhysicalPercentComplete CalendarUID IgnoreResourceCalendar',
@@ -34,6 +33,13 @@ const EXPECTED_PATHS = {
     Project: 'ExtendedAttributes/ExtendedAttribute/ValueList',
   },
 } satisfies Record<RowScope, Partial<Record<Entity, string>>>
+
+// Spec: IMPS-2451
+// Why: the name of a GUID drops the GUID, so the manuscript lists no path for these elements.
+const GUID_NAMES: Readonly<Record<Entity, readonly string[]>> = {
+  Project: ['GUID'], Calendar: ['GUID'], Task: ['GUID'],
+  Resource: ['GUID', 'ActiveDirectoryGUID', 'AssnOwnerGuid'], Assignment: ['GUID', 'AssnOwnerGuid'],
+}
 
 const START = '2027-01-04T08:00:00'
 const FINISH = '2027-01-04T17:00:00'
@@ -101,7 +107,7 @@ function valueOf(name: string): MspdiValue {
 }
 
 function originalPassthroughOf(entity: Entity, includesPreviousPlan: boolean): Passthrough {
-  const fields: Record<string, MspdiValue> = {}
+  const fields: Record<string, MspdiValue> = Object.fromEntries(GUID_NAMES[entity].map((name) => [name, '1']))
   const baseline: Record<string, MspdiValue> = {}
   for (const { elementPath, rowScope } of OMISSIONS.filter((row) => row.entity === entity)) {
     const [name, child] = elementPath.split('/')
@@ -238,6 +244,7 @@ it('drops each omitted value by scope and keeps the other values on the same GRS
   const { scheduleData: schedule } = JSON.parse(jsonFromDocument(document)) as Document
   const project = schedule.project?.grs?.passthrough ?? {}
   expect(project).toMatchObject(PROJECT_RATES)
+  expect(project).not.toHaveProperty('GUID')
   for (const { elementPath, rowScope } of OMISSIONS.filter(({ entity }) => entity === 'Project')) {
     const values = valuesAt(project, elementPath.split('/'))
     expect(values, `Project/${elementPath}`).toEqual(rowScope === 'costFieldOnly' ? [TEXT_OPTIONS] : [])
@@ -255,6 +262,7 @@ it('drops each omitted value by scope and keeps the other values on the same GRS
         : rowScope === 'heldRow' && !fixture.isHeldRow ? valuesAt(original, path) : []
       expect(valuesAt(kept, path), `${fixture.list}[${fixture.columns.UID}]/${elementPath}`).toEqual(expected)
     }
+    for (const name of GUID_NAMES[fixture.entity]) expect(kept, `${fixture.list}[${fixture.columns.UID}]/${name}`).not.toHaveProperty(name)
     const numbers = fixture.entity === 'Task' && !fixture.isHeldRow ? ['0', '2'] : ['2']
     expect(valuesAt(kept, ['Baseline'])).toEqual(numbers.map((Number) => fixture.entity === 'Resource'
       ? { Number }

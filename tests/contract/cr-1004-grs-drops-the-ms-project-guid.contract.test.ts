@@ -8,7 +8,7 @@ import { documentFromMspdi, MSPDI_NAMESPACE, mspdiFromDocument } from '../../src
 import type { Document } from '../../src/entity/document-model/document/document'
 import type { Passthrough, ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import { betaOpenRefusals } from '../unit/grs-json-converter/beta-opens'
-import { here, jsonBytes, replaceWith, shellStage } from './cr-610-file-flow-stage'
+import { closeImportReport, here, jsonBytes, OPEN_CHOOSER, replaceWith, shellStage, UTF8, type ShellStage } from './cr-610-file-flow-stage'
 
 const LAST_SAVED = '2027-01-05T12:34:56'
 const START = '2027-01-04T08:00:00'
@@ -198,4 +198,108 @@ it('EX-62: GRS writes no GUID to MSPDI although the document holds one', () => {
   const exported = mspdiFromDocument(document, LAST_SAVED).text
   expectNoGuid(exported)
   expect(exported).toBe(mspdiFromDocument(readingOf(mspdiText()).document, LAST_SAVED).text)
+})
+
+const BOARD = '<BoardColumns><BoardColumn><UID>1</UID><Name>To do</Name>{21}</BoardColumn><BoardColumn><UID>2</UID><Name>Done</Name>{22}</BoardColumn></BoardColumns>'
+const SPRINTS = '<Sprints><Sprint><UID>5</UID><Name>Sprint 1</Name>{23}</Sprint></Sprints>'
+// Why: no xsd and no list names these elements, so the name of the GUID alone can drop the GUID.
+const UNKNOWN = '<FutureList><FutureRow><UID>8</UID><FutureCell><Name>deep</Name>{24}<FutureGuid>{text}</FutureGuid></FutureCell></FutureRow><FutureRow>{25}</FutureRow></FutureList>'
+const TASK_LINKS = '<BoardColumnUID>2</BoardColumnUID><SprintUID>5</SprintUID>'
+const KEPT_TIES = '<ExtendedAttribute><FieldID>188743731</FieldID><ValueGUID>CHOICE</ValueGUID></ExtendedAttribute><OutlineCode><FieldID>188744096</FieldID><ValueGUID>CODE</ValueGUID></OutlineCode>'
+
+/** @purity pure */
+function boardMspdiText(guidOf: (serial: number, name?: string) => string = guidElement): string {
+  const filled = (text: string): string => text
+    .replace('<FutureGuid>{text}</FutureGuid>', guidOf(26, 'FutureGuid'))
+    .replace(/\{(\d+)\}/g, (_mark, serial: string) => guidOf(Number(serial)))
+  const taskChildren = `${TASK_LINKS}${KEPT_TIES}<PredecessorLink><PredecessorUID>4</PredecessorUID><Type>1</Type>${guidOf(27)}</PredecessorLink>${filled(UNKNOWN)}`
+  return mspdiText(guidOf)
+    .replace('<Calendars>', `${filled(BOARD + SPRINTS + UNKNOWN)}<Calendars>`)
+    .replace('<DayType>2</DayType>', `<DayType>2</DayType>${guidOf(28)}`)
+    .replace('</WeekDays></Calendar>', `</WeekDays><Exceptions><Exception><Name>Closed</Name><Type>1</Type>${guidOf(29)}<TimePeriod><FromDate>2027-01-11T00:00:00</FromDate><ToDate>2027-01-11T23:59:00</ToDate></TimePeriod><DayWorking>0</DayWorking></Exception></Exceptions></Calendar>`)
+    .replace('<OutlineLevel>1</OutlineLevel>', `<OutlineLevel>1</OutlineLevel>${taskChildren}`)
+    .replace('</Task></Tasks>', `</Task><Task><UID>4</UID><ID>2</ID><Name>Survey</Name><OutlineNumber>2</OutlineNumber><OutlineLevel>1</OutlineLevel><Start>${START}</Start><Finish>${FINISH}</Finish></Task></Tasks>`)
+}
+
+const PLANTED_GUID = { GUID: GUID_TEXT }
+const PLANTED_LISTS = { BoardColumns: { BoardColumn: [{ UID: '1', ...PLANTED_GUID }, { UID: '2', ...PLANTED_GUID }] }, Sprints: { Sprint: { UID: '5', ...PLANTED_GUID } }, FutureList: { FutureRow: [PLANTED_GUID, { FutureCell: { FutureGuid: GUID_TEXT, Name: 'deep' } }] } }
+const KEPT_LISTS = { BoardColumns: { BoardColumn: [{ UID: '1' }, { UID: '2' }] }, Sprints: { Sprint: { UID: '5' } }, FutureList: { FutureRow: ['', { FutureCell: { Name: 'deep' } }] } }
+
+// Why: a GRS before CR-1004 saved the passthrough of a week day, an exception and a predecessor link with its GUID too.
+/** @purity pure */
+function withPlantedGuids(document: Document): Document {
+  const planted = <Row extends object>(rows: readonly Row[] | undefined, held: object): readonly Row[] | undefined =>
+    rows?.map((row) => ({ ...row, grs: { ...(row as { grs?: object }).grs, passthrough: { ...(row as { grs?: { passthrough?: object } }).grs?.passthrough, ...held } } }))
+  const data = document.scheduleData
+  return { ...document, scheduleData: {
+    ...data,
+    project: planted([data.project!], PLANTED_LISTS)![0],
+    calendars: data.calendars?.map((row) => ({ ...row, weekDays: planted(row.weekDays, PLANTED_GUID), exceptions: planted(row.exceptions, PLANTED_GUID) })),
+    tasks: planted(data.tasks?.map((row) => ({ ...row, predecessorLinks: planted(row.predecessorLinks, PLANTED_GUID) })), PLANTED_LISTS),
+  } as ScheduleData }
+}
+
+/** @purity non-pure */
+async function mergedOnPage(name: string, bytes: Uint8Array): Promise<ShellStage> {
+  const built = await shellStage()
+  await built.open(built.file(name, bytes))
+  await built.press(OPEN_CHOOSER(), 'IC-72')
+  await closeImportReport(built)
+  return built
+}
+
+/** @purity pure */
+function expectBoardKept(exported: string): void {
+  expect(exported).toMatch(/<BoardColumn>\s*<UID>1<\/UID>\s*<Name>To do<\/Name>\s*<\/BoardColumn>\s*<BoardColumn>\s*<UID>2<\/UID>/)
+  expect(exported).toMatch(/<Sprint>\s*<UID>5<\/UID>\s*<Name>Sprint 1<\/Name>\s*<\/Sprint>/)
+  expect(exported).toContain('<BoardColumnUID>2</BoardColumnUID>')
+  expect(exported).toContain('<SprintUID>5</SprintUID>')
+}
+
+// Spec: IMPS-2451, EX-62, FR-021, FR-057
+describe('SCN-1032: a GUID under an element that the xsd does not name goes too, and the UIDs stay', () => {
+  it('opens, saves and exports an MSPDI with board columns, sprints and unknown elements without a GUID', () => {
+    const { document } = readingOf(boardMspdiText())
+    expect(document.scheduleData.tasks?.find((task) => task.uid === 3)?.predecessorLinks).toHaveLength(1)
+    expect(document.scheduleData.calendars?.[0]?.exceptions).toHaveLength(1)
+    expectNoGuid(JSON.stringify(document))
+    expectNoGuid(jsonFromDocument(document))
+    const exported = mspdiFromDocument(document, LAST_SAVED).text
+    expectNoGuid(exported)
+    expectBoardKept(exported)
+  })
+
+  it('exports the same bytes as from the same MSPDI without a GUID', () => {
+    const plain = mspdiFromDocument(readingOf(boardMspdiText(() => '')).document, LAST_SAVED).text
+    expect(mspdiFromDocument(readingOf(boardMspdiText()).document, LAST_SAVED).text).toBe(plain)
+  })
+
+  it('keeps the ValueGUID that ties a task to a choice of a custom field or an outline code', () => {
+    const exported = mspdiFromDocument(readingOf(boardMspdiText()).document, LAST_SAVED).text
+    expect(exported).toContain('<ValueGUID>CHOICE</ValueGUID>')
+    expect(exported).toContain('<ValueGUID>CODE</ValueGUID>')
+  })
+
+  it('reads an earlier GRS JSON, and exports a document that holds one, without a GUID at any depth', () => {
+    const base = readingOf(boardMspdiText()).document
+    const planted = withPlantedGuids(base)
+    expect(JSON.stringify(planted).split(MADE_UP_NODE).length).toBeGreaterThan(14)
+    const read = documentFromJson(jsonFromDocument(planted), base.grsJsonVersion)
+    if (!read.ok) throw new Error(JSON.stringify(read.faults))
+    expectNoGuid(JSON.stringify(read.document))
+    expect(read.document.scheduleData.project?.grs?.passthrough).toMatchObject(KEPT_LISTS)
+    expect(read.document.scheduleData.calendars).toEqual(base.scheduleData.calendars)
+    expectNoGuid(mspdiFromDocument(planted, LAST_SAVED).text)
+  })
+
+  it.each(['an MSPDI', 'an earlier GRS JSON'])('merges %s into the open document without a GUID', async (kind) => {
+    const isMspdi = kind === 'an MSPDI'
+    const bytes = isMspdi ? UTF8.encode(boardMspdiText()) : jsonBytes(withPlantedGuids(readingOf(boardMspdiText()).document))
+    const built = await mergedOnPage(isMspdi ? 'board.xml' : 'board.json', bytes)
+    const merged = built.loop.document()
+    const design = merged.scheduleData.tasks?.find((task) => task.name === 'Design')
+    expect(design?.grs.passthrough).toMatchObject({ BoardColumnUID: '2', SprintUID: '5' })
+    expectNoGuid(jsonFromDocument(merged))
+    expectNoGuid(mspdiFromDocument(merged, LAST_SAVED).text)
+  })
 })

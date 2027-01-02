@@ -7,7 +7,7 @@ import { ALPHA_SCHEMA_VERSION, convertAlphaToBeta } from '../../../tools/grs-jso
 import { checkVersionTable, convertBetween, detectVersion, newestIndex, targetIndexes } from '../../../tools/grs-json-converter/grs-json-versions.mjs'
 import versionTable from '../../../tools/grs-json-converter/grs-json-versions.json'
 // @ts-expect-error -- The generated omission module has no TypeScript declaration.
-import { OMITTED_ELEMENTS, OMITTED_ROWS, RETIRED_NOTE_KEYS } from '../../../tools/grs-json-converter/mspdi-read-omissions.mjs'
+import { KEPT_GUID_PARENTS, OMITTED_ELEMENTS, OMITTED_ROWS, RETIRED_NOTE_KEYS } from '../../../tools/grs-json-converter/mspdi-read-omissions.mjs'
 import { convertSemver1ToSemver2 } from '../../../tools/grs-json-converter/semver-1-to-2.mjs'
 
 type Fields = Record<string, unknown>
@@ -62,7 +62,15 @@ type Omission = {
 }
 
 const OMISSIONS = manuscript.omittedElements as readonly Omission[]
-const ROW_OMISSIONS = OMISSIONS.filter(
+// Why: the name of a GUID drops the GUID (IMPS-2451), so the manuscript lists no path for these elements.
+const GUID_OMISSIONS = ([
+  ['Calendar', 'GUID'], ['Task', 'GUID'], ['Resource', 'GUID'], ['Resource', 'ActiveDirectoryGUID'], ['Resource', 'AssnOwnerGuid'],
+  ['Assignment', 'GUID'], ['Assignment', 'AssnOwnerGuid'],
+] as const).map(([entity, elementPath]): Omission => ({ entity, elementPath, rowScope: 'everyRow' }))
+const PROJECT_OMISSIONS: readonly Omission[] = [
+  { entity: 'Project', elementPath: 'GUID', rowScope: 'everyRow' }, ...OMISSIONS.filter(({ entity }) => entity === 'Project'),
+]
+const ROW_OMISSIONS = [...GUID_OMISSIONS, ...OMISSIONS].filter(
   (omission): omission is Omission & { readonly entity: RowEntity } => omission.entity !== 'Project',
 )
 const HELD_ROWS = {
@@ -88,6 +96,7 @@ function fieldsAt(path: readonly string[], value: unknown): Fields {
 // Spec: JCR-32, IMPS-878
 it('uses the manuscript omission rules and retired note keys', () => {
   expect(OMITTED_ELEMENTS).toEqual(manuscript.omittedElements)
+  expect(KEPT_GUID_PARENTS).toEqual(manuscript.keptGuidParents)
   expect(RETIRED_NOTE_KEYS).toEqual(manuscript.retiredNoteKeys)
 })
 
@@ -116,7 +125,7 @@ it.each(ROW_OMISSIONS)('applies $rowScope to $entity/$elementPath in held and ca
 })
 
 // Spec: JCR-32, IMPS-878, EX-52
-it.each(OMISSIONS.filter(({ entity }) => entity === 'Project'))('applies $rowScope to Project/$elementPath in 1.x', ({ elementPath, rowScope }) => {
+it.each(PROJECT_OMISSIONS)('applies $rowScope to Project/$elementPath in 1.x', ({ elementPath, rowScope }) => {
   const path = elementPath.split('/')
   const definitionPath = path.slice(0, -1)
   const valueList = fieldsAt(path.slice(-1), VALUE_LIST)

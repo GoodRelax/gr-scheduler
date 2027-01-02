@@ -3,7 +3,7 @@
  "$id": "https://github.com/GoodRelax/gr-scheduler/docs/development-rules/manuscript-schemas/mspdi-read-omissions.schema.json",
  "$comment": "Hand-written contract for docs/spec/_source/mspdi-read-omissions.json.",
  "type": "object",
- "required": ["$schema", "$comment", "omittedElements", "omittedRows", "retiredNoteKeys"],
+ "required": ["$schema", "$comment", "omittedElements", "keptGuidParents", "omittedRows", "retiredNoteKeys"],
  "additionalProperties": false,
  "properties": {
   "$schema": { "type": "string" },
@@ -21,6 +21,19 @@
      "rowScope": { "enum": ["everyRow", "heldRow", "costFieldOnly"] },
      "isKeptForNonWorkResource": { "const": true },
      "formerColumn": { "type": "string", "pattern": "^[a-z][A-Za-z0-9]*$" }
+    }
+   }
+  },
+  "keptGuidParents": {
+   "type": "array",
+   "uniqueItems": true,
+   "items": {
+    "type": "object",
+    "required": ["entity", "elementPath"],
+    "additionalProperties": false,
+    "properties": {
+     "entity": { "$ref": "#/$defs/entityName" },
+     "elementPath": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9._-]*(/[A-Za-z_][A-Za-z0-9._-]*)*$" }
     }
    }
   },

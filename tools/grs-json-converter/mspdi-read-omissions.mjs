@@ -2,46 +2,6 @@
 export const OMITTED_ELEMENTS = [
   {
     "entity": "Project",
-    "elementPath": "GUID",
-    "rowScope": "everyRow"
-  },
-  {
-    "entity": "Task",
-    "elementPath": "GUID",
-    "rowScope": "everyRow"
-  },
-  {
-    "entity": "Resource",
-    "elementPath": "GUID",
-    "rowScope": "everyRow"
-  },
-  {
-    "entity": "Assignment",
-    "elementPath": "GUID",
-    "rowScope": "everyRow"
-  },
-  {
-    "entity": "Calendar",
-    "elementPath": "GUID",
-    "rowScope": "everyRow"
-  },
-  {
-    "entity": "Resource",
-    "elementPath": "ActiveDirectoryGUID",
-    "rowScope": "everyRow"
-  },
-  {
-    "entity": "Resource",
-    "elementPath": "AssnOwnerGuid",
-    "rowScope": "everyRow"
-  },
-  {
-    "entity": "Assignment",
-    "elementPath": "AssnOwnerGuid",
-    "rowScope": "everyRow"
-  },
-  {
-    "entity": "Project",
     "elementPath": "ExtendedAttributes/ExtendedAttribute/SecondaryGuid",
     "rowScope": "everyRow"
   },
@@ -597,6 +557,36 @@ export const OMITTED_ELEMENTS = [
     "entity": "Project",
     "elementPath": "FinishDate",
     "rowScope": "heldRow"
+  }
+]
+export const KEPT_GUID_PARENTS = [
+  {
+    "entity": "Project",
+    "elementPath": "ExtendedAttributes"
+  },
+  {
+    "entity": "Project",
+    "elementPath": "OutlineCodes"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "ExtendedAttribute"
+  },
+  {
+    "entity": "Task",
+    "elementPath": "OutlineCode"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "ExtendedAttribute"
+  },
+  {
+    "entity": "Resource",
+    "elementPath": "OutlineCode"
+  },
+  {
+    "entity": "Assignment",
+    "elementPath": "ExtendedAttribute"
   }
 ]
 export const OMITTED_ROWS = [

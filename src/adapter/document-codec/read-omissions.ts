@@ -18,6 +18,19 @@ const PATHS_KEPT_FOR_NON_WORK_RESOURCE: ReadonlySet<string> = new Set(readOmissi
   .filter((rule) => 'isKeptForNonWorkResource' in rule)
   .map(({ entity, elementPath }) => `${entity}/${elementPath}`))
 
+const GUID_NAME = /guid$/i
+
+const KEPT_GUID_PARENT_PATHS = readOmissions.keptGuidParents.map(({ entity, elementPath }) => `${entity}/${elementPath}`)
+
+// Spec: IMPS-2451
+// Why: MS Project writes elements that the xsd does not name, so a GUID is known by its name and not by a list of paths.
+/** @purity pure */
+function isDroppedGuid(parentPath: string, name: string): boolean {
+  if (!GUID_NAME.test(name)) return false
+  return OMISSION_SCOPES.get(`${parentPath}/${name}`) === 'everyRow'
+    || !KEPT_GUID_PARENT_PATHS.some((kept) => parentPath === kept || parentPath.startsWith(`${kept}/`))
+}
+
 /** @purity pure */
 function omissionParentPathsOf(paths: Iterable<string>): ReadonlySet<string> {
   const parents = new Set<string>()
@@ -72,7 +85,7 @@ function withoutOmissionsAt(element: XmlElement, path: string, context: Omission
     const childPath = `${path}/${child.name}`
     const isKept = context.isNonWorkResource && PATHS_KEPT_FOR_NON_WORK_RESOURCE.has(childPath)
     const scope = isKept ? undefined : OMISSION_SCOPES.get(childPath)
-    if (scope === 'everyRow' || (scope === 'heldRow' && context.isHeldRow)
+    if (isDroppedGuid(path, child.name) || scope === 'everyRow' || (scope === 'heldRow' && context.isHeldRow)
       || (scope === 'costFieldOnly' && context.isCostOmitted(element, child))) {
       isChanged = true
       continue
@@ -123,8 +136,6 @@ type Elements = CarriedRow['mspdiElement']
 type HeldRow = Partial<Pick<NonNullable<ScheduleData['tasks']>[number], 'grs'>>
 type CarriedRow = NonNullable<ScheduleData['passthroughTasks']>[number]
 
-const GUID_RULES = readOmissions.omittedElements.filter(({ elementPath, rowScope }) => rowScope === 'everyRow' && /guid$/i.test(elementPath))
-
 const HELD_ENTITY_OF_LIST: ReadonlyMap<string, string> = new Map(
   [['calendars', 'Calendar'], ['tasks', 'Task'], ['resources', 'Resource'], ['assignments', 'Assignment']],
 )
@@ -134,29 +145,38 @@ const CARRIED_ENTITY_OF_LIST: ReadonlyMap<string, string> = new Map(
 
 // Why: an element that the drop empties stays as the text of an empty element, as the MSPDI reader holds it.
 /** @purity pure */
-function withoutElementAt(value: unknown, path: readonly string[]): unknown {
-  if (Array.isArray(value)) return value.map((item) => withoutElementAt(item, path))
-  const [name, ...rest] = path
-  if (name === undefined || typeof value !== 'object' || value === null || !Object.hasOwn(value, name)) return value
-  const { [name]: child, ...others } = value as Readonly<Record<string, unknown>>
-  if (rest.length > 0) return { ...value, [name]: withoutElementAt(child, rest) }
-  return Object.keys(others).length === 0 ? '' : others
+function withoutGuidsAt(value: unknown, path: string): unknown {
+  if (Array.isArray(value)) return value.map((item) => withoutGuidsAt(item, path))
+  if (typeof value !== 'object' || value === null) return value
+  const children = Object.entries(value)
+  const kept = children.flatMap(/** @purity pure */ ([name, child]): [string, unknown][] => {
+    if (isDroppedGuid(path, name)) return []
+    return [[name, typeof child === 'object' ? withoutGuidsAt(child, `${path}/${name}`) : child]]
+  })
+  return kept.length === 0 && children.length > 0 ? '' : Object.fromEntries(kept)
 }
 
 /** @purity pure */
-function withoutGuidsOf(entity: string, elements: Elements): Elements | undefined {
-  const kept = GUID_RULES.filter((rule) => rule.entity === entity)
-    .reduce<unknown>((held, { elementPath }) => withoutElementAt(held, elementPath.split('/')), elements)
+function withoutGuidsOf(path: string, elements: Elements): Elements | undefined {
+  const kept = withoutGuidsAt(elements, path)
   return kept === '' ? undefined : kept as Elements
+}
+
+// Why: a week day, an exception and a predecessor link stand in a list of their row and hold a passthrough of their own.
+/** @purity pure */
+function columnWithoutGuids(path: string, value: unknown): unknown {
+  if (!Array.isArray(value)) return value
+  return value.map((item: unknown) => typeof item === 'object' && item !== null ? heldWithoutGuids(path, item) : item)
 }
 
 // Why: the schema keeps no empty passthrough and no empty grs, so each goes once a GUID was all it held.
 /** @purity pure */
-function heldWithoutGuids(entity: string, row: HeldRow): HeldRow {
-  const { grs, ...columns } = row
-  if (grs?.passthrough === undefined) return row
+function heldWithoutGuids(path: string, row: HeldRow): HeldRow {
+  const { grs, ...others } = row
+  const columns = Object.fromEntries(Object.entries(others).map(([name, value]) => [name, columnWithoutGuids(`${path}/${name}`, value)]))
+  if (grs?.passthrough === undefined) return grs === undefined ? columns : { ...columns, grs }
   const { passthrough, ...settings } = grs
-  const kept = withoutGuidsOf(entity, passthrough)
+  const kept = withoutGuidsOf(path, passthrough)
   if (kept !== undefined) return { ...columns, grs: { ...settings, passthrough: kept } }
   return Object.keys(settings).length > 0 ? { ...columns, grs: settings } : columns
 }
@@ -170,7 +190,7 @@ function carriedWithoutGuids(entity: string, row: CarriedRow): CarriedRow[] {
 
 // Spec: IMPS-2451, EX-62
 // Why: a GUID can hold the MAC address of the computer that made the file, so both roads in and the road out to MSPDI pass here.
-// Trap: the GUIDs that tie a custom field to its choices point at each other, so the manuscript does not list those GUIDs.
+// Trap: the GUIDs that tie a custom field to its choices point at each other, so the manuscript names the parents of those GUIDs as kept.
 /** @purity pure */
 export function withoutMsProjectGuids(scheduleData: ScheduleData): ScheduleData {
   const entries = Object.entries(scheduleData).flatMap(/** @purity pure */ ([key, value]): [string, unknown][] => {

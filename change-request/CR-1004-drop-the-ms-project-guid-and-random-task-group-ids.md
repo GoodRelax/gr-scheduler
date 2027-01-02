@@ -28,7 +28,7 @@
 
 決定 5。上下が逆になるハイライトボックスは、両端を入れ替えて足す（`MG-25`）。逆向きに引いたときの `IMPS-840` と同じ直し方である。
 
-決定 6。`GUID` という名の要素のほかに、`ActiveDirectoryGUID`（担当）・`AssnOwnerGuid`（担当と割当）・`SecondaryGuid`（独自の欄の定義）も捨てる（2027-01-02）。裁定「GRSはMSPDIのGUIDを捨てる」を、名前に `guid` を含む要素の全部に当てた。洗った先は、xsd（pj15）から作った子要素の一覧 `mspdi-child-order.json` である。xsd は GUID 専用の型を持たず、どの要素も文字列か整数なので、名前で探した。
+決定 6。`GUID` という名の要素のほかに、`ActiveDirectoryGUID`（担当）・`AssnOwnerGuid`（担当と割当）・`SecondaryGuid`（独自の欄の定義）も捨てる（2027-01-02）。裁定「GRSはMSPDIのGUIDを捨てる」を、名前が `guid` で終わる要素に当てた（決定 3 の要素は残す）。xsd は GUID 専用の型を持たず、どの要素も文字列か整数なので、名前で探した。初めは xsd（pj15）から作った子要素の一覧 `mspdi-child-order.json` だけを洗ったので、xsd に無い要素が漏れた（決定 8）。
 
 | 要素 | 置き場所 | 扱い |
 | --- | --- | --- |
@@ -36,11 +36,15 @@
 | `ActiveDirectoryGUID` | `Resource` の子 | 捨てる |
 | `AssnOwnerGuid` | `Resource`・`Assignment` の子 | 捨てる |
 | `SecondaryGuid` | `Project/ExtendedAttributes/ExtendedAttribute` の子 | 捨てる |
+| `GUID` | `Project/BoardColumns/BoardColumn`・`Project/Sprints/Sprint` の子（xsd に無い） | 捨てる（決定 8） |
+| 名前が `guid` で終わる、ほかのすべての要素 | 独自の欄とアウトラインコードの下を除く、すべての場所（xsd に無い要素の下を含む） | 捨てる（決定 8） |
 | `Guid`・`Ltuid`・`DefaultGuid` | `Project/ExtendedAttributes/ExtendedAttribute` の子 | 残す（決定 3） |
 | `Guid`・`FieldGUID` | `Project/OutlineCodes/OutlineCode` の子と、その `Values/Value` の子 | 残す（決定 3） |
 | `ValueGUID` | `Task`・`Resource`・`Assignment` の `ExtendedAttribute` と、`Task`・`Resource` の `OutlineCode` の子 | 残す（決定 3） |
 
 決定 7。MSPDI のファイルを `reopenFile` で読み直したとき、人が選んだ表示位置の上端を、代表のタスクの `uid` で新しい `id` のタスクグループに移す（`OP-23`）。`id` が読むたびに変わるので、移さないと、読み直すたびに表示位置が全体表示に戻る。
+
+決定 8。除く GUID を、要素の一覧ではなく名前で決める（2027-01-02）。手元の実物 60 ファイルを `GRS` で書き出すと、MAC アドレス入りの GUID が 336 個残っていた（`Project/BoardColumns/BoardColumn/GUID` 224 個、`Project/Sprints/Sprint/GUID` 112 個。統合役が数えた）。どちらも xsd（pj15）に無い要素である。一覧に 2 行を足すだけでは、xsd に無い別の要素でまた漏れる。そこで `GRS` は、名前が `guid` で終わる要素をどの深さでも除き、原稿の `keptGuidParents` が指定する独自の欄とアウトラインコードの下だけ残す。2 つの GUID の値は、60 ファイルのほかの要素の値にも属性にも 1 件も出なかった。タスクは列とスプリントを `BoardColumnUID`・`SprintUID` で指すので、`GRS` は 2 つの UID と、列・スプリントの `UID` を残す。曜日・例外日・先行タスクの `grs.passthrough` も、同じ決まりで見る。
 
 ## 1. 触ってよいファイルと編集計画
 
@@ -48,11 +52,13 @@
 
 | 切れ目 | 直す所 | 実装が触る所の見込み |
 | --- | --- | --- |
-| A `GUID` を捨てる | `IMPS-2451`・`EX-62`・`NR-7`、原稿 `mspdi-read-omissions.json` の 9 行、`JCR-60`、`SCN-1032`・`SCN-1034` | 生成（`tools/generate_mspdi_read_omissions.py`）、MSPDI と `GRS JSON` の読み込み、MSPDI の書き出し、変換器 |
+| A `GUID` を捨てる | `IMPS-2451`・`EX-62`・`NR-7`、原稿 `mspdi-read-omissions.json` の `keptGuidParents` と `SecondaryGuid` の行、`JCR-60`、`SCN-1032`・`SCN-1034` | 生成（`tools/generate_mspdi_read_omissions.py`）、MSPDI と `GRS JSON` の読み込み、MSPDI の書き出し、変換器 |
 | B タスクグループの `id` | `IMPS-2450`・`MG-18`・`MG-22` の例、`SCN-1030`・`SCN-1031` | `mspdi-imported-task-groups.ts` と、`id` を渡す呼び手（純粋な関数は乱数を作れない） |
 | C ハイライトボックスの端 | `MG-25`・`SCN-1033` | 合流のユースケース |
 
 ## 2. 確かめていない事
 
 - `ActiveDirectoryGUID`・`AssnOwnerGuid`・`SecondaryGuid` に、MAC アドレスが入ることがあるか。
+- 列とスプリントの `GUID` を除いた XML を MS Project が開いたとき、ボードの列とスプリントが残るか。
+- 独自の欄とアウトラインコードの下に、xsd に無い GUID があるか。あれば、決定 3 の答えを当てるまで残る。
 - `GUID` を除いた XML を、本物の MS Project が開いて保存できるか。`GUID` の無い XML を MS Project が開いた例は手元にある（`b-bgqa194-msp-guid-survey.md`、タスク 3,601 個に MS Project が `GUID` を付けた）が、`GRS` が除いて書いた XML では試していない。

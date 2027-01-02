@@ -76,6 +76,31 @@ it.each(['1.1.0', '2.0.0'])('from %s the page drops the owner, directory and sec
   expect(converted.notes).toEqual([])
 })
 
+// Spec: JCR-60, IMPS-2451
+it.each(['1.1.0', '2.0.0'])('from %s the page drops a GUID under an element that the xsd does not name, and keeps the UIDs', (version) => {
+  const lists = (guid: Obj): Obj => ({
+    BoardColumns: { BoardColumn: [{ UID: '1', Name: 'To do', ...guid }, { UID: '2', Name: 'Done', ...guid }] },
+    Sprints: { Sprint: { UID: '5', Name: 'Sprint 1', ...guid } },
+    FutureList: { FutureRow: [{ FutureCell: { Name: 'deep', ...guid, ...(guid.GUID === undefined ? {} : { FutureGuid: guid.GUID }) } }] },
+  })
+  const documentWith = (guid: Obj): Obj => {
+    const given = documentOf(version, {})
+    const nested = Object.keys(guid).length === 0 ? {} : { grs: { passthrough: guid } }
+    given.scheduleData.project.grs = { passthrough: lists(guid) }
+    Object.assign(given.scheduleData.tasks[0].grs.passthrough, { BoardColumnUID: '2', SprintUID: '5', ...lists(guid) })
+    Object.assign(given.scheduleData.passthroughTasks[0].mspdiElement, lists(guid))
+    given.scheduleData.calendars[0].weekDays = WEEK_DAYS.map((day) => ({ ...day, ...nested }))
+    return given
+  }
+  const { doc, notes } = convertedToNewest(documentWith(GUID))
+  expect(JSON.stringify(doc)).not.toContain(MADE_UP_NODE)
+  expect(doc).toEqual(convertedToNewest(documentWith({})).doc)
+  expect(doc.scheduleData.project.grs.passthrough).toEqual(lists({}))
+  expect(doc.scheduleData.tasks[0].grs.passthrough).toMatchObject({ BoardColumnUID: '2', SprintUID: '5' })
+  expect(notes).toEqual([])
+  expect(betaOpenRefusals(doc)).toEqual([])
+})
+
 // Spec: JCR-60
 it('step JCS-4 drops the GUID from a document that already holds the taskGroupTree, and leaves the argument as it was', () => {
   const given = convertedToNewest(documentOf('2.0.0', {})).doc

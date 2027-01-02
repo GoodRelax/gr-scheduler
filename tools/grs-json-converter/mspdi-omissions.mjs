@@ -1,5 +1,5 @@
 // File: MSPDI omissions: Applies the shared omission rules to legacy GRS JSON.
-import { OMITTED_ELEMENTS, OMITTED_ROWS, RETIRED_NOTE_KEYS } from './mspdi-read-omissions.mjs'
+import { KEPT_GUID_PARENTS, OMITTED_ELEMENTS, OMITTED_ROWS, RETIRED_NOTE_KEYS } from './mspdi-read-omissions.mjs'
 
 /** @typedef {Record<string, unknown>} Fields */
 
@@ -13,11 +13,25 @@ const ROW_LISTS = /** @type {const} */ ([
   ['Assignment', 'assignments', 'passthroughAssignments'],
 ])
 
-// Spec: IMPS-2451
+const GUID_NAME = /guid$/i
+const KEPT_GUID_PARENT_PATHS = Object.freeze(KEPT_GUID_PARENTS.map(({ entity, elementPath }) => `${entity}/${elementPath}`))
+
 /** @param {{ readonly elementPath: string, readonly rowScope: string }} rule */
 /** @purity pure */
 function isGuidRule({ elementPath, rowScope }) {
-  return rowScope === 'everyRow' && /guid$/i.test(elementPath)
+  return rowScope === 'everyRow' && GUID_NAME.test(elementPath)
+}
+
+const DROPPED_GUID_PATHS = new Set(OMITTED_ELEMENTS.filter(isGuidRule).map(({ entity, elementPath }) => `${entity}/${elementPath}`))
+
+// Spec: IMPS-2451
+// Why: MS Project writes elements that the xsd does not name, so a GUID is known by its name and not by a list of paths.
+/** @param {string} parentPath @param {string} name */
+/** @purity pure */
+function isDroppedGuid(parentPath, name) {
+  if (!GUID_NAME.test(name)) return false
+  return DROPPED_GUID_PATHS.has(`${parentPath}/${name}`)
+    || !KEPT_GUID_PARENT_PATHS.some((kept) => parentPath === kept || parentPath.startsWith(`${kept}/`))
 }
 
 /** @param {string} entity */
@@ -210,18 +224,33 @@ function passthroughOmissionNoteOf(entity, count) {
   return `DATA LOSS: The converter dropped ${entity} MSPDI passthrough values (${count} ${count === 1 ? 'row' : 'rows'})`
 }
 
-/** @param {string} entity @param {unknown} elements */
+/** @param {unknown} value @param {string} path @returns {unknown} */
 /** @purity pure */
-function withoutGuidsOf(entity, elements) {
-  return OMITTED_ELEMENTS.filter((rule) => rule.entity === entity && isGuidRule(rule))
-    .reduce((/** @type {unknown} */ kept, { elementPath }) => withElementOmitted(kept, elementPath.split('/'), () => undefined), elements)
+function withoutGuidsAt(value, path) {
+  if (Array.isArray(value)) return value.map((item) => withoutGuidsAt(item, path))
+  if (!isFields(value)) return value
+  const children = Object.entries(value)
+  const kept = children.filter(([name]) => !isDroppedGuid(path, name))
+  if (kept.length === 0 && children.length > 0) return EMPTY_ELEMENT
+  return Object.fromEntries(kept.map(([name, child]) => [name, withoutGuidsAt(child, `${path}/${name}`)]))
 }
 
-/** @param {string} entity @param {unknown} row */
+/** @param {string} path @param {Fields} elements @returns {unknown} */
 /** @purity pure */
-function heldRowWithoutGuids(entity, row) {
-  const passthrough = isFields(row) && isFields(row.grs) ? row.grs.passthrough : undefined
-  return isFields(row) && isFields(passthrough) ? rowWithPassthrough(row, withoutGuidsOf(entity, passthrough)) : row
+function withoutGuidsOf(path, elements) {
+  const kept = withoutGuidsAt(elements, path)
+  return kept === EMPTY_ELEMENT ? undefined : kept
+}
+
+// Why: a week day, an exception and a predecessor link stand in a list of their row and hold a passthrough of their own.
+/** @param {string} path @param {unknown} row @returns {unknown} */
+/** @purity pure */
+function heldRowWithoutGuids(path, row) {
+  if (!isFields(row)) return row
+  const columns = Object.fromEntries(Object.entries(row).map(([name, value]) =>
+    [name, Array.isArray(value) ? value.map((item) => heldRowWithoutGuids(`${path}/${name}`, item)) : value]))
+  const passthrough = isFields(row.grs) ? row.grs.passthrough : undefined
+  return isFields(passthrough) ? rowWithPassthrough(columns, withoutGuidsOf(path, passthrough)) : columns
 }
 
 // Why: GRS JSON holds no carried row without a child, so a row that held GUIDs alone goes with the GUIDs.
