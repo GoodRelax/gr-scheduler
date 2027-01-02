@@ -2433,7 +2433,7 @@
       "ja": "親タスクの進捗の疑義（`FR-131` の 表 T-311 の `VS-6`）が許す日数。欄と命令は `FR-131`。値は稼働日の数であり、当てるときは × `Project.minutesPerDay`（空なら `S-128`）分とする（利用者の判断）。⭐ 1 は、日の単位の点が分の実績を日へ丸める差である。上限は置かない —— 大きい値は疑義を黙らせるだけで、図も文書も壊さない。⭐ 文書に保存する —— 進捗の刈り取り方はプロジェクトの属性であり、見せ方ではない。`GRS JSON` のファイルでは `scheduleData.delayDiagnosisSettings` に書く"
      },
      "schemaNote": {
-      "en": "The number of working days by which the progress of a parent task may lie outside the range of the progress of the tasks without child tasks, at any depth below the parent task. Delay Diagnosis compares the date that the progress of the parent task has reached with the dates that the progress of the tasks without child tasks has reached. When the date of the parent task is more than the number of working days before the earliest date or after the latest date, Delay Diagnosis marks the progress of the parent task as doubtful."
+      "en": "The number of working days by which the progress of a parent task may lie outside the range of the progress of the tasks without child tasks, at any depth below the parent task. Delay Diagnosis compares the date that the progress of the parent task has reached with the dates that the progress of the tasks without child tasks below the parent task has reached. When the date of the parent task is more than the number of working days before the earliest date or after the latest date, Delay Diagnosis marks the progress of the parent task as doubtful."
      },
      "required": false,
      "schema": {
